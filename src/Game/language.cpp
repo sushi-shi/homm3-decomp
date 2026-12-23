@@ -58,13 +58,13 @@ namespace language {
 namespace {
 
 struct TShiftCase {
-    int character;
+    i32 character;
     // Buka gives Shift with [ and ] their braces only without Ctrl.
     bool notWithControl;
 };
 
 struct TPlace {
-    int x, y, width, height;
+    i32 x, y, width, height;
 };
 
 struct TLanguagePack {
@@ -73,12 +73,12 @@ struct TLanguagePack {
     // The release's text entry (inputManager::AsciiConvert): its scan code
     // table, its Shift cases and Buka's keyboard table. Empty for a
     // release that types as the English one.
-    std::vector<short> scanCodes;
-    std::map<int, TShiftCase> shiftCases;
+    std::vector<i16> scanCodes;
+    std::map<i32, TShiftCase> shiftCases;
     std::string keyboard;
     // Read once and kept: the game holds pointers into the text.
     MessageCatalog* messages;
-    int codePage;
+    i32 codePage;
     // Where the release's buttons lie on Complete's title, by picture.
     std::map<std::string, TPlace> places;
     // The release's smaller fonts, by the names of Complete's.
@@ -97,7 +97,7 @@ struct TLanguagePack {
 // older build would show a pack wrongly or a newer one needs more of it.
 // Packs before format 3 have language.ini in place of pack.ini, so that the
 // builds which did not check a format do not list the newer ones.
-const int kPackFormat = 4;
+const i32 kPackFormat = 4;
 
 // English is not a pack. Its name is the one the English release's
 // installer gives its language.
@@ -110,9 +110,9 @@ const char* const kSettingsValue = "Language";
 
 std::string g_languagesFolder;
 std::vector<TLanguagePack> g_packs;
-int g_current = 0;
+i32 g_current = 0;
 // The saved language, from ReadSettings until Startup selects it.
-int g_pending = 0;
+i32 g_pending = 0;
 
 std::string packFile(const TLanguagePack& pack, const char* name)
 {
@@ -123,7 +123,7 @@ std::string packFile(const TLanguagePack& pack, const char* name)
 bool readLine(FILE* file, std::string& line)
 {
     line.erase();
-    int c;
+    i32 c;
     while ((c = getc(file)) != EOF) {
         if (c == '\n')
             return true;
@@ -151,9 +151,9 @@ void readKeyboard(TLanguagePack& pack, std::map<std::string, std::string>& setti
     if (table.size() != 2 * inputManager::SCAN_CODE_COUNT)
         return;
     for (std::string::size_type i = 0; i < table.size(); i += 2)
-        pack.scanCodes.push_back(static_cast<short>(
-            static_cast<unsigned char>(table[i])
-            | static_cast<unsigned char>(table[i + 1]) << 8));
+        pack.scanCodes.push_back(static_cast<i16>(
+            static_cast<u8>(table[i])
+            | static_cast<u8>(table[i + 1]) << 8));
     const std::string& cases = settings["shift"];
     std::string::size_type start = 0;
     while (start < cases.size()) {
@@ -162,7 +162,7 @@ void readKeyboard(TLanguagePack& pack, std::map<std::string, std::string>& setti
             end = cases.size();
         std::string entry = cases.substr(start, end - start);
         char* rest;
-        int character = strtol(entry.c_str(), &rest, 16);
+        i32 character = strtol(entry.c_str(), &rest, 16);
         if (*rest == ':') {
             TShiftCase shifted;
             shifted.character = strtol(rest + 1, &rest, 10);
@@ -220,7 +220,7 @@ void readMessages(TLanguagePack& pack)
 }
 
 // What a field of the game shows in another language than English.
-void watchText(const char* text, bool cut, const font& with, int width, int height)
+void watchText(const char* text, bool cut, const font& with, i32 width, i32 height)
 {
     if (g_current > 0) {
         if (cut) {
@@ -283,7 +283,7 @@ void releaseSmallerFonts()
 std::string refusal(std::map<std::string, std::string>& settings)
 {
     char text[200];
-    int format = atoi(settings["format"].c_str());
+    i32 format = atoi(settings["format"].c_str());
     if (format < kPackFormat)
         sprintf(text, "the pack has format %d and this game reads format %d. Make the pack"
                       " again with this version's tools/language_pack.py", format, kPackFormat);
@@ -336,7 +336,7 @@ void findPacks()
 
     std::vector<std::string> folders;
     platform::FoundFile found;
-    long search = platform::findFirst((g_languagesFolder + "\\*").c_str(), &found);
+    i32 search = platform::findFirst((g_languagesFolder + "\\*").c_str(), &found);
     if (search != -1) {
         do {
             if (strcmp(found.name, ".") != 0 && strcmp(found.name, "..") != 0)
@@ -461,9 +461,9 @@ bool readCharacters(TLanguagePack& pack)
 }
 
 // The first pack that has a letter of a code page, or -1.
-int packWithLetter(int codePage, int letter)
+i32 packWithLetter(i32 codePage, i32 letter)
 {
-    for (unsigned i = 0; i < g_packs.size(); ++i)
+    for (u32 i = 0; i < g_packs.size(); ++i)
         if (g_packs[i].codePage == codePage
                 && g_packs[i].letters.find(static_cast<char>(letter)) != std::string::npos)
             return i;
@@ -476,9 +476,9 @@ std::map<std::string, font*> g_foreignFonts;
 
 // The font of this name in a pack that has the letter. The letters of Western
 // Europe are in the game's own fonts too.
-const font* foreignFont(const font& wanted, int codePage, int letter)
+const font* foreignFont(const font& wanted, i32 codePage, i32 letter)
 {
-    int pack = packWithLetter(codePage, letter);
+    i32 pack = packWithLetter(codePage, letter);
     if (pack < 0 && codePage != codepage::WESTERN)
         return NULL;
     char prefix[16];
@@ -505,19 +505,19 @@ const font* foreignFont(const font& wanted, int codePage, int letter)
     return found;
 }
 
-bool mayDivide(const std::string& word, unsigned at)
+bool mayDivide(const std::string& word, u32 at)
 {
     return codepage::mayDivide(CodePage(), word, at);
 }
 
 #ifndef _WIN32
-int codeOf(unsigned character)
+i32 codeOf(u32 character)
 {
     return CharacterSet::selected()->fromUnicode(character);
 }
 #endif
 
-bool selectPack(int index)
+bool selectPack(i32 index)
 {
     if (index > 0 && !readCharacters(g_packs[index - 1]))
         return false;
@@ -552,16 +552,16 @@ bool selectPack(int index)
 // inputManager::AsciiConvert as the selected release compiled it, from
 // its pack: the scan code table, the step to lower case, the Shift cases,
 // then Buka's keyboard table unless Ctrl is held.
-bool TypedKey(int& code, int qualifier)
+bool TypedKey(i32& code, i32 qualifier)
 {
     if (g_current <= 0)
         return false;
     const TLanguagePack& pack = g_packs[g_current - 1];
     if (pack.scanCodes.empty() || code < 0
-            || code >= static_cast<int>(pack.scanCodes.size()))
+            || code >= static_cast<i32>(pack.scanCodes.size()))
         return false;
 
-    int character;
+    i32 character;
     if ((code >= KEYCODE_F1 && code <= KEYCODE_F10)
             || code == KEYCODE_F11 || code == KEYCODE_F12)
         character = pack.scanCodes[code];
@@ -571,7 +571,7 @@ bool TypedKey(int& code, int qualifier)
         if (character > '@' && character < '[')
             character += 'a' - 'A';
     } else {
-        std::map<int, TShiftCase>::const_iterator shifted =
+        std::map<i32, TShiftCase>::const_iterator shifted =
             pack.shiftCases.find(character);
         if (shifted != pack.shiftCases.end()
                 && !(shifted->second.notWithControl
@@ -580,17 +580,17 @@ bool TypedKey(int& code, int qualifier)
     }
     if (!pack.keyboard.empty() && !(qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
             && character >= 0 && character < 128)
-        character = static_cast<signed char>(pack.keyboard[character]);
+        character = static_cast<i8>(pack.keyboard[character]);
     code = character;
     return true;
 }
 
-int CodePage()
+i32 CodePage()
 {
     return g_current > 0 ? g_packs[g_current - 1].codePage : 1252;
 }
 
-bool PlaceOf(const char* picture, int& x, int& y, int& width, int& height)
+bool PlaceOf(const char* picture, i32& x, i32& y, i32& width, i32& height)
 {
     if (g_current <= 0)
         return false;
@@ -606,29 +606,29 @@ bool PlaceOf(const char* picture, int& x, int& y, int& width, int& height)
     return true;
 }
 
-int Count()
+i32 Count()
 {
     return 1 + g_packs.size();
 }
 
-int Current()
+i32 Current()
 {
     return g_current;
 }
 
-const char* Name(int index)
+const char* Name(i32 index)
 {
-    if (index <= 0 || index > static_cast<int>(g_packs.size()))
+    if (index <= 0 || index > static_cast<i32>(g_packs.size()))
         return kEnglishName;
     return g_packs[index - 1].name.c_str();
 }
 
-std::string Code(int index)
+std::string Code(i32 index)
 {
     return index > 0 ? lowerCase(g_packs[index - 1].folder.c_str()) : std::string("en");
 }
 
-std::string FileOf(int index, const std::string& name)
+std::string FileOf(i32 index, const std::string& name)
 {
     return index > 0 ? packFile(g_packs[index - 1], name.c_str()) : std::string();
 }
@@ -638,7 +638,7 @@ std::string PackFile(const std::string& name)
     return FileOf(g_current, name);
 }
 
-const char* MessageOf(int index, const char* code)
+const char* MessageOf(i32 index, const char* code)
 {
     if (index <= 0)
         return English(code);
@@ -653,7 +653,7 @@ std::vector<std::string> PackMaps()
     if (g_current <= 0)
         return files;
     platform::FoundFile found;
-    long search = platform::findFirst(PackFile("maps\\*.lang").c_str(), &found);
+    i32 search = platform::findFirst(PackFile("maps\\*.lang").c_str(), &found);
     if (search != -1) {
         do {
             files.push_back(PackFile(std::string("maps\\") + found.name));
@@ -663,15 +663,15 @@ std::vector<std::string> PackMaps()
     return files;
 }
 
-const CharacterSet* CharactersOf(int codePage)
+const CharacterSet* CharactersOf(i32 codePage)
 {
-    for (unsigned i = 0; i < g_packs.size(); ++i)
+    for (u32 i = 0; i < g_packs.size(); ++i)
         if (g_packs[i].codePage == codePage && readCharacters(g_packs[i]))
             return g_packs[i].characters;
     return NULL;
 }
 
-bool DrawsForeign(int codePage, int code)
+bool DrawsForeign(i32 codePage, i32 code)
 {
     if (codepage::isDoubleByte(codePage)) {
         const CharacterSet* characters = CharactersOf(codePage);
@@ -680,13 +680,13 @@ bool DrawsForeign(int codePage, int code)
     return packWithLetter(codePage, code) >= 0;
 }
 
-bool Draws(int letter)
+bool Draws(i32 letter)
 {
     return g_current > 0 && g_packs[g_current - 1].letters.find(
         static_cast<char>(letter)) != std::string::npos;
 }
 
-bool Select(int index)
+bool Select(i32 index)
 {
     if (index < 0 || index >= Count() || index == g_current)
         return index == g_current;
@@ -705,7 +705,7 @@ void ReadSettings()
     std::string saved = savedLanguage();
     if (saved.empty())
         return;
-    for (unsigned i = 0; i < g_packs.size(); i++) {
+    for (u32 i = 0; i < g_packs.size(); i++) {
         if (stricmp(g_packs[i].folder.c_str(), saved.c_str()) == 0) {
             g_pending = i + 1;
             readMessages(g_packs[i]);

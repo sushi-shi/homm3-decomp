@@ -1,6 +1,7 @@
 #ifndef HOMM3_TOWN_H
 #define HOMM3_TOWN_H
 
+#include "fixed_ints.h"
 #include "town_type.h"
 
 #include <bitset>
@@ -285,114 +286,114 @@ public:
     //     qualifier    < -100000  | -100000 .. -1 |   0    | > 0
     //     display      q + 100000 |    -q/day     |  icon  |  q
     //                     loss    |    income     |  only  | gain
-    long qualifier;
+    i32 qualifier;
 };
 
 struct type_horde_effect {
 public:
     TCreatureType creature;
-    short bonus;
-    short dwelling;
+    i16 bonus;
+    i16 dwelling;
 };
 
 class TTownEvent;
 
 // One entry for each bit in a building mask.
-extern __int64 bitNumber[64];
+extern i64 bitNumber[64];
 
 class town {
 public:
     enum { TOWN_DOCK_SITE_NONE = 0xff };
     // Index in gpGame->townPool.
-    signed char id;
+    i8 id;
     // -1 for an unowned town.
-    signed char playerOwner;
-    unsigned char builtThisTurn;
-    unsigned char threatening_heroes;
-    signed char townType;  // Faction stored as one byte in saves.
-    unsigned char mapX;
-    unsigned char mapY;
-    unsigned char mapZ;
+    i8 playerOwner;
+    u8 builtThisTurn;
+    u8 threatening_heroes;
+    i8 townType;           // Faction stored as one byte in saves.
+    u8 mapX;
+    u8 mapY;
+    u8 mapZ;
     // A boatX of 0xff means the shipyard has no dock square.
-    unsigned char boatX;
-    unsigned char boatY;
+    u8 boatX;
+    u8 boatY;
     THeroID garrisonHero;
     // A visiting hero can defend the town even without a garrison.
     THeroID occupyingHero;
-    signed char mageLevel;
-    short population[TOWN_DWELLING_SLOTS];
-    signed char bIsGrouped;
+    i8 mageLevel;
+    i16 population[TOWN_DWELLING_SLOTS];
+    i8 bIsGrouped;
     bool ManaVortexFull;
-    unsigned char pond_amount;
+    u8 pond_amount;
     EGameResource pond_resource;
     // Portal of Summoning.
     TCreatureType summoningType;
-    short summoningPopulation;
+    i16 summoningPopulation;
     // Each level has room for one extra spell from the Tower library.
     SpellID townSpells[MAGE_GUILD_LEVELS][MAGE_GUILD_COLUMNS];
-    signed char maxTownSpellAvailable[MAGE_GUILD_LEVELS];
+    i8 maxTownSpellAvailable[MAGE_GUILD_LEVELS];
     MapText cName;
     // The map can disable individual spells at this town's guild.
     std::bitset<kNumSpells> SpellDisabledMask;
 
-    static __int64 included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
+    static i64 included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
 
-    int load(TAbstractFile* infile, int saveVersion);
-    int save(TAbstractFile* outfile);
+    i32 load(TAbstractFile* infile, i32 saveVersion);
+    i32 save(TAbstractFile* outfile);
     town();
 
     void ApplySpecialBuildingEffect(hero* townHero);
     bool CanBuildDock() const;
-    bool can_build(short building_id) const;
+    bool can_build(i16 building_id) const;
     bool can_ever_build(type_building_id building_id) const;
-    void change_generator_bonus(TCreatureType creature, long change);
+    void change_generator_bonus(TCreatureType creature, i32 change);
     type_building_id create_building(type_building_id building);
     bool buy_building(type_building_id building);
     void destroy_extra_capitol();
-    void get_build_cost(type_building_id building, int resources[]) const;
-    short get_build_cost(type_building_id building, EGameResource types[],
-                         int amounts[]) const;
-    int* get_build_cost_array(type_building_id building) const;
-    __int64 get_buildable_mask() const;
-    __int64 get_building_mask() const;
-    long get_castle_growth_bonus(TCreatureType creature) const;
-    long get_generator_bonus(long dwelling) const;
-    short get_gold_income(bool include_silo) const;
-    short get_growth_rate(short dwelling) const;
-    type_building_id get_horde(long dwelling) const;
-    long get_horde_bonus(long dwelling) const;
+    void get_build_cost(type_building_id building, i32 resources[]) const;
+    i16 get_build_cost(type_building_id building, EGameResource types[],
+                       i32 amounts[]) const;
+    i32* get_build_cost_array(type_building_id building) const;
+    i64 get_buildable_mask() const;
+    i64 get_building_mask() const;
+    i32 get_castle_growth_bonus(TCreatureType creature) const;
+    i32 get_generator_bonus(i32 dwelling) const;
+    i16 get_gold_income(bool include_silo) const;
+    i16 get_growth_rate(i16 dwelling) const;
+    type_building_id get_horde(i32 dwelling) const;
+    i32 get_horde_bonus(i32 dwelling) const;
     type_horde_effect* get_horde_effect(type_building_id building) const;
-    long get_legion_bonus(long dwelling) const;
-    long get_statue_of_legion_bonus(long dwelling) const;
+    i32 get_legion_bonus(i32 dwelling) const;
+    i32 get_statue_of_legion_bonus(i32 dwelling) const;
     type_point get_location() const;
     const class armyGroup& get_army() const;
     class armyGroup& get_army();
-    int* get_silo_income() const;
+    i32* get_silo_income() const;
     void give_event_reward(const TTownEvent& thisEvent);
-    void hire(hero* new_hero, long player_id);
+    void hire(hero* new_hero, i32 player_id);
     void increase_population(TCreatureType bonus_creature,
-                             TCreatureType alternate_bonus, long bonus_amount);
+                             TCreatureType alternate_bonus, i32 bonus_amount);
     void initialize(const TownExtra* town_setup);
     void initialize_spells(const TownExtra* townSetup);
     bool is_disabled(type_building_id building) const;
     bool is_legal_building(type_building_id building) const;
-    void set_legal_buildings(__int64 disabled_buildings);
-    void set_mask(__int64 new_mask);
+    void set_legal_buildings(i64 disabled_buildings);
+    void set_mask(i64 new_mask);
     void set_spells_available();
     void update_full_building_mask();
     // Synchronize the shipyard display with the boat on the dock square.
     void update_shipyard();
 
-    int HasGarrison();
+    i32 HasGarrison();
     void Deallocate();
     void GiveSpells(hero* forceHero) const;
-    void View(int bAlreadyFaded);
-    type_building_id BuildBuilding(int buildingId, bool SetBuiltFlag,
+    void View(i32 bAlreadyFaded);
+    type_building_id BuildBuilding(i32 buildingId, bool SetBuiltFlag,
                                    bool apply_special_effect);
-    void CalcNumLevelArchers(int* numArchers, int* archerLevel);
-    void PlaceInMap(THeroID hero_id, long player_id, bool reset_flags);
+    void CalcNumLevelArchers(i32* numArchers, i32* archerLevel);
+    void PlaceInMap(THeroID hero_id, i32 player_id, bool reset_flags);
     // An upgrade can include the effects of another building.
-    bool HasBuilding(int buildingId, bool check_included) const;
+    bool HasBuilding(i32 buildingId, bool check_included) const;
     bool IsCastle() const;
     bool IsCapitol() const;
     static void initialize_hordes();
@@ -405,46 +406,46 @@ public:
     void remove_garrison_hero();
     void SwapHeroes();
     void SetSummoningGenerator();
-    int GetPortraitFrame(bool is_small) const;
+    i32 GetPortraitFrame(bool is_small) const;
     static type_building_id UpgradedDwellingID(type_building_id id);
 
 protected:
     armyGroup town_army;
-    long generator_bonus[TOWN_DWELLING_SLOTS];
+    i32 generator_bonus[TOWN_DWELLING_SLOTS];
     // Built structures, built plus included structures, and permitted structures.
-    __int64 populationMask;
-    __int64 full_building_mask;
-    __int64 legal_buildings;
+    i64 populationMask;
+    i64 full_building_mask;
+    i64 legal_buildings;
 
     // Two horde buildings and their upgrades per faction.
     enum { TOWN_HORDE_SLOTS = 4 };
 
     static type_horde_effect const_horde_effects[kNumTownTypes][TOWN_HORDE_SLOTS];
-    static int DwellingCosts[kNumTownTypes][TOWN_DWELLING_SLOTS][NUM_RESOURCES];
-    static int NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
+    static i32 DwellingCosts[kNumTownTypes][TOWN_DWELLING_SLOTS][NUM_RESOURCES];
+    static i32 NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
 
     // BUILDING.TXT gives each faction nine special cost rows.
     enum { TOWN_SPECIAL_BUILDING_COST_ROWS = 9 };
-    static int SpecialBuildingCosts[kNumTownTypes][TOWN_SPECIAL_BUILDING_COST_ROWS][NUM_RESOURCES];
+    static i32 SpecialBuildingCosts[kNumTownTypes][TOWN_SPECIAL_BUILDING_COST_ROWS][NUM_RESOURCES];
 };
 
-inline __int64 town::get_building_mask() const { return full_building_mask; }
+inline i64 town::get_building_mask() const { return full_building_mask; }
 
-inline long town::get_generator_bonus(long dwelling) const { return generator_bonus[dwelling]; }
+inline i32 town::get_generator_bonus(i32 dwelling) const { return generator_bonus[dwelling]; }
 
 inline type_point town::get_location() const
 {
     return type_point(mapX, mapY, mapZ);
 }
 
-inline bool town::HasBuilding(int buildingId, bool check_included) const
+inline bool town::HasBuilding(i32 buildingId, bool check_included) const
 {
     if (check_included)
         return (full_building_mask & bitNumber[buildingId]) != 0;
     return (populationMask & bitNumber[buildingId]) != 0;
 }
 
-inline void town::set_mask(__int64 new_mask)
+inline void town::set_mask(i64 new_mask)
 {
     populationMask = new_mask;
     update_full_building_mask();
@@ -468,13 +469,13 @@ extern const char* gTownNames[kNumTownTypes][TOWN_NAMES_PER_FACTION];
 enum { TOWN_EVENT_BUILDING_SLOTS = 41 };
 
 // Convert the map editor's event building numbers to the ids for a faction.
-extern int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
+extern i32 g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
 
 // Buildings available to each faction.
-extern __int64 gTownEligibleBuildMask[kNumTownTypes];
+extern i64 gTownEligibleBuildMask[kNumTownTypes];
 
 // Each mask includes indirect prerequisites.
-extern __int64 gHierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
+extern i64 gHierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 
 // Each piece of the Statue of Legion affects one of these dwelling tiers.
 enum ETownDwellingTier {
@@ -486,11 +487,11 @@ enum ETownDwellingTier {
 };
 
 // Daily income from a Resource Silo.
-extern int g_siloIncome[kNumTownTypes][NUM_RESOURCES];
+extern i32 g_siloIncome[kNumTownTypes][NUM_RESOURCES];
 
 extern TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
 
 // Normal spell counts for mage guild levels one through five.
-extern signed char gSpellLimits[MAGE_GUILD_LEVELS];
+extern i8 gSpellLimits[MAGE_GUILD_LEVELS];
 
 #endif

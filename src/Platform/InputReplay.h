@@ -34,6 +34,8 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
+
 namespace platform {
 
 struct ReplayAction {
@@ -57,16 +59,16 @@ struct ReplayAction {
     };
     std::uint32_t time = 0;
     Kind kind = Kind::Move;
-    int x = 0;
-    int y = 0;
+    i32 x = 0;
+    i32 y = 0;
     // The key name or the screenshot name.
     std::string name;
     // The character a key-down types, in Unicode; 0 leaves it to the game.
     std::uint32_t typed = 0;
-    int status = 0;
+    i32 status = 0;
     // The seconds of a date or the milliseconds of an advance.
-    long long seconds = 0;
-    int line = 0;
+    i64 seconds = 0;
+    i32 line = 0;
 };
 
 // Parses a script. On failure returns false and describes the first bad

@@ -4,6 +4,7 @@
 #ifndef HOMM3_EDITOR_SECONDARYSKILLSDLG_H
 #define HOMM3_EDITOR_SECONDARYSKILLSDLG_H
 
+#include "fixed_ints.h"
 #include "Editor/Array.h"
 #include "Editor/Hero.h"
 #include "Editor/resource.h"
@@ -52,16 +53,16 @@ private:
     // One slot's skill (none: -1) and mastery.
     struct _TSlot {
         _TSlot() : m_skill(eSecSkillNone), m_mastery(eMasteryNone) {}
-        _TSlot(int skill, TSkillMastery mastery) : m_skill(skill), m_mastery(mastery) {}
+        _TSlot(i32 skill, TSkillMastery mastery) : m_skill(skill), m_mastery(mastery) {}
 
-        int m_skill;
+        i32 m_skill;
         TSkillMastery m_mastery;
     };
 
-    void _onSelChangeSkillCombo(unsigned int slot);
-    void _onSelChangeMasteryCombo(unsigned int slot);
-    void _setSlot(unsigned int slot, const _TSlot& newSlot);
-    int _findSkillIndex(unsigned int slot, int skill);
+    void _onSelChangeSkillCombo(u32 slot);
+    void _onSelChangeMasteryCombo(u32 slot);
+    void _setSlot(u32 slot, const _TSlot& newSlot);
+    i32 _findSkillIndex(u32 slot, i32 skill);
 
     TArray<_TSlotControls, s_kNumSlots> _m_aSlotControls;
     TArray<_TSlot, s_kNumSlots> _m_aSlots;

@@ -14,13 +14,13 @@
 
 namespace {
 
-bool expand(const char* path, std::vector<unsigned char>& bytes)
+bool expand(const char* path, std::vector<u8>& bytes)
 {
     gzFile file = gzopen(path, "rb");
     if (!file)
         return false;
-    unsigned char buffer[65536];
-    int got;
+    u8 buffer[65536];
+    i32 got;
     while ((got = gzread(file, buffer, sizeof(buffer))) > 0)
         bytes.insert(bytes.end(), buffer, buffer + got);
     gzclose(file);
@@ -31,19 +31,19 @@ bool expand(const char* path, std::vector<unsigned char>& bytes)
 
 }
 
-int main(int argc, char** argv)
+i32 main(i32 argc, char** argv)
 {
     if (argc != 3) {
         std::fprintf(stderr, "usage: %s first.GM1 second.GM1\n", argv[0]);
         return 2;
     }
-    std::vector<unsigned char> first;
-    std::vector<unsigned char> second;
+    std::vector<u8> first;
+    std::vector<u8> second;
     if (!expand(argv[1], first) || !expand(argv[2], second)) {
         std::fprintf(stderr, "cannot read %s or %s\n", argv[1], argv[2]);
         return 2;
     }
-    int differing = 0;
+    i32 differing = 0;
     for (std::size_t at = 0; at < std::min(first.size(), second.size()); ++at)
         if (first[at] != second[at] && differing++ < 10)
             std::printf("offset %zu: %u and %u\n", at, first[at], second[at]);

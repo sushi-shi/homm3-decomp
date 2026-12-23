@@ -8,6 +8,8 @@
 // installed game (src/Platform/Posix/Folder.cpp).
 #include <stddef.h>
 
+#include "fixed_ints.h"
+
 #ifdef _WIN32
 #include <windows.h>
 #include <direct.h>
@@ -33,17 +35,17 @@ inline bool changeFolder(const char* path)
 
 // The first name that matches a pattern such as "*.h3m", and a search for
 // the others; -1 if there is none.
-inline long findFirst(const char* pattern, FoundFile* found)
+inline i32 findFirst(const char* pattern, FoundFile* found)
 {
     return _findfirst(pattern, found);
 }
 
-inline bool findNext(long search, FoundFile* found)
+inline bool findNext(i32 search, FoundFile* found)
 {
     return _findnext(search, found) == 0;
 }
 
-inline void closeFind(long search)
+inline void closeFind(i32 search)
 {
     _findclose(search);
 }
@@ -59,8 +61,8 @@ inline bool deleteFile(const char* path)
 }
 
 // The current drive; its free bytes are the product of the first three.
-inline bool diskSpace(unsigned long* sectorsPerCluster, unsigned long* bytesPerSector,
-                      unsigned long* freeClusters, unsigned long* totalClusters)
+inline bool diskSpace(u32* sectorsPerCluster, u32* bytesPerSector,
+                      u32* freeClusters, u32* totalClusters)
 {
     return GetDiskFreeSpaceA(NULL, sectorsPerCluster, bytesPerSector, freeClusters,
         totalClusters) != 0;
@@ -71,18 +73,18 @@ inline bool diskSpace(unsigned long* sectorsPerCluster, unsigned long* bytesPerS
 struct FoundFile {
     char name[260];
     // Seconds since 1970.
-    long time_write;
+    i32 time_write;
 };
 
 void currentFolder(char* buffer, size_t size);
 bool changeFolder(const char* path);
-long findFirst(const char* pattern, FoundFile* found);
-bool findNext(long search, FoundFile* found);
-void closeFind(long search);
+i32 findFirst(const char* pattern, FoundFile* found);
+bool findNext(i32 search, FoundFile* found);
+void closeFind(i32 search);
 bool fileExists(const char* path);
 bool deleteFile(const char* path);
-bool diskSpace(unsigned long* sectorsPerCluster, unsigned long* bytesPerSector,
-               unsigned long* freeClusters, unsigned long* totalClusters);
+bool diskSpace(u32* sectorsPerCluster, u32* bytesPerSector,
+               u32* freeClusters, u32* totalClusters);
 
 #endif
 

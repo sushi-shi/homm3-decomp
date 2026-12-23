@@ -12,7 +12,7 @@
 #include "Editor/Town.h"
 #include "Editor/TownPropsSpellsPage.h"
 
-TTownPropsSpellsPage::TTownPropsSpellsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
+TTownPropsSpellsPage::TTownPropsSpellsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID)
     : CPropertyPage(TTownPropsSpellsPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
@@ -32,14 +32,14 @@ TTownPropsSpellsPage::~TTownPropsSpellsPage()
 // List the level's school spells that are not disabled by default in both
 // lists, each item's data its spell: checked in the first when obligatory,
 // checked in the second when allowed. A random town may get any of them.
-void TTownPropsSpellsPage::_fillSpellLists(unsigned int level)
+void TTownPropsSpellsPage::_fillSpellLists(u32 level)
 {
     TTown* pNewTown = _getNewTown();
     TTownType townType = pNewTown->getTownType();
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         const TSpellTraits& traits = akSpellTraits[spell];
         if (!(traits.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && traits.m_school != const_invalid_school && traits.m_level - 1 == level) {
-            int index = _m_obligatorySpellsList.AddString(traits.m_name);
+            i32 index = _m_obligatorySpellsList.AddString(traits.m_name);
             _m_obligatorySpellsList.SetItemData(index, spell);
             if (_m_newMap.getVersion() >= GAME_VERSION_AB) {
                 if (_m_obligatorySpells[spell])
@@ -99,19 +99,19 @@ BOOL TTownPropsSpellsPage::OnInitDialog()
     const TTown::TTypeTraits& typeTraits = pNewTown->getTownTypeTraits();
     _m_obligatorySpells = pNewTown->getObligatorySpellsMask();
     _m_disabledSpells = pNewTown->getDisabledSpellsMask();
-    unsigned int level;
+    u32 level;
     for (level = 0; level < s_kNumSpellLevels; level++)
         _m_aNumObligatorySpells[level] = 0;
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (_m_obligatorySpells[spell]) {
-            int spellLevel = akSpellTraits[spell].m_level - 1;
+            i32 spellLevel = akSpellTraits[spell].m_level - 1;
             ++_m_aNumObligatorySpells[spellLevel];
         }
     }
     CPropertyPage::OnInitDialog();
     for (level = 0; level < s_kNumSpellLevels; level++) {
         if (typeTraits.hasMageGuildLevel(level)) {
-            int index = _m_levelCombo.AddString(TFormattedString("%d", level + 1));
+            i32 index = _m_levelCombo.AddString(TFormattedString("%d", level + 1));
             _m_levelCombo.SetItemData(index, level);
         }
     }
@@ -141,23 +141,23 @@ void TTownPropsSpellsPage::OnSelChangeLevelCombo()
 // other unchecked spells, and dropping below it enables them again.
 void TTownPropsSpellsPage::OnCheckChangeObligatorySpellsList()
 {
-    int curSel = _m_obligatorySpellsList.GetCaretIndex();
-    unsigned int spell = _m_obligatorySpellsList.GetItemData(curSel);
-    int level = akSpellTraits[spell].m_level - 1;
+    i32 curSel = _m_obligatorySpellsList.GetCaretIndex();
+    u32 spell = _m_obligatorySpellsList.GetItemData(curSel);
+    i32 level = akSpellTraits[spell].m_level - 1;
     bool bWasObligatory = _m_obligatorySpells[spell];
     bool bObligatory = _m_obligatorySpellsList.GetCheck(curSel) != 0;
     _m_obligatorySpells.set(spell, bObligatory);
     if (bObligatory) {
         if (!bWasObligatory && ++_m_aNumObligatorySpells[level] == g_spellsPerGuildLevel[level]) {
-            int count = _m_obligatorySpellsList.GetCount();
-            for (int index = 0; index < count; index++) {
+            i32 count = _m_obligatorySpellsList.GetCount();
+            for (i32 index = 0; index < count; index++) {
                 if (index != curSel && !_m_obligatorySpells[_m_obligatorySpellsList.GetItemData(index)])
                     _m_obligatorySpellsList.Enable(index, FALSE);
             }
         }
     } else if (bWasObligatory && _m_aNumObligatorySpells[level]-- == g_spellsPerGuildLevel[level]) {
-        int count = _m_obligatorySpellsList.GetCount();
-        for (int index = 0; index < count; index++) {
+        i32 count = _m_obligatorySpellsList.GetCount();
+        for (i32 index = 0; index < count; index++) {
             if (index != curSel && !_m_obligatorySpells[_m_obligatorySpellsList.GetItemData(index)])
                 _m_obligatorySpellsList.Enable(index, TRUE);
         }
@@ -166,7 +166,7 @@ void TTownPropsSpellsPage::OnCheckChangeObligatorySpellsList()
 
 void TTownPropsSpellsPage::OnCheckChangeDisabledSpellsList()
 {
-    int curSel = _m_disabledSpellsList.GetCaretIndex();
-    unsigned int spell = _m_disabledSpellsList.GetItemData(curSel);
+    i32 curSel = _m_disabledSpellsList.GetCaretIndex();
+    u32 spell = _m_disabledSpellsList.GetItemData(curSel);
     _m_disabledSpells[spell] = !_m_disabledSpellsList.GetCheck(curSel);
 }

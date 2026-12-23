@@ -29,20 +29,20 @@ void TTimedEvent::setBApplyToPlayer(TPlayer player, bool bApply)
     _m_bApplyToPlayer[player] = bApply;
 }
 
-void TTimedEvent::setFirstOccurence(unsigned int newDay)
+void TTimedEvent::setFirstOccurence(u32 newDay)
 {
     assert(newDay < kNumDaysPerYear * 2);
     _m_firstOccurence = newDay;
 }
 
-void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
+void TTimedEvent::setSubsequentInterval(u32 newInterval)
 {
     assert(newInterval <= kNumDaysPerYear);
     _m_subsequentInterval = newInterval;
 }
 
 // The event's record in the map file.
-void TTimedEvent::read(TRawIStream* pIStream, int version)
+void TTimedEvent::read(TRawIStream* pIStream, i32 version)
 {
     std::string text;
     *pIStream >> text;
@@ -52,19 +52,19 @@ void TTimedEvent::read(TRawIStream* pIStream, int version)
         text.erase(s_kMaxMessageLen);
     setMessage(text);
     *pIStream >> _m_resourceQuantities;
-    unsigned char players;
+    u8 players;
     *pIStream >> players;
-    for (unsigned int player = 0; player < kNumPlayers; player++)
+    for (u32 player = 0; player < kNumPlayers; player++)
         setBApplyToPlayer(TPlayer(player), (players & 1 << player) != 0);
     if (version >= MAP_FORMAT_SHADOW_OF_DEATH) {
-        _m_bApplyToHuman = readValue<signed char>(*pIStream) != 0;
+        _m_bApplyToHuman = readValue<i8>(*pIStream) != 0;
     } else {
         _m_bApplyToHuman = true;
     }
-    _m_bApplyToComputer = readValue<signed char>(*pIStream) != 0;
-    setFirstOccurence(readValue<short>(*pIStream));
-    setSubsequentInterval(readValue<short>(*pIStream));
-    signed char aReserved[kNumTimedEventReserved];
+    _m_bApplyToComputer = readValue<i8>(*pIStream) != 0;
+    setFirstOccurence(readValue<i16>(*pIStream));
+    setSubsequentInterval(readValue<i16>(*pIStream));
+    i8 aReserved[kNumTimedEventReserved];
     *pIStream >> aReserved;
 }
 
@@ -97,21 +97,21 @@ bool TTimedEvent::getBApplyToPlayer(TPlayer player) const
     return _m_bApplyToPlayer.test(player);
 }
 
-void TTimedEvent::write(TRawOStream* pOStream, int version) const
+void TTimedEvent::write(TRawOStream* pOStream, i32 version) const
 {
     *pOStream << _m_name << _m_message << _m_resourceQuantities;
-    unsigned char players = 0;
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    u8 players = 0;
+    for (u32 player = 0; player < kNumPlayers; player++) {
         if (_m_bApplyToPlayer.test(player))
             players |= 1 << player;
     }
     *pOStream << players;
     if (version >= GAME_VERSION_SOD)
-        *pOStream << static_cast<signed char>(_m_bApplyToHuman);
-    *pOStream << static_cast<signed char>(_m_bApplyToComputer);
-    *pOStream << static_cast<short>(_m_firstOccurence);
-    *pOStream << static_cast<short>(_m_subsequentInterval);
-    signed char aReserved[kNumTimedEventReserved];
+        *pOStream << static_cast<i8>(_m_bApplyToHuman);
+    *pOStream << static_cast<i8>(_m_bApplyToComputer);
+    *pOStream << static_cast<i16>(_m_firstOccurence);
+    *pOStream << static_cast<i16>(_m_subsequentInterval);
+    i8 aReserved[kNumTimedEventReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }

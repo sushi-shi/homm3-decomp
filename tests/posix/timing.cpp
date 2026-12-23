@@ -50,14 +50,14 @@ enum class Then { Pump, Sleep, Compute };
 Then g_then = Then::Pump;
 
 // Half a second of a loud square wave as a WAVE file.
-std::vector<unsigned char> wave()
+std::vector<u8> wave()
 {
-    const unsigned rate = 22050;
-    const unsigned length = rate / 2;
-    std::vector<unsigned char> file(44 + length, 0);
-    auto put = [&](std::size_t at, unsigned value, int bytes) {
-        for (int i = 0; i < bytes; ++i)
-            file[at + i] = static_cast<unsigned char>(value >> (8 * i));
+    const u32 rate = 22050;
+    const u32 length = rate / 2;
+    std::vector<u8> file(44 + length, 0);
+    auto put = [&](std::size_t at, u32 value, i32 bytes) {
+        for (i32 i = 0; i < bytes; ++i)
+            file[at + i] = static_cast<u8>(value >> (8 * i));
     };
     std::memcpy(&file[0], "RIFF", 4);
     put(4, 36 + length, 4);
@@ -71,14 +71,14 @@ std::vector<unsigned char> wave()
     put(34, 8, 2);
     std::memcpy(&file[36], "data", 4);
     put(40, length, 4);
-    for (unsigned i = 0; i < length; ++i)
+    for (u32 i = 0; i < length; ++i)
         file[44 + i] = i / 25 % 2 ? 0xc0 : 0x40;
     return file;
 }
 
-int g_moves = 0;
+i32 g_moves = 0;
 
-long answer(platform::WindowHandle, unsigned message, unsigned, long)
+i32 answer(platform::WindowHandle, u32 message, u32, i32)
 {
     if (message == platform::messagePointerMove)
         ++g_moves;
@@ -99,7 +99,7 @@ long answer(platform::WindowHandle, unsigned message, unsigned, long)
     return 0;
 }
 
-void pump(int milliseconds)
+void pump(i32 milliseconds)
 {
     const std::uint64_t end = SDL_GetTicksNS() + milliseconds * 1000000ull;
     while (SDL_GetTicksNS() < end)
@@ -133,7 +133,7 @@ void windowEvent(SDL_EventType type)
 bool movesAreOne()
 {
     pump(20);
-    for (int i = 0; i < 1000; ++i) {
+    for (i32 i = 0; i < 1000; ++i) {
         SDL_Event event;
         SDL_zero(event);
         event.type = SDL_EVENT_MOUSE_MOTION;
@@ -149,12 +149,12 @@ bool movesAreOne()
 }
 
 // The moments of the clicks, in the log's microseconds.
-std::vector<std::vector<long long>> g_clicks;
+std::vector<std::vector<i64>> g_clicks;
 
-void clicks(int count)
+void clicks(i32 count)
 {
     g_clicks.emplace_back();
-    for (int i = 0; i < count; ++i) {
+    for (i32 i = 0; i < count; ++i) {
         button(true);
         g_clicks.back().push_back(platform::trace::now());
         pump(37 + i % 5);
@@ -172,12 +172,12 @@ double median(std::vector<double> values)
 }
 
 struct Event {
-    long long time;
+    i64 time;
     std::string name;
 };
 
 // The first event of a name at or after a moment.
-long long after(const std::vector<Event>& events, long long time, const std::string& name)
+i64 after(const std::vector<Event>& events, i64 time, const std::string& name)
 {
     for (const Event& event : events) {
         if (event.time >= time && event.name == name)
@@ -188,7 +188,7 @@ long long after(const std::vector<Event>& events, long long time, const std::str
 
 }
 
-int main(int argc, char** argv)
+i32 main(i32 argc, char** argv)
 {
     if (argc != 3) {
         std::fprintf(stderr, "usage: homm3_timing <folder> record|plain\n");
@@ -215,14 +215,14 @@ int main(int argc, char** argv)
     }
     if (!platform::openWindow(answer, "timing", false))
         return 1;
-    int windows = 0;
+    i32 windows = 0;
     SDL_Window** all = SDL_GetWindows(&windows);
     g_window = windows ? SDL_GetWindowID(all[0]) : 0;
     SDL_free(all);
     platform::ColorMasks masks;
     g_screen = platform::openScreen(false, &masks);
     g_picture = platform::createSurface(64, 64);
-    const std::vector<unsigned char> sound = wave();
+    const std::vector<u8> sound = wave();
     platform::SoundDevice device = platform::openSoundDevice();
     if (!device) {
         std::fprintf(stderr, "FAIL: no sound device\n");
@@ -235,7 +235,7 @@ int main(int argc, char** argv)
     pump(300);
     phases.push_back("at the start");
     clicks(20);
-    for (int stall : { 50, 200, 1000, 5000 }) {
+    for (i32 stall : { 50, 200, 1000, 5000 }) {
         SDL_Delay(static_cast<Uint32>(stall));
         phases.push_back("after a stall of " + std::to_string(stall) + " ms");
         // The first pump finds everything the stall left behind.
@@ -260,7 +260,7 @@ int main(int argc, char** argv)
     clicks(10);
     phases.push_back("after a long run");
     clicks(20);
-    int failures = movesAreOne() ? 0 : 1;
+    i32 failures = movesAreOne() ? 0 : 1;
     platform::host::shutdown();
 
     std::vector<Event> events;
@@ -280,10 +280,10 @@ int main(int argc, char** argv)
         std::vector<double> message;
         std::vector<double> picture;
         std::vector<double> heard;
-        for (long long click : g_clicks[phase]) {
-            const long long read = after(events, click, "in left-down");
-            const long long drawn = after(events, read, "draw");
-            const long long started = after(events, read, "sound");
+        for (i64 click : g_clicks[phase]) {
+            const i64 read = after(events, click, "in left-down");
+            const i64 drawn = after(events, read, "draw");
+            const i64 started = after(events, read, "sound");
             message.push_back(static_cast<double>(read - click) / 1000);
             picture.push_back(static_cast<double>(after(events, drawn, "shown") - drawn) / 1000);
             heard.push_back(static_cast<double>(after(events, started, "mixed") - started) / 1000);
@@ -292,7 +292,7 @@ int main(int argc, char** argv)
         const double limits[3] = { kInput, kFrame, kBlock + kMargin };
         std::printf("%-30s %10.1f %10.1f %10.1f\n", phases[phase].c_str(), delays[0], delays[1],
                     delays[2]);
-        for (int i = 0; i < 3; ++i) {
+        for (i32 i = 0; i < 3; ++i) {
             if (delays[i] > limits[i]) {
                 std::printf("FAIL: %.1f ms, allowed are %.1f\n", delays[i], limits[i]);
                 ++failures;

@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/BlackBoxPropsContentsPage.h"
 #include "Editor/EventPropsGeneralPage.h"
@@ -17,7 +18,7 @@ public:
     TEventPropsSheet(CWnd* pParentWnd, TEvent* pEvent, const TPlayerMask& playersPresent, EGameVersion mapVersion);
     virtual ~TEventPropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
 protected:

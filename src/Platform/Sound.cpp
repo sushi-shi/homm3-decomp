@@ -16,21 +16,21 @@
 struct _SAMPLE {
     platform::audio::SoundPointer sound;
     platform::audio::VoiceId voice = 0;
-    int loops = 1;
-    int volume = 127;
+    i32 loops = 1;
+    i32 volume = 127;
     bool stopped = false;
     // For the log: which handle, and the file it plays.
-    int slot = 0;
-    unsigned length = 0;
-    unsigned checksum = 0;
+    i32 slot = 0;
+    u32 length = 0;
+    u32 checksum = 0;
 };
 
 struct _STREAM {
     platform::audio::SoundPointer sound;
     platform::audio::VoiceId voice = 0;
-    int loops = 1;
-    int volume = 127;
-    int position = 0;
+    i32 loops = 1;
+    i32 volume = 127;
+    i32 position = 0;
 };
 
 struct platform::SoundOutput {
@@ -41,7 +41,7 @@ namespace {
 
 SoundOutput g_output;
 
-float gain(int volume)
+float gain(i32 volume)
 {
     return volume <= 0 ? 0.0f : volume >= 127 ? 1.0f : volume / 127.0f;
 }
@@ -80,7 +80,7 @@ Sample allocateSample(SoundDevice device)
 {
     if (!present(device, "allocateSample"))
         return nullptr;
-    static int slots = 0;
+    static i32 slots = 0;
     Sample sample = new _SAMPLE;
     sample->slot = slots++;
     return sample;
@@ -105,12 +105,12 @@ void setSampleFile(Sample sample, const void* wave)
     audio::stop(sample->voice);
     sample->voice = 0;
     // The RIFF header gives the file's length.
-    const unsigned char* bytes = static_cast<const unsigned char*>(wave);
+    const u8* bytes = static_cast<const u8*>(wave);
     std::size_t size = 8 + (bytes[4] | (bytes[5] << 8) | (bytes[6] << 16)
                             | (static_cast<std::size_t>(bytes[7]) << 24));
     sample->sound = audio::decodeWave(wave, size);
     if (trace::on()) {
-        sample->length = static_cast<unsigned>(size);
+        sample->length = static_cast<u32>(size);
         sample->checksum = 2166136261u;
         for (std::size_t i = 0; i < size && i < 2048; ++i)
             sample->checksum = (sample->checksum ^ bytes[i]) * 16777619u;
@@ -119,14 +119,14 @@ void setSampleFile(Sample sample, const void* wave)
         host::log("a sound effect of %zu bytes cannot be decoded and stays silent", size);
 }
 
-void setSampleLoops(Sample sample, int count)
+void setSampleLoops(Sample sample, i32 count)
 {
     if (!present(sample, "setSampleLoops"))
         return;
     sample->loops = count;
 }
 
-void setSampleVolume(Sample sample, int volume)
+void setSampleVolume(Sample sample, i32 volume)
 {
     if (!present(sample, "setSampleVolume"))
         return;
@@ -134,7 +134,7 @@ void setSampleVolume(Sample sample, int volume)
     audio::setVolume(sample->voice, gain(volume));
 }
 
-int sampleVolume(Sample sample)
+i32 sampleVolume(Sample sample)
 {
     if (!present(sample, "sampleVolume"))
         return 0;
@@ -179,7 +179,7 @@ void endSample(Sample sample)
     sample->stopped = false;
 }
 
-int sampleStatus(Sample sample)
+i32 sampleStatus(Sample sample)
 {
     if (!sample)
         return 0;
@@ -199,7 +199,7 @@ Music openMusic(SoundDevice device, const char* gamePath)
     }
     std::int64_t before = trace::now();
     audio::SoundPointer sound = audio::openMp3(path.c_str());
-    trace::event("music-open %d %s", static_cast<int>(trace::now() - before), gamePath);
+    trace::event("music-open %d %s", static_cast<i32>(trace::now() - before), gamePath);
     if (!sound)
         return nullptr;
     Music music = new _STREAM;
@@ -238,7 +238,7 @@ void pauseMusic(Music music, bool paused)
     audio::pause(music->voice, paused);
 }
 
-int musicStatus(Music music)
+i32 musicStatus(Music music)
 {
     if (!music)
         return 0;
@@ -247,7 +247,7 @@ int musicStatus(Music music)
     return audio::paused(music->voice) ? soundPaused : soundPlaying;
 }
 
-void setMusicVolume(Music music, int volume)
+void setMusicVolume(Music music, i32 volume)
 {
     if (!present(music, "setMusicVolume"))
         return;
@@ -256,14 +256,14 @@ void setMusicVolume(Music music, int volume)
     audio::setVolume(music->voice, gain(volume));
 }
 
-int musicVolume(Music music)
+i32 musicVolume(Music music)
 {
     if (!present(music, "musicVolume"))
         return 0;
     return music->volume;
 }
 
-void setMusicLoops(Music music, int count)
+void setMusicLoops(Music music, i32 count)
 {
     if (!present(music, "setMusicLoops"))
         return;
@@ -272,16 +272,16 @@ void setMusicLoops(Music music, int count)
 
 // Positions are frames of the decoded music; the game only hands back
 // what it was given.
-int musicPosition(Music music)
+i32 musicPosition(Music music)
 {
     if (!present(music, "musicPosition"))
         return 0;
     if (audio::active(music->voice))
-        return static_cast<int>(audio::position(music->voice));
+        return static_cast<i32>(audio::position(music->voice));
     return music->position;
 }
 
-void setMusicPosition(Music music, int offset)
+void setMusicPosition(Music music, i32 offset)
 {
     if (!present(music, "setMusicPosition"))
         return;

@@ -16,11 +16,11 @@ font::font() : resource("", RType_font), Data(NULL)
     m_dataSize = 0;
 }
 
-font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
-           unsigned char* d)
+font::font(const char* name, const font::TFontSpec& fontspec, i32 dsize,
+           u8* d)
     : resource(name, RType_font), fs(fontspec)
 {
-    Data = new unsigned char[dsize];
+    Data = new u8[dsize];
     m_dataSize = dsize;
     if (Data)
         memcpy(Data, d, dsize);
@@ -34,9 +34,9 @@ font::~font()
 
 // Built-in colors start at palette index 10. A custom color carries
 // its palette index in the low byte.
-int font::GetColor(font::TColor color_scheme, bool highlighted)
+i32 font::GetColor(font::TColor color_scheme, bool highlighted)
 {
-    int color;
+    i32 color;
     if (!(color_scheme & CUSTOM_COLOR)) {
         color = color_scheme + 9;
         if (highlighted && (color_scheme == PRIMARY || color_scheme == WHITE
@@ -59,10 +59,10 @@ void font::swap_content(font& other)
     TFontSpec spec = fs;
     fs = other.fs;
     other.fs = spec;
-    unsigned char* data = Data;
+    u8* data = Data;
     Data = other.Data;
     other.Data = data;
-    int size = m_dataSize;
+    i32 size = m_dataSize;
     m_dataSize = other.m_dataSize;
     other.m_dataSize = size;
 }
@@ -74,23 +74,23 @@ void font::swap_content(font& other)
 //     row    #  #  #  #  .     |
 //               ^              ^
 //              pen          next pen
-void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
+void font::DrawCharacter(i32 c, Bitmap16Bit* bmp, i32 x, i32 y, i32 color) const
 {
     assert(c >= 0 && c < GLYPH_COUNT);
     if (c < 0)
         return;
     if (c >= GLYPH_COUNT)
         return;
-    int width = fs.abc[c].abcB;
-    int height = fs.height;
-    unsigned char* src = Data + fs.Offset[c];
-    unsigned char* dst = static_cast<unsigned char*>(
+    i32 width = fs.abc[c].abcB;
+    i32 height = fs.height;
+    u8* src = Data + fs.Offset[c];
+    u8* dst = static_cast<u8*>(
                              static_cast<void*>(bmp->GetMap()))
                          + y * bmp->GetPitch() + 2 * (x + fs.abc[c].abcA);
-    for (int row = 0; row < height; row++) {
-        unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));
-        for (int col = 0; col < width; col++) {
-            unsigned char pix = *src++;
+    for (i32 row = 0; row < height; row++) {
+        u16* out = static_cast<u16*>(static_cast<void*>(dst));
+        for (i32 col = 0; col < width; col++) {
+            u8 pix = *src++;
             if (pix != 0) {
                 if (pix == GLYPH_PIXEL_SOLID)
                     *out = Palette.Palette[color];
@@ -104,14 +104,14 @@ void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
 }
 
 // The cursor is an underscore. The clip arguments are unused.
-void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
-                      int clipX, int clipY, int clipWidth, int clipHeight,
+void font::DrawCursor(Bitmap16Bit* bitmap, i32 x, i32 y, i32 color,
+                      i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight,
                       bool highlighted)
 {
     DrawCharacter('_', bitmap, x, y, color + highlighted);
 }
 
-int font::get_memory_usage() const
+i32 font::get_memory_usage() const
 {
     return m_dataSize + sizeof(font);
 }
@@ -130,11 +130,11 @@ bool isMark(const TTextCell& cell)
 // Whether a line that starts at the cell lineStart may end before the cell
 // at pos though no space is there: next to a double-byte character. Marks
 // in between do not count.
-bool mayBreakBefore(const TTextCells& cells, int lineStart, int pos)
+bool mayBreakBefore(const TTextCells& cells, i32 lineStart, i32 pos)
 {
     if (cells[pos].code == 0 || isMark(cells[pos]))
         return false;
-    int before = pos - 1;
+    i32 before = pos - 1;
     while (before >= lineStart && isMark(cells[before]))
         --before;
     return before >= lineStart
@@ -147,7 +147,7 @@ bool breaksBetween(const TTextCells& cells)
 {
     if (CharacterSet::selected())
         return true;
-    for (unsigned i = 0; i < cells.size(); i++)
+    for (u32 i = 0; i < cells.size(); i++)
         if (CharacterSet::isWide(cells[i].code))
             return true;
     return false;
@@ -156,19 +156,19 @@ bool breaksBetween(const TTextCells& cells)
 // The cell where the next line starts. The space or line break that ends a
 // line is passed over. In a double-byte language a line can also end where
 // there is neither.
-int nextLine(const TTextCells& cells, int lineStart, int pos)
+i32 nextLine(const TTextCells& cells, i32 lineStart, i32 pos)
 {
-    if (pos >= static_cast<int>(cells.size()) || cells[pos].code == ' '
+    if (pos >= static_cast<i32>(cells.size()) || cells[pos].code == ' '
             || cells[pos].code == '\n' || cells[pos].code == 0 || !breaksBetween(cells))
         return pos + 1;
     return pos > lineStart ? pos : lineStart + 1;
 }
 
 // Whether the text is highlighted at the cell end.
-bool highlightedAt(const TTextCells& cells, int end)
+bool highlightedAt(const TTextCells& cells, i32 end)
 {
     bool highlighted = false;
-    for (int i = 0; i < end; i++)
+    for (i32 i = 0; i < end; i++)
         if (isMark(cells[i]))
             highlighted = cells[i].code == '{';
     return highlighted;
@@ -178,47 +178,47 @@ bool highlightedAt(const TTextCells& cells, int end)
 
 // While a text is set tighter: a pixel less for each space and each double-byte
 // character, whose picture has an empty column in front.
-int g_tighter = 0;
+i32 g_tighter = 0;
 
 font::TTextWatcher font::s_watcher = NULL;
 font::TSmallerFont font::s_smaller = NULL;
 font::TMayDivide font::s_mayDivide = NULL;
 font::TForeignFont font::s_foreign = NULL;
 
-const CharacterSet::TSheet* font::wideSheet(int code) const
+const CharacterSet::TSheet* font::wideSheet(i32 code) const
 {
     const CharacterSet* characters = CharacterSet::setOf(code);
     return characters ? characters->sheet(get_Name()) : NULL;
 }
 
-const font* font::foreignFont(int code) const
+const font* font::foreignFont(i32 code) const
 {
     return s_foreign ? s_foreign(*this, CharacterSet::foreignPage(code), code & 0xff) : NULL;
 }
 
 // Take the text apart into characters with their widths. A last cell of
 // code 0 stands for the end of the text.
-void font::decode(const char* text, int size, TTextCells& cells) const
+void font::decode(const char* text, i32 size, TTextCells& cells) const
 {
     cells.clear();
     // An overlong word can leave a line that ends before it starts.
     if (size > 0)
         cells.reserve(size + 1);
     TTextCell cell;
-    int offset = 0;
+    i32 offset = 0;
     while (offset < size && text[offset]) {
-        int length = CharacterSet::length(text + offset);
+        i32 length = CharacterSet::length(text + offset);
         cell.offset = offset;
-        cell.code = static_cast<unsigned char>(text[offset]);
-        cell.width = GetCharacterWidth(static_cast<unsigned char>(cell.code));
+        cell.code = static_cast<u8>(text[offset]);
+        cell.width = GetCharacterWidth(static_cast<u8>(cell.code));
         if (cell.code == ' ')
             cell.width -= g_tighter;
         if (length > 1) {
             // The byte that names another page goes above the character's two.
             if (length == 2 && cell.code < 0x80)
                 cell.code <<= 8;
-            for (int i = 1; i < length; i++)
-                cell.code = cell.code << 8 | static_cast<unsigned char>(text[offset + i]);
+            for (i32 i = 1; i < length; i++)
+                cell.code = cell.code << 8 | static_cast<u8>(text[offset + i]);
             cell.width = GetCharacterWidth('?');
             if (CharacterSet::isWide(cell.code)) {
                 const CharacterSet::TSheet* sheet = wideSheet(cell.code);
@@ -228,7 +228,7 @@ void font::decode(const char* text, int size, TTextCells& cells) const
                 const font* foreign = foreignFont(cell.code);
                 if (foreign)
                     cell.width = foreign->GetCharacterWidth(
-                        static_cast<unsigned char>(cell.code));
+                        static_cast<u8>(cell.code));
             }
         }
         cells.push_back(cell);
@@ -240,12 +240,12 @@ void font::decode(const char* text, int size, TTextCells& cells) const
     cells.push_back(cell);
 }
 
-int font::leftBearing(int code) const
+i32 font::leftBearing(i32 code) const
 {
     return code >= GLYPH_COUNT ? 0 : fs.abc[code].abcA;
 }
 
-int font::rightBearing(int code) const
+i32 font::rightBearing(i32 code) const
 {
     return code >= GLYPH_COUNT ? 0 : fs.abc[code].abcC;
 }
@@ -259,13 +259,13 @@ int font::rightBearing(int code) const
 //     . . . .        . . s .
 //
 // The text goes over the shadow. Both stay inside the clip box.
-void font::DrawWideCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color,
-                             int clipX, int clipY, int clipWidth, int clipHeight) const
+void font::DrawWideCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color,
+                             i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const
 {
     const CharacterSet* characters = CharacterSet::setOf(code);
     const CharacterSet::TSheet* sheet = wideSheet(code);
     code &= 0xffff;
-    const unsigned long* rows = sheet ? characters->glyph(*sheet, code) : NULL;
+    const u32* rows = sheet ? characters->glyph(*sheet, code) : NULL;
     if (!rows) {
         char subject[64];
         char line[160];
@@ -277,28 +277,28 @@ void font::DrawWideCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color
         DrawCharacter('?', bmp, x, y, color);
         return;
     }
-    int left = clipX > 0 ? clipX : 0;
-    int top = clipY > 0 ? clipY : 0;
-    int right = clipX + clipWidth;
+    i32 left = clipX > 0 ? clipX : 0;
+    i32 top = clipY > 0 ? clipY : 0;
+    i32 right = clipX + clipWidth;
     if (right > bmp->GetWidth())
         right = bmp->GetWidth();
-    int bottom = clipY + clipHeight;
+    i32 bottom = clipY + clipHeight;
     if (bottom > bmp->GetHeight())
         bottom = bmp->GetHeight();
     x += sheet->left;
     y += sheet->top;
-    for (int pass = sheet->shadow ? 0 : 1; pass < 2; pass++) {
-        int shift = pass == 0 ? 1 : 0;
-        unsigned short pixel = Palette.Palette[pass == 0 ? 32 : color];
-        for (int row = 0; row < sheet->rows; row++) {
-            int outY = y + row + shift;
+    for (i32 pass = sheet->shadow ? 0 : 1; pass < 2; pass++) {
+        i32 shift = pass == 0 ? 1 : 0;
+        u16 pixel = Palette.Palette[pass == 0 ? 32 : color];
+        for (i32 row = 0; row < sheet->rows; row++) {
+            i32 outY = y + row + shift;
             if (outY < top || outY >= bottom)
                 continue;
-            unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(bmp->GetMap()))
+            u16* out = static_cast<u16*>(static_cast<void*>(
+                static_cast<u8*>(static_cast<void*>(bmp->GetMap()))
                 + outY * bmp->GetPitch()));
-            unsigned long bits = rows[row];
-            for (int outX = x + shift; bits; outX++, bits >>= 1)
+            u32 bits = rows[row];
+            for (i32 outX = x + shift; bits; outX++, bits >>= 1)
                 if ((bits & 1) && outX >= left && outX < right)
                     out[outX] = pixel;
         }
@@ -306,12 +306,12 @@ void font::DrawWideCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color
 }
 
 // The row below the capitals.
-int font::baseline() const
+i32 font::baseline() const
 {
-    const unsigned char* pixels = Data + fs.Offset['H'];
-    int width = fs.abc['H'].abcB;
-    for (int row = fs.height; row-- > 0;)
-        for (int col = 0; col < width; col++)
+    const u8* pixels = Data + fs.Offset['H'];
+    i32 width = fs.abc['H'].abcB;
+    for (i32 row = fs.height; row-- > 0;)
+        for (i32 col = 0; col < width; col++)
             if (pixels[row * width + col] == GLYPH_PIXEL_SOLID)
                 return row + 1;
     return fs.height;
@@ -324,11 +324,11 @@ int font::baseline() const
 //      ####    # #
 //      #  #   #   #
 //     ------+--------  baseline
-void font::DrawForeignCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color,
-                                int clipX, int clipY, int clipWidth, int clipHeight) const
+void font::DrawForeignCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color,
+                                i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const
 {
     const font* foreign = foreignFont(code);
-    int c = code & 0xff;
+    i32 c = code & 0xff;
     if (!foreign) {
         char subject[64];
         char line[160];
@@ -339,25 +339,25 @@ void font::DrawForeignCharacter(int code, Bitmap16Bit* bmp, int x, int y, int co
         DrawCharacter('?', bmp, x, y, color);
         return;
     }
-    int left = clipX > 0 ? clipX : 0;
-    int top = clipY > 0 ? clipY : 0;
-    int right = clipX + clipWidth;
+    i32 left = clipX > 0 ? clipX : 0;
+    i32 top = clipY > 0 ? clipY : 0;
+    i32 right = clipX + clipWidth;
     if (right > bmp->GetWidth())
         right = bmp->GetWidth();
-    int bottom = clipY + clipHeight;
+    i32 bottom = clipY + clipHeight;
     if (bottom > bmp->GetHeight())
         bottom = bmp->GetHeight();
     x += foreign->fs.abc[c].abcA;
     y += baseline() - foreign->baseline();
-    const unsigned char* pixels = foreign->Data + foreign->fs.Offset[c];
-    int width = foreign->fs.abc[c].abcB;
-    for (int row = 0; row < foreign->fs.height; row++, pixels += width) {
+    const u8* pixels = foreign->Data + foreign->fs.Offset[c];
+    i32 width = foreign->fs.abc[c].abcB;
+    for (i32 row = 0; row < foreign->fs.height; row++, pixels += width) {
         if (y + row < top || y + row >= bottom)
             continue;
-        unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(bmp->GetMap()))
+        u16* out = static_cast<u16*>(static_cast<void*>(
+            static_cast<u8*>(static_cast<void*>(bmp->GetMap()))
             + (y + row) * bmp->GetPitch()));
-        for (int col = 0; col < width; col++)
+        for (i32 col = 0; col < width; col++)
             if (pixels[col] && x + col >= left && x + col < right)
                 out[x + col] = Palette.Palette[pixels[col] == GLYPH_PIXEL_SOLID ? color : 32];
     }
@@ -365,10 +365,10 @@ void font::DrawForeignCharacter(int code, Bitmap16Bit* bmp, int x, int y, int co
 
 // Braces switch highlighting on and off without drawing a glyph.
 // The cursor position counts the braces along with the visible text.
-void font::DrawStringExecute(const unsigned char* text, int count,
-                             Bitmap16Bit* bitmap, int x, int y,
-                             font::TColor color_scheme, int clipX, int clipY,
-                             int clipWidth, int clipHeight, int cursorPos,
+void font::DrawStringExecute(const u8* text, i32 count,
+                             Bitmap16Bit* bitmap, i32 x, i32 y,
+                             font::TColor color_scheme, i32 clipX, i32 clipY,
+                             i32 clipWidth, i32 clipHeight, i32 cursorPos,
                              bool highlighted)
 {
     y += fs.baseyoffset;
@@ -392,7 +392,7 @@ void font::DrawStringExecute(const unsigned char* text, int count,
         ++cell;
     }
 
-    const int color = GetColor(color_scheme, false);
+    const i32 color = GetColor(color_scheme, false);
 
     if (count >= 0 && cell == end && cursorPos != -1) {
         DrawCursor(bitmap, x, y, color, clipX, clipY,
@@ -400,9 +400,9 @@ void font::DrawStringExecute(const unsigned char* text, int count,
         return;
     }
 
-    const int start = cell->offset;
+    const i32 start = cell->offset;
     for (; cell != end; ++cell) {
-        int c = cell->code;
+        i32 c = cell->code;
         if (c == '{') {
             highlighted = true;
         } else if (c == '}') {
@@ -435,7 +435,7 @@ void font::DrawStringExecute(const unsigned char* text, int count,
 
 // A byte that starts no character of the code page: the Western letter of
 // that byte is drawn, which is what an English file means by it.
-void font::reportUndecoded(const unsigned char* text, int offset) const
+void font::reportUndecoded(const u8* text, i32 offset) const
 {
     char subject[32];
     char line[160];
@@ -447,9 +447,9 @@ void font::reportUndecoded(const unsigned char* text, int offset) const
 }
 
 void font::DrawString(const char* text, Bitmap16Bit* bitmap,
-                      int x, int y, TColor color)
+                      i32 x, i32 y, TColor color)
 {
-    DrawStringExecute(reinterpret_cast<const unsigned char*>(text), strlen(text),
+    DrawStringExecute(reinterpret_cast<const u8*>(text), strlen(text),
                       bitmap, x, y, color,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
@@ -457,45 +457,45 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 // Retail bug: The leading abcA and backtracked abcC tests use an unsigned
 // byte, but their adjustments use signed char. A high byte with a negative
 // bearing, such as 0xee in MEDFONT.FNT, reads before the table.
-static int bearingGlyphIndex(int code)
+static i32 bearingGlyphIndex(i32 code)
 {
 #if HOMM3_FIX_BUGS
     return code;
 #else
-    return static_cast<signed char>(code);
+    return static_cast<i8>(code);
 #endif
 }
 
 // Whether a field shows all of a text, wrapped between words. The first
 // line is drawn in a field lower than the font too.
-bool font::holds(const char* str, int boxWidth, int boxHeight) const
+bool font::holds(const char* str, i32 boxWidth, i32 boxHeight) const
 {
     return LineLength(str, boxWidth) * fs.height <= boxHeight
         && longest_word_length(str) <= boxWidth;
 }
 
 // The row below the lowest pixel of the text's characters.
-int font::inkBottom(const TTextCells& cells, int begin, int end) const
+i32 font::inkBottom(const TTextCells& cells, i32 begin, i32 end) const
 {
-    int bottom = 0;
-    for (int i = begin; i < end; i++) {
-        int code = cells[i].code;
-        int rows = 0;
+    i32 bottom = 0;
+    for (i32 i = begin; i < end; i++) {
+        i32 code = cells[i].code;
+        i32 rows = 0;
         if (isMark(cells[i]) || code == ' ' || code == '\n') {
             continue;
         } else if (CharacterSet::isWide(code)) {
             const CharacterSet::TSheet* sheet = wideSheet(code);
-            const unsigned long* glyph = sheet
+            const u32* glyph = sheet
                 ? CharacterSet::setOf(code)->glyph(*sheet, code & 0xffff) : NULL;
-            for (int row = glyph ? sheet->rows : 0; row-- > 0 && rows == 0;)
+            for (i32 row = glyph ? sheet->rows : 0; row-- > 0 && rows == 0;)
                 if (glyph[row])
                     rows = sheet->top + row + 1 + sheet->shadow;
         } else if (CharacterSet::isForeign(code)) {
             rows = fs.height;
         } else {
-            int width = fs.abc[code].abcB;
-            const unsigned char* pixels = Data + fs.Offset[code];
-            for (int pixel = fs.height * width; pixel-- > 0 && rows == 0;)
+            i32 width = fs.abc[code].abcB;
+            const u8* pixels = Data + fs.Offset[code];
+            for (i32 pixel = fs.height * width; pixel-- > 0 && rows == 0;)
                 if (pixels[pixel])
                     rows = pixel / width + 1;
         }
@@ -514,24 +514,24 @@ int font::inkBottom(const TTextCells& cells, int begin, int end) const
 //     |              |         | Dificultad   | 14, its lowest pixel in the field
 //     +--------------+         +--------------+
 //       Dificultad     16
-int font::closerStep(const char* str, int boxWidth, int boxHeight, int parts, int whole) const
+i32 font::closerStep(const char* str, i32 boxWidth, i32 boxHeight, i32 parts, i32 whole) const
 {
     if (longest_word_length(str) > boxWidth)
         return 0;
     TTextCells cells;
     decode(str, strlen(str), cells);
-    int limit = cells.size() - 1;
-    int lines = 0;
-    int lastLine = 0;
-    for (int pos = 0; pos < limit; ++lines) {
-        int width;
+    i32 limit = cells.size() - 1;
+    i32 lines = 0;
+    i32 lastLine = 0;
+    for (i32 pos = 0; pos < limit; ++lines) {
+        i32 width;
         lastLine = pos;
         pos = nextLine(cells, pos, fitLine(cells, pos, boxWidth, width));
     }
-    int free = boxHeight - inkBottom(cells, lastLine, limit);
+    i32 free = boxHeight - inkBottom(cells, lastLine, limit);
     if (free < 0)
         return 0;
-    int step = lines > 1 ? free / (lines - 1) : fs.height;
+    i32 step = lines > 1 ? free / (lines - 1) : fs.height;
     if (step > fs.height)
         step = fs.height;
     return step * whole >= fs.height * parts ? step : 0;
@@ -544,16 +544,16 @@ int font::closerStep(const char* str, int boxWidth, int boxHeight, int parts, in
 //
 //     |Donnervogel|   ->   |Donner-|
 //             ^ 52         |vogel  |
-std::string font::divided(const char* str, int boxWidth) const
+std::string font::divided(const char* str, i32 boxWidth) const
 {
     TTextCells cells;
     decode(str, strlen(str), cells);
     std::string result;
-    int limit = cells.size() - 1;
-    int begin = 0;
+    i32 limit = cells.size() - 1;
+    i32 begin = 0;
     while (begin < limit) {
-        int end = begin;
-        int width = 0;
+        i32 end = begin;
+        i32 width = 0;
         while (end < limit && cells[end].code != ' ' && cells[end].code != '\n'
                && (end == begin || !mayBreakBefore(cells, begin, end))) {
             if (!isMark(cells[end]))
@@ -561,13 +561,13 @@ std::string font::divided(const char* str, int boxWidth) const
             ++end;
         }
         std::string word(str + cells[begin].offset, cells[end].offset - cells[begin].offset);
-        int start = begin;
+        i32 start = begin;
         while (width > boxWidth) {
             enum { LETTER, SYLLABLE, LONG_SYLLABLE, HYPHEN, KINDS };
-            int places[KINDS] = { 0, 0, 0, 0 };
-            const int hyphen = GetCharacterWidth('-');
-            int part = 0;
-            for (int i = start; i < end && part <= boxWidth; ++i) {
+            i32 places[KINDS] = { 0, 0, 0, 0 };
+            const i32 hyphen = GetCharacterWidth('-');
+            i32 part = 0;
+            for (i32 i = start; i < end && part <= boxWidth; ++i) {
                 bool behind = i > start && cells[i - 1].code == '-';
                 if (i >= start + 2 && i <= end - 2 && !isMark(cells[i])) {
                     if (behind)
@@ -582,12 +582,12 @@ std::string font::divided(const char* str, int boxWidth) const
                 if (!isMark(cells[i]))
                     part += cells[i].width;
             }
-            int best = KINDS - 1;
+            i32 best = KINDS - 1;
             while (best >= 0 && !places[best])
                 --best;
             if (best < 0)
                 return std::string();
-            const int next = places[best];
+            const i32 next = places[best];
             result.append(str + cells[start].offset, cells[next].offset - cells[start].offset);
             result += best == HYPHEN ? "\n" : "-\n";
             for (; start < next; ++start)
@@ -606,7 +606,7 @@ std::string font::divided(const char* str, int boxWidth) const
 static bool sameFace(const font& first, const font& second)
 {
     std::string names[2] = { first.get_Name(), second.get_Name() };
-    for (int i = 0; i < 2; ++i) {
+    for (i32 i = 0; i < 2; ++i) {
         // A long name has lost its last letter (resource::resource).
         names[i] = names[i].substr(0, names[i].rfind('.'));
         if (names[i].size() > 1 && names[i][names[i].size() - 1] == '2')
@@ -615,7 +615,7 @@ static bool sameFace(const font& first, const font& second)
     return stricmp(names[0].c_str(), names[1].c_str()) == 0;
 }
 
-font& font::sizeWithin(const char* str, int width)
+font& font::sizeWithin(const char* str, i32 width)
 {
     for (font* next = this; s_smaller && next && sameFace(*this, *next); next = s_smaller(*next))
         if (next->LongestLineWidth(str) <= width)
@@ -625,14 +625,14 @@ font& font::sizeWithin(const char* str, int width)
 
 // Draws a text with closer lines in the first of the fonts that all of it fits,
 // then with narrower spaces.
-bool font::drawCloser(font* const fonts[], int count, const char* str, Bitmap16Bit* bitmap,
-                      int x, int y, int boxWidth, int boxHeight, font::TColor color_scheme,
-                      unsigned justification, int parts, int whole)
+bool font::drawCloser(font* const fonts[], i32 count, const char* str, Bitmap16Bit* bitmap,
+                      i32 x, i32 y, i32 boxWidth, i32 boxHeight, font::TColor color_scheme,
+                      u32 justification, i32 parts, i32 whole)
 {
     bool drawn = false;
-    for (int i = 0; i < count && !drawn; ++i) {
+    for (i32 i = 0; i < count && !drawn; ++i) {
         for (g_tighter = 0; g_tighter < 2 && !drawn; ++g_tighter) {
-            int step = fonts[i]->closerStep(str, boxWidth, boxHeight, parts, whole);
+            i32 step = fonts[i]->closerStep(str, boxWidth, boxHeight, parts, whole);
             if (step) {
                 fonts[i]->drawLines(str, bitmap, x, y, boxWidth, boxHeight, color_scheme,
                                     justification, -1, step);
@@ -658,22 +658,22 @@ bool font::drawCloser(font* const fonts[], int count, const char* str, Bitmap16B
 //     +--------------+          | may learn    |
 //       Your hero               +--------------+
 //       may learn
-bool font::drawFitted(const char* str, Bitmap16Bit* bitmap, int x, int y,
-                      int boxWidth, int boxHeight, font::TColor color_scheme,
-                      unsigned justification)
+bool font::drawFitted(const char* str, Bitmap16Bit* bitmap, i32 x, i32 y,
+                      i32 boxWidth, i32 boxHeight, font::TColor color_scheme,
+                      u32 justification)
 {
     std::vector<font*> fonts;
     for (font* next = this; next; next = s_smaller(*next))
         fonts.push_back(next);
-    const int count = fonts.size();
+    const i32 count = fonts.size();
     const char* text = str;
-    int end;
-    for (int begin = 0; begin < count; begin = end) {
+    i32 end;
+    for (i32 begin = 0; begin < count; begin = end) {
         end = begin + 1;
         while (end < count && sameFace(*fonts[begin], *fonts[end]))
             ++end;
         for (text = str;; ++text) {
-            for (int i = begin; i < end; ++i) {
+            for (i32 i = begin; i < end; ++i) {
                 if (fonts[i]->holds(text, boxWidth, boxHeight)) {
                     fonts[i]->drawLines(text, bitmap, x, y, boxWidth, boxHeight, color_scheme,
                                         justification, -1, 0);
@@ -696,10 +696,10 @@ bool font::drawFitted(const char* str, Bitmap16Bit* bitmap, int x, int y,
                       color_scheme, justification, 3, 4);
 }
 
-void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
-                             int y, int boxWidth, int boxHeight,
-                             font::TColor color_scheme, unsigned justification,
-                             int cursorPos)
+void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x,
+                             i32 y, i32 boxWidth, i32 boxHeight,
+                             font::TColor color_scheme, u32 justification,
+                             i32 cursorPos)
 {
     if (!str)
         return;
@@ -715,17 +715,17 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
 // The lines are step apart in a text that is known to fit. With 0 the font's
 // height is between them, and what is below the field is left out. Returns
 // whether something was.
-bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
-                     int y, int boxWidth, int boxHeight,
-                     font::TColor color_scheme, unsigned justification,
-                     int cursorPos, int step)
+bool font::drawLines(const char* str, Bitmap16Bit* bitmap, i32 x,
+                     i32 y, i32 boxWidth, i32 boxHeight,
+                     font::TColor color_scheme, u32 justification,
+                     i32 cursorPos, i32 step)
 {
     const bool fitted = step != 0;
     if (!fitted)
         step = fs.height;
-    int limit = strlen(str);
-    int currY = 0;
-    int pos = 0;
+    i32 limit = strlen(str);
+    i32 currY = 0;
+    i32 pos = 0;
     if (limit == 0) {
         if (cursorPos != -1) {
             DrawCursor(bitmap, x, y, GetColor(color_scheme, false),
@@ -735,7 +735,7 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
     }
 
     if (justification & VERT_CENTER_JUSTIFIED) {
-        int total;
+        i32 total;
 
         justification &= ~VERT_CENTER_JUSTIFIED;
         total = LineLength(str, boxWidth) * step;
@@ -745,7 +745,7 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
             currY = (boxHeight - step) / 2;
     }
     if (justification & BOTTOM_JUSTIFIED) {
-        int total;
+        i32 total;
 
         justification &= ~BOTTOM_JUSTIFIED;
         total = LineLength(str, boxWidth) * step;
@@ -758,8 +758,8 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
     bool cut = false;
     while (pos < limit
            && (fitted || currY + step <= boxHeight || currY == 0)) {
-        int width = 0;
-        int lineStart = pos;
+        i32 width = 0;
+        i32 lineStart = pos;
         while (isMark(cells[pos]))
             ++pos;
         if (cells[pos].code != 0 && leftBearing(cells[pos].code) < 0)
@@ -770,14 +770,14 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
             ++pos;
         }
         // k is before the first cell when a line break starts the text.
-        int k = pos - 1;
+        i32 k = pos - 1;
         while (k > lineStart && isMark(cells[k]))
             --k;
         if (pos > 0 && rightBearing(cells[k].code) < 0)
             width -= fs.abc[cells[k].code].abcC;
         if (width > boxWidth) {
-            int iOrigPixelWidth = width;
-            int okWidthIndex = 0;
+            i32 iOrigPixelWidth = width;
+            i32 okWidthIndex = 0;
             bool broken = false;
             if (k >= 0 && rightBearing(cells[k].code) < 0)
                 width += fs.abc[bearingGlyphIndex(cells[k].code)].abcC;
@@ -806,7 +806,7 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
                 width -= cells[pos].width;
         }
         cut = cut || width > boxWidth;
-        int currX = 0;
+        i32 currX = 0;
         switch (justification) {
         case LEFT_JUSTIFIED:
             currX = 0;
@@ -821,13 +821,13 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
         // The game starts each line without a highlight. In a double-byte
         // language a line often ends inside one, and it goes on.
         bool highlighted = breaksBetween(cells) && highlightedAt(cells, lineStart);
-        DrawStringExecute(reinterpret_cast<const unsigned char*>(str + cells[lineStart].offset),
+        DrawStringExecute(reinterpret_cast<const u8*>(str + cells[lineStart].offset),
                           cells[pos].offset - cells[lineStart].offset, bitmap, currX + x,
                           currY + y, color_scheme, x, y, boxWidth,
                           fitted ? boxHeight + fs.height : boxHeight,
                           cursorPos, highlighted);
         currY += step;
-        int next = nextLine(cells, lineStart, pos);
+        i32 next = nextLine(cells, lineStart, pos);
         // Retail bug: a line that ends inside a word loses the letter after
         // it, passed over like a space ("Coste por unida" of "unidad").
         cut = cut || (pos < limit && next > pos
@@ -837,18 +837,18 @@ bool font::drawLines(const char* str, Bitmap16Bit* bitmap, int x,
     return cut || pos < limit || (!fitted && fs.height > boxHeight);
 }
 
-int font::GetCharacterWidth(unsigned char currChar) const
+i32 font::GetCharacterWidth(u8 currChar) const
 {
     const TFontSpec::myABC* record = &fs.abc[currChar];
     return record->abcA + record->abcB + record->abcC;
 }
 
-long font::get_string_width(const char* arg) const
+i32 font::get_string_width(const char* arg) const
 {
     TTextCells cells;
     decode(arg, strlen(arg), cells);
-    long width = 0;
-    for (unsigned i = 0; i < cells.size(); i++)
+    i32 width = 0;
+    for (u32 i = 0; i < cells.size(); i++)
         width += cells[i].width;
     return width;
 }
@@ -858,9 +858,9 @@ long font::get_string_width(const char* arg) const
 //
 // Gives the cell the line ends before, which is lineStart or earlier when
 // nothing fits, and the width of the line.
-int font::fitLine(const TTextCells& cells, int lineStart, int boxWidth, int& width) const
+i32 font::fitLine(const TTextCells& cells, i32 lineStart, i32 boxWidth, i32& width) const
 {
-    int pos = lineStart;
+    i32 pos = lineStart;
     width = 0;
     while (cells[pos].code != 0 && cells[pos].code != '\n' && width <= boxWidth) {
         if (!isMark(cells[pos]))
@@ -868,7 +868,7 @@ int font::fitLine(const TTextCells& cells, int lineStart, int boxWidth, int& wid
         pos++;
     }
     if (width > boxWidth) {
-        int candidate = 0;
+        i32 candidate = 0;
         bool broken = false;
         pos--;
         while (pos >= lineStart && cells[pos].code != ' ') {
@@ -891,15 +891,15 @@ int font::fitLine(const TTextCells& cells, int lineStart, int boxWidth, int& wid
     return pos;
 }
 
-int font::LineLength(const char* str, int boxWidth) const
+i32 font::LineLength(const char* str, i32 boxWidth) const
 {
     TTextCells cells;
     decode(str, strlen(str), cells);
-    int limit = cells.size() - 1;
-    int count = 0;
-    int pos = 0;
+    i32 limit = cells.size() - 1;
+    i32 count = 0;
+    i32 pos = 0;
     while (pos < limit) {
-        int width;
+        i32 width;
         pos = nextLine(cells, pos, fitLine(cells, pos, boxWidth, width));
         count++;
     }
@@ -908,12 +908,12 @@ int font::LineLength(const char* str, int boxWidth) const
 
 // Retail bug: A newline stops the inner loop without advancing idx,
 // so the outer loop repeats forever.
-int font::LineWidth(const char* text) const
+i32 font::LineWidth(const char* text) const
 {
     TTextCells cells;
     decode(text, strlen(text), cells);
-    int idx = 0;
-    int width = 0;
+    i32 idx = 0;
+    i32 width = 0;
     while (cells[idx].code != 0) {
         while (cells[idx].code != 0 && cells[idx].code != '\n') {
             if (!isMark(cells[idx]))
@@ -928,15 +928,15 @@ int font::LineWidth(const char* text) const
     return width;
 }
 
-int font::LongestLineWidth(const char* str) const
+i32 font::LongestLineWidth(const char* str) const
 {
     TTextCells cells;
     decode(str, strlen(str), cells);
-    int len = cells.size() - 1;
-    int pos = 0;
-    int best = 0;
+    i32 len = cells.size() - 1;
+    i32 pos = 0;
+    i32 best = 0;
     while (pos < len) {
-        int lineWidth = 0;
+        i32 lineWidth = 0;
         while (cells[pos].code != 0 && cells[pos].code != '\n') {
             if (!isMark(cells[pos]))
                 lineWidth += cells[pos].width;
@@ -950,17 +950,17 @@ int font::LongestLineWidth(const char* str) const
 }
 
 // The widest part of the text that a line cannot break.
-int font::longest_word_length(const char* str) const
+i32 font::longest_word_length(const char* str) const
 {
     TTextCells cells;
     decode(str, strlen(str), cells);
-    int pos = 0;
-    int best = 0;
+    i32 pos = 0;
+    i32 best = 0;
     while (cells[pos].code != 0) {
-        int wordWidth = 0;
+        i32 wordWidth = 0;
         while (cells[pos].code == ' ' || cells[pos].code == '\n')
             pos++;
-        int wordStart = pos;
+        i32 wordStart = pos;
         while (cells[pos].code != 0 && cells[pos].code != ' ' && cells[pos].code != '\n'
                 && !mayBreakBefore(cells, wordStart, pos)) {
             if (!isMark(cells[pos]))
@@ -973,15 +973,15 @@ int font::longest_word_length(const char* str) const
     return best;
 }
 
-int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
+i32 font::LongestWrappedLineWidth(const char* str, i32 boxWidth) const
 {
     TTextCells cells;
     decode(str, strlen(str), cells);
-    int limit = cells.size() - 1;
-    int pos = 0;
-    int maxWidth = 0;
+    i32 limit = cells.size() - 1;
+    i32 pos = 0;
+    i32 maxWidth = 0;
     while (pos < limit) {
-        int width;
+        i32 width;
         pos = nextLine(cells, pos, fitLine(cells, pos, boxWidth, width));
         if (width > maxWidth)
             maxWidth = width;
@@ -992,17 +992,17 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 // Hold spaces until the following word fits. A newline forces a break.
 // A word wider than the box is split across lines, one character at a time.
 // Next to a double-byte character a word ends without a space.
-void font::wrap_text(const char* str, int boxWidth,
+void font::wrap_text(const char* str, i32 boxWidth,
                      std::vector<std::string>& result)
 {
     std::string line;
-    int p = 0;
-    int wordEnd;
-    int wordWidth;
-    int lineWidth = 0;
-    int charWidth;
-    int spaceCount;
-    int spaceWidth;
+    i32 p = 0;
+    i32 wordEnd;
+    i32 wordWidth;
+    i32 lineWidth = 0;
+    i32 charWidth;
+    i32 spaceCount;
+    i32 spaceWidth;
     TTextCells cells;
     decode(str, strlen(str), cells);
     line = "";
@@ -1070,11 +1070,11 @@ void font::wrap_text(const char* str, int boxWidth,
     // language breaks across lines starts again on the next.
     if (breaksBetween(cells)) {
         bool highlighted = false;
-        for (unsigned i = 0; i < result.size(); i++) {
+        for (u32 i = 0; i < result.size(); i++) {
             bool before = highlighted;
             TTextCells lineCells;
             decode(result[i].c_str(), result[i].size(), lineCells);
-            for (unsigned j = 0; j < lineCells.size(); j++)
+            for (u32 j = 0; j < lineCells.size(); j++)
                 if (isMark(lineCells[j]))
                     highlighted = lineCells[j].code == '{';
             if (before)
@@ -1084,7 +1084,7 @@ void font::wrap_text(const char* str, int boxWidth,
 }
 
 // The game counts the braces' own widths here, unlike everywhere else.
-int font::wrappedWidth(const TTextCell& cell) const
+i32 font::wrappedWidth(const TTextCell& cell) const
 {
     return CharacterSet::selected() && isMark(cell) ? 0 : cell.width;
 }

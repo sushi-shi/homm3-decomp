@@ -1,6 +1,7 @@
 #ifndef HOMM3_PLATFORM_NOTICE_H
 #define HOMM3_PLATFORM_NOTICE_H
 
+#include "fixed_ints.h"
 // What the system tells the player or the developer outside the game's
 // own screen. On Windows each function is the original user32 or kernel32
 // call, inline here (src/Platform/Notice.cpp elsewhere).
@@ -13,7 +14,7 @@ namespace platform {
 enum { noticePlain = MB_OK, noticeError = MB_ICONHAND, noticeTopmost = MB_TOPMOST };
 
 // Returns when the player has read it.
-inline void showNotice(WindowHandle owner, const char* text, const char* caption, unsigned style)
+inline void showNotice(WindowHandle owner, const char* text, const char* caption, u32 style)
 {
     MessageBoxA(owner, text, caption, style);
 }
@@ -46,7 +47,7 @@ enum { noticePlain = 0, noticeError = 0x10, noticeTopmost = 0x40000 };
 
 // The text goes to the log as well. When nobody is at the controls it goes
 // only there, and the run fails.
-void showNotice(WindowHandle owner, const char* text, const char* caption, unsigned style);
+void showNotice(WindowHandle owner, const char* text, const char* caption, u32 style);
 inline WindowHandle activeWindow() { return 0; }
 void openHelp(WindowHandle window, const char* file, bool fullScreen);
 void openProgram(WindowHandle window, const char* file);

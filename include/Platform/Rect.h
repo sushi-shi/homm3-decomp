@@ -1,6 +1,8 @@
 #ifndef HOMM3_PLATFORM_RECT_H
 #define HOMM3_PLATFORM_RECT_H
 
+#include "fixed_ints.h"
+
 // Windows' rectangle and point, which the game's own records and
 // interfaces use. A rectangle ends before its right column and bottom row.
 //
@@ -14,16 +16,16 @@
 #include <windows.h>
 #else
 struct tagRECT {
-    long left;
-    long top;
-    long right;
-    long bottom;
+    i32 left;
+    i32 top;
+    i32 right;
+    i32 bottom;
 };
 typedef tagRECT RECT;
 
 struct tagPOINT {
-    long x;
-    long y;
+    i32 x;
+    i32 y;
 };
 typedef tagPOINT POINT;
 #endif
@@ -33,7 +35,7 @@ namespace platform {
 #ifdef _WIN32
 
 inline bool isRectEmpty(const RECT* rect) { return IsRectEmpty(rect) != 0; }
-inline void offsetRect(RECT* rect, int dx, int dy) { OffsetRect(rect, dx, dy); }
+inline void offsetRect(RECT* rect, i32 dx, i32 dy) { OffsetRect(rect, dx, dy); }
 
 // Both leave an empty rectangle at 0,0 when there is nothing in common or
 // nothing at all.
@@ -54,7 +56,7 @@ inline bool isRectEmpty(const RECT* rect)
     return rect->right <= rect->left || rect->bottom <= rect->top;
 }
 
-inline void offsetRect(RECT* rect, int dx, int dy)
+inline void offsetRect(RECT* rect, i32 dx, i32 dy)
 {
     rect->left += dx;
     rect->right += dx;

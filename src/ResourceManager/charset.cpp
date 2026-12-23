@@ -16,16 +16,16 @@ namespace {
 // The bytes that name the page of the character after them. No text of the
 // game holds one of them.
 enum { FIRST_FOREIGN = 0x11 };
-const int kForeignPages[] = {
+const i32 kForeignPages[] = {
     codepage::CENTRAL_EUROPE, codepage::CYRILLIC, codepage::WESTERN,
     codepage::SIMPLIFIED_CHINESE, codepage::TRADITIONAL_CHINESE
 };
-const int kForeignPageCount = sizeof(kForeignPages) / sizeof(kForeignPages[0]);
+const i32 kForeignPageCount = sizeof(kForeignPages) / sizeof(kForeignPages[0]);
 
 // The bytes of the character that starts with a page's byte, or 0.
-int foreignLength(const char* text)
+i32 foreignLength(const char* text)
 {
-    int page = static_cast<unsigned char>(text[0]) - FIRST_FOREIGN;
+    i32 page = static_cast<u8>(text[0]) - FIRST_FOREIGN;
     if (page < 0 || page >= kForeignPageCount || !text[1])
         return 0;
     if (!codepage::isDoubleByte(kForeignPages[page]))
@@ -48,7 +48,7 @@ public:
 
     bool good() const { return m_good; }
 
-    void bytes(void* destination, unsigned size)
+    void bytes(void* destination, u32 size)
     {
         if (m_good && size && fread(destination, size, 1, m_file) != 1)
             m_good = false;
@@ -56,25 +56,25 @@ public:
             memset(destination, 0, size);
     }
 
-    unsigned byte()
+    u32 byte()
     {
-        unsigned char value;
+        u8 value;
         bytes(&value, 1);
         return value;
     }
 
-    int signedByte() { return static_cast<signed char>(byte()); }
+    i32 signedByte() { return static_cast<i8>(byte()); }
 
-    unsigned word()
+    u32 word()
     {
-        unsigned low = byte();
+        u32 low = byte();
         return low | byte() << 8;
     }
 
-    unsigned long dword()
+    u32 dword()
     {
-        unsigned long low = word();
-        return low | static_cast<unsigned long>(word()) << 16;
+        u32 low = word();
+        return low | static_cast<u32>(word()) << 16;
     }
 
 private:
@@ -84,22 +84,22 @@ private:
 
 // Characters that do not start a line, then those that do not end one, in
 // Unicode: stops, commas and closing marks; opening marks.
-const unsigned short kNotAtStart[] = {
+const u16 kNotAtStart[] = {
     '!', '%', ')', ',', '.', ':', ';', '?', ']', '}',
     0x00b7, 0x2019, 0x201d, 0x2025, 0x2026, 0x2027, 0x3001, 0x3002, 0x3009,
     0x300b, 0x300d, 0x300f, 0x3011, 0x3015, 0x301e, 0xfe50, 0xfe51, 0xfe52,
     0xfe54, 0xfe55, 0xfe56, 0xfe57, 0xfe5a, 0xfe5c, 0xfe5e, 0xff01, 0xff05,
     0xff09, 0xff0c, 0xff0e, 0xff1a, 0xff1b, 0xff1f, 0xff5d
 };
-const unsigned short kNotAtEnd[] = {
+const u16 kNotAtEnd[] = {
     '(', '[', '{',
     0x2018, 0x201c, 0x3008, 0x300a, 0x300c, 0x300e, 0x3010, 0x3014, 0x301d,
     0xfe59, 0xfe5b, 0xfe5d, 0xff08, 0xff5b
 };
 
-bool contains(const unsigned short* list, int count, unsigned character)
+bool contains(const u16* list, i32 count, u32 character)
 {
-    for (int i = 0; i < count; i++)
+    for (i32 i = 0; i < count; i++)
         if (list[i] == character)
             return true;
     return false;
@@ -116,31 +116,31 @@ bool CharacterSet::load(FILE* file)
             || reader.dword() != FORMAT_VERSION)
         return false;
     m_codePage = reader.dword();
-    unsigned characters = reader.dword();
-    unsigned fonts = reader.dword();
+    u32 characters = reader.dword();
+    u32 fonts = reader.dword();
     m_glyphCount = reader.dword();
     if (!reader.good() || characters > 0x10000 || fonts > 64 || m_glyphCount > 0x10000)
         return false;
 
-    unsigned i;
-    int previous = 0xff;
+    u32 i;
+    i32 previous = 0xff;
     m_characters.resize(characters);
     for (i = 0; i < characters; i++) {
         TCharacter& character = m_characters[i];
-        character.code = static_cast<unsigned short>(reader.word());
-        character.unicode = static_cast<unsigned short>(reader.word());
-        character.glyph = static_cast<unsigned short>(reader.word());
+        character.code = static_cast<u16>(reader.word());
+        character.unicode = static_cast<u16>(reader.word());
+        character.glyph = static_cast<u16>(reader.word());
         if (character.code <= previous
                 || (character.glyph != NO_GLYPH && character.glyph >= m_glyphCount))
             return false;
         previous = character.code;
         if (character.unicode >= 0x80)
-            m_byUnicode.push_back(static_cast<unsigned long>(character.unicode) << 16
+            m_byUnicode.push_back(static_cast<u32>(character.unicode) << 16
                                   | character.code);
     }
     std::sort(m_byUnicode.begin(), m_byUnicode.end());
 
-    unsigned words = 0;
+    u32 words = 0;
     for (i = 0; i < fonts; i++) {
         char name[FONT_NAME_SIZE + 1];
         reader.bytes(name, FONT_NAME_SIZE);
@@ -158,7 +158,7 @@ bool CharacterSet::load(FILE* file)
         if (sheet.rows < 1 || sheet.rows > MAX_ROWS || sheet.cellWidth < 1
                 || sheet.cellWidth > 32 || sheet.offset > 0x1000000)
             return false;
-        unsigned end = sheet.offset + sheet.rows * m_glyphCount;
+        u32 end = sheet.offset + sheet.rows * m_glyphCount;
         if (end > words)
             words = end;
         m_sheets.push_back(sheet);
@@ -171,76 +171,76 @@ bool CharacterSet::load(FILE* file)
     return reader.good();
 }
 
-const CharacterSet::TCharacter* CharacterSet::find(int code) const
+const CharacterSet::TCharacter* CharacterSet::find(i32 code) const
 {
-    int low = 0;
-    int high = m_characters.size();
+    i32 low = 0;
+    i32 high = m_characters.size();
     while (low < high) {
-        int middle = (low + high) / 2;
+        i32 middle = (low + high) / 2;
         if (m_characters[middle].code < code)
             low = middle + 1;
         else
             high = middle;
     }
-    if (low < static_cast<int>(m_characters.size()) && m_characters[low].code == code)
+    if (low < static_cast<i32>(m_characters.size()) && m_characters[low].code == code)
         return &m_characters[low];
     return NULL;
 }
 
-int CharacterSet::length(const char* text)
+i32 CharacterSet::length(const char* text)
 {
-    unsigned char lead = static_cast<unsigned char>(text[0]);
+    u8 lead = static_cast<u8>(text[0]);
     if (!lead)
         return 0;
-    int foreign = foreignLength(text);
+    i32 foreign = foreignLength(text);
     if (foreign)
         return foreign;
     if (!s_selected || lead < 0x81)
         return 1;
-    unsigned char trail = static_cast<unsigned char>(text[1]);
+    u8 trail = static_cast<u8>(text[1]);
     return trail && s_selected->find(lead << 8 | trail) ? 2 : 1;
 }
 
-int CharacterSet::lengthBefore(const char* text, int position)
+i32 CharacterSet::lengthBefore(const char* text, i32 position)
 {
     if (position <= 0)
         return 0;
     // A byte before position can be a lead, a trail or a character of its
     // own, so read from the start.
-    int start = 0;
-    int size = 1;
+    i32 start = 0;
+    i32 size = 1;
     while (start < position && (size = length(text + start)) > 0)
         start += size;
     return size > 0 ? size : 1;
 }
 
-int CharacterSet::fit(const char* text, int size)
+i32 CharacterSet::fit(const char* text, i32 size)
 {
-    int end = 0;
-    int step;
+    i32 end = 0;
+    i32 step;
     while ((step = length(text + end)) > 0 && end + step <= size)
         end += step;
     return end;
 }
 
-void CharacterSet::copy(char* destination, const char* text, int size)
+void CharacterSet::copy(char* destination, const char* text, i32 size)
 {
     strncpy(destination, text, size);
-    if (static_cast<int>(strlen(text)) > size) {
-        int end = fit(text, size);
+    if (static_cast<i32>(strlen(text)) > size) {
+        i32 end = fit(text, size);
         memset(destination + end, 0, size - end);
     }
 }
 
 void CharacterSet::lower(std::string& text)
 {
-    int step;
-    for (unsigned i = 0; (step = length(text.c_str() + i)) > 0; i += step)
+    i32 step;
+    for (u32 i = 0; (step = length(text.c_str() + i)) > 0; i += step)
         if (step == 1)
             text[i] = static_cast<char>(tolower(text[i]));
 }
 
-unsigned CharacterSet::unicode(int code) const
+u32 CharacterSet::unicode(i32 code) const
 {
     if (!isWide(code))
         return code;
@@ -248,28 +248,28 @@ unsigned CharacterSet::unicode(int code) const
     return character ? character->unicode : 0;
 }
 
-int CharacterSet::fromUnicode(unsigned character) const
+i32 CharacterSet::fromUnicode(u32 character) const
 {
     if (character < 0x80)
         return character;
     if (character > 0xffff)
         return 0;
     // The first code, where Big5 has a character twice.
-    std::vector<unsigned long>::const_iterator found = std::lower_bound(
-        m_byUnicode.begin(), m_byUnicode.end(), static_cast<unsigned long>(character) << 16);
+    std::vector<u32>::const_iterator found = std::lower_bound(
+        m_byUnicode.begin(), m_byUnicode.end(), static_cast<u32>(character) << 16);
     return found != m_byUnicode.end() && *found >> 16 == character
-        ? static_cast<int>(*found & 0xffff) : 0;
+        ? static_cast<i32>(*found & 0xffff) : 0;
 }
 
-int CharacterSet::foreignPage(int code)
+i32 CharacterSet::foreignPage(i32 code)
 {
     return kForeignPages[(code >> 16) - FIRST_FOREIGN];
 }
 
-std::string CharacterSet::foreign(int codePage, int code)
+std::string CharacterSet::foreign(i32 codePage, i32 code)
 {
     std::string bytes;
-    for (int page = 0; page < kForeignPageCount; ++page) {
+    for (i32 page = 0; page < kForeignPageCount; ++page) {
         if (kForeignPages[page] == codePage) {
             bytes += static_cast<char>(FIRST_FOREIGN + page);
             if (codepage::isDoubleByte(codePage))
@@ -282,19 +282,19 @@ std::string CharacterSet::foreign(int codePage, int code)
 
 const CharacterSet::TSheet* CharacterSet::sheet(const char* font) const
 {
-    for (unsigned i = 0; i < m_sheets.size(); i++)
+    for (u32 i = 0; i < m_sheets.size(); i++)
         if (stricmp(m_sheets[i].font.c_str(), font) == 0)
             return &m_sheets[i];
     return NULL;
 }
 
-bool CharacterSet::draws(int code) const
+bool CharacterSet::draws(i32 code) const
 {
     const TCharacter* character = find(code);
     return character && character->glyph != NO_GLYPH;
 }
 
-const unsigned long* CharacterSet::glyph(const TSheet& sheet, int code) const
+const u32* CharacterSet::glyph(const TSheet& sheet, i32 code) const
 {
     const TCharacter* character = find(code);
     if (!character || character->glyph == NO_GLYPH)
@@ -303,14 +303,14 @@ const unsigned long* CharacterSet::glyph(const TSheet& sheet, int code) const
 }
 
 // The set that a wide character is from.
-const CharacterSet* CharacterSet::setOf(int code)
+const CharacterSet* CharacterSet::setOf(i32 code)
 {
     if (!isForeign(code))
         return s_selected;
     return s_sets ? s_sets(foreignPage(code)) : NULL;
 }
 
-unsigned CharacterSet::unicodeOf(int code)
+u32 CharacterSet::unicodeOf(i32 code)
 {
     if (!isWide(code))
         return isForeign(code) ? 0 : code;
@@ -318,7 +318,7 @@ unsigned CharacterSet::unicodeOf(int code)
     return characters ? characters->unicode(code & 0xffff) : 0;
 }
 
-bool CharacterSet::mayBreakBetween(int before, int after)
+bool CharacterSet::mayBreakBetween(i32 before, i32 after)
 {
     if (!isWide(before) && !isWide(after))
         return false;

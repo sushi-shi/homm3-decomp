@@ -29,9 +29,9 @@ BEGIN_MESSAGE_MAP(TSignPropsDlg, CDialog)
     ON_WM_CREATE()
 END_MESSAGE_MAP()
 
-int TSignPropsDlg::DoModal()
+i32 TSignPropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK)
         _m_pSign->setText(string(_m_text));
     return result;

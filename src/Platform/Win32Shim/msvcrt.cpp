@@ -11,7 +11,7 @@
 
 namespace {
 
-int foldAscii(int value)
+i32 foldAscii(i32 value)
 {
     return value >= 'A' && value <= 'Z' ? value - 'A' + 'a' : value;
 }
@@ -20,23 +20,23 @@ int foldAscii(int value)
 
 // The runtime's C-locale loop: the difference of the first pair of
 // folded bytes that differ, or of the terminators.
-int _stricmp(const char* left, const char* right)
+i32 _stricmp(const char* left, const char* right)
 {
-    int l;
-    int r;
+    i32 l;
+    i32 r;
     do {
-        l = foldAscii(static_cast<unsigned char>(*left++));
-        r = foldAscii(static_cast<unsigned char>(*right++));
+        l = foldAscii(static_cast<u8>(*left++));
+        r = foldAscii(static_cast<u8>(*right++));
     } while (l && l == r);
     return l - r;
 }
 
-int stricmp(const char* left, const char* right)
+i32 stricmp(const char* left, const char* right)
 {
     return _stricmp(left, right);
 }
 
-int _strcmpi(const char* left, const char* right)
+i32 _strcmpi(const char* left, const char* right)
 {
     return _stricmp(left, right);
 }
@@ -62,7 +62,7 @@ char* _fullpath(char* buffer, const char* path, size_t size)
     }
     // Not the second byte of a double-byte character (Posix/File.cpp).
     for (std::string::size_type i = 0; i < text.size(); ++i) {
-        if (text[i] == '\\' && (i == 0 || static_cast<unsigned char>(text[i - 1]) <= 0x80))
+        if (text[i] == '\\' && (i == 0 || static_cast<u8>(text[i - 1]) <= 0x80))
             text[i] = '/';
     }
 
@@ -94,7 +94,7 @@ char* _fullpath(char* buffer, const char* path, size_t size)
     return buffer;
 }
 
-int strcmpi(const char* left, const char* right)
+i32 strcmpi(const char* left, const char* right)
 {
     return _stricmp(left, right);
 }
@@ -132,7 +132,7 @@ char* strupr(char* text)
 char* _strlwr(char* text)
 {
     for (char* at = text; *at; ++at)
-        *at = static_cast<char>(foldAscii(static_cast<unsigned char>(*at)));
+        *at = static_cast<char>(foldAscii(static_cast<u8>(*at)));
     return text;
 }
 
@@ -141,20 +141,20 @@ char* strlwr(char* text)
     return _strlwr(text);
 }
 
-int _strnicmp(const char* left, const char* right, size_t count)
+i32 _strnicmp(const char* left, const char* right, size_t count)
 {
-    int l = 0;
-    int r = 0;
+    i32 l = 0;
+    i32 r = 0;
     for (; count > 0; --count) {
-        l = foldAscii(static_cast<unsigned char>(*left++));
-        r = foldAscii(static_cast<unsigned char>(*right++));
+        l = foldAscii(static_cast<u8>(*left++));
+        r = foldAscii(static_cast<u8>(*right++));
         if (!l || l != r)
             break;
     }
     return count ? l - r : 0;
 }
 
-int strnicmp(const char* left, const char* right, size_t count)
+i32 strnicmp(const char* left, const char* right, size_t count)
 {
     return _strnicmp(left, right, count);
 }

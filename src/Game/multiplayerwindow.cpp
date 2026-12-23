@@ -45,12 +45,12 @@ void AddHelp(THelpText* pHelpText, const char* rollover, const char* RightClick)
 class CMultiPlayerWindowEdit : public textEntryWidget {
 public:
 
-    CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY,
-        int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        const char* textString, const char* textFontName, int colorIndex,
+    CMultiPlayerWindowEdit(i32 textWidgetX, i32 textWidgetY,
+        i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
+        const char* textString, const char* textFontName, i32 colorIndex,
         font::EJustify justification, const char* backgroundIconName,
-        int backgroundFrame, int textWidgetId, int textWidgetStyle,
-        int iReadType, int textInsetX, int textInsetY)
+        i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
+        i32 iReadType, i32 textInsetX, i32 textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
               textWidgetHeight, textStringSize, textString, textFontName,
               colorIndex, justification, backgroundIconName, backgroundFrame,
@@ -60,12 +60,12 @@ public:
 
     // Let the window handle Enter. Other edits can change which buttons
     // are available.
-    virtual int OnKeyPress(message& msg)
+    virtual i32 OnKeyPress(message& msg)
     {
         if (GetCharPressed(msg) == KEYCODE_ENTER)
             return 0;
 
-        int result = textEntryWidget::OnKeyPress(msg);
+        i32 result = textEntryWidget::OnKeyPress(msg);
         if (!result)
             return result;
         g_multiplayerWindow->Update();
@@ -76,11 +76,11 @@ public:
 // HostSession packs two names into one DirectPlay string.
 //
 //     session name | FA | host player name | 00       (bytes in hex)
-static const int SESSION_NAME_SEPARATOR = 0xfa;
+static const i32 SESSION_NAME_SEPARATOR = 0xfa;
 
 // Without a separator the whole string names the session.
-inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
-                                          char* userName, int& numPlayers,
+inline bool CHeroSessions::GetSessionInfo(u32 index, char* sessName,
+                                          char* userName, i32& numPlayers,
                                           eSessionStatus& status)
 {
     CDPlaySession* pSession = Get(index);
@@ -91,7 +91,7 @@ inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
     sTemp[0] = static_cast<char>(SESSION_NAME_SEPARATOR);
     sTemp[1] = 0;
     char* split = strstr(pSession->sessionName, sTemp);
-    int nameLength = strlen(pSession->sessionName);
+    i32 nameLength = strlen(pSession->sessionName);
     if (split)
         nameLength = split - pSession->sessionName;
     strncpy(sessName, pSession->sessionName, nameLength);
@@ -122,12 +122,12 @@ private:
     CMPEdit* m_prevEdit;
 
 public:
-    CMPEdit(int textWidgetX, int textWidgetY,
-        int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        const char* textString, const char* textFontName, int colorIndex,
+    CMPEdit(i32 textWidgetX, i32 textWidgetY,
+        i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
+        const char* textString, const char* textFontName, i32 colorIndex,
         font::EJustify justification, const char* backgroundIconName,
-        int backgroundFrame, int textWidgetId, int textWidgetStyle,
-        int iReadType, int textInsetX, int textInsetY)
+        i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
+        i32 iReadType, i32 textInsetX, i32 textInsetY)
         : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
               textWidgetHeight, textStringSize, textString, textFontName,
               colorIndex, justification, backgroundIconName, backgroundFrame,
@@ -144,7 +144,7 @@ public:
     // Up and Shift+Tab move to the previous field. Down, Tab and
     // Enter advance to the next one. An inactive neighbor leaves the
     // focus where it is.
-    virtual int OnKeyPress(message& msg)
+    virtual i32 OnKeyPress(message& msg)
     {
         if (!focus)
             return 0;
@@ -163,7 +163,7 @@ public:
             return 1;
         }
 
-        int result = textEntryWidget::OnKeyPress(msg);
+        i32 result = textEntryWidget::OnKeyPress(msg);
         return result;
     }
 
@@ -192,30 +192,30 @@ public:
 class CMPInputEdit : public CMPEdit {
 public:
 
-    CMPInputEdit(int textWidgetX, int textWidgetY,
-        int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        const char* textString, const char* textFontName, int colorIndex,
+    CMPInputEdit(i32 textWidgetX, i32 textWidgetY,
+        i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
+        const char* textString, const char* textFontName, i32 colorIndex,
         font::EJustify justification, const char* backgroundIconName,
-        int backgroundFrame, int textWidgetId, int textWidgetStyle,
-        int iReadType, int textInsetX, int textInsetY)
+        i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
+        i32 iReadType, i32 textInsetX, i32 textInsetY)
         : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
               textWidgetHeight, textStringSize, textString, textFontName,
               colorIndex, justification, backgroundIconName, backgroundFrame,
               textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
     {
     }
-    virtual int OnKeyPress(message& msg);
+    virtual i32 OnKeyPress(message& msg);
 };
 
 // Edit each hot-seat player's name directly in its row.
 class CHotSeatEdit : public CMPEdit {
 public:
-    CHotSeatEdit(int textWidgetX, int textWidgetY,
-        int textWidgetWidth, int textWidgetHeight, int textStringSize,
-        const char* textString, const char* textFontName, int colorIndex,
+    CHotSeatEdit(i32 textWidgetX, i32 textWidgetY,
+        i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize,
+        const char* textString, const char* textFontName, i32 colorIndex,
         font::EJustify justification, const char* backgroundIconName,
-        int backgroundFrame, int textWidgetId, int textWidgetStyle,
-        int readType, int textInsetX, int textInsetY)
+        i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
+        i32 readType, i32 textInsetX, i32 textInsetY)
         : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
               textWidgetHeight, textStringSize, textString, textFontName,
               colorIndex, justification, backgroundIconName, backgroundFrame,
@@ -223,7 +223,7 @@ public:
     {
     }
     virtual void OnKillFocus();
-    virtual int OnKeyPress(message& msg);
+    virtual i32 OnKeyPress(message& msg);
 };
 
 // Host and Search prompt for a name or address and an optional password.
@@ -249,7 +249,7 @@ public:
     textWidget* header2;
     textWidget* rollover;
 
-    CMPInputDlg(int maxChars1, int maxChars2)
+    CMPInputDlg(i32 maxChars1, i32 maxChars2)
         : CHeroWindowEx((SCREEN_WIDTH - 232) / 2,
                         (SCREEN_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
@@ -300,7 +300,7 @@ public:
         delete_widgets();
     }
 
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag)
+    virtual i32 OnWidgetDeselect(i32 id, bool& bExitFlag)
     {
         switch (id) {
         case OKAY_ID:
@@ -352,9 +352,9 @@ public:
     }
 };
 
-int CMPInputEdit::OnKeyPress(message& msg)
+i32 CMPInputEdit::OnKeyPress(message& msg)
 {
-    int handled = CMPEdit::OnKeyPress(msg);
+    i32 handled = CMPEdit::OnKeyPress(msg);
 
     static_cast<CMPInputDlg*>(parentWindow)->UpdateOK();
     return handled;
@@ -398,7 +398,7 @@ public:
                         (SCREEN_HEIGHT - 407) / 2, 363, 407,
                         SAVEBACK | DROP_SHADOW)
     {
-        int i = 0;
+        i32 i = 0;
         Widgets.reserve(19);
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                            "muhotsea.pcx", widget::BITMAP_BORDER));
@@ -406,7 +406,7 @@ public:
                                          (*GameText)[GENERAL_TEXT_HOTSEAT_NAME_PROMPT], "bigfont.fnt",
                                          font::WHITE, HEADER_ID, font::CENTER_JUSTIFIED));
 
-        int sy = 178;
+        i32 sy = 178;
         for (i = 0; i < kNumPlayers; i++) {
             edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18,
                                        CHotSeatMan::PLAYER_NAME_SIZE, "",
@@ -453,7 +453,7 @@ public:
         delete_widgets();
     }
 
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag)
+    virtual i32 OnWidgetDeselect(i32 id, bool& bExitFlag)
     {
         switch (id) {
         case OKAY_ID:
@@ -473,16 +473,16 @@ public:
     }
 
     // The edit redraws the dialog after UpdateOK changes the button state.
-    void OnKillFocus(int)
+    void OnKillFocus(i32)
     {
         UpdateOK();
         DrawWindow(true);
     }
 
-    int GetPlayerCount()
+    i32 GetPlayerCount()
     {
-        int players = 0;
-        for (int i = 0; i < kNumPlayers; ++i) {
+        i32 players = 0;
+        for (i32 i = 0; i < kNumPlayers; ++i) {
             if (strlen(edit[i]->GetText()) > 0)
                 ++players;
         }
@@ -491,7 +491,7 @@ public:
 
     void UpdateOK()
     {
-        int count = GetPlayerCount();
+        i32 count = GetPlayerCount();
         GetWidget(OKAY_ID)->enable(count > 1);
     }
 
@@ -499,7 +499,7 @@ public:
     {
         pHotSeatMan = new CHotSeatMan;
 
-        for (int i = 0; i < kNumPlayers; ++i) {
+        for (i32 i = 0; i < kNumPlayers; ++i) {
             if (strlen(edit[i]->GetText()) > 0)
                 pHotSeatMan->AddPlayer(edit[i]->GetText());
         }
@@ -513,7 +513,7 @@ public:
     }
 };
 
-static void SliderGames(int state, heroWindow* parent_window);
+static void SliderGames(i32 state, heroWindow* parent_window);
 
 void CHotSeatEdit::OnKillFocus()
 {
@@ -521,9 +521,9 @@ void CHotSeatEdit::OnKillFocus()
     static_cast<CHotSeatDlg*>(parentWindow)->OnKillFocus(id);
 }
 
-int CHotSeatEdit::OnKeyPress(message& msg)
+i32 CHotSeatEdit::OnKeyPress(message& msg)
 {
-    int handled = CMPEdit::OnKeyPress(msg);
+    i32 handled = CMPEdit::OnKeyPress(msg);
 
     static_cast<CHotSeatDlg*>(parentWindow)->UpdateOK();
     static_cast<CHotSeatDlg*>(parentWindow)->DrawWindow(true);
@@ -540,7 +540,7 @@ void DeleteTempSaveGame(const char* filename)
     }
 }
 
-const int g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
+const i32 g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
     - TMultiPlayerWindow::GAMENAME_1_ID + 1;
 
 // The right column changes with the transport. Y is in pixels from
@@ -627,7 +627,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                               slider::BLUE);
     Widgets.push_back(gameSlider);
 
-    for (int i = 0; i < g_sessionRows; i++)
+    for (i32 i = 0; i < g_sessionRows; i++)
         Widgets.push_back(new textWidget(
             18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
             GAMENAME_1_ID + i, font::CENTER_JUSTIFIED));
@@ -659,7 +659,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     GoMainMenu();
 }
 
-static void SliderGames(int state, heroWindow* parent_window)
+static void SliderGames(i32 state, heroWindow* parent_window)
 {
     g_multiplayerWindow->currentIndex = state;
     g_multiplayerWindow->DrawWindow(false);
@@ -735,15 +735,15 @@ void TMultiPlayerWindow::GoMainMenu()
 void TMultiPlayerWindow::Update()
 {
     char temp[100];
-    int gx = x;
-    int gy = y;
-    unsigned long count = pSessions->GetCount();
+    i32 gx = x;
+    i32 gy = y;
+    u32 count = pSessions->GetCount();
     CHeroSessions::eSessionStatus status;
-    int numPlayers;
-    int isSelected;
+    i32 numPlayers;
+    i32 isSelected;
     char sessName[256];
     char userName[256];
-    int numOpen = 0;
+    i32 numOpen = 0;
     bool haveName = false;
 
     const char* pn = playerName->GetText();
@@ -756,7 +756,7 @@ void TMultiPlayerWindow::Update()
             DrawWindow(false);
             if (count >= g_sessionRows)
                 count = g_sessionRows;
-            for (int row = 0; row < count; ++row) {
+            for (i32 row = 0; row < count; ++row) {
                 if (!pSessions->GetSessionInfo(
                         currentIndex + row, sessName, userName, numPlayers,
                         status))
@@ -831,9 +831,9 @@ void TMultiPlayerWindow::Update()
 
 // Back returns to transport selection from a session screen. At the
 // main menu it exits multiplayer.
-int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
+i32 TMultiPlayerWindow::OnWidgetDeselect(i32 id, bool& bExitFlag)
 {
-    int game = 0;
+    i32 game = 0;
     switch (id) {
     case BACK_ID:
         if (inSessionList) {
@@ -961,7 +961,7 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
     return 1;
 }
 
-int TMultiPlayerWindow::WindowHandler(message& msg)
+i32 TMultiPlayerWindow::WindowHandler(message& msg)
 {
     PollSound();
     CheckSessions();
@@ -1011,7 +1011,7 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
             "%s%c%s",
             sessName, SESSION_NAME_SEPARATOR, gConfig.cNetName);
 
-    unsigned long flags = 0;
+    u32 flags = 0;
     flags = DPSESSION_MIGRATEHOST;
     if (gbKeepAlive)
         flags |= DPSESSION_KEEPALIVE;
@@ -1163,7 +1163,7 @@ bool TMultiPlayerWindow::OnModemJoin()
 
     platform::showSystemPointer(true);
     pSessions->Destroy();
-    for (int retry = 0; retry < 3; ++retry) {
+    for (i32 retry = 0; retry < 3; ++retry) {
         pDPlay->EnumSessions(
             pSessions, 0,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
@@ -1215,7 +1215,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
     pSessions->Destroy();
     platform::showSystemPointer(true);
     bool enumFailed = false;
-    for (int retry = 0; retry < 2; ++retry) {
+    for (i32 retry = 0; retry < 2; ++retry) {
         enumFailed = !pDPlay->EnumSessions(
             pSessions, sessionRefreshTimeout,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
@@ -1265,9 +1265,9 @@ bool TMultiPlayerWindow::OnJoin()
 
     char sessName[256];
     char userName[256];
-    int numPlayers;
+    i32 numPlayers;
     CHeroSessions::eSessionStatus status;
-    if (!pSessions->GetSessionInfo(static_cast<unsigned long>(currentGame),
+    if (!pSessions->GetSessionInfo(static_cast<u32>(currentGame),
                                    sessName, userName,
                                    numPlayers, status))
         return false;
@@ -1308,7 +1308,7 @@ bool TMultiPlayerWindow::OnJoin()
 bool GetIPAddress(char* sIPAddress)
 {
     WORD versionRequested;
-    int result;
+    i32 result;
     SOCKET socketHandle = INVALID_SOCKET;
     sockaddr_in address;
     in_addr internetAddress;
@@ -1439,7 +1439,7 @@ bool TMultiPlayerWindow::OnSearch()
     // session without passing the password to DirectPlay.
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
-        long lastError = pDPlay->GetLastError();
+        i32 lastError = pDPlay->GetLastError();
         NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
         char sErr[256];
@@ -1506,8 +1506,8 @@ template
 void CAutoArray<CDPlaySession>::Destroy(bool deleteData);
 
 template
-bool CAutoArray<CDPlaySession>::Delete(unsigned long elementNbr);
+bool CAutoArray<CDPlaySession>::Delete(u32 elementNbr);
 
 template
 bool CAutoArray<CDPlaySession>::Insert(
-    unsigned long nextElementNbr, CDPlaySession* element);
+    u32 nextElementNbr, CDPlaySession* element);

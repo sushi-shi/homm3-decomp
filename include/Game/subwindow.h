@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "drawfix.h"
 
 class Bitmap16Bit;
@@ -13,13 +14,13 @@ class widget;
 class TSubWindow {
 public:
     TSubWindow();
-    TSubWindow(int x, int y, int w, int h, heroWindow* parent_window);
+    TSubWindow(i32 x, i32 y, i32 w, i32 h, heroWindow* parent_window);
     virtual ~TSubWindow();
 
-    void initialize(int x, int y, int w, int h, heroWindow* parent_window);
-    void AddWidget(widget* newWidget, int newPriority);
+    void initialize(i32 x, i32 y, i32 w, i32 h, heroWindow* parent_window);
+    void AddWidget(widget* newWidget, i32 newPriority);
     void RemoveWidget(widget* killWidget);
-    void Draw(bool update, int iLowID, int iHighID);
+    void Draw(bool update, i32 iLowID, i32 iHighID);
     void SaveBackground();
     void RestoreBackground();
 #if HOMM3_FIX_DRAWING
@@ -28,10 +29,10 @@ public:
 #endif
 
 public:
-    int X;
-    int Y;
-    int Width;
-    int Height;
+    i32 X;
+    i32 Y;
+    i32 Width;
+    i32 Height;
 
 protected:
     typedef std::vector<widget*> TWidgetVector;
@@ -39,8 +40,8 @@ protected:
     heroWindow* ParentWindow;
 
 private:
-    int FirstWidgetID;
-    int LastWidgetID;
+    i32 FirstWidgetID;
+    i32 LastWidgetID;
     Bitmap16Bit* Background;
 };
 

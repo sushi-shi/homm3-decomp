@@ -1,6 +1,7 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 #ifdef _WIN32
 #include <dsound.h>
@@ -43,9 +44,9 @@ void ClearMemSample(SAMPLE2 sample2);
 
 // With a negative timeout, WaitEndSample and WaitSample wait up to
 // four seconds. The launch_sample worker waits up to ten.
-void WaitEndSample(SAMPLE2 sample2, int iMilliWait = -1);
-void launch_sample(const char* sample_name, int max_time = -1,
-                   int channel = SOUND_CHANNEL_EFFECTS);
+void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait = -1);
+void launch_sample(const char* sample_name, i32 max_time = -1,
+                   i32 channel = SOUND_CHANNEL_EFFECTS);
 
 // Open can retry with a different sample width if the driver fails.
 enum ESoundBitsPerSample {
@@ -77,15 +78,15 @@ public:
         SAMPLE_INFO_PLAYING = 4
     };
 
-    int m_mssHandle;
+    i32 m_mssHandle;
     platform::SoundDevice ds;
-    int m_samplesEnabled;
+    i32 m_samplesEnabled;
     platform::Sample m_sampleHandles[SAMPLE_HANDLE_CAPACITY];
-    int m_sampleNum;
-    signed char m_currentTerrainMusic;
-    int m_playSounds;
-    int bChangeSounds;
-    unsigned char MP3Playing;
+    i32 m_sampleNum;
+    i8 m_currentTerrainMusic;
+    i32 m_playSounds;
+    i32 bChangeSounds;
+    u8 MP3Playing;
     platform::CriticalSection section_sound_call;
     platform::CriticalSection section_MP3_change;
     platform::CriticalSection section_MP3_name_change;
@@ -98,21 +99,21 @@ public:
         platform::deleteCriticalSection(&section_MP3_change);
         platform::deleteCriticalSection(&section_MP3_name_change);
     }
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
     void AllocateSampleHandles();
     platform::Sample MemorySample(sample* sPtr);
-    long DigitalReport(platform::Sample inSample, short operation);
-    void SwitchAmbientMusic(int newMusicFileId);
-    void StopAllSamples(int bStopMusicToo);
+    i32 DigitalReport(platform::Sample inSample, i16 operation);
+    void SwitchAmbientMusic(i32 newMusicFileId);
+    void StopAllSamples(i32 bStopMusicToo);
     void StopSample(platform::Sample inSample);
-    void WaitSample(platform::Sample sample, int time = -1);
-    void ModifySample(platform::Sample inSample, short sFunction, long value);
+    void WaitSample(platform::Sample sample, i32 time = -1);
+    void ModifySample(platform::Sample inSample, i16 sFunction, i32 value);
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
-    int MusicPlaying();
-    void StartMP3(const char* filename, int loopCount = MILES_LOOP_FOREVER,
+    i32 MusicPlaying();
+    void StartMP3(const char* filename, i32 loopCount = MILES_LOOP_FOREVER,
                   bool bStopSamples = true);
     void StopMP3();
     void ResumeStream();
@@ -121,15 +122,15 @@ public:
     void service_sounds();
 
     void SetMusicVolume();
-    int ConvertVolume(int iVolumeValue, int iVolumeType);
+    i32 ConvertVolume(i32 iVolumeValue, i32 iVolumeType);
     void ThreadStopMP3();
 };
 
 // A nonzero value disables sound.
-extern int gbNoSound;
+extern i32 gbNoSound;
 
 // Open skips digital driver initialization when set.
-extern int gbDontTryDigital;
+extern i32 gbDontTryDigital;
 
 extern platform::Music MP3stream;
 
@@ -150,7 +151,7 @@ enum EAmbientMusic {
 };
 
 // One music ID per terrain.
-extern unsigned char giTerrainToMusicTrack[kNumTerrainTypes];
+extern u8 giTerrainToMusicTrack[kNumTerrainTypes];
 
 extern soundManager* gpSoundManager;
 

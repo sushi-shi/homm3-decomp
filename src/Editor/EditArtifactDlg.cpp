@@ -49,14 +49,14 @@ TEditArtifactDlg::TEditArtifactDlg(CWnd* pParent, const TSlots& unusedSlots,
 
 void TEditArtifactDlg::_setArtifacts()
 {
-    for (int count = _m_artifactCombo.GetCount(); count-- > 0;)
+    for (i32 count = _m_artifactCombo.GetCount(); count-- > 0;)
         _m_artifactCombo.DeleteString(0);
-    int numArtifacts;
+    i32 numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)
         numArtifacts = kNumArtifacts;
     else
         numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
-    for (int artifact = 0; artifact < numArtifacts; artifact++) {
+    for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (artifact == eArtifactSpellScroll || artifact == eArtifactSpellbook)
             continue;
         if (akArtifactTraits[artifact].m_disabled)
@@ -65,8 +65,8 @@ void TEditArtifactDlg::_setArtifacts()
             _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(akArtifactTraits[artifact].m_name), artifact);
     }
     if (_m_artifact != eArtifactNone) {
-        int count = _m_artifactCombo.GetCount();
-        int index;
+        i32 count = _m_artifactCombo.GetCount();
+        i32 index;
         for (index = 0; index < count; index++) {
             if (_m_artifactCombo.GetItemData(index) == _m_artifact)
                 break;
@@ -91,7 +91,7 @@ void TEditArtifactDlg::_setArtifacts()
 bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
 {
     if (artifactAllowedInSlot(artifact, slot)) {
-        int combination = artifactCombination(artifact);
+        i32 combination = artifactCombination(artifact);
         if (combination == NO_ARTIFACT_COMBINATION)
             return true;
         TSlotClassCounts slotClassCounts(_m_slotClassCounts);
@@ -103,7 +103,7 @@ bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
             if (!(current != TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts)))
                 break;
             const TArtifactTraits& componentTraits = akArtifactTraits[current.position()];
-            unsigned int count = ++slotClassCounts[componentTraits.m_allowableSlotMask];
+            u32 count = ++slotClassCounts[componentTraits.m_allowableSlotMask];
             if (count > (_m_unusedSlots & aArtifactSlotMasks[componentTraits.m_allowableSlotMask]).count())
                 return false;
             ++current;
@@ -144,12 +144,12 @@ BOOL TEditArtifactDlg::OnInitDialog()
     CDialog::OnInitDialog();
     if (!_m_bBackpackFull)
         _m_whereCombo.SetItemData(_m_whereCombo.AddString(kBackpackStr), s_kBackpackSlot);
-    int numSlots = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifactSlots : kNumRoEArtifactSlots;
-    for (int slot = 0; slot < numSlots; slot++) {
+    i32 numSlots = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifactSlots : kNumRoEArtifactSlots;
+    for (i32 slot = 0; slot < numSlots; slot++) {
         if (_m_unusedSlots.test(slot))
             _m_whereCombo.SetItemData(_m_whereCombo.AddString(akArtifactSlotTraits[slot].m_name), slot);
     }
-    int index;
+    i32 index;
     for (index = 0; _m_whereCombo.GetItemData(index) != _m_slot; index++)
         ;
     _m_whereCombo.SetCurSel(index);

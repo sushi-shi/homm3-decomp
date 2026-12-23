@@ -33,7 +33,7 @@ bool words(const std::string& line, std::vector<std::string>& out)
     return true;
 }
 
-bool number(const std::string& word, long& value)
+bool number(const std::string& word, i32& value)
 {
     if (word.empty())
         return false;
@@ -49,7 +49,7 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
 {
     std::istringstream input(text);
     std::string line;
-    int lineNumber = 0;
+    i32 lineNumber = 0;
     std::uint32_t previous = 0;
     actions.clear();
     while (std::getline(input, line)) {
@@ -66,7 +66,7 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
         if (parts.size() < 2)
             return fail("a time and an action are needed");
 
-        long time;
+        i32 time;
         bool relative = parts[0][0] == '+';
         if (!number(relative ? parts[0].substr(1) : parts[0], time) || time < 0)
             return fail("the time is not a number of milliseconds");
@@ -81,13 +81,13 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
         action.time = at;
         action.line = lineNumber;
         auto point = [&](ReplayAction::Kind kind) {
-            long x;
-            long y;
+            i32 x;
+            i32 y;
             if (parts.size() != 4 || !number(parts[2], x) || !number(parts[3], y))
                 return fail("expected x and y");
             action.kind = kind;
-            action.x = static_cast<int>(x);
-            action.y = static_cast<int>(y);
+            action.x = static_cast<i32>(x);
+            action.y = static_cast<i32>(y);
             actions.push_back(action);
             return true;
         };
@@ -138,11 +138,11 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             actions.push_back(action);
             ok = true;
         } else if (verb == "exit") {
-            long status = 0;
+            i32 status = 0;
             if (parts.size() > 3 || (parts.size() == 3 && !number(parts[2], status)))
                 return fail("exit takes an optional status");
             action.kind = ReplayAction::Kind::Exit;
-            action.status = static_cast<int>(status);
+            action.status = static_cast<i32>(status);
             actions.push_back(action);
             ok = true;
         } else if (verb == "focus-lost" || verb == "focus-gained" || verb == "minimize"
@@ -156,7 +156,7 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             actions.push_back(action);
             ok = true;
         } else if (verb == "advance") {
-            long amount = 0;
+            i32 amount = 0;
             if (parts.size() != 3 || !number(parts[2], amount) || amount < 0)
                 return fail("advance takes milliseconds");
             action.kind = ReplayAction::Kind::Advance;
@@ -208,7 +208,7 @@ std::string formatAction(const ReplayAction& action)
     {
         char typed[16] = "";
         if (action.typed)
-            std::snprintf(typed, sizeof(typed), " U+%04X", static_cast<unsigned>(action.typed));
+            std::snprintf(typed, sizeof(typed), " U+%04X", static_cast<u32>(action.typed));
         return named("key-down") + typed;
     }
     case ReplayAction::Kind::KeyUp:

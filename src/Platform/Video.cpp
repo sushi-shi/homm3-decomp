@@ -34,7 +34,7 @@ std::uint64_t nowWaiting()
 // What both kinds of clip are made of.
 struct Clip {
     std::unique_ptr<movie::Movie> movie;
-    int frame = 0;
+    i32 frame = 0;
     std::uint64_t opened = 0;
     bool paused = false;
     audio::SoundPointer sound;
@@ -74,12 +74,12 @@ struct Clip {
 #else
         sound = movie->sound();
 #endif
-        trace::event("movie-sound %d", static_cast<int>(trace::now() - before));
+        trace::event("movie-sound %d", static_cast<i32>(trace::now() - before));
         if (sound)
             startSound();
     }
     // The picture stays at the frame before it, as in RAD's players.
-    bool decode(int index)
+    bool decode(i32 index)
     {
         trace::event("movie-frame %d", index);
         if (movie->decode(index))
@@ -88,14 +88,14 @@ struct Clip {
         return false;
     }
     std::uint64_t frameLength() const { return movie->info().frameMicroseconds; }
-    void goTo(int next, int first)
+    void goTo(i32 next, i32 first)
     {
         if (next >= first && next < first + movie->info().frames)
             frame = next;
         else
             host::report("movie", "one of %d frames has no frame %d", movie->info().frames, next);
     }
-    void advance(int next, int first)
+    void advance(i32 next, i32 first)
     {
         frame = next;
         // A movie that loops starts its sound again with its first frame.
@@ -111,10 +111,10 @@ struct Clip {
 struct SmackerClip : Clip {
     using Clip::Clip;
     std::uint16_t* buffer = nullptr;
-    int x = 0;
-    int y = 0;
-    int pitch = 0;
-    int height = 0;
+    i32 x = 0;
+    i32 y = 0;
+    i32 pitch = 0;
+    i32 height = 0;
     bool rectPending = false;
     MovieRect rect = { 0, 0, 0, 0 };
 
@@ -149,7 +149,7 @@ struct SmackerClip : Clip {
         }
         return false;
     }
-    void next(int index)
+    void next(i32 index)
     {
         if (sound)
             due += frameLength();
@@ -211,7 +211,7 @@ namespace {
 
 std::unique_ptr<movie::Movie> openMovie(FileHandle file, movie::Format format)
 {
-    int descriptor = files::descriptor(file);
+    i32 descriptor = files::descriptor(file);
     if (descriptor < 0) {
         host::report("movie", "one of an archive that is not open");
         return nullptr;
@@ -219,13 +219,13 @@ std::unique_ptr<movie::Movie> openMovie(FileHandle file, movie::Format format)
     std::unique_ptr<movie::Movie> movie = movie::open(descriptor, format);
     if (movie)
         trace::event("movie %d %d %d %u", movie->info().width, movie->info().height,
-                     movie->info().frames, static_cast<unsigned>(movie->info().frameMicroseconds));
+                     movie->info().frames, static_cast<u32>(movie->info().frameMicroseconds));
     return movie;
 }
 
 }
 
-SmackerMovie openSmacker(FileHandle file, unsigned long options)
+SmackerMovie openSmacker(FileHandle file, u32 options)
 {
     std::unique_ptr<movie::Movie> movie = openMovie(file, movie::Format::Smacker);
     if (!movie)
@@ -241,24 +241,24 @@ void closeMovie(SmackerMovie movie)
     delete movie;
 }
 
-unsigned movieWidth(SmackerMovie movie)
+u32 movieWidth(SmackerMovie movie)
 {
-    return static_cast<unsigned>(movie->movie->info().width);
+    return static_cast<u32>(movie->movie->info().width);
 }
 
-unsigned movieHeight(SmackerMovie movie)
+u32 movieHeight(SmackerMovie movie)
 {
-    return static_cast<unsigned>(movie->movie->info().height);
+    return static_cast<u32>(movie->movie->info().height);
 }
 
-unsigned movieFrames(SmackerMovie movie)
+u32 movieFrames(SmackerMovie movie)
 {
-    return static_cast<unsigned>(movie->movie->info().frames);
+    return static_cast<u32>(movie->movie->info().frames);
 }
 
-unsigned movieFrame(SmackerMovie movie)
+u32 movieFrame(SmackerMovie movie)
 {
-    return static_cast<unsigned>(movie->frame);
+    return static_cast<u32>(movie->frame);
 }
 
 bool frameIsEarly(SmackerMovie movie)
@@ -283,22 +283,22 @@ void nextFrame(SmackerMovie movie)
 
 // SmackGoto counts from 1, unlike SmackTag's FrameNum, and takes 0 for the
 // first frame too (SMACKW32.DLL 0x10007280).
-void goToFrame(SmackerMovie movie, int frame)
+void goToFrame(SmackerMovie movie, i32 frame)
 {
-    int index = frame > 0 ? frame - 1 : 0;
+    i32 index = frame > 0 ? frame - 1 : 0;
     if (index != movie->frame && movie->schedule == SmackerClip::Schedule::Due)
         movie->schedule = SmackerClip::Schedule::Waiting;
     movie->goTo(index, 0);
 }
 
-void setMovieVolume(SmackerMovie movie, int volume)
+void setMovieVolume(SmackerMovie movie, i32 volume)
 {
     movie->volume = volume >= 32768 ? 1.0f : volume / 32768.0f;
     audio::setVolume(movie->voice, movie->volume);
 }
 
-void setMovieBuffer(SmackerMovie movie, int x, int y, int pitch, int height, void* buffer,
-                    unsigned long)
+void setMovieBuffer(SmackerMovie movie, i32 x, i32 y, i32 pitch, i32 height, void* buffer,
+                    u32)
 {
     movie->x = x;
     movie->y = y;
@@ -308,7 +308,7 @@ void setMovieBuffer(SmackerMovie movie, int x, int y, int pitch, int height, voi
 }
 
 // The whole frame is one changed rectangle, in buffer coordinates.
-bool nextChangedRect(SmackerMovie movie, unsigned long, MovieRect* rect)
+bool nextChangedRect(SmackerMovie movie, u32, MovieRect* rect)
 {
     bool more = movie->rectPending;
     movie->rectPending = false;
@@ -319,7 +319,7 @@ bool nextChangedRect(SmackerMovie movie, unsigned long, MovieRect* rect)
     return more;
 }
 
-BinkMovie openBink(FileHandle file, unsigned long)
+BinkMovie openBink(FileHandle file, u32)
 {
     std::unique_ptr<movie::Movie> movie = openMovie(file, movie::Format::Bink);
     if (!movie)
@@ -335,24 +335,24 @@ void closeMovie(BinkMovie movie)
     delete movie;
 }
 
-unsigned movieWidth(BinkMovie movie)
+u32 movieWidth(BinkMovie movie)
 {
-    return static_cast<unsigned>(movie->movie->info().width);
+    return static_cast<u32>(movie->movie->info().width);
 }
 
-unsigned movieHeight(BinkMovie movie)
+u32 movieHeight(BinkMovie movie)
 {
-    return static_cast<unsigned>(movie->movie->info().height);
+    return static_cast<u32>(movie->movie->info().height);
 }
 
-unsigned movieFrames(BinkMovie movie)
+u32 movieFrames(BinkMovie movie)
 {
-    return static_cast<unsigned>(movie->movie->info().frames);
+    return static_cast<u32>(movie->movie->info().frames);
 }
 
-unsigned movieFrame(BinkMovie movie)
+u32 movieFrame(BinkMovie movie)
 {
-    return static_cast<unsigned>(movie->frame);
+    return static_cast<u32>(movie->frame);
 }
 
 bool frameIsEarly(BinkMovie movie)
@@ -370,7 +370,7 @@ void nextFrame(BinkMovie movie)
     movie->advance(movie->frame < movie->movie->info().frames ? movie->frame + 1 : 1, 1);
 }
 
-void goToFrame(BinkMovie movie, int frame)
+void goToFrame(BinkMovie movie, i32 frame)
 {
     movie->goTo(frame, 1);
 }
@@ -383,17 +383,17 @@ void pauseMovie(BinkMovie movie, bool paused)
         movie->pause(paused);
 }
 
-void copyFrame(BinkMovie movie, void* buffer, int pitch, int height, int)
+void copyFrame(BinkMovie movie, void* buffer, i32 pitch, i32 height, i32)
 {
     movie->movie->copyTo(static_cast<std::uint16_t*>(buffer), pitch, pitch / 2, height, 0, 0);
 }
 
-int changedRects(BinkMovie, int)
+i32 changedRects(BinkMovie, i32)
 {
     return 1;
 }
 
-MovieRect changedRect(BinkMovie movie, int)
+MovieRect changedRect(BinkMovie movie, i32)
 {
     return { 0, 0, movie->movie->info().width, movie->movie->info().height };
 }
@@ -404,7 +404,7 @@ MovieRect changedRect(BinkMovie movie, int)
 void summarize(BinkMovie movie, MovieSummary* summary)
 {
     *summary = MovieSummary();
-    summary->TotalTime = static_cast<unsigned>((nowMicroseconds() - movie->opened) / 1000);
+    summary->TotalTime = static_cast<u32>((nowMicroseconds() - movie->opened) / 1000);
     summary->TotalFrames = movieFrames(movie);
     summary->FrameRate = movie->movie->info().rateNumerator;
 }

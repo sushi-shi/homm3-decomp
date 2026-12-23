@@ -28,8 +28,8 @@
 #include "textresource.h"
 #include "exceptions.h"
 
-extern const unsigned int kMaxObjWidth = OBJECT_MASK_WIDTH;
-extern const unsigned int kMaxObjHeight = OBJECT_MASK_HEIGHT;
+extern const u32 kMaxObjWidth = OBJECT_MASK_WIDTH;
+extern const u32 kMaxObjHeight = OBJECT_MASK_HEIGHT;
 
 // Generic objects appear under their recommended terrains if there are
 // at most three. The rest share the all-terrain slot. Towns, monsters,
@@ -144,7 +144,7 @@ TObjectType& TObjectType::setImageName(const std::string& newImageName)
     assert(!newImageName.empty());
     TUniqueSet<std::string>& imageNameSet = getImageNameSet();
 
-    unsigned int setSize = imageNameSet.numItems();
+    u32 setSize = imageNameSet.numItems();
     _m_imageNum = imageNameSet.add(newImageName);
     assert(_m_imageNum <= setSize);
 
@@ -170,8 +170,8 @@ TObjectType& TObjectType::setImageName(const std::string& newImageName)
             || (maskFile = ResourceManager::PointToSpriteResource("default.msk")) != NULL) {
             char width;
             char height;
-            unsigned char placedBits[OBJECT_MASK_HEIGHT];
-            unsigned char shadowBits[OBJECT_MASK_HEIGHT];
+            u8 placedBits[OBJECT_MASK_HEIGHT];
+            u8 shadowBits[OBJECT_MASK_HEIGHT];
 
             ResourceManager::ReadFromResource(
                 maskFile, &width, sizeof(width));
@@ -183,10 +183,10 @@ TObjectType& TObjectType::setImageName(const std::string& newImageName)
                 maskFile, shadowBits, sizeof(shadowBits));
             imageInfo._m_width = width;
             imageInfo._m_height = height;
-            for (unsigned int bit = 0; bit < OBJECT_MASK_CELLS; ++bit) {
-                unsigned int byteNum = bit >> 3;
-                unsigned char bitMask =
-                    static_cast<unsigned char>(1 << (bit % 8));
+            for (u32 bit = 0; bit < OBJECT_MASK_CELLS; ++bit) {
+                u32 byteNum = bit >> 3;
+                u8 bitMask =
+                    static_cast<u8>(1 << (bit % 8));
                 imageInfo._m_placedMask[bit] = (placedBits[byteNum] & bitMask) != 0;
                 imageInfo._m_shadowMask[bit] = (shadowBits[byteNum] & bitMask) != 0;
             }
@@ -222,7 +222,7 @@ const std::string& TObjectType::getImageName() const
 
 // Never called.
 // Cells outside the object footprint are always passable.
-TObjectType& TObjectType::setBCellPassable(unsigned x, unsigned y, bool passable)
+TObjectType& TObjectType::setBCellPassable(u32 x, u32 y, bool passable)
 {
     assert(x < kMaxObjWidth);
     assert(y < kMaxObjHeight);
@@ -234,7 +234,7 @@ TObjectType& TObjectType::setBCellPassable(unsigned x, unsigned y, bool passable
 
 // Never called.
 // Recompute the first trigger cell after changing a single bit.
-TObjectType& TObjectType::setBCellTrigger(unsigned x, unsigned y, bool trigger)
+TObjectType& TObjectType::setBCellTrigger(u32 x, u32 y, bool trigger)
 {
     assert(x < kMaxObjWidth);
     assert(y < kMaxObjHeight);
@@ -279,9 +279,9 @@ TObjectType& TObjectType::_setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& 
     _m_triggerMask = mask & ~_m_passableMask;
     _m_bHasTrigger = _m_triggerMask.any();
     if (_m_bHasTrigger) {
-        for (unsigned y = 0;; ++y) {
+        for (u32 y = 0;; ++y) {
             assert(y < kMaxObjHeight);
-            for (unsigned x = 0; x < kMaxObjWidth; ++x) {
+            for (u32 x = 0; x < kMaxObjWidth; ++x) {
                 if (_m_triggerMask[_getBitPos(x, y)]) {
                     _m_triggerLoc = TTilePoint(x, y);
                     // Both loops exit on the first trigger.
@@ -309,7 +309,7 @@ std::ostream& operator<<(std::ostream& os, const TObjectType& objectType)
        << ' ' << objectType._m_type
        << ' ' << objectType._m_extra
        << ' ' << objectType._m_slotCategory
-       << ' ' << int(objectType._m_bUnderlay);
+       << ' ' << i32(objectType._m_bUnderlay);
     return os;
 }
 
@@ -322,10 +322,10 @@ std::istream& operator>>(std::istream& is, TObjectType& objectType)
     std::bitset<OBJECT_MASK_CELLS> trigger;
     std::bitset<kNumTerrainTypes - 1> terrainRead;
     std::bitset<kNumTerrainTypes - 1> recommendedRead;
-    int typeRead;
-    int subtype;
-    int slotCategory;
-    int underlay;
+    i32 typeRead;
+    i32 subtype;
+    i32 slotCategory;
+    i32 underlay;
 
     is >> imageName >> passable >> trigger >> terrainRead >> recommendedRead
         >> typeRead >> subtype >> slotCategory >> underlay;
@@ -347,11 +347,11 @@ TRawOStream& operator<<(TRawOStream& stream, const TObjectType& objectType)
     writeBitset(&stream, objectType._m_triggerMask);
     writeBitset<kNumTerrainTypes - 1>(&stream, objectType._m_terrainMask.to_ulong());
     writeBitset<kNumTerrainTypes - 1>(&stream, objectType._m_recommendedTerrainMask.to_ulong());
-    stream << static_cast<long>(objectType._m_type)
-           << static_cast<long>(objectType._m_extra)
-           << static_cast<signed char>(objectType._m_slotCategory)
-           << static_cast<signed char>(objectType._m_bUnderlay);
-    signed char reserved[kNumObjectTypeReserved];
+    stream << static_cast<i32>(objectType._m_type)
+           << static_cast<i32>(objectType._m_extra)
+           << static_cast<i8>(objectType._m_slotCategory)
+           << static_cast<i8>(objectType._m_bUnderlay);
+    i8 reserved[kNumObjectTypeReserved];
     std::fill_n(reserved, sizeof(reserved), 0);
     stream << reserved;
     return stream;
@@ -369,12 +369,12 @@ TRawIStream& operator>>(TRawIStream& stream, TObjectType& objectType)
     readBitset(&stream, triggerMask);
     readBitset(&stream, terrainMask);
     readBitset(&stream, recommendedTerrainMask);
-    long type;
-    long extra;
-    signed char slotCategory;
-    signed char bUnderlay;
+    i32 type;
+    i32 extra;
+    i8 slotCategory;
+    i8 bUnderlay;
     stream >> type >> extra >> slotCategory >> bUnderlay;
-    signed char reserved[kNumObjectTypeReserved];
+    i8 reserved[kNumObjectTypeReserved];
     stream >> reserved;
     objectType.setImageName(imageName)
         ._setPassableMask(passableMask)
@@ -455,10 +455,10 @@ void TObjectTypeTable::load(const char* fileName)
 
     try {
         assert(pTextResource->GetNumberOfStrings() >= 1);
-        int numElements = atoi(pTextResource->GetText(OBJECT_TYPE_TEXT_COUNT));
+        i32 numElements = atoi(pTextResource->GetText(OBJECT_TYPE_TEXT_COUNT));
         assert(pTextResource->GetNumberOfStrings() >= numElements + 1);
         m_objectTypes.resize(numElements);
-        for (int i = 0; i < numElements; ++i) {
+        for (i32 i = 0; i < numElements; ++i) {
             std::istrstream row(pTextResource->GetText(i + 1));
             row >> m_objectTypes[i];
         }

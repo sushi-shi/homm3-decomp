@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "screen.h"
 
 class widget;
@@ -12,7 +13,7 @@ class Bitmap16Bit;
 
 // AddWidget, AddWindow and AddManager choose the next priority after
 // the tail of the list, starting at zero for an empty list.
-const int APPEND_PRIORITY = -1;
+const i32 APPEND_PRIORITY = -1;
 
 // SetWinText uses these IDs to select a section of jktext.txt.
 enum EWindowTextId {
@@ -27,8 +28,8 @@ enum EWindowTextId {
 
 // Each setup row assigns a text resource to a widget in one window.
 struct SWinSetup {
-    unsigned char m_windowId;
-    unsigned short m_widgetId;
+    u8 m_windowId;
+    u16 m_widgetId;
     const char* m_text;
 };
 
@@ -63,32 +64,32 @@ public:
         MIN_WIDGET_ID = -0xffff,
         MAX_WIDGET_ID = 0xffff
     };
-    heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType);
-    void MoveWindow(int deltaX, int deltaY);
-    void CenterWindow(int centerX = DIALOG_CENTER, int centerY = DIALOG_CENTER);
-    int BroadcastMessage(message& msg);
-    int BroadcastMessage(int id, int codeX, int codeY, int extra);
-    int WidgetSetStatus(int id, int status);
-    int WidgetClearStatus(int id, int status);
-    widget* findWidgetPtr(int mx, int my) const;
-    int findWidget(int mx, int my) const;
-    void AddWidget(widget* newWidget, int newPriority);
+    heroWindow(i32 winX, i32 winY, i32 winWidth, i32 winHeight, u32 winType);
+    void MoveWindow(i32 deltaX, i32 deltaY);
+    void CenterWindow(i32 centerX = DIALOG_CENTER, i32 centerY = DIALOG_CENTER);
+    i32 BroadcastMessage(message& msg);
+    i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, i32 extra);
+    i32 WidgetSetStatus(i32 id, i32 status);
+    i32 WidgetClearStatus(i32 id, i32 status);
+    widget* findWidgetPtr(i32 mx, i32 my) const;
+    i32 findWidget(i32 mx, i32 my) const;
+    void AddWidget(widget* newWidget, i32 newPriority);
     void RemoveWidget(widget* killWidget);
     void ExpungeWidgets();
-    void RemoveAndDeleteWidget(int inID);
+    void RemoveAndDeleteWidget(i32 inID);
     void EnableAllWidgets(bool enable);
-    widget* GetWidget(int id);
-    void SetFocus(int id);
-    int GetFocus();
+    widget* GetWidget(i32 id);
+    void SetFocus(i32 id);
+    i32 GetFocus();
     void ReplaceBackground();
 
 protected:
-    static int HeroWindowHandler(message& msg);
+    static i32 HeroWindowHandler(message& msg);
 
 private:
     enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
     void DarkenShadow() const;
-    int SaveBackground();
+    i32 SaveBackground();
     void RestoreBackground(bool update);
 
 public:
@@ -97,16 +98,16 @@ public:
     bool IsAsleep() const { return m_sleepCount > 0; }
 
     virtual ~heroWindow();
-    virtual int Open(int newPriority, bool update);
+    virtual i32 Open(i32 newPriority, bool update);
     virtual void Close(bool update);
-    virtual int handle_message(message& msg);
+    virtual i32 handle_message(message& msg);
     virtual void handle_widget_hover(widget* current);
     // With no ID range the window draws every widget.
-    virtual void DrawWindow(bool update, int iLowID = MIN_WIDGET_ID,
-                            int iHighID = MAX_WIDGET_ID);
+    virtual void DrawWindow(bool update, i32 iLowID = MIN_WIDGET_ID,
+                            i32 iHighID = MAX_WIDGET_ID);
     virtual void DoModal(bool fadeIn);
     // Bring the area of these widgets from memory to the screen.
-    void ShowWidgets(int lowId, int highId) const;
+    void ShowWidgets(i32 lowId, i32 highId) const;
 #ifndef _WIN32
     void DrawReference();
 #endif
@@ -118,52 +119,52 @@ protected:
     virtual void OnSleep(bool goToSleep);
 
 public:
-    int priority;
+    i32 priority;
     heroWindow* nextWindow;
     heroWindow* prevWindow;
-    unsigned int type;
+    u32 type;
     TStatus status;
-    int x;
-    int y;
-    int width;
-    int height;
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
     widget* headWidget;
     widget* tailWidget;
     typedef std::vector<widget*> TWidgetVector;
     TWidgetVector Widgets;
 
 protected:
-    int focusId;
+    i32 focusId;
 
 private:
     Bitmap16Bit* background;
 
 public:
-    int m_sleepCount;
+    i32 m_sleepCount;
 };
 
 // Tracks the last widget under the pointer for rollover and help messages.
 class CHeroWindowEx : public heroWindow {
 public:
-    CHeroWindowEx(int winX, int winY, int winWidth, int winHeight, unsigned winType);
+    CHeroWindowEx(i32 winX, i32 winY, i32 winWidth, i32 winHeight, u32 winType);
 
-    virtual int handle_message(message& msg)
+    virtual i32 handle_message(message& msg)
     {
         return WindowHandler(msg);
     }
-    virtual int WindowHandler(message& msg);
-    virtual bool ProcessHover(int mouseX, int mouseY);
-    virtual bool ProcessRightSelect(int id);
-    void SetHelpText(THelpText* pHelpText, int start, int stop, bool copyText);
+    virtual i32 WindowHandler(message& msg);
+    virtual bool ProcessHover(i32 mouseX, i32 mouseY);
+    virtual bool ProcessRightSelect(i32 id);
+    void SetHelpText(THelpText* pHelpText, i32 start, i32 stop, bool copyText);
 
 protected:
-    int m_lastIMHoverID;
+    i32 m_lastIMHoverID;
 
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
+    virtual i32 OnWidgetDeselect(i32 id, bool& bExitFlag);
     virtual textWidget* GetRolloverWidget();
 };
 
 bool InitializeWinSetupText();
-void SetWinText(heroWindow* win, int winId);
+void SetWinText(heroWindow* win, i32 winId);
 
 #endif

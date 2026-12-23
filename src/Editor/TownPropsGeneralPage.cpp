@@ -22,7 +22,7 @@
 #include "Editor/TownPropsGeneralPage.h"
 
 TTownPropsGeneralPage::TTownPropsGeneralPage(TTownPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap,
-                                             TGameMap& newMap, bool bSecondLayer, unsigned int objID)
+                                             TGameMap& newMap, bool bSecondLayer, u32 objID)
     : CPropertyPage(TTownPropsGeneralPage::IDD),
       _m_pParentSheet(pParentSheet),
       _m_oldMap(oldMap),
@@ -60,7 +60,7 @@ THero* TTownPropsGeneralPage::_createHero()
 {
     TTown* pNewTown = _getNewTown();
     THeroClassMask availableClasses(0);
-    for (unsigned int heroClass = 0; heroClass < kNumHeroClasses + 1; heroClass++)
+    for (u32 heroClass = 0; heroClass < kNumHeroClasses + 1; heroClass++)
         availableClasses[heroClass] =
             _m_newMap.canCreate(THero::s_akClassTraits[heroClass].m_objType, pNewTown->getOwner());
     if (availableClasses.none()) {
@@ -159,10 +159,10 @@ BOOL TTownPropsGeneralPage::OnInitDialog()
     }
     CPropertyPage::OnInitDialog();
     _m_playerCombo.SetItemData(_m_playerCombo.AddString(kSelNoneStr), DWORD(ePlayerNone));
-    for (unsigned int player = 0; player < kNumPlayers; player++)
+    for (u32 player = 0; player < kNumPlayers; player++)
         _m_playerCombo.SetItemData(_m_playerCombo.AddString(akPlayerTraits[player].m_pName), player);
     TPlayer owner = pNewTown->getOwner();
-    int index;
+    i32 index;
     for (index = 0; TPlayer(_m_playerCombo.GetItemData(index)) != owner; index++)
         ;
     _m_playerCombo.SetCurSel(index);
@@ -178,7 +178,7 @@ BOOL TTownPropsGeneralPage::OnInitDialog()
     if (pNewTown->getTownType() >= kNumTownTypes) {
         _m_alignmentCombo.SetItemData(_m_alignmentCombo.AddString(STownPropsGeneralPageText::kSameAsOwnerOrRandomStr),
                                       DWORD(ePlayerNone));
-        for (int player = 0; player < kNumPlayers; player++) {
+        for (i32 player = 0; player < kNumPlayers; player++) {
             index = _m_alignmentCombo.AddString(
                 TFormattedString(STownPropsGeneralPageText::kSameAsTownFmtStr, akPlayerTraits[player].m_pName));
             _m_alignmentCombo.SetItemData(index, player);
@@ -333,7 +333,7 @@ void TTownPropsGeneralPage::OnSelChangePlayerCombo()
         CString message;
         message.Format(kContinuingWillDeleteHeroFmtStr, reason);
         if (MessageBox(message, kWarningStr, MB_ICONQUESTION | MB_YESNO) == IDNO) {
-            int index;
+            i32 index;
             for (index = 0; TPlayer(_m_playerCombo.GetItemData(index)) != pNewTown->getOwner(); index++)
                 ;
             _m_playerCombo.SetCurSel(index);

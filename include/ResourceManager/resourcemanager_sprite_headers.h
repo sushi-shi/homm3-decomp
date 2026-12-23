@@ -1,6 +1,7 @@
 #ifndef HOMM3_RESOURCEMANAGER_SPRITE_HEADERS_H
 #define HOMM3_RESOURCEMANAGER_SPRITE_HEADERS_H
 
+#include "fixed_ints.h"
 #include "palette.h"
 #include "resrce.h"
 
@@ -16,19 +17,19 @@
 // GetSprite replaces both pointer fields with arrays read from the file.
 struct SpriteDefHeader {
     EResourceType type;
-    int width;
-    int height;
-    int numseqs;
+    i32 width;
+    i32 height;
+    i32 numseqs;
     char pal[TPalette24::Size];
 };
 
 typedef resource::TResourceName SpriteFrameName;
 
 struct SpriteDataHeader {
-    int seqnumber;
-    int numframes;
+    i32 seqnumber;
+    i32 numframes;
     SpriteFrameName* fname;
-    int* frameOffsets;
+    i32* frameOffsets;
 };
 
 #endif

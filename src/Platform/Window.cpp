@@ -19,7 +19,7 @@ namespace {
 
 WindowState g_window;
 std::deque<window::Message> g_posted;
-int g_pointerCount = 0;
+i32 g_pointerCount = 0;
 
 // Each message is one reading of the clock, as when it kept its time:
 // under the virtual clock the number of readings moves the game's time,
@@ -37,7 +37,7 @@ bool nextMessage(window::Message& message)
     return true;
 }
 
-void post(unsigned id)
+void post(u32 id)
 {
     host::ticks();
     g_posted.push_back({ id, 0, 0 });
@@ -89,7 +89,7 @@ void waitForMessage()
         handle(message);
 }
 
-void postMessage(WindowHandle, unsigned message)
+void postMessage(WindowHandle, u32 message)
 {
     post(message);
 }
@@ -119,15 +119,15 @@ bool onWindowThread(WindowHandle)
     return host::currentTask() == host::kMainTask;
 }
 
-bool isKeyDown(int key)
+bool isKeyDown(i32 key)
 {
     return window::keyDown(key);
 }
 
 ScreenPoint pointerPosition()
 {
-    int x;
-    int y;
+    i32 x;
+    i32 y;
     window::cursorPosition(x, y);
     return { x, y };
 }

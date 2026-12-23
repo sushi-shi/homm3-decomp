@@ -98,7 +98,7 @@ void installHandler()
 #else
 // --- The crash handler: only calls that are safe in a signal handler. ---
 
-void put(int descriptor, const char* text)
+void put(i32 descriptor, const char* text)
 {
     std::size_t length = std::strlen(text);
     while (length > 0) {
@@ -110,7 +110,7 @@ void put(int descriptor, const char* text)
     }
 }
 
-void putNumber(int descriptor, unsigned long value, unsigned base)
+void putNumber(i32 descriptor, u32 value, u32 base)
 {
     char text[32];
     char* at = text + sizeof(text) - 1;
@@ -132,15 +132,15 @@ void writeScreen(const char* path)
     const std::uint16_t* pixels = window::screen();
     if (!pixels)
         return;
-    int descriptor = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    i32 descriptor = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (descriptor < 0)
         return;
-    const int rowBytes = window::kWidth * 3;
+    const i32 rowBytes = window::kWidth * 3;
     const std::uint32_t imageBytes = rowBytes * window::kHeight;
-    unsigned char header[54] = { 'B', 'M' };
-    auto put32 = [&](int at, std::uint32_t value) {
-        for (int i = 0; i < 4; ++i)
-            header[at + i] = static_cast<unsigned char>(value >> (8 * i));
+    u8 header[54] = { 'B', 'M' };
+    auto put32 = [&](i32 at, std::uint32_t value) {
+        for (i32 i = 0; i < 4; ++i)
+            header[at + i] = static_cast<u8>(value >> (8 * i));
     };
     put32(2, 54 + imageBytes);
     put32(10, 54);
@@ -151,16 +151,16 @@ void writeScreen(const char* path)
     header[28] = 24;
     put32(34, imageBytes);
     if (write(descriptor, header, sizeof(header)) == sizeof(header)) {
-        static unsigned char row[window::kWidth * 3];
-        for (int y = window::kHeight - 1; y >= 0; --y) {
+        static u8 row[window::kWidth * 3];
+        for (i32 y = window::kHeight - 1; y >= 0; --y) {
             const std::uint16_t* line = pixels + y * window::kWidth;
-            for (int x = 0; x < window::kWidth; ++x) {
-                int r = (line[x] >> 11) & 0x1f;
-                int g = (line[x] >> 5) & 0x3f;
-                int b = line[x] & 0x1f;
-                row[x * 3 + 0] = static_cast<unsigned char>((b << 3) | (b >> 2));
-                row[x * 3 + 1] = static_cast<unsigned char>((g << 2) | (g >> 4));
-                row[x * 3 + 2] = static_cast<unsigned char>((r << 3) | (r >> 2));
+            for (i32 x = 0; x < window::kWidth; ++x) {
+                i32 r = (line[x] >> 11) & 0x1f;
+                i32 g = (line[x] >> 5) & 0x3f;
+                i32 b = line[x] & 0x1f;
+                row[x * 3 + 0] = static_cast<u8>((b << 3) | (b >> 2));
+                row[x * 3 + 1] = static_cast<u8>((g << 2) | (g >> 4));
+                row[x * 3 + 2] = static_cast<u8>((r << 3) | (r >> 2));
             }
             if (write(descriptor, row, sizeof(row)) != static_cast<ssize_t>(sizeof(row)))
                 break;
@@ -169,29 +169,29 @@ void writeScreen(const char* path)
     close(descriptor);
 }
 
-void onSignal(int signal, siginfo_t* info, void*)
+void onSignal(i32 signal, siginfo_t* info, void*)
 {
     bool fault = signal != SIGTERM && signal != SIGINT && signal != SIGHUP;
-    int descriptor = open(g_crashPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    i32 descriptor = open(g_crashPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (descriptor >= 0) {
         put(descriptor, fault ? "Heroes III crashed: signal " : "Heroes III was stopped: signal ");
-        putNumber(descriptor, static_cast<unsigned long>(signal), 10);
+        putNumber(descriptor, static_cast<u32>(signal), 10);
         put(descriptor, " (");
         put(descriptor, strsignal(signal));
         put(descriptor, ")");
         if (fault) {
             put(descriptor, ", address ");
-            putNumber(descriptor, reinterpret_cast<unsigned long>(info->si_addr), 16);
+            putNumber(descriptor, reinterpret_cast<u32>(info->si_addr), 16);
         }
         put(descriptor, ", game clock ");
         putNumber(descriptor, host::ticks(), 10);
         put(descriptor, "\n\nBacktrace (addr2line -f -C -e heroes3 <offset> names the lines):\n");
         void* frames[128];
-        int count = backtrace(frames, 128);
+        i32 count = backtrace(frames, 128);
         backtrace_symbols_fd(frames, count, descriptor);
         // The executable mappings place the addresses above.
         put(descriptor, "\nExecutable mappings:\n");
-        int maps = open("/proc/self/maps", O_RDONLY);
+        i32 maps = open("/proc/self/maps", O_RDONLY);
         if (maps >= 0) {
             static char line[1024];
             std::size_t length = 0;
@@ -248,10 +248,10 @@ void installHandler()
     sigemptyset(&action.sa_mask);
     // AddressSanitizer reports faults itself.
 #ifndef HOMM3_ADDRESS_SANITIZER
-    for (int signal : { SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT })
+    for (i32 signal : { SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT })
         sigaction(signal, &action, nullptr);
 #endif
-    for (int signal : { SIGTERM, SIGINT, SIGHUP })
+    for (i32 signal : { SIGTERM, SIGINT, SIGHUP })
         sigaction(signal, &action, nullptr);
 }
 #endif
@@ -267,7 +267,7 @@ bool startup(const std::string& userRoot, std::string& recordPath)
     rotate(sessions, kKeptSessions - 1);
     std::string name = stamp("%Y-%m-%d_%H-%M-%S");
     fs::path folder = sessions / name;
-    for (int suffix = 2; fs::exists(folder, error); ++suffix)
+    for (i32 suffix = 2; fs::exists(folder, error); ++suffix)
         folder = sessions / (name + "-" + std::to_string(suffix));
     if (!fs::create_directories(folder / "start", error)) {
         std::fprintf(stderr, "[homm3] cannot create the session folder %s\n", folder.c_str());

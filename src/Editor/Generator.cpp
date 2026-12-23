@@ -49,8 +49,8 @@ void TGenerator::initializeTypeTraitsTables()
         TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("crgen1.txt"));
         if (!pTextResource.get())
             throw TRuntimeError();
-        unsigned int namesSize = 0;
-        unsigned int i;
+        u32 namesSize = 0;
+        u32 i;
         for (i = 0; i < s_kNumGenerator1Types; ++i)
             namesSize += strlen(pTextResource->GetText(i)) + 1;
         apGenerator1Names = TAutoArrayPtr<char>(new char[namesSize]);
@@ -70,8 +70,8 @@ void TGenerator::initializeTypeTraitsTables()
         TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("crgen4.txt"));
         if (!pTextResource.get())
             throw TRuntimeError();
-        unsigned int namesSize = 0;
-        unsigned int i;
+        u32 namesSize = 0;
+        u32 i;
         for (i = 0; i < s_kNumGenerator4Types; ++i)
             namesSize += strlen(pTextResource->GetText(i)) + 1;
         apGenerator4Names = TAutoArrayPtr<char>(new char[namesSize]);
@@ -95,7 +95,7 @@ TGenerator::TGenerator(const TObjectType& objType, TPlayer owner)
         setOwner(ePlayerNone);
 }
 
-TGenerator::TGenerator(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGenerator::TGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version)
 {
     if (!getGeneratorTypeTraits().m_bFlaggable)
@@ -121,10 +121,10 @@ TAbstractRandomlyAlignedGenerator::TAbstractRandomlyAlignedGenerator(const TObje
 }
 
 TAbstractRandomlyAlignedGenerator::TAbstractRandomlyAlignedGenerator(const TObjectType& objType,
-                                                                     TRawIStream* pIStream, int version)
+                                                                     TRawIStream* pIStream, i32 version)
     : TGameObject(objType), _m_alignments(std::bitset<kNumTownTypes>().set())
 {
-    unsigned int townLinkID;
+    u32 townLinkID;
     *pIStream >> townLinkID;
     _m_townLinkID = townLinkID;
     if (_m_townLinkID != TLinkableObject::s_kNoLinkID) {
@@ -145,7 +145,7 @@ void TAbstractRandomlyAlignedGenerator::setAlignments(const std::bitset<kNumTown
     _m_alignments = newAlignments;
 }
 
-void TAbstractRandomlyAlignedGenerator::write(TRawOStream* pOStream, int version) const
+void TAbstractRandomlyAlignedGenerator::write(TRawOStream* pOStream, i32 version) const
 {
     *pOStream << _m_townLinkID;
     if (_m_townLinkID == TLinkableObject::s_kNoLinkID)
@@ -167,8 +167,8 @@ const TRandomlyAlignedGenerator::TTypeTraits* TRandomlyAlignedGenerator::s_akTyp
 void TRandomlyAlignedGenerator::initializeTypeTraitsTable()
 {
     static TAutoArrayPtr<char> apAlignedNames;
-    unsigned int namesSize = 0;
-    int level;
+    u32 namesSize = 0;
+    i32 level;
     for (level = 0; level < s_kNumTypes; ++level)
         namesSize += TFormattedStdString(kRandomDwellingFmtStr, level + 1).length() + 1;
     apAlignedNames = TAutoArrayPtr<char>(new char[namesSize]);
@@ -198,13 +198,13 @@ const TFlaggableObject* TRandomlyAlignedGenerator::getPFlaggableObject() const
     return this;
 }
 
-TRandomlyAlignedGenerator::TRandomlyAlignedGenerator(const TObjectType& objType, TRawIStream* pIStream, int version)
+TRandomlyAlignedGenerator::TRandomlyAlignedGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version),
       TAbstractRandomlyAlignedGenerator(objType, pIStream, version)
 {
 }
 
-void TRandomlyAlignedGenerator::write(TRawOStream* pOStream, int version) const
+void TRandomlyAlignedGenerator::write(TRawOStream* pOStream, i32 version) const
 {
     TFlaggableObject::write(pOStream, version);
     TAbstractRandomlyAlignedGenerator::write(pOStream, version);
@@ -216,27 +216,27 @@ TAbstractRandomlyLeveledGenerator::TAbstractRandomlyLeveledGenerator(const TObje
 }
 
 TAbstractRandomlyLeveledGenerator::TAbstractRandomlyLeveledGenerator(const TObjectType& objType,
-                                                                     TRawIStream* pIStream, int version)
+                                                                     TRawIStream* pIStream, i32 version)
     : TGameObject(objType)
 {
-    signed char minLevel;
-    signed char maxLevel;
+    i8 minLevel;
+    i8 maxLevel;
     *pIStream >> minLevel >> maxLevel;
     _m_minLevel = minLevel;
     _m_maxLevel = maxLevel;
 }
 
-void TAbstractRandomlyLeveledGenerator::write(TRawOStream* pOStream, int version) const
+void TAbstractRandomlyLeveledGenerator::write(TRawOStream* pOStream, i32 version) const
 {
-    *pOStream << static_cast<signed char>(_m_minLevel) << static_cast<signed char>(_m_maxLevel);
+    *pOStream << static_cast<i8>(_m_minLevel) << static_cast<i8>(_m_maxLevel);
 }
 
-void TAbstractRandomlyLeveledGenerator::setMinLevel(int newMinLevel)
+void TAbstractRandomlyLeveledGenerator::setMinLevel(i32 newMinLevel)
 {
     _m_minLevel = newMinLevel;
 }
 
-void TAbstractRandomlyLeveledGenerator::setMaxLevel(int newMaxLevel)
+void TAbstractRandomlyLeveledGenerator::setMaxLevel(i32 newMaxLevel)
 {
     _m_maxLevel = newMaxLevel;
 }
@@ -251,8 +251,8 @@ const TRandomlyLeveledGenerator::TTypeTraits* TRandomlyLeveledGenerator::s_akTyp
 void TRandomlyLeveledGenerator::initializeTypeTraitsTable()
 {
     static TAutoArrayPtr<char> apLeveledNames;
-    unsigned int namesSize = 0;
-    int type;
+    u32 namesSize = 0;
+    i32 type;
     for (type = 0; type < kNumTownTypes; ++type)
         namesSize += TFormattedStdString(kRandomTownDwellingFmtStr, TTown::s_akTypeTraits[type].m_pName).length() + 1;
     apLeveledNames = TAutoArrayPtr<char>(new char[namesSize]);
@@ -282,13 +282,13 @@ const TFlaggableObject* TRandomlyLeveledGenerator::getPFlaggableObject() const
     return this;
 }
 
-TRandomlyLeveledGenerator::TRandomlyLeveledGenerator(const TObjectType& objType, TRawIStream* pIStream, int version)
+TRandomlyLeveledGenerator::TRandomlyLeveledGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version),
       TAbstractRandomlyLeveledGenerator(objType, pIStream, version)
 {
 }
 
-void TRandomlyLeveledGenerator::write(TRawOStream* pOStream, int version) const
+void TRandomlyLeveledGenerator::write(TRawOStream* pOStream, i32 version) const
 {
     TFlaggableObject::write(pOStream, version);
     TAbstractRandomlyLeveledGenerator::write(pOStream, version);
@@ -310,14 +310,14 @@ const TFlaggableObject* TRandomGenerator::getPFlaggableObject() const
     return this;
 }
 
-TRandomGenerator::TRandomGenerator(const TObjectType& objType, TRawIStream* pIStream, int version)
+TRandomGenerator::TRandomGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version),
       TAbstractRandomlyAlignedGenerator(objType, pIStream, version),
       TAbstractRandomlyLeveledGenerator(objType, pIStream, version)
 {
 }
 
-void TRandomGenerator::write(TRawOStream* pOStream, int version) const
+void TRandomGenerator::write(TRawOStream* pOStream, i32 version) const
 {
     TFlaggableObject::write(pOStream, version);
     TAbstractRandomlyAlignedGenerator::write(pOStream, version);

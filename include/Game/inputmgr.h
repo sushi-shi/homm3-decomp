@@ -1,6 +1,7 @@
 #ifndef HOMM3_INPUTMGR_H
 #define HOMM3_INPUTMGR_H
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "platform.h"
 #include "Platform/Window.h"
@@ -102,40 +103,40 @@ public:
     enum { MAX_NUM_MESSAGES = 64, SCAN_CODE_COUNT = 128 };
 
     message iBuffer[MAX_NUM_MESSAGES];
-    int iHead;
-    int iTail;
-    int bufferBusy;
-    int mouseInstalled;
+    i32 iHead;
+    i32 iTail;
+    i32 bufferBusy;
+    i32 mouseInstalled;
     // Function keys need the high byte. Ordinary keys use the low byte.
-    short scanCodeTable[SCAN_CODE_COUNT];
-    int keyboardInstalled;
-    int keyboardFilter;
-    int keyCodeType;
-    int extendFlag;
+    i16 scanCodeTable[SCAN_CODE_COUNT];
+    i32 keyboardInstalled;
+    i32 keyboardFilter;
+    i32 keyCodeType;
+    i32 extendFlag;
     void MakeScanCodeTable();
     void AsciiConvert(message& msg);
     bool GetWideCharacter(const message& msg, char* bytes) const;
-    int currWidgetID;
+    i32 currWidgetID;
     heroWindow* prevDialog;
 
     inputManager();
 
-    virtual int Open(int kFilter);
+    virtual i32 Open(i32 kFilter);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
     void Flush();
     message GetEvent();
     message PeekEvent();
-    void SetMouseCoords(int x, int y);
-    int GetCurrQuals();
-    void SetKeyCodeType(int newType);
+    void SetMouseCoords(i32 x, i32 y);
+    i32 GetCurrQuals();
+    void SetKeyCodeType(i32 newType);
     void ForceMouseMove();
 };
 
 extern inputManager* gpInputManager;
 
 // AppWndProc forwards keyboard and mouse events to these handlers.
-int KeyboardMessageHandler(platform::WindowHandle hwnd, unsigned winMsg, unsigned wParam, long lParam);
-int MouseMessageHandler(platform::WindowHandle hwnd, unsigned winMsg, unsigned wParam, long lParam);
+i32 KeyboardMessageHandler(platform::WindowHandle hwnd, u32 winMsg, u32 wParam, i32 lParam);
+i32 MouseMessageHandler(platform::WindowHandle hwnd, u32 winMsg, u32 wParam, i32 lParam);
 
 #endif

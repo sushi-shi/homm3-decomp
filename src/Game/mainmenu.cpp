@@ -2,7 +2,7 @@
 
 // Declare the handler before its friend declaration to keep it local.
 struct message;
-static int MainMenuHandler(message& msg);
+static i32 MainMenuHandler(message& msg);
 #include "mainmenu.h"
 
 #include "button.h"
@@ -25,7 +25,7 @@ TMainMenu* MainMenu;
 // the menu. The disk space check has its own flag.
 bool bShowedMessage = false;
 // A lobby launch starts a new game after ten seconds on this menu.
-static unsigned long g_lobbyLaunchTime = 0;
+static u32 g_lobbyLaunchTime = 0;
 
 static const TMainMenuButtonRect g_mainMenuButtonRects[5] = {
     {540,  10, 207, 121},
@@ -100,9 +100,9 @@ void TMainMenu::DoModal()
 
 // Use the specific CD warning for either older edition.
 // Only the Windows version formats the generic message.
-static int MainMenuHandler(message& msg)
+static i32 MainMenuHandler(message& msg)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
     bool done = false;
     bool updatePlease = false;
     static bool check_disk_space = true;
@@ -149,7 +149,7 @@ static int MainMenuHandler(message& msg)
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT ||
             msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpID;
+            i32 helpID;
             switch (msg.codeY) {
             case TMainMenu::NEW_GAME_ID:  helpID = 0; break;
             case TMainMenu::LOAD_GAME_ID: helpID = 1; break;
@@ -184,12 +184,12 @@ static int MainMenuHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = MainMenu->findWidget(msg.mouseX, msg.mouseY);
-        const int& hoverRef = hoverID;
+        i32 hoverID = MainMenu->findWidget(msg.mouseX, msg.mouseY);
+        const i32& hoverRef = hoverID;
         if (hoverRef != lastIMHoverID) {
             updatePlease = true;
             lastIMHoverID = hoverID;
-            for (int id = TMainMenu::NEW_GAME_ID;
+            for (i32 id = TMainMenu::NEW_GAME_ID;
                  id <= TMainMenu::QUIT_ID; ++id) {
                 widget* w = MainMenu->GetWidget(id);
                 if (w)

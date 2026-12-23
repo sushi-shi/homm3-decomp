@@ -12,12 +12,12 @@ std::optional<std::u32string> charactersOf(const std::string& text)
     std::u32string characters;
     for (std::size_t at = 0; at < text.size();) {
         const std::uint8_t lead = static_cast<std::uint8_t>(text[at++]);
-        const int more = lead < 0x80 ? 0 : lead >= 0xc2 && lead < 0xe0 ? 1
+        const i32 more = lead < 0x80 ? 0 : lead >= 0xc2 && lead < 0xe0 ? 1
             : lead >= 0xe0 && lead < 0xf0 ? 2 : lead >= 0xf0 && lead < 0xf5 ? 3 : -1;
         if (more < 0 || text.size() - at < static_cast<std::size_t>(more))
             return std::nullopt;
         char32_t character = more == 0 ? lead : lead & (0x3f >> more);
-        for (int i = 0; i < more; ++i) {
+        for (i32 i = 0; i < more; ++i) {
             const std::uint8_t next = static_cast<std::uint8_t>(text[at++]);
             if ((next & 0xc0) != 0x80)
                 return std::nullopt;

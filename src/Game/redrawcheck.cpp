@@ -35,12 +35,12 @@
 #include "../Platform/Host.h"
 #include "../Platform/Window.h"
 
-extern int gbInPollSound;
+extern i32 gbInPollSound;
 
 namespace {
 
 // Pictures are written for this many faults of a run.
-const int kPictures = 8;  // of each kind of check
+const i32 kPictures = 8;  // of each kind of check
 
 const std::string& folder()
 {
@@ -53,9 +53,9 @@ const std::string& folder()
 
 // The rows of a 16-bit picture of the whole screen.
 struct Picture {
-    const unsigned short* pixels;
-    int pitch;  // in pixels
-    const unsigned short* row(int y) const { return pixels + y * pitch; }
+    const u16* pixels;
+    i32 pitch;  // in pixels
+    const u16* row(i32 y) const { return pixels + y * pitch; }
 };
 
 // The rows of both pictures, the screen left and the reference right.
@@ -65,15 +65,15 @@ void writePicture(const std::string& path, const Picture& picture, const Picture
     if (!file)
         return;
     std::fprintf(file, "P6\n%d %d\n255\n", 2 * SCREEN_WIDTH, SCREEN_HEIGHT);
-    for (int y = 0; y < SCREEN_HEIGHT; ++y) {
-        unsigned char row[2 * SCREEN_WIDTH * 3];
-        unsigned char* out = row;
-        const unsigned short* lines[2] = { picture.row(y), reference.row(y) };
-        for (const unsigned short* line : lines) {
-            for (int x = 0; x < SCREEN_WIDTH; ++x) {
-                *out++ = static_cast<unsigned char>((line[x] >> 11) << 3);
-                *out++ = static_cast<unsigned char>(((line[x] >> 5) & 0x3f) << 2);
-                *out++ = static_cast<unsigned char>((line[x] & 0x1f) << 3);
+    for (i32 y = 0; y < SCREEN_HEIGHT; ++y) {
+        u8 row[2 * SCREEN_WIDTH * 3];
+        u8* out = row;
+        const u16* lines[2] = { picture.row(y), reference.row(y) };
+        for (const u16* line : lines) {
+            for (i32 x = 0; x < SCREEN_WIDTH; ++x) {
+                *out++ = static_cast<u8>((line[x] >> 11) << 3);
+                *out++ = static_cast<u8>(((line[x] >> 5) & 0x3f) << 2);
+                *out++ = static_cast<u8>((line[x] & 0x1f) << 3);
             }
         }
         std::fwrite(row, 1, sizeof(row), file);
@@ -92,13 +92,13 @@ Picture gamesBuffer()
     return { buffer->GetMap(), buffer->GetPitch() / 2 };
 }
 
-typedef std::vector<unsigned short> Saved;
+typedef std::vector<u16> Saved;
 
 Saved save(const Picture& picture)
 {
     Saved copy;
     copy.reserve(SCREEN_WIDTH * SCREEN_HEIGHT);
-    for (int y = 0; y < SCREEN_HEIGHT; ++y)
+    for (i32 y = 0; y < SCREEN_HEIGHT; ++y)
         copy.insert(copy.end(), picture.row(y), picture.row(y) + SCREEN_WIDTH);
     return copy;
 }
@@ -106,7 +106,7 @@ Saved save(const Picture& picture)
 void putBack(const Saved& copy)
 {
     Bitmap16Bit* buffer = gpWindowManager->screenBitmap;
-    for (int y = 0; y < SCREEN_HEIGHT; ++y)
+    for (i32 y = 0; y < SCREEN_HEIGHT; ++y)
         std::memcpy(buffer->GetMap(0, y), &copy[y * SCREEN_WIDTH], SCREEN_WIDTH * 2);
 }
 
@@ -121,9 +121,9 @@ std::FILE* reportFile()
 }
 
 // The checks made of each kind, for the summary of a run.
-std::map<std::string, int>& counts()
+std::map<std::string, i32>& counts()
 {
-    static std::map<std::string, int> checks;
+    static std::map<std::string, i32> checks;
     return checks;
 }
 
@@ -142,8 +142,8 @@ void writeSummary()
 void compare(const char* where, const SLimitData& area, const Picture& picture,
              const Picture& reference, bool leaveOutPointer)
 {
-    static int checks = 0;
-    static int faults = 0;
+    static i32 checks = 0;
+    static i32 faults = 0;
     std::FILE* report = reportFile();
     if (!report)
         return;
@@ -152,11 +152,11 @@ void compare(const char* where, const SLimitData& area, const Picture& picture,
     if (leaveOutPointer)
         pointer = gpMouseManager->GetDrawnRect();
     SLimitData bounds = heroWindowManager::NullLimits;
-    int wrong = 0;
-    for (int y = area.iMinY; y <= area.iMaxY; ++y) {
-        const unsigned short* shown = picture.row(y);
-        const unsigned short* wanted = reference.row(y);
-        for (int x = area.iMinX; x <= area.iMaxX; ++x) {
+    i32 wrong = 0;
+    for (i32 y = area.iMinY; y <= area.iMaxY; ++y) {
+        const u16* shown = picture.row(y);
+        const u16* wanted = reference.row(y);
+        for (i32 x = area.iMinX; x <= area.iMaxX; ++x) {
             if (shown[x] == wanted[x])
                 continue;
             if (x >= pointer.left && x < pointer.right && y >= pointer.top && y < pointer.bottom)
@@ -172,10 +172,10 @@ void compare(const char* where, const SLimitData& area, const Picture& picture,
         ++faults;
         std::fprintf(report, "%s: %d pixels in %d,%d..%d,%d at %lu (fault %d, check %d)\n",
                      where, wrong, bounds.iMinX, bounds.iMinY, bounds.iMaxX, bounds.iMaxY,
-                     static_cast<unsigned long>(GameTime::Get()), faults, checks);
+                     static_cast<u32>(GameTime::Get()), faults, checks);
         // One picture for each place that goes wrong.
-        static std::map<std::string, int> pictures;
-        static std::map<std::string, int> kinds;
+        static std::map<std::string, i32> pictures;
+        static std::map<std::string, i32> kinds;
         const std::string place = std::string(where) + std::to_string(bounds.iMinX) + ","
             + std::to_string(bounds.iMinY);
         if (kinds[where] < kPictures && !pictures[place]++) {
@@ -200,7 +200,7 @@ std::string className(const heroWindow& window)
     return name.substr(name.find_first_not_of("0123456789"));
 }
 
-void seeThroughTwice(const char* operation, int pixels, int left, int top, int right, int bottom)
+void seeThroughTwice(const char* operation, i32 pixels, i32 left, i32 top, i32 right, i32 bottom)
 {
     std::FILE* report = reportFile();
     if (!report)
@@ -259,7 +259,7 @@ public:
 private:
     Saved m_screen;
     bool m_fade;
-    int m_poll;
+    i32 m_poll;
     KeepChat m_chat;
 };
 
@@ -269,15 +269,15 @@ const SLimitData kMapResources(0, 575, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
 const SLimitData kTownArea(0, 0, SCREEN_WIDTH - 1, 373);
 
 // A colour that neither the map nor a town uses for much.
-const unsigned short kUnpainted = 0xf81f;
+const u16 kUnpainted = 0xf81f;
 
 // The animation of the map as it was last drawn.
 struct MapPhase {
-    int animation = -1;
-    int walk = 0;
+    i32 animation = -1;
+    i32 walk = 0;
     bool moving = false;
-    unsigned long colours = 0;
-    int x = 0, y = 0, z = 0;
+    u32 colours = 0;
+    i32 x = 0, y = 0, z = 0;
 };
 MapPhase g_map;
 bool g_shown = false;
@@ -313,8 +313,8 @@ void checkMap()
         || g_map.z != map->map_origin.z)
         return;
     Aside aside;
-    const int animation = map->animCtr;
-    const int walk = map->cursorFrameCount;
+    const i32 animation = map->animCtr;
+    const i32 walk = map->cursorFrameCount;
     const MapPhase phase = g_map;
     map->animCtr = g_map.animation;
     map->cursorFrameCount = g_map.walk;
@@ -341,7 +341,7 @@ void checkTown()
 
 namespace redraw_check {
 
-void combatScreen(const char* where, army* flier, int x, int y)
+void combatScreen(const char* where, army* flier, i32 x, i32 y)
 {
     if (folder().empty())
         return;

@@ -37,7 +37,7 @@ type_event_record::~type_event_record()
 // read it directly through the stream.
 //
 // The matching save calls ignore the first write result.
-bool type_event_record::load(TAbstractFile* infile, int version)
+bool type_event_record::load(TAbstractFile* infile, i32 version)
 {
     return infile->read(&m_playerId, 1) == 1;
 }
@@ -48,7 +48,7 @@ bool type_event_record::save(TAbstractFile* outfile)
 }
 
 // Release the current town and hero before switching the acting player.
-static void set_player(signed char new_player)
+static void set_player(i8 new_player)
 {
     if (giCurPlayer != new_player) {
         gpAdvManager->DeactivateCurrTown();
@@ -90,7 +90,7 @@ type_event_record_type type_record_move_hero::get_type() const
 
 // Retail bug: no saved field supplies m_previousFacing. Undo reads it
 // after loading even though the factory constructor leaves it unset.
-bool type_record_move_hero::load(TAbstractFile* infile, int version)
+bool type_record_move_hero::load(TAbstractFile* infile, i32 version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
@@ -178,7 +178,7 @@ void type_record_teleport::replay(bool draw)
     gpAdvManager->TeleportTo(m_currentHero, m_destination, NULL, false, draw, true);
 }
 
-type_record_claim_mine::type_record_claim_mine(long _id,
+type_record_claim_mine::type_record_claim_mine(i32 _id,
                                                char _owner)
 {
     m_id = _id;
@@ -196,7 +196,7 @@ type_event_record_type type_record_claim_mine::get_type() const
     return const_record_claim_mine;
 }
 
-bool type_record_claim_mine::load(TAbstractFile* infile, int version)
+bool type_record_claim_mine::load(TAbstractFile* infile, i32 version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
@@ -239,7 +239,7 @@ void type_record_claim_mine::undo()
 
 // The default base constructor skips the mine lookup. The old owner
 // comes from the town instead.
-type_record_claim_town::type_record_claim_town(long _id,
+type_record_claim_town::type_record_claim_town(i32 _id,
                                                char _new_owner)
     : type_record_claim_mine()
 {
@@ -297,7 +297,7 @@ type_event_record_type type_record_hide_boat::get_type() const
     return const_record_hide_boat;
 }
 
-bool type_record_hide_boat::load(TAbstractFile* infile, int version)
+bool type_record_hide_boat::load(TAbstractFile* infile, i32 version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
@@ -374,7 +374,7 @@ type_event_record_type type_record_show_boat::get_type() const
     return const_record_show_boat;
 }
 
-bool type_record_show_boat::load(TAbstractFile* infile, int version)
+bool type_record_show_boat::load(TAbstractFile* infile, i32 version)
 {
     if (!type_record_hide_boat::load(infile, version))
         return false;
@@ -420,9 +420,9 @@ void type_record_show_boat::undo()
 }
 
 type_record_erase::type_record_erase(type_point _location,
-                                            long _object_id,
-                                            unsigned long _extra_info,
-                                            long _object_index)
+                                            i32 _object_id,
+                                            u32 _extra_info,
+                                            i32 _object_index)
 {
     m_location = _location;
     m_objectId = _object_id;
@@ -440,7 +440,7 @@ type_event_record_type type_record_erase::get_type() const
     return const_record_erase;
 }
 
-bool type_record_erase::load(TAbstractFile* infile, int version)
+bool type_record_erase::load(TAbstractFile* infile, i32 version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
@@ -506,7 +506,7 @@ type_event_record_type type_record_hide_hero::get_type() const
     return const_record_hide_hero;
 }
 
-bool type_record_hide_hero::load(TAbstractFile* infile, int version)
+bool type_record_hide_hero::load(TAbstractFile* infile, i32 version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
@@ -536,7 +536,7 @@ bool type_record_hide_hero::save(TAbstractFile* outfile)
     outfile->write(&m_playerId, 1);
     outfile->write(&m_currentHero->id, sizeof(m_currentHero->id));
     outfile->write(&m_newOwner, 1);
-    unsigned char packed = m_prevOwner;
+    u8 packed = m_prevOwner;
     if (m_townGarrison)
         packed |= 0x40;
     if (outfile->write(&packed, 1) != 1)
@@ -601,7 +601,7 @@ type_event_record_type type_record_show_hero::get_type() const
     return const_record_show_hero;
 }
 
-bool type_record_show_hero::load(TAbstractFile* infile, int version)
+bool type_record_show_hero::load(TAbstractFile* infile, i32 version)
 {
     if (!type_record_hide_hero::load(infile, version))
         return false;
@@ -688,7 +688,7 @@ type_event_record_type type_record_player_death::get_type() const
     return const_record_player_death;
 }
 
-bool type_record_player_death::load(TAbstractFile* infile, int version)
+bool type_record_player_death::load(TAbstractFile* infile, i32 version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
@@ -735,12 +735,12 @@ type_event_record_type type_record_shroud::get_type() const
     return const_record_shroud;
 }
 
-bool type_record_shroud::load(TAbstractFile* infile, int version)
+bool type_record_shroud::load(TAbstractFile* infile, i32 version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
 
-    short count;
+    i16 count;
     if (infile->read(&count, sizeof(count)) != sizeof(count))
         return false;
 
@@ -760,15 +760,15 @@ bool type_record_shroud::load(TAbstractFile* infile, int version)
 bool type_record_shroud::save(TAbstractFile* outfile)
 {
     outfile->write(&m_playerId, 1);
-    short count = m_changes.size();
+    i16 count = m_changes.size();
     outfile->write(&count, sizeof(count));
-    for (int i = 0; i < count; ++i)
+    for (i32 i = 0; i < count; ++i)
         outfile->write(&m_changes[i], sizeof(type_shroud_change));
     return true;
 }
 
-void type_record_shroud::add_change(int x, int y, int z,
-                                    short old_value, short new_value)
+void type_record_shroud::add_change(i32 x, i32 y, i32 z,
+                                    i16 old_value, i16 new_value)
 {
     type_shroud_change change;
     change.x = x;
@@ -781,7 +781,7 @@ void type_record_shroud::add_change(int x, int y, int z,
 
 void type_record_shroud::replay(bool draw)
 {
-    int i;
+    i32 i;
     type_shroud_change change;
     bool changed = false;
     i = m_changes.size();
@@ -801,7 +801,7 @@ void type_record_shroud::replay(bool draw)
 
 void type_record_shroud::undo()
 {
-    int i;
+    i32 i;
     type_shroud_change change;
     i = m_changes.size();
     while (i--) {
@@ -810,14 +810,14 @@ void type_record_shroud::undo()
     }
 }
 
-void game::record_claim_mine(long id, long new_owner)
+void game::record_claim_mine(i32 id, i32 new_owner)
 {
     CMCClaimMine change(id, new_owner);
     SendMapChange(&change);
     recorded_events.push_back(new type_record_claim_mine(id, new_owner));
 }
 
-void game::record_claim_town(long id, long new_owner)
+void game::record_claim_town(i32 id, i32 new_owner)
 {
     CMCClaimTown change(id, new_owner);
     SendMapChange(&change);
@@ -879,15 +879,15 @@ void game::record_teleport(hero* current_hero, type_point destination)
 }
 
 // Only tiles whose visibility changes need a replay entry.
-void game::SetVisibility(const int startX, const int startY, const int z,
-                         const int whichPlayer,
-                         int range, bool remote_move)
+void game::SetVisibility(const i32 startX, const i32 startY, const i32 z,
+                         const i32 whichPlayer,
+                         i32 range, bool remote_move)
 {
-    int x;
-    int y;
-    unsigned short teamMask;
-    unsigned short* oldValue;
-    unsigned short newValue;
+    i32 x;
+    i32 y;
+    u16 teamMask;
+    u16* oldValue;
+    u16 newValue;
     double distance;
     type_record_shroud* record;
     RECT rect;
@@ -940,15 +940,15 @@ void game::SetVisibility(const int startX, const int startY, const int z,
 // team's view. NO_PLAYER clears visibility for every team.
 //
 // Unlike SetVisibility, this path queues changes during replay too.
-void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
-                           int range)
+void game::ResetVisibility(i32 start_x, i32 start_y, i32 z, i32 whichPlayer,
+                           i32 range)
 {
-    int x;
-    int y;
-    unsigned short enemyMask = MAP_EXTRA_MONSTER;
+    i32 x;
+    i32 y;
+    u16 enemyMask = MAP_EXTRA_MONSTER;
     double distance;
-    unsigned short* old_value;
-    unsigned short newValue;
+    u16* old_value;
+    u16 newValue;
     type_record_shroud* record;
     RECT rect;
 
@@ -987,7 +987,7 @@ void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
 
 void game::clear_event_records()
 {
-    int i = recorded_events.size();
+    i32 i = recorded_events.size();
     while (i-- != 0)
         delete recorded_events[i];
     recorded_events.clear();
@@ -996,8 +996,8 @@ void game::clear_event_records()
 // Discard the prefix through that player's first run of events.
 void game::clear_event_records(char player_id)
 {
-    int i;
-    int end;
+    i32 i;
+    i32 end;
     for (i = 0; i < recorded_events.size(); i++)
         if (recorded_events[i]->get_player_id() == player_id)
             break;
@@ -1006,7 +1006,7 @@ void game::clear_event_records(char player_id)
     for (end = i; end < recorded_events.size(); end++)
         if (recorded_events[end]->get_player_id() != player_id)
             break;
-    for (int j = 0; j < end; j++)
+    for (i32 j = 0; j < end; j++)
         delete recorded_events[j];
     recorded_events.erase(recorded_events.begin(), recorded_events.begin() + end);
 }
@@ -1015,8 +1015,8 @@ void game::clear_event_records(char player_id)
 // every event to restore the current map state.
 void game::play_recorded_events()
 {
-    int i;
-    long current_player = giCurPlayer;
+    i32 i;
+    i32 current_player = giCurPlayer;
     hero* currHero = gpGame->GetCurrHero();
     town* currTown;
 
@@ -1042,12 +1042,12 @@ void game::play_recorded_events()
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen();
 
-    long size = recorded_events.size();
+    i32 size = recorded_events.size();
     bool draw;
     bool cancelled = false;
     message msg;
-    long old_speed = gConfig.walkSpeed[0];
-    unsigned char was_blacked_out = gConfig.BlackoutComputer != 0;
+    i32 old_speed = gConfig.walkSpeed[0];
+    u8 was_blacked_out = gConfig.BlackoutComputer != 0;
     // A replay must show even the moves hidden during the computer's turn.
     if (old_speed > TSystemOptionsWindow::HERO_SPEED_JUMP)
         gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
@@ -1087,14 +1087,14 @@ void game::play_recorded_events()
 
 bool game::replay_available() const
 {
-    for (unsigned i = 0; i < recorded_events.size(); ++i) {
+    for (u32 i = 0; i < recorded_events.size(); ++i) {
         if (recorded_events[i]->get_player_id() != giCurPlayer)
             return true;
     }
     return false;
 }
 
-bool game::load_recorded_events(TAbstractFile* infile, int version)
+bool game::load_recorded_events(TAbstractFile* infile, i32 version)
 {
     // The event type doubles as an index. Slot zero is unused.
     static type_event_record* (*create_funcs[const_record_shroud + 1])() = {
@@ -1111,14 +1111,14 @@ bool game::load_recorded_events(TAbstractFile* infile, int version)
         type_record_player_death::create,
         type_record_shroud::create
     };
-    long count;
+    i32 count;
     if (infile->read(&count, sizeof(count)) != sizeof(count))
         return false;
 
     clear_event_records();
     recorded_events.reserve(count);
 
-    unsigned char type;
+    u8 type;
     type_event_record* record;
     while (count--) {
         if (infile->read(&type, 1) != 1)
@@ -1136,10 +1136,10 @@ bool game::load_recorded_events(TAbstractFile* infile, int version)
 
 bool game::save_recorded_events(TAbstractFile* outfile)
 {
-    long count = recorded_events.size();
+    i32 count = recorded_events.size();
     outfile->write(&count, sizeof(count));
-    for (int i = 0; i < count; ++i) {
-        unsigned char type = recorded_events[i]->get_type();
+    for (i32 i = 0; i < count; ++i) {
+        u8 type = recorded_events[i]->get_type();
         outfile->write(&type, 1);
         if (!recorded_events[i]->save(outfile))
             return false;

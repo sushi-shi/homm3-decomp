@@ -1,14 +1,16 @@
 #ifndef HOMM3_PLATFORM_CODEPAGES_H
 #define HOMM3_PLATFORM_CODEPAGES_H
 
+#include "fixed_ints.h"
+
 // The upper halves of the single-byte code pages of the game's languages, in
 // Unicode.
 namespace platform {
 
 struct CodePage {
-    int number;
+    i32 number;
     // The characters of the bytes 0x80 to 0xff; 0 where the page has none.
-    unsigned short upper[128];
+    u16 upper[128];
 };
 
 const CodePage kCodePages[] = {
@@ -69,24 +71,24 @@ const CodePage kCodePages[] = {
 };
 
 // The Unicode character of a byte, or 0.
-inline unsigned characterOfByte(int codePage, unsigned char byte)
+inline u32 characterOfByte(i32 codePage, u8 byte)
 {
     if (byte < 0x80)
         return byte;
-    for (unsigned i = 0; i < sizeof(kCodePages) / sizeof(kCodePages[0]); ++i)
+    for (u32 i = 0; i < sizeof(kCodePages) / sizeof(kCodePages[0]); ++i)
         if (kCodePages[i].number == codePage)
             return kCodePages[i].upper[byte - 0x80];
     return 0;
 }
 
 // The byte of a Unicode character, or 0.
-inline int byteOfCharacter(int codePage, unsigned character)
+inline i32 byteOfCharacter(i32 codePage, u32 character)
 {
     if (character < 0x80)
         return character;
-    for (unsigned i = 0; i < sizeof(kCodePages) / sizeof(kCodePages[0]); ++i)
+    for (u32 i = 0; i < sizeof(kCodePages) / sizeof(kCodePages[0]); ++i)
         if (kCodePages[i].number == codePage)
-            for (int j = 0; j < 128; ++j)
+            for (i32 j = 0; j < 128; ++j)
                 if (kCodePages[i].upper[j] == character)
                     return 0x80 + j;
     return 0;

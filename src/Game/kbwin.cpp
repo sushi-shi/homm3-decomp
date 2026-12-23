@@ -29,7 +29,7 @@
 static bool AppInit();
 static long CALLBACK AppWndProc(platform::WindowHandle hwnd, unsigned msg,
     unsigned wParam, long lParam);
-static void SetMenus(platform::Menu menu, int enabled);
+static void SetMenus(platform::Menu menu, i32 enabled);
 
 #ifdef _WIN32
 static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam,
@@ -41,12 +41,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR szCmdLine, int)
 }
 #endif
 
-int AppMain(platform::ProgramHandle program, const char* commandLine)
+i32 AppMain(platform::ProgramHandle program, const char* commandLine)
 {
 #if defined(_DEBUG) && defined(_WIN32)
     // Debug only.
     // Report memory leaks when the game exits.
-    int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+    i32 tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
     tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
     _CrtSetDbgFlag(tmpFlag);
 #endif
@@ -276,9 +276,9 @@ void Process1WindowsMessage()
 
 // The Chinese build still sends the Help command on F1 but has no
 // WinHelp case. The command reaches HandleAppSpecificMenuCommands.
-long AppCommand(platform::WindowHandle hwnd, unsigned, unsigned wParam, long)
+i32 AppCommand(platform::WindowHandle hwnd, u32, u32 wParam, i32)
 {
-    int command = wParam & 0xffff;
+    i32 command = wParam & 0xffff;
     switch (command) {
 #ifdef _WIN32
         // Only the menu bar offers the about box.
@@ -344,7 +344,7 @@ void KBChangeMenu(platform::Menu newMenu)
     }
 }
 
-void SetNoDialogMenus(int bEnabled)
+void SetNoDialogMenus(i32 bEnabled)
 {
     if (gbNoDialogMenusOn && !bEnabled)
         return;
@@ -356,19 +356,19 @@ void SetNoDialogMenus(int bEnabled)
     SetMenus(hmnuApp, bEnabled);
 }
 
-static void SetMenus(platform::Menu menu, int enabled)
+static void SetMenus(platform::Menu menu, i32 enabled)
 {
-    int index;
-    unsigned int statusIndex;
-    unsigned int commandId;
-    int count;
-    int changeItem;
-    unsigned int matchedIndex;
+    i32 index;
+    u32 statusIndex;
+    u32 commandId;
+    i32 count;
+    i32 changeItem;
+    u32 matchedIndex;
 
     count = platform::menuItemCount(menu);
     for (index = 0; index < count; index++) {
         commandId = platform::menuItemCommand(menu, index);
-        if (commandId == static_cast<unsigned int>(-1)) {
+        if (commandId == static_cast<u32>(-1)) {
             SetMenus(platform::subMenu(menu, index), enabled);
             changeItem = 0;
         } else {
@@ -395,12 +395,12 @@ static void SetMenus(platform::Menu menu, int enabled)
     }
 }
 
-unsigned long GameTime::Get()
+u32 GameTime::Get()
 {
     return platform::milliseconds();
 }
 
-void GameTime::DelayTil(unsigned long time)
+void GameTime::DelayTil(u32 time)
 {
     while (!GameTime::IsPast(time)) {
         Process1WindowsMessage();
@@ -408,7 +408,7 @@ void GameTime::DelayTil(unsigned long time)
     }
 }
 
-void GameTime::Delay(int interval)
+void GameTime::Delay(i32 interval)
 {
     GameTime::DelayTil(GameTime::Get() + interval);
 }
@@ -445,22 +445,22 @@ platform::Instance gEventHandle = NULL;
 
 // Unused. The color
 // cycling timer stays at zero.
-long lLastCycleColorsTickCount = 0;
+i32 lLastCycleColorsTickCount = 0;
 
 char gcCommandLine[61];
 
 // Unused. Neither
 // temporary coordinate is used.
-int iTempX;
+i32 iTempX;
 
-int iTempY;
+i32 iTempY;
 
 // Never read. Deactivation
 // records whether music was playing. Reactivation resumes the
 // stream without testing this flag.
 bool g_musicWasPlaying = false;
 
-int gbNoDialogMenusOn = 0;
+i32 gbNoDialogMenusOn = 0;
 
 // Unknown commands use the first row.
 SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {

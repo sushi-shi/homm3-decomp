@@ -24,7 +24,7 @@ void InitializeWorldDirectionNamesTable()
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText("ArrayTxt.txt"));
     if (!pTextResource.get())
         throw TRuntimeError();
-    int first;
+    i32 first;
     for (first = 0;; first++) {
         if (first >= pTextResource->GetNumberOfStrings())
             throw TRuntimeError();
@@ -32,9 +32,9 @@ void InitializeWorldDirectionNamesTable()
             break;
     }
     first++;
-    int last = first + kNumWorldDirections;
-    unsigned int namesSize = 0;
-    int i;
+    i32 last = first + kNumWorldDirections;
+    u32 namesSize = 0;
+    i32 i;
     for (i = first; i < last; i++)
         namesSize += strlen(pTextResource->GetText(i)) + 1;
     static TAutoArrayPtr<char> apNames(new char[namesSize]);

@@ -1,6 +1,8 @@
 #ifndef HOMM3_PLATFORM_THREAD_H
 #define HOMM3_PLATFORM_THREAD_H
 
+#include "fixed_ints.h"
+
 // The game's threads, the event its pointer thread waits for and the
 // critical sections that guard what they share with the main thread:
 //
@@ -61,11 +63,11 @@ inline void endThread()
 // Null if the thread could not start.
 inline Thread startWaitedThread(unsigned(__stdcall* start)(void*), void* argument)
 {
-    unsigned id;
+    u32 id;
     return (HANDLE)_beginthreadex(NULL, 0, start, argument, 0, &id);
 }
 
-inline void endWaitedThread(unsigned code)
+inline void endWaitedThread(u32 code)
 {
     _endthreadex(code);
 }
@@ -92,7 +94,7 @@ inline void setEvent(Event event)
 }
 
 // False when the time ran out before the event was set.
-inline bool waitForEvent(Event event, unsigned long milliseconds)
+inline bool waitForEvent(Event event, u32 milliseconds)
 {
     return WaitForSingleObject(event, milliseconds) != WAIT_TIMEOUT;
 }
@@ -105,8 +107,8 @@ inline void closeEvent(Event event)
 #else
 
 struct CriticalSection {
-    unsigned owner;
-    int depth;
+    u32 owner;
+    i32 depth;
 };
 struct ThreadState;
 struct EventState;
@@ -120,14 +122,14 @@ void leaveCriticalSection(CriticalSection* section);
 
 void startThread(void (*start)(void*), void* argument);
 void endThread();
-Thread startWaitedThread(unsigned (*start)(void*), void* argument);
-void endWaitedThread(unsigned code);
+Thread startWaitedThread(u32 (*start)(void*), void* argument);
+void endWaitedThread(u32 code);
 void waitForThread(Thread thread);
 void closeThread(Thread thread);
 
 Event createEvent(bool manualReset, bool signaled);
 void setEvent(Event event);
-bool waitForEvent(Event event, unsigned long milliseconds);
+bool waitForEvent(Event event, u32 milliseconds);
 void closeEvent(Event event);
 
 #endif

@@ -1,6 +1,7 @@
 #ifndef HOMM3_BINKMANAGER_H
 #define HOMM3_BINKMANAGER_H
 
+#include "fixed_ints.h"
 #include "Platform/Video.h"
 
 extern platform::MovieSummary BinkSummary;
@@ -11,34 +12,34 @@ namespace BinkManager {
     struct BinkManagerStruct {
         platform::BinkMovie bink;
         platform::BinkMovie bink2;
-        unsigned short* screen;
-        int pitch;              // byte stride
-        int height;
-        int x;
-        int y;
-        int w;
-        int h;
-        int id;
-        int loop;
-        int paused;
+        u16* screen;
+        i32 pitch;              // byte stride
+        i32 height;
+        i32 x;
+        i32 y;
+        i32 w;
+        i32 h;
+        i32 id;
+        i32 loop;
+        i32 paused;
     };
     extern BinkManagerStruct playingBINK;
-    extern int SurfaceType;
+    extern i32 SurfaceType;
     extern bool updateScreen;
     extern bool needsUpdate;
-    extern unsigned char PlayingBink;
+    extern u8 PlayingBink;
 
-    platform::BinkMovie GetBinkFilePtr(const char* filename, int binkOptions);
-    void SetPixelFormat(unsigned long redMask,
-                        unsigned long greenMask,
-                        unsigned long blueMask);
-    void OpenBink(int id, int x, int y, int w, int h, int loop,
+    platform::BinkMovie GetBinkFilePtr(const char* filename, i32 binkOptions);
+    void SetPixelFormat(u32 redMask,
+                        u32 greenMask,
+                        u32 blueMask);
+    void OpenBink(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
                   bool autoDraw);
     void DrawCurrentBinkFrame();
     void RestartBink();
     void NextBinkFrame();
     void CloseBink();
-    int PlayBink(int id, int x, int y, int w, int h);
+    i32 PlayBink(i32 id, i32 x, i32 y, i32 w, i32 h);
 } // namespace BinkManager
 
 #endif

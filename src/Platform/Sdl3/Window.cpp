@@ -24,7 +24,7 @@ namespace {
 
 // The rest of what the messages carry (Platform/Window.h): the buttons and
 // keys held during a pointer message, and two keys with a light.
-enum : unsigned {
+enum : u32 {
     MK_LBUTTON = 0x0001,
     MK_RBUTTON = 0x0002,
     MK_SHIFT = 0x0004,
@@ -35,8 +35,8 @@ enum : unsigned {
 // code with its extended flag, which the game reads from lParam.
 struct Key {
     SDL_Scancode scancode;
-    unsigned char virtualKey;
-    unsigned char scan;
+    u8 virtualKey;
+    u8 scan;
     bool extended;
 };
 
@@ -109,7 +109,7 @@ const Key kKeys[] = {
 };
 
 // Set 1 scan codes of the letter and digit rows.
-const unsigned char kLetterScan[26] = {
+const u8 kLetterScan[26] = {
     0x1E, 0x30, 0x2E, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17, 0x24, 0x25, 0x26, 0x32,
     0x31, 0x18, 0x19, 0x10, 0x13, 0x1F, 0x14, 0x16, 0x2F, 0x11, 0x2D, 0x15, 0x2C,
 };
@@ -117,14 +117,14 @@ const unsigned char kLetterScan[26] = {
 bool lookUp(SDL_Scancode scancode, Key& key)
 {
     if (scancode >= SDL_SCANCODE_A && scancode <= SDL_SCANCODE_Z) {
-        int letter = scancode - SDL_SCANCODE_A;
-        key = { scancode, static_cast<unsigned char>('A' + letter), kLetterScan[letter], false };
+        i32 letter = scancode - SDL_SCANCODE_A;
+        key = { scancode, static_cast<u8>('A' + letter), kLetterScan[letter], false };
         return true;
     }
     if (scancode >= SDL_SCANCODE_1 && scancode <= SDL_SCANCODE_0) {
-        int digit = scancode - SDL_SCANCODE_1;
-        unsigned char virtualKey = digit == 9 ? '0' : static_cast<unsigned char>('1' + digit);
-        key = { scancode, virtualKey, static_cast<unsigned char>(0x02 + digit), false };
+        i32 digit = scancode - SDL_SCANCODE_1;
+        u8 virtualKey = digit == 9 ? '0' : static_cast<u8>('1' + digit);
+        key = { scancode, virtualKey, static_cast<u8>(0x02 + digit), false };
         return true;
     }
     for (const Key& candidate : kKeys) {
@@ -175,7 +175,7 @@ SDL_Scancode gameKey(const SDL_KeyboardEvent& event)
     case SDLK_RETURN: return SDL_SCANCODE_RETURN;
     case SDLK_DELETE: return SDL_SCANCODE_DELETE;
     }
-    for (int i = 0; kSigns[i]; ++i) {
+    for (i32 i = 0; kSigns[i]; ++i) {
         if (kSigns[i] == character)
             return kSignKeys[i];
     }
@@ -225,8 +225,8 @@ bool g_sdlVideo = false;
 
 std::deque<Message> g_messages;
 bool g_down[256];
-int g_mouseX = kWidth / 2;
-int g_mouseY = kHeight / 2;
+i32 g_mouseX = kWidth / 2;
+i32 g_mouseY = kHeight / 2;
 bool g_leftDown = false;
 bool g_rightDown = false;
 
@@ -237,8 +237,8 @@ struct LastPress {
     bool valid = false;
     bool right = false;
     std::uint32_t time = 0;
-    int x = 0;
-    int y = 0;
+    i32 x = 0;
+    i32 y = 0;
 } g_lastPress;
 
 bool g_replaying = false;
@@ -267,7 +267,7 @@ std::uint32_t g_nextShot = kRecordShotInterval;
 void writeRecording(const std::string& text)
 {
     if (g_recordGz) {
-        gzwrite(g_recordGz, const_cast<char*>(text.data()), static_cast<unsigned>(text.size()));
+        gzwrite(g_recordGz, const_cast<char*>(text.data()), static_cast<u32>(text.size()));
         gzflush(g_recordGz, Z_SYNC_FLUSH);
     } else if (g_recordFile) {
         std::fwrite(text.data(), 1, text.size(), g_recordFile);
@@ -288,9 +288,9 @@ void finishRecording()
         g_recorder->finish();
 }
 
-unsigned buttonFlags()
+u32 buttonFlags()
 {
-    unsigned flags = 0;
+    u32 flags = 0;
     if (g_leftDown)
         flags |= MK_LBUTTON;
     if (g_rightDown)
@@ -302,24 +302,24 @@ unsigned buttonFlags()
     return flags;
 }
 
-long pointParameter(int x, int y)
+i32 pointParameter(i32 x, i32 y)
 {
-    return static_cast<long>((static_cast<unsigned>(y & 0xffff) << 16) | (x & 0xffff));
+    return static_cast<i32>((static_cast<u32>(y & 0xffff) << 16) | (x & 0xffff));
 }
 
-void queue(unsigned id, unsigned wParam, long lParam)
+void queue(u32 id, u32 wParam, i32 lParam)
 {
     g_messages.push_back({ id, wParam, lParam });
 }
 
-void mouseMove(int x, int y)
+void mouseMove(i32 x, i32 y)
 {
     g_mouseX = x;
     g_mouseY = y;
     queue(messagePointerMove, buttonFlags(), pointParameter(x, y));
 }
 
-void mouseButton(bool right, bool down, int x, int y)
+void mouseButton(bool right, bool down, i32 x, i32 y)
 {
     g_mouseX = x;
     g_mouseY = y;
@@ -333,7 +333,7 @@ void mouseButton(bool right, bool down, int x, int y)
         && now - g_lastPress.time <= kDoubleClickTime
         && std::abs(x - g_lastPress.x) <= 2 && std::abs(y - g_lastPress.y) <= 2;
     g_lastPress = { !doubled, right, now, x, y };
-    unsigned id = right ? (doubled ? messageRightDoubleClick : messageRightDown)
+    u32 id = right ? (doubled ? messageRightDoubleClick : messageRightDown)
                         : (doubled ? messageLeftDoubleClick : messageLeftDown);
     queue(id, buttonFlags(), pointParameter(x, y));
 }
@@ -347,15 +347,15 @@ void keyEvent(SDL_Scancode scancode, bool down, std::uint32_t typed)
     g_down[key.virtualKey] = down;
     // lParam: repeat count, scan code, extended flag, previous state and
     // transition state, as messageKeyDown and messageKeyUp carry them.
-    unsigned long parameter = 1u | (static_cast<unsigned long>(key.scan) << 16);
+    u32 parameter = 1u | (static_cast<u32>(key.scan) << 16);
     if (key.extended)
-        parameter |= 1ul << 24;
+        parameter |= 1u << 24;
     if (down && wasDown)
-        parameter |= 1ul << 30;
+        parameter |= 1u << 30;
     if (!down)
-        parameter |= (1ul << 30) | (1ul << 31);
+        parameter |= (1u << 30) | (1u << 31);
     // The character rides above the virtual key (Platform/Keyboard.h).
-    queue(down ? messageKeyDown : messageKeyUp, key.virtualKey | (typed << 8), static_cast<long>(parameter));
+    queue(down ? messageKeyDown : messageKeyUp, key.virtualKey | (typed << 8), static_cast<i32>(parameter));
 }
 
 // One action of a replay or of the host's input, as the game sees it.
@@ -506,7 +506,7 @@ void hostInput(const ReplayAction& action)
     g_pending.push_back(action);
 }
 
-ReplayAction hostAction(ReplayAction::Kind kind, int x = 0, int y = 0)
+ReplayAction hostAction(ReplayAction::Kind kind, i32 x = 0, i32 y = 0)
 {
     ReplayAction action;
     action.kind = kind;
@@ -599,8 +599,8 @@ void hostEvents()
             SDL_ConvertEventToRenderCoordinates(g_renderer, &event);
             float fx = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.x : event.button.x;
             float fy = event.type == SDL_EVENT_MOUSE_MOTION ? event.motion.y : event.button.y;
-            int x = static_cast<int>(SDL_floorf(fx));
-            int y = static_cast<int>(SDL_floorf(fy));
+            i32 x = static_cast<i32>(SDL_floorf(fx));
+            i32 y = static_cast<i32>(SDL_floorf(fy));
             if (event.type == SDL_EVENT_MOUSE_MOTION) {
                 hostInput(hostAction(ReplayAction::Kind::Move, x, y));
             } else if (event.button.button == SDL_BUTTON_LEFT || event.button.button == SDL_BUTTON_RIGHT) {
@@ -626,7 +626,7 @@ bool readFile(const std::string& path, std::string& text)
     if (!file)
         return false;
     char buffer[65536];
-    int got;
+    i32 got;
     while ((got = gzread(file, buffer, sizeof(buffer))) > 0)
         text.append(buffer, static_cast<std::size_t>(got));
     gzclose(file);
@@ -725,7 +725,7 @@ std::uint16_t* screen()
     return g_screen.data();
 }
 
-int screenPitch()
+i32 screenPitch()
 {
     return kWidth * 2;
 }
@@ -834,7 +834,7 @@ void present()
         || !SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr)
         || !SDL_RenderPresent(g_renderer))
         host::report("screen", "cannot be shown: %s", SDL_GetError());
-    trace::event("shown %d", static_cast<int>(trace::now() - before));
+    trace::event("shown %d", static_cast<i32>(trace::now() - before));
 }
 
 const std::uint64_t kStanding = 4000000;  // nanoseconds
@@ -851,8 +851,8 @@ void traceMessage(const Message& message)
 {
     if (!trace::on())
         return;
-    int x = static_cast<short>(message.lParam & 0xffff);
-    int y = static_cast<short>((message.lParam >> 16) & 0xffff);
+    i32 x = static_cast<i16>(message.lParam & 0xffff);
+    i32 y = static_cast<i16>((message.lParam >> 16) & 0xffff);
     switch (message.id) {
     case messagePointerMove: trace::event("in move %d %d", x, y); break;
     case messageLeftDown:
@@ -899,13 +899,13 @@ bool pollMessage(Message& message)
     return true;
 }
 
-void cursorPosition(int& x, int& y)
+void cursorPosition(i32& x, i32& y)
 {
     x = g_mouseX;
     y = g_mouseY;
 }
 
-bool keyDown(int virtualKey)
+bool keyDown(i32 virtualKey)
 {
     return virtualKey >= 0 && virtualKey < 256 && g_down[virtualKey];
 }
@@ -915,12 +915,12 @@ bool saveScreen(const std::string& path)
     std::FILE* file = std::fopen(path.c_str(), "wb");
     if (!file)
         return false;
-    const int rowBytes = kWidth * 3;
+    const i32 rowBytes = kWidth * 3;
     const std::uint32_t imageBytes = rowBytes * kHeight;
-    unsigned char header[54] = { 'B', 'M' };
-    auto put32 = [&](int at, std::uint32_t value) {
-        for (int i = 0; i < 4; ++i)
-            header[at + i] = static_cast<unsigned char>(value >> (8 * i));
+    u8 header[54] = { 'B', 'M' };
+    auto put32 = [&](i32 at, std::uint32_t value) {
+        for (i32 i = 0; i < 4; ++i)
+            header[at + i] = static_cast<u8>(value >> (8 * i));
     };
     put32(2, 54 + imageBytes);
     put32(10, 54);
@@ -931,17 +931,17 @@ bool saveScreen(const std::string& path)
     header[28] = 24;
     put32(34, imageBytes);
     std::fwrite(header, 1, sizeof(header), file);
-    std::vector<unsigned char> row(rowBytes);
-    for (int y = kHeight - 1; y >= 0; --y) {
+    std::vector<u8> row(rowBytes);
+    for (i32 y = kHeight - 1; y >= 0; --y) {
         const std::uint16_t* pixels = &g_screen[y * kWidth];
-        for (int x = 0; x < kWidth; ++x) {
+        for (i32 x = 0; x < kWidth; ++x) {
             std::uint16_t pixel = pixels[x];
-            int r = (pixel >> 11) & 0x1f;
-            int g = (pixel >> 5) & 0x3f;
-            int b = pixel & 0x1f;
-            row[x * 3 + 0] = static_cast<unsigned char>((b << 3) | (b >> 2));
-            row[x * 3 + 1] = static_cast<unsigned char>((g << 2) | (g >> 4));
-            row[x * 3 + 2] = static_cast<unsigned char>((r << 3) | (r >> 2));
+            i32 r = (pixel >> 11) & 0x1f;
+            i32 g = (pixel >> 5) & 0x3f;
+            i32 b = pixel & 0x1f;
+            row[x * 3 + 0] = static_cast<u8>((b << 3) | (b >> 2));
+            row[x * 3 + 1] = static_cast<u8>((g << 2) | (g >> 4));
+            row[x * 3 + 2] = static_cast<u8>((r << 3) | (r >> 2));
         }
         std::fwrite(row.data(), 1, row.size(), file);
     }

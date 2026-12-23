@@ -1,6 +1,7 @@
 #ifndef HOMM3_CAMPAIGN_H
 #define HOMM3_CAMPAIGN_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
@@ -25,21 +26,21 @@ public:
     };
     t_campaign_type_window();
     virtual ~t_campaign_type_window();
-    virtual int handle_message(message& msg);
+    virtual i32 handle_message(message& msg);
     using heroWindow::DoModal;
     void DoModal();
 
     // DoCampaignWindow leaves four unused bytes after the base. The
     // game type menu has a rollover pointer here, but this window has
     // no known access to the field. Its type is uncertain.
-    int m_unused;
+    i32 m_unused;
 
 private:
-    static int select_shadow(message& msg);
-    static int select_armageddon(message& msg);
-    static int select_custom(message& msg);
-    static int select_exit(message& msg);
-    static int select_restoration(message& msg);
+    static i32 select_shadow(message& msg);
+    static i32 select_armageddon(message& msg);
+    static i32 select_custom(message& msg);
+    static i32 select_exit(message& msg);
+    static i32 select_restoration(message& msg);
 };
 
 #endif

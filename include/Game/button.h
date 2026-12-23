@@ -5,6 +5,7 @@
 #include <string.h>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "csprite.h"
 #include "font.h"
 #include "inputmgr.h"
@@ -45,42 +46,42 @@ public:
 
 private:
     CSprite* buttonIcon;
-    int normalFrame;
-    int selectedFrame;
-    int disabled_frame;
-    int m_highlightedFrame;
+    i32 normalFrame;
+    i32 selectedFrame;
+    i32 disabled_frame;
+    i32 m_highlightedFrame;
     bool endDialog;
-    std::vector<int> hotKeyCodes;
+    std::vector<i32> hotKeyCodes;
     std::string Text;
 
 public:
     button();
-    void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
+    void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, i32 normal, i32 selected, bool end, i32 hotkey, i32 style);
     void SetPalette(const char* palette_name);
     static sample* click_sample;
-    button(int x, int y, int w, int h, int id, const char* image,
-           int normal = eButtonNormal, int selected = eButtonSelected,
-           bool end = false, int hotkey = 0, int style = widget::BUTTON);
-    int Select(message& msg);
-    int Deselect(message& msg);
+    button(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
+           i32 normal = eButtonNormal, i32 selected = eButtonSelected,
+           bool end = false, i32 hotkey = 0, i32 style = widget::BUTTON);
+    i32 Select(message& msg);
+    i32 Deselect(message& msg);
 
-    void set_disabled_frame(long frame);
+    void set_disabled_frame(i32 frame);
 
     void SetText(const char* new_text) { Text = new_text; }
     // The random map window sets the highlight frame independently.
-    void set_highlighted_frame(long frame) { m_highlightedFrame = frame; }
-    virtual int Main(message& msg);
+    void set_highlighted_frame(i32 frame) { m_highlightedFrame = frame; }
+    virtual i32 Main(message& msg);
 
-    virtual int GetRealWidth() const;
-    virtual int GetRealHeight() const;
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+    virtual i32 GetRealWidth() const;
+    virtual i32 GetRealHeight() const;
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
     virtual void Dim() const;
 
     virtual ~button();
 
-    void set_hotkey(int code);
-    void remove_hotkey(int index);
+    void set_hotkey(i32 code);
+    void remove_hotkey(i32 index);
     void clear_hotkeys();
 
 protected:
@@ -88,15 +89,15 @@ protected:
     virtual void on_sleep(bool goToSleep);
 
 public:
-    void SetPlayerPaletteColors(int whichPlayer);
+    void SetPlayerPaletteColors(i32 whichPlayer);
 };
 
-inline void button::set_disabled_frame(long frame)
+inline void button::set_disabled_frame(i32 frame)
 {
     disabled_frame = frame;
 }
 
-inline void button::set_hotkey(int code)
+inline void button::set_hotkey(i32 code)
 {
     hotKeyCodes.push_back(code);
 }
@@ -106,9 +107,9 @@ inline void button::set_hotkey(int code)
 //
 // Both a checked erase and a key search fit the Chinese order of the
 // vector helpers.
-inline void button::remove_hotkey(int index)
+inline void button::remove_hotkey(i32 index)
 {
-    if (static_cast<unsigned int>(index) < hotKeyCodes.size())
+    if (static_cast<u32>(index) < hotKeyCodes.size())
         hotKeyCodes.erase(hotKeyCodes.begin() + index);
 }
 
@@ -129,13 +130,13 @@ class textButton;
 //      arrow                 arrow
 class TArrowButtons {
 public:
-    explicit TArrowButtons(int arrow) : m_arrow(arrow) {}
+    explicit TArrowButtons(i32 arrow) : m_arrow(arrow) {}
     void add(const textButton* button) { m_buttons.push_back(button); }
     // Found from the labels each time, as the language can change.
     font& size(font& wanted) const;
 
 private:
-    int m_arrow;
+    i32 m_arrow;
     std::vector<const textButton*> m_buttons;
 };
 
@@ -143,7 +144,7 @@ class textButton : public button {
 public:
     textButton();
     // The window keeps the arrow buttons as long as it draws this one.
-    textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color, TArrowButtons* arrowButtons = NULL);
+    textButton(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, const char* text_, const char* font_name, i32 normal, i32 selected, bool end, i32 hotkey, i32 style, font::TColor new_color, TArrowButtons* arrowButtons = NULL);
 
     virtual void Draw() const;
 
@@ -152,7 +153,7 @@ public:
     void SetText(const char* new_text) { Text = new_text; }
 
     // The first size from this one on that leaves the label a margin.
-    font& sizeWithin(font& from, int margin) const
+    font& sizeWithin(font& from, i32 margin) const
     {
         return from.sizeWithin(Text.c_str(), width - 2 * margin);
     }
@@ -168,14 +169,14 @@ struct type_icon_definition;
 
 class type_func_button : public button {
 public:
-    typedef int (*handler_type)(message& msg);
+    typedef i32 (*handler_type)(message& msg);
     handler_type m_handler;
-    type_func_button(long _x, long _y, long _width, long _height,
-                     long _id, const char* _image, handler_type _handler,
-                     int _normal = eButtonNormal, int _selected = eButtonSelected);
-    type_func_button(const type_icon_definition& def, int _id,
+    type_func_button(i32 _x, i32 _y, i32 _width, i32 _height,
+                     i32 _id, const char* _image, handler_type _handler,
+                     i32 _normal = eButtonNormal, i32 _selected = eButtonSelected);
+    type_func_button(const type_icon_definition& def, i32 _id,
                      handler_type _handler);
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
 };
 
 #endif

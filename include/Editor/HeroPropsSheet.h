@@ -11,6 +11,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/HeroPropsCreaturesPage.h"
 #include "Editor/HeroPropsGeneralPage.h"
@@ -23,7 +24,7 @@ class THeroPropsSpellsPage;
 
 class THeroPropsSheet : public CPropertySheet, private THeroPropsCreaturesPageParentSheet {
 public:
-    THeroPropsSheet(LPCTSTR pszCaption, CWnd* pParentWnd, const TGameMap& oldMap, bool bSecondLayer, unsigned int objID);
+    THeroPropsSheet(LPCTSTR pszCaption, CWnd* pParentWnd, const TGameMap& oldMap, bool bSecondLayer, u32 objID);
     virtual ~THeroPropsSheet();
 
     bool wasModified() const;
@@ -65,15 +66,15 @@ private:
     std::auto_ptr<THeroPropsSpellsPage> _m_pSpellsPage;
     bool _m_bPagesAdded;
     // The number of pages holding OK off.
-    int _m_disableOKCtr;
+    i32 _m_disableOKCtr;
 };
 
 class TRandomHeroPropsSheet : public THeroPropsSheet {
 public:
-    TRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID, bool bAnyAvailableOwner);
+    TRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner);
     virtual ~TRandomHeroPropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
     virtual BOOL OnInitDialog();
@@ -87,10 +88,10 @@ private:
 
 class TNonRandomHeroPropsSheet : public THeroPropsSheet, private TIdentifiedHeroPropsGeneralPageParentSheet {
 public:
-    TNonRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID, bool bAnyAvailableOwner);
+    TNonRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner);
     virtual ~TNonRandomHeroPropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
     virtual void onEnableOK();
@@ -102,7 +103,7 @@ public:
 private:
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     std::auto_ptr<TGameMap> _m_pNewMap;
     const THero* _m_pOldHero;
     THero* _m_pNewHero;
@@ -112,10 +113,10 @@ private:
 
 class TPrisonPropsSheet : public THeroPropsSheet, private TIdentifiedHeroPropsGeneralPageParentSheet {
 public:
-    TPrisonPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    TPrisonPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual ~TPrisonPropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
     virtual void onEnableOK();
@@ -127,7 +128,7 @@ public:
 private:
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     std::auto_ptr<TGameMap> _m_pNewMap;
     const TPrison* _m_pOldPrison;
     TPrison* _m_pNewPrison;

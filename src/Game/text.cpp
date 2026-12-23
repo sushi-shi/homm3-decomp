@@ -241,7 +241,7 @@ const char* HumanCPU[PLAYER_SLOT_LABEL_COUNT];
 
 const char* NewLoadSaveText[3];
 
-EMapThird mapThird(int position, double lower, double upper)
+EMapThird mapThird(i32 position, double lower, double upper)
 {
     if (position < lower)
         return MAP_THIRD_FIRST;
@@ -256,7 +256,7 @@ EMapThird mapThird(int position, double lower, double upper)
 //     SW   S   SE
 const char* mapDirectionText(EMapThird column, EMapThird row)
 {
-    static const int directions[3][3] = {
+    static const i32 directions[3][3] = {
         { MAP_DIRECTION_NORTHWEST, MAP_DIRECTION_NORTH, MAP_DIRECTION_NORTHEAST },
         { MAP_DIRECTION_WEST, DIRECTION_TEXT_CENTER, MAP_DIRECTION_EAST },
         { MAP_DIRECTION_SOUTHWEST, MAP_DIRECTION_SOUTH, MAP_DIRECTION_SOUTHEAST }
@@ -273,7 +273,7 @@ const char* mapDirectionText(EMapThird column, EMapThird row)
 #endif
 
 // Debug only. Compare the line with the expected section heading.
-static void CheckTextResource(const TTextResource& text, int line,
+static void CheckTextResource(const TTextResource& text, i32 line,
                               const char* expected)
 {
 #ifdef _DEBUG
@@ -296,7 +296,7 @@ static void CheckTextResource(const TTextResource& text, int line,
 
 // Debug only. Compare the spreadsheet cell with the expected heading.
 static void CheckSpreadsheetResource(const TSpreadsheetResource& spreadsheet,
-                                     int row, int column,
+                                     i32 row, i32 column,
                                      const char* expected)
 {
 #ifdef _DEBUG
@@ -330,7 +330,7 @@ bool InitializeCustomCampaignText()
         "campbttn.txt");
     if (!custom_camp_text)
         return false;
-    for (int i = 1; i <= 67; i++)
+    for (i32 i = 1; i <= 67; i++)
         custom_camp_rclick[i - 1] = custom_camp_text->GetText(i);
     return true;
 }
@@ -341,7 +341,7 @@ bool InitializeMineEventText()
         "mineevnt.txt");
     if (!mine_event_text)
         return false;
-    for (int i = 0; i < ABANDONED + 1; i++)
+    for (i32 i = 0; i < ABANDONED + 1; i++)
         gMineEventText[i] = mine_event_text->GetText(i);
     return true;
 }
@@ -352,7 +352,7 @@ bool InitializeCampaignRegionNames()
         "regions.txt");
     if (!CampaignRegionNames)
         return false;
-    for (int i = 0; i < 23; i++)
+    for (i32 i = 0; i < 23; i++)
         gCampaignRegionNames[i] = CampaignRegionNames->GetSpreadsheet(i + 1, 0);
     return true;
 }
@@ -361,7 +361,7 @@ bool InitializeCampaignRegionNames()
 // the campaign scores in rows 13..23.
 static void BindHighScoreDefaults()
 {
-    int i;
+    i32 i;
     for (i = 0; i < SCORE_ROWS; i++) {
         gHighScoreStandardDefault[i][0] =
             const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 1));
@@ -401,7 +401,7 @@ bool InitializeTerrainNames()
         "terrname.txt");
     if (!TerrainNames)
         return false;
-    for (int i = 0; i < kNumTerrainTypes; i++)
+    for (i32 i = 0; i < kNumTerrainTypes; i++)
         gTerrainNames[i] = TerrainNames->GetText(i);
     return true;
 }
@@ -412,7 +412,7 @@ bool InitializeAdvObjNames()
         "objnames.txt");
     if (!AdvObjNames)
         return false;
-    for (int i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++)
+    for (i32 i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++)
         gQuickViewText[i] = AdvObjNames->GetText(i);
     return true;
 }
@@ -423,7 +423,7 @@ bool InitializeResourceNames()
         "restypes.txt");
     if (!ResourceNames)
         return false;
-    for (int i = 0; i < ABANDONED + 1; i++)
+    for (i32 i = 0; i < ABANDONED + 1; i++)
         gResourceNames[i] = ResourceNames->GetText(i);
     return true;
 }
@@ -434,7 +434,7 @@ bool InitializeMineNames()
         "minename.txt");
     if (!MineNames)
         return false;
-    for (int i = 0; i < ABANDONED + 1; i++)
+    for (i32 i = 0; i < ABANDONED + 1; i++)
         gMineDescriptions[i] = MineNames->GetText(i);
     return true;
 }
@@ -445,7 +445,7 @@ bool InitializePlayerColors()
         "plcolors.txt");
     if (!PlayerColors)
         return false;
-    for (int i = 0; i < kNumPlayers; i++) {
+    for (i32 i = 0; i < kNumPlayers; i++) {
         char* color = const_cast<char*>(PlayerColors->GetText(i));
         *color = static_cast<char>(toupper(*color));
         gColors[i] = color;
@@ -459,14 +459,14 @@ bool InitializePrimaryStatNames()
         "priskill.txt");
     if (!PrimaryStatNames)
         return false;
-    for (int i = 0; i < kNumPrimarySkills; i++)
+    for (i32 i = 0; i < kNumPrimarySkills; i++)
         gStatNames[i] = PrimaryStatNames->GetText(i);
     return true;
 }
 
 bool InitializeSecondarySkillLevelNames()
 {
-    int i;
+    i32 i;
 
     SecondarySkillLevelNames = ResourceManager::GetText(
         "skilllev.txt");
@@ -484,7 +484,7 @@ bool InitializeSecondarySkillLevelNames()
 // extra Blacksmith rows, one per town type.
 bool InitializeNeutralBuildingText()
 {
-    int i;
+    i32 i;
 
     NeutralBuildingText = ResourceManager::GetSpreadsheet(
         "bldgneut.txt");
@@ -513,9 +513,9 @@ bool InitializeSpecialBuildingText()
         "bldgspec.txt");
     if (!SpecialBuildingText)
         return false;
-    int n = 0;
-    for (int faction = 0; faction < kNumTownTypes + 1; faction++) {
-        for (int slot = 0; slot < SPECIAL_BUILDING_TEXT_ROWS; slot++) {
+    i32 n = 0;
+    for (i32 faction = 0; faction < kNumTownTypes + 1; faction++) {
+        for (i32 slot = 0; slot < SPECIAL_BUILDING_TEXT_ROWS; slot++) {
             if (SpecialBuildingText->GetNumberOfColumns(n) > 1) {
                 gSpecialBuildingNames[faction][slot] =
                     SpecialBuildingText->GetSpreadsheet(n, 0);
@@ -539,9 +539,9 @@ bool InitializeDwellingText()
         "dwelling.txt");
     if (!DwellingText)
         return false;
-    int n = 0;
-    for (int faction = 0; faction < kNumTownTypes + 1; faction++) {
-        for (int slot = 0; slot < TOWN_DWELLING_SLOTS; slot++) {
+    i32 n = 0;
+    for (i32 faction = 0; faction < kNumTownTypes + 1; faction++) {
+        for (i32 slot = 0; slot < TOWN_DWELLING_SLOTS; slot++) {
             // Retail bug: a row with just one column passes this test,
             // but both the name and description are read.
             if (DwellingText->GetNumberOfColumns(n) > 0) {
@@ -565,9 +565,9 @@ bool InitializeTownNameText()
         "townname.txt");
     if (!TownNameText)
         return false;
-    int n = 0;
-    for (int faction = 0; faction < kNumTownTypes; faction++) {
-        for (int slot = 0; slot < TOWN_NAMES_PER_FACTION; slot++) {
+    i32 n = 0;
+    for (i32 faction = 0; faction < kNumTownTypes; faction++) {
+        for (i32 slot = 0; slot < TOWN_NAMES_PER_FACTION; slot++) {
             if (TownNameText->GetNumberOfColumns(n) > 0)
                 gTownNames[faction][slot] = TownNameText->GetSpreadsheet(n, 0);
             else
@@ -587,7 +587,7 @@ bool InitializeHeroBioText()
         "HeroBios.txt");
     if (!HeroBioText)
         return false;
-    for (int i = 0; i < int(kNumHeroPortraits); i++)
+    for (i32 i = 0; i < i32(kNumHeroPortraits); i++)
         gHeroBio[i] = HeroBioText->GetText(i);
     return true;
 }
@@ -598,7 +598,7 @@ bool InitializeCastleText()
         "CastInfo.txt");
     if (!CastleText)
         return false;
-    for (int i = 0; i < 7; i++)
+    for (i32 i = 0; i < 7; i++)
         cCastleInfo[i] = CastleText->GetText(i);
     return true;
 }
@@ -609,7 +609,7 @@ bool InitializeTavernText()
         "TvrnInfo.txt");
     if (!TavernText)
         return false;
-    for (int i = 0; i < 8; i++)
+    for (i32 i = 0; i < 8; i++)
         cTavernInfo[i] = TavernText->GetText(i);
     return true;
 }
@@ -620,7 +620,7 @@ bool InitializeHallText()
         "HallInfo.txt");
     if (!HallText)
         return false;
-    for (int i = 0; i < 10; i++)
+    for (i32 i = 0; i < 10; i++)
         cHallInfo[i] = HallText->GetText(i);
     return true;
 }
@@ -631,7 +631,7 @@ bool InitializeTownText()
         "TCommand.txt");
     if (!TownText)
         return false;
-    for (int i = 0; i < 35; i++)
+    for (i32 i = 0; i < 35; i++)
         cTownCommand[i] = TownText->GetText(i);
     return true;
 }
@@ -642,7 +642,7 @@ bool InitializeOverviewText()
         "Overview.txt");
     if (!OVText)
         return false;
-    for (int i = 0; i < 16; i++)
+    for (i32 i = 0; i < 16; i++)
         cOverviewText[i] = OVText->GetText(i);
     return true;
 }
@@ -653,7 +653,7 @@ bool InitializeHeroText()
         "HeroScrn.txt");
     if (!HeroText)
         return false;
-    for (int i = 0; i < HERO_TEXT_COUNT; i++)
+    for (i32 i = 0; i < HERO_TEXT_COUNT; i++)
         cHeroScreen[i] = HeroText->GetText(i);
     return true;
 }
@@ -664,7 +664,7 @@ bool InitializeCampaignDialogText()
         "CampDiag.txt");
     if (!CampaignDialog)
         return false;
-    for (int i = 0; i < 24; i++) {
+    for (i32 i = 0; i < 24; i++) {
         const TSpreadsheetResource::TStringVector& row = CampaignDialog->GetRow(i);
         cCampaignDialog[i] = row[1];
     }
@@ -693,7 +693,7 @@ bool InitializeBorderGuardColorsText()
         "TentColr.txt");
     if (!g_keymasterTentColorTable)
         return false;
-    for (int i = 0; i < KEY_COLOR_COUNT; i++)
+    for (i32 i = 0; i < KEY_COLOR_COUNT; i++)
         gBorderGuardColors[i] = g_keymasterTentColorTable->GetText(i);
     return true;
 }
@@ -710,8 +710,8 @@ bool InitializeBorderGuardColorsText()
 //      ...                  ...
 bool InitializeHelpText()
 {
-    int i;
-    unsigned int j;
+    i32 i;
+    u32 j;
 
     HelpText = ResourceManager::GetSpreadsheet(
         "Help.txt");
@@ -959,8 +959,8 @@ bool InitializeHelpText()
 
 bool InitializeArrayText()
 {
-    int i;
-    int j;
+    i32 i;
+    i32 j;
 
     ArrayText = ResourceManager::GetText(
         "Arraytxt.txt");
@@ -1056,7 +1056,7 @@ bool InitializeArrayText()
     CheckTextResource(*ArrayText, i, "gArmySizeNames");
     i++;
     for (j = 0; j < ARMY_SIZE_CATEGORY_COUNT; j++) {
-        int k;
+        i32 k;
 
         for (k = 0; k < ARMY_SIZE_NAME_SET_COUNT; k++) {
             gArmySizeNames[j][k] = ArrayText->GetText(i);

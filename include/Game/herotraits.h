@@ -1,6 +1,7 @@
 #ifndef HOMM3_HEROTRAITS_H
 #define HOMM3_HEROTRAITS_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "heroclass.h"
 #include "herospec.h"
@@ -51,15 +52,15 @@ public:
     bool m_availableInOriginal;
     bool m_availableInExpansion;
     bool m_special;
-    unsigned int m_pad3c;  // unknown, initially zero
+    u32 m_pad3c;           // unknown, initially zero
     const char* m_name;
     // Three pairs of low and high stack counts from hotraits.txt.
-    int m_1stStackLow;
-    int m_1stStackHigh;
-    int m_2ndStackLow;
-    int m_2ndStackHigh;
-    int m_3rdStackLow;
-    int m_3rdStackHigh;
+    i32 m_1stStackLow;
+    i32 m_1stStackHigh;
+    i32 m_2ndStackLow;
+    i32 m_2ndStackHigh;
+    i32 m_3rdStackLow;
+    i32 m_3rdStackHigh;
 };
 
 struct THeroClassTraits {
@@ -80,9 +81,9 @@ bool InitializeHeroClassTraitsTable();
 extern const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses];
 
 // Seven additional portrait rows follow the playable heroes.
-const unsigned int kNumHeroPortraits = 163;
+const u32 kNumHeroPortraits = 163;
 extern const THeroTraits (&akHeroTraits)[kNumHeroPortraits];
 // Hotraits.txt has two rows of headings.
-const int kFirstHeroTraitsRow = 2;
+const i32 kFirstHeroTraitsRow = 2;
 
 #endif

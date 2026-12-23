@@ -43,8 +43,8 @@
 
 namespace {
 
-int g_checked = 0;
-int g_failed = 0;
+i32 g_checked = 0;
+i32 g_failed = 0;
 
 void check(bool passed, const std::string& name, const char* what)
 {
@@ -60,28 +60,28 @@ std::string resolved(const std::string& path)
     return platform::resolvePath(path.c_str(), buffer, sizeof(buffer)) ? buffer : "";
 }
 
-unsigned little(const unsigned char* bytes)
+u32 little(const u8* bytes)
 {
-    return bytes[0] | bytes[1] << 8 | bytes[2] << 16 | static_cast<unsigned>(bytes[3]) << 24;
+    return bytes[0] | bytes[1] << 8 | bytes[2] << 16 | static_cast<u32>(bytes[3]) << 24;
 }
 
 struct Member {
     std::string name;
-    unsigned offset;
-    unsigned size;
+    u32 offset;
+    u32 size;
 };
 
 // A .snd entry is a 40-byte name, an offset and a size; a .vid entry has
 // no size. A sound's name is a stem, a zero and its extension.
-std::vector<Member> members(int file, bool sizes)
+std::vector<Member> members(i32 file, bool sizes)
 {
     std::vector<Member> list;
-    unsigned char bytes[48];
+    u8 bytes[48];
     if (pread(file, bytes, 4, 0) != 4)
         return list;
-    const unsigned count = little(bytes);
-    const int length = sizes ? 48 : 44;
-    for (unsigned i = 0; i < count; ++i) {
+    const u32 count = little(bytes);
+    const i32 length = sizes ? 48 : 44;
+    for (u32 i = 0; i < count; ++i) {
         if (pread(file, bytes, length, 4 + static_cast<off_t>(i) * length) != length)
             return std::vector<Member>();
         Member member;
@@ -98,7 +98,7 @@ void eachMember(const std::string& data, const char* const (&archives)[2], bool 
 {
     for (const char* archive : archives) {
         const std::string path = resolved(data + "/" + archive);
-        const int file = path.empty() ? -1 : open(path.c_str(), O_RDONLY);
+        const i32 file = path.empty() ? -1 : open(path.c_str(), O_RDONLY);
         check(file >= 0, archive, "cannot open the archive");
         if (file < 0)
             continue;
@@ -121,9 +121,9 @@ bool silent(const std::vector<std::int16_t>& samples)
     return true;
 }
 
-void checkSound(int file, const Member& member)
+void checkSound(i32 file, const Member& member)
 {
-    std::vector<unsigned char> bytes(member.size);
+    std::vector<u8> bytes(member.size);
     if (pread(file, bytes.data(), bytes.size(), member.offset)
         != static_cast<ssize_t>(bytes.size())) {
         check(false, member.name, "the archive is short");
@@ -136,7 +136,7 @@ void checkSound(int file, const Member& member)
     check(!silent(sound->samples), member.name, "is silent");
 
     char path[] = "/tmp/homm3-sound-XXXXXX";
-    const int copy = mkstemp(path);
+    const i32 copy = mkstemp(path);
     if (copy < 0 || write(copy, bytes.data(), bytes.size()) != static_cast<ssize_t>(bytes.size())) {
         check(false, member.name, "cannot write its copy for FFmpeg");
         return;
@@ -153,14 +153,14 @@ void checkSound(int file, const Member& member)
     const std::size_t shared = std::min(sound->samples.size(), other->samples.size());
     const std::size_t longer = std::max(sound->samples.size(), other->samples.size());
     check(longer - shared <= 2048, member.name, "its length differs from FFmpeg's");
-    check(std::equal(sound->samples.begin(), sound->samples.begin() + static_cast<long>(shared),
+    check(std::equal(sound->samples.begin(), sound->samples.begin() + static_cast<i32>(shared),
                      other->samples.begin()),
           member.name, "its samples differ from FFmpeg's");
 }
 
-int g_silentMovies = 0;
+i32 g_silentMovies = 0;
 
-void checkMovie(int file, const Member& member)
+void checkMovie(i32 file, const Member& member)
 {
     char kind[4] = {};
     if (pread(file, kind, 3, member.offset) != 3 || lseek(file, member.offset, SEEK_SET) < 0) {
@@ -177,7 +177,7 @@ void checkMovie(int file, const Member& member)
     std::vector<std::uint16_t> picture(static_cast<std::size_t>(info.width) * info.height);
     check(!picture.empty() && info.frames > 0, member.name, "has no picture");
     bool lit = false;
-    for (int frame = 0; frame < info.frames; ++frame) {
+    for (i32 frame = 0; frame < info.frames; ++frame) {
         if (!movie->decode(frame)) {
             check(false, member.name, "a frame does not decode");
             break;
@@ -192,7 +192,7 @@ void checkMovie(int file, const Member& member)
     const platform::movie::Audio& audio = movie->audio();
     // Bink counts its sound tracks at byte 40; Smacker flags the first of
     // its seven in the top bits of the word at byte 72.
-    unsigned char track[4] = {};
+    u8 track[4] = {};
     const bool bink = strcmp(kind, "BIK") == 0;
     check(pread(file, track, 4, member.offset + (bink ? 40 : 72)) == 4, member.name, "is short");
     const bool declared = bink ? little(track) != 0 : (little(track) & 0x40000000u) != 0;
@@ -248,7 +248,7 @@ void checkMp3(const std::string& path, const std::string& name, const platform::
         return true;
     };
     check(same(0, frames), name, "sounds different from the whole file");
-    for (int part = 7; part >= 0; --part)
+    for (i32 part = 7; part >= 0; --part)
         check(same(frames / 8 * part + 100, frames / 8 * part + 5000), name,
               "sounds different when taken up within");
 }
@@ -279,12 +279,12 @@ void checkPicture(LODFile& archive, LODEntry& entry)
 {
     // A picture starts with its size in bytes, width and height; one with
     // three bytes a pixel has no palette.
-    int header[3] = {};
-    if (!archive.pointAt(entry.name) || entry.size < static_cast<int>(sizeof(header))) {
+    i32 header[3] = {};
+    if (!archive.pointAt(entry.name) || entry.size < static_cast<i32>(sizeof(header))) {
         check(false, entry.name, "is no picture");
         return;
     }
-    std::vector<unsigned char> bytes(static_cast<std::size_t>(entry.size));
+    std::vector<u8> bytes(static_cast<std::size_t>(entry.size));
     archive.read(bytes.data(), entry.size);
     memcpy(header, bytes.data(), sizeof(header));
     if (header[0] == header[1] * header[2] * 3) {
@@ -311,7 +311,7 @@ void checkGraphics(const std::string& data)
         check(false, data, "the resource manager does not open");
         return;
     }
-    int kinds[4] = {};
+    i32 kinds[4] = {};
     for (const char* name : { "h3bitmap.lod", "h3ab_bmp.lod", "h3sprite.lod", "h3ab_spr.lod" }) {
         std::unique_ptr<LODFile> archive(new LODFile);
         if (archive->open(resolved(data + "/" + name).c_str(), 1) != 0) {
@@ -327,8 +327,8 @@ void checkGraphics(const std::string& data)
             } else if (strcasecmp(kind.c_str(), ".def") == 0) {
                 ++kinds[1];
                 CSprite* sprite = ResourceManager::GetSprite(entry.name);
-                int frames = 0;
-                for (int i = 0; sprite && i < sprite->GetNumSeqs(); ++i)
+                i32 frames = 0;
+                for (i32 i = 0; sprite && i < sprite->GetNumSeqs(); ++i)
                     frames += sprite->GetNumFrames(i);
                 check(sprite && sprite->GetWidth() > 0 && sprite->GetHeight() > 0 && frames > 0,
                       entry.name, "loads no frames");
@@ -347,7 +347,7 @@ void checkGraphics(const std::string& data)
             }
         }
     }
-    for (int count : kinds) {
+    for (i32 count : kinds) {
         g_checked += count;
         check(count > 0, data, "a kind of graphics is missing altogether");
     }
@@ -358,7 +358,7 @@ void checkGraphics(const std::string& data)
 }
 
 // The mix is 16-bit stereo at 44.1 kHz after a 44-byte header.
-int checkWave(bool loud, const char* path, long from, long to)
+i32 checkWave(bool loud, const char* path, i32 from, i32 to)
 {
     FILE* file = fopen(path, "rb");
     if (!file) {
@@ -369,10 +369,10 @@ int checkWave(bool loud, const char* path, long from, long to)
     fseek(file, 44 + from * 441 / 10 * 4, SEEK_SET);
     const std::size_t got = fread(samples.data(), 2, samples.size(), file);
     fclose(file);
-    int peak = 0;
+    i32 peak = 0;
     std::size_t clipped = 0;
     for (std::size_t i = 0; i < got; ++i) {
-        peak = std::max(peak, std::abs(static_cast<int>(samples[i])));
+        peak = std::max(peak, std::abs(static_cast<i32>(samples[i])));
         clipped += samples[i] == 32767 || samples[i] == -32768;
     }
     printf("%s %ld to %ld ms: peak %d, %zu of %zu samples at the limit\n", path, from, to, peak,
@@ -382,7 +382,7 @@ int checkWave(bool loud, const char* path, long from, long to)
     return loud ? peak < 1000 : peak != 0;
 }
 
-int main(int argc, char** argv)
+i32 main(i32 argc, char** argv)
 {
     if (argc == 5)
         return checkWave(strcmp(argv[1], "loud") == 0, argv[2], atol(argv[3]), atol(argv[4]));

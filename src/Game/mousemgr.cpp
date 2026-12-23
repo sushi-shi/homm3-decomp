@@ -110,7 +110,7 @@ mouseManager::~mouseManager()
     platform::deleteCriticalSection(&CriticalSection);
 }
 
-int mouseManager::Open(int newPriority)
+i32 mouseManager::Open(i32 newPriority)
 {
     bNoChangePointer = 0;
     Reset();
@@ -148,12 +148,12 @@ void mouseManager::Reset()
     CurrentY = 0;
 }
 
-int mouseManager::Main(message& msg)
+i32 mouseManager::Main(message& msg)
 {
     return 0;
 }
 
-void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
+void mouseManager::SetPointer(i32 new_frame, mouseManager::EPointerSet new_set)
 {
     // Ignore a second pointer change while replacing the first sprite.
     static bool __inside__ = false;
@@ -266,8 +266,8 @@ void mouseManager::Update(bool bForceIt)
         platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
         platform::offsetRect(&front_rect, window_origin.x, window_origin.y);
 
-        long display_width;
-        long display_height;
+        i32 display_width;
+        i32 display_height;
         platform::surfaceSize(lpFrontBuffer, &display_width, &display_height);
         if (front_rect.left < 0)
             front_rect.left = 0;
@@ -311,8 +311,8 @@ void mouseManager::Update(bool bForceIt)
         platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
         platform::offsetRect(&front_work_rect, window_origin.x, window_origin.y);
 
-        long display_width;
-        long display_height;
+        i32 display_width;
+        i32 display_height;
         platform::surfaceSize(lpFrontBuffer, &display_width, &display_height);
         if (front_work_rect.left < 0)
             front_work_rect.left = 0;
@@ -372,7 +372,7 @@ void mouseManager::Update(bool bForceIt)
     Busy--;
 }
 
-void mouseManager::MouseCoords(int& x, int& y)
+void mouseManager::MouseCoords(i32& x, i32& y)
 {
     platform::ScreenPoint point = platform::pointerPosition();
     platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
@@ -385,7 +385,7 @@ void mouseManager::MouseCoords(int& x, int& y)
 void mouseManager::SaveAndDraw(
     platform::Surface dst_surface,
     platform::Surface save_surface,
-    const RECT& dst_rect, int x, int y)
+    const RECT& dst_rect, i32 x, i32 y)
 {
     if (!platform::isRectEmpty(&dst_rect)) {
         RECT save_rect = {0, 0, dst_rect.right - dst_rect.left,
@@ -437,7 +437,7 @@ void mouseManager::ShowPointer(bool force)
 void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
-    int x, y;
+    i32 x, y;
     MouseCoords(x, y);
     CurrentX = x;
     CurrentY = y;
@@ -447,10 +447,10 @@ void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
     // Poll movement every 33 ms and animate spell pointers every 100 ms.
-    const int kUpdatePeriod = 33;
-    const int kAnimatePeriod = 100;
-    static unsigned long update_time = GameTime::Get() + kUpdatePeriod;
-    static unsigned long animate_time = GameTime::Get() + kAnimatePeriod;
+    const i32 kUpdatePeriod = 33;
+    const i32 kAnimatePeriod = 100;
+    static u32 update_time = GameTime::Get() + kUpdatePeriod;
+    static u32 animate_time = GameTime::Get() + kAnimatePeriod;
     if (platform::isMinimized(hwndApp))
         return;
     if (GameTime::IsPast(update_time) && !isBusy()) {
@@ -481,7 +481,7 @@ void mouseManager::CheckUpdate()
 }
 
 // Fill with the transparency key before drawing the new pointer frame.
-void mouseManager::LoadFrame(int new_frame)
+void mouseManager::LoadFrame(i32 new_frame)
 {
     TCSLock lock(&CriticalSection);
 

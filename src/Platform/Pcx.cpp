@@ -24,12 +24,12 @@ enum { kOk = 0, kCannotOpen = -4, kNotPcx = -16, kBadDepth = -26, kBadSize = -1 
 const std::size_t kHeaderBytes = 128;
 const std::size_t kPaletteBytes = 769;
 
-bool readWhole(const char* name, std::vector<unsigned char>& bytes)
+bool readWhole(const char* name, std::vector<u8>& bytes)
 {
     std::FILE* file = platform::openFile(name, "rb");
     if (!file)
         return false;
-    unsigned char block[4096];
+    u8 block[4096];
     std::size_t count;
     while ((count = std::fread(block, 1, sizeof(block), file)) > 0)
         bytes.insert(bytes.end(), block, block + count);
@@ -38,12 +38,12 @@ bool readWhole(const char* name, std::vector<unsigned char>& bytes)
     return good;
 }
 
-int word(const std::vector<unsigned char>& bytes, std::size_t at)
+i32 word(const std::vector<u8>& bytes, std::size_t at)
 {
     return bytes[at] | (bytes[at + 1] << 8);
 }
 
-int parseHeader(const char* name, const std::vector<unsigned char>& bytes, PcxData& data)
+i32 parseHeader(const char* name, const std::vector<u8>& bytes, PcxData& data)
 {
     std::memset(&data, 0, sizeof(data));
     if (bytes.size() < kHeaderBytes || bytes[0] != 10 || bytes[2] != 1) {
@@ -52,15 +52,15 @@ int parseHeader(const char* name, const std::vector<unsigned char>& bytes, PcxDa
     }
     data.PCXvers = bytes[1];
     data.BPPixel = bytes[3];
-    data.width = static_cast<unsigned>(word(bytes, 8) - word(bytes, 4) + 1);
-    data.length = static_cast<unsigned>(word(bytes, 10) - word(bytes, 6) + 1);
+    data.width = static_cast<u32>(word(bytes, 8) - word(bytes, 4) + 1);
+    data.length = static_cast<u32>(word(bytes, 10) - word(bytes, 6) + 1);
     data.Nplanes = bytes[65];
     data.BytesPerLine = word(bytes, 66);
     data.PalInt = word(bytes, 68);
     data.vbitcount = data.BPPixel * data.Nplanes;
     if (word(bytes, 8) < word(bytes, 4) || word(bytes, 10) < word(bytes, 6)
         || data.BPPixel != 8 || (data.Nplanes != 1 && data.Nplanes != 3)
-        || static_cast<unsigned>(data.BytesPerLine) < data.width) {
+        || static_cast<u32>(data.BytesPerLine) < data.width) {
         platform::host::report("PCX", "%s: %ux%u with %d planes of %d bits cannot be read", name,
                                data.width, data.length, data.Nplanes, data.BPPixel);
         return kNotPcx;
@@ -70,13 +70,13 @@ int parseHeader(const char* name, const std::vector<unsigned char>& bytes, PcxDa
 
 // Unpacks the pictures's rows, of all planes, into rows; what a short
 // file lacks stays 0.
-bool unpack(const std::vector<unsigned char>& bytes, std::vector<unsigned char>& rows)
+bool unpack(const std::vector<u8>& bytes, std::vector<u8>& rows)
 {
     std::size_t in = kHeaderBytes;
     std::size_t out = 0;
     while (out < rows.size() && in < bytes.size()) {
         std::size_t run = 1;
-        unsigned char value = bytes[in++];
+        u8 value = bytes[in++];
         if (value > 0xc0) {
             run = value & 0x3f;
             if (in == bytes.size())
@@ -91,7 +91,7 @@ bool unpack(const std::vector<unsigned char>& bytes, std::vector<unsigned char>&
 
 // The 256 colors at the file's end, or the header's 16 without them. A
 // picture of another version keeps allocimage's shades of gray.
-void readPalette(const std::vector<unsigned char>& bytes, int version, RGBQUAD* palette)
+void readPalette(const std::vector<u8>& bytes, i32 version, RGBQUAD* palette)
 {
     if (version != 5 && version != 2)
         return;
@@ -102,16 +102,16 @@ void readPalette(const std::vector<unsigned char>& bytes, int version, RGBQUAD* 
         at = 15;
     }
     for (std::size_t i = 0; i < colors; ++i) {
-        const unsigned char* color = &bytes[at + 1 + i * 3];
+        const u8* color = &bytes[at + 1 + i * 3];
         palette[i] = { color[2], color[1], color[0], 0 };
     }
 }
 
 }
 
-int pcxinfo(const char* name, PcxData* data)
+i32 pcxinfo(const char* name, PcxData* data)
 {
-    std::vector<unsigned char> bytes;
+    std::vector<u8> bytes;
     if (!readWhole(name, bytes)) {
         platform::host::report("PCX", "%s cannot be read", name);
         return kCannotOpen;
@@ -119,35 +119,35 @@ int pcxinfo(const char* name, PcxData* data)
     return parseHeader(name, bytes, *data);
 }
 
-int allocimage(imgdes* image, int width, int length, int bitsPerPixel)
+i32 allocimage(imgdes* image, i32 width, i32 length, i32 bitsPerPixel)
 {
     std::memset(image, 0, sizeof(*image));
     if (bitsPerPixel != 8 && bitsPerPixel != 24)
         return kBadDepth;
     if (width <= 0 || length <= 0)
         return kBadSize;
-    image->buffwidth = (static_cast<unsigned>(bitsPerPixel) * width + 31) / 32 * 4;
-    image->ibuff = new unsigned char[static_cast<std::size_t>(image->buffwidth) * length]();
+    image->buffwidth = (static_cast<u32>(bitsPerPixel) * width + 31) / 32 * 4;
+    image->ibuff = new u8[static_cast<std::size_t>(image->buffwidth) * length]();
     image->palette = new RGBQUAD[256];
-    for (int i = 0; i < 256; ++i) {
-        unsigned char shade = static_cast<unsigned char>(i);
+    for (i32 i = 0; i < 256; ++i) {
+        u8 shade = static_cast<u8>(i);
         image->palette[i] = { shade, shade, shade, 0 };
     }
     image->colors = bitsPerPixel == 8 ? 256 : 0;
-    image->endx = static_cast<unsigned>(width) - 1;
-    image->endy = static_cast<unsigned>(length) - 1;
+    image->endx = static_cast<u32>(width) - 1;
+    image->endy = static_cast<u32>(length) - 1;
     return kOk;
 }
 
-int loadpcx(const char* name, imgdes* image)
+i32 loadpcx(const char* name, imgdes* image)
 {
-    std::vector<unsigned char> bytes;
+    std::vector<u8> bytes;
     PcxData data;
     if (!readWhole(name, bytes)) {
         platform::host::report("PCX", "%s cannot be read", name);
         return kCannotOpen;
     }
-    int status = parseHeader(name, bytes, data);
+    i32 status = parseHeader(name, bytes, data);
     if (status != kOk)
         return status;
     if (!image->ibuff || data.width != image->endx + 1 || data.length != image->endy + 1
@@ -156,12 +156,12 @@ int loadpcx(const char* name, imgdes* image)
         return kBadSize;
     }
     std::size_t line = static_cast<std::size_t>(data.BytesPerLine);
-    std::vector<unsigned char> rows(line * static_cast<std::size_t>(data.Nplanes) * data.length);
+    std::vector<u8> rows(line * static_cast<std::size_t>(data.Nplanes) * data.length);
     if (!unpack(bytes, rows))
         platform::host::log("%s ends before its last row", name);
     for (std::size_t y = 0; y < data.length; ++y) {
-        const unsigned char* in = &rows[y * line * static_cast<std::size_t>(data.Nplanes)];
-        unsigned char* out = image->ibuff + (data.length - 1 - y) * image->buffwidth;
+        const u8* in = &rows[y * line * static_cast<std::size_t>(data.Nplanes)];
+        u8* out = image->ibuff + (data.length - 1 - y) * image->buffwidth;
         if (data.Nplanes == 1) {
             std::memcpy(out, in, data.width);
             continue;
@@ -178,7 +178,7 @@ int loadpcx(const char* name, imgdes* image)
 }
 
 // The game flips an image onto itself.
-int flipimage(imgdes* source, imgdes* target)
+i32 flipimage(imgdes* source, imgdes* target)
 {
     if (source != target) {
         platform::host::report("flipimage", "two images");
@@ -186,9 +186,9 @@ int flipimage(imgdes* source, imgdes* target)
     }
     if (!source->ibuff)
         return kBadSize;
-    unsigned rows = source->endy + 1;
-    for (unsigned y = 0; y < rows / 2; ++y) {
-        unsigned char* row = source->ibuff + static_cast<std::size_t>(y) * source->buffwidth;
+    u32 rows = source->endy + 1;
+    for (u32 y = 0; y < rows / 2; ++y) {
+        u8* row = source->ibuff + static_cast<std::size_t>(y) * source->buffwidth;
         std::swap_ranges(row, row + source->buffwidth,
                          source->ibuff + static_cast<std::size_t>(rows - 1 - y) * source->buffwidth);
     }

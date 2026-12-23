@@ -42,9 +42,9 @@ int TShrinePropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-int TShrinePropsDlg::DoModal()
+i32 TShrinePropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (_m_bModified)
         _m_pShrine->setSpell(_m_spell);
     return result;
@@ -65,19 +65,19 @@ BOOL TShrinePropsDlg::OnInitDialog()
     _m_spell = _m_pShrine->getSpell();
     _m_spellChoice = _m_spell != eSpellNone;
     CDialog::OnInitDialog();
-    int level = _m_pShrine->getSpellLevel();
+    i32 level = _m_pShrine->getSpellLevel();
     CString format;
     _m_spellGroup.GetWindowText(format);
     CString text;
     text.Format(format, level);
     _m_spellGroup.SetWindowText(text);
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school
             && akSpellTraits[spell].m_level == level)
             _m_spellList.SetItemData(_m_spellList.AddString(akSpellTraits[spell].m_name), spell);
     }
     if (_m_spellChoice) {
-        int index = 0;
+        i32 index = 0;
         while (_m_spellList.GetItemData(index) != _m_spell)
             index++;
         _m_spellList.SetCurSel(index);

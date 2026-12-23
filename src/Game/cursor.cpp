@@ -28,10 +28,10 @@ enum ECursorMoveTuning {
 };
 
 // The same speed setting indexes both the pixel step and the frame delay.
-static const int giPixelsPerStep[] = {
+static const i32 giPixelsPerStep[] = {
     2, 8, CURSOR_IRREGULAR_STEP_PIXELS, 16, ADV_TILE_SIZE
 };
-static const int giStepDelay[] = { 100, 50, 50, 50, 100 };
+static const i32 giStepDelay[] = { 100, 50, 50, 50, 100 };
 
 // Current and queued walking sounds. The next sample starts when the
 // eight-frame walk cycle wraps.
@@ -81,13 +81,13 @@ void advManager::StopCursor(bool standEnd)
     cursorTurning = 0;
 }
 
-void advManager::DrawCursor(int CellX, int CellY)
+void advManager::DrawCursor(i32 CellX, i32 CellY)
 {
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
-    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    i32 refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    i32 refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -133,13 +133,13 @@ void advManager::DrawCursor(int CellX, int CellY)
     }
 }
 
-void advManager::DrawCursorShadow(int CellX, int CellY)
+void advManager::DrawCursorShadow(i32 CellX, i32 CellY)
 {
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
-    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    i32 refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    i32 refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -178,15 +178,15 @@ void advManager::DrawCursorAlpha()
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = CURSOR_DEST_X0 * ADV_TILE_SIZE;
-    int refY = CURSOR_DEST_Y0 * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
-    int clipx = 0;
-    int clipy = 0;
-    int rightClip = 0;
-    int bottomClip = 0;
+    i32 refX = CURSOR_DEST_X0 * ADV_TILE_SIZE;
+    i32 refY = CURSOR_DEST_Y0 * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
+    i32 clipx = 0;
+    i32 clipy = 0;
+    i32 rightClip = 0;
+    i32 bottomClip = 0;
 
     if (map_origin.x + CURSOR_DEST_X0 < 0) {
-        int shiftX = abs((map_origin.x + CURSOR_DEST_X0) * ADV_TILE_SIZE)
+        i32 shiftX = abs((map_origin.x + CURSOR_DEST_X0) * ADV_TILE_SIZE)
                    + scrollX;
         clipx += shiftX;
         refX += shiftX;
@@ -196,7 +196,7 @@ void advManager::DrawCursorAlpha()
                          * ADV_TILE_SIZE);
 
     if (map_origin.y + CURSOR_DEST_Y0 < 0) {
-        int shiftY = abs((map_origin.y + CURSOR_DEST_Y0) * ADV_TILE_SIZE)
+        i32 shiftY = abs((map_origin.y + CURSOR_DEST_Y0) * ADV_TILE_SIZE)
                    + scrollY;
         clipy += shiftY;
         refY += shiftY;
@@ -256,10 +256,10 @@ void advManager::TurnTo(EMapDirection newDirection)
     StopCursor(false);
 }
 
-int advManager::GetMoveShowIt(hero* currHero, EMapDirection direction)
+i32 advManager::GetMoveShowIt(hero* currHero, EMapDirection direction)
 {
-    int xInc = normalDirTable[direction].m_x;
-    int yInc = normalDirTable[direction].m_y;
+    i32 xInc = normalDirTable[direction].m_x;
+    i32 yInc = normalDirTable[direction].m_y;
 
     if (gpCurPlayer->IsLocalHuman() || !gConfig.BlackoutComputer) {
         // Show a step if the viewer can see either end of it.
@@ -274,8 +274,8 @@ int advManager::GetMoveShowIt(hero* currHero, EMapDirection direction)
 }
 
 NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell,
-        bool bIsRemoteMove, long iOrigX, long iOrigY, bool standEnd,
-        int* bFoughtBattle)
+        bool bIsRemoteMove, i32 iOrigX, i32 iOrigY, bool standEnd,
+        i32* bFoughtBattle)
 {
     UpdateRadar(true, true, false, false, false);
 
@@ -301,7 +301,7 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell,
     return returnCell;
 }
 
-NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell, bool bIsRemoteMove, bool standEnd, int* bFoughtBattle, long curMoveCost, long nextMoveMinCost)
+NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell, bool bIsRemoteMove, bool standEnd, i32* bFoughtBattle, i32 curMoveCost, i32 nextMoveMinCost)
 {
     StopCursor(true);
 
@@ -330,7 +330,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
 // two extra pixels.
 //
 //   remaining offset   32 --10--> 22 --12--> 10 --10--> 0
-void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int yInc)
+void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32 yInc)
 {
     scrollX = scrollY = 0;
     StartCursor(direction);
@@ -340,7 +340,7 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
     curr->mapY += yInc;
 
     if (bShowIt) {
-        int speedIndex;
+        i32 speedIndex;
         speedIndex = gConfig.walkSpeed[gpCurPlayer->IsLocalHuman()];
 
         map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
@@ -354,10 +354,10 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
                 ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
                 ADVENTURE_SCREEN_WIDTH, ADVENTURE_SCREEN_HEIGHT);
         } else {
-            int walk_speed;
-            int iScrollDelayValue;
-            int iterations;
-            static const int startVals[3] = { -ADV_TILE_SIZE, 0, ADV_TILE_SIZE };
+            i32 walk_speed;
+            i32 iScrollDelayValue;
+            i32 iterations;
+            static const i32 startVals[3] = { -ADV_TILE_SIZE, 0, ADV_TILE_SIZE };
 
             walk_speed = giPixelsPerStep[speedIndex];
             iScrollDelayValue = giStepDelay[speedIndex];
@@ -366,8 +366,8 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
             scrollX = startVals[xInc + 1];
             scrollY = startVals[yInc + 1];
 
-            for (int i = 0; i < iterations; ++i) {
-                unsigned long next_frame_time;
+            for (i32 i = 0; i < iterations; ++i) {
+                u32 next_frame_time;
                 next_frame_time = GameTime::Get() + iScrollDelayValue;
 
                 if (walk_speed == CURSOR_IRREGULAR_STEP_PIXELS && i == 1) {
@@ -394,19 +394,19 @@ void advManager::animate_move(hero* curr, EMapDirection direction, int xInc, int
 // disembarking record separate hide and show operations for the boat and
 // hero. A remote step replays the move without sending another message.
 NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
-                                 type_point& trigger_point, int* bNoMove,
-                                 bool bComputerMove, int* bFoughtBattle, bool bIsRemoteMove)
+                                 type_point& trigger_point, i32* bNoMove,
+                                 bool bComputerMove, i32* bFoughtBattle, bool bIsRemoteMove)
 {
-    int curMoveCost;
-    int nextMoveMinCost;
+    i32 curMoveCost;
+    i32 nextMoveMinCost;
     bool hasEvent = false;
     bool became_boat = false;
     NewmapCell* returnCell;
     hero* curr;
-    int iOrigX;
-    int iOrigY;
-    int xInc;
-    int yInc;
+    i32 iOrigX;
+    i32 iOrigY;
+    i32 xInc;
+    i32 yInc;
 
     if (gpCurPlayer->IsLocalHuman())
         SetNoDialogMenus(0);
@@ -460,7 +460,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         cursorVisible = true;
     if (cursorDirection != direction)
         TurnTo(direction);
-    curr->facing = static_cast<unsigned char>(direction);
+    curr->facing = static_cast<u8>(direction);
 
     if ((curr->flags & hero::HERO_FLAG_IN_BOAT)
         && destCell->type == ANCHOR_POINT) {
@@ -489,7 +489,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     }
 
     if (bShowRoute) {
-        unsigned short* route =
+        u16* route =
             GetRouteArrayPtr(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ);
         *route = 0;
     }
@@ -586,8 +586,8 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
                           bIsRemoteMove);
 
     if (gbRemoteOn && bIsRemoteMove) {
-        unsigned short teamMask = gpGame->GetTeamMask(curr->playerOwner);
-        int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
+        u16 teamMask = gpGame->GetTeamMask(curr->playerOwner);
+        i32 playerBit = 1 << gpGame->GetLocalPlayerGamePos();
         if (playerBit & teamMask)
             UpdateRadar(true, true, false, false, false);
     }
@@ -705,7 +705,7 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
 
 // Stop for a wandering monster in any neighboring square. The invalid
 // coordinate means no monster is excluded from the search.
-void advManager::CheckAdjacentMon(int* bFoughtBattle)
+void advManager::CheckAdjacentMon(i32* bFoughtBattle)
 {
     hero* curr = gpGame->GetCurrHero();
     type_point location(curr->mapX, curr->mapY, curr->mapZ);
@@ -726,12 +726,12 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
     }
 }
 
-int advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
+i32 advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
 {
-    int deltaX = normalDirTable[direction].m_x;
-    int deltaY = normalDirTable[direction].m_y;
-    int destX = thisHero->mapX + deltaX;
-    int destY = thisHero->mapY + deltaY;
+    i32 deltaX = normalDirTable[direction].m_x;
+    i32 deltaY = normalDirTable[direction].m_y;
+    i32 destX = thisHero->mapX + deltaX;
+    i32 destY = thisHero->mapY + deltaY;
 
     if (destX < 0 || destX > MAP_WIDTH - 1
             || destY < 0 || destY > MAP_HEIGHT - 1)
@@ -746,15 +746,15 @@ int advManager::ValidMoveWithEvent(hero* thisHero, EMapDirection direction)
     return ValidMove(thisHero, direction, 1, false);
 }
 
-int advManager::ValidMove(const hero* currHero, EMapDirection direction, int bWithEvent,
+i32 advManager::ValidMove(const hero* currHero, EMapDirection direction, i32 bWithEvent,
                           bool normal_move_only)
 {
-    int deltaX = normalDirTable[direction].m_x;
-    int deltaY = normalDirTable[direction].m_y;
-    int srcX = currHero->mapX;
-    int srcY = currHero->mapY;
-    int destX = srcX + deltaX;
-    int destY = srcY + deltaY;
+    i32 deltaX = normalDirTable[direction].m_x;
+    i32 deltaY = normalDirTable[direction].m_y;
+    i32 srcX = currHero->mapX;
+    i32 srcY = currHero->mapY;
+    i32 destX = srcX + deltaX;
+    i32 destY = srcY + deltaY;
 
     if (destX < 0 || destX >= MAP_WIDTH)
         return 0;
@@ -806,8 +806,8 @@ int advManager::ValidMove(const hero* currHero, EMapDirection direction, int bWi
     // Objects with restricted approaches cannot be crossed on the north
     // side. Check the source when moving north and the destination when
     // moving south.
-    int stepsNorth = (1 << direction) & MAP_STEPS_NORTH;
-    int stepsSouth = (1 << direction) & MAP_STEPS_SOUTH;
+    i32 stepsNorth = (1 << direction) & MAP_STEPS_NORTH;
+    i32 stepsSouth = (1 << direction) & MAP_STEPS_SOUTH;
     if (stepsNorth) {
         if (srcCell->cell_is_trigger()
                 && !akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection)
@@ -840,8 +840,8 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
 
     gpAdvManager->SetHeroContext(heroId);
     type_point trigger_point;
-    int dummy1;
-    int dummy2;
+    i32 dummy1;
+    i32 dummy2;
     eventCell = MoveHero(
         EMapDirection(change->m_dir), change->m_standEnd != 0, trigger_point, &dummy1,
         true, &dummy2, true);
@@ -914,7 +914,7 @@ void advManager::OnRecruitHero(CMapChange* pMapChange)
     currentHero->mapZ = change->m_point.z;
     currentHero->flags = 0;
     currentHero->facing = MAP_DIRECTION_EAST;
-    currentHero->playerOwner = static_cast<signed char>(change->m_playerPos);
+    currentHero->playerOwner = static_cast<i8>(change->m_playerPos);
     currentHero->obscure_cell();
 }
 

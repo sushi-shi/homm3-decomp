@@ -5,6 +5,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/resource.h"
 #include "Editor/TimedEvent.h"
 
@@ -44,7 +45,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    int _addToEventListBox(unsigned int eventNum);
+    i32 _addToEventListBox(u32 eventNum);
 
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;

@@ -1,6 +1,7 @@
 #ifndef HOMM3_WINMGR_H
 #define HOMM3_WINMGR_H
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "message.h"
 #include "screen.h"
@@ -38,36 +39,36 @@ enum EScreenFadeDirection {
 };
 
 // All callers pass the same speed. Both fades use fixed frame timing.
-const int DEFAULT_FADE_SPEED = 4;
+const i32 DEFAULT_FADE_SPEED = 4;
 
 // FizzleForwardX and Flash each supply their own duration.
-const int USE_DEFAULT_FADE_TIME = -1;
+const i32 USE_DEFAULT_FADE_TIME = -1;
 
 class heroWindowManager HOMM3_FINAL : public baseManager {
 public:
     heroWindowManager();
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
-    void AddWindow(heroWindow* newWindow, int newPriority,
+    virtual i32 Main(message& msg);
+    void AddWindow(heroWindow* newWindow, i32 newPriority,
                    bool update);
     void RemoveWindow(heroWindow* killWindow);
-    int BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra);
+    i32 BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, i32 msgExtra);
 
     // A handler returns an EMessageDispatchResult for each message.
-    typedef int (*TDialogHandler)(message& msg);
+    typedef i32 (*TDialogHandler)(message& msg);
 
-    int DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
-                 int bFadeIn = 0);
-    int DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
-                     TDialogHandler dialogDrawFunction, int bFadeIn);
+    i32 DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
+                 i32 bFadeIn = 0);
+    i32 DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
+                     TDialogHandler dialogDrawFunction, i32 bFadeIn);
     void DoQuickView(heroWindow* window);
-    int dialogReturn;
-    int lastHover;
+    i32 dialogReturn;
+    i32 lastHover;
     Bitmap16Bit* screenBitmap;
     static const SLimitData ScreenLimits;
     static const SLimitData NullLimits;
-    int colorCyclingOn;
+    i32 colorCyclingOn;
     bool isWaitingForFadeIn;
 
 private:
@@ -79,49 +80,49 @@ private:
 
 public:
     // With no rectangle, update the entire client area.
-    void UpdateScreen(int x = 0, int y = 0, int width = SCREEN_WIDTH,
-                      int height = SCREEN_HEIGHT);
+    void UpdateScreen(i32 x = 0, i32 y = 0, i32 width = SCREEN_WIDTH,
+                      i32 height = SCREEN_HEIGHT);
     void UpdateScreen(const SLimitData& limits)
     {
         UpdateScreen(limits.iMinX, limits.iMinY, limits.Width(), limits.Height());
     }
-    void FadeScreen(int inOut, int speed, bool expect_fadein);
+    void FadeScreen(i32 inOut, i32 speed, bool expect_fadein);
     void ScreenShot();
-    void SaveFizzleSource(int startX, int startY, int width, int height);
+    void SaveFizzleSource(i32 startX, i32 startY, i32 width, i32 height);
 
     void SaveFizzleSource(const SLimitData& limits)
     {
         SaveFizzleSource(limits.iMinX, limits.iMinY,
                          limits.Width(), limits.Height());
     }
-    void SaveFizzleSourceX(int startX, int startY, int width, int height);
+    void SaveFizzleSourceX(i32 startX, i32 startY, i32 width, i32 height);
 
     void SaveFizzleSourceX(const SLimitData& limits);
-    void FizzleForwardX(int startX, int startY, int width, int height,
-                        int iFadeTime);
+    void FizzleForwardX(i32 startX, i32 startY, i32 width, i32 height,
+                        i32 iFadeTime);
 
-    void FizzleForwardX(const SLimitData& limits, int fadeTime);
+    void FizzleForwardX(const SLimitData& limits, i32 fadeTime);
     void ReleaseFizzleSource();
-    void FizzleForward(int startX, int startY, int width, int height, int iFadeTime);
+    void FizzleForward(i32 startX, i32 startY, i32 width, i32 height, i32 iFadeTime);
 
-    void FizzleForward(const SLimitData& limits, int fadeTime)
+    void FizzleForward(const SLimitData& limits, i32 fadeTime)
     {
         FizzleForward(limits.iMinX, limits.iMinY,
                       limits.Width(), limits.Height(), fadeTime);
     }
-    void Flash(int startX, int startY, int width, int height, int iFadeTime);
-    void NextFlashFrame(int startX, int startY, int width, int height, int iFadeTime);
-    void FadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* src_bmp,
-                  int dx, int dy, bool tblit, int nframes, int period);
-    void DissolveBlit(int, int, int, int, const Bitmap816*, int, int, bool,
-                      unsigned long);
-    int ConvertToHover(message& msg);
-    void FadeToBlack(int speed, bool expect_fadein);
-    void FadeFromBlack(int speed);
+    void Flash(i32 startX, i32 startY, i32 width, i32 height, i32 iFadeTime);
+    void NextFlashFrame(i32 startX, i32 startY, i32 width, i32 height, i32 iFadeTime);
+    void FadeBlit(i32 sx, i32 sy, i32 sw, i32 sh, const Bitmap816* src_bmp,
+                  i32 dx, i32 dy, bool tblit, i32 nframes, i32 period);
+    void DissolveBlit(i32, i32, i32, i32, const Bitmap816*, i32, i32, bool,
+                      u32);
+    i32 ConvertToHover(message& msg);
+    void FadeToBlack(i32 speed, bool expect_fadein);
+    void FadeFromBlack(i32 speed);
 
 private:
-    void BlitToScreenWithPointer(int x, int y, int w, int h);
-    void BlitToScreen(int x, int y, int w, int h);
+    void BlitToScreenWithPointer(i32 x, i32 y, i32 w, i32 h);
+    void BlitToScreen(i32 x, i32 y, i32 w, i32 h);
 
 public:
     heroWindow* GetTopWindow() const { return tailWindow; }
@@ -141,7 +142,7 @@ inline void heroWindowManager::SaveFizzleSourceX(const SLimitData& limits)
                       limits.Width(), limits.Height());
 }
 
-inline void heroWindowManager::FizzleForwardX(const SLimitData& limits, int fadeTime)
+inline void heroWindowManager::FizzleForwardX(const SLimitData& limits, i32 fadeTime)
 {
     FizzleForwardX(limits.iMinX, limits.iMinY,
                    limits.Width(), limits.Height(), fadeTime);
@@ -151,12 +152,12 @@ extern heroWindowManager* gpWindowManager;
 
 // Nested dialogs share the menu lock. Opening the first and closing
 // the last dialog change the system menu state.
-extern int gbInDialog;
-extern int gbSendMouseMoveMessages;
-extern int iDialogNestCount;
+extern i32 gbInDialog;
+extern i32 gbSendMouseMoveMessages;
+extern i32 iDialogNestCount;
 
 // Shared absolute deadline consumed by modal-dialog handlers, defined in
 // levelupwindow.cpp.
-extern unsigned long giDialogTimeout;
+extern u32 giDialogTimeout;
 
 #endif

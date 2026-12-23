@@ -4,18 +4,18 @@
 
 namespace {
 
-int g_doubleBytePage = 0;
+i32 g_doubleBytePage = 0;
 platform::DoubleByteEncoder g_doubleByteEncoder = nullptr;
 
 }
 
-void platform::useDoubleBytePage(int codePage, DoubleByteEncoder encoder)
+void platform::useDoubleBytePage(i32 codePage, DoubleByteEncoder encoder)
 {
     g_doubleBytePage = codePage;
     g_doubleByteEncoder = encoder;
 }
 
-int platform::encodeCharacter(unsigned character, int codePage, char bytes[kCharacterBytes])
+i32 platform::encodeCharacter(u32 character, i32 codePage, char bytes[kCharacterBytes])
 {
     if (!character)
         return 0;
@@ -24,12 +24,12 @@ int platform::encodeCharacter(unsigned character, int codePage, char bytes[kChar
         return 1;
     }
     if (g_doubleByteEncoder && codePage == g_doubleBytePage) {
-        const int code = g_doubleByteEncoder(character);
+        const i32 code = g_doubleByteEncoder(character);
         bytes[0] = static_cast<char>(code >> 8);
         bytes[1] = static_cast<char>(code);
         return code ? 2 : 0;
     }
-    if (const int byte = platform::byteOfCharacter(codePage, character)) {
+    if (const i32 byte = platform::byteOfCharacter(codePage, character)) {
         bytes[0] = static_cast<char>(byte);
         return 1;
     }

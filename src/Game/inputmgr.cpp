@@ -20,10 +20,10 @@
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
-int iLastBWOnScreenCheck;
+i32 iLastBWOnScreenCheck;
 
 // Bits 16 to 23 of lParam are the key's scan code.
-int KeyboardMessageHandler(platform::WindowHandle, unsigned winMsg, unsigned wParam, long lParam)
+i32 KeyboardMessageHandler(platform::WindowHandle, u32 winMsg, u32 wParam, i32 lParam)
 {
     message* e;
 
@@ -73,10 +73,10 @@ int KeyboardMessageHandler(platform::WindowHandle, unsigned winMsg, unsigned wPa
 }
 
 // The low half of lParam is the pointer's x and the high half its y.
-int MouseMessageHandler(platform::WindowHandle, unsigned winMsg, unsigned, long lParam)
+i32 MouseMessageHandler(platform::WindowHandle, u32 winMsg, u32, i32 lParam)
 {
     message* e;
-    int result;
+    i32 result;
 
     if (gpInputManager == NULL)
         return 1;
@@ -113,8 +113,8 @@ int MouseMessageHandler(platform::WindowHandle, unsigned winMsg, unsigned, long 
         e->id = MESSAGE_RIGHT_BUTTON_UP;
         platform::releasePointer();
     setPosition:
-        e->codeX = static_cast<short>(lParam);
-        e->codeY = static_cast<short>(lParam >> 16);
+        e->codeX = static_cast<i16>(lParam);
+        e->codeY = static_cast<i16>(lParam >> 16);
         e->mouseX = e->codeX;
         e->mouseY = e->codeY;
     }
@@ -146,7 +146,7 @@ inputManager::inputManager()
     prevDialog = NULL;
 }
 
-int inputManager::Open(int kFilter)
+i32 inputManager::Open(i32 kFilter)
 {
     memset(iBuffer, 0, sizeof(iBuffer));
     iTail = 0;
@@ -170,7 +170,7 @@ void inputManager::Close()
     status = STATUS_INACTIVE;
 }
 
-int inputManager::Main(message& msg)
+i32 inputManager::Main(message& msg)
 {
     return 0;
 }
@@ -219,9 +219,9 @@ message inputManager::PeekEvent()
     return localEvent;
 }
 
-int inputManager::GetCurrQuals()
+i32 inputManager::GetCurrQuals()
 {
-    int quals = 0;
+    i32 quals = 0;
     if (platform::isKeyDown(platform::keyControl))
         quals |= MESSAGE_MODIFIER_CONTROL;
     if (platform::isKeyDown(platform::keyAlt))
@@ -232,7 +232,7 @@ int inputManager::GetCurrQuals()
 }
 
 // Discard queued keys before interpreting input in the new mode.
-void inputManager::SetKeyCodeType(int newType)
+void inputManager::SetKeyCodeType(i32 newType)
 {
     keyCodeType = newType;
     Flush();
@@ -245,16 +245,16 @@ void inputManager::AsciiConvert(message& msg)
     // What the player's own layout types comes first. The scan code tables
     // answer when it types nothing the language can write.
     char typed[platform::kCharacterBytes];
-    int count = platform::encodeCharacter(msg.extra, language::CodePage(), typed);
+    i32 count = platform::encodeCharacter(msg.extra, language::CodePage(), typed);
     msg.extra = 0;
     if (count == 1) {
-        msg.codeX = static_cast<unsigned char>(typed[0]);
+        msg.codeX = static_cast<u8>(typed[0]);
         return;
     }
     // Text entry takes both bytes with GetWideCharacter.
     if (count == 2) {
-        msg.codeX = static_cast<unsigned char>(typed[0]);
-        msg.extra = msg.codeX << 8 | static_cast<unsigned char>(typed[1]);
+        msg.codeX = static_cast<u8>(typed[0]);
+        msg.extra = msg.codeX << 8 | static_cast<u8>(typed[1]);
         return;
     }
 #endif
@@ -311,8 +311,8 @@ bool inputManager::GetWideCharacter(const message& msg, char* bytes) const
 // The slots are fixed PC scan codes.
 void inputManager::MakeScanCodeTable()
 {
-    for (unsigned index = 0; index < SCAN_CODE_COUNT; index++)
-        scanCodeTable[index] = static_cast<short>(index << 8);
+    for (u32 index = 0; index < SCAN_CODE_COUNT; index++)
+        scanCodeTable[index] = static_cast<i16>(index << 8);
     scanCodeTable[0] = 0x00;
     scanCodeTable[1] = 0x1b;
     scanCodeTable[2] = '1';

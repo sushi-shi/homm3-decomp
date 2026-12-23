@@ -24,24 +24,24 @@ extern "C" {
 namespace platform::movie {
 namespace {
 
-std::uint32_t readLittle(const unsigned char* bytes)
+std::uint32_t readLittle(const u8* bytes)
 {
     return bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (static_cast<std::uint32_t>(bytes[3]) << 24);
 }
 
 // The movie's bytes, from where the game left the file.
 struct Source {
-    int descriptor = -1;
+    i32 descriptor = -1;
     std::int64_t base = 0;
     std::int64_t position = 0;
     std::int64_t size = -1;
 };
 
-int readSource(void* opaque, std::uint8_t* buffer, int count)
+i32 readSource(void* opaque, std::uint8_t* buffer, i32 count)
 {
     Source& source = *static_cast<Source*>(opaque);
     if (source.size >= 0)
-        count = static_cast<int>(std::min<std::int64_t>(count, source.size - source.position));
+        count = static_cast<i32>(std::min<std::int64_t>(count, source.size - source.position));
     if (count <= 0)
         return AVERROR_EOF;
     ssize_t got = pread(source.descriptor, buffer, count, source.base + source.position);
@@ -50,10 +50,10 @@ int readSource(void* opaque, std::uint8_t* buffer, int count)
     if (got <= 0)
         return AVERROR_EOF;
     source.position += got;
-    return static_cast<int>(got);
+    return static_cast<i32>(got);
 }
 
-std::int64_t seekSource(void* opaque, std::int64_t offset, int whence)
+std::int64_t seekSource(void* opaque, std::int64_t offset, i32 whence)
 {
     Source& source = *static_cast<Source*>(opaque);
     switch (whence & ~AVSEEK_FORCE) {
@@ -82,7 +82,7 @@ struct Stream {
     AVFormatContext* format = nullptr;
     AVCodecContext* codec = nullptr;
     AVPacket* packet = nullptr;
-    int index = -1;
+    i32 index = -1;
     bool drained = false;
 
     ~Stream()
@@ -102,8 +102,8 @@ struct Stream {
     {
         source = from;
         source.position = 0;
-        const int bufferSize = 32768;
-        unsigned char* buffer = static_cast<unsigned char*>(av_malloc(bufferSize));
+        const i32 bufferSize = 32768;
+        u8* buffer = static_cast<u8*>(av_malloc(bufferSize));
         AVIOContext* io = avio_alloc_context(buffer, bufferSize, 0, &source, readSource, nullptr,
                                              seekSource);
         format = avformat_alloc_context();
@@ -145,7 +145,7 @@ struct Stream {
     bool next(AVFrame* frame)
     {
         for (;;) {
-            int received = avcodec_receive_frame(codec, frame);
+            i32 received = avcodec_receive_frame(codec, frame);
             if (received == 0)
                 return true;
             if (received != AVERROR(EAGAIN) || drained) {
@@ -153,14 +153,14 @@ struct Stream {
                     host::log("movie: decoding stops with error %d", received);
                 return false;
             }
-            int read = av_read_frame(format, packet);
+            i32 read = av_read_frame(format, packet);
             if (read < 0) {
                 avcodec_send_packet(codec, nullptr);
                 drained = true;
                 continue;
             }
             if (packet->stream_index == index) {
-                int sent = avcodec_send_packet(codec, packet);
+                i32 sent = avcodec_send_packet(codec, packet);
                 if (sent < 0)
                     host::log("movie: a packet of stream %d is damaged (error %d)", index, sent);
             }
@@ -182,8 +182,8 @@ public:
     Converter& operator=(const Converter&) = delete;
 
     // Known from the first piece on.
-    int rate() const { return m_rate; }
-    int channels() const { return m_channels; }
+    i32 rate() const { return m_rate; }
+    i32 channels() const { return m_channels; }
 
     bool next(Stream& stream, std::vector<std::int16_t>& samples)
     {
@@ -205,7 +205,7 @@ public:
         }
         samples.resize(static_cast<std::size_t>(m_frame->nb_samples) * m_channels);
         std::uint8_t* out = reinterpret_cast<std::uint8_t*>(samples.data());
-        int converted = swr_convert(m_resampler, &out, m_frame->nb_samples,
+        i32 converted = swr_convert(m_resampler, &out, m_frame->nb_samples,
                                     const_cast<const std::uint8_t**>(m_frame->extended_data),
                                     m_frame->nb_samples);
         if (converted < 0)
@@ -217,13 +217,13 @@ public:
 private:
     AVFrame* m_frame;
     SwrContext* m_resampler = nullptr;
-    int m_rate = 0;
-    int m_channels = 0;
+    i32 m_rate = 0;
+    i32 m_channels = 0;
 };
 
 class MovieSound final : public audio::Encoded {
 public:
-    MovieSound(const Source& source, Format format, std::size_t frames, int channels)
+    MovieSound(const Source& source, Format format, std::size_t frames, i32 channels)
         : m_source(source), m_format(format), m_frames(frames), m_channels(channels)
     {
         // The game may close its file while the last block still plays.
@@ -241,7 +241,7 @@ private:
     Source m_source;
     Format m_format;
     std::size_t m_frames;
-    int m_channels;
+    i32 m_channels;
 };
 
 // The sound's owner keeps the MovieSound for as long as its voice plays.
@@ -287,7 +287,7 @@ std::unique_ptr<audio::Reader> MovieSound::reader() const
     return std::make_unique<Reader>(*this);
 }
 
-std::uint16_t pack565(int r, int g, int b)
+std::uint16_t pack565(i32 r, i32 g, i32 b)
 {
     r = std::clamp(r, 0, 255);
     g = std::clamp(g, 0, 255);
@@ -314,7 +314,7 @@ public:
         return m_video->open(m_source, m_format, AVMEDIA_TYPE_VIDEO);
     }
 
-    bool decode(int index) override
+    bool decode(i32 index) override
     {
         if (index == m_decoded)
             return true;
@@ -323,7 +323,7 @@ public:
         while (m_decoded < index) {
             if (!m_video->next(m_frame)) {
                 host::report("movie", "frame %d of %d at offset %lld does not decode", index,
-                             m_info.frames, static_cast<long long>(m_source.base));
+                             m_info.frames, static_cast<i64>(m_source.base));
                 return false;
             }
             ++m_decoded;
@@ -331,21 +331,21 @@ public:
         return true;
     }
 
-    void copyTo(std::uint16_t* destination, int pitchBytes, int width, int height, int x,
-                int y) const override
+    void copyTo(std::uint16_t* destination, i32 pitchBytes, i32 width, i32 height, i32 x,
+                i32 y) const override
     {
         if (m_decoded < 0)
             return;
-        const int frameWidth = std::min(m_frame->width, m_info.width);
-        const int frameHeight = std::min(m_frame->height, m_info.height);
-        for (int row = 0; row < frameHeight; ++row) {
-            int outY = y + row;
+        const i32 frameWidth = std::min(m_frame->width, m_info.width);
+        const i32 frameHeight = std::min(m_frame->height, m_info.height);
+        for (i32 row = 0; row < frameHeight; ++row) {
+            i32 outY = y + row;
             if (outY < 0 || outY >= height)
                 continue;
             std::uint16_t* out = reinterpret_cast<std::uint16_t*>(
                 reinterpret_cast<char*>(destination) + outY * pitchBytes);
-            for (int column = 0; column < frameWidth; ++column) {
-                int outX = x + column;
+            for (i32 column = 0; column < frameWidth; ++column) {
+                i32 outX = x + column;
                 if (outX < 0 || outX >= width)
                     continue;
                 out[outX] = pixel(column, row);
@@ -362,7 +362,7 @@ public:
         // Some movies have no sound; one that has it must decode.
         if (!stream.open(m_source, m_format, AVMEDIA_TYPE_AUDIO)) {
             if (stream.format && stream.index >= 0)
-                host::report("movie sound", "at offset %lld", static_cast<long long>(m_source.base));
+                host::report("movie sound", "at offset %lld", static_cast<i64>(m_source.base));
             return m_audio;
         }
         Converter converter;
@@ -396,7 +396,7 @@ public:
 private:
     // Smacker frames are paletted; Bink's are BT.601 YUV with 4:2:0
     // chroma, as RAD's decoder writes them to a 16-bit surface.
-    std::uint16_t pixel(int x, int y) const
+    std::uint16_t pixel(i32 x, i32 y) const
     {
         if (m_frame->format == AV_PIX_FMT_PAL8) {
             const std::uint32_t* palette = reinterpret_cast<const std::uint32_t*>(m_frame->data[1]);
@@ -407,10 +407,10 @@ private:
         // cut towards zero. Its factors of U and V are the other way round
         // from the usual ones (2.017 for V, 1.596 for U), and the
         // original's movies show it.
-        const int y16 = m_frame->data[0][y * m_frame->linesize[0] + x] - 16;
-        const int luma = std::max(y16, 0) * 0x950a / 32768;
-        const int u = m_frame->data[1][(y / 2) * m_frame->linesize[1] + x / 2] - 128;
-        const int v = m_frame->data[2][(y / 2) * m_frame->linesize[2] + x / 2] - 128;
+        const i32 y16 = m_frame->data[0][y * m_frame->linesize[0] + x] - 16;
+        const i32 luma = std::max(y16, 0) * 0x950a / 32768;
+        const i32 u = m_frame->data[1][(y / 2) * m_frame->linesize[1] + x / 2] - 128;
+        const i32 v = m_frame->data[2][(y / 2) * m_frame->linesize[2] + x / 2] - 128;
         return pack565(luma + v * 0x10235 / 32768,
                        luma - u * 0x680f / 32768 - v * 0x3225 / 32768,
                        luma + u * 0xcc4b / 32768);
@@ -421,7 +421,7 @@ private:
     Info m_info;
     std::unique_ptr<Stream> m_video;
     AVFrame* m_frame = nullptr;
-    int m_decoded = -1;
+    i32 m_decoded = -1;
     Audio m_audio;
     bool m_audioDecoded = false;
 };
@@ -431,13 +431,13 @@ private:
 // ten frames a second.
 bool readSmackerHeader(const Source& source, Info& info)
 {
-    unsigned char header[24];
+    u8 header[24];
     if (pread(source.descriptor, header, sizeof(header), source.base) != sizeof(header)
         || std::memcmp(header, "SMK", 3) != 0)
         return false;
-    info.width = static_cast<int>(readLittle(header + 4));
-    info.height = static_cast<int>(readLittle(header + 8));
-    info.frames = static_cast<int>(readLittle(header + 12));
+    info.width = static_cast<i32>(readLittle(header + 4));
+    info.height = static_cast<i32>(readLittle(header + 8));
+    info.frames = static_cast<i32>(readLittle(header + 12));
     std::int32_t rate = static_cast<std::int32_t>(readLittle(header + 16));
     if (rate > 0)
         info.frameMicroseconds = static_cast<std::uint32_t>(rate) * 1000;
@@ -454,14 +454,14 @@ bool readSmackerHeader(const Source& source, Info& info)
 // height, rate numerator, rate denominator.
 bool readBinkHeader(Source& source, Info& info)
 {
-    unsigned char header[36];
+    u8 header[36];
     if (pread(source.descriptor, header, sizeof(header), source.base) != sizeof(header)
         || std::memcmp(header, "BIK", 3) != 0)
         return false;
     source.size = static_cast<std::int64_t>(readLittle(header + 4)) + 8;
-    info.frames = static_cast<int>(readLittle(header + 8));
-    info.width = static_cast<int>(readLittle(header + 20));
-    info.height = static_cast<int>(readLittle(header + 24));
+    info.frames = static_cast<i32>(readLittle(header + 8));
+    info.width = static_cast<i32>(readLittle(header + 20));
+    info.height = static_cast<i32>(readLittle(header + 24));
     info.rateNumerator = readLittle(header + 28);
     info.rateDenominator = readLittle(header + 32);
     if (!info.rateNumerator || !info.rateDenominator) {
@@ -475,7 +475,7 @@ bool readBinkHeader(Source& source, Info& info)
 
 }
 
-std::unique_ptr<Movie> open(int descriptor, Format format)
+std::unique_ptr<Movie> open(i32 descriptor, Format format)
 {
     static bool quiet = (av_log_set_level(AV_LOG_ERROR), true);
     (void)quiet;
@@ -491,12 +491,12 @@ std::unique_ptr<Movie> open(int descriptor, Format format)
                                           : readBinkHeader(source, info);
     if (!read) {
         host::report("movie", "not a %s movie at offset %lld", format == Format::Smacker ? "Smacker" : "Bink",
-                  static_cast<long long>(source.base));
+                  static_cast<i64>(source.base));
         return nullptr;
     }
     auto movie = std::make_unique<FfmpegMovie>(source, format, info);
     if (!movie->start()) {
-        host::report("movie", "FFmpeg cannot open the movie at offset %lld", static_cast<long long>(source.base));
+        host::report("movie", "FFmpeg cannot open the movie at offset %lld", static_cast<i64>(source.base));
         return nullptr;
     }
     return movie;

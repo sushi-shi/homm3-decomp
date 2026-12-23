@@ -10,7 +10,7 @@
 
 namespace platform {
 
-void showNotice(WindowHandle, const char* text, const char* caption, unsigned)
+void showNotice(WindowHandle, const char* text, const char* caption, u32)
 {
     host::log("%s: %s", caption, text);
     // A player would have to click it away before the game goes on.

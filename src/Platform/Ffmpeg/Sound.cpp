@@ -31,7 +31,7 @@ SoundPointer decodeFile(const char* hostPath)
     // The MP3 demuxer knows its stream only after reading some of it.
     avformat_find_stream_info(format, nullptr);
     AVFrame* frame = av_frame_alloc();
-    int index = av_find_best_stream(format, AVMEDIA_TYPE_AUDIO, -1, -1, nullptr, 0);
+    i32 index = av_find_best_stream(format, AVMEDIA_TYPE_AUDIO, -1, -1, nullptr, 0);
     const AVCodec* decoder = index >= 0
         ? avcodec_find_decoder(format->streams[index]->codecpar->codec_id) : nullptr;
     if (decoder) {
@@ -42,7 +42,7 @@ SoundPointer decodeFile(const char* hostPath)
         sound = std::make_shared<Sound>();
     bool draining = false;
     while (sound) {
-        int received = avcodec_receive_frame(codec, frame);
+        i32 received = avcodec_receive_frame(codec, frame);
         if (received == 0) {
             // The decoder knows the format from the first frame on.
             if (!resampler) {
@@ -62,7 +62,7 @@ SoundPointer decodeFile(const char* hostPath)
             std::size_t at = sound->samples.size();
             sound->samples.resize(at + static_cast<std::size_t>(frame->nb_samples) * sound->channels);
             std::uint8_t* out = reinterpret_cast<std::uint8_t*>(&sound->samples[at]);
-            int converted = swr_convert(resampler, &out, frame->nb_samples,
+            i32 converted = swr_convert(resampler, &out, frame->nb_samples,
                                         const_cast<const std::uint8_t**>(frame->extended_data),
                                         frame->nb_samples);
             sound->samples.resize(at + static_cast<std::size_t>(std::max(converted, 0)) * sound->channels);
@@ -100,7 +100,7 @@ namespace {
 // out of the last one's count.
 struct Packet {
     std::size_t offset;
-    int size;
+    i32 size;
     std::size_t first;
     std::size_t skipped;
     std::size_t count;
@@ -114,8 +114,8 @@ class Mp3 final : public Encoded, public std::enable_shared_from_this<Mp3> {
 public:
     std::vector<std::uint8_t> bytes;
     std::vector<Packet> packets;
-    int channels = 2;
-    int rate = 44100;
+    i32 channels = 2;
+    i32 rate = 44100;
 
     std::size_t frames() const override
     {
@@ -188,11 +188,11 @@ private:
             return;
         std::size_t got = static_cast<std::size_t>(m_frame->nb_samples);
         for (std::size_t channel = 0; channel < channels; ++channel) {
-            int from = std::min<int>(static_cast<int>(channel), m_frame->ch_layout.nb_channels - 1);
+            i32 from = std::min<i32>(static_cast<i32>(channel), m_frame->ch_layout.nb_channels - 1);
             const float* samples = reinterpret_cast<const float*>(m_frame->extended_data[from]);
             for (std::size_t i = 0; i < m_count && packet.skipped + i < got; ++i)
                 m_samples[i * channels + channel] = static_cast<std::int16_t>(
-                    std::clamp<long>(std::lrintf(samples[packet.skipped + i] * 32768.0f), -32768, 32767));
+                    std::clamp<i32>(std::lrintf(samples[packet.skipped + i] * 32768.0f), -32768, 32767));
         }
     }
 
@@ -219,7 +219,7 @@ bool readWhole(const char* path, std::vector<std::uint8_t>& bytes, std::size_t& 
     if (!file)
         return false;
     std::fseek(file, 0, SEEK_END);
-    long length = std::ftell(file);
+    i32 length = std::ftell(file);
     std::rewind(file);
     size = length > 0 ? static_cast<std::size_t>(length) : 0;
     // The decoder may read a little past its packet.
@@ -235,7 +235,7 @@ struct MemoryFile {
     std::int64_t position;
 };
 
-int readMemory(void* opaque, std::uint8_t* buffer, int count)
+i32 readMemory(void* opaque, std::uint8_t* buffer, i32 count)
 {
     MemoryFile& file = *static_cast<MemoryFile*>(opaque);
     std::int64_t left = std::min<std::int64_t>(count, file.size - file.position);
@@ -243,10 +243,10 @@ int readMemory(void* opaque, std::uint8_t* buffer, int count)
         return AVERROR_EOF;
     std::memcpy(buffer, file.bytes + file.position, static_cast<std::size_t>(left));
     file.position += left;
-    return static_cast<int>(left);
+    return static_cast<i32>(left);
 }
 
-std::int64_t seekMemory(void* opaque, std::int64_t offset, int whence)
+std::int64_t seekMemory(void* opaque, std::int64_t offset, i32 whence)
 {
     MemoryFile& file = *static_cast<MemoryFile*>(opaque);
     whence &= ~AVSEEK_FORCE;
@@ -260,8 +260,8 @@ std::int64_t seekMemory(void* opaque, std::int64_t offset, int whence)
 void findPackets(Mp3& mp3, std::size_t size)
 {
     MemoryFile file = { mp3.bytes.data(), static_cast<std::int64_t>(size), 0 };
-    const int bufferSize = 65536;
-    AVIOContext* io = avio_alloc_context(static_cast<unsigned char*>(av_malloc(bufferSize)),
+    const i32 bufferSize = 65536;
+    AVIOContext* io = avio_alloc_context(static_cast<u8*>(av_malloc(bufferSize)),
                                          bufferSize, 0, &file, readMemory, nullptr, seekMemory);
     AVFormatContext* format = avformat_alloc_context();
     format->pb = io;
@@ -274,8 +274,8 @@ void findPackets(Mp3& mp3, std::size_t size)
             // Byte 1 has the MPEG version and the layer, byte 2 the rate,
             // byte 3 the channels.
             const std::uint8_t* header = &mp3.bytes[offset];
-            static const int kRates[4] = { 44100, 48000, 32000, 44100 };
-            int version = (header[1] >> 3) & 3;  // 3: MPEG 1, 2: MPEG 2, 0: MPEG 2.5
+            static const i32 kRates[4] = { 44100, 48000, 32000, 44100 };
+            i32 version = (header[1] >> 3) & 3;  // 3: MPEG 1, 2: MPEG 2, 0: MPEG 2.5
             if (mp3.packets.empty()) {
                 mp3.rate = kRates[(header[2] >> 2) & 3] >> (version == 3 ? 0 : version == 2 ? 1 : 2);
                 mp3.channels = (header[3] >> 6) == 3 ? 1 : 2;
@@ -285,7 +285,7 @@ void findPackets(Mp3& mp3, std::size_t size)
             std::size_t sideSize = 0;
             const std::uint8_t* side = av_packet_get_side_data(packet, AV_PKT_DATA_SKIP_SAMPLES, &sideSize);
             if (side && sideSize >= 8) {
-                auto little = [&](int at) {
+                auto little = [&](i32 at) {
                     return static_cast<std::size_t>(side[at] | side[at + 1] << 8 | side[at + 2] << 16);
                 };
                 entry.skipped = std::min(little(0), entry.count);

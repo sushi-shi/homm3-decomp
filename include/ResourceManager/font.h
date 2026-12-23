@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "charset.h"
 #include "palette.h"
 #include "resource.h"
@@ -25,25 +26,25 @@ public:
         //     ^             ^
         //     pen           next pen
         struct myABC {
-            int abcA;
-            unsigned int abcB;
-            int abcC;
+            i32 abcA;
+            u32 abcB;
+            i32 abcC;
         };
 
-        unsigned char first;
-        unsigned char last;
-        unsigned char depth;
+        u8 first;
+        u8 last;
+        u8 depth;
         char xspace;
         char yspace;
         // Glyph row count (DrawCharacter's outer loop bound).
-        unsigned char height;
+        u8 height;
         // Signed vertical adjustment applied before clipping.
         char baseyoffset;
         char pad;
-        unsigned long numpal;
-        unsigned short* pal[MAXFONTPAL];
+        u32 numpal;
+        u16* pal[MAXFONTPAL];
         myABC abc[GLYPH_COUNT];
-        unsigned long Offset[GLYPH_COUNT];
+        u32 Offset[GLYPH_COUNT];
     };
     // Zero leaves the destination alone. Any nonzero value other than
     // solid selects the shadow color.
@@ -86,74 +87,74 @@ public:
 
 private:
     TPalette16 Palette;
-    unsigned char* Data;
-    int m_dataSize;  // Glyph data in bytes, excluding the file header.
+    u8* Data;
+    i32 m_dataSize;  // Glyph data in bytes, excluding the file header.
 
 public:
     font();
-    font(const char* name, const TFontSpec& fontspec, int dsize,
-         unsigned char* d);
+    font(const char* name, const TFontSpec& fontspec, i32 dsize,
+         u8* d);
     virtual ~font();
-    virtual int get_memory_usage() const;
+    virtual i32 get_memory_usage() const;
     void SetPalette(const TPalette16& new_palette);
     // Exchange glyphs with another font, as a language switch does. The
     // palette stays: every font takes the game's.
     void swap_content(font& other);
-    void DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const;
-    void DrawString(const char* text, Bitmap16Bit* bitmap, int x, int y, TColor color);
+    void DrawCharacter(i32 c, Bitmap16Bit* bmp, i32 x, i32 y, i32 color) const;
+    void DrawString(const char* text, Bitmap16Bit* bitmap, i32 x, i32 y, TColor color);
     // The cursor is hidden unless the caller supplies a character position.
-    void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x, int y,
-                           int boxWidth, int boxHeight, font::TColor color_scheme,
-                           unsigned justification, int cursorPos = -1);
-    int LineLength(const char* str, int boxWidth) const;
-    int LineWidth(const char* text) const;
-    int LongestLineWidth(const char* str) const;
-    int LongestWrappedLineWidth(const char* str, int boxWidth) const;
-    int longest_word_length(const char* str) const;
-    int GetCharacterWidth(unsigned char currChar) const;
-    long get_string_width(const char* arg) const;
+    void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x, i32 y,
+                           i32 boxWidth, i32 boxHeight, font::TColor color_scheme,
+                           u32 justification, i32 cursorPos = -1);
+    i32 LineLength(const char* str, i32 boxWidth) const;
+    i32 LineWidth(const char* text) const;
+    i32 LongestLineWidth(const char* str) const;
+    i32 LongestWrappedLineWidth(const char* str, i32 boxWidth) const;
+    i32 longest_word_length(const char* str) const;
+    i32 GetCharacterWidth(u8 currChar) const;
+    i32 get_string_width(const char* arg) const;
 
     const TPalette16& GetPalette() const { return Palette; }
 
-    void DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
-                    int clipX, int clipY, int clipWidth, int clipHeight,
+    void DrawCursor(Bitmap16Bit* bitmap, i32 x, i32 y, i32 color,
+                    i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight,
                     bool highlighted);
 
     // One character of a string (charset.h): the offset of its first byte,
     // its code and the distance to the next pen position. Measuring,
     // wrapping and drawing all walk these, never the bytes.
     struct TTextCell {
-        int offset;
-        int code;
-        int width;
+        i32 offset;
+        i32 code;
+        i32 width;
     };
 
 private:
-    void DrawStringExecute(const unsigned char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos, bool highlighted = false);
+    void DrawStringExecute(const u8* text, i32 count, Bitmap16Bit* bitmap, i32 x, i32 y, font::TColor color_scheme, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight, i32 cursorPos, bool highlighted = false);
 
-    void decode(const char* text, int size, std::vector<TTextCell>& cells) const;
-    int fitLine(const std::vector<TTextCell>& cells, int lineStart, int boxWidth, int& width) const;
-    int wrappedWidth(const TTextCell& cell) const;
-    int leftBearing(int code) const;
-    int rightBearing(int code) const;
-    void reportUndecoded(const unsigned char* text, int offset) const;
+    void decode(const char* text, i32 size, std::vector<TTextCell>& cells) const;
+    i32 fitLine(const std::vector<TTextCell>& cells, i32 lineStart, i32 boxWidth, i32& width) const;
+    i32 wrappedWidth(const TTextCell& cell) const;
+    i32 leftBearing(i32 code) const;
+    i32 rightBearing(i32 code) const;
+    void reportUndecoded(const u8* text, i32 offset) const;
 
     // The double-byte glyphs for this font of the character's page, or NULL.
-    const CharacterSet::TSheet* wideSheet(int code) const;
-    void DrawWideCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color, int clipX, int clipY, int clipWidth, int clipHeight) const;
+    const CharacterSet::TSheet* wideSheet(i32 code) const;
+    void DrawWideCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
     // The font that draws a letter of another page, or NULL.
-    const font* foreignFont(int code) const;
-    void DrawForeignCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color, int clipX, int clipY, int clipWidth, int clipHeight) const;
-    int baseline() const;
+    const font* foreignFont(i32 code) const;
+    void DrawForeignCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color, i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight) const;
+    i32 baseline() const;
 
 public:
-    void wrap_text(const char* str, int boxWidth,
+    void wrap_text(const char* str, i32 boxWidth,
                    std::vector<std::string>& result);
 
     // Told each text a field draws and whether part of it did not fit, so
     // that a language pack's text can be checked as it is shown. NULL for nobody.
     typedef void (*TTextWatcher)(const char* text, bool cut, const font& with,
-                                 int boxWidth, int boxHeight);
+                                 i32 boxWidth, i32 boxHeight);
     static void Watch(TTextWatcher watcher) { s_watcher = watcher; }
     // Names a lower font to draw a text in that its field cannot hold in
     // this one, or NULL. It is asked again for that font in turn. A text
@@ -161,7 +162,7 @@ public:
     // NULL in English, where such a text is cut as in the original.
     typedef font* (*TSmallerFont)(const font& wanted);
     // Whether a new line may begin before this byte of a word.
-    typedef bool (*TMayDivide)(const std::string& word, unsigned at);
+    typedef bool (*TMayDivide)(const std::string& word, u32 at);
     static void UseSmaller(TSmallerFont smaller, TMayDivide mayDivide)
     {
         s_smaller = smaller;
@@ -169,31 +170,31 @@ public:
     }
     // Names the font that draws a letter of another code page in the place of
     // this one, or NULL (charset.h).
-    typedef const font* (*TForeignFont)(const font& wanted, int codePage, int letter);
+    typedef const font* (*TForeignFont)(const font& wanted, i32 codePage, i32 letter);
     static void UseForeign(TForeignFont foreign) { s_foreign = foreign; }
     // The first size of this font's face whose line of a text is no wider than
     // width, for a label beside a picture. This font where no size is.
-    font& sizeWithin(const char* str, int width);
+    font& sizeWithin(const char* str, i32 width);
 
 private:
     static TTextWatcher s_watcher;
     static TSmallerFont s_smaller;
     static TMayDivide s_mayDivide;
     static TForeignFont s_foreign;
-    bool holds(const char* str, int boxWidth, int boxHeight) const;
-    int inkBottom(const std::vector<TTextCell>& cells, int begin, int end) const;
-    int closerStep(const char* str, int boxWidth, int boxHeight, int parts, int whole) const;
-    std::string divided(const char* str, int boxWidth) const;
-    static bool drawCloser(font* const fonts[], int count, const char* str, Bitmap16Bit* bitmap,
-                           int x, int y, int boxWidth, int boxHeight, font::TColor color_scheme,
-                           unsigned justification, int parts, int whole);
-    bool drawFitted(const char* str, Bitmap16Bit* bitmap, int x, int y,
-                    int boxWidth, int boxHeight, font::TColor color_scheme,
-                    unsigned justification);
-    bool drawLines(const char* str, Bitmap16Bit* bitmap, int x, int y,
-                   int boxWidth, int boxHeight, font::TColor color_scheme,
-                   unsigned justification, int cursorPos, int step);
-    int GetColor(font::TColor color_scheme, bool highlighted);
+    bool holds(const char* str, i32 boxWidth, i32 boxHeight) const;
+    i32 inkBottom(const std::vector<TTextCell>& cells, i32 begin, i32 end) const;
+    i32 closerStep(const char* str, i32 boxWidth, i32 boxHeight, i32 parts, i32 whole) const;
+    std::string divided(const char* str, i32 boxWidth) const;
+    static bool drawCloser(font* const fonts[], i32 count, const char* str, Bitmap16Bit* bitmap,
+                           i32 x, i32 y, i32 boxWidth, i32 boxHeight, font::TColor color_scheme,
+                           u32 justification, i32 parts, i32 whole);
+    bool drawFitted(const char* str, Bitmap16Bit* bitmap, i32 x, i32 y,
+                    i32 boxWidth, i32 boxHeight, font::TColor color_scheme,
+                    u32 justification);
+    bool drawLines(const char* str, Bitmap16Bit* bitmap, i32 x, i32 y,
+                   i32 boxWidth, i32 boxHeight, font::TColor color_scheme,
+                   u32 justification, i32 cursorPos, i32 step);
+    i32 GetColor(font::TColor color_scheme, bool highlighted);
 };
 
 extern font* smallFont;

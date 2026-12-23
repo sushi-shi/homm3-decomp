@@ -58,9 +58,9 @@ void TGarrisonPropsDlg::OnDestroy()
     CDialog::OnDestroy();
 }
 
-int TGarrisonPropsDlg::DoModal()
+i32 TGarrisonPropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK && _m_bModified) {
         _m_pGarrison->setOwner(TPlayer(_m_owner - 1));
         _m_pGarrison->setArmy(_m_pArmyDlg->getArmy());

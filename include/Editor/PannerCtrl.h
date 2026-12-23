@@ -10,11 +10,13 @@
 #ifndef HOMM3_EDITOR_PANNERCTRL_H
 #define HOMM3_EDITOR_PANNERCTRL_H
 
+#include "fixed_ints.h"
+
 class TPannerCtrlClient {
 public:
     virtual bool canPanHorizontally() = 0;
     virtual bool canPanVertically() = 0;
-    virtual void pan(int dx, int dy) = 0;
+    virtual void pan(i32 dx, i32 dy) = 0;
 };
 
 class TPannerCtrl : public CWnd {
@@ -58,9 +60,9 @@ private:
     // One axis's scrolling: the cursor's distance past the bitmap, the
     // milliseconds per scrolled step and those left until the next step.
     struct TRate {
-        int m_offset;
-        unsigned int m_interval;
-        unsigned int m_remaining;
+        i32 m_offset;
+        u32 m_interval;
+        u32 m_remaining;
     };
 
     void _draw(CDC* pDC);

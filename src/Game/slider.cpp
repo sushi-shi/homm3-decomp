@@ -14,7 +14,7 @@
 #include "winmgr.h"
 
 // Save the mouse modifiers on press and restore them on release.
-static int iLeftRightSave;
+static i32 iLeftRightSave;
 
 slider::slider() : widget(0, 0, 0, 0, 0, 0)
 {
@@ -55,8 +55,8 @@ void slider::initialize(const char* resource_name)
     currentState = 0;
 }
 
-slider::slider(int x, int y, int w, int h, int id, int num,
-               TSliderFunction func, EGraphics graphics, int page,
+slider::slider(i32 x, i32 y, i32 w, i32 h, i32 id, i32 num,
+               TSliderFunction func, EGraphics graphics, i32 page,
                bool hotKey)
     : widget(x, y, w, h, id, 1)
 {
@@ -83,7 +83,7 @@ slider::~slider()
     ResourceManager::Dispose(sliderSprite);
 }
 
-void slider::SetState(int state)
+void slider::SetState(i32 state)
 {
     if (state < 0)
         state = 0;
@@ -103,7 +103,7 @@ void slider::on_state_change()
 {
 }
 
-void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
+void slider::KeyAccel(i32 x1, i32 x2, i32 x3, i32 x4, i32 key)
 {
     status |= WIDGET_SELECTED;
     sliderSprite->DrawInterface(
@@ -174,9 +174,9 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
 
 // Dragging tolerates movement just outside the track, up to 39 pixels
 // perpendicular to the scrolling direction.
-int slider::Main(message& msg)
+i32 slider::Main(message& msg)
 {
-    const int dragMargin = 40;
+    const i32 dragMargin = 40;
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)
         && GameTime::ElapsedSince(glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT]) > 0)
         return Deselect(msg);
@@ -322,12 +322,12 @@ passOn:
     return widget::Main(msg);
 }
 
-int slider::Select(message& msg, bool dragging)
+i32 slider::Select(message& msg, bool dragging)
 {
     status |= WIDGET_SELECTED;
 
     if (width > height) {
-        int click = clickX - x;
+        i32 click = clickX - x;
         if (click >= knob_start && click < length - knob_start) {
             if (pageSize > 0 && !dragging) {
                 // Horizontal paging assumes a standard frame. Vertical
@@ -343,7 +343,7 @@ int slider::Select(message& msg, bool dragging)
             }
         }
     } else {
-        int click = clickY - y;
+        i32 click = clickY - y;
         if (click >= knob_start && click < length - knob_start) {
             if (pageSize > 0 && !dragging) {
                 if (click < knobPos)
@@ -377,7 +377,7 @@ int slider::Select(message& msg, bool dragging)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-int slider::Deselect(message& msg)
+i32 slider::Deselect(message& msg)
 {
     if (!(status & WIDGET_SELECTED))
         return 0;
@@ -425,11 +425,11 @@ int slider::Deselect(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-int slider::GetRealWidth() const { return sliderSprite->GetWidth(); }
+i32 slider::GetRealWidth() const { return sliderSprite->GetWidth(); }
 
-int slider::GetRealHeight() const { return sliderSprite->GetHeight(); }
+i32 slider::GetRealHeight() const { return sliderSprite->GetHeight(); }
 
-void slider::zBufferDraw(unsigned short* zBuffer, int id) const
+void slider::zBufferDraw(u16* zBuffer, i32 id) const
 {
 }
 
@@ -521,7 +521,7 @@ void slider::Draw() const
 }
 
 // Center the knob under the pointer and snap to the nearest state.
-void slider::SetKnob(int inX)
+void slider::SetKnob(i32 inX)
 {
     if (width > height)
         inX = inX - x - knob_start - knob_start / 2;
@@ -539,7 +539,7 @@ void slider::SetKnob(int inX)
         knobPos = knob_start;
 }
 
-void slider::UpdateResolution(int num)
+void slider::UpdateResolution(i32 num)
 {
     if (num == numStates)
         return;
@@ -550,7 +550,7 @@ void slider::UpdateResolution(int num)
     SetState(currentState);
 }
 
-void slider::SetResolution(int num)
+void slider::SetResolution(i32 num)
 {
     knobPos = knob_start;
     oldState = 0;

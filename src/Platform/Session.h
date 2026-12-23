@@ -21,10 +21,12 @@
 
 #include <string>
 
+#include "fixed_ints.h"
+
 namespace platform::session {
 
 // How many sessions the player's folder keeps, the new one included.
-const int kKeptSessions = 5;
+const i32 kKeptSessions = 5;
 
 // Opens a new session folder in the player's folder, removes the oldest
 // beyond kKeptSessions and installs the crash handler. Gives the path of

@@ -4,6 +4,8 @@
 
 #include <string>
 
+#include "fixed_ints.h"
+
 // What a text of a map is: the last part of its code (docs/map-texts.md).
 enum EMapText {
     MAP_TEXT_UNKNOWN,
@@ -28,19 +30,19 @@ enum EMapText {
 };
 
 // A map's header keeps this many bytes of its name and description.
-const unsigned kKeptMapName = 59;
-const unsigned kKeptMapDescription = 299;
+const u32 kKeptMapName = 59;
+const u32 kKeptMapDescription = 299;
 
 // The map that a text is from: a file of the maps folder or, for a campaign,
 // also of the bitmap archives. Without a file the map is not known.
 struct TMapOfText {
     std::string folder;
     std::string file;
-    int scenario;       // of a campaign, from 1; 0 for the campaign's own text
+    i32 scenario;       // of a campaign, from 1; 0 for the campaign's own text
                         // and for a map
 
     TMapOfText() : scenario(0) {}
-    TMapOfText(const std::string& in, const std::string& name, int which = 0)
+    TMapOfText(const std::string& in, const std::string& name, i32 which = 0)
         : folder(in), file(name), scenario(which) {}
 };
 
@@ -78,12 +80,12 @@ enum EMapCodePage {
     MAP_CODE_PAGE_DETECTED,
     MAP_CODE_PAGE_UNKNOWN       // taken as the selected language's
 };
-int CodePageOf(const TMapOfText& from, EMapCodePage& source);
+i32 CodePageOf(const TMapOfText& from, EMapCodePage& source);
 // The player's choice for a map that names none, which the game remembers: the
 // known pages one after the other, then back to what the game finds.
 void ChooseNextCodePage(const TMapOfText& from);
 // A page with some of its letters, which need no translation.
-std::string LettersOf(int codePage);
+std::string LettersOf(i32 codePage);
 
 // The files of the maps folder may have changed: read them again when asked.
 void MapsMayHaveChanged();

@@ -1,6 +1,8 @@
 #ifndef HOMM3_PLATFORM_KEYBOARD_H
 #define HOMM3_PLATFORM_KEYBOARD_H
 
+#include "fixed_ints.h"
+
 // The character a key types in the player's own keyboard layout. Off
 // Windows a key message carries it, in Unicode, above the virtual key of
 // its wParam:
@@ -14,7 +16,7 @@ namespace platform {
 
 #ifndef _WIN32
 
-inline unsigned typedCharacter(unsigned wParam)
+inline u32 typedCharacter(u32 wParam)
 {
     return wParam >> 8;
 }
@@ -23,14 +25,14 @@ inline unsigned typedCharacter(unsigned wParam)
 // its bytes, 0 when the page does not have it. This is the one place where
 // typed text leaves Unicode: 1250, 1251 and 1252 take one byte, and a
 // double-byte page belongs here too.
-const int kCharacterBytes = 2;
-int encodeCharacter(unsigned character, int codePage, char bytes[kCharacterBytes]);
+const i32 kCharacterBytes = 2;
+i32 encodeCharacter(u32 character, i32 codePage, char bytes[kCharacterBytes]);
 
 // The characters of a double-byte page come with its language pack: the
 // game names the function that gives a character's code, lead byte * 256 +
 // trail byte or 0, for the page that is selected. NULL for none.
-typedef int (*DoubleByteEncoder)(unsigned character);
-void useDoubleBytePage(int codePage, DoubleByteEncoder encoder);
+typedef i32 (*DoubleByteEncoder)(u32 character);
+void useDoubleBytePage(i32 codePage, DoubleByteEncoder encoder);
 
 #endif
 

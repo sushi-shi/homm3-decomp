@@ -70,7 +70,7 @@ Match findEntry(const std::string& directory, const std::string& name, std::stri
     DIR* listing = opendir(directory.empty() ? "." : directory.c_str());
     if (!listing)
         return Match::Missing;
-    int matches = 0;
+    i32 matches = 0;
     std::string match;
     while (const dirent* item = readdir(listing)) {
         if (equalIgnoringAsciiCase(name, item->d_name)) {
@@ -144,7 +144,7 @@ std::string withSlashes(const char* gamePath)
 {
     std::string path(gamePath);
     for (std::string::size_type i = 0; i < path.size(); ++i) {
-        if (path[i] == '\\' && (i == 0 || static_cast<unsigned char>(path[i - 1]) <= 0x80))
+        if (path[i] == '\\' && (i == 0 || static_cast<u8>(path[i - 1]) <= 0x80))
             path[i] = '/';
     }
     return path;
@@ -444,7 +444,7 @@ gzFile platform::openGzFile(const char* path, const char* mode)
     FILE* file = openFile(path, mode);
     if (!file)
         return nullptr;
-    int descriptor = dup(fileno(file));
+    i32 descriptor = dup(fileno(file));
     fclose(file);
     if (descriptor < 0)
         return nullptr;

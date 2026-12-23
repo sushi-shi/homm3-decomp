@@ -6,6 +6,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "herospec.h"
@@ -27,8 +28,8 @@ public:
 
     TPrimarySkillBonuses() : _m_bonuses(0) {}
 
-    unsigned int get(TPrimarySkill primarySkill) const;
-    void set(TPrimarySkill primarySkill, unsigned int newBonus);
+    u32 get(TPrimarySkill primarySkill) const;
+    void set(TPrimarySkill primarySkill, u32 newBonus);
 
     friend bool operator==(const TPrimarySkillBonuses& lhs, const TPrimarySkillBonuses& rhs)
     {
@@ -40,7 +41,7 @@ public:
     }
 
 private:
-    TArray<unsigned int, kNumPrimarySkills> _m_bonuses;
+    TArray<u32, kNumPrimarySkills> _m_bonuses;
 };
 
 TRawOStream& operator<<(TRawOStream& stream, const TPrimarySkillBonuses& bonuses);
@@ -86,10 +87,10 @@ public:
 
         TContents();
 
-        void setExperienceBonus(int newExperienceBonus);
-        void setManaBonus(int newManaBonus);
-        void setMoraleBonus(int newMoraleBonus);
-        void setLuckBonus(int newLuckBonus);
+        void setExperienceBonus(i32 newExperienceBonus);
+        void setManaBonus(i32 newManaBonus);
+        void setMoraleBonus(i32 newMoraleBonus);
+        void setLuckBonus(i32 newLuckBonus);
         void setResourceQuantities(const TResourceQuantities& newQuantities) { _m_resourceQuantities = newQuantities; }
         void setPrimarySkillBonuses(const TPrimarySkillBonuses& newBonuses) { _m_primarySkillBonuses = newBonuses; }
         void setSecondarySkills(const std::vector<TSecondarySkillRecord>& aNewSecondarySkill);
@@ -97,10 +98,10 @@ public:
         void setSpells(const std::vector<SpellID>& aNewSpell);
         void setCreatureStacks(const std::vector<TCreatureStack>& aNewCreatureStack);
 
-        int getExperienceBonus() const { return _m_experienceBonus; }
-        int getManaBonus() const { return _m_manaBonus; }
-        int getMoraleBonus() const { return _m_moraleBonus; }
-        int getLuckBonus() const { return _m_luckBonus; }
+        i32 getExperienceBonus() const { return _m_experienceBonus; }
+        i32 getManaBonus() const { return _m_manaBonus; }
+        i32 getMoraleBonus() const { return _m_moraleBonus; }
+        i32 getLuckBonus() const { return _m_luckBonus; }
         const TResourceQuantities& getResourceQuantities() const { return _m_resourceQuantities; }
         const TPrimarySkillBonuses& getPrimarySkillBonuses() const { return _m_primarySkillBonuses; }
         const std::vector<TSecondarySkillRecord>& getSecondarySkills() const { return _m_aSecondarySkill; }
@@ -111,10 +112,10 @@ public:
         bool isCustomized() const;
 
     private:
-        int _m_experienceBonus;
-        int _m_manaBonus;
-        int _m_moraleBonus;
-        int _m_luckBonus;
+        i32 _m_experienceBonus;
+        i32 _m_manaBonus;
+        i32 _m_moraleBonus;
+        i32 _m_luckBonus;
         TResourceQuantities _m_resourceQuantities;
         TPrimarySkillBonuses _m_primarySkillBonuses;
         std::vector<TSecondarySkillRecord> _m_aSecondarySkill;
@@ -124,9 +125,9 @@ public:
     };
 
     TBlackBox(const TObjectType& objType);
-    TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TBlackBox(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
 
     TContents* getPContents() { return _m_pContents.get(); }
     const TContents* getPContents() const { return _m_pContents.get(); }

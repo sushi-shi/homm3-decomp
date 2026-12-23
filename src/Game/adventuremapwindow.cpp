@@ -55,16 +55,16 @@ enum ELocatorLayout {
 // GoSolo remembers the local player's position while the computer plays.
 bool gbGoSoloTest = false;
 bool gbGoSolo = false;
-int giSoloPos = 0;
+i32 giSoloPos = 0;
 
 // Cheat codes use the second alphabet for ROT13.
 const char* TCheatCode::a = "abcdefghijklmnopqrstuvwxyz";
 const char* TCheatCode::b = "nopqrstuvwxyzabcdefghijklm";
 
-int TAdventureMapWindow::Open(int zOrder, bool update)
+i32 TAdventureMapWindow::Open(i32 zOrder, bool update)
 {
     // Windows adds a mouse enclosure for force feedback.
-    int result = heroWindow::Open(zOrder, update);
+    i32 result = heroWindow::Open(zOrder, update);
     if (result == 0) {
         RECT area;
         area.left = 0;
@@ -115,7 +115,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     static const char zionCode[] = "ajpmvba";
     static const char phisherPriceCode[] = "ajpcuvfurecevpr";
     hero* currentHero = gpGame->GetCurrHero();
-    int i;
+    i32 i;
     bool cheatUsed = false;
     TCheatCode code(chatString.c_str());
 
@@ -150,7 +150,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(neoCode)
                && currentHero) {
         cheatUsed = true;
-        int increment = currentHero->GetExperienceIncrement();
+        i32 increment = currentHero->GetExperienceIncrement();
         currentHero->GiveExperience(increment);
     } else if (code.compare(followTheWhiteRabbitCode)
                && currentHero) {
@@ -174,14 +174,14 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->ViewPuzzle();
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
-        for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
+        for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++)
             gpGame->SetVisibility(0, 0, level, giCurPlayer, CHEAT_VISIBILITY_RADIUS, false);
         if (currentHero)
             gpAdvManager->Reseed();
         gpAdvManager->RedrawAdvScreen();
     } else if (code.compare(ignoranceIsBlissCode)) {
         cheatUsed = true;
-        for (int level = 0; level < gpGame->GetNumMapLevels(); level++)
+        for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++)
             gpGame->ResetVisibility(0, 0, level, NO_PLAYER,
                                     CHEAT_VISIBILITY_RADIUS);
         gpGame->ResetAllPlayerVisibility();
@@ -238,11 +238,11 @@ static void CheckAdvCheatCode(std::string& chatString)
 class CAdventurMapChatEdit : public CGameChatEdit {
 public:
     CAdventurMapChatEdit(
-        int textWidgetX, int textWidgetY, int textWidgetWidth,
-        int textWidgetHeight, int textStringSize, const char* textString,
-        const char* textFontName, int colorIndex, font::EJustify justification,
-        const char* backgroundIconName, int backgroundFrame, int textWidgetId,
-        int textWidgetStyle, int iReadType, int textInsetX, int textInsetY)
+        i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth,
+        i32 textWidgetHeight, i32 textStringSize, const char* textString,
+        const char* textFontName, i32 colorIndex, font::EJustify justification,
+        const char* backgroundIconName, i32 backgroundFrame, i32 textWidgetId,
+        i32 textWidgetStyle, i32 iReadType, i32 textInsetX, i32 textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth,
                         textWidgetHeight, textStringSize, textString,
                         textFontName, colorIndex, justification,
@@ -252,7 +252,7 @@ public:
     }
 
     // "gosolo" enables automatic combat and saves the local player's position.
-    virtual void SendChat(const char* sChat, int toWho)
+    virtual void SendChat(const char* sChat, i32 toWho)
     {
         std::string chatString = sChat;
 
@@ -369,13 +369,13 @@ TAdventureMapWindow::TAdventureMapWindow()
         "iam013.def"));
 
     // Portraits and selection markers share the same button positions.
-    int buttonWidth;
-    int buttonHeight;
-    int rowHeight;
-    int i;
-    int buttonX;
-    int buttonY;
-    int widgetId;
+    i32 buttonWidth;
+    i32 buttonHeight;
+    i32 rowHeight;
+    i32 i;
+    i32 buttonX;
+    i32 buttonY;
+    i32 widgetId;
     // Never read.
     // This string lives through widget creation but stays empty.
     std::string unusedText;
@@ -520,7 +520,7 @@ void TAdventureMapWindow::set_bottom_view(type_bottom_view_window* new_view)
 
 // A portrait and its highlight open the same quick view. The movement
 // and mana bars share the hero's rollover and help, but open no preview.
-static int heroPortraitSlot(int id)
+static i32 heroPortraitSlot(i32 id)
 {
     typedef TAdventureMapWindow Window;
     if (id >= Window::HERO_0_ID && id <= Window::HERO_4_ID)
@@ -530,7 +530,7 @@ static int heroPortraitSlot(int id)
     return -1;
 }
 
-static int heroRolloverSlot(int id)
+static i32 heroRolloverSlot(i32 id)
 {
     typedef TAdventureMapWindow Window;
     if (id >= Window::HERO_MOVEMENT_0_ID && id <= Window::HERO_MOVEMENT_4_ID)
@@ -540,7 +540,7 @@ static int heroRolloverSlot(int id)
     return heroPortraitSlot(id);
 }
 
-int TAdventureMapWindow::convertID2HelpID(int id) const
+i32 TAdventureMapWindow::convertID2HelpID(i32 id) const
 {
     if (heroRolloverSlot(id) >= 0)
         return HELP_HERO;
@@ -614,7 +614,7 @@ int TAdventureMapWindow::convertID2HelpID(int id) const
 bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
 {
     playerData* player = gpGame->GetLocalPlayer();
-    const int heroSlot = heroPortraitSlot(msg.codeY);
+    const i32 heroSlot = heroPortraitSlot(msg.codeY);
     if (heroSlot >= 0 || (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_4_ID)) {
         widget* portrait = GetWidget(msg.codeY);
         if (!portrait)
@@ -622,8 +622,8 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         if (heroSlot >= 0 && topHero + heroSlot >= player->numHeroes)
             return false;
 
-        const int centerX = SELECTION_PANEL_LEFT - QUICK_VIEW_WIDTH / 2;
-        const int centerY = portrait->y + portrait->height / 2;
+        const i32 centerX = SELECTION_PANEL_LEFT - QUICK_VIEW_WIDTH / 2;
+        const i32 centerY = portrait->y + portrait->height / 2;
         if (heroSlot >= 0)
             gpAdvManager->HeroQuickView(player->heroes[topHero + heroSlot], centerX, centerY, false);
         else
@@ -632,35 +632,35 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         return true;
     }
 
-    int helpID = convertID2HelpID(msg.codeY);
+    i32 helpID = convertID2HelpID(msg.codeY);
     if (helpID < 0)
         return false;
 
-    int width;
-    int height;
+    i32 width;
+    i32 height;
     const char* text = gAdventureWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    int dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
-    int dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
+    i32 dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
+    i32 dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
     NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
     return true;
 }
 
-bool TAdventureMapWindow::ProcessHover(int hx, int hy)
+bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
 
     playerData* player = gpGame->GetLocalPlayer();
     if (chatEdit->focus)
         return true;
 
-    const int hoverID = findWidget(hx, hy);
+    const i32 hoverID = findWidget(hx, hy);
     if (hoverID == lastIMHoverID)
         return true;
     lastIMHoverID = hoverID;
 
     const char* rolloverText = "";
-    const int heroSlot = heroRolloverSlot(hoverID);
+    const i32 heroSlot = heroRolloverSlot(hoverID);
     if (hoverID == NO_WIDGET_ID) {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     } else if (heroSlot >= 0) {
@@ -672,7 +672,7 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
             rolloverText = gText;
         }
     } else if (hoverID >= TOWN_0_ID && hoverID <= TOWN_4_ID) {
-        int townID = player->towns[topTown + hoverID - TOWN_0_ID];
+        i32 townID = player->towns[topTown + hoverID - TOWN_0_ID];
         if (townID != NO_TOWN_ID) {
             const town* mapTown = gpGame->GetTown(townID);
             sprintf(gText, "%s, %s", mapTown->get_name(), mapTown->GetTypeName());
@@ -680,13 +680,13 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
         }
     } else if (hoverID < TResourceDisplay::WOOD_ID || hoverID > TResourceDisplay::GOLD_ICON_ID) {
         // Resource totals, date and icons have right-click help only.
-        int helpID = convertID2HelpID(hoverID);
+        i32 helpID = convertID2HelpID(hoverID);
         if (helpID >= 0)
             rolloverText = gAdventureWindowHelp[helpID].Rollover;
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-        ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
+        ROLLOVER_ID, reinterpret_cast<i32>(rolloverText));
     DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
     gpWindowManager->UpdateScreen(RolloverWidget->x + x,
         RolloverWidget->y + y, RolloverWidget->width,
@@ -720,7 +720,7 @@ void TAdventureMapWindow::DoTownKnob(bool up)
     UpdateTownLocators();
 }
 
-void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
+void TAdventureMapWindow::UpdateHeroLocators(i32 top, bool drawWin,
                                              bool update)
 {
     playerData* player = gpGame->GetLocalPlayer();
@@ -735,7 +735,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
         topHero = top;
     }
 
-    int i;
+    i32 i;
     for (i = 0; i < NUM_HERO_BUTTONS; i++)
         UpdateHeroLocator(i, false, false);
 
@@ -752,7 +752,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
     if (drawWin) {
         DrawWindow(false);
 
-        for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
+        for (i32 slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
             THeroID heroId = player->heroes[topHero + slot];
             if (heroId != eHeroNone && !gbAllBlack
                 && heroId == player->currHero) {
@@ -768,7 +768,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
         gpWindowManager->UpdateScreen();
 }
 
-void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
+void TAdventureMapWindow::UpdateTownLocators(i32 top, bool drawWin,
                                              bool update)
 {
     playerData* player = gpGame->GetLocalPlayer();
@@ -783,7 +783,7 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
         topTown = top;
     }
 
-    int i;
+    i32 i;
     for (i = 0; i < NUM_TOWN_BUTTONS; i++)
         UpdateTownLocator(i, false, false);
 
@@ -800,8 +800,8 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
     if (drawWin) {
         DrawWindow(false);
 
-        for (int slot = 0; slot < NUM_TOWN_BUTTONS; slot++) {
-            int townId = player->towns[topTown + slot];
+        for (i32 slot = 0; slot < NUM_TOWN_BUTTONS; slot++) {
+            i32 townId = player->towns[topTown + slot];
             if (townId != NO_TOWN_ID && !gbAllBlack
                 && townId == player->currTown) {
                 BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -816,7 +816,7 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
         gpWindowManager->UpdateScreen();
 }
 
-void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
+void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
                                             bool update)
 {
     playerData* player = gpGame->GetLocalPlayer();
@@ -824,7 +824,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     if (which < 0) {
         const THeroID currentHero = player->currHero;
         if (currentHero != eHeroNone) {
-            for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
+            for (i32 slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
                 if (currentHero == player->heroes[topHero + slot]) {
                     which = slot;
                     break;
@@ -888,11 +888,11 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     }
 }
 
-void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
+void TAdventureMapWindow::UpdateTownLocator(i32 which, bool drawWinSect,
                                             bool update)
 {
     playerData* player = gpGame->GetLocalPlayer();
-    int townId = player->towns[topTown + which];
+    i32 townId = player->towns[topTown + which];
 
     if (which >= player->numTowns || gbAllBlack) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -923,9 +923,9 @@ void TAdventureMapWindow::HighlightLocators(bool update)
 {
     playerData* player = gpGame->GetLocalPlayer();
 
-    int i;
+    i32 i;
     for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
-        int townId = player->towns[topTown + i];
+        i32 townId = player->towns[topTown + i];
         if (townId != NO_TOWN_ID && !gbAllBlack
             && townId == player->currTown) {
             BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -953,10 +953,10 @@ void TAdventureMapWindow::HighlightLocators(bool update)
 void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 {
     bool enabled = false;
-    int player = gpGame->GetLocalPlayerGamePos();
+    i32 player = gpGame->GetLocalPlayerGamePos();
 
     if (gpGame->player[player].IsLocalHuman()) {
-        unsigned i;
+        u32 i;
         for (i = 0; i < gpGame->worldMap.SeerHutList.size(); i++) {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
             if (hut.has_log_text() && hut.has_quest(player)) {
@@ -1011,15 +1011,15 @@ void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
         CAST_SPELL_ID, widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
 
-bool TAdventureMapWindow::SetElevationToggleImage(int level)
+bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
 {
     static const char* button_sprites[2] = { "iam010.def", "iam003.def" };
 
-    static int current_level = -1;
+    static i32 current_level = -1;
     if (level != current_level) {
         current_level = level;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            ELEVATION_TOGGLE_ID, reinterpret_cast<int>(button_sprites[level]));
+            ELEVATION_TOGGLE_ID, reinterpret_cast<i32>(button_sprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
 #if HOMM3_FIX_DRAWING
@@ -1035,17 +1035,17 @@ bool TAdventureMapWindow::SetElevationToggleImage(int level)
 }
 
 // The Sleep and Wake buttons share a widget. Swap the hotkey with the image.
-void TAdventureMapWindow::SetSleepImage(int image)
+void TAdventureMapWindow::SetSleepImage(i32 image)
 {
     static const char* button_sprites[2] = { "iam005.def", "iam011.def" };
 
-    static const int button_keys[2] = { KEYCODE_Z, KEYCODE_W };
+    static const i32 button_keys[2] = { KEYCODE_Z, KEYCODE_W };
 
-    static int current_image = -1;
+    static i32 current_image = -1;
     if (image != current_image) {
         current_image = image;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            SLEEP_ID, reinterpret_cast<int>(button_sprites[image]));
+            SLEEP_ID, reinterpret_cast<i32>(button_sprites[image]));
         BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->GetLocalPlayerGamePos());
@@ -1090,7 +1090,7 @@ void TAdventureMapWindow::DrawChatText(bool update)
 }
 
 // In Windows this is a file-local helper.
-static void SetAdvWinButtonPalette(int id, int player)
+static void SetAdvWinButtonPalette(i32 id, i32 player)
 {
     widget* w = gpAdvManager->advWindow->GetWidget(id);
     if (w)
@@ -1099,7 +1099,7 @@ static void SetAdvWinButtonPalette(int id, int player)
 
 void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 {
-    int player = gpGame->GetLocalPlayerGamePos();
+    i32 player = gpGame->GetLocalPlayerGamePos();
 
     SetAdvWinButtonPalette(KINGDOM_OVERVIEW_ID, player);
     SetAdvWinButtonPalette(ELEVATION_TOGGLE_ID, player);

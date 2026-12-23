@@ -15,16 +15,16 @@
 #include "Editor/BlackBox.h"
 #include "Editor/RawStream.h"
 
-const unsigned int kNumOldBlackBoxReserved = 3;
+const u32 kNumOldBlackBoxReserved = 3;
 
-void TPrimarySkillBonuses::set(TPrimarySkill primarySkill, unsigned int newBonus)
+void TPrimarySkillBonuses::set(TPrimarySkill primarySkill, u32 newBonus)
 {
     assert(primarySkill >= 0 && primarySkill < kNumPrimarySkills);
     assert(newBonus <= s_kMax);
     _m_bonuses[primarySkill] = newBonus;
 }
 
-unsigned int TPrimarySkillBonuses::get(TPrimarySkill primarySkill) const
+u32 TPrimarySkillBonuses::get(TPrimarySkill primarySkill) const
 {
     assert(primarySkill >= 0 && primarySkill < kNumPrimarySkills);
     return _m_bonuses[primarySkill];
@@ -32,15 +32,15 @@ unsigned int TPrimarySkillBonuses::get(TPrimarySkill primarySkill) const
 
 TRawOStream& operator<<(TRawOStream& stream, const TPrimarySkillBonuses& bonuses)
 {
-    for (unsigned int primarySkill = 0; primarySkill < kNumPrimarySkills; ++primarySkill)
-        stream << static_cast<signed char>(bonuses.get(TPrimarySkill(primarySkill)));
+    for (u32 primarySkill = 0; primarySkill < kNumPrimarySkills; ++primarySkill)
+        stream << static_cast<i8>(bonuses.get(TPrimarySkill(primarySkill)));
     return stream;
 }
 
 TRawIStream& operator>>(TRawIStream& stream, TPrimarySkillBonuses& bonuses)
 {
-    for (unsigned int primarySkill = 0; primarySkill < kNumPrimarySkills; ++primarySkill) {
-        signed char bonus;
+    for (u32 primarySkill = 0; primarySkill < kNumPrimarySkills; ++primarySkill) {
+        i8 bonus;
         stream >> bonus;
         bonuses.set(TPrimarySkill(primarySkill), bonus);
     }
@@ -68,14 +68,14 @@ void TSecondarySkillRecord::setMastery(TSkillMastery newMastery)
 
 TRawOStream& operator<<(TRawOStream& stream, const TSecondarySkillRecord& record)
 {
-    stream << static_cast<signed char>(record.getType()) << static_cast<signed char>(record.getMastery());
+    stream << static_cast<i8>(record.getType()) << static_cast<i8>(record.getMastery());
     return stream;
 }
 
 TRawIStream& operator>>(TRawIStream& stream, TSecondarySkillRecord& record)
 {
-    signed char type;
-    signed char mastery;
+    i8 type;
+    i8 mastery;
     stream >> type >> mastery;
     record = TSecondarySkillRecord(TSecondarySkill(type), TSkillMastery(mastery));
     return stream;
@@ -85,25 +85,25 @@ TBlackBox::TContents::TContents() : _m_experienceBonus(0), _m_manaBonus(0), _m_m
 {
 }
 
-void TBlackBox::TContents::setExperienceBonus(int newExperienceBonus)
+void TBlackBox::TContents::setExperienceBonus(i32 newExperienceBonus)
 {
     assert(newExperienceBonus >= 0 && newExperienceBonus <= s_kMaxExperienceBonus);
     _m_experienceBonus = newExperienceBonus;
 }
 
-void TBlackBox::TContents::setManaBonus(int newManaBonus)
+void TBlackBox::TContents::setManaBonus(i32 newManaBonus)
 {
     assert(newManaBonus >= s_kMinManaBonus && newManaBonus <= s_kMaxManaBonus);
     _m_manaBonus = newManaBonus;
 }
 
-void TBlackBox::TContents::setMoraleBonus(int newMoraleBonus)
+void TBlackBox::TContents::setMoraleBonus(i32 newMoraleBonus)
 {
     assert(newMoraleBonus >= s_kMinMoraleBonus && newMoraleBonus <= s_kMaxMoraleBonus);
     _m_moraleBonus = newMoraleBonus;
 }
 
-void TBlackBox::TContents::setLuckBonus(int newLuckBonus)
+void TBlackBox::TContents::setLuckBonus(i32 newLuckBonus)
 {
     assert(newLuckBonus >= s_kMinLuckBonus && newLuckBonus <= s_kMaxLuckBonus);
     _m_luckBonus = newLuckBonus;
@@ -146,17 +146,17 @@ TBlackBox::TBlackBox(const TObjectType& objType) : TGameObject(objType), TTreasu
 }
 
 // A box as the map file has it.
-TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int version)
+TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TTreasure(objType)
 {
     assert(pIStream != NULL);
     assert(objType.getType() == EVENT || objType.getType() == BLACK_BOX);
     if (version >= MAP_FORMAT_SHARED_EVENT_REWARDS) {
         read(pIStream, version);
-        long experienceBonus;
-        long manaBonus;
-        signed char moraleBonus;
-        signed char luckBonus;
+        i32 experienceBonus;
+        i32 manaBonus;
+        i8 moraleBonus;
+        i8 luckBonus;
         TResourceQuantities resourceQuantities;
         TPrimarySkillBonuses primarySkillBonuses;
         *pIStream >> experienceBonus >> manaBonus >> moraleBonus >> luckBonus >> resourceQuantities
@@ -169,7 +169,7 @@ TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int vers
         getPContents()->setPrimarySkillBonuses(primarySkillBonuses);
 
         std::vector<TSecondarySkillRecord> aSecondarySkill;
-        signed char numSecondarySkills;
+        i8 numSecondarySkills;
         *pIStream >> numSecondarySkills;
         aSecondarySkill.reserve(numSecondarySkills);
         while (numSecondarySkills > 0) {
@@ -181,18 +181,18 @@ TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int vers
         getPContents()->setSecondarySkills(aSecondarySkill);
 
         std::vector<TArtifact> aArtifact;
-        signed char numArtifacts;
+        i8 numArtifacts;
         *pIStream >> numArtifacts;
         aArtifact.reserve(numArtifacts);
         while (numArtifacts > 0) {
             --numArtifacts;
             TArtifact artifact;
             if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
-                short value;
+                i16 value;
                 *pIStream >> value;
                 artifact = TArtifact(value);
             } else {
-                signed char value;
+                i8 value;
                 *pIStream >> value;
                 artifact = TArtifact(value);
             }
@@ -201,19 +201,19 @@ TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int vers
         getPContents()->setArtifacts(aArtifact);
 
         std::vector<SpellID> aSpell;
-        signed char numSpells;
+        i8 numSpells;
         *pIStream >> numSpells;
         aSpell.reserve(numSpells);
         while (numSpells > 0) {
             --numSpells;
-            signed char spell;
+            i8 spell;
             *pIStream >> spell;
             aSpell.push_back(SpellID(spell));
         }
         getPContents()->setSpells(aSpell);
 
         std::vector<TCreatureStack> aCreatureStack;
-        signed char numCreatureStacks;
+        i8 numCreatureStacks;
         *pIStream >> numCreatureStacks;
         aCreatureStack.reserve(numCreatureStacks);
         while (numCreatureStacks > 0) {
@@ -223,13 +223,13 @@ TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int vers
         }
         getPContents()->setCreatureStacks(aCreatureStack);
 
-        signed char aReserved[kNumBlackBoxReserved];
+        i8 aReserved[kNumBlackBoxReserved];
         *pIStream >> aReserved;
     } else {
         if (objType.getType() == BLACK_BOX) {
-            signed char artifact;
+            i8 artifact;
             *pIStream >> artifact;
-            signed char aReserved[kNumOldBlackBoxReserved];
+            i8 aReserved[kNumOldBlackBoxReserved];
             *pIStream >> aReserved;
             if (artifact >= 0)
                 getPContents()->setArtifacts(std::vector<TArtifact>(1, TArtifact(artifact)));
@@ -237,40 +237,40 @@ TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int vers
     }
 }
 
-void TBlackBox::write(TRawOStream* pOStream, int version) const
+void TBlackBox::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
     TTreasure::write(pOStream, version);
-    *pOStream << static_cast<long>(_m_pContents->getExperienceBonus())
-              << static_cast<long>(_m_pContents->getManaBonus())
-              << static_cast<signed char>(_m_pContents->getMoraleBonus())
-              << static_cast<signed char>(_m_pContents->getLuckBonus())
+    *pOStream << static_cast<i32>(_m_pContents->getExperienceBonus())
+              << static_cast<i32>(_m_pContents->getManaBonus())
+              << static_cast<i8>(_m_pContents->getMoraleBonus())
+              << static_cast<i8>(_m_pContents->getLuckBonus())
               << _m_pContents->getResourceQuantities() << _m_pContents->getPrimarySkillBonuses();
 
-    *pOStream << static_cast<signed char>(_m_pContents->getSecondarySkills().size());
+    *pOStream << static_cast<i8>(_m_pContents->getSecondarySkills().size());
     for (const TSecondarySkillRecord* pRecord = _m_pContents->getSecondarySkills().begin();
          pRecord != _m_pContents->getSecondarySkills().end(); ++pRecord)
         *pOStream << *pRecord;
 
-    *pOStream << static_cast<signed char>(_m_pContents->getArtifacts().size());
+    *pOStream << static_cast<i8>(_m_pContents->getArtifacts().size());
     for (const TArtifact* pArtifact = _m_pContents->getArtifacts().begin();
          pArtifact != _m_pContents->getArtifacts().end(); ++pArtifact)
         if (version >= GAME_VERSION_AB)
-            *pOStream << static_cast<short>(*pArtifact);
+            *pOStream << static_cast<i16>(*pArtifact);
         else
-            *pOStream << static_cast<signed char>(*pArtifact);
+            *pOStream << static_cast<i8>(*pArtifact);
 
-    *pOStream << static_cast<signed char>(_m_pContents->getSpells().size());
+    *pOStream << static_cast<i8>(_m_pContents->getSpells().size());
     for (const SpellID* pSpell = _m_pContents->getSpells().begin(); pSpell != _m_pContents->getSpells().end();
          ++pSpell)
-        *pOStream << static_cast<signed char>(*pSpell);
+        *pOStream << static_cast<i8>(*pSpell);
 
-    *pOStream << static_cast<signed char>(_m_pContents->getCreatureStacks().size());
+    *pOStream << static_cast<i8>(_m_pContents->getCreatureStacks().size());
     for (const TCreatureStack* pStack = _m_pContents->getCreatureStacks().begin();
          pStack != _m_pContents->getCreatureStacks().end(); ++pStack)
         pStack->write(pOStream, version);
 
-    signed char aReserved[kNumBlackBoxReserved];
+    i8 aReserved[kNumBlackBoxReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }

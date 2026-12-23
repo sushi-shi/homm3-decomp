@@ -48,8 +48,8 @@ TMiniMapWnd::TMiniMapWnd(CWnd* pParent, TMapViewingWnd::TController* pController
     static CString className;
     if (className.IsEmpty())
         className = AfxRegisterWndClass(0, ::LoadCursor(NULL, IDC_ARROW), (HBRUSH)(COLOR_WINDOW + 1));
-    int cxEdge = ::GetSystemMetrics(SM_CXEDGE);
-    int cyEdge = ::GetSystemMetrics(SM_CYEDGE);
+    i32 cxEdge = ::GetSystemMetrics(SM_CXEDGE);
+    i32 cyEdge = ::GetSystemMetrics(SM_CYEDGE);
     if (!CreateEx(WS_EX_CLIENTEDGE, className, NULL, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS,
                   CRect(0, 0, s_kClientSize.cx + cxEdge * 2, s_kClientSize.cy + cyEdge * 2), pParent, 0))
         throw TRuntimeError();
@@ -87,8 +87,8 @@ void TMiniMapWnd::setMapLayer(const TGameMap* pMap, const TGameMapMask* pObstacl
 void TMiniMapWnd::moveViewRect(const CPoint& pos)
 {
     assert(_m_pMap != NULL);
-    unsigned int width = _m_pMap->getWidth();
-    unsigned int height = _m_pMap->getHeight();
+    u32 width = _m_pMap->getWidth();
+    u32 height = _m_pMap->getHeight();
     CRect oldRect(_m_viewPos, _m_viewSize);
     CRect newRect(pos, _m_viewSize);
     _m_viewPos = pos;
@@ -120,8 +120,8 @@ void TMiniMapWnd::moveViewRect(const CPoint& pos)
 void TMiniMapWnd::sizeViewRect(const CSize& size)
 {
     assert(_m_pMap != NULL);
-    unsigned int width = _m_pMap->getWidth();
-    unsigned int height = _m_pMap->getHeight();
+    u32 width = _m_pMap->getWidth();
+    u32 height = _m_pMap->getHeight();
     CRect oldRect(_m_viewPos, _m_viewSize);
     CRect newRect(_m_viewPos, size);
     _m_viewSize = size;
@@ -138,8 +138,8 @@ void TMiniMapWnd::sizeViewRect(const CSize& size)
 // Repaint the pixels that show a rectangle of tiles.
 void TMiniMapWnd::update(const CRect& rect)
 {
-    unsigned int width = _m_pMap->getWidth();
-    unsigned int height = _m_pMap->getHeight();
+    u32 width = _m_pMap->getWidth();
+    u32 height = _m_pMap->getHeight();
     CRect dirtyRect(rect.left * s_kClientSize.cx / width, rect.top * s_kClientSize.cy / height,
                     rect.right * s_kClientSize.cx / width, rect.bottom * s_kClientSize.cy / height);
     InvalidateRect(dirtyRect, FALSE);
@@ -151,13 +151,13 @@ void TMiniMapWnd::update(const CRect& rect)
 void TMiniMapWnd::_processDrag(const CPoint& point)
 {
     assert(_m_pMap != NULL);
-    unsigned int width = _m_pMap->getWidth();
-    unsigned int height = _m_pMap->getHeight();
-    CPoint pos(point.x * int(width) / s_kClientSize.cx, point.y * int(height) / s_kClientSize.cy);
+    u32 width = _m_pMap->getWidth();
+    u32 height = _m_pMap->getHeight();
+    CPoint pos(point.x * i32(width) / s_kClientSize.cx, point.y * i32(height) / s_kClientSize.cy);
     pos.x -= _m_viewSize.cx / 2;
     pos.y -= _m_viewSize.cy / 2;
-    pos.x = clamp<int>(0, pos.x, width - _m_viewSize.cx);
-    pos.y = clamp<int>(0, pos.y, height - _m_viewSize.cy);
+    pos.x = clamp<i32>(0, pos.x, width - _m_viewSize.cx);
+    pos.y = clamp<i32>(0, pos.y, height - _m_viewSize.cy);
     if (pos != _m_viewPos)
         _m_pController->onMoveMapViewRect(this, pos);
 }
@@ -204,8 +204,8 @@ void TMiniMapWnd::OnPaint()
     TGDIObjectSelector<CBrush> brushSelector(&memDC, &brush);
     CPen pen(PS_DOT, 1, RGB(255, 255, 255));
     TGDIObjectSelector<CPen> penSelector(&memDC, &pen);
-    unsigned int width = _m_pMap->getWidth();
-    unsigned int height = _m_pMap->getHeight();
+    u32 width = _m_pMap->getWidth();
+    u32 height = _m_pMap->getHeight();
     CRect tileRect(rect.left * width / s_kClientSize.cx, rect.top * height / s_kClientSize.cy,
                    (rect.right * width + s_kClientSize.cx - 1) / s_kClientSize.cx,
                    (rect.bottom * height + s_kClientSize.cy - 1) / s_kClientSize.cy);
@@ -219,8 +219,8 @@ void TMiniMapWnd::OnPaint()
             TColor color = akTerrainColors[terrainType].m_color;
             const TGUIGameObject* pTopObj = NULL;
             bool bTopOwnable = false;
-            unsigned int numObjects = layer.getNumObjectIDsAtCell(tile.x, tile.y);
-            for (unsigned int i = 0; i < numObjects; i++) {
+            u32 numObjects = layer.getNumObjectIDsAtCell(tile.x, tile.y);
+            for (u32 i = 0; i < numObjects; i++) {
                 TMapLayerObjectID objID = layer.getObjectIDAtCell(tile.x, tile.y, i);
                 TTilePoint objLoc = layer.getObjectLoc(objID);
                 const TGameObject& obj = layer.getObject(objID);
@@ -238,7 +238,7 @@ void TMiniMapWnd::OnPaint()
                 color = pTopObj->miniMapColor(terrainType);
             _m_backBuffer.fillRect(cellRect.left, cellRect.top, cellRect.Width(), cellRect.Height(), color);
             if (_m_pObstacleMask->hasTiles(_m_bSecondLayer)) {
-                int state = _m_pObstacleMask->getTileState(tile.x, tile.y, _m_bSecondLayer);
+                i32 state = _m_pObstacleMask->getTileState(tile.x, tile.y, _m_bSecondLayer);
                 if (state == TGameMapMask::eTileObstacle) {
                     TRGB obstacleColor = {0, 0, 0xff};
                     _m_backBuffer.blendRect(cellRect.left, cellRect.top, cellRect.Width(), cellRect.Height(),
@@ -264,8 +264,8 @@ void TMiniMapWnd::OnPaint()
         { viewRect.left, viewRect.top },
     };
     {
-        TDCAttributeSelector<int, &CDC::SetBkMode> bkModeSelector(&memDC, TRANSPARENT);
-        int oldROP2 = memDC.SetROP2(R2_XORPEN);
+        TDCAttributeSelector<i32, &CDC::SetBkMode> bkModeSelector(&memDC, TRANSPARENT);
+        i32 oldROP2 = memDC.SetROP2(R2_XORPEN);
         memDC.Polyline(points, 5);
         memDC.SetROP2(oldROP2);
     }

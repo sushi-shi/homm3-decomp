@@ -90,7 +90,7 @@ class TGetDefaultQuestMessageFunc : private TQuest::TVisitor {
 public:
     TGetDefaultQuestMessageFunc() : _m_pMap(NULL) {}
 
-    CString operator()(const TQuest& quest, const TGameMap* pMap, unsigned int message, int column);
+    CString operator()(const TQuest& quest, const TGameMap* pMap, u32 message, i32 column);
 
     virtual void visit(const TQuestAchieveExperienceLevel& quest);
     virtual void visit(const TQuestAchievePrimarySkillLevel& quest);
@@ -104,12 +104,12 @@ public:
 
 private:
     const TGameMap* _m_pMap;
-    unsigned int _m_message;
-    int _m_column;
+    u32 _m_message;
+    i32 _m_column;
     CString _m_text;
 };
 
-const char* getQuestText(TQuestTexts texts, unsigned int message, int column);
+const char* getQuestText(TQuestTexts texts, u32 message, i32 column);
 }
 
 CString TGetQuestDescFunc::operator()(const TQuest* pQuest)
@@ -132,9 +132,9 @@ void TGetQuestDescFunc::visit(const TQuestAchieveExperienceLevel& quest)
 // indented lines under "the following". The other lists do the same.
 void TGetQuestDescFunc::visit(const TQuestAchievePrimarySkillLevel& quest)
 {
-    const TArray<int, kNumPrimarySkills>& aLevel = quest.getLevels();
-    unsigned int numSkills = 0;
-    unsigned int skill;
+    const TArray<i32, kNumPrimarySkills>& aLevel = quest.getLevels();
+    u32 numSkills = 0;
+    u32 skill;
     for (skill = 0; skill < kNumPrimarySkills; skill++) {
         if (aLevel[skill] > 0)
             numSkills++;
@@ -241,9 +241,9 @@ void TGetQuestDescFunc::visit(const TQuestBringCreatures& quest)
 
 void TGetQuestDescFunc::visit(const TQuestBringResources& quest)
 {
-    const TArray<unsigned int, kNumGameResourceTypes>& aQuantity = quest.getQuantities();
-    unsigned int numTypes = 0;
-    unsigned int type;
+    const TArray<u32, kNumGameResourceTypes>& aQuantity = quest.getQuantities();
+    u32 numTypes = 0;
+    u32 type;
     for (type = 0; type < kNumGameResourceTypes; type++) {
         if (aQuantity[type] > 0)
             numTypes++;
@@ -282,7 +282,7 @@ void TGetQuestDescFunc::visit(const TQuestBelongToASpecificPlayer& quest)
 
 namespace {
 // A text of seerhut.txt, loaded on first use and kept.
-const char* getQuestText(TQuestTexts texts, unsigned int message, int column)
+const char* getQuestText(TQuestTexts texts, u32 message, i32 column)
 {
     static TResourcePtr<TSpreadsheetResource> pQuestTexts;
     if (pQuestTexts.get() == NULL) {
@@ -294,8 +294,8 @@ const char* getQuestText(TQuestTexts texts, unsigned int message, int column)
 }
 }
 
-CString TGetDefaultQuestMessageFunc::operator()(const TQuest& quest, const TGameMap* pMap, unsigned int message,
-                                                int column)
+CString TGetDefaultQuestMessageFunc::operator()(const TQuest& quest, const TGameMap* pMap, u32 message,
+                                                i32 column)
 {
     _m_pMap = pMap;
     _m_message = message;
@@ -316,8 +316,8 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestAchieveExperienceLevel& ques
 // resource lists are joined the same way.
 void TGetDefaultQuestMessageFunc::visit(const TQuestAchievePrimarySkillLevel& quest)
 {
-    unsigned int numSkills = 0;
-    unsigned int skill;
+    u32 numSkills = 0;
+    u32 skill;
     for (skill = 0; skill < kNumPrimarySkills; skill++) {
         if (quest.getLevel(TPrimarySkill(skill)) > 0)
             numSkills++;
@@ -404,7 +404,7 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestBringCreatures& quest)
     ++pCreature;
     while (pCreature != quest.getCreatures().end()) {
         TCreatureType type = pCreature->first;
-        int quantity = pCreature->second;
+        i32 quantity = pCreature->second;
         if (++pCreature == quest.getCreatures().end()) {
             creatures += ' ';
             creatures += kAndStr;
@@ -418,9 +418,9 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestBringCreatures& quest)
 
 void TGetDefaultQuestMessageFunc::visit(const TQuestBringResources& quest)
 {
-    const TArray<unsigned int, kNumGameResourceTypes>& aQuantity = quest.getQuantities();
-    unsigned int numTypes = 0;
-    unsigned int type;
+    const TArray<u32, kNumGameResourceTypes>& aQuantity = quest.getQuantities();
+    u32 numTypes = 0;
+    u32 type;
     for (type = 0; type < kNumGameResourceTypes; type++) {
         if (aQuantity[type] > 0)
             numTypes++;
@@ -470,7 +470,7 @@ BEGIN_MESSAGE_MAP(TQuestLocationPropsDlg, CDialog)
 END_MESSAGE_MAP()
 
 TQuestLocationPropsDlg::TQuestLocationPropsDlg(UINT nIDTemplate, CWnd* pParent, TGameMap* pMap, bool bSecondLayer,
-                                               unsigned int objID, int textColumn)
+                                               u32 objID, i32 textColumn)
     : CDialog(nIDTemplate, pParent),
       _m_pMap(pMap),
       _m_bSecondLayer(bSecondLayer),
@@ -512,7 +512,7 @@ void TQuestLocationPropsDlg::_onQuestChanged(const TQuest* pNewQuest)
             OnDeadlineCheck();
         }
         _m_deadlineCheck.EnableWindow(FALSE);
-        for (unsigned int i = 0; i < TQuestLocation::s_kNumMessages; i++) {
+        for (u32 i = 0; i < TQuestLocation::s_kNumMessages; i++) {
             _TMessage& message = _m_aMessage[i];
             if (message.m_bCustomized && message.m_bBlank)
                 _removeBlankMessage();
@@ -531,7 +531,7 @@ void TQuestLocationPropsDlg::_onQuestChanged(const TQuest* pNewQuest)
         _m_messageEdit.SetWindowText("");
         _m_messageEdit.EnableWindow(FALSE);
     } else if (_m_pQuest.get() != NULL) {
-        for (unsigned int i = 0; i < TQuestLocation::s_kNumMessages; i++) {
+        for (u32 i = 0; i < TQuestLocation::s_kNumMessages; i++) {
             if (!_m_aMessage[i].m_bCustomized)
                 _m_aMessage[i].m_text = _getDefaultMessage(pNewQuest, i);
         }
@@ -540,7 +540,7 @@ void TQuestLocationPropsDlg::_onQuestChanged(const TQuest* pNewQuest)
     } else {
         if (_m_pNewMap->getVersion() >= GAME_VERSION_AB)
             _m_deadlineCheck.EnableWindow(TRUE);
-        for (unsigned int i = 0; i < TQuestLocation::s_kNumMessages; i++)
+        for (u32 i = 0; i < TQuestLocation::s_kNumMessages; i++)
             _m_aMessage[i].m_text = _getDefaultMessage(pNewQuest, i);
         _m_messageTab.EnableWindow(TRUE);
         if (_m_pNewMap->getVersion() >= GAME_VERSION_AB)
@@ -562,7 +562,7 @@ void TQuestLocationPropsDlg::_removeBlankMessage()
         _m_okButton.EnableWindow(TRUE);
 }
 
-CString TQuestLocationPropsDlg::_getDefaultMessage(const TQuest* pQuest, unsigned int message) const
+CString TQuestLocationPropsDlg::_getDefaultMessage(const TQuest* pQuest, u32 message) const
 {
     return TGetDefaultQuestMessageFunc()(*pQuest, _m_pNewMap, message, _m_textColumn);
 }
@@ -620,7 +620,7 @@ BOOL TQuestLocationPropsDlg::OnInitDialog()
         if (_m_pQuest.get() == NULL)
             throw TAllocationFailure();
     }
-    unsigned int i;
+    u32 i;
     for (i = 0; i < TQuestLocation::s_kNumMessages; i++) {
         if (_m_pQuest.get() != NULL) {
             const std::string& message = _m_pNewLocation->getMessage(i);
@@ -645,12 +645,12 @@ BOOL TQuestLocationPropsDlg::OnInitDialog()
     _m_weekSpin.SetRange(1, kNumWeeksPerMonth);
     _m_dayEdit.LimitText(TDigits<kNumDaysPerWeek>::getDigits());
     _m_daySpin.SetRange(1, kNumDaysPerWeek);
-    unsigned int deadline = _m_pNewLocation->getDeadline();
+    u32 deadline = _m_pNewLocation->getDeadline();
     if (deadline != QUEST_NO_DEADLINE) {
         _m_deadlineCheck.SetCheck(BST_CHECKED);
-        unsigned int day = deadline % kNumDaysPerWeek + 1;
-        unsigned int week = deadline / kNumDaysPerWeek % kNumWeeksPerMonth + 1;
-        unsigned int month = deadline / kNumDaysPerMonth + 1;
+        u32 day = deadline % kNumDaysPerWeek + 1;
+        u32 week = deadline / kNumDaysPerWeek % kNumWeeksPerMonth + 1;
+        u32 month = deadline / kNumDaysPerMonth + 1;
         _m_monthEdit.SetWindowText(TFormattedString("%d", month));
         _m_weekEdit.SetWindowText(TFormattedString("%d", week));
         _m_dayEdit.SetWindowText(TFormattedString("%d", day));
@@ -707,22 +707,22 @@ void TQuestLocationPropsDlg::OnOK()
         _m_pNewMap->setQuest(TMapObjectRef(_m_bSecondLayer, _m_objID), _m_pQuest);
         if (_m_deadlineCheck.GetCheck()) {
             CString text;
-            int month = 0;
+            i32 month = 0;
             _m_monthEdit.GetWindowText(text);
             sscanf(text, "%d", &month);
-            month = clamp(1, month, int(_s_kMaxDeadlineMonths));
-            int week = 0;
+            month = clamp(1, month, i32(_s_kMaxDeadlineMonths));
+            i32 week = 0;
             _m_weekEdit.GetWindowText(text);
             sscanf(text, "%d", &week);
-            week = clamp(1, week, int(kNumWeeksPerMonth));
-            int day = 0;
+            week = clamp(1, week, i32(kNumWeeksPerMonth));
+            i32 day = 0;
             _m_dayEdit.GetWindowText(text);
             sscanf(text, "%d", &day);
-            day = clamp(1, day, int(kNumDaysPerWeek));
+            day = clamp(1, day, i32(kNumDaysPerWeek));
             _m_pNewLocation->setDeadline((month - 1) * kNumDaysPerMonth + (week - 1) * kNumDaysPerWeek + day - 1);
         } else
             _m_pNewLocation->setDeadline(QUEST_NO_DEADLINE);
-        for (unsigned int i = 0; i < TQuestLocation::s_kNumMessages; i++) {
+        for (u32 i = 0; i < TQuestLocation::s_kNumMessages; i++) {
             if (_m_aMessage[i].m_bCustomized) {
                 _m_aMessage[i].m_text.Replace("\r\n", "\n");
                 _m_pNewLocation->setMessage(i, std::string(_m_aMessage[i].m_text));
@@ -737,7 +737,7 @@ void TQuestLocationPropsDlg::OnOK()
                        && !TQuest::equivalent(*_m_pNewLocation->getPQuest(), *_m_pOldLocation->getPQuest()))
                    || _m_pNewLocation->getDeadline() != _m_pOldLocation->getDeadline();
     if (!_m_bModified) {
-        for (int i = 0; i < TQuestLocation::s_kNumMessages; i++) {
+        for (i32 i = 0; i < TQuestLocation::s_kNumMessages; i++) {
             if (_m_pNewLocation->getMessage(i) != _m_pOldLocation->getMessage(i)) {
                 _m_bModified = true;
                 break;
@@ -799,11 +799,11 @@ void TQuestLocationPropsDlg::OnDeadlineCheck()
 void TQuestLocationPropsDlg::OnKillFocusMonthEdit()
 {
     CString text;
-    int month = 0;
+    i32 month = 0;
     _m_monthEdit.GetWindowText(text);
     sscanf(text, "%d", &month);
-    if (month < 1 || month > unsigned(_s_kMaxDeadlineMonths)) {
-        month = clamp(1, month, int(_s_kMaxDeadlineMonths));
+    if (month < 1 || month > u32(_s_kMaxDeadlineMonths)) {
+        month = clamp(1, month, i32(_s_kMaxDeadlineMonths));
         text.Format("%d", month);
         _m_monthEdit.SetWindowText(text);
     }
@@ -812,11 +812,11 @@ void TQuestLocationPropsDlg::OnKillFocusMonthEdit()
 void TQuestLocationPropsDlg::OnKillFocusWeekEdit()
 {
     CString text;
-    int week = 0;
+    i32 week = 0;
     _m_weekEdit.GetWindowText(text);
     sscanf(text, "%d", &week);
     if (week < 1 || week > kNumWeeksPerMonth) {
-        week = clamp(1, week, int(kNumWeeksPerMonth));
+        week = clamp(1, week, i32(kNumWeeksPerMonth));
         text.Format("%d", week);
         _m_weekEdit.SetWindowText(text);
     }
@@ -825,11 +825,11 @@ void TQuestLocationPropsDlg::OnKillFocusWeekEdit()
 void TQuestLocationPropsDlg::OnKillFocusDayEdit()
 {
     CString text;
-    int day = 0;
+    i32 day = 0;
     _m_dayEdit.GetWindowText(text);
     sscanf(text, "%d", &day);
     if (day < 1 || day > kNumDaysPerWeek) {
-        day = clamp(1, day, int(kNumDaysPerWeek));
+        day = clamp(1, day, i32(kNumDaysPerWeek));
         text.Format("%d", day);
         _m_dayEdit.SetWindowText(text);
     }

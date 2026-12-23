@@ -1,6 +1,7 @@
 #ifndef HOMM3_PLATFORM_SURFACE_H
 #define HOMM3_PLATFORM_SURFACE_H
 
+#include "fixed_ints.h"
 // The game's drawing surfaces, 16-bit pixels each. The game draws into the
 // back buffer, which stays locked, and copies what changed to the front
 // buffer, which is the display; the pointer has three small surfaces of
@@ -25,17 +26,17 @@ namespace platform {
 
 // Rows are pitch bytes apart.
 struct SurfacePixels {
-    long width;
-    long height;
-    long pitch;
-    unsigned short* pixels;
+    i32 width;
+    i32 height;
+    i32 pitch;
+    u16* pixels;
 };
 
 // Where a pixel keeps its color.
 struct ColorMasks {
-    unsigned long red;
-    unsigned long green;
-    unsigned long blue;
+    u32 red;
+    u32 green;
+    u32 blue;
 };
 
 #ifdef _WIN32
@@ -46,7 +47,7 @@ typedef IDirectDrawSurface* Surface;
 enum { blitWait = DDBLT_WAIT, blitKeyed = DDBLT_KEYSRC };
 
 // These three return 0 or DirectDraw's error.
-inline long lockSurface(Surface surface, SurfacePixels* pixels)
+inline i32 lockSurface(Surface surface, SurfacePixels* pixels)
 {
     DDSURFACEDESC description;
     memset(&description, 0, sizeof(description));
@@ -55,19 +56,19 @@ inline long lockSurface(Surface surface, SurfacePixels* pixels)
     pixels->width = description.dwWidth;
     pixels->height = description.dwHeight;
     pixels->pitch = description.lPitch;
-    pixels->pixels = static_cast<unsigned short*>(description.lpSurface);
+    pixels->pixels = static_cast<u16*>(description.lpSurface);
     return result;
 }
 
-inline long unlockSurface(Surface surface) { return surface->Unlock(NULL); }
+inline i32 unlockSurface(Surface surface) { return surface->Unlock(NULL); }
 
-inline long blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRect,
-                        unsigned long flags)
+inline i32 blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRect,
+                       u32 flags)
 {
     return to->Blt(const_cast<RECT*>(&toRect), from, const_cast<RECT*>(&fromRect), flags, NULL);
 }
 
-inline void fillSurface(Surface surface, unsigned color)
+inline void fillSurface(Surface surface, u32 color)
 {
     DDBLTFX effects;
     memset(&effects, 0, sizeof(effects));
@@ -78,7 +79,7 @@ inline void fillSurface(Surface surface, unsigned color)
 
 // The front buffer covers the whole display, so in a window it is larger
 // than the game's screen.
-inline void surfaceSize(Surface surface, long* width, long* height)
+inline void surfaceSize(Surface surface, i32* width, i32* height)
 {
     DDSURFACEDESC description;
     memset(&description, 0, sizeof(description));
@@ -98,18 +99,18 @@ enum { blitWait = 1, blitKeyed = 2 };
 // The window's screen, and a surface in memory. Give each back with
 // releaseSurface.
 Surface openScreen(bool fullScreen, ColorMasks* masks);
-Surface createSurface(int width, int height);
+Surface createSurface(i32 width, i32 height);
 void releaseSurface(Surface surface);
 // Leaves full screen.
 void closeScreen();
-void setTransparentColor(Surface surface, unsigned color);
+void setTransparentColor(Surface surface, u32 color);
 
-long lockSurface(Surface surface, SurfacePixels* pixels);
-long unlockSurface(Surface surface);
-long blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRect,
-                 unsigned long flags);
-void fillSurface(Surface surface, unsigned color);
-void surfaceSize(Surface surface, long* width, long* height);
+i32 lockSurface(Surface surface, SurfacePixels* pixels);
+i32 unlockSurface(Surface surface);
+i32 blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRect,
+                u32 flags);
+void fillSurface(Surface surface, u32 color);
+void surfaceSize(Surface surface, i32* width, i32* height);
 
 #endif
 

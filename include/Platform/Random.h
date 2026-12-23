@@ -3,6 +3,8 @@
 
 #include <stdlib.h>
 
+#include "fixed_ints.h"
+
 // The random sequence of the Microsoft C runtime the game was linked
 // with, for hosts whose own rand differs. Gameplay draws, map generation
 // and saved replays depend on it, so every port uses this one, and the
@@ -20,20 +22,20 @@ enum { MSVC_RAND_MAX = 0x7fff };
 
 #ifdef _WIN32
 
-inline void msvcSrand(unsigned int seed)
+inline void msvcSrand(u32 seed)
 {
     srand(seed);
 }
 
-inline int msvcRand()
+inline i32 msvcRand()
 {
     return rand();
 }
 
 #else
 
-void msvcSrand(unsigned int seed);
-int msvcRand();
+void msvcSrand(u32 seed);
+i32 msvcRand();
 
 #endif
 

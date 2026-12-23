@@ -17,8 +17,8 @@
 namespace platform::audio {
 namespace {
 
-const int kRate = 44100;
-const int kChannels = 2;
+const i32 kRate = 44100;
+const i32 kChannels = 2;
 
 // The frames of a sound for the one voice that plays it.
 class Frames {
@@ -39,7 +39,7 @@ private:
 struct Voice {
     SoundPointer sound;
     Frames frames;
-    int loops = 1;
+    i32 loops = 1;
     float volume = 1;
     std::size_t start = 0;
     std::uint64_t begun = 0;
@@ -66,7 +66,7 @@ VoiceId g_next = 1;
 struct Playing {
     SoundPointer sound;
     Frames frames;
-    int loops = 1;
+    i32 loops = 1;
     float volume = 1;
     std::size_t start = 0;
     std::uint64_t played = 0;  // output frames
@@ -130,13 +130,13 @@ void traceHeard(const std::vector<std::int16_t>& mix)
         if (mix[i] > 8 || mix[i] < -8) {
             std::int64_t when = block + static_cast<std::int64_t>(i / kChannels) * 1000000 / kRate;
             if (when - lastLoud > 30000)
-                trace::event("heard %lld", static_cast<long long>(when));
+                trace::event("heard %lld", static_cast<i64>(when));
             lastLoud = when;
         }
     }
 }
 
-void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
+void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, i32 wanted, i32)
 {
     std::size_t frames = static_cast<std::size_t>(wanted) / (kChannels * 2);
     if (frames == 0)
@@ -166,17 +166,17 @@ void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
     std::transform(sum.begin(), sum.end(), mix.begin(), clipped);
     if (trace::on())
         traceHeard(mix);
-    if (!SDL_PutAudioStreamData(stream, mix.data(), static_cast<int>(mix.size() * 2)))
+    if (!SDL_PutAudioStreamData(stream, mix.data(), static_cast<i32>(mix.size() * 2)))
         g_deviceFailed = true;
 }
 
 void writeWaveHeader()
 {
-    unsigned char header[44] = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E',
+    u8 header[44] = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E',
                                  'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, kChannels, 0 };
-    auto put32 = [&](int at, std::uint32_t value) {
-        for (int i = 0; i < 4; ++i)
-            header[at + i] = static_cast<unsigned char>(value >> (8 * i));
+    auto put32 = [&](i32 at, std::uint32_t value) {
+        for (i32 i = 0; i < 4; ++i)
+            header[at + i] = static_cast<u8>(value >> (8 * i));
     };
     put32(4, 36 + g_dataBytes);
     put32(24, kRate);
@@ -255,7 +255,7 @@ void close()
     g_open = false;
 }
 
-VoiceId play(SoundPointer sound, int loops, float volume, std::size_t start)
+VoiceId play(SoundPointer sound, i32 loops, float volume, std::size_t start)
 {
     // Without a device the game runs silent, which open logged; without a
     // sound its decoder reported why.
@@ -393,11 +393,11 @@ namespace {
 //
 //   | s0 s0 i . | 8 samples | 8 samples | ...     mono
 //   | L header | R header | L 8 | R 8 | L 8 | ... stereo
-std::vector<std::int16_t> decodeImaAdpcm(const unsigned char* bytes, std::size_t size,
-                                         int channels, std::size_t blockSize)
+std::vector<std::int16_t> decodeImaAdpcm(const u8* bytes, std::size_t size,
+                                         i32 channels, std::size_t blockSize)
 {
-    static const int kIndexSteps[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
-    static const int kSteps[89] = {
+    static const i32 kIndexSteps[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
+    static const i32 kSteps[89] = {
         7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60,
         66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371,
         408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707,
@@ -412,18 +412,18 @@ std::vector<std::int16_t> decodeImaAdpcm(const unsigned char* bytes, std::size_t
         std::size_t groups = (length - header) / header;
         std::size_t first = samples.size();
         samples.resize(first + (1 + groups * 8) * static_cast<std::size_t>(channels));
-        for (int channel = 0; channel < channels; ++channel) {
-            const unsigned char* start = bytes + block + 4 * channel;
-            int value = static_cast<std::int16_t>(start[0] | (start[1] << 8));
-            int index = std::min<int>(start[2], 88);
+        for (i32 channel = 0; channel < channels; ++channel) {
+            const u8* start = bytes + block + 4 * channel;
+            i32 value = static_cast<std::int16_t>(start[0] | (start[1] << 8));
+            i32 index = std::min<i32>(start[2], 88);
             std::size_t out = first + static_cast<std::size_t>(channel);
             samples[out] = static_cast<std::int16_t>(value);
             for (std::size_t group = 0; group < groups; ++group) {
-                const unsigned char* codes = start + header * (group + 1);
-                for (int i = 0; i < 8; ++i) {
-                    int code = (codes[i / 2] >> (i % 2 * 4)) & 15;
-                    int step = kSteps[index];
-                    int change = step >> 3;
+                const u8* codes = start + header * (group + 1);
+                for (i32 i = 0; i < 8; ++i) {
+                    i32 code = (codes[i / 2] >> (i % 2 * 4)) & 15;
+                    i32 step = kSteps[index];
+                    i32 change = step >> 3;
                     if (code & 1)
                         change += step >> 2;
                     if (code & 2)
@@ -445,10 +445,10 @@ std::vector<std::int16_t> decodeImaAdpcm(const unsigned char* bytes, std::size_t
 
 SoundPointer decodeWave(const void* data, std::size_t size)
 {
-    const unsigned char* bytes = static_cast<const unsigned char*>(data);
-    auto little = [&](std::size_t at, int count) {
+    const u8* bytes = static_cast<const u8*>(data);
+    auto little = [&](std::size_t at, i32 count) {
         std::uint32_t value = 0;
-        for (int i = count - 1; i >= 0; --i)
+        for (i32 i = count - 1; i >= 0; --i)
             value = (value << 8) | bytes[at + i];
         return value;
     };
@@ -457,20 +457,20 @@ SoundPointer decodeWave(const void* data, std::size_t size)
         return nullptr;
     }
     std::size_t end = std::min<std::size_t>(size, 8 + little(4, 4));
-    int format = 0;
-    int channels = 1;
-    int rate = 22050;
-    int bits = 16;
+    i32 format = 0;
+    i32 channels = 1;
+    i32 rate = 22050;
+    i32 bits = 16;
     std::size_t blockSize = 0;
     for (std::size_t at = 12; at + 8 <= end;) {
         std::size_t length = little(at + 4, 4);
         std::size_t body = at + 8;
         if (std::memcmp(bytes + at, "fmt ", 4) == 0 && length >= 16) {
-            format = static_cast<int>(little(body, 2));
-            channels = static_cast<int>(little(body + 2, 2));
-            rate = static_cast<int>(little(body + 4, 4));
+            format = static_cast<i32>(little(body, 2));
+            channels = static_cast<i32>(little(body + 2, 2));
+            rate = static_cast<i32>(little(body + 4, 4));
             blockSize = little(body + 12, 2);
-            bits = static_cast<int>(little(body + 14, 2));
+            bits = static_cast<i32>(little(body + 14, 2));
         } else if (std::memcmp(bytes + at, "data", 4) == 0) {
             bool pcm = format == 1 && (bits == 8 || bits == 16);
             bool adpcm = format == 17 && bits == 4

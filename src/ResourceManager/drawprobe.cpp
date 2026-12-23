@@ -11,37 +11,37 @@ namespace {
 // What the last see-through operation left on a pixel, and whose it was.
 struct Mark {
     std::uintptr_t object = 0;
-    unsigned epoch = 0;
-    int x = 0, y = 0;
-    unsigned short result = 0;
+    u32 epoch = 0;
+    i32 x = 0, y = 0;
+    u16 result = 0;
 };
 
-const unsigned short* g_pixels = nullptr;
-int g_width = 0;
-int g_height = 0;
+const u16* g_pixels = nullptr;
+i32 g_width = 0;
+i32 g_height = 0;
 TReporter g_report = nullptr;
 std::vector<Mark> g_marks;
-unsigned g_epoch = 1;
-int g_paused = 0;
+u32 g_epoch = 1;
+i32 g_paused = 0;
 
-unsigned short halved(unsigned short pixel)
+u16 halved(u16 pixel)
 {
-    return static_cast<unsigned short>(
+    return static_cast<u16>(
         (pixel >> 1)
         & ((Bitmap16Bit::red_mask & Bitmap16Bit::red_mask >> 1)
            | (Bitmap16Bit::green_mask & Bitmap16Bit::green_mask >> 1)
            | (Bitmap16Bit::blue_mask & Bitmap16Bit::blue_mask >> 1)));
 }
 
-bool shadowed(unsigned short before, unsigned short after)
+bool shadowed(u16 before, u16 after)
 {
     return after == halved(before)
-        || after == static_cast<unsigned short>(halved(before) + halved(halved(before)));
+        || after == static_cast<u16>(halved(before) + halved(halved(before)));
 }
 
 }
 
-void watch(const unsigned short* pixels, int width, int height, TReporter report)
+void watch(const u16* pixels, i32 width, i32 height, TReporter report)
 {
     if (g_pixels == pixels && g_width == width && g_height == height)
         return;
@@ -58,9 +58,9 @@ void forget() { std::fill(g_marks.begin(), g_marks.end(), Mark()); }
 
 void pause(bool paused) { g_paused += paused ? 1 : -1; }
 
-SeeThrough::SeeThrough(const char* operation, TKind kind, const void* object, int x, int y,
-                       const unsigned short* destination, int pitch, int left, int top,
-                       int width, int height, int clipWidth, int clipHeight)
+SeeThrough::SeeThrough(const char* operation, TKind kind, const void* object, i32 x, i32 y,
+                       const u16* destination, i32 pitch, i32 left, i32 top,
+                       i32 width, i32 height, i32 clipWidth, i32 clipHeight)
     : m_operation(operation), m_kind(kind),
       m_object(object ? reinterpret_cast<std::uintptr_t>(object)
                       : static_cast<std::uintptr_t>(width) << 16 | height), m_x(x), m_y(y), m_left(0), m_top(0),
@@ -71,11 +71,11 @@ SeeThrough::SeeThrough(const char* operation, TKind kind, const void* object, in
         || pitch != g_width * 2)
         return;
     // The destination may be a window on the watched bitmap.
-    const int corner = static_cast<int>(destination - g_pixels);
-    const int originX = corner % g_width;
-    const int originY = corner / g_width;
-    const int right = std::min(left + width, clipWidth);
-    const int bottom = std::min(top + height, clipHeight);
+    const i32 corner = static_cast<i32>(destination - g_pixels);
+    const i32 originX = corner % g_width;
+    const i32 originY = corner / g_width;
+    const i32 right = std::min(left + width, clipWidth);
+    const i32 bottom = std::min(top + height, clipHeight);
     m_left = originX + std::max(left, 0);
     m_top = originY + std::max(top, 0);
     m_width = std::min(originX + right, g_width) - m_left;
@@ -87,23 +87,23 @@ SeeThrough::SeeThrough(const char* operation, TKind kind, const void* object, in
         return;
     }
     m_before.resize(static_cast<std::size_t>(m_width) * m_height);
-    for (int row = 0; row < m_height; ++row)
+    for (i32 row = 0; row < m_height; ++row)
         std::copy_n(g_pixels + static_cast<std::ptrdiff_t>(m_top + row) * g_width + m_left,
                     m_width, m_before.begin() + static_cast<std::ptrdiff_t>(row) * m_width);
 }
 
 SeeThrough::~SeeThrough()
 {
-    int repeated = 0;
-    int changed = 0;
-    int left = g_width, top = g_height, right = -1, bottom = -1;
-    for (int row = 0; row < m_height; ++row) {
-        for (int column = 0; column < m_width; ++column) {
+    i32 repeated = 0;
+    i32 changed = 0;
+    i32 left = g_width, top = g_height, right = -1, bottom = -1;
+    for (i32 row = 0; row < m_height; ++row) {
+        for (i32 column = 0; column < m_width; ++column) {
             const std::size_t at =
                 static_cast<std::size_t>(m_top + row) * g_width + m_left + column;
-            const unsigned short before =
+            const u16 before =
                 m_before[static_cast<std::size_t>(row) * m_width + column];
-            const unsigned short after = g_pixels[at];
+            const u16 after = g_pixels[at];
             if (before == after || (m_kind != PROBE_BLEND && !shadowed(before, after)))
                 continue;
             ++changed;

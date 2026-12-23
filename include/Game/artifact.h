@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "artifact_type.h"
 #include "primaryskill.h"
 
@@ -55,15 +56,15 @@ enum {
 
 struct TArtifactTraits {
     const char* m_name;
-    int m_cost;
+    i32 m_cost;
     // Index into the shared table of slot masks.
-    int m_allowableSlotMask;
-    int m_class;
+    i32 m_allowableSlotMask;
+    i32 m_class;
     const char* m_description;
     // An assembled artifact names its own recipe. A component names the
     // recipe it belongs to. A value of -1 means no recipe.
-    int m_comboType;
-    int m_targetCombo;
+    i32 m_comboType;
+    i32 m_targetCombo;
     bool m_disabled;
     // Removing this artifact requires rebuilding the available-spell list.
     bool m_givesSpells;
@@ -75,7 +76,7 @@ struct TArtifactTraits {
 // allowable-slot mask containing that position.
 struct TArtifactSlotTraits {
     const char* m_name;
-    int m_type;
+    i32 m_type;
 };
 
 // Each class is built from a separate slot mask.
@@ -84,7 +85,7 @@ struct TArtifactSlotMask : public std::bitset<kNumArtifactSlots> {
 };
 
 // A class can cover several equipment slots, such as both rings.
-const int kNumArtifactSlotClasses = 15;
+const i32 kNumArtifactSlotClasses = 15;
 
 // Shared equipment masks, indexed by TArtifactTraits::m_allowableSlotMask.
 extern const TArtifactSlotMask aArtifactSlotMasks[kNumArtifactSlotClasses];
@@ -96,8 +97,8 @@ inline const std::bitset<kNumArtifactSlots>& TArtifactTraits::getAllowableSlots(
 
 // The recipe table and the saved game's mask of offered combinations
 // have one entry per assembled artifact.
-const int kNumCombinationArtifacts = 12;
-const int NO_ARTIFACT_COMBINATION = -1;
+const i32 kNumCombinationArtifacts = 12;
+const i32 NO_ARTIFACT_COMBINATION = -1;
 
 // An artifact ID identifies an item. A combination number selects a row.
 // Each component has a bit in that row and points back to it. For example,
@@ -137,6 +138,6 @@ struct type_artifact;
 extern const type_artifact blacksmithArtifactType[];
 
 // One adjustment for each primary skill.
-extern const signed char g_artifactPrimarySkillBonuses[][kNumPrimarySkills];
+extern const i8 g_artifactPrimarySkillBonuses[][kNumPrimarySkills];
 
 #endif

@@ -7,6 +7,8 @@
 #include <map>
 #include <string>
 
+#include "fixed_ints.h"
+
 // The text compiled into the game. Sources name a message by its code, and
 // locales/messages.def holds its English text, the only copy:
 //
@@ -37,8 +39,8 @@ const char* English(const char* code);
 //     Buka's     "%2$s %1$d ..."      the same arguments, class first
 //
 // Visual C++'s printf cannot. Arguments are ints and strings.
-int FormatText(char* buffer, const char* format, ...);
-int FormatTextList(char* buffer, const char* format, va_list arguments);
+i32 FormatText(char* buffer, const char* format, ...);
+i32 FormatTextList(char* buffer, const char* format, va_list arguments);
 
 // The messages of a language pack: messages.mo, in GNU gettext's binary
 // form with the code as context, and untranslated.txt, what stays English:

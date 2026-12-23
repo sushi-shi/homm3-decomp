@@ -1,6 +1,7 @@
 #ifndef HOMM3_MAINMENU_H
 #define HOMM3_MAINMENU_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
@@ -9,10 +10,10 @@ struct message;
 #define NO_GAME_COMMAND (-1)
 
 struct TMainMenuButtonRect {
-    short m_x;
-    short m_y;
-    short m_width;
-    short m_height;
+    i16 m_x;
+    i16 m_y;
+    i16 m_width;
+    i16 m_height;
 };
 
 class TMainMenu : public heroWindow {
@@ -42,7 +43,7 @@ public:
     using heroWindow::DoModal;
     void DoModal();
 
-    friend int MainMenuHandler(message& msg);
+    friend i32 MainMenuHandler(message& msg);
 
     bool bShowCDMessage;
 
@@ -56,6 +57,6 @@ private:
 
 // EarlySetup records the CD check result for oldmain and the menu. The
 // name is Heroes II's.
-extern int iCDRomErr;
+extern i32 iCDRomErr;
 
 #endif

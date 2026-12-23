@@ -5,36 +5,37 @@
 
 #include <string.h>
 
+#include "fixed_ints.h"
 #include "Platform/Window.h"
 
 // The Windows types of the DirectPlay headers.
-typedef int BOOL;
-typedef unsigned char BYTE;
-typedef unsigned short WORD;
-typedef unsigned short WCHAR;
+typedef i32 BOOL;
+typedef u8 BYTE;
+typedef u16 WORD;
+typedef u16 WCHAR;
 typedef WCHAR* LPWSTR;
 typedef const WCHAR* LPCWSTR;
-typedef unsigned long DWORD;
+typedef u32 DWORD;
 typedef DWORD* LPDWORD;
-typedef unsigned long DWORD_PTR;
-typedef unsigned long ULONG;
-typedef long LONG;
-typedef unsigned int UINT;
+typedef u32 DWORD_PTR;
+typedef u32 ULONG;
+typedef i32 LONG;
+typedef u32 UINT;
 typedef char* LPSTR;
 typedef const char* LPCSTR;
 typedef void* LPVOID;
 typedef const void* LPCVOID;
 typedef void* HANDLE;
 typedef platform::WindowHandle HWND;
-typedef long HRESULT;
+typedef i32 HRESULT;
 #define TRUE 1
 #define FALSE 0
 
 struct GUID {
-    unsigned long Data1;
-    unsigned short Data2;
-    unsigned short Data3;
-    unsigned char Data4[8];
+    u32 Data1;
+    u16 Data2;
+    u16 Data3;
+    u8 Data4[8];
 };
 typedef GUID IID;
 typedef GUID* LPGUID;

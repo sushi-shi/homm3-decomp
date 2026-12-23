@@ -1,6 +1,7 @@
 #ifndef HOMM3_CUSTOMCAMPAIGNWINDOW_H
 #define HOMM3_CUSTOMCAMPAIGNWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 class t_campaign_header;
@@ -22,22 +23,22 @@ public:
     textWidget* m_selectedName;
     type_text_scroller* m_description;
     slider* m_campaignSlider;
-    int m_firstVisible;
-    int m_selectedRow;
-    unsigned long m_lastClickTime;
+    i32 m_firstVisible;
+    i32 m_selectedRow;
+    u32 m_lastClickTime;
     std::vector<t_campaign_header*> m_campaignHeaders;
 
     t_custom_campaign_window();
     virtual ~t_custom_campaign_window();
 
 protected:
-    virtual int OnWidgetDeselect(int id, bool& exitFlag);
+    virtual i32 OnWidgetDeselect(i32 id, bool& exitFlag);
     void read_headers();
     void update_list();
     bool start_campaign();
-    static int start_campaign(message& msg);
-    static int close_window(message& msg);
-    static void slider_change(int state, heroWindow* window);
+    static i32 start_campaign(message& msg);
+    static i32 close_window(message& msg);
+    static void slider_change(i32 state, heroWindow* window);
 };
 
 #endif

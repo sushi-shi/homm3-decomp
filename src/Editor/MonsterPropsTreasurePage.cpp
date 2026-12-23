@@ -15,7 +15,7 @@
 #include "Editor/MonsterPropsTreasurePage.h"
 
 // The quantity edit and spin of each resource type.
-static const int g_treasureResourceControlIds[kNumGameResourceTypes][2] = {
+static const i32 g_treasureResourceControlIds[kNumGameResourceTypes][2] = {
     { IDC_RESOURCE1_EDIT, IDC_RESOURCE1_SPIN },
     { IDC_RESOURCE2_EDIT, IDC_RESOURCE2_SPIN },
     { IDC_RESOURCE3_EDIT, IDC_RESOURCE3_SPIN },
@@ -42,7 +42,7 @@ TMonsterPropsTreasurePage::~TMonsterPropsTreasurePage()
 void TMonsterPropsTreasurePage::DoDataExchange(CDataExchange* pDX)
 {
     DDX_Control(pDX, IDC_ARTIFACT_COMBO, _m_artifactCombo);
-    for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
+    for (u32 type = 0; type < kNumGameResourceTypes; type++) {
         DDX_Control(pDX, g_treasureResourceControlIds[type][0], _m_aResourceControls[type].m_quantityEdit);
         DDX_Control(pDX, g_treasureResourceControlIds[type][1], _m_aResourceControls[type].m_quantitySpin);
     }
@@ -50,7 +50,7 @@ void TMonsterPropsTreasurePage::DoDataExchange(CDataExchange* pDX)
 
 bool TMonsterPropsTreasurePage::_areResourceQuantitiesModified() const
 {
-    for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
+    for (u32 type = 0; type < kNumGameResourceTypes; type++) {
         if (_m_aResourceControls[type].m_quantity != _m_pMonster->getResourceQuantity(TGameResourceType(type)))
             return true;
     }
@@ -74,7 +74,7 @@ BOOL TMonsterPropsTreasurePage::OnInitDialog()
     GetDlgItem(IDC_RESOURCE7_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kRes7StaticStr);
     GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SMonsterPropsTreasurePageText::kArtifactStaticStr);
     _m_bModified = false;
-    unsigned int type;
+    u32 type;
     for (type = 0; type < kNumGameResourceTypes; type++)
         _m_aResourceControls[type].m_quantity = _m_pMonster->getResourceQuantity(TGameResourceType(type));
     _m_artifact = _m_pMonster->getArtifact();
@@ -82,20 +82,20 @@ BOOL TMonsterPropsTreasurePage::OnInitDialog()
     for (type = 0; type < kNumGameResourceTypes; type++) {
         _TResourceControls& controls = _m_aResourceControls[type];
         controls.m_quantityEdit.LimitText(TDigits<TMonster::s_kMaxResourceQuantity>::getDigits());
-        int displayQuantity = controls.m_quantity;
+        i32 displayQuantity = controls.m_quantity;
         CString text;
         text.Format("%d", displayQuantity);
         controls.m_quantityEdit.SetWindowText(text);
         controls.m_quantitySpin.SetRange(0, UD_MAXVAL);
     }
     _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(kSelNoneStr), eArtifactNone);
-    int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
+    i32 numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
                        : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
-    for (int artifact = 0; artifact < numArtifacts; artifact++) {
+    for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!(akArtifactTraits[artifact].m_class & ArtifactClassSpecial))
             _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(akArtifactTraits[artifact].m_name), artifact);
     }
-    int index = 0;
+    i32 index = 0;
     while (_m_artifactCombo.GetItemData(index) != _m_artifact)
         index++;
     _m_artifactCombo.SetCurSel(index);
@@ -106,8 +106,8 @@ BOOL TMonsterPropsTreasurePage::OnInitDialog()
 void TMonsterPropsTreasurePage::OnOK()
 {
     CPropertyPage::OnOK();
-    for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
-        int value = 0;
+    for (u32 type = 0; type < kNumGameResourceTypes; type++) {
+        i32 value = 0;
         CString text;
         _m_aResourceControls[type].m_quantityEdit.GetWindowText(text);
         sscanf(text, "%d", &value);

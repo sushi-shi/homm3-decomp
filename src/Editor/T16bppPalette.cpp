@@ -10,9 +10,9 @@
 //
 //     red   rrrrr...      green ggggg...      blue  bbbbb...
 //     entry 0 rrrrr ggggg bbbbb
-unsigned short T16bppPalette::rgbToEntry(const TRGB& rgb)
+u16 T16bppPalette::rgbToEntry(const TRGB& rgb)
 {
-    typedef T16bppBitmapBase<unsigned long> Format;
+    typedef T16bppBitmapBase<u32> Format;
     return ((rgb.red >> (8 - Format::redBits())) << Format::redShift())
          | ((rgb.green >> (8 - Format::greenBits())) << Format::greenShift())
          | ((rgb.blue >> (8 - Format::blueBits())) << Format::blueShift());

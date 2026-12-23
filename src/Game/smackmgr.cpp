@@ -177,31 +177,31 @@ SmackManager::SmackManagerStruct SmackManager::g_playingSmackState;
 namespace SmackManager {
 // Retail bug: this stays zero, so every main clip uses the first row's
 // preload setting. OpenSmacker always preloads the second clip.
-static unsigned char bSmackNum;
+static u8 bSmackNum;
 }
 // Each archive has its own directory of movie names and offsets.
 AnimHeaderStruct* g_installedSmackIndex;
-int g_armageddonSmackEntryCount;
+i32 g_armageddonSmackEntryCount;
 AnimHeaderStruct* g_armageddonSmackIndex;
 AnimHeaderStruct* AnimHeader;
-int g_installedSmackCount;
-int numAnim;
-static int RedShift;
-static int RedBits;
-static int GreenShift;
-static int GreenBits;
-static int BlueShift;
-static int BlueBits;
-int videoPauseStack = 0;
+i32 g_installedSmackCount;
+i32 numAnim;
+static i32 RedShift;
+static i32 RedBits;
+static i32 GreenShift;
+static i32 GreenBits;
+static i32 BlueShift;
+static i32 BlueBits;
+i32 videoPauseStack = 0;
 platform::FileHandle g_expansionVideoFile = NULL;
 platform::FileHandle g_installedVideoFile = NULL;
 platform::FileHandle AnimFile = NULL;
-static int insideNextFrame = 0;
-static int bSmackSound = 0;
-unsigned char SmackManager::PlayingSmacker = 0;   // SmackDoFrame is allowed
+static i32 insideNextFrame = 0;
+static i32 bSmackSound = 0;
+u8 SmackManager::PlayingSmacker = 0;              // SmackDoFrame is allowed
 
 // Only service pending sound requests. The on argument has no effect.
-void VideoSoundOnOff(int on)
+void VideoSoundOnOff(i32 on)
 {
     if (SmackManager::g_playingSmackState.m_smack
         || SmackManager::g_playingSmackState.m_smack2
@@ -231,7 +231,7 @@ void VideoRealignBuffers()
     BinkManager::playingBINK.height = gpWindowManager->screenBitmap->GetHeight();
 }
 
-int VideoPlay(int id, int x, int y, int w, int h)
+i32 VideoPlay(i32 id, i32 x, i32 y, i32 w, i32 h)
 {
     if (id < VIDEO_ID_3DO_LOGO
         || (SmackManager::SmackOptions[id].m_useBink && gConfig.PreferBink
@@ -244,7 +244,7 @@ int VideoPlay(int id, int x, int y, int w, int h)
 
 // autoDraw lets each decoder refresh the screen after decoding. Only
 // Smacker supports disabling automatic frame advance.
-void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
+void VideoOpen(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop, bool autoDraw,
                bool advance)
 {
     if (id < VIDEO_ID_3DO_LOGO
@@ -372,14 +372,14 @@ void VideoDrawRects()
             smk = SmackManager::g_playingSmackState.m_smack;
         else if (SmackManager::g_playingSmackState.m_smack2)
             smk = SmackManager::g_playingSmackState.m_smack2;
-        const unsigned long format = SmackManager::g_playingSmackState.m_bufferFlags;
+        const u32 format = SmackManager::g_playingSmackState.m_bufferFlags;
         platform::MovieRect rect;
         platform::nextChangedRect(smk, format, &rect);
-        long x = rect.left;
-        long y = rect.top;
-        long w = rect.width;
-        long h = rect.height;
-        long edge;
+        i32 x = rect.left;
+        i32 y = rect.top;
+        i32 w = rect.width;
+        i32 h = rect.height;
+        i32 edge;
         while (platform::nextChangedRect(smk, format, &rect)) {
             if (rect.left < x)
                 x = rect.left;
@@ -400,14 +400,14 @@ void VideoDrawRects()
         if (BinkManager::playingBINK.bink)
             bnk = BinkManager::playingBINK.bink;
         if (BinkManager::playingBINK.id != VIDEO_ID_NWC_LOGO) {
-            int count = platform::changedRects(bnk, BinkManager::SurfaceType);
+            i32 count = platform::changedRects(bnk, BinkManager::SurfaceType);
             platform::MovieRect rect = platform::changedRect(bnk, 0);
-            long x = rect.left;
-            long y = rect.top;
-            long w = rect.width;
-            long h = rect.height;
-            long edge;
-            for (int i = 1; i < count; i++) {
+            i32 x = rect.left;
+            i32 y = rect.top;
+            i32 w = rect.width;
+            i32 h = rect.height;
+            i32 edge;
+            for (i32 i = 1; i < count; i++) {
                 rect = platform::changedRect(bnk, i);
                 if (rect.left < x)
                     x = rect.left;
@@ -519,7 +519,7 @@ std::string get_video_file_name()
 
 bool LoadAnimHeaders()
 {
-    unsigned long nread;
+    u32 nread;
 
 #if HOMM3_CHECK_GAME_DISC
     AnimFile = platform::openForReading(get_video_file_name().c_str());
@@ -575,7 +575,7 @@ void DeleteAnimHeaders()
 
 bool LoadSoundHeaders()
 {
-    unsigned long nread;
+    u32 nread;
 
     SoundFile = platform::openForReading("data\\heroes3.snd");
     if (SoundFile == platform::noFile) {
@@ -645,9 +645,9 @@ void DeleteSoundHeaders()
 }
 
 // Armageddon's Blade looks in its own archive first.
-platform::SmackerMovie GetSmackFilePtr(const char* filename, unsigned long options)
+platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
 {
-    int i;
+    i32 i;
     char name[40];
 
     strcpy(name, filename);
@@ -693,9 +693,9 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, unsigned long optio
     return NULL;
 }
 
-void SmackManager::SetPixelFormat(unsigned long red_mask,
-                                  unsigned long green_mask,
-                                  unsigned long blue_mask)
+void SmackManager::SetPixelFormat(u32 red_mask,
+                                  u32 green_mask,
+                                  u32 blue_mask)
 {
     RedShift = 0;
     while (!(red_mask & 1) && red_mask) {
@@ -731,7 +731,7 @@ void SmackManager::SetPixelFormat(unsigned long red_mask,
     }
 }
 
-void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
+void SmackManager::OpenSmacker(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
                                bool autoDraw, bool advance)
 {
     if (gbNoSound != 0 || gpSoundManager->ds == NULL
@@ -743,8 +743,8 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
     VideoClose();
     platform::prepareSmacker();
 
-    unsigned long trackMask = bSmackSound ? platform::smackerSound : 0;
-    unsigned long videoMode =
+    u32 trackMask = bSmackSound ? platform::smackerSound : 0;
+    u32 videoMode =
         SmackManager::SmackOptions[SmackManager::bSmackNum].m_noFrameSkip
             ? platform::smackerPreload : 0;
 
@@ -872,17 +872,17 @@ void CloseSmacker()
     SmackManager::needsUpdate = false;
 }
 
-static unsigned char playSmackerCore(int id, int x, int y, int w, int h);
+static u8 playSmackerCore(i32 id, i32 x, i32 y, i32 w, i32 h);
 
-int PlaySmacker(int id, int x, int y, int w, int h)
+i32 PlaySmacker(i32 id, i32 x, i32 y, i32 w, i32 h)
 {
     gpSoundManager->m_playSounds = 1;
-    unsigned char result = playSmackerCore(id, x, y, w, h);
+    u8 result = playSmackerCore(id, x, y, w, h);
     PlayingSmacker = SmackManager::g_playingSmackState.m_paused = 0;
     return result;
 }
 
-void SetSmackFrame(int frame)
+void SetSmackFrame(i32 frame)
 {
     if (SmackManager::g_playingSmackState.m_smack && SmackManager::PlayingSmacker)
         platform::goToFrame(SmackManager::g_playingSmackState.m_smack, frame);
@@ -890,7 +890,7 @@ void SetSmackFrame(int frame)
 
 // Center the clip and pump input until playback finishes. On the first
 // run, ignore attempts to skip the movie. F4 never skips a movie.
-static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
+static u8 playSmackerCore(i32 id, i32 x, i32 y, i32 w, i32 h)
 {
     message msg;
     bool aborted;

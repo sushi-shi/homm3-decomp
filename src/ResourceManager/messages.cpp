@@ -21,7 +21,7 @@ const TMessage kMessages[] = {
 #undef HOMM3_MESSAGE
 };
 
-const int kMessageCount = sizeof(kMessages) / sizeof(kMessages[0]);
+const i32 kMessageCount = sizeof(kMessages) / sizeof(kMessages[0]);
 
 const language::MessageCatalog* s_catalog = NULL;
 
@@ -32,7 +32,7 @@ const TIndex& index()
 {
     static TIndex codes;
     if (codes.empty())
-        for (int i = 0; i < kMessageCount; i++)
+        for (i32 i = 0; i < kMessageCount; i++)
             codes[kMessages[i].code] = kMessages[i].english;
     return codes;
 }
@@ -46,20 +46,20 @@ const TIndex& index()
 // context, the byte 4 and the English text.
 enum { MO_MAGIC = 0x950412de, MO_HEADER = 28, CONTEXT_END = 4 };
 
-unsigned long wordAt(const std::string& bytes, unsigned long offset)
+u32 wordAt(const std::string& bytes, u32 offset)
 {
     if (offset > bytes.size() || bytes.size() - offset < 4)
         return 0;
-    const unsigned char* p = static_cast<const unsigned char*>(
+    const u8* p = static_cast<const u8*>(
         static_cast<const void*>(bytes.data() + offset));
-    return p[0] | static_cast<unsigned long>(p[1]) << 8
-        | static_cast<unsigned long>(p[2]) << 16 | static_cast<unsigned long>(p[3]) << 24;
+    return p[0] | static_cast<u32>(p[1]) << 8
+        | static_cast<u32>(p[2]) << 16 | static_cast<u32>(p[3]) << 24;
 }
 
-bool stringAt(const std::string& bytes, unsigned long entry, std::string& text)
+bool stringAt(const std::string& bytes, u32 entry, std::string& text)
 {
-    unsigned long length = wordAt(bytes, entry);
-    unsigned long offset = wordAt(bytes, entry + 4);
+    u32 length = wordAt(bytes, entry);
+    u32 offset = wordAt(bytes, entry + 4);
     if (offset > bytes.size() || length > bytes.size() - offset)
         return false;
     text.assign(bytes, offset, length);
@@ -69,18 +69,18 @@ bool stringAt(const std::string& bytes, unsigned long entry, std::string& text)
 // One conversion of a format: %, an argument's number and $ if it has one,
 // flags, width and precision, and the letter.
 struct TConversion {
-    int argument;
+    i32 argument;
     std::string spec;
     char letter;
 };
 
 // Reads the conversion that starts at the % of text and gives the
 // character after it.
-const char* readConversion(const char* text, int next, TConversion& conversion)
+const char* readConversion(const char* text, i32 next, TConversion& conversion)
 {
     const char* p = text + 1;
     char* end;
-    long number = strtol(p, &end, 10);
+    i32 number = strtol(p, &end, 10);
     conversion.argument = next;
     conversion.spec = "%";
     if (number > 0 && *end == '$') {
@@ -123,18 +123,18 @@ bool MessageCatalog::load(FILE* file, std::string& problem)
     size_t count;
     while ((count = fread(block, 1, sizeof(block), file)) > 0)
         bytes.append(block, count);
-    if (bytes.size() < MO_HEADER || wordAt(bytes, 0) != static_cast<unsigned long>(MO_MAGIC)) {
+    if (bytes.size() < MO_HEADER || wordAt(bytes, 0) != static_cast<u32>(MO_MAGIC)) {
         problem = "not a gettext catalog";
         return false;
     }
-    unsigned long strings = wordAt(bytes, 8);
-    unsigned long originals = wordAt(bytes, 12);
-    unsigned long translations = wordAt(bytes, 16);
+    u32 strings = wordAt(bytes, 8);
+    u32 originals = wordAt(bytes, 12);
+    u32 translations = wordAt(bytes, 16);
     if (strings > bytes.size() / 16) {
         problem = "a damaged gettext catalog";
         return false;
     }
-    for (unsigned long i = 0; i < strings; i++) {
+    for (u32 i = 0; i < strings; i++) {
         std::string original;
         std::string translation;
         if (!stringAt(bytes, originals + 8 * i, original)
@@ -160,7 +160,7 @@ bool MessageCatalog::load(FILE* file, std::string& problem)
 void MessageCatalog::loadUntranslated(FILE* file)
 {
     std::string line;
-    int c;
+    i32 c;
     do {
         c = getc(file);
         if (c != EOF && c != '\n') {
@@ -242,7 +242,7 @@ const char* Tr(const char* code)
     return english;
 }
 
-int FormatTextList(char* buffer, const char* format, va_list arguments)
+i32 FormatTextList(char* buffer, const char* format, va_list arguments)
 {
     if (!numbersArguments(format))
         return vsprintf(buffer, format, arguments);
@@ -252,24 +252,24 @@ int FormatTextList(char* buffer, const char* format, va_list arguments)
     std::vector<char> kinds;
     TConversion conversion;
     const char* p = format;
-    int next = 0;
+    i32 next = 0;
     while ((p = strchr(p, '%')) != NULL) {
         if (p[1] == '%') {
             p += 2;
             continue;
         }
         p = readConversion(p, next++, conversion);
-        if (conversion.argument >= static_cast<int>(kinds.size()))
+        if (conversion.argument >= static_cast<i32>(kinds.size()))
             kinds.resize(conversion.argument + 1, 'd');
         kinds[conversion.argument] = conversion.letter;
     }
-    std::vector<int> numbers(kinds.size());
+    std::vector<i32> numbers(kinds.size());
     std::vector<const char*> strings(kinds.size());
-    for (unsigned i = 0; i < kinds.size(); i++) {
+    for (u32 i = 0; i < kinds.size(); i++) {
         if (kinds[i] == 's')
             strings[i] = va_arg(arguments, const char*);
         else
-            numbers[i] = va_arg(arguments, int);
+            numbers[i] = va_arg(arguments, i32);
     }
 
     char* out = buffer;
@@ -292,11 +292,11 @@ int FormatTextList(char* buffer, const char* format, va_list arguments)
     return out - buffer;
 }
 
-int FormatText(char* buffer, const char* format, ...)
+i32 FormatText(char* buffer, const char* format, ...)
 {
     va_list arguments;
     va_start(arguments, format);
-    int count = FormatTextList(buffer, format, arguments);
+    i32 count = FormatTextList(buffer, format, arguments);
     va_end(arguments);
     return count;
 }

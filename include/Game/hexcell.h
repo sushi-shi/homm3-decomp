@@ -1,6 +1,7 @@
 #ifndef HOMM3_HEXCELL_H
 #define HOMM3_HEXCELL_H
 
+#include "fixed_ints.h"
 #include "struct.h"
 
 class army;
@@ -23,41 +24,41 @@ public:
 
     // Pixel coordinates. The next row starts at hexBRY. The bottom
     // tip of this hex extends to fullHexBRY.
-    short refX;
-    short refY;
-    short hexULX;
-    short hexULY;
-    short hexBRX;
-    short hexBRY;
-    short fullHexBRY;
-    unsigned int attributes;
-    int obstacleIndex;
+    i16 refX;
+    i16 refY;
+    i16 hexULX;
+    i16 hexULY;
+    i16 hexBRX;
+    i16 hexBRY;
+    i16 fullHexBRY;
+    u32 attributes;
+    i32 obstacleIndex;
     // A negative side means the hex is empty.
-    signed char armyGroup;
-    signed char armyIndex;
+    i8 armyGroup;
+    i8 armyIndex;
     // A double-wide stack uses 0 in its left hex and 1 in its right,
     // regardless of the direction it faces. Other stacks use -1.
-    signed char partOfDouble;
+    i8 partOfDouble;
     // Each body has a side, slot and, for wide creatures, a half.
     // remove_corpse shifts all three arrays together.
     enum { MAX_BODIES = 14 };
-    int iBodiesInHex;
-    signed char deadArmyGroup[MAX_BODIES];
-    signed char deadArmyIndex[MAX_BODIES];
-    signed char deadPartOfDouble[MAX_BODIES];
+    i32 iBodiesInHex;
+    i8 deadArmyGroup[MAX_BODIES];
+    i8 deadArmyIndex[MAX_BODIES];
+    i8 deadPartOfDouble[MAX_BODIES];
     // SeedCombatPosition marks reachable anchors and the second hex
     // of each possible double-wide position separately.
     bool bValidMove;
     bool front_move;
-    unsigned char mouse_shaded;
+    u8 mouse_shaded;
     // Slot in the saved background, 45 pixels wide. Use -1 for none.
-    signed char background_offset;
+    i8 background_offset;
     SLimitData obstacleLimitData;
     SLimitData cloudLimitData;
 
     hexcell();
     army* get_army() const;
-    army* get_dead_army(int i) const;
+    army* get_dead_army(i32 i) const;
 
     bool HasArmy() const;
 

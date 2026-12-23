@@ -3,6 +3,8 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
+
 // A combination artifact lists its parts as bits. Searching for the next
 // set bit returns the artifact number in the iterator's position.
 //
@@ -57,7 +59,7 @@ inline bool operator!=(const bitset_const_iterator_type<N>& left,
 }
 
 template<size_t N>
-inline int operator-(const bitset_const_iterator_type<N>& left,
+inline i32 operator-(const bitset_const_iterator_type<N>& left,
                      const bitset_const_iterator_type<N>& right)
 {
     return left.m_position - right.m_position;

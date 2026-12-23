@@ -2,16 +2,18 @@
 #ifndef HOMM3_PROGRESS_BAR_H
 #define HOMM3_PROGRESS_BAR_H
 
+#include "fixed_ints.h"
+
 class type_progress_bar {
 public:
-    int m_steps;
-    int m_done;
+    i32 m_steps;
+    i32 m_done;
 
-    type_progress_bar(int totalSteps);
+    type_progress_bar(i32 totalSteps);
     virtual ~type_progress_bar();
-    int get_max_value() const { return m_steps; }
-    virtual void set_max_value(int totalSteps);
-    virtual void increment(int amount) = 0;
+    i32 get_max_value() const { return m_steps; }
+    virtual void set_max_value(i32 totalSteps);
+    virtual void increment(i32 amount) = 0;
 };
 
 #endif

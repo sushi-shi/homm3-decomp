@@ -72,7 +72,7 @@ t_initializer::t_initializer(platform::ProgramHandle instance, platform::WindowH
         if (file.open((std::string("data\\") + shadowProjectName).c_str(),
                       std::ios_base::in | std::ios_base::binary) == NULL)
             throw t_initialize_failure();
-        int size = file.pubseekoff(0, std::ios_base::end);
+        i32 size = file.pubseekoff(0, std::ios_base::end);
         file.pubseekoff(0, std::ios_base::beg);
         project = TAutoArrayPtr<char>(new char[size]);
         file.sgetn(project.get(), size);
@@ -80,7 +80,7 @@ t_initializer::t_initializer(platform::ProgramHandle instance, platform::WindowH
         LODFile* resource = ResourceManager::PointToBitmapResource(shadowProjectName);
         if (resource == NULL)
             throw t_initialize_failure();
-        int size = ResourceManager::GetBitmapResourceSize(shadowProjectName);
+        i32 size = ResourceManager::GetBitmapResourceSize(shadowProjectName);
         project = TAutoArrayPtr<char>(new char[size]);
         ResourceManager::ReadFromResource(resource, project.get(), size);
     }
@@ -116,8 +116,8 @@ void force_feedback::on_window_moved()
 {
     platform::ScreenPoint origin = platform::windowOrigin(t_initializer::s_window);
 
-    long dx = origin.x - g_immWindowOrigin.x;
-    long dy = origin.y - g_immWindowOrigin.y;
+    i32 dx = origin.x - g_immWindowOrigin.x;
+    i32 dy = origin.y - g_immWindowOrigin.y;
     if (dx != 0 || dy != 0) {
         g_immWindowOrigin.x = origin.x;
         g_immWindowOrigin.y = origin.y;
@@ -131,7 +131,7 @@ void force_feedback::on_window_moved()
     }
 }
 
-bool force_feedback::start_effect(const char* effectName, int count)
+bool force_feedback::start_effect(const char* effectName, i32 count)
 {
     if (t_initializer::s_project == NULL)
         return false;
@@ -146,13 +146,13 @@ bool force_feedback::start_effect(const char* effectName, int count)
 namespace force_feedback {
 class t_enclosure::t_impl {
 public:
-    t_impl(const RECT& rect, long wallStiffness, unsigned long wallWidth,
-           unsigned long wallSaturation, bool innerWalls, bool outerWalls);
+    t_impl(const RECT& rect, i32 wallStiffness, u32 wallWidth,
+           u32 wallSaturation, bool innerWalls, bool outerWalls);
     ~t_impl();
     RECT get_boundary() const;
     bool move(const RECT& rect);
-    bool change_parameters(const RECT& rect, long wallStiffness,
-                           unsigned long wallWidth, unsigned long wallSaturation,
+    bool change_parameters(const RECT& rect, i32 wallStiffness,
+                           u32 wallWidth, u32 wallSaturation,
                            bool innerWalls, bool outerWalls);
     bool start();
     void stop();
@@ -164,9 +164,9 @@ private:
 
 // The horizontal and vertical walls share the same stiffness, width and
 // saturation. The mask selects which side of each wall resists the mouse.
-force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, long wallStiffness,
-                                            unsigned long wallWidth,
-                                            unsigned long wallSaturation,
+force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, i32 wallStiffness,
+                                            u32 wallWidth,
+                                            u32 wallSaturation,
                                             bool innerWalls,
                                             bool outerWalls)
     : m_enclosure(new CImmEnclosure)
@@ -218,9 +218,9 @@ bool force_feedback::t_enclosure::t_impl::move(const RECT& rect)
 
 // Never called.
 bool force_feedback::t_enclosure::t_impl::change_parameters(const RECT& rect,
-                                                            long wallStiffness,
-                                                            unsigned long wallWidth,
-                                                            unsigned long wallSaturation,
+                                                            i32 wallStiffness,
+                                                            u32 wallWidth,
+                                                            u32 wallSaturation,
                                                             bool innerWalls,
                                                             bool outerWalls)
 {
@@ -250,9 +250,9 @@ inline void force_feedback::t_enclosure::t_impl::stop()
     m_enclosure->Stop();
 }
 
-force_feedback::t_enclosure::t_enclosure(const RECT& rect, long wallStiffness,
-                                         unsigned long wallWidth,
-                                         unsigned long wallSaturation,
+force_feedback::t_enclosure::t_enclosure(const RECT& rect, i32 wallStiffness,
+                                         u32 wallWidth,
+                                         u32 wallSaturation,
                                          bool innerWalls,
                                          bool outerWalls)
     : m_impl(new t_impl(rect, wallStiffness, wallWidth, wallSaturation,
@@ -290,9 +290,9 @@ bool force_feedback::t_enclosure::move(const RECT& rect)
 
 // Never called.
 // Change an existing enclosure's boundary and wall settings.
-bool force_feedback::t_enclosure::change_parameters(const RECT& rect, long wallStiffness,
-                                                    unsigned long wallWidth,
-                                                    unsigned long wallSaturation,
+bool force_feedback::t_enclosure::change_parameters(const RECT& rect, i32 wallStiffness,
+                                                    u32 wallWidth,
+                                                    u32 wallSaturation,
                                                     bool innerWalls, bool outerWalls)
 {
     return m_impl->change_parameters(rect, wallStiffness, wallWidth,
@@ -308,7 +308,7 @@ bool force_feedback::initialize(platform::ProgramHandle, platform::WindowHandle)
     return false;
 }
 
-bool force_feedback::start_effect(const char*, int)
+bool force_feedback::start_effect(const char*, i32)
 {
     return false;
 }
@@ -316,7 +316,7 @@ bool force_feedback::start_effect(const char*, int)
 class force_feedback::t_enclosure::t_impl {
 };
 
-force_feedback::t_enclosure::t_enclosure(const RECT&, long, unsigned long, unsigned long, bool,
+force_feedback::t_enclosure::t_enclosure(const RECT&, i32, u32, u32, bool,
                                          bool)
 {
     throw t_create_failure();

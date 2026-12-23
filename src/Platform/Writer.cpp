@@ -47,7 +47,7 @@ void Writer::flush()
 
 void Writer::finish()
 {
-    for (int i = 0; i < 1000; ++i) {
+    for (i32 i = 0; i < 1000; ++i) {
         if (m_mutex.try_lock()) {
             bool done = m_text.empty() && !m_writing;
             m_asked = true;

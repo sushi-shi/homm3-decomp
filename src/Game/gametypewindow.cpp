@@ -46,8 +46,8 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     gpGame->is_tutorial = false;
 
     Widgets.reserve(NWIDGETS);
-    int x = 114;
-    int y = 312;
+    i32 x = 114;
+    i32 y = 312;
     Widgets.push_back(new bitmapBorder16(
         x, y, 300, 48, NEW_LOAD_ID,
         NewLoadPic[loadGameMode], widget::BITMAP_BORDER));
@@ -100,7 +100,7 @@ TGameTypeWindow::~TGameTypeWindow()
     g_gameTypeDlg = NULL;
 }
 
-static int GameTypeWindowHandler(message& msg);
+static i32 GameTypeWindowHandler(message& msg);
 
 void TGameTypeWindow::DoModal()
 {
@@ -109,9 +109,9 @@ void TGameTypeWindow::DoModal()
     gpWindowManager->DoDialog(this, GameTypeWindowHandler);
 }
 
-static int GameTypeWindowHandler(message& msg)
+static i32 GameTypeWindowHandler(message& msg)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
     bool redraw = false;
@@ -121,7 +121,7 @@ static int GameTypeWindowHandler(message& msg)
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpIndex;
+            i32 helpIndex;
             switch (msg.codeY) {
             case TGameTypeWindow::SINGLE_ID:
                 helpIndex = 0;
@@ -159,13 +159,13 @@ static int GameTypeWindowHandler(message& msg)
             }
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_gameTypeDlg->findWidget(msg.mouseX, msg.mouseY);
+        i32 hoverID = g_gameTypeDlg->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             redraw = true;
             lastIMHoverID = hoverID;
 
             if (!gbNoCDRom) {
-                for (int id = TGameTypeWindow::SINGLE_ID;
+                for (i32 id = TGameTypeWindow::SINGLE_ID;
                      id <= TGameTypeWindow::QUIT_ID; ++id) {
                     g_gameTypeDlg->GetWidget(id)->send_message(
                         widget::WIDGET_CLEAR_STATUS,

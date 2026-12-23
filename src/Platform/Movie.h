@@ -4,6 +4,7 @@
 #ifndef HOMM3_PLATFORM_MOVIE_H
 #define HOMM3_PLATFORM_MOVIE_H
 
+#include "fixed_ints.h"
 #include "Audio.h"
 
 #include <cstdint>
@@ -15,10 +16,10 @@ namespace platform::movie {
 enum class Format { Smacker, Bink };
 
 struct Info {
-    int width = 0;
-    int height = 0;
+    i32 width = 0;
+    i32 height = 0;
     // Without Smacker's ring frame, which repeats the first one.
-    int frames = 0;
+    i32 frames = 0;
     // Frame duration in microseconds.
     std::uint32_t frameMicroseconds = 100000;
     // Frames per second as the file states it.
@@ -28,8 +29,8 @@ struct Info {
 
 // Interleaved signed 16-bit samples of the movie's first audio track.
 struct Audio {
-    int rate = 22050;
-    int channels = 1;
+    i32 rate = 22050;
+    i32 channels = 1;
     std::vector<std::int16_t> samples;
 };
 
@@ -39,11 +40,11 @@ public:
     virtual const Info& info() const = 0;
     // Decodes frame index (from 0). Going back starts again from the
     // beginning; false when the frame cannot be decoded.
-    virtual bool decode(int index) = 0;
+    virtual bool decode(i32 index) = 0;
     // Writes the decoded frame as 5:6:5 RGB at x, y of a destination of
     // the given pitch and height, clipped to it.
-    virtual void copyTo(std::uint16_t* destination, int pitchBytes, int width, int height, int x,
-                        int y) const = 0;
+    virtual void copyTo(std::uint16_t* destination, i32 pitchBytes, i32 width, i32 height, i32 x,
+                        i32 y) const = 0;
     // The audio of the whole movie, decoded once.
     virtual const Audio& audio() = 0;
     // The same, decoded as it plays, from a descriptor of its own; null for
@@ -53,7 +54,7 @@ public:
 
 // Opens the movie that starts at the current position of descriptor. The
 // descriptor stays the caller's.
-std::unique_ptr<Movie> open(int descriptor, Format format);
+std::unique_ptr<Movie> open(i32 descriptor, Format format);
 
 }
 

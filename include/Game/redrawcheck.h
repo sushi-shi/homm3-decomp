@@ -1,6 +1,8 @@
 #ifndef HOMM3_REDRAWCHECK_H
 #define HOMM3_REDRAWCHECK_H
 
+#include "fixed_ints.h"
+
 // A checker of partial redraws for the POSIX build (docs/porting.md,
 // Drawing). HOMM3_REDRAW_CHECK names a folder for its reports; without
 // it nothing is checked. The Win32 programs compile none of it.
@@ -36,7 +38,7 @@ class army;
 namespace redraw_check {
 
 // The battlefield, with a stack in flight on top if there is one.
-void combatScreen(const char* where, army* flier = 0, int x = 0, int y = 0);
+void combatScreen(const char* where, army* flier = 0, i32 x = 0, i32 y = 0);
 // The player's screen, or the battlefield on it, holds all that was drawn.
 void buffer(const char* where, bool battlefield);
 // Something was copied to the player's screen.

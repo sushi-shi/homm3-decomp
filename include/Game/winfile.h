@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 
+#include "fixed_ints.h"
 #include "platform.h"
 
 // Windows file attributes. GetAttribute returns faError on failure.
@@ -47,20 +48,20 @@ public:
     virtual bool Close();
     virtual bool Open(const char* sFilename, FileMode mode);
     virtual bool IsOpen();
-    virtual unsigned long Read(void* pData, unsigned long dBytes);
-    virtual unsigned long Write(void* pData, unsigned long dBytes);
-    virtual unsigned long Seek(unsigned long dBytesToSeek, unsigned long dStart);
-    virtual unsigned long SeekBegin();
-    virtual unsigned long SeekEnd();
-    virtual unsigned long SeekCur(int seekAmt);
-    virtual unsigned long GetPosition();
-    virtual unsigned long GetLength();
+    virtual u32 Read(void* pData, u32 dBytes);
+    virtual u32 Write(void* pData, u32 dBytes);
+    virtual u32 Seek(u32 dBytesToSeek, u32 dStart);
+    virtual u32 SeekBegin();
+    virtual u32 SeekEnd();
+    virtual u32 SeekCur(i32 seekAmt);
+    virtual u32 GetPosition();
+    virtual u32 GetLength();
 
     char* GetLastError();
 
 protected:
     char sLastError[256];
-    unsigned char open;
+    u8 open;
 
     void UpdateError(const char* sError);
 
@@ -82,7 +83,7 @@ public:
     virtual bool Open(const char* fileName, FileMode mode);
     virtual bool Close();
     virtual bool IsOpen();
-    virtual bool ReadLine(char* buffer, int bufferSize);
+    virtual bool ReadLine(char* buffer, i32 bufferSize);
     virtual bool WriteLine(char* line);
 
 protected:
@@ -98,7 +99,7 @@ public:
     bool FindFile(const char* sFile);
     bool FindNext();
     void Close();
-    unsigned long GetLength();
+    u32 GetLength();
     char* GetFilename();
     bool IsReadOnly();
     bool IsSystem();

@@ -27,7 +27,7 @@ bool take(Search& search, platform::FoundFile* found)
         return false;
     const platform::files::Entry& entry = search.entries[search.next++];
     std::snprintf(found->name, sizeof(found->name), "%s", entry.name.c_str());
-    found->time_write = static_cast<long>(entry.modified);
+    found->time_write = static_cast<i32>(entry.modified);
     return true;
 }
 
@@ -51,21 +51,21 @@ bool platform::changeFolder(const char* path)
 }
 
 // The search is an address, which the 32-bit port can keep in a long.
-long platform::findFirst(const char* pattern, FoundFile* found)
+i32 platform::findFirst(const char* pattern, FoundFile* found)
 {
     Search* search = new Search { files::list(pattern), 0 };
     if (take(*search, found))
-        return reinterpret_cast<long>(search);
+        return reinterpret_cast<i32>(search);
     delete search;
     return -1;
 }
 
-bool platform::findNext(long search, FoundFile* found)
+bool platform::findNext(i32 search, FoundFile* found)
 {
     return take(*reinterpret_cast<Search*>(search), found);
 }
 
-void platform::closeFind(long search)
+void platform::closeFind(i32 search)
 {
     delete reinterpret_cast<Search*>(search);
 }
@@ -97,17 +97,17 @@ bool platform::deleteFile(const char* path)
 // The space for the player's folder, in clusters of 32 KB as FAT had them.
 // More than 2 GB is reported as 2 GB, as Windows 98 does: the game's
 // product of the three would wrap at 4 GB and could come out small.
-bool platform::diskSpace(unsigned long* sectorsPerCluster, unsigned long* bytesPerSector,
-                         unsigned long* freeClusters, unsigned long* totalClusters)
+bool platform::diskSpace(u32* sectorsPerCluster, u32* bytesPerSector,
+                         u32* freeClusters, u32* totalClusters)
 {
     struct statvfs status;
     if (statvfs(host::userRoot().c_str(), &status) != 0) {
         host::report("folder", "no free space of %s: %s", host::userRoot().c_str(), std::strerror(errno));
         return false;
     }
-    const unsigned long long cluster = 64 * 512;
-    auto clusters = [&](unsigned long long blocks) {
-        return static_cast<unsigned long>(
+    const u64 cluster = 64 * 512;
+    auto clusters = [&](u64 blocks) {
+        return static_cast<u32>(
             std::min(blocks * status.f_frsize / cluster, 0x10000ull));
     };
     *sectorsPerCluster = 64;

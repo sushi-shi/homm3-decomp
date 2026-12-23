@@ -1,6 +1,7 @@
 #ifndef HOMM3_TEXT_H
 #define HOMM3_TEXT_H
 
+#include "fixed_ints.h"
 #include "difficulty.h"
 #include "herotraits.h"
 #include "objnames.h"
@@ -110,7 +111,7 @@ enum EArmySizeNameSet {
     ARMY_SIZE_GUARD = 2,
     ARMY_SIZE_NAME_SET_COUNT
 };
-const int ARMY_SIZE_CATEGORY_COUNT = 9;
+const i32 ARMY_SIZE_CATEGORY_COUNT = 9;
 extern const char* gArmySizeNames[ARMY_SIZE_CATEGORY_COUNT][ARMY_SIZE_NAME_SET_COUNT];
 extern THelpText gCampaignBriefHelp[62];
 extern THelpText gSingleSelectionHelp[245];
@@ -154,7 +155,7 @@ extern const char* cDirections[DIRECTION_TEXT_CENTER + 1];
 
 // Rumours and victory text use decimal cutoffs. Quests use integer division.
 enum EMapThird { MAP_THIRD_FIRST, MAP_THIRD_MIDDLE, MAP_THIRD_LAST };
-EMapThird mapThird(int position, double lower, double upper);
+EMapThird mapThird(i32 position, double lower, double upper);
 const char* mapDirectionText(EMapThird column, EMapThird row);
 extern const char* cRumourTerrainDescriptions[kNumTerrainTypes];
 extern const char* const_wise_tree_price_text[3];

@@ -48,25 +48,25 @@ namespace language {
 namespace maptext {
 
 #ifdef _MSC_VER
-typedef unsigned __int64 TMark;
+typedef u64 TMark;
 #else
-typedef unsigned long long TMark;
+typedef u64 TMark;
 #endif
 
 // 64-bit FNV-1a, as tools/map_text.py has it.
-TMark markOf(const char* text, unsigned length)
+TMark markOf(const char* text, u32 length)
 {
-    TMark mark = static_cast<TMark>(0xcbf29ce4UL) << 32 | 0x84222325UL;
-    const TMark prime = static_cast<TMark>(0x100UL) << 32 | 0x1b3UL;
-    for (unsigned i = 0; i < length; ++i)
-        mark = (mark ^ static_cast<unsigned char>(text[i])) * prime;
+    TMark mark = static_cast<TMark>(0xcbf29ce4U) << 32 | 0x84222325U;
+    const TMark prime = static_cast<TMark>(0x100U) << 32 | 0x1b3U;
+    for (u32 i = 0; i < length; ++i)
+        mark = (mark ^ static_cast<u8>(text[i])) * prime;
     return mark;
 }
 
 std::string lowerCase(const std::string& text)
 {
     std::string result = text;
-    for (unsigned i = 0; i < result.size(); ++i)
+    for (u32 i = 0; i < result.size(); ++i)
         if (result[i] >= 'A' && result[i] <= 'Z')
             result[i] += 'a' - 'A';
     return result;
@@ -80,9 +80,9 @@ bool startsWith(const std::string& text, const char* beginning)
 struct TTranslation {
     std::string code;
     EMapText kind;
-    int scenario;
+    i32 scenario;
     // Of an object or town; x is -1 for the other texts.
-    int x, y, z;
+    i32 x, y, z;
     TMark mark;
     std::string text;
 };
@@ -125,8 +125,8 @@ void readCode(TTranslation& entry)
     };
 
     std::string words;
-    int numbers[3];
-    int count = 0;
+    i32 numbers[3];
+    i32 count = 0;
     entry.scenario = 0;
     entry.kind = MAP_TEXT_UNKNOWN;
     entry.x = entry.y = entry.z = -1;
@@ -151,7 +151,7 @@ void readCode(TTranslation& entry)
         entry.y = numbers[1];
         entry.z = numbers[2];
     }
-    unsigned i;
+    u32 i;
     for (i = 0; i < sizeof(kinds) / sizeof(kinds[0]); ++i)
         if (words == kinds[i].words)
             entry.kind = kinds[i].kind;
@@ -164,10 +164,10 @@ void readCode(TTranslation& entry)
 // A character as the selected language's texts hold it or, where its fonts do
 // not draw it, as a letter of another page that an installed language draws
 // (charset.h). Nothing where none does.
-std::string bytesOf(unsigned long character)
+std::string bytesOf(u32 character)
 {
     const CharacterSet* own = CharacterSet::selected();
-    int code = own ? own->fromUnicode(character)
+    i32 code = own ? own->fromUnicode(character)
         : platform::byteOfCharacter(CodePage(), character);
     std::string bytes;
     if (code > 0xff)
@@ -176,12 +176,12 @@ std::string bytesOf(unsigned long character)
         bytes += static_cast<char>(code);
     if (code && (code < 0x80 || (own ? own->draws(code) : Draws(code))))
         return bytes;
-    static const int pages[] = {
+    static const i32 pages[] = {
         codepage::WESTERN, codepage::CENTRAL_EUROPE, codepage::CYRILLIC,
         codepage::SIMPLIFIED_CHINESE, codepage::TRADITIONAL_CHINESE
     };
-    for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i) {
-        int foreign;
+    for (u32 i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i) {
+        i32 foreign;
         if (codepage::isDoubleByte(pages[i])) {
             const CharacterSet* characters = CharactersOf(pages[i]);
             foreign = characters ? characters->fromUnicode(character) : 0;
@@ -193,7 +193,7 @@ std::string bytesOf(unsigned long character)
     }
     // The game's own fonts have the letters of Western Europe, but a box in
     // place of these three: the euro sign and the Z with a caron.
-    int western = platform::byteOfCharacter(codepage::WESTERN, character);
+    i32 western = platform::byteOfCharacter(codepage::WESTERN, character);
     if (western && western != 0x80 && western != 0x8e && western != 0x9e)
         return !own && CodePage() == codepage::WESTERN ? bytes
             : CharacterSet::foreign(codepage::WESTERN, western);
@@ -205,7 +205,7 @@ class TCatalog {
 public:
     std::string name;           // for reports
     std::string language;       // of the map itself
-    int codePage;
+    i32 codePage;
     std::vector<TTranslation> texts;
     // Of all languages in the text: their names, and the texts they have.
     std::vector<std::string> languages;
@@ -217,13 +217,13 @@ public:
     void read(const std::string& from, const std::string& data, const std::string& wanted);
     // Drops the translations of other originals than these; their codes.
     std::vector<std::string> keepOnly(const std::set<TMark>& originals);
-    const TTranslation* find(TMark mark, EMapText kind, int scenario,
-                             int x, int y, int z) const;
+    const TTranslation* find(TMark mark, EMapText kind, i32 scenario,
+                             i32 x, i32 y, i32 z) const;
     // The map's own name or description.
     const TTranslation* findOnly(EMapText kind) const;
 
 private:
-    std::map<TMark, std::vector<int> > m_byMark;
+    std::map<TMark, std::vector<i32> > m_byMark;
 
     bool readTranslation(const std::string& line);
     bool decode(const std::string& text, std::string& result);
@@ -233,7 +233,7 @@ bool TCatalog::decode(const std::string& text, std::string& result)
 {
     const char* at = text.c_str();
     while (*at) {
-        long character = codepage::nextCharacter(at);
+        i32 character = codepage::nextCharacter(at);
         if (character == '\\') {
             char escaped = *at++;
             if (escaped != 'n' && escaped != 't' && escaped != 'r' && escaped != '\\')
@@ -264,7 +264,7 @@ bool TCatalog::readTranslation(const std::string& line)
     TTranslation entry;
     entry.code = line.substr(0, first);
     entry.mark = 0;
-    for (unsigned i = 1; i <= 16; ++i) {
+    for (u32 i = 1; i <= 16; ++i) {
         char digit = line[first + i];
         const char* digits = "0123456789abcdef";
         const char* found = strchr(digits, digit);
@@ -285,7 +285,7 @@ void TCatalog::read(const std::string& from, const std::string& data, const std:
     name = from;
     bool mine = false;
     bool good = true;
-    int number = 0;
+    i32 number = 0;
     std::string::size_type start = 0;
     while (good && start < data.size()) {
         std::string::size_type end = data.find('\n', start);
@@ -335,7 +335,7 @@ std::vector<std::string> TCatalog::keepOnly(const std::set<TMark>& originals)
     std::vector<std::string> dropped;
     std::vector<TTranslation> kept;
     m_byMark.clear();
-    for (unsigned i = 0; i < texts.size(); ++i) {
+    for (u32 i = 0; i < texts.size(); ++i) {
         if (originals.count(texts[i].mark)) {
             m_byMark[texts[i].mark].push_back(kept.size());
             kept.push_back(texts[i]);
@@ -349,7 +349,7 @@ std::vector<std::string> TCatalog::keepOnly(const std::set<TMark>& originals)
 
 const TTranslation* TCatalog::findOnly(EMapText kind) const
 {
-    for (unsigned i = 0; i < texts.size(); ++i)
+    for (u32 i = 0; i < texts.size(); ++i)
         if (texts[i].kind == kind && texts[i].scenario == 0)
             return &texts[i];
     return NULL;
@@ -358,19 +358,19 @@ const TTranslation* TCatalog::findOnly(EMapText kind) const
 // Several texts can have one original. The same kind of text is a condition:
 // a release may translate a map's name and not the hero of that name. Then
 // the campaign's scenario counts, then the distance on the map.
-const TTranslation* TCatalog::find(TMark mark, EMapText kind, int scenario,
-                                   int x, int y, int z) const
+const TTranslation* TCatalog::find(TMark mark, EMapText kind, i32 scenario,
+                                   i32 x, i32 y, i32 z) const
 {
-    std::map<TMark, std::vector<int> >::const_iterator found = m_byMark.find(mark);
+    std::map<TMark, std::vector<i32> >::const_iterator found = m_byMark.find(mark);
     if (found == m_byMark.end())
         return NULL;
     const TTranslation* best = NULL;
-    int bestDistance = 0;
-    for (unsigned i = 0; i < found->second.size(); ++i) {
+    i32 bestDistance = 0;
+    for (u32 i = 0; i < found->second.size(); ++i) {
         const TTranslation& entry = texts[found->second[i]];
         if (entry.kind != kind)
             continue;
-        int distance = entry.scenario == scenario ? 0 : 1000000;
+        i32 distance = entry.scenario == scenario ? 0 : 1000000;
         if (x >= 0 && entry.x >= 0)
             distance += 1000 * abs(entry.z - z) + abs(entry.x - x) + abs(entry.y - y);
         if (!best || distance < bestDistance) {
@@ -383,11 +383,11 @@ const TTranslation* TCatalog::find(TMark mark, EMapText kind, int scenario,
 
 // --- a map's file ----------------------------------------------------------
 
-unsigned long numberAt(const std::string& data, unsigned at)
+u32 numberAt(const std::string& data, u32 at)
 {
-    unsigned long number = 0;
-    for (int i = 3; i >= 0; --i)
-        number = number << 8 | static_cast<unsigned char>(data[at + i]);
+    u32 number = 0;
+    for (i32 i = 3; i >= 0; --i)
+        number = number << 8 | static_cast<u8>(data[at + i]);
     return number;
 }
 
@@ -406,7 +406,7 @@ bool readWhole(const std::string& path, std::string& data)
 
 // The next gzip stream of a file, or all the rest of one that is not
 // compressed. at moves past it.
-bool nextStream(const std::string& data, unsigned& at, std::string& plain)
+bool nextStream(const std::string& data, u32& at, std::string& plain)
 {
     plain.erase();
     if (at + 18 > data.size() || data[at] != '\x1f' || data[at + 1] != '\x8b') {
@@ -414,12 +414,12 @@ bool nextStream(const std::string& data, unsigned& at, std::string& plain)
         at = data.size();
         return true;
     }
-    int flags = static_cast<unsigned char>(data[at + 3]);
-    unsigned start = at + 10;
+    i32 flags = static_cast<u8>(data[at + 3]);
+    u32 start = at + 10;
     if (flags & 4)              // an extra field with its length in two bytes
-        start += 2 + static_cast<unsigned char>(data[start])
-            + 256 * static_cast<unsigned char>(data[start + 1]);
-    for (int text = 8; text <= 16; text += 8)   // a name, a comment
+        start += 2 + static_cast<u8>(data[start])
+            + 256 * static_cast<u8>(data[start + 1]);
+    for (i32 text = 8; text <= 16; text += 8)   // a name, a comment
         if (flags & text)
             while (start < data.size() && data[start++])
                 ;
@@ -435,7 +435,7 @@ bool nextStream(const std::string& data, unsigned& at, std::string& plain)
     stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(data.data() + start));
     stream.avail_in = data.size() - start;
     char buffer[8192];
-    int result;
+    i32 result;
     do {
         stream.next_out = reinterpret_cast<Bytef*>(buffer);
         stream.avail_out = sizeof(buffer);
@@ -449,7 +449,7 @@ bool nextStream(const std::string& data, unsigned& at, std::string& plain)
     return result == Z_STREAM_END;
 }
 
-bool isTextByte(unsigned char c)
+bool isTextByte(u8 c)
 {
     return c >= ' ' || c == '\n' || c == '\r' || c == '\t';
 }
@@ -476,10 +476,10 @@ struct TMapFile {
     std::string section;        // of the file, a .lang text
     std::string beside;         // the text of NAME.lang
     std::set<TMark> originals;  // all that may be a text of the map
-    int detected;               // the code page, 0 for unknown
+    i32 detected;               // the code page, 0 for unknown
     std::string why;
     bool plainLetters;          // no text has a byte above 0x7f
-    int chosen;                 // by the player
+    i32 chosen;                 // by the player
 
     TMapFile() : there(false), detected(0), plainLetters(true), chosen(0) {}
 
@@ -494,11 +494,11 @@ struct TMapFile {
 //     | map or nothing | .lang text | length  crc32  version  H3MTEXTS |
 void TMapFile::readSection(const std::string& name, std::string& plain)
 {
-    const unsigned footer = 20;
+    const u32 footer = 20;
     if (plain.size() < footer || plain.compare(plain.size() - 8, 8, "H3MTEXTS") != 0)
         return;
-    unsigned at = plain.size() - footer;
-    unsigned long length = numberAt(plain, at);
+    u32 at = plain.size() - footer;
+    u32 length = numberAt(plain, at);
     const char* problem = NULL;
     if (numberAt(plain, at + 8) != 1)
         problem = ": its texts have a format that this version of the game does not read";
@@ -517,18 +517,18 @@ void TMapFile::readSection(const std::string& name, std::string& plain)
 // bytes of text. Some other numbers look the same and do no harm.
 void TMapFile::collect(const std::string& plain, std::vector<std::string>& foreign)
 {
-    for (unsigned i = 0; i + 4 < plain.size(); ++i) {
+    for (u32 i = 0; i + 4 < plain.size(); ++i) {
         // The high bytes first: nearly all places end here.
         if (plain[i + 3] || plain[i + 2])
             continue;
-        unsigned length = numberAt(plain, i);
+        u32 length = numberAt(plain, i);
         if (!length || length > plain.size() - i - 4)
             continue;
         const char* text = plain.data() + i + 4;
-        unsigned end = 0;
+        u32 end = 0;
         bool high = false;
-        for (; end < length && isTextByte(static_cast<unsigned char>(text[end])); ++end)
-            high = high || static_cast<unsigned char>(text[end]) >= 0x80;
+        for (; end < length && isTextByte(static_cast<u8>(text[end])); ++end)
+            high = high || static_cast<u8>(text[end]) >= 0x80;
         // The game keeps a string up to a NUL.
         if (!end || (end < length && text[end]))
             continue;
@@ -561,7 +561,7 @@ void TMapFile::read(const TMapOfText& map)
         }
     }
     std::vector<std::string> foreign;
-    unsigned at = 0;
+    u32 at = 0;
     while (at < data.size()) {
         std::string plain;
         bool good = nextStream(data, at, plain);
@@ -577,7 +577,7 @@ void TMapFile::read(const TMapOfText& map)
 
     platform::Settings key;
     if (platform::openSettingsToRead(kChoicesKey, &key)) {
-        unsigned long size = sizeof(chosen);
+        u32 size = sizeof(chosen);
         if (!platform::readSetting(key, lowerCase(map.file).c_str(), &chosen, &size)
                 || !codepage::isKnown(chosen))
             chosen = 0;
@@ -590,11 +590,11 @@ void TMapFile::read(const TMapOfText& map)
 struct TShownMap {
     TMapOfText map;
     TMapFile file;
-    int language;
+    i32 language;
     // In the order in which they are asked: the selected language, English.
     std::vector<TCatalog> catalogs;
     std::vector<TCatalog> english;
-    int codePage;
+    i32 codePage;
     EMapCodePage source;
     std::map<std::string, std::string> converted;
 
@@ -623,7 +623,7 @@ struct TWatched {
 };
 // A struct for the short name, for the same reason.
 struct TWatchedTexts : std::map<TMark, std::vector<TWatched> > {};
-std::map<int, TWatchedTexts> g_watched;
+std::map<i32, TWatchedTexts> g_watched;
 
 const char* const kEnglish = "en";
 
@@ -647,7 +647,7 @@ bool TShownMap::addLanguage(const std::string& name, const std::string& data, bo
     // An entry whose original the map does not have is for another text.
     std::vector<std::string> strange;
     if (file.there) {
-        unsigned count = catalog.texts.size();
+        u32 count = catalog.texts.size();
         strange = catalog.keepOnly(file.originals);
         if (ofPack && strange.size() * 2 > count) {
             platform::noteOnce(name.c_str(), (name + ": is for another copy of the map; the map's"
@@ -655,7 +655,7 @@ bool TShownMap::addLanguage(const std::string& name, const std::string& data, bo
             return false;
         }
     }
-    for (unsigned i = 0; i < strange.size(); ++i) {
+    for (u32 i = 0; i < strange.size(); ++i) {
         std::string text = name + ": " + strange[i];
         platform::reportProblem(text.c_str(), (text + ": the map has another text there now; the"
                                                " translation is not used").c_str());
@@ -669,7 +669,7 @@ void TShownMap::tellLanguages() const
 {
     std::set<std::string> texts, mine, others, languages;
     std::string own;
-    unsigned i, j;
+    u32 i, j;
     for (i = 0; i < catalogs.size(); ++i) {
         const TCatalog& catalog = catalogs[i];
         own = own.empty() ? catalog.language : own;
@@ -693,10 +693,10 @@ void TShownMap::tellLanguages() const
         line += (at == languages.begin() ? " and has " : ", ") + *at;
     char counts[160];
     sprintf(counts, "; of its %u translated texts, %u are shown in %.20s, %u in en and %u in %.20s",
-            static_cast<unsigned>(texts.size()), static_cast<unsigned>(mine.size()),
+            static_cast<u32>(texts.size()), static_cast<u32>(mine.size()),
             Code(Current()).c_str(),
-            static_cast<unsigned>(others.size()),
-            static_cast<unsigned>(texts.size() - mine.size() - others.size()), own.c_str());
+            static_cast<u32>(others.size()),
+            static_cast<u32>(texts.size() - mine.size() - others.size()), own.c_str());
     line += counts;
     platform::noteOnce(line.c_str(), line.c_str());
 }
@@ -705,7 +705,7 @@ void TShownMap::choosePage()
 {
     codePage = 0;
     source = MAP_CODE_PAGE_NONE;
-    for (unsigned i = 0; i < catalogs.size() && !codePage; ++i) {
+    for (u32 i = 0; i < catalogs.size() && !codePage; ++i) {
         codePage = catalogs[i].codePage;
         source = MAP_CODE_PAGE_NAMED;
     }
@@ -754,8 +754,8 @@ void TShownMap::read(const TMapOfText& of)
 void TShownMap::watch(const std::vector<TCatalog>& from, bool inEnglish)
 {
     TWatchedTexts& watchedTexts = g_watched[language];
-    for (unsigned i = 0; i < from.size(); ++i) {
-        for (unsigned j = 0; j < from[i].texts.size(); ++j) {
+    for (u32 i = 0; i < from.size(); ++i) {
+        for (u32 j = 0; j < from[i].texts.size(); ++j) {
             TWatched watched;
             watched.file = lowerCase(map.file);
             watched.translation = &from[i].texts[j];
@@ -778,14 +778,14 @@ const char* TShownMap::convert(const std::string& original)
     const char* at = original.c_str();
     while (*at) {
         const char* start = at;
-        long character = static_cast<unsigned char>(*at);
+        i32 character = static_cast<u8>(*at);
         if (character < 0x80) {
             ++at;
         } else if (codePage == codepage::UTF8) {
             character = codepage::nextCharacter(at);
         } else if (codepage::isDoubleByte(codePage)) {
             character = characters ? characters->unicode(
-                character << 8 | static_cast<unsigned char>(at[1])) : 0;
+                character << 8 | static_cast<u8>(at[1])) : 0;
             at += character && at[1] ? 2 : 1;
         } else {
             character = platform::characterOfByte(codePage, *at++);
@@ -797,7 +797,7 @@ const char* TShownMap::convert(const std::string& original)
             char line[160];
             sprintf(line, ": code page %d: the letter that starts with %02X cannot be shown; no"
                           " installed language has it", codePage,
-                    static_cast<unsigned char>(*start));
+                    static_cast<u8>(*start));
             platform::reportProblem((map.file + line).c_str(), (map.file + line).c_str());
             bytes.assign(start, at - start);
         }
@@ -827,13 +827,13 @@ const char* shownOfAnyMap(TMark mark, const char* original, EMapText kind)
         catalogs = new std::vector<TCatalog>;
         std::vector<std::string> files = PackMaps();
         catalogs->resize(files.size());
-        for (unsigned i = 0; i < files.size(); ++i) {
+        for (u32 i = 0; i < files.size(); ++i) {
             std::string data;
             if (readWhole(files[i], data))
                 (*catalogs)[i].read(files[i], data, Code(Current()));
         }
     }
-    for (unsigned i = 0; i < catalogs->size(); ++i) {
+    for (u32 i = 0; i < catalogs->size(); ++i) {
         const TTranslation* found = (*catalogs)[i].find(mark, kind, 0, -1, -1, -1);
         if (found)
             return found->text.c_str();
@@ -842,7 +842,7 @@ const char* shownOfAnyMap(TMark mark, const char* original, EMapText kind)
 }
 
 const char* translatedAt(const char* original, EMapText kind, const TMapOfText& map,
-                         int x, int y, int z)
+                         i32 x, i32 y, i32 z)
 {
     if (!original || !*original)
         return NULL;
@@ -851,12 +851,12 @@ const char* translatedAt(const char* original, EMapText kind, const TMapOfText& 
         return shownOfAnyMap(mark, original, kind);
     TShownMap& shown = shownMap(map);
     // A game keeps 60 bytes of a scenario's name and 300 of its description.
-    unsigned length = strlen(original);
+    u32 length = strlen(original);
     bool cut = (kind == MAP_TEXT_NAME && length >= kKeptMapName)
         || (kind == MAP_TEXT_DESCRIPTION && length >= kKeptMapDescription);
-    for (int choice = 0; choice < 2; ++choice) {
+    for (i32 choice = 0; choice < 2; ++choice) {
         const std::vector<TCatalog>& catalogs = choice == 0 ? shown.catalogs : shown.english;
-        for (unsigned i = 0; i < catalogs.size(); ++i) {
+        for (u32 i = 0; i < catalogs.size(); ++i) {
             const TTranslation* found = catalogs[i].find(mark, kind, map.scenario, x, y, z);
             if (!found && cut && !map.scenario && !shown.file.originals.count(mark))
                 found = catalogs[i].findOnly(kind);
@@ -868,7 +868,7 @@ const char* translatedAt(const char* original, EMapText kind, const TMapOfText& 
 }
 
 const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
-                    int x, int y, int z)
+                    i32 x, i32 y, i32 z)
 {
     const char* translated = translatedAt(original, kind, map, x, y, z);
     if (!translated && original && (kind == MAP_TEXT_NAME || kind == MAP_TEXT_DESCRIPTION))
@@ -948,7 +948,7 @@ const char* Translated(const char* original, EMapText kind, const type_point& pl
     return translatedAt(original, kind, RunningMap(), place.x, place.y, place.z);
 }
 
-int CodePageOf(const TMapOfText& map, EMapCodePage& source)
+i32 CodePageOf(const TMapOfText& map, EMapCodePage& source)
 {
     source = MAP_CODE_PAGE_NONE;
     if (map.file.empty())
@@ -958,10 +958,10 @@ int CodePageOf(const TMapOfText& map, EMapCodePage& source)
     return shown.codePage;
 }
 
-std::string LettersOf(int codePage)
+std::string LettersOf(i32 codePage)
 {
     static const struct {
-        int codePage;
+        i32 codePage;
         const char* letters;    // UTF-8
     } pages[] = {
         { codepage::CENTRAL_EUROPE, "\xc4\x84\xc4\x8d\xc4\x99" },        // Ace, Polish and Czech
@@ -973,7 +973,7 @@ std::string LettersOf(int codePage)
     char number[16];
     sprintf(number, "%d", codePage);
     std::string label = number;
-    for (unsigned i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i) {
+    for (u32 i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i) {
         if (pages[i].codePage != codePage)
             continue;
         std::string letters;
@@ -991,20 +991,20 @@ std::string LettersOf(int codePage)
 
 void ChooseNextCodePage(const TMapOfText& map)
 {
-    static const int pages[] = {
+    static const i32 pages[] = {
         codepage::CENTRAL_EUROPE, codepage::CYRILLIC, codepage::WESTERN,
         codepage::SIMPLIFIED_CHINESE, codepage::TRADITIONAL_CHINESE, 0
     };
-    const unsigned count = sizeof(pages) / sizeof(pages[0]);
+    const u32 count = sizeof(pages) / sizeof(pages[0]);
     if (map.file.empty())
         return;
     const TShownMap& shown = shownMap(map);
-    unsigned next = std::find(pages, pages + count, shown.file.chosen) - pages;
+    u32 next = std::find(pages, pages + count, shown.file.chosen) - pages;
     // Each press shows other letters.
     do
         next = (next + 1) % count;
     while (pages[next] == shown.codePage);
-    int codePage = pages[next];
+    i32 codePage = pages[next];
     platform::Settings key;
     if (platform::createSettings(kChoicesKey, &key)) {
         platform::writeNumber(key, lowerCase(map.file).c_str(), &codePage);
@@ -1038,7 +1038,7 @@ void WatchMapText(const char* text)
     if (found == texts.end())
         return;
     std::string running = lowerCase(RunningMap().file);
-    for (unsigned i = 0; i < found->second.size(); ++i) {
+    for (u32 i = 0; i < found->second.size(); ++i) {
         const TWatched& watched = found->second[i];
         const TTranslation& entry = *watched.translation;
         if (entry.text == text)

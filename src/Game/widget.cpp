@@ -17,7 +17,7 @@
 #endif
 
 // Debug only. Report a widget that extends beyond the 800x600 screen.
-widget::widget(short widgetX, short widgetY, short widgetWidth, short widgetHeight, short widgetId, short widgetStyle)
+widget::widget(i16 widgetX, i16 widgetY, i16 widgetWidth, i16 widgetHeight, i16 widgetId, i16 widgetStyle)
     : m_sleepCount(0)
 {
     parentWindow = NULL;
@@ -69,7 +69,7 @@ widget::~widget()
     }
 }
 
-void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
+void widget::initialize(i32 _x, i32 _y, i32 _w, i32 _h, i32 _id, i32 _style)
 {
     parentWindow = NULL;
     prevWidget = NULL;
@@ -97,7 +97,7 @@ void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
 #endif
 }
 
-int widget::Open(int newPriority, heroWindow* parent)
+i32 widget::Open(i32 newPriority, heroWindow* parent)
 {
     priority = newPriority;
     parentWindow = parent;
@@ -111,7 +111,7 @@ void widget::Close()
 // Drawing is a broadcast. Other widget commands carry a target ID in
 // codeY. For mouse movement over an active widget, replace the mouse Y
 // coordinate with that widget's ID before forwarding the event.
-int widget::Main(message& msg)
+i32 widget::Main(message& msg)
 {
     if (is_asleep())
         return 0;
@@ -148,7 +148,7 @@ int widget::Main(message& msg)
             break;
         case WIDGET_CLEAR_STATUS:
             if (msg.codeY == id) {
-                short flags = msg.extra & 0xffff;
+                i16 flags = msg.extra & 0xffff;
                 if (msg.extra == WIDGET_DIMMED_NODRAW) {
                     flags = WIDGET_DIMMED;
                     status &= ~flags;
@@ -186,8 +186,8 @@ int widget::Main(message& msg)
     case MESSAGE_MOUSE_MOVE: {
         if (!(status & WIDGET_ACTIVE))
             return 0;
-        short mouseX = msg.codeX - parentWindow->x;
-        short mouseY = msg.codeY - parentWindow->y;
+        i16 mouseX = msg.codeX - parentWindow->x;
+        i16 mouseY = msg.codeY - parentWindow->y;
         if (mouseX >= x && mouseY >= y && mouseX < x + width
             && mouseY < y + height) {
             msg.codeY = id;
@@ -203,7 +203,7 @@ int widget::Main(message& msg)
     return 0;
 }
 
-int widget::send_message(widget::ECommands command, int extra)
+i32 widget::send_message(widget::ECommands command, i32 extra)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;

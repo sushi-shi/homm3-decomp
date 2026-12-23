@@ -126,7 +126,7 @@ void type_combat_sub_window::set_rollover(const char*)
 {
 }
 
-void type_combat_sub_window::set_rollover_buttons(long, long)
+void type_combat_sub_window::set_rollover_buttons(i32, i32)
 {
 }
 
@@ -203,7 +203,7 @@ TCombatControlSubWindow::~TCombatControlSubWindow()
 {
 }
 
-void TCombatControlSubWindow::set_rollover_buttons(long, long)
+void TCombatControlSubWindow::set_rollover_buttons(i32, i32)
 {
 }
 
@@ -264,7 +264,7 @@ void TCombatPlacementSubWindow::DisableAllButtons()
 }
 
 TCombatHeroSubWindow::TCombatHeroSubWindow(
-    int x, int y, int w, int h, heroWindow* parent)
+    i32 x, i32 y, i32 w, i32 h, heroWindow* parent)
     : TSubWindow(x, y, w, h, parent)
 {
     Widgets.reserve(12);
@@ -427,7 +427,7 @@ void TCombatHeroSubWindow::UnShow()
 // Each layout has its own spell icon origins and spacing. Both finish with
 // a text overlay for the case where no spells are active.
 TCombatCreatureSubWindow::TCombatCreatureSubWindow(
-    int x, int y, int w, int h, heroWindow* parent, int view_level)
+    i32 x, i32 y, i32 w, i32 h, heroWindow* parent, i32 view_level)
     : TSubWindow(x, y, w, h, parent), m_viewLevel(view_level)
 {
     Widgets.reserve(11);
@@ -497,12 +497,12 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x8a6, font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED);
         Widgets.push_back(m_countText);
 
-        int spellX = 15;
-        int spellY = 169;
-        int spellWidth = ACTIVE_SPELL_ICON_WIDTH;
-        int spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
-        int spellSpacing = 38;
-        for (int i = 0; i < SPELL_ICON_COUNT; ++i) {
+        i32 spellX = 15;
+        i32 spellY = 169;
+        i32 spellWidth = ACTIVE_SPELL_ICON_WIDTH;
+        i32 spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
+        i32 spellSpacing = 38;
+        for (i32 i = 0; i < SPELL_ICON_COUNT; ++i) {
             m_spellIcons[i] = new iconWidget(
                 spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
                 "spellint.def", ACTIVE_SPELL_EMPTY_FRAME);
@@ -517,12 +517,12 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0, 0, 78, 126, 0x898, "SpellInf.pcx", widget::BITMAP_BORDER);
         Widgets.push_back(m_backgroundWidget);
 
-        int spellX = 15;
-        int spellY = 7;
-        int spellWidth = ACTIVE_SPELL_ICON_WIDTH;
-        int spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
-        int spellSpacing = 38;
-        for (int i = 0; i < SPELL_ICON_COUNT; ++i) {
+        i32 spellX = 15;
+        i32 spellY = 7;
+        i32 spellWidth = ACTIVE_SPELL_ICON_WIDTH;
+        i32 spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
+        i32 spellSpacing = 38;
+        for (i32 i = 0; i < SPELL_ICON_COUNT; ++i) {
             m_spellIcons[i] = new iconWidget(
                 spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
                 "spellint.def", ACTIVE_SPELL_EMPTY_FRAME);
@@ -557,7 +557,7 @@ TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 
 void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 {
-    int gamePos;
+    i32 gamePos;
     char buffer[64];
 
     if (owner != NULL)
@@ -572,8 +572,8 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
             akCreatureTypeTraits[info.armyType];
 
         bool canShoot = info.can_shoot(NULL);
-        long attack = info.get_adjusted_attack(NULL, canShoot);
-        int defense = info.get_adjusted_defense(NULL, true);
+        i32 attack = info.get_adjusted_attack(NULL, canShoot);
+        i32 defense = info.get_adjusted_defense(NULL, true);
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
 
@@ -603,9 +603,9 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         m_countText->SetText(buffer);
     }
 
-    unsigned int spell = max(
-        0, static_cast<int>(info.SpellInfluenceQueue.size()) - SPELL_ICON_COUNT);
-    for (int icon = 0; icon < SPELL_ICON_COUNT; ++icon) {
+    u32 spell = max(
+        0, static_cast<i32>(info.SpellInfluenceQueue.size()) - SPELL_ICON_COUNT);
+    for (i32 icon = 0; icon < SPELL_ICON_COUNT; ++icon) {
         if (spell < info.SpellInfluenceQueue.size()) {
             m_spellIcons[icon]->SetIconFrame(
                 info.SpellInfluenceQueue[spell] + ACTIVE_SPELL_FIRST_FRAME);

@@ -1,6 +1,8 @@
 #ifndef HOMM3_PLATFORM_WINDOW_INTERFACE_H
 #define HOMM3_PLATFORM_WINDOW_INTERFACE_H
 
+#include "fixed_ints.h"
+
 // The game's one window, the messages it answers and the state of the
 // keys and the pointer. kbwin.cpp keeps the window's procedure and the
 // message pump:
@@ -20,14 +22,14 @@
 namespace platform {
 
 struct ScreenPoint {
-    long x;
-    long y;
+    i32 x;
+    i32 y;
 };
 
 struct DesktopMode {
-    int bitsPerPixel;
-    int width;
-    int height;
+    i32 bitsPerPixel;
+    i32 width;
+    i32 height;
 };
 
 #ifdef _WIN32
@@ -56,7 +58,7 @@ enum {
 
 enum { keyShift = VK_SHIFT, keyControl = VK_CONTROL, keyAlt = VK_MENU };
 
-inline long handleByDefault(WindowHandle window, unsigned message, unsigned wParam, long lParam)
+inline i32 handleByDefault(WindowHandle window, u32 message, u32 wParam, i32 lParam)
 {
     return DefWindowProcA(window, message, wParam, lParam);
 }
@@ -83,7 +85,7 @@ inline void waitForMessage()
     }
 }
 
-inline void postMessage(WindowHandle window, unsigned message)
+inline void postMessage(WindowHandle window, u32 message)
 {
     PostMessageA(window, message, 0, 0);
 }
@@ -102,7 +104,7 @@ inline bool onWindowThread(WindowHandle window)
 }
 
 // key: keyShift, keyControl or keyAlt.
-inline bool isKeyDown(int key) { return (GetKeyState(key) & 0x8000) != 0; }
+inline bool isKeyDown(i32 key) { return (GetKeyState(key) & 0x8000) != 0; }
 
 // The window's top left pixel on the screen, and the pointer's place
 // there.
@@ -124,7 +126,7 @@ inline void styleWindow(WindowHandle window, bool fullScreen)
 }
 
 // Puts a framed window with a menu at x, y, sized for its inside.
-inline void placeWindow(WindowHandle window, int x, int y, int width, int height)
+inline void placeWindow(WindowHandle window, i32 x, i32 y, i32 width, i32 height)
 {
     RECT frame = { 0, 0, width, height };
     AdjustWindowRectEx(&frame, WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, 1, 0);
@@ -163,7 +165,7 @@ inline void releasePointer() { ReleaseCapture(); }
 // Null for the resource menu that is not there.
 typedef HMENU Menu;
 
-inline Menu loadMenu(ProgramHandle program, int id)
+inline Menu loadMenu(ProgramHandle program, i32 id)
 {
     return LoadMenuA(program, MAKEINTRESOURCEA(id));
 }
@@ -171,17 +173,17 @@ inline Menu loadMenu(ProgramHandle program, int id)
 inline void destroyMenu(Menu menu) { DestroyMenu(menu); }
 inline void setMenu(WindowHandle window, Menu menu) { SetMenu(window, menu); }
 inline void redrawMenu(WindowHandle window) { DrawMenuBar(window); }
-inline int menuItemCount(Menu menu) { return GetMenuItemCount(menu); }
+inline i32 menuItemCount(Menu menu) { return GetMenuItemCount(menu); }
 // ~0u for a submenu.
-inline unsigned menuItemCommand(Menu menu, int index) { return GetMenuItemID(menu, index); }
-inline Menu subMenu(Menu menu, int index) { return GetSubMenu(menu, index); }
+inline u32 menuItemCommand(Menu menu, i32 index) { return GetMenuItemID(menu, index); }
+inline Menu subMenu(Menu menu, i32 index) { return GetSubMenu(menu, index); }
 
-inline void enableMenuItem(Menu menu, unsigned command, bool enabled)
+inline void enableMenuItem(Menu menu, u32 command, bool enabled)
 {
     EnableMenuItem(menu, command, enabled ? MF_ENABLED : MF_GRAYED);
 }
 
-inline void checkMenuItem(Menu menu, unsigned command, bool checked)
+inline void checkMenuItem(Menu menu, u32 command, bool checked)
 {
     CheckMenuItem(menu, command, checked ? MF_CHECKED : MF_UNCHECKED);
 }
@@ -191,7 +193,7 @@ inline void checkMenuItem(Menu menu, unsigned command, bool checked)
 typedef void* ProgramHandle;
 struct WindowState;
 typedef WindowState* WindowHandle;
-typedef long (*WindowProcedure)(WindowHandle, unsigned, unsigned, long);
+typedef i32 (*WindowProcedure)(WindowHandle, u32, u32, i32);
 
 enum {
     messageCreate = 0x0001,
@@ -218,19 +220,19 @@ enum { keyShift = 0x10, keyControl = 0x11, keyAlt = 0x12 };
 WindowHandle openWindow(WindowProcedure procedure, const char* title, bool fullScreen);
 void destroyWindow(WindowHandle window);
 
-inline long handleByDefault(WindowHandle, unsigned, unsigned, long) { return 0; }
+inline i32 handleByDefault(WindowHandle, u32, u32, i32) { return 0; }
 // Without a message the screen is presented, and the clock and the
 // game's other threads move on.
 bool handleMessage();
 void waitForMessage();
-void postMessage(WindowHandle window, unsigned message);
+void postMessage(WindowHandle window, u32 message);
 void postQuit();
 
 bool isMinimized(WindowHandle window);
 void restoreWindow(WindowHandle window);
 void raiseWindow(WindowHandle window);
 bool onWindowThread(WindowHandle window);
-bool isKeyDown(int key);
+bool isKeyDown(i32 key);
 
 // The screen the game draws on is the window's inside.
 inline ScreenPoint windowOrigin(WindowHandle)
@@ -242,7 +244,7 @@ inline ScreenPoint windowOrigin(WindowHandle)
 // The window system frames and places the window, and the game's display
 // turns full screen on and off (Surface.h).
 inline void styleWindow(WindowHandle, bool) {}
-inline void placeWindow(WindowHandle, int, int, int, int) {}
+inline void placeWindow(WindowHandle, i32, i32, i32, i32) {}
 
 // The 16-bit desktop that the game asks for, whatever the real one is:
 // the window converts the game's pixels. The size limits the window's
@@ -267,15 +269,15 @@ inline void releasePointer() {}
 struct MenuState;
 typedef MenuState* Menu;
 
-inline Menu loadMenu(ProgramHandle, int) { return 0; }
+inline Menu loadMenu(ProgramHandle, i32) { return 0; }
 inline void destroyMenu(Menu) {}
 inline void setMenu(WindowHandle, Menu) {}
 inline void redrawMenu(WindowHandle) {}
-inline int menuItemCount(Menu) { return 0; }
-inline unsigned menuItemCommand(Menu, int) { return ~0u; }
-inline Menu subMenu(Menu, int) { return 0; }
-inline void enableMenuItem(Menu, unsigned, bool) {}
-inline void checkMenuItem(Menu, unsigned, bool) {}
+inline i32 menuItemCount(Menu) { return 0; }
+inline u32 menuItemCommand(Menu, i32) { return ~0u; }
+inline Menu subMenu(Menu, i32) { return 0; }
+inline void enableMenuItem(Menu, u32, bool) {}
+inline void checkMenuItem(Menu, u32, bool) {}
 
 #endif
 

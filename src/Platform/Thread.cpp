@@ -55,14 +55,14 @@ void endThread()
     host::exitTask();
 }
 
-Thread startWaitedThread(unsigned (*start)(void*), void* argument)
+Thread startWaitedThread(u32 (*start)(void*), void* argument)
 {
     Thread thread = new ThreadState;
     thread->task = host::startTask([start, argument] { start(argument); });
     return thread;
 }
 
-void endWaitedThread(unsigned)
+void endWaitedThread(u32)
 {
     host::exitTask();
 }
@@ -91,7 +91,7 @@ void setEvent(Event event)
     event->signaled = true;
 }
 
-bool waitForEvent(Event event, unsigned long milliseconds)
+bool waitForEvent(Event event, u32 milliseconds)
 {
     if (!host::waitUntil([event] { return event->signaled; },
                          static_cast<std::uint32_t>(milliseconds)))

@@ -1,6 +1,8 @@
 #ifndef HOMM3_DRAWPROBE_H
 #define HOMM3_DRAWPROBE_H
 
+#include "fixed_ints.h"
+
 // A watch over see-through drawing for the POSIX build (docs/porting.md,
 // Drawing). A shadow, an alpha blend or a dimming depends on the pixel
 // below it. Repeated on a pixel that nobody restored, it darkens again.
@@ -30,11 +32,11 @@ namespace draw_probe {
 // twice in one place, and then its shadow is darker in each frame.
 enum TKind { PROBE_SHADOW, PROBE_MAP_SHADOW, PROBE_BLEND };
 
-typedef void (*TReporter)(const char* operation, int pixels, int left, int top, int right,
-                          int bottom);
+typedef void (*TReporter)(const char* operation, i32 pixels, i32 left, i32 top, i32 right,
+                          i32 bottom);
 
 // Watches the pixels of a bitmap; without one, nothing is recorded.
-void watch(const unsigned short* pixels, int width, int height, TReporter report);
+void watch(const u16* pixels, i32 width, i32 height, TReporter report);
 // The player has seen what was drawn so far.
 void shown();
 // The background itself changed: what was drawn before says nothing.
@@ -64,18 +66,18 @@ private:
 // shaded rectangle tells it from others.
 class SeeThrough {
 public:
-    SeeThrough(const char* operation, TKind kind, const void* object, int x, int y,
-               const unsigned short* destination, int pitch, int left, int top, int width,
-               int height, int clipWidth, int clipHeight);
+    SeeThrough(const char* operation, TKind kind, const void* object, i32 x, i32 y,
+               const u16* destination, i32 pitch, i32 left, i32 top, i32 width,
+               i32 height, i32 clipWidth, i32 clipHeight);
     ~SeeThrough();
 
 private:
     const char* m_operation;
     TKind m_kind;
     std::uintptr_t m_object;
-    int m_x, m_y;
-    int m_left, m_top, m_width, m_height;
-    std::vector<unsigned short> m_before;
+    i32 m_x, m_y;
+    i32 m_left, m_top, m_width, m_height;
+    std::vector<u16> m_before;
 };
 
 }

@@ -1,6 +1,7 @@
 #ifndef HOMM3_SWAPMGR_H
 #define HOMM3_SWAPMGR_H
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "hero.h"
 #include "window.h"
@@ -22,7 +23,7 @@ public:
     bitmapBorder* m_leftArrow;
     bitmapBorder* m_rightArrow;
     button* m_receiveButton;
-    int m_field60;  // The last four bytes are unused. Their type is unknown.
+    i32 m_field60;  // The last four bytes are unused. Their type is unknown.
 
     TSwapWindow(hero* heroes[]);
     virtual ~TSwapWindow();
@@ -200,13 +201,13 @@ public:
     hero* m_heroes[2];
 
     // Reset clears all four indices to -1.
-    int m_sourceHeroIndex;
-    int m_destinationHeroIndex;
-    int m_sourceArmySlot;
-    int m_destinationArmySlot;
+    i32 m_sourceHeroIndex;
+    i32 m_destinationHeroIndex;
+    i32 m_sourceArmySlot;
+    i32 m_destinationArmySlot;
     // -1 for no selection, 0 for an army slot. In Heroes II the same field
     // held the kind of the selected item, and 1 meant an artifact.
-    int m_armySelectionPending;
+    i32 m_armySelectionPending;
 
     // In a network trade between two humans, the giver sends updates.
     // The left hero gives first. Requesting items reverses the roles.
@@ -219,41 +220,41 @@ public:
 
     swapManager(hero* leftHero, hero* rightHero);
     void Reset();
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
-    int DrawSwapWin();
+    virtual i32 Main(message& msg);
+    i32 DrawSwapWin();
     bool IsLeftHero();
     bool IsRightHero();
     hero* GetOtherHero();
     hero* GetOurHero();
     void DrawSelector();
     void SendHeroUpdate();
-    int ExitSwapManager(message& msg);
+    i32 ExitSwapManager(message& msg);
     void OnChatUpdate();
 private:
     void SendTradeRequestDone();
-    void update_artifact_widget(long id, TArtifact artifact);
-    void UpdateSlot(int iHero, TArtifactSlot slot);
+    void update_artifact_widget(i32 id, TArtifact artifact);
+    void UpdateSlot(i32 iHero, TArtifactSlot slot);
     void update_all_slots();
-    void UpdateBackpackItem(int iHero, int i);
-    void UpdateBackpack(int iHero);
-    void HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift);
-    void handle_artifact_click(long side, long id, bool right_click);
-    void handle_backpack_click(long side, long id, bool right_click);
+    void UpdateBackpackItem(i32 iHero, i32 i);
+    void UpdateBackpack(i32 iHero);
+    void HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse, bool bShift);
+    void handle_artifact_click(i32 side, i32 id, bool right_click);
+    void handle_backpack_click(i32 side, i32 id, bool right_click);
 
 public:
     void SwapMons();
     void ViewMon();
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
     void Update();
     void HandleHeroUpdateMsg(CNetMsg* pNetMsg);
-    void OnWidgetDeselect(message& msg, int& exitFlag);
+    void OnWidgetDeselect(message& msg, i32& exitFlag);
     void OnReceiveFromAlly();
     void OnGiveMeStuffMsg();
-    bool CanModHero(int hero);
+    bool CanModHero(i32 hero);
 };
 
 #endif

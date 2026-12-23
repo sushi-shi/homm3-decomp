@@ -4,6 +4,7 @@
 #include <utility>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "font.h"
 
@@ -18,7 +19,7 @@ public:
     virtual ~TSystemOptionsWindow();
     using CAdvPopup::DoModal;
     void DoModal();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
     bool bPrefsChanged;
 
@@ -28,18 +29,18 @@ public:
     bool LanguageChanged() const { return m_languageChanged; }
 
 private:
-    int quickCombatSave;
+    i32 quickCombatSave;
 
-    textWidget* label(int x, int y, int width, int height, int text,
+    textWidget* label(i32 x, i32 y, i32 width, i32 height, i32 text,
                       const char* fontName, font::TColor color,
-                      unsigned justify);
+                      u32 justify);
     void ShowLanguage();
 
-    std::vector<std::pair<textWidget*, int> > m_labels;
+    std::vector<std::pair<textWidget*, i32> > m_labels;
     textButton* m_languageButton;
     // The adventure window's help text on its status line when this window
     // opened, or -1.
-    int m_adventureHelp;
+    i32 m_adventureHelp;
     bool m_languageChanged;
 
 public:
@@ -107,7 +108,7 @@ public:
     };
 
 private:
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 extern THelpText gSystemOptionsHelp[48];

@@ -18,21 +18,21 @@
 
 platform::MovieSummary BinkSummary;
 
-int BinkManager::SurfaceType;
+i32 BinkManager::SurfaceType;
 bool BinkManager::updateScreen;
 bool BinkManager::needsUpdate;
-static int bBinkSound = 0;
+static i32 bBinkSound = 0;
 
-unsigned char BinkManager::PlayingBink = 0;
+u8 BinkManager::PlayingBink = 0;
 
 BinkManager::BinkManagerStruct BinkManager::playingBINK;
 
 // Search installed clips before the disc. Armageddon's Blade checks the
 // expansion archive first. openBink opens a clip at the current
 // position in the selected archive.
-platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, int binkOptions)
+platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOptions)
 {
-    int i;
+    i32 i;
     char name[40];
 
     strcpy(name, filename);
@@ -80,12 +80,12 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, int binkOp
 
 // Windows gets the format from BinkDDSurfaceType when opening a clip or
 // realigning its buffers.
-void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
-                                 unsigned long blueMask)
+void BinkManager::SetPixelFormat(u32 redMask, u32 greenMask,
+                                 u32 blueMask)
 {
 }
 
-void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
+void BinkManager::OpenBink(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
                    bool autoDraw)
 {
     if (gbNoSound != 0 || gpSoundManager->ds == NULL
@@ -108,7 +108,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
         }
     }
 
-    int binkOptions = SmackManager::SmackOptions[id].m_noFrameSkip ? platform::binkNoSkip : 0;
+    i32 binkOptions = SmackManager::SmackOptions[id].m_noFrameSkip ? platform::binkNoSkip : 0;
     playingBINK.bink = BinkManager::GetBinkFilePtr(
         SmackManager::SmackOptions[id].m_mainStem, binkOptions);
     if (!playingBINK.bink) {
@@ -233,20 +233,20 @@ void BinkManager::CloseBink()
 }
 
 namespace BinkManager {
-static unsigned char playBinkCore(int id, int x, int y, int w, int h);
+static u8 playBinkCore(i32 id, i32 x, i32 y, i32 w, i32 h);
 }
 
 // Play one clip to the end or until the player skips it.
-int BinkManager::PlayBink(int id, int x, int y, int w, int h)
+i32 BinkManager::PlayBink(i32 id, i32 x, i32 y, i32 w, i32 h)
 {
     gpSoundManager->m_playSounds = 1;
-    unsigned char result = playBinkCore(id, x, y, w, h);
+    u8 result = playBinkCore(id, x, y, w, h);
     PlayingBink = playingBINK.paused = 0;
     return result;
 }
 
 namespace BinkManager {
-static unsigned char playBinkCore(int id, int x, int y, int w, int h)
+static u8 playBinkCore(i32 id, i32 x, i32 y, i32 w, i32 h)
 {
     message msg;
     bool aborted;

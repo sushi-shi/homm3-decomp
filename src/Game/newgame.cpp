@@ -17,21 +17,21 @@
 #include "window.h"
 #include "winmgr.h"
 
-long get_alignment_count(int legal_alignments)
+i32 get_alignment_count(i32 legal_alignments)
 {
-    long count = 0;
-    for (int i = 0; i < kNumTownTypes; ++i) {
+    i32 count = 0;
+    for (i32 i = 0; i < kNumTownTypes; ++i) {
         if ((1 << i) & legal_alignments)
             ++count;
     }
     return count;
 }
 
-TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
+TTownType pick_alignment(i32 legal_alignments, bool getFirstAvail)
 {
-    long count = get_alignment_count(legal_alignments);
-    int i;
-    int which = 1;
+    i32 count = get_alignment_count(legal_alignments);
+    i32 i;
+    i32 which = 1;
 
     if (!getFirstAvail && count > 0)
         which = Random(1, count);
@@ -47,17 +47,17 @@ TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
 
 // SGameSetupOptions::playerPos carries a human's seat ordinal, or this
 // sentinel for a slot the computer takes.
-const int g_setupPlayerPosComputer = 10;
+const i32 g_setupPlayerPosComputer = 10;
 
 // Use a supplied header first, then an open stream, then the file
 // selected in the setup dialog.
-void game::initialize_new_game(int difficulty, int campaignMap,
+void game::initialize_new_game(i32 difficulty, i32 campaignMap,
                                NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile)
 {
     sSetup.bThisFileInitialized = 0;
     sSetup.curSelectedPlayer = -1;
     sSetup.initializationNumHumans =
-        static_cast<signed char>(giNumHumanPlayers);
+        static_cast<i8>(giNumHumanPlayers);
 
     if (psMapHeaderDefault) {
         this->sMapHeader = *psMapHeaderDefault;
@@ -78,11 +78,11 @@ void game::initialize_new_game(int difficulty, int campaignMap,
 
     // Assign the fixed seats first. Pick one alignment per active slot
     // in map order, including slots which will be computer controlled.
-    int humanCount = 0;
-    int slot;
+    i32 humanCount = 0;
+    i32 slot;
     for (slot = 0; slot < kNumPlayers; ++slot) {
         const CMapHeaderData::TPlayerSlotAttributes& player = sMapHeader.PlayerSlotAttributes[slot];
-        sSetup.color[slot] = static_cast<signed char>(slot);
+        sSetup.color[slot] = static_cast<i8>(slot);
         sSetup.playerPos[slot] = -1;
         if (!player.CanBeHuman && !player.CanBeComputer) {
             sSetup.handicap[slot] = -1;
@@ -97,7 +97,7 @@ void game::initialize_new_game(int difficulty, int campaignMap,
         if (!player.CanBeHuman)
             sSetup.playerPos[slot] = g_setupPlayerPosComputer;
         else if (!player.CanBeComputer)
-            sSetup.playerPos[slot] = static_cast<signed char>(humanCount++);
+            sSetup.playerPos[slot] = static_cast<i8>(humanCount++);
     }
 
     // Human-only seats take priority over earlier flexible slots.
@@ -105,12 +105,12 @@ void game::initialize_new_game(int difficulty, int campaignMap,
         if (sSetup.canFlipFromToComputer[slot] != 1)
             continue;
         if (humanCount < giNumHumanPlayers)
-            sSetup.playerPos[slot] = static_cast<signed char>(humanCount++);
+            sSetup.playerPos[slot] = static_cast<i8>(humanCount++);
         else
             sSetup.playerPos[slot] = g_setupPlayerPosComputer;
     }
 
-    sSetup.difficulty = static_cast<signed char>(difficulty);
+    sSetup.difficulty = static_cast<i8>(difficulty);
     sSetup.bThisFileInitialized = 1;
 }
 
@@ -154,10 +154,10 @@ void game::GetLossConditionText(char* rText)
             break;
         }
         case eLCTimeExpires: {
-            int lossMonth = (sMapHeader.m_lossCondition.NumDays - 1) / DAYS_PER_MONTH + 1;
-            int lossWeek = (sMapHeader.m_lossCondition.NumDays
+            i32 lossMonth = (sMapHeader.m_lossCondition.NumDays - 1) / DAYS_PER_MONTH + 1;
+            i32 lossWeek = (sMapHeader.m_lossCondition.NumDays
                 - (lossMonth - 1) * DAYS_PER_MONTH - 1) / DAYS_PER_WEEK + 1;
-            int dayOfWeek = (sMapHeader.m_lossCondition.NumDays - 1) % DAYS_PER_WEEK + 1;
+            i32 dayOfWeek = (sMapHeader.m_lossCondition.NumDays - 1) % DAYS_PER_WEEK + 1;
             sprintf(rText, (*GameText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], lossMonth, lossWeek, dayOfWeek);
             break;
         }
@@ -221,7 +221,7 @@ void game::GetVictoryConditionText(char* rText)
         }
         case eVCDefeatMonster: {
             const VictoryConditionStruct& objective = sMapHeader.m_victoryCondition;
-            const int size = sMapHeader.Size;
+            const i32 size = sMapHeader.Size;
             const EMapThird column = mapThird(objective.MonsterX, size * 0.33, size * 0.66);
             EMapThird row = mapThird(objective.MonsterY, size * 0.33, size * 0.66);
 #if !HOMM3_FIX_BUGS
@@ -230,7 +230,7 @@ void game::GetVictoryConditionText(char* rText)
             if (column == MAP_THIRD_MIDDLE)
                 row = MAP_THIRD_MIDDLE;
 #endif
-            const int format = objective.MonsterZ
+            const i32 format = objective.MonsterZ
                 ? GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT
                 : GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT;
             sprintf(rText, (*GameText)[format], GetArmyName(objective.CreatureType),
@@ -268,18 +268,18 @@ void game::GetVictoryConditionText(char* rText)
 
 // Never called. Describe one alliance and return whether it includes the
 // local player. The setup range includes both endpoints.
-int game::GetSideDesc(char* rText, int iStartPos, int iEndPos)
+i32 game::GetSideDesc(char* rText, i32 iStartPos, i32 iEndPos)
 {
-    int i;
-    int iThisSetupPos = -1;
+    i32 i;
+    i32 iThisSetupPos = -1;
     for (i = 0; i < sMapHeader.numPlayers; i++) {
         if (sSetup.playerPos[i] == GetLocalPlayerGamePos())
             iThisSetupPos = i;
     }
-    int bYourSide = iThisSetupPos >= iStartPos && iThisSetupPos <= iEndPos;
-    int numMembers = iEndPos - iStartPos + 1;
-    int numOthers = numMembers - (bYourSide != 0);
-    int count;
+    i32 bYourSide = iThisSetupPos >= iStartPos && iThisSetupPos <= iEndPos;
+    i32 numMembers = iEndPos - iStartPos + 1;
+    i32 numOthers = numMembers - (bYourSide != 0);
+    i32 count;
     char cTemp[100];
     if (bYourSide) {
         if (numOthers) {

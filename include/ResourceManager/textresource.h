@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "resource.h"
 
 // GENRLTXT.TXT rows start at zero for the heading. A bare LF can occur
@@ -780,17 +781,17 @@ enum EGeneralTextIndex {
 class TTextResource : public resource {
 public:
     TTextResource();
-    TTextResource(const char* name, int size, const char* data);
+    TTextResource(const char* name, i32 size, const char* data);
     virtual ~TTextResource();
-    virtual int get_memory_usage() const;
+    virtual i32 get_memory_usage() const;
 
     typedef std::vector<char*> TTextVector;
 
-    int GetNumberOfStrings() const { return Text.size(); }
+    i32 GetNumberOfStrings() const { return Text.size(); }
 
-    const char* GetText(int r) const { return Text[r]; }
+    const char* GetText(i32 r) const { return Text[r]; }
 
-    const char* operator[](int i) const { return GetText(i); }
+    const char* operator[](i32 i) const { return GetText(i); }
 
     // Exchange rows with another copy of the same file, as a language
     // switch does. Holders of this object then read the other text.
@@ -812,29 +813,29 @@ private:
 class TSpreadsheetResource : public resource {
 public:
     TSpreadsheetResource();
-    TSpreadsheetResource(const char* name, int size, const char* data);
+    TSpreadsheetResource(const char* name, i32 size, const char* data);
     virtual ~TSpreadsheetResource();
-    virtual int get_memory_usage() const;
+    virtual i32 get_memory_usage() const;
 
     typedef std::vector<char*> TStringVector;
     typedef std::vector<TStringVector*> TArray;
 
-    int GetNumberOfRows() const { return Spreadsheet.size(); }
+    i32 GetNumberOfRows() const { return Spreadsheet.size(); }
 
-    int GetNumberOfColumns(int r) const
+    i32 GetNumberOfColumns(i32 r) const
     {
         assert((r >= 0) && (r < Spreadsheet.size()));
         return Spreadsheet[r]->size();
     }
 
-    const char* GetSpreadsheet(int r, int c) const
+    const char* GetSpreadsheet(i32 r, i32 c) const
     {
         assert((r >= 0) && (r < Spreadsheet.size()));
         assert((c >= 0) && (c < Spreadsheet[r]->size()));
         return (*Spreadsheet[r])[c];
     }
 
-    const TStringVector& GetRow(int r) const
+    const TStringVector& GetRow(i32 r) const
     {
         assert((r >= 0) && (r < Spreadsheet.size()));
         return *Spreadsheet[r];
@@ -848,7 +849,7 @@ public:
         char* data = Data;
         Data = other.Data;
         other.Data = data;
-        int size = m_dataSize;
+        i32 size = m_dataSize;
         m_dataSize = other.m_dataSize;
         other.m_dataSize = size;
     }
@@ -856,7 +857,7 @@ public:
 private:
     TArray Spreadsheet;
     char* Data;
-    int m_dataSize;
+    i32 m_dataSize;
 };
 
 extern const TTextResource* GameText;

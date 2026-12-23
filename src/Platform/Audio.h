@@ -17,6 +17,8 @@
 #include <memory>
 #include <vector>
 
+#include "fixed_ints.h"
+
 namespace platform::audio {
 
 // Reads the frames of a sound that is decoded as it plays. Reading on is
@@ -39,8 +41,8 @@ public:
 
 // Interleaved signed 16-bit frames, or a file that holds them.
 struct Sound {
-    int rate = 22050;
-    int channels = 1;
+    i32 rate = 22050;
+    i32 channels = 1;
     std::vector<std::int16_t> samples;
     std::shared_ptr<const Encoded> encoded;
     std::size_t frames() const
@@ -59,7 +61,7 @@ void close();
 
 // Plays sound from frame start, loops times through (0: until stopped),
 // at volume 0 to 1. Returns 0 if audio is not open.
-VoiceId play(SoundPointer sound, int loops, float volume, std::size_t start = 0);
+VoiceId play(SoundPointer sound, i32 loops, float volume, std::size_t start = 0);
 void stop(VoiceId voice);
 void pause(VoiceId voice, bool paused);
 void setVolume(VoiceId voice, float volume);

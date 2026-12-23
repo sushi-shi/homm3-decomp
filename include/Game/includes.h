@@ -1,6 +1,7 @@
 #ifndef HOMM3_INCLUDES_H
 #define HOMM3_INCLUDES_H
 
+#include "fixed_ints.h"
 #include "DC_precompiledheaders.h"
 #include "town_type.h"
 
@@ -31,7 +32,7 @@ void DebugOut(char* format, ...);
 
 // The selectors return a reference to one of their arguments. Returning
 // by value here lets callers pass temporaries safely.
-inline int max(int a, int b)
+inline i32 max(i32 a, i32 b)
 {
     return _cpp_max(a, b);
 }
@@ -42,7 +43,7 @@ inline double max(double a, double b)
     return _cpp_max(a, b);
 }
 
-inline int min(int a, int b)
+inline i32 min(i32 a, i32 b)
 {
     return _cpp_min(a, b);
 }
@@ -57,29 +58,29 @@ inline double min(double a, double b)
 // those calls ambiguous; these templates make the same choice for them.
 #if !defined(_MSC_VER)
 template <class T> struct vc6_integer {};
-template <> struct vc6_integer<bool> { typedef int type; };
-template <> struct vc6_integer<char> { typedef int type; };
-template <> struct vc6_integer<signed char> { typedef int type; };
-template <> struct vc6_integer<unsigned char> { typedef int type; };
-template <> struct vc6_integer<short> { typedef int type; };
-template <> struct vc6_integer<unsigned short> { typedef int type; };
-template <> struct vc6_integer<int> { typedef int type; };
-template <> struct vc6_integer<unsigned int> { typedef int type; };
-template <> struct vc6_integer<long> { typedef int type; };
-template <> struct vc6_integer<unsigned long> { typedef int type; };
-template <> struct vc6_integer<long long> { typedef int type; };
-template <> struct vc6_integer<unsigned long long> { typedef int type; };
+template <> struct vc6_integer<bool> { typedef i32 type; };
+template <> struct vc6_integer<char> { typedef i32 type; };
+template <> struct vc6_integer<i8> { typedef i32 type; };
+template <> struct vc6_integer<u8> { typedef i32 type; };
+template <> struct vc6_integer<i16> { typedef i32 type; };
+template <> struct vc6_integer<u16> { typedef i32 type; };
+template <> struct vc6_integer<i32> { typedef i32 type; };
+template <> struct vc6_integer<u32> { typedef i32 type; };
+template <> struct vc6_integer<i32> { typedef i32 type; };
+template <> struct vc6_integer<u32> { typedef i32 type; };
+template <> struct vc6_integer<i64> { typedef i32 type; };
+template <> struct vc6_integer<u64> { typedef i32 type; };
 
 template <class A, class B>
 inline typename vc6_integer<A>::type max(A a, B b, typename vc6_integer<B>::type* = 0)
 {
-    return max(static_cast<int>(a), static_cast<int>(b));
+    return max(static_cast<i32>(a), static_cast<i32>(b));
 }
 
 template <class A, class B>
 inline typename vc6_integer<A>::type min(A a, B b, typename vc6_integer<B>::type* = 0)
 {
-    return min(static_cast<int>(a), static_cast<int>(b));
+    return min(static_cast<i32>(a), static_cast<i32>(b));
 }
 #endif
 
@@ -98,7 +99,7 @@ inline const T& t_limit(const T& min, const T& value,
     }
 }
 
-inline int limit(int min, int value, int max)
+inline i32 limit(i32 min, i32 value, i32 max)
 {
     return t_limit(min, value, max);
 }
@@ -113,18 +114,18 @@ inline int limit(int min, int value, int max)
 //                 rank 1 picks 7 and clears Available[2]
 class TPickANumber {
 public:
-    TPickANumber(int low, int high);
-    int Pick();
-    void MarkOut(int number);
+    TPickANumber(i32 low, i32 high);
+    i32 Pick();
+    void MarkOut(i32 number);
 
-    bool IsAvailable(int number) const
+    bool IsAvailable(i32 number) const
     {
         return Available[number - Low];
     }
 
 protected:
-    int Low;
-    int NumbersLeft;
+    i32 Low;
+    i32 NumbersLeft;
     std::vector<bool> Available;
 };
 
@@ -135,7 +136,7 @@ public:
 
     void Reset()
     {
-        for (int x = 0; x < Available.size(); ++x)
+        for (i32 x = 0; x < Available.size(); ++x)
             Available[x] = true;
         NumbersLeft = Available.size();
     }

@@ -38,7 +38,7 @@ const char* const g_archiveNames[] = {
     "h3pbitma.lod", "h3psprit.lod", "h3abp_bm.lod", "h3abp_sp.lod"
 };
 
-unsigned long crc(unsigned long value, const void* data, size_t size)
+u32 crc(u32 value, const void* data, size_t size)
 {
     return crc32(value, static_cast<const Bytef*>(data), static_cast<uInt>(size));
 }
@@ -50,7 +50,7 @@ std::string quoted(const char* text, size_t limit)
     std::string result = "\"";
     size_t i = 0;
     for (; text[i] && i < limit; ++i) {
-        const unsigned char value = static_cast<unsigned char>(text[i]);
+        const u8 value = static_cast<u8>(text[i]);
         if (value == '"' || value == '\\') {
             result += '\\';
             result += static_cast<char>(value);
@@ -95,12 +95,12 @@ bool dumpArchive(const std::string& directory, const char* name)
         return false;
     }
     const std::vector<LODEntry>& entries = archive->subindex;
-    int packed = 0;
-    unsigned long expandedBytes = 0;
+    i32 packed = 0;
+    u32 expandedBytes = 0;
     for (const LODEntry& entry : entries) {
         if (entry.csize)
             ++packed;
-        expandedBytes += static_cast<unsigned long>(entry.size);
+        expandedBytes += static_cast<u32>(entry.size);
     }
     printf("archive %s: %d entries, %d compressed, %lu bytes expanded, directory crc %08lx\n",
            name, archive->numEntries, packed, expandedBytes,
@@ -109,8 +109,8 @@ bool dumpArchive(const std::string& directory, const char* name)
         printf("  first %s, last %s\n", entries.front().name, entries.back().name);
     }
 
-    unsigned long all = crc(0, nullptr, 0);
-    std::vector<unsigned char> data;
+    u32 all = crc(0, nullptr, 0);
+    std::vector<u8> data;
     for (const LODEntry& entry : entries) {
         if (!archive->pointAt(entry.name)) {
             printf("  %s: not found by name\n", entry.name);
@@ -138,7 +138,7 @@ void dumpMember(const std::string& directory, const char* archiveName, const cha
         printf("member %s/%s: absent\n", archiveName, memberName);
         return;
     }
-    std::vector<unsigned char> data(static_cast<size_t>(entry->size));
+    std::vector<u8> data(static_cast<size_t>(entry->size));
     if (!data.empty())
         archive->read(data.data(), entry->size);
     printf("member %s/%s: stored %d, expanded %d, type %d, crc %08lx\n",
@@ -154,11 +154,11 @@ void dumpText(const char* name)
         g_missing = true;
         return;
     }
-    unsigned long sum = crc(0, nullptr, 0);
-    for (int i = 0; i < text->GetNumberOfStrings(); ++i)
+    u32 sum = crc(0, nullptr, 0);
+    for (i32 i = 0; i < text->GetNumberOfStrings(); ++i)
         sum = crc(sum, text->GetText(i), strlen(text->GetText(i)) + 1);
     printf("text %s: %d strings, crc %08lx\n", name, text->GetNumberOfStrings(), sum);
-    for (int i = 0; i < text->GetNumberOfStrings() && i < 4; ++i)
+    for (i32 i = 0; i < text->GetNumberOfStrings() && i < 4; ++i)
         printf("  [%d] %s\n", i, quoted((*text)[i], 60).c_str());
     text->Dispose();
 }
@@ -171,19 +171,19 @@ void dumpSpreadsheet(const char* name)
         g_missing = true;
         return;
     }
-    unsigned long sum = crc(0, nullptr, 0);
-    int cells = 0;
-    for (int row = 0; row < table->GetNumberOfRows(); ++row) {
-        for (int column = 0; column < table->GetNumberOfColumns(row); ++column) {
+    u32 sum = crc(0, nullptr, 0);
+    i32 cells = 0;
+    for (i32 row = 0; row < table->GetNumberOfRows(); ++row) {
+        for (i32 column = 0; column < table->GetNumberOfColumns(row); ++column) {
             const char* cell = table->GetSpreadsheet(row, column);
             sum = crc(sum, cell, strlen(cell) + 1);
             ++cells;
         }
     }
     printf("table %s: %d rows, %d cells, crc %08lx\n", name, table->GetNumberOfRows(), cells, sum);
-    for (int row = 0; row < table->GetNumberOfRows() && row < 4; ++row) {
+    for (i32 row = 0; row < table->GetNumberOfRows() && row < 4; ++row) {
         printf("  row %d, %d cells:", row, table->GetNumberOfColumns(row));
-        for (int column = 0; column < table->GetNumberOfColumns(row) && column < 4; ++column)
+        for (i32 column = 0; column < table->GetNumberOfColumns(row) && column < 4; ++column)
             printf(" %s", quoted(table->GetSpreadsheet(row, column), 20).c_str());
         printf("\n");
     }
@@ -214,8 +214,8 @@ void dumpBitmap816(const char* name)
         g_missing = true;
         return;
     }
-    unsigned long pixels = crc(0, nullptr, 0);
-    for (int y = 0; y < bitmap->GetHeight(); ++y)
+    u32 pixels = crc(0, nullptr, 0);
+    for (i32 y = 0; y < bitmap->GetHeight(); ++y)
         pixels = crc(pixels, bitmap->GetMap(0, y), static_cast<size_t>(bitmap->GetWidth()));
     printf("bitmap8 %s: %dx%d, pixel crc %08lx, rgb565 palette crc %08lx\n", name,
            bitmap->GetWidth(), bitmap->GetHeight(), pixels,
@@ -231,8 +231,8 @@ void dumpBitmap16(const char* name)
         g_missing = true;
         return;
     }
-    unsigned long pixels = crc(0, nullptr, 0);
-    for (int y = 0; y < bitmap->GetHeight(); ++y)
+    u32 pixels = crc(0, nullptr, 0);
+    for (i32 y = 0; y < bitmap->GetHeight(); ++y)
         pixels = crc(pixels, bitmap->GetMap(0, y), static_cast<size_t>(bitmap->GetWidth()) * 2);
     printf("bitmap16 %s: %dx%d, rgb565 pixel crc %08lx\n", name,
            bitmap->GetWidth(), bitmap->GetHeight(), pixels);
@@ -247,9 +247,9 @@ void dumpFont(const char* name)
         g_missing = true;
         return;
     }
-    unsigned long widths = crc(0, nullptr, 0);
-    for (int glyph = 0; glyph < font::GLYPH_COUNT; ++glyph) {
-        const int width = face->GetCharacterWidth(static_cast<unsigned char>(glyph));
+    u32 widths = crc(0, nullptr, 0);
+    for (i32 glyph = 0; glyph < font::GLYPH_COUNT; ++glyph) {
+        const i32 width = face->GetCharacterWidth(static_cast<u8>(glyph));
         widths = crc(widths, &width, sizeof(width));
     }
     printf("font %s: glyphs %d to %d, height %d, width crc %08lx\n", name,
@@ -265,8 +265,8 @@ void dumpSprite(const char* name)
         g_missing = true;
         return;
     }
-    int frames = 0;
-    for (int sequence = 0; sequence < sprite->GetNumSeqs(); ++sequence)
+    i32 frames = 0;
+    for (i32 sequence = 0; sequence < sprite->GetNumSeqs(); ++sequence)
         frames += sprite->GetNumFrames(sequence);
     printf("sprite %s: %dx%d, %d sequences, %d frames\n", name,
            sprite->GetWidth(), sprite->GetHeight(), sprite->GetNumSeqs(), frames);
@@ -275,7 +275,7 @@ void dumpSprite(const char* name)
 
 }
 
-int main(int argc, char** argv)
+i32 main(i32 argc, char** argv)
 {
     if (argc < 2 || !argv[1][0]) {
         printf("skipped: name an installed game (HOMM3_DATA) to read its archives\n");

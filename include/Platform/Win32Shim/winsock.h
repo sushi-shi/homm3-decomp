@@ -12,9 +12,11 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-typedef int SOCKET;
+#include "fixed_ints.h"
+
+typedef i32 SOCKET;
 // The BSD name that glibc gives with its defaults and musl only on request.
-typedef unsigned long u_long;
+typedef u32 u_long;
 #define INVALID_SOCKET (-1)
 #define SOCKET_ERROR (-1)
 #define FIONBIO 0x8004667E
@@ -22,22 +24,22 @@ typedef unsigned long u_long;
 #define MAKEWORD(low, high) ((unsigned short)(((low) & 0xff) | (((high) & 0xff) << 8)))
 
 typedef struct WSAData {
-    unsigned short wVersion;
-    unsigned short wHighVersion;
+    u16 wVersion;
+    u16 wHighVersion;
     char szDescription[257];
     char szSystemStatus[129];
-    unsigned short iMaxSockets;
-    unsigned short iMaxUdpDg;
+    u16 iMaxSockets;
+    u16 iMaxUdpDg;
     char* lpVendorInfo;
 } WSADATA;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-int WSAStartup(unsigned short version, WSADATA* data);
-int WSACleanup(void);
-int ioctlsocket(SOCKET socket, long command, unsigned long* argument);
-int closesocket(SOCKET socket);
+i32 WSAStartup(u16 version, WSADATA* data);
+i32 WSACleanup(void);
+i32 ioctlsocket(SOCKET socket, i32 command, u32* argument);
+i32 closesocket(SOCKET socket);
 #ifdef __cplusplus
 }
 #endif

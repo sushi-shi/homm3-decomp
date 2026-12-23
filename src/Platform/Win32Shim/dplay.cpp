@@ -47,23 +47,23 @@ HRESULT CoCreateInstance(REFCLSID, LPUNKNOWN, DWORD, REFIID, LPVOID* object)
 
 // Logged, not reported: the game tells the player that no connection is
 // available, as it does on such a machine.
-int WSAStartup(unsigned short, WSADATA*)
+i32 WSAStartup(u16, WSADATA*)
 {
     platform::host::log("network play is not available in the port");
     return WSASYSNOTREADY;
 }
 
-int WSACleanup(void)
+i32 WSACleanup(void)
 {
     return 0;
 }
 
-int ioctlsocket(SOCKET, long, unsigned long*)
+i32 ioctlsocket(SOCKET, i32, u32*)
 {
     return SOCKET_ERROR;
 }
 
-int closesocket(SOCKET socket)
+i32 closesocket(SOCKET socket)
 {
     return close(socket);
 }

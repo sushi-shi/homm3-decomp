@@ -14,7 +14,7 @@
 
 namespace {
 
-int g_failures = 0;
+i32 g_failures = 0;
 
 void check(bool good, const char* what)
 {
@@ -26,13 +26,13 @@ void check(bool good, const char* what)
 
 std::string g_file;
 
-void word(unsigned value)
+void word(u32 value)
 {
     g_file += static_cast<char>(value);
     g_file += static_cast<char>(value >> 8);
 }
 
-void dword(unsigned value)
+void dword(u32 value)
 {
     word(value & 0xffff);
     word(value >> 16);
@@ -50,7 +50,7 @@ FILE* written()
 // second byte is a backslash, and 許 B3 5C without a glyph.
 void loadCharacters(CharacterSet& characters)
 {
-    const unsigned short list[][3] = {
+    const u16 list[][3] = {
         { 0xa141, 0xff0c, 0 }, { 0xa15d, 0xff08, 1 }, { 0xa55c, 0x529f, 2 },
         { 0xa7f0, 0x653b, 3 }, { 0xb35c, 0x8a31, 0xffff }
     };
@@ -61,7 +61,7 @@ void loadCharacters(CharacterSet& characters)
     dword(1);
     dword(4);
     for (const auto& entry : list)
-        for (unsigned short value : entry)
+        for (u16 value : entry)
             word(value);
     char name[16] = "test.fnt";
     g_file.append(name, sizeof(name));
@@ -73,7 +73,7 @@ void loadCharacters(CharacterSet& characters)
     g_file += static_cast<char>(1);
     word(0);
     dword(0);
-    for (int i = 0; i < 8; ++i)
+    for (i32 i = 0; i < 8; ++i)
         dword(0x3ff);
     FILE* file = written();
     check(characters.load(file), "characters.bin loads");
@@ -139,14 +139,14 @@ void codePages()
     check(codepage::detect(texts, why) == codepage::SIMPLIFIED_CHINESE, "Chinese");
 }
 
-const CharacterSet* setOfPage(int page)
+const CharacterSet* setOfPage(i32 page)
 {
     return page == codepage::TRADITIONAL_CHINESE ? CharacterSet::selected() : NULL;
 }
 
 font* g_cyrillic;
 
-const font* fontOfPage(const font&, int page, int)
+const font* fontOfPage(const font&, i32 page, i32)
 {
     return page == codepage::CYRILLIC ? g_cyrillic : NULL;
 }
@@ -168,18 +168,18 @@ void foreignLetters()
     font::TFontSpec spec;
     memset(&spec, 0, sizeof(spec));
     spec.height = 2;
-    spec.abc[int('H')].abcB = 1;
-    spec.Offset[int('H')] = 0;
-    spec.abc[int('a')].abcB = 5;
-    spec.abc[int('b')].abcB = 5;
-    spec.abc[int('?')].abcB = 3;
+    spec.abc[i32('H')].abcB = 1;
+    spec.Offset[i32('H')] = 0;
+    spec.abc[i32('a')].abcB = 5;
+    spec.abc[i32('b')].abcB = 5;
+    spec.abc[i32('?')].abcB = 3;
     // The capital's foot is in the first row of this font and in the second
     // row of the other.
-    unsigned char pixels[2] = { 0xff, 0 };
+    u8 pixels[2] = { 0xff, 0 };
     font own("test.fnt", spec, sizeof(pixels), pixels);
     spec.abc[0xe6].abcB = 2;
     spec.Offset[0xe6] = 2;
-    unsigned char foreignPixels[6] = { 0, 0xff, 0, 0, 0xff, 0xff };
+    u8 foreignPixels[6] = { 0, 0xff, 0, 0, 0xff, 0xff };
     g_cyrillic = new font("test.fnt", spec, sizeof(foreignPixels), foreignPixels);
     check(own.get_string_width(text.c_str()) == 5 + 2 + 11 + 5, "their widths");
 
@@ -187,8 +187,8 @@ void foreignLetters()
     canvas.FillRect(0, 0, 30, 4, 7);
     own.DrawBoundedString(zhe.c_str(), &canvas, 0, 0, 30, 4, font::WHITE, font::LEFT_JUSTIFIED);
     // The letter's second row stands on the first, where this font's letters end.
-    const unsigned short* rows = static_cast<const unsigned short*>(canvas.GetMap());
-    int pitch = canvas.GetPitch() / 2;
+    const u16* rows = static_cast<const u16*>(canvas.GetMap());
+    i32 pitch = canvas.GetPitch() / 2;
     check(rows[0] != 7 && rows[1] != 7 && rows[pitch] == 7 && rows[pitch + 1] == 7,
           "drawn on one line");
     font::UseForeign(NULL);
@@ -201,14 +201,14 @@ void lines()
     font::TFontSpec spec;
     memset(&spec, 0, sizeof(spec));
     spec.height = 12;
-    for (int i = 0x21; i < 0x7f; ++i)
+    for (i32 i = 0x21; i < 0x7f; ++i)
         spec.abc[i].abcB = 5;
     spec.abc[' '].abcB = 4;
-    unsigned char pixels[1] = { 0 };
+    u8 pixels[1] = { 0 };
     font test("test.fnt", spec, 1, pixels);
     const char* const attack = "\xa7\xf0";
     std::string six;
-    for (int i = 0; i < 6; ++i)
+    for (i32 i = 0; i < 6; ++i)
         six += attack;
     check(test.get_string_width(six.c_str()) == 66, "a line's width");
     check(test.LineLength(six.c_str(), 33) == 2, "two lines of three");
@@ -239,9 +239,9 @@ font* nextSize(const font& wanted)
 // A label beside a picture takes a lower size of its font, and no other font.
 void sizes()
 {
-    unsigned char pixels[1] = { 0 };
+    u8 pixels[1] = { 0 };
     const char* const names[3] = { "test.fnt", "test2.fnt", "other.fnt" };
-    for (int i = 0; i < 3; ++i) {
+    for (i32 i = 0; i < 3; ++i) {
         font::TFontSpec spec;
         memset(&spec, 0, sizeof(spec));
         spec.height = 12 - i;
@@ -272,7 +272,7 @@ bool loadCatalog(const std::vector<std::string>& originals,
                  const std::vector<std::string>& translations,
                  language::MessageCatalog& catalog, std::string& problem)
 {
-    unsigned count = originals.size();
+    u32 count = originals.size();
     g_file.clear();
     dword(0x950412de);
     dword(0);
@@ -281,7 +281,7 @@ bool loadCatalog(const std::vector<std::string>& originals,
     dword(28 + 8 * count);
     dword(0);
     dword(0);
-    unsigned offset = 28 + 16 * count;
+    u32 offset = 28 + 16 * count;
     std::string pool;
     for (const auto* table : { &originals, &translations }) {
         for (const std::string& text : *table) {
@@ -330,7 +330,7 @@ void messages()
 
 }
 
-int main()
+i32 main()
 {
     characters();
     codePages();

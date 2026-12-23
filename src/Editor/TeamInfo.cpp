@@ -8,17 +8,17 @@ using namespace std;
 
 #include "Editor/GameMap.h"
 
-void TTeamInfo::setNumTeams(unsigned int newNumTeams)
+void TTeamInfo::setNumTeams(u32 newNumTeams)
 {
     _m_numTeams = newNumTeams;
 }
 
-void TTeamInfo::setPlayerTeam(TPlayer player, unsigned int newTeam)
+void TTeamInfo::setPlayerTeam(TPlayer player, u32 newTeam)
 {
     _m_aPlayerTeam[player] = newTeam;
 }
 
-unsigned int TTeamInfo::getPlayerTeam(TPlayer player) const
+u32 TTeamInfo::getPlayerTeam(TPlayer player) const
 {
     return _m_aPlayerTeam[player];
 }

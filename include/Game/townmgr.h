@@ -1,6 +1,7 @@
 #ifndef HOMM3_TOWNMGR_H
 #define HOMM3_TOWNMGR_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "basemgr.h"
@@ -34,22 +35,22 @@ public:
         GUILD_LIT_FIRST_FRAME = 10,
         GUILD_LIT_FRAME_END = 20
     };
-    int numFrames;
-    int currFrame;
-    int x;
-    int y;
-    int w;
-    int h;
+    i32 numFrames;
+    i32 currFrame;
+    i32 x;
+    i32 y;
+    i32 w;
+    i32 h;
 
-    townObject(TTownType iTownType, int iObjPos, const char* basename);
-    int visible;
-    int objId;
+    townObject(TTownType iTownType, i32 iObjPos, const char* basename);
+    i32 visible;
+    i32 objId;
     CSprite* objIcon;
     Bitmap816* objOutline;
     Bitmap816* objHotspot;
     border* objBorder;
     ~townObject();
-    void Draw(int incFrame, bool drawHotspots);
+    void Draw(i32 incFrame, bool drawHotspots);
     void DrawOutline();
     void DrawHotspot();
 };
@@ -171,9 +172,9 @@ public:
         GARRISON_ID = 183,
         NUM_TOWN_BUTTONS = 2
     };
-    int topTown;  // town-list scroll offset (UpdateTownLocators)
+    i32 topTown;  // town-list scroll offset (UpdateTownLocators)
     // One building hotspot ID per panorama pixel.
-    unsigned short* zBuffer;
+    u16* zBuffer;
     iconWidget* growth_bonus_icon[GROWTH_BONUS_SLOTS];
     textWidget* growth_bonus_text[GROWTH_BONUS_SLOTS];
     // A vacant growth bonus slot holds -1.
@@ -182,11 +183,11 @@ public:
     virtual ~TTownScreenWindow();
     void UpdateTownLocators();
     void DoTownKnob(bool up);
-    void bonus_right_click(long id);
+    void bonus_right_click(i32 id);
     void set_bonus_display(town* currTown);
 
 private:
-    void UpdateTownLocator(int i);
+    void UpdateTownLocator(i32 i);
 };
 
 class TThievesGuildWindow : public CAdvPopup {
@@ -209,9 +210,9 @@ public:
         CREATURE_P4, CREATURE_P5, CREATURE_P6, CREATURE_P7
     };
     // Only the local player's column opens a hero or creature detail view.
-    int m_owners[kNumPlayers];
+    i32 m_owners[kNumPlayers];
     TResourceDisplay* m_resourceDisplay;
-    TThievesGuildWindow(int num_guilds);
+    TThievesGuildWindow(i32 num_guilds);
     virtual ~TThievesGuildWindow();
 private:
     // Each guild reveals another detail. The fifth adds daily income
@@ -223,20 +224,20 @@ private:
         GUILDS_FOR_BEST_CREATURE = 4,
         GUILDS_FOR_INCOME = 5
     };
-    void SetupThievesGuild(int iThievesGuilds);
-    void SetRolloverText(int codeY);
+    void SetupThievesGuild(i32 iThievesGuilds);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 };
 
 // The town hall shows building choices in a grid.
 class THallWindow : public CAdvPopup {
 public:
-    int m_field60;
+    i32 m_field60;
 
     THallWindow(TTownType which);
     virtual ~THallWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 };
 
 // The Mage Guild shows twenty scrolls in five rows.
@@ -245,9 +246,9 @@ public:
     TMageGuildWindow();
     virtual ~TMageGuildWindow();
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 };
 
 class type_garrison_base_window : public CAdvPopup {
@@ -269,18 +270,18 @@ public:
     };
     hero* thisHero;
     // WindowHandler checks both values before updating the status line.
-    int lastHover;
-    int lastQualifier;
+    i32 lastHover;
+    i32 lastQualifier;
     // The join dialog passes this flag to select_army and SetArmyCommand.
     bool is_join_dialog;
-    type_garrison_base_window(hero* inHero, int garrison_owner,
+    type_garrison_base_window(hero* inHero, i32 garrison_owner,
                               armyGroup& garrison_army);
     virtual ~type_garrison_base_window();
 
     void ViewArmy();
 
 protected:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     void SetCommandAndText(message& msg);
     void ShowText();
 };
@@ -293,46 +294,46 @@ public:
                              bool leaveGuards);
 };
 
-void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
+void do_monster_join_dialog(hero* inHero, TCreatureType type, i32 amount);
 void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards);
 void DoEventGarrison(hero* inHero, garrison* thisGarrison);
 
 class TGarrisonWindow : public type_garrison_base_window {
 public:
-    TGarrisonWindow(hero* inHero, int garrison_owner, armyGroup& garrison_army);
+    TGarrisonWindow(hero* inHero, i32 garrison_owner, armyGroup& garrison_army);
 };
 
 // Each town type sells one war machine.
 class TBlacksmithWindow : public CAdvPopup {
 public:
     // Retail bug: the first mouseover reads this before initialization.
-    int m_lastHover;
+    i32 m_lastHover;
     TTownType m_townType;  // selects the machine and its artifact
-    int m_field68;  // cleared by the constructor
+    i32 m_field68;  // cleared by the constructor
     iconWidget* m_machineIcon;
 
     TBlacksmithWindow(THeroID heroID, TTownType townType);
     virtual ~TBlacksmithWindow();
 private:
-    void SetRightClickText(int codeY);
-    void SetRolloverText(int codeY);
+    void SetRightClickText(i32 codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 };
 
 class TShipWindow : public CAdvPopup {
 public:
     // The adventure animation timer advances the boat frame.
-    int m_boatFrame;
+    i32 m_boatFrame;
     iconWidget* m_boatIcon;
 
     TShipWindow(TTownType townType);
     virtual ~TShipWindow();
-    void SetRightClickText(int codeY);
+    void SetRightClickText(i32 codeY);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 };
 
 // Building purchase confirmation. Widget 5 lists prerequisites or
@@ -340,16 +341,16 @@ public:
 class TBuyBuildWindow : public CAdvPopup {
 public:
     textWidget* m_prerequisiteText;
-    int m_buildingId;
+    i32 m_buildingId;
 
-    TBuyBuildWindow(int x2, int y2, int Id);
+    TBuyBuildWindow(i32 x2, i32 y2, i32 Id);
     virtual ~TBuyBuildWindow();
 private:
-    void SetRolloverText(int codeY);
-    void SetRightClickText(int codeY);
+    void SetRolloverText(i32 codeY);
+    void SetRightClickText(i32 codeY);
 public:
     void set_prerequisite_text(const town* current_town, type_building_id buildingId);
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 };
 
 // Open and Close start and stop the tavern's background video.
@@ -372,17 +373,17 @@ public:
         HIRE_COST_PANEL_ID = 15
     };
     // Index into playerData::recruits.
-    int m_selectedRecruit;  // cleared by the constructor
-    int m_lastHover;
-    int m_lastQualifier;
+    i32 m_selectedRecruit;  // cleared by the constructor
+    i32 m_lastHover;
+    i32 m_lastQualifier;
     textWidget* m_rolloverText;
 
-    TTavernWindow(int x2, int y2);
+    TTavernWindow(i32 x2, i32 y2);
     virtual ~TTavernWindow();
-    void SetRolloverText(int codeY);
-    virtual int Open(int newPriority, bool update);
+    void SetRolloverText(i32 codeY);
+    virtual i32 Open(i32 newPriority, bool update);
     virtual void Close(bool update);
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 };
 
 // The fort shows two dwellings per row, each with a portrait, a growth
@@ -419,7 +420,7 @@ public:
     TResourceDisplay* CastleBank;
     TCastleWindow();
     virtual ~TCastleWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
     // One animation per dwelling.
@@ -427,7 +428,7 @@ private:
     type_building_id castleType;
     void SetRolloverText(message& msg);
     void ShowText();
-    void Recruit(int i);
+    void Recruit(i32 i);
 };
 
 class strip;
@@ -436,14 +437,14 @@ class CTownNetMsgHandler;
 
 class townManager HOMM3_FINAL : public baseManager {
 public:
-    void GetLHWidget(int);
+    void GetLHWidget(i32);
 
     town* currTown;
     bitmapBorder16* panorama;
     // SetupTown loads one shared creature sprite per dwelling.
     CSprite* MonPix[kNumCreatureTypesPerTown];
     townObject* objects[MAX_BUILDING_TYPE];
-    int numObjects;
+    i32 numObjects;
     TTownType loadedTownType;
 
     // Index 0 is the neutral town type (-1).
@@ -455,23 +456,23 @@ public:
     strip* garrisonStrip;
     strip* heroStrip;
     strip* currStrip;
-    int currIndex;
+    i32 currIndex;
     strip* srcStrip;
-    int srcIndex;
+    i32 srcIndex;
     strip* destStrip;
-    int destIndex;
+    i32 destIndex;
     TResourceDisplay* townBank;
     // The modal page has its own resource bar.
     TResourceDisplay* townPopupBank;
     // RedrawTownScreen sends this buffer to the status widget.
     char townText[0x50];
     // Update the rollover line when either value changes.
-    int lastHover;
-    int lastQualifier;
-    int command;
+    i32 lastHover;
+    i32 lastQualifier;
+    i32 command;
     // Affordability and building prerequisites are checked separately.
-    __int64 canBuyMask;
-    __int64 canBuildMask;
+    i64 canBuyMask;
+    i64 canBuildMask;
     CTownNetMsgHandler* pNetMsgHandler;
     // Open saves the previous network handler and Close restores it.
     CNetMsgHandler* pNetMsgHandlerSave;
@@ -481,43 +482,43 @@ public:
     void MoveHeroToGarrison();
     void MoveHeroFromGarrison();
     void NewStrips();
-    void ArmyCommand(strip* whichStrip, int i, int shift, bool join_dialog);
+    void ArmyCommand(strip* whichStrip, i32 i, i32 shift, bool join_dialog);
     void SwapHeroes();
     void create_popup_bank(heroWindow* parent);
     void handle_mage_guild_click();
-    int objToBuild;
+    i32 objToBuild;
     // The current modal town page.
     CAdvPopup* dialogWindow;
     heroWindow* multiWin;
-    int divideStatus;
-    int recruitSelected;
-    unsigned char currentDwellingIDOff[kNumCreatureTypesPerTown];
+    i32 divideStatus;
+    i32 recruitSelected;
+    u8 currentDwellingIDOff[kNumCreatureTypesPerTown];
     void ResetStrips();
     void SetCommandAndText(message& msg);
-    void SetArmyCommand(int splitEnabled, bool join_dialog);
+    void SetArmyCommand(i32 splitEnabled, bool join_dialog);
     void SetHeroCommand();
-    void DoCommand(int inCommand, bool isGarrison);
-    void DoCommand(int inCommand, bool isGarrison,
+    void DoCommand(i32 inCommand, bool isGarrison);
+    void DoCommand(i32 inCommand, bool isGarrison,
                    type_garrison_base_window* garrisonWindow);
 
     void SetTown(town* townToView) { currTown = townToView; }
-    void DrawTown(int update, int incFrame, bool drawHotspots);
-    void CycleOutline(const int objectIndex, const int x, const int y,
-                      const int w, const int h);
+    void DrawTown(i32 update, i32 incFrame, bool drawHotspots);
+    void CycleOutline(const i32 objectIndex, const i32 x, const i32 y,
+                      const i32 w, const i32 h);
     // Quick view only shows the panel and always returns 0.
-    int BuyBuild(int buildingId, int infoOnly, int bQuickView);
+    i32 BuyBuild(i32 buildingId, i32 infoOnly, i32 bQuickView);
     // Build the object and animate its appearance in the panorama.
-    void BuildObj(int buildingId);
-    int RecruitHero(int, int);
+    void BuildObj(i32 buildingId);
+    i32 RecruitHero(i32, i32);
     void RedrawTownScreen();
-    void Toggle(int);
-    void SetupCastle(heroWindow* inCasWin, int bIsReset);
+    void Toggle(i32);
+    void SetupCastle(heroWindow* inCasWin, i32 bIsReset);
     void SetupWell(TCastleWindow* wellWin);
     void SetupMage(heroWindow* mageWin);
 
     townManager();
-    virtual int Main(message& msg);
-    virtual int Open(int newPriority);
+    virtual i32 Main(message& msg);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
     void ShowText();
     void ChangeTown(bool fade);
@@ -542,8 +543,8 @@ private:
     void DoSkeletonTransformer();
     void DoHall();
     void handle_hall_click();
-    void select_army(strip* whichStrip, long i, bool join_dialog);
-    void showBuildingInfo(int buildingId, bool rightClick);
+    void select_army(strip* whichStrip, i32 i, bool join_dialog);
+    void showBuildingInfo(i32 buildingId, bool rightClick);
 
 public:
     // Conflux's Magic University shows its description if no hero can visit.

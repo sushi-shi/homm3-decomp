@@ -6,9 +6,9 @@
 #include <string>
 
 // kbwin.cpp
-int AppMain(void* program, const char* commandLine);
+i32 AppMain(void* program, const char* commandLine);
 
-int main(int argc, char** argv)
+i32 main(i32 argc, char** argv)
 {
     if (!platform::host::startup(argc, argv))
         return 1;
@@ -16,7 +16,7 @@ int main(int argc, char** argv)
     // The game reads its command line as Windows passes it: the arguments
     // after the program's name, separated by spaces.
     std::string commandLine;
-    for (int i = 1; i < argc; ++i) {
+    for (i32 i = 1; i < argc; ++i) {
         if (i > 1)
             commandLine += ' ';
         commandLine += argv[i];

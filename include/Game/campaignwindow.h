@@ -1,6 +1,7 @@
 #ifndef HOMM3_CAMPAIGNWINDOW_H
 #define HOMM3_CAMPAIGNWINDOW_H
 
+#include "fixed_ints.h"
 #include "binkmanager.h"
 #include "savegame.h"
 #include "window.h"
@@ -66,8 +67,8 @@ public:
         CAMPAIGN_SET_SOD = 2
     };
 
-    int lastActive;
-    int currentCampVideo;
+    i32 lastActive;
+    i32 currentCampVideo;
     void* saveVideoFile;
     Bitmap816* CheckMark;
 
@@ -79,32 +80,32 @@ public:
     // that slot have previews here.
     bool m_campaignAvailable[CAMPAIGN_CUSTOM + 1];
     // Index of the first built-in campaign on the current page.
-    int m_firstCampaign;
+    i32 m_firstCampaign;
 
-    TCampaignWindow(bool newCampaign, int campaignSet);
+    TCampaignWindow(bool newCampaign, i32 campaignSet);
     virtual ~TCampaignWindow();
     using heroWindow::DoModal;
     void DoModal();
-    void openPreview(int campaignIndex);
+    void openPreview(i32 campaignIndex);
     void HideText();
 
 private:
-    static int CampaignWindowHandler(message& msg);
+    static i32 CampaignWindowHandler(message& msg);
 
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 // Every row owns a still image and a saved playback state. Hovering
 // a preview restores that row's state and restarts its movie.
 struct CampaignSmackStruct {
-    int m_video;
-    int m_x;
-    int m_y;
-    int m_textX;
-    int m_textY;
-    int m_textWidth;
+    i32 m_video;
+    i32 m_x;
+    i32 m_y;
+    i32 m_textX;
+    i32 m_textY;
+    i32 m_textWidth;
     const char* m_image;
-    int m_widgetId;
+    i32 m_widgetId;
     BinkManager::BinkManagerStruct m_binkState;
 };
 extern CampaignSmackStruct CampaignSmacks[CAMPAIGN_CUSTOM];

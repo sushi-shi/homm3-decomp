@@ -9,6 +9,7 @@
 #include <bitset>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/Player.h"
@@ -67,7 +68,7 @@ protected:
 private:
     void _setPlayerInfo();
     void _retrievePlayerInfo();
-    void _onTownTypeCheck(unsigned int townType);
+    void _onTownTypeCheck(u32 townType);
     void _enableCustomTownTypes(bool bCustom);
 
     TParentSheet* _m_pParentSheet;
@@ -77,14 +78,14 @@ private:
     // The players as edited on the page, written to the map on OK.
     TArray<TPlayerInfo, kNumPlayers> _m_intPlayers;
     TPlayer _m_curPlayer;
-    unsigned int _m_numHumanPlayable;
+    u32 _m_numHumanPlayable;
     std::vector<TMapObjectRef> _m_aTownRef;
     TPlayerMask _m_abCanGenerateHero;
     bool _m_bCustomTownTypes;
     TPlayerInfo::TTownTypes _m_customTownTypes;
     TPlayerInfo::TTownTypes _m_defaultTownTypes;
     TPlayerInfo::TTownTypes _m_townTypes;
-    unsigned int _m_numTownTypes;
+    u32 _m_numTownTypes;
     CButton _m_aTownTypeChecks[kNumTownTypes];
 };
 

@@ -22,7 +22,7 @@
 
 namespace {
 
-int g_failures = 0;
+i32 g_failures = 0;
 
 void check(bool passed, const std::string& what)
 {
@@ -32,10 +32,10 @@ void check(bool passed, const std::string& what)
     }
 }
 
-std::vector<int> draws(int count)
+std::vector<i32> draws(i32 count)
 {
-    std::vector<int> values;
-    for (int i = 0; i < count; ++i)
+    std::vector<i32> values;
+    for (i32 i = 0; i < count; ++i)
         values.push_back(platform::msvcRand());
     return values;
 }
@@ -48,18 +48,18 @@ std::vector<int> draws(int count)
 // top bit the mask drops.
 void checkRandom()
 {
-    const std::vector<int> seedOne = { 41, 18467, 6334, 26500, 19169, 15724, 11478, 29358, 26962, 24464 };
-    const std::vector<int> seedZero = { 38, 7719, 21238, 2437, 8855, 11797, 8365, 32285, 10450, 30612 };
+    const std::vector<i32> seedOne = { 41, 18467, 6334, 26500, 19169, 15724, 11478, 29358, 26962, 24464 };
+    const std::vector<i32> seedZero = { 38, 7719, 21238, 2437, 8855, 11797, 8365, 32285, 10450, 30612 };
 
-    std::vector<int> fresh;
+    std::vector<i32> fresh;
     std::thread([&fresh] { fresh = draws(10); }).join();
     check(fresh == seedOne, "a new thread starts with seed 1");
 
     platform::msvcSrand(0);
     check(draws(10) == seedZero, "seed 0");
-    std::vector<int> other;
+    std::vector<i32> other;
     std::thread([&other] { other = draws(1); }).join();
-    check(other == std::vector<int>(1, 41), "a thread's seed leaves other threads alone");
+    check(other == std::vector<i32>(1, 41), "a thread's seed leaves other threads alone");
     platform::msvcSrand(1);
     check(draws(10) == seedOne, "seed 1 restarts the default sequence");
 
@@ -70,8 +70,8 @@ void checkRandom()
 
     platform::msvcSrand(12345);
     bool inRange = true;
-    for (int i = 0; i < 100000; ++i) {
-        const int value = platform::msvcRand();
+    for (i32 i = 0; i < 100000; ++i) {
+        const i32 value = platform::msvcRand();
         inRange = inRange && value >= 0 && value <= platform::MSVC_RAND_MAX;
     }
     check(inRange, "values stay within MSVC_RAND_MAX");
@@ -152,7 +152,7 @@ void checkPaths()
     rmdir(root.c_str());
 }
 
-int sign(int value)
+i32 sign(i32 value)
 {
     return value < 0 ? -1 : value > 0 ? 1 : 0;
 }
@@ -221,11 +221,11 @@ void checkReplayFormat()
     check(!platform::parseReplay("5 date 1\n", again, error), "a date belongs at time 0");
 }
 
-int encoded(unsigned character, int codePage)
+i32 encoded(u32 character, i32 codePage)
 {
     char bytes[platform::kCharacterBytes];
-    int count = platform::encodeCharacter(character, codePage, bytes);
-    return count == 1 ? static_cast<unsigned char>(bytes[0]) : -count;
+    i32 count = platform::encodeCharacter(character, codePage, bytes);
+    return count == 1 ? static_cast<u8>(bytes[0]) : -count;
 }
 
 void checkCodePages()
@@ -239,7 +239,7 @@ void checkCodePages()
     check(encoded(0, 1250) == 0, "no character");
 }
 
-bool isRect(const RECT& rect, long left, long top, long right, long bottom)
+bool isRect(const RECT& rect, i32 left, i32 top, i32 right, i32 bottom)
 {
     return rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom;
 }
@@ -261,8 +261,8 @@ void checkPageNames()
     check(pageName(nameFromPage(map)) == map, "a map with a Russian name");
     check(nameFromPage("\u00e9.h3m") == "\xe9.h3m" && pageName("\xe9.h3m") == "\u00e9.h3m",
           "a map with a French name");
-    for (int first = 1; first < 256; ++first) {
-        for (int second = 1; second < 256; ++second) {
+    for (i32 first = 1; first < 256; ++first) {
+        for (i32 second = 1; second < 256; ++second) {
             const std::string name = { static_cast<char>(first), static_cast<char>(second), 'a' };
             if (nameFromPage(pageName(name)) != name)
                 check(false, "every two bytes, there and back");
@@ -321,7 +321,7 @@ void checkSurfaces()
     platform::releaseSurface(to);
 }
 
-std::string writePcx(int width, int height, int planes, const std::string& rows,
+std::string writePcx(i32 width, i32 height, i32 planes, const std::string& rows,
                      const std::string& palette)
 {
     std::string text(128, '\0');
@@ -334,7 +334,7 @@ std::string writePcx(int width, int height, int planes, const std::string& rows,
     text[65] = static_cast<char>(planes);
     text[66] = static_cast<char>(width + (width & 1));
     char path[] = "/tmp/homm3-pcx-XXXXXX";
-    int file = mkstemp(path);
+    i32 file = mkstemp(path);
     text += rows + palette;
     check(file >= 0 && write(file, text.data(), text.size()) == static_cast<ssize_t>(text.size()),
           "a picture to read");
@@ -373,7 +373,7 @@ void checkPcx()
     unlink(path.c_str());
 }
 
-int main()
+i32 main()
 {
     checkRandom();
     checkPaths();

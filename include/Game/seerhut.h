@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "mapcell.h"
@@ -15,14 +16,14 @@
 // map keeps their quests together for updates and defeat reports.
 class type_experience_quest : public type_quest {
 public:
-    int m_requiredLevel;
+    i32 m_requiredLevel;
 
     type_experience_quest(bool seerHut);
 
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
     virtual std::string get_goal_text() const;
-    virtual void read(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
@@ -50,7 +51,7 @@ public:
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual std::string get_goal_text() const;
-    virtual void read(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
     virtual std::string get_rollover_text() const;
@@ -60,16 +61,16 @@ public:
 
 class type_defeat_hero_quest : public type_quest {
 public:
-    int m_mapIdentifier;  // target object in the map file
+    i32 m_mapIdentifier;  // target object in the map file
     THeroID m_targetHero; // eHeroNone if unresolved
-    int m_satisfiedMask;  // one bit per player
+    i32 m_satisfiedMask;  // one bit per player
 
     type_defeat_hero_quest(bool seerHut);
 
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
-    virtual void hero_defeated(THeroID heroId, int player);
-    virtual void read(TAbstractFile* file, int version);
+    virtual void hero_defeated(THeroID heroId, i32 player);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
@@ -82,20 +83,20 @@ public:
 
 class type_monster_quest : public type_quest {
 public:
-    int m_mapIdentifier;   // target object in the map file
+    i32 m_mapIdentifier;   // target object in the map file
     type_point m_position; // resolved by find_monster
     TCreatureType m_creatureType;
-    int m_defeatedBy;      // -1 until some player kills it
+    i32 m_defeatedBy;      // -1 until some player kills it
 
     type_monster_quest(bool seerHut);
 
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
-    virtual void read(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual void monster_defeated(type_point where, int player);
+    virtual void monster_defeated(type_point where, i32 player);
     virtual void save(TAbstractFile* file);
     virtual std::string get_rollover_text() const;
     virtual std::string get_goal_text() const;
@@ -109,9 +110,9 @@ public:
     std::vector<TArtifact> m_artifacts;
 
     type_artifact_quest(bool seerHut);
-    type_artifact_quest(TArtifact artifact, int textVariant);
+    type_artifact_quest(TArtifact artifact, i32 textVariant);
 
-    virtual int AI_cost(int player) const;
+    virtual i32 AI_cost(i32 player) const;
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
     virtual void complete_quest(hero* currentHero);
@@ -122,7 +123,7 @@ public:
     virtual std::string get_rollover_text() const;
     virtual void update();
     virtual std::string fill(const std::string& format) const;
-    virtual void read(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
 
 protected:
@@ -132,13 +133,13 @@ protected:
 // m_counts[i] and m_types[i] describe one requested stack.
 class type_creature_quest : public type_quest {
 public:
-    std::vector<int> m_counts;
+    std::vector<i32> m_counts;
 
     std::vector<TCreatureType> m_types;
 
     type_creature_quest(bool seerHut);
 
-    virtual int AI_cost(int player) const;
+    virtual i32 AI_cost(i32 player) const;
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
     virtual void complete_quest(hero* currentHero);
@@ -149,25 +150,25 @@ public:
     virtual std::string get_rollover_text() const;
     virtual void update();
     virtual std::string fill(const std::string& format) const;
-    virtual void read(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
 };
 
 // All seven resource amounts come from the player's treasury.
 class type_resource_quest : public type_quest {
 public:
-    int m_resources[NUM_RESOURCES];
+    i32 m_resources[NUM_RESOURCES];
 
     type_resource_quest(bool seerHut);
 
-    virtual int AI_cost(int player) const;
+    virtual i32 AI_cost(i32 player) const;
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
     virtual void complete_quest(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual std::string get_goal_text() const;
-    virtual void read(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
     virtual std::string get_rollover_text() const;
@@ -183,7 +184,7 @@ public:
 
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
-    virtual void read(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
@@ -196,7 +197,7 @@ public:
 
 class type_belong_to_player_quest : public type_quest {
 public:
-    int m_requiredOwner;
+    i32 m_requiredOwner;
 
     type_belong_to_player_quest(bool seerHut);
 
@@ -204,7 +205,7 @@ public:
     virtual type_quest_type get_type() const;
     virtual std::string get_goal_text() const;
     virtual std::string get_rollover_text() const;
-    virtual void read(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
@@ -222,17 +223,17 @@ extern const std::vector<std::string>& g_seerHutNameList;
 // or troop count. The latter two occupy only part of that word.
 struct TSeerResourceReward {
     EGameResource resType;
-    int resQty;
+    i32 resQty;
 };
 
 struct TSeerPrimarySkillReward {
     TPrimarySkill skillType;
-    int bonus : 8;
+    i32 bonus : 8;
 };
 
 struct TCreatureStack {
     TCreatureType Creature;
-    int numTroops : 16;
+    i32 numTroops : 16;
 };
 
 #pragma pack(push, 1)
@@ -243,7 +244,7 @@ class type_quest_guard {
 protected:
     type_quest* m_quest;
 
-    unsigned char playerInfo;
+    u8 playerInfo;
 
 public:
     type_quest_guard();
@@ -251,8 +252,8 @@ public:
     void do_event(hero* currentHero, bool humanPlayer,
                  NewmapCell* eventCell, type_point point);
     void read_definition(TAbstractFile* infile);
-    std::string get_right_click_text(int player) const;
-    std::string get_rollover_text(int player) const;
+    std::string get_right_click_text(i32 player) const;
+    std::string get_rollover_text(i32 player) const;
     std::string get_log_text() const;
     void save(TAbstractFile* outfile);
     // A quest with a blank log format stays off the quest log.
@@ -261,31 +262,31 @@ public:
         return m_quest && !m_quest->get_quest_text().m_questLogFormat.empty();
     }
 
-    bool has_quest(const int playerNum) const
+    bool has_quest(const i32 playerNum) const
     {
         return PlayerHasInfo(playerNum) && m_quest;
     }
 
-    bool PlayerHasInfo(const unsigned char playerNum) const
+    bool PlayerHasInfo(const u8 playerNum) const
     {
         return (playerInfo & (1 << playerNum)) != 0;
     }
 
-    void load(TAbstractFile* infile, int saveVersion);
+    void load(TAbstractFile* infile, i32 saveVersion);
 };
 
 // Seers and Pandora's Boxes cap the hero's total after a mana reward.
-const int REWARD_MANA_CAP = 999;
+const i32 REWARD_MANA_CAP = 999;
 
 // The reward always takes twelve bytes in a saved game, even for
 // no reward. Only the alternative selected by RewardType is valid.
 struct TSeerData {
     TSeerRewardType RewardType;
     union {
-        int ExperienceBonus;
-        int ManaBonus;
-        int MoraleBonus : 8;
-        int LuckBonus : 8;
+        i32 ExperienceBonus;
+        i32 ManaBonus;
+        i32 MoraleBonus : 8;
+        i32 LuckBonus : 8;
         TSeerResourceReward ResourceReward;
         TSeerPrimarySkillReward PrimarySkillReward;
         SecondarySkillData SecondarySkillReward;  // Desired mastery.
@@ -294,9 +295,9 @@ struct TSeerData {
         TCreatureStack CreatureReward;
     };
 
-    int get_AI_value(const hero* currentHero) const;
+    i32 get_AI_value(const hero* currentHero) const;
     void GiveReward(hero* current_hero, bool human_player);
-    int GetRewardExtra(const hero* this_hero);
+    i32 GetRewardExtra(const hero* this_hero);
     EGameResource GetRewardType();
 };
 
@@ -318,18 +319,18 @@ class TSeerHut : public type_quest_guard {
 
     // Carried through from old saves. A completed hut now has a
     // null quest pointer, whatever this byte contains.
-    unsigned char CompletedByPlayer;
+    u8 CompletedByPlayer;
 
 public:
     TSeerHut();
     void do_event(hero* current_hero, bool human_player);
-    int get_AI_value(const hero* currentHero) const;
+    i32 get_AI_value(const hero* currentHero) const;
     void read_definition(TAbstractFile* infile);
-    void load(TAbstractFile* infile, int saveVersion);
+    void load(TAbstractFile* infile, i32 saveVersion);
     void save(TAbstractFile* outfile);
 
-    std::string get_rollover_text(int player) const;
-    std::string get_right_click_text(int player) const;
+    std::string get_rollover_text(i32 player) const;
+    std::string get_right_click_text(i32 player) const;
     std::string get_log_text() const;
 
     const char* GetName() const

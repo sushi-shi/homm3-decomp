@@ -74,7 +74,7 @@ bool File::Rename(char* sOldName, char* sNewName)
         return false;
     }
 
-    int result = rename(sOldName, sNewName);
+    i32 result = rename(sOldName, sNewName);
     if (result == 0)
         return true;
 
@@ -127,9 +127,9 @@ bool File::Open(const char* sFilename, FileMode mode)
     return true;
 }
 
-unsigned long File::Write(void* pData, unsigned long dBytes)
+u32 File::Write(void* pData, u32 dBytes)
 {
-    unsigned long dBytesWritten;
+    u32 dBytesWritten;
 
     if (!m_hFile)
         return 0;
@@ -139,9 +139,9 @@ unsigned long File::Write(void* pData, unsigned long dBytes)
     return dBytesWritten;
 }
 
-unsigned long File::Read(void* pData, unsigned long dBytes)
+u32 File::Read(void* pData, u32 dBytes)
 {
-    unsigned long dBytesRead;
+    u32 dBytesRead;
 
     if (!m_hFile)
         return 0;
@@ -151,7 +151,7 @@ unsigned long File::Read(void* pData, unsigned long dBytes)
     return dBytesRead;
 }
 
-unsigned long File::SeekEnd()
+u32 File::SeekEnd()
 {
     if (!m_hFile)
         return 0;
@@ -159,7 +159,7 @@ unsigned long File::SeekEnd()
     return platform::seekFile(m_hFile, 0, platform::seekEnd);
 }
 
-unsigned long File::SeekBegin()
+u32 File::SeekBegin()
 {
     if (!m_hFile)
         return 0;
@@ -167,7 +167,7 @@ unsigned long File::SeekBegin()
     return platform::seekFile(m_hFile, 0, platform::seekBegin);
 }
 
-unsigned long File::SeekCur(int seekAmt)
+u32 File::SeekCur(i32 seekAmt)
 {
     if (!m_hFile)
         return 0;
@@ -175,7 +175,7 @@ unsigned long File::SeekCur(int seekAmt)
     return platform::seekFile(m_hFile, seekAmt, platform::seekCurrent);
 }
 
-unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
+u32 File::Seek(u32 dBytesToSeek, u32 dStart)
 {
     if (!m_hFile)
         return 0;
@@ -187,7 +187,7 @@ unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
     return platform::seekFile(m_hFile, dBytesToSeek, platform::seekCurrent);
 }
 
-unsigned long File::GetPosition()
+u32 File::GetPosition()
 {
     if (!m_hFile)
         return 0;
@@ -195,10 +195,10 @@ unsigned long File::GetPosition()
     return platform::seekFile(m_hFile, 0, platform::seekCurrent);
 }
 
-unsigned long File::GetLength()
+u32 File::GetLength()
 {
-    unsigned long savedPosition;
-    unsigned long length;
+    u32 savedPosition;
+    u32 length;
 
     if (!m_hFile)
         return 0;
@@ -249,7 +249,7 @@ bool CTextFile::IsOpen()
 }
 
 // Remove the trailing newline if fgets included it.
-bool CTextFile::ReadLine(char* buffer, int bufferSize)
+bool CTextFile::ReadLine(char* buffer, i32 bufferSize)
 {
     if (!IsOpen())
         return false;
@@ -262,7 +262,7 @@ bool CTextFile::ReadLine(char* buffer, int bufferSize)
 
     // Retail bug: an empty result, for example from a one-byte buffer,
     // makes the newline check read before the start of the buffer.
-    int length = strlen(buffer);
+    i32 length = strlen(buffer);
     if (buffer[length - 1] == '\n')
         buffer[length - 1] = '\0';
 
@@ -321,7 +321,7 @@ void CFindFile::Close()
     m_searchHandle = INVALID_HANDLE_VALUE;
 }
 
-unsigned long CFindFile::GetLength()
+u32 CFindFile::GetLength()
 {
     if (m_searchHandle == INVALID_HANDLE_VALUE)
         return 0;

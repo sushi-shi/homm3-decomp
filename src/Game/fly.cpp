@@ -18,12 +18,12 @@
 
 // Try each hex next to the target. For a wide flyer attacking with
 // its second half, translate the landing hex back to the main hex.
-bool army::find_flyer_attack_cell(int start, int target) const
+bool army::find_flyer_attack_cell(i32 start, i32 target) const
 {
     for (ECombatDirection dir = COMBAT_DIRECTION_NORTHEAST;
          dir < COMBAT_DIRECTION_COUNT; dir = ECombatDirection(dir + 1)) {
-        long adjacent = gpCombatManager->gAdjacentIndex[target][dir];
-        long hex = adjacent + (gridIndex - start);
+        i32 adjacent = gpCombatManager->gAdjacentIndex[target][dir];
+        i32 hex = adjacent + (gridIndex - start);
         if (adjacent < 0 || hex < 0 || hex >= COMBAT_GRID_CELLS)
             continue;
         if (combatManager::get_distance(start, adjacent) <= GetSpeed()
@@ -33,7 +33,7 @@ bool army::find_flyer_attack_cell(int start, int target) const
     return false;
 }
 
-bool army::find_flyer_attack_cell(int target) const
+bool army::find_flyer_attack_cell(i32 target) const
 {
     if (find_flyer_attack_cell(gridIndex, target))
         return true;
@@ -43,7 +43,7 @@ bool army::find_flyer_attack_cell(int target) const
     return false;
 }
 
-bool army::ValidFlight(int destIndex, bool bLiteralTest) const
+bool army::ValidFlight(i32 destIndex, bool bLiteralTest) const
 {
     if (!combatManager::ValidHex(destIndex))
         return false;
@@ -67,7 +67,7 @@ bool army::ValidFlight(int destIndex, bool bLiteralTest) const
     return true;
 }
 
-int army::FlyTo(int destIndex, bool restore_facing)
+i32 army::FlyTo(i32 destIndex, bool restore_facing)
 {
     if (!combatManager::ValidHex(destIndex))
         return 0;
@@ -86,12 +86,12 @@ int army::FlyTo(int destIndex, bool restore_facing)
 
 // Each flap cycle covers one step along the flight path. Erase the
 // previous frame and present the union of the old and new bounds.
-int army::Fly(int destIndex)
+i32 army::Fly(i32 destIndex)
 {
     bool turn;
-    int sourceX = combatManager::GridX(gridIndex);
-    int destX = combatManager::GridX(destIndex);
-    int iLoop;
+    i32 sourceX = combatManager::GridX(gridIndex);
+    i32 destX = combatManager::GridX(destIndex);
+    i32 iLoop;
 
     if (sourceX > destX)
         turn = facing == FACING_RIGHT;
@@ -114,15 +114,15 @@ int army::Fly(int destIndex)
     if (turn)
         Turn(true);
 
-    int endX = gpCombatManager->cell[destIndex].refX;
-    int endY = gpCombatManager->cell[destIndex].refY;
-    int startX = gpCombatManager->cell[gridIndex].refX;
-    long startY = gpCombatManager->cell[gridIndex].refY;
-    long spanX = endX - startX;
-    long spanY = endY - startY;
-    int distance = static_cast<int>(
+    i32 endX = gpCombatManager->cell[destIndex].refX;
+    i32 endY = gpCombatManager->cell[destIndex].refY;
+    i32 startX = gpCombatManager->cell[gridIndex].refX;
+    i32 startY = gpCombatManager->cell[gridIndex].refY;
+    i32 spanX = endX - startX;
+    i32 spanY = endY - startY;
+    i32 distance = static_cast<i32>(
         sqrt(static_cast<double>(spanX * spanX + spanY * spanY)));
-    int iTtlLoops;
+    i32 iTtlLoops;
     if (sMonFrameInfo.iFlightPixelSpan > 0)
         iTtlLoops = (distance + sMonFrameInfo.iFlightPixelSpan / 2)
                     / sMonFrameInfo.iFlightPixelSpan;
@@ -140,10 +140,10 @@ int army::Fly(int destIndex)
         gpCombatManager->RemoveArmyFromGrid(*this);
 
         currFrameType = cs_walk;
-        int numFlapFrames = stdIcon->GetNumFrames(cs_walk);
+        i32 numFlapFrames = stdIcon->GetNumFrames(cs_walk);
         float x = static_cast<float>(startX);
         float y = static_cast<float>(startY);
-        const int FLY_PERIOD = static_cast<long>(
+        const i32 FLY_PERIOD = static_cast<i32>(
             static_cast<float>(sMonFrameInfo.iWalkCycleTime)
             * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
             / numFlapFrames);
@@ -182,7 +182,7 @@ int army::Fly(int destIndex)
 #endif
                 gpCombatManager->Extent = heroWindowManager::NullLimits;
                 gpCombatManager->SaveBiggestExtent = true;
-                DrawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
+                DrawToBuffer(static_cast<i32>(x), static_cast<i32>(y), 0);
                 gpCombatManager->SaveBiggestExtent = false;
                 TtlExtent.Include(gpCombatManager->Extent);
                 GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
@@ -190,8 +190,8 @@ int army::Fly(int destIndex)
                     = GameTime::NextFrameTime(
                         glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FLY_PERIOD);
                 gpWindowManager->UpdateScreen(TtlExtent);
-                HOMM3_CHECK_COMBAT_FLIGHT("Fly", this, static_cast<int>(x),
-                                          static_cast<int>(y));
+                HOMM3_CHECK_COMBAT_FLIGHT("Fly", this, static_cast<i32>(x),
+                                          static_cast<i32>(y));
             }
         }
     }
@@ -211,7 +211,7 @@ int army::Fly(int destIndex)
     return 1;
 }
 
-int army::TeleportTo(int destIndex, bool restore_facing)
+i32 army::TeleportTo(i32 destIndex, bool restore_facing)
 {
     if (!combatManager::ValidHex(destIndex))
         return 0;
@@ -228,11 +228,11 @@ int army::TeleportTo(int destIndex, bool restore_facing)
     return 0;
 }
 
-int army::Teleport(int destIndex)
+i32 army::Teleport(i32 destIndex)
 {
     bool turn;
-    int sourceX = combatManager::GridX(gridIndex);
-    int destX = combatManager::GridX(destIndex);
+    i32 sourceX = combatManager::GridX(gridIndex);
+    i32 destX = combatManager::GridX(destIndex);
 
     if (sourceX > destX)
         turn = facing == FACING_RIGHT;

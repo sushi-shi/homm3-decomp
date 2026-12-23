@@ -9,6 +9,8 @@
 // src/Platform/Posix/OpenFile.cpp.
 #include <stddef.h>
 
+#include "fixed_ints.h"
+
 #ifdef _WIN32
 #include <windows.h>
 #include <fcntl.h>
@@ -20,11 +22,11 @@ namespace platform {
 
 // A file's time of change, and the same in local time for the player.
 struct FileDate {
-    int year;
-    int month;
-    int day;
-    int hour;
-    int minute;
+    i32 year;
+    i32 month;
+    i32 day;
+    i32 hour;
+    i32 minute;
 };
 
 // What seekFile counts from; the values of FILE_BEGIN and its fellows.
@@ -48,7 +50,7 @@ inline FileHandle openForReading(const char* path)
 
 // access holds the bits of GENERIC_READ and GENERIC_WRITE. An existing
 // file keeps its contents; create makes a new one and fails if it exists.
-inline FileHandle openForAccess(const char* path, unsigned long access, bool create)
+inline FileHandle openForAccess(const char* path, u32 access, bool create)
 {
     return CreateFileA(path, access, FILE_SHARE_READ, NULL, create ? CREATE_NEW : OPEN_EXISTING,
         FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
@@ -60,18 +62,18 @@ inline void closeFile(FileHandle file)
 }
 
 // done becomes the number of bytes read, fewer than size at the end.
-inline bool readFile(FileHandle file, void* data, unsigned long size, unsigned long* done)
+inline bool readFile(FileHandle file, void* data, u32 size, u32* done)
 {
     return ReadFile(file, data, size, done, NULL) != 0;
 }
 
-inline bool writeFile(FileHandle file, const void* data, unsigned long size, unsigned long* done)
+inline bool writeFile(FileHandle file, const void* data, u32 size, u32* done)
 {
     return WriteFile(file, data, size, done, NULL) != 0;
 }
 
 // Returns the new position.
-inline unsigned long seekFile(FileHandle file, long distance, SeekOrigin origin)
+inline u32 seekFile(FileHandle file, i32 distance, SeekOrigin origin)
 {
     return SetFilePointer(file, distance, NULL, origin);
 }
@@ -97,27 +99,27 @@ inline FileDate localFileDate(const FileTime& changed)
 }
 
 // The runtime's descriptors: -1 if the file cannot be opened or made.
-inline int openDescriptor(const char* path)
+inline i32 openDescriptor(const char* path)
 {
     return _open(path, _O_BINARY);
 }
 
-inline int createDescriptor(const char* path)
+inline i32 createDescriptor(const char* path)
 {
     return _open(path, _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY, _S_IWRITE);
 }
 
-inline int readDescriptor(int descriptor, void* data, unsigned size)
+inline i32 readDescriptor(i32 descriptor, void* data, u32 size)
 {
     return _read(descriptor, data, size);
 }
 
-inline int writeDescriptor(int descriptor, const void* data, unsigned size)
+inline i32 writeDescriptor(i32 descriptor, const void* data, u32 size)
 {
     return _write(descriptor, data, size);
 }
 
-inline void closeDescriptor(int descriptor)
+inline void closeDescriptor(i32 descriptor)
 {
     _close(descriptor);
 }
@@ -126,26 +128,26 @@ inline void closeDescriptor(int descriptor)
 
 // 100 ns units since 1601, as saved-game headers send it.
 struct FileTime {
-    unsigned long low;
-    unsigned long high;
+    u32 low;
+    u32 high;
 };
 
 const FileHandle noFile = reinterpret_cast<void*>(-1);
 
 FileHandle openForReading(const char* path);
-FileHandle openForAccess(const char* path, unsigned long access, bool create);
+FileHandle openForAccess(const char* path, u32 access, bool create);
 void closeFile(FileHandle file);
-bool readFile(FileHandle file, void* data, unsigned long size, unsigned long* done);
-bool writeFile(FileHandle file, const void* data, unsigned long size, unsigned long* done);
-unsigned long seekFile(FileHandle file, long distance, SeekOrigin origin);
+bool readFile(FileHandle file, void* data, u32 size, u32* done);
+bool writeFile(FileHandle file, const void* data, u32 size, u32* done);
+u32 seekFile(FileHandle file, i32 distance, SeekOrigin origin);
 void getFileTime(FileHandle file, FileTime* changed);
 FileDate localFileDate(const FileTime& changed);
 
-int openDescriptor(const char* path);
-int createDescriptor(const char* path);
-int readDescriptor(int descriptor, void* data, unsigned size);
-int writeDescriptor(int descriptor, const void* data, unsigned size);
-void closeDescriptor(int descriptor);
+i32 openDescriptor(const char* path);
+i32 createDescriptor(const char* path);
+i32 readDescriptor(i32 descriptor, void* data, u32 size);
+i32 writeDescriptor(i32 descriptor, const void* data, u32 size);
+void closeDescriptor(i32 descriptor);
 
 #endif
 

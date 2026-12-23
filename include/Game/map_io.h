@@ -1,6 +1,7 @@
 #ifndef HOMM3_MAP_IO_H
 #define HOMM3_MAP_IO_H
 
+#include "fixed_ints.h"
 #include "abstractfile.h"
 #include <bitset>
 #include <algorithm>
@@ -16,37 +17,37 @@ inline char read_char(TAbstractFile* infile)
     return value;
 }
 
-inline unsigned char read_uchar(TAbstractFile* infile)
+inline u8 read_uchar(TAbstractFile* infile)
 {
-    unsigned char value;
+    u8 value;
     infile->read(&value, sizeof(value));
     return value;
 }
 
-inline short read_short(TAbstractFile* infile)
+inline i16 read_short(TAbstractFile* infile)
 {
-    short value;
+    i16 value;
     infile->read(&value, sizeof(value));
     return value;
 }
 
-inline unsigned short read_ushort(TAbstractFile* infile)
+inline u16 read_ushort(TAbstractFile* infile)
 {
-    unsigned short value;
+    u16 value;
     infile->read(&value, sizeof(value));
     return value;
 }
 
-inline long read_long(TAbstractFile* infile)
+inline i32 read_long(TAbstractFile* infile)
 {
-    long value;
+    i32 value;
     infile->read(&value, sizeof(value));
     return value;
 }
 
-inline unsigned long read_ulong(TAbstractFile* infile)
+inline u32 read_ulong(TAbstractFile* infile)
 {
-    unsigned long value;
+    u32 value;
     infile->read(&value, sizeof(value));
     return value;
 }
@@ -63,27 +64,27 @@ inline bool write_char(TAbstractFile* outfile, char value)
     return outfile->write(&value, sizeof(value)) == sizeof(value);
 }
 
-inline bool write_uchar(TAbstractFile* outfile, unsigned char value)
+inline bool write_uchar(TAbstractFile* outfile, u8 value)
 {
     return outfile->write(&value, sizeof(value)) == sizeof(value);
 }
 
-inline bool write_short(TAbstractFile* outfile, short value)
+inline bool write_short(TAbstractFile* outfile, i16 value)
 {
     return outfile->write(&value, sizeof(value)) == sizeof(value);
 }
 
-inline bool write_ushort(TAbstractFile* outfile, unsigned short value)
+inline bool write_ushort(TAbstractFile* outfile, u16 value)
 {
     return outfile->write(&value, sizeof(value)) == sizeof(value);
 }
 
-inline bool write_long(TAbstractFile* outfile, long value)
+inline bool write_long(TAbstractFile* outfile, i32 value)
 {
     return outfile->write(&value, sizeof(value)) == sizeof(value);
 }
 
-inline bool write_ulong(TAbstractFile* outfile, unsigned long value)
+inline bool write_ulong(TAbstractFile* outfile, u32 value)
 {
     return outfile->write(&value, sizeof(value)) == sizeof(value);
 }
@@ -98,9 +99,9 @@ template <size_t N>
 inline std::bitset<N> read_bitset(TAbstractFile* infile)
 {
     std::bitset<N> result;
-    unsigned char packed[(N + 7) / 8];
+    u8 packed[(N + 7) / 8];
     infile->read(packed, sizeof(packed));
-    for (unsigned int index = 0; index < N; ++index)
+    for (u32 index = 0; index < N; ++index)
         result[index] = (packed[index >> 3] & (1 << (index % 8))) != 0;
     return result;
 }
@@ -110,9 +111,9 @@ inline std::bitset<N> read_bitset(TAbstractFile* infile)
 template <size_t N>
 inline bool write_bitset(TAbstractFile* outfile, const std::bitset<N>& bits)
 {
-    unsigned char packed[(N + 7) / 8];
+    u8 packed[(N + 7) / 8];
     std::fill_n(packed, sizeof(packed), 0);
-    for (unsigned int index = 0; index < N; ++index) {
+    for (u32 index = 0; index < N; ++index) {
         if (bits[index])
             packed[index >> 3] |= 1 << (index % 8);
     }

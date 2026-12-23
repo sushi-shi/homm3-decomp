@@ -9,13 +9,15 @@
 #include <functional>
 #include <string>
 
+#include "fixed_ints.h"
+
 namespace platform::host {
 
 // Startup and shutdown of everything below. startup reads HOMM3_DATA,
 // HOMM3_USER_DATA, HOMM3_INPUT_REPLAY, HOMM3_INPUT_RECORD,
 // HOMM3_REPLAY_PACE and HOMM3_SCREENSHOT; Session.h describes what a
 // session keeps.
-bool startup(int argc, char** argv);
+bool startup(i32 argc, char** argv);
 void shutdown();
 
 // Writes a line to the standard error stream, prefixed with [homm3].
@@ -28,7 +30,7 @@ void log(const char* format, ...);
 // that may be missing, is not a report.
 void report(const char* kind, const char* format, ...);
 bool reported();
-const int kReportedStatus = 70;
+const i32 kReportedStatus = 70;
 
 // --- The clock --------------------------------------------------------
 //
@@ -61,8 +63,8 @@ void advanceClock(std::uint32_t milliseconds);
 // The time of day in seconds since 1970 when the virtual clock started:
 // 2000-01-01 by default, a recording's own date (InputReplay.h) when
 // one is replayed.
-void setVirtualDate(long long seconds);
-long long virtualDate();
+void setVirtualDate(i64 seconds);
+i64 virtualDate();
 
 // The message pump found no message. The virtual clock moves on by one
 // millisecond; the game's other threads get their turn either way.

@@ -7,10 +7,10 @@
 
 #include "Editor/GameMapMask.h"
 
-TGameMapMask::TGameMapMask(unsigned int width, unsigned int height, bool bTwoLayer)
+TGameMapMask::TGameMapMask(u32 width, u32 height, bool bTwoLayer)
 {
-    unsigned int numBlockColumns = (width + kBlockSize - 1) / kBlockSize;
-    unsigned int numBlockRows = (height + kBlockSize - 1) / kBlockSize;
+    u32 numBlockColumns = (width + kBlockSize - 1) / kBlockSize;
+    u32 numBlockRows = (height + kBlockSize - 1) / kBlockSize;
     _TImpl& impl = *_m_pImpl;
     impl.m_layers.resize(bTwoLayer ? 2 : 1, TRefCountingPtr<_TLayer>());
     impl.m_layers[0]->m_numTiles = 0;
@@ -22,9 +22,9 @@ TGameMapMask::TGameMapMask(unsigned int width, unsigned int height, bool bTwoLay
     impl.m_numBlockColumns = numBlockColumns;
 }
 
-void TGameMapMask::setTileState(unsigned int x, unsigned int y, bool bSecondLayer, int state)
+void TGameMapMask::setTileState(u32 x, u32 y, bool bSecondLayer, i32 state)
 {
-    int oldState = getTileState(x, y, bSecondLayer);
+    i32 oldState = getTileState(x, y, bSecondLayer);
     if (state == oldState)
         return;
     _TImpl& impl = *_m_pImpl;
@@ -43,7 +43,7 @@ void TGameMapMask::clear()
 {
     _TImpl& impl = *_m_pImpl.get();
     const _TImpl& constImpl = impl;
-    unsigned int numBlocks = constImpl.m_layers[0]->m_blocks.size();
+    u32 numBlocks = constImpl.m_layers[0]->m_blocks.size();
     if (constImpl.m_layers[0]->m_numTiles > 0) {
         _TLayer& layer = *impl.m_layers[0];
         layer.m_numTiles = 0;
@@ -71,7 +71,7 @@ void TGameMapMask::removeSecondLayer()
     _m_pImpl->m_layers.resize(1, TRefCountingPtr<_TLayer>());
 }
 
-int TGameMapMask::getTileState(unsigned int x, unsigned int y, bool bSecondLayer) const
+i32 TGameMapMask::getTileState(u32 x, u32 y, bool bSecondLayer) const
 {
     const _TBlock& block =
         *_m_pImpl->m_layers[bSecondLayer]->m_blocks[y / kBlockSize * _m_pImpl->m_numBlockColumns + x / kBlockSize];

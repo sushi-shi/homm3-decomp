@@ -77,7 +77,7 @@ void event(const char* format, ...)
     if (!g_log)
         return;
     char line[512];
-    int length = std::snprintf(line, sizeof(line), "%lld %u ", static_cast<long long>(time),
+    i32 length = std::snprintf(line, sizeof(line), "%lld %u ", static_cast<i64>(time),
                                host::clockUnread());
     std::va_list arguments;
     va_start(arguments, format);
@@ -92,9 +92,9 @@ void event(const char* format, ...)
 
 void stall()
 {
-    long after;
-    int length;
-    int read;
+    i32 after;
+    i32 length;
+    i32 read;
     if (!g_stalls || std::sscanf(g_stalls, "%ld:%d%n", &after, &length, &read) != 2
         || now() - g_opened < after * 1000ll)
         return;

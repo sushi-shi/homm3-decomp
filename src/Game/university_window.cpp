@@ -28,7 +28,7 @@ inline void type_university_skill_button::set_skill(
 }
 
 type_university_skill_button::type_university_skill_button(
-    long _x, long _y, long _width, long _height, long new_id,
+    i32 _x, i32 _y, i32 _width, i32 _height, i32 new_id,
     const char* _image, TSecondarySkill new_skill)
     : iconWidget(_x, _y, _width, _height, new_id, _image,
                  new_skill * kNumMasteries, 0, false, 0, ICON_WIDGET)
@@ -72,7 +72,7 @@ type_university_window::type_university_window(
     static const POINT button_positions[UNIVERSITY_SKILL_COUNT] = {
         {54, 234}, {158, 234}, {261, 234}, {365, 234}
     };
-    long widgetId = 100;
+    i32 widgetId = 100;
     widget* new_widget;
     bitmapBorder* backgroundBorder;
     iconWidget* resourceIcon;
@@ -113,7 +113,7 @@ type_university_window::type_university_window(
     Widgets.push_back(new_widget);
     selection_widgets.push_back(new_widget);
 
-    for (int i = 0; i < UNIVERSITY_SKILL_COUNT; ++i) {
+    for (i32 i = 0; i < UNIVERSITY_SKILL_COUNT; ++i) {
         skills[i].m_skill = university->skills[i];
 
         skills[i].m_button = new type_university_skill_button(
@@ -282,7 +282,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
 
 void type_university_window::set_selection_mode()
 {
-    int i;
+    i32 i;
     for (i = 0; i < purchase_widgets.size(); ++i)
         purchase_widgets[i]->hide();
     for (i = 0; i < selection_widgets.size(); ++i)
@@ -304,7 +304,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
     // Never read.
     // The purchase button takes its help text from new_text below.
     std::string help_text;
-    unsigned int i;
+    u32 i;
 
     if (current_hero->SSLevel[skill] > eMasteryNone) {
         NormalDialog((*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL],
@@ -345,9 +345,9 @@ void type_university_window::skill_click(TSecondarySkill skill)
     DrawWindow(true);
 }
 
-int type_university_window::WindowHandler(message& msg)
+i32 type_university_window::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     if (msg.id == MESSAGE_MOUSE_MOVE)
@@ -365,7 +365,7 @@ void type_university_window::handle_widget_hover(widget* current_widget)
     DrawWindow(true);
 }
 
-int type_university_window::cancel_click(message& msg)
+i32 type_university_window::cancel_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gUniversityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP);
@@ -383,7 +383,7 @@ int type_university_window::cancel_click(message& msg)
     return 0;
 }
 
-int type_university_window::exit_click(message& msg)
+i32 type_university_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gUniversityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP);
@@ -400,13 +400,13 @@ int type_university_window::exit_click(message& msg)
     return 0;
 }
 
-int type_university_window::purchase_click(message& msg)
+i32 type_university_window::purchase_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         std::string result;
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
-        int skill = window->selected_skill.m_skill;
+        i32 skill = window->selected_skill.m_skill;
         const char* skillName = akSSkillTraits[skill].m_name;
         result = format_string(
             gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
@@ -430,7 +430,7 @@ int type_university_window::purchase_click(message& msg)
     return 0;
 }
 
-int type_university_window::ExitDialog(message& msg)
+i32 type_university_window::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = 0;

@@ -1,6 +1,7 @@
 #ifndef HOMM3_SEERHUTTEXT_H
 #define HOMM3_SEERHUTTEXT_H
 
+#include "fixed_ints.h"
 #include "questtype.h"
 
 #include <string>
@@ -16,7 +17,7 @@ struct type_quest_text {
 };
 
 // The first of the five rows for a kind of quest.
-inline int questTextRow(type_quest_type type)
+inline i32 questTextRow(type_quest_type type)
 {
     return kFirstQuestTextRow + (type - 1) * kNumQuestTextRows;
 }

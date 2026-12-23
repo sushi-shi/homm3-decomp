@@ -39,15 +39,15 @@ namespace {
 const std::uint32_t kVirtualStart = 1000000;
 // A thread that reads the virtual clock this often without waiting is
 // polling it; the clock moves on by a millisecond so that it can finish.
-const int kQueriesPerMillisecond = 10000;
+const i32 kQueriesPerMillisecond = 10000;
 
 bool g_virtual = false;
 bool g_unattended = false;
 std::uint32_t g_virtualNow = kVirtualStart;
-int g_queries = 0;
+i32 g_queries = 0;
 const auto g_start = std::chrono::steady_clock::now();
 // 2000-01-01 00:00:00 UTC.
-long long g_virtualDate = 946684800LL;
+i64 g_virtualDate = 946684800LL;
 
 // A paced virtual clock keeps to the host's: the host's time that the
 // virtual clock's start stands for. When the game computes, the host gets
@@ -501,12 +501,12 @@ void advanceClock(std::uint32_t milliseconds)
     g_queries = 0;
 }
 
-void setVirtualDate(long long seconds)
+void setVirtualDate(i64 seconds)
 {
     g_virtualDate = seconds;
 }
 
-long long virtualDate()
+i64 virtualDate()
 {
     return g_virtualDate;
 }
@@ -616,7 +616,7 @@ const std::string& userRoot()
     return g_userRoot;
 }
 
-bool startup(int, char**)
+bool startup(i32, char**)
 {
     {
         std::lock_guard<std::mutex> lock(g_mutex);
@@ -691,7 +691,7 @@ bool startup(int, char**)
             g_virtual = true;
             g_paced = true;
             // The game's time of day starts at the host's.
-            g_virtualDate = static_cast<long long>(std::time(nullptr)) - kVirtualStart / 1000;
+            g_virtualDate = static_cast<i64>(std::time(nullptr)) - kVirtualStart / 1000;
         }
     }
     trace::open();
@@ -718,25 +718,25 @@ void shutdown()
 
 // Under a replay the day starts at 2000-01-01 00:00:00 UTC, or a
 // recording's date, and the game's clock adds to it.
-long platform::currentTime(long* result)
+i32 platform::currentTime(i32* result)
 {
-    long now;
+    i32 now;
     if (platform::host::virtualClock())
-        now = static_cast<long>(platform::host::virtualDate())
-            + static_cast<long>(platform::host::ticks() / 1000);
+        now = static_cast<i32>(platform::host::virtualDate())
+            + static_cast<i32>(platform::host::ticks() / 1000);
     else
-        now = static_cast<long>(std::time(nullptr));
+        now = static_cast<i32>(std::time(nullptr));
     if (result)
         *result = now;
     return now;
 }
 
-unsigned long platform::milliseconds()
+u32 platform::milliseconds()
 {
     return platform::host::ticks();
 }
 
-void platform::sleep(unsigned long milliseconds)
+void platform::sleep(u32 milliseconds)
 {
     platform::host::sleep(static_cast<std::uint32_t>(milliseconds));
 }

@@ -36,7 +36,7 @@ THeroPropsCreaturesPage::~THeroPropsCreaturesPage()
 
 // While the army is customized, its last stack emptied disables the
 // sheet's OK and its first stack filled enables it again.
-void THeroPropsCreaturesPage::onNumOccupiedStacksChanged(unsigned int newNum, unsigned int oldNum)
+void THeroPropsCreaturesPage::onNumOccupiedStacksChanged(u32 newNum, u32 oldNum)
 {
     if (_m_customizeCheck.GetCheck()) {
         if (newNum == 0) {

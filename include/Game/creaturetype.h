@@ -3,6 +3,7 @@
 
 #include <assert.h>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "creaturetype_fwd.h"
 #include "town.h"
@@ -19,7 +20,7 @@ enum {
     moralAlignmentEvil = 3
 };
 
-inline int classifyTownAlignment(TTownType townType)
+inline i32 classifyTownAlignment(TTownType townType)
 {
     switch (townType) {
     case eTownCastle:
@@ -40,7 +41,7 @@ inline int classifyTownAlignment(TTownType townType)
 }
 
 // The default count selects the plural.
-inline const char* GetArmyName(TCreatureType type, int count = CREATURE_NAME_PLURAL)
+inline const char* GetArmyName(TCreatureType type, i32 count = CREATURE_NAME_PLURAL)
 {
 #if HOMM3_FIX_BUGS
     if (type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)
@@ -65,7 +66,7 @@ inline const char* GetArmyName(TCreatureType type, int count = CREATURE_NAME_PLU
 
 // Never called. The first half
 // of a dwelling row lists base creatures. Out-of-range slots return zero.
-inline TCreatureType GetBaseCreature(TTownType townType, int baseCreatureNbr)
+inline TCreatureType GetBaseCreature(TTownType townType, i32 baseCreatureNbr)
 {
     assert(townType != eTownNeutral);
     assert(baseCreatureNbr >= 0 && baseCreatureNbr < kNumCreatureTypesPerTown);

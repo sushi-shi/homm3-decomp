@@ -1,6 +1,8 @@
 #ifndef HOMM3_PLATFORM_SOUND_H
 #define HOMM3_PLATFORM_SOUND_H
 
+#include "fixed_ints.h"
+
 // The game's sounds and music. A device plays samples, WAV files in
 // memory that the game keeps a handful of handles for, and music, an MP3
 // file by its game path. Volumes run from 0 to 127 and a loop count of 0
@@ -38,10 +40,10 @@ inline void setSampleFile(Sample sample, const void* wave)
 {
     AIL_set_sample_file(sample, const_cast<void*>(wave), 0);
 }
-inline void setSampleLoops(Sample sample, int count) { AIL_set_sample_loop_count(sample, count); }
-inline void setSampleVolume(Sample sample, int volume) { AIL_set_sample_volume(sample, volume); }
-inline int sampleVolume(Sample sample) { return AIL_sample_volume(sample); }
-inline int sampleStatus(Sample sample) { return AIL_sample_status(sample); }
+inline void setSampleLoops(Sample sample, i32 count) { AIL_set_sample_loop_count(sample, count); }
+inline void setSampleVolume(Sample sample, i32 volume) { AIL_set_sample_volume(sample, volume); }
+inline i32 sampleVolume(Sample sample) { return AIL_sample_volume(sample); }
+inline i32 sampleStatus(Sample sample) { return AIL_sample_status(sample); }
 inline void startSample(Sample sample) { AIL_start_sample(sample); }
 // A paused sample can go on; an ended one cannot.
 inline void pauseSample(Sample sample) { AIL_stop_sample(sample); }
@@ -58,13 +60,13 @@ inline void closeMusic(Music music) { AIL_close_stream(music); }
 inline void serviceMusic(Music music) { AIL_service_stream(music, 1); }
 inline void startMusic(Music music) { AIL_start_stream(music); }
 inline void pauseMusic(Music music, bool paused) { AIL_pause_stream(music, paused); }
-inline int musicStatus(Music music) { return AIL_stream_status(music); }
-inline void setMusicVolume(Music music, int volume) { AIL_set_stream_volume(music, volume); }
-inline int musicVolume(Music music) { return AIL_stream_volume(music); }
-inline void setMusicLoops(Music music, int count) { AIL_set_stream_loop_count(music, count); }
+inline i32 musicStatus(Music music) { return AIL_stream_status(music); }
+inline void setMusicVolume(Music music, i32 volume) { AIL_set_stream_volume(music, volume); }
+inline i32 musicVolume(Music music) { return AIL_stream_volume(music); }
+inline void setMusicLoops(Music music, i32 count) { AIL_set_stream_loop_count(music, count); }
 // A position means something only to setMusicPosition.
-inline int musicPosition(Music music) { return AIL_stream_position(music); }
-inline void setMusicPosition(Music music, int position) { AIL_set_stream_position(music, position); }
+inline i32 musicPosition(Music music) { return AIL_stream_position(music); }
+inline void setMusicPosition(Music music, i32 position) { AIL_set_stream_position(music, position); }
 
 #else
 
@@ -83,10 +85,10 @@ SoundDevice openSoundDevice();
 Sample allocateSample(SoundDevice device);
 void resetSample(Sample sample);
 void setSampleFile(Sample sample, const void* wave);
-void setSampleLoops(Sample sample, int count);
-void setSampleVolume(Sample sample, int volume);
-int sampleVolume(Sample sample);
-int sampleStatus(Sample sample);
+void setSampleLoops(Sample sample, i32 count);
+void setSampleVolume(Sample sample, i32 volume);
+i32 sampleVolume(Sample sample);
+i32 sampleStatus(Sample sample);
 void startSample(Sample sample);
 void pauseSample(Sample sample);
 void resumeSample(Sample sample);
@@ -97,12 +99,12 @@ void closeMusic(Music music);
 void serviceMusic(Music music);
 void startMusic(Music music);
 void pauseMusic(Music music, bool paused);
-int musicStatus(Music music);
-void setMusicVolume(Music music, int volume);
-int musicVolume(Music music);
-void setMusicLoops(Music music, int count);
-int musicPosition(Music music);
-void setMusicPosition(Music music, int position);
+i32 musicStatus(Music music);
+void setMusicVolume(Music music, i32 volume);
+i32 musicVolume(Music music);
+void setMusicLoops(Music music, i32 count);
+i32 musicPosition(Music music);
+void setMusicPosition(Music music, i32 position);
 
 #endif
 

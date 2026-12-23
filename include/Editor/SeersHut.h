@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "artifact_type.h"
 #include "armygrp.h"
 #include "herospec.h"
@@ -37,10 +38,10 @@ public:
 
     TSeersHut(const TSeersHut& other);
     TSeersHut(const TObjectType& objType);
-    TSeersHut(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TSeersHut(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     virtual ~TSeersHut();
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
     virtual void resetQuestTerms();
 
@@ -75,20 +76,20 @@ public:
     static bool equivalent(const TReward& lhs, const TReward& rhs);
 };
 
-template<int maxBonus>
+template<i32 maxBonus>
 class TSimpleBonusReward : public TSeersHut::TReward {
 public:
     enum { s_kMaxBonus = maxBonus };
 
-    TSimpleBonusReward(int bonus) : _m_bonus(bonus) {}
+    TSimpleBonusReward(i32 bonus) : _m_bonus(bonus) {}
 
-    int getBonus() const { return _m_bonus; }
+    i32 getBonus() const { return _m_bonus; }
 
 private:
-    int _m_bonus;
+    i32 _m_bonus;
 };
 
-template<int maxBonus>
+template<i32 maxBonus>
 inline bool operator==(const TSimpleBonusReward<maxBonus>& lhs, const TSimpleBonusReward<maxBonus>& rhs)
 {
     return lhs.getBonus() == rhs.getBonus();
@@ -96,28 +97,28 @@ inline bool operator==(const TSimpleBonusReward<maxBonus>& lhs, const TSimpleBon
 
 class TSeersHut::TRewardExperience : public TSimpleBonusReward<99999999> {
 public:
-    TRewardExperience(int bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
+    TRewardExperience(i32 bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 };
 
 class TSeersHut::TRewardMana : public TSimpleBonusReward<999> {
 public:
-    TRewardMana(int bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
+    TRewardMana(i32 bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 };
 
 class TSeersHut::TRewardMorale : public TSimpleBonusReward<3> {
 public:
-    TRewardMorale(int bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
+    TRewardMorale(i32 bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 };
 
 class TSeersHut::TRewardLuck : public TSimpleBonusReward<3> {
 public:
-    TRewardLuck(int bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
+    TRewardLuck(i32 bonus) : TSimpleBonusReward<s_kMaxBonus>(bonus) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 };
@@ -126,10 +127,10 @@ class TSeersHut::TRewardResource : public TSeersHut::TReward {
 public:
     enum { s_kMaxQuantity = kMaxMapResourceQuantity };
 
-    TRewardResource(TGameResourceType type, unsigned int quantity);
+    TRewardResource(TGameResourceType type, u32 quantity);
 
     TGameResourceType getType() const { return _m_type; }
-    unsigned int getQuantity() const { return _m_quantity; }
+    u32 getQuantity() const { return _m_quantity; }
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 
@@ -140,12 +141,12 @@ public:
 
 private:
     TGameResourceType _m_type;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
 };
 
 class TSeersHut::TRewardPrimarySkill : public TSimpleBonusReward<kMaxPrimarySkillLevel> {
 public:
-    TRewardPrimarySkill(TPrimarySkill skill, int bonus);
+    TRewardPrimarySkill(TPrimarySkill skill, i32 bonus);
 
     TPrimarySkill getSkill() const { return _m_skill; }
 

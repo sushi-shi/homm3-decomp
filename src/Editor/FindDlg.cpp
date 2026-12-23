@@ -48,28 +48,28 @@ private:
 // The objects of one type and subtype.
 class TSingleTypeSingleExtraPattern : public TObjectPattern {
 public:
-    TSingleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type, int extra)
+    TSingleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type, i32 extra)
         : TObjectPattern(pName), _m_type(type), _m_extra(extra) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
     TAdventureObjectType _m_type;
-    int _m_extra;
+    i32 _m_extra;
 };
 
 // The objects of one type and either of two subtypes.
 class TSingleTypeDoubleExtraPattern : public TObjectPattern {
 public:
-    TSingleTypeDoubleExtraPattern(const char* pName, TAdventureObjectType type, int extra1, int extra2)
+    TSingleTypeDoubleExtraPattern(const char* pName, TAdventureObjectType type, i32 extra1, i32 extra2)
         : TObjectPattern(pName), _m_type(type), _m_extra1(extra1), _m_extra2(extra2) {}
 
     virtual bool matches(const TGameObject& object) const;
 
 private:
     TAdventureObjectType _m_type;
-    int _m_extra1;
-    int _m_extra2;
+    i32 _m_extra1;
+    i32 _m_extra2;
 };
 
 // The objects of either of two types.
@@ -88,7 +88,7 @@ private:
 // The objects of either of two types and one subtype.
 class TDoubleTypeSingleExtraPattern : public TObjectPattern {
 public:
-    TDoubleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type1, TAdventureObjectType type2, int extra)
+    TDoubleTypeSingleExtraPattern(const char* pName, TAdventureObjectType type1, TAdventureObjectType type2, i32 extra)
         : TObjectPattern(pName), _m_type1(type1), _m_type2(type2), _m_extra(extra) {}
 
     virtual bool matches(const TGameObject& object) const;
@@ -96,7 +96,7 @@ public:
 private:
     TAdventureObjectType _m_type1;
     TAdventureObjectType _m_type2;
-    int _m_extra;
+    i32 _m_extra;
 };
 
 // An object type, named after it.
@@ -114,19 +114,19 @@ public:
 
 class TArtifactPattern : public TSingleTypeSingleExtraPattern {
 public:
-    TArtifactPattern(int artifact)
+    TArtifactPattern(i32 artifact)
         : TSingleTypeSingleExtraPattern(akArtifactTraits[artifact].m_name, ARTIFACT, artifact) {}
 };
 
 class TCreatureBankPattern : public TSingleTypeSingleExtraPattern {
 public:
-    TCreatureBankPattern(int bank)
+    TCreatureBankPattern(i32 bank)
         : TSingleTypeSingleExtraPattern(akCreatureBankTypeTraits[bank].m_name, CREATURE_BANK, bank) {}
 };
 
 class TGenerator1Pattern : public TSingleTypeSingleExtraPattern {
 public:
-    TGenerator1Pattern(int generator)
+    TGenerator1Pattern(i32 generator)
         : TSingleTypeSingleExtraPattern(TGenerator::s_akGenerator1TypeTraits[generator].m_name, CREATURE_GENERATOR_1,
                                         generator) {}
 };
@@ -134,51 +134,51 @@ public:
 // A dwelling and its second subtype (the same creatures).
 class TGenerator1DoublePattern : public TSingleTypeDoubleExtraPattern {
 public:
-    TGenerator1DoublePattern(int generator1, int generator2)
+    TGenerator1DoublePattern(i32 generator1, i32 generator2)
         : TSingleTypeDoubleExtraPattern(TGenerator::s_akGenerator1TypeTraits[generator1].m_name,
                                         CREATURE_GENERATOR_1, generator1, generator2) {}
 };
 
 class TGenerator4Pattern : public TSingleTypeSingleExtraPattern {
 public:
-    TGenerator4Pattern(int generator)
+    TGenerator4Pattern(i32 generator)
         : TSingleTypeSingleExtraPattern(TGenerator::s_akGenerator4TypeTraits[generator].m_name, CREATURE_GENERATOR_4,
                                         generator) {}
 };
 
 class TGarrisonPattern : public TDoubleTypeSingleExtraPattern {
 public:
-    TGarrisonPattern(int garrison)
+    TGarrisonPattern(i32 garrison)
         : TDoubleTypeSingleExtraPattern(TGarrison::s_akTypeTraits[garrison].m_name, GARRISON, GARRISON2, garrison) {}
 };
 
 class THeroClassPattern : public TSingleTypeSingleExtraPattern {
 public:
-    THeroClassPattern(int heroClass)
+    THeroClassPattern(i32 heroClass)
         : TSingleTypeSingleExtraPattern(THero::s_akClassTraits[heroClass].m_name, HERO, heroClass) {}
 };
 
 class TMinePattern : public TDoubleTypeSingleExtraPattern {
 public:
-    TMinePattern(int mine)
+    TMinePattern(i32 mine)
         : TDoubleTypeSingleExtraPattern(TMine::s_akMineTypeTraits[mine].m_name, MINE, ABANDONED_MINE, mine) {}
 };
 
 class TCreaturePattern : public TSingleTypeSingleExtraPattern {
 public:
-    TCreaturePattern(int creature)
+    TCreaturePattern(i32 creature)
         : TSingleTypeSingleExtraPattern(akCreatureTypeTraits[creature].m_name, MONSTER, creature) {}
 };
 
 class TResourcePattern : public TSingleTypeSingleExtraPattern {
 public:
-    TResourcePattern(int resource)
+    TResourcePattern(i32 resource)
         : TSingleTypeSingleExtraPattern(akGameResourceTypeTraits[resource].m_name, RESOURCE, resource) {}
 };
 
 class TTownTypePattern : public TSingleTypeSingleExtraPattern {
 public:
-    TTownTypePattern(int townType)
+    TTownTypePattern(i32 townType)
         : TSingleTypeSingleExtraPattern(TTown::s_akTypeTraits[townType].m_pName, TOWN, townType) {}
 };
 
@@ -192,7 +192,7 @@ private:
     template <class TTable>
     void _add(const TTable& aPattern)
     {
-        for (unsigned int i = 0; i < sizeof(aPattern) / sizeof(aPattern[0]); i++)
+        for (u32 i = 0; i < sizeof(aPattern) / sizeof(aPattern[0]); i++)
             push_back(&aPattern[i]);
     }
 };
@@ -853,10 +853,10 @@ TPatterns::TPatterns()
 
 inline const TPatterns& getPatterns();
 
-int TFindDlg::findType(const TGameObject& object)
+i32 TFindDlg::findType(const TGameObject& object)
 {
     const TPatterns& patterns = getPatterns();
-    for (unsigned int i = 0; i < patterns.size(); i++) {
+    for (u32 i = 0; i < patterns.size(); i++) {
         if (patterns[i]->matches(object))
             return i;
     }
@@ -870,12 +870,12 @@ inline const TPatterns& getPatterns()
     return patterns;
 }
 
-bool TFindDlg::matches(const TGameObject& object, int findType)
+bool TFindDlg::matches(const TGameObject& object, i32 findType)
 {
     return getPatterns()[findType]->matches(object);
 }
 
-TFindDlg::TFindDlg(CWnd* pParent, int findType)
+TFindDlg::TFindDlg(CWnd* pParent, i32 findType)
     : CDialog(TFindDlg::IDD, pParent),
       _m_findType(findType),
       _m_bSearchBackwards(false)
@@ -917,11 +917,11 @@ BOOL TFindDlg::OnInitDialog()
     GetDlgItem(IDC_FIND_PREV_BUTTON)->SetWindowText(SFindDlgText::kFindPrevButtonStr);
     const TPatterns& patterns = getPatterns();
     CDialog::OnInitDialog();
-    for (unsigned int i = 0; i < patterns.size(); i++)
+    for (u32 i = 0; i < patterns.size(); i++)
         _m_findWhatList.SetItemData(_m_findWhatList.AddString(patterns[i]->getName()), i);
     if (_m_findType != s_kNoFindType) {
-        int index = 0;
-        while (int(_m_findWhatList.GetItemData(index)) != _m_findType)
+        i32 index = 0;
+        while (i32(_m_findWhatList.GetItemData(index)) != _m_findType)
             index++;
         _m_findWhatList.SetCurSel(index);
         _m_findWhatList.SetTopIndex(index);

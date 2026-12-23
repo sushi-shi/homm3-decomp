@@ -12,16 +12,18 @@
 
 #include <stddef.h>
 
+#include "fixed_ints.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 // Compare after folding A to Z to lower case, so '_' sorts before the
 // letters. LOD directories are sorted this way.
-int _stricmp(const char* left, const char* right);
-int stricmp(const char* left, const char* right);
-int _strcmpi(const char* left, const char* right);
-int strcmpi(const char* left, const char* right);
+i32 _stricmp(const char* left, const char* right);
+i32 stricmp(const char* left, const char* right);
+i32 _strcmpi(const char* left, const char* right);
+i32 strcmpi(const char* left, const char* right);
 char* _strrev(char* text);
 char* strrev(char* text);
 
@@ -68,22 +70,22 @@ char* _fullpath(char* buffer, const char* path, size_t size);
 #ifdef __cplusplus
 extern "C" {
 #endif
-char* _itoa(int value, char* buffer, int radix);
-char* itoa(int value, char* buffer, int radix);
-char* _ltoa(long value, char* buffer, int radix);
-char* _ultoa(unsigned long value, char* buffer, int radix);
+char* _itoa(i32 value, char* buffer, i32 radix);
+char* itoa(i32 value, char* buffer, i32 radix);
+char* _ltoa(i32 value, char* buffer, i32 radix);
+char* _ultoa(u32 value, char* buffer, i32 radix);
 char* _strupr(char* text);
 char* strupr(char* text);
 char* _strlwr(char* text);
 char* strlwr(char* text);
-int _strnicmp(const char* left, const char* right, size_t count);
-int strnicmp(const char* left, const char* right, size_t count);
-int _memicmp(const void* left, const void* right, size_t count);
+i32 _strnicmp(const char* left, const char* right, size_t count);
+i32 strnicmp(const char* left, const char* right, size_t count);
+i32 _memicmp(const void* left, const void* right, size_t count);
 char* _strdup(const char* text);
 void _splitpath(const char* path, char* drive, char* directory, char* name, char* extension);
 void _makepath(char* path, const char* drive, const char* directory, const char* name,
                const char* extension);
-int _snprintf(char* buffer, size_t count, const char* format, ...);
+i32 _snprintf(char* buffer, size_t count, const char* format, ...);
 #ifdef __cplusplus
 }
 #endif

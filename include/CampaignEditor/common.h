@@ -11,9 +11,10 @@
 
 using namespace std;
 
+#include "fixed_ints.h"
 #include "exceptions.h"
 
-typedef unsigned char ubyte;
-typedef unsigned short uword;
+typedef u8 ubyte;
+typedef u16 uword;
 
 #endif

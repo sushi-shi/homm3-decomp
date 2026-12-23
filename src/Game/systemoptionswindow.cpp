@@ -30,13 +30,13 @@
 // When this window opens, the adventure screen's status line shows a copy
 // of one of the adventure window's help texts, the hint of the button that
 // opened it. Find which, so that it can be shown in another language.
-static int shownAdventureHelp()
+static i32 shownAdventureHelp()
 {
     if (!gpAdvManager || !gpAdvManager->advWindow
             || !gpAdvManager->advWindow->RolloverWidget)
         return -1;
     const char* shown = gpAdvManager->advWindow->RolloverWidget->GetText();
-    for (int i = 0; i <= TAdventureMapWindow::HELP_ROLLOVER; i++) {
+    for (i32 i = 0; i <= TAdventureMapWindow::HELP_ROLLOVER; i++) {
         const char* text = gAdventureWindowHelp[i].Rollover;
         if (text && strcmp(shown, text) == 0)
             return i;
@@ -57,7 +57,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     quickCombatSave = gConfig.QuickCombat;
     Widgets.reserve(NWIDGETS);
 
-    int i;
+    i32 i;
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
@@ -286,9 +286,9 @@ TSystemOptionsWindow::TSystemOptionsWindow()
 }
 
 // A text label of the window, kept to show another language.
-textWidget* TSystemOptionsWindow::label(int x, int y, int width, int height,
-                                        int text, const char* fontName,
-                                        font::TColor color, unsigned justify)
+textWidget* TSystemOptionsWindow::label(i32 x, i32 y, i32 width, i32 height,
+                                        i32 text, const char* fontName,
+                                        font::TColor color, u32 justify)
 {
     textWidget* result = new textWidget(
         x, y, width, height, (*GameText)[text], fontName,
@@ -324,7 +324,7 @@ void TSystemOptionsWindow::ShowLanguage()
     // The switch loaded the background again, in the file's own colors.
     GetWidget(BACKGROUND_ID)->send_message(widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                                            gpGame->GetLocalPlayerGamePos());
-    for (std::vector<std::pair<textWidget*, int> >::iterator it = m_labels.begin();
+    for (std::vector<std::pair<textWidget*, i32> >::iterator it = m_labels.begin();
          it != m_labels.end(); ++it)
         it->first->SetText((*GameText)[it->second]);
     if (m_languageButton)
@@ -342,14 +342,14 @@ TSystemOptionsWindow::~TSystemOptionsWindow()
 }
 
 // The first six Help.txt entries describe the command buttons.
-int TSystemOptionsWindow::convertID2HelpID(int id) const
+i32 TSystemOptionsWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
     if (id >= MUSIC_VOLUME_0_ID && id <= ANIMATE_SPELLBOOK_ID)
         return id - 195;
 
-    int helpID;
+    i32 helpID;
     switch (id) {
     case TMainMenu::MAIN_MENU_ID: helpID = 0; break;
     case TMainMenu::LOAD_GAME_ID: helpID = 1; break;
@@ -381,14 +381,14 @@ void TSystemOptionsWindow::DoModal()
 
 // The local prefsChanged requests an immediate redraw. bPrefsChanged
 // remembers that something changed during the entire dialog.
-int TSystemOptionsWindow::WindowHandler(message& msg)
+i32 TSystemOptionsWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int i;
-    int save;
+    i32 i;
+    i32 save;
     bool exitFlag = false;
     PollSound();
 
@@ -397,7 +397,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_SELECT ||
             msg.codeX == widget::WIDGET_RIGHT_SELECT)
         {
-            int helpID = convertID2HelpID(msg.codeY);
+            i32 helpID = convertID2HelpID(msg.codeY);
             if (helpID >= 0)
                 NormalDialog(gSystemOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
@@ -411,7 +411,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         {
         case widget::WIDGET_SELECT:
         {
-            int id = findWidget(msg.mouseX, msg.mouseY);
+            i32 id = findWidget(msg.mouseX, msg.mouseY);
             if (id >= SHOW_PATH_ID && id <= ANIMATE_SPELLBOOK_ID &&
                 button::click_sample)
             {
@@ -442,7 +442,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                      || msg.codeY == PREVIOUS_LANGUAGE_ID
                      || msg.codeY == NEXT_LANGUAGE_ID)
             {
-                int step = msg.codeY == PREVIOUS_LANGUAGE_ID
+                i32 step = msg.codeY == PREVIOUS_LANGUAGE_ID
                     ? language::Count() - 1 : 1;
                 if (language::Select((language::Current() + step) % language::Count()))
                 {

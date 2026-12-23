@@ -4,6 +4,7 @@
 #ifndef HOMM3_EDITOR_MEMORYDC_H
 #define HOMM3_EDITOR_MEMORYDC_H
 
+#include "fixed_ints.h"
 #include "exceptions.h"
 
 class TMemoryDC : public CDC {
@@ -21,11 +22,11 @@ public:
 };
 
 COLORREF getTransparentColor(CBitmap* pBitmap);
-void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y, COLORREF transparentColor);
-void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y);
-bool isPixelColor(CBitmap* pBitmap, int x, int y, COLORREF color);
-bool isTransparentPixel(CBitmap* pBitmap, int x, int y);
-unsigned int getFirstMenuItem(CMenu* pMenu);
-bool setMenuItemText(CMenu* pMenu, unsigned int& index, CString text);
+void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, i32 x, i32 y, COLORREF transparentColor);
+void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, i32 x, i32 y);
+bool isPixelColor(CBitmap* pBitmap, i32 x, i32 y, COLORREF color);
+bool isTransparentPixel(CBitmap* pBitmap, i32 x, i32 y);
+u32 getFirstMenuItem(CMenu* pMenu);
+bool setMenuItemText(CMenu* pMenu, u32& index, CString text);
 
 #endif

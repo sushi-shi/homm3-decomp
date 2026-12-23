@@ -1,6 +1,8 @@
 #ifndef HOMM3_PLATFORM_SETTINGS_H
 #define HOMM3_PLATFORM_SETTINGS_H
 
+#include "fixed_ints.h"
+
 // The game's settings: named numbers and texts under a path such as
 // "SOFTWARE\New World Computing\...\1.0". On Windows they are values of
 // a key below HKEY_LOCAL_MACHINE and each function is the original
@@ -42,7 +44,7 @@ inline void closeSettings(Settings settings)
 // Reads a number (four bytes) or a text into data. size is the room there
 // and becomes the setting's size. False, with data unchanged, if there is
 // no such setting or it does not fit.
-inline bool readSetting(Settings settings, const char* name, void* data, unsigned long* size)
+inline bool readSetting(Settings settings, const char* name, void* data, u32* size)
 {
     return RegQueryValueExA(settings, name, NULL, NULL, static_cast<BYTE*>(data), size)
         == ERROR_SUCCESS;
@@ -61,7 +63,7 @@ inline void writeNumber(Settings settings, const char* name, const void* number)
     RegSetValueExA(settings, name, 0, REG_DWORD, static_cast<const BYTE*>(number), 4);
 }
 
-inline void writeText(Settings settings, const char* name, const char* text, unsigned long size)
+inline void writeText(Settings settings, const char* name, const char* text, u32 size)
 {
     RegSetValueExA(settings, name, 0, REG_SZ,
         static_cast<const BYTE*>(static_cast<const void*>(text)), size);
@@ -76,10 +78,10 @@ bool openSettings(const char* path, Settings* settings);
 bool openSettingsToRead(const char* path, Settings* settings);
 bool createSettings(const char* path, Settings* settings);
 void closeSettings(Settings settings);
-bool readSetting(Settings settings, const char* name, void* data, unsigned long* size);
+bool readSetting(Settings settings, const char* name, void* data, u32* size);
 bool settingIsText(Settings settings, const char* name);
 void writeNumber(Settings settings, const char* name, const void* number);
-void writeText(Settings settings, const char* name, const char* text, unsigned long size);
+void writeText(Settings settings, const char* name, const char* text, u32 size);
 
 #endif
 

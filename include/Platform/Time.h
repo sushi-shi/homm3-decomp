@@ -3,6 +3,8 @@
 
 #include <time.h>
 
+#include "fixed_ints.h"
+
 // The time of day in seconds, as the C runtime's time gives it, in the
 // game's 32-bit long. The random map generator seeds itself with it.
 // Under an input replay (docs/porting.md) it is a fixed moment plus the
@@ -12,14 +14,14 @@ namespace platform {
 
 #ifdef _WIN32
 
-inline long currentTime(long* result)
+inline i32 currentTime(i32* result)
 {
     return time(result);
 }
 
 #else
 
-long currentTime(long* result);
+i32 currentTime(i32* result);
 
 #endif
 

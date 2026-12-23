@@ -1,6 +1,7 @@
 #ifndef HOMM3_ARMYGRP_SPLIT_H
 #define HOMM3_ARMYGRP_SPLIT_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "slider.h"
@@ -26,21 +27,21 @@ public:
     slider* m_splitSlider;
     textEntryWidget* m_sourceEntry;
     textEntryWidget* m_destinationEntry;
-    int m_totalTroops;
-    int m_sourceTroops;
-    int m_destinationTroops;
-    signed char m_minimumTransfer;
-    signed char m_sourceMustKeep;
+    i32 m_totalTroops;
+    i32 m_sourceTroops;
+    i32 m_destinationTroops;
+    i8 m_minimumTransfer;
+    i8 m_sourceMustKeep;
 
 public:
     TCreatureType m_creature;
 
-    TSplitWindow(int x2, int y2, TCreatureType thisArmy);
+    TSplitWindow(i32 x2, i32 y2, TCreatureType thisArmy);
     virtual ~TSplitWindow();
     void UpdateSplitArmy(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
-    virtual int WindowHandler(message& msg);
+    void SetRolloverText(i32 codeY);
+    virtual i32 WindowHandler(message& msg);
 };
 
 #endif

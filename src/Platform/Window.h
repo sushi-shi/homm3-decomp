@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <string>
 
+#include "fixed_ints.h"
+
 namespace platform::window {
 
 // Reads the replay script, if there is one, and starts SDL's video.
@@ -18,13 +20,13 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
 void shutdown();
 
 // The screen is width x height pixels of 5:6:5 RGB, pitch bytes apart.
-const int kWidth = 800;
-const int kHeight = 600;
+const i32 kWidth = 800;
+const i32 kHeight = 600;
 const std::uint32_t kRedMask = 0xf800;
 const std::uint32_t kGreenMask = 0x07e0;
 const std::uint32_t kBlueMask = 0x001f;
 std::uint16_t* screen();
-int screenPitch();
+i32 screenPitch();
 
 bool open(const char* title, bool fullscreen);
 void setFullscreen(bool fullscreen);
@@ -50,9 +52,9 @@ void showSystemCursor(bool visible);
 
 // A window message for the game's window procedure.
 struct Message {
-    unsigned id;
-    unsigned wParam;
-    long lParam;
+    u32 id;
+    u32 wParam;
+    i32 lParam;
 };
 
 // The next message from the host or the replay; false when there is
@@ -61,8 +63,8 @@ bool pollMessage(Message& message);
 
 // The pointer in screen coordinates (the screen's own: the window's
 // client area starts at 0,0) and the state of a Windows virtual key.
-void cursorPosition(int& x, int& y);
-bool keyDown(int virtualKey);
+void cursorPosition(i32& x, i32& y);
+bool keyDown(i32 virtualKey);
 
 // Writes the screen as a 24-bit BMP.
 bool saveScreen(const std::string& path);

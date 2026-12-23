@@ -39,7 +39,7 @@ enum : std::uint32_t { REG_NONE = 0, REG_SZ = 1, REG_BINARY = 3, REG_DWORD = 4 }
 
 struct Value {
     std::uint32_t type = REG_NONE;
-    std::vector<unsigned char> data;
+    std::vector<u8> data;
 };
 
 std::string folded(const std::string& text)
@@ -118,7 +118,7 @@ void save()
                 char hex[16];
                 std::uint32_t number = value.data[0] | (value.data[1] << 8) | (value.data[2] << 16)
                     | (static_cast<std::uint32_t>(value.data[3]) << 24);
-                std::snprintf(hex, sizeof(hex), "dword:%08lx", static_cast<unsigned long>(number));
+                std::snprintf(hex, sizeof(hex), "dword:%08lx", static_cast<u32>(number));
                 file << hex;
             } else {
                 file << "hex";
@@ -141,7 +141,7 @@ void save()
 }
 
 // A number of the file in hexadecimal; false when text is not one.
-bool number(const std::string& text, unsigned long& result)
+bool number(const std::string& text, u32& result)
 {
     char* end = nullptr;
     result = std::strtoul(text.c_str(), &end, 16);
@@ -152,7 +152,7 @@ bool number(const std::string& text, unsigned long& result)
 // save writes.
 bool parse(const std::string& text, Value& value)
 {
-    unsigned long parsed;
+    u32 parsed;
     if (text[0] == '"') {
         std::string string;
         std::string::size_type at = 0;
@@ -167,8 +167,8 @@ bool parse(const std::string& text, Value& value)
         if (!number(text.substr(6), parsed))
             return false;
         value.type = REG_DWORD;
-        for (int i = 0; i < 4; ++i)
-            value.data.push_back(static_cast<unsigned char>(parsed >> (8 * i)));
+        for (i32 i = 0; i < 4; ++i)
+            value.data.push_back(static_cast<u8>(parsed >> (8 * i)));
         return true;
     }
     std::string::size_type colon = text.find(':');
@@ -186,7 +186,7 @@ bool parse(const std::string& text, Value& value)
     while (std::getline(bytes, byte, ',')) {
         if (!number(byte, parsed) || parsed > 0xff)
             return false;
-        value.data.push_back(static_cast<unsigned char>(parsed));
+        value.data.push_back(static_cast<u8>(parsed));
     }
     return true;
 }
@@ -207,7 +207,7 @@ void load()
     }
     std::string line;
     Key* key = nullptr;
-    for (int count = 1; std::getline(file, line); ++count) {
+    for (i32 count = 1; std::getline(file, line); ++count) {
         if (!line.empty() && line.back() == '\r')
             line.pop_back();
         if (line.empty() || line == "REGEDIT4")
@@ -285,13 +285,13 @@ void closeSettings(Settings settings)
     delete settings;
 }
 
-bool readSetting(Settings settings, const char* name, void* data, unsigned long* size)
+bool readSetting(Settings settings, const char* name, void* data, u32* size)
 {
     const Value* value = find(settings, name);
     if (!value)
         return false;
-    unsigned long room = *size;
-    *size = static_cast<unsigned long>(value->data.size());
+    u32 room = *size;
+    *size = static_cast<u32>(value->data.size());
     if (room < *size) {
         host::report("settings", "\"%s\" has %lu bytes where the game reads %lu", name, *size, room);
         return false;
@@ -308,7 +308,7 @@ bool settingIsText(Settings settings, const char* name)
 
 void writeNumber(Settings settings, const char* name, const void* number)
 {
-    const unsigned char* bytes = static_cast<const unsigned char*>(number);
+    const u8* bytes = static_cast<const u8*>(number);
     Value value;
     value.type = REG_DWORD;
     value.data.assign(bytes, bytes + 4);
@@ -316,7 +316,7 @@ void writeNumber(Settings settings, const char* name, const void* number)
 }
 
 // The size often leaves out the terminator; the registry adds one.
-void writeText(Settings settings, const char* name, const char* text, unsigned long size)
+void writeText(Settings settings, const char* name, const char* text, u32 size)
 {
     Value value;
     value.type = REG_SZ;

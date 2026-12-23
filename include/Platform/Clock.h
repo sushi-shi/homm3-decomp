@@ -1,6 +1,8 @@
 #ifndef HOMM3_PLATFORM_CLOCK_H
 #define HOMM3_PLATFORM_CLOCK_H
 
+#include "fixed_ints.h"
+
 // The game's clock and its waits. milliseconds counts as timeGetTime does
 // and wraps after 49 days; sleep waits at least that many milliseconds, a
 // sleep of 0 only lets the game's other threads run. The game asks for the
@@ -17,12 +19,12 @@ namespace platform {
 
 #ifdef _WIN32
 
-inline unsigned long milliseconds()
+inline u32 milliseconds()
 {
     return timeGetTime();
 }
 
-inline void sleep(unsigned long milliseconds)
+inline void sleep(u32 milliseconds)
 {
     Sleep(milliseconds);
 }
@@ -39,8 +41,8 @@ inline void endFineClock()
 
 #else
 
-unsigned long milliseconds();
-void sleep(unsigned long milliseconds);
+u32 milliseconds();
+void sleep(u32 milliseconds);
 
 // The host's clock is always as fine as the game needs.
 inline void beginFineClock()

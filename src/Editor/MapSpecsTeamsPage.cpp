@@ -39,7 +39,7 @@ void TFocusRectStatic::OnPaint()
 
 // Each player's team member, then the control ids of the player labels, the
 // player rows' team radios and the number-of-teams radios.
-int TMapSpecsTeamsPage::* const TMapSpecsTeamsPage::_s_apPlayerTeam[kNumPlayers] = {
+i32 TMapSpecsTeamsPage::* const TMapSpecsTeamsPage::_s_apPlayerTeam[kNumPlayers] = {
     &TMapSpecsTeamsPage::_m_player1Team,
     &TMapSpecsTeamsPage::_m_player2Team,
     &TMapSpecsTeamsPage::_m_player3Team,
@@ -50,9 +50,9 @@ int TMapSpecsTeamsPage::* const TMapSpecsTeamsPage::_s_apPlayerTeam[kNumPlayers]
     &TMapSpecsTeamsPage::_m_player8Team
 };
 
-static const int g_playerLabelIds[kNumPlayers] = { IDC_PLAYER1_STATIC, IDC_PLAYER2_STATIC, IDC_PLAYER3_STATIC, IDC_PLAYER4_STATIC, IDC_PLAYER5_STATIC, IDC_PLAYER6_STATIC, IDC_PLAYER7_STATIC, IDC_PLAYER8_STATIC };
+static const i32 g_playerLabelIds[kNumPlayers] = { IDC_PLAYER1_STATIC, IDC_PLAYER2_STATIC, IDC_PLAYER3_STATIC, IDC_PLAYER4_STATIC, IDC_PLAYER5_STATIC, IDC_PLAYER6_STATIC, IDC_PLAYER7_STATIC, IDC_PLAYER8_STATIC };
 
-static const int g_teamRadioIds[kNumPlayers][TTeamInfo::s_kMaxTeams] = {
+static const i32 g_teamRadioIds[kNumPlayers][TTeamInfo::s_kMaxTeams] = {
     { IDC_PLAYER1_TEAM1_RADIO, IDC_PLAYER1_TEAM2_RADIO, IDC_PLAYER1_TEAM3_RADIO, IDC_PLAYER1_TEAM4_RADIO, IDC_PLAYER1_TEAM5_RADIO, IDC_PLAYER1_TEAM6_RADIO, IDC_PLAYER1_TEAM7_RADIO },
     { IDC_PLAYER2_TEAM1_RADIO, IDC_PLAYER2_TEAM2_RADIO, IDC_PLAYER2_TEAM3_RADIO, IDC_PLAYER2_TEAM4_RADIO, IDC_PLAYER2_TEAM5_RADIO, IDC_PLAYER2_TEAM6_RADIO, IDC_PLAYER2_TEAM7_RADIO },
     { IDC_PLAYER3_TEAM1_RADIO, IDC_PLAYER3_TEAM2_RADIO, IDC_PLAYER3_TEAM3_RADIO, IDC_PLAYER3_TEAM4_RADIO, IDC_PLAYER3_TEAM5_RADIO, IDC_PLAYER3_TEAM6_RADIO, IDC_PLAYER3_TEAM7_RADIO },
@@ -63,7 +63,7 @@ static const int g_teamRadioIds[kNumPlayers][TTeamInfo::s_kMaxTeams] = {
     { IDC_PLAYER8_TEAM1_RADIO, IDC_PLAYER8_TEAM2_RADIO, IDC_PLAYER8_TEAM3_RADIO, IDC_PLAYER8_TEAM4_RADIO, IDC_PLAYER8_TEAM5_RADIO, IDC_PLAYER8_TEAM6_RADIO, IDC_PLAYER8_TEAM7_RADIO }
 };
 
-static const int g_teamCountRadioIds[TMapSpecsTeamsPage::s_kNumNumTeamsRadios] = { IDC_NUM_TEAMS2_RADIO, IDC_NUM_TEAMS3_RADIO, IDC_NUM_TEAMS4_RADIO, IDC_NUM_TEAMS5_RADIO, IDC_NUM_TEAMS6_RADIO, IDC_NUM_TEAMS7_RADIO };
+static const i32 g_teamCountRadioIds[TMapSpecsTeamsPage::s_kNumNumTeamsRadios] = { IDC_NUM_TEAMS2_RADIO, IDC_NUM_TEAMS3_RADIO, IDC_NUM_TEAMS4_RADIO, IDC_NUM_TEAMS5_RADIO, IDC_NUM_TEAMS6_RADIO, IDC_NUM_TEAMS7_RADIO };
 
 TMapSpecsTeamsPage::TMapSpecsTeamsPage(const TGameMap& oldMap, TGameMap& newMap)
     : CPropertyPage(TMapSpecsTeamsPage::IDD),
@@ -91,17 +91,17 @@ TMapSpecsTeamsPage::~TMapSpecsTeamsPage()
 // Move the player to the team of the clicked radio. When the player's old
 // team is left without players, the next present player after this one
 // (wrapping round) that is in a largest team moves to the old team.
-void TMapSpecsTeamsPage::_onPlayerTeamRadio(unsigned int player)
+void TMapSpecsTeamsPage::_onPlayerTeamRadio(u32 player)
 {
     assert(player >= 0 && player < kNumPlayers);
     assert(_m_newMap.getPlayers()[player].getBPresent());
-    int oldTeam = this->*_s_apPlayerTeam[player];
+    i32 oldTeam = this->*_s_apPlayerTeam[player];
     UpdateData(TRUE);
     if (this->*_s_apPlayerTeam[player] == oldTeam)
         return;
     const TArray<TPlayerInfo, kNumPlayers>& players = _m_newMap.getPlayers();
     bool bOldTeamUsed = false;
-    unsigned int playerNum;
+    u32 playerNum;
     for (playerNum = 0; playerNum < kNumPlayers; playerNum++) {
         if (players[playerNum].getBPresent() && this->*_s_apPlayerTeam[playerNum] == oldTeam) {
             bOldTeamUsed = true;
@@ -110,14 +110,14 @@ void TMapSpecsTeamsPage::_onPlayerTeamRadio(unsigned int player)
     }
     if (bOldTeamUsed)
         return;
-    unsigned int aTeamSize[TTeamInfo::s_kMaxTeams];
+    u32 aTeamSize[TTeamInfo::s_kMaxTeams];
     std::fill_n(aTeamSize, _m_numTeams + TTeamInfo::s_kMinTeams, 0U);
     for (playerNum = 0; playerNum < kNumPlayers; playerNum++) {
         if (players[playerNum].getBPresent())
             ++aTeamSize[this->*_s_apPlayerTeam[playerNum]];
     }
-    unsigned int largestTeamSize = aTeamSize[0];
-    for (unsigned int team = 1; team < unsigned(_m_numTeams + TTeamInfo::s_kMinTeams); team++) {
+    u32 largestTeamSize = aTeamSize[0];
+    for (u32 team = 1; team < u32(_m_numTeams + TTeamInfo::s_kMinTeams); team++) {
         if (aTeamSize[team] > largestTeamSize)
             largestTeamSize = aTeamSize[team];
     }
@@ -130,18 +130,18 @@ void TMapSpecsTeamsPage::_onPlayerTeamRadio(unsigned int player)
     UpdateData(FALSE);
 }
 
-void TMapSpecsTeamsPage::_onSetFocusPlayerTeamRadio(unsigned int player)
+void TMapSpecsTeamsPage::_onSetFocusPlayerTeamRadio(u32 player)
 {
     _m_aPlayerControls[player].m_playerStatic.showFocusRect(true);
 }
 
-void TMapSpecsTeamsPage::_onKillFocusPlayerTeamRadio(unsigned int player)
+void TMapSpecsTeamsPage::_onKillFocusPlayerTeamRadio(u32 player)
 {
     _m_aPlayerControls[player].m_playerStatic.showFocusRect(false);
 }
 
 // A click on a player's label moves the focus to the control after it.
-void TMapSpecsTeamsPage::_onPlayerStatic(unsigned int player)
+void TMapSpecsTeamsPage::_onPlayerStatic(u32 player)
 {
     GotoDlgCtrl(&_m_aPlayerControls[player].m_playerStatic);
     NextDlgCtrl();
@@ -162,10 +162,10 @@ void TMapSpecsTeamsPage::DoDataExchange(CDataExchange* pDX)
     DDX_Radio(pDX, IDC_PLAYER7_TEAM1_RADIO, _m_player7Team);
     DDX_Radio(pDX, IDC_PLAYER8_TEAM1_RADIO, _m_player8Team);
     DDX_Radio(pDX, IDC_NUM_TEAMS2_RADIO, _m_numTeams);
-    unsigned int i;
+    u32 i;
     for (i = 0; i < kNumPlayers; i++) {
         DDX_Control(pDX, g_playerLabelIds[i], _m_aPlayerControls[i].m_playerStatic);
-        for (unsigned int team = 0; team < TTeamInfo::s_kMaxTeams; team++)
+        for (u32 team = 0; team < TTeamInfo::s_kMaxTeams; team++)
             DDX_Control(pDX, g_teamRadioIds[i][team], _m_aPlayerControls[i].m_aTeamRadios[team]);
     }
     for (i = 0; i < s_kNumNumTeamsRadios; i++)
@@ -389,7 +389,7 @@ BOOL TMapSpecsTeamsPage::OnInitDialog()
     const TTeamInfo& teamInfo = _m_newMap.getTeamInfo();
     if (teamInfo.getBHasTeams()) {
         _m_numTeams = teamInfo.getNumTeams() - TTeamInfo::s_kMinTeams;
-        for (unsigned int player = 0; player < kNumPlayers; player++) {
+        for (u32 player = 0; player < kNumPlayers; player++) {
             const TArray<TPlayerInfo, kNumPlayers>& players = _m_newMap.getPlayers();
             if (players[player].getBPresent()) {
                 this->*_s_apPlayerTeam[player] = teamInfo.getPlayerTeam(TPlayer(player));
@@ -399,7 +399,7 @@ BOOL TMapSpecsTeamsPage::OnInitDialog()
         }
     } else {
         _m_numTeams = -1;
-        for (unsigned int player = 0; player < kNumPlayers; player++)
+        for (u32 player = 0; player < kNumPlayers; player++)
             this->*_s_apPlayerTeam[player] = -1;
     }
     CPropertyPage::OnInitDialog();
@@ -410,16 +410,16 @@ BOOL TMapSpecsTeamsPage::OnInitDialog()
         if (_m_newMap.getNumPlayableSlots() <= TTeamInfo::s_kMinTeams)
             _m_enableTeamsCheck.EnableWindow(FALSE);
     } else {
-        for (unsigned int i = _m_newMap.getNumPlayableSlots() - TTeamInfo::s_kMinTeams; i < s_kNumNumTeamsRadios; i++)
+        for (u32 i = _m_newMap.getNumPlayableSlots() - TTeamInfo::s_kMinTeams; i < s_kNumNumTeamsRadios; i++)
             _m_aNumTeamsRadios[i].EnableWindow(FALSE);
-        for (unsigned int player = 0; player < kNumPlayers; player++) {
+        for (u32 player = 0; player < kNumPlayers; player++) {
             const TArray<TPlayerInfo, kNumPlayers>& players = _m_newMap.getPlayers();
             if (players[player].getBPresent()) {
-                for (unsigned int team = _m_numTeams + TTeamInfo::s_kMinTeams; team < TTeamInfo::s_kMaxTeams; team++)
+                for (u32 team = _m_numTeams + TTeamInfo::s_kMinTeams; team < TTeamInfo::s_kMaxTeams; team++)
                     _m_aPlayerControls[player].m_aTeamRadios[team].EnableWindow(FALSE);
             } else {
                 _m_aPlayerControls[player].m_playerStatic.EnableWindow(FALSE);
-                for (unsigned int team = 0; team < TTeamInfo::s_kMaxTeams; team++)
+                for (u32 team = 0; team < TTeamInfo::s_kMaxTeams; team++)
                     _m_aPlayerControls[player].m_aTeamRadios[team].EnableWindow(FALSE);
             }
         }
@@ -436,7 +436,7 @@ void TMapSpecsTeamsPage::OnOK()
     teamInfo.setBHasTeams(_m_enableTeamsCheck.GetCheck() != 0);
     if (teamInfo.getBHasTeams()) {
         teamInfo.setNumTeams(_m_numTeams + TTeamInfo::s_kMinTeams);
-        for (unsigned int player = 0; player < kNumPlayers; player++) {
+        for (u32 player = 0; player < kNumPlayers; player++) {
             if (players[player].getBPresent())
                 teamInfo.setPlayerTeam(TPlayer(player), this->*_s_apPlayerTeam[player]);
             else
@@ -461,12 +461,12 @@ void TMapSpecsTeamsPage::OnEnableTeamsCheck()
         _m_teamNumberStatic.EnableWindow(TRUE);
         _m_numTeams = 0;
         const TArray<TPlayerInfo, kNumPlayers>& players = _m_newMap.getPlayers();
-        unsigned int playerNum = 0;
-        unsigned int team = 0;
-        unsigned int numTeamsLeft = TTeamInfo::s_kMinTeams;
-        unsigned int numPlayersLeft = _m_newMap.getNumPlayableSlots();
+        u32 playerNum = 0;
+        u32 team = 0;
+        u32 numTeamsLeft = TTeamInfo::s_kMinTeams;
+        u32 numPlayersLeft = _m_newMap.getNumPlayableSlots();
         while (numTeamsLeft > 0) {
-            unsigned int teamSize = (numPlayersLeft + numTeamsLeft - 1) / numTeamsLeft;
+            u32 teamSize = (numPlayersLeft + numTeamsLeft - 1) / numTeamsLeft;
             numPlayersLeft -= teamSize;
             numTeamsLeft--;
             while (teamSize > 0) {
@@ -487,19 +487,19 @@ void TMapSpecsTeamsPage::OnEnableTeamsCheck()
             if ((pWnd->GetDlgCtrlID() & 0xffff) == 0xffff)
                 pWnd->EnableWindow(TRUE);
         }
-        for (unsigned int i = 0; i < _m_newMap.getNumPlayableSlots() - TTeamInfo::s_kMinTeams; i++)
+        for (u32 i = 0; i < _m_newMap.getNumPlayableSlots() - TTeamInfo::s_kMinTeams; i++)
             _m_aNumTeamsRadios[i].EnableWindow(TRUE);
-        for (unsigned int player = 0; player < kNumPlayers; player++) {
+        for (u32 player = 0; player < kNumPlayers; player++) {
             if (_m_newMap.getPlayers()[player].getBPresent()) {
                 _m_aPlayerControls[player].m_playerStatic.EnableWindow(TRUE);
-                for (unsigned int radio = 0; radio < TTeamInfo::s_kMinTeams; radio++)
+                for (u32 radio = 0; radio < TTeamInfo::s_kMinTeams; radio++)
                     _m_aPlayerControls[player].m_aTeamRadios[radio].EnableWindow(TRUE);
             }
         }
         UpdateData(FALSE);
     } else {
         _m_numTeams = -1;
-        for (unsigned int player = 0; player < kNumPlayers; player++)
+        for (u32 player = 0; player < kNumPlayers; player++)
             this->*_s_apPlayerTeam[player] = -1;
         UpdateData(FALSE);
         for (CWnd* pWnd = _m_enableTeamsCheck.GetNextWindow(); pWnd != NULL; pWnd = pWnd->GetNextWindow())
@@ -512,24 +512,24 @@ void TMapSpecsTeamsPage::OnEnableTeamsCheck()
 // number.
 void TMapSpecsTeamsPage::OnNumTeamsRadio()
 {
-    int oldNumTeams = _m_numTeams;
+    i32 oldNumTeams = _m_numTeams;
     UpdateData(TRUE);
     if (_m_numTeams == oldNumTeams)
         return;
     const TArray<TPlayerInfo, kNumPlayers>& players = _m_newMap.getPlayers();
-    unsigned int team = 0;
-    unsigned int player = 0;
-    unsigned int numTeamsLeft = _m_numTeams + TTeamInfo::s_kMinTeams;
-    unsigned int numPlayersLeft = _m_newMap.getNumPlayableSlots();
+    u32 team = 0;
+    u32 player = 0;
+    u32 numTeamsLeft = _m_numTeams + TTeamInfo::s_kMinTeams;
+    u32 numPlayersLeft = _m_newMap.getNumPlayableSlots();
     while (numTeamsLeft > 0) {
-        unsigned int numInTeam = (numPlayersLeft + numTeamsLeft - 1) / numTeamsLeft;
+        u32 numInTeam = (numPlayersLeft + numTeamsLeft - 1) / numTeamsLeft;
         numPlayersLeft -= numInTeam;
         numTeamsLeft--;
         while (numInTeam > 0) {
             if (players[player].getBPresent()) {
                 this->*_s_apPlayerTeam[player] = team;
-                unsigned int radio;
-                for (radio = TTeamInfo::s_kMinTeams; radio < unsigned(_m_numTeams + TTeamInfo::s_kMinTeams); radio++)
+                u32 radio;
+                for (radio = TTeamInfo::s_kMinTeams; radio < u32(_m_numTeams + TTeamInfo::s_kMinTeams); radio++)
                     _m_aPlayerControls[player].m_aTeamRadios[radio].EnableWindow(TRUE);
                 for (; radio < TTeamInfo::s_kMaxTeams; radio++)
                     _m_aPlayerControls[player].m_aTeamRadios[radio].EnableWindow(FALSE);

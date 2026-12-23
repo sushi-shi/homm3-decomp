@@ -5,6 +5,7 @@
 #ifndef HOMM3_EDITOR_GARRISONPROPSDLG_H
 #define HOMM3_EDITOR_GARRISONPROPSDLG_H
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/resource.h"
 
@@ -16,13 +17,13 @@ public:
     TGarrisonPropsDlg(CWnd* pParent, TGarrison* pGarrison, EGameVersion version);
     virtual ~TGarrisonPropsDlg();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_GARRISON_PROPS };
     CButton _m_removableCheck;
-    int _m_owner;
+    i32 _m_owner;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);

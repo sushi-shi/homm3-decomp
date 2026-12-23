@@ -1,6 +1,7 @@
 #ifndef HOMM3_GAME_H
 #define HOMM3_GAME_H
 
+#include "fixed_ints.h"
 #include "keycolor.h"
 #include "playercount.h"
 
@@ -33,10 +34,10 @@
 #define OBSERVATORY_VISIBILITY_RADIUS 20  // Also the Pillar of Fire.
 
 // Pyramids offer a spell from this level. The AI values the same pool.
-const int PYRAMID_SPELL_LEVEL = 5;
+const i32 PYRAMID_SPELL_LEVEL = 5;
 
 // Rows in RANDTVRN.TXT and matching flags in the save.
-const int RANDOM_TAVERN_RUMOUR_COUNT = 256;
+const i32 RANDOM_TAVERN_RUMOUR_COUNT = 256;
 extern const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 // Windows saves starting with version 32 contain all eight monolith pools.
@@ -54,12 +55,12 @@ enum EDayOfWeek {
     DAY_OF_WEEK_SUNDAY = 7
 };
 
-const int DAYS_PER_WEEK = DAY_OF_WEEK_SUNDAY;
-const int WEEKS_PER_MONTH = 4;
-const int DAYS_PER_MONTH = DAYS_PER_WEEK * WEEKS_PER_MONTH;
+const i32 DAYS_PER_WEEK = DAY_OF_WEEK_SUNDAY;
+const i32 WEEKS_PER_MONTH = 4;
+const i32 DAYS_PER_MONTH = DAYS_PER_WEEK * WEEKS_PER_MONTH;
 
-THeroID read_hero_id(TAbstractFile* infile, int mapVersion);
-THeroID load_hero_id(TAbstractFile* infile, int saveVersion);
+THeroID read_hero_id(TAbstractFile* infile, i32 mapVersion);
+THeroID load_hero_id(TAbstractFile* infile, i32 saveVersion);
 
 class CObjectType;
 class CObject;
@@ -73,11 +74,11 @@ public:
     // read_hero_placeholder converts this map byte to eHeroNone.
     enum { HERO_ID_BY_POWER_RATING = 0xff };
     CObject* m_object;
-    signed char m_owner;
+    i8 m_owner;
     THeroID m_heroId;
     // Retail bug: Named placeholders leave this byte uninitialized, yet
     // convert_placeholders sorts the whole list by it before matching IDs.
-    signed char m_powerRating;
+    i8 m_powerRating;
 };
 
 // Each random dwelling takes a faction and a level from these sources.
@@ -89,11 +90,11 @@ public:
 struct type_random_generator {
 public:
     // The mask is present only when the town identifier is zero.
-    int m_linkedTownIdentifier;
-    short m_factionMask;
-    signed char m_owner;
-    signed char m_minLevel;
-    signed char m_maxLevel;
+    i32 m_linkedTownIdentifier;
+    i16 m_factionMask;
+    i8 m_owner;
+    i8 m_minLevel;
+    i8 m_maxLevel;
     CObject* m_object;
 };
 
@@ -104,35 +105,35 @@ class town;
 struct HeroExtra {
     char Owner;
     THeroID id;
-    int m_mapIdentifier;
+    i32 m_mapIdentifier;
     bool bCustomName;
     char Name[kMaxHeroNameLength + 1];
     bool m_customExperience;
-    int Experience;
+    i32 Experience;
     bool bCustomPortraitNumber;
-    unsigned char PortraitNumber;
+    u8 PortraitNumber;
     bool bCustomSecondarySkills;
-    int NumSecondarySkills;
+    i32 NumSecondarySkills;
     char secondarySkill[kNumSecSkillsPerHero];
     char secondarySkillLevel[kNumSecSkillsPerHero];
     bool bCustomArmies;
     TCreatureType armies[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    short numTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];
+    i16 numTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];
     char GroupFormation;  // Read from the map but unused here.
     bool bCustomArtifacts;
     type_artifact artifacts[kNumArtifactSlots];
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
-    unsigned char numInBackpack;
+    u8 numInBackpack;
     type_point location;
     char PatrolRadius;  // A negative radius disables patrolling.
     bool m_hasCustomBiography;
     MapText m_biography;
     // -1 keeps the default sex for this hero.
-    int m_sex;
+    i32 m_sex;
     bool m_customSpells;
     std::bitset<kNumSpells> m_spells;
     bool m_customPrimarySkills;
-    unsigned char m_primarySkills[kNumPrimarySkills];
+    u8 m_primarySkills[kNumPrimarySkills];
 
     void initialize(THeroID heroId);
 };
@@ -191,9 +192,9 @@ struct AI {
 public:
     float gameAttentionValue[3];
     float turnAttentionValue[3];
-    long turnProductionResource[NUM_RESOURCES];
+    i32 turnProductionResource[NUM_RESOURCES];
     double resource_value[NUM_RESOURCES];
-    int average_resource_value;
+    i32 average_resource_value;
     float turnValueOfAvgArtifact;
 };
 
@@ -207,50 +208,50 @@ public:
         // Number of town IDs stored per player in a save.
         TOWN_SLOT_COUNT = 72
     };
-    signed char color;
-    signed char numHeroes;
+    i8 color;
+    i8 numHeroes;
     THeroID currHero;  // eHeroNone when no hero is selected.
     THeroID heroes[HERO_SLOT_COUNT];
     // Shared by all the player's taverns.
     THeroID recruits[TAVERN_RECRUIT_COUNT];
-    unsigned char startingNumHeroes;
-    int personality;
-    signed char extraPuzzlePieces;
+    u8 startingNumHeroes;
+    i32 personality;
+    i8 extraPuzzlePieces;
     type_point puzzle_guess;
-    signed char iDeathCountDown;
-    signed char numTowns;
-    signed char currTown;  // -1 when no town is selected.
-    signed char towns[TOWN_SLOT_COUNT];
-    unsigned char placement_help_enabled;
+    i8 iDeathCountDown;
+    i8 numTowns;
+    i8 currTown;           // -1 when no town is selected.
+    i8 towns[TOWN_SLOT_COUNT];
+    u8 placement_help_enabled;
     std::vector<type_point> shipyards;
-    long resources[NUM_RESOURCES];
-    unsigned long MysticalGardenFlags;
-    unsigned long MagicSpringFlags;
-    unsigned long DeadGuyFlags;
-    unsigned long LeanToFlags;
-    unsigned long dpid;
+    i32 resources[NUM_RESOURCES];
+    u32 MysticalGardenFlags;
+    u32 MagicSpringFlags;
+    u32 DeadGuyFlags;
+    u32 LeanToFlags;
+    u32 dpid;
     // SetName copies at most twenty bytes, leaving the last byte untouched.
     char cName[kMaxPlayerNameLength + 1];
     bool isLocal;
     bool isHuman;
-    int quickCombat;
+    i32 quickCombat;
     // Each combination is offered only once. The game sets its bit before
     // prompting, so a refusal also prevents a second offer.
     std::bitset<kNumCombinationArtifacts> m_offeredCombinations;
 
     playerData();
     AI ai;
-    int load(TAbstractFile* infile, int saveVersion);
+    i32 load(TAbstractFile* infile, i32 saveVersion);
     bool IsHuman() const;
-    int save(TAbstractFile* outfile);
+    i32 save(TAbstractFile* outfile);
     bool add_garrison_hero(town* our_town);
     bool HasMobileHero();
     THeroID NextHero();
-    int NextTown();
-    int NumOfGivenArtifact(TArtifact iWhichArtifact) const;
-    int FindHero(THeroID id) const;
-    int FindTown(int id) const;
-    int BuildingsOwned(TTownType townType, int buildingId, int mageLevel);
+    i32 NextTown();
+    i32 NumOfGivenArtifact(TArtifact iWhichArtifact) const;
+    i32 FindHero(THeroID id) const;
+    i32 FindTown(i32 id) const;
+    i32 BuildingsOwned(TTownType townType, i32 buildingId, i32 mageLevel);
     bool IsLocalHuman() const;
     const char* GetName();
     // The name on the screen, in the selected language where the game gave it.
@@ -265,7 +266,7 @@ public:
     bool HasCapitol();
     void Init();
     bool hasGivenArtifact(TArtifact artifact);
-    void guess_grail_location(long player_id);
+    void guess_grail_location(i32 player_id);
 };
 
 // A player slot pairs a hero ID with a custom name. The map byte 0xff
@@ -281,23 +282,23 @@ class CMapHeaderData {
 public:
     class TPlayerSlotAttributes {
     public:
-        unsigned char CanBeHuman;
-        unsigned char CanBeComputer;
-        int AIStrategy;
+        u8 CanBeHuman;
+        u8 CanBeComputer;
+        i32 AIStrategy;
         // One allowed-town bit per faction, including Conflux.
-        unsigned short legal_alignments;
-        unsigned char HasRandomAlignment;
-        unsigned char GenerateHero;
+        u16 legal_alignments;
+        u8 HasRandomAlignment;
+        u8 GenerateHero;
         // The map supplies a location only for players with a main town.
         // On Restoration of Erathia maps the town type stays eTownNeutral.
         bool m_hasMainTown;
         TTownType m_mainTownType;
         type_point CastleLoc;
-        signed char hasRandomHero;
+        i8 hasRandomHero;
         THeroID nonRandomHeroId;
         THeroID nonRandomHeroCustomPortrait;
         char nonRandomHeroCustomName[kMaxHeroNameLength];
-        int m_numPlaceholders;
+        i32 m_numPlaceholders;
         std::vector<t_hero_identity> m_heroes;
 
         TPlayerSlotAttributes()
@@ -316,7 +317,7 @@ public:
         }
 
         // NewSMapHeader::Read delegates the version-specific slot fields here.
-        void read(TAbstractFile* infile, int mapVersion);
+        void read(TAbstractFile* infile, i32 mapVersion);
     };
 
     // The map key supplies the hero ID.
@@ -332,18 +333,18 @@ public:
         }
     };
 
-    int iVersion;
-    unsigned char IsPlayable;
-    unsigned char iDifficulty;
-    unsigned char numPlayers;
-    unsigned char minNumHumanPlayers;
-    unsigned char maxNumHumanPlayers;
-    unsigned char lastTownNameAssigned;
-    unsigned char mapHasNotBeenSaved;
-    unsigned char m_maxHeroLevel;
+    i32 iVersion;
+    u8 IsPlayable;
+    u8 iDifficulty;
+    u8 numPlayers;
+    u8 minNumHumanPlayers;
+    u8 maxNumHumanPlayers;
+    u8 lastTownNameAssigned;
+    u8 mapHasNotBeenSaved;
+    u8 m_maxHeroLevel;
     char numTeams;
     char teamInfo[kNumPlayers];
-    int Size;
+    i32 Size;
     bool HasTwoLayers;
     std::vector<THeroID> m_placeholders;
     VictoryConditionStruct m_victoryCondition;
@@ -358,21 +359,21 @@ public:
     MapText Name;
     MapText Description;
     std::bitset<kNumHeroes> m_availableHeroes;
-    int Get(const char* directory, const char* filename, int campaignMap);
-    int Read(TAbstractFile* infile, int campaignMap);
-    int Save(TAbstractFile* outfile);
-    int Load(TAbstractFile* infile, int saveVersion);
+    i32 Get(const char* directory, const char* filename, i32 campaignMap);
+    i32 Read(TAbstractFile* infile, i32 campaignMap);
+    i32 Save(TAbstractFile* outfile);
+    i32 Load(TAbstractFile* infile, i32 saveVersion);
     // Map strings carry a four-byte length. Saved strings use two bytes.
-    static int readString(TAbstractFile* infile, std::string& s);
-    static int readString(TAbstractFile* infile, MapText& text);
-    int readVictoryCondition(char type, TAbstractFile* infile);
-    int readLossCondition(char type, TAbstractFile* infile);
-    int saveVictoryCondition(char type, TAbstractFile* outfile);
+    static i32 readString(TAbstractFile* infile, std::string& s);
+    static i32 readString(TAbstractFile* infile, MapText& text);
+    i32 readVictoryCondition(char type, TAbstractFile* infile);
+    i32 readLossCondition(char type, TAbstractFile* infile);
+    i32 saveVictoryCondition(char type, TAbstractFile* outfile);
     // Saves older than version 25 need their campaign hero IDs remapped.
-    int loadVictoryCondition(char type, TAbstractFile* infile,
-                             int saveVersion);
-    int saveLossCondition(char type, TAbstractFile* outfile);
-    int loadLossCondition(char type, TAbstractFile* infile, int saveVersion);
+    i32 loadVictoryCondition(char type, TAbstractFile* infile,
+                             i32 saveVersion);
+    i32 saveLossCondition(char type, TAbstractFile* outfile);
+    i32 loadLossCondition(char type, TAbstractFile* infile, i32 saveVersion);
 
     NewSMapHeader()
     {
@@ -402,12 +403,12 @@ public:
 // Per-town overrides read from the map.
 struct TownExtra {
     TownExtra() {}
-    int m_mapIdentifier;
+    i32 m_mapIdentifier;
     char playerOwner;
     char bCustomBuildings;
     // The map stores six bytes per mask.
-    __int64 BuildingBuiltMask;
-    __int64 BuildingDisabledMask;
+    i64 BuildingBuiltMask;
+    i64 BuildingDisabledMask;
     char HasFort;
     char bCustomArmies;
     armyGroup townArmy;
@@ -423,29 +424,29 @@ struct TownExtra {
 // A dwelling holds up to four creature types and one shared guard army.
 class generator {
 public:
-    signed char genClass;
-    signed char genType;
+    i8 genClass;
+    i8 genType;
     TCreatureType type[GENERATOR_CREATURE_SLOTS];
     // Each creature type has a separate population.
-    short population[GENERATOR_CREATURE_SLOTS];
+    i16 population[GENERATOR_CREATURE_SLOTS];
     armyGroup guards;
-    unsigned char mapX;
-    unsigned char mapY;
-    unsigned char mapZ;
+    u8 mapX;
+    u8 mapY;
+    u8 mapZ;
 
     generator();
-    void Initialize(long new_owner);
+    void Initialize(i32 new_owner);
 
-    inline long get_owner() const { return playerOwner; }
+    inline i32 get_owner() const { return playerOwner; }
     bool load(TAbstractFile* infile);
     void remove_bonus();
     bool save(TAbstractFile* outfile);
-    void set_owner(long owner);
+    void set_owner(i32 owner);
     void update_bonus();
 
 protected:
-    signed char playerOwner;
-    signed char town_id;
+    i8 playerOwner;
+    i8 town_id;
 
 public:
     void Grow(bool addGuards);
@@ -459,14 +460,14 @@ public:
     enum EMineType {
         MINE_TYPE_LIGHTHOUSE = 100
     };
-    signed char playerOwner;
-    signed char type;
+    i8 playerOwner;
+    i8 type;
     // start_map gives abandoned mines their guards.
-    unsigned char is_abandoned;
+    u8 is_abandoned;
     armyGroup m_guards;
-    unsigned char mapX;
-    unsigned char mapY;
-    unsigned char mapZ;
+    u8 mapX;
+    u8 mapY;
+    u8 mapZ;
 
     mine()
         : playerOwner(NO_PLAYER), type(-1), is_abandoned(0)
@@ -479,27 +480,27 @@ public:
 };
 
 struct SGameSetupOptions {
-    signed char color[kNumPlayers];
-    signed char handicap[kNumPlayers];
+    i8 color[kNumPlayers];
+    i8 handicap[kNumPlayers];
     TTownType alignment[kNumPlayers];
-    signed char playerPos[kNumPlayers];
-    signed char difficulty;
+    i8 playerPos[kNumPlayers];
+    i8 difficulty;
     // NewSMapHeader::Get receives the directory and filename separately.
     char cFilename[GAME_FILENAME_SIZE];
     char m_path[GAME_DIRECTORY_SIZE];
     // -1 marks a slot that cannot switch to computer control.
-    signed char canFlipFromToComputer[kNumPlayers];
-    signed char curSelectedPlayer;
-    signed char bThisFileInitialized;
-    signed char initializationNumHumans;
-    signed char turnDuration;
+    i8 canFlipFromToComputer[kNumPlayers];
+    i8 curSelectedPlayer;
+    i8 bThisFileInitialized;
+    i8 initializationNumHumans;
+    i8 turnDuration;
     THeroID startingHero[kNumPlayers];
-    signed char startingBonus[kNumPlayers];
-    int save(TAbstractFile* outfile);
+    i8 startingBonus[kNumPlayers];
+    i32 save(TAbstractFile* outfile);
 
     SGameSetupOptions()
     {
-        for (int i = 0; i < kNumPlayers; ++i) {
+        for (i32 i = 0; i < kNumPlayers; ++i) {
             color[i] = i;
             handicap[i] = NEW_MAP_HANDICAP_NONE;
             alignment[i] = TTownType(i % kNumTownTypes);
@@ -516,7 +517,7 @@ struct SGameSetupOptions {
         bThisFileInitialized = 0;
         initializationNumHumans = 0;
     }
-    int load(TAbstractFile* infile, int saveVersion);
+    i32 load(TAbstractFile* infile, i32 saveVersion);
 };
 
 #include "gameversion.h"
@@ -536,7 +537,7 @@ class t_save_game_header {
 public:
     // The H3SVG or H3SVC signature occupies eight bytes before the version.
     char id[8];
-    int version;
+    i32 version;
     type_game_type m_gameType;
     NewSMapHeader m_mapHeader;
     SGameSetupOptions m_mapSetup;
@@ -544,21 +545,21 @@ public:
     bool m_campaignGame;
     t_campaign_state m_campaign;
     std::string m_fileName;
-    int m_difficultyRating;
-    int m_numDeadPlayers;
+    i32 m_difficultyRating;
+    i32 m_numDeadPlayers;
     char m_playerDead[kNumPlayers];
-    int m_wasHuman[kNumPlayers];
-    int m_currentPlayer;
-    int get_version() const;
+    i32 m_wasHuman[kNumPlayers];
+    i32 m_currentPlayer;
+    i32 get_version() const;
     type_game_type get_game_type() const;
     const NewSMapHeader& get_map_header() const;
     const SGameSetupOptions& get_setup() const;
     const char* get_player_dead() const;
-    const int* get_was_human() const;
+    const i32* get_was_human() const;
     t_save_game_header();
     void reset();
-    int save(TAbstractFile* outfile);
-    int load(TAbstractFile* infile);
+    i32 save(TAbstractFile* outfile);
+    i32 load(TAbstractFile* infile);
     void setup();
     TMapOfText get_map() const;
 
@@ -570,9 +571,9 @@ private:
 
 // UpdateGameVars uses both tables to restore the player slots.
 inline const char* t_save_game_header::get_player_dead() const { return m_playerDead; }
-inline const int* t_save_game_header::get_was_human() const { return m_wasHuman; }
+inline const i32* t_save_game_header::get_was_human() const { return m_wasHuman; }
 
-inline int t_save_game_header::get_version() const { return version; }
+inline i32 t_save_game_header::get_version() const { return version; }
 inline type_game_type t_save_game_header::get_game_type() const { return m_gameType; }
 inline const NewSMapHeader& t_save_game_header::get_map_header() const { return m_mapHeader; }
 inline const SGameSetupOptions& t_save_game_header::get_setup() const { return m_mapSetup; }
@@ -585,7 +586,7 @@ public:
 };
 
 struct Sign {
-    unsigned char hasText;
+    u8 hasText;
     MapText signText;
 
     Sign() : hasText(0) {}
@@ -601,19 +602,19 @@ enum type_action_type {
 // A garrison stores its owner, army and trigger square.
 class garrison {
 public:
-    signed char playerOwner;
+    i8 playerOwner;
     armyGroup garrisonArmy;
     // A computer hero checks this flag before taking troops.
-    unsigned char m_removableTroops;
-    unsigned char mapX;
-    unsigned char mapY;
-    unsigned char mapZ;
+    u8 m_removableTroops;
+    u8 mapX;
+    u8 mapY;
+    u8 mapZ;
 };
 
 // A quest identifies its monster by the number in the map file.
 // add_monster pairs that number with the monster's map position.
 struct type_monster_link {
-    int m_identifier;
+    i32 m_identifier;
     type_point m_point;
 };
 
@@ -640,7 +641,7 @@ public:
     ~game();
     struct TRumour {
         MapText RumourText;
-        unsigned char Unavailable;
+        u8 Unavailable;
     };
     // No Windows use is known.
     heroWindow* newGameWin;
@@ -653,33 +654,33 @@ public:
     std::vector<TownExtra> townExtraPool;
     // Map overrides indexed by hero ID, including heroes still in the pool.
     HeroExtra heroExtraPool[kNumHeroes];
-    short difficultyRating;
+    i16 difficultyRating;
     t_campaign_state sCampaign;
-    signed char bNewCampaignStarted;
+    i8 bNewCampaignStarted;
     // Transfers, autosaves and player-exit saves leave this name unchanged.
     // Loading a game restores it from the saved header.
     char cGameFilename[GAME_PATH_SIZE];
-    signed char numPlayers;
-    signed char numDeadPlayers;
-    signed char playerDead[kNumPlayers];
+    i8 numPlayers;
+    i8 numDeadPlayers;
+    i8 playerDead[kNumPlayers];
     // Days, weeks and months all count from one.
-    unsigned short day;
-    unsigned short week;
-    unsigned short month;
+    u16 day;
+    u16 week;
+    u16 month;
     char cUniqueSystemID[kNumPlayers][4];
     TArtifact marketArtifacts[MARKET_ARTIFACT_COUNT];
     // Each black market stores its index in the map cell.
     typedef std::vector<TBlackMarket> BlackMarketList;
     BlackMarketList BlackMarkets;
-    short ultimateX;
-    short ultimateY;
-    unsigned char ultimateZ;
-    unsigned char ultimateRadius;
-    unsigned char ultimateValid;
+    i16 ultimateX;
+    i16 ultimateY;
+    u8 ultimateZ;
+    u8 ultimateRadius;
+    u8 ultimateValid;
     // start_map selects the product. A saved header restores it.
     type_game_type iGameType;
 
-    signed char bIsCheater;
+    i8 bIsCheater;
     bool is_tutorial;
 
     // Windows layout inside game, in bytes. Player and hero records are
@@ -704,7 +705,7 @@ public:
     playerData player[kNumPlayers];
     std::vector<town> townPool;
     hero heroPool[kNumHeroes];
-    signed char heroAllocInfo[kNumHeroes];
+    i8 heroAllocInfo[kNumHeroes];
     // One bit per player position eligible to receive this hero.
     std::bitset<kNumPlayers> m_heroPoolMap[kNumHeroes];
     // The random pool tracks both previous draws and permanent exclusions.
@@ -714,12 +715,12 @@ public:
     bool reservedArtifactInfo[kNumArtifacts];
 
 private:
-    unsigned char InfoFlags[MaxInfoFlags];
+    u8 InfoFlags[MaxInfoFlags];
 
 public:
-    unsigned char GuardFlags[KEY_COLOR_COUNT];
-    unsigned short cartographerMask[3];
-    unsigned char cartographerFlags[3];
+    u8 GuardFlags[KEY_COLOR_COUNT];
+    u16 cartographerMask[3];
+    u8 cartographerFlags[3];
     std::vector<Sign> signPool;
     std::vector<mine> minePool;
     std::vector<generator> generatorPool;
@@ -737,170 +738,170 @@ public:
     TRumourList MapRumours;
     bool m_ssDisabled[kNumSecSkills];
     heroWindow* armyWindow;
-    int viewFrame;
+    i32 viewFrame;
 
     NewfullMap* GetWorldMapData();
-    type_point find_monster(int identifier);
-    THeroID GetStartingHeroId(TTownType alignment, int playerPos,
-                          int mapPosition);
-    int Scan(signed char* whichList, int start, int length);
-    int RandomScan(signed char* whichList, int start, int length,
-                   signed char scanValue);
-    int get_new_boat_id();
-    int CreateBoat(int x, int y, int z, int owner,
-                   bool bIsRemoteMove, signed char type);
-    THeroID GetNewHeroId(int playerPos, THeroClass excluded,
+    type_point find_monster(i32 identifier);
+    THeroID GetStartingHeroId(TTownType alignment, i32 playerPos,
+                          i32 mapPosition);
+    i32 Scan(i8* whichList, i32 start, i32 length);
+    i32 RandomScan(i8* whichList, i32 start, i32 length,
+                   i8 scanValue);
+    i32 get_new_boat_id();
+    i32 CreateBoat(i32 x, i32 y, i32 z, i32 owner,
+                   bool bIsRemoteMove, i8 type);
+    THeroID GetNewHeroId(i32 playerPos, THeroClass excluded,
                         bool prefer_alignment,
                         THeroClass preferredClass);
     void rehomeCampaignHeroSetup(THeroID heroId);
     type_point get_puzzle_origin() const;
     THeroID GetHeroId(type_point hero_location);
-    int HeroIDToHeroPos(playerData* pPlayer, THeroID id);
-    int TownIDToTownPos(playerData* pPlayer, int id);
+    i32 HeroIDToHeroPos(playerData* pPlayer, THeroID id);
+    i32 TownIDToTownPos(playerData* pPlayer, i32 id);
     boat* GetHeroBoat(THeroID id, bool occupied);
-    int GetTownId(int x, int y, int z);
-    int GetMineId(int x, int y, int z);
-    int MineTypesOwned(int iWhichPlayer, int iMineType);
-    int GetGeneratorId(int x, int y, int z);
-    int GetGarrisonId(int x, int y, int z);
-    int GetBoatsBuilt();
+    i32 GetTownId(i32 x, i32 y, i32 z);
+    i32 GetMineId(i32 x, i32 y, i32 z);
+    i32 MineTypesOwned(i32 iWhichPlayer, i32 iMineType);
+    i32 GetGeneratorId(i32 x, i32 y, i32 z);
+    i32 GetGarrisonId(i32 x, i32 y, i32 z);
+    i32 GetBoatsBuilt();
     void SetRandomHeroArmies(THeroID iHero, bool bCheat,
                              bool minimal);
-    int GetRandomNumTroops(TCreatureType whichMon);
-    TArtifact GetRandomArtifactId(int ArtifactClass);
+    i32 GetRandomNumTroops(TCreatureType whichMon);
+    TArtifact GetRandomArtifactId(i32 ArtifactClass);
     // With countOnly clear the game also rerolls puzzlePiecesRemoved.
-    int SetupPuzzlePieces(int whichPlayer, int countOnly);
+    i32 SetupPuzzlePieces(i32 whichPlayer, i32 countOnly);
     void GiveArmy(armyGroup* thisMonInfo, TCreatureType iMonType,
-                  int iMonNum, int slot);
-    int ExperienceValueOfStack(const armyGroup* whichGroup,
+                  i32 iMonNum, i32 slot);
+    i32 ExperienceValueOfStack(const armyGroup* whichGroup,
                                const hero* whichHero);
     void SetupTowns();
     void CheckHeroConsistency();
-    void InsertObject(int x, int y, int z, TAdventureObjectType objType,
-                      int objectIndex, int extraInfo);
+    void InsertObject(i32 x, i32 y, i32 z, TAdventureObjectType objType,
+                      i32 objectIndex, i32 extraInfo);
     void SetupNetPlayerNames();
-    void SetupDynamicStuff(int bUpdate, int bForceUpdate);
-    void SetupNewOverviewType(int iWhichType,
+    void SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate);
+    void SetupNewOverviewType(i32 iWhichType,
                               bool bUpdate);
-    int ProcessIconSelect(int codeY, bool bRightMouse);
-    bool IsLocalHuman(int gamePos) const;
-    const char* GetPlayerName(int gamePos);
+    i32 ProcessIconSelect(i32 codeY, bool bRightMouse);
+    bool IsLocalHuman(i32 gamePos) const;
+    const char* GetPlayerName(i32 gamePos);
     playerData* GetLocalPlayer();
-    int GetLocalPlayerGamePos() const;
-    int GetGamePosFromDPID(unsigned long dpid) const;
-    int GetLastHuman() const;
-    bool IsLastHuman(int gamePos) const;
+    i32 GetLocalPlayerGamePos() const;
+    i32 GetGamePosFromDPID(u32 dpid) const;
+    i32 GetLastHuman() const;
+    bool IsLastHuman(i32 gamePos) const;
     bool IsMultiplayer() const;
     SpellID GetRandomSpell(std::bitset<MAX_SPELL_LEVEL> spellLevels);
-    SpellID GetRandomSpell(const int spell_level);
+    SpellID GetRandomSpell(const i32 spell_level);
     // Human players may have a preselected hero in this optional array.
     void CreateTownHeroes(THeroID* startingHeroIds);
-    static int saveString(TAbstractFile* outfile, std::string& s);
-    static int saveString(TAbstractFile* outfile, const MapText& text);
-    static int loadString(TAbstractFile* infile, std::string& s);
-    static int loadString(TAbstractFile* infile, MapText& text);
+    static i32 saveString(TAbstractFile* outfile, std::string& s);
+    static i32 saveString(TAbstractFile* outfile, const MapText& text);
+    static i32 loadString(TAbstractFile* infile, std::string& s);
+    static i32 loadString(TAbstractFile* infile, MapText& text);
 
 private:
-    int LoadRumours(TAbstractFile* infile);
-    int SaveRumours(TAbstractFile* outfile);
-    int LoadSignPool(TAbstractFile* infile);
-    int SaveSignPool(TAbstractFile* outfile);
+    i32 LoadRumours(TAbstractFile* infile);
+    i32 SaveRumours(TAbstractFile* outfile);
+    i32 LoadSignPool(TAbstractFile* infile);
+    i32 SaveSignPool(TAbstractFile* outfile);
 
 public:
-    bool is_human_ally(int player_number) const;
+    bool is_human_ally(i32 player_number) const;
     TTownType get_creature_alignment(TCreatureType creature) const;
-    TTownType get_alignment(int player_id) const;
-    void ClaimShipyard(type_point location, int newPlayerOwner);
-    void ClaimTown(int townId, int newPlayerOwner,
+    TTownType get_alignment(i32 player_id) const;
+    void ClaimShipyard(type_point location, i32 newPlayerOwner);
+    void ClaimTown(i32 townId, i32 newPlayerOwner,
                    bool bIsRemoteMove,
                    bool check_end_game);
-    void ClaimMine(int mineId, int newPlayerOwner,
+    void ClaimMine(i32 mineId, i32 newPlayerOwner,
                    type_action_type action_type);
-    void ClaimGenerator(int generatorId, int newPlayerOwner);
-    void ClaimGarrison(int garrisonId, int newPlayerOwner);
+    void ClaimGenerator(i32 generatorId, i32 newPlayerOwner);
+    void ClaimGarrison(i32 garrisonId, i32 newPlayerOwner);
     void clear_event_records(char player_id);
     type_point get_underground_gate_exit(const NewmapCell* cell) const;
-    bool get_random_lith_exit(long color, type_point& result) const;
+    bool get_random_lith_exit(i32 color, type_point& result) const;
 private:
     bool get_random_lith(const std::vector<type_point>& points,
-                                  type_point& result, long cell_type,
-                                  long excluded) const;
+                                  type_point& result, i32 cell_type,
+                                  i32 excluded) const;
 public:
-    bool get_random_lith(long color, long excluded,
+    bool get_random_lith(i32 color, i32 excluded,
                                   type_point& result) const;
-    bool get_random_whirlpool(long excluded, type_point& result) const;
-    void record_claim_mine(long id, long new_owner);
+    bool get_random_whirlpool(i32 excluded, type_point& result) const;
+    void record_claim_mine(i32 id, i32 new_owner);
 
-    void record_claim_town(long id, long new_owner);
+    void record_claim_town(i32 id, i32 new_owner);
     void record_erase_object(NewmapCell* cell, type_point point);
     void record_show_boat(boat* current_boat, type_point point);
     void calculate_production();
-    short get_base_map_score() const;
-    short get_current_turn() const;
-    short get_map_score() const;
+    i16 get_base_map_score() const;
+    i16 get_current_turn() const;
+    i16 get_map_score() const;
     void PerDay();
     void PerWeek();
     void PerMonth();
-    void SetVisibility(const int startX, const int startY, const int z,
-                       const int whichPlayer, int range,
+    void SetVisibility(const i32 startX, const i32 startY, const i32 z,
+                       const i32 whichPlayer, i32 range,
                        bool remote_move);
     // The Cover of Darkness hides this area again.
-    void ResetVisibility(int start_x, int start_y, int z,
-                         int whichPlayer, int range);
+    void ResetVisibility(i32 start_x, i32 start_y, i32 z,
+                         i32 whichPlayer, i32 range);
     void ResetAllPlayerVisibility();
     void TurnOnAIMusic();
     void TurnOffAIMusic();
     void SetupAdjacentMons();
     void ShowComputerScreen();
     // Hotseat shows the turn banner before handing control to another player.
-    void WaitForPlayer(char* cText, int iPlayer);
-    int TransmitSaveGame(int iToWho, int thisPlayerDead,
+    void WaitForPlayer(char* cText, i32 iPlayer);
+    i32 TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
                          bool inGame, bool makeOrig);
-    int ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
+    i32 ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
                         bool inGame, bool isDiff);
     void DoNewTurn();
     void ShowHeroesLogo();
-    void SetMapSize(int width, int height);
+    void SetMapSize(i32 width, i32 height);
     void CheckForTimeEvent();
     void GiveTimeEventReward(const TTimedEvent& thisEvent, const char* message);
     void CheckForTownEvent();
     void GiveTownEventReward(const TTownEvent& thisEvent);
-    bool IsHuman(int gamePos) const;
+    bool IsHuman(i32 gamePos) const;
 
 private:
-    int LoadMinePool(TAbstractFile* infile, int saveVersion);
+    i32 LoadMinePool(TAbstractFile* infile, i32 saveVersion);
 
 public:
-    void add_monster(int identifier, type_point point);
+    void add_monster(i32 identifier, type_point point);
 
 private:
-    int LoadGarrisonPool(TAbstractFile* infile, int saveVersion);
-    int LoadTownPool(TAbstractFile* infile, int saveVersion);
-    int LoadPlayerData(TAbstractFile* infile, int saveVersion);
-    int LoadHeroPool(TAbstractFile* infile, int saveVersion);
+    i32 LoadGarrisonPool(TAbstractFile* infile, i32 saveVersion);
+    i32 LoadTownPool(TAbstractFile* infile, i32 saveVersion);
+    i32 LoadPlayerData(TAbstractFile* infile, i32 saveVersion);
+    i32 LoadHeroPool(TAbstractFile* infile, i32 saveVersion);
 
 public:
-    int LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad);
+    i32 LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad);
     bool SaveGame(const char* filename, bool bDetermineSuffix,
                   bool bCampaignWinMode, bool compressIt, bool xferFile);
 
 private:
-    int Load(TAbstractFile* infile);
-    int LoadBlackMarkets(TAbstractFile* infile);
-    int SaveBlackMarkets(TAbstractFile* outfile);
-    int SaveMinePool(TAbstractFile* outfile);
-    int SaveGarrisonPool(TAbstractFile* outfile);
-    int LoadBoatPool(TAbstractFile* infile);
-    int SaveBoatPool(TAbstractFile* outfile);
-    int LoadObeliskPool(TAbstractFile* infile);
-    int SaveObeliskPool(TAbstractFile* outfile);
-    int SavePlayerData(TAbstractFile* outfile);
-    int SaveTownPool(TAbstractFile* outfile);
-    int SaveHeroPool(TAbstractFile* outfile);
+    i32 Load(TAbstractFile* infile);
+    i32 LoadBlackMarkets(TAbstractFile* infile);
+    i32 SaveBlackMarkets(TAbstractFile* outfile);
+    i32 SaveMinePool(TAbstractFile* outfile);
+    i32 SaveGarrisonPool(TAbstractFile* outfile);
+    i32 LoadBoatPool(TAbstractFile* infile);
+    i32 SaveBoatPool(TAbstractFile* outfile);
+    i32 LoadObeliskPool(TAbstractFile* infile);
+    i32 SaveObeliskPool(TAbstractFile* outfile);
+    i32 SavePlayerData(TAbstractFile* outfile);
+    i32 SaveTownPool(TAbstractFile* outfile);
+    i32 SaveHeroPool(TAbstractFile* outfile);
 
 public:
     void ValidateVictoryLossConditions(bool check_map_locations);
-    void GiveTroopsToNeutralTown(int iTownId);
+    void GiveTroopsToNeutralTown(i32 iTownId);
     void GiveTroopsToNeutralTowns();
     void SetupOrigData();
     void start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
@@ -910,7 +911,7 @@ public:
     void SetupFirstPlayer();
     bool load_map(TAbstractFile& mapFile);
     void applyMapHeaderAvailability();
-    void readMapHeroSetups(TAbstractFile* mapFile, int mapVersion);
+    void readMapHeroSetups(TAbstractFile* mapFile, i32 mapVersion);
 
     void set_recruits();
     void RandomizeHolyGrail();
@@ -923,7 +924,7 @@ private:
     void match_underground_gates();
     void randomize_university(NewmapCell* cell);
 
-    void set_weekly_recruits(int playerPos);
+    void set_weekly_recruits(i32 playerPos);
 
 public:
     void RandomizeHeroPool();
@@ -932,14 +933,14 @@ private:
     void clear_recruits(THeroID recruits[playerData::TAVERN_RECRUIT_COUNT]);
 
 public:
-    void replace_recruit(int playerPos, long recruitSlot);
+    void replace_recruit(i32 playerPos, i32 recruitSlot);
     bool GrowCoverOfDarkness();
-    void initialize_new_game(int difficulty, int campaignMap,
+    void initialize_new_game(i32 difficulty, i32 campaignMap,
                              NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile);
-    void ResetGame(int difficulty, int campaignMap, NewSMapHeader* defaultMapHeader);
+    void ResetGame(i32 difficulty, i32 campaignMap, NewSMapHeader* defaultMapHeader);
 
 private:
-    int Save(TAbstractFile* outfile);
+    i32 Save(TAbstractFile* outfile);
     void SetCannedRumour();
     void SetMapRumour();
     void SetSpecialRumour();
@@ -949,13 +950,13 @@ public:
     void record_show_hero(hero* current_hero, char owner, type_point location,
                           bool is_boat);
     void ProcessRandomObjects();
-    TCreatureType GetRandomMonster(int minLevel, int maxLevel);
-    int ComputeDailyGold(int iWhichPlayer, bool include_silo);
+    TCreatureType GetRandomMonster(i32 minLevel, i32 maxLevel);
+    i32 ComputeDailyGold(i32 iWhichPlayer, bool include_silo);
     void CancelComputerScreen();
 
     void SetupNewRumour();
 
-    void MakeTerrainVisible(int whichPlayer, unsigned short visMask);
+    void MakeTerrainVisible(i32 whichPlayer, u16 visMask);
     // Change the map sprite after resolving a random object or losing a Capitol.
     void ConvertObject(NewmapCell* tempCell);
 
@@ -968,11 +969,11 @@ public:
                      type_point destination);
     void record_player_death(char player_id);
     void record_teleport(hero* current_hero, type_point destination);
-    void ShowLuckInfo(hero* thisHero, int iMBType);
-    void ShowMoraleInfo(hero* thisHero, int iMBType);
+    void ShowLuckInfo(hero* thisHero, i32 iMBType);
+    void ShowMoraleInfo(hero* thisHero, i32 iMBType);
     void record_hide_hero(hero* current_hero, char old_owner, bool townGarrison);
 
-    bool OnSameTeam(int player1, int player2) const
+    bool OnSameTeam(i32 player1, i32 player2) const
     {
         if (player1 < 0 || player2 < 0)
             return false;
@@ -1003,14 +1004,14 @@ public:
         return ::get_base_creature(creature);
     }
 
-    bool IsLocalHumanTeam(int teamNum) const;
-    bool IsLivingTeam(int teamNum) const;
+    bool IsLocalHumanTeam(i32 teamNum) const;
+    bool IsLivingTeam(i32 teamNum) const;
 
     // One human player makes the entire team human.
-    bool IsHumanTeam(int teamNum) const
+    bool IsHumanTeam(i32 teamNum) const
     {
         if (teamNum >= 0) {
-            for (int playerPos = 0; playerPos < kNumPlayers; ++playerPos) {
+            for (i32 playerPos = 0; playerPos < kNumPlayers; ++playerPos) {
                 if (sMapHeader.teamInfo[playerPos] == teamNum
                     && gpGame->IsHuman(playerPos))
                     return true;
@@ -1020,7 +1021,7 @@ public:
     }
 
     // A negative team is neither human nor computer.
-    inline bool IsComputerTeam(int teamNum) const
+    inline bool IsComputerTeam(i32 teamNum) const
     {
         if (teamNum < 0)
             return false;
@@ -1028,7 +1029,7 @@ public:
     }
 
     // Preserve negative player numbers as team sentinels.
-    int GetTeam(int playerNum) const
+    i32 GetTeam(i32 playerNum) const
     {
         if (playerNum < 0) {
             return playerNum;
@@ -1038,12 +1039,12 @@ public:
     }
 
     // Return the player bits for everyone on this team, including playerNum.
-    unsigned char GetTeamMask(int playerNum) const
+    u8 GetTeamMask(i32 playerNum) const
     {
-        unsigned char mask = 0;
+        u8 mask = 0;
         if (playerNum >= 0 && playerNum < kNumPlayers) {
-            int team = GetTeam(playerNum);
-            for (int i = 0; i < kNumPlayers; ++i) {
+            i32 team = GetTeam(playerNum);
+            for (i32 i = 0; i < kNumPlayers; ++i) {
                 if (sMapHeader.teamInfo[i] == team)
                     mask |= 1 << i;
             }
@@ -1052,12 +1053,12 @@ public:
     }
 
     // The player counts as an ally too.
-    unsigned char GetNumAllies(int playerNum) const
+    u8 GetNumAllies(i32 playerNum) const
     {
-        unsigned char numAllies = 0;
+        u8 numAllies = 0;
         if (playerNum >= 0 && playerNum < kNumPlayers) {
-            int team = GetTeam(playerNum);
-            for (int i = 0; i < kNumPlayers; ++i) {
+            i32 team = GetTeam(playerNum);
+            for (i32 i = 0; i < kNumPlayers; ++i) {
                 if (sMapHeader.teamInfo[i] == team)
                     ++numAllies;
             }
@@ -1066,18 +1067,18 @@ public:
     }
 
     // Credit the whole team when one member visits the object.
-    void SetInfoFlag(const enum GlobalInfoFlags flag, const int playerNum)
+    void SetInfoFlag(const enum GlobalInfoFlags flag, const i32 playerNum)
     {
         if (playerNum >= 0 && playerNum < kNumPlayers) {
-            int team = GetTeam(playerNum);
-            for (int i = 0; i < kNumPlayers; i++) {
+            i32 team = GetTeam(playerNum);
+            for (i32 i = 0; i < kNumPlayers; i++) {
                 if (sMapHeader.teamInfo[i] == team)
                     InfoFlags[flag] |= 1 << i;
             }
         }
     }
 
-    bool GetInfoFlag(const enum GlobalInfoFlags flag, const int playerNum) const
+    bool GetInfoFlag(const enum GlobalInfoFlags flag, const i32 playerNum) const
     {
         if (playerNum >= 0 && playerNum < kNumPlayers) {
             return (InfoFlags[flag] & (1 << playerNum)) != 0;
@@ -1086,18 +1087,18 @@ public:
     }
     void play_recorded_events();
     bool replay_available() const;
-    int GetNumThievesGuilds(int iWhichPlayer);
+    i32 GetNumThievesGuilds(i32 iWhichPlayer);
 
 private:
     bool save_recorded_events(TAbstractFile* outfile);
-    bool load_recorded_events(TAbstractFile* infile, int version);
+    bool load_recorded_events(TAbstractFile* infile, i32 version);
     // Rebuild ownership after loading, including shipyards hidden under
     // heroes or boats.
     void setup_shipyards();
 
 public:
-    void ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
-                  const town* this_town, int x, int y,
+    void ViewArmy(armyGroup& group, i32 iarmy, const hero* this_hero,
+                  const town* this_town, i32 x, i32 y,
                   bool show_dismiss, bool isQuickView);
     void Overview();
 
@@ -1120,7 +1121,7 @@ public:
         return gpCurPlayer->currHero;
     }
 
-    town* GetTown(int which)
+    town* GetTown(i32 which)
     {
         if (which == -1)
             return NULL;
@@ -1128,26 +1129,26 @@ public:
     }
 
     // Callers of the const overload must supply a valid town ID.
-    const town* GetTown(int which) const { return &townPool[which]; }
+    const town* GetTown(i32 which) const { return &townPool[which]; }
 
     town* GetCurrTown()
     {
         return GetCurrTownId() != NO_TOWN_ID ? &townPool[GetCurrTownId()] : NULL;
     }
 
-    int GetCurrTownId() { return gpCurPlayer->currTown; }
-    bool TownAlreadyBuiltOn(int id) const;
+    i32 GetCurrTownId() { return gpCurPlayer->currTown; }
+    bool TownAlreadyBuiltOn(i32 id) const;
 
-    const char* GetTownName(int iTownId) const
+    const char* GetTownName(i32 iTownId) const
     {
         return GetTown(iTownId)->get_name();
     }
 
-    mine* GetMine(int which) { return &minePool[which]; }
+    mine* GetMine(i32 which) { return &minePool[which]; }
 
-    garrison* GetGarrison(int which) { return &garrisonPool[which]; }
+    garrison* GetGarrison(i32 which) { return &garrisonPool[which]; }
 
-    boat* GetBoat(int which)
+    boat* GetBoat(i32 which)
     {
         return &boatPool[which];
     }
@@ -1171,24 +1172,24 @@ private:
     // underground_gates       gate A   gate B   gate C
     // underground_gate_exits     2       -1        0
     //                           A <--------------> C
-    std::vector<long> underground_gate_exits;
+    std::vector<i32> underground_gate_exits;
     std::vector<type_event_record*> recorded_events;
 
 public:
     std::vector<type_monster_link> m_monsterLinks;
 
-    inline const std::vector<type_point>& get_liths(long color) const;
-    inline const std::vector<type_point>& get_lith_exits(long color) const;
+    inline const std::vector<type_point>& get_liths(i32 color) const;
+    inline const std::vector<type_point>& get_lith_exits(i32 color) const;
     inline const std::vector<type_point>& get_whirlpools() const;
 
     void NextPlayer();
 
-    int GetNumMapLevels() { return worldMap.GetNumLevels(); }
+    i32 GetNumMapLevels() { return worldMap.GetNumLevels(); }
     void ShowScenInfo();
     NewmapCell* get_cell(type_point point);
     void GetLossConditionText(char* rText);
     void GetVictoryConditionText(char* rText);
-    int GetSideDesc(char* rText, int iStartPos, int iEndPos);
+    i32 GetSideDesc(char* rText, i32 iStartPos, i32 iEndPos);
 };
 
 // ConvertObject picks the replacement sprite by resource ID or town type.
@@ -1206,59 +1207,59 @@ enum type_week_type {
     weekTypeInfernoGrail = 2
 };
 extern type_week_type giWeekType;
-extern int giWeekTypeExtra;
-extern int giMonthType;
-extern int giMonthTypeExtra;
+extern i32 giWeekTypeExtra;
+extern i32 giMonthType;
+extern i32 giMonthTypeExtra;
 // Campaign saves carry the H3SVC signature. The scenario browser
 // tracks its own campaign selection separately.
 extern bool gbInCampaign;
 // Live map dimensions in tiles, initially a medium map (72 by 72).
-extern int MAP_WIDTH;
-extern int MAP_HEIGHT;
+extern i32 MAP_WIDTH;
+extern i32 MAP_HEIGHT;
 // start_map's seven-resource rows, indexed by setup.difficulty.
-extern int gInitResourcesHuman[][NUM_RESOURCES];
-extern int gInitResourcesComputer[][NUM_RESOURCES];
+extern i32 gInitResourcesHuman[][NUM_RESOURCES];
+extern i32 gInitResourcesComputer[][NUM_RESOURCES];
 // start_map resolves random bonuses before recording the final choices.
-extern int ArtifactGoldResource[kNumPlayers];
+extern i32 ArtifactGoldResource[kNumPlayers];
 // SetupFirstPlayer hands the first human turn to this player.
-extern int g_playerTurn;
+extern i32 g_playerTurn;
 // NextPlayer checks for a dropped connection when turn transfer fails.
 extern bool gbPlayerDrop;
 // Hiring uses gHeroGoldCost. Surrender budgets for rehiring at the
 // original tavern price even if the global price has changed.
 #define DEFAULT_HERO_GOLD_COST 2500
-extern int gHeroGoldCost;
-extern int iWhichPlayerFoundGrail;
+extern i32 gHeroGoldCost;
+extern i32 iWhichPlayerFoundGrail;
 // Set on a normal victory and cleared by SetupOrigData.
 extern bool bDefeatedAllPlayers;
 // A reserved hero overrides GetStartingHeroId for this player once.
 // readHeroData clears that slot as soon as it consumes the ID.
 extern THeroID playerHeroFaces[kNumPlayers];
 // The hourglass advances as the computer processes its heroes.
-extern int iCurHourGlassPhase;
+extern i32 iCurHourGlassPhase;
 // Reset at the start of the computer's turn. No surviving reader is known.
-extern int iSandAnim;
+extern i32 iSandAnim;
 // giCurPlayerBit marks the acting player. giCurWatchPlayerBit marks
 // the local viewer, who may be watching somebody else's turn.
-extern unsigned char giCurPlayerBit;
+extern u8 giCurPlayerBit;
 void AI_examine_map();
 // Suppress interactive notifications until scenario setup finishes.
-extern int gbInNewGameSetup;
+extern i32 gbInNewGameSetup;
 
 // The player whose turn it is. In hotseat, GetLocalPlayerGamePos falls
 // back to the last human during computer turns.
-extern int giCurPlayer;
+extern i32 giCurPlayer;
 
 void StartAITheme();
 // Local player position for all other protocols.
-extern int giThisGamePos;
+extern i32 giThisGamePos;
 
 void DebugOut(char* format, ...);
 bool InitializeRandomTavernText();
-void ComputeUALoc(int whichPlayer);
+void ComputeUALoc(i32 whichPlayer);
 
 // Accept a player number and check the whole team for a human ally.
-inline bool game::is_human_ally(int player_number) const
+inline bool game::is_human_ally(i32 player_number) const
 {
     return IsHumanTeam(GetTeam(player_number));
 }
@@ -1271,7 +1272,7 @@ inline TTownType game::get_creature_alignment(TCreatureType creature) const
     return akCreatureTypeTraits[creature].townType;
 }
 
-inline TTownType game::get_alignment(int player_id) const
+inline TTownType game::get_alignment(i32 player_id) const
 {
     return player_id >= 0
         ? sSetup.alignment[player_id] : eTownNeutral;
@@ -1283,17 +1284,17 @@ inline NewmapCell* game::get_cell(type_point point)
 }
 
 // One-based turn number. Each month lasts four seven-day weeks.
-inline short game::get_current_turn() const
+inline i16 game::get_current_turn() const
 {
     return day + (week - 1) * DAYS_PER_WEEK + (month - 1) * DAYS_PER_MONTH;
 }
 
-inline const std::vector<type_point>& game::get_liths(long color) const
+inline const std::vector<type_point>& game::get_liths(i32 color) const
 {
     return two_way_liths[color];
 }
 
-inline const std::vector<type_point>& game::get_lith_exits(long color) const
+inline const std::vector<type_point>& game::get_lith_exits(i32 color) const
 {
     return lith_exits[color];
 }
@@ -1303,7 +1304,7 @@ inline const std::vector<type_point>& game::get_whirlpools() const
     return whirlpools;
 }
 
-inline bool game::TownAlreadyBuiltOn(int id) const
+inline bool game::TownAlreadyBuiltOn(i32 id) const
 {
     return townPool[id].builtThisTurn != 0;
 }
@@ -1332,9 +1333,9 @@ private:
 // terminator even if the input fills the entire array.
 inline void TCheatCode::encode(const char* _code)
 {
-    int i;
-    int length = strlen(_code);
-    if (length > static_cast<int>(sizeof code - 1))
+    i32 i;
+    i32 length = strlen(_code);
+    if (length > static_cast<i32>(sizeof code - 1))
         length = sizeof code - 1;
     for (i = 0; i < length; i++) {
         if (isalpha(_code[i]))
