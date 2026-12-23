@@ -35,6 +35,9 @@ RULES = 'locales/not_translated.txt'
 
 TOKEN = re.compile(r'//(?:\\\n|[^\n])*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)+\'', re.S)
 LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+# What takes a code, as the last thing before the literal: Tr(, or a function
+# with other arguments first, MessageOf(language, .
+TAKES_CODE = re.compile(r'\b(?:(?:Tr|English|HOMM3_CODE)\(|(?:MessageOf|IsMessage|MadeWithMessage)\(\w+,)\s*$')
 CODE = re.compile(r'^[a-z0-9_]+(?:\.[a-z0-9_]+)+$')
 CONVERSION = re.compile(r'%(?:\d+\$)?[-+#0 ]*\d*(?:\.\d+)?[hlI]*[diouxXcsSfegEGp%]')
 FILE = re.compile(r'^[\w .\\*%$:/()+-]*\.(?:pcx|def|txt|fnt|wav|82m|lod|pal|msk|h3m|h3c|mp3|bik|smk'
@@ -167,11 +170,11 @@ def main():
     for name in source_files():
         base = os.path.basename(name)
         for line, context, value in literals(os.path.join(ROOT, name)):
-            coded = re.search(r'\b(?:Tr|English|HOMM3_CODE)\(\s*$', context)
+            coded = TAKES_CODE.search(context)
             if coded:
                 used.add(value)
                 if value not in codes:
-                    errors.append('%s:%d: Tr("%s"): no such code in %s'
+                    errors.append('%s:%d: "%s": no such code in %s'
                                   % (name, line, value, REGISTRY))
                 continue
             if not is_text(value):

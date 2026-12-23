@@ -45,6 +45,12 @@ class Sources(unittest.TestCase):
     def test_escapes(self):
         self.assertEqual(check_messages.unescape('a\\n\\xae\\"'), 'a\n\xae"')
 
+    def test_what_takes_a_code(self):
+        for before in ('x = Tr(', 'MessageOf(language, ', 'if (!IsMessage(name, '):
+            self.assertTrue(check_messages.TAKES_CODE.search(before), before)
+        for before in ('Show(', 'IsMessage(', 'NotTr('):
+            self.assertFalse(check_messages.TAKES_CODE.search(before), before)
+
     def test_registry_has_each_code_once(self):
         codes = [code for code, _ in check_messages.registry()]
         self.assertEqual(len(codes), len(set(codes)))
