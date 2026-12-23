@@ -54,6 +54,8 @@ void watch(const unsigned short* pixels, int width, int height, TReporter report
 
 void shown() { ++g_epoch; }
 
+void forget() { std::fill(g_marks.begin(), g_marks.end(), Mark()); }
+
 void pause(bool paused) { g_paused += paused ? 1 : -1; }
 
 SeeThrough::SeeThrough(const char* operation, TKind kind, const void* object, int x, int y,

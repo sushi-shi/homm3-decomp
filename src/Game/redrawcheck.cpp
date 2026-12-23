@@ -169,9 +169,9 @@ void compare(const char* where, const SLimitData& area, const Picture& picture,
         writeSummary();
     if (wrong) {
         ++faults;
-        std::fprintf(report, "%s: %d pixels in %d,%d..%d,%d (fault %d, check %d)\n",
-                     where, wrong, bounds.iMinX, bounds.iMinY,
-                     bounds.iMaxX, bounds.iMaxY, faults, checks);
+        std::fprintf(report, "%s: %d pixels in %d,%d..%d,%d at %lu (fault %d, check %d)\n",
+                     where, wrong, bounds.iMinX, bounds.iMinY, bounds.iMaxX, bounds.iMaxY,
+                     static_cast<unsigned long>(GameTime::Get()), faults, checks);
         // One picture for each place that goes wrong.
         static std::map<std::string, int> pictures;
         const std::string place = std::string(where) + std::to_string(bounds.iMinX) + ","
@@ -262,6 +262,7 @@ private:
 
 // The map inside its frame.
 const SLimitData kMapArea(8, 8, 599, 551);
+const SLimitData kMapResources(0, 575, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
 const SLimitData kTownArea(0, 0, SCREEN_WIDTH - 1, 373);
 
 // A colour that neither the map nor a town uses for much.
@@ -350,6 +351,15 @@ void combatScreen(const char* where, army* flier, int x, int y)
             { reference.GetMap(), reference.GetPitch() / 2 }, true);
 }
 
+void buffer(const char* where, bool battlefield)
+{
+    if (folder().empty() || gpWindowManager->isWaitingForFadeIn)
+        return;
+    compare((std::string("buffer: ") + where).c_str(),
+            battlefield ? combatManager::CombatAreaLimits : heroWindowManager::ScreenLimits,
+            playersScreen(), gamesBuffer(), true);
+}
+
 void shown()
 {
     if (folder().empty())
@@ -375,6 +385,12 @@ void mapDrawn()
 
 void idle()
 {
+    if (!folder().empty() && combatsWanted() && gpWindowManager->GetTopWindow()) {
+        if (isMapWindow(gpWindowManager->GetTopWindow()))
+            playCombats();
+        else if (className(*gpWindowManager->GetTopWindow()) == "TCombatWindow")
+            chooseSpell();
+    }
     if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || VideoPlaying())
         return;
     g_shown = false;
@@ -386,8 +402,14 @@ void idle()
     if (chatMan.ChatChanged()
         && (isMapWindow(window) || name == "TCombatWindow" || name == "TSwapWindow"))
         return;
-    compare(("screen: " + name).c_str(), heroWindowManager::ScreenLimits, playersScreen(),
-            gamesBuffer(), true);
+    SLimitData area = heroWindowManager::ScreenLimits;
+    // The hint in the map's status line is written over the finished
+    // window, and stays on the screen when the window is drawn again.
+    if (isMapWindow(window)) {
+        compare("screen: resources", kMapResources, playersScreen(), gamesBuffer(), true);
+        area.iMaxY = kMapArea.iMaxY;
+    }
+    compare(("screen: " + name).c_str(), area, playersScreen(), gamesBuffer(), true);
 
     if (isMapWindow(window))
         checkMap();
@@ -396,10 +418,6 @@ void idle()
 
     if (drawsBeyondWidgets(name))
         return;
-    SLimitData area = heroWindowManager::ScreenLimits;
-    // The hint of the map's status line is written over the finished window.
-    if (isMapWindow(window))
-        area.iMaxY = kMapArea.iMaxY;
     Aside aside;
     window->DrawReference();
     compare(("window: " + name).c_str(), area, view(aside.screen()),

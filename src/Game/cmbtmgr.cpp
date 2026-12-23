@@ -2740,6 +2740,7 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
         ++frame;
@@ -2824,6 +2825,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
             x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         ++frame;
         if (frame >= missile->GetNumFrames())
             frame = 0;
@@ -2833,6 +2835,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
+    HOMM3_CHECK_COMBAT_SCREEN("missile");
     ResourceManager::Dispose(missile);
 }
 
@@ -2904,12 +2907,14 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         GameTime::DelayTil(next_frame_time);
     }
 
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
+    HOMM3_CHECK_COMBAT_SCREEN("missile");
 }
 
 void combatManager::CombatSystemOptions()

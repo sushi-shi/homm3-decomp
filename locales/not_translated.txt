@@ -22,8 +22,8 @@ resourcemanager\.cpp	(sfx|ResourceManager)	a kind of resource, and the title of 
 resourcemanager\.cpp	Get(Resource|Bitmap816|Bitmap24|Bitmap16|Palette|Font|Text|Spreadsheet|Sample|Sprite|Backdrop|Backdrop24)	the report on a missing resource: the function that failed
 resourcemanager\.cpp	<typeName =	the report on a missing resource: its kind
 font\.cpp	(glyph %04x %\.20s|byte %02x%02x|code page %d: .*)	the port's own reports (include/Platform/Report.h)
-.*	<HOMM3_CHECK_COMBAT_(SCREEN|FLIGHT)\(	the drawing check's own report: where the picture was compared
-redrawcheck\.cpp	(?s:.*)	the drawing check's own report and its files
+.*	<HOMM3_CHECK_(COMBAT_(SCREEN|FLIGHT|BUFFER)|BUFFER)\(	the drawing check's own report: where the picture was compared
+redraw(check|combats)\.cpp	(?s:.*)	the drawing check's own report and its files
 messages\.cpp	.*	the port's own reports on language packs, and gettext's words
 language\.cpp	(cut off: |: missing or damaged; the language cannot be shown|missing.*|.*Make the language pack again.*|: )	the port's own reports on language packs
 

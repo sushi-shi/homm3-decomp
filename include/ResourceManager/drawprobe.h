@@ -15,6 +15,8 @@
 
 #define HOMM3_PROBE_SEE_THROUGH(kind, object, x, y, w, h)
 #define HOMM3_PROBE_DIMMING(kind, object, bitmap, x, y, w, h)
+#define HOMM3_PROBE_PAUSE(paused)
+#define HOMM3_PROBE_FORGET()
 
 #else
 
@@ -34,8 +36,28 @@ typedef void (*TReporter)(const char* operation, int pixels, int left, int top, 
 void watch(const unsigned short* pixels, int width, int height, TReporter report);
 // The player has seen what was drawn so far.
 void shown();
+// The background itself changed: what was drawn before says nothing.
+void forget();
 // While paused, as for a reference picture, nothing is recorded.
 void pause(bool paused);
+
+// Pauses the watch until the end of its scope, if asked.
+class Pause {
+public:
+    explicit Pause(bool paused) : m_paused(paused)
+    {
+        if (m_paused)
+            pause(true);
+    }
+    ~Pause()
+    {
+        if (m_paused)
+            pause(false);
+    }
+
+private:
+    bool m_paused;
+};
 
 // Lives for one drawing operation. Without an object, the size of the
 // shaded rectangle tells it from others.
@@ -57,6 +79,8 @@ private:
 
 }
 
+#define HOMM3_PROBE_PAUSE(paused) draw_probe::Pause probe_pause(paused)
+#define HOMM3_PROBE_FORGET() draw_probe::forget()
 #define HOMM3_PROBE_SEE_THROUGH(kind, object, x, y, w, h)                               \
     draw_probe::SeeThrough see_through(__func__, draw_probe::kind, object, dx - (x),    \
                                        dy - (y), dst, dpitch, dx, dy, w, h, dw, dh)

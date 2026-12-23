@@ -154,7 +154,8 @@ void CSprite::DrawCreature(int seqnum, int framenum, int sx, int sy,
                            int dx, int dy, int dw, int dh, int dpitch,
                            bool hflip, unsigned short outcolor) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
+    // The sequence tells a stack from the corpse of its kind on its hex.
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx - (seqnum << 12), sy, sw, sh);
     s[seqnum]->f[framenum]->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
         *p, hflip, outcolor);
@@ -165,7 +166,7 @@ void CSprite::DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy,
                                 int dx, int dy, int dw, int dh, int dpitch,
                                 bool hflip, unsigned short outcolor) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, sw, sh);
+    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx - (seqnum << 12), sy, sw, sh);
     s[seqnum]->f[framenum]->DrawCreatureAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, outcolor);
 }

@@ -230,7 +230,9 @@ movie, as the game passes it from its `.vid` index. The shim reads the
 RAD header for the numbers RAD reports (Smacker's frame count without its
 ring frame, its frame rate) and decodes with FFmpeg's `smk` and `bink`
 demuxers and decoders, into the game's 16-bit buffer: Smacker through its
-palette, Bink from BT.601 YUV. A frame is due at the movie's rate on the
+palette, Bink with the arithmetic of `BINKW32.DLL`. Its factors for the
+two colour differences are exchanged against BT.601, and the original's
+pictures show them: the tavern's differs in no pixel. A frame is due at the movie's rate on the
 game's clock; a late frame is shown late rather than skipped. The whole
 frame is the changed rectangle. `BinkGetSummary` reports the playing time
 on the game's clock and no decoding cost, which the game's first-start

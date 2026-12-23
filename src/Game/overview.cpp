@@ -9,7 +9,6 @@
 #include "army.h"
 #include "border.h"
 #include "button.h"
-#include "drawfix.h"
 #include "creaturegenerator.h"
 #include "creaturetype.h"
 #include "drawfix.h"

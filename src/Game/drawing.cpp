@@ -20,6 +20,7 @@
 #include "misc.h"
 #include "palette.h"
 #include "prefs.h"
+#include "drawprobe.h"
 #include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
@@ -503,6 +504,10 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     if (!bPostGridIsClean)
         UnshadeMouseGrid();
     const int updated = UpdateGridMarks(bPostGridIsClean, bSetupGrid);
+    // A shaded hex can have the colour of a creature's shadow.
+    if (updated) {
+        HOMM3_PROBE_FORGET();
+    }
     if (!bPostGridIsClean)
         ShadeMouseGrid();
     return updated;
@@ -2188,10 +2193,17 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     for (int frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
         gCurLoadedSpellIcon->DrawSpellEffect(
+#if HOMM3_FIX_DRAWING
+            // The original draws on into the control panel below.
+            0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(),
+            min(gCurLoadedSpellIcon->GetHeight(), COMBAT_AREA_HEIGHT - y),
+#else
             0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
+#endif
             gpWindowManager->screenBitmap, x, y, false,
             (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
         UpdateCombatArea();
+        HOMM3_CHECK_BUFFER("SpellEffect");
     }
 
     if (!leave_last_frame)
