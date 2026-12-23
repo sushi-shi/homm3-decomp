@@ -754,7 +754,8 @@ void setFullscreen(bool fullscreen)
     (void)fullscreen;
 #else
     if (g_window && !g_replaying) {
-        SDL_SetWindowFullscreen(g_window, fullscreen);
+        if (!SDL_SetWindowFullscreen(g_window, fullscreen))
+            host::report("full screen", "%s: %s", fullscreen ? "on" : "off", SDL_GetError());
         SDL_SetWindowMouseGrab(g_window, fullscreen);
     }
 #endif
@@ -801,10 +802,11 @@ void present()
         g_lastPresent = now;
     }
     g_dirty = false;
-    SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch());
-    SDL_RenderClear(g_renderer);
-    SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr);
-    SDL_RenderPresent(g_renderer);
+    if (!SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch())
+        || !SDL_RenderClear(g_renderer)
+        || !SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr)
+        || !SDL_RenderPresent(g_renderer))
+        host::report("screen", "cannot be shown: %s", SDL_GetError());
 }
 
 void showSystemCursor(bool visible)
