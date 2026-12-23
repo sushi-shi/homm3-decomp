@@ -4,6 +4,8 @@
 #ifndef HOMM3_PLATFORM_MOVIE_H
 #define HOMM3_PLATFORM_MOVIE_H
 
+#include "Audio.h"
+
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -44,6 +46,9 @@ public:
                         int y) const = 0;
     // The audio of the whole movie, decoded once.
     virtual const Audio& audio() = 0;
+    // The same, decoded as it plays, from a descriptor of its own; null for
+    // a movie without sound. It counts silence after its end as sound.
+    virtual audio::SoundPointer sound() = 0;
 };
 
 // Opens the movie that starts at the current position of descriptor. The

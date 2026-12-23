@@ -1,8 +1,8 @@
 // Video.h over the FFmpeg movies (Movie.h) and the mixer (Audio.h). Frames
 // are due at the movie's rate on the game's clock; a late frame is shown
 // late rather than skipped, as Smacker does without a sound track to
-// follow. A movie's sound is decoded whole when it opens and plays as a
-// voice of the mixer from the same moment.
+// follow. A movie's sound plays as a voice of the mixer from the same
+// moment.
 #include "Platform/Video.h"
 
 #include "Audio.h"
@@ -57,16 +57,24 @@ struct Clip {
     void openSound()
     {
         std::int64_t before = trace::now();
+#ifdef __EMSCRIPTEN__
+        // The page's sound cannot wait for a piece of a file.
         const movie::Audio& decoded = movie->audio();
-        trace::event("movie-sound %d", static_cast<int>(trace::now() - before));
         if (!decoded.samples.empty()) {
             auto whole = std::make_shared<audio::Sound>();
             whole->rate = decoded.rate;
             whole->channels = decoded.channels;
             whole->samples = decoded.samples;
             sound = whole;
-            startSound();
         }
+        // The pictures start with the sound, not with its decoding.
+        opened = due = nowMicroseconds();
+#else
+        sound = movie->sound();
+#endif
+        trace::event("movie-sound %d", static_cast<int>(trace::now() - before));
+        if (sound)
+            startSound();
     }
     // The picture stays at the frame before it, as in RAD's players.
     bool decode(int index)

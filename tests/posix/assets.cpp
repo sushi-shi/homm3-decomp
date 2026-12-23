@@ -202,6 +202,19 @@ void checkMovie(int file, const Member& member)
         ++g_silentMovies;
         return;
     }
+    // The sound as the game plays it is the whole one, then silence.
+    platform::audio::SoundPointer played = movie->sound();
+    check(played && played->rate == audio.rate && played->channels == audio.channels, member.name,
+          "its sound opens with another rate or number of channels");
+    if (played) {
+        std::unique_ptr<platform::audio::Reader> reader = played->encoded->reader();
+        const std::size_t channels = static_cast<std::size_t>(audio.channels);
+        const std::size_t frames = audio.samples.size() / channels;
+        bool same = played->frames() >= frames;
+        for (std::size_t frame = 0; same && frame < frames; ++frame)
+            same = memcmp(reader->frame(frame), &audio.samples[frame * channels], 2 * channels) == 0;
+        check(same, member.name, "its sound plays different from its file");
+    }
     const double seconds = static_cast<double>(audio.samples.size()) / audio.channels / audio.rate;
     const double picturesSeconds = info.frames * (info.frameMicroseconds / 1e6);
     if (seconds < picturesSeconds - 1.5 || seconds > picturesSeconds + 1.5) {
