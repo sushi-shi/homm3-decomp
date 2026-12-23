@@ -16,6 +16,11 @@ bool TypedKey(int& code, int qualifier);
 // The Windows code page of the selected language's text.
 int CodePage();
 
+// Where the selected language's button lies in its window, for a button
+// that has not the English one's size, as Polish ones of the main menu. The
+// button is drawn and pressed there. False where the English place serves.
+bool PlaceOf(const char* picture, int& x, int& y, int& width, int& height);
+
 // English is language 0.
 int Count();
 int Current();

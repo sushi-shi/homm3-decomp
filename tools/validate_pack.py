@@ -15,13 +15,16 @@ covers. It reads the pack and the English files by itself and fails on
   - a text whose printf arguments the game does not pass;
   - braces that are not in pairs where the English ones are, unless an
     exception with the status "braces" says why;
-  - bytes that are no character of the code page, and characters without a
-    glyph in the pack's fonts.
-
-It also lists, without failing, the labels that do not fit their fields
-where the English text does (fields whose place and size the sources
-give as numbers). The game's own report of cut text covers the rest
-(HOMM3 session.log, "cut off").
+  - bytes that are no character of the code page, and letters that one of
+    the fonts the pack shows does not draw, whole, unless an exception with
+    the status "glyph" says why.
+  - menu buttons that stand out from the title picture ("seam"), and plates
+    without texture on a picture whose English one has it ("flat");
+  - labels that do not fit their fields where the English text does, wrapped
+    as the game wraps, unless the release's smaller font holds them or an
+    exception with the status "fit" says what the player sees. These are the
+    fields whose place and size the sources give as numbers. The game's own
+    report of cut text covers the rest (HOMM3 session.log, "cut off").
 
 The registry, the PO files and the first checks follow the Heroes II
 port's tools/validate_catalog.py. That one lets a missing entry pass as
@@ -36,6 +39,8 @@ import struct
 import sys
 
 import check_messages
+import button_layers
+import fonts as font_files
 import language_pack
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -60,8 +65,9 @@ def read_catalog(path):
 
 
 class Characters:
-    """What the pack's fonts can show. With characters.bin, pairs of bytes;
-    otherwise each byte is a glyph of the .fnt."""
+    """The characters of a text. With characters.bin, pairs of bytes, which
+    it knows or not; otherwise each byte is one, and undrawn_letters checks
+    the fonts."""
 
     def __init__(self, folder, fonts):
         self.pairs = None
@@ -84,26 +90,64 @@ class Characters:
                 code = text[i] << 8 | text[i + 1] if i + 1 < len(text) else 0
                 known = self.pairs.get(code)
                 size = 1 if known is None else 2
-            elif text[i] >= 0x80:
-                # The medium font stands for all: a release drew the
-                # letters of its language in each.
-                known = struct.unpack_from('<i', self.fonts['medfont.fnt'],
-                                           32 + 12 * text[i] + 4)[0] > 0
             found.append((text[i:i + size], known))
             i += size
         return found
 
 
-def width(font, characters, sheets, name, text):
-    total = 0
-    for piece, _ in characters.split(text):
+def holds(font, characters, wide, text, field):
+    """Whether a field shows all of a text, wrapped as font::fitLine does:
+
+        | Movement limit |        | Movement   |
+        +----------------+        | limit      |  <- needs the height for it
+                                  +------------+
+
+    `wide` is the step of a double-byte character; a line can end beside one.
+    """
+    width, height = field
+    lines, line, word, space = 1, 0, 0, sum(struct.unpack_from('<3i', font, 32 + 12 * 32))
+    text = text.replace(b'\r', b'').strip(b'\n')
+    for piece, _ in characters.split(text) + [(b' ', True)]:
         if piece in b'{}':
             continue
-        if len(piece) == 2:
-            total += sheets[name]
-        else:
-            total += sum(struct.unpack_from('<3i', font, 32 + 12 * piece[0]))
-    return total
+        if len(piece) == 1 and piece not in b' \n':
+            word += sum(struct.unpack_from('<3i', font, 32 + 12 * piece[0]))
+            continue
+        for part in (word, wide) if len(piece) == 2 else (word,):
+            if part > width:
+                return False
+            if line + part > width:
+                lines, line = lines + 1, 0
+            line += part
+        word = 0
+        if piece == b' ':
+            line += space
+        elif piece == b'\n':
+            lines, line = lines + 1, 0
+    return lines == 1 or lines * font[5] <= height
+
+
+def undrawn_letters(shown, coverage, lod, fonts, codepage):
+    """[(font, letters it lacks, the first text with one)]. Each font must
+    draw every letter of the pack's text, as any text can be shown in it;
+    credits.fnt is for one file."""
+    encoding = 'cp%d' % codepage
+    texts = collections.OrderedDict()
+    for code, text in shown.items():
+        if coverage.get(code, ('',))[0] == 'translated' or '.txt:' in code:
+            for letter in text.decode(encoding, 'replace'):
+                if letter >= '\x80' and letter != '\ufffd':
+                    texts.setdefault(letter, []).append(code)
+    found = []
+    for name, data in sorted(fonts.items()):
+        only = language_pack.FONT_TEXT.get(name)
+        letters = {letter for letter, codes in texts.items()
+                   if not only or any(code.startswith(only) for code in codes)}
+        absent = font_files.lacking(font_files.Font(data, codepage if name in lod.members else 1252),
+                                    letters)
+        if absent:
+            found.append((name, absent, texts[absent[0]][0]))
+    return found
 
 
 FIELD = re.compile(r'new textWidget\(\s*(-?\d+),\s*(-?\d+),\s*(\d+),\s*(\d+),\s*'
@@ -129,38 +173,72 @@ def fields():
     return found
 
 
-def overflows(english, pack, fonts, english_fonts, characters, english_characters, sheets):
-    """Labels of one line that are wider than their field, where the
-    English one is not."""
+def overflows(english, pack, fonts, english_fonts, smaller, characters, sheets):
+    """[(code, file, field, whether the release's smaller font holds it)]
+    of the labels that their fields cannot hold, where they hold the English
+    ones."""
     found = []
     for file, wide, high, row, font in fields():
         code = 'genrltxt.txt:%d' % row
-        if code not in pack or '\n' in pack[code].decode('latin-1'):
+        if code not in pack:
             continue
-        lines = max(1, high // english_fonts[font][5])
-        mine = width(fonts[font], characters, sheets, font, pack[code])
-        theirs = width(english_fonts[font], english_characters, {}, font, english[code])
-        if mine > wide * lines and theirs <= wide * lines:
-            found.append('%s (%s): %d pixels in a field of %d by %d'
-                         % (code, file, mine, wide, high))
-    return found
+        mine, theirs = (language_pack.unquoted(texts[code]) for texts in (pack, english))
+        field = wide, high
+        if holds(fonts[font], characters, sheets.get(font, 0), mine, field) \
+                or not holds(english_fonts[font], Characters('', english_fonts), 0, theirs, field):
+            continue
+        found.append((code, file, field, font in smaller
+                      and holds(smaller[font], characters, 0, mine, field)))
+    return sorted(set(found))
 
 
 def validate(folder, english_members):
     name = os.path.basename(os.path.normpath(folder))
     errors = []
-    settings = dict(line.split(b'=', 1) for line in
-                    open(os.path.join(folder, 'language.ini'), 'rb').read().splitlines()
-                    if b'=' in line and not line.startswith(b';'))
-    if not os.path.exists(os.path.join(folder, 'messages.mo')):
+    if not os.path.exists(os.path.join(folder, 'pack.ini')):
         print('%s: made by an older tools/language_pack.py; make it again' % folder)
         return False
+    settings = dict(line.split(b'=', 1) for line in
+                    open(os.path.join(folder, 'pack.ini'), 'rb').read().splitlines()
+                    if b'=' in line and not line.startswith(b';'))
+    if settings.get(b'format') != b'%d' % language_pack.PACK_FORMAT:
+        print('%s: format %s, this tool checks format %d; make it again'
+              % (folder, settings.get(b'format', b'none').decode(), language_pack.PACK_FORMAT))
+        return False
     lod = language_pack.Lod(os.path.join(folder, 'lang.lod'))
+
+    common = language_pack.exceptions('common')
+    own = language_pack.exceptions(name)
+    used = set()
+
+    def excused(what, status):
+        """Whether the language's own exceptions have a reason for it."""
+        rule = [(number, pattern.pattern) for pattern, statuses, _, number in own
+                if status in statuses and pattern.match(what)]
+        used.update(rule)
+        return bool(rule)
 
     def member(key):
         if key in lod.members:
             return lod.read(key)
         return english_members[key][2].read(english_members[key][3])
+    places = {key[6:].decode(): tuple(int(n) for n in value.split(b','))
+              for key, value in settings.items() if key.startswith(b'place.')}
+    for key, seam, allowed in button_layers.seams(
+            lambda key: english_members[key][2].read(english_members[key][3]), member, places):
+        if seam > allowed and not excused(key, 'seam'):
+            errors.append('%s: stands out from the title picture by %.1f, the English buttons '
+                          'by at most %.1f' % (key, seam, allowed))
+    for key in sorted(lod.members):
+        if key.endswith(language_pack.PICTURES) and key in english_members \
+                and key not in button_layers.NAMES:
+            shown_frames, english_frames = (button_layers.frames_of(key, data) for data in (
+                lod.read(key), english_members[key][2].read(english_members[key][3])))
+            for number, (mine, theirs) in enumerate(zip(shown_frames, english_frames)):
+                for patch in button_layers.flat_patches(mine, theirs):
+                    if not excused(key, 'flat'):
+                        errors.append('%s: frame %d has a flat plate at %d,%d, %d by %d'
+                                      % ((key, number) + patch))
     font_names = [key for key in english_members if key.endswith('.fnt')]
     english_fonts = {key: english_members[key][2].read(english_members[key][3])
                      for key in font_names}
@@ -201,11 +279,8 @@ def validate(folder, english_members):
         if not line.startswith('#'):
             code, status, _, detail, _ = line.rstrip('\n').split('\t')
             coverage[code] = (status, detail)
-    common = language_pack.exceptions('common')
-    own = language_pack.exceptions(name)
     if not own:
         errors.append('locales/exceptions/%s.txt: no reviewed exceptions for this language' % name)
-    used = set()
     counts = {'messages': collections.Counter(), 'text files': collections.Counter()}
     for code, text in english.items():
         status, detail = coverage.get(code, (None, ''))
@@ -239,10 +314,7 @@ def validate(folder, english_members):
         opened = sum(piece == b'{' for piece, _ in pieces)
         closed = sum(piece == b'}' for piece, _ in pieces)
         if opened != closed and (opened, closed) != (text.count(b'{'), text.count(b'}')):
-            rule = [(number, pattern.pattern) for pattern, statuses, _, number in own
-                    if 'braces' in statuses and pattern.match(code)]
-            used.update(rule)
-            if not rule:
+            if not excused(code, 'braces'):
                 errors.append('%s: %d opening braces and %d closing' % (code, opened, closed))
         if status == 'translated' or '.txt:' in code:
             for piece, known in pieces:
@@ -253,7 +325,20 @@ def validate(folder, english_members):
                     errors.append('%s: %s: %s' % (code, 'no glyph' if known is False
                                                   else 'no character', piece.hex()))
                     break
-    for pattern, _, _, number in own:
+    if characters.pairs is None:
+        for font, letters, code in undrawn_letters(shown, coverage, lod, fonts,
+                                                   int(settings[b'codepage'])):
+            if not excused('%s:%s' % (font, letters), 'glyph'):
+                errors.append('%s does not draw %s (%s)' % (font, letters, code))
+    smaller = {key[8:].decode(): lod.read(value.decode())
+               for key, value in settings.items() if key.startswith(b'smaller.')}
+    wide = overflows(english, shown, fonts, english_fonts, smaller, characters, sheets)
+    for code, file, field, small in wide:
+        if not small and not excused(code, 'fit'):
+            errors.append('%s: does not fit its field in %s, %d by %d' % ((code, file) + field))
+    for pattern, statuses, _, number in own:
+        if statuses == {'screen'}:
+            continue            # for the languages test, which sees the screens
         if (number, pattern.pattern) not in used:
             errors.append('locales/exceptions/%s.txt:%d: excuses nothing: %s'
                           % (name, number, pattern.pattern))
@@ -263,11 +348,10 @@ def validate(folder, english_members):
     for kind, count in counts.items():
         print('  %-12s %10d %10d %10d %10d %10d'
               % ((kind,) + tuple(count[s] for s in STATUSES) + (sum(count.values()),)))
-    wide = overflows(english, shown, fonts, english_fonts, characters,
-                     Characters('', english_fonts), sheets)
-    print('  wider than their field, where the English is not: %d' % len(wide))
-    for line in wide:
-        print('    ' + line)
+    print('  labels that do not fit their field, where the English does: %d' % len(wide))
+    for code, file, field, small in wide:
+        print('    %s (%s, %d by %d)%s' % ((code, file) + field + (
+            ': fits in the release\'s smaller font' if small else '',)))
     for error in errors[:60]:
         print('  ERROR ' + error)
     if len(errors) > 60:
