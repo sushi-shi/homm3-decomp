@@ -42,9 +42,9 @@ map\.error\..*	same	a damaged map, named for its author; the release has it in E
 town\.view\.income	same	seen only with the cheat that shows all towns; left in English
 
 # Labels that do not fit, in the releases' own fonts either.
-genrltxt\.txt:347	fit	"Coste por unidad" is two lines in a field of one: the player sees "Coste por"
-genrltxt\.txt:753	fit	"Tamaño del Mapa" is two lines in a field of one: the player sees "Tamaño del"
-genrltxt\.txt:759	fit	"Fuerza del monstruo" is two lines in a field of one: the player sees "Fuerza del"
+genrltxt\.txt:347	fit	"Coste por unidad" is longer than its field of one line: the player sees "Coste por unida"
+genrltxt\.txt:753	fit	"Tamaño del Mapa" is longer than its field of one line: the player sees "Tamaño del Map"
+genrltxt\.txt:759	fit	"Fuerza del monstruo" is longer than its field of one line: the player sees "Fuerza del monstr"
 
 # Screens without a word of the releases.
 38-campaigns	screen	the choice of campaigns came with the first expansion; its buttons stay English

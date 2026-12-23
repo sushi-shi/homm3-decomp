@@ -499,7 +499,12 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos, highlighted);
         currY += fs.height;
-        pos = nextLine(cells, lineStart, pos);
+        int next = nextLine(cells, lineStart, pos);
+        // Retail bug: a line that ends inside a word loses the letter after
+        // it, passed over like a space ("Coste por unida" of "unidad").
+        cut = cut || (pos < limit && next > pos
+                      && cells[pos].code != ' ' && cells[pos].code != '\n');
+        pos = next;
     }
     if (s_watcher)
         s_watcher(str, cut || pos < limit);

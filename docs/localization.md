@@ -406,6 +406,13 @@ releases helps, the text stays as the release has it and is cut, and the
 language's exceptions say what the player sees: three labels in Spanish,
 four in Italian, one each in Polish, Russian and Simplified Chinese.
 
+The validator knows only the fields whose size the sources give. Names of
+buildings and of heroes' specialties are not among them; the game reports
+those when it draws them. In the frames of the `languages` test these are
+cut: Spanish "Linterna Mágica Mejorada", "Rayo Disruptor" and "Aliados:",
+Italian "Lanterna Magica Potenziata", "Altare dell'Aria Potenziato", "Altare
+dell'Acqua Potenziato" and "Raggio Disgregatore", Polish "Morowe powietrze".
+
 - Saved games, maps and campaigns store names as bytes. A game saved in
   Russian loads in any language; its Cyrillic names then show as the
   selected fonts' glyphs for those bytes, as they would in the English
