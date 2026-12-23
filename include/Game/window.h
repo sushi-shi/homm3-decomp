@@ -68,7 +68,7 @@ public:
     void MoveWindow(i32 deltaX, i32 deltaY);
     void CenterWindow(i32 centerX = DIALOG_CENTER, i32 centerY = DIALOG_CENTER);
     i32 BroadcastMessage(message& msg);
-    i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, i32 extra);
+    i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra);
     i32 WidgetSetStatus(i32 id, i32 status);
     i32 WidgetClearStatus(i32 id, i32 status);
     widget* findWidgetPtr(i32 mx, i32 my) const;

@@ -279,7 +279,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, i32 bIsReset)
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.extra =
-            reinterpret_cast<i32>(GetBuildingName(currTown->GetTownType(), castleSlotsUse[i]));
+            reinterpret_cast<intptr_t>(GetBuildingName(currTown->GetTownType(), castleSlotsUse[i]));
         casWin->BroadcastMessage(msg);
     }
 
@@ -460,7 +460,7 @@ i32 THallWindow::WindowHandler(message& msg)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         gpTownManager->dialogWindow->BroadcastMessage(msg);
         gpTownManager->dialogWindow->DrawWindow(
             false, CASTLE_ROLLOVER_DRAW_FIRST_ID,

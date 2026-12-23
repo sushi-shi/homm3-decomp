@@ -275,7 +275,7 @@ i32 textEntryWidget::Main(message& msg)
                     break;
                 case WIDGET_GET_TEXT:
                     if (msg.codeY == id) {
-                        msg.extra = reinterpret_cast<i32>(Text.c_str());
+                        msg.extra = reinterpret_cast<intptr_t>(Text.c_str());
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;

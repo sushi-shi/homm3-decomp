@@ -4521,7 +4521,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
                 i32 saveStatus = w->status;
                 w->status |= widget::WIDGET_ACTIVE;
                 w->send_message(widget::WIDGET_SET_TEXT,
-                                i32(HandiText[player->m_handicap]));
+                                reinterpret_cast<intptr_t>(HandiText[player->m_handicap]));
                 w->status = saveStatus;
             }
         }
@@ -5136,7 +5136,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                     i32 saveStatus = w->status;
                     w->status |= widget::WIDGET_ACTIVE;
                     w->send_message(widget::WIDGET_SET_TEXT,
-                                    i32(HandiText[player->m_handicap]));
+                                    reinterpret_cast<intptr_t>(HandiText[player->m_handicap]));
                     w->status = saveStatus;
                 }
                 DrawHeroAdvancedOption(i, true, -1);
@@ -6525,7 +6525,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
             pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pPlayer) {
             GetWidget(pPlayer->m_playerPos + HANDICAP1_ID)->send_message(
-                widget::WIDGET_SET_TEXT, i32(HandiText[pPlayer->m_handicap]));
+                widget::WIDGET_SET_TEXT, reinterpret_cast<intptr_t>(HandiText[pPlayer->m_handicap]));
         }
     }
     if (!receivingMaps) {

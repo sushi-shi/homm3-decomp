@@ -130,7 +130,7 @@ void TCampaignBrief::ResetMapAndDescription(i32 which)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MAP_NAME_ID;
-    msg.extra = reinterpret_cast<i32>(m_scenarios[which].Name.c_str());
+    msg.extra = reinterpret_cast<intptr_t>(m_scenarios[which].Name.c_str());
     BroadcastMessage(msg);
     m_scroller->set_text(m_scenarios[which].Description.c_str());
 }

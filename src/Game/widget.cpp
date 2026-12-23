@@ -202,7 +202,7 @@ i32 widget::Main(message& msg)
     return 0;
 }
 
-i32 widget::send_message(widget::ECommands command, i32 extra)
+i32 widget::send_message(widget::ECommands command, intptr_t extra)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;

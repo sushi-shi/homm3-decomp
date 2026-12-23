@@ -53,7 +53,7 @@ public:
     void AddWindow(heroWindow* newWindow, i32 newPriority,
                    bool update);
     void RemoveWindow(heroWindow* killWindow);
-    i32 BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, i32 msgExtra);
+    i32 BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, intptr_t msgExtra);
 
     // A handler returns an EMessageDispatchResult for each message.
     typedef i32 (*TDialogHandler)(message& msg);

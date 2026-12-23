@@ -50,12 +50,12 @@ void TSplitWindow::UpdateSplitArmy(bool bUpdate)
 
     sprintf(gText, "%d", m_sourceTroops);
     msg.codeY = SPLIT_WIDGET_SOURCE_ENTRY;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     sprintf(gText, "%d", m_destinationTroops);
     msg.codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (bUpdate)
@@ -231,7 +231,7 @@ void TSplitWindow::SetRolloverText(i32 codeY)
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                     SPLIT_WIDGET_ROLLOVER_TEXT, i32(gText));
+                     SPLIT_WIDGET_ROLLOVER_TEXT, reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, SPLIT_WIDGET_ROLLOVER_BACK, SPLIT_WIDGET_ROLLOVER_TEXT);
     gpWindowManager->UpdateScreen(x + 8, y + 312, 282, 17);
 }

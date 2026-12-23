@@ -109,7 +109,7 @@ void TQuestLogWindow::UpdateQuestLocator(i32 i)
 
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = i + 1;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         BroadcastMessage(msg);
     }
 }

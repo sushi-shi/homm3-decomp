@@ -1419,7 +1419,7 @@ void THeroScreenWindow::HeroMessageUpdate(char* cText)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = STATUS_BAR_ID;
-    msg.extra = reinterpret_cast<i32>(cText);
+    msg.extra = reinterpret_cast<intptr_t>(cText);
     BroadcastMessage(msg);
     DrawWindow(true, STATUS_BAR_BORDER_ID, STATUS_BAR_ID);
 }
@@ -1476,7 +1476,7 @@ void hero::UpdateArmies()
             sprintf(gText, "%d", heroArmy.numTroops[slot]);
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = slot + THeroScreenWindow::ARMY_COUNT_FIRST_ID;
-            msg.extra = reinterpret_cast<i32>(gText);
+            msg.extra = reinterpret_cast<intptr_t>(gText);
             heroWin->BroadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
@@ -3632,7 +3632,7 @@ void THeroScreenWindow::UpdateHeroLocator(i32 iWhich)
     i32 portrait = displayedHero->portrait;
     const char* portraitName = akHeroTraits[portrait].m_small_portrait_name;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
-                     iWhich + HERO_LOCATOR_0_ID, reinterpret_cast<i32>(portraitName));
+                     iWhich + HERO_LOCATOR_0_ID, reinterpret_cast<intptr_t>(portraitName));
 
     if (m_topHeroIndex + iWhich == g_selectedHeroIndex) {
         WidgetSetStatus(ACTIVE_HERO_BORDER_ID,
@@ -3656,7 +3656,7 @@ void hero::UpdateStats()
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
 
     for (i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", gpHVHero->GetPrimarySkill(i));
@@ -3748,14 +3748,14 @@ void THeroScreenWindow::SetupHeroView()
     strcpy(gText, gpHVHero->name);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = HERO_NAME_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     sprintf(gText,
             (*GameText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             gpHVHero->Level, gpHVHero->get_class_name());
     msg.codeY = HERO_LEVEL_CLASS_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (castleOpen) {
@@ -3783,7 +3783,7 @@ void THeroScreenWindow::SetupHeroView()
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, PORTRAIT_ID,
-                     reinterpret_cast<i32>(
+                     reinterpret_cast<intptr_t>(
                          akHeroTraits[gpHVHero->portrait].m_large_portrait_name));
 
     gpHVHero->UpdateStats();
@@ -3796,7 +3796,7 @@ void THeroScreenWindow::SetupHeroView()
     sprintf(gText, "%s", akHeroSpecificAbilities[gpHVHero->id].m_shortText);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = SPECIALTY_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     sprintf(gText, "%d", gpHVHero->experience);
@@ -3843,7 +3843,7 @@ void THeroScreenWindow::SetupHeroView()
             gpHVHero->GetMaxMana());
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MANA_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -3868,7 +3868,7 @@ void THeroScreenWindow::SetupHeroView()
             strcpy(gText, akSSkillTraits[skill].m_name);
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = i + SKILL_NAME_FIRST_ID;
-            msg.extra = reinterpret_cast<i32>(gText);
+            msg.extra = reinterpret_cast<intptr_t>(gText);
             BroadcastMessage(msg);
 
             strcpy(gText,

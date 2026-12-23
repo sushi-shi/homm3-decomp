@@ -1059,7 +1059,7 @@ void game::Overview()
 
     for (item = 0; item < NUM_RESOURCES; item++) {
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         sprintf(gText, "%d",
                 res[item]);
         msg.codeY = item + OVERVIEW_MINE_COUNT_FIRST_ID;
@@ -1071,7 +1071,7 @@ void game::Overview()
 
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_DAILY_INCOME_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     sprintf(gText, "%d",
             ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), true));
     overWin->BroadcastMessage(msg);
@@ -1855,7 +1855,7 @@ void TOverviewWindow::UpdateRollover(char* cText)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_ROLLOVER_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(cText);
+    msg.extra = reinterpret_cast<intptr_t>(cText);
     overWin->BroadcastMessage(msg);
 
     overWin->DrawWindow(true, OVERVIEW_ROLLOVER_BACK_ID,

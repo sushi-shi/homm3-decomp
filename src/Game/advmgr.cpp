@@ -2127,7 +2127,7 @@ void advManager::DrawRolloverText(const char* text)
 {
     advWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   TAdventureMapWindow::ROLLOVER_ID,
-                                  reinterpret_cast<i32>(text));
+                                  reinterpret_cast<intptr_t>(text));
     advWindow->DrawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
                             TAdventureMapWindow::ROLLOVER_ID);
 
