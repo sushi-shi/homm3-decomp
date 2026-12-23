@@ -288,7 +288,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -300,7 +300,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
 TCombatResultsWindow::~TCombatResultsWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }

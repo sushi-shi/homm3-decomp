@@ -83,7 +83,7 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
         QUIT_ID, "gtback.def", button::eButtonNormal, button::eButtonSelected,
         false, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -93,7 +93,7 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
 
 TGameTypeWindow::~TGameTypeWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
     g_gameTypeDlg = NULL;

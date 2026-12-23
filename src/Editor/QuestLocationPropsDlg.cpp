@@ -710,15 +710,15 @@ void TQuestLocationPropsDlg::OnOK()
             i32 month = 0;
             _m_monthEdit.GetWindowText(text);
             sscanf(text, "%d", &month);
-            month = clamp(1, month, i32(_s_kMaxDeadlineMonths));
+            month = ::clamp(1, month, i32(_s_kMaxDeadlineMonths));
             i32 week = 0;
             _m_weekEdit.GetWindowText(text);
             sscanf(text, "%d", &week);
-            week = clamp(1, week, i32(kNumWeeksPerMonth));
+            week = ::clamp(1, week, i32(kNumWeeksPerMonth));
             i32 day = 0;
             _m_dayEdit.GetWindowText(text);
             sscanf(text, "%d", &day);
-            day = clamp(1, day, i32(kNumDaysPerWeek));
+            day = ::clamp(1, day, i32(kNumDaysPerWeek));
             _m_pNewLocation->setDeadline((month - 1) * kNumDaysPerMonth + (week - 1) * kNumDaysPerWeek + day - 1);
         } else
             _m_pNewLocation->setDeadline(QUEST_NO_DEADLINE);
@@ -803,7 +803,7 @@ void TQuestLocationPropsDlg::OnKillFocusMonthEdit()
     _m_monthEdit.GetWindowText(text);
     sscanf(text, "%d", &month);
     if (month < 1 || month > u32(_s_kMaxDeadlineMonths)) {
-        month = clamp(1, month, i32(_s_kMaxDeadlineMonths));
+        month = ::clamp(1, month, i32(_s_kMaxDeadlineMonths));
         text.Format("%d", month);
         _m_monthEdit.SetWindowText(text);
     }
@@ -816,7 +816,7 @@ void TQuestLocationPropsDlg::OnKillFocusWeekEdit()
     _m_weekEdit.GetWindowText(text);
     sscanf(text, "%d", &week);
     if (week < 1 || week > kNumWeeksPerMonth) {
-        week = clamp(1, week, i32(kNumWeeksPerMonth));
+        week = ::clamp(1, week, i32(kNumWeeksPerMonth));
         text.Format("%d", week);
         _m_weekEdit.SetWindowText(text);
     }
@@ -829,7 +829,7 @@ void TQuestLocationPropsDlg::OnKillFocusDayEdit()
     _m_dayEdit.GetWindowText(text);
     sscanf(text, "%d", &day);
     if (day < 1 || day > kNumDaysPerWeek) {
-        day = clamp(1, day, i32(kNumDaysPerWeek));
+        day = ::clamp(1, day, i32(kNumDaysPerWeek));
         text.Format("%d", day);
         _m_dayEdit.SetWindowText(text);
     }

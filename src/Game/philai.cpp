@@ -427,7 +427,9 @@ static void buy_special_building(const hero* current_hero, town* current_town)
         case eTownDungeon:
             if (current_town->can_build(const_academy_of_battle_scholars)) {
                 cost = current_town->get_build_cost_array(const_academy_of_battle_scholars);
-                if (current_hero->turnExperienceToRVRatio * 1000.0f
+                // Here and below the product is rounded to float, as the
+                // original does before it calls AI_resource_cost.
+                if (static_cast<float>(current_hero->turnExperienceToRVRatio * 1000.0f)
                     > AI_resource_cost(current_hero->playerOwner, cost))
                     current_town->buy_building(const_academy_of_battle_scholars);
             }
@@ -435,8 +437,8 @@ static void buy_special_building(const hero* current_hero, town* current_town)
         case eTownStronghold:
             if (current_town->can_build(const_hall_of_valhalla)) {
                 cost = current_town->get_build_cost_array(const_hall_of_valhalla);
-                if (current_hero->GetExperienceIncrement()
-                    * current_hero->turnExperienceToRVRatio
+                if (static_cast<float>(current_hero->GetExperienceIncrement()
+                                       * current_hero->turnExperienceToRVRatio)
                     > AI_resource_cost(current_hero->playerOwner, cost))
                     current_town->buy_building(const_hall_of_valhalla);
             }
@@ -444,8 +446,8 @@ static void buy_special_building(const hero* current_hero, town* current_town)
         case eTownFortress:
             if (current_town->can_build(const_defense_cage)) {
                 cost = current_town->get_build_cost_array(const_defense_cage);
-                if (current_hero->GetExperienceIncrement()
-                    * current_hero->turnExperienceToRVRatio
+                if (static_cast<float>(current_hero->GetExperienceIncrement()
+                                       * current_hero->turnExperienceToRVRatio)
                     > AI_resource_cost(current_hero->playerOwner, cost))
                     current_town->buy_building(const_defense_cage);
             }
@@ -1686,11 +1688,12 @@ i32 type_spellvalue::get_value_of_increase(i32 base_value,
     return increased - base_value;
 }
 
-float value_of_experience(const hero* current_hero, const armyGroup& current_army)
+double value_of_experience(const hero* current_hero, const armyGroup& current_army)
 {
     i32 increment = current_hero->GetExperienceIncrement();
     float armyValue = float(current_army.get_AI_value());
-    return (float(gHeroGoldCost) + armyValue) / float(increment * 40);
+    // double: the original returns the quotient unrounded.
+    return (double(float(gHeroGoldCost)) + armyValue) / float(increment * 40);
 }
 
 void AI_set_hero_bonuses(hero* our_hero)
@@ -2742,7 +2745,7 @@ i32 AI_VisitSirens(const hero* current_hero, armyGroup& army)
             }
         }
     }
-    total = static_cast<i32>(total
+    total = static_cast<i32>(static_cast<float>(total)
         * current_hero->GetExperienceBonusFactor());
     return total;
 }
@@ -2763,8 +2766,8 @@ static i32 ValueOfSirens(const hero* current_hero)
         / AI_PRIMARY_SKILL_SCALE;
     if (current_hero->turnExperienceToRVRatio == 0.0f)
         return -value;
-    return static_cast<i32>(experience
-        * value_of_experience(current_hero, army) - value);
+    return static_cast<i32>(static_cast<float>(experience)
+        * value_of_experience(current_hero, army) - static_cast<float>(value));
 }
 
 static i32 ValueOfStables(const hero* current_hero, i32& move_cost)

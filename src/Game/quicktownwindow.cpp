@@ -114,7 +114,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", level));
 
     initialize_army_display(thisTown->get_army(), view_level);
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -134,7 +134,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED));
 
     initialize_army_display(this_garrison->garrisonArmy, view_level);
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -142,7 +142,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
 
 TQuickTownWindow::~TQuickTownWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

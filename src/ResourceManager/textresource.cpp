@@ -72,8 +72,8 @@ TTextResource::TTextResource(const char* name, i32 size, const char* data)
             if ((*it)[i] == '"') {
                 while ((*it)[i + 1] == '"' && length > i) {
                     --length;
-                    // Retail bug: These ranges can overlap.
-                    memcpy((*it) + i + 1, (*it) + i + 2, length - i);
+                    // The ranges overlap.
+                    memmove((*it) + i + 1, (*it) + i + 2, length - i);
                 }
             }
         }
@@ -165,9 +165,9 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, i32 size,
                 if ((*cell)[i] == '"') {
                     while ((*cell)[i + 1] == '"' && length > i) {
                         --length;
-                        // Retail bug: These ranges can overlap.
-                        memcpy((*cell) + i + 1, (*cell) + i + 2,
-                               length - i);
+                        // The ranges overlap.
+                        memmove((*cell) + i + 1, (*cell) + i + 2,
+                                length - i);
                     }
                 }
             }
@@ -184,7 +184,7 @@ i32 TSpreadsheetResource::get_memory_usage() const
 
 TSpreadsheetResource::~TSpreadsheetResource()
 {
-    for (TStringVector** it = Spreadsheet.begin(); it != Spreadsheet.end();
+    for (std::vector<TStringVector*>::iterator it = Spreadsheet.begin(); it != Spreadsheet.end();
          ++it) {
         delete *it;
     }

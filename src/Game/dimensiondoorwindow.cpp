@@ -22,7 +22,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
         mapWidget->width, mapWidget->height, MAP_ID, widget::BORDER));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -32,7 +32,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
 
 TDimensionDoorWindow::~TDimensionDoorWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }
@@ -141,7 +141,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
         mapWidget->width, mapWidget->height, MAP_ID, widget::BORDER));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -151,7 +151,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
 
 TSkuttleBoatWindow::~TSkuttleBoatWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }

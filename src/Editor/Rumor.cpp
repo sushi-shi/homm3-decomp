@@ -6,6 +6,8 @@
 #include <ctype.h>
 #include <algorithm>
 #include <functional>
+#include <istream>
+#include <ostream>
 
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"

@@ -725,8 +725,8 @@ public:
 // text from that address (HandleTradeRequestMsg) and can crash.
 class CTradeRequestMsg : public CNetMsg {
 public:
-    hero m_left;
-    hero m_right;
+    THeroRecord m_left;
+    THeroRecord m_right;
 
     CTradeRequestMsg(hero* left, hero* right)
         : CNetMsg(RS_TRADE_REQUEST, sizeof(CTradeRequestMsg))

@@ -536,7 +536,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                               current_hero->name);
 
     if (BlackBox->ExperienceBonus > 0) {
-        experience_gained = BlackBox->ExperienceBonus
+        experience_gained = static_cast<float>(BlackBox->ExperienceBonus)
               * current_hero->GetExperienceBonusFactor();
         if (human_player)
             add_reward(msg, alternate, rewards, RES_EXPERIENCE, experience_gained);
@@ -3940,7 +3940,7 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
                 continue;
             NewmapCell* cell = map->cell(object->x - Horiz,
                                              object->y - iy, object->z);
-            for (NewmapCell::TObjectCell* entry = cell->ObjectCellList.begin();
+            for (std::vector<NewmapCell::TObjectCell>::iterator entry = cell->ObjectCellList.begin();
                  entry != cell->ObjectCellList.end(); entry++) {
                 if (entry->ObjectIndex == objectToErase) {
                     cell->ObjectCellList.erase(entry);

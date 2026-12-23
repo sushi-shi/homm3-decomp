@@ -2,6 +2,8 @@
 #define HOMM3_HERO_H
 
 #include <algorithm>
+#include <stddef.h>
+#include <string.h>
 #include <string>
 
 #include "fixed_ints.h"
@@ -19,6 +21,9 @@
 #include "herotraits.h"
 
 class NewmapCell;
+#ifdef _CPPLIB_VER
+struct THeroRecord;
+#endif
 
 // Heroes and boats remember the map object they cover so it can be
 // restored when they move.
@@ -307,6 +312,9 @@ public:
     std::string m_biography;
 
     hero();
+#ifdef _CPPLIB_VER
+    hero& operator=(const THeroRecord& record);
+#endif
     void initialize(THeroID index);
 
 private:
@@ -378,8 +386,12 @@ public:
     bool can_summon_boat() const;
     void UpgradeCreatures(TCreatureType sourceCreatureType, TCreatureType destCreatureType);
     i32 GetNavigationFactor() const;
-    float GetLogisticsFactor() const;
-    float GetSorceryFactor() const;
+    // The factors that end in 1 + x or 1 - x are double. Visual C++ 6.0 left the
+    // sum unrounded in an x87 register even when the function returned float.
+    // Rounded to float, 1000 experience with basic Learning would give 1049
+    // instead of 1050.
+    double GetLogisticsFactor() const;
+    double GetSorceryFactor() const;
     i32 GetMobility(bool sea_movement) const;
     i32 GetMobility() const;
     i16 get_primary_skill_total() const;
@@ -458,10 +470,10 @@ public:
                        bool show_cap_window = true);
     void GiveResource(i32 whichRes, i32 howMuch);
     i32 GetVisibility() const;
-    float GetMagicResistanceFactor() const;
+    double GetMagicResistanceFactor() const;
     float GetArcheryFactor() const;
     float GetEagleEyeChance() const;
-    float GetExperienceBonusFactor() const;
+    double GetExperienceBonusFactor() const;
     i32 GetMysticismBonus() const;
     TAdventureObjectType get_special_terrain() const;
     i32 get_combat_speed_bonus() const;
@@ -477,11 +489,11 @@ public:
     i32 GetNthSS(i32 iWhich);
 
     inline town* GetOccupiedTown();
-    float GetSurrenderCostFactor() const;
+    double GetSurrenderCostFactor() const;
     float GetOffenseFactor() const;
-    float GetDefenseFactor() const;
-    float GetIntelligenceFactor() const;
-    float GetFirstAidFactor() const;
+    double GetDefenseFactor() const;
+    double GetIntelligenceFactor() const;
+    double GetFirstAidFactor() const;
 
     void AdjustPrimarySkill(i32 skill, i32 amount);
 
@@ -738,6 +750,45 @@ inline bool hero::SpellIsAvailable(i32 spell) const
 {
     return available_spells[spell];
 }
+
+// A hero in CTradeRequestMsg and CHeroUpdateMsg. The original sends the whole
+// object, 1170 bytes. A current std::string is larger than the 16 bytes of
+// Visual C++ 6.0's, so the record keeps those 16 bytes and leaves them zero.
+// The original reads that as an empty string. The receiver keeps its own copy
+// of the biography, which came with the map.
+//
+//   +------+----+--------+-----------+--------+
+//   | head | id | middle | biography |  tail  |
+//   +------+----+--------+-----------+--------+
+#ifdef _CPPLIB_VER
+struct THeroRecord {
+    enum { BIOGRAPHY_SIZE = 16 };
+    u8 m_head[offsetof(hero, id)];
+    THeroID id;
+    u8 m_middle[offsetof(hero, m_biography) - offsetof(hero, id) - sizeof(THeroID)];
+    u8 m_biography[BIOGRAPHY_SIZE];
+    u8 m_tail[sizeof(hero) - offsetof(hero, m_biography) - sizeof(std::string)];
+
+    THeroRecord& operator=(const hero& source)
+    {
+        const u8* bytes = reinterpret_cast<const u8*>(&source);
+        memcpy(this, bytes, offsetof(hero, m_biography));
+        memset(m_biography, 0, sizeof(m_biography));
+        memcpy(m_tail, bytes + sizeof(hero) - sizeof(m_tail), sizeof(m_tail));
+        return *this;
+    }
+};
+
+inline hero& hero::operator=(const THeroRecord& record)
+{
+    u8* bytes = reinterpret_cast<u8*>(this);
+    memcpy(bytes, &record, offsetof(hero, m_biography));
+    memcpy(bytes + sizeof(hero) - sizeof(record.m_tail), record.m_tail, sizeof(record.m_tail));
+    return *this;
+}
+#else
+typedef hero THeroRecord;
+#endif
 
 #pragma pack(pop)
 

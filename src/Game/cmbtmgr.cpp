@@ -928,7 +928,7 @@ void combatManager::FreeIcons()
         }
     }
 
-    for (TObstacle* obstacle = Obstacles.begin();
+    for (std::vector<TObstacle>::iterator obstacle = Obstacles.begin();
             obstacle != Obstacles.end(); ++obstacle) {
         if (obstacle->sprite)
             ResourceManager::Dispose(obstacle->sprite);
@@ -3594,7 +3594,7 @@ void combatManager::CalculateGainedExperience(i32 side, i32* experience_gained)
         total += 500;
     if (Heroes[side])
         total = static_cast<i32>(
-            total * Heroes[side]->GetExperienceBonusFactor());
+            static_cast<float>(total) * Heroes[side]->GetExperienceBonusFactor());
     *experience_gained = total;
 }
 

@@ -259,7 +259,7 @@ TRecruitWindow::TRecruitWindow(i32 x2, i32 y2, i32 altResource,
                              recruit_info->MonType1, 0);
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -269,7 +269,7 @@ TRecruitWindow::TRecruitWindow(i32 x2, i32 y2, i32 altResource,
 
 TRecruitWindow::~TRecruitWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -1005,7 +1005,7 @@ TRecruitQuickWindow::TRecruitQuickWindow(i32 x2, i32 y2)
 
 TRecruitQuickWindow::~TRecruitQuickWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

@@ -203,7 +203,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, i32 campaignSet)
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -227,7 +227,7 @@ TCampaignWindow::~TCampaignWindow()
     }
 
     g_campaignWindow = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

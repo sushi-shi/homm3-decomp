@@ -11,6 +11,8 @@
 #include <ctype.h>
 #include <string.h>
 #include <algorithm>
+#include <istream>
+#include <ostream>
 
 #include "mapformat.h"
 #include "artifact.h"

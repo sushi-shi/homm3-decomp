@@ -48,7 +48,7 @@ void AI_trade_resources(i32 playerId, const i32* costs, i32 number);
 
 i32 AI_resource_cost(i32 player_id, const i32 resources[]);
 i32 AI_resource_cost(const playerData* player, const i32 resources[]);
-float value_of_experience(const hero* current_hero, const armyGroup& current_army);
+double value_of_experience(const hero* current_hero, const armyGroup& current_army);
 void AI_set_hero_bonuses(hero* our_hero);
 i32 AI_get_spell_value(const hero* our_hero, SpellID spell);
 TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,

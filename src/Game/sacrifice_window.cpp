@@ -235,7 +235,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, i32 cur_player)
     can_sacrifice_creatures = townType > eTownTower;
     total_experience = 0;
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -811,7 +811,7 @@ void type_sacrifice_window::update_creature_offering(
         creature.m_experienceText->set_visible(false);
     } else {
         i32 total_hits = static_cast<i32>(
-            (creature.m_amount * sacrifice_value(creatureType))
+            static_cast<float>(creature.m_amount * sacrifice_value(creatureType))
             * current_hero->GetExperienceBonusFactor());
         std::string result;
 
@@ -1328,10 +1328,10 @@ void type_sacrifice_window::set_creature_sacrifice(i32 slot, i32 new_amount)
     // Round each stack's old and new awards down separately, so
     // changing the amount in small steps gives the same total.
     i32 oldExperience = static_cast<i32>(
-        (creature_offerings[slot].m_amount * old_value)
+        static_cast<float>(creature_offerings[slot].m_amount * old_value)
         * current_hero->GetExperienceBonusFactor());
     i32 newExperience = static_cast<i32>(
-        (new_amount * old_value) * current_hero->GetExperienceBonusFactor());
+        static_cast<float>(new_amount * old_value) * current_hero->GetExperienceBonusFactor());
     total_experience += newExperience - oldExperience;
 
     creature_offerings[slot].m_amount = new_amount;

@@ -1751,7 +1751,7 @@ TOverviewWindow::TOverviewWindow()
         748, 563, 48, 32, DIALOG_RETURN_CLOSE, "OvButn1.def",
         3, 4, true, KEYCODE_ENTER));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -1814,7 +1814,7 @@ TOverviewWindow::TOverviewWindow()
 
 TOverviewWindow::~TOverviewWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }

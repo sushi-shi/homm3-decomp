@@ -1227,7 +1227,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
             ShowMassSpell(ArmyEffected, traits->m_effect, false);
 
-            for (TObstacle* it = Obstacles.begin();
+            for (std::vector<TObstacle>::iterator it = Obstacles.begin();
                  it != Obstacles.end(); ++it) {
                 TObstacle& obstacle = *it;
                 if (obstacle.sprite
@@ -3878,7 +3878,7 @@ extern const u8 g_waveColumnOffsets[51] = {
 // resistance. A reflected spell bypasses the friendly and hostile
 // targeting rules. An aura reduces the chance of neutral or harmful
 // magic by one fifth.
-float combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
+double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
                                          const army* target_army,
                                          bool redirected,
                                          bool first_target,
@@ -4033,8 +4033,8 @@ float combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
     }
 
     if (karma <= 0 && target_army->is_in_aura())
-        return get_spell_work_chance(spellId, target_army_type,
-                                     casting_hero, targetHero)
+        return static_cast<double>(get_spell_work_chance(spellId, target_army_type,
+                                                         casting_hero, targetHero))
             * 0.8f;
     return get_spell_work_chance(spellId, target_army_type,
                                  casting_hero, targetHero);

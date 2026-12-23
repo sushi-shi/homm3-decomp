@@ -1479,7 +1479,7 @@ void combatManager::ComputeMaxExtent()
     }
 
     if (Obstacles.size() > 0) {
-        for (TObstacle* obstacle = Obstacles.begin();
+        for (std::vector<TObstacle>::iterator obstacle = Obstacles.begin();
              obstacle != Obstacles.end(); obstacle++) {
             CSprite* sprite = obstacle->sprite;
             if (sprite && sprite->GetNumFrames() > 1) {

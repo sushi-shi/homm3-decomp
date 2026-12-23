@@ -98,7 +98,7 @@ type_combat_sub_window::type_combat_sub_window(
     b->set_hotkey(KEYCODE_SPACE);
     Widgets.push_back(b);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
     }
@@ -186,7 +186,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     m_logScrollDownButton->set_disabled_frame(SLIDER_INCREASE_PRESSED);
     new_widgets.push_back(m_logScrollDownButton);
 
-    for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         Widgets.push_back(*it);
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -240,7 +240,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
         gCombatWindowHelp[COMBAT_HELP_END_PLACEMENT].RightClick, true);
     new_widgets.push_back(new_widget);
 
-    for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         widget* w = *it;
         if (w) {
             Widgets.push_back(w);

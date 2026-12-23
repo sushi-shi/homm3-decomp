@@ -41,8 +41,8 @@ static swapManager* g_swapManager = NULL;
 // CTradeRequestMsg.
 class CHeroUpdateMsg : public CNetMsg {
 public:
-    hero m_leftHero;
-    hero m_rightHero;
+    THeroRecord m_leftHero;
+    THeroRecord m_rightHero;
 
     CHeroUpdateMsg(hero* left, hero* right)
         : CNetMsg(RS_HERO_UPDATE, sizeof(CHeroUpdateMsg))

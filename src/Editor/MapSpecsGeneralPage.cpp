@@ -191,7 +191,7 @@ void TMapSpecsGeneralPage::OnOK()
         CString text;
         _m_heroLevelEdit.GetWindowText(text);
         sscanf(text, "%d", &level);
-        _m_newMap.setMaxHeroLevel(clamp(1, level, i32(s_kMaxHeroLevel)));
+        _m_newMap.setMaxHeroLevel(::clamp(1, level, i32(s_kMaxHeroLevel)));
     } else {
         _m_newMap.setMaxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT);
     }
@@ -231,7 +231,7 @@ void TMapSpecsGeneralPage::OnKillFocusHeroLevelEdit()
     _m_heroLevelEdit.GetWindowText(text);
     sscanf(text, "%d", &level);
     if (level < 1 || level > s_kMaxHeroLevel) {
-        level = clamp(1, level, i32(s_kMaxHeroLevel));
+        level = ::clamp(1, level, i32(s_kMaxHeroLevel));
         text.Format("%d", level);
         _m_heroLevelEdit.SetWindowText(text);
     }

@@ -994,8 +994,10 @@ void hero::initialize(THeroID index)
     if (akHeroTraits[index].m_startingSpell != eSpellNone)
         AddSpell(akHeroTraits[index].m_startingSpell);
 
-    aggression = akHeroClassTraits[hero_class].m_aggression * Random(75, 100)
-                 / Random(100, 125);
+    // Two statements fix the order of the draws and round the product to float
+    // before the second one, as the original does.
+    float lowered = akHeroClassTraits[hero_class].m_aggression * Random(75, 100);
+    aggression = lowered / Random(100, 125);
 
     equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
@@ -3597,7 +3599,7 @@ THeroScreenWindow::THeroScreenWindow()
         539, 483, 54, 32, TACTICS_ID, "hsbtns8.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_B));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -3615,7 +3617,7 @@ THeroScreenWindow::~THeroScreenWindow()
     }
 
     giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -4659,7 +4661,7 @@ float hero::GetOffenseFactor() const
     return factor;
 }
 
-float hero::GetDefenseFactor() const
+double hero::GetDefenseFactor() const
 {
     static const float defense_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4671,7 +4673,7 @@ float hero::GetDefenseFactor() const
     }
     if (factor > 1.0f)
         factor = 1.0f;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
 i32 hero::GetEstatesBonus() const
@@ -4711,7 +4713,7 @@ float hero::GetEagleEyeChance() const
     return factor;
 }
 
-float hero::GetSurrenderCostFactor() const
+double hero::GetSurrenderCostFactor() const
 {
     static const float SSDiplomacyFactor[kNumMasteries + 1] =
         { 0.0f, 0.2f, 0.4f, 0.6f };
@@ -4731,10 +4733,10 @@ float hero::GetSurrenderCostFactor() const
         factor = factor + discountPerArtifact;
     if (factor > maxDiscount)
         factor = maxDiscount;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
-float hero::GetMagicResistanceFactor() const
+double hero::GetMagicResistanceFactor() const
 {
     static const float resistance_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.2f };
@@ -4752,10 +4754,10 @@ float hero::GetMagicResistanceFactor() const
         factor = factor + 0.15f;
     if (factor > 1.0f)
         factor = 1.0f;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
-float hero::GetExperienceBonusFactor() const
+double hero::GetExperienceBonusFactor() const
 {
     static const float learning_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4765,10 +4767,10 @@ float hero::GetExperienceBonusFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLearning)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetLogisticsFactor() const
+double hero::GetLogisticsFactor() const
 {
     static const float logistics_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
@@ -4778,7 +4780,7 @@ float hero::GetLogisticsFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLogistics)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
 i32 hero::GetNavigationFactor() const
@@ -4792,7 +4794,7 @@ i32 hero::GetNavigationFactor() const
     return movement;
 }
 
-float hero::GetSorceryFactor() const
+double hero::GetSorceryFactor() const
 {
     static const float sorcery_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4802,10 +4804,10 @@ float hero::GetSorceryFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetIntelligenceFactor() const
+double hero::GetIntelligenceFactor() const
 {
     static const float intelligence_factor[kNumMasteries + 1] =
         { 0.0f, 0.25f, 0.5f, 1.0f };
@@ -4815,10 +4817,10 @@ float hero::GetIntelligenceFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillIntelligence)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetFirstAidFactor() const
+double hero::GetFirstAidFactor() const
 {
     static const float firstaid_factor[kNumMasteries + 1] =
         { 0.0f, 1.0f, 2.0f, 3.0f };
@@ -4828,7 +4830,7 @@ float hero::GetFirstAidFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillFirstAid)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
 i32 hero::GetMobility(bool sea_movement) const
@@ -5077,7 +5079,7 @@ boat* hero::find_summonable_boat() const
 
     i32 distance;
     i32 closestDistance = 0;
-    for (boat* candidate = gpGame->boatPool.begin();
+    for (std::vector<boat>::iterator candidate = gpGame->boatPool.begin();
          candidate != gpGame->boatPool.end(); candidate++) {
         if (candidate->allocated && !candidate->occupied
             && (candidate->playerOwner == giCurPlayer
@@ -5085,7 +5087,7 @@ boat* hero::find_summonable_boat() const
             distance = abs(candidate->mapX - mapX) + abs(candidate->mapY - mapY);
             if (result && distance > closestDistance)
                 continue;
-            result = candidate;
+            result = &*candidate;
             closestDistance = distance;
         }
     }
