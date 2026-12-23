@@ -60,10 +60,13 @@
 +500 key Escape
 +2000 move 400 300
 # A battle with the monster south-west of the town: a creature's
-# information, then the computer fights it out to the results.
+# information, then the computer fights it out to the results. The monster
+# is a random one. A weak one flees and the game asks whether to pursue it;
+# the third click says yes, and without the question it only orders a move.
 +1000 move 237 370
 +1000 click 237 370
 +1500 click 237 370
++4000 click 358 350
 +8000 shot 33-battle
 +1000 move 722 280
 +1000 right-down 722 280

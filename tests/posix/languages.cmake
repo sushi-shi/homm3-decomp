@@ -57,6 +57,28 @@ function(run name presses)
   string(APPEND replay "${end}")
   file(WRITE "${directory}/input.replay" "${replay}")
   play("${directory}" "${directory}/input.replay")
+  fought(${name})
+endfunction()
+
+# fought(<run>): fail unless the script's clicks led through a battle. The
+# screen's last four rows are the frame of the resource bar on the map, also
+# below a dialog, and that of the control panel in a battle.
+function(fought run)
+  bottom(${run} 12-map map 9600)
+  foreach(shot 33-battle 34-creature 35-results)
+    bottom(${run} ${shot} rows 9600)
+    if(rows STREQUAL map)
+      message(FATAL_ERROR "${run}: ${shot} does not show a battle; the clicks of language-end.replay missed")
+    endif()
+  endforeach()
+  compare(${run} ${run} 33-battle differs 34-creature)
+  if(NOT differs)
+    message(FATAL_ERROR "${run}: 34-creature shows no creature's information")
+  endif()
+  compare(${run} ${run} 33-battle differs 35-results)
+  if(NOT differs)
+    message(FATAL_ERROR "${run}: 35-results shows no results")
+  endif()
 endfunction()
 
 # restart(<name> <run>): start the game again on the player folder <run>
@@ -86,17 +108,27 @@ function(play directory replay)
   endif()
 endfunction()
 
+# The same screen of two runs, or another screen of the second.
 function(compare first second shot result)
+  set(other "${shot}")
+  if(ARGC GREATER 4)
+    set(other "${ARGV4}")
+  endif()
   execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
-    "${WORK}/${first}/shots/${shot}.bmp" "${WORK}/${second}/shots/${shot}.bmp"
+    "${WORK}/${first}/shots/${shot}.bmp" "${WORK}/${second}/shots/${other}.bmp"
     RESULT_VARIABLE differs)
   set(${result} ${differs} PARENT_SCOPE)
 endfunction()
 
 # The status line and the date: the 46 rows at the bottom of the screen,
 # the first rows of the bottom-up 800 by 600 BMP after its 54-byte header.
+# Or as many bytes of them as given.
 function(bottom run shot result)
-  file(READ "${WORK}/${run}/shots/${shot}.bmp" rows OFFSET 54 LIMIT 110400 HEX)
+  set(bytes 110400)
+  if(ARGC GREATER 3)
+    set(bytes ${ARGV3})
+  endif()
+  file(READ "${WORK}/${run}/shots/${shot}.bmp" rows OFFSET 54 LIMIT ${bytes} HEX)
   set(${result} "${rows}" PARENT_SCOPE)
 endfunction()
 
