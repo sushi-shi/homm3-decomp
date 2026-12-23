@@ -408,7 +408,9 @@ void idle()
     // The menus stand on a clip that never ends. Between two of its
     // pictures the screen holds the last one, with the buttons. The first
     // picture of a clip waits in memory for the second.
-    if (clip && clipShown && window && !VideoNeedsUpdate()) {
+    if (clip && !clipShown)
+        g_shown = false;
+    else if (clip && window && !VideoNeedsUpdate()) {
         g_shown = false;
         compare(("clip: " + className(*window)).c_str(), heroWindowManager::ScreenLimits,
                 playersScreen(), gamesBuffer(), true);
