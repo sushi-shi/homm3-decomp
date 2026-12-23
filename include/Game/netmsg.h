@@ -862,6 +862,9 @@ SIZE(CCombatTypeMsg, 0x18);
 
 // A trade request sends a copy of both heroes. The two records
 // follow the header in left-to-right order.
+// Retail bug: a hero holds its custom biography as a std::string, so the
+// message carries an address in the sender's memory. The receiver copies the
+// text from that address (HandleTradeRequestMsg) and can crash.
 class CTradeRequestMsg : public CNetMsg {
 public:
     hero m_left;
