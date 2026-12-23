@@ -144,8 +144,8 @@ DATA(0x006701a8) char* combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
 DATA(0x00695014) int combatMusic;
 // CheckGetAIMove caches the displayed surrender price here. Defined with a
 // zero: retail lays it out behind command.obj's walk-ordered .bss
-// (docs/vc6/data-layout.md). No surviving symbol supplies a spelling.
-DATA(0x00695030) long g_surrenderCost = 0;
+// (docs/vc6/data-layout.md). Heroes II supplies the name.
+DATA(0x00695030) long giSurrenderCost = 0;
 
 // Heal a wounded stack or defend if there is none. First Aid gives
 // the player the choice of target when there is one.
@@ -783,12 +783,12 @@ int combatManager::ProcessCombatMsg(message& msg)
             case TCombatWindow::COMBAT_SURRENDER_ID:
                 if (DoSurrender() == 1) {
                     if (gpGame->player[iPlayer[currControl]].resources[GOLD]
-                            < g_surrenderCost) {
+                            < giSurrenderCost) {
                         NormalDialog((*GameText)[GENERAL_TEXT_COMBAT_NOT_ENOUGH_GOLD],
                                      NORMAL_DIALOG_DEFAULT);
                     } else {
                         giNextAction = COMBAT_ACTION_SURRENDER;
-                        giNextActionExtra = g_surrenderCost;
+                        giNextActionExtra = giSurrenderCost;
                     }
                 }
                 ResetMouse();
@@ -1783,9 +1783,9 @@ MAC_ADDRESS(0x085c98, 0xd4)
 DC_LOC(2800, 9)
 int combatManager::DoSurrender()
 {
-    g_surrenderCost = get_surrender_cost();
+    giSurrenderCost = get_surrender_cost();
     sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
-            Heroes[1 - currControl]->name, g_surrenderCost);
+            Heroes[1 - currControl]->name, giSurrenderCost);
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
@@ -1983,22 +1983,22 @@ void combatManager::CheckGetAIMove()
                 }
             }
 
-            g_surrenderCost = get_surrender_cost();
+            giSurrenderCost = get_surrender_cost();
             if ((!combatTown || currControl == COMBAT_ATTACKER)
                     && gpGame->player[iPlayer[currControl]].resources[GOLD]
-                        >= g_surrenderCost + DEFAULT_HERO_GOLD_COST
-                    && combatValue > g_surrenderCost + DEFAULT_HERO_GOLD_COST) {
+                        >= giSurrenderCost + DEFAULT_HERO_GOLD_COST
+                    && combatValue > giSurrenderCost + DEFAULT_HERO_GOLD_COST) {
                 std::string msg;
                 if (isHuman) {
                     msg = format_string((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
                                         Heroes[currControl]->name,
-                                        g_surrenderCost);
+                                        giSurrenderCost);
                     NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO,
-                                 DIALOG_CENTER, DIALOG_CENTER, GOLD, g_surrenderCost);
+                                 DIALOG_CENTER, DIALOG_CENTER, GOLD, giSurrenderCost);
                     if (gpWindowManager->dialogReturn
                             == DIALOG_RETURN_ACCEPT) {
                         giNextAction = COMBAT_ACTION_SURRENDER;
-                        giNextActionExtra = g_surrenderCost;
+                        giNextActionExtra = giSurrenderCost;
                         return;
                     }
                 }
@@ -2030,6 +2030,8 @@ void combatManager::GetControl()
 
     CheckChangeSelector();
 
+    // Retail bug: the last test compares the defender's player number with 0,
+    // so a computer attacker is treated specially only against player 0.
     if (!gbRemoteOn
             || iPlayer[COMBAT_ATTACKER] == NO_PLAYER || iPlayer[COMBAT_DEFENDER] == NO_PLAYER
             || !gpGame->IsHuman(iPlayer[COMBAT_DEFENDER])

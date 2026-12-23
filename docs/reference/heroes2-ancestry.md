@@ -65,6 +65,11 @@ each Heroes II field does.
   all 26 that pair in `townManager` are in order.
 - **Tables are identical.** The 256-byte table that shapes the edge of the unexplored area is the
   same byte for byte. It is already in Heroes I.
+- **Hidden names fit.** VC6 places uninitialized variables by a hash of their names, so the
+  shipped program shows which names are possible. Fourteen Heroes II names could be tested this way
+  after being matched by use, and all fourteen fall in the right place. In the marketplace alone nine
+  do, five of them in one unbroken order with their neighbours. See
+  [the names taken from Heroes II](#names-in-our-source-that-come-from-heroes-ii).
 - **Misspellings survive.** Both games call a table `fTradingPostEfficency`.
 - **Mistakes survive.** See [the shared bugs](#shared-bugs).
 
@@ -328,11 +333,22 @@ The lightning code, the rumour function and the skill tables were not found in H
 - **Shared libraries.** The C runtime, DirectDraw, DirectPlay, Miles and Smacker appear in both. They are not New World Computing's code and are not
   counted.
 
-## Names in our source that follow Heroes II
+## Names in our source that come from Heroes II
 
-These were chosen by the Heroes III reconstruction with Heroes II as a guide, so they are not evidence and are not counted:
-the message ids, modifiers and dispatch results in `message.h`, the dialog kinds in `EMBType`, `BUTTON_REPEAT_DELAY_TICKS`, the CD check results in
-`misc.h`, and `g_cdRomErr`.
+Where Heroes III has no original name of its own, the source uses the original name from Heroes II's
+symbols for the same item: 44 so far, such as `leftResource` and `rightResource` in the
+marketplace, `gpHVHero` on the hero screen and `giCloudType` for the fog table.
+[original-names-heroes2.tsv](original-names-heroes2.tsv) lists each with its support:
+
+- 14 are uninitialized variables whose name also fits their place in the shipped program;
+- 6 are variables nothing uses. Five are left from the chat line of Heroes II's new-game
+  screen, and one from its market;
+- 3 hold the same initial value or table, such as the first random seed `0x08156a03`;
+- 21 rest on the same use alone. The shipped program cannot confirm those spellings.
+
+These other names follow the Heroes II *reconstruction*, so they are not evidence and are not counted: the message
+ids, modifiers and dispatch results in `message.h`, the dialog kinds in `EMBType`,
+`BUTTON_REPEAT_DELAY_TICKS`, and the CD check results in `misc.h`.
 
 ## Not settled
 

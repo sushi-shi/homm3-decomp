@@ -72,7 +72,7 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | `leftCell` | Never read | Complete | Lists the first visible hex of each battlefield row, starting with 1, 18 and 35. |
-| `g_combatSeed` | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
+| `giSeed` | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
 | `g_combatUnreadTime` | Never read | Complete | Reserves a word between the grass and sand masks. No use of its contents is known. |
 | `g_combatUnreadZero` | Never read | Complete | Keeps a zero word after the sand mask. No use is known. |
 | `SetupCombat` | Never read | SoD 3.1 | Saves each side's hero in sideHero but does not use this copy. |

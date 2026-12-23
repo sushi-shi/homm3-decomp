@@ -20,7 +20,7 @@
 #include "wingraph.h"
 
 // The outermost dialog disables the menus until the last dialog closes.
-DATA(0x006aad20) int g_dialogNestCount = 0;
+DATA(0x006aad20) int iDialogNestCount = 0;
 
 // ScreenLimits includes the last pixel. NullLimits starts empty so the
 // combat renderer can expand it to cover just the changed pixels.
@@ -187,6 +187,8 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
         at = at->prevWindow;
 
     if (!at) {
+        // Retail bug: inserting before the head leaves the old head's
+        // previous link unchanged. A backward walk misses the new window.
         newWindow->nextWindow = headWindow;
         newWindow->prevWindow = NULL;
         headWindow = newWindow;
@@ -256,7 +258,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
 {
     int endFlag;
 
-    if (g_dialogNestCount++ == 0)
+    if (iDialogNestCount++ == 0)
         SetNoDialogMenus(0);
     try {
         gbInDialog = 1;
@@ -319,11 +321,11 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
         }
         gbInDialog = 0;
     } catch (...) {
-        if (--g_dialogNestCount == 0)
+        if (--iDialogNestCount == 0)
             SetNoDialogMenus(1);
         throw;
     }
-    if (--g_dialogNestCount == 0)
+    if (--iDialogNestCount == 0)
         SetNoDialogMenus(1);
     return 0;
 }
@@ -342,7 +344,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
 {
     int endFlag;
 
-    if (g_dialogNestCount++ == 0)
+    if (iDialogNestCount++ == 0)
         SetNoDialogMenus(0);
     try {
         gbInDialog = 1;
@@ -412,11 +414,11 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
         }
         gbInDialog = 0;
     } catch (...) {
-        if (--g_dialogNestCount == 0)
+        if (--iDialogNestCount == 0)
             SetNoDialogMenus(1);
         throw;
     }
-    if (--g_dialogNestCount == 0)
+    if (--iDialogNestCount == 0)
         SetNoDialogMenus(1);
     return 0;
 }

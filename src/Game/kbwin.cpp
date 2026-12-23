@@ -30,7 +30,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
     WPARAM wParam, LPARAM lParam);
 static void SetMenus(HMENU menu, int enabled);
 // SoD 0x59a760 has no incremental jump for this file-local callback.
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
+static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam,
     LPARAM messageData);
 
 VA(0x004f7a30, 0x1CF)
@@ -88,7 +88,7 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
         cls.hCursor = NULL;
         cls.hIcon = LoadIconA(hInst, MAKEINTRESOURCEA(0x73));
         cls.lpszMenuName = NULL;
-        cls.lpszClassName = g_windowClassName;
+        cls.lpszClassName = szAppName;
         cls.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
         cls.hInstance = hInst;
         cls.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
@@ -102,15 +102,15 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     // append the version and build time to the title.
     // English SoD 3.1 at 0x4f85a4 skips this step.
 #ifdef _DEBUG
-    strcat(g_windowTitle, "  ");
+    strcat(szTitle, "  ");
     {
         char path[352];
         GetModuleFileNameA(NULL, path, sizeof(path) - 1);
         TFileVersionInfo versionInfo(path);
         std::string version;
         if (versionInfo.GetProductVersion(&version))
-            strcat(g_windowTitle, version.c_str());
-        strcat(g_windowTitle, " " __DATE__ " " __TIME__);
+            strcat(szTitle, version.c_str());
+        strcat(szTitle, " " __DATE__ " " __TIME__);
     }
 #endif
     DWORD windowStyle;
@@ -128,7 +128,7 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     rectWind.right = SCREEN_WIDTH;
     rectWind.bottom = SCREEN_HEIGHT;
     AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
-    hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
+    hwndApp = CreateWindowExA(windowExStyle, szAppName, szTitle, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
         rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
         NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInst, NULL);
@@ -304,7 +304,7 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
             DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), hwnd,
-                (DLGPROC)appAbout, 0);
+                (DLGPROC)AppAbout, 0);
             gpMouseManager->ShowSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
@@ -328,7 +328,7 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 }
 
 VA(0x004f8140, 0x37)
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM messageData)
+static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM messageData)
 {
     int command;
     // Dead in retail (never read; SoD 3.1 /Od 0x59a799, unconfirmed in Complete):
@@ -355,7 +355,7 @@ static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LP
 // Dead in retail (never called; SoD 3.1 /Od 0x59a800, unconfirmed in Complete):
 // this menu hook has an empty body.
 //
-// SoD places it between appAbout and KBChangeMenu. Dreamcast has
+// SoD places it between AppAbout and KBChangeMenu. Dreamcast has
 // no About callback.
 DC_ADDRESS(0x0e8018, 0x4)
 OD_ADDRESS(0x59a800, 0x10)
@@ -429,14 +429,14 @@ static void SetMenus(HMENU menu, int enabled)
                 matchedIndex = 0;
                 for (statusIndex = 0; statusIndex < KBWIN_MENU_ENTRY_COUNT;
                      statusIndex++) {
-                    if (g_menuEnableStatus[statusIndex].m_command == commandId) {
+                    if (gsMenuEnableStatus[statusIndex].m_command == commandId) {
                         matchedIndex = statusIndex;
                     }
                 }
                 if (gbInSetupDialog)
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_setupEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_setupEnabled;
                 else
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_normalEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_normalEnabled;
             }
         }
         if (changeItem != 0) {
@@ -515,14 +515,14 @@ bool bWasInactive = false;
 
 // The class and the single-instance event share a name.
 DATA(0x0067f820)
-char g_windowClassName[] = "Heroes III";
+char szAppName[] = "Heroes III";
 
 // The title has room for the version and build time in a debug build.
 //
 // Evidence: The menu table follows the title by 260 bytes in both images.
 // The class occupies 12 bytes in Complete and 20 in Chinese SoD.
 DATA(0x0067f82c)
-char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
+char szTitle[MAX_PATH] = "Heroes of Might and Magic III";
 
 DATA(0x0069960c)
 HANDLE gEventHandle = NULL;
@@ -563,7 +563,7 @@ int gbNoDialogMenusOn = 0;
 // Unknown commands use the first row. The Chinese table retains
 // the Help entry even though its menu omits the command.
 DATA(0x0067f930)
-SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
+SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
     { 0, 0, 0 },
     { KBWIN_MENU_FULLSCREEN, 1, 1 },
     { KBWIN_MENU_HELP, 1, 1 },

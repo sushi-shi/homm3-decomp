@@ -53,7 +53,7 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | `WinMain` | Never read | SoD 3.1 | Requests a timer and saves its return code without checking it. |
 | `AppInit` | Debug only | SoD 3.1 | Adds the version and build time to the window title. |
 | `AppWndProc` | Never read | SoD 3.1 | Extracts the activation code from WM_ACTIVATE alongside the minimized flag. Only the latter is needed here. |
-| `appAbout` | Never read | SoD 3.1 | Extracts the sender and notification code from WM_COMMAND. The About dialog needs only the command ID. |
+| `AppAbout` | Never read | SoD 3.1 | Extracts the sender and notification code from WM_COMMAND. The About dialog needs only the command ID. |
 | `UpdateDfltMenu` | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
 | `insideProcessMessage` | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
 | `lLastCycleColorsTickCount` | Unused | Complete | Leaves a color cycling timestamp at zero. |

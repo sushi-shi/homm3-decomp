@@ -48,13 +48,12 @@ also cover workarounds that have since been removed.
 | [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2810) | Comparisons with `false`, `NULL` and `0` and a `const` local supply the inline cost of the release checks they replaced. Their spelling is not recovered. |
 | [`MainMenuHandler`](../../src/Game/mainmenu.cpp#L126) | The `hoverRef` reference lets the CD messages share a stack slot. The Chinese build compares the ID directly. |
 | [`TCSLock::TCSLock`](../../src/Game/mousemgr.cpp#L86) | An inferred assert keeps the constructor a call in `CheckUpdate`. A gap in the Dreamcast line table does not prove the check. |
-| [`New game globals`](../../src/Game/newgame.cpp#L30) | Five placeholder names place unread words between the terrain masks. |
+| [`New game globals`](../../src/Game/newgame.cpp#L30) | `g_newGameUnreadType` is a placeholder that places an unread word between the Snow and Rough masks. The other four words have Heroes II's names. |
 | [`TSingleSelectionWindow constructor`](../../src/Game/singleselectionwindow.cpp#L2285) | Twenty direct `GetText` calls keep the addressing of the hero portrait load. The earlier game uses subscripts. |
 | [`spellbookwindow.cpp includes`](../../src/Game/spellbookwindow.cpp#L12) | Nothing in the file uses `netmsg.h`. Read after `game.h`, it restores the number of the static guard of `level_strings`. |
 | [`TSpellbookWindow::WindowHandler`](../../src/Game/spellbookwindow.cpp#L840) | Braces round the two rollover assignments let VC6 share the empty assignment's tail. The rest of the handler leaves single statements unbraced. |
 | [`spells.cpp includes`](../../src/Game/spells.cpp#L3) | `misc.h` stands with the shared utilities because that position orders the Magic Mirror calls in `combatManager::InitiateSpell` ([Magic Mirror call order](#magic-mirror-call-order-recovered-2026-12-18)). |
 | [`Town screen globals`](../../src/Game/townmgr.cpp#L873) | Four private names place two pairs of unread integers at the observed addresses in `.bss`. Their original names are unknown. |
-| [`Marketplace globals`](../../src/Game/tradpost.cpp#L1369) | `g_marketUnreadFlag` is a placeholder that places an unread word in its `.bss` bucket. |
 | [`VictoryConditionStruct::CheckForArtifactWin`](../../src/Game/victorylossconditions.cpp#L29) | Comparisons with `false` and braces round single statements expand `out_of_range` in `bitset::test`. The twin scan in the same file uses `!`. |
 
 ### Random map generator

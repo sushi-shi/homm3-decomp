@@ -137,8 +137,8 @@ In particular, writing a replay record and replaying one are separate paths. Loa
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| `g_newGameUnreadFlag` | Unused | Complete | Reserves a flag that stays set to 1 throughout setup. |
-| `g_newGameUnreadStatus` | Unused | Complete | Reserves five values. Their original purpose is unknown. |
+| `NGKPcursorFlashOn` | Unused | Complete | Left from the chat line of Heroes II's new-game screen. It stays set to 1. |
+| `NGKPcursorIndex` | Unused | Complete | The chat line's cursor position, text and background, and one value of unknown purpose. |
 | `initialize_new_game` | Never read | SoD 3.1 | Leaves a second counter at zero and counts computer-only slots without using that total. |
 | `SetupNetPlayerNames` | Never called | SoD 3.1 | Has an empty body. The selection window has already supplied the names. |
 | `GetVictoryConditionText` | Never read | SoD 3.1 | Constructs a point for the target town but passes the original coordinates to the lookup. |

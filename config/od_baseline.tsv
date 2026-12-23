@@ -6482,7 +6482,7 @@ kbwin	?Process1WindowsMessage@@YIXXZ	98.3871	98.3871	98.3871	0x0059a590	paired	t
 kbwin	?SetMenus@@YIXPAUHMENU__@@H@Z@kbwin	74.7253	74.7253	74.7253	0x0059a940	paired	tokens1:2360a3d90bd4
 kbwin	?SetNoDialogMenus@@YIXH@Z	100.0000	100.0000	100.0000	0x0059a8c0	paired	tokens1:3f9d5c948b6e
 kbwin	?UpdateDfltMenu@@YIXPAUHMENU__@@@Z	100.0000	100.0000	100.0000	0x0059a800	ambiguous	-
-kbwin	?appAbout@@YGHPAUHWND__@@IIJ@Z	-	0.0000	0.0000	-	unpaired	tokens1:fed7eb931865
+kbwin	?AppAbout@@YGHPAUHWND__@@IIJ@Z	-	0.0000	0.0000	-	unpaired	tokens1:fed7eb931865
 kbwin	_$E51@kbwin	100.0000	100.0000	100.0000	0x0059ab80	paired	-
 kbwin	_$E52@kbwin	100.0000	100.0000	100.0000	0x0059ab60	ambiguous	-
 kbwin	_WinMain@16	73.7500	73.7500	73.7500	0x00599bd0	paired	tokens1:12e4f51bc820

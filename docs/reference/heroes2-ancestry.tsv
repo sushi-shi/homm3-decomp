@@ -1,5 +1,5 @@
 kind	area	heroes3	heroes3_file	heroes3_address	heroes2	heroes2_file	heroes2_address	finding	confidence	in_heroes1	evidence
-function	engine	appAbout	src/Game/kbwin.cpp	0x004f8140	AppAbout	src/SOURCE/kbwin.cpp:295	0x0041c70e	carried over nearly unchanged	high	near-identical	Same two messages, unused sender window and notification code, PollSound, return 0
+function	engine	AppAbout	src/Game/kbwin.cpp	0x004f8140	AppAbout	src/SOURCE/kbwin.cpp:295	0x0041c70e	carried over nearly unchanged	high	near-identical	Same two messages, unused sender window and notification code, PollSound, return 0
 function	engine	baseManager::baseManager	src/Game/basemgr.cpp	0x0044d530	baseManager::baseManager	src/BASE/BASEMGR.cpp:5	0x004d2530	carried over nearly unchanged	high	near-identical	Same five assignments in order, priority -1, id -1, inactive, name "Unknown"
 function	engine	button::Deselect	src/Game/button.cpp:274	inline	button::Deselect	src/BASE/BUTTON.cpp:255	0x004ddd10	carried over nearly unchanged	high		Test and clear selected, Draw, update region, message, restore and zero saved mouse-button global
 function	engine	CanBuy	src/Game/castle.cpp	0x00461130	CanBuy	src/SOURCE/KB.cpp:1643	0x00499d21	carried over nearly unchanged	high	similar	Get cost, current player, compare every resource, return 0/1
@@ -974,7 +974,7 @@ class	types	town			town			carried over and extended	medium		class name native in
 class	types	townManager			townManager			carried over and extended	high		26 fields pair by offset order, type and use; 26 stand in the same order; 26 Heroes II member functions
 class	types	townObject			townObject			carried over and extended	high		6 fields pair by offset order, type and use; 6 stand in the same order; 3 Heroes II member functions
 class	types	widget			widget			carried over and extended	high		11 fields pair by offset order, type and use; 11 stand in the same order; 7 Heroes II member functions
-table	adventure map	g_cloudType (project name)	src/Game/advmgr.cpp	0x0065f694	giCloudType	src/SOURCE/X_GLOBAL.cpp	0x004fb7e0	carried over nearly unchanged	high		all 256 bytes identical
+table	adventure map	giCloudType	src/Game/advmgr.cpp	0x0065f694	giCloudType	src/SOURCE/X_GLOBAL.cpp	0x004fb7e0	carried over nearly unchanged	high		all 256 bytes identical
 global	globals	bSmackSound			bSmackSound		0x004ec040	carried over nearly unchanged	high		same native variable name; int bSmackSound
 global	globals	bGridWasShowing			bGridWasShowing		0x004ed25c	carried over nearly unchanged	high		same native variable name; int bGridWasShowing
 global	globals	overWin			overWin		0x004ed9e8	carried over nearly unchanged	high		same native variable name; class heroWindow *overWin
@@ -1352,3 +1352,45 @@ string	strings	SHOT%04d.PCX			same		0x51ef54	same text	high		in Dreamcast
 string	strings	soundManager			same		0x51f790	same text	high		in Complete, 1999 Windows build, Dreamcast
 string	strings	inputManager			same		0x51f9c0	same text	high		in Complete, 1999 Windows build, Dreamcast
 string	strings	Unable to initialize resources - possible disk problem.			same		0x51fb20	same text	high		in Complete, 1999 Windows build, Dreamcast
+global	globals	iLastScrollTime	src/Game/advmgr.cpp	0x00691674	iLastScrollTime		0x004f57b4	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	casWin	src/Game/castle.cpp	0x00694e60	casWin		0x00525040	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	castleSlotsBase	src/Game/castle.cpp	0x0066cf98	castleSlotsBase		0x004ef5e0	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	castleSlotsUse	src/Game/castle.cpp	0x00694e70	castleSlotsUse		0x00525048	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	giSeed	src/Game/cmbtmgr.cpp	0x0066d840	giSeed		0x004f8904	carried over nearly unchanged	high		named by Heroes II's symbols; same use and initial value
+global	globals	giSurrenderCost	src/Game/command.cpp	0x00695030	giSurrenderCost		0x005250ec	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	bMoveSoundMade	src/Game/cursor.cpp	0x006968e8	bMoveSoundMade		0x004ee020	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	giPixelsPerStep	src/Game/cursor.cpp	0x0063d6c8	giPixelsPerStep		0x004ee028	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	giStepDelay	src/Game/cursor.cpp	0x0063d6dc	giStepDelay		0x004ee040	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	gcGamePath	src/Game/game.cpp	0x0063e65c	gcGamePath		0x004fa918	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	gMinExpForLevel	src/Game/hero.cpp	0x00679c88	gMinExpForLevel		0x004f6cd0	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	gpHVHero	src/Game/hero.cpp	0x00698b20	gpHVHero		0x004f6c88	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	bForceCheckTimeEvent	src/Game/kb.cpp	0x00699584	bForceCheckTimeEvent		0x00515a00	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	iCDRomErr	src/Game/kb.cpp	0x0069957c	iCDRomErr		0x005157a8	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	pNormalDialogWindow	src/Game/kb.cpp	0x00699590	pNormalDialogWindow		0x00528960	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	gsMenuEnableStatus	src/Game/kbwin.cpp	0x0067f930	gsMenuEnableStatus		0x004fbb48	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	szAppName	src/Game/kbwin.cpp	0x0067f820	szAppName		0x004ef4c8	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	szTitle	src/Game/kbwin.cpp	0x0067f82c	szTitle		0x004ef4d8	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	iLastSeed	src/Game/misc.cpp	0x0067fb94	iLastSeed		0x0051dd08	carried over nearly unchanged	high		named by Heroes II's symbols; same use and initial value
+global	globals	NGKPBkg	src/Game/newgame.cpp	0x0069caa8	NGKPBkg		0x0053316c	carried over nearly unchanged	medium		named by Heroes II's symbols; unused here
+global	globals	NGKPcursorFlashOn	src/Game/newgame.cpp	0x00681718	NGKPcursorFlashOn		0x0051cd24	carried over nearly unchanged	medium		named by Heroes II's symbols; unused here
+global	globals	NGKPcursorIndex	src/Game/newgame.cpp	0x0069ca84	NGKPcursorIndex		0x0053315c	carried over nearly unchanged	medium		named by Heroes II's symbols; unused here
+global	globals	cNGKPCore	src/Game/newgame.cpp	0x0069ca9c	cNGKPCore		0x00533158	carried over nearly unchanged	medium		named by Heroes II's symbols; unused here
+global	globals	cNGKPDisplay	src/Game/newgame.cpp	0x0069cab0	cNGKPDisplay		0x00533150	carried over nearly unchanged	medium		named by Heroes II's symbols; unused here
+global	globals	bInTeleportGetDest	src/Game/spells.cpp	0x006a3cac	bInTeleportGetDest		0x004f00b8	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	bLeftDenominated	src/Game/tradpost.cpp	0x006aaa80	bLeftDenominated		0x00533194	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	bTradeMade	src/Game/tradpost.cpp	0x006aaaac	bTradeMade		0x00533180	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	iMaxUnitsToTrade	src/Game/tradpost.cpp	0x006aaa94	iMaxUnitsToTrade		0x005331a0	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	iTradeRatio	src/Game/tradpost.cpp	0x006aaac0	iTradeRatio		0x0053317c	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	leftResource	src/Game/tradpost.cpp	0x006aaa90	leftResource		0x00533178	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	maxUnitsToTrade	src/Game/tradpost.cpp	0x006aaad8	maxUnitsToTrade		0x005331a4	carried over nearly unchanged	medium		named by Heroes II's symbols; unused here
+global	globals	qtyToTrade	src/Game/tradpost.cpp	0x006aaab0	qtyToTrade		0x00533174	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	rightResource	src/Game/tradpost.cpp	0x006aaacc	rightResource		0x0053319c	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	tpX	src/Game/tradpost.cpp	0x006aaa9c	tpX		0x00533188	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	tpY	src/Game/tradpost.cpp	0x006aaaa0	tpY		0x0053318c	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	iVWXPixelOffset	src/Game/viewwrld.cpp	0x006aac18	iVWXPixelOffset		0x00525140	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	iVWYPixelOffset	src/Game/viewwrld.cpp	0x006aac1c	iVWYPixelOffset		0x00525118	carried over nearly unchanged	high		named by Heroes II's symbols; its .bss place in Complete fits
+global	globals	giMainVideoModeColorDepth	src/Game/wingraph.cpp	0x0068c870	giMainVideoModeColorDepth		0x004f96cc	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	giMainVideoModeHeight	src/Game/wingraph.cpp	0x0068c878	giMainVideoModeHeight		0x004f96d4	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	giMainVideoModeWidth	src/Game/wingraph.cpp	0x0068c874	giMainVideoModeWidth		0x004f96d0	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	lpClipper	src/Game/wingraph.cpp	0x006aacd0	lpClipper		0x004f16bc	carried over nearly unchanged	medium		named by Heroes II's symbols; same use
+global	globals	iDialogNestCount	src/Game/winmgr.cpp	0x006aad20	iDialogNestCount		0x0051ef3c	carried over nearly unchanged	medium		named by Heroes II's symbols; same use

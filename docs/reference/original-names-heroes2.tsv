@@ -1,0 +1,50 @@
+# Names in the Heroes III source that come from Heroes II (HEROES2W.EXE, Price of Loyalty 2.0, CodeView public symbols).
+# Heroes III's own native names always win; these apply only where Heroes III has none and the item is the same thing.
+# proof: bss = VC6 orders uninitialized variables by a hash of the name, and this one falls between its proven neighbours in
+#   Complete (docs/vc6/data-layout.md); value/table = same initial data; role = same use in a paired function, not checkable;
+#   unread = nothing uses the variable, placed by unit and hash alone. See heroes2-ancestry.md.
+retail_address	name	former_name	unit	heroes2_symbol	heroes2_address	proof	bucket
+0x0065f694	giCloudType	g_cloudType	advmgr	?giCloudType@@3PAEA	0x004fb7e0	table	
+0x00691674	iLastScrollTime	g_lastMapScrollTime	advmgr	?iLastScrollTime@@3HA	0x004f57b4	role	
+0x00694e60	casWin	g_buildMenuWindow	castle	?casWin@@3PAVheroWindow@@A	0x00525040	bss	161
+0x0066cf98	castleSlotsBase	g_hallBuildingIds	castle	?castleSlotsBase@@3PAEA	0x004ef5e0	role	
+0x00694e70	castleSlotsUse	g_hallMenuSlots	castle	?castleSlotsUse@@3PAEA	0x00525048	bss	310
+0x0066d840	giSeed	g_combatSeed	cmbtmgr	?giSeed@@3HA	0x004f8904	value	
+0x00695030	giSurrenderCost	g_surrenderCost	command	?giSurrenderCost@@3HA	0x005250ec	role	
+0x006968e8	bMoveSoundMade	g_unnamed6968e8	cursor	?bMoveSoundMade@@3HA	0x004ee020	role	
+0x0063d6c8	giPixelsPerStep	g_walkSpeedPixels	cursor	?giPixelsPerStep@@3PAHA	0x004ee028	role	
+0x0063d6dc	giStepDelay	g_scrollDelayValues	cursor	?giStepDelay@@3PAHA	0x004ee040	role	
+0x0063e65c	gcGamePath	g_gamesDirectoryPrefix	game	?gcGamePath@@3PADA	0x004fa918	role	
+0x00679c88	gMinExpForLevel	g_experienceForLevel	hero	?gMinExpForLevel@@3PAFA	0x004f6cd0	role	
+0x00698b20	gpHVHero	g_currentHero	hero	?gpHVHero@@3PAVhero@@A	0x004f6c88	role	
+0x00699584	bForceCheckTimeEvent	g_runStartEventsOnEntry	kb	?bForceCheckTimeEvent@@3HA	0x00515a00	role	
+0x0069957c	iCDRomErr	g_cdRomErr	kb	?iCDRomErr@@3HA	0x005157a8	role	
+0x00699590	pNormalDialogWindow	g_normalDialogWindow	kb	?pNormalDialogWindow@@3PAVheroWindow@@A	0x00528960	role	
+0x004f8140	AppAbout	appAbout	kbwin	?AppAbout@@YGHPAXIIJ@Z	0x0041c70e	role	
+0x0067f930	gsMenuEnableStatus	g_menuEnableStatus	kbwin	?gsMenuEnableStatus@@3PAUSMenuEnableStatus@@A	0x004fbb48	role	
+0x0067f820	szAppName	g_windowClassName	kbwin	?szAppName@@3PADA	0x004ef4c8	role	
+0x0067f82c	szTitle	g_windowTitle	kbwin	?szTitle@@3PADA	0x004ef4d8	role	
+0x0067fb94	iLastSeed	g_randomSeed	misc	?iLastSeed@@3HA	0x0051dd08	value	
+0x0069caa8	NGKPBkg	g_newGameUnreadMode	newgame	?NGKPBkg@@3PAVicon@@A	0x0053316c	unread	875
+0x00681718	NGKPcursorFlashOn	g_newGameUnreadFlag	newgame	?NGKPcursorFlashOn@@3HA	0x0051cd24	unread	
+0x0069ca84	NGKPcursorIndex	g_newGameUnreadStatus	newgame	?NGKPcursorIndex@@3HA	0x0053315c	unread	239
+0x0069ca9c	cNGKPCore	g_newGameUnreadIndex	newgame	?cNGKPCore@@3PADA	0x00533158	unread	689
+0x0069cab0	cNGKPDisplay	g_newGameUnreadTimer	newgame	?cNGKPDisplay@@3PADA	0x00533150	unread	972
+0x006a3cac	bInTeleportGetDest	g_teleportOriginPicked	spells	?bInTeleportGetDest@@3HA	0x004f00b8	bss	80
+0x006aaa80	bLeftDenominated	g_dealLeftDenom	tradpost	?bLeftDenominated@@3HA	0x00533194	bss	235
+0x006aaaac	bTradeMade	g_dealCompleted	tradpost	?bTradeMade@@3HA	0x00533180	bss	480
+0x006aaa94	iMaxUnitsToTrade	g_maxDealAmount	tradpost	?iMaxUnitsToTrade@@3HA	0x005331a0	bss	377
+0x006aaac0	iTradeRatio	g_priceRatio	tradpost	?iTradeRatio@@3HA	0x0053317c	bss	740
+0x006aaa90	leftResource	g_offeredSelection	tradpost	?leftResource@@3HA	0x00533178	bss	334
+0x006aaad8	maxUnitsToTrade	g_marketUnreadFlag	tradpost	?maxUnitsToTrade@@3HA	0x005331a4	unread	905
+0x006aaab0	qtyToTrade	g_selectedUnits	tradpost	?qtyToTrade@@3HA	0x00533174	bss	517
+0x006aaacc	rightResource	g_wantedSelection	tradpost	?rightResource@@3HA	0x0053319c	bss	792
+0x006aaa9c	tpX	g_tradeWindowOriginX	tradpost	?tpX@@3HA	0x00533188	bss	408
+0x006aaaa0	tpY	g_tradeWindowOriginY	tradpost	?tpY@@3HA	0x0053318c	bss	409
+0x006aac18	iVWXPixelOffset	g_viewWorldMapPosX	viewwrld	?iVWXPixelOffset@@3HA	0x00525140	bss	615
+0x006aac1c	iVWYPixelOffset	g_viewWorldMapPosY	viewwrld	?iVWYPixelOffset@@3HA	0x00525118	bss	696
+0x0068c870	giMainVideoModeColorDepth	g_desktopBitsPerPixel	wingraph	?giMainVideoModeColorDepth@@3HA	0x004f96cc	role	
+0x0068c878	giMainVideoModeHeight	g_desktopHeight	wingraph	?giMainVideoModeHeight@@3HA	0x004f96d4	role	
+0x0068c874	giMainVideoModeWidth	g_desktopWidth	wingraph	?giMainVideoModeWidth@@3HA	0x004f96d0	role	
+0x006aacd0	lpClipper	g_ddClipper	wingraph	?lpClipper@@3PAUIDirectDrawClipper@@A	0x004f16bc	role	
+0x006aad20	iDialogNestCount	g_dialogNestCount	winmgr	?iDialogNestCount@@3HA	0x0051ef3c	role	

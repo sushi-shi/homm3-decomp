@@ -30,11 +30,11 @@ DATA(0x0068c850) DDPIXELFORMAT PixelFormat = {
 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
 DATA(0x0068c870)
-static int g_desktopBitsPerPixel = SCREEN_BITS_PER_PIXEL;
+static int giMainVideoModeColorDepth = SCREEN_BITS_PER_PIXEL;
 DATA(0x0068c874)
-static int g_desktopWidth = SCREEN_WIDTH;
+static int giMainVideoModeWidth = SCREEN_WIDTH;
 DATA(0x0068c878)
-static int g_desktopHeight = SCREEN_HEIGHT;
+static int giMainVideoModeHeight = SCREEN_HEIGHT;
 
 // Drawing and video playback share the front and back buffers.
 DATA(0x006aacb4) static int g_switchingDisplayMode = 0;
@@ -46,7 +46,7 @@ DATA(0x006aacc0) IDirectDrawSurface* lpBackBuffer = NULL;
 DATA(0x006aacc4) IDirectDrawSurface* MouseSurface = NULL;
 DATA(0x006aacc8) IDirectDrawSurface* SaveMouseSurface = NULL;
 DATA(0x006aaccc) IDirectDrawSurface* MouseWorkSurface = NULL;
-DATA(0x006aacd0) static IDirectDrawClipper* g_ddClipper = NULL;
+DATA(0x006aacd0) static IDirectDrawClipper* lpClipper = NULL;
 
 // InitWin and the window manager's screen bitmap both refer to the
 // locked back buffer. Refresh both addresses whenever it is locked again.
@@ -110,13 +110,13 @@ static void DDCreatePrimary()
     lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
 
     // Release the clipper from a previous windowed session.
-    if (g_ddClipper) {
+    if (lpClipper) {
         result = lpFrontBuffer->SetClipper(NULL);
         if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
+        lpClipper->Release();
+        lpClipper = NULL;
     }
 }
 
@@ -130,17 +130,17 @@ static void DDSetupClipper()
     if (!gConfig.wc.bFullScreen) {
         // In a window the primary is clipped to the game window, so
         // blits cannot draw over other applications.
-        result = lpDD->CreateClipper(0, &g_ddClipper, NULL);
+        result = lpDD->CreateClipper(0, &lpClipper, NULL);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
-        result = g_ddClipper->SetHWnd(0, hwndApp);
+        result = lpClipper->SetHWnd(0, hwndApp);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        result = lpFrontBuffer->SetClipper(lpClipper);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
@@ -358,8 +358,8 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         ScreenToClient(hwndApp, &origin);
         OffsetRect(&dst_rect, origin.x, origin.y);
 
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
+        lpClipper->Release();
+        lpClipper = NULL;
 
         gConfig.wc.bFullScreen = 1;
         SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
@@ -380,7 +380,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 
     // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        result = lpFrontBuffer->SetClipper(lpClipper);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
@@ -1244,7 +1244,7 @@ static void DDCleanUpWinGraphics()
         // released.
         result = lpDD->RestoreDisplayMode();
 
-        if (g_ddClipper) {
+        if (lpClipper) {
             if (lpFrontBuffer) {
                 result = lpFrontBuffer->SetClipper(NULL);
                 if (result != DD_OK
@@ -1252,8 +1252,8 @@ static void DDCleanUpWinGraphics()
                     DDSD(result,
                              DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
             }
-            result = g_ddClipper->Release();
-            g_ddClipper = NULL;
+            result = lpClipper->Release();
+            lpClipper = NULL;
         }
 
         if (lpFrontBuffer) {
@@ -1443,11 +1443,11 @@ bool GetDesktopInfo()
 {
     HDC desktopDC = GetDC(NULL);
     if (desktopDC) {
-        g_desktopBitsPerPixel = GetDeviceCaps(desktopDC, BITSPIXEL);
-        g_desktopWidth = GetDeviceCaps(desktopDC, HORZRES);
-        g_desktopHeight = GetDeviceCaps(desktopDC, VERTRES);
+        giMainVideoModeColorDepth = GetDeviceCaps(desktopDC, BITSPIXEL);
+        giMainVideoModeWidth = GetDeviceCaps(desktopDC, HORZRES);
+        giMainVideoModeHeight = GetDeviceCaps(desktopDC, VERTRES);
         ReleaseDC(NULL, desktopDC);
-        return g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL;
+        return giMainVideoModeColorDepth == SCREEN_BITS_PER_PIXEL;
     }
     return false;
 }
@@ -1458,7 +1458,7 @@ OD_ADDRESS(0x72e690, 0x15)
 DC_LOC(1857, 2)
 int GetDesktopWidth()
 {
-    return g_desktopWidth;
+    return giMainVideoModeWidth;
 }
 
 VA(0x006014d0, 0x6)
@@ -1467,7 +1467,7 @@ OD_ADDRESS(0x72e6b0, 0x15)
 DC_LOC(1870, 2)
 int GetDesktopHeight()
 {
-    return g_desktopHeight;
+    return giMainVideoModeHeight;
 }
 
 VA(0x006014e0, 0x5)
