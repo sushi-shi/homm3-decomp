@@ -22,6 +22,8 @@ resourcemanager\.cpp	(sfx|ResourceManager)	a kind of resource, and the title of 
 resourcemanager\.cpp	Get(Resource|Bitmap816|Bitmap24|Bitmap16|Palette|Font|Text|Spreadsheet|Sample|Sprite|Backdrop|Backdrop24)	the report on a missing resource: the function that failed
 resourcemanager\.cpp	<typeName =	the report on a missing resource: its kind
 font\.cpp	(glyph %04x %\.20s|byte %02x%02x|code page %d: .*)	the port's own reports (include/Platform/Report.h)
+.*	<HOMM3_CHECK_COMBAT_(SCREEN|FLIGHT)\(	the drawing check's own report: where the picture was compared
+redrawcheck\.cpp	(?s:.*)	the drawing check's own report and its files
 messages\.cpp	.*	the port's own reports on language packs, and gettext's words
 language\.cpp	(cut off: |: missing or damaged; the language cannot be shown|missing.*|.*Make the language pack again.*|: )	the port's own reports on language packs
 
@@ -42,7 +44,6 @@ u2dvers\.cpp	\\StringFileInfo\\.*	the version record of the program
 clang_vc6\.cpp	\.CRT\$XIB	a section of the program
 misc\.cpp	(open %c: type cdaudio alias CD|info CD UPC wait|info CD identity wait|close CD)	commands to the CD drive
 misc\.cpp	ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	digits of a number in base 36
-multiplayerwindow\.cpp	open	what Windows is asked to do with a program
 
 # Names of pictures, sounds and music.
 (townmgr|creaturetype|csprite|smackmgr|spelldefs|puzzlewindow|customcampaign|cmbtmgr|soundmgr)\.cpp	[\w%]+	names of pictures, sounds, movies and sprites in the archives

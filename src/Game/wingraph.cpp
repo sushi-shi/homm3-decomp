@@ -988,7 +988,7 @@ static void DDSD(int iDDErr, const char* cFile, int iLine)
     }
 #else
     // The port's surfaces do not fail.
-    strcpy(cTemp, "Error type unknown");
+    strcpy(cTemp, language::Tr("directdraw.error.unknown"));
 #endif
 
     platform::beep();
