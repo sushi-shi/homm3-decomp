@@ -36,6 +36,7 @@
 #include "campaignbrief.h"
 #include "creature_bank.h"
 #include "creaturegenerator.h"
+#include "drawfix.h"
 #include "exec.h"
 #include "global.h"
 #include "herospec.h"
@@ -7550,6 +7551,10 @@ void advManager::StartLocalPlayerTurn()
     if (gpCurPlayer->IsLocalHuman()) {
         if (gbGoSolo) {
             gbGoSolo = false;
+#if HOMM3_FIX_DRAWING
+            // The last step of a computer's hero is drawn, but not shown yet.
+            gpWindowManager->UpdateScreen();
+#endif
             NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                                 NORMAL_DIALOG_YESNO, 2000);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {

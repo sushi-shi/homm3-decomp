@@ -20,6 +20,7 @@
 #include "victorylossconditions.h"
 #include "customcampaign.h"
 #include "difficulty.h"
+#include "drawfix.h"
 #include "game.h"
 
 #include "adventuremapwindow.h"
@@ -6089,6 +6090,10 @@ void game::NextPlayer()
         int save = gbRemoteOn;
         gbRemoteOn = 1;
         gbGoSolo = false;
+#if HOMM3_FIX_DRAWING
+        // The last step of a computer's hero is drawn, but not shown yet.
+        gpWindowManager->UpdateScreen();
+#endif
         NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                             NORMAL_DIALOG_YESNO, 2000);
         gbRemoteOn = save;
