@@ -11,6 +11,7 @@
 #include <thread>
 #include <vector>
 
+#include "../../src/Platform/FileName.h"
 #include "../../src/Platform/InputReplay.h"
 #include "Platform/File.h"
 #include "Platform/Keyboard.h"
@@ -243,6 +244,32 @@ bool isRect(const RECT& rect, long left, long top, long right, long bottom)
     return rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom;
 }
 
+// The game's names in a page's file system, and back.
+void checkPageNames()
+{
+    using platform::files::nameFromPage;
+    using platform::files::pageName;
+    const std::string russian = "\xcd\xce\xc2\xc0\xdf.GM1";
+    check(pageName(russian) == "\u00cd\u00ce\u00c2\u00c0\u00df.GM1", "a character for each byte");
+    check(pageName("\xcd\xce") != pageName("\xce\xcd"), "two names of one length");
+    check(pageName("Save1.GM1") == "Save1.GM1", "an ASCII name");
+    // A character of code page 936 whose two bytes are also UTF-8, for U+0123.
+    const std::string both = "\xc4\xa3";
+    check(nameFromPage("\u0123") == both && pageName(both) == "\u0123", "bytes that are UTF-8 too");
+    // The names of the player's files.
+    const std::string map = "\u041a\u0430\u0440\u0442\u0430.h3m";
+    check(pageName(nameFromPage(map)) == map, "a map with a Russian name");
+    check(nameFromPage("\u00e9.h3m") == "\xe9.h3m" && pageName("\xe9.h3m") == "\u00e9.h3m",
+          "a map with a French name");
+    for (int first = 1; first < 256; ++first) {
+        for (int second = 1; second < 256; ++second) {
+            const std::string name = { static_cast<char>(first), static_cast<char>(second), 'a' };
+            if (nameFromPage(pageName(name)) != name)
+                check(false, "every two bytes, there and back");
+        }
+    }
+}
+
 void checkRects()
 {
     const RECT first = { 10, 10, 30, 30 };
@@ -353,6 +380,7 @@ int main()
     checkRuntimeNames();
     checkReplayFormat();
     checkCodePages();
+    checkPageNames();
     checkRects();
     checkSurfaces();
     checkPcx();

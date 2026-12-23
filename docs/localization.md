@@ -501,7 +501,9 @@ reports any other text that it cuts, which ends an unattended run.
   for those bytes, as it would in the English release.
 - File names are bytes too. The Russian default save name is
   `НОВАЯ ИГРА.gm1` in 1251, and the port writes those bytes as the file's
-  name on the host. Case matching covers ASCII only.
+  name on the host. In the browser, whose file names are Unicode, each byte
+  above 127 is the character of that number ([FileName.h](../src/Platform/FileName.h)).
+  Case matching covers ASCII only.
 - Text entry turns a key's scan code into a character in
   `inputManager::AsciiConvert`, through the table `MakeScanCodeTable`
   fills, a step to lower case without Shift and a switch of Shift cases.
