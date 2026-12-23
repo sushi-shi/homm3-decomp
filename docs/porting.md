@@ -792,7 +792,19 @@ libraries take the virtual clock too and decide themselves when a frame is
 due; only a Smacker movie with sound is timed by the probe, as in the port,
 because it follows its sound:
 
-@SCHEDULE@
+| Scene | Copies, sounds and movie frames | Largest shift | Pictures equal in every pixel |
+| --- | --- | --- | --- |
+| menus | 409 | 0 ms | 23 of 24: one pixel beside a glyph read from unset memory |
+| new game | 340 | 0 ms | 8 of 8 |
+| adventure map | 379 | 0 ms | 22 of 22 |
+| nine towns | 3201 | 0 ms | 52 of 54: two halls' Bink movies |
+| a fight | 879 | 0 ms | 11 of 14: the results' Bink movie, and a chat line the [drawing fix](optional-fixes.md) clears sooner |
+| walk, fight, scrolling, others' turn at four settings of the speeds | 1649 to 1661 each | 0 ms | 9 of 10: the results' Bink movie |
+
+(2026-12-23. The drawing fix also copies larger areas than the original at
+the same times.) Not among the scenes yet: the underground, terrains
+other than the road's in a fight, a siege, the campaign screens, combat options,
+long dialogs and level-ups.
 
 **Real time.** `timing` lets a player's hand (XTEST) use both games in
 turn, in the same minutes. What the original adds to its own clock here
@@ -811,7 +823,19 @@ which took as long in both.
 **Stalls.** `HOMM3_FEEL_STALLS` makes the game stand still for 50, 200,
 1000 and 5000 ms at random moments. Every delay must return to what it was:
 
-@STALLS@
+| Median (95th percentile), ms | Before | 2 s after a stall | Later | Last 3 minutes |
+| --- | --- | --- | --- | --- |
+| Port: press to picture | 10.1 (15.8) | 8.1 (13.0) | 8.4 (13.7) | 7.6 (12.7) |
+| Port: release to picture | 13.8 (24.8) | 12.5 (21.4) | 12.6 (20.6) | 11.5 (19.0) |
+| Port: pointer to picture | 21.8 (37.8) | 24.4 (38.0) | 24.0 (38.8) | 24.6 (37.9) |
+| Original: press to picture | 1.7 (5.8) | 1.8 (16.2) | 1.8 (11.8) | 1.9 (15.5) |
+| Original: release to picture | 0.7 (2.5) | 0.7 (18.3) | 0.7 (11.7) | 0.7 (11.9) |
+| Original: pointer to picture | 16.2 (108.8) | 17.5 (111.2) | 17.6 (33.1) | 17.3 (112.3) |
+
+(2026-12-23, 98 stalls in 30 minutes on the adventure map in each game, one
+after the other, recording on, load 30 to 33 of other programs on the machine.) The sound's delay
+after stalls is measured by the tests below, since the map's own sounds hide
+when one is first heard.
 
 **Without data.** `timing_record` and `timing_plain` of CTest
 ([timing.cpp](../tests/posix/timing.cpp)) drive the platform alone with

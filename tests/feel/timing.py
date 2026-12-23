@@ -18,6 +18,7 @@ import json
 import os
 import pathlib
 import random
+import shutil
 import statistics
 
 import games
@@ -50,6 +51,7 @@ class Log:
         self.events = games.events(run.log)
         self.times = [event[0] for event in self.events]
         self.port = port
+        self.path = run.log
         self.shown = [event[0] for event in self.events if event[2] == "shown"]
         self.draws = [(event[0], tuple(map(int, event[3][:4]))) for event in self.events
                       if event[2] == "draw" and event[3][:4] != ["0", "0", "4", "4"]]
@@ -216,6 +218,16 @@ def patience(minutes):
     return script
 
 
+def followed(log, session):
+    """Whether the walk, the spell and the fight of the scene took place. An
+    input that came too early or was lost makes the rest another scene."""
+    places = session.places
+    turned = any(end and places["02-book"] <= start <= places["03-page"]
+                 for start, end in log.movies)
+    cast = places["04-cast"]
+    return turned and sum(cast - 5.4e6 <= sound <= cast + 28e6 for sound in log.sounds) > 5
+
+
 def play(game, port, saves, script, name, settings=None, extra=None, stalls=()):
     save = scene.saved_game("START", port, saves)
     extra = dict(extra or {})
@@ -363,13 +375,23 @@ def run(original, port, saves, rounds, save_reference):
     against the figures of reference.json."""
     recorded = {"original": {}, "port": {}, "off": {}}
     loads = [os.getloadavg()[0]]
+    strays = {}
     subjects = ([("original", original, {})] if original else []) \
         + [("port", port, {}), ("off", port, {"HOMM3_INPUT_RECORD": "off"})]
     for number in range(rounds):
         for name, script in (("desk", desk), ("motion", motion)):
             for subject, game, extra in subjects:
-                log, session = play(game, port, saves, script, "timing-%s-%s" % (name, subject),
-                                    settings=QUIET, extra=extra)
+                for attempt in range(3):
+                    log, session = play(game, port, saves, script,
+                                        "timing-%s-%s" % (name, subject),
+                                        settings=QUIET, extra=extra)
+                    if script is not motion or followed(log, session):
+                        break
+                    kept = saves / ("off-script-%d-%s-%d.txt" % (number + 1, subject, attempt))
+                    shutil.copy(log.path, kept)
+                    print("round %d: the %s left the script, see %s" % (number + 1, subject, kept),
+                          flush=True)
+                    strays[subject] = strays.get(subject, 0) + 1
                 collect(recorded[subject], log, session)
                 loads.append(os.getloadavg()[0])
                 print("round %d, %s, %s: load %.0f" % (number + 1, name, subject, loads[-1]),
@@ -378,6 +400,8 @@ def run(original, port, saves, rounds, save_reference):
                for name, measures in recorded.items()}
     print("\n%s, %d rounds, load %.0f to %.0f" % (datetime.date.today(), rounds, min(loads),
                                                  max(loads)))
+    if strays:
+        print("sessions repeated because they left the script: %s" % strays)
     if original:
         if save_reference:
             REFERENCE.write_text(json.dumps(
