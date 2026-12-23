@@ -1015,8 +1015,8 @@ townManager::townManager()
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
     panorama = NULL;
-    ZeroMemory(MonPix, sizeof(MonPix));
-    ZeroMemory(objects, sizeof(objects));
+    memset(MonPix, 0, sizeof(MonPix));
+    memset(objects, 0, sizeof(objects));
     numObjects = 0;
     loadedTownType = eTownNeutral;
     townWindow = NULL;
@@ -1071,7 +1071,7 @@ TTownScreenWindow::TTownScreenWindow()
         topTown = 0;
 
     zBuffer = new unsigned short[width * height];
-    ZeroMemory(zBuffer, width * height * sizeof(zBuffer[0]));
+    memset(zBuffer, 0, width * height * sizeof(zBuffer[0]));
 
     Widgets.reserve(96);
 
@@ -1550,8 +1550,8 @@ int townManager::Open(int newPriority)
     multiWin = NULL;
     pNetMsgHandler = NULL;
     pNetMsgHandlerSave = NULL;
-    ZeroMemory(MonPix, sizeof(MonPix));
-    ZeroMemory(objects, sizeof(objects));
+    memset(MonPix, 0, sizeof(MonPix));
+    memset(objects, 0, sizeof(objects));
     currIndex = -1;
     srcIndex = -1;
     destIndex = -1;
@@ -4859,7 +4859,7 @@ void townManager::ResetStrips()
 void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 {
     if (drawHotspots)
-        ZeroMemory(townWindow->zBuffer,
+        memset(townWindow->zBuffer, 0,
                    SCREEN_WIDTH * SCREEN_HEIGHT
                        * sizeof(townWindow->zBuffer[0]));
     gpMouseManager->Disable();

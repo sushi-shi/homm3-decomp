@@ -1,5 +1,6 @@
 // DirectPlay sessions, messages and lobby connections.
 
+#include <stdlib.h>
 #include <string>
 #include <limits>
 #include <vector>
@@ -10,6 +11,7 @@
 
 #include "dxplay_com.h"
 #include <windowsx.h>
+#include "Platform/Folder.h"
 
 int __stdcall EnumAddressCallback(const GUID&, unsigned long, const void*, void*);
 int __stdcall EnumSession(const DPSESSIONDESC2*, unsigned long*, unsigned long, void*);
@@ -882,7 +884,7 @@ bool CDPlayLobby::RegisterApp(char* szAppName, char* szFile, char* szCmd,
                               GUID appGuid, char* executableName)
 {
     DPAPPLICATIONDESC2 desc;
-    char curDir[MAX_PATH + 1];
+    char curDir[_MAX_PATH + 1];
     if (!m_lpLobby)
         return false;
     desc.dwSize = sizeof(desc);
@@ -890,8 +892,7 @@ bool CDPlayLobby::RegisterApp(char* szAppName, char* szFile, char* szCmd,
     desc.lpszApplicationNameA = szAppName;
     desc.lpszDescriptionA = NULL;
     desc.lpszDescriptionW = NULL;
-    if (!GetCurrentDirectoryA(sizeof(curDir), curDir))
-        return false;
+    platform::currentFolder(curDir, sizeof(curDir));
     desc.lpszPathA = curDir;
     desc.lpszCurrentDirectoryA = curDir;
     desc.lpszFilenameA = szFile;

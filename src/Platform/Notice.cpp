@@ -25,6 +25,12 @@ void openHelp(WindowHandle, const char* file, bool)
     host::report("help", "%s needs Windows' help program", file);
 }
 
+// The online service's own program.
+void openProgram(WindowHandle, const char* file)
+{
+    host::report("program", "%s is a Windows program", file);
+}
+
 void debugOutput(const char* text)
 {
     if (std::getenv("HOMM3_DEBUG_OUTPUT"))

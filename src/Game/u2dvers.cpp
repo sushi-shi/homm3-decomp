@@ -1,5 +1,8 @@
 #include "u2dvers.h"
 
+// Only Windows programs have a version resource.
+#ifdef _WIN32
+
 TFileVersionInfo::TFileVersionInfo(const char* filename)
 {
     unsigned long ignoredHandle;
@@ -51,3 +54,4 @@ bool TFileVersionInfo::GetVersionInfo(const char* name, std::string* buffer) con
     }
     return found;
 }
+#endif

@@ -34,6 +34,7 @@ add_library(Platform STATIC
   Random.cpp
   Host.cpp
   Notice.cpp
+  Pcx.cpp
   InputReplay.cpp
   Session.cpp
   CodePage.cpp
@@ -54,28 +55,22 @@ if(EMSCRIPTEN)
   target_sources(Platform PRIVATE Web/Data.cpp Web/Page.cpp)
 endif()
 target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include"
-  PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
+  PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3" "${PROJECT_SOURCE_DIR}/vendor/victor-4.11")
 target_link_libraries(Platform PUBLIC SDL3::SDL3 ${HOMM3_FFMPEG} ${HOMM3_THREADS} zlib)
 homm3_posix_port(Platform)
 
-# Temporary: the Win32, DirectX, Miles, RAD and Microsoft runtime names
-# that shared sources still use, over the platform layer. Each goes when
-# its callers move to an interface (docs/porting.md).
+# DirectPlay and Windows Sockets, which answer that there is no network,
+# and the Microsoft runtime's names (docs/porting.md).
 add_library(Win32Shim STATIC
   Win32Shim/dplay.cpp
-  Win32Shim/kernel32.cpp
-  Win32Shim/msvcrt.cpp
-  Win32Shim/user32.cpp
-  Win32Shim/victor_pcx.cpp)
+  Win32Shim/msvcrt.cpp)
 target_include_directories(Win32Shim PRIVATE
-  "${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim"
-  "${PROJECT_SOURCE_DIR}/include/Game"
-  "${PROJECT_SOURCE_DIR}/vendor/victor-4.11")
+  "${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim")
 target_include_directories(Win32Shim PUBLIC "${PROJECT_SOURCE_DIR}/include")
 target_link_libraries(Win32Shim PUBLIC Platform)
 homm3_posix_port(Win32Shim)
 
-# The program's entry: main starts the platform, then the game's WinMain.
+# The program's entry: main starts the platform, then the game's AppMain.
 add_library(PosixMain OBJECT Posix/Main.cpp)
 target_link_libraries(PosixMain PRIVATE Platform)
 homm3_posix_port(PosixMain)

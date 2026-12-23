@@ -336,6 +336,7 @@
     <ClInclude Include="..\..\include\Game\inputmgr.h" />
     <ClInclude Include="..\..\include\Game\kb.h" />
     <ClInclude Include="..\..\include\Game\kbwin.h" />
+    <ClInclude Include="..\..\include\Game\packed_words.h" />
     <ClInclude Include="..\..\include\Game\keycolor.h" />
     <ClInclude Include="..\..\include\Game\language.h" />
     <ClInclude Include="..\..\include\Game\levelupwindow.h" />

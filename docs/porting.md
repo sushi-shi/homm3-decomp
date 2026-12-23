@@ -17,13 +17,13 @@ System Options. Multiplayer is not available.
 
 ```text
 include/Platform/            interfaces called by shared game code
-include/Platform/Win32Shim/  temporary <windows.h>, DirectX, Miles, RAD and runtime names
+include/Platform/Win32Shim/  DirectPlay and Windows Sockets, not implemented, and the Microsoft runtime's names
 src/Platform/                the host services (C++17): Host, Window, Audio, Files, Movie, InputReplay
 src/Platform/Sdl3/           the window, screen, input and sound output through SDL3
 src/Platform/Ffmpeg/         Smacker, Bink and MP3 through FFmpeg
 src/Platform/Posix/          files and the program's entry
 src/Platform/Web/            the browser's side: reads of the installed game, the end of the program
-src/Platform/Win32Shim/      the shim's Win32 calls over the host services
+src/Platform/Win32Shim/      the answers of the two network libraries, and the runtime's functions
 web/                         the browser build's page, its JavaScript library, a server and the test
 tests/posix/                 tests of the POSIX build, and the gameplay replays
 cmake/posix.cmake            the POSIX build (HOMM3_PLATFORM=POSIX), Linux or Emscripten
@@ -78,7 +78,11 @@ POSIX build compiles use C++17.
   Loki file for the screen survives, so there is no cut of theirs to
   compare this one with.
 - [Notice.h](../include/Platform/Notice.h): message boxes, the help
-  program and the debugger's lines.
+  program, other programs and the debugger's lines.
+- [Rgb.h](../include/Platform/Rgb.h): Windows' palette entry. A loose PCX
+  picture in the `Data` folder takes the place of an archive's; Victor
+  reads it on Windows and [Pcx.cpp](../src/Platform/Pcx.cpp), behind the
+  same five calls, on the port: 256 colors and 24-bit RGB.
 - [Instance.h](../include/Platform/Instance.h): the named event that keeps
   a second copy of the game from starting on Windows.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
@@ -96,8 +100,8 @@ POSIX build compiles use C++17.
 
 `main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
 services and then calls the game's own `AppMain`, as `WinMain` does on
-Windows. The game's code above
-the shim is unchanged apart from the edits listed under
+Windows. No Windows header is left in
+the port. The game's code is unchanged apart from the edits listed under
 [Shared-source edits](#shared-source-edits).
 
 ### Game paths
@@ -116,7 +120,7 @@ Each component matches its directory entry without regard to ASCII
 case; an exact spelling wins, and a component that differs only in case
 in two entries is missing. A new file in the player's folder takes the
 spelling of the installed folder it mirrors (`Games`). The game's
-current folder is the shim's own: `chdir` and `_getcwd` change and report
+current folder is the port's own: `chdir` and `_getcwd` change and report
 it, as `C:\HEROES3` and its subfolders, while the process's working
 folder stays where it was. Folder listings (`_findfirst`,
 `FindFirstFile`) merge both roots, the player's names hiding the same
@@ -420,7 +424,7 @@ nested in its dialogs, and threads that wait for each other.
   wraps `exit` ([Web/Page.cpp](../src/Platform/Web/Page.cpp)): the
   functions run on the game's stack, as on Windows, then the page hears
   of the end and writes the player's folder out. `main` calls `exit` with
-  `WinMain`'s result instead of returning it for the same reason.
+  `AppMain`'s result instead of returning it for the same reason.
 - **Memory.** The heap starts at 128 MB and may grow to 2 GB, not 4: the
   game keeps addresses in `long`s and in `_findfirst`'s handle, which must
   not turn negative. The replays never grow it. The C stack is 1 MB, as
@@ -824,8 +828,8 @@ days with sound are the same in screenshots, sound and saves.
 
 ## What is still on the shim
 
-Everything below still goes through the Win32 shim. Each use moves to an
-interface of `include/Platform` when its stage comes (Next steps).
+Everything below still goes through the Win32 shim, which has no
+`windows.h` any more.
 
 The interfaces follow where the original developers cut the game from
 its platform. Loki's Linux port, which DotEmu's Android HD build kept
@@ -844,24 +848,30 @@ several of them. The clock, the first to move, is the one `GameTime`
 read in both ports, and the other direct readers of `timeGetTime` and
 `Sleep` (`CTimer`, the sound helpers) read it too.
 
+The window, its messages and the pump, the pointer and keys, and drawing
+followed, and with them `windows.h` itself.
+
 | Use | Where | On the port |
 | --- | --- | --- |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
-| Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
-| `ShellExecute` of the online service's program | `multiplayerwindow.cpp` | reported: it is a Windows program |
-| Victor PCX files | loose `.pcx` files, `SHOT*.PCX` | stops the program with a message: no archive resource uses it |
 | `stricmp`, `strrev`, `_fullpath`, `__min`, `__int64` and other runtime names | throughout | `msvcrt.h`, `msvcrt.cpp` |
 
-Why these are still here, in the order they would move:
+Why these are still here:
 
-- Network play, force feedback, help and PCX: nothing to call on the
-  port yet; they stay stubs until there is.
+- Network play has no transport on the port. `dxplay.cpp` is written on
+  DirectPlay's objects, and an interface cut before there is a second
+  transport to put under it would be a guess; Loki made that cut at
+  `skNet`, in `sk_linux.cpp`. Until then the two headers and the types
+  they need (`objbase.h`) only let the code compile and fail as on a
+  Windows machine without a network.
+- The runtime names are the C library that the game was written with, not
+  Windows calls. They keep the Microsoft behaviour where the host's
+  differs, and cost nothing where they are.
 
-`min` and `max` are the `windows.h` macros until `includes.h` removes
-them, as on Windows; the shim reads the host's standard headers before
-it defines them. `includes.h` adds templates for compilers other than
-VC6, which ranks every integer to `int` conversion above integer to
-`double` and so gives any two integers to its `int` overloads.
+`min` and `max` are those of `includes.h` in every file. It adds templates
+for compilers other than VC6, which ranks every integer to `int`
+conversion above integer to `double` and so gives any two integers to its
+`int` overloads.
 
 ## Failures and deliberate no-ops
 
@@ -886,7 +896,8 @@ nothing, or answer with a fixed value, on purpose:
 | `capturePointer`, `releasePointer` | nothing | SDL keeps the pointer's events while a button is down |
 | `readDesktopMode` | 16 bits, 1024x768 | the game asks whether its 16-bit pixels fit the desktop, and the window converts them |
 | `beep` | nothing | the game beeps only before a notice that says what is wrong |
-| `openHelp` (F1) | reported | `HEROES3.HLP` needs Windows' help program |
+| `openHelp` (F1), `openProgram` | reported | `HEROES3.HLP` needs Windows' help program, and the online service's `autorun.exe` is a Windows program |
+| `force_feedback` | no device, no effect | Immersion's mice and library are for Windows; the game handles their absence |
 | `beginFineClock`, `endFineClock` | nothing | the host's clock is always as fine as the game needs |
 
 ## Shared-source edits
@@ -907,6 +918,13 @@ Windows path needs it; each keeps the Windows behaviour.
 - `wingraph.cpp` creates, restores and releases DirectDraw's surfaces on
   Windows and the port's own in a short part beside it; the error table
   is Windows' too.
+- `forcefeedback.cpp` and `u2dvers.cpp` (the version resource) have a short
+  part, or none, for other hosts; the port gives its version as
+  `heroes3.rc` does.
+- `ZeroMemory`, `LOWORD`, `HIWORD`, `MAKELONG`, `DWORD` and `BOOL` in game
+  code that has nothing to do with Windows are the C++ they stand for;
+  [packed_words.h](../include/Game/packed_words.h) packs the two numbers
+  of a reward.
 - Vector iterators are spelled `std::vector<T>::iterator` where VC6's
   STL let a raw pointer stand for them, and `setp` takes two arguments.
 - `rand` and `srand` are `platform::msvcRand` and `msvcSrand` in every
@@ -964,7 +982,7 @@ Windows path needs it; each keeps the Windows behaviour.
   five pointers and `unsigned long` fields.
 - `SpriteDataHeader` is copied from DEF bytes with `sizeof`. It holds two
   pointer fields.
-- The shim's `DWORD` and `LONG` are `long`, as on 32-bit Windows; `long`
+- `RECT` and `POINT` hold `long`, as on 32-bit Windows; `long`
   and `int` both have 32 bits in `includes.h`'s overload choice.
 - `byteorder.h` assumes little-endian data.
 - File sizes come from `ftell` into `int`, and `_findfirst` returns a
@@ -973,14 +991,12 @@ Windows path needs it; each keeps the Windows behaviour.
 
 ## Next steps
 
-1. Remove the Win32 shim from the window, input, drawing, files,
-   registry, threads and audio: interfaces of `include/Platform` whose
-   Windows versions are the original calls.
+1. Network play: a transport for the port, and the interface between it
+   and `dxplay.cpp`.
 2. Follow the sanitizer build's open differences (Testing) and run the
    comparison with the Windows game under Wine.
 3. Languages: Chinese and its double-byte text
    ([languages](localization.md)).
-4. Network play.
 
 ## Open questions
 
@@ -989,7 +1005,6 @@ Windows path needs it; each keeps the Windows behaviour.
   iterator assumptions. libc++ (Emscripten, the Android NDK) removes
   `auto_ptr` in C++17 unless `_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR` is
   defined, which the browser build does.
-- Loose PCX files: port Victor's reader, or write a small one?
 - Case matching covers ASCII letters only. Localized installations with
   non-ASCII file names would need byte-exact names.
 - The enum bit-fields of `mapcell.h` are signed on every compiler where

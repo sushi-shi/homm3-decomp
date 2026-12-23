@@ -1,10 +1,11 @@
-// Temporary: <windowsx.h>, which dxplay.cpp includes for GlobalAllocPtr.
+// Temporary: <windowsx.h>, whose GlobalAllocPtr dxplay.cpp calls for the
+// lobby's settings.
 #ifndef HOMM3_PLATFORM_WIN32SHIM_WINDOWSX_H
 #define HOMM3_PLATFORM_WIN32SHIM_WINDOWSX_H
 
-#include <windows.h>
+#include <stdlib.h>
 
-#define GlobalAllocPtr(flags, bytes) GlobalLock(GlobalAlloc((flags), (bytes)))
-#define GlobalFreePtr(pointer) GlobalFree(pointer)
+#define GHND 0x0042
+#define GlobalAllocPtr(flags, bytes) calloc(1, (bytes))
 
 #endif

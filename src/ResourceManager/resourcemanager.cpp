@@ -1350,7 +1350,7 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, int& siz
             size = header.size;
             data = TAutoArrayPtr<char>(new char[size]);
             platform::seekFile(descriptor.m_file, header.offset, platform::seekBegin);
-            DWORD bytesRead;
+            unsigned long bytesRead;
             platform::readFile(descriptor.m_file, data.get(), size, &bytesRead);
             return true;
         }

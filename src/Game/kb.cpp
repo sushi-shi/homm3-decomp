@@ -75,6 +75,7 @@
 #include "Platform/Random.h"
 #include "Platform/Sound.h"
 #include "language.h"
+#include "packed_words.h"
 
 TDialogBox* GetCurrentNormalDialog();
 
@@ -1700,8 +1701,8 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
             // The low word identifies the artifact. Scrolls carry their
             // spell in the high word.
             type_artifact artifact(eArtifactNone);
-            artifact.type = static_cast<TArtifact>(LOWORD(m_qualifier));
-            artifact.spell = SpellID(HIWORD(m_qualifier));
+            artifact.type = static_cast<TArtifact>(lowWord(m_qualifier));
+            artifact.spell = SpellID(highWord(m_qualifier));
 
             if (artifact.type == eArtifactSpellScroll)
                 NormalDialog(artifact.get_description().c_str(),
@@ -3502,8 +3503,8 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         m_spriteFrameIndex = m_resource - RES_PRIMARY_SKILL_ATTACK;
         if (m_qualifier == 0)
             m_text = "";
-        else if (HIWORD(m_qualifier)
-                 == HIWORD(hero::PRIMARY_STAT_RESOURCE_QUANTITY))
+        else if (highWord(m_qualifier)
+                 == highWord(hero::PRIMARY_STAT_RESOURCE_QUANTITY))
             m_text = format_string(
                 "%d %s",
                 static_cast<unsigned short>(m_qualifier),
@@ -3515,8 +3516,8 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         break;
 
     case RES_MONSTER: {
-        const TCreatureType creature = TCreatureType(LOWORD(m_qualifier));
-        unsigned long count = HIWORD(m_qualifier);
+        const TCreatureType creature = TCreatureType(lowWord(m_qualifier));
+        unsigned long count = highWord(m_qualifier);
         m_spriteFrameIndex = creature + CREATURE_PORTRAIT_FIRST_FRAME;
         if (count != 0) {
             m_text = format_string(

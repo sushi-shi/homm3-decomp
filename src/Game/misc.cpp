@@ -295,10 +295,11 @@ void SetDefaultCombatOptions()
 }
 
 // Save the default value when the setting does not exist.
-static DWORD readRegistryDword(platform::Settings key, const char* name, DWORD defaultValue)
+static unsigned long readRegistryDword(platform::Settings key, const char* name,
+                                       unsigned long defaultValue)
 {
-    DWORD value;
-    DWORD size = sizeof(value);
+    unsigned long value;
+    unsigned long size = sizeof(value);
     if (!platform::readSetting(key, name, &value, &size)) {
         value = defaultValue;
         platform::writeNumber(key, name, &value);
@@ -312,7 +313,7 @@ static DWORD readRegistryDword(platform::Settings key, const char* name, DWORD d
 static void ReadPrefsFromRegistry()
 {
     platform::Settings key;
-    DWORD cbData;
+    unsigned long cbData;
     char appPath[260];
 
     if (platform::createSettings(g_prefRegKey, &key)) {

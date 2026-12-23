@@ -1766,7 +1766,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
     long aligned_count;
     long choice;
 
-    ZeroMemory(counts, sizeof(counts));
+    memset(counts, 0, sizeof(counts));
 
     // Retail bug: A negative player gives alignment -1. The mask checks
     // below handle player -1, but this earlier lookup reads the First Aid

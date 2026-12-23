@@ -1,4 +1,5 @@
 #include "includes.h"
+#include "Platform/Rect.h"
 
 #include <bitset>
 #include <stdio.h>

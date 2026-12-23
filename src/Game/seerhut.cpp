@@ -26,6 +26,7 @@
 #include "townmgr.h"
 #include "winmgr.h"
 #include "Platform/Random.h"
+#include "packed_words.h"
 
 // A quest supplies its tests, dialogs and payment. The map object
 // tracks visits. Only a seer hut also offers a reward.
@@ -254,7 +255,7 @@ void type_skill_quest::do_dialog(
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0) {
             resource.resource = EGameResource(RES_PRIMARY_SKILL_ATTACK + i);
-            resource.qualifier = MAKELONG(skills[i], 1);
+            resource.qualifier = packWords(skills[i], 1);
             dialogResources.push_back(resource);
         }
     }
@@ -794,7 +795,7 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
         requirements.push_back(text);
 
         resource.resource = RES_MONSTER;
-        resource.qualifier = MAKELONG(m_types[i], m_counts[i]);
+        resource.qualifier = packWords(m_types[i], m_counts[i]);
         dialogResources.push_back(resource);
     }
 
@@ -825,7 +826,7 @@ void type_creature_quest::do_proposal_dialog()
         requirements.push_back(text);
 
         resource.resource = RES_MONSTER;
-        resource.qualifier = MAKELONG(m_types[i], m_counts[i]);
+        resource.qualifier = packWords(m_types[i], m_counts[i]);
         dialogResources.push_back(resource);
     }
 
@@ -1576,7 +1577,7 @@ int TSeerData::GetRewardExtra(const hero* this_hero)
     case eRewardSpell:
         return SpellReward;
     case eRewardCreature:
-        return MAKELONG(CreatureReward.Creature, CreatureReward.numTroops);
+        return packWords(CreatureReward.Creature, CreatureReward.numTroops);
     default:
         return -1;
     }

@@ -749,6 +749,9 @@
     <ClInclude Include="..\..\include\Game\kbwin.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\packed_words.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\keycolor.h">
       <Filter>Header Files</Filter>
     </ClInclude>

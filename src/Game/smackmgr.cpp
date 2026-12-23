@@ -519,7 +519,7 @@ std::string get_video_file_name()
 
 bool LoadAnimHeaders()
 {
-    DWORD nread;
+    unsigned long nread;
 
 #if HOMM3_CHECK_GAME_DISC
     AnimFile = platform::openForReading(get_video_file_name().c_str());
@@ -575,7 +575,7 @@ void DeleteAnimHeaders()
 
 bool LoadSoundHeaders()
 {
-    DWORD nread;
+    unsigned long nread;
 
     SoundFile = platform::openForReading("data\\heroes3.snd");
     if (SoundFile == platform::noFile) {

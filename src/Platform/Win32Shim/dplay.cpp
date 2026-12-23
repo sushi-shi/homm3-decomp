@@ -6,6 +6,7 @@
 #include <objbase.h>
 #include <dplay.h>
 #include <dplobby.h>
+#include <winsock.h>
 
 #include "../Host.h"
 

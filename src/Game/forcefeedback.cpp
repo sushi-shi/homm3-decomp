@@ -5,12 +5,15 @@
 #include <string>
 #pragma hdrstop
 
+#ifdef _WIN32
 #include <IFC.h>
+#endif
 
 #include "autoarrayptr.h"
 #include "forcefeedback.h"
 #include "resourcemanager.h"
 
+#ifdef _WIN32
 // The SDK headers' layouts, as IFC20.dll 2.0.3 and the client vtables have them.
 
 // The SDK and this map use screen coordinates. Callers use coordinates
@@ -295,3 +298,40 @@ bool force_feedback::t_enclosure::change_parameters(const RECT& rect, long wallS
     return m_impl->change_parameters(rect, wallStiffness, wallWidth,
                                     wallSaturation, innerWalls, outerWalls);
 }
+
+#else
+
+// Immersion made its mice and their library for Windows alone. The game
+// plays here as it does there without one.
+bool force_feedback::initialize(platform::ProgramHandle, platform::WindowHandle)
+{
+    return false;
+}
+
+bool force_feedback::start_effect(const char*, int)
+{
+    return false;
+}
+
+class force_feedback::t_enclosure::t_impl {
+};
+
+force_feedback::t_enclosure::t_enclosure(const RECT&, long, unsigned long, unsigned long, bool,
+                                         bool)
+{
+    throw t_create_failure();
+}
+
+force_feedback::t_enclosure::~t_enclosure()
+{
+}
+
+bool force_feedback::t_enclosure::start()
+{
+    return false;
+}
+
+void force_feedback::t_enclosure::stop()
+{
+}
+#endif

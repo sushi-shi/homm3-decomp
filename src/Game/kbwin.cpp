@@ -1,6 +1,8 @@
 #include "prefs.h"
 
+#ifdef _WIN32
 #include <crtdbg.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
@@ -40,7 +42,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR szCmdLine, int)
 
 int AppMain(platform::ProgramHandle program, const char* commandLine)
 {
-#ifdef _DEBUG
+#if defined(_DEBUG) && defined(_WIN32)
     // Debug only.
     // Report memory leaks when the game exits.
     int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);

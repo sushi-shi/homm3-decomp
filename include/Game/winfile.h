@@ -69,7 +69,7 @@ private:
     void Init()
     {
         m_hFile = NULL;
-        open = FALSE;
+        open = 0;
     }
 };
 

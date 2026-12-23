@@ -17,6 +17,7 @@
 #include "Platform/Random.h"
 #include "Platform/Win32Shim/msvcrt.h"
 #include "Platform/Surface.h"
+#include "pcx.h"
 
 namespace {
 
@@ -293,6 +294,58 @@ void checkSurfaces()
     platform::releaseSurface(to);
 }
 
+std::string writePcx(int width, int height, int planes, const std::string& rows,
+                     const std::string& palette)
+{
+    std::string text(128, '\0');
+    text[0] = 10;
+    text[1] = 5;
+    text[2] = 1;
+    text[3] = 8;
+    text[8] = static_cast<char>(width - 1);
+    text[10] = static_cast<char>(height - 1);
+    text[65] = static_cast<char>(planes);
+    text[66] = static_cast<char>(width + (width & 1));
+    char path[] = "/tmp/homm3-pcx-XXXXXX";
+    int file = mkstemp(path);
+    text += rows + palette;
+    check(file >= 0 && write(file, text.data(), text.size()) == static_cast<ssize_t>(text.size()),
+          "a picture to read");
+    close(file);
+    return path;
+}
+
+void checkPcx()
+{
+    // 3x2 in 256 colors: 5 5 5 (0) and 6 200 7 (0), the first a run and
+    // 200 as a run of one, as every value above 0xc0 has to be.
+    std::string palette(769, '\0');
+    palette[0] = 12;
+    palette[1 + 5 * 3] = 10;
+    palette[2 + 5 * 3] = 20;
+    palette[3 + 5 * 3] = 30;
+    std::string path = writePcx(3, 2, 1, std::string("\xc3\x05\x00\x06\xc1\xc8\x07\x00", 8), palette);
+    PcxData data;
+    imgdes image;
+    check(pcxinfo(path.c_str(), &data) == 0 && data.width == 3 && data.length == 2, "its size");
+    check(allocimage(&image, 3, 2, 8) == 0 && image.buffwidth == 4, "an image for it");
+    check(loadpcx(path.c_str(), &image) == 0 && flipimage(&image, &image) == 0, "it loads");
+    check(memcmp(image.ibuff, "\5\5\5", 3) == 0 && memcmp(image.ibuff + 4, "\6\xc8\7", 3) == 0,
+          "its rows from the top");
+    check(image.palette[5].rgbRed == 10 && image.palette[5].rgbGreen == 20
+              && image.palette[5].rgbBlue == 30, "its palette");
+    freeimage(&image);
+    unlink(path.c_str());
+
+    // 2x1 in RGB, a plane at a time; the last run crosses two planes.
+    path = writePcx(2, 1, 3, "\1\2\3\xc3\4", "");
+    check(allocimage(&image, 2, 1, 24) == 0 && loadpcx(path.c_str(), &image) == 0,
+          "a picture in RGB");
+    check(memcmp(image.ibuff, "\4\3\1\4\4\2", 6) == 0, "blue, green, red");
+    freeimage(&image);
+    unlink(path.c_str());
+}
+
 int main()
 {
     checkRandom();
@@ -302,6 +355,7 @@ int main()
     checkCodePages();
     checkRects();
     checkSurfaces();
+    checkPcx();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;

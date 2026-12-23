@@ -1,3 +1,4 @@
+#include <string.h>
 #include "objnames.h"
 #include "includes.h"
 
@@ -692,7 +693,7 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     int drewSomething = 0;
-    ZeroMemory(memoryBuffer->GetMap(),
+    memset(memoryBuffer->GetMap(), 0,
                memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
@@ -879,7 +880,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         }
         if (!lookup) {
             int starFrame = ((srcX * 85 ^ srcY * 85) / 64) & 3;
-            ZeroMemory(memoryBuffer->GetMap(),
+            memset(memoryBuffer->GetMap(), 0,
                    memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             starTileset->DrawShroudTile(
                 starFrame, tilex, tiley, tilew, tileh, memoryBuffer,
@@ -905,7 +906,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     if (!gbDrawingPuzzle) {
         if (drawShroud) {
-            ZeroMemory(memoryBuffer->GetMap(),
+            memset(memoryBuffer->GetMap(), 0,
                    memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             cloudIcons->DrawShroudTile(
                 lookup - 1, tilex, tiley, tilew, tileh, memoryBuffer, 0, 0,

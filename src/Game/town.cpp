@@ -24,6 +24,7 @@
 #include "textresource.h"
 #include "townmgr.h"
 #include "Platform/Random.h"
+#include "packed_words.h"
 
 // The weekly growth each horde building adds, in base and upgrade
 // pairs; initialize_hordes fills in each upgrade entry and both dwelling
@@ -1299,8 +1300,8 @@ static void show_creature_rewards(const town* this_town,
     long count;
     std::string msg;
     for (i = 0; i < rewards.size(); i++) {
-        count = HIWORD(rewards[i].qualifier);
-        const TCreatureType creature = TCreatureType(LOWORD(rewards[i].qualifier));
+        count = highWord(rewards[i].qualifier);
+        const TCreatureType creature = TCreatureType(lowWord(rewards[i].qualifier));
         if (i > 0) {
             if (i == rewards.size() - 1)
                 msg += (*GameText)[GENERAL_TEXT_LIST_AND];
@@ -1310,7 +1311,7 @@ static void show_creature_rewards(const town* this_town,
         }
         msg += GetArmyName(creature, count);
     }
-    count = HIWORD(rewards[0].qualifier);
+    count = highWord(rewards[0].qualifier);
     msg = format_string((*GameText)[GENERAL_TEXT_EVENT_CREATURES_FORMAT],
                          count, msg.c_str(), this_town->cName.c_str());
     if (gpCurPlayer->IsLocalHuman()
@@ -1365,14 +1366,14 @@ void town::give_event_reward(const TTownEvent& thisEvent)
                 population[i + kNumCreatureTypesPerTown] +=
                     thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
-                reward.qualifier = MAKELONG(
+                reward.qualifier = packWords(
                     gDwellingType[townType][i + kNumCreatureTypesPerTown],
                     thisEvent.generatorBonuses[i]);
                 rewards.push_back(reward);
             } else if (HasBuilding(DWELLING_0_ID + i, true)) {
                 population[i] += thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
-                reward.qualifier = MAKELONG(gDwellingType[townType][i],
+                reward.qualifier = packWords(gDwellingType[townType][i],
                                             thisEvent.generatorBonuses[i]);
                 rewards.push_back(reward);
             }

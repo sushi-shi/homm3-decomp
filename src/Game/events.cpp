@@ -45,6 +45,7 @@
 #include "tradpost.h"
 #include "university_window.h"
 #include "winmgr.h"
+#include "packed_words.h"
 
 // The artifact and sign rows point into the corresponding text resources.
 const TTextResource* AdventureEventText;
@@ -711,7 +712,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_CREATURES_JOIN_FORMAT],
                     GetArmyName(type), current_hero->name);
             add_reward(msg, alternate, rewards, RES_MONSTER,
-                       MAKELONG(type, quantity));
+                       packWords(type, quantity));
         }
         if (current_hero->heroArmy.Add(type, quantity)) {
             new_creatures.Dismiss(i);
@@ -5043,7 +5044,7 @@ combatFinished:
         }
         NormalDialog(
             gText, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER, RES_MONSTER,
-            MAKELONG(gpCombatManager->skeleton_type,
+            packWords(gpCombatManager->skeleton_type,
                      gpCombatManager->SkeletonsCreated),
             const_no_resource, 0, NORMAL_DIALOG_NO_SPECIAL, DIALOG_TIMEOUT_MS);
         gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures();

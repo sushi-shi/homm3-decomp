@@ -1,5 +1,6 @@
 
 #include "multiplayerwindow.h"
+#include <winsock.h>
 
 #include "border.h"
 #include "button.h"
@@ -23,6 +24,7 @@
 #include "winmgr.h"
 #include "Platform/Clock.h"
 #include "Platform/Folder.h"
+#include "Platform/Notice.h"
 
 // The player name edit and the slider callback both use the active window.
 static TMultiPlayerWindow* g_multiplayerWindow;
@@ -884,7 +886,7 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
 
     case ONLINE_ID:
         platform::changeFolder("online");
-        ShellExecuteA(hwndApp, "open", "autorun.exe", NULL, NULL, SW_SHOWNORMAL);
+        platform::openProgram(hwndApp, "autorun.exe");
         ShutDown(NULL);
         break;
 
@@ -1487,6 +1489,7 @@ bool TMultiPlayerWindow::OnDirect()
     return true;
 }
 
+#ifdef _WIN32
 // Never called. Checks for Windows NT.
 bool TMultiPlayerWindow::IsNT()
 {
@@ -1497,6 +1500,7 @@ bool TMultiPlayerWindow::IsNT()
         return true;
     return false;
 }
+#endif
 
 template
 void CAutoArray<CDPlaySession>::Destroy(bool deleteData);
