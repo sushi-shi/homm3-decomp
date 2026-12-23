@@ -627,6 +627,11 @@ town::town()
     builtThisTurn = 0;
     ManaVortexFull = true;
     summoningType = eCreatureNone;
+    // A saved game holds these also for a town that has no use for them.
+    summoningPopulation = 0;
+    threatening_heroes = 0;
+    bIsGrouped = 0;
+    std::fill_n(&townSpells[0][0], sizeof(townSpells) / sizeof(townSpells[0][0]), eSpellNone);
 }
 
 void town::initialize_hordes()

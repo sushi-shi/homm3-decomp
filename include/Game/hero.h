@@ -97,7 +97,13 @@ public:
     THeroID occupying_hero;
     unsigned char occupied;
 
-    boat() : allocated(0) {}
+    // Asking whether a boat can be built already adds one, which a saved game
+    // then holds (game::get_new_boat_id).
+    boat() : allocated(0), id(0), type(0), facing(MAP_DIRECTION_NORTH), playerOwner(-1),
+             occupying_hero(eHeroNone), occupied(0)
+    {
+        initialize();
+    }
 
     bool GetHflip() { return facing > MAP_DIRECTION_SOUTH; }
     hero_seqid GetStandSequence();

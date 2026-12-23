@@ -1344,6 +1344,8 @@ void type_quest_guard::save(TAbstractFile* outfile)
 
 TSeerHut::TSeerHut()
 {
+    // A saved game holds the whole reward, also where the hut gives none.
+    memset(&m_reward, 0, sizeof(m_reward));
     m_reward.RewardType = eRewardNone;
     m_quest = NULL;
     playerInfo = 0;

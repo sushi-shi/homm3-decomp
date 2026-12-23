@@ -535,22 +535,15 @@ It reports itself skipped without `HOMM3_DATA` or without a browser
 
 With `HOMM3_WEB_REFERENCE` naming the Linux build's `tests/gameplay`
 folder after its `gameplay` test (`nix run .#wasm` uses
-`build/linux/tests/gameplay` when it is there), every screenshot must
-equal the Linux run's. They do: the eight of `new-game`, and the four of
-`load-game` and of `folder`. The frames of `languages` are compared with those
+`build/linux/tests/gameplay` when it is there), every screenshot and saved
+game must equal the Linux run's. They do: the eight screenshots and two saves
+of `new-game`, and the four screenshots of `load-game` and of `folder`. The frames of `languages` are compared with those
 in `tests/languages` and `tests/language_maps` beside that folder, after the
 Linux build's tests of these names; the credits may differ, where a few pixels
-are whatever the memory held. The test also compares and reports, without
-failing:
-
-- the saved games, which differ from Linux's only in the fields that
-  hold uninitialized memory
-  ([below](#what-a-save-holds-from-uninitialized-memory)), about 600
-  bytes in each save;
-- the sound, of the same length, in which 35,010 of 27.4 million samples
-  differ by one step: FFmpeg's decoders and resampler use x86 SIMD on
-  Linux and portable C in the browser, which round floating point
-  differently.
+are whatever the memory held. The test also compares the sound and reports it,
+without failing. It has the same length, and 35,010 of 27.4 million samples
+differ by one step: FFmpeg's decoders and resampler use x86 SIMD on Linux and
+portable C in the browser, which round floating point differently.
 
 ### What does not work in the browser
 
@@ -608,41 +601,36 @@ System Options. `load-game.replay` starts from the folder that left,
 skips the intro, and loads `porttest.GM1` from Load Game, Single
 Scenario. [gameplay.cmake](../tests/posix/gameplay.cmake) runs each
 twice, rendering the sound to a file, and compares the screenshots, the
-sound and the player folders; it turns off address randomization with `setarch -R`
-where it can, so that the saved fields below come out the same.
+sound and the player folders byte for byte.
 
-### What a save holds from uninitialized memory
+### What a save held from uninitialized memory
 
-These bytes of a saved game hold what the memory held before, on Windows
-as on the port. They differ between runs unless the addresses and the
-heap's history do not (address randomization off, the same environment,
-the same program), and between the Linux and browser builds, whose heaps
-differ. The table names the fields of the expanded save; their offsets
-depend on the scenario. In the gameplay test's saves the heap fields
-come to about 1,580 bytes, of which about 600 differ between the Linux
-and browser runs:
+The original writes fields into a saved game that it never set, so two saves
+of the same position differ in what the memory held before. The games built
+from this source set them where the object is made. The layout of the file
+stays the original's, and no byte that means something changes:
 
-| Bytes | Source |
+| Bytes | Set in |
 | --- | --- |
-| 32 reserved bytes after the header's version and game type (offsets 16 to 47) | `t_save_game_header::save` writes a stack buffer it never fills |
-| the file-name field after the name's terminator (351 bytes in all) | the same function copies the name into a stack buffer and writes all of it |
-| a town's `threatening_heroes` byte, until the AI has counted threats for it | `town::save`; only the AI's turn sets it |
-| the unused eight bits of a `type_point`, in points made on the heap (recorded moves) | its three bit-fields use 24 of 32 bits: six are left in the first `short` and two in the second |
-| the fields of a boat that `get_new_boat_id` added when the game only asked whether one was free | `game::SaveBoatPool` saves every boat |
-| the upper three bytes of each player's four-byte system ID (24 bytes) | `game::Save` writes all of `cUniqueSystemID`; only the first byte of each ID is set |
-| the seven `resources` of each player slot the scenario does not use (four bytes each) | `playerData::save`; the slots stay as allocated |
-| the entries of a town's `townSpells` table its mage guild does not fill (four bytes each) | `town::save` writes the whole 5 by 6 table |
-| a town's `summoningPopulation` (two bytes) when it has no summoning portal | `town::save` |
-| a town's `bIsGrouped` byte, for some towns | `town::save` |
-| an obscuring object's `obscured_location` (four bytes) while it is not `valid` | `type_obscuring_object::save` (`hero.cpp`) |
-| a hero's `last_magic_school_level` and `target_distance` (two bytes each), for heroes that never set them | `hero::save` |
+| the 32 reserved bytes after the header's version and game type (offsets 16 to 47), and the file-name field behind the name (351 bytes in all) | `t_save_game_header::save`, whose two buffers are on the stack |
+| the unused eight bits of a map point, whose three bit-fields use 24 of 32 bits, and a point that nothing set | `type_point` |
+| the reward of a seer's hut (12 bytes) where it gives none, and what a smaller reward leaves of them | `TSeerHut::TSeerHut` |
+| a town's `townSpells` that its mage guild has no place for, `summoningPopulation`, `threatening_heroes` and `bIsGrouped` | `town::town` |
+| the seven `resources` of a player the scenario does not have | `playerData::Init` |
+| the upper three bytes of each player's four-byte system ID | `game::SetupOrigData` |
+| a hero's `targetZ` and `target_distance` before the hero has a target | `hero::initialize` |
+| an object's `obscured_location` while it covers nothing | `type_obscuring_object::initialize` |
+| a boat that `get_new_boat_id` added when the game only asked whether one can be built | `boat::boat` |
 
-The list was found by running the new-game replay with glibc's heap
-filled with two patterns (`MALLOC_PERTURB_=165` and `90`): every byte
-that changes is one of these fields, located by logging the caller of
-each `gzwrite` under gdb. A comparison of saves from different builds
-or heaps ignores exactly these fields and the two stack fields above;
-everything else is equal.
+To find such a field, build the game twice, with Clang's
+`-ftrivial-auto-var-init=pattern` and `=zero`, and play one replay in both with
+two values of glibc's `MALLOC_PERTURB_`: what differs in the saves was never
+set, on the stack or the heap. `homm3_compare_saves` names the offsets in the
+expanded save. Five large scenarios and the first one of a campaign show no
+difference on the first day, nor do the replay of the `gameplay` test and four
+of those scenarios on the second. The `gameplay` test gives its recording and the
+replay of it two values of `MALLOC_PERTURB_` and compares the saves byte for
+byte.
 
 A saved game's gzip CRC covers only the data after the last empty list
 it writes: `save_vector` passes an empty vector's null pointer to
@@ -829,12 +817,10 @@ line, so its replay takes the same screenshots.
 The `gameplay` test gives `new-game.replay` to the game as the host's
 input with `HOMM3_INPUT_RECORD` set, then replays that recording, also
 recorded. The two runs write the same screenshots and the same sound,
-the second recording equals the first, and the saved games are equal
-apart from the bytes from uninitialized memory, which
-`homm3_compare_saves` skips (the two runs wait at different pumps, so
-their stacks held different bytes). A session played through X11 with
-`xdotool` replayed to 26 equal screenshots and the same save, apart
-from those bytes.
+the second recording equals the first, and the saved games are equal, with
+new memory filled differently in the two
+([above](#what-a-save-held-from-uninitialized-memory)). A session played
+through X11 with `xdotool` replayed to 26 equal screenshots and the same save.
 
 ### Sound
 
@@ -1122,7 +1108,7 @@ their file layouts. Findings and what the port does about them:
 | index 254 of `hexcell[187]` | `get_hypnotize_value` | original; **open**: it reads the members of `combatManager` behind the grid, whose sizes differ with the host's strings and vectors, so the AI may value a spell differently |
 | index 8 to 12 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | retail bug; the result depended on the tables that follow in the program, so the port gives the hexes Complete's executable reads there (12, 0, 0, 12) |
 | index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; an empty slot's zero count cancels what was read |
-| an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory, saved (table above) |
+| an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory; now the boat has no hero (table above) |
 | integer division by zero | `oldmain`'s first-start Bink speed test | the test movie did not open: `hasLoop` compared the address of an empty string with that of another, which is one address only where the compiler pools them; off Windows it now compares the text, which gives the pooled result |
 
 The walks through the game give the same screenshots in the sanitizer

@@ -555,6 +555,7 @@ void type_obscuring_object::initialize()
     type = NOTHING;
     was_trigger = false;
     extra_info = 0;
+    obscured_location = type_point(0, 0, 0);
 }
 
 bool type_obscuring_object::load(TAbstractFile* infile)
@@ -1005,6 +1006,8 @@ void hero::initialize(THeroID index)
         heroArmy.armies[i] = eCreatureNone;
     targetY = NO_HERO_TARGET;
     targetX = NO_HERO_TARGET;
+    targetZ = 0;
+    target_distance = 0;
     Level = 1;
 
     mana = static_cast<short>(GetMaxMana());

@@ -28,10 +28,10 @@
 //    would, with the game's screen read after each.
 //
 // With --reference (the Linux build's tests/gameplay folder, after its
-// gameplay test, with tests/languages beside it), every screenshot must equal
-// that run's, byte for byte.
-// The sound and the saved games are compared too and reported; they may
-// differ (docs/porting.md says why). Without data or a browser the test
+// gameplay test, with tests/languages beside it), every screenshot and saved
+// game must equal that run's, byte for byte.
+// The sound is compared too and reported; it may differ (docs/porting.md says
+// why). Without data or a browser the test
 // says "skipped:" and passes.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, promises as fs, rmSync, symlinkSync } from 'node:fs';
@@ -287,8 +287,10 @@ function pixelDifference(first, second) {
   return { pixels, box };
 }
 
+const kMustEqual = /\.(bmp|gm1)$/i;
+
 // Compares the files of a browser run with the Linux run's. Returns the
-// names of the screenshots that differ.
+// names of the screenshots and saved games that differ.
 async function compare(name, files, referenceFolder, kind) {
   const differing = [];
   if (!existsSync(referenceFolder)) {
@@ -303,7 +305,7 @@ async function compare(name, files, referenceFolder, kind) {
     const ours = files[file];
     if (!ours) {
       log(`${name}: ${kind} ${file} is missing`);
-      if (file.endsWith('.bmp')) differing.push(file);
+      if (kMustEqual.test(file)) differing.push(file);
       continue;
     }
     if (Buffer.compare(reference, ours) === 0) {
@@ -320,6 +322,7 @@ async function compare(name, files, referenceFolder, kind) {
       while (first < Math.min(reference.length, ours.length) && reference[first] === ours[first]) first++;
       log(`${name}: ${kind} ${file} differs from Linux (${ours.length} bytes against ` +
         `${reference.length}, first at byte ${first})`);
+      if (kMustEqual.test(file)) differing.push(file);
     }
   }
   return differing;
@@ -755,7 +758,8 @@ async function main() {
       if (reference) {
         const differing = await compare('new-game', run.shots, path.join(reference, 'new-1', 'shots'), 'screenshot');
         failures.push(...differing.map((file) => `new-game: ${file} differs from Linux`));
-        await compare('new-game', run.user, path.join(reference, 'new-1', 'user'), 'player file');
+        const saves = await compare('new-game', run.user, path.join(reference, 'new-1', 'user'), 'player file');
+        failures.push(...saves.map((file) => `new-game: ${file} differs from Linux`));
       }
     }
     if (only.includes('load-game')) {

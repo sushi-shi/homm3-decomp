@@ -90,7 +90,7 @@ target_link_libraries(homm3_sprites PRIVATE ResourceManager zlib)
 add_test(NAME sprites COMMAND homm3_sprites "${HOMM3_DATA}")
 set_tests_properties(sprites PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 3000)
 
-# Saved games compared apart from the bytes from uninitialized memory.
+# Names the offsets at which two saved games differ.
 add_executable(homm3_compare_saves compare_saves.cpp)
 target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
 target_link_libraries(homm3_compare_saves PRIVATE zlib)

@@ -898,6 +898,8 @@ void playerData::Init()
     puzzle_guess.y = -1;
     puzzle_guess.z = -1;
 
+    // A saved game holds the resources of absent players too.
+    memset(resources, 0, sizeof(resources));
     memset(&ai, 0, sizeof(ai));
     int hc;
     for (hc = 0; hc < HERO_SLOT_COUNT; ++hc)
@@ -2286,8 +2288,9 @@ int t_save_game_header::save(TAbstractFile* outfile)
     write_long(outfile, version);
     write_long(outfile, m_gameType);
 
-    // Retail bug: the 32 reserved bytes are written uninitialised, and so
-    // is the file-name buffer's tail below.
+    // The original writes what the memory held here and behind the file name
+    // below.
+    memset(compatibilityBuffer, 0, sizeof(compatibilityBuffer));
     count = outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer));
     if (count < sizeof(compatibilityBuffer))
         return -1;
@@ -2301,6 +2304,7 @@ int t_save_game_header::save(TAbstractFile* outfile)
     if (m_campaignGame)
         m_campaign.write(outfile);
 
+    memset(fileNameBuffer, 0, sizeof(fileNameBuffer));
     strcpy(fileNameBuffer, m_fileName.c_str());
     outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
 
@@ -3024,8 +3028,7 @@ void game::SetupOrigData()
     week = 1;
     day = 1;
 
-    for (i = 0; i < kNumPlayers; ++i)
-        cUniqueSystemID[i][0] = 0;
+    memset(cUniqueSystemID, 0, sizeof(cUniqueSystemID));
 
     numObelisks = 0;
     gpAdvManager->bCurHeroMobile = false;
