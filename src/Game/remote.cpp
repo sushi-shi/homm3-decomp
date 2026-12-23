@@ -27,6 +27,7 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 #include "Platform/Clock.h"
+#include "Platform/Settings.h"
 
 // GameMode holds the selected network protocol. The lobby can launch
 // the game before a local player has joined a session.
@@ -1445,7 +1446,7 @@ static const char cEXECUTABLE_NAME[] = "Heroes3.exe";
 
 bool TestIfLobbyLaunched()
 {
-    HKEY myKey;
+    platform::Settings myKey;
     const char* appNameStart;
     char szAppName[256];
     char szFile[256];
@@ -1459,10 +1460,8 @@ bool TestIfLobbyLaunched()
     if (!pDPlay)
         return false;
 
-    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, cDPLAY_REGISTRY_KEY, 0, KEY_READ,
-                     &myKey)
-        == ERROR_SUCCESS) {
-        RegCloseKey(myKey);
+    if (platform::openSettingsToRead(cDPLAY_REGISTRY_KEY, &myKey)) {
+        platform::closeSettings(myKey);
     } else {
         appNameStart = strrchr(cDPLAY_REGISTRY_KEY, '\\') + 1;
         strcpy(szAppName, appNameStart);

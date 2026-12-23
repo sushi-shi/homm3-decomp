@@ -40,10 +40,9 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 #endif
 
     hInstApp = hInst;
-    gEventHandle = CreateEventA(NULL, 0, 0,
-        "Heroes III");
-    const DWORD lastError = GetLastError();
-    if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
+    bool alreadyRunning;
+    gEventHandle = platform::claimInstance("Heroes III", &alreadyRunning);
+    if (gEventHandle == NULL || alreadyRunning) {
         strcpy(gText, "Heroes of Might and Magic III is already running.");
         MessageBoxA(NULL, gText,
             "Startup error",
@@ -418,7 +417,7 @@ char g_windowClassName[] = "Heroes III";
 // The title has room for the version and build time in a debug build.
 char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
 
-HANDLE gEventHandle = NULL;
+platform::Instance gEventHandle = NULL;
 
 // Unused. The color
 // cycling timer stays at zero.

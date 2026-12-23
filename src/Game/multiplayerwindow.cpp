@@ -1,4 +1,3 @@
-#include <direct.h>
 
 #include "multiplayerwindow.h"
 
@@ -23,6 +22,7 @@
 #include "videogamestate.h"
 #include "winmgr.h"
 #include "Platform/Clock.h"
+#include "Platform/Folder.h"
 
 // The player name edit and the slider callback both use the active window.
 static TMultiPlayerWindow* g_multiplayerWindow;
@@ -537,7 +537,7 @@ void DeleteTempSaveGame(const char* filename)
     char cBuf[450];
     if (!strnicmp(filename, "RMT", 3)) {
         sprintf(cBuf, "%s%s", ".\\DATA\\", filename);
-        DeleteFileA(cBuf);
+        platform::deleteFile(cBuf);
     }
 }
 
@@ -886,7 +886,7 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
         break;
 
     case ONLINE_ID:
-        chdir("online");
+        platform::changeFolder("online");
         ShellExecuteA(hwndApp, "open", "autorun.exe", NULL, NULL, SW_SHOWNORMAL);
         ShutDown(NULL);
         break;

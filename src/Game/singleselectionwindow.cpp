@@ -18,8 +18,6 @@
 
 #include <algorithm>
 #include <bitset>
-#include <direct.h>
-#include <io.h>
 #include <map>
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,6 +60,8 @@
 #include "winmgr.h"
 #include "Platform/Random.h"
 #include "Platform/Thread.h"
+#include "Platform/Folder.h"
+#include "Platform/OpenFile.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
 
@@ -228,11 +228,11 @@ bool SavedGameExists(char* filename)
 {
     char tempText[100];
     sprintf(tempText, "%s%s", filename, suffix);
-    chdir("games");
-    int file = _open(tempText, 0);
-    chdir("..");
+    platform::changeFolder("games");
+    int file = platform::openDescriptor(tempText);
+    platform::changeFolder("..");
     if (file != -1) {
-        _close(file);
+        platform::closeDescriptor(file);
         return true;
     }
     return false;
@@ -2327,7 +2327,7 @@ const char* TSingleSelectionWindow::get_file_directory() const
 
 void TSingleSelectionWindow::change_to_file_directory()
 {
-    chdir(get_file_directory());
+    platform::changeFolder(get_file_directory());
 }
 
 // Build the random map controls in display order. Each option row uses
@@ -3510,18 +3510,18 @@ void TSingleSelectionWindow::GetHeaders(
     std::vector<GameSelectionHeadersStruct>& headers)
 {
     // Retail bug: the scan has no bound check before indexing this array.
-    _finddata_t* mapNames = new _finddata_t[5000];
+    platform::FoundFile* mapNames = new platform::FoundFile[5000];
     int count = 0;
     long res;
     change_to_file_directory();
-    res = _findfirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
+    res = platform::findFirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
     if (res != -1) {
         ++count;
-        while (_findnext(res, &mapNames[count]) == 0)
+        while (platform::findNext(res, &mapNames[count]))
             ++count;
-        _findclose(res);
+        platform::closeFind(res);
     }
-    chdir("..");
+    platform::changeFolder("..");
 
     headers.clear();
     GameSelectionHeadersStruct mapHeader;
@@ -3606,16 +3606,14 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
             sizeof(pHeader->m_description) - 1);
 
     if (dir[0])
-        chdir(dir);
-    HANDLE hFile = CreateFileA(
-        cFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-        FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
-    if (hFile != INVALID_HANDLE_VALUE) {
-        GetFileTime(hFile, NULL, NULL, &pHeader->m_fileTime);
-        CloseHandle(hFile);
+        platform::changeFolder(dir);
+    platform::FileHandle hFile = platform::openForReading(cFilename);
+    if (hFile != platform::noFile) {
+        platform::getFileTime(hFile, &pHeader->m_fileTime);
+        platform::closeFile(hFile);
     }
     if (dir[0])
-        chdir("..");
+        platform::changeFolder("..");
 
     if (loadGameMode || saveGameMode) {
         if (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_AB
@@ -3906,15 +3904,12 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         422, 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
     if (currentMap != -1
             && (loadGameMode != 0 || saveGameMode != 0 || m_randomMapMode != 0)) {
-        _FILETIME time;
-        _SYSTEMTIME sTime;
         char tempText[100];
-        FileTimeToLocalFileTime(&m_fileHeaders[currentMap].m_fileTime,
-                                &time);
-        FileTimeToSystemTime(&time, &sTime);
+        platform::FileDate date =
+            platform::localFileDate(m_fileHeaders[currentMap].m_fileTime);
         sprintf(tempText,
                 "%d/%d/%d - %d:%02d",
-                sTime.wMonth, sTime.wDay, sTime.wYear, sTime.wHour, sTime.wMinute);
+                date.month, date.day, date.year, date.hour, date.minute);
         smallFont->DrawBoundedString(tempText,
             gpWindowManager->screenBitmap, 422, 27, 278, 18, font::WHITE, font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     }
@@ -5310,13 +5305,13 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
 // Choose a free slot among fifteen filenames or reuse the oldest one.
 static std::string getRandomMapName()
 {
-    _finddata_t fileinfo;
+    platform::FoundFile fileinfo;
 
-    chdir("random_maps");
-    long findHandle = _findfirst("*.h3m",
+    platform::changeFolder("random_maps");
+    long findHandle = platform::findFirst("*.h3m",
                                  &fileinfo);
     if (findHandle == -1) {
-        chdir("..");
+        platform::changeFolder("..");
         return "random_map_1.h3m";
     }
 
@@ -5338,10 +5333,10 @@ static std::string getRandomMapName()
                 break;
             }
         }
-    } while (_findnext(findHandle, &fileinfo) == 0);
+    } while (platform::findNext(findHandle, &fileinfo));
 
-    chdir("..");
-    _findclose(findHandle);
+    platform::changeFolder("..");
+    platform::closeFind(findHandle);
 
     int which = 0;
     int oldest = times[0];
@@ -5892,9 +5887,9 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
     change_to_file_directory();
-    if (access(mapFileNameMsg->m_mapFileName, 0) == 0)
+    if (platform::fileExists(mapFileNameMsg->m_mapFileName))
     {
-        chdir("..");
+        platform::changeFolder("..");
         GameSelectionHeadersStruct mapHeader;
         GetHeader(get_file_directory(),
                   mapFileNameMsg->m_mapFileName, &mapHeader);
@@ -5911,7 +5906,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
             TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
         }
     } else {
-        chdir("..");
+        platform::changeFolder("..");
         CMapHeaderRequestMsg msg(mapFileNameMsg->m_randomMapList, mapFileNameMsg->m_nbr);
         TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
     }
@@ -7327,9 +7322,9 @@ void TSingleSelectionWindow::OnDeleteFile()
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
-    chdir("games");
-    DeleteFileA(fileName);
-    chdir("..");
+    platform::changeFolder("games");
+    platform::deleteFile(fileName);
+    platform::changeFolder("..");
     int i;
     for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)

@@ -1,0 +1,266 @@
+// Sound.h over the platform's mixer (Audio.h). Samples are the WAV files
+// of the sound archives in memory; music is the MP3 files of mp3\, decoded
+// whole. Volumes scale the amplitude. Miles ignores a null handle, and so
+// does this, but it says so: only a status is asked for without one, by
+// the game before its first music.
+#include "Platform/Sound.h"
+
+#include "Audio.h"
+#include "Files.h"
+#include "Host.h"
+
+#include <string>
+
+struct _SAMPLE {
+    platform::audio::SoundPointer sound;
+    platform::audio::VoiceId voice = 0;
+    int loops = 1;
+    int volume = 127;
+    bool stopped = false;
+};
+
+struct _STREAM {
+    platform::audio::SoundPointer sound;
+    platform::audio::VoiceId voice = 0;
+    int loops = 1;
+    int volume = 127;
+    int position = 0;
+};
+
+struct platform::SoundOutput {
+};
+
+namespace platform {
+namespace {
+
+SoundOutput g_output;
+
+float gain(int volume)
+{
+    return volume <= 0 ? 0.0f : volume >= 127 ? 1.0f : volume / 127.0f;
+}
+
+bool present(const void* handle, const char* call)
+{
+    if (!handle)
+        host::report("sound", "%s of no sound", call);
+    return handle != nullptr;
+}
+
+}
+
+void stopSoundSystem()
+{
+    audio::close();
+}
+
+void serviceSound()
+{
+    audio::service();
+}
+
+SoundDevice openSoundDevice()
+{
+    return audio::open() ? &g_output : nullptr;
+}
+
+Sample allocateSample(SoundDevice device)
+{
+    return present(device, "allocateSample") ? new _SAMPLE : nullptr;
+}
+
+void resetSample(Sample sample)
+{
+    if (!present(sample, "resetSample"))
+        return;
+    audio::stop(sample->voice);
+    sample->voice = 0;
+    sample->sound.reset();
+    sample->loops = 1;
+    sample->volume = 127;
+    sample->stopped = false;
+}
+
+void setSampleFile(Sample sample, const void* wave)
+{
+    if (!present(sample, "setSampleFile"))
+        return;
+    audio::stop(sample->voice);
+    sample->voice = 0;
+    // The RIFF header gives the file's length.
+    const unsigned char* bytes = static_cast<const unsigned char*>(wave);
+    std::size_t size = 8 + (bytes[4] | (bytes[5] << 8) | (bytes[6] << 16)
+                            | (static_cast<std::size_t>(bytes[7]) << 24));
+    sample->sound = audio::decodeWave(wave, size);
+    if (!sample->sound)
+        host::log("a sound effect of %zu bytes cannot be decoded and stays silent", size);
+}
+
+void setSampleLoops(Sample sample, int count)
+{
+    if (!present(sample, "setSampleLoops"))
+        return;
+    sample->loops = count;
+}
+
+void setSampleVolume(Sample sample, int volume)
+{
+    if (!present(sample, "setSampleVolume"))
+        return;
+    sample->volume = volume;
+    audio::setVolume(sample->voice, gain(volume));
+}
+
+int sampleVolume(Sample sample)
+{
+    if (!present(sample, "sampleVolume"))
+        return 0;
+    return sample->volume;
+}
+
+void startSample(Sample sample)
+{
+    if (!present(sample, "startSample"))
+        return;
+    audio::stop(sample->voice);
+    sample->voice = audio::play(sample->sound, sample->loops, gain(sample->volume));
+    sample->stopped = false;
+}
+
+void pauseSample(Sample sample)
+{
+    if (!present(sample, "pauseSample"))
+        return;
+    if (audio::active(sample->voice)) {
+        audio::pause(sample->voice, true);
+        sample->stopped = true;
+    }
+}
+
+void resumeSample(Sample sample)
+{
+    if (!present(sample, "resumeSample"))
+        return;
+    audio::pause(sample->voice, false);
+    sample->stopped = false;
+}
+
+void endSample(Sample sample)
+{
+    if (!present(sample, "endSample"))
+        return;
+    audio::stop(sample->voice);
+    sample->voice = 0;
+    sample->stopped = false;
+}
+
+int sampleStatus(Sample sample)
+{
+    if (!sample)
+        return 0;
+    if (!audio::active(sample->voice))
+        return soundDone;
+    return sample->stopped ? soundPaused : soundPlaying;
+}
+
+Music openMusic(SoundDevice device, const char* gamePath)
+{
+    if (!present(device, "openMusic"))
+        return nullptr;
+    std::string path = files::forReading(gamePath);
+    if (path.empty()) {
+        host::report("music file", "%s is not in the installed game", gamePath);
+        return nullptr;
+    }
+    audio::SoundPointer sound = audio::decodeFile(path.c_str());
+    if (!sound)
+        return nullptr;
+    Music music = new _STREAM;
+    music->sound = sound;
+    return music;
+}
+
+void closeMusic(Music music)
+{
+    if (!present(music, "closeMusic"))
+        return;
+    audio::stop(music->voice);
+    delete music;
+}
+
+void serviceMusic(Music)
+{
+    audio::service();
+}
+
+void startMusic(Music music)
+{
+    if (!present(music, "startMusic"))
+        return;
+    audio::stop(music->voice);
+    music->voice = audio::play(music->sound, music->loops, gain(music->volume),
+                               static_cast<std::size_t>(music->position));
+}
+
+void pauseMusic(Music music, bool paused)
+{
+    if (!present(music, "pauseMusic"))
+        return;
+    audio::pause(music->voice, paused);
+}
+
+int musicStatus(Music music)
+{
+    if (!music)
+        return 0;
+    if (!audio::active(music->voice))
+        return soundDone;
+    return audio::paused(music->voice) ? soundPaused : soundPlaying;
+}
+
+void setMusicVolume(Music music, int volume)
+{
+    if (!present(music, "setMusicVolume"))
+        return;
+    music->volume = volume;
+    audio::setVolume(music->voice, gain(volume));
+}
+
+int musicVolume(Music music)
+{
+    if (!present(music, "musicVolume"))
+        return 0;
+    return music->volume;
+}
+
+void setMusicLoops(Music music, int count)
+{
+    if (!present(music, "setMusicLoops"))
+        return;
+    music->loops = count;
+}
+
+// Positions are frames of the decoded music; the game only hands back
+// what it was given.
+int musicPosition(Music music)
+{
+    if (!present(music, "musicPosition"))
+        return 0;
+    if (audio::active(music->voice))
+        return static_cast<int>(audio::position(music->voice));
+    return music->position;
+}
+
+void setMusicPosition(Music music, int offset)
+{
+    if (!present(music, "setMusicPosition"))
+        return;
+    music->position = offset;
+    if (audio::active(music->voice)) {
+        bool paused = audio::paused(music->voice);
+        startMusic(music);
+        audio::pause(music->voice, paused);
+    }
+}
+
+}

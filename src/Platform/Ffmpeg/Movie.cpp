@@ -16,6 +16,7 @@ extern "C" {
 #include <unistd.h>
 
 #include <algorithm>
+#include <cerrno>
 #include <cstring>
 
 namespace platform::movie {
@@ -42,6 +43,8 @@ int readSource(void* opaque, std::uint8_t* buffer, int count)
     if (count <= 0)
         return AVERROR_EOF;
     ssize_t got = pread(source.descriptor, buffer, count, source.base + source.position);
+    if (got < 0)
+        host::log("movie: read of %d bytes: %s", count, std::strerror(errno));
     if (got <= 0)
         return AVERROR_EOF;
     source.position += got;
@@ -109,19 +112,29 @@ struct Stream {
             format = nullptr;
             av_freep(&io->buffer);
             avio_context_free(&io);
+            host::log("movie: FFmpeg does not know this file");
             return false;
         }
         index = av_find_best_stream(format, type, -1, -1, nullptr, 0);
-        if (index < 0)
+        // Many movies have no sound track, but all have a picture.
+        if (index < 0) {
+            if (type == AVMEDIA_TYPE_VIDEO)
+                host::log("movie: no picture");
             return false;
+        }
         const AVCodecParameters* parameters = format->streams[index]->codecpar;
         const AVCodec* decoder = avcodec_find_decoder(parameters->codec_id);
-        if (!decoder)
+        if (!decoder) {
+            host::log("movie: this FFmpeg has no decoder for %s",
+                      avcodec_get_name(parameters->codec_id));
             return false;
+        }
         codec = avcodec_alloc_context3(decoder);
         if (avcodec_parameters_to_context(codec, parameters) < 0
-            || avcodec_open2(codec, decoder, nullptr) < 0)
+            || avcodec_open2(codec, decoder, nullptr) < 0) {
+            host::log("movie: FFmpeg's decoder %s does not start", decoder->name);
             return false;
+        }
         packet = av_packet_alloc();
         return true;
     }
@@ -133,16 +146,22 @@ struct Stream {
             int received = avcodec_receive_frame(codec, frame);
             if (received == 0)
                 return true;
-            if (received != AVERROR(EAGAIN) || drained)
+            if (received != AVERROR(EAGAIN) || drained) {
+                if (received != AVERROR_EOF)
+                    host::log("movie: decoding stops with error %d", received);
                 return false;
+            }
             int read = av_read_frame(format, packet);
             if (read < 0) {
                 avcodec_send_packet(codec, nullptr);
                 drained = true;
                 continue;
             }
-            if (packet->stream_index == index)
-                avcodec_send_packet(codec, packet);
+            if (packet->stream_index == index) {
+                int sent = avcodec_send_packet(codec, packet);
+                if (sent < 0)
+                    host::log("movie: a packet of stream %d is damaged (error %d)", index, sent);
+            }
             av_packet_unref(packet);
         }
     }
@@ -240,6 +259,7 @@ public:
                                         static_cast<AVSampleFormat>(frame->format),
                                         frame->sample_rate, 0, nullptr) < 0
                     || swr_init(resampler) < 0) {
+                    host::log("movie: its sound cannot be converted");
                     m_audio.samples.clear();
                     host::report("movie sound", "the resampler refused %d Hz", m_audio.rate);
                     break;
@@ -251,6 +271,8 @@ public:
             int converted = swr_convert(resampler, &out, frame->nb_samples,
                                         const_cast<const std::uint8_t**>(frame->extended_data),
                                         frame->nb_samples);
+            if (converted < 0)
+                host::log("movie: %d samples of its sound are lost", frame->nb_samples);
             m_audio.samples.resize(at + static_cast<std::size_t>(std::max(converted, 0)) * m_audio.channels);
         }
         av_frame_free(&frame);
@@ -343,7 +365,7 @@ std::unique_ptr<Movie> open(int descriptor, Format format)
     source.descriptor = descriptor;
     source.base = lseek(descriptor, 0, SEEK_CUR);
     if (source.base < 0) {
-        host::report("movie", "its file has no position");
+        host::report("movie", "no position in descriptor %d: %s", descriptor, std::strerror(errno));
         return nullptr;
     }
     Info info;

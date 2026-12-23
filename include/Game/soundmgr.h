@@ -2,22 +2,23 @@
 #define HOMM3_SOUNDMGR_H
 
 #include "platform.h"
-#include <bink.h>
+#ifdef _WIN32
 #include <dsound.h>
-#include <Mss.h>
+#endif
 
 #include "basemgr.h"
 #include "kbwin.h"
 #include "sample.h"
 #include "terrain_type.h"
 #include "Platform/Thread.h"
+#include "Platform/Sound.h"
 
 void PollSound();
 
 // The resource supplies the sample bytes. Miles supplies a playback handle.
 struct SAMPLE2 {
     sample* resSample;
-    HSAMPLE playSample;
+    platform::Sample playSample;
 };
 
 // Returned when loading or playing a sample fails.
@@ -77,9 +78,9 @@ public:
     };
 
     int m_mssHandle;
-    HDIGDRIVER ds;
+    platform::SoundDevice ds;
     int m_samplesEnabled;
-    HSAMPLE m_sampleHandles[SAMPLE_HANDLE_CAPACITY];
+    platform::Sample m_sampleHandles[SAMPLE_HANDLE_CAPACITY];
     int m_sampleNum;
     signed char m_currentTerrainMusic;
     int m_playSounds;
@@ -101,13 +102,13 @@ public:
     virtual void Close();
     virtual int Main(message& msg);
     void AllocateSampleHandles();
-    HSAMPLE MemorySample(sample* sPtr);
-    long DigitalReport(HSAMPLE inSample, short operation);
+    platform::Sample MemorySample(sample* sPtr);
+    long DigitalReport(platform::Sample inSample, short operation);
     void SwitchAmbientMusic(int newMusicFileId);
     void StopAllSamples(int bStopMusicToo);
-    void StopSample(HSAMPLE inSample);
-    void WaitSample(HSAMPLE sample, int time = -1);
-    void ModifySample(HSAMPLE inSample, short sFunction, long value);
+    void StopSample(platform::Sample inSample);
+    void WaitSample(platform::Sample sample, int time = -1);
+    void ModifySample(platform::Sample inSample, short sFunction, long value);
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     int MusicPlaying();
@@ -130,7 +131,7 @@ extern int gbNoSound;
 // Open skips digital driver initialization when set.
 extern int gbDontTryDigital;
 
-extern HSTREAM MP3stream;
+extern platform::Music MP3stream;
 
 // Only Water through Underground index ambientFile. Rock has ID 0
 // and leaves the current track playing.

@@ -33,6 +33,7 @@
 #include "videogamestate.h"
 #include "textresource.h"
 #include "Platform/File.h"
+#include "Platform/OpenFile.h"
 
 namespace ResourceManager {
 // Give the resource readers a common input stream for disk files and
@@ -156,11 +157,11 @@ static std::string LODPath;
 }
 }
 
-HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
-HANDLE SoundFile = INVALID_HANDLE_VALUE;
+platform::FileHandle SoundFileCD = platform::noFile;
+platform::FileHandle SoundFile = platform::noFile;
 SoundHeaderStruct* SoundHeader;
 SoundHeaderStruct* SoundHeaderCD;
-HANDLE g_discSoundFile = INVALID_HANDLE_VALUE;
+platform::FileHandle g_discSoundFile = platform::noFile;
 SoundHeaderStruct* g_discSoundHeaders;
 int numSoundCD = 0;
 int numSound = 0;
@@ -176,14 +177,14 @@ enum t_sound_file_id {
 // Keep references so future lookups see the new directories and handles.
 struct t_sound_file_traits {
     t_sound_file_traits(SoundHeaderStruct* const& sounds, const int& count,
-                        HANDLE const& file)
+                        platform::FileHandle const& file)
         : m_sounds(sounds), m_count(count), m_file(file)
     {
     }
 
     SoundHeaderStruct* const& m_sounds;
     const int& m_count;
-    HANDLE const& m_file;
+    platform::FileHandle const& m_file;
 };
 
 t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
@@ -1348,10 +1349,9 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, int& siz
             SoundHeaderStruct& header = descriptor.m_sounds[x];
             size = header.size;
             data = TAutoArrayPtr<char>(new char[size]);
-            SetFilePointer(descriptor.m_file, header.offset, NULL,
-                           FILE_BEGIN);
+            platform::seekFile(descriptor.m_file, header.offset, platform::seekBegin);
             DWORD bytesRead;
-            ReadFile(descriptor.m_file, data.get(), size, &bytesRead, NULL);
+            platform::readFile(descriptor.m_file, data.get(), size, &bytesRead);
             return true;
         }
     } while (NEXT_ARCHIVE(archive, remaining));

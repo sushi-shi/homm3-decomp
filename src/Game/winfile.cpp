@@ -1,12 +1,13 @@
 // File wraps Windows file handles. CTextFile reads and writes lines
 // through the C runtime. CFindFile wraps a directory search.
 
-#include <io.h>
 #include <string>
 
 #include "winfile.h"
 
 #include "Platform/File.h"
+#include "Platform/Folder.h"
+#include "Platform/OpenFile.h"
 
 File::File()
 {
@@ -16,7 +17,7 @@ File::File()
 File::~File()
 {
     if (m_hFile)
-        CloseHandle(m_hFile);
+        platform::closeFile(m_hFile);
 }
 
 bool File::IsOpen()
@@ -29,7 +30,7 @@ bool File::Close()
     if (!m_hFile)
         return false;
 
-    CloseHandle(m_hFile);
+    platform::closeFile(m_hFile);
     m_hFile = NULL;
     return true;
 }
@@ -46,7 +47,7 @@ void File::UpdateError(const char* sError)
 
 bool File::Exists(const char* sFilename)
 {
-    return _access(sFilename, 0) == 0;
+    return platform::fileExists(sFilename);
 }
 
 bool File::Delete(const char* sFilename)
@@ -54,11 +55,12 @@ bool File::Delete(const char* sFilename)
     if (!Exists(sFilename))
         return false;
 
-    if (DeleteFileA(sFilename))
+    if (platform::deleteFile(sFilename))
         return true;
     return false;
 }
 
+#ifdef _WIN32
 // Never called. Refuse to overwrite a file and report why a rename failed.
 bool File::Rename(char* sOldName, char* sNewName)
 {
@@ -99,27 +101,26 @@ FileAttribute File::GetAttribute(char* sFilename)
 
     return attribute;
 }
+#endif
 
 // Reopening an existing file preserves its contents. A missing file
 // can be created only if the caller requested write access.
 bool File::Open(const char* sFilename, FileMode mode)
 {
     if (m_hFile) {
-        CloseHandle(m_hFile);
+        platform::closeFile(m_hFile);
         m_hFile = NULL;
     }
 
     if (Exists(sFilename)) {
-        m_hFile = CreateFileA(sFilename, mode, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                              FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
+        m_hFile = platform::openForAccess(sFilename, mode, false);
     } else {
         if (mode == modeRead)
             return false;
-        m_hFile = CreateFileA(sFilename, mode, FILE_SHARE_READ, NULL, CREATE_NEW,
-                              FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
+        m_hFile = platform::openForAccess(sFilename, mode, true);
     }
 
-    if (m_hFile == INVALID_HANDLE_VALUE) {
+    if (m_hFile == platform::noFile) {
         m_hFile = NULL;
         return false;
     }
@@ -133,7 +134,7 @@ unsigned long File::Write(void* pData, unsigned long dBytes)
     if (!m_hFile)
         return 0;
 
-    if (!WriteFile(m_hFile, pData, dBytes, &dBytesWritten, NULL))
+    if (!platform::writeFile(m_hFile, pData, dBytes, &dBytesWritten))
         return 0;
     return dBytesWritten;
 }
@@ -145,7 +146,7 @@ unsigned long File::Read(void* pData, unsigned long dBytes)
     if (!m_hFile)
         return 0;
 
-    if (!ReadFile(m_hFile, pData, dBytes, &dBytesRead, NULL))
+    if (!platform::readFile(m_hFile, pData, dBytes, &dBytesRead))
         return 0;
     return dBytesRead;
 }
@@ -155,7 +156,7 @@ unsigned long File::SeekEnd()
     if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_hFile, 0, NULL, FILE_END);
+    return platform::seekFile(m_hFile, 0, platform::seekEnd);
 }
 
 unsigned long File::SeekBegin()
@@ -163,7 +164,7 @@ unsigned long File::SeekBegin()
     if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
+    return platform::seekFile(m_hFile, 0, platform::seekBegin);
 }
 
 unsigned long File::SeekCur(int seekAmt)
@@ -171,7 +172,7 @@ unsigned long File::SeekCur(int seekAmt)
     if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_hFile, seekAmt, NULL, FILE_CURRENT);
+    return platform::seekFile(m_hFile, seekAmt, platform::seekCurrent);
 }
 
 unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
@@ -180,10 +181,10 @@ unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
         return 0;
 
     if (dStart == 0)
-        return SetFilePointer(m_hFile, dBytesToSeek, NULL, FILE_BEGIN);
+        return platform::seekFile(m_hFile, dBytesToSeek, platform::seekBegin);
 
-    SetFilePointer(m_hFile, dStart, NULL, FILE_BEGIN);
-    return SetFilePointer(m_hFile, dBytesToSeek, NULL, FILE_CURRENT);
+    platform::seekFile(m_hFile, dStart, platform::seekBegin);
+    return platform::seekFile(m_hFile, dBytesToSeek, platform::seekCurrent);
 }
 
 unsigned long File::GetPosition()
@@ -191,7 +192,7 @@ unsigned long File::GetPosition()
     if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_hFile, 0, NULL, FILE_CURRENT);
+    return platform::seekFile(m_hFile, 0, platform::seekCurrent);
 }
 
 unsigned long File::GetLength()
@@ -281,6 +282,8 @@ bool CTextFile::WriteLine(char* line)
     return true;
 }
 
+// Never used. Only the Windows builds keep it.
+#ifdef _WIN32
 CFindFile::CFindFile()
 {
     m_searchHandle = INVALID_HANDLE_VALUE;
@@ -387,3 +390,4 @@ bool CFindFile::IsArchived()
         return true;
     return false;
 }
+#endif

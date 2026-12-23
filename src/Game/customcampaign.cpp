@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #ifdef _WIN32
-#include <direct.h>
 #endif
 #include <string.h>
 #include <strstream>
@@ -55,6 +54,9 @@ public:
 #include "textresource.h"
 #include "town.h"
 #include "winmgr.h"
+#include "Platform/File.h"
+#include "Platform/Folder.h"
+#include "Platform/Sound.h"
 
 // The event building index is remapped before this lookup.
 const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
@@ -1689,10 +1691,12 @@ bool t_campaign_header::open()
     // Retail bug: the game records the current directory but always
     // changes to ".." afterward, even if entering "maps" failed.
     char currentDirectory[200];
-    getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("maps");
-    fileBuf->open(m_fileName.c_str(), std::ios::in | std::ios::binary);
-    chdir("..");
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    platform::changeFolder("maps");
+    char hostPath[_MAX_PATH];
+    if (platform::resolvePath(m_fileName.c_str(), hostPath, sizeof(hostPath)))
+        fileBuf->open(hostPath, std::ios::in | std::ios::binary);
+    platform::changeFolder("..");
     if (fileBuf->is_open()) {
         m_stream = fileBuf;
     } else {
@@ -1970,8 +1974,8 @@ void t_campaign_movie::play()
                     if (speechDone)
                         speechEnd = GameTime::Get();
                 }
-            } else if (music && AIL_stream_status(MP3stream)
-                                    != SMP_PLAYING) {
+            } else if (music && platform::musicStatus(MP3stream)
+                                    != platform::soundPlaying) {
                 gConfig.musicOn /= 2;
                 gpSoundManager->StartMP3(music);
                 mp3Started = 1;

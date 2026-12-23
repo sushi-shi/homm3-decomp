@@ -39,9 +39,14 @@ add_library(Platform STATIC
   Ffmpeg/Movie.cpp
   Ffmpeg/Sound.cpp
   Posix/File.cpp
+  Posix/Folder.cpp
+  Posix/OpenFile.cpp
   Sdl3/Audio.cpp
   Sdl3/Window.cpp
-  Thread.cpp)
+  Settings.cpp
+  Sound.cpp
+  Thread.cpp
+  Video.cpp)
 if(EMSCRIPTEN)
   target_sources(Platform PRIVATE Web/Data.cpp Web/Page.cpp)
 endif()
@@ -54,14 +59,10 @@ homm3_posix_port(Platform)
 # that shared sources still use, over the platform layer. Each goes when
 # its callers move to an interface (docs/porting.md).
 add_library(Win32Shim STATIC
-  Win32Shim/advapi32.cpp
   Win32Shim/ddraw.cpp
   Win32Shim/dplay.cpp
-  Win32Shim/io.cpp
   Win32Shim/kernel32.cpp
-  Win32Shim/miles.cpp
   Win32Shim/msvcrt.cpp
-  Win32Shim/rad.cpp
   Win32Shim/user32.cpp
   Win32Shim/victor_pcx.cpp)
 target_include_directories(Win32Shim PRIVATE

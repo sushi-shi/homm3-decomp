@@ -4,6 +4,7 @@
 #include "platform.h"
 
 #include "struct.h"
+#include "Platform/Instance.h"
 
 void AppExit();
 void Process1WindowsMessage();
@@ -42,7 +43,7 @@ extern int gbInSetupDialog;
 
 extern char g_windowClassName[];
 extern char g_windowTitle[];
-extern HANDLE gEventHandle;
+extern platform::Instance gEventHandle;
 extern int giLimitPlayer;
 extern char gcCommandLine[61];
 extern LONG lTemp;

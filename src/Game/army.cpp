@@ -39,6 +39,7 @@
 #include "townmgr.h"
 #include "winmgr.h"
 #include "Platform/Random.h"
+#include "Platform/Sound.h"
 #include "language.h"
 
 int giWalkingFrom = combatManager::INVALID_HEX_INDEX;
@@ -3145,7 +3146,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     gpCombatManager->ResetLimitCreature();
     gpCombatManager->MarkCreatureEffect(group, index);
     gpCombatManager->ComputeMaxExtent();
-    HSAMPLE shoot_sample =
+    platform::Sample shoot_sample =
         gpSoundManager->MemorySample(armySample[SHOOT_SAMPLE]);
 
     const int numFrames = sMonFrameInfo.iAttackFrames > 0
@@ -3160,7 +3161,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     currFrameIndex = 0;
     gpCombatManager->ShootBallisticMissile(startX, startY, destX, destY,
                                            missileIcon);
-    HSAMPLE hit_sample = gpSoundManager->MemorySample(sample2b);
+    platform::Sample hit_sample = gpSoundManager->MemorySample(sample2b);
 
     CSprite* explosion = ResourceManager::GetSprite(
         levelsDestroyed == 0

@@ -18,6 +18,7 @@
 #include "terrain.h"
 #include "textresource.h"
 #include "winmgr.h"
+#include "Platform/Sound.h"
 
 enum ECursorMoveTuning {
     CURSOR_IRREGULAR_STEP_PIXELS = 10,
@@ -34,7 +35,7 @@ static const int g_scrollDelayValues[] = { 100, 50, 50, 50, 100 };
 
 // Current and queued walking sounds. The next sample starts when the
 // eight-frame walk cycle wraps.
-HSAMPLE hWalkSample = NULL;
+platform::Sample hWalkSample = NULL;
 sample* newWalkSample = NULL;
 
 void advManager::StartCursor(EMapDirection direction)

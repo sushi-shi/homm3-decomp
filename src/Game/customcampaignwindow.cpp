@@ -1,8 +1,6 @@
 // The custom campaign chooser reads the headers of *.h3c files in Maps.
 
 #include <algorithm>
-#include <direct.h>
-#include <io.h>
 
 #include "window.h"
 #include "button.h"
@@ -21,6 +19,7 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 #include "language.h"
+#include "Platform/Folder.h"
 
 // Clicking either column selects the same visible row. The slider
 // moves the first header shown and keeps the selected row in place.
@@ -115,26 +114,26 @@ public:
 // Keep only readable files with at least one playable scenario.
 void t_custom_campaign_window::read_headers()
 {
-    _finddata_t fileInfo;
+    platform::FoundFile fileInfo;
     char currentDirectory[100];
     long findHandle;
     t_campaign_header* header;
 
     // Retail bug: If entering Maps fails, the search runs in the current
-    // directory and the subsequent chdir("..") still climbs one level.
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("Maps");
-    _getcwd(currentDirectory, sizeof(currentDirectory));
-    findHandle = _findfirst(
+    // directory and the change to ".." after it still climbs one level.
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    platform::changeFolder("Maps");
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    findHandle = platform::findFirst(
         "*.h3c", &fileInfo);
-    chdir("..");
-    _getcwd(currentDirectory, sizeof(currentDirectory));
+    platform::changeFolder("..");
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
     if (findHandle == -1)
         return;
 
     do {
         header = new t_campaign_header(fileInfo.name);
-        _getcwd(currentDirectory, sizeof(currentDirectory));
+        platform::currentFolder(currentDirectory, sizeof(currentDirectory));
         if (!header->open()) {
             delete header;
         } else if (header->get_valid_scenario_count() == 0) {
@@ -144,10 +143,10 @@ void t_custom_campaign_window::read_headers()
             header->close();
             m_campaignHeaders.push_back(header);
         }
-        _getcwd(currentDirectory, sizeof(currentDirectory));
-    } while (_findnext(findHandle, &fileInfo) == 0);
-    _findclose(findHandle);
-    _getcwd(currentDirectory, sizeof(currentDirectory));
+        platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    } while (platform::findNext(findHandle, &fileInfo));
+    platform::closeFind(findHandle);
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
 
     std::sort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
               CampaignHeaderPointerLess());
