@@ -102,8 +102,8 @@ game indexes them.
   it), no case in `advManager::DispatchEvent` (0x4a84f0, the visit switch),
   no randomizer, no text in any table, no Dreamcast function (`homm3
   dreamcast find Market` lists only marketplaces/black markets). The name is
-  all that survives; in HoMM2 terms it would have been where a hero unlearns
-  skills, but nothing in this code says what it did. Cut object, high
+  all that survives. Heroes II has no object of this name, and nothing in this
+  code says what it did. Cut object, high
   confidence that nothing implements it.
 - **18/19 Creature Generator 2/3** (multi-creature dwellings): no templates.
   `game::RandomizeEvents` (0x4c0cc0) shows a `MessageBoxA` "Invalid
