@@ -99,15 +99,15 @@ class TObstaclePlacerMap : public t_random_object_map {
 public:
     TObstaclePlacerMap(TGameMap* pMap, const TGameMapMask* pMask, bool bSecondLayer);
 
-    virtual bool getFirstObject(unsigned int* pObjID);
-    virtual bool getNextObject(unsigned int* pObjID);
-    virtual const TObjectType& getObjectType(unsigned int objID);
-    virtual TTilePoint getObjectLoc(unsigned int objID);
-    virtual int getTerrain(TTilePoint loc);
+    virtual bool getFirstObject(u32* pObjID);
+    virtual bool getNextObject(u32* pObjID);
+    virtual const TObjectType& getObjectType(u32 objID);
+    virtual TTilePoint getObjectLoc(u32 objID);
+    virtual i32 getTerrain(TTilePoint loc);
     virtual bool isClear(TTilePoint loc);
     virtual bool isObstacleArea(TTilePoint loc);
     virtual void placeObject(const TObjectType& objType, TTilePoint loc);
-    virtual void eraseObject(unsigned int objID);
+    virtual void eraseObject(u32 objID);
 
 private:
     TGameMap* _m_pMap;
@@ -178,7 +178,7 @@ TObstaclePlacerMap::TObstaclePlacerMap(TGameMap* pMap, const TGameMapMask* pMask
 {
 }
 
-bool TObstaclePlacerMap::getFirstObject(unsigned int* pObjID)
+bool TObstaclePlacerMap::getFirstObject(u32* pObjID)
 {
     TMapLayerObjectID objID = static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getFirstObjectID();
     if (objID == TGameMap::TLayer::s_kInvalidObjID)
@@ -187,7 +187,7 @@ bool TObstaclePlacerMap::getFirstObject(unsigned int* pObjID)
     return true;
 }
 
-bool TObstaclePlacerMap::getNextObject(unsigned int* pObjID)
+bool TObstaclePlacerMap::getNextObject(u32* pObjID)
 {
     TMapLayerObjectID objID = static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getNextObjectID(*pObjID);
     if (objID == TGameMap::TLayer::s_kInvalidObjID)
@@ -196,17 +196,17 @@ bool TObstaclePlacerMap::getNextObject(unsigned int* pObjID)
     return true;
 }
 
-const TObjectType& TObstaclePlacerMap::getObjectType(unsigned int objID)
+const TObjectType& TObstaclePlacerMap::getObjectType(u32 objID)
 {
     return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getObject(objID).getObjectType();
 }
 
-TTilePoint TObstaclePlacerMap::getObjectLoc(unsigned int objID)
+TTilePoint TObstaclePlacerMap::getObjectLoc(u32 objID)
 {
     return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getObjectLoc(objID);
 }
 
-int TObstaclePlacerMap::getTerrain(TTilePoint loc)
+i32 TObstaclePlacerMap::getTerrain(TTilePoint loc)
 {
     return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getCell(loc).getTerrainType();
 }
@@ -227,7 +227,7 @@ void TObstaclePlacerMap::placeObject(const TObjectType& objType, TTilePoint loc)
     _m_pMap->insertObject(_m_bSecondLayer, pObj, loc);
 }
 
-void TObstaclePlacerMap::eraseObject(unsigned int objID)
+void TObstaclePlacerMap::eraseObject(u32 objID)
 {
     _m_pMap->eraseObject(_m_bSecondLayer, objID);
 }
@@ -477,7 +477,7 @@ BOOL TMapView::PreCreateWindow(CREATESTRUCT& cs)
 }
 
 // Animate every open view's map to a frame of the animation cycle.
-void TMapView::animate(unsigned int frameNum, bool bForce)
+void TMapView::animate(u32 frameNum, bool bForce)
 {
     for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
         (*it)->_m_pMapFrameWnd->animate(frameNum, bForce);
@@ -492,21 +492,22 @@ void TMapView::resetAnimation()
 // the views opened later.
 void TMapView::setZoom(TZoom zoom)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(), std::bind2nd(std::mem_fun1(&TMapView::_setZoom), zoom));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setZoom(zoom);
     _s_zoom = zoom;
 }
 
 void TMapView::setViewGrid(bool bViewGrid)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(),
-                  std::bind2nd(std::mem_fun1(&TMapView::_setViewGrid), bViewGrid));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setViewGrid(bViewGrid);
     _s_bViewGrid = bViewGrid;
 }
 
 void TMapView::setViewPassability(bool bViewPassability)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(),
-                  std::bind2nd(std::mem_fun1(&TMapView::_setViewPassability), bViewPassability));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setViewPassability(bViewPassability);
     _s_bViewPassability = bViewPassability;
 }
 
@@ -619,7 +620,7 @@ void TMapView::onEditCursorTilePosChanged(TMapEditingWnd* pWnd, const CPoint& po
 }
 
 // Show the selected object's name in the status bar, or clear it.
-void TMapView::onEditObjectSelected(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapView::onEditObjectSelected(TMapEditingWnd* pWnd, u32 objID)
 {
     if (objID != TGameMap::TLayer::s_kInvalidObjID) {
         const TGameMap* pMap = getPDocument()->getPMap();
@@ -633,7 +634,7 @@ void TMapView::onEditObjectSelected(TMapEditingWnd* pWnd, unsigned int objID)
 // Open an object's properties on a copy of the map. When the dialog
 // changed something, back the map up for undo, commit the copy and tell
 // the document which object changed.
-void TMapView::onEditEditObject(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapView::onEditEditObject(TMapEditingWnd* pWnd, u32 objID)
 {
     TGameMap map(*getPDocument()->getPMap());
     TGameMap::TLayer* pLayer = map.getPLayer(_m_bViewUnderground);
@@ -646,7 +647,7 @@ void TMapView::onEditEditObject(TMapEditingWnd* pWnd, unsigned int objID)
 }
 
 // Delete an object, after a backup for undo.
-void TMapView::onEditDeleteObject(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapView::onEditDeleteObject(TMapEditingWnd* pWnd, u32 objID)
 {
     getPDocument()->backupMap();
     getPDocument()->removeObject(_m_bViewUnderground, objID);
@@ -654,7 +655,7 @@ void TMapView::onEditDeleteObject(TMapEditingWnd* pWnd, unsigned int objID)
 
 // Pick up a placed object to move it: back the map up, remember where it
 // stood so that a failed drop can put it back, and float it.
-void TMapView::onEditGrabObject(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapView::onEditGrabObject(TMapEditingWnd* pWnd, u32 objID)
 {
     getPDocument()->backupMap();
     const TGameMap::TLayer* pLayer = getPDocument()->getPMap()->getPLayer(_m_bViewUnderground);
@@ -669,7 +670,7 @@ void TMapView::onEditGrabObject(TMapEditingWnd* pWnd, unsigned int objID)
 
 // Float a copy of a placed object; the view owns the copy until it is
 // dropped.
-void TMapView::onEditCopyObject(TMapEditingWnd* pWnd, unsigned int objID)
+void TMapView::onEditCopyObject(TMapEditingWnd* pWnd, u32 objID)
 {
     const TGameMap* pMap = getPDocument()->getPMap();
     _m_pNewFloatingObj = pMap->getLayer(_m_bViewUnderground).getObject(objID).clone();
@@ -685,7 +686,7 @@ void TMapView::onEditCopyObject(TMapEditingWnd* pWnd, unsigned int objID)
 // new object is placed after a backup for undo and is thrown away when it
 // does not fit. A Grail within nine cells of the edge says so; other bad
 // places beep.
-void TMapView::onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, unsigned int x, unsigned int y)
+void TMapView::onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, u32 x, u32 y)
 {
     assert(&obj == _m_pFloatingObj);
     if (_m_pNewFloatingObj.get() == NULL) {
@@ -757,12 +758,12 @@ void TMapView::onEditDiscardObject(TMapEditingWnd* pWnd, const TGUIGameObject& o
 void TMapView::onEditPasteObject(TMapEditingWnd* pWnd, const TGameObject& obj, const CRect& rect)
 {
     getPDocument()->backupMap();
-    unsigned int minX = rect.left + obj.getWidth() - 1;
-    unsigned int minY = rect.top + obj.getHeight() - 1;
-    unsigned int maxX = minX + rect.Width() - 1;
-    unsigned int maxY = minY + rect.Height() - 1;
-    unsigned int x = minX;
-    unsigned int y = minY;
+    u32 minX = rect.left + obj.getWidth() - 1;
+    u32 minY = rect.top + obj.getHeight() - 1;
+    u32 maxX = minX + rect.Width() - 1;
+    u32 maxY = minY + rect.Height() - 1;
+    u32 x = minX;
+    u32 y = minY;
     try {
         std::auto_ptr<TGameObject> pClone = obj.clone();
         _placeObjectWithExceptionHandlingImpl(pClone, x, y);
@@ -988,42 +989,42 @@ void TMapView::onEditFillRectEndDrag(TMapEditingWnd* pWnd, const CRect& rect)
 // The object kinds' properties dialogs. Each works on the map copy or the
 // object it is given and returns whether it changed anything; an object
 // without properties only gets a dialog that says so.
-bool TMapView::onEditProperties(TGameObject* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TGameObject* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TObjectPropsDlg dlg(this, pObj);
     dlg.DoModal();
     return false;
 }
 
-bool TMapView::onEditProperties(THeroPlaceholder* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(THeroPlaceholder* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     THeroPlaceholderPropsDlg dlg(this, pMap, bSecondLayer, objID);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TNonRandomHero* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TNonRandomHero* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TNonRandomHeroPropsSheet sheet(this, pMap, bSecondLayer, objID, true);
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TRandomHero* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TRandomHero* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TRandomHeroPropsSheet sheet(this, pMap, bSecondLayer, objID, true);
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TPrison* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TPrison* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TPrisonPropsSheet sheet(this, pMap, bSecondLayer, objID);
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TTown* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TTown* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TTownPropsSheet sheet(this, pMap, bSecondLayer, objID);
     sheet.DoModal();
@@ -1031,24 +1032,24 @@ bool TMapView::onEditProperties(TTown* pObj, TGameMap* pMap, bool bSecondLayer, 
 }
 
 // An event may address only the players present on the map.
-bool TMapView::onEditProperties(TEvent* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TEvent* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TPlayerMask availablePlayers;
-    for (unsigned int player = 0; player < kNumPlayers; ++player)
+    for (u32 player = 0; player < kNumPlayers; ++player)
         availablePlayers[player] = pMap->isPlayerPresent(TPlayer(player));
     TEventPropsSheet sheet(this, pObj, availablePlayers, pMap->getVersion());
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TMonster* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TMonster* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TMonsterPropsSheet sheet(this, pObj, pMap->getVersion());
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TFlaggableObject* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TFlaggableObject* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     // An abandoned mine's subtype is kNumGameResourceTypes.
     if ((pObj->getType() == MINE || pObj->getType() == ABANDONED_MINE) && pObj->getExtra() >= kNumGameResourceTypes)
@@ -1058,112 +1059,112 @@ bool TMapView::onEditProperties(TFlaggableObject* pObj, TGameMap* pMap, bool bSe
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TAbandonedMine* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TAbandonedMine* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TAbandonedMinePropsDlg dlg(this, pObj);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TGarrison* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TGarrison* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TGarrisonPropsDlg dlg(this, pObj, pMap->getVersion());
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TSign* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TSign* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TSignPropsDlg dlg(this, pObj);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TGameArtifact* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TGameArtifact* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TArtifactPropsSheet sheet(this, pObj, pMap->getVersion());
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TSpellScroll* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TSpellScroll* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TSpellScrollPropsSheet sheet(this, pObj, pMap->getVersion());
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TGameResource* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TGameResource* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TResourcePropsSheet sheet(this, pObj, pMap->getVersion());
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TBlackBox* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TBlackBox* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TBlackBoxPropsSheet sheet(this, pObj, pMap->getVersion());
     sheet.DoModal();
     return sheet.wasModified();
 }
 
-bool TMapView::onEditProperties(TScholar* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TScholar* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TScholarPropsDlg dlg(this, pObj);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TSeersHut* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TSeersHut* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TSeersHutPropsDlg dlg(this, pMap, bSecondLayer, objID);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(THolyGrail* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(THolyGrail* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     THolyGrailPropsDlg dlg(this, pObj);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TShrine* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TShrine* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TShrinePropsDlg dlg(this, pObj);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TRandomGenerator* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TRandomGenerator* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TRandomGeneratorPropsDlg dlg(this, pMap, bSecondLayer, objID);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TRandomlyAlignedGenerator* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TRandomlyAlignedGenerator* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TRandomlyAlignedGeneratorPropsDlg dlg(this, pMap, bSecondLayer, objID);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TRandomlyLeveledGenerator* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TRandomlyLeveledGenerator* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TRandomlyLeveledGeneratorPropsDlg dlg(this, pObj);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TQuestGuard* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TQuestGuard* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TQuestGuardPropsDlg dlg(this, pMap, bSecondLayer, objID);
     dlg.DoModal();
     return dlg.wasModified();
 }
 
-bool TMapView::onEditProperties(TWitchHut* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TMapView::onEditProperties(TWitchHut* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     TWitchHutPropsDlg dlg(this, pObj, pMap->getVersion());
     dlg.DoModal();
@@ -1182,7 +1183,7 @@ void TMapView::_deleteAll()
 }
 
 // Place an object on the visible layer and select it.
-void TMapView::_placeObjectImpl(std::auto_ptr<TGameObject> pObj, unsigned int x, unsigned int y)
+void TMapView::_placeObjectImpl(std::auto_ptr<TGameObject> pObj, u32 x, u32 y)
 {
     TMapLayerObjectID objID = getPDocument()->placeObject(_m_bViewUnderground, pObj, TTilePoint(x, y));
     _m_pMapFrameWnd->selectObject(objID);
@@ -1193,8 +1194,8 @@ void TMapView::_placeObjectImpl(std::auto_ptr<TGameObject> pObj, unsigned int x,
 // the class, a player who already has eight heroes, a Grail already
 // placed, or a type the map's version does not have. Bad places are left
 // to the caller.
-void TMapView::_placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> pObj, unsigned int x,
-                                                     unsigned int y)
+void TMapView::_placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> pObj, u32 x,
+                                                     u32 y)
 {
     try {
         _placeObjectImpl(pObj, x, y);
@@ -1235,40 +1236,40 @@ void TMapView::_placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> 
 //     +-------------------+ +---------------------+  cy
 //
 //     pane = the wider of the mini map and the toolkit's minimum width
-void TMapView::_layout(int cx, int cy)
+void TMapView::_layout(i32 cx, i32 cy)
 {
     CSize miniMapSize = getWindowRect(_m_pMiniMapWnd).Size();
     CSize toolkitSize = _m_pToolkitWnd->getMinSize();
-    int paneWidth = max(miniMapSize.cx, toolkitSize.cx);
+    i32 paneWidth = max(miniMapSize.cx, toolkitSize.cx);
     _m_pMiniMapWnd->MoveWindow(cx - paneWidth, 0, 0, 0);
     _m_pMapFrameWnd->MoveWindow(0, 0, cx - paneWidth - 1, cy);
     _m_pToolkitWnd->MoveWindow(cx - paneWidth, miniMapSize.cy + 1, paneWidth, cy - miniMapSize.cy - 1);
 }
 
-// The shared settings, one view at a time. They return an int for
-// std::mem_fun and mem_fun1.
-int TMapView::_resetAnimation()
+// The shared settings, one view at a time. _resetAnimation returns a value
+// because Visual C++ 6.0 cannot use std::mem_fun without one.
+i32 TMapView::_resetAnimation()
 {
     assert(_m_pMapFrameWnd != NULL);
     _m_pMapFrameWnd->resetAnimation();
     return 0;
 }
 
-int TMapView::_setZoom(TZoom zoom)
+i32 TMapView::_setZoom(TZoom zoom)
 {
     assert(_m_pMapFrameWnd != NULL);
     _m_pMapFrameWnd->setZoom(zoom);
     return 0;
 }
 
-int TMapView::_setViewGrid(bool bViewGrid)
+i32 TMapView::_setViewGrid(bool bViewGrid)
 {
     assert(_m_pMapFrameWnd != NULL);
     _m_pMapFrameWnd->showGrid(bViewGrid);
     return 0;
 }
 
-int TMapView::_setViewPassability(bool bViewPassability)
+i32 TMapView::_setViewPassability(bool bViewPassability)
 {
     assert(_m_pMapFrameWnd != NULL);
     _m_pMapFrameWnd->showPassability(bViewPassability);
@@ -1439,8 +1440,8 @@ void TMapView::_backupObstacleMask()
 // exclusive) as obstacle area and repaint it.
 void TMapView::_paintObstacleArea(const CRect& rect)
 {
-    for (int y = rect.top; y < rect.bottom; ++y)
-        for (int x = rect.left; x < rect.right; ++x)
+    for (i32 y = rect.top; y < rect.bottom; ++y)
+        for (i32 x = rect.left; x < rect.right; ++x)
             _m_pObstacleMask->setTileState(x, y, _m_bViewUnderground, TGameMapMask::eTileObstacle);
     if (_m_pMapFrameWnd != NULL) {
         _m_pMapFrameWnd->update(rect);
@@ -1460,12 +1461,12 @@ void TMapView::_paintObstacleArea(const CRect& rect)
 void TMapView::_paintBorderedObstacleArea(const CRect& rect)
 {
     const TGameMap* pMap = getPDocument()->getPMap();
-    int width = pMap->getWidth();
-    int height = pMap->getHeight();
+    i32 width = pMap->getWidth();
+    i32 height = pMap->getHeight();
     CPoint point;
-    int xEnd;
+    i32 xEnd;
     if (rect.top >= 1) {
-        int xStart = max(rect.left - 1, 0);
+        i32 xStart = max(rect.left - 1, 0);
         xEnd = min(rect.right + 1, width);
         point.y = rect.top - 1;
         for (point.x = xStart; point.x < xEnd; ++point.x) {
@@ -1536,12 +1537,12 @@ void TMapView::_eraseObstacleArea(const CRect& rect)
 void TMapView::_eraseBorderedObstacleArea(const CRect& rect)
 {
     const TGameMap* pMap = getPDocument()->getPMap();
-    int width = pMap->getWidth();
-    int height = pMap->getHeight();
+    i32 width = pMap->getWidth();
+    i32 height = pMap->getHeight();
     CPoint point;
-    int xEnd;
+    i32 xEnd;
     if (rect.top >= 1) {
-        int xStart = max(rect.left - 1, 0);
+        i32 xStart = max(rect.left - 1, 0);
         xEnd = min(rect.right + 1, width);
         point.y = rect.top - 1;
         for (point.x = xStart; point.x < xEnd; ++point.x) {
@@ -1585,7 +1586,7 @@ void TMapView::_eraseBorderedObstacleArea(const CRect& rect)
 }
 
 // Commands go to the map frame and its windows first.
-BOOL TMapView::OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo)
+BOOL TMapView::OnCmdMsg(UINT nID, i32 nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo)
 {
     if (_m_pMapFrameWnd != NULL && _m_pMapFrameWnd->OnCmdMsg(nID, nCode, pExtra, pHandlerInfo))
         return TRUE;
@@ -2556,7 +2557,7 @@ void TMapView::OnEditFind()
 {
     if (_m_mode != _eModeObjects)
         return;
-    int findType;
+    i32 findType;
     TMapLayerObjectID objID = _m_pMapFrameWnd->getSelectedObjectID();
     if (objID == TGameMap::TLayer::s_kInvalidObjID)
         findType = _m_lastFindType;
@@ -2602,7 +2603,7 @@ void TMapView::OnEditFindNext()
                                && pMap->getLayer(1U).getFirstObjectID() != TGameMap::TLayer::s_kInvalidObjID;
         if (!abLayerHasObjects[0] && !abLayerHasObjects[1])
             throw false;
-        unsigned int startLayer;
+        u32 startLayer;
         TMapLayerObjectID startObjID;
         TMapLayerObjectID selectedObjID = _m_pMapFrameWnd->getSelectedObjectID();
         if (selectedObjID == TGameMap::TLayer::s_kInvalidObjID) {
@@ -2612,7 +2613,7 @@ void TMapView::OnEditFindNext()
             startLayer = _m_bViewUnderground ? 1 : 0;
             startObjID = selectedObjID;
         }
-        unsigned int layer = startLayer;
+        u32 layer = startLayer;
         TMapLayerObjectID objID = startObjID;
         for (;;) {
             objID = pMap->getLayer(layer).getNextObjectID(objID);
@@ -2655,7 +2656,7 @@ void TMapView::OnEditFindPrev()
                                && pMap->getLayer(1U).getFirstObjectID() != TGameMap::TLayer::s_kInvalidObjID;
         if (!abLayerHasObjects[0] && !abLayerHasObjects[1])
             throw false;
-        unsigned int startLayer;
+        u32 startLayer;
         TMapLayerObjectID startObjID;
         TMapLayerObjectID selectedObjID = _m_pMapFrameWnd->getSelectedObjectID();
         if (selectedObjID == TGameMap::TLayer::s_kInvalidObjID) {
@@ -2665,7 +2666,7 @@ void TMapView::OnEditFindPrev()
             startLayer = _m_bViewUnderground ? 1 : 0;
             startObjID = selectedObjID;
         }
-        unsigned int layer = startLayer;
+        u32 layer = startLayer;
         TMapLayerObjectID objID = startObjID;
         for (;;) {
             objID = pMap->getLayer(layer).getPrevObjectID(objID);

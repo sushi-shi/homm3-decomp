@@ -4,14 +4,16 @@
 
 #include <functional>
 
+#include "fixed_ints.h"
+
 class TMapObjectRef {
 public:
     TMapObjectRef() : _m_bSecondLayer(false), _m_objectID(0) {}
-    TMapObjectRef(bool bSecondLayer, unsigned int objectID)
+    TMapObjectRef(bool bSecondLayer, u32 objectID)
         : _m_bSecondLayer(bSecondLayer), _m_objectID(objectID) {}
 
     bool getBSecondLayer() const { return _m_bSecondLayer; }
-    unsigned int getObjectID() const { return _m_objectID; }
+    u32 getObjectID() const { return _m_objectID; }
 
     friend bool operator==(const TMapObjectRef& lhs, const TMapObjectRef& rhs)
     {
@@ -22,7 +24,7 @@ private:
     friend struct std::less<TMapObjectRef>;
 
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
 };
 
 // The first layer's objects first, then by id.

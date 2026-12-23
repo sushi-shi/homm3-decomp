@@ -162,7 +162,7 @@ void TPannerCtrl::_track(const CPoint& point)
     case eNone:
         break;
     case eHorizontal: {
-        int dx;
+        i32 dx;
         if (point.x < 0) {
             dx = point.x;
             ::SetCursor(g_panWestCursor);
@@ -179,7 +179,7 @@ void TPannerCtrl::_track(const CPoint& point)
         break;
     }
     case eVertical: {
-        int dy;
+        i32 dy;
         if (point.y < 0) {
             dy = point.y;
             ::SetCursor(g_panNorthCursor);
@@ -249,14 +249,14 @@ void TPannerCtrl::_track(const CPoint& point)
 void TPannerCtrl::_setOffset(const CSize& offset)
 {
     DWORD time = GetMessageTime();
-    int dx = 0;
-    int dy = 0;
-    int oldOffset = _m_horz.m_offset;
+    i32 dx = 0;
+    i32 dy = 0;
+    i32 oldOffset = _m_horz.m_offset;
     _m_horz.m_offset = offset.cx;
     if (_m_horz.m_offset != 0) {
-        int distance = offset.cx < 0 ? -offset.cx : offset.cx;
-        unsigned int oldInterval = _m_horz.m_interval;
-        _m_horz.m_interval = clamp<unsigned int>(s_kMinInterval, s_kIntervalScale / (distance * distance), s_kMaxInterval);
+        i32 distance = offset.cx < 0 ? -offset.cx : offset.cx;
+        u32 oldInterval = _m_horz.m_interval;
+        _m_horz.m_interval = ::clamp<u32>(s_kMinInterval, s_kIntervalScale / (distance * distance), s_kMaxInterval);
         if (oldOffset == 0 || (oldOffset < 0 && _m_horz.m_offset > 0) || (oldOffset > 0 && _m_horz.m_offset < 0)) {
             _m_horz.m_remaining = time - _m_lastTime;
         } else {
@@ -271,9 +271,9 @@ void TPannerCtrl::_setOffset(const CSize& offset)
     oldOffset = _m_vert.m_offset;
     _m_vert.m_offset = offset.cy;
     if (_m_vert.m_offset != 0) {
-        int distance = offset.cy < 0 ? -offset.cy : offset.cy;
-        unsigned int oldInterval = _m_vert.m_interval;
-        _m_vert.m_interval = clamp<unsigned int>(s_kMinInterval, s_kIntervalScale / (distance * distance), s_kMaxInterval);
+        i32 distance = offset.cy < 0 ? -offset.cy : offset.cy;
+        u32 oldInterval = _m_vert.m_interval;
+        _m_vert.m_interval = ::clamp<u32>(s_kMinInterval, s_kIntervalScale / (distance * distance), s_kMaxInterval);
         if (oldOffset == 0 || (oldOffset < 0 && _m_vert.m_offset > 0) || (oldOffset > 0 && _m_vert.m_offset < 0)) {
             _m_vert.m_remaining = time - _m_lastTime;
         } else {
@@ -320,11 +320,11 @@ void TPannerCtrl::OnMButtonUp(UINT nFlags, CPoint point)
     if (_m_mode == eNone)
         return;
     if (!_m_bSticky && GetMessageTime() - _m_clickTime <= GetDoubleClickTime()) {
-        int width = GetSystemMetrics(SM_CXDOUBLECLK);
-        int left = _m_size.cx / 2 - width / 2;
+        i32 width = GetSystemMetrics(SM_CXDOUBLECLK);
+        i32 left = _m_size.cx / 2 - width / 2;
         if (point.x >= left && point.x < left + width) {
-            int height = GetSystemMetrics(SM_CYDOUBLECLK);
-            int top = _m_size.cy / 2 - height / 2;
+            i32 height = GetSystemMetrics(SM_CYDOUBLECLK);
+            i32 top = _m_size.cy / 2 - height / 2;
             if (point.y >= top && point.y < top + height) {
                 _m_bSticky = true;
                 return;
@@ -352,8 +352,8 @@ void TPannerCtrl::OnTimer(UINT nIDEvent)
         return;
     }
     DWORD elapsed = time - _m_lastTime;
-    int dx = 0;
-    int dy = 0;
+    i32 dx = 0;
+    i32 dy = 0;
     _m_lastTime = time;
     if (_m_horz.m_offset != 0) {
         DWORD rest = elapsed;

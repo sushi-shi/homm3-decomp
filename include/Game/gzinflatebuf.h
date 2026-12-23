@@ -4,26 +4,28 @@
 #include <streambuf>
 #include <zlib.h>
 
+#include "fixed_ints.h"
+
 // The editor writes a gzip member to a destination stream. The game
 // reads campaign data with the companion input buffer below.
 class TGzDeflateBuf : public std::streambuf {
 public:
-    TGzDeflateBuf(std::streambuf* pDestBuf, int level = Z_DEFAULT_COMPRESSION,
-                  int strategy = Z_DEFAULT_STRATEGY);
+    TGzDeflateBuf(std::streambuf* pDestBuf, i32 level = Z_DEFAULT_COMPRESSION,
+                  i32 strategy = Z_DEFAULT_STRATEGY);
     virtual ~TGzDeflateBuf();
 
 private:
-    virtual int sync();
-    virtual int overflow(int c);
+    virtual i32 sync();
+    virtual i32 overflow(i32 c);
 
 private:
-    void _putLong(unsigned long x);
+    void _putLong(u32 x);
 
     std::streambuf* _m_pDestBuf;
     z_stream _m_zstream;
     char* _m_pInBuf;               // the put area
     char* _m_pOutBuf;              // deflate's output window
-    unsigned long m_crc;
+    u32 m_crc;
 };
 
 // Read one gzip member or pass plain bytes through. Each buffer owns
@@ -39,7 +41,7 @@ public:
     virtual ~TGzInflateBuf();
 
 private:
-    virtual int underflow();
+    virtual i32 underflow();
 
 public:
     // Malformed compressed data and incomplete mandatory fields
@@ -50,16 +52,16 @@ public:
     z_stream _m_zstream;
     char* _m_pInBuf;
     char* _m_pOutBuf;
-    unsigned long m_crc;
+    u32 m_crc;
     bool m_isGzip;
     bool m_sourceEof;
     bool m_inflating;
 
 private:
-    int _getC();
+    i32 _getC();
     void _putBackC(char c);
-    inline int _mustGetC();
-    inline unsigned long _mustGetLong();
+    inline i32 _mustGetC();
+    inline u32 _mustGetLong();
 };
 
 #endif

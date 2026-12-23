@@ -1,16 +1,17 @@
 #ifndef HOMM3_GAMETYPEWINDOW_H
 #define HOMM3_GAMETYPEWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
 
 // Screen coordinates and dimensions in pixels.
 struct TGameTypeButtonRect {
-    short m_x;
-    short m_y;
-    short m_width;
-    short m_height;
+    i16 m_x;
+    i16 m_y;
+    i16 m_width;
+    i16 m_height;
 };
 
 class TGameTypeWindow : public heroWindow {
@@ -40,6 +41,6 @@ private:
 
 // SetupCDRom sets this flag when the disc is unavailable. The game
 // type menu then offers only Multiplayer and Back.
-extern int gbNoCDRom;
+extern i32 gbNoCDRom;
 
 #endif

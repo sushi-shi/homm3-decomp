@@ -1,11 +1,12 @@
 #ifndef HOMM3_TOWNMGR_GLOBALS_H
 #define HOMM3_TOWNMGR_GLOBALS_H
 
+#include "fixed_ints.h"
 #include "game.h"
 
 // Map shipyards and town docks charge the same price for a boat.
-const int BOAT_GOLD_COST = 1000;
-const int BOAT_WOOD_COST = 10;
+const i32 BOAT_GOLD_COST = 1000;
+const i32 BOAT_WOOD_COST = 10;
 
 // Conflux towns always teach the four schools of magic. The town screen
 // and the AI both use this fixed list when visiting the building.
@@ -30,7 +31,7 @@ enum EThievesGuildStat {
     TG_STAT_INCOME = 8
 };
 
-void GetCategoryStats(int whichCat, long value[], signed char index[]);
-void SortStats(long value[], signed char index[]);
+void GetCategoryStats(i32 whichCat, i32 value[], i8 index[]);
+void SortStats(i32 value[], i8 index[]);
 
 #endif

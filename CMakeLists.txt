@@ -41,7 +41,8 @@ add_subdirectory(src)
 target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=$<BOOL:${HOMM3_CHECK_GAME_DISC}>)
 if(HOMM3_CXX17)
   # Compile the interface checks without linking test objects into the game.
-  add_library(EngineTypeChecks OBJECT tests/engine_types.cpp)
+  add_library(EngineTypeChecks OBJECT
+    tests/engine_types.cpp tests/record_layouts.cpp)
   homm3_cpp(EngineTypeChecks)
   target_compile_options(EngineTypeChecks PRIVATE /Gr)
   add_dependencies(Heroes3 EngineTypeChecks)

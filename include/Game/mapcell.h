@@ -1,6 +1,7 @@
 #ifndef HOMM3_MAPCELL_H
 #define HOMM3_MAPCELL_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
 #include "terrainmask.h"
 #include "objectmask.h"
@@ -40,100 +41,100 @@ struct type_university;
 // convert_extra_info copies them into the current extraInfo layout.
 struct LegacyArtifactInfo {
 public:
-    signed long price : 4;
+    i32 price : 4;
     TCreatureType guard : 8;
     EGameResource resource_price : 4;
-    unsigned long guard_qty : 15;
-    unsigned long custom : 1;
+    u32 guard_qty : 15;
+    u32 custom : 1;
 };
 
 struct LegacySkeletonInfo {
 public:
-    unsigned long id : 5;
-    unsigned long unused : 1;
-    unsigned long artifact : 7;
-    unsigned long has_treasure : 1;
-    unsigned long : 18;
+    u32 id : 5;
+    u32 unused : 1;
+    u32 artifact : 7;
+    u32 has_treasure : 1;
+    u32 : 18;
 };
 
 struct LegacyMonsterInfo {
 public:
-    unsigned long qty : 12;
-    signed long disposition : 5;
-    unsigned long never_flee : 1;
-    unsigned long dont_grow : 1;
-    unsigned long index : 12;
-    unsigned long custom : 1;
+    u32 qty : 12;
+    i32 disposition : 5;
+    u32 never_flee : 1;
+    u32 dont_grow : 1;
+    u32 index : 12;
+    u32 custom : 1;
 };
 
 // The old pyramid stored the visitor mask and spell one bit lower.
 struct LegacyPyramidInfo {
 public:
-    unsigned long guarded : 1;
-    unsigned long unused : 3;
-    unsigned long visited_bits : 8;
+    u32 guarded : 1;
+    u32 unused : 3;
+    u32 visited_bits : 8;
     SpellID spell : 8;
-    unsigned long : 12;
+    u32 : 12;
 };
 
 struct LegacyTreasureInfo {
 public:
     TArtifact artifact : 8;
-    unsigned long is_artifact : 1;
-    unsigned long gold_amount : 4;
-    unsigned long : 19;
+    u32 is_artifact : 1;
+    u32 gold_amount : 4;
+    u32 : 19;
 };
 
 struct LegacyWagonInfo {
 public:
-    unsigned long resource_amount : 5;
-    unsigned long visited_bits : 8;
-    unsigned long full : 1;
-    unsigned long has_artifact : 1;
+    u32 resource_amount : 5;
+    u32 visited_bits : 8;
+    u32 full : 1;
+    u32 has_artifact : 1;
     TArtifact artifact : 8;
     EGameResource resource : 4;
-    unsigned long : 5;
+    u32 : 5;
 };
 
 struct LegacyTombInfo {
 public:
-    unsigned long full : 1;
-    unsigned long unused : 4;
-    unsigned long visited_bits : 8;
+    u32 full : 1;
+    u32 unused : 4;
+    u32 visited_bits : 8;
     TArtifact artifact : 8;
-    unsigned long : 11;
+    u32 : 11;
 };
 
 struct ShipyardInfo {
 public:
     enum { NO_BOAT = 0xff };
-    signed int owner : 8;
-    unsigned int boatX : 8;
-    unsigned int boatY : 8;
-    unsigned int unused : 8;
+    i32 owner : 8;
+    u32 boatX : 8;
+    u32 boatY : 8;
+    u32 unused : 8;
 };
 
 // Monster records trade four bits of the old twelve-bit index for
 // fractional growth. The custom flag stays at bit 31.
 struct MonsterInfo {
 public:
-    unsigned int qty : 12;
-    int disposition : 5;
-    unsigned int never_flee : 1;
-    unsigned int dont_grow : 1;
-    unsigned int index : 8;
+    u32 qty : 12;
+    i32 disposition : 5;
+    u32 never_flee : 1;
+    u32 dont_grow : 1;
+    u32 index : 8;
     // The weekly growth's fraction in sixteenths of a creature: PerWeek
     // grows (qty << 4) + this by a tenth and keeps the low four bits.
-    unsigned int m_growthRemainder : 4;
-    unsigned int custom : 1;
+    u32 m_growthRemainder : 4;
+    u32 custom : 1;
 };
 
 // A treasure chest holds an artifact or a multiple of 500 gold.
 struct TreasureInfo {
 public:
     TArtifact artifact : 10;
-    unsigned int is_artifact : 1;
-    unsigned int gold_amount : 4;
+    u32 is_artifact : 1;
+    u32 gold_amount : 4;
 };
 
 enum ScholarAwards {
@@ -153,8 +154,8 @@ public:
 
 struct ShrineInfo {
 public:
-    unsigned int unused : 5;
-    unsigned int visited_bits : 8;
+    u32 unused : 5;
+    u32 visited_bits : 8;
     SpellID spell : 10;
 };
 
@@ -171,117 +172,117 @@ enum ArtifactPrices {
 // Water wheels also store gold in units of 500.
 struct WaterWheelInfo {
 public:
-    unsigned int amount : 5;
-    unsigned int visited_bits : 8;
+    u32 amount : 5;
+    u32 visited_bits : 8;
 };
 
 struct WindMillInfo {
 public:
     EGameResource resource : 4;
-    unsigned int unused : 1;
-    unsigned int visited_bits : 8;
-    unsigned int amount : 4;
+    u32 unused : 1;
+    u32 visited_bits : 8;
+    u32 amount : 4;
 };
 
 struct LeanToInfo {
 public:
-    unsigned int id : 5;
-    unsigned int unused : 1;
-    unsigned int amount : 4;
-    unsigned int resource : 4;
+    u32 id : 5;
+    u32 unused : 1;
+    u32 amount : 4;
+    u32 resource : 4;
 };
 
 struct MagicSpringInfo {
 public:
-    unsigned int id : 5;
-    unsigned int unused : 1;
-    unsigned int full : 1;
+    u32 id : 5;
+    u32 unused : 1;
+    u32 full : 1;
 };
 
 struct MysticGardenInfo {
 public:
-    unsigned int id : 5;
-    unsigned int unused : 1;
+    u32 id : 5;
+    u32 unused : 1;
     EGameResource resource : 4;
-    unsigned int full : 1;
+    u32 full : 1;
 };
 
 struct TombInfo {
 public:
-    unsigned int full : 1;
-    unsigned int unused : 4;
-    unsigned int visited_bits : 8;
+    u32 full : 1;
+    u32 unused : 4;
+    u32 visited_bits : 8;
     TArtifact artifact : 10;
 };
 
 struct WitchHutInfo {
 public:
-    unsigned int unused : 5;
-    unsigned int visited_bits : 8;
+    u32 unused : 5;
+    u32 visited_bits : 8;
     TSecondarySkill skill : 7;
 };
 
 // The Fountain of Fortune can change luck by -1 through +3.
 struct FountainOfFortuneInfo {
 public:
-    unsigned int unused : 5;
-    unsigned int visited_bits : 8;
-    int luck_bonus : 4;
+    u32 unused : 5;
+    u32 visited_bits : 8;
+    i32 luck_bonus : 4;
 };
 
 // Many objects share this id and visited-player mask. Custom treasures
 // use the high thirteen bits for their flag and index.
 struct MapIdInfo {
 public:
-    unsigned int id : 5;
-    unsigned int visited_bits : 8;
-    unsigned int unused : 6;
-    unsigned int custom_index : 12;
-    unsigned int custom : 1;
+    u32 id : 5;
+    u32 visited_bits : 8;
+    u32 unused : 6;
+    u32 custom_index : 12;
+    u32 custom : 1;
 };
 
 // Index into BlackBoxList for Pandora's Box.
 struct BlackBoxInfo {
 public:
-    unsigned int index : 10;
+    u32 index : 10;
 };
 
 struct EventInfo {
 public:
-    unsigned int index : 10;
-    unsigned int allow_player : 8;
-    unsigned int allow_computer : 1;
-    unsigned int cancel_after_visit : 1;
+    u32 index : 10;
+    u32 allow_player : 8;
+    u32 allow_computer : 1;
+    u32 cancel_after_visit : 1;
 };
 
 struct CustomMapArtifactInfo {
 public:
-    unsigned int unused : 19;
-    unsigned int index : 12;
-    unsigned int custom : 1;
+    u32 unused : 19;
+    u32 index : 12;
+    u32 custom : 1;
 };
 
 struct CustomSpellScrollInfo {
 public:
-    unsigned int spell : 8;
-    unsigned int unused : 11;
-    unsigned int index : 12;
-    unsigned int custom : 1;
+    u32 spell : 8;
+    u32 unused : 11;
+    u32 index : 12;
+    u32 custom : 1;
 };
 
 struct type_pyramid_info {
 public:
-    unsigned int guarded : 1;
-    unsigned int unused : 4;
-    unsigned int visited_bits : 8;
+    u32 guarded : 1;
+    u32 unused : 4;
+    u32 visited_bits : 8;
     SpellID spell : 8;
 };
 
 struct WagonInfo {
-    unsigned int resource_amount : 5;
-    unsigned int visited_bits : 8;
-    unsigned int full : 1;
-    unsigned int has_artifact : 1;
+    u32 resource_amount : 5;
+    u32 visited_bits : 8;
+    u32 full : 1;
+    u32 has_artifact : 1;
     TArtifact artifact : 10;
     EGameResource resource : 4;
 };
@@ -289,10 +290,10 @@ struct WagonInfo {
 // The Corpse object keeps the artifact id even when empty, using -1.
 struct SkeletonInfo {
 public:
-    unsigned int id : 5;
-    unsigned int unused : 1;
+    u32 id : 5;
+    u32 unused : 1;
     TArtifact artifact : 10;
-    unsigned int has_treasure : 1;
+    u32 has_treasure : 1;
 };
 
 // A ninth guard bit in the expansion takes one bit from the quantity.
@@ -301,8 +302,8 @@ public:
     ArtifactPrices price : 4;
     TCreatureType guard : 9;
     EGameResource resource_price : 4;
-    unsigned int guard_qty : 14;
-    unsigned int custom : 1;
+    u32 guard_qty : 14;
+    u32 custom : 1;
 };
 
 enum WiseTreePrices {
@@ -313,31 +314,31 @@ enum WiseTreePrices {
 };
 
 struct WiseTreeInfo {
-    unsigned int id : 5;
-    unsigned int visited_bits : 8;
+    u32 id : 5;
+    u32 visited_bits : 8;
     WiseTreePrices price : 3;
 };
 
 struct type_creature_bank_info {
 public:
-    unsigned int unused : 5;
-    unsigned int visited_bits : 8;
-    unsigned int index : 12;
-    unsigned int empty : 1;
+    u32 unused : 5;
+    u32 visited_bits : 8;
+    u32 index : 12;
+    u32 empty : 1;
 };
 
 struct CustomResourceInfo {
 public:
-    unsigned int qty : 19;
-    unsigned int index : 12;
-    unsigned int custom : 1;
+    u32 qty : 19;
+    u32 index : 12;
+    u32 custom : 1;
 };
 
 struct type_university_info {
 public:
-    unsigned int unused : 5;
-    unsigned int visited_bits : 8;
-    unsigned int index : 12;
+    u32 unused : 5;
+    u32 visited_bits : 8;
+    u32 index : 12;
 };
 
 enum SeaChestRewardTypes {
@@ -357,7 +358,7 @@ struct ExtraInfoUnion {
 public:
     // Campfires use extraInfo directly.
     union {
-        unsigned long extraInfo;
+        u32 extraInfo;
         MapIdInfo item_id;
         struct FountainOfFortuneInfo fountain_of_fortune_info;
         ShipyardInfo shipyard_info;
@@ -398,29 +399,29 @@ public:
     ArtifactPrices GetArtifactPrice() const;
     bool IsDefendedArtifact() const;
     enum EGameResource GetArtifactResourceCost() const;
-    short GetBankBalance() const;
-    short GetBankGuardCount() const;
+    i16 GetBankBalance() const;
+    i16 GetBankGuardCount() const;
     BlackBoxData* get_black_box() const;
-    short GetCampfireSize() const;
+    i16 GetCampfireSize() const;
     enum EGameResource GetCampfireResource() const;
     type_creature_bank& get_creature_bank() const;
     void clear_visited_bits();
-    short GetItemId() const;
-    short get_custom_index() const;
-    bool PlayerKnowsCell(short player) const;
-    void SetCellVisited(short player);
+    i16 GetItemId() const;
+    i16 get_custom_index() const;
+    bool PlayerKnowsCell(i16 player) const;
+    void SetCellVisited(i16 player);
     void FillGarden(EGameResource resource);
     bool GardenIsFull() const;
     enum EGameResource GetGardenResource() const;
-    void SetGarden(short id, EGameResource resource);
+    void SetGarden(i16 id, EGameResource resource);
     void SetGardenEmpty();
     void ClearLeanTo();
-    short GetLeanToAmount() const;
+    i16 GetLeanToAmount() const;
     EGameResource GetLeanToResource() const;
-    void SetLeanTo(short id, short amount, EGameResource resource);
+    void SetLeanTo(i16 id, i16 amount, EGameResource resource);
     bool MagicSpringIsFull() const;
     void FillMagicSpring(bool full);
-    void SetMagicSpring(short id, bool full);
+    void SetMagicSpring(i16 id, bool full);
     SpellID get_pyramid_spell() const;
     bool pyramid_is_guarded() const;
     void set_pyramid(bool guards, SpellID new_spell);
@@ -435,32 +436,32 @@ public:
     SpellID GetShrineSpell() const;
     bool SkeletonHasTreasure() const;
     TArtifact GetSkeletonArtifact() const;
-    void SetSkeleton(int id, bool has_treasure, TArtifact artifact);
+    void SetSkeleton(i32 id, bool has_treasure, TArtifact artifact);
     TArtifact GetTreasureArtifact() const;
-    short GetTreasureSize() const;
+    i16 GetTreasureSize() const;
     bool TreasureIsArtifact() const;
     WiseTreePrices GetTreePrice() const;
-    bool PlayerKnowsTree(short player) const;
-    void SetTreeVisited(short player);
-    long get_university_index() const;
+    bool PlayerKnowsTree(i16 player) const;
+    void SetTreeVisited(i16 player);
+    i32 get_university_index() const;
     type_university* get_university() const;
     void EmptyWagon();
-    short GetWagonAmount() const;
+    i16 GetWagonAmount() const;
     TArtifact GetWagonArtifact() const;
     enum EGameResource GetWagonResource() const;
     bool WagonHasArtifact() const;
     bool WagonIsFull() const;
-    void SetWagon(EGameResource resource, short amount);
+    void SetWagon(EGameResource resource, i16 amount);
     void SetWagon(TArtifact artifact);
     void empty_tomb();
     TArtifact get_tomb_artifact() const;
     bool tomb_is_full() const;
     void set_tomb(TArtifact artifact);
-    short get_wheel_gold() const;
-    void set_wheel_gold(short amount);
-    short get_windmill_amount() const;
+    i16 get_wheel_gold() const;
+    void set_wheel_gold(i16 amount);
+    i16 get_windmill_amount() const;
     enum EGameResource get_windmill_resource() const;
-    void set_windmill(enum EGameResource resource, short amount);
+    void set_windmill(enum EGameResource resource, i16 amount);
     TSecondarySkill get_witch_skill() const;
     void set_witch_skill(TSecondarySkill skill);
 };
@@ -488,11 +489,11 @@ public:
     typedef std::vector<SpellID> TSpellList;
 
     bool HasCustomTreasure;
-    int ExperienceBonus;
-    int ManaBonus;
+    i32 ExperienceBonus;
+    i32 ManaBonus;
     char MoraleBonus;
     char LuckBonus;
-    int ResQty[NUM_RESOURCES];
+    i32 ResQty[NUM_RESOURCES];
     char PrimarySkillBonus[kNumPrimarySkills];
     TSecSkillList SecondarySkills;
     TArtifactList Artifacts;
@@ -507,32 +508,32 @@ class TAbstractFile;
 class TTimedEvent {
 public:
     std::string Message;
-    int ResQty[NUM_RESOURCES];
-    unsigned char PlayerFlags;
-    unsigned char m_applyToHuman;
-    unsigned char ApplyToComputer;
-    unsigned short FirstTime;
-    unsigned short Interval;
+    i32 ResQty[NUM_RESOURCES];
+    u8 PlayerFlags;
+    u8 m_applyToHuman;
+    u8 ApplyToComputer;
+    u16 FirstTime;
+    u16 Interval;
     // Map and save versions gate the flag for human players separately.
-    int Read(TAbstractFile* infile, int mapVersion);
-    int Save(TAbstractFile* outfile);
-    int Load(TAbstractFile* infile, int saveVersion);
+    i32 Read(TAbstractFile* infile, i32 mapVersion);
+    i32 Save(TAbstractFile* outfile);
+    i32 Load(TAbstractFile* infile, i32 saveVersion);
 };
 
 class TTownEvent : public TTimedEvent {
 public:
     char TownNum;
-    __int64 BuildBuildings;
-    unsigned short generatorBonuses[kNumCreatureTypesPerTown];
+    i64 BuildBuildings;
+    u16 generatorBonuses[kNumCreatureTypesPerTown];
 
     TTownEvent() { BuildBuildings = 0; }
-    int Read(TAbstractFile* infile, int mapVersion);
-    int Save(TAbstractFile* outfile);
-    int Load(TAbstractFile* infile, int saveVersion);
+    i32 Read(TAbstractFile* infile, i32 mapVersion);
+    i32 Save(TAbstractFile* outfile);
+    i32 Load(TAbstractFile* infile, i32 saveVersion);
 };
 
 class TObjectType;
-int __fastcall Random(int min, int max);
+i32 __fastcall Random(i32 min, i32 max);
 
 class CObjectType {
 public:
@@ -553,7 +554,7 @@ public:
     //              2          24 25 26 27 28 29 30 31
     //              1          32 33 34 35 36 37 38 39
     //              0          40 41 42 43 44 45 46 47
-    static unsigned _getBitPos(unsigned x, unsigned y)
+    static u32 _getBitPos(u32 x, u32 y)
     {
         return (OBJECT_MASK_HEIGHT - y) * OBJECT_MASK_WIDTH - x - 1;
     }
@@ -562,21 +563,21 @@ public:
     // Template selection uses this terrain mask. Map files omit it.
     TTerrainMask m_recommendedTerrainMask;
     TAdventureObjectType Type;
-    int Extra;
+    i32 Extra;
     bool IsUnderlay;
     // The template gets an index when first added to the map. Until
     // then this is -1. Objects copy the index into TypeID.
-    short m_mapTypeId;
+    i16 m_mapTypeId;
 };
 
 class CObject : public ExtraInfoUnion {
 public:
-    unsigned char x;
-    unsigned char y;
-    unsigned char z;
-    unsigned short TypeID;
-    unsigned char frameOffset;
-    void FindTrigger(int& result_x, int& result_y) const;
+    u8 x;
+    u8 y;
+    u8 z;
+    u16 TypeID;
+    u8 frameOffset;
+    void FindTrigger(i32& result_x, i32& result_y) const;
     type_point get_trigger() const;
     CObjectType* get_object_type_ptr() const;
     TAdventureObjectType get_type() const;
@@ -586,18 +587,18 @@ public:
           TypeID(0xffff)
     {
         extraInfo = 0xffffffff;
-        frameOffset = static_cast<unsigned char>(Random(0, 255));
+        frameOffset = static_cast<u8>(Random(0, 255));
     }
 
-    CObject(unsigned char _x, unsigned char _y, unsigned char _z,
-            unsigned short _type, unsigned long _extraInfo)
+    CObject(u8 _x, u8 _y, u8 _z,
+            u16 _type, u32 _extraInfo)
     {
         x = _x;
         y = _y;
         z = _z;
         TypeID = _type;
         extraInfo = _extraInfo;
-        frameOffset = static_cast<unsigned char>(Random(0, 255));
+        frameOffset = static_cast<u8>(Random(0, 255));
     }
 };
 
@@ -608,11 +609,11 @@ public:
     // The tileset and index fields share two signed 32-bit words.
     // The second word has two unused bytes after RoadIndex.
     TTerrainType GroundSet : 8;
-    int GroundIndex : 8;
+    i32 GroundIndex : 8;
     TRiverType RiverSet : 8;
-    int RiverIndex : 8;
+    i32 RiverIndex : 8;
     TRoadType RoadSet : 8;
-    int RoadIndex : 8;
+    i32 RoadIndex : 8;
     // cellFlags from bit 0. Bits 0 to 5 hold the map file's flip bits
     // in the same positions.
     //
@@ -627,21 +628,21 @@ public:
     // tr trigger, -- unused.
     union {
         struct {
-            unsigned short GroundFlippedHorizontal : 1;
-            unsigned short GroundFlippedVertical : 1;
-            unsigned short RiverFlippedHorizontal : 1;
-            unsigned short RiverFlippedVertical : 1;
-            unsigned short RoadFlippedHorizontal : 1;
-            unsigned short RoadFlippedVertical : 1;
-            unsigned short Passable : 1;
-            unsigned short Animated : 1;
-            unsigned short IsBlocked : 1;
-            unsigned short IsBeachBorder : 1;
-            unsigned short unused_bit : 1;
-            unsigned short can_build_ship : 1;
-            unsigned short is_trigger : 1;
+            u16 GroundFlippedHorizontal : 1;
+            u16 GroundFlippedVertical : 1;
+            u16 RiverFlippedHorizontal : 1;
+            u16 RiverFlippedVertical : 1;
+            u16 RoadFlippedHorizontal : 1;
+            u16 RoadFlippedVertical : 1;
+            u16 Passable : 1;
+            u16 Animated : 1;
+            u16 IsBlocked : 1;
+            u16 IsBeachBorder : 1;
+            u16 unused_bit : 1;
+            u16 can_build_ship : 1;
+            u16 is_trigger : 1;
         };
-        unsigned short cellFlags;
+        u16 cellFlags;
     };
     // Each object covering this square contributes one entry.
     //
@@ -656,7 +657,7 @@ public:
     // its footprint. StampObject keeps each list sorted by height,
     // lowest first; underlays have height 0.
     struct TObjectCell {
-        unsigned short ObjectIndex;
+        u16 ObjectIndex;
         char CellX : 4;
         char CellY : 4;
         char Height;
@@ -667,8 +668,8 @@ public:
     TObjectCellList ObjectCellList;
     // loadMapLayer widens the serialized unsigned short into this enum.
     TAdventureObjectType type;
-    short objectIndex;
-    short object_type_index;
+    i16 objectIndex;
+    i16 object_type_index;
 
     NewmapCell()
     {
@@ -694,7 +695,7 @@ public:
     NewmapCell* get_trigger_cell();
     bool is_diggable() const;
     TAdventureObjectType get_map_object() const;
-    unsigned long get_map_extraInfo() const;
+    u32 get_map_extraInfo() const;
     bool cell_is_trigger() const;
 
     // On water, these are the only triggers a hero on foot can target
@@ -709,14 +710,14 @@ public:
 class MonsterData {
 public:
     std::string Message;
-    int ResQty[NUM_RESOURCES];
+    i32 ResQty[NUM_RESOURCES];
     TArtifact Artifact;
 
     MonsterData() { Artifact = eArtifactNone; }
 };
 
 // Upgrade a cell from a save made before version 25.
-void convert_extra_info(NewmapCell* cell, int saveVersion);
+void convert_extra_info(NewmapCell* cell, i32 saveVersion);
 
 class CSprite;
 class TSeerHut;
@@ -744,160 +745,160 @@ public:
 
 private:
     NewmapCell* cellData;
-    int Size;
+    i32 Size;
     bool HasTwoLevels;
 
 public:
     // Templates from objects.txt, grouped by object class.
     std::vector<CObjectType> m_objectTypeTemplates[ADVENTURE_OBJECT_TRAIT_COUNT];
-    int GetMapSize() const;
-    const NewmapCell* cell(int x, int y, int z) const;
-    NewmapCell* cell(int x, int y, int z);
+    i32 GetMapSize() const;
+    const NewmapCell* cell(i32 x, i32 y, i32 z) const;
+    NewmapCell* cell(i32 x, i32 y, i32 z);
     NewmapCell* cell(type_point point);
-    int GetNumLevels();
+    i32 GetNumLevels();
 
 private:
-    const NewmapCell* zCell(int x, int y, int z) const;
-    NewmapCell* zCell(int x, int y, int z);
+    const NewmapCell* zCell(i32 x, i32 y, i32 z) const;
+    NewmapCell* zCell(i32 x, i32 y, i32 z);
 
 public:
-    int Load(TAbstractFile* infile, int size, bool two_layers,
-             int saveVersion);
-    int Save(TAbstractFile* outfile, int size, bool two_layers);
-    int Read(TAbstractFile* infile, int size, bool two_layers,
-             int mapVersion);
+    i32 Load(TAbstractFile* infile, i32 size, bool two_layers,
+             i32 saveVersion);
+    i32 Save(TAbstractFile* outfile, i32 size, bool two_layers);
+    i32 Read(TAbstractFile* infile, i32 size, bool two_layers,
+             i32 mapVersion);
 
 private:
-    int readMapObjects(TAbstractFile* infile, int mapVersion);
-    int loadMapObjects(TAbstractFile* infile);
+    i32 readMapObjects(TAbstractFile* infile, i32 mapVersion);
+    i32 loadMapObjects(TAbstractFile* infile);
     void update_shipyards();
 
 public:
     // Quest guards first appear in save version 25.
-    void load_quest_guards(TAbstractFile* infile, int saveVersion);
+    void load_quest_guards(TAbstractFile* infile, i32 saveVersion);
     // Map and save readers assign IDs to the base templates after
     // loading this map's object types.
     void set_base_type_ids();
     void update_random_generators();
-    int readObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
-    int saveObjectType(TAbstractFile* outfile, CObjectType& tempObjectType);
-    int loadObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
-    int saveObject(TAbstractFile* outfile, CObject& tempObject);
-    int loadObject(TAbstractFile* infile, CObject& tempObject);
+    i32 readObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
+    i32 saveObjectType(TAbstractFile* outfile, CObjectType& tempObjectType);
+    i32 loadObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
+    i32 saveObject(TAbstractFile* outfile, CObject& tempObject);
+    i32 loadObject(TAbstractFile* infile, CObject& tempObject);
 
 private:
-    void Init(int size, bool two_layers);
+    void Init(i32 size, bool two_layers);
     void Close();
     // Returns the number of cells read.
-    int readMapLayer(TAbstractFile* infile, int size, int layer);
-    int saveMapObjects(TAbstractFile* outfile);
-    int loadMapLayer(TAbstractFile* infile, int size, int layer,
-                     int saveVersion);
+    i32 readMapLayer(TAbstractFile* infile, i32 size, i32 layer);
+    i32 saveMapObjects(TAbstractFile* outfile);
+    i32 loadMapLayer(TAbstractFile* infile, i32 size, i32 layer,
+                     i32 saveVersion);
 
 public:
-    int readTreasureData(TAbstractFile* infile, TreasureData* treasure);
-    int saveBlackBox(TAbstractFile* outfile, BlackBoxData& thisBox);
-    int saveTreasureData(TAbstractFile* outfile, TreasureData& thisTreasure);
-    int saveMonsterData(TAbstractFile* outfile, MonsterData& thisMonster);
+    i32 readTreasureData(TAbstractFile* infile, TreasureData* treasure);
+    i32 saveBlackBox(TAbstractFile* outfile, BlackBoxData& thisBox);
+    i32 saveTreasureData(TAbstractFile* outfile, TreasureData& thisTreasure);
+    i32 saveMonsterData(TAbstractFile* outfile, MonsterData& thisMonster);
 
 private:
-    int saveMapLayer(TAbstractFile* outfile, int size, int layer);
+    i32 saveMapLayer(TAbstractFile* outfile, i32 size, i32 layer);
 
 public:
-    int loadBlackBoxList(TAbstractFile* infile, int saveVersion);
-    int loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
-                     int saveVersion);
-    int loadMonsterList(TAbstractFile* infile);
-    int LoadSeerList(TAbstractFile* infile, int saveVersion);
-    int SaveSeerList(TAbstractFile* outfile);
+    i32 loadBlackBoxList(TAbstractFile* infile, i32 saveVersion);
+    i32 loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
+                     i32 saveVersion);
+    i32 loadMonsterList(TAbstractFile* infile);
+    i32 LoadSeerList(TAbstractFile* infile, i32 saveVersion);
+    i32 SaveSeerList(TAbstractFile* outfile);
     void save_quest_guards(TAbstractFile* outfile);
-    int readTimedEventList(TAbstractFile* infile, int mapVersion);
-    int loadTimedEventList(TAbstractFile* infile, int saveVersion);
-    int saveTimedEventList(TAbstractFile* outfile);
-    int saveTownEventList(TAbstractFile* outfile);
-    int saveBlackBoxList(TAbstractFile* outfile);
-    int saveTreasureList(TAbstractFile* outfile);
-    int loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasure);
-    int saveMonsterList(TAbstractFile* outfile);
-    int loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster);
-    int loadTownEventList(TAbstractFile* infile, int saveVersion);
-    int readArtifactData(TAbstractFile* infile, CObject* artifactObject);
-    int readResourceData(TAbstractFile* infile, CObject* resourceObject);
-    int readBoatData(TAbstractFile* infile, CObject* boatObject);
-    int readGeneratorData(TAbstractFile* infile, CObject* generatorObject);
-    int readSpellScrollData(TAbstractFile* infile, CObject* scrollObject);
-    int readHolyGrailData(TAbstractFile* infile, CObject* grailObject);
-    int readShrineData(TAbstractFile* infile, CObject* shrineObject);
-    int readShipyardData(TAbstractFile* infile, CObject* shipyardObject);
+    i32 readTimedEventList(TAbstractFile* infile, i32 mapVersion);
+    i32 loadTimedEventList(TAbstractFile* infile, i32 saveVersion);
+    i32 saveTimedEventList(TAbstractFile* outfile);
+    i32 saveTownEventList(TAbstractFile* outfile);
+    i32 saveBlackBoxList(TAbstractFile* outfile);
+    i32 saveTreasureList(TAbstractFile* outfile);
+    i32 loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasure);
+    i32 saveMonsterList(TAbstractFile* outfile);
+    i32 loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster);
+    i32 loadTownEventList(TAbstractFile* infile, i32 saveVersion);
+    i32 readArtifactData(TAbstractFile* infile, CObject* artifactObject);
+    i32 readResourceData(TAbstractFile* infile, CObject* resourceObject);
+    i32 readBoatData(TAbstractFile* infile, CObject* boatObject);
+    i32 readGeneratorData(TAbstractFile* infile, CObject* generatorObject);
+    i32 readSpellScrollData(TAbstractFile* infile, CObject* scrollObject);
+    i32 readHolyGrailData(TAbstractFile* infile, CObject* grailObject);
+    i32 readShrineData(TAbstractFile* infile, CObject* shrineObject);
+    i32 readShipyardData(TAbstractFile* infile, CObject* shipyardObject);
     // The map version determines the width of creature ids.
-    int readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
-                     int mapVersion);
-    int readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
-                         int mapVersion);
-    int readEventData(TAbstractFile* infile, CObject* eventObject,
-                      int mapVersion);
-    int readMonsterData(TAbstractFile* infile, CObject* monsterObject);
-    int readScholarData(TAbstractFile* infile, CObject* scholarObject);
-    int readSeerData(TAbstractFile* infile, CObject* seerObject);
+    i32 readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
+                     i32 mapVersion);
+    i32 readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
+                         i32 mapVersion);
+    i32 readEventData(TAbstractFile* infile, CObject* eventObject,
+                      i32 mapVersion);
+    i32 readMonsterData(TAbstractFile* infile, CObject* monsterObject);
+    i32 readScholarData(TAbstractFile* infile, CObject* scholarObject);
+    i32 readSeerData(TAbstractFile* infile, CObject* seerObject);
     void read_hero_placeholder(TAbstractFile* infile, CObject* tempObject);
     void read_random_generator(TAbstractFile* infile, CObject* object);
     void read_randomly_aligned_generator(TAbstractFile* infile, CObject* object);
     void read_randomly_leveled_generator(TAbstractFile* infile, CObject* object);
     void read_quest_guard(TAbstractFile* infile, CObject* tempObject);
-    int readObject(TAbstractFile* infile, CObject& tempObject, int mapVersion);
-    int readTownData(TAbstractFile* infile, CObject* townObject,
-                     int mapVersion);
-    int readHeroData(TAbstractFile* infile, CObject* heroObject,
-                     int mapVersion);
-    int readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
-                         int mapVersion);
+    i32 readObject(TAbstractFile* infile, CObject& tempObject, i32 mapVersion);
+    i32 readTownData(TAbstractFile* infile, CObject* townObject,
+                     i32 mapVersion);
+    i32 readHeroData(TAbstractFile* infile, CObject* heroObject,
+                     i32 mapVersion);
+    i32 readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
+                         i32 mapVersion);
     // Removing an object can expose another one on the same square.
     void CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo);
-    int readSignData(TAbstractFile* infile, CObject* signObject);
-    int readMineData(TAbstractFile* infile, CObject* mineObject);
-    int readAbandonedMineData(TAbstractFile* infile, CObject* mineObject);
-    int loadTreasureList(TAbstractFile* infile);
+    i32 readSignData(TAbstractFile* infile, CObject* signObject);
+    i32 readMineData(TAbstractFile* infile, CObject* mineObject);
+    i32 readAbandonedMineData(TAbstractFile* infile, CObject* mineObject);
+    i32 loadTreasureList(TAbstractFile* infile);
 
 private:
     void calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo);
 
 public:
     // Notify active quests of defeated heroes and monster stacks.
-    void hero_defeated(THeroID heroId, int player);
-    void monster_defeated(type_point point, int player);
+    void hero_defeated(THeroID heroId, i32 player);
+    void monster_defeated(type_point point, i32 player);
     // EarlySetup reads the base templates from objects.txt once.
     void read_base_types();
     // Select a matching template and add it to the map if necessary.
-    void setObjectType(CObject* object, int objectType,
-                               int objectIndex, int terrain);
-    CObjectType* get_type(TAdventureObjectType objectType, int extra);
+    void setObjectType(CObject* object, i32 objectType,
+                               i32 objectIndex, i32 terrain);
+    CObjectType* get_type(TAdventureObjectType objectType, i32 extra);
     NewfullMap();
     ~NewfullMap();
     void StampObject(NewmapCell& thisCell, NewmapCell::TObjectCell& objCell);
     void GenerateHeightMap(const CObject& obj, char (&map)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
-    int placeObjects();
-    int PlaceObject(int ObjectIndex, bool setExtraInfo);
+    i32 placeObjects();
+    i32 PlaceObject(i32 ObjectIndex, bool setExtraInfo);
 };
 
-inline int NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
+inline i32 NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
 
-inline const NewmapCell* NewfullMap::zCell(int x, int y, int z) const
+inline const NewmapCell* NewfullMap::zCell(i32 x, i32 y, i32 z) const
 {
     return cellData + x + y * Size + z * Size * Size;
 }
 
 // zCell expects valid coordinates.
-inline NewmapCell* NewfullMap::zCell(int x, int y, int z)
+inline NewmapCell* NewfullMap::zCell(i32 x, i32 y, i32 z)
 {
     return cellData + x + y * Size + z * Size * Size;
 }
 
-inline const NewmapCell* NewfullMap::cell(int x, int y, int z) const
+inline const NewmapCell* NewfullMap::cell(i32 x, i32 y, i32 z) const
 {
     return zCell(x, y, z);
 }
 
-inline NewmapCell* NewfullMap::cell(int x, int y, int z)
+inline NewmapCell* NewfullMap::cell(i32 x, i32 y, i32 z)
 {
     return zCell(x, y, z);
 }
@@ -907,7 +908,7 @@ inline NewmapCell* NewfullMap::cell(type_point point)
     return zCell(point.x, point.y, point.z);
 }
 
-inline bool ExtraInfoUnion::PlayerKnowsCell(short player) const
+inline bool ExtraInfoUnion::PlayerKnowsCell(i16 player) const
 {
     if (player >= 0 && player < kNumPlayers)
         return (item_id.visited_bits & (1 << player)) != 0;
@@ -937,7 +938,7 @@ inline bool ExtraInfoUnion::IsDefendedArtifact() const
 }
 
 // A campfire stores the resource in the low four bits and the amount above it.
-inline short ExtraInfoUnion::GetCampfireSize() const { return static_cast<short>(extraInfo >> 4); }
+inline i16 ExtraInfoUnion::GetCampfireSize() const { return static_cast<i16>(extraInfo >> 4); }
 
 inline enum EGameResource ExtraInfoUnion::GetCampfireResource() const
 {
@@ -948,11 +949,11 @@ inline void ExtraInfoUnion::clear_visited_bits() { item_id.visited_bits = 0; }
 
 // Custom treasure indexes use twelve bits. Monsters have a separate
 // eight-bit index in MonsterInfo.
-inline short ExtraInfoUnion::get_custom_index() const { return custom_resource_info.index; }
+inline i16 ExtraInfoUnion::get_custom_index() const { return custom_resource_info.index; }
 
-inline short ExtraInfoUnion::GetItemId() const { return item_id.id; }
+inline i16 ExtraInfoUnion::GetItemId() const { return item_id.id; }
 
-inline void ExtraInfoUnion::SetLeanTo(short id, short amount, EGameResource resource)
+inline void ExtraInfoUnion::SetLeanTo(i16 id, i16 amount, EGameResource resource)
 {
     lean_to_info.id = id;
     lean_to_info.amount = amount;
@@ -960,7 +961,7 @@ inline void ExtraInfoUnion::SetLeanTo(short id, short amount, EGameResource reso
 }
 
 // The lean-to stores an unsigned resource id.
-inline short ExtraInfoUnion::GetLeanToAmount() const { return lean_to_info.amount; }
+inline i16 ExtraInfoUnion::GetLeanToAmount() const { return lean_to_info.amount; }
 
 inline EGameResource ExtraInfoUnion::GetLeanToResource() const
 {
@@ -984,7 +985,7 @@ inline enum EGameResource ExtraInfoUnion::GetGardenResource() const
     return static_cast<EGameResource>(mystic_garden_info.resource);
 }
 
-inline void ExtraInfoUnion::SetGarden(short id, EGameResource resource)
+inline void ExtraInfoUnion::SetGarden(i16 id, EGameResource resource)
 {
     mystic_garden_info.id = id;
     mystic_garden_info.resource = resource;
@@ -993,7 +994,7 @@ inline void ExtraInfoUnion::SetGarden(short id, EGameResource resource)
 
 inline void ExtraInfoUnion::SetGardenEmpty() { mystic_garden_info.full = 0; }
 
-inline void ExtraInfoUnion::SetMagicSpring(short id, bool full)
+inline void ExtraInfoUnion::SetMagicSpring(i16 id, bool full)
 {
     magic_spring_info.id = id;
     magic_spring_info.full = full;
@@ -1045,7 +1046,7 @@ inline TArtifact ExtraInfoUnion::GetSkeletonArtifact() const
     return skeleton_info.artifact;
 }
 
-inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, TArtifact artifact)
+inline void ExtraInfoUnion::SetSkeleton(i32 id, bool has_treasure, TArtifact artifact)
 {
     skeleton_info.id = id;
     skeleton_info.has_treasure = has_treasure;
@@ -1072,7 +1073,7 @@ inline TArtifact ExtraInfoUnion::GetTreasureArtifact() const
     return treasure_info.artifact;
 }
 
-inline short ExtraInfoUnion::GetTreasureSize() const { return treasure_info.gold_amount * 500; }
+inline i16 ExtraInfoUnion::GetTreasureSize() const { return treasure_info.gold_amount * 500; }
 
 inline bool ExtraInfoUnion::TreasureIsArtifact() const { return treasure_info.is_artifact; }
 
@@ -1083,7 +1084,7 @@ inline WiseTreePrices ExtraInfoUnion::GetTreePrice() const
 
 inline void ExtraInfoUnion::EmptyWagon() { wagon_info.full = 0; }
 
-inline short ExtraInfoUnion::GetWagonAmount() const { return wagon_info.resource_amount; }
+inline i16 ExtraInfoUnion::GetWagonAmount() const { return wagon_info.resource_amount; }
 
 inline TArtifact ExtraInfoUnion::GetWagonArtifact() const
 {
@@ -1099,7 +1100,7 @@ inline bool ExtraInfoUnion::WagonHasArtifact() const { return wagon_info.has_art
 
 inline bool ExtraInfoUnion::WagonIsFull() const { return wagon_info.full; }
 
-inline void ExtraInfoUnion::SetWagon(EGameResource resource, short amount)
+inline void ExtraInfoUnion::SetWagon(EGameResource resource, i16 amount)
 {
     wagon_info.resource = resource;
     wagon_info.resource_amount = amount;
@@ -1132,18 +1133,18 @@ inline void ExtraInfoUnion::set_tomb(TArtifact artifact)
     tomb_info.visited_bits = 0;
 }
 
-inline short ExtraInfoUnion::get_wheel_gold() const { return water_wheel_info.amount * 500; }
+inline i16 ExtraInfoUnion::get_wheel_gold() const { return water_wheel_info.amount * 500; }
 
-inline void ExtraInfoUnion::set_wheel_gold(short amount) { water_wheel_info.amount = amount / 500; }
+inline void ExtraInfoUnion::set_wheel_gold(i16 amount) { water_wheel_info.amount = amount / 500; }
 
-inline short ExtraInfoUnion::get_windmill_amount() const { return wind_mill_info.amount; }
+inline i16 ExtraInfoUnion::get_windmill_amount() const { return wind_mill_info.amount; }
 
 inline enum EGameResource ExtraInfoUnion::get_windmill_resource() const
 {
     return static_cast<EGameResource>(wind_mill_info.resource);
 }
 
-inline void ExtraInfoUnion::set_windmill(enum EGameResource resource, short amount)
+inline void ExtraInfoUnion::set_windmill(enum EGameResource resource, i16 amount)
 {
     wind_mill_info.resource = resource;
     wind_mill_info.amount = amount;
@@ -1176,7 +1177,7 @@ inline TCreatureType NewmapCell::GetCreatureType() const
 // Heroes and prisons use the shared 32-bit extra data for the hero ID.
 inline THeroID NewmapCell::GetHeroId() const
 {
-    return THeroID(static_cast<int>(extraInfo));
+    return THeroID(static_cast<i32>(extraInfo));
 }
 
 inline TAdventureObjectType CObject::get_type() const

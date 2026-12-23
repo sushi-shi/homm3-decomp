@@ -5,6 +5,7 @@
 #ifndef HOMM3_EDITOR_TOWNPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSGENERALPAGE_H
 
+#include "fixed_ints.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/resource.h"
 
@@ -22,7 +23,7 @@ public:
 class TTownPropsGeneralPage : public CPropertyPage {
 public:
     TTownPropsGeneralPage(TTownPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap, TGameMap& newMap,
-                          bool bSecondLayer, unsigned int objID);
+                          bool bSecondLayer, u32 objID);
     virtual ~TTownPropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -64,7 +65,7 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objectID;
+    u32 _m_objectID;
     const TTown* _m_pOldTown;
     // The owner's main town, where the owner generates a hero: it takes no
     // visiting hero from this page.

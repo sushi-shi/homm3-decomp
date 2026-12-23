@@ -34,7 +34,7 @@ namespace {
 // Each menu's items get their texts in order; separators are skipped.
 void setMainMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SMainMenuText::kFileStr);
     setMenuItemText(pMenu, index, SMainMenuText::kEditStr);
     setMenuItemText(pMenu, index, SMainMenuText::kViewStr);
@@ -45,7 +45,7 @@ void setMainMenuTexts(CMenu* pMenu)
 
 void setFileMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SFileMenuText::kNewStr);
     setMenuItemText(pMenu, index, SFileMenuText::kOpenStr);
     setMenuItemText(pMenu, index, SFileMenuText::kSaveStr);
@@ -58,7 +58,7 @@ void setFileMenuTexts(CMenu* pMenu)
 
 void setEditMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SEditMenuText::kUndoStr);
     setMenuItemText(pMenu, index, SEditMenuText::kRedoStr);
     setMenuItemText(pMenu, index, SEditMenuText::kCutStr);
@@ -73,7 +73,7 @@ void setEditMenuTexts(CMenu* pMenu)
 
 void setViewMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SViewMenuText::kZoomInStr);
     setMenuItemText(pMenu, index, SViewMenuText::kZoomOutStr);
     setMenuItemText(pMenu, index, SViewMenuText::kUndergroundStr);
@@ -88,7 +88,7 @@ void setViewMenuTexts(CMenu* pMenu)
 
 void setToolsMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SToolsMenuText::kTerrainStr);
     setMenuItemText(pMenu, index, SToolsMenuText::kRiversStr);
     setMenuItemText(pMenu, index, SToolsMenuText::kRoadsStr);
@@ -102,7 +102,7 @@ void setToolsMenuTexts(CMenu* pMenu)
 
 void setToolsTerrainMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SToolsTerrainMenuText::k1x1Str);
     setMenuItemText(pMenu, index, SToolsTerrainMenuText::k2x2Str);
     setMenuItemText(pMenu, index, SToolsTerrainMenuText::k4x4Str);
@@ -121,7 +121,7 @@ void setToolsTerrainMenuTexts(CMenu* pMenu)
 
 void setToolsRiversMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SToolsRiversMenuText::kClearStr);
     setMenuItemText(pMenu, index, SToolsRiversMenuText::kIcyStr);
     setMenuItemText(pMenu, index, SToolsRiversMenuText::kMuddyStr);
@@ -131,7 +131,7 @@ void setToolsRiversMenuTexts(CMenu* pMenu)
 
 void setToolsRoadsMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SToolsRoadsMenuText::kDirtStr);
     setMenuItemText(pMenu, index, SToolsRoadsMenuText::kGravelStr);
     setMenuItemText(pMenu, index, SToolsRoadsMenuText::kCobblestoneStr);
@@ -140,7 +140,7 @@ void setToolsRoadsMenuTexts(CMenu* pMenu)
 
 void setToolsEraseMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SToolsEraseMenuText::k1x1Str);
     setMenuItemText(pMenu, index, SToolsEraseMenuText::k2x2Str);
     setMenuItemText(pMenu, index, SToolsEraseMenuText::k4x4Str);
@@ -149,7 +149,7 @@ void setToolsEraseMenuTexts(CMenu* pMenu)
 
 void setToolsBrushMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1SolidBrushStr);
     setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2SolidBrushStr);
     setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4SolidBrushStr);
@@ -171,7 +171,7 @@ void setToolsBrushMenuTexts(CMenu* pMenu)
 
 void setToolsObjectsMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SToolsObjectsMenuText::kDirtObjectsStr);
     setMenuItemText(pMenu, index, SToolsObjectsMenuText::kSandObjectsStr);
     setMenuItemText(pMenu, index, SToolsObjectsMenuText::kGrassObjectsStr);
@@ -191,7 +191,7 @@ void setToolsObjectsMenuTexts(CMenu* pMenu)
 
 void setPlayerMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SPlayerMenuText::kNoneStr);
     setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer1FmtStr, akPlayerTraits[0].m_pColorName));
     setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer2FmtStr, akPlayerTraits[1].m_pColorName));
@@ -205,7 +205,7 @@ void setPlayerMenuTexts(CMenu* pMenu)
 
 void setHelpMenuTexts(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SHelpMenuText::kHelpTopicsStr);
     setMenuItemText(pMenu, index, SHelpMenuText::kAboutMapEditorStr);
 }
@@ -220,13 +220,13 @@ public:
     ~TCommandTextMap() {}
 
 private:
-    void _add(UINT id, const TSpreadsheetResource& spreadsheet, int row);
+    void _add(UINT id, const TSpreadsheetResource& spreadsheet, i32 row);
 };
 
 // The row of each command's texts. The player commands share one row.
 struct TCommandRow {
     UINT m_id;
-    int m_row;
+    i32 m_row;
 };
 
 enum { kPlayerCommandRow = 70 };
@@ -377,7 +377,7 @@ TCommandTextMap::TCommandTextMap()
     const TSpreadsheetResource::TStringVector& cells = pSpreadsheet->GetRow(kPlayerCommandRow);
     CString toolTip(cells.size() > 1 ? cells[1] : "");
     const char* promptFormat = cells[0];
-    for (unsigned int player = 0; player < kNumPlayers; ++player) {
+    for (u32 player = 0; player < kNumPlayers; ++player) {
         TFormattedString prompt(promptFormat, akPlayerTraits[player].m_pColorName);
         insert(value_type(aPlayerCommands[player], make_pair(prompt, toolTip)));
     }
@@ -385,7 +385,7 @@ TCommandTextMap::TCommandTextMap()
 
 // A row's first cell is the prompt and its second, when there is one, the
 // tool tip.
-void TCommandTextMap::_add(UINT id, const TSpreadsheetResource& spreadsheet, int row)
+void TCommandTextMap::_add(UINT id, const TSpreadsheetResource& spreadsheet, i32 row)
 {
     const TSpreadsheetResource::TStringVector& cells = spreadsheet.GetRow(row);
     CString prompt(cells[0]);
@@ -439,7 +439,7 @@ TMainFrame::~TMainFrame()
 {
 }
 
-static int averageCharWidth(CDC& dc)
+static i32 averageCharWidth(CDC& dc)
 {
     TEXTMETRIC metrics;
     dc.GetTextMetrics(&metrics);
@@ -496,21 +496,21 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     DockControlBar(&_m_modeBar);
     CClientDC dc(NULL);
     TGDIObjectSelector<CFont> fontSelector(&dc, _m_statusBar.GetFont());
-    int averageWidth = averageCharWidth(dc);
+    i32 averageWidth = averageCharWidth(dc);
     _m_objectNamePaneWidth = averageWidth * 35;
     _m_statusBar.SetPaneInfo(1, 0, SBPS_NOBORDERS, 0);
-    int playerWidth = dc.GetTextExtent(kPlayerNoneStr).cx;
-    for (unsigned int player = 0; player < kNumPlayers; ++player) {
-        int width = dc.GetTextExtent(akPlayerTraits[player].m_pName).cx;
+    i32 playerWidth = dc.GetTextExtent(kPlayerNoneStr).cx;
+    for (u32 player = 0; player < kNumPlayers; ++player) {
+        i32 width = dc.GetTextExtent(akPlayerTraits[player].m_pName).cx;
         if (width > playerWidth)
             playerWidth = width;
     }
-    int playerPaneWidth = playerWidth + averageWidth;
+    i32 playerPaneWidth = playerWidth + averageWidth;
     _m_statusBar.SetPaneInfo(2, 0, 0, playerPaneWidth);
-    int digitWidth = 0;
-    int widestDigit = 0;
+    i32 digitWidth = 0;
+    i32 widestDigit = 0;
     for (char digit = '0'; digit <= '9'; ++digit) {
-        int width = dc.GetTextExtent(&digit, 1).cx;
+        i32 width = dc.GetTextExtent(&digit, 1).cx;
         if (width > digitWidth) {
             digitWidth = width;
             widestDigit = digit - '0';
@@ -518,14 +518,14 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     }
     char mapSize[12];
     sprintf(mapSize, "%03dx%03dx%01d", widestDigit * 111, widestDigit * 111, widestDigit);
-    int mapSizeWidth = dc.GetTextExtent(mapSize, 9).cx + averageWidth;
+    i32 mapSizeWidth = dc.GetTextExtent(mapSize, 9).cx + averageWidth;
     _m_statusBar.SetPaneInfo(3, 0, 0, mapSizeWidth);
     return 0;
 }
 
 // The first time, restore the frame's placement (and its show state, unless
 // the caller asked for another) and the bars' layout from the registry.
-void TMainFrame::ActivateFrame(int nCmdShow)
+void TMainFrame::ActivateFrame(i32 nCmdShow)
 {
     if (_m_bFirstActivation) {
         _m_bFirstActivation = false;
@@ -614,7 +614,7 @@ void TMainFrame::setCurPlayer(TPlayer player)
 }
 
 // Width x height x levels, as 72x72x2.
-void TMainFrame::setMapSize(unsigned int width, unsigned int height, bool bTwoLayer)
+void TMainFrame::setMapSize(u32 width, u32 height, bool bTwoLayer)
 {
     char text[12];
     sprintf(text, "%dx%dx%d", width, height, bTwoLayer ? 2 : 1);
@@ -645,7 +645,7 @@ LRESULT TMainFrame::OnCommandHelp(WPARAM wParam, LPARAM lParam)
 // Minimize when the display drops below 15 bits a pixel.
 LRESULT TMainFrame::OnDisplayChange(WPARAM wParam, LPARAM lParam)
 {
-    if (int(wParam) < 15 && !IsIconic())
+    if (i32(wParam) < 15 && !IsIconic())
         SendMessage(WM_SYSCOMMAND, SC_MINIMIZE);
     return 0;
 }
@@ -666,8 +666,8 @@ void TMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
 BOOL TMainFrame::OnQueryOpen()
 {
     CClientDC dc(NULL);
-    int bits = dc.GetDeviceCaps(BITSPIXEL);
-    int planes = dc.GetDeviceCaps(PLANES);
+    i32 bits = dc.GetDeviceCaps(BITSPIXEL);
+    i32 planes = dc.GetDeviceCaps(PLANES);
     BOOL bOpen = bits * planes >= 15;
     return bOpen;
 }

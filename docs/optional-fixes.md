@@ -17,8 +17,8 @@ cmake --build build/fixed
 For C++17, add `-DHOMM3_CXX17=ON` to both configure commands in fresh
 directories. To switch back, configure with `-DHOMM3_FIX_BUGS=OFF` and
 rebuild. The earlier per-fix flags no longer select any behavior.
-For direct builds, define `HOMM3_FIX_BUGS=1` for all projects to enable
-the fixes. Leaving it undefined or setting it to `0` keeps the defaults.
+In Visual Studio, set [`Homm3FixBugs=1`](visual-studio.md#settings). For other
+direct builds, define `HOMM3_FIX_BUGS=1` for all projects to enable the fixes. Leaving it undefined or setting it to `0` keeps the defaults.
 
 Use separate copies of the same save for a comparison. All peers should
 use the same setting because fixes can change game state and AI decisions.

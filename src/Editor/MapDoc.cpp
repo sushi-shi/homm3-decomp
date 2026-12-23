@@ -54,7 +54,7 @@ bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CStri
     CString filter;
     CString defExt;
     CString filterText(kTextFileFilterStr);
-    int i = filterText.ReverseFind('\n');
+    i32 i = filterText.ReverseFind('\n');
     defExt = filterText.Right(filterText.GetLength() - i - 2);
     filter = filterText.Left(i);
     filter += "|*";
@@ -65,7 +65,7 @@ bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CStri
     filter += "|*.*||";
     CFileDialog dlg(bOpenFileDialog, defExt, NULL, flags, filter, NULL);
     CString name(pszName);
-    int dot = name.ReverseFind('.');
+    i32 dot = name.ReverseFind('.');
     if (dot != -1 && name.GetLength() - dot <= 4)
         name.Delete(dot + 1, name.GetLength() - dot - 1);
     else
@@ -74,7 +74,7 @@ bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CStri
     fileName = name;
     TStringBuffer buffer(fileName, _MAX_PATH);
     dlg.m_ofn.lpstrFile = buffer;
-    int response = dlg.DoModal();
+    i32 response = dlg.DoModal();
     return response == IDOK;
 }
 
@@ -100,7 +100,7 @@ TTheObjectFactory::TTheObjectFactory()
 // tiles' frames.
 class TRepaintMapOp : private TTerrainPlacementOp::TAbstractMap {
 public:
-    void operator()(TGameMap* pMap, bool bSecondLayer, unsigned int specialTileFrequency)
+    void operator()(TGameMap* pMap, bool bSecondLayer, u32 specialTileFrequency)
     {
         _m_pMap = pMap;
         _m_bSecondLayer = bSecondLayer;
@@ -109,11 +109,11 @@ public:
     }
 
     virtual void setTileInfo(const TTilePoint& loc, const TTileInfo& tile);
-    virtual void setTileNum(const TTilePoint& loc, unsigned int frame);
+    virtual void setTileNum(const TTilePoint& loc, u32 frame);
     virtual TTilePoint getDimensions() const;
     virtual TTileInfo getTileInfo(const TTilePoint& loc) const;
     virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
-    virtual unsigned int getTileNum(const TTilePoint& loc) const;
+    virtual u32 getTileNum(const TTilePoint& loc) const;
 
 private:
     TGameMap* _m_pMap;
@@ -125,7 +125,7 @@ void TRepaintMapOp::setTileInfo(const TTilePoint& loc, const TTileInfo& tile)
 {
 }
 
-void TRepaintMapOp::setTileNum(const TTilePoint& loc, unsigned int frame)
+void TRepaintMapOp::setTileNum(const TTilePoint& loc, u32 frame)
 {
     TGameMap* pMap = _m_pMap;
     TGameMap::TLayer* pLayer = pMap->getPLayer(_m_bSecondLayer);
@@ -153,7 +153,7 @@ TTerrainType TRepaintMapOp::getTileTerrainType(const TTilePoint& loc) const
     return layer.getCell(loc.x(), loc.y()).getTerrainType();
 }
 
-unsigned int TRepaintMapOp::getTileNum(const TTilePoint& loc) const
+u32 TRepaintMapOp::getTileNum(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -394,19 +394,19 @@ class TStreamBufFile : public TAbstractFile {
 public:
     TStreamBufFile(std::streambuf* pStreamBuf) : _m_pStreamBuf(pStreamBuf) {}
 
-    virtual unsigned int read(void* data, unsigned int size);
-    virtual unsigned int write(const void* data, unsigned int size);
+    virtual u32 read(void* data, u32 size);
+    virtual u32 write(const void* data, u32 size);
 
 private:
     std::streambuf* _m_pStreamBuf;
 };
 
-unsigned int TStreamBufFile::read(void* data, unsigned int size)
+u32 TStreamBufFile::read(void* data, u32 size)
 {
     return _m_pStreamBuf->sgetn(static_cast<char*>(data), size);
 }
 
-unsigned int TStreamBufFile::write(const void* data, unsigned int size)
+u32 TStreamBufFile::write(const void* data, u32 size)
 {
     return _m_pStreamBuf->sputn(static_cast<const char*>(data), size);
 }
@@ -418,8 +418,8 @@ public:
 
     TMapGenerationProgressDlg(CWnd* pParent);
 
-    virtual void set_max_value(int totalSteps);
-    virtual void increment(int amount);
+    virtual void set_max_value(i32 totalSteps);
+    virtual void increment(i32 amount);
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -463,7 +463,7 @@ TMapGenerationProgressDlg::TMapGenerationProgressDlg(CWnd* pParent)
     UpdateWindow();
 }
 
-void TMapGenerationProgressDlg::set_max_value(int totalSteps)
+void TMapGenerationProgressDlg::set_max_value(i32 totalSteps)
 {
     type_progress_bar::set_max_value(totalSteps);
     if (_m_bInitialized)
@@ -471,9 +471,9 @@ void TMapGenerationProgressDlg::set_max_value(int totalSteps)
 }
 
 // Advance the bar, kept between 0 and the step count.
-void TMapGenerationProgressDlg::increment(int amount)
+void TMapGenerationProgressDlg::increment(i32 amount)
 {
-    m_done = clamp<long>(0, m_done + amount, m_steps);
+    m_done = ::clamp<i32>(0, m_done + amount, m_steps);
     if (_m_bInitialized)
         _m_progressCtrl.SetPos(m_done);
 }
@@ -518,18 +518,18 @@ class TMapDocInvalidFileVersion : public TMapDocLoadFailure {
     DECLARE_DYNAMIC(TMapDocInvalidFileVersion)
 
 public:
-    TMapDocInvalidFileVersion(int version, int expectedVersion)
+    TMapDocInvalidFileVersion(i32 version, i32 expectedVersion)
         : _m_version(version),
           _m_expectedVersion(expectedVersion)
     {
     }
 
-    int getVersion() const { return _m_version; }
-    int getExpectedVersion() const { return _m_expectedVersion; }
+    i32 getVersion() const { return _m_version; }
+    i32 getExpectedVersion() const { return _m_expectedVersion; }
 
 private:
-    int _m_version;
-    int _m_expectedVersion;
+    i32 _m_version;
+    i32 _m_expectedVersion;
 };
 
 IMPLEMENT_DYNAMIC(TMapDocInvalidFileVersion, TMapDocLoadFailure)
@@ -539,17 +539,17 @@ IMPLEMENT_DYNAMIC(TMapDocInvalidFileVersion, TMapDocLoadFailure)
 class TMapDoc::_TTerrainPlacementOp : private TTerrainPlacementOp::TAbstractMap {
 public:
     _TTerrainPlacementOp(TMapDoc* pDoc, bool bSecondLayer, TTerrainType terrainType,
-                         unsigned int specialTileFrequency);
+                         u32 specialTileFrequency);
     virtual ~_TTerrainPlacementOp();
 
-    void operator()(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
+    void operator()(u32 left, u32 top, u32 width, u32 height);
 
     virtual void setTileInfo(const TTilePoint& loc, const TTileInfo& tile);
-    virtual void setTileNum(const TTilePoint& loc, unsigned int frame);
+    virtual void setTileNum(const TTilePoint& loc, u32 frame);
     virtual TTilePoint getDimensions() const;
     virtual TTileInfo getTileInfo(const TTilePoint& loc) const;
     virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
-    virtual unsigned int getTileNum(const TTilePoint& loc) const;
+    virtual u32 getTileNum(const TTilePoint& loc) const;
 
 private:
     void _reset();
@@ -565,7 +565,7 @@ private:
 
 TMapDoc::_TTerrainPlacementOp::_TTerrainPlacementOp(TMapDoc* pDoc, bool bSecondLayer,
                                                     TTerrainType terrainType,
-                                                    unsigned int specialTileFrequency)
+                                                    u32 specialTileFrequency)
     : _m_pDoc(pDoc),
       _m_pMap(pDoc->_m_pMap),
       _m_bSecondLayer(bSecondLayer)
@@ -599,8 +599,8 @@ TMapDoc::_TTerrainPlacementOp::~_TTerrainPlacementOp()
 }
 
 // Paint a rectangle and send the views the cells that changed.
-void TMapDoc::_TTerrainPlacementOp::operator()(unsigned int left, unsigned int top,
-                                               unsigned int width, unsigned int height)
+void TMapDoc::_TTerrainPlacementOp::operator()(u32 left, u32 top,
+                                               u32 width, u32 height)
 {
     (*_m_pOp)(left, top, width, height);
     if (_m_bottomRight.x() > _m_topLeft.x()) {
@@ -639,7 +639,7 @@ void TMapDoc::_TTerrainPlacementOp::_touch(const TTilePoint& loc)
         _m_bottomRight.y(loc.y() + 1);
 }
 
-void TMapDoc::_TTerrainPlacementOp::setTileNum(const TTilePoint& loc, unsigned int frame)
+void TMapDoc::_TTerrainPlacementOp::setTileNum(const TTilePoint& loc, u32 frame)
 {
     _touch(loc);
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
@@ -667,7 +667,7 @@ TTerrainType TMapDoc::_TTerrainPlacementOp::getTileTerrainType(const TTilePoint&
     return layer.getCell(loc.x(), loc.y()).getTerrainType();
 }
 
-unsigned int TMapDoc::_TTerrainPlacementOp::getTileNum(const TTilePoint& loc) const
+u32 TMapDoc::_TTerrainPlacementOp::getTileNum(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -720,7 +720,7 @@ class TMapDoc::_TRiverEraseOp : private TRiverMap {
 public:
     _TRiverEraseOp(TMapDoc* pDoc, bool bSecondLayer);
 
-    void operator()(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
+    void operator()(u32 left, u32 top, u32 width, u32 height);
 
 private:
     TMapDoc* _m_pDoc;
@@ -736,8 +736,8 @@ TMapDoc::_TRiverEraseOp::_TRiverEraseOp(TMapDoc* pDoc, bool bSecondLayer)
         throw TAllocationFailure();
 }
 
-void TMapDoc::_TRiverEraseOp::operator()(unsigned int left, unsigned int top, unsigned int width,
-                                         unsigned int height)
+void TMapDoc::_TRiverEraseOp::operator()(u32 left, u32 top, u32 width,
+                                         u32 height)
 {
     (*_m_pOp)(left, top, width, height);
     TTileExtent extent;
@@ -792,7 +792,7 @@ class TMapDoc::_TRoadEraseOp : private TRoadMap {
 public:
     _TRoadEraseOp(TMapDoc* pDoc, bool bSecondLayer);
 
-    void operator()(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
+    void operator()(u32 left, u32 top, u32 width, u32 height);
 
 private:
     TMapDoc* _m_pDoc;
@@ -808,8 +808,8 @@ TMapDoc::_TRoadEraseOp::_TRoadEraseOp(TMapDoc* pDoc, bool bSecondLayer)
         throw TAllocationFailure();
 }
 
-void TMapDoc::_TRoadEraseOp::operator()(unsigned int left, unsigned int top, unsigned int width,
-                                        unsigned int height)
+void TMapDoc::_TRoadEraseOp::operator()(u32 left, u32 top, u32 width,
+                                        u32 height)
 {
     (*_m_pOp)(left, top, width, height);
     TTileExtent extent;
@@ -836,8 +836,8 @@ END_MESSAGE_MAP()
 
 // The autosave interval in minutes (0: no autosave), and how often painted
 // terrain uses its special tiles (0 to 8).
-unsigned int TMapDoc::_s_autosaveInterval = 0;
-unsigned int TMapDoc::_s_specialTileFrequency = SOptions::kDefaultSpecialTileFrequency;
+u32 TMapDoc::_s_autosaveInterval = 0;
+u32 TMapDoc::_s_specialTileFrequency = SOptions::kDefaultSpecialTileFrequency;
 
 // Let every open document autosave if its time has come.
 void TMapDoc::autosaveAll()
@@ -845,12 +845,12 @@ void TMapDoc::autosaveAll()
     std::for_each(allMapDocs.begin(), allMapDocs.end(), std::mem_fun(&TMapDoc::_autosave));
 }
 
-void TMapDoc::setAutosaveInterval(unsigned int interval)
+void TMapDoc::setAutosaveInterval(u32 interval)
 {
     _s_autosaveInterval = interval;
 }
 
-void TMapDoc::setSpecialTileFrequency(unsigned int newFrequency)
+void TMapDoc::setSpecialTileFrequency(u32 newFrequency)
 {
     assert(newFrequency <= TTerrainPlacementOp::s_kMaxSpecialTileFrequency);
     _s_specialTileFrequency = newFrequency;
@@ -1002,7 +1002,16 @@ BOOL TMapDoc::OnNewDocument()
     return TRUE;
 }
 
-// The new-map parameters' implicit assignment, which setNewMapParams uses.
+// The random map parameters are copied, so both sides keep their own.
+TMapDoc::TNewMapParams& TMapDoc::TNewMapParams::operator=(const TNewMapParams& other)
+{
+    TNewMapParams copy(other);
+    m_version = copy.m_version;
+    m_size = copy.m_size;
+    m_bTwoLayer = copy.m_bTwoLayer;
+    m_pRandomMapParams = copy.m_pRandomMapParams;
+    return *this;
+}
 
 // A map file is one gzip stream:
 //
@@ -1023,7 +1032,7 @@ void TMapDoc::Serialize(CArchive& ar)
     if (ar.IsStoring()) {
         TGzDeflateBuf deflateBuf(&buf);
         TRawOStream stream(&deflateBuf);
-        long version = akMapFileVersion[_m_pMap->getVersion()];
+        i32 version = akMapFileVersion[_m_pMap->getVersion()];
         stream << version;
         _m_pMap->save(&deflateBuf);
     } else {
@@ -1212,7 +1221,7 @@ TMapLayerObjectID TMapDoc::placeObject(bool bSecondLayer, std::auto_ptr<TGameObj
     return objID;
 }
 
-void TMapDoc::removeObject(bool bSecondLayer, unsigned int objID)
+void TMapDoc::removeObject(bool bSecondLayer, u32 objID)
 {
     assert(_m_pMap != NULL);
     assert(!bSecondLayer || _m_pMap->isTwoLayer());
@@ -1221,7 +1230,7 @@ void TMapDoc::removeObject(bool bSecondLayer, unsigned int objID)
     _sendUpdate(bSecondLayer, extent.left(), extent.top(), extent.width(), extent.height());
 }
 
-void TMapDoc::floatObject(bool bSecondLayer, unsigned int objID)
+void TMapDoc::floatObject(bool bSecondLayer, u32 objID)
 {
     assert(_m_pMap != NULL);
     assert(!bSecondLayer || _m_pMap->isTwoLayer());
@@ -1230,7 +1239,7 @@ void TMapDoc::floatObject(bool bSecondLayer, unsigned int objID)
     _sendUpdate(bSecondLayer, extent.left(), extent.top(), extent.width(), extent.height());
 }
 
-void TMapDoc::unfloatObject(bool bSecondLayer, unsigned int x, unsigned int y)
+void TMapDoc::unfloatObject(bool bSecondLayer, u32 x, u32 y)
 {
     assert(_m_pMap != NULL);
     assert(!bSecondLayer || _m_pMap->isTwoLayer());
@@ -1239,7 +1248,7 @@ void TMapDoc::unfloatObject(bool bSecondLayer, unsigned int x, unsigned int y)
     _sendUpdate(bSecondLayer, extent.left(), extent.top(), extent.width(), extent.height());
 }
 
-void TMapDoc::onObjectPropertiesChanged(bool bSecondLayer, unsigned int objID)
+void TMapDoc::onObjectPropertiesChanged(bool bSecondLayer, u32 objID)
 {
     assert(_m_pMap != NULL);
     assert(!bSecondLayer || _m_pMap->isTwoLayer());
@@ -1270,14 +1279,14 @@ void TMapDoc::endTerrainPlacementOp()
     _m_pTerrainPlacementOp = NULL;
 }
 
-void TMapDoc::terrainFill(unsigned int left, unsigned int top, unsigned int width, unsigned int height)
+void TMapDoc::terrainFill(u32 left, u32 top, u32 width, u32 height)
 {
     assert(_m_pMap != NULL);
     assert(_m_pTerrainPlacementOp != NULL);
     (*_m_pTerrainPlacementOp)(left, top, width, height);
 }
 
-void TMapDoc::startRiverPlacementOp(bool bSecondLayer, TRiverType riverType, unsigned int x, unsigned int y)
+void TMapDoc::startRiverPlacementOp(bool bSecondLayer, TRiverType riverType, u32 x, u32 y)
 {
     assert(_m_pMap != NULL);
     assert(_m_pRiverPlacementOp == NULL);
@@ -1296,14 +1305,14 @@ void TMapDoc::endRiverPlacementOp()
     _m_pRiverPlacementOp = NULL;
 }
 
-void TMapDoc::placeRiver(unsigned int x, unsigned int y)
+void TMapDoc::placeRiver(u32 x, u32 y)
 {
     assert(_m_pMap != NULL);
     assert(_m_pRiverPlacementOp != NULL);
     (*_m_pRiverPlacementOp)(TTilePoint(x, y));
 }
 
-void TMapDoc::startRoadPlacementOp(bool bSecondLayer, TRoadType roadType, unsigned int x, unsigned int y)
+void TMapDoc::startRoadPlacementOp(bool bSecondLayer, TRoadType roadType, u32 x, u32 y)
 {
     assert(_m_pMap != NULL);
     assert(_m_pRoadPlacementOp == NULL);
@@ -1322,7 +1331,7 @@ void TMapDoc::endRoadPlacementOp()
     _m_pRoadPlacementOp = NULL;
 }
 
-void TMapDoc::placeRoad(unsigned int x, unsigned int y)
+void TMapDoc::placeRoad(u32 x, u32 y)
 {
     assert(_m_pMap != NULL);
     assert(_m_pRoadPlacementOp != NULL);
@@ -1366,7 +1375,7 @@ void TMapDoc::endEraseOp()
 
 // Erase the rivers and roads of the rectangle, then every object at one
 // of its cells.
-void TMapDoc::erase(unsigned int left, unsigned int top, unsigned int width, unsigned int height)
+void TMapDoc::erase(u32 left, u32 top, u32 width, u32 height)
 {
     assert(_m_pMap != NULL);
     assert(_m_pRiverEraseOp != NULL);
@@ -1374,8 +1383,8 @@ void TMapDoc::erase(unsigned int left, unsigned int top, unsigned int width, uns
     (*_m_pRiverEraseOp)(left, top, width, height);
     (*_m_pRoadEraseOp)(left, top, width, height);
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bEraseUnderground);
-    for (unsigned int y = top; y < top + height; y++) {
-        for (unsigned int x = left; x < left + width; x++) {
+    for (u32 y = top; y < top + height; y++) {
+        for (u32 x = left; x < left + width; x++) {
             while (pLayer->getNumObjectIDsAtCell(x, y) > 0)
                 removeObject(_m_bEraseUnderground, pLayer->getObjectIDAtCell(x, y, 0));
         }
@@ -1397,7 +1406,7 @@ void TMapDoc::endRiverEraseOp()
     _m_pRiverEraseOp = NULL;
 }
 
-void TMapDoc::eraseRiver(unsigned int x, unsigned int y)
+void TMapDoc::eraseRiver(u32 x, u32 y)
 {
     (*_m_pRiverEraseOp)(x, y, 1, 1);
 }
@@ -1416,7 +1425,7 @@ void TMapDoc::endRoadEraseOp()
     _m_pRoadEraseOp = NULL;
 }
 
-void TMapDoc::eraseRoad(unsigned int x, unsigned int y)
+void TMapDoc::eraseRoad(u32 x, u32 y)
 {
     (*_m_pRoadEraseOp)(x, y, 1, 1);
 }
@@ -1440,9 +1449,9 @@ void TMapDoc::onMapObjectRemoved(bool bSecondLayer, TMapLayerObjectID objID)
 std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
 {
     TRawIStream stream(pStreamBuf);
-    long fileVersion;
+    i32 fileVersion;
     stream >> fileVersion;
-    unsigned int version;
+    u32 version;
     bool found = false;
     for (version = GAME_VERSION_ROE; version < kNumGameVersions; version++) {
         if (fileVersion == akMapFileVersion[version]) {
@@ -1484,15 +1493,15 @@ bool TMapDoc::_generateRandomMap()
     case kNumGameVersions:
         break;
     }
-    int humanTeamCount = pParams->m_humanTeamCount;
-    int humanPlayerCount = pParams->m_humanPlayerCount;
+    i32 humanTeamCount = pParams->m_humanTeamCount;
+    i32 humanPlayerCount = pParams->m_humanPlayerCount;
     request.m_humanTeamCount = humanTeamCount;
-    int computerTeamCount = pParams->m_computerTeamCount;
+    i32 computerTeamCount = pParams->m_computerTeamCount;
     request.m_humanPlayerCount = humanPlayerCount;
-    int computerPlayerCount = pParams->m_computerPlayerCount;
+    i32 computerPlayerCount = pParams->m_computerPlayerCount;
     request.m_computerTeamCount = computerTeamCount;
     type_map_water waterContent = pParams->m_waterContent;
-    int monsterStrength = pParams->m_monsterStrength;
+    i32 monsterStrength = pParams->m_monsterStrength;
     request.m_computerPlayerCount = computerPlayerCount;
     request.m_waterContent = waterContent;
     request.m_monsterStrength = monsterStrength;
@@ -1524,7 +1533,7 @@ bool TMapDoc::_generateRandomMap()
 
 // A cell turned to water or rock loses its river and road; the map then
 // removes the objects the cell's new terrain no longer allows.
-void TMapDoc::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y,
+void TMapDoc::onTerrainTypeChanged(bool bSecondLayer, u32 x, u32 y,
                                     TTerrainType oldType)
 {
     TTileExtent extent;
@@ -1546,8 +1555,8 @@ void TMapDoc::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned i
 
 // Mark the document modified and send the views a rectangle of changed
 // cells.
-void TMapDoc::_sendUpdate(bool bSecondLayer, unsigned int left, unsigned int top, unsigned int width,
-                          unsigned int height)
+void TMapDoc::_sendUpdate(bool bSecondLayer, u32 left, u32 top, u32 width,
+                          u32 height)
 {
     assert(!bSecondLayer || _m_pMap->isTwoLayer());
     SetModifiedFlag(TRUE);
@@ -1565,7 +1574,7 @@ void TMapDoc::_sendUpdate(bool bSecondLayer, unsigned int left, unsigned int top
 // way, keeping its modified flag. The save time moves on by whole
 // intervals, also when another document owns the autosave file; a
 // missing directory is created first.
-int TMapDoc::_autosave()
+i32 TMapDoc::_autosave()
 {
     if (_s_autosaveInterval > 0 && _m_pTerrainPlacementOp == NULL && _m_pRiverPlacementOp == NULL
         && _m_pRiverEraseOp == NULL && _m_pRoadPlacementOp == NULL && _m_pRoadEraseOp == NULL) {
@@ -1575,7 +1584,7 @@ int TMapDoc::_autosave()
         if (elapsed >= interval) {
             _m_lastSaveTime += elapsed - elapsed % interval;
             if (_m_bOwnsAutosave) {
-                int i = _m_autosavePathName.ReverseFind('\\');
+                i32 i = _m_autosavePathName.ReverseFind('\\');
                 if (i != -1) {
                     bool bDirectory;
                     {

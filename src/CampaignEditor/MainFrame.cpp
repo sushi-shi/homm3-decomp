@@ -19,7 +19,7 @@
 
 void setMainMenuText(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SMainMenuText::kFileStr);
     setMenuItemText(pMenu, index, SMainMenuText::kEditStr);
     setMenuItemText(pMenu, index, SMainMenuText::kHelpStr);
@@ -27,7 +27,7 @@ void setMainMenuText(CMenu* pMenu)
 
 void setFileMenuText(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SFileMenuText::kNewStr);
     setMenuItemText(pMenu, index, SFileMenuText::kOpenStr);
     setMenuItemText(pMenu, index, SFileMenuText::kSaveStr);
@@ -42,14 +42,14 @@ void setFileMenuText(CMenu* pMenu)
 
 void setEditMenuText(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SEditMenuText::kCampaignPropertiesStr);
     setMenuItemText(pMenu, index, SEditMenuText::kScenarioPropertiesStr);
 }
 
 void setHelpMenuText(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SHelpMenuText::kHelpTopicsStr);
     setMenuItemText(pMenu, index, SHelpMenuText::kAboutCampaignEditorStr);
 }
@@ -57,7 +57,7 @@ void setHelpMenuText(CMenu* pMenu)
 // A command's row in CmpEdCmd.txt.
 struct TCommandRow {
     UINT m_id;
-    int m_row;
+    i32 m_row;
 };
 
 static TCommandRow akCommandRows[] = {
@@ -106,7 +106,7 @@ public:
     TCommandTexts();
 
 private:
-    void _add(UINT id, const TSpreadsheetResource* pSpreadsheet, int row);
+    void _add(UINT id, const TSpreadsheetResource* pSpreadsheet, i32 row);
 };
 
 TCommandTexts::TCommandTexts()
@@ -119,7 +119,7 @@ TCommandTexts::TCommandTexts()
         _add(pRow->m_id, pSpreadsheet.get(), pRow->m_row);
 }
 
-void TCommandTexts::_add(UINT id, const TSpreadsheetResource* pSpreadsheet, int row)
+void TCommandTexts::_add(UINT id, const TSpreadsheetResource* pSpreadsheet, i32 row)
 {
     const TSpreadsheetResource::TStringVector& cells = pSpreadsheet->GetRow(row);
     CString prompt(cells[0]);
@@ -214,7 +214,7 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     dc.GetTextMetrics(&textMetric);
     UINT id;
     UINT style;
-    int width;
+    i32 width;
     _m_statusBar.GetPaneInfo(0, id, style, width);
     const TEXTMETRIC& metric = textMetric;
     const LONG averageCharWidth = metric.tmAveCharWidth;
@@ -276,7 +276,7 @@ LRESULT TMainFrame::OnCommandHelp(WPARAM wParam, LPARAM lParam)
 
 LRESULT TMainFrame::OnDisplayChange(WPARAM wParam, LPARAM lParam)
 {
-    if (static_cast<int>(wParam) < 15 && !IsIconic())
+    if (static_cast<i32>(wParam) < 15 && !IsIconic())
         SendMessage(WM_SYSCOMMAND, SC_MINIMIZE);
     return 0;
 }

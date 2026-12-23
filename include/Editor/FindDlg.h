@@ -5,21 +5,22 @@
 #ifndef HOMM3_EDITOR_FINDDLG_H
 #define HOMM3_EDITOR_FINDDLG_H
 
+#include "fixed_ints.h"
 #include "Editor/resource.h"
 
 class TGameObject;
 
 class TFindDlg : public CDialog {
 public:
-    TFindDlg(CWnd* pParent, int findType);
+    TFindDlg(CWnd* pParent, i32 findType);
 
     enum { s_kNoFindType = -1 };
 
     // The first entry that finds the object, or s_kNoFindType.
-    static int findType(const TGameObject& object);
-    static bool matches(const TGameObject& object, int findType);
+    static i32 findType(const TGameObject& object);
+    static bool matches(const TGameObject& object, i32 findType);
 
-    int getFindType() const { return _m_findType; }
+    i32 getFindType() const { return _m_findType; }
     bool getBSearchBackwards() const { return _m_bSearchBackwards; }
 
     enum { IDD = IDD_FIND };
@@ -40,7 +41,7 @@ private:
     CButton _m_findPrevButton;
     CButton _m_findNextButton;
     CListBox _m_findWhatList;
-    int _m_findType;
+    i32 _m_findType;
     bool _m_bSearchBackwards;
 };
 

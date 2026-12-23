@@ -26,7 +26,7 @@
 #include "winmgr.h"
 
 const char* g_puzzleFilePrefixes[kNumTownTypes] = { "cas", "ram", "tow", "inf", "nec", "dun", "str", "for", "Ele" };
-short g_puzzleCoordinates[kNumTownTypes][2][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
+i16 g_puzzleCoordinates[kNumTownTypes][2][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
     { { 8, 8, 8, 8, 8, 8, 17, 23, 71, 73, 102, 107, 107, 115, 127, 129, 153, 155, 158, 167, 186, 213, 215, 218, 236, 246, 267, 289, 299, 322, 347, 355, 356, 376, 383, 409, 409, 422, 423, 427, 437, 459, 487, 488, 518, 521, 525, 526 },
       { 8, 30, 102, 156, 202, 320, 8, 406, 301, 194, 332, 8, 31, 60, 329, 191, 347, 239, 429, 470, 127, 335, 191, 226, 147, 77, 384, 288, 8, 177, 67, 459, 397, 162, 255, 32, 111, 147, 466, 8, 238, 336, 8, 144, 145, 68, 234, 327 } },
     { { 8, 8, 8, 8, 8, 8, 62, 98, 99, 109, 116, 130, 135, 158, 161, 163, 165, 175, 179, 188, 191, 216, 256, 266, 278, 279, 293, 295, 311, 331, 340, 340, 345, 362, 364, 399, 401, 405, 422, 430, 431, 463, 470, 487, 500, 512, 517, 526 },
@@ -46,7 +46,7 @@ short g_puzzleCoordinates[kNumTownTypes][2][TPuzzleWindow::PUZZLE_PIECE_COUNT] =
     { { 8, 8, 8, 8, 16, 46, 49, 87, 94, 100, 102, 105, 108, 125, 135, 182, 183, 190, 193, 193, 202, 204, 229, 236, 243, 276, 279, 291, 292, 309, 311, 313, 318, 324, 328, 331, 350, 350, 408, 422, 429, 468, 482, 490, 505, 505, 508, 543 },
       { 8, 54, 227, 426, 48, 375, 249, 500, 55, 245, 354, 175, 14, 296, 8, 466, 200, 381, 40, 364, 124, 330, 293, 39, 335, 488, 202, 80, 115, 225, 158, 24, 8, 443, 253, 36, 330, 426, 191, 430, 246, 90, 13, 346, 113, 190, 8, 436 } }
 };
-short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
+i16 g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
     { 2, 7, 47, 39, 4, 19, 45, 11,
       10, 38, 46, 13, 5, 14, 36, 9,
       31, 44, 25, 8, 37, 28, 15, 40,
@@ -103,10 +103,10 @@ short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
       34, 21, 16, 38, 22, 26, 29, 20 }
 };
 
-static Bitmap816* get_puzzle_bitmap(TTownType puzzle, long piece)
+static Bitmap816* get_puzzle_bitmap(TTownType puzzle, i32 piece)
 {
     char pieceName[40];
-    sprintf(pieceName, "puz%s%02ld.pcx", g_puzzleFilePrefixes[puzzle], piece);
+    sprintf(pieceName, "puz%s%02d.pcx", g_puzzleFilePrefixes[puzzle], piece);
     return ResourceManager::GetBitmap816(pieceName);
 }
 
@@ -147,7 +147,7 @@ TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -156,7 +156,7 @@ TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
 
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
-    for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
+    for (i32 i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         puzzlePieces[i] = get_puzzle_bitmap(puzWhich, i);
     }
 
@@ -166,10 +166,10 @@ TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
 
 TPuzzleWindow::~TPuzzleWindow()
 {
-    for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i)
+    for (i32 i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i)
         ResourceManager::Dispose(puzzlePieces[i]);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 
     if (puzzleResourceBar) {
@@ -180,11 +180,11 @@ TPuzzleWindow::~TPuzzleWindow()
 
 // Never called.
 // CAdvPopup handles the mouse-over help.
-int TPuzzleWindow::convertID2HelpID(int id) const
+i32 TPuzzleWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
-    int helpID;
+    i32 helpID;
     switch (id) {
     case DIALOG_RETURN_OK: helpID = ACCEPT_HELP_ID; break;
     default: helpID = -1; break;
@@ -192,9 +192,9 @@ int TPuzzleWindow::convertID2HelpID(int id) const
     return helpID;
 }
 
-int TPuzzleWindow::WindowHandler(message& msg)
+i32 TPuzzleWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     bool exitFlag = false;
@@ -225,11 +225,11 @@ int TPuzzleWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-int TPuzzleWindow::UpdatePuzzle(int full)
+i32 TPuzzleWindow::UpdatePuzzle(i32 full)
 {
-    int piecesNotFound = 0;
+    i32 piecesNotFound = 0;
 
-    for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
+    for (i32 i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         if (full || !puzzlePiecesRemoved[i]) {
             Bitmap816* bitmap = puzzlePieces[g_puzzlePieceOrder[puzWhich][i]];
             bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(),
@@ -248,7 +248,7 @@ int TPuzzleWindow::UpdatePuzzle(int full)
 }
 
 struct type_AI_puzzle_tile {
-    int object_type : 10;
+    i32 object_type : 10;
     char object_x : 4;
     char object_y : 4;
     TTerrainType terrain : 5;
@@ -279,7 +279,7 @@ type_AI_puzzle_tile::type_AI_puzzle_tile()
     diggable = true;
 }
 
-static type_point match_puzzle(long player, TPuzzleMap& puzzle_map);
+static type_point match_puzzle(i32 player, TPuzzleMap& puzzle_map);
 
 type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
 {
@@ -324,11 +324,11 @@ bool type_AI_puzzle_tile::operator==(
 //
 // Retail bug: The final pointer advances can go beyond the ends of the
 // bitmap and visibility array. Neither pointer is read again.
-void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
+void Bitmap816::mark_puzzle(bool* visible, i32 dest_x, i32 dest_y)
 {
-    const int puzzleWidth = advManager::ADVENTURE_SCREEN_WIDTH;
-    const int puzzleHeight = advManager::ADVENTURE_SCREEN_HEIGHT;
-    const int tileMask = ADV_TILE_SIZE - 1;
+    const i32 puzzleWidth = advManager::ADVENTURE_SCREEN_WIDTH;
+    const i32 puzzleHeight = advManager::ADVENTURE_SCREEN_HEIGHT;
+    const i32 tileMask = ADV_TILE_SIZE - 1;
     // Sample from the first tile center at or right of the piece's left
     // edge, then every 32 pixels; rows work the same way. A piece at
     // x = 8 tests its columns 8, 40 and 72:
@@ -338,10 +338,10 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
     //   piece     +----------------------
     //   tested      ^       ^       ^
     //   column      8       40      72
-    int offsetX = (puzzleWidth + ADV_TILE_SIZE / 2 - dest_x) & tileMask;
-    int offsetY = (puzzleHeight + ADV_TILE_SIZE / 2 - dest_y) & tileMask;
-    int width = Width - offsetX;
-    int height = Height - offsetY;
+    i32 offsetX = (puzzleWidth + ADV_TILE_SIZE / 2 - dest_x) & tileMask;
+    i32 offsetY = (puzzleHeight + ADV_TILE_SIZE / 2 - dest_y) & tileMask;
+    i32 width = Width - offsetX;
+    i32 height = Height - offsetY;
 
     dest_x += offsetX;
     dest_y += offsetY;
@@ -356,14 +356,14 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 
     dest_x /= ADV_TILE_SIZE;
     dest_y /= ADV_TILE_SIZE;
-    unsigned char* source = map + offsetY * Pitch + offsetX;
+    u8* source = map + offsetY * Pitch + offsetX;
     bool* destination = visible + dest_y * ADV_TILE_COLUMNS + dest_x;
-    int x;
-    int y;
+    i32 x;
+    i32 y;
 
     for (y = 0; y < height; y += ADV_TILE_SIZE) {
         bool* destinationBlock = destination;
-        unsigned char* sourceBlock = source;
+        u8* sourceBlock = source;
 
         for (x = 0; x < width; x += ADV_TILE_SIZE) {
             if (*sourceBlock)
@@ -377,12 +377,12 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
     }
 }
 
-static bool mark_AI_puzzle(long player, bool* visible)
+static bool mark_AI_puzzle(i32 player, bool* visible)
 {
     TTownType puzzle = gpGame->get_alignment(player);
-    int i;
-    long x;
-    long y;
+    i32 i;
+    i32 x;
+    i32 y;
     if (puzzle == eTownNeutral)
         puzzle = eTownCastle;
     if (gpGame->ultimateX < 0 || !gpGame->ultimateValid)
@@ -392,7 +392,7 @@ static bool mark_AI_puzzle(long player, bool* visible)
     memset(visible, 1, ADV_TILE_ROWS * ADV_TILE_COLUMNS);
     for (i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         if (!puzzlePiecesRemoved[i]) {
-            int piece = g_puzzlePieceOrder[puzzle][i];
+            i32 piece = g_puzzlePieceOrder[puzzle][i];
             Bitmap816* bitmap = get_puzzle_bitmap(puzzle, piece);
             x = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_X][piece]
                 - ADVENTURE_VIEW_LEFT;
@@ -405,12 +405,12 @@ static bool mark_AI_puzzle(long player, bool* visible)
     return true;
 }
 
-static void create_AI_puzzle_map(long player, bool* visible,
-                            long puzzle_x, long puzzle_y,
+static void create_AI_puzzle_map(i32 player, bool* visible,
+                            i32 puzzle_x, i32 puzzle_y,
                             TPuzzleMap& puzzle_map)
 {
-    int col;
-    int row;
+    i32 col;
+    i32 row;
     type_point point;
     point.z = gpGame->ultimateZ;
 
@@ -428,16 +428,16 @@ static void create_AI_puzzle_map(long player, bool* visible,
 
 // Count explored tiles matching the visible part of the puzzle. A single
 // mismatch rules out this location.
-static long check_match(long player, long first_x, long first_y,
-                        type_point origin,
-                        TPuzzleMap& puzzle_map)
+static i32 check_match(i32 player, i32 first_x, i32 first_y,
+                       type_point origin,
+                       TPuzzleMap& puzzle_map)
 {
-    long x;
-    long y;
+    i32 x;
+    i32 y;
     type_point point;
-    long playerMask = 1 << player;
+    i32 playerMask = 1 << player;
     NewmapCell* cell;
-    long matches = 0;
+    i32 matches = 0;
 
     origin.x -= first_x;
     origin.y -= first_y;
@@ -468,12 +468,12 @@ static long check_match(long player, long first_x, long first_y,
 
 // Use the first uncovered tile as the anchor. Limit the search to
 // placements where the entire visible part fits on the map.
-static type_point match_puzzle(long player, TPuzzleMap& puzzle_map)
+static type_point match_puzzle(i32 player, TPuzzleMap& puzzle_map)
 {
-    long x;
-    long y;
-    int firstX;
-    int firstY;
+    i32 x;
+    i32 y;
+    i32 firstX;
+    i32 firstY;
     // Never read.
     // Only the coordinates of the first tile are needed.
     type_AI_puzzle_tile first;
@@ -507,26 +507,26 @@ static type_point match_puzzle(long player, TPuzzleMap& puzzle_map)
 
     type_point point;
     RECT rect;
-    int count;
-    int ties = 0;
-    int best = 0;
+    i32 count;
+    i32 ties = 0;
+    i32 best = 0;
 
     rect.left = firstX - ADV_TILE_COLUMNS / 2;
-    rect.left = max(rect.left, firstX - extents.left);
-    rect.left = max(rect.left, 0);
+    rect.left = max(static_cast<i32>(rect.left), firstX - extents.left);
+    rect.left = max(static_cast<i32>(rect.left), 0);
     rect.right = firstX + MAP_WIDTH - ADV_TILE_COLUMNS / 2;
-    rect.right = min(rect.right,
+    rect.right = min(static_cast<i32>(rect.right),
                      firstX - extents.right + MAP_WIDTH);
-    rect.right = min(rect.right, MAP_WIDTH);
+    rect.right = min(static_cast<i32>(rect.right), MAP_WIDTH);
     rect.top = firstY - ADV_TILE_ROWS / 2;
-    rect.top = max(rect.top, firstY - extents.top);
-    rect.top = max(rect.top, 0);
+    rect.top = max(static_cast<i32>(rect.top), firstY - extents.top);
+    rect.top = max(static_cast<i32>(rect.top), 0);
     rect.bottom = firstY + MAP_HEIGHT - ADV_TILE_ROWS / 2;
     // Retail bug: This vertical bound uses the map width. The game's
     // square maps make the two dimensions equal.
-    rect.bottom = min(rect.bottom,
+    rect.bottom = min(static_cast<i32>(rect.bottom),
                       firstY - extents.bottom + MAP_WIDTH);
-    rect.bottom = min(rect.bottom, MAP_HEIGHT);
+    rect.bottom = min(static_cast<i32>(rect.bottom), MAP_HEIGHT);
 
     for (point.z = 0; point.z < gpGame->GetNumMapLevels(); ++point.z) {
         for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
@@ -564,14 +564,14 @@ static type_point match_puzzle(long player, TPuzzleMap& puzzle_map)
 
 // Check the five-by-five square around the estimated center. If the Grail
 // is still hidden, try the nearest covered tile that can be dug.
-type_point AI_attempt_puzzle_guess(long player)
+type_point AI_attempt_puzzle_guess(i32 player)
 {
     // At the easiest difficulty, even a complete puzzle falls short.
     static double minimum_percentage[GAME_DIFFICULTY_COUNT] = {
         1.1, 0.5, 0.25, 0.0, 0.0
     };
     bool visible[ADV_TILE_ROWS * ADV_TILE_COLUMNS];
-    int found = gpGame->SetupPuzzlePieces(player, 1);
+    i32 found = gpGame->SetupPuzzlePieces(player, 1);
     double percentage_removed =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
     if (minimum_percentage[gpGame->sSetup.difficulty] > percentage_removed
@@ -589,8 +589,8 @@ type_point AI_attempt_puzzle_guess(long player)
         return center_mark;
 
     type_point guess;
-    int best = 0x7fff;
-    int distance;
+    i32 best = 0x7fff;
+    i32 distance;
     type_point result(-1, -1, -1);  // No candidate dig site yet.
     type_point puzzle_point;
     guess.z = center_mark.z;

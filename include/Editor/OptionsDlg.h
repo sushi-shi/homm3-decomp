@@ -4,6 +4,7 @@
 #ifndef HOMM3_EDITOR_OPTIONSDLG_H
 #define HOMM3_EDITOR_OPTIONSDLG_H
 
+#include "fixed_ints.h"
 #include "Editor/resource.h"
 
 class TOptionsDlg : public CDialog {
@@ -11,8 +12,8 @@ public:
     TOptionsDlg(CWnd* pParent);
 
     BOOL getBRepaint() const { return _m_bRepaint; }
-    unsigned int getAutosaveMinutes() const { return _m_autosaveMinutes; }
-    unsigned int getSpecialTileFrequency() const { return _m_specialTileFrequency; }
+    u32 getAutosaveMinutes() const { return _m_autosaveMinutes; }
+    u32 getSpecialTileFrequency() const { return _m_specialTileFrequency; }
 
     enum { IDD = IDD_OPTIONS };
     CSliderCtrl _m_frequencySlider;
@@ -31,8 +32,8 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    unsigned int _m_autosaveMinutes;
-    unsigned int _m_specialTileFrequency;
+    u32 _m_autosaveMinutes;
+    u32 _m_specialTileFrequency;
 };
 
 #endif

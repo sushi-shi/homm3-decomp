@@ -88,12 +88,12 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
         throw TRuntimeError();
 
     // The class table's last row (kNumHeroClasses) is the random hero's.
-    for (int heroClass = 0; heroClass <= kNumHeroClasses; heroClass++) {
+    for (i32 heroClass = 0; heroClass <= kNumHeroClasses; heroClass++) {
         if (g_installedGameContext == GAME_CONTEXT_COMPLETE
             || THero::s_akClassTraits[heroClass].m_objType.getExtra() < eClassPlaneswalker)
             _m_aSlotInfo[eSlotHeroes].m_objTypes.push_back(&THero::s_akClassTraits[heroClass].m_objType);
     }
-    for (unsigned int slot = 0; slot < kNumObjectSlots; slot++) {
+    for (u32 slot = 0; slot < kNumObjectSlots; slot++) {
         binder2nd<TObjectTypeInSlotPred> pred = bind2nd(TObjectTypeInSlotPred(), (TObjectSlot)slot);
         vector<TObjectType>::const_iterator it = kObjectTypeTable.m_objectTypes.begin();
         for (;;) {
@@ -144,7 +144,7 @@ void TObjectPaletteWnd::setPlayer(TPlayer newPlayer)
     if (_m_player == newPlayer)
         return;
     _m_player = newPlayer;
-    for (unsigned int tool = _m_firstTool; tool < _m_endTool; tool++) {
+    for (u32 tool = _m_firstTool; tool < _m_endTool; tool++) {
         bool bEnabled = _m_pClient->onPaletteCanCreateObject(this, *_m_aSlotInfo[_m_slot].m_objTypes[tool]);
         if (bEnabled != _m_abToolEnabled[tool - _m_firstTool])
             _m_abToolEnabled[tool - _m_firstTool] = bEnabled;
@@ -172,27 +172,27 @@ CSize TObjectPaletteWnd::getMinSize() const
 //                   +------+------+------+
 //                   |      |      |      |  last visible row: down to the
 //     client bottom +------+------+------+  client bottom
-void TObjectPaletteWnd::_setupTools(int height)
+void TObjectPaletteWnd::_setupTools(i32 height)
 {
     assert(height > 0);
-    unsigned int scrollPos = _m_aSlotInfo[_m_slot].m_scrollPos;
-    unsigned int firstRow = scrollPos / s_kObjFrameSize.cy;
-    unsigned int numRows = _computeRows();
-    unsigned int lastRow = (scrollPos + height + s_kObjFrameSize.cy - 1) / s_kObjFrameSize.cy;
+    u32 scrollPos = _m_aSlotInfo[_m_slot].m_scrollPos;
+    u32 firstRow = scrollPos / s_kObjFrameSize.cy;
+    u32 numRows = _computeRows();
+    u32 lastRow = (scrollPos + height + s_kObjFrameSize.cy - 1) / s_kObjFrameSize.cy;
     if (firstRow >= numRows)
         return;
     CRect toolRect;
-    unsigned int tool = _m_firstTool = firstRow * _s_kNumColumns;
+    u32 tool = _m_firstTool = firstRow * _s_kNumColumns;
     toolRect.left = toolRect.top = 0;
     toolRect.bottom = s_kObjFrameSize.cy - scrollPos % s_kObjFrameSize.cy;
-    unsigned int col;
+    u32 col;
     for (col = 0; col < _s_kNumColumns && tool < _m_aSlotInfo[_m_slot].m_objTypes.size(); col++) {
         toolRect.right = toolRect.left + s_kObjFrameSize.cx;
         _m_toolTip.AddTool(this, LPSTR_TEXTCALLBACK, &toolRect, tool + 1);
         tool++;
         toolRect.left += s_kObjFrameSize.cx;
     }
-    unsigned int row;
+    u32 row;
     for (row = firstRow + 1; row < lastRow - 1 && row < numRows - 1; row++) {
         toolRect.top = toolRect.bottom;
         toolRect.bottom += s_kObjFrameSize.cy;
@@ -269,7 +269,7 @@ void TObjectPaletteWnd::OnSize(UINT nType, int cx, int cy)
 void TObjectPaletteWnd::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 {
     lpwndpos->cx = s_kObjFrameSize.cx * _s_kNumColumns + ::GetSystemMetrics(SM_CXEDGE) * 2 + ::GetSystemMetrics(SM_CXVSCROLL);
-    int minHeight = s_kObjFrameSize.cy + ::GetSystemMetrics(SM_CYEDGE) * 2;
+    i32 minHeight = s_kObjFrameSize.cy + ::GetSystemMetrics(SM_CYEDGE) * 2;
     lpwndpos->cy = max(lpwndpos->cy, minHeight);
     CWnd::OnWindowPosChanging(lpwndpos);
 }
@@ -301,10 +301,10 @@ void TObjectPaletteWnd::OnPaint()
     memDC.IntersectClipRect(&rect);
     CPen pen(PS_SOLID, 1, ::GetSysColor(COLOR_WINDOWFRAME));
     TGDIObjectSelector<CPen> penSelector(&memDC, &pen);
-    TDCAttributeSelector<int, &CDC::SetStretchBltMode> stretchBltModeSelector(&memDC, COLORONCOLOR);
-    unsigned int scrollPos = GetScrollPos(SB_VERT);
-    unsigned int firstRow = (rect.top + scrollPos) / s_kObjFrameSize.cy;
-    unsigned int lastRow = (rect.bottom + scrollPos + s_kObjFrameSize.cy - 1) / s_kObjFrameSize.cy;
+    TDCAttributeSelector<i32, &CDC::SetStretchBltMode> stretchBltModeSelector(&memDC, COLORONCOLOR);
+    u32 scrollPos = GetScrollPos(SB_VERT);
+    u32 firstRow = (rect.top + scrollPos) / s_kObjFrameSize.cy;
+    u32 lastRow = (rect.bottom + scrollPos + s_kObjFrameSize.cy - 1) / s_kObjFrameSize.cy;
     CDC imageDC;
     imageDC.CreateCompatibleDC(&dc);
     T16bppDIBSection image(256, 192);
@@ -313,13 +313,13 @@ void TObjectPaletteWnd::OnPaint()
     CBrush disabledBrush(::GetSysColor(COLOR_BTNFACE));
     TColor flagColor = akPlayerColor[_m_player + 1];
 
-    for (unsigned int row = firstRow; row < lastRow; row++) {
+    for (u32 row = firstRow; row < lastRow; row++) {
         // The row's first object and the column count: three columns.
-        unsigned int tool = row * 3;
+        u32 tool = row * 3;
         CRect toolRect;
         toolRect.top = row * s_kObjFrameSize.cy - scrollPos;
         toolRect.bottom = toolRect.top + s_kObjFrameSize.cy;
-        for (unsigned int col = 0; col < 3; tool++, col++) {
+        for (u32 col = 0; col < 3; tool++, col++) {
             toolRect.left = col * s_kObjFrameSize.cx;
             toolRect.right = toolRect.left + s_kObjFrameSize.cx;
             if (tool < _m_aSlotInfo[_m_slot].m_objTypes.size()) {
@@ -328,8 +328,8 @@ void TObjectPaletteWnd::OnPaint()
                         &memDC, _m_abToolEnabled[tool - _m_firstTool] ? &enabledBrush : &disabledBrush);
                     memDC.Rectangle(toolRect);
                 }
-                void (CSprite::*pfnDraw)(int, int, int, int, int, unsigned short*, int, int, int, int, int,
-                                         unsigned short, bool) const;
+                void (CSprite::*pfnDraw)(i32, i32, i32, i32, i32, u16*, i32, i32, i32, i32, i32,
+                                         u16, bool) const;
                 if (_m_abToolEnabled[tool - _m_firstTool])
                     pfnDraw = &CSprite::DrawAdvObjWithFlag;
                 else
@@ -338,8 +338,8 @@ void TObjectPaletteWnd::OnPaint()
                 bool bHero = _m_player != ePlayerNone
                              && (objType.getType() == HERO || objType.getType() == RANDOM_HERO
                                  || objType.getType() == HERO_PLACEHOLDER);
-                int srcWidth;
-                int srcHeight;
+                i32 srcWidth;
+                i32 srcHeight;
                 {
                     TObjectSpritePtr pObjSprite(objType);
                     srcWidth = pObjSprite->GetWidth();
@@ -374,8 +374,8 @@ void TObjectPaletteWnd::OnPaint()
 
                 CRect frameRect = toolRect;
                 frameRect.DeflateRect(1, 1);
-                int dstWidth = min(srcWidth, frameRect.Width());
-                int dstHeight = min(srcHeight, frameRect.Height());
+                i32 dstWidth = min(srcWidth, frameRect.Width());
+                i32 dstHeight = min(srcHeight, frameRect.Height());
                 if (srcWidth >= srcHeight)
                     dstHeight = srcHeight * dstWidth / srcWidth;
                 else
@@ -401,13 +401,13 @@ void TObjectPaletteWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBa
     SCROLLINFO info;
     info.cbSize = sizeof(info);
     GetScrollInfo(SB_VERT, &info, SIF_PAGE | SIF_POS);
-    int delta = 0;
+    i32 delta = 0;
     switch (nSBCode) {
     case SB_LINEUP:
         delta = info.nPos > s_kObjFrameSize.cy ? s_kObjFrameSize.cy : info.nPos;
         break;
     case SB_LINEDOWN: {
-        int maxPos = _computeRows() * s_kObjFrameSize.cy - info.nPage;
+        i32 maxPos = _computeRows() * s_kObjFrameSize.cy - info.nPage;
         delta = maxPos - info.nPos > s_kObjFrameSize.cy ? -s_kObjFrameSize.cy : info.nPos - maxPos;
         break;
     }
@@ -415,7 +415,7 @@ void TObjectPaletteWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBa
         delta = info.nPos > info.nPage ? info.nPage : info.nPos;
         break;
     case SB_PAGEDOWN: {
-        int maxPos = _computeRows() * s_kObjFrameSize.cy - info.nPage;
+        i32 maxPos = _computeRows() * s_kObjFrameSize.cy - info.nPage;
         delta = maxPos - info.nPos > info.nPage ? -info.nPage : info.nPos - maxPos;
         break;
     }
@@ -449,7 +449,7 @@ void TObjectPaletteWnd::OnLButtonDown(UINT nFlags, CPoint point)
     assert(GetStyle() & WS_VSCROLL);
     CPoint pos = point;
     pos.y += GetScrollPos(SB_VERT);
-    unsigned int tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
+    u32 tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
     if (tool < _m_aSlotInfo[_m_slot].m_objTypes.size())
         _m_pClient->onPaletteGrabObject(this, *_m_aSlotInfo[_m_slot].m_objTypes[tool]);
     CWnd::OnLButtonDown(nFlags, point);
@@ -478,7 +478,7 @@ BOOL TObjectPaletteWnd::PreTranslateMessage(MSG* pMsg)
 BOOL TObjectPaletteWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 {
     TOOLTIPTEXT* pTTT = (TOOLTIPTEXT*)pNMHDR;
-    unsigned int tool = pNMHDR->idFrom - 1;
+    u32 tool = pNMHDR->idFrom - 1;
     const TObjectType* pObjType = _m_aSlotInfo[_m_slot].m_objTypes[tool];
     assert(pObjType->getType() >= 0 && pObjType->getType() < ADVENTURE_OBJECT_TRAIT_COUNT);
     string text;
@@ -547,7 +547,7 @@ void TObjectPaletteWnd::OnContextMenu(CWnd* pWnd, CPoint point)
     ScreenToClient(&point);
     CPoint pos = point;
     pos.y += GetScrollPos(SB_VERT);
-    unsigned int tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
+    u32 tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
     if (tool < _m_aSlotInfo[_m_slot].m_objTypes.size())
         displayObjectHelp(*_m_aSlotInfo[_m_slot].m_objTypes[tool]);
 }
@@ -557,8 +557,8 @@ LRESULT TObjectPaletteWnd::OnIdleUpdateCmdUI(WPARAM wParam, LPARAM lParam)
 {
     if (_m_firstTool >= _m_endTool)
         return 0;
-    int scrollPos = GetScrollPos(SB_VERT);
-    for (unsigned int tool = _m_firstTool; tool < _m_endTool; tool++) {
+    i32 scrollPos = GetScrollPos(SB_VERT);
+    for (u32 tool = _m_firstTool; tool < _m_endTool; tool++) {
         bool bEnabled = _m_pClient->onPaletteCanCreateObject(this, *_m_aSlotInfo[_m_slot].m_objTypes[tool]);
         if (bEnabled != _m_abToolEnabled[tool - _m_firstTool]) {
             _m_abToolEnabled[tool - _m_firstTool] = bEnabled;
@@ -579,7 +579,7 @@ void TObjectPaletteWnd::OnMouseMove(UINT nFlags, CPoint point)
 {
     CPoint pos = point;
     pos.y += GetScrollPos(SB_VERT);
-    unsigned int tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
+    u32 tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
     ::SetCursor(tool < _m_aSlotInfo[_m_slot].m_objTypes.size() ? hOpenHandCursor : khArrowCursor);
     CWnd::OnMouseMove(nFlags, point);
 }

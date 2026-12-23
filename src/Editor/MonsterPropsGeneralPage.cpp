@@ -101,11 +101,11 @@ void TMonsterPropsGeneralPage::OnOK()
     CPropertyPage::OnOK();
     _m_message.Replace("\r\n", "\n");
     if (_m_quantityChoice) {
-        int value = 0;
+        i32 value = 0;
         CString text;
         _m_quantityEdit.GetWindowText(text);
         sscanf(text, "%d", &value);
-        _m_quantity = clamp(0U, unsigned(value), unsigned(TMonster::s_kMaxQuantity));
+        _m_quantity = ::clamp(0U, u32(value), u32(TMonster::s_kMaxQuantity));
     } else {
         _m_quantity = 0;
     }
@@ -119,7 +119,7 @@ void TMonsterPropsGeneralPage::OnOK()
 // A typed 0 switches to a random quantity.
 void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
 {
-    int value = 0;
+    i32 value = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &value);

@@ -46,9 +46,9 @@ bool TArtifactPropsSheet::wasModified() const
 BEGIN_MESSAGE_MAP(TArtifactPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
-int TArtifactPropsSheet::DoModal()
+i32 TArtifactPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (_m_pGeneralPage->wasModified())
         _m_pArtifact->setMessage(_m_pGeneralPage->getMessage());
     if (_m_pGuardiansPage->wasModified()) {

@@ -46,9 +46,9 @@ int TFlaggablePropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-int TFlaggablePropsDlg::DoModal()
+i32 TFlaggablePropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK)
         _m_pFlaggable->setOwner(TPlayer(_m_owner - 1));
     return result;

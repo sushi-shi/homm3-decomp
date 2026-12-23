@@ -103,17 +103,22 @@ Visual C++ 6.0, so newer library headers are not available.
 
 ### Visual Studio
 
+Open [src/Heroes3.sln](src/Heroes3.sln) in Visual Studio 2022 or newer and
+choose Build > Build Solution. You need the workload "Desktop development with
+C++", MFC and Python 3. The programs are in `build\vs`.
+[Building with Visual Studio](docs/visual-studio.md) has the details and lists
+what differs from the original compiler.
+
+### Visual C++ 6.0
+
 Write the picture files first. A program without a path gets grey ones:
 
 ```sh
 python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
 ```
 
-In Visual C++ 6.0, open [src/Heroes3.dsw](src/Heroes3.dsw) and choose
-`Win32 Release`. The editors build only with CMake.
-
-[src/Heroes3.sln](src/Heroes3.sln) is for Visual Studio 2022. Building with it
-is experimental. See the [notes](src/Heroes3.upgrade.md#engine-settings).
+Then open [src/Heroes3.dsw](src/Heroes3.dsw) and choose `Win32 Release`. The
+editors build only with CMake.
 
 ## Contributing
 

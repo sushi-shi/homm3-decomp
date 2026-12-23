@@ -18,7 +18,7 @@ type_profile_marker::type_profile_marker(const char* label)
 
 // Never called.
 // Register a marker only on its first completed timing interval.
-void type_profile_marker::update(long elapsed)
+void type_profile_marker::update(i32 elapsed)
 {
     if (m_hits == 0)
         g_profileMarkers.push_back(this);
@@ -73,7 +73,7 @@ void dump_profile_markers()
 {
 #ifdef _DEBUG
     std::sort(g_profileMarkers.begin(), g_profileMarkers.end(), type_compare_profiles());
-    for (unsigned int i = 0; i < g_profileMarkers.size(); ++i)
+    for (u32 i = 0; i < g_profileMarkers.size(); ++i)
         DebugOut("%7i msec, %5i hits: %s", g_profileMarkers[i]->get_time_total(),
             g_profileMarkers[i]->get_hits(), g_profileMarkers[i]->get_label());
 #endif

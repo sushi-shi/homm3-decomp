@@ -1,6 +1,8 @@
 #ifndef HOMM3_OBJNAMES_H
 #define HOMM3_OBJNAMES_H
 
+#include "fixed_ints.h"
+
 enum {
     // One entry for each row consumed from OBJNAMES.TXT.
     ADVENTURE_OBJECT_TRAIT_COUNT = 232
@@ -18,7 +20,7 @@ struct TAdvObjectTypeTraits {
     bool m_clearedOnVisit;
     const char* m_name;
     // The type used to look up the object template.
-    int m_baseType;
+    i32 m_baseType;
     // Terrain view draws decorations alongside the ground.
     bool m_isDecoration;
 };

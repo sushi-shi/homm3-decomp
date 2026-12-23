@@ -46,15 +46,15 @@ BOOL TSelectHeroClassDlg::OnInitDialog()
     GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
     GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
     CDialog::OnInitDialog();
-    unsigned int numHeroClasses = _m_mapVersion >= GAME_VERSION_AB ? kNumHeroClasses : eClassPlaneswalker;
-    for (unsigned int heroClass = 0; heroClass < numHeroClasses; heroClass++) {
+    u32 numHeroClasses = _m_mapVersion >= GAME_VERSION_AB ? kNumHeroClasses : eClassPlaneswalker;
+    for (u32 heroClass = 0; heroClass < numHeroClasses; heroClass++) {
         if (_m_mask[heroClass]) {
-            int index = _m_heroClassListBox.AddString(THero::s_akClassTraits[heroClass].m_name);
+            i32 index = _m_heroClassListBox.AddString(THero::s_akClassTraits[heroClass].m_name);
             _m_heroClassListBox.SetItemData(index, heroClass);
         }
     }
     if (_m_mask[kNumHeroClasses]) {
-        int index = _m_heroClassListBox.AddString(THero::s_akClassTraits[kNumHeroClasses].m_name);
+        i32 index = _m_heroClassListBox.AddString(THero::s_akClassTraits[kNumHeroClasses].m_name);
         _m_heroClassListBox.SetItemData(index, kNumHeroClasses);
     }
     _m_heroClassListBox.SetCurSel(-1);

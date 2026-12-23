@@ -17,12 +17,12 @@ TTextResource::TTextResource() : resource(NULL, RType_null), Text(0), Data(NULL)
 //     File     "A""B" TAB CR LF  C CR LF
 //     Text[0]   A"B
 //     Text[1]                    C
-TTextResource::TTextResource(const char* name, int size, const char* data)
+TTextResource::TTextResource(const char* name, i32 size, const char* data)
     : resource(name, RType_text)
 {
     char* dd;
-    int numStrings;
-    int i;
+    i32 numStrings;
+    i32 i;
 
     Data = new char[size];
     if (!Data)
@@ -67,13 +67,13 @@ TTextResource::TTextResource(const char* name, int size, const char* data)
         *end = 0;
         dd += 2;
 
-        int length = strlen(*it);
-        for (int i = 0; i < length; ++i) {
+        i32 length = strlen(*it);
+        for (i32 i = 0; i < length; ++i) {
             if ((*it)[i] == '"') {
                 while ((*it)[i + 1] == '"' && length > i) {
                     --length;
-                    // Retail bug: These ranges can overlap.
-                    memcpy((*it) + i + 1, (*it) + i + 2, length - i);
+                    // The ranges overlap.
+                    memmove((*it) + i + 1, (*it) + i + 2, length - i);
                 }
             }
         }
@@ -88,7 +88,7 @@ TTextResource::~TTextResource()
 
 // Retail bug: Each string contributes just one byte to the estimate,
 // regardless of its length. The pointer storage also goes uncounted.
-int TTextResource::get_memory_usage() const
+i32 TTextResource::get_memory_usage() const
 {
     return sizeof(*this) + Text.size();
 }
@@ -107,13 +107,13 @@ TSpreadsheetResource::TSpreadsheetResource()
 //     File       A TAB TAB B TAB CR LF
 //     Row        A  |   |  B  |  ""
 //     Column     0    1    2     3
-TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
+TSpreadsheetResource::TSpreadsheetResource(const char* name, i32 size,
                                             const char* data)
     : resource(name, RType_text)
 {
     char* next;
-    int numRows;
-    int i;
+    i32 numRows;
+    i32 i;
 
     m_dataSize = size;
     Data = new char[size];
@@ -136,7 +136,7 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
         TStringVector* row = new TStringVector;
         *row_it = row;
 
-        int numColumns = 0;
+        i32 numColumns = 0;
         for (char* scan = next; *scan != '\r'; ++scan) {
             if (*scan == '\t')
                 ++numColumns;
@@ -160,14 +160,14 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
             *next = 0;
             ++next;
 
-            int length = strlen(*cell);
-            for (int i = 0; i < length; ++i) {
+            i32 length = strlen(*cell);
+            for (i32 i = 0; i < length; ++i) {
                 if ((*cell)[i] == '"') {
                     while ((*cell)[i + 1] == '"' && length > i) {
                         --length;
-                        // Retail bug: These ranges can overlap.
-                        memcpy((*cell) + i + 1, (*cell) + i + 2,
-                               length - i);
+                        // The ranges overlap.
+                        memmove((*cell) + i + 1, (*cell) + i + 2,
+                                length - i);
                     }
                 }
             }
@@ -177,14 +177,14 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
 }
 
 // The estimate includes the file contents and omits the row vectors.
-int TSpreadsheetResource::get_memory_usage() const
+i32 TSpreadsheetResource::get_memory_usage() const
 {
     return sizeof(*this) + m_dataSize;
 }
 
 TSpreadsheetResource::~TSpreadsheetResource()
 {
-    for (TStringVector** it = Spreadsheet.begin(); it != Spreadsheet.end();
+    for (std::vector<TStringVector*>::iterator it = Spreadsheet.begin(); it != Spreadsheet.end();
          ++it) {
         delete *it;
     }

@@ -6,6 +6,7 @@
 #include <iosfwd>
 #include <string>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "artifact_type.h"
 #include "creaturetype.h"
@@ -36,39 +37,39 @@ public:
     };
 
     TMonster(const TObjectType& objType);
-    TMonster(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TMonster(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual void importText(std::istream* pIStream, EGameVersion version);
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual std::string getTypeName() const;
     virtual bool isCustomized() const;
     virtual bool hasText() const { return !getMessage().empty(); }
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
 
-    void setQuantity(unsigned int newQuantity);
+    void setQuantity(u32 newQuantity);
     void setDisposition(TDisposition newDisposition);
     void setBNeverFlees(bool bNeverFlees) { _m_bNeverFlees = bNeverFlees; }
     void setBNeverGrows(bool bNeverGrows) { _m_bNeverGrows = bNeverGrows; }
     void setMessage(const std::string& newMessage);
-    void setResourceQuantity(TGameResourceType type, unsigned int newQuantity);
+    void setResourceQuantity(TGameResourceType type, u32 newQuantity);
     void setArtifact(TArtifact newArtifact);
 
     TCreatureType getCreatureType() const { return TCreatureType(getExtra()); }
-    unsigned int getQuantity() const { return _m_quantity; }
+    u32 getQuantity() const { return _m_quantity; }
     TDisposition getDisposition() const { return _m_disposition; }
     bool getBNeverFlees() const { return _m_bNeverFlees; }
     bool getBNeverGrows() const { return _m_bNeverGrows; }
     const std::string& getMessage() const { return _m_message; }
-    unsigned int getResourceQuantity(TGameResourceType type) const;
+    u32 getResourceQuantity(TGameResourceType type) const;
     TArtifact getArtifact() const { return _m_artifact; }
 
 private:
-    unsigned int _m_quantity;
+    u32 _m_quantity;
     TDisposition _m_disposition;
     bool _m_bNeverFlees : 1;
     bool _m_bNeverGrows : 1;
     std::string _m_message;
-    TArray<unsigned int, kNumGameResourceTypes> _m_resourceQuantities;
+    TArray<u32, kNumGameResourceTypes> _m_resourceQuantities;
     TArtifact _m_artifact;
 };
 

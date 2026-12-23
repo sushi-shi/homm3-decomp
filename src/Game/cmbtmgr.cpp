@@ -63,19 +63,19 @@
 //   o moat2Cell (Fortress only)   m moatCell
 //   # wallCell                    W wallCell a wall section reopens
 //   G the gate, hex 96
-const unsigned char combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
+const u8 combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
     11, 28, 44, 61, 77, COMBAT_HEX_GATE_MOAT, 111, 129, 146, 164, 181
 };
-const unsigned char combatManager::moat2Cell[COMBAT_GRID_ROW_COUNT] = {
+const u8 combatManager::moat2Cell[COMBAT_GRID_ROW_COUNT] = {
     10, 27, 43, 60, 76, COMBAT_HEX_OUTER_MOAT, 110, 128, 145, 163, 180
 };
-const unsigned char combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = {
+const u8 combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = {
     12, 29, 45, 62, 78, DOOR_GRIDINDEX, 112, 130, 147, 165, 182
 };
 // Never read.
 // First visible hex of each row.
-const unsigned char combatManager::leftCell[COMBAT_GRID_ROW_COUNT] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
-const int g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
+const u8 combatManager::leftCell[COMBAT_GRID_ROW_COUNT] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
+const i32 g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
 const combatManager::SCmbtHero combatManager::sCmbtHero[kNumTownTypes][2] = {
     { { "CH00.DEF", 92, 67, 5 }, { "CH01.DEF", 94, 54, 5 } },
     { { "CH02.DEF", 102, 62, 5 }, { "CH03.DEF", 102, 62, 5 } },
@@ -114,7 +114,7 @@ const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
 // Never read.
 // SetupCombat saves the incoming seed but seeds the obstacle generator
 // from the map coordinates.
-int giSeed = 1;
+i32 giSeed = 1;
 // The art and its screen coordinates are fixed. walls.txt supplies the
 // section names and hit points.
 //
@@ -701,16 +701,16 @@ bool combatManager::LoadWallTraitsTable()
         return false;
     }
 
-    int row = 0;
+    i32 row = 0;
     row++;
-    for (int townType = 0; townType < kNumTownTypes; townType++) {
+    for (i32 townType = 0; townType < kNumTownTypes; townType++) {
         row += 2;
-        for (int wall = 0; wall < kNumWallSections; wall++) {
+        for (i32 wall = 0; wall < kNumWallSections; wall++) {
             const TSpreadsheetResource::TStringVector& values =
                 sheet->GetRow(row);
             TWallTraits& traits = akWallTraits[townType][wall];
             traits.name = values[0];
-            traits.hitpoints = static_cast<short>(atoi(values[1]));
+            traits.hitpoints = static_cast<i16>(atoi(values[1]));
             row++;
         }
     }
@@ -719,10 +719,10 @@ bool combatManager::LoadWallTraitsTable()
 
 // Quick combat skips the visible setup, including the code that restores
 // the mouse hex setting and releases the lock on pointer changes.
-int combatManager::Open(int newPriority)
+i32 combatManager::Open(i32 newPriority)
 {
     gpMouseManager->bNoChangePointer = 1;
-    int iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
+    i32 iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
@@ -755,11 +755,11 @@ int combatManager::Open(int newPriority)
     gCurLoadedSpellIcon = NULL;
     gCurLoadedSpellEffect = eSpellEffectNone;
 
-    int leftTactics = Heroes[COMBAT_ATTACKER]
+    i32 leftTactics = Heroes[COMBAT_ATTACKER]
         ? Heroes[COMBAT_ATTACKER]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
-    int rightTactics = Heroes[COMBAT_DEFENDER]
+    i32 rightTactics = Heroes[COMBAT_DEFENDER]
         ? Heroes[COMBAT_DEFENDER]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
-    int tacticsSide = rightTactics > leftTactics;
+    i32 tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
     if (InPlacementPhase && !IsQuickCombat() && IsHuman[tacticsSide]
@@ -882,8 +882,8 @@ void combatManager::LoadIcons()
 
     if (fortificationLevel > eFortificationNone) {
         TWallTraits* traits = akWallTraits[combatTown->townType];
-        for (int wall = 0; wall < kNumWallSections; wall++) {
-            for (int icon = 0; icon < MAX_WALL_LEVELS; icon++) {
+        for (i32 wall = 0; wall < kNumWallSections; wall++) {
+            for (i32 icon = 0; icon < MAX_WALL_LEVELS; icon++) {
                 if ((gpGame->iGameType >= GAME_TYPE_SOD
                         || combatTown->townType != eTownStronghold
                         || wall != eWallSectionMoat)
@@ -898,7 +898,7 @@ void combatManager::LoadIcons()
         memset(wallImages, 0, sizeof(wallImages));
     }
 
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
         cmbtHeroFrameType[side] = chs_stand;
         cmbtHeroFrameIndex[side] = 0;
         if (Heroes[side]) {
@@ -920,15 +920,15 @@ void combatManager::LoadIcons()
 
 void combatManager::FreeIcons()
 {
-    int group;
+    i32 group;
     for (group = 0; group < kNumWallSections; ++group) {
-        for (int icon = 0; icon < MAX_WALL_LEVELS; ++icon) {
+        for (i32 icon = 0; icon < MAX_WALL_LEVELS; ++icon) {
             if (wallImages[group][icon])
                 ResourceManager::Dispose(wallImages[group][icon]);
         }
     }
 
-    for (TObstacle* obstacle = Obstacles.begin();
+    for (std::vector<TObstacle>::iterator obstacle = Obstacles.begin();
             obstacle != Obstacles.end(); ++obstacle) {
         if (obstacle->sprite)
             ResourceManager::Dispose(obstacle->sprite);
@@ -969,15 +969,15 @@ void combatManager::LoadArmies(bool is_surrounded)
     //           8    A5  D5       ...............
     //           9                ...............
     //          10    A6  D6       .D............D
-    static const int initial_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const i32 initial_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 1, 35, 69, 86, 103, 137, 171 },
         { 15, 49, 83, 100, 117, 151, 185 }
     };
-    static const int surrounded_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const i32 surrounded_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 57, 61, 90, 93, 96, 125, 129 },
         { 15, 185, 172, 2, 100, 87, 8 }
     };
-    static const int spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const i32 spread_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 3, 0, 0, 0, 0, 0, 0 },
         { 1, 5, 0, 0, 0, 0, 0 },
         { 1, 3, 5, 0, 0, 0, 0 },
@@ -986,7 +986,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         { 0, 1, 2, 4, 5, 6, 0 },
         { 0, 1, 2, 3, 4, 5, 6 }
     };
-    static const int grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const i32 grouped_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 3, 0, 0, 0, 0, 0, 0 },
         { 2, 4, 0, 0, 0, 0, 0 },
         { 2, 3, 4, 0, 0, 0, 0 },
@@ -995,8 +995,8 @@ void combatManager::LoadArmies(bool is_surrounded)
         { 0, 1, 2, 4, 5, 6, 0 },
         { 0, 1, 2, 3, 4, 5, 6 }
     };
-    int i;
-    for (int sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
+    i32 i;
+    for (i32 sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
         const ECombatSide side = ECombatSide(sideIndex);
         for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
             Armies[side][i].numTroops = 0;
@@ -1008,16 +1008,16 @@ void combatManager::LoadArmies(bool is_surrounded)
         armyGroup* group = ArmyGroups[side];
         const bool grouped =
             combatHero && (combatHero->formation & hero::GroupedFormation) && IsHuman[side];
-        const int layout = group->GetNumArmies() - 1;
-        int placed = 0;
+        const i32 layout = group->GetNumArmies() - 1;
+        i32 placed = 0;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             if (ArmyGroups[side]->armies[i] != eCreatureNone) {
                 army& thisArmy = Armies[side][placed];
-                int hex;
+                i32 hex;
                 if (is_surrounded) {
                     hex = surrounded_positions[side][placed];
                 } else {
-                    int ordinal = grouped ? grouped_rows[layout][placed]
+                    i32 ordinal = grouped ? grouped_rows[layout][placed]
                                           : spread_rows[layout][placed];
                     hex = initial_positions[side][ordinal];
                 }
@@ -1066,8 +1066,8 @@ void combatManager::LoadArmies(bool is_surrounded)
             }
         }
         if (side == COMBAT_DEFENDER && fortificationLevel >= eFortificationCitadel) {
-            int numArchers;
-            int archerLevel;
+            i32 numArchers;
+            i32 archerLevel;
             combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
             Armies[side][placed].Init(eCreatureArrowTower, numArchers,
                                       combatHero, side, placed,
@@ -1099,7 +1099,7 @@ void combatManager::FreeArmies()
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 }
 
-void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
+void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, i32 right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, i32 x, i32 y, i32 iSeed, bool is_surrounded)
 {
     giSeed = iSeed;
     SRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
@@ -1115,7 +1115,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     ArmyGroups[COMBAT_ATTACKER] = leftArmyGroup;
     Heroes[COMBAT_DEFENDER] = rightHero;
     ArmyGroups[COMBAT_DEFENDER] = rightArmyGroup;
-    for (int i = 0; i < NUM_SIDES; i++) {
+    for (i32 i = 0; i < NUM_SIDES; i++) {
         if (iPlayer[i] >= 0) {
             IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
             IsLocalHuman[i] = gpGame->IsLocalHuman(iPlayer[i]);
@@ -1267,9 +1267,9 @@ void combatManager::InitNonVisualVars()
 // One stack gives its side the terrain flag.
 void combatManager::CheckNativeTerrain()
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
         OnNativeTerrain[side] = 0;
-        for (int slot = 0; slot < numArmies[side]; slot++) {
+        for (i32 slot = 0; slot < numArmies[side]; slot++) {
             if (Armies[side][slot].OnNativeTerrain) {
                 OnNativeTerrain[side] = 1;
                 break;
@@ -1287,34 +1287,34 @@ void combatManager::CheckNativeTerrain()
 //        +17    +18             +16    +17
 void combatManager::SetupAdjacencyArray()
 {
-    for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
-        const int right = RowIsOdd(GridY(hex)) ? 0 : 1;
-        const int northEast = hex - COMBAT_GRID_ROW_STRIDE + right;
-        const int southEast = hex + COMBAT_GRID_ROW_STRIDE + right;
+    for (i32 hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
+        const i32 right = RowIsOdd(GridY(hex)) ? 0 : 1;
+        const i32 northEast = hex - COMBAT_GRID_ROW_STRIDE + right;
+        const i32 southEast = hex + COMBAT_GRID_ROW_STRIDE + right;
         // Clockwise from NE. The two vertical attack positions of a
         // wide creature are resolved by GetAdjacentCellIndex instead.
-        const int neighbors[COMBAT_DIRECTION_COUNT] = {
+        const i32 neighbors[COMBAT_DIRECTION_COUNT] = {
             northEast, hex + 1, southEast, southEast - 1, hex - 1, northEast - 1
         };
         const bool leftEdge = GridX(hex) == 0;
         const bool rightEdge = GridX(hex) == COMBAT_GRID_LAST_COLUMN;
         for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
              direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
-            const int next = neighbors[direction];
+            const i32 next = neighbors[direction];
             // A step off either edge would wrap into the next or previous row.
             const bool outward = (leftEdge && direction >= COMBAT_DIRECTION_SOUTHWEST)
                               || (rightEdge && direction <= COMBAT_DIRECTION_SOUTHEAST);
             if (outward || !ValidHex(next) || InInvisibleColumn(next))
                 gAdjacentIndex[hex][direction] = INVALID_HEX_INDEX;
             else
-                gAdjacentIndex[hex][direction] = static_cast<short>(next);
+                gAdjacentIndex[hex][direction] = static_cast<i16>(next);
         }
     }
 }
 
-void combatManager::UpdateArmyGroup(int whichSide)
+void combatManager::UpdateArmyGroup(i32 whichSide)
 {
-    int slot;
+    i32 slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         ArmyGroups[whichSide]->armies[slot] = eCreatureNone;
         ArmyGroups[whichSide]->numTroops[slot] = 0;
@@ -1348,21 +1348,21 @@ void combatManager::UpdateArmyGroup(int whichSide)
 //     +52  fullHexBRY +-------------------+
 void combatManager::GenerateMap()
 {
-    int y;
+    i32 y;
     for (y = 0; y < COMBAT_GRID_ROW_COUNT; y++) {
-        for (int x = 0; x < COMBAT_GRID_ROW_STRIDE; x++) {
+        for (i32 x = 0; x < COMBAT_GRID_ROW_STRIDE; x++) {
             hexcell* tcell = &GetCell(x, y);
-            tcell->refX = static_cast<short>(
+            tcell->refX = static_cast<i16>(
                 (x - 1) * COMBAT_HEX_WIDTH
                 + (RowIsOdd(y) ? COMBAT_HEX_WIDTH / 2 : COMBAT_HEX_WIDTH) + COMBAT_GRID_LEFT);
-            tcell->refY = static_cast<short>((y + 1) * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
-            tcell->hexULX = static_cast<short>(
+            tcell->refY = static_cast<i16>((y + 1) * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
+            tcell->hexULX = static_cast<i16>(
                 (x - 1) * COMBAT_HEX_WIDTH
                 + (RowIsOdd(y) ? 0 : COMBAT_HEX_WIDTH / 2) + COMBAT_GRID_LEFT);
-            tcell->hexULY = static_cast<short>(y * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
-            tcell->hexBRX = static_cast<short>(tcell->hexULX + COMBAT_HEX_WIDTH);
-            tcell->hexBRY = static_cast<short>(tcell->hexULY + COMBAT_HEX_ROW_STEP);
-            tcell->fullHexBRY = static_cast<short>(tcell->hexULY + COMBAT_HEX_HEIGHT);
+            tcell->hexULY = static_cast<i16>(y * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
+            tcell->hexBRX = static_cast<i16>(tcell->hexULX + COMBAT_HEX_WIDTH);
+            tcell->hexBRY = static_cast<i16>(tcell->hexULY + COMBAT_HEX_ROW_STEP);
+            tcell->fullHexBRY = static_cast<i16>(tcell->hexULY + COMBAT_HEX_HEIGHT);
             tcell->armyGroup = NO_COMBAT_STACK;
             tcell->armyIndex = NO_COMBAT_STACK;
             tcell->partOfDouble = -1;
@@ -1481,7 +1481,7 @@ const char* combatManager::GetBackgroundName()
     } else if (m_magicTerrain == MAGIC_TERRAIN_COAST) {
         background = "CmBkBch.pcx";
     } else {
-        int sceneryVariant = gpAdvManager->MoreTreesNear(map_point);
+        i32 sceneryVariant = gpAdvManager->MoreTreesNear(map_point);
         background = CombatBkgNames[combatTerrain][sceneryVariant];
     }
 
@@ -1490,7 +1490,7 @@ const char* combatManager::GetBackgroundName()
     return background;
 }
 
-int combatManager::GetGridIndex(int x, int y) const
+i32 combatManager::GetGridIndex(i32 x, i32 y) const
 {
     if (combatManager::LeftHeroLimits.Contains(x, y))
         return LEFT_GENERAL_GRIDINDEX;
@@ -1501,15 +1501,15 @@ int combatManager::GetGridIndex(int x, int y) const
     if (combatManager::UpperTowerLimits.Contains(x, y))
         return UPPER_TOWER_GRIDINDEX;
 
-    int py = y - COMBAT_GRID_TOP;
-    int px = x - (COMBAT_GRID_LEFT - COMBAT_HEX_WIDTH);
-    int row = py / COMBAT_HEX_ROW_STEP;
+    i32 py = y - COMBAT_GRID_TOP;
+    i32 px = x - (COMBAT_GRID_LEFT - COMBAT_HEX_WIDTH);
+    i32 row = py / COMBAT_HEX_ROW_STEP;
     if (!RowIsOdd(row))
         px -= COMBAT_HEX_WIDTH / 2;
-    int col = px / COMBAT_HEX_WIDTH;
+    i32 col = px / COMBAT_HEX_WIDTH;
     if (px >= 0 && px < COMBAT_GRID_FULL_WIDTH
         && py >= 0 && py < COMBAT_GRID_HEIGHT) {
-        int depth = py % COMBAT_HEX_ROW_STEP;
+        i32 depth = py % COMBAT_HEX_ROW_STEP;
         if (depth < COMBAT_HEX_OVERLAP) {
             // The top corners belong to the previous row.
             // Across and depth are in pixels.
@@ -1519,8 +1519,8 @@ int combatManager::GetGridIndex(int x, int y) const
             //      | above   / \   above |
             //      |    /           \    |
             //   10 +/     this hex      \+
-            int across = px % COMBAT_HEX_WIDTH;
-            int slope = abs(across - COMBAT_HEX_WIDTH / 2) / 2;
+            i32 across = px % COMBAT_HEX_WIDTH;
+            i32 slope = abs(across - COMBAT_HEX_WIDTH / 2) / 2;
             if (depth < slope) {
                 row--;
                 if (across < COMBAT_HEX_WIDTH / 2) {
@@ -1544,7 +1544,7 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
     if (!src || !dest)
         return;
 
-    int i;
+    i32 i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (dest->IsMember(src->armies[i])) {
             dest->Add(src->armies[i], src->numTroops[i]);
@@ -1554,7 +1554,7 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (src->armies[i] != eCreatureNone) {
-            for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j) {
+            for (i32 j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j) {
                 if (dest->armies[j] == eCreatureNone) {
                     dest->Add(src->armies[i], src->numTroops[i], j);
                     src->Dismiss(i);
@@ -1564,7 +1564,7 @@ void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
     }
 }
 
-void combatManager::CheckApplyGoodMorale(ECombatSide group, int index)
+void combatManager::CheckApplyGoodMorale(ECombatSide group, i32 index)
 {
     if (group < 0 || index < 0)
         return;
@@ -1594,7 +1594,7 @@ void combatManager::CheckApplyGoodMorale(ECombatSide group, int index)
     DrawFrame();
 }
 
-int combatManager::CheckApplyBadMorale(ECombatSide group, int index)
+i32 combatManager::CheckApplyBadMorale(ECombatSide group, i32 index)
 {
     if (group < 0 || index < 0)
         return 0;
@@ -1625,9 +1625,9 @@ bool combatManager::check_fear(army* selected)
     if (selected->armyType == eCreatureAzureDragon)
         return false;
 
-    int opposingSide = 1 - selected->get_controlling_side();
-    int count;
-    int azureDragons = 0;
+    i32 opposingSide = 1 - selected->get_controlling_side();
+    i32 count;
+    i32 azureDragons = 0;
     army* stack = Armies[opposingSide];
     count = numArmies[opposingSide];
     while (count--) {
@@ -1686,8 +1686,8 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 {
     army* best = NULL;
     army* stack;
-    int group;
-    int i;
+    i32 group;
+    i32 i;
 
     if (currArmyIndex >= 0 && currArmyGroup == COMBAT_ATTACKER) {
         stack = get_current_army();
@@ -1696,7 +1696,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
             currArmyIndex = 0;
         }
     }
-    for (int phase = (in_second_phase != 0) + 1; phase <= 2; phase++) {
+    for (i32 phase = (in_second_phase != 0) + 1; phase <= 2; phase++) {
         do {
             best = NULL;
             for (group = 0; group < NUM_SIDES; group++) {
@@ -1752,7 +1752,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 
 // Combination artifacts cast once per side, after placement.
 // Creature abilities use the active stack and its controlling hero.
-void combatManager::SetNextArmy(ECombatSide group, int index)
+void combatManager::SetNextArmy(ECombatSide group, i32 index)
 {
     army* stack = &Armies[group][index];
     currArmyGroup = group;
@@ -1838,11 +1838,11 @@ void combatManager::SetNextArmy(ECombatSide group, int index)
 
 bool combatManager::CombatIsOver() const
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
         if (SideSurrendered[side] || SideRetreated[side])
             return true;
         bool hasArmy = false;
-        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+        for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             const army& currentArmy = Armies[side][slot];
             if (currentArmy.armyType != eCreatureNone
                 && !currentArmy.Is(creatureDead)
@@ -1860,7 +1860,7 @@ bool combatManager::CombatIsOver() const
 bool combatManager::IsWinner(ECombatSide this_side) const
 {
     const ECombatSide other_side = opposite_combat_side(this_side);
-    int slot;
+    i32 slot;
     bool noStacks = true;
     for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
         const army& a = Armies[this_side][slot];
@@ -1883,22 +1883,22 @@ bool combatManager::IsWinner(ECombatSide this_side) const
     return true;
 }
 
-TWallTargetId combatManager::GetTargetWallIndex(int grid_index)
+TWallTargetId combatManager::GetTargetWallIndex(i32 grid_index)
 {
-    for (int i = 0; i < kNumWallTargets; i++) {
+    for (i32 i = 0; i < kNumWallTargets; i++) {
         if (combatManager::wallTargets[i].target_hex == grid_index)
             return TWallTargetId(i);
     }
     return const_no_wall_target;
 }
 
-void combatManager::DamageWall(TWallTargetId target_wall, int damage)
+void combatManager::DamageWall(TWallTargetId target_wall, i32 damage)
 {
     if (damage <= 0)
         return;
 
-    int strength;
-    int wallId;
+    i32 strength;
+    i32 wallId;
     strength = get_wall_strength(target_wall);
     strength -= damage;
     if (strength < 0)
@@ -1951,10 +1951,10 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
 
 // iTowerPos is the target's slot in the attacker's army. The firing
 // tower is the active stack. Its grid index selects the archer sprite.
-void combatManager::KeepAttack(int iTowerPos)
+void combatManager::KeepAttack(i32 iTowerPos)
 {
     army* tower = get_current_army();
-    int archerIndex;
+    i32 archerIndex;
     switch (tower->gridIndex) {
     case LOWER_TOWER_DRAW_GRIDINDEX:
         archerIndex = eArcherLowerTower;
@@ -1971,16 +1971,16 @@ void combatManager::KeepAttack(int iTowerPos)
     army* target = &Armies[COMBAT_ATTACKER][iTowerPos];
 
     SAMPLE2 sample2;
-    int sequence;
-    int ATTACK_PERIOD;
+    i32 sequence;
+    i32 ATTACK_PERIOD;
 
     if (!IsQuickCombat()) {
-        int destX = target->MidX();
-        const int destY = target->MidY();
+        i32 destX = target->MidX();
+        const i32 destY = target->MidY();
         archer->Facing = destX >= archer->X ? FACING_RIGHT : FACING_LEFT;
-        int start_x;
-        int start_y;
-        int missile_dir;
+        i32 start_x;
+        i32 start_y;
+        i32 missile_dir;
         GetMissileStartingPosition(archer->type, archer->X,
                                    archer->Y, archer->Facing, destX,
                                    destY, archer->Missile,
@@ -1991,7 +1991,7 @@ void combatManager::KeepAttack(int iTowerPos)
                 akCreatureTypeTraits[archer->type].cSamplePrefix);
         sample2 = LoadPlaySample(gText);
 
-        const int numFrames = info->iAttackFrames > 0
+        const i32 numFrames = info->iAttackFrames > 0
             ? info->iAttackFrames
             : archer->Sprite->GetNumFrames(sequence);
         archer->Sequence = sequence;
@@ -2009,17 +2009,17 @@ void combatManager::KeepAttack(int iTowerPos)
                      archer->Missile);
     }
 
-    int damage = 0;
-    int iNumArchers = tower->numTroops;
-    for (int shot = 0; shot < iNumArchers; shot++)
+    i32 damage = 0;
+    i32 iNumArchers = tower->numTroops;
+    for (i32 shot = 0; shot < iNumArchers; shot++)
         damage += SRandom(2, 4);
     double scaledDamage = damage;
-    damage = static_cast<int>(
+    damage = static_cast<i32>(
         scaledDamage * target->ComputeDefenderDamageReduction(true));
     if (damage <= 0)
         damage = 1;
 
-    int killed = target->Damage(damage);
+    i32 killed = target->Damage(damage);
     damage_message(
         (*GameText)[GENERAL_TEXT_COMBAT_ARROW_TOWER_ATTACKER],
         1, damage, target, killed);
@@ -2044,14 +2044,14 @@ void combatManager::KeepAttack(int iTowerPos)
 
 void combatManager::chooseArrowTowerAction()
 {
-    int archerLevel;
-    int numArchers;
+    i32 archerLevel;
+    i32 numArchers;
     combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
     army* tower = get_current_army();
     if (tower->gridIndex != MAIN_BUILDING_GRIDINDEX)
         numArchers = (numArchers + 1) / 2;
 
-    int target = ChooseBallistaTarget(
+    i32 target = ChooseBallistaTarget(
         COMBAT_ATTACKER, archerLevel, numArchers * 6 / 2);
     if (target < 0) {
         giNextAction = COMBAT_ACTION_SKIP_TURN;
@@ -2064,10 +2064,10 @@ void combatManager::chooseArrowTowerAction()
 
 // Count hit points lost by the defeated army. Defeating a hero earns
 // another 500 experience points.
-int combatManager::ExperienceValueOfStack(int whichGroup)
+i32 combatManager::ExperienceValueOfStack(i32 whichGroup)
 {
-    int total = 0;
-    for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
+    i32 total = 0;
+    for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
         const army& a = Armies[whichGroup][slot];
         if (a.armyType != eCreatureNone && !a.Is(creatureSummoned)
             && !a.Is(creatureSiegeWeapon))
@@ -2081,8 +2081,8 @@ int combatManager::ExperienceValueOfStack(int whichGroup)
 
 void combatManager::ResetHitByCreature()
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++)
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++)
             Armies[side][slot].hitByCreature = false;
     }
 }
@@ -2093,14 +2093,14 @@ void combatManager::ResetHitByCreature()
 //
 //    column   0  1  2  3 ... 13 14 15 16
 //             |  .  .  # ...  #  .  .  |   # allowed, | hidden
-bool combatManager::place_obstacle(int obstacle_id)
+bool combatManager::place_obstacle(i32 obstacle_id)
 {
     const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];
-    const int clearColumns = 2;
+    const i32 clearColumns = 2;
     TPickANumber hex_picker(
         GetHexIndex(COMBAT_GRID_FIRST_PLAYABLE_COLUMN, 1),
         GetHexIndex(COMBAT_GRID_LAST_PLAYABLE_COLUMN, COMBAT_GRID_ROW_COUNT - 2));
-    int hex;
+    i32 hex;
     while (1) {
         hex = hex_picker.Pick();
         if (hex < GetHexIndex(COMBAT_GRID_FIRST_PLAYABLE_COLUMN, 1))
@@ -2113,11 +2113,11 @@ bool combatManager::place_obstacle(int obstacle_id)
             continue;
         bool bOverlap = false;
         const bool base_row_is_odd = RowIsOdd(GridY(hex));
-        for (int i = 0; i < shape->numSquares; i++) {
-            int cellIndex = hex + shape->sOffsets[i];
+        for (i32 i = 0; i < shape->numSquares; i++) {
+            i32 cellIndex = hex + shape->sOffsets[i];
             if (base_row_is_odd && !RowIsOdd(GridY(cellIndex)))
                 cellIndex--;
-            int cellColumn = GridX(cellIndex);
+            i32 cellColumn = GridX(cellIndex);
             if (cellColumn <= clearColumns
                     || cellColumn >= COMBAT_GRID_LAST_COLUMN - clearColumns
                     || (cell[cellIndex].attributes & hexcell::IS_OBSTACLIZED)) {
@@ -2131,7 +2131,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         if (gpGame->iGameType < GAME_TYPE_SOD
                 && fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == eTownStronghold) {
-            int wallColumn = wallCell[GridY(hex)];
+            i32 wallColumn = wallCell[GridY(hex)];
             if (wallColumn == DOOR_GRIDINDEX)
                 wallColumn -= 3;
             if (hex + shape->width >= wallColumn - 2)
@@ -2143,7 +2143,7 @@ bool combatManager::place_obstacle(int obstacle_id)
     TObstacle new_obstacle;
     new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
     new_obstacle.info = shape;
-    new_obstacle.grid_index = static_cast<unsigned char>(hex);
+    new_obstacle.grid_index = static_cast<u8>(hex);
     new_obstacle.owner = -1;
     new_obstacle.is_visible = 1;
     new_obstacle.damage = 0;
@@ -2158,20 +2158,20 @@ bool combatManager::place_obstacle(int obstacle_id)
 // a Stronghold with at least a Citadel also gets random obstacles.
 void combatManager::SetupAndLoadObstacles()
 {
-    static const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
+    static const i32 blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     iElevationOverlay = -1;
     if (IsSurrounded)
         return;
 
     if (fortificationLevel > eFortificationNone) {
-        int i;
+        i32 i;
         for (i = 0; i < kNumWallSections; i++)
             wallLevel[i] = akWallTraits[combatTown->townType][i].hitpoints;
         wallLevel[eWallSectionUpperTowerCover] = 1;
         wallLevel[eWallSectionLowerTowerCover] = 1;
         wallLevel[eWallSectionMainBuildingCover] = 1;
-        for (i = 0; i < static_cast<int>(sizeof(wall_frame) / sizeof(wall_frame[0])); ++i)
+        for (i = 0; i < static_cast<i32>(sizeof(wall_frame) / sizeof(wall_frame[0])); ++i)
             wall_frame[i] = wallLevel[i];
 
         if (fortificationLevel == eFortificationCastle) {
@@ -2189,16 +2189,16 @@ void combatManager::SetupAndLoadObstacles()
         // defending hero. Earlier rules use spell power three in that case.
         if (fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == eTownTower) {
-            for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
+            for (i32 row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
                 if (row == DRAWBRIDGE_HEX_Y)
                     continue;
-                int hex = moatCell[row];
+                i32 hex = moatCell[row];
 
-                long damage;
+                i32 damage;
                 if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     damage = g_moatDamage[eTownTower];
                     if (Heroes[COMBAT_DEFENDER]) {
-                        long cast = ComputeSpellDamage(
+                        i32 cast = ComputeSpellDamage(
                             eSpellLandMine, iSideSpellPower[COMBAT_DEFENDER],
                             Heroes[COMBAT_DEFENDER]->get_spell_level(eSpellLandMine,
                                                        m_magicTerrain),
@@ -2222,7 +2222,7 @@ void combatManager::SetupAndLoadObstacles()
                 new_landmine.sprite =
                     ResourceManager::GetSprite(shape->FileName);
                 new_landmine.info = shape;
-                new_landmine.grid_index = static_cast<unsigned char>(hex);
+                new_landmine.grid_index = static_cast<u8>(hex);
                 new_landmine.owner = COMBAT_DEFENDER;
                 new_landmine.is_visible = 0;
                 new_landmine.damage = damage;
@@ -2259,21 +2259,21 @@ void combatManager::SetupAndLoadObstacles()
             && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT)
             && Heroes[COMBAT_DEFENDER]
             && (Heroes[COMBAT_DEFENDER]->flags & hero::HERO_FLAG_IN_BOAT)) {
-        for (int i = 0; i < sizeof(blocked_hexes) / sizeof(blocked_hexes[0]);
+        for (i32 i = 0; i < sizeof(blocked_hexes) / sizeof(blocked_hexes[0]);
                 i++)
             cell[blocked_hexes[i]].attributes |= hexcell::IS_BLOCKED;
         return;
     }
 
-    int budget;
+    i32 budget;
     if (fortificationLevel >= eFortificationCitadel
             && combatTown->townType == eTownStronghold)
         budget = SRandom(10, 16);
     else
         budget = SRandom(5, 12);
 
-    unsigned int terrainMask = 0;
-    unsigned int specialTerrainMask = 0;
+    u32 terrainMask = 0;
+    u32 specialTerrainMask = 0;
     if (m_magicTerrain != MAGIC_TERRAIN_INVALID)
         specialTerrainMask = 1 << m_magicTerrain;
     else
@@ -2282,14 +2282,14 @@ void combatManager::SetupAndLoadObstacles()
     if ((fortificationLevel < eFortificationCitadel
                 || combatTown->townType != eTownStronghold)
             && SRandom(1, 100) <= 40) {
-        int blocked = PlaceLargeObstacle(terrainMask, specialTerrainMask);
+        i32 blocked = PlaceLargeObstacle(terrainMask, specialTerrainMask);
         budget -= blocked / 2;
     }
 
-    int placed = 0;
+    i32 placed = 0;
     TPickANumber obstacle_picker(0, sizeof(ObstacleInfo) / sizeof(ObstacleInfo[0]) - 1);
     while (placed < budget) {
-        int obstacleId;
+        i32 obstacleId;
         for (;;) {
             obstacleId = obstacle_picker.Pick();
             if (obstacleId < 0)
@@ -2306,11 +2306,11 @@ void combatManager::SetupAndLoadObstacles()
     }
 }
 
-int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
-                                      unsigned magicTerrainMask)
+i32 combatManager::PlaceLargeObstacle(u32 terrain_mask,
+                                      u32 magicTerrainMask)
 {
     TPickANumber picker(0, sizeof(sElevationOverlay) / sizeof(sElevationOverlay[0]) - 1);
-    int obstacleId;
+    i32 obstacleId;
     for (;;) {
         obstacleId = picker.Pick();
         if (obstacleId < 0)
@@ -2320,10 +2320,10 @@ int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
                     & magicTerrainMask))
             break;
     }
-    int count = 0;
-    const int maxSquares = sizeof(sElevationOverlay[0].blockedSquares)
+    i32 count = 0;
+    const i32 maxSquares = sizeof(sElevationOverlay[0].blockedSquares)
                          / sizeof(sElevationOverlay[0].blockedSquares[0]);
-    for (int i = 0; i < maxSquares; i++) {
+    for (i32 i = 0; i < maxSquares; i++) {
         if (sElevationOverlay[obstacleId].blockedSquares[i] == INVALID_HEX_INDEX)
             break;
         cell[sElevationOverlay[obstacleId].blockedSquares[i]].attributes |=
@@ -2334,7 +2334,7 @@ int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
     return count;
 }
 
-void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int id, int hex, unsigned attributes)
+void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, i32 id, i32 hex, u32 attributes)
 {
     // Offsets assume an even anchor row. An odd anchor shifts each
     // covered hex on an even row one column left.
@@ -2346,8 +2346,8 @@ void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int 
     // Each number is added to the anchor's grid index.
     const TObstacleInfo* const info = obstacle.info;
     bool oddRow = RowIsOdd(GridY(hex));
-    for (int i = 0; i < info->numSquares; i++) {
-        int cellIndex = hex + info->sOffsets[i];
+    for (i32 i = 0; i < info->numSquares; i++) {
+        i32 cellIndex = hex + info->sOffsets[i];
         if (oddRow && !RowIsOdd(GridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
@@ -2361,8 +2361,8 @@ void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int 
 
 void combatManager::PlaceAllObstacles()
 {
-    unsigned int terrainMask = 0;
-    unsigned int specialTerrainMask = 0;
+    u32 terrainMask = 0;
+    u32 specialTerrainMask = 0;
     if (m_magicTerrain != MAGIC_TERRAIN_INVALID)
         specialTerrainMask = 1 << m_magicTerrain;
     else
@@ -2370,7 +2370,7 @@ void combatManager::PlaceAllObstacles()
 
     TPickANumber obstacle_picker(0, sizeof(ObstacleInfo) / sizeof(ObstacleInfo[0]) - 1);
     while (1) {
-        int obstacleId;
+        i32 obstacleId;
         for (;;) {
             obstacleId = obstacle_picker.Pick();
             if (obstacleId < 0)
@@ -2386,17 +2386,17 @@ void combatManager::PlaceAllObstacles()
     }
 }
 
-void combatManager::RemoveObstacle(int index)
+void combatManager::RemoveObstacle(i32 index)
 {
     if (index < 0
-            || static_cast<unsigned>(index)
-               >= static_cast<unsigned>(Obstacles.size()))
+            || static_cast<u32>(index)
+               >= static_cast<u32>(Obstacles.size()))
         return;
     TObstacle* obstacle = &Obstacles[index];
     const TObstacleInfo* shape = obstacle->info;
     bool oddRow = RowIsOdd(GridY(obstacle->grid_index));
-    for (int i = 0; i < shape->numSquares; i++) {
-        int cellIndex = obstacle->grid_index + shape->sOffsets[i];
+    for (i32 i = 0; i < shape->numSquares; i++) {
+        i32 cellIndex = obstacle->grid_index + shape->sOffsets[i];
         if (oddRow && !RowIsOdd(GridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
@@ -2455,12 +2455,12 @@ void combatManager::InitializeArchers()
 // Quick combat skips the animation but still vacates the hexes.
 void combatManager::MakeCreaturesVanish()
 {
-    int side;
-    int index;
-    int x;
-    int y;
-    int width;
-    int height;
+    i32 side;
+    i32 index;
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
     if (!IsQuickCombat()) {
         ResetLimitCreature();
         for (side = 0; side < NUM_SIDES; side++) {
@@ -2495,12 +2495,12 @@ void combatManager::MakeCreaturesVanish()
         DrawFrame(false, false, true);
         gpWindowManager->FizzleForwardX(
             x, y, width, height,
-            static_cast<int>(
+            static_cast<i32>(
                 150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
     }
 }
 
-bool combatManager::should_lower_door(army* this_army, long hex) const
+bool combatManager::should_lower_door(army* this_army, i32 hex) const
 {
     if (this_army->get_controlling_side() != 1
         || fortificationLevel == eFortificationNone || iDoorStatus != DOOR_UP)
@@ -2510,7 +2510,7 @@ bool combatManager::should_lower_door(army* this_army, long hex) const
         return true;
     if (!this_army->Is(creatureDoubleWide))
         return false;
-    long second = hex + this_army->OffsetToFront();
+    i32 second = hex + this_army->OffsetToFront();
     if (second == DOOR_GRIDINDEX || second == COMBAT_HEX_GATE_MOAT
             || second == COMBAT_HEX_OUTER_MOAT)
         return true;
@@ -2527,7 +2527,7 @@ void combatManager::LowerDoor()
     SAMPLE2 sample = LoadPlaySample(
         "drawbrg.82m");
     Extent = combatManager::DrawbridgeLimits;
-    for (int state = DOOR_UP; state >= DOOR_DOWN; state--) {
+    for (i32 state = DOOR_UP; state >= DOOR_DOWN; state--) {
         iDoorStatus = state;
         DrawFrame(true, false, true, DEFAULT_FRAME_DELAY, true, true);
     }
@@ -2544,7 +2544,7 @@ void combatManager::RaiseDoor()
 
     SAMPLE2 sample = LoadPlaySample("drawbrg.82m");
     Extent = combatManager::DrawbridgeLimits;
-    for (int state = DOOR_DOWN; state <= DOOR_UP; state++) {
+    for (i32 state = DOOR_DOWN; state <= DOOR_UP; state++) {
         iDoorStatus = state;
         DrawFrame(true, false, true, DEFAULT_FRAME_DELAY, true, true);
     }
@@ -2570,19 +2570,19 @@ void combatManager::TestRaiseDoor()
     RaiseDoor();
 }
 
-bool combatManager::InCastle(int index)
+bool combatManager::InCastle(i32 index)
 {
-    int row = GridY(index);
+    i32 row = GridY(index);
     return index >= wallCell[row];
 }
 
-bool combatManager::LeftOfMoat(int index)
+bool combatManager::LeftOfMoat(i32 index)
 {
-    int row = GridY(index);
+    i32 row = GridY(index);
     return index < moatCell[row];
 }
 
-bool combatManager::is_adjacent(int first, int second) const
+bool combatManager::is_adjacent(i32 first, i32 second) const
 {
     if (!ValidHex(first) || !ValidHex(second))
         return false;
@@ -2594,10 +2594,10 @@ bool combatManager::is_adjacent(int first, int second) const
     return false;
 }
 
-bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
-                                      int destIndex) const
+bool combatManager::ShotIsThroughWall(const army* shooter, i32 sourceIndex,
+                                      i32 destIndex) const
 {
-    int side = shooter->get_controlling_side();
+    i32 side = shooter->get_controlling_side();
     TCreatureType shooterType = shooter->armyType;
     if (shooterType == eCreatureMage
             || shooterType == eCreatureArchMage
@@ -2618,8 +2618,8 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
 // A double-wide shooter measures from its second hex.
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
-    const int maxShotRange = 10;
-    int side = attacker->get_controlling_side();
+    const i32 maxShotRange = 10;
+    i32 side = attacker->get_controlling_side();
     if (Heroes[side]
             && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)
                 || Heroes[side]->IsWieldingArtifact(
@@ -2629,8 +2629,8 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
             || attacker->armyType == eCreatureSharpshooter)
         return false;
 
-    int source = attacker->gridIndex;
-    int dest = defender->gridIndex;
+    i32 source = attacker->gridIndex;
+    i32 dest = defender->gridIndex;
     if (attacker->Is(creatureDoubleWide))
         source = attacker->get_second_grid_index();
     if (get_distance(source, dest) <= maxShotRange)
@@ -2641,20 +2641,20 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
     return get_distance(source, dest) > maxShotRange;
 }
 
-bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
+bool combatManager::InLineOfSight(i32 sourceIndex, i32 destIndex) const
 {
     if (fortificationLevel == eFortificationNone)
         return true;
 
-    int sourceX = GridX(sourceIndex);
-    int sourceY = GridY(sourceIndex);
-    int destX = GridX(destIndex);
-    int destY = GridY(destIndex);
-    int deltaX = destX - sourceX;
-    int deltaY = destY - sourceY;
+    i32 sourceX = GridX(sourceIndex);
+    i32 sourceY = GridY(sourceIndex);
+    i32 destX = GridX(destIndex);
+    i32 destY = GridY(destIndex);
+    i32 deltaX = destX - sourceX;
+    i32 deltaY = destY - sourceY;
     if (deltaY == 0 && deltaX == 0)
         return true;
-    int distance;
+    i32 distance;
     float stepX;
     float stepY;
     if (abs(deltaX) > abs(deltaY)) {
@@ -2672,15 +2672,15 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
     float x = static_cast<float>(sourceX);
     float y = static_cast<float>(sourceY);
     // Seventeen samples per grid step, the same divisor as the steps.
-    for (int sample = 0; sample < distance * 17; sample++) {
+    for (i32 sample = 0; sample < distance * 17; sample++) {
         x += stepX;
         y += stepY;
-        int hex = GetHexIndex(static_cast<int>(x), static_cast<int>(y));
+        i32 hex = GetHexIndex(static_cast<i32>(x), static_cast<i32>(y));
         if (hex == DOOR_GRIDINDEX) {
             if (iDoorStatus == DOOR_UP)
                 return false;
         } else {
-            for (int wall = 0; wall < COMBAT_GRID_ROW_COUNT; wall++) {
+            for (i32 wall = 0; wall < COMBAT_GRID_ROW_COUNT; wall++) {
                 if (hex == wallCell[wall]) {
                     if (cell[wallCell[wall]].attributes & hexcell::IS_BLOCKED)
                         return false;
@@ -2693,42 +2693,42 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
 
 // The ballistic shot follows a parabola. Each update covers both the
 // last position and the new one. Restore the background between frames.
-void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
-                                          int destY, const CSprite* missile)
+void combatManager::ShootBallisticMissile(i32 startX, i32 startY, i32 destX,
+                                          i32 destY, const CSprite* missile)
 {
     if (IsQuickCombat())
         return;
 
-    const int ARROW_TRAVEL_DIST = 20;
-    const int deltaX = destX - startX;
-    const int deltaY = destY - startY;
-    const int distance = static_cast<int>(sqrt(static_cast<double>(
+    const i32 ARROW_TRAVEL_DIST = 20;
+    const i32 deltaX = destX - startX;
+    const i32 deltaY = destY - startY;
+    const i32 distance = static_cast<i32>(sqrt(static_cast<double>(
         deltaX * deltaX + deltaY * deltaY)));
-    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
+    const i32 nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
     // At halfway the sprite is half the horizontal span above the
     // straight line from the launch point to the target.
     const double flatness = 2.0 * abs(deltaX) / nframes;
 
-    int width = missile->GetWidth();
-    int height = missile->GetHeight();
+    i32 width = missile->GetWidth();
+    i32 height = missile->GetHeight();
     startX -= width / 2;
     startY -= height / 2;
-    int x = startX;
-    int y = startY;
+    i32 x = startX;
+    i32 y = startY;
 
     Bitmap16Bit saved(width, height);
     SLimitData update_area = heroWindowManager::NullLimits;
-    const int MISSILE_PERIOD = static_cast<int>(
+    const i32 MISSILE_PERIOD = static_cast<i32>(
         100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
-    int frame = 0;
-    for (int step = 0; step < nframes; step++) {
-        unsigned long next_frame_time = GameTime::Get() + MISSILE_PERIOD;
+    i32 frame = 0;
+    for (i32 step = 0; step < nframes; step++) {
+        u32 next_frame_time = GameTime::Get() + MISSILE_PERIOD;
         if (step != 0) {
             update_area = SLimitData(
                 x, y, x + width - 1, y + height - 1);
             x = startX + step * deltaX / nframes;
-            y = static_cast<int>(
+            y = static_cast<i32>(
                 startY + step * (deltaY - (nframes - step) * flatness)
                 / nframes);
         }
@@ -2748,23 +2748,23 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
 }
 
 // Select one sprite by angle and cycle its frames during the flight.
-void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
-                                         int destY, int nsprites,
+void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
+                                         i32 destY, i32 nsprites,
                                          const float* angles,
                                          const char* const* file_names)
 {
     if (IsQuickCombat())
         return;
 
-    const int deltaX = destX - startX;
-    int deltaY = destY - startY;
+    const i32 deltaX = destX - startX;
+    i32 deltaY = destY - startY;
     bool flipped = deltaX < 0;
-    const int distance = static_cast<int>(sqrt(static_cast<double>(
+    const i32 distance = static_cast<i32>(sqrt(static_cast<double>(
         deltaX * deltaX + deltaY * deltaY)));
-    const int ARROW_TRAVEL_DIST = 31;
-    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
-    int addX;
-    int addY;
+    const i32 ARROW_TRAVEL_DIST = 31;
+    const i32 nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
+    i32 addX;
+    i32 addY;
     if (nframes > 0) {
         addX = deltaX / nframes;
         addY = deltaY / nframes;
@@ -2773,7 +2773,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
         addY = deltaY;
     }
 
-    int spriteIndex;
+    i32 spriteIndex;
     if (deltaX == 0) {
         spriteIndex = deltaY > 0 ? nsprites - 1 : 0;
     } else {
@@ -2781,7 +2781,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
         float angle = flipped
             ? atan(static_cast<double>(deltaY) / deltaX) * RADIANS_TO_DEGREES
             : atan(static_cast<double>(deltaY) / -deltaX) * RADIANS_TO_DEGREES;
-        int index;
+        i32 index;
         for (index = 1; index < nsprites; ++index) {
             if ((angles[index] + angles[index - 1]) / 2.0f < angle)
                 break;
@@ -2793,20 +2793,20 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
     }
 
     CSprite* const missile = ResourceManager::GetSprite(file_names[spriteIndex]);
-    int width = missile->GetWidth();
-    int height = missile->GetHeight();
-    int x = startX - width / 2;
-    int y = startY - height / 2;
+    i32 width = missile->GetWidth();
+    i32 height = missile->GetHeight();
+    i32 x = startX - width / 2;
+    i32 y = startY - height / 2;
 
     Bitmap16Bit saved(width, height);
     SLimitData update_area = heroWindowManager::NullLimits;
     DrawFrame(false);
-    const int ARROW_DELAY = static_cast<int>(
+    const i32 ARROW_DELAY = static_cast<i32>(
         33.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
-    int frame = 0;
-    for (int step = 0; step < nframes; step++) {
-        unsigned long next_frame_time = GameTime::Get() + ARROW_DELAY;
+    i32 frame = 0;
+    for (i32 step = 0; step < nframes; step++) {
+        u32 next_frame_time = GameTime::Get() + ARROW_DELAY;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
                        gpWindowManager->screenBitmap, x, y, false);
@@ -2835,20 +2835,20 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
 }
 
 // The angle selects a single frame of this sprite for the whole flight.
-void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
+void combatManager::ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
                                  const float* angles, const CSprite* missile)
 {
     if (IsQuickCombat())
         return;
 
-    const int deltaX = destX - startX;
-    int deltaY = destY - startY;
+    const i32 deltaX = destX - startX;
+    i32 deltaY = destY - startY;
     bool flipped = deltaX < 0;
-    int distance = static_cast<int>(sqrt(static_cast<double>(
+    i32 distance = static_cast<i32>(sqrt(static_cast<double>(
                        deltaX * deltaX + deltaY * deltaY)));
-    const int nframes = (distance + ARROW_STEP / 2) / ARROW_STEP;
-    int addX;
-    int addY;
+    const i32 nframes = (distance + ARROW_STEP / 2) / ARROW_STEP;
+    i32 addX;
+    i32 addY;
     if (nframes > 0) {
         addX = deltaX / nframes;
         addY = deltaY / nframes;
@@ -2857,12 +2857,12 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
         addY = deltaY;
     }
 
-    int width = missile->GetWidth();
-    int height = missile->GetHeight();
-    int x = startX - width / 2;
-    int y = startY - height / 2;
+    i32 width = missile->GetWidth();
+    i32 height = missile->GetHeight();
+    i32 x = startX - width / 2;
+    i32 y = startY - height / 2;
 
-    int frame;
+    i32 frame;
     if (deltaX == 0) {
         frame = deltaY > 0 ? missile->GetNumFrames() - 1 : 0;
     } else {
@@ -2870,7 +2870,7 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
         float angle = flipped
             ? atan(static_cast<double>(deltaY) / deltaX) * RADIANS_TO_DEGREES
             : atan(static_cast<double>(deltaY) / -deltaX) * RADIANS_TO_DEGREES;
-        int index;
+        i32 index;
         for (index = 1; index < missile->GetNumFrames(); ++index) {
             if ((angles[index] + angles[index - 1]) / 2.0f < angle)
                 break;
@@ -2884,11 +2884,11 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
     Bitmap16Bit saved(width, height);
     SLimitData update_area = heroWindowManager::NullLimits;
     DrawFrame(false);
-    const int ARROW_DELAY = static_cast<int>(
+    const i32 ARROW_DELAY = static_cast<i32>(
         33.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
-    for (int step = 0; step < nframes; step++) {
-        unsigned long next_frame_time = GameTime::Get() + ARROW_DELAY;
+    for (i32 step = 0; step < nframes; step++) {
+        u32 next_frame_time = GameTime::Get() + ARROW_DELAY;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
                        gpWindowManager->screenBitmap, x, y, false);
@@ -2925,37 +2925,37 @@ void combatManager::RemoveArmyFromGrid(const army& a)
     cell[a.gridIndex].armyGroup = NO_COMBAT_STACK;
     cell[a.gridIndex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
-        int hex = a.gridIndex + a.OffsetToFront();
+        i32 hex = a.gridIndex + a.OffsetToFront();
         cell[hex].armyIndex = NO_COMBAT_STACK;
         cell[hex].armyGroup = NO_COMBAT_STACK;
         cell[hex].partOfDouble = -1;
     }
 }
 
-void combatManager::PlaceArmyInGrid(const army& a, int hex)
+void combatManager::PlaceArmyInGrid(const army& a, i32 hex)
 {
-    cell[hex].armyGroup = static_cast<signed char>(a.group);
-    cell[hex].armyIndex = static_cast<signed char>(a.index);
+    cell[hex].armyGroup = static_cast<i8>(a.group);
+    cell[hex].armyIndex = static_cast<i8>(a.index);
     cell[hex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
         cell[hex].partOfDouble = a.facing == FACING_LEFT ? 1 : 0;
-        int front_cell = hex + a.OffsetToFront();
-        cell[front_cell].armyGroup = static_cast<signed char>(a.group);
-        cell[front_cell].armyIndex = static_cast<signed char>(a.index);
+        i32 front_cell = hex + a.OffsetToFront();
+        cell[front_cell].armyGroup = static_cast<i8>(a.group);
+        cell[front_cell].armyIndex = static_cast<i8>(a.index);
         cell[front_cell].partOfDouble = a.facing != FACING_LEFT ? 1 : 0;
     }
 }
 
 // The combat popup still uses a height of 281 pixels for positioning.
 // Its 311-pixel window can cover the top 30 pixels of the controls.
-void combatManager::ViewArmy(army* thisArmy, int isQuickView)
+void combatManager::ViewArmy(army* thisArmy, i32 isQuickView)
 {
     if (!thisArmy)
         return;
-    const int width = 298;
-    const int height = 281;
-    int x = cell[thisArmy->gridIndex].refX;
-    int y = cell[thisArmy->gridIndex].refY;
+    const i32 width = 298;
+    const i32 height = 281;
+    i32 x = cell[thisArmy->gridIndex].refX;
+    i32 y = cell[thisArmy->gridIndex].refY;
     x -= width / 2;
     y -= height / 2;
     if (x < 0)
@@ -2985,12 +2985,12 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 
 // Plan the attack and reaction frames together. Quick combat still
 // resolves queued spells, deaths and disappearing stacks.
-void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature)
+void combatManager::PowEffect(TSpellEffectID spellEffect, i32 bResetLimitCreature)
 {
-    int slot;
-    int side;
+    i32 slot;
+    i32 side;
     army* stack;
-    const int wince_start_offset = 1;
+    const i32 wince_start_offset = 1;
 
     if (!IsQuickCombat()) {
         for (side = 0; side < NUM_SIDES; side++) {
@@ -3012,7 +3012,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                         current.iNextFrameType = cs_defend;
                     else
                         current.iNextFrameType = cs_wince;
-                    current.iRemainingFramesToPlay = static_cast<signed char>(
+                    current.iRemainingFramesToPlay = static_cast<i8>(
                         current.stdIcon->GetNumFrames(current.iNextFrameType));
                     if (current.iNextFrameType == current.currFrameType)
                         current.iRemainingFramesToPlay--;
@@ -3025,7 +3025,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
         bool bShowSomePowEffect = false;
         if (spellEffect != eSpellEffectNone) {
-            for (int i = 0; i < NUM_SIDES; i++) {
+            for (i32 i = 0; i < NUM_SIDES; i++) {
                 for (slot = 0; slot < numArmies[i]; slot++) {
                     if (Armies[i][slot].bShowPowEffect) {
                         bShowSomePowEffect = true;
@@ -3039,12 +3039,12 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                 bShowSomePowEffect = false;
         }
 
-        int numFrames = 0;
+        i32 numFrames = 0;
         if (bShowSomePowEffect)
             numFrames = gCurLoadedSpellIcon->GetNumFrames();
 
-        int attack_frames = 0;
-        int wince_frames = 0;
+        i32 attack_frames = 0;
+        i32 wince_frames = 0;
         for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
                 stack = &Armies[side][slot];
@@ -3087,8 +3087,8 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         //     frame    0  1  2  3  4  5
         //     attack   x  x  x  X
         //     wince             X  x  x
-        const int impactFrame = attack_frames - wince_start_offset;
-        for (int frameCount = 0; frameCount < numFrames; frameCount++) {
+        const i32 impactFrame = attack_frames - wince_start_offset;
+        for (i32 frameCount = 0; frameCount < numFrames; frameCount++) {
             for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
                     stack = &Armies[side][slot];
@@ -3106,7 +3106,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                     }
 
                     // Start a long reaction early enough to finish in time.
-                    const int framesLeft = numFrames - frameCount - 1;
+                    const i32 framesLeft = numFrames - frameCount - 1;
                     if (stack->iNextFrameType != -1
                             && !stack->bPowSequenceComplete
                             && (stack->bShowAttackFrames
@@ -3167,7 +3167,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     }
 
     if (!IsQuickCombat()) {
-        int bFramesChanged = 1;
+        i32 bFramesChanged = 1;
         while (bFramesChanged) {
             bFramesChanged = 0;
             for (side = 0; side < NUM_SIDES; side++) {
@@ -3231,7 +3231,7 @@ void combatManager::kill_side(ECombatSide side)
     TurnOffHighlighter(true);
 
     army* stack = &Armies[side][0];
-    for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
+    for (i32 slot = 0; slot < numArmies[side]; slot++, stack++) {
         if (stack->armyType != eCreatureNone
                 && stack->armyType != eCreatureArrowTower) {
             stack->numTroops = 0;
@@ -3243,10 +3243,10 @@ void combatManager::kill_side(ECombatSide side)
 void combatManager::checkRebirth()
 {
     army* stack;
-    int side;
-    int slot;
-    int rolls;
-    int resurrected = 0;
+    i32 side;
+    i32 slot;
+    i32 rolls;
+    i32 resurrected = 0;
     for (side = 0; side < NUM_SIDES; side++) {
         stack = &Armies[side][0];
         for (slot = 0; slot < numArmies[side]; slot++, stack++) {
@@ -3282,12 +3282,12 @@ void combatManager::checkRebirth()
     }
 }
 
-bool combatManager::enemy_is_adjacent(const army* current_army, int grid_index,
+bool combatManager::enemy_is_adjacent(const army* current_army, i32 grid_index,
                                     const army* excluded) const
 {
     for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST;
          direction < COMBAT_DIRECTION_COUNT; direction = ECombatDirection(direction + 1)) {
-        int hex = gAdjacentIndex[grid_index][direction];
+        i32 hex = gAdjacentIndex[grid_index][direction];
         if (hex >= 0) {
             army* a = cell[hex].get_army();
             if (current_army->is_enemy(a) && a != excluded)
@@ -3297,20 +3297,20 @@ bool combatManager::enemy_is_adjacent(const army* current_army, int grid_index,
     return false;
 }
 
-long combatManager::get_distance(long start, long stop)
+i32 combatManager::get_distance(i32 start, i32 stop)
 {
-    int sx = GridX(start);
-    int sy = GridY(start);
-    int tx = GridX(stop);
-    int ty = GridY(stop);
+    i32 sx = GridX(start);
+    i32 sy = GridY(start);
+    i32 tx = GridX(stop);
+    i32 ty = GridY(stop);
     // The staggered rows become two diagonal axes. An east or west
     // step changes both coordinates at once. Each pair is a step.
     //
     //            ( 0,-1)   (+1, 0)
     //        (-1,-1)   (0,0)   (+1,+1)
     //            (-1, 0)   ( 0,+1)
-    long a = (tx - (ty + 1) / 2) - (sx - (sy + 1) / 2);
-    long b = (tx + ty / 2) - (sx + sy / 2);
+    i32 a = (tx - (ty + 1) / 2) - (sx - (sy + 1) / 2);
+    i32 b = (tx + ty / 2) - (sx + sy / 2);
     if ((a < 0) == (b < 0))
         return max(abs(a), abs(b));
     return abs(a) + abs(b);
@@ -3318,10 +3318,10 @@ long combatManager::get_distance(long start, long stop)
 
 void combatManager::UpdateArmyLuckAndMorale()
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < numArmies[side]; slot++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        for (i32 slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
-            int controllingSide = stack.get_controlling_side();
+            i32 controllingSide = stack.get_controlling_side();
             town* this_town = !controllingSide ? NULL : combatTown;
             stack.SetLuck(Heroes[controllingSide], ArmyGroups[controllingSide],
                           this_town, Heroes[1 - controllingSide],
@@ -3336,11 +3336,11 @@ void combatManager::UpdateArmyLuckAndMorale()
 
 // Aim from the horizontal launch point, then adjust the origin for the
 // selected firing animation.
-void combatManager::GetMissileStartingPosition(TCreatureType army_type, int x, int y, EFacing facing,
-                                int dest_x, int dest_y,
-                                const CSprite* missile, int* start_x,
-                                int* start_y, int* army_dir,
-                                int* missile_frame)
+void combatManager::GetMissileStartingPosition(TCreatureType army_type, i32 x, i32 y, EFacing facing,
+                                i32 dest_x, i32 dest_y,
+                                const CSprite* missile, i32* start_x,
+                                i32* start_y, i32* army_dir,
+                                i32* missile_frame)
 {
     const SMonFrameInfo& sMonFrameInfo = gMonFrameInfo[army_type];
     if (facing == FACING_LEFT)
@@ -3355,8 +3355,8 @@ void combatManager::GetMissileStartingPosition(TCreatureType army_type, int x, i
     //                         /  up       angle > 25
     //            origin  o---+   level    -25 < angle <= 25
     //                         \  down     angle <= -25
-    int deltaX = dest_x - *start_x;
-    int deltaY = dest_y - *start_y;
+    i32 deltaX = dest_x - *start_x;
+    i32 deltaY = dest_y - *start_y;
     float angle;
     double radiansToDegrees =
         57.29577951471995;
@@ -3370,8 +3370,8 @@ void combatManager::GetMissileStartingPosition(TCreatureType army_type, int x, i
     }
 
     if (missile) {
-        int frames = missile->GetNumFrames();
-        int frame;
+        i32 frames = missile->GetNumFrames();
+        i32 frame;
         for (frame = 1; frame < frames; frame++) {
             if ((sMonFrameInfo.fArrowAngle[frame] + sMonFrameInfo.fArrowAngle[frame - 1]) / 2.0f
                     < angle)
@@ -3415,7 +3415,7 @@ bool combatManager::DoorCanBeLowered() const
     return true;
 }
 
-bool combatManager::HexIsBlocked(int index) const
+bool combatManager::HexIsBlocked(i32 index) const
 {
     if (fortificationLevel > eFortificationNone
             && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
@@ -3426,7 +3426,7 @@ bool combatManager::HexIsBlocked(int index) const
     return false;
 }
 
-void combatManager::damage_message(const char* attacker, long attacker_qty, long damage, const army* defender, long deaths)
+void combatManager::damage_message(const char* attacker, i32 attacker_qty, i32 damage, const army* defender, i32 deaths)
 {
     if (IsQuickCombat())
         return;
@@ -3467,10 +3467,10 @@ void combatManager::damage_message(const char* attacker, long attacker_qty, long
     mainWindow->combat_message(result.c_str(), true, false);
 }
 
-bool combatManager::IsInMoat(int hex, int* index)
+bool combatManager::IsInMoat(i32 hex, i32* index)
 {
     if (bMoatOn) {
-        for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
+        for (i32 row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
             if (moatCell[row] == hex) {
                 if (iDoorStatus != DOOR_UP && hex == COMBAT_HEX_GATE_MOAT)
                     continue;
@@ -3480,7 +3480,7 @@ bool combatManager::IsInMoat(int hex, int* index)
             }
         }
         if (combatTown->townType == eTownFortress) {
-            for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
+            for (i32 row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
                 if (moat2Cell[row] == hex) {
                     if (iDoorStatus != DOOR_UP && hex == COMBAT_HEX_OUTER_MOAT)
                         continue;
@@ -3497,7 +3497,7 @@ bool combatManager::IsInMoat(int hex, int* index)
 }
 
 bool combatManager::check_moat_damage(
-    long hex, army* stack, bool isWalking)
+    i32 hex, army* stack, bool isWalking)
 {
     if (gpGame->iGameType < GAME_TYPE_SOD)
         return false;
@@ -3506,10 +3506,10 @@ bool combatManager::check_moat_damage(
     if (isWalking)
         stack->stop_sample(army::WALK_SAMPLE);
 
-    int damage = g_moatDamage[combatTown->townType];
+    i32 damage = g_moatDamage[combatTown->townType];
     if (!damage)
         return false;
-    int killed = stack->Damage(damage);
+    i32 killed = stack->Damage(damage);
     damage_message(g_moatAttackMessages[combatTown->townType], 1,
                    damage, stack, killed);
     PowEffect(eSpellEffectNone, 1);
@@ -3519,7 +3519,7 @@ bool combatManager::check_moat_damage(
     return true;
 }
 
-void combatManager::RaiseUndead(int side)
+void combatManager::RaiseUndead(i32 side)
 {
     if (SkeletonsCreated <= 0) {
         SkeletonsCreated = 0;
@@ -3535,7 +3535,7 @@ void combatManager::RaiseUndead(int side)
         SkeletonsCreated = 0;
 }
 
-void combatManager::LearnSpellFromEagleEye(int side)
+void combatManager::LearnSpellFromEagleEye(i32 side)
 {
     for (std::set<SpellID>::iterator x = EagleEyeSpellLearned[side].begin();
          x != EagleEyeSpellLearned[side].end(); x++) {
@@ -3550,14 +3550,14 @@ void combatManager::LearnSpellFromEagleEye(int side)
 
 // Transfer equipped artifacts first. Walk the backpack backwards because
 // removing an item shifts the remaining entries down.
-void combatManager::LootDeadHero(int side,
+void combatManager::LootDeadHero(i32 side,
                                  std::vector<type_artifact>& looted_artifacts)
 {
     if (gbRetreatWin || gbSurrenderWin || !Heroes[1 - side])
         return;
     hero* winningHero = Heroes[side];
     hero* dead = Heroes[1 - side];
-    for (int slot = 0; slot < kNumArtifactSlots; slot++) {
+    for (i32 slot = 0; slot < kNumArtifactSlots; slot++) {
         type_artifact artifact = dead->get_artifact(TArtifactSlot(slot));
         if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
             || artifact.type == eArtifactSpellbook)
@@ -3570,7 +3570,7 @@ void combatManager::LootDeadHero(int side,
         dead->remove_artifact(TArtifactSlot(slot));
         looted_artifacts.push_back(artifact);
     }
-    for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
+    for (i32 index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         type_artifact artifact = dead->get_backpack(index);
         if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
             || artifact.type == eArtifactSpellbook)
@@ -3585,22 +3585,22 @@ void combatManager::LootDeadHero(int side,
     }
 }
 
-void combatManager::CalculateGainedExperience(int side, int* experience_gained)
+void combatManager::CalculateGainedExperience(i32 side, i32* experience_gained)
 {
-    int total = ExperienceValueOfStack(1 - side);
+    i32 total = ExperienceValueOfStack(1 - side);
     if (gbRetreatWin || gbSurrenderWin)
         total -= 500;
     if (combatTown && side == COMBAT_ATTACKER)
         total += 500;
     if (Heroes[side])
-        total = static_cast<int>(
-            total * Heroes[side]->GetExperienceBonusFactor());
+        total = static_cast<i32>(
+            static_cast<float>(total) * Heroes[side]->GetExperienceBonusFactor());
     *experience_gained = total;
 }
 
 void combatManager::markTowerForEffect(const army* tower)
 {
-    int hex = tower->gridIndex;
+    i32 hex = tower->gridIndex;
     switch (hex) {
     case LOWER_TOWER_DRAW_GRIDINDEX:
         bArcherEffect[eArcherLowerTower] = 1;
@@ -3635,7 +3635,7 @@ bool combatManager::IsQuickCombat() const
 void combatManager::init_move(army* stack)
 {
     memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-    int hex = stack->gridIndex;
+    i32 hex = stack->gridIndex;
     m_obstacleAttackVisited[hex] = 1;
     if (!stack->Is(creatureDoubleWide))
         return;
@@ -3649,7 +3649,7 @@ bool combatManager::check_obstacle_attacks(army* thisArmy, bool isWalking)
 {
     bool attacked = false;
     bool moatAttacked = false;
-    int hex = thisArmy->gridIndex;
+    i32 hex = thisArmy->gridIndex;
 
     if (!m_obstacleAttackVisited[hex]) {
         m_obstacleAttackVisited[hex] = 1;
@@ -3664,7 +3664,7 @@ bool combatManager::check_obstacle_attacks(army* thisArmy, bool isWalking)
     }
 
     if (thisArmy->Is(creatureDoubleWide)) {
-        int secondHex = thisArmy->get_second_grid_index();
+        i32 secondHex = thisArmy->get_second_grid_index();
         if (!m_obstacleAttackVisited[secondHex]) {
             m_obstacleAttackVisited[secondHex] = 1;
             if (check_fire_wall(secondHex, thisArmy, isWalking))

@@ -4,6 +4,7 @@
 #ifndef HOMM3_EDITOR_RESOURCEQUANTITIESDLG_H
 #define HOMM3_EDITOR_RESOURCEQUANTITIESDLG_H
 
+#include "fixed_ints.h"
 #include "Editor/resource.h"
 #include "Editor/ResourceQuantities.h"
 
@@ -28,7 +29,7 @@ private:
     struct _TControls {
         CEdit m_edit;
         CSpinButtonCtrl m_spin;
-        int m_take;
+        i32 m_take;
     };
 
     const TResourceQuantities& _m_originalQuantities;

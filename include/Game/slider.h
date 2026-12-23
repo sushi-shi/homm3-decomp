@@ -1,6 +1,7 @@
 #ifndef HOMM3_SLIDER_H
 #define HOMM3_SLIDER_H
 
+#include "fixed_ints.h"
 #include "widget.h"
 
 class Bitmap816;
@@ -22,70 +23,70 @@ public:
         BLUE = 1
     };
 
-    typedef void (*TSliderFunction)(int, heroWindow*);
+    typedef void (*TSliderFunction)(i32, heroWindow*);
 
     slider();
-    slider(int x, int y, int w, int h, int id, int num,
-           TSliderFunction func, EGraphics graphics, int page = 0,
+    slider(i32 x, i32 y, i32 w, i32 h, i32 id, i32 num,
+           TSliderFunction func, EGraphics graphics, i32 page = 0,
            bool hotKey = false);
     virtual ~slider();
 
-    virtual int Main(message& msg);
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+    virtual i32 Main(message& msg);
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
-    virtual int GetRealHeight() const;
-    virtual int GetRealWidth() const;
+    virtual i32 GetRealHeight() const;
+    virtual i32 GetRealWidth() const;
     virtual void enable(bool arg);
     virtual void OnSetFocus();
     virtual void OnKillFocus();
-    virtual void SetResolution(int num);
-    virtual void SetState(int state);
-    virtual void UpdateResolution(int num);
+    virtual void SetResolution(i32 num);
+    virtual void SetState(i32 state);
+    virtual void UpdateResolution(i32 num);
 
 protected:
     CSprite* sliderSprite;
     Bitmap816* sliderBitmap;
-    int oldState;
+    i32 oldState;
 
 public:
-    int currentState;
-    int knobPos;
+    i32 currentState;
+    i32 knobPos;
 
 protected:
-    int knobRange;
+    i32 knobRange;
 
 public:
-    int numStates;
+    i32 numStates;
 
 protected:
-    int length;
+    i32 length;
 
 public:
-    int pageSize;
+    i32 pageSize;
 
 protected:
-    long knob_start;
-    short clickX;
-    short clickY;
+    i32 knob_start;
+    i16 clickX;
+    i16 clickY;
     bool hotKeys;
     bool scrolling;
 
-    int lastFocus;
+    i32 lastFocus;
     TSliderFunction sliderFunction;
 
 public:
     virtual void on_state_change();
 
     // States start at zero.
-    int get_maximum() const { return numStates - 1; }
-    int get_state() const;
-    int Select(message& msg, bool dragging);
-    int Deselect(message& msg);
-    void KeyAccel(int x1, int x2, int x3, int x4, int key);
+    i32 get_maximum() const { return numStates - 1; }
+    i32 get_state() const;
+    i32 Select(message& msg, bool dragging);
+    i32 Deselect(message& msg);
+    void KeyAccel(i32 x1, i32 x2, i32 x3, i32 x4, i32 key);
 
 protected:
     void initialize(const char* resource_name);
-    void SetKnob(int inX);
+    void SetKnob(i32 inX);
 };
 
 #endif

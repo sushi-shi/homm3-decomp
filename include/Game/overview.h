@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 
 class textWidget;
@@ -105,26 +106,26 @@ enum EOverviewFlaggableFrame {
 // One record per kind of object the local player owns.
 struct t_generator_info {
     // A dwelling subtype or one of the special frames above.
-    int m_itemType;
-    int m_count;
+    i32 m_itemType;
+    i32 m_count;
 };
 
 class TOverviewWindow : public CAdvPopup {
 public:
     TOverviewWindow();
     virtual ~TOverviewWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
     void UpdateFlaggableIcons();
 
 private:
-    void add_generator(int itemType);
-    void UpdateFlaggableIcon(int i);
-    void DoFlaggableButtons(int which);
-    void artifact_mode_click(int row, int rowWidgetId, int pageId);
-    void ClearButtons(int slot);
+    void add_generator(i32 itemType);
+    void UpdateFlaggableIcon(i32 i);
+    void DoFlaggableButtons(i32 which);
+    void artifact_mode_click(i32 row, i32 rowWidgetId, i32 pageId);
+    void ClearButtons(i32 slot);
     void UpdateRollover(char* cText);
-    void DoRollover(int codeY);
+    void DoRollover(i32 codeY);
 
     // Categories appear in the order the window first encounters them.
     std::vector<t_generator_info> m_flaggableItems;

@@ -1,11 +1,12 @@
 #ifndef HOMM3_PALETTE_H
 #define HOMM3_PALETTE_H
 
+#include "fixed_ints.h"
 #include "hsv.h"
 #include "resource.h"
 
 // A pixel indexes one of 256 colors. Size below counts bytes.
-const int PALETTE_COLOR_COUNT = 256;
+const i32 PALETTE_COLOR_COUNT = 256;
 
 // Lower indices encode control runs. Palette adjustments skip the
 // indices reserved by the general sprite format.
@@ -16,10 +17,10 @@ const int PALETTE_COLOR_COUNT = 256;
 struct tagRGBQUAD;
 
 struct TRGBA {
-    unsigned char Red;
-    unsigned char Green;
-    unsigned char Blue;
-    unsigned char Alpha;
+    u8 Red;
+    u8 Green;
+    u8 Blue;
+    u8 Alpha;
 };
 
 // Store 256 consecutive RGB triples, dropping alpha or the reserved byte.
@@ -32,15 +33,15 @@ public:
     enum { Size = PALETTE_COLOR_COUNT * 3 };
 
     TPalette24();
-    TPalette24(const unsigned char* data);
+    TPalette24(const u8* data);
     TPalette24(const TRGBA* rgba);
     TPalette24(const tagRGBQUAD* quad);
-    unsigned char Palette[Size];
+    u8 Palette[Size];
     TPalette24(const TPalette24& copy);
     TPalette24& operator=(const TPalette24& from);
     virtual ~TPalette24();
-    virtual int get_memory_usage() const;
-    void Cycle(int begin, int end, int step);
+    virtual i32 get_memory_usage() const;
+    void Cycle(i32 begin, i32 end, i32 step);
     void Colorize(float hue, float saturation);
     void Gray();
     void AdjustHSV(float hue, float hue_adjust, float saturation_adjust,
@@ -52,47 +53,47 @@ public:
     enum { Size = PALETTE_COLOR_COUNT * 2 };  // Two bytes per color.
 
     TPalette16();
-    TPalette16(const unsigned short* data);
+    TPalette16(const u16* data);
     TPalette16(const TPalette24& p24);
     TPalette16(const TRGBA* rgba);
     TPalette16(const tagRGBQUAD* quad);
     TPalette16(const char* name, const TPalette24& p24);
-    TPalette16(const tagRGBQUAD* quad, int rbits, int rshift,
-               int gbits, int gshift, int bbits, int bshift);
+    TPalette16(const tagRGBQUAD* quad, i32 rbits, i32 rshift,
+               i32 gbits, i32 gshift, i32 bbits, i32 bshift);
     TPalette16(const TPalette24& p24,
-               int rbits, int rshift, int gbits, int gshift,
-               int bbits, int bshift);
+               i32 rbits, i32 rshift, i32 gbits, i32 gshift,
+               i32 bbits, i32 bshift);
     TPalette16(const TRGBA* rgba,
-               int rbits, int rshift, int gbits, int gshift,
-               int bbits, int bshift);
+               i32 rbits, i32 rshift, i32 gbits, i32 gshift,
+               i32 bbits, i32 bshift);
     TPalette16(const char* name, const TPalette24& p24,
-               int rbits, int rshift, int gbits, int gshift,
-               int bbits, int bshift);
+               i32 rbits, i32 rshift, i32 gbits, i32 gshift,
+               i32 bbits, i32 bshift);
 
-    static void SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
+    static void SetPixelFormat(u32 red, u32 green, u32 blue)
     {
         red_mask = red;
         green_mask = green;
         blue_mask = blue;
     }
 
-    unsigned short Palette[PALETTE_COLOR_COUNT];
+    u16 Palette[PALETTE_COLOR_COUNT];
 
 private:
     // Display masks shared by all 16-bit palettes.
-    static unsigned int red_mask;
-    static unsigned int green_mask;
-    static unsigned int blue_mask;
+    static u32 red_mask;
+    static u32 green_mask;
+    static u32 blue_mask;
 
 public:
     TPalette16(const TPalette16& copy);
 
     virtual ~TPalette16();
 
-    virtual int get_memory_usage() const;
+    virtual i32 get_memory_usage() const;
 
     TPalette16& operator=(const TPalette16& from);
-    void Cycle(int begin, int end, int step);
+    void Cycle(i32 begin, i32 end, i32 step);
     void Colorize(float hue, float saturation);
     void Gray();
     void AdjustHue(float hue, float amount);
@@ -102,13 +103,13 @@ public:
                    float value_adjust);
 
 private:
-    void Convert24to16(const unsigned char* p24, int rbits, int rshift,
-                       int gbits, int gshift, int bbits, int bshift);
+    void Convert24to16(const u8* p24, i32 rbits, i32 rshift,
+                       i32 gbits, i32 gshift, i32 bbits, i32 bshift);
 
-    void ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
-                         int gbits, int gshift, int bbits, int bshift);
-    void ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits, int rshift,
-                            int gbits, int gshift, int bbits, int bshift);
+    void ConvertRGBAto16(const TRGBA* rgba, i32 rbits, i32 rshift,
+                         i32 gbits, i32 gshift, i32 bbits, i32 bshift);
+    void ConvertRGBQUADto16(const tagRGBQUAD* quad, i32 rbits, i32 rshift,
+                            i32 gbits, i32 gshift, i32 bbits, i32 bshift);
 };
 
 // System palette used by the interface. Recruit borders use 31 and 36,

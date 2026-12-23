@@ -21,14 +21,14 @@ textWidget::textWidget() : widget(0, 0, 0, 0, 0, 0)
 
 // All text labels start with the text widget style, regardless of the
 // style passed by the caller.
-textWidget::textWidget(int textWidgetX, int textWidgetY,
-                       int textWidgetWidth, int textWidgetHeight,
+textWidget::textWidget(i32 textWidgetX, i32 textWidgetY,
+                       i32 textWidgetWidth, i32 textWidgetHeight,
                        const char* textString, const char* textFontName,
-                       font::TColor color, int textWidgetId,
-                       unsigned justify, int back_color, int textWidgetStyle)
-    : widget(static_cast<short>(textWidgetX), static_cast<short>(textWidgetY),
-             static_cast<short>(textWidgetWidth), static_cast<short>(textWidgetHeight),
-             static_cast<short>(textWidgetId), TEXT_WIDGET)
+                       font::TColor color, i32 textWidgetId,
+                       u32 justify, i32 back_color, i32 textWidgetStyle)
+    : widget(static_cast<i16>(textWidgetX), static_cast<i16>(textWidgetY),
+             static_cast<i16>(textWidgetWidth), static_cast<i16>(textWidgetHeight),
+             static_cast<i16>(textWidgetId), TEXT_WIDGET)
 {
     Font = ResourceManager::GetFont(textFontName);
     if (textString) {
@@ -44,9 +44,9 @@ textWidget::~textWidget()
     ResourceManager::Dispose(Font);
 }
 
-void textWidget::initialize(int x, int y, int w, int h, int id, int style,
+void textWidget::initialize(i32 x, i32 y, i32 w, i32 h, i32 id, i32 style,
                              const char* _text, const char* _font,
-                             font::TColor _color, unsigned int _justify)
+                             font::TColor _color, u32 _justify)
 {
     widget::initialize(x, y, w, h, id, style);
     Font = ResourceManager::GetFont(_font);
@@ -57,10 +57,10 @@ void textWidget::initialize(int x, int y, int w, int h, int id, int style,
     Color = _color;
 }
 
-int textWidget::Main(message& msg)
+i32 textWidget::Main(message& msg)
 {
-    short mouseX;
-    short mouseY;
+    i16 mouseX;
+    i16 mouseY;
     if (is_asleep())
         return 0;
 
@@ -144,7 +144,7 @@ int textWidget::Main(message& msg)
     return widget::Main(msg);
 }
 
-void textWidget::zBufferDraw(unsigned short* zBuffer, int id) const
+void textWidget::zBufferDraw(u16* zBuffer, i32 id) const
 {
 }
 
@@ -152,14 +152,14 @@ void textWidget::Draw() const
 {
     if (!(status & WIDGET_DRAWN))
         return;
-    int drawX = parentWindow->x + x;
-    int drawY = parentWindow->y + y;
+    i32 drawX = parentWindow->x + x;
+    i32 drawY = parentWindow->y + y;
     if (BackColor) {
         gpWindowManager->screenBitmap->FillRect(
             drawX, drawY, width, height,
             gGamePalette->Palette[BackColor]);
     }
-    int colorScheme;
+    i32 colorScheme;
     if (status & WIDGET_DIMMED)
         colorScheme = Color + font::DIM_COLOR_OFFSET;
     else
@@ -179,21 +179,21 @@ iconBackedTextWidget::iconBackedTextWidget()
 }
 
 iconBackedTextWidget::iconBackedTextWidget(
-    int x, int y, int w, int h, const char* text, const char* font,
-    const char* back, font::TColor color, int id, unsigned int justify,
-    int style)
+    i32 x, i32 y, i32 w, i32 h, const char* text, const char* font,
+    const char* back, font::TColor color, i32 id, u32 justify,
+    i32 style)
     : textWidget(x, y, w, h, text, font, color, id, justify, 0, style)
 {
     Background = ResourceManager::GetSprite(back);
     BackgroundFrame = 0;
 }
 
-void iconBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const {}
+void iconBackedTextWidget::zBufferDraw(u16* zBuffer, i32 id) const {}
 
 void iconBackedTextWidget::Draw() const
 {
-    int drawX = parentWindow->x + x;
-    int drawY = parentWindow->y + y;
+    i32 drawX = parentWindow->x + x;
+    i32 drawY = parentWindow->y + y;
     Background->DrawInterface(BackgroundFrame, 0, 0,
         Background->GetWidth(), Background->GetHeight(),
         gpWindowManager->screenBitmap, drawX, drawY, false);
@@ -203,24 +203,24 @@ void iconBackedTextWidget::Draw() const
 bitmapBackedTextWidget::bitmapBackedTextWidget() : Background(NULL) {}
 
 bitmapBackedTextWidget::bitmapBackedTextWidget(
-    int x, int y, int w, int h, const char* text, const char* font,
-    const char* back, font::TColor color, int id, unsigned justify,
-    int style)
+    i32 x, i32 y, i32 w, i32 h, const char* text, const char* font,
+    const char* back, font::TColor color, i32 id, u32 justify,
+    i32 style)
     : textWidget(x, y, w, h, text, font, color, id, justify, 0, style)
 {
     Background = ResourceManager::GetBitmap816(back);
 }
 
-void bitmapBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const
+void bitmapBackedTextWidget::zBufferDraw(u16* zBuffer, i32 id) const
 {
 }
 
 void bitmapBackedTextWidget::Draw() const
 {
-    int drawX = parentWindow->x + x;
-    int drawY = parentWindow->y + y;
-    int blitWidth = min(Background->GetWidth(), width);
-    int blitHeight = min(Background->GetHeight(), height);
+    i32 drawX = parentWindow->x + x;
+    i32 drawY = parentWindow->y + y;
+    i32 blitWidth = min(Background->GetWidth(), width);
+    i32 blitHeight = min(Background->GetHeight(), height);
     Background->Draw(0, 0, blitWidth, blitHeight,
                 gpWindowManager->screenBitmap, drawX, drawY, false);
     textWidget::Draw();

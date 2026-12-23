@@ -20,10 +20,10 @@
 namespace {
 // One entry of the repeat interval combo: its text and interval.
 struct TSubsequentIntervalEntryInfo {
-    TSubsequentIntervalEntryInfo(const char* pText, unsigned int interval)
+    TSubsequentIntervalEntryInfo(const char* pText, u32 interval)
         : m_pText(pText), m_interval(interval) {}
     const char* m_pText;
-    unsigned int m_interval;
+    u32 m_interval;
 };
 }
 
@@ -66,11 +66,11 @@ void TEditTimedEventGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Text(pDX, IDC_MESSAGE_EDIT, _m_message);
     DDX_Check(pDX, IDC_EVENT_COMPUTER_CHECK, _m_bApplyToComputer);
     DDX_Check(pDX, IDC_EVENT_HUMAN_CHECK, _m_bApplyToHuman);
-    const int aPlayerCheckIDs[kNumPlayers] = {
+    const i32 aPlayerCheckIDs[kNumPlayers] = {
         IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
         IDC_EVENT_PLAYER5_CHECK, IDC_EVENT_PLAYER6_CHECK, IDC_EVENT_PLAYER7_CHECK, IDC_EVENT_PLAYER8_CHECK
     };
-    for (unsigned int player = 0; player < kNumPlayers; player++)
+    for (u32 player = 0; player < kNumPlayers; player++)
         DDX_Control(pDX, aPlayerCheckIDs[player], _m_aPlayerChecks[player]);
 }
 
@@ -106,7 +106,7 @@ BOOL TEditTimedEventGeneralPage::OnInitDialog()
     _m_bBlankName = _isspace(_m_name);
     _m_message = _m_event.getMessage().c_str();
     _m_message.Replace("\n", "\r\n");
-    unsigned int player;
+    u32 player;
     for (player = 0; player < kNumPlayers; player++)
         _m_bApplyToPlayer[player] = _m_event.getBApplyToPlayer(TPlayer(player));
     _m_bApplyToHuman = _m_event.getBApplyToHuman();
@@ -142,11 +142,11 @@ BOOL TEditTimedEventGeneralPage::OnInitDialog()
         TSubsequentIntervalEntryInfo(kEvery21DaysStr, 21),
         TSubsequentIntervalEntryInfo(kEvery28DaysStr, 28)
     };
-    for (unsigned int i = 0; i < sizeof(akSubsequentIntervals) / sizeof(akSubsequentIntervals[0]); i++) {
-        int index = _m_subsequentCombo.AddString(akSubsequentIntervals[i].m_pText);
+    for (u32 i = 0; i < sizeof(akSubsequentIntervals) / sizeof(akSubsequentIntervals[0]); i++) {
+        i32 index = _m_subsequentCombo.AddString(akSubsequentIntervals[i].m_pText);
         _m_subsequentCombo.SetItemData(index, akSubsequentIntervals[i].m_interval);
     }
-    int cbIndex = 0;
+    i32 cbIndex = 0;
     while (_m_subsequentCombo.GetItemData(cbIndex) != _m_subsequentInterval)
         cbIndex++;
     _m_subsequentCombo.SetCurSel(cbIndex);
@@ -161,16 +161,16 @@ void TEditTimedEventGeneralPage::OnOK()
 {
     CPropertyPage::OnOK();
     _m_message.Replace("\r\n", "\n");
-    unsigned int player;
+    u32 player;
     for (player = 0; player < kNumPlayers; player++) {
         if (_m_playersPresent[player])
             _m_bApplyToPlayer[player] = _m_aPlayerChecks[player].GetCheck() != 0;
     }
-    int day = 0;
+    i32 day = 0;
     CString text;
     _m_firstOccurenceEdit.GetWindowText(text);
     sscanf(text, "%d", &day);
-    day = clamp<int>(1, day, kNumDaysPerYear * 2);
+    day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
     _m_firstOccurence = day - 1;
     _m_subsequentInterval = _m_subsequentCombo.GetItemData(_m_subsequentCombo.GetCurSel());
     _m_bModified = _m_bModified
@@ -205,12 +205,12 @@ void TEditTimedEventGeneralPage::OnChangeEventNameEdit()
 // is not a number.
 void TEditTimedEventGeneralPage::OnKillFocusFirstOccurenceEdit()
 {
-    int day = 0;
+    i32 day = 0;
     CString text;
     _m_firstOccurenceEdit.GetWindowText(text);
     sscanf(text, "%d", &day);
     if (day < 1 || day > kNumDaysPerYear * 2) {
-        day = clamp<int>(1, day, kNumDaysPerYear * 2);
+        day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
         text.Format("%d", day);
         _m_firstOccurenceEdit.SetWindowText(text);
     }

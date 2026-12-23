@@ -204,9 +204,9 @@ const THeroTraits (&akHeroTraits)[kNumHeroPortraits] = g_heroTraitsStorage;
 const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses] = g_heroClassTraits;
 const TSSkillTraits (&akSSkillTraits)[kNumSecSkills] = aSecSkillTable;
 
-static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& resource);
-static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& resource);
-static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVector& resource);
+static void InitializeHeroTraits(i32 id, const TSpreadsheetResource::TStringVector& resource);
+static void InitializeHeroClassTraits(i32 id, const TSpreadsheetResource::TStringVector& resource);
+static void InitializeSSkillTraits(i32 id, const TSpreadsheetResource::TStringVector& resource);
 
 bool InitializeHeroTraitsTable()
 {
@@ -220,9 +220,9 @@ bool InitializeHeroTraitsTable()
         return false;
     }
 
-    int i;
-    int row = 0;
-    int id = 0;
+    i32 i;
+    i32 row = 0;
+    i32 id = 0;
     row += 2;
     for (i = 0; i < kNumHeroes; ++i) {
         InitializeHeroTraits(id, resource->GetRow(row));
@@ -253,9 +253,9 @@ bool InitializeHeroClassTraitsTable()
         return false;
     }
 
-    int i;
-    int row = 0;
-    int id = 0;
+    i32 i;
+    i32 row = 0;
+    i32 id = 0;
     row += 2;
     for (i = 0; i < kNumHeroClasses; ++i) {
         InitializeHeroClassTraits(id, resource->GetRow(row));
@@ -267,8 +267,8 @@ bool InitializeHeroClassTraitsTable()
     // Check three probability rows per class and one selection column per town.
 #ifdef _DEBUG
     for (i = 0; i < kNumHeroClasses; ++i) {
-        int total = 0;
-        for (int skill = 0; skill < kNumPrimarySkills; ++skill)
+        i32 total = 0;
+        for (i32 skill = 0; skill < kNumPrimarySkills; ++skill)
             total += g_heroClassTraits[i].m_gainPrimarySkillChance[skill];
         if (total != 100) {
             char message[256];
@@ -280,8 +280,8 @@ bool InitializeHeroClassTraitsTable()
         }
     }
     for (i = 0; i < kNumHeroClasses; ++i) {
-        int total = 0;
-        for (int skill = 0; skill < kNumPrimarySkills; ++skill)
+        i32 total = 0;
+        for (i32 skill = 0; skill < kNumPrimarySkills; ++skill)
             total += g_heroClassTraits[i].m_gainPrimarySkillChance10P[skill];
         if (total != 100) {
             char message[256];
@@ -293,8 +293,8 @@ bool InitializeHeroClassTraitsTable()
         }
     }
     for (i = 0; i < kNumHeroClasses; ++i) {
-        int total = 0;
-        for (int skill = 0; skill < kNumSecSkills; ++skill)
+        i32 total = 0;
+        for (i32 skill = 0; skill < kNumSecSkills; ++skill)
             total += g_heroClassTraits[i].m_gainSecondarySkillChance[skill];
         if (total != 112) {
             char message[256];
@@ -306,8 +306,8 @@ bool InitializeHeroClassTraitsTable()
         }
     }
     for (i = 0; i < kNumTownTypes; ++i) {
-        int total = 0;
-        for (int heroClass = 0; heroClass < kNumHeroClasses; ++heroClass)
+        i32 total = 0;
+        for (i32 heroClass = 0; heroClass < kNumHeroClasses; ++heroClass)
             total += g_heroClassTraits[heroClass].m_foundInTownType[i];
         if (total != 100) {
             char message[256];
@@ -336,9 +336,9 @@ bool InitializeSSkillTraitsTable()
         return false;
     }
 
-    int i;
-    int row = 0;
-    int id = 0;
+    i32 i;
+    i32 row = 0;
+    i32 id = 0;
     row += 2;
     for (i = 0; i < kNumSecSkills; ++i) {
         InitializeSSkillTraits(id, resource->GetRow(row));
@@ -368,7 +368,7 @@ private:
 }
 
 // Each loader keeps the names after the spreadsheet is released.
-static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& resource)
+static void InitializeHeroTraits(i32 id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumHeroes);
     assert(resource.size() >= 10);
@@ -388,7 +388,7 @@ static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVect
     traits.m_3rdStackHigh = atoi(resource[8]);
 }
 
-static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& resource)
+static void InitializeHeroClassTraits(i32 id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumHeroClasses);
     assert(resource.size() >= 42 + kNumTownTypes);
@@ -401,25 +401,25 @@ static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStrin
     traits.m_name = aNameAutoStrs[id].get();
     traits.m_aggression = static_cast<float>(atof(resource[1]));
 
-    int column;
+    i32 column;
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_initialPrimarySkill[column] =
-            static_cast<signed char>(atoi(resource[column + 2]));
+            static_cast<i8>(atoi(resource[column + 2]));
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_gainPrimarySkillChance[column] =
-            static_cast<signed char>(atoi(resource[column + 6]));
+            static_cast<i8>(atoi(resource[column + 6]));
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_gainPrimarySkillChance10P[column] =
-            static_cast<signed char>(atoi(resource[column + 10]));
+            static_cast<i8>(atoi(resource[column + 10]));
     for (column = 0; column < kNumSecSkills; ++column)
         traits.m_gainSecondarySkillChance[column] =
-            static_cast<signed char>(atoi(resource[column + 14]));
+            static_cast<i8>(atoi(resource[column + 14]));
     for (column = 0; column < kNumTownTypes; ++column)
         traits.m_foundInTownType[column] =
-            static_cast<signed char>(atoi(resource[column + 42]));
+            static_cast<i8>(atoi(resource[column + 42]));
 }
 
-static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVector& resource)
+static void InitializeSSkillTraits(i32 id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumSecSkills);
     assert(resource.size() >= 4);
@@ -433,7 +433,7 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
 
     static TAutoStrPtr aDescAutoStrs[kNumSecSkills][kNumMasteries];
 
-    int level;
+    i32 level;
     for (level = 0; level < kNumMasteries; ++level) {
         aDescAutoStrs[id][level].set(
             new char[strlen(resource[level + 1]) + 1]);

@@ -16,14 +16,14 @@ void LODFile::clear()
     opened = 0;
 }
 
-int LODFile::GetFileSize()
+i32 LODFile::GetFileSize()
 {
     if (!opened)
         return 0;
 
-    long position = ftell(fileptr);
+    i32 position = ftell(fileptr);
     fseek(fileptr, 0, SEEK_END);
-    long size = ftell(fileptr);
+    i32 size = ftell(fileptr);
     fseek(fileptr, position, SEEK_SET);
     return size;
 }
@@ -34,7 +34,7 @@ int LODFile::GetFileSize()
 //     byte 0       92                     320092
 //          | header | 10000 x 32-byte rows | item data ... |
 //                         offset --------->^
-int LODFile::create(const char* filename)
+i32 LODFile::create(const char* filename)
 {
     if (opened)
         return 1;
@@ -89,16 +89,16 @@ bool LODFile::exist(const char* item_name)
 
 // Search the sorted range [begin,end). Scan the last four entries or
 // fewer directly. A miss always sets matchindex to -1.
-void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
+void LODFile::Find(u32 begin, u32 end, const char* item_name)
 {
     if (begin == end) {
         matchindex = -1;
         return;
     }
 
-    unsigned half = (end - begin) / 2;
-    unsigned i;
-    int order = stricmp(item_name, subindex[begin + half].name);
+    u32 half = (end - begin) / 2;
+    u32 i;
+    i32 order = stricmp(item_name, subindex[begin + half].name);
     if (order == 0) {
         matchindex = begin + half;
         return;
@@ -130,7 +130,7 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
     }
 }
 
-const char* LODFile::getErrorString(int LODErr)
+const char* LODFile::getErrorString(i32 LODErr)
 {
     switch (LODErr) {
     case LOD_NO_ERROR: return "LOD File: No Error";
@@ -145,40 +145,40 @@ const char* LODFile::getErrorString(int LODErr)
 
 // A replacement can reuse the old space if it fits. Otherwise append the
 // data and update the directory, leaving the old bytes in the file.
-int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem)
+i32 LODFile::addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compressItem)
 {
     if (!opened)
         return LOD_NOT_OPEN;
 
-    unsigned char* buffer;
-    unsigned long size = entry.size;
+    u8* buffer;
+    uLongf size = entry.size;
     if (compressItem) {
         size += (size >> 4) + 12;
-        buffer = new unsigned char[size];
-        compress(buffer, &size, static_cast<unsigned char*>(data), entry.size);
+        buffer = new u8[size];
+        compress(buffer, &size, static_cast<u8*>(data), entry.size);
         entry.csize = size;
-        if (size > static_cast<unsigned long>(entry.size)) {
+        if (size > static_cast<u32>(entry.size)) {
             size = entry.size;
             memcpy(buffer, data, size);
             entry.csize = 0;
         }
     } else {
         size = entry.size;
-        buffer = new unsigned char[size];
+        buffer = new u8[size];
         memcpy(buffer, data, size);
         entry.csize = 0;
     }
 
-    unsigned long offset = 0;
-    int reuse = 0;
+    u32 offset = 0;
+    i32 reuse = 0;
     if (exist(entry.name)) {
         if (!failIfPresent) {
             Find(0, numEntries, entry.name);
             if (matchindex >= 0) {
                 if (subindex[matchindex].csize > 0) {
-                    if (size <= static_cast<unsigned long>(subindex[matchindex].csize))
+                    if (size <= static_cast<u32>(subindex[matchindex].csize))
                         reuse = 1;
-                } else if (size <= static_cast<unsigned long>(subindex[matchindex].size)) {
+                } else if (size <= static_cast<u32>(subindex[matchindex].size)) {
                     reuse = 1;
                 }
             }
@@ -210,7 +210,7 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
     fseek(fileptr, 0, SEEK_SET);
     fwrite(&header, sizeof(header), 1, fileptr);
     fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
-    printf("%s added at file offset: %lu\n", entry.name, offset);
+    printf("%s added at file offset: %u\n", entry.name, offset);
     delete[] buffer;
     return LOD_NO_ERROR;
 }
@@ -218,7 +218,7 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
 // Never called.
 // Drop the directory record and clear the last slot. The item's data
 // stays in the archive.
-int LODFile::deleteItem(const char* item_name)
+i32 LODFile::deleteItem(const char* item_name)
 {
     if (!opened)
         return LOD_NOT_OPEN;
@@ -275,7 +275,7 @@ LODHeader::LODHeader()
     memset(reserved, 0, sizeof(reserved));
 }
 
-int LODFile::open(const char* filename, int flags)
+i32 LODFile::open(const char* filename, i32 flags)
 {
     if (opened)
         clear();
@@ -314,9 +314,9 @@ void LODFile::sort()
 // Never called.
 // Copy the stored bytes of each item into packed.lod, then remove
 // nameless and empty entries from the new directory.
-int LODFile::pack()
+i32 LODFile::pack()
 {
-    int i;
+    i32 i;
     FILE* packedFile;
     if (!opened)
         return 1;
@@ -337,15 +337,15 @@ int LODFile::pack()
     delete[] entries;
 #endif
 
-    int bufferSize = 0x20000;
-    unsigned char* buffer = new unsigned char[bufferSize];
+    i32 bufferSize = 0x20000;
+    u8* buffer = new u8[bufferSize];
     for (i = 0; i < numEntries; i++) {
         fseek(fileptr, subindex[i].offset, SEEK_SET);
-        int remaining = subindex[i].csize > 0 ? subindex[i].csize
+        i32 remaining = subindex[i].csize > 0 ? subindex[i].csize
                                               : subindex[i].size;
-        int position = ftell(packedFile);
+        i32 position = ftell(packedFile);
         while (remaining > 0) {
-            int chunk = remaining > bufferSize ? bufferSize : remaining;
+            i32 chunk = remaining > bufferSize ? bufferSize : remaining;
             fread(buffer, 1, chunk, fileptr);
             fwrite(buffer, 1, chunk, packedFile);
             remaining -= chunk;
@@ -360,7 +360,7 @@ int LODFile::pack()
 #endif
 
     i = 0;
-    int oldCount = numEntries;
+    i32 oldCount = numEntries;
     while (i < numEntries) {
         if (!strlen(subindex[i].name) || !subindex[i].size) {
             subindex.erase(subindex.begin() + i);
@@ -382,17 +382,17 @@ int LODFile::pack()
 }
 
 // Rewrite every entry in place or append it, requesting compression.
-int LODFile::squishme()
+i32 LODFile::squishme()
 {
     if (!opened)
         return LOD_NOT_OPEN;
 
-    int i;
-    unsigned char* buffer = NULL;
+    i32 i;
+    u8* buffer = NULL;
     LODEntry entry;
     for (i = 0; i < numEntries; ++i) {
         entry = subindex[i];
-        buffer = static_cast<unsigned char*>(realloc(buffer, entry.size));
+        buffer = static_cast<u8*>(realloc(buffer, entry.size));
         pointAt(entry.name);
         read(buffer, entry.size);
         addItem(entry, buffer, 0, true);
@@ -427,7 +427,7 @@ bool LODFile::pointAt(const char* itemName)
 //
 // Retail bug: The caller must keep numBytes inside the current item.
 // A longer read can cross the file extent or overrun the unpacked buffer.
-int LODFile::read(void* dest, int numBytes)
+i32 LODFile::read(void* dest, i32 numBytes)
 {
     if (!opened)
         return -1;
@@ -438,12 +438,12 @@ int LODFile::read(void* dest, int numBytes)
     bool compressed = indexEntry.csize != 0;
     if (compressed) {
         if (dataBuffer == NULL) {
-            dataBuffer = new unsigned char[indexEntry.size];
+            dataBuffer = new u8[indexEntry.size];
             dataBufferSize = indexEntry.size;
             dataPos = 0;
-            unsigned char* packed = new unsigned char[indexEntry.csize];
+            u8* packed = new u8[indexEntry.csize];
             fread(packed, 1, indexEntry.csize, fileptr);
-            unsigned long bytesRead = dataBufferSize;
+            uLongf bytesRead = dataBufferSize;
             uncompress(dataBuffer, &bytesRead, packed, indexEntry.csize);
             delete[] packed;
         }

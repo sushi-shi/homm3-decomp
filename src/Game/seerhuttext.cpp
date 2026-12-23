@@ -28,11 +28,11 @@ std::vector<std::string> g_seerHutNames;
 // In each group the rows are proposal, progress, completion,
 // description and quest log, in that order.
 void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
-                           type_quest_text_set* column, int col)
+                           type_quest_text_set* column, i32 col)
 {
     column->m_emptyText = sheet->GetRow(1)[col];
 
-    for (int q = 1; q < kNumQuestTypes; ++q) {
+    for (i32 q = 1; q < kNumQuestTypes; ++q) {
         column->m_quest[q].m_proposalFormat =
             sheet->GetRow(kNumQuestTextRows * q - 3)[col];
         column->m_quest[q].m_progressFormat =
@@ -63,7 +63,7 @@ bool InitializeSeerHutText()
     if (sheet->GetNumberOfRows() < 60)
         return false;
 
-    int i;
+    i32 i;
     for (i = 0; i < kNumQuestTextVariants; i++) {
         loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[i],
                               i + kSeersHutTextColumn);

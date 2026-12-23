@@ -4,6 +4,7 @@
 #include <set>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "army.h"
 #include "armygrp.h"
 #include "basemgr.h"
@@ -35,50 +36,50 @@ struct type_artifact;
 struct SBolt {
 public:
     // AddBolt clamps both endpoints to the 800 by 556 combat area.
-    int m_sourceX;
-    int m_sourceY;
-    int m_destX;
-    int m_destY;
-    int m_splitFrequency;
+    i32 m_sourceX;
+    i32 m_sourceY;
+    i32 m_destX;
+    i32 m_destY;
+    i32 m_splitFrequency;
     // Interpolate the thickness over the length of the bolt.
-    int m_thickness;
-    int m_color;
-    int m_field1c;
-    int m_segmentLength;
+    i32 m_thickness;
+    i32 m_color;
+    i32 m_field1c;
+    i32 m_segmentLength;
     // Fractional drawing position.
     float m_x;
     float m_y;
     // DrawBolt truncates the position to whole pixels.
-    int m_pixelX;
-    int m_pixelY;
+    i32 m_pixelX;
+    i32 m_pixelY;
     // Most bolts use the larger component of the displacement. Spectrum
     // bolts use the horizontal axis when starting on a vertical edge.
-    int m_shallow;
+    i32 m_shallow;
     float m_angle;
     // The distorted angle used for forks.
     float m_distortedAngle;
     // A completed branch no longer turns or splits.
-    int m_atDestination;
+    i32 m_atDestination;
     // Within 15 pixels the bolt stops turning and continues straight.
-    int m_nearDestination;
+    i32 m_nearDestination;
     // Finish within two pixels or when the Manhattan distance rises by
     // more than one pixel above the closest approach.
-    int m_closestDistance;
+    i32 m_closestDistance;
     // Inclusive pixel offsets across the width of the line.
-    int m_spanFirst;
-    int m_spanLast;
+    i32 m_spanFirst;
+    i32 m_spanLast;
     // The most recent fork becomes the origin for the next split test.
-    int m_startX;
-    int m_startY;
-    int m_startThickness;
-    int m_endThickness;
+    i32 m_startX;
+    i32 m_startY;
+    i32 m_startThickness;
+    i32 m_endThickness;
     // Straight-line distance between the clamped endpoints.
-    int m_totalLength;
-    int m_angleDistortMin;
-    int m_angleDistortMax;
+    i32 m_totalLength;
+    i32 m_angleDistortMin;
+    i32 m_angleDistortMax;
     // 0 at the source, 1 at the destination.
     float m_progress;
-    int m_distortAlways;
+    i32 m_distortAlways;
 };
 
 // DrawBolt interprets these values as color sequences. All other
@@ -114,11 +115,11 @@ enum ECombatGrid {
 };
 
 // Each level of Tactics advantage widens the starting area by two columns.
-const int TACTICS_COLUMNS_PER_LEVEL = 2;
+const i32 TACTICS_COLUMNS_PER_LEVEL = 2;
 
 // When planning beyond this turn, search up to this cost instead of
 // stopping at the stack's speed.
-const int COMBAT_PATH_SEARCH_LIMIT = 127;
+const i32 COMBAT_PATH_SEARCH_LIMIT = 127;
 
 // Setting lastCommand outside the cursor range forces the next mouse
 // move to refresh the combat message, even on the same command.
@@ -290,13 +291,13 @@ public:
     // Obstacle placement checks the terrain and special terrain masks
     // separately.
     struct TObstacleInfo {
-        unsigned short m_terrainMask;
-        unsigned short m_specialTerrainMask;
-        unsigned char height;
-        unsigned char width;
-        unsigned char numSquares;
+        u16 m_terrainMask;
+        u16 m_specialTerrainMask;
+        u8 height;
+        u8 width;
+        u8 numSquares;
         bool underlay;
-        signed char sOffsets[8];
+        i8 sOffsets[8];
         const char* FileName;
     };
 
@@ -306,18 +307,18 @@ public:
         // RemoveObstacle releases the sprite with Dispose.
         CSprite* sprite;
         const TObstacleInfo* info;
-        unsigned char grid_index;
+        u8 grid_index;
         // The owner always sees the obstacle. Revealing it makes it
         // visible to both sides.
-        signed char owner;
-        unsigned char is_visible;
+        i8 owner;
+        u8 is_visible;
 
-        bool IsVisible(int side) const
+        bool IsVisible(i32 side) const
         {
             return side == owner || is_visible;
         }
-        int damage;
-        int duration;
+        i32 damage;
+        i32 duration;
         TSpellEffectID dispel_effect;
     };
     typedef std::vector<TObstacle> TObstacleVector;
@@ -325,15 +326,15 @@ public:
     static const SLimitData CombatAreaLimits;
     static const SLimitData CombatAreaLimits_Visible;
     // One entry per row, specified in combat-cell coordinates.
-    static const unsigned char moatCell[];
-    static const unsigned char moat2Cell[];
-    static const unsigned char wallCell[];
+    static const u8 moatCell[];
+    static const u8 moat2Cell[];
+    static const u8 wallCell[];
 
-    static const unsigned char leftCell[];
+    static const u8 leftCell[];
     static const float CombatSpeedMod[COMBAT_SPEED_COUNT];
 
-    bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y);
-    bool ScrollTo(int x, int y, int width, int height, bool draw,
+    bool ScrollTo(i32 x, i32 y, bool draw, bool doscroll_x, bool doscroll_y);
+    bool ScrollTo(i32 x, i32 y, i32 width, i32 height, bool draw,
                   bool doscroll_x, bool doscroll_y);
     static const SLimitData GridAreaLimits;
     static const SLimitData DrawbridgeLimits;
@@ -353,9 +354,9 @@ private:
     // Combat hero animation and spell origin for each town and sex.
     struct SCmbtHero {
         const char* SpriteName;
-        int castX;
-        int castY;
-        int castFrame;
+        i32 castX;
+        i32 castY;
+        i32 castFrame;
     };
     static const SCmbtHero sCmbtHero[][2];
     static const TObstacleInfo ObstacleInfo[];
@@ -365,11 +366,11 @@ private:
     // Each large obstacle has one background image and up to 25
     // blocked squares. PlaceLargeObstacle and DrawBackground share the row.
     struct SElevationOverlay {
-        unsigned short terrainMask;
-        unsigned short m_specialTerrainMask;
-        int x;
-        int y;
-        short blockedSquares[25];
+        u16 terrainMask;
+        u16 m_specialTerrainMask;
+        i32 x;
+        i32 y;
+        i16 blockedSquares[25];
         const char* FileName;
     };
     static const SElevationOverlay sElevationOverlay[];
@@ -378,12 +379,12 @@ public:
     // The wall table supplies coordinates and images. The loader
     // fills in the name and hit points.
     struct TWallTraits {
-        short x;
-        short y;
-        short hex;
+        i16 x;
+        i16 y;
+        i16 hex;
         const char* filenames[MAX_WALL_LEVELS];
         const char* name;
-        short hitpoints;
+        i16 hitpoints;
     };
 
 private:
@@ -393,13 +394,13 @@ public:
     // Each attackable section supplies an aim point and an optional
     // blocked row. The main building has no blocked row.
     struct TWallTarget {
-        short target_hex;
-        short blocked_row;
-        short hit_x;
-        short hit_y;
+        i16 target_hex;
+        i16 blocked_row;
+        i16 hit_x;
+        i16 hit_y;
         TWallSection wall;
 
-        int get_blocked_hex() const
+        i32 get_blocked_hex() const
         {
             return blocked_row != -1 ? wallCell[blocked_row] : INVALID_HEX_INDEX;
         }
@@ -411,12 +412,12 @@ public:
         TCreatureType type;
         t_resource_ptr<CSprite> Sprite;
         t_resource_ptr<CSprite> Missile;
-        int X;
-        int Y;
+        i32 X;
+        i32 Y;
         EFacing Facing;
-        int Sequence;
-        int Frame;
-        int m_armySlot;
+        i32 Sequence;
+        i32 Frame;
+        i32 m_armySlot;
     };
     enum TArcherID {
         eArcherMainBuilding = 0,
@@ -432,12 +433,12 @@ public:
     };
     struct TArcherTraits {
         TCreatureType CreatureType;
-        int MainBuildingX;
-        int MainBuildingY;
-        int LowerTowerX;
-        int LowerTowerY;
-        int UpperTowerX;
-        int UpperTowerY;
+        i32 MainBuildingX;
+        i32 MainBuildingY;
+        i32 LowerTowerX;
+        i32 LowerTowerY;
+        i32 UpperTowerX;
+        i32 UpperTowerY;
         const char* MissileName;
     };
     // Open pauses the network handler until Close.
@@ -446,21 +447,21 @@ public:
     // extra value is the destination hex and the grid index is the
     // victim's hex. A spell uses the extra value for its ID and both
     // grid indices for targets.
-    int giNextAction;
-    int giNextActionExtra;
-    int giNextActionGridIndex;
-    int giNextActionGridIndex2;
+    i32 giNextAction;
+    i32 giNextActionExtra;
+    i32 giNextActionGridIndex;
+    i32 giNextActionGridIndex2;
     // Grid updates compare old and new shading to repaint changed cells.
-    unsigned char iLastDrawGridShade[COMBAT_GRID_CELLS];
-    unsigned char iCurDrawGridShade[COMBAT_GRID_CELLS];
+    u8 iLastDrawGridShade[COMBAT_GRID_CELLS];
+    u8 iCurDrawGridShade[COMBAT_GRID_CELLS];
     hexcell cell[COMBAT_GRID_CELLS];
     // PlaceAllObstacles uses the base terrain unless special terrain applies.
-    int combatTerrain;
-    int combatFringe;
-    int iCombatCycleType;
-    int iElevationOverlay;
+    i32 combatTerrain;
+    i32 combatFringe;
+    i32 iCombatCycleType;
+    i32 iElevationOverlay;
     // RaiseDoor and LowerDoor step through the TDoorStatus values.
-    int iDoorStatus;
+    i32 iDoorStatus;
     bool bMoatOn;
     // A wide moat has a second row of cells outside the first.
     bool moatIsWide;
@@ -469,7 +470,7 @@ public:
     Bitmap16Bit* SaveScreenPostGrid;
     Bitmap16Bit* combatMouseBackground;
     // CombatSystemOptions clears this flag after the modal dialog closes.
-    int bBackgroundDrawn;
+    i32 bBackgroundDrawn;
     // Adventure-map cell beneath the battlefield.
     NewmapCell* EventCell;
     // DetermineCombatTerrain selects the magic terrain and records
@@ -483,22 +484,22 @@ public:
     // The defending town determines the fortifications.
     town* combatTown;
     hero* Heroes[NUM_SIDES];
-    int iSideSpellPower[NUM_SIDES];
+    i32 iSideSpellPower[NUM_SIDES];
     // Queue the heroes' defeat and victory reactions. Each can play
     // once per round for each side.
-    unsigned char PlayDoh[NUM_SIDES];
-    unsigned char PlayYeah[NUM_SIDES];
-    unsigned char DohPlayedThisRound[NUM_SIDES];
-    unsigned char YeahPlayedThisRound[NUM_SIDES];
+    u8 PlayDoh[NUM_SIDES];
+    u8 PlayYeah[NUM_SIDES];
+    u8 DohPlayedThisRound[NUM_SIDES];
+    u8 YeahPlayedThisRound[NUM_SIDES];
     // Hero and flag animation. ResetCycleTimers stamps both heroes
     // with a single clock reading.
-    int cmbtHeroFrameType[NUM_SIDES];
-    int cmbtHeroFrameIndex[NUM_SIDES];
-    int cmbtHeroDataSet[NUM_SIDES];
-    unsigned long cmbtHeroLastFidgetTime[NUM_SIDES];
+    i32 cmbtHeroFrameType[NUM_SIDES];
+    i32 cmbtHeroFrameIndex[NUM_SIDES];
+    i32 cmbtHeroDataSet[NUM_SIDES];
+    u32 cmbtHeroLastFidgetTime[NUM_SIDES];
     CSprite* cmbtHero[NUM_SIDES];
     CSprite* cmbtHeroFlag[NUM_SIDES];
-    int cmbtHeroFlagFrame[NUM_SIDES];
+    i32 cmbtHeroFlagFrame[NUM_SIDES];
     SLimitData sCmbtHeroLimitData[NUM_SIDES];
     SLimitData sCmbtHeroFlagLimitData[NUM_SIDES];
     // Spells observed by each side for Eagle Eye.
@@ -506,91 +507,91 @@ public:
     // Mark affected stacks for mass spells and Chain Lightning.
     bool ArmyEffected[NUM_SIDES][MAX_COMBAT_ARMIES];
     // SetupCombat records human and local control separately.
-    unsigned char IsHuman[NUM_SIDES];
-    unsigned char IsLocalHuman[NUM_SIDES];
+    u8 IsHuman[NUM_SIDES];
+    u8 IsLocalHuman[NUM_SIDES];
     // A side without an adventure-map player uses -1.
-    int iPlayer[NUM_SIDES];
+    i32 iPlayer[NUM_SIDES];
     // Resolve Angelic Alliance and Armor of the Damned once per side.
-    unsigned char m_artifactCastPending[NUM_SIDES];
+    u8 m_artifactCastPending[NUM_SIDES];
     // SetupCombat checks for Angelic Alliance before calculating morale.
     bool m_hasAngelicAlliance[NUM_SIDES];
     // A hero can cast once per round unless DebugNoSpellLimit is set.
-    int bSpellsCast[NUM_SIDES];
-    int numArmies[NUM_SIDES];
+    i32 bSpellsCast[NUM_SIDES];
+    i32 numArmies[NUM_SIDES];
     // The adventure-map armies receive the surviving troops.
     armyGroup* ArmyGroups[NUM_SIDES];
     army Armies[NUM_SIDES][MAX_COMBAT_ARMIES + 1];
     // A stack lets its side see concealed traps on this terrain.
-    unsigned char OnNativeTerrain[NUM_SIDES];
+    u8 OnNativeTerrain[NUM_SIDES];
     // ResetRound increments the counter. Enchanters on this side
     // can cast again after three rounds.
-    int m_turnSinceLastEnchanter[NUM_SIDES];
+    i32 m_turnSinceLastEnchanter[NUM_SIDES];
     // The first elemental summoned locks this side to the same type.
     TCreatureType SummonedElemental[NUM_SIDES];
     // A dropped player also counts as having retreated.
-    unsigned char SideRetreated[NUM_SIDES];
-    unsigned char SideSurrendered[NUM_SIDES];
+    u8 SideRetreated[NUM_SIDES];
+    u8 SideSurrendered[NUM_SIDES];
     // The local machine can issue commands for this battle.
-    int gbThisNetHasControl;
+    i32 gbThisNetHasControl;
     // Owner and slot of the acting stack.
     ECombatSide currArmyGroup;
-    int currArmyIndex;
+    i32 currArmyIndex;
     // Hypnotize changes control without changing the owner.
     ECombatSide currControl;
     // Enable the automatic combat and war-machine preferences.
-    int autoCombatOn;
+    i32 autoCombatOn;
     // The selected stack wears an outline except while moving.
     army* m_selectorArmy;
     // TurnOffHighlighter clears this separate highlight.
     bool highlighterOn;
-    int highlighterIndex;
-    int lastCellIndex;
-    int lastMoveToIndex;
-    int lastCommand;
-    int combatCommand;
-    unsigned char CastleAttackDone;
+    i32 highlighterIndex;
+    i32 lastCellIndex;
+    i32 lastMoveToIndex;
+    i32 lastCommand;
+    i32 combatCommand;
+    u8 CastleAttackDone;
     // LoadSpellEffect caches the sprite. PowEffect advances the frame.
     CSprite* gCurLoadedSpellIcon;
-    int gCurLoadedSpellEffect;
-    int gCurSpellEffectFrame;
+    i32 gCurLoadedSpellEffect;
+    i32 gCurSpellEffectFrame;
     TFortificationLevel fortificationLevel;
-    int bBattleOver;
+    i32 bBattleOver;
     TCombatWindow* mainWindow;
-    int bCombatShowIt;
+    i32 bCombatShowIt;
     iconWidget* iconWidgetWL[25];
     textWidget* textWidgetWL[25];
     // SetCombatDirections records a cursor frame and a target hex
     // for each approach angle.
     type_combat_cursor attack_cursor[COMBAT_ATTACK_ANGLE_COUNT];
-    long attack_hex[COMBAT_ATTACK_ANGLE_COUNT];
+    i32 attack_hex[COMBAT_ATTACK_ANGLE_COUNT];
     // Update the pointer only when its frame changes.
     type_combat_cursor last_attack_cursor;
-    int iTtlCombatDirections;
-    int iBackgroundFrame;
+    i32 iTtlCombatDirections;
+    i32 iBackgroundFrame;
     // A dead stack that leaves no corpse disappears in two passes.
     // MakeCreaturesVanish first marks the effect and then clears the hex.
     // Each side has twenty flag slots despite the spare entry in Armies.
-    unsigned char bCreatureVanish[NUM_SIDES][MAX_COMBAT_ARMIES];
+    u8 bCreatureVanish[NUM_SIDES][MAX_COMBAT_ARMIES];
     bool bSomeCreaturesVanish;
     // Borrowed from the background-name tables.
     const char* cBkgName;
     // Six neighbors per cell. A missing neighbor has index -1.
     struct adjacency_array {
-        short operator[](ECombatDirection direction) const { return adjacent[direction]; }
-        short& operator[](ECombatDirection direction) { return adjacent[direction]; }
+        i16 operator[](ECombatDirection direction) const { return adjacent[direction]; }
+        i16& operator[](ECombatDirection direction) { return adjacent[direction]; }
     private:
-        short adjacent[COMBAT_DIRECTION_COUNT];
+        i16 adjacent[COMBAT_DIRECTION_COUNT];
     };
     adjacency_array gAdjacentIndex[COMBAT_GRID_CELLS];
     bool SaveBiggestExtent;
-    int LimitToExtent;
-    int ComputeExtentOnly;
+    i32 LimitToExtent;
+    i32 ComputeExtentOnly;
     SLimitData Extent;
     // InitNonVisualVars sets 3 before CheckWin resolves the outcome.
-    int winner;
+    i32 winner;
     // If the raised troops cannot join, retry with their upgraded type
     // at two thirds of the count, rounded up.
-    int SkeletonsCreated;
+    i32 SkeletonsCreated;
     TCreatureType skeleton_type;
     // CmNumWin.pcx frames the troop count.
     Bitmap816* NumberWindow;
@@ -598,10 +599,10 @@ public:
     TObstacleVector Obstacles;
     // During placement the movement search uses a speed limit of 99.
     bool InPlacementPhase;
-    long turn_number;
+    i32 turn_number;
     // Attacker's Tactics level minus defender's. The sign determines
     // which side places its stacks.
-    int BattleTacticsAdvantage;
+    i32 BattleTacticsAdvantage;
     bool DebugNoSpellLimit;
     bool DebugShowHiddenObjects;
     bool DebugShowBlockedHexes;
@@ -616,14 +617,14 @@ private:
     bool in_second_phase;
 
     // Defending hero's skills and mana before applying town bonuses.
-    int OriginalAttackSkill;
-    int OriginalDefenseSkill;
-    int OriginalPowerSkill;
-    int original_mana;
+    i32 OriginalAttackSkill;
+    i32 OriginalDefenseSkill;
+    i32 OriginalPowerSkill;
+    i32 original_mana;
     // DamageWall changes the selected image as each section takes damage.
     Bitmap816* wallImages[kNumWallSections][MAX_WALL_LEVELS];
-    int wallLevel[kNumWallSections];
-    int wall_frame[kNumWallSections];
+    i32 wallLevel[kNumWallSections];
+    i32 wall_frame[kNumWallSections];
 
     // GetBackgroundName checks nearby trees at this map coordinate.
     type_point map_point;
@@ -631,12 +632,12 @@ private:
     // The hex outline and fill images, ccellgrd.pcx and ccellshd.pcx.
     Bitmap816* CombatCellGrid;
     Bitmap816* CombatCellShaded;
-    int ObstacleAnimationFrame;
+    i32 ObstacleAnimationFrame;
     // Marked objects contribute to the next partial repaint.
-    unsigned char bCreatureEffect[NUM_SIDES][MAX_COMBAT_ARMIES];
-    unsigned char bHeroEffect[NUM_SIDES];
-    unsigned char bFlagEffect[NUM_SIDES];
-    unsigned char bArcherEffect[kNumArchers];
+    u8 bCreatureEffect[NUM_SIDES][MAX_COMBAT_ARMIES];
+    u8 bHeroEffect[NUM_SIDES];
+    u8 bFlagEffect[NUM_SIDES];
+    u8 bArcherEffect[kNumArchers];
 
     // SetupCombat enables automatic retreat. Command processing can
     // disable it during the battle.
@@ -644,32 +645,32 @@ private:
     bool any_action_taken;
 
 public:
-    unsigned char m_obstacleAttackVisited[COMBAT_GRID_CELLS];
+    u8 m_obstacleAttackVisited[COMBAT_GRID_CELLS];
 
     combatManager();
     bool IsWinner(ECombatSide this_side) const;
     bool CombatIsOver() const;
     void ResetHitByCreature();
-    void SetCombatViewArmy(int iNewCombatViewArmy);
-    void GetHexXY(int hex, int& x, int& y);
-    int ValidAttackHex(int hex);
-    void HighlightHex(int hex);
-    void HighlightHex(int x, int y);
-    static TWallTargetId GetTargetWallIndex(int grid_index);
-    void DamageWall(TWallTargetId target_wall, int damage);
-    int GetGridIndex(int x, int y) const;
-    static bool InCastle(int index);
-    static bool LeftOfMoat(int index);
+    void SetCombatViewArmy(i32 iNewCombatViewArmy);
+    void GetHexXY(i32 hex, i32& x, i32& y);
+    i32 ValidAttackHex(i32 hex);
+    void HighlightHex(i32 hex);
+    void HighlightHex(i32 x, i32 y);
+    static TWallTargetId GetTargetWallIndex(i32 grid_index);
+    void DamageWall(TWallTargetId target_wall, i32 damage);
+    i32 GetGridIndex(i32 x, i32 y) const;
+    static bool InCastle(i32 index);
+    static bool LeftOfMoat(i32 index);
     // A wall hit takes effect partway through the explosion.
     enum { WALL_EXPLOSION_HIT_FRAME = 0x5 };
-    bool enemy_is_adjacent(const army* current_army, int grid_index,
+    bool enemy_is_adjacent(const army* current_army, i32 grid_index,
                          const army* excluded) const;
-    bool is_adjacent(int first, int second) const;
-    void ViewArmy(army* thisArmy, int isQuickView);
+    bool is_adjacent(i32 first, i32 second) const;
+    void ViewArmy(army* thisArmy, i32 isQuickView);
     void RemoveArmyFromGrid(const army& a);
-    void PlaceArmyInGrid(const army& a, int hex);
+    void PlaceArmyInGrid(const army& a, i32 hex);
     void InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell);
-    bool place_obstacle(int obstacle_id);
+    bool place_obstacle(i32 obstacle_id);
 
 protected:
     // army::simple_move seeds the set of visited obstacles with the
@@ -683,18 +684,18 @@ public:
     void Close();
     void InitializeArchers();
     void UpdateArmyLuckAndMorale();
-    void DoVictory(int winningGroup);
-    void LootDeadHero(int side,
+    void DoVictory(i32 winningGroup);
+    void LootDeadHero(i32 side,
                       std::vector<type_artifact>& looted_artifacts);
-    void CalculateGainedExperience(int side, int* experience_gained);
+    void CalculateGainedExperience(i32 side, i32* experience_gained);
 private:
-    bool check_fire_wall(long hex, army* current_army, bool is_walking);
-    bool check_landmine(long hex, army* current_army, bool is_walking);
+    bool check_fire_wall(i32 hex, army* current_army, bool is_walking);
+    bool check_landmine(i32 hex, army* current_army, bool is_walking);
 public:
-    bool should_lower_door(army* this_army, long hex) const;
-    int CheckApplyBadMorale(ECombatSide group, int index);
-    void CheckApplyGoodMorale(ECombatSide group, int index);
-    int ExperienceValueOfStack(int whichGroup);
+    bool should_lower_door(army* this_army, i32 hex) const;
+    i32 CheckApplyBadMorale(ECombatSide group, i32 index);
+    void CheckApplyGoodMorale(ECombatSide group, i32 index);
+    i32 ExperienceValueOfStack(i32 whichGroup);
     void MakeCreaturesVanish();
     bool IsQuickCombat() const;
 
@@ -702,34 +703,34 @@ private:
     void FreeArmies();
 
 public:
-    void SpellEffect(int effect, int hex, int iDelay,
+    void SpellEffect(i32 effect, i32 hex, i32 iDelay,
                      bool leave_last_frame);
-    void SpellEffect(int effect, army* target_army, int iDelay,
+    void SpellEffect(i32 effect, army* target_army, i32 iDelay,
                      bool bDoWince);
-    void MassSpellEffect(int, army*, int, bool);
-    void MarkCreatureEffect(int group, int index);
+    void MassSpellEffect(i32, army*, i32, bool);
+    void MarkCreatureEffect(i32 group, i32 index);
     void RaiseDoor();
     void TestRaiseDoor();
     void LowerDoor();
-    void ShootMissile(int startX, int startY, int destX, int destY,
+    void ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
                       const float* angles, const CSprite* missile);
-    void ShootAnimatedMissile(int startX, int startY, int destX, int destY,
-                              int nsprites, const float* angles,
+    void ShootAnimatedMissile(i32 startX, i32 startY, i32 destX, i32 destY,
+                              i32 nsprites, const float* angles,
                               const char* const* file_names);
-    void ShootBallisticMissile(int startX, int startY, int destX, int destY,
+    void ShootBallisticMissile(i32 startX, i32 startY, i32 destX, i32 destY,
                                const CSprite* missile);
     bool ShotIsNotOptimal(const army* attacker,
                                    const army* defender) const;
-    bool ShotIsThroughWall(const army* shooter, int sourceIndex, int destIndex) const;
-    bool InLineOfSight(int sourceIndex, int destIndex) const;
-    static void GetMissileStartingPosition(TCreatureType army_type, int x, int y, EFacing facing,
-                                          int dest_x, int dest_y,
-                                          const CSprite* missile, int* start_x,
-                                          int* start_y, int* army_dir,
-                                          int* missile_frame);
-    bool HexIsBlocked(int index) const;
+    bool ShotIsThroughWall(const army* shooter, i32 sourceIndex, i32 destIndex) const;
+    bool InLineOfSight(i32 sourceIndex, i32 destIndex) const;
+    static void GetMissileStartingPosition(TCreatureType army_type, i32 x, i32 y, EFacing facing,
+                                          i32 dest_x, i32 dest_y,
+                                          const CSprite* missile, i32* start_x,
+                                          i32* start_y, i32* army_dir,
+                                          i32* missile_frame);
+    bool HexIsBlocked(i32 index) const;
     bool is_affected(const army*) const;
-    bool IsInMoat(int hex, int* index);
+    bool IsInMoat(i32 hex, i32* index);
 
 private:
     void LoadIcons();
@@ -738,86 +739,86 @@ private:
 
 private:
     // Walking stacks stop the footstep sound when the moat hits them.
-    bool check_moat_damage(long hex, army* stack, bool isWalking);
+    bool check_moat_damage(i32 hex, army* stack, bool isWalking);
 
 public:
-    int Open(int newPriority);
+    i32 Open(i32 newPriority);
     void InitNonVisualVars();
     void SetupAndLoadObstacles();
     void DetermineCombatTerrain();
     const char* GetBackgroundName();
     void GenerateMap();
     void CombatSystemOptions();
-    void PlaceObstacle(const TObstacle& obstacle, int id, int hex,
-                       unsigned attributes);
-    void RemoveObstacle(int index);
+    void PlaceObstacle(const TObstacle& obstacle, i32 id, i32 hex,
+                       u32 attributes);
+    void RemoveObstacle(i32 index);
     void PlaceAllObstacles();
 
 private:
     void SetupAdjacencyArray();
-    void UpdateArmyGroup(int whichSide);
+    void UpdateArmyGroup(i32 whichSide);
 
 public:
-    int PlaceLargeObstacle(unsigned terrain_mask,
-                           unsigned specialTerrainMask);
+    i32 PlaceLargeObstacle(u32 terrain_mask,
+                           u32 specialTerrainMask);
     static bool LoadWallTraitsTable();
-    void RaiseUndead(int side);
-    void LearnSpellFromEagleEye(int side);
+    void RaiseUndead(i32 side);
+    void LearnSpellFromEagleEye(i32 side);
     void ResetLimitCreature();
     void SetupGridForArmy(const army* thisArmy);
-    int UpdateGrid(int bPostGridIsClean, int bSetupGrid);
+    i32 UpdateGrid(i32 bPostGridIsClean, i32 bSetupGrid);
     void DrawBackground();
     void UpdateCombatArea();
-    bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
+    bool HandleCombatPlayerDrop(u32 dpid, message& msg);
     bool is_computer_action() const;
 
-    void UpdateMouseGrid(int iNewMouseGridIndex, const std::vector<long>& hexes,
+    void UpdateMouseGrid(i32 iNewMouseGridIndex, const std::vector<i32>& hexes,
                          bool forceUpdate);
-    void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
+    void UpdateMouseGrid(i32 iNewMouseGridIndex, i32 bAllowDuringAction);
     void UpdateCombatArea(const SLimitData& area);
-    void UpdateCombatArea(int x, int y, int width, int height);
+    void UpdateCombatArea(i32 x, i32 y, i32 width, i32 height);
     bool ScrollTo(SLimitData extent, bool draw,
                   bool doscroll_x, bool doscroll_y);
     // Normally refresh the background and show the frame immediately.
     void DrawFrame(bool update = true,
                    bool bLimitCreatureEffect = false,
-                   bool bLimitDraw = false, int iDelay = 0,
+                   bool bLimitDraw = false, i32 iDelay = 0,
                    bool bRefreshBackground = true,
                    bool bDoDelayTil = false);
-    int DrawArcher(const CSprite* sprite, int sequence, int frame,
-                   int x, int y, SLimitData* psLimitData,
+    i32 DrawArcher(const CSprite* sprite, i32 sequence, i32 frame,
+                   i32 x, i32 y, SLimitData* psLimitData,
                    bool isFlipped, bool colorRow);
 
-    static bool ValidHex(int iHex);
+    static bool ValidHex(i32 iHex);
     void do_animations();
     void CycleCombatScreen();
-    int DrawCreature(const CSprite* sprite, int sequence, int frame,
-                     int x, int y, struct SLimitData* psLimitData,
-                     int id, bool isFlipped, int iColor);
-    int DrawCreatureAlpha(const CSprite* sprite, int sequence, int frame,
-                          int x, int y, SLimitData* psLimitData,
-                          bool isFlipped, int iColor);
-    int DrawCombatHero(const CSprite* sprite, int sequence, int frame,
-                       int x, int y, SLimitData* psLimitData,
+    i32 DrawCreature(const CSprite* sprite, i32 sequence, i32 frame,
+                     i32 x, i32 y, struct SLimitData* psLimitData,
+                     i32 id, bool isFlipped, i32 iColor);
+    i32 DrawCreatureAlpha(const CSprite* sprite, i32 sequence, i32 frame,
+                          i32 x, i32 y, SLimitData* psLimitData,
+                          bool isFlipped, i32 iColor);
+    i32 DrawCombatHero(const CSprite* sprite, i32 sequence, i32 frame,
+                       i32 x, i32 y, SLimitData* psLimitData,
                        bool isFlipped);
-    int DrawSpriteObject(const CSprite* sprite, int frame, int x, int y,
+    i32 DrawSpriteObject(const CSprite* sprite, i32 frame, i32 x, i32 y,
                          bool isFlipped);
-    int DrawSpellEffect(const CSprite* sprite, int frame, int x, int y,
+    i32 DrawSpellEffect(const CSprite* sprite, i32 frame, i32 x, i32 y,
                         bool isFlipped, bool isAlpha);
-    int DrawWall(const Bitmap816* image, int x, int y, int w, int h,
-                 int dx, int dy);
-    int DrawObject(const Bitmap816* image, int x, int y);
-    int DrawObstacle(const hexcell& c);
-    int DrawMoatOverlay(int index);
-    void DrawOccupant(int index, int iDrawPriority, int bNumBoxOnly);
-    void DrawDeadOccupants(int index);
-    void DrawWallAt(int hex_index, int dx);
-    void DrawObstacleAt(int hex_index);
-    int DrawCreatureAndHeroSubwindows();
+    i32 DrawWall(const Bitmap816* image, i32 x, i32 y, i32 w, i32 h,
+                 i32 dx, i32 dy);
+    i32 DrawObject(const Bitmap816* image, i32 x, i32 y);
+    i32 DrawObstacle(const hexcell& c);
+    i32 DrawMoatOverlay(i32 index);
+    void DrawOccupant(i32 index, i32 iDrawPriority, i32 bNumBoxOnly);
+    void DrawDeadOccupants(i32 index);
+    void DrawWallAt(i32 hex_index, i32 dx);
+    void DrawObstacleAt(i32 hex_index);
+    i32 DrawCreatureAndHeroSubwindows();
 
 private:
-    void ComputeExtent(const CSprite* sprite, int sequence, int frame,
-                       int x, int y, SLimitData* psLimitData, int isFlipped,
+    void ComputeExtent(const CSprite* sprite, i32 sequence, i32 frame,
+                       i32 x, i32 y, SLimitData* psLimitData, i32 isFlipped,
                        bool SaveBiggestExtent);
 
 public:
@@ -829,98 +830,98 @@ public:
         SPELL_WALL_FIRST_ROW = 1,
         SPELL_WALL_SECOND_ROW = 2
     };
-    int GetSpellWallHex(int base_index, int row_offset, int side);
+    i32 GetSpellWallHex(i32 base_index, i32 row_offset, i32 side);
     void CheckChangeSelector();
-    void CheckChangeHighlighter(int current_index);
+    void CheckChangeHighlighter(i32 current_index);
     void TurnOffSelector(bool draw_it);
     void TurnOffHighlighter(bool draw_it);
-    void SetCombatGrid(int bCombatShowEntireGrid, int bCombatShowMouseHex, int iCombatGridLevel,
+    void SetCombatGrid(i32 bCombatShowEntireGrid, i32 bCombatShowMouseHex, i32 iCombatGridLevel,
                        bool draw_it_now);
     // The current tower fires at this slot in the attacking army.
-    void KeepAttack(int iTowerPos);
+    void KeepAttack(i32 iTowerPos);
     void chooseArrowTowerAction();
     // Both the arrow towers and the ballista use this target selector.
-    int ChooseBallistaTarget(ECombatSide target_group, int attack_skill,
-                             int average_damage);
+    i32 ChooseBallistaTarget(ECombatSide target_group, i32 attack_skill,
+                             i32 average_damage);
     void kill_side(ECombatSide side);
     void checkRebirth();
     bool can_cast_spells(ECombatSide side, bool hero_spell) const;
-    long compute_fire_shield_damage(long damage, const army* attacker,
-                                    const army* target,
-                                    long target_hits) const;
-    void damage_message(const char* attacker, long attacker_qty,
-                        long damage, const army* defender,
-                        long deaths);
+    i32 compute_fire_shield_damage(i32 damage, const army* attacker,
+                                   const army* target,
+                                   i32 target_hits) const;
+    void damage_message(const char* attacker, i32 attacker_qty,
+                        i32 damage, const army* defender,
+                        i32 deaths);
     void find_move_order(army_array* result);
-    long get_total_combat_value(ECombatSide side, long lowest_attack,
-                                long lowest_defense,
-                                bool include_cripples) const;
-    CSprite* LoadSpellEffect(int effect);
+    i32 get_total_combat_value(ECombatSide side, i32 lowest_attack,
+                               i32 lowest_defense,
+                               bool include_cripples) const;
+    CSprite* LoadSpellEffect(i32 effect);
 
 private:
     bool choose_to_run(const army* our_army,
-                                const long* enemy_attacks,
+                                const i32* enemy_attacks,
                                 const searchArray* search_array);
-    long get_attack_change(const army* current_army, const army* enemy,
-                           type_AI_combat_parameters& data);
-    void mark_firewalls(const army* current_army, long* enemy_attacks,
+    i32 get_attack_change(const army* current_army, const army* enemy,
+                          type_AI_combat_parameters& data);
+    void mark_firewalls(const army* current_army, i32* enemy_attacks,
                         type_AI_combat_parameters& estimate);
-    bool move_toward(const army* current_army, long target_hex,
-                              const long* enemy_attacks,
+    bool move_toward(const army* current_army, i32 target_hex,
+                              const i32* enemy_attacks,
                               bool consider_waiting);
-    void mark_moats(const army* currentArmy, long* enemyAttacks,
+    void mark_moats(const army* currentArmy, i32* enemyAttacks,
                     type_AI_combat_parameters& estimate);
 
 public:
-    bool choose_cyclops_action(long best_value, ECombatSide side,
+    bool choose_cyclops_action(i32 best_value, ECombatSide side,
                                         type_AI_combat_parameters& estimate);
 
 private:
     bool choose_creature_spell(const army* current_army,
-                                        long& best_value,
+                                        i32& best_value,
                                         type_AI_combat_parameters& estimate);
     bool choose_melee_target(const army* current_army,
                            bool teleport,
-                           long& action_value,
+                           i32& action_value,
                            type_AI_combat_parameters& estimate);
     bool choose_resurrect_action(
-        const army* current_army, long& best_value,
+        const army* current_army, i32& best_value,
         type_AI_combat_parameters& estimate);
-    long choose_shooter_target(const army* current_army,
-                               type_AI_combat_parameters& data,
-                               long& best_value) const;
+    i32 choose_shooter_target(const army* current_army,
+                              type_AI_combat_parameters& data,
+                              i32& best_value) const;
     bool choose_spell_action(const army* current_army,
-                                      long& best_value,
+                                      i32& best_value,
                                       type_AI_combat_parameters& estimate);
-    long get_area_effect(ECombatSide side, const army* our_army,
-                         long marked_enemies,
-                         const type_AI_combat_parameters& estimate) const;
-    void mark_enemy_attacks(const army* our_army, long* enemy_attacks,
-                            long& dangerous_enemies,
+    i32 get_area_effect(ECombatSide side, const army* our_army,
+                        i32 marked_enemies,
+                        const type_AI_combat_parameters& estimate) const;
+    void mark_enemy_attacks(const army* our_army, i32* enemy_attacks,
+                            i32& dangerous_enemies,
                             const type_AI_combat_parameters& estimate) const;
-    void mark_friendly_armies(const army* our_army, long* enemy_attacks,
-                              long marked_enemies,
+    void mark_friendly_armies(const army* our_army, i32* enemy_attacks,
+                              i32 marked_enemies,
                               const type_AI_combat_parameters& estimate) const;
     void mark_multiheaded_enemy(const army* our_army, const army* enemy,
-                                long* enemy_attacks, long limit_value,
+                                i32* enemy_attacks, i32 limit_value,
                                 searchArray* search_array,
                                 const type_AI_combat_parameters& estimate) const;
     // The Faerie Dragon chooses a spell in addition to the earlier
     // creature casting paths.
     bool choose_dragon_spell(
-        const army* currentArmy, long& bestValue,
+        const army* currentArmy, i32& bestValue,
         type_AI_combat_parameters& estimate);
 
 public:
     void berserk_attack(army* current_army, const army* target);
-    long choose_melee_action(const army* current_army, bool teleport,
-                             bool simulated, ECombatSide side);
+    i32 choose_melee_action(const army* current_army, bool teleport,
+                            bool simulated, ECombatSide side);
     bool failed_siege();
     void find_AI_targets(ECombatSide our_group, const army* current_army,
                          bool melee_only,
                          const type_AI_combat_parameters& data,
                          searchArray* search_array);
-    bool is_valid_teleport(const army* this_army, long new_hex);
+    bool is_valid_teleport(const army* this_army, i32 new_hex);
     void simulate_combat(ECombatSide our_group, bool checking_surrender);
     bool valid_wall_target(TWallTargetId wall);
     void DoCompAI(ECombatSide whichGroup);
@@ -928,11 +929,11 @@ public:
     bool AICheckRetreat();
     void ClearEffects();
     void CheckGetAIMove();
-    bool AbleToSummonElemental(SpellID spell, long side);
-    int GetNextChainLightningTarget(const army* lastTargetArmy,
-                                    int bUseSRandom);
-    int EffectSpellCreateCreature(int, int);
-    bool is_outside_placement_boundry(int group, int index);
+    bool AbleToSummonElemental(SpellID spell, i32 side);
+    i32 GetNextChainLightningTarget(const army* lastTargetArmy,
+                                    i32 bUseSRandom);
+    i32 EffectSpellCreateCreature(i32, i32);
+    bool is_outside_placement_boundry(i32 group, i32 index);
 
 private:
     bool automate_catapult();
@@ -940,8 +941,8 @@ private:
         const army* current_army, const searchArray* search_array,
         const type_AI_combat_parameters& estimate);
     bool choose_defense_hex(const army* current_army,
-                                     const army* client, long& best_hex,
-                                     long& open_hexes,
+                                     const army* client, i32& best_hex,
+                                     i32& open_hexes,
                                      const searchArray* search_array);
     void choose_shooter_action(const army* current_army,
                                bool simulated, ECombatSide side);
@@ -952,206 +953,207 @@ private:
         type_AI_combat_parameters& estimate);
     bool show_creature_spell_error(char* buffer,
                                    const army* current_army);
-    void show_eagle_eye(int winning_group, int dialog_timeout);
+    void show_eagle_eye(i32 winning_group, i32 dialog_timeout);
     void show_looted_artifacts(std::vector<type_artifact>& looted_artifacts,
-                               int dialog_timeout);
-    long simulate_actions(army_array& list, long i,
-                          ECombatSide our_group);
-    void simulate_melee_attack(army* current_army, long hex, army* target,
-                               long enemy_hex, ECombatSide our_group);
+                               i32 dialog_timeout);
+    i32 simulate_actions(army_array& list, i32 i,
+                         ECombatSide our_group);
+    void simulate_melee_attack(army* current_army, i32 hex, army* target,
+                               i32 enemy_hex, ECombatSide our_group);
     void simulate_melee_attack(army* current_army, army* target,
                                ECombatSide our_group);
 
 public:
     bool is_computer_action(const army* currentArmy) const;
     // Return true if the pointer changed.
-    bool CheckSetMouseDirection(int x, int y, int hex);
+    bool CheckSetMouseDirection(i32 x, i32 y, i32 hex);
     // A hover identifies the command that a click would execute.
-    int GetCommand(int newIndex);
-    void DoCommand(int command);
-    int RightClick(int newIndex);
+    i32 GetCommand(i32 newIndex);
+    void DoCommand(i32 command);
+    i32 RightClick(i32 newIndex);
     // The spell book returns eSpellNone on cancellation.
     SpellID ViewSpells() const;
     // Claim a free or expendable slot on one side.
-    army* AddArmy(ECombatSide iSide, TCreatureType iMonType, int iMonQty, int iGridIndex,
-                  int iSetAttributes, int bFizzleItIn);
-    void ViewCastleBallista(int bIsQuickInfo);
+    army* AddArmy(ECombatSide iSide, TCreatureType iMonType, i32 iMonQty, i32 iGridIndex,
+                  i32 iSetAttributes, i32 bFizzleItIn);
+    void ViewCastleBallista(i32 bIsQuickInfo);
     void markTowerForEffect(const army* tower);
     void demonic_resurrection(const army* caster, army* target);
     void remove_corpse(army* corpse);
-    void remove_corpse(hexcell& hex, long group, long index);
+    void remove_corpse(hexcell& hex, i32 group, i32 index);
     bool HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
-                             int casting_side,
+                             i32 casting_side,
                              bool first_target,
                              TSpellCasterType creature_spell);
     // HasValidSpellTarget tries ValidSpellTarget on each hex.
     bool ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
-                          int targetIndex, int casting_side,
+                          i32 targetIndex, i32 casting_side,
                           bool first_target,
                           TSpellCasterType creature_spell);
-    void Resurrect(army* target_army, long hit_points_resurrected,
+    void Resurrect(army* target_army, i32 hit_points_resurrected,
                    bool temporary);
     // The spell overload serves both Resurrection and Animate Dead.
-    void Resurrect(SpellID spell, int target_hex, int power,
+    void Resurrect(SpellID spell, i32 target_hex, i32 power,
                    TSkillMastery mastery, const hero* casting_hero);
-    int ComputeSpellDamage(SpellID id, int power, int spell_level,
+    i32 ComputeSpellDamage(SpellID id, i32 power, i32 spell_level,
                            const hero* casting_hero,
                            const hero* affected_hero,
                            const army* target_army,
                            bool print_result) const;
-    int ModifySpellDamage(int base_damage, int iSpellType,
+    i32 ModifySpellDamage(i32 base_damage, i32 iSpellType,
                           const hero* castingHero, const hero* affectedHero,
                           const army* targetArmy,
                           bool print_result) const;
-    int ModifySpellDamageForSpells(int damage, int iSpellType,
+    i32 ModifySpellDamageForSpells(i32 damage, i32 iSpellType,
                                    const army* targetArmy) const;
     void ComputeMaxExtent();
 
 private:
-    long get_surrender_cost();
+    i32 get_surrender_cost();
 
 public:
     // Each stack rolls separately. ArmyEffected records the successes.
     void SetMassSpellInfluence(const hero* casting_hero, SpellID spell,
-                               TSkillMastery level, int power,
-                               int casting_side,
+                               TSkillMastery level, i32 power,
+                               i32 casting_side,
                                TSpellCasterType creature_spell);
-    void AreaEffect(int targetCell, SpellID iSpellType, TSkillMastery mastery,
-                    int power);
-    void Armageddon(int level, int power);
-    void ChainLightning(int index, int level, int power);
-    void EffectSpellCure(int*, int, int, int);
-    void EffectSpellResurrect(int*, int, int);
-    void TurnToStone(army*, int, int);
-    void BloodLustEffect(army*, int);
-    void Earthquake(int level);
-    void VaporizeCreature(int, int);
-    void RippleCreature(int, int, int);
-    void CastMassSpell(int, int);
-    void MirrorImage(int targetIndex, int level);
+    void AreaEffect(i32 targetCell, SpellID iSpellType, TSkillMastery mastery,
+                    i32 power);
+    void Armageddon(i32 level, i32 power);
+    void ChainLightning(i32 index, i32 level, i32 power);
+    void EffectSpellCure(i32*, i32, i32, i32);
+    void EffectSpellResurrect(i32*, i32, i32);
+    void TurnToStone(army*, i32, i32);
+    void BloodLustEffect(army*, i32);
+    void Earthquake(i32 level);
+    void VaporizeCreature(i32, i32);
+    void RippleCreature(i32, i32, i32);
+    void CastMassSpell(i32, i32);
+    void MirrorImage(i32 targetIndex, i32 level);
     // The effect mask uses the same side and slot order as ArmyEffected.
-    void ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES], int spellEffect,
+    void ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES], i32 spellEffect,
                        bool bShowWince);
     void SummonElemental(SpellID spell, TCreatureType iMonType,
-                         int iSpellPower, int level);
+                         i32 iSpellPower, i32 level);
     void ResetBoltAngle(SBolt* psBolt);
-    void DrawBolt(SBolt* psBolt, int iDrawLength);
-    void AddBolt(SBolt* psBolt, int iSourceX, int iSourceY, int iDestX,
-                 int iDestY, int iSplitFrequency, int iStartThickness,
-                 int iEndThickness, int iColor, int iAngleDistortMin,
-                 int iAngleDistortMax, int iSegmentLength,
-                 int bDistortAlways);
+    void DrawBolt(SBolt* psBolt, i32 iDrawLength);
+    void AddBolt(SBolt* psBolt, i32 iSourceX, i32 iSourceY, i32 iDestX,
+                 i32 iDestY, i32 iSplitFrequency, i32 iStartThickness,
+                 i32 iEndThickness, i32 iColor, i32 iAngleDistortMin,
+                 i32 iAngleDistortMax, i32 iSegmentLength,
+                 i32 bDistortAlways);
     // The Enchanter fires a magical bolt.
-    void shoot_magic_arrow(int x, int y, const army* target);
+    void shoot_magic_arrow(i32 x, i32 y, const army* target);
 
-    void mark_area_effect(long target_hex, long radius,
+    void mark_area_effect(i32 target_hex, i32 radius,
                           bool include_center,
-                          std::vector<long>& result);
-    void SpellTargetMessage(int spellId, int targetIndex,
+                          std::vector<i32>& result);
+    void SpellTargetMessage(i32 spellId, i32 targetIndex,
                             bool first_target);
-    void DoBolt(int bHandleResets, int iSourceX, int iSourceY, int iDestX,
-                int iDestY, int iSplitFrequency, int iMaxSplitLength,
-                int iStartThickness, int iEndThickness, int iColor,
-                int iAngleDistortMin, int iAngleDistortMax,
-                int iSegmentLength, int iDrawsPerSegment,
-                int bDistortAlways, int iDelay,
-                int bFlashLighten);
-    void DoLuck(int iTargetGroup, int iTargetIndex);
+    void DoBolt(i32 bHandleResets, i32 iSourceX, i32 iSourceY, i32 iDestX,
+                i32 iDestY, i32 iSplitFrequency, i32 iMaxSplitLength,
+                i32 iStartThickness, i32 iEndThickness, i32 iColor,
+                i32 iAngleDistortMin, i32 iAngleDistortMax,
+                i32 iSegmentLength, i32 iDrawsPerSegment,
+                i32 bDistortAlways, i32 iDelay,
+                i32 bFlashLighten);
+    void DoLuck(i32 iTargetGroup, i32 iTargetIndex);
     void display_failure_reason(SpellID spell, const char* msg,
-                                long hex);
+                                i32 hex);
 
 private:
     std::string get_failure_reason(SpellID spell, const char* msg,
-                                   long hex);
+                                   i32 hex);
 
 public:
-    void mark_berserk_area_effect(long target_hex, TSkillMastery mastery,
-                                  std::vector<long>& result);
-    static long get_distance(tagPOINT start, tagPOINT stop);
-    static long get_distance(long start, long stop);
+    void mark_berserk_area_effect(i32 target_hex, TSkillMastery mastery,
+                                  std::vector<i32>& result);
+    static i32 get_distance(tagPOINT start, tagPOINT stop);
+    static i32 get_distance(i32 start, i32 stop);
     // The axial coordinate conversions use Win32 points.
-    static tagPOINT hex_to_point(long hex);
-    static long point_to_hex(tagPOINT point);
-    void mark_wall_area_effect(long target_hex, TSkillMastery mastery,
-                               std::vector<long>& result);
-    bool ValidSpellTargetArmy(SpellID spellId, int casting_side,
+    static tagPOINT hex_to_point(i32 hex);
+    static i32 point_to_hex(tagPOINT point);
+    void mark_wall_area_effect(i32 target_hex, TSkillMastery mastery,
+                               std::vector<i32>& result);
+    bool ValidSpellTargetArmy(SpellID spellId, i32 casting_side,
                               const army* targetArmy,
                               bool first_target,
                               TSpellCasterType creature_spell) const;
-    void CastSpell(SpellID spellId, int targetIndex,
-                   TSpellCasterType bIsMonsterSpell, int secondaryIndex,
-                   TSkillMastery monster_skill, long monster_power);
-    float SpellCastWorkChance(SpellID spellId, int casting_side,
+    void CastSpell(SpellID spellId, i32 targetIndex,
+                   TSpellCasterType bIsMonsterSpell, i32 secondaryIndex,
+                   TSkillMastery monster_skill, i32 monster_power);
+    // double: the original returns the chance near a Unicorn unrounded.
+    double SpellCastWorkChance(SpellID spellId, i32 casting_side,
                               const army* target_army,
                               bool redirected,
                               bool first_target,
                               TSpellCasterType creature_spell) const;
-    bool SpellCastWorks(SpellID spellId, int casting_side,
+    bool SpellCastWorks(SpellID spellId, i32 casting_side,
                         const army* target_army,
                         bool redirected,
                         TSpellCasterType creature_spell) const;
-    army* find_resurrection_target(int iArmyGroup, int targetIndex,
+    army* find_resurrection_target(i32 iArmyGroup, i32 targetIndex,
                                    TSpellCasterType creature_spell);
-    army* find_animate_dead_target(int iArmyGroup, int targetIndex);
+    army* find_animate_dead_target(i32 iArmyGroup, i32 targetIndex);
 
 private:
     // Resurrection, Animate Dead and the first Sacrifice target can
     // select a fallen stack.
-    army* find_spell_target(SpellID spell, long side, long hex,
+    army* find_spell_target(SpellID spell, i32 side, i32 hex,
                           bool first_target,
                           TSpellCasterType creature_spell);
 
 public:
-    static bool InCombatArea(int x, int y);
+    static bool InCombatArea(i32 x, i32 y);
 
     army* get_current_army();
 
     const army* get_current_army() const;
 
-    long get_wall_strength(TWallTargetId target) const;
-    void PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature);
-    void ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spellId,
+    i32 get_wall_strength(TWallTargetId target) const;
+    void PowEffect(TSpellEffectID spellEffect, i32 bResetLimitCreature);
+    void ShowSpellMessage(TSpellCasterType bIsMonsterSpell, i32 spellId,
                           army* targetArmy);
 
-    army* find_resurrection_target(SpellID spell, long group, long hex,
+    army* find_resurrection_target(SpellID spell, i32 group, i32 hex,
                                    TSpellCasterType creature_spell);
 
-    army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
-    void ShowSpellCastFailure(army* targetArmy, int spellId);
+    army* find_demonic_resurrection_target(i32 iArmyGroup, i32 targetIndex);
+    void ShowSpellCastFailure(army* targetArmy, i32 spellId);
 
-    static int GetHexIndex(int x, int y);
+    static i32 GetHexIndex(i32 x, i32 y);
 
-    bool RowIsOdd(int y) const;
+    bool RowIsOdd(i32 y) const;
 
-    hexcell& GetCell(int x, int y);
+    hexcell& GetCell(i32 x, i32 y);
 
-    TObstacle& GetObstacle(int index);
+    TObstacle& GetObstacle(i32 index);
 
-    static int GridY(int index);
+    static i32 GridY(i32 index);
 
-    static int GridX(int index);
+    static i32 GridX(i32 index);
 
-    static bool InInvisibleColumn(int index);
+    static bool InInvisibleColumn(i32 index);
 
     bool is_in_second_phase() const;
-    void mark_area_effect(SpellID spell, long target_hex,
+    void mark_area_effect(SpellID spell, i32 target_hex,
                           TSkillMastery mastery,
                           army_array& result);
-    void mark_area_effect(long target_hex, long radius,
+    void mark_area_effect(i32 target_hex, i32 radius,
                               bool include_center,
                               army_array& result);
-    void mark_berserk_area_effect(long target_hex,
+    void mark_berserk_area_effect(i32 target_hex,
                                   TSkillMastery mastery,
                                   army_array& result);
     void SetupCombat(type_point point, hero* leftHero,
-                     armyGroup* leftArmyGroup, long right_player,
+                     armyGroup* leftArmyGroup, i32 right_player,
                      town* rightTown, hero* rightHero,
-                     armyGroup* rightArmyGroup, int x, int y, int iSeed,
+                     armyGroup* rightArmyGroup, i32 x, i32 y, i32 iSeed,
                      bool is_surrounded);
     bool NextArmy(bool checking_for_bad_morale);
-    void SetNextArmy(ECombatSide group, int index);
+    void SetNextArmy(ECombatSide group, i32 index);
 
-    static float ComputeDamageModifier(int attack, int defense);
+    static float ComputeDamageModifier(i32 attack, i32 defense);
 
 private:
     void CombineGroups(armyGroup* src, armyGroup* dest);
@@ -1162,30 +1164,30 @@ private:
 public:
     bool check_fear(army* selected);
     bool moves_first(const army* incumbent, const army* candidate);
-    virtual int Main(message& msg);
-    int ProcessCombatMsg(message& msg);
-    int ProcessNextAction(message& msg, bool automaticTurn);
-    int ValidHexToStandOn(int) const;
-    void SetCombatDirections(int hex);
-    int DoSurrender();
-    int CheckWin(message* msg);
+    virtual i32 Main(message& msg);
+    i32 ProcessCombatMsg(message& msg);
+    i32 ProcessNextAction(message& msg, bool automaticTurn);
+    i32 ValidHexToStandOn(i32) const;
+    void SetCombatDirections(i32 hex);
+    i32 DoSurrender();
+    i32 CheckWin(message* msg);
     void DoLoseWindow();
     void end_placement();
     void ResetRound();
     void ClearWinLoseBottom(heroWindow*);
-    void ShowWinLoseArtifact(heroWindow*, int);
+    void ShowWinLoseArtifact(heroWindow*, i32);
     // Enable commands for the new active stack.
     void GetControl();
-    int GetPointer(int inCombatCommand, int iHexIndex);
+    i32 GetPointer(i32 inCombatCommand, i32 iHexIndex);
     void ResetMouse();
     void NoShowCombatLog(char*);
     void ResetCycleTimers();
     void ResetCyclingCreatures();
-    void CombatMessage(int command);
+    void CombatMessage(i32 command);
 
 private:
-    std::string get_tower_string(TWallSection wall, long archers,
-                                 long skill) const;
+    std::string get_tower_string(TWallSection wall, i32 archers,
+                                 i32 skill) const;
     void auto_resolve_combat();
     bool automate_first_aid_tent();
 
@@ -1197,12 +1199,12 @@ private:
     bool process_move_then_attack(message& msg);
 };
 
-inline bool combatManager::ValidHex(int iHex)
+inline bool combatManager::ValidHex(i32 iHex)
 {
     return iHex >= 0 && iHex < COMBAT_GRID_CELLS;
 }
 
-inline army* combatManager::find_resurrection_target(SpellID spell, long group, long hex,
+inline army* combatManager::find_resurrection_target(SpellID spell, i32 group, i32 hex,
                                TSpellCasterType creature_spell)
 {
     if (spell == eSpellAnimateDead)
@@ -1210,7 +1212,7 @@ inline army* combatManager::find_resurrection_target(SpellID spell, long group, 
     return find_resurrection_target(group, hex, creature_spell);
 }
 
-inline long combatManager::get_wall_strength(TWallTargetId target) const
+inline i32 combatManager::get_wall_strength(TWallTargetId target) const
 {
     return wallLevel[wallTargets[target].wall];
 }
@@ -1226,7 +1228,7 @@ inline const army* combatManager::get_current_army() const
 }
 
 // The combat controls occupy the strip below this area.
-inline bool combatManager::InCombatArea(int x, int y)
+inline bool combatManager::InCombatArea(i32 x, i32 y)
 {
     return x >= 0 && x < SCREEN_WIDTH && y >= 0 && y < COMBAT_AREA_HEIGHT;
 }
@@ -1236,36 +1238,36 @@ inline bool combatManager::is_in_second_phase() const
     return in_second_phase;
 }
 
-inline int combatManager::GetHexIndex(int x, int y)
+inline i32 combatManager::GetHexIndex(i32 x, i32 y)
 {
     return y * COMBAT_GRID_ROW_STRIDE + x;
 }
 
-inline bool combatManager::RowIsOdd(int y) const
+inline bool combatManager::RowIsOdd(i32 y) const
 {
     return (y & 1) != 0;
 }
 
-inline int combatManager::GridY(int index)
+inline i32 combatManager::GridY(i32 index)
 {
     return index / COMBAT_GRID_ROW_STRIDE;
 }
 
-inline int combatManager::GridX(int index)
+inline i32 combatManager::GridX(i32 index)
 {
     return index % COMBAT_GRID_ROW_STRIDE;
 }
 
 // Exclude the two margin columns of a valid row.
-inline bool combatManager::InInvisibleColumn(int index)
+inline bool combatManager::InInvisibleColumn(i32 index)
 {
     if (!ValidHex(index))
         return false;
-    int column = GridX(index);
+    i32 column = GridX(index);
     return column == 0 || column == COMBAT_GRID_LAST_COLUMN;
 }
 
-inline hexcell& combatManager::GetCell(int x, int y)
+inline hexcell& combatManager::GetCell(i32 x, i32 y)
 {
     return cell[GetHexIndex(x, y)];
 }
@@ -1274,12 +1276,12 @@ inline hexcell& combatManager::GetCell(int x, int y)
 //
 // The path, message and drawing code also index the obstacle vector
 // directly.
-inline combatManager::TObstacle& combatManager::GetObstacle(int index)
+inline combatManager::TObstacle& combatManager::GetObstacle(i32 index)
 {
     return Obstacles[cell[index].obstacleIndex];
 }
 
-inline void combatManager::MarkCreatureEffect(int group, int index)
+inline void combatManager::MarkCreatureEffect(i32 group, i32 index)
 {
     if (Armies[group][index].armyType == eCreatureArrowTower)
         markTowerForEffect(&Armies[group][index]);
@@ -1290,18 +1292,18 @@ inline void combatManager::MarkCreatureEffect(int group, int index)
 extern combatManager* gpCombatManager;
 
 // The AI and combat dialog use the same offered surrender price.
-extern long giSurrenderCost;
+extern i32 giSurrenderCost;
 // Set while the combat action runs. A win clears it before ResetMouse.
-extern int gbProcessingCombatAction;
+extern i32 gbProcessingCombatAction;
 
 // SetupCombat saves the incoming random seed.
-extern int giSeed;
+extern i32 giSeed;
 
 // Base damage per town type. The path search also uses this damage to
 // decide whether forcing a stack into the moat is worthwhile.
 //
 // SetupAndLoadObstacles reads the Tower entry.
-extern const int g_moatDamage[];
+extern const i32 g_moatDamage[];
 
 extern const char* g_moatAttackMessages[kNumTownTypes];
 

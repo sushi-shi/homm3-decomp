@@ -42,7 +42,7 @@ namespace {
 // A bonus a hero receives: the recipient combo.
 class TStartingHeroBonusDlg : public TStartingBonusTypeDlg {
 public:
-    TStartingHeroBonusDlg(TClient* pClient, bool bValid, const TCampaignScenarioMap* pMap, int player);
+    TStartingHeroBonusDlg(TClient* pClient, bool bValid, const TCampaignScenarioMap* pMap, i32 player);
 
     void setBonus(const TScenarioHeroBonus& bonus);
 
@@ -58,12 +58,12 @@ protected:
     // dialog reads its own fields (_m_spell, _m_stack, ...) directly and
     // this base's through the accessor. Reading _m_hero directly reorders
     // the hero load or store in five of the six factories.
-    int getHero() const { return _m_hero; }
+    i32 getHero() const { return _m_hero; }
 
 private:
     const TCampaignScenarioMap* _m_pMap;
-    int _m_player;
-    int _m_hero;
+    i32 _m_player;
+    i32 _m_hero;
     CComboBox _m_heroCombo;
 };
 
@@ -72,7 +72,7 @@ class TStartingBonusSpellDlg : public TStartingHeroBonusDlg {
 public:
     enum { IDD = IDD_STARTING_BONUS_SPELL };
 
-    TStartingBonusSpellDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player);
+    TStartingBonusSpellDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player);
 
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual std::auto_ptr<TScenarioStartingBonus> getBonus() const;
@@ -85,7 +85,7 @@ protected:
     virtual BOOL OnInitDialog();
 
 private:
-    int _m_spell;
+    i32 _m_spell;
     CComboBox _m_spellCombo;
 };
 
@@ -94,7 +94,7 @@ class TStartingBonusCreatureDlg : public TStartingHeroBonusDlg {
 public:
     enum { IDD = IDD_STARTING_BONUS_CREATURE };
 
-    TStartingBonusCreatureDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player);
+    TStartingBonusCreatureDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player);
 
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual std::auto_ptr<TScenarioStartingBonus> getBonus() const;
@@ -121,7 +121,7 @@ class TStartingBonusBuildingDlg : public TStartingBonusTypeDlg {
 public:
     enum { IDD = IDD_STARTING_BONUS_BUILDING };
 
-    TStartingBonusBuildingDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player);
+    TStartingBonusBuildingDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player);
 
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual bool isAvailable() const;
@@ -136,8 +136,8 @@ protected:
 
 private:
     const TCampaignScenarioMap* _m_pMap;
-    int _m_player;
-    int _m_building;
+    i32 _m_player;
+    i32 _m_building;
     CComboBox _m_buildingCombo;
 };
 
@@ -147,7 +147,7 @@ class TStartingBonusArtifactDlg : public TStartingHeroBonusDlg {
 public:
     enum { IDD = IDD_STARTING_BONUS_ARTIFACT };
 
-    TStartingBonusArtifactDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player, int campaignVersion);
+    TStartingBonusArtifactDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player, i32 campaignVersion);
 
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual std::auto_ptr<TScenarioStartingBonus> getBonus() const;
@@ -160,8 +160,8 @@ protected:
     virtual BOOL OnInitDialog();
 
 private:
-    int _m_campaignVersion;
-    int _m_artifact;
+    i32 _m_campaignVersion;
+    i32 _m_artifact;
     CComboBox _m_artifactCombo;
 };
 
@@ -170,7 +170,7 @@ class TStartingBonusSpellScrollDlg : public TStartingHeroBonusDlg {
 public:
     enum { IDD = IDD_STARTING_BONUS_SPELL };
 
-    TStartingBonusSpellScrollDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player);
+    TStartingBonusSpellScrollDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player);
 
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual std::auto_ptr<TScenarioStartingBonus> getBonus() const;
@@ -183,7 +183,7 @@ protected:
     virtual BOOL OnInitDialog();
 
 private:
-    int _m_spell;
+    i32 _m_spell;
     CComboBox _m_spellCombo;
 };
 
@@ -194,7 +194,7 @@ public:
     enum { IDD = IDD_STARTING_BONUS_PRIMARY_SKILL };
     enum { s_kMaxSkill = 99 };
 
-    TStartingBonusPrimarySkillDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player);
+    TStartingBonusPrimarySkillDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player);
 
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual std::auto_ptr<TScenarioStartingBonus> getBonus() const;
@@ -221,12 +221,12 @@ private:
         CSpinButtonCtrl m_spin;
     };
 
-    void _onChangeSkillEdit(unsigned int skill);
-    void _onKillFocusSkillEdit(unsigned int skill);
+    void _onChangeSkillEdit(u32 skill);
+    void _onKillFocusSkillEdit(u32 skill);
 
-    TArray<unsigned int, kNumPrimarySkills> _m_skills;
+    TArray<u32, kNumPrimarySkills> _m_skills;
     // The skills above 0.
-    unsigned int _m_numSkills;
+    u32 _m_numSkills;
     _TSkillControls _m_aSkillControls[kNumPrimarySkills];
     // Whether the edits are attached: their change notifications count.
     bool _m_bControls;
@@ -237,7 +237,7 @@ class TStartingBonusSecondarySkillDlg : public TStartingHeroBonusDlg {
 public:
     enum { IDD = IDD_STARTING_BONUS_SECONDARY_SKILL };
 
-    TStartingBonusSecondarySkillDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player);
+    TStartingBonusSecondarySkillDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player);
 
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual std::auto_ptr<TScenarioStartingBonus> getBonus() const;
@@ -250,8 +250,8 @@ protected:
     virtual BOOL OnInitDialog();
 
 private:
-    int _m_skill;
-    int _m_mastery;
+    i32 _m_skill;
+    i32 _m_mastery;
     CComboBox _m_skillCombo;
     CComboBox _m_masteryCombo;
 };
@@ -278,8 +278,8 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    int _m_resource;
-    int _m_amount;
+    i32 _m_resource;
+    i32 _m_amount;
     bool _m_bInitialized;
     CComboBox _m_resourceCombo;
     CEdit _m_amountEdit;
@@ -289,8 +289,8 @@ private:
 
 // The type dialogs, in TScenarioBonusType order.
 struct TEditStartingBonusDlg::_TTypeDlgs {
-    _TTypeDlgs(TStartingBonusTypeDlg::TClient* pClient, const TCampaignScenarioMap* pMap, int player,
-               int campaignVersion);
+    _TTypeDlgs(TStartingBonusTypeDlg::TClient* pClient, const TCampaignScenarioMap* pMap, i32 player,
+               i32 campaignVersion);
 
     TStartingBonusSpellDlg m_spellDlg;
     TStartingBonusCreatureDlg m_creatureDlg;
@@ -304,7 +304,7 @@ struct TEditStartingBonusDlg::_TTypeDlgs {
 };
 
 TStartingHeroBonusDlg::TStartingHeroBonusDlg(TClient* pClient, bool bValid, const TCampaignScenarioMap* pMap,
-                                             int player)
+                                             i32 player)
     : TStartingBonusTypeDlg(pClient, bValid), _m_pMap(pMap), _m_player(player)
 {
 }
@@ -323,9 +323,9 @@ BOOL TStartingHeroBonusDlg::OnInitDialog()
     const TCampaignScenarioMap::TPlayerInfo& info = _m_pMap->getPlayer(_m_player);
     if (info.getBGenerateHeroAtMainTown())
         _m_heroCombo.SetItemData(_m_heroCombo.AddString(kGeneratedHeroStr), kGeneratedHero);
-    for (map<int, string>::const_iterator it = info.getHeroes().begin(); it != info.getHeroes().end(); ++it)
+    for (map<i32, string>::const_iterator it = info.getHeroes().begin(); it != info.getHeroes().end(); ++it)
         _m_heroCombo.SetItemData(_m_heroCombo.AddString(it->second.c_str()), it->first);
-    int index = 0;
+    i32 index = 0;
     while (_m_heroCombo.GetItemData(index) != _m_hero)
         index++;
     _m_heroCombo.SetCurSel(index);
@@ -335,7 +335,7 @@ BOOL TStartingHeroBonusDlg::OnInitDialog()
 void TStartingHeroBonusDlg::setBonus(const TScenarioHeroBonus& bonus)
 {
     _m_hero = bonus.getHero();
-    int index = 0;
+    i32 index = 0;
     while (_m_heroCombo.GetItemData(index) != _m_hero)
         index++;
     _m_heroCombo.SetCurSel(index);
@@ -347,7 +347,7 @@ void TStartingHeroBonusDlg::OnOK()
     _m_hero = _m_heroCombo.GetItemData(_m_heroCombo.GetCurSel());
 }
 
-TStartingBonusSpellDlg::TStartingBonusSpellDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player)
+TStartingBonusSpellDlg::TStartingBonusSpellDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player)
     : TStartingHeroBonusDlg(pClient, true, pMap, player)
 {
 }
@@ -364,7 +364,7 @@ void TStartingBonusSpellDlg::setBonus(const TScenarioBonusSpell& bonus)
 {
     TStartingHeroBonusDlg::setBonus(bonus);
     _m_spell = bonus.getSpell();
-    int index = 0;
+    i32 index = 0;
     while (_m_spellCombo.GetItemData(index) != _m_spell)
         index++;
     _m_spellCombo.SetCurSel(index);
@@ -381,11 +381,11 @@ BOOL TStartingBonusSpellDlg::OnInitDialog()
     GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSpellStaticStr);
     _m_spell = eSpellMagicBolt;
     TStartingHeroBonusDlg::OnInitDialog();
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }
-    int index = 0;
+    i32 index = 0;
     while (_m_spellCombo.GetItemData(index) != _m_spell)
         index++;
     _m_spellCombo.SetCurSel(index);
@@ -402,7 +402,7 @@ BEGIN_MESSAGE_MAP(TStartingBonusCreatureDlg, TStartingHeroBonusDlg)
     ON_EN_KILLFOCUS(IDC_STACK_QUANTITY_EDIT, OnKillFocusQuantityEdit)
 END_MESSAGE_MAP()
 
-TStartingBonusCreatureDlg::TStartingBonusCreatureDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player)
+TStartingBonusCreatureDlg::TStartingBonusCreatureDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player)
     : TStartingHeroBonusDlg(pClient, true, pMap, player)
 {
 }
@@ -413,8 +413,8 @@ bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
 {
     TCreatureTypeTraits lhsTraits = akCreatureTypeTraits[lhs];
     TCreatureTypeTraits rhsTraits = akCreatureTypeTraits[rhs];
-    int lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
-    int rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
+    i32 lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
+    i32 rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
     if (lhsTown != rhsTown)
         return lhsTown < rhsTown;
     if (lhsTraits.level != rhsTraits.level)
@@ -425,7 +425,7 @@ bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
 // Inserts a creature in the list's order, its item data the creature.
 void addCreature(CComboBox& combo, TCreatureType creature)
 {
-    int index = combo.GetCount();
+    i32 index = combo.GetCount();
     while (index > 0 && isCreatureBefore(creature, TCreatureType(combo.GetItemData(index - 1))))
         index--;
     combo.InsertString(index, akCreatureTypeTraits[creature].m_name);
@@ -436,7 +436,7 @@ void TStartingBonusCreatureDlg::setBonus(const TScenarioBonusCreature& bonus)
 {
     TStartingHeroBonusDlg::setBonus(bonus);
     _m_stack = bonus.getStack();
-    int index = 0;
+    i32 index = 0;
     while (_m_creatureCombo.GetItemData(index) != _m_stack.getCreatureType())
         index++;
     _m_creatureCombo.SetCurSel(index);
@@ -467,7 +467,7 @@ BOOL TStartingBonusCreatureDlg::OnInitDialog()
     GetDlgItem(IDC_CREATURE_TYPE_STATIC)->SetWindowText(SAddStartingBonusDlgText::kHeroCreaturesStaticStr);
     GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SAddStartingBonusDlgText::kNumCreaturesStaticStr);
     TStartingHeroBonusDlg::OnInitDialog();
-    for (unsigned int creature = 0; creature < kNumCreatureTypes; creature++) {
+    for (u32 creature = 0; creature < kNumCreatureTypes; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0)
             addCreature(_m_creatureCombo, TCreatureType(creature));
     }
@@ -482,27 +482,27 @@ void TStartingBonusCreatureDlg::OnOK()
 {
     TStartingHeroBonusDlg::OnOK();
     _m_stack.setCreatureType(TCreatureType(_m_creatureCombo.GetItemData(_m_creatureCombo.GetCurSel())));
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_stack.setQuantity(clamp(1, quantity, int(TCreatureStack::s_kMaxQuantity)));
+    _m_stack.setQuantity(::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
 }
 
 void TStartingBonusCreatureDlg::OnKillFocusQuantityEdit()
 {
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > TCreatureStack::s_kMaxQuantity) {
-        quantity = clamp(1, quantity, int(TCreatureStack::s_kMaxQuantity));
+        quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }
 }
 
-TStartingBonusBuildingDlg::TStartingBonusBuildingDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player)
+TStartingBonusBuildingDlg::TStartingBonusBuildingDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player)
     : TStartingBonusTypeDlg(pClient, true), _m_pMap(pMap), _m_player(player)
 {
 }
@@ -510,7 +510,7 @@ TStartingBonusBuildingDlg::TStartingBonusBuildingDlg(TClient* pClient, const TCa
 void TStartingBonusBuildingDlg::setBonus(const TScenarioBonusBuilding& bonus)
 {
     _m_building = bonus.getBuilding();
-    int index = 0;
+    i32 index = 0;
     while (_m_buildingCombo.GetItemData(index) != _m_building)
         index++;
     _m_buildingCombo.SetCurSel(index);
@@ -539,11 +539,11 @@ BOOL TStartingBonusBuildingDlg::OnInitDialog()
 {
     GetDlgItem(IDC_BUILDING_STATIC)->SetWindowText(SAddStartingBonusDlgText::kTownBuildingStr);
     CDialog::OnInitDialog();
-    int townType = _m_pMap->getPlayer(_m_player).getMainTownType();
+    i32 townType = _m_pMap->getPlayer(_m_player).getMainTownType();
     if (townType != eTownNeutral) {
         const TTown::TBuildingTraits (&akBuildingTraits)[TTown::s_kNumBuildings] =
             akTownTypeTraits[townType].m_akBuildingTraits;
-        for (unsigned int building = 0; building < TTown::s_kNumBuildings; building++) {
+        for (u32 building = 0; building < TTown::s_kNumBuildings; building++) {
             if (!akBuildingTraits[building].isDisallowed())
                 _m_buildingCombo.SetItemData(_m_buildingCombo.AddString(akBuildingTraits[building].m_pName),
                                              building);
@@ -559,8 +559,8 @@ void TStartingBonusBuildingDlg::OnOK()
     _m_building = _m_buildingCombo.GetItemData(_m_buildingCombo.GetCurSel());
 }
 
-TStartingBonusArtifactDlg::TStartingBonusArtifactDlg(TClient* pClient, const TCampaignScenarioMap* pMap, int player,
-                                                     int campaignVersion)
+TStartingBonusArtifactDlg::TStartingBonusArtifactDlg(TClient* pClient, const TCampaignScenarioMap* pMap, i32 player,
+                                                     i32 campaignVersion)
     : TStartingHeroBonusDlg(pClient, true, pMap, player), _m_campaignVersion(campaignVersion)
 {
 }
@@ -569,7 +569,7 @@ void TStartingBonusArtifactDlg::setBonus(const TScenarioBonusArtifact& bonus)
 {
     TStartingHeroBonusDlg::setBonus(bonus);
     _m_artifact = bonus.getArtifact();
-    int index = 0;
+    i32 index = 0;
     while (_m_artifactCombo.GetItemData(index) != _m_artifact)
         index++;
     _m_artifactCombo.SetCurSel(index);
@@ -593,13 +593,13 @@ BOOL TStartingBonusArtifactDlg::OnInitDialog()
 {
     GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSelectArtifactsStaticStr);
     TStartingHeroBonusDlg::OnInitDialog();
-    int numArtifacts;
+    i32 numArtifacts;
     if (_m_campaignVersion >= eCampaignVersionShadowOfDeath)
         numArtifacts = kNumArtifacts;
     else
         numArtifacts = _m_campaignVersion >= eCampaignVersionArmageddonsBlade
             ? kNumABArtifacts : kNumRoEArtifacts;
-    for (int artifact = 0; artifact < numArtifacts; artifact++) {
+    for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled
             && (!(akArtifactTraits[artifact].m_class & ArtifactClassSpecial) || artifact == eArtifactCatapult
                 || artifact == eArtifactBallista || artifact == eArtifactAmmoCart
@@ -617,7 +617,7 @@ void TStartingBonusArtifactDlg::OnOK()
 }
 
 TStartingBonusSpellScrollDlg::TStartingBonusSpellScrollDlg(TClient* pClient, const TCampaignScenarioMap* pMap,
-                                                           int player)
+                                                           i32 player)
     : TStartingHeroBonusDlg(pClient, true, pMap, player)
 {
 }
@@ -626,7 +626,7 @@ void TStartingBonusSpellScrollDlg::setBonus(const TScenarioBonusSpellScroll& bon
 {
     TStartingHeroBonusDlg::setBonus(bonus);
     _m_spell = bonus.getSpell();
-    int index = 0;
+    i32 index = 0;
     while (_m_spellCombo.GetItemData(index) != _m_spell)
         index++;
     _m_spellCombo.SetCurSel(index);
@@ -651,11 +651,11 @@ BOOL TStartingBonusSpellScrollDlg::OnInitDialog()
     GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSpellStaticStr);
     _m_spell = eSpellMagicBolt;
     TStartingHeroBonusDlg::OnInitDialog();
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }
-    int index = 0;
+    i32 index = 0;
     while (_m_spellCombo.GetItemData(index) != _m_spell)
         index++;
     _m_spellCombo.SetCurSel(index);
@@ -721,7 +721,7 @@ BEGIN_MESSAGE_MAP(TStartingBonusPrimarySkillDlg, TStartingHeroBonusDlg)
 END_MESSAGE_MAP()
 
 TStartingBonusPrimarySkillDlg::TStartingBonusPrimarySkillDlg(TClient* pClient, const TCampaignScenarioMap* pMap,
-                                                             int player)
+                                                             i32 player)
     : TStartingHeroBonusDlg(pClient, false, pMap, player), _m_skills(0), _m_numSkills(0), _m_bControls(false)
 {
 }
@@ -730,7 +730,7 @@ void TStartingBonusPrimarySkillDlg::setBonus(const TScenarioBonusPrimarySkill& b
 {
     TStartingHeroBonusDlg::setBonus(bonus);
     _m_numSkills = 0;
-    for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
+    for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         _m_skills[skill] = bonus.getSkills()[skill];
         _m_aSkillControls[skill].m_edit.SetWindowText(TFormattedString("%d", _m_skills[skill]));
         if (_m_skills[skill] > 0)
@@ -747,15 +747,15 @@ std::auto_ptr<TScenarioStartingBonus> TStartingBonusPrimarySkillDlg::getBonus() 
     return pBonus;
 }
 
-void TStartingBonusPrimarySkillDlg::_onChangeSkillEdit(unsigned int skill)
+void TStartingBonusPrimarySkillDlg::_onChangeSkillEdit(u32 skill)
 {
     if (_m_bControls) {
         CString text;
         _m_aSkillControls[skill].m_edit.GetWindowText(text);
-        int value = 0;
+        i32 value = 0;
         sscanf(text, "%d", &value);
-        value = clamp(0, value, int(s_kMaxSkill));
-        int oldValue = _m_skills[skill];
+        value = ::clamp(0, value, i32(s_kMaxSkill));
+        i32 oldValue = _m_skills[skill];
         _m_skills[skill] = value;
         if (value > 0) {
             if (oldValue == 0 && _m_numSkills++ == 0)
@@ -766,15 +766,15 @@ void TStartingBonusPrimarySkillDlg::_onChangeSkillEdit(unsigned int skill)
     }
 }
 
-void TStartingBonusPrimarySkillDlg::_onKillFocusSkillEdit(unsigned int skill)
+void TStartingBonusPrimarySkillDlg::_onKillFocusSkillEdit(u32 skill)
 {
     CString text;
     CEdit& edit = _m_aSkillControls[skill].m_edit;
     edit.GetWindowText(text);
-    int value = 0;
+    i32 value = 0;
     sscanf(text, "%d", &value);
     if (value < 0 || value > s_kMaxSkill) {
-        value = clamp(0, value, int(s_kMaxSkill));
+        value = ::clamp(0, value, i32(s_kMaxSkill));
         text.Format("%d", value);
         edit.SetWindowText(text);
     }
@@ -786,7 +786,7 @@ void TStartingBonusPrimarySkillDlg::OnDestroy()
 }
 
 // Defined behind the dialog's message map.
-static const int g_bonusSkillControlIds[kNumPrimarySkills][2] = {
+static const i32 g_bonusSkillControlIds[kNumPrimarySkills][2] = {
     { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
     { IDC_DEFENSE_EDIT, IDC_DEFENSE_SPIN },
     { IDC_SPELL_POWER_EDIT, IDC_SPELL_POWER_SPIN },
@@ -796,7 +796,7 @@ static const int g_bonusSkillControlIds[kNumPrimarySkills][2] = {
 void TStartingBonusPrimarySkillDlg::DoDataExchange(CDataExchange* pDX)
 {
     TStartingHeroBonusDlg::DoDataExchange(pDX);
-    for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
+    for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         DDX_Control(pDX, g_bonusSkillControlIds[skill][0], _m_aSkillControls[skill].m_edit);
         DDX_Control(pDX, g_bonusSkillControlIds[skill][1], _m_aSkillControls[skill].m_spin);
     }
@@ -811,7 +811,7 @@ BOOL TStartingBonusPrimarySkillDlg::OnInitDialog()
     GetDlgItem(IDC_SPELL_POWER_STATIC)->SetWindowText(SAddStartingBonusDlgText::kStartingSpellPowerSkillStr);
     GetDlgItem(IDC_KNOWLEDGE_STATIC)->SetWindowText(SAddStartingBonusDlgText::kStartingKnowledgeStaticStr);
     TStartingHeroBonusDlg::OnInitDialog();
-    for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
+    for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         CEdit& edit = _m_aSkillControls[skill].m_edit;
         edit.LimitText(TDigits<s_kMaxSkill>::getDigits());
         _m_aSkillControls[skill].m_spin.SetRange(0, s_kMaxSkill);
@@ -822,7 +822,7 @@ BOOL TStartingBonusPrimarySkillDlg::OnInitDialog()
 }
 
 TStartingBonusSecondarySkillDlg::TStartingBonusSecondarySkillDlg(TClient* pClient, const TCampaignScenarioMap* pMap,
-                                                                 int player)
+                                                                 i32 player)
     : TStartingHeroBonusDlg(pClient, true, pMap, player)
 {
 }
@@ -832,7 +832,7 @@ void TStartingBonusSecondarySkillDlg::setBonus(const TScenarioBonusSecondarySkil
     TStartingHeroBonusDlg::setBonus(bonus);
     _m_skill = bonus.getSkill();
     _m_mastery = bonus.getLevel();
-    int index = 0;
+    i32 index = 0;
     while (_m_skillCombo.GetItemData(index) != _m_skill)
         index++;
     _m_skillCombo.SetCurSel(index);
@@ -862,10 +862,10 @@ BOOL TStartingBonusSecondarySkillDlg::OnInitDialog()
     GetDlgItem(IDC_SECONDARY_SKILL_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSecondarySkillStr);
     GetDlgItem(IDC_MASTERY_STATIC)->SetWindowText(SAddStartingBonusDlgText::kSkillMasteryStaticStr);
     TStartingHeroBonusDlg::OnInitDialog();
-    for (unsigned int skill = 0; skill < kNumSecSkills; skill++)
+    for (u32 skill = 0; skill < kNumSecSkills; skill++)
         _m_skillCombo.SetItemData(_m_skillCombo.AddString(akSSkillTraits[skill].m_name), skill);
     _m_skillCombo.SetCurSel(0);
-    for (unsigned int mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++)
+    for (u32 mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++)
         _m_masteryCombo.SetItemData(_m_masteryCombo.AddString(akHeroSkillMasteryTraits[mastery - eMasteryBasic].m_name),
                                     mastery);
     _m_masteryCombo.SetCurSel(0);
@@ -893,7 +893,7 @@ void TStartingBonusResourceDlg::setBonus(const TScenarioBonusResource& bonus)
 {
     _m_resource = bonus.getResource();
     _m_amount = bonus.getAmount();
-    int index = 0;
+    i32 index = 0;
     while (_m_resourceCombo.GetItemData(index) != _m_resource)
         index++;
     _m_resourceCombo.SetCurSel(index);
@@ -920,7 +920,7 @@ BOOL TStartingBonusResourceDlg::OnInitDialog()
     GetDlgItem(IDC_RESOURCE_STATIC)->SetWindowText(SAddStartingBonusDlgText::kResourceStaticStr);
     GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SAddStartingBonusDlgText::kNumCreaturesStaticStr);
     CDialog::OnInitDialog();
-    for (unsigned int resource = 0; resource < kNumGameResourceTypes; resource++)
+    for (u32 resource = 0; resource < kNumGameResourceTypes; resource++)
         _m_resourceCombo.SetItemData(_m_resourceCombo.AddString(akGameResourceTypeTraits[resource].m_name), resource);
     {
         TFormattedString name("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
@@ -934,7 +934,7 @@ BOOL TStartingBonusResourceDlg::OnInitDialog()
                               akGameResourceTypeTraits[eResourceGems].m_name);
         _m_resourceCombo.SetItemData(_m_resourceCombo.AddString(name), kRareResources);
     }
-    int index = 0;
+    i32 index = 0;
     while (_m_resourceCombo.GetItemData(index) != _m_resource)
         index++;
     _m_resourceCombo.SetCurSel(index);
@@ -949,11 +949,11 @@ void TStartingBonusResourceDlg::OnOK()
 {
     TStartingBonusTypeDlg::OnOK();
     _m_resource = _m_resourceCombo.GetItemData(_m_resourceCombo.GetCurSel());
-    int amount = 0;
+    i32 amount = 0;
     CString text;
     _m_amountEdit.GetWindowText(text);
     sscanf(text, "%d", &amount);
-    _m_amount = clamp(1, amount, int(s_kMaxAmount));
+    _m_amount = ::clamp(1, amount, i32(s_kMaxAmount));
 }
 
 void TStartingBonusResourceDlg::OnDestroy()
@@ -964,19 +964,19 @@ void TStartingBonusResourceDlg::OnDestroy()
 
 void TStartingBonusResourceDlg::OnKillFocusAmountEdit()
 {
-    int amount = 0;
+    i32 amount = 0;
     CString text;
     _m_amountEdit.GetWindowText(text);
     sscanf(text, "%d", &amount);
     if (amount < 1 || amount > s_kMaxAmount) {
-        amount = clamp(1, amount, int(s_kMaxAmount));
+        amount = ::clamp(1, amount, i32(s_kMaxAmount));
         text.Format("%d", amount);
         _m_amountEdit.SetWindowText(text);
     }
 }
 
 TEditStartingBonusDlg::_TTypeDlgs::_TTypeDlgs(TStartingBonusTypeDlg::TClient* pClient,
-                                              const TCampaignScenarioMap* pMap, int player, int campaignVersion)
+                                              const TCampaignScenarioMap* pMap, i32 player, i32 campaignVersion)
     : m_spellDlg(pClient, pMap, player), m_creatureDlg(pClient, pMap, player), m_buildingDlg(pClient, pMap, player),
       m_artifactDlg(pClient, pMap, player, campaignVersion), m_spellScrollDlg(pClient, pMap, player),
       m_primarySkillDlg(pClient, pMap, player), m_secondarySkillDlg(pClient, pMap, player),
@@ -992,7 +992,7 @@ TEditStartingBonusDlg::_TTypeDlgs::_TTypeDlgs(TStartingBonusTypeDlg::TClient* pC
     m_apDlg[eBonusResource] = &m_resourceDlg;
 }
 
-static const int g_bonusTypeRadioIds[kNumBonusTypes] = {
+static const i32 g_bonusTypeRadioIds[kNumBonusTypes] = {
     IDC_SPELL_RADIO,
     IDC_CREATURE_RADIO,
     IDC_BUILDING_RADIO,
@@ -1003,8 +1003,8 @@ static const int g_bonusTypeRadioIds[kNumBonusTypes] = {
     IDC_RESOURCE_RADIO
 };
 
-TEditStartingBonusDlg::TEditStartingBonusDlg(CWnd* pParent, const TCampaignScenarioMap* pMap, int player,
-                                             int campaignVersion, const TScenarioStartingBonus* pBonus)
+TEditStartingBonusDlg::TEditStartingBonusDlg(CWnd* pParent, const TCampaignScenarioMap* pMap, i32 player,
+                                             i32 campaignVersion, const TScenarioStartingBonus* pBonus)
     : CDialog(TEditStartingBonusDlg::IDD, pParent), _m_bInactive(true)
 {
     _m_type = -1;
@@ -1034,7 +1034,7 @@ std::auto_ptr<TScenarioStartingBonus> TEditStartingBonusDlg::releaseBonus()
     return pBonus;
 }
 
-void TEditStartingBonusDlg::_setType(int type)
+void TEditStartingBonusDlg::_setType(i32 type)
 {
     _m_pTypeDlgs->m_apDlg[_m_type]->ShowWindow(SW_HIDE);
     _m_type = type;
@@ -1096,7 +1096,7 @@ void TEditStartingBonusDlg::DoDataExchange(CDataExchange* pDX)
 {
     DDX_Control(pDX, IDOK, _m_okButton);
     DDX_Radio(pDX, IDC_SPELL_RADIO, _m_type);
-    for (unsigned int type = 0; type < kNumBonusTypes; type++)
+    for (u32 type = 0; type < kNumBonusTypes; type++)
         DDX_Control(pDX, g_bonusTypeRadioIds[type], _m_aTypeRadios[type]);
 }
 
@@ -1118,7 +1118,7 @@ int TEditStartingBonusDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (CDialog::OnCreate(lpCreateStruct) == -1)
         return -1;
     SetWindowText(SAddStartingBonusDlgText::kCaptionStr);
-    for (unsigned int type = 0; type < kNumBonusTypes; type++) {
+    for (u32 type = 0; type < kNumBonusTypes; type++) {
         if (!_m_pTypeDlgs->m_apDlg[type]->create(this))
             return -1;
     }
@@ -1127,7 +1127,7 @@ int TEditStartingBonusDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void TEditStartingBonusDlg::OnDestroy()
 {
-    for (unsigned int type = kNumBonusTypes; type > 0; )
+    for (u32 type = kNumBonusTypes; type > 0; )
         _m_pTypeDlgs->m_apDlg[--type]->DestroyWindow();
     CDialog::OnDestroy();
     _m_bInactive = true;
@@ -1154,7 +1154,7 @@ BOOL TEditStartingBonusDlg::OnInitDialog()
     pFrame->GetWindowRect(&rect);
     ScreenToClient(&rect);
     const CWnd* pInsertAfter = pFrame;
-    unsigned int type;
+    u32 type;
     for (type = 0; type < kNumBonusTypes; type++) {
         TStartingBonusTypeDlg* pDlg = _m_pTypeDlgs->m_apDlg[type];
         pDlg->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);

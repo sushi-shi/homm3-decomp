@@ -26,36 +26,36 @@
 #include "winmgr.h"
 
 // The slider starts at 0..10. Selecting an offer resets it to 0..iMaxUnitsToTrade.
-static const int MARKET_INITIAL_SLIDER_STEPS = 11;
+static const i32 MARKET_INITIAL_SLIDER_STEPS = 11;
 
 static void DoMarket();
 
 // DoMarket owns the active dialog. Each slider callback records the
 // selected quantity before refreshing that dialog.
-static int qtyToTrade;
+static i32 qtyToTrade;
 static TTradeResourceWindow* tradingPost;
 static TGiveResourceWindow* g_giveResourcesDialog;
 static TSellCreatureWindow* g_freelancersDialog;
 
-static void TradeResourceSlider(int state, heroWindow* parent_window)
+static void TradeResourceSlider(i32 state, heroWindow* parent_window)
 {
     qtyToTrade = state;
     tradingPost->Update(true);
 }
 
-static void GiveResourceSlider(int state, heroWindow* parent_window)
+static void GiveResourceSlider(i32 state, heroWindow* parent_window)
 {
     qtyToTrade = state;
     g_giveResourcesDialog->Update(true);
 }
 
-static void SellCreatureSlider(int state, heroWindow* parent_window)
+static void SellCreatureSlider(i32 state, heroWindow* parent_window)
 {
     qtyToTrade = state;
     g_freelancersDialog->Update(true);
 }
 
-TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
+TTradeResourceWindow::TTradeResourceWindow(i32 x2, i32 y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
 {
@@ -259,7 +259,7 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -269,11 +269,11 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
 
 TTradeResourceWindow::~TTradeResourceWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
-TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
+TGiveResourceWindow::TGiveResourceWindow(i32 x2, i32 y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
 {
@@ -478,7 +478,7 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -488,11 +488,11 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
 
 TGiveResourceWindow::~TGiveResourceWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
-TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
+TBuyArtifactWindow::TBuyArtifactWindow(i32 x2, i32 y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
 {
@@ -693,7 +693,7 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -703,11 +703,11 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
 
 TBuyArtifactWindow::~TBuyArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
-TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
+TSellArtifactWindow::TSellArtifactWindow(i32 x2, i32 y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
 {
@@ -1010,7 +1010,7 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -1020,11 +1020,11 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
 
 TSellArtifactWindow::~TSellArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
-TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
+TSellCreatureWindow::TSellCreatureWindow(i32 x2, i32 y2)
     : CAdvPopup(x2, y2, 601, 593,
                 SAVEBACK | DROP_SHADOW)
 {
@@ -1229,7 +1229,7 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -1239,45 +1239,45 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
 
 TSellCreatureWindow::~TSellCreatureWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
 // A town uses the player's marketplaces. The adventure map buildings
 // all use the rate for five marketplaces.
-static unsigned char g_tradeBackpackScroll;
+static u8 g_tradeBackpackScroll;
 
 // Towns share the game's stock. Each Black Market owns its stock.
 static TArtifact* g_availableGoods;
 static hero* g_dealHero;
-static int leftResource;
-static int g_numMarketplaces;
-static int g_tradePane;
-static int marketType;
+static i32 leftResource;
+static i32 g_numMarketplaces;
+static i32 g_tradePane;
+static i32 marketType;
 
 static TBuyArtifactWindow* g_buyWindow = NULL;
 static TSellArtifactWindow* g_artifactMerchantWindow;
 
 // The right-hand selection is a resource, recipient or artifact.
-static int bTradeMade;
-static int rightResource;
+static i32 bTradeMade;
+static i32 rightResource;
 
 // The three outputs of ComputeTradeRatios.
-static int bLeftDenominated;
-static int iMaxUnitsToTrade;
-static int iTradeRatio;
+static i32 bLeftDenominated;
+static i32 iMaxUnitsToTrade;
+static i32 iTradeRatio;
 
-static int tpX;
-static int tpY;
+static i32 tpX;
+static i32 tpY;
 
 // A selection of -1 indexes the zero before the seven resource values.
 // Each resource is worth this much gold: 250 for wood and ore, 500 for
 // the four rare resources. The artifact purchase table halves them and
 // keeps gold at 1.
-static unsigned short g_marketValues[NUM_RESOURCES + 1] = {
+static u16 g_marketValues[NUM_RESOURCES + 1] = {
     0, 250, 500, 250, 500, 500, 500, 1
 };
-static unsigned short g_artifactMarketValues[NUM_RESOURCES + 1] = {
+static u16 g_artifactMarketValues[NUM_RESOURCES + 1] = {
     0, 125, 250, 125, 250, 250, 250, 1
 };
 
@@ -1299,10 +1299,10 @@ static unsigned short g_artifactMarketValues[NUM_RESOURCES + 1] = {
 //                  +-------+             y 338
 //                  | gold  |             value at y 388
 //                  +-------+
-static int g_resourceValueWidgetY[NUM_RESOURCES + 1] = {
+static i32 g_resourceValueWidgetY[NUM_RESOURCES + 1] = {
     230, 230, 230, 309, 309, 309, 388, 497
 };
-static int g_creatureRowY[armyGroup::ARMY_GROUP_SLOT_COUNT + 1] = {
+static i32 g_creatureRowY[armyGroup::ARMY_GROUP_SLOT_COUNT + 1] = {
     191, 191, 191, 289, 289, 289, 387, 518
 };
 
@@ -1311,7 +1311,7 @@ static int g_creatureRowY[armyGroup::ARMY_GROUP_SLOT_COUNT + 1] = {
 static void CountMarkets()
 {
     g_numMarketplaces = 0;
-    for (int i = 0; i < gpCurPlayer->numTowns; ++i) {
+    for (i32 i = 0; i < gpCurPlayer->numTowns; ++i) {
         if (gpGame->GetTown(gpCurPlayer->towns[i])->HasBuilding(MARKETPLACE_ID, true))
             ++g_numMarketplaces;
     }
@@ -1446,7 +1446,7 @@ static void DoMarket()
             rightResource = -1;
             qtyToTrade = 0;
             g_giveResourcesDialog->m_recipientCount = 0;
-            for (int i = 0; i < kNumPlayers; ++i) {
+            for (i32 i = 0; i < kNumPlayers; ++i) {
                 if (i != giCurPlayer && gpGame->playerDead[i] == 0) {
                     g_giveResourcesDialog->m_slotPlayerColor[g_giveResourcesDialog->m_recipientCount] = i;
                     ++g_giveResourcesDialog->m_recipientCount;
@@ -1526,13 +1526,13 @@ static void DoMarket()
     }
 }
 
-void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
+void TSellArtifactWindow::update_sell_artifact_widget(message& msg, i32 i)
 {
     type_artifact artifact;
     if (i < kNumRoEArtifactSlots) {
         artifact = g_dealHero->get_artifact(TArtifactSlot(i));
     } else {
-        long numInBackpack = g_dealHero->get_number_in_backpack(true);
+        i32 numInBackpack = g_dealHero->get_number_in_backpack(true);
         if (numInBackpack < MARKET_BACKPACK_SLOTS + 1)
             artifact = g_dealHero->get_backpack(i - kNumRoEArtifactSlots);
         else
@@ -1562,7 +1562,7 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
     msg.extra = widget::WIDGET_DRAWN;
 }
 
-void TTradeResourceWindow::SetWidgetOn(short id)
+void TTradeResourceWindow::SetWidgetOn(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -1570,20 +1570,20 @@ void TTradeResourceWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TTradeResourceWindow::SetWidgetOff(short id)
+void TTradeResourceWindow::SetWidgetOff(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW | widget::WIDGET_ACTIVE
                          | widget::WIDGET_DRAWN);
 }
 
-void TTradeResourceWindow::SetWidgetDisabled(short id)
+void TTradeResourceWindow::SetWidgetDisabled(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TGiveResourceWindow::SetWidgetOn(short id)
+void TGiveResourceWindow::SetWidgetOn(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -1591,20 +1591,20 @@ void TGiveResourceWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TGiveResourceWindow::SetWidgetOff(short id)
+void TGiveResourceWindow::SetWidgetOff(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW | widget::WIDGET_ACTIVE
                          | widget::WIDGET_DRAWN);
 }
 
-void TGiveResourceWindow::SetWidgetDisabled(short id)
+void TGiveResourceWindow::SetWidgetDisabled(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TBuyArtifactWindow::SetWidgetOn(short id)
+void TBuyArtifactWindow::SetWidgetOn(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -1612,20 +1612,20 @@ void TBuyArtifactWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TBuyArtifactWindow::SetWidgetOff(short id)
+void TBuyArtifactWindow::SetWidgetOff(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW | widget::WIDGET_ACTIVE
                          | widget::WIDGET_DRAWN);
 }
 
-void TBuyArtifactWindow::SetWidgetDisabled(short id)
+void TBuyArtifactWindow::SetWidgetDisabled(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TSellArtifactWindow::SetWidgetOn(short id)
+void TSellArtifactWindow::SetWidgetOn(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -1633,20 +1633,20 @@ void TSellArtifactWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TSellArtifactWindow::SetWidgetOff(short id)
+void TSellArtifactWindow::SetWidgetOff(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW | widget::WIDGET_ACTIVE
                          | widget::WIDGET_DRAWN);
 }
 
-void TSellArtifactWindow::SetWidgetDisabled(short id)
+void TSellArtifactWindow::SetWidgetDisabled(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TSellCreatureWindow::SetWidgetOn(short id)
+void TSellCreatureWindow::SetWidgetOn(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -1654,14 +1654,14 @@ void TSellCreatureWindow::SetWidgetOn(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-void TSellCreatureWindow::SetWidgetOff(short id)
+void TSellCreatureWindow::SetWidgetOff(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW | widget::WIDGET_ACTIVE
                          | widget::WIDGET_DRAWN);
 }
 
-void TSellCreatureWindow::SetWidgetDisabled(short id)
+void TSellCreatureWindow::SetWidgetDisabled(i16 id)
 {
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, id,
                      widget::WIDGET_DIMMED_NODRAW);
@@ -1672,16 +1672,16 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
 void TTradeResourceWindow::Update(bool bUpdate)
 {
     message msg;
-    int side;
-    int i;
-    int iTempTradeRatio;
-    int bTempLeftDenominated;
-    int iTempMaxUnitsToTrade;
+    i32 side;
+    i32 i;
+    i32 iTempTradeRatio;
+    i32 bTempLeftDenominated;
+    i32 iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (leftResource != -1 && rightResource != -1 &&
         leftResource != rightResource) {
-        int rightQty, iLeftQty;
+        i32 rightQty, iLeftQty;
         const char* wordRight;
         const char* wordLeft;
         if (bLeftDenominated) {
@@ -1711,7 +1711,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_MESSAGE_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     switch (marketType) {
@@ -1735,7 +1735,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_RIGHT_HEADING_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (leftResource != -1 && rightResource != -1 &&
@@ -1787,7 +1787,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_OFFER_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 if (bLeftDenominated)
                     sprintf(gText, "%d",
                             qtyToTrade);
@@ -1807,7 +1807,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                             qtyToTrade);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_RECEIVE_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
             }
             BroadcastMessage(msg);
         }
@@ -1822,10 +1822,10 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeY = MARKET_LEFT_LABEL_FIRST_ID + i;
                 BroadcastMessage(msg);
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_LEFT_LABEL_FIRST_ID + i;
-                sprintf(gText, "%ld", gpCurPlayer->resources[i]);
+                sprintf(gText, "%d", gpCurPlayer->resources[i]);
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.extra = g_resourceValueWidgetY[i];
@@ -1848,7 +1848,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_RIGHT_LABEL_FIRST_ID + i;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 if (leftResource != -1) {
                     if (leftResource == i) {
                         sprintf(gText, "%s", (*GameText)[GENERAL_TEXT_TRADE_NOT_AVAILABLE]);
@@ -1883,8 +1883,8 @@ void TTradeResourceWindow::Update(bool bUpdate)
 void TGiveResourceWindow::Update(bool bUpdate)
 {
     message msg;
-    int side;
-    int row;
+    i32 side;
+    i32 row;
     msg.id = MESSAGE_WIDGET;
 
     if (leftResource != -1 && rightResource != -1) {
@@ -1902,7 +1902,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_MESSAGE_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     switch (marketType) {
@@ -1926,7 +1926,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
     strcpy(gText, (*GameText)[GENERAL_TEXT_PLAYERS]);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_RIGHT_HEADING_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (leftResource != -1 && rightResource != -1) {
@@ -1967,7 +1967,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_OFFER_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 if (bLeftDenominated)
                     sprintf(gText,
                             "%d",
@@ -1985,7 +1985,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                            m_slotPlayerColor[rightResource]]);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_RECEIVE_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
             }
             BroadcastMessage(msg);
         }
@@ -2003,10 +2003,10 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 msg.codeY = row + MARKET_LEFT_LABEL_FIRST_ID;
                 BroadcastMessage(msg);
 
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = row + MARKET_LEFT_LABEL_FIRST_ID;
-                sprintf(gText, "%ld", gpCurPlayer->resources[row]);
+                sprintf(gText, "%d", gpCurPlayer->resources[row]);
                 BroadcastMessage(msg);
 
                 msg.codeX = widget::WIDGET_SET_Y;
@@ -2026,7 +2026,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                            gColors[m_slotPlayerColor[row]]);
                     msg.codeX = widget::WIDGET_SET_TEXT;
                     msg.codeY = row + MARKET_RIGHT_LABEL_FIRST_ID;
-                    msg.extra = reinterpret_cast<int>(gText);
+                    msg.extra = reinterpret_cast<intptr_t>(gText);
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_STATUS;
@@ -2074,15 +2074,15 @@ void TGiveResourceWindow::Update(bool bUpdate)
 void TBuyArtifactWindow::Update(bool bUpdate)
 {
     message msg;
-    int col;
-    int i;
-    int iTempTradeRatio;
-    int bTempLeftDenominated;
-    int iTempMaxUnitsToTrade;
+    i32 col;
+    i32 i;
+    i32 iTempTradeRatio;
+    i32 bTempLeftDenominated;
+    i32 iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (leftResource != -1 && rightResource != -1) {
-        const int iLeftQty = bLeftDenominated ? 1 : iTradeRatio;
+        const i32 iLeftQty = bLeftDenominated ? 1 : iTradeRatio;
         const char* word;
         if (iLeftQty > 1)
             word = (*GameText)[GENERAL_TEXT_UNITS];
@@ -2100,7 +2100,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_MESSAGE_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     switch (marketType) {
@@ -2123,7 +2123,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_RIGHT_HEADING_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (leftResource != -1 && rightResource != -1) {
@@ -2164,7 +2164,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_OFFER_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 if (bLeftDenominated)
                     sprintf(gText, "%d",
                             qtyToTrade);
@@ -2180,7 +2180,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                         qtyToTrade);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_RECEIVE_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
             }
             // Both columns share the quantity-text broadcast.
             BroadcastMessage(msg);
@@ -2196,10 +2196,10 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeY = MARKET_LEFT_LABEL_FIRST_ID + i;
                 BroadcastMessage(msg);
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_LEFT_LABEL_FIRST_ID + i;
-                sprintf(gText, "%ld", gpCurPlayer->resources[i]);
+                sprintf(gText, "%d", gpCurPlayer->resources[i]);
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.extra = g_resourceValueWidgetY[i];
@@ -2232,7 +2232,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                     }
                     msg.codeX = widget::WIDGET_SET_TEXT;
                     msg.codeY = MARKET_RIGHT_LABEL_FIRST_ID + i;
-                    msg.extra = reinterpret_cast<int>(gText);
+                    msg.extra = reinterpret_cast<intptr_t>(gText);
                     BroadcastMessage(msg);
                     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                     msg.codeY = MARKET_STOCK_ICON_FIRST_ID + i;
@@ -2266,16 +2266,16 @@ void TBuyArtifactWindow::Update(bool bUpdate)
 void TSellArtifactWindow::Update(bool bUpdate)
 {
     message msg;
-    int side;
-    int i;
-    int iTempTradeRatio;
-    int bTempLeftDenominated;
-    int iTempMaxUnitsToTrade;
+    i32 side;
+    i32 i;
+    i32 iTempTradeRatio;
+    i32 bTempLeftDenominated;
+    i32 iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (leftResource != -1 && rightResource != -1) {
-        const int iRightQty = bLeftDenominated ? iTradeRatio : 1;
-        int art;
+        const i32 iRightQty = bLeftDenominated ? iTradeRatio : 1;
+        i32 art;
         const char* word;
         if (leftResource < kNumRoEArtifactSlots) {
             art = g_dealHero->get_artifact(TArtifactSlot(leftResource)).type;
@@ -2299,7 +2299,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_MESSAGE_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     strcpy(gText, gSpecialBuildingNames[eTownTower]
@@ -2314,7 +2314,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_RIGHT_HEADING_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (leftResource != -1 && rightResource != -1) {
@@ -2352,7 +2352,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_OFFER_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 if (bLeftDenominated)
                     sprintf(gText, "%d", qtyToTrade);
                 else
@@ -2370,7 +2370,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
                     sprintf(gText, "%d", qtyToTrade);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_RECEIVE_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
             }
             BroadcastMessage(msg);
         }
@@ -2387,7 +2387,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = i + MARKET_RIGHT_LABEL_FIRST_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 if (leftResource != -1) {
                     ComputeTradeRatios(leftResource, i,
                                        &iTempTradeRatio,
@@ -2427,15 +2427,15 @@ void TSellArtifactWindow::Update(bool bUpdate)
 void TSellCreatureWindow::Update(bool bUpdate)
 {
     message msg;
-    int side;
-    int row;
-    int iTempTradeRatio;
-    int bTempLeftDenominated;
-    int iTempMaxUnitsToTrade;
+    i32 side;
+    i32 row;
+    i32 iTempTradeRatio;
+    i32 bTempLeftDenominated;
+    i32 iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (leftResource != -1 && rightResource != -1) {
-        int iRightQty, iLeftQty;
+        i32 iRightQty, iLeftQty;
         if (bLeftDenominated) {
             iRightQty = 1;
             iLeftQty = iTradeRatio;
@@ -2464,7 +2464,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_MESSAGE_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     strcpy(gText, gSpecialBuildingNames[eTownStronghold]
@@ -2479,7 +2479,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
     strcpy(gText, (*GameText)[GENERAL_TEXT_TRADE_AVAILABLE]);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MARKET_RIGHT_HEADING_ID;
-    msg.extra = reinterpret_cast<int>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (leftResource != -1 && rightResource != -1) {
@@ -2518,7 +2518,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_OFFER_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 if (bLeftDenominated)
                     sprintf(gText,
                             "%d",
@@ -2542,7 +2542,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                             qtyToTrade);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = MARKET_RECEIVE_TEXT_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
             }
             BroadcastMessage(msg);
         }
@@ -2582,7 +2582,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                             g_dealHero->heroArmy.numTroops[row]);
                     msg.codeX = widget::WIDGET_SET_TEXT;
                     msg.codeY = row + MARKET_LEFT_LABEL_FIRST_ID;
-                    msg.extra = reinterpret_cast<int>(gText);
+                    msg.extra = reinterpret_cast<intptr_t>(gText);
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_Y;
@@ -2609,7 +2609,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
 
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = row + MARKET_RIGHT_LABEL_FIRST_ID;
-                msg.extra = reinterpret_cast<int>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
                 if (leftResource != -1) {
                     ComputeTradeRatios(leftResource, row,
                                        &iTempTradeRatio,
@@ -2644,7 +2644,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
 }
 
 // The ratio functions use the table directly.
-long get_market_value(EGameResource resource)
+i32 get_market_value(EGameResource resource)
 {
     return g_marketValues[resource + 1];
 }
@@ -2658,15 +2658,15 @@ double get_trade_ratio(EGameResource source, EGameResource dest, double efficien
     double result = static_cast<double>(g_marketValues[dest + 1])
                  / (static_cast<double>(g_marketValues[source + 1]) * efficiency);
     if (result >= 1.0)
-        result = static_cast<double>(static_cast<long>(result + 0.999));
+        result = static_cast<double>(static_cast<i32>(result + 0.999));
     else
-        result = 1.0 / static_cast<double>(static_cast<long>(1.0 / result));
+        result = 1.0 / static_cast<double>(static_cast<i32>(1.0 / result));
     return result;
 }
 
-void TTradeResourceWindow::ComputeTradeRatios(int inLeftResource,
-    int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
-    int* iInMaxUnitsToTrade)
+void TTradeResourceWindow::ComputeTradeRatios(i32 inLeftResource,
+    i32 inRightResource, i32* iInTradeRatio, i32* bInLeftDenominated,
+    i32* iInMaxUnitsToTrade)
 {
     float leftValue = static_cast<float>(g_marketValues[inLeftResource + 1])
         * fTradingPostEfficency[g_numMarketplaces];
@@ -2674,28 +2674,28 @@ void TTradeResourceWindow::ComputeTradeRatios(int inLeftResource,
     float ratio = rightValue / leftValue;
     if (ratio >= 1.0f) {
         *bInLeftDenominated = 0;
-        *iInTradeRatio = static_cast<long>(ratio + 0.5);
+        *iInTradeRatio = static_cast<i32>(ratio + 0.5);
         *iInMaxUnitsToTrade =
             gpCurPlayer->resources[inLeftResource] / *iInTradeRatio;
     } else {
         *bInLeftDenominated = 1;
-        *iInTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
+        *iInTradeRatio = static_cast<i32>(1.0f / ratio + 0.5);
         *iInMaxUnitsToTrade = gpCurPlayer->resources[inLeftResource];
     }
 }
 
-void TGiveResourceWindow::ComputeTradeRatios(int inLeftResource,
-    int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
-    int* iInMaxUnitsToTrade)
+void TGiveResourceWindow::ComputeTradeRatios(i32 inLeftResource,
+    i32 inRightResource, i32* iInTradeRatio, i32* bInLeftDenominated,
+    i32* iInMaxUnitsToTrade)
 {
     *bInLeftDenominated = 0;
     *iInTradeRatio = 1;
     *iInMaxUnitsToTrade = gpCurPlayer->resources[inLeftResource];
 }
 
-void TBuyArtifactWindow::ComputeTradeRatios(int inLeftResource,
-    int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
-    int* iInMaxUnitsToTrade)
+void TBuyArtifactWindow::ComputeTradeRatios(i32 inLeftResource,
+    i32 inRightResource, i32* iInTradeRatio, i32* bInLeftDenominated,
+    i32* iInMaxUnitsToTrade)
 {
     *bInLeftDenominated = 0;
     float leftValue = static_cast<float>(g_artifactMarketValues[inLeftResource + 1])
@@ -2707,13 +2707,13 @@ void TBuyArtifactWindow::ComputeTradeRatios(int inLeftResource,
         *iInMaxUnitsToTrade = 0;
     } else {
         float ratio = artifactValue / leftValue;
-        *iInTradeRatio = static_cast<long>(ratio + 0.5);
+        *iInTradeRatio = static_cast<i32>(ratio + 0.5);
         *iInMaxUnitsToTrade = gpCurPlayer->resources[inLeftResource]
             / *iInTradeRatio;
     }
 }
 
-void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightResource, int* iInTradeRatio, int* bInLeftDenominated, int* iInMaxUnitsToTrade)
+void TSellArtifactWindow::ComputeTradeRatios(i32 inLeftResource, i32 inRightResource, i32* iInTradeRatio, i32* bInLeftDenominated, i32* iInMaxUnitsToTrade)
 {
     float leftValue;
     float marketValue;
@@ -2742,13 +2742,13 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
         result = 1.0f;
 
     *bInLeftDenominated = 1;
-    *iInTradeRatio = static_cast<long>(result + 0.5);
+    *iInTradeRatio = static_cast<i32>(result + 0.5);
     *iInMaxUnitsToTrade = 1;
 }
 
 // A trade exchanges several creatures for one resource unit or one
 // creature for several units. Keep one creature in the last stack.
-void TSellCreatureWindow::ComputeTradeRatios(int inLeftResource, int inRightResource, int* iInTradeRatio, int* bInLeftDenominated, int* iInMaxUnitsToTrade)
+void TSellCreatureWindow::ComputeTradeRatios(i32 inLeftResource, i32 inRightResource, i32* iInTradeRatio, i32* bInLeftDenominated, i32* iInMaxUnitsToTrade)
 {
     float denominator = static_cast<float>(akCreatureTypeTraits[
                             g_dealHero->heroArmy.armies[inLeftResource]].cost[GOLD])
@@ -2757,7 +2757,7 @@ void TSellCreatureWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     float ratio = marketValue / denominator;
     if (ratio >= 1.0f) {
         *bInLeftDenominated = 0;
-        *iInTradeRatio = static_cast<long>(ratio + 0.5);
+        *iInTradeRatio = static_cast<i32>(ratio + 0.5);
         if (g_dealHero->heroArmy.GetNumArmies() == 1)
             *iInMaxUnitsToTrade =
                 (g_dealHero->heroArmy.numTroops[inLeftResource] - 1) / *iInTradeRatio;
@@ -2771,7 +2771,7 @@ void TSellCreatureWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
             *iInMaxUnitsToTrade = 0;
         } else {
             *bInLeftDenominated = 1;
-            *iInTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
+            *iInTradeRatio = static_cast<i32>(1.0f / ratio + 0.5);
             if (g_dealHero->heroArmy.GetNumArmies() == 1)
                 *iInMaxUnitsToTrade =
                     g_dealHero->heroArmy.numTroops[inLeftResource] - 1;
@@ -2825,8 +2825,8 @@ void TSellCreatureWindow::SetupNewTrade()
 
 void TSellArtifactWindow::UpdateMarketBackpack()
 {
-    int k = 0;
-    long numInBackpack = g_dealHero->get_number_in_backpack(true);
+    i32 k = 0;
+    i32 numInBackpack = g_dealHero->get_number_in_backpack(true);
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -2841,9 +2841,9 @@ void TSellArtifactWindow::UpdateMarketBackpack()
 
 void TSellArtifactWindow::increment_backpack_start()
 {
-    long numInBackpack = g_dealHero->get_number_in_backpack(true);
+    i32 numInBackpack = g_dealHero->get_number_in_backpack(true);
     if (numInBackpack > MARKET_BACKPACK_SLOTS) {
-        g_tradeBackpackScroll = static_cast<unsigned char>(
+        g_tradeBackpackScroll = static_cast<u8>(
             (g_tradeBackpackScroll + 1) % numInBackpack);
         UpdateMarketBackpack();
     }
@@ -2851,23 +2851,23 @@ void TSellArtifactWindow::increment_backpack_start()
 
 void TSellArtifactWindow::decrement_backpack_start()
 {
-    long numInBackpack = g_dealHero->get_number_in_backpack(true);
+    i32 numInBackpack = g_dealHero->get_number_in_backpack(true);
     if (numInBackpack > MARKET_BACKPACK_SLOTS) {
-        g_tradeBackpackScroll = static_cast<unsigned char>(
+        g_tradeBackpackScroll = static_cast<u8>(
             (g_tradeBackpackScroll + numInBackpack - 1) % numInBackpack);
         UpdateMarketBackpack();
     }
 }
 
-int TTradeResourceWindow::WindowHandler(message& msg)
+i32 TTradeResourceWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result != 0)
         return result;
 
-    int exitFlag = 0;
-    int updateFlag = 0;
-    int slot;
+    i32 exitFlag = 0;
+    i32 updateFlag = 0;
+    i32 slot;
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -2956,7 +2956,7 @@ int TTradeResourceWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void TTradeResourceWindow::SetRolloverText(int codeY)
+void TTradeResourceWindow::SetRolloverText(i32 codeY)
 {
     switch (codeY) {
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
@@ -2980,22 +2980,22 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
     default: strcpy(gText, ""); break;
     }
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, MARKET_STATUS_TEXT_ID,
-                     reinterpret_cast<int>(gText));
+                     reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, MARKET_STATUS_BAR_ID, MARKET_STATUS_TEXT_ID);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
 // A gift updates the recipient's funds locally. A remote human player
 // also gets a gift message.
-int TGiveResourceWindow::WindowHandler(message& msg)
+i32 TGiveResourceWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result != 0)
         return result;
 
-    int exitFlag = 0;
-    int updateFlag = 0;
-    int slot;
+    i32 exitFlag = 0;
+    i32 updateFlag = 0;
+    i32 slot;
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -3036,7 +3036,7 @@ int TGiveResourceWindow::WindowHandler(message& msg)
             case MARKET_DEAL_ID:
                 if (qtyToTrade != 0) {
                     gpCurPlayer->resources[leftResource] -= qtyToTrade;
-                    int dest = m_slotPlayerColor[rightResource];
+                    i32 dest = m_slotPlayerColor[rightResource];
                     gpGame->player[dest].resources[leftResource] += qtyToTrade;
                     if (gbRemoteOn && gpGame->player[dest].IsHuman()) {
                         CGiftMsg msg(gpGame->GetLocalPlayerGamePos(),
@@ -3093,7 +3093,7 @@ int TGiveResourceWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void TGiveResourceWindow::SetRolloverText(int codeY)
+void TGiveResourceWindow::SetRolloverText(i32 codeY)
 {
     switch (codeY) {
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
@@ -3117,20 +3117,20 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
     default: strcpy(gText, ""); break;
     }
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, MARKET_STATUS_TEXT_ID,
-                     reinterpret_cast<int>(gText));
+                     reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, MARKET_STATUS_BAR_ID, MARKET_STATUS_TEXT_ID);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
-int TBuyArtifactWindow::WindowHandler(message& msg)
+i32 TBuyArtifactWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int exitFlag = 0;
-    int updateFlag = 0;
-    int slot;
+    i32 exitFlag = 0;
+    i32 updateFlag = 0;
+    i32 slot;
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -3233,7 +3233,7 @@ int TBuyArtifactWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void TBuyArtifactWindow::SetRolloverText(int codeY)
+void TBuyArtifactWindow::SetRolloverText(i32 codeY)
 {
     switch (codeY) {
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
@@ -3262,22 +3262,22 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
     default: strcpy(gText, ""); break;
     }
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, MARKET_STATUS_TEXT_ID,
-                     reinterpret_cast<int>(gText));
+                     reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, MARKET_STATUS_BAR_ID, MARKET_STATUS_TEXT_ID);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
 // The spell book and war machines cannot be sold. Right-clicking a
 // war machine still shows its details.
-int TSellArtifactWindow::WindowHandler(message& msg)
+i32 TSellArtifactWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int exitFlag = 0;
-    int updateFlag = 0;
-    int slot;
+    i32 exitFlag = 0;
+    i32 updateFlag = 0;
+    i32 slot;
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -3426,9 +3426,9 @@ int TSellArtifactWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void TSellArtifactWindow::SetRolloverText(int codeY)
+void TSellArtifactWindow::SetRolloverText(i32 codeY)
 {
-    long slot;
+    i32 slot;
     type_artifact artifact;
     switch (codeY) {
     case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
@@ -3466,20 +3466,20 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     default: strcpy(gText, ""); break;
     }
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, MARKET_STATUS_TEXT_ID,
-                     reinterpret_cast<int>(gText));
+                     reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, MARKET_STATUS_BAR_ID, MARKET_STATUS_TEXT_ID);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
-int TSellCreatureWindow::WindowHandler(message& msg)
+i32 TSellCreatureWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int exitFlag = 0;
-    int updateFlag = 0;
-    int slot;
+    i32 exitFlag = 0;
+    i32 updateFlag = 0;
+    i32 slot;
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -3589,7 +3589,7 @@ int TSellCreatureWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void TSellCreatureWindow::SetRolloverText(int codeY)
+void TSellCreatureWindow::SetRolloverText(i32 codeY)
 {
     switch (codeY) {
     case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
@@ -3602,7 +3602,7 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
     case MARKET_CREATURE_SLOT_2_ID: case MARKET_CREATURE_SLOT_3_ID:
     case MARKET_CREATURE_SLOT_4_ID: case MARKET_CREATURE_SLOT_5_ID:
     case MARKET_CREATURE_SLOT_6_ID: {
-        int slot = codeY - MARKET_CREATURE_SLOT_0_ID;
+        i32 slot = codeY - MARKET_CREATURE_SLOT_0_ID;
         sprintf(gText, "%s", GetArmyName(g_dealHero->heroArmy.armies[slot]));
         break;
     }
@@ -3626,7 +3626,7 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
         break;
     }
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, MARKET_STATUS_TEXT_ID,
-                     reinterpret_cast<int>(gText));
+                     reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, MARKET_STATUS_BAR_ID, MARKET_STATUS_TEXT_ID);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }

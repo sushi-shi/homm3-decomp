@@ -41,7 +41,7 @@ bool combatManager::automate_catapult()
     static const TWallTargetId walls[] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
-    const long wallCount = sizeof(walls) / sizeof(walls[0]);
+    const i32 wallCount = sizeof(walls) / sizeof(walls[0]);
 
     army* currentArmy = get_current_army();
     if (currentArmy->armyType != eCreatureCatapult)
@@ -70,16 +70,16 @@ bool combatManager::automate_catapult()
     if (skill > 0 && valid_wall_target(eTargetGate)) {
         target = eTargetGate;
     } else {
-        long count = 0;
-        long index;
+        i32 count = 0;
+        i32 index;
         for (index = 0; index < wallCount; index++) {
             if (get_wall_strength(walls[index]) > 0)
                 count++;
         }
 
         if (count > 0 && (skill == 0 || count == wallCount)) {
-            long weakest = 100;
-            long strength;
+            i32 weakest = 100;
+            i32 strength;
             count = 0;
             for (index = 0; index < wallCount; index++) {
                 strength = get_wall_strength(walls[index]);
@@ -105,7 +105,7 @@ bool combatManager::automate_catapult()
             static TWallTargetId towers[] = {
                 eTargetGate, eTargetMainBuilding, eTargetUpperTower, eTargetLowerTower
             };
-            const long towerCount = sizeof(towers) / sizeof(towers[0]);
+            const i32 towerCount = sizeof(towers) / sizeof(towers[0]);
 
             for (index = 0; index < towerCount; index++) {
                 if (valid_wall_target(towers[index]))
@@ -134,27 +134,27 @@ const char* const combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
     "retreat battle", "surrender battle", "losecastle"
 };
 
-int combatMusic;
+i32 combatMusic;
 // CheckGetAIMove caches the displayed surrender price here. Heroes II
 // supplies the name.
-long giSurrenderCost = 0;
+i32 giSurrenderCost = 0;
 
 // Heal a wounded stack or defend if there is none. First Aid gives
 // the player the choice of target when there is one.
 bool combatManager::automate_first_aid_tent()
 {
     const army* current_army = get_current_army();
-    int side = current_army->get_controlling_side();
+    i32 side = current_army->get_controlling_side();
 
     if (current_army->armyType != eCreatureFirstAidTent)
         return false;
 
-    int bestIndex = NO_COMBAT_STACK;
-    int bestDamage = 0;
+    i32 bestIndex = NO_COMBAT_STACK;
+    i32 bestDamage = 0;
     // Retail bug: bestType never changes, so the tent gives no preference
     // to stacks that cannot regenerate. The last tie wins.
     TCreatureType bestType = eCreatureNone;
-    for (int i = 0; i < numArmies[side]; ++i) {
+    for (i32 i = 0; i < numArmies[side]; ++i) {
         army* target = &Armies[side][i];
         if (target->Is(creatureSiegeWeapon | creatureDead))
             continue;
@@ -200,7 +200,7 @@ void combatManager::do_animations()
             PollSound();
             glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT],
-                static_cast<long>(
+                static_cast<i32>(
                     100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         }
 
@@ -226,10 +226,10 @@ void combatManager::end_placement()
     }
 }
 
-int combatManager::Main(message& msg)
+i32 combatManager::Main(message& msg)
 {
     army* currentArmy;
-    int result = 1;
+    i32 result = 1;
     do_animations();
 
     bool automaticTurn = false;
@@ -341,20 +341,20 @@ process_action:
 //
 // The turn test here has no upper bound on the direction, unlike
 // army::NeedToTurn.
-void combatManager::SetCombatDirections(int hex)
+void combatManager::SetCombatDirections(i32 hex)
 {
-    long attack_angle;
+    i32 attack_angle;
     army* current_army;
-    int oldSide;
-    int oldSlot;
-    long first_hex;
+    i32 oldSide;
+    i32 oldSlot;
+    i32 first_hex;
     bool first_is_valid;
-    long second_hex;
+    i32 second_hex;
     bool second_is_valid;
-    int vertical_cursor;
-    long j;
-    long distance;
-    long closest;
+    i32 vertical_cursor;
+    i32 j;
+    i32 distance;
+    i32 closest;
 
     if (is_computer_action())
         return;
@@ -474,11 +474,11 @@ void combatManager::SetCombatDirections(int hex)
 
 // Pick one of twelve approaches from the mouse position. Even if the
 // pointer stays the same, the stack's destination may change.
-bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
+bool combatManager::CheckSetMouseDirection(i32 x, i32 y, i32 hex)
 {
-    int xDifference;
-    int yDifference;
-    int direction;
+    i32 xDifference;
+    i32 yDifference;
+    i32 direction;
     float slope;
 
     if (is_computer_action())
@@ -547,7 +547,7 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
 }
 
 // An enemy hero and an arrow tower use the army information pointer.
-int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
+i32 combatManager::GetPointer(i32 inCombatCommand, i32 iHexIndex)
 {
     switch (inCombatCommand) {
     case SELECT_ENEMY_TENT:
@@ -615,15 +615,15 @@ bool combatManager::is_computer_action(const army* currentArmy) const
         break;
     }
 
-    int side = currentArmy->get_controlling_side();
+    i32 side = currentArmy->get_controlling_side();
     return iPlayer[side] == NO_PLAYER || !gpGame->IsHuman(iPlayer[side]);
 }
 
-int combatManager::ProcessCombatMsg(message& msg)
+i32 combatManager::ProcessCombatMsg(message& msg)
 {
-    int gridIndex;
-    int mouseX = msg.mouseX;
-    int mouseY = msg.mouseY;
+    i32 gridIndex;
+    i32 mouseX = msg.mouseX;
+    i32 mouseY = msg.mouseY;
     message msgTemp;
 
     switch (msg.id) {
@@ -974,14 +974,14 @@ void combatManager::ResetRound()
     bSomeCreaturesVanish = false;
     CastleAttackDone = 0;
 
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
         DohPlayedThisRound[side] = 0;
         YeahPlayedThisRound[side] = 0;
         PlayDoh[side] = 0;
         PlayYeah[side] = 0;
         bSpellsCast[side] = 0;
         m_turnSinceLastEnchanter[side]++;
-        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+        for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->armyType != eCreatureNone)
                 stack->ResetRound();
@@ -991,7 +991,7 @@ void combatManager::ResetRound()
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
 
-    for (TObstacle* iter = Obstacles.begin(); iter != Obstacles.end();
+    for (std::vector<TObstacle>::iterator iter = Obstacles.begin(); iter != Obstacles.end();
             ++iter) {
         TObstacle& obstacle = *iter;
         if (obstacle.duration > 0) {
@@ -1016,7 +1016,7 @@ void combatManager::ResetRound()
 void combatManager::auto_resolve_combat()
 {
     armyGroup local_armies[NUM_SIDES];
-    int side;
+    i32 side;
     for (side = 0; side < NUM_SIDES; side++)
         local_armies[side] = *ArmyGroups[side];
 
@@ -1025,7 +1025,7 @@ void combatManager::auto_resolve_combat()
                    combatTown, EventCell);
 
     for (side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < numArmies[side]; slot++) {
+        for (i32 slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->numTroops > 0
                     && !stack->Is(creatureSiegeWeapon)
@@ -1039,7 +1039,7 @@ void combatManager::auto_resolve_combat()
     }
 }
 
-int combatManager::CheckWin(message* msg)
+i32 combatManager::CheckWin(message* msg)
 {
     if (IsQuickCombat()
             && turn_number > 30)
@@ -1071,7 +1071,7 @@ int combatManager::CheckWin(message* msg)
     return 1;
 }
 
-bool combatManager::is_outside_placement_boundry(int group, int index)
+bool combatManager::is_outside_placement_boundry(i32 group, i32 index)
 {
     if (group == COMBAT_ATTACKER)
         return GridX(index) > BattleTacticsAdvantage * TACTICS_COLUMNS_PER_LEVEL
@@ -1095,7 +1095,7 @@ bool combatManager::valid_wall_target(TWallTargetId wall)
 
 // A hover chooses both the pointer and the possible action. The first
 // matching wall section wins the hit test even when already destroyed.
-int combatManager::GetCommand(int newIndex)
+i32 combatManager::GetCommand(i32 newIndex)
 {
     if (newIndex == INVALID_HEX_INDEX)
         return SELECT_NULL;
@@ -1166,7 +1166,7 @@ int combatManager::GetCommand(int newIndex)
     if (tcell->HasArmy()
             && currentArmy->armyType != eCreatureCatapult) {
         army* target = tcell->get_army();
-        long targetSide = target->get_owning_side();
+        i32 targetSide = target->get_owning_side();
 
         if (InPlacementPhase)
             return SELECT_ARMY_INFO;
@@ -1249,7 +1249,7 @@ int combatManager::GetCommand(int newIndex)
     return SELECT_NULL;
 }
 
-int combatManager::RightClick(int newIndex)
+i32 combatManager::RightClick(i32 newIndex)
 {
     if (newIndex == RIGHT_GENERAL_GRIDINDEX) {
         if (Heroes[COMBAT_DEFENDER]) {
@@ -1301,7 +1301,7 @@ int combatManager::RightClick(int newIndex)
 // A melee order carries two hexes, the target and where to stand.
 // A click on a wide stack's second destination hex moves the anchor
 // one column against the stack's facing.
-void combatManager::DoCommand(int command)
+void combatManager::DoCommand(i32 command)
 {
     army* currentArmy = get_current_army();
 
@@ -1386,7 +1386,7 @@ void combatManager::DoCommand(int command)
     }
 }
 
-void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
+void combatManager::show_eagle_eye(i32 winning_group, i32 dialog_timeout)
 {
     hero* winningHero = Heroes[winning_group];
     if (!winningHero)
@@ -1431,9 +1431,9 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
 }
 
 void combatManager::show_looted_artifacts(
-    std::vector<type_artifact>& looted_artifacts, int dialog_timeout)
+    std::vector<type_artifact>& looted_artifacts, i32 dialog_timeout)
 {
-    type_artifact* artifact = looted_artifacts.begin();
+    std::vector<type_artifact>::iterator artifact = looted_artifacts.begin();
     // Never read. The empty string is constructed and destroyed.
     std::string msg;
     std::vector<type_dialog_resource> rewards;
@@ -1442,8 +1442,8 @@ void combatManager::show_looted_artifacts(
     while (artifact != looted_artifacts.end()) {
         reward.resource = RES_ARTIFACT;
         reward.qualifier =
-            static_cast<unsigned short>(artifact->type)
-            | (static_cast<unsigned short>(artifact->spell) << 16);
+            static_cast<u16>(artifact->type)
+            | (static_cast<u16>(artifact->spell) << 16);
         rewards.push_back(reward);
         artifact++;
         if (artifact == looted_artifacts.end()
@@ -1459,9 +1459,9 @@ void combatManager::show_looted_artifacts(
     }
 }
 
-void combatManager::DoVictory(int winningGroup)
+void combatManager::DoVictory(i32 winningGroup)
 {
-    int iLastAliveSideIndex = 1 - winningGroup;
+    i32 iLastAliveSideIndex = 1 - winningGroup;
     if (iLastAliveSideIndex == COMBAT_ATTACKER && Heroes[COMBAT_ATTACKER]) {
         Heroes[COMBAT_ATTACKER]->remove_artifact(eArtifactHolyGrail);
     } else if (iLastAliveSideIndex == COMBAT_DEFENDER && Heroes[COMBAT_DEFENDER]) {
@@ -1473,10 +1473,10 @@ void combatManager::DoVictory(int winningGroup)
             Heroes[COMBAT_DEFENDER]->remove_artifact(eArtifactHolyGrail);
     }
 
-    for (int side = 0; side < NUM_SIDES; side++) {
-        int survivingTroops = 0;
-        int lastAliveSlot = -1;
-        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+    for (i32 side = 0; side < NUM_SIDES; side++) {
+        i32 survivingTroops = 0;
+        i32 lastAliveSlot = -1;
+        for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->armyType == eCreatureNone)
                 continue;
@@ -1502,21 +1502,21 @@ void combatManager::DoVictory(int winningGroup)
         if (necromancyFactor > 0.0f) {
             skeleton_type =
                 Heroes[winningGroup]->getNecromancyCreature();
-            int raisedHitPoints =
+            i32 raisedHitPoints =
                 akCreatureTypeTraits[skeleton_type].hitPoints;
             bool anythingDied = false;
-            for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+            for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
                 army* stack = &Armies[iLastAliveSideIndex][slot];
                 if (stack->armyType != eCreatureNone) {
-                    int killed = stack->origNumTroops - stack->numTroops;
+                    i32 killed = stack->origNumTroops - stack->numTroops;
                     if (killed > 0) {
                         anythingDied = true;
-                        int hitPoints =
+                        i32 hitPoints =
                             akCreatureTypeTraits[stack->armyType].hitPoints;
                         if (hitPoints > raisedHitPoints)
                             hitPoints = raisedHitPoints;
-                        int lostHitPoints = hitPoints * killed;
-                        int raised = static_cast<int>(
+                        i32 lostHitPoints = hitPoints * killed;
+                        i32 raised = static_cast<i32>(
                             lostHitPoints * necromancyFactor / raisedHitPoints);
                         if (raised > killed)
                             raised = killed;
@@ -1541,7 +1541,7 @@ void combatManager::DoVictory(int winningGroup)
         }
     }
 
-    int iExperience = 0;
+    i32 iExperience = 0;
     std::vector<type_artifact> looted_artifacts;
     if (winningGroup != COMBAT_WINNER_NONE && Heroes[winningGroup]) {
         CalculateGainedExperience(winningGroup, &iExperience);
@@ -1577,7 +1577,7 @@ void combatManager::DoVictory(int winningGroup)
         gpWindowManager->UpdateScreen();
     }
 
-    int DIALOG_TIMEOUT = DIALOG_TIMEOUT_MS;
+    i32 DIALOG_TIMEOUT = DIALOG_TIMEOUT_MS;
     if (gbRemoteOn && !gbThisNetGotAdventureControl) {
         giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT;
     } else {
@@ -1618,11 +1618,11 @@ void combatManager::DoVictory(int winningGroup)
 }
 
 // Drop the odd gold piece before applying the hero's surrender discount.
-long combatManager::get_surrender_cost()
+i32 combatManager::get_surrender_cost()
 {
-    long cost = 0;
+    i32 cost = 0;
 
-    for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
+    for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
         army* currentArmy = &Armies[currControl][slot];
         if (currentArmy->IsActive()
             && !currentArmy->Is(creatureSummoned)
@@ -1635,11 +1635,11 @@ long combatManager::get_surrender_cost()
     }
 
     cost /= 2;
-    cost *= Heroes[currControl]->GetSurrenderCostFactor();
+    cost = static_cast<float>(cost) * Heroes[currControl]->GetSurrenderCostFactor();
     return cost;
 }
 
-int combatManager::DoSurrender()
+i32 combatManager::DoSurrender()
 {
     giSurrenderCost = get_surrender_cost();
     sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
@@ -1682,7 +1682,7 @@ void combatManager::TurnOffSelector(bool draw_it)
     }
 }
 
-void combatManager::CheckChangeHighlighter(int current_index)
+void combatManager::CheckChangeHighlighter(i32 current_index)
 {
     if (IsQuickCombat() || bBattleOver)
         return;
@@ -1801,9 +1801,9 @@ void combatManager::CheckGetAIMove()
     }
 
     if (proceed) {
-        long combatValue = 0;
+        i32 combatValue = 0;
         if (Heroes[opposite_combat_side(currControl)] && Heroes[currControl]) {
-            for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
+            for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
                 army* currentArmy = &Armies[currControl][slot];
                 if (currentArmy->IsActive()) {
                     combatValue += currentArmy->numTroops
@@ -1987,7 +1987,7 @@ bool combatManager::process_move_then_attack(message& msg)
 {
     army* current_army = get_current_army();
     const EFacing oldFacing = current_army->facing;
-    int oldGridIndex = current_army->gridIndex;
+    i32 oldGridIndex = current_army->gridIndex;
 
     ResetCyclingCreatures();
     current_army->joustBonus = 0;
@@ -2037,8 +2037,8 @@ void combatManager::process_first_aid(army* current_army)
 
     hexcell* targetCell = &cell[giNextActionGridIndex];
     army* targetArmy = targetCell->get_army();
-    int healed = SRandom(
-        1, static_cast<int>(
+    i32 healed = SRandom(
+        1, static_cast<i32>(
                current_army->get_controller()->GetFirstAidFactor()
                * 25.0f));
     healed = min(healed, targetArmy->residualDamage);
@@ -2058,7 +2058,7 @@ void combatManager::process_first_aid(army* current_army)
     }
 }
 
-int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
+i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 {
     if (!IsQuickCombat()) {
         mainWindow->ClearCombatMessages();
@@ -2070,7 +2070,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         mainWindow->m_creatureSubWindows[TCombatWindow::COMPACT_RIGHT]->UnShow();
     }
 
-    int result = 1;
+    i32 result = 1;
     gbProcessingCombatAction = 1;
     if (!IsQuickCombat()) {
         if (giNextAction)
@@ -2085,7 +2085,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             && iPlayer[COMBAT_ATTACKER] >= 0 && iPlayer[COMBAT_DEFENDER] >= 0
             && gpGame->IsHuman(iPlayer[COMBAT_DEFENDER])
             && gpGame->IsHuman(iPlayer[COMBAT_ATTACKER])) {
-        int seed = GameTime::Get();
+        i32 seed = GameTime::Get();
         SRand(seed);
         CCombatMainMsg msg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
                                  seed);
@@ -2099,7 +2099,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     }
 
     army* currentArmy = get_current_army();
-    int iReturn = 0;
+    i32 iReturn = 0;
 
     if (CheckWin(&msg)) {
         gbProcessingCombatAction = 0;
@@ -2290,10 +2290,10 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
 void combatManager::ResetCyclingCreatures()
 {
-    int side;
-    int cyclingCreatures = 0;
+    i32 side;
+    i32 cyclingCreatures = 0;
     for (side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < numArmies[side]; slot++) {
+        for (i32 slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (!stack->Is(creatureDead)
                     && stack->currFrameType == cs_fidget) {
@@ -2308,7 +2308,7 @@ void combatManager::ResetCyclingCreatures()
 
     ComputeMaxExtent();
     for (side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < numArmies[side]; slot++) {
+        for (i32 slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (!stack->Is(creatureDead)) {
                 stack->currFrameType = cs_wait;
@@ -2325,10 +2325,10 @@ void combatManager::ResetCyclingCreatures()
 // Offset each stack's next idle animation from the same clock reading.
 void combatManager::ResetCycleTimers()
 {
-    int side;
-    int slot;
+    i32 side;
+    i32 slot;
     army* stack;
-    unsigned long now = GameTime::Get();
+    u32 now = GameTime::Get();
     cmbtHeroLastFidgetTime[COMBAT_ATTACKER] = now;
     cmbtHeroLastFidgetTime[COMBAT_DEFENDER] = now;
 
@@ -2342,16 +2342,16 @@ void combatManager::ResetCycleTimers()
         }
 }
 
-void combatManager::SetCombatViewArmy(int iNewCombatViewArmy)
+void combatManager::SetCombatViewArmy(i32 iNewCombatViewArmy)
 {
     gConfig.iCombatViewArmy = iNewCombatViewArmy;
     DrawFrame();
     WritePrefs();
 }
 
-void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
-                                  int bCombatShowMouseHex,
-                                  int iCombatGridLevel,
+void combatManager::SetCombatGrid(i32 bCombatShowEntireGrid,
+                                  i32 bCombatShowMouseHex,
+                                  i32 iCombatGridLevel,
                                   bool draw_it_now)
 {
     if (gConfig.bCombatShowEntireGrid == bCombatShowEntireGrid
@@ -2376,13 +2376,13 @@ void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
 // Fade the summoned stack into its updated bounding rectangle.
 //
 // Its right and bottom edges are inclusive.
-army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, int iMonQty,
-                             int iGridIndex, int iSetAttributes,
-                             int bFizzleItIn)
+army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, i32 iMonQty,
+                             i32 iGridIndex, i32 iSetAttributes,
+                             i32 bFizzleItIn)
 {
-    long candidate;
-    int iSlot = NO_COMBAT_STACK;
-    long replaced = 0;
+    i32 candidate;
+    i32 iSlot = NO_COMBAT_STACK;
+    i32 replaced = 0;
     for (candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
         if (Armies[iSide][candidate].armyType == eCreatureNone) {
             iSlot = candidate;
@@ -2419,8 +2419,8 @@ army* combatManager::AddArmy(ECombatSide iSide, TCreatureType iMonType, int iMon
     return newArmy;
 }
 
-std::string combatManager::get_tower_string(TWallSection wall, long archers,
-                                          long skill) const
+std::string combatManager::get_tower_string(TWallSection wall, i32 archers,
+                                          i32 skill) const
 {
     if (wallLevel[wall] <= 0)
         return format_string(
@@ -2433,13 +2433,13 @@ std::string combatManager::get_tower_string(TWallSection wall, long archers,
         skill, archers * 2, archers * 3);
 }
 
-void combatManager::ViewCastleBallista(int bIsQuickInfo)
+void combatManager::ViewCastleBallista(i32 bIsQuickInfo)
 {
     if (fortificationLevel < eFortificationCitadel)
         return;
 
-    int iNumArchers;
-    int iSkill;
+    i32 iNumArchers;
+    i32 iSkill;
     std::string msg;
     combatTown->CalcNumLevelArchers(&iNumArchers, &iSkill);
     msg = get_tower_string(eWallSectionMainBuilding,
@@ -2454,9 +2454,9 @@ void combatManager::ViewCastleBallista(int bIsQuickInfo)
     NormalDialog(msg.c_str(), bIsQuickInfo ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT);
 }
 
-bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
+bool combatManager::HandleCombatPlayerDrop(u32 dpid, message& msg)
 {
-    int gamePos = gpGame->GetGamePosFromDPID(dpid);
+    i32 gamePos = gpGame->GetGamePosFromDPID(dpid);
     if (gamePos == -1)
         return false;
 

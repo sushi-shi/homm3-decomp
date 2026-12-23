@@ -16,7 +16,7 @@
 #include "winmgr.h"
 
 // One bit per building.
-__int64 bitNumber[64] = {
+i64 bitNumber[64] = {
     0x0000000000000001i64, 0x0000000000000002i64, 0x0000000000000004i64, 0x0000000000000008i64, 0x0000000000000010i64, 0x0000000000000020i64, 0x0000000000000040i64, 0x0000000000000080i64,
     0x0000000000000100i64, 0x0000000000000200i64, 0x0000000000000400i64, 0x0000000000000800i64, 0x0000000000001000i64, 0x0000000000002000i64, 0x0000000000004000i64, 0x0000000000008000i64,
     0x0000000000010000i64, 0x0000000000020000i64, 0x0000000000040000i64, 0x0000000000080000i64, 0x0000000000100000i64, 0x0000000000200000i64, 0x0000000000400000i64, 0x0000000000800000i64,
@@ -27,7 +27,7 @@ __int64 bitNumber[64] = {
     0x0100000000000000i64, 0x0200000000000000i64, 0x0400000000000000i64, 0x0800000000000000i64, 0x1000000000000000i64, 0x2000000000000000i64, 0x4000000000000000i64, 0x8000000000000000i64
 };
 // The hall shows the next upgrade for each building in this order.
-unsigned char castleSlotsBase[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
+u8 castleSlotsBase[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
     { // Castle
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
@@ -85,22 +85,22 @@ unsigned char castleSlotsBase[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
     },
 };
 // The number of buildings in each town's row of castleSlotsBase.
-const unsigned char g_hallBuildingCounts[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
+const u8 g_hallBuildingCounts[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
 
 // Current hall window and the building displayed in each slot.
 static heroWindow* casWin;
-static unsigned char castleSlotsUse[CASTLE_HALL_SLOT_COUNT];
+static u8 castleSlotsUse[CASTLE_HALL_SLOT_COUNT];
 
 // Resource icons and amounts share their help text. Gold comes first
 // in the text table and last among the resource widgets.
-static const int g_hallHelpIndices[NUM_RESOURCES + 1] = {
+static const i32 g_hallHelpIndices[NUM_RESOURCES + 1] = {
     TResourceDisplay::HELP_WOOD, TResourceDisplay::HELP_MERCURY,
     TResourceDisplay::HELP_ORE, TResourceDisplay::HELP_SULFUR,
     TResourceDisplay::HELP_CRYSTAL, TResourceDisplay::HELP_GEMS,
     TResourceDisplay::HELP_GOLD, TResourceDisplay::HELP_DAY
 };
 
-const char* GetBuildingName(TTownType townType, int buildingId)
+const char* GetBuildingName(TTownType townType, i32 buildingId)
 {
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == MARKETPLACE_SILO_ID)
@@ -112,25 +112,25 @@ const char* GetBuildingName(TTownType townType, int buildingId)
     return gDwellingNames[townType][buildingId - DWELLING_0_ID];
 }
 
-int CanBuy(const town* currTown, int buildingId)
+i32 CanBuy(const town* currTown, i32 buildingId)
 {
-    int cost[NUM_RESOURCES];
+    i32 cost[NUM_RESOURCES];
     currTown->get_build_cost((type_building_id) buildingId, cost);
 
     playerData* player = &gpGame->player[giCurPlayer];
-    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+    for (i32 resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (player->resources[resource] < cost[resource])
             return 0;
     }
     return 1;
 }
 
-void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
+void townManager::SetupCastle(heroWindow* inCasWin, i32 bIsReset)
 {
-    const short buildingBuilt = 0;
-    const short buildingUnavailable = 1;
-    const short buildingUnaffordable = 2;
-    int i;
+    const i16 buildingBuilt = 0;
+    const i16 buildingUnavailable = 1;
+    const i16 buildingUnaffordable = 2;
+    i32 i;
     message msg;
 
     casWin = inCasWin;
@@ -279,12 +279,12 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.extra =
-            reinterpret_cast<int>(GetBuildingName(currTown->GetTownType(), castleSlotsUse[i]));
+            reinterpret_cast<intptr_t>(GetBuildingName(currTown->GetTownType(), castleSlotsUse[i]));
         casWin->BroadcastMessage(msg);
     }
 
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
-        int state = -1;
+        i32 state = -1;
         if (currTown->HasBuilding(castleSlotsUse[i], true))
             state = buildingBuilt;
         else if (!(canBuildMask & bitNumber[castleSlotsUse[i]]))
@@ -321,17 +321,17 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
 }
 
 // The Windows hall fits all eighteen building slots on one page.
-int THallWindow::WindowHandler(message& msg)
+i32 THallWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int i;
-    int building = CASTLE_BUILDING_NONE;
-    int closeRequested = 0;
-    int quickView;
-    int hover = 0;
+    i32 i;
+    i32 building = CASTLE_BUILDING_NONE;
+    i32 closeRequested = 0;
+    i32 quickView;
+    i32 hover = 0;
 
     if (msg.id == MESSAGE_MOUSE_MOVE || msg.id == MESSAGE_WIDGET) {
         if (msg.id == MESSAGE_MOUSE_MOVE) {
@@ -460,7 +460,7 @@ int THallWindow::WindowHandler(message& msg)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         gpTownManager->dialogWindow->BroadcastMessage(msg);
         gpTownManager->dialogWindow->DrawWindow(
             false, CASTLE_ROLLOVER_DRAW_FIRST_ID,

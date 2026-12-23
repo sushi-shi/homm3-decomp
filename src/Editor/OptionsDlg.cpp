@@ -84,11 +84,11 @@ void TOptionsDlg::OnOK()
 {
     CDialog::OnOK();
     if (_m_autosaveCheck.GetCheck()) {
-        int minutes = 0;
+        i32 minutes = 0;
         CString text;
         _m_minutesEdit.GetWindowText(text);
         sscanf(text, "%d", &minutes);
-        minutes = clamp<int>(1, minutes, SOptions::kMaxAutosaveMinutes);
+        minutes = ::clamp<i32>(1, minutes, SOptions::kMaxAutosaveMinutes);
         _m_autosaveMinutes = minutes;
     } else {
         _m_autosaveMinutes = 0;
@@ -113,12 +113,12 @@ void TOptionsDlg::OnAutosaveCheck()
 // Clamp the typed period when the edit loses the focus.
 void TOptionsDlg::OnKillFocusMinutesEdit()
 {
-    int minutes = 0;
+    i32 minutes = 0;
     CString text;
     _m_minutesEdit.GetWindowText(text);
     sscanf(text, "%d", &minutes);
     if (minutes < 1 || minutes > SOptions::kMaxAutosaveMinutes) {
-        minutes = clamp<int>(1, minutes, SOptions::kMaxAutosaveMinutes);
+        minutes = ::clamp<i32>(1, minutes, SOptions::kMaxAutosaveMinutes);
         text.Format("%d", minutes);
         _m_minutesEdit.SetWindowText(text);
     }

@@ -10,7 +10,7 @@
 #include "Editor/ObjectSpecializations.h"
 
 // The check of each resource type; wood has none.
-static const int g_resourceCheckIds[kNumGameResourceTypes] = {
+static const i32 g_resourceCheckIds[kNumGameResourceTypes] = {
     0,
     IDC_RES2_CHECK,
     IDC_RES3_CHECK,
@@ -30,7 +30,7 @@ TAbandonedMinePropsDlg::TAbandonedMinePropsDlg(CWnd* pParent, TAbandonedMine* pM
 // Note a resource check's new state. When the last checked resource is
 // cleared, the next resource after it (wrapping round, wood skipped) is
 // checked and noted in its place.
-void TAbandonedMinePropsDlg::_onResourceCheck(unsigned int type)
+void TAbandonedMinePropsDlg::_onResourceCheck(u32 type)
 {
     if (!_m_aResourceCheck[type].GetCheck()) {
         if (!_m_abPotentialResource[type])
@@ -38,7 +38,7 @@ void TAbandonedMinePropsDlg::_onResourceCheck(unsigned int type)
         _m_abPotentialResource.set(type, false);
         if (--_m_numPotentialResources != 0)
             return;
-        unsigned int nextType = type;
+        u32 nextType = type;
         do {
             if (++nextType >= kNumGameResourceTypes)
                 nextType = eResourceWood;
@@ -55,7 +55,7 @@ void TAbandonedMinePropsDlg::_onResourceCheck(unsigned int type)
 
 void TAbandonedMinePropsDlg::DoDataExchange(CDataExchange* pDX)
 {
-    for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
+    for (u32 type = 0; type < kNumGameResourceTypes; type++) {
         if (type != eResourceWood)
             DDX_Control(pDX, g_resourceCheckIds[type], _m_aResourceCheck[type]);
     }
@@ -81,11 +81,11 @@ int TAbandonedMinePropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-int TAbandonedMinePropsDlg::DoModal()
+i32 TAbandonedMinePropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (_m_bModified) {
-        for (unsigned int type = 0; type < kNumGameResourceTypes; type++) {
+        for (u32 type = 0; type < kNumGameResourceTypes; type++) {
             if (type != eResourceWood)
                 _m_pMine->setBIsPotentialResource(TGameResourceType(type), _m_abPotentialResource[type]);
         }
@@ -107,7 +107,7 @@ BOOL TAbandonedMinePropsDlg::OnInitDialog()
     GetDlgItem(IDC_RES7_CHECK)->SetWindowText(SAbandonedMinePropsDlgText::kRes7CheckStr);
     _m_bModified = false;
     _m_numPotentialResources = _m_pMine->getNumPotentialResources();
-    unsigned int type;
+    u32 type;
     for (type = 0; type < kNumGameResourceTypes; type++) {
         if (type != eResourceWood)
             _m_abPotentialResource[type] = _m_pMine->getBIsPotentialResource(TGameResourceType(type));
@@ -123,7 +123,7 @@ BOOL TAbandonedMinePropsDlg::OnInitDialog()
 void TAbandonedMinePropsDlg::OnOK()
 {
     CDialog::OnOK();
-    unsigned int type;
+    u32 type;
     for (type = 0; type < kNumGameResourceTypes; type++) {
         if (type != eResourceWood)
             _m_abPotentialResource[type] = _m_aResourceCheck[type].GetCheck() != 0;

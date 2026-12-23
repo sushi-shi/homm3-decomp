@@ -1,6 +1,7 @@
 #ifndef HOMM3_MOUSEMGR_H
 #define HOMM3_MOUSEMGR_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 
 #include "basemgr.h"
@@ -33,26 +34,26 @@ public:
     };
 
     mouseManager();
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
     virtual ~mouseManager();
     void HidePointer();
     void ShowPointer(bool force);
-    void SetPointer(int new_frame, EPointerSet new_set);
-    void MouseCoords(int& x, int& y);
+    void SetPointer(i32 new_frame, EPointerSet new_set);
+    void MouseCoords(i32& x, i32& y);
     void Update(bool bForceIt);
     void CheckUpdate();
 
     // Both calls report the current count without changing it.
-    int Enable() { return DisableCount; }
+    i32 Enable() { return DisableCount; }
 
-    int Disable() { return DisableCount; }
+    i32 Disable() { return DisableCount; }
 
     bool IsVis() const;
-    int GetFrame() const;
+    i32 GetFrame() const;
     EPointerSet GetSet() const;
-    int bNoChangePointer;
+    i32 bNoChangePointer;
 
 private:
     enum { MAX_POINTERS = 144, MAX_POINTER_WIDTH = 64, MAX_POINTER_HEIGHT = 64 };
@@ -64,31 +65,31 @@ private:
 
     void SaveAndDraw(IDirectDrawSurface* dst_surface,
                      IDirectDrawSurface* save_surface,
-                     const RECT& dst_rect, int x, int y);
+                     const RECT& dst_rect, i32 x, i32 y);
     void RestoreUnderlying(IDirectDrawSurface* surface,
                            const RECT& dst_rect);
 
     RECT LastDraw;
     EPointerSet Set;
-    int Frame;
+    i32 Frame;
     CSprite* Sprite;
-    int ImageX;
-    int ImageY;
-    int DisableCount;
+    i32 ImageX;
+    i32 ImageY;
+    i32 DisableCount;
 
     bool SystemPointerIsOn;
 
-    int iHideCount;
+    i32 iHideCount;
 
 public:
     // Client coordinates of the click point.
-    int CurrentX;
-    int CurrentY;
+    i32 CurrentX;
+    i32 CurrentY;
 
 private:
     void GetPointerPosition();
 
-    int Busy;
+    i32 Busy;
     CRITICAL_SECTION CriticalSection;
 
 public:
@@ -100,10 +101,10 @@ public:
     void ReloadFrame() { LoadFrame(GetFrame()); }
 
 private:
-    void LoadFrame(int new_frame);
+    void LoadFrame(i32 new_frame);
 };
 
-inline int mouseManager::GetFrame() const
+inline i32 mouseManager::GetFrame() const
 {
     return Frame;
 }

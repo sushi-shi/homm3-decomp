@@ -43,7 +43,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
-    int i;
+    i32 i;
     for (i = 0; i < VOLUME_STEPS; ++i)
         Widgets.push_back(new iconWidget(
             29 + i * (VOLUME_STEP_WIDTH + 1), 303,
@@ -157,7 +157,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         61, 154, 168, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -211,11 +211,11 @@ TCombatOptionsWindow::TCombatOptionsWindow()
 TCombatOptionsWindow::~TCombatOptionsWindow()
 {
     g_combatOptionsScreen = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
-int TCombatOptionsWindow::convertID2HelpID(int id) const
+i32 TCombatOptionsWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
@@ -226,7 +226,7 @@ int TCombatOptionsWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-static void UpdateCombatOptions(int bFirstUpdate);
+static void UpdateCombatOptions(i32 bFirstUpdate);
 
 void TCombatOptionsWindow::DoModal()
 {
@@ -239,7 +239,7 @@ void TCombatOptionsWindow::DoModal()
 
 void TCombatOptionsWindow::HighlightCombatSpeed()
 {
-    for (int speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
+    for (i32 speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
         GetWidget(speed)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
     GetWidget(gConfig.iCombatSpeed + ANIMATION_SPEED_0_ID)->send_message(
@@ -266,16 +266,16 @@ void TCombatOptionsWindow::HighlightMouseShadow()
 
 // Each change updates the controls immediately. DoModal writes preferences
 // once, on closing the dialog.
-int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
+i32 TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
 {
-    int i;
+    i32 i;
     bool exitFlag = false;
     PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
                 || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
+            i32 helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
             if (helpID >= 0)
                 NormalDialog(gCombatOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
@@ -283,7 +283,7 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_SELECT: {
-            int id = g_combatOptionsScreen->findWidget(msg.mouseX, msg.mouseY);
+            i32 id = g_combatOptionsScreen->findWidget(msg.mouseX, msg.mouseY);
             if (id >= TCombatOptionsWindow::AUTO_CREATURES_ID
                     && id <= TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
                     && button::click_sample) {
@@ -568,7 +568,7 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static void UpdateCombatOptions(int bFirstUpdate)
+static void UpdateCombatOptions(i32 bFirstUpdate)
 {
     if (!bFirstUpdate) {
         g_combatOptionsScreen->DrawWindow(true);

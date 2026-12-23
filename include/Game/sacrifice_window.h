@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "hero.h"
 
@@ -15,7 +16,7 @@ class type_func_button;
 // kNumArtifactSlots, one past the last equipment slot.
 struct type_artifact_offering : public type_artifact {
     TArtifactSlot source;
-    long value;
+    i32 value;
 
     void set(const type_artifact& arg, TArtifactSlot slot, const hero* this_hero);
 };
@@ -56,10 +57,10 @@ extern THelpText
     gTransformerWindowHelp[TRANSFORMER_HELP_COUNT];
 
 struct type_icon_definition {
-    long m_x;
-    long m_y;
-    long m_width;
-    long m_height;
+    i32 m_x;
+    i32 m_y;
+    i32 m_width;
+    i32 m_height;
     const char* m_image;
 };
 
@@ -78,63 +79,63 @@ struct type_creature_offering {
     iconWidget* m_offeringIconWidget;
     iconWidget* m_offeringSelectionFrame;
     textWidget* m_experienceText;
-    long m_group;
-    long m_amount;
+    i32 m_group;
+    i32 m_amount;
 };
 
 // The altar keeps both sets of controls alive and shows one at a time.
 class type_sacrifice_window : public CAdvPopup {
 public:
-    type_sacrifice_window(hero* new_hero, int cur_player);
+    type_sacrifice_window(hero* new_hero, i32 cur_player);
     virtual ~type_sacrifice_window();
 
     void artifact_click(TArtifactSlot slot, bool right_click);
-    void backpack_click(long slot, bool right_click);
-    void creature_click(long slot, bool right_click,
+    void backpack_click(i32 slot, bool right_click);
+    void creature_click(i32 slot, bool right_click,
                         bool left_pane);
-    void offering_click(long slot, bool right_click);
+    void offering_click(i32 slot, bool right_click);
 
     virtual void DoModal(bool fadeIn);
-    virtual int WindowHandler(message& msg);
-    virtual int ExitDialog(message& msg);
+    virtual i32 WindowHandler(message& msg);
+    virtual i32 ExitDialog(message& msg);
     virtual void handle_widget_hover(widget* current_widget);
 
 private:
     bool add_artifact(type_artifact artifact, TArtifactSlot source);
     void clear();
-    void create_artifact_widgets(long& widget_id, int cur_player);
-    long create_creature_icons(
-        long icon_x, long icon_y, long columns, long rows,
-        long item_number, long& widget_id, iconWidget** icon_widgets,
+    void create_artifact_widgets(i32& widget_id, i32 cur_player);
+    i32 create_creature_icons(
+        i32 icon_x, i32 icon_y, i32 columns, i32 rows,
+        i32 item_number, i32& widget_id, iconWidget** icon_widgets,
         iconWidget** selection_widgets, textWidget** text_widgets,
         bool left_pane);
-    void create_creature_widgets(long& widget_id, int cur_player);
-    static int empty_backpack(message& msg);
+    void create_creature_widgets(i32& widget_id, i32 cur_player);
+    static i32 empty_backpack(message& msg);
     void empty_backpack();
-    long get_max_amount(long slot) const;
+    i32 get_max_amount(i32 slot) const;
     void pick_up_artifact(type_artifact artifact, TArtifactSlot slot,
                           bool new_artifact);
     void put_down_artifact(bool change_experience);
     void return_artifact(const type_artifact_offering& artifact);
     void set_artifact_mode();
     void set_creature_mode();
-    void set_creature_sacrifice(long slot, long new_amount);
+    void set_creature_sacrifice(i32 slot, i32 new_amount);
     void update_backpack();
     void update_experience();
     void update_all_slots();
-    void update_artifact_offering(long slot);
+    void update_artifact_offering(i32 slot);
     void update_creature_offering(type_creature_offering& creature);
     void update_slot(TArtifactSlot slot);
-    static int all_artifacts(message& msg);
-    static int all_creatures(message& msg);
-    static void creature_slider_change(int state, heroWindow* parent_window);
-    static int exit_click(message& msg);
-    static int max_creatures(message& msg);
-    static int sacrifice(message& msg);
-    static int sacrifice_artifacts(message& msg);
-    static int sacrifice_creatures(message& msg);
-    static int scroll_backpack_left(message& msg);
-    static int scroll_backpack_right(message& msg);
+    static i32 all_artifacts(message& msg);
+    static i32 all_creatures(message& msg);
+    static void creature_slider_change(i32 state, heroWindow* parent_window);
+    static i32 exit_click(message& msg);
+    static i32 max_creatures(message& msg);
+    static i32 sacrifice(message& msg);
+    static i32 sacrifice_artifacts(message& msg);
+    static i32 sacrifice_creatures(message& msg);
+    static i32 scroll_backpack_left(message& msg);
+    static i32 scroll_backpack_right(message& msg);
 
     enum { const_base_widget_id = 100 };
 
@@ -144,7 +145,7 @@ private:
     bool can_sacrifice_artifacts;
     bool can_sacrifice_creatures;
 
-    long total_experience;
+    i32 total_experience;
     textWidget* experience_widget;
     textWidget* experience_total_widget;
     textWidget* current_artifact_value;
@@ -179,29 +180,29 @@ class type_skeleton_window : public CAdvPopup {
 public:
     type_skeleton_window(armyGroup* new_army);
     virtual ~type_skeleton_window();
-    void creature_click(long side, long slot, bool right_click);
-    virtual int WindowHandler(message& msg);
-    virtual int ExitDialog(message& msg);
+    void creature_click(i32 side, i32 slot, bool right_click);
+    virtual i32 WindowHandler(message& msg);
+    virtual i32 ExitDialog(message& msg);
     virtual void handle_widget_hover(widget* current_widget);
 
 private:
     void create_creature_icons(
-        long icon_x, long icon_y, long columns, long rows,
-        long group_number, long item_number, long& widget_id,
+        i32 icon_x, i32 icon_y, i32 columns, i32 rows,
+        i32 group_number, i32 item_number, i32& widget_id,
         iconWidget** icon_widgets, iconWidget** selection_widgets,
         textWidget** text_widgets);
     void unselect();
-    void update(long group, long index);
+    void update(i32 group, i32 index);
     void update_buttons();
-    static int handler(message& msg);
-    static int all_creatures(message& msg);
-    static int exit_click(message& msg);
-    static int sacrifice(message& msg);
+    static i32 handler(message& msg);
+    static i32 all_creatures(message& msg);
+    static i32 exit_click(message& msg);
+    static i32 sacrifice(message& msg);
     textWidget* rollover_widget;
     type_func_button* sacrifice_button;
     type_func_button* all_creatures_button;
-    long selected_group;
-    long selected_index;
+    i32 selected_group;
+    i32 selected_index;
     armyGroup selected_creatures;
     armyGroup* armies[2];
     iconWidget* army_widget[2][armyGroup::ARMY_GROUP_SLOT_COUNT];

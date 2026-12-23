@@ -3,17 +3,17 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Heroes3", "Game\Heroes3.vcxproj", "{317B0CC7-6B68-535B-B424-E3CA0AB491CB}"
+	ProjectSection(ProjectDependencies) = postProject
+		{2E564196-0B86-5FE3-B948-7BA5CA75F852} = {2E564196-0B86-5FE3-B948-7BA5CA75F852}
+		{E4B1A0D6-E294-52F5-AC23-F79F00CAFF97} = {E4B1A0D6-E294-52F5-AC23-F79F00CAFF97}
+	EndProjectSection
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Campaign Editor", "CampaignEditor\Campaign Editor.vcxproj", "{6A878D68-EE34-5EA5-8AA7-186B09B48100}"
 	ProjectSection(ProjectDependencies) = postProject
 		{2E564196-0B86-5FE3-B948-7BA5CA75F852} = {2E564196-0B86-5FE3-B948-7BA5CA75F852}
 		{E4B1A0D6-E294-52F5-AC23-F79F00CAFF97} = {E4B1A0D6-E294-52F5-AC23-F79F00CAFF97}
 		{4647C9ED-597F-5146-9133-CCAC705A018F} = {4647C9ED-597F-5146-9133-CCAC705A018F}
-	EndProjectSection
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Heroes3", "Game\Heroes3.vcxproj", "{317B0CC7-6B68-535B-B424-E3CA0AB491CB}"
-	ProjectSection(ProjectDependencies) = postProject
-		{2E564196-0B86-5FE3-B948-7BA5CA75F852} = {2E564196-0B86-5FE3-B948-7BA5CA75F852}
-		{E4B1A0D6-E294-52F5-AC23-F79F00CAFF97} = {E4B1A0D6-E294-52F5-AC23-F79F00CAFF97}
 	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Map Editor", "Editor\Map Editor.vcxproj", "{B1500798-44A8-5313-BCD4-D442F0F43409}"
@@ -32,6 +32,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Victor", "..\vendor\victor-
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zlib", "..\vendor\zlib-1.1.3\zlib.vcxproj", "{E4B1A0D6-E294-52F5-AC23-F79F00CAFF97}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TypeChecks", "..\tests\TypeChecks.vcxproj", "{7F0E1F3A-6C52-5B0E-9D0B-2F6B5B1F8A51}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Release|Win32 = Release|Win32
@@ -49,6 +51,8 @@ Global
 		{2E564196-0B86-5FE3-B948-7BA5CA75F852}.Release|Win32.Build.0 = Release|Win32
 		{E4B1A0D6-E294-52F5-AC23-F79F00CAFF97}.Release|Win32.ActiveCfg = Release|Win32
 		{E4B1A0D6-E294-52F5-AC23-F79F00CAFF97}.Release|Win32.Build.0 = Release|Win32
+		{7F0E1F3A-6C52-5B0E-9D0B-2F6B5B1F8A51}.Release|Win32.ActiveCfg = Release|Win32
+		{7F0E1F3A-6C52-5B0E-9D0B-2F6B5B1F8A51}.Release|Win32.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

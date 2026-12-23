@@ -48,7 +48,7 @@ bool bSetupFlash;
 
 // Selection changes the live setup only when starting a campaign.
 // With no bonus choice to make, the scenario is ready to start.
-void TCampaignBrief::Select(int which)
+void TCampaignBrief::Select(i32 which)
 {
     if (m_scenarios[which].m_available) {
         ClearSelected();
@@ -96,7 +96,7 @@ void TCampaignBrief::Select(int which)
     }
 }
 
-int TCampaignBrief::decrease_difficulty(message& msg)
+i32 TCampaignBrief::decrease_difficulty(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -109,7 +109,7 @@ int TCampaignBrief::decrease_difficulty(message& msg)
     return 0;
 }
 
-int TCampaignBrief::increase_difficulty(message& msg)
+i32 TCampaignBrief::increase_difficulty(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -124,20 +124,20 @@ int TCampaignBrief::increase_difficulty(message& msg)
 
 // Send the name to the title widget and replace the text in the
 // description scroller.
-void TCampaignBrief::ResetMapAndDescription(int which)
+void TCampaignBrief::ResetMapAndDescription(i32 which)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MAP_NAME_ID;
-    msg.extra = reinterpret_cast<int>(m_scenarios[which].Name.c_str());
+    msg.extra = reinterpret_cast<intptr_t>(m_scenarios[which].Name.c_str());
     BroadcastMessage(msg);
     m_scroller->set_text(m_scenarios[which].Description.c_str());
 }
 
 void TCampaignBrief::ClearSelected()
 {
-    for (int i = 0; i < m_campaign->get_region_count(); i++) {
+    for (i32 i = 0; i < m_campaign->get_region_count(); i++) {
         if (m_scenarios[i].m_available)
             GetWidget(MAP_SELECTED_1_ID + i)->hide();
     }
@@ -150,7 +150,7 @@ void TCampaignBrief::SetupCurrentTerritory()
     if (g_campaignBriefViewFromGame) {
         m_selectedScenario = gpGame->sCampaign.get_scenario_id();
     } else {
-        for (int selectedIndex = 0;
+        for (i32 selectedIndex = 0;
              selectedIndex < m_campaign->get_region_count();
              ++selectedIndex) {
             if (m_scenarios[selectedIndex].m_available) {
@@ -163,7 +163,7 @@ void TCampaignBrief::SetupCurrentTerritory()
 }
 
 // The local player's slot in the selected scenario.
-int playerSlot;
+i32 playerSlot;
 
 // Pack the occupied positions into separate rows of ally and enemy
 // flags. Each row starts hidden.
@@ -172,9 +172,9 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
     playerSlot =
         m_campaign->get_starting_position(m_selectedScenario,
             gpGame->sCampaign.get_bonus_choice());
-    int enemyFlag = 0;
-    int allyFlag = 0;
-    for (int i = 0; i < kNumPlayers; i++) {
+    i32 enemyFlag = 0;
+    i32 allyFlag = 0;
+    for (i32 i = 0; i < kNumPlayers; i++) {
         GetWidget(i + ENEMY_FLAG1_ID)->hide();
         GetWidget(i + ALLY_FLAG1_ID)->hide();
         if (gpGame->sSetup.playerPos[i] < 0)
@@ -226,7 +226,7 @@ void TCampaignBrief::AddBonusIcons()
     m_spriteBonusImages[2] = new iconWidget(
         612, 455, 58, 64, CHOICE_3_HIGHLIGHT_ID, NULL);
 
-    int i;
+    i32 i;
     for (i = 0; i < kMaxStartingChoices; ++i) {
         m_startBonusBorders[i]->set_visible(false);
         Widgets.push_back(m_startBonusBorders[i]);
@@ -296,9 +296,9 @@ void TCampaignBrief::AddBonusIcons()
 //   Two choices               [509]        [577]
 void TCampaignBrief::UpdateBonusIcons()
 {
-    int selectedScenario = m_selectedScenario;
+    i32 selectedScenario = m_selectedScenario;
     t_scenario* scenario = m_campaign->get_scenario(selectedScenario);
-    int i;
+    i32 i;
 
     if (scenario->get_bonus_count() == t_scenario_start_options::CHOICE_COUNT_PAIR) {
         m_startBonusBorders[0]->x = 509;
@@ -342,14 +342,14 @@ void TCampaignBrief::UpdateBonusIcons()
 }
 
 std::string t_scenario::get_right_click_text(
-    t_campaign_header& campaign, int option) const
+    t_campaign_header& campaign, i32 option) const
 {
     return m_options->get_right_click_text(campaign, option);
 }
 
 void TCampaignBrief::update_difficulty()
 {
-    for (int i = 0; i < GAME_DIFFICULTY_COUNT; i++) {
+    for (i32 i = 0; i < GAME_DIFFICULTY_COUNT; i++) {
         if (i == gpGame->sSetup.difficulty)
             m_difficultyButtons[i]->show();
         else
@@ -377,7 +377,7 @@ void TCampaignBrief::update_difficulty()
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
-    int i;
+    i32 i;
 
     g_campaignBriefViewFromGame = bViewFromGame;
 
@@ -391,7 +391,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         gpGame->sCampaign.set_bonus_choice(t_campaign_state::BRIEFING_CHOICE_NONE);
     }
 
-    zBuffer = new unsigned short[width * height];
+    zBuffer = new u16[width * height];
     memset(zBuffer, 0, width * height * sizeof(*zBuffer));
     Widgets.reserve(NWIDGETS);
 
@@ -454,7 +454,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         m_scenarios[i].m_available = bitMask[i];
     }
 
-    int regionMap = m_campaign->getRegionMap();
+    i32 regionMap = m_campaign->getRegionMap();
     const TCampaignMapTraits& mapTraits = akCampaignMapTraits[regionMap];
     Widgets.push_back(new bitmapBorder16(
                     0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID,
@@ -463,10 +463,10 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     for (i = 0; i < mapTraits.m_numRegions; ++i) {
         const TCampaignMapTraits::TRegionTraits& region =
             mapTraits.m_akRegionTraits[i];
-        int mx = region.m_offsetX;
-        int my = region.m_offsetY;
+        i32 mx = region.m_offsetX;
+        i32 my = region.m_offsetY;
         if (m_campaign->get_scenario(i)->valid()) {
-            int color = m_campaign->get_scenario(i)->get_color();
+            i32 color = m_campaign->get_scenario(i)->get_color();
             if (gpGame->sCampaign.get_scenario(i).m_completed) {
                 Widgets.push_back(new bitmapBorder(
                                 mx, my, 20, 20,
@@ -607,11 +607,11 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     m_campaign->startMusic();
 
     if (bViewFromGame) {
-        const int borderCount = LAST_BONUS_BORDER_ID - FIRST_BONUS_BORDER_ID + 1;
-        for (int buttonIndex = 0; buttonIndex < borderCount; ++buttonIndex) {
+        const i32 borderCount = LAST_BONUS_BORDER_ID - FIRST_BONUS_BORDER_ID + 1;
+        for (i32 buttonIndex = 0; buttonIndex < borderCount; ++buttonIndex) {
             widget* w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             if (w) {
-                int choice = gpGame->sCampaign.get_bonus_choice();
+                i32 choice = gpGame->sCampaign.get_bonus_choice();
                 w->set_visible(buttonIndex == choice);
             }
         }
@@ -674,7 +674,7 @@ TCampaignBrief::~TCampaignBrief()
 }
 
 // All three region overlays share one help index per map.
-int TCampaignBrief::convertID2HelpID(int id) const
+i32 TCampaignBrief::convertID2HelpID(i32 id) const
 {
     if (id <= BACKGROUND_ID || id >= WIDGET_ID_END)
         return -1;
@@ -698,10 +698,10 @@ void TCampaignBrief::DoModal()
 
 // Flash available regions for six frames before accepting input. Right-click
 // uses the pixel map for regions and the widget's help for bonuses.
-int TCampaignBrief::message_handler(message& msg)
+i32 TCampaignBrief::message_handler(message& msg)
 {
-    static int flashLeft = 0;
-    static unsigned long flashTime;
+    static i32 flashLeft = 0;
+    static u32 flashTime;
     bool exitFlag = false;
     TCampaignBrief* brief = static_cast<TCampaignBrief*>(msg.window);
 
@@ -716,7 +716,7 @@ int TCampaignBrief::message_handler(message& msg)
             flashTime = GameTime::NextFrameTime(flashTime, 125);
             --flashLeft;
 
-            int i;
+            i32 i;
             for (i = 0; i < brief->m_campaign->get_region_count(); ++i) {
                 if (brief->m_scenarios[i].m_available) {
                     if (flashLeft & 1) {
@@ -738,7 +738,7 @@ int TCampaignBrief::message_handler(message& msg)
     }
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-        const int widgetId = msg.codeY;
+        const i32 widgetId = msg.codeY;
         if (widgetId == CHOICE_1_ID
             || widgetId == CHOICE_2_ID
             || widgetId == CHOICE_3_ID
@@ -751,9 +751,9 @@ int TCampaignBrief::message_handler(message& msg)
             if (w)
                 NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP);
         } else {
-            int regionId = brief->zBuffer[brief->width * msg.mouseY + msg.mouseX];
+            i32 regionId = brief->zBuffer[brief->width * msg.mouseY + msg.mouseX];
             if (regionId) {
-                int helpID = brief->convertID2HelpID(regionId);
+                i32 helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {
                     if (helpID < 100) {
                         std::string text;
@@ -773,9 +773,9 @@ int TCampaignBrief::message_handler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case DIALOG_RETURN_OK: {
-                int selected = brief->m_selectedScenario;
-                int choice = gpGame->sCampaign.get_bonus_choice();
-                int difficulty = gpGame->sSetup.difficulty;
+                i32 selected = brief->m_selectedScenario;
+                i32 choice = gpGame->sCampaign.get_bonus_choice();
+                i32 difficulty = gpGame->sSetup.difficulty;
 
                 gpGame->sCampaign.set_scenario(selected);
                 if (gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_NEUTRAL1
@@ -793,7 +793,7 @@ int TCampaignBrief::message_handler(message& msg)
                        sizeof(ArtifactGoldResource));
                 IncProgressBar(true);
 
-                int gamePos =
+                i32 gamePos =
                     brief->m_campaign->get_starting_position(selected, choice);
                 strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
                 giThisGamePos = gamePos;
@@ -900,13 +900,13 @@ int TCampaignBrief::message_handler(message& msg)
             case CHOICE_3_HIGHLIGHT_ID: {
                 if (g_campaignBriefViewFromGame)
                     break;
-                int choice;
+                i32 choice;
                 if (msg.codeY < CHOICE_1_HIGHLIGHT_ID)
                     choice = msg.codeY - CHOICE_1_ID;
                 else
                     choice = msg.codeY - CHOICE_1_HIGHLIGHT_ID;
                 gpGame->sCampaign.set_bonus_choice(choice);
-                int i;
+                i32 i;
                 for (i = 0; i < kMaxStartingChoices; ++i)
                     brief->m_startBonusBorders[i]->set_visible(i == choice);
                 widget* ok = brief->GetWidget(DIALOG_RETURN_OK);

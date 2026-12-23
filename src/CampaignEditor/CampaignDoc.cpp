@@ -20,16 +20,16 @@
 namespace {
 class TFileContent {
 public:
-    TFileContent(int size, auto_ptr<char> pData);
+    TFileContent(i32 size, auto_ptr<char> pData);
     virtual ~TFileContent();
 
     auto_ptr<streambuf> createInflateBuf() const;
 
     const char* getData() const { return m_pData.get(); }
-    int getSize() const { return m_size; }
+    i32 getSize() const { return m_size; }
 
 private:
-    int m_size;
+    i32 m_size;
     // Retail bug: the map data is allocated with new[] (loadCampaign,
     // TCampaignDoc::loadScenarioMap), and auto_ptr frees it with delete.
     auto_ptr<char> m_pData;
@@ -37,7 +37,7 @@ private:
 
 class TStrGzInflateBufBase {
 public:
-    TStrGzInflateBufBase(const char* pData, int size) : m_strBuf(pData, size) {}
+    TStrGzInflateBufBase(const char* pData, i32 size) : m_strBuf(pData, size) {}
     virtual ~TStrGzInflateBufBase() {}
 
 protected:
@@ -46,7 +46,7 @@ protected:
 
 class TStrGzInflateBuf : private TStrGzInflateBufBase, public TGzInflateBuf {
 public:
-    TStrGzInflateBuf(const char* pData, int size)
+    TStrGzInflateBuf(const char* pData, i32 size)
         : TStrGzInflateBufBase(pData, size), TGzInflateBuf(&m_strBuf) {}
 };
 
@@ -54,13 +54,13 @@ public:
 // the header read out of it.
 class TGzDeflatedScenarioMap : public TFileContent, public TCampaignScenarioMap {
 public:
-    TGzDeflatedScenarioMap(const string& fileName, int size, auto_ptr<char> pData, int campaignVersion,
+    TGzDeflatedScenarioMap(const string& fileName, i32 size, auto_ptr<char> pData, i32 campaignVersion,
                            bool bAnyVersion);
 };
 
 class TScenarioStartingBonusWriter : private TScenarioStartingBonus::TVisitor {
 public:
-    void write(const TScenarioStartingBonus& bonus, TRawOStream& oStream, int version);
+    void write(const TScenarioStartingBonus& bonus, TRawOStream& oStream, i32 version);
 
     virtual void visit(const TScenarioBonusSpell& bonus);
     virtual void visit(const TScenarioBonusCreature& bonus);
@@ -73,12 +73,12 @@ public:
 
 private:
     TRawOStream* m_pOStream;
-    int m_version;
+    i32 m_version;
 };
 
 class TScenarioStartingOptionsWriter : private TScenarioStartingOptions::TVisitor {
 public:
-    void write(const TScenarioStartingOptions* pOptions, TRawOStream& oStream, int version);
+    void write(const TScenarioStartingOptions* pOptions, TRawOStream& oStream, i32 version);
 
     virtual void visit(const TScenarioOptionsBonus& options);
     virtual void visit(const TScenarioOptionsCrossoverScenario& options);
@@ -86,7 +86,7 @@ public:
 
 private:
     TRawOStream* m_pOStream;
-    int m_version;
+    i32 m_version;
 };
 
 // A scenario as a campaign file stores it: the map file name and the
@@ -102,18 +102,21 @@ private:
 //     byte    has prologue, then the prologue
 //     byte    has epilogue, then the epilogue
 struct TScenarioRecord {
-    explicit TScenarioRecord(int numScenarios)
+    explicit TScenarioRecord(i32 numScenarios)
         : m_mapSize(0), m_prerequisites(numScenarios, false), m_regionColor(0),
           m_difficulty(TScenario::eDifficultyNormal) {}
+    // The vector of records fills itself with copies. Copying an auto_ptr
+    // member would empty the source.
+    TScenarioRecord(const TScenarioRecord& other);
 
-    void read(TRawIStream& iStream, int version);
-    void write(TRawOStream& oStream, int version) const;
+    void read(TRawIStream& iStream, i32 version);
+    void write(TRawOStream& oStream, i32 version) const;
 
     string m_mapFileName;
-    unsigned int m_mapSize;
+    u32 m_mapSize;
     vector<bool> m_prerequisites;
-    int m_regionColor;
-    int m_difficulty;
+    i32 m_regionColor;
+    i32 m_difficulty;
     string m_regionDesc;
     auto_ptr<TScenarioPrologue> m_pPrologue;
     auto_ptr<TScenarioPrologue> m_pEpilogue;
@@ -122,7 +125,7 @@ struct TScenarioRecord {
 };
 
 // Indexed by TCampaignVersion.
-const int kFileVersions[] = {
+const i32 kFileVersions[] = {
     CAMPAIGN_FORMAT_ROE, CAMPAIGN_FORMAT_AB, CAMPAIGN_FORMAT_SOD
 };
 
@@ -134,7 +137,7 @@ enum {
 // A CString's buffer for a callee to fill, released when it goes out of scope.
 class TStringBuffer {
 public:
-    TStringBuffer(CString& string, int minBufLength)
+    TStringBuffer(CString& string, i32 minBufLength)
         : m_pString(&string), m_pBuffer(string.GetBuffer(minBufLength)) {}
 
     ~TStringBuffer() { m_pString->ReleaseBuffer(); }
@@ -154,7 +157,7 @@ bool promptTextFileName(LPCTSTR title, BOOL bOpenFileDialog, DWORD flags, CStrin
     CString filter;
     CString defaultExt;
     CString filterText(kTextFileFilterStr);
-    int separator = filterText.ReverseFind('\n');
+    i32 separator = filterText.ReverseFind('\n');
     defaultExt = filterText.Right(filterText.GetLength() - separator - 2);
     filter = filterText.Left(separator);
     filter += "|*";
@@ -165,7 +168,7 @@ bool promptTextFileName(LPCTSTR title, BOOL bOpenFileDialog, DWORD flags, CStrin
     filter += "|*.*||";
     CFileDialog dlg(bOpenFileDialog, defaultExt, NULL, flags, filter, NULL);
     CString name(title);
-    int dot = name.ReverseFind('.');
+    i32 dot = name.ReverseFind('.');
     if (dot != -1 && name.GetLength() - dot <= 4)
         name.Delete(dot + 1, name.GetLength() - dot - 1);
     else
@@ -177,7 +180,7 @@ bool promptTextFileName(LPCTSTR title, BOOL bOpenFileDialog, DWORD flags, CStrin
     return dlg.DoModal() == IDOK;
 }
 
-TFileContent::TFileContent(int size, auto_ptr<char> pData)
+TFileContent::TFileContent(i32 size, auto_ptr<char> pData)
     : m_size(size), m_pData(pData)
 {
 }
@@ -186,8 +189,8 @@ inline TFileContent::~TFileContent()
 {
 }
 
-TGzDeflatedScenarioMap::TGzDeflatedScenarioMap(const string& fileName, int size, auto_ptr<char> pData,
-                                               int campaignVersion, bool bAnyVersion)
+TGzDeflatedScenarioMap::TGzDeflatedScenarioMap(const string& fileName, i32 size, auto_ptr<char> pData,
+                                               i32 campaignVersion, bool bAnyVersion)
     : TFileContent(size, pData),
       TCampaignScenarioMap(fileName, createInflateBuf().get(), campaignVersion, bAnyVersion)
 {
@@ -202,7 +205,7 @@ auto_ptr<streambuf> TFileContent::createInflateBuf() const
 }
 
 void TScenarioStartingBonusWriter::write(const TScenarioStartingBonus& bonus,
-                                         TRawOStream& oStream, int version)
+                                         TRawOStream& oStream, i32 version)
 {
     m_pOStream = &oStream;
     m_version = version;
@@ -212,16 +215,16 @@ void TScenarioStartingBonusWriter::write(const TScenarioStartingBonus& bonus,
 void TScenarioStartingBonusWriter::visit(const TScenarioBonusSpell& bonus)
 {
     writeValue<ubyte>(*m_pOStream, eBonusSpell);
-    writeValue<short>(*m_pOStream, bonus.getHero());
+    writeValue<i16>(*m_pOStream, bonus.getHero());
     writeValue<ubyte>(*m_pOStream, bonus.getSpell());
 }
 
 void TScenarioStartingBonusWriter::visit(const TScenarioBonusCreature& bonus)
 {
     writeValue<ubyte>(*m_pOStream, eBonusCreature);
-    writeValue<short>(*m_pOStream, bonus.getHero());
-    writeValue<short>(*m_pOStream, bonus.getStack().getCreatureType());
-    writeValue<short>(*m_pOStream, bonus.getStack().getQuantity());
+    writeValue<i16>(*m_pOStream, bonus.getHero());
+    writeValue<i16>(*m_pOStream, bonus.getStack().getCreatureType());
+    writeValue<i16>(*m_pOStream, bonus.getStack().getQuantity());
 }
 
 void TScenarioStartingBonusWriter::visit(const TScenarioBonusBuilding& bonus)
@@ -233,29 +236,29 @@ void TScenarioStartingBonusWriter::visit(const TScenarioBonusBuilding& bonus)
 void TScenarioStartingBonusWriter::visit(const TScenarioBonusArtifact& bonus)
 {
     writeValue<ubyte>(*m_pOStream, eBonusArtifact);
-    writeValue<short>(*m_pOStream, bonus.getHero());
-    writeValue<short>(*m_pOStream, bonus.getArtifact());
+    writeValue<i16>(*m_pOStream, bonus.getHero());
+    writeValue<i16>(*m_pOStream, bonus.getArtifact());
 }
 
 void TScenarioStartingBonusWriter::visit(const TScenarioBonusSpellScroll& bonus)
 {
     writeValue<ubyte>(*m_pOStream, eBonusSpellScroll);
-    writeValue<short>(*m_pOStream, bonus.getHero());
+    writeValue<i16>(*m_pOStream, bonus.getHero());
     writeValue<ubyte>(*m_pOStream, bonus.getSpell());
 }
 
 void TScenarioStartingBonusWriter::visit(const TScenarioBonusPrimarySkill& bonus)
 {
     writeValue<ubyte>(*m_pOStream, eBonusPrimarySkill);
-    writeValue<short>(*m_pOStream, bonus.getHero());
-    for (unsigned int i = 0; i < kNumPrimarySkills; i++)
+    writeValue<i16>(*m_pOStream, bonus.getHero());
+    for (u32 i = 0; i < kNumPrimarySkills; i++)
         writeValue<ubyte>(*m_pOStream, bonus.getSkills()[i]);
 }
 
 void TScenarioStartingBonusWriter::visit(const TScenarioBonusSecondarySkill& bonus)
 {
     writeValue<ubyte>(*m_pOStream, eBonusSecondarySkill);
-    writeValue<short>(*m_pOStream, bonus.getHero());
+    writeValue<i16>(*m_pOStream, bonus.getHero());
     writeValue<ubyte>(*m_pOStream, bonus.getSkill());
     writeValue<ubyte>(*m_pOStream, bonus.getLevel());
 }
@@ -264,7 +267,7 @@ void TScenarioStartingBonusWriter::visit(const TScenarioBonusResource& bonus)
 {
     writeValue<ubyte>(*m_pOStream, eBonusResource);
     writeValue<ubyte>(*m_pOStream, bonus.getResource());
-    writeValue<long>(*m_pOStream, bonus.getAmount());
+    writeValue<i32>(*m_pOStream, bonus.getAmount());
 }
 
 TScenarioStartingBonusWriter bonusWriter;
@@ -280,61 +283,61 @@ TScenarioStartingBonusWriter bonusWriter;
 //     primary skill    type  short hero  four skill bytes
 //     secondary skill  type  short hero  byte skill  byte level
 //     resource         type  byte resource  long amount
-auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, int version)
+auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, i32 version)
 {
-    int type = readValue<signed char>(iStream);
+    i32 type = readValue<i8>(iStream);
     auto_ptr<TScenarioStartingBonus> pBonus;
     switch (type) {
     case eBonusSpell: {
-        int hero = readValue<short>(iStream);
-        int spell = readValue<signed char>(iStream);
+        i32 hero = readValue<i16>(iStream);
+        i32 spell = readValue<i8>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusSpell(hero, spell));
         break;
     }
     case eBonusCreature: {
-        int hero = readValue<short>(iStream);
-        int creature = readValue<short>(iStream);
-        int count = readValue<short>(iStream);
+        i32 hero = readValue<i16>(iStream);
+        i32 creature = readValue<i16>(iStream);
+        i32 count = readValue<i16>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusCreature(hero, TCreatureStack(TCreatureType(creature), count)));
         break;
     }
     case eBonusBuilding: {
-        int building = readValue<signed char>(iStream);
+        i32 building = readValue<i8>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusBuilding(building));
         break;
     }
     case eBonusArtifact: {
-        int hero = readValue<short>(iStream);
-        int artifact = version >= CAMPAIGN_FORMAT_ROE
-            ? static_cast<int>(readValue<short>(iStream))
-            : static_cast<int>(readValue<signed char>(iStream));
+        i32 hero = readValue<i16>(iStream);
+        i32 artifact = version >= CAMPAIGN_FORMAT_ROE
+            ? static_cast<i32>(readValue<i16>(iStream))
+            : static_cast<i32>(readValue<i8>(iStream));
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusArtifact(hero, artifact));
         break;
     }
     case eBonusSpellScroll: {
-        int hero = readValue<short>(iStream);
-        int spell = readValue<signed char>(iStream);
+        i32 hero = readValue<i16>(iStream);
+        i32 spell = readValue<i8>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusSpellScroll(hero, spell));
         break;
     }
     case eBonusPrimarySkill: {
-        int hero = readValue<short>(iStream);
-        TArray<unsigned int, kNumPrimarySkills> skills;
-        for (int i = 0; i < kNumPrimarySkills; i++)
-            skills[i] = readValue<signed char>(iStream);
+        i32 hero = readValue<i16>(iStream);
+        TArray<u32, kNumPrimarySkills> skills;
+        for (i32 i = 0; i < kNumPrimarySkills; i++)
+            skills[i] = readValue<i8>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusPrimarySkill(hero, skills));
         break;
     }
     case eBonusSecondarySkill: {
-        int hero = readValue<short>(iStream);
-        int skill = readValue<signed char>(iStream);
-        int level = readValue<signed char>(iStream);
+        i32 hero = readValue<i16>(iStream);
+        i32 skill = readValue<i8>(iStream);
+        i32 level = readValue<i8>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusSecondarySkill(hero, skill, level));
         break;
     }
     default: {
-        int resource = readValue<signed char>(iStream);
-        int amount = readValue<long>(iStream);
+        i32 resource = readValue<i8>(iStream);
+        i32 amount = readValue<i32>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusResource(resource, amount));
         break;
     }
@@ -345,7 +348,7 @@ auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, int ver
 }
 
 void TScenarioStartingOptionsWriter::write(const TScenarioStartingOptions* pOptions, TRawOStream& oStream,
-                                           int version)
+                                           i32 version)
 {
     if (pOptions != NULL) {
         m_pOStream = &oStream;
@@ -363,18 +366,18 @@ void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsBonus& options)
 {
     writeValue<ubyte>(*m_pOStream, eOptionsBonus);
     writeValue<ubyte>(*m_pOStream, options.getPlayer());
-    unsigned int numBonuses = options.getBonuses().size();
+    u32 numBonuses = options.getBonuses().size();
     writeValue<ubyte>(*m_pOStream, numBonuses);
-    for (unsigned int i = 0; i < options.getBonuses().size(); i++)
+    for (u32 i = 0; i < options.getBonuses().size(); i++)
         bonusWriter.write(*options.getBonuses()[i], *m_pOStream, m_version);
 }
 
 void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsCrossoverScenario& options)
 {
     writeValue<ubyte>(*m_pOStream, eOptionsCrossoverScenario);
-    unsigned int numChoices = options.getChoices().size();
+    u32 numChoices = options.getChoices().size();
     writeValue<ubyte>(*m_pOStream, numChoices);
-    for (unsigned int i = 0; i < options.getChoices().size(); i++) {
+    for (u32 i = 0; i < options.getChoices().size(); i++) {
         const TScenarioOptionsCrossoverScenario::TChoice& choice = options.getChoices()[i];
         writeValue<ubyte>(*m_pOStream, choice.getPlayer());
         writeValue<ubyte>(*m_pOStream, choice.getScenario());
@@ -384,12 +387,12 @@ void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsCrossoverScenar
 void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsStartingHero& options)
 {
     writeValue<ubyte>(*m_pOStream, eOptionsStartingHero);
-    unsigned int numChoices = options.getChoices().size();
+    u32 numChoices = options.getChoices().size();
     writeValue<ubyte>(*m_pOStream, numChoices);
-    for (unsigned int i = 0; i < options.getChoices().size(); i++) {
+    for (u32 i = 0; i < options.getChoices().size(); i++) {
         const TScenarioOptionsStartingHero::TChoice& choice = options.getChoices()[i];
         writeValue<ubyte>(*m_pOStream, choice.getPlayer());
-        writeValue<short>(*m_pOStream, choice.getHero());
+        writeValue<i16>(*m_pOStream, choice.getHero());
     }
 }
 
@@ -399,44 +402,44 @@ TScenarioStartingOptionsWriter optionsWriter;
 // the scenario byte.
 inline TScenarioOptionsCrossoverScenario::TChoice readCrossoverChoice(TRawIStream& stream)
 {
-    int player = readValue<signed char>(stream);
-    return TScenarioOptionsCrossoverScenario::TChoice(readValue<signed char>(stream), player);
+    i32 player = readValue<i8>(stream);
+    return TScenarioOptionsCrossoverScenario::TChoice(readValue<i8>(stream), player);
 }
 
 // Read a scenario's starting options, or none.
-auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, int version)
+auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, i32 version)
 {
-    int type = readValue<signed char>(iStream);
+    i32 type = readValue<i8>(iStream);
     auto_ptr<TScenarioStartingOptions> pOptions;
     if (type != eOptionsNone) {
         switch (type) {
         case eOptionsBonus: {
-            int player = readValue<signed char>(iStream);
-            unsigned int numBonuses = readValue<signed char>(iStream);
-            vector<auto_ptr<TScenarioStartingBonus> > bonuses;
+            i32 player = readValue<i8>(iStream);
+            u32 numBonuses = readValue<i8>(iStream);
+            vector<TStartingBonusPtr> bonuses;
             bonuses.reserve(numBonuses);
-            for (unsigned int i = 0; i < numBonuses; i++)
+            for (u32 i = 0; i < numBonuses; i++)
                 bonuses.push_back(readStartingBonus(iStream, version));
             pOptions = auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsBonus(player, bonuses));
             break;
         }
         case eOptionsCrossoverScenario: {
-            unsigned int numChoices = readValue<signed char>(iStream);
+            u32 numChoices = readValue<i8>(iStream);
             vector<TScenarioOptionsCrossoverScenario::TChoice> choices;
             choices.reserve(numChoices);
-            for (unsigned int i = 0; i < numChoices; i++) {
+            for (u32 i = 0; i < numChoices; i++) {
                 choices.push_back(readCrossoverChoice(iStream));
             }
             pOptions = auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsCrossoverScenario(choices));
             break;
         }
         default: {
-            unsigned int numChoices = readValue<signed char>(iStream);
+            u32 numChoices = readValue<i8>(iStream);
             vector<TScenarioOptionsStartingHero::TChoice> choices;
             choices.reserve(numChoices);
-            for (unsigned int i = 0; i < numChoices; i++) {
-                int player = readValue<signed char>(iStream);
-                choices.push_back(TScenarioOptionsStartingHero::TChoice(readValue<short>(iStream), player));
+            for (u32 i = 0; i < numChoices; i++) {
+                i32 player = readValue<i8>(iStream);
+                choices.push_back(TScenarioOptionsStartingHero::TChoice(readValue<i16>(iStream), player));
             }
             pOptions = auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsStartingHero(choices));
             break;
@@ -448,32 +451,46 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, int
     return pOptions;
 }
 
+TScenarioRecord::TScenarioRecord(const TScenarioRecord& other)
+    : m_mapFileName(other.m_mapFileName), m_mapSize(other.m_mapSize),
+      m_prerequisites(other.m_prerequisites), m_regionColor(other.m_regionColor),
+      m_difficulty(other.m_difficulty), m_regionDesc(other.m_regionDesc),
+      m_crossover(other.m_crossover)
+{
+    if (other.m_pPrologue.get() != NULL)
+        m_pPrologue = auto_ptr<TScenarioPrologue>(new TScenarioPrologue(*other.m_pPrologue));
+    if (other.m_pEpilogue.get() != NULL)
+        m_pEpilogue = auto_ptr<TScenarioPrologue>(new TScenarioPrologue(*other.m_pEpilogue));
+    if (other.m_pStartingOptions.get() != NULL)
+        m_pStartingOptions = other.m_pStartingOptions->clone();
+}
+
 // Files before version 2 hold only the map and the prerequisites, and a
 // record without a map keeps no prerequisites.
-void TScenarioRecord::read(TRawIStream& iStream, int version)
+void TScenarioRecord::read(TRawIStream& iStream, i32 version)
 {
     iStream >> m_mapFileName;
-    m_mapSize = readValue<long>(iStream);
-    vector<unsigned char> prerequisiteBytes((m_prerequisites.size() + 7) / 8, 0);
+    m_mapSize = readValue<i32>(iStream);
+    vector<u8> prerequisiteBytes((m_prerequisites.size() + 7) / 8, 0);
     readToIter(iStream, prerequisiteBytes.begin(), prerequisiteBytes.end());
     if (m_mapFileName.length() != 0) {
-        for (unsigned int i = 0; i < m_prerequisites.size(); i++)
+        for (u32 i = 0; i < m_prerequisites.size(); i++)
             m_prerequisites[i] = (prerequisiteBytes[i / 8] & (1 << (i % 8))) != 0;
     } else {
         fill(m_prerequisites.begin(), m_prerequisites.end(), false);
     }
     if (version >= CAMPAIGN_FORMAT_SCENARIO_OPTIONS) {
-        m_regionColor = readValue<signed char>(iStream);
-        m_difficulty = readValue<signed char>(iStream);
+        m_regionColor = readValue<i8>(iStream);
+        m_difficulty = readValue<i8>(iStream);
         iStream >> m_regionDesc;
-        bool hasPrologue = readValue<signed char>(iStream) != 0;
+        bool hasPrologue = readValue<i8>(iStream) != 0;
         if (hasPrologue) {
             m_pPrologue = auto_ptr<TScenarioPrologue>(new TScenarioPrologue);
             if (m_pPrologue.get() == NULL)
                 throw TAllocationFailure();
             iStream >> *m_pPrologue;
         }
-        bool hasEpilogue = readValue<signed char>(iStream) != 0;
+        bool hasEpilogue = readValue<i8>(iStream) != 0;
         if (hasEpilogue) {
             m_pEpilogue = auto_ptr<TScenarioPrologue>(new TScenarioPrologue);
             if (m_pEpilogue.get() == NULL)
@@ -493,13 +510,13 @@ void TScenarioRecord::read(TRawIStream& iStream, int version)
     }
 }
 
-void TScenarioRecord::write(TRawOStream& oStream, int version) const
+void TScenarioRecord::write(TRawOStream& oStream, i32 version) const
 {
     oStream << m_mapFileName;
-    writeValue<long>(oStream, m_mapSize);
-    vector<unsigned char> prerequisiteBytes((m_prerequisites.size() + 7) / 8, 0);
+    writeValue<i32>(oStream, m_mapSize);
+    vector<u8> prerequisiteBytes((m_prerequisites.size() + 7) / 8, 0);
     if (m_mapFileName.length() != 0) {
-        for (unsigned int i = 0; i < m_prerequisites.size(); i++) {
+        for (u32 i = 0; i < m_prerequisites.size(); i++) {
             if (m_prerequisites[i])
                 prerequisiteBytes[i / 8] |= 1 << (i % 8);
         }
@@ -534,7 +551,7 @@ void reportCreateFailure(const string& fileName, const TCampaignScenarioMap::TCr
     } else {
         const TCampaignScenarioMap::TMapFileIsIncorrectVersion& versionFailure =
             static_cast<const TCampaignScenarioMap::TMapFileIsIncorrectVersion&>(failure);
-        int maxVersion = versionFailure.m_maxVersion;
+        i32 maxVersion = versionFailure.m_maxVersion;
         if (versionFailure.m_version <= maxVersion
             && versionFailure.m_version >= maxVersion - 1)
             prompt.Format(kOlderVersionFmtStr, fileName.c_str());
@@ -578,14 +595,14 @@ namespace {
 // first scenario record the editor reads one byte early, so the campaign
 // does not load back as it was saved (TScenarioCrossover::write adds a
 // byte per record).
-void saveCampaign(const TCampaign& campaign, int version, CFile* pFile)
+void saveCampaign(const TCampaign& campaign, i32 version, CFile* pFile)
 {
-    unsigned int scenario;
+    u32 scenario;
     {
         TMFCFileBuf fileBuf(pFile);
         TGzDeflateBuf deflateBuf(&fileBuf);
         TRawOStream oStream(&deflateBuf);
-        writeValue<int>(oStream, kFileVersions[version]);
+        writeValue<i32>(oStream, kFileVersions[version]);
         writeValue<ubyte>(oStream, campaign.getType());
         oStream << campaign.getName() << campaign.getDescription();
         writeValue<ubyte>(oStream, campaign.getBDifficultyChoice());
@@ -598,7 +615,7 @@ void saveCampaign(const TCampaign& campaign, int version, CFile* pFile)
             if (pMap != NULL) {
                 record.m_mapFileName = pMap->m_fileName;
                 record.m_mapSize = static_cast<const TGzDeflatedScenarioMap*>(pMap)->getSize();
-                for (unsigned int other = 0; other < getNumRegions(campaign.getMapTraits()); other++) {
+                for (u32 other = 0; other < getNumRegions(campaign.getMapTraits()); other++) {
                     if (other != scenario && campaign.getScenario(other).getMap() != NULL
                         && campaign.getBDirectPrerequisite(scenario, other))
                         record.m_prerequisites[other] = true;
@@ -635,18 +652,18 @@ void saveCampaign(const TCampaign& campaign, int version, CFile* pFile)
 // Read a campaign file in the layout saveCampaign writes. An unknown file
 // version, a short file or a map that cannot be a scenario fails the load.
 // The maps may be in any format the campaign's game reads.
-pair<auto_ptr<TCampaign>, int> loadCampaign(CFile* pFile)
+pair<auto_ptr<TCampaign>, i32> loadCampaign(CFile* pFile)
 {
     auto_ptr<TCampaign> pCampaign;
-    int campaignVersion;
+    i32 campaignVersion;
     vector<TScenarioRecord> records;
-    unsigned int scenario;
+    u32 scenario;
     {
         TMFCFileBuf fileBuf(pFile);
         TGzInflateBuf inflateBuf(&fileBuf);
         try {
             TRawIStream iStream(&inflateBuf);
-            int fileVersion;
+            i32 fileVersion;
             iStream.read(reinterpret_cast<char*>(&fileVersion), sizeof(fileVersion));
             for (campaignVersion = 0;;) {
                 if (campaignVersion >= kNumFileVersions)
@@ -657,19 +674,19 @@ pair<auto_ptr<TCampaign>, int> loadCampaign(CFile* pFile)
                 }
                 break;
             }
-            int type = readValue<signed char>(iStream);
+            i32 type = readValue<i8>(iStream);
             pCampaign = auto_ptr<TCampaign>(new TCampaign(type));
             if (pCampaign.get() == NULL)
                 throw TAllocationFailure();
             string name;
             string description;
             iStream >> name >> description;
-            bool bDifficultyChoice = readValue<signed char>(iStream) != 0;
+            bool bDifficultyChoice = readValue<i8>(iStream) != 0;
             pCampaign->setName(name);
             pCampaign->setDescription(description);
             pCampaign->setBDifficultyChoice(bDifficultyChoice);
             if (fileVersion >= CAMPAIGN_FORMAT_AB) {
-                int music = readValue<signed char>(iStream);
+                i32 music = readValue<i8>(iStream);
                 pCampaign->setMusic(music);
             }
             records.resize(pCampaign->getMapTraits().m_numRegions,
@@ -706,7 +723,7 @@ pair<auto_ptr<TCampaign>, int> loadCampaign(CFile* pFile)
             pCampaign->modifyScenario(scenario).setRegionColor(record.m_regionColor);
             if (record.m_mapFileName.empty())
                 continue;
-            for (unsigned int other = 0; other < pCampaign->getMapTraits().m_numRegions; other++) {
+            for (u32 other = 0; other < pCampaign->getMapTraits().m_numRegions; other++) {
                 if (other != scenario && !records[other].m_mapFileName.empty() && record.m_prerequisites[other])
                     pCampaign->setBPrerequisite(scenario, other, true);
             }
@@ -763,7 +780,7 @@ void TCampaignDoc::Serialize(CArchive& ar)
     if (ar.IsStoring()) {
         saveCampaign(*_m_pCampaign, _m_version, ar.GetFile());
     } else {
-        pair<auto_ptr<TCampaign>, int> loaded = loadCampaign(ar.GetFile());
+        pair<auto_ptr<TCampaign>, i32> loaded = loadCampaign(ar.GetFile());
         _m_pCampaign = loaded.first;
         _m_version = loaded.second;
     }
@@ -774,7 +791,7 @@ void TCampaignDoc::Serialize(CArchive& ar)
 auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const CString& pathName)
 {
     CWaitCursor hourglass;
-    int index = pathName.ReverseFind('\\');
+    i32 index = pathName.ReverseFind('\\');
     CString fileName = pathName.Right(pathName.GetLength() - index - 1);
     CFileException fe;
     CFile* pFile = GetFile(pathName, CFile::modeRead | CFile::shareDenyWrite, &fe);
@@ -819,9 +836,9 @@ void TCampaignDoc::exportScenarioMap(const TCampaignScenarioMap* pMap, const CSt
 {
     CWaitCursor hourglass;
     const TGzDeflatedScenarioMap* pDeflatedMap = static_cast<const TGzDeflatedScenarioMap*>(pMap);
-    int size = pDeflatedMap->getSize();
+    i32 size = pDeflatedMap->getSize();
     const char* pData = pDeflatedMap->getData();
-    int separator = pathName.ReverseFind('\\');
+    i32 separator = pathName.ReverseFind('\\');
     CString fileName = pathName.Right(pathName.GetLength() - separator - 1);
     CFileException fe;
     CFile* pFile = GetFile(pathName, CFile::modeCreate | CFile::modeReadWrite | CFile::shareExclusive, &fe);
@@ -843,7 +860,7 @@ void TCampaignDoc::exportScenarioMap(const TCampaignScenarioMap* pMap, const CSt
     ReleaseFile(pFile, FALSE);
 }
 
-void TCampaignDoc::setVersion(int newVersion)
+void TCampaignDoc::setVersion(i32 newVersion)
 {
     _m_version = newVersion;
 }
@@ -885,10 +902,10 @@ void TCampaignDoc::OnRefreshScenarioMaps()
     CString directory;
     GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
     directory.ReleaseBuffer();
-    int last = directory.GetLength() - 1;
+    i32 last = directory.GetLength() - 1;
     if (directory[last] != '\\')
         directory += '\\';
-    for (unsigned int scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
+    for (u32 scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
         if (pMap == NULL)
             continue;
@@ -912,10 +929,10 @@ void TCampaignDoc::OnExportScenarioMaps()
     CString directory;
     GetCurrentDirectory(MAX_PATH + 1, directory.GetBuffer(MAX_PATH));
     directory.ReleaseBuffer();
-    int last = directory.GetLength() - 1;
+    i32 last = directory.GetLength() - 1;
     if (directory[last] != '\\')
         directory += '\\';
-    for (unsigned int scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
+    for (u32 scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
         if (pMap == NULL)
             continue;

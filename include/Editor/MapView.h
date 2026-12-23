@@ -16,6 +16,7 @@
 #ifndef HOMM3_EDITOR_MAPVIEW_H
 #define HOMM3_EDITOR_MAPVIEW_H
 
+#include "fixed_ints.h"
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -51,14 +52,14 @@ public:
         virtual void hideObjectName() = 0;
         virtual void setObjectName(const char* name) = 0;
         virtual void setCurPlayer(TPlayer player) = 0;
-        virtual void setMapSize(unsigned int width, unsigned int height, bool bTwoLayer) = 0;
+        virtual void setMapSize(u32 width, u32 height, bool bTwoLayer) = 0;
     };
 
     virtual ~TMapView();
-    virtual BOOL OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
+    virtual BOOL OnCmdMsg(UINT nID, i32 nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
     virtual void OnInitialUpdate();
 
-    static void animate(unsigned int frameNum, bool bForce);
+    static void animate(u32 frameNum, bool bForce);
     static void resetAnimation();
     static void setZoom(TZoom zoom);
     static void setViewGrid(bool bViewGrid);
@@ -294,7 +295,7 @@ private:
     // The obstacle mask's undo history of one map revision, and the
     // histories of the other revisions by revision.
     typedef std::vector<TGameMapMask> _TObstacleMaskHistory;
-    typedef std::map<unsigned int, _TObstacleMaskHistory, std::less<unsigned int> > _TObstacleMaskHistoryMap;
+    typedef std::map<u32, _TObstacleMaskHistory, std::less<u32> > _TObstacleMaskHistoryMap;
 
     virtual bool onToolkitCanCreateObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType);
     virtual void onToolkitGrabObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType);
@@ -302,13 +303,13 @@ private:
     virtual void onMoveMapViewRect(TMapViewingWnd* pWnd, const CPoint& pos);
     virtual void onSizeMapViewRect(TMapViewingWnd* pWnd, const CSize& size);
     virtual void onEditCursorTilePosChanged(TMapEditingWnd* pWnd, const CPoint& pos);
-    virtual void onEditObjectSelected(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditEditObject(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditDeleteObject(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditGrabObject(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditCopyObject(TMapEditingWnd* pWnd, unsigned int objID);
-    virtual void onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, unsigned int x,
-                                   unsigned int y);
+    virtual void onEditObjectSelected(TMapEditingWnd* pWnd, u32 objID);
+    virtual void onEditEditObject(TMapEditingWnd* pWnd, u32 objID);
+    virtual void onEditDeleteObject(TMapEditingWnd* pWnd, u32 objID);
+    virtual void onEditGrabObject(TMapEditingWnd* pWnd, u32 objID);
+    virtual void onEditCopyObject(TMapEditingWnd* pWnd, u32 objID);
+    virtual void onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, u32 x,
+                                   u32 y);
     virtual void onEditDiscardObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj);
     virtual void onEditPasteObject(TMapEditingWnd* pWnd, const TGameObject& obj, const CRect& rect);
     virtual void onEditBrushBeginDrag(TMapEditingWnd* pWnd, const CRect& rect);
@@ -318,31 +319,31 @@ private:
     virtual void onEditFillRectDrag(TMapEditingWnd* pWnd, const CRect& rect);
     virtual void onEditFillRectEndDrag(TMapEditingWnd* pWnd, const CRect& rect);
 
-    virtual bool onEditProperties(TGameObject* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(THeroPlaceholder* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TNonRandomHero* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TRandomHero* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TPrison* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TTown* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TEvent* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TMonster* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TFlaggableObject* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TAbandonedMine* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TGarrison* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TSign* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TGameArtifact* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TSpellScroll* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TGameResource* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TBlackBox* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TScholar* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TSeersHut* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(THolyGrail* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TShrine* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TRandomGenerator* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TRandomlyAlignedGenerator* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TRandomlyLeveledGenerator* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TQuestGuard* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
-    virtual bool onEditProperties(TWitchHut* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool onEditProperties(TGameObject* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(THeroPlaceholder* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TNonRandomHero* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TRandomHero* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TPrison* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TTown* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TEvent* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TMonster* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TFlaggableObject* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TAbandonedMine* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TGarrison* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TSign* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TGameArtifact* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TSpellScroll* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TGameResource* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TBlackBox* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TScholar* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TSeersHut* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(THolyGrail* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TShrine* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TRandomGenerator* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TRandomlyAlignedGenerator* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TRandomlyLeveledGenerator* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TQuestGuard* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    virtual bool onEditProperties(TWitchHut* pObj, TGameMap* pMap, bool bSecondLayer, u32 objID);
 
     // Choose a tool's brush; the edit window takes it only while that tool
     // is active.
@@ -381,13 +382,13 @@ private:
     }
 
     void _deleteAll();
-    void _placeObjectImpl(std::auto_ptr<TGameObject> pObj, unsigned int x, unsigned int y);
-    void _placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> pObj, unsigned int x, unsigned int y);
-    void _layout(int cx, int cy);
-    int _resetAnimation();
-    int _setZoom(TZoom zoom);
-    int _setViewGrid(bool bViewGrid);
-    int _setViewPassability(bool bViewPassability);
+    void _placeObjectImpl(std::auto_ptr<TGameObject> pObj, u32 x, u32 y);
+    void _placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> pObj, u32 x, u32 y);
+    void _layout(i32 cx, i32 cy);
+    i32 _resetAnimation();
+    i32 _setZoom(TZoom zoom);
+    i32 _setViewGrid(bool bViewGrid);
+    i32 _setViewPassability(bool bViewPassability);
     void _setViewUnderground(bool bViewUnderground);
     void _setMode(_TMode newMode);
     void _setCurrentPlayer(TPlayer player);
@@ -408,11 +409,11 @@ private:
     TMiniMapWnd* _m_pMiniMapWnd;
     TToolkitWnd* _m_pToolkitWnd;
     // The document revision the obstacle mask history belongs to.
-    unsigned int _m_revision;
+    u32 _m_revision;
     std::auto_ptr<TGameMapMask> _m_pObstacleMask;
     // The masks to undo, before the position, and to redo, from it on.
     _TObstacleMaskHistory _m_obstacleMaskHistory;
-    unsigned int _m_obstacleMaskHistoryPos;
+    u32 _m_obstacleMaskHistoryPos;
     _TObstacleMaskHistoryMap _m_obstacleMaskHistories;
     // The top-left tile of the visible part of the map.
     CPoint _m_viewPos;
@@ -432,10 +433,10 @@ private:
     // move stays the map's, and the location it came from is kept.
     const TGUIGameObject* _m_pFloatingObj;
     std::auto_ptr<TGameObject> _m_pNewFloatingObj;
-    unsigned int _m_floatingObjX;
-    unsigned int _m_floatingObjY;
+    u32 _m_floatingObjX;
+    u32 _m_floatingObjY;
     // The last search's kind, -1 before the first search.
-    int _m_lastFindType;
+    i32 _m_lastFindType;
 };
 
 #endif

@@ -12,7 +12,7 @@
 #include "CampaignEditor/ScenarioPropsCrossoverPage.h"
 
 TScenarioPropsCrossoverPage::TScenarioPropsCrossoverPage(const TScenario& oldScenario, TScenario& newScenario,
-                                                         int campaignVersion)
+                                                         i32 campaignVersion)
     : CPropertyPage(TScenarioPropsCrossoverPage::IDD),
       _m_oldScenario(oldScenario),
       _m_newScenario(newScenario),
@@ -44,8 +44,8 @@ void TScenarioPropsCrossoverPage::_setCrossover(const TScenarioCrossover& crosso
     _m_spellsCheck.SetCheck(crossover.getBRetained(TScenarioCrossover::eRetainSpells));
     _m_artifactsCheck.SetCheck(crossover.getBRetained(TScenarioCrossover::eRetainArtifacts));
     const std::bitset<TScenarioCrossover::kNumCreatures>& creatures = crossover.getCreatures();
-    int count = _m_creatureList.GetCount();
-    int i;
+    i32 count = _m_creatureList.GetCount();
+    i32 i;
     for (i = 0; i < count; i++)
         _m_creatureList.SetCheck(i, creatures[_m_creatureList.GetItemData(i)]);
     const std::bitset<TScenarioCrossover::kNumArtifacts>& artifacts = crossover.getArtifacts();
@@ -62,17 +62,17 @@ void TScenarioPropsCrossoverPage::_getCrossover(TScenarioCrossover& crossover)
     crossover.setBRetained(TScenarioCrossover::eRetainSpells, _m_spellsCheck.GetCheck() != 0);
     crossover.setBRetained(TScenarioCrossover::eRetainArtifacts, _m_artifactsCheck.GetCheck() != 0);
     std::bitset<TScenarioCrossover::kNumCreatures> creatures;
-    int count = _m_creatureList.GetCount();
-    int i;
+    i32 count = _m_creatureList.GetCount();
+    i32 i;
     for (i = 0; i < count; i++) {
-        int creature = _m_creatureList.GetItemData(i);
+        i32 creature = _m_creatureList.GetItemData(i);
         creatures[creature] = _m_creatureList.GetCheck(i) != 0;
     }
     crossover.setCreatures(creatures);
     std::bitset<TScenarioCrossover::kNumArtifacts> artifacts;
     count = _m_artifactList.GetCount();
     for (i = 0; i < count; i++) {
-        int artifact = _m_artifactList.GetItemData(i);
+        i32 artifact = _m_artifactList.GetItemData(i);
         artifacts[artifact] = _m_artifactList.GetCheck(i) != 0;
     }
     crossover.setArtifacts(artifacts);
@@ -119,16 +119,16 @@ BOOL TScenarioPropsCrossoverPage::OnInitDialog()
     CRect rect;
     _m_creatureList.GetClientRect(&rect);
     _m_creatureList.SetColumnWidth(rect.Width() / 2);
-    for (unsigned int creature = 0; creature < kNumCreatureTypes; creature++) {
+    for (u32 creature = 0; creature < kNumCreatureTypes; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0)
             _m_creatureList.SetItemData(_m_creatureList.AddString(akCreatureTypeTraits[creature].m_name), creature);
     }
     _m_artifactList.GetClientRect(&rect);
     _m_artifactList.SetColumnWidth(rect.Width() / 2);
-    unsigned int numArtifacts = _m_campaignVersion >= eCampaignVersionShadowOfDeath
+    u32 numArtifacts = _m_campaignVersion >= eCampaignVersionShadowOfDeath
                                     ? TScenarioCrossover::kNumArtifacts
                                     : TScenarioCrossover::kNumOldArtifacts;
-    for (unsigned int artifact = 0; artifact < numArtifacts; artifact++) {
+    for (u32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial))
             _m_artifactList.SetItemData(_m_artifactList.AddString(akArtifactTraits[artifact].m_name), artifact);
     }
@@ -153,15 +153,15 @@ void TScenarioPropsCrossoverPage::OnOK()
 
 void TScenarioPropsCrossoverPage::OnAllButton()
 {
-    int count = _m_creatureList.GetCount();
-    for (int i = 0; i < count; i++)
+    i32 count = _m_creatureList.GetCount();
+    for (i32 i = 0; i < count; i++)
         _m_creatureList.SetCheck(i, BST_CHECKED);
 }
 
 void TScenarioPropsCrossoverPage::OnNoneButton()
 {
-    int count = _m_creatureList.GetCount();
-    for (int i = 0; i < count; i++)
+    i32 count = _m_creatureList.GetCount();
+    for (i32 i = 0; i < count; i++)
         _m_creatureList.SetCheck(i, BST_UNCHECKED);
 }
 

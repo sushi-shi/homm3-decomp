@@ -20,23 +20,23 @@ const char kCyclingEntry[] = "Cycling";
 const char kAutosaveEntry[] = "Autosave";
 const char kSpecialTileFrequencyEntry[] = "SpecialTileFreq";
 
-int zoomImp = eZoom100;
+i32 zoomImp = eZoom100;
 bool bGridImp = false;
 bool bPassabilityImp = false;
 bool bAnimationImp = false;
 bool bCyclingImp = false;
-unsigned int autosaveMinutesImp = 0;
-unsigned int specialTileFrequencyImp = SOptions::kDefaultSpecialTileFrequency;
+u32 autosaveMinutesImp = 0;
+u32 specialTileFrequencyImp = SOptions::kDefaultSpecialTileFrequency;
 }
 
 namespace SOptions {
-const int& kZoom = zoomImp;
+const i32& kZoom = zoomImp;
 const bool& kGrid = bGridImp;
 const bool& kPassability = bPassabilityImp;
 const bool& kAnimation = bAnimationImp;
 const bool& kCycling = bCyclingImp;
-const unsigned int& kAutosaveMinutes = autosaveMinutesImp;
-const unsigned int& kSpecialTileFrequency = specialTileFrequencyImp;
+const u32& kAutosaveMinutes = autosaveMinutesImp;
+const u32& kSpecialTileFrequency = specialTileFrequencyImp;
 
 void load()
 {
@@ -56,7 +56,7 @@ void load()
         specialTileFrequencyImp = kDefaultSpecialTileFrequency;
 }
 
-void setZoom(int zoom)
+void setZoom(i32 zoom)
 {
     zoomImp = zoom;
 }
@@ -81,12 +81,12 @@ void setCycling(bool bCycling)
     bCyclingImp = bCycling;
 }
 
-void setAutosaveMinutes(unsigned int minutes)
+void setAutosaveMinutes(u32 minutes)
 {
     autosaveMinutesImp = minutes;
 }
 
-void setSpecialTileFrequency(unsigned int frequency)
+void setSpecialTileFrequency(u32 frequency)
 {
     specialTileFrequencyImp = frequency;
 }
