@@ -1,0 +1,267 @@
+"""map_catalog - the translations of a map's texts, in the forms they take.
+
+A Catalog holds, for each language, a translation for each code of
+map_text.py, and with it the fingerprint of the original it was made from. An
+entry whose original has changed since is not used.
+
+  .lang   what the game reads (src/Game/maptext.cpp): UTF-8 lines. It lies
+          beside the map as NAME.lang, in a language pack as
+          maps/FILE.lang, or in the map itself.
+
+              HOMM3 MAP TEXTS 1
+              map<TAB>en<TAB>1252
+              language<TAB>fr
+              map.name<TAB>0123456789abcdef<TAB>Arrogance
+              ...
+              language<TAB>de
+
+          The second line names the map's own language and code page. In a
+          translation \\n, \\t, \\r and \\\\ stand for a line break, a tab, a
+          carriage return and a backslash. A line that starts with # is a comment.
+
+  .po     what a translator edits: one file for a language, with the code as
+          the context and the original as msgid. In locales/maps the msgid is
+          "fnv:" and the fingerprint, since the original is the game's.
+
+In the map, the .lang text follows the map's data in the same gzip stream, and
+a footer follows it, so that it is found from the end:
+
+    | map data | 124 zero bytes | .lang text | length crc32 version | H3MTEXTS |
+      the game reads this much                 4      4     4         8 bytes
+
+A campaign's file is a chain of gzip streams, one for the header and one for
+each scenario's map. The game finds a map by the sizes in the header, so the
+texts are a last stream of their own, and nothing before them moves:
+
+    | header | map 1 | map 2 | ... | .lang text and footer |
+"""
+import re
+import struct
+import zlib
+
+import map_text
+
+FORMAT = 1
+FIRST_LINE = 'HOMM3 MAP TEXTS %d' % FORMAT
+FOOTER = struct.Struct('<3I8s')
+MAGIC = b'H3MTEXTS'
+
+# The languages a map can name, with the code pages of their releases. The
+# code is that of the language's pack.
+CODEPAGES = {'en': 1252, 'cs': 1250, 'de': 1252, 'es': 1252, 'fr': 1252, 'it': 1252,
+             'pl': 1250, 'ru': 1251, 'zh-cn': 936, 'zh-tw': 950}
+LANGUAGE = re.compile(r'[a-z]{2,3}(-[a-z]{2,4})?$')
+
+
+class Damaged(Exception):
+    """The catalog cannot be read."""
+
+
+def decode(data, codepage):
+    """The text that the game keeps of a string of a map."""
+    return map_text.seen(data).decode('cp%d' % codepage)
+
+
+def escaped(text):
+    return text.replace('\\', '\\\\').replace('\n', '\\n').replace('\t', '\\t').replace('\r', '\\r')
+
+
+def unescaped(text, line):
+    def one(match):
+        if match.group(1) not in 'nrt\\':
+            raise Damaged('line %d: \\%s means nothing' % (line, match.group(1)))
+        return {'n': '\n', 'r': '\r', 't': '\t', '\\': '\\'}[match.group(1)]
+    if text.endswith('\\') and (len(text) - len(text.rstrip('\\'))) % 2:
+        raise Damaged('line %d ends inside a character' % line)
+    return re.sub(r'\\(.)', one, text)
+
+
+class Catalog:
+    """languages: {language: {code: (fingerprint, translation)}}"""
+
+    def __init__(self, language='en', codepage=1252):
+        self.language = language
+        self.codepage = codepage
+        self.languages = {}
+
+    def __eq__(self, other):
+        return vars(self) == vars(other)
+
+    def lines(self):
+        out = [FIRST_LINE, 'map\t%s\t%d' % (self.language, self.codepage)]
+        for language, texts in sorted(self.languages.items()):
+            out.append('language\t' + language)
+            out.extend('%s\t%016x\t%s' % (code, mark, escaped(text))
+                       for code, (mark, text) in texts.items())
+        return out
+
+    def write(self):
+        return ('\n'.join(self.lines()) + '\n').encode('utf-8')
+
+
+def read(data):
+    """The Catalog of .lang bytes."""
+    try:
+        lines = data.decode('utf-8-sig').split('\n')
+    except UnicodeDecodeError as error:
+        raise Damaged('not UTF-8: %s' % error)
+    lines = [line.rstrip('\r') for line in lines]
+    match = re.match(r'HOMM3 MAP TEXTS (\d+)$', lines[0])
+    if not match:
+        raise Damaged('it does not start with "%s"' % FIRST_LINE)
+    if int(match.group(1)) != FORMAT:
+        raise Damaged('it has format %s and this tool reads format %d' % (match.group(1), FORMAT))
+    catalog, texts = Catalog(None, None), None
+    for number, line in enumerate(lines[1:], 2):
+        if not line or line.startswith('#'):
+            continue
+        fields = line.split('\t')
+        if fields[0] == 'map' and len(fields) == 3 and fields[2].isdigit():
+            catalog.language, catalog.codepage = fields[1], int(fields[2])
+        elif fields[0] == 'language' and len(fields) == 2 and LANGUAGE.match(fields[1]):
+            texts = catalog.languages.setdefault(fields[1], {})
+        elif len(fields) == 3 and texts is not None and re.match(r'[0-9a-f]{16}$', fields[1]):
+            if fields[0] in texts:
+                raise Damaged('line %d: %s twice' % (number, fields[0]))
+            texts[fields[0]] = int(fields[1], 16), unescaped(fields[2], number)
+        else:
+            raise Damaged('line %d cannot be read' % number)
+    if catalog.language is None:
+        raise Damaged('it does not name the language of the map')
+    return catalog
+
+
+# --- in the map -----------------------------------------------------------
+
+def split(plain):
+    """(the stream without the section, the .lang bytes or None)"""
+    if len(plain) < FOOTER.size or not plain.endswith(MAGIC):
+        return plain, None
+    length, checksum, version, _ = FOOTER.unpack(plain[-FOOTER.size:])
+    start = len(plain) - FOOTER.size - length
+    if start < 0:
+        raise Damaged('the section is longer than the file')
+    text = plain[start:-FOOTER.size]
+    if zlib.crc32(text) != checksum:
+        raise Damaged('the checksum of the section is wrong')
+    if version != FORMAT:
+        raise Damaged('the section has version %d and this tool reads version %d'
+                      % (version, FORMAT))
+    return plain[:start], text
+
+
+def packed(plain):
+    """A gzip member with nothing of this computer or day in it."""
+    stream = zlib.compressobj(9, zlib.DEFLATED, -15)
+    return (b'\x1f\x8b\x08\0\0\0\0\0\0\x0b' + stream.compress(plain) + stream.flush()
+            + struct.pack('<2I', zlib.crc32(plain), len(plain) & 0xffffffff))
+
+
+def section_of(data):
+    """(the file without its section, the .lang bytes or None)"""
+    document = map_text.read(data)
+    if document.kind == 'campaign':
+        if not document.extra:
+            return data, None
+        text = split(map_text.inflated(document.extra)[0])[1]
+        if text is None:
+            raise Damaged('%d unknown bytes follow the last scenario' % len(document.extra))
+        return data[:document.end], text
+    if not document.extra.strip(b'\0'):
+        return data, None
+    plain, rest = map_text.inflated(data)
+    plain, text = split(plain)
+    if text is None:
+        raise Damaged('%d unknown bytes follow the map' % len(document.extra))
+    return packed(plain) + rest, text
+
+
+def in_file(data):
+    """The Catalog in a map's or campaign's file, or None."""
+    text = section_of(data)[1]
+    return None if text is None else read(text)
+
+
+def with_catalog(data, catalog):
+    """The file with the catalog in it, or without one for None. The map's
+    own data stays as it is, byte by byte."""
+    data, _ = section_of(data)
+    if catalog is None:
+        return data
+    text = catalog.write()
+    section = text + FOOTER.pack(len(text), zlib.crc32(text), FORMAT, MAGIC)
+    if map_text.read(data).kind == 'campaign':
+        return data + packed(section)
+    plain, rest = map_text.inflated(data)
+    return packed(plain + section) + rest
+
+
+# --- .po files ------------------------------------------------------------
+
+def quoted(keyword, text):
+    text = text.replace('\\', '\\\\').replace('"', '\\"').replace('\t', '\\t').replace('\r', '\\r')
+    lines = text.split('\n')
+    if len(lines) == 1:
+        return '%s "%s"' % (keyword, text)
+    lines = [line + '\\n' for line in lines[:-1]] + lines[-1:]
+    return '%s ""\n%s' % (keyword, '\n'.join('"%s"' % line for line in lines if line))
+
+
+def write_po(header, entries):
+    """header: {field: value}. entries: [(code, msgid, translation, comments)]"""
+    out = [quoted('msgid', ''), quoted('msgstr', ''.join('%s: %s\n' % item
+                                                         for item in header.items())), '']
+    for code, original, translation, comments in entries:
+        out.extend(comments)
+        out += [quoted('msgctxt', code), quoted('msgid', original),
+                quoted('msgstr', translation), '']
+    return '\n'.join(out).encode('utf-8')
+
+
+def read_po(data):
+    """({field: value}, [(code, msgid, translation)]) of a .po file. A fuzzy
+    entry is one the translator has not confirmed, and is left out."""
+    entries, fields, keyword, fuzzy = [], {}, None, False
+    lines = data.decode('utf-8-sig').split('\n') + ['msgctxt ""']
+    unquote = {'n': '\n', 't': '\t', 'r': '\r', '"': '"', '\\': '\\'}
+
+    def end():
+        if 'msgid' in fields and not fields.get('fuzzy'):
+            entries.append((fields.get('msgctxt', ''), fields['msgid'], fields.get('msgstr', '')))
+
+    for number, line in enumerate(lines, 1):
+        line = line.strip()
+        if line.startswith('#'):
+            if keyword == 'msgstr':
+                end()
+                fields, keyword = {}, None
+            fuzzy = fuzzy or (line.startswith('#,') and 'fuzzy' in line)
+            continue
+        if not line:
+            continue
+        match = re.match(r'(?:(msgctxt|msgid|msgstr)\s+)?"((?:[^"\\]|\\.)*)"$', line)
+        if not match or (match.group(1) is None and keyword is None):
+            raise Damaged('line %d of the .po file cannot be read: %s' % (number, line[:60]))
+        if match.group(1):
+            if keyword == 'msgstr':
+                end()
+                fields = {}
+            keyword = match.group(1)
+            fields[keyword] = ''
+            if fuzzy:
+                fields['fuzzy'], fuzzy = True, False
+        try:
+            fields[keyword] += re.sub(r'\\(.)', lambda one: unquote[one.group(1)], match.group(2))
+        except KeyError:
+            raise Damaged('line %d of the .po file has an unknown \\ sign' % number)
+    header = {}
+    if entries and entries[0][0] == '' and entries[0][1] == '':
+        header = dict(line.split(': ', 1) for line in entries.pop(0)[2].split('\n') if ': ' in line)
+    return header, entries
+
+
+def mark_of(msgid, codepage):
+    """The fingerprint an msgid stands for."""
+    if msgid.startswith('fnv:'):
+        return int(msgid[4:], 16)
+    return map_text.fingerprint(msgid.encode('cp%d' % codepage))

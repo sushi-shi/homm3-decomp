@@ -40,6 +40,9 @@ add_test(NAME messages
   COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tools/check_messages.py")
 add_test(NAME language_tools
   COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/test_language_tools.py")
+# With an installed game it also reads every map there.
+add_test(NAME map_texts
+  COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/test_map_texts.py" "${HOMM3_DATA}")
 
 # The resource layer on an installed game, named by HOMM3_DATA. Both
 # tests report themselves skipped when it is empty.

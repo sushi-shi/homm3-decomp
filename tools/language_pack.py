@@ -119,7 +119,8 @@ class Lod:
     member with a packed size is a zlib stream."""
 
     def __init__(self, path):
-        self.data = open(path, 'rb').read()
+        with open(path, 'rb') as file:
+            self.data = file.read()
         if self.data[:3] != b'LOD':
             raise SystemExit('%s: not a LOD archive' % path)
         count = struct.unpack_from('<I', self.data, 8)[0]
