@@ -37,10 +37,13 @@ static swapManager* g_swapManager = NULL;
 //         +----------+------------------+------------------+
 //         | CNetMsg  | left hero        | right hero       |
 //         +----------+------------------+------------------+
+//
+// Retail bug: the heroes carry the address of their custom biography, as in
+// CTradeRequestMsg.
 class CHeroUpdateMsg : public CNetMsg {
 public:
-    hero m_leftHero;
-    hero m_rightHero;
+    THeroRecord m_leftHero;
+    THeroRecord m_rightHero;
 
     CHeroUpdateMsg(hero* left, hero* right)
         : CNetMsg(RS_HERO_UPDATE, sizeof(CHeroUpdateMsg))
@@ -906,7 +909,7 @@ i32 swapManager::Open(i32 newPriority)
     for (hero = 0; hero < 2; hero++) {
         m_parent->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, kSwapRolloverHeroLeft + hero,
-            reinterpret_cast<i32>(
+            reinterpret_cast<intptr_t>(
                 akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
 
         language::FormatText(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
@@ -914,7 +917,7 @@ i32 swapManager::Open(i32 newPriority)
                 m_heroes[hero]->get_class_name());
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = kSwapLeftHeroName + hero;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         m_parent->BroadcastMessage(msg);
 
         if (m_heroes[hero]->experience
@@ -2073,7 +2076,7 @@ void swapManager::SetRolloverText(i32 codeY)
     }
 
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                             kSwapStatusText, reinterpret_cast<i32>(gText));
+                             kSwapStatusText, reinterpret_cast<intptr_t>(gText));
     m_parent->DrawWindow(false, kSwapStatusBar, kSwapStatusText);
     gpWindowManager->UpdateScreen(4, 578, 724, 18);
 }
@@ -2120,7 +2123,7 @@ void swapManager::Update()
     for (side = 0; side < 2; ++side)
     {
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         for (i = 0; i < kNumPrimarySkills; ++i)
         {
             // ID 7 separates the two groups of four values.
@@ -2170,7 +2173,7 @@ void swapManager::Update()
                 sprintf(gText,
                         "%d",
                         m_heroes[side]->heroArmy.numTroops[i]);
-                msg.extra = reinterpret_cast<i32>(gText);
+                msg.extra = reinterpret_cast<intptr_t>(gText);
             }
             m_parent->BroadcastMessage(msg);
         }

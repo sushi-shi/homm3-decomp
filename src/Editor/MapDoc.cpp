@@ -473,7 +473,7 @@ void TMapGenerationProgressDlg::set_max_value(i32 totalSteps)
 // Advance the bar, kept between 0 and the step count.
 void TMapGenerationProgressDlg::increment(i32 amount)
 {
-    m_done = clamp<i32>(0, m_done + amount, m_steps);
+    m_done = ::clamp<i32>(0, m_done + amount, m_steps);
     if (_m_bInitialized)
         _m_progressCtrl.SetPos(m_done);
 }
@@ -1002,7 +1002,16 @@ BOOL TMapDoc::OnNewDocument()
     return TRUE;
 }
 
-// The new-map parameters' implicit assignment, which setNewMapParams uses.
+// The random map parameters are copied, so both sides keep their own.
+TMapDoc::TNewMapParams& TMapDoc::TNewMapParams::operator=(const TNewMapParams& other)
+{
+    TNewMapParams copy(other);
+    m_version = copy.m_version;
+    m_size = copy.m_size;
+    m_bTwoLayer = copy.m_bTwoLayer;
+    m_pRandomMapParams = copy.m_pRandomMapParams;
+    return *this;
+}
 
 // A map file is one gzip stream:
 //

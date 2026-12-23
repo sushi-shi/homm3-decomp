@@ -46,6 +46,7 @@ public:
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "original_sort.h"
 #include "prefs.h"
 #include "resourcemanager.h"
 #include "sample.h"
@@ -1341,8 +1342,8 @@ void t_scenario::convert_placeholders()
     if (placeholders.size() == 0)
         return;
 
-    std::sort(placeholders.begin(), placeholders.end(),
-              f_compare_placeholders());
+    originalSort(placeholders.begin(), placeholders.end(),
+                 f_compare_placeholders());
 
     if (slot >= 0)
         heroes = campaign->get_hero_pool(slot);

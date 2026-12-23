@@ -46,6 +46,7 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "newgame.h"
+#include "original_sort.h"
 #include "playercount.h"
 #include "progress_bar.h"
 #include "rmg_request.h"
@@ -3550,7 +3551,7 @@ void TSingleSelectionWindow::GetHeaders(
     // Retail bug: the scan has no bound check before indexing this array.
     platform::FoundFile* mapNames = new platform::FoundFile[5000];
     i32 count = 0;
-    i32 res;
+    intptr_t res;
     change_to_file_directory();
     res = platform::findFirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
     if (res != -1) {
@@ -3986,7 +3987,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
     smallFont->DrawBoundedString(cDifficulty[mp->iDifficulty],
         gpWindowManager->screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     char sTemp[256];
-    sprintf(sTemp, "%lu%%",
+    sprintf(sTemp, "%u%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     smallFont->DrawBoundedString(sTemp,
         gpWindowManager->screenBitmap, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -4342,28 +4343,28 @@ void TSingleSelectionWindow::SortMaps(i32 how, bool sendSortMsg,
     currentMap = 0;
     switch (how) {
     case SORT_MAPS_BY_NAME:
-        std::sort(src.begin(), src.end(),
-                  f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
+        originalSort(src.begin(), src.end(),
+                     f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
         break;
     case SORT_MAPS_BY_PLAYERS:
-        std::sort(src.begin(), src.end(),
-                  f_number_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_number_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VERSION:
-        std::sort(src.begin(), src.end(),
-                  f_version_compare(sortDirection, saveGameMode || loadGameMode));
+        originalSort(src.begin(), src.end(),
+                     f_version_compare(sortDirection, saveGameMode || loadGameMode));
         break;
     case SORT_MAPS_BY_SIZE:
-        std::sort(src.begin(), src.end(),
-                  f_size_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_size_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VICTORY:
-        std::sort(src.begin(), src.end(),
-                  f_victory_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_victory_compare(sortDirection));
         break;
     case SORT_MAPS_BY_LOSS:
-        std::sort(src.begin(), src.end(),
-                  f_loss_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_loss_compare(sortDirection));
         break;
     }
     SelectionHeaders.clear();
@@ -4585,7 +4586,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
                 i32 saveStatus = w->status;
                 w->status |= widget::WIDGET_ACTIVE;
                 w->send_message(widget::WIDGET_SET_TEXT,
-                                i32(HandiText[player->m_handicap]));
+                                reinterpret_cast<intptr_t>(HandiText[player->m_handicap]));
                 w->status = saveStatus;
             }
         }
@@ -5204,7 +5205,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                     i32 saveStatus = w->status;
                     w->status |= widget::WIDGET_ACTIVE;
                     w->send_message(widget::WIDGET_SET_TEXT,
-                                    i32(HandiText[player->m_handicap]));
+                                    reinterpret_cast<intptr_t>(HandiText[player->m_handicap]));
                     w->status = saveStatus;
                 }
                 DrawHeroAdvancedOption(i, true, -1);
@@ -5383,8 +5384,8 @@ static std::string getRandomMapName()
     platform::FoundFile fileinfo;
 
     platform::changeFolder("random_maps");
-    i32 findHandle = platform::findFirst("*.h3m",
-                                 &fileinfo);
+    intptr_t findHandle = platform::findFirst("*.h3m",
+                                      &fileinfo);
     if (findHandle == -1) {
         platform::changeFolder("..");
         return "random_map_1.h3m";
@@ -6595,7 +6596,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
             pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pPlayer) {
             GetWidget(pPlayer->m_playerPos + HANDICAP1_ID)->send_message(
-                widget::WIDGET_SET_TEXT, i32(HandiText[pPlayer->m_handicap]));
+                widget::WIDGET_SET_TEXT, reinterpret_cast<intptr_t>(HandiText[pPlayer->m_handicap]));
         }
     }
     if (!receivingMaps) {

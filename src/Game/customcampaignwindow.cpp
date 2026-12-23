@@ -13,6 +13,7 @@
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
+#include "original_sort.h"
 #include "slider.h"
 #include "terrain.h"
 #include "textscroller.h"
@@ -116,7 +117,7 @@ void t_custom_campaign_window::read_headers()
 {
     platform::FoundFile fileInfo;
     char currentDirectory[100];
-    i32 findHandle;
+    intptr_t findHandle;
     t_campaign_header* header;
 
     language::MapsMayHaveChanged();
@@ -150,8 +151,8 @@ void t_custom_campaign_window::read_headers()
     platform::closeFind(findHandle);
     platform::currentFolder(currentDirectory, sizeof(currentDirectory));
 
-    std::sort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
-              CampaignHeaderPointerLess());
+    originalSort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
+                 CampaignHeaderPointerLess());
     if (m_campaignHeaders.size() > CAMPAIGN_LIST_ROWS) {
         m_campaignSlider->show();
         m_campaignSlider->SetResolution(

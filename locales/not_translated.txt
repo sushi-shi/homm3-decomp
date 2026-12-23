@@ -13,7 +13,7 @@
 (ai_player|text|herodefs|widget)\.cpp	Warning!  AI player has %i %s\.\n	the debugger
 wingraph\.cpp	DDERR_\w+	DirectDraw's own names of its errors, as every release keeps them
 lodfile\.cpp	LOD File: .*	error names of the archive reader, which nothing shows
-lodfile\.cpp	%s (added at file offset: %lu|deleted)\n	the archive writer's console, which the game never calls
+lodfile\.cpp	%s (added at file offset: %u|deleted)\n	the archive writer's console, which the game never calls
 winfile\.cpp	<UpdateError\(	kept inside the file object; nothing shows it
 error\.cpp	Allocation failure\.	the text of an exception nothing shows
 remote\.cpp	game\.log	a file

@@ -131,7 +131,7 @@ void TCampaignBrief::ResetMapAndDescription(i32 which)
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MAP_NAME_ID;
     TMapOfText map = m_campaign->get_map(which);
-    msg.extra = reinterpret_cast<i32>(
+    msg.extra = reinterpret_cast<intptr_t>(
         m_scenarios[which].Name.shown(MAP_TEXT_NAME, map));
     BroadcastMessage(msg);
     m_scroller->set_text(

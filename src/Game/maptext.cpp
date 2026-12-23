@@ -47,11 +47,7 @@ namespace language {
 // the name of each of its types, and the names of the maps below grow too long.
 namespace maptext {
 
-#ifdef _MSC_VER
 typedef u64 TMark;
-#else
-typedef u64 TMark;
-#endif
 
 // 64-bit FNV-1a, as tools/map_text.py has it.
 TMark markOf(const char* text, u32 length)
@@ -246,7 +242,7 @@ bool TCatalog::decode(const std::string& text, std::string& result)
         std::string bytes = bytesOf(character);
         if (bytes.empty()) {
             char line[120];
-            sprintf(line, ": no installed language has the character U+%04lX", character);
+            sprintf(line, ": no installed language has the character U+%04X", character);
             platform::reportProblem((name + line).c_str(), (name + line).c_str());
             bytes = "?";
         }

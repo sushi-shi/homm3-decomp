@@ -115,7 +115,7 @@ i32 heroWindowManager::ConvertToHover(message& msg)
     return Main(msg);
 }
 
-i32 heroWindowManager::BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, i32 msgExtra)
+i32 heroWindowManager::BroadcastMessage(i32 msgId, i32 msgCodeX, i32 msgCodeY, intptr_t msgExtra)
 {
     message msg;
 

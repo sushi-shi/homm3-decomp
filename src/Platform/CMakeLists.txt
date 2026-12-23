@@ -88,7 +88,7 @@ if(EMSCRIPTEN)
   #   unwind through; WebAssembly's own exceptions it cannot.
   # - No threads, so the page needs no cross-origin isolation.
   # - Memory grows as the game needs it, up to 2 GiB so that no address
-  #   reads as negative where the game keeps one in a long.
+  #   reads as negative where the game keeps one in a signed number.
   # - The installed game is mounted from library.js, the player's folder
   #   is IndexedDB, and the shell page starts the program.
   add_library(WebLink INTERFACE)

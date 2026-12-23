@@ -107,7 +107,7 @@ i16 g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
 static Bitmap816* get_puzzle_bitmap(TTownType puzzle, i32 piece)
 {
     char pieceName[40];
-    sprintf(pieceName, "puz%s%02ld.pcx", g_puzzleFilePrefixes[puzzle], piece);
+    sprintf(pieceName, "puz%s%02d.pcx", g_puzzleFilePrefixes[puzzle], piece);
     return ResourceManager::GetBitmap816(pieceName);
 }
 
@@ -513,21 +513,21 @@ static type_point match_puzzle(i32 player, TPuzzleMap& puzzle_map)
     i32 best = 0;
 
     rect.left = firstX - ADV_TILE_COLUMNS / 2;
-    rect.left = max(rect.left, firstX - extents.left);
-    rect.left = max(rect.left, 0);
+    rect.left = max(static_cast<i32>(rect.left), firstX - extents.left);
+    rect.left = max(static_cast<i32>(rect.left), 0);
     rect.right = firstX + MAP_WIDTH - ADV_TILE_COLUMNS / 2;
-    rect.right = min(rect.right,
+    rect.right = min(static_cast<i32>(rect.right),
                      firstX - extents.right + MAP_WIDTH);
-    rect.right = min(rect.right, MAP_WIDTH);
+    rect.right = min(static_cast<i32>(rect.right), MAP_WIDTH);
     rect.top = firstY - ADV_TILE_ROWS / 2;
-    rect.top = max(rect.top, firstY - extents.top);
-    rect.top = max(rect.top, 0);
+    rect.top = max(static_cast<i32>(rect.top), firstY - extents.top);
+    rect.top = max(static_cast<i32>(rect.top), 0);
     rect.bottom = firstY + MAP_HEIGHT - ADV_TILE_ROWS / 2;
     // Retail bug: This vertical bound uses the map width. The game's
     // square maps make the two dimensions equal.
-    rect.bottom = min(rect.bottom,
+    rect.bottom = min(static_cast<i32>(rect.bottom),
                       firstY - extents.bottom + MAP_WIDTH);
-    rect.bottom = min(rect.bottom, MAP_HEIGHT);
+    rect.bottom = min(static_cast<i32>(rect.bottom), MAP_HEIGHT);
 
     for (point.z = 0; point.z < gpGame->GetNumMapLevels(); ++point.z) {
         for (point.y = rect.top; point.y < rect.bottom; ++point.y) {

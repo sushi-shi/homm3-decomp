@@ -718,17 +718,12 @@ void shutdown()
 
 // Under a replay the day starts at 2000-01-01 00:00:00 UTC, or a
 // recording's date, and the game's clock adds to it.
-i32 platform::currentTime(i32* result)
+i32 platform::currentTime()
 {
-    i32 now;
     if (platform::host::virtualClock())
-        now = static_cast<i32>(platform::host::virtualDate())
+        return static_cast<i32>(platform::host::virtualDate())
             + static_cast<i32>(platform::host::ticks() / 1000);
-    else
-        now = static_cast<i32>(std::time(nullptr));
-    if (result)
-        *result = now;
-    return now;
+    return static_cast<i32>(std::time(nullptr));
 }
 
 u32 platform::milliseconds()

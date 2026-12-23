@@ -15,6 +15,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\invalid_parameter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="adventuremapwindow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -283,6 +286,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="overview.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="owntext.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\ResourceManager\palette.cpp">
@@ -684,6 +690,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\findpath.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\fixed_ints.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\font.h">

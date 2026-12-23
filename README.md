@@ -61,6 +61,9 @@ The two Windows commands also build the map editor and the campaign editor, as
 on the [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
 The editors are not ported to other systems.
 
+On Windows, you can also open [src/Heroes3.sln](src/Heroes3.sln) in
+[Visual Studio](docs/visual-studio.md) 2022 or newer.
+
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
 The Linux and browser versions always correct its
 [drawing mistakes](docs/porting.md#drawing).

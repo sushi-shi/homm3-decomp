@@ -243,7 +243,7 @@ i32 heroWindow::BroadcastMessage(message& msg)
     return result;
 }
 
-i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, i32 extra)
+i32 heroWindow::BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra)
 {
     message msg;
     msg.id = id;
@@ -715,7 +715,7 @@ void SetWinText(heroWindow* win, i32 winId)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gWinSetup[i].m_widgetId;
-            msg.extra = reinterpret_cast<i32>(gWinSetup[i].m_text);
+            msg.extra = reinterpret_cast<intptr_t>(gWinSetup[i].m_text);
             win->BroadcastMessage(msg);
         }
     }

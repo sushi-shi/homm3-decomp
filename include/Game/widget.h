@@ -123,7 +123,7 @@ public:
     void set_visible(bool arg);
     void sleep(bool go_to_sleep);
     bool is_asleep() const;
-    i32 send_message(widget::ECommands command, i32 extra);
+    i32 send_message(widget::ECommands command, intptr_t extra);
     static void clear_hover_widget();
 
     virtual void OnSetFocus() {}

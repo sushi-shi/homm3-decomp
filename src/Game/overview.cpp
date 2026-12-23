@@ -1072,7 +1072,7 @@ void game::Overview()
 
     for (item = 0; item < NUM_RESOURCES; item++) {
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<i32>(gText);
+        msg.extra = reinterpret_cast<intptr_t>(gText);
         sprintf(gText, "%d",
                 res[item]);
         msg.codeY = item + OVERVIEW_MINE_COUNT_FIRST_ID;
@@ -1084,7 +1084,7 @@ void game::Overview()
 
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_DAILY_INCOME_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     sprintf(gText, "%d",
             ComputeDailyGold(gpGame->GetLocalPlayerGamePos(), true));
     overWin->BroadcastMessage(msg);
@@ -1434,8 +1434,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->occupyingHero != eHeroNone) {
                     const THeroID heroId = currTown->occupyingHero;
                     giOverviewReturnActionExtra = heroId;
-                    // The town pointer doubles as the no-dismiss flag.
-                    HeroView(heroId, reinterpret_cast<i32>(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    // A hero in a town cannot be dismissed here.
+                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1447,7 +1447,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->garrisonHero != eHeroNone) {
                     const THeroID heroId = currTown->garrisonHero;
                     giOverviewReturnActionExtra = heroId;
-                    HeroView(heroId, reinterpret_cast<i32>(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1868,7 +1868,7 @@ void TOverviewWindow::UpdateRollover(char* cText)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = OVERVIEW_ROLLOVER_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(cText);
+    msg.extra = reinterpret_cast<intptr_t>(cText);
     overWin->BroadcastMessage(msg);
 
     overWin->DrawWindow(true, OVERVIEW_ROLLOVER_BACK_ID,

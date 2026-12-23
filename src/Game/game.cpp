@@ -7,6 +7,7 @@
 #include "owntext.h"
 #include <algorithm>
 #include <ctype.h>
+#include <functional>
 #include <math.h>
 #include <memory>
 #include <stdarg.h>
@@ -3656,7 +3657,7 @@ static void RandomizeShrine(NewmapCell* cell, const i32 level)
 static void randomize_wagon(NewmapCell* cell)
 {
     i32 i = Random(0, 99);
-    // The amount is drawn first: VC6 computes the last argument first.
+    // The amount is drawn first: Visual C++ 6.0 computes the last argument first.
     i16 amount = static_cast<i16>(Random(2, 5));
     cell->SetWagon(EGameResource(Random(WOOD, GEMS)), amount);
     if (i < 10) {
@@ -4489,9 +4490,9 @@ void game::RandomizeEvents()
 
                 case WINDMILL:
                     {
+                        // The amount is drawn first (see randomize_wagon).
                         i32 amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
-                        tempCell->set_windmill(
-                            EGameResource(Random(MERCURY, GEMS)), amount);
+                        tempCell->set_windmill(EGameResource(Random(MERCURY, GEMS)), amount);
                         tempCell->clear_visited_bits();
                     }
                     break;
@@ -6762,9 +6763,9 @@ void game::PerWeek()
                 }
 
                 case WINDMILL: {
+                    // The amount is drawn first (see randomize_wagon).
                     i32 amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
-                    map_cell->set_windmill(
-                        EGameResource(Random(MERCURY, GEMS)), amount);
+                    map_cell->set_windmill(EGameResource(Random(MERCURY, GEMS)), amount);
                     break;
                 }
 

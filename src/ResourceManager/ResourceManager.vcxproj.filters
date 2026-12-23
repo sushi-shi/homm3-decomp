@@ -97,6 +97,9 @@
     <ClInclude Include="..\..\include\ResourceManager\cspriteframe.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\fixed_ints.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\font.h">
       <Filter>Header Files</Filter>
     </ClInclude>

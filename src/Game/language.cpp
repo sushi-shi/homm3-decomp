@@ -336,7 +336,7 @@ void findPacks()
 
     std::vector<std::string> folders;
     platform::FoundFile found;
-    i32 search = platform::findFirst((g_languagesFolder + "\\*").c_str(), &found);
+    intptr_t search = platform::findFirst((g_languagesFolder + "\\*").c_str(), &found);
     if (search != -1) {
         do {
             if (strcmp(found.name, ".") != 0 && strcmp(found.name, "..") != 0)
@@ -381,7 +381,7 @@ std::string savedLanguage()
     if (!platform::openSettingsToRead(kSettingsKey, &key))
         return result;
     char value[_MAX_PATH];
-    DWORD size = sizeof(value) - 1;
+    u32 size = sizeof(value) - 1;
     if (platform::settingIsText(key, kSettingsValue)
             && platform::readSetting(key, kSettingsValue, value, &size)) {
         value[size < sizeof(value) ? size : sizeof(value) - 1] = 0;
@@ -653,7 +653,7 @@ std::vector<std::string> PackMaps()
     if (g_current <= 0)
         return files;
     platform::FoundFile found;
-    i32 search = platform::findFirst(PackFile("maps\\*.lang").c_str(), &found);
+    intptr_t search = platform::findFirst(PackFile("maps\\*.lang").c_str(), &found);
     if (search != -1) {
         do {
             files.push_back(PackFile(std::string("maps\\") + found.name));

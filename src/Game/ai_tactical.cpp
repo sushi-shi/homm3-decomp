@@ -640,7 +640,7 @@ i32 type_AI_spellcaster::get_damage_value(SpellID spell, i32 base_damage, const 
                                                     target_hero, target, false);
     combatManager::TSpellCasterType creatureCast =
         combatManager::TSpellCasterType(is_creature_spell != 0);
-    damage = static_cast<i32>(damage
+    damage = static_cast<i32>(static_cast<float>(damage)
         * gpCombatManager->SpellCastWorkChance(spell, our_group, target, false, true,
                                                creatureCast));
     if (damage <= 0)
@@ -1040,7 +1040,7 @@ i32 type_AI_spellcaster::get_disease_value(const army* enemy, type_enchant_data 
         combatManager::TSpellCasterType creatureCast =
             combatManager::TSpellCasterType(is_creature_spell != 0);
         value = static_cast<i32>(
-            value
+            static_cast<float>(value)
             * gpCombatManager->SpellCastWorkChance(eSpellWeakness, our_group, enemy, false, true,
                                                    creatureCast));
     }
@@ -1143,7 +1143,7 @@ i32 type_AI_spellcaster::get_disruptive_ray_value(const army* enemy, type_enchan
     value = static_cast<i32>(value - value * sqrt(1.0 - bonus * 0.05));
     if (caster.check_resistance) {
         creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
-        value = static_cast<i32>(value
+        value = static_cast<i32>(static_cast<float>(value)
             * gpCombatManager->SpellCastWorkChance(eSpellDisruptiveRay, our_group, enemy, false, true,
                                                    creatureCast));
     }
@@ -1208,7 +1208,7 @@ i32 type_AI_spellcaster::get_blind_value(const army* enemy, type_enchant_data ca
         combatManager::TSpellCasterType creatureCast =
             combatManager::TSpellCasterType(is_creature_spell != 0);
         combat_value = static_cast<i32>(
-            combat_value
+            static_cast<float>(combat_value)
             * gpCombatManager->SpellCastWorkChance(eSpellBlind, our_group, enemy, false, true,
                                                    creatureCast));
     }
@@ -1281,7 +1281,7 @@ i32 type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchant
     if (caster.check_resistance) {
         combatManager::TSpellCasterType creatureCast =
             combatManager::TSpellCasterType(is_creature_spell != 0);
-        combat_value = static_cast<i32>(combat_value
+        combat_value = static_cast<i32>(static_cast<float>(combat_value)
             * gpCombatManager->SpellCastWorkChance(eSpellMuckAndMire, our_group, enemy, false, true,
                                                    creatureCast));
     }
@@ -1408,7 +1408,7 @@ i32 type_AI_spellcaster::get_protection_value(const army* our_army,
         if (damageAfterProtection >= damage)
             continue;
         damage -= damageAfterProtection;
-        damage = static_cast<i32>(damage
+        damage = static_cast<i32>(static_cast<float>(damage)
             * gpCombatManager->SpellCastWorkChance(SpellID(i), enemy_group, our_army, false, true,
                                                    combatManager::eCasterHero));
         loss = our_army->get_loss_combat_value(estimate.lowest_attack,
@@ -1995,7 +1995,7 @@ i32 type_AI_spellcaster::get_curse_value(const army* enemy, type_enchant_data ca
         combatManager::TSpellCasterType creatureCast =
             combatManager::TSpellCasterType(is_creature_spell != 0);
         value = static_cast<i32>(
-            value
+            static_cast<float>(value)
             * gpCombatManager->SpellCastWorkChance(eSpellCurse, our_group, enemy, false, true,
                                                    creatureCast));
     }
@@ -2019,7 +2019,7 @@ i32 type_AI_spellcaster::get_forgetfulness_value(const army* enemy, type_enchant
         combatManager::TSpellCasterType creatureCast =
             combatManager::TSpellCasterType(is_creature_spell != 0);
         value = static_cast<i32>(
-            value
+            static_cast<float>(value)
             * gpCombatManager->SpellCastWorkChance(eSpellForgetfulness, our_group, enemy,
                                                    false, true, creatureCast));
     }

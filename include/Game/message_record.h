@@ -5,7 +5,8 @@
 
 class heroWindow;
 
-// The Windows record ends with the parent window.
+// The Windows record ends with the parent window. extra holds a number or,
+// for the messages that set or get text, a pointer to the string.
 struct message {
     i32 id;
     i32 codeX;
@@ -13,12 +14,12 @@ struct message {
     i32 qualifier;
     i32 mouseX;
     i32 mouseY;
-    i32 extra;
+    intptr_t extra;
     heroWindow* window;
 
     // No implementation is known.
     message(i32 id, i32 codeX, i32 codeY, i32 qualifier,
-            i32 mouseX, i32 mouseY, i32 extra, heroWindow* window);
+            i32 mouseX, i32 mouseY, intptr_t extra, heroWindow* window);
 
     message()
     {

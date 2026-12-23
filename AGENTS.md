@@ -12,6 +12,7 @@ code and preserve the on-disk field widths when porting save readers.
   When `tools/Cargo.toml` is present, it also runs the Rust workspace tests.
   A change to the sources the [port](docs/porting.md) compiles also needs
   `nix run .#linux`. Shared sources stay compilable by VC6.
+  GitHub also builds the solution with [Visual Studio](docs/visual-studio.md).
 - Keep [optional fixes](docs/optional-fixes.md) together under
   `HOMM3_FIX_BUGS` and the CD check under `HOMM3_CHECK_GAME_DISC`.
   Both default to off. Check both settings if a refactor touches either path.

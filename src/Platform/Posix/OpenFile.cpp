@@ -41,10 +41,10 @@ i32 openAt(const std::string& hostPath, i32 flags)
 void check(const char* what, i32 descriptor, i64 done, u32 wanted)
 {
     if (done < 0)
-        platform::host::report("file", "%s of %lu bytes on descriptor %d: %s", what, wanted, descriptor,
+        platform::host::report("file", "%s of %u bytes on descriptor %d: %s", what, wanted, descriptor,
                             std::strerror(errno));
     else if (static_cast<u64>(done) < wanted)
-        platform::host::report("file", "%s of %lu bytes on descriptor %d ended after %lld", what, wanted,
+        platform::host::report("file", "%s of %u bytes on descriptor %d ended after %lld", what, wanted,
                             descriptor, done);
 }
 
@@ -129,7 +129,7 @@ u32 platform::seekFile(FileHandle file, i32 distance, SeekOrigin origin)
     i32 whence = origin == seekCurrent ? SEEK_CUR : origin == seekEnd ? SEEK_END : SEEK_SET;
     off_t at = lseek(files::descriptor(file), distance, whence);
     if (at < 0)
-        host::report("file", "seek by %ld on descriptor %d: %s", distance, files::descriptor(file),
+        host::report("file", "seek by %d on descriptor %d: %s", distance, files::descriptor(file),
                   std::strerror(errno));
     return static_cast<u32>(at);
 }

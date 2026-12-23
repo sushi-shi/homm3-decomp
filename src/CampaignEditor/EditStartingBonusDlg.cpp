@@ -486,7 +486,7 @@ void TStartingBonusCreatureDlg::OnOK()
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_stack.setQuantity(clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
+    _m_stack.setQuantity(::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
 }
 
 void TStartingBonusCreatureDlg::OnKillFocusQuantityEdit()
@@ -496,7 +496,7 @@ void TStartingBonusCreatureDlg::OnKillFocusQuantityEdit()
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > TCreatureStack::s_kMaxQuantity) {
-        quantity = clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
+        quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }
@@ -754,7 +754,7 @@ void TStartingBonusPrimarySkillDlg::_onChangeSkillEdit(u32 skill)
         _m_aSkillControls[skill].m_edit.GetWindowText(text);
         i32 value = 0;
         sscanf(text, "%d", &value);
-        value = clamp(0, value, i32(s_kMaxSkill));
+        value = ::clamp(0, value, i32(s_kMaxSkill));
         i32 oldValue = _m_skills[skill];
         _m_skills[skill] = value;
         if (value > 0) {
@@ -774,7 +774,7 @@ void TStartingBonusPrimarySkillDlg::_onKillFocusSkillEdit(u32 skill)
     i32 value = 0;
     sscanf(text, "%d", &value);
     if (value < 0 || value > s_kMaxSkill) {
-        value = clamp(0, value, i32(s_kMaxSkill));
+        value = ::clamp(0, value, i32(s_kMaxSkill));
         text.Format("%d", value);
         edit.SetWindowText(text);
     }
@@ -953,7 +953,7 @@ void TStartingBonusResourceDlg::OnOK()
     CString text;
     _m_amountEdit.GetWindowText(text);
     sscanf(text, "%d", &amount);
-    _m_amount = clamp(1, amount, i32(s_kMaxAmount));
+    _m_amount = ::clamp(1, amount, i32(s_kMaxAmount));
 }
 
 void TStartingBonusResourceDlg::OnDestroy()
@@ -969,7 +969,7 @@ void TStartingBonusResourceDlg::OnKillFocusAmountEdit()
     _m_amountEdit.GetWindowText(text);
     sscanf(text, "%d", &amount);
     if (amount < 1 || amount > s_kMaxAmount) {
-        amount = clamp(1, amount, i32(s_kMaxAmount));
+        amount = ::clamp(1, amount, i32(s_kMaxAmount));
         text.Format("%d", amount);
         _m_amountEdit.SetWindowText(text);
     }

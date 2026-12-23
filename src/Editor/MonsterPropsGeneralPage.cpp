@@ -105,7 +105,7 @@ void TMonsterPropsGeneralPage::OnOK()
         CString text;
         _m_quantityEdit.GetWindowText(text);
         sscanf(text, "%d", &value);
-        _m_quantity = clamp(0U, u32(value), u32(TMonster::s_kMaxQuantity));
+        _m_quantity = ::clamp(0U, u32(value), u32(TMonster::s_kMaxQuantity));
     } else {
         _m_quantity = 0;
     }

@@ -1,4 +1,4 @@
-// The network layer keeps records in a table of 32-bit pointer values.
+// The network layer keeps its records in a table of pointers.
 // Delete removes a slot. Destroy(true) also deletes the remaining objects.
 #ifndef HOMM3_ARRAY_H
 #define HOMM3_ARRAY_H
@@ -47,9 +47,9 @@ public:
     {
         if (allocSize <= size) {
             allocSize += step;
-            u32* pTemp = new u32[allocSize];
+            T** pTemp = new T*[allocSize];
             if (pArray) {
-                memcpy(pTemp, pArray, size * sizeof(u32));
+                memcpy(pTemp, pArray, size * sizeof(T*));
                 delete [] pArray;
             }
             pArray = pTemp;
@@ -62,14 +62,14 @@ public:
     {
         if (elementNbr >= size)
             return NULL;
-        return reinterpret_cast<T*>(pArray[elementNbr]);
+        return pArray[elementNbr];
     }
 
     virtual bool Put(u32 elementNbr, T* element)
     {
         if (elementNbr >= size)
             return false;
-        pArray[elementNbr] = reinterpret_cast<u32>(element);
+        pArray[elementNbr] = element;
         return true;
     }
 
@@ -107,7 +107,7 @@ public:
 
 protected:
     u32 step;
-    u32* pArray;
+    T** pArray;
     u32 allocSize;
     u32 size;
 };

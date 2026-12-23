@@ -11,7 +11,7 @@
 template <size_t N>
 class bitset_iterator_type {
 public:
-    // What std::iterator_traits reads; libc++'s std::fill needs them.
+    // What std::iterator_traits reads. std::fill needs them.
     typedef std::forward_iterator_tag iterator_category;
     typedef bool value_type;
     typedef ptrdiff_t difference_type;

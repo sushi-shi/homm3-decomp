@@ -58,7 +58,7 @@ i32 WSACleanup(void)
     return 0;
 }
 
-i32 ioctlsocket(SOCKET, i32, u32*)
+i32 ioctlsocket(SOCKET, i32, u_long*)
 {
     return SOCKET_ERROR;
 }

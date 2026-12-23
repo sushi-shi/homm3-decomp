@@ -66,6 +66,7 @@ public:
         {
         }
         TNewMapParams(const TNewMapParams& other);
+        TNewMapParams& operator=(const TNewMapParams& other);
 
         EGameVersion m_version;
         TGameMap::TSize m_size;

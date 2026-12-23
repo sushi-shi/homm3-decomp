@@ -34,7 +34,7 @@ struct SurfaceState {
         if (!screen)
             return;
         window::markDirty();
-        trace::event("draw %ld %ld %ld %ld 0", static_cast<i32>(part.left),
+        trace::event("draw %d %d %d %d 0", static_cast<i32>(part.left),
                      static_cast<i32>(part.top), static_cast<i32>(part.right),
                      static_cast<i32>(part.bottom));
     }
@@ -141,7 +141,7 @@ i32 blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRe
                 u32 flags)
 {
     if (flags & ~static_cast<u32>(blitWait | blitKeyed))
-        host::report("blit", "flags 0x%lx", flags);
+        host::report("blit", "flags 0x%x", flags);
     if (to->screen)
         window::presentStanding();
     if (toRect.right - toRect.left != fromRect.right - fromRect.left

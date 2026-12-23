@@ -35,17 +35,17 @@ inline bool changeFolder(const char* path)
 
 // The first name that matches a pattern such as "*.h3m", and a search for
 // the others; -1 if there is none.
-inline i32 findFirst(const char* pattern, FoundFile* found)
+inline intptr_t findFirst(const char* pattern, FoundFile* found)
 {
     return _findfirst(pattern, found);
 }
 
-inline bool findNext(i32 search, FoundFile* found)
+inline bool findNext(intptr_t search, FoundFile* found)
 {
     return _findnext(search, found) == 0;
 }
 
-inline void closeFind(i32 search)
+inline void closeFind(intptr_t search)
 {
     _findclose(search);
 }
@@ -64,8 +64,17 @@ inline bool deleteFile(const char* path)
 inline bool diskSpace(u32* sectorsPerCluster, u32* bytesPerSector,
                       u32* freeClusters, u32* totalClusters)
 {
-    return GetDiskFreeSpaceA(NULL, sectorsPerCluster, bytesPerSector, freeClusters,
-        totalClusters) != 0;
+    DWORD sectors = 0;
+    DWORD bytes = 0;
+    DWORD freeCount = 0;
+    DWORD totalCount = 0;
+    if (!GetDiskFreeSpaceA(NULL, &sectors, &bytes, &freeCount, &totalCount))
+        return false;
+    *sectorsPerCluster = sectors;
+    *bytesPerSector = bytes;
+    *freeClusters = freeCount;
+    *totalClusters = totalCount;
+    return true;
 }
 
 #else
@@ -78,9 +87,9 @@ struct FoundFile {
 
 void currentFolder(char* buffer, size_t size);
 bool changeFolder(const char* path);
-i32 findFirst(const char* pattern, FoundFile* found);
-bool findNext(i32 search, FoundFile* found);
-void closeFind(i32 search);
+intptr_t findFirst(const char* pattern, FoundFile* found);
+bool findNext(intptr_t search, FoundFile* found);
+void closeFind(intptr_t search);
 bool fileExists(const char* path);
 bool deleteFile(const char* path);
 bool diskSpace(u32* sectorsPerCluster, u32* bytesPerSector,

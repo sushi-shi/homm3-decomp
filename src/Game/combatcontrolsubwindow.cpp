@@ -577,7 +577,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
 
-        sprintf(buffer, "%d(%ld)", normal_traits.attackSkill, attack);
+        sprintf(buffer, "%d(%d)", normal_traits.attackSkill, attack);
         m_attackText->SetText(buffer);
         sprintf(buffer, "%d(%d)", normal_traits.defenseSkill, defense);
         m_defenseText->SetText(buffer);

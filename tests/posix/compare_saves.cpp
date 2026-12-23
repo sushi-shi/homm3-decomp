@@ -5,6 +5,8 @@
 //
 // Prints the first differing offsets and exits with 1 when they differ, 2
 // when a file cannot be read.
+#include "fixed_ints.h"
+
 #include <zlib.h>
 
 #include <algorithm>

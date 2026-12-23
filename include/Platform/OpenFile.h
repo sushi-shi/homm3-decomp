@@ -64,12 +64,18 @@ inline void closeFile(FileHandle file)
 // done becomes the number of bytes read, fewer than size at the end.
 inline bool readFile(FileHandle file, void* data, u32 size, u32* done)
 {
-    return ReadFile(file, data, size, done, NULL) != 0;
+    DWORD count = 0;
+    const bool read = ReadFile(file, data, size, &count, NULL) != 0;
+    *done = count;
+    return read;
 }
 
 inline bool writeFile(FileHandle file, const void* data, u32 size, u32* done)
 {
-    return WriteFile(file, data, size, done, NULL) != 0;
+    DWORD count = 0;
+    const bool wrote = WriteFile(file, data, size, &count, NULL) != 0;
+    *done = count;
+    return wrote;
 }
 
 // Returns the new position.

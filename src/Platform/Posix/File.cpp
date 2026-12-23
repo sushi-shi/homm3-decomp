@@ -458,5 +458,5 @@ gzFile platform::openGzFile(const char* path, const char* mode)
 // lists of saved games look the same in every run.
 std::time_t platform::files::modified(std::time_t onDisk)
 {
-    return host::virtualClock() ? static_cast<std::time_t>(currentTime(nullptr)) : onDisk;
+    return host::virtualClock() ? static_cast<std::time_t>(currentTime()) : onDisk;
 }

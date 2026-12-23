@@ -37,6 +37,10 @@ struct DesktopMode {
 typedef HINSTANCE ProgramHandle;
 typedef HWND WindowHandle;
 typedef WNDPROC WindowProcedure;
+// The two parameters of a message, which can hold a pointer, and its answer.
+typedef WPARAM MessageWord;
+typedef LPARAM MessageLong;
+typedef LRESULT MessageResult;
 
 enum {
     messageCreate = WM_CREATE,
@@ -58,7 +62,8 @@ enum {
 
 enum { keyShift = VK_SHIFT, keyControl = VK_CONTROL, keyAlt = VK_MENU };
 
-inline i32 handleByDefault(WindowHandle window, u32 message, u32 wParam, i32 lParam)
+inline MessageResult handleByDefault(WindowHandle window, u32 message,
+    MessageWord wParam, MessageLong lParam)
 {
     return DefWindowProcA(window, message, wParam, lParam);
 }
@@ -193,7 +198,10 @@ inline void checkMenuItem(Menu menu, u32 command, bool checked)
 typedef void* ProgramHandle;
 struct WindowState;
 typedef WindowState* WindowHandle;
-typedef i32 (*WindowProcedure)(WindowHandle, u32, u32, i32);
+typedef u32 MessageWord;
+typedef i32 MessageLong;
+typedef i32 MessageResult;
+typedef MessageResult (*WindowProcedure)(WindowHandle, u32, MessageWord, MessageLong);
 
 enum {
     messageCreate = 0x0001,
@@ -220,7 +228,10 @@ enum { keyShift = 0x10, keyControl = 0x11, keyAlt = 0x12 };
 WindowHandle openWindow(WindowProcedure procedure, const char* title, bool fullScreen);
 void destroyWindow(WindowHandle window);
 
-inline i32 handleByDefault(WindowHandle, u32, u32, i32) { return 0; }
+inline MessageResult handleByDefault(WindowHandle, u32, MessageWord, MessageLong)
+{
+    return 0;
+}
 // Without a message the screen is presented, and the clock and the
 // game's other threads move on.
 bool handleMessage();

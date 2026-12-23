@@ -413,7 +413,7 @@ void TCombatWindow::combat_message(const char* new_text,
     }
 
     std::string cTemp(new_text);
-    u32 split = cTemp.find('\n');
+    size_t split = cTemp.find('\n');
     m_combatMessageTime = GameTime::Get();
     m_recentMessageLines++;
 

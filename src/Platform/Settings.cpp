@@ -118,7 +118,7 @@ void save()
                 char hex[16];
                 std::uint32_t number = value.data[0] | (value.data[1] << 8) | (value.data[2] << 16)
                     | (static_cast<std::uint32_t>(value.data[3]) << 24);
-                std::snprintf(hex, sizeof(hex), "dword:%08lx", static_cast<u32>(number));
+                std::snprintf(hex, sizeof(hex), "dword:%08x", static_cast<u32>(number));
                 file << hex;
             } else {
                 file << "hex";
@@ -293,7 +293,7 @@ bool readSetting(Settings settings, const char* name, void* data, u32* size)
     u32 room = *size;
     *size = static_cast<u32>(value->data.size());
     if (room < *size) {
-        host::report("settings", "\"%s\" has %lu bytes where the game reads %lu", name, *size, room);
+        host::report("settings", "\"%s\" has %u bytes where the game reads %u", name, *size, room);
         return false;
     }
     std::memcpy(data, value->data.data(), *size);

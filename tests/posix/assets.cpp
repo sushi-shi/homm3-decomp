@@ -375,7 +375,7 @@ i32 checkWave(bool loud, const char* path, i32 from, i32 to)
         peak = std::max(peak, std::abs(static_cast<i32>(samples[i])));
         clipped += samples[i] == 32767 || samples[i] == -32768;
     }
-    printf("%s %ld to %ld ms: peak %d, %zu of %zu samples at the limit\n", path, from, to, peak,
+    printf("%s %d to %d ms: peak %d, %zu of %zu samples at the limit\n", path, from, to, peak,
            clipped, got);
     if (got != samples.size())
         return 1;

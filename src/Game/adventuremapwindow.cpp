@@ -686,7 +686,7 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-        ROLLOVER_ID, reinterpret_cast<i32>(rolloverText));
+        ROLLOVER_ID, reinterpret_cast<intptr_t>(rolloverText));
     DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
     gpWindowManager->UpdateScreen(RolloverWidget->x + x,
         RolloverWidget->y + y, RolloverWidget->width,
@@ -1019,7 +1019,7 @@ bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
     if (level != current_level) {
         current_level = level;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            ELEVATION_TOGGLE_ID, reinterpret_cast<i32>(button_sprites[level]));
+            ELEVATION_TOGGLE_ID, reinterpret_cast<intptr_t>(button_sprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
 #if HOMM3_FIX_DRAWING
@@ -1045,7 +1045,7 @@ void TAdventureMapWindow::SetSleepImage(i32 image)
     if (image != current_image) {
         current_image = image;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            SLEEP_ID, reinterpret_cast<i32>(button_sprites[image]));
+            SLEEP_ID, reinterpret_cast<intptr_t>(button_sprites[image]));
         BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->GetLocalPlayerGamePos());

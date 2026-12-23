@@ -256,7 +256,7 @@ void TPannerCtrl::_setOffset(const CSize& offset)
     if (_m_horz.m_offset != 0) {
         i32 distance = offset.cx < 0 ? -offset.cx : offset.cx;
         u32 oldInterval = _m_horz.m_interval;
-        _m_horz.m_interval = clamp<u32>(s_kMinInterval, s_kIntervalScale / (distance * distance), s_kMaxInterval);
+        _m_horz.m_interval = ::clamp<u32>(s_kMinInterval, s_kIntervalScale / (distance * distance), s_kMaxInterval);
         if (oldOffset == 0 || (oldOffset < 0 && _m_horz.m_offset > 0) || (oldOffset > 0 && _m_horz.m_offset < 0)) {
             _m_horz.m_remaining = time - _m_lastTime;
         } else {
@@ -273,7 +273,7 @@ void TPannerCtrl::_setOffset(const CSize& offset)
     if (_m_vert.m_offset != 0) {
         i32 distance = offset.cy < 0 ? -offset.cy : offset.cy;
         u32 oldInterval = _m_vert.m_interval;
-        _m_vert.m_interval = clamp<u32>(s_kMinInterval, s_kIntervalScale / (distance * distance), s_kMaxInterval);
+        _m_vert.m_interval = ::clamp<u32>(s_kMinInterval, s_kIntervalScale / (distance * distance), s_kMaxInterval);
         if (oldOffset == 0 || (oldOffset < 0 && _m_vert.m_offset > 0) || (oldOffset > 0 && _m_vert.m_offset < 0)) {
             _m_vert.m_remaining = time - _m_lastTime;
         } else {

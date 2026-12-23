@@ -111,6 +111,10 @@ branch can fix some of them with a build option.
 - **Cover of Darkness works backwards** on the other players' machines. It
   reveals the area to the visitor instead of hiding it from everyone else. (`HandleNetMsg`,
   [advmgr.cpp](../src/Game/advmgr.cpp))
+- **Trading with another player can crash their game** when one of the
+  heroes has a custom biography. The game sends the text's address in memory
+  instead of the text. (`CTradeRequestMsg`,
+  [netmsg.h](../include/Game/netmsg.h))
 - **A team of three is listed as "A, & B, & C".** (`GetTeamNames`,
   [kb.cpp](../src/Game/kb.cpp))
 

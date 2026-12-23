@@ -102,7 +102,7 @@ bool dumpArchive(const std::string& directory, const char* name)
             ++packed;
         expandedBytes += static_cast<u32>(entry.size);
     }
-    printf("archive %s: %d entries, %d compressed, %lu bytes expanded, directory crc %08lx\n",
+    printf("archive %s: %d entries, %d compressed, %u bytes expanded, directory crc %08x\n",
            name, archive->numEntries, packed, expandedBytes,
            crc(0, entries.data(), entries.size() * sizeof(LODEntry)));
     if (!entries.empty()) {
@@ -121,7 +121,7 @@ bool dumpArchive(const std::string& directory, const char* name)
             archive->read(data.data(), entry.size);
         all = crc(all, data.data(), data.size());
     }
-    printf("  all members expanded, crc %08lx\n", all);
+    printf("  all members expanded, crc %08x\n", all);
     return true;
 }
 
@@ -141,7 +141,7 @@ void dumpMember(const std::string& directory, const char* archiveName, const cha
     std::vector<u8> data(static_cast<size_t>(entry->size));
     if (!data.empty())
         archive->read(data.data(), entry->size);
-    printf("member %s/%s: stored %d, expanded %d, type %d, crc %08lx\n",
+    printf("member %s/%s: stored %d, expanded %d, type %d, crc %08x\n",
            archiveName, memberName, entry->csize ? entry->csize : entry->size,
            entry->size, entry->attrib, crc(0, data.data(), data.size()));
 }
@@ -157,7 +157,7 @@ void dumpText(const char* name)
     u32 sum = crc(0, nullptr, 0);
     for (i32 i = 0; i < text->GetNumberOfStrings(); ++i)
         sum = crc(sum, text->GetText(i), strlen(text->GetText(i)) + 1);
-    printf("text %s: %d strings, crc %08lx\n", name, text->GetNumberOfStrings(), sum);
+    printf("text %s: %d strings, crc %08x\n", name, text->GetNumberOfStrings(), sum);
     for (i32 i = 0; i < text->GetNumberOfStrings() && i < 4; ++i)
         printf("  [%d] %s\n", i, quoted((*text)[i], 60).c_str());
     text->Dispose();
@@ -180,7 +180,7 @@ void dumpSpreadsheet(const char* name)
             ++cells;
         }
     }
-    printf("table %s: %d rows, %d cells, crc %08lx\n", name, table->GetNumberOfRows(), cells, sum);
+    printf("table %s: %d rows, %d cells, crc %08x\n", name, table->GetNumberOfRows(), cells, sum);
     for (i32 row = 0; row < table->GetNumberOfRows() && row < 4; ++row) {
         printf("  row %d, %d cells:", row, table->GetNumberOfColumns(row));
         for (i32 column = 0; column < table->GetNumberOfColumns(row) && column < 4; ++column)
@@ -200,7 +200,7 @@ void dumpPalettes(const char* name)
         ResourceManager::Dispose(palette16);
         return;
     }
-    printf("palette %s: rgb crc %08lx, rgb565 crc %08lx\n", name,
+    printf("palette %s: rgb crc %08x, rgb565 crc %08x\n", name,
            crc(0, palette24->Palette, sizeof(palette24->Palette)),
            crc(0, palette16->Palette, sizeof(palette16->Palette)));
     palette16->Dispose();
@@ -217,7 +217,7 @@ void dumpBitmap816(const char* name)
     u32 pixels = crc(0, nullptr, 0);
     for (i32 y = 0; y < bitmap->GetHeight(); ++y)
         pixels = crc(pixels, bitmap->GetMap(0, y), static_cast<size_t>(bitmap->GetWidth()));
-    printf("bitmap8 %s: %dx%d, pixel crc %08lx, rgb565 palette crc %08lx\n", name,
+    printf("bitmap8 %s: %dx%d, pixel crc %08x, rgb565 palette crc %08x\n", name,
            bitmap->GetWidth(), bitmap->GetHeight(), pixels,
            crc(0, bitmap->GetPalette().Palette, sizeof(bitmap->GetPalette().Palette)));
     bitmap->Dispose();
@@ -234,7 +234,7 @@ void dumpBitmap16(const char* name)
     u32 pixels = crc(0, nullptr, 0);
     for (i32 y = 0; y < bitmap->GetHeight(); ++y)
         pixels = crc(pixels, bitmap->GetMap(0, y), static_cast<size_t>(bitmap->GetWidth()) * 2);
-    printf("bitmap16 %s: %dx%d, rgb565 pixel crc %08lx\n", name,
+    printf("bitmap16 %s: %dx%d, rgb565 pixel crc %08x\n", name,
            bitmap->GetWidth(), bitmap->GetHeight(), pixels);
     bitmap->Dispose();
 }
@@ -252,7 +252,7 @@ void dumpFont(const char* name)
         const i32 width = face->GetCharacterWidth(static_cast<u8>(glyph));
         widths = crc(widths, &width, sizeof(width));
     }
-    printf("font %s: glyphs %d to %d, height %d, width crc %08lx\n", name,
+    printf("font %s: glyphs %d to %d, height %d, width crc %08x\n", name,
            face->fs.first, face->fs.last, face->fs.height, widths);
     face->Dispose();
 }

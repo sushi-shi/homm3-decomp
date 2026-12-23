@@ -1,5 +1,7 @@
 #include "FileName.h"
 
+#include "fixed_ints.h"
+
 #include <algorithm>
 #include <cstdint>
 #include <optional>

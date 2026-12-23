@@ -50,22 +50,22 @@ bool platform::changeFolder(const char* path)
     return changed;
 }
 
-// The search is an address, which the 32-bit port can keep in a long.
-i32 platform::findFirst(const char* pattern, FoundFile* found)
+// The search is an address.
+intptr_t platform::findFirst(const char* pattern, FoundFile* found)
 {
     Search* search = new Search { files::list(pattern), 0 };
     if (take(*search, found))
-        return reinterpret_cast<i32>(search);
+        return reinterpret_cast<intptr_t>(search);
     delete search;
     return -1;
 }
 
-bool platform::findNext(i32 search, FoundFile* found)
+bool platform::findNext(intptr_t search, FoundFile* found)
 {
     return take(*reinterpret_cast<Search*>(search), found);
 }
 
-void platform::closeFind(i32 search)
+void platform::closeFind(intptr_t search)
 {
     delete reinterpret_cast<Search*>(search);
 }

@@ -998,8 +998,10 @@ void hero::initialize(THeroID index)
     if (akHeroTraits[index].m_startingSpell != eSpellNone)
         AddSpell(akHeroTraits[index].m_startingSpell);
 
-    aggression = akHeroClassTraits[hero_class].m_aggression * Random(75, 100)
-                 / Random(100, 125);
+    // Two statements fix the order of the draws and round the product to float
+    // before the second one, as the original does.
+    float lowered = akHeroClassTraits[hero_class].m_aggression * Random(75, 100);
+    aggression = lowered / Random(100, 125);
 
     equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
@@ -1438,7 +1440,7 @@ void THeroScreenWindow::HeroMessageUpdate(char* cText)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = STATUS_BAR_ID;
-    msg.extra = reinterpret_cast<i32>(cText);
+    msg.extra = reinterpret_cast<intptr_t>(cText);
     BroadcastMessage(msg);
     DrawWindow(true, STATUS_BAR_BORDER_ID, STATUS_BAR_ID);
 }
@@ -1495,7 +1497,7 @@ void hero::UpdateArmies()
             sprintf(gText, "%d", heroArmy.numTroops[slot]);
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = slot + THeroScreenWindow::ARMY_COUNT_FIRST_ID;
-            msg.extra = reinterpret_cast<i32>(gText);
+            msg.extra = reinterpret_cast<intptr_t>(gText);
             heroWin->BroadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
@@ -3651,7 +3653,7 @@ void THeroScreenWindow::UpdateHeroLocator(i32 iWhich)
     i32 portrait = displayedHero->portrait;
     const char* portraitName = akHeroTraits[portrait].m_small_portrait_name;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
-                     iWhich + HERO_LOCATOR_0_ID, reinterpret_cast<i32>(portraitName));
+                     iWhich + HERO_LOCATOR_0_ID, reinterpret_cast<intptr_t>(portraitName));
 
     if (m_topHeroIndex + iWhich == g_selectedHeroIndex) {
         WidgetSetStatus(ACTIVE_HERO_BORDER_ID,
@@ -3675,7 +3677,7 @@ void hero::UpdateStats()
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
 
     for (i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", gpHVHero->GetPrimarySkill(i));
@@ -3767,14 +3769,14 @@ void THeroScreenWindow::SetupHeroView()
     strcpy(gText, gpHVHero->get_name());
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = HERO_NAME_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     language::FormatText(gText,
             (*GameText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             gpHVHero->Level, gpHVHero->get_class_name());
     msg.codeY = HERO_LEVEL_CLASS_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     if (castleOpen) {
@@ -3802,7 +3804,7 @@ void THeroScreenWindow::SetupHeroView()
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, PORTRAIT_ID,
-                     reinterpret_cast<i32>(
+                     reinterpret_cast<intptr_t>(
                          akHeroTraits[gpHVHero->portrait].m_large_portrait_name));
 
     gpHVHero->UpdateStats();
@@ -3815,7 +3817,7 @@ void THeroScreenWindow::SetupHeroView()
     sprintf(gText, "%s", akHeroSpecificAbilities[gpHVHero->id].m_shortText);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = SPECIALTY_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     sprintf(gText, "%d", gpHVHero->experience);
@@ -3862,7 +3864,7 @@ void THeroScreenWindow::SetupHeroView()
             gpHVHero->GetMaxMana());
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MANA_TEXT_ID;
-    msg.extra = reinterpret_cast<i32>(gText);
+    msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -3887,7 +3889,7 @@ void THeroScreenWindow::SetupHeroView()
             strcpy(gText, akSSkillTraits[skill].m_name);
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = i + SKILL_NAME_FIRST_ID;
-            msg.extra = reinterpret_cast<i32>(gText);
+            msg.extra = reinterpret_cast<intptr_t>(gText);
             BroadcastMessage(msg);
 
             strcpy(gText,
@@ -4678,7 +4680,7 @@ float hero::GetOffenseFactor() const
     return factor;
 }
 
-float hero::GetDefenseFactor() const
+double hero::GetDefenseFactor() const
 {
     static const float defense_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4690,7 +4692,7 @@ float hero::GetDefenseFactor() const
     }
     if (factor > 1.0f)
         factor = 1.0f;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
 i32 hero::GetEstatesBonus() const
@@ -4730,7 +4732,7 @@ float hero::GetEagleEyeChance() const
     return factor;
 }
 
-float hero::GetSurrenderCostFactor() const
+double hero::GetSurrenderCostFactor() const
 {
     static const float SSDiplomacyFactor[kNumMasteries + 1] =
         { 0.0f, 0.2f, 0.4f, 0.6f };
@@ -4750,10 +4752,10 @@ float hero::GetSurrenderCostFactor() const
         factor = factor + discountPerArtifact;
     if (factor > maxDiscount)
         factor = maxDiscount;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
-float hero::GetMagicResistanceFactor() const
+double hero::GetMagicResistanceFactor() const
 {
     static const float resistance_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.2f };
@@ -4771,10 +4773,10 @@ float hero::GetMagicResistanceFactor() const
         factor = factor + 0.15f;
     if (factor > 1.0f)
         factor = 1.0f;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
-float hero::GetExperienceBonusFactor() const
+double hero::GetExperienceBonusFactor() const
 {
     static const float learning_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4784,10 +4786,10 @@ float hero::GetExperienceBonusFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLearning)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetLogisticsFactor() const
+double hero::GetLogisticsFactor() const
 {
     static const float logistics_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
@@ -4797,7 +4799,7 @@ float hero::GetLogisticsFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLogistics)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
 i32 hero::GetNavigationFactor() const
@@ -4811,7 +4813,7 @@ i32 hero::GetNavigationFactor() const
     return movement;
 }
 
-float hero::GetSorceryFactor() const
+double hero::GetSorceryFactor() const
 {
     static const float sorcery_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4821,10 +4823,10 @@ float hero::GetSorceryFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetIntelligenceFactor() const
+double hero::GetIntelligenceFactor() const
 {
     static const float intelligence_factor[kNumMasteries + 1] =
         { 0.0f, 0.25f, 0.5f, 1.0f };
@@ -4834,10 +4836,10 @@ float hero::GetIntelligenceFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillIntelligence)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetFirstAidFactor() const
+double hero::GetFirstAidFactor() const
 {
     static const float firstaid_factor[kNumMasteries + 1] =
         { 0.0f, 1.0f, 2.0f, 3.0f };
@@ -4847,7 +4849,7 @@ float hero::GetFirstAidFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillFirstAid)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
 i32 hero::GetMobility(bool sea_movement) const

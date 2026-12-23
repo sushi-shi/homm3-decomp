@@ -95,7 +95,7 @@ void stall()
     i32 after;
     i32 length;
     i32 read;
-    if (!g_stalls || std::sscanf(g_stalls, "%ld:%d%n", &after, &length, &read) != 2
+    if (!g_stalls || std::sscanf(g_stalls, "%d:%d%n", &after, &length, &read) != 2
         || now() - g_opened < after * 1000ll)
         return;
     g_stalls += read;

@@ -492,21 +492,22 @@ void TMapView::resetAnimation()
 // the views opened later.
 void TMapView::setZoom(TZoom zoom)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(), std::bind2nd(std::mem_fun1(&TMapView::_setZoom), zoom));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setZoom(zoom);
     _s_zoom = zoom;
 }
 
 void TMapView::setViewGrid(bool bViewGrid)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(),
-                  std::bind2nd(std::mem_fun1(&TMapView::_setViewGrid), bViewGrid));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setViewGrid(bViewGrid);
     _s_bViewGrid = bViewGrid;
 }
 
 void TMapView::setViewPassability(bool bViewPassability)
 {
-    std::for_each(allMapViews.begin(), allMapViews.end(),
-                  std::bind2nd(std::mem_fun1(&TMapView::_setViewPassability), bViewPassability));
+    for (std::set<TMapView*>::const_iterator it = allMapViews.begin(); it != allMapViews.end(); ++it)
+        (*it)->_setViewPassability(bViewPassability);
     _s_bViewPassability = bViewPassability;
 }
 
@@ -1245,8 +1246,8 @@ void TMapView::_layout(i32 cx, i32 cy)
     _m_pToolkitWnd->MoveWindow(cx - paneWidth, miniMapSize.cy + 1, paneWidth, cy - miniMapSize.cy - 1);
 }
 
-// The shared settings, one view at a time. They return an int for
-// std::mem_fun and mem_fun1.
+// The shared settings, one view at a time. _resetAnimation returns a value
+// because Visual C++ 6.0 cannot use std::mem_fun without one.
 i32 TMapView::_resetAnimation()
 {
     assert(_m_pMapFrameWnd != NULL);

@@ -7,7 +7,9 @@
 #include <string.h>
 
 #include <algorithm>
+#include <istream>
 #include <map>
+#include <ostream>
 
 #include "armygrp.h"
 #include "artifact.h"
@@ -192,6 +194,12 @@ private:
 template<size_t N>
 class const_bitset_iterator {
 public:
+    typedef std::forward_iterator_tag iterator_category;
+    typedef bool value_type;
+    typedef ptrdiff_t difference_type;
+    typedef void pointer;
+    typedef bool reference;
+
     const_bitset_iterator(const bitset<N>& bits, size_t position = 0)
         : m_bits(&bits), m_position(position) {}
 
@@ -285,6 +293,22 @@ auto_ptr<TScenarioStartingBonus> TScenarioStartingBonus::clone() const
     return cloner.clone(*this);
 }
 
+TStartingBonusPtr::TStartingBonusPtr(const TStartingBonusPtr& other)
+    : m_pBonus(other->clone())
+{
+    if (m_pBonus.get() == NULL)
+        throw TAllocationFailure();
+}
+
+TStartingBonusPtr& TStartingBonusPtr::operator=(const TStartingBonusPtr& other)
+{
+    std::auto_ptr<TScenarioStartingBonus> pBonus = other->clone();
+    if (pBonus.get() == NULL)
+        throw TAllocationFailure();
+    m_pBonus = pBonus;
+    return *this;
+}
+
 TScenarioBonusPrimarySkill::TScenarioBonusPrimarySkill(i32 hero,
                                                        const TArray<u32, kNumPrimarySkills>& skills)
     : TScenarioHeroBonus(hero), m_skills(skills)
@@ -343,7 +367,7 @@ TScenarioOptionsBonus::TScenarioOptionsBonus(const TScenarioOptionsBonus& other)
     : m_player(other.m_player)
 {
     m_bonuses.reserve(other.m_bonuses.size());
-    for (vector<auto_ptr<TScenarioStartingBonus> >::const_iterator it = other.m_bonuses.begin();
+    for (vector<TStartingBonusPtr>::const_iterator it = other.m_bonuses.begin();
          it != other.m_bonuses.end(); ++it) {
         auto_ptr<TScenarioStartingBonus> pBonus = (*it)->clone();
         if (pBonus.get() == NULL)
@@ -353,7 +377,7 @@ TScenarioOptionsBonus::TScenarioOptionsBonus(const TScenarioOptionsBonus& other)
 }
 
 TScenarioOptionsBonus::TScenarioOptionsBonus(i32 player,
-                                             const vector<auto_ptr<TScenarioStartingBonus> >& bonuses)
+                                             const vector<TStartingBonusPtr>& bonuses)
     : m_player(player), m_bonuses(bonuses)
 {
 }
@@ -1021,7 +1045,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
     }
     if (m_pStartingOptions.get() == NULL) {
         m_pStartingOptions = auto_ptr<TScenarioStartingOptions>(
-            new TScenarioOptionsBonus(firstPlayer, vector<auto_ptr<TScenarioStartingBonus> >()));
+            new TScenarioOptionsBonus(firstPlayer, vector<TStartingBonusPtr>()));
         if (m_pStartingOptions.get() == NULL)
             throw TAllocationFailure();
     }
@@ -1045,7 +1069,7 @@ void TScenario::_TImpl::removeStartingOptionsChoice(i32 index)
     while (!m_pMap.get()->getPlayer(player).isHumanPlayable())
         player++;
     m_pStartingOptions = auto_ptr<TScenarioStartingOptions>(
-        new TScenarioOptionsBonus(player, vector<auto_ptr<TScenarioStartingBonus> >()));
+        new TScenarioOptionsBonus(player, vector<TStartingBonusPtr>()));
     if (m_pStartingOptions.get() == NULL)
         throw TAllocationFailure();
 }

@@ -92,7 +92,8 @@ set_tests_properties(sprites PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 3000)
 
 # Names the offsets at which two saved games differ.
 add_executable(homm3_compare_saves compare_saves.cpp)
-target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
+target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/include"
+  "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
 target_link_libraries(homm3_compare_saves PRIVATE zlib)
 homm3_posix_port(homm3_compare_saves)
 
@@ -152,5 +153,6 @@ set_tests_properties(language_maps PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:"
 
 # The sizes and offsets of the game's records, as the Win32 C++17 build
 # checks them: saved games and maps depend on Visual C++'s layout.
-add_library(homm3_engine_types OBJECT "${PROJECT_SOURCE_DIR}/tests/engine_types.cpp")
+add_library(homm3_engine_types OBJECT "${PROJECT_SOURCE_DIR}/tests/engine_types.cpp"
+  "${PROJECT_SOURCE_DIR}/tests/record_layouts.cpp")
 homm3_posix_cpp(homm3_engine_types)

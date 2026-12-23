@@ -41,7 +41,7 @@ font* GetFont(const char* name);
 // Windows looks up palettes by name.
 TPalette16* GetPalette(const char* name);
 TPalette24* GetPalette24(const char* name);
-sample* GetSample(const char* name);
+::sample* GetSample(const char* name);
 Bitmap816* GetBitmap816(const char* name);
 Bitmap24Bit* GetBitmap24(const char* name);
 Bitmap16Bit* GetBitmap16(const char* name);

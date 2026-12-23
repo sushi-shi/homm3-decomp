@@ -72,9 +72,7 @@ TTextResource::TTextResource(const char* name, i32 size, const char* data)
             if ((*it)[i] == '"') {
                 while ((*it)[i + 1] == '"' && length > i) {
                     --length;
-                    // Retail bug: These ranges overlap. VC6's memcpy copies
-                    // forward, which moves them as memmove does; other C
-                    // libraries may copy them backward and garble the text.
+                    // The ranges overlap.
                     memmove((*it) + i + 1, (*it) + i + 2, length - i);
                 }
             }
@@ -167,8 +165,7 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, i32 size,
                 if ((*cell)[i] == '"') {
                     while ((*cell)[i + 1] == '"' && length > i) {
                         --length;
-                        // Retail bug: These ranges overlap; memmove copies
-                        // them as VC6's forward memcpy did (above).
+                        // The ranges overlap.
                         memmove((*cell) + i + 1, (*cell) + i + 2,
                                 length - i);
                     }
@@ -187,7 +184,7 @@ i32 TSpreadsheetResource::get_memory_usage() const
 
 TSpreadsheetResource::~TSpreadsheetResource()
 {
-    for (TArray::iterator it = Spreadsheet.begin(); it != Spreadsheet.end();
+    for (std::vector<TStringVector*>::iterator it = Spreadsheet.begin(); it != Spreadsheet.end();
          ++it) {
         delete *it;
     }

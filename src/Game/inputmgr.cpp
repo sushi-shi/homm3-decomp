@@ -23,7 +23,8 @@
 i32 iLastBWOnScreenCheck;
 
 // Bits 16 to 23 of lParam are the key's scan code.
-i32 KeyboardMessageHandler(platform::WindowHandle, u32 winMsg, u32 wParam, i32 lParam)
+i32 KeyboardMessageHandler(platform::WindowHandle, u32 winMsg,
+    platform::MessageWord wParam, platform::MessageLong lParam)
 {
     message* e;
 
@@ -73,7 +74,8 @@ i32 KeyboardMessageHandler(platform::WindowHandle, u32 winMsg, u32 wParam, i32 l
 }
 
 // The low half of lParam is the pointer's x and the high half its y.
-i32 MouseMessageHandler(platform::WindowHandle, u32 winMsg, u32, i32 lParam)
+i32 MouseMessageHandler(platform::WindowHandle, u32 winMsg,
+    platform::MessageWord, platform::MessageLong lParam)
 {
     message* e;
     i32 result;

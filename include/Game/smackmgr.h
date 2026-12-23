@@ -1,12 +1,13 @@
 #ifndef HOMM3_SMACKMGR_H
 #define HOMM3_SMACKMGR_H
 
-#include "fixed_ints.h"
 #include "videogamestate.h"
 
 #include <string>
 
 #include "Platform/Video.h"
+
+#include "fixed_ints.h"
 
 namespace SmackManager {
 // Playback state for the main Smacker clip and its optional loop.

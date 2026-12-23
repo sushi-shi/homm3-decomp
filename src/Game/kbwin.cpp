@@ -27,8 +27,8 @@
 #include "Platform/Random.h"
 
 static bool AppInit();
-static long CALLBACK AppWndProc(platform::WindowHandle hwnd, unsigned msg,
-    unsigned wParam, long lParam);
+static platform::MessageResult CALLBACK AppWndProc(platform::WindowHandle hwnd,
+    u32 msg, platform::MessageWord wParam, platform::MessageLong lParam);
 static void SetMenus(platform::Menu menu, i32 enabled);
 
 #ifdef _WIN32
@@ -144,8 +144,8 @@ static bool AppInit()
 
 // SDL's window is not resized, moved or repainted by the game: the
 // messages about that come on Windows alone.
-static long CALLBACK AppWndProc(platform::WindowHandle hwnd, unsigned msg,
-    unsigned wParam, long lParam)
+static platform::MessageResult CALLBACK AppWndProc(platform::WindowHandle hwnd,
+    u32 msg, platform::MessageWord wParam, platform::MessageLong lParam)
 {
     switch (msg) {
         default:

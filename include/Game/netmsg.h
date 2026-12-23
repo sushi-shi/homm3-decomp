@@ -720,10 +720,13 @@ public:
 
 // A trade request sends a copy of both heroes. The two records
 // follow the header in left-to-right order.
+// Retail bug: a hero holds its custom biography as a std::string, so the
+// message carries an address in the sender's memory. The receiver copies the
+// text from that address (HandleTradeRequestMsg) and can crash.
 class CTradeRequestMsg : public CNetMsg {
 public:
-    hero m_left;
-    hero m_right;
+    THeroRecord m_left;
+    THeroRecord m_right;
 
     CTradeRequestMsg(hero* left, hero* right)
         : CNetMsg(RS_TRADE_REQUEST, sizeof(CTradeRequestMsg))

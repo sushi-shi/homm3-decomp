@@ -1,7 +1,6 @@
 #ifndef HOMM3_PLATFORM_VIDEO_H
 #define HOMM3_PLATFORM_VIDEO_H
 
-#include "fixed_ints.h"
 // The game's movies, Smacker and Bink clips inside its .vid archives. A
 // clip is opened at the current position of an archive's handle
 // (OpenFile.h), and its frames are due at the clip's rate. smackmgr.cpp
@@ -17,6 +16,8 @@
 #include <SMACK.H>
 #include <bink.h>
 #endif
+// After RAD's headers, whose macros have the names of these types.
+#include "fixed_ints.h"
 
 namespace platform {
 

@@ -66,8 +66,6 @@ template <> struct vc6_integer<i16> { typedef i32 type; };
 template <> struct vc6_integer<u16> { typedef i32 type; };
 template <> struct vc6_integer<i32> { typedef i32 type; };
 template <> struct vc6_integer<u32> { typedef i32 type; };
-template <> struct vc6_integer<i32> { typedef i32 type; };
-template <> struct vc6_integer<u32> { typedef i32 type; };
 template <> struct vc6_integer<i64> { typedef i32 type; };
 template <> struct vc6_integer<u64> { typedef i32 type; };
 

@@ -158,7 +158,7 @@ i32 LODFile::addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compre
         return LOD_NOT_OPEN;
 
     u8* buffer;
-    u32 size = entry.size;
+    uLongf size = entry.size;
     if (compressItem) {
         size += (size >> 4) + 12;
         buffer = new u8[size];
@@ -217,7 +217,7 @@ i32 LODFile::addItem(LODEntry& entry, void* data, i32 failIfPresent, bool compre
     fseek(fileptr, 0, SEEK_SET);
     fwrite(&header, sizeof(header), 1, fileptr);
     fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
-    printf("%s added at file offset: %lu\n", entry.name, offset);
+    printf("%s added at file offset: %u\n", entry.name, offset);
     delete[] buffer;
     return LOD_NO_ERROR;
 }
@@ -450,7 +450,7 @@ i32 LODFile::read(void* dest, i32 numBytes)
             dataPos = 0;
             u8* packed = new u8[indexEntry.csize];
             fread(packed, 1, indexEntry.csize, fileptr);
-            u32 bytesRead = dataBufferSize;
+            uLongf bytesRead = dataBufferSize;
             uncompress(dataBuffer, &bytesRead, packed, indexEntry.csize);
             delete[] packed;
         }

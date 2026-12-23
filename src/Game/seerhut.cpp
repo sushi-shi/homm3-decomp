@@ -1488,7 +1488,7 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
     switch (RewardType) {
     case eRewardExperience:
         current_hero->GiveExperience(static_cast<i32>(
-            ExperienceBonus * current_hero->GetExperienceBonusFactor()));
+            static_cast<float>(ExperienceBonus) * current_hero->GetExperienceBonusFactor()));
         break;
 
     case eRewardMana:
@@ -1582,7 +1582,7 @@ i32 TSeerData::GetRewardExtra(const hero* this_hero)
     switch (RewardType) {
     case eRewardExperience:
         return static_cast<i32>(
-            ExperienceBonus * this_hero->GetExperienceBonusFactor());
+            static_cast<float>(ExperienceBonus) * this_hero->GetExperienceBonusFactor());
     case eRewardMana:
         return ManaBonus;
     case eRewardMorale:

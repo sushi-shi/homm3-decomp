@@ -749,8 +749,8 @@ void type_map_square::clear()
 // When the cell does not hold the object, find returns end(), which is not
 // null, and erase(end()) shifts the elements from one past the end until it
 // meets the end again, writing through memory beyond the vector. The
-// pointer is null only while the vector has never had storage, which is
-// the test written here, as every standard library allows.
+// pointer is null only while the vector has never had storage. The test
+// below says the same and also works where an iterator is not a pointer.
 void type_map_square::remove(type_object* object)
 {
     std::vector<type_object*>::iterator entry = std::find(m_objects.begin(), m_objects.end(), object);
@@ -3044,7 +3044,7 @@ t_abstract_random_generator::t_abstract_random_generator(i32 width, i32 height, 
     m_mapVersion = version;
     if (progress)
         progress->set_max_value(progress->get_max_value() + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
-    platform::currentTime(&m_randomSeed);
+    m_randomSeed = platform::currentTime();
     platform::msvcSrand(m_randomSeed);
     loadObjectPrototypes();
 }
@@ -6197,8 +6197,11 @@ type_object* type_random_map_generator::make_monster(i32 value, type_map_zone* z
     aiValue = akCreatureTypeTraits[creature].AI_value;
     count = (value + aiValue / 2) / aiValue;
     variation = count / 4 + 1;
-    if (variation > 1)
-        count = count + platform::msvcRand() % variation - platform::msvcRand() % variation;
+    if (variation > 1) {
+        // Separate statements fix the order of the draws.
+        count += platform::msvcRand() % variation;
+        count -= platform::msvcRand() % variation;
+    }
     return new type_monster(properties, count, RMG_GUARD_DISPOSITION, getNextObjectId());
 }
 

@@ -46,8 +46,11 @@ inline void closeSettings(Settings settings)
 // no such setting or it does not fit.
 inline bool readSetting(Settings settings, const char* name, void* data, u32* size)
 {
-    return RegQueryValueExA(settings, name, NULL, NULL, static_cast<BYTE*>(data), size)
-        == ERROR_SUCCESS;
+    DWORD bytes = *size;
+    const bool found = RegQueryValueExA(settings, name, NULL, NULL,
+        static_cast<BYTE*>(data), &bytes) == ERROR_SUCCESS;
+    *size = bytes;
+    return found;
 }
 
 inline bool settingIsText(Settings settings, const char* name)

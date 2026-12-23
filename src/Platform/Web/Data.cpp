@@ -12,6 +12,8 @@
 //     library.js    homm3_data_missing: are the pieces there?
 //                   homm3_data_fetch: wait for them (Asyncify)
 //     file system   H3DATA's read: a copy out of the pieces
+#include "fixed_ints.h"
+
 #include <wasi/api.h>
 
 #include <cstddef>

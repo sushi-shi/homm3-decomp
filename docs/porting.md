@@ -328,10 +328,13 @@ The port builds with SSE2 (`-msse2 -mfpmath=sse`), whose double
 arithmetic is IEEE double, the same as the x87 at 53 bits inside the
 range of normal numbers, and evaluates float expressions as double
 (`-ffp-eval-method=double`), rounding them to float where VC6 does: at
-assignments, casts and calls. Contraction into fused multiply-adds is
-off. The x87 at 53 bits was the other choice; Clang keeps float values
-in registers across statements without `/Op`'s rounding, so it would
-match less often. The C library's transcendental functions may still
+assignments, casts and arguments. VC6 did not round what a function
+returned, so the functions whose last step is a calculation return
+double, and two more places round or wrap by hand
+([Visual Studio](visual-studio.md#what-differs-from-the-visual-c-60-build)).
+Contraction into fused multiply-adds is off. The x87 at 53 bits was the
+other choice; Clang keeps float values in registers across statements
+without `/Op`'s rounding, so it would match less often. The C library's transcendental functions may still
 differ from Microsoft's in the last place. WebAssembly's `f32` and `f64`
 are IEEE single and double like SSE2, and the browser build evaluates
 float expressions as double too; its C library is musl, not glibc.
@@ -448,8 +451,8 @@ nested in its dialogs, and threads that wait for each other.
   of the end and writes the player's folder out. `main` calls `exit` with
   `AppMain`'s result instead of returning it for the same reason.
 - **Memory.** The heap starts at 128 MB and may grow to 2 GB, not 4: the
-  game keeps addresses in `long`s and in `_findfirst`'s handle, which must
-  not turn negative. The replays never grow it. The C stack is 1 MB, as
+  game keeps addresses in signed numbers of 32 bits, such as a message's
+  `extra`, which must not turn negative. The replays never grow it. The C stack is 1 MB, as
   on Windows.
 
 ### The installed game
@@ -1103,10 +1106,11 @@ their file layouts. Findings and what the port does about them:
 | heap read 4 bytes before a vector | `THeroScreenWindow`'s `Widgets.back()` | retail bug in the source, never used |
 | index -1 of a hero list, invalid hero IDs | `readHeroData` | retail bug in the source |
 | shift by 40 to 69 or by -1 | `InsertSound`, `SetEnvironmentOrigin`, `oldmain` | x86 masks the count; Clang emits the same instruction |
-| NaN to `int`, -2.5e9 to `long` | `SetupPuzzlePieces` with no obelisks, `net_value_of_location` | x87 and SSE2 both give 0x80000000 |
+| NaN to `i32` | `SetupPuzzlePieces` with no obelisks | VC6 gives 0 and SSE2 0x80000000; the game then sets the number to 0 itself |
+| -2.5e9 to `i32` | `net_value_of_location` | mended: VC6 keeps the low 32 bits, 1794967296, and SSE2 gave 0x80000000. The source now goes through `i64`, which gives VC6's number on Linux and in the browser |
 | index -1 of `hexcell[187]` | `army::range_attack` | the address is formed before `ValidHex` rejects it; nothing is read |
 | index 254 of `hexcell[187]` | `get_hypnotize_value` | original; **open**: it reads the members of `combatManager` behind the grid, whose sizes differ with the host's strings and vectors, so the AI may value a spell differently |
-| index 8 to 12 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | retail bug; the result depended on the tables that follow in the program, so the port gives the hexes Complete's executable reads there (12, 0, 0, 12) |
+| index 8 to 12 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | retail bug; the result depended on the tables that follow in the program, so the source has the hexes that Complete's executable reads there (12, 0, 0, 12) |
 | index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; an empty slot's zero count cancels what was read |
 | an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory; now the boat has no hero (table above) |
 | integer division by zero | `oldmain`'s first-start Bink speed test | the test movie did not open: `hasLoop` compared the address of an empty string with that of another, which is one address only where the compiler pools them; off Windows it now compares the text, which gives the pooled result |
@@ -1231,12 +1235,10 @@ Windows path needs it; each keeps the Windows behaviour.
   of a reward.
 - `lodfile.cpp` calls `platform::beforeLoading` before it looks for an
   item, which is empty on Windows and shows the last drawing on the port.
-- `mapcell.cpp` and `game.cpp` draw random numbers in the order and number
-  VC6's code does: `resize` with one `CObject()` made once, and the amount
-  of a windmill's or wagon's resource before its kind. The order of
-  evaluation of arguments is the compiler's, so it is written out.
-- Vector iterators are spelled `std::vector<T>::iterator` where VC6's
-  STL let a raw pointer stand for them, and `setp` takes two arguments.
+- `mapcell.cpp` draws as many random numbers as VC6's code does: `resize`
+  with one `CObject()` made once. The engine branch writes out the order of
+  two draws in one expression, and the order of equal elements in a sort.
+- `setp` takes two arguments.
 - `rand` and `srand` are `platform::msvcRand` and `msvcSrand` in every
   shared source the game compiles; the random map generator seeds with
   `platform::currentTime`. A grep for `rand(` and `srand(` not preceded by
@@ -1246,22 +1248,13 @@ Windows path needs it; each keeps the Windows behaviour.
   files, `misc.cpp`'s `FileSize`, the resource manager) and
   `platform::openGzFile` (`gzfile.cpp`), and the POSIX `open` calls of
   `game.cpp` and `misc.cpp` are the runtime's `_open`.
-- `type_map_square::remove` and `remove_object` test the vector's
-  capacity where they tested the iterator as a pointer; that is the
-  same test, which every library allows.
 - `gzinflatebuf.cpp` includes `<string.h>`, which VC6's `<string>` gave
-  it, and `TSpreadsheetResource`'s destructor and `font.h` were fixed
-  earlier for the host library.
-- `bitset_iterator_type` (`bitset_iterator.h`) names its iterator
-  category and types, which libc++'s `std::fill` reads through
-  `std::iterator_traits`; VC6's `fill` never asks.
+  it.
+- `THeroRecord` (`hero.h`), the hero of two network messages, also has the
+  original's 1170 bytes with the string of the host's library.
 - For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
   `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`), and the shim's
   `winsock.h` names `u_long`, which musl gives only on request.
-- The text and spreadsheet readers collapse a doubled quote by copying
-  the rest of the string one byte lower with `memmove`. They used
-  `memcpy`, whose VC6 version copies forward and so gives the same
-  result; other libraries may copy overlapping ranges in another order.
 
 ## Divergences from the original
 
@@ -1289,18 +1282,14 @@ Windows path needs it; each keeps the Windows behaviour.
   Windows stopped the port. Saves the port wrote before this do not load:
   the game stops with a `length_error`. `NewmapCell`, `pathCell` and what
   holds a `type_point` changed size too, but only in memory. The POSIX build compiles
-  [engine_types.cpp](../tests/engine_types.cpp), which checks it.
-
-- `font::TFontSpec` is read from a `.fnt` file with `sizeof`. It holds
-  five pointers and `unsigned long` fields.
-- `SpriteDataHeader` is copied from DEF bytes with `sizeof`. It holds two
-  pointer fields.
-- `RECT` and `POINT` hold `long`, as on 32-bit Windows; `long`
-  and `int` both have 32 bits in `includes.h`'s overload choice.
+  [engine_types.cpp](../tests/engine_types.cpp) and
+  [record_layouts.cpp](../tests/record_layouts.cpp), which check it.
+- The sources name integers by size, so a 64-bit `long` changes nothing.
+  [Integer types](integer-types.md#what-a-64-bit-build-still-needs) lists
+  what a 64-bit build still needs.
 - `byteorder.h` assumes little-endian data.
-- File sizes come from `ftell` into `int`, and `_findfirst` returns a
-  pointer as a `long` handle.
-- The random map generator keeps its `time` seed in a `long`.
+- File sizes come from `ftell` into `i32`.
+- The random map generator keeps its `time` seed in an `i32`.
 
 ## Next steps
 

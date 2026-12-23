@@ -16,7 +16,7 @@
 
 typedef i32 SOCKET;
 // The BSD name that glibc gives with its defaults and musl only on request.
-typedef u32 u_long;
+typedef unsigned long u_long;
 #define INVALID_SOCKET (-1)
 #define SOCKET_ERROR (-1)
 #define FIONBIO 0x8004667E
@@ -38,7 +38,7 @@ extern "C" {
 #endif
 i32 WSAStartup(u16 version, WSADATA* data);
 i32 WSACleanup(void);
-i32 ioctlsocket(SOCKET socket, i32 command, u32* argument);
+i32 ioctlsocket(SOCKET socket, i32 command, u_long* argument);
 i32 closesocket(SOCKET socket);
 #ifdef __cplusplus
 }

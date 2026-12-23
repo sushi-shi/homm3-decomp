@@ -25,6 +25,7 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "objnames.h"
+#include "original_sort.h"
 #include "philai.h"
 #include "recruit.h"
 #include "remote.h"
@@ -195,7 +196,7 @@ void type_garrison_purchaser::mark_town(town* our_town) const
                           player->resources, true, hasAngelicAlliance);
 }
 
-// Truncate the running total to a long after each resource.
+// Truncate the running total to an i32 after each resource.
 i32 type_AI_player::get_resource_value(i32* resources) const
 {
     i32 value = 0;
@@ -277,8 +278,8 @@ void type_AI_player::calculate_demand()
         creatures[creature.type].value = creatures[creature.type].amount
             * akCreatureTypeTraits[creature.type].AI_value;
 
-    std::sort(creatures.begin(), creatures.end(),
-              std::greater<type_creature_value>());
+    originalSort(creatures.begin(), creatures.end(),
+                 std::greater<type_creature_value>());
     for (i32 valuableCreature = 0;
          valuableCreature < 3 && valuableCreature < creatures.size();
          valuableCreature++) {
@@ -2768,7 +2769,10 @@ static i32 net_value_of_location(hero* current_hero, HeroDestination& destinatio
     } else {
         i32 factor = Random(1, 25) + 75;
         if (value <= 0)
-            value = value * (100.0 / factor);
+            // A lost fight counts twice here, and the product can pass the range
+            // of i32. The original keeps its low 32 bits. Without the step
+            // through i64 other compilers give the smallest i32 instead.
+            value = static_cast<i32>(static_cast<i64>(value * (100.0 / factor)));
         else {
             value = value * factor / 100;
             if (value < 1)

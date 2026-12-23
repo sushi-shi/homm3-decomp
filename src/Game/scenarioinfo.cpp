@@ -292,7 +292,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     char sTemp[256];
-    sprintf(sTemp, "%lu%%",
+    sprintf(sTemp, "%u%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     Widgets.push_back(new textWidget(
         663, 448, 83, 48, sTemp, "smalfont.fnt", font::WHITE, 100,

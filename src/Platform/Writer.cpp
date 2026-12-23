@@ -1,5 +1,7 @@
 #include "Writer.h"
 
+#include "fixed_ints.h"
+
 #include <chrono>
 #include <utility>
 

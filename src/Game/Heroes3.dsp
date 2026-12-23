@@ -987,6 +987,10 @@ SOURCE=..\..\include\Game\findpath.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\fixed_ints.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\ResourceManager\font.h
 # End Source File
 # Begin Source File

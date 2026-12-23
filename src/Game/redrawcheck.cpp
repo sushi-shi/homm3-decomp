@@ -170,7 +170,7 @@ void compare(const char* where, const SLimitData& area, const Picture& picture,
         writeSummary();
     if (wrong) {
         ++faults;
-        std::fprintf(report, "%s: %d pixels in %d,%d..%d,%d at %lu (fault %d, check %d)\n",
+        std::fprintf(report, "%s: %d pixels in %d,%d..%d,%d at %u (fault %d, check %d)\n",
                      where, wrong, bounds.iMinX, bounds.iMinY, bounds.iMaxX, bounds.iMaxY,
                      static_cast<u32>(GameTime::Get()), faults, checks);
         // One picture for each place that goes wrong.
