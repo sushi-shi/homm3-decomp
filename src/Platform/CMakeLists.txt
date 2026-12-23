@@ -46,6 +46,7 @@ add_library(Platform STATIC
   Sdl3/Window.cpp
   Settings.cpp
   Sound.cpp
+  Surface.cpp
   Thread.cpp
   Video.cpp
   Window.cpp)
@@ -61,7 +62,6 @@ homm3_posix_port(Platform)
 # that shared sources still use, over the platform layer. Each goes when
 # its callers move to an interface (docs/porting.md).
 add_library(Win32Shim STATIC
-  Win32Shim/ddraw.cpp
   Win32Shim/dplay.cpp
   Win32Shim/kernel32.cpp
   Win32Shim/msvcrt.cpp

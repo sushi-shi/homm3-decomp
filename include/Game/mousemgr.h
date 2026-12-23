@@ -5,9 +5,8 @@
 
 #include "basemgr.h"
 #include "Platform/Thread.h"
+#include "Platform/Surface.h"
 #include "csprite.h"
-
-struct IDirectDrawSurface;
 
 // The manager draws a sprite at the mouse position minus its hotspot.
 class mouseManager : public baseManager {
@@ -63,10 +62,10 @@ private:
 
     bool isBusy() const { return Busy != 0; }
 
-    void SaveAndDraw(IDirectDrawSurface* dst_surface,
-                     IDirectDrawSurface* save_surface,
+    void SaveAndDraw(platform::Surface dst_surface,
+                     platform::Surface save_surface,
                      const RECT& dst_rect, int x, int y);
-    void RestoreUnderlying(IDirectDrawSurface* surface,
+    void RestoreUnderlying(platform::Surface surface,
                            const RECT& dst_rect);
 
     RECT LastDraw;
@@ -122,8 +121,8 @@ inline bool mouseManager::IsVis() const
 extern mouseManager* gpMouseManager;
 
 // Graphics shutdown releases these three cursor surfaces.
-extern IDirectDrawSurface* MouseSurface;
-extern IDirectDrawSurface* SaveMouseSurface;
-extern IDirectDrawSurface* MouseWorkSurface;
+extern platform::Surface MouseSurface;
+extern platform::Surface SaveMouseSurface;
+extern platform::Surface MouseWorkSurface;
 
 #endif

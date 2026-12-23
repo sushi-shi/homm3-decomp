@@ -2,10 +2,10 @@
 #define HOMM3_WINGRAPH_H
 
 #include "platform.h"
-#include <ddraw.h>
+#include "Platform/Surface.h"
 
 // The surface format determines where each color component goes in a pixel.
-extern DDPIXELFORMAT PixelFormat;
+extern platform::ColorMasks PixelFormat;
 
 // A bitmap view of the locked DirectDraw back buffer.
 class Bitmap16Bit;
@@ -14,9 +14,9 @@ extern Bitmap16Bit InitWin;
 inline unsigned RGBto16(int r, int g, int b)
 {
     unsigned color;
-    color = (r * PixelFormat.dwRBitMask / 255) & PixelFormat.dwRBitMask;
-    color |= (g * PixelFormat.dwGBitMask / 255) & PixelFormat.dwGBitMask;
-    color |= (b * PixelFormat.dwBBitMask / 255) & PixelFormat.dwBBitMask;
+    color = (r * PixelFormat.red / 255) & PixelFormat.red;
+    color |= (g * PixelFormat.green / 255) & PixelFormat.green;
+    color |= (b * PixelFormat.blue / 255) & PixelFormat.blue;
 
     return color;
 }
@@ -46,20 +46,17 @@ bool GetDesktopInfo();
 long DDRestoreSurfaces();
 
 // AppPaint supplies the rectangle that needs repainting.
-struct tagRECT;
 void RobAppBlit(tagRECT* comb_rect);
 
 // SetFullScreenStatus ignores requests while this flag is set.
 extern int gbInSmackMgr;
 
-struct IDirectDrawSurface;
-struct tagRECT;
-void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
-            IDirectDrawSurface* src_surface, const tagRECT& usrc_rect,
+void DDBlit(platform::Surface dst_surface, const tagRECT& udst_rect,
+            platform::Surface src_surface, const tagRECT& usrc_rect,
             unsigned long flags);
 
 // Draw into the back buffer and copy the updated area to the front.
-extern IDirectDrawSurface* lpFrontBuffer;
-extern IDirectDrawSurface* lpBackBuffer;
+extern platform::Surface lpFrontBuffer;
+extern platform::Surface lpBackBuffer;
 
 #endif

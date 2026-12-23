@@ -25,6 +25,7 @@
 #include "resourcemanager.h"
 #include "smackmgr.h"
 #include "Platform/Notice.h"
+#include "Platform/Rect.h"
 
 void ExtraInfoUnion::SetCellVisited(short player)
 {
@@ -3720,7 +3721,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
             mapObjRect.bottom = mapObj->y + 1;
 
             RECT intersection;
-            IntersectRect(&intersection, &thisObjRect, &mapObjRect);
+            platform::intersectRect(&intersection, &thisObjRect, &mapObjRect);
             if (intersection.left < 0)
                 intersection.left = 0;
             if (intersection.top < 0)

@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "msvcrt.h"
+#include "Platform/Rect.h"
 
 namespace platform {
 struct WindowState;
@@ -123,18 +124,9 @@ typedef void* HLOCAL;
 #define MAKE_HRESULT(sev, fac, code) \
     ((HRESULT)(((unsigned long)(sev) << 31) | ((unsigned long)(fac) << 16) | ((unsigned long)(code))))
 
-typedef struct tagRECT {
-    LONG left;
-    LONG top;
-    LONG right;
-    LONG bottom;
-} RECT, *LPRECT, *PRECT;
+typedef RECT* LPRECT;
 typedef const RECT* LPCRECT;
-
-typedef struct tagPOINT {
-    LONG x;
-    LONG y;
-} POINT, *LPPOINT, *PPOINT;
+typedef POINT* LPPOINT;
 
 typedef struct tagSIZE {
     LONG cx;
@@ -290,17 +282,6 @@ int wsprintfA(LPSTR buffer, LPCSTR format, ...);
 DWORD GetFileVersionInfoSizeA(LPCSTR name, LPDWORD handle);
 BOOL GetFileVersionInfoA(LPCSTR name, DWORD handle, DWORD size, LPVOID data);
 BOOL VerQueryValueA(const void* block, LPCSTR subBlock, LPVOID* buffer, UINT* size);
-
-// Rectangles.
-BOOL SetRect(LPRECT rect, int left, int top, int right, int bottom);
-BOOL SetRectEmpty(LPRECT rect);
-BOOL CopyRect(LPRECT destination, const RECT* source);
-BOOL OffsetRect(LPRECT rect, int dx, int dy);
-BOOL IntersectRect(LPRECT destination, const RECT* first, const RECT* second);
-BOOL UnionRect(LPRECT destination, const RECT* first, const RECT* second);
-BOOL IsRectEmpty(const RECT* rect);
-BOOL PtInRect(const RECT* rect, POINT point);
-BOOL EqualRect(const RECT* first, const RECT* second);
 
 #define SW_SHOWNORMAL 1
 // The shell.

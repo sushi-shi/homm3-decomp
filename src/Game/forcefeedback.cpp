@@ -122,7 +122,7 @@ void force_feedback::on_window_moved()
              it != g_enclosureRects.end(); ++it) {
             CImmEnclosure* enclosure = it->first;
             RECT* rect = &it->second;
-            OffsetRect(rect, dx, dy);
+            platform::offsetRect(rect, dx, dy);
             enclosure->SetRect(rect);
         }
     }
@@ -169,7 +169,7 @@ force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, long wallStiffness
     : m_enclosure(new CImmEnclosure)
 {
     RECT bounds = rect;
-    OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
+    platform::offsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
     if (!m_enclosure->Initialize(t_initializer::s_device, &bounds,
                                  wallStiffness, wallStiffness,
                                  wallWidth, wallWidth,
@@ -194,7 +194,7 @@ RECT force_feedback::t_enclosure::t_impl::get_boundary() const
     std::map<CImmEnclosure*, RECT>::const_iterator it =
         g_enclosureRects.find(m_enclosure.get());
     RECT rect = it->second;
-    OffsetRect(&rect, -g_immWindowOrigin.x, -g_immWindowOrigin.y);
+    platform::offsetRect(&rect, -g_immWindowOrigin.x, -g_immWindowOrigin.y);
     return rect;
 }
 
@@ -203,7 +203,7 @@ RECT force_feedback::t_enclosure::t_impl::get_boundary() const
 bool force_feedback::t_enclosure::t_impl::move(const RECT& rect)
 {
     RECT bounds = rect;
-    OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
+    platform::offsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
     if (m_enclosure->SetRect(&bounds)) {
         std::map<CImmEnclosure*, RECT>::iterator it =
             g_enclosureRects.find(m_enclosure.get());
@@ -222,7 +222,7 @@ bool force_feedback::t_enclosure::t_impl::change_parameters(const RECT& rect,
                                                             bool outerWalls)
 {
     RECT bounds = rect;
-    OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
+    platform::offsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
     if (m_enclosure->ChangeParameters(&bounds,
                                       wallStiffness, wallStiffness,
                                       wallWidth, wallWidth,

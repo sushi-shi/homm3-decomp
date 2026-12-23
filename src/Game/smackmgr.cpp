@@ -2,7 +2,6 @@
 // The two codecs keep separate playback state.
 
 #include "platform.h"
-#include <ddraw.h>
 #include <string>
 #include <string.h>
 
@@ -425,26 +424,22 @@ void VideoDrawRects()
         } else {
             RECT dst;
             RECT src;
-            HRESULT hr;
-            DDSURFACEDESC ddsd;
 
             platform::ScreenPoint pt = platform::windowOrigin(hwndApp);
             dst.left = 0;
             dst.top = 0;
             dst.right = SCREEN_WIDTH;
             dst.bottom = SCREEN_HEIGHT;
-            OffsetRect(&dst, pt.x, pt.y);
+            platform::offsetRect(&dst, pt.x, pt.y);
             src.left = 0;
             src.top = 0;
             src.right = platform::movieWidth(bnk);
             src.bottom = platform::movieHeight(bnk);
-            hr = lpBackBuffer->Unlock(NULL);
-            if (hr != 0)
+            if (platform::unlockSurface(lpBackBuffer) != 0)
                 return;
-            hr = lpFrontBuffer->Blt(&dst, lpBackBuffer, &src, DDBLT_WAIT, NULL);
-            memset(&ddsd, 0, sizeof(ddsd));
-            ddsd.dwSize = sizeof(ddsd);
-            hr = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
+            platform::blitSurface(lpFrontBuffer, dst, lpBackBuffer, src, platform::blitWait);
+            platform::SurfacePixels pixels;
+            platform::lockSurface(lpBackBuffer, &pixels);
         }
     }
     SmackManager::needsUpdate = BinkManager::needsUpdate = false;

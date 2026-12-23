@@ -16,6 +16,7 @@
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
 #include "Platform/Win32Shim/msvcrt.h"
+#include "Platform/Surface.h"
 
 namespace {
 
@@ -236,6 +237,62 @@ void checkCodePages()
     check(encoded(0, 1250) == 0, "no character");
 }
 
+bool isRect(const RECT& rect, long left, long top, long right, long bottom)
+{
+    return rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom;
+}
+
+void checkRects()
+{
+    const RECT first = { 10, 10, 30, 30 };
+    const RECT second = { 20, 0, 50, 15 };
+    const RECT apart = { 30, 30, 40, 40 };
+    const RECT empty = { 5, 5, 5, 9 };
+    RECT result;
+    platform::intersectRect(&result, &first, &second);
+    check(isRect(result, 20, 10, 30, 15), "the common part");
+    platform::intersectRect(&result, &first, &apart);
+    check(isRect(result, 0, 0, 0, 0), "nothing in common is at the origin");
+    platform::unionRect(&result, &first, &second);
+    check(isRect(result, 10, 0, 50, 30), "the rectangle around both");
+    platform::unionRect(&result, &empty, &second);
+    check(isRect(result, 20, 0, 50, 15), "an empty rectangle adds nothing");
+    platform::unionRect(&result, &empty, &empty);
+    check(isRect(result, 0, 0, 0, 0), "nothing around nothing");
+}
+
+void checkSurfaces()
+{
+    platform::Surface from = platform::createSurface(4, 4);
+    platform::Surface to = platform::createSurface(8, 8);
+    platform::SurfacePixels source;
+    platform::SurfacePixels target;
+    platform::lockSurface(from, &source);
+    platform::lockSurface(to, &target);
+    check(target.width == 8 && target.height == 8 && target.pitch == 16, "the size and pitch");
+    platform::fillSurface(from, 7);
+    source.pixels[1] = 9;
+    platform::fillSurface(to, 1);
+    platform::setTransparentColor(from, 7);
+    const RECT whole = { 0, 0, 4, 4 };
+    const RECT corner = { 6, 6, 10, 10 };
+    platform::blitSurface(to, corner, from, whole, platform::blitWait);
+    check(target.pixels[6 * 8 + 6] == 7 && target.pixels[6 * 8 + 7] == 9
+              && target.pixels[7 * 8 + 7] == 7 && target.pixels[5 * 8 + 6] == 1,
+          "a copy over the edge is cut off there");
+    platform::fillSurface(to, 1);
+    platform::blitSurface(to, whole, from, whole, platform::blitWait | platform::blitKeyed);
+    check(target.pixels[0] == 1 && target.pixels[1] == 9 && target.pixels[2] == 1,
+          "the transparent color is left out");
+    const RECT doubled = { 0, 0, 8, 8 };
+    platform::blitSurface(to, doubled, from, whole, platform::blitWait);
+    check(target.pixels[1] == 7 && target.pixels[2] == 9 && target.pixels[3] == 9
+              && target.pixels[4] == 7 && target.pixels[8 + 2] == 9 && target.pixels[16 + 2] == 7,
+          "a scaled copy repeats pixels");
+    platform::releaseSurface(from);
+    platform::releaseSurface(to);
+}
+
 int main()
 {
     checkRandom();
@@ -243,6 +300,8 @@ int main()
     checkRuntimeNames();
     checkReplayFormat();
     checkCodePages();
+    checkRects();
+    checkSurfaces();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;

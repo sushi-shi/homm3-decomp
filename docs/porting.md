@@ -69,6 +69,14 @@ POSIX build compiles use C++17.
   game's own `AppWndProc` ([Window.cpp](../src/Platform/Window.cpp)). The
   calls are the ones Loki's `kblinux.cpp` replaced; `kbwin.cpp` stays,
   because what the game does with a message is not Windows' own.
+- [Surface.h](../include/Platform/Surface.h) and
+  [Rect.h](../include/Platform/Rect.h): the front and back buffers and the
+  pointer's surfaces: DirectDraw's on Windows, memory on the port, where
+  the front buffer is the window's screen. Creating them, the display
+  mode, the clipper and lost surfaces are DirectDraw's own and stay in
+  `wingraph.cpp`, for Windows alone. No name of a
+  Loki file for the screen survives, so there is no cut of theirs to
+  compare this one with.
 - [Notice.h](../include/Platform/Notice.h): message boxes, the help
   program and the debugger's lines.
 - [Instance.h](../include/Platform/Instance.h): the named event that keeps
@@ -838,7 +846,6 @@ read in both ports, and the other direct readers of `timeGetTime` and
 
 | Use | Where | On the port |
 | --- | --- | --- |
-| DirectDraw surfaces | `wingraph.cpp`, `mousemgr.cpp`, `smackmgr.cpp` | `ddraw.cpp`: memory surfaces, the primary is the window's screen |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
 | `ShellExecute` of the online service's program | `multiplayerwindow.cpp` | reported: it is a Windows program |
@@ -847,7 +854,6 @@ read in both ports, and the other direct readers of `timeGetTime` and
 
 Why these are still here, in the order they would move:
 
-- The drawing: its interface is the surfaces the game blits to.
 - Network play, force feedback, help and PCX: nothing to call on the
   port yet; they stay stubs until there is.
 
@@ -875,6 +881,7 @@ nothing, or answer with a fixed value, on purpose:
 | `summarize`: the costs of reading, decoding and drawing | 0 | the game's first-start speed test then chooses Bink |
 | `smackerPreload`, `binkNoSkip` | ignored | a movie is read as it plays and never skips a frame |
 | the menu calls of `Window.h` | nothing; no menu loads | the window has no menu bar; the menu repeats keys and buttons of the game, and opens the about box, a Windows dialog |
+| `blitWait` | ignored | a copy in memory never waits for a display chip |
 | `styleWindow`, `placeWindow`, `windowOrigin` | nothing; 0,0 | the window system frames and places the window, and the pointer's coordinates are the screen's own |
 | `capturePointer`, `releasePointer` | nothing | SDL keeps the pointer's events while a button is down |
 | `readDesktopMode` | 16 bits, 1024x768 | the game asks whether its 16-bit pixels fit the desktop, and the window converts them |
@@ -897,6 +904,9 @@ Windows path needs it; each keeps the Windows behaviour.
 - `kbwin.cpp`: `WinMain` calls `AppMain`, which has its body. The messages
   about a window's place, frame and repainting, the about box and the
   window class are compiled on Windows alone.
+- `wingraph.cpp` creates, restores and releases DirectDraw's surfaces on
+  Windows and the port's own in a short part beside it; the error table
+  is Windows' too.
 - Vector iterators are spelled `std::vector<T>::iterator` where VC6's
   STL let a raw pointer stand for them, and `setp` takes two arguments.
 - `rand` and `srand` are `platform::msvcRand` and `msvcSrand` in every

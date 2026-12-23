@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <string>
 #include "platform.h"
+#include "Platform/Rect.h"
 #include "Platform/Window.h"
 
 namespace force_feedback {
