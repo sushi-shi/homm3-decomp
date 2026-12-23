@@ -25,9 +25,9 @@
 // The display supplies all three color masks when it is created.
 platform::ColorMasks PixelFormat = { 0, 0, 0 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
-static int g_desktopBitsPerPixel = SCREEN_BITS_PER_PIXEL;
-static int g_desktopWidth = SCREEN_WIDTH;
-static int g_desktopHeight = SCREEN_HEIGHT;
+static int giMainVideoModeColorDepth = SCREEN_BITS_PER_PIXEL;
+static int giMainVideoModeWidth = SCREEN_WIDTH;
+static int giMainVideoModeHeight = SCREEN_HEIGHT;
 
 // Drawing and video playback share the front and back buffers.
 static int g_switchingDisplayMode = 0;
@@ -38,7 +38,7 @@ platform::Surface SaveMouseSurface = NULL;
 platform::Surface MouseWorkSurface = NULL;
 #ifdef _WIN32
 static IDirectDraw* lpDD = NULL;
-static IDirectDrawClipper* g_ddClipper = NULL;
+static IDirectDrawClipper* lpClipper = NULL;
 #endif
 
 // InitWin and the window manager's screen bitmap both refer to the
@@ -87,13 +87,13 @@ static void DDCreatePrimary()
     lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
 
     // Release the clipper from a previous windowed session.
-    if (g_ddClipper) {
+    if (lpClipper) {
         result = lpFrontBuffer->SetClipper(NULL);
         if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
             DDSD(result,
                      __FILE__, __LINE__);
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
+        lpClipper->Release();
+        lpClipper = NULL;
     }
 }
 
@@ -105,17 +105,17 @@ static void DDSetupClipper()
     if (!gConfig.wc.bFullScreen) {
         // In a window the primary is clipped to the game window, so
         // blits cannot draw over other applications.
-        result = lpDD->CreateClipper(0, &g_ddClipper, NULL);
+        result = lpDD->CreateClipper(0, &lpClipper, NULL);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
 
-        result = g_ddClipper->SetHWnd(0, hwndApp);
+        result = lpClipper->SetHWnd(0, hwndApp);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
 
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        result = lpFrontBuffer->SetClipper(lpClipper);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -314,8 +314,8 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         platform::ScreenPoint origin = platform::windowOrigin(hwndApp);
         platform::offsetRect(&dst_rect, -origin.x, -origin.y);
 
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
+        lpClipper->Release();
+        lpClipper = NULL;
 
         gConfig.wc.bFullScreen = 1;
         platform::styleWindow(hwndApp, true);
@@ -336,7 +336,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 
     // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        result = lpFrontBuffer->SetClipper(lpClipper);
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -1013,7 +1013,7 @@ static void DDCleanUpWinGraphics()
         // released.
         result = lpDD->RestoreDisplayMode();
 
-        if (g_ddClipper) {
+        if (lpClipper) {
             if (lpFrontBuffer) {
                 result = lpFrontBuffer->SetClipper(NULL);
                 if (result != DD_OK
@@ -1021,8 +1021,8 @@ static void DDCleanUpWinGraphics()
                     DDSD(result,
                              __FILE__, __LINE__);
             }
-            result = g_ddClipper->Release();
-            g_ddClipper = NULL;
+            result = lpClipper->Release();
+            lpClipper = NULL;
         }
 
         if (lpFrontBuffer) {
@@ -1185,22 +1185,22 @@ bool GetDesktopInfo()
 {
     platform::DesktopMode mode;
     if (platform::readDesktopMode(&mode)) {
-        g_desktopBitsPerPixel = mode.bitsPerPixel;
-        g_desktopWidth = mode.width;
-        g_desktopHeight = mode.height;
-        return g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL;
+        giMainVideoModeColorDepth = mode.bitsPerPixel;
+        giMainVideoModeWidth = mode.width;
+        giMainVideoModeHeight = mode.height;
+        return giMainVideoModeColorDepth == SCREEN_BITS_PER_PIXEL;
     }
     return false;
 }
 
 int GetDesktopWidth()
 {
-    return g_desktopWidth;
+    return giMainVideoModeWidth;
 }
 
 int GetDesktopHeight()
 {
-    return g_desktopHeight;
+    return giMainVideoModeHeight;
 }
 
 void InitGraphics()

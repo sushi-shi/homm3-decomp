@@ -32,7 +32,7 @@ static long CALLBACK AppWndProc(platform::WindowHandle hwnd, unsigned msg,
 static void SetMenus(platform::Menu menu, int enabled);
 
 #ifdef _WIN32
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
+static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam,
     LPARAM messageData);
 
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR szCmdLine, int)
@@ -79,7 +79,7 @@ static HWND CreateAppWindow()
     cls.hCursor = NULL;
     cls.hIcon = LoadIconA(hInstApp, MAKEINTRESOURCEA(0x73));
     cls.lpszMenuName = NULL;
-    cls.lpszClassName = g_windowClassName;
+    cls.lpszClassName = szAppName;
     cls.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     cls.hInstance = hInstApp;
     cls.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
@@ -104,7 +104,7 @@ static HWND CreateAppWindow()
     rectWind.right = SCREEN_WIDTH;
     rectWind.bottom = SCREEN_HEIGHT;
     AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
-    return CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
+    return CreateWindowExA(windowExStyle, szAppName, szTitle, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
         rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
         NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInstApp, NULL);
@@ -115,7 +115,7 @@ static bool AppInit()
 {
     // Debug only. Append the version and build time to the title.
 #ifdef _DEBUG
-    strcat(g_windowTitle, "  ");
+    strcat(szTitle, "  ");
 #ifdef _WIN32
     {
         char path[352];
@@ -123,15 +123,15 @@ static bool AppInit()
         TFileVersionInfo versionInfo(path);
         std::string version;
         if (versionInfo.GetProductVersion(&version))
-            strcat(g_windowTitle, version.c_str());
+            strcat(szTitle, version.c_str());
     }
 #endif
-    strcat(g_windowTitle, " " __DATE__ " " __TIME__);
+    strcat(szTitle, " " __DATE__ " " __TIME__);
 #endif
 #ifdef _WIN32
     hwndApp = CreateAppWindow();
 #else
-    hwndApp = platform::openWindow(AppWndProc, g_windowTitle, gConfig.wc.bFullScreen != 0);
+    hwndApp = platform::openWindow(AppWndProc, szTitle, gConfig.wc.bFullScreen != 0);
 #endif
     if (!hwndApp)
         return false;
@@ -285,7 +285,7 @@ long AppCommand(platform::WindowHandle hwnd, unsigned, unsigned wParam, long)
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
             DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), hwnd,
-                (DLGPROC)appAbout, 0);
+                (DLGPROC)AppAbout, 0);
             gpMouseManager->ShowSystemCursor(false);
             break;
 #endif
@@ -305,7 +305,7 @@ long AppCommand(platform::WindowHandle hwnd, unsigned, unsigned wParam, long)
 }
 
 #ifdef _WIN32
-static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM)
+static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM)
 {
     switch (message) {
         case WM_INITDIALOG:
@@ -379,14 +379,14 @@ static void SetMenus(platform::Menu menu, int enabled)
                 matchedIndex = 0;
                 for (statusIndex = 0; statusIndex < KBWIN_MENU_ENTRY_COUNT;
                      statusIndex++) {
-                    if (g_menuEnableStatus[statusIndex].m_command == commandId) {
+                    if (gsMenuEnableStatus[statusIndex].m_command == commandId) {
                         matchedIndex = statusIndex;
                     }
                 }
                 if (gbInSetupDialog)
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_setupEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_setupEnabled;
                 else
-                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_normalEnabled;
+                    changeItem = 1 - gsMenuEnableStatus[matchedIndex].m_normalEnabled;
             }
         }
         if (changeItem != 0) {
@@ -436,10 +436,10 @@ bool bInShutDown = false;
 bool bWasInactive = false;
 
 // The class and the single-instance event share a name.
-char g_windowClassName[] = "Heroes III";
+char szAppName[] = "Heroes III";
 
 // The title has room for the version and build time in a debug build.
-char g_windowTitle[260] = "Heroes of Might and Magic III";
+char szTitle[260] = "Heroes of Might and Magic III";
 
 platform::Instance gEventHandle = NULL;
 
@@ -463,7 +463,7 @@ bool g_musicWasPlaying = false;
 int gbNoDialogMenusOn = 0;
 
 // Unknown commands use the first row.
-SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
+SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
     { 0, 0, 0 },
     { KBWIN_MENU_FULLSCREEN, 1, 1 },
     { KBWIN_MENU_HELP, 1, 1 },

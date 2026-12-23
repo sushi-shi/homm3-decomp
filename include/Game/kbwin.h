@@ -42,8 +42,8 @@ extern platform::Menu gCombatMenu;
 extern int gbCheatMenus;
 extern int gbInSetupDialog;
 
-extern char g_windowClassName[];
-extern char g_windowTitle[];
+extern char szAppName[];
+extern char szTitle[];
 extern platform::Instance gEventHandle;
 extern int giLimitPlayer;
 extern char gcCommandLine[61];
@@ -51,7 +51,7 @@ extern int gbClosingApp;
 extern bool bInShutDown;
 extern bool bWasInactive;
 extern bool g_musicWasPlaying;
-extern SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
+extern SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
 
 // The program after its entry: WinMain on Windows, main elsewhere
 // (src/Platform/Posix/Main.cpp). commandLine holds the arguments alone.

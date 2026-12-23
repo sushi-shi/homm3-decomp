@@ -451,6 +451,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                 --pos;
             }
             if (pos <= lineStart && !broken) {
+                // Retail bug: this is the width that did not fit. A centered
+                // or right-aligned piece of a cut word starts left of the box.
                 pos = okWidthIndex;
                 width = iOrigPixelWidth;
             }

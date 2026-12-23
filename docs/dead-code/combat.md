@@ -58,14 +58,14 @@ The ballista's target picker receives the attack skill but uses average damage t
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`leftCell`](../../src/Game/cmbtmgr.cpp#L75) | Never read | Complete | Lists the first visible hex of each battlefield row, starting with 1, 18 and 35. |
-| [`g_combatSeed`](../../src/Game/cmbtmgr.cpp#L114) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
+| [`giSeed`](../../src/Game/cmbtmgr.cpp#L114) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
 | [`InitNonVisualVars`](../../src/Game/cmbtmgr.cpp#L1243) | Redundant | SoD 3.1 | Clears the selected stack pointer again before using it. |
 
 ## [src/Game/command.cpp](../../src/Game/command.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`show_looted_artifacts`](../../src/Game/command.cpp#L1436) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
+| [`show_looted_artifacts`](../../src/Game/command.cpp#L1438) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
 
 ## [src/Game/findpath.cpp](../../src/Game/findpath.cpp)
 
@@ -99,9 +99,9 @@ The ballista's target picker receives the attack skill but uses average damage t
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`CastSpell`](../../src/Game/spells.cpp#L1431) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
-| [`MirrorImage`](../../src/Game/spells.cpp#L3311) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
-| [`DoLuck`](../../src/Game/spells.cpp#L3450) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
-| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3867) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
+| [`MirrorImage`](../../src/Game/spells.cpp#L3315) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
+| [`DoLuck`](../../src/Game/spells.cpp#L3454) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
+| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3871) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
 
 ## [include/Game/creaturetype.h](../../include/Game/creaturetype.h)
 

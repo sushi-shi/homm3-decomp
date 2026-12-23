@@ -2575,7 +2575,7 @@ THallWindow::THallWindow(TTownType which)
     static const int slotX[7] = { 34, 131, 228, 325, 422, 519, 616 };
     static const int slotY[5] = { 37, 141, 245, 349, 453 };
 
-    // The seven dwellings precede the town-specific slots in g_hallBuildingIds.
+    // The seven dwellings precede the town-specific slots in castleSlotsBase.
     static const HallSlot dwellings[kNumCreatureTypesPerTown] = {
         {0, 3}, {2, 3}, {4, 3}, {6, 3}, {1, 4}, {3, 4}, {5, 4}
     };
