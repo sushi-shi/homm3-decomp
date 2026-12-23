@@ -17,6 +17,7 @@
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "charset.h"
+#include "owntext.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -684,15 +685,32 @@ void THighScoreWindow::Update()
             gText, gpWindowManager->screenBitmap,
             0x58, 0x35 + i * 0x32, 0x3a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
+        // The rows of the game's own list follow the language, and so does
+        // "Cheater". A player confirmed the name in a row.
+        const char* playerName = currentRec.m_playerName;
+        const char* land = language::Shown(currentRec.m_land, bIsStandard ? MAP_TEXT_NAME
+                                                                          : MAP_TEXT_CAMPAIGN_NAME,
+                                           TMapOfText());
+        const language::TTable texts = { "genrltxt.txt", language::NO_COLUMN };
+        const int first = bIsStandard ? HIGH_SCORE_STANDARD_ROW : HIGH_SCORE_CAMPAIGN_ROW;
+        const int row = language::HighScoreRow(currentRec.m_playerName, currentRec.m_land,
+                                               first, SCORE_ROWS);
+        if (row >= 0) {
+            char** own = bIsStandard ? gHighScoreStandardDefault[row - first]
+                                     : gHighScoreCampaignDefault[row - first];
+            playerName = own[0];
+            land = own[1];
+        } else if (currentRec.m_cheated
+                   && language::RowOf(currentRec.m_land, texts, GENERAL_TEXT_CHEATER,
+                                      GENERAL_TEXT_CHEATER) >= 0) {
+            land = (*GameText)[GENERAL_TEXT_CHEATER];
+        }
         medFont->DrawBoundedString(
-            currentRec.m_playerName, gpWindowManager->screenBitmap,
+            playerName, gpWindowManager->screenBitmap,
             0xa3, 0x35 + i * 0x32, 0x7a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         medFont->DrawBoundedString(
-            language::Shown(currentRec.m_land, bIsStandard ? MAP_TEXT_NAME
-                                                             : MAP_TEXT_CAMPAIGN_NAME,
-                            TMapOfText()),
-            gpWindowManager->screenBitmap,
+            land, gpWindowManager->screenBitmap,
             0x12f, 0x35 + i * 0x32, 0xd2, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 

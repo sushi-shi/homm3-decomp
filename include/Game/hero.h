@@ -433,6 +433,7 @@ public:
     void hire(int iPlayer, type_point point);
     // The name on the screen. The field name holds the map's bytes.
     const char* get_name() const;
+    bool has_default_name() const;
     const char* get_class_name() const;
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);

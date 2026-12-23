@@ -4,6 +4,7 @@
 #include "bitset_iterator.h"
 #include "map_io.h"
 #include "language.h"
+#include "owntext.h"
 #include <algorithm>
 #include <ctype.h>
 #include <math.h>
@@ -1497,8 +1498,9 @@ bool playerData::IsHuman() const
 }
 
 // Replace the default human or computer name with the player's color.
-// Capitalization changes the stored name too.
-char* playerData::GetName()
+// Capitalization changes the stored name too. The default name of another
+// language, which the settings can hold, is shown as the color and kept.
+const char* playerData::GetName()
 {
     if ((!IsHuman() && stricmp(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
@@ -1506,7 +1508,26 @@ char* playerData::GetName()
         strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);
-    return cName;
+    return has_typed_name() ? cName : language::ColorName(color);
+}
+
+// The name that is typed on this computer is kept in its settings, so one who
+// is called Rosa stays that under the pink flag.
+bool playerData::has_color_name() const
+{
+    return language::IsColorName(cName, color)
+        && !(IsHuman() && stricmp(cName, gConfig.cNetName) == 0);
+}
+
+bool playerData::has_typed_name() const
+{
+    return !has_color_name() && !language::IsDefaultPlayerName(cName, IsHuman());
+}
+
+const char* playerData::get_shown_name() const
+{
+    return has_color_name() ? language::ColorName(color)
+                            : language::PlayerName(cName, IsHuman());
 }
 
 void playerData::guess_grail_location(long player_id)
@@ -9010,7 +9031,7 @@ type_point game::get_puzzle_origin() const
     return result;
 }
 
-char* game::GetPlayerName(int gamePos)
+const char* game::GetPlayerName(int gamePos)
 {
     if (gamePos >= kNumPlayers || gamePos < 0)
         gamePos = 0;

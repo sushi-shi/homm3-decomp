@@ -37,6 +37,7 @@ const int PYRAMID_SPELL_LEVEL = 5;
 
 // Rows in RANDTVRN.TXT and matching flags in the save.
 const int RANDOM_TAVERN_RUMOUR_COUNT = 256;
+extern const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 // Windows saves starting with version 32 contain all eight monolith pools.
 // Earlier saves carry the three original variants.
@@ -251,7 +252,11 @@ public:
     int FindTown(int id) const;
     int BuildingsOwned(TTownType townType, int buildingId, int mageLevel);
     bool IsLocalHuman() const;
-    char* GetName();
+    const char* GetName();
+    // The name on the screen, in the selected language where the game gave it.
+    const char* get_shown_name() const;
+    bool has_typed_name() const;
+    bool has_color_name() const;
     void SetName(char* cNewName);
     void AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo);
     void GetNetInfo(CNetPlayerInfo* pNetPlayerInfo);
@@ -779,7 +784,7 @@ public:
                               bool bUpdate);
     int ProcessIconSelect(int codeY, bool bRightMouse);
     bool IsLocalHuman(int gamePos) const;
-    char* GetPlayerName(int gamePos);
+    const char* GetPlayerName(int gamePos);
     playerData* GetLocalPlayer();
     int GetLocalPlayerGamePos() const;
     int GetGamePosFromDPID(unsigned long dpid) const;

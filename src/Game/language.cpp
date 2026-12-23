@@ -627,9 +627,23 @@ std::string Code(int index)
     return index > 0 ? lowerCase(g_packs[index - 1].folder.c_str()) : std::string("en");
 }
 
+std::string FileOf(int index, const std::string& name)
+{
+    return index > 0 ? packFile(g_packs[index - 1], name.c_str()) : std::string();
+}
+
 std::string PackFile(const std::string& name)
 {
-    return g_current > 0 ? packFile(g_packs[g_current - 1], name.c_str()) : std::string();
+    return FileOf(g_current, name);
+}
+
+const char* MessageOf(int index, const char* code)
+{
+    if (index <= 0)
+        return English(code);
+    readMessages(g_packs[index - 1]);
+    const char* text = g_packs[index - 1].messages->find(code);
+    return text ? text : English(code);
 }
 
 std::vector<std::string> PackMaps()

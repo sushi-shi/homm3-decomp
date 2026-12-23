@@ -1933,27 +1933,41 @@ void reload(resource& cached)
         break;
     }
 }
+
+// The archive that has the file: the one at path, which opened keeps, or for
+// NULL one of the game's own. NULL if none has it.
+LODFile* archive_with(const char* path, const char* name, LODFile& opened)
+{
+    if (path)
+        return opened.open(path, 1) == 0 && opened.pointAt(name) ? &opened : NULL;
+    bool selected = g_languageArchiveOpen;
+    g_languageArchiveOpen = false;
+    LODFile* archive = lookup_bitmap_resource(name);
+    g_languageArchiveOpen = selected;
+    return archive;
+}
 }
 }
 
 font* ResourceManager::LoadFontOf(const char* path, const char* name)
 {
     LODFile opened;
-    LODFile* archive = &opened;
-    if (path) {
-        if (opened.open(path, 1) != 0 || !opened.pointAt(name))
-            return NULL;
-    } else {
-        bool selected = g_languageArchiveOpen;
-        g_languageArchiveOpen = false;
-        archive = lookup_bitmap_resource(name);
-        g_languageArchiveOpen = selected;
-        if (!archive)
-            return NULL;
-    }
+    LODFile* archive = archive_with(path, name, opened);
+    if (!archive)
+        return NULL;
     int size = archive->getItemIndex(name)->size;
     t_lod_file_adapter stream(archive);
     return load_font(name, stream, size);
+}
+
+bool ResourceManager::ReadTextOf(const char* path, const char* name, std::string& data)
+{
+    LODFile opened;
+    LODFile* archive = archive_with(path, name, opened);
+    if (!archive)
+        return false;
+    data.resize(archive->getItemIndex(name)->size);
+    return !data.empty() && archive->read(&data[0], data.size()) == 0;
 }
 
 bool ResourceManager::SelectLanguageArchive(const char* path)

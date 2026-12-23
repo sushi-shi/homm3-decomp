@@ -42,6 +42,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "owntext.h"
 #include "mousemgr.h"
 #include "netgame.h"
 #include "newgame.h"
@@ -6124,7 +6125,7 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
         SendPlayerPositions(NET_BROADCAST_DPID);
     }
     chatMan.PlayerEnterMsg((*GameText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
-                           pMsg->m_playerInfo.sName);
+                           language::PlayerName(pMsg->m_playerInfo.sName, true));
     DisplayChat();
     return true;
 }
@@ -6135,7 +6136,8 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
     remove_player(pNetMsg->m_dpidFrom);
     pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
     if (pPlayer)
-        chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT], pPlayer->sName);
+        chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT],
+                              language::PlayerName(pPlayer->sName, true));
     UpdateNameLists();
     DisplayChat();
     DrawWindow(false);
@@ -6316,7 +6318,7 @@ void TSingleSelectionWindow::SendChat(
     }
 
     chatMan.AddChat("%s: %s",
-                    gsThisNetPlayerInfo.sName, cChat);
+                    language::PlayerName(gsThisNetPlayerInfo.sName, true), cChat);
     DisplayChat();
     CChatMsg msg(cChat);
     TransmitRemoteDataDPID(&msg, dpid, false, true);
@@ -6330,7 +6332,7 @@ void TSingleSelectionWindow::ReceiveChat(
         return;
     chatMan.AddChat(
             "%s: %s",
-            pPlayer->sName, cChat);
+            language::PlayerName(pPlayer->sName, true), cChat);
     if (!inPopup)
         DisplayChat();
 }
@@ -6487,7 +6489,8 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
     TurnChatOn(true);
     CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayer(pMsg->m_dpidHost);
     if (pPlayer)
-        sprintf(sOut, (*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT], pPlayer->sName);
+        sprintf(sOut, (*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT],
+                language::PlayerName(pPlayer->sName, true));
     else
         sprintf(sOut, (*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT],
                 "????????????");
@@ -6510,12 +6513,12 @@ void TSingleSelectionWindow::OnNameClick(int pos)
                               w->width, w->height,
                               gpWindowManager->screenBitmap, 57,
                               128 + colorPos * 50, true);
-            w->SetText(player->sName);
+            w->SetText(language::PlayerName(player->sName, true));
             w->show();
             w = static_cast<textWidget*>(GetWidget(pos + HERO_SETTING_1_ID));
             if (w)
                 w->hide();
-            w->SetText(player->sName);
+            w->SetText(language::PlayerName(player->sName, true));
             SetFocus(pos + PLAYER_NAME_EDIT_1);
         }
     }
@@ -6854,7 +6857,8 @@ void TSingleSelectionWindow::UpdateNameLists()
     for (i = 0; i < 4; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
             char sTemp[256];
-            sprintf(sTemp, "%s\n", netPlayerHandler.m_humanPlayers[i].sName);
+            sprintf(sTemp, "%s\n", language::PlayerName(
+                netPlayerHandler.m_humanPlayers[i].sName, true));
             strcat(sNames, sTemp);
         }
     }
@@ -6863,7 +6867,8 @@ void TSingleSelectionWindow::UpdateNameLists()
     for (i = 4; i < kNumPlayers; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
             char sTemp[256];
-            sprintf(sTemp, "%s\n", netPlayerHandler.m_humanPlayers[i].sName);
+            sprintf(sTemp, "%s\n", language::PlayerName(
+                netPlayerHandler.m_humanPlayers[i].sName, true));
             strcat(sNames, sTemp);
         }
     }
@@ -7070,8 +7075,8 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     if (loadGameMode) {
         if (slotAtt->nonRandomHeroId != eHeroNone) {
             if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
-                return language::Shown(slotAtt->nonRandomHeroCustomName,
-                                       MAP_TEXT_HERO_NAME, get_current_map());
+                return language::HeroName(slotAtt->nonRandomHeroCustomName,
+                                          slotAtt->nonRandomHeroId, get_current_map());
         }
         THeroID heroId = gpGame->sSetup.startingHero[gamePos];
         if (heroId == eHeroNone)
@@ -7081,18 +7086,16 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
         std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
         if (it != setups.end()
                 && !it->second.m_name.empty())
-            return language::Shown(it->second.m_name.c_str(), MAP_TEXT_HERO_NAME,
-                                   get_current_map());
-        return language::Shown(gpGame->heroPool[heroId].name, MAP_TEXT_HERO_NAME,
-                               get_current_map());
+            return language::HeroName(it->second.m_name.c_str(), heroId, get_current_map());
+        return language::HeroName(gpGame->heroPool[heroId].name, heroId, get_current_map());
     }
     THeroID heroId = GetHeroInPos(gamePos);
     if (heroId == eHeroNone)
         return (*GameText)[GENERAL_TEXT_SETUP_NONE];
     if (slotAtt->nonRandomHeroId != eHeroNone) {
         if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
-            return language::Shown(slotAtt->nonRandomHeroCustomName,
-                                   MAP_TEXT_HERO_NAME, get_current_map());
+            return language::HeroName(slotAtt->nonRandomHeroCustomName,
+                                      slotAtt->nonRandomHeroId, get_current_map());
     }
     if (slotAtt->nonRandomHeroId != eHeroNone && !slotAtt->GenerateHero
             && !slotAtt->hasRandomHero)
@@ -7102,9 +7105,8 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
     if (it != setups.end()
             && !it->second.m_name.empty())
-        return language::Shown(it->second.m_name.c_str(), MAP_TEXT_HERO_NAME,
-                               get_current_map());
-    return gpGame->heroPool[heroId].name;
+        return language::HeroName(it->second.m_name.c_str(), heroId, get_current_map());
+    return language::HeroName(gpGame->heroPool[heroId].name, heroId, get_current_map());
 }
 
 // Save the edited name as the default for network games and redraw its row.
@@ -7118,7 +7120,7 @@ void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
         WritePrefs();
     }
     textWidget* w = static_cast<textWidget*>(GetWidget(gamePos + HERO_SETTING_1_ID));
-    w->SetText(player->sName);
+    w->SetText(language::PlayerName(player->sName, true));
     DrawHeroAdvancedOption(gamePos, true, -1);
 }
 
@@ -7132,7 +7134,7 @@ void TSingleSelectionWindow::UpdateNames()
         if (!player)
             name->SetText((*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
         else
-            name->SetText(player->sName);
+            name->SetText(language::PlayerName(player->sName, true));
     }
 }
 

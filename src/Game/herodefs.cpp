@@ -215,15 +215,14 @@ bool InitializeHeroTraitsTable()
     if (!resource)
         return false;
 
-    if (resource->GetNumberOfRows() < kNumHeroes + 2) {
+    if (resource->GetNumberOfRows() < kNumHeroes + kFirstHeroTraitsRow) {
         ResourceManager::Dispose(resource);
         return false;
     }
 
     int i;
-    int row = 0;
+    int row = kFirstHeroTraitsRow;
     int id = 0;
-    row += 2;
     for (i = 0; i < kNumHeroes; ++i) {
         InitializeHeroTraits(id, resource->GetRow(row));
         ++id;

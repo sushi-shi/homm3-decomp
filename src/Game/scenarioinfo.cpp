@@ -402,7 +402,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
             startingHero = gpGame->GetHero(startingHeroId);
         row = new CAdvancedOption(
             TownPix, i + CAdvancedOption::FIRST_ID);
-        row->Setup(rowPosition, gpGame->player[i].cName,
+        row->Setup(rowPosition, gpGame->player[i].get_shown_name(),
             HandiText[gpGame->sSetup.handicap[i]], HumanCPU[playerType],
             Panels[i], Flags[i], gpGame->sSetup.alignment[i],
             bonusSprite, startingHero, gpGame->sSetup.startingBonus[i]);

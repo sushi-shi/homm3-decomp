@@ -275,10 +275,54 @@ cache; the test visits each of them in each language. The game always loads its 
 switches to the saved language after, so the rules come from English
 data even when the game starts in another language.
 
-What the game already holds keeps its language: the default names of heroes and
-towns of a game in progress (they are saved with it, as in the original) and
-a widget's copy of a string until its window opens again. The texts of the
-map change with the switch ([more](map-texts.md#what-keeps-its-language)). The memory of the replaced contents is not given back.
+The texts of the map change with the switch ([more](map-texts.md)), and so do
+the game's own texts in a game in progress (below). A widget's copy of a string
+stays until its window opens again. The memory of the replaced contents is not
+given back.
+
+## The game's own texts in a saved game
+
+When a game begins, the original copies some texts out of its tables, in the
+language of that moment, and saves the copies. A saved game keeps those bytes, as
+the original and other players' games need them. Only what is shown changes
+([owntext.h](../include/Game/owntext.h)):
+
+```text
+saved "Orrin"  --->  hotraits.txt, row 2:  en Orrin, fr Orrin, ru ...
+                                                     |
+                     shown: the row in the selected language
+```
+
+The place in the table is known: a hero has a number, a town a type, a quest a
+kind and a variant. The saved text is a default one if it is the text of that
+place in one of the installed languages; the selected one is asked first, then
+English. Every other text is the map's or a player's, and stays as it is. A hero
+to whom a map gave the default name of that same hero counts as default.
+
+| Saved or stored text | From | Shown |
+| --- | --- | --- |
+| Names of the heroes | `hotraits.txt`, by the hero | in the selected language |
+| Names of the towns | `townname.txt`, by the town's type | in the selected language |
+| Quest texts of a seer or a guard without the map's | `seerhut.txt`, by kind and variant, with creatures, artifacts, heroes, skills and players in them | made again in the selected language |
+| The tavern's rumour | `randtvrn.txt`; the standings and the Grail, `genrltxt.txt` | in the selected language, with the player's color or name and the direction or the ground |
+| Name and description of a random map | messages of the program | in the selected language, as far as its release has the messages |
+| Texts of the map: name, description, messages, signs, rumours, names, biographies, quests | the map | [by the map's translations](map-texts.md) |
+| High scores (`HiScore.dat`): the ten rows of the game and "Cheater" | `camphigh.txt`, `genrltxt.txt` | in the selected language |
+| High scores: a player's row | the player | the name as typed, the scenario by the map's translations |
+| The player's name (the settings, not a saved game) | a message of the program, "Player" | in the selected language, as long as nobody typed a name |
+
+A saved game holds the rest as numbers, and the tables have the words: seers,
+signs without a text, biographies, events, artifacts, spells, creatures. The
+name of a saved game's file stays as it was typed.
+
+The settings hold the player's name as the first start wrote it or as somebody
+typed it. The game sends those bytes to other players and never rewrites them
+for a language; each player reads "Player" of another language in their own. The
+game replaces a default name with the player's color ("Red") in some messages. A
+player who typed the name of the own color keeps it, as the settings have it.
+Two names cannot be told from the game's: a typed "Player", "Spieler" or the
+like counts as no name, as "Player" does in the original, and in a hot-seat
+game a typed "Red" of the red player is shown as the color.
 
 ## Messages compiled into the game
 
@@ -452,10 +496,9 @@ each label is shown, and fails on one that stays cut. None does. The game
 reports any other text that it cuts, which ends an unattended run.
 
 - Saved games, maps and campaigns store names as bytes. A game saved in
-  Russian loads in any language. Its map's texts are shown in the selected one;
-  the default names of its heroes and towns, which are of the moment the game
-  started, then show as the selected fonts' glyphs for those bytes, as they would
-  in the English release.
+  Russian loads in any language and shows its texts in the selected one. A name
+  that is neither the game's nor the map's shows as the selected fonts' glyphs
+  for those bytes, as it would in the English release.
 - File names are bytes too. The Russian default save name is
   `НОВАЯ ИГРА.gm1` in 1251, and the port writes those bytes as the file's
   name on the host. Case matching covers ASCII only.
@@ -580,7 +623,10 @@ plays a map of the installed game in each language of `HOMM3_LANGUAGES`, and
 its screens must be those of a map that has the translation as its own text.
 It does the same with translations in the map and beside it, in a campaign, with
 a changed original, after a switch in the running game, after loading a
-game saved in English, and in English with a map in each code page.
+game saved in English, and in English with a map in each code page. The game's
+own texts of a game that was begun in English (heroes, towns, players, the
+rumour, each kind of quest, a random map, the high scores) must show as in one
+begun in the language, and a typed name must stay.
 
 `ctest --preset linux -R languages` runs
 [languages.cmake](../tests/posix/languages.cmake) with the packs of

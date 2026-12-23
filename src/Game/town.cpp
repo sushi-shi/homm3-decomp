@@ -4,6 +4,8 @@
 
 #include "town.h"
 
+#include "owntext.h"
+
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "castle.h"
@@ -1725,7 +1727,13 @@ TTerrainType town::GetNativeTerrain() const
 
 const char* town::get_name() const
 {
-    return cName.shown(MAP_TEXT_TOWN_NAME, type_point(mapX, mapY, mapZ));
+    const type_point place(mapX, mapY, mapZ);
+    const char* original = cName.original().c_str();
+    const char* translated = language::Translated(original, MAP_TEXT_TOWN_NAME, place);
+    const char* own = language::TownName(translated ? translated : original, GetTownType());
+    if (own)
+        return own;
+    return translated ? translated : cName.shown(MAP_TEXT_TOWN_NAME, place);
 }
 
 const char* town::GetTypeName() const

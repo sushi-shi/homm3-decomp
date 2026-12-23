@@ -1050,7 +1050,7 @@ void SendChat(const char* cChat, int toWho)
 
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         playerData* recipient = &gpGame->player[toWho];
-        const char* recipientName = recipient->cName;
+        const char* recipientName = recipient->get_shown_name();
         if (!recipient->IsHuman())
             recipientName = "???";
 
@@ -1691,7 +1691,7 @@ void HandlePlayerDrop(unsigned long dpid)
                 dpid);
     chatMan.PlayerDropMsg(
                   (*GameText)[GENERAL_TEXT_PLAYER_DROPPED_FORMAT],
-                  gpGame->player[playerPos].cName);
+                  gpGame->player[playerPos].get_shown_name());
     UpdateCurrentPlayers();
 
     if (g_playerTurn == playerPos

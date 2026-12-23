@@ -38,6 +38,7 @@
 #include "codepage.h"
 #include "game.h"
 #include "language.h"
+#include "owntext.h"
 #include "resourcemanager.h"
 
 namespace language {
@@ -767,22 +768,22 @@ const char* shownOfAnyMap(TMark mark, const char* original, EMapText kind)
         if (found)
             return found->text.c_str();
     }
-    return original;
+    return NULL;
 }
 
-const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
-                    int x, int y, int z)
+const char* translatedAt(const char* original, EMapText kind, const TMapOfText& map,
+                         int x, int y, int z)
 {
     if (!original || !*original)
-        return original;
+        return NULL;
     TMark mark = markOf(original, strlen(original));
     if (map.file.empty())
         return shownOfAnyMap(mark, original, kind);
     TShownMap& shown = shownMap(map);
     // A game keeps 60 bytes of a scenario's name and 300 of its description.
     unsigned length = strlen(original);
-    bool cut = (kind == MAP_TEXT_NAME && length >= 59)
-        || (kind == MAP_TEXT_DESCRIPTION && length >= 299);
+    bool cut = (kind == MAP_TEXT_NAME && length >= kKeptMapName)
+        || (kind == MAP_TEXT_DESCRIPTION && length >= kKeptMapDescription);
     for (unsigned i = 0; i < shown.catalogs.size(); ++i) {
         const TTranslation* found = shown.catalogs[i].find(mark, kind, map.scenario, x, y, z);
         if (!found && cut && !map.scenario && !shown.file.originals.count(mark))
@@ -790,10 +791,25 @@ const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
         if (found)
             return found->text.c_str();
     }
-    // What the game made up itself, such as the name of a random town, has the
-    // letters of the selected language.
+    return NULL;
+}
+
+const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
+                    int x, int y, int z)
+{
+    const char* translated = translatedAt(original, kind, map, x, y, z);
+    if (!translated && original && (kind == MAP_TEXT_NAME || kind == MAP_TEXT_DESCRIPTION))
+        translated = RandomMapText(original);
+    if (translated)
+        return translated;
+    if (!original || !*original || map.file.empty())
+        return original;
+    TShownMap& shown = shownMap(map);
+    // What the game wrote itself, such as the name of a town that has none in
+    // the map, is not in the map's code page.
     if (shown.codePage == 0 || shown.codePage == CodePage()
-            || (shown.file.there && !shown.file.originals.count(mark)))
+            || (shown.file.there
+                && !shown.file.originals.count(markOf(original, strlen(original)))))
         return original;
     for (const char* at = original; *at; ++at)
         if (*at & 0x80)
@@ -842,6 +858,21 @@ const char* Shown(const char* original, EMapText kind)
 const char* Shown(const char* original, EMapText kind, const type_point& place)
 {
     return shownAt(original, kind, RunningMap(), place.x, place.y, place.z);
+}
+
+const char* Translated(const char* original, EMapText kind, const TMapOfText& map)
+{
+    return translatedAt(original, kind, map, -1, -1, -1);
+}
+
+const char* Translated(const char* original, EMapText kind)
+{
+    return translatedAt(original, kind, RunningMap(), -1, -1, -1);
+}
+
+const char* Translated(const char* original, EMapText kind, const type_point& place)
+{
+    return translatedAt(original, kind, RunningMap(), place.x, place.y, place.z);
 }
 
 int CodePageOf(const TMapOfText& map, EMapCodePage& source)

@@ -105,6 +105,7 @@ target_sources(Heroes3 PRIVATE
   newgame.cpp
   ../Editor/objecttype.cpp
   overview.cpp
+  owntext.cpp
   ../ResourceManager/palette.cpp
   path.cpp
   philai.cpp

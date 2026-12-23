@@ -29,10 +29,43 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 import map_catalog
 import map_text
-from language_pack import map_files
+from language_pack import Lod, installed_members, map_files, rows_of
 
 MAP = 'pirates.h3m'
 CAMPAIGN_FILE = 'good1.h3c'
+# A map whose player has a hero and a town with their usual names, and with a
+# seer whose quest has the game's words.
+# The names of the players.
+PLAYERS = '''+1000 key I
++2000 shot players
++500 key Escape
+'''
+# A random map, with the setup as it opens.
+RANDOM = '''2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3000 click 640 75
++2000 click 640 75
++3000 click 512 113
++2000 shot setup
++500 click 480 553
++15000 shot made
+'''
+# The two pages of the high scores, whose creatures move.
+SCORES = '''2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3000 click 640 296
++3000 shot standard
++200 click 51 240
++2000 shot campaign
+'''
+SCORE_NAMES = {'standard': (160, 50, 355, 545), 'campaign': (160, 50, 355, 545)}
+SCORE_ROWS, CHEATER = 11, 261
+OWN_MAP = 'freedom.h3m'
+SEER = 'object.9.7.0.83'
 # The first start, whose movies nothing skips. Its settings serve the others.
 FIRST = '250000 shot menu\n'
 # Past the title pictures to a new game of the only map, and its opening
@@ -89,10 +122,52 @@ CAMPAIGN = '''2000 click 400 300
 +200 click 480 553
 +4000 shot briefing
 '''
+# What the game wrote itself when the game began: the hero, the players, the
+# town, the rumour of the tavern, the seer's quest and the quest log.
+OWN = '''+1000 click 640 222
++500 click 640 222
++2000 shot hero
++500 key Escape
++1000 key I
++2000 shot players
++500 key Escape
++1000 click 698 214
++2000 click 776 546
++1500 shot towns
++500 click 776 578
++1000 click 770 222
++1000 click 770 222
++3000 shot town
++500 move 248 325
++1000 click 248 325
++2000 shot tavern
++500 key Escape
++2000 key Escape
++1000 click 240 336
++500 click 240 336
++3000 shot quest
++500 key Return
++1000 key Space
++3000 shot progress
++500 key Return
++1000 click 640 222
++500 click 640 222
++2000 click 400 450
++2000 shot log
+'''
 END = '+1000 exit 0\n'
-# The messages alone, without the moving water and the hero's name, which stays
-# in the language the game was started in.
+# The messages alone, without the moving water.
 MESSAGES = {'sign': (285, 246, 230, 110), 'event': (250, 150, 300, 300)}
+# Nothing moves in these.
+OWN_SCREENS = {'hero': (70, 20, 600, 550), 'players': (20, 10, 760, 570), 'towns': (0, 0, 800, 600),
+               'town': (0, 380, 800, 200), 'tavern': (200, 60, 400, 480),
+               'quest': (260, 170, 280, 200), 'progress': (260, 170, 280, 200),
+               'log': (220, 50, 360, 500)}
+# {kind: what a map says of a quest}: a level, skills, a hero and a monster of
+# the map, an artifact, creatures, resources, being a hero, being a player's.
+QUESTS = {1: struct.pack('<i', 10), 2: bytes((2, 0, 3, 1)), 3: 'object.33.8.0.hero',
+          4: 'object.26.8.0.71', 5: struct.pack('<BH', 1, 43), 6: struct.pack('<BHHHH', 2, 13, 5, 20, 7),
+          7: struct.pack('<7i', 0, 5, 0, 10, 0, 0, 3000), 8: bytes((8,)), 9: bytes((2,))}
 
 
 class Places(map_text.MapReader):
@@ -163,7 +238,7 @@ class Test:
         self.settings = None
         shutil.rmtree(args.work, ignore_errors=True)
         os.makedirs(args.work)
-        files = map_files(args.data)
+        files, self.members = map_files(args.data), installed_members(args.data)
         plain, _ = map_text.inflated(files[MAP][0][1])
         self.campaign_file = files[CAMPAIGN_FILE][0][1]
         self.plain = moved(plain, 'object.29.14.0.26', (6, 23, 0))
@@ -179,8 +254,9 @@ class Test:
         path = pathlib.Path(self.args.packs, language, 'maps', file + '.lang')
         return map_catalog.read(path.read_bytes()) if path.exists() else None
 
-    def play(self, name, replay, language='', maps={}, folder=None, status=0):
-        """Runs the game and returns its folder. maps: {file name: bytes}."""
+    def play(self, name, replay, language='', maps={}, folder=None, status=0, player=b'', files={}):
+        """Runs the game and returns its folder. maps: {file name: bytes};
+        files: the same in the player's folder; player: the name in the settings."""
         work = os.path.join(self.args.work, name)
         user = os.path.join(folder or work, 'user')
         data = os.path.join(folder or work, 'game')
@@ -194,9 +270,15 @@ class Test:
             os.symlink(self.args.packs, os.path.join(user, 'languages'))
         for file, content in maps.items():
             pathlib.Path(data, 'Maps', file).write_bytes(content)
+        for file, content in files.items():
+            os.makedirs(os.path.dirname(os.path.join(user, file)), exist_ok=True)
+            pathlib.Path(user, file).write_bytes(content)
         if self.settings:
-            pathlib.Path(user, 'registry.reg').write_bytes(
-                self.settings + b'"Language"="%s"\r\n' % language.encode())
+            settings = self.settings + b'"Language"="%s"\r\n' % language.encode()
+            if player:
+                settings = re.sub(rb'("Network Default Name"=)"[^"]*"',
+                                  lambda old: old[1] + b'"%s"' % player, settings)
+            pathlib.Path(user, 'registry.reg').write_bytes(settings)
         pathlib.Path(work, 'input.replay').write_text(replay + END)
         environment = dict(
             os.environ, HOMM3_DATA=data, HOMM3_USER_DATA=user, SDL_VIDEODRIVER='dummy',
@@ -293,17 +375,19 @@ class Test:
                                {'copy.h3m': self.translated(language, prefix)})
             self.same(shown, wanted, self.SCREENS)
 
+    def press(self, language):
+        """From English to another language in System Options, with the button's
+        press once for each language before it."""
+        return ('+2000 click 725 305\n' + '+500 click 514 309\n'
+                * (1 + list(self.languages).index(language)) + '+1000 click 566 495\n+1000 shot closed\n')
+
     def switched(self, language):
         """A game that was started and saved in English, in another language."""
         english = self.play('save-' + language, START + SAVE, '', {MAP: packed(self.plain)})
         loaded = self.play('load-' + language, LOAD + WALK, language, folder=english)
         self.same(loaded, os.path.join(self.args.work, language), MESSAGES,
                   areas=MESSAGES)
-        # The language button, once for each language before this one.
-        presses = 1 + list(self.languages).index(language)
-        button = '+500 click 514 309\n' * presses
-        live = self.play('switch-' + language, START + '+2000 click 725 305\n+1500 shot options\n'
-                         + button + '+1000 click 566 495\n+1000 shot closed\n' + WALK, '',
+        live = self.play('switch-' + language, START + self.press(language) + WALK, '',
                          {MAP: packed(self.plain)})
         self.same(live, os.path.join(self.args.work, language), MESSAGES,
                   areas=MESSAGES)
@@ -322,6 +406,95 @@ class Test:
             'own.h3c': self.campaign_file, 'own.lang': catalog.write()})
         self.same(inside, beside, ('campaigns', 'briefing'))
         self.same(inside, plain, ('campaigns', 'briefing'), equal=False)
+
+    def own_map(self, kind):
+        """OWN_MAP with the seer beside the player's hero, and another quest."""
+        plain, _ = map_text.inflated(map_files(self.args.data)[OWN_MAP][0][1])
+        places = Places(plain).places
+        quest = QUESTS[kind]
+        if isinstance(quest, str):
+            at = places[quest] + 12
+            quest = plain[at:at + 4]
+        at = places[SEER] + 12
+        old = 1 + 1 + 2 * plain[at + 1]
+        assert plain[at] == 5
+        plain = plain[:at] + bytes((kind,)) + quest + plain[at + old:]
+        return packed(moved(plain, SEER, (25, 5, 1)))
+
+    def own_texts(self, language):
+        """What the game wrote itself in English shows in the language to which
+        the player switches, now or in the saved game later, as in a game that
+        was begun in it. Each language asks for another kind of quest."""
+        kind = 1 + list(self.languages).index(language) % len(QUESTS)
+        maps = {'own.h3m': self.own_map(kind)}
+        start = START + '+500 key Escape\n'
+        wanted = self.play('own-' + language, start + OWN, language, maps)
+        english = self.play('own-save-' + language, start + SAVE, '', maps)
+        loaded = self.play('own-load-' + language, LOAD + OWN, language, folder=english)
+        live = self.play('own-switch-' + language, start + self.press(language) + OWN, '', maps)
+        areas = dict(OWN_SCREENS)
+        if kind in (3, 8, 9):
+            # A dialog without a picture is smaller.
+            areas['quest'] = areas['progress'] = 280, 215, 240, 160
+        for shown in loaded, live:
+            self.same(shown, wanted, areas, areas=areas)
+
+    def own_names(self):
+        """A player's name, which the settings keep from the language of the
+        first start, or which somebody typed. A saved game does not hold it."""
+        maps, areas = {'own.h3m': self.own_map(1)}, {'players': OWN_SCREENS['players']}
+
+        def shown(name, page):
+            name = name.encode(page)
+            work = self.play('names-' + name.hex(), START + '+500 key Escape\n' + PLAYERS, 'de',
+                             maps, player=name)
+            settings = pathlib.Path(work, 'user', 'registry.reg').read_bytes()
+            self.check(b'"Network Default Name"="%s"' % name in settings,
+                       '%s: the settings have another name' % os.path.basename(work))
+            return work
+
+        german = shown('Spieler', 'cp1252')
+        for name, page in ('Player', 'cp1252'), ('\u0418\u0433\u0440\u043e\u043a', 'cp1251'):
+            self.same(shown(name, page), german, areas, areas=areas)
+        # His flag is tan, "Braun" in German. A typed name stays as it is.
+        typed = [shown(name, 'cp1252') for name in ('Tan', 'Braun')]
+        for first, second in itertools.combinations([german] + typed, 2):
+            self.same(first, second, areas, equal=False, areas=areas)
+
+    def own_random(self, language):
+        """The name and description that the random map generator writes."""
+        areas = {'players': (20, 10, 760, 530)}
+        maps = {'own.h3m': self.own_map(1)}
+        wanted = self.play('random-' + language, RANDOM + PLAYERS, language, maps)
+        english = self.play('random-save-' + language, RANDOM + SAVE, '', maps)
+        loaded = self.play('random-load-' + language, LOAD + PLAYERS, language, folder=english)
+        self.same(loaded, wanted, areas, areas=areas)
+
+    def table(self, language, file):
+        """The rows of a text file in a language."""
+        if language:
+            archive = Lod(os.path.join(self.args.packs, language, 'lang.lod'))
+            data = archive.read(file)
+        else:
+            data = self.members[file][2].read(self.members[file][3])
+        return [row.split(b'\t') for row in rows_of(data)[0]]
+
+    def own_scores(self, language):
+        """The game's own rows of the high scores, saved in English, and one of a
+        player who cheated."""
+        def shown(work, saved):
+            table = self.table(saved, 'camphigh.txt')
+            cheater = self.table(saved, 'genrltxt.txt')[CHEATER][0]
+            records = [record(*row[1:3], int(row[4]), int(row[3]), 0)
+                       for row in table[13:13 + SCORE_ROWS] + table[1:1 + SCORE_ROWS]]
+            records[-1] = record(b'Sandro', cheater, 1, 1, 1)
+            return self.play(work, SCORES, language, files={'DATA/HiScore.dat': b''.join(records)})
+
+        def record(name, land, score, days, cheated):
+            return struct.pack('<41s41s2x3iB3x', name, land, score, days, 0, cheated)
+
+        self.same(shown('scores-in-' + language, language), shown('scores-' + language, ''),
+                  SCORE_NAMES, areas=SCORE_NAMES)
 
     def outdated(self, language):
         """The author changed a text after its translation."""
@@ -361,6 +534,10 @@ class Test:
         later = [(case, code) for page, code in sorted(by_page.items())
                  for case in (self.section, self.campaign, self.switched, self.own_page)]
         later += [(self.outdated, code) for code in whole[:1]]
+        later += [(self.own_texts, code) for code in self.languages]
+        if 'de' in self.languages and 'ru' in self.languages:
+            later += [(lambda _: self.own_names(), 'de'), (self.own_random, 'ru'),
+                      (self.own_scores, 'ru')]
         with concurrent.futures.ThreadPoolExecutor(self.args.jobs) as pool:
             for part in cases, later:
                 list(pool.map(lambda case: case[0](case[1]), part))

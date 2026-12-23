@@ -364,23 +364,23 @@ static void BindHighScoreDefaults()
     int i;
     for (i = 0; i < SCORE_ROWS; i++) {
         gHighScoreStandardDefault[i][0] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 1));
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 1));
         gHighScoreStandardDefault[i][1] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 2));
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 2));
         gHighScoreStandardDefault[i][2] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 3));
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 3));
         gHighScoreStandardDefault[i][3] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 4));
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 4));
     }
     for (i = 0; i < SCORE_ROWS; i++) {
         gHighScoreCampaignDefault[i][0] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 1));
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 1));
         gHighScoreCampaignDefault[i][1] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 2));
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 2));
         gHighScoreCampaignDefault[i][2] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 3));
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 3));
         gHighScoreCampaignDefault[i][3] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 4));
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 4));
     }
 }
 

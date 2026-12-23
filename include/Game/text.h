@@ -148,6 +148,8 @@ extern const char* cMoraleInfo[MORALE_TEXT_COUNT];
 extern const char* gOwnedByColor[kNumPlayers];
 // An object in the middle third of both axes is described as central.
 enum { DIRECTION_TEXT_CENTER = MAP_DIRECTION_COUNT };
+// Rows of Arraytxt.txt, where each table has a row with its name first.
+enum { ARRAY_TEXT_DIRECTION = 148, ARRAY_TEXT_RUMOR_TERRAIN = 158 };
 extern const char* cDirections[DIRECTION_TEXT_CENTER + 1];
 
 // Rumours and victory text use decimal cutoffs. Quests use integer division.
@@ -190,6 +192,8 @@ bool InitializeGeneralText();
 bool InitializeCustomCampaignText();
 bool InitializeMineEventText();
 bool InitializeCampaignRegionNames();
+// The first rows of the two lists in CampHigh.txt.
+enum { HIGH_SCORE_STANDARD_ROW = 1, HIGH_SCORE_CAMPAIGN_ROW = 13 };
 bool InitializeHighScoreDefaults();
 bool InitializeTerrainNames();
 bool InitializeAdvObjNames();

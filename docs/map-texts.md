@@ -212,11 +212,8 @@ No other release and no fan translation was used.
 
 ## What keeps its language
 
-- What the game writes itself when a game starts stays in the language of that
-  moment, in the saved game too: the default names of heroes and towns, the
-  quest texts for a quest without its own, the rumours that are not
-  the map's.
-- A name that a player typed is shown as typed.
+- A name that a player typed is shown as typed. The texts that the game itself
+  put into a saved game [follow the language](localization.md#the-games-own-texts-in-a-saved-game).
 - The list of best scores holds the original name of a scenario; the name is
   shown in the selected language if a pack has a map with that name.
 - In English without a Western European pack, small letters with accents in a

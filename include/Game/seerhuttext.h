@@ -15,6 +15,12 @@ struct type_quest_text {
     std::string m_questLogFormat;
 };
 
+// The first of the five rows for a kind of quest.
+inline int questTextRow(type_quest_type type)
+{
+    return kFirstQuestTextRow + (type - 1) * kNumQuestTextRows;
+}
+
 // One column of seerhut.txt. Index zero is reserved for an empty
 // quest and has no group of five rows.
 struct type_quest_text_set {
