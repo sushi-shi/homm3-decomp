@@ -23,7 +23,8 @@ to OUT/CODE/ (docs/localization.md):
   untranslated.txt  the messages that stay English, and why
   characters.bin    the characters and glyphs of a double-byte language
   coverage.tsv      every message and every text cell: translated, the same,
-                    missing or rejected, with the reason
+                    missing or rejected, with the reason and the release it
+                    comes from
   report.txt        what was taken, what stayed English and why
 
 The text resources keep the English files' layout: a row or a cell the
@@ -82,6 +83,7 @@ RELEASES = {
     'Polish': ('pl', 1250, 'Polski'),
     'French': ('fr', 1252, 'Français'),
     'Traditional Chinese': ('zh-tw', 950, '中文(繁體)'),
+    'Simplified Chinese': ('zh-cn', 936, '中文(简体)'),
 }
 
 # Releases without a goggame-*.info, by their program's SHA-256, and what
@@ -90,6 +92,8 @@ RELEASES = {
 PROGRAMS = {
     'c05d181c47820bdf8b3678636b5209fbdedb2ffada21fea7edfff68ac5388a93':
         ('Traditional Chinese', 'the Traditional Chinese Shadow of Death 3.2 (April 2001)'),
+    '3f5068703f25f392a61e9e120f2f1f00016c4b83e04c714f169333618c0218f4':
+        ('Simplified Chinese', 'the Simplified Chinese Shadow of Death 3.1 (July 2000)'),
 }
 
 # Releases whose program is encrypted by its copy protection. The tool
@@ -615,6 +619,39 @@ def release_messages(english_exe, localized_exe):
     return found
 
 
+def placed_messages(code, localized_exe):
+    """[Message] from locales/places/CODE.txt: the addresses that a
+    reconstruction of the release's program gives. None without the file."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'locales',
+                        'places', code + '.txt')
+    if not os.path.exists(path):
+        return None
+    places = {}
+    for line in open(path, encoding='utf-8'):
+        if line.strip() and not line.startswith('#'):
+            message, address, file = line.rstrip('\n').split('\t')
+            places[message] = (int(address, 16), file)
+    program = compiled_strings.Program(localized_exe)
+    texts = set(program.strings.values())
+    found = []
+    for name, text in check_messages.registry():
+        etext = text.encode('latin-1')
+        if name in places:
+            address, file = places[name]
+            taken = fitted(name, etext, program.strings[address])
+            if taken:
+                found.append(Message(name, etext, 'translated', taken, evidence=[
+                    '%08x, in %s of the release\'s reconstruction' % (address, file)]))
+            else:
+                found.append(Message(name, etext, 'rejected', detail='other arguments: %r'
+                                     % program.strings[address]))
+        elif etext in texts or COMPOSED.get(name) in texts:
+            found.append(Message(name, etext, 'same', evidence=['in English in the program']))
+        else:
+            found.append(Message(name, etext, 'missing', detail='not found in the program'))
+    return found
+
+
 def words_of_files(messages, english, taken):
     """Gives a message that the program does not have the release's words
     from its text files, where locales/same_words.txt names the place."""
@@ -859,6 +896,11 @@ def characters_of(text, characters):
         else:
             found.append((i, text[i:i + 1], None))
             i += 1
+        # A Western quotation mark and the letter after it can be a pair of
+        # a large code page, but one that the release has no glyph for.
+        if found[-1][2] is False and text[i - 2] in WESTERN:
+            found[-1] = (i - 2, text[i - 2:i - 1], None)
+            i -= 1
     return found
 
 
@@ -1013,6 +1055,10 @@ def main():
     if release == 'Traditional Chinese':
         characters = character_set.traditional(
             lambda font: localized[font][2].read(localized[font][3]))
+    elif release == 'Simplified Chinese':
+        characters = character_set.simplified(
+            lambda name: open(find(args.localized, name), 'rb').read())
+    if characters:
         characters.write(os.path.join(out, 'characters.bin'))
     taken = []
     counts = {'text': 0, 'font': 0, 'picture': 0}
@@ -1066,7 +1112,8 @@ def main():
                 place = [int(n) for n in cell.split(':')[1:]] + [None]
                 status, detail = details.get((place[0], place[1])) or \
                     details.get((place[0], None)) or \
-                    ('same' if now.get(cell) == text else 'translated', '')
+                    ('same' if unquoted(now.get(cell, b'')) == unquoted(text)
+                     else 'translated', '')
                 coverage.append((cell, status, text, detail))
             if characters:
                 merged = western_cleaned(ename, merged, characters, character_problems)
@@ -1127,7 +1174,10 @@ def main():
                     for message, english_text in check_messages.registry()]
         words_of_files(messages, english, taken)
     else:
-        messages = release_messages(args.english_exe, program_of(args.localized))
+        messages = placed_messages(code, program_of(args.localized)) or \
+            release_messages(args.english_exe, program_of(args.localized))
+        if characters:
+            words_of_files(messages, english, taken)
     write_catalog(out, messages, code, encoding, source)
     coverage.extend((m.code, m.status, m.english, m.detail or m.doubt) for m in messages)
     allowed = exceptions(code)
@@ -1145,11 +1195,14 @@ def main():
                                    + unquoted(text).replace(b'\\', b'\\\\')
                                    .replace(b'\n', b'\\n') + b'\n')
     with open(os.path.join(out, 'coverage.tsv'), 'w', encoding='utf-8') as table:
-        table.write('# code\tstatus\tEnglish text\tdetail\n')
+        # The last column says which release an entry comes from, for a pack
+        # that takes its text from more than one.
+        table.write('# code\tstatus\tEnglish text\tdetail\tfrom\n')
         for cell, status, text, detail in coverage:
             table.write('\t'.join((cell, status, json.dumps(text.decode('cp1252', 'replace'),
                                                             ensure_ascii=False),
-                                   detail.replace('\n', '\\n').replace('\t', ' '))) + '\n')
+                                   detail.replace('\n', '\\n').replace('\t', ' '),
+                                   source if status == 'translated' else 'English')) + '\n')
     old = os.path.join(out, 'strings.txt')
     if os.path.exists(old):
         os.remove(old)

@@ -19,10 +19,16 @@ tools/check_glyphs.py compares them with another font.
 
 The Simplified Chinese Shadow of Death 3.1 (July 2000) installs HZK files:
 94 glyphs to a lead byte from A1 A1, GB 2312 order, one bit a pixel, the
-first in the top bit. They run down the columns, as the game reads them:
+first in the top bit. HZK12 and HZK24H, which the game loads, run down the
+columns:
 
     12 by 12     column 0: 2 bytes, column 1: 2 bytes, ...
     24 by 24     column 0: 3 bytes, ...
+
+hzk16, which the release installs and its program never opens, runs along
+the rows, 2 bytes each. The game drew its medium font with the 12-pixel
+glyphs; the port uses the release's 16-pixel ones, the size that the 2001
+release has there.
 
 characters.bin gives both one form (include/ResourceManager/charset.h).
 """
@@ -96,7 +102,21 @@ def font_glyphs(data):
     return left, right, Glyphs(width, height, words)
 
 
+def hzk_rows(data, size):
+    """An HZK file that runs along the rows."""
+    line = (size + 7) // 8
+    words = []
+    for i in range(len(data) // (line * size) * size):
+        word = 0
+        for x in range(size):
+            if data[i * line + x // 8] >> (7 - x % 8) & 1:
+                word |= 1 << x
+        words.append(word)
+    return Glyphs(size, size, words)
+
+
 def hzk_glyphs(data, size):
+    """An HZK file that runs down the columns."""
     column = (size + 7) // 8
     count = len(data) // (column * size)
     words = []
@@ -207,3 +227,34 @@ OTHER_FONTS = (
     ('hiscore.fnt', 'bigfont.fnt', 1),
     ('credits.fnt', 'bigfont.fnt', 6),
 )
+
+
+def simplified(read_file):
+    """The set of the 2000 Simplified release; read_file(name) gives a file
+    of its folder. The program loads HZK12 and HZK24H alone and draws every
+    font under 24 rows with the 12-pixel glyphs, without a shadow; here the
+    medium fonts take the 16-pixel glyphs of the same release, and all but
+    the smallest have the shadow of the Western letters and of the 2001
+    release.
+
+                      rows  capitals   glyphs    first row   ink
+        tiny.fnt       11    2 to 8    HZK12          0      0 to 10 *
+        smalfont.fnt   16    3 to 11   HZK12          1      1 to 12
+        MedFont.fnt    20    4 to 14   hzk16          2      2 to 17
+        bigfont.fnt    25    5 to 18   HZK24H         0      0 to 23
+
+    * The last row of a 12-pixel glyph runs into the next line."""
+    twelve = hzk_glyphs(read_file('hzk12'), 12)
+    sixteen = hzk_rows(read_file('hzk16'), 16)
+    large = hzk_glyphs(read_file('HZK24H'), 24)
+    return CharacterSet(936, gb_index, [
+        Sheet('tiny.fnt', twelve, shadow=False),
+        Sheet('smalfont.fnt', twelve, top=1),
+        Sheet('medfont.fnt', sixteen, top=2),
+        Sheet('bigfont.fnt', large),
+        Sheet('calli10r.fnt', sixteen),
+        Sheet('times08r.fnt', twelve),
+        Sheet('verd10b.fnt', sixteen, top=1),
+        Sheet('hiscore.fnt', large),
+        Sheet('credits.fnt', large, top=4),
+    ])

@@ -199,7 +199,7 @@ def validate(folder, english_members):
     coverage = {}
     for line in open(os.path.join(folder, 'coverage.tsv'), encoding='utf-8'):
         if not line.startswith('#'):
-            code, status, _, detail = line.rstrip('\n').split('\t')
+            code, status, _, detail, _ = line.rstrip('\n').split('\t')
             coverage[code] = (status, detail)
     common = language_pack.exceptions('common')
     own = language_pack.exceptions(name)
@@ -213,7 +213,9 @@ def validate(folder, english_members):
             errors.append('%s: coverage.tsv does not list it' % code)
             continue
         counts['text files' if '.txt:' in code else 'messages'][status] += 1
-        if (status == 'translated') == (shown[code] == text):
+        # As the game reads them: a release may quote a cell or not.
+        if (status == 'translated') == (language_pack.unquoted(shown[code])
+                                        == language_pack.unquoted(text)):
             errors.append('%s: listed as %s, but the pack shows %r' % (code, status, shown[code][:60]))
         if status != 'translated':
             for pattern, statuses, _, number in own + common:
