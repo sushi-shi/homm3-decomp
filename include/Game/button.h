@@ -117,17 +117,33 @@ inline void button::clear_hotkeys()
     hotKeyCodes.clear();
 }
 
+class textButton;
+
+// The buttons of one window whose picture has an arrow in its first columns.
+// The centered labels keep clear of it. Where one of them needs a lower size of
+// the font for that and its language has one, all of them are shown in it:
+//
+//     +---------------------------+
+//     | <|     Random Map     |   |
+//     +---------------------------+
+//      arrow                 arrow
+class TArrowButtons {
+public:
+    explicit TArrowButtons(int arrow) : m_arrow(arrow) {}
+    void add(const textButton* button) { m_buttons.push_back(button); }
+    // Found from the labels each time, as the language can change.
+    font& size(font& wanted) const;
+
+private:
+    int m_arrow;
+    std::vector<const textButton*> m_buttons;
+};
+
 class textButton : public button {
 public:
     textButton();
-    // The picture may have an arrow in its first columns, which the centered
-    // label keeps clear of where its language has a lower size of the font:
-    //
-    //     +---------------------------+
-    //     | <|     Random Map     |   |
-    //     +---------------------------+
-    //      arrow                 arrow
-    textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color, int arrow = 0);
+    // The window keeps the arrow buttons as long as it draws this one.
+    textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color, TArrowButtons* arrowButtons = NULL);
 
     virtual void Draw() const;
 
@@ -135,10 +151,16 @@ public:
 
     void SetText(const char* new_text) { Text = new_text; }
 
+    // The first size from this one on that leaves the label a margin.
+    font& sizeWithin(font& from, int margin) const
+    {
+        return from.sizeWithin(Text.c_str(), width - 2 * margin);
+    }
+
 private:
     font* Font;
     font::TColor textColor;
-    int m_arrow;
+    const TArrowButtons* m_arrowButtons;
 };
 
 // The callback receives the original message with the parent window set.

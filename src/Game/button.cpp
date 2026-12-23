@@ -312,22 +312,33 @@ void button::on_sleep(bool goToSleep)
     widget::on_sleep(goToSleep);
 }
 
-textButton::textButton() : button(), m_arrow(0)
+textButton::textButton() : button(), m_arrowButtons(NULL)
 {
 }
 
-textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color, int arrow)
-    : button(), m_arrow(arrow)
+textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color, TArrowButtons* arrowButtons)
+    : button(), m_arrowButtons(arrowButtons)
 {
     initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
     Text = text_;
     Font = ResourceManager::GetFont(font_name);
     textColor = new_color;
+    if (arrowButtons)
+        arrowButtons->add(this);
 }
 
 textButton::~textButton()
 {
     ResourceManager::Dispose(Font);
+}
+
+// Each label starts at the size that the ones before it need.
+font& TArrowButtons::size(font& wanted) const
+{
+    font* size = &wanted;
+    for (int i = 0; i < m_buttons.size(); ++i)
+        size = &m_buttons[i]->sizeWithin(*size, m_arrow);
+    return *size;
 }
 
 void textButton::Draw() const
@@ -336,7 +347,7 @@ void textButton::Draw() const
         return;
     button::Draw();
     bool dimmed = (status & WIDGET_DIMMED) || (status & WIDGET_DISABLED);
-    font& size = m_arrow ? Font->sizeWithin(Text.c_str(), width - 2 * m_arrow) : *Font;
+    font& size = m_arrowButtons ? m_arrowButtons->size(*Font) : *Font;
     size.DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
         (status & WIDGET_SELECTED) ? parentWindow->x + x + 1 : parentWindow->x + x,
         (status & WIDGET_SELECTED) ? parentWindow->y + y : parentWindow->y + y - 1,

@@ -487,12 +487,13 @@ names of creatures in the popup of a starting town, 52 pixels wide, in six
 languages (29 names in German, 14 in Russian, one or two in Spanish, French,
 Czech and Polish). English is drawn as the original draws it.
 
-The wide buttons of the scenario pages have an arrow on their left. A label that
-would reach it is shown in the release's own lower size of the font, as the
-release shows it (`textButton`). That is one label, the German "Verfügbare
-Szenarien anzeigen". The Polish "Wyświetl listę zapisanych gier", for the saved
-games of several players, begins on the arrow in the Polish release too, whose
-font the pack uses, and stays so.
+The wide buttons of the scenario pages have an arrow on their left. Where a
+label would reach it, all of these buttons of the page are shown in the
+release's own lower size of the font, as the release shows them
+(`TArrowButtons`). That is so in German, for "Verfügbare Szenarien anzeigen".
+The Polish "Wyświetl listę zapisanych gier", for the saved games of several
+players, begins on the arrow in the Polish release too, whose font the pack
+uses, and stays so.
 
 The validator measures the labels whose fields the sources give, the names
 that the game puts into such a field (`NAMES_IN_FIELDS` in

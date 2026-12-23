@@ -253,6 +253,11 @@ void sizes()
     check(&g_sizes[0]->sizeWithin("aaaa", 28) == g_sizes[0], "a label that has room");
     check(&g_sizes[0]->sizeWithin("aaaa", 27) == g_sizes[1], "a label in the lower size");
     check(&g_sizes[0]->sizeWithin("aaaa", 23) == g_sizes[0], "a label no size has room for");
+    // Labels of one window follow each other (TArrowButtons).
+    check(&g_sizes[0]->sizeWithin("aaaa", 27).sizeWithin("a", 27) == g_sizes[1],
+          "a short label in the size of a long one");
+    check(&g_sizes[0]->sizeWithin("a", 27).sizeWithin("aaaa", 27) == g_sizes[1],
+          "in any order");
     font::UseSmaller(NULL, NULL);
 }
 
@@ -331,6 +336,7 @@ int main()
     codePages();
     foreignLetters();
     lines();
+    sizes();
     messages();
     CharacterSet::select(NULL);
     if (!g_failures)
