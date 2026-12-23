@@ -11,6 +11,7 @@
 #include "button.h"
 #include "creaturegenerator.h"
 #include "creaturetype.h"
+#include "drawfix.h"
 #include "exec.h"
 #include "game.h"
 #include "herospec.h"
@@ -824,7 +825,14 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
     }
 
     if (bUpdate) {
+#if HOMM3_FIX_DRAWING
+        // The headings and rows leave single pixels open, where the
+        // previous page would stay: 22,136 between two rows and 722,24
+        // under the headings. Draw the wood behind them too.
+        overWin->DrawWindow(false);
+#else
         overWin->DrawWindow(false, 110, g_lastRowWidgetId);
+#endif
         gpWindowManager->UpdateScreen();
     }
 }
@@ -904,7 +912,11 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
 
     SetupDynamicStuff(0, 0);
     if (bUpdate)
+#if HOMM3_FIX_DRAWING
+        overWin->DrawWindow(bUpdate);
+#else
         overWin->DrawWindow(bUpdate, 100, g_lastRowWidgetId);
+#endif
 }
 
 // The column reuses each icon and count label as the list scrolls.

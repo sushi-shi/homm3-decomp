@@ -12,6 +12,7 @@
 #include "soundmgr.h"
 #include "terrain.h"
 #include "textntry.h"
+#include "redrawcheck.h"
 #include "winmgr.h"
 #include "charset.h"
 #include "language.h"
@@ -189,6 +190,7 @@ message inputManager::GetEvent()
     if (status != STATUS_ACTIVE || iHead == iTail) {
         localEvent.id = MESSAGE_NONE;
         localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;
+        HOMM3_CHECK_IDLE();
     } else {
         localEvent = iBuffer[iHead];
         iHead++;

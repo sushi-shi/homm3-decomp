@@ -10,6 +10,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "redrawcheck.h"
 #include "remote.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -453,6 +454,7 @@ void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
     tempRect.right = x + w;
     tempRect.bottom = y + h;
     RobAppBlit(&tempRect);
+    HOMM3_CHECK_SHOWN();
 }
 
 void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein)

@@ -44,8 +44,8 @@ inline void debugOutput(const char* text) { OutputDebugStringA(text); }
 
 enum { noticePlain = 0, noticeError = 0x10, noticeTopmost = 0x40000 };
 
-// The text goes to the log as well, and only there when nobody is at the
-// controls.
+// The text goes to the log as well. When nobody is at the controls it goes
+// only there, and the run fails.
 void showNotice(WindowHandle owner, const char* text, const char* caption, unsigned style);
 inline WindowHandle activeWindow() { return 0; }
 void openHelp(WindowHandle window, const char* file, bool fullScreen);

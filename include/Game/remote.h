@@ -156,6 +156,7 @@ public:
     void UpdateWidget(textWidget* widget, bool killOld, int numLines);
     void PauseTimeOuts();
     void ResumeTimeOuts();
+    bool IsPaused() const { return pauseTime != 0; }
     bool HasChat();
     void ClearChat();
 

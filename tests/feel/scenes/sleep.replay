@@ -1,0 +1,23 @@
+# The Sleep/Wake Hero button, then a window over the panels.
+# saves: START
+2000 click 640 180
++1500 click 640 75
++2000 click 480 550
++5000 shot 00
++300 key Z
++1500 shot 01-asleep
++300 key O
++2000 shot 02-options
++300 key Escape
++1500 shot 03-closed
++300 key Z
++1500 key C
++2500 shot 04-spells
++300 key Escape
++1500 shot 05-closed
++300 key Z
++1500 key I
++2500 shot 06-scenario
++300 key Escape
++1500 shot 07-closed
++100 exit 0

@@ -3,6 +3,7 @@
 #include "campaign.h"
 
 #include "button.h"
+#include "drawfix.h"
 #include "kb.h"
 #include "message.h"
 #include "smackmgr.h"
@@ -195,7 +196,12 @@ int t_campaign_type_window::handle_message(message& msg)
         if (g_installedGameContext == GAME_CONTEXT_COMPLETE)
             lastPlate = LAST_PLATE_WITH_AB_ID;
         DrawWindow(false, SOD_PLATE_ID, lastPlate);
+#if HOMM3_FIX_DRAWING
+        // The outer buttons are larger than what the original shows.
+        ShowWidgets(SOD_PLATE_ID, lastPlate);
+#else
         gpWindowManager->UpdateScreen(482, 9, 308, 562);
+#endif
         VideoDrawRects();
     }
 

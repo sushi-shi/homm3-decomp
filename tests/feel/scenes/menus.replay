@@ -1,0 +1,51 @@
+# The main menu and what opens from it.
+# saves: START
+# allow: 22-credits 1 a pixel beside a glyph read from memory the game never set
+2000 shot 01-main
++0 click 640 75
++1500 shot 02-new-game
++0 click 640 75
++2500 shot 03-scenario
++0 click 480 82
++1000 shot 04-list
++0 click 64 126
++700 shot 05-list-by-size
++0 click 40 126
++700 shot 06-list-by-players
++0 click 340 126
++700 shot 07-list-by-victory
++0 click 380 126
++700 shot 08-list-by-loss
++0 click 340 300
++700 shot 09-another-scenario
++0 click 480 110
++1200 shot 10-random-map
++0 click 480 525
++1000 shot 11-advanced
++0 click 650 560
++1500 shot 12-new-game
++0 click 640 300
++3000 shot 13-campaigns
++0 key Escape
++1500 shot 14
++0 key Escape
++1500 shot 15-main
++0 click 640 180
++1500 shot 16-load
++0 click 640 75
++2000 shot 17-load-list
++0 click 650 560
++1500 shot 18
++0 click 640 560
++1500 shot 19
++0 click 640 300
++2500 shot 20-high-scores
++0 key Escape
++2000 shot 21
++0 click 640 410
++5000 shot 22-credits
++0 click 400 300
++2000 shot 23
++0 click 640 530
++1000 shot 24-quit
++10 exit 0

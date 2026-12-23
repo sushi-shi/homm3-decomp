@@ -20,6 +20,7 @@
 #include "victorylossconditions.h"
 #include "customcampaign.h"
 #include "difficulty.h"
+#include "drawfix.h"
 #include "game.h"
 
 #include "adventuremapwindow.h"
@@ -3631,8 +3632,9 @@ static void RandomizeShrine(NewmapCell* cell, const int level)
 static void randomize_wagon(NewmapCell* cell)
 {
     int i = Random(0, 99);
-    cell->SetWagon(EGameResource(Random(WOOD, GEMS)),
-        static_cast<short>(Random(2, 5)));
+    // The amount is drawn first: VC6 computes the last argument first.
+    short amount = static_cast<short>(Random(2, 5));
+    cell->SetWagon(EGameResource(Random(WOOD, GEMS)), amount);
     if (i < 10) {
         cell->EmptyWagon();
     }
@@ -4463,9 +4465,9 @@ void game::RandomizeEvents()
 
                 case WINDMILL:
                     {
+                        int amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
                         tempCell->set_windmill(
-                            EGameResource(Random(MERCURY, GEMS)),
-                            Random(g_windmillMinAmount, g_windmillMaxAmount));
+                            EGameResource(Random(MERCURY, GEMS)), amount);
                         tempCell->clear_visited_bits();
                     }
                     break;
@@ -6117,6 +6119,10 @@ void game::NextPlayer()
         int save = gbRemoteOn;
         gbRemoteOn = 1;
         gbGoSolo = false;
+#if HOMM3_FIX_DRAWING
+        // The last step of a computer's hero is drawn, but not shown yet.
+        gpWindowManager->UpdateScreen();
+#endif
         NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                             NORMAL_DIALOG_YESNO, 2000);
         gbRemoteOn = save;
@@ -6732,9 +6738,9 @@ void game::PerWeek()
                 }
 
                 case WINDMILL: {
+                    int amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
                     map_cell->set_windmill(
-                        EGameResource(Random(MERCURY, GEMS)),
-                        Random(g_windmillMinAmount, g_windmillMaxAmount));
+                        EGameResource(Random(MERCURY, GEMS)), amount);
                     break;
                 }
 

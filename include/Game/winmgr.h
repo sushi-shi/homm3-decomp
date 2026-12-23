@@ -123,6 +123,10 @@ private:
     void BlitToScreenWithPointer(int x, int y, int w, int h);
     void BlitToScreen(int x, int y, int w, int h);
 
+public:
+    heroWindow* GetTopWindow() const { return tailWindow; }
+
+private:
     heroWindow* headWindow;
     heroWindow* tailWindow;
 
