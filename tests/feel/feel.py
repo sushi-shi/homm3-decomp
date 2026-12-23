@@ -39,7 +39,9 @@ def main():
     command.add_argument("scenes", nargs="*", help="names in scenes/ or paths of replays")
     command.add_argument("--save-reference", action="store_true",
                          help="keep the hashes of the equal pictures in pictures.txt")
-    commands.add_parser("check", help="compare the port's pictures with pictures.txt")
+    command = commands.add_parser("check", help="compare the port's pictures with pictures.txt")
+    command.add_argument("--fixes", action="store_true",
+                         help="the port is built with HOMM3_FIX_BUGS")
     command = commands.add_parser("schedule", help="compare the time of every copy and sound")
     command.add_argument("scenes", nargs="*")
     command = commands.add_parser("timing", help="compare a player's clicks in real time")
@@ -61,7 +63,8 @@ def main():
     saves = pathlib.Path(options.saves or work / "saves")
     try:
         if options.command == "check":
-            return 1 if check(games.Port(options.port, options.data, work), saves) else 0
+            port = games.Port(options.port, options.data, work)
+            return 1 if check(port, saves, options.fixes) else 0
         # These need more than Python itself.
         import pictures
         import schedule

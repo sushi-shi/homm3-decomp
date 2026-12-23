@@ -102,10 +102,14 @@ set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIME
 # by the port alone: its pictures against the hashes of those that were the
 # original's, pixel for pixel.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(fixes "")
+if(HOMM3_FIX_BUGS)
+  set(fixes --fixes)
+endif()
 add_test(NAME pictures
   COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/feel/feel.py"
           --port "$<TARGET_FILE:Heroes3>" "--data=${HOMM3_DATA}"
-          --work "${CMAKE_CURRENT_BINARY_DIR}/feel" check)
+          --work "${CMAKE_CURRENT_BINARY_DIR}/feel" check ${fixes})
 set_tests_properties(pictures PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
 
 # A folder of packs made by tools/language_pack.py (docs/localization.md).
