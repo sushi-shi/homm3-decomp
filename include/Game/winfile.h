@@ -37,9 +37,12 @@ public:
 
     static bool Exists(const char* sFilename);
     static bool Delete(const char* sFilename);
+#ifdef _WIN32
+    // Never called.
     bool Rename(char* sOldName, char* sNewName);
     bool SetAttribute(char* sFilename, FileAttribute fileAttribute);
     FileAttribute GetAttribute(char* sFilename);
+#endif
 
     virtual bool Close();
     virtual bool Open(const char* sFilename, FileMode mode);
@@ -86,6 +89,8 @@ protected:
     FILE* m_file;
 };
 
+// Never used. Only the Windows builds keep it.
+#ifdef _WIN32
 class CFindFile {
 public:
     CFindFile();
@@ -107,5 +112,6 @@ protected:
     void* m_searchHandle;
     WIN32_FIND_DATAA m_findData;
 };
+#endif
 
 #endif

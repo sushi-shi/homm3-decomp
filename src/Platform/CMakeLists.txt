@@ -37,6 +37,8 @@ add_library(Platform STATIC
   Ffmpeg/Movie.cpp
   Ffmpeg/Sound.cpp
   Posix/File.cpp
+  Posix/Folder.cpp
+  Posix/OpenFile.cpp
   Sdl3/Audio.cpp
   Sdl3/Window.cpp
   Settings.cpp
@@ -55,7 +57,6 @@ homm3_posix_port(Platform)
 add_library(Win32Shim STATIC
   Win32Shim/ddraw.cpp
   Win32Shim/dplay.cpp
-  Win32Shim/io.cpp
   Win32Shim/kernel32.cpp
   Win32Shim/miles.cpp
   Win32Shim/msvcrt.cpp

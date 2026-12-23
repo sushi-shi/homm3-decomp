@@ -13,6 +13,7 @@
 #include "soundmgr.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/OpenFile.h"
 
 BINKSUMMARY BinkSummary;
 
@@ -39,7 +40,7 @@ HBINK BinkManager::GetBinkFilePtr(const char* filename, int binkOptions)
     if (g_installedGameContext == GAME_CONTEXT_AB) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
-                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL, FILE_BEGIN);
+                platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
                     binkOptions | BINKFILEHANDLE);
@@ -49,7 +50,7 @@ HBINK BinkManager::GetBinkFilePtr(const char* filename, int binkOptions)
 
     for (i = 0; i < g_installedSmackCount; i++) {
         if (stricmp(g_installedSmackIndex[i].filename, name) == 0) {
-            SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
+            platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             gpSoundManager->service_sounds();
             return BinkOpen(static_cast<const char*>(g_installedVideoFile),
                 binkOptions | BINKFILEHANDLE);
@@ -59,7 +60,7 @@ HBINK BinkManager::GetBinkFilePtr(const char* filename, int binkOptions)
     if (AnimFile) {
         for (i = 0; i < numAnim; i++) {
             if (stricmp(AnimHeader[i].filename, name) == 0) {
-                SetFilePointer(AnimFile, AnimHeader[i].offset, NULL, FILE_BEGIN);
+                platform::seekFile(AnimFile, AnimHeader[i].offset, platform::seekBegin);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(AnimFile),
                     binkOptions | BINKFILEHANDLE);
@@ -70,7 +71,7 @@ HBINK BinkManager::GetBinkFilePtr(const char* filename, int binkOptions)
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
-                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL, FILE_BEGIN);
+                platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 gpSoundManager->service_sounds();
                 return BinkOpen(static_cast<const char*>(g_expansionVideoFile),
                     binkOptions | BINKFILEHANDLE);

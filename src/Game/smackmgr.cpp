@@ -22,6 +22,7 @@
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/OpenFile.h"
 
 // The install scan tries each candidate drive here.
 char g_archiveDriveLetter = 'd';
@@ -191,9 +192,9 @@ static int GreenBits;
 static int BlueShift;
 static int BlueBits;
 int videoPauseStack = 0;
-HANDLE g_expansionVideoFile = NULL;
-HANDLE g_installedVideoFile = NULL;
-HANDLE AnimFile = NULL;
+platform::FileHandle g_expansionVideoFile = NULL;
+platform::FileHandle g_installedVideoFile = NULL;
+platform::FileHandle AnimFile = NULL;
 static int insideNextFrame = 0;
 static int bSmackSound = 0;
 unsigned char SmackManager::PlayingSmacker = 0;   // SmackDoFrame is allowed
@@ -453,11 +454,11 @@ void VideoShutDown()
     SmackManager::CloseSmacker();
     BinkManager::CloseBink();
     if (AnimFile)
-        CloseHandle(AnimFile);
+        platform::closeFile(AnimFile);
     if (g_installedVideoFile)
-        CloseHandle(g_installedVideoFile);
+        platform::closeFile(g_installedVideoFile);
     if (g_expansionVideoFile)
-        CloseHandle(g_expansionVideoFile);
+        platform::closeFile(g_expansionVideoFile);
     AnimFile = g_installedVideoFile = g_expansionVideoFile = NULL;
 }
 
@@ -525,13 +526,11 @@ bool LoadAnimHeaders()
     DWORD nread;
 
 #if HOMM3_CHECK_GAME_DISC
-    AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
-        FILE_SHARE_READ, NULL, OPEN_EXISTING,
-        FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (AnimFile != INVALID_HANDLE_VALUE) {
-        ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
+    AnimFile = platform::openForReading(get_video_file_name().c_str());
+    if (AnimFile != platform::noFile) {
+        platform::readFile(AnimFile, &numAnim, sizeof(numAnim), &nread);
         AnimHeader = new AnimHeaderStruct[numAnim + 2];
-        ReadFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread, NULL);
+        platform::readFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread);
     } else {
         AnimFile = NULL;
     }
@@ -539,29 +538,26 @@ bool LoadAnimHeaders()
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
-        g_expansionVideoFile = CreateFileA("data\\h3ab_ahd.vid", GENERIC_READ,
-            FILE_SHARE_READ, NULL, OPEN_EXISTING,
-            FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-        if (g_expansionVideoFile == INVALID_HANDLE_VALUE) {
+        g_expansionVideoFile = platform::openForReading("data\\h3ab_ahd.vid");
+        if (g_expansionVideoFile == platform::noFile) {
             MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
                 (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
             return false;
         }
-        ReadFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread, NULL);
+        platform::readFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread);
         g_armageddonSmackIndex = new AnimHeaderStruct[g_armageddonSmackEntryCount + 2];
-        ReadFile(g_expansionVideoFile, g_armageddonSmackIndex, sizeof(AnimHeaderStruct) * g_armageddonSmackEntryCount, &nread, NULL);
+        platform::readFile(g_expansionVideoFile, g_armageddonSmackIndex, sizeof(AnimHeaderStruct) * g_armageddonSmackEntryCount, &nread);
     }
 
-    g_installedVideoFile = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
-        NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (g_installedVideoFile == INVALID_HANDLE_VALUE) {
+    g_installedVideoFile = platform::openForReading("data\\Video.vid");
+    if (g_installedVideoFile == platform::noFile) {
         MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
             (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
         return false;
     }
-    ReadFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread, NULL);
+    platform::readFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread);
     g_installedSmackIndex = new AnimHeaderStruct[g_installedSmackCount + 2];
-    ReadFile(g_installedVideoFile, g_installedSmackIndex, sizeof(AnimHeaderStruct) * g_installedSmackCount, &nread, NULL);
+    platform::readFile(g_installedVideoFile, g_installedSmackIndex, sizeof(AnimHeaderStruct) * g_installedSmackCount, &nread);
     return true;
 }
 
@@ -585,30 +581,27 @@ bool LoadSoundHeaders()
 {
     DWORD nread;
 
-    SoundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
-        NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (SoundFile == INVALID_HANDLE_VALUE) {
+    SoundFile = platform::openForReading("data\\heroes3.snd");
+    if (SoundFile == platform::noFile) {
         MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
             (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
         return false;
     }
-    ReadFile(SoundFile, &numSound, sizeof(numSound), &nread, NULL);
+    platform::readFile(SoundFile, &numSound, sizeof(numSound), &nread);
     SoundHeader = new SoundHeaderStruct[numSound + 2];
-    ReadFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * numSound, &nread, NULL);
+    platform::readFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * numSound, &nread);
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
-        SoundFileCD = CreateFileA("data\\h3ab_ahd.snd", GENERIC_READ,
-            FILE_SHARE_READ, NULL, OPEN_EXISTING,
-            FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-        if (SoundFileCD == INVALID_HANDLE_VALUE) {
+        SoundFileCD = platform::openForReading("data\\h3ab_ahd.snd");
+        if (SoundFileCD == platform::noFile) {
             MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
                 (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
             return false;
         }
-        ReadFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread, NULL);
+        platform::readFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread);
         SoundHeaderCD = new SoundHeaderStruct[numSoundCD + 2];
-        ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
+        platform::readFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread);
     }
 
 #if HOMM3_CHECK_GAME_DISC
@@ -616,13 +609,12 @@ bool LoadSoundHeaders()
     strcpy(path, get_video_file_name().c_str());
     strtok(path, ".");
     strcat(path, ".snd");
-    g_discSoundFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
-        OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (g_discSoundFile != INVALID_HANDLE_VALUE) {
-        ReadFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread, NULL);
+    g_discSoundFile = platform::openForReading(path);
+    if (g_discSoundFile != platform::noFile) {
+        platform::readFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread);
         g_discSoundHeaders = new SoundHeaderStruct[g_discSoundEntryCount + 2];
-        ReadFile(g_discSoundFile, g_discSoundHeaders,
-            sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread, NULL);
+        platform::readFile(g_discSoundFile, g_discSoundHeaders,
+            sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread);
     }
 #endif
     return true;
@@ -630,25 +622,25 @@ bool LoadSoundHeaders()
 
 void DeleteSoundHeaders()
 {
-    if (SoundFile != INVALID_HANDLE_VALUE) {
-        CloseHandle(SoundFile);
-        SoundFile = INVALID_HANDLE_VALUE;
+    if (SoundFile != platform::noFile) {
+        platform::closeFile(SoundFile);
+        SoundFile = platform::noFile;
     }
     if (SoundHeader) {
         delete[] SoundHeader;
         SoundHeader = NULL;
     }
-    if (SoundFileCD != INVALID_HANDLE_VALUE) {
-        CloseHandle(SoundFileCD);
-        SoundFileCD = INVALID_HANDLE_VALUE;
+    if (SoundFileCD != platform::noFile) {
+        platform::closeFile(SoundFileCD);
+        SoundFileCD = platform::noFile;
     }
     if (SoundHeaderCD) {
         delete[] SoundHeaderCD;
         SoundHeaderCD = NULL;
     }
-    if (g_discSoundFile != INVALID_HANDLE_VALUE) {
-        CloseHandle(g_discSoundFile);
-        g_discSoundFile = INVALID_HANDLE_VALUE;
+    if (g_discSoundFile != platform::noFile) {
+        platform::closeFile(g_discSoundFile);
+        g_discSoundFile = platform::noFile;
     }
     if (g_discSoundHeaders) {
         delete[] g_discSoundHeaders;
@@ -669,8 +661,7 @@ Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
-                    FILE_BEGIN);
+                platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
@@ -681,7 +672,7 @@ Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
     for (i = 0; i < g_installedSmackCount; i++) {
         if (stricmp(g_installedSmackIndex[i].filename, name) == 0) {
             gpSoundManager->service_sounds();
-            SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
+            platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             return SmackOpen(static_cast<const char*>(g_installedVideoFile),
                 trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                     | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
@@ -692,8 +683,7 @@ Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
         for (i = 0; i < numAnim; i++) {
             if (stricmp(AnimHeader[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
-                    FILE_BEGIN);
+                platform::seekFile(AnimFile, AnimHeader[i].offset, platform::seekBegin);
                 return SmackOpen(static_cast<const char*>(AnimFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
@@ -705,8 +695,7 @@ Smack* GetSmackFilePtr(const char* filename, int trackMask, int videoMode)
         for (i = 0; i < g_armageddonSmackEntryCount; i++) {
             if (stricmp(g_armageddonSmackIndex[i].filename, name) == 0) {
                 gpSoundManager->service_sounds();
-                SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
-                    FILE_BEGIN);
+                platform::seekFile(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, platform::seekBegin);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
                     trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);

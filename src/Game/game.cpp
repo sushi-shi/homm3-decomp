@@ -6,15 +6,11 @@
 #include "language.h"
 #include <algorithm>
 #include <ctype.h>
-#include <direct.h>
-#include <io.h>
-#include <fcntl.h>
 #include <math.h>
 #include <memory>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
 
 #include "gamecontext.h"
 #include "includes.h"
@@ -62,6 +58,8 @@
 #include "winfile.h"
 #include "winmgr.h"
 #include "Platform/Random.h"
+#include "Platform/Folder.h"
+#include "Platform/OpenFile.h"
 
 // Four-creature dwellings use one row each for elementals and golems.
 TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
@@ -2288,7 +2286,7 @@ int t_save_game_header::load(TAbstractFile* infile)
 
     if (!inputWasProvided) {
         openedName = gpGame->sSetup.cFilename;
-        chdir("games");
+        platform::changeFolder("games");
         try {
             ownedInput = std::auto_ptr<TGzFile>(
                 new TGzFile(openedName.c_str(), "rb"));
@@ -2299,7 +2297,7 @@ int t_save_game_header::load(TAbstractFile* infile)
             return -1;
         }
         infile = ownedInput.get();
-        chdir("..");
+        platform::changeFolder("..");
         if (!infile)
             return -1;
     }
@@ -7729,15 +7727,15 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     DEBUG_TRACE(("Transmit Start: [%s]", cFileName));
 
     int iFileSize = ::FileSize(cFileName);
-    int handle = _open(cFileName, _O_BINARY);
+    int handle = platform::openDescriptor(cFileName);
     if (handle == -1) {
         FileError(cFileName);
         return 0;
     }
 
     unsigned char* data = new unsigned char[iFileSize];
-    read(handle, data, iFileSize);
-    close(handle);
+    platform::readDescriptor(handle, data, iFileSize);
+    platform::closeDescriptor(handle);
     int iFullGameCRC = calc_crc_long(data, iFileSize);
     DEBUG_TRACE(("Transmitting file size [%d], crc=[%d]", iFileSize,
                  iFullGameCRC));
@@ -8265,13 +8263,11 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             "%s%s",
             ".\\DATA\\",
             gConfig.cCurRemoteReceive);
-    int handle = _open(cFileName,
-                       _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
-                       _S_IWRITE);
+    int handle = platform::createDescriptor(cFileName);
     if (handle == -1)
         FileError(cFileName);
-    write(handle, data, iFileSize);
-    close(handle);
+    platform::writeDescriptor(handle, data, iFileSize);
+    platform::closeDescriptor(handle);
 
     delete[] blockReceived;
     delete[] data;

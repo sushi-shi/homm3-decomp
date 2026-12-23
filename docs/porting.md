@@ -51,6 +51,13 @@ POSIX build compiles use C++17.
   and `timeEndPeriod(1)`. The game's own clock, `GameTime::Get` in
   `kbwin.cpp`, its `CTimer` and the sound helpers' waits read and wait on
   it; on the port it is the host's clock, virtual under a replay.
+- [OpenFile.h](../include/Platform/OpenFile.h): the file handles of the
+  sound and video archives and `winfile.cpp`, the descriptors of the
+  saved games sent over the network, and a file's date.
+- [Folder.h](../include/Platform/Folder.h): the current folder, folder
+  listings, deleting a file and the free disk space.
+- [Instance.h](../include/Platform/Instance.h): the named event that keeps
+  a second copy of the game from starting on Windows.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
   registry values on Windows and `registry.reg` in the player's folder
   on the port, in REGEDIT4 text: `misc.cpp`'s preferences,
@@ -574,8 +581,6 @@ read in both ports, and the other direct readers of `timeGetTime` and
 | DirectDraw surfaces | `wingraph.cpp`, `mousemgr.cpp`, `smackmgr.cpp` | `ddraw.cpp`: memory surfaces, the primary is the window's screen |
 | Smacker and Bink | `smackmgr.cpp`, `binkmanager.cpp` | `rad.cpp` over the FFmpeg movies and the mixer |
 | Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
-| Files, folders, attributes | `winfile.cpp`, `game.cpp`, `misc.cpp`, `singleselectionwindow.cpp`, `customcampaign*.cpp` | `kernel32.cpp`, `io.cpp` over the game paths |
-| The single-instance event and its handle | `kbwin.cpp`, `kb.cpp` | `kernel32.cpp`: a named event nobody else holds |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
 | About box, WinHelp, menus, `ShellExecute` | `kbwin.cpp` | do nothing: the port has no Windows resources or help file |
@@ -590,9 +595,6 @@ Why these are still here, in the order they would move:
   surfaces the game blits to; `inputmgr.cpp` and the window behaviour
   are being changed for text entry and for playing in a window, so this
   piece waits for those to land rather than be merged twice.
-- Files: `CreateFile`, `ReadFile`, `_findfirst`, `chdir` and the
-  attribute calls of six files; `CloseHandle` stays with them, and with
-  the single-instance event, which a settings or window piece takes.
 - Movies and sound: the RAD and Miles interfaces are the game's own view
   of them (handles, flags, callbacks); they move as `include/Platform`
   movie and sound interfaces once the files do, since both read the
@@ -616,6 +618,8 @@ nothing, or answer with a fixed value, on purpose:
 
 | Call | On the port | Why |
 | --- | --- | --- |
+| `claimInstance` | always succeeds | a second copy is not refused; the two share a player's folder, so the last to save a game or a setting wins |
+| `openForAccess` and `openFile` of an installed file for writing | open it for reading | the installed game is never written; the game only reads the archives it opens this way, and a write then fails and is logged |
 | `beginFineClock`, `endFineClock` | nothing | the host's clock is always as fine as the game needs |
 
 ## Shared-source edits
@@ -623,6 +627,13 @@ nothing, or answer with a fixed value, on purpose:
 The port changed shared sources only where the host's library or a
 Windows path needs it; each keeps the Windows behaviour.
 
+- A custom campaign of the `Maps` folder opens by its host path
+  (`customcampaign.cpp`). It went through the C++ library's own `open`,
+  which knows nothing of the game's folders, so on the port it was
+  never found there.
+- `hiscore.cpp` opens `HiScore.dat` through `platform::openDescriptor`.
+  Its `::open` was the host's on the port, which wrote a file named
+  `.\DATA\HiScore.dat` into the process's working folder.
 - Vector iterators are spelled `std::vector<T>::iterator` where VC6's
   STL let a raw pointer stand for them, and `setp` takes two arguments.
 - `rand` and `srand` are `platform::msvcRand` and `msvcSrand` in every

@@ -153,11 +153,6 @@ typedef const IID& REFIID;
 typedef const CLSID& REFCLSID;
 #endif
 
-typedef struct _FILETIME {
-    DWORD dwLowDateTime;
-    DWORD dwHighDateTime;
-} FILETIME, *LPFILETIME;
-
 typedef struct _SYSTEMTIME {
     WORD wYear;
     WORD wMonth;
@@ -168,20 +163,6 @@ typedef struct _SYSTEMTIME {
     WORD wSecond;
     WORD wMilliseconds;
 } SYSTEMTIME, *LPSYSTEMTIME;
-
-typedef struct _SECURITY_ATTRIBUTES {
-    DWORD nLength;
-    LPVOID lpSecurityDescriptor;
-    BOOL bInheritHandle;
-} SECURITY_ATTRIBUTES, *LPSECURITY_ATTRIBUTES;
-
-typedef struct _OVERLAPPED {
-    DWORD Internal;
-    DWORD InternalHigh;
-    DWORD Offset;
-    DWORD OffsetHigh;
-    HANDLE hEvent;
-} OVERLAPPED, *LPOVERLAPPED;
 
 // palette.cpp and the Victor image descriptor (pcx.h).
 typedef struct tagRGBQUAD {
@@ -227,40 +208,8 @@ typedef struct tagBITMAPINFO {
 
 // Kernel: errors, files, synchronization, time, modules.
 #define ERROR_SUCCESS 0L
-#define ERROR_FILE_NOT_FOUND 2L
-#define ERROR_ALREADY_EXISTS 183L
 #define NO_ERROR 0L
 
-#define INVALID_HANDLE_VALUE ((HANDLE)(LONG_PTR)-1)
-#define INVALID_FILE_SIZE ((DWORD)0xFFFFFFFF)
-#define INVALID_SET_FILE_POINTER ((DWORD)-1)
-#define FILE_BEGIN 0
-#define FILE_CURRENT 1
-#define FILE_END 2
-#define GENERIC_READ 0x80000000L
-#define GENERIC_WRITE 0x40000000L
-#define FILE_SHARE_READ 0x00000001
-#define FILE_SHARE_WRITE 0x00000002
-#define CREATE_NEW 1
-#define CREATE_ALWAYS 2
-#define OPEN_EXISTING 3
-#define OPEN_ALWAYS 4
-#define TRUNCATE_EXISTING 5
-#define FILE_ATTRIBUTE_READONLY 0x00000001
-#define FILE_ATTRIBUTE_HIDDEN 0x00000002
-#define FILE_ATTRIBUTE_SYSTEM 0x00000004
-#define FILE_ATTRIBUTE_DIRECTORY 0x00000010
-#define FILE_ATTRIBUTE_ARCHIVE 0x00000020
-#define FILE_ATTRIBUTE_NORMAL 0x00000080
-#define FILE_FLAG_RANDOM_ACCESS 0x10000000
-#define FILE_FLAG_SEQUENTIAL_SCAN 0x08000000
-#define DRIVE_UNKNOWN 0
-#define DRIVE_NO_ROOT_DIR 1
-#define DRIVE_REMOVABLE 2
-#define DRIVE_FIXED 3
-#define DRIVE_REMOTE 4
-#define DRIVE_CDROM 5
-#define DRIVE_RAMDISK 6
 
 #define CBR_9600 9600
 #define CBR_14400 14400
@@ -269,18 +218,6 @@ typedef struct tagBITMAPINFO {
 #define CBR_57600 57600
 #define CBR_115200 115200
 
-typedef struct _WIN32_FIND_DATAA {
-    DWORD dwFileAttributes;
-    FILETIME ftCreationTime;
-    FILETIME ftLastAccessTime;
-    FILETIME ftLastWriteTime;
-    DWORD nFileSizeHigh;
-    DWORD nFileSizeLow;
-    DWORD dwReserved0;
-    DWORD dwReserved1;
-    CHAR cFileName[MAX_PATH];
-    CHAR cAlternateFileName[14];
-} WIN32_FIND_DATAA, WIN32_FIND_DATA, *LPWIN32_FIND_DATAA, *LPWIN32_FIND_DATA;
 
 
 
@@ -307,33 +244,9 @@ typedef struct _MEMORYSTATUS {
     DWORD dwAvailVirtual;
 } MEMORYSTATUS, *LPMEMORYSTATUS;
 
-BOOL FileTimeToLocalFileTime(const FILETIME* fileTime, LPFILETIME localFileTime);
-BOOL FileTimeToSystemTime(const FILETIME* fileTime, LPSYSTEMTIME systemTime);
 DWORD GetLastError(void);
 void SetLastError(DWORD error);
-HANDLE CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security,
-                   DWORD disposition, DWORD flags, HANDLE templateFile);
-BOOL CloseHandle(HANDLE object);
-BOOL ReadFile(HANDLE file, LPVOID buffer, DWORD count, LPDWORD done, LPOVERLAPPED overlapped);
-BOOL WriteFile(HANDLE file, LPCVOID buffer, DWORD count, LPDWORD done, LPOVERLAPPED overlapped);
-DWORD SetFilePointer(HANDLE file, LONG distance, PLONG distanceHigh, DWORD method);
-DWORD GetFileSize(HANDLE file, LPDWORD sizeHigh);
-BOOL GetFileTime(HANDLE file, LPFILETIME creation, LPFILETIME access, LPFILETIME write);
-BOOL DeleteFileA(LPCSTR name);
-DWORD GetFileAttributesA(LPCSTR name);
-BOOL SetFileAttributesA(LPCSTR name, DWORD attributes);
-HANDLE FindFirstFileA(LPCSTR pattern, LPWIN32_FIND_DATAA data);
-BOOL FindNextFileA(HANDLE find, LPWIN32_FIND_DATAA data);
-BOOL FindClose(HANDLE find);
 DWORD GetCurrentDirectoryA(DWORD size, LPSTR buffer);
-BOOL SetCurrentDirectoryA(LPCSTR path);
-UINT GetDriveTypeA(LPCSTR root);
-DWORD GetLogicalDrives(void);
-BOOL GetDiskFreeSpaceA(LPCSTR root, LPDWORD sectorsPerCluster, LPDWORD bytesPerSector,
-                       LPDWORD freeClusters, LPDWORD totalClusters);
-BOOL GetVolumeInformationA(LPCSTR root, LPSTR name, DWORD nameSize, LPDWORD serial,
-                           LPDWORD maxComponent, LPDWORD flags, LPSTR fileSystem,
-                           DWORD fileSystemSize);
 DWORD GetModuleFileNameA(HMODULE module, LPSTR buffer, DWORD size);
 HMODULE GetModuleHandleA(LPCSTR name);
 BOOL GetVersionExA(LPOSVERSIONINFOA info);
@@ -347,8 +260,6 @@ DWORD GetCurrentProcessId(void);
 BOOL TerminateProcess(HANDLE process, UINT exitCode);
 void ExitProcess(UINT exitCode);
 
-HANDLE CreateEventA(LPSECURITY_ATTRIBUTES security, BOOL manualReset, BOOL initialState,
-                    LPCSTR name);
 
 #define GMEM_FIXED 0x0000
 #define GMEM_MOVEABLE 0x0002
@@ -672,20 +583,9 @@ HINSTANCE ShellExecuteA(HWND window, LPCSTR operation, LPCSTR file, LPCSTR param
 #endif
 
 #define OutputDebugString OutputDebugStringA
-#define CreateEvent CreateEventA
-#define CreateFile CreateFileA
-#define DeleteFile DeleteFileA
 #define GetModuleFileName GetModuleFileNameA
 #define GetVersionEx GetVersionExA
-#define FindFirstFile FindFirstFileA
-#define FindNextFile FindNextFileA
-#define GetFileAttributes GetFileAttributesA
-#define SetFileAttributes SetFileAttributesA
 #define GetCurrentDirectory GetCurrentDirectoryA
-#define SetCurrentDirectory SetCurrentDirectoryA
-#define GetDriveType GetDriveTypeA
-#define GetDiskFreeSpace GetDiskFreeSpaceA
-#define GetVolumeInformation GetVolumeInformationA
 #define RegisterClass RegisterClassA
 #define CreateWindowEx CreateWindowExA
 #define DefWindowProc DefWindowProcA

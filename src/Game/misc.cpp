@@ -1,6 +1,3 @@
-#include <direct.h>
-#include <fcntl.h>
-#include <io.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +19,8 @@
 #include "Platform/Clock.h"
 #include "Platform/Random.h"
 #include "Platform/Settings.h"
+#include "Platform/Folder.h"
+#include "Platform/OpenFile.h"
 #include "language.h"
 
 static void ReadPrefsFromRegistry();
@@ -256,7 +255,7 @@ void SetGameDefaults()
     GenerateUniqueSystemID();
     gConfig.bFirstInstall = 0;
 
-    _getcwd(gcRegAppPath, sizeof(gcRegAppPath));
+    platform::currentFolder(gcRegAppPath, sizeof(gcRegAppPath));
     strcat(gcRegAppPath,
         "\\");
 
@@ -379,7 +378,7 @@ static void ReadPrefsFromRegistry()
 
         // The game reads at most 350 bytes into the 351-byte path buffer.
         cbData = sizeof(gcRegAppPath) - 1;
-        _getcwd(appPath, sizeof(appPath));
+        platform::currentFolder(appPath, sizeof(appPath));
         strcat(appPath, "\\");
         if (!platform::readSetting(key, g_prefAppPath, gcRegAppPath, &cbData) ||
                 stricmp(gcRegAppPath, appPath) != 0) {
@@ -495,9 +494,9 @@ static int FindGameDisc()
         g_archiveDriveLetter = gcRegCDRomPath[0];
         drive = toupper(g_archiveDriveLetter) - 'A';
         if ((drives & (1 << drive)) && IsCDDrive(drive)) {
-            file = _open(get_video_file_name().c_str(), _O_BINARY);
+            file = platform::openDescriptor(get_video_file_name().c_str());
             if (file != -1) {
-                close(file);
+                platform::closeDescriptor(file);
                 return CD_ROM_READY;
             }
         }
@@ -528,16 +527,16 @@ static int FindGameDisc()
                 mciResult = mciSendStringA(command, result, 255, NULL);
             }
             g_archiveDriveLetter = static_cast<char>(cdDrives[drive] + 'A');
-            file = _open(get_video_file_name().c_str(), _O_BINARY);
+            file = platform::openDescriptor(get_video_file_name().c_str());
             if (file == -1)
                 continue;
             long position = _lseek(file, 0, SEEK_END);
             if (position != -1) {
                 position = _lseek(file, -100, SEEK_CUR);
                 if (position != -1)
-                    position = read(file, result, 100);
+                    position = platform::readDescriptor(file, result, 100);
             }
-            close(file);
+            platform::closeDescriptor(file);
             platform::Settings key = NULL;
             if (platform::openSettings(g_prefRegKey, &key)) {
                 gcRegCDRomPath[0] = static_cast<char>(cdDrives[drive] + 'A');
@@ -558,15 +557,15 @@ int SetupCDDrive()
 {
     int file;
     strcpy(gText, "DATA\\H3BITMAP.LOD");
-    file = _open(gText, _O_BINARY);
+    file = platform::openDescriptor(gText);
     if (file == -1) {
-        if (_chdir(gcRegAppPath) == -1)
+        if (!platform::changeFolder(gcRegAppPath))
             return CD_ROM_GAME_DIRECTORY_MISSING;
-        file = _open(gText, _O_BINARY);
+        file = platform::openDescriptor(gText);
         if (file == -1)
             return CD_ROM_DATA_FILES_MISSING;
     }
-    close(file);
+    platform::closeDescriptor(file);
 
 #if HOMM3_CHECK_GAME_DISC
     return FindGameDisc();
@@ -664,8 +663,8 @@ unsigned long get_available_disk_space()
     unsigned long totalNumberOfClusters = 0;
     unsigned long space = 0;
 
-    BOOL ok = GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,
-                                &numberOfFreeClusters, &totalNumberOfClusters);
+    bool ok = platform::diskSpace(&sectorsPerCluster, &bytesPerSector,
+                                  &numberOfFreeClusters, &totalNumberOfClusters);
     if (!ok)
         return 0;
     // Retail bug: the 32-bit product wraps once 4 GiB or more is free.

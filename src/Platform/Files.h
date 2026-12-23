@@ -59,6 +59,9 @@ std::vector<Entry> list(const char* gamePattern);
 // replay the replay's fixed day.
 std::time_t modified(std::time_t onDisk);
 
+// The host descriptor of a handle of Platform/OpenFile.h, or -1.
+int descriptor(void* file);
+
 // Wildcard match as the Windows file functions do it for these names.
 bool matches(const char* pattern, const char* name);
 

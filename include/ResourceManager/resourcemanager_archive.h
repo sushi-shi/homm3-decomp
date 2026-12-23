@@ -3,6 +3,7 @@
 #define HOMM3_RESOURCEMANAGER_ARCHIVE_H
 
 #include "platform.h"
+#include "Platform/OpenFile.h"
 
 struct SoundHeaderStruct {
     char filename[40];
@@ -18,8 +19,8 @@ extern SoundHeaderStruct* g_discSoundHeaders;
 extern int numSound;
 extern int numSoundCD;
 extern int g_discSoundEntryCount;
-extern HANDLE SoundFile;
-extern HANDLE SoundFileCD;
-extern HANDLE g_discSoundFile;
+extern platform::FileHandle SoundFile;
+extern platform::FileHandle SoundFileCD;
+extern platform::FileHandle g_discSoundFile;
 
 #endif

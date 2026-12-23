@@ -10,7 +10,6 @@
 // it. Selecting a language reloads the cached resources the pack holds and
 // points the text tables at the new rows. The numbers of the traits tables
 // stay the English ones.
-#include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +21,7 @@
 #include "platform.h"
 #include "Platform/File.h"
 #include "Platform/Settings.h"
+#include "Platform/Folder.h"
 
 #include "language.h"
 
@@ -211,14 +211,14 @@ void findPacks()
     g_languagesFolder = folder;
 
     std::vector<std::string> folders;
-    _finddata_t found;
-    long search = _findfirst((g_languagesFolder + "\\*").c_str(), &found);
+    platform::FoundFile found;
+    long search = platform::findFirst((g_languagesFolder + "\\*").c_str(), &found);
     if (search != -1) {
         do {
             if (strcmp(found.name, ".") != 0 && strcmp(found.name, "..") != 0)
                 folders.push_back(found.name);
-        } while (_findnext(search, &found) == 0);
-        _findclose(search);
+        } while (platform::findNext(search, &found));
+        platform::closeFind(search);
     }
 
     for (std::vector<std::string>::iterator i = folders.begin(); i != folders.end(); ++i) {

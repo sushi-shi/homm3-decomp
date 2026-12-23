@@ -7,9 +7,8 @@
 #include <SMACK.H>
 #include <bink.h>
 
-#include "Kernel.h"
-
 #include "../Audio.h"
+#include "../Files.h"
 #include "../Host.h"
 #include "../Movie.h"
 
@@ -108,7 +107,7 @@ std::unique_ptr<platform::movie::Movie> openMovie(const char* name, bool fileHan
 {
     if (!fileHandle)
         return nullptr;
-    int descriptor = shim::fileDescriptor(const_cast<char*>(name));
+    int descriptor = platform::files::descriptor(const_cast<char*>(name));
     if (descriptor < 0)
         return nullptr;
     return platform::movie::open(descriptor, format);

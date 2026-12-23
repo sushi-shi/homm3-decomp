@@ -2743,7 +2743,7 @@ void ShutDown(const char* cInExitMessage)
     DeleteSoundHeaders();
 
     if (gEventHandle) {
-        CloseHandle(gEventHandle);
+        platform::releaseInstance(gEventHandle);
         gEventHandle = NULL;
     }
     if (mapExtra) {

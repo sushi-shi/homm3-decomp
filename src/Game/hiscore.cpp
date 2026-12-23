@@ -1,11 +1,8 @@
 #include "text.h"
 
-#include <fcntl.h>
-#include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include "platform.h"
 
 #include "hiscore.h"
@@ -26,6 +23,7 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "Platform/OpenFile.h"
 
 const char* const HISCORE_FILENAME =
     "HiScore.dat";
@@ -414,10 +412,10 @@ int highScoreManager::Open(int newPriority)
             "%s%s",
             ".\\DATA\\",
             HISCORE_FILENAME);
-    int file = ::open(path, _O_BINARY);
+    int file = platform::openDescriptor(path);
     if (file != -1) {
-        ::read(file, m_highScores, sizeof(m_highScores));
-        ::close(file);
+        platform::readDescriptor(file, m_highScores, sizeof(m_highScores));
+        platform::closeDescriptor(file);
     }
     return 0;
 }
@@ -445,14 +443,13 @@ void WriteHighScores()
         "%s%s",
         ".\\DATA\\",
         HISCORE_FILENAME);
-    int file = ::open(cBuf, _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
-                     _S_IWRITE);
+    int file = platform::createDescriptor(cBuf);
     if (file == -1) {
         FileError(HISCORE_FILENAME);
     } else {
-        ::write(file, gpHighScoreManager->m_highScores,
-               sizeof(gpHighScoreManager->m_highScores));
-        ::close(file);
+        platform::writeDescriptor(file, gpHighScoreManager->m_highScores,
+            sizeof(gpHighScoreManager->m_highScores));
+        platform::closeDescriptor(file);
     }
 }
 
