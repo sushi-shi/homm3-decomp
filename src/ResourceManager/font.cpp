@@ -570,7 +570,7 @@ int font::LineWidth(const char* text) const
             idx++;
         }
 #if HOMM3_FIX_BUGS
-        if (str[idx] == '\n')
+        if (cells[idx].code == '\n')
             idx++;
 #endif
     }
