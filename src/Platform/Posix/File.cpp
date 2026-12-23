@@ -5,6 +5,7 @@
 #include "../Files.h"
 #include "../Host.h"
 #include "../Session.h"
+#include "../Window.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -407,6 +408,11 @@ FILE* platform::openFile(const char* path, const char* mode)
     if (text.find('+') != std::string::npos && files::inInstalledGame(found))
         return fopen(found.c_str(), text.find('b') != std::string::npos ? "rb" : "r");
     return fopen(found.c_str(), mode);
+}
+
+void platform::beforeLoading()
+{
+    window::presentStanding();
 }
 
 gzFile platform::openGzFile(const char* path, const char* mode)

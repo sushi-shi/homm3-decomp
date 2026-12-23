@@ -231,6 +231,7 @@ SDL_Renderer* g_renderer = nullptr;
 SDL_Texture* g_texture = nullptr;
 std::vector<std::uint16_t> g_screen(kWidth * kHeight);
 bool g_dirty = true;
+std::uint64_t g_changedAt = 0;
 bool g_minimized = false;
 bool g_sdlVideo = false;
 
@@ -519,7 +520,7 @@ ReplayAction hostAction(ReplayAction::Kind kind, int x = 0, int y = 0)
 // often costs more than the game. A replay does the same work at every
 // pump, so that even what the game reads from uninitialized memory
 // repeats.
-const std::uint64_t kEventInterval = 4000000;  // nanoseconds
+const std::uint64_t kEventInterval = 1000000;  // nanoseconds
 
 void hostEvents()
 {
@@ -795,6 +796,7 @@ bool minimized()
 void markDirty()
 {
     g_dirty = true;
+    g_changedAt = SDL_GetTicksNS();
 }
 
 // With a person at the controls the screen goes to the window at most
@@ -802,7 +804,7 @@ void markDirty()
 // the next idle pump after it, so that a game redrawing at every pump
 // does not redraw the window as often. A replay presents at every pump
 // with a change (see hostEvents).
-const std::uint64_t kPresentInterval = 8000000;  // nanoseconds
+const std::uint64_t kPresentInterval = 4000000;  // nanoseconds
 std::uint64_t g_lastPresent = 0;
 
 void present()
@@ -822,6 +824,14 @@ void present()
     SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr);
     SDL_RenderPresent(g_renderer);
     trace::event("shown %d", static_cast<int>(trace::now() - before));
+}
+
+const std::uint64_t kStanding = 4000000;  // nanoseconds
+
+void presentStanding()
+{
+    if (g_dirty && !g_replaying && SDL_GetTicksNS() - g_changedAt >= kStanding)
+        present();
 }
 
 namespace {

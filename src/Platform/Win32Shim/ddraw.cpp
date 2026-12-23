@@ -125,6 +125,8 @@ struct Surface final : IDirectDrawSurface {
     HRESULT Blt(LPRECT destination, IDirectDrawSurface* sourceSurface, LPRECT sourceRect,
                 DWORD flags, LPDDBLTFX effects) override
     {
+        if (primary)
+            platform::window::presentStanding();
         RECT to = destination ? *destination : RECT { 0, 0, width, height };
         if (flags & DDBLT_COLORFILL) {
             if (!effects) {

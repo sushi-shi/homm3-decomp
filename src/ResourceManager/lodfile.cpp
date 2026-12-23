@@ -66,6 +66,7 @@ FILE* LODFile::getDataPtr(const char* item_name)
 {
     if (!opened)
         return NULL;
+    platform::beforeLoading();
     Find(0, numEntries, item_name);
     if (matchindex >= 0) {
         fseek(fileptr, subindex[matchindex].offset, SEEK_SET);

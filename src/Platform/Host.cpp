@@ -327,6 +327,8 @@ bool nextDeadline(std::uint32_t& deadline)
 // Lets time pass for a main thread that nothing else can satisfy.
 void passTime(bool timed, std::uint32_t deadline)
 {
+    if (!g_unattended)
+        window::present();
     std::uint32_t taskDeadline;
     bool other = nextDeadline(taskDeadline);
     if (other && (!timed || static_cast<std::int32_t>(taskDeadline - deadline) < 0))
@@ -437,6 +439,7 @@ bool reported()
 
 std::uint32_t ticks()
 {
+    window::presentStanding();
     browserTurn();
     if (!g_virtual)
         return realTicks();
