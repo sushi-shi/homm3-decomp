@@ -302,6 +302,10 @@ bool isTownWindow(const heroWindow* window)
 // The map as it was last drawn, unless its colours or its hero moved on.
 void checkMap()
 {
+    // In solo mode the computer explores for the person's side, and the map
+    // follows with the next drawing.
+    if (gbGoSolo)
+        return;
     advManager* map = gpAdvManager;
     if (map->bHeroMoving || g_map.moving || g_map.animation < 0
         || g_map.colours != glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT]

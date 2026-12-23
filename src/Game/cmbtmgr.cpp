@@ -2839,6 +2839,11 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
         GameTime::DelayTil(next_frame_time);
     }
 
+#if HOMM3_FIX_DRAWING
+    // Retail bug: a target nearer than half a step has no frame, and the
+    // original draws the memory of a background that it never saved.
+    if (nframes > 0)
+#endif
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
@@ -2918,6 +2923,11 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
         GameTime::DelayTil(next_frame_time);
     }
 
+#if HOMM3_FIX_DRAWING
+    // Retail bug: a target nearer than half a step has no frame, and the
+    // original draws the memory of a background that it never saved.
+    if (nframes > 0)
+#endif
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
