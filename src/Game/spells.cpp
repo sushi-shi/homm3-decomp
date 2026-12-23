@@ -2822,6 +2822,8 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     toX = psBolt->m_destX - psBolt->m_pixelX;
     toY = psBolt->m_destY - psBolt->m_pixelY;
     psBolt->m_angle = atan2(static_cast<double>(toX), static_cast<double>(toY));
+    // Retail bug: integer division. The limits are hundredths of a radian
+    // and every caller's sum is below 200, so the average is always 0.
     wobble = (psBolt->m_angleDistortMin + psBolt->m_angleDistortMax) / 200;
     wobble = wobble * ((2.5 - psBolt->m_progress) / 2.0);
     psBolt->m_distortedAngle = wobble + psBolt->m_angle;

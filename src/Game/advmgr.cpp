@@ -8656,6 +8656,8 @@ void ComputeAdvNetControl()
         }
     }
 
+    // Retail bug: i advances before the first test, so the next player is
+    // skipped. The current player is tested last instead.
     i = (giCurPlayer + 1) % kNumPlayers;
     while (i != giCurPlayer) {
         i = (i + 1) % kNumPlayers;

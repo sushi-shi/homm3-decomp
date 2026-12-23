@@ -406,6 +406,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                 width += fs.abc[str[k]].abcC;
             pos = k;
             if (pos <= lineStart) {
+                // Retail bug: this is the width that did not fit. A centered
+                // or right-aligned piece of a cut word starts left of the box.
                 pos = okWidthIndex;
                 width = iOrigPixelWidth;
             }
