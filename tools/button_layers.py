@@ -1117,6 +1117,22 @@ def on_title(plates, names, shown, keys=NAMES):
     return result
 
 
+def same_ground(keys, read, *titles):
+    """Whether these titles agree wherever one of the buttons and strips that
+    `read` gives lies. They may differ elsewhere: the Czech one has its own
+    line of small print."""
+    first, *others = [title_of(title) for title in titles]
+    for key in keys:
+        if key in STRIPS:
+            (x, y), size = STRIPS[key], bitmap_of(read(key)).shape
+        else:
+            (x, y), size = BUTTONS[key][0], button_of(read(key))[1][0].shape
+        here = slice(y, y + size[0]), slice(x, x + size[1])
+        if any(not numpy.array_equal(first[here], other[here]) for other in others):
+            return False
+    return True
+
+
 def seams(english, shown, places):
     """[(button, its seam on the title the language shows, the allowed
     one)]: no button may stand out from the title more than the worst

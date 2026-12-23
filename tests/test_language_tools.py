@@ -408,6 +408,20 @@ class Buttons(unittest.TestCase):
                 self.assertLess(off[changed].mean(), 8, (name, state))
                 self.assertLess(numpy.percentile(off[changed], 99), 60, (name, state))
 
+    def test_a_title_may_differ_where_no_button_lies(self):
+        def reader(title):
+            height, width = title.shape[:2]
+            data = pictures.write_bitmap(width, height, title.astype(numpy.uint8).tobytes())
+            return lambda key: data if key == button_layers.TITLE else self.sets.read('en', key)
+
+        keys, (x, y) = [ManySets.KEY], button_layers.BUTTONS[ManySets.KEY][0]
+        print_line, under = self.title.copy(), self.title.copy()
+        print_line[-20:, :100] = 0
+        under[y + 10, x + 10] += 40
+        ours = reader(self.title)
+        self.assertTrue(button_layers.same_ground(keys, ours, ours, reader(print_line)))
+        self.assertFalse(button_layers.same_ground(keys, ours, ours, reader(under)))
+
     def test_what_is_left_of_another_title_is_found(self):
         good, place = self.sets.sprite(self.sets.drawn('one', self.title), self.title)
         clean = self.worst(good, place)

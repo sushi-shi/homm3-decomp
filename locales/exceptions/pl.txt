@@ -31,3 +31,6 @@ random_map\..*	same	left in English
 resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
 directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
 map\.error\..*	same	a damaged map, named for its author; the release has it in English
+
+# The release's own drawing.
+cssroe\.def	on	the release draws the griffin on the shield more coarsely than the English one; these are its own pixels

@@ -43,3 +43,8 @@ sptraits\.txt:62:29	braces	the release forgot the closing brace: the whole text 
 good witch, bad witch\.h3m:event\.3\.message	braces	two opening braces too many are the release's own slip; they change nothing on the screen
 tiny\.fnt:.*	glyph	the release's smallest font has a box for this letter; its texts in that font are numbers and names of keys
 mmenuqt\.def	seam	the release's own button on this title picture: its word reaches past the light around the skulls, and nothing shows by eye
+
+# The release's own buttons on its own title, shown as they are.
+(mmenu(ng|qt)|gt(singl|multi|campn|tutor|back)|css(cus|exit))\.def	around	the release's own button: faint dots around its letters and in their shadow
+mmenu(hs|cr)\.def	on	the release's own button: its highlighted icon is a little coarser than the English one
+mmenuqt\.def	beside	the release's own button: a few light pixels where its word leaves the skulls

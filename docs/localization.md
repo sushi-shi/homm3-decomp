@@ -192,8 +192,9 @@ packs and reads them from there the next time (`--plates` names another
 file). They are made from the releases and the installed game, in about ten
 minutes, and are no part of a pack or of this repository.
 
-A language whose release has Complete's title (Czech) shows that release's
-buttons as they are. Russian has a title of its own; its buttons stood in
+A release whose title is Complete's wherever a button lies gives its buttons
+as they are. That is the Czech one, whose title differs only in the small
+print. Russian has a title of its own; its buttons stood in
 faint boxes on it, and are put on that title in the same way. `--pictures all`
 takes a release's title and buttons as one set; the two are never mixed. As a
 proof, the English buttons of the Shadow of Death go through the same steps
@@ -212,8 +213,8 @@ too.
 `tools/validate_pack.py` looks at every pixel of these buttons that no letter
 covers. It holds it against the icon, its shadow and its light on the title
 that the pack shows, and fails on more than the worst English button has: the
-worst pixel beside the icon (136 of 255), the number of specks on it (40) and
-the difference of the title around it, bare or in the shadow (50). A mean
+worst pixel beside the icon (134 of 255), the number of specks on it (41) and
+the difference of the title around it, bare or in the shadow (58). A mean
 along the outline, the first check, had passed buttons with specks all around
 the letters; it is still made. The Czech buttons, Complete's own as well, go a little over the
 English ones and are in `locales/exceptions/cs.txt`.

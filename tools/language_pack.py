@@ -1276,10 +1276,10 @@ def write_coverage(folder, code, messages, coverage):
 
 def menu_pictures(english, sources, own_title, plates):
     """What chosen_pictures gives, for the buttons that hold a piece of the
-    title picture. A release made for Complete's title gives its buttons as
-    they are. The others' words are put on the title the language shows:
-    Complete's, or that of the release `own_title`. `plates` gives the icons
-    under them (button_plates.py)."""
+    title picture. A release whose title is Complete's under the buttons
+    gives them as they are. The others' words are put on the title the
+    language shows: Complete's, or that of the release `own_title`. `plates`
+    gives the icons under them (button_plates.py)."""
     placed, left, notes = {}, [], []
     moved = {}
     ours = lambda key: read_member(english, key)
@@ -1293,7 +1293,8 @@ def menu_pictures(english, sources, own_title, plates):
         source = whole[0]
         if source is not sources[0]:
             notes.append('%s from %s' % (' '.join(keys), source.label))
-        if not own_title and ours(button_layers.TITLE) == source.read(button_layers.TITLE):
+        shown = own_title.read if own_title else ours
+        if button_layers.same_ground(keys, source.read, ours, source.read, shown):
             placed.update((key, (source.read(key), None)) for key in keys)
         else:
             moved.setdefault(source, []).extend(keys)

@@ -659,11 +659,11 @@ def validate(folder, english_folder, english_members, menu_buttons):
                     break
     smaller = {key[8:].decode(): value.decode()
                for key, value in settings.items() if key.startswith(b'smaller.')}
-    fonts.update((name, member(name)) for name in smaller.values())
-    for name, lower in smaller.items():
+    fonts.update((font, member(font)) for font in smaller.values())
+    for font, lower in smaller.items():
         # The game goes on to a lower font only.
-        if fonts[lower][5] >= fonts[name][5]:
-            errors.append('pack.ini: %s is not lower than %s' % (lower, name))
+        if fonts[lower][5] >= fonts[font][5]:
+            errors.append('pack.ini: %s is not lower than %s' % (lower, font))
     if characters.pairs is None:
         for font, letters, code in undrawn_letters(shown, coverage, lod, fonts,
                                                    int(settings[b'codepage'])):
