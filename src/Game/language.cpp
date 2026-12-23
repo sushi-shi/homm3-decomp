@@ -25,6 +25,7 @@
 #include "Platform/File.h"
 #include "Platform/Settings.h"
 #include "Platform/Folder.h"
+#include "Platform/Keyboard.h"
 #include "Platform/Report.h"
 
 #include "language.h"
@@ -335,6 +336,11 @@ bool readCharacters(TLanguagePack& pack)
     return pack.characters != NULL;
 }
 
+int codeOf(unsigned character)
+{
+    return CharacterSet::selected()->fromUnicode(character);
+}
+
 bool selectPack(int index)
 {
     if (index > 0 && !readCharacters(g_packs[index - 1]))
@@ -347,6 +353,10 @@ bool selectPack(int index)
         return false;
     g_current = index;
     CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
+#ifndef _WIN32
+    platform::useDoubleBytePage(CharacterSet::selected() ? CodePage() : 0,
+                                CharacterSet::selected() ? codeOf : NULL);
+#endif
     if (index > 0) {
         readMessages(g_packs[index - 1]);
         SelectMessages(g_packs[index - 1].messages);
