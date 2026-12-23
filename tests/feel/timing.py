@@ -336,8 +336,8 @@ def verdict(name, original, port):
     difference = port["median"] - original["median"]
     allowed = max(LEAST, original["p95"] - original["median"], original["median"] - original["p5"])
     if "still picture" in name:
-        # The game waits for the end of a sound that starts anywhere between
-        # two pictures of the hourglass.
+        # The game waits for the end of a sound; how many pictures of the
+        # hourglass it draws before depends on how soon the players finish.
         allowed = max(allowed, HOURGLASS)
     if "interval" in name:
         allowed = LEAST

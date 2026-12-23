@@ -895,11 +895,58 @@ sounds by more than the port's block does. A difference is tolerated up
 to the spread of the original's own values around their median, which its
 players met all the time, but at least 10 ms, one frame of a 100 Hz
 screen; a delay shorter than the original's is no fault, a shorter
-animation step is. The still picture in the others' turn is allowed one
-frame of the hourglass, 50 ms: the game waits there for the day's sound to end,
-which took as long in both.
+animation step is. The still picture in the others' turn is allowed one frame of the
+hourglass, 50 ms.
 
-@TIMING@
+| Measure, ms | Original: median (5 to 95%) | Port | Difference | Port, not recording |
+| --- | --- | --- | --- | --- |
+| footsteps' end to the last step's picture | -0.0 (-0.0 to -0.0) | 6.4 (4.0 to 6.6) | 6.5 | 7.3 |
+| game's clock, ms lost per minute | 0.0 (-0.0 to 0.2) | -1.6 (-2.1 to -0.9) | -1.6 | 0.1 |
+| key C, spell book to picture | 74.5 (66.7 to 82.8) | 79.0 (68.9 to 85.2) | 4.5 | 74.7 |
+| key O, options to picture | 74.0 (70.8 to 415.6) | 77.9 (69.4 to 83.3) | 3.8 | 76.3 |
+| map button, press to picture | 1.6 (1.1 to 9.7) | 7.8 (5.7 to 10.9) | 6.2 | 6.5 |
+| map button, press to sound started | 0.4 (0.3 to 8.6) | 1.9 (1.5 to 3.7) | 1.5 | 1.8 |
+| map button, release to picture | 0.6 (0.5 to 10.4) | 10.8 (8.3 to 13.2) | 10.1, **differs** | 10.9 |
+| menu button, press to picture | 1.7 (1.4 to 6.3) | 7.6 (5.2 to 10.8) | 5.9 | 8.1 |
+| menu button, press to sound heard | 137.7 (94.3 to 187.6) | 6.8 (3.0 to 13.1) | -130.9, sooner | 8.6 |
+| menu button, press to sound started | 0.5 (0.4 to 2.5) | 2.1 (1.5 to 4.3) | 1.6 | 2.6 |
+| menu button, release to picture | 0.7 (0.5 to 4.0) | 7.8 (5.3 to 10.9) | 7.1 | 8.3 |
+| others' turn, longest still picture | 3356.3 (3338.9 to 3389.4) | 3433.8 (3431.9 to 3438.1) | 77.6, **differs** | 3403.8 |
+| picture interval, fighting | 67.0 (58.0 to 100.1) | 67.0 (57.9 to 100.4) | 0.0 | 67.0 |
+| picture interval, scrolling | 56.4 (3.5 to 70.1) | 60.6 (7.6 to 71.0) | 4.1 | 61.0 |
+| picture interval, walking | 47.0 (3.6 to 74.6) | 47.4 (5.0 to 154.0) | 0.4 | 48.3 |
+| pointer in a town to picture | 16.2 (0.8 to 31.0) | 22.8 (8.4 to 37.1) | 6.6 | 22.2 |
+| pointer in the menu to picture | 13.9 (1.4 to 27.7) | 23.3 (6.7 to 39.5) | 9.4 | 26.0 |
+| pointer on the map to picture | 17.3 (1.2 to 32.7) | 22.9 (9.8 to 34.6) | 5.6 | 23.0 |
+| right-click popup to picture | 1.2 (0.8 to 14.0) | 6.6 (3.6 to 174.3) | 5.5 | 5.7 |
+| sound started to heard | 140.1 (93.8 to 185.0) | 4.6 (1.2 to 11.1) | -135.5, sooner | 6.7 |
+| sound to its picture, fighting | -0.0 (-1.2 to 1.2) | 3.1 (1.9 to 5.9) | 3.2 | 4.7 |
+| sound to its picture, walking | 1.2 (1.1 to 1.8) | -0.1 (-0.6 to 9.9) | -1.3 | 8.8 |
+| spell book's page turn, start to end | 603.6 (603.2 to 606.8) | 602.3 (602.2 to 602.4) | -1.3 | 605.3 |
+| town button, press to picture | 2.0 (1.7 to 6.0) | 9.5 (6.6 to 10.2) | 7.6 | 6.3 |
+| town button, press to sound started | 1.1 (0.5 to 4.9) | 2.9 (1.2 to 4.1) | 1.8 | 1.1 |
+| town button, release to picture | 1.7 (0.4 to 14.5) | 8.1 (6.2 to 32.9) | 6.4 | 6.2 |
+| town opens to picture | 29.8 (7.0 to 197.5) | 32.4 (9.6 to 50.3) | 2.6 | 28.3 |
+| walk's sound, start to end | 454.4 (453.3 to 467.1) | 462.0 (458.2 to 471.5) | 7.5 | 476.0 |
+
+(2026-12-23, three rounds of both games in turn on a machine of 24 threads
+that other work kept at a load of 18 to 46; music off, the settings of
+[games.py](../tests/feel/games.py): Combat Speed 0, Walk Speed 2, Window
+Scroll Speed 1.)
+
+Two rows differ, and a third without a recording: the pointer in the menu,
+12.1 ms later. The release of a map button was 10.1 ms later than in the original
+here, 8.1 and 8.7 ms in two sets of rounds before; the port draws with the
+processor there and shows a picture at most every 4 ms. In the others' turn the
+port's players finish sooner: its last hourglass came 243 ms after the day's sound
+began, the original's 296 ms, and then both wait for that sound. The map was back
+3718 ms after the end of the turn, the original's after 3661 ms, whose
+sound itself took 3633 to 3674 ms from one round to the next.
+
+One recorded session of the port among 39 left the script between the walk and
+the spell book, before the harness kept the logs of such sessions. Thirty more
+did not show it again, and its cause is not known. `timing` now names such a session,
+keeps its log and repeats it.
 
 **Stalls.** `HOMM3_FEEL_STALLS` makes the game stand still for 50, 200,
 1000 and 5000 ms at random moments. Every delay must return to what it was:
