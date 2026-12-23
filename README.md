@@ -24,7 +24,7 @@ game files.
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools, generated from this branch |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
 | [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and ports to other systems |
-| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The Simplified Chinese Shadow of Death 3.1 from July 2000 |
+| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The Simplified Chinese Shadow of Death 3.1 from July 2000. Finished. |
 | [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | Loki's Linux map editor |
 
 The first four are merged in that order, so a fix made here reaches the

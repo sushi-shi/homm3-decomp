@@ -11,8 +11,7 @@ edges. Engine and New World each have planned ERA, HotA and HD variants.
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
-   +--mirror--> SoD
-   +--report--> Loki
+   +--report--> SoD, Loki
 ```
 
 Start a reconstruction, matching tool or export fix on `decomp-complete-4.0`.
@@ -31,7 +30,7 @@ affected behavior.
 2. Publish the change on its owning branch. For decomp work, run `export`,
    `merge engine`, then `merge new-world`. For a published engine edit, run
    `merge new-world`. Each step needs its upstream pushed before `--push`.
-3. SoD depends only on decomp. Report Loki and planned branches without
+3. Chinese SoD is finished. Report it, Loki and planned branches without
    acting on them.
 4. Finish with `homm3 ripple status --fetch`. It exits 0 when all branches
    are level.
@@ -72,52 +71,16 @@ New World's implementations in `build/ripple/merge-new-world`. Never replace
 a whole branch with the exported tree. Commit the resolution in that
 checkout and repeat the same command for the checks and push.
 
-## SoD (mirror)
-
-```sh
-homm3 ripple mirror decomp-sod-chs-3.1          # the worklist
-homm3 ripple mirror decomp-sod-chs-3.1 --apply  # cherry-pick the whole commits
-```
-
-`--apply` checks the local SoD branch out in `build/ripple/mirror-sod`
-(it must not be checked out anywhere else) and adds each commit's
-`(from Complete <hash>)` line. Where it stops, act in that checkout, then
-run `--apply` again:
-
-- **conflict:** keep SoD's version-specific hunks and take the shared
-  change, reviewed against `docs/versions/sod-3.1-chs.md`; a newly verified
-  difference goes into the version notes in the same commit. `git
-  cherry-pick --continue` (the message already has its from line).
-- **partial pick:** `git show <hash>`; confirm the shared files stand alone
-  without the excluded ones, then run the two printed commands.
-- **empty pick:** SoD has the change already; `git commit --allow-empty
-  --no-edit` records it as carried.
-- **merge with its own changes:** carry the resolution by hand.
-
-Then the gate, which only a SoD worktree can run (`homm3 worktree new PATH
--b lane/sod-ripple --from decomp-sod-chs-3.1`): `homm3 odbuild score UNIT
-...` for every unit the carried commits touch (a header: every unit that
-includes it) against `config/od_baseline.tsv`. No function may drop. When
-one does, leave the hunk that drops it out of the SoD commit, say so in the
-commit message, and report the function, its scores and the hunk. Only
-after the gate does the coordinator push SoD, with a plain fast-forward
-`git push`; `homm3 ripple` never pushes it.
-
 ## Never
 
 - Edit or commit to `source-complete-4.0` by hand.
 - Force-push `decomp-complete-4.0`, `source-complete-4.0`, `engine-complete-4.0`,
-  `new-world` or `decomp-sod-chs-3.1`, or push one around `homm3 ripple` before its check
-  has run.
-- Carry into SoD what the mirror's rules exclude: editor applications and
-  inventories, the Rust programs, Complete's README and score ledgers
-  (`config/match_baseline.tsv`, `config/link_state.tsv`).
-- Act on Loki or on a planned branch.
+  or `new-world`, or push one around `homm3 ripple` before its check has run.
+- Act on Chinese SoD, on Loki or on a planned branch.
 
 ## Report
 
 Per edge: what moved and from which commit to which (`old..new`, pushed or
 local), the checks that ran and their result, and what is still behind and
-why (a conflict waiting in `build/ripple/...`, a partial pick, a failed
-check, a SoD function that drops and the hunk left out). End with the last
+why (a conflict waiting in `build/ripple/...` or a failed check). End with the last
 `homm3 ripple status` output.
