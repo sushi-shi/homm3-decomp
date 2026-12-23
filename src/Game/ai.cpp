@@ -14,6 +14,7 @@
 #include "advmgr.h"
 #include "hero.h"
 #include "misc.h"
+#include "original_sort.h"
 #include "prefs.h"
 #include "sample.h"
 #include "soundmgr.h"
@@ -536,7 +537,7 @@ void combatManager::find_move_order(army_array* result)
             }
         }
     }
-    std::sort(list.begin(), list.end(), func_moves_before());
+    originalSort(list.begin(), list.end(), func_moves_before());
     wantSide = currArmyGroup;
     for (i = 0; i < list.size(); i++) {
         if (list[i]->group != wantSide) {

@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "exceptions.h"
+#include "original_sort.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
 #include "Editor/FormattedString.h"
@@ -390,7 +391,7 @@ TRandomGeneratorAlignmentDlg::TRandomGeneratorAlignmentDlg(const TGameMap* pOldM
     }
     TTilePoint loc = _getNewMap().getLayer(_m_bSecondLayer).getObjectLoc(objID)
                      - _m_pNewGenerator->getTriggerLoc();
-    std::sort(_m_aTownRef.begin(), _m_aTownRef.end(), TTownDistanceLess(_m_pNewMap, loc, _m_bSecondLayer));
+    originalSort(_m_aTownRef.begin(), _m_aTownRef.end(), TTownDistanceLess(_m_pNewMap, loc, _m_bSecondLayer));
 }
 
 // Follow a town type check; clearing the last checked type checks the next

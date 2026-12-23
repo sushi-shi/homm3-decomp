@@ -25,6 +25,7 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "objnames.h"
+#include "original_sort.h"
 #include "philai.h"
 #include "recruit.h"
 #include "remote.h"
@@ -277,8 +278,8 @@ void type_AI_player::calculate_demand()
         creatures[creature.type].value = creatures[creature.type].amount
             * akCreatureTypeTraits[creature.type].AI_value;
 
-    std::sort(creatures.begin(), creatures.end(),
-              std::greater<type_creature_value>());
+    originalSort(creatures.begin(), creatures.end(),
+                 std::greater<type_creature_value>());
     for (i32 valuableCreature = 0;
          valuableCreature < 3 && valuableCreature < creatures.size();
          valuableCreature++) {

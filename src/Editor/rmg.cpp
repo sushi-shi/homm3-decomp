@@ -6190,8 +6190,11 @@ type_object* type_random_map_generator::make_monster(i32 value, type_map_zone* z
     aiValue = akCreatureTypeTraits[creature].AI_value;
     count = (value + aiValue / 2) / aiValue;
     variation = count / 4 + 1;
-    if (variation > 1)
-        count = count + rand() % variation - rand() % variation;
+    if (variation > 1) {
+        // Separate statements fix the order of the draws.
+        count += rand() % variation;
+        count -= rand() % variation;
+    }
     return new type_monster(properties, count, RMG_GUARD_DISPOSITION, getNextObjectId());
 }
 

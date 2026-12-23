@@ -994,8 +994,10 @@ void hero::initialize(THeroID index)
     if (akHeroTraits[index].m_startingSpell != eSpellNone)
         AddSpell(akHeroTraits[index].m_startingSpell);
 
-    aggression = akHeroClassTraits[hero_class].m_aggression * Random(75, 100)
-                 / Random(100, 125);
+    // Two statements fix the order of the draws and round the product to float
+    // before the second one, as the original does.
+    float lowered = akHeroClassTraits[hero_class].m_aggression * Random(75, 100);
+    aggression = lowered / Random(100, 125);
 
     equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)

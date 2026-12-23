@@ -48,6 +48,7 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "newgame.h"
+#include "original_sort.h"
 #include "playercount.h"
 #include "progress_bar.h"
 #include "rmg_request.h"
@@ -4279,28 +4280,28 @@ void TSingleSelectionWindow::SortMaps(i32 how, bool sendSortMsg,
     currentMap = 0;
     switch (how) {
     case SORT_MAPS_BY_NAME:
-        std::sort(src.begin(), src.end(),
-                  f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
+        originalSort(src.begin(), src.end(),
+                     f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
         break;
     case SORT_MAPS_BY_PLAYERS:
-        std::sort(src.begin(), src.end(),
-                  f_number_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_number_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VERSION:
-        std::sort(src.begin(), src.end(),
-                  f_version_compare(sortDirection, saveGameMode || loadGameMode));
+        originalSort(src.begin(), src.end(),
+                     f_version_compare(sortDirection, saveGameMode || loadGameMode));
         break;
     case SORT_MAPS_BY_SIZE:
-        std::sort(src.begin(), src.end(),
-                  f_size_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_size_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VICTORY:
-        std::sort(src.begin(), src.end(),
-                  f_victory_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_victory_compare(sortDirection));
         break;
     case SORT_MAPS_BY_LOSS:
-        std::sort(src.begin(), src.end(),
-                  f_loss_compare(sortDirection));
+        originalSort(src.begin(), src.end(),
+                     f_loss_compare(sortDirection));
         break;
     }
     SelectionHeaders.clear();
