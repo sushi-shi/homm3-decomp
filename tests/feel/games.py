@@ -79,7 +79,9 @@ def quiet_environment(display):
     environment = {name: value for name, value in os.environ.items()
                    if not name.startswith(("HOMM3_", "WAYLAND", "PIPEWIRE", "PULSE", "DBUS"))}
     environment.update(DISPLAY=display, SDL_AUDIODRIVER="dummy", SDL_VIDEODRIVER="x11",
-                       PULSE_SERVER="unix:/nonexistent", PIPEWIRE_REMOTE="nonexistent", TZ="UTC")
+                       PULSE_SERVER="unix:/nonexistent", PIPEWIRE_REMOTE="nonexistent", TZ="UTC",
+                       # No graphics card draws on the virtual display.
+                       SDL_RENDER_DRIVER="software")
     return environment
 
 
