@@ -29,7 +29,7 @@ bool InitializePlayerTraitsTable()
     if (!pTextResource.get())
         throw TRuntimeError();
     assert(pTextResource->GetNumberOfStrings() >= kNumPlayers);
-    for (int i = 0; i < kNumPlayers; i++) {
+    for (i32 i = 0; i < kNumPlayers; i++) {
         aColorNames[i] = TAutoArrayPtr<char>(new char[strlen(pTextResource->GetText(i)) + 1]);
         if (!aColorNames[i].get())
             throw TAllocationFailure();

@@ -101,34 +101,34 @@ std::auto_ptr<TQuest> TQuest::clone() const
     return cloner.clone(*this);
 }
 
-TQuestAchieveExperienceLevel::TQuestAchieveExperienceLevel(int level) : _m_level(level)
+TQuestAchieveExperienceLevel::TQuestAchieveExperienceLevel(i32 level) : _m_level(level)
 {
 }
 
-TQuestAchievePrimarySkillLevel::TQuestAchievePrimarySkillLevel(const TArray<int, kNumPrimarySkills>& aLevel)
+TQuestAchievePrimarySkillLevel::TQuestAchievePrimarySkillLevel(const TArray<i32, kNumPrimarySkills>& aLevel)
     : _m_aLevel(aLevel)
 {
 }
 
-int TQuestAchievePrimarySkillLevel::getLevel(TPrimarySkill primarySkill) const
+i32 TQuestAchievePrimarySkillLevel::getLevel(TPrimarySkill primarySkill) const
 {
     return _m_aLevel[primarySkill];
 }
 
-TQuestDefeatHero::TQuestDefeatHero(unsigned int heroLinkID) : _m_heroLinkID(heroLinkID)
+TQuestDefeatHero::TQuestDefeatHero(u32 heroLinkID) : _m_heroLinkID(heroLinkID)
 {
 }
 
-unsigned int TQuestDefeatHero::getLinkID() const
+u32 TQuestDefeatHero::getLinkID() const
 {
     return getHeroLinkID();
 }
 
-TQuestDefeatMonster::TQuestDefeatMonster(unsigned int monsterLinkID) : _m_monsterLinkID(monsterLinkID)
+TQuestDefeatMonster::TQuestDefeatMonster(u32 monsterLinkID) : _m_monsterLinkID(monsterLinkID)
 {
 }
 
-unsigned int TQuestDefeatMonster::getLinkID() const
+u32 TQuestDefeatMonster::getLinkID() const
 {
     return getMonsterLinkID();
 }
@@ -141,17 +141,17 @@ TQuestBringCreatures::TQuestBringCreatures(const TCreatures& creatures) : _m_cre
 {
 }
 
-TQuestBringResources::TQuestBringResources(const TArray<unsigned int, kNumGameResourceTypes>& aQuantity)
+TQuestBringResources::TQuestBringResources(const TArray<u32, kNumGameResourceTypes>& aQuantity)
     : _m_aQuantity(aQuantity)
 {
 }
 
-unsigned int TQuestBringResources::getQuantity(TGameResourceType type) const
+u32 TQuestBringResources::getQuantity(TGameResourceType type) const
 {
     return _m_aQuantity[type];
 }
 
-TQuestBeASpecificHero::TQuestBeASpecificHero(int heroID) : _m_heroID(heroID)
+TQuestBeASpecificHero::TQuestBeASpecificHero(i32 heroID) : _m_heroID(heroID)
 {
 }
 

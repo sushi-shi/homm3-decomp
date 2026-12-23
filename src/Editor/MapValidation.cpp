@@ -66,8 +66,8 @@ CString TMapValidationFunc::operator()()
     else if (_m_map.getNumTownsOnMap() == 0)
         _addNote(kThereAreNoTownsOnMapStr);
 
-    unsigned int numAvailableHeroes = (~_m_map.getDisabledHeroes()).count();
-    unsigned int numHeroesNeeded = _m_map.getNumTownsOnMap()
+    u32 numAvailableHeroes = (~_m_map.getDisabledHeroes()).count();
+    u32 numHeroesNeeded = _m_map.getNumTownsOnMap()
                                    + _m_map.getNumPlayableSlots() * TGameMap::s_kHeroesPerPlayableSlot;
     if (numAvailableHeroes < numHeroesNeeded)
         _addNote(TFormattedString(kTooFewAvailableHeroesFmtStr, numAvailableHeroes, numHeroesNeeded));
@@ -86,8 +86,8 @@ CString TMapValidationFunc::operator()()
     _checkForUnreachableObjects();
 
     TPlayerMask ownersMask;
-    unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
-    unsigned int i;
+    u32 numLayers = _m_map.isTwoLayer() ? 2 : 1;
+    u32 i;
     for (i = 0; i < numLayers; ++i) {
         const TGameMap::TLayer& layer = _m_map.getLayer(i);
         for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
@@ -96,7 +96,7 @@ CString TMapValidationFunc::operator()()
                 ownersMask[pFlaggable->getOwner()] = true;
         }
     }
-    for (unsigned int player = 0; player < kNumPlayers; ++player) {
+    for (u32 player = 0; player < kNumPlayers; ++player) {
         if (ownersMask[player] && !_m_map.isPlayerPresent(TPlayer(player))) {
             CString note;
             note.Format(kPlayerOwnsObjectsButNotPresentFmtStr, akPlayerTraits[player].m_pName);
@@ -112,9 +112,9 @@ CString TMapValidationFunc::operator()()
                 TTilePoint loc = layer.getObjectLoc(*iter) - pTown->getTriggerLoc();
                 // The row is checked against the map's width too; the
                 // editor's maps are square, so it comes out the same.
-                unsigned int shoreY = loc.y() + 2;
-                unsigned int shoreLeftX = loc.x() - 1;
-                unsigned int shoreRightX = loc.x() + 1;
+                u32 shoreY = loc.y() + 2;
+                u32 shoreLeftX = loc.x() - 1;
+                u32 shoreRightX = loc.x() + 1;
                 if (shoreY >= _m_map.getWidth()
                     || ((shoreLeftX >= _m_map.getWidth()
                          || layer.getCell(shoreLeftX, shoreY).getTerrainType() != eTerrainWater)
@@ -130,16 +130,16 @@ CString TMapValidationFunc::operator()()
         }
     }
 
-    TArray<unsigned int, 2> aNumGates(0);
-    TArray<unsigned int, kNumMonolithTypes> aNumMonoliths(0);
-    TArray<unsigned int, kNumOneWayMonolithTypes> aNumEntrances(0);
-    TArray<unsigned int, kNumOneWayMonolithTypes> aNumExits(0);
-    unsigned int numWhirlpools = 0;
-    TArray<unsigned int, kNumKeymasterTentTypes> aNumKeymasterTents(0);
-    TArray<unsigned int, kNumKeymasterTentTypes> aNumBorderGuards(0);
-    TArray<unsigned int, kNumKeymasterTentTypes> aNumBorderGates(0);
-    unsigned int numHutsOfMagi = 0;
-    unsigned int numEyesOfMagi = 0;
+    TArray<u32, 2> aNumGates(0);
+    TArray<u32, kNumMonolithTypes> aNumMonoliths(0);
+    TArray<u32, kNumOneWayMonolithTypes> aNumEntrances(0);
+    TArray<u32, kNumOneWayMonolithTypes> aNumExits(0);
+    u32 numWhirlpools = 0;
+    TArray<u32, kNumKeymasterTentTypes> aNumKeymasterTents(0);
+    TArray<u32, kNumKeymasterTentTypes> aNumBorderGuards(0);
+    TArray<u32, kNumKeymasterTentTypes> aNumBorderGates(0);
+    u32 numHutsOfMagi = 0;
+    u32 numEyesOfMagi = 0;
     for (i = 0; i < numLayers; ++i) {
         const TGameMap::TLayer& layer = _m_map.getLayer(i);
         for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
@@ -183,7 +183,7 @@ CString TMapValidationFunc::operator()()
             }
         }
     }
-    unsigned int type;
+    u32 type;
     for (type = 0; type < kNumMonolithTypes; ++type) {
         if (aNumMonoliths[type] == 1) {
             CString note;
@@ -234,7 +234,7 @@ CString TMapValidationFunc::operator()()
         _addNote(kEyeOfTheMagiButNoHutStr);
 
     bitset<kNumArtifacts> availableArtifacts = ~_m_map.getDisabledArtifacts();
-    for (int artifact = 0; artifact < kNumArtifacts; ++artifact)
+    for (i32 artifact = 0; artifact < kNumArtifacts; ++artifact)
         if (akArtifactTraits[artifact].m_disabled || akArtifactTraits[artifact].m_class & ArtifactClassSpecial)
             availableArtifacts.set(artifact, false);
     for (i = 0; i < numLayers; ++i) {
@@ -342,7 +342,7 @@ CString TMapValidationFunc::_createHeroStr(const TBasicHero& hero, const TTilePo
 }
 
 // A team's name, numbered from 1.
-CString TMapValidationFunc::_createTeamStr(unsigned int teamNum)
+CString TMapValidationFunc::_createTeamStr(u32 teamNum)
 {
     assert(teamNum < TTeamInfo::s_kMaxTeams);
     CString result;
@@ -368,8 +368,8 @@ bool TMapValidationFunc::_isArtifactOnMap(TArtifact whichArtifact, const TSeersH
     assert(whichArtifact == eArtifactHolyGrail || (akArtifactTraits[whichArtifact].m_class & ArtifactClassSpecial) == 0);
     if (whichArtifact == eArtifactHolyGrail && (_m_map.isGrailOnMap() || _m_map.getNumObelisksOnMap() > 0))
         return true;
-    unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
-    for (unsigned int i = 0; i < numLayers; ++i) {
+    u32 numLayers = _m_map.isTwoLayer() ? 2 : 1;
+    for (u32 i = 0; i < numLayers; ++i) {
         const TGameMap::TLayer& layer = _m_map.getLayer(i);
         for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
             const TGameObject* pObject = layer.getPObject(*iter);
@@ -415,8 +415,8 @@ bool TMapValidationFunc::_playerMayBeHuman(TPlayer whichPlayer) const
     assert(_m_map.isPlayerPresent(whichPlayer));
     const TTeamInfo& teamInfo = _m_map.getTeamInfo();
     if (teamInfo.getBHasTeams()) {
-        unsigned int team = teamInfo.getPlayerTeam(whichPlayer);
-        for (unsigned int player = 0; player < kNumPlayers; ++player)
+        u32 team = teamInfo.getPlayerTeam(whichPlayer);
+        for (u32 player = 0; player < kNumPlayers; ++player)
             if (_m_map.isPlayerPresent(TPlayer(player)) && teamInfo.getPlayerTeam(TPlayer(player)) == team
                 && _m_map.getPlayers()[player].getBHumanPlayable())
                 return true;
@@ -445,23 +445,23 @@ void TMapValidationFunc::_checkForUnreachableObjects()
     // The first five directions approach from the east through the south
     // to the west; objects approachable from any direction also try the three northern
     // neighbours.
-    static const int akDirOrder[] = {
+    static const i32 akDirOrder[] = {
         TILE_DIR_EAST, TILE_DIR_SOUTHEAST, TILE_DIR_SOUTH, TILE_DIR_SOUTHWEST,
         TILE_DIR_WEST, TILE_DIR_NORTHWEST, TILE_DIR_NORTH, TILE_DIR_NORTHEAST
     };
 
-    unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
-    for (unsigned int i = 0; i < numLayers; ++i) {
+    u32 numLayers = _m_map.isTwoLayer() ? 2 : 1;
+    for (u32 i = 0; i < numLayers; ++i) {
         const TGameMap::TLayer& layer = _m_map.getLayer(i);
         for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
             const TGameObject& obj = layer.getObject(*iter);
             if (!obj.hasTrigger() || obj.getType() == EYE_OF_MAGI)
                 continue;
             TTilePoint objMapLoc = layer.getObjectLoc(*iter);
-            unsigned int numDirs = akAdvObjectTypeTraits[obj.getType()].m_approachFromAnyDirection ? kNumDirs : 5;
+            u32 numDirs = akAdvObjectTypeTraits[obj.getType()].m_approachFromAnyDirection ? kNumDirs : 5;
             bool bReachable = false;
-            for (unsigned int objY = 0; objY < obj.getHeight(); ++objY) {
-                for (unsigned int objX = 0; objX < obj.getWidth(); ++objX) {
+            for (u32 objY = 0; objY < obj.getHeight(); ++objY) {
+                for (u32 objX = 0; objX < obj.getWidth(); ++objX) {
                     if (!obj.getBCellTrigger(objX, objY))
                         continue;
                     TTilePoint triggerMapLoc = objMapLoc - TTilePoint(objX, objY);
@@ -471,28 +471,28 @@ void TMapValidationFunc::_checkForUnreachableObjects()
                     bool abAdjDir[kNumDirs];
                     computeAdjacentDirs(_m_map.getWidth(), _m_map.getWidth(), triggerMapLoc.x(), triggerMapLoc.y(),
                                         abAdjDir);
-                    for (unsigned int k = 0; k < numDirs; ++k) {
-                        int dir = akDirOrder[k];
+                    for (u32 k = 0; k < numDirs; ++k) {
+                        i32 dir = akDirOrder[k];
                         if (!abAdjDir[dir])
                             continue;
-                        TTilePoint adjMapLoc = TPoint<int>(triggerMapLoc) + akAdjOffset[dir];
+                        TTilePoint adjMapLoc = TPoint<i32>(triggerMapLoc) + akAdjOffset[dir];
                         TTerrainType adjTerrainType = layer.getCell(adjMapLoc).getTerrainType();
                         if (adjTerrainType == eTerrainRock || (adjTerrainType == eTerrainWater) != bTriggerOnWater)
                             continue;
-                        unsigned int numAdjObjs = layer.getNumObjectIDsAtCell(adjMapLoc.x(), adjMapLoc.y());
-                        unsigned int j;
+                        u32 numAdjObjs = layer.getNumObjectIDsAtCell(adjMapLoc.x(), adjMapLoc.y());
+                        u32 j;
                         for (j = 0; j < numAdjObjs; ++j) {
-                            unsigned int adjObjID = layer.getObjectIDAtCell(adjMapLoc.x(), adjMapLoc.y(), j);
+                            u32 adjObjID = layer.getObjectIDAtCell(adjMapLoc.x(), adjMapLoc.y(), j);
                             const TGameObject& adjObj = layer.getObject(adjObjID);
                             if (akAdvObjectTypeTraits[adjObj.getType()].m_clearedOnVisit)
                                 continue;
                             TTilePoint adjObjLoc = layer.getObjectLoc(adjObjID);
-                            unsigned int adjObjX = adjObjLoc.x() - adjMapLoc.x();
-                            unsigned int adjObjY = adjObjLoc.y() - adjMapLoc.y();
+                            u32 adjObjX = adjObjLoc.x() - adjMapLoc.x();
+                            u32 adjObjY = adjObjLoc.y() - adjMapLoc.y();
                             assert(adjObj.getBCellPlaced(adjObjX, adjObjY));
                             if (adjObj.getBCellTrigger(adjObjX, adjObjY)) {
                                 assert(!adjObj.getBCellPassable(adjObjX, adjObjY));
-                                int adjObjType = adjObj.getType();
+                                i32 adjObjType = adjObj.getType();
                                 if (akAdvObjectTypeTraits[adjObjType].m_stopOnTrigger
                                     || (!akAdvObjectTypeTraits[adjObjType].m_approachFromAnyDirection
                                         && (dir == TILE_DIR_SOUTHEAST || dir == TILE_DIR_SOUTH
@@ -526,8 +526,8 @@ void TMapValidationFunc::_checkForUnreachableObjects()
 void TMapValidationFunc::visit(const TVCAquireArtifact& vc)
 {
     if (_isArtifactOnMap(vc.getArtifact())) {
-        unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
-        for (unsigned int i = 0; i < numLayers; ++i) {
+        u32 numLayers = _m_map.isTwoLayer() ? 2 : 1;
+        for (u32 i = 0; i < numLayers; ++i) {
             const TGameMap::TLayer& layer = _m_map.getLayer(i);
             for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
                 const THero* pHero = dynamic_cast<const THero*>(layer.getPObject(*iter));
@@ -574,9 +574,9 @@ void TMapValidationFunc::visit(const TVCAquireArtifact& vc)
 // its garrisons. Only heroes with a custom army count.
 void TMapValidationFunc::visit(const TVCAccumulateCreature& vc)
 {
-    TArray<unsigned int, kNumPlayers> aNumCreatures(0);
-    unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
-    for (unsigned int i = 0; i < numLayers; ++i) {
+    TArray<u32, kNumPlayers> aNumCreatures(0);
+    u32 numLayers = _m_map.isTwoLayer() ? 2 : 1;
+    for (u32 i = 0; i < numLayers; ++i) {
         const TGameMap::TLayer& layer = _m_map.getLayer(i);
         for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
             if (const TTown* pTown = dynamic_cast<const TTown*>(layer.getPObject(*iter))) {
@@ -597,17 +597,17 @@ void TMapValidationFunc::visit(const TVCAccumulateCreature& vc)
     }
     const TTeamInfo& teamInfo = _m_map.getTeamInfo();
     if (teamInfo.getBHasTeams()) {
-        TArray<unsigned int, TTeamInfo::s_kMaxTeams> aNumTeamCreatures(0);
+        TArray<u32, TTeamInfo::s_kMaxTeams> aNumTeamCreatures(0);
         TArray<bool, TTeamInfo::s_kMaxTeams> abTeamMayBeHuman(false);
-        for (unsigned int player = 0; player < kNumPlayers; ++player) {
+        for (u32 player = 0; player < kNumPlayers; ++player) {
             if (_m_map.isPlayerPresent(TPlayer(player))) {
-                unsigned int team = teamInfo.getPlayerTeam(TPlayer(player));
+                u32 team = teamInfo.getPlayerTeam(TPlayer(player));
                 aNumTeamCreatures[team] += aNumCreatures[player];
                 if (_m_map.getPlayers()[player].getBHumanPlayable())
                     abTeamMayBeHuman[team] = true;
             }
         }
-        for (unsigned int team = 0; team < teamInfo.getNumTeams(); ++team) {
+        for (u32 team = 0; team < teamInfo.getNumTeams(); ++team) {
             if ((vc.getBAppliesToComputer() || abTeamMayBeHuman[team]) && aNumTeamCreatures[team] >= vc.getQuantity()) {
                 CString note;
                 note.Format(kSVCAccumCreaturePlayerAlreadyHasEnoughCreaturesFmtStr, vc.getQuantity(),
@@ -617,7 +617,7 @@ void TMapValidationFunc::visit(const TVCAccumulateCreature& vc)
             }
         }
     } else {
-        for (unsigned int player = 0; player < kNumPlayers; ++player) {
+        for (u32 player = 0; player < kNumPlayers; ++player) {
             if (_m_map.isPlayerPresent(TPlayer(player))
                 && (vc.getBAppliesToComputer() || _m_map.getPlayers()[player].getBHumanPlayable())
                 && aNumCreatures[player] >= vc.getQuantity()) {
@@ -693,8 +693,8 @@ void TMapValidationFunc::visit(const TVCBuildHolyGrailStruct& vc)
         }
     } else {
         bool bCanBuild = false;
-        unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
-        for (unsigned int i = 0; i < numLayers && !bCanBuild; ++i) {
+        u32 numLayers = _m_map.isTwoLayer() ? 2 : 1;
+        for (u32 i = 0; i < numLayers && !bCanBuild; ++i) {
             const TGameMap::TLayer& layer = _m_map.getLayer(i);
             for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
                 const TTown* pTown = dynamic_cast<const TTown*>(layer.getPObject(*iter));
@@ -760,10 +760,10 @@ void TMapValidationFunc::visit(const TVCDefeatMonster& vc)
 // own them all, nobody does.
 void TMapValidationFunc::visit(const TVCFlagAllCreatureGenerators& vc)
 {
-    unsigned int numGenerators = 0;
-    TArray<unsigned int, kNumPlayers> aNumOwned(0);
-    unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
-    for (unsigned int i = 0; i < numLayers; ++i) {
+    u32 numGenerators = 0;
+    TArray<u32, kNumPlayers> aNumOwned(0);
+    u32 numLayers = _m_map.isTwoLayer() ? 2 : 1;
+    for (u32 i = 0; i < numLayers; ++i) {
         const TGameMap::TLayer& layer = _m_map.getLayer(i);
         for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
             const TGenerator* pGenerator = dynamic_cast<const TGenerator*>(layer.getPObject(*iter));
@@ -779,17 +779,17 @@ void TMapValidationFunc::visit(const TVCFlagAllCreatureGenerators& vc)
     } else {
         const TTeamInfo& teamInfo = _m_map.getTeamInfo();
         if (teamInfo.getBHasTeams()) {
-            TArray<unsigned int, TTeamInfo::s_kMaxTeams> aNumTeamOwned(0);
+            TArray<u32, TTeamInfo::s_kMaxTeams> aNumTeamOwned(0);
             TArray<bool, TTeamInfo::s_kMaxTeams> abTeamMayBeHuman(false);
-            for (unsigned int player = 0; player < kNumPlayers; ++player) {
+            for (u32 player = 0; player < kNumPlayers; ++player) {
                 if (_m_map.isPlayerPresent(TPlayer(player))) {
-                    unsigned int team = teamInfo.getPlayerTeam(TPlayer(player));
+                    u32 team = teamInfo.getPlayerTeam(TPlayer(player));
                     aNumTeamOwned[team] += aNumOwned[player];
                     if (_m_map.getPlayers()[player].getBHumanPlayable())
                         abTeamMayBeHuman[team] = true;
                 }
             }
-            for (unsigned int team = 0; team < teamInfo.getNumTeams(); ++team) {
+            for (u32 team = 0; team < teamInfo.getNumTeams(); ++team) {
                 if (aNumTeamOwned[team] > 0) {
                     if (aNumTeamOwned[team] == numGenerators && (vc.getBAppliesToComputer() || abTeamMayBeHuman[team])) {
                         CString note;
@@ -800,7 +800,7 @@ void TMapValidationFunc::visit(const TVCFlagAllCreatureGenerators& vc)
                 }
             }
         } else {
-            for (unsigned int player = 0; player < kNumPlayers; ++player) {
+            for (u32 player = 0; player < kNumPlayers; ++player) {
                 if (aNumOwned[player] > 0) {
                     if (aNumOwned[player] == numGenerators && _m_map.isPlayerPresent(TPlayer(player))
                         && (vc.getBAppliesToComputer() || _m_map.getPlayers()[player].getBHumanPlayable())) {
@@ -818,10 +818,10 @@ void TMapValidationFunc::visit(const TVCFlagAllCreatureGenerators& vc)
 // The same for mines, abandoned ones included.
 void TMapValidationFunc::visit(const TVCFlagAllMines& vc)
 {
-    unsigned int numMines = 0;
-    TArray<unsigned int, kNumPlayers> aNumOwned(0);
-    unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
-    for (unsigned int i = 0; i < numLayers; ++i) {
+    u32 numMines = 0;
+    TArray<u32, kNumPlayers> aNumOwned(0);
+    u32 numLayers = _m_map.isTwoLayer() ? 2 : 1;
+    for (u32 i = 0; i < numLayers; ++i) {
         const TGameMap::TLayer& layer = _m_map.getLayer(i);
         for (TGameMap::TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
             const TMine* pMine = dynamic_cast<const TMine*>(layer.getPObject(*iter));
@@ -837,17 +837,17 @@ void TMapValidationFunc::visit(const TVCFlagAllMines& vc)
     } else {
         const TTeamInfo& teamInfo = _m_map.getTeamInfo();
         if (teamInfo.getBHasTeams()) {
-            TArray<unsigned int, TTeamInfo::s_kMaxTeams> aNumTeamOwned(0);
+            TArray<u32, TTeamInfo::s_kMaxTeams> aNumTeamOwned(0);
             TArray<bool, TTeamInfo::s_kMaxTeams> abTeamMayBeHuman(false);
-            for (unsigned int player = 0; player < kNumPlayers; ++player) {
+            for (u32 player = 0; player < kNumPlayers; ++player) {
                 if (_m_map.isPlayerPresent(TPlayer(player))) {
-                    unsigned int team = teamInfo.getPlayerTeam(TPlayer(player));
+                    u32 team = teamInfo.getPlayerTeam(TPlayer(player));
                     aNumTeamOwned[team] += aNumOwned[player];
                     if (_m_map.getPlayers()[player].getBHumanPlayable())
                         abTeamMayBeHuman[team] = true;
                 }
             }
-            for (unsigned int team = 0; team < teamInfo.getNumTeams(); ++team) {
+            for (u32 team = 0; team < teamInfo.getNumTeams(); ++team) {
                 if (aNumTeamOwned[team] > 0) {
                     if (aNumTeamOwned[team] == numMines && (vc.getBAppliesToComputer() || abTeamMayBeHuman[team])) {
                         CString note;
@@ -858,7 +858,7 @@ void TMapValidationFunc::visit(const TVCFlagAllMines& vc)
                 }
             }
         } else {
-            for (unsigned int player = 0; player < kNumPlayers; ++player) {
+            for (u32 player = 0; player < kNumPlayers; ++player) {
                 if (aNumOwned[player] > 0) {
                     if (aNumOwned[player] == numMines && _m_map.isPlayerPresent(TPlayer(player))
                         && (vc.getBAppliesToComputer() || _m_map.getPlayers()[player].getBHumanPlayable())) {
@@ -900,8 +900,8 @@ void TMapValidationFunc::visit(const TLCLoseTown& lc)
         const TTeamInfo& teamInfo = _m_map.getTeamInfo();
         if (teamInfo.getBHasTeams()) {
             bitset<TTeamInfo::s_kMaxTeams> abTeamMayBeHuman;
-            unsigned int team;
-            for (unsigned int player = 0; player < kNumPlayers; ++player) {
+            u32 team;
+            for (u32 player = 0; player < kNumPlayers; ++player) {
                 if (_m_map.isPlayerPresent(TPlayer(player))) {
                     team = teamInfo.getPlayerTeam(TPlayer(player));
                     if (_m_map.getPlayers()[player].getBHumanPlayable())
@@ -930,7 +930,7 @@ void TMapValidationFunc::visit(const TLCLoseTown& lc)
             _addNote(note);
         } else {
             const TArray<TPlayerInfo, kNumPlayers>& aPlayers = _m_map.getPlayers();
-            unsigned int playerNum = 0;
+            u32 playerNum = 0;
             while (!aPlayers[playerNum].getBHumanPlayable()) {
                 ++playerNum;
                 assert(playerNum < kNumPlayers);
@@ -966,8 +966,8 @@ void TMapValidationFunc::visit(const TLCLoseHero& lc)
         const TTeamInfo& teamInfo = _m_map.getTeamInfo();
         if (teamInfo.getBHasTeams()) {
             bitset<TTeamInfo::s_kMaxTeams> abTeamMayBeHuman;
-            unsigned int team;
-            for (unsigned int player = 0; player < kNumPlayers; ++player) {
+            u32 team;
+            for (u32 player = 0; player < kNumPlayers; ++player) {
                 if (_m_map.isPlayerPresent(TPlayer(player))) {
                     team = teamInfo.getPlayerTeam(TPlayer(player));
                     if (_m_map.getPlayers()[player].getBHumanPlayable())
@@ -996,7 +996,7 @@ void TMapValidationFunc::visit(const TLCLoseHero& lc)
             _addNote(note);
         } else {
             const TArray<TPlayerInfo, kNumPlayers>& aPlayers = _m_map.getPlayers();
-            unsigned int playerNum = 0;
+            u32 playerNum = 0;
             while (!aPlayers[playerNum].getBHumanPlayable()) {
                 ++playerNum;
                 assert(playerNum < kNumPlayers);

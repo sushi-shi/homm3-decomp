@@ -1,6 +1,8 @@
 #ifndef HOMM3_MAPFORMAT_H
 #define HOMM3_MAPFORMAT_H
 
+#include "fixed_ints.h"
+
 // The first four bytes of a decompressed map give its file format.
 //
 //                            RoE   AB   Shadow of Death
@@ -58,43 +60,43 @@ enum EMapObjectLimit {
 };
 
 // A random scholar reward is chosen when the game reads the map.
-const int MAP_SCHOLAR_RANDOM_REWARD = -1;
+const i32 MAP_SCHOLAR_RANDOM_REWARD = -1;
 
 // Reserved fields in the map header and individual object records.
 // The readers skip these bytes and the writers fill them with zeros.
-const unsigned int kNumObjectReserved = 5;
-const unsigned int kNumMapReserved = 31;
-const unsigned int kNumObjectTypeReserved = 16;
-const unsigned int kNumTimedEventReserved = 16;
-const unsigned int kNumTownEventReserved = 4;
-const unsigned int kNumTownReserved = 3;
-const unsigned int kNumHeroReserved = 16;
-const unsigned int kNumMonsterReserved = 2;
-const unsigned int kNumBlackBoxReserved = 8;
-const unsigned int kNumEventReserved = 4;
-const unsigned int kNumFlaggableObjectReserved = 3;
-const unsigned int kNumAbandonedMineReserved = 3;
-const unsigned int kNumGarrisonReserved = 8;
-const unsigned int kNumTreasureReserved = 4;
-const unsigned int kNumSpellScrollReserved = 3;
-const unsigned int kNumGameResourceReserved = 4;
-const unsigned int kNumSignReserved = 4;
-const unsigned int kNumScholarReserved = 6;
-const unsigned int kNumHolyGrailReserved = 3;
-const unsigned int kNumShrineReserved = 3;
+const u32 kNumObjectReserved = 5;
+const u32 kNumMapReserved = 31;
+const u32 kNumObjectTypeReserved = 16;
+const u32 kNumTimedEventReserved = 16;
+const u32 kNumTownEventReserved = 4;
+const u32 kNumTownReserved = 3;
+const u32 kNumHeroReserved = 16;
+const u32 kNumMonsterReserved = 2;
+const u32 kNumBlackBoxReserved = 8;
+const u32 kNumEventReserved = 4;
+const u32 kNumFlaggableObjectReserved = 3;
+const u32 kNumAbandonedMineReserved = 3;
+const u32 kNumGarrisonReserved = 8;
+const u32 kNumTreasureReserved = 4;
+const u32 kNumSpellScrollReserved = 3;
+const u32 kNumGameResourceReserved = 4;
+const u32 kNumSignReserved = 4;
+const u32 kNumScholarReserved = 6;
+const u32 kNumHolyGrailReserved = 3;
+const u32 kNumShrineReserved = 3;
 
 // A cell's flips in the map file's flags byte, and the beach border the
 // file keeps for the game (see readCell).
-const unsigned char kCellHFlipped = 0x01;
-const unsigned char kCellVFlipped = 0x02;
-const unsigned char kCellRiverHFlipped = 0x04;
-const unsigned char kCellRiverVFlipped = 0x08;
-const unsigned char kCellRoadHFlipped = 0x10;
-const unsigned char kCellRoadVFlipped = 0x20;
-const unsigned char kCellBeachBorder = 0x40;
+const u8 kCellHFlipped = 0x01;
+const u8 kCellVFlipped = 0x02;
+const u8 kCellRiverHFlipped = 0x04;
+const u8 kCellRiverVFlipped = 0x08;
+const u8 kCellRoadHFlipped = 0x10;
+const u8 kCellRoadVFlipped = 0x20;
+const u8 kCellBeachBorder = 0x40;
 
 // RoE limits treasure, wandering monster and timed event messages.
-const int kMaxRoEMapMessageLength = 300;
+const i32 kMaxRoEMapMessageLength = 300;
 
 // readMonsterData turns the map's five choices into actual dispositions
 // of -4, 1..7, 1..10, 4..10 or 10. Compliant monsters always offer to join.
@@ -108,13 +110,13 @@ enum EMonsterDisposition {
 };
 
 // The editor's quantity limit also caps weekly growth.
-const int MAX_MAP_MONSTER_QUANTITY = 4000;
+const i32 MAX_MAP_MONSTER_QUANTITY = 4000;
 
 // A missing creature is written as -1 in byte-sized map and save fields.
-const int CREATURE_ID_NONE_BYTE = 0xff;
+const i32 CREATURE_ID_NONE_BYTE = 0xff;
 
 // Maps without a level cap use the same value as pre-limit headers.
-const int MAP_NO_HERO_LEVEL_LIMIT = 0;
+const i32 MAP_NO_HERO_LEVEL_LIMIT = 0;
 
 // The hero record stores signed bytes for these overrides.
 #define MAP_HERO_NO_PATROL (-1)

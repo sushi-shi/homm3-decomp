@@ -3,6 +3,7 @@
 #ifndef HOMM3_EDITOR_RESOURCEQUANTITIES_H
 #define HOMM3_EDITOR_RESOURCEQUANTITIES_H
 
+#include "fixed_ints.h"
 #include "Editor/Array.h"
 #include "Editor/GameResource.h"
 
@@ -15,8 +16,8 @@ public:
 
     TResourceQuantities() : _m_quantities(0) {}
 
-    void set(TGameResourceType resourceType, int newQuantity);
-    int get(TGameResourceType resourceType) const;
+    void set(TGameResourceType resourceType, i32 newQuantity);
+    i32 get(TGameResourceType resourceType) const;
 
     friend bool operator==(const TResourceQuantities& lhs, const TResourceQuantities& rhs)
     {
@@ -28,7 +29,7 @@ public:
     }
 
 private:
-    TArray<int, kNumGameResourceTypes> _m_quantities;
+    TArray<i32, kNumGameResourceTypes> _m_quantities;
 };
 
 TRawOStream& operator<<(TRawOStream& stream, const TResourceQuantities& quantities);

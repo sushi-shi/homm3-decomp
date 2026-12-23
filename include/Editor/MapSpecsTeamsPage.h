@@ -16,6 +16,7 @@
 #ifndef HOMM3_EDITOR_MAPSPECSTEAMSPAGE_H
 #define HOMM3_EDITOR_MAPSPECSTEAMSPAGE_H
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/resource.h"
 
@@ -56,15 +57,15 @@ public:
     CButton _m_enableTeamsCheck;
     // The radio data: each player's team, and the number of teams less two
     // (the first number radio is two teams); -1 checks no radio.
-    int _m_player1Team;
-    int _m_player2Team;
-    int _m_player3Team;
-    int _m_player4Team;
-    int _m_player5Team;
-    int _m_player6Team;
-    int _m_player7Team;
-    int _m_player8Team;
-    int _m_numTeams;
+    i32 _m_player1Team;
+    i32 _m_player2Team;
+    i32 _m_player3Team;
+    i32 _m_player4Team;
+    i32 _m_player5Team;
+    i32 _m_player6Team;
+    i32 _m_player7Team;
+    i32 _m_player8Team;
+    i32 _m_numTeams;
 
     virtual BOOL OnInitDialog();
     virtual void OnOK();
@@ -115,12 +116,12 @@ private:
     };
 
     // Each player's DDX team member.
-    static int TMapSpecsTeamsPage::* const _s_apPlayerTeam[kNumPlayers];
+    static i32 TMapSpecsTeamsPage::* const _s_apPlayerTeam[kNumPlayers];
 
-    void _onPlayerTeamRadio(unsigned int player);
-    void _onSetFocusPlayerTeamRadio(unsigned int player);
-    void _onKillFocusPlayerTeamRadio(unsigned int player);
-    void _onPlayerStatic(unsigned int player);
+    void _onPlayerTeamRadio(u32 player);
+    void _onSetFocusPlayerTeamRadio(u32 player);
+    void _onKillFocusPlayerTeamRadio(u32 player);
+    void _onPlayerStatic(u32 player);
 
     _TPlayerControls _m_aPlayerControls[kNumPlayers];
     CButton _m_aNumTeamsRadios[s_kNumNumTeamsRadios];

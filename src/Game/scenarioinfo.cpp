@@ -51,13 +51,13 @@ public:
     const char* m_playerName;
     const char* m_handicapText;
     const char* m_playerTypeText;
-    int m_rowIndex;
-    int m_startingBonus;
+    i32 m_rowIndex;
+    i32 m_startingBonus;
     CSprite* m_bonusSprite;
     Bitmap816* m_heroPortrait;
     hero* m_startingHero;
 
-    CAdvancedOption(CSprite* town, int widgetId)
+    CAdvancedOption(CSprite* town, i32 widgetId)
     {
         m_townSprite = town;
         m_townType = eTownCastle;
@@ -74,10 +74,10 @@ public:
         id = widgetId;
     }
 
-    void Setup(int rowIndex, const char* playerName,
+    void Setup(i32 rowIndex, const char* playerName,
                const char* handicapText, const char* playerTypeText,
                Bitmap816* panel, Bitmap816* flag, TTownType townType,
-               CSprite* bonusSprite, hero* startingHero, int startingBonus)
+               CSprite* bonusSprite, hero* startingHero, i32 startingBonus)
     {
         m_rowIndex = rowIndex;
         m_playerName = playerName;
@@ -98,8 +98,8 @@ public:
 
     virtual void Draw() const
     {
-        int windowX = parentWindow->x;
-        int windowY = parentWindow->y;
+        i32 windowX = parentWindow->x;
+        i32 windowY = parentWindow->y;
 
         m_panel->Draw(0, 0, m_panel->GetWidth(), m_panel->GetHeight(),
                     gpWindowManager->screenBitmap,
@@ -156,7 +156,7 @@ public:
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         }
 
-        int bonusFrame = BONUS_FRAME_RANDOM;
+        i32 bonusFrame = BONUS_FRAME_RANDOM;
         switch (m_startingBonus) {
         case NEW_MAP_BONUS_ARTIFACT:
             bonusFrame = BONUS_FRAME_ARTIFACT;
@@ -201,8 +201,8 @@ public:
         }
     }
 
-    virtual int Main(message& msg) { return widget::Main(msg); }
-    virtual void zBufferDraw(unsigned short*, int) const {}
+    virtual i32 Main(message& msg) { return widget::Main(msg); }
+    virtual void zBufferDraw(u16*, i32) const {}
 
     virtual ~CAdvancedOption()
     {
@@ -218,7 +218,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
                 (SCREEN_HEIGHT - 585) / 2, 763, 585,
                 SAVEBACK)
 {
-    int i;
+    i32 i;
     char tempName[256];
     const char* colorChars = "rbygopts";
     font::TColor headerColor = font::PRIMARY_HIGHLIGHT;
@@ -325,7 +325,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         headerColor, TSingleSelectionWindow::PLAYER_HANDICAP_HEADER_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    int townHeadingId = TSingleSelectionWindow::STARTING_TOWN_HEADER_ID;
+    i32 townHeadingId = TSingleSelectionWindow::STARTING_TOWN_HEADER_ID;
     if (g_installedGameContext == GAME_CONTEXT_AB
             || g_installedGameContext == GAME_CONTEXT_COMPLETE)
         townHeadingId = TSingleSelectionWindow::STARTING_TOWN_HEADER_W_CONFLUX_ID;
@@ -379,12 +379,12 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // Skip inactive slots without leaving gaps. The display row sets
     // the vertical position. The ID keeps the player index so that
     // right-clicking a hero can find the matching portrait.
-    int rowPosition = 0;
+    i32 rowPosition = 0;
     for (i = 0; i < kNumPlayers; ++i) {
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
 
-        int playerType;
+        i32 playerType;
         if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman) {
             if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
                 playerType = PLAYER_SLOT_HUMAN_OR_CPU;
@@ -460,7 +460,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     AddWidgetsToMessageStream();
     UpdateAllyEnemyFlags();
 
-    int mapSizeFrame = MAP_SIZE_SMALL;
+    i32 mapSizeFrame = MAP_SIZE_SMALL;
     switch (gpGame->sMapHeader.Size) {
     case MAP_DIMENSION_SMALL:       mapSizeFrame = MAP_SIZE_SMALL; break;
     case MAP_DIMENSION_MEDIUM:      mapSizeFrame = MAP_SIZE_MEDIUM; break;
@@ -487,13 +487,13 @@ CScenarioInfoDlg::~CScenarioInfoDlg()
     ResourceManager::Dispose(bonusSprite);
     ResourceManager::Dispose(heroSpecificAbility);
 
-    for (int i = 0; i < kNumPlayers; ++i) {
+    for (i32 i = 0; i < kNumPlayers; ++i) {
         ResourceManager::Dispose(Panels[i]);
         ResourceManager::Dispose(Flags[i]);
     }
 }
 
-int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
+i32 CScenarioInfoDlg::OnWidgetDeselect(i32 id, bool& bExitFlag)
 {
     switch (id) {
     case TSingleSelectionWindow::BACK_ID:
@@ -505,11 +505,11 @@ int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 
 void CScenarioInfoDlg::UpdateAllyEnemyFlags()
 {
-    int nextEnemy = 0;
-    int nextAlly = 0;
-    int localPlayer = gpGame->GetLocalPlayerGamePos();
+    i32 nextEnemy = 0;
+    i32 nextAlly = 0;
+    i32 localPlayer = gpGame->GetLocalPlayerGamePos();
 
-    for (int i = 0; i < kNumPlayers; ++i) {
+    for (i32 i = 0; i < kNumPlayers; ++i) {
         GetWidget(i + TSingleSelectionWindow::ENEMY_FLAG1_ID)->hide();
         GetWidget(i + TSingleSelectionWindow::ALLY_FLAG1_ID)->hide();
         if (gpGame->sSetup.playerPos[i] < 0)
@@ -530,7 +530,7 @@ void CScenarioInfoDlg::UpdateAllyEnemyFlags()
 
 // Open the same popups as the selection screen, using the current
 // game's settings. The team hotspot covers both groups of flags.
-bool CScenarioInfoDlg::ProcessRightSelect(int id)
+bool CScenarioInfoDlg::ProcessRightSelect(i32 id)
 {
     switch (id) {
     case TSingleSelectionWindow::FLAG_RCLICK_ID: {
@@ -548,7 +548,7 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     case TSingleSelectionWindow::TOWN_ID_6:
     case TSingleSelectionWindow::TOWN_ID_7:
     case TSingleSelectionWindow::TOWN_ID_8: {
-        int playerPosition = id - TSingleSelectionWindow::TOWN_ID_1;
+        i32 playerPosition = id - TSingleSelectionWindow::TOWN_ID_1;
         TTownType townType = gpGame->sSetup.alignment[playerPosition];
         if (townType == eTownNeutral) {
             // A random town has no details to display.
@@ -568,7 +568,7 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     case TSingleSelectionWindow::FACE_ID_6:
     case TSingleSelectionWindow::FACE_ID_7:
     case TSingleSelectionWindow::FACE_ID_8: {
-        int playerPosition = id - TSingleSelectionWindow::FACE_ID_1;
+        i32 playerPosition = id - TSingleSelectionWindow::FACE_ID_1;
         THeroID heroId = gpGame->sSetup.startingHero[playerPosition];
         if (heroId != eHeroNone) {
             CAdvancedOption* row =
@@ -594,8 +594,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     case TSingleSelectionWindow::BONUS_ID_7:
     case TSingleSelectionWindow::BONUS_ID_8: {
         CBonusDlg dlg(false);
-        int playerPosition = id - TSingleSelectionWindow::BONUS_ID_1;
-        int frame = BONUS_FRAME_ARTIFACT;
+        i32 playerPosition = id - TSingleSelectionWindow::BONUS_ID_1;
+        i32 frame = BONUS_FRAME_ARTIFACT;
         const char* title =
             "";
         const char* botTitle =
@@ -648,7 +648,7 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
 {
     message msg;
 
-    for (int i = TSingleSelectionWindow::EASY_ID;
+    for (i32 i = TSingleSelectionWindow::EASY_ID;
          i <= TSingleSelectionWindow::IMPOSSIBLE_ID; ++i) {
         GetWidget(i)->enable(false);
     }

@@ -43,15 +43,15 @@ TObstacleToolkit::TObstacleToolkit(CWnd* pParent) : TToolkitBase(IDD_OBSTACLE_TO
     rect.left = 0;
     rect.bottom = 3;
     MapDialogRect(&rect);
-    int margin = rect.Height();
+    i32 margin = rect.Height();
     _m_brushStatic.GetWindowRect(&rect);
     ScreenToClient(&rect);
-    int left = rect.left;
-    int top = rect.top;
-    int y = top;
+    i32 left = rect.left;
+    i32 top = rect.top;
+    i32 y = top;
     CSize toolBarSize = _m_pToolBar->getSize();
     _m_pToolBar->MoveWindow(left, y, toolBarSize.cx, toolBarSize.cy, FALSE);
-    int width = rect.Width();
+    i32 width = rect.Width();
     y += toolBarSize.cy + margin;
     _m_brushStatic.MoveWindow(left, y, rect.Width(), rect.Height(), FALSE);
     if (rect.Width() > width)

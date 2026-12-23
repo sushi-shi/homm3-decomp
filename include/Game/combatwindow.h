@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "window.h"
 
 class TSubWindow;
@@ -43,9 +44,9 @@ public:
     std::vector<std::string*> m_combatMessages;
     // New messages occupy up to two lines for three seconds. The scroll
     // buttons still have access to the full combat history.
-    int m_recentMessageLines;
-    int m_combatMessageStart;
-    unsigned long m_combatMessageTime;
+    i32 m_recentMessageLines;
+    i32 m_combatMessageStart;
+    u32 m_combatMessageTime;
 
     type_combat_sub_window* m_controlSubWindow;
     TCombatHeroSubWindow* m_heroSubWindows[2];
@@ -62,18 +63,18 @@ public:
     virtual ~TCombatWindow();
     virtual void Close(bool update);
     virtual void handle_widget_hover(widget* current_widget);
-    virtual void DrawWindow(bool update, int low = MIN_WIDGET_ID,
-                            int high = MAX_WIDGET_ID);
+    virtual void DrawWindow(bool update, i32 low = MIN_WIDGET_ID,
+                            i32 high = MAX_WIDGET_ID);
     void ClearCombatMessages();
-    static int convertID2HelpID(int id);
+    static i32 convertID2HelpID(i32 id);
     bool ProcessRightSelect(const message& msg);
     void set_rollover(const char* new_text);
 private:
-    void show_messages(long start);
+    void show_messages(i32 start);
 public:
-    void scroll_rollover(long delta);
-    static int scroll_up(message& msg);
-    static int scroll_down(message& msg);
+    void scroll_rollover(i32 delta);
+    static i32 scroll_up(message& msg);
+    static i32 scroll_down(message& msg);
     TCombatWindow(bool do_placement);
     void EndPlacementPhase();
     void combat_message(const char* new_text, bool keep,

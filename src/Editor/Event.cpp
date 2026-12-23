@@ -12,7 +12,7 @@
 #include "Editor/Event.h"
 #include "Editor/RawStream.h"
 
-const unsigned int kNumOldEventReserved = 16;
+const u32 kNumOldEventReserved = 16;
 
 TEvent::TEvent(const TObjectType& objType)
     : TGameObject(objType), TBlackBox(objType), _m_bAllowPlayer(~std::bitset<kNumPlayers>(0)),
@@ -20,7 +20,7 @@ TEvent::TEvent(const TObjectType& objType)
 {
 }
 
-TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, int version)
+TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TBlackBox(objType, pIStream, version)
 {
     assert(objType.getType() == EVENT);
@@ -34,27 +34,27 @@ TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, int version)
         TResourceQuantities resourceQuantities;
         *pIStream >> resourceQuantities;
         getPContents()->setResourceQuantities(resourceQuantities);
-        signed char artifact;
+        i8 artifact;
         *pIStream >> artifact;
         if (artifact != eArtifactNone) {
             std::vector<TArtifact> aArtifact(1, TArtifact(artifact));
             getPContents()->setArtifacts(aArtifact);
         }
     }
-    unsigned char players;
+    u8 players;
     *pIStream >> players;
-    for (unsigned int player = 0; player < kNumPlayers; ++player)
+    for (u32 player = 0; player < kNumPlayers; ++player)
         setBAllowPlayer(TPlayer(player), (players & (1 << player)) != 0);
-    signed char bAllowComputer;
-    signed char bCancelAfterVisit;
+    i8 bAllowComputer;
+    i8 bCancelAfterVisit;
     *pIStream >> bAllowComputer >> bCancelAfterVisit;
     setBAllowComputer(bAllowComputer != 0);
     setBCancelAfterVisit(bCancelAfterVisit != 0);
     if (version < MAP_FORMAT_SHARED_EVENT_REWARDS) {
-        signed char aReserved[kNumOldEventReserved];
+        i8 aReserved[kNumOldEventReserved];
         *pIStream >> aReserved;
     } else {
-        signed char aReserved[kNumEventReserved];
+        i8 aReserved[kNumEventReserved];
         *pIStream >> aReserved;
     }
 }
@@ -77,17 +77,17 @@ bool TEvent::isCustomized() const
            || !_m_bCancelAfterVisit;
 }
 
-void TEvent::write(TRawOStream* pOStream, int version) const
+void TEvent::write(TRawOStream* pOStream, i32 version) const
 {
     assert(pOStream != NULL);
     TBlackBox::write(pOStream, version);
-    unsigned char players = 0;
-    for (unsigned int player = 0; player < kNumPlayers; ++player)
+    u8 players = 0;
+    for (u32 player = 0; player < kNumPlayers; ++player)
         if (_m_bAllowPlayer.test(player))
             players |= 1 << player;
     *pOStream << players;
-    *pOStream << static_cast<signed char>(_m_bAllowComputer) << static_cast<signed char>(_m_bCancelAfterVisit);
-    signed char aReserved[kNumEventReserved];
+    *pOStream << static_cast<i8>(_m_bAllowComputer) << static_cast<i8>(_m_bCancelAfterVisit);
+    i8 aReserved[kNumEventReserved];
     std::fill_n(aReserved, sizeof(aReserved), 0);
     *pOStream << aReserved;
 }

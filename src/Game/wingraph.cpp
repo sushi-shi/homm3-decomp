@@ -27,12 +27,12 @@ DDPIXELFORMAT PixelFormat = {
     sizeof(DDPIXELFORMAT), DDPF_RGB
 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
-static int giMainVideoModeColorDepth = SCREEN_BITS_PER_PIXEL;
-static int giMainVideoModeWidth = SCREEN_WIDTH;
-static int giMainVideoModeHeight = SCREEN_HEIGHT;
+static i32 giMainVideoModeColorDepth = SCREEN_BITS_PER_PIXEL;
+static i32 giMainVideoModeWidth = SCREEN_WIDTH;
+static i32 giMainVideoModeHeight = SCREEN_HEIGHT;
 
 // Drawing and video playback share the front and back buffers.
-static int g_switchingDisplayMode = 0;
+static i32 g_switchingDisplayMode = 0;
 static IDirectDraw* lpDD = NULL;
 IDirectDrawSurface* lpFrontBuffer = NULL;
 IDirectDrawSurface* lpBackBuffer = NULL;
@@ -57,23 +57,23 @@ TPalette16* gGamePalette;
 //      +-------------------------+------------+
 //      |      unchanged          |   player   |
 //      +-------------------------+------------+
-void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
+void SetPlayerPaletteColors(u16* pPalette, i32 whichPlayer)
 {
     memcpy(pPalette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
-           32 * sizeof(unsigned short));
+           32 * sizeof(u16));
 }
 
-void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
+void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
 {
     memcpy(pal.Palette + 224 * 3, gPlayerPalette24->Palette + whichPlayer * 32 * 3,
            32 * 3);
 }
 
-static void DDSD(int iDDErr, const char* cFile, int iLine);
+static void DDSD(i32 iDDErr, const char* cFile, i32 iLine);
 static void DDCleanUpWinGraphics();
-static IDirectDrawSurface* DDCreateSurface(unsigned long width,
-                                           unsigned long height,
-                                           int bPrimary);
+static IDirectDrawSurface* DDCreateSurface(u32 width,
+                                           u32 height,
+                                           i32 bPrimary);
 static void DDInitGraphics();
 static void DDCreateMouseSurfaces();
 
@@ -235,7 +235,7 @@ void RobAppBlit(tagRECT* comb_rect)
                     pointerRect.left - gpMouseManager->ImageX,
                     pointerRect.top - gpMouseManager->ImageY,
                     pointerRect.right - pointerRect.left, pointerRect.bottom - pointerRect.top,
-                    static_cast<unsigned short*>(ddsd.lpSurface),
+                    static_cast<u16*>(ddsd.lpSurface),
                     pointerRect.left, pointerRect.top, ddsd.dwWidth,
                     ddsd.dwHeight, ddsd.lPitch, false, true);
                 result = lpBackBuffer->Unlock(NULL);
@@ -266,11 +266,11 @@ void RobAppBlit(tagRECT* comb_rect)
     if (gpWindowManager->screenBitmap) {
         gpWindowManager->screenBitmap->reference(
             ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-            static_cast<unsigned short*>(ddsd.lpSurface));
+            static_cast<u16*>(ddsd.lpSurface));
     }
     InitWin.reference(
         ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-        static_cast<unsigned short*>(ddsd.lpSurface));
+        static_cast<u16*>(ddsd.lpSurface));
     if (result != DD_OK)
         DDSD(result,
                  __FILE__, __LINE__);
@@ -354,7 +354,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 // Debug only. Trace a lost surface and a changed display mode.
 #line 405
 static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
-                          const tagRECT& src_rect, unsigned long flags)
+                          const tagRECT& src_rect, u32 flags)
 {
     HRESULT hr;
     HRESULT result;
@@ -395,7 +395,7 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
 #line 463
 static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
                             const tagRECT& dstRect, tagRECT srcRect,
-                            unsigned long flags)
+                            u32 flags)
 {
     HRESULT hr;
     HRESULT result;
@@ -437,7 +437,7 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
 #line 523
 void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
             IDirectDrawSurface* src_surface, const tagRECT& usrc_rect,
-            unsigned long flags)
+            u32 flags)
 {
     HRESULT hr;
     HRESULT result;
@@ -472,9 +472,9 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
 }
 
 #line 582
-static IDirectDrawSurface* DDCreateSurface(unsigned long width,
-                                           unsigned long height,
-                                           int bPrimary)
+static IDirectDrawSurface* DDCreateSurface(u32 width,
+                                           u32 height,
+                                           i32 bPrimary)
 {
     DDSURFACEDESC ddsd;
     HRESULT result;
@@ -513,11 +513,11 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
         if (gpWindowManager->screenBitmap) {
             gpWindowManager->screenBitmap->reference(
                 ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-                static_cast<unsigned short*>(ddsd.lpSurface));
+                static_cast<u16*>(ddsd.lpSurface));
         }
         InitWin.reference(
             ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
-            static_cast<unsigned short*>(ddsd.lpSurface));
+            static_cast<u16*>(ddsd.lpSurface));
     }
 
     return psurf;
@@ -593,7 +593,7 @@ static void DDReleaseMouseSurfaces()
 
 // Restore the desktop before reporting a fatal DirectDraw error. Ignore
 // any further errors raised during shutdown.
-static void DDSD(int iDDErr, const char* cFile, int iLine)
+static void DDSD(i32 iDDErr, const char* cFile, i32 iLine)
 {
     static bool __inside__ = false;
     char cTemp[200];
@@ -994,9 +994,9 @@ static void DDCleanUpWinGraphics()
 }
 
 // Debug only. The trace naming each lost surface before it is restored.
-long DDRestoreSurfaces()
+i32 DDRestoreSurfaces()
 {
-    long result;
+    i32 result;
 
     if (lpFrontBuffer && lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
 #ifdef _DEBUG
@@ -1046,7 +1046,7 @@ long DDRestoreSurfaces()
 
 // Size the window around an 800x600 client area with a menu. Keep the
 // position saved in the preferences.
-void ResizeWindow(int windowX, int windowY)
+void ResizeWindow(i32 windowX, i32 windowY)
 {
     if (!gConfig.wc.bFullScreen) {
         RECT windowRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
@@ -1062,7 +1062,7 @@ void ResizeWindow(int windowX, int windowY)
 // desktop other than 16-bit forces full screen. Even at 16 bits the
 // RGB masks can change, so convert the saved pixels and cached artwork
 // if the new masks differ.
-static bool DDSetFullScreenStatus(int iNewStatus)
+static bool DDSetFullScreenStatus(i32 iNewStatus)
 {
     Bitmap16Bit saved_bitmap(SCREEN_WIDTH, SCREEN_HEIGHT);
 
@@ -1078,9 +1078,9 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     VideoPause();
     Sleep(100);
 
-    unsigned long savedRed = 0;
-    unsigned long savedGreen = 0;
-    unsigned long savedBlue = 0;
+    u32 savedRed = 0;
+    u32 savedGreen = 0;
+    u32 savedBlue = 0;
     if (!gbClosingApp) {
         saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
         savedRed = Bitmap16Bit::red_mask;
@@ -1150,12 +1150,12 @@ bool GetDesktopInfo()
     return false;
 }
 
-int GetDesktopWidth()
+i32 GetDesktopWidth()
 {
     return giMainVideoModeWidth;
 }
 
-int GetDesktopHeight()
+i32 GetDesktopHeight()
 {
     return giMainVideoModeHeight;
 }
@@ -1167,7 +1167,7 @@ void InitGraphics()
 
 // Never read. BeginPaint's device context kept in the hdc parameter.
 // Debug only. An OutputDebugString trace of the paint rectangle.
-int AppPaint(HWND hwnd, HDC hdc)
+i32 AppPaint(HWND hwnd, HDC hdc)
 {
     PAINTSTRUCT ps;
     RECT clientRect;
@@ -1198,7 +1198,7 @@ void CleanUpWinGraphics()
     DDCleanUpWinGraphics();
 }
 
-bool SetFullScreenStatus(int bFullScreenOn)
+bool SetFullScreenStatus(i32 bFullScreenOn)
 {
     if (gbInSmackMgr)
         return false;

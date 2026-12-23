@@ -29,12 +29,12 @@
 #include "winmgr.h"
 
 // Morale and luck use descriptions built for the current stack.
-const int g_moraleHelpIndex = 9;
-const int g_luckHelpIndex = 10;
+const i32 g_moraleHelpIndex = 9;
+const i32 g_luckHelpIndex = 10;
 
 // The combat stack includes temporary bonuses. Compare its current
 // values with the base creature traits.
-TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
+TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
                                  bool show_ok)
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
@@ -50,8 +50,8 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
     // Show the better of the ranged and melee attacks.
     bool shooting = this_army->can_shoot(NULL);
-    int attack = this_army->get_adjusted_attack(NULL, shooting);
-    int defense = this_army->get_adjusted_defense(NULL, true);
+    i32 attack = this_army->get_adjusted_attack(NULL, shooting);
+    i32 defense = this_army->get_adjusted_defense(NULL, true);
     if (shooting) {
         attack = max(attack, this_army->get_adjusted_attack(NULL, false));
     }
@@ -76,7 +76,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
     create_morale_widget(this_army->GetMorale(false));
 
-    int side = this_army->get_owning_side();
+    i32 side = this_army->get_owning_side();
     hero* this_hero = this_army->get_owner();
     hero* enemy_hero = gpCombatManager->Heroes[1 - side];
     armyGroup* group = gpCombatManager->ArmyGroups[side];
@@ -85,14 +85,14 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     bool hasAngelicAlliance = gpCombatManager->m_hasAngelicAlliance[side];
     if (side == COMBAT_DEFENDER)
         ourTown = gpCombatManager->combatTown;
-    int currentMorale = morale;
+    i32 currentMorale = morale;
     morale_help += group->get_morale_description(
         ArmyType, currentMorale, this_hero, ourTown,
         enemy_hero, enemies, gpCombatManager->m_magicTerrain,
         hasAngelicAlliance);
 
     create_luck_widget(this_army->GetLuck(false));
-    int currentLuck = luck;
+    i32 currentLuck = luck;
     luck_help += group->get_luck_description(
         ArmyType, currentLuck, this_hero, ourTown,
         enemy_hero, enemies, gpCombatManager->m_magicTerrain);
@@ -133,9 +133,9 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
 // In the army view, apply the hero's bonuses to a local copy of the
 // creature traits.
-TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
+TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
                                  const hero* this_hero, const town* this_town,
-                                 int x0, int y0, TCreatureType upgrade,
+                                 i32 x0, i32 y0, TCreatureType upgrade,
                                  bool show_dismiss,
                                  bool show_ok,
                                  bool hasAngelicAlliance)
@@ -204,7 +204,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
 
     create_rollover_widget();
 
-    for (int i = 0; i < NSPELLS; ++i) {
+    for (i32 i = 0; i < NSPELLS; ++i) {
         Influence[i] = eSpellNone;
     }
 
@@ -216,10 +216,10 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
     }
 
     if (upgrade != eCreatureNone) {
-        long upgrade_cost[NUM_RESOURCES];
+        i32 upgrade_cost[NUM_RESOURCES];
         get_upgrade_cost(ArmyType,
                          upgrade, ArmySize, upgrade_cost);
-        for (int i = 0; i < NUM_RESOURCES; i++) {
+        for (i32 i = 0; i < NUM_RESOURCES; i++) {
             if (gpCurPlayer->resources[i] < upgrade_cost[i]) {
                 WidgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
                 break;
@@ -228,7 +228,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
     }
 }
 
-TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
+TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
                                  bool show_ok)
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
@@ -265,7 +265,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
 
     create_rollover_widget();
 
-    for (int i = 0; i < NSPELLS; ++i) {
+    for (i32 i = 0; i < NSPELLS; ++i) {
         Influence[i] = eSpellNone;
     }
 
@@ -283,12 +283,12 @@ TViewArmyWindow::~TViewArmyWindow()
         delete *it;
 }
 
-int TViewArmyWindow::convertID2HelpID(int id) const
+i32 TViewArmyWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
 
-    int helpID;
+    i32 helpID;
     switch (id) {
     case NAME_ID:
         helpID = 0;
@@ -391,13 +391,13 @@ void TViewArmyWindow::DoModal()
     heroWindow::DoModal(false);
 }
 
-int TViewArmyWindow::WindowHandler(message& msg)
+i32 TViewArmyWindow::WindowHandler(message& msg)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
 
     PollSound();
 
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -405,8 +405,8 @@ int TViewArmyWindow::WindowHandler(message& msg)
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpID = convertID2HelpID(msg.codeY);
-            int resType = -1;
+            i32 helpID = convertID2HelpID(msg.codeY);
+            i32 resType = -1;
             std::string text;
             switch (helpID) {
             case g_moraleHelpIndex:
@@ -464,11 +464,11 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 bExitFlag = true;
                 break;
             case UPGRADE_ID: {
-                long upgrade_cost[NUM_RESOURCES];
-                int amount = 0;
+                i32 upgrade_cost[NUM_RESOURCES];
+                i32 amount = 0;
                 get_upgrade_cost(ArmyType, Upgrade,
                                  ArmySize, upgrade_cost);
-                int resource;
+                i32 resource;
                 for (resource = GOLD - 1; resource >= WOOD; resource--) {
                     if (upgrade_cost[resource] > 0)
                         break;
@@ -492,19 +492,19 @@ int TViewArmyWindow::WindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = findWidget(msg.mouseX, msg.mouseY);
+        i32 hoverID = findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             const char* rollover = "";
             lastIMHoverID = hoverID;
             if (hoverID != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
-                int helpID = convertID2HelpID(hoverID);
+                i32 helpID = convertID2HelpID(hoverID);
                 if (helpID >= 0) {
                     if (hoverID >= AFFECTING_SPELLS_0_ID
                         && hoverID <= AFFECTING_SPELLS_2_ID
                         && Influence[hoverID - AFFECTING_SPELLS_0_ID] != eSpellNone) {
-                        int slot = hoverID - AFFECTING_SPELLS_0_ID;
+                        i32 slot = hoverID - AFFECTING_SPELLS_0_ID;
                         // These effects have no fixed turn count.
                         if (Influence[slot] == eSpellBind)
                             sprintf(gText,
@@ -567,7 +567,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-int TViewArmyWindow::cast_spell(message& msg)
+i32 TViewArmyWindow::cast_spell(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -601,7 +601,7 @@ void TViewArmyWindow::create_name_widget(const char* name)
 }
 
 void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
-                                             TTownType town_type, int count)
+                                             TTownType town_type, i32 count)
 {
     Widgets.push_back(new bitmapBorder(
         21, 48, 100, 130, SPRITE_BACKGROUND_ID,
@@ -623,8 +623,8 @@ void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
     }
 }
 
-void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
-                                           int current_attack_skill)
+void TViewArmyWindow::create_attack_widget(i32 normal_attack_skill,
+                                           i32 current_attack_skill)
 {
     Widgets.push_back(new textWidget(
         154, 48, 122, 17, gStatNames[ePriSkillAttack], "smalfont.fnt",
@@ -641,8 +641,8 @@ void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
 
-void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
-                                            int current_defense_skill)
+void TViewArmyWindow::create_defense_widget(i32 normal_defense_skill,
+                                            i32 current_defense_skill)
 {
     Widgets.push_back(new textWidget(
         154, 66, 122, 17, gStatNames[ePriSkillDefense], "smalfont.fnt",
@@ -669,8 +669,8 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
         (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE],
         "smalfont.fnt", font::PRIMARY, DAMAGE_LABEL_ID, font::VERT_CENTER_JUSTIFIED));
 
-    int low = traits.damageLowBound;
-    int high = traits.damageHighBound;
+    i32 low = traits.damageLowBound;
+    i32 high = traits.damageHighBound;
     if (our_hero != NULL && ArmyType == eCreatureBallista) {
         low *= our_hero->GetPrimarySkill(ePriSkillAttack) + 1;
         high *= our_hero->GetPrimarySkill(ePriSkillAttack) + 1;
@@ -689,7 +689,7 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
 }
 
 void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
-                                          int normal_shots, int current_shots)
+                                          i32 normal_shots, i32 current_shots)
 {
     if (traits.attributes & creatureShootingArmy) {
         Widgets.push_back(new textWidget(
@@ -709,8 +709,8 @@ void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
     }
 }
 
-void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
-                                              int current_hitpoints)
+void TViewArmyWindow::create_hitpoints_widget(i32 normal_hitpoints,
+                                              i32 current_hitpoints)
 {
     Widgets.push_back(new textWidget(
         154, 123, 122, 17,
@@ -728,7 +728,7 @@ void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
 
-void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
+void TViewArmyWindow::create_hitpoints_left_widget(i32 hitpoints_left)
 {
     Widgets.push_back(new textWidget(
         154, 142, 122, 17,
@@ -743,8 +743,8 @@ void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
 
-void TViewArmyWindow::create_speed_widget(int normal_speed,
-                                          int current_speed)
+void TViewArmyWindow::create_speed_widget(i32 normal_speed,
+                                          i32 current_speed)
 {
     Widgets.push_back(new textWidget(
         154, 161, 122, 17,
@@ -764,7 +764,7 @@ void TViewArmyWindow::create_speed_widget(int normal_speed,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 }
 
-void TViewArmyWindow::create_morale_widget(int new_morale)
+void TViewArmyWindow::create_morale_widget(i32 new_morale)
 {
     morale = new_morale;
     Widgets.push_back(new iconWidget(
@@ -774,7 +774,7 @@ void TViewArmyWindow::create_morale_widget(int new_morale)
             + MORALE_LUCK_NEUTRAL_FRAME));
 }
 
-void TViewArmyWindow::create_luck_widget(int new_luck)
+void TViewArmyWindow::create_luck_widget(i32 new_luck)
 {
     luck = new_luck;
     Widgets.push_back(new iconWidget(
@@ -787,16 +787,16 @@ void TViewArmyWindow::create_luck_widget(int new_luck)
 // Show the three most recent spell effects.
 void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
 {
-    int widgetX = 127;
-    int widgetY = 186;
-    int widgetWidth = ACTIVE_SPELL_ICON_WIDTH;
-    int widgetHeight = ACTIVE_SPELL_ICON_HEIGHT;
-    int widgetStep = 52;
-    int widgetId = AFFECTING_SPELLS_0_ID;
-    unsigned int spell = max(
-        0, static_cast<int>(this_army->SpellInfluenceQueue.size()) - NSPELLS);
+    i32 widgetX = 127;
+    i32 widgetY = 186;
+    i32 widgetWidth = ACTIVE_SPELL_ICON_WIDTH;
+    i32 widgetHeight = ACTIVE_SPELL_ICON_HEIGHT;
+    i32 widgetStep = 52;
+    i32 widgetId = AFFECTING_SPELLS_0_ID;
+    u32 spell = max(
+        0, static_cast<i32>(this_army->SpellInfluenceQueue.size()) - NSPELLS);
 
-    for (int xp = 0; xp < NSPELLS; ++xp) {
+    for (i32 xp = 0; xp < NSPELLS; ++xp) {
         if (spell < this_army->SpellInfluenceQueue.size()) {
             Influence[xp] = this_army->SpellInfluenceQueue[spell];
             Duration[xp] = this_army->get_spell_time(Influence[xp]);

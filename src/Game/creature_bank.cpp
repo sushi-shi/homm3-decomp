@@ -25,8 +25,8 @@ static void initialize_creature_bank_level(
     type_creature_bank_level& traits,
     const TSpreadsheetResource::TStringVector& resource)
 {
-    int column = 2;
-    int i;
+    i32 column = 2;
+    i32 i;
     traits.m_chance = atoi(resource[column++]);
     traits.m_guards.numTroops[0] = atoi(resource[column++]);
     column++;
@@ -87,10 +87,10 @@ bool initialize_creature_bank_traits()
         eCreatureNone, eCreatureNone, eCreatureNone
     };
 
-    int i;
-    int row = 2;
-    int j;
-    int k;
+    i32 i;
+    i32 row = 2;
+    i32 j;
+    i32 k;
     for (i = 0; i < const_creature_bank_types; i++) {
         const TSpreadsheetResource::TStringVector& resource = sheet->GetRow(row);
         g_creatureBankTypesImp[i].m_name = resource[0];
@@ -117,17 +117,17 @@ bool initialize_creature_bank_traits()
 
 // Divide the remaining troops between the original stack and each
 // new stack. Keep searching forward from the last free slot.
-static void split_slot(armyGroup& army_group, long slot, long groups)
+static void split_slot(armyGroup& army_group, i32 slot, i32 groups)
 {
-    long groupsLeft;
-    long freeSlot = slot;
+    i32 groupsLeft;
+    i32 freeSlot = slot;
     for (groupsLeft = groups; groupsLeft > 1; --groupsLeft) {
         while (freeSlot < armyGroup::ARMY_GROUP_SLOT_COUNT
                && army_group.armies[freeSlot] != eCreatureNone)
             ++freeSlot;
         if (freeSlot == armyGroup::ARMY_GROUP_SLOT_COUNT)
             break;
-        long amount = army_group.numTroops[slot] / groupsLeft;
+        i32 amount = army_group.numTroops[slot] / groupsLeft;
         army_group.numTroops[slot] -= amount;
         army_group.Add(army_group.armies[slot], amount, freeSlot);
     }
@@ -138,8 +138,8 @@ static void split_slot(armyGroup& army_group, long slot, long groups)
 void initialize_creature_bank(type_creature_bank& bank,
                               type_creature_bank_type type)
 {
-    int which;
-    int roll = Random(1, 100);
+    i32 which;
+    i32 roll = Random(1, 100);
     for (which = 0; which < CREATURE_BANK_LEVEL_COUNT - 1; ++which) {
         roll -= const_creature_bank_traits[type].m_levels[which].m_chance;
         if (roll <= 0)
@@ -153,7 +153,7 @@ void initialize_creature_bank(type_creature_bank& bank,
     bank.reward_creature = level->m_rewardCreature;
     bank.reward_creatures = level->m_rewardCreatures;
 
-    int drawn;
+    i32 drawn;
     for (drawn = 0; drawn < level->m_relicArtifacts; ++drawn)
         bank.artifacts.push_back(gpGame->GetRandomArtifactId(ArtifactClassRelic));
     for (drawn = 0; drawn < level->m_majorArtifacts; ++drawn)
@@ -170,7 +170,7 @@ void initialize_creature_bank(type_creature_bank& bank,
     //    A B     ->   A  B  B [A] A
     //    A B C   ->  [A] B  C  B  A
     //    A B C D ->  [A] B  C  D
-    long slot = 0;
+    i32 slot = 0;
     switch (bank.guards.GetNumArmies()) {
     case CREATURE_BANK_GUARDS_ONE_STACK:
         split_slot(bank.guards, 0, 5);

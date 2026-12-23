@@ -29,18 +29,18 @@
 
 // GameMode holds the selected network protocol. The lobby can launch
 // the game before a local player has joined a session.
-unsigned char GameMode = MP_SINGLE;
+u8 GameMode = MP_SINGLE;
 CDPlayHeroes* pDPlay = NULL;
 bool g_lobbyLaunched = false;
 bool gbPlayerDrop = false;
 bool g_weMoved = false;
-int g_playerTurn = 0;
+i32 g_playerTurn = 0;
 
 void StartMouseThread();
 void StopMouseThread();
 
-const int g_chatHistoryLines = 20;
-const int g_chatLifetimeMs = 20000;
+const i32 g_chatHistoryLines = 20;
+const i32 g_chatLifetimeMs = 20000;
 
 CChatManager chatMan(g_chatHistoryLines);
 
@@ -53,7 +53,7 @@ CTurnDuration g_turnDuration;
 // Ignore another DirectPlay failure while reporting the first one.
 // Both callers pass an error code, but this path queries the current
 // DirectPlay error again.
-void DPSD(int iDPErr, const char* cFile, int iLine)
+void DPSD(i32 iDPErr, const char* cFile, i32 iLine)
 {
     static bool __inside__ = false;
 
@@ -78,9 +78,9 @@ void DPSD(int iDPErr, const char* cFile, int iLine)
     __inside__ = false;
 }
 
-int calc_crc_long(unsigned char* buffer, int len)
+i32 calc_crc_long(u8* buffer, i32 len)
 {
-    unsigned long seed = crc32(0, NULL, 0);
+    u32 seed = crc32(0, NULL, 0);
     seed = crc32(seed, buffer, len);
     return seed;
 }
@@ -181,7 +181,7 @@ bool CDPlayHeroes::PollRemote()
 
 bool gbFollowPlayerMode = true;
 
-static const long g_playerActiveUpdateInterval = 600000;
+static const i32 g_playerActiveUpdateInterval = 600000;
 
 // Respond to pings and drop notifications immediately, before
 // queuing ordinary game messages.
@@ -275,10 +275,10 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
 
 // All-player sends use the transport's broadcast ID. A directed send
 // to an unoccupied slot reports success without sending.
-bool CDPlayHeroes::TransmitRemoteData(CNetMsg* pMsg, int toWho,
+bool CDPlayHeroes::TransmitRemoteData(CNetMsg* pMsg, i32 toWho,
                                       bool compressMsg, bool guaranteed)
 {
-    unsigned long dpidTo = NET_BROADCAST_DPID;
+    u32 dpidTo = NET_BROADCAST_DPID;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         dpidTo = gpGame->player[toWho].dpid;
         if (!dpidTo)
@@ -293,18 +293,18 @@ bool CDPlayHeroes::TransmitRemoteData(CNetMsg* pMsg, int toWho,
 // not save space, the sender still has the original packet.
 CNetMsg* CDPlayHeroes::CompressMsg(CNetMsg* pNetMsg)
 {
-    unsigned char* dest;
-    unsigned char* src;
+    u8* dest;
+    u8* src;
     uLongf compressedSize =
         static_cast<uLongf>(pNetMsg->m_size * 1.2) + 12;
-    dest = new unsigned char[compressedSize];
-    src = reinterpret_cast<unsigned char*>(pNetMsg) + sizeof(CNetMsg);
+    dest = new u8[compressedSize];
+    src = reinterpret_cast<u8*>(pNetMsg) + sizeof(CNetMsg);
     CNetMsg* compressedMsg = reinterpret_cast<CNetMsg*>(dest);
     *compressedMsg = *pNetMsg;
     dest += sizeof(CNetMsg);
 
     compressedSize -= sizeof(CNetMsg);
-    int err = compress2(dest, &compressedSize, src,
+    i32 err = compress2(dest, &compressedSize, src,
                         pNetMsg->m_size - sizeof(CNetMsg), 6);
     if (err != Z_OK) {
         DestroyMsg(compressedMsg);
@@ -323,16 +323,16 @@ CNetMsg* CDPlayHeroes::CompressMsg(CNetMsg* pNetMsg)
 CNetMsg* CDPlayHeroes::UncompressMsg(CNetMsg* pNetMsg)
 {
     CNetMsg* result = NULL;
-    unsigned char* dest;
-    unsigned char* src;
+    u8* dest;
+    u8* src;
     uLongf destSize = pNetMsg->m_UncompressedSize + sizeof(CNetMsg);
-    dest = new unsigned char[destSize];
+    dest = new u8[destSize];
     result = reinterpret_cast<CNetMsg*>(dest);
     *result = *pNetMsg;
     dest += sizeof(CNetMsg);
     destSize -= sizeof(CNetMsg);
-    src = reinterpret_cast<unsigned char*>(pNetMsg) + sizeof(CNetMsg);
-    int err = uncompress(dest, &destSize, src,
+    src = reinterpret_cast<u8*>(pNetMsg) + sizeof(CNetMsg);
+    i32 err = uncompress(dest, &destSize, src,
                          pNetMsg->m_size - sizeof(CNetMsg));
     if (err != Z_OK) {
         DestroyMsg(result);
@@ -344,7 +344,7 @@ CNetMsg* CDPlayHeroes::UncompressMsg(CNetMsg* pNetMsg)
 
 // Stamp the sender before making the optional compressed copy.
 bool CDPlayHeroes::TransmitRemoteDataDPID(CNetMsg* pMsg,
-                                          unsigned long dpidTo,
+                                          u32 dpidTo,
                                           bool compressMsg, bool guaranteed)
 {
     pMsg->m_from = giThisGamePos;
@@ -367,12 +367,12 @@ bool CDPlayHeroes::TransmitRemoteDataDPID(CNetMsg* pMsg,
 // Retry up to five times after the first failed send. Accepting the
 // retry prompt starts another batch. An invalid player is dropped and
 // the send is considered handled.
-bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
+bool CDPlayHeroes::SendIt(CNetMsg* pMsg, u32 dpidTo,
                           bool guaranteed)
 {
     bool sent = false;
 
-    int retries = 0;
+    i32 retries = 0;
 
     while (!sent && retries <= 5) {
         sent = Send(pMsg, pMsg->m_size, gsThisNetPlayerInfo.dpid,
@@ -425,7 +425,7 @@ void CDPlayHeroes::HandleHostXFer()
     QueueMsg(&setHost);
 }
 
-void CDPlayHeroes::HandlePlayerDrop(unsigned long dpid)
+void CDPlayHeroes::HandlePlayerDrop(u32 dpid)
 {
     logFile.Log("********Player dropped---->[%d]",
                 dpid);
@@ -433,7 +433,7 @@ void CDPlayHeroes::HandlePlayerDrop(unsigned long dpid)
     QueueMsg(&drop);
 }
 
-void CDPlayHeroes::HandleNewPlayer(unsigned long, char*, void*, unsigned long)
+void CDPlayHeroes::HandleNewPlayer(u32, char*, void*, u32)
 {
 }
 
@@ -461,7 +461,7 @@ CNetMsgHandler* CDPlayHeroes::GetNetMsgHandler()
     return m_pNetMsgHandler;
 }
 
-CChatManager::CChatManager(int maxChatLines)
+CChatManager::CChatManager(i32 maxChatLines)
 {
     currMsg = 0;
     pauseTime = 0;
@@ -538,7 +538,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
         --msgCount;
     }
 
-    int msgNbr = GetNextFreeMsgNbr();
+    i32 msgNbr = GetNextFreeMsgNbr();
     // Retail bug: a line of 127 or more bytes can lack a terminator.
     // The constructor clears only the first byte of each text buffer.
     strncpy(msgArray[msgNbr].sText, cOut, CHAT_LINE_LIMIT);
@@ -667,13 +667,13 @@ void CChatManager::PlayChatSound(sample* preferred)
         preferred = g_chatSample;
     if (!preferred)
         return;
-    int soundWasEnabled = gpSoundManager->m_playSounds;
+    i32 soundWasEnabled = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
     m_chatMemSample = gpSoundManager->MemorySample(preferred);
     gpSoundManager->m_playSounds = soundWasEnabled;
 }
 
-void CChatManager::UpdateWidget(textWidget* widget, bool killOld, int numLines)
+void CChatManager::UpdateWidget(textWidget* widget, bool killOld, i32 numLines)
 {
     if (pauseTime == 0) {
         UpdateNewChat();
@@ -688,12 +688,12 @@ void CChatManager::UpdateWidget(textWidget* widget, bool killOld, int numLines)
     changed = false;
 }
 
-int CChatManager::GetNextFreeMsgNbr()
+i32 CChatManager::GetNextFreeMsgNbr()
 {
     return (currMsg + msgCount) % maxLines;
 }
 
-int CChatManager::GetNextMsgNbr(int msgNbr)
+i32 CChatManager::GetNextMsgNbr(i32 msgNbr)
 {
     return (msgNbr + 1) % maxLines;
 }
@@ -713,7 +713,7 @@ void CChatManager::KillOldChat()
     chatKilled = false;
     if (msgCount == 0)
         return;
-    unsigned long elapsed =
+    u32 elapsed =
         GameTime::ElapsedSince(msgArray[currMsg].killTime);
     if (elapsed > g_chatLifetimeMs) {
         msgArray[currMsg].killTime = 0;
@@ -722,8 +722,8 @@ void CChatManager::KillOldChat()
         changed = true;
         chatKilled = true;
 
-        int msgNbr = currMsg;
-        int i = 0;
+        i32 msgNbr = currMsg;
+        i32 i = 0;
         while (i < msgCount - 1
                && GameTime::ElapsedSince(msgArray[msgNbr].killTime)
                       > g_chatLifetimeMs) {
@@ -739,8 +739,8 @@ void CChatManager::KillOldChat()
 // A new line starts aging when the widget first updates.
 void CChatManager::UpdateNewChat()
 {
-    int msgNbr = currMsg;
-    for (int i = 0; i < msgCount; ++i) {
+    i32 msgNbr = currMsg;
+    for (i32 i = 0; i < msgCount; ++i) {
         if (msgArray[msgNbr].killTime == 0)
             msgArray[msgNbr].killTime = GameTime::Get();
         msgNbr = GetNextMsgNbr(msgNbr);
@@ -750,7 +750,7 @@ void CChatManager::UpdateNewChat()
 // A long message can wrap to several lines. Work backward from the
 // selected message, then discard whole messages from the top until
 // the text fits.
-void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
+void CChatManager::UpdateWidgetText(i32 numLines, textWidget* widget)
 {
     widgetText[0] = 0;
     if (msgCount == 0)
@@ -758,16 +758,16 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
     if (position == -1)
         position = msgCount - 1;
 
-    const int lastMsg = position;
-    int firstMsg = lastMsg - numLines + 1;
+    const i32 lastMsg = position;
+    i32 firstMsg = lastMsg - numLines + 1;
     if (firstMsg < 0)
         firstMsg = 0;
 
-    int msgNbr = (currMsg + firstMsg) % maxLines;
-    int numLineArray[g_chatHistoryLines];
-    int lineCount = 0;
-    int totalLines = 0;
-    for (int i = firstMsg; i <= lastMsg; i++) {
+    i32 msgNbr = (currMsg + firstMsg) % maxLines;
+    i32 numLineArray[g_chatHistoryLines];
+    i32 lineCount = 0;
+    i32 totalLines = 0;
+    for (i32 i = firstMsg; i <= lastMsg; i++) {
         numLineArray[lineCount] =
             widget->Font->LineLength(msgArray[msgNbr].sText, widget->width);
         msgNbr = GetNextMsgNbr(msgNbr);
@@ -775,7 +775,7 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
         lineCount++;
     }
 
-    int droppedLine = 0;
+    i32 droppedLine = 0;
     while (totalLines > numLines) {
         totalLines -= numLineArray[droppedLine];
         firstMsg++;
@@ -783,7 +783,7 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
     }
 
     msgNbr = (currMsg + firstMsg) % maxLines;
-    int msg = firstMsg;
+    i32 msg = firstMsg;
     while (msg <= lastMsg) {
         strcat(widgetText, msgArray[msgNbr].sText);
         if (msg < lastMsg)
@@ -802,7 +802,7 @@ void CChatManager::PauseTimeOuts()
 
 void CChatManager::ResumeTimeOuts()
 {
-    for (int i = 0; i < g_chatHistoryLines; i++) {
+    for (i32 i = 0; i < g_chatHistoryLines; i++) {
         if (msgArray[i].killTime > 0)
             msgArray[i].killTime += GameTime::ElapsedSince(pauseTime);
     }
@@ -821,13 +821,13 @@ void CChatManager::ClearChat()
 {
     msgCount = 0;
     changed = true;
-    for (int i = 0; i < g_chatHistoryLines; i++)
+    for (i32 i = 0; i < g_chatHistoryLines; i++)
         msgArray[i].killTime = 0;
 }
 
 // Retail bug: the requested size is ignored. Both buffers keep the
 // capacity supplied to the constructor. The global chat uses 20 lines.
-void CChatManager::SetMaxLines(int maxChatLines)
+void CChatManager::SetMaxLines(i32 maxChatLines)
 {
     if (widgetText)
         delete[] widgetText;
@@ -843,7 +843,7 @@ void CChatManager::SetMaxLines(int maxChatLines)
     ClearChat();
 }
 
-void CChatManager::SetPosition(int newPos)
+void CChatManager::SetPosition(i32 newPos)
 {
     if (newPos < 0)
         newPos = msgCount - 1;
@@ -853,10 +853,10 @@ void CChatManager::SetPosition(int newPos)
     changed = true;
 }
 
-CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, const char* textString,
-    const char* textFontName, int colorIndex, font::EJustify justification,
-    const char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
-    int iReadType, int textInsetX, int textInsetY)
+CChatEdit::CChatEdit(i32 textWidgetX, i32 textWidgetY, i32 textWidgetWidth, i32 textWidgetHeight, i32 textStringSize, const char* textString,
+    const char* textFontName, i32 colorIndex, font::EJustify justification,
+    const char* backgroundIconName, i32 backgroundFrame, i32 textWidgetId, i32 textWidgetStyle,
+    i32 iReadType, i32 textInsetX, i32 textInsetY)
     : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight, textStringSize, textString, textFontName,
           colorIndex, justification, backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
           iReadType, textInsetX, textInsetY)
@@ -870,7 +870,7 @@ void CChatEdit::UpdateScreen()
         parentWindow->x + x, parentWindow->y + y, width, height);
 }
 
-int CChatEdit::OnKeyPress(message& msg)
+i32 CChatEdit::OnKeyPress(message& msg)
 {
     char key = GetCharPressed(msg);
     switch (key) {
@@ -889,12 +889,12 @@ int CChatEdit::OnKeyPress(message& msg)
             return OnFunctionKey(msg, key - KEYCODE_F1);
     }
 
-    int result = textEntryWidget::OnKeyPress(msg);
+    i32 result = textEntryWidget::OnKeyPress(msg);
     UpdateScreen();
     return result;
 }
 
-int CChatEdit::OnFunctionKey(message msg, int toWho)
+i32 CChatEdit::OnFunctionKey(message msg, i32 toWho)
 {
     if (Text.length() > 0)
         SendChat(GetText(), toWho);
@@ -904,7 +904,7 @@ int CChatEdit::OnFunctionKey(message msg, int toWho)
     return 1;
 }
 
-int CChatEdit::OnEnter(message msg)
+i32 CChatEdit::OnEnter(message msg)
 {
     if (Text.length() > 0)
         SendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
@@ -914,7 +914,7 @@ int CChatEdit::OnEnter(message msg)
     return 1;
 }
 
-int CChatEdit::OnEscape(message msg)
+i32 CChatEdit::OnEscape(message msg)
 {
     SetupDisplayString(
         "", 0);
@@ -944,7 +944,7 @@ CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
 
 bool InitRemote(eNetGameType iMPType, const char* sUserName)
 {
-    GameMode = static_cast<unsigned char>(iMPType);
+    GameMode = static_cast<u8>(iMPType);
     gbFollowPlayerMode = false;
     g_weMoved = false;
 
@@ -979,7 +979,7 @@ void RemoteCleanup()
     gsThisNetPlayerInfo = CNetPlayerInfo();
 }
 
-int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
+i32 TransmitRemoteDataDPID(CNetMsg* pMsg, u32 dpidTo,
                            bool compressMsg, bool guaranteed)
 {
     if (!gbRemoteOn || !pDPlay)
@@ -988,7 +988,7 @@ int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
         pMsg, dpidTo, compressMsg, guaranteed);
 }
 
-int TransmitRemoteData(CNetMsg* pMsg, int toWho,
+i32 TransmitRemoteData(CNetMsg* pMsg, i32 toWho,
                        bool compressMsg, bool guaranteed)
 {
     if (!gbRemoteOn || !pDPlay)
@@ -1001,7 +1001,7 @@ int TransmitRemoteData(CNetMsg* pMsg, int toWho,
 // ten-minute interval. Other turns reset the timer.
 void PollRemote()
 {
-    static unsigned long lastActiveUpdate = 0;
+    static u32 lastActiveUpdate = 0;
     if (gbGameOver)
         return;
 
@@ -1026,7 +1026,7 @@ void PollRemote()
 
 // A whisper includes the recipient's name in the local echo. Only
 // the whisper marker and the message text go over the network.
-void SendChat(const char* cChat, int toWho)
+void SendChat(const char* cChat, i32 toWho)
 {
     if (stricmp(cChat,
                  (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
@@ -1073,7 +1073,7 @@ void SendChat(const char* cChat, int toWho)
     TransmitRemoteData(&msg, toWho, false, false);
 }
 
-void ReceiveChat(char* cChat, int fromWho)
+void ReceiveChat(char* cChat, i32 fromWho)
 {
     chatMan.AddChat("%s: %s",
         gpGame->GetPlayerName(fromWho), cChat);
@@ -1095,7 +1095,7 @@ CAnimatedDlg::~CAnimatedDlg()
 }
 
 bool CAnimatedDlg::Setup(
-    const char* cText, font* pFont, const char* sSprite, int seq)
+    const char* cText, font* pFont, const char* sSprite, i32 seq)
 {
     m_sSprite = sSprite;
     m_seq = seq;
@@ -1120,24 +1120,24 @@ bool CAnimatedDlg::Setup(
 // The dialog offsets the draw origin by -minY to fit the highest
 // frame below the text. DrawSprite applies each crop displacement.
 void CAnimatedDlg::CalcSpriteDimensions(
-    CSprite* pSprite, int& maxWidth, int& maxHeight, int& minY)
+    CSprite* pSprite, i32& maxWidth, i32& maxHeight, i32& minY)
 {
-    int minX = 999;
-    int spanWidth = 0;
-    int spanHeight = 0;
+    i32 minX = 999;
+    i32 spanWidth = 0;
+    i32 spanHeight = 0;
     minY = 999;
 
-    int numFrames = pSprite->GetNumFrames(m_seq);
-    int s0x = pSprite->GetCroppedX(m_seq, 0);
-    int s0y = pSprite->GetCroppedY(m_seq, 0);
+    i32 numFrames = pSprite->GetNumFrames(m_seq);
+    i32 s0x = pSprite->GetCroppedX(m_seq, 0);
+    i32 s0y = pSprite->GetCroppedY(m_seq, 0);
 
-    int sx;
-    int sy;
-    int sw;
-    int sh;
-    int dx;
-    int dy;
-    for (int i = 0; i < numFrames; ++i) {
+    i32 sx;
+    i32 sy;
+    i32 sw;
+    i32 sh;
+    i32 dx;
+    i32 dy;
+    for (i32 i = 0; i < numFrames; ++i) {
         sx = pSprite->GetCroppedX(m_seq, i);
         sy = pSprite->GetCroppedY(m_seq, i);
         sw = pSprite->GetCroppedWidth(m_seq, i);
@@ -1159,16 +1159,16 @@ void CAnimatedDlg::CalcSpriteDimensions(
 }
 
 void CAnimatedDlg::CalcDimensions(
-    const char* cText, font* pFont, int& winX, int& winY,
-    int& winWidth, int& winHeight)
+    const char* cText, font* pFont, i32& winX, i32& winY,
+    i32& winWidth, i32& winHeight)
 {
     CTextDialog::CalcDimensions(
         cText, pFont, winX, winY, winWidth, winHeight);
 
     m_pSprite = ResourceManager::GetSprite(m_sSprite);
-    int spW;
-    int spH;
-    int minY;
+    i32 spW;
+    i32 spH;
+    i32 minY;
     CalcSpriteDimensions(m_pSprite, spW, spH, minY);
 
     if (spW > winWidth) {
@@ -1185,20 +1185,20 @@ void CAnimatedDlg::CalcDimensions(
 
 void CAnimatedDlg::DrawSprite()
 {
-    int s0x = m_pSprite->GetCroppedX(m_seq, 0);
-    int s0y = m_pSprite->GetCroppedY(m_seq, 0);
-    int sx = m_pSprite->GetCroppedX(m_seq, m_spriteFrame);
-    int sy = m_pSprite->GetCroppedY(m_seq, m_spriteFrame);
-    int sw = m_pSprite->GetCroppedWidth(m_seq, m_spriteFrame);
-    int sh = m_pSprite->GetCroppedHeight(m_seq, m_spriteFrame);
-    int dx = m_spriteX + x + (sx - s0x);
-    int dy = m_spriteY + y + (sy - s0y);
+    i32 s0x = m_pSprite->GetCroppedX(m_seq, 0);
+    i32 s0y = m_pSprite->GetCroppedY(m_seq, 0);
+    i32 sx = m_pSprite->GetCroppedX(m_seq, m_spriteFrame);
+    i32 sy = m_pSprite->GetCroppedY(m_seq, m_spriteFrame);
+    i32 sw = m_pSprite->GetCroppedWidth(m_seq, m_spriteFrame);
+    i32 sh = m_pSprite->GetCroppedHeight(m_seq, m_spriteFrame);
+    i32 dx = m_spriteX + x + (sx - s0x);
+    i32 dy = m_spriteY + y + (sy - s0y);
     m_pSprite->DrawCreature(
         m_seq, m_spriteFrame, sx, sy, sw, sh,
         gpWindowManager->screenBitmap, dx, dy, false, 0);
 }
 
-int CAnimatedDlg::handle_message(message& msg)
+i32 CAnimatedDlg::handle_message(message& msg)
 {
     TickAnimation();
     return 0;
@@ -1206,7 +1206,7 @@ int CAnimatedDlg::handle_message(message& msg)
 
 void CAnimatedDlg::TickAnimation()
 {
-    unsigned long currentTime = GameTime::Get();
+    u32 currentTime = GameTime::Get();
     if (GameTime::ElapsedSince(m_lastTick) < 200)
         return;
     m_spriteFrame = (m_spriteFrame + 1) % m_pSprite->GetNumFrames(m_seq);
@@ -1217,12 +1217,12 @@ void CAnimatedDlg::TickAnimation()
 
 // Apply the local player's colors once, then draw the window twice
 // before adding the sprite.
-void CAnimatedDlg::DrawWindow(bool update, int iLowID, int iHighIDtrue)
+void CAnimatedDlg::DrawWindow(bool update, i32 iLowID, i32 iHighIDtrue)
 {
     if (!m_palUpdated) {
         playerData* thisPlayer = gpGame->GetLocalPlayer();
         if (thisPlayer) {
-            for (int id = beginID; id <= endID; ++id)
+            for (i32 id = beginID; id <= endID; ++id)
                 BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                     id, gpGame->GetLocalPlayerGamePos());
@@ -1239,8 +1239,8 @@ void CAnimatedDlg::DrawWindow(bool update, int iLowID, int iHighIDtrue)
 // until the host announces that everyone is ready.
 class CWaitForReadyPlayersDlg : public CAnimatedDlg {
 public:
-    unsigned long startTime;
-    unsigned long lastMsg;
+    u32 startTime;
+    u32 lastMsg;
     CNetMsgHandlerPause m_netMsgHandler;
 
     CWaitForReadyPlayersDlg()
@@ -1258,7 +1258,7 @@ public:
         startTime = GameTime::Get();
         SRand(startTime);
 
-        int creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
+        i32 creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
         while (creature == eCreatureArchDevil || creature == eCreatureDevil)
             creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
 
@@ -1272,7 +1272,7 @@ public:
         }
     }
 
-    virtual int handle_message(message& msg)
+    virtual i32 handle_message(message& msg)
     {
         CAnimatedDlg::handle_message(msg);
         PollSound();
@@ -1332,7 +1332,7 @@ public:
 
     bool AllPlayersReady()
     {
-        for (int i = 0; i < kNumPlayers; ++i) {
+        for (i32 i = 0; i < kNumPlayers; ++i) {
             if (gpGame->IsHuman(i) && !playerReady[i])
                 return false;
         }
@@ -1340,11 +1340,11 @@ public:
     }
 
 protected:
-    unsigned char playerReady[kNumPlayers];
+    u8 playerReady[kNumPlayers];
 
-    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
+    i32 OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
     {
-        int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
+        i32 gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
         if (gamePos != -1)
             gpGame->player[gamePos].ClearNetInfo();
         if (AllPlayersReady())
@@ -1503,7 +1503,7 @@ bool HandleMPlayerLaunch()
 
         bool connected = false;
         CAutoArray<CDPlaySession> sessions;
-        for (int attempt = 0; attempt < 3; ++attempt) {
+        for (i32 attempt = 0; attempt < 3; ++attempt) {
             if (pDPlay->EnumSessions(&sessions, 0, DPENUMSESSIONS_ALL)) {
                 if (sessions.GetCount() > 0) {
                     CDPlaySession* session = sessions.Get(0);
@@ -1596,11 +1596,11 @@ bool LobbyLaunchConnect()
 
     logFile.Log("Successful connect!");
 #if HOMM3_FIX_BUGS
-    const int nameLength = kMaxPlayerNameLength;
+    const i32 nameLength = kMaxPlayerNameLength;
 #else
     // Retail bug: the lobby copied one more character than the name
     // limit, then wrote the terminator past its field in gConfig.
-    const int nameLength = kNetworkNameBytes;
+    const i32 nameLength = kNetworkNameBytes;
 #endif
     strncpy(gConfig.cNetName, connection->lpPlayerName->lpszShortNameA, nameLength);
     gConfig.cNetName[nameLength] = '\0';
@@ -1622,9 +1622,9 @@ bool LobbyLaunchConnect()
     return true;
 }
 
-int GetPlayerPos(unsigned long dpid)
+i32 GetPlayerPos(u32 dpid)
 {
-    for (int i = 0; i < kNumPlayers; ++i) {
+    for (i32 i = 0; i < kNumPlayers; ++i) {
         if (gpGame->player[i].dpid == dpid)
             return i;
     }
@@ -1632,7 +1632,7 @@ int GetPlayerPos(unsigned long dpid)
 }
 
 // Search backward around the player slots. At least one human remains.
-int GetPriorPlayer(int gamePos)
+i32 GetPriorPlayer(i32 gamePos)
 {
     do {
         --gamePos;
@@ -1643,9 +1643,9 @@ int GetPriorPlayer(int gamePos)
 }
 
 bool IsValidHuman(
-    CAutoArray<CDPlayPlayer>& playerArray, unsigned long dpid)
+    CAutoArray<CDPlayPlayer>& playerArray, u32 dpid)
 {
-    for (unsigned long i = 0; i < playerArray.GetCount(); ++i) {
+    for (u32 i = 0; i < playerArray.GetCount(); ++i) {
         CDPlayPlayer* player = playerArray.Get(i);
         if (player->GetId() == dpid)
             return true;
@@ -1658,7 +1658,7 @@ void UpdateCurrentPlayers()
     CAutoArray<CDPlayPlayer> playerArray;
     pDPlay->EnumPlayers(&playerArray, NULL, 0);
 
-    for (int i = 0; i < kNumPlayers; ++i) {
+    for (i32 i = 0; i < kNumPlayers; ++i) {
         // Leave connected players alone. Revert all other slots to
         // computer control.
         if (gpGame->player[i].dpid
@@ -1679,9 +1679,9 @@ void UpdateCurrentPlayers()
 // If the player on turn drops out, the previous human has the last
 // usable turn save. The host either reloads it or asks that player
 // to restore it.
-void HandlePlayerDrop(unsigned long dpid)
+void HandlePlayerDrop(u32 dpid)
 {
-    int playerPos = GetPlayerPos(dpid);
+    i32 playerPos = GetPlayerPos(dpid);
     if (playerPos == -1)
         return;
 
@@ -1732,7 +1732,7 @@ void HandleNewHost()
 
 // Try the local outgoing save first, then the last incoming save.
 // Rebuild both the current and watched player from the local seat.
-void OnPlayerDropUpdateMsg(unsigned long dpid)
+void OnPlayerDropUpdateMsg(u32 dpid)
 {
     logFile.Log("OnPlayerDropUpdateMsg (%d)",
                 dpid);
@@ -1753,7 +1753,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
     hourGlass.Stop();
     UpdateCurrentPlayers();
 
-    int playerPos = gpGame->GetGamePosFromDPID(dpid);
+    i32 playerPos = gpGame->GetGamePosFromDPID(dpid);
     if (playerPos != -1) {
         gpGame->player[playerPos].ClearNetInfo();
     }
@@ -1775,7 +1775,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
     }
 }
 
-void HandlePlayerDead(int deadGuy, bool showMsg)
+void HandlePlayerDead(i32 deadGuy, bool showMsg)
 {
     gpGame->playerDead[deadGuy] = 1;
 
@@ -1811,8 +1811,8 @@ void HandlePlayerWon(CNetMsg* pNetMsg)
     CPlayerWonMsg* message = static_cast<CPlayerWonMsg*>(pNetMsg);
     gpGame->sMapHeader.m_victoryCondition = message->m_victoryConditionStruct;
 
-    int bGameWon;
-    int bGameLost;
+    i32 bGameWon;
+    i32 bGameLost;
     bGameWon = 0;
     bGameLost = 0;
     gbGameOver = 1;
@@ -1827,8 +1827,8 @@ void HandlePlayerWon(CNetMsg* pNetMsg)
 void HandlePlayerLost(CNetMsg* pNetMsg)
 {
     CPlayerLostMsg* message = static_cast<CPlayerLostMsg*>(pNetMsg);
-    int bGameWon;
-    int bGameLost;
+    i32 bGameWon;
+    i32 bGameLost;
     bGameWon = 0;
     bGameLost = 0;
     DisplayLCWinLoss(message->m_lossConditionStruct,
@@ -1861,12 +1861,12 @@ CLevelPickWaitDlg::CLevelPickWaitDlg()
     m_playerDropped = false;
 }
 
-void CLevelPickWaitDlg::WaitForLevels(int fromWho)
+void CLevelPickWaitDlg::WaitForLevels(i32 fromWho)
 {
     m_fromWho = fromWho;
     SRand(GameTime::Get());
 
-    int creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
+    i32 creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
         creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
 
@@ -1875,7 +1875,7 @@ void CLevelPickWaitDlg::WaitForLevels(int fromWho)
     DoModal(false);
 }
 
-int CLevelPickWaitDlg::handle_message(message& msg)
+i32 CLevelPickWaitDlg::handle_message(message& msg)
 {
     CAnimatedDlg::handle_message(msg);
     PollSound();
@@ -1916,10 +1916,10 @@ int CLevelPickWaitDlg::handle_message(message& msg)
 
 // Only a drop by the player choosing a skill closes this dialog.
 // DoCombat uses the flag to finish the level check locally.
-int CLevelPickWaitDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
+i32 CLevelPickWaitDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
     CPlayerDropMsg* dropMsg = static_cast<CPlayerDropMsg*>(pNetMsg);
-    int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
+    i32 gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
     if (gamePos == m_fromWho) {
         m_playerDropped = true;
         HandlePlayerDrop(dropMsg->m_dpidFrom);
@@ -1955,16 +1955,16 @@ CWaitForRemoteBattleDlg::CWaitForRemoteBattleDlg()
 
 // The battle wait shows a rightward attack. Unlike the two walking
 // animations, it accepts both devils.
-void CWaitForRemoteBattleDlg::Wait(int playerPos)
+void CWaitForRemoteBattleDlg::Wait(i32 playerPos)
 {
     m_playerPos = playerPos;
-    int creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
+    i32 creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
     Setup((*GameText)[GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE], medFont,
           akCreatureTypeTraits[creature].m_sprite_name, cs_attack_r);
     DoModal(false);
 }
 
-int CWaitForRemoteBattleDlg::handle_message(message& msg)
+i32 CWaitForRemoteBattleDlg::handle_message(message& msg)
 {
     CAnimatedDlg::handle_message(msg);
     PollSound();
@@ -2010,16 +2010,16 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
 }
 
 // Remember the slot before HandlePlayerDrop clears the network ID.
-int CWaitForRemoteBattleDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
+i32 CWaitForRemoteBattleDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
-    int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
+    i32 gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
     HandlePlayerDrop(pNetMsg->m_dpidFrom);
     if (gamePos == m_playerPos)
         return ExitDialog(msg);
     return 0;
 }
 
-CSaveScreen::CSaveScreen(int w, int h)
+CSaveScreen::CSaveScreen(i32 w, i32 h)
     : Bitmap16Bit(w, h)
 {
     screenSaved = false;
@@ -2027,7 +2027,7 @@ CSaveScreen::CSaveScreen(int w, int h)
     m_y = 0;
 }
 
-void CSaveScreen::Save(int x, int y)
+void CSaveScreen::Save(i32 x, i32 y)
 {
     m_x = x;
     m_y = y;
@@ -2069,7 +2069,7 @@ CGameTransferSmack::~CGameTransferSmack()
         delete m_saveScreen;
 }
 
-void CGameTransferSmack::Setup(int x, int y, bool sending,
+void CGameTransferSmack::Setup(i32 x, i32 y, bool sending,
                                bool drawText)
 {
     m_x = x;
@@ -2089,7 +2089,7 @@ void CGameTransferSmack::Start()
 // is rounded separately. The map can use the animation without text.
 void CGameTransferSmack::SetPercentage(float pct)
 {
-    int frame = static_cast<int>(20.0f * pct);
+    i32 frame = static_cast<i32>(20.0f * pct);
     m_lastFrame = frame;
     SmackManager::SetSmackFrame(frame);
     DrawCurrentFrame();
@@ -2149,8 +2149,8 @@ CGameTransferDlg::CGameTransferDlg(bool sending)
 // Center a 160 by 160 pixel window. The progress movie starts
 // 15 pixels inside it on both axes.
 void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
-                                      int& winX, int& winY,
-                                      int& winWidth, int& winHeight)
+                                      i32& winX, i32& winY,
+                                      i32& winWidth, i32& winHeight)
 {
     winHeight = CGameTransferSmack::MOVIE_SIZE;
     winWidth = CGameTransferSmack::MOVIE_SIZE;
@@ -2283,9 +2283,9 @@ void CTurnDuration::CheckForWarning()
     if (m_pauseTime > 0)
         return;
 
-    unsigned long currTime = GameTime::Get();
+    u32 currTime = GameTime::Get();
     if (GameTime::ElapsedSince(m_lastWarned) >= m_nextWarning) {
-        long timeLeft = m_turnStartTime + m_currDuration - currTime;
+        i32 timeLeft = m_turnStartTime + m_currDuration - currTime;
         if (timeLeft < 0) {
             m_nextWarning = 0;
             return;
@@ -2299,7 +2299,7 @@ void CTurnDuration::CheckForWarning()
                 chatMan.TurnDurationMsg((*GameText)[GENERAL_TEXT_TURN_MINUTES_REMAINING_FORMAT], minutes);
         } else {
             // A 29-second remainder is announced as the 30-second mark.
-            int seconds = timeLeft / MS_PER_SECOND;
+            i32 seconds = timeLeft / MS_PER_SECOND;
             if (seconds == 29)
                 seconds = 30;
             if (seconds == 1)
@@ -2324,7 +2324,7 @@ void CTurnDuration::CheckForWarning()
     }
 }
 
-bool CTurnDuration::IsClose(unsigned long howClose)
+bool CTurnDuration::IsClose(u32 howClose)
 {
     if (!IsOn())
         return false;
@@ -2344,7 +2344,7 @@ void CTurnDuration::Clear()
     m_nextWarning = 0;
 }
 
-void CTurnDuration::SetDuration(unsigned long ms)
+void CTurnDuration::SetDuration(u32 ms)
 {
     m_turnStartTime = 0;
     m_currDuration = ms;
@@ -2363,7 +2363,7 @@ void CTurnDuration::Start()
         m_nextWarning = m_currDuration / 2;
 }
 
-void CTurnDuration::AddTime(unsigned long howMuch)
+void CTurnDuration::AddTime(u32 howMuch)
 {
     m_turnStartTime += howMuch;
     m_lastWarned += howMuch;
@@ -2428,12 +2428,12 @@ void CHourGlass::Start()
 }
 
 // Never called. No caller requests per-player send queue statistics.
-bool GetQueueSize(int toWho, DWORD& numMsgs,
+bool GetQueueSize(i32 toWho, DWORD& numMsgs,
                   DWORD& queueSize)
 {
     if (!pDPlay)
         return false;
-    unsigned long dpidTo = DPID_ALLPLAYERS;
+    u32 dpidTo = DPID_ALLPLAYERS;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL)
         dpidTo = gpGame->player[toWho].dpid;
     if (!pDPlay->GetSendQueueSize(gsThisNetPlayerInfo.dpid, dpidTo,

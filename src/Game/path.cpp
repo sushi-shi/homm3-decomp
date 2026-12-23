@@ -7,20 +7,20 @@
 // Unused.
 // maxMoves and bLiteralTarget are ignored. The stack's speed normally
 // limits movement and Bind prevents it altogether.
-int army::FindPath(int fpTargetCellIndex, int maxMoves, bool bMoveUnlimited, bool bLiteralTarget)
+i32 army::FindPath(i32 fpTargetCellIndex, i32 maxMoves, bool bMoveUnlimited, bool bLiteralTarget)
 {
     if (!combatManager::ValidHex(fpTargetCellIndex))
         return 0;
-    int moves = (!gpCombatManager->InPlacementPhase && !bMoveUnlimited)
+    i32 moves = (!gpCombatManager->InPlacementPhase && !bMoveUnlimited)
         ? GetSpeed() : 99;
     if (get_spell_time(eSpellBind))
         moves = 0;
-    int found = gpSearchArray->FindCombatPath(this, get_controlling_side(),
+    i32 found = gpSearchArray->FindCombatPath(this, get_controlling_side(),
         fpTargetCellIndex, gpCombatManager->InPlacementPhase, moves);
     return found;
 }
 
-bool army::ValidPath(int destIndex, bool bLiteralTest)
+bool army::ValidPath(i32 destIndex, bool bLiteralTest)
 {
     if (!combatManager::ValidHex(destIndex))
         return false;
@@ -30,13 +30,13 @@ bool army::ValidPath(int destIndex, bool bLiteralTest)
     return true;
 }
 
-unsigned army::GetAttackMask(int currIndex, EAttackCriteria criteria, int iLiteralTargetIndex) const
+u32 army::GetAttackMask(i32 currIndex, EAttackCriteria criteria, i32 iLiteralTargetIndex) const
 {
-    unsigned retMask = Is(creatureDoubleWide) ? 0
+    u32 retMask = Is(creatureDoubleWide) ? 0
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
-    int wDummy;
-    const int dirs = attack_direction_count();
-    unsigned bit = 1;
+    i32 wDummy;
+    const i32 dirs = attack_direction_count();
+    u32 bit = 1;
     for (ECombatDirection direction = COMBAT_DIRECTION_NORTHEAST; direction < dirs;
          direction = ECombatDirection(direction + 1)) {
         if (!ValidAttack(currIndex, direction, criteria, iLiteralTargetIndex, &wDummy))
@@ -46,8 +46,8 @@ unsigned army::GetAttackMask(int currIndex, EAttackCriteria criteria, int iLiter
     return retMask;
 }
 
-int army::ValidAttack(int currIndex, ECombatDirection direction, EAttackCriteria criteria,
-                      int iLiteralIndex, int* testCellIndex) const
+i32 army::ValidAttack(i32 currIndex, ECombatDirection direction, EAttackCriteria criteria,
+                      i32 iLiteralIndex, i32* testCellIndex) const
 {
     if (!combatManager::ValidHex(currIndex))
         return 0;
@@ -57,7 +57,7 @@ int army::ValidAttack(int currIndex, ECombatDirection direction, EAttackCriteria
     //         5  6  0              5  6  0
     //       4  [<][A] 1          4  [A][>] 1
     //         3  7  2              3  7  2
-    int other = currIndex;
+    i32 other = currIndex;
     if (sMonInfo.attributes & creatureDoubleWide) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER) {
             *testCellIndex = GetAdjacentCellIndex(currIndex,
@@ -108,7 +108,7 @@ int army::ValidAttack(int currIndex, ECombatDirection direction, EAttackCriteria
     return 0;
 }
 
-int army::GetAdjacentCellIndex(int currIndex, ECombatDirection direction) const
+i32 army::GetAdjacentCellIndex(i32 currIndex, ECombatDirection direction) const
 {
     if (!combatManager::ValidHex(currIndex))
         return combatManager::INVALID_HEX_INDEX;
@@ -121,7 +121,7 @@ int army::GetAdjacentCellIndex(int currIndex, ECombatDirection direction) const
     return gpCombatManager->gAdjacentIndex[currIndex][direction];
 }
 
-long army::get_adjacent_hex(long hex, ECombatDirection direction) const
+i32 army::get_adjacent_hex(i32 hex, ECombatDirection direction) const
 {
     if (Is(creatureDoubleWide)) {
         if (facing == FACING_LEFT) {
@@ -136,7 +136,7 @@ long army::get_adjacent_hex(long hex, ECombatDirection direction) const
     return GetAdjacentCellIndex(hex, direction);
 }
 
-int GetAdjacentCellIndexNoArmy(int currIndex, ECombatDirection direction)
+i32 GetAdjacentCellIndexNoArmy(i32 currIndex, ECombatDirection direction)
 {
     if (!combatManager::ValidHex(currIndex))
         return combatManager::INVALID_HEX_INDEX;
@@ -159,20 +159,20 @@ ECombatDirection OppositeDirection(ECombatDirection direction)
 // Never called.
 // Try unblocked directions toward the destination first. The row
 // parity breaks vertical ties.
-ECombatDirection army::GetBestDirection(int currIndex, int destIndex, int currMask)
+ECombatDirection army::GetBestDirection(i32 currIndex, i32 destIndex, i32 currMask)
 {
     if (!combatManager::ValidHex(currIndex)
         || !combatManager::ValidHex(destIndex))
         return COMBAT_DIRECTION_NONE;
 
-    int currX = combatManager::GridX(currIndex);
-    int currY = combatManager::GridY(currIndex);
-    int destX = combatManager::GridX(destIndex);
-    int destY = combatManager::GridY(destIndex);
-    int up = 0;
-    int down = 0;
-    int left = 0;
-    int right = 0;
+    i32 currX = combatManager::GridX(currIndex);
+    i32 currY = combatManager::GridY(currIndex);
+    i32 destX = combatManager::GridX(destIndex);
+    i32 destY = combatManager::GridY(destIndex);
+    i32 up = 0;
+    i32 down = 0;
+    i32 left = 0;
+    i32 right = 0;
     if (destX > currX)
         right = 1;
     else if (destX != currX)

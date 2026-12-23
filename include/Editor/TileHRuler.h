@@ -7,19 +7,20 @@
 #ifndef HOMM3_EDITOR_TILEHRULER_H
 #define HOMM3_EDITOR_TILEHRULER_H
 
+#include "fixed_ints.h"
 #include "Editor/Tile.h"
 
 class TTileHRuler : public CWnd {
 public:
-    TTileHRuler(CWnd* pParent, unsigned int range, TZoom zoom);
+    TTileHRuler(CWnd* pParent, u32 range, TZoom zoom);
     ~TTileHRuler();
 
-    void move(const CPoint& pos, unsigned int width);
-    void setStartTile(int startTile);
+    void move(const CPoint& pos, u32 width);
+    void setStartTile(i32 startTile);
     void setZoom(TZoom zoom);
-    void setRange(unsigned int range);
-    void setHighlight(unsigned int tile);
-    unsigned int getHeight() const { return _m_height; }
+    void setRange(u32 range);
+    void setHighlight(u32 tile);
+    u32 getHeight() const { return _m_height; }
 
 protected:
     afx_msg void OnWindowPosChanging(WINDOWPOS* lpwndpos);
@@ -28,13 +29,13 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    unsigned int _computeHighlightWidth(CDC* pDC);
-    int _computeHighlightPos(unsigned int width) const;
+    u32 _computeHighlightWidth(CDC* pDC);
+    i32 _computeHighlightPos(u32 width) const;
 
-    unsigned int _m_height;
-    unsigned int _m_startTileX;
-    unsigned int _m_range;
-    unsigned int _m_highlight;
+    u32 _m_height;
+    u32 _m_startTileX;
+    u32 _m_range;
+    u32 _m_highlight;
     CString _m_highlightText;
     TZoom _m_zoom;
     CBitmap _m_backBuffer;

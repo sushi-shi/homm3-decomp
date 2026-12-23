@@ -19,7 +19,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/Town.h"
 
-THeroPropsSheet::THeroPropsSheet(LPCTSTR pszCaption, CWnd* pParentWnd, const TGameMap& oldMap, bool bSecondLayer, unsigned int objID)
+THeroPropsSheet::THeroPropsSheet(LPCTSTR pszCaption, CWnd* pParentWnd, const TGameMap& oldMap, bool bSecondLayer, u32 objID)
     : CPropertySheet(pszCaption, pParentWnd),
       _m_map(oldMap),
       _m_bSecondLayer(bSecondLayer),
@@ -138,7 +138,7 @@ BOOL THeroPropsSheet::OnInitDialog()
     return bResult;
 }
 
-TRandomHeroPropsSheet::TRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID,
+TRandomHeroPropsSheet::TRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID,
                                              bool bAnyAvailableOwner)
     : THeroPropsSheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[RANDOM_HERO].m_name),
                       pParentWnd, *pMap, bSecondLayer, objID),
@@ -167,9 +167,9 @@ bool TRandomHeroPropsSheet::wasModified() const
     return THeroPropsSheet::wasModified() || _m_pGeneralPage->wasModified();
 }
 
-int TRandomHeroPropsSheet::DoModal()
+i32 TRandomHeroPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (result == IDOK && wasModified())
         *_m_pMap = *_m_pNewMap;
     return result;
@@ -182,7 +182,7 @@ BOOL TRandomHeroPropsSheet::OnInitDialog()
     return bResult;
 }
 
-TNonRandomHeroPropsSheet::TNonRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID,
+TNonRandomHeroPropsSheet::TNonRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID,
                                                    bool bAnyAvailableOwner)
     : THeroPropsSheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[HERO].m_name),
                       pParentWnd, *pMap, bSecondLayer, objID),
@@ -242,15 +242,15 @@ bool TNonRandomHeroPropsSheet::wasModified() const
     return THeroPropsSheet::wasModified() || _m_pGeneralPage->wasModified() || _m_pBiographyPage->wasModified();
 }
 
-int TNonRandomHeroPropsSheet::DoModal()
+i32 TNonRandomHeroPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (result == IDOK && wasModified())
         *_m_pMap = *_m_pNewMap;
     return result;
 }
 
-TPrisonPropsSheet::TPrisonPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+TPrisonPropsSheet::TPrisonPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID)
     : THeroPropsSheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[PRISON].m_name),
                       pParentWnd, *pMap, bSecondLayer, objID),
       _m_pMap(pMap),
@@ -330,9 +330,9 @@ bool TPrisonPropsSheet::wasModified() const
     return THeroPropsSheet::wasModified() || _m_pGeneralPage->wasModified() || _m_pBiographyPage->wasModified();
 }
 
-int TPrisonPropsSheet::DoModal()
+i32 TPrisonPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (result == IDOK && wasModified())
         *_m_pMap = *_m_pNewMap;
     return result;

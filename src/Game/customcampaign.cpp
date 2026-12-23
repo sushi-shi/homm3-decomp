@@ -22,8 +22,8 @@ namespace {
 class TStreamBufFile : public TAbstractFile {
 public:
     TStreamBufFile(std::streambuf* newBuffer) : m_buffer(newBuffer) {}
-    virtual unsigned int read(void* data, unsigned int size);
-    virtual unsigned int write(const void* data, unsigned int size);
+    virtual u32 read(void* data, u32 size);
+    virtual u32 write(const void* data, u32 size);
 
     std::streambuf* m_buffer;
 };
@@ -134,11 +134,11 @@ const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
 
 // A campaign movie number selects both a SmackOptions row and a
 // narration file. The video IDs are not sequential.
-const int g_campaignVideoIds[CAMPAIGN_MOVIE_COUNT] = { 38, 39, 40, 45, 46, 47, 41, 42, 43, 48, 49, 50, 51, 55, 62, 56, 57, 58, 52, 53, 54, 59, 60, 61, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 102, 103, 104, 105, 106, 107, 113, 114, 115, 116, 117, 97, 98, 99, 100, 101, 108, 109, 110, 111, 112, 118, 119, 120, 121, 122, 136, 137, 138, 139, 140, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135 };
+const i32 g_campaignVideoIds[CAMPAIGN_MOVIE_COUNT] = { 38, 39, 40, 45, 46, 47, 41, 42, 43, 48, 49, 50, 51, 55, 62, 56, 57, 58, 52, 53, 54, 59, 60, 61, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 102, 103, 104, 105, 106, 107, 113, 114, 115, 116, 117, 97, 98, 99, 100, 101, 108, 109, 110, 111, 112, 118, 119, 120, 121, 122, 136, 137, 138, 139, 140, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135 };
 const char* const CampaignVoice[CAMPAIGN_MOVIE_COUNT] = { "g1a", "g1b", "g1c", "e1a", "e1b", "e1c", "n1a", "n1b", "n1c_d", "g2a", "g2b", "g2c", "g2d", "e2a", "e2Ae", "e2b", "e2c", "e2d", "g3a", "g3b", "g3c", "s1a", "s1b", "s1c", "ABvoAB1", "ABvoAB2", "ABvoAB3", "ABvoAB4", "ABvoAB5", "ABvoAB6", "ABvoAB7", "ABvoAB8", "ABvoAB9", "ABvoDB1", "ABvoDB2", "ABvoDB3", "ABvoDB4", "ABvoDB5", "ABvoDS1", "ABvoDS2", "ABvoDS3", "ABvoDS4", "ABvoDS5", "ABvoFL1", "ABvoFL2", "ABvoFL3", "ABvoFL4", "ABvoFL5", "ABvoFW1", "ABvoFW2", "ABvoFW3", "ABvoFW4", "ABvoFW5", "ABvoPF1", "ABvoPF2", "ABvoPF3", "ABvoPF4", "H3x2BBa", "H3x2BBb", "H3x2BBc", "H3x2BBd", "H3x2BBe", "H3x2BBf", "H3x2ELa", "H3x2ELb", "H3x2ELc", "H3x2ELd", "H3x2ELe", "H3x2HSa", "H3x2HSb", "H3x2HSc", "H3x2HSd", "H3x2HSe", "H3x2NBa", "H3x2NBb", "H3x2NBc", "H3x2NBd", "H3x2NBe", "H3x2RNa", "H3x2RNb", "H3x2RNc", "H3x2RNd", "H3x2RNe", "H3x2SPa", "H3x2SPb", "H3x2SPc", "H3x2SPd", "H3x2SPe", "H3x2UAa", "H3x2UAb", "H3x2UAc", "H3x2UAd", "H3x2UAe", "H3x2UAf", "H3x2UAg", "H3x2UAh", "H3x2UAi", "H3x2UAj", "H3x2UAk", "H3x2UAl", "H3x2UAm" };
 
 // Pool indices for the seven original campaigns in old saves.
-static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4] = {
+static const i32 g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4] = {
     {0, 0, 0, 0},
     {0, 0, 0, 0},
     {0, 1, 0, 0},
@@ -149,39 +149,39 @@ static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4] = {
 };
 
 // Copying primary skills temporarily swaps the slots before the catapult.
-static const int g_crossoverPrimaryArtifactSlots = eArtifactSlotWarMachine4;
-static const int g_mutareCrossoverSkillBonus = 4;
-static const int g_xeronCrossoverPatrolRadius = 10;
+static const i32 g_crossoverPrimaryArtifactSlots = eArtifactSlotWarMachine4;
+static const i32 g_mutareCrossoverSkillBonus = 4;
+static const i32 g_xeronCrossoverPatrolRadius = 10;
 
 // Movie 17 and every movie from 24 onward except 69 begin 100 pixels lower.
 // Only movie 100 plays without looping.
-static const int g_campaignVideoLowered = 0x11;
-static const int g_campaignVideoFirstLowered = 0x18;
-static const int g_campaignVideoRaised = 0x45;
-static const int g_campaignVideoLoweredY = 100;
-static const int g_campaignVideoNoLoop = 100;
+static const i32 g_campaignVideoLowered = 0x11;
+static const i32 g_campaignVideoFirstLowered = 0x18;
+static const i32 g_campaignVideoRaised = 0x45;
+static const i32 g_campaignVideoLoweredY = 100;
+static const i32 g_campaignVideoNoLoop = 100;
 // The subtitle strip's scroll margin and colour.
-static const int g_campaignSubtitleScrollMargin = 0x4d;
-static const int g_campaignSubtitleColor = 0x11f;
-static const int g_campaignLingerMs = 3000;
-static const int g_campaignVideoLingerMs = 5000;
+static const i32 g_campaignSubtitleScrollMargin = 0x4d;
+static const i32 g_campaignSubtitleColor = 0x11f;
+static const i32 g_campaignLingerMs = 3000;
+static const i32 g_campaignVideoLingerMs = 5000;
 
 namespace {
-unsigned int TStreamBufFile::read(void* data, unsigned int size)
+u32 TStreamBufFile::read(void* data, u32 size)
 {
     return m_buffer->sgetn(static_cast<char*>(data), size);
 }
 
-unsigned int TStreamBufFile::write(const void* data, unsigned int size)
+u32 TStreamBufFile::write(const void* data, u32 size)
 {
     return m_buffer->sputn(static_cast<const char*>(data), size);
 }
 
-int hero_power(const hero& this_hero)
+i32 hero_power(const hero& this_hero)
 {
-    int pri_skill = this_hero.get_primary_skill_total();
-    int sec_skill = 0;
-    for (int skill = 0; skill < kNumSecSkills; ++skill)
+    i32 pri_skill = this_hero.get_primary_skill_total();
+    i32 sec_skill = 0;
+    for (i32 skill = 0; skill < kNumSecSkills; ++skill)
         sec_skill += this_hero.SSLevel[skill];
     return pri_skill + sec_skill;
 }
@@ -194,8 +194,8 @@ public:
 // Rank by power, then experience, then hero ID, highest first.
 bool f_compare_heroes::operator()(const hero& lhs, const hero& rhs)
 {
-    int leftValue = hero_power(lhs);
-    int rightValue = hero_power(rhs);
+    i32 leftValue = hero_power(lhs);
+    i32 rightValue = hero_power(rhs);
     if (leftValue != rightValue)
         return leftValue > rightValue;
     leftValue += lhs.experience;
@@ -212,13 +212,13 @@ t_start_bonus::~t_start_bonus()
 
 // The strongest-hero choice keeps the first hero in a tie. The
 // generated-hero choice uses the first entry in the player's list.
-static hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
+static hero* getCampaignBonusHero(i32 heroSelector, i32 whichPlayer)
 {
     hero* result = NULL;
     playerData* player = &gpGame->player[whichPlayer];
     switch (heroSelector) {
     case kMostPowerfulHero: {
-        for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
+        for (i32 heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
             hero* candidate = gpGame->GetHero(player->heroes[heroIndex]);
             if (!result || hero_power(*result) < hero_power(*candidate))
                 result = candidate;
@@ -260,12 +260,12 @@ const char* t_start_spell_bonus::get_bonus_image_name() const
     return "SpellBon.def";
 }
 
-int t_start_spell_bonus::get_bonus_frame() const
+i32 t_start_spell_bonus::get_bonus_frame() const
 {
     return m_spell;
 }
 
-void t_start_spell_bonus::give_bonus(int whichPlayer)
+void t_start_spell_bonus::give_bonus(i32 whichPlayer)
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
@@ -283,7 +283,7 @@ std::string t_start_spell_scroll_bonus::get_right_click_text() const
     return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_SCROLL_FORMAT], akSpellTraits[m_spell].m_name);
 }
 
-void t_start_spell_scroll_bonus::give_bonus(int whichPlayer)
+void t_start_spell_scroll_bonus::give_bonus(i32 whichPlayer)
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
@@ -295,10 +295,10 @@ void t_start_spell_scroll_bonus::give_bonus(int whichPlayer)
 
 // Two Restoration of Erathia scenarios send the bonus straight to
 // a town of the creature's faction when the player owns one.
-void t_start_creature_bonus::give_bonus(int whichPlayer)
+void t_start_creature_bonus::give_bonus(i32 whichPlayer)
 {
     playerData* player = &gpGame->player[whichPlayer];
-    int i;
+    i32 i;
     t_campaign_state* campaign = &gpGame->sCampaign;
     town* garrison;
     if ((campaign->getCurrentCampaign() == CAMPAIGN_GOOD2 &&
@@ -348,7 +348,7 @@ const char* t_start_creature_bonus::get_bonus_image_name() const
     return "twcrport.def";
 }
 
-int t_start_creature_bonus::get_bonus_frame() const
+i32 t_start_creature_bonus::get_bonus_frame() const
 {
     return m_creature + CREATURE_PORTRAIT_FIRST_FRAME;
 }
@@ -374,7 +374,7 @@ const char* t_start_building_bonus::get_bonus_image_name() const
     return g_campaignBuildingIconNames[m_town][m_building];
 }
 
-void t_start_building_bonus::give_bonus(int whichPlayer)
+void t_start_building_bonus::give_bonus(i32 whichPlayer)
 {
     town* target = NULL;
     playerData* player = &gpGame->player[whichPlayer];
@@ -386,14 +386,14 @@ void t_start_building_bonus::give_bonus(int whichPlayer)
     if (campaign->getCurrentCampaign() == CAMPAIGN_GOOD2
         && campaign->get_scenario_id() == GAME_SCENARIO_3
         && m_building == MAGE_GUILD_ID) {
-        for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
+        for (i32 townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             target = gpGame->GetTown(player->towns[townIndex]);
             target->BuildBuilding(m_building, false, false);
         }
         return;
     }
     if (slot->m_hasMainTown) {
-        int townId = gpGame->GetTownId(slot->CastleLoc.x, slot->CastleLoc.y,
+        i32 townId = gpGame->GetTownId(slot->CastleLoc.x, slot->CastleLoc.y,
                                        slot->CastleLoc.z);
         if (townId >= 0)
             target = gpGame->GetTown(townId);
@@ -405,7 +405,7 @@ void t_start_building_bonus::give_bonus(int whichPlayer)
     target->BuildBuilding(m_building, false, false);
 }
 
-int t_start_building_bonus::get_bonus_frame() const
+i32 t_start_building_bonus::get_bonus_frame() const
 {
     return 0;
 }
@@ -432,7 +432,7 @@ const char* t_start_artifact_bonus::get_bonus_image_name() const
     return "ArtifBon.def";
 }
 
-int t_start_artifact_bonus::get_bonus_frame() const
+i32 t_start_artifact_bonus::get_bonus_frame() const
 {
     return m_artifact;
 }
@@ -443,7 +443,7 @@ std::string t_start_artifact_bonus::get_right_click_text() const
                          akArtifactTraits[m_artifact].m_name);
 }
 
-void t_start_artifact_bonus::give_bonus(int whichPlayer)
+void t_start_artifact_bonus::give_bonus(i32 whichPlayer)
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
@@ -470,11 +470,11 @@ const char* t_start_primary_skill_bonus::get_bonus_image_name() const
 }
 
 // Keep the first largest positive bonus. Use frame zero if there is none.
-int t_start_primary_skill_bonus::get_bonus_frame() const
+i32 t_start_primary_skill_bonus::get_bonus_frame() const
 {
-    int skill;
-    int best = 0;
-    int bestValue = 0;
+    i32 skill;
+    i32 best = 0;
+    i32 bestValue = 0;
     for (skill = 0; skill < kNumPrimarySkills; ++skill) {
         if (m_skills[skill] > bestValue) {
             bestValue = m_skills[skill];
@@ -487,8 +487,8 @@ int t_start_primary_skill_bonus::get_bonus_frame() const
 std::string t_start_primary_skill_bonus::get_right_click_text() const
 {
     std::string list;
-    int stat;
-    int remaining = 0;
+    i32 stat;
+    i32 remaining = 0;
     for (stat = 0; stat < kNumPrimarySkills; ++stat)
         if (m_skills[stat] > 0)
             ++remaining;
@@ -509,12 +509,12 @@ std::string t_start_primary_skill_bonus::get_right_click_text() const
 }
 
 // Add each delta to the hero's clamped skill value.
-void t_start_primary_skill_bonus::give_bonus(int whichPlayer)
+void t_start_primary_skill_bonus::give_bonus(i32 whichPlayer)
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
         return;
-    for (int stat = 0; stat < kNumPrimarySkills; ++stat)
+    for (i32 stat = 0; stat < kNumPrimarySkills; ++stat)
         target->SetPrimarySkill(stat, target->GetPrimarySkill(stat) + m_skills[stat]);
 }
 
@@ -535,7 +535,7 @@ const char* t_start_secondary_skill_bonus::get_bonus_image_name() const
 }
 
 // SSkilBon.def starts with Basic Pathfinding at frame zero.
-int t_start_secondary_skill_bonus::get_bonus_frame() const
+i32 t_start_secondary_skill_bonus::get_bonus_frame() const
 {
     return m_skill * kNumMasteries + m_level - 1;
 }
@@ -549,7 +549,7 @@ std::string t_start_secondary_skill_bonus::get_right_click_text() const
 
 // GiveSS claims a slot only when learning a new skill. A higher
 // existing level is kept.
-void t_start_secondary_skill_bonus::give_bonus(int whichPlayer)
+void t_start_secondary_skill_bonus::give_bonus(i32 whichPlayer)
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
@@ -579,7 +579,7 @@ const char* t_start_resource_bonus::get_bonus_image_name() const
     return "BoRes.def";
 }
 
-int t_start_resource_bonus::get_bonus_frame() const
+i32 t_start_resource_bonus::get_bonus_frame() const
 {
     // BoRes.def has seven individual icons, then two group icons
     // for wood and ore (7) and the four rare resources (8).
@@ -617,7 +617,7 @@ std::string t_start_resource_bonus::get_right_click_text() const
     return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT], m_amount, name);
 }
 
-void t_start_resource_bonus::give_bonus(int whichPlayer)
+void t_start_resource_bonus::give_bonus(i32 whichPlayer)
 {
     playerData* player = &gpGame->player[whichPlayer];
     switch (m_resource) {
@@ -657,8 +657,8 @@ t_scenario_start_options::~t_scenario_start_options()
 
 // Bonus and starting-hero choices use the latest pool when the map
 // can carry something over. A crossover choice names its own pool.
-int t_scenario_start_options::get_hero_pool_id(
-    const t_scenario& scenario, int which) const
+i32 t_scenario_start_options::get_hero_pool_id(
+    const t_scenario& scenario, i32 which) const
 {
     if (scenario.has_carryover(get_start_position(which)))
         return gpGame->sCampaign.get_last_hero_pool_id();
@@ -668,17 +668,17 @@ int t_scenario_start_options::get_hero_pool_id(
 // Only available scenarios reserve heroes. A list without a choice
 // still checks the implicit player using the -1 sentinel.
 bool t_scenario_start_options::uses_hero_pool(
-    const t_scenario& scenario, int value) const
+    const t_scenario& scenario, i32 value) const
 {
     if (!scenario.available())
         return false;
 
-    int count = get_bonus_count();
+    i32 count = get_bonus_count();
     if (count == 0) {
         if (get_hero_pool_id(scenario, -1) == value)
             return true;
     } else {
-        for (int choice = 0; choice < count; ++choice)
+        for (i32 choice = 0; choice < count; ++choice)
             if (get_hero_pool_id(scenario, choice) == value)
                 return true;
     }
@@ -686,30 +686,30 @@ bool t_scenario_start_options::uses_hero_pool(
 }
 
 // Only t_start_hero_options overrides the default.
-THeroID t_scenario_start_options::get_start_hero(int which) const
+THeroID t_scenario_start_options::get_start_hero(i32 which) const
 {
     return eHeroNone;
 }
 
 t_bonus_options::~t_bonus_options()
 {
-    for (unsigned int i = 0; i < m_bonuses.size(); ++i)
+    for (u32 i = 0; i < m_bonuses.size(); ++i)
         delete m_bonuses[i];
 }
 
-int t_bonus_options::get_bonus_count() const
+i32 t_bonus_options::get_bonus_count() const
 {
     return m_bonuses.size();
 }
 
-int t_bonus_options::get_start_position(int which) const
+i32 t_bonus_options::get_start_position(i32 which) const
 {
     return m_player;
 }
 
 void t_bonus_options::read(TAbstractFile* file)
 {
-    int count;
+    i32 count;
     m_player = read_uchar(file);
     count = read_uchar(file);
     while (count--) {
@@ -756,55 +756,55 @@ void t_bonus_options::setup_map(t_scenario& scenario)
 
 void t_bonus_options::update(NewSMapHeader& header)
 {
-    for (unsigned int i = 0; i < m_bonuses.size(); ++i)
+    for (u32 i = 0; i < m_bonuses.size(); ++i)
         m_bonuses[i]->update(header.PlayerSlotAttributes[m_player].m_mainTownType);
 }
 
-int t_bonus_options::get_bonus_frame(int which) const
+i32 t_bonus_options::get_bonus_frame(i32 which) const
 {
     return m_bonuses[which]->get_bonus_frame();
 }
 
-bool t_bonus_options::bonus_is_bitmap(int which) const
+bool t_bonus_options::bonus_is_bitmap(i32 which) const
 {
     return m_bonuses[which]->bonus_is_bitmap();
 }
 
 const char* t_bonus_options::get_bonus_image_name(const t_campaign_state& campaign,
-                                                 int which) const
+                                                 i32 which) const
 {
     return m_bonuses[which]->get_bonus_image_name();
 }
 
 std::string t_bonus_options::get_right_click_text(t_campaign_header& campaign,
-                                                 int which) const
+                                                 i32 which) const
 {
     return m_bonuses[which]->get_right_click_text();
 }
 
 const hero* t_crossover_options::get_first_carryover_hero(
-    const t_campaign_state& campaign, int which) const
+    const t_campaign_state& campaign, i32 which) const
 {
-    int scenario = m_choices[which].m_scenario;
-    int slot = campaign.get_scenario(scenario).m_index;
+    i32 scenario = m_choices[which].m_scenario;
+    i32 slot = campaign.get_scenario(scenario).m_index;
     const std::vector<hero>& pool = campaign.get_hero_pool(slot);
     if (!pool.size())
         return NULL;
     return &pool[0];
 }
 
-bool t_crossover_options::bonus_is_bitmap(int which) const
+bool t_crossover_options::bonus_is_bitmap(i32 which) const
 {
     return true;
 }
 
-int t_crossover_options::get_bonus_count() const
+i32 t_crossover_options::get_bonus_count() const
 {
     return m_choices.size();
 }
 
 const char* t_crossover_options::get_bonus_image_name(const t_campaign_state& campaign,
-                                                     int which) const
+                                                     i32 which) const
 {
     const hero* first = get_first_carryover_hero(campaign, which);
     if (first == NULL)
@@ -812,7 +812,7 @@ const char* t_crossover_options::get_bonus_image_name(const t_campaign_state& ca
     return akHeroTraits[first->portrait].m_large_portrait_name;
 }
 
-int t_crossover_options::get_bonus_frame(int which) const
+i32 t_crossover_options::get_bonus_frame(i32 which) const
 {
     return 0;
 }
@@ -820,11 +820,11 @@ int t_crossover_options::get_bonus_frame(int which) const
 // Show the last completed map to supply this pool. It can differ
 // from the one named by the choice.
 std::string t_crossover_options::get_right_click_text(t_campaign_header& campaign,
-                                                     int which) const
+                                                     i32 which) const
 {
     t_campaign_state* currentCampaign = &gpGame->sCampaign;
-    int scenario = m_choices[which].m_scenario;
-    int slot = currentCampaign->get_scenario(scenario).m_index;
+    i32 scenario = m_choices[which].m_scenario;
+    i32 slot = currentCampaign->get_scenario(scenario).m_index;
     scenario = currentCampaign->get_pool_scenario(slot);
 
     NewSMapHeader mapHeader;
@@ -835,7 +835,7 @@ std::string t_crossover_options::get_right_click_text(t_campaign_header& campaig
 }
 
 // A negative selection uses the first player's slot.
-int t_crossover_options::get_start_position(int which) const
+i32 t_crossover_options::get_start_position(i32 which) const
 {
     if (which < 0)
         which = 0;
@@ -844,7 +844,7 @@ int t_crossover_options::get_start_position(int which) const
 
 void t_crossover_options::read(TAbstractFile* file)
 {
-    int count;
+    i32 count;
     count = read_uchar(file);
     while (count--) {
         t_crossover_option choice;
@@ -862,34 +862,34 @@ void t_crossover_options::setup_map(t_scenario& scenario)
 {
 }
 
-int t_crossover_options::get_hero_pool_id(
-    const t_scenario& scenario, int which) const
+i32 t_crossover_options::get_hero_pool_id(
+    const t_scenario& scenario, i32 which) const
 {
-    int index = m_choices[which].m_scenario;
+    i32 index = m_choices[which].m_scenario;
     return gpGame->sCampaign.get_scenario(index).m_index;
 }
 
 bool t_crossover_options::uses_hero_pool(
-    const t_scenario& scenario, int value) const
+    const t_scenario& scenario, i32 value) const
 {
-    for (unsigned int choice = 0; choice < m_choices.size(); ++choice)
+    for (u32 choice = 0; choice < m_choices.size(); ++choice)
         if (get_hero_pool_id(scenario, choice) == value)
             return true;
     return false;
 }
 
-bool t_start_hero_options::bonus_is_bitmap(int which) const
+bool t_start_hero_options::bonus_is_bitmap(i32 which) const
 {
     return true;
 }
 
-int t_start_hero_options::get_bonus_count() const
+i32 t_start_hero_options::get_bonus_count() const
 {
     return m_choices.size();
 }
 
 const char* t_start_hero_options::get_bonus_image_name(const t_campaign_state& campaign,
-                                                      int which) const
+                                                      i32 which) const
 {
     THeroID heroId = m_choices[which].m_hero;
     if (heroId == eHeroNone)
@@ -897,12 +897,12 @@ const char* t_start_hero_options::get_bonus_image_name(const t_campaign_state& c
     return akHeroTraits[m_choices[which].m_hero].m_large_portrait_name;
 }
 
-int t_start_hero_options::get_bonus_frame(int which) const
+i32 t_start_hero_options::get_bonus_frame(i32 which) const
 {
     return 0;
 }
 
-std::string t_start_hero_options::get_right_click_text(t_campaign_header& campaign, int which) const
+std::string t_start_hero_options::get_right_click_text(t_campaign_header& campaign, i32 which) const
 {
     THeroID heroId = m_choices[which].m_hero;
     if (heroId == eHeroNone)
@@ -911,7 +911,7 @@ std::string t_start_hero_options::get_right_click_text(t_campaign_header& campai
                          akHeroTraits[heroId].m_name);
 }
 
-int t_start_hero_options::get_start_position(int which) const
+i32 t_start_hero_options::get_start_position(i32 which) const
 {
     return m_choices[which].m_player;
 }
@@ -919,7 +919,7 @@ int t_start_hero_options::get_start_position(int which) const
 // Unlike the crossover choices, this list is cleared before loading.
 void t_start_hero_options::read(TAbstractFile* file)
 {
-    int count;
+    i32 count;
     count = read_char(file);
     m_choices.clear();
     while (count--) {
@@ -930,7 +930,7 @@ void t_start_hero_options::read(TAbstractFile* file)
     }
 }
 
-THeroID t_start_hero_options::get_start_hero(int which) const
+THeroID t_start_hero_options::get_start_hero(i32 which) const
 {
     return m_choices[which].m_hero;
 }
@@ -997,8 +997,8 @@ void game::rehomeCampaignHeroSetup(THeroID heroId)
 
 void t_campaign_state::DoPreLoadCustomization() const
 {
-    unsigned int poolIndex;
-    unsigned int heroIndex;
+    u32 poolIndex;
+    u32 heroIndex;
     for (poolIndex = carryover_pool.size(); poolIndex--;) {
         const std::vector<hero>& pool = carryover_pool[poolIndex];
         for (heroIndex = pool.size(); heroIndex--;)
@@ -1020,7 +1020,7 @@ void t_scenario::initializeCrossoverHero(
     t_hero_placeholder* placeholder, hero* sourceHero)
 {
     CObject* object = placeholder->m_object;
-    int index;
+    i32 index;
     hero* currentHero = gpGame->GetHero(sourceHero->id);
     t_campaign_state* currentCampaign = &gpGame->sCampaign;
     currentHero->m_mapIdentifier = 0;
@@ -1089,11 +1089,11 @@ void t_scenario::initializeCrossoverHero(
                sizeof(currentHero->SSOrder));
     }
 
-    int triggerX;
-    int triggerY;
+    i32 triggerX;
+    i32 triggerY;
     object->FindTrigger(triggerX, triggerY);
-    currentHero->mapX = static_cast<short>(triggerX);
-    currentHero->mapY = static_cast<short>(triggerY);
+    currentHero->mapX = static_cast<i16>(triggerX);
+    currentHero->mapY = static_cast<i16>(triggerY);
     currentHero->mapZ = object->z;
     currentHero->playerOwner = placeholder->m_owner;
     currentHero->hero_class = sourceHero->hero_class;
@@ -1119,8 +1119,8 @@ void t_scenario::initializeCrossoverHero(
                 || currentCampaign->get_scenario_id() == GAME_SCENARIO_7)
             && sourceHero->id == eHeroXeron) {
             currentHero->patrolRadius = g_xeronCrossoverPatrolRadius;
-            currentHero->patrolX = static_cast<unsigned char>(triggerX);
-            currentHero->patrolY = static_cast<unsigned char>(triggerY);
+            currentHero->patrolX = static_cast<u8>(triggerX);
+            currentHero->patrolY = static_cast<u8>(triggerY);
         }
     }
 
@@ -1137,7 +1137,7 @@ void t_scenario::initializeCrossoverHero(
 
     if (m_retainSpellbook) {
         currentHero->clear_spellbook();
-        for (int spell = 0; spell < kNumSpells; ++spell) {
+        for (i32 spell = 0; spell < kNumSpells; ++spell) {
             if (sourceHero->is_in_spellbook(SpellID(spell)))
                 currentHero->AddSpell(spell);
         }
@@ -1165,7 +1165,7 @@ void t_scenario::initializeCrossoverHero(
         }
         while (currentHero->get_number_in_backpack(true) > 0) {
             currentHero->remove_backpack_artifact(
-                static_cast<short>(currentHero->get_last_backpack_index()));
+                static_cast<i16>(currentHero->get_last_backpack_index()));
         }
         for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
             if (sourceHero->get_backpack(index).type != eArtifactNone)
@@ -1197,7 +1197,7 @@ void t_scenario::initializeCrossoverHero(
         currentHero->set_custom_bio(sourceHero->get_biography());
     }
 
-    currentHero->mana = static_cast<short>(currentHero->GetMaxMana());
+    currentHero->mana = static_cast<i16>(currentHero->GetMaxMana());
     currentHero->currMobility = currentHero->GetMobility();
     currentHero->maxMobility = currentHero->currMobility;
 
@@ -1209,7 +1209,7 @@ void t_scenario::initializeCrossoverHero(
             --currentHero->mapX;
     }
 
-    int heroCount = gpGame->player[currentHero->playerOwner].numHeroes;
+    i32 heroCount = gpGame->player[currentHero->playerOwner].numHeroes;
     gpGame->player[currentHero->playerOwner].heroes[heroCount] = currentHero->id;
     ++gpGame->player[currentHero->playerOwner].numHeroes;
     currentHero->obscure_cell();
@@ -1223,9 +1223,9 @@ void t_scenario::initializeCrossoverHero(
 // Search the most recent pools first.
 hero* t_campaign_state::find_hero(THeroID heroId)
 {
-    for (int poolIndex = carryover_pool.size(); poolIndex--;) {
+    for (i32 poolIndex = carryover_pool.size(); poolIndex--;) {
         std::vector<hero>& pool = carryover_pool[poolIndex];
-        for (int heroIndex = pool.size(); heroIndex--;) {
+        for (i32 heroIndex = pool.size(); heroIndex--;) {
             if (pool[heroIndex].id == heroId)
                 return &pool[heroIndex];
         }
@@ -1235,9 +1235,9 @@ hero* t_campaign_state::find_hero(THeroID heroId)
 
 // The first hero who can accept the artifact gets it.
 static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
-                                       int player)
+                                       i32 player)
 {
-    int playerHero;
+    i32 playerHero;
     playerData& recipient = gpGame->player[player];
     for (playerHero = 0; playerHero < recipient.numHeroes; ++playerHero) {
         hero* target = gpGame->GetHero(recipient.heroes[playerHero]);
@@ -1251,7 +1251,7 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
 void t_scenario::placeStartingHero(
     t_hero_placeholder* placeholder)
 {
-    int owner = placeholder->m_owner;
+    i32 owner = placeholder->m_owner;
     THeroID heroId = placeholder->m_heroId;
     if (heroId == eHeroNone) {
         heroId = gpGame->GetStartingHeroId(
@@ -1268,11 +1268,11 @@ void t_scenario::placeStartingHero(
     currentHero->initialize(heroId);
     currentHero->m_mapIdentifier = 0;
 
-    int triggerX;
-    int triggerY;
+    i32 triggerX;
+    i32 triggerY;
     object->FindTrigger(triggerX, triggerY);
-    currentHero->mapX = static_cast<short>(triggerX);
-    currentHero->mapY = static_cast<short>(triggerY);
+    currentHero->mapX = static_cast<i16>(triggerX);
+    currentHero->mapY = static_cast<i16>(triggerY);
     currentHero->mapZ = object->z;
     currentHero->playerOwner = placeholder->m_owner;
     gpGame->SetRandomHeroArmies(currentHero->id, false, false);
@@ -1287,7 +1287,7 @@ void t_scenario::placeStartingHero(
             --currentHero->mapX;
     }
 
-    int heroCount = gpGame->player[currentHero->playerOwner].numHeroes;
+    i32 heroCount = gpGame->player[currentHero->playerOwner].numHeroes;
     gpGame->player[currentHero->playerOwner].heroes[heroCount] = currentHero->id;
     ++gpGame->player[currentHero->playerOwner].numHeroes;
     currentHero->obscure_cell();
@@ -1315,21 +1315,21 @@ public:
 void t_scenario::convert_placeholders()
 {
     t_campaign_state* campaign = &gpGame->sCampaign;
-    int choice = campaign->get_bonus_choice();
-    int player = m_options->get_start_position(choice);
-    int slot = m_options->get_hero_pool_id(*this, choice);
+    i32 choice = campaign->get_bonus_choice();
+    i32 player = m_options->get_start_position(choice);
+    i32 slot = m_options->get_hero_pool_id(*this, choice);
     campaign->get_scenario().m_index = slot;
 
     std::vector<hero> heroes;
     std::vector<t_hero_placeholder> placeholders =
         gpGame->worldMap.m_heroPlaceholders;
-    unsigned int placeholderIndex;
-    int carried;
+    u32 placeholderIndex;
+    i32 carried;
     t_hero_placeholder* placeholder;
     hero* carriedHero;
     CObject* object;
-    int triggerX;
-    int triggerY;
+    i32 triggerX;
+    i32 triggerY;
     if (placeholders.size() == 0)
         return;
 
@@ -1403,8 +1403,8 @@ void t_scenario::convert_placeholders()
 static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
                                       const hero& sourceHero)
 {
-    int slot;
-    int packSlot;
+    i32 slot;
+    i32 packSlot;
     type_artifact artifact;
     for (slot = 0; slot < kNumArtifactSlots; ++slot) {
         artifact = sourceHero.get_artifact(TArtifactSlot(slot));
@@ -1423,13 +1423,13 @@ static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
 void t_scenario::setup_map()
 {
     t_campaign_state* campaign = &gpGame->sCampaign;
-    int choice = campaign->get_bonus_choice();
-    int player = m_options->get_start_position(choice);
-    int slot = m_options->get_hero_pool_id(*this, choice);
+    i32 choice = campaign->get_bonus_choice();
+    i32 player = m_options->get_start_position(choice);
+    i32 slot = m_options->get_hero_pool_id(*this, choice);
     if (slot >= 0) {
         std::vector<hero>& heroes = campaign->get_hero_pool(slot);
         type_artifact artifact(eArtifactNone);
-        unsigned int itemIndex;
+        u32 itemIndex;
         std::vector<type_artifact> artifacts = campaign->get_artifact_pool(slot);
 
         for (itemIndex = 0; itemIndex < heroes.size(); ++itemIndex) {
@@ -1453,7 +1453,7 @@ void t_scenario::setup_map()
 
 // The map header starts a new compressed block at the scenario offset.
 void t_scenario::get_map_header(
-    std::streambuf& stream, NewSMapHeader& mapHeader, int which)
+    std::streambuf& stream, NewSMapHeader& mapHeader, i32 which)
 {
     stream.pubseekoff(m_offset, std::ios::beg, std::ios::in);
     TGzInflateBuf inflateBuf(&stream);
@@ -1463,20 +1463,20 @@ void t_scenario::get_map_header(
 
 void t_scenario::get_reserved_heroes(bool* wanted) const
 {
-    for (unsigned int placeholderIndex = 0;
+    for (u32 placeholderIndex = 0;
          placeholderIndex < m_heroPlaceholders.size(); ++placeholderIndex)
         wanted[m_heroPlaceholders[placeholderIndex]] = true;
 }
 
 // Find the largest quota among the possible starting players.
-int t_scenario::getMaxCrossoverHeroes() const
+i32 t_scenario::getMaxCrossoverHeroes() const
 {
-    int option;
-    int player;
-    int best = 0;
+    i32 option;
+    i32 player;
+    i32 best = 0;
     if (!valid())
         return 0;
-    int count = m_options->get_bonus_count();
+    i32 count = m_options->get_bonus_count();
     if (count == 0) {
         player = m_options->get_start_position(-1);
         best = m_crossoverHeroCounts[player];
@@ -1493,12 +1493,12 @@ void t_scenario::update(NewSMapHeader& mapHeader)
 {
     m_options->update(mapHeader);
     m_heroPlaceholders = mapHeader.m_placeholders;
-    for (int slotIndex = 0; slotIndex < kNumPlayers; ++slotIndex)
+    for (i32 slotIndex = 0; slotIndex < kNumPlayers; ++slotIndex)
         m_crossoverHeroCounts[slotIndex] =
             mapHeader.PlayerSlotAttributes[slotIndex].m_numPlaceholders;
 }
 
-bool t_scenario::uses_pool(int pool) const
+bool t_scenario::uses_pool(i32 pool) const
 {
     if (!valid())
         return false;
@@ -1508,16 +1508,16 @@ bool t_scenario::uses_pool(int pool) const
 // Each scenario describes a compressed map, prerequisites, movies,
 // carryover rules and starting options. Older files store only 129
 // artifact bits.
-void t_scenario::read(TAbstractFile* infile, int numScenarios, int campaignVersion)
+void t_scenario::read(TAbstractFile* infile, i32 numScenarios, i32 campaignVersion)
 {
     m_name = read_string32(infile);
 
     m_mapDataSize = read_ulong(infile);
 
-    int prerequisiteBits = 0;
+    i32 prerequisiteBits = 0;
     infile->read(&prerequisiteBits, (numScenarios + 7) / 8);
     DECODE_LITTLE_ENDIAN_LONG(prerequisiteBits);
-    int prereq;
+    i32 prereq;
     bool required;
     for (prereq = 0; prereq < numScenarios; ++prereq) {
         required = (prerequisiteBits & (1 << prereq)) != 0;
@@ -1543,7 +1543,7 @@ void t_scenario::read(TAbstractFile* infile, int numScenarios, int campaignVersi
         m_epilogue->read(infile);
     }
 
-    unsigned char flags = read_uchar(infile);
+    u8 flags = read_uchar(infile);
     m_retainXp = (flags & (1 << 0)) != 0;
     m_retainPskills = (flags & (1 << 1)) != 0;
     m_retainSskills = (flags & (1 << 2)) != 0;
@@ -1579,15 +1579,15 @@ void t_scenario::read(TAbstractFile* infile, int numScenarios, int campaignVersi
 }
 
 void t_scenario::start(
-    std::streambuf& stream, int option)
+    std::streambuf& stream, i32 option)
 {
-    int position = get_starting_position(option);
+    i32 position = get_starting_position(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
 
     THeroID playerHeroFaces[kNumPlayers];
-    int i;
-    for (i = 0; i < static_cast<int>(sizeof(playerHeroFaces) / sizeof(playerHeroFaces[0])); ++i)
+    i32 i;
+    for (i = 0; i < static_cast<i32>(sizeof(playerHeroFaces) / sizeof(playerHeroFaces[0])); ++i)
         playerHeroFaces[i] = eHeroNone;
     playerHeroFaces[position] = m_options->get_start_hero(option);
     gpGame->SetupFirstPlayer();
@@ -1614,7 +1614,7 @@ t_campaign_header::~t_campaign_header()
 
 void t_campaign_header::clear()
 {
-    for (unsigned int scenarioIndex = 0;
+    for (u32 scenarioIndex = 0;
          scenarioIndex < m_scenarios.size(); ++scenarioIndex)
         delete m_scenarios[scenarioIndex];
     m_scenarios.clear();
@@ -1634,7 +1634,7 @@ void t_campaign_header::close()
 }
 
 bool t_campaign_header::get_map_header(
-    int which, NewSMapHeader& mapHeader)
+    i32 which, NewSMapHeader& mapHeader)
 {
     if (!open())
         return false;
@@ -1648,16 +1648,16 @@ void t_campaign_header::get_reserved_heroes(
     bool* wanted) const
 {
     memset(wanted, 0, kNumHeroes);
-    for (unsigned int mapIndex = 0; mapIndex < m_scenarios.size(); ++mapIndex) {
+    for (u32 mapIndex = 0; mapIndex < m_scenarios.size(); ++mapIndex) {
         if (!gpGame->sCampaign.get_scenario(mapIndex).m_completed)
             m_scenarios[mapIndex]->get_reserved_heroes(wanted);
     }
 }
 
-int t_campaign_header::get_valid_scenario_count() const
+i32 t_campaign_header::get_valid_scenario_count() const
 {
-    unsigned int i;
-    int numMaps = 0;
+    u32 i;
+    i32 numMaps = 0;
     for (i = 0; i < m_scenarios.size(); ++i) {
         if (m_scenarios[i]->valid())
             ++numMaps;
@@ -1703,15 +1703,15 @@ bool t_campaign_header::open()
             m_fileError = CAMPAIGN_FILE_OPEN_FAILED;
             return false;
         }
-        int resourceSize =
+        i32 resourceSize =
             ResourceManager::GetBitmapResourceSize(m_fileName.c_str());
         m_data = new char[resourceSize];
         ResourceManager::ReadFromResource(resource, m_data, resourceSize);
         m_stream = new std::strstreambuf(m_data, resourceSize);
     }
 
-    int i;
-    int numScenarios;
+    i32 i;
+    i32 numScenarios;
     t_scenario* scenario;
     {
         TGzInflateBuf inflateBuf(m_stream);
@@ -1739,7 +1739,7 @@ bool t_campaign_header::open()
         }
     }
 
-    int mapOffset = m_stream->pubseekoff(0, std::ios::cur, std::ios::in);
+    i32 mapOffset = m_stream->pubseekoff(0, std::ios::cur, std::ios::in);
     NewSMapHeader mapHeader;
     for (i = 0; i < numScenarios; ++i) {
         scenario = m_scenarios[i];
@@ -1761,7 +1761,7 @@ void t_campaign_header::startMusic()
 
 bool t_scenario::available() const
 {
-    for (unsigned int i = 0; i < m_prerequisites.size(); ++i)
+    for (u32 i = 0; i < m_prerequisites.size(); ++i)
         if (m_prerequisites[i]
             && !gpGame->sCampaign.get_scenario(i).m_completed)
             return false;
@@ -1772,7 +1772,7 @@ bool t_scenario::available() const
 // Other scenarios become available once all their prerequisites are complete.
 void t_campaign_header::compute_scenario_flags(bool* available)
 {
-    for (unsigned int i = 0; i < m_scenarios.size(); ++i) {
+    for (u32 i = 0; i < m_scenarios.size(); ++i) {
         t_scenario* scenario = m_scenarios[i];
         available[i] = true;
         if (!scenario->valid()) {
@@ -1802,7 +1802,7 @@ void t_campaign_movie::play()
     if (m_video < 0)
         return;
 
-    int videoY = 0;
+    i32 videoY = 0;
     if (m_video == g_campaignVideoLowered
         || (m_video >= g_campaignVideoFirstLowered
             && m_video != g_campaignVideoRaised))
@@ -1814,10 +1814,10 @@ void t_campaign_movie::play()
     bool finished = false;
     bool speechStarted = false;
     bool textDone;
-    int mp3Started = 0;
-    int savedVolume = gConfig.musicOn;
-    const int SCROLL_INTERVAL = 0x8e;
-    long nextScroll = GameTime::Get() + SCROLL_INTERVAL;
+    i32 mp3Started = 0;
+    i32 savedVolume = gConfig.musicOn;
+    const i32 SCROLL_INTERVAL = 0x8e;
+    i32 nextScroll = GameTime::Get() + SCROLL_INTERVAL;
     message msg;
     // The subtitle strip scrolls up one pixel per 142 ms tick.
     // The extra line lets the first line slide into the frame.
@@ -1830,21 +1830,21 @@ void t_campaign_movie::play()
     //   |-------------------|             +-------------------+
     //   |   remaining text  |
     //   +-------------------+
-    const int SCROLL_STEP = 1;
-    const int STRIP_WIDTH = 608;
-    const int STRIP_HEIGHT = 82;
-    const int STRIP_X = 96;
-    const int STRIP_Y = 510;
-    int textHeight = bigFont->LineLength(m_subtitles.c_str(), STRIP_WIDTH)
+    const i32 SCROLL_STEP = 1;
+    const i32 STRIP_WIDTH = 608;
+    const i32 STRIP_HEIGHT = 82;
+    const i32 STRIP_X = 96;
+    const i32 STRIP_Y = 510;
+    i32 textHeight = bigFont->LineLength(m_subtitles.c_str(), STRIP_WIDTH)
                       * bigFont->fs.height;
     Bitmap16Bit* strip = NULL;
-    int scrollY = 0;
-    int scrollDelay = bigFont->fs.height;
+    i32 scrollY = 0;
+    i32 scrollDelay = bigFont->fs.height;
     bool speechDone;
     bool videoDone = false;
-    long textEnd;
-    long speechEnd;
-    long videoEnd;
+    i32 textEnd;
+    i32 speechEnd;
+    i32 videoEnd;
     bool redraw = true;
     const char* speechName = NULL;
     const char* music = NULL;
@@ -2019,7 +2019,7 @@ void t_campaign_movie::play()
     VideoClose();
 }
 
-void t_campaign_header::show_movie(int which, bool epilogue)
+void t_campaign_header::show_movie(i32 which, bool epilogue)
 {
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
     t_scenario* scenario = m_scenarios[which];
@@ -2027,7 +2027,7 @@ void t_campaign_header::show_movie(int which, bool epilogue)
 }
 
 void t_campaign_header::start_scenario(
-    int which, int option)
+    i32 which, i32 option)
 {
     t_scenario* scenario = m_scenarios[which];
     scenario->start(*m_stream, option);
@@ -2069,9 +2069,9 @@ t_campaign_state::t_campaign_state()
     memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
 }
 
-void t_campaign_state::selectCampaign(int campaignIndex, const char* filename)
+void t_campaign_state::selectCampaign(i32 campaignIndex, const char* filename)
 {
-    int scenarioIndex;
+    i32 scenarioIndex;
 
     m_mapScores.clear();
     iCurMap = 0;
@@ -2082,7 +2082,7 @@ void t_campaign_state::selectCampaign(int campaignIndex, const char* filename)
 
     t_campaign_header campaign(filename);
     campaign.open();
-    int count = campaign.get_region_count();
+    i32 count = campaign.get_region_count();
     t_scenario_state blank;
     for (scenarioIndex = 0; scenarioIndex < count; ++scenarioIndex)
         m_mapScores.push_back(blank);
@@ -2090,7 +2090,7 @@ void t_campaign_state::selectCampaign(int campaignIndex, const char* filename)
 
 bool t_campaign_state::campaign_won() const
 {
-    for (unsigned int i = 0; i < m_mapScores.size(); ++i) {
+    for (u32 i = 0; i < m_mapScores.size(); ++i) {
         if (!m_mapScores[i].m_completed)
             return false;
     }
@@ -2122,7 +2122,7 @@ void t_campaign_state::set_won(
 
     m_crossoverArrayIndex = scenario.m_index;
 
-    int index;
+    i32 index;
     for (index = 0; index < m_mapScores.size(); ++index) {
         if (m_mapScores[index].m_completed
             && m_mapScores[index].m_completeOrder > scenario.m_completeOrder) {
@@ -2133,8 +2133,8 @@ void t_campaign_state::set_won(
 
     for (index = 0; index < assigned_carryover.size(); ++index) {
         THeroID heroId = assigned_carryover[index];
-        int pool = carryover_pool.size();
-        int which;
+        i32 pool = carryover_pool.size();
+        i32 which;
         while (pool--) {
             std::vector<hero>& pooled = carryover_pool[pool];
             which = pooled.size();
@@ -2152,7 +2152,7 @@ void t_campaign_state::set_won(
 
     std::vector<hero>& crossover = carryover_pool[m_crossoverArrayIndex];
 
-    int gamePos;
+    i32 gamePos;
     for (gamePos = 0; gamePos < kNumPlayers; ++gamePos) {
         if (gpGame->player[gamePos].IsHuman()) {
             break;
@@ -2213,9 +2213,9 @@ void t_campaign_state::set_won(
 void t_campaign_state::trim_hero_pools(const t_campaign_header& header)
 {
     bool wanted[kNumHeroes];
-    int pool;
-    int index;
-    int keepCount;
+    i32 pool;
+    i32 index;
+    i32 keepCount;
     header.get_reserved_heroes(wanted);
 
     pool = carryover_pool.size();
@@ -2267,10 +2267,10 @@ void t_campaign_state::trim_hero_pools(const t_campaign_header& header)
 //       [0] ---------+
 //       [2] ---------+------ 0 ------> carryover_pool[0], carryover_artifact[0]
 //       [1] ---------------- 1 ------> carryover_pool[1], carryover_artifact[1]
-int t_campaign_state::get_pool_scenario(int slot) const
+i32 t_campaign_state::get_pool_scenario(i32 slot) const
 {
-    int score;
-    int source = -1;
+    i32 score;
+    i32 source = -1;
     for (score = 0; score < m_mapScores.size(); ++score) {
         if (!m_mapScores[score].m_completed
             || m_mapScores[score].m_index != slot)
@@ -2307,71 +2307,71 @@ namespace {
 // and only shares some of the saved fields.
 #pragma pack(push, 1)
 struct t_old_hero : public type_obscuring_object {
-    short mana;
+    i16 mana;
     THeroID id;
-    signed char playerOwner;
+    i8 playerOwner;
     char name[kMaxHeroNameLength + 1];
     THeroClass hero_class;
-    unsigned char portrait;
-    int targetX;
-    int targetY;
-    short targetZ;
-    short last_magic_school_level;
-    unsigned short target_distance;
-    unsigned char target_is_critical;
-    unsigned char patrolX;
-    unsigned char patrolY;
-    signed char patrolRadius;
-    unsigned char facing;
-    unsigned char formation;
-    int maxMobility;
-    int currMobility;
-    int experience;
-    short Level;
-    unsigned long TrainingGroundFlags;
-    unsigned long DefenseTowerFlags;
-    unsigned long GardenOfRevelationFlags;
-    unsigned long MercCampFlags;
-    unsigned long PowerSchoolFlags;
-    unsigned long TreeOfKnowledgeFlags;
-    unsigned long LibraryFlags;
-    unsigned long ArenaFlags;
-    unsigned long MagicSchoolFlags;
-    unsigned long WarSchoolFlags;
-    unsigned long UniversityFlags;
-    unsigned long Shrine1Flags;
-    unsigned long Shrine2Flags;
-    unsigned long Shrine3Flags;
-    unsigned char iLevelSeed;
-    unsigned char lastWisdom;
+    u8 portrait;
+    i32 targetX;
+    i32 targetY;
+    i16 targetZ;
+    i16 last_magic_school_level;
+    u16 target_distance;
+    u8 target_is_critical;
+    u8 patrolX;
+    u8 patrolY;
+    i8 patrolRadius;
+    u8 facing;
+    u8 formation;
+    i32 maxMobility;
+    i32 currMobility;
+    i32 experience;
+    i16 Level;
+    u32 TrainingGroundFlags;
+    u32 DefenseTowerFlags;
+    u32 GardenOfRevelationFlags;
+    u32 MercCampFlags;
+    u32 PowerSchoolFlags;
+    u32 TreeOfKnowledgeFlags;
+    u32 LibraryFlags;
+    u32 ArenaFlags;
+    u32 MagicSchoolFlags;
+    u32 WarSchoolFlags;
+    u32 UniversityFlags;
+    u32 Shrine1Flags;
+    u32 Shrine2Flags;
+    u32 Shrine3Flags;
+    u8 iLevelSeed;
+    u8 lastWisdom;
     armyGroup heroArmy;
-    signed char SSLevel[kNumSecSkills];
-    unsigned char SSOrder[kNumSecSkills];
-    int numSSs;
-    unsigned long flags;
+    i8 SSLevel[kNumSecSkills];
+    u8 SSOrder[kNumSecSkills];
+    i32 numSSs;
+    u32 flags;
     float turnExperienceToRVRatio;
-    signed char dWalkSpellsCast;
+    i8 dWalkSpellsCast;
     TSkillMastery disguiseLevel;
     TSkillMastery flightLevel;
     TSkillMastery waterWalkLevel;
     TSkillMastery identifyLevel;
-    signed char moraleBonus;
-    signed char luckBonus;
-    unsigned char IsSleeping;
-    long bounty;
+    i8 moraleBonus;
+    i8 luckBonus;
+    u8 IsSleeping;
+    i32 bounty;
     std::bitset<MAX_TOWNS_ON_MAP> TownSpecialGrantedMask;
     type_artifact equipped[kNumRoEArtifactSlots];
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
-    signed char backpack_count;
-    unsigned char in_spellbook[kNumSpells];
-    unsigned char available_spells[kNumSpells];
-    signed char stats[kNumPrimarySkills];
+    i8 backpack_count;
+    u8 in_spellbook[kNumSpells];
+    u8 available_spells[kNumSpells];
+    i8 stats[kNumPrimarySkills];
     float aggression;
-    long value_of_power;
-    long value_of_duration;
-    long value_of_knowledge;
-    long value_of_spring;
-    long value_of_well;
+    i32 value_of_power;
+    i32 value_of_duration;
+    i32 value_of_knowledge;
+    i32 value_of_spring;
+    i32 value_of_well;
 };
 
 static void convertLegacyCampaignHero(hero& newHero,
@@ -2394,12 +2394,12 @@ static void convertLegacyCampaignHero(hero& newHero,
 
     // Retail bug: the last iteration reads the first backpack item as
     // equipment for the fifth misc slot. Old heroes had only 18 slots.
-    for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots; ++equippedSlot) {
+    for (i32 equippedSlot = 0; equippedSlot < kNumArtifactSlots; ++equippedSlot) {
         type_artifact artifact = oldHero.equipped[equippedSlot];
         if (artifact.type != eArtifactNone)
             newHero.equip_artifact(artifact, TArtifactSlot(equippedSlot));
     }
-    int index;
+    i32 index;
     for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
         type_artifact artifact = oldHero.backpack[index];
         if (artifact.type != eArtifactNone)
@@ -2423,18 +2423,18 @@ enum TCarryOverPoolNumber {
 // The reader copies all five bytes straight from an old save.
 struct LegacyCampaignArtifactRequirement {
     TArtifact artifact;
-    signed char guard_bit;
+    i8 guard_bit;
 };
 
 struct LegacyCampaignMapTraits {
-    int exp_cap;
-    signed char num_incoming_heroes;
-    signed char num_outgoing_heroes;
+    i32 exp_cap;
+    i8 num_incoming_heroes;
+    i8 num_outgoing_heroes;
     TCarryOverPoolNumber incoming_hero_pool;
     TCarryOverPoolNumber outgoing_hero_pool;
     LegacyCampaignArtifactRequirement artifact_req[2];
-    signed char starting_position[2];
-    signed char difficulty;
+    i8 starting_position[2];
+    i8 difficulty;
 };
 
 struct t_old_campaign {
@@ -2442,26 +2442,26 @@ struct t_old_campaign {
 
     t_old_campaign() {}
 
-    signed char iCurMap;
-    signed char iCurrentCampaign;
+    i8 iCurMap;
+    i8 iCurrentCampaign;
     bool bIsCheater;
-    unsigned char bSecretActive;
-    unsigned char bCustomCampaign;
-    int NumMapRegions;
+    u8 bSecretActive;
+    u8 bCustomCampaign;
+    i32 NumMapRegions;
     char CampaignFilename[61];
-    unsigned char bScenarioChoosable[CAMPAIGN_SLOTS];
-    unsigned char bMapChoosable[MAP_SLOTS];
+    u8 bScenarioChoosable[CAMPAIGN_SLOTS];
+    u8 bMapChoosable[MAP_SLOTS];
     bool bMapWon[CAMPAIGN_SLOTS][MAP_SLOTS];
-    short iCurDays[CAMPAIGN_SLOTS][MAP_SLOTS];
-    short score[CAMPAIGN_SLOTS][MAP_SLOTS];
+    i16 iCurDays[CAMPAIGN_SLOTS][MAP_SLOTS];
+    i16 score[CAMPAIGN_SLOTS][MAP_SLOTS];
     // The reader promotes only seven of these eight completion flags.
     bool bCampaignCompleted[CAMPAIGN_SLOTS];
-    int briefing_choice;
+    i32 briefing_choice;
     LegacyCampaignMapTraits map_traits[CAMPAIGN_SLOTS][MAP_SLOTS];
     LegacyCampaignArtifactRequirement carryover_artifact;
     t_old_hero carryover_pool[POOL_COUNT][kMaxHeroesPerPlayer];
-    signed char carryover_pool_size[POOL_COUNT];
-    signed char assigned_carryover[kMaxHeroesPerPlayer];
+    i8 carryover_pool_size[POOL_COUNT];
+    i8 assigned_carryover[kMaxHeroesPerPlayer];
 };
 #pragma pack(pop)
 } // namespace
@@ -2469,10 +2469,10 @@ struct t_old_campaign {
 // Saves before version 28 contain a single fixed-size record. Newer
 // saves count the scenarios, the paired hero and artifact pools, and
 // finally the assigned heroes.
-void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
+void t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
 {
-    int i;
-    int inner;
+    i32 i;
+    i32 inner;
     m_mapScores.clear();
     carryover_pool.clear();
 
@@ -2545,8 +2545,8 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
                   bCampaignCompleted + sizeof(bCampaignCompleted), false);
     }
 
-    int count = read_uchar(infile);
-    int size;
+    i32 count = read_uchar(infile);
+    i32 size;
     m_mapScores.resize(count);
     for (i = 0; i < count; ++i)
         m_mapScores[i].read(infile);
@@ -2582,8 +2582,8 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
 // artifact counts use a word, and assigned hero IDs use signed words.
 void t_campaign_state::write(TAbstractFile* outfile)
 {
-    unsigned int index;
-    unsigned int inner;
+    u32 index;
+    u32 inner;
 
     write_uchar(outfile, bIsCheater);
     write_uchar(outfile, bSecretActive);
@@ -2620,12 +2620,12 @@ void t_campaign_state::write(TAbstractFile* outfile)
         write_short(outfile, assigned_carryover[inner]);
 }
 
-int t_campaign_state::get_score() const
+i32 t_campaign_state::get_score() const
 {
-    int totalScore = 0;
-    int numScores = 0;
+    i32 totalScore = 0;
+    i32 numScores = 0;
 
-    for (unsigned int i = 0; i < m_mapScores.size(); ++i) {
+    for (u32 i = 0; i < m_mapScores.size(); ++i) {
         if (m_mapScores[i].m_completed && m_mapScores[i].m_score >= 0) {
             totalScore += m_mapScores[i].m_score;
             ++numScores;
@@ -2637,11 +2637,11 @@ int t_campaign_state::get_score() const
     return ((totalScore + numScores / 2) / numScores) * 5;
 }
 
-int t_campaign_state::get_total_time() const
+i32 t_campaign_state::get_total_time() const
 {
-    int totalTime = 0;
+    i32 totalTime = 0;
 
-    for (unsigned int i = 0; i < m_mapScores.size(); ++i) {
+    for (u32 i = 0; i < m_mapScores.size(); ++i) {
         if (m_mapScores[i].m_completed)
             totalTime += m_mapScores[i].m_days;
     }
@@ -2649,7 +2649,7 @@ int t_campaign_state::get_total_time() const
     return totalTime;
 }
 
-void t_campaign_state::start_scenario(int option)
+void t_campaign_state::start_scenario(i32 option)
 {
     briefing_choice = option;
     assigned_carryover.clear();

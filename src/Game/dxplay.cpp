@@ -678,7 +678,7 @@ bool CDPlay::SetPlayerName(DWORD playerId, char* sShort, char* sLong, DWORD dwFl
     return true;
 }
 
-bool CDPlay::GetPlayerName(DWORD playerId, char* sShort, int maxShort, char* sLong, int maxLong)
+bool CDPlay::GetPlayerName(DWORD playerId, char* sShort, i32 maxShort, char* sLong, i32 maxLong)
 {
     CDPlayMsg name;
     DWORD size = 0;
@@ -715,7 +715,7 @@ bool CDPlay::SetGroupData(DWORD groupId, void* pData, DWORD dwDataSize, DWORD dw
 
 void* CDPlay::GetGroupData(DWORD groupId, DWORD* pdwSize, DWORD dwFlags)
 {
-    unsigned char* pData = NULL;
+    u8* pData = NULL;
     DWORD dwSize = 0;
     if (pdwSize)
         dwSize = *pdwSize;
@@ -726,7 +726,7 @@ void* CDPlay::GetGroupData(DWORD groupId, DWORD* pdwSize, DWORD dwFlags)
         m_hRes = 0;
         if (dwSize == 0)
             return NULL;
-        pData = new unsigned char[dwSize];
+        pData = new u8[dwSize];
         m_hRes = m_lpDP->GetGroupData(groupId, pData, &dwSize, dwFlags);
         if (m_hRes < 0) {
             delete pData;
@@ -753,7 +753,7 @@ bool CDPlay::SetGroupName(DWORD groupId, char* sShort, char* sLong, DWORD dwFlag
     return true;
 }
 
-bool CDPlay::GetGroupName(DWORD groupId, char* sShort, int maxShort, char* sLong, int maxLong)
+bool CDPlay::GetGroupName(DWORD groupId, char* sShort, i32 maxShort, char* sLong, i32 maxLong)
 {
     CDPlayMsg name;
     DWORD size = 0;
@@ -790,7 +790,7 @@ bool CDPlay::SetPlayerData(DWORD playerId, void* pData, DWORD dwDataSize, DWORD 
 
 void* CDPlay::GetPlayerData(DWORD playerId, DWORD* pdwSize, DWORD dwFlags)
 {
-    unsigned char* pData = NULL;
+    u8* pData = NULL;
     DWORD dwSize = 0;
     if (pdwSize)
         dwSize = *pdwSize;
@@ -801,7 +801,7 @@ void* CDPlay::GetPlayerData(DWORD playerId, DWORD* pdwSize, DWORD dwFlags)
         m_hRes = 0;
         if (dwSize == 0)
             return NULL;
-        pData = new unsigned char[dwSize];
+        pData = new u8[dwSize];
         m_hRes = m_lpDP->GetPlayerData(playerId, pData, &dwSize, dwFlags);
         if (m_hRes < 0) {
             delete pData;
@@ -815,10 +815,10 @@ void* CDPlay::GetPlayerData(DWORD playerId, DWORD* pdwSize, DWORD dwFlags)
 
 // Never read.
 // Buf is set to NULL before allocation.
-unsigned char* CDPlay::GetPlayerAddress(DWORD dpid, DWORD* pSize)
+u8* CDPlay::GetPlayerAddress(DWORD dpid, DWORD* pSize)
 {
     DWORD size = 0;
-    unsigned char* buf = NULL;
+    u8* buf = NULL;
     if (!m_lpDP)
         return NULL;
     m_hRes = m_lpDP->GetPlayerAddress(dpid, NULL, &size);
@@ -826,7 +826,7 @@ unsigned char* CDPlay::GetPlayerAddress(DWORD dpid, DWORD* pSize)
         return NULL;
     if (pSize)
         *pSize = size;
-    buf = new unsigned char[size];
+    buf = new u8[size];
     m_hRes = m_lpDP->GetPlayerAddress(dpid, buf, &size);
     if (m_hRes < 0) {
         delete[] buf;
@@ -1075,7 +1075,7 @@ CDPlayConnection* CDPlayLobby::CreateProviderConnection(const GUID& provider,
     if (m_hRes != DPERR_BUFFERTOOSMALL || size == 0)
         return NULL;
 
-    std::vector<unsigned char> address(size);
+    std::vector<u8> address(size);
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, &address[0], &size);
     if (m_hRes < 0)
         return NULL;
@@ -1098,7 +1098,7 @@ CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
     DPCOMPOUNDADDRESSELEMENT elements[10];
     DWORD count;
     CAutoArray<CDPlayAddressElement> addresses;
-    unsigned long i;
+    u32 i;
 
     count = 0;
     if (pConnAppend) {
@@ -1133,7 +1133,7 @@ CDPlayConnection* CDPlayLobby::CreateIPXConnection(const char* sName, CDPlayConn
     if (pConnAppend) {
         if (!EnumAddress(pConnAppend->pConnection, pConnAppend->size, &addresses))
             return NULL;
-        for (unsigned long i = 0; i < addresses.GetCount(); i++) {
+        for (u32 i = 0; i < addresses.GetCount(); i++) {
             CDPlayAddressElement* elem = addresses.Get(i);
             elements[count].guidDataType = elem->m_guid;
             elements[count].dwDataSize = elem->m_size;
@@ -1258,13 +1258,13 @@ bool CDPlayLobby::GetIPAddress(DWORD dpid, char* sIPAddress)
 {
     sIPAddress[0] = 0;
     DWORD size;
-    unsigned char* buf = GetPlayerAddress(dpid, &size);
+    u8* buf = GetPlayerAddress(dpid, &size);
     if (!buf)
         return false;
     CAutoArray<CDPlayAddressElement> addressArray;
     EnumAddress(buf, size, &addressArray);
     CDPlayAddressElement* elem;
-    for (unsigned long i = 0; i < addressArray.GetCount(); ++i) {
+    for (u32 i = 0; i < addressArray.GetCount(); ++i) {
         elem = addressArray.Get(i);
         if (elem->m_guid == DPAID_INet) {
             strcpy(sIPAddress, reinterpret_cast<char*>(elem->m_pData));
@@ -1311,10 +1311,10 @@ template
 void CAutoArray<CDPlayAddressElement>::Destroy(bool deleteData);
 
 template
-CDPlayAddressElement* CAutoArray<CDPlayAddressElement>::Get(unsigned long elementNbr);
+CDPlayAddressElement* CAutoArray<CDPlayAddressElement>::Get(u32 elementNbr);
 
 template
-bool CAutoArray<CDPlayAddressElement>::Put(unsigned long elementNbr, CDPlayAddressElement* element);
+bool CAutoArray<CDPlayAddressElement>::Put(u32 elementNbr, CDPlayAddressElement* element);
 
 template
-unsigned long CAutoArray<CDPlayAddressElement>::GetCount();
+u32 CAutoArray<CDPlayAddressElement>::GetCount();

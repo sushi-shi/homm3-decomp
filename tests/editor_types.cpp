@@ -44,6 +44,6 @@ static_assert(sameType<decltype(type_random_map_generator::m_waterContent),
 static_assert(sameType<decltype(type_random_map_generator::m_monsterStrength),
                        const TRmgMonsterStrength>);
 static_assert(!__is_constructible(TRmgWaterContent, type_map_water));
-static_assert(!__is_constructible(TRmgMonsterStrength, int));
-static_assert(!__is_convertible_to(TRmgWaterContent, int));
-static_assert(!__is_convertible_to(TRmgMonsterStrength, int));
+static_assert(!__is_constructible(TRmgMonsterStrength, i32));
+static_assert(!__is_convertible_to(TRmgWaterContent, i32));
+static_assert(!__is_convertible_to(TRmgMonsterStrength, i32));

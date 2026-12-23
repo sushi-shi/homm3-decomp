@@ -2,6 +2,7 @@
 #ifndef HOMM3_RMG_REQUEST_H
 #define HOMM3_RMG_REQUEST_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
 #include "town_type.h"
 class TAbstractFile;
@@ -24,11 +25,11 @@ enum ERmgTownOwner {
 // Both the lobby and the editor resolve these choices before generation.
 // Random applies to player and team counts. No teams gives each player
 // a team of their own.
-const int RMG_RANDOM_COUNT = -1;
-const int RMG_NO_TEAMS = 0;
+const i32 RMG_RANDOM_COUNT = -1;
+const i32 RMG_NO_TEAMS = 0;
 
 // Weak, normal and strong adjust the generator's strength by -1, 0 and +1.
-const int RMG_MONSTER_STRENGTH_COUNT = 3;
+const i32 RMG_MONSTER_STRENGTH_COUNT = 3;
 
 // The lobby and editor can request random water. The generator draws the
 // actual level after seeding the map.
@@ -53,44 +54,44 @@ enum type_release_version {
 class type_map_generator {
 public:
     // Lobby human seats are 1; computer seats remain zero.
-    unsigned char m_isHumanSeat[kNumPlayers];
+    u8 m_isHumanSeat[kNumPlayers];
     // eTownNeutral (-1) selects a random town.
     TTownType m_townChoices[kNumPlayers];
     // Map size in tiles; the lobby passes its map dimension for both.
-    int m_width;
-    int m_height;
+    i32 m_width;
+    i32 m_height;
     // Map levels; the second is underground.
-    int m_levels;
+    i32 m_levels;
     // A team count of 0 gives each player its own team.
-    int m_humanPlayerCount;
-    int m_humanTeamCount;
-    int m_computerPlayerCount;
-    int m_computerTeamCount;
+    i32 m_humanPlayerCount;
+    i32 m_humanTeamCount;
+    i32 m_computerPlayerCount;
+    i32 m_computerTeamCount;
     // RMG_WATER_RANDOM by default. A request can be reused for another draw.
     type_map_water m_waterContent;
     // Signed adjustment around average. The generator adds this to 3
     // and limits the resulting map strength to [1, 5].
-    int m_monsterStrength;
+    i32 m_monsterStrength;
     // Map format 0/1/2, using the EGameVersion ordinals.
     type_release_version m_mapVersion;
 
-    type_map_generator(int width, int height, int levels);
+    type_map_generator(i32 width, i32 height, i32 levels);
     // The requested numbers of computer and human players and of their
     // teams.
-    void set_computer_positions(int players, int teams)
+    void set_computer_positions(i32 players, i32 teams)
     {
         m_computerPlayerCount = players;
         m_computerTeamCount = teams;
     }
     void set_release_version(type_release_version version) { m_mapVersion = version; }
-    void set_human_positions(int players, int teams)
+    void set_human_positions(i32 players, i32 teams)
     {
         m_humanPlayerCount = players;
         m_humanTeamCount = teams;
     }
-    void set_monster_level(int strength) { m_monsterStrength = strength; }
-    void set_human(int seat) { m_isHumanSeat[seat] = 1; }
-    void set_town(int seat, TTownType town) { m_townChoices[seat] = town; }
+    void set_monster_level(i32 strength) { m_monsterStrength = strength; }
+    void set_human(i32 seat) { m_isHumanSeat[seat] = 1; }
+    void set_town(i32 seat, TTownType town) { m_townChoices[seat] = town; }
     void set_water_level(type_map_water water) { m_waterContent = water; }
 
     // The file overload sets both player counts to one when their sum is

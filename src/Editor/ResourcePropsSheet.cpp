@@ -42,9 +42,9 @@ BEGIN_MESSAGE_MAP(TResourcePropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
 // Copy each page that OK changed into the resource.
-int TResourcePropsSheet::DoModal()
+i32 TResourcePropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (_m_pGeneralPage->wasModified()) {
         _m_pResource->setQuantity(_m_pGeneralPage->getQuantity());
         _m_pResource->setMessage(_m_pGeneralPage->getMessage());

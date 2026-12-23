@@ -3,6 +3,7 @@
 
 #include <exception>
 
+#include "fixed_ints.h"
 #include "abstractfile.h"
 
 // Owns a zlib file handle for the lifetime of the stream. Opening a
@@ -14,8 +15,8 @@ public:
     };
     TGzFile(const char* path, const char* mode);
     ~TGzFile();
-    virtual unsigned int read(void* data, unsigned int size);
-    virtual unsigned int write(const void* data, unsigned int size);
+    virtual u32 read(void* data, u32 size);
+    virtual u32 write(const void* data, u32 size);
     void* m_file;
 };
 

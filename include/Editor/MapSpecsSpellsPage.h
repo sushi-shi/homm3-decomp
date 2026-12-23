@@ -5,6 +5,7 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "Editor/resource.h"
 
@@ -34,7 +35,7 @@ private:
     TGameMap& _m_newMap;
     bool _m_bModified;
     std::bitset<kNumSpells> _m_disabledSpells;
-    unsigned int _m_aNumAllowedSpells[s_kNumSpellLevels];
+    u32 _m_aNumAllowedSpells[s_kNumSpellLevels];
 
 public:
     CCheckListBox _m_spellsList;

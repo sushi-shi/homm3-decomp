@@ -2,6 +2,7 @@
 #define HOMM3_DXPLAY_H
 
 #include <string.h>
+#include "fixed_ints.h"
 #include "platform.h"
 
 #include "array.h"
@@ -68,7 +69,7 @@ public:
 class CDPlayConnection {
 public:
     GUID guidSP;
-    unsigned char* pConnection;
+    u8* pConnection;
     char sName[128];
     DWORD size;
 
@@ -77,7 +78,7 @@ public:
     {
         guidSP = *lpGuid;
         size = connSize;
-        pConnection = new unsigned char[size];
+        pConnection = new u8[size];
         memcpy(pConnection, lpConn, size);
         strcpy(sName, name);
     }
@@ -91,7 +92,7 @@ public:
 // Incoming data and the size passed to the next DirectPlay read.
 class CDPlayMsg {
 public:
-    unsigned char* pData;
+    u8* pData;
     DWORD dataSize;
 
     CDPlayMsg()
@@ -113,7 +114,7 @@ public:
             return true;
         if (pData)
             delete[] pData;
-        pData = new unsigned char[dSize];
+        pData = new u8[dSize];
         dataSize = dSize;
         return true;
     }
@@ -172,7 +173,7 @@ public:
 class CDPlayAddressElement {
 public:
     GUID m_guid;
-    unsigned char* m_pData;
+    u8* m_pData;
     DWORD m_size;
 
     CDPlayAddressElement(const GUID* lpGuid, const void* pData,
@@ -180,7 +181,7 @@ public:
     {
         m_guid = *lpGuid;
         m_size = dataSize;
-        m_pData = new unsigned char[m_size];
+        m_pData = new u8[m_size];
         memcpy(m_pData, pData, m_size);
     }
 
@@ -223,11 +224,11 @@ public:
     virtual void* GetGroupData(DWORD groupId, DWORD* pdwSize,
         DWORD dwFlags);
     virtual bool GetGroupName(DWORD groupId, char* sShort,
-        int maxShort, char* sLong, int maxLong);
+        i32 maxShort, char* sLong, i32 maxLong);
     virtual void* GetPlayerData(DWORD playerId, DWORD* pdwSize,
         DWORD dwFlags);
     virtual bool GetPlayerName(DWORD playerId,
-        char* sShort, int maxShort, char* sLong, int maxLong);
+        char* sShort, i32 maxShort, char* sLong, i32 maxLong);
     virtual DWORD CreateGroupInGroup(DWORD dpidParent,
         char* sGroupName, void* pGroupData, DWORD dataSize,
         bool stagingArea);
@@ -272,7 +273,7 @@ public:
         return m_isHost;
     }
     virtual bool FlushReceiveQueue();
-    virtual unsigned char* GetPlayerAddress(
+    virtual u8* GetPlayerAddress(
         DWORD dpid, DWORD* pSize);
     virtual bool GetCaps(DPCAPS* dpCaps, bool guaranteed);
     virtual bool GetSendQueueSize(
@@ -292,8 +293,8 @@ protected:
     CAutoArray<CDPlayPlayer>* m_pPlayerArray;
     // Only the constructor clears these two bytes. IsHost supplies the
     // third byte's type.
-    unsigned char m_connected;
-    unsigned char m_inSession;
+    u8 m_connected;
+    u8 m_inSession;
     bool m_isHost;
 
     virtual bool ReceiveMsg(DWORD from, DWORD to, CDPlayMsg* pMsg)

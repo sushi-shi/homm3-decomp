@@ -43,9 +43,9 @@ BEGIN_MESSAGE_MAP(TSpellScrollPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
 // Copy each page that OK changed into the scroll.
-int TSpellScrollPropsSheet::DoModal()
+i32 TSpellScrollPropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (_m_pGeneralPage->wasModified()) {
         _m_pSpellScroll->setMessage(_m_pGeneralPage->getMessage());
         _m_pSpellScroll->setSpell(_m_pGeneralPage->getSpell());

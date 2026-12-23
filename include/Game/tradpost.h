@@ -1,6 +1,7 @@
 #ifndef HOMM3_TRADPOST_H
 #define HOMM3_TRADPOST_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "artifact.h"
 #include "playercount.h"
@@ -149,120 +150,120 @@ class slider;
 // Retail bug: All five windows compare m_lastHoverId on the first
 // mouse move without initializing it in their constructors.
 class TTradeResourceWindow : public CAdvPopup {
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
     void SetupNewTrade();
     slider* m_resourceSlider;
-    int m_lastHoverId;
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
+    i32 m_lastHoverId;
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
 
 public:
-    TTradeResourceWindow(int x2, int y2);
+    TTradeResourceWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TTradeResourceWindow();
 };
 
 class TGiveResourceWindow : public CAdvPopup {
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
     void SetupNewTrade();
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
 public:
     // DoMarket fills one color per eligible opponent or ally. The
     // rollover text uses the same slot number to look up that color.
-    int m_recipientCount;
-    int m_slotPlayerColor[kNumPlayers - 1];
-    int m_field80;
+    i32 m_recipientCount;
+    i32 m_slotPlayerColor[kNumPlayers - 1];
+    i32 m_field80;
     slider* m_resourceSlider;
-    int m_lastHoverId;
+    i32 m_lastHoverId;
 
-    TGiveResourceWindow(int x2, int y2);
+    TGiveResourceWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TGiveResourceWindow();
 };
 
 class TBuyArtifactWindow : public CAdvPopup {
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
     void SetupNewTrade();
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
-    int m_lastHoverId;
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
+    i32 m_lastHoverId;
 
 public:
-    TBuyArtifactWindow(int x2, int y2);
+    TBuyArtifactWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TBuyArtifactWindow();
 };
 
 class TSellArtifactWindow : public CAdvPopup {
 private:
-    int m_lastHoverId;
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
+    i32 m_lastHoverId;
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
     void SetupNewTrade();
     void UpdateMarketBackpack();
     void increment_backpack_start();
     void decrement_backpack_start();
-    void update_sell_artifact_widget(message& msg, long i);
+    void update_sell_artifact_widget(message& msg, i32 i);
 
 public:
-    TSellArtifactWindow(int x2, int y2);
+    TSellArtifactWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TSellArtifactWindow();
 };
 
 class TSellCreatureWindow : public CAdvPopup {
 private:
-    void SetWidgetOn(short id);
-    void SetWidgetOff(short id);
-    void SetWidgetDisabled(short id);
-    void ComputeTradeRatios(int inLeftResource, int inRightResource,
-                            int* iInTradeRatio, int* bInLeftDenominated,
-                            int* iInMaxUnitsToTrade);
+    void SetWidgetOn(i16 id);
+    void SetWidgetOff(i16 id);
+    void SetWidgetDisabled(i16 id);
+    void ComputeTradeRatios(i32 inLeftResource, i32 inRightResource,
+                            i32* iInTradeRatio, i32* bInLeftDenominated,
+                            i32* iInMaxUnitsToTrade);
     void SetupNewTrade();
     slider* m_creatureSlider;
-    int m_lastHoverId;
+    i32 m_lastHoverId;
 
 public:
-    TSellCreatureWindow(int x2, int y2);
+    TSellCreatureWindow(i32 x2, i32 y2);
     void Update(bool bUpdate);
 private:
-    void SetRolloverText(int codeY);
+    void SetRolloverText(i32 codeY);
 public:
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     virtual ~TSellCreatureWindow();
 };
 
-long get_market_value(EGameResource resource);
+i32 get_market_value(EGameResource resource);
 
 void DoTradingPost();
 void DoMarketplace();

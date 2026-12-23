@@ -12,11 +12,11 @@ font::font() : resource("", RType_font), Data(NULL)
     m_dataSize = 0;
 }
 
-font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
-           unsigned char* d)
+font::font(const char* name, const font::TFontSpec& fontspec, i32 dsize,
+           u8* d)
     : resource(name, RType_font), fs(fontspec)
 {
-    Data = new unsigned char[dsize];
+    Data = new u8[dsize];
     m_dataSize = dsize;
     if (Data)
         memcpy(Data, d, dsize);
@@ -30,9 +30,9 @@ font::~font()
 
 // Built-in colors start at palette index 10. A custom color carries
 // its palette index in the low byte.
-int font::GetColor(font::TColor color_scheme, bool highlighted)
+i32 font::GetColor(font::TColor color_scheme, bool highlighted)
 {
-    int color;
+    i32 color;
     if (!(color_scheme & CUSTOM_COLOR)) {
         color = color_scheme + 9;
         if (highlighted && (color_scheme == PRIMARY || color_scheme == WHITE
@@ -57,23 +57,23 @@ void font::SetPalette(const TPalette16& new_palette)
 //     row    #  #  #  #  .     |
 //               ^              ^
 //              pen          next pen
-void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
+void font::DrawCharacter(i32 c, Bitmap16Bit* bmp, i32 x, i32 y, i32 color) const
 {
     assert(c >= 0 && c < GLYPH_COUNT);
     if (c < 0)
         return;
     if (c >= GLYPH_COUNT)
         return;
-    int width = fs.abc[c].abcB;
-    int height = fs.height;
-    unsigned char* src = Data + fs.Offset[c];
-    unsigned char* dst = static_cast<unsigned char*>(
+    i32 width = fs.abc[c].abcB;
+    i32 height = fs.height;
+    u8* src = Data + fs.Offset[c];
+    u8* dst = static_cast<u8*>(
                              static_cast<void*>(bmp->GetMap()))
                          + y * bmp->GetPitch() + 2 * (x + fs.abc[c].abcA);
-    for (int row = 0; row < height; row++) {
-        unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));
-        for (int col = 0; col < width; col++) {
-            unsigned char pix = *src++;
+    for (i32 row = 0; row < height; row++) {
+        u16* out = static_cast<u16*>(static_cast<void*>(dst));
+        for (i32 col = 0; col < width; col++) {
+            u8 pix = *src++;
             if (pix != 0) {
                 if (pix == GLYPH_PIXEL_SOLID)
                     *out = Palette.Palette[color];
@@ -87,24 +87,24 @@ void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
 }
 
 // The cursor is an underscore. The clip arguments are unused.
-void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
-                      int clipX, int clipY, int clipWidth, int clipHeight,
+void font::DrawCursor(Bitmap16Bit* bitmap, i32 x, i32 y, i32 color,
+                      i32 clipX, i32 clipY, i32 clipWidth, i32 clipHeight,
                       bool highlighted)
 {
     DrawCharacter('_', bitmap, x, y, color + highlighted);
 }
 
-int font::get_memory_usage() const
+i32 font::get_memory_usage() const
 {
     return m_dataSize + sizeof(font);
 }
 
 // Braces switch highlighting on and off without drawing a glyph.
 // The cursor position counts the braces along with the visible text.
-void font::DrawStringExecute(const unsigned char* text, int count,
-                             Bitmap16Bit* bitmap, int x, int y,
-                             font::TColor color_scheme, int clipX, int clipY,
-                             int clipWidth, int clipHeight, int cursorPos)
+void font::DrawStringExecute(const u8* text, i32 count,
+                             Bitmap16Bit* bitmap, i32 x, i32 y,
+                             font::TColor color_scheme, i32 clipX, i32 clipY,
+                             i32 clipWidth, i32 clipHeight, i32 cursorPos)
 {
     y += fs.baseyoffset;
     if (*text && fs.abc[*text].abcA < 0)
@@ -123,7 +123,7 @@ void font::DrawStringExecute(const unsigned char* text, int count,
         count--;
     }
 
-    const int color = GetColor(color_scheme, false);
+    const i32 color = GetColor(color_scheme, false);
 
     if (count == 0 && cursorPos != -1) {
         DrawCursor(bitmap, x, y, color, clipX, clipY,
@@ -132,9 +132,9 @@ void font::DrawStringExecute(const unsigned char* text, int count,
     }
 
     bool highlighted = false;
-    int currPos = 0;
+    i32 currPos = 0;
     while (count > 0) {
-        unsigned char c = *text;
+        u8 c = *text;
         if (c == '{') {
             highlighted = true;
         } else if (c == '}') {
@@ -172,9 +172,9 @@ void font::DrawStringExecute(const unsigned char* text, int count,
 }
 
 void font::DrawString(const char* text, Bitmap16Bit* bitmap,
-                      int x, int y, TColor color)
+                      i32 x, i32 y, TColor color)
 {
-    DrawStringExecute(reinterpret_cast<const unsigned char*>(text), strlen(text),
+    DrawStringExecute(reinterpret_cast<const u8*>(text), strlen(text),
                       bitmap, x, y, color,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
@@ -182,10 +182,10 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 // Retail bug: The leading abcA and backtracked abcC tests use an unsigned
 // byte, but their adjustments use signed char. A high byte with a negative
 // bearing, such as 0xee in MEDFONT.FNT, reads before the table.
-static int bearingGlyphIndex(char glyph)
+static i32 bearingGlyphIndex(char glyph)
 {
 #if HOMM3_FIX_BUGS
-    return static_cast<unsigned char>(glyph);
+    return static_cast<u8>(glyph);
 #else
     return glyph;
 #endif
@@ -193,16 +193,16 @@ static int bearingGlyphIndex(char glyph)
 
 // Align the block vertically, then fit and align each line. Braces
 // affect the color but take no space in the line measurement.
-void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
-                             int y, int boxWidth, int boxHeight,
-                             font::TColor color_scheme, unsigned justification,
-                             int cursorPos)
+void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, i32 x,
+                             i32 y, i32 boxWidth, i32 boxHeight,
+                             font::TColor color_scheme, u32 justification,
+                             i32 cursorPos)
 {
     if (!str)
         return;
-    int limit = strlen(str);
-    int currY = 0;
-    int pos = 0;
+    i32 limit = strlen(str);
+    i32 currY = 0;
+    i32 pos = 0;
     if (limit == 0) {
         if (cursorPos != -1) {
             DrawCursor(bitmap, x, y, GetColor(color_scheme, false),
@@ -212,7 +212,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
     }
 
     if (justification & VERT_CENTER_JUSTIFIED) {
-        int total;
+        i32 total;
 
         justification &= ~VERT_CENTER_JUSTIFIED;
         total = LineLength(str, boxWidth) * fs.height;
@@ -222,7 +222,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             currY = (boxHeight - fs.height) / 2;
     }
     if (justification & BOTTOM_JUSTIFIED) {
-        int total;
+        i32 total;
 
         justification &= ~BOTTOM_JUSTIFIED;
         total = LineLength(str, boxWidth) * fs.height;
@@ -231,12 +231,12 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
     }
     while (pos < limit && str[pos] != 0
            && (currY + fs.height <= boxHeight || currY == 0)) {
-        int width = 0;
-        int lineStart = pos;
+        i32 width = 0;
+        i32 lineStart = pos;
         while (str[pos] == '{' || str[pos] == '}')
             ++pos;
         if (str[pos] != 0
-            && fs.abc[static_cast<unsigned char>(str[pos])].abcA < 0)
+            && fs.abc[static_cast<u8>(str[pos])].abcA < 0)
             width -= fs.abc[bearingGlyphIndex(str[pos])].abcA;
         while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
@@ -244,15 +244,15 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             ++pos;
         }
         // Retail bug: A leading newline puts k before the start of str.
-        int k = pos - 1;
+        i32 k = pos - 1;
         while ((str[k] == '{' || str[k] == '}') && k > lineStart)
             --k;
-        if (pos > 0 && fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
-            width -= fs.abc[static_cast<unsigned char>(str[k])].abcC;
+        if (pos > 0 && fs.abc[static_cast<u8>(str[k])].abcC < 0)
+            width -= fs.abc[static_cast<u8>(str[k])].abcC;
         if (width > boxWidth) {
-            int iOrigPixelWidth = width;
-            int okWidthIndex = 0;
-            if (fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
+            i32 iOrigPixelWidth = width;
+            i32 okWidthIndex = 0;
+            if (fs.abc[static_cast<u8>(str[k])].abcC < 0)
                 width += fs.abc[bearingGlyphIndex(str[k])].abcC;
             pos = k;
             while (str[pos] != ' ' && pos >= lineStart) {
@@ -274,7 +274,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             if (str[pos] == ' ')
                 width -= GetCharacterWidth(' ');
         }
-        int currX = 0;
+        i32 currX = 0;
         switch (justification) {
         case LEFT_JUSTIFIED:
             currX = 0;
@@ -286,7 +286,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             currX = boxWidth - width;
             break;
         }
-        DrawStringExecute(reinterpret_cast<const unsigned char*>(str + lineStart),
+        DrawStringExecute(reinterpret_cast<const u8*>(str + lineStart),
                           pos - lineStart, bitmap, currX + x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos);
@@ -295,16 +295,16 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
     }
 }
 
-int font::GetCharacterWidth(unsigned char currChar) const
+i32 font::GetCharacterWidth(u8 currChar) const
 {
     const TFontSpec::myABC* record = &fs.abc[currChar];
     return record->abcA + record->abcB + record->abcC;
 }
 
-long font::get_string_width(const char* arg) const
+i32 font::get_string_width(const char* arg) const
 {
     const char* p = arg;
-    long width = 0;
+    i32 width = 0;
     while (*p)
         width += GetCharacterWidth(*p++);
     return width;
@@ -314,21 +314,21 @@ long font::get_string_width(const char* arg) const
 //
 // Retail bug: The backward scan reads str[pos] before checking the
 // start of the line, as in LongestWrappedLineWidth.
-int font::LineLength(const char* str, int boxWidth) const
+i32 font::LineLength(const char* str, i32 boxWidth) const
 {
-    int limit = strlen(str);
-    int count = 0;
-    int pos = 0;
+    i32 limit = strlen(str);
+    i32 count = 0;
+    i32 pos = 0;
     while (pos < limit && str[pos] != 0) {
-        int width = 0;
-        int lineStart = pos;
+        i32 width = 0;
+        i32 lineStart = pos;
         while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
                 width += GetCharacterWidth(str[pos]);
             pos++;
         }
         if (width > boxWidth) {
-            int candidate = 0;
+            i32 candidate = 0;
             pos--;
             while (str[pos] != ' ' && pos >= lineStart) {
                 if (str[pos] != '{' && str[pos] != '}') {
@@ -351,11 +351,11 @@ int font::LineLength(const char* str, int boxWidth) const
 
 // Retail bug: A newline stops the inner loop without advancing idx,
 // so the outer loop repeats forever.
-int font::LineWidth(const char* text) const
+i32 font::LineWidth(const char* text) const
 {
-    int len = strlen(text);
-    int idx = 0;
-    int width = 0;
+    i32 len = strlen(text);
+    i32 idx = 0;
+    i32 width = 0;
     const char* str = text;
     while (idx < len && str[idx] != 0) {
         while (str[idx] != 0 && str[idx] != '\n') {
@@ -371,13 +371,13 @@ int font::LineWidth(const char* text) const
     return width;
 }
 
-int font::LongestLineWidth(const char* str) const
+i32 font::LongestLineWidth(const char* str) const
 {
-    int len = strlen(str);
-    int pos = 0;
-    int best = 0;
+    i32 len = strlen(str);
+    i32 pos = 0;
+    i32 best = 0;
     while (pos < len && str[pos] != 0) {
-        int lineWidth = 0;
+        i32 lineWidth = 0;
         while (str[pos] != 0 && str[pos] != '\n') {
             if (str[pos] != '{' && str[pos] != '}')
                 lineWidth += GetCharacterWidth(str[pos]);
@@ -390,11 +390,11 @@ int font::LongestLineWidth(const char* str) const
     return best;
 }
 
-int font::longest_word_length(const char* str) const
+i32 font::longest_word_length(const char* str) const
 {
-    int best = 0;
+    i32 best = 0;
     while (*str != 0) {
-        int wordWidth = 0;
+        i32 wordWidth = 0;
         while (*str == ' ' || *str == '\n')
             str++;
         while (*str != 0 && *str != ' ' && *str != '\n') {
@@ -408,21 +408,21 @@ int font::longest_word_length(const char* str) const
     return best;
 }
 
-int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
+i32 font::LongestWrappedLineWidth(const char* str, i32 boxWidth) const
 {
-    int limit = strlen(str);
-    int pos = 0;
-    int maxWidth = 0;
+    i32 limit = strlen(str);
+    i32 pos = 0;
+    i32 maxWidth = 0;
     while (pos < limit && str[pos] != 0) {
-        int width = 0;
-        int lineStart = pos;
+        i32 width = 0;
+        i32 lineStart = pos;
         while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
                 width += GetCharacterWidth(str[pos]);
             pos++;
         }
         if (width > boxWidth) {
-            int candidate = 0;
+            i32 candidate = 0;
             pos--;
             while (str[pos] != ' ' && pos >= lineStart) {
                 if (str[pos] != '{' && str[pos] != '}') {
@@ -446,17 +446,17 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 
 // Hold spaces until the following word fits. A newline forces a break.
 // A word wider than the box is split across lines, one character at a time.
-void font::wrap_text(const char* str, int boxWidth,
+void font::wrap_text(const char* str, i32 boxWidth,
                      std::vector<std::string>& result)
 {
     std::string line;
     const char* p;
     const char* wordEnd;
-    int wordWidth;
-    int lineWidth = 0;
-    int charWidth;
-    int spaceCount;
-    int spaceWidth;
+    i32 wordWidth;
+    i32 lineWidth = 0;
+    i32 charWidth;
+    i32 spaceCount;
+    i32 spaceWidth;
     line = "";
     p = str;
     result.clear();

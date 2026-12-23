@@ -8,20 +8,21 @@
 #ifndef HOMM3_EDITOR_TILEVRULER_H
 #define HOMM3_EDITOR_TILEVRULER_H
 
+#include "fixed_ints.h"
 #include "Editor/DIBSection.h"
 #include "Editor/Tile.h"
 
 class TTileVRuler : public CWnd {
 public:
-    TTileVRuler(CWnd* pParent, unsigned int range, TZoom zoom);
+    TTileVRuler(CWnd* pParent, u32 range, TZoom zoom);
     ~TTileVRuler();
 
-    void move(const CPoint& pos, unsigned int height);
-    void setStartTile(int startTile);
+    void move(const CPoint& pos, u32 height);
+    void setStartTile(i32 startTile);
     void setZoom(TZoom zoom);
-    void setRange(unsigned int range);
-    void setHighlight(unsigned int tile);
-    unsigned int getWidth() const { return _m_width; }
+    void setRange(u32 range);
+    void setHighlight(u32 tile);
+    u32 getWidth() const { return _m_width; }
 
 protected:
     afx_msg void OnWindowPosChanging(WINDOWPOS* lpwndpos);
@@ -30,13 +31,13 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    unsigned int _computeHighlightHeight(CDC* pDC);
-    int _computeHighlightPos(unsigned int height) const;
+    u32 _computeHighlightHeight(CDC* pDC);
+    i32 _computeHighlightPos(u32 height) const;
 
-    unsigned int _m_width;
-    unsigned int _m_startTileY;
-    unsigned int _m_range;
-    unsigned int _m_highlight;
+    u32 _m_width;
+    u32 _m_startTileY;
+    u32 _m_range;
+    u32 _m_highlight;
     CString _m_highlightText;
     TZoom _m_zoom;
     T16bppDIBSection _m_backBuffer;

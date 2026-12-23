@@ -9,16 +9,17 @@
 #include <streambuf>
 #include <string>
 
+#include "fixed_ints.h"
 #include "exceptions.h"
 
 class TRawIStream {
 public:
     class TReadFailure : public TRuntimeError {
         friend class TRawIStream;
-        explicit TReadFailure(int bytesRead) : m_bytesRead(bytesRead) {}
+        explicit TReadFailure(i32 bytesRead) : m_bytesRead(bytesRead) {}
 
     public:
-        int m_bytesRead;
+        i32 m_bytesRead;
     };
 
     explicit TRawIStream(std::streambuf* streamBuf) : m_streamBuf(streamBuf) {}
@@ -26,16 +27,16 @@ public:
     template <class T>
     TRawIStream& operator>>(T& value)
     {
-        int bytesRead = m_streamBuf->sgetn(reinterpret_cast<char*>(&value), sizeof(T));
+        i32 bytesRead = m_streamBuf->sgetn(reinterpret_cast<char*>(&value), sizeof(T));
         if (bytesRead < sizeof(T))
             throw TReadFailure(bytesRead);
         return *this;
     }
 
     template <class T>
-    TRawIStream& read(T* data, unsigned int count)
+    TRawIStream& read(T* data, u32 count)
     {
-        int bytesRead = m_streamBuf->sgetn(reinterpret_cast<char*>(data), count * sizeof(T));
+        i32 bytesRead = m_streamBuf->sgetn(reinterpret_cast<char*>(data), count * sizeof(T));
         if (bytesRead < count * sizeof(T))
             throw TReadFailure(bytesRead);
         return *this;
@@ -67,7 +68,7 @@ inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 {
     value.erase(value.begin(), value.end());
     std::string::size_type remaining;
-    readFrom<long>(&stream, remaining);
+    readFrom<i32>(&stream, remaining);
     value.resize(remaining);
     for (std::string::iterator dest = value.begin(); remaining > 0;) {
         const std::string::size_type bufferSize = 512;
@@ -85,10 +86,10 @@ class TRawOStream {
 public:
     class TWriteFailure : public TRuntimeError {
         friend class TRawOStream;
-        explicit TWriteFailure(int bytesWritten) : m_bytesWritten(bytesWritten) {}
+        explicit TWriteFailure(i32 bytesWritten) : m_bytesWritten(bytesWritten) {}
 
     public:
-        int m_bytesWritten;
+        i32 m_bytesWritten;
     };
 
     explicit TRawOStream(std::streambuf* streamBuf) : m_streamBuf(streamBuf) {}
@@ -96,16 +97,16 @@ public:
     template <class T>
     TRawOStream& operator<<(const T& value)
     {
-        int bytesWritten = m_streamBuf->sputn(reinterpret_cast<const char*>(&value), sizeof(T));
+        i32 bytesWritten = m_streamBuf->sputn(reinterpret_cast<const char*>(&value), sizeof(T));
         if (bytesWritten < sizeof(T))
             throw TWriteFailure(bytesWritten);
         return *this;
     }
 
     template <class T>
-    TRawOStream& write(const T* data, unsigned int count)
+    TRawOStream& write(const T* data, u32 count)
     {
-        int bytesWritten = m_streamBuf->sputn(reinterpret_cast<const char*>(data), count * sizeof(T));
+        i32 bytesWritten = m_streamBuf->sputn(reinterpret_cast<const char*>(data), count * sizeof(T));
         if (bytesWritten < count * sizeof(T))
             throw TWriteFailure(bytesWritten);
         return *this;
@@ -126,7 +127,7 @@ inline FileType* writeTo(TRawOStream* stream, const T& size)
 inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 {
     std::string::size_type size = value.size();
-    writeTo<long>(&stream, size);
+    writeTo<i32>(&stream, size);
     stream.write(value.c_str(), value.size());
     return stream;
 }
@@ -141,7 +142,7 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 template <size_t N>
 void readBitset(TRawIStream* stream, std::bitset<N>& bits)
 {
-    unsigned char packed[(N + 7) / 8];
+    u8 packed[(N + 7) / 8];
     *stream >> packed;
     for (size_t i = 0; i < N; i++)
         bits[i] = (packed[i / 8] & (1 << (i % 8))) != 0;
@@ -151,7 +152,7 @@ void readBitset(TRawIStream* stream, std::bitset<N>& bits)
 template <size_t N>
 void writeBitset(TRawOStream* stream, const std::bitset<N>& bits)
 {
-    unsigned char packed[(N + 7) / 8];
+    u8 packed[(N + 7) / 8];
     std::fill_n(packed, sizeof(packed), 0);
     for (size_t i = 0; i < N; i++)
         if (bits[i])

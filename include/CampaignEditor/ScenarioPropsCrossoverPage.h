@@ -4,12 +4,13 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSCROSSOVERPAGE_H
 #define HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSCROSSOVERPAGE_H
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
 
 class TScenarioPropsCrossoverPage : public CPropertyPage {
 public:
-    TScenarioPropsCrossoverPage(const TScenario& oldScenario, TScenario& newScenario, int campaignVersion);
+    TScenarioPropsCrossoverPage(const TScenario& oldScenario, TScenario& newScenario, i32 campaignVersion);
     virtual ~TScenarioPropsCrossoverPage();
 
     bool wasModified() const { return _m_bModified; }
@@ -40,7 +41,7 @@ private:
 
     const TScenario& _m_oldScenario;
     TScenario& _m_newScenario;
-    int _m_campaignVersion;
+    i32 _m_campaignVersion;
     bool _m_bModified;
     bool _m_bInitialized;
     CCheckListBox _m_creatureList;

@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/EditTimedEventGeneralPage.h"
 #include "Editor/EditTimedEventResourcesPage.h"
@@ -18,7 +19,7 @@ public:
                          const TTimedEvent& event);
     virtual ~TEditTimedEventSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     TTimedEvent getEvent() const { return _m_event; }
 

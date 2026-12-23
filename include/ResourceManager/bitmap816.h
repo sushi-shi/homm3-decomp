@@ -1,6 +1,7 @@
 #ifndef HOMM3_BITMAP816_H
 #define HOMM3_BITMAP816_H
 
+#include "fixed_ints.h"
 #include "palette.h"
 #include "resource.h"
 
@@ -10,42 +11,42 @@ class Bitmap16Bit;
 // from the original 24-bit colors.
 class Bitmap816 : public resource {
 public:
-    typedef unsigned char TPixel;
+    typedef u8 TPixel;
     enum { PixelSize = 1 };
 
-    Bitmap816(int w, int h);
+    Bitmap816(i32 w, i32 h);
     // The palette is passed by const reference in each overload.
-    Bitmap816(const char* name, int w, int h, unsigned char* data,
-              const TPalette16& p16, int csize);
-    Bitmap816(const char* name, int rbits, int rshift,
-              int gbits, int gshift, int bbits, int bshift);
+    Bitmap816(const char* name, i32 w, i32 h, u8* data,
+              const TPalette16& p16, i32 csize);
+    Bitmap816(const char* name, i32 rbits, i32 rshift,
+              i32 gbits, i32 gshift, i32 bbits, i32 bshift);
     Bitmap816(const char* name, const char* path,
-              int rbits, int rshift, int gbits, int gshift,
-              int bbits, int bshift);
+              i32 rbits, i32 rshift, i32 gbits, i32 gshift,
+              i32 bbits, i32 bshift);
     virtual ~Bitmap816();
-    void import(int w, int h, unsigned char* data, const TPalette16& p16,
-                int size);
+    void import(i32 w, i32 h, u8* data, const TPalette16& p16,
+                i32 size);
     void clear();
-    void zBufferDraw(int sx, int sy, int sw, int sh, unsigned short* dst,
-        int dx, int dy, int dw, int dh, int dpitch, int id) const;
-    void Draw(int sx, int sy, int sw, int sh, unsigned short* dst, int dx,
-        int dy, int dw, int dh, int dpitch, bool tblit) const;
-    void Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst, int dx,
-        int dy, bool tblit) const;
-    void mark_puzzle(bool* visible, long dest_x, long dest_y);
-    void SetPalette(const unsigned short* pal);
+    void zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+        i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch, i32 id) const;
+    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst, i32 dx,
+        i32 dy, i32 dw, i32 dh, i32 dpitch, bool tblit) const;
+    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, Bitmap16Bit* dst, i32 dx,
+        i32 dy, bool tblit) const;
+    void mark_puzzle(bool* visible, i32 dest_x, i32 dest_y);
+    void SetPalette(const u16* pal);
     void SetPalette(const TPalette24& pal24);
     void ResetPalette();
 
-    int GetDataSize() const { return DataSize; }
-    int GetImageSize() const { return ImageSize; }
+    i32 GetDataSize() const { return DataSize; }
+    i32 GetImageSize() const { return ImageSize; }
 
-    int GetWidth() const { return Width; }
+    i32 GetWidth() const { return Width; }
 
-    int GetHeight() const { return Height; }
+    i32 GetHeight() const { return Height; }
 
     // Masked Darken steps by Width after locating its first row with Pitch.
-    int GetPitch() const { return Width; }
+    i32 GetPitch() const { return Width; }
 
     TPalette16& GetPalette() { return Palette; }
 
@@ -55,30 +56,30 @@ public:
 
     const TPalette24& GetPalette24() const { return Palette24; }
 
-    unsigned char* GetMap(int x, int y) { return map + y * Pitch + x; }
+    u8* GetMap(i32 x, i32 y) { return map + y * Pitch + x; }
 
-    const unsigned char* GetMap(int x, int y) const
+    const u8* GetMap(i32 x, i32 y) const
     {
         return map + y * Pitch + x;
     }
 
 private:
-    int importPCXFile(const char* filename, int rbits, int rshift,
-        int gbits, int gshift, int bbits, int bshift);
-    int DataSize;
-    int ImageSize;
-    int Width;
-    int Height;
-    int Pitch;
+    i32 importPCXFile(const char* filename, i32 rbits, i32 rshift,
+        i32 gbits, i32 gshift, i32 bbits, i32 bshift);
+    i32 DataSize;
+    i32 ImageSize;
+    i32 Width;
+    i32 Height;
+    i32 Pitch;
     TPixel* map;
 
     TPalette16 Palette;
     TPalette24 Palette24;
 
 public:
-    virtual int get_memory_usage() const;
-    virtual void zBufferDraw(int sx, int sy, int sw, int sh,
-        unsigned short* zBuffer, int dx, int dy, int id) const;
+    virtual i32 get_memory_usage() const;
+    virtual void zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,
+        u16* zBuffer, i32 dx, i32 dy, i32 id) const;
 };
 
 #endif

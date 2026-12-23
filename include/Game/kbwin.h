@@ -1,6 +1,7 @@
 #ifndef HOMM3_KBWIN_H
 #define HOMM3_KBWIN_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 
 #include "struct.h"
@@ -8,7 +9,7 @@
 void AppExit();
 void Process1WindowsMessage();
 void KBChangeMenu(HMENU newMenu);
-void SetNoDialogMenus(int bEnabled);
+void SetNoDialogMenus(i32 bEnabled);
 LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 // The menu and the F1 and F4 shortcuts use the same commands.
@@ -20,9 +21,9 @@ enum KbWinMenuCommand {
 
 // SetMenus chooses the flag for normal play or the setup dialog.
 struct SMenuEnableStatus {
-    unsigned int m_command;
-    unsigned char m_normalEnabled;
-    unsigned char m_setupEnabled;
+    u32 m_command;
+    u8 m_normalEnabled;
+    u8 m_setupEnabled;
 };
 
 // Four commands and a fallback row for everything else.
@@ -33,21 +34,21 @@ extern HINSTANCE hInstApp;
 extern bool insideProcessMessage;
 extern HMENU hmnuCurrent;
 extern HMENU hmnuApp;
-extern int gbNoDialogMenusOn;
-extern int gbRemoteOn;
+extern i32 gbNoDialogMenusOn;
+extern i32 gbRemoteOn;
 extern HMENU gDefaultMenu;
 extern HMENU gCombatMenu;
-extern int gbCheatMenus;
-extern int gbInSetupDialog;
+extern i32 gbCheatMenus;
+extern i32 gbInSetupDialog;
 
 extern char szAppName[];
 extern char szTitle[];
 extern HANDLE gEventHandle;
-extern int giLimitPlayer;
+extern i32 giLimitPlayer;
 extern char gcCommandLine[61];
 extern LONG lTemp;
 extern RECT rcTemp;
-extern int gbClosingApp;
+extern i32 gbClosingApp;
 extern bool bInShutDown;
 extern bool bWasInactive;
 extern bool g_musicWasPlaying;

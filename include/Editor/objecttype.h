@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Point.h"
 #include "adventureobjecttype.h"
 #include "terrainmask.h"
@@ -69,8 +70,8 @@ public:
     struct _TImageInfo {
         _TImageInfo();
 
-        unsigned int _m_width;
-        unsigned int _m_height;
+        u32 _m_width;
+        u32 _m_height;
         std::bitset<OBJECT_MASK_CELLS> _m_placedMask;
         std::bitset<OBJECT_MASK_CELLS> _m_shadowMask;
     };
@@ -88,41 +89,41 @@ private:
     static std::vector<_TImageInfo>& _getAImageInfo();
 
     // The editor reads the latter through getTerrainMask.
-    unsigned int _m_imageNum;
+    u32 _m_imageNum;
     std::bitset<OBJECT_MASK_CELLS> _m_passableMask;
     std::bitset<OBJECT_MASK_CELLS> _m_triggerMask;
     TTerrainMask _m_terrainMask;
     TTerrainMask _m_recommendedTerrainMask;
     TAdventureObjectType _m_type;
-    int _m_extra;
+    i32 _m_extra;
     TSlotCategory _m_slotCategory;
     bool _m_bUnderlay;
     bool _m_bHasTrigger;
     TTilePoint _m_triggerLoc;
 
-    unsigned int _m_width;
-    unsigned int _m_height;
+    u32 _m_width;
+    u32 _m_height;
     std::bitset<OBJECT_MASK_CELLS> _m_placedMask;
     std::bitset<OBJECT_MASK_CELLS> _m_shadowMask;
 
 public:
     // Index into the object sprite table.
-    unsigned int getImageNum() const { return _m_imageNum; }
+    u32 getImageNum() const { return _m_imageNum; }
     const std::string& getImageName() const;
     // All four masks have the same bottom-right origin.
-    bool getBCellPlaced(unsigned x, unsigned y) const
+    bool getBCellPlaced(u32 x, u32 y) const
     {
         return _m_placedMask[_getBitPos(x, y)];
     }
-    bool getBCellPassable(unsigned x, unsigned y) const
+    bool getBCellPassable(u32 x, u32 y) const
     {
         return _m_passableMask[_getBitPos(x, y)];
     }
-    bool getBCellShadow(unsigned x, unsigned y) const
+    bool getBCellShadow(u32 x, u32 y) const
     {
         return _m_shadowMask[_getBitPos(x, y)];
     }
-    bool getBCellTrigger(unsigned x, unsigned y) const
+    bool getBCellTrigger(u32 x, u32 y) const
     {
         return _m_triggerMask[_getBitPos(x, y)];
     }
@@ -134,15 +135,15 @@ public:
     {
         return _m_recommendedTerrainMask;
     }
-    int getType() const { return _m_type; }
-    int getExtra() const { return _m_extra; }
+    i32 getType() const { return _m_type; }
+    i32 getExtra() const { return _m_extra; }
     bool getBUnderlay() const { return _m_bUnderlay; }
     // CObjectType narrows each to a byte.
-    unsigned int getWidth() const { return _m_width; }
-    unsigned int getHeight() const { return _m_height; }
+    u32 getWidth() const { return _m_width; }
+    u32 getHeight() const { return _m_height; }
 
 private:
-    static unsigned _getBitPos(unsigned x, unsigned y)
+    static u32 _getBitPos(u32 x, u32 y)
     {
         return (OBJECT_MASK_HEIGHT - y) * OBJECT_MASK_WIDTH - x - 1;
     }
@@ -153,8 +154,8 @@ public:
     // excludes passable cells. The first marked cell in the 8-by-6 grid
     // determines the trigger location.
     TObjectType& setImageName(const std::string& newImageName);
-    TObjectType& setBCellPassable(unsigned x, unsigned y, bool passable);
-    TObjectType& setBCellTrigger(unsigned x, unsigned y, bool trigger);
+    TObjectType& setBCellPassable(u32 x, u32 y, bool passable);
+    TObjectType& setBCellTrigger(u32 x, u32 y, bool trigger);
 private:
     TObjectType& _setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& mask);
     // The passable mask includes the cells outside the object footprint.
@@ -163,8 +164,8 @@ private:
 public:
     TObjectType& setTerrainMask(const TTerrainMask& newTerrainMask);
     TObjectType& setRecommendedTerrainMask(const TTerrainMask& newRecommendedTerrainMask);
-    TObjectType& setType(int type);
-    TObjectType& setExtra(int subtype);
+    TObjectType& setType(i32 type);
+    TObjectType& setExtra(i32 subtype);
     TObjectType& setSlotCategory(TSlotCategory newSlotCategory);
     TObjectType& setBUnderlay(bool underlay);
 
@@ -174,18 +175,18 @@ public:
 };
 
 // The object footprint bounds. objecttype.cpp owns the definitions.
-extern const unsigned int kMaxObjWidth;
-extern const unsigned int kMaxObjHeight;
+extern const u32 kMaxObjWidth;
+extern const u32 kMaxObjHeight;
 
 inline TObjectType::_TImageInfo::_TImageInfo() : _m_width(0), _m_height(0) {}
 
-inline TObjectType& TObjectType::setType(int type)
+inline TObjectType& TObjectType::setType(i32 type)
 {
     _m_type = TAdventureObjectType(type);
     return *this;
 }
 
-inline TObjectType& TObjectType::setExtra(int subtype)
+inline TObjectType& TObjectType::setExtra(i32 subtype)
 {
     _m_extra = subtype;
     return *this;
@@ -217,7 +218,7 @@ public:
     explicit TObjectTypeTable(const char* fileName) { load(fileName); }
     // The map editor's hero class types: one per class and the random
     // hero's, loaded at start-up.
-    explicit TObjectTypeTable(unsigned int numTypes) : m_objectTypes(numTypes) {}
+    explicit TObjectTypeTable(u32 numTypes) : m_objectTypes(numTypes) {}
 
     std::vector<TObjectType> m_objectTypes;
     void load(const char* fileName);

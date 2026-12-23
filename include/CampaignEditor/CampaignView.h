@@ -4,6 +4,7 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNVIEW_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNVIEW_H
 
+#include "fixed_ints.h"
 #include "CampaignEditor/CampaignMapWnd.h"
 
 class TCampaignDoc;
@@ -26,7 +27,7 @@ public:
     void setStatusUI(TStatusUI* pStatusUI);
     CSize getMapSize();
 
-    virtual BOOL OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
+    virtual BOOL OnCmdMsg(UINT nID, i32 nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
     virtual void OnDraw(CDC* pDC);
     virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
 
@@ -42,8 +43,8 @@ protected:
 
 private:
     virtual const TCampaign* getCampaign();
-    virtual void selectScenario(int scenario);
-    virtual void editScenario(int scenario);
+    virtual void selectScenario(i32 scenario);
+    virtual void editScenario(i32 scenario);
 
     TStatusUI* _m_pStatusUI;
     TCampaignMapWnd* _m_pMapWnd;

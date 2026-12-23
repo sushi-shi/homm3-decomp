@@ -16,9 +16,9 @@
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
-int iLastBWOnScreenCheck;
+i32 iLastBWOnScreenCheck;
 
-int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
+i32 KeyboardMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam)
 {
     message* e;
 
@@ -63,10 +63,10 @@ int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lPa
     return e->id == MESSAGE_NONE;
 }
 
-int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
+i32 MouseMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam)
 {
     message* e;
-    int result;
+    i32 result;
 
     if (gpInputManager == NULL)
         return 1;
@@ -103,8 +103,8 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
         e->id = MESSAGE_RIGHT_BUTTON_UP;
         ReleaseCapture();
     setPosition:
-        e->codeX = static_cast<short>(LOWORD(lParam));
-        e->codeY = static_cast<short>(HIWORD(lParam));
+        e->codeX = static_cast<i16>(LOWORD(lParam));
+        e->codeY = static_cast<i16>(HIWORD(lParam));
         e->mouseX = e->codeX;
         e->mouseY = e->codeY;
     }
@@ -136,7 +136,7 @@ inputManager::inputManager()
     prevDialog = NULL;
 }
 
-int inputManager::Open(int kFilter)
+i32 inputManager::Open(i32 kFilter)
 {
     memset(iBuffer, 0, sizeof(iBuffer));
     iTail = 0;
@@ -160,7 +160,7 @@ void inputManager::Close()
     status = STATUS_INACTIVE;
 }
 
-int inputManager::Main(message& msg)
+i32 inputManager::Main(message& msg)
 {
     return 0;
 }
@@ -208,9 +208,9 @@ message inputManager::PeekEvent()
     return localEvent;
 }
 
-int inputManager::GetCurrQuals()
+i32 inputManager::GetCurrQuals()
 {
-    int quals = 0;
+    i32 quals = 0;
     if (GetKeyState(VK_CONTROL) & 0x8000)
         quals |= MESSAGE_MODIFIER_CONTROL;
     if (GetKeyState(VK_MENU) & 0x8000)
@@ -221,7 +221,7 @@ int inputManager::GetCurrQuals()
 }
 
 // Discard queued keys before interpreting input in the new mode.
-void inputManager::SetKeyCodeType(int newType)
+void inputManager::SetKeyCodeType(i32 newType)
 {
     keyCodeType = newType;
     Flush();
@@ -266,8 +266,8 @@ void inputManager::AsciiConvert(message& msg)
 // The slots are fixed PC scan codes.
 void inputManager::MakeScanCodeTable()
 {
-    for (unsigned index = 0; index < SCAN_CODE_COUNT; index++)
-        scanCodeTable[index] = static_cast<short>(index << 8);
+    for (u32 index = 0; index < SCAN_CODE_COUNT; index++)
+        scanCodeTable[index] = static_cast<i16>(index << 8);
     scanCodeTable[0] = 0x00;
     scanCodeTable[1] = 0x1b;
     scanCodeTable[2] = '1';

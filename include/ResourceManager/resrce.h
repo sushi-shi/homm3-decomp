@@ -1,6 +1,8 @@
 #ifndef HOMM3_RESRCE_H
 #define HOMM3_RESRCE_H
 
+#include "fixed_ints.h"
+
 // Several formats share a type code. Both bitmap names mean an
 // indexed eight-bit image.
 enum EResourceType {
@@ -46,24 +48,24 @@ public:
 
     const char* get_Name() const { return Name; }
 
-    int AddRef() { return ++ReferenceCount; }
+    i32 AddRef() { return ++ReferenceCount; }
 
-    int Release()
+    i32 Release()
     {
         if (ReferenceCount > 0)
             --ReferenceCount;
         return ReferenceCount;
     }
-    inline int GetReferenceCount() const;
+    inline i32 GetReferenceCount() const;
 
 private:
     TResourceName Name;
     EResourceType resType;
-    int ReferenceCount;
+    i32 ReferenceCount;
 
 public:
     virtual void Dispose();
-    virtual int get_memory_usage() const = 0;
+    virtual i32 get_memory_usage() const = 0;
 };
 
 #endif

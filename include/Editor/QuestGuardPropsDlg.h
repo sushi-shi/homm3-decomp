@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "Editor/QuestLocationPropsDlg.h"
 #include "Editor/resource.h"
 
@@ -13,10 +14,10 @@ class TGameMap;
 
 class TQuestGuardPropsDlg : public TQuestLocationPropsDlg {
 public:
-    TQuestGuardPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    TQuestGuardPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual ~TQuestGuardPropsDlg();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     enum { IDD = IDD_QUEST_GUARD_PROPS };
 

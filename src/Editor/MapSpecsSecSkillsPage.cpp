@@ -45,12 +45,12 @@ BOOL TMapSpecsSecSkillsPage::OnInitDialog()
     CRect rect;
     _m_secSkillsList.GetClientRect(&rect);
     _m_secSkillsList.SetColumnWidth(rect.Width() / 2);
-    for (unsigned int skill = 0; skill < kNumSecSkills; skill++) {
-        int index = _m_secSkillsList.AddString(THero::s_akSecondarySkillTraits[skill].m_name);
+    for (u32 skill = 0; skill < kNumSecSkills; skill++) {
+        i32 index = _m_secSkillsList.AddString(THero::s_akSecondarySkillTraits[skill].m_name);
         _m_secSkillsList.SetItemData(index, skill);
     }
-    int count = _m_secSkillsList.GetCount();
-    int index;
+    i32 count = _m_secSkillsList.GetCount();
+    i32 index;
     if (_m_newMap.getVersion() >= GAME_VERSION_SOD) {
         for (index = 0; index < count; index++) {
             if (!_m_disabledSkills[_m_secSkillsList.GetItemData(index)])
@@ -77,19 +77,19 @@ void TMapSpecsSecSkillsPage::OnOK()
 // first cleared item it finds.
 void TMapSpecsSecSkillsPage::OnCheckChangeSecSkillsList()
 {
-    int curSel = _m_secSkillsList.GetCurSel();
-    unsigned int skill = _m_secSkillsList.GetItemData(curSel);
+    i32 curSel = _m_secSkillsList.GetCurSel();
+    u32 skill = _m_secSkillsList.GetItemData(curSel);
     if (_m_secSkillsList.GetCheck(curSel)) {
         _m_disabledSkills.set(skill, false);
     } else if (!_m_disabledSkills[skill]) {
         _m_disabledSkills.set(skill, true);
         if ((~_m_disabledSkills).count() < s_kMinNumAllowedSkills) {
-            int index = curSel;
+            i32 index = curSel;
             do {
                 if (++index >= _m_secSkillsList.GetCount())
                     index = 0;
             } while (_m_secSkillsList.GetCheck(index));
-            unsigned int otherSkill = _m_secSkillsList.GetItemData(index);
+            u32 otherSkill = _m_secSkillsList.GetItemData(index);
             _m_secSkillsList.SetCheck(index, BST_CHECKED);
             _m_disabledSkills.set(otherSkill, false);
         }

@@ -10,6 +10,7 @@
 #include <streambuf>
 #include <string>
 
+#include "fixed_ints.h"
 #include "exceptions.h"
 
 class TRawIStream {
@@ -17,10 +18,10 @@ public:
     class TReadFailure : public TRuntimeError {
         // Only the stream constructs the exception.
         friend class TRawIStream;
-        explicit TReadFailure(int nRead) : m_nRead(nRead) {}
+        explicit TReadFailure(i32 nRead) : m_nRead(nRead) {}
 
     public:
-        int m_nRead;
+        i32 m_nRead;
     };
 
     explicit TRawIStream(std::streambuf* pStreamBuf) : m_pStreamBuf(pStreamBuf) {}
@@ -33,9 +34,9 @@ public:
 
     // A run of count items.
     template <class T>
-    TRawIStream& read(T* pData, unsigned int count)
+    TRawIStream& read(T* pData, u32 count)
     {
-        int nRead = m_pStreamBuf->sgetn(reinterpret_cast<char*>(pData), count * sizeof(T));
+        i32 nRead = m_pStreamBuf->sgetn(reinterpret_cast<char*>(pData), count * sizeof(T));
         if (nRead < count * sizeof(T))
             throw TReadFailure(nRead);
         return *this;
@@ -45,7 +46,7 @@ private:
     template <class T>
     TRawIStream& _read(T& value)
     {
-        int nRead = m_pStreamBuf->sgetn(reinterpret_cast<char*>(&value), sizeof(T));
+        i32 nRead = m_pStreamBuf->sgetn(reinterpret_cast<char*>(&value), sizeof(T));
         if (nRead < sizeof(T))
             throw TReadFailure(nRead);
         return *this;
@@ -72,7 +73,7 @@ TRawIStream& readToIter(TRawIStream& stream, Iter first, Iter last)
 inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 {
     value.erase(value.begin(), value.end());
-    long size = readValue<long>(stream);
+    i32 size = readValue<i32>(stream);
     std::string::size_type remaining = size;
     value.resize(size);
     for (std::string::iterator dest = value.begin(); remaining > 0;) {
@@ -91,10 +92,10 @@ public:
     class TWriteFailure : public TRuntimeError {
         // Only the stream constructs the exception.
         friend class TRawOStream;
-        explicit TWriteFailure(int nWritten) : m_nWritten(nWritten) {}
+        explicit TWriteFailure(i32 nWritten) : m_nWritten(nWritten) {}
 
     public:
-        int m_nWritten;
+        i32 m_nWritten;
     };
 
     explicit TRawOStream(std::streambuf* pStreamBuf) : m_pStreamBuf(pStreamBuf) {}
@@ -107,9 +108,9 @@ public:
 
     // A run of count items.
     template <class T>
-    TRawOStream& write(const T* pData, unsigned int count)
+    TRawOStream& write(const T* pData, u32 count)
     {
-        int nWritten = m_pStreamBuf->sputn(reinterpret_cast<const char*>(pData), count * sizeof(T));
+        i32 nWritten = m_pStreamBuf->sputn(reinterpret_cast<const char*>(pData), count * sizeof(T));
         if (nWritten < count * sizeof(T))
             throw TWriteFailure(nWritten);
         return *this;
@@ -119,7 +120,7 @@ private:
     template <class T>
     TRawOStream& _write(const T& value)
     {
-        int nWritten = m_pStreamBuf->sputn(reinterpret_cast<const char*>(&value), sizeof(T));
+        i32 nWritten = m_pStreamBuf->sputn(reinterpret_cast<const char*>(&value), sizeof(T));
         if (nWritten < sizeof(T))
             throw TWriteFailure(nWritten);
         return *this;
@@ -138,7 +139,7 @@ TRawOStream& writeFromIter(TRawOStream& stream, Iter first, Iter last)
 
 inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 {
-    long size = value.size();
+    i32 size = value.size();
     stream << size;
     stream.write(value.c_str(), value.length());
     return stream;
@@ -154,9 +155,9 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 template <size_t N>
 inline void readBitset(TRawIStream& stream, std::bitset<N>* bits)
 {
-    unsigned char bytes[(N + 7) / 8];
+    u8 bytes[(N + 7) / 8];
     stream >> bytes;
-    unsigned int i;
+    u32 i;
     for (i = 0; i < N; i++)
         (*bits)[i] = (bytes[i / 8] & (1 << (i % 8))) != 0;
 }
@@ -164,9 +165,9 @@ inline void readBitset(TRawIStream& stream, std::bitset<N>* bits)
 template <size_t N>
 inline void writeBitset(TRawOStream& stream, const std::bitset<N>& bits)
 {
-    unsigned char bytes[(N + 7) / 8];
+    u8 bytes[(N + 7) / 8];
     std::fill_n(bytes, sizeof(bytes), 0);
-    for (unsigned int i = 0; i < N; i++) {
+    for (u32 i = 0; i < N; i++) {
         if (bits[i])
             bytes[i / 8] |= 1 << (i % 8);
     }

@@ -4,19 +4,20 @@
 #ifndef HOMM3_EDITOR_DIBSECTION_H
 #define HOMM3_EDITOR_DIBSECTION_H
 
+#include "fixed_ints.h"
 #include "Editor/T16bppBitmap.h"
 
-class T16bppDIBSection : public T16bppBitmapBase<unsigned long>, public CBitmap {
+class T16bppDIBSection : public T16bppBitmapBase<u32>, public CBitmap {
 public:
     T16bppDIBSection();
-    T16bppDIBSection(unsigned int width, unsigned int height);
+    T16bppDIBSection(u32 width, u32 height);
     T16bppDIBSection(const T16bppDIBSection& other);
     virtual ~T16bppDIBSection();
 
     virtual T16bppDIBSection& operator=(const T16bppDIBSection& other);
 
-    virtual unsigned short* allocate(unsigned int width, unsigned int height);
-    virtual void free(unsigned short* pPixels);
+    virtual u16* allocate(u32 width, u32 height);
+    virtual void free(u16* pPixels);
 };
 
 #endif

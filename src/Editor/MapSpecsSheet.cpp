@@ -24,7 +24,7 @@
 // Copy the map, collect the towns, heroes and monsters of both layers for the
 // condition pages (a town with a visiting hero is listed as a hero too) and
 // add the pages. The sheet has no Apply button.
-TMapSpecsSheet::TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int specialTileFrequency)
+TMapSpecsSheet::TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, i32 specialTileFrequency)
     : CPropertySheet(kMapSpecsSheetCaptionStr, pParentWnd),
       _m_pMap(pMap),
       _m_disableOKCtr(0)
@@ -34,8 +34,8 @@ TMapSpecsSheet::TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int specialTile
     _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));
     if (!_m_pNewMap.get())
         throw TAllocationFailure();
-    unsigned int numLayers = _m_pNewMap->isTwoLayer() ? 2 : 1;
-    for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+    u32 numLayers = _m_pNewMap->isTwoLayer() ? 2 : 1;
+    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TGameMap::TLayer& layer = _m_pNewMap->getLayer(layerNum);
         for (TGameMap::TLayer::TObjectIDIter it = layer.objectIDBegin(); it != layer.objectIDEnd(); ++it) {
             const TGameObject* pObject = layer.getPObject(*it);
@@ -131,9 +131,9 @@ bool TMapSpecsSheet::wasModified() const
 BEGIN_MESSAGE_MAP(TMapSpecsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
-int TMapSpecsSheet::DoModal()
+i32 TMapSpecsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (result == IDOK && wasModified())
         *_m_pMap = *_m_pNewMap;
     return result;

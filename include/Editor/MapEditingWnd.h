@@ -4,6 +4,7 @@
 #ifndef HOMM3_EDITOR_MAPEDITINGWND_H
 #define HOMM3_EDITOR_MAPEDITINGWND_H
 
+#include "fixed_ints.h"
 #include "Editor/MapViewingWnd.h"
 
 class TGameObject;
@@ -21,13 +22,13 @@ protected:
 class TMapEditingWnd::TController : public TMapViewingWnd::TController {
 public:
     virtual void onEditCursorTilePosChanged(TMapEditingWnd* pWnd, const CPoint& pos) = 0;
-    virtual void onEditObjectSelected(TMapEditingWnd* pWnd, unsigned int objID) = 0;
-    virtual void onEditEditObject(TMapEditingWnd* pWnd, unsigned int objID) = 0;
-    virtual void onEditDeleteObject(TMapEditingWnd* pWnd, unsigned int objID) = 0;
-    virtual void onEditGrabObject(TMapEditingWnd* pWnd, unsigned int objID) = 0;
-    virtual void onEditCopyObject(TMapEditingWnd* pWnd, unsigned int objID) = 0;
-    virtual void onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, unsigned int x,
-                                   unsigned int y) = 0;
+    virtual void onEditObjectSelected(TMapEditingWnd* pWnd, u32 objID) = 0;
+    virtual void onEditEditObject(TMapEditingWnd* pWnd, u32 objID) = 0;
+    virtual void onEditDeleteObject(TMapEditingWnd* pWnd, u32 objID) = 0;
+    virtual void onEditGrabObject(TMapEditingWnd* pWnd, u32 objID) = 0;
+    virtual void onEditCopyObject(TMapEditingWnd* pWnd, u32 objID) = 0;
+    virtual void onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, u32 x,
+                                   u32 y) = 0;
     virtual void onEditDiscardObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj) = 0;
     virtual void onEditPasteObject(TMapEditingWnd* pWnd, const TGameObject& obj, const CRect& rect) = 0;
     virtual void onEditBrushBeginDrag(TMapEditingWnd* pWnd, const CRect& rect) = 0;

@@ -18,11 +18,11 @@
 class CDiffHeader
 {
 public:
-    int m_numBytes;
-    int m_oldNumBytes;
+    i32 m_numBytes;
+    i32 m_oldNumBytes;
     bool m_copy;
 
-    CDiffHeader(int numBytes, bool copy, int oldNumBytes)
+    CDiffHeader(i32 numBytes, bool copy, i32 oldNumBytes)
         : m_numBytes(numBytes), m_oldNumBytes(oldNumBytes), m_copy(copy)
     {
     }
@@ -32,19 +32,19 @@ CDiffFile::CDiffFile()
 {
 }
 
-unsigned char* CDiffFile::GetData()
+u8* CDiffFile::GetData()
 {
     // Payload follows the serialized size word in the same allocation.
-    return static_cast<unsigned char*>(static_cast<void*>(this + 1));
+    return static_cast<u8*>(static_cast<void*>(this + 1));
 }
 
-void* CDiffFile::Apply(unsigned char* oldSaveGame, int oldSaveGameSize)
+void* CDiffFile::Apply(u8* oldSaveGame, i32 oldSaveGameSize)
 {
-    unsigned char* newSaveGame = new unsigned char[m_numBytes];
-    unsigned char* diffData = GetData();
-    unsigned int resultOffset = 0;
-    unsigned int diffOffset = 0;
-    int oldOffset = 0;
+    u8* newSaveGame = new u8[m_numBytes];
+    u8* diffData = GetData();
+    u32 resultOffset = 0;
+    u32 diffOffset = 0;
+    i32 oldOffset = 0;
 
     while (resultOffset < m_numBytes) {
         CDiffHeader* header =
@@ -70,16 +70,16 @@ void* CDiffFile::Apply(unsigned char* oldSaveGame, int oldSaveGameSize)
     return newSaveGame;
 }
 
-CDiffMaker::CDiffMaker(unsigned char* oldData, int oldSize,
-                       unsigned char* newData, int newSize)
+CDiffMaker::CDiffMaker(u8* oldData, i32 oldSize,
+                       u8* newData, i32 newSize)
     : m_oldData(oldData), m_newData(newData),
       m_oldSize(oldSize), m_newSize(newSize)
 {
 }
 
-int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
+i32 CDiffMaker::CountSameBytes(i32 oldOffset, i32 newOffset)
 {
-    int count = 0;
+    i32 count = 0;
 #if HOMM3_FIX_BUGS
     while (oldOffset + count < m_oldSize && newOffset + count < m_newSize
            && m_oldData[oldOffset + count] == m_newData[newOffset + count])
@@ -101,8 +101,8 @@ int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
 
 // After a mismatch look for 16 matching bytes in the next 64 positions
 // of each file. If none match, advance both search windows together.
-bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
-                              int& oldCount, int& newCount)
+bool CDiffMaker::FindNextSame(i32 oldOffset, i32 newOffset,
+                              i32& oldCount, i32& newCount)
 {
     oldCount = 1;
     newCount = 1;
@@ -110,8 +110,8 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
     ++newOffset;
 
     while (true) {
-        for (int newDelta = 0; newDelta < 64; ++newDelta) {
-            for (int oldDelta = 0; oldDelta < 64; ++oldDelta) {
+        for (i32 newDelta = 0; newDelta < 64; ++newDelta) {
+            for (i32 oldDelta = 0; oldDelta < 64; ++oldDelta) {
                 if (oldOffset + oldDelta + 16 >= m_oldSize)
                     return false;
                 if (newOffset + newDelta + 16 >= m_newSize)
@@ -136,24 +136,24 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
 
 // The last record carries all remaining bytes, even when there are none.
 // Apply stops as soon as the output reaches its advertised size.
-CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
+CDiffFile* CDiffMaker::MakeDiff(u32& diffSize)
 {
-    int oldOffset = 0;
-    int newOffset = 0;
-    int diffOffset = 0;
-    int sameCount;
+    i32 oldOffset = 0;
+    i32 newOffset = 0;
+    i32 diffOffset = 0;
+    i32 sameCount;
     diffSize = 0;
     // Retail bug: Many short alternating runs can require more than the
     // fixed 5000 extra bytes available for headers.
-    unsigned char* diff = new unsigned char[max(m_oldSize, m_newSize) + 5000];
-    diffOffset += sizeof(unsigned int);
+    u8* diff = new u8[max(m_oldSize, m_newSize) + 5000];
+    diffOffset += sizeof(u32);
 
     while (true) {
         sameCount = CountSameBytes(oldOffset, newOffset);
 
         if (!sameCount) {
-            int oldCount = 0;
-            int newCount = 0;
+            i32 oldCount = 0;
+            i32 newCount = 0;
             if (FindNextSame(oldOffset, newOffset, oldCount, newCount)) {
                 CDiffHeader diffHeader(newCount, true, oldCount);
                 memcpy(diff + diffOffset, &diffHeader, sizeof(CDiffHeader));

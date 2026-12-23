@@ -41,7 +41,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         75, 12, 107, 16, thisTown->cName.c_str(), "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED));
 
-    int level;
+    i32 level;
     // Never read.
     // The hall icon shows the level. The size name is never displayed.
     std::string town_size_name;
@@ -66,11 +66,11 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         }
 
         if (thisTown->HasBuilding(MARKETPLACE_SILO_ID, true)) {
-            int* siloIncome = thisTown->get_silo_income();
+            i32* siloIncome = thisTown->get_silo_income();
             // Use resource[0] to scan the income table and keep up to two
             // resources for the silo icons.
             EGameResource resource[1 + SILO_TWO_RESOURCES];
-            int resourceCount = 0;
+            i32 resourceCount = 0;
             for (resource[0] = WOOD; resource[0] <= GOLD;
                  resource[0] = static_cast<EGameResource>(resource[0] + 1)) {
                 if (siloIncome[resource[0]]) {
@@ -149,15 +149,15 @@ TQuickTownWindow::~TQuickTownWindow()
 void TQuickTownWindow::initialize_army_display(
     const armyGroup& army_group, TQuickTownWindow::TViewLevel view_level)
 {
-    static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+    static i32 army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
         {45, 84}, {81, 84}, {117, 84}, {27, 132},
         {63, 132}, {99, 132}, {135, 132}
     };
-    int numArmies = army_group.GetNumArmies();
+    i32 numArmies = army_group.GetNumArmies();
     if (numArmies > 0 && view_level >= ViewArmyTypes) {
-        int slot;
-        int displaySlot = 0;
-        int widgetId = ARMY_1_SPRITE_ID;
+        i32 slot;
+        i32 displaySlot = 0;
+        i32 widgetId = ARMY_1_SPRITE_ID;
         for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             TCreatureType creature = army_group.armies[slot];
             if (creature == eCreatureNone)
@@ -171,7 +171,7 @@ void TQuickTownWindow::initialize_army_display(
                 creature + CREATURE_PORTRAIT_FIRST_FRAME));
 
             if (view_level >= ViewArmySizes) {
-                int count = army_group.numTroops[slot];
+                i32 count = army_group.numTroops[slot];
                 std::ostrstream quantity_text;
                 if (view_level >= ViewAll) {
                     if (count < STACK_COUNT_ABBREVIATION_THRESHOLD)
@@ -203,7 +203,7 @@ void TQuickTownWindow::initialize_army_display(
     }
 }
 
-void TQuickTownWindow::center(long new_x, long new_y)
+void TQuickTownWindow::center(i32 new_x, i32 new_y)
 {
     x = limit(width / 2, new_x,
               SCREEN_WIDTH - width / 2 - 1) - width / 2;

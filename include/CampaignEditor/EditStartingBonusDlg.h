@@ -7,6 +7,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
 
@@ -47,7 +48,7 @@ class TEditStartingBonusDlg : public CDialog,
 public:
     // The bonus to edit (a new one when NULL) for the player of the
     // scenario's map, in the campaign's version.
-    TEditStartingBonusDlg(CWnd* pParent, const TCampaignScenarioMap* pMap, int player, int campaignVersion,
+    TEditStartingBonusDlg(CWnd* pParent, const TCampaignScenarioMap* pMap, i32 player, i32 campaignVersion,
                           const TScenarioStartingBonus* pBonus);
     virtual ~TEditStartingBonusDlg();
 
@@ -56,7 +57,7 @@ public:
 
     enum { IDD = IDD_EDIT_STARTING_BONUS };
     CButton _m_okButton;
-    int _m_type;
+    i32 _m_type;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -81,7 +82,7 @@ private:
 
     virtual void onBValidChange(TStartingBonusTypeDlg* pDlg, bool bValid);
 
-    void _setType(int type);
+    void _setType(i32 type);
 
     std::auto_ptr<TScenarioStartingBonus> _m_pBonus;
     std::auto_ptr<_TTypeDlgs> _m_pTypeDlgs;

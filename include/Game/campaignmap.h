@@ -1,6 +1,7 @@
 #ifndef HOMM3_CAMPAIGNMAP_H
 #define HOMM3_CAMPAIGNMAP_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
 
 // The editor indexes its three targets with 0, 1 and 2. The format
@@ -32,8 +33,8 @@ enum {
 struct TCampaignMapTraits {
     struct TRegionTraits {
         const char* m_name;
-        int m_offsetX;
-        int m_offsetY;
+        i32 m_offsetX;
+        i32 m_offsetY;
         const char* m_enabledImageName[kNumPlayers];
         const char* m_selectedImageName[kNumPlayers];
         const char* m_conqueredImageName[kNumPlayers];
@@ -41,7 +42,7 @@ struct TCampaignMapTraits {
 
     const char* m_name;
     const char* m_imageName;
-    int m_numRegions;
+    i32 m_numRegions;
     const TRegionTraits* m_akRegionTraits;
 };
 

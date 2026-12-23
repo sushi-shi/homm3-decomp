@@ -5,6 +5,7 @@
 #ifndef HOMM3_EDITOR_NEWMAPDLG_H
 #define HOMM3_EDITOR_NEWMAPDLG_H
 
+#include "fixed_ints.h"
 #include "Editor/MapDoc.h"
 #include "Editor/resource.h"
 
@@ -33,11 +34,11 @@ private:
     CComboBox _m_humanTeamsCombo;
     CComboBox _m_computerPlayersCombo;
     CComboBox _m_humanPlayersCombo;
-    int _m_size;
-    int _m_bTwoLevel;
-    int _m_version;
-    int _m_waterContent;
-    int _m_monsterStrength;
+    i32 _m_size;
+    i32 _m_bTwoLevel;
+    i32 _m_version;
+    i32 _m_waterContent;
+    i32 _m_monsterStrength;
     TMapDoc::TNewMapParams _m_params;
     DLGTEMPLATE* _m_pTemplate;
     // The window's sizes without and with the random map settings.

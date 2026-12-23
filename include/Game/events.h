@@ -1,34 +1,36 @@
 #ifndef HOMM3_EVENTS_H
 #define HOMM3_EVENTS_H
 
+#include "fixed_ints.h"
+
 bool InitializeAdventureEventText();
 bool InitializeArtifactEventText();
 bool InitializeRandomSignText();
 
 // The AI values a visit at the price the hero would pay.
-const int SCHOOL_TUITION_GOLD = 1000;
-const int TREE_OF_KNOWLEDGE_GOLD_COST = 2000;
-const int TREE_OF_KNOWLEDGE_GEM_COST = 10;
+const i32 SCHOOL_TUITION_GOLD = 1000;
+const i32 TREE_OF_KNOWLEDGE_GOLD_COST = 2000;
+const i32 TREE_OF_KNOWLEDGE_GEM_COST = 10;
 
 // Gold piles store hundreds. A campfire also gives gold for each unit
 // of its other resource.
-const int GOLD_PER_PILE_UNIT = 100;
-const int CAMPFIRE_GOLD_PER_RESOURCE = 100;
+const i32 GOLD_PER_PILE_UNIT = 100;
+const i32 CAMPFIRE_GOLD_PER_RESOURCE = 100;
 
 // Extra movement on the first visit. The AI credits half the gain when
 // deciding whether to make the trip.
-const int FOUNTAIN_OF_YOUTH_MOVEMENT = 400;
-const int OASIS_MOVEMENT = 800;
-const int RALLY_FLAG_MOVEMENT = 400;
-const int WATERING_HOLE_MOVEMENT = 400;
+const i32 FOUNTAIN_OF_YOUTH_MOVEMENT = 400;
+const i32 OASIS_MOVEMENT = 800;
+const i32 RALLY_FLAG_MOVEMENT = 400;
+const i32 WATERING_HOLE_MOVEMENT = 400;
 
 // Both the visiting hero and the AI evaluating the pyramid face this guard.
-const int PYRAMID_GOLD_GOLEMS = 40;
-const int PYRAMID_DIAMOND_GOLEMS = 20;
+const i32 PYRAMID_GOLD_GOLEMS = 40;
+const i32 PYRAMID_DIAMOND_GOLEMS = 20;
 
 // The Library admits heroes at levels 10, 8, 6 or 4 as Diplomacy improves.
-const int LIBRARY_REQUIRED_LEVEL = 10;
-const int LIBRARY_LEVELS_PER_DIPLOMACY = 2;
+const i32 LIBRARY_REQUIRED_LEVEL = 10;
+const i32 LIBRARY_LEVELS_PER_DIPLOMACY = 2;
 
 // Event names can differ from their labels in advevent.txt. For example,
 // DoEventCloverField handles a visit to a Swan Pond. FORMAT rows contain
