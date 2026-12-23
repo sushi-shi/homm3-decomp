@@ -685,6 +685,10 @@ def merge_text(key, english, texts):
 
 BACKGROUND_AREA = 100000
 OTHER_ART_SHARE = 0.8
+# Complete's picture has no words, and a release's has places for other things.
+OTHER_LAYOUT = {
+    'hiscore2.pcx': 'the five campaigns of the Chronicles in place of eleven rows',
+}
 
 
 def picture_verdict(key, english, localized):
@@ -1327,7 +1331,7 @@ def usable_pictures(key, english, sources):
                 and picture_verdict(key, edata, theirs):
             why = 'its edition has other art'
         else:
-            why = picture_verdict(key, edata, data)
+            why = OTHER_LAYOUT.get(key) or picture_verdict(key, edata, data)
         place = None
         if why and key in button_layers.CORNERS:
             place = button_layers.on_same_ground(lambda k: read_member(english, k), source.read, key)

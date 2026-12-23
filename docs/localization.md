@@ -17,7 +17,7 @@ languages, are in [the texts of maps](map-texts.md).
 | Italian | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 49 text resources, 1 font, 51 pictures, 28 messages |
 | Polish | CD Projekt's 2004 Złota Edycja, SoD 3.2 (GOG 28740) | 1250 | 50 text resources, 9 fonts, 118 pictures, 33 messages |
 | Russian | Buka's 2003 Complete, "Полное собрание" (GOG 28740) | 1251 | 50 text resources, 9 fonts, 124 pictures, 65 messages, its keyboard |
-| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 121 pictures, 48 messages |
+| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 120 pictures, 48 messages |
 | Traditional Chinese | Shadow of Death 3.2 (April 2001, disc) | 950 | 50 text resources, 13,474 glyphs in 4 sizes, 79 pictures, 23 messages |
 
 [tools/releases.py](../tools/releases.py) holds this list for the tool. The
@@ -130,6 +130,9 @@ differs. The decision compares each picture with the English one:
   picture 77% (the same art, its title, the art shifted a little), while
   the Shadow of Death art of the Polish and French releases changes 86% to
   99%;
+- the campaign page of the high scores stays Complete's. It has no words, and
+  the Simplified Chronicles' has fields for five campaigns in place of eleven
+  rows (`OTHER_LAYOUT`);
 - a smaller picture is a button, a label or a title strip, which is all
   words: Buka's Load Game button changes 88% of its pixels. It is taken;
 - a picture that the release's own English edition has too is without words,
