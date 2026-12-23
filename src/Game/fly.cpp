@@ -149,8 +149,10 @@ int army::Fly(int destIndex)
     else
         iTtlLoops = 1;
 
-    float stepX = static_cast<float>(spanX) / static_cast<float>(iTtlLoops);
-    float stepY = static_cast<float>(spanY) / static_cast<float>(iTtlLoops);
+    // Evidence: the parentheses around the divisor are the original's. They
+    // give SoD 3.1 /Od's fild and fdivp (0x531370) instead of fidiv.
+    float stepX = (static_cast<float>(spanX)) / (static_cast<float>(iTtlLoops));
+    float stepY = (static_cast<float>(spanY)) / (static_cast<float>(iTtlLoops));
 
     if (!gpCombatManager->IsQuickCombat()) {
         IsMoving = true;
