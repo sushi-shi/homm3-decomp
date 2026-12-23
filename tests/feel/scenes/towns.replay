@@ -1,6 +1,8 @@
 # Each of the nine towns with every building, its hall, fort, mage guild,
 # tavern and marketplace; the player's town of Arrogance is chosen in the
 # advanced options and nwczion builds the rest.
+# The cheat builds a shipyard in inland towns too, where town::update_shipyard
+# reads a map cell off the map. The probe keeps the original from crashing.
 2000 click 640 75
 +1500 click 640 75
 +2500 click 480 525

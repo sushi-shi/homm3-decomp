@@ -1,5 +1,6 @@
 # The Sleep/Wake Hero button, then a window over the panels.
 # saves: START
+# allow: 02-options 540 the Sleep button's message draws every widget of the original's panel (docs/optional-fixes.md)
 2000 click 640 180
 +1500 click 640 75
 +2000 click 480 550

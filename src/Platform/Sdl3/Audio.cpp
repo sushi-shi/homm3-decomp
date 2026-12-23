@@ -3,6 +3,7 @@
 #include "../Audio.h"
 
 #include "../Host.h"
+#include "../Trace.h"
 
 #include <SDL3/SDL.h>
 
@@ -19,8 +20,25 @@ namespace {
 const int kRate = 44100;
 const int kChannels = 2;
 
+// The frames of a sound for the one voice that plays it.
+class Frames {
+public:
+    const std::int16_t* at(const Sound& sound, std::uint64_t frame)
+    {
+        if (!sound.encoded)
+            return &sound.samples[frame * sound.channels];
+        if (!m_reader)
+            m_reader = sound.encoded->reader();
+        return m_reader->frame(frame);
+    }
+
+private:
+    std::shared_ptr<Reader> m_reader;
+};
+
 struct Voice {
     SoundPointer sound;
+    Frames frames;
     int loops = 1;
     float volume = 1;
     std::size_t start = 0;
@@ -47,6 +65,7 @@ VoiceId g_next = 1;
 // SDL holds while it calls mixForDevice.
 struct Playing {
     SoundPointer sound;
+    Frames frames;
     int loops = 1;
     float volume = 1;
     std::size_t start = 0;
@@ -88,9 +107,10 @@ bool frameAt(const Voice& voice, std::uint64_t at, std::uint64_t& frame)
 }
 
 // Adds one frame of a sound to a mix.
-void addFrame(const Sound& sound, std::uint64_t frame, float volume, float& left, float& right)
+void addFrame(const Sound& sound, Frames& frames, std::uint64_t frame, float volume, float& left,
+              float& right)
 {
-    const std::int16_t* samples = &sound.samples[frame * sound.channels];
+    const std::int16_t* samples = frames.at(sound, frame);
     left += samples[0] * volume;
     right += (sound.channels > 1 ? samples[1] : samples[0]) * volume;
 }
@@ -98,6 +118,22 @@ void addFrame(const Sound& sound, std::uint64_t frame, float volume, float& left
 std::int16_t clipped(float sample)
 {
     return static_cast<std::int16_t>(std::clamp(sample, -32768.0f, 32767.0f));
+}
+
+// The log's "heard": the first sample after 30 ms of silence that is not
+// silent, at the time the device begins with the block that holds it.
+void traceHeard(const std::vector<std::int16_t>& mix)
+{
+    static std::int64_t lastLoud = 0;
+    std::int64_t block = trace::now();
+    for (std::size_t i = 0; i < mix.size(); ++i) {
+        if (mix[i] > 8 || mix[i] < -8) {
+            std::int64_t when = block + static_cast<std::int64_t>(i / kChannels) * 1000000 / kRate;
+            if (when - lastLoud > 30000)
+                trace::event("heard %lld", static_cast<long long>(when));
+            lastLoud = when;
+        }
+    }
 }
 
 void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
@@ -111,11 +147,13 @@ void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
         const Sound& sound = *playing.sound;
         std::uint64_t length = sound.frames();
         bool ended = length == 0;
+        if (playing.played == 0 && !playing.paused)
+            trace::event("mixed %u %zu", it->first, frames);
         for (std::size_t i = 0; i < frames && !playing.paused && !ended; ++i) {
             std::uint64_t at = playing.start + playing.played * sound.rate / kRate;
             ended = playing.loops > 0 && at >= length * static_cast<std::uint64_t>(playing.loops);
             if (!ended) {
-                addFrame(sound, at % length, playing.volume, sum[2 * i], sum[2 * i + 1]);
+                addFrame(sound, playing.frames, at % length, playing.volume, sum[2 * i], sum[2 * i + 1]);
                 ++playing.played;
             }
         }
@@ -126,6 +164,8 @@ void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
     }
     std::vector<std::int16_t> mix(sum.size());
     std::transform(sum.begin(), sum.end(), mix.begin(), clipped);
+    if (trace::on())
+        traceHeard(mix);
     if (!SDL_PutAudioStreamData(stream, mix.data(), static_cast<int>(mix.size() * 2)))
         g_deviceFailed = true;
 }
@@ -327,10 +367,11 @@ void service()
         for (std::uint64_t at = g_rendered; at < target; ++at) {
             float left = 0;
             float right = 0;
-            for (const auto& item : g_voices) {
+            for (auto& item : g_voices) {
                 std::uint64_t frame;
                 if (!item.second.paused && frameAt(item.second, at, frame))
-                    addFrame(*item.second.sound, frame, item.second.volume, left, right);
+                    addFrame(*item.second.sound, item.second.frames, frame, item.second.volume,
+                             left, right);
             }
             mix.push_back(clipped(left));
             mix.push_back(clipped(right));

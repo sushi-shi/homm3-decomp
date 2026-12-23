@@ -31,6 +31,12 @@ inline FILE* openFile(const char* path, const char* mode)
     return fopen(path, mode);
 }
 
+// The game is about to load an item of an archive. The Windows game drew
+// on the screen itself, so that what it drew before loading was seen.
+inline void beforeLoading()
+{
+}
+
 #else
 
 // Writes the host spelling of path into buffer. Backslashes become
@@ -44,6 +50,8 @@ bool resolvePath(const char* path, char* buffer, size_t size);
 
 // fopen of the resolved path, with fopen's modes.
 FILE* openFile(const char* path, const char* mode);
+
+void beforeLoading();
 
 #endif
 

@@ -1,73 +1,15 @@
 """The picture comparison: scenes played by both games on the port's
 virtual clock, and every "shot" of them compared at the game's 16 bits.
 
-A scene is a replay (src/Platform/InputReplay.h) in scenes/. Comments of
-the form "# name: value" at its top say what it needs:
-
-    # saves: NAME ...          saved games, each made by saves/NAME.replay
-    # settings: Name=1, ...    settings that differ from games.SETTINGS
-    # arguments: /s0 /i0       the program's switches (these by default)
-    # allow: shot-name 12 why  so many pixels may differ, and why
+scene.py describes the scenes.
 """
 import pathlib
-import re
-import shutil
 
 import numpy
 from PIL import Image
 
 import games
-
-HERE = pathlib.Path(__file__).resolve().parent
-
-
-class Scene:
-    def __init__(self, path):
-        self.path = pathlib.Path(path)
-        self.name = self.path.stem
-        self.saves, self.settings, self.arguments, self.allowed = [], {}, ["/s0", "/i0"], {}
-        for line in self.path.read_text().splitlines():
-            match = re.fullmatch(r"# (saves|settings|arguments|allow): (.*)", line)
-            if not match:
-                continue
-            kind, value = match.groups()
-            if kind == "saves":
-                self.saves = value.split()
-            elif kind == "arguments":
-                self.arguments = value.split()
-            elif kind == "settings":
-                for pair in value.split(","):
-                    name, number = pair.split("=")
-                    self.settings[name.strip()] = int(number)
-            else:
-                shot, count, reason = value.split(None, 2)
-                self.allowed[shot] = (int(count), reason)
-        self.shots = re.findall(r"^\S+ shot (\S+)", self.path.read_text(), re.M)
-
-    def start(self, game, display, port, folder):
-        return game.start(self.name, display, replay=self.path, settings=self.settings,
-                          saves=[saved_game(name, port, folder)
-                                 for name in self.saves], arguments=self.arguments)
-
-
-def saved_game(name, port, folder):
-    """The saved game folder/NAME.GM1, which the port makes at first by the
-    replay saves/NAME.replay: a save holds the map's texts and so does not
-    belong in the repository."""
-    path = pathlib.Path(folder) / (name + ".GM1")
-    recipe = Scene(HERE / "saves" / (name + ".replay"))
-    if path.exists() and path.stat().st_mtime > recipe.path.stat().st_mtime:
-        return path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with games.Display() as display:
-        run = recipe.start(port, display.name, port, folder)
-        run.wait(300)
-    made = [file for file in (run.folder / "user" / "Games").iterdir()
-            if file.name.upper() == path.name.upper()]
-    if not made:
-        raise games.Failure("%s did not save the game, see %s" % (recipe.path, run.folder))
-    shutil.copyfile(made[0], path)
-    return path
+from scene import HASHES, picture_hash
 
 
 def boxes(different, gap=8):
@@ -113,12 +55,13 @@ def side_by_side(original, port, path):
     Image.fromarray(numpy.hstack([colours(original), colours(port), difference])).save(path)
 
 
-def run(scenes, original, port, saves, output, timeout=900):
+def run(scenes, original, port, saves, output, timeout=900, save_reference=False):
     """Plays the scenes in both games; prints a line for each shot and
     returns the number of shots that differ by more than their scene allows."""
     output = pathlib.Path(output)
     output.mkdir(parents=True, exist_ok=True)
     bad = 0
+    equal = []
     print("%-34s %8s  %s" % ("picture", "pixels", "boxes (left,top-right,bottom: pixels)"))
     for scene in scenes:
         runs = []
@@ -158,5 +101,12 @@ def run(scenes, original, port, saves, output, timeout=900):
                     text += "  (known: %s)" % reason
                 else:
                     bad += 1
+            elif shot not in scene.allowed:  # What is allowed may change with the memory.
+                equal.append("%s %s\n" % (name, picture_hash(runs[1], shot)))
             print("%-34s %8d  %s" % (name, count, text), flush=True)
+    if save_reference:
+        ran = {scene.name for scene in scenes}
+        kept = [line + "\n" for line in HASHES.read_text().splitlines()
+                if line.split("/")[0] not in ran]
+        HASHES.write_text("".join(sorted(kept + equal)))
     return bad

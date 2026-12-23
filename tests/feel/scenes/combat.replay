@@ -1,5 +1,6 @@
 # A fight on the road of Arrogance, with creatures and spells of the cheat codes.
 # saves: START
+# allow: 09-auto 1206 the drawing fix redraws the whole field, so a message whose time is up goes sooner
 2000 click 640 180
 +1500 click 640 75
 +2000 click 480 550

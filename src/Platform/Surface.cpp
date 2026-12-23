@@ -4,6 +4,7 @@
 #include "Platform/Surface.h"
 
 #include "Host.h"
+#include "Trace.h"
 #include "Window.h"
 
 #include <algorithm>
@@ -26,10 +27,16 @@ struct SurfaceState {
         return reinterpret_cast<std::uint16_t*>(reinterpret_cast<char*>(pixels) + y * pitch());
     }
     long pitch() const { return screen ? window::screenPitch() : width * 2; }
-    void changed() const
+    // A change of the screen, all of it or the part given.
+    void changed() const { changed({ 0, 0, width, height }); }
+    void changed(const RECT& part) const
     {
-        if (screen)
-            window::markDirty();
+        if (!screen)
+            return;
+        window::markDirty();
+        trace::event("draw %ld %ld %ld %ld 0", static_cast<long>(part.left),
+                     static_cast<long>(part.top), static_cast<long>(part.right),
+                     static_cast<long>(part.bottom));
     }
 };
 
@@ -135,12 +142,14 @@ long blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromR
 {
     if (flags & ~static_cast<unsigned long>(blitWait | blitKeyed))
         host::report("blit", "flags 0x%lx", flags);
-    to->changed();
+    if (to->screen)
+        window::presentStanding();
     if (toRect.right - toRect.left != fromRect.right - fromRect.left
         || toRect.bottom - toRect.top != fromRect.bottom - fromRect.top) {
         if (flags & blitKeyed)
             host::report("blit", "a scaled copy with a transparent color");
         stretch(*to, toRect, *from, fromRect);
+        to->changed(toRect);
         return 0;
     }
     RECT target = toRect;
@@ -155,6 +164,7 @@ long blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromR
                 out[x] = in[x];
         }
     }
+    to->changed(target);
     return 0;
 }
 

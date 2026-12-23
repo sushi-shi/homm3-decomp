@@ -1,6 +1,10 @@
 # The panel over a stack in combat: it stays while the stacks behind it
 # move, and the battlefield shows again when the pointer leaves.
 # saves: START
+# allow: 02-panel 78 an expired chat line or a closed panel, which the original leaves on the battlefield (docs/optional-fixes.md)
+# allow: 03-panel-turn 472 an expired chat line or a closed panel, which the original leaves on the battlefield (docs/optional-fixes.md)
+# allow: 04-closed 532 an expired chat line or a closed panel, which the original leaves on the battlefield (docs/optional-fixes.md)
+# allow: 05-hero 138 an expired chat line or a closed panel, which the original leaves on the battlefield (docs/optional-fixes.md)
 # settings: Combat Army Info Level=1,Show Combat Mouse Hex=1,Combat Shade Level=1
 2000 click 640 180
 +1500 click 640 75
