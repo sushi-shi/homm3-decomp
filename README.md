@@ -1,230 +1,138 @@
-# Heroes of Might and Magic III Complete 4.0 engine
+# Heroes of Might and Magic III Complete, engine branch
 
-**`engine-complete-4.0` is the hand-edited, compatible Win32 engine.**
-The game and both editors build with Clang in C++17 mode or with Visual
-C++ 6.0. The default game uses the installed data without a CD. The
-[optional fixes](docs/optional-fixes.md) share one build setting,
-`HOMM3_FIX_BUGS`, which defaults to `OFF`.
+The C++ source of Heroes III Complete 4.0 with small improvements. The game
+plays the same as the original and uses the same maps, saved games and network
+messages. Compared with the
+[original source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0),
+this branch
 
-[Compatibility](#compatibility) · [Build](#build) ·
-[Byte-exact reference](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte) ·
-[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world)
+- also builds with Clang as C++17,
+- does not ask for the CD ([how to keep the check](docs/disc.md)),
+- can fix some of the original bugs when you turn on
+  [`HOMM3_FIX_BUGS`](docs/optional-fixes.md).
 
-This tree has the code. The maps, graphics and sound come from your own
-copy of the game.
+It is still a 32-bit Windows program. For other systems, see
+[`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world).
 
-| Start here | What's inside |
-| --- | --- |
-| [Game](src/Game) | Adventure map, combat, AI, campaigns, menus and networking |
-| [Map editor](src/Editor) | Editor tools, shared object types and the [random map generator](src/Editor/rmg.cpp) |
-| [Campaign editor](src/CampaignEditor) | Campaigns, scenarios and carryover settings |
-| [Resource manager](src/ResourceManager) | Archives, sprites, bitmaps, text and sound |
-| [Headers](include) and [libraries](vendor) | Interfaces, SDK headers, Victor and zlib |
+You need your own copy of the game for the maps, graphics and sound.
 
 ## Reading the source
 
-- [Engine limits](docs/engine-limits.md) traces map dimensions, IDs, movement
-  costs and other constraints to their files and consumers.
-- The C++17 builds check sizes, offsets and interfaces in the
-  [game](tests/engine_types.cpp) and [map editor](tests/editor_types.cpp).
-- [Disc checks](docs/disc.md) and [optional fixes](docs/optional-fixes.md)
-  describe the two independent settings and how to test them.
-- [Dead code](docs/dead-code/README.md) explains what the unused routines
-  and data do, which paths are unreachable and what still runs.
-- [Shadow of Death and Complete](docs/versions.md) compares the rules
-  and file readers, with separate notes on the Chinese edition.
-- [File formats](docs/formats/README.md) follows the bytes from archives
-  to sprites, maps, campaigns and saved games with 7-bit ASCII diagrams.
+| Folder | Contents |
+| --- | --- |
+| [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
+| [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
+| [src/CampaignEditor](src/CampaignEditor) | The campaign editor |
+| [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
+| [include](include) | Headers |
+| [vendor](vendor) | Victor, zlib and SDK headers |
+
+- [Bugs in the original game](docs/bugs.md) and [the ones this branch can fix](docs/optional-fixes.md)
+- [Dead code](docs/dead-code/README.md)
+- [What came from Heroes II](docs/heroes2.md)
+- [What changed since Shadow of Death](docs/versions.md)
+- [Limits on map size, heroes and armies](docs/engine-limits.md)
+- [File formats](docs/formats/README.md)
 
 ## Build
 
-On Linux with [Nix](https://nixos.org/download), run the command for
-your compiler from the root of this checkout. With no arguments each
-command builds the game. Add `all` for both editors too.
+On Linux with [Nix](https://nixos.org/download):
 
-| Command | Compiler | Output root |
+| Command | Compiler | Folder |
 | --- | --- | --- |
-| `nix run .` or `nix run .#vc6` | Visual C++ 6.0 SP3 under Wine | `build/` |
-| `nix run .#cxx17` | Clang and LLD 21 targeting Win32 | `build/cxx17/` |
+| `nix run .` | Visual C++ 6.0 SP3 under Wine | `build` |
+| `nix run .#cxx17` | Clang 21 | `build/cxx17` |
 
-Both use the [pinned SDK and MFC release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3)
-and treat compiler warnings as errors. The C++17 build uses the original
-VC6 standard library, MFC and 32-bit Windows layouts. It stages compatible
-headers and libraries inside its build directory. Use C++17 language
-features with the library facilities available in those headers.
-
-The Clang build checks project sources at `/W3`. The external Immersion
-SDK is on the system include path. Only the unmodified zlib 1.1.3 C89
-target permits old-style K&R function definitions. VC6 keeps its default
-warning level. Both Nix commands enable `/WX`.
-
-If Nix asks for experimental features, add
-`--extra-experimental-features 'nix-command flakes'` after `nix`.
+Both build the game. Add names for the editors, or the paths of your own
+executables to get the original icons and toolbar pictures. Without them the
+pictures are grey.
 
 ```sh
 nix run .#cxx17 -- all
-nix run . -- h3maped h3ccmped
-nix run .#cxx17 -- /path/to/HEROES3.EXE h3maped
-nix run . -- /path/to/h3maped.exe /path/to/h3ccmped.exe
+nix run .#cxx17 -- h3maped h3ccmped
+nix run .#cxx17 -- /path/to/HEROES3.EXE /path/to/h3maped.exe
 ```
 
-The paths below are relative to the selected output root.
+In the folder from the table, the game is `src/Game/HEROES3.EXE`, the map
+editor `src/Editor/h3maped.exe` and the campaign editor
+`src/CampaignEditor/h3ccmped.exe`.
 
-| Argument | Program |
-| --- | --- |
-| `game` | `src/Game/HEROES3.EXE` |
-| `h3maped` | `src/Editor/h3maped.exe` |
-| `h3ccmped` | `src/CampaignEditor/h3ccmped.exe` |
-
-A program named by argument gets placeholder pictures. Supply your own
-English GOG Complete executable in its place for the original icon, cursors
-and toolbar art. The executable supplies resources only.
+If Nix says that `nix-command` or `flakes` is disabled, add
+`--extra-experimental-features 'nix-command flakes'` after `nix`.
 
 ## Run
 
-Use a separate copy of the installation for development. Keep the original
-executable and saves in your main installation. Copy the built program
-into the development installation and start it there, for example with
-`wine HEROES3.EXE`. The game uses `binkw32.dll` and `smackw32.dll` for
-video, `mss32.dll` for audio and `IFC20.dll` for force feedback. The
-Clang builds also use the x86 `VCRUNTIME140.dll` runtime. On Windows,
-install the x86 Visual C++ Redistributable. Wine's built-in runtime works
-for normal startup, a single scenario and both editors. On Wine 11.8 some
-nested C++ exception handlers differ from Windows. If you have the
-Microsoft x86 runtime installed in the prefix, you can select it with
-`WINEDLLOVERRIDES="vcruntime140=n,b" wine HEROES3.EXE`.
+Rename the `HEROES3.EXE` in your game folder, copy the built one there and
+start it. On Linux, use `wine HEROES3.EXE`.
 
-A complete local installation opens the full menu without a CD. Required
-archives and free space are still checked. To use the original physical CD
-checks, set [`HOMM3_CHECK_GAME_DISC`](docs/disc.md) at compile time. Both
-paths are implemented in the source. The build ends at the linker.
-
-## Rebuild after a local change
-
-You can edit a local copy and repeat the same `nix run` command. Only
-changed files and their dependents recompile. For changes you plan to
-share, [choose a branch](#contributing) first.
-
-`nix develop` opens a shell with the compilers,
-Wine, CMake and Ninja, with the `HOMM3_*` variables of the next section
-set to the downloaded toolchains.
-
-Comments explain the game's rules and data structures. `Retail bug:`
-marks behavior preserved from the original game.
+The Clang build also needs `VCRUNTIME140.dll`. On Windows, install the x86
+Visual C++ Redistributable. On Linux, Wine has its own version. If an error
+inside the game crashes it there, install Microsoft's DLL in your Wine prefix
+and start the game with `WINEDLLOVERRIDES="vcruntime140=n,b"`.
 
 ## Build without Nix
 
-Use CMake 3.20 or newer, Ninja, Python 3 and the VC6 SP3 tree with the
-DirectX 7 SDK from the [toolchain release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3).
-The editors use the MFC 4.2 SP3 overlay from that release. In `nix develop`,
-the two environment variables below are already set.
+You need CMake 3.20 or newer, Ninja, Python 3 and the
+[toolchain](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3),
+which is Visual C++ 6.0 SP3 with the DirectX 7 SDK. The editors also need
+`homm3-mfc42-sp3.tar.xz` from the same page.
+
+`nix develop` opens a shell that has all of this, with the two variables set.
 
 ```sh
 export HOMM3_MSVC_DIR=/path/to/VC98
-export HOMM3_MSVC_OVERLAYS=/path/to/unpacked/homm3-mfc42-sp3
+export HOMM3_MSVC_OVERLAYS=/path/to/homm3-mfc42-sp3
 
-# Linux with 32-bit Wine and the original VC6 compiler
-export WINEPREFIX="$PWD/build/wineprefix"
-cmake -S . -B build -G Ninja -DHOMM3_WARNINGS_AS_ERRORS=ON
+# Visual C++ 6.0. On Linux this needs Wine with 32-bit support.
+cmake -S . -B build -G Ninja
 cmake --build build --target Heroes3
 
-# Linux with clang-cl, lld-link and the LLVM 21 tools on PATH
-cmake -S . -B build/cxx17 -G Ninja -DHOMM3_CXX17=ON -DHOMM3_WARNINGS_AS_ERRORS=ON
-cmake --build build/cxx17
+# Clang. This needs clang-cl, lld-link and the other LLVM 21 tools, but not Wine.
+cmake -S . -B build/cxx17 -G Ninja -DHOMM3_CXX17=ON
+cmake --build build/cxx17 --target Heroes3
 ```
 
-Use a separate build directory per compiler. The other targets are
-`MapEditor` and `CampaignEditor`. Omit `--target` to build all programs.
-For original artwork, configure with `-DHOMM3_GAME_EXE=/path/to/HEROES3.EXE`,
-`-DHOMM3_H3MAPED_EXE=...` or `-DHOMM3_H3CCMPED_EXE=...`.
-The C++17 build does not use Wine to compile. It needs the complete
-LLVM tool set including `llvm-ar`, `llvm-lib`, `llvm-objcopy`,
-`llvm-dlltool` and `llvm-rc`.
+On Windows, run the Visual C++ 6.0 commands in its own command prompt with the
+SDK on `INCLUDE` and `LIB`, and leave out the two variables.
 
-On Windows, run the VC6 commands from a VC6 command prompt with the SDK
-on `INCLUDE` and `LIB`. Omit the Linux environment setup.
+| Option | Meaning |
+| --- | --- |
+| `--target MapEditor`, `--target CampaignEditor` | Build an editor. Without `--target`, everything is built. |
+| `-DHOMM3_FIX_BUGS=ON` | Fix [these bugs](docs/optional-fixes.md). |
+| `-DHOMM3_CHECK_GAME_DISC=ON` | Ask for the CD, like the original. |
+| `-DHOMM3_ASSERTIONS=ON` | Turn on the original `assert` checks. The program stops when one fails. |
+| `-DHOMM3_WARNINGS_AS_ERRORS=ON` | Stop at compiler warnings. The Nix commands do this. |
+| `-DHOMM3_GAME_EXE=...`, `-DHOMM3_H3MAPED_EXE=...`, `-DHOMM3_H3CCMPED_EXE=...` | Take the icons and other pictures from your executables. |
 
-### Checking engine assumptions
-
-Use a separate directory for the original C++ `assert` checks. They use
-the same Win32 libraries as the default build and can stop the program
-on invalid game state. The C++17 game and map editor builds always compile
-the interface checks, regardless of this setting.
-
-```sh
-cmake -S . -B build/checks -G Ninja -DHOMM3_CXX17=ON -DHOMM3_ASSERTIONS=ON -DHOMM3_WARNINGS_AS_ERRORS=ON
-cmake --build build/checks
-```
+The Clang build uses the C++17 language with the standard library of
+Visual C++ 6.0, so newer library headers are not available.
 
 ### Visual Studio
 
-Prepare the pictures and import libraries for the programs you need.
+Write the picture files first. A program without a path gets grey ones:
 
 ```sh
 python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
 ```
 
-- In Visual C++ 6.0, open [Heroes3.dsw](src/Heroes3.dsw) and select
-  `Win32 Release` for the game. Build the editors through CMake.
-- In Visual Studio 2022, [Heroes3.sln](src/Heroes3.sln) selects C++17
-  for the four C++ projects in `Release|Win32`. The v143 build is
-  experimental. See the [build command and SDK caveats](src/Heroes3.upgrade.md#engine-settings).
+In Visual C++ 6.0, open [src/Heroes3.dsw](src/Heroes3.dsw) and choose
+`Win32 Release`. The editors build only with CMake.
 
-## Compatibility
-
-Keep changes small enough to check against Complete 4.0. For example,
-replacing an integer with an enum should preserve the numeric IDs in maps,
-saves and network messages. Simplifying a combat loop should leave the
-sequence of random draws intact.
-
-Use `#if HOMM3_FIX_BUGS` for a focused bug fix. Document its trigger in
-[Optional fixes](docs/optional-fixes.md) and check the result with fixes
-off and on. Send large refactors and platform work to
-[New World](https://github.com/sushi-shi/homm3-decomp/tree/new-world).
-
-### Comparing with the original
-
-The machine code on this branch can change. To reproduce the original
-game executable, run the [exact build in the generated source checkout](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#the-original-game-byte-for-byte).
-
-How the build reproduces the original's paths, times and line numbers is
-described [with the matching source](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
+[src/Heroes3.sln](src/Heroes3.sln) is for Visual Studio 2022. Building with it
+is experimental. See the [notes](src/Heroes3.upgrade.md#engine-settings).
 
 ## Contributing
 
-Target `engine-complete-4.0` for small, compatible C++ improvements.
-Describe the behavior you checked against Complete in your pull request.
-Use `new-world` for major refactors and cross-platform support. Both
-branches preserve original gameplay.
+Send small C++ improvements and optional bug fixes to this branch, and say how
+you checked that the game still behaves the same. For example, an integer that
+becomes an enum must keep the numbers used in maps and saved games, and a
+rewritten combat loop must draw the same random numbers in the same order.
 
-Fix reconstruction and exporter mistakes on `decomp-complete-4.0` first.
-Each export records the decomp commit. The engine merges those exports,
-and New World merges the engine. Both keep their own hand edits.
+Put a bug fix inside `#if HOMM3_FIX_BUGS` and add it to
+[the list](docs/optional-fixes.md).
 
-## Branches
-
-| Branch | What goes here | Compatibility |
-| --- | --- | --- |
-| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Reconstruction, evidence and matching tools | 100% identical game link. The release edits reproduce the GOG executable. |
-| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Read-only C++ export with matching annotations and most tooling removed | A fresh checkout must reproduce the same game link byte for byte. |
-| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Compatible C++ improvements, stronger types and C++17 support | Preserve Complete behavior, bugs and file formats by default. Machine code may change. |
-| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large-scale refactoring and cross-platform support | Preserve the original gameplay across platforms. |
-
-```text
-decomp --export--> source --merge--> engine --merge--> new-world
-                                        |                  |
-                                        +-- ERA*           +-- ERA*
-                                        +-- HotA*          +-- HotA*
-                                        +-- HD*            +-- HD*
-```
-
-An asterisk marks a planned branch. Engine keeps the original behavior
-by default and groups optional fixes under `HOMM3_FIX_BUGS`. New World
-can reorganize entire subsystems while keeping the same game rules.
-
-<details><summary>Other decompilations</summary>
-
-- [Simplified Chinese Shadow of Death 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) preserves the July 2000 Windows game and its localization.
-- [Loki 1.0](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) covers the Linux map editor built with GCC 2.95.2.
-
-</details>
+| Branch | What to send there |
+| --- | --- |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Mistakes in the reconstruction. They reach this branch from there. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Nothing. It is generated from the first branch. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and ports to other systems |
