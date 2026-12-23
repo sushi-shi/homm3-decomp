@@ -63,6 +63,14 @@ POSIX build compiles use C++17.
 - [Sound.h](../include/Platform/Sound.h): sample handles and music streams:
   Miles on Windows, the mixer on the port. How `soundmgr.cpp` picks a
   Miles driver stays there for Windows alone.
+- [Window.h](../include/Platform/Window.h): the window, its messages and
+  menu, the message pump's two steps, and the state of the keys and the
+  pointer. Off Windows SDL's window sends the same messages to the
+  game's own `AppWndProc` ([Window.cpp](../src/Platform/Window.cpp)). The
+  calls are the ones Loki's `kblinux.cpp` replaced; `kbwin.cpp` stays,
+  because what the game does with a message is not Windows' own.
+- [Notice.h](../include/Platform/Notice.h): message boxes, the help
+  program and the debugger's lines.
 - [Instance.h](../include/Platform/Instance.h): the named event that keeps
   a second copy of the game from starting on Windows.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
@@ -79,7 +87,8 @@ POSIX build compiles use C++17.
   ([The game's threads](#the-games-threads)).
 
 `main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
-services and then calls the game's own `WinMain`. The game's code above
+services and then calls the game's own `AppMain`, as `WinMain` does on
+Windows. The game's code above
 the shim is unchanged apart from the edits listed under
 [Shared-source edits](#shared-source-edits).
 
@@ -829,22 +838,16 @@ read in both ports, and the other direct readers of `timeGetTime` and
 
 | Use | Where | On the port |
 | --- | --- | --- |
-| Window, message pump, input, cursor | `kbwin.cpp`, `inputmgr.cpp`, `mousemgr.cpp` | `user32.cpp` over the platform window |
 | DirectDraw surfaces | `wingraph.cpp`, `mousemgr.cpp`, `smackmgr.cpp` | `ddraw.cpp`: memory surfaces, the primary is the window's screen |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
-| About box, WinHelp, menus, `ShellExecute` | `kbwin.cpp` | do nothing: the port has no Windows resources or help file |
-| `MessageBoxA` | error reports | standard error, and an SDL message box outside replays |
+| `ShellExecute` of the online service's program | `multiplayerwindow.cpp` | reported: it is a Windows program |
 | Victor PCX files | loose `.pcx` files, `SHOT*.PCX` | stops the program with a message: no archive resource uses it |
 | `stricmp`, `strrev`, `_fullpath`, `__min`, `__int64` and other runtime names | throughout | `msvcrt.h`, `msvcrt.cpp` |
 
 Why these are still here, in the order they would move:
 
-- The window, pump and input, and the drawing: the largest piece. Its
-  interface is the window procedure's messages and the DirectDraw
-  surfaces the game blits to; `inputmgr.cpp` and the window behaviour
-  are being changed for text entry and for playing in a window, so this
-  piece waits for those to land rather than be merged twice.
+- The drawing: its interface is the surfaces the game blits to.
 - Network play, force feedback, help and PCX: nothing to call on the
   port yet; they stay stubs until there is.
 
@@ -871,6 +874,12 @@ nothing, or answer with a fixed value, on purpose:
 | `pauseMovie` of no movie | nothing | the campaign window pauses a preview that did not open, which `openBink` has logged; Bink ignores it too |
 | `summarize`: the costs of reading, decoding and drawing | 0 | the game's first-start speed test then chooses Bink |
 | `smackerPreload`, `binkNoSkip` | ignored | a movie is read as it plays and never skips a frame |
+| the menu calls of `Window.h` | nothing; no menu loads | the window has no menu bar; the menu repeats keys and buttons of the game, and opens the about box, a Windows dialog |
+| `styleWindow`, `placeWindow`, `windowOrigin` | nothing; 0,0 | the window system frames and places the window, and the pointer's coordinates are the screen's own |
+| `capturePointer`, `releasePointer` | nothing | SDL keeps the pointer's events while a button is down |
+| `readDesktopMode` | 16 bits, 1024x768 | the game asks whether its 16-bit pixels fit the desktop, and the window converts them |
+| `beep` | nothing | the game beeps only before a notice that says what is wrong |
+| `openHelp` (F1) | reported | `HEROES3.HLP` needs Windows' help program |
 | `beginFineClock`, `endFineClock` | nothing | the host's clock is always as fine as the game needs |
 
 ## Shared-source edits
@@ -885,6 +894,9 @@ Windows path needs it; each keeps the Windows behaviour.
 - `hiscore.cpp` opens `HiScore.dat` through `platform::openDescriptor`.
   Its `::open` was the host's on the port, which wrote a file named
   `.\DATA\HiScore.dat` into the process's working folder.
+- `kbwin.cpp`: `WinMain` calls `AppMain`, which has its body. The messages
+  about a window's place, frame and repainting, the about box and the
+  window class are compiled on Windows alone.
 - Vector iterators are spelled `std::vector<T>::iterator` where VC6's
   STL let a raw pointer stand for them, and `setp` takes two arguments.
 - `rand` and `srand` are `platform::msvcRand` and `msvcSrand` in every

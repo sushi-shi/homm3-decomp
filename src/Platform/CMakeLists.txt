@@ -33,6 +33,7 @@ endif()
 add_library(Platform STATIC
   Random.cpp
   Host.cpp
+  Notice.cpp
   InputReplay.cpp
   Session.cpp
   CodePage.cpp
@@ -46,7 +47,8 @@ add_library(Platform STATIC
   Settings.cpp
   Sound.cpp
   Thread.cpp
-  Video.cpp)
+  Video.cpp
+  Window.cpp)
 if(EMSCRIPTEN)
   target_sources(Platform PRIVATE Web/Data.cpp Web/Page.cpp)
 endif()
@@ -75,7 +77,6 @@ homm3_posix_port(Win32Shim)
 
 # The program's entry: main starts the platform, then the game's WinMain.
 add_library(PosixMain OBJECT Posix/Main.cpp)
-target_include_directories(PosixMain PRIVATE "${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim")
 target_link_libraries(PosixMain PRIVATE Platform)
 homm3_posix_port(PosixMain)
 

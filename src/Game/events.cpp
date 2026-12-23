@@ -4738,9 +4738,9 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
     CCombatInitMsg combatInitMsg;
     combatInitMsg.receive(netMsg);
 
-    if (IsIconic(hwndApp))
-        ShowWindow(hwndApp, SW_RESTORE);
-    SetForegroundWindow(hwndApp);
+    if (platform::isMinimized(hwndApp))
+        platform::restoreWindow(hwndApp);
+    platform::raiseWindow(hwndApp);
 
     ReceiveHeroTownData(&combatInitMsg, &iFromWho, point,
                         &leftHero, &leftArmyGroup, &right_player,

@@ -57,6 +57,7 @@
 #include "viewarmywindow.h"
 #include "winfile.h"
 #include "winmgr.h"
+#include "Platform/Notice.h"
 #include "Platform/Random.h"
 #include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
@@ -141,8 +142,8 @@ void DebugOut(char* format, ...)
     va_start(args, format);
     vsprintf(buffer, format, args);
     va_end(args);
-    OutputDebugString(buffer);
-    OutputDebugString("\n");
+    platform::debugOutput(buffer);
+    platform::debugOutput("\n");
 }
 
 bool InitializeRandomTavernText()
@@ -4047,8 +4048,8 @@ void game::RandomizeEvents()
                         sprintf(gText,
                                 "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator.",
                                 x, y, z);
-                        MessageBox(hwndApp, gText,
-                            "Invalid Generator", MB_OK);
+                        platform::showNotice(hwndApp, gText,
+                            "Invalid Generator", platform::noticePlain);
                     }
                     break;
 
@@ -4057,8 +4058,8 @@ void game::RandomizeEvents()
                         sprintf(gText,
                                 "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator.",
                                 x, y, z);
-                        MessageBox(hwndApp, gText,
-                            "Invalid Generator", MB_OK);
+                        platform::showNotice(hwndApp, gText,
+                            "Invalid Generator", platform::noticePlain);
                     }
                     break;
 

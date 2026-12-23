@@ -1,6 +1,7 @@
 // The window, its 16-bit screen and its input through SDL3, with the
 // replay, recording and screenshot hooks.
 #include "../Window.h"
+#include "Platform/Window.h"
 
 #include "../Host.h"
 #include "../InputReplay.h"
@@ -18,28 +19,13 @@
 namespace platform::window {
 namespace {
 
-// Win32 values the messages carry.
+// The rest of what the messages carry (Platform/Window.h): the buttons and
+// keys held during a pointer message, and two keys with a light.
 enum : unsigned {
-    WM_CLOSE = 0x0010,
-    WM_ACTIVATEAPP = 0x001C,
-    WM_KEYDOWN = 0x0100,
-    WM_KEYUP = 0x0101,
-    WM_MOUSEMOVE = 0x0200,
-    WM_LBUTTONDOWN = 0x0201,
-    WM_LBUTTONUP = 0x0202,
-    WM_LBUTTONDBLCLK = 0x0203,
-    WM_RBUTTONDOWN = 0x0204,
-    WM_RBUTTONUP = 0x0205,
-    WM_RBUTTONDBLCLK = 0x0206,
     MK_LBUTTON = 0x0001,
     MK_RBUTTON = 0x0002,
     MK_SHIFT = 0x0004,
     MK_CONTROL = 0x0008,
-    VK_SHIFT = 0x10,
-    VK_CONTROL = 0x11,
-    VK_MENU = 0x12,
-    VK_CAPITAL = 0x14,
-    VK_NUMLOCK = 0x90,
 };
 
 // A key as Windows reports it: the virtual key, and the PC (set 1) scan
@@ -61,20 +47,20 @@ const Key kKeys[] = {
     { SDL_SCANCODE_LEFTBRACKET, 0xDB, 0x1A, false },
     { SDL_SCANCODE_RIGHTBRACKET, 0xDD, 0x1B, false },
     { SDL_SCANCODE_RETURN, 0x0D, 0x1C, false },
-    { SDL_SCANCODE_LCTRL, VK_CONTROL, 0x1D, false },
+    { SDL_SCANCODE_LCTRL, keyControl, 0x1D, false },
     { SDL_SCANCODE_SEMICOLON, 0xBA, 0x27, false },
     { SDL_SCANCODE_APOSTROPHE, 0xDE, 0x28, false },
     { SDL_SCANCODE_GRAVE, 0xC0, 0x29, false },
-    { SDL_SCANCODE_LSHIFT, VK_SHIFT, 0x2A, false },
+    { SDL_SCANCODE_LSHIFT, keyShift, 0x2A, false },
     { SDL_SCANCODE_BACKSLASH, 0xDC, 0x2B, false },
     { SDL_SCANCODE_COMMA, 0xBC, 0x33, false },
     { SDL_SCANCODE_PERIOD, 0xBE, 0x34, false },
     { SDL_SCANCODE_SLASH, 0xBF, 0x35, false },
-    { SDL_SCANCODE_RSHIFT, VK_SHIFT, 0x36, false },
+    { SDL_SCANCODE_RSHIFT, keyShift, 0x36, false },
     { SDL_SCANCODE_KP_MULTIPLY, 0x6A, 0x37, false },
-    { SDL_SCANCODE_LALT, VK_MENU, 0x38, false },
+    { SDL_SCANCODE_LALT, keyAlt, 0x38, false },
     { SDL_SCANCODE_SPACE, 0x20, 0x39, false },
-    { SDL_SCANCODE_CAPSLOCK, VK_CAPITAL, 0x3A, false },
+    { SDL_SCANCODE_CAPSLOCK, 0x14, 0x3A, false },
     { SDL_SCANCODE_F1, 0x70, 0x3B, false },
     { SDL_SCANCODE_F2, 0x71, 0x3C, false },
     { SDL_SCANCODE_F3, 0x72, 0x3D, false },
@@ -85,7 +71,7 @@ const Key kKeys[] = {
     { SDL_SCANCODE_F8, 0x77, 0x42, false },
     { SDL_SCANCODE_F9, 0x78, 0x43, false },
     { SDL_SCANCODE_F10, 0x79, 0x44, false },
-    { SDL_SCANCODE_NUMLOCKCLEAR, VK_NUMLOCK, 0x45, false },
+    { SDL_SCANCODE_NUMLOCKCLEAR, 0x90, 0x45, false },
     { SDL_SCANCODE_SCROLLLOCK, 0x91, 0x46, false },
     { SDL_SCANCODE_KP_7, 0x67, 0x47, false },
     { SDL_SCANCODE_KP_8, 0x68, 0x48, false },
@@ -104,9 +90,9 @@ const Key kKeys[] = {
     { SDL_SCANCODE_F11, 0x7A, 0x57, false },
     { SDL_SCANCODE_F12, 0x7B, 0x58, false },
     { SDL_SCANCODE_KP_ENTER, 0x0D, 0x1C, true },
-    { SDL_SCANCODE_RCTRL, VK_CONTROL, 0x1D, true },
+    { SDL_SCANCODE_RCTRL, keyControl, 0x1D, true },
     { SDL_SCANCODE_KP_DIVIDE, 0x6F, 0x35, true },
-    { SDL_SCANCODE_RALT, VK_MENU, 0x38, true },
+    { SDL_SCANCODE_RALT, keyAlt, 0x38, true },
     { SDL_SCANCODE_HOME, 0x24, 0x47, true },
     { SDL_SCANCODE_UP, 0x26, 0x48, true },
     { SDL_SCANCODE_PAGEUP, 0x21, 0x49, true },
@@ -235,7 +221,6 @@ bool g_sdlVideo = false;
 
 std::deque<Message> g_messages;
 bool g_down[256];
-bool g_toggled[256];
 int g_mouseX = kWidth / 2;
 int g_mouseY = kHeight / 2;
 bool g_leftDown = false;
@@ -299,9 +284,9 @@ unsigned buttonFlags()
         flags |= MK_LBUTTON;
     if (g_rightDown)
         flags |= MK_RBUTTON;
-    if (g_down[VK_SHIFT])
+    if (g_down[keyShift])
         flags |= MK_SHIFT;
-    if (g_down[VK_CONTROL])
+    if (g_down[keyControl])
         flags |= MK_CONTROL;
     return flags;
 }
@@ -320,7 +305,7 @@ void mouseMove(int x, int y)
 {
     g_mouseX = x;
     g_mouseY = y;
-    queue(WM_MOUSEMOVE, buttonFlags(), pointParameter(x, y));
+    queue(messagePointerMove, buttonFlags(), pointParameter(x, y));
 }
 
 void mouseButton(bool right, bool down, int x, int y)
@@ -329,7 +314,7 @@ void mouseButton(bool right, bool down, int x, int y)
     g_mouseY = y;
     (right ? g_rightDown : g_leftDown) = down;
     if (!down) {
-        queue(right ? WM_RBUTTONUP : WM_LBUTTONUP, buttonFlags(), pointParameter(x, y));
+        queue(right ? messageRightUp : messageLeftUp, buttonFlags(), pointParameter(x, y));
         return;
     }
     std::uint32_t now = host::ticks();
@@ -337,22 +322,20 @@ void mouseButton(bool right, bool down, int x, int y)
         && now - g_lastPress.time <= kDoubleClickTime
         && std::abs(x - g_lastPress.x) <= 2 && std::abs(y - g_lastPress.y) <= 2;
     g_lastPress = { !doubled, right, now, x, y };
-    unsigned id = right ? (doubled ? WM_RBUTTONDBLCLK : WM_RBUTTONDOWN)
-                        : (doubled ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN);
+    unsigned id = right ? (doubled ? messageRightDoubleClick : messageRightDown)
+                        : (doubled ? messageLeftDoubleClick : messageLeftDown);
     queue(id, buttonFlags(), pointParameter(x, y));
 }
 
-void keyEvent(SDL_Scancode scancode, bool down, bool repeat, std::uint32_t typed)
+void keyEvent(SDL_Scancode scancode, bool down, std::uint32_t typed)
 {
     Key key;
     if (!lookUp(scancode, key))
         return;
     bool wasDown = g_down[key.virtualKey];
     g_down[key.virtualKey] = down;
-    if (down && !repeat && (key.virtualKey == VK_CAPITAL || key.virtualKey == VK_NUMLOCK))
-        g_toggled[key.virtualKey] = !g_toggled[key.virtualKey];
     // lParam: repeat count, scan code, extended flag, previous state and
-    // transition state, as WM_KEYDOWN and WM_KEYUP carry them.
+    // transition state, as messageKeyDown and messageKeyUp carry them.
     unsigned long parameter = 1u | (static_cast<unsigned long>(key.scan) << 16);
     if (key.extended)
         parameter |= 1ul << 24;
@@ -361,7 +344,7 @@ void keyEvent(SDL_Scancode scancode, bool down, bool repeat, std::uint32_t typed
     if (!down)
         parameter |= (1ul << 30) | (1ul << 31);
     // The character rides above the virtual key (Platform/Keyboard.h).
-    queue(down ? WM_KEYDOWN : WM_KEYUP, key.virtualKey | (typed << 8), static_cast<long>(parameter));
+    queue(down ? messageKeyDown : messageKeyUp, key.virtualKey | (typed << 8), static_cast<long>(parameter));
 }
 
 // One action of a replay or of the host's input, as the game sees it.
@@ -387,11 +370,11 @@ void apply(const ReplayAction& action)
     case ReplayAction::Kind::KeyDown:
     case ReplayAction::Kind::KeyUp: {
         SDL_Scancode scancode = SDL_GetScancodeFromName(action.name.c_str());
-        Key key;
+        if (scancode == SDL_SCANCODE_UNKNOWN)
+            host::report("key", "replay line %d: no key is named %s", action.line,
+                         action.name.c_str());
         bool down = action.kind == ReplayAction::Kind::KeyDown;
-        // A key-down of a key that is down is the keyboard's repeat.
-        keyEvent(scancode, down, down && lookUp(scancode, key) && g_down[key.virtualKey],
-                 down ? action.typed : 0);
+        keyEvent(scancode, down, down ? action.typed : 0);
         break;
     }
     case ReplayAction::Kind::Shot: {
@@ -403,7 +386,7 @@ void apply(const ReplayAction& action)
         break;
     }
     case ReplayAction::Kind::Close:
-        queue(WM_CLOSE, 0, 0);
+        queue(messageClose, 0, 0);
         break;
     case ReplayAction::Kind::Exit:
         host::log("replay line %d: exit %d", action.line, action.status);
@@ -412,7 +395,7 @@ void apply(const ReplayAction& action)
         std::_Exit(host::reported() ? host::kReportedStatus : action.status);
     case ReplayAction::Kind::FocusLost:
     case ReplayAction::Kind::FocusGained:
-        queue(WM_ACTIVATEAPP, action.kind == ReplayAction::Kind::FocusGained, 0);
+        queue(messageActivateProgram, action.kind == ReplayAction::Kind::FocusGained, 0);
         break;
     case ReplayAction::Kind::Minimize:
     case ReplayAction::Kind::Restore:
@@ -531,7 +514,7 @@ void hostEvents()
     while (g_sdlVideo && SDL_PollEvent(&event)) {
         switch (event.type) {
         // Closing the last window also sends SDL_EVENT_QUIT; Windows sends
-        // one WM_CLOSE, and the game asks once whether to quit.
+        // one messageClose, and the game asks once whether to quit.
         case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
             closing = true;
             hostInput(hostAction(ReplayAction::Kind::Close));
@@ -737,7 +720,7 @@ bool open(const char* title, bool fullscreen)
     if (fullscreen && !g_replaying)
         flags |= SDL_WINDOW_FULLSCREEN;
     if (!SDL_CreateWindowAndRenderer(title, kWidth, kHeight, flags, &g_window, &g_renderer)) {
-        host::log("SDL_CreateWindowAndRenderer: %s", SDL_GetError());
+        host::report("window", "SDL_CreateWindowAndRenderer: %s", SDL_GetError());
         return false;
     }
     SDL_SetRenderLogicalPresentation(g_renderer, kWidth, kHeight,
@@ -750,7 +733,7 @@ bool open(const char* title, bool fullscreen)
     g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
                                   SDL_TEXTUREACCESS_STREAMING, kWidth, kHeight);
     if (!g_texture) {
-        host::log("SDL_CreateTexture: %s", SDL_GetError());
+        host::report("window", "SDL_CreateTexture: %s", SDL_GetError());
         return false;
     }
 #ifdef __EMSCRIPTEN__
@@ -762,12 +745,6 @@ bool open(const char* title, bool fullscreen)
 #endif
     g_dirty = true;
     return true;
-}
-
-void setTitle(const char* title)
-{
-    if (g_window)
-        SDL_SetWindowTitle(g_window, title);
 }
 
 void setFullscreen(bool fullscreen)
@@ -786,6 +763,18 @@ void setFullscreen(bool fullscreen)
 bool minimized()
 {
     return g_minimized;
+}
+
+void restore()
+{
+    if (g_window && !SDL_RestoreWindow(g_window))
+        host::log("SDL_RestoreWindow: %s", SDL_GetError());
+}
+
+void raise()
+{
+    if (g_window && !SDL_RaiseWindow(g_window))
+        host::log("SDL_RaiseWindow: %s", SDL_GetError());
 }
 
 void markDirty()
@@ -853,22 +842,9 @@ void cursorPosition(int& x, int& y)
     y = g_mouseY;
 }
 
-void setCursorPosition(int x, int y)
-{
-    g_mouseX = x;
-    g_mouseY = y;
-    if (g_window && !g_replaying)
-        SDL_WarpMouseInWindow(g_window, static_cast<float>(x), static_cast<float>(y));
-}
-
 bool keyDown(int virtualKey)
 {
     return virtualKey >= 0 && virtualKey < 256 && g_down[virtualKey];
-}
-
-bool keyToggled(int virtualKey)
-{
-    return virtualKey >= 0 && virtualKey < 256 && g_toggled[virtualKey];
 }
 
 bool saveScreen(const std::string& path)

@@ -674,13 +674,11 @@ int advManager::Open(int newPriority)
     // The Chinese debug build keeps the menus selected by InitVars.
 #ifndef _DEBUG
     if (gpGame->IsMultiplayer()) {
-        gDefaultMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(MENU_ADVENTURE));
-        gCombatMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(MENU_COMBAT));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT);
     } else if (gbCheatMenus != 0) {
-        gDefaultMenu = LoadMenuA(hInstApp,
-                                 MAKEINTRESOURCE(MENU_ADVENTURE_CHEATS));
-        gCombatMenu = LoadMenuA(hInstApp,
-                                MAKEINTRESOURCE(MENU_COMBAT_CHEATS));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE_CHEATS);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT_CHEATS);
     }
 #endif
     KBChangeMenu(gDefaultMenu);
@@ -7499,11 +7497,11 @@ void advManager::SetInitialMapOrigin()
 
 void PopupPlayerTurnInfo()
 {
-    if (IsIconic(hwndApp))
-        ShowWindow(hwndApp, SW_RESTORE);
+    if (platform::isMinimized(hwndApp))
+        platform::restoreWindow(hwndApp);
 
     gpSoundManager->StopMP3();
-    SetForegroundWindow(hwndApp);
+    platform::raiseWindow(hwndApp);
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
 
@@ -7527,9 +7525,9 @@ void PopupPlayerTurnInfo()
                                 gpGame->GetLocalPlayerGamePos());
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
                 break;
-            if (IsIconic(hwndApp))
-                ShowWindow(hwndApp, SW_RESTORE);
-            SetForegroundWindow(hwndApp);
+            if (platform::isMinimized(hwndApp))
+                platform::restoreWindow(hwndApp);
+            platform::raiseWindow(hwndApp);
             platform::sleep(500);
             // Replay the notification after a timed-out dialog.
             sample2 = LoadPlaySample("SysMsg.wav");

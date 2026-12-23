@@ -802,9 +802,9 @@ int combatManager::Open(int newPriority)
         mainWindow->DrawWindow(true);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get();
         KBChangeMenu(gCombatMenu);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, false);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, false);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, false);
         gpWindowManager->UpdateScreen();
         gConfig.bCombatShowMouseHex = iSaveCombatShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;

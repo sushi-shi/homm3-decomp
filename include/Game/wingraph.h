@@ -34,7 +34,9 @@ void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 
 bool SetFullScreenStatus(int bFullScreenOn);
 void CleanUpWinGraphics();
+#ifdef _WIN32
 int AppPaint(HWND hwnd, HDC hdc);
+#endif
 void InitGraphics();
 int GetDesktopWidth();
 int GetDesktopHeight();
@@ -42,11 +44,6 @@ int GetDesktopHeight();
 enum { SCREEN_BITS_PER_PIXEL = 16 };
 bool GetDesktopInfo();
 long DDRestoreSurfaces();
-
-// Restored when the game leaves full-screen mode.
-enum {
-    WINDOWED_WINDOW_STYLE = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
-};
 
 // AppPaint supplies the rectangle that needs repainting.
 struct tagRECT;

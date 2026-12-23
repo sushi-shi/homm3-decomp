@@ -3,6 +3,7 @@
 
 #include "basemgr.h"
 #include "platform.h"
+#include "Platform/Window.h"
 #include "message.h"
 
 // KeyboardMessageHandler copies the low byte of the Windows scan code
@@ -133,7 +134,7 @@ public:
 extern inputManager* gpInputManager;
 
 // AppWndProc forwards keyboard and mouse events to these handlers.
-int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
-int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
+int KeyboardMessageHandler(platform::WindowHandle hwnd, unsigned winMsg, unsigned wParam, long lParam);
+int MouseMessageHandler(platform::WindowHandle hwnd, unsigned winMsg, unsigned wParam, long lParam);
 
 #endif

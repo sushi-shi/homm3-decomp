@@ -115,7 +115,7 @@ int mouseManager::Open(int newPriority)
 {
     bNoChangePointer = 0;
     Reset();
-    ShowCursor(0);
+    platform::showSystemPointer(false);
     SystemPointerIsOn = false;
     id = 0x40;
     priority = newPriority;
@@ -129,7 +129,7 @@ void mouseManager::Close()
         return;
     status = STATUS_INACTIVE;
     if (!SystemPointerIsOn) {
-        ShowCursor(1);
+        platform::showSystemPointer(true);
         SystemPointerIsOn = true;
     }
     if (Sprite)
@@ -264,10 +264,7 @@ void mouseManager::Update(bool bForceIt)
             || new_rect.bottom <= LastDraw.top) {
         RECT front_rect;
         front_rect = new_rect;
-        POINT window_origin;
-        window_origin.x = 0;
-        window_origin.y = 0;
-        ClientToScreen(hwndApp, &window_origin);
+        platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
         OffsetRect(&front_rect, window_origin.x, window_origin.y);
 
         DDSURFACEDESC ddsd;
@@ -313,10 +310,7 @@ void mouseManager::Update(bool bForceIt)
         RECT front_work_rect;
         UnionRect(&front_work_rect, &new_rect, &LastDraw);
 
-        POINT window_origin;
-        window_origin.x = 0;
-        window_origin.y = 0;
-        ClientToScreen(hwndApp, &window_origin);
+        platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
         OffsetRect(&front_work_rect, window_origin.x, window_origin.y);
 
         DDSURFACEDESC ddsd;
@@ -383,12 +377,10 @@ void mouseManager::Update(bool bForceIt)
 
 void mouseManager::MouseCoords(int& x, int& y)
 {
-    POINT Point;
-    GetCursorPos(&Point);
-    Point.x &= ~1;
-    ScreenToClient(hwndApp, &Point);
-    x = Point.x;
-    y = Point.y;
+    platform::ScreenPoint point = platform::pointerPosition();
+    platform::ScreenPoint window_origin = platform::windowOrigin(hwndApp);
+    x = (point.x & ~1) - window_origin.x;
+    y = point.y - window_origin.y;
 }
 
 // Save the exposed background at (0,0). Clipping the pointer at the
@@ -427,7 +419,7 @@ void mouseManager::RestoreUnderlying(
 void mouseManager::HidePointer()
 {
     TCSLock lock(&CriticalSection);
-    if (++iHideCount == 1 && !IsIconic(hwndApp))
+    if (++iHideCount == 1 && !platform::isMinimized(hwndApp))
         Update(true);
 }
 
@@ -439,7 +431,7 @@ void mouseManager::ShowPointer(bool force)
     if (iHideCount > 0 && --iHideCount == 0) {
         Busy++;
         GetPointerPosition();
-        if (!IsIconic(hwndApp))
+        if (!platform::isMinimized(hwndApp))
             Update(true);
         Busy--;
     }
@@ -462,12 +454,12 @@ void mouseManager::CheckUpdate()
     const int kAnimatePeriod = 100;
     static unsigned long update_time = GameTime::Get() + kUpdatePeriod;
     static unsigned long animate_time = GameTime::Get() + kAnimatePeriod;
-    if (IsIconic(hwndApp))
+    if (platform::isMinimized(hwndApp))
         return;
     if (GameTime::IsPast(update_time) && !isBusy()) {
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
-        if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
+        if (platform::onWindowThread(hwndApp)) {
             if (CurrentX < 0 || CurrentX >= SCREEN_WIDTH
                 || CurrentY < 0 || CurrentY >= SCREEN_HEIGHT) {
                 if (!SystemPointerIsOn) {
@@ -521,10 +513,10 @@ void mouseManager::LoadFrame(int new_frame)
 void mouseManager::ShowSystemCursor(bool show_it)
 {
     if (show_it) {
-        ShowCursor(1);
+        platform::showSystemPointer(true);
         HidePointer();
     } else {
         ShowPointer(false);
-        ShowCursor(0);
+        platform::showSystemPointer(false);
     }
 }

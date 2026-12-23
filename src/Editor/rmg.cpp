@@ -66,6 +66,7 @@
 #include "mapcell.h"
 #include "objnames.h"
 #include "rmg_terrain.h"
+#include "Platform/Notice.h"
 #include "Platform/Random.h"
 #include "Platform/Time.h"
 
@@ -445,8 +446,8 @@ void rmgTrace(const char* format, ...)
     va_start(args, format);
     vsprintf(buffer, format, args);
     va_end(args);
-    OutputDebugString(buffer);
-    OutputDebugString("\n");
+    platform::debugOutput(buffer);
+    platform::debugOutput("\n");
 }
 }  // namespace
 #define RMG_TRACE(args) rmgTrace args

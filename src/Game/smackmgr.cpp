@@ -22,6 +22,7 @@
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Notice.h"
 #include "Platform/OpenFile.h"
 #include "Platform/Video.h"
 
@@ -424,13 +425,10 @@ void VideoDrawRects()
         } else {
             RECT dst;
             RECT src;
-            POINT pt;
             HRESULT hr;
             DDSURFACEDESC ddsd;
 
-            pt.x = 0;
-            pt.y = 0;
-            ClientToScreen(hwndApp, &pt);
+            platform::ScreenPoint pt = platform::windowOrigin(hwndApp);
             dst.left = 0;
             dst.top = 0;
             dst.right = SCREEN_WIDTH;
@@ -543,8 +541,8 @@ bool LoadAnimHeaders()
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         g_expansionVideoFile = platform::openForReading("data\\h3ab_ahd.vid");
         if (g_expansionVideoFile == platform::noFile) {
-            MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
+            platform::showNotice(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
+                (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], platform::noticePlain);
             return false;
         }
         platform::readFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread);
@@ -554,8 +552,8 @@ bool LoadAnimHeaders()
 
     g_installedVideoFile = platform::openForReading("data\\Video.vid");
     if (g_installedVideoFile == platform::noFile) {
-        MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
+        platform::showNotice(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
+            (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], platform::noticePlain);
         return false;
     }
     platform::readFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread);
@@ -586,8 +584,8 @@ bool LoadSoundHeaders()
 
     SoundFile = platform::openForReading("data\\heroes3.snd");
     if (SoundFile == platform::noFile) {
-        MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
+        platform::showNotice(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
+            (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], platform::noticePlain);
         return false;
     }
     platform::readFile(SoundFile, &numSound, sizeof(numSound), &nread);
@@ -598,8 +596,8 @@ bool LoadSoundHeaders()
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         SoundFileCD = platform::openForReading("data\\h3ab_ahd.snd");
         if (SoundFileCD == platform::noFile) {
-            MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
+            platform::showNotice(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
+                (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], platform::noticePlain);
             return false;
         }
         platform::readFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread);

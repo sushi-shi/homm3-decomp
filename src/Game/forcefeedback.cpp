@@ -23,7 +23,7 @@
 //       |      +--------------------+
 namespace {
 std::map<CImmEnclosure*, RECT> g_enclosureRects;
-POINT g_immWindowOrigin;
+platform::ScreenPoint g_immWindowOrigin;
 
 // The initializer borrows the game window and owns the device and project.
 // The project creates and destroys each current effect.
@@ -34,16 +34,16 @@ public:
         t_initialize_failure() : std::runtime_error(std::string()) {}
     };
 
-    t_initializer(HINSTANCE instance, HWND hwnd);
+    t_initializer(platform::ProgramHandle instance, platform::WindowHandle hwnd);
     ~t_initializer();
 
-    static HWND s_window;
+    static platform::WindowHandle s_window;
     static CImmDevice* s_device;
     static CImmProject* s_project;
     static CImmCompoundEffect* s_currentEffect;
 };
 
-HWND t_initializer::s_window = NULL;
+platform::WindowHandle t_initializer::s_window = NULL;
 CImmDevice* t_initializer::s_device = NULL;
 CImmProject* t_initializer::s_project = NULL;
 CImmCompoundEffect* t_initializer::s_currentEffect = NULL;
@@ -52,12 +52,10 @@ CImmCompoundEffect* t_initializer::s_currentEffect = NULL;
 // Try the project in the data directory first. If the file cannot be
 // opened, read the same name from the bitmap archive. Transfer ownership
 // only after the project has loaded.
-t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
+t_initializer::t_initializer(platform::ProgramHandle instance, platform::WindowHandle hwnd)
 {
     s_window = hwnd;
-    g_immWindowOrigin.x = 0;
-    g_immWindowOrigin.y = 0;
-    ClientToScreen(s_window, &g_immWindowOrigin);
+    g_immWindowOrigin = platform::windowOrigin(s_window);
     IFC_SET_ERROR_HANDLING(IFC_OUTPUT_ERR_TO_DEBUG);
 
     std::auto_ptr<CImmMouse> mouse(new CImmMouse);
@@ -100,7 +98,7 @@ t_initializer::~t_initializer()
 }
 
 // WinMain calls this after creating the game window.
-bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
+bool force_feedback::initialize(platform::ProgramHandle instance, platform::WindowHandle hwnd)
 {
     try {
         static t_initializer initializer(instance, hwnd);
@@ -113,8 +111,7 @@ bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
 // WM_MOVE shifts every enclosure by the change in client origin.
 void force_feedback::on_window_moved()
 {
-    POINT origin = { 0, 0 };
-    ClientToScreen(t_initializer::s_window, &origin);
+    platform::ScreenPoint origin = platform::windowOrigin(t_initializer::s_window);
 
     long dx = origin.x - g_immWindowOrigin.x;
     long dy = origin.y - g_immWindowOrigin.y;

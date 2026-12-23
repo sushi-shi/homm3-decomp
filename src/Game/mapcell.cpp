@@ -24,6 +24,7 @@
 #include "newgame.h"
 #include "resourcemanager.h"
 #include "smackmgr.h"
+#include "Platform/Notice.h"
 
 void ExtraInfoUnion::SetCellVisited(short player)
 {
@@ -3269,7 +3270,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
                 "Could not load mask file for %s! - Type: %s",
                 tempObjectType.ImageName.c_str(),
                 gQuickViewText[tempObjectType.Type]);
-        MessageBoxA(hwndApp, gText, "Error!", 0);
+        platform::showNotice(hwndApp, gText, "Error!", platform::noticePlain);
     }
 
     tempObjectType.Type = static_cast<TAdventureObjectType>(
@@ -3543,9 +3544,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
                         Objects[x].x, Objects[x].y, Objects[x].z,
                         gQuickViewText[
                             ObjectTypes[Objects[x].TypeID].Type]);
-                MessageBoxA(hwndApp, gText,
-                            "Error!",
-                            0);
+                platform::showNotice(hwndApp, gText, "Error!", platform::noticePlain);
             }
         }
 

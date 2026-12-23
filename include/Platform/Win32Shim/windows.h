@@ -15,6 +15,10 @@
 
 #include "msvcrt.h"
 
+namespace platform {
+struct WindowState;
+}
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -71,8 +75,8 @@ typedef DWORD LCID;
 
 typedef void* HANDLE;
 typedef HANDLE* LPHANDLE;
-typedef struct HWND__* HWND;
-typedef struct HINSTANCE__* HINSTANCE;
+typedef platform::WindowState* HWND;
+typedef void* HINSTANCE;
 typedef HINSTANCE HMODULE;
 typedef struct HMENU__* HMENU;
 typedef struct HDC__* HDC;
@@ -287,268 +291,7 @@ DWORD GetFileVersionInfoSizeA(LPCSTR name, LPDWORD handle);
 BOOL GetFileVersionInfoA(LPCSTR name, DWORD handle, DWORD size, LPVOID data);
 BOOL VerQueryValueA(const void* block, LPCSTR subBlock, LPVOID* buffer, UINT* size);
 
-// Windows, messages and menus.
-typedef LRESULT (*WNDPROC)(HWND, UINT, WPARAM, LPARAM);
-typedef BOOL (*DLGPROC)(HWND, UINT, WPARAM, LPARAM);
-
-typedef struct tagMSG {
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
-    DWORD time;
-    POINT pt;
-} MSG, *LPMSG, *PMSG;
-
-typedef struct tagWNDCLASSA {
-    UINT style;
-    WNDPROC lpfnWndProc;
-    int cbClsExtra;
-    int cbWndExtra;
-    HINSTANCE hInstance;
-    HICON hIcon;
-    HCURSOR hCursor;
-    HBRUSH hbrBackground;
-    LPCSTR lpszMenuName;
-    LPCSTR lpszClassName;
-} WNDCLASSA, WNDCLASS;
-
-typedef struct tagPAINTSTRUCT {
-    HDC hdc;
-    BOOL fErase;
-    RECT rcPaint;
-    BOOL fRestore;
-    BOOL fIncUpdate;
-    BYTE rgbReserved[32];
-} PAINTSTRUCT, *LPPAINTSTRUCT;
-
-#define WM_NULL 0x0000
-#define WM_CREATE 0x0001
-#define WM_DESTROY 0x0002
-#define WM_MOVE 0x0003
-#define WM_SIZE 0x0005
-#define WM_ACTIVATE 0x0006
-#define WM_SETFOCUS 0x0007
-#define WM_KILLFOCUS 0x0008
-#define WM_PAINT 0x000F
-#define WM_CLOSE 0x0010
-#define WM_QUIT 0x0012
-#define WM_ERASEBKGND 0x0014
-#define WM_ACTIVATEAPP 0x001C
-#define WM_SETCURSOR 0x0020
-#define WM_KEYDOWN 0x0100
-#define WM_KEYUP 0x0101
-#define WM_CHAR 0x0102
-#define WM_SYSKEYDOWN 0x0104
-#define WM_SYSKEYUP 0x0105
-#define WM_SYSCHAR 0x0106
-#define WM_INITDIALOG 0x0110
-#define WM_COMMAND 0x0111
-#define WM_SYSCOMMAND 0x0112
-#define WM_TIMER 0x0113
-#define WM_MOUSEMOVE 0x0200
-#define WM_LBUTTONDOWN 0x0201
-#define WM_LBUTTONUP 0x0202
-#define WM_LBUTTONDBLCLK 0x0203
-#define WM_RBUTTONDOWN 0x0204
-#define WM_RBUTTONUP 0x0205
-#define WM_RBUTTONDBLCLK 0x0206
-#define WM_USER 0x0400
-
-#define WA_INACTIVE 0
-#define WA_ACTIVE 1
-
-#define MK_LBUTTON 0x0001
-#define MK_RBUTTON 0x0002
-#define MK_SHIFT 0x0004
-#define MK_CONTROL 0x0008
-
-#define PM_NOREMOVE 0x0000
-#define PM_REMOVE 0x0001
-
-#define CS_VREDRAW 0x0001
-#define CS_HREDRAW 0x0002
-#define CS_DBLCLKS 0x0008
-#define CS_BYTEALIGNCLIENT 0x1000
-
-#define WS_OVERLAPPED 0x00000000L
-#define WS_POPUP 0x80000000L
-#define WS_CHILD 0x40000000L
-#define WS_MINIMIZE 0x20000000L
-#define WS_VISIBLE 0x10000000L
-#define WS_MAXIMIZE 0x01000000L
-#define WS_CAPTION 0x00C00000L
-#define WS_SYSMENU 0x00080000L
-#define WS_THICKFRAME 0x00040000L
-#define WS_MINIMIZEBOX 0x00020000L
-#define WS_MAXIMIZEBOX 0x00010000L
-#define WS_EX_TOPMOST 0x00000008L
-
-#define GWL_STYLE (-16)
-#define GWL_EXSTYLE (-20)
-
-#define SW_HIDE 0
-#define SW_SHOWNORMAL 1
-#define SW_NORMAL 1
-#define SW_SHOWMINIMIZED 2
-#define SW_SHOW 5
-#define SW_MINIMIZE 6
-#define SW_RESTORE 9
-
-#define SWP_NOSIZE 0x0001
-#define SWP_NOMOVE 0x0002
-#define SWP_NOZORDER 0x0004
-#define SWP_SHOWWINDOW 0x0040
-#define HWND_TOP ((HWND)0)
-#define HWND_TOPMOST ((HWND)-1)
-#define HWND_NOTOPMOST ((HWND)-2)
-
-#define COLOR_WINDOW 5
-#define IDC_ARROW MAKEINTRESOURCEA(32512)
-#define IDC_WAIT MAKEINTRESOURCEA(32514)
-#define IDI_APPLICATION MAKEINTRESOURCEA(32512)
-
-#define MB_OK 0x00000000L
-#define MB_OKCANCEL 0x00000001L
-#define MB_YESNO 0x00000004L
-#define MB_ICONHAND 0x00000010L
-#define MB_ICONERROR MB_ICONHAND
-#define MB_ICONSTOP MB_ICONHAND
-#define MB_ICONQUESTION 0x00000020L
-#define MB_ICONEXCLAMATION 0x00000030L
-#define MB_ICONWARNING MB_ICONEXCLAMATION
-#define MB_ICONINFORMATION 0x00000040L
-#define MB_SYSTEMMODAL 0x00001000L
-#define MB_TASKMODAL 0x00002000L
-#define MB_SETFOREGROUND 0x00010000L
-#define MB_TOPMOST 0x00040000L
-#define IDOK 1
-#define IDCANCEL 2
-#define IDABORT 3
-#define IDRETRY 4
-#define IDIGNORE 5
-#define IDYES 6
-#define IDNO 7
-
-#define MF_ENABLED 0x00000000L
-#define MF_GRAYED 0x00000001L
-#define MF_DISABLED 0x00000002L
-#define MF_UNCHECKED 0x00000000L
-#define MF_CHECKED 0x00000008L
-#define MF_BYCOMMAND 0x00000000L
-#define MF_BYPOSITION 0x00000400L
-
-#define HELP_CONTEXT 0x0001L
-#define HELP_QUIT 0x0002L
-#define HELP_INDEX 0x0003L
-#define HELP_FINDER 0x000bL
-
-#define SM_CXSCREEN 0
-#define SM_CYSCREEN 1
-
-#define VK_LBUTTON 0x01
-#define VK_RBUTTON 0x02
-#define VK_BACK 0x08
-#define VK_TAB 0x09
-#define VK_RETURN 0x0D
-#define VK_SHIFT 0x10
-#define VK_CONTROL 0x11
-#define VK_MENU 0x12
-#define VK_PAUSE 0x13
-#define VK_CAPITAL 0x14
-#define VK_ESCAPE 0x1B
-#define VK_SPACE 0x20
-#define VK_PRIOR 0x21
-#define VK_NEXT 0x22
-#define VK_END 0x23
-#define VK_HOME 0x24
-#define VK_LEFT 0x25
-#define VK_UP 0x26
-#define VK_RIGHT 0x27
-#define VK_DOWN 0x28
-#define VK_INSERT 0x2D
-#define VK_DELETE 0x2E
-#define VK_NUMPAD0 0x60
-#define VK_MULTIPLY 0x6A
-#define VK_ADD 0x6B
-#define VK_SUBTRACT 0x6D
-#define VK_DECIMAL 0x6E
-#define VK_DIVIDE 0x6F
-#define VK_F1 0x70
-#define VK_NUMLOCK 0x90
-#define VK_SCROLL 0x91
-#define VK_LSHIFT 0xA0
-#define VK_RSHIFT 0xA1
-
-ATOM RegisterClassA(const WNDCLASSA* windowClass);
-HWND CreateWindowExA(DWORD exStyle, LPCSTR className, LPCSTR title, DWORD style, int x,
-                     int y, int width, int height, HWND parent, HMENU menu,
-                     HINSTANCE instance, LPVOID parameter);
-BOOL DestroyWindow(HWND window);
-LRESULT DefWindowProcA(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
-BOOL PeekMessageA(LPMSG message, HWND window, UINT first, UINT last, UINT remove);
-BOOL GetMessageA(LPMSG message, HWND window, UINT first, UINT last);
-BOOL TranslateMessage(const MSG* message);
-LRESULT DispatchMessageA(const MSG* message);
-BOOL PostMessageA(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
-LRESULT SendMessageA(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
-void PostQuitMessage(int exitCode);
-BOOL ShowWindow(HWND window, int command);
-BOOL UpdateWindow(HWND window);
-BOOL MoveWindow(HWND window, int x, int y, int width, int height, BOOL repaint);
-BOOL SetWindowPos(HWND window, HWND after, int x, int y, int width, int height, UINT flags);
-BOOL IsIconic(HWND window);
-BOOL IsWindowVisible(HWND window);
-LONG GetWindowLongA(HWND window, int index);
-LONG SetWindowLongA(HWND window, int index, LONG value);
-BOOL GetWindowRect(HWND window, LPRECT rect);
-BOOL GetClientRect(HWND window, LPRECT rect);
-BOOL AdjustWindowRect(LPRECT rect, DWORD style, BOOL menu);
-BOOL AdjustWindowRectEx(LPRECT rect, DWORD style, BOOL menu, DWORD exStyle);
-BOOL ClientToScreen(HWND window, LPPOINT point);
-BOOL ScreenToClient(HWND window, LPPOINT point);
-BOOL InvalidateRect(HWND window, const RECT* rect, BOOL erase);
-BOOL ValidateRect(HWND window, const RECT* rect);
-HDC BeginPaint(HWND window, LPPAINTSTRUCT paint);
-BOOL EndPaint(HWND window, const PAINTSTRUCT* paint);
-HWND GetForegroundWindow(void);
-BOOL SetForegroundWindow(HWND window);
-HWND GetDesktopWindow(void);
-HWND GetFocus(void);
-HWND SetFocus(HWND window);
-HWND GetActiveWindow(void);
-HWND SetCapture(HWND window);
-BOOL ReleaseCapture(void);
-DWORD GetWindowThreadProcessId(HWND window, LPDWORD processId);
-BOOL SetWindowTextA(HWND window, LPCSTR text);
-int GetSystemMetrics(int index);
-HICON LoadIconA(HINSTANCE instance, LPCSTR name);
-HCURSOR LoadCursorA(HINSTANCE instance, LPCSTR name);
-HCURSOR SetCursor(HCURSOR cursor);
-int ShowCursor(BOOL show);
-BOOL GetCursorPos(LPPOINT point);
-BOOL SetCursorPos(int x, int y);
-BOOL ClipCursor(const RECT* rect);
-SHORT GetKeyState(int key);
-SHORT GetAsyncKeyState(int key);
-UINT MapVirtualKeyA(UINT code, UINT mapType);
-BOOL MessageBeep(UINT type);
-int MessageBoxA(HWND window, LPCSTR text, LPCSTR caption, UINT type);
-INT_PTR DialogBoxParamA(HINSTANCE instance, LPCSTR name, HWND parent, DLGPROC proc,
-                        LPARAM parameter);
-BOOL EndDialog(HWND dialog, INT_PTR result);
-BOOL WinHelpA(HWND window, LPCSTR file, UINT command, ULONG_PTR data);
-HMENU LoadMenuA(HINSTANCE instance, LPCSTR name);
-BOOL SetMenu(HWND window, HMENU menu);
-HMENU GetMenu(HWND window);
-BOOL DrawMenuBar(HWND window);
-BOOL DestroyMenu(HMENU menu);
-int GetMenuItemCount(HMENU menu);
-UINT GetMenuItemID(HMENU menu, int position);
-HMENU GetSubMenu(HMENU menu, int position);
-BOOL EnableMenuItem(HMENU menu, UINT item, UINT enable);
-DWORD CheckMenuItem(HMENU menu, UINT item, UINT check);
-
+// Rectangles.
 BOOL SetRect(LPRECT rect, int left, int top, int right, int bottom);
 BOOL SetRectEmpty(LPRECT rect);
 BOOL CopyRect(LPRECT destination, const RECT* source);
@@ -559,21 +302,7 @@ BOOL IsRectEmpty(const RECT* rect);
 BOOL PtInRect(const RECT* rect, POINT point);
 BOOL EqualRect(const RECT* first, const RECT* second);
 
-// GDI.
-#define HORZRES 8
-#define VERTRES 10
-#define BITSPIXEL 12
-#define PLANES 14
-#define SRCCOPY 0x00CC0020
-HDC GetDC(HWND window);
-int ReleaseDC(HWND window, HDC dc);
-int GetDeviceCaps(HDC dc, int index);
-DWORD GdiSetBatchLimit(DWORD limit);
-int FillRect(HDC dc, const RECT* rect, HBRUSH brush);
-int FrameRect(HDC dc, const RECT* rect, HBRUSH brush);
-HBRUSH CreateSolidBrush(COLORREF color);
-BOOL DeleteObject(HGDIOBJ object);
-
+#define SW_SHOWNORMAL 1
 // The shell.
 HINSTANCE ShellExecuteA(HWND window, LPCSTR operation, LPCSTR file, LPCSTR parameters,
                         LPCSTR directory, int show);
@@ -586,24 +315,6 @@ HINSTANCE ShellExecuteA(HWND window, LPCSTR operation, LPCSTR file, LPCSTR param
 #define GetModuleFileName GetModuleFileNameA
 #define GetVersionEx GetVersionExA
 #define GetCurrentDirectory GetCurrentDirectoryA
-#define RegisterClass RegisterClassA
-#define CreateWindowEx CreateWindowExA
-#define DefWindowProc DefWindowProcA
-#define PeekMessage PeekMessageA
-#define GetMessage GetMessageA
-#define DispatchMessage DispatchMessageA
-#define PostMessage PostMessageA
-#define SendMessage SendMessageA
-#define LoadIcon LoadIconA
-#define LoadCursor LoadCursorA
-#define LoadMenu LoadMenuA
-#define MessageBox MessageBoxA
-#define MapVirtualKey MapVirtualKeyA
-#define DialogBoxParam DialogBoxParamA
-#define WinHelp WinHelpA
-#define SetWindowText SetWindowTextA
-#define SetWindowLong SetWindowLongA
-#define GetWindowLong GetWindowLongA
 #define ShellExecute ShellExecuteA
 #define GetFileVersionInfoSize GetFileVersionInfoSizeA
 #define GetFileVersionInfo GetFileVersionInfoA

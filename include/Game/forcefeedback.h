@@ -5,9 +5,10 @@
 #include <stdexcept>
 #include <string>
 #include "platform.h"
+#include "Platform/Window.h"
 
 namespace force_feedback {
-bool initialize(HINSTANCE instance, HWND hwnd);
+bool initialize(platform::ProgramHandle instance, platform::WindowHandle hwnd);
 void on_window_moved();
 bool start_effect(const char* effectName, int count);
 

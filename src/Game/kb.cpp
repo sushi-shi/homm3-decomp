@@ -71,6 +71,7 @@
 #include "wingraph.h"
 #include "winmgr.h"
 #include "Platform/Clock.h"
+#include "Platform/Notice.h"
 #include "Platform/Random.h"
 #include "Platform/Sound.h"
 #include "language.h"
@@ -359,7 +360,7 @@ static void DeleteMainClasses()
 // The Windows startup path shows the error before exiting.
 static void EarlyShutdown(const char* cTitle, const char* cBody)
 {
-    MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
+    platform::showNotice(hwndApp, cBody, cTitle, platform::noticeError);
     exit(0);
 }
 
@@ -1363,8 +1364,8 @@ static int DoSinglePlayerWindow()
                     gpGame->sSetup.cFilename,
                     gpGame->sMapHeader.iVersion,
                     MAP_FORMAT_SHADOW_OF_DEATH);
-            MessageBoxA(hwndApp, message, "DoSingleSelectionWindow",
-                        MB_OK);
+            platform::showNotice(hwndApp, message, "DoSingleSelectionWindow",
+                                 platform::noticePlain);
         }
 #endif
         strcpy(gMapName, gpGame->sSetup.cFilename);
@@ -2631,13 +2632,11 @@ static void InitVars()
     for (int i = 0; i < GLOBAL_TIMER_COUNT; i++)
         glTimers[i] = 0;
     if (gbCheatMenus) {
-        gDefaultMenu = LoadMenu(hInstApp,
-                                MAKEINTRESOURCE(MENU_ADVENTURE_CHEATS));
-        gCombatMenu = LoadMenu(hInstApp,
-                               MAKEINTRESOURCE(MENU_COMBAT_CHEATS));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE_CHEATS);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT_CHEATS);
     } else {
-        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(MENU_ADVENTURE));
-        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(MENU_COMBAT));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT);
     }
     InitializeCampaignMapTraitsTable();
 }
@@ -2715,9 +2714,9 @@ void ShutDown(const char* cInExitMessage)
     if (cInExitMessage) {
         if (gpWindowManager && gpWindowManager->screenBitmap)
             SetFullScreenStatus(0);
-        MessageBox(hwndApp, cInExitMessage,
-                   language::Tr("Unexpected Program Termination"),
-                   MB_ICONHAND);
+        platform::showNotice(hwndApp, cInExitMessage,
+                             language::Tr("Unexpected Program Termination"),
+                             platform::noticeError);
     }
 
     AI_shut_down();
@@ -3092,7 +3091,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
     switch (idItem) {
     case APP_MENU_EXIT:
-        PostMessageA(hwndApp, WM_CLOSE, 0, 0);
+        platform::postMessage(hwndApp, platform::messageClose);
         break;
 
     case APP_MENU_FORCE_VICTORY:
@@ -3112,9 +3111,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         gpAdvManager->DebugViewAll = !gpAdvManager->DebugViewAll;
         if (gpAdvManager->DebugViewAll)
-            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, false);
         break;
 
     case APP_MENU_CHEAT_REVEAL: {
@@ -3161,9 +3160,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugNoSpellLimit = !gpCombatManager->DebugNoSpellLimit;
         if (gpCombatManager->DebugNoSpellLimit)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, false);
         break;
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
@@ -3182,9 +3181,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugShowHiddenObjects = !gpCombatManager->DebugShowHiddenObjects;
         if (gpCombatManager->DebugShowHiddenObjects)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, false);
         gpCombatManager->DrawFrame();
         break;
 
@@ -3194,9 +3193,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugShowBlockedHexes = !gpCombatManager->DebugShowBlockedHexes;
         if (gpCombatManager->DebugShowBlockedHexes)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, false);
         gpCombatManager->bBackgroundDrawn = 0;
         gpCombatManager->DrawFrame();
         break;
@@ -3311,11 +3310,11 @@ int HandleAppSpecificMenuCommands(int idItem)
 void CleanUpMenus()
 {
     if (hmnuApp) {
-        SetMenu(hwndApp, NULL);
+        platform::setMenu(hwndApp, NULL);
         if (gDefaultMenu)
-            DestroyMenu(gDefaultMenu);
+            platform::destroyMenu(gDefaultMenu);
         if (gCombatMenu)
-            DestroyMenu(gCombatMenu);
+            platform::destroyMenu(gCombatMenu);
     }
     hmnuApp = NULL;
 }

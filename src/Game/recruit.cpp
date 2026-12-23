@@ -39,7 +39,7 @@
 #include "winmgr.h"
 
 static TRecruitWindow* g_recruitWindow;
-HMENU hmnuRecruitSave;
+platform::Menu hmnuRecruitSave;
 
 // The neutral backdrop comes first. Town alignments start at zero,
 // so adding one also handles neutral creatures with alignment -1.

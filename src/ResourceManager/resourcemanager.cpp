@@ -33,6 +33,7 @@
 #include "videogamestate.h"
 #include "textresource.h"
 #include "Platform/File.h"
+#include "Platform/Notice.h"
 #include "Platform/OpenFile.h"
 
 namespace ResourceManager {
@@ -368,10 +369,9 @@ void report_missing_resource(const char* caller, const char* typeName,
         << "\" resource \""
         << resourceName
         << "\".";
-    MessageBoxA(
-        GetForegroundWindow(), message.str().c_str(),
+    platform::showNotice(platform::activeWindow(), message.str().c_str(),
         "ResourceManager",
-        MB_OK);
+        platform::noticePlain);
 }
 
 // Report unknown bitmap archive types by their hexadecimal code.
@@ -1756,8 +1756,8 @@ void resource::Dispose()
             std::ostringstream message;
             message << "ResourceManager::Dispose tried to find '" << get_Name()
                     << "' in the cache and failed.";
-            MessageBoxA(GetForegroundWindow(), message.str().c_str(),
-                        "ResourceManager", MB_OK);
+            platform::showNotice(platform::activeWindow(), message.str().c_str(),
+                        "ResourceManager", platform::noticePlain);
         }
 #endif
     }
@@ -1767,8 +1767,8 @@ void resource::Dispose()
         std::ostringstream message;
         message << "ResourceManager::Dispose tried to dispose '" << get_Name()
                 << "' but this object is not maintained by ResourceManager.";
-        MessageBoxA(GetForegroundWindow(), message.str().c_str(),
-                    "ResourceManager", MB_OK);
+        platform::showNotice(platform::activeWindow(), message.str().c_str(),
+                    "ResourceManager", platform::noticePlain);
     }
 #endif
 }
