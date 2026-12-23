@@ -5,7 +5,6 @@ struct message;
 static int MainMenuHandler(message& msg);
 #include "mainmenu.h"
 
-#include "drawfix.h"
 #include "button.h"
 #include "dxplay.h"
 #include "exec.h"
@@ -206,12 +205,7 @@ static int MainMenuHandler(message& msg)
     if (VideoNeedsUpdate() || updatePlease) {
         MainMenu->DrawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
-#if HOMM3_FIX_DRAWING
-        // The last button is a row longer than the original shows.
-        gpWindowManager->UpdateScreen(520, 4, 250, 568);
-#else
         gpWindowManager->UpdateScreen(520, 4, 250, 567);
-#endif
         VideoDrawRects();
     }
 

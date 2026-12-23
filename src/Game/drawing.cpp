@@ -752,6 +752,9 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     if (iNewMouseGridIndex == iLastMouseGridIndex && !forceUpdate)
         return;
 
+    // The mark can have the colour of a creature's shadow.
+    HOMM3_PROBE_FORGET();
+
     int i;
     hexcell* tcell;
     int iCopyHeight;

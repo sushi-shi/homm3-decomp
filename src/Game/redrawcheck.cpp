@@ -419,6 +419,8 @@ void idle()
     if (!isMapWindow(window))
         area = heroWindowManager::ScreenLimits;
 
+    if (name == "TCombatWindow")
+        combatScreen("battlefield");
     if (isMapWindow(window))
         checkMap();
     else if (isTownWindow(window))
