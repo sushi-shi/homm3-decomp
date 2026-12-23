@@ -550,6 +550,13 @@ def shows_title(seen, title, alpha):
     return same, numpy.clip(own / numpy.maximum(left, .3), 0, 1)
 
 
+def in_groups(shown, k):
+    """Where a release shows its title, without the single pixels inside the
+    icon that are only of a color like it."""
+    free = shown | (k > .3)
+    return shown & ((k > .3) | (distance(free & (count_around(free) >= 7), 3) <= 1.5))
+
+
 def by_own(seen, title, alpha, k, a, votes):
     """(K, A, where the icon was missing, where none is): where few releases show the plate
     and this one does, away from its letters, this one says how it is."""
@@ -585,8 +592,13 @@ def by_own(seen, title, alpha, k, a, votes):
         / numpy.maximum(blurred(weight, 3.), 1e-6)[..., None]
     way = rope - title
     part = numpy.clip(((seen - title) * way).sum(2) / numpy.maximum((way * way).sum(2), 1), 0, 1)
+    # Well inside the icon no title comes through.
+    within = (k < .1) & (distance(k > .3, 4) > 2.5)
+    part = numpy.where(within, 1, part)
+    rope = numpy.where(within[..., None], seen, rope)
     beside &= (own > k - .12) | (distance(alpha > .3, 9) > 8)
     bare = (share > .3) & unlike & shadow & ~beside & ((own > k - .12) | (distance(alpha > .3, 9) > 8))
+    bare = in_groups(bare, k)
     k = numpy.where(icon, 1 - part, numpy.where(bare, own, k + share * beside * (own - k)))
     through, how = shows_title(seen, title, alpha)
     # Darker beside a letter is its shadow: the Russian ones have it on the left.
@@ -612,6 +624,7 @@ def by_own(seen, title, alpha, k, a, votes):
             break
         how = numpy.where(only_now & ~through, numpy.clip(left / rest, 0, 1), how)
         through |= only_now
+    through = in_groups(through, k)
     k, bare, none = numpy.where(through, how, k), bare | through, none | through
     a = numpy.where(icon[..., None], part[..., None] * rope, numpy.where(bare[..., None], 0, a))
     icon |= inner

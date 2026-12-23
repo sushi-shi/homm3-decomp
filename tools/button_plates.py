@@ -50,7 +50,7 @@ from button_layers import (EDGE, HIGHLIGHTED, MARGIN, NORMAL, PRESSED, blurred, 
                            cut, distance, letters_of, shade, solved)
 
 # The method: another number makes the plates of a file again.
-VERSION = b'13'
+VERSION = b'14'
 FILE = 'button-plates.npz'      # its name beside the packs
 STATES = {'n': NORMAL, 'p': PRESSED, 'h': HIGHLIGHTED}
 PLATES = 'np'               # the highlighted icon is the normal one in light
@@ -479,6 +479,34 @@ def without_specks(k, a, votes, few=5., far=20.):
     return a
 
 
+def middle(values):
+    """The middle one of the nine pixels at and around each."""
+    return numpy.median([button_layers.shifted(values, x, y)
+                         for x in (-1, 0, 1) for y in (-1, 0, 1)], 0)
+
+
+def without_dips(k, a):
+    """A shadow is smooth. A pixel in it much darker than the middle of
+    those around it is left of somebody's letters.
+
+        . . . .        . . . .
+        . # . :   ->   . . . :      # darker, no color of its own
+        . : : :        . : : :
+    """
+    for _ in range(4):
+        around_k, light = middle(k), a.max(2)
+        dips = (around_k - k > .08) & (around_k > .3) & (light < 15) & (middle(light) < 8)
+        if not dips.any():
+            break
+        k = numpy.where(dips, around_k, k)
+        a = a * ~dips[..., None]
+    return k, a
+
+
+# The ship's ropes are as thin and dark as what without_dips takes away.
+THIN_AND_DARK = 'gtcampn.def',
+
+
 class Voter:
     """The sets with one drawing of words, and how much each of their pixels
     counts: nothing on the letters, little in their shadow."""
@@ -749,6 +777,8 @@ class Plates:
             report('buttons: plate %d of %d, %s %s' % (number + 1, len(wanted), key, state))
             k, a, votes = button_layers.solid_plate(*plate(self.sets, key, state))
             k, a, votes = with_complete(self.sets, key, state, k, a, votes)
+            if key not in THIN_AND_DARK:
+                k, a = without_dips(k, a)
             self._keep(key, state, 255 * k, a, 10 * votes)
         for key in keys:
             alpha, shadow, added = lit(self.sets, key, *self.plate(key, 'n'))
