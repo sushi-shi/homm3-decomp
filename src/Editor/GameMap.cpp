@@ -11,9 +11,11 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <algorithm>
+#include <istream>
 #include <limits>
 #include <map>
 #include <memory>
+#include <ostream>
 #include <vector>
 
 #include "artifact.h"
@@ -2432,7 +2434,7 @@ void TGameMap::_TImpl::importText(istream* pIStream)
         apTimedEvent.reserve(timedEvents.size());
         for (vector<TTimedEvent>::iterator pTimedEvent = timedEvents.begin(); pTimedEvent != timedEvents.end();
              pTimedEvent++)
-            apTimedEvent.push_back(pTimedEvent);
+            apTimedEvent.push_back(&*pTimedEvent);
         stable_sort(apTimedEvent.begin(), apTimedEvent.end(), TFirstOccurenceLess());
         for (vector<TTimedEvent*>::iterator ppTimedEvent = apTimedEvent.begin(); ppTimedEvent != apTimedEvent.end();
              ppTimedEvent++) {
@@ -2580,7 +2582,7 @@ void TGameMap::_TImpl::exportText(ostream* pOStream) const
         apTimedEvent.reserve(timedEvents.size());
         for (vector<TTimedEvent>::const_iterator pTimedEvent = timedEvents.begin(); pTimedEvent != timedEvents.end();
              pTimedEvent++)
-            apTimedEvent.push_back(pTimedEvent);
+            apTimedEvent.push_back(&*pTimedEvent);
         stable_sort(apTimedEvent.begin(), apTimedEvent.end(), TFirstOccurenceLess());
         for (vector<const TTimedEvent*>::const_iterator ppTimedEvent = apTimedEvent.begin();
              ppTimedEvent != apTimedEvent.end(); ppTimedEvent++) {
@@ -4557,7 +4559,7 @@ void TGameMap::TLayer::_TImpl::_stampObject(const TGameObject* pObj, const TTile
                     vector<_TObjectCellInfo>& aObjInfo = *pCell->_m_paObjInfo;
                     vector<_TObjectCellInfo>::iterator pInsertAt = aObjInfo.end();
                     while (pInsertAt != aObjInfo.begin()) {
-                        const _TObjectCellInfo* const pPrev = pInsertAt - 1;
+                        const _TObjectCellInfo* const pPrev = &*(pInsertAt - 1);
                         if (height > pPrev->m_height)
                             break;
                         if (height == pPrev->m_height) {

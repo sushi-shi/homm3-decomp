@@ -7,6 +7,8 @@
 #include "terrain.h"
 
 #include <algorithm>
+#include <istream>
+#include <ostream>
 
 #include "mapformat.h"
 #include "Editor/MapEditorText.h"

@@ -421,7 +421,7 @@ void TQuestAchieveExperienceLevelDlg::OnOK()
     CString text;
     _m_levelEdit.GetWindowText(text);
     sscanf(text, "%d", &_m_level);
-    _m_level = clamp(1, _m_level, i32(s_kMaxLevel));
+    _m_level = ::clamp(1, _m_level, i32(s_kMaxLevel));
 }
 
 // The quest is valid while the edit reads a level in range. Notices that
@@ -446,7 +446,7 @@ void TQuestAchieveExperienceLevelDlg::OnKillFocusLevelEdit()
     _m_levelEdit.GetWindowText(text);
     sscanf(text, "%d", &level);
     if (level < 1 || level > s_kMaxLevel) {
-        level = clamp(1, level, i32(s_kMaxLevel));
+        level = ::clamp(1, level, i32(s_kMaxLevel));
         text.Format("%d", level);
         _m_levelEdit.SetWindowText(text);
         _setValid(true);

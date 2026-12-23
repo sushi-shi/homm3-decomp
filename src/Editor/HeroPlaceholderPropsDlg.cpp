@@ -178,7 +178,7 @@ void THeroPlaceholderPropsDlg::OnOK()
         CString text;
         _m_powerRatingEdit.GetWindowText(text);
         sscanf(text, "%d", &powerRank);
-        powerRank = clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
+        powerRank = ::clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
         _m_pNewPlaceholder->setPowerRank(powerRank);
     }
     _m_bModified = _m_bModified || _m_pNewPlaceholder->getOwner() != _m_pOldPlaceholder->getOwner()
@@ -239,7 +239,7 @@ void THeroPlaceholderPropsDlg::OnKillFocusPowerRatingEdit()
     _m_powerRatingEdit.GetWindowText(text);
     sscanf(text, "%d", &powerRank);
     if (powerRank < THeroPlaceholder::s_kMinPowerRank || powerRank > THeroPlaceholder::s_kMaxPowerRank) {
-        powerRank = clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
+        powerRank = ::clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
         text.Format("%d", powerRank);
         _m_powerRatingEdit.SetWindowText(text);
     }

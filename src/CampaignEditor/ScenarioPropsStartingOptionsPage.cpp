@@ -106,7 +106,7 @@ private:
     const TScenario& _m_scenario;
     i32 _m_campaignVersion;
     i32 _m_player;
-    std::vector<std::auto_ptr<TScenarioStartingBonus> > _m_bonuses;
+    std::vector<TStartingBonusPtr> _m_bonuses;
     CComboBox _m_playerCombo;
     CListBox _m_bonusList;
     CButton _m_addButton;
@@ -421,7 +421,7 @@ void TScenarioOptionsBonusDlg::hide()
 
 std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsBonusDlg::getOptions() const
 {
-    std::vector<std::auto_ptr<TScenarioStartingBonus> > bonuses;
+    std::vector<TStartingBonusPtr> bonuses;
     bonuses.reserve(_m_bonuses.size());
     for (u32 i = 0; i < _m_bonuses.size(); i++) {
         std::auto_ptr<TScenarioStartingBonus> pBonus = _m_bonuses[i]->clone();
@@ -643,7 +643,7 @@ std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsCrossoverScenarioDlg::ge
         for (player = 0; !pMap->getPlayer(player).isHumanPlayable(); player++)
             ;
         pOptions = std::auto_ptr<TScenarioStartingOptions>(
-            new TScenarioOptionsBonus(player, std::vector<std::auto_ptr<TScenarioStartingBonus> >()));
+            new TScenarioOptionsBonus(player, std::vector<TStartingBonusPtr>()));
     }
     if (pOptions.get() == NULL)
         throw TAllocationFailure();
@@ -858,7 +858,7 @@ std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsStartingHeroDlg::getOpti
         for (player = 0; !pMap->getPlayer(player).isHumanPlayable(); player++)
             ;
         pOptions = std::auto_ptr<TScenarioStartingOptions>(
-            new TScenarioOptionsBonus(player, std::vector<std::auto_ptr<TScenarioStartingBonus> >()));
+            new TScenarioOptionsBonus(player, std::vector<TStartingBonusPtr>()));
     }
     if (pOptions.get() == NULL)
         throw TAllocationFailure();

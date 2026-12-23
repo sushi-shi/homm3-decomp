@@ -228,13 +228,13 @@ void TRandomGeneratorLevelDlg::OnOK()
     sscanf(text, "%d", &minLevel);
     minLevel--;
     if (minLevel < 0 || minLevel >= TAbstractRandomlyLeveledGenerator::s_kNumLevels)
-        minLevel = clamp(0, minLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
+        minLevel = ::clamp(0, minLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
     i32 maxLevel = 0;
     _m_maxLevelEdit.GetWindowText(text);
     sscanf(text, "%d", &maxLevel);
     maxLevel--;
     if (maxLevel < minLevel || maxLevel >= TAbstractRandomlyLeveledGenerator::s_kNumLevels)
-        maxLevel = clamp(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
+        maxLevel = ::clamp(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
     _m_pNewGenerator->setMinLevel(minLevel);
     _m_pNewGenerator->setMaxLevel(maxLevel);
     _m_bModified = _m_bModified || _m_pNewGenerator->getMinLevel() != _m_pOldGenerator->getMinLevel()
@@ -255,7 +255,7 @@ void TRandomGeneratorLevelDlg::OnKillFocusMinLevelEdit()
     sscanf(text, "%d", &minLevel);
     minLevel--;
     if (minLevel < 0 || minLevel > maxLevel) {
-        minLevel = clamp(0, minLevel, maxLevel);
+        minLevel = ::clamp(0, minLevel, maxLevel);
         text.Format("%d", minLevel + 1);
         _m_minLevelEdit.SetWindowText(text);
     }
@@ -276,7 +276,7 @@ void TRandomGeneratorLevelDlg::OnKillFocusMaxLevelEdit()
     sscanf(text, "%d", &maxLevel);
     maxLevel--;
     if (maxLevel < minLevel || maxLevel >= TAbstractRandomlyLeveledGenerator::s_kNumLevels) {
-        maxLevel = clamp(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
+        maxLevel = ::clamp(minLevel, maxLevel, TAbstractRandomlyLeveledGenerator::s_kNumLevels - 1);
         text.Format("%d", maxLevel + 1);
         _m_maxLevelEdit.SetWindowText(text);
     }

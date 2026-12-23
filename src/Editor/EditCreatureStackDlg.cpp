@@ -115,7 +115,7 @@ void TEditCreatureStackDlg::OnOK()
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    quantity = clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
+    quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
     _m_stack = TCreatureStack(creature, quantity);
 }
 
@@ -128,7 +128,7 @@ void TEditCreatureStackDlg::OnKillFocusQuantityEdit()
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity <= 0 || quantity > TCreatureStack::s_kMaxQuantity) {
-        quantity = clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
+        quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }

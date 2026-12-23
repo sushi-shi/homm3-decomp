@@ -1,4 +1,5 @@
-// clamp(lo, value, hi), the editor's range clamp.
+// clamp(lo, value, hi), the editor's range clamp. Call it as ::clamp. C++17's
+// std::clamp takes the value first, and the editors use namespace std.
 #ifndef HOMM3_EDITOR_CLAMP_H
 #define HOMM3_EDITOR_CLAMP_H
 

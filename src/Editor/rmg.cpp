@@ -741,11 +741,13 @@ void type_map_square::clear()
 // Retail bug: the search result is tested as a pointer, not against end().
 // When the cell does not hold the object, find returns end(), which is not
 // null, and erase(end()) shifts the elements from one past the end until it
-// meets the end again, writing through memory beyond the vector.
+// meets the end again, writing through memory beyond the vector. The
+// pointer is null only while the vector has never had storage. The test
+// below says the same and also works where an iterator is not a pointer.
 void type_map_square::remove(type_object* object)
 {
     std::vector<type_object*>::iterator entry = std::find(m_objects.begin(), m_objects.end(), object);
-    if (entry)
+    if (m_objects.capacity() != 0)
     {
         m_objects.erase(entry);
         if (!m_objects.size()) {
@@ -10229,7 +10231,7 @@ void type_random_map_generator::remove_object(type_object* object)
     prototype = object->get_link()->m_prototype;
     position = object->get_location();
     found = std::find(m_objects.begin(), m_objects.end(), object);
-    if (found)
+    if (m_objects.capacity() != 0)
     {
         m_objects.erase(found);
         --m_objectCountByType[prototype->getType()];

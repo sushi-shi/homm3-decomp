@@ -59,6 +59,23 @@ public:
 
 bool operator==(const TScenarioStartingBonus& lhs, const TScenarioStartingBonus& rhs);
 
+// Owns one bonus in a vector; a copy owns a clone. A vector cannot hold
+// std::auto_ptr itself: copying one empties the source, and only the library
+// of Visual C++ 6.0 accepts that.
+class TStartingBonusPtr {
+public:
+    TStartingBonusPtr(std::auto_ptr<TScenarioStartingBonus> pBonus) : m_pBonus(pBonus) {}
+    TStartingBonusPtr(const TStartingBonusPtr& other);
+    TStartingBonusPtr& operator=(const TStartingBonusPtr& other);
+
+    TScenarioStartingBonus* get() const { return m_pBonus.get(); }
+    TScenarioStartingBonus& operator*() const { return *m_pBonus; }
+    TScenarioStartingBonus* operator->() const { return m_pBonus.get(); }
+
+private:
+    std::auto_ptr<TScenarioStartingBonus> m_pBonus;
+};
+
 // A bonus given to one hero: a hero of the map, the most powerful hero or
 // the hero generated at the main town.
 class TScenarioHeroBonus : public TScenarioStartingBonus {
@@ -419,11 +436,11 @@ bool operator==(const TScenarioStartingOptions& lhs, const TScenarioStartingOpti
 // The bonuses one player chooses from at the start of the scenario.
 class TScenarioOptionsBonus : public TScenarioStartingOptions {
 public:
-    TScenarioOptionsBonus(i32 player, const std::vector<std::auto_ptr<TScenarioStartingBonus> >& bonuses);
+    TScenarioOptionsBonus(i32 player, const std::vector<TStartingBonusPtr>& bonuses);
     TScenarioOptionsBonus(const TScenarioOptionsBonus& other);
 
     i32 getPlayer() const { return m_player; }
-    const std::vector<std::auto_ptr<TScenarioStartingBonus> >& getBonuses() const { return m_bonuses; }
+    const std::vector<TStartingBonusPtr>& getBonuses() const { return m_bonuses; }
     u32 getNumBonuses() const { return m_bonuses.size(); }
     void setPlayer(i32 player) { m_player = player; }
 
@@ -432,7 +449,7 @@ public:
     void removeBonus(i32 index);
 
     i32 m_player;
-    std::vector<std::auto_ptr<TScenarioStartingBonus> > m_bonuses;
+    std::vector<TStartingBonusPtr> m_bonuses;
 };
 
 bool operator==(const TScenarioOptionsBonus& lhs, const TScenarioOptionsBonus& rhs);
