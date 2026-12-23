@@ -67,7 +67,7 @@ checked(battle DrawFrame 100 PlayAnimation 100 Fly 50 "window: TCombatWindow" 50
 checked(panels battlefield 300 DrawFrame 300)
 checked(spells DrawFrame 200 PowEffect 20 "window: TSpellbookWindow" 1)
 checked(walk "adventure map" 200 "window: TViewWorldWindow" 1 "window: TPuzzleWindow" 1)
-checked(town town 30 "window: TTownScreenWindow" 30)
+checked(town town 30 "window: TTownScreenWindow" 30 "clip: TTavernWindow" 20)
 run(battles redraw-battles.replay "HOMM3_REDRAW_CHECK=${WORK}/battles/check"
     HOMM3_REDRAW_COMBATS=1-9)
 checked(battles DrawFrame 5000 PlayAnimation 1000 PowEffect 500)

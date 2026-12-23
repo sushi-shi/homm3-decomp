@@ -57,6 +57,14 @@
 +250 move 660 120
 +250 move 660 220
 +250 move 660 320
++500 click 593 238
++1500 move 305 380
++700 move 545 500
++700 move 400 100
++700 move 305 380
++500 shot 01-tavern
++0 key Escape
++800 move 400 200
 +500 click 100 300
 +1500 right-down 400 300
 +500 right-up 400 300

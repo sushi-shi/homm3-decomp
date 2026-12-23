@@ -406,8 +406,9 @@ void idle()
         return;
     heroWindow* window = gpWindowManager->GetTopWindow();
     // The menus stand on a clip that never ends. Between two of its
-    // pictures the screen holds the last one, with the buttons.
-    if (clip && window && !VideoNeedsUpdate()) {
+    // pictures the screen holds the last one, with the buttons. The first
+    // picture of a clip waits in memory for the second.
+    if (clip && clipShown && window && !VideoNeedsUpdate()) {
         g_shown = false;
         compare(("clip: " + className(*window)).c_str(), heroWindowManager::ScreenLimits,
                 playersScreen(), gamesBuffer(), true);
