@@ -22,8 +22,6 @@ namespace {
 // Pictures are written for this many faults of a run.
 const int kPictures = 40;
 
-bool g_drawing = false;
-
 const std::string& folder()
 {
     static const std::string path = [] {
@@ -109,11 +107,6 @@ void compare(const char* where, const SLimitData& area, const Bitmap16Bit& refer
 
 namespace redraw_check {
 
-bool drawingReference()
-{
-    return g_drawing;
-}
-
 void combatScreen(const char* where, army* flier, int x, int y)
 {
     if (folder().empty())
@@ -122,9 +115,7 @@ void combatScreen(const char* where, army* flier, int x, int y)
         || gpWindowManager->isWaitingForFadeIn)
         return;
     static Bitmap16Bit reference(SCREEN_WIDTH, SCREEN_HEIGHT);
-    g_drawing = true;
     gpCombatManager->DrawReference(&reference, flier, x, y);
-    g_drawing = false;
     compare(where, combatManager::CombatAreaLimits, reference);
 }
 

@@ -13,7 +13,6 @@
 
 #define HOMM3_CHECK_COMBAT_SCREEN(where)
 #define HOMM3_CHECK_COMBAT_FLIGHT(where, flier, x, y)
-#define HOMM3_DRAWING_REFERENCE false
 
 #else
 
@@ -24,16 +23,12 @@ namespace redraw_check {
 // The battlefield, with a stack in flight on top if there is one.
 void combatScreen(const char* where, army* flier = 0, int x = 0, int y = 0);
 
-// A reference picture is being drawn: it must not poll the sound.
-bool drawingReference();
-
 }
 
 #define HOMM3_CHECK_COMBAT_SCREEN(where) redraw_check::combatScreen(where)
 #define HOMM3_CHECK_COMBAT_FLIGHT(where, flier, x, y) \
     redraw_check::combatScreen(where, flier, x, y)
 
-#define HOMM3_DRAWING_REFERENCE redraw_check::drawingReference()
 
 #endif
 

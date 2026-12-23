@@ -7,6 +7,7 @@
 #include "global.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "drawfix.h"
 #include "prefs.h"
 #include "redrawcheck.h"
 #include "sample.h"
@@ -146,12 +147,26 @@ int army::Fly(int destIndex)
             * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
             / numFlapFrames);
 
+#if HOMM3_FIX_DRAWING
+        // The battlefield without this stack, under the whole flight.
+        Bitmap16Bit backdrop(SCREEN_WIDTH, SCREEN_HEIGHT);
+        gpCombatManager->ComposeScene(&backdrop);
+        // The neighbors' numbers may have moved: the first frame shows all
+        // of it.
+        gpCombatManager->Extent = combatManager::CombatAreaLimits;
+#endif
         for (iLoop = 0; iLoop < iTtlLoops; iLoop++) {
             for (currFrameIndex = 0; currFrameIndex < numFlapFrames;
                     currFrameIndex++) {
                 x += stepX / numFlapFrames;
                 y += stepY / numFlapFrames;
                 SLimitData TtlExtent = gpCombatManager->Extent;
+#if HOMM3_FIX_DRAWING
+                backdrop.Draw(TtlExtent.iMinX, TtlExtent.iMinY,
+                              TtlExtent.Width(), TtlExtent.Height(),
+                              gpWindowManager->screenBitmap,
+                              TtlExtent.iMinX, TtlExtent.iMinY, false);
+#else
                 gpCombatManager->SaveScreenPostGrid->Draw(
                            gpCombatManager->Extent.iMinX,
                            gpCombatManager->Extent.iMinY,
@@ -161,6 +176,7 @@ int army::Fly(int destIndex)
                            gpCombatManager->Extent.iMinX,
                            gpCombatManager->Extent.iMinY,
                            false);
+#endif
                 gpCombatManager->Extent = heroWindowManager::NullLimits;
                 gpCombatManager->SaveBiggestExtent = true;
                 DrawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
