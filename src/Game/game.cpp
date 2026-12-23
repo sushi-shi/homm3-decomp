@@ -48,6 +48,7 @@
 #include "remote.h"
 #include "netmsg.h"
 #include "resourcedisplay.h"
+#include "charset.h"
 #include "resourcemanager.h"
 #include "savegame.h"
 #include "soundmgr.h"
@@ -964,7 +965,7 @@ bool playerData::add_garrison_hero(town* our_town)
 // The final byte of cName is left untouched.
 void playerData::SetName(char* cNewName)
 {
-    strncpy(cName, cNewName, kMaxPlayerNameLength);
+    CharacterSet::copy(cName, cNewName, kMaxPlayerNameLength);
 }
 
 void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
@@ -1500,7 +1501,7 @@ char* playerData::GetName()
 {
     if ((!IsHuman() && stricmp(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
-        (IsHuman() && !stricmp(cName, language::Tr("Player")))) {
+        (IsHuman() && !stricmp(cName, language::Tr("player.default_name")))) {
         strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);
@@ -4046,20 +4047,20 @@ void game::RandomizeEvents()
                 case CREATURE_GENERATOR_2:
                     {
                         sprintf(gText,
-                                "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator.",
+                                language::Tr("map.error.generator_2"),
                                 x, y, z);
                         platform::showNotice(hwndApp, gText,
-                            "Invalid Generator", platform::noticePlain);
+                            language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
 
                 case CREATURE_GENERATOR_3:
                     {
                         sprintf(gText,
-                                "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator.",
+                                language::Tr("map.error.generator_3"),
                                 x, y, z);
                         platform::showNotice(hwndApp, gText,
-                            "Invalid Generator", platform::noticePlain);
+                            language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
 
@@ -4596,8 +4597,8 @@ bool game::load_map(TAbstractFile& mapFile)
             }
             if (!headerRecord->m_name.empty()) {
                 setupRecord->bCustomName = true;
-                strncpy(setupRecord->Name, headerRecord->m_name.c_str(),
-                        sizeof(setupRecord->Name));
+                CharacterSet::copy(setupRecord->Name, headerRecord->m_name.c_str(),
+                                   sizeof(setupRecord->Name) - 1);
                 setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
             }
         }

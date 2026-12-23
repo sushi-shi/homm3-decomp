@@ -16,6 +16,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "mousemgr.h"
+#include "charset.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -378,16 +379,16 @@ void highScoreManager::ResetHighScores()
 {
     memset(m_highScores, 0, sizeof(m_highScores));
     for (int i = 0; i < SCORE_ROWS; ++i) {
-        strncpy(m_highScores[SCORE_STANDARD][i].m_playerName, gHighScoreStandardDefault[i][0],
+        CharacterSet::copy(m_highScores[SCORE_STANDARD][i].m_playerName, gHighScoreStandardDefault[i][0],
                 sizeof(m_highScores[SCORE_STANDARD][i].m_playerName));
-        strncpy(m_highScores[SCORE_STANDARD][i].m_land, gHighScoreStandardDefault[i][1],
+        CharacterSet::copy(m_highScores[SCORE_STANDARD][i].m_land, gHighScoreStandardDefault[i][1],
                 sizeof(m_highScores[SCORE_STANDARD][i].m_land));
         m_highScores[SCORE_STANDARD][i].m_days = atoi(gHighScoreStandardDefault[i][2]);
         m_highScores[SCORE_STANDARD][i].m_score = atoi(gHighScoreStandardDefault[i][3]);
 
-        strncpy(m_highScores[SCORE_CAMPAIGN][i].m_playerName, gHighScoreCampaignDefault[i][0],
+        CharacterSet::copy(m_highScores[SCORE_CAMPAIGN][i].m_playerName, gHighScoreCampaignDefault[i][0],
                 sizeof(m_highScores[SCORE_CAMPAIGN][i].m_playerName));
-        strncpy(m_highScores[SCORE_CAMPAIGN][i].m_land, gHighScoreCampaignDefault[i][1],
+        CharacterSet::copy(m_highScores[SCORE_CAMPAIGN][i].m_land, gHighScoreCampaignDefault[i][1],
                 sizeof(m_highScores[SCORE_CAMPAIGN][i].m_land));
         m_highScores[SCORE_CAMPAIGN][i].m_days = atoi(gHighScoreCampaignDefault[i][2]);
         m_highScores[SCORE_CAMPAIGN][i].m_score = atoi(gHighScoreCampaignDefault[i][3]);

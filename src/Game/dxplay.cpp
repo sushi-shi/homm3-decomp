@@ -10,6 +10,7 @@
 #include "dxplay.h"
 
 #include "dxplay_com.h"
+#include "messages.h"
 #include <windowsx.h>
 #include "Platform/Folder.h"
 
@@ -453,179 +454,179 @@ bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* lpConnection, unsigne
 void CDPlay::GetErrorDesc(long error, char* sDesc)
 {
     const char* description =
-        "Unknown error?";
+        language::Tr("network.error.unknown_error");
 
     switch (error) {
     case DPERR_ALREADYINITIALIZED:
-        description = "Already initialized";
+        description = language::Tr("network.error.already_initialized");
         break;
     case DPERR_ACCESSDENIED:
-        description = "Access Denied";
+        description = language::Tr("network.error.access_denied");
         break;
     case DPERR_ACTIVEPLAYERS:
-        description = "Active Players";
+        description = language::Tr("network.error.active_players");
         break;
     case DPERR_BUFFERTOOSMALL:
-        description = "Buffer too small";
+        description = language::Tr("network.error.buffer_too_small");
         break;
     case DPERR_CANTADDPLAYER:
-        description = "Cant add player";
+        description = language::Tr("network.error.cant_add_player");
         break;
     case DPERR_CANTCREATEGROUP:
-        description = "Cant create group";
+        description = language::Tr("network.error.cant_create_group");
         break;
     case DPERR_CANTCREATEPLAYER:
-        description = "Cant create player";
+        description = language::Tr("network.error.cant_create_player");
         break;
     case DPERR_CANTCREATESESSION:
-        description = "Cant create session";
+        description = language::Tr("network.error.cant_create_session");
         break;
     case DPERR_CAPSNOTAVAILABLEYET:
-        description = "Caps not available yet";
+        description = language::Tr("network.error.caps_not_available_yet");
         break;
     case DPERR_EXCEPTION:
-        description = "Exception";
+        description = language::Tr("network.error.exception");
         break;
     case DPERR_GENERIC:
-        description = "Generic";
+        description = language::Tr("network.error.generic");
         break;
     case DPERR_INVALIDFLAGS:
-        description = "Invalid flags";
+        description = language::Tr("network.error.invalid_flags");
         break;
     case DPERR_INVALIDOBJECT:
-        description = "Invalid object";
+        description = language::Tr("network.error.invalid_object");
         break;
     case DPERR_INVALIDPARAM:
-        description = "Invalid parameter(s)";
+        description = language::Tr("network.error.invalid_parameter_s");
         break;
     case DPERR_INVALIDPLAYER:
-        description = "Invalid player";
+        description = language::Tr("network.error.invalid_player");
         break;
     case DPERR_INVALIDGROUP:
-        description = "Invalid group";
+        description = language::Tr("network.error.invalid_group");
         break;
     case DPERR_NOCAPS:
-        description = "No caps";
+        description = language::Tr("network.error.no_caps");
         break;
     case DPERR_NOCONNECTION:
-        description = "No connection";
+        description = language::Tr("network.error.no_connection");
         break;
     case DPERR_NOMEMORY:
-        description = "Out of memory";
+        description = language::Tr("network.error.out_of_memory");
         break;
     case DPERR_NOMESSAGES:
-        description = "No messages";
+        description = language::Tr("network.error.no_messages");
         break;
     case DPERR_NONAMESERVERFOUND:
-        description = "No name server found";
+        description = language::Tr("network.error.no_name_server_found");
         break;
     case DPERR_NOPLAYERS:
-        description = "No players";
+        description = language::Tr("network.error.no_players");
         break;
     case DPERR_NOSESSIONS:
-        description = "No sessions";
+        description = language::Tr("network.error.no_sessions");
         break;
     case DPERR_PENDING:
-        description = "Pending";
+        description = language::Tr("network.error.pending");
         break;
     case DPERR_SENDTOOBIG:
-        description = "Send to big";
+        description = language::Tr("network.error.send_to_big");
         break;
     case DPERR_TIMEOUT:
-        description = "Timeout";
+        description = language::Tr("network.error.timeout");
         break;
     case DPERR_UNAVAILABLE:
-        description = "Unavailable";
+        description = language::Tr("network.error.unavailable");
         break;
     case DPERR_UNSUPPORTED:
-        description = "Unsupported";
+        description = language::Tr("network.error.unsupported");
         break;
     case DPERR_BUSY:
-        description = "Busy";
+        description = language::Tr("network.error.busy");
         break;
     case DPERR_USERCANCEL:
-        description = "User cancel";
+        description = language::Tr("network.error.user_cancel");
         break;
     case DPERR_NOINTERFACE:
-        description = "No interface";
+        description = language::Tr("network.error.no_interface");
         break;
     case DPERR_CANNOTCREATESERVER:
-        description = "Cannot create server";
+        description = language::Tr("network.error.cannot_create_server");
         break;
     case DPERR_PLAYERLOST:
-        description = "Player lost";
+        description = language::Tr("network.error.player_lost");
         break;
     case DPERR_SESSIONLOST:
-        description = "Session lost";
+        description = language::Tr("network.error.session_lost");
         break;
     case DPERR_UNINITIALIZED:
-        description = "Uninitialized";
+        description = language::Tr("network.error.uninitialized");
         break;
     case DPERR_NONEWPLAYERS:
-        description = "No new players";
+        description = language::Tr("network.error.no_new_players");
         break;
     case DPERR_INVALIDPASSWORD:
-        description = "Invalid password";
+        description = language::Tr("network.error.invalid_password");
         break;
     case DPERR_CONNECTING:
-        description = "Connecting";
+        description = language::Tr("network.error.connecting");
         break;
     case DPERR_BUFFERTOOLARGE:
-        description = "Buffer too large";
+        description = language::Tr("network.error.buffer_too_large");
         break;
     case DPERR_CANTCREATEPROCESS:
-        description = "Cant create process";
+        description = language::Tr("network.error.cant_create_process");
         break;
     case DPERR_APPNOTSTARTED:
-        description = "App not started";
+        description = language::Tr("network.error.app_not_started");
         break;
     case DPERR_INVALIDINTERFACE:
-        description = "Invalid interface";
+        description = language::Tr("network.error.invalid_interface");
         break;
     case DPERR_NOSERVICEPROVIDER:
-        description = "No service provider";
+        description = language::Tr("network.error.no_service_provider");
         break;
     case DPERR_UNKNOWNAPPLICATION:
-        description = "Unknown application";
+        description = language::Tr("network.error.unknown_application");
         break;
     case DPERR_NOTLOBBIED:
-        description = "Not lobbied";
+        description = language::Tr("network.error.not_lobbied");
         break;
     case DPERR_SERVICEPROVIDERLOADED:
-        description = "Service provider loaded";
+        description = language::Tr("network.error.service_provider_loaded");
         break;
     case DPERR_ALREADYREGISTERED:
-        description = "Already registered";
+        description = language::Tr("network.error.already_registered");
         break;
     case DPERR_NOTREGISTERED:
-        description = "Not registered";
+        description = language::Tr("network.error.not_registered");
         break;
     case DPERR_AUTHENTICATIONFAILED:
-        description = "Authentication failed";
+        description = language::Tr("network.error.authentication_failed");
         break;
     case DPERR_CANTLOADSSPI:
-        description = "Cant load sspi";
+        description = language::Tr("network.error.cant_load_sspi");
         break;
     case DPERR_ENCRYPTIONFAILED:
-        description = "Encryption failed";
+        description = language::Tr("network.error.encryption_failed");
         break;
     case DPERR_SIGNFAILED:
-        description = "Sign failed";
+        description = language::Tr("network.error.sign_failed");
         break;
     case DPERR_CANTLOADSECURITYPACKAGE:
-        description = "Cant load security package";
+        description = language::Tr("network.error.cant_load_security_package");
         break;
     case DPERR_ENCRYPTIONNOTSUPPORTED:
-        description = "Encryption not supported";
+        description = language::Tr("network.error.encryption_not_supported");
         break;
     case DPERR_CANTLOADCAPI:
-        description = "Cant load capi";
+        description = language::Tr("network.error.cant_load_capi");
         break;
     case DPERR_NOTLOGGEDIN:
-        description = "Not logged in";
+        description = language::Tr("network.error.not_logged_in");
         break;
     case DPERR_LOGONDENIED:
-        description = "Logon denied";
+        description = language::Tr("network.error.logon_denied");
         break;
     }
 

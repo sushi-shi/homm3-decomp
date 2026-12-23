@@ -42,6 +42,7 @@
 #include "quickherowindow.h"
 #include "remote.h"
 #include "netmsg.h"
+#include "charset.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
@@ -50,6 +51,7 @@
 #include "town.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "messages.h"
 
 type_artifact holding_artifact;
 int stables_bonus;
@@ -975,7 +977,7 @@ void hero::initialize(THeroID index)
     playerOwner = NO_PLAYER;
     facing = MAP_DIRECTION_EAST;
 
-    strncpy(name, akHeroTraits[index].m_name, sizeof(name));
+    CharacterSet::copy(name, akHeroTraits[index].m_name, sizeof(name) - 1);
     name[sizeof(name) - 1] = 0;
     hero_class = akHeroTraits[index].m_class;
     numSSs = 0;
@@ -1058,7 +1060,7 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     if (setup->bCustomName) {
-        strncpy(name, setup->Name, sizeof(name));
+        CharacterSet::copy(name, setup->Name, sizeof(name) - 1);
         name[sizeof(name) - 1] = 0;
     }
     if (setup->bCustomPortraitNumber)
@@ -3751,7 +3753,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
-    sprintf(gText,
+    language::FormatText(gText,
             (*GameText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             g_currentHero->Level, g_currentHero->get_class_name());
     msg.codeY = HERO_LEVEL_CLASS_ID;

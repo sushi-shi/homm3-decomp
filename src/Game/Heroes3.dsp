@@ -122,6 +122,10 @@ SOURCE=..\ResourceManager\bitmap816.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\ResourceManager\charset.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\border.cpp
 # End Source File
 # Begin Source File
@@ -362,6 +366,10 @@ SOURCE=.\levelupwindow.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\lodfile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\ResourceManager\messages.cpp
 # End Source File
 # Begin Source File
 
@@ -779,6 +787,10 @@ SOURCE=..\..\include\ResourceManager\bitmap816.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\ResourceManager\charset.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\bitset_iterator.h
 # End Source File
 # Begin Source File
@@ -1088,6 +1100,10 @@ SOURCE=..\..\include\Editor\lineplacement.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\lodfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\messages.h
 # End Source File
 # Begin Source File
 

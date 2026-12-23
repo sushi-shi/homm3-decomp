@@ -32,6 +32,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/bitmap24.cpp
   bitmap8.cpp
   ../ResourceManager/bitmap816.cpp
+  ../ResourceManager/charset.cpp
   border.cpp
   bottomviewsubwindow.cpp
   button.cpp
@@ -91,6 +92,7 @@ target_sources(Heroes3 PRIVATE
   levelupwindow.cpp
   ../Editor/rmg_support.cpp
   ../ResourceManager/lodfile.cpp
+  ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
   misc.cpp

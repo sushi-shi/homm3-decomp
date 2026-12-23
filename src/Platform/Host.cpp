@@ -5,6 +5,7 @@
 #include "Window.h"
 
 #include "Platform/Clock.h"
+#include "Platform/Report.h"
 #include "Platform/Time.h"
 
 #include <chrono>
@@ -428,6 +429,23 @@ void report(const char* kind, const char* format, ...)
     va_end(arguments);
     log("NOT SUPPORTED, %s: %s", kind, line);
 }
+
+}
+
+// include/Platform/Report.h, for the shared sources.
+void platform::reportProblem(const char* subject, const char* line)
+{
+    host::report(subject, "%s", line);
+}
+
+void platform::noteOnce(const char* subject, const char* line)
+{
+    static std::set<std::string> noted;
+    if (noted.insert(subject).second)
+        host::log("%s", line);
+}
+
+namespace platform::host {
 
 bool reported()
 {

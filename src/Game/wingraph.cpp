@@ -17,6 +17,7 @@
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "winmgr.h"
+#include "messages.h"
 #include "Platform/Clock.h"
 #include "Platform/Notice.h"
 #include "Platform/Sound.h"
@@ -982,7 +983,7 @@ static void DDSD(int iDDErr, const char* cFile, int iLine)
         strcpy(cTemp, "DDERR_DEVICEDOESNTOWNSURFACE");
         break;
     default:
-        strcpy(cTemp, "Error type unknown");
+        strcpy(cTemp, language::Tr("directdraw.error.unknown"));
         break;
     }
 #else
@@ -992,7 +993,7 @@ static void DDSD(int iDDErr, const char* cFile, int iLine)
 
     platform::beep();
     sprintf(gText,
-              "DirectDraw Error (%d):\n\n  '%s'\n\n  File: '%s'\n  Line: %d",
+              language::Tr("directdraw.error.message"),
               iDDErr & 0xffff,
               cTemp,
               cFile,

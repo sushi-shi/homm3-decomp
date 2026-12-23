@@ -26,6 +26,7 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "messages.h"
 #include "Platform/Clock.h"
 #include "Platform/Notice.h"
 #include "Platform/Settings.h"
@@ -67,7 +68,7 @@ void DPSD(int iDPErr, const char* cFile, int iLine)
     char cTemp[200];
     if (!pDPlay)
         strcpy(cTemp,
-               "Initialization failed!");
+               language::Tr("startup.error.failed"));
     else
         pDPlay->GetErrorDesc(pDPlay->GetLastError(), cTemp);
 
@@ -75,7 +76,7 @@ void DPSD(int iDPErr, const char* cFile, int iLine)
     platform::beep();
     platform::beep();
     sprintf(gText,
-            "DirectPlay Error:\n\n'%s'\n\n  File:'%s'\n Line# %d",
+            language::Tr("network.error.message"),
             cTemp, cFile, iLine);
     ShutDown(gText);
     __inside__ = false;
@@ -1400,19 +1401,19 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
             char emptyAddress[] = "";
             connection = pDPlay->CreateTCPIPConnection(
                 IpAddressOrPhoneNbr ? IpAddressOrPhoneNbr : emptyAddress,
-                "TCP/IP Connection", NULL);
+                language::Tr("network.connection.tcp_ip"), NULL);
             break;
         }
         case MP_IPX:
-            connection = pDPlay->CreateIPXConnection("IPX Connection", NULL);
+            connection = pDPlay->CreateIPXConnection(language::Tr("network.connection.ipx"), NULL);
             break;
         case MP_MODEM:
             connection = pDPlay->CreateModemConnection(
-                "Modem Connection", IpAddressOrPhoneNbr, NULL);
+                language::Tr("network.connection.modem"), IpAddressOrPhoneNbr, NULL);
             break;
         case MP_SERIAL:
             connection = pDPlay->CreateSerialConnection(
-                "Serial Connection",
+                language::Tr("network.connection.serial"),
                 comportInfo);
             break;
         case MP_SINGLE:

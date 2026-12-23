@@ -18,8 +18,6 @@ namespace {
 
 const int kRate = 44100;
 const int kChannels = 2;
-// A device gets at most this much of a mix that has fallen behind.
-const std::uint64_t kDeviceLag = kRate / 5;
 
 struct Voice {
     SoundPointer sound;
@@ -42,6 +40,31 @@ std::uint64_t g_rendered = 0;
 std::map<VoiceId, Voice> g_voices;
 VoiceId g_next = 1;
 
+// What the device plays. The game reckons a voice's progress from its own
+// clock (g_voices); the device mixes here when it needs samples, in SDL's
+// audio thread. A voice is so heard in the next block the device asks for,
+// and goes on while the game is busy. Guarded by the stream's lock, which
+// SDL holds while it calls mixForDevice.
+struct Playing {
+    SoundPointer sound;
+    int loops = 1;
+    float volume = 1;
+    std::size_t start = 0;
+    std::uint64_t played = 0;  // output frames
+    bool paused = false;
+};
+
+std::map<VoiceId, Playing> g_playing;
+bool g_deviceFailed = false;
+
+class DeviceLock {
+public:
+    DeviceLock() { if (g_device) SDL_LockAudioStream(g_device); }
+    ~DeviceLock() { if (g_device) SDL_UnlockAudioStream(g_device); }
+    DeviceLock(const DeviceLock&) = delete;
+    DeviceLock& operator=(const DeviceLock&) = delete;
+};
+
 std::uint64_t now()
 {
     return static_cast<std::uint64_t>(host::ticks() - g_openedAt) * kRate / 1000;
@@ -62,6 +85,49 @@ bool frameAt(const Voice& voice, std::uint64_t at, std::uint64_t& frame)
         return false;
     frame = total % length;
     return true;
+}
+
+// Adds one frame of a sound to a mix.
+void addFrame(const Sound& sound, std::uint64_t frame, float volume, float& left, float& right)
+{
+    const std::int16_t* samples = &sound.samples[frame * sound.channels];
+    left += samples[0] * volume;
+    right += (sound.channels > 1 ? samples[1] : samples[0]) * volume;
+}
+
+std::int16_t clipped(float sample)
+{
+    return static_cast<std::int16_t>(std::clamp(sample, -32768.0f, 32767.0f));
+}
+
+void SDLCALL mixForDevice(void*, SDL_AudioStream* stream, int wanted, int)
+{
+    std::size_t frames = static_cast<std::size_t>(wanted) / (kChannels * 2);
+    if (frames == 0)
+        return;
+    std::vector<float> sum(frames * kChannels);
+    for (auto it = g_playing.begin(); it != g_playing.end();) {
+        Playing& playing = it->second;
+        const Sound& sound = *playing.sound;
+        std::uint64_t length = sound.frames();
+        bool ended = length == 0;
+        for (std::size_t i = 0; i < frames && !playing.paused && !ended; ++i) {
+            std::uint64_t at = playing.start + playing.played * sound.rate / kRate;
+            ended = playing.loops > 0 && at >= length * static_cast<std::uint64_t>(playing.loops);
+            if (!ended) {
+                addFrame(sound, at % length, playing.volume, sum[2 * i], sum[2 * i + 1]);
+                ++playing.played;
+            }
+        }
+        if (ended)
+            it = g_playing.erase(it);
+        else
+            ++it;
+    }
+    std::vector<std::int16_t> mix(sum.size());
+    std::transform(sum.begin(), sum.end(), mix.begin(), clipped);
+    if (!SDL_PutAudioStreamData(stream, mix.data(), static_cast<int>(mix.size() * 2)))
+        g_deviceFailed = true;
 }
 
 void writeWaveHeader()
@@ -115,9 +181,13 @@ bool open()
             host::log("no sound: %s", SDL_GetError());
             return false;
         }
+#ifndef __EMSCRIPTEN__
+        // About 12 ms a block: a sound starts with what is seen.
+        SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "512");
+#endif
         SDL_AudioSpec spec = { SDL_AUDIO_S16, kChannels, kRate };
-        g_device = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr,
-                                             nullptr);
+        g_device = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec,
+                                             mixForDevice, nullptr);
         if (!g_device) {
             host::log("no sound: %s", SDL_GetError());
             return false;
@@ -141,6 +211,7 @@ void close()
     g_device = nullptr;
     g_file = nullptr;
     g_voices.clear();
+    g_playing.clear();
     g_open = false;
 }
 
@@ -159,6 +230,15 @@ VoiceId play(SoundPointer sound, int loops, float volume, std::size_t start)
     voice.begun = now();
     VoiceId id = g_next++;
     g_voices[id] = voice;
+    if (g_device) {
+        Playing playing;
+        playing.sound = voice.sound;
+        playing.loops = loops;
+        playing.volume = volume;
+        playing.start = start;
+        DeviceLock lock;
+        g_playing[id] = playing;
+    }
     return id;
 }
 
@@ -166,6 +246,8 @@ void stop(VoiceId id)
 {
     service();
     g_voices.erase(id);
+    DeviceLock lock;
+    g_playing.erase(id);
 }
 
 void pause(VoiceId id, bool paused)
@@ -181,6 +263,10 @@ void pause(VoiceId id, bool paused)
     else
         voice.pausedFrames += at - voice.pausedAt;
     voice.paused = paused;
+    DeviceLock lock;
+    auto playing = g_playing.find(id);
+    if (playing != g_playing.end())
+        playing->second.paused = paused;
 }
 
 void setVolume(VoiceId id, float volume)
@@ -190,6 +276,10 @@ void setVolume(VoiceId id, float volume)
         return;
     service();
     found->second.volume = volume;
+    DeviceLock lock;
+    auto playing = g_playing.find(id);
+    if (playing != g_playing.end())
+        playing->second.volume = volume;
 }
 
 bool active(VoiceId id)
@@ -219,33 +309,32 @@ void service()
     if (!g_open)
         return;
     std::uint64_t target = now();
-    if (g_device && target > g_rendered + kDeviceLag)
-        g_rendered = target - kDeviceLag;
+    if (g_device) {
+        bool failed;
+        {
+            DeviceLock lock;
+            failed = g_deviceFailed;
+            g_deviceFailed = false;
+        }
+        if (failed)
+            host::report("sound output", "the device took no samples");
+    }
     if (target <= g_rendered)
         return;
-    std::vector<std::int16_t> mix(static_cast<std::size_t>(target - g_rendered) * kChannels);
-    std::vector<float> sum(kChannels);
-    for (std::uint64_t at = g_rendered; at < target; ++at) {
-        sum[0] = sum[1] = 0;
-        for (const auto& item : g_voices) {
-            const Voice& voice = item.second;
-            std::uint64_t frame;
-            if (voice.paused || !frameAt(voice, at, frame))
-                continue;
-            const Sound& sound = *voice.sound;
-            const std::int16_t* samples = &sound.samples[frame * sound.channels];
-            float left = samples[0];
-            float right = sound.channels > 1 ? samples[1] : left;
-            sum[0] += left * voice.volume;
-            sum[1] += right * voice.volume;
-        }
-        std::size_t out = static_cast<std::size_t>(at - g_rendered) * kChannels;
-        for (int channel = 0; channel < kChannels; ++channel)
-            mix[out + channel] = static_cast<std::int16_t>(std::clamp(sum[channel], -32768.0f, 32767.0f));
-    }
-    if (g_device && !SDL_PutAudioStreamData(g_device, mix.data(), static_cast<int>(mix.size() * 2)))
-        host::report("sound output", "%s", SDL_GetError());
     if (g_file) {
+        std::vector<std::int16_t> mix;
+        mix.reserve(static_cast<std::size_t>(target - g_rendered) * kChannels);
+        for (std::uint64_t at = g_rendered; at < target; ++at) {
+            float left = 0;
+            float right = 0;
+            for (const auto& item : g_voices) {
+                std::uint64_t frame;
+                if (!item.second.paused && frameAt(item.second, at, frame))
+                    addFrame(*item.second.sound, frame, item.second.volume, left, right);
+            }
+            mix.push_back(clipped(left));
+            mix.push_back(clipped(right));
+        }
         std::fwrite(mix.data(), 2, mix.size(), g_file);
         g_dataBytes += static_cast<std::uint32_t>(mix.size() * 2);
         writeWaveHeader();

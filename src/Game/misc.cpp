@@ -251,7 +251,7 @@ void SetGameDefaults()
     gConfig.wc.winY = 10;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
-    strcpy(gConfig.cNetName, language::Tr("Player"));
+    strcpy(gConfig.cNetName, language::Tr("player.default_name"));
     GenerateUniqueSystemID();
     gConfig.bFirstInstall = 0;
 
@@ -615,7 +615,7 @@ std::string format_string(const char* format, ...)
     static char buffer[512];
     va_list marker;
     va_start(marker, format);
-    vsprintf(buffer, format, marker);
+    language::FormatTextList(buffer, format, marker);
     va_end(marker);
     return std::string(buffer);
 }

@@ -13,6 +13,7 @@
 #include "terrain.h"
 #include "textntry.h"
 #include "winmgr.h"
+#include "charset.h"
 #include "language.h"
 #include "Platform/Keyboard.h"
 
@@ -248,6 +249,12 @@ void inputManager::AsciiConvert(message& msg)
         msg.codeX = static_cast<unsigned char>(typed[0]);
         return;
     }
+    // Text entry takes both bytes with GetWideCharacter.
+    if (count == 2) {
+        msg.codeX = static_cast<unsigned char>(typed[0]);
+        msg.extra = msg.codeX << 8 | static_cast<unsigned char>(typed[1]);
+        return;
+    }
 #endif
     // A language pack brings its release's keyboard (docs/localization.md).
     if (language::TypedKey(msg.codeX, msg.qualifier))
@@ -283,6 +290,20 @@ void inputManager::AsciiConvert(message& msg)
         case '/': msg.codeX = '?'; break;
         }
     }
+}
+
+// The two bytes of the character that AsciiConvert left in the message, if
+// the player typed a double-byte one. Windows' key messages carry none.
+bool inputManager::GetWideCharacter(const message& msg, char* bytes) const
+{
+#ifndef _WIN32
+    if (CharacterSet::selected() && CharacterSet::isWide(msg.extra)) {
+        bytes[0] = static_cast<char>(msg.extra >> 8);
+        bytes[1] = static_cast<char>(msg.extra);
+        return true;
+    }
+#endif
+    return false;
 }
 
 // The slots are fixed PC scan codes.

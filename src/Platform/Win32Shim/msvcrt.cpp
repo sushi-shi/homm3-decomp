@@ -60,9 +60,10 @@ char* _fullpath(char* buffer, const char* path, size_t size)
             text = folder.substr(2) + "/" + text;
         }
     }
-    for (char& value : text) {
-        if (value == '\\')
-            value = '/';
+    // Not the second byte of a double-byte character (Posix/File.cpp).
+    for (std::string::size_type i = 0; i < text.size(); ++i) {
+        if (text[i] == '\\' && (i == 0 || static_cast<unsigned char>(text[i - 1]) <= 0x80))
+            text[i] = '/';
     }
 
     const bool trailing = text.back() == '/';

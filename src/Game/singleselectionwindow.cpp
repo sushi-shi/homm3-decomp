@@ -3605,10 +3605,10 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
 
     memcpy(pHeader->m_heroAvailability, gpGame->heroAllocInfo,
            sizeof(pHeader->m_heroAvailability));
-    strncpy(pHeader->m_title, pHeader->m_header.Name.c_str(),
-            sizeof(pHeader->m_title) - 1);
-    strncpy(pHeader->m_description, pHeader->m_header.Description.c_str(),
-            sizeof(pHeader->m_description) - 1);
+    CharacterSet::copy(pHeader->m_title, pHeader->m_header.Name.c_str(),
+                       sizeof(pHeader->m_title) - 1);
+    CharacterSet::copy(pHeader->m_description, pHeader->m_header.Description.c_str(),
+                       sizeof(pHeader->m_description) - 1);
 
     if (dir[0])
         platform::changeFolder(dir);

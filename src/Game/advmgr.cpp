@@ -63,6 +63,7 @@
 #include "window.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "messages.h"
 #include "Platform/Clock.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
@@ -6403,7 +6404,7 @@ void advManager::TownQuickView(int townId, int x, int y,
                 "%i %s", enemy_player.resources[i], gResourceNames[i]);
         }
 
-        msg += "\n\nIncome:\n";
+        msg += language::Tr("town.view.income");
         first = true;
         gpGame->calculate_production();
         for (i = 0; i < NUM_RESOURCES; i++) {

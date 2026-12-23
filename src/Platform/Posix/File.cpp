@@ -126,10 +126,22 @@ void append(std::vector<std::string>& out, const std::vector<std::string>& compo
     }
 }
 
-Parsed parse(const char* gamePath)
+// The game's own folders are ASCII. A backslash right after a byte above
+// 0x80 is therefore the second byte of a double-byte character in a saved
+// game's or a map's name, as in Big5's A5 5C, whatever the language is now.
+std::string withSlashes(const char* gamePath)
 {
     std::string path(gamePath);
-    std::replace(path.begin(), path.end(), '\\', '/');
+    for (std::string::size_type i = 0; i < path.size(); ++i) {
+        if (path[i] == '\\' && (i == 0 || static_cast<unsigned char>(path[i - 1]) <= 0x80))
+            path[i] = '/';
+    }
+    return path;
+}
+
+Parsed parse(const char* gamePath)
+{
+    std::string path = withSlashes(gamePath);
     Parsed parsed;
     parsed.trailing = !path.empty() && path.back() == '/';
     if (!path.empty() && path[0] == '/') {

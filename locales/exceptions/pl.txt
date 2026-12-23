@@ -1,0 +1,33 @@
+# Polish (CD Projekt, 2004): what stays in English, and why. See common.txt for the form of
+# a line and for what every language leaves in English.
+
+# Names, which the release keeps.
+hotraits\.txt:\d+:0	same	names of heroes
+townname\.txt:\d+:0	same	names of towns
+seerhut\.txt:([5-9]\d):0	same	names of seers
+camphigh\.txt:\d+:1	same	names of heroes in the table of high scores
+camptext\.txt:\d+	same	names of lands and of parts of the campaign maps
+
+# Words that are the same in Polish.
+arraytxt\.txt:(198|208|222)	same	Legion, CPU and Inferno are the Polish words too
+bldgneut\.txt:7:0	same	Fort is the Polish word too
+tcommand\.txt:28	same	Fort is the Polish word too
+crtraits\.txt:(19|36|46|55|56|59|73|95|104|105|121|133|174|176):0	same	creatures with the same name in Polish
+genrltxt\.txt:(54|385|616)	same	a mark of the system's messages; Morale and Teleporter are the Polish words too
+hctraits\.txt:5:0	same	Druid is the Polish word too
+help\.txt:(269|442|558|560):0	same	Modem, Morale and OK are the Polish words too; a check box is named for the reader of the table
+herospec\.txt:59:0	same	Inferno, the name of the spell
+objnames\.txt:57	same	Obelisk is the Polish word too
+sptraits\.txt:(30|67):[01]	same	Inferno and Berserk, the names of the spells
+
+# Messages of the program, which the release left in English.
+combat\.(creature\.ready_to_cast\.(one|many)|luck\.always)	same	left in English
+kingdom\.(golems|elementals)	same	left in English
+ending\..*	same	left in English
+quest\.place\.underground	same	left in English
+town\.view\.income	same	seen only with the cheat that shows all towns; left in English
+network\..*	same	left in English; the port has no network play
+random_map\..*	same	left in English
+resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
+directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
+map\.error\..*	same	a damaged map, named for its author; the release has it in English

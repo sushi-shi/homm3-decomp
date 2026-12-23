@@ -4,9 +4,11 @@
 // A voice's progress is reckoned from the game's clock, not from what
 // the host has played, so that the game, which waits for its sounds to
 // end, does the same thing whether or not anyone listens, and a replay
-// stays the same run. The mix is rendered up to the clock whenever the
-// game services its sound or pumps messages, and goes to the host's
-// audio device, or with HOMM3_AUDIO_RENDER to a WAV file.
+// stays the same run. The host's audio device mixes the voices on its
+// own, block by block, so that a sound is heard at once and goes on while
+// the game is busy. With HOMM3_AUDIO_RENDER the mix goes to a WAV file
+// instead, rendered up to the game's clock whenever the game services its
+// sound or pumps messages.
 #ifndef HOMM3_PLATFORM_AUDIO_H
 #define HOMM3_PLATFORM_AUDIO_H
 
@@ -45,7 +47,7 @@ bool paused(VoiceId voice);
 // The frame the voice is at within its sound.
 std::size_t position(VoiceId voice);
 
-// Renders the mix up to the game's clock.
+// Brings the voices, and a rendered file, up to the game's clock.
 void service();
 
 // A RIFF WAVE file in memory: PCM, 8 or 16 bits, or IMA ADPCM, which

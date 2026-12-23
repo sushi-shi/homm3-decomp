@@ -21,6 +21,7 @@
 #include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "messages.h"
 #include "Platform/Clock.h"
 #include "Platform/Notice.h"
 #include "Platform/Random.h"
@@ -54,8 +55,8 @@ int AppMain(platform::ProgramHandle program, const char* commandLine)
     bool alreadyRunning;
     gEventHandle = platform::claimInstance("Heroes III", &alreadyRunning);
     if (gEventHandle == NULL || alreadyRunning) {
-        strcpy(gText, "Heroes of Might and Magic III is already running.");
-        platform::showNotice(NULL, gText, "Startup error", platform::noticeError);
+        strcpy(gText, language::Tr("startup.already_running"));
+        platform::showNotice(NULL, gText, language::Tr("startup.error.title"), platform::noticeError);
         return 0;
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
@@ -294,7 +295,7 @@ long AppCommand(platform::WindowHandle hwnd, unsigned, unsigned wParam, long)
         case KBWIN_MENU_FULLSCREEN:
             if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
                 NormalDialog(
-                    "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game.",
+                    language::Tr("video.needs_65536_colors"),
                     NORMAL_DIALOG_DEFAULT);
             break;
         default:

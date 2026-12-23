@@ -282,6 +282,10 @@ SOURCE=..\..\include\ResourceManager\bitmap816.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\ResourceManager\charset.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\CampaignEditor\BitsetIterator.h
 # End Source File
 # Begin Source File
