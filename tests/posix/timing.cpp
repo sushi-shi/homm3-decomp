@@ -76,8 +76,12 @@ std::vector<unsigned char> wave()
     return file;
 }
 
+int g_moves = 0;
+
 long answer(platform::WindowHandle, unsigned message, unsigned, long)
 {
+    if (message == platform::messagePointerMove)
+        ++g_moves;
     if (message != platform::messageLeftDown && message != platform::messageLeftDoubleClick)
         return 0;
     const RECT all = { 0, 0, 64, 64 };
@@ -113,6 +117,26 @@ void button(bool down)
     event.button.x = 32;
     event.button.y = 32;
     SDL_PushEvent(&event);
+}
+
+// A fast mouse moved while the game stood still. Windows gives the game one
+// message for all of it.
+bool movesAreOne()
+{
+    pump(20);
+    for (int i = 0; i < 1000; ++i) {
+        SDL_Event event;
+        SDL_zero(event);
+        event.type = SDL_EVENT_MOUSE_MOTION;
+        event.motion.windowID = g_window;
+        event.motion.x = static_cast<float>(100 + i % 200);
+        event.motion.y = 100;
+        SDL_PushEvent(&event);
+    }
+    g_moves = 0;
+    pump(50);
+    std::printf("1000 moves of the mouse came as %d\n", g_moves);
+    return g_moves == 1;
 }
 
 // The moments of the clicks, in the log's microseconds.
@@ -220,6 +244,7 @@ int main(int argc, char** argv)
     phases.push_back("on the way");
     phases.push_back("after a long run");
     clicks(20);
+    int failures = movesAreOne() ? 0 : 1;
     platform::host::shutdown();
 
     std::vector<Event> events;
@@ -234,7 +259,6 @@ int main(int argc, char** argv)
             event.name += " " + argument;
         events.push_back(event);
     }
-    int failures = 0;
     std::printf("%-30s %10s %10s %10s   (medians, ms)\n", "", "message", "picture", "sound");
     for (std::size_t phase = 0; phase < g_clicks.size(); ++phase) {
         std::vector<double> message;

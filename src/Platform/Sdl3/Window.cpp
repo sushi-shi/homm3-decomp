@@ -475,11 +475,16 @@ void hostInput(const ReplayAction& action)
 {
     if (g_replaying)
         return;
+    // Moves between two pumps are one, as Windows makes them: a mouse that
+    // reports a thousand times a second must not leave the game a queue of
+    // places to draw its pointer at.
     if (!g_recording) {
+        if (action.kind == ReplayAction::Kind::Move && !g_messages.empty()
+            && g_messages.back().id == messagePointerMove)
+            g_messages.pop_back();
         apply(action);
         return;
     }
-    // Moves between two pumps are one, as Windows makes them.
     if (action.kind == ReplayAction::Kind::Move && !g_pending.empty()
         && g_pending.back().kind == ReplayAction::Kind::Move) {
         g_pending.back() = action;
