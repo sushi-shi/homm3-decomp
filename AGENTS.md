@@ -121,7 +121,7 @@ ten minutes). The editors' stock links differ from retail in layout and stay
 as they are.
 
 Publish through a pull request against `decomp-complete-4.0` that states
-what was measured, then ripple it outward. Refresh README and the banked
+what was measured, then ripple it outward. Refresh `docs/scores.md` and the banked
 scores with `homm3 status update --write-readme` when a score or a figure in
 it changed. `homm3 land` is switched off; [docs/tooling/land.md](docs/tooling/land.md)
 describes it for the day several lanes publish at once again.
