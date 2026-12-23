@@ -51,6 +51,10 @@ POSIX build compiles use C++17.
   and `timeEndPeriod(1)`. The game's own clock, `GameTime::Get` in
   `kbwin.cpp`, its `CTimer` and the sound helpers' waits read and wait on
   it; on the port it is the host's clock, virtual under a replay.
+- [Settings.h](../include/Platform/Settings.h): the game's settings,
+  registry values on Windows and `registry.reg` in the player's folder
+  on the port, in REGEDIT4 text: `misc.cpp`'s preferences,
+  `language.cpp`'s language and `remote.cpp`'s DirectPlay registration.
 - [Thread.h](../include/Platform/Thread.h): the game's threads and what
   they share: `startThread` and `endThread` (the C runtime's
   `_beginthread` and `_endthread`) for the sound helpers nobody waits
@@ -571,7 +575,6 @@ read in both ports, and the other direct readers of `timeGetTime` and
 | Smacker and Bink | `smackmgr.cpp`, `binkmanager.cpp` | `rad.cpp` over the FFmpeg movies and the mixer |
 | Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
 | Files, folders, attributes | `winfile.cpp`, `game.cpp`, `misc.cpp`, `singleselectionwindow.cpp`, `customcampaign*.cpp` | `kernel32.cpp`, `io.cpp` over the game paths |
-| Registry | `misc.cpp`, `language.cpp` | `advapi32.cpp`: `registry.reg` in the player's folder |
 | The single-instance event and its handle | `kbwin.cpp`, `kb.cpp` | `kernel32.cpp`: a named event nobody else holds |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
@@ -587,9 +590,6 @@ Why these are still here, in the order they would move:
   surfaces the game blits to; `inputmgr.cpp` and the window behaviour
   are being changed for text entry and for playing in a window, so this
   piece waits for those to land rather than be merged twice.
-- The registry: `language.cpp`, new with the language switch, reads and
-  writes it too, and the two should move to one settings interface
-  together.
 - Files: `CreateFile`, `ReadFile`, `_findfirst`, `chdir` and the
   attribute calls of six files; `CloseHandle` stays with them, and with
   the single-instance event, which a settings or window piece takes.
@@ -605,6 +605,18 @@ them, as on Windows; the shim reads the host's standard headers before
 it defines them. `includes.h` adds templates for compilers other than
 VC6, which ranks every integer to `int` conversion above integer to
 `double` and so gives any two integers to its `int` overloads.
+
+## Failures and deliberate no-ops
+
+The interfaces of `include/Platform` drop nothing silently on the port. A
+call that fails either returns the failure to a caller that handles it (a
+file that does not exist, a setting not made yet), or writes a
+`[homm3]` line saying what failed and where, and mostly both. These do
+nothing, or answer with a fixed value, on purpose:
+
+| Call | On the port | Why |
+| --- | --- | --- |
+| `beginFineClock`, `endFineClock` | nothing | the host's clock is always as fine as the game needs |
 
 ## Shared-source edits
 

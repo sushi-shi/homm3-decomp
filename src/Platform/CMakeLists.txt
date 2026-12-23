@@ -39,6 +39,7 @@ add_library(Platform STATIC
   Posix/File.cpp
   Sdl3/Audio.cpp
   Sdl3/Window.cpp
+  Settings.cpp
   Thread.cpp)
 if(EMSCRIPTEN)
   target_sources(Platform PRIVATE Web/Data.cpp Web/Page.cpp)
@@ -52,7 +53,6 @@ homm3_posix_port(Platform)
 # that shared sources still use, over the platform layer. Each goes when
 # its callers move to an interface (docs/porting.md).
 add_library(Win32Shim STATIC
-  Win32Shim/advapi32.cpp
   Win32Shim/ddraw.cpp
   Win32Shim/dplay.cpp
   Win32Shim/io.cpp

@@ -85,8 +85,6 @@ typedef struct HFONT__* HFONT;
 typedef struct HPEN__* HPEN;
 typedef struct HRGN__* HRGN;
 typedef void* HGDIOBJ;
-typedef struct HKEY__* HKEY;
-typedef HKEY* PHKEY;
 typedef void* HGLOBAL;
 typedef void* HLOCAL;
 
@@ -665,28 +663,6 @@ int FrameRect(HDC dc, const RECT* rect, HBRUSH brush);
 HBRUSH CreateSolidBrush(COLORREF color);
 BOOL DeleteObject(HGDIOBJ object);
 
-// The registry.
-#define HKEY_CLASSES_ROOT ((HKEY)(ULONG_PTR)0x80000000)
-#define HKEY_CURRENT_USER ((HKEY)(ULONG_PTR)0x80000001)
-#define HKEY_LOCAL_MACHINE ((HKEY)(ULONG_PTR)0x80000002)
-#define KEY_QUERY_VALUE 0x0001
-#define KEY_SET_VALUE 0x0002
-#define KEY_READ 0x20019
-#define KEY_WRITE 0x20006
-#define KEY_ALL_ACCESS 0xF003F
-#define REG_NONE 0
-#define REG_SZ 1
-#define REG_BINARY 3
-#define REG_DWORD 4
-typedef DWORD REGSAM;
-LONG RegOpenKeyExA(HKEY key, LPCSTR subKey, DWORD options, REGSAM access, PHKEY result);
-LONG RegCreateKeyA(HKEY key, LPCSTR subKey, PHKEY result);
-LONG RegCloseKey(HKEY key);
-LONG RegQueryValueExA(HKEY key, LPCSTR name, LPDWORD reserved, LPDWORD type, LPBYTE data,
-                      LPDWORD size);
-LONG RegSetValueExA(HKEY key, LPCSTR name, DWORD reserved, DWORD type, const BYTE* data,
-                    DWORD size);
-
 // The shell.
 HINSTANCE ShellExecuteA(HWND window, LPCSTR operation, LPCSTR file, LPCSTR parameters,
                         LPCSTR directory, int show);
@@ -728,10 +704,6 @@ HINSTANCE ShellExecuteA(HWND window, LPCSTR operation, LPCSTR file, LPCSTR param
 #define SetWindowText SetWindowTextA
 #define SetWindowLong SetWindowLongA
 #define GetWindowLong GetWindowLongA
-#define RegOpenKeyEx RegOpenKeyExA
-#define RegCreateKey RegCreateKeyA
-#define RegQueryValueEx RegQueryValueExA
-#define RegSetValueEx RegSetValueExA
 #define ShellExecute ShellExecuteA
 #define GetFileVersionInfoSize GetFileVersionInfoSizeA
 #define GetFileVersionInfo GetFileVersionInfoA

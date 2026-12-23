@@ -21,6 +21,7 @@
 
 #include "platform.h"
 #include "Platform/File.h"
+#include "Platform/Settings.h"
 
 #include "language.h"
 
@@ -237,32 +238,27 @@ void findPacks()
 std::string savedLanguage()
 {
     std::string result;
-    HKEY key;
-    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, kSettingsKey, 0, KEY_READ, &key)
-            != ERROR_SUCCESS)
+    platform::Settings key;
+    if (!platform::openSettingsToRead(kSettingsKey, &key))
         return result;
     char value[_MAX_PATH];
     DWORD size = sizeof(value) - 1;
-    DWORD type;
-    if (RegQueryValueExA(key, kSettingsValue, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(value)), &size) == ERROR_SUCCESS
-            && type == REG_SZ) {
+    if (platform::settingIsText(key, kSettingsValue)
+            && platform::readSetting(key, kSettingsValue, value, &size)) {
         value[size < sizeof(value) ? size : sizeof(value) - 1] = 0;
         result = value;
     }
-    RegCloseKey(key);
+    platform::closeSettings(key);
     return result;
 }
 
 void saveLanguage(const std::string& folder)
 {
-    HKEY key;
-    if (RegCreateKeyA(HKEY_LOCAL_MACHINE, kSettingsKey, &key) != ERROR_SUCCESS)
+    platform::Settings key;
+    if (!platform::createSettings(kSettingsKey, &key))
         return;
-    RegSetValueExA(key, kSettingsValue, 0, REG_SZ,
-        static_cast<const BYTE*>(static_cast<const void*>(folder.c_str())),
-        folder.size() + 1);
-    RegCloseKey(key);
+    platform::writeText(key, kSettingsValue, folder.c_str(), folder.size() + 1);
+    platform::closeSettings(key);
 }
 
 // Point every table that holds text at the selected language. Each traits
