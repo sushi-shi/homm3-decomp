@@ -233,50 +233,37 @@ std::string lowerCase(const char* name)
     return result;
 }
 
+// Loaded when a text first needs one: a font takes its colors from the
+// display, which is not there yet when the game starts in the saved language.
 font* smallerFont(const font& wanted)
 {
-    std::map<std::string, font*>::const_iterator found =
-        g_smallerFonts.find(lowerCase(wanted.get_Name()));
+    if (g_current == 0)
+        return NULL;
+    const TLanguagePack& pack = g_packs[g_current - 1];
+    std::string name = lowerCase(wanted.get_Name());
+    std::map<std::string, std::string>::const_iterator named = pack.smallerFonts.find(name);
+    if (named == pack.smallerFonts.end())
+        return NULL;
+    std::map<std::string, font*>::iterator found = g_smallerFonts.find(name);
+    if (found == g_smallerFonts.end()) {
+        font* smaller = ResourceManager::GetFont(named->second.c_str());
+        if (!smaller)
+            platform::reportProblem(named->second.c_str(),
+                                    (pack.folder + " lacks its font " + named->second).c_str());
+        found = g_smallerFonts.insert(std::make_pair(name, smaller)).first;
+    }
     // Only a lower one, so that asking on and on comes to an end.
-    return found == g_smallerFonts.end() || found->second->fs.height >= wanted.fs.height
-        ? NULL : found->second;
+    font* smaller = found->second;
+    return smaller && smaller->fs.height < wanted.fs.height ? smaller : NULL;
 }
 
 void releaseSmallerFonts()
 {
-    font::UseSmaller(NULL);
     std::map<std::string, font*>::iterator i = g_smallerFonts.begin();
     for (; i != g_smallerFonts.end(); ++i)
-        ResourceManager::Dispose(i->second);
+        if (i->second)
+            ResourceManager::Dispose(i->second);
     g_smallerFonts.clear();
-}
-
-void loadSmallerFonts(const TLanguagePack& pack)
-{
-    std::map<std::string, std::string>::const_iterator i = pack.smallerFonts.begin();
-    for (; i != pack.smallerFonts.end(); ++i) {
-        font* smaller = ResourceManager::GetFont(i->second.c_str());
-        if (smaller)
-            g_smallerFonts[i->first] = smaller;
-        else
-            platform::reportProblem(i->second.c_str(),
-                                    (pack.folder + " lacks its font " + i->second).c_str());
-    }
-    if (!g_smallerFonts.empty())
-        font::UseSmaller(smallerFont);
-}
-
-bool isDoubleByte(int codePage)
-{
-    return codePage == 932 || codePage == 936 || codePage == 949 || codePage == 950;
-}
-
-// The code pages of the known releases. Text of another one would be drawn
-// with the wrong letters.
-bool isKnownCodePage(int codePage)
-{
-    return codePage == 1250 || codePage == 1251 || codePage == 1252
-        || codePage == 936 || codePage == 950;
 }
 
 // Why this build cannot show the pack, or nothing.
@@ -470,8 +457,6 @@ bool selectPack(int index)
     // Before the archives change: the next one need not hold these fonts.
     releaseSmallerFonts();
     if (!ResourceManager::SelectLanguageArchive(index > 0 ? archive.c_str() : NULL)) {
-        if (g_current > 0)
-            loadSmallerFonts(g_packs[g_current - 1]);
         return false;
     }
     g_current = index;
@@ -484,7 +469,6 @@ bool selectPack(int index)
         readMessages(g_packs[index - 1]);
         SelectMessages(g_packs[index - 1].messages);
         font::Watch(watchText);
-        loadSmallerFonts(g_packs[index - 1]);
     } else {
         SelectMessages(NULL);
         font::Watch(NULL);
@@ -582,6 +566,7 @@ bool Select(int index)
 void ReadSettings()
 {
     findPacks();
+    font::UseSmaller(smallerFont);
     std::string saved = savedLanguage();
     if (saved.empty())
         return;
