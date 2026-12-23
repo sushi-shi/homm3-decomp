@@ -30,7 +30,7 @@ on the game exactly as before.
 | Score ledger | `config/match_baseline.tsv` | `config/match_baseline.<image>.tsv` |
 | Generated state | `build/{gen,objdiff,delink,pdb}` | `build/<image>/{gen,objdiff,delink,pdb}` |
 | Ninja graph | `build.ninja` | `build/<image>/build.ninja` |
-| README block | `match-score` | `<image>-match-score` |
+| Block in `docs/scores.md` | `match-score` | `<image>-match-score` |
 
 The toolchain, the Wine prefix, the staged executables under `build/orig/`
 and the Dreamcast and Mac evidence are shared. `homm3.core.images.path()`

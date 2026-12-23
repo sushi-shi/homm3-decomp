@@ -156,19 +156,22 @@
         '';
 
       # The game as the original build compiled and linked it, into
-      # build/exact/. Its SHA-256 is the original link's only with the game's
-      # own icon, so it needs your HEROES3.EXE.
+      # build/exact/, and that file with GOG's changes, which the build
+      # compares with your HEROES3.EXE. The icon comes from yours.
       exact = command "homm3-exact" ''
           if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
             echo "homm3-exact: needs your HEROES3.EXE, whose icon is part of the original image: nix run .#exact -- /path/to/HEROES3.EXE" >&2
             exit 2
           fi
+          exe=$(realpath "$1")
           cmake -S . -B build/exact -G Ninja -DHOMM3_REPRODUCIBLE=ON "''${toolchains[@]}" \
             -DHOMM3_MSVCRT="$HOMM3_MSVCRT" -DHOMM3_FAKETIME_LIB="$HOMM3_FAKETIME_LIB" \
-            -DHOMM3_GAME_EXE="$(realpath "$1")"
+            -DHOMM3_GAME_EXE="$exe"
           cmake --build build/exact --target Heroes3
           WINEPREFIX="$PWD/build/exact/vc6-wine/prefix" wineserver -k >/dev/null 2>&1 || true
-          sha256sum build/exact/src/Game/HEROES3.EXE
+          cd build/exact/src/Game
+          sha256sum HEROES3.EXE HEROES3-GOG.EXE
+          echo "HEROES3-GOG.EXE is identical to $exe"
         '';
     in {
       packages.${system} = {

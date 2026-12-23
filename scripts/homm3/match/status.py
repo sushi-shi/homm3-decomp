@@ -1407,7 +1407,24 @@ def _pending_function_records() -> dict:
 
 
 RM_START, RM_END = "<!-- match-score:start -->", "<!-- match-score:end -->"
-README_PATH = common.HOMM3_DIR / "README.md"
+
+
+def score_page(root: Path = common.HOMM3_DIR) -> Path:
+    """The page with the score blocks: docs/scores.md, or README.md on a
+    branch that keeps them there (Chinese SoD)."""
+    page = root / "docs/scores.md"
+    return page if page.is_file() else root / "README.md"
+
+
+def page_links(block: list[str], page: Path) -> list[str]:
+    """`block`, whose links are relative to the top folder, for `page`."""
+    if page.parent.name != "docs":
+        return block
+    return [line.replace("](docs/", "](").replace("](config/", "](../config/")
+            for line in block]
+
+
+README_PATH = score_page()
 
 
 def readme_markers(image: str | None = None) -> tuple[str, str]:
@@ -1802,6 +1819,7 @@ def write_readme(*, data_accounting: dict | None = None,
         rows = load_baseline()
     block = readme_block(rows, data_accounting=data_accounting,
                          previous_accountability=_previous_byte_accountability())
+    block = page_links(block, README_PATH)
     text = README_PATH.read_text()
     start, end = readme_markers()
     if start in text and end in text:
