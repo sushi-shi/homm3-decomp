@@ -119,6 +119,15 @@ void button(bool down)
     SDL_PushEvent(&event);
 }
 
+void windowEvent(SDL_EventType type)
+{
+    SDL_Event event;
+    SDL_zero(event);
+    event.type = type;
+    event.window.windowID = g_window;
+    SDL_PushEvent(&event);
+}
+
 // A fast mouse moved while the game stood still. Windows gives the game one
 // message for all of it.
 bool movesAreOne()
@@ -242,6 +251,13 @@ int main(int argc, char** argv)
     g_then = Then::Pump;
     clicks(60);
     phases.push_back("on the way");
+    windowEvent(SDL_EVENT_WINDOW_FOCUS_LOST);
+    windowEvent(SDL_EVENT_WINDOW_MINIMIZED);
+    pump(1500);
+    windowEvent(SDL_EVENT_WINDOW_RESTORED);
+    windowEvent(SDL_EVENT_WINDOW_FOCUS_GAINED);
+    phases.push_back("minimized and restored");
+    clicks(10);
     phases.push_back("after a long run");
     clicks(20);
     int failures = movesAreOne() ? 0 : 1;

@@ -5,7 +5,8 @@ original"). From the root of the tree:
     nix run .#feel -- schedule [scene ...]    the game time of every copy and sound
     nix run .#feel -- timing [--rounds 3]     a player's clicks in real time
     nix run .#feel -- stall [--minutes 30]    the same after forced stalls, for long
-    nix run .#feel                            all of it
+    nix run .#feel -- check                   the port's pictures alone (CTest)
+    nix run .#feel                            all of it but check
 
 The original game is a HEROES3.EXE of the English GOG Complete 4.0 named by
 HOMM3_ORIGINAL_EXE or --original; the installed game is HOMM3_DATA. Results
@@ -19,9 +20,7 @@ import pathlib
 import sys
 
 import games
-import pictures
-import schedule
-import timing
+from scene import Scene, check
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -38,6 +37,9 @@ def main():
     commands = parser.add_subparsers(dest="command")
     command = commands.add_parser("pictures", help="compare the scenes' pictures")
     command.add_argument("scenes", nargs="*", help="names in scenes/ or paths of replays")
+    command.add_argument("--save-reference", action="store_true",
+                         help="keep the hashes of the equal pictures in pictures.txt")
+    commands.add_parser("check", help="compare the port's pictures with pictures.txt")
     command = commands.add_parser("schedule", help="compare the time of every copy and sound")
     command.add_argument("scenes", nargs="*")
     command = commands.add_parser("timing", help="compare a player's clicks in real time")
@@ -58,6 +60,12 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     saves = pathlib.Path(options.saves or work / "saves")
     try:
+        if options.command == "check":
+            return 1 if check(games.Port(options.port, options.data, work), saves) else 0
+        # These need more than Python itself.
+        import pictures
+        import schedule
+        import timing
         original = games.Original(options.original, options.data, options.probe, work) \
             if beside else None
         port = games.Port(options.port, options.data, work)
@@ -66,10 +74,11 @@ def main():
                   for name in names] or sorted((HERE / "scenes").glob("*.replay"))
         bad = 0
         if beside and options.command in (None, "pictures"):
-            bad += pictures.run([pictures.Scene(path) for path in chosen], original, port, saves,
-                                work / "pictures")
+            bad += pictures.run([Scene(path) for path in chosen], original, port, saves,
+                                work / "pictures",
+                                save_reference=getattr(options, "save_reference", False))
         if beside and options.command in (None, "schedule"):
-            bad += schedule.run([pictures.Scene(path) for path in chosen], original, port, saves)
+            bad += schedule.run([Scene(path) for path in chosen], original, port, saves)
         if options.command in (None, "timing"):
             bad += timing.run(original, port, saves, getattr(options, "rounds", 3),
                               getattr(options, "save_reference", False))

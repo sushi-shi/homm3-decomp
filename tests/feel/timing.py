@@ -21,8 +21,8 @@ import random
 import statistics
 
 import games
-import pictures
 import player
+import scene
 
 HERE = pathlib.Path(__file__).resolve().parent
 REFERENCE = HERE / "reference.json"
@@ -204,7 +204,7 @@ def patience(minutes):
 
 
 def play(game, port, saves, script, name, settings=None, extra=None, stalls=()):
-    save = pictures.saved_game("START", port, saves)
+    save = scene.saved_game("START", port, saves)
     extra = dict(extra or {})
     if stalls:
         extra["HOMM3_FEEL_STALLS" if game.name == "port" else "FEEL_STALLS"] = \

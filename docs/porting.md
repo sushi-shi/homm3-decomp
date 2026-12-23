@@ -832,7 +832,7 @@ player, with the most it can hold:
 
 | Where | Holds at most | Grows by | Drains by | At the bound the player notices |
 | --- | --- | --- | --- | --- |
-| Sound device (`Sdl3/Audio.cpp`) | one block, 12 ms; in the browser 23 ms | nothing: mixed on demand | each block | nothing |
+| Sound device (`Sdl3/Audio.cpp`) | one block, 12 ms; in the browser 43 ms | nothing: mixed on demand | each block | nothing |
 | Music and movie sound decoders | one packet, 26 ms of sound | nothing: decoded on demand | the mixer | nothing |
 | SDL's event queue, `g_messages` | what came since the last pump; moves of the mouse as one | a stall | all of it at the first pump after it | clicks made during a stall act after it, as on Windows |
 | Reading input | 1 ms | - | the next pump | nothing |

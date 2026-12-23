@@ -16,8 +16,6 @@ import signal
 import subprocess
 import time
 
-import numpy
-
 ORIGINAL_SHA256 = "057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274"
 WIDTH, HEIGHT = 800, 600
 
@@ -74,6 +72,17 @@ class Display:
         self.process.wait()
 
 
+class NoDisplay:
+    """For the port alone under a replay: SDL draws into memory."""
+    name = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        pass
+
+
 def memory_log(folder):
     """The log of a run, in memory: a loaded disk holds up a write for tenths
     of a second, and with it the game that is measured."""
@@ -90,7 +99,8 @@ def quiet_environment(display):
     """The environment of a game: the display given, and no sound."""
     environment = {name: value for name, value in os.environ.items()
                    if not name.startswith(("HOMM3_", "WAYLAND", "PIPEWIRE", "PULSE", "DBUS"))}
-    environment.update(DISPLAY=display, SDL_AUDIODRIVER="dummy", SDL_VIDEODRIVER="x11",
+    environment.update(DISPLAY=display or "", SDL_AUDIODRIVER="dummy",
+                       SDL_VIDEODRIVER="x11" if display else "dummy",
                        PULSE_SERVER="unix:/nonexistent", PIPEWIRE_REMOTE="nonexistent", TZ="UTC",
                        # No graphics card draws on the virtual display.
                        SDL_RENDER_DRIVER="software")
@@ -149,6 +159,7 @@ class Port:
 
     @staticmethod
     def picture(run, name):
+        import numpy
         path = run.shots / (name + ".bmp")
         if not path.exists():
             return None
@@ -256,6 +267,7 @@ class Original:
 
     @staticmethod
     def picture(run, name):
+        import numpy
         path = run.shots / (name + ".565")
         if not path.exists():
             return None

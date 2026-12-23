@@ -90,6 +90,16 @@ add_test(NAME gameplay
           -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
 set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
+# The scenes of the comparison with the original game (tests/feel), played
+# by the port alone: its pictures against the hashes of those that were the
+# original's, pixel for pixel.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME pictures
+  COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/feel/feel.py"
+          --port "$<TARGET_FILE:Heroes3>" "--data=${HOMM3_DATA}"
+          --work "${CMAKE_CURRENT_BINARY_DIR}/feel" check)
+set_tests_properties(pictures PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
+
 # The language switch with the packs of HOMM3_LANGUAGES, a folder of
 # packs made by tools/language_pack.py (docs/localization.md). Skipped
 # without packs.
