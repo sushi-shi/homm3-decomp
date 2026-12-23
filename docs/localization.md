@@ -228,8 +228,10 @@ right only with its own fonts, which it brings. Text is never converted.
   fills, a step to lower case without Shift and a switch of Shift cases.
   Each release compiled its own table and switch, and the tool reads both
   from its program (`scancodes=`, `shift=`); `language::TypedKey` then
-  converts as that release does. The game reads scan codes, so the
-  system's keyboard layout plays no part, as on Windows.
+  converts as that release does. On the port the character the player's
+  own layout types comes first, where the language can write it, and
+  these tables are the fallback ([porting](porting.md#the-window)); on
+  Windows the game reads scan codes only and the layout plays no part.
   - Russian (Buka): the English table and switch, then each character
     passes through a table of the Russian ЙЦУКЕН keyboard (`keyboard=`),
     so the keys type Cyrillic. Holding Ctrl types Latin: the table is
@@ -240,8 +242,8 @@ right only with its own fonts, which it brings. Text is never converted.
     switch that gives the digits, `° + ¨ £ % µ ? . / § >`.
   - Polish: the English table and switch. CD Projekt's program has no
     other keyboard handling (no AltGr combinations, no `ToAscii` or
-    layout calls), so the Polish release types no Polish letters, and
-    neither does the port in Polish.
+    layout calls), so the Polish release types no Polish letters. The port
+    does when the player's own layout does.
 
 Chinese is out of scope. A double-byte language needs what the Chinese
 SoD 3.1 build changed ([version notes](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/versions/sod-3.1-chs.md)):

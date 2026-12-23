@@ -167,7 +167,19 @@ reads: `WM_KEYDOWN` and `WM_KEYUP` with the PC set 1 scan code in
 `lParam` (the game reads only the scan code), the mouse messages with
 Windows' double-click rule (a second press within 500 ms and a 4x4 pixel
 square), `WM_ACTIVATEAPP` on focus changes and `WM_CLOSE`. `GetKeyState`
-answers for the modifier keys from the same events. Closing the window
+answers for the modifier keys from the same events.
+
+The game knows keys by the scan codes of a US keyboard. A key that types
+nothing is what the player's settings make of it (Escape and Caps Lock
+swapped, say), a letter, digit or sign is the US key of its character, so
+that shortcuts are the letters printed on the keys, and in a layout
+without Latin letters the key's place counts. A release is always the key
+its press was. The character a key types travels with the message in
+Unicode ([Keyboard.h](../include/Platform/Keyboard.h)) until
+`inputManager::AsciiConvert` has `encodeCharacter` put it into the
+language's code page; where it types nothing the language can write, the
+release's scan code tables answer, as on Windows. Recordings keep it
+(`key-down A U+0444`), and one without it replays through the tables. Closing the window
 sends one `WM_CLOSE`, as on Windows (SDL also reports the last window's
 close as a quit), so the game asks once whether to quit when a game is
 in progress and otherwise quits.
@@ -250,7 +262,7 @@ them, and they stop the program where its readers write past a buffer
 into the next field. The flake turns nixpkgs' `fortify` and
 `stackprotector` hardening off for the same reason.
 
-The program links with `--exclude-libs,ALL`, so that the game's zlib
+The program links with `--exclude-libs,zlib.a`, so that the game's zlib
 1.1.3 stays inside it. Exported, its `inflate` took the place of the
 system's zlib in the shared libraries: on a Wayland desktop that draws
 window decorations through GTK, GTK's PNG reader then failed and stopped
@@ -277,7 +289,8 @@ float expressions as double too; its C library is musl, not glibc.
 | `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state; path resolution; the `stricmp` and `_fullpath` shims |
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
-| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed (Testing) |
+| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, and a walk heard with the music off (Testing) |
+| `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
 | `homm3_engine_types` | compiles [engine_types.cpp](../tests/engine_types.cpp): record sizes and offsets as Visual C++ lays them out |
 
@@ -568,7 +581,43 @@ it writes: `save_vector` passes an empty vector's null pointer to
 does not check the CRC when it loads. This is the original arithmetic,
 not a port difference, and `gzip -t` reports such a save as damaged.
 
+## Nothing is dropped silently
+
+What the port cannot do it says. `host::report`
+([Host.h](../src/Platform/Host.h)) writes `NOT SUPPORTED` with the kind and
+the details to the log, once for each kind, and an unattended run that
+made a report ends with status 70, whatever its script asked for, so a
+test fails. Unknown sound formats, movies and music that do not decode,
+files that cannot be written, unknown drawing flags, F1's Windows help
+and the like are reports. A condition the game itself handles, such as a
+file that may be missing, is not; the source says so where it is not
+plain.
+
+These calls do nothing on purpose:
+
+| Call | Why nothing is lost |
+| --- | --- |
+| menu bar (`LoadMenu`, `SetMenu`, `CheckMenuItem`, ...) | the window has none; its commands repeat keys of the game, except the About box, which only the menu opens |
+| `SetWindowPos`, `MoveWindow`, `ShowWindow`, `ValidateRect`, `BeginPaint` | the platform window places and shows itself and keeps its pixels |
+| GDI drawing (`FillRect`, `FrameRect`, `CreateSolidBrush`) | only the unused window-painting path refers to it |
+| `ClipCursor`, `SetCursor`, `LoadIcon` | the pointer is held by the platform window; the game draws its own |
+| `MessageBeep` | the system's beep beside a message the game also shows |
+| `timeBeginPeriod`, `SetDisplayMode`, `Restore`, `SetClipper` | the clock is always fine, the display mode is never changed, surfaces are never lost, copies are always clipped |
+| `CreateEvent` with a name | it finds a second copy of the game, which the port allows |
+| the DirectPlay classes at start | a machine without them; the network screens then say that no connection is available, and the log says so too |
+| `GetFileVersionInfo`, `GetVolumeInformation` | the version of an `.exe` and the label of a CD; the port has neither |
+| force feedback | no such device |
+
+`GetDiskFreeSpace` always reports 2 GB; a write that fails is reported.
+
 ## Sessions and recordings
+
+The browser build has no sessions: a page has no folder to hand over and
+no signals, so there is no recording, `session.log`, `crash.txt` or last
+screen. The log goes to the browser's console, a crash is the page's own
+error with its call stack, and settings and saves are kept in IndexedDB.
+Replays work there (`HOMM3_INPUT_REPLAY`), as the browser test uses them,
+recordings from Linux among them.
 
 A person's input is recorded unless `HOMM3_INPUT_RECORD` is `off`, so
 that a session can be replayed when something goes wrong. Each start
@@ -622,6 +671,27 @@ apart from the bytes from uninitialized memory, which
 their stacks held different bytes). A session played through X11 with
 `xdotool` replayed to 26 equal screenshots and the same save, apart
 from those bytes.
+
+### Sound
+
+Two runs that leave a sound out are equal, so the sounds are checked
+against something else. All 1,232 sounds of the archives are IMA ADPCM;
+each decodes to the samples FFmpeg gives and is not silent. Every movie
+that declares a sound track has one as long as its pictures. With the
+music off, the walk of `walk.replay` is heard, and with both volumes at 0
+the mix is exactly silent. In 45 days of automatic play, 143 of 121
+million samples reached the 16-bit limit, where the mixer holds them as
+Miles did. The game waits for a sound no longer than its own time limits;
+the walks through the game below pass with sounds of their real length.
+
+### Keyboards
+
+Typed through X11 with the keyboard maps of us, fr, de, pl, ru, Dvorak and
+pl with Escape and Caps Lock swapped: save names came out in the
+language's code page, French with an AZERTY pack or a QWERTY keyboard
+alike, `ą` and `Ł` with AltGr, Cyrillic in Russian; with a Russian layout
+in English the English table types Latin. S opens the save screen on the
+key that types s. Dead keys and input methods are not followed yet.
 
 ### At a desk
 
@@ -696,12 +766,9 @@ their file layouts. Findings and what the port does about them:
 | index 8 to 12 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | retail bug; the result depended on the tables that follow in the program, so the port gives the hexes Complete's executable reads there (12, 0, 0, 12) |
 | index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; an empty slot's zero count cancels what was read |
 | an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory, saved (table above) |
-| integer division by zero | `oldmain`'s first-start Bink speed test | only when the test video does not play to its end, which happens in the sanitizer build only |
+| integer division by zero | `oldmain`'s first-start Bink speed test | the test movie did not open: `hasLoop` compared the address of an empty string with that of another, which is one address only where the compiler pools them; off Windows it now compares the text, which gives the pooled result |
 
-In the sanitizer build the Bink movies inside dialogs stay black and the
-first-start speed test does not finish, and the random map generator
-makes another map than the release build from the same input (each build
-repeats its own). Both are open.
+@@RMG@@
 
 ## What is still on the shim
 

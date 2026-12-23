@@ -63,7 +63,9 @@ struct SVideoDescriptor {
 
     bool hasLoop() const
     {
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || !defined(_WIN32)
+        // Off Windows, equal strings need not share an address, so the
+        // port asks for what the pooled address meant.
         return m_loopStem[0] != '\0';
 #else
         // Retail bug: both decoders recognize the pooled empty string by
