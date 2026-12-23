@@ -722,8 +722,8 @@ public:
 // follow the header in left-to-right order.
 class CTradeRequestMsg : public CNetMsg {
 public:
-    hero m_left;
-    hero m_right;
+    THeroRecord m_left;
+    THeroRecord m_right;
 
     CTradeRequestMsg(hero* left, hero* right)
         : CNetMsg(RS_TRADE_REQUEST, sizeof(CTradeRequestMsg))

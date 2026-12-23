@@ -85,6 +85,6 @@ static_assert(offsetof(font::TFontSpec, abc) == 32);
 static_assert(offsetof(font::TFontSpec, Offset) == 3104);
 static_assert(sizeof(SpriteDataHeader) == 16);
 static_assert(offsetof(SpriteDataHeader, fname) == 8);
-static_assert(sizeof(hero) == 1170 && sizeof(CTradeRequestMsg) == 2360);
+static_assert(sizeof(THeroRecord) == 1170 && sizeof(CTradeRequestMsg) == 2360);
 
 }

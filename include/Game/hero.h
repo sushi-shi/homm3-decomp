@@ -2,6 +2,8 @@
 #define HOMM3_HERO_H
 
 #include <algorithm>
+#include <stddef.h>
+#include <string.h>
 #include <string>
 
 #include "fixed_ints.h"
@@ -19,6 +21,9 @@
 #include "herotraits.h"
 
 class NewmapCell;
+#ifdef _CPPLIB_VER
+struct THeroRecord;
+#endif
 
 // Heroes and boats remember the map object they cover so it can be
 // restored when they move.
@@ -307,6 +312,9 @@ public:
     std::string m_biography;
 
     hero();
+#ifdef _CPPLIB_VER
+    hero& operator=(const THeroRecord& record);
+#endif
     void initialize(THeroID index);
 
 private:
@@ -738,6 +746,45 @@ inline bool hero::SpellIsAvailable(i32 spell) const
 {
     return available_spells[spell];
 }
+
+// A hero in CTradeRequestMsg and CHeroUpdateMsg. The original sends the whole
+// object, 1170 bytes. A current std::string is larger than the 16 bytes of
+// Visual C++ 6.0's, so the record keeps those 16 bytes and leaves them zero.
+// The original reads that as an empty string. The receiver keeps its own copy
+// of the biography, which came with the map.
+//
+//   +------+----+--------+-----------+--------+
+//   | head | id | middle | biography |  tail  |
+//   +------+----+--------+-----------+--------+
+#ifdef _CPPLIB_VER
+struct THeroRecord {
+    enum { BIOGRAPHY_SIZE = 16 };
+    u8 m_head[offsetof(hero, id)];
+    THeroID id;
+    u8 m_middle[offsetof(hero, m_biography) - offsetof(hero, id) - sizeof(THeroID)];
+    u8 m_biography[BIOGRAPHY_SIZE];
+    u8 m_tail[sizeof(hero) - offsetof(hero, m_biography) - sizeof(std::string)];
+
+    THeroRecord& operator=(const hero& source)
+    {
+        const u8* bytes = reinterpret_cast<const u8*>(&source);
+        memcpy(this, bytes, offsetof(hero, m_biography));
+        memset(m_biography, 0, sizeof(m_biography));
+        memcpy(m_tail, bytes + sizeof(hero) - sizeof(m_tail), sizeof(m_tail));
+        return *this;
+    }
+};
+
+inline hero& hero::operator=(const THeroRecord& record)
+{
+    u8* bytes = reinterpret_cast<u8*>(this);
+    memcpy(bytes, &record, offsetof(hero, m_biography));
+    memcpy(bytes + sizeof(hero) - sizeof(record.m_tail), record.m_tail, sizeof(record.m_tail));
+    return *this;
+}
+#else
+typedef hero THeroRecord;
+#endif
 
 #pragma pack(pop)
 
