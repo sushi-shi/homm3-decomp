@@ -3608,8 +3608,9 @@ static void RandomizeShrine(NewmapCell* cell, const int level)
 static void randomize_wagon(NewmapCell* cell)
 {
     int i = Random(0, 99);
-    cell->SetWagon(EGameResource(Random(WOOD, GEMS)),
-        static_cast<short>(Random(2, 5)));
+    // The amount is drawn first: VC6 computes the last argument first.
+    short amount = static_cast<short>(Random(2, 5));
+    cell->SetWagon(EGameResource(Random(WOOD, GEMS)), amount);
     if (i < 10) {
         cell->EmptyWagon();
     }
@@ -4440,9 +4441,9 @@ void game::RandomizeEvents()
 
                 case WINDMILL:
                     {
+                        int amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
                         tempCell->set_windmill(
-                            EGameResource(Random(MERCURY, GEMS)),
-                            Random(g_windmillMinAmount, g_windmillMaxAmount));
+                            EGameResource(Random(MERCURY, GEMS)), amount);
                         tempCell->clear_visited_bits();
                     }
                     break;
@@ -6701,9 +6702,9 @@ void game::PerWeek()
                 }
 
                 case WINDMILL: {
+                    int amount = Random(g_windmillMinAmount, g_windmillMaxAmount);
                     map_cell->set_windmill(
-                        EGameResource(Random(MERCURY, GEMS)),
-                        Random(g_windmillMinAmount, g_windmillMaxAmount));
+                        EGameResource(Random(MERCURY, GEMS)), amount);
                     break;
                 }
 
