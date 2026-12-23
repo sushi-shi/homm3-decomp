@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings shared by all projects of Heroes3.sln. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <!-- 1 turns on the fixes in docs/optional-fixes.md. -->
+    <Homm3FixBugs Condition="'$(Homm3FixBugs)' == ''">0</Homm3FixBugs>
+    <!-- 1 asks for the game CD, see docs/disc.md. -->
+    <Homm3CheckGameDisc Condition="'$(Homm3CheckGameDisc)' == ''">0</Homm3CheckGameDisc>
+    <Homm3Root>$(MSBuildThisFileDirectory)..\</Homm3Root>
+    <OutDir>$(Homm3Root)build\vs\</OutDir>
+    <IntDir>$(Homm3Root)build\vs\obj\$(MSBuildProjectName)\</IntDir>
+    <!-- A manifest would turn off the redirection that lets a program without
+         administrator rights write to its folder and to HKEY_LOCAL_MACHINE. -->
+    <GenerateManifest>false</GenerateManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <WarningLevel>Level1</WarningLevel>
+      <!-- C4838: tables store a flag with the top bit, which is an int, in a
+           u32. The bits are right. -->
+      <DisableSpecificWarnings>4838;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <!-- Visual C++ 6.0 computes on the x87. So does /arch:IA32. The default,
+           SSE2, rounds every float operation and changes some results. -->
+      <EnableEnhancedInstructionSet>NoExtensions</EnableEnhancedInstructionSet>
+      <FloatingPointModel>Precise</FloatingPointModel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <!-- _HAS_*: std::auto_ptr, std::not1 and the like, which C++17 dropped.
+           _MSVC_STL_HARDENING: the original reads past the end of some vectors
+           and bit sets. The checks would end the program there. -->
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_HAS_AUTO_PTR_ETC=1;_HAS_DEPRECATED_NEGATORS=1;_SILENCE_CXX17_NEGATORS_DEPRECATION_WARNING;_MSVC_STL_HARDENING=0;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;WINVER=0x0A00;_WIN32_WINNT=0x0A00;HOMM3_FIX_BUGS=$(Homm3FixBugs);HOMM3_CHECK_GAME_DISC=$(Homm3CheckGameDisc);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+</Project>
