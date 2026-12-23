@@ -259,7 +259,7 @@ TTradeResourceWindow::TTradeResourceWindow(i32 x2, i32 y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -269,7 +269,7 @@ TTradeResourceWindow::TTradeResourceWindow(i32 x2, i32 y2)
 
 TTradeResourceWindow::~TTradeResourceWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -478,7 +478,7 @@ TGiveResourceWindow::TGiveResourceWindow(i32 x2, i32 y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -488,7 +488,7 @@ TGiveResourceWindow::TGiveResourceWindow(i32 x2, i32 y2)
 
 TGiveResourceWindow::~TGiveResourceWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -693,7 +693,7 @@ TBuyArtifactWindow::TBuyArtifactWindow(i32 x2, i32 y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -703,7 +703,7 @@ TBuyArtifactWindow::TBuyArtifactWindow(i32 x2, i32 y2)
 
 TBuyArtifactWindow::~TBuyArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -1010,7 +1010,7 @@ TSellArtifactWindow::TSellArtifactWindow(i32 x2, i32 y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -1020,7 +1020,7 @@ TSellArtifactWindow::TSellArtifactWindow(i32 x2, i32 y2)
 
 TSellArtifactWindow::~TSellArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -1229,7 +1229,7 @@ TSellCreatureWindow::TSellCreatureWindow(i32 x2, i32 y2)
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -1239,7 +1239,7 @@ TSellCreatureWindow::TSellCreatureWindow(i32 x2, i32 y2)
 
 TSellCreatureWindow::~TSellCreatureWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

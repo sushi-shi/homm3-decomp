@@ -8,6 +8,7 @@
 #include <direct.h>
 #include <io.h>
 #include <fcntl.h>
+#include <functional>
 #include <math.h>
 #include <memory>
 #include <stdarg.h>
@@ -1999,7 +2000,7 @@ i32 game::SaveRumours(TAbstractFile* outfile)
     char bool_buffer;
     std::string current_rumour(cCurRumour);
     i32 rumour_list_size;
-    TRumour* rit;
+    std::vector<TRumour>::iterator rit;
 
     count = saveString(outfile, current_rumour);
     if (count < 0)
@@ -2049,7 +2050,7 @@ i32 game::LoadRumours(TAbstractFile* infile)
         return -1;
 
     MapRumours.resize(rumour_list_size);
-    for (TRumour* rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
+    for (std::vector<TRumour>::iterator rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         count = loadString(infile, rit->RumourText);
         if (count < 0)
             return -1;
@@ -4570,7 +4571,7 @@ bool game::load_map(TAbstractFile& mapFile)
         return false;
     }
     MapRumours.resize(rumour_list_size);
-    TRumour* rit;
+    std::vector<TRumour>::iterator rit;
     for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         std::string throwAway;
         hr = NewSMapHeader::readString(&mapFile, throwAway);
@@ -7150,7 +7151,7 @@ void game::ConvertObject(NewmapCell* tempCell)
                 continue;
             NewmapCell* newCell = worldMap.cell(object->x - Horiz,
                                                 object->y - Vert, object->z);
-            for (NewmapCell::TObjectCell* thisObj = newCell->ObjectCellList.begin();
+            for (std::vector<NewmapCell::TObjectCell>::iterator thisObj = newCell->ObjectCellList.begin();
                  thisObj != newCell->ObjectCellList.end(); thisObj++) {
                 if (thisObj->ObjectIndex == objectToConvert) {
                     object->TypeID = static_cast<u16>(
@@ -8917,10 +8918,10 @@ game::~game()
 
 boat* game::GetHeroBoat(THeroID id, bool occupied)
 {
-    for (boat* i = boatPool.begin(); i != boatPool.end(); i++) {
+    for (std::vector<boat>::iterator i = boatPool.begin(); i != boatPool.end(); i++) {
         if (i->allocated && i->occupying_hero == id
             && i->occupied == static_cast<u8>(occupied))
-            return i;
+            return &*i;
     }
     return NULL;
 }

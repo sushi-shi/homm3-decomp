@@ -235,7 +235,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, i32 cur_player)
     can_sacrifice_creatures = townType > eTownTower;
     total_experience = 0;
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else

@@ -991,7 +991,7 @@ void combatManager::ResetRound()
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
 
-    for (TObstacle* iter = Obstacles.begin(); iter != Obstacles.end();
+    for (std::vector<TObstacle>::iterator iter = Obstacles.begin(); iter != Obstacles.end();
             ++iter) {
         TObstacle& obstacle = *iter;
         if (obstacle.duration > 0) {
@@ -1433,7 +1433,7 @@ void combatManager::show_eagle_eye(i32 winning_group, i32 dialog_timeout)
 void combatManager::show_looted_artifacts(
     std::vector<type_artifact>& looted_artifacts, i32 dialog_timeout)
 {
-    type_artifact* artifact = looted_artifacts.begin();
+    std::vector<type_artifact>::iterator artifact = looted_artifacts.begin();
     // Never read. The empty string is constructed and destroyed.
     std::string msg;
     std::vector<type_dialog_resource> rewards;

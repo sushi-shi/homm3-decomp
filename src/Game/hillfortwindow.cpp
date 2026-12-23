@@ -164,7 +164,7 @@ THillFortWindow::THillFortWindow()
     newButton->set_hotkey(KEYCODE_A);
     Widgets.push_back(newButton);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -177,7 +177,7 @@ THillFortWindow::THillFortWindow()
 THillFortWindow::~THillFortWindow()
 {
     g_hillFortView = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

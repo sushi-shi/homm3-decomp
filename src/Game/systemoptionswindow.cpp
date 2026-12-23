@@ -161,7 +161,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
         font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -248,7 +248,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
 
 TSystemOptionsWindow::~TSystemOptionsWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         delete *it;
     }
 }

@@ -2234,7 +2234,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else

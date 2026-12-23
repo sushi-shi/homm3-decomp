@@ -928,7 +928,7 @@ void combatManager::FreeIcons()
         }
     }
 
-    for (TObstacle* obstacle = Obstacles.begin();
+    for (std::vector<TObstacle>::iterator obstacle = Obstacles.begin();
             obstacle != Obstacles.end(); ++obstacle) {
         if (obstacle->sprite)
             ResourceManager::Dispose(obstacle->sprite);
