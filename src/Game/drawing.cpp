@@ -1423,6 +1423,8 @@ void combatManager::DrawWallAt(int hex_index, int dx)
 void combatManager::DrawDeadOccupants(int index)
 {
     hexcell& tcell = cell[index];
+    // Two stacks of one creature may lie on one hex.
+    HOMM3_PROBE_PAUSE(true);
     for (int body = 0; body < tcell.iBodiesInHex; body++) {
         army* dead = tcell.get_dead_army(body);
         if (tcell.deadPartOfDouble[body] != dead->facing)
