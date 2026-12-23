@@ -57,8 +57,8 @@ TMapOfText MapOfFile(const char* folder, const char* file);
 TMapOfText MapOfCampaign(const t_campaign_state& campaign);
 
 // What the player sees where a map says original: the translation into the
-// selected language that the map itself has, or the language pack, or the
-// map's own text with its letters in the selected language's code page. The
+// selected language that the map itself has, or the language pack, else into
+// English, else the map's own text in the letters of its code page. The
 // result stays valid while original does. The place on the map chooses
 // between two objects that say the same in one language and not in another.
 const char* Shown(const char* original, EMapText kind, const TMapOfText& from);

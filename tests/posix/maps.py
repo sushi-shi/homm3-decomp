@@ -407,6 +407,65 @@ class Test:
         self.same(inside, beside, ('campaigns', 'briefing'))
         self.same(inside, plain, ('campaigns', 'briefing'), equal=False)
 
+    def choice(self, own, other, third):
+        """A map of the first language with the second and English in it, for
+        a player of each and of the third: English comes before the map's own
+        language, for each text by itself.
+
+            text      own  other  English    third sees
+            opening    x     x       x       English
+            sign       x     x               the map's own
+            event      x     x       x       English, or the third's in `partly`
+        """
+        page, _ = self.languages[own]
+        plain, _ = map_text.inflated(map_catalog.section_of(self.translated(own))[0])
+        marks = {code: map_text.fingerprint(text.data)
+                 for code, text in map_text.read(packed(plain)).texts.items()
+                 if text.reader == map_text.PLAYER and text.data != self.texts[code].data}
+
+        def entries(language, kept=lambda code: True):
+            texts = self.languages[language][1] if language != 'en' else {}
+            found = {}
+            for code, mark in marks.items():
+                original = self.texts[code].data
+                text = texts.get(map_text.fingerprint(original)) \
+                    if texts else original.decode('cp1252')
+                if text is not None and kept(code):
+                    found[code] = mark, text
+            return found
+
+        def with_languages(**languages):
+            catalog = map_catalog.Catalog(own, page)
+            catalog.languages = languages
+            return map_catalog.with_catalog(packed(plain), catalog)
+        everything = with_languages(**{
+            other: entries(other), 'en': entries('en', lambda code: '.sign.' not in code)})
+        partly = with_languages(**{
+            third: entries(third, lambda code: code.startswith('object.') and '.sign.' not in code),
+            'en': entries('en', lambda code: '.sign.' not in code)})
+        for language in own, other:
+            shown = self.play('choice-' + language, START + WALK, language, {'own.h3m': everything})
+            self.same(shown, os.path.join(self.args.work, language + '-in-place'), self.SCREENS)
+        english = self.play('choice-english', START + WALK, third, {
+            'own.h3m': named(self.plain, 'en', 1252)})
+        original = self.play('choice-original', START + WALK, third, {
+            'own.h3m': named(plain, own, page)})
+        shown = self.play('choice-' + third, START + WALK, third, {'own.h3m': everything})
+        self.same(shown, english, ('scenario', 'opening', 'event'))
+        self.same(shown, original, ('sign',))
+        self.same(shown, original, ('scenario', 'opening', 'event'), equal=False)
+        signs = sum('.sign.' in code for code in marks)
+        self.check('own.h3m: the map is in %s and has en, %s; of its %d translated texts, 0 are'
+                   ' shown in %s, %d in en and %d in %s'
+                   % (own, other, len(marks), third, len(marks) - signs, signs, own)
+                   in self.output(shown), 'choice-%s: the log does not say what is shown:\n%s'
+                   % (third, self.output(shown)))
+        shown = self.play('choice-partly', START + WALK, third, {'own.h3m': partly})
+        self.same(shown, english, ('scenario', 'opening'))
+        self.same(shown, original, ('sign',))
+        self.same(shown, os.path.join(self.args.work, third + '-in-place'), ('event',),
+                  areas=MESSAGES)
+
     def own_map(self, kind):
         """OWN_MAP with the seer beside the player's hero, and another quest."""
         plain, _ = map_text.inflated(map_files(self.args.data)[OWN_MAP][0][1])
@@ -538,6 +597,8 @@ class Test:
         if 'de' in self.languages and 'ru' in self.languages:
             later += [(lambda _: self.own_names(), 'de'), (self.own_random, 'ru'),
                       (self.own_scores, 'ru')]
+        if {'ru', 'fr', 'de'} <= set(whole):
+            later.append((lambda codes: self.choice(*codes), ('ru', 'fr', 'de')))
         with concurrent.futures.ThreadPoolExecutor(self.args.jobs) as pool:
             for part in cases, later:
                 list(pool.map(lambda case: case[0](case[1]), part))

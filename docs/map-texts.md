@@ -25,12 +25,20 @@ loaded game change the map's texts too.
    the text of the map
         |  its mark (a hash of its bytes) and its kind (sign, message, ...)
         v
-   1. the map's own section
-   2. NAME.lang beside the map       the first that has the text in the
-   3. the language pack              selected language is shown
-   4. the map's own text, with its letters
+                                 selected language   English
+   the map's own section                 1.             4.
+   NAME.lang beside the map              2.             5.      the first that
+   the language pack                     3.             6.      has the text
+                                                                is shown
+   the map's own text, with its letters          7.
 ```
 
+- Each text is chosen by itself. A Russian map with French and English texts
+  shows a German player its English ones, and the Russian original of a text
+  that has no English. A player whose language is the map's own reads the
+  original. For a map that brings translations and is in another language than
+  the player's, the log has one line: `Island.h3m: the map is in ru and has en,
+  fr; of its 7 translated texts, 0 are shown in de, 6 in en and 1 in ru`.
 - A translation belongs to one original. If the author changes a text, its old
   translation is not used, and the log names it.
 - One English text can have two translations in one map ("Empty" of a chest and
@@ -41,12 +49,12 @@ loaded game change the map's texts too.
   players refer to a scenario by its number in the list.
 - Names of heroes and towns are translated where they are shown; the rules
   compare the original ones.
-- The game reports a map's text that it drew in the map's language although a
-  translation exists, a translation whose original is gone, a damaged section,
-  and a letter that no installed font has. An unattended run ends with an
-  error then. If most of a pack's translations for a file are of other
-  originals, it is another map with the same name: that is one line in the log
-  and no error.
+- The game reports a map's text that it drew in the map's language although it
+  has a translation or an English text, a translation whose original is gone, a
+  damaged section, and a letter that no installed font has. An unattended run
+  ends with an error then. If most of a pack's translations for a file are of
+  other originals, it is another map with the same name: that is one line in
+  the log and no error.
 
 ## Translate a map
 
