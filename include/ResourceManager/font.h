@@ -138,9 +138,13 @@ private:
     int rightBearing(int code) const;
     void reportUndecoded(const unsigned char* text, int offset) const;
 
-    // The selected language's double-byte glyphs for this font, or NULL.
-    const CharacterSet::TSheet* wideSheet() const;
-    void DrawWideCharacter(int code, const CharacterSet::TSheet* sheet, Bitmap16Bit* bmp, int x, int y, int color, int clipX, int clipY, int clipWidth, int clipHeight) const;
+    // The double-byte glyphs for this font of the character's page, or NULL.
+    const CharacterSet::TSheet* wideSheet(int code) const;
+    void DrawWideCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color, int clipX, int clipY, int clipWidth, int clipHeight) const;
+    // The font that draws a letter of another page, or NULL.
+    const font* foreignFont(int code) const;
+    void DrawForeignCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color, int clipX, int clipY, int clipWidth, int clipHeight) const;
+    int baseline() const;
 
 public:
     void wrap_text(const char* str, int boxWidth,
@@ -156,10 +160,15 @@ public:
     // language packs, as nothing else asks.
     typedef font* (*TSmallerFont)(const font& wanted);
     static void UseSmaller(TSmallerFont smaller) { s_smaller = smaller; }
+    // Names the font that draws the letters of another code page in the place
+    // of this one, or NULL (charset.h).
+    typedef const font* (*TForeignFont)(const font& wanted, int codePage);
+    static void UseForeign(TForeignFont foreign) { s_foreign = foreign; }
 
 private:
     static TTextWatcher s_watcher;
     static TSmallerFont s_smaller;
+    static TForeignFont s_foreign;
     bool holds(const char* str, int boxWidth, int boxHeight) const;
     int GetColor(font::TColor color_scheme, bool highlighted);
 };

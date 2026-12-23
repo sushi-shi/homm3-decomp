@@ -57,6 +57,7 @@
     <ClCompile Include="bitmap24.cpp" />
     <ClCompile Include="bitmap816.cpp" />
     <ClCompile Include="charset.cpp" />
+    <ClCompile Include="codepage.cpp" />
     <ClCompile Include="csequence.cpp" />
     <ClCompile Include="csprite.cpp" />
     <ClCompile Include="cspriteframe.cpp" />

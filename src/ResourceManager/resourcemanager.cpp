@@ -1916,6 +1916,26 @@ void reload(resource& cached)
 }
 }
 
+font* ResourceManager::LoadFontOf(const char* path, const char* name)
+{
+    LODFile opened;
+    LODFile* archive = &opened;
+    if (path) {
+        if (opened.open(path, 1) != 0 || !opened.pointAt(name))
+            return NULL;
+    } else {
+        bool selected = g_languageArchiveOpen;
+        g_languageArchiveOpen = false;
+        archive = lookup_bitmap_resource(name);
+        g_languageArchiveOpen = selected;
+        if (!archive)
+            return NULL;
+    }
+    int size = archive->getItemIndex(name)->size;
+    t_lod_file_adapter stream(archive);
+    return load_font(name, stream, size);
+}
+
 bool ResourceManager::SelectLanguageArchive(const char* path)
 {
     std::vector<std::string> names;

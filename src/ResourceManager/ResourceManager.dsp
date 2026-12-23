@@ -70,6 +70,10 @@ SOURCE=.\charset.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\codepage.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\csequence.cpp
 # End Source File
 # Begin Source File

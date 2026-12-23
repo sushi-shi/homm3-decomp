@@ -33,6 +33,7 @@ target_sources(Heroes3 PRIVATE
   bitmap8.cpp
   ../ResourceManager/bitmap816.cpp
   ../ResourceManager/charset.cpp
+  ../ResourceManager/codepage.cpp
   border.cpp
   bottomviewsubwindow.cpp
   button.cpp

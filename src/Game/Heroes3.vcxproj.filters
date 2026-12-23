@@ -69,6 +69,9 @@
     <ClCompile Include="..\ResourceManager\charset.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\ResourceManager\codepage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="border.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

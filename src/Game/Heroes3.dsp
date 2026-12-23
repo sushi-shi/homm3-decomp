@@ -126,6 +126,10 @@ SOURCE=..\ResourceManager\charset.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\ResourceManager\codepage.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\border.cpp
 # End Source File
 # Begin Source File
