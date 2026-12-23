@@ -1,5 +1,5 @@
 # The redraw check (docs/porting.md, Drawing) through recorded play: the
-# game of new-game.replay, then two fights, a walk over the map and a town,
+# game of new-game.replay, then three fights, a walk over the map and a town,
 # then numbered battles. After each partial redraw the picture must equal
 # a complete one, and no shadow may fall twice on a pixel.
 #

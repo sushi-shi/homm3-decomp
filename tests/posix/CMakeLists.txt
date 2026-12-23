@@ -87,7 +87,7 @@ add_test(NAME gameplay
           -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
 set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
-# Every partial redraw against a complete one, through two fights, a walk,
+# Every partial redraw against a complete one, through three fights, a walk,
 # a town and nine numbered battles, three of them sieges.
 add_test(NAME redraw
   COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
