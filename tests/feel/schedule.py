@@ -36,26 +36,45 @@ def schedule(path):
 
 
 def compare(original, port):
-    """(equal events, first difference or None, largest shift in ms). Events
-    are paired in order; the first pair of different events ends it."""
-    shift, count = 0, 0
+    """(equal events, copies only one of them makes, first difference or None,
+    largest shift in ms). Events are paired in order. A copy where the other
+    game goes on without one is counted and stepped over: the port's repairs
+    of drawing faults show some pictures sooner. Anything else ends it."""
+    shift, count, alone = 0, 0, 0
     first = None
-    for left, right in zip(original, port):
-        if left[1] != right[1]:
-            return count, "original %d %s, port %d %s" % (left + right), shift
-        if left[0] != right[0] and first is None:
-            first = "original %d, port %d for %s" % (left[0], right[0], left[1])
-        shift = max(shift, abs(left[0] - right[0]))
+    left, right = 0, 0
+    while left < len(original) and right < len(port):
+        mine, other = original[left], port[right]
+        if mine[1] != other[1]:
+            alone += 1
+            if other[1] == "draw":
+                right += 1
+            elif mine[1] == "draw":
+                left += 1
+            else:
+                return count, alone, "original %d %s, port %d %s" % (mine + other), shift
+            continue
+        # An extra copy just before one that both make at the same moment.
+        if mine[0] != other[0] and mine[1] == "draw" and mine in port[right + 1:right + 6]:
+            alone += 1
+            right += 1
+            continue
+        if mine[0] != other[0] and first is None:
+            first = "original %d, port %d for %s" % (mine[0], other[0], mine[1])
+        shift = max(shift, abs(mine[0] - other[0]))
         count += 1
-    if len(original) != len(port):
-        return count, "the original has %d events, the port %d" % (len(original), len(port)), shift
-    return count, first, shift
+        left += 1
+        right += 1
+    rest = original[left:] + port[right:]
+    if any(text != "draw" for _, text in rest):
+        return count, alone, "one game goes on for %d events" % len(rest), shift
+    return count, alone + len(rest), first, shift
 
 
 def run(scenes, original, port, saves):
     bad = 0
-    print("%-24s %8s %8s %12s  %s" % ("scene", "events", "shift ms", "other areas",
-                                           "first difference"))
+    print("%-24s %8s %8s %11s %11s  %s" % ("scene", "events", "shift ms", "other areas",
+                                                "copies alone", "first difference"))
     for scene in scenes:
         name = scene.name
         scene.arguments = [word for word in scene.arguments if word != "/s0"]
@@ -71,10 +90,10 @@ def run(scenes, original, port, saves):
                         print("%s: the %s ended with %d" % (scene.name, game.name, status))
                     logs.append(schedule(run.log))
             (left, left_areas), (right, right_areas) = logs
-            count, difference, shift = compare(left, right)
+            count, alone, difference, shift = compare(left, right)
             other = sum(right_areas.get(clock) != area for clock, area in left_areas.items())
             bad += difference is not None
-            print("%-24s %8d %8d %12d  %s" % (scene.name, count, shift, other,
-                                                   difference or "none"),
+            print("%-24s %8d %8d %11d %12d  %s" % (scene.name, count, shift, other, alone,
+                                                       difference or "none"),
                   flush=True)
     return bad

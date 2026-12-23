@@ -1,6 +1,7 @@
 # A walk, a fight with a spell, scrolling by the edge and by keys and the
 # other players' turn, at every speed the options offer.
 # saves: START
+# allow: 01 144 the bar beside the hero, whose row the original does not show whole (docs/optional-fixes.md)
 # vary: Walk Speed=1, Computer Walk Speed=2, Window Scroll Speed=0, Combat Speed=0
 # vary: Walk Speed=2, Computer Walk Speed=3, Window Scroll Speed=1, Combat Speed=1
 # vary: Walk Speed=3, Computer Walk Speed=4, Window Scroll Speed=2, Combat Speed=2
