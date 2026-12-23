@@ -234,7 +234,10 @@
       } catch (error) {
         return;  // the player closed the picker
       }
-      if (usePacks(await fromPackDirectory(handle), handle.name)) await handles.set('languages', handle);
+      const entries = await fromPackDirectory(handle);
+      const found = Object.keys(packsIn(entries, handle.name)).length > 0;
+      const problem = found ? await remember('languages', handle) : '';
+      if (usePacks(entries, handle.name)) ui.problem.textContent = problem;
     }
 
     // A folder the player chose with the File System Access API.
@@ -285,9 +288,28 @@
       },
       async set(name, handle) {
         const db = await handles.open();
-        db.transaction('handles', 'readwrite').objectStore('handles').put(handle, name);
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction('handles', 'readwrite');
+          transaction.oncomplete = () => resolve();
+          transaction.onabort = () => reject(transaction.error);
+          transaction.objectStore('handles').put(handle, name);
+        });
       },
     };
+
+    // Returns what to tell the player when the browser does not keep the
+    // folder. Ask before showing it as taken: a player who leaves the page
+    // then finds it again.
+    async function remember(name, handle) {
+      try {
+        await handles.set(name, handle);
+        return '';
+      } catch (error) {
+        console.error(error);
+        return `The browser could not remember the folder ${handle.name}. ` +
+          'It works now, but has to be chosen again at the next visit.';
+      }
+    }
 
     // --- The program ------------------------------------------------------
 
@@ -377,7 +399,7 @@
         }
         setStatus('Reading the folder…');
         if (await use(await fromDirectory(handle), `The folder ${handle.name}`)) {
-          await handles.set('game', handle);
+          ui.problem.textContent = await remember('game', handle);
           offer(startAll);
           await startAll();
         } else {

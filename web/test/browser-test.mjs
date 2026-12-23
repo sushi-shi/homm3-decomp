@@ -21,9 +21,10 @@
 //    a player has. After each, a map with its texts, a saved game whose name
 //    has the language's letters, and that game loaded. Then all packs of a folder, through which the button of
 //    System Options goes. In English neither the texts and pictures of a pack
-//    (lang.lod) nor its maps may be read. Then the page's own part: packs added
-//    by a click on its button, and offered again at the next visit.
-// 5. input: the page loaded again without a replay. A click on Start, then
+//    (lang.lod) nor its maps may be read.
+// 5. added-packs: packs added by a click on the page's button, offered again
+//    at the next visit, and a browser that cannot remember their folder.
+// 6. input: the page loaded again without a replay. A click on Start, then
 //    real pointer clicks on the scaled canvas and a key press, as a player
 //    would, with the game's screen read after each.
 //
@@ -44,7 +45,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const source = path.resolve(here, '../..');
 
 function options() {
-  const values = { python: 'python3', only: 'new-game,load-game,folder,languages,input,timing' };
+  const values = { python: 'python3', only: 'new-game,load-game,folder,languages,added-packs,input,timing' };
   // An empty value may arrive as no argument at all.
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
@@ -514,10 +515,6 @@ async function languagesTest(session, base, option, work, packageSite) {
   for (const { language, archive, maps } of unused.languages) {
     if (archive || maps) failures.push(`${language}: the pack was read before it was selected`);
   }
-  const russian = find([1251])?.language;
-  if (russian && !await addedPacksTest(session, base, `${base}/packed/data/languages`, russian, work)) {
-    failures.push('languages: the page did not take or remember an added folder');
-  }
   return failures;
 }
 
@@ -549,6 +546,23 @@ async function addedPacksTest(session, base, from, language, work) {
     }
     window.showDirectoryPicker = async () => packs;
   })()`);
+  // The page says so when the browser cannot keep the folder, and takes it.
+  await session.evaluate(`window.put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = () => { throw new Error('the test keeps nothing'); }; 0`);
+  await press('add');
+  const told = await until(session, `homm3.languages.join() === '${language}'
+    && document.getElementById('problem').textContent.includes('could not remember')`);
+  // Then with storage that takes a second: the page must not show the folder
+  // as taken before the browser has it, since the player may leave at once.
+  await session.evaluate(`IDBObjectStore.prototype.put = window.put;
+    homm3.languages = [];
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (...names) {
+      const request = open.apply(this, names);
+      Object.defineProperty(request, 'onsuccess', {
+        set(done) { request.addEventListener('success', () => setTimeout(done, 1000)); } });
+      return request;
+    }; 0`);
   await press('add');
   const added = await until(session, `homm3.languages.join() === '${language}'`);
   await visit();
@@ -558,9 +572,10 @@ async function addedPacksTest(session, base, from, language, work) {
   await press('start');
   const started = await until(session, `homm3.state === 'running' && homm3.languages.join() === '${language}'
     && Module.FS.analyzePath('/game/languages/${language}/lang.lod').exists`);
-  log(`languages: the added folder ${added ? 'was taken' : 'WAS NOT TAKEN'}; the next visit says ` +
+  log(`added-packs: a browser that keeps nothing ${told ? 'is reported' : 'IS NOT REPORTED'}`);
+  log(`added-packs: the folder ${added ? 'was taken' : 'WAS NOT TAKEN'}; the next visit says ` +
     `"${offered}" and ${started ? 'started with it' : 'DID NOT START with it'}`);
-  return added && offered.includes('the folder packs') && started;
+  return told && added && offered.includes('the folder packs') && started;
 }
 
 async function inputTest(session, base, work) {
@@ -780,18 +795,29 @@ async function main() {
         failures.push(...differing.map((file) => `folder: ${file} differs from Linux`));
       }
     }
-    if (only.includes('languages') && !option.languages) {
-      log('languages: skipped, HOMM3_LANGUAGES does not name a folder of packs');
-    } else if (only.includes('languages')) {
-      failures.push(...await languagesTest(session, base, option, work, async (name, game, packs) => {
-        const packed = path.join(site, name);
-        mkdirSync(packed);
-        for (const name of ['heroes3.html', 'heroes3.js', 'heroes3.wasm', 'replays']) {
-          symlinkSync(path.join(site, name), path.join(packed, name));
-        }
-        packageData(packed, game, '--languages', packs);
-        return `${base}/${name}`;
-      }));
+    const packageSite = async (name, game, packs) => {
+      const packed = path.join(site, name);
+      mkdirSync(packed);
+      for (const name of ['heroes3.html', 'heroes3.js', 'heroes3.wasm', 'replays']) {
+        symlinkSync(path.join(site, name), path.join(packed, name));
+      }
+      packageData(packed, game, '--languages', packs);
+      return `${base}/${name}`;
+    };
+    for (const name of ['languages', 'added-packs']) {
+      if (only.includes(name) && !option.languages) {
+        log(`${name}: skipped, HOMM3_LANGUAGES does not name a folder of packs`);
+      }
+    }
+    if (only.includes('languages') && option.languages) {
+      failures.push(...await languagesTest(session, base, option, work, packageSite));
+    }
+    if (only.includes('added-packs') && option.languages) {
+      const [pack] = await packsOf(option.languages);
+      const address = await packageSite('packs', path.resolve(option.data), option.languages);
+      if (!await addedPacksTest(session, base, `${address}/data/languages`, pack.language, work)) {
+        failures.push('added-packs: the page did not take, remember or report an added folder');
+      }
     }
     if (only.includes('input') && !await inputTest(session, base, work)) {
       failures.push('input: the game did not answer the pointer and the keyboard');
