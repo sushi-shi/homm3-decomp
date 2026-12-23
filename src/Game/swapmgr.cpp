@@ -38,6 +38,9 @@ DATA(0x006a3d30) static swapManager* g_swapManager = NULL;
 //         +----------+------------------+------------------+
 //         | CNetMsg  | left hero        | right hero       |
 //         +----------+------------------+------------------+
+//
+// Retail bug: the heroes carry the address of their custom biography, as in
+// CTradeRequestMsg.
 class CHeroUpdateMsg : public CNetMsg {
 public:
     hero m_leftHero;
