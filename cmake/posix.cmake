@@ -71,7 +71,7 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86_64|AMD64)$")
 endif()
 
 # Shared game sources compiled for the host. The Win32 shim goes first
-# on the include path so that <windows.h> finds it, and msvcrt.h stands
+# on the include path so that <dplay.h> finds it, and msvcrt.h stands
 # in for the Microsoft runtime names. The code generation options keep
 # what the game assumes of VC6 for x86: char is signed, signed overflow
 # wraps and any pointer may alias any object.

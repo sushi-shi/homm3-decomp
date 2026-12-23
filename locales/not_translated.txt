@@ -1,0 +1,66 @@
+# String literals of the game's sources that are not text for the player,
+# reviewed one by one. tools/check_messages.py reads this and fails on a
+# literal that no line covers, and on a line that covers nothing.
+#
+# file pattern<TAB>pattern of the whole literal<TAB>reason
+#
+# Both patterns are regular expressions. One that starts with < is matched
+# against the source just before the literal instead.
+
+# Lines for the developers' log and the debugger.
+.*	<logFile\.Log\(	the debug log game.log
+.*	<(DEBUG|RMG)_TRACE\(\(	traces of debug builds
+(ai_player|text|herodefs|widget)\.cpp	Warning!  AI player has %i %s\.\n	the debugger
+wingraph\.cpp	DDERR_\w+	DirectDraw's own names of its errors, as every release keeps them
+lodfile\.cpp	LOD File: .*	error names of the archive reader, which nothing shows
+lodfile\.cpp	%s (added at file offset: %lu|deleted)\n	the archive writer's console, which the game never calls
+winfile\.cpp	<UpdateError\(	kept inside the file object; nothing shows it
+error\.cpp	Allocation failure\.	the text of an exception nothing shows
+remote\.cpp	game\.log	a file
+text\.cpp	<Check(Text|Spreadsheet)Resource\([^;"]*	names of sections, compared with the text files by debug builds
+resourcemanager\.cpp	(sfx|ResourceManager)	a kind of resource, and the title of the report on a missing one
+resourcemanager\.cpp	Get(Resource|Bitmap816|Bitmap24|Bitmap16|Palette|Font|Text|Spreadsheet|Sample|Sprite|Backdrop|Backdrop24)	the report on a missing resource: the function that failed
+resourcemanager\.cpp	<typeName =	the report on a missing resource: its kind
+font\.cpp	(glyph %04x %\.20s|byte %02x%02x|code page %d: .*)	the port's own reports (include/Platform/Report.h)
+.*	<HOMM3_CHECK_COMBAT_(SCREEN|FLIGHT)\(	the drawing check's own report: where the picture was compared
+redrawcheck\.cpp	(?s:.*)	the drawing check's own report and its files
+messages\.cpp	.*	the port's own reports on language packs, and gettext's words
+language\.cpp	(cut off: |: missing or damaged; the language cannot be shown|missing.*|.*Make the language pack again.*|: )	the port's own reports on language packs
+
+# Names of files, folders, settings and formats.
+.*	(\.\\)?(DATA|GAMES|data|games|maps|Maps|online|random_maps|languages)\\?	folders
+.*	(rb|wb|wb6|rb\+|wb\+|wb6\+|wb0\+)	how a file is opened
+(game|multiplayerwindow)\.cpp	(CGM|TGM|RMT|H3SVG|H3SVC)	file extensions and the marks saved games start with
+singleselectionwindow\.cpp	AUTOSAVE\.	the automatic saved game's file name, which is compared with the names on disk
+singleselectionwindow\.cpp	\*\.tut	a file pattern
+kb\.cpp	tutorial\.tut	a file
+lodfile\.cpp	LOD	the mark archives start with
+charset\.cpp	H3CS	the mark characters.bin starts with
+misc\.cpp	([A-Z][a-z]+ )*[A-Z][A-Za-z]+( ID| X| Y| Creatures| Spells)?	names of the game's registry settings
+(misc|language)\.cpp	SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III\\1\.0	the settings' registry key
+language\.cpp	(Language|scancodes|shift|keyboard|name|codepage|strings\.txt|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
+remote\.cpp	(SOFTWARE\\Microsoft\\DirectPlay\\Applications\\Heroes of Might and Magic III|Heroes3\.icd)	DirectPlay's registry key and the program it names
+u2dvers\.cpp	\\StringFileInfo\\.*	the version record of the program
+clang_vc6\.cpp	\.CRT\$XIB	a section of the program
+misc\.cpp	(open %c: type cdaudio alias CD|info CD UPC wait|info CD identity wait|close CD)	commands to the CD drive
+misc\.cpp	ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	digits of a number in base 36
+
+# Names of pictures, sounds and music.
+(townmgr|creaturetype|csprite|smackmgr|spelldefs|puzzlewindow|customcampaign|cmbtmgr|soundmgr)\.cpp	[\w%]+	names of pictures, sounds, movies and sprites in the archives
+(campaignmusic|command)\.cpp	[\w ]+	names of pieces of music
+(campaign|campaignwindow|gametypewindow|mainmenu|kb|game)\.cpp	(MainMenu|UltimateLose|Win Scenario|AITheme%d)	names of pieces of music
+advmgr\.cpp	fed	the letters of the picture names for a flag's place
+scenarioinfo\.cpp	rbygopts	the first letters of the players' colours in picture names
+singleselectionwindow\.cpp	RBYGOPTS	the first letters of the players' colours in picture names
+
+# Names inside the program.
+.*	<cMgrName,	a manager's name; the game stores it and shows it nowhere
+kbwin\.cpp	Heroes III	the name of the window class and of the event that shows the game is running
+kbwin\.cpp	Heroes of Might and Magic III	the game's name, the same in the title of every release's window
+adventuremapwindow\.cpp	[a-z]+	cheat codes, written in ROT13, and its alphabet
+combatwindow\.cpp	ajp[a-z]+	cheat codes, written in ROT13
+command\.cpp	(Obstacle name: %s, owner: %d, visible:%s|true|false)	the debugger's description of an obstacle
+advmgr\.cpp	FPS: %10\.2f	the frame counter, which a debugging key shows
+remote\.cpp	MPlayer Session	the session's name on a network service that no longer exists
+language\.cpp	English	the name of the language in its own words
+soundmgr\.cpp	(Device: |Emulated)	the sound driver's description of itself, compared and shown nowhere

@@ -130,7 +130,7 @@
       # for the resource tests; without it they are skipped. Arguments go
       # to the build step, for example -j4.
       p32 = pkgs.pkgsi686Linux;
-      linuxTools = [ pkgs.cmake pkgs.ninja pkgs.pkg-config ];
+      linuxTools = [ pkgs.cmake pkgs.ninja pkgs.pkg-config pkgs.python3 ];
       # The game's window, input, sound and movies, built for i686.
       linuxLibraries = [ p32.sdl3 p32.ffmpeg-headless ];
       linuxPrefix = pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev linuxLibraries;
@@ -263,7 +263,7 @@
         filter = path: type:
           let relative = pkgs.lib.removePrefix (toString ./. + "/") (toString path); in
           pkgs.lib.any (kept: relative == kept || pkgs.lib.hasPrefix (kept + "/") relative)
-            [ "CMakeLists.txt" "cmake" "include" "src" "tests" "vendor" ];
+            [ "CMakeLists.txt" "cmake" "include" "locales" "src" "tests" "tools" "vendor" ];
       };
 
       # The same build and its data-free tests in the Nix sandbox.

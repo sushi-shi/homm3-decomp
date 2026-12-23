@@ -55,7 +55,7 @@ private:
 };
 
 // EarlySetup records the CD check result for oldmain and the menu. The
-// name follows HoMM2's iCDRomErr.
-extern int g_cdRomErr;
+// name is Heroes II's.
+extern int iCDRomErr;
 
 #endif

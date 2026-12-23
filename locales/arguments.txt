@@ -1,0 +1,23 @@
+# What the game passes to the formats of the text files, where a release's
+# text does not take just what the English text takes.
+#
+# code<TAB>arguments<TAB>order<TAB>where
+#
+# The code is file:row or file:row:column, * for every column. The arguments
+# are one letter each, in the order the game passes them: s a string, i a
+# number, f a fraction. "any" in the third field means that the game formats
+# this text with language::FormatText or format_string, so that a pack may
+# number the arguments (%2$s) and put them in another order; "passed" means
+# plain sprintf.
+genrltxt.txt:130	si	any	command.cpp, GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT: name, gold
+genrltxt.txt:139	sis	any	swapmgr.cpp, GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT: name, level, class
+genrltxt.txt:216	sisi	any	townmgr.cpp, GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT: name, level, class, artifacts
+genrltxt.txt:343	is	any	hero.cpp, GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT: level, class
+genrltxt.txt:362	sis	any	army.cpp, GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT: vampires, life, target
+genrltxt.txt:363	sis	any	army.cpp, GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT: vampires, life, target
+genrltxt.txt:446	sis	any	levelupwindow.cpp, GENERAL_TEXT_LEVEL_UP_HERO_FORMAT: name, level, class
+help.txt:633:1	ssi	any	university_window.cpp, skill level, skill, gold
+advevent.txt:37	s	passed	events.cpp, DoEventSkeleton: the artifact, inside the text or after it
+seerhut.txt:17:*	ss	any	seerhut.cpp, type_monster_quest::update: creatures, their place
+seerhut.txt:18:*	ss	any	seerhut.cpp, type_monster_quest::update: creatures, their place
+seerhut.txt:19:*	ss	any	seerhut.cpp, type_monster_quest::update: creatures, their place

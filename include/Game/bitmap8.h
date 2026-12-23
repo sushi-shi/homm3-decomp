@@ -26,7 +26,9 @@ public:
 
     void import(int w, int h, unsigned char* data, const TPalette24& p24,
                 int csize);
+#ifdef _WIN32
     int exportPCXFile(const char* filename);
+#endif
     void clear();
 
     int GetDataSize() const { return DataSize; }

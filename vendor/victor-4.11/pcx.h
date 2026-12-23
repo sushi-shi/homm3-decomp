@@ -8,7 +8,14 @@
 #define NOMINMAX
 #endif
 
+#ifdef _WIN32
 #include "platform.h"
+#else
+#include "Platform/Rgb.h"
+#ifndef WINAPI
+#define WINAPI
+#endif
+#endif
 
 #define _export
 
@@ -44,8 +51,10 @@ typedef struct {
     RGBQUAD* palette;
     int colors;
     int imgtype;
+#ifdef _WIN32
     BITMAPINFOHEADER* bmh;
     HBITMAP hBitmap;
+#endif
 } imgdes;
 
 int _export WINAPI allocimage(imgdes* image, int width, int length,

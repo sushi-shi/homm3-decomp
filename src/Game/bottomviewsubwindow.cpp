@@ -1,4 +1,5 @@
 #include "game.h"
+#include "Platform/Rect.h"
 
 #include <stdio.h>
 #include <string.h>

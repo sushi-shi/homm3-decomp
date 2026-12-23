@@ -501,9 +501,9 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                 {
                     gConfig.walkSpeed[0] = msg.codeY - AI_SPEED_BASE_ID;
                     if (gConfig.walkSpeed[0] != AI_SPEED_BLACKOUT_VALUE)
-                        gConfig.BlackoutComputer = FALSE;
+                        gConfig.BlackoutComputer = 0;
                     else
-                        gConfig.BlackoutComputer = TRUE;
+                        gConfig.BlackoutComputer = 1;
                     for (i = AI_SPEED_CANTER_ID; i <= AI_SPEED_NONE_ID; ++i)
                         GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
                                                   widget::WIDGET_DIMMED);

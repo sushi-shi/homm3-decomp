@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "charset.h"
 #include "palette.h"
 #include "resource.h"
 
@@ -118,14 +119,41 @@ public:
                     int clipX, int clipY, int clipWidth, int clipHeight,
                     bool highlighted);
 
+    // One character of a string (charset.h): the offset of its first byte,
+    // its code and the distance to the next pen position. Measuring,
+    // wrapping and drawing all walk these, never the bytes.
+    struct TTextCell {
+        int offset;
+        int code;
+        int width;
+    };
+
 private:
-    void DrawStringExecute(const unsigned char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos);
+    void DrawStringExecute(const unsigned char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos, bool highlighted = false);
+
+    void decode(const char* text, int size, std::vector<TTextCell>& cells) const;
+    int fitLine(const std::vector<TTextCell>& cells, int lineStart, int boxWidth, int& width) const;
+    int wrappedWidth(const TTextCell& cell) const;
+    int leftBearing(int code) const;
+    int rightBearing(int code) const;
+    void reportUndecoded(const unsigned char* text, int offset) const;
+
+    // The selected language's double-byte glyphs for this font, or NULL.
+    const CharacterSet::TSheet* wideSheet() const;
+    void DrawWideCharacter(int code, const CharacterSet::TSheet* sheet, Bitmap16Bit* bmp, int x, int y, int color, int clipX, int clipY, int clipWidth, int clipHeight) const;
 
 public:
     void wrap_text(const char* str, int boxWidth,
                    std::vector<std::string>& result);
 
+    // Told each text a field draws and whether part of it did not fit, so
+    // that a language pack's text can be checked as it is shown. NULL, as in
+    // English, for nobody.
+    typedef void (*TTextWatcher)(const char* text, bool cut);
+    static void Watch(TTextWatcher watcher) { s_watcher = watcher; }
+
 private:
+    static TTextWatcher s_watcher;
     int GetColor(font::TColor color_scheme, bool highlighted);
 };
 

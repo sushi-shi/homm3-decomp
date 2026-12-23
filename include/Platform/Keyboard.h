@@ -26,6 +26,12 @@ inline unsigned typedCharacter(unsigned wParam)
 const int kCharacterBytes = 2;
 int encodeCharacter(unsigned character, int codePage, char bytes[kCharacterBytes]);
 
+// The characters of a double-byte page come with its language pack: the
+// game names the function that gives a character's code, lead byte * 256 +
+// trail byte or 0, for the page that is selected. NULL for none.
+typedef int (*DoubleByteEncoder)(unsigned character);
+void useDoubleBytePage(int codePage, DoubleByteEncoder encoder);
+
 #endif
 
 }

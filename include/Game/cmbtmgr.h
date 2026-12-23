@@ -1305,12 +1305,12 @@ inline void combatManager::MarkCreatureEffect(int group, int index)
 extern combatManager* gpCombatManager;
 
 // The AI and combat dialog use the same offered surrender price.
-extern long g_surrenderCost;
+extern long giSurrenderCost;
 // Set while the combat action runs. A win clears it before ResetMouse.
 extern int gbProcessingCombatAction;
 
 // SetupCombat saves the incoming random seed.
-extern int g_combatSeed;
+extern int giSeed;
 
 // Base damage per town type. The path search also uses this damage to
 // decide whether forcing a stack into the moat is worthwhile.

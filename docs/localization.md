@@ -7,13 +7,15 @@ translate none. A string that a release does not translate stays in
 English and is listed below. The rules of the game stay Complete's in
 every language.
 
-| Language | Release (GOG 28740 installer) | Code page | Pack from it |
+| Language | Release (GOG 28740 installer unless named) | Code page | Pack from it |
 | --- | --- | --- | --- |
-| Russian | Buka's 2003 Complete ("Полное собрание") | 1251 | 50 text resources, 9 fonts, 124 pictures, 44 compiled strings, its keyboard |
-| Polish | CD Projekt's 2004 Złota Edycja (SoD 3.2) | 1250 | 50 text resources, 9 fonts, 103 pictures, 12 compiled strings |
-| French | the French Shadow of Death 3.1 | 1252 | 49 text resources, 6 fonts, 110 pictures, 20 compiled strings, its keyboard |
+| Russian | Buka's 2003 Complete ("Полное собрание") | 1251 | 50 text resources, 9 fonts, 124 pictures, 65 messages, its keyboard |
+| Polish | CD Projekt's 2004 Złota Edycja (SoD 3.2) | 1250 | 50 text resources, 9 fonts, 103 pictures, 12 messages |
+| French | the French Shadow of Death 3.1 | 1252 | 49 text resources, 6 fonts, 110 pictures, 39 messages, its keyboard |
+| Traditional Chinese | Shadow of Death 3.2, April 2001 (disc) | 950 | 50 text resources, 13,473 glyphs in 4 sizes, 79 pictures, 23 messages |
+| Simplified Chinese | Shadow of Death 3.1, July 2000 (disc) | 936 | 50 text resources, 7,438 glyphs in 3 sizes, 109 pictures, 48 messages |
 
-The three releases are separate builds of the game's source, not the
+The releases are separate builds of the game's source, not the
 English program with other data ([retail versions](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/reference/retail-versions.md)).
 That is why a pack takes words and pictures from them and nothing else.
 
@@ -29,7 +31,11 @@ all; `HOMM3_USER_DATA` names another player's folder.
 ```text
 languages/ru/language.ini   name=, codepage=, release=, scancodes=, shift=, keyboard=
 languages/ru/lang.lod       the localized members, in the LOD format
-languages/ru/strings.txt    English<TAB>translation, one compiled string a line
+languages/ru/messages.mo    the messages compiled into the game, by their codes
+languages/ru/messages.po    the same for people, with the places in the two programs
+languages/ru/untranslated.txt   what stays English and is seen, with the reason
+languages/ru/coverage.tsv   every message and text cell, its status and its origin
+languages/zh-tw/characters.bin  the characters and glyphs of a double-byte page
 languages/ru/report.txt     what the tool took and what stayed English
 ```
 
@@ -63,11 +69,8 @@ search order) with the English one and takes those that differ:
 - the pictures (`.pcx`, `.def`) that put the release's words on the
   English art, by the rule below.
 
-A text that the game passes to `printf` must take what Complete passes:
-where the release's conversions, by kind, do not begin the English ones,
-the row stays English. Buka writes its level and class lines with the
-class before the level (`%s %d уровня`) and passes them in that order;
-Complete passes the level first, and the release's line would crash it.
+A text that the game passes to `printf` must take what the game passes; see
+[arguments](#messages-compiled-into-the-game).
 
 **Pictures.** A localized picture either puts the release's words on the
 English art (a button, a title, a label) or is other art (the Shadow of
@@ -103,27 +106,23 @@ anything else.
 `report.txt`, under "What stays English, and why": members of the English
 archives the release does not have; text resources and fonts it left as
 the English ones; the rows and cells it left in English words (proper
-names mostly, and headings); rows and cells it lacks; texts whose printf
-arguments differ; pictures not taken, each with its reason (other art,
-other size, unreadable); and the compiled strings the game routes through
-`Tr` that the release leaves in English, read from `src/Game` beside the
-tool. Then the numbers the release changed, which the pack keeps English,
-and the compiled strings it took.
+names mostly, and headings); rows and cells it lacks; texts whose
+arguments the game does not pass; pictures not taken, each with its reason (other art,
+other size, unreadable); and the messages compiled into the game that
+the release leaves in English. Then the numbers the release changed, which
+the pack keeps English, and the messages it took with their addresses.
 
-**`strings.txt`.** Strings compiled into the programs are paired by their
-place in the two programs' data. Both are builds of the same source, so
-their string literals come in the same order. A string that occurs once
-in each program and is the same in both anchors the two lists; between
-two anchors that follow each other in both, the strings pair by position,
-or by kind (printf arguments, file name) where the counts differ. A pair
-must take the same printf arguments. Build paths, the settings' registry
-key and pairs whose English side is not ASCII are dropped.
+**`messages.po` and `messages.mo`.** See [messages](#messages-compiled-into-the-game).
 
 **Language names.** The switch shows each language by the name its
 release's installer gives it: the GOG installers' language list reads
 English, Français, Polski and Русский (the Inno Setup header of each of
 the three installers). The tool writes the name into `language.ini` in the
 release's code page; `English` is compiled in.
+
+The two Chinese discs name their language nowhere. Their names are those
+Windows gives the two scripts, 中文(繁體) and 中文(简体), which tell them
+apart; this is the one place where the pack's text is not the release's.
 
 The repository holds no text of the releases. The short catalogs of
 compiled strings could be committed (`locales/<code>.txt`) so that a pack
@@ -155,7 +154,8 @@ Selecting a language:
    (`Refresh*Text`): each of these loads its sheet, keeps the new strings
    and restores every other field from before, so creature, artifact,
    spell, hero, class, skill and object rules never change;
-4. selects the pack's `strings.txt` for `language::Tr` and the pack's
+4. selects the pack's `messages.mo` for `language::Tr` and its
+   `characters.bin` for the text layer, and the pack's
    keyboard for text entry, and follows the save dialog's default name;
 5. saves the pack's folder name in the settings: the registry value
    `Language` of the game's key (`registry.reg` in the player's folder on
@@ -178,36 +178,82 @@ towns of a game in progress (they are saved with it, as in the original),
 the names a map gives, and a widget's copy of a string until its window
 opens again. The memory of the replaced contents is not given back.
 
-## Strings compiled into the game
+## Messages compiled into the game
 
-`language::Tr("...")` returns the selected pack's translation or the
-string itself; with no pack it is the literal. These are routed through
-it, with the releases that translate them:
+A source names a message by its code, `language::Tr("combat.luck.always")`.
+[locales/messages.def](../locales/messages.def) holds each code with its
+English text, the only copy, byte for byte the original's: 120 messages. A
+code that no source defines, an unused one and a second one of the same name
+fail the `messages` test, and so does **any other string literal with words**
+in the game's sources that [locales/not_translated.txt](../locales/not_translated.txt)
+does not cover with a reviewed reason (names of files and pictures, the
+debug log, registry keys). Text of the game's own text files is not
+repeated in the registry. Its code is its place, `genrltxt.txt:343` or
+`help.txt:633:1` with a column.
 
-| String | Where | ru | pl | fr |
+A pack's `messages.po` is an ordinary PO file, with the code as context, and
+`messages.mo` is GNU gettext's binary form of it in the language's code
+page. The game reads it with a few lines of its own
+([messages.cpp](../src/ResourceManager/messages.cpp)), as Visual C++ 6 has no
+gettext. The packs stay outside the repository, so no build step runs
+xgettext or msgfmt; the tool writes both files. A catalog whose English text
+is not this version's is refused, and so is a pack of the older format
+(`strings.txt`): the game says that it must be made again.
+
+**Which text belongs to which code.** Both programs are builds of the same
+source, so the instruction that uses a message is in both.
+[tools/compiled_strings.py](../tools/compiled_strings.py) finds it by its
+distance from its neighbours or by the instructions around it, and a table
+of names by the instruction that names the table. `messages.po` gives both
+addresses for each message. Order in the data is not enough: it once gave
+Buka's list of colours shifted by one. Four Russian messages rest on order
+alone, because Buka changed the code around them; the tool marks them, and
+they were read. The Simplified program is an unoptimized build, so
+[locales/places/zh-cn.txt](../locales/places/zh-cn.txt) gives the addresses,
+from the [reconstruction of that program](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1).
+The Traditional program is encrypted by its copy protection and was not
+read; 23 messages have the same English words as a row of the text files
+([locales/same_words.txt](../locales/same_words.txt)), and the pack takes the
+release's words from there.
+
+**Arguments.** A text the game passes to `printf` takes what the game
+passes. A release that wants another order gets its arguments numbered:
+Buka's `%s %d уровня` becomes `%2$s %1$d уровня`, and
+`language::FormatText`, which `format_string` uses too, places them.
+[locales/arguments.txt](../locales/arguments.txt) says where the game can do
+that and where it passes more than the English text shows (the monster
+quests pass the region that the French text names).
+
+**Nothing forgotten.** [tools/validate_pack.py](../tools/validate_pack.py),
+the `language_packs` test, puts each message and each text cell with words
+in one of four classes: translated, the same as the English, missing in the
+release, or rejected (arguments). Whatever is not translated needs a reason
+in [locales/exceptions](../locales/exceptions): `common.txt` for headings
+that nobody sees, and a file for each language. It also checks arguments,
+pairs of braces, characters and glyphs, and lists labels that do not fit.
+
+| | translated | same | missing | rejected |
 | --- | --- | --- | --- | --- |
-| `The %s readies %s (press F to cast)`, `The %s ready %s (press F to cast)` | `army.cpp` | yes | | |
-| `%s are always lucky` | `armygrp.cpp` | yes | | |
-| `Select a Campaign` | `customcampaignwindow.cpp` | yes | yes | yes |
-| `Acid breath reduces the defense of the %s by %i` | `spells.cpp` | yes | yes | yes |
-| `Golems`, `Elementals` (kingdom overview) | `overview.cpp` | yes | | |
-| `You have defeated all of the monsters plaguing this land!`, `You have managed to survive!` | `kb.cpp` | yes | | yes |
-| `Startup error`, `Initialization failed!`, `Unable to initialize resources - possible disk problem.`, `Files from Heroes III are missing.   Please reinstall Heroes III.`, `Unexpected Program Termination`, `\n%s\n\nHeroes III encountered an error\n\n` | `kb.cpp` | | yes | yes |
-| `Player` (default player name, and the test for it) | `misc.cpp`, `game.cpp` | yes | yes | yes |
-| `NEWGAME.gm1` (the save dialog's first name) | `language.cpp` | yes | yes | |
+| Russian | 6,186 | 1,856 | 0 | 0 |
+| Polish | 5,722 | 2,320 | 0 | 0 |
+| French | 5,596 | 2,446 | 0 | 0 |
+| Traditional Chinese | 6,086 | 1,858 | 98 | 0 |
+| Simplified Chinese | 6,070 | 1,972 | 0 | 0 |
 
-An empty cell stays English in that language. These compiled strings are
-not routed:
+About 1,700 of "the same" are headings and names in the tables that every
+release left alone. In the running game, a message that is shown in English
+is noted once with its code, and so is an untranslated text that a field
+shows as it is in the file; one without a reviewed reason is reported,
+which makes an unattended run fail. A text put together from a format is
+not recognized. A field that cannot hold its text is noted too ("cut off").
 
-| String | Why |
-| --- | --- |
-| `Heroes of Might and Magic III is already running.`, the 65536-colour warning (pl, fr) | `kbwin.cpp`, the Windows layer the port replaces; the port shows neither |
-| DirectPlay errors: `Authentication failed` ... `Already initialized` (ru) | `dxplay.cpp`; the port has no network play |
-| `Random Map` and the generated description (ru, fr) | `rmg.cpp`, shared with the map editor; the text is written into the map |
-| menus, About box, dialogs of `heroes3.rc` | the port has no Windows resources |
-| `Generate` | debug build only |
-
-The port adds no text of its own to the game's screens.
+What a player still sees in English: in Traditional Chinese, the messages
+that only its program has, among them "press F to cast", the acid breath and
+two endings of a game; in Polish and French, "press F to cast", "always
+lucky", "Golems" and "Elementals" in the kingdom overview; in Polish, two
+endings and the random map's description too; in Russian, the messages of a
+failed start and of a crash; in every language but Simplified Chinese,
+"underground" in a quest.
 
 ## Code pages and fonts
 
@@ -245,27 +291,56 @@ right only with its own fonts, which it brings. Text is never converted.
     layout calls), so the Polish release types no Polish letters. The port
     does when the player's own layout does.
 
-Chinese is out of scope. A double-byte language needs what the Chinese
-SoD 3.1 build changed ([version notes](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/versions/sod-3.1-chs.md)):
+## Double-byte languages
 
-- fonts: the HZK bitmap fonts (`HZK12` twice at 12 by 12, `HZK24h` at 24
-  by 24) loaded by a `CHZFont` class on the first font's construction,
-  every character from 0xa0 up given a 12- or 24-pixel cell, and the
-  16-pixel font kept to stand in for 20-pixel requests;
-- drawing: `DrawCharacter` reads a GB2312 pair for a lead byte of 0xa0 or
-  more and draws a one-bit glyph from a 94-column table, read down each
-  column; `DrawStringExecute` advances two bytes for such a glyph;
-- measuring and wrapping: `get_string_width`, `LineWidth`,
-  `LongestLineWidth`, `LineLength`, `LongestWrappedLineWidth` and
-  `wrap_text` keep the two bytes together, and wrapping may break between
-  any two characters, not only at spaces; `DrawBoundedString` breaks
-  between glyphs and has no backward search for a space;
-- text entry: `LineLength` counts two more lines and the edit field takes
-  them off again, which must stay paired; typing double-byte text needs
-  an input method the release did not have in the game;
-- data: the Chinese text resources and pictures, a code page (936) for
-  file names, and a catalog of compiled strings paired against the English
-  SoD 3.1 program, the base of the Chinese build, rather than Complete's.
+Text stays bytes in the language's code page, and nothing takes it apart by
+bytes ([charset.h](../include/ResourceManager/charset.h)). `font` decodes a
+string into cells, one for each character, and measures, wraps, clips,
+colours and draws those; in a single-byte language a cell is a byte, so its
+screens did not change by a pixel. Text entry moves, deletes and inserts
+whole characters, and a copy into a fixed field ends between two.
+
+A pack's `characters.bin` lists the characters of its code page with their
+Unicode values and brings a sheet of glyphs for each of the game's fonts.
+Western letters and digits stay the game's own.
+
+| Font of the game | Rows | Traditional | Simplified |
+| --- | --- | --- | --- |
+| `tiny.fnt` | 11 | 11 pixels, no shadow | `HZK12`, 12 pixels, no shadow; lines touch |
+| `smalfont.fnt` | 16 | 12 | `HZK12`, 12 |
+| `MedFont.fnt` | 20 | 16 | `hzk16`, 16 |
+| `bigfont.fnt` | 25 | 20 | `HZK24H`, 24 |
+| `Calli10R.fnt` (world view), `Verd10B.fnt` | 17, 18 | 16 | 16 |
+| `HiScore.fnt`, `Credits.fnt` | 25, 31 | 20 | 24 |
+
+The last four have no Chinese glyphs in the releases. Of them only the
+world view's 14 labels ever show the release's text, and the 16 pixels fit.
+
+The rules follow the [code of the 2001 build](versions/chinese-2001.md): one
+pixel before a glyph, the shadow one pixel right and below, a line may end
+beside any Chinese character while a Western word stays whole, dialogs take
+their size from their text. The port differs where that code is wrong:
+
+- lines are counted with the widths they are drawn with, and braces have
+  none, so centred titles are in the middle;
+- a stop, comma or closing mark does not start a line, and an opening
+  bracket does not end one;
+- a highlight goes on over the end of a line;
+- glyphs and their shadows stay inside the field;
+- the Simplified release's program has no shadow, draws the medium font with
+  12 pixels and its dialogs at least 612 pixels wide; the port does as in 2001.
+
+A character without a glyph is drawn as `?` and reported, and a byte that is
+no character is drawn as the Western letter and reported.
+[tools/check_glyphs.py](../tools/check_glyphs.py) compares the glyphs with
+an independent font: an order wrong by one place shows real characters too.
+
+- Saved games: a name's second byte may be a backslash. A file's name on the
+  host keeps the bytes, and a game saved as 龍功 loads in every language.
+- Typing: the port takes the character that a key types in Unicode
+  (`platform::encodeCharacter`). An input method composes several characters
+  from many keys, which arrive as SDL's text input events; the port does
+  not listen to those yet.
 
 ## Differences of the localized builds
 
@@ -276,8 +351,8 @@ and the traits tables keep their numbers on a switch.
 | --- | --- | --- |
 | Buka 2003 | `crtraits.txt` has a third name column for each creature; the program's creature traits are 4 bytes larger | the column is ignored |
 | Buka 2003, CD Projekt 2004 | `hctraits.txt` writes the classes' aggression with a decimal comma (`0,80`), which `atof` in the C locale reads as 0 | English numbers |
-| Buka 2003 | the hero's level and class lines take the class before the level (`%s %d уровня`) | those rows stay English |
-| French SoD 3.1 | seer hut quests name the region too (`Des %s menacent la région %s`), with an argument Complete does not pass | those cells stay English |
+| Buka 2003 | the hero's level and class lines take the class before the level (`%s %d уровня`) | taken, with numbered arguments |
+| French SoD 3.1 | seer hut quests name the region too (`Des %s menacent la région %s`) | taken: the game passes it |
 | Buka 2003 | messages composed from fragments in English are whole formats in Russian (`Отряд %s`, `Построить %s`, `Поменять местами %s и %s` and five more), with no English counterpart | not used: the port composes the English way with the release's fragments |
 | Buka 2003 | the settings live under `SOFTWARE\Buka\3DO\...`; a `BukaLogo` video is added | not used |
 | CD Projekt 2004 | creature costs and statistics of SoD 3.2: Angels and Archangels cost no gems, Lizardmen, Serpent and Dragon Flies, Cerberi, Pit Lords, Ogre Magi, Master Genies and the elementals' wandering groups differ | Complete's numbers |
@@ -289,6 +364,10 @@ and the traits tables keep their numbers on a switch.
 `report.txt` of each pack lists every cell behind these rows.
 
 ## Tests
+
+`ctest --preset linux` runs `messages` (every string behind a code), `text`
+(the text layer), `language_tools` (the tools on small cases) and
+`language_packs` (nothing forgotten in the packs of `HOMM3_LANGUAGES`).
 
 `ctest --preset linux -R languages` runs
 [languages.cmake](../tests/posix/languages.cmake) with the packs of

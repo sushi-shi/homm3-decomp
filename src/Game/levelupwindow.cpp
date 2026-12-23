@@ -23,6 +23,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "messages.h"
 
 static TLevelUpWindow* g_levelUpDlg;
 
@@ -54,7 +55,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
+    language::FormatText(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
             thisHero->name, thisHero->Level, thisHero->get_class_name());
     Widgets.push_back(new textWidget(
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,

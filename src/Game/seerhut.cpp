@@ -19,13 +19,16 @@
 #include "map_io.h"
 #include "misc.h"
 #include "philai.h"
+#include "charset.h"
 #include "resourcemanager.h"
 #include "seerhuttext.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "messages.h"
 #include "Platform/Random.h"
+#include "packed_words.h"
 
 // A quest supplies its tests, dialogs and payment. The map object
 // tracks visits. Only a seer hut also offers a reward.
@@ -254,7 +257,7 @@ void type_skill_quest::do_dialog(
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0) {
             resource.resource = EGameResource(RES_PRIMARY_SKILL_ATTACK + i);
-            resource.qualifier = MAKELONG(skills[i], 1);
+            resource.qualifier = packWords(skills[i], 1);
             dialogResources.push_back(resource);
         }
     }
@@ -544,7 +547,7 @@ void type_monster_quest::update()
         const EMapThird row = mapThird(m_position.y, MAP_HEIGHT / 3, (2 * MAP_HEIGHT) / 3);
         std::string direction = mapDirectionText(column, row);
         if (m_position.z)
-            direction += " underground";
+            direction += language::Tr("quest.place.underground");
 
         if (m_proposalText.length() == 0)
             m_proposalText = format_string(texts.m_proposalFormat.c_str(),
@@ -794,7 +797,7 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
         requirements.push_back(text);
 
         resource.resource = RES_MONSTER;
-        resource.qualifier = MAKELONG(m_types[i], m_counts[i]);
+        resource.qualifier = packWords(m_types[i], m_counts[i]);
         dialogResources.push_back(resource);
     }
 
@@ -825,7 +828,7 @@ void type_creature_quest::do_proposal_dialog()
         requirements.push_back(text);
 
         resource.resource = RES_MONSTER;
-        resource.qualifier = MAKELONG(m_types[i], m_counts[i]);
+        resource.qualifier = packWords(m_types[i], m_counts[i]);
         dialogResources.push_back(resource);
     }
 
@@ -1140,8 +1143,7 @@ std::string type_belong_to_player_quest::get_goal_text() const
 std::string type_belong_to_player_quest::get_rollover_text() const
 {
     std::string requirement = gColors[m_requiredOwner];
-    std::transform(requirement.begin(), requirement.end(),
-                   requirement.begin(), ::tolower);
+    CharacterSet::lower(requirement);
     return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          requirement.c_str());
 }
@@ -1172,8 +1174,7 @@ void type_belong_to_player_quest::save(TAbstractFile* file)
 void type_belong_to_player_quest::update()
 {
     std::string requirement = gColors[m_requiredOwner];
-    std::transform(requirement.begin(), requirement.end(),
-                   requirement.begin(), ::tolower);
+    CharacterSet::lower(requirement);
     const type_quest_text& texts = get_quest_text();
     if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
@@ -1576,7 +1577,7 @@ int TSeerData::GetRewardExtra(const hero* this_hero)
     case eRewardSpell:
         return SpellReward;
     case eRewardCreature:
-        return MAKELONG(CreatureReward.Creature, CreatureReward.numTroops);
+        return packWords(CreatureReward.Creature, CreatureReward.numTroops);
     default:
         return -1;
     }

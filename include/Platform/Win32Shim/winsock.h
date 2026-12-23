@@ -19,6 +19,7 @@ typedef unsigned long u_long;
 #define SOCKET_ERROR (-1)
 #define FIONBIO 0x8004667E
 #define WSASYSNOTREADY 10091
+#define MAKEWORD(low, high) ((unsigned short)(((low) & 0xff) | (((high) & 0xff) << 8)))
 
 typedef struct WSAData {
     unsigned short wVersion;

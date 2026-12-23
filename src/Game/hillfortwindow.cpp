@@ -213,7 +213,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
     bool upgrade_all_valid = false;
     bool all_upgraded = true;
-    ZeroMemory(totalCost, sizeof totalCost);
+    memset(totalCost, 0, sizeof totalCost);
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TUpgradeSlot& s = slot[i];
@@ -230,7 +230,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_level = akCreatureTypeTraits[s.m_type].level;
 #endif
         sprintf(s.m_countText, "%d", s.m_count);
-        ZeroMemory(s.m_cost, sizeof s.m_cost);
+        memset(s.m_cost, 0, sizeof s.m_cost);
 
 #if HOMM3_FIX_BUGS
         // is_base_creature_type also indexes the traits table.

@@ -251,7 +251,7 @@ void SetGameDefaults()
     gConfig.wc.winY = 10;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
-    strcpy(gConfig.cNetName, language::Tr("Player"));
+    strcpy(gConfig.cNetName, language::Tr("player.default_name"));
     GenerateUniqueSystemID();
     gConfig.bFirstInstall = 0;
 
@@ -295,10 +295,11 @@ void SetDefaultCombatOptions()
 }
 
 // Save the default value when the setting does not exist.
-static DWORD readRegistryDword(platform::Settings key, const char* name, DWORD defaultValue)
+static unsigned long readRegistryDword(platform::Settings key, const char* name,
+                                       unsigned long defaultValue)
 {
-    DWORD value;
-    DWORD size = sizeof(value);
+    unsigned long value;
+    unsigned long size = sizeof(value);
     if (!platform::readSetting(key, name, &value, &size)) {
         value = defaultValue;
         platform::writeNumber(key, name, &value);
@@ -312,7 +313,7 @@ static DWORD readRegistryDword(platform::Settings key, const char* name, DWORD d
 static void ReadPrefsFromRegistry()
 {
     platform::Settings key;
-    DWORD cbData;
+    unsigned long cbData;
     char appPath[260];
 
     if (platform::createSettings(g_prefRegKey, &key)) {
@@ -589,11 +590,11 @@ long FileSize(char* filename)
 }
 
 // The last seed passed to the C runtime.
-static int g_randomSeed = 0x08156a03;
+static int iLastSeed = 0x08156a03;
 
 void SRand(int iSeed)
 {
-    g_randomSeed = iSeed;
+    iLastSeed = iSeed;
     platform::msvcSrand(iSeed);
 }
 
@@ -614,7 +615,7 @@ std::string format_string(const char* format, ...)
     static char buffer[512];
     va_list marker;
     va_start(marker, format);
-    vsprintf(buffer, format, marker);
+    language::FormatTextList(buffer, format, marker);
     va_end(marker);
     return std::string(buffer);
 }
