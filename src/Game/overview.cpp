@@ -1421,8 +1421,8 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->occupyingHero != eHeroNone) {
                     const THeroID heroId = currTown->occupyingHero;
                     giOverviewReturnActionExtra = heroId;
-                    // The town pointer doubles as the no-dismiss flag.
-                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    // A hero in a town cannot be dismissed here.
+                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
@@ -1434,7 +1434,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
                 if (currTown->garrisonHero != eHeroNone) {
                     const THeroID heroId = currTown->garrisonHero;
                     giOverviewReturnActionExtra = heroId;
-                    HeroView(heroId, PtrToLong(gpGame->GetHero(heroId)->GetOccupiedTown()),
+                    HeroView(heroId, gpGame->GetHero(heroId)->GetOccupiedTown() != NULL,
                         1, false);
                     SetupDynamicStuff(0, 1);
                     overWin->DrawWindow(true);
