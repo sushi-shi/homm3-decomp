@@ -595,7 +595,8 @@ bool PlaceOf(const char* picture, int& x, int& y, int& width, int& height)
     if (g_current <= 0)
         return false;
     const std::map<std::string, TPlace>& places = g_packs[g_current - 1].places;
-    std::map<std::string, TPlace>::const_iterator place = places.find(picture);
+    // The pack names files in small letters, the campaign page CSSexit.def.
+    std::map<std::string, TPlace>::const_iterator place = places.find(lowerCase(picture));
     if (place == places.end())
         return false;
     x = place->second.x;
