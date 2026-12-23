@@ -398,7 +398,7 @@ supply names such as `HERO_POSITION_1_ID`.
   `SAMPLE_MODIFY_1`/`_5`/`_100`, ordinal placeholders.
 - **Actual:**
   - `ConvertVolume` scales 101 by the music setting and everything else
-    by the sound setting. HoMM2's descendant has the same pair (100
+    by the sound setting. Its HoMM2 predecessor has the same pair (100
     effect, 101 music).
   - `ModifySample` sets and remembers the sample volume for 1 and 100,
     and starts the sample for 5. `AdjustSoundVolumes` reapplies the
@@ -1004,7 +1004,7 @@ with no MAX change.
 | name | reading | why it waits |
 |---|---|---|
 | `m_heroLocators`, `HERO_LOCATOR_0..4_ID` | The selected-hero highlight frames over the portraits. They also take the slot's clicks and hover. | Dreamcast's "locator" is the whole hero slot, so the name is arguable. |
-| `castleOpen` | Raised by the fort page and the tavern: "a modal town page is up". | It may be a HoMM2-era spelling. |
+| `castleOpen` | Raised by the fort page and the tavern: "a modal town page is up". | It is the native Dreamcast name. HoMM2 has no global of that name. |
 | `TQuestGuard`/`TSeerData::m_visitedPlayers` | Behaviour is correct. Dreamcast spells it `playerInfo` (read by `PlayerHasInfo`). | Native-spelling restore, not a contradiction. |
 | `type_artifact_quest`/creature/resource `hasExpired` redeclarations | Undefined `unsigned char` redeclarations that hide `type_quest::hasExpired`. | They are declarations, so they need a build check. |
 | `get_equipped_artifacts(countWarMachines)` | Always 0 when the flag is true. | A possible `Retail bug:` that needs a byte check. |

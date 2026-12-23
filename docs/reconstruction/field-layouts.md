@@ -866,13 +866,15 @@ therefore add an unsupported extent claim; the current uncertainty remains.
 The newer decomp tip 9d21e551 changes tooling only, with no source/header
 field evidence relative to the incorporated 60ceaa60 tip.
 
-The available HoMM2 reconstruction's strip layout is not a matching source
-layout for HoMM3. It models a window pointer plus 24 unused bytes before
-x/y, then borders and five-creature icon/cache arrays. HoMM3 has seven army
-slots, changed members and offsets, and a widget-message-based drawing
-implementation. Those HoMM2 field names cannot be transplanted into the
-HoMM3 gaps without retail evidence. No such evidence was established in
-this cross-check. No source-layout changes or builds; 25 remain unresolved.
+The start of HoMM2's strip agrees with HoMM3's. HoMM2 has a window pointer
+and 24 unused bytes, 0x1c in all, which is the size of the HoMM3 leading gap.
+X, Y and the strip kind then follow at +0x1c, +0x20 and +0x24 in both. The gap
+is probably that old header, with the window pointer moved to +0x68; see
+[Heroes II ancestry](../reference/heroes2-ancestry.md). The rest does not
+agree: HoMM2 continues with borders and five-creature icon/cache arrays,
+while HoMM3 has seven army slots and draws through widget messages. Those
+HoMM2 names cannot be transplanted into the gap at +0x30 without retail
+evidence, and none was found in this cross-check. No source-layout changes or builds; 25 remain unresolved.
 
 
 ## Game alignment gaps: pass 83
