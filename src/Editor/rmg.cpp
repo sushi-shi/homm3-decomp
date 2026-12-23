@@ -3035,7 +3035,7 @@ t_abstract_random_generator::t_abstract_random_generator(int width, int height, 
     m_mapVersion = version;
     if (progress)
         progress->set_max_value(progress->get_max_value() + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
-    time(&m_randomSeed);
+    m_randomSeed = time(NULL);
     srand(m_randomSeed);
     loadObjectPrototypes();
 }
