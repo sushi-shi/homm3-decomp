@@ -29,8 +29,10 @@ void log(const char* format, ...);
 // the same work at the same game time every time, as fast as the host
 // allows. While input is recorded the clock is the same virtual clock,
 // kept to the host's pace: a wait that the virtual clock passes at once
-// is also slept on the host, so the game runs at its own speed and a
-// replay of the recording does the same work at the same game times.
+// is also slept on the host, and where the game computed for longer than
+// its clock shows, the recording moves the clock on and writes that down.
+// So the game sees the host's time, and a replay of the recording does
+// the same work at the same game times.
 // HOMM3_REPLAY_PACE=1 paces a replay the same way, to watch it. With
 // neither, it is the host's monotonic clock.
 std::uint32_t ticks();
@@ -38,6 +40,12 @@ bool virtualClock();
 
 // No person is at the controls: a replay drives the game.
 bool unattended();
+
+// How far the host's clock is ahead of a recording's, in milliseconds
+// (0 without a recording), and the step that takes it up. A recording
+// notes each step as an action, which its replay repeats.
+std::uint32_t clockLag();
+void advanceClock(std::uint32_t milliseconds);
 
 // The time of day in seconds since 1970 when the virtual clock started:
 // 2000-01-01 by default, a recording's own date (InputReplay.h) when

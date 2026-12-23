@@ -143,6 +143,14 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
                                                : ReplayAction::Kind::Restore;
             actions.push_back(action);
             ok = true;
+        } else if (verb == "advance") {
+            long amount = 0;
+            if (parts.size() != 3 || !number(parts[2], amount) || amount < 0)
+                return fail("advance takes milliseconds");
+            action.kind = ReplayAction::Kind::Advance;
+            action.seconds = amount;
+            actions.push_back(action);
+            ok = true;
         } else if (verb == "date") {
             char* end = nullptr;
             if (parts.size() != 3 || parts[2].empty())
@@ -202,6 +210,8 @@ std::string formatAction(const ReplayAction& action)
         return line + "minimize";
     case ReplayAction::Kind::Restore:
         return line + "restore";
+    case ReplayAction::Kind::Advance:
+        return line + "advance " + std::to_string(action.seconds);
     case ReplayAction::Kind::Date:
         return line + "date " + std::to_string(action.seconds);
     }

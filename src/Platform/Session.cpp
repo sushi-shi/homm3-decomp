@@ -16,10 +16,12 @@
 #include <system_error>
 #include <vector>
 
+#ifndef __EMSCRIPTEN__
 #include <execinfo.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <unistd.h>
+#endif
 
 #if defined(__SANITIZE_ADDRESS__)
 #define HOMM3_ADDRESS_SANITIZER 1
@@ -41,12 +43,12 @@ std::string g_start;
 std::FILE* g_log = nullptr;
 // Files of the player's folder copied into start/ or written, relative.
 std::set<std::string> g_seen;
-void (*g_flushRecording)() = nullptr;
+[[maybe_unused]] void (*g_flushRecording)() = nullptr;
 
 // The crash handler has only these.
 char g_crashPath[4096];
 char g_screenPath[4096];
-char g_stack[1 << 16];
+[[maybe_unused]] char g_stack[1 << 16];
 
 std::string stamp(const char* format)
 {
@@ -88,6 +90,12 @@ std::string relativeToUser(const std::string& path)
     return relative;
 }
 
+#ifdef __EMSCRIPTEN__
+// The browser build keeps no sessions (Host.cpp).
+void installHandler()
+{
+}
+#else
 // --- The crash handler: only calls that are safe in a signal handler. ---
 
 void put(int descriptor, const char* text)
@@ -246,6 +254,7 @@ void installHandler()
     for (int signal : { SIGTERM, SIGINT, SIGHUP })
         sigaction(signal, &action, nullptr);
 }
+#endif
 
 }
 

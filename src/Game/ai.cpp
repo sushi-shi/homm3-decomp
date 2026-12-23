@@ -1453,8 +1453,21 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters& estimate)
         // Retail bug: A section number also indexes the eight targets.
         // Section 6 selects the lower tower with no blocked row. The
         // remaining four section numbers run past the target table.
-        if (!wallLevel[target]
-                && !HexIsBlocked(wallTargets[target].get_blocked_hex()))
+#ifdef _WIN32
+        int blockedHex = wallTargets[target].get_blocked_hex();
+#else
+        // Complete's program has other tables there, which give the wall
+        // above the gate and the lowest wall hex 12, the gate and the wall
+        // below it hex 0.
+        int blockedHex;
+        if (target < kNumWallTargets)
+            blockedHex = wallTargets[target].get_blocked_hex();
+        else if (target == eWallSectionMidUpperWall || target == eWallSectionLowerWall)
+            blockedHex = 12;
+        else
+            blockedHex = 0;
+#endif
+        if (!wallLevel[target] && !HexIsBlocked(blockedHex))
             return false;
     }
     if (!has_ranged_advantage(estimate))

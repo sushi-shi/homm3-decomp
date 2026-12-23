@@ -47,9 +47,9 @@ const auto g_start = std::chrono::steady_clock::now();
 long long g_virtualDate = 946684800LL;
 
 // A paced virtual clock keeps to the host's: the host's time that the
-// virtual clock's start stands for. A game that spends longer computing
-// than its clock shows is not made to catch up afterwards: the origin
-// moves on once the host is further ahead than the slack.
+// virtual clock's start stands for. When the game computes, the host gets
+// ahead. A recording then moves the game's clock on (clockLag); a replay
+// has its script for that and only moves the origin.
 bool g_paced = false;
 std::chrono::steady_clock::time_point g_paceOrigin;
 const std::chrono::milliseconds kPaceSlack(50);
@@ -60,10 +60,13 @@ void pace()
         return;
     auto target = g_paceOrigin + std::chrono::milliseconds(g_virtualNow - kVirtualStart);
     auto now = std::chrono::steady_clock::now();
-    if (now < target)
+    if (now < target) {
+#ifndef __EMSCRIPTEN__
         std::this_thread::sleep_until(target);
-    else if (now - target > kPaceSlack)
+#endif
+    } else if (g_unattended && now - target > kPaceSlack) {
         g_paceOrigin += now - target;
+    }
 }
 
 std::uint32_t realTicks()
@@ -423,6 +426,22 @@ bool unattended()
     return g_unattended;
 }
 
+std::uint32_t clockLag()
+{
+    if (!g_paced || g_unattended)
+        return 0;
+    auto lag = std::chrono::steady_clock::now() - g_paceOrigin
+        - std::chrono::milliseconds(g_virtualNow - kVirtualStart);
+    auto count = std::chrono::duration_cast<std::chrono::milliseconds>(lag).count();
+    return count > 0 ? static_cast<std::uint32_t>(count) : 0;
+}
+
+void advanceClock(std::uint32_t milliseconds)
+{
+    g_virtualNow += milliseconds;
+    g_queries = 0;
+}
+
 void setVirtualDate(long long seconds)
 {
     g_virtualDate = seconds;
@@ -433,8 +452,6 @@ long long virtualDate()
     return g_virtualDate;
 }
 
-// On the host's clock an idle pump also sleeps a millisecond, so that a
-// game waiting for input does not keep a processor busy.
 void idle()
 {
     if (t_task != &mainTask())
@@ -595,6 +612,10 @@ bool startup(int, char**)
             record = choice;
     } else {
         std::string choice = environment("HOMM3_INPUT_RECORD");
+#ifdef __EMSCRIPTEN__
+        // A page has no folder to hand over, and runs on the host's clock.
+        choice = "off";
+#endif
         if (choice != "off" && choice != "0") {
             if (!choice.empty())
                 record = choice;

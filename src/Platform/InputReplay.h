@@ -17,6 +17,8 @@
 //     +10 focus-gained               and got it back
 //     +10 minimize                   the window was minimized
 //     +10 restore                    and restored
+//     +0 advance 25                  the clock moves on by itself: the time
+//                                    a recorded game spent computing
 //     0 date 1766400000              the time of day when the clock
 //                                    starts, in seconds since 1970
 //
@@ -49,6 +51,7 @@ struct ReplayAction {
         Minimize,
         Restore,
         Date,
+        Advance,
     };
     std::uint32_t time = 0;
     Kind kind = Kind::Move;
@@ -57,7 +60,7 @@ struct ReplayAction {
     // The key name or the screenshot name.
     std::string name;
     int status = 0;
-    // The seconds of a date.
+    // The seconds of a date or the milliseconds of an advance.
     long long seconds = 0;
     int line = 0;
 };

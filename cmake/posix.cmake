@@ -124,7 +124,10 @@ function(homm3_posix_cpp target)
   # the system's zlib in the shared libraries that use it: FFmpeg, and the
   # PNG reader of the GTK decorations SDL loads on some Wayland desktops,
   # which then stopped the program.
-  target_link_options(${target} PRIVATE "LINKER:--exclude-libs,ALL")
+  # A page has no shared libraries.
+  if(NOT EMSCRIPTEN)
+    target_link_options(${target} PRIVATE "LINKER:--exclude-libs,ALL")
+  endif()
   if(HOMM3_WARNINGS_AS_ERRORS)
     target_compile_options(${target} PRIVATE -Werror)
   endif()

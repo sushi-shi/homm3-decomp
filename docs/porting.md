@@ -157,10 +157,8 @@ the picture it holds to the picture's edge, where the map scrolls. A
 full screen keeps the pointer on itself, as DirectDraw's exclusive mode
 did, and lets it go while another window has the focus.
 
-While a person plays, an idle message pump sleeps a millisecond instead
-of spinning, the window system's queue is read at most every 4 ms and
-the window presented at most every 8 ms; at the main menu the game then
-takes a few per cent of a processor. A replay does the same work at
+While a person plays, the window system's queue is read at most every
+4 ms and the window presented at most every 8 ms. A replay does the same work at
 every pump, so that even what the game reads from uninitialized memory
 repeats.
 
@@ -505,6 +503,7 @@ lists of saved games repeat.
 +10 close                    asks the window to close
 +10 exit 0                   ends the program with that status
 +10 focus-lost               focus-gained, minimize and restore likewise
++0 advance 25                the clock steps on: time spent computing
 0 date 1766400000            the time of day when the clock starts
 ```
 
@@ -594,9 +593,11 @@ HOMM3_INPUT_REPLAY=<folder>/input.replay.gz heroes3`, and
 program: `addr2line -f -C -e heroes3 0x1234`.
 
 While input is recorded, the game's clock is the replay's virtual clock
-kept to the host's pace: a wait that the virtual clock would pass at
-once is also slept on the host, and time the game spends computing
-without waiting is not made up afterwards. The host's input reaches the
+kept to the host's: a wait that the virtual clock would pass at once is
+also slept on the host, and when the host is 4 ms or more ahead because
+the game computed or drew, the clock steps on by that much and the
+recording notes it (`advance`). The game so sees the host's time, and
+its replay the same clock. The host's input reaches the
 game at the first message pump of the next millisecond of that clock;
 a replay gives an action at the first pump at or after its time, which
 is the same pump, and reads the clock as often. The date starts at the
@@ -630,14 +631,12 @@ GTK plugin), with sound through a PulseAudio null sink, at real time:
 - the window opens full screen by default, 800x600 letterboxed without
   blur; the recorded pointer positions were exact at scales 1, 1.17,
   1.6 and 1.8 (corners included), and clamp to the edge outside;
-- the main menu takes 3% of a processor in the game and about 15% more
-  in Mesa's software renderer on Xvfb; a minimized window 2%;
+- a minimized window takes 2% of a processor;
 - focus loss, minimize and restore reach the game, which redraws and
   takes input again;
 - closing the window quits at the main menu and during the intro, and
   asks first on the adventure map and in combat;
-- muted music and sound give a silent mix; a paced replay took 73 s of
-  host time for 69 s of the game's clock.
+- muted music and sound give a silent mix.
 
 The pointer's feel, scrolling and the sound by ear need a person and a
 real GPU.
@@ -693,8 +692,8 @@ their file layouts. Findings and what the port does about them:
 | NaN to `int`, -2.5e9 to `long` | `SetupPuzzlePieces` with no obelisks, `net_value_of_location` | x87 and SSE2 both give 0x80000000 |
 | index -1 of `hexcell[187]` | `army::range_attack` | the address is formed before `ValidHex` rejects it; nothing is read |
 | index 254 of `hexcell[187]` | `get_hypnotize_value` | original; reads within `combatManager`, laid out as on Windows |
-| index 8 to 10 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | original; **open**: reads the global data after the array, which differs from the Windows program's, so the siege AI may decide otherwise |
-| index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; **open** for the same reason |
+| index 8 to 12 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | retail bug; the result depended on the tables that follow in the program, so the port gives the hexes Complete's executable reads there (12, 0, 0, 12) |
+| index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; an empty slot's zero count cancels what was read |
 | an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory, saved (table above) |
 | integer division by zero | `oldmain`'s first-start Bink speed test | only when the test video does not play to its end, which happens in the sanitizer build only |
 

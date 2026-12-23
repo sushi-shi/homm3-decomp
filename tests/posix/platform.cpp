@@ -191,13 +191,14 @@ void checkReplayFormat()
         "+1 focus-gained\n"
         "+1 minimize\n"
         "+1 restore\n"
+        "+1 advance 25\n"
         "+1 shot name\n"
         "+1 close\n"
         "+1 exit 3\n";
     std::vector<platform::ReplayAction> actions;
     std::string error;
     check(platform::parseReplay(script, actions, error), "the replay parses: " + error);
-    check(actions.size() == 15, "fifteen actions");
+    check(actions.size() == 16, "sixteen actions");
     std::string written;
     for (const platform::ReplayAction& action : actions)
         written += platform::formatAction(action) + "\n";

@@ -190,6 +190,7 @@ std::uint32_t g_lastPump = 0;
 std::FILE* g_recordFile = nullptr;
 gzFile g_recordGz = nullptr;
 std::uint32_t g_lastFlush = 0;
+const std::uint32_t kLeastAdvance = 4;
 const std::uint32_t kRecordShotInterval = 5000;
 std::uint32_t g_nextShot = kRecordShotInterval;
 
@@ -336,6 +337,9 @@ void apply(const ReplayAction& action)
     case ReplayAction::Kind::Restore:
         g_minimized = action.kind == ReplayAction::Kind::Minimize;
         break;
+    case ReplayAction::Kind::Advance:
+        host::advanceClock(static_cast<std::uint32_t>(action.seconds));
+        break;
     case ReplayAction::Kind::Date:
         break;
     }
@@ -376,11 +380,19 @@ void runRecording(std::uint32_t now)
         g_pending.insert(g_pending.begin(), shot);
         g_nextShot = now + kRecordShotInterval;
     }
+    // The time the game spent computing since the last step.
+    if (std::uint32_t lag = host::clockLag(); lag >= kLeastAdvance) {
+        ReplayAction advance;
+        advance.kind = ReplayAction::Kind::Advance;
+        advance.seconds = lag;
+        g_pending.insert(g_pending.begin(), advance);
+    }
     for (ReplayAction& action : g_pending) {
         action.time = now;
         recordLine(formatAction(action));
         apply(action);
-        flush = flush || action.kind != ReplayAction::Kind::Move;
+        flush = flush || (action.kind != ReplayAction::Kind::Move
+                          && action.kind != ReplayAction::Kind::Advance);
     }
     g_pending.clear();
     if (flush || now - g_lastFlush >= 1000) {
