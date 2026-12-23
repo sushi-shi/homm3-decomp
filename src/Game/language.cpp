@@ -336,10 +336,12 @@ bool readCharacters(TLanguagePack& pack)
     return pack.characters != NULL;
 }
 
+#ifndef _WIN32
 int codeOf(unsigned character)
 {
     return CharacterSet::selected()->fromUnicode(character);
 }
+#endif
 
 bool selectPack(int index)
 {
