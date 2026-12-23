@@ -80,7 +80,8 @@ last screen; `nix run .#play -- --replay <that folder>` plays it again
 The [port](docs/porting.md) builds the game for 32-bit Linux and for
 the browser over SDL3 and FFmpeg; it has no network play yet. It switches
 [languages](docs/localization.md) in the game, with packs made from your
-own localized releases.
+own localized releases. A map can carry its
+[texts in several languages](docs/map-texts.md).
 
 `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` configures, builds and
 tests the `linux` CMake preset in `build/linux`, and the game is
