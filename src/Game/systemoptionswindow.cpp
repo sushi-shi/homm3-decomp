@@ -306,14 +306,20 @@ void TSystemOptionsWindow::ShowLanguage()
         // The status line still has its text in the language before. A text
         // about something on the map returns when the pointer moves there.
         textWidget* rollover = gpAdvManager->advWindow->RolloverWidget;
+        const char* help = m_adventureHelp >= 0
+            ? gAdventureWindowHelp[m_adventureHelp].Rollover : "";
         if (rollover)
-            rollover->SetText(m_adventureHelp >= 0
-                ? gAdventureWindowHelp[m_adventureHelp].Rollover : "");
+            rollover->SetText(help);
         // The adventure window sleeps while this window is open, and a
         // sleeping widget takes no message, not even to draw itself.
         gpAdvManager->advWindow->Sleep(false);
         gpAdvManager->RedrawAdvScreen(false);
         gpAdvManager->advWindow->Sleep(true);
+        // The redraw paints the line's background over the text.
+        if (rollover) {
+            rollover->SetText(help);
+            rollover->Draw();
+        }
     }
     // The switch loaded the background again, in the file's own colors.
     GetWidget(BACKGROUND_ID)->send_message(widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
