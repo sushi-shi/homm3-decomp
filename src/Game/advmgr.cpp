@@ -7814,12 +7814,21 @@ void ComputeAdvNetControl()
 
     // Retail bug: i advances before the first test, so the next player is
     // skipped. The current player is tested last instead.
+#if HOMM3_FIX_BUGS
+    i = giCurPlayer;
+    do {
+        i = (i + 1) % kNumPlayers;
+        if (!gpGame->playerDead[i] && gpGame->IsHuman(i))
+            iLastHuman = i;
+    } while (i != giCurPlayer);
+#else
     i = (giCurPlayer + 1) % kNumPlayers;
     while (i != giCurPlayer) {
         i = (i + 1) % kNumPlayers;
         if (!gpGame->playerDead[i] && gpGame->IsHuman(i))
             iLastHuman = i;
     }
+#endif
     gbThisNetGotAdventureControl = gpGame->IsLocalHuman(iLastHuman);
 }
 
