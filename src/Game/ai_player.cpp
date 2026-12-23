@@ -2768,7 +2768,10 @@ static i32 net_value_of_location(hero* current_hero, HeroDestination& destinatio
     } else {
         i32 factor = Random(1, 25) + 75;
         if (value <= 0)
-            value = value * (100.0 / factor);
+            // A lost fight counts twice here, and the product can pass the range
+            // of i32. The original keeps its low 32 bits. Without the step
+            // through i64 other compilers give the smallest i32 instead.
+            value = static_cast<i32>(static_cast<i64>(value * (100.0 / factor)));
         else {
             value = value * factor / 100;
             if (value < 1)

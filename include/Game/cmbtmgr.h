@@ -1082,7 +1082,8 @@ public:
     void CastSpell(SpellID spellId, i32 targetIndex,
                    TSpellCasterType bIsMonsterSpell, i32 secondaryIndex,
                    TSkillMastery monster_skill, i32 monster_power);
-    float SpellCastWorkChance(SpellID spellId, i32 casting_side,
+    // double: the original returns the chance near a Unicorn unrounded.
+    double SpellCastWorkChance(SpellID spellId, i32 casting_side,
                               const army* target_army,
                               bool redirected,
                               bool first_target,

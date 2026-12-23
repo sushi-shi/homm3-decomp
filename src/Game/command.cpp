@@ -1635,7 +1635,7 @@ i32 combatManager::get_surrender_cost()
     }
 
     cost /= 2;
-    cost *= Heroes[currControl]->GetSurrenderCostFactor();
+    cost = static_cast<float>(cost) * Heroes[currControl]->GetSurrenderCostFactor();
     return cost;
 }
 

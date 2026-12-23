@@ -4659,7 +4659,7 @@ float hero::GetOffenseFactor() const
     return factor;
 }
 
-float hero::GetDefenseFactor() const
+double hero::GetDefenseFactor() const
 {
     static const float defense_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4671,7 +4671,7 @@ float hero::GetDefenseFactor() const
     }
     if (factor > 1.0f)
         factor = 1.0f;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
 i32 hero::GetEstatesBonus() const
@@ -4711,7 +4711,7 @@ float hero::GetEagleEyeChance() const
     return factor;
 }
 
-float hero::GetSurrenderCostFactor() const
+double hero::GetSurrenderCostFactor() const
 {
     static const float SSDiplomacyFactor[kNumMasteries + 1] =
         { 0.0f, 0.2f, 0.4f, 0.6f };
@@ -4731,10 +4731,10 @@ float hero::GetSurrenderCostFactor() const
         factor = factor + discountPerArtifact;
     if (factor > maxDiscount)
         factor = maxDiscount;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
-float hero::GetMagicResistanceFactor() const
+double hero::GetMagicResistanceFactor() const
 {
     static const float resistance_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.2f };
@@ -4752,10 +4752,10 @@ float hero::GetMagicResistanceFactor() const
         factor = factor + 0.15f;
     if (factor > 1.0f)
         factor = 1.0f;
-    return 1.0f - factor;
+    return 1.0 - factor;
 }
 
-float hero::GetExperienceBonusFactor() const
+double hero::GetExperienceBonusFactor() const
 {
     static const float learning_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4765,10 +4765,10 @@ float hero::GetExperienceBonusFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLearning)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetLogisticsFactor() const
+double hero::GetLogisticsFactor() const
 {
     static const float logistics_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
@@ -4778,7 +4778,7 @@ float hero::GetLogisticsFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLogistics)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
 i32 hero::GetNavigationFactor() const
@@ -4792,7 +4792,7 @@ i32 hero::GetNavigationFactor() const
     return movement;
 }
 
-float hero::GetSorceryFactor() const
+double hero::GetSorceryFactor() const
 {
     static const float sorcery_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
@@ -4802,10 +4802,10 @@ float hero::GetSorceryFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetIntelligenceFactor() const
+double hero::GetIntelligenceFactor() const
 {
     static const float intelligence_factor[kNumMasteries + 1] =
         { 0.0f, 0.25f, 0.5f, 1.0f };
@@ -4815,10 +4815,10 @@ float hero::GetIntelligenceFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillIntelligence)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
-float hero::GetFirstAidFactor() const
+double hero::GetFirstAidFactor() const
 {
     static const float firstaid_factor[kNumMasteries + 1] =
         { 0.0f, 1.0f, 2.0f, 3.0f };
@@ -4828,7 +4828,7 @@ float hero::GetFirstAidFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillFirstAid)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    return 1.0f + factor;
+    return 1.0 + factor;
 }
 
 i32 hero::GetMobility(bool sea_movement) const

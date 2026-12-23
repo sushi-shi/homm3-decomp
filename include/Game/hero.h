@@ -386,8 +386,12 @@ public:
     bool can_summon_boat() const;
     void UpgradeCreatures(TCreatureType sourceCreatureType, TCreatureType destCreatureType);
     i32 GetNavigationFactor() const;
-    float GetLogisticsFactor() const;
-    float GetSorceryFactor() const;
+    // The factors that end in 1 + x or 1 - x are double. Visual C++ 6.0 left the
+    // sum unrounded in an x87 register even when the function returned float.
+    // Rounded to float, 1000 experience with basic Learning would give 1049
+    // instead of 1050.
+    double GetLogisticsFactor() const;
+    double GetSorceryFactor() const;
     i32 GetMobility(bool sea_movement) const;
     i32 GetMobility() const;
     i16 get_primary_skill_total() const;
@@ -466,10 +470,10 @@ public:
                        bool show_cap_window = true);
     void GiveResource(i32 whichRes, i32 howMuch);
     i32 GetVisibility() const;
-    float GetMagicResistanceFactor() const;
+    double GetMagicResistanceFactor() const;
     float GetArcheryFactor() const;
     float GetEagleEyeChance() const;
-    float GetExperienceBonusFactor() const;
+    double GetExperienceBonusFactor() const;
     i32 GetMysticismBonus() const;
     TAdventureObjectType get_special_terrain() const;
     i32 get_combat_speed_bonus() const;
@@ -485,11 +489,11 @@ public:
     i32 GetNthSS(i32 iWhich);
 
     inline town* GetOccupiedTown();
-    float GetSurrenderCostFactor() const;
+    double GetSurrenderCostFactor() const;
     float GetOffenseFactor() const;
-    float GetDefenseFactor() const;
-    float GetIntelligenceFactor() const;
-    float GetFirstAidFactor() const;
+    double GetDefenseFactor() const;
+    double GetIntelligenceFactor() const;
+    double GetFirstAidFactor() const;
 
     void AdjustPrimarySkill(i32 skill, i32 amount);
 

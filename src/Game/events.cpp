@@ -536,7 +536,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                               current_hero->name);
 
     if (BlackBox->ExperienceBonus > 0) {
-        experience_gained = BlackBox->ExperienceBonus
+        experience_gained = static_cast<float>(BlackBox->ExperienceBonus)
               * current_hero->GetExperienceBonusFactor();
         if (human_player)
             add_reward(msg, alternate, rewards, RES_EXPERIENCE, experience_gained);

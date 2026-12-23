@@ -786,7 +786,7 @@ i32 combatManager::get_area_effect(ECombatSide side, const army* our_army, i32 m
                                             mastery, castingHero,
                                             Heroes[other], our_army,
                                             false);
-                damage = static_cast<i32>(damage
+                damage = static_cast<i32>(static_cast<float>(damage)
                     * SpellCastWorkChance(spell, side, our_army, false, true, eCasterHero));
                 if (damage > worst_damage)
                     worst_damage = damage;

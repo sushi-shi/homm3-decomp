@@ -1098,7 +1098,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
                 experience = gpGame->ExperienceValueOfStack(
                     defeatedArmy, defeatedHero);
             experience = static_cast<i32>(
-                experience * current_hero->GetExperienceBonusFactor());
+                static_cast<float>(experience) * current_hero->GetExperienceBonusFactor());
             current_hero->GiveExperience(experience);
 
             if (defeatedHero)
@@ -1214,10 +1214,10 @@ i32 AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
 
     attacker.adjust_army(true);
     experience = static_cast<i32>(
-        gpGame->ExperienceValueOfStack(&defending_army, NULL)
+        static_cast<float>(gpGame->ExperienceValueOfStack(&defending_army, NULL))
         * attacking_hero->GetExperienceBonusFactor());
     value = static_cast<i32>(
-        experience * value_of_experience(attacking_hero, local_army));
+        static_cast<float>(experience) * value_of_experience(attacking_hero, local_army));
 
     create_skeletons(attacking_hero, &defending_army, local_army);
     originalValue = attacking_hero->heroArmy.get_AI_value();
