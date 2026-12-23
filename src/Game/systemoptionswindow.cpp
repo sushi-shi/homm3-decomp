@@ -179,16 +179,25 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         282, 215, 182, 24, GENERAL_TEXT_SPELL_BOOK_ANIMATION, "medfont.fnt",
         font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
 
-    // The port's language switch: the name of the selected language on a
-    // plain button of the game's scenario list, below the check boxes.
-    // Each press selects the next language.
+    // The port's language switch, below the check boxes: the name of the
+    // selected language on a plain leather button, between the arrows of
+    // the scenario's advanced options.
+    //
+    //   < [ English ] >
+    //
+    // The left arrow selects the previous language, the right arrow and
+    // the button the next one.
     m_languageButton = NULL;
     if (language::Count() > 1) {
         m_languageButton = new textButton(
-            255, 243, 200, 20, LANGUAGE_ID, "gspbutt.def",
+            301, 245, 108, 16, LANGUAGE_ID, "ovbutn3.def",
             language::Name(language::Current()), "smalfont.fnt",
-            0, 1, false, 0, widget::BUTTON, font::WHITE);
+            0, 1, false, 0, widget::BUTTON, font::PRIMARY);
         Widgets.push_back(m_languageButton);
+        Widgets.push_back(new button(
+            284, 241, 11, 24, PREVIOUS_LANGUAGE_ID, "adoplfa.def"));
+        Widgets.push_back(new button(
+            415, 241, 11, 24, NEXT_LANGUAGE_ID, "adoprta.def"));
     }
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -416,9 +425,13 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                      || msg.codeY == DIALOG_RETURN_OK)
                 exitFlag = true;
 
-            else if (msg.codeY == LANGUAGE_ID)
+            else if (msg.codeY == LANGUAGE_ID
+                     || msg.codeY == PREVIOUS_LANGUAGE_ID
+                     || msg.codeY == NEXT_LANGUAGE_ID)
             {
-                if (language::Select((language::Current() + 1) % language::Count()))
+                int step = msg.codeY == PREVIOUS_LANGUAGE_ID
+                    ? language::Count() - 1 : 1;
+                if (language::Select((language::Current() + step) % language::Count()))
                 {
                     m_languageChanged = true;
                     ShowLanguage();

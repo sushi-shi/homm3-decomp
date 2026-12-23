@@ -87,7 +87,9 @@ public:
         VIDEO_QUALITY_HIGH = 240,
         TOWN_OUTLINES_ID = 241,
         ANIMATE_SPELLBOOK_ID = 242,
-        LANGUAGE_ID = 243
+        LANGUAGE_ID = 243,
+        PREVIOUS_LANGUAGE_ID = 244,
+        NEXT_LANGUAGE_ID = 245
     };
 
     enum { NWIDGETS = 44 };
