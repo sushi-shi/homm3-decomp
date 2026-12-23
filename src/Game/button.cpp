@@ -312,12 +312,12 @@ void button::on_sleep(bool goToSleep)
     widget::on_sleep(goToSleep);
 }
 
-textButton::textButton() : button()
+textButton::textButton() : button(), m_arrow(0)
 {
 }
 
-textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color)
-    : button()
+textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color, int arrow)
+    : button(), m_arrow(arrow)
 {
     initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
     Text = text_;
@@ -336,7 +336,8 @@ void textButton::Draw() const
         return;
     button::Draw();
     bool dimmed = (status & WIDGET_DIMMED) || (status & WIDGET_DISABLED);
-    Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+    font& size = m_arrow ? Font->sizeWithin(Text.c_str(), width - 2 * m_arrow) : *Font;
+    size.DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
         (status & WIDGET_SELECTED) ? parentWindow->x + x + 1 : parentWindow->x + x,
         (status & WIDGET_SELECTED) ? parentWindow->y + y : parentWindow->y + y - 1,
         width, height,

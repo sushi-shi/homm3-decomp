@@ -171,6 +171,9 @@ public:
     // this one, or NULL (charset.h).
     typedef const font* (*TForeignFont)(const font& wanted, int codePage, int letter);
     static void UseForeign(TForeignFont foreign) { s_foreign = foreign; }
+    // The first size of this font's face whose line of a text is no wider than
+    // width, for a label beside a picture. This font where no size is.
+    font& sizeWithin(const char* str, int width);
 
 private:
     static TTextWatcher s_watcher;

@@ -2206,22 +2206,22 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
                 GameText->GetText(GENERAL_TEXT_SHOW_SAVED_GAMES), "smalfont.fnt",
-                0, 1, false, KEYCODE_S, widget::BUTTON, font::WHITE));
+                0, 1, false, KEYCODE_S, widget::BUTTON, font::WHITE, LABEL_ARROW_WIDTH));
         else
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
                 GameText->GetText(GENERAL_TEXT_SHOW_AVAILABLE_SCENARIOS), "smalfont.fnt",
-                0, 1, false, KEYCODE_S, widget::BUTTON, font::WHITE));
+                0, 1, false, KEYCODE_S, widget::BUTTON, font::WHITE, LABEL_ARROW_WIDTH));
         Widgets.push_back(new textButton(
             414, 509, 200, 20, ADVANCED_OPTIONS_ID, "gspbutt.def",
             GameText->GetText(GENERAL_TEXT_SHOW_ADVANCED_OPTIONS), "smalfont.fnt",
-            0, 1, false, KEYCODE_A, widget::BUTTON, font::WHITE));
+            0, 1, false, KEYCODE_A, widget::BUTTON, font::WHITE, LABEL_ARROW_WIDTH));
         if (g_installedGameContext == GAME_CONTEXT_AB
             || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
             Widgets.push_back(new textButton(
                 414, 105, 200, 20, SSW_RANDOM_MAP_OPTIONS, "gspbutt.def",
                 GameText->GetText(GENERAL_TEXT_RANDOM_MAP_BUTTON), "smalfont.fnt",
-                0, 1, false, KEYCODE_R, widget::BUTTON, font::WHITE));
+                0, 1, false, KEYCODE_R, widget::BUTTON, font::WHITE, LABEL_ARROW_WIDTH));
         }
     }
 

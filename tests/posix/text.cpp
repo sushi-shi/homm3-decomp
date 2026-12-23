@@ -229,6 +229,33 @@ void lines()
     check(result.size() == 2 && result[1] == "def ghi", "words stay whole beside Chinese");
 }
 
+font* g_sizes[3];
+
+font* nextSize(const font& wanted)
+{
+    return &wanted == g_sizes[0] ? g_sizes[1] : &wanted == g_sizes[1] ? g_sizes[2] : NULL;
+}
+
+// A label beside a picture takes a lower size of its font, and no other font.
+void sizes()
+{
+    unsigned char pixels[1] = { 0 };
+    const char* const names[3] = { "test.fnt", "test2.fnt", "other.fnt" };
+    for (int i = 0; i < 3; ++i) {
+        font::TFontSpec spec;
+        memset(&spec, 0, sizeof(spec));
+        spec.height = 12 - i;
+        spec.abc['a'].abcB = 7 - i;
+        g_sizes[i] = new font(names[i], spec, 1, pixels);
+    }
+    check(&g_sizes[0]->sizeWithin("aaaa", 24) == g_sizes[0], "the font itself in English");
+    font::UseSmaller(nextSize, NULL);
+    check(&g_sizes[0]->sizeWithin("aaaa", 28) == g_sizes[0], "a label that has room");
+    check(&g_sizes[0]->sizeWithin("aaaa", 27) == g_sizes[1], "a label in the lower size");
+    check(&g_sizes[0]->sizeWithin("aaaa", 23) == g_sizes[0], "a label no size has room for");
+    font::UseSmaller(NULL, NULL);
+}
+
 void entry(std::vector<std::string>& originals, std::vector<std::string>& translations,
            const char* code, const char* english, const char* text)
 {

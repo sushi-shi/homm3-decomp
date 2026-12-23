@@ -120,7 +120,14 @@ inline void button::clear_hotkeys()
 class textButton : public button {
 public:
     textButton();
-    textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color);
+    // The picture may have an arrow in its first columns, which the centered
+    // label keeps clear of where its language has a lower size of the font:
+    //
+    //     +---------------------------+
+    //     | <|     Random Map     |   |
+    //     +---------------------------+
+    //      arrow                 arrow
+    textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color, int arrow = 0);
 
     virtual void Draw() const;
 
@@ -131,6 +138,7 @@ public:
 private:
     font* Font;
     font::TColor textColor;
+    int m_arrow;
 };
 
 // The callback receives the original message with the parent window set.

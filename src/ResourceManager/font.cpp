@@ -615,6 +615,14 @@ static bool sameFace(const font& first, const font& second)
     return stricmp(names[0].c_str(), names[1].c_str()) == 0;
 }
 
+font& font::sizeWithin(const char* str, int width)
+{
+    for (font* next = this; s_smaller && next && sameFace(*this, *next); next = s_smaller(*next))
+        if (next->LongestLineWidth(str) <= width)
+            return *next;
+    return *this;
+}
+
 // Draws a text with closer lines in the first of the fonts that all of it fits,
 // then with narrower spaces.
 bool font::drawCloser(font* const fonts[], int count, const char* str, Bitmap16Bit* bitmap,

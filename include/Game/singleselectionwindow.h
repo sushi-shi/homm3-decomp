@@ -39,6 +39,9 @@ const int MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
 #define MAP_SIZE_ICON_WIDTH 29
 #define MAP_SIZE_ICON_HEIGHT 23
 
+// The arrow of gspbutt.def ends in its 14th column; the label starts two later.
+const int LABEL_ARROW_WIDTH = 16;
+
 // Scenario selection, scenario info and the campaign briefing share
 // the five difficulty buttons from gspbut3.def through gspbut7.def.
 #define DIFFICULTY_BUTTON_WIDTH 30
