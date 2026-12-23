@@ -109,9 +109,8 @@ the English ones; the rows and cells it left in English words (proper
 names mostly, and headings); rows and cells it lacks; texts whose
 arguments the game does not pass; pictures not taken, each with its reason (other art,
 other size, unreadable); and the messages compiled into the game that
-`Tr` that the release leaves in English, read from `src/Game` beside the
-tool. Then the numbers the release changed, which the pack keeps English,
-and the compiled strings it took.
+the release leaves in English. Then the numbers the release changed, which
+the pack keeps English, and the messages it took with their addresses.
 
 **`messages.po` and `messages.mo`.** See [messages](#messages-compiled-into-the-game).
 
@@ -365,6 +364,10 @@ and the traits tables keep their numbers on a switch.
 `report.txt` of each pack lists every cell behind these rows.
 
 ## Tests
+
+`ctest --preset linux` runs `messages` (every string behind a code), `text`
+(the text layer), `language_tools` (the tools on small cases) and
+`language_packs` (nothing forgotten in the packs of `HOMM3_LANGUAGES`).
 
 `ctest --preset linux -R languages` runs
 [languages.cmake](../tests/posix/languages.cmake) with the packs of
