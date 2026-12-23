@@ -7,6 +7,8 @@
 
 #include <SMACK.H>
 
+#include "fixed_ints.h"
+
 namespace SmackManager {
 // Playback state for the main Smacker clip and its optional loop.
 struct SmackManagerStruct {

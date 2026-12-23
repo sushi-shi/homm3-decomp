@@ -110,7 +110,7 @@ void CDPlayHeroes::DestroyMsgQueue()
 }
 
 bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
-                              unsigned long toID)
+                              DWORD toID)
 {
     bool wasHost = IsHost();
     if (!CDPlay::SysMsgHost(pSysMsg, toID))
@@ -121,7 +121,7 @@ bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
 }
 
 bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
-                                     unsigned long toID)
+                                     DWORD toID)
 {
     CSessionLostMsg sessionLost;
     QueueMsg(&sessionLost);
@@ -129,7 +129,7 @@ bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
 }
 
 bool CDPlayHeroes::SysMsgDestroyPlayerOrGroup(
-    DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID)
+    DPMSG_DESTROYPLAYERORGROUP* pSysMsg, DWORD toID)
 {
     if (pSysMsg->dwPlayerType == DPPLAYERTYPE_PLAYER) {
         HandlePlayerDrop(pSysMsg->dpId);
@@ -139,7 +139,7 @@ bool CDPlayHeroes::SysMsgDestroyPlayerOrGroup(
 }
 
 bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
-    DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID)
+    DPMSG_CREATEPLAYERORGROUP* pSysMsg, DWORD toID)
 {
     if (pSysMsg->dwPlayerType == DPPLAYERTYPE_PLAYER)
         HandleNewPlayer(pSysMsg->dpId, pSysMsg->dpnName.lpszShortNameA,
@@ -152,12 +152,12 @@ bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
 // during Receive, leaving application messages for the game.
 bool CDPlayHeroes::PollRemote()
 {
-    unsigned long fromID;
-    unsigned long toID;
+    DWORD fromID;
+    DWORD toID;
 
     while (1) {
         if (!Receive(&fromID, &toID, &dpMsg, DPRECEIVE_ALL)) {
-            long err = GetLastError();
+            HRESULT err = GetLastError();
             switch (err) {
             case DPERR_NOMESSAGES:
                 return true;
@@ -295,8 +295,8 @@ CNetMsg* CDPlayHeroes::CompressMsg(CNetMsg* pNetMsg)
 {
     unsigned char* dest;
     unsigned char* src;
-    unsigned long compressedSize =
-        static_cast<unsigned long>(pNetMsg->m_size * 1.2) + 12;
+    uLongf compressedSize =
+        static_cast<uLongf>(pNetMsg->m_size * 1.2) + 12;
     dest = new unsigned char[compressedSize];
     src = reinterpret_cast<unsigned char*>(pNetMsg) + sizeof(CNetMsg);
     CNetMsg* compressedMsg = reinterpret_cast<CNetMsg*>(dest);
@@ -325,7 +325,7 @@ CNetMsg* CDPlayHeroes::UncompressMsg(CNetMsg* pNetMsg)
     CNetMsg* result = NULL;
     unsigned char* dest;
     unsigned char* src;
-    unsigned long destSize = pNetMsg->m_UncompressedSize + sizeof(CNetMsg);
+    uLongf destSize = pNetMsg->m_UncompressedSize + sizeof(CNetMsg);
     dest = new unsigned char[destSize];
     result = reinterpret_cast<CNetMsg*>(dest);
     *result = *pNetMsg;
@@ -2428,8 +2428,8 @@ void CHourGlass::Start()
 }
 
 // Never called. No caller requests per-player send queue statistics.
-bool GetQueueSize(int toWho, unsigned long& numMsgs,
-                  unsigned long& queueSize)
+bool GetQueueSize(int toWho, DWORD& numMsgs,
+                  DWORD& queueSize)
 {
     if (!pDPlay)
         return false;

@@ -126,7 +126,7 @@ bool File::Open(const char* sFilename, FileMode mode)
 
 unsigned long File::Write(void* pData, unsigned long dBytes)
 {
-    unsigned long dBytesWritten;
+    DWORD dBytesWritten;
 
     if (!m_hFile)
         return 0;
@@ -138,7 +138,7 @@ unsigned long File::Write(void* pData, unsigned long dBytes)
 
 unsigned long File::Read(void* pData, unsigned long dBytes)
 {
-    unsigned long dBytesRead;
+    DWORD dBytesRead;
 
     if (!m_hFile)
         return 0;

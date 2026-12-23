@@ -6,6 +6,7 @@
 #include <dsound.h>
 #include <Mss.h>
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "kbwin.h"
 #include "sample.h"

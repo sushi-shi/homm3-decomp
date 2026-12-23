@@ -11,14 +11,14 @@
 #include "dxplay_com.h"
 #include <windowsx.h>
 
-int __stdcall EnumAddressCallback(const GUID&, unsigned long, const void*, void*);
-int __stdcall EnumSession(const DPSESSIONDESC2*, unsigned long*, unsigned long, void*);
-int __stdcall EnumConnectionsCallback(const GUID*, void*, unsigned long,
-    const DPNAME*, unsigned long, void*);
-int __stdcall EnumGroupsCallback(unsigned long, unsigned long,
-    const DPNAME*, unsigned long, void*);
-int __stdcall EnumPlayersCallback(unsigned long, unsigned long,
-    const DPNAME*, unsigned long, void*);
+int __stdcall EnumAddressCallback(const GUID&, DWORD, const void*, void*);
+int __stdcall EnumSession(const DPSESSIONDESC2*, DWORD*, DWORD, void*);
+int __stdcall EnumConnectionsCallback(const GUID*, void*, DWORD,
+    const DPNAME*, DWORD, void*);
+int __stdcall EnumGroupsCallback(DWORD, DWORD,
+    const DPNAME*, DWORD, void*);
+int __stdcall EnumPlayersCallback(DWORD, DWORD,
+    const DPNAME*, DWORD, void*);
 
 // Only the first CDPlay object calls CoInitialize.
 static bool bCoInitialized = false;
@@ -71,8 +71,8 @@ bool CDPlay::InitConnection(CDPlayConnection* pConnection)
     return true;
 }
 
-bool CDPlay::HostSession(char* sessionName, unsigned long dwFlags,
-    unsigned long maxPlayers, char* password)
+bool CDPlay::HostSession(char* sessionName, DWORD dwFlags,
+    DWORD maxPlayers, char* password)
 {
     if (!m_lpDP)
         return false;
@@ -126,7 +126,7 @@ DPSESSIONDESC2* CDPlay::GetCurrSession()
 {
     if (!m_lpDP)
         return NULL;
-    unsigned long dwSize = 0;
+    DWORD dwSize = 0;
     m_hRes = m_lpDP->GetSessionDesc(NULL, &dwSize);
     if (m_hRes != DPERR_BUFFERTOOSMALL || dwSize == 0)
         return NULL;
@@ -147,13 +147,13 @@ bool CDPlay::UpdateSessionDesc(DPSESSIONDESC2* lpSessionDesc)
     return true;
 }
 
-unsigned long CDPlay::CreatePlayer(char* sPlayerName, void* lpData, unsigned long dwSize, void* hEvent)
+DWORD CDPlay::CreatePlayer(char* sPlayerName, void* lpData, DWORD dwSize, void* hEvent)
 {
     if (!m_lpDP)
         return 0;
     DPNAME name;
-    unsigned long dpID;
-    unsigned long flags = 0;
+    DWORD dpID;
+    DWORD flags = 0;
     memset(&name, 0, sizeof(name));
     name.dwSize = sizeof(DPNAME);
     name.lpszShortNameA = sPlayerName;
@@ -166,7 +166,7 @@ unsigned long CDPlay::CreatePlayer(char* sPlayerName, void* lpData, unsigned lon
     return dpID;
 }
 
-bool CDPlay::DestroyPlayer(unsigned long playerId)
+bool CDPlay::DestroyPlayer(DWORD playerId)
 {
     if (!m_lpDP)
         return false;
@@ -176,13 +176,13 @@ bool CDPlay::DestroyPlayer(unsigned long playerId)
     return true;
 }
 
-unsigned long CDPlay::CreateGroup(char* sGroupName, void* pGroupData, unsigned long dwGroupDataSize, bool stagingArea)
+DWORD CDPlay::CreateGroup(char* sGroupName, void* pGroupData, DWORD dwGroupDataSize, bool stagingArea)
 {
     if (!m_lpDP)
         return 0;
     DPNAME dpName;
-    unsigned long dpId;
-    unsigned long flags = 0;
+    DWORD dpId;
+    DWORD flags = 0;
     dpName.dwSize = sizeof(DPNAME);
     dpName.dwFlags = 0;
     dpName.lpszShortNameA = sGroupName;
@@ -195,11 +195,11 @@ unsigned long CDPlay::CreateGroup(char* sGroupName, void* pGroupData, unsigned l
     return dpId;
 }
 
-unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* sGroupName, void* pGroupData, unsigned long dataSize, bool stagingArea)
+DWORD CDPlay::CreateGroupInGroup(DWORD dpidParent, char* sGroupName, void* pGroupData, DWORD dataSize, bool stagingArea)
 {
     DPNAME dpName;
-    unsigned long dpId;
-    unsigned long flags = 0;
+    DWORD dpId;
+    DWORD flags = 0;
     dpName.dwSize = sizeof(DPNAME);
     dpName.dwFlags = 0;
     dpName.lpszShortNameA = sGroupName;
@@ -212,7 +212,7 @@ unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* sGroupN
     return dpId;
 }
 
-bool CDPlay::DestroyGroup(unsigned long groupId)
+bool CDPlay::DestroyGroup(DWORD groupId)
 {
     if (!m_lpDP)
         return false;
@@ -220,7 +220,7 @@ bool CDPlay::DestroyGroup(unsigned long groupId)
     return m_hRes >= 0;
 }
 
-bool CDPlay::DeleteGroupFromGroup(unsigned long dpidParent, unsigned long dpidGroup)
+bool CDPlay::DeleteGroupFromGroup(DWORD dpidParent, DWORD dpidGroup)
 {
     m_hRes = m_lpDP->DeleteGroupFromGroup(dpidParent, dpidGroup);
     if (m_hRes < 0)
@@ -243,7 +243,7 @@ bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
     return true;
 }
 
-bool CDPlay::StartSession(unsigned long groupId)
+bool CDPlay::StartSession(DWORD groupId)
 {
     if (!m_lpDP)
         return false;
@@ -259,7 +259,7 @@ bool CDPlay::CloseSession()
     return m_hRes >= 0;
 }
 
-bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, GUID* lpGuidInstance, unsigned long dwFlags)
+bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, GUID* lpGuidInstance, DWORD dwFlags)
 {
     m_pGroupArray = pGroupArray;
     m_pGroupArray->Destroy(true);
@@ -269,7 +269,7 @@ bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, GUID* lpGuidInstan
     return true;
 }
 
-bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, GUID* lpGuidInstance, unsigned long dwFlags)
+bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, GUID* lpGuidInstance, DWORD dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
     m_pPlayerArray->Destroy(true);
@@ -279,7 +279,7 @@ bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, GUID* lpGuidIns
     return true;
 }
 
-bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, GUID* lpGuidInstance, unsigned long dwFlags)
+bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, DWORD dpidGroup, GUID* lpGuidInstance, DWORD dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
     m_pPlayerArray->Destroy(true);
@@ -289,7 +289,7 @@ bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned l
     return true;
 }
 
-bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned long timeOut, unsigned long dwFlags)
+bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, DWORD timeOut, DWORD dwFlags)
 {
     if (!m_lpDP)
         return false;
@@ -305,7 +305,7 @@ bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned lon
     return true;
 }
 
-bool CDPlay::SendChat(char* sMsg, unsigned long idFrom, unsigned long idTo)
+bool CDPlay::SendChat(char* sMsg, DWORD idFrom, DWORD idTo)
 {
     if (!m_lpDP)
         return false;
@@ -319,11 +319,11 @@ bool CDPlay::SendChat(char* sMsg, unsigned long idFrom, unsigned long idTo)
     return true;
 }
 
-bool CDPlay::Send(void* lpData, unsigned long dwSize, unsigned long idFrom, unsigned long idTo, bool guaranteed)
+bool CDPlay::Send(void* lpData, DWORD dwSize, DWORD idFrom, DWORD idTo, bool guaranteed)
 {
     if (!m_lpDP)
         return false;
-    unsigned long flags = DPSEND_GUARANTEED;
+    DWORD flags = DPSEND_GUARANTEED;
     if (!guaranteed)
         flags = 0;
     m_hRes = m_lpDP->Send(idFrom, idTo, flags, lpData, dwSize);
@@ -338,11 +338,11 @@ bool CDPlay::Send(void* lpData, unsigned long dwSize, unsigned long idFrom, unsi
 //    Receive --+-- from DPID_SYSMSG --> ReceiveSystemMsg --> SysMsg...
 //              |
 //              +-- from a player ----> ReceiveMsg
-bool CDPlay::Receive(unsigned long* pFromID, unsigned long* pToID, CDPlayMsg* pMsg, unsigned long dwFlags)
+bool CDPlay::Receive(DWORD* pFromID, DWORD* pToID, CDPlayMsg* pMsg, DWORD dwFlags)
 {
     if (!m_lpDP)
         return false;
-    unsigned long buffSize = pMsg->dataSize;
+    DWORD buffSize = pMsg->dataSize;
     do {
         m_hRes = m_lpDP->Receive(pFromID, pToID, dwFlags, pMsg->pData, &buffSize);
         if (m_hRes == DPERR_NOMESSAGES)
@@ -362,10 +362,10 @@ bool CDPlay::Receive(unsigned long* pFromID, unsigned long* pToID, CDPlayMsg* pM
 bool CDPlay::FlushReceiveQueue()
 {
     CDPlayMsg msg;
-    unsigned long buffSize;
-    unsigned long from;
-    unsigned long to;
-    unsigned long flags = DPRECEIVE_ALL;
+    DWORD buffSize;
+    DWORD from;
+    DWORD to;
+    DWORD flags = DPRECEIVE_ALL;
     buffSize = 0;
     while (1) {
         m_hRes = m_lpDP->Receive(
@@ -382,7 +382,7 @@ bool CDPlay::FlushReceiveQueue()
     return true;
 }
 
-bool CDPlay::AddSessionEnum(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long dwFlags)
+bool CDPlay::AddSessionEnum(const DPSESSIONDESC2* lpDPSessionDesc, DWORD dwFlags)
 {
     if (dwFlags & DPESC_TIMEDOUT)
         return false;
@@ -391,7 +391,7 @@ bool CDPlay::AddSessionEnum(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long
     return true;
 }
 
-bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* pMsg)
+bool CDPlay::ReceiveSystemMsg(DWORD toID, CDPlayMsg* pMsg)
 {
     switch (pMsg->GetId()) {
     case DPSYS_ADDGROUPTOGROUP:
@@ -426,21 +426,21 @@ bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* pMsg)
     return true;
 }
 
-bool CDPlay::AddGroupEnum(unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags)
+bool CDPlay::AddGroupEnum(DWORD dpid, const DPNAME* lpName, DWORD dwFlags)
 {
     CDPlayGroup* group = new CDPlayGroup(lpName->lpszShortNameA, dpid);
     m_pGroupArray->Add(group);
     return true;
 }
 
-bool CDPlay::AddPlayerEnum(unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags)
+bool CDPlay::AddPlayerEnum(DWORD dpid, const DPNAME* lpName, DWORD dwFlags)
 {
     CDPlayPlayer* player = new CDPlayPlayer(lpName->lpszShortNameA, dpid);
     m_pPlayerArray->Add(player);
     return true;
 }
 
-bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags)
+bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* lpConnection, DWORD dwConnectionSize, const DPNAME* lpName, DWORD dwFlags)
 {
     CDPlayConnection* conn = new CDPlayConnection(lpguidSP, dwConnectionSize,
         lpConnection, lpName->lpszShortNameA);
@@ -448,7 +448,7 @@ bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* lpConnection, unsigne
     return true;
 }
 
-void CDPlay::GetErrorDesc(long error, char* sDesc)
+void CDPlay::GetErrorDesc(HRESULT error, char* sDesc)
 {
     const char* description =
         "Unknown error?";
@@ -630,24 +630,24 @@ void CDPlay::GetErrorDesc(long error, char* sDesc)
     strcpy(sDesc, description);
 }
 
-bool CDPlay::SysMsgHost(DPMSG_HOST* pSysMsg, unsigned long toID)
+bool CDPlay::SysMsgHost(DPMSG_HOST* pSysMsg, DWORD toID)
 {
     m_isHost = true;
     return true;
 }
 
-bool CDPlay::SysMsgCreatePlayerOrGroup(DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID)
+bool CDPlay::SysMsgCreatePlayerOrGroup(DPMSG_CREATEPLAYERORGROUP* pSysMsg, DWORD toID)
 {
     return true;
 }
 
 bool CDPlay::SysMsgDestroyPlayerOrGroup(
-    DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID)
+    DPMSG_DESTROYPLAYERORGROUP* pSysMsg, DWORD toID)
 {
     return true;
 }
 
-bool CDPlay::AddPlayerToGroup(unsigned long groupId, unsigned long playerId)
+bool CDPlay::AddPlayerToGroup(DWORD groupId, DWORD playerId)
 {
     m_hRes = m_lpDP->AddPlayerToGroup(groupId, playerId);
     if (m_hRes < 0)
@@ -655,7 +655,7 @@ bool CDPlay::AddPlayerToGroup(unsigned long groupId, unsigned long playerId)
     return true;
 }
 
-bool CDPlay::DeletePlayerFromGroup(unsigned long groupId, unsigned long playerId)
+bool CDPlay::DeletePlayerFromGroup(DWORD groupId, DWORD playerId)
 {
     m_hRes = m_lpDP->DeletePlayerFromGroup(groupId, playerId);
     if (m_hRes < 0)
@@ -663,7 +663,7 @@ bool CDPlay::DeletePlayerFromGroup(unsigned long groupId, unsigned long playerId
     return true;
 }
 
-bool CDPlay::SetPlayerName(unsigned long playerId, char* sShort, char* sLong, unsigned long dwFlags)
+bool CDPlay::SetPlayerName(DWORD playerId, char* sShort, char* sLong, DWORD dwFlags)
 {
     if (!sLong)
         sLong = sShort;
@@ -678,10 +678,10 @@ bool CDPlay::SetPlayerName(unsigned long playerId, char* sShort, char* sLong, un
     return true;
 }
 
-bool CDPlay::GetPlayerName(unsigned long playerId, char* sShort, int maxShort, char* sLong, int maxLong)
+bool CDPlay::GetPlayerName(DWORD playerId, char* sShort, int maxShort, char* sLong, int maxLong)
 {
     CDPlayMsg name;
-    unsigned long size = 0;
+    DWORD size = 0;
     m_hRes = m_lpDP->GetPlayerName(playerId, NULL, &size);
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return false;
@@ -705,7 +705,7 @@ bool CDPlay::GetPlayerName(unsigned long playerId, char* sShort, int maxShort, c
     return true;
 }
 
-bool CDPlay::SetGroupData(unsigned long groupId, void* pData, unsigned long dwDataSize, unsigned long dwFlags)
+bool CDPlay::SetGroupData(DWORD groupId, void* pData, DWORD dwDataSize, DWORD dwFlags)
 {
     m_hRes = m_lpDP->SetGroupData(groupId, pData, dwDataSize, dwFlags);
     if (m_hRes < 0)
@@ -713,10 +713,10 @@ bool CDPlay::SetGroupData(unsigned long groupId, void* pData, unsigned long dwDa
     return true;
 }
 
-void* CDPlay::GetGroupData(unsigned long groupId, unsigned long* pdwSize, unsigned long dwFlags)
+void* CDPlay::GetGroupData(DWORD groupId, DWORD* pdwSize, DWORD dwFlags)
 {
     unsigned char* pData = NULL;
-    unsigned long dwSize = 0;
+    DWORD dwSize = 0;
     if (pdwSize)
         dwSize = *pdwSize;
     m_hRes = m_lpDP->GetGroupData(groupId, pData, &dwSize, dwFlags);
@@ -738,7 +738,7 @@ void* CDPlay::GetGroupData(unsigned long groupId, unsigned long* pdwSize, unsign
     return pData;
 }
 
-bool CDPlay::SetGroupName(unsigned long groupId, char* sShort, char* sLong, unsigned long dwFlags)
+bool CDPlay::SetGroupName(DWORD groupId, char* sShort, char* sLong, DWORD dwFlags)
 {
     if (!sLong)
         sLong = sShort;
@@ -753,10 +753,10 @@ bool CDPlay::SetGroupName(unsigned long groupId, char* sShort, char* sLong, unsi
     return true;
 }
 
-bool CDPlay::GetGroupName(unsigned long groupId, char* sShort, int maxShort, char* sLong, int maxLong)
+bool CDPlay::GetGroupName(DWORD groupId, char* sShort, int maxShort, char* sLong, int maxLong)
 {
     CDPlayMsg name;
-    unsigned long size = 0;
+    DWORD size = 0;
     m_hRes = m_lpDP->GetGroupName(groupId, NULL, &size);
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return false;
@@ -780,7 +780,7 @@ bool CDPlay::GetGroupName(unsigned long groupId, char* sShort, int maxShort, cha
     return true;
 }
 
-bool CDPlay::SetPlayerData(unsigned long playerId, void* pData, unsigned long dwDataSize, unsigned long dwFlags)
+bool CDPlay::SetPlayerData(DWORD playerId, void* pData, DWORD dwDataSize, DWORD dwFlags)
 {
     m_hRes = m_lpDP->SetPlayerData(playerId, pData, dwDataSize, dwFlags);
     if (m_hRes < 0)
@@ -788,10 +788,10 @@ bool CDPlay::SetPlayerData(unsigned long playerId, void* pData, unsigned long dw
     return true;
 }
 
-void* CDPlay::GetPlayerData(unsigned long playerId, unsigned long* pdwSize, unsigned long dwFlags)
+void* CDPlay::GetPlayerData(DWORD playerId, DWORD* pdwSize, DWORD dwFlags)
 {
     unsigned char* pData = NULL;
-    unsigned long dwSize = 0;
+    DWORD dwSize = 0;
     if (pdwSize)
         dwSize = *pdwSize;
     m_hRes = m_lpDP->GetPlayerData(playerId, pData, &dwSize, dwFlags);
@@ -815,9 +815,9 @@ void* CDPlay::GetPlayerData(unsigned long playerId, unsigned long* pdwSize, unsi
 
 // Never read.
 // Buf is set to NULL before allocation.
-unsigned char* CDPlay::GetPlayerAddress(unsigned long dpid, unsigned long* pSize)
+unsigned char* CDPlay::GetPlayerAddress(DWORD dpid, DWORD* pSize)
 {
-    unsigned long size = 0;
+    DWORD size = 0;
     unsigned char* buf = NULL;
     if (!m_lpDP)
         return NULL;
@@ -839,7 +839,7 @@ bool CDPlay::GetCaps(DPCAPS* dpCaps, bool guaranteed)
 {
     memset(dpCaps, 0, sizeof(DPCAPS));
     dpCaps->dwSize = sizeof(DPCAPS);
-    unsigned long flags = 0;
+    DWORD flags = 0;
     if (guaranteed)
         flags = DPGETCAPS_GUARANTEED;
     m_hRes = m_lpDP->GetCaps(dpCaps, flags);
@@ -848,7 +848,7 @@ bool CDPlay::GetCaps(DPCAPS* dpCaps, bool guaranteed)
     return true;
 }
 
-bool CDPlay::GetSendQueueSize(unsigned long from, unsigned long to, unsigned long& numMsgs, unsigned long& numBytes)
+bool CDPlay::GetSendQueueSize(DWORD from, DWORD to, DWORD& numMsgs, DWORD& numBytes)
 {
     m_hRes = m_lpDP->GetMessageQueue(from, to, DPMESSAGEQUEUE_SEND, &numMsgs, &numBytes);
     if (m_hRes < 0)
@@ -856,7 +856,7 @@ bool CDPlay::GetSendQueueSize(unsigned long from, unsigned long to, unsigned lon
     return true;
 }
 
-bool CDPlay::GetReceiveQueueSize(unsigned long from, unsigned long to, unsigned long& numMsgs, unsigned long& numBytes)
+bool CDPlay::GetReceiveQueueSize(DWORD from, DWORD to, DWORD& numMsgs, DWORD& numBytes)
 {
     m_hRes = m_lpDP->GetMessageQueue(from, to, DPMESSAGEQUEUE_RECEIVE, &numMsgs,
                                      &numBytes);
@@ -919,10 +919,10 @@ bool CDPlayLobby::Init()
     return true;
 }
 
-DPLCONNECTION* CDPlayLobby::GetConnectionSettings(unsigned long dwAppId, unsigned long* pSize)
+DPLCONNECTION* CDPlayLobby::GetConnectionSettings(DWORD dwAppId, DWORD* pSize)
 {
     DPLCONNECTION* buf;
-    unsigned long size = 0;
+    DWORD size = 0;
     if (!m_lpLobby)
         return NULL;
     m_hRes = m_lpLobby->GetConnectionSettings(dwAppId, NULL, &size);
@@ -945,7 +945,7 @@ DPLCONNECTION* CDPlayLobby::GetConnectionSettings(unsigned long dwAppId, unsigne
 // Retail bug: The locked settings buffer is never released.
 bool CDPlayLobby::TestLobbied()
 {
-    unsigned long size;
+    DWORD size;
     m_hRes = m_lpLobby->GetConnectionSettings(0, NULL, &size);
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return false;
@@ -962,7 +962,7 @@ bool CDPlayLobby::TestLobbied()
     return true;
 }
 
-bool CDPlayLobby::SetConnectionSettings(unsigned long dwAppId, DPLCONNECTION* pConnection)
+bool CDPlayLobby::SetConnectionSettings(DWORD dwAppId, DPLCONNECTION* pConnection)
 {
     if (!m_lpLobby)
         return false;
@@ -972,7 +972,7 @@ bool CDPlayLobby::SetConnectionSettings(unsigned long dwAppId, DPLCONNECTION* pC
     return true;
 }
 
-bool CDPlayLobby::SetGroupConnectionSettings(unsigned long dpidGroup, DPLCONNECTION* pConnection)
+bool CDPlayLobby::SetGroupConnectionSettings(DWORD dpidGroup, DPLCONNECTION* pConnection)
 {
     m_hRes = m_lpDP->SetGroupConnectionSettings(0, dpidGroup, pConnection);
     if (m_hRes < 0)
@@ -980,10 +980,10 @@ bool CDPlayLobby::SetGroupConnectionSettings(unsigned long dpidGroup, DPLCONNECT
     return true;
 }
 
-DPLCONNECTION* CDPlayLobby::GetGroupConnectionSettings(unsigned long dpidGroup)
+DPLCONNECTION* CDPlayLobby::GetGroupConnectionSettings(DWORD dpidGroup)
 {
     DPLCONNECTION* buf;
-    unsigned long size = 0;
+    DWORD size = 0;
     m_hRes = m_lpDP->GetGroupConnectionSettings(0, dpidGroup, NULL, &size);
     if (size == 0)
         return NULL;
@@ -1019,7 +1019,7 @@ bool CDPlayLobby::Connect()
 // Never called.
 // Send a standard lobby message.
 bool CDPlayLobby::SendStandardLobbyMsg(
-    unsigned long dwAppId, void* pData, unsigned long dwSize)
+    DWORD dwAppId, void* pData, DWORD dwSize)
 {
     if (!m_lpLobby)
         return false;
@@ -1033,7 +1033,7 @@ bool CDPlayLobby::SendStandardLobbyMsg(
 // Never called.
 // Send application data without the standard lobby flag.
 bool CDPlayLobby::SendLobbyMsg(
-    unsigned long dwAppId, void* pData, unsigned long dwSize)
+    DWORD dwAppId, void* pData, DWORD dwSize)
 {
     if (!m_lpLobby)
         return false;
@@ -1047,9 +1047,9 @@ bool CDPlayLobby::SendLobbyMsg(
 // Never called.
 // Retry after growing the buffer. A system or standard message
 // handled by the lobby is withheld from the application.
-bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
+bool CDPlayLobby::ReceiveLobbyMsg(DWORD dwAppId, CDPlayMsg* pMsg)
 {
-    unsigned long flags;
+    DWORD flags;
     if (!m_lpLobby)
         return false;
     do {
@@ -1068,9 +1068,9 @@ bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
 // DirectPlay first reports the address size. CDPlayConnection copies
 // the finished address, so the buffer only lives through construction.
 CDPlayConnection* CDPlayLobby::CreateProviderConnection(const GUID& provider,
-    const char* name, DPCOMPOUNDADDRESSELEMENT* elements, unsigned long count)
+    const char* name, DPCOMPOUNDADDRESSELEMENT* elements, DWORD count)
 {
-    unsigned long size = 0;
+    DWORD size = 0;
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &size);
     if (m_hRes != DPERR_BUFFERTOOSMALL || size == 0)
         return NULL;
@@ -1096,7 +1096,7 @@ CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
     char* sIPAddress, const char* sName, CDPlayConnection* pConnAppend)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
-    unsigned long count;
+    DWORD count;
     CAutoArray<CDPlayAddressElement> addresses;
     unsigned long i;
 
@@ -1128,7 +1128,7 @@ CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
 CDPlayConnection* CDPlayLobby::CreateIPXConnection(const char* sName, CDPlayConnection* pConnAppend)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
-    unsigned long count = 0;
+    DWORD count = 0;
     CAutoArray<CDPlayAddressElement> addresses;
     if (pConnAppend) {
         if (!EnumAddress(pConnAppend->pConnection, pConnAppend->size, &addresses))
@@ -1151,7 +1151,7 @@ CDPlayConnection* CDPlayLobby::CreateIPXConnection(const char* sName, CDPlayConn
 CDPlayConnection* CDPlayLobby::CreateModemConnection(const char* sName, char* sPhoneNbr, char* sModemString)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
-    unsigned long count = 0;
+    DWORD count = 0;
     elements[count].guidDataType = DPAID_ServiceProvider;
     elements[count].dwDataSize = sizeof(GUID);
     elements[count].lpData = const_cast<GUID*>(&DPSPGUID_MODEM);
@@ -1174,7 +1174,7 @@ CDPlayConnection* CDPlayLobby::CreateModemConnection(const char* sName, char* sP
 CDPlayConnection* CDPlayLobby::CreateSerialConnection(const char* sName, _DPCOMPORTADDRESS* comPortInfo)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
-    unsigned long count = 0;
+    DWORD count = 0;
     elements[count].guidDataType = DPAID_ServiceProvider;
     elements[count].dwDataSize = sizeof(GUID);
     elements[count].lpData = const_cast<GUID*>(&DPSPGUID_SERIAL);
@@ -1188,7 +1188,7 @@ CDPlayConnection* CDPlayLobby::CreateSerialConnection(const char* sName, _DPCOMP
     return CreateProviderConnection(DPSPGUID_SERIAL, sName, elements, count);
 }
 
-bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
+bool CDPlayLobby::HandleSystemLobbyMsg(DWORD dwAppId, CDPlayMsg* pMsg)
 {
     return true;
 }
@@ -1206,7 +1206,7 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
     return true;
 }
 
-bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsigned long dpidParent, unsigned long dwFlags)
+bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, DWORD dpidParent, DWORD dwFlags)
 {
     m_pGroupArray = pGroupArray;
     m_pGroupArray->Destroy(true);
@@ -1216,7 +1216,7 @@ bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsign
     return true;
 }
 
-bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, unsigned long dwFlags)
+bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, DWORD dpidGroup, DWORD dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
     m_pPlayerArray->Destroy(true);
@@ -1226,7 +1226,7 @@ bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsig
     return true;
 }
 
-bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, GUID* lpGuidInstance, unsigned long dwFlags)
+bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray, DWORD dpidGroup, GUID* lpGuidInstance, DWORD dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
     m_pPlayerArray->Destroy(true);
@@ -1238,7 +1238,7 @@ bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray,
     return true;
 }
 
-bool CDPlayLobby::EnumAddress(void* pConn, unsigned long size, CAutoArray<CDPlayAddressElement>* pArray)
+bool CDPlayLobby::EnumAddress(void* pConn, DWORD size, CAutoArray<CDPlayAddressElement>* pArray)
 {
     m_pAddressArray = pArray;
     m_pAddressArray->Destroy(true);
@@ -1248,16 +1248,16 @@ bool CDPlayLobby::EnumAddress(void* pConn, unsigned long size, CAutoArray<CDPlay
     return true;
 }
 
-bool CDPlayLobby::AddAddressEnum(const GUID* guid, unsigned long dataSize, const void* pData)
+bool CDPlayLobby::AddAddressEnum(const GUID* guid, DWORD dataSize, const void* pData)
 {
     m_pAddressArray->Add(new CDPlayAddressElement(guid, pData, dataSize));
     return true;
 }
 
-bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
+bool CDPlayLobby::GetIPAddress(DWORD dpid, char* sIPAddress)
 {
     sIPAddress[0] = 0;
-    unsigned long size;
+    DWORD size;
     unsigned char* buf = GetPlayerAddress(dpid, &size);
     if (!buf)
         return false;
@@ -1277,31 +1277,31 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
     return true;
 }
 
-int __stdcall EnumAddressCallback(const GUID& guidDataType, unsigned long dwDataSize, const void* lpData, void* lpContext)
+int __stdcall EnumAddressCallback(const GUID& guidDataType, DWORD dwDataSize, const void* lpData, void* lpContext)
 {
     CDPlayLobby* lobby = static_cast<CDPlayLobby*>(lpContext);
     return lobby->AddAddressEnum(&guidDataType, dwDataSize, lpData);
 }
 
-int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext)
+int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc, DWORD* lpdwTimeOut, DWORD dwFlags, void* lpContext)
 {
     CDPlay* dplay = static_cast<CDPlay*>(lpContext);
     return dplay->AddSessionEnum(lpDPSessionDesc, dwFlags);
 }
 
-int __stdcall EnumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
+int __stdcall EnumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, DWORD dwConnectionSize, const DPNAME* lpName, DWORD dwFlags, void* lpContext)
 {
     CDPlay* dplay = static_cast<CDPlay*>(lpContext);
     return dplay->AddConnectionEnum(lpguidSP, lpConnection, dwConnectionSize, lpName, dwFlags);
 }
 
-int __stdcall EnumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
+int __stdcall EnumGroupsCallback(DWORD dpid, DWORD dwPlayerType, const DPNAME* lpName, DWORD dwFlags, void* lpContext)
 {
     CDPlay* dplay = static_cast<CDPlay*>(lpContext);
     return dplay->AddGroupEnum(dpid, lpName, dwFlags);
 }
 
-int __stdcall EnumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
+int __stdcall EnumPlayersCallback(DWORD dpid, DWORD dwPlayerType, const DPNAME* lpName, DWORD dwFlags, void* lpContext)
 {
     CDPlay* dplay = static_cast<CDPlay*>(lpContext);
     return dplay->AddPlayerEnum(dpid, lpName, dwFlags);

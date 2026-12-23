@@ -826,10 +826,10 @@ void TPickANumber::MarkOut(int number)
 
 unsigned long get_available_disk_space()
 {
-    unsigned long sectorsPerCluster = 0;
-    unsigned long bytesPerSector = 0;
-    unsigned long numberOfFreeClusters = 0;
-    unsigned long totalNumberOfClusters = 0;
+    DWORD sectorsPerCluster = 0;
+    DWORD bytesPerSector = 0;
+    DWORD numberOfFreeClusters = 0;
+    DWORD totalNumberOfClusters = 0;
     unsigned long space = 0;
 
     BOOL ok = GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,

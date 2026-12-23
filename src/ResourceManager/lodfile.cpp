@@ -151,7 +151,7 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
         return LOD_NOT_OPEN;
 
     unsigned char* buffer;
-    unsigned long size = entry.size;
+    uLongf size = entry.size;
     if (compressItem) {
         size += (size >> 4) + 12;
         buffer = new unsigned char[size];
@@ -443,7 +443,7 @@ int LODFile::read(void* dest, int numBytes)
             dataPos = 0;
             unsigned char* packed = new unsigned char[indexEntry.csize];
             fread(packed, 1, indexEntry.csize, fileptr);
-            unsigned long bytesRead = dataBufferSize;
+            uLongf bytesRead = dataBufferSize;
             uncompress(dataBuffer, &bytesRead, packed, indexEntry.csize);
             delete[] packed;
         }

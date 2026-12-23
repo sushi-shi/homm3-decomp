@@ -3,6 +3,8 @@
 
 #include <bink.h>
 
+#include "fixed_ints.h"
+
 extern BINKSUMMARY BinkSummary;
 
 namespace BinkManager {

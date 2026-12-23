@@ -83,12 +83,12 @@ public:
     CDPlayHeroes();
     virtual ~CDPlayHeroes();
     void DestroyMsgQueue();
-    virtual bool SysMsgHost(DPMSG_GENERIC* pSysMsg, unsigned long toID);
-    virtual bool SysMsgSessionLost(DPMSG_GENERIC* pSysMsg, unsigned long toID);
+    virtual bool SysMsgHost(DPMSG_GENERIC* pSysMsg, DWORD toID);
+    virtual bool SysMsgSessionLost(DPMSG_GENERIC* pSysMsg, DWORD toID);
     virtual bool SysMsgDestroyPlayerOrGroup(
-        DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID);
+        DPMSG_DESTROYPLAYERORGROUP* pSysMsg, DWORD toID);
     virtual bool SysMsgCreatePlayerOrGroup(
-        DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID);
+        DPMSG_CREATEPLAYERORGROUP* pSysMsg, DWORD toID);
     bool PollRemote();
     // A peek leaves the queued packet in place. If it is compressed,
     // the returned message is a separate allocation.
@@ -533,7 +533,7 @@ void HandlePlayerWon(CNetMsg* pNetMsg);
 void HandlePlayerLost(CNetMsg* pNetMsg);
 void HandleNormalWinMsg(CNetMsg* pNetMsg);
 
-bool GetQueueSize(int toWho, unsigned long& numMsgs, unsigned long& queueSize);
+bool GetQueueSize(int toWho, DWORD& numMsgs, DWORD& queueSize);
 void ReceiveChat(char* cChat, int fromWho);
 
 int TransmitRemoteData(CNetMsg* pMsg, int toWho,
