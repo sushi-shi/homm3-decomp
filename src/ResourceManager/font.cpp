@@ -363,6 +363,10 @@ int font::LineWidth(const char* text) const
                 width += GetCharacterWidth(str[idx]);
             idx++;
         }
+#if HOMM3_FIX_BUGS
+        if (str[idx] == '\n')
+            idx++;
+#endif
     }
     return width;
 }
