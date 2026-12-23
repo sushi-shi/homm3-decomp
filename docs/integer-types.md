@@ -87,8 +87,9 @@ messages that are declared inside `singleselectionwindow.cpp` and
   numbers are replaced by pointers after the copy.
 - `CTradeRequestMsg` and `CHeroUpdateMsg` send two whole `hero` objects. A
   hero contains a `std::string` with the custom biography. Its pointer goes
-  to the other player, where it means nothing. A 64-bit hero is also 16
-  bytes larger, so it cannot talk to a 32-bit game.
+  to the other player, where it means nothing. `THeroRecord` in
+  [hero.h](../include/Game/hero.h) keeps the 16 bytes of the original string
+  in a build with another library, but fills them with zeros.
 
 A 64-bit version must read and send these field by field.
 

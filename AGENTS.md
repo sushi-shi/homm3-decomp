@@ -7,7 +7,8 @@ English Complete 4.0 release. Machine code may change.
 ## Compatibility
 
 - Prefer clearer control flow, safer interfaces and incremental C++17
-  migration. Keep the Win32 C++17 and Visual C++ 6.0 builds working.
+  migration. Keep the Visual C++ 6.0, Clang C++17 and
+  [Visual Studio](docs/visual-studio.md) builds working.
   Use the shared subset of the original STL and MFC where both require it.
   Update the [game](tests/engine_types.cpp) and [editor](tests/editor_types.cpp)
   compile-time checks when changing packed layouts or strongly typed interfaces.
