@@ -56,6 +56,13 @@ POSIX build compiles use C++17.
   saved games sent over the network, and a file's date.
 - [Folder.h](../include/Platform/Folder.h): the current folder, folder
   listings, deleting a file and the free disk space.
+- [Video.h](../include/Platform/Video.h): Smacker and Bink clips, opened
+  in an archive of `OpenFile.h`: RAD's calls and fields on Windows,
+  FFmpeg on the port. The cut is Loki's `smackmgr_linux.cpp`, but below
+  the game's own file, which stays.
+- [Sound.h](../include/Platform/Sound.h): sample handles and music streams:
+  Miles on Windows, the mixer on the port. How `soundmgr.cpp` picks a
+  Miles driver stays there for Windows alone.
 - [Instance.h](../include/Platform/Instance.h): the named event that keeps
   a second copy of the game from starting on Windows.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
@@ -579,8 +586,6 @@ read in both ports, and the other direct readers of `timeGetTime` and
 | --- | --- | --- |
 | Window, message pump, input, cursor | `kbwin.cpp`, `inputmgr.cpp`, `mousemgr.cpp` | `user32.cpp` over the platform window |
 | DirectDraw surfaces | `wingraph.cpp`, `mousemgr.cpp`, `smackmgr.cpp` | `ddraw.cpp`: memory surfaces, the primary is the window's screen |
-| Smacker and Bink | `smackmgr.cpp`, `binkmanager.cpp` | `rad.cpp` over the FFmpeg movies and the mixer |
-| Miles sound | `soundmgr.cpp` | `miles.cpp` over the mixer |
 | DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | Immersion force feedback | `forcefeedback.cpp` | `IFC.h`: no device initializes |
 | About box, WinHelp, menus, `ShellExecute` | `kbwin.cpp` | do nothing: the port has no Windows resources or help file |
@@ -595,10 +600,6 @@ Why these are still here, in the order they would move:
   surfaces the game blits to; `inputmgr.cpp` and the window behaviour
   are being changed for text entry and for playing in a window, so this
   piece waits for those to land rather than be merged twice.
-- Movies and sound: the RAD and Miles interfaces are the game's own view
-  of them (handles, flags, callbacks); they move as `include/Platform`
-  movie and sound interfaces once the files do, since both read the
-  game's archives through file handles.
 - Network play, force feedback, help and PCX: nothing to call on the
   port yet; they stay stubs until there is.
 
@@ -620,6 +621,11 @@ nothing, or answer with a fixed value, on purpose:
 | --- | --- | --- |
 | `claimInstance` | always succeeds | a second copy is not refused; the two share a player's folder, so the last to save a game or a setting wins |
 | `openForAccess` and `openFile` of an installed file for writing | open it for reading | the installed game is never written; the game only reads the archives it opens this way, and a write then fails and is logged |
+| `startSoundSystem`, `prepareSmacker` | nothing | Miles starts and Smacker's MMX switch have no counterpart |
+| `musicStatus`, `sampleStatus` of no handle | 0, no status | the game asks before its first music; Miles answers the same. Every other sound call without a handle is ignored as Miles does, and logged |
+| `pauseMovie` of no movie | nothing | the campaign window pauses a preview that did not open, which `openBink` has logged; Bink ignores it too |
+| `summarize`: the costs of reading, decoding and drawing | 0 | the game's first-start speed test then chooses Bink |
+| `smackerPreload`, `binkNoSkip` | ignored | a movie is read as it plays and never skips a frame |
 | `beginFineClock`, `endFineClock` | nothing | the host's clock is always as fine as the game needs |
 
 ## Shared-source edits

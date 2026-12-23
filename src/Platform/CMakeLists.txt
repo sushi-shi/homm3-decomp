@@ -42,7 +42,9 @@ add_library(Platform STATIC
   Sdl3/Audio.cpp
   Sdl3/Window.cpp
   Settings.cpp
-  Thread.cpp)
+  Sound.cpp
+  Thread.cpp
+  Video.cpp)
 if(EMSCRIPTEN)
   target_sources(Platform PRIVATE Web/Data.cpp Web/Page.cpp)
 endif()
@@ -58,9 +60,7 @@ add_library(Win32Shim STATIC
   Win32Shim/ddraw.cpp
   Win32Shim/dplay.cpp
   Win32Shim/kernel32.cpp
-  Win32Shim/miles.cpp
   Win32Shim/msvcrt.cpp
-  Win32Shim/rad.cpp
   Win32Shim/user32.cpp
   Win32Shim/victor_pcx.cpp)
 target_include_directories(Win32Shim PRIVATE

@@ -72,6 +72,7 @@
 #include "winmgr.h"
 #include "Platform/Clock.h"
 #include "Platform/Random.h"
+#include "Platform/Sound.h"
 #include "language.h"
 
 TDialogBox* GetCurrentNormalDialog();
@@ -654,8 +655,8 @@ void LostGame()
     do {
         gpSoundManager->service_sounds();
         platform::sleep(100);
-        status = AIL_stream_status(MP3stream);
-    } while (MP3stream && !done && status == SMP_PLAYING);
+        status = platform::musicStatus(MP3stream);
+    } while (MP3stream && !done && status == platform::soundPlaying);
 }
 
 // oldmain formats the completed game's turn count here.
@@ -2619,7 +2620,7 @@ static void InitVars()
     // The play handle is copied from the resource pointer just cleared.
     NULL_SAMPLE2.resSample = NULL;
     NULL_SAMPLE2.playSample =
-        reinterpret_cast<HSAMPLE>(NULL_SAMPLE2.resSample);
+        reinterpret_cast<platform::Sample>(NULL_SAMPLE2.resSample);
     gGameCommand = NO_GAME_COMMAND;
     gPalette = NULL;
     gpGame->viewFrame = 0;

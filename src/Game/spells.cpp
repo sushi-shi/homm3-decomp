@@ -36,6 +36,7 @@
 #include "wingraph.h"
 #include "winmgr.h"
 #include "language.h"
+#include "Platform/Sound.h"
 
 static int handle_sacrifice_beneficiary(message& msg);
 static int HandleCastSacrifice(message& msg);
@@ -733,7 +734,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            HSAMPLE place_sample;
+            platform::Sample place_sample;
             if (!IsQuickCombat())
                 place_sample = gpSoundManager->MemorySample(sample2b);
 
@@ -786,7 +787,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            HSAMPLE place_sample;
+            platform::Sample place_sample;
             if (!IsQuickCombat())
                 place_sample = gpSoundManager->MemorySample(sample2b);
 

@@ -5,13 +5,13 @@
 
 #include <string>
 
-#include <SMACK.H>
+#include "Platform/Video.h"
 
 namespace SmackManager {
 // Playback state for the main Smacker clip and its optional loop.
 struct SmackManagerStruct {
-    Smack* m_smack;               // video track handle
-    Smack* m_smack2;              // second (looping) clip handle
+    platform::SmackerMovie m_smack;               // video track handle
+    platform::SmackerMovie m_smack2;              // second (looping) clip handle
     int m_x;                      // blit origin on the screen bitmap
     int m_y;
     int m_w;                      // requested extent
@@ -56,7 +56,7 @@ struct SVideoDescriptor {
     bool m_fadeInSecondClip;
     // Fade out on abort, at the clip switch and at the natural end.
     bool m_fadeOut;
-    // Bink checks this row for BINKNOSKIP. Smacker reads row zero.
+    // Bink checks this row for binkNoSkip. Smacker reads row zero.
     bool m_noFrameSkip;
     // All 141 rows end in eight zero bytes. Neither decoder reads them.
     char m_unknown[8];

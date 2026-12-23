@@ -56,6 +56,7 @@ public:
 #include "winmgr.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
+#include "Platform/Sound.h"
 
 // The event building index is remapped before this lookup.
 const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
@@ -1973,8 +1974,8 @@ void t_campaign_movie::play()
                     if (speechDone)
                         speechEnd = GameTime::Get();
                 }
-            } else if (music && AIL_stream_status(MP3stream)
-                                    != SMP_PLAYING) {
+            } else if (music && platform::musicStatus(MP3stream)
+                                    != platform::soundPlaying) {
                 gConfig.musicOn /= 2;
                 gpSoundManager->StartMP3(music);
                 mp3Started = 1;
