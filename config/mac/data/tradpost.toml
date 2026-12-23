@@ -92,7 +92,7 @@ mac_section = 1
 mac_offset = 0x5a7c
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "TBuyArtifactWindow::Update reads g_dealCompleted in direct TOC storage 1+0x5a7c. The test at 0x1f6ca0 selects the accepted-trade or instructions text (IDs 163 and 164)."
+evidence = "TBuyArtifactWindow::Update reads bTradeMade in direct TOC storage 1+0x5a7c. The test at 0x1f6ca0 selects the accepted-trade or instructions text (IDs 163 and 164)."
 
 [[data]]
 retail_va = 0x6aaac4

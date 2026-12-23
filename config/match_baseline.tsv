@@ -2482,7 +2482,7 @@ kbwin	?KBChangeMenu@@YIXPAUHMENU__@@@Z	100.0000	100.0000	100.0000	0xf8180	tokens
 kbwin	?Process1WindowsMessage@@YIXXZ	100.0000	100.0000	100.0000	0xf7fb0	tokens1:3126b6e37bba
 kbwin	?SetMenus@@YIXPAUHMENU__@@H@Z	100.0000	100.0000	100.0000	0xf8220	tokens1:b8dfaf95a167
 kbwin	?SetNoDialogMenus@@YIXH@Z	100.0000	100.0000	100.0000	0xf81e0	tokens1:3f9d5c948b6e
-kbwin	?appAbout@@YGHPAUHWND__@@IIJ@Z	100.0000	100.0000	100.0000	0xf8140	tokens1:0a433e6d2cdd
+kbwin	?AppAbout@@YGHPAUHWND__@@IIJ@Z	100.0000	100.0000	100.0000	0xf8140	tokens1:0a433e6d2cdd
 kbwin	_WinMain@16	100.0000	100.0000	100.0000	0xf7a30	tokens1:6295abd88ec5
 levelupwindow	??0TLevelUpWindow@@QAE@PAVhero@@HHH@Z	100.0000	100.0000	100.0000	0xf8880	tokens1:a3565080ddc8
 levelupwindow	??1TLevelUpWindow@@UAE@XZ	100.0000	100.0000	100.0000	0xf9730	tokens1:d89d92b0cb2f

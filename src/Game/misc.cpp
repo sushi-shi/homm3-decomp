@@ -865,7 +865,7 @@ long FileSize(char* filename)
 
 // The last seed passed to the C runtime.
 DATA(0x0067fb94)
-static int g_randomSeed = 0x08156a03;
+static int iLastSeed = 0x08156a03;
 
 VA(0x0050c5f0, 0xE)
 DC_ADDRESS(0x0fe0b8, 0x18)
@@ -874,7 +874,7 @@ OD_ADDRESS(0x5bb8d0, 0x24)
 DC_LOC(784, 8)
 void SRand(int iSeed)
 {
-    g_randomSeed = iSeed;
+    iLastSeed = iSeed;
     srand(iSeed);
 }
 

@@ -172,7 +172,7 @@ DATA(0x00699280) extern heroWindowManager* gpWindowManager;
 // the last dialog change the system menu state.
 extern int gbInDialog;
 extern int gbSendMouseMoveMessages;
-extern int g_dialogNestCount;
+extern int iDialogNestCount;
 
 // Shared absolute deadline consumed by modal-dialog handlers, defined in
 // levelupwindow.cpp.
