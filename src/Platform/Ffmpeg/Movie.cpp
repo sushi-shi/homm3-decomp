@@ -290,12 +290,17 @@ private:
             std::uint32_t color = palette[m_frame->data[0][y * m_frame->linesize[0] + x]];
             return pack565((color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff);
         }
-        int luma = m_frame->data[0][y * m_frame->linesize[0] + x] - 16;
-        int u = m_frame->data[1][(y / 2) * m_frame->linesize[1] + x / 2] - 128;
-        int v = m_frame->data[2][(y / 2) * m_frame->linesize[2] + x / 2] - 128;
-        int scaled = 298 * luma;
-        return pack565((scaled + 409 * v + 128) >> 8, (scaled - 100 * u - 208 * v + 128) >> 8,
-                       (scaled + 516 * u + 128) >> 8);
+        // As BINKW32.DLL does: chroma of the nearest sample, and each term
+        // cut towards zero. Its factors of U and V are the other way round
+        // from the usual ones (2.017 for V, 1.596 for U), and the
+        // original's movies show it.
+        const int y16 = m_frame->data[0][y * m_frame->linesize[0] + x] - 16;
+        const int luma = std::max(y16, 0) * 0x950a / 32768;
+        const int u = m_frame->data[1][(y / 2) * m_frame->linesize[1] + x / 2] - 128;
+        const int v = m_frame->data[2][(y / 2) * m_frame->linesize[2] + x / 2] - 128;
+        return pack565(luma + v * 0x10235 / 32768,
+                       luma - u * 0x680f / 32768 - v * 0x3225 / 32768,
+                       luma + u * 0xcc4b / 32768);
     }
 
     Source m_source;
