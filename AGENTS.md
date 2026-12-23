@@ -26,10 +26,9 @@ then `merge new-world`. Publish each step before the next. Preserve
 downstream edits when resolving either merge. A published engine change
 only needs `merge new-world`.
 
-Chinese SoD (`decomp-sod-chs-3.1`) is finished. Its unoptimized build served
-as evidence for Complete's source and still does, but only Complete has to
-match its executable. Do not carry commits to that branch, and do not run or
-report its scores.
+Chinese SoD (`decomp-sod-chs-3.1`) is finished. It was evidence for
+Complete's source, which now matches its executable. Do not carry commits to
+that branch, and do not run or report its scores.
 
 ## Evidence
 
