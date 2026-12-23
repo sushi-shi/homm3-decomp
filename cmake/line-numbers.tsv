@@ -59,7 +59,7 @@ include/Game/map_io.h	7ede5bb41303431c	116	128
 include/Game/mapcell.h	743ba49119d75eac	118	132
 include/Game/mousemgr.h	d353f8f2c37ffe00	118	128
 include/Game/multiplayerwindow.h	752ad925139d0cd6	118	128
-include/Game/netmsg.h	0f55dbe1c294a4a4	126	129
+include/Game/netmsg.h	6f01ae0bc340ffd9	126	129
 include/Game/overview.h	8a931eaca8a205a0	120	129
 include/Game/recruit.h	b0b28c952b6bc26f	118	128
 include/Game/remote.h	684140c14018efc1	107	128
@@ -272,7 +272,7 @@ src/Game/spelldefs.cpp	a07520aeb8b5e3cf	124	128
 src/Game/spells.cpp	b7ee0e5b0b0eb28f	118	128
 src/Game/strip.cpp	f8fb685739108177	99	128
 src/Game/subwindow.cpp	08ac3204fadd918d	84	128
-src/Game/swapmgr.cpp	45273f08dc6a46c4	99	128
+src/Game/swapmgr.cpp	04d2d700ad2d2135	99	128
 src/Game/systemoptionswindow.cpp	99c3587e0276d798	121	128
 src/Game/text.cpp	65af01f4dcab6685	95	130
 src/Game/textntry.cpp	77ff879596c26868	98	129

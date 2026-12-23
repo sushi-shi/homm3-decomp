@@ -47,9 +47,9 @@ Several marketplace windows compute both sides of a transaction. What a window o
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DrawSelector`](../../src/Game/swapmgr.cpp#L1009) | Never read | SoD 3.1 | Stores slot coordinates and width. The drawing code uses their numeric values directly. |
-| [`SwapMons`](../../src/Game/swapmgr.cpp#L2082) | Unused | Complete | Obtains an army count and then calls GetNumArmies again for the actual checks. |
-| [`GetOurHero`](../../src/Game/swapmgr.cpp#L2292) | Never called | SoD 3.1 | Returns our side of the swap. The trade messages need the other hero's owner. |
+| [`DrawSelector`](../../src/Game/swapmgr.cpp#L1012) | Never read | SoD 3.1 | Stores slot coordinates and width. The drawing code uses their numeric values directly. |
+| [`SwapMons`](../../src/Game/swapmgr.cpp#L2085) | Unused | Complete | Obtains an army count and then calls GetNumArmies again for the actual checks. |
+| [`GetOurHero`](../../src/Game/swapmgr.cpp#L2295) | Never called | SoD 3.1 | Returns our side of the swap. The trade messages need the other hero's owner. |
 
 ## [src/Game/town.cpp](../../src/Game/town.cpp)
 
