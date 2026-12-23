@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "Insel des Feuers"
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "Der Teufel Memphos und seine Horden haben sich im Südosten der Insel niedergelassen. Zerstört ihn, bevor sein Einfluß die gesamte Region verdirbt."
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "Einige Engel leben in einem nahegelegenen Canyon. Vielleicht werden sie Euch im Kampf gegen die Teufel unterstützen."
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "Oh-oh... Teufelspuren im Gras. Sieht so aus, als ob einige der Biester schon herübergekommen sind."
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "Ein alter Mann humpelt auf Euch zu und sagt, daß er hungrig ist. Nachdem Ihr ihm Essen gegeben habt, erzählt er Euch, daß es in diesem Canyon Engel gibt, die Ihr zur Unterstützung brauchen könntet."
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "Memphos und seine Horde erblicken Eure Armee und greifen fröhlich an. Jetzt geht's ums Ganze, besiege Memphos und das Land ist gerettet!"
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "\"Ein Tribut an die Toten\""
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "Die Engel haben beschlossen, Euch in Eurem Kampf gegen die Teufel zu unterstützen."
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "Diese Gegend wimmelt von Teufelspuren. Es scheint, als ob sie die Küste erkunden."
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "Elfen-Späher erzählen Euch, daß es ungefähr vier Monate dauern wird, bis die Teufel genug Truppen zusammengetrommelt haben, um überzusetzen. Ihr müßt Memphos eliminieren, damit das nicht geschieht."
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "Der Schatten der Teufel kommt näher. Es bleibt Euch nicht viel Zeit, Memphos zu besiegen und dieses Land zu retten."

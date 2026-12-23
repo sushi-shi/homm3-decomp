@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "Les Fleuves de Discorde!"
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "La région où les fleuves Stin et Devos se rejoignent est sous l'emprise de 8 Seigneurs en guerre permanente et totale. Si un vainqueur émerge de la mêlée, il deviendra maître de tous les territoires, et contrôlera le commerce de quatre nations."

@@ -1,0 +1,93 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelea's champions (allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+#. missing: the release does not have it
+msgctxt "map.name"
+msgid "fnv:4e3f88069e65f744"
+msgstr ""
+
+#. missing: the release does not have it
+msgctxt "map.description"
+msgid "fnv:e9a565caf9b4d65f"
+msgstr ""
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.56.26.0.event.message"
+msgid "fnv:0a7d7944d089a84a"
+msgstr "Klekl sis k řece a přijímáš požehnání duchů vody."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.62.71.0.event.message"
+msgid "fnv:7dea6b00ca6a8956"
+msgstr "Během malého odpočinku u ohně sis všiml osamělého obelisku na poloostrově na západě."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.51.58.0.event.message"
+msgid "fnv:5840e8997d8f132e"
+msgstr "Na břehu moře sedí žena a pláče. Vypráví ti příběh o ztraceném dítěti a ďábelských únoscích, kteří ho unesli. Přísaháš jim krutou pomstu a nesmyslná invaze do vašeho světa tě ještě více rozzuřila."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.51.10.0.event.message"
+msgid "fnv:2f670c9e255a9a5f"
+msgstr "V klidných vodách severního moře myje nádobí nějaký stařec. Bohové světla! Je to otrok tvého otce. Zlo si dokonce troufá zničit nejlepšího přítele, jakého jsi kdy měl."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.38.15.0.event.message"
+msgid "fnv:18b79518dcc38059"
+msgstr "Jak ses přiblížil k lesíku, napadlo tě několik po zuby ozbrojených mužů. Jeden z nich řve: \"Stůj a vzdej se!\""
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.12.51.0.event.message"
+msgid "fnv:c5d6482eb0d83b46"
+msgstr "Pochoduješ se svými jednotkami vstříc svému osudu. Najednou jste si všimli osamělé postavy, která se vleče stejným směrem. Ptáš se jí, kam má namířeno, ale osoba tě ignoruje a mumlá něco o setkání se zlem."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.22.25.0.event.message"
+msgid "fnv:b628c1b67911ad1f"
+msgstr "Vidíš starý královský kočár, napůl zapadlý v bažině. Zdá se, že je tu už dlouho. Nechal jsi ho prohledat a tví bojovníci v něm nalezli malé množství zlata. Určitě tu toho bylo víc, ale už to pobrali nějací zloději."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.28.58.0.event.message"
+msgid "fnv:269ac96c0955e3a2"
+msgstr "Mezi skalami se ukrývalo několik pobudů. Někteří z nich by se k tobě chtěli přidat, ale to se nelíbí ostatním, kteří jejich nadšení nesdílejí."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.10.37.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "Zastavil ses, abys trochu vytrénoval své bojovníky. Okolní terén je pro výcvik ideální."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.53.52.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "Zastavil ses, abys trochu vytrénoval své bojovníky. Okolní terén je pro výcvik ideální."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.27.33.1.sign.text"
+msgid "fnv:dae4806114f0a3ed"
+msgstr ""
+"Mondovy loděnice.\n"
+"Pouze pro členy!"
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.25.38.1.bottle.text"
+msgid "fnv:9e51824ebaaafc90"
+msgstr "Vodní vír tě přenese do jiného světa."
+
+#. variant: from gelea's champions.h3m
+msgctxt "object.2.4.1.event.message"
+msgid "fnv:b2eb1788d1f0530b"
+msgstr "Zdá se, že tento vír tě zavedl do jiného světa. Pak ale zahlédneš blížící se loď, které na stěžni vlaje vlajka s rozšklebenou lebkou a zkříženými meči."
+
+#. missing: the release does not have it
+msgctxt "event.1.message"
+msgid "fnv:77eeeed0895d3673"
+msgstr ""
+
+#. variant: from gelea's champions.h3m
+msgctxt "event.2.message"
+msgid "fnv:f1fb2f731dc6854a"
+msgstr "Lidé přispěli vším, čím mohli, aby tvá snaha byla úspěšná."

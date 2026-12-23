@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: deluge.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:6584ee7402ff5661"
+msgstr "Potopa"
+
+msgctxt "map.description"
+msgid "fnv:a21923f53d14d92a"
+msgstr "Dlouhé měsíce pršelo. Voda odplavila většinu tvé země a rozdělila tvé království. Teď vznikly dvě strany, které chtějí ovládnout to, co kdysi patřilo tobě. To nemůžeš dopustit! Musíš znovu ovládnout celou svoji zemi."
+
+msgctxt "event.1.message"
+msgid "fnv:96d3da54574646c1"
+msgstr "Několik posledních měsíců bez přestávky pršelo. Voda zaplavila tvoji zemi a rozdělila tvé království na několik částí. Poddaní na to rychle zareagovali a dvě frakce toho chtějí rychle využít. Jejich záměr je jednoduchý: chtějí si vytvořit vlastní království. Musíš je zastavit dříve, než se jim to povede."
+
+msgctxt "event.2.message"
+msgid "fnv:32ec3cdf1ae8af45"
+msgstr "Kvůli neustálému dešti záplavy drasticky změnily terén kolem tvého hradu. Déšť určitě zcela zničil tvůj přístav a většinu, pokud ne všechny lodě v docích. Musíš najít cestu, jak se dostat k jiným frakcím. Toto povstání musí být zastaveno dříve, než se ti vymkne z rukou."
+
+msgctxt "event.3.message"
+msgid "fnv:796f90e98736c080"
+msgstr "Po týdnu hledání cesty, jak se dostat k ostatním, jsi to vzdal. Tvou poslední šanci budou zvědové. Poté, cos vyslal zvědy, sis sedl a odpočíváš. Teď si v klidu počkáš na jejich návrat."
+
+msgctxt "event.4.message"
+msgid "fnv:26f15524072e707e"
+msgstr "Tví zvědové měli štěstí. Jeden z nich ti přinesl zprávu, kterou potřebuješ. Podle všeho velká voda nezablokovala podzemní tunely. To je jediná cesta, kterou se dostaneš k jiným frakcím. Začínáš shromažďovat armádu a chystáš se vyrazit k podzemní bráně."

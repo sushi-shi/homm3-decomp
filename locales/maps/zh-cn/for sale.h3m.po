@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: for sale.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:29ee326160186b8b"
+msgstr "倾家荡产"
+
+msgctxt "map.description"
+msgid "fnv:69b02e660056fbfd"
+msgstr "一个富可敌国的领主要把他的城堡卖掉。只是对这个城堡垂涎已久的人并非你一个，你必须多挣点钱，以便能够高价把它买下来。还有一点要注意：如果你自己的城堡被别人占领，将自动退出这场竞争。"
+
+msgctxt "object.9.15.0.sign.text"
+msgid "fnv:2f6eca2434537542"
+msgstr ""
+"此处出售\n"
+"价格：50637金币"
+
+msgctxt "object.11.15.0.guard.proposal"
+msgid "fnv:524dc241b95062dd"
+msgstr "你要是带的钱不够，卫兵不会让你从这里通过。他们的报价是50637个金币。"
+
+msgctxt "object.11.15.0.guard.progress"
+msgid "fnv:64b7ac766d6e7484"
+msgstr "你身上的钱不够，卫兵禁止你通行。"
+
+msgctxt "object.11.15.0.guard.completion"
+msgid "fnv:aa906a10177bec99"
+msgstr "祝贺你！要是你出50637个金币，这个美丽的城堡就属于你的了。你是否要买下这个城堡？"
+
+msgctxt "object.14.13.0.sign.text"
+msgid "fnv:6e84042972c154e2"
+msgstr ""
+"此处出售\n"
+"价格：50637金币"
+
+msgctxt "object.2.2.0.guard.proposal"
+msgid "fnv:6905c683c4d63a41"
+msgstr "这个盒子里存放着神秘而又可怕的东西。卫兵们用怀疑的目光看着你。他们接到命令，只有经验值达到9级以上的英雄才能打开这个盒子。"
+
+msgctxt "object.2.2.0.guard.progress"
+msgid "fnv:f9c6c11a18a7e53c"
+msgstr "你的经验值还没有达到9级，卫兵不允许你打开这个盒子。"
+
+msgctxt "object.2.2.0.guard.completion"
+msgid "fnv:45f2af62bb4c31dc"
+msgstr "卫兵允许你这个经验值超过9级的英雄打开这个盒子。你是否立即要这样做？"
+
+msgctxt "event.1.message"
+msgid "fnv:cb144e481e140880"
+msgstr "强盗们突袭你的营寨，抢走了5037个金币，幸好部队没有人员伤亡。可是不明不白地被抢，着实令你心痛。"
+
+msgctxt "event.2.message"
+msgid "fnv:2059a60429e80e5e"
+msgstr "强盗们又攻打你的城堡了，快想办法制止这帮亡命之徒。"
+
+msgctxt "event.3.message"
+msgid "fnv:4e1e1ca19f3d3929"
+msgstr "一个富可敌国的领主要把他的城堡卖掉。他在这个小地方已经呆腻了，想去见见大世面。这个城堡的报价是50637个金币。领主宣布，谁能第一个付出这笔钱，城堡就归他。你必须注意，要是自己的城堡被别人占领，就会自动退出这场竞争。"
+
+msgctxt "event.4.message"
+msgid "fnv:d55754f7d6824687"
+msgstr "据说有一群强盗在这个地区猖狂肆虐，他们杀人放火，打家劫舍，简直是无恶不作。你命令部队严加戒备，不放过每个可疑人物。"
+
+msgctxt "event.5.message"
+msgid "fnv:6ba8179f9a2b1fc4"
+msgstr "这帮强盗果然不是等闲之辈。他们昨晚消灭了一支正规军，还抢走了15037个金币。你经过一番冥思苦想，下令立即在自己的城堡中征召大批预备役部队。同时要他们日夜坚守城堡，以防敌人发动突然袭击。"

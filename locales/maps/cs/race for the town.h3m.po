@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for the town.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:4f5fc0c0b7b4a065"
+msgstr "Závod o město"
+
+msgctxt "map.description"
+msgid "fnv:cf8bd629b294c8dd"
+msgstr "Nádherná dívka Lorel se zrovna stala plnoletou, ale její otec se nemůže rozhodnout, kterému jejímu nápadníkovi dá přednost. Aby ji zajistil manžela, který se o ni dokáže postarat, rozhodl se uspořádat závod. První muž, který dobude město Rithen Falls, stane se manželem jeho dcery. "

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: manifest destiny.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:cf891bca644c976a"
+msgstr "宿命"
+
+msgctxt "map.description"
+msgid "fnv:c4aab63d3df017fc"
+msgstr "临近的国家已经四分五裂。这片土地只能有一个国王。你要向其他领主显示你才是命中注定的统治者。"
+
+msgctxt "event.1.message"
+msgid "fnv:2c94039873d38a2d"
+msgstr "你已经初步显示了你的威力。现在是时候去实现你的宿命了。谁控制了资源，谁就控制了土地。能做到这件事的人一定是你！"

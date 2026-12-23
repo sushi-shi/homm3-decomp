@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crimson and clover.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:f4fd6d5bbbe04514"
+msgstr "Karmín a jetel"
+
+msgctxt "map.description"
+msgid "fnv:cf286adc38b2b3f8"
+msgstr "Včera, když ses plavil podél břehu své domoviny, jako mávnutím kouzelného proutku tě obklopila mlha. Když se za chvíli rozplynula, tvá loď byla na mělčině. Nedaleko jsi zahlédl opuštěný hrad. Jde tu o nějaký trik?"
+
+msgctxt "event.1.message"
+msgid "fnv:3847f4f003b20572"
+msgstr "V noci tě probudil obrovský rachot hromu. Podíval ses z okna a na hradním nádvoří jsi uviděl vznášet se obrovského ducha, který vypadal jako muž s jelení hlavou. \"Já pravím - ty a tři další budete soupeřit o titul vládce této země. Nesmíš zklamat. Jinak tvá krev svlaží jetel.\""

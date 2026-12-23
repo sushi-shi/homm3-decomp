@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: carpe diem - allied.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:7b6386d1aa10d1d4"
+msgstr "Využij dne (S)"
+
+msgctxt "map.description"
+msgid "fnv:c6f479f7892e71cf"
+msgstr ""
+"Před několika roky se bohové rozhodli, že už nemají zájem o žádnou část tohoto světa. Teď tu vládne totální anarchie.\n"
+"Všichni se obviňují z toho, že je bohové opustili. Sedíš na svém trůnu a rozhodl ses, že se svým spojencem jste jediní, kteří jsou schopni vládnout tomuto světu."
+
+msgctxt "object.66.0.1.scroll.message"
+msgid "fnv:c09e8c632fa77891"
+msgstr "Zrovna, když jsi chtěl sebrat starý pergamen, jsi uslyšel něco za sebou. Otočil ses a všiml sis, že za stromy jsou ukrytí nějací bojovníci. Nevíš proč, ale máš takový neodbytný pocit, že pokud pergamen sebereš, bojovníci zaútočí. Chceš sebrat ten svitek?"
+
+msgctxt "event.1.message"
+msgid "fnv:27f14ee6097a1198"
+msgstr "Věříš, že ne bohové opustili lidi, ale lidé opustili své bohy. Abys přivedl bohy zpátky, musíš přimět lidi k tomu, aby v ně opět začali věřit. Pokud to bude nutné, tak je přinutíš i násilím. "
+
+msgctxt "event.2.message"
+msgid "fnv:8d1427879918efdb"
+msgstr ""
+"Netrvalo ti dlouho, aby sis uvědomil, že lidé se nebudou klanět novým bohům tak snadno, jak bys chtěl.\n"
+"\"Budete mít, co jste chtěli,\" říkáš si sám pro sebe. \"Pokud je válka to, co chtějí, tak zrovna začíná!\""
+
+msgctxt "event.3.message"
+msgid "fnv:81b44afa4a4b9e3f"
+msgstr "Víš, že vedení války je nákladné, tak musíš obětovat nějaké suroviny, abys zlepšil svoje šance."

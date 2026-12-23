@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "La croce meridionale"
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "Alcuni dicono che questo arcipelago sia stato creato dagli antichi con la funzione di gigantesco calendario. Riuscirete a conquistare la regione? "
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "La conformazione di questo strano arcipelago ha indotto molti a ritenere che esso fu creato dagli antichi con la funzione di gigantesco calendario - o qualcosa del genere."
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "Le discussioni fra gli astrologi riguardo alle origini della regione sono diventate così accese nelle ultime settimane, al punto che essi vi hanno convinto a fare guerra contro i vostri vicini. A quanto sembra, l'ultima nazione rimasta potrà scrivere i libri di storia."

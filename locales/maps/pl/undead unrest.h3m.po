@@ -1,0 +1,126 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: undead unrest.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:0bfab974d95a0995"
+msgstr "Bunt żywych trupów"
+
+msgctxt "map.description"
+msgid "fnv:c07cebcfc05c1c0c"
+msgstr "Z zamku koszmarów uciekło wielu nieumarłych. Zbierają się wokół kaptura wampira. Musisz go odnaleźć, bo tylko w ten sposób możesz zakończyć bunt."
+
+msgctxt "object.66.13.0.sign.text"
+msgid "fnv:ac062a2878f6fb60"
+msgstr "Mnisi się wycofują... ciiii.... staraj się zachowywać jak najciszej."
+
+msgctxt "object.6.5.0.sign.text"
+msgid "fnv:db0e36b0379bc034"
+msgstr "Ziemia gryfa. "
+
+msgctxt "object.27.17.0.monster.message"
+msgid "fnv:854fbcd9f7de3f67"
+msgstr "Natykasz się na dużą grupę kościejów (każdy z nich ma torbę) trzymanych pod strażą w obozie najemników."
+
+msgctxt "object.6.6.0.monster.message"
+msgid "fnv:6c940da052cd981f"
+msgstr "Ożywieńcy patrzą się żarłocznie na gryfa. "
+
+msgctxt "object.66.14.0.monster.message"
+msgid "fnv:db3c65fd848ebd7b"
+msgstr "Zombie czekają chyba, aż mnisi skończą się modlić."
+
+msgctxt "object.40.22.0.monster.message"
+msgid "fnv:18fd3902cb84c583"
+msgstr "Mała grupka arcyliszy (z kieszeniami wypchanymi zdobyczami) przypatruje się fladze."
+
+msgctxt "object.39.30.0.monster.message"
+msgid "fnv:2639c98b8e595321"
+msgstr "Jeden z tych wampirów ma chyba niezłą tarczę."
+
+msgctxt "object.44.14.0.monster.message"
+msgid "fnv:a34a24b69a095b06"
+msgstr "Strażnicy areny trzymają chyba straż nad ożywieńcami (którzy mają coś w torbach)."
+
+msgctxt "object.63.4.0.monster.message"
+msgid "fnv:0a4139477c2bdf0f"
+msgstr "Wygląda na to, że zombie dobijają się bezsensownie do wrót uniwersytetu. "
+
+msgctxt "object.44.28.0.monster.message"
+msgid "fnv:6628724d68175f48"
+msgstr "Horda kościeji pędzi za uciekającymi się elfami. "
+
+msgctxt "object.40.56.0.monster.message"
+msgid "fnv:ad6d1cb4bee70040"
+msgstr "Wygląda na to, że ożywieńcy (którzy mają coś w torbach) spoglądają żarłocznie na konie."
+
+msgctxt "object.9.4.0.monster.message"
+msgid "fnv:1c08ae769455cb1c"
+msgstr "Zombie są chyba trzymani pod bramą w szachu przez dziesięciu mocarnych halabardników (jako dowód na ziemi leżą różne części ciał)."
+
+msgctxt "object.32.34.0.monster.message"
+msgid "fnv:f57d0adbbd81def4"
+msgstr "Wygląda na to, że zombie (niosący wypchane torby) dobijają się bezsensownie do wrót fortu na wzgórzu. "
+
+msgctxt "object.28.24.0.monster.message"
+msgid "fnv:e74cf8be08290b9b"
+msgstr "Niewielka grupka liszy snuje się pod frontowymi drzwiami do biblioteki, na których wisi tabliczka z napisem: \"Przerwa obiadowa, wracam za godzinę\". "
+
+msgctxt "town.36.6.0.name"
+msgid "fnv:6c3f420fea3a56b6"
+msgstr "Koszmar"
+
+msgctxt "town.36.6.0.event.1.message"
+msgid "fnv:041065cbfb17b00f"
+msgstr "Czarni rycerze postanawiają rozwiązać problem żywych trupów."
+
+msgctxt "town.36.6.0.event.2.message"
+msgid "fnv:6745de987027e004"
+msgstr "Za wyzwolenie zamku koszmarów z żywych trupów dostajesz dodatkowe zasoby."
+
+msgctxt "object.46.19.0.event.message"
+msgid "fnv:caec02355ac1d866"
+msgstr "Nad ziemię wzbija się upiorny smok i atakuje."
+
+msgctxt "object.39.40.0.monster.message"
+msgid "fnv:854fbcd9f7de3f67"
+msgstr "Natykasz się na dużą grupę kościeji (każdy z nich trzyma torbę), trzymanych pod strażą w obozie najemników. "
+
+msgctxt "object.31.58.1.monster.message"
+msgid "fnv:3e899ba8fa3dffda"
+msgstr "Gdy rozpoczyna się bitwa, spostrzegasz, że jeden z Nosferatu z przodu ma na sobie kaptur wampira."
+
+msgctxt "object.44.14.1.artifact.message"
+msgid "fnv:73f8a73a6aaef9fd"
+msgstr "Zombie przebijają się, aby strzec przedmiotu. Chcesz z nimi walczyć?"
+
+msgctxt "object.21.20.1.artifact.message"
+msgid "fnv:9491533b89303471"
+msgstr "Szkielety przedzierają się, aby strzec przedmiotu. Chcesz z nimi walczyć?"
+
+msgctxt "object.34.17.1.artifact.message"
+msgid "fnv:917df010cb40bbbe"
+msgstr "Zombie zrywają się z ziemi, aby strzec przedmiotu. Chcesz z nimi walczyć?"
+
+msgctxt "object.22.14.1.monster.message"
+msgid "fnv:f07cba1dab3ad208"
+msgstr "Wampiry (które mają torby pełne złota) chyba boją się wejść do jaskini, która znajduje się po prawej stronie."
+
+msgctxt "object.52.8.1.monster.message"
+msgid "fnv:8becb9e2122a2951"
+msgstr "Wampiry (które mają torby pełne złota) chyba wahają się, czy wejść do jaskini po prawej stronie. "
+
+msgctxt "object.45.1.1.artifact.message"
+msgid "fnv:7cab714035d29d01"
+msgstr "Szkielety przedzierają się, aby strzec przedmiotu. Chcesz z nimi walczyć?"
+
+msgctxt "event.1.message"
+msgid "fnv:717425c3ba00723b"
+msgstr "Zniknięcie kaptura wampira (nie mówiąc już o rebelii żywych trupów) wprawiło władcę zamku koszmarów w złość. Jeśli to on znajdzie kaptur jako pierwszy, wszystko będzie stracone."
+
+msgctxt "event.2.message"
+msgid "fnv:956b532e64a18c6b"
+msgstr "Zgodnie z informacją pochodzącą z pewnego źródła widziano pewnego Nosferatu w kapturze. Tenże Nosferatu z pewnością zszedł na jakiś czas do podziemi (aby uciec przed zemstą zamku koszmarów). "

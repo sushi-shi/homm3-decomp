@@ -1,0 +1,92 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: twins.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:489d6c261a9af5a0"
+msgstr "Dvojčata"
+
+msgctxt "map.description"
+msgid "fnv:c04d8fc7bc419f24"
+msgstr "Královský syn si vybral svoji nastávající manželku. Svatba bude za šest měsíců. Všichni lidé v zemi žijí v radostném očekávání. Vlastně, skoro všichni."
+
+msgctxt "object.20.21.0.event.message"
+msgid "fnv:379aaccc947cace5"
+msgstr "Zdá se, že jsi došel k nějakému druhu magické země. Strážci před tebou se však netváří zrovna nadšeně, že tě vidí. \"Co je to za místo?\" ptáš se. Od strážců se však dočkáš jen toho nejchladnějšího pohledu. Cítíš, že tato napjatá chvíle nebude trvat dlouho."
+
+msgctxt "object.10.3.0.sign.text"
+msgid "fnv:5560bd7e05599c27"
+msgstr ""
+"Pozor na to, co číhá na východě!\n"
+
+msgctxt "object.28.12.0.event.message"
+msgid "fnv:dc78ccdead10ea56"
+msgstr "Na zemi leží lano, jehož druhý konec mizí někde mezi stromy. Opatrně se k lanu přibližuješ. Jeden z tvých věčně hladových bojovníků zahlédne na konci lana uvázané jablko a rozběhne se k němu. Náhle zvoláš: \"NEDĚLEJ TO! JE TO PAST!\""
+
+msgctxt "object.8.33.0.event.message"
+msgid "fnv:5dab77f65e3afc07"
+msgstr "Pod stromy se opaluje nějaká žena. Když přijdeš blíž, všimneš si, že je skoro nahá. Nechceš být nezdvořilý, a tak sundáváš helmu a chceš se jí představit. Když tě žena zahlédla, vyskočila a začala utíkat pryč. Na zemi zůstaly pouze všechny její cennosti."
+
+msgctxt "object.1.24.0.event.message"
+msgid "fnv:a70344a403a6f461"
+msgstr "Přepadení! Vlčím nájezdníkům se nelíbí, že jsi vstoupil na místo, které jim patří."
+
+msgctxt "object.10.27.0.event.message"
+msgid "fnv:c20059fa4e35b652"
+msgstr "Jeden z tvých hlídačů ti oznámil, že nějaký dřevorubec kácí stromy na tvém území. Tvé jednotky na něho zaútočily. Ten radši nechal ležet všechny svoje věci a vzal nohy na ramena."
+
+msgctxt "town.8.25.0.event.1.message"
+msgid "fnv:0ef00914d22c3380"
+msgstr ""
+"Přijala jsi poselství od krále, ohledně svého vztahu s jeho synem. Čteš:\n"
+"\"I když můj syn již dlouhé roky cítí k tvé sestře zvláštní náklonnost, došel jsem k rozhodnutí, že by se měl oženit s tebou, ne s ní. Mám takový pocit, že jsi nejvhodnějším člověkem, který by mému synovi měl pomáhat vládnout. Rozhodl jsem se tak pro dobro mého syna a celého království. Svatba se bude konat ode dneška za šest měsíců. Doufám, že moje rozhodnutí přijímáš a věřím, že moji vůli splníš.\n"
+"Král.\"\n"
+"Nevěřícně hledíš na tento dopis. Čteš si ho znova a znova. To je to nejlepší, co tě mohlo potkat. Stále tomu nemůžeš uvěřit. To chce pořádnou oslavu! Zavolala jsi svého rádce a vypravuješ mu o královské poctě."
+
+msgctxt "town.8.25.0.event.2.message"
+msgid "fnv:3b4065729b878031"
+msgstr ""
+"Spolu se svými služebníky začínáte plánovat všechno na velký den. Jeden ze služebníků se tě zeptal, co na to všechno říká tvoje sestra-dvojče. Náhle se cítíš provinile. Jistě ji to nepotěší. Zároveň cítíš i úlevu. Tvá sestra vždy dostala to, co chtěla. Teď se najednou obáváš její horkokrevné povahy.\n"
+"Víš, že by mohla svatbu překazit, protože není nevěstou. Služebná tě varuje, abys nenechala nic náhodě, protože tvoje sestra je nevyzpytatelná. Kdykoliv může zničit plány na chystanou svatbu."
+
+msgctxt "town.8.25.0.event.3.message"
+msgid "fnv:e0f2069a90787ab2"
+msgstr "Vyslala jsi rychlého posla s dopisem ke své sestře, kde ji žádáš o schůzku. Doufáš, že sestra přijme zprávy posledních dnů dobře. Posel váhavě vzal poselství a vyrazil na cestu."
+
+msgctxt "town.8.25.0.event.4.message"
+msgid "fnv:6aeaf883c60db1eb"
+msgstr ""
+"Vrátil se posel s odpovědí na tvůj dopis. Nahlas ti čte odpověď.\n"
+"\"Je můj! Nikdy ho nedostaneš. Je můj! Pamatuj si to, sestřičko. Nikdo nás přece od sebe nerozezná. To si snad nevzpomínáš, jak jsme se často vydávaly jedna za druhou? Buď si jistá, že historie se může opakovat.\n"
+"Navěky tvoje dvojče.\"\n"
+"\"Ona se snad pomátla,\" říkáš si sama pro sebe. \"Určitě mě chce zabít a zaujmout moje místo při svatbě. To jí ale nedovolím.\" Nařídíš svému veliteli stráže, aby posílil městskou posádku. Bez tvého souhlasu se do města nikdo nedostane."
+
+msgctxt "town.8.25.0.event.5.message"
+msgid "fnv:5f3dd2501dad3e3e"
+msgstr ""
+"Nastal velký den. Stojíš oblečená v nádherných svatebních šatech. Královská družina tě přišla doprovodit do královského paláce k svatební hostině. Tvá sestra zkoušela v záchvatu žárlivosti zničit tvůj velký den. Ale nepovedlo se jí to. Měla v plánu tě dokonce zabít. Byla však chycena, uvězněna a zavřena na doživotí.\n"
+"Od teď budeš žít šťastně."
+
+msgctxt "object.22.26.1.event.message"
+msgid "fnv:e28a0a945abe4c81"
+msgstr "Objevili jste jeskyni na úpatí hory. Rozhodli jste se ji prozkoumat. Uvnitř jste nalezli ležet několik zmrzačených částí lidského těla. Poslední věc, kterou potřebujete, je zkoumat, kdo to udělal. Při odchodu z jeskyně jeden z tvých bojovníků o něco zakopl."
+
+msgctxt "town.29.23.1.event.1.message"
+msgid "fnv:a7f0f9486d218850"
+msgstr ""
+"Přijala jsi královské poselství ohledně svého vztahu s jeho synem. Čteš:\n"
+"\"I když můj syn již několik let k tobě chová zvláštní náklonnost, došel jsem k závěru, že by se měl radši oženit s tvou sestrou. Mám takový pocit, že je nejvhodnější osobou, která mu pomůže vládnout. Jsem si vědom, že ti tato zpráva způsobí bolest, ale je to v zájmu mého království.\n"
+"Král.\"\n"
+"Naštvaně jsi dopis roztrhala na malé kousíčky. Tvé plány, že se staneš královnou, jsou ztraceny. V návalu zlosti rozbíjíš, co ti přijde pod ruku. Pak náhle dostaneš nápad. Nikdo vás přece od sebe nerozezná. Co kdybys svou sestru zabila a zaujala její místo?\n"
+"Popadne tě smích. Podíváš se na sebe do zrcadla a opět se rozesměješ."
+
+msgctxt "town.29.23.1.event.2.message"
+msgid "fnv:13fdd09a68594d15"
+msgstr "Tvá sestra se dnes vdává. Tvé plány, že ji zabiješ a budeš se vydávat za ní, nevyšly. Král se dozvěděl o tvých plánech a poslal své stráže, aby tě zatkly a navěky uvěznily. Kvůli tvé žárlivosti je zničený celý tvůj život. Již nikdy nespatříš denní světlo."
+
+msgctxt "event.1.message"
+msgid "fnv:365228ca6f0aee88"
+msgstr "Bylo vydáno prohlášení. Královský syn si vybral svoji nastávající manželku. Všechno se připravuje na velký den. Nastávající událost jistě vstoupí do historie. Všichni lidé v zemi žijí v radostném očekávání. Vlastně, skoro všichni."

@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: judgement day.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f7fc5f0c0c2316f"
+msgstr "Dzień sądu"
+
+msgctxt "map.description"
+msgid "fnv:418251e52dd0d4e6"
+msgstr "Legenda mówi, że gdzieś w podziemiach ukryty jest legendarny Miecz Sprawiedliwości. Trzech najpotężniejszych Władców Podziemi wyruszyło, aby go zdobyć. Ten kto tego dokona będzie rządził światem."
+
+msgctxt "object.1.16.0.artifact.message"
+msgid "fnv:de1e59b200de1b46"
+msgstr "Na marmurowym ołtarzu spoczywa miecz. Czy chcesz chwycić jego rękojęść?"
+
+msgctxt "object.1.17.0.monster.message"
+msgid "fnv:8571ac441aef5470"
+msgstr "Ci strażnicy od wielu wieków strzegą świętego Miecza Sprawiedliwości. Pokonaj ich, a będzie twój!"
+
+msgctxt "event.1.message"
+msgid "fnv:9c22ac397bd1f1c5"
+msgstr "Gdzieś w tych korytarzach ukryty jest Miecz Sprawiedliwości. Trzech najpotężniejszych Władców Podziemi wyruszyło, aby go zdobyć. Ten kto tego dokona będzie rządził światem."
+
+msgctxt "event.2.message"
+msgid "fnv:e2e4b3e43e5980a9"
+msgstr "Poborca z prawdziwą przyjemnością przypomina, że nadszedł czas płacenia podatków."

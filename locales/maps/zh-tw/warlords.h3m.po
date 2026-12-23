@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "軍閥！"
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "史汀與戴佛斯河交會的這塊區域中共有8位軍閥，他們爭戰多年，希望奪得此地區的控制權。贏得這場戰爭的人可統治此區域，並且控制 4 個國家的貿易。"

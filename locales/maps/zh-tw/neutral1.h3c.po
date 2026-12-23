@@ -1,0 +1,190 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: neutral1.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8c8797d26038e7b2"
+msgstr "戰利品"
+
+msgctxt "campaign.description"
+msgid "fnv:7490b71634d13778"
+msgstr "在奮戰時期，您的傭兵將可獲得很大的獎賞。奈恩已經由東方重創伊拉西亞，因此現在是由西方進擊的大好時機。伊拉西亞的土地已經垂手可得了！"
+
+msgctxt "scenario.1.region"
+msgid "fnv:3f799f296f5306cd"
+msgstr "你和塔塔利亞的國王特拉洛斯克簽訂了一紙傭兵合約，他最大的願望就是希望他的國土不再只是沼澤地，現在伊拉西亞正逢兵荒馬亂，對他來說不正是可以擴展塔塔利亞國界的時刻嗎？"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:25ae2a62e083e599"
+msgstr "如同閣下您所預知的，葛萊風哈特國王的死帶給您的傭兵團隊許多機會，來自塔塔利亞的一位傳令兵代表特拉洛斯克國王與我們接觸。二十年前，在數場伊拉西亞西岸的邊界前哨戰之後，塔塔利亞簽訂停戰的同意書。如今葛萊風哈特國王已經死了，他們的同意書也將隨他的死而失效。侵略性的戰術一向不是塔塔利亞軍隊的特色，但是他們的軍隊陣容龐大，而且一旦他們佔有伊拉西亞的土地，他們絕對就會守得住。然而，他們需要一位將領來帶領他們的英雄擴展疆土，以便容納不斷成長的人口。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:8e4107c4b5e14ef2"
+msgstr "克魯洛德的領導者溫斯頓包拉格斯公爵和你簽了一紙傭兵合約，要求你進行一系列襲擊伊拉西亞領域的行動，這個計劃就是要竊取足夠的金錢以便讓克魯洛德的軍隊購買其它用途的軍需品。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:062aa382b50a18cc"
+msgstr "你的能力已經受到克魯洛德這個野蠻國家的注意，他們和伊拉西亞軍隊在西部邊界的前哨戰是非常傳奇的，很多人稱讚是因為他們的強悍，使伊拉西亞的軍隊吃盡苦頭。最近他們也有一場成功的邊界突襲，並擄獲大量的戰犯，審問之後，他們的懷疑已得到肯定的答案，沒有葛萊風哈特國王，伊拉西亞就已失去了靈魂。你的目標就是在克魯洛德到達之前快速奪取伊拉西亞的土地，一旦他們得到他們所需的資源....戰爭的勝敗就需要商榷了。到那時，你的獨立參與是必要的。假如你被俘虜，克魯洛德會宣稱你是一位過度熱心的氏族部落領袖，完全在這個國家的利益之外行動。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:05483c0ef3704640"
+msgstr "塔塔利亞的特拉洛斯克國王和克魯洛德的包拉格斯公爵都在尋求你的服務，兩個國家都已擺好姿態準備爭取他們兩國中間最後的那塊土地。諷刺的是這塊土地並沒什麼價值，你必須決定要服務那個國家，這個決定權完全在你手中。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c540e7a838fa1b92"
+msgstr "塔塔利亞和克魯洛德的代表都尋求你的服務....再一次地，兩個國家都聲稱在他們兩國之間的伊拉西亞土地是屬於他們的。這個地區的伊拉西亞城堡已經所剩無幾了，他們只不過是區域抵抗的象徵，最激烈的戰爭會發生在塔塔利亞和克魯洛德之間。諷刺的是，這塊土地並不值錢。這將會是場邊界戰，塔塔利亞企圖將他們的疆土從低地擴展到丘陵區，克魯洛德則是想要阻止塔塔利亞前進到他們北邊的疆界。無論你為那一方而戰，另外一方都會視你為叛徒。所以，請做明智的選擇，選擇會戰勝的那一方，你的生命就全靠它了。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:ea08900706ea7bbb"
+msgstr "邊境"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:7742d38f0c3c9482"
+msgstr "你必須佔領所有的礦藏，才能獲得勝利。你的英雄在本場景最多只能昇到第12級，但你的最強的8個英雄可以被帶到本戰役的最後一個場景中。"
+
+msgctxt "scenario.1.object.48.25.0.sign.text"
+msgid "fnv:504446ff3dea4864"
+msgstr "歡迎來到塔塔利亞。"
+
+msgctxt "scenario.1.object.49.28.0.sign.text"
+msgid "fnv:3f3452d8f499fd2e"
+msgstr "歡迎來到伊拉西亞。"
+
+msgctxt "scenario.1.object.27.24.0.sign.text"
+msgid "fnv:bec4af230a5ab9c3"
+msgstr "塔塔利亞的第六座神廟"
+
+msgctxt "scenario.1.object.9.28.0.sign.text"
+msgid "fnv:b2a58fb942691736"
+msgstr "阿布杜爾的攻城武器店，不二價"
+
+msgctxt "scenario.1.object.60.11.0.sign.text"
+msgid "fnv:e2bb7bf3e29c8be1"
+msgstr "梭里安村─謝絕訪客"
+
+msgctxt "scenario.1.object.32.8.0.monster.message"
+msgid "fnv:30fa5414a763402f"
+msgstr "這些豺狼人不想再守衛這頂帳蓬了，經過一陣子的討論後，他們決定加入你的陣營。"
+
+msgctxt "scenario.1.object.10.9.0.sign.text"
+msgid "fnv:7f721677b47ff7a3"
+msgstr "皇家遊艇─大使專用！"
+
+msgctxt "scenario.1.object.42.19.0.event.message"
+msgid "fnv:a2a16b88c9696311"
+msgstr "一小群豺狼人出現在前方的路上，當他們走向你時（不具任何威脅意味），他們的領導者給了你一份正式的官方文件，上面說：「這些軍隊是秉持著塔塔利亞的偉大榮耀而來，請任意運用。特拉洛斯克國王」"
+
+msgctxt "scenario.1.object.44.64.0.sign.text"
+msgid "fnv:8132de6365bf9edd"
+msgstr "阿布杜爾的防禦訓練營─歡迎光臨"
+
+msgctxt "scenario.1.object.57.71.0.event.message"
+msgid "fnv:0f6e39c1ae5344bd"
+msgstr "這條路一直通往伊拉西亞，不過在你繼續前進之前，應該先守好這個區域。"
+
+msgctxt "scenario.1.object.31.47.0.sign.text"
+msgid "fnv:47d5951704cf3648"
+msgstr "沼澤妖精─請勿打攪"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:540ac1cfc6b33c64"
+msgstr "你從特拉洛斯克國王那裡得到的指令是很簡單的：佔領此區域的每一個礦，如此一來塔塔利亞用來進攻伊拉西亞的龐大軍隊就可以得到足夠的資源。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:656e87d1ad84b605"
+msgstr "不過有好消息也有壞消息。好消息是此區域有三座伊拉西亞的前哨基地因為東方的戰事而被棄置不用。壞消息是他們調派援軍的速度比我們快，所以你得趕快行動。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:8632a03ed9bbc454"
+msgstr "當然了，如果你能將此區域中所有的敵人消滅，你就能悠閒地完成你的合約了...."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:d10a48483c3e7a2f"
+msgstr "金礦"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:3a30241b192c7579"
+msgstr "你必須要累積 200,000 萬元的黃金，才能夠獲得勝利。你的英雄在本場景最多只能昇到第 12 級，但你的最強的 8 個英雄可以被帶到本戰役的最後一個場景中。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:11c007dccf6ec0ee"
+msgstr "我們在東邊的國界上與伊拉西亞人發生過數次遭遇戰，有人甚至說是我們使他們的戰士變得比以前更強了。最近的一次邊境衝突是我方獲勝，不過也造成了相當大量的俘虜問題。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:5df44a252d86205e"
+msgstr "在拷問過這些俘虜後，我們的懷疑得到了證實。伊拉西亞人在失去了他們的國王之後，人心渙散。我們的目標不是要挑起戰爭，而是儘快地掠奪我們能夠抵達的區域。一旦我們獲得了所需要的資源....就可以再來討論戰爭的問題。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:779778cab7e32064"
+msgstr "在此之前，我們希望你能夠帶一支孤軍前往東部掠奪伊拉西亞的領土。如果你被俘了，我們會聲稱你是一位具有野心的氏族領袖，並非為了我國的利益而行動。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:5cd95180e61313fb"
+msgstr "你會得到很好的酬勞，不過在此之前你得盡力做事。公爵認為克魯洛德至少需要 200,000 萬元黃金，才能進行更進一步的行動。去吧，祝你好運。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:cf00e18fd595501a"
+msgstr "貪婪"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9d886f115f428c98"
+msgstr "你必須要佔領所有敵方城鎮和城堡，並且擊敗所有敵方英雄，才能獲得勝利。無論你選擇投靠哪一方，另一方將會永遠視你為叛徒。"
+
+msgctxt "scenario.3.object.46.66.0.sign.text"
+msgid "fnv:38b8d319d1f4f28c"
+msgstr "南路"
+
+msgctxt "scenario.3.object.60.16.0.sign.text"
+msgid "fnv:a7a1358c04d32daa"
+msgstr "北路"
+
+msgctxt "scenario.3.object.96.43.0.sign.text"
+msgid "fnv:1b72f59484ee91e2"
+msgstr "惡鬼村"
+
+msgctxt "scenario.3.object.87.57.0.sign.text"
+msgid "fnv:1ec33d737937ed15"
+msgstr "半獸人村"
+
+msgctxt "scenario.3.object.43.66.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "埋伏著的盜匪突然跳出來並且展開攻擊！"
+
+msgctxt "scenario.3.object.76.15.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "埋伏著的盜匪突然跳出來並且展開攻擊！"
+
+msgctxt "scenario.3.object.50.14.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "埋伏著的盜匪突然跳出來並且展開攻擊！"
+
+msgctxt "scenario.3.object.27.60.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "埋伏著的盜匪突然跳出來並且展開攻擊！"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:f17dd08912b73556"
+msgstr "你得到了特拉洛斯克國王的訊息：「我很高興你選擇我們這一方，你對那些愚蠢的野蠻人的作戰方式的瞭解，使你在作戰時能佔很大的優勢。不過包拉格斯公爵也懸賞要你的人頭，他認為你是一位叛徒。」"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0d4caa8eb3324ab9"
+msgstr "「這會是一場持續到最後的戰役，我們希望能將疆界拓展到克魯洛德的山區，而他們則想要阻止我們。一支象徵性的伊拉西亞部隊可能會在中央被逮，不過我們實在沒辦法、也不能做甚麼。」"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:73e98e97c976d470"
+msgstr "「你做得好的話，就會成為所有塔塔利亞人的偶像。如果失敗的話....嗯，我們現在先不要討論這個後果。」這封信上蓋有特拉洛斯克王室的徽章。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:93ede996bb72d18f"
+msgstr "你從包拉格斯公爵的一位將領手中得到命令：「我自己最不喜歡的就是傭兵，不過你已經以實力掙得我給你的第二張合約。我聽說老特拉洛斯克為了你背叛他一事十分震怒，他已經下令懸賞你的人頭，他要把你的頭丟到垃圾筒裡！」"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:4900b4e9dc2459d8"
+msgstr "「還有，如果你還沒有意識到的話，這已經是一場邊界戰爭了。老特拉洛斯克活膩了，他想要拿走我們的一些領土。你的目的就是要阻止他，包拉格斯公爵很賞識你，不過如果塔塔利亞人出現在公爵的皇宮裡，你的日子就不會好過了。」"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:78a51ecf64105820"
+msgstr "「這道命令已經說得很清楚了，阻止塔塔利亞人的前進，然後擊敗那些已經越過邊的差勁的蜥蜴人，讓他們不要再覬覦乾地。喔，對了，當你執行任務時，請把那些討厭的伊拉西亞前哨站一併摧毀。好好玩一場吧！」"

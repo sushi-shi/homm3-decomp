@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: caught in the middle.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:376a53778e0da315"
+msgstr "Mitten drin (Team)"
+
+msgctxt "map.description"
+msgid "fnv:2bb1513e29dd416a"
+msgstr "Jahrelang waren die zwei größten Landbesitzer des Königreichs miteinander befreundet. Zumindest waren sie es, bevor sie darum wetteten, wer denn das meiste Land besäße. Nun akzeptiert keiner von ihnen, dass er weniger Land hat und sie führen gegeneinander Krieg. Und Ihr sitzt mitten drin."
+
+msgctxt "object.14.10.0.seer.proposal"
+msgid "fnv:657450c1a46886c0"
+msgstr "Einige Kreaturen lagern in der Nähe des Monolithen, den ich brauche, um nach Hause zu kommen. Könnt Ihr sie bitte aus diesem Gebiet entfernen? Wenn Ihr es tut, überlasse ich Euch die 40 Golems, die ich erschaffen habe. Natürlich müsst Ihr das Wort zur Aktivierung selber herausfinden."
+
+msgctxt "object.14.10.0.seer.progress"
+msgid "fnv:e86078af26d60b95"
+msgstr "Es tut mir leid, aber Ihr könnt die Golems erst haben, wenn mein Rückweg frei ist."
+
+msgctxt "object.14.10.0.seer.completion"
+msgid "fnv:70f1aa4be0b46054"
+msgstr "Exzellent! Nun kann ich nach Hause gehen. Hier sind die Golems. Viel Glück, beim Herausfinden des Worts zur Aktivierung."
+
+msgctxt "object.28.46.0.seer.proposal"
+msgid "fnv:196182bdde896558"
+msgstr "Ich grüße Euch. Ich bin Admiral Smirnov. Einige Kreaturen sind mit meinem Hut weggerannt und ich kann ohne Hut nicht weitersegeln. Zu der Zeit war ich betr-, ähm, krank und konnte nicht herausfinden, wer sie waren und in welche Richtung sie flohen. Das einzige, das ich weiß, ist, dass sie meine Admiralsmütze haben und ich würde eine hohe Belohnung bezahlen, wenn ich sie wieder bekomme."
+
+msgctxt "object.28.46.0.seer.completion"
+msgid "fnv:1539a6036a9bfdcb"
+msgstr "Hier sind 10 000 Goldstücke als Belohnung dafür, dass Ihr meinen Hut gefunden habt. Gebt Ihr ihn mir bitte?"
+
+#. same: the release has the same text
+msgctxt "town.36.38.1.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:2a0d33df7a45e93c"
+msgstr "Es hat nicht lange gedauert, bis die zwei größten Landbesitzer sich gegenseitig den Krieg erklärten. Der eine sagte, er hätte die größten Ländereien, die andere widersprach ihm. Ungefähr eine Stunde lang warfen sie sich Beleidigungen an den Kopf. Nun führen sie Krieg. Leider führt der einzige Weg, zum jeweiligen Gegner durch Euer Land. Mitten drin zu sitzen wird nicht besonders lustig werden."
+
+msgctxt "event.3.message"
+msgid "fnv:1c44ba5af942d2c8"
+msgstr "Ihr bereitet Euch auf den Krieg vor, indem Ihr die staubige alte Burg ausräumt und Flügel öffnet, die schon seit längerer Zeit nicht mehr benutzt wurden. Die Dienstmägde wurden genauestens beobachtet, für den Fall, dass sie irgendetwas Wertvolles stehlen wollten. Es war ganz gut, dass Ihr Wachen aufgestellt habt, denn sie haben Schätze gefunden, die Eure Großmutter für schlechte Zeiten zur Seite geschafft hatte. Hm, schätze, die Zeiten könnten nicht schlechter sein..."
+
+msgctxt "event.4.message"
+msgid "fnv:132b9a329bb028da"
+msgstr "Es ist klar, dass sich die zwei Herrscher Aurre und Nennia ihren Weg durch Euer Land und das Land anderer Lords bahnen werden, um zu beweisen, dass sie besser sind als der Andere. Lord Aurres Vorgehen überrascht Euch nicht: Er war schon immer recht tief im Bösen verstrickt, aber es macht doch keinen Sinn, wenn Lady Nennia Lord Aurre in dieser Richtung nacheifert. Es mag Eure einzige Chance sein, Lady Nennia zur Vernunft zu bringen."
+
+msgctxt "event.5.message"
+msgid "fnv:dc6e9eea90590fe7"
+msgstr "Da Ihr nicht wisst, wie Ihr Lady Nennia nun genau helfen sollt, sendet Ihr ihr eine Nachricht und fragt sie, ob sie wenigstens bereit ist Euch zuzuhören. Die Nachricht: \"Lady Nennia, ich weiß, wie stolz Ihr auf die Errungenschaften Eurer Familie seid und wie wichtig es Euch ist, die Ehre Eurer Familie zu verteidigen. Deswegen bin ich gewillt, Frieden mit Euch zu schließen und Euren Truppen sicheres Geleit durch mein Land zu gestatten. So könnt Ihr Eure Ehre verteidigen, ohne dass Ihr den im Weg stehenden Bauern Schaden zufügt. Bitte antwortet schnell.\" Zufrieden sendet Ihr die Nachricht ab und hofft das Beste."
+
+msgctxt "event.6.message"
+msgid "fnv:43aa7c991245f25e"
+msgstr "Bis jetzt hat sie noch nicht geantwortet und Ihr wisst, dass die Truppen nun jederzeit bei Euch vor der Tür stehen können. Die Idee eines Friedensangebots an Lord Aurre ist lächerlich, da er sich lieber auf Euer Land ausdehnen als mit Euch Frieden schließen würde. Also schickt Ihr ihm keine Nachricht und hofft darauf, dass die mächtigere Lady Nennia ihn aufhalten kann."
+
+msgctxt "event.7.message"
+msgid "fnv:866281e90d945a87"
+msgstr "Endlich hat Lady Nennia auf Eure Nachricht geantwortet. Es ist keine nette Nachricht und am Ende wisst Ihr, dass Ihr verloren seid. \"Mir liegt nichts an solchen Abmachungen mit Euch. Es geht das Gerücht um, dass Ihr schon Vereinbarungen mit Lord Aurre getroffen habt, um mich in eine verwundbare Position zu bringen und anschließend meine Ländereien mit ihm zu teilen. Da Ihr Euch mit einem solchen Schurken eingelassen habt, habe ich keine andere Wahl, als Euch zu vernichten. Bereitet Euch darauf vor, Eurem Schöpfer gegenüberzutreten, Teufel mit gespaltener Zunge.\" Ihr schüttelt Euren Kopf und legt den Brief erst einmal zur Seite, in der Hoffnung, ihn eines Tages noch einmal lesen zu können."
+
+msgctxt "event.8.message"
+msgid "fnv:0f546e85c25d3c46"
+msgstr "Lord Aurre stellt ein Problem für Euch dar. Er fordert, dass Ihr ihm Vorräte schickt, damit er Eure Stadt nicht sofort vernichtet. Ihr glaubt ihm eigentlich nicht, aber Ihr habt einige seiner Handlanger am Hals und zahlt, damit sie Euch in Ruhe lassen. Sie gehen erst einmal, aber Ihr wisst, dass sie wiederkommen werden."
+
+msgctxt "event.9.message"
+msgid "fnv:f1c395e3ecc52dd4"
+msgstr "Mit den zwei Armeen, die vor Eurer Tür stehen und den anderen zwei Lords, die ums Überleben kämpfen, sind die Leute in letzter Zeit ganz schön genervt. Ihr habt sogar den Geburtstag Eures eigenen Sohnes vergessen, das ist Euch vorher noch nie passiert. Mit allem, was momentan vor sich geht, ist es ein Wunder, dass Ihr morgens daran denkt, Euch anzukleiden. Ihr schaut an Euch hinunter und seufzt."
+
+msgctxt "event.10.message"
+msgid "fnv:c47c6ff88c5eeb68"
+msgstr "Vier Wochen Krieg fangen an, Euch zu schaffen zu machen und es ist an der Zeit für einen kleinen Aufschub. Ihr verbringt den Morgen in der Badewanne mit heilenden Mineralien und Duftölen. Erfrischt und guten Mutes stellt Ihr fest, dass sich das Blatt vielleicht zu Euren Gunsten gewendet hat. Einer Eurer Männer fand in einem alten Lager eine Karte. Scheinbar suchte Lord Aurre nach einem Schatz, um diesen kleinen Krieg finanzieren zu können. Ihr folgt den Richtungsanweisungen der Karte und seid bald darauf in der Lage, einen kleinen Schatz zu heben und einiges zu bezahlen."
+
+msgctxt "event.11.message"
+msgid "fnv:7a03bd20cf9e038b"
+msgstr "Lady Nennia will nun nichts sehnlicher, als mit Euch Frieden zu schließen, aber nun habt ihr es nicht mehr nötig. Nach geraumer Zeit war es Euch möglich, Euch einiges an Land anzueignen und Ihr gewinnt diesen Krieg vielleicht noch. Am Ende seid Ihr es vielleicht, der das meiste Land hat - nämlich alles. Die anderen Lords waren keine Bedrohung für Euch und folgten schon bald Eurer Fahne. Lord Aurre befindet sich auf der Flucht und vielleicht, nur vielleicht werdet Ihr in der Lage sein, alles zu haben."
+
+msgctxt "event.12.message"
+msgid "fnv:9746700eee1ad93f"
+msgstr "Eure Mutter meldet sich und ist sehr irritiert. Ihr versteht nicht, worüber sie sich aufregen könnte, bis Ihr Euch erinnert, dass Muttertag ist. Wenn heute nichts bei Ihr eintrifft, wird sie einen Zornesanfall bekommen, den Niemand miterleben möchte. Ihr sagt Ihr, dass heute etwas geliefert werden wird, was sie schon immer haben wollte. Ihr sammelt schnell die Juwelen ein, die sie schon immer haben wollte und bezahlt ein wenig mehr, um sie sofort liefern zu lassen."
+
+msgctxt "event.13.message"
+msgid "fnv:14ece4724bd3fe37"
+msgstr "Mama liebte die Juwelen und Ihr habt bei Ihr wieder einen Stein im Brett. Ihr hofft, dass Ihr jetzt auch wieder selbstgebackenen Kuchen bekommt. Stattdessen taucht ein Anwalt an Ihrer Tür auf mit ein paar Papieren in der Hand. Er erklärt Euch, dass Ihr Euer Erbe über die nächsten fünf Jahre verteilt bekommen werdet. Verblüfft unterzeichnet Ihr die Papiere und gebt das Geld aus, dass Ihr heute erhalten habt. Ihr könnt die nächste Rate kaum abwarten."
+
+msgctxt "event.14.message"
+msgid "fnv:cd8edfb7b1a348c4"
+msgstr "Ihr habt heute Eure Erbschaft erhalten. Nun könnt ihr es sinnvoll einsetzen und dem Krieg ein Ende bereiten."

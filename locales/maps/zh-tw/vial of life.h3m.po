@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: vial of life.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:1e2fa1cb3c2f687c"
+msgstr "生命之瓶"
+
+msgctxt "map.description"
+msgid "fnv:c9916c15089d375b"
+msgstr "凱蘭的國王病得非常嚴重，他的病需要鮮血之瓶才能治癒。找到這只瓶子，把他帶給國王，你就能獲勝。"
+
+msgctxt "rumour.1"
+msgid "fnv:809674233786d070"
+msgstr "吸血鬼手上有鮮血之瓶，而且他們把它藏起來了。"
+
+msgctxt "rumour.2"
+msgid "fnv:62e5e4cf1bfdda49"
+msgstr "這些島嶼是由巨石柱連結的。"
+
+msgctxt "rumour.3"
+msgid "fnv:94b55c24f38ab159"
+msgstr "巨龍雷森守衛著鮮血之瓶，膽敢打攪他的人都會遭到毀滅。"
+
+msgctxt "town.15.24.0.name"
+msgid "fnv:aab56d214f7e6797"
+msgstr "凱蘭"
+
+msgctxt "town.90.45.0.name"
+msgid "fnv:aac36e214f8aa6a6"
+msgstr "凱倫"
+
+msgctxt "object.89.95.0.sign.text"
+msgid "fnv:2d93a55a0b5abefe"
+msgstr "難民半島，歡迎所有生物！"
+
+msgctxt "object.5.93.0.sign.text"
+msgid "fnv:215ea41614862816"
+msgstr "難民營，半島 2，歡迎所有生物。"
+
+msgctxt "object.56.26.0.sign.text"
+msgid "fnv:146de77e5b815df3"
+msgstr "目前的居民─火燄的薇歐娜─囚禁 333 年。"
+
+msgctxt "town.59.16.0.name"
+msgid "fnv:aab56e214f7e694a"
+msgstr "凱蘭"
+
+msgctxt "event.1.message"
+msgid "fnv:d2ce203d6b9ac366"
+msgstr "凱蘭的國王必須要得到鮮血之瓶才能活下來，第一個將它帶給他的人將會獲得勝利！"

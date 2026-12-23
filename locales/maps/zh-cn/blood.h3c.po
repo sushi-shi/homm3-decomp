@@ -1,0 +1,554 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: blood.h3c\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "campaign.name"
+msgid "fnv:2a982467ca684008"
+msgstr "龙之血"
+
+msgctxt "campaign.description"
+msgid "fnv:a0e0d77662557c95"
+msgstr "野心勃勃的尼根领主摩莉尔决定吞并她的邻国，成为一方霸主。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:eef69438029a88f8"
+msgstr "哈德渥是尼根资格最老的领主，他曾经战无不胜，但光阴不饶人，他现在只不过是个糟老头子而已。你看准了这个时机，准备出兵吞并他的领土。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:cc13dfb2a4e10d44"
+msgstr "哈德渥，真是个讨厌的名字！这个老家伙一无是处，只不过因为有个英明的父亲，所以稳稳当当的继承了大片的领土，一直过着花天酒地的生活。现在我要教教他弱肉强食的道理，这片土地应该属于象我这样的强者。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:5e01aeb5d0f7ea17"
+msgstr "根据情报，在上次的战役中哈德渥本人并不在国内，他出发去寻找龙之血瓶了。让你担心的是卡尔汉姆和毕罗特也得到了这个情报，看来先得想个办法甩掉他们。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:787ae80d66cfba5d"
+msgstr "哈德渥根本没有实力和我决战，所以听说他逃走我倒并不奇怪。不过，他曾经花费大量的时间和金钱研究龙之血瓶，所以我绝对不能掉以轻心。据说龙之血瓶里装的是上古巨龙的血，喝下之后可以使人变成巨龙，所以万万不能让哈德渥得到它。不过，现在当务之急是摆脱那些闻风而来的领主们，有他们跟在身后始终是个威胁。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:3f27367dc71aba1f"
+msgstr "只要能得到龙之血瓶，你就拥有了超越一切凡人的实力。不过现在你还有两个难题：首先要消灭哈德渥的残余军队，然后还得打败守护宝物的巨龙。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:172e289d36cf116b"
+msgstr "终于发现哈德渥了，龙之血瓶应该就在附近，他竟然这么长时间还没找到，这可真是我的天赐良机。现在成功在望了，我反而担心起来，听说龙之血瓶是龙族世代相传的至宝，肯定由最强的巨龙守护，这场仗可不好打。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:74ee377bd18fe7f4"
+msgstr "哈德渥这个老狐狸，他到三个尼根的领主那儿去造谣，说什么只要喝了你的血就能得到巨龙的力量。这么一来你又多出了三个敌人，不过他们敢来就来吧，你准备杀一儆百，让尼根所有的领主都知道惹恼了你会有什么下场。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:e52aac1bdfc46cde"
+msgstr "我终于成功了！不过现在哈德渥正蠢蠢欲动，想要对付我，他认为喝了我的血就能得到和我一样的力量。这个无能的老家伙，送上门来自寻死路，这次可别怪我心狠手辣！"
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:11a6cd277b8bcc75"
+msgstr "哈德渥和他的军队已经被我消灭了，他的土地和财富成为我的囊中之物。不久之后，我要让整个尼根臣服在我的脚下。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:addac84fe4f87418"
+msgstr "弱肉强食"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:d975ff32575828bc"
+msgstr "消灭所有的敌人，一定要保证摩莉尔的安全。摩莉尔在这个场景中最多能升至第10级，她的经验值可以随她进入下一个场景。如果摩莉尔得到魔力护符，可以把它带到下一个场景，而且能够凭它找到许多宝藏。"
+
+msgctxt "scenario.1.town.18.33.0.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "援军到达了。"
+
+msgctxt "scenario.1.town.62.57.0.name"
+msgid "fnv:1a5eaf348542f5b8"
+msgstr "辛克海尔"
+
+msgctxt "scenario.1.town.62.57.0.event.1.message"
+msgid "fnv:24e4881d86a9016d"
+msgstr "援军到达了辛克海尔城堡。"
+
+msgctxt "scenario.1.town.60.30.0.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "援军到达了。"
+
+msgctxt "scenario.1.object.70.53.0.seer.proposal"
+msgid "fnv:ddc20af170b5c442"
+msgstr "我正在进行实验，我需要13硫磺、7水晶和13宝石。如果你能帮忙，我可以送你一件宝物，你可能明年就用得上，或者也可以在一座叫作诺卡塔的城堡使用。"
+
+msgctxt "scenario.1.town.24.57.1.name"
+msgid "fnv:9577394c1dffc38e"
+msgstr "哈普洛克"
+
+msgctxt "scenario.1.town.24.57.1.event.1.message"
+msgid "fnv:38dba1dadb6fff5b"
+msgstr "援军到达了哈普洛克城堡。"
+
+msgctxt "scenario.1.town.54.19.1.name"
+msgid "fnv:f2ec6a9be4e889aa"
+msgstr "枯木城堡"
+
+msgctxt "scenario.1.town.54.19.1.event.1.message"
+msgid "fnv:e9187b14693a2bd7"
+msgstr "援军到达了枯木城堡。"
+
+msgctxt "scenario.1.town.21.18.1.event.1.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "城里出现了新的建筑。"
+
+msgctxt "scenario.1.town.21.18.1.event.2.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "城里出现了新的建筑。"
+
+msgctxt "scenario.1.town.21.18.1.event.3.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "城里出现了新的建筑。"
+
+msgctxt "scenario.1.town.54.57.1.name"
+msgid "fnv:346dccd294dedf9d"
+msgstr "死亡之吻"
+
+msgctxt "scenario.1.town.54.57.1.event.1.message"
+msgid "fnv:02a731f47e09cec0"
+msgstr "援军到达了死亡之吻城堡。"
+
+msgctxt "scenario.1.town.59.38.1.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "援军到达了。"
+
+msgctxt "scenario.1.object.37.38.1.monster.message"
+msgid "fnv:9e7489fa64f09257"
+msgstr "你看到了一个红龙的巢穴，你想对红龙发动进攻吗？"
+
+msgctxt "scenario.1.town.37.57.1.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "援军到达了。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:f5d979ee754af5dc"
+msgstr "你接到最新的报告，有两个年青的领主同时对哈德渥展开进攻，看来哈德渥已经垂垂老朽，他的领土成为野心家们争夺的一块肥肉了。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:5ea310d46025d93d"
+msgstr "是时候了，你要把那两个年轻的暴发户和那个糟老头子一起扫进垃圾堆里，让你鲜红的旗帜在这片土地上飘扬。根据情报，哈德渥的军旗是蓝色的，而其他两个领主的军旗分别是绿色和棕色。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:98ae010068c9bdce"
+msgstr "战争日志：部下报告说通往哈德渥的领地的道路上盘踞着一群红龙。"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:089b704fcf946448"
+msgstr "战争日志：卡尔汉姆的军队已经攻占了哈德渥统治的哈普洛克城。"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:5d32ddde32751d08"
+msgstr "战争日志：毕罗特的军队已经攻占了哈德渥统治的枯木城。"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:966aedb66186a242"
+msgstr "战争日志：听说洞窑深处有三座城堡，现在只知道最近的一座叫辛克海尔。听说城堡附近有远距离传送装置。"
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:7a87abfc21b687a4"
+msgstr "战争日志：今天收到了辛克海尔城附近的一个智者的来信，他要求和我见面，有事要拜托我帮忙。我决定有空派使者过去或者亲自去一趟，将来我肯定会需要这个智者的协助。"
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:c79aad2b6d474c3b"
+msgstr "战争日志：今天我收到了曼尔拉将军的急件，他告诉我由于我出国远征，国内空虚，所以附近的领主们已经蠢蠢欲动了。我非常了解那些领主，都是些吃软怕硬的家伙，所以我决定派一些士兵回国增援曼尔拉将军。"
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:1c69102c10b42a82"
+msgstr "战争日志：今天得到了最新的情报，有四座哈德渥统治的城堡叛乱了，现在它们保持中立。看来哈德渥日渐昏庸，已经众叛亲离了。"
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:f4947eb2a1933e8a"
+msgstr "战争日志：哈德渥率领他的残余部队从叛乱的城堡里逃了出来，我已经派出侦察兵四处打探他的下落。百足之虫，死而不僵，我可万万不能轻敌。"
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:eb2abaa40972f56d"
+msgstr "战争日志：非常奇怪，到现在还是没有哈德渥的消息，我怀疑他是否已经被某一个领主干掉了。"
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:9606d30d7bebfcb4"
+msgstr "战争日志：今天我收到了曼尔拉将军的来信，看来他已经成功的守住了我国的边境，现在危机已经过去了。他还报告说毕罗特和卡尔汉姆之间发生了冲突，这让我军有机可乘。另外，曼尔拉将军现在有多余的部队可以增援我。"
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:1664375a9c5e6025"
+msgstr "战争日志：曼尔拉将军的援军已经开到了，我把这些军队平均分派到我的每一个城堡里。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:12a0942554311af5"
+msgstr "乘胜追击"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f75f54c28c5a2833"
+msgstr "消灭所有的敌人，一定要保证摩莉尔的安全。摩莉尔在这个场景中最多能升至第18级，她可以将龙盾带入下一个场景。"
+
+msgctxt "scenario.2.town.92.87.0.name"
+msgid "fnv:b5c5d093c1142fd4"
+msgstr "暗黑之穴"
+
+msgctxt "scenario.2.town.12.92.0.name"
+msgid "fnv:cb325605fa5f5642"
+msgstr "德克洛克"
+
+msgctxt "scenario.2.town.72.13.0.name"
+msgid "fnv:00043365f4642915"
+msgstr "瑞德斯巴德"
+
+msgctxt "scenario.2.town.21.61.0.name"
+msgid "fnv:fb89c6285042a1ba"
+msgstr "格鲁波特"
+
+msgctxt "scenario.2.town.99.12.0.name"
+msgid "fnv:139d03cb17bbd7da"
+msgstr "法帝德"
+
+msgctxt "scenario.2.town.62.53.0.name"
+msgid "fnv:cfae88861bdfa78e"
+msgstr "诺卡塔"
+
+msgctxt "scenario.2.object.100.100.0.sign.text"
+msgid "fnv:05850e9d85ca7135"
+msgstr "通往暗黑之穴城堡"
+
+msgctxt "scenario.2.object.104.107.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "通往上层"
+
+msgctxt "scenario.2.object.105.1.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "通往上层"
+
+msgctxt "scenario.2.object.0.100.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "通往上层"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6e1c66c381494529"
+msgstr "只要我得到了龙之血瓶，就能成为这片土地的无冕之王。但我可不想大功告成之后让其他领主抢走我的胜利果实，所以从现在起应该小心谨慎，步步为营。为了保卫我已经占领的土地，我把身上几乎所有的宝物都留给了我的将军们，这样他们就有足够的力量对付任何入侵者了。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:9374ba1ad4d65a4d"
+msgstr "曼尔拉将军负责为我扫除哈德渥在这个地区的残余势力，然后将残旧的城堡修葺一新。鉴于我寻找龙之血瓶的消息传出去之后会引来不少野心家，所以我指派索格那负责边境的防御。与此同时我会派出侦察兵打探哈德渥的下落，在打败毕罗特和卡尔汉姆的军队之后率领一支小部队急行军，偷偷跟踪哈德渥，让他带我找到龙之血瓶。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:f084df57474f130f"
+msgstr "战争日志：我随身带上了魔力护符，这件小道具虽然没什么用，但那个智者认为我总有一天会用得到它，我就信他一次吧。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:7fb42bbe1cae198e"
+msgstr "战争日志：我的探子报告在暗黑之湖的西北方找到了诺卡塔城，估计毕罗特和卡尔汉姆还没有发现这座城堡。"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fe39dab9955c0cc4"
+msgstr "战争日志：我的探子报告说找到了毕罗特的老窝，那是西面一座叫德克洛克的城堡，毕罗特的军旗是棕色的。"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:287450c4865333a1"
+msgstr "战争日志：我的探子报告说在暗黑之湖的东北方找到了卡尔汉姆占据的法帝德城。"
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:cfe0669578df2e76"
+msgstr "战争日志：我的探子报告说在诺卡塔附近的地下发现了一个奇怪的边境守卫，他只让带着魔力护符的人通过。看来智者的话的确有道理。"
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:2d644727fc683b58"
+msgstr "战争日志：我在巡查军营的时候听到一个士兵正在向其他人抱怨，他说敌人已经结盟，现在要面对两倍的敌人了。我冲上前去，一刀砍下了他的脑袋，然后告诉其他士兵我们得到的财物也会变成两倍，这番话让大家欢欣鼓舞。"
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:6822ecf3ca7f4794"
+msgstr "战争日志：许多将领都担心毕罗特和卡尔汉姆结成联盟，这会对我军造成不小的打击。不过我认为就算他们真的结了盟，一定也是各怀鬼胎，都希望另一方和我拼个两败俱伤，再来收渔翁之利，我会好好利用这一点分化他们。当然，如果他们没有结盟，就没什么可担心的了。"
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:aae49d87920c8925"
+msgstr "战争日志：一个探子报告说他发现哈德渥的军队正在地下洞窑里，而且哈德渥也不知道龙之血瓶的确切位置。我决定尽快将哈德渥消灭，免得横生变数。"
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:6decbac4db280b39"
+msgstr "战争日志：曼尔拉将军报告说他击退了许多敌人的进犯，而且这些敌人并不是来抢夺土地的，他们都冲着龙之血瓶而来。"
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:09211e1d0aa52b42"
+msgstr "战争日志：曼尔拉将军报告说现在到处都是各个领主派出的探子，四处追查龙之血瓶的下落，毕罗特和卡尔汉姆为了防范其他领主也忙得焦头烂额。哈，这下有他们好看了，我是不是该派个使者去慰问一下呢？哈哈哈！"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:732272fafd47744c"
+msgstr "神龙之血"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:726e0d005a47fee8"
+msgstr "摩莉尔必须抢在哈德渥之前找到龙之血瓶，所以务必要确保摩莉尔的安全。本场景无经验值的限制，摩莉尔和她手下最强的两个英雄可以进入下一个场景。"
+
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "哈德渥"
+
+msgctxt "scenario.3.player.2.hero.24.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "哈德渥"
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:b5464c24d18c2bc3"
+msgstr "据说在洞穴中居住着一种毒龙，它们比黑龙还要凶恶。"
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:4577f7f5ed3685eb"
+msgstr "据说地下深处有一群水晶变成的龙，它们守卫着无尽的财宝。"
+
+msgctxt "scenario.3.object.33.25.0.hero.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "哈德渥"
+
+msgctxt "scenario.3.object.33.25.0.hero.biography"
+msgid "fnv:a85728f1669ec5ba"
+msgstr "哈德渥的父亲原本指望他长大以后成为一个伟大的战士，但哈德渥却选择了魔法之路。虽然他现在年事已高，但法力不减当年，所以从来没有人敢向他发起挑战。"
+
+msgctxt "scenario.3.object.88.50.1.event.message"
+msgid "fnv:6365b51bca41e479"
+msgstr "探子报告说在附近发现了哈德渥的军队，看来现在离龙之血瓶已经不远了。"
+
+msgctxt "scenario.3.object.18.22.1.guard.proposal"
+msgid "fnv:875272608ec0d616"
+msgstr "这里由埃拉西亚的神圣骑士守卫，如果你想通过，就先去把地下西北方的鬼龙除掉吧。"
+
+msgctxt "scenario.3.object.18.22.1.guard.progress"
+msgid "fnv:e8935beac7829ba3"
+msgstr "你还没有把地下西北方的鬼龙除掉，不能通过这里。"
+
+msgctxt "scenario.3.object.18.22.1.guard.completion"
+msgid "fnv:275711bf111e7b8e"
+msgstr "听说你已经把鬼龙除掉了，祝贺你！你现在想通过这里吗？"
+
+msgctxt "scenario.3.object.29.13.1.guard.proposal"
+msgid "fnv:9607903b3b1f942c"
+msgstr "这里由埃拉西亚的神圣骑士守卫，如果你想通过，就先去把地下西北方的绿龙除掉吧。"
+
+msgctxt "scenario.3.object.29.13.1.guard.progress"
+msgid "fnv:788c77db60998a4d"
+msgstr "你还没有把地下西北方的绿龙除掉，不能通过这里。"
+
+msgctxt "scenario.3.object.29.13.1.guard.completion"
+msgid "fnv:40d5318f3fb6b086"
+msgstr "听说你已经把绿龙除掉了，祝贺你！你现在想通过这里吗？"
+
+msgctxt "scenario.3.object.36.15.1.guard.proposal"
+msgid "fnv:c6e0497e49b7baf6"
+msgstr "这里由埃拉西亚的神圣骑士守卫，如果你想通过，就先去把地下西北方的金龙除掉吧。"
+
+msgctxt "scenario.3.object.36.15.1.guard.progress"
+msgid "fnv:ee65a57ce3892cdb"
+msgstr "你还没有把地下西北方的金龙除掉，不能通过这里。"
+
+msgctxt "scenario.3.object.36.15.1.guard.completion"
+msgid "fnv:447e1b261cacb135"
+msgstr "听说你已经把金龙除掉了，祝贺你！你现在想通过这里吗？"
+
+msgctxt "scenario.3.object.26.30.1.guard.proposal"
+msgid "fnv:c3cb444fa1685f90"
+msgstr "这里由埃拉西亚的神圣骑士守卫，如果你想通过，就先去把地下西北方的红龙除掉吧。"
+
+msgctxt "scenario.3.object.26.30.1.guard.progress"
+msgid "fnv:aa3eee645917da4d"
+msgstr "你还没有把地下西北方的红龙除掉，不能通过这里。"
+
+msgctxt "scenario.3.object.26.30.1.guard.completion"
+msgid "fnv:654fe305605b901a"
+msgstr "听说你已经把红龙除掉了，祝贺你！你现在想通过这里吗？"
+
+msgctxt "scenario.3.object.32.32.1.guard.proposal"
+msgid "fnv:bf691651d45d9a99"
+msgstr "这里由埃拉西亚的神圣骑士守卫，如果你想通过，就先去把地下北方的黑龙除掉吧。"
+
+msgctxt "scenario.3.object.32.32.1.guard.progress"
+msgid "fnv:aa929f5d602d1ed8"
+msgstr "你还没有把地下北方的黑龙除掉，不能通过这里。"
+
+msgctxt "scenario.3.object.32.32.1.guard.completion"
+msgid "fnv:61f16db8209097f3"
+msgstr "听说你已经把黑龙除掉了，祝贺你！你现在想通过这里吗？"
+
+msgctxt "scenario.3.object.40.22.1.guard.proposal"
+msgid "fnv:d23dc407efb6a33a"
+msgstr "这里由埃拉西亚的神圣骑士守卫，如果你想通过，就先去把地下西北方的紫龙除掉吧。"
+
+msgctxt "scenario.3.object.40.22.1.guard.progress"
+msgid "fnv:16a5d5f0091a2804"
+msgstr "你还没有把地下西北方的紫龙除掉，不能通过这里。"
+
+msgctxt "scenario.3.object.40.22.1.guard.completion"
+msgid "fnv:ce68f80e489099b7"
+msgstr "听说你已经把紫龙除掉了，祝贺你！你现在想通过这里吗？"
+
+msgctxt "scenario.3.object.41.31.1.guard.proposal"
+msgid "fnv:28157b5546fc5314"
+msgstr "这里由埃拉西亚的神圣骑士守卫，如果你想通过，就先去把地下北方的毒龙除掉吧。"
+
+msgctxt "scenario.3.object.41.31.1.guard.progress"
+msgid "fnv:735afb5f13667070"
+msgstr "你还没有把地下北方的毒龙除掉，不能通过这里。"
+
+msgctxt "scenario.3.object.41.31.1.guard.completion"
+msgid "fnv:8f75e33a472106b5"
+msgstr "听说你已经把毒龙除掉了，祝贺你！你现在想通过这里吗？"
+
+msgctxt "scenario.3.object.8.22.1.box.message"
+msgid "fnv:0b4a2071178fcc08"
+msgstr "这里的洞窑都非常奇怪，好像受到了一个传说中的魔法盒的影响。"
+
+msgctxt "scenario.3.object.7.21.1.guard.proposal"
+msgid "fnv:137d0647cbeee714"
+msgstr "这里由埃拉西亚的神圣骑士守卫，如果你想通过，就先去把地下北方的水晶龙除掉吧。"
+
+msgctxt "scenario.3.object.7.21.1.guard.progress"
+msgid "fnv:3f8ca058aa5e7b9d"
+msgstr "你还没有把地下北方的水晶龙除掉，不能通过这里。"
+
+msgctxt "scenario.3.object.7.21.1.guard.completion"
+msgid "fnv:5f45bb24ee5b1b9d"
+msgstr "听说你已经把毒龙除掉了，祝贺你！你现在想通过这里吗？"
+
+msgctxt "scenario.3.object.5.6.1.event.message"
+msgid "fnv:0433092bc89763f5"
+msgstr "战争日志：探子报告说发现了一种从未见过的龙，我对这个消息非常感兴趣。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:4e0cdcc4839a8147"
+msgstr "我整天梦想着成为有权有势的贵族，占领这片土地只是我的第一步。只要我能够得到龙之血瓶，就能成为尼根的无冕之王。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:6dd0b1f762a8ce20"
+msgstr "曼尔拉将军会为我挡住所有的敌人，而我会带领一支部队追踪哈德渥，伺机抢夺龙之血瓶。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:0219968a9f879931"
+msgstr "战争日志：探子报告在西面发现了哈德渥的城堡，他的军旗是蓝色的。通往城堡的路有四条，但每条路上都有不少怪物。据推断，哈德渥还没有发现我军。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:e73ad543df18e6f5"
+msgstr "战争日志：哈德渥派出的这些部队应该是侦察队，如果消灭了这些侦察队，我军的行踪就会暴露。不过，我们之间迟早要大战一场的，真要是被发现也没什么关系。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:ad537f4ad608e5c1"
+msgstr "战争日志：探子报告说西面有一条地下河，敌人的城堡就在河边，河对岸还有一个边境岗哨。根据初步推测，哈德渥的军队是六到八个月前通过那里的。"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:e6017cb50e192408"
+msgstr "战争日志：我今天审问了城堡里的军官，从他们口中得知附近有一种奇怪的紫色的龙。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:d2b6e82eb4801b51"
+msgstr "我天生具有指挥龙的能力，不管黑龙、红龙、绿龙或金龙都对我俯首称臣，就不知道这些紫色的龙又会怎样。"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:491fc6466826323d"
+msgstr "战争日志：这儿的宝石、水晶和硫磺矿非常稀缺，幸好城里还有物资仓库，可以补充一点资源。如果还不够，我就只能考虑去和那些讨厌的商人交易了。"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:8aac88ec39caa538"
+msgstr "战争日志：我正在考虑派一些龙去破坏那片树木繁茂的土地，我不喜欢见到绿色。"
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:d57d2e4d0383afc2"
+msgstr "战争日志：我听说附近住着一条上古巨龙，它是所有龙的祖先。如果我能找到这条龙，说不定可以得到帮助。"
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:647755ae07b1fa32"
+msgstr "战争日志：真正的战略家应该懂得“运筹帷幄，决胜千里”的道理，拉里克的道行还太浅，所以被我以雷霆万钧之势消灭了。但哈德渥是个老谋深算的家伙，对付他可不容易，万一让他找到龙之血瓶就大事不妙了。"
+
+msgctxt "scenario.3.event.12.message"
+msgid "fnv:b93274bb6345fa1f"
+msgstr "战争日志：曼尔拉报告说又有三个尼根的地下领主率军出发寻找龙之血瓶了，看来我一定要小心谨慎，不能陷于四面受敌的危险境地。好在他们离我还有一定的距离，我还有时间去准备。"
+
+msgctxt "scenario.3.event.13.message"
+msgid "fnv:f2081fc9a6028a50"
+msgstr "战争日志：探子在地下河边发现一座监狱，有个叫亚拉马的领主被关在那里，他愿意向解救他的人尽忠，而且还献上黄金袋作为礼物。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:63210bb275f7ab90"
+msgstr "胜利果实"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:2a3d06cc9eddfe6c"
+msgstr "成败在此一举了，摩莉尔一定要消灭所有的对手，不然就要前功尽弃了。"
+
+msgctxt "scenario.4.player.2.start.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "哈德渥"
+
+msgctxt "scenario.4.player.2.hero.24.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "哈德渥"
+
+msgctxt "scenario.4.object.107.2.0.sign.text"
+msgid "fnv:834c4dd04571c23f"
+msgstr "通往上层"
+
+msgctxt "scenario.4.object.5.107.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "通往上层"
+
+msgctxt "scenario.4.object.36.87.0.hero.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr "哈德渥"
+
+msgctxt "scenario.4.town.57.52.1.name"
+msgid "fnv:1bc77bbe5dd61f4e"
+msgstr "彼特梵尔"
+
+msgctxt "scenario.4.object.72.58.1.event.message"
+msgid "fnv:9b6f630597fbc76f"
+msgstr "援军到达了。"
+
+msgctxt "scenario.4.object.62.58.1.sign.text"
+msgid "fnv:6069434c152fb129"
+msgstr "通往地底"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:a9721dfdb3473bef"
+msgstr "你得意的看着自己新的身体，意识到这将为你带来无尽的荣耀和财富。现在是时候给那些胆敢挑战你的人一点教训了，要把他们消灭得干干净净，让所有的尼根人都臣服在你的脚下。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:470b9b07e48f6917"
+msgstr "战争日志：一切都进展得十分顺利，我已经在地下建立了一座城堡，而地面上的敌人毫不知情。据本地人说附近还有两座城堡，我打算以最快的速度将它们攻克，然后通过地道入口向地面上的敌人进行突袭。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:ca952e8111776f41"
+msgstr "战争日志：根据情报，我军初始城堡的西北方有一个中立城堡。"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:da9b256854016137"
+msgstr "战争日志：根据情报，我军初始城堡的东南方有一个中立城堡。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:aaee84cba7d1dfc9"
+msgstr "战争日志：根据情报，有好几个领主组成了联军准备向我进攻，但对我来说这也没什么区别，乌合之众有什么可怕的。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:e3313df851796f38"
+msgstr "战争日志：听说哈德沃散布谣言，说什么喝了我的血就能拥有和我一样的能力，太可恶了，我要戳穿这个谎言！"
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:75ab1b2f8294b704"
+msgstr "战争日志：探子报告西北方和西南方各有一个地道入口，它们的附近都有龙穴。"
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:a4cc2615015f3814"
+msgstr "战争日志：今天我让手下的将领出去散布一个消息，说我让他们喝了我的血，但他们非但没有变强，反而生了一种奇怪的病。如果尼根的领主们相信这个谎言，我就可以清静一点了。"
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:876facdf552269dd"
+msgstr "战争日志：我派人去委托智者，让他为我证明哈德沃所说的全都是谎言，我答应给智者一大笔财富，他应该不会让我失望的。"
+
+msgctxt "scenario.4.event.10.message"
+msgid "fnv:f26517ce1a4cda58"
+msgstr "战争日志：智者已经答应为我澄清谣言了，但他要求我给他一些资源以进行研究。"
+
+msgctxt "scenario.4.event.11.message"
+msgid "fnv:4f923e008ba56cc8"
+msgstr "战争日志：根据情报，彼特梵尔城堡附近的地道入口通往一片神奇的土地，那儿住着一个妖精，听说还有大量金矿。"
+
+msgctxt "scenario.4.event.12.message"
+msgid "fnv:d0eeeaf39f32e0d5"
+msgstr "战争日志：我军的增援部队已经来到了附近，但他们被怪兽挡住了路，据我所知那条路通往彼特梵尔城堡。"

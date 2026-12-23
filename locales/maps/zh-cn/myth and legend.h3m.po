@@ -1,0 +1,1490 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: myth and legend.h3m\n"
+"X-Origin: the Simplified Chinese Restoration of Erathia\n"
+
+msgctxt "map.name"
+msgid "fnv:0d39c3f0a0da58cb"
+msgstr "神话传说"
+
+msgctxt "map.description"
+msgid "fnv:5657f258780be27f"
+msgstr "你是一个神，有时在人间传播点祸害，有时又会满足人们的愿望，还不时嘲弄一下那些希腊时代的传统。但现在这些都显得无趣了。好在奥狄拉克斯给你和其他诸神带来了一个游戏。他偷走了泰坦战甲，你要第一个将之找到。"
+
+msgctxt "player.1.start.name"
+msgid "fnv:2437a430a1487a56"
+msgstr "替达瑞斯"
+
+msgctxt "player.2.start.name"
+msgid "fnv:53b7cb822b261887"
+msgstr "赫普斯特斯"
+
+msgctxt "player.3.start.name"
+msgid "fnv:6e80c8e05615240d"
+msgstr "恩珀斯"
+
+msgctxt "player.4.start.name"
+msgid "fnv:136782cb893a0eb8"
+msgstr "阿耳特弥斯"
+
+msgctxt "player.5.start.name"
+msgid "fnv:d2da3fee2484fdb4"
+msgstr "阿姆芙瑞忒"
+
+msgctxt "player.6.start.name"
+msgid "fnv:41ac2719c990180d"
+msgstr "艾恩"
+
+msgctxt "player.7.start.name"
+msgid "fnv:7d056a8b88ab0978"
+msgstr "赫尔克里斯"
+
+msgctxt "player.8.start.name"
+msgid "fnv:b498f63c2dca58c2"
+msgstr "丘比特"
+
+#. missing: the release has another map here
+msgctxt "town.111.3.0.name"
+msgid "fnv:d70f897384bf4973"
+msgstr ""
+
+msgctxt "town.67.32.0.name"
+msgid "fnv:61919292d4c39514"
+msgstr "瓦勒斯"
+
+msgctxt "town.53.118.0.name"
+msgid "fnv:3c27305abc13cdc3"
+msgstr "卡拉马他"
+
+msgctxt "town.68.132.0.name"
+msgid "fnv:7e5aa8b55ebb053f"
+msgstr "伊斯皮亚"
+
+msgctxt "town.68.132.0.event.1.message"
+msgid "fnv:2281039e6fba59ba"
+msgstr "你是波塞东，伟大的海神。通常你都相当严肃不喜欢嬉闹。但还是你的兄弟宙斯说得对，生活需要放松。这当然是一个好机会，可以证明你是家族中最优秀的人。"
+
+msgctxt "town.68.132.0.event.2.message"
+msgid "fnv:4f4ae006171a30f7"
+msgstr "不要再犹豫了，你的妻子阿姆芙瑞忒和儿子纳匹斯都希望与你一同去寻找泰坦战甲。"
+
+msgctxt "town.68.132.0.event.3.message"
+msgid "fnv:5dddf06852550406"
+msgstr "你在海岸边遇见了一个美丽的女子，她叫美杜莎。你和她聊了许久并发现你们俩一见钟情。她约你明晚在此相见。"
+
+msgctxt "town.68.132.0.event.4.message"
+msgid "fnv:56afbc6ac495752c"
+msgstr "你和美杜莎在一座阴暗的神庙中约会。你们度过了一个愉快的夜晚。她真是太美了，高贵典雅。她说你们要永远在一起。在你们起身离去时，你注意到这是雅典娜的神庙，但愿她没有注意到。"
+
+msgctxt "town.68.132.0.event.5.message"
+msgid "fnv:760bfe62f662f284"
+msgstr "你听到了美杜莎的尖叫声后立即赶了过去。当你赶到海岸时你看到了一个可怕的怪物，她的头发全是活蛇。惊恐中你意识到你美丽的美杜莎已经变的如此可怕。凡人见了她都会变成石头。  "
+
+msgctxt "town.68.132.0.event.6.message"
+msgid "fnv:28fdac14fb1e5d8d"
+msgstr "你将美杜莎带走并将她安置于一个小岛上，因为怕她孤独，你将她的姐妹也带上了小岛。美杜莎哭嚷道:“把我变回去，我无法这样生活。”你回到道:“这是你得罪女神所受的惩罚，你还能指望什么?”"
+
+msgctxt "town.68.132.0.event.7.message"
+msgid "fnv:1c321c95d1805149"
+msgstr "你意识到美杜莎已经怀了你的孩子。你很不高兴并决定不要这个孩子。你运用神力将孩子变成了完全不同的东西。不知道美杜莎会不会为此惊讶万分?"
+
+msgctxt "town.68.132.0.event.8.message"
+msgid "fnv:475710f5f3981f78"
+msgstr "不用多说美杜莎对她所生的孩子是一匹长着翅膀的小马而感到异常惊恐。这是一匹雪白的，美丽的，无拘无束的且充满活力的小马。数小时后它就站了起来并飞遍了整个希腊。你很高兴，却忽视了美杜莎所受的痛苦。"
+
+msgctxt "town.68.132.0.event.9.message"
+msgid "fnv:26db8570bad56534"
+msgstr "在海上航行多日后你想到如果没有狂风大浪的话，航行将容易的多。于是你决定让海水在你的面前一直都风平浪静。你做了一些准备，决定在明天将之实现。"
+
+msgctxt "town.68.132.0.event.10.message"
+msgid "fnv:b391c4ef5d41e178"
+msgstr "今天你起得很早，看来这是一个制造些仆人的好日子。你用你所收集的材料制造出一群人鱼，他们会在你的船前吹起号角使海水风平浪静。太棒了。"
+
+msgctxt "town.68.132.0.event.11.message"
+msgid "fnv:f4b1a7efcbc267fd"
+msgstr "这些人鱼有十分有趣，他们选出一个国王，名叫人鱼(看来实在没有什么创造性)。造出了雄性之后，你又制造了美人鱼，非常漂亮的女性，这将帮助这个种族世代延续。它们在海底建立了巨大的城市。你对它们所做的一切非常满意。"
+
+msgctxt "town.68.132.0.event.12.message"
+msgid "fnv:6fdaa06d3774a72a"
+msgstr "在完成了艰苦的工作后你决定放松一下，于是你拜访了你的老情人，艾弥娜。她现在与森林之神在一起过的非常好。在你为她建造的四季常春的地方，万物生长茂盛，美丽异常。“当然”你对她说，“还不如你美丽。”"
+
+msgctxt "town.68.132.0.event.13.message"
+msgid "fnv:4d6e1ab687a9cd9a"
+msgstr "今天早上你感觉好极了。昨晚你和艾弥娜在一起度过了一个十分美好的夜晚。你和她谈起旧时光，你还告诉她你们的儿子纳匹斯做了什么，他最喜欢破坏城市。最后你们俩再次相拥而睡。"
+
+msgctxt "town.68.132.0.event.14.message"
+msgid "fnv:e3d34303f881e90e"
+msgstr "那个国王竟然敢说如果让他统治你的国度，他肯定能比你治理的更好。笑话，他能做的更好？被激怒的你决定去拜访一下他。在人鱼们的簇拥下，你声势浩大的前去。  "
+
+msgctxt "town.68.132.0.event.15.message"
+msgid "fnv:877e834af0ff9232"
+msgstr "当你站在他的面前宣读对他罪行的惩罚时，他吓得尿了裤子。你宣读道:“你必须将你的女儿绑在石头上让我的海妖食用，不然我就将这座城市毁灭。”过了一会儿你又补充道:“等我离开后再实行吧。”而后你让他离开去换裤子。"
+
+msgctxt "town.68.132.0.event.16.message"
+msgid "fnv:7e48b9d9969077cc"
+msgstr "你让海妖去吃公主，但一个英雄出现了并解救了她。更使你恼火的是，他竟然骑着飞马-你的亲生儿子前来。你决定好好惩治那匹不驯服的小马。不过由于忙于其他事，你让他们逃脱了。"
+
+msgctxt "town.68.132.0.event.17.message"
+msgid "fnv:a0b1051758fdfb28"
+msgstr "你想起你曾发誓要惩治那匹飞马，于是你将它找来。可无论你怎样责骂它，它总是说:“爸爸，对不起，不过这听上去非常有趣。”你对它毫无办法，只能罚它在自己的房间里待一个星期。"
+
+msgctxt "town.68.132.0.event.18.message"
+msgid "fnv:1e07e74e94d66275"
+msgstr "特修斯前来拜访你。他是一个四处奔走并乐意助人的英雄。你记得他是宙斯的儿子。当然赫拉并不喜欢他。出于你对他此行的目的好奇，你决定会见他。不过你的助手提醒你今天有一个重要的会议。你不得不明天再见他了。"
+
+msgctxt "town.68.132.0.event.19.message"
+msgid "fnv:c034792e9d2c60b5"
+msgstr "特修斯跟你说;“我的儿子对他的后母斐洁尔极为粗暴，他竟然责骂她。我希望你杀了他，粉身碎骨最好，我不想再见到他了。”"
+
+msgctxt "town.68.132.0.event.20.message"
+msgid "fnv:5a13a55cdd5af4c3"
+msgstr "你考虑了一会儿，答应了他的请求。你已经好久没有揍过谁了，况且像那种令人厌恶的小子是最好的教训对象。在特修斯离开后，你在池塘边发现了赫里普特斯，他正和他的朋友嬉闹。你没有惊动他人，只是重重的给他一击。"
+
+msgctxt "town.68.132.0.event.21.message"
+msgid "fnv:27aff03f48299e35"
+msgstr "你和哈迪斯聊天时他告诉你一件事，斐洁尔前不久自杀了，是因为赫里普特斯并没有作错什么而被杀。你感到一些内疚，于是你让他复活并告诉特修斯真相。"
+
+msgctxt "town.68.132.0.event.22.message"
+msgid "fnv:30ad1c3f2e314778"
+msgstr "你的儿子欧瑞耳向你求助，他向一个名叫美洛普的美丽少女保证他将骑上查斯兽。他成功了，但她并不相信。你建议他将她骗到这儿，她肯定会是他的。欧瑞耳对你表示万分感激，匆忙的赶出去找她了。"
+
+msgctxt "town.68.132.0.event.23.message"
+msgid "fnv:09429ff53235cc57"
+msgstr "欧瑞耳成功的诱骗了美洛普，但事情并不顺利。她与他大吵了一架。欧瑞耳非常悲伤，整日闷闷不乐。你试图使他快乐，可他已被丘比特的箭射中，没有人可以安慰他。"
+
+msgctxt "town.68.132.0.event.24.message"
+msgid "fnv:96cf6aae83708fa8"
+msgstr "她竟然要求别人来杀死欧瑞耳。太无情了，你不敢再想下去了。四处查询你知晓是阿波罗接受了她的请求。你哀求阿波罗不要杀死欧瑞耳，但可以将他的灵魂放置在群星中，他在那儿会快乐一点，并会忏悔他的过去。"
+
+msgctxt "town.68.132.0.event.25.message"
+msgid "fnv:585089a043f5c6e0"
+msgstr "阿波罗信守了他的诺言，他让阿耳特弥斯用箭射杀了欧瑞耳，他的灵魂到达了群星的中央使之形成猎户座。你对结果很满意，这样你每晚都能看到你的儿子。你是对的，他在那儿很快乐。"
+
+msgctxt "town.77.82.0.name"
+msgid "fnv:3a251573ea69db21"
+msgstr "特尔斐"
+
+msgctxt "town.34.54.0.name"
+msgid "fnv:41a06bcfa2899c42"
+msgstr "汉尼亚"
+
+msgctxt "town.96.108.0.name"
+msgid "fnv:8ddfa03dee2e8618"
+msgstr "科林斯"
+
+msgctxt "town.96.108.0.event.1.message"
+msgid "fnv:4cf7a1fad79c0a25"
+msgstr "你在驾驶着太阳神车在空中飞驰时，遇见了一个名叫珂鲁瑟的美丽女子，她深深的打动了你的心(至少那时是)。于是你赐予她永恒的生命。你无法抵御她的诱惑，和她一直待在一起，直到众神开始竞赛。"
+
+msgctxt "town.96.108.0.event.2.message"
+msgid "fnv:0245fcdcf9b2c78c"
+msgstr "你是太阳神阿波罗。你驾驶着太阳神车在空中飞驰以带给世界以光明。由于你拉车的马匹知道该如何让太阳车行进，并不需要你操心，于是你决定走下圣坛去四处看看。"
+
+msgctxt "town.96.108.0.event.3.message"
+msgid "fnv:9bc56d1fe659d688"
+msgstr "你的牧师阿贝瑞斯要求与你同行。你的儿子艾恩也期盼着能在希腊的土地上飞奔，就象他爸爸那样。当然，他并不完全象他爸爸。"
+
+msgctxt "town.96.108.0.event.4.message"
+msgid "fnv:da9b5e863d3fac94"
+msgstr "珂鲁瑟传话给你她想和你谈谈。你仍惦记着她的美貌,便来到她的家中和她交谈起来。三个小时后她的罗嗦使你开始烦躁，你打断了她并告诉她可以开始干那件事了。她也很高兴的依从了你。"
+
+msgctxt "town.96.108.0.event.5.message"
+msgid "fnv:c4607b5ad5b8f214"
+msgstr "第三天，你和珂鲁瑟谈了一个晚上。对一个男人来说这是很无趣的。你告诉她因为众神的竞赛，你不能再与她见面了，她可以和任何凡人结婚，祝她好运后你离去了。"
+
+msgctxt "town.96.108.0.event.6.message"
+msgid "fnv:6c54414271acd97c"
+msgstr "你看到了一个非常漂亮的女孩，在跟踪了她一天后你终于知道她的名字叫达芙妮，她很害羞不过你认为她很快就会来到你的身边。你送给她成束的鲜花，糖果并希望她能访问一下你的城堡，可迟迟没有回音。"
+
+msgctxt "town.96.108.0.event.7.message"
+msgid "fnv:5882f0013aee36b7"
+msgstr "迟迟未得到达芙妮的回音后你去找她，她为了躲避你而让父母告诉你她不在家。一开始你还相信但很快你就发现她就躲在自己的卧室里。毕竟你是个神，你大声说道下次你一定会见到她。"
+
+msgctxt "town.96.108.0.event.8.message"
+msgid "fnv:351d863ee6e17f08"
+msgstr "你再去找达芙妮可她从后门逃了出去，当你在追赶她时她高声向得墨忒耳叫道:“救救我!”突然她的手向上伸去并变成了深褐色的树干并长出了树叶。她的脚也成了树根。你明白她已经变成了一棵月冠树!看来她是真的不想见你，你带着悲伤离去了。"
+
+msgctxt "town.96.108.0.event.9.message"
+msgid "fnv:2b56dd90d19b834b"
+msgstr "卡利俄铂，司辩论和史诗的女神在寻找作诗的灵感的途中顺便来拜访你。你决定帮她一把，顺便也消除自个的不高兴。你们俩在火堆旁安静的坐了一个晚上。喝了些葡萄酒后你们俩决定唱些歌...."
+
+msgctxt "town.96.108.0.event.10.message"
+msgid "fnv:fab66b745ce30fbe"
+msgstr "其他神都有小孩，而你现在也异常高兴，因为卡利俄铂也为你生了一个儿子，你给他起名为俄耳甫斯。这是一个多么英俊的孩子啊，他拥有灿烂的前途。一位侍女也笑道:“太阳神阿波罗的儿子一定会拥有灿烂的前途的。”你实在太高兴了。"
+
+msgctxt "town.96.108.0.event.11.message"
+msgid "fnv:d323bbe3e4287183"
+msgstr "阿耳特弥斯骑着半人马来到你这儿。他是狩猎之神，是个和蔼的小伙子。可现如今他又对医术感兴趣了。你想了一会儿答应教会他你所知的一切。这并不是一个坏主意，因为他是真心想学。"
+
+msgctxt "town.96.108.0.event.12.message"
+msgid "fnv:faf70d0ea93c6911"
+msgstr "看来这个肮脏的小神拿着雅典娜的笛子就以为比你强。太傲慢了。你决定要在众人面前给他一个教训，于是你栏住了他的去路。一开始他对你的出现略感震惊，不过很快他就恢复了自信并与你作战。"
+
+msgctxt "town.96.108.0.event.13.message"
+msgid "fnv:56117b9f3216d9cb"
+msgstr "马利亚斯看来还挺擅长于使用笛子，雅典娜也教了他不少。不过你毫不怀疑谁是这里最强的。你只用了一半的力量就轻易的击败了他。他恭敬的献上了笛子并想趁机溜走。你不想让他如此轻易的离去，就杀死了他。"
+
+msgctxt "town.96.108.0.event.14.message"
+msgid "fnv:38ea3a122db2d396"
+msgstr "吹奏笛子一直给你很大的快乐。长时间来不容质疑的你是最强的，和马利亚斯的小小战斗证明了这一切。自从那以后再也没有人敢来挑战。可如今又传闻潘恩比你强。"
+
+msgctxt "town.96.108.0.event.15.message"
+msgid "fnv:edc8295d66199c85"
+msgstr "最近有些人特别放肆，特别是潘恩。人们也传言说他比你强(当然不敢大声说)。为了证明这些谣言的可笑。你准备出去走走。"
+
+msgctxt "town.96.108.0.event.16.message"
+msgid "fnv:13ab7b5f21d3e64e"
+msgstr "半途中你遇见了一个吹着口哨的男子。这肯定是潘恩的手下。他告诉你潘恩比阿波罗强，他不断的吹嘘潘恩的伟大，你发觉你的体温每秒钟都在升高，终于你忍无可忍了，大声的告诉他你就是阿波罗。"
+
+msgctxt "town.96.108.0.event.17.message"
+msgid "fnv:9d31bd12cdcf479d"
+msgstr "可怜的迈达斯在你的怒视下浑身发抖。你意识到如此激动没有意义，于是你努力让自己平静下来。为了消除你的愤怒你有了一个主意。“我将给你安上一对驴耳朵以证明你象驴一样蠢。”"
+
+msgctxt "town.96.108.0.event.18.message"
+msgid "fnv:30dcbecfc5060e9f"
+msgstr "对于潘恩的事你感到有些忧伤，你决定不再吹奏笛子。或许该把精力放到其他地方去。此时特普斯契丝来了，她非常迷人且精于舞蹈，你决定不再为她伴奏了，她非常失望。"
+
+msgctxt "town.96.108.0.event.19.message"
+msgid "fnv:6d2bb22865e4d56a"
+msgstr "特普斯契丝对你说:“我猜我将结束我的舞蹈生涯，因为你不再给我伴奏了，而我需要的是最好的笛手为我伴奏。”你感到舒服了许多，并认为她也许是对的。忍耐了一会儿后，你又拿起了笛子，她又再次跳起了美丽的舞蹈。"
+
+msgctxt "town.96.108.0.event.20.message"
+msgid "fnv:5e6b07ff54021e3a"
+msgstr "你的儿子俄耳甫斯娶个优秀的女子，恩罗蒂斯。可不幸的是，在花园中她被蛇咬了。你早就叫俄耳甫斯去请一个驱蛇人，可他就是不听。现在知道了吧，父母的话不能不听。当然，此时不宜说教，你建议他去找哈迪斯。"
+
+msgctxt "town.96.108.0.event.21.message"
+msgid "fnv:08d8939d02cfa255"
+msgstr "俄耳甫斯与哈迪斯达成了一项交易。如果哈迪斯让恩罗蒂斯复活并再次回到他的身边，他在她走出来前决不能回头。可他却忍不住在她走出来时回了头，他终于永远的失去了她。"
+
+msgctxt "town.96.108.0.event.22.message"
+msgid "fnv:40679ee0d5c031e5"
+msgstr "悲痛欲绝的俄耳甫斯对每一个他遇见的人大发雷霆。可不幸的是他并没有认出色雷斯的女仆并得罪了她们。正当她们因为他无礼的冒犯而要将他撕成碎片时，你亲手杀死了他。现在他可以与恩罗蒂斯在那个世界快乐的生活了。"
+
+msgctxt "town.96.108.0.event.23.message"
+msgid "fnv:56e59a6e3567467d"
+msgstr "你在庆典中遇见了这个高贵典雅的女子卡鲁尼斯。在森林中，你们俩相拥而坐并享受了片刻激情。"
+
+msgctxt "town.96.108.0.event.24.message"
+msgid "fnv:e617d2d6adeb8e3c"
+msgstr "卡鲁尼斯现在随时会分娩，你让她在屋子里待着别动。她表示同意并躲进了屋子。"
+
+msgctxt "town.96.108.0.event.25.message"
+msgid "fnv:b40be1e25c6f9600"
+msgstr "卡鲁尼斯生了一个完美的孩子，艾斯库里帕。他健康，快乐。她准备带他到森林中去，可是半途中，卡鲁尼斯惊走了阿耳特弥斯追杀的鹿。出于愤怒，她向她射出了箭，把她变成了一只会唱歌的小鸟。"
+
+msgctxt "town.96.108.0.event.26.message"
+msgid "fnv:b19a729dbcee5d05"
+msgstr "你对着曾经是卡鲁尼斯，而现在是一只无助的会唱歌的小鸟不知如何是好。此时雅典娜来到了你的面前，为阿耳特弥斯的行为向你道歉，并建议你将这个孩子送往查林处长大。他非常博学而且欠你人情。你认为这是一个好主意并照办了。"
+
+msgctxt "town.96.108.0.event.27.message"
+msgid "fnv:2c52e05e311b6754"
+msgstr "当你为儿子的事而感到悲伤时，塔利亚赶来安慰你。她精于喜剧表演。这次她表演的是一些有趣的抒情诗并要你提出见解。第一句是这样的:“以前有个人来自于纳塔克特...”"
+
+msgctxt "town.96.108.0.event.28.message"
+msgid "fnv:269d2e5409f194e3"
+msgstr "几个小时的歌剧、舞蹈、民谣的表演使你感到好多了，她确实有这方面的才能。不过你最喜欢的还是那一句:“以前有个人来自于布莱顿...”"
+
+msgctxt "town.96.108.0.event.29.message"
+msgid "fnv:c9dff70269122660"
+msgstr "普里姆娜想做一篇演讲，于是她来征求一下你的意见。她精于歌唱与演讲(事实上她更擅长于后者)。出于礼貌你听她演讲，主题是要保护而不是破坏自然。很不错的演讲，你决定从下个世纪起好好注意环保。"
+
+msgctxt "town.96.108.0.event.30.message"
+msgid "fnv:465bebedeb071f65"
+msgstr "你参加了一个凡人朋友的晚宴，在晚宴中你无意中听到了一些闲谈。显然是这个叫妮贝的妇女在吹嘘，她说她有十二个孩子，大多数都在外谋生且可以做好任何一件事。这倒不坏，你想到。"
+
+msgctxt "town.96.108.0.event.31.message"
+msgid "fnv:a985717ecf0d171d"
+msgstr "下一句话却使你大为愤怒。她竟敢诽谤你的母亲瑞塔，嘲笑她只有两个孩子。她竟敢！她把自己当成什么了？出于愤怒你离席而去，你找到你的姐姐阿耳特弥斯，把这一切都告诉她，你们俩决定明天就去见宙斯。"
+
+msgctxt "town.96.108.0.event.32.message"
+msgid "fnv:efe40fce2f376c11"
+msgstr "你们愤怒的找到宙斯。他答应必须得做些什么。他许诺将亲自定出计划并实施惩罚，实际上主要是因为他本人也对这个情况感到不满。"
+
+msgctxt "town.96.108.0.event.33.message"
+msgid "fnv:bf1bc04a243427d0"
+msgstr "宙斯告诉你他的计划，但你必须耐心等待惩罚的实施。你不愿打扰他，于是静静的离去了。"
+
+msgctxt "town.96.108.0.event.34.message"
+msgid "fnv:79212f7557d820d3"
+msgstr "你注意到宙斯开始对妮贝实施惩罚了。他将她的十二个儿子都喊进了花园，告诉他们因为他们母亲的多嘴而惩罚他们。当他们无比惊恐时他们都永远的变成了石头。"
+
+msgctxt "town.96.108.0.event.35.message"
+msgid "fnv:022983830318b727"
+msgstr "妮贝没有进入花园，但她仍受到了惩罚：那十二块石头！从现在起，任何凡人想要诽谤神的话，最好还是多想想。"
+
+msgctxt "town.96.108.0.event.36.message"
+msgid "fnv:d42eaea9b78e376e"
+msgstr "一个年轻的女子美洛普来到你的神庙祈祷。她希望报复一个年轻的猎手，欧瑞耳，他是波塞东的儿子。你不想如此轻率的去攻击欧瑞耳于是你问了她几个问题。原来他接受了一项委托，如果完成的话，这女孩子就是报酬，而他最终完成了任务。"
+
+msgctxt "town.96.108.0.event.37.message"
+msgid "fnv:83a4171816fa25fc"
+msgstr "美洛普的父亲决定把女儿送给另一个人，于是欧瑞耳用诱骗的方式得到了她。现在她想为此事而报复他，因为她并没有错。你承认是他对不起她，但你们的行动必须非常小心。"
+
+msgctxt "town.67.101.0.name"
+msgid "fnv:40960dc080df4946"
+msgstr "斯巴达"
+
+msgctxt "object.67.137.0.hero.name"
+msgid "fnv:d2da3fee2484fdb4"
+msgstr "阿姆芙瑞忒"
+
+msgctxt "town.63.6.0.name"
+msgid "fnv:3a017cfffccf8554"
+msgstr "艾贝德瑞"
+
+msgctxt "town.42.103.0.name"
+msgid "fnv:1c1f231c252f0e78"
+msgstr "帕特斯"
+
+msgctxt "town.91.122.0.name"
+msgid "fnv:1156d8b118faebed"
+msgstr "科马特尼"
+
+msgctxt "town.102.83.0.name"
+msgid "fnv:21e72cdc9717edb7"
+msgstr "查斯"
+
+msgctxt "town.18.36.0.name"
+msgid "fnv:e8b7dafc4bae6cb6"
+msgstr "伊阿尼那"
+
+msgctxt "object.44.41.0.event.message"
+msgid "fnv:9541c5fa226b4c6c"
+msgstr "当你接近仙女花园时，你见到了一群美丽的小精灵围着一个漂亮的女子嬉戏。她那飘逸的长发令你无限遐想。她邀请你一起游玩,你很乐意的接受了。数小时的快乐时光后她告诉你她的名字叫艾瑞德，是戴尼斯的妻子。"
+
+msgctxt "object.54.37.0.event.message"
+msgid "fnv:6b41ddfc79af1c06"
+msgstr "看到这可爱的雕像后，你想起了一个母亲曾告诉你的故事，这是关于艾塞瑟的，她是一个美丽的仙女。她为了躲避艾斐斯的追逐而让阿耳特弥斯将她变成了泉水。如果这真是她的话，她倒是找到了一个永远休息的好地方。"
+
+msgctxt "object.52.39.0.event.message"
+msgid "fnv:3109022a10f1cb2f"
+msgstr "在靠近那个男子后你才发现他正在喂养蜜蜂。他示意你过去并对你说:“不要害怕，这些蜜蜂都是友好的，想不想来点蜂蜜？我的名字叫艾瑞斯特斯。”他注意到你疑惑的看着他，又说:“是阿波罗的儿子。我发明了养蜂术。”"
+
+msgctxt "object.48.33.0.event.message"
+msgid "fnv:dbba4c4a0c7f0733"
+msgstr "在磨坊你注意到一个年轻美丽的女子，她示意你跟着她走，像中了魔法似的你就跟着她走了。你穿越河流时遗失了许多珠宝，不过你并没有在意。掉进河里后，你才意识到这不是普通的河，这是葡萄酒。你和你的手下兴奋的喝了很多。"
+
+msgctxt "object.49.33.0.event.message"
+msgid "fnv:0f9c1603ecd5880e"
+msgstr "你在葡萄酒河边醒来，这是你醉得最厉害的一次。当问起你的一个随从那女子是谁时，他笑道：“她是艾忒，爱开玩笑的女神。”你为这一天的放纵感到不安。你甚至损失了不少部队!"
+
+msgctxt "object.44.27.0.event.message"
+msgid "fnv:7263dda04f8a7a2c"
+msgstr "这是戴尼斯的城堡，花丛下葡萄酒河正流入山谷。你可以清晰的听到歌声，笑声，嬉闹声。守卫看来都似钢铁铸就而且都在放声高歌。葡萄酒河就从墙外流过。  "
+
+msgctxt "town.46.26.0.name"
+msgid "fnv:551f9ca800b8cc31"
+msgstr "文尼瑞"
+
+msgctxt "object.47.36.0.artifact.message"
+msgid "fnv:1d88743cff0a6a09"
+msgstr "你找到了戴尼斯遗落的无尽钱包，看来戴尼斯年老健忘。下次，他可能酒醉后再次将之遗失在此。 "
+
+msgctxt "object.49.42.0.artifact.message"
+msgid "fnv:a14387e117e87641"
+msgstr "一个女子静静的坐在林间空地上，手上戴着一个美丽的戒指。她抬起头来对你说：“你已经走了很长的路，但前方还有更多的磨难等着你，戴上这个戒指吧，它会帮你在谈判时占点便宜的。”"
+
+msgctxt "object.56.32.0.event.message"
+msgid "fnv:000899e51c8313c1"
+msgstr "你看见了一个英俊的年轻人懒散的躺在满是宝石的池塘边，他用笛子吹奏起迷人的音乐，不知不觉中你放下武器随音乐而起舞。你整夜都在跳舞直到精疲力尽的倒下。第二天早上醒来他带着一些你的宝石离去了。"
+
+msgctxt "object.42.41.0.event.message"
+msgid "fnv:14f7c327e9ea7f21"
+msgstr "当你靠近天文台时你看见一对双胞胎姐妹正在种花，她们将花环送给你并和你一起唱歌跳舞。你认出她们是女神芙洛娜与斐娜，是妇女，年轻人，花朵和春天的守护神。她们给你留下了一件小礼物而后离去。"
+
+msgctxt "object.63.64.0.event.message"
+msgid "fnv:abc93d1810d4fd94"
+msgstr "守卫着这个村庄的是一群银色的飞马。当初只有半人马居住在此，可不久之后所有的种族都来此定居。"
+
+msgctxt "object.80.86.0.event.message"
+msgid "fnv:00aec4ab38cafad0"
+msgstr "守卫着这个村庄的是一群独角兽。当初只有半人马居住在此，可不久之后所有的种族都来此定居。"
+
+msgctxt "object.57.75.0.monster.message"
+msgid "fnv:215feff030e12561"
+msgstr "半人马坚守他们的村庄且只让热爱和平的人通过。"
+
+msgctxt "object.55.74.0.event.message"
+msgid "fnv:5b379cacff904ded"
+msgstr "这是一个学习之村，信奉智慧女神雅典娜。这儿满是学校与训练营以让过路人接受教育。"
+
+msgctxt "object.44.59.0.event.message"
+msgid "fnv:5b379cacff904ded"
+msgstr "这是一个学习之村，信奉智慧女神雅典娜。这儿满是学校与训练营以让过路人接受教育。"
+
+msgctxt "object.126.109.0.event.message"
+msgid "fnv:e0798e8b526ffa05"
+msgstr "一个美丽的女子走近你并自我介绍她是瑟茜。她邀请你共进晚餐。你礼貌的与她一起享用了一顿丰盛的晚餐。当晚宴结束后她对你说：“你比欧德塞斯以及他那群贪吃的手下强多了。我很高兴还有人懂得礼貌。”"
+
+msgctxt "object.125.109.0.artifact.message"
+msgid "fnv:d29cfcf24af46cb8"
+msgstr "当你告别瑟茜时，她送你一个饰物，它可以帮助你顺利的在海上旅行。"
+
+msgctxt "object.104.40.0.event.message"
+msgid "fnv:cf0cedd7a3f5482d"
+msgstr "你遇到了一个年老眼瞎的先知。他自我介绍他是特瑞塞斯。他解释道因为他站在宙斯一边，于是赫拉使他眼瞎。不过宙斯为了补偿他，就让他拥有预知的本领。”进来，我会告诉你你想知道的一切。”"
+
+msgctxt "object.22.66.0.event.message"
+msgid "fnv:f173859dcafbac73"
+msgstr "你看到一个男子与一个美丽的女孩在塑像旁野餐。他们还在谈论着塑像的品质。女孩说：“阿芙罗狄蒂肯定不会将之象我一样变成活人，我认为这样最好，我亲爱的皮格马利翁，请别担忧。”"
+
+msgctxt "object.21.67.0.event.message"
+msgid "fnv:8ba7f6e721c099aa"
+msgstr "当你接近他们时，男的对你高声叫道：“你认为怎么样？那座塑像是不是应该受到神的祝福？请靠近一点并仔细的研究一下，然后告诉我你的结论。”你确认它的确应受神的祝福。你告知他后他感到非常的自豪。"
+
+msgctxt "object.28.59.0.monster.message"
+msgid "fnv:8ef6f919dc9ac17e"
+msgstr "灌木丛中跳出了一群小偷，为首的自我介绍说他是塞瑞恩，他对你说：“交出你所有的金币我们就让你走，否则我们将把你扔进大海喂鱼。”你当场拒绝了他。"
+
+msgctxt "object.135.117.0.event.message"
+msgid "fnv:c98735cac7a0c4bf"
+msgstr "你突然醒来，剧痛使你意识到发生了什么。这是一个强盗，普罗克忒斯，他通常将受害者放在一张特殊的床上，可以将矮人拉长，长人锯开。但你的部队及时赶到将他赶跑，在你被杀之前救出了你。"
+
+msgctxt "object.135.118.0.event.message"
+msgid "fnv:ede7d3fe27f6c5c9"
+msgstr "在战斗中失败后，你遇到了一个好心的老人，他提供给你一顿晚餐并让你有地方睡觉。你注意到他的手很强壮，不似他的年龄。他将你带入他的小屋让你吃一顿丰盛的晚餐并让你睡个好觉。"
+
+msgctxt "object.41.66.0.event.message"
+msgid "fnv:1404c0df57ec2bc2"
+msgstr "你在塔的四周看到了七只鸽子。你记起了一个关于匹瑞狄斯的故事。艾忒瑞斯和匹瑞尼的七个女儿被宙斯变成了鸽子以保护她们免受欧瑞耳的伤害。"
+
+msgctxt "town.105.61.0.name"
+msgid "fnv:7ef7863f9317313b"
+msgstr "伊它卡"
+
+msgctxt "object.84.55.0.hero.name"
+msgid "fnv:53b7cb822b261887"
+msgstr "赫普斯特斯"
+
+msgctxt "object.70.101.0.hero.name"
+msgid "fnv:2437a430a1487a56"
+msgstr "替达瑞斯"
+
+msgctxt "object.92.109.0.hero.name"
+msgid "fnv:41ac2719c990180d"
+msgstr "艾恩"
+
+msgctxt "object.31.27.0.event.message"
+msgid "fnv:d81df58497ae477d"
+msgstr "在与蜥蜴人作战后，你发觉其中的一个变成了人形。“谢谢你使我脱离了那可怕的外表。我愚蠢的得罪了得墨忒耳，她把我变成了一个蜥蜴，拿着我的盾好好的用它。”说完之后他倒下了，你从他的身边拾起了盾。"
+
+msgctxt "object.61.7.0.event.message"
+msgid "fnv:67fb3c87b5120a56"
+msgstr "这是希腊的一个古老的城市，艾贝德瑞。赫尔克里斯为了纪念曾经与他同生共死的好友艾贝德瑞斯而建立了这座城市。艾贝德瑞斯被天狗戴莫得斯活吃了，这真不是一个好死法。"
+
+msgctxt "object.61.18.0.monster.message"
+msgid "fnv:9f939a25ecc7b30c"
+msgstr "你看见一个优秀的箭手，他可以射出带有雷电与火光的箭。多么不可思议的技术啊!你想起他是艾塞特斯，来自西西里岛的最好的箭手。"
+
+msgctxt "object.32.24.0.event.message"
+msgid "fnv:510128e3aab56ac4"
+msgstr "你来到了帐篷前发现一群人准备离去。你与他们的首领阿契斯谈了一会儿。他告诉你他们将回到塞瑟里去夺回他父亲失去的国土。"
+
+msgctxt "object.28.91.0.monster.message"
+msgid "fnv:b04fdad5fbe8c8c0"
+msgstr "你遇见了一个独角魔鬼，很明显它的另一只角被人折断。它叫嚣道：“总有一天我会杀了你，赫尔克里斯。”它的同伙都无法使它平静下来。"
+
+msgctxt "object.34.93.0.monster.message"
+msgid "fnv:29575d383ce5e77d"
+msgstr "你遇见了两个脚被缠在一起的独眼巨人。他们都试图摆脱这局面，但都不知该怎么办。你解开了他们缠绕在一起的脚。他们有些羞怯的说：“我们不会再争斗了，但对于你则是另一回事。”"
+
+msgctxt "object.65.52.0.monster.message"
+msgid "fnv:0a79f0c62f909128"
+msgstr "你看到一个独眼巨人站在一个人身上并准备碾碎他。他的妻子被周围一群叫嚣的独眼巨人所抓。你迅速的冲了进去向它们发动了攻击。"
+
+msgctxt "object.66.52.0.event.message"
+msgid "fnv:4e9ff71c4c125f44"
+msgstr "在逃离了肮脏的独眼巨人后，这个男人和他的妻子紧紧拥抱，她叫道：“艾塞斯，你还活着，感谢上帝。”他回答道：“是的，盖瑞忒，我很好，感谢这个好心的人杀死了斐列菲姆斯，现在我们可以安静的生活了。”他们留下了一件小礼物后迅速的离开了。"
+
+msgctxt "object.73.77.0.event.message"
+msgid "fnv:7c13b6d7c866ba96"
+msgstr "出于好奇你停了下来询问道他们是谁，你的助手回答你说：“他们是艾克特斯和克狄匹，艾克特斯被阿耳特弥斯所逼与克狄匹成婚。克狄匹本来要嫁给他人，但她临终的父亲硬要她嫁给艾克特斯。”你留下了一份小礼物后又继续前进。"
+
+msgctxt "object.74.77.0.event.message"
+msgid "fnv:9cd7f8a60d0a9beb"
+msgstr "你看到一对年轻人在前方的空地上举行婚礼，新郎和他的家人看起来很快乐，但新娘并不快乐。她的父母盯着她使她看起来很不舒服。你靠上前，准备等着婚礼结束后离去。"
+
+msgctxt "object.113.106.0.hero.name"
+msgid "fnv:136782cb893a0eb8"
+msgstr "阿耳特弥斯"
+
+msgctxt "object.28.30.0.monster.message"
+msgid "fnv:85cf1044afcb79b8"
+msgstr "你遇见了水妖艾登斯和它的同伙。他们折磨那些企图饮用艾伦湖的水的旅客。你想最好的解决方法就是干掉这些肮脏的生物。"
+
+msgctxt "object.18.91.0.sign.text"
+msgid "fnv:1f889ead6880124e"
+msgstr "阿伽门农与卡珊德拉在此长眠，现在他们可以安静的休息了。"
+
+msgctxt "object.19.90.0.event.message"
+msgid "fnv:195c15d414ba1741"
+msgstr "当你接近墓地时你想起了一个关于阿伽门农的故事。他是特洛伊战争中的英雄，他赢得了普里阿摩斯的女儿卡珊德拉的芳心。他甚至献出了他的儿子艾菲耿尼为希腊的舰队祈祷平安。"
+
+msgctxt "object.19.89.0.event.message"
+msgid "fnv:df64f05e81e1e026"
+msgstr "现在你知道了，这儿长眠的就是阿伽门农。他的妻子克莱忒密斯契与情人艾格瑟斯在他与卡珊德拉回来后杀死了他们。后来他的另外两个孩子欧瑞斯特和艾利克契斯在欧瑞斯特回到莫西尼后杀死了自己的母亲和她的情人。"
+
+msgctxt "object.55.30.0.event.message"
+msgid "fnv:af682d91f5ea4922"
+msgstr "春天来临前你遇到了赫尔克里斯的母亲艾克弥妮。她真的非常美丽，聪明。你知道你能从她那学到许多，于是你与她讨论了许多想法。过了一会儿，她离开了，你还在慢慢回想她教你的一切。"
+
+msgctxt "object.123.53.0.event.message"
+msgid "fnv:e0e7c04ecadc60b7"
+msgstr "在前方，与女妖在一起的是艾瑟恩，一个海洋的女神。她引导人们往来于阴界与阳界。看到你靠近，她对你发动攻击。"
+
+msgctxt "object.123.52.0.event.message"
+msgid "fnv:3071446070486b5c"
+msgstr "靠近你后艾瑟恩复活了在海战中死去的战士并加入了你的队伍。"
+
+msgctxt "object.123.128.0.event.message"
+msgid "fnv:8e990fe037790d4c"
+msgstr "靠近磨坊时你见到了一个丑陋的女巫。你认出她是月亮与命运女神。她说道：“你认出了我，真令人惊讶，因为有半数女神都是月亮之神，不过我可和她们不一样。”你同意她的说法，她教会你一种新的魔法。"
+
+msgctxt "object.27.42.0.event.message"
+msgid "fnv:157f53d2202f988e"
+msgstr "你看到一座墓地埋藏着伟大的亚马逊皇后，潘瑟斯列恩。旁边的树上刻着如此的碑文：“这儿长眠的是潘瑟斯列恩，一个勇敢的人，在特洛伊战争中被包围而战死。但愿她的灵魂在极乐世界一切安好。”"
+
+msgctxt "object.23.110.0.event.message"
+msgid "fnv:3af3b84c7cfd4cf0"
+msgstr "你知道只有神的食物，神所吃的水果才有可能被放置在这保护森严的小岛上。你热情高涨的寻找着，因为任何人吃了这个果实都会得到永恒的生命。多美妙的事啊。"
+
+msgctxt "object.26.114.0.sign.text"
+msgid "fnv:ea9bbecfc26f158b"
+msgstr "神的食物放置地点。"
+
+msgctxt "object.14.106.0.event.message"
+msgid "fnv:0519abf347c87eb5"
+msgstr "当你伸手摘取果实时，你抓空了。这只是一个幻觉！突然传来一阵笑声：“哈哈，想法不错可是你认为我们会这么轻易的让你得到果实吗？哈哈！”你的脸开始发红。“哈哈，你真是有趣，作为奖励，这是礼物。”"
+
+msgctxt "object.45.33.0.event.message"
+msgid "fnv:a4c9f8e70b496afb"
+msgstr "两个国王和一个女人坐在花园里。这个女人在谈判桌上调解两个民族的矛盾使他们和平相处。你决定偷听他们的谈话，没准能学到些什么。你突然发现那个女子是艾吗菲克忒妮斯，调解民族矛盾的友好女神。"
+
+msgctxt "object.27.28.0.event.message"
+msgid "fnv:0be21f1b514702d3"
+msgstr "你看到一个人用小竖琴所弹奏的音乐来移动山丘上的石头。他问候你并告诉你：“我叫艾菲恩，一个音乐家，赫门斯教会我如何用小竖琴的音乐来移动石头。”他给你演奏了几段并带你参观他新建的城堡。"
+
+msgctxt "object.30.94.0.sign.text"
+msgid "fnv:7ee5295c4d0bef31"
+msgstr "岛上的居民憎恨赫尔克里斯。"
+
+msgctxt "object.71.80.0.event.message"
+msgid "fnv:568e9d3f7ee9a76e"
+msgstr "你观看了一场赛跑，一个极为灵活的女子轻易的躲过了一名年轻男子的追逐，他实在不行了，双脚跪倒，很快就死去了。另一个年轻男子向她挑战。他利用了三个闪闪发光金苹果诱使她摘取而放慢了速度。"
+
+msgctxt "object.72.80.0.artifact.message"
+msgid "fnv:0866b8c7a1e948da"
+msgstr "这个年轻男人运用智慧战胜了艾忒莱特并可娶她为妻。他兴奋的替她洗脚并给她穿上凉鞋。你对此漠不关心。不过他们挺相配的。"
+
+msgctxt "object.27.39.0.event.message"
+msgid "fnv:9a4dcd8dff850ea5"
+msgstr "你注意到艾菲斯河是一潭死水，太脏了。以前赫尔克里斯曾引导河水流向他处，以清洁此处。你非常高兴他能这样做因为这味道实在太难闻了。另外有一条河也从这流过，但愿它是清洁的。"
+
+msgctxt "object.50.66.0.event.message"
+msgid "fnv:a75726ed3aeeda1c"
+msgstr "当你来到学校前，一个乞丐向你走来，“一个硬币，好心的先生，我是贝尔瑞菲，曾被人恶意的诽谤。他们让我与狮蝎作战，在飞马的帮助下我才获胜。可如今它走了，我的冒险生涯也结束了，留给我的只有贫穷。”你感到他很可怜并给了他一些硬币。"
+
+msgctxt "object.54.63.0.event.message"
+msgid "fnv:89242f2e91b5aaca"
+msgstr "你遇见一个人正在教几个年轻人。他是卡德密斯，字母表的发明者。看来他正在教年轻人读写。你不愿错过这个学习机会就加入了他们。离去之后你发现你懂了许多。"
+
+msgctxt "town.73.57.0.name"
+msgid "fnv:05d359f7b6794433"
+msgstr "拉米阿"
+
+msgctxt "town.73.57.0.event.1.message"
+msgid "fnv:037628c1fc99b81b"
+msgstr "你是赫拉，神中的皇后。你参加这个小舞会的唯一目的就是让你的丈夫宙斯规矩点儿，免得他到处寻欢作乐，沾花惹草。当然，有时你自己这样做做也无妨。"
+
+msgctxt "town.73.57.0.event.2.message"
+msgid "fnv:9de2d4a06b5eeea3"
+msgstr "你可以轻易找来你的儿子赫普斯特斯和他的朋友普罗米修斯。和宙斯不同，你知道忠诚的含义而且并不喜欢你的后代在奥林匹斯山乱窜。"
+
+msgctxt "town.73.57.0.event.3.message"
+msgid "fnv:63d0c97cd792e1a5"
+msgstr "宙斯又在使他那老一套骗人的把戏了。他把自己变成天鹅的模样这样他就能有机会去接近那些美丽的农家少女。这种做法激怒了你于是你决定给他个教训。既然他用天鹅的形态与勒达作爱，你觉得最适合的就是让她下蛋。当你看到宙斯化为人形后的表情，不由哈哈大笑，你就喜欢看这神情。"
+
+msgctxt "town.73.57.0.event.4.message"
+msgid "fnv:83dacffbca82af4a"
+msgstr "勒达的蛋孵化出来，是两个男孩和一个女孩。你诡秘的一笑，去找那个女孩，在她身上下了一个恶毒的咒语后又悄悄的离开。这样她在人间会有数不清的麻烦。最后女人们一定会拒绝与宙斯来往，因为和他在一起会有太多的麻烦。"
+
+msgctxt "town.73.57.0.event.5.message"
+msgid "fnv:8bddb248f6f6817e"
+msgstr "你心里清楚，流言很快就会传开。所有人都会为勒达和宙斯所生的蛋暗自偷笑。大家都会想，赫拉真是可怜。你认为这是对不忠的丈夫的教训。"
+
+msgctxt "town.73.57.0.event.6.message"
+msgid "fnv:9644ef7d0dae608f"
+msgstr "你来到了宙斯的城堡并当众羞辱他。他什么都不敢说怕你迁怒于他的孩子。你骂了许久直到他答应给你些水晶。正好你建造城堡时用得着，你就收下了他的“贿赂”。"
+
+msgctxt "town.73.57.0.event.7.message"
+msgid "fnv:aaad6f026050e214"
+msgstr "看来特修斯又想做什么好事了。你非常讨厌他做这种事。他时常破坏你的计划并使那些凡人更快乐。今天他又将你报复那些愚蠢村民的完美计划破坏了。"
+
+msgctxt "town.73.57.0.event.8.message"
+msgid "fnv:967c884e17d40a61"
+msgstr "你决定让他多花些时间在其它事上。你让一群野蛮的人挡住他的去路。他花费了一整天与之战斗。虽说胜了，可他没有时间来打搅你了。随后村镇着火了，他还得花费时间去重建。"
+
+msgctxt "town.60.19.0.name"
+msgid "fnv:d82ffe083ddba219"
+msgstr "奥林匹斯山"
+
+msgctxt "town.60.19.0.event.1.message"
+msgid "fnv:2b12f248c6d675cd"
+msgstr "你是宙斯，诸神的国王。你是全能的。拥有所有的力量，非常喜欢金发美女。噢，对不起。任何时候你都能赢得战斗的胜利。有可能的话，你还喜欢体验农民的生活。"
+
+msgctxt "town.60.19.0.event.2.message"
+msgid "fnv:bdacd22e39194e64"
+msgstr "你时常考验你的两个儿子以便选出一个优秀的继承人。赫尔克里斯与帕尔修斯是你最满意的两个孩子。至少赫拉还没有办法杀死他们。"
+
+msgctxt "town.60.19.0.event.3.message"
+msgid "fnv:f86e27fc02c4be95"
+msgstr "你知道美丽的勒达希望你去找他。为了不引起太多人的注意，你变成了一只天鹅并从池塘中游向她。当你离开时，你知道她将要下蛋了。"
+
+msgctxt "town.60.19.0.event.4.message"
+msgid "fnv:5525c997336a63bd"
+msgstr "正如你预料的那样，勒达下了两只蛋，它们非常大其中的一个还有两个孩子。你唉声叹气因为赫拉很快就会知道这件事并向你大发脾气。而且从现在起，她会一直用这件事来羞辱你。"
+
+msgctxt "town.60.19.0.event.5.message"
+msgid "fnv:f855f3b0d03b403d"
+msgstr "勒达的蛋被孵化了，一个里面诞生的是海伦与普洛特希斯，另一个是卡斯特。不容质疑他们都是你的孩子。他们三个像极了你在凡间时的模样。此时的勒达更需要好好的照顾他们。"
+
+msgctxt "town.60.19.0.event.6.message"
+msgid "fnv:e749ccad4c157729"
+msgstr "赫拉气势汹汹的来到你的城堡在众人面前羞辱你。因为害怕她会对你的孩子做出什么不利的事情，你赠予她一些水晶以平息她的怒火。她认为正需要这些水晶，便接受了。"
+
+msgctxt "town.60.19.0.event.7.message"
+msgid "fnv:9b1b2134216b6eb5"
+msgstr "你母亲的侍卫库特斯来拜访你，他们从小就一直保护着你。“你不该对其他的女人这样，否则太对不起你的妻子赫拉了。对此事，我们极不赞成。不过，我们也不希望那些可怜的孩子再受到伤害了，这有些东西可以使你渡过难关。”"
+
+msgctxt "town.60.19.0.event.8.message"
+msgid "fnv:1377a00b0eeab97b"
+msgstr "阿芙罗狄蒂在一阵柔和的烟雾的环绕下来到你的身边。她对于她所称之为‘小羊皮’的东西倍感兴奋。在她的解释下你逐渐认识到这可以解决你所遇到的问题。你万分感激的收下了这个礼物，作为报答，你赠予她一些水晶。"
+
+msgctxt "town.60.19.0.event.9.message"
+msgid "fnv:2eeb42a4d76a2440"
+msgstr "你遇见了一个名叫尤瑞帕的女子，你被她深深吸引并想找一个舒适的地方与她约会。然而你想起了以往由于女人而遇到的麻烦。你知道如果赫拉再发现此事，她会敲碎你的脑袋，甚至更坏。想到此，你不禁打了个冷颤。"
+
+msgctxt "town.60.19.0.event.10.message"
+msgid "fnv:f0f2dfbeebccf6d2"
+msgstr "自从不久前在一个酒会上看见尤瑞帕后，你对她念念不忘。你望向别处以尽量不再想起她，阿瑞斯沉迷于美酒中，而巴克斯也无所事事的游览着奥林匹斯山......但这样毫无作用。"
+
+msgctxt "town.60.19.0.event.11.message"
+msgid "fnv:b20eec53da77a60e"
+msgstr "你一直期待着今天，期待着今天下午可以使用那个新玩艺，因为尤瑞帕答应与你在磨坊边约会。你告诉她可以“测试”有趣的东西。她看来对此事也很兴奋。"
+
+msgctxt "town.60.19.0.event.12.message"
+msgid "fnv:680ca72e73f355d8"
+msgstr "昨天下午太棒了，你和尤瑞帕测试了几次‘小羊皮’并确认万无一失。紧张了一个星期后放松的感觉真好。尤瑞帕看上去非常高兴，而后你意识到你是神，以及该做些什么了。"
+
+msgctxt "town.60.19.0.event.13.message"
+msgid "fnv:50cb4383d7af5ed6"
+msgstr "昨晚赫门斯拜访了你的儿子帕而修斯。今天你与他互相通了信，看来帕而修斯想去营救即将被海妖所吃的公主。你想这样不错，于是便答应了。"
+
+msgctxt "town.60.19.0.event.14.message"
+msgid "fnv:e674132a70884c0d"
+msgstr "好极了，在飞马的帮助下，帕而修斯成功的解救了公主。他看来被她迷住了，她们俩人很快就深深的相爱了。更另她惊喜的是你答应为他们的婚礼送点什么。公主立即去准备婚礼并列出了好长的宾客名单。"
+
+msgctxt "town.60.19.0.event.15.message"
+msgid "fnv:0d284188d844a0d2"
+msgstr "他们很快举行了婚礼，数不清的宾客涌入了你的城堡并为这对新人送上了各式的礼物。由于她没有告诉她的父亲，于是你不得不承担所有的费用。幸好这还不太贵。"
+
+msgctxt "town.60.19.0.event.16.message"
+msgid "fnv:829acf357be88fee"
+msgstr "你的一个儿子已经结婚了，你发觉赫尔克里斯就相当寂寞，于是你想为他也找一个适合他的女孩。当然他与他的弟弟一样优秀。有了这个想法，不久你就替他找到了一个完美的女孩。"
+
+msgctxt "town.60.19.0.event.17.message"
+msgid "fnv:e0843746e9bac116"
+msgstr "德妮恩瑞是最适合成为赫尔克里斯妻子的人选。她非常优秀，冷静，善解人薏，当然，非常漂亮。赫尔克里斯还曾从龙的魔爪下营救过她。"
+
+msgctxt "town.60.19.0.event.18.message"
+msgid "fnv:05dcf6906a3542b7"
+msgstr "德妮恩瑞有一个好父亲愿意承担婚礼的所有费用。你鼓动他们举行一个豪华的婚礼。尽管赫尔克里斯与德妮恩瑞反对浪费，可她的父母却极为赞同，这太好了，终于有别人来承担婚礼费用了。"
+
+msgctxt "town.60.19.0.event.19.message"
+msgid "fnv:d2b027057f08aa5e"
+msgstr "赫拉告诉你阿芙罗狄蒂与戴尼西斯有一个相当丑陋的孩子名叫普洛普斯。出于好奇你去看了一下。果真这孩子太丑陋了，你认为这会损害奥林匹斯众神的名声。于是你将他逐出了奥林匹斯山并将他交予牧羊人看管。"
+
+msgctxt "town.60.19.0.event.20.message"
+msgid "fnv:dc596917989b1c0a"
+msgstr "虽说已过了段日子，但她看来仍极为恼怒你四处沾花若草的行为。最后你承认是你错了，并解释你只是为阿芙罗狄蒂测试一下‘小羊皮’。"
+
+msgctxt "town.60.19.0.event.21.message"
+msgid "fnv:94b79cf9e17d107e"
+msgstr "赫拉看来接受了你的说法，但她仍很不高兴。你们俩坐了下来仔细讨论了数个小时，最后达成了一个共识，你承认是你大错特错了。"
+
+msgctxt "town.60.19.0.event.22.message"
+msgid "fnv:2d75db3df2b595b5"
+msgstr "这一切后你与她相互拥抱。你们俩想起了第一次见面时的情景。一切又都变得美好了。看来明天你们俩会有一个女儿，你们给她起名为赫柏。"
+
+msgctxt "town.60.19.0.event.23.message"
+msgid "fnv:99cc50329a336f8a"
+msgstr "阿耳特弥斯和阿波罗来寻求你的帮助。她们希望你对妮贝实施惩罚，因为她诽谤了他们的母亲利塔因为她只有两个孩子。你承认不能再允许希腊流传这样的谣言了。不过你仍需要一些时间来仔细考虑此事。"
+
+msgctxt "town.60.19.0.event.24.message"
+msgid "fnv:c633ca1e564d99a6"
+msgstr "你决定让妮贝受到严重的惩罚。你将她的十二个孩子叫到花园并让他们围着你站成一圈。当他们看着你时，他们都突然变成了石头，脸上永远凝固着恐惧的神情。"
+
+msgctxt "town.60.19.0.event.25.message"
+msgid "fnv:542c895c44f4c12c"
+msgstr "妮贝很久不敢进入她的花园，但她仍受到了惩罚。在你站过的地方，她十二个儿子永远坐在那盯着她看，恐惧已大大超出了她所可以忍受的范围。从现在你，任何凡人想要诽谤神的话，最好还是想清楚。"
+
+msgctxt "town.60.19.0.event.26.message"
+msgid "fnv:73c58c927bbd120f"
+msgstr "这个愚蠢的凡人救治众人使他们免于死亡。此举大大动摇了你在希腊的地位，你决定用雷电劈死他。没有人能够拥有神的力量，尽管他是阿波罗的儿子。"
+
+msgctxt "town.60.19.0.event.27.message"
+msgid "fnv:408605a967317e85"
+msgstr "你昨晚和尤瑞帕在一起时，‘小羊皮’不小心弄破了，可你们俩都没有察觉。今天早上你意识到赫拉会知道一切。你已准备好迎接麻烦的到来。"
+
+msgctxt "town.60.19.0.event.28.message"
+msgid "fnv:c55bef8060819b40"
+msgstr "你在村庄中遇到了一个女子名叫洛恩，从没有一个女子能象她那样深深打动你的心。你用法力使她飞翔，并为她演示了雷电的威力。你不会让她离开了。"
+
+msgctxt "town.60.19.0.event.29.message"
+msgid "fnv:592d476268aaf0bc"
+msgstr "你发觉你的生命中不能没有洛恩，于是你决定让她成为一个女神。她将成为你的新妻子，让赫拉滚一边去。真想不通为什么会娶她？又唠叨又烦人。洛恩是那样的完美，可爱。对你来说其它的都已不重要了。"
+
+msgctxt "town.60.19.0.event.30.message"
+msgid "fnv:8903dc29bbf7fc3f"
+msgstr "赫拉到奥林匹斯山只为了一件事--报复。你终于想起你为什么会娶她为妻了--她拥有强大的力量。她要用这力量来加害可怜的洛恩。别无他法你只能将恐惧的洛恩变成了一只鸽子，这样她就能在赫拉抓住她之前尽快逃走。"
+
+msgctxt "town.60.19.0.event.31.message"
+msgid "fnv:25baf509ccb0fe4b"
+msgstr "赫拉在后院抓住了变为鸽子的洛恩，可怜的她又被变成了一头白色的母牛。赫拉警告你：“不许你再做如此对不起我的事。”她将你拖入屋子而后你们俩大吵一场。她是对的，你不能再做这样的事了。"
+
+msgctxt "object.26.44.0.artifact.message"
+msgid "fnv:51627669af80123e"
+msgstr "一个年轻男子向你挑战，你接受了，并在一场漫长的战斗中战胜了他。他说道：“只有特修斯曾击败过我，你是一个真正的勇士，我的名字叫塞斯恩。”他离去了，忘了带走背包。"
+
+msgctxt "object.26.101.0.event.message"
+msgid "fnv:a21351d61f6658fb"
+msgstr "你遇见了三个迷人的女子。她们热情的向你表示问候并要求你陪她们待一会儿。终于你认出她们是查忒丽斯。你对能与她们在一起而感到非常高兴，你想给她们留下好印象，却使她们屡次发笑。最后她们送你一件礼物。"
+
+msgctxt "object.82.143.0.sign.text"
+msgid "fnv:90d9a097762bfd6b"
+msgstr "切里斯女神保护着她自己的宝藏。旅行者要小心！"
+
+msgctxt "object.49.41.0.monster.message"
+msgid "fnv:1d5c634a4ca4c721"
+msgstr "你看见了一个大醉的年轻男子和他的同伴正在调戏一群女孩。你英勇的走上前要他们停止。他们的头目卡姆斯决定和你作战。你与之大战一场。"
+
+msgctxt "object.139.136.0.sign.text"
+msgid "fnv:abd127b3b7284bbf"
+msgstr "欢迎来到克利特岛"
+
+msgctxt "object.142.131.0.event.message"
+msgid "fnv:0afc3700c4d7ec3e"
+msgstr "你看到了一个通往地心的巨大洞穴。你知道这就是代达罗斯所说的牛头怪老巢的入口了。可能帕斯匹尔还活着并可帮你找到泰坦战甲。"
+
+msgctxt "object.138.136.0.event.message"
+msgid "fnv:9b8a1a2ccba16eff"
+msgstr "在岛上你遇见了一对父子。父亲告诉你所处的地方：“你在克利特岛上，我的儿子伊卡洛斯将用我做的翅膀离开这儿。”你注意到用这对翅膀旅行倒是不错，你祝他一切好运。"
+
+msgctxt "object.13.47.0.sign.text"
+msgid "fnv:142fd58a58e7316b"
+msgstr "欢迎来到得墨忒耳的小岛，参观一下吧，旅行者。"
+
+msgctxt "object.139.50.0.sign.text"
+msgid "fnv:d10b94d3800a37e4"
+msgstr "元素之地"
+
+msgctxt "object.5.38.0.event.message"
+msgid "fnv:63169e404087f515"
+msgstr "你差一点被一个熟睡的年轻英俊的男子所绊倒。此时德墨忒耳警告你：“他是被月亮女神瑟里恩所深爱的恩底弥翁，为了保持他永远年轻而永恒长眠。”多昂贵的代价啊！"
+
+msgctxt "object.136.49.0.monster.message"
+msgid "fnv:8527c026f1436b8e"
+msgstr "你遇见了美杜莎，但并不是最早那个。她会把头包住，但她的子女就可怕多了。这些女子远不如她们的母亲来得漂亮。但对于廉价拷贝，你还能指望什么？"
+
+msgctxt "object.37.23.0.event.message"
+msgid "fnv:acc3c88be3955a90"
+msgstr "你查看了地图，奇怪这两座山是从那儿来的？你的助手告诉你这山的名字叫宙斯与赫拉。一对人类夫妻冒用了宙斯与赫拉的名字，这两位神将其变成了这两座山。这可能是他们俩唯一一次达成共识。"
+
+msgctxt "object.0.31.0.event.message"
+msgid "fnv:c85736e6cb84b7e4"
+msgstr "你遇见了一个奇怪的男子，他有着男人的胡子与女人的乳房。在你奇异的目光下他躲开了。得墨忒耳解释道：“赫姆斐瑞狄斯与一个仙女相爱。他们想永远在一起。宙斯答应了他们并把他们合为一体。”"
+
+msgctxt "object.56.62.0.event.message"
+msgid "fnv:6a5480e45e34dc31"
+msgstr "在林间空地上的是赫门斯，他正在教学生演讲。你准备偷偷地溜过去，但他拦住了你并要你上课。你不得不坐下来听你讨厌的东西。"
+
+msgctxt "town.34.70.0.name"
+msgid "fnv:85c8b1fb52a175e7"
+msgstr "特洛伊"
+
+msgctxt "town.34.70.0.event.1.message"
+msgid "fnv:ef0e7422e6984025"
+msgstr "你是阿芙罗狄蒂，爱与美的女神。通常你对任何事都不感兴趣，不过这件事十分有趣。旅途中有一些男人跟在身边更容易打发时光。"
+
+msgctxt "town.34.70.0.event.2.message"
+msgid "fnv:93442f265e83a981"
+msgstr "丘比特经常喜欢开一些象这样的玩笑，他自然是你的第一选择。艾尼斯是特洛伊的英雄，你认为他不管在战场上还是其他事情上，他都是一个很不错的人。"
+
+msgctxt "town.34.70.0.event.3.message"
+msgid "fnv:d4e04445b5e3f471"
+msgstr "你盯上了克利特岛的国王，弥尼斯，他很英俊听说还很有才能。出于好奇你想知道他到底有多博学。传言是正确的，你很高兴，并赠予他一些好东西。"
+
+msgctxt "town.34.70.0.event.4.message"
+msgid "fnv:c2b1fa7349cbf9cf"
+msgstr "看来弥尼斯的妻子帕瑟斐对于你送他丈夫礼物多说了几句，你生气的跑去见她：“为了你的行为我将给你所需要的东西，把你变成母牛。”看到她惊吓的样子，你感到舒服多了。"
+
+msgctxt "town.34.70.0.event.5.message"
+msgid "fnv:16a701af17db7d6b"
+msgstr "你听说勒达生了两个蛋。海伦非常漂亮，而且像极了她的父亲宙斯。虽说奇怪赫拉会接受这一切，但你知道她肯定很不高兴。"
+
+msgctxt "town.34.70.0.event.6.message"
+msgid "fnv:97a546eff695524b"
+msgstr "天哪！看来帕瑟斐竟然听从了她手下的建议勾引了头公牛！还生下了牛头怪！弥尼斯极为恼火并把他们扔进了迷宫。还会发生什么奇怪的事呢？"
+
+msgctxt "town.34.70.0.event.7.message"
+msgid "fnv:ca29c86f4d7fdf89"
+msgstr "无聊的你决定去拜访一下阿瑞斯，他总有些事可做。哦，忘了提及他确实有着过人的力量。参观了他的住处后你注意到他和你一样无聊。你看到他极为沮丧，便做了“一些事情”来使他高兴。"
+
+msgctxt "town.34.70.0.event.8.message"
+msgid "fnv:11bc3cde2ac1adc8"
+msgstr "哦！你怀孕了！看来是那是阿瑞斯的孩子。也许不错，这是一次有趣的经历。自从第一次妊娠反应后，各种各样的反应如潮水般涌来，够了。但伴随而来的还有喜悦。"
+
+msgctxt "town.34.70.0.event.9.message"
+msgid "fnv:f0c5e7c73c5da20b"
+msgstr "阿瑞斯来看他的新女儿。他看来并不很高兴因为她不如他想象中的强壮。不过你非常乐意为她穿上美丽的丝绸衣物。看来他给了你一个美好的礼物。"
+
+msgctxt "town.34.70.0.event.10.message"
+msgid "fnv:2c8b2aa810b589ce"
+msgstr "好极了，这孩子太可爱了--不过只持续了十秒钟。她仍掉了你给她的所有衣服，也不喊你妈妈了，她看来已经是一个大人了。不过也没关系，你可以和她一起去逛商店了，她拥有自己的生活与情感了，天哪！"
+
+msgctxt "town.34.70.0.event.11.message"
+msgid "fnv:d28a46fa1db9b161"
+msgstr "很幸运你的女儿终于长大了。有一个英俊的年轻人名叫匹塞，你告诉他你是爱的女神，你们的关系不断亲密，不行，这必须停止!......终于你又有一个可爱的女儿可以陪你一起逛街了。"
+
+msgctxt "town.34.70.0.event.12.message"
+msgid "fnv:bb99cc2b7eee3640"
+msgstr "自从你有了第二个孩子后你一直在想着他。看来你周围的人们都在嘲笑你，这深深的伤害了你女神的自尊心。必须有什么东西来阻止这一切。你思考了很久。"
+
+msgctxt "town.34.70.0.event.13.message"
+msgid "fnv:560cf79e6bbfc433"
+msgstr "你做了一个梦。梦到戴着‘小羊皮’的人干得不错。你立刻着手去收集一些‘小羊皮’。为了使男人大小合适，你试了好几种样式，最终找到了最合适的。你十分兴奋跑过去给宙斯看。你相信不久他就会用到的。"
+
+msgctxt "town.34.70.0.event.14.message"
+msgid "fnv:06d2ff3f586a50a5"
+msgstr "你跑过去给宙斯看你的发明。一开始，他并不能接受这种样式，但通过一小会儿的解释，他就对此满意了。事实上他很高兴，给了你一些水晶以示鼓励。真是令人高兴的一天阿！"
+
+msgctxt "town.34.70.0.event.15.message"
+msgid "fnv:f8a6b7168881a864"
+msgstr "在以你为名的庆典里，你品尝了一些戴尼塞斯酿的酒。那些烈性酒口味极佳。在品味美酒的同时，你们也享受到了爱情的滋味。这个夜晚真是美妙。"
+
+msgctxt "town.34.70.0.event.16.message"
+msgid "fnv:96d538f5558cd628"
+msgstr "这次你决定无论怎样也要这个孩子。主要是戴尼塞斯说你穿着孕妇装非常美丽。你同意这个说法，作为爱与美的女神你什么时候看起来都是美丽动人的，当然你又要过一段不舒服的日子了。"
+
+msgctxt "town.34.70.0.event.17.message"
+msgid "fnv:bd3e7ee4a39d3402"
+msgstr "赫拉来看望你。她知道你对如今的处境很不高兴但不得不忍受一切。你向她诉说生孩子时的一切痛苦，疼痛，呕吐，不适，太可怕了。必须停止了，以后再也不能这样了。"
+
+msgctxt "town.34.70.0.event.18.message"
+msgid "fnv:1e119f5981fcec08"
+msgstr "过了一段日子后赫拉又来了，在她的脸上浮现出奇怪的表情。她笑着告诉你她有一个办法来减轻你的痛苦。她揉着你的腹部使你感到会发生一些奇怪的事情。她偷笑着出去后，困惑的你决定现在就生出这个孩子。"
+
+msgctxt "town.34.70.0.event.19.message"
+msgid "fnv:0f1068532554077f"
+msgstr "那个巫婆！她毁了你可爱的孩子。现在他变的如此丑陋，你几乎不忍心看他。当你正在决定该如何办时宙斯来了。他只看了孩子一眼就把他逐出了奥林匹斯山，送到了牧羊人的土地上。"
+
+msgctxt "town.34.70.0.event.20.message"
+msgid "fnv:9810bb2be73fd245"
+msgstr "你从远处看着你的孩子普洛普斯，想到他本该是一个英俊的男人，完美，强壮，而不该如此丑陋不堪。你愤怒无比，决定报复。你知道现在有个最好的机会在你面前。"
+
+msgctxt "town.34.70.0.event.21.message"
+msgid "fnv:c2fc2e22c619c034"
+msgstr "你步出特洛伊议事大厅时意识到好机会来了。这儿的国王帕瑞斯深深爱着海伦，她是如此的美丽，可她已经结婚了。很明显，他打动不了她的心。好，就利用这件事了。"
+
+msgctxt "town.34.70.0.event.22.message"
+msgid "fnv:8e7576dc2a0615b9"
+msgstr "你去拜访赫拉，而她正忙着监视着宙斯，因为他又欺骗她了。不久他们达成了共识，俩人又和好了。可这又能维持多久呢？运用你的美貌与魅力你开始实施计划了。"
+
+msgctxt "town.34.70.0.event.23.message"
+msgid "fnv:116f59d49a481b35"
+msgstr "你有意无意的说起：“雅典娜很漂亮因为她的父亲是宙斯。许多人说我最漂亮因为我是爱的女神。当然正如你所知道的，更多的人说你最漂亮因为你是皇后。”"
+
+msgctxt "town.34.70.0.event.24.message"
+msgid "fnv:fc20338b67396fa3"
+msgstr "“但我想知道谁是最漂亮的。”赫拉答道：“或许我们可以问一些人。”赫拉提出了挑战。“你想这样做吗？”你笑着问道。“当然。”赫拉答道：“我们可以问问雅典娜她是否有兴趣参加竞赛。”你答应明天去问问雅典娜。"
+
+msgctxt "town.34.70.0.event.25.message"
+msgid "fnv:2ddc95a39e860185"
+msgstr "在女神之中进行如此的竞赛并不是很难的事，而且还很有趣。你提出了让帕瑞斯做评判。他是一个国王，很有品位。她们都同意了，决定让他在狩猎回来后做出评定。"
+
+msgctxt "town.34.70.0.event.26.message"
+msgid "fnv:0ce4af928848348e"
+msgstr "你清楚帕瑞斯在何处打猎并赶紧去找他。你答应如果他说你是最美丽的，他就将得到海伦，他立即答应了。你高兴极了，在还没人注意到你离开之前又回到了城堡。"
+
+msgctxt "town.34.70.0.event.27.message"
+msgid "fnv:7c36b8a5f13d0d6d"
+msgstr "你们三个聚集在特洛伊，帕瑞斯打猎回来，准备裁决这三个女神中谁是最漂亮的。他仔细的打量了每个人，最后他在阿芙洛狄蒂面前停下并说道：“亲爱的，你是她们中最美丽的。”此时愤怒的赫拉夺门而出。"
+
+msgctxt "town.34.70.0.event.28.message"
+msgid "fnv:c38fb81abfb0826d"
+msgstr "为了实现诺言，你使海伦爱上了帕瑞斯。特洛伊战争就为这个漂亮的女人而爆发。人们发动战争往往就是因为美丽的女人。"
+
+msgctxt "town.34.70.0.event.29.message"
+msgid "fnv:7a48443b6ff578b3"
+msgstr "光使赫拉羞辱还不能消除你的怒火。你决定还要对她做些什么。同时惩治一下流放你孩子的宙斯。你决定利用村中的那个美丽的女孩，洛恩。"
+
+msgctxt "town.34.70.0.event.30.message"
+msgid "fnv:a5d61ead3942688b"
+msgstr "你吩咐丘比特带着他的箭躲在远处的大树上。宙斯和那个美丽的女人擦肩而过，但只看了一眼。此时丘比特的箭射中了他使他深深坠入了爱河。于是，他做出各样姿态以求打动她的心。"
+
+msgctxt "town.34.70.0.event.31.message"
+msgid "fnv:bb2b3a61df2a4352"
+msgstr "太棒了，宙斯深深坠入爱河并表示受够了赫拉和她的唠叨。他深爱着洛恩不让她走，他甚至想让她成为女神。你笑得在地板上打滚，眼泪都流了出来，太棒了！"
+
+msgctxt "town.34.70.0.event.32.message"
+msgid "fnv:d232bb1082dc0321"
+msgstr "赫拉发现了事情的真相，迅速赶往那里。象发动战争一样，她疯狂的冲入了奥林匹斯山。宙斯意识到她的妻子要杀害洛恩，只能将她变成了一只白色的鸽子，愤怒的赫拉又将她变成了一头白色的母牛！"
+
+msgctxt "object.37.69.0.event.message"
+msgid "fnv:483b0b8e7e672307"
+msgstr "你看到了特洛伊崩溃后形成的大峡谷。你知道普里阿摩斯的女儿劳蒂斯是在此死去的。最好还是尽快离开这块地方。"
+
+msgctxt "object.0.39.0.event.message"
+msgid "fnv:65b2d4c5c45d4047"
+msgstr "你看见了一棵白杨树。“它曾是哈迪斯深爱着的琳瑟。我忘了为什么，可能为了保护她将她变成了一棵白杨树。奇怪的人。”此时她的枝叶不停晃动。"
+
+msgctxt "object.134.69.0.event.message"
+msgid "fnv:eb86de03024c911b"
+msgstr "在旅途中你看到了一个铸造场。在这个村庄里不断传来敲击铁块的声音。这里的人工作极为努力，可不幸的是他们被监工看守着。"
+
+msgctxt "object.131.65.0.event.message"
+msgid "fnv:6a073cac4321391f"
+msgstr "你遇见了一个巨人，他正用一把巨大的铁锤在努力干着什么。“你是谁？”他粗暴的问道。你告诉了他。“滚开，我是赫普塞特斯。”你知道他，他因为得罪了神而被宙斯流放到利姆诺斯岛作为惩罚。"
+
+msgctxt "object.134.70.0.sign.text"
+msgid "fnv:6fbbeef336fe6928"
+msgstr "欢迎来到利姆诺斯岛。"
+
+msgctxt "object.48.57.0.artifact.message"
+msgid "fnv:283e15e8780f4519"
+msgstr "你看见一个男人正在哭泣。他解释道他是迈达斯，拥有点石成金的本领。可他由于太贪心而将女儿也变成了金子。如果有人能杀死野兽，他就用这个袋子作为报酬。"
+
+msgctxt "object.48.36.0.event.message"
+msgid "fnv:2bd64382a7f1ddea"
+msgstr "湖边有一朵美丽的水仙花。你想起了一个故事，一个英俊的年轻人名叫水仙，他拒绝了仙女恩切的爱。于是她惩罚他让他爱上了自己在河中的倒影。你领悟了很多，不要对自己太过于自信了。"
+
+msgctxt "object.58.98.0.event.message"
+msgid "fnv:43a21a94274e7191"
+msgstr "你看见路边两个人正在争吵，年轻的一个拔出了剑杀死了年老的一个。“我是俄狄浦斯，我并不知道他的名字，但他竟然愚蠢的拿剑来指向我。”由于你看到了一切，你点头同意他的说法。"
+
+msgctxt "object.59.98.0.event.message"
+msgid "fnv:00193e230be9e0f0"
+msgstr "走了一会儿你想起了一位先知曾提起过俄狄浦斯，他一生下来就注定会杀死他的父亲瑞斯。于是他父亲把他扔在荒野，但显然他并没有死。你回头看着他离去。可能今天你做的最正确的事就是没有告诉他：他刚杀死了自己的父亲。"
+
+msgctxt "object.54.94.0.event.message"
+msgid "fnv:575adf6d71a49091"
+msgstr "你遇见了一个捧着华丽的盒子的女人。她告诉你她是潘多拉，她放出了所有的罪恶。“没有希望了。”她低声道。你无法按捺好奇心，打开了盒子想看个究竟，这一举动放出了希望。“谢谢你。”她高兴地叫道。"
+
+msgctxt "object.52.26.0.event.message"
+msgid "fnv:6b9737c3bc7c2343"
+msgstr "你遇见了一个老人。他是狄塞尼斯，由于恩瑟的请求而被宙斯赐予永生。可恩瑟忘了给予他永恒的青春，他只能一年一年的衰老下去。当然她也再不会喜欢他了。"
+
+msgctxt "object.3.43.0.event.message"
+msgid "fnv:188a554b70c36eba"
+msgstr "在小径上你看到了一棵美丽的月冠树。得特墨耳告诉你她曾是一个名叫达芙妮的年轻女子。她被阿波罗所追求，可她并不爱他。她请求我将她变成一棵树，于是我将她变为月冠树，如今她在我的花园里非常快乐。"
+
+msgctxt "object.63.22.0.hero.name"
+msgid "fnv:7d056a8b88ab0978"
+msgstr "赫尔克里斯"
+
+msgctxt "object.101.67.0.hero.name"
+msgid "fnv:5bd54a294bb90ff9"
+msgstr "普罗米修斯"
+
+msgctxt "object.101.84.0.hero.name"
+msgid "fnv:52a9c5304256d4bd"
+msgstr "恩洛切特斯"
+
+msgctxt "object.47.101.0.hero.name"
+msgid "fnv:d3cc57d310979052"
+msgstr "奥德修斯"
+
+msgctxt "object.37.81.0.hero.name"
+msgid "fnv:b498f63c2dca58c2"
+msgstr "丘比特"
+
+msgctxt "object.33.55.0.hero.name"
+msgid "fnv:3adb72d6c1fde4ea"
+msgstr "艾尼斯"
+
+msgctxt "object.52.120.0.hero.name"
+msgid "fnv:e1c528c50729ba46"
+msgstr "纳匹斯"
+
+msgctxt "object.91.123.0.hero.name"
+msgid "fnv:dfec89e7d7039599"
+msgstr "阿贝瑞斯"
+
+msgctxt "object.61.8.0.hero.name"
+msgid "fnv:3b1c03371b3f8d24"
+msgstr "帕尔修斯"
+
+msgctxt "object.21.124.0.event.message"
+msgid "fnv:f85463424bb85707"
+msgstr "这些都是海妖，因为她们没有保护好得特墨耳唯一的女儿珀尔塞福涅而被变成了奇形怪状的生物。她们曾经都是美丽的仙女，可如今得承受无尽的痛苦。"
+
+msgctxt "object.113.135.0.monster.message"
+msgid "fnv:f3ccf2a688c2fc2b"
+msgstr "为了感激你将他们带离那个小岛，他们给了你所有的钱。"
+
+msgctxt "object.95.38.0.monster.message"
+msgid "fnv:1bf27e02f43fde22"
+msgstr "特弗尼斯（和他的一些兄弟）被宙斯囚禁于此。他们决定抢你的船去四处破坏以发泄怒火。现在你必须去阻止他们。"
+
+msgctxt "object.113.136.0.event.message"
+msgid "fnv:7fc670bfea685bb3"
+msgstr "你看到草地中有一些人围着篝火，当你靠近时，其中的一个站了起来，“你好，我是艾克斯特斯，艾古尼特斯的一员，我们与大部队走散了，现在正在设法离开这个小岛，请带我们一起走吧。”"
+
+msgctxt "object.139.55.0.event.message"
+msgid "fnv:1dba2b06b635f09c"
+msgstr "你遇见了一位住在洞穴中的老人，他自我介绍他是风神埃俄罗斯。你陪他聊了一会儿，作为感谢，他说道：“沿着海岸向前走一点儿，你会发现一些好东西，它们都是你的啦。”"
+
+msgctxt "object.12.46.0.event.message"
+msgid "fnv:36b9635919287fe4"
+msgstr "“感谢你帮我摆脱那些畜牲。”一位美丽女子说道，“我极讨厌那些不死生物来到我的岛上，既然你帮了我，我会带你四处参观，跟我来吧。”她示意你跟着她走。"
+
+msgctxt "object.31.92.0.monster.message"
+msgid "fnv:9bc84b48cb5fe7e0"
+msgstr "真令人惊奇，这个巨人看上去奄奄一息，当你问他时他告诉了你一切：“我是艾特恩斯，海神的儿子，只要我与地面接触我就是无敌的，但赫尔克里斯使我离开了地面并杀死了我。当我被埋葬于此时，又感到自己在慢慢复活。”"
+
+msgctxt "object.94.143.0.event.message"
+msgid "fnv:3bfde6acf9c8e863"
+msgstr "你来到通往地下世界的大门前，这儿阴森恐怖，充满了亡灵与冤魂。你勇敢的向前走去，但又警惕着地底的冤魂与可怕的生物。"
+
+msgctxt "object.25.112.0.event.message"
+msgid "fnv:f3859b7d3bc8560f"
+msgstr "虽然知道神的食物在这儿，但你也不能确认到底在哪儿。不过你发现了一群怪物，它们看上去正保护着什么重要的东西。谁知道呢，没准神的食物真的在这儿。"
+
+msgctxt "object.15.107.0.event.message"
+msgid "fnv:ea69c5f383b46bb1"
+msgstr "山脚下你找到了一棵美丽的小树，枝头上长满了奇怪的果实。这一定就是神的食物了！不过有个小问题，前往那儿的道路被怪物所把守，但你应该可以轻易击败它们并取得食物。"
+
+msgctxt "object.49.55.0.event.message"
+msgid "fnv:3b614f705d62b8b0"
+msgstr "你来到圣地后意识到这就是赫里克山，此地是受缪斯保护的。在这里你最好安分点儿并学会礼貌，惹恼了缪斯可不是什么好事。"
+
+msgctxt "town.111.106.0.name"
+msgid "fnv:e2a55a4261f32ab0"
+msgstr "雅典"
+
+msgctxt "town.111.106.0.event.1.message"
+msgid "fnv:d94b3319a2882965"
+msgstr "你是雅典娜，智慧女神。你将要证明你确实是最聪明的，所以你必须第一个找到泰坦战甲。反正最近也无事可做。或许沿途还可以找几个凡人来消遣一下。"
+
+msgctxt "town.111.106.0.event.2.message"
+msgid "fnv:28257fede6ace697"
+msgstr "你很容易的得到了恩洛切特斯的帮助。毕竟你把他当做自己的儿子那样养大，猎神阿耳特弥斯也带着军队来加盟。毕竟她象你一样好战。"
+
+msgctxt "town.111.106.0.event.3.message"
+msgid "fnv:831799638591d1f0"
+msgstr "你的一个女祭司和波塞东在一起。你对此并不介意，说不定还能知道些什么。但他们并没有谈到你。不过也没关系。"
+
+msgctxt "town.111.106.0.event.4.message"
+msgid "fnv:56703545baaa776f"
+msgstr "你愤怒的冲出了神殿，大声尖叫，你要报复。竟然是在你的庙里，波塞东和那个美杜莎所干的行为是那么地令人作呕，他们在你的神殿里亵渎神灵，他们必将受到惩罚。"
+
+msgctxt "town.111.106.0.event.5.message"
+msgid "fnv:789fa6e1a36e3a3b"
+msgstr "惩罚他们的时机到了。你对美杜莎施了法术，她的下身变成了蛇，容颜如此丑陋，以至于看到她的人都变成了石头。美丽的长发也变成了一条条毒蛇。"
+
+msgctxt "town.111.106.0.event.6.message"
+msgid "fnv:90737516f994f40f"
+msgstr "波塞东把美杜莎和她的姐妹带到了一座岛上。你为她们的绝望而感到无比高兴。然后美杜莎的姐妹开始奚落美杜莎。她把她们变成了石头。你把她们都变得丑陋无比，并终生流放在岛上。"
+
+msgctxt "town.111.106.0.event.7.message"
+msgid "fnv:775adbb1869e3b8d"
+msgstr "阿耳特弥斯向你抱怨道她的行程充满了恐怖和尘屑。你告诉她这里有一汪池塘，里面流动着从瀑布流淌下来的活水和花朵。她采用了你的建议，去洗了一个澡。然而不幸的是，她有个部下是好色之徒。"
+
+msgctxt "town.111.106.0.event.8.message"
+msgid "fnv:b8a8c23a3c62f08d"
+msgstr "你发现阿耳特弥斯将猎人亚格登变成了一头牡鹿。那对于偷窥女神沐浴的人来说是一种严厉的惩罚。接着，你听到了从一头牡鹿喉咙中发出的类似人的叫嚷声，看来可怜的亚格登已受到了猎犬们的攻击。"
+
+msgctxt "town.111.106.0.event.9.message"
+msgid "fnv:75189a9f1d1d4612"
+msgstr "你很快地做出决定将可怜的亚格登变回到人的模样。当那些猎犬发现自己的主人是一头鹿时感到十分地困惑。他很庆辛自己没有被撕成碎片。你告诉阿耳特弥斯以后洗澡要加倍小心。男人毕竟是男人。"
+
+msgctxt "town.111.106.0.event.10.message"
+msgid "fnv:5f8bd2a62f8372b4"
+msgstr "你在旅途中遇到了一个半人半马的年轻人。他是个天才的猎人。你决定把他带到阿耳特弥斯那里学习。阿耳特弥斯很欣赏他的才能，立即答应下来。你原本应该亲自培养他的，但你实在太忙。                                                                                                                                    "
+
+msgctxt "town.111.106.0.event.11.message"
+msgid "fnv:6520b0ab633eac4e"
+msgstr "年轻人从阿耳特弥斯那里学习了许多东西，但仍嫌不够。你只能将他带到阿波罗那里。阿波罗欣然接受了他。                                                                                                           "
+
+msgctxt "town.111.106.0.event.12.message"
+msgid "fnv:b4213bdf60c027fc"
+msgstr "在一个山谷中有位年轻骄傲的姑娘，她善于编织和纺纱。你悄悄地前去观察她的工作。你为她的高超技艺而深深折服并买了一些她的织品。当然，你没有告诉任何人，因为你是私下去的。"
+
+msgctxt "town.111.106.0.event.13.message"
+msgid "fnv:7d11dbb14410c6f9"
+msgstr "看来雅奇说大话的能力毫不逊色于她编织的能力。她竟然说她的编织能力比你强。哈哈！你反正有时间，所以准备给她一个教训。你再次出现在她的小屋，当然此次的目的有所不同。"
+
+msgctxt "town.111.106.0.event.14.message"
+msgid "fnv:a310a3cb968e0bf5"
+msgstr "当你到达她的小屋时，她正在向几个妇女吹嘘道她的编织能力比雅典娜还要强。你说：“好，那就让我们看看你的本事。”她的脸色变得苍白，但还是很快的架起织布机。完成之后，很显然你干得比她好。"
+
+msgctxt "town.111.106.0.event.15.message"
+msgid "fnv:86efe6f593c12777"
+msgstr "你为了惩罚她的口出狂言，说道：“我的技术仍旧是最好的，你要倒霉了。”然后她的身体开始萎缩，变得越来越黑，越来越毛。原来，你把她变成了一个蜘蛛。没有人再会向你挑战了。"
+
+msgctxt "town.111.106.0.event.16.message"
+msgid "fnv:b211c951e230e25d"
+msgstr "阿耳特弥斯有一只名为莱普的大猎犬。她现在有点麻烦，她问你能否在她外出的时候帮她看一会儿狗。你感到有一点屈材，不过还是同意了。毕竟它只是一条狗，不是吗？"
+
+msgctxt "town.111.106.0.event.17.message"
+msgid "fnv:f3b82caf10ab0edf"
+msgstr "最近三天里，你真是欲哭无泪。那只狗撕碎了四条窗帘，拖走了你的三只最好的拖鞋，而且没有一只是一样的，它搞得四处不安宁，在地板上乱撒尿，真是烦死人了。"
+
+msgctxt "town.111.106.0.event.18.message"
+msgid "fnv:c30c138c25f80703"
+msgstr "夜里你试着把狗赶出去，但是它不停地哀叫直到你让它进门。当然坚持到后来，你还是失去了宝贵的睡眠时间。如果你在下棋，它就用尾巴重击桌子。一定要赶走那只狗！你把一切告诉了阿耳特弥斯，她只是说：“狗是你的。”"
+
+msgctxt "town.111.106.0.event.19.message"
+msgid "fnv:63e06459a3b36451"
+msgstr "阿耳特弥斯看来也不想再让它回去。它是条好狗，非常友善，但它可以在5分钟内破坏一切。你实在想不出该如何对付这条狗，它绝不能再呆在这儿了。"
+
+msgctxt "town.111.106.0.event.20.message"
+msgid "fnv:b4f7da36c3dd8cbc"
+msgstr "最后，阿耳特弥斯来告诉你她要带莱普走，她要去参加一个婚礼，新娘帕瑞瑟瑞斯非常喜欢狗。莱普是最好的礼物，她会喜欢它的。你赶紧将链条交给她并让她赶紧走人。终于安静了。"
+
+msgctxt "town.111.106.0.event.21.message"
+msgid "fnv:dfed34634c73d5d2"
+msgstr "在庆典后你不记得是将笛子留在了议会厅的桌上还是在音乐学校内了。哦，算了，迟早会找到的。你意识到你在狂欢节上不能喝那么多酒，看结果多糟。"
+
+msgctxt "town.111.106.0.event.22.message"
+msgid "fnv:a5eb242534678fb9"
+msgstr "看来有人找到了你的笛子，一个名叫马利亚斯的森林小神。在庆典中他一个人待在一旁，肯定在舞会后拿走了它。他想以此向阿波罗挑战，但失败了。看来阿波罗比你更讨厌有人挑战。看来真不该把它丢失。"
+
+msgctxt "town.111.106.0.event.23.message"
+msgid "fnv:b647f2c9eae3554c"
+msgstr "听说阿波罗要杀死波塞东的儿子欧瑞恩。波塞东曾请求阿波罗不要杀死欧瑞恩，于是他就将此任务交给了阿耳特弥斯。她将他在空中化为猎户座，这对他倒是不坏。"
+
+msgctxt "town.111.106.0.event.24.message"
+msgid "fnv:afd15f01a9df1ca2"
+msgstr "阿芙罗狄蒂告知你她们有一场选美赛。让凡人来选出阿芙罗狄蒂，赫拉以及雅典娜之中最美的一个。你同意这个建议，尽管你不认为会赢，不过你仍不愿放弃这场竞赛。"
+
+msgctxt "town.111.106.0.event.25.message"
+msgid "fnv:ab6bef9a3ed29fdc"
+msgstr "你来到比赛的地点特洛伊，一个叫帕瑞斯的凡人很有品位并做了裁判。看得出他受了贿赂，这一点在他的脸上显露了出来。最后他选中了阿芙罗狄蒂，这使赫拉极为恼火。你无可奈何地耸了耸肩回家了。"
+
+msgctxt "town.111.106.0.event.26.message"
+msgid "fnv:b44f1d6663981459"
+msgstr "阿耳特弥斯问你为什么对失败毫不在乎。你解释道：“首先，这比的是先天条件，并不是比高深的学识与努力的工作。其次，有人作弊，仅仅为了气气赫拉而已，不值得为此当真。”看着她脸上的表情你笑了。"
+
+msgctxt "town.111.106.0.event.27.message"
+msgid "fnv:69693ad52a4d43d4"
+msgstr "阿耳特弥斯告诉你她与宙斯所说的一切。看来妮贝诽谤了她的母亲利塔只有两个孩子，你只能不断安慰她。                                "
+
+msgctxt "town.111.106.0.event.28.message"
+msgid "fnv:957d8665949ab5dc"
+msgstr "这个惩罚对妮贝来说也太残酷了点，但对于一个诽谤神的人来说也是应该的。她的十二个儿子在花园中都变成了石头。宙斯亲自实施了惩罚，很不错。"
+
+msgctxt "town.111.106.0.event.29.message"
+msgid "fnv:6f4bde512f1c7dc7"
+msgstr "阿耳特弥斯近日变的很暴躁。她将另一个偷看她洗澡的猎人变成了癞蛤蟆。他的后半生将以捕食小飞虫与躲避水蛇的追杀而度过，不过倒也不坏。不管怎么说，她近日很不高兴。"
+
+msgctxt "town.111.106.0.event.30.message"
+msgid "fnv:ab3cb6a090fc0305"
+msgstr "村庄里一个非常漂亮的孕妇经常去森林为她即将出生的孩子唱歌。阿耳特弥斯非常恼怒，因为歌声惊走了她要捕捉的猎物。最后忍无可忍的阿耳特弥斯不准她再走进森林，她只得同意了。"
+
+msgctxt "town.111.106.0.event.31.message"
+msgid "fnv:3cb809e5e1187384"
+msgstr "这个唱歌的女子不就生下了一个孩子名叫艾塞克拉普斯，她将他带进森林让他看看大自然。说话声与歌声再次打扰了阿耳特弥斯。恼怒的阿耳特弥斯射杀了她并把她变成了一只会唱歌的小鸟。“这对她正合适。”阿耳特弥斯说道。"
+
+msgctxt "town.111.106.0.event.32.message"
+msgid "fnv:3cd3c8136411c8aa"
+msgstr "阿波罗看着这个无助的小鸟毫无办法。他抱起了孩子，你确定这是他的儿子。于是你建议他将他送给查林抚养，他可以教会他医术与狩猎。阿波罗认为这是一个好主意并照做了。你还为此责骂了阿耳特弥斯。"
+
+msgctxt "object.136.95.0.event.message"
+msgid "fnv:a74017f144f04ec2"
+msgstr "在海滩上你看见了一个美丽的女子在散步，她邀请你陪她一会儿，她的声音很好听。“难道她是卡里普索，在等待着奥德修斯回家？不要告诉我你会留下来。”你下决心离开了，这激怒了她，她开始咒骂你。"
+
+msgctxt "object.136.58.0.event.message"
+msgid "fnv:c5460e940c70a337"
+msgstr "在接近漩涡的小岛上，你找到了居住在此的风神埃俄罗斯。你告诉他神让他送你去地狱。他答应了并刮起了你从未见过的大风，他用此造成了一个通往地狱的巨大无比的漩涡。"
+
+msgctxt "object.54.96.1.event.message"
+msgid "fnv:afa161ffade4ad57"
+msgstr "你看到前方是奥德修斯为召集死去的亡灵所挖的大洞。他注入牛奶，蜂蜜，酒并撒上了白色的大麦。当他叫出了公羊般沙哑的声音后，亡灵出现了，开始回答他的问题。"
+
+msgctxt "object.54.95.1.event.message"
+msgid "fnv:4f33e0ca7a0e42ff"
+msgstr "看来奥德修斯召唤的亡灵回不去了。    "
+
+msgctxt "object.57.101.1.event.message"
+msgid "fnv:abdf659a8927e0ef"
+msgstr "你不禁感叹地狱中竟然还有如此充满生气的地方。"
+
+msgctxt "object.54.122.1.event.message"
+msgid "fnv:a1914c58b704eb83"
+msgstr "你看见在一棵大树前的椅子上有一个美丽的年轻女子。她友好的向你打招呼并告诉你她是珀尔塞福涅，哈迪斯的妻子，这是她的私人花园。你和她聊了一会儿以消除她的寂寞。作为感谢她带你参观了她的私人花园。"
+
+msgctxt "object.54.123.1.event.message"
+msgid "fnv:cb350b99b87a562c"
+msgstr "你的部队被你对一个可爱，孤独的女子的仁慈而感动。"
+
+msgctxt "town.95.28.1.name"
+msgid "fnv:ed3a010f60d16866"
+msgstr "哈迪斯城"
+
+msgctxt "town.95.28.1.event.1.message"
+msgid "fnv:4999be32e26b271d"
+msgstr "你迅速的查看了一下你的手下，首先当然是恩珀斯，黑暗之神，他总想弄点有趣的事来做。其次便是你的大法官拉达曼提斯了，既然你给了他这个任务，他就会在百忙之中抽出时间来为你解决。"
+
+msgctxt "town.95.28.1.event.2.message"
+msgid "fnv:a79cad0a567cc1ea"
+msgstr "你是哈迪斯，地狱之王，比其他所有的神都优秀。不用说你也被不断出现的，一成不变的争论搞得心烦气躁。你决定在他们争论不休时去寻找泰坦战甲。"
+
+msgctxt "object.70.97.1.sign.text"
+msgid "fnv:b5552eba23586a23"
+msgstr "那些没有得到掩埋的怨灵真是可悲，因为查伦是不会让它们到达无忧河对岸的。"
+
+msgctxt "object.128.23.1.sign.text"
+msgid "fnv:faae6bf32c232911"
+msgstr "欢迎来到无忧河，只有那些还未出生的或即将轮回的人才能饮用这使人忘记一切的河水。"
+
+msgctxt "object.128.24.1.event.message"
+msgid "fnv:614713278891d9f8"
+msgstr "当你靠近河岸时，看到那儿有成千上万个幽灵在无忧河中饮用河水。当他们做完这一切后，他们就突然向上飞去，很快就不见了。"
+
+msgctxt "object.103.32.1.sign.text"
+msgid "fnv:4905a482533de998"
+msgstr "欢迎来到极乐世界。"
+
+msgctxt "object.105.31.1.event.message"
+msgid "fnv:669d99318cc78391"
+msgstr "你看到前方的土地上一片美丽的景象，这一定就是极乐世界了。你可以清晰的听到人们的笑声与歌声。无论孩子还是成年人都尽情嬉戏、玩乐，得到永远的快乐。"
+
+msgctxt "object.75.24.1.sign.text"
+msgid "fnv:2004d82b0a5291ee"
+msgstr "欢迎来到哈迪斯的国土。"
+
+msgctxt "object.77.25.1.event.message"
+msgid "fnv:bca2d678f778bbbe"
+msgstr "看了一眼哈迪斯的地狱后，你庆幸不用在此停留太长的时间。这里的酷热超出想象，到处是活火山与滚动的熔浆，不用说，都是他喜欢的。"
+
+msgctxt "object.82.140.1.sign.text"
+msgid "fnv:34984853e9d5bf92"
+msgstr "要来到哈迪斯的国土你必须穿越地狱中八个可怕的地方。"
+
+msgctxt "object.65.58.1.event.message"
+msgid "fnv:6f8b41d8c6faeb6e"
+msgstr "你进入了艾斯普底，你知道这儿聚集了不能进入忧伤之谷的灵魂。他们是一些在孩童时期就死去的人、受冤屈而死的人以及自杀的人。你非常可怜他们，他们将在这永远受苦。"
+
+msgctxt "object.65.62.1.event.message"
+msgid "fnv:d9c793e78c1490ed"
+msgstr "在前方你看到了塞波洛斯，这只三头巨狗守卫着那片不属于任何人的土地，对你也一样。你注意到那儿有许多塞波洛斯。看来被赫尔克里斯教训过之后，它复制了许多个身体来以防万一。"
+
+msgctxt "object.65.57.1.event.message"
+msgid "fnv:c2cf07e6024b8415"
+msgstr "在山谷前你看到许多不能进入山谷的灵魂聚集在那儿。你看到了阿伽克斯，特洛伊战争中的英雄。因为阿伽门农将阿基里斯的战甲给了奥德修斯，他出于妒忌 与羞耻而自尽了。你决定不在此逗留，继续向前。"
+
+msgctxt "object.65.52.1.sign.text"
+msgid "fnv:c5d19b8a668036c0"
+msgstr "这是忧伤之谷，充满了悲伤的灵魂。"
+
+msgctxt "object.63.46.1.event.message"
+msgid "fnv:22e371d93ae4c88a"
+msgstr "在这忧伤之谷中，你想起了许多悲伤往事。在痛苦中你继续赶路。  "
+
+msgctxt "town.105.45.1.name"
+msgid "fnv:3ad0c3b6919d5a20"
+msgstr "夏宫"
+
+msgctxt "object.70.33.1.event.message"
+msgid "fnv:ba9b093cbbabb88e"
+msgstr "你终于离开了这充满忧郁气氛的山谷，前方你看到一群人在磨着什么，偶尔谈上两句。另一边，一群人正在互相争论，出于好奇你上前看了一下，标志上写了什么？"
+
+msgctxt "object.71.32.1.sign.text"
+msgid "fnv:de0ad564be0f0826"
+msgstr "战中死去的名将在此长眠。"
+
+msgctxt "object.66.30.1.monster.message"
+msgid "fnv:60de05e603f9046d"
+msgstr "当你接近这群人时，你认出了站在他们中间的是杰森，围着他的人是阿古斯族。为了对他们在战斗中表现出的勇气致敬，你停留了一会儿再通过。"
+
+msgctxt "object.68.27.1.sign.text"
+msgid "fnv:21f823afc9c32b89"
+msgstr ""
+"---> 冥王宫殿\n"
+"--->极乐世界 \n"
+"<--- 地狱的最深处"
+
+msgctxt "object.72.31.1.monster.message"
+msgid "fnv:2540441ffc9dddf8"
+msgstr "“欢迎你，旅行者，我的名字叫海克特，在特洛伊战争中我被阿基里斯杀害于特洛伊。我和我的部队将加入你，这样我们就有足够的力量来击败他以及他那群乌合之众。”"
+
+msgctxt "object.73.32.1.monster.message"
+msgid "fnv:dd5826cfbfc853b3"
+msgstr "“你好！”你听到一个愉快的声音。“你有兴趣与我谈话么？看来我们已经成为朋友了。”你们谈了一会儿，现在该做点别的了。“那好吧，我的名字叫阿基里斯，我们较量一下吧。”"
+
+msgctxt "object.74.32.1.artifact.message"
+msgid "fnv:e3c845b6a5efc230"
+msgstr "在击败了阿基里斯和他的部队后，你找到了他藏在这里的东西，海克特万分感激你，因为你帮他报复了阿基里斯。"
+
+msgctxt "object.28.26.1.event.message"
+msgid "fnv:1f48c13ad6ee20b4"
+msgstr "你终于来到了地狱的深处。这真是一次漫长而又艰辛的旅程。这儿对于那些肮脏的灵魂来说是永恒的地狱。它们要受到无尽的折磨，到处充满了哀号。他们将永远待在这儿，没有人会解救它们。"
+
+msgctxt "object.64.28.1.monster.message"
+msgid "fnv:5412fa87a244f206"
+msgstr "“你好，我的名字是塞帕德，特洛伊战争中的战士，在此之前我是小亚西亚的利萨国的国王，我的父母是宙斯和尤瑞帕，”你离开他时你知道他可能又是一个孤独的战士，他要寻找失去的荣耀。"
+
+msgctxt "object.105.30.1.monster.message"
+msgid "fnv:a6c8aa122d24c8af"
+msgstr "这是群守卫极乐世界的卫士，他们阻止那些不属于这儿的人进入。虽然很长时间没有人来此，使他们疏于练习，但他们仍能在战斗中表现出色，毕竟你只能死一次。"
+
+msgctxt "object.107.25.1.monster.message"
+msgid "fnv:40c7e7bdfb06082b"
+msgstr "你遇见了一群人，他们正在重演着特洛伊战争。看来这是他们唯一能做的了。"
+
+msgctxt "object.110.29.1.monster.message"
+msgid "fnv:370789bdeb63f172"
+msgstr "一群争论的人引起了你的兴趣，他们都是古板的修道士，来此讨论神学与其他高深的学问。不知他们对来世有什么看法?"
+
+msgctxt "object.113.21.1.monster.message"
+msgid "fnv:f4923f1d96792294"
+msgstr "这儿看来是半人马的地盘，半人马在此嬉戏，它们喜欢在湖中游泳。当你穿越森林时，它们与你聊了一会儿。"
+
+msgctxt "object.122.21.1.monster.message"
+msgid "fnv:c3b1c3e575b62f0e"
+msgstr "在这儿嬉戏的是来自极乐世界的侏儒。男人、女人和孩子都非常快乐。看到你闯入了他们永恒的快乐世界，男人们都迅速集合起来并准备对你采取行动。"
+
+msgctxt "object.130.22.1.monster.message"
+msgid "fnv:3e3a2e17215b06f1"
+msgstr "一群箭手正在举行比武，他们问你是否参加，但是他们看来只是想把你当耙子。"
+
+msgctxt "object.112.32.1.event.message"
+msgid "fnv:bee994bd2db55083"
+msgstr "和以往一样，你的母亲老跟在你的后面唠唠叨叨。在你与她聊了近一个小时后，你的父亲将你喊去，终于让你脱离苦海。此事被你的手下取笑了好几天。"
+
+msgctxt "object.121.25.1.monster.message"
+msgid "fnv:5b58c7e62b0a84e5"
+msgstr "看来战马会随着他们在战场上死去的主人同赴黄泉。一群战士正在做投掷练习，你觉得这很有趣并加入了他们的练习之中。"
+
+msgctxt "object.76.119.1.sign.text"
+msgid "fnv:f5da30c54dc42891"
+msgstr "恶梦之树出现在你前面。"
+
+msgctxt "object.73.117.1.event.message"
+msgid "fnv:278d180ff036ce9f"
+msgstr "你数次梦见此树但你仍不敢相信这是真的，你梦见自己失去了大批财宝。"
+
+msgctxt "object.65.92.1.monster.message"
+msgid "fnv:219feaac364a9ac2"
+msgstr "你被恩洛妮斯所纠缠，她们是一群女神，专门惩处那些犯有罪行的人们。她们永不休息的监视着人间的一切罪行，没有任何事情可以逃脱她们的眼睛。"
+
+msgctxt "object.47.15.1.monster.message"
+msgid "fnv:f9d86ce56028a3ca"
+msgstr "你遇到了一只怪兽，它有三只头但只有一只眼睛与一张嘴，并且它们自身还在相互争斗。你叫它滚到一边去，让你通过，它阴森的笑道，“把他喂飞龙。”不一会儿，到处都出现了飞龙，它们对你发起了野蛮的攻击。"
+
+msgctxt "object.46.15.1.event.message"
+msgid "fnv:bd357618ef7adc55"
+msgstr "击败了飞龙后，你杀掉了这只怪物。正要离开时你的一个部下注意到怪物的眼睛并不是人眼，而是龙眼。你仔细的检查了一下，将它放入了你的行囊。它可能附有一些魔法。"
+
+msgctxt "object.64.19.1.monster.message"
+msgid "fnv:42d7527ebe6a3b5d"
+msgstr "你认出了眼前的怪物，他是泰菲尔，破坏与凶残之父，被宙斯所囚禁。他叫道：“如果我能杀了你我就能获得自由，来吧，我的朋友，该是我解放自个的时候了。”于是他和许多同伴联合起来对你发动了攻击。"
+
+msgctxt "object.4.15.1.event.message"
+msgid "fnv:0f40f73df4baa050"
+msgstr "你小心翼翼的来到一个躺在地上，痛苦不堪的男人身边。他名叫特特斯，曾给利塔带去无尽的灾难。如今作为惩罚，他将永远躺在地上由两只秃鹰啄食他的肝脏。"
+
+msgctxt "object.17.24.1.event.message"
+msgid "fnv:f314737a72ab13da"
+msgstr "你来到最近的湖边饮水，注意到那儿有个人不能弯下脖子喝水，也不能抬头食用头顶的果子。你不忍看到如此痛苦的景象，决定离开坦特鲁斯，继续赶路。"
+
+msgctxt "object.24.26.1.event.message"
+msgid "fnv:ae220eb9157df51e"
+msgstr "你在这儿遇见了一个痛苦的亡灵，他曾是科林斯最邪恶的国王西西弗斯。而如今他被神惩罚在此将巨石推往山顶，但每次当他接近山顶时，巨石又会滚回山底。你赶紧离开此地，怕被滚回的巨石压到。"
+
+msgctxt "object.49.126.1.event.message"
+msgid "fnv:092827d8b4da269d"
+msgstr "当你在池边休息时，你被一个美貌的女子所吸引。她介绍说她是斯忒克斯，你记起她曾帮助宙斯击败了泰坦巨人。作为奖赏，她有权去世界上任何地方。由此，她与珀尔塞福涅成为了好朋友。"
+
+msgctxt "object.92.31.1.hero.name"
+msgid "fnv:6e80c8e05615240d"
+msgstr "恩珀斯"
+
+msgctxt "object.138.136.1.event.message"
+msgid "fnv:5a62c55465357897"
+msgstr "你进入了黑暗迷宫并发现此处还有其他人。看来牛头怪物还不孤单，但愿不虚此行。"
+
+msgctxt "object.96.105.1.monster.message"
+msgid "fnv:ed05f1e797c41c50"
+msgstr "你终于找到了牛头怪，它们立刻向你发动了攻击。"
+
+msgctxt "object.94.104.1.event.message"
+msgid "fnv:67dcc3fdb43a8d38"
+msgstr "你看到一个坐在椅子上的女人，她跳了起来并给了你一个拥抱。“感谢你救了我！你可以拿这儿的任何东西，但要把我也带走。”你答应将帕瑟斐耳带离此地。出于感谢，她送你一件礼物作为报答。"
+
+msgctxt "object.0.14.1.monster.message"
+msgid "fnv:0ee2b35e45444fec"
+msgstr "“你来到这儿是想从我这里拿回泰坦战甲？祝你好运，啊哈哈哈哈！”"
+
+msgctxt "object.29.25.1.event.message"
+msgid "fnv:cef2f8e74e877ff4"
+msgstr "黑暗之子哈普尼斯迎接你来到地狱的最深处。他让你和你的部队休息了一下，治愈了你们因战争所受的创伤。为了帮助你，他送你一件礼物，在谢过他之后你又继续上路了。"
+
+msgctxt "object.4.19.1.event.message"
+msgid "fnv:19323038974b0840"
+msgstr "你遇见一个绕着火轮狂奔的人，这使你想起一个关于邪恶国王拉斐斯--拉克斯的故事。神惩罚他永远在地狱的最深处受苦。你原本还以为这不过是妈妈讲的童话。"
+
+msgctxt "object.70.12.1.event.message"
+msgid "fnv:8f3c4123f61f3239"
+msgstr "你看见有个人被邦在椅子上。那儿有段碑铭：“这儿坐着的是帕瑞塞斯，他不能再得到其他任何女人。”你知道他曾帮助特修斯得到艾弥瑟--艾特帕和莱特海伦。他此举肯定惹恼了冥后珀尔塞福涅，真是白痴。"
+
+msgctxt "object.104.46.1.hero.name"
+msgid "fnv:8cf15831c747c317"
+msgstr "拉达曼提斯"
+
+msgctxt "object.65.63.1.event.message"
+msgid "fnv:cf7746d1de2a3b09"
+msgstr "查伦告诉你：“在我送你过去后再给我报酬吧，然后我会在那儿等着送你回来。”"
+
+msgctxt "object.48.131.1.event.message"
+msgid "fnv:ea789365dce88c20"
+msgstr "在路上你遇见了一个悲伤的年轻女子，她很孤独，于是你就与她聊了一会儿。她告诉你她是冥后珀尔塞福涅，并允许你进入她的私人花园，那儿是冥府中唯一有生气的地方。"
+
+msgctxt "object.65.90.1.event.message"
+msgid "fnv:5a9c3918c97e71ab"
+msgstr "送你渡过卡塞特斯河后，船夫查伦 向你索取报酬，他伸出瘦骨嶙峋的手接过你给予他的金币后又慢慢爬回了他的小船等待着下一笔生意。"
+
+msgctxt "object.80.141.1.event.message"
+msgid "fnv:3b1d3d4002b71589"
+msgstr "你进入了这片死亡之地，心中奇怪安尼斯为啥要选择这条路线，这儿是如此的荒凉，阴森恐怖。你开始后悔进入这不毛之地了，而且你的部队也极为不满。"
+
+msgctxt "event.1.message"
+msgid "fnv:c0fd6f6d6a4cc663"
+msgstr "万岁！这是阿斯忒瑞尔，春天的庆典。漫长的冬季已经结束，珀尔塞福涅从冥界回来与她的母亲得墨忒耳在阳光下团聚。得墨忒耳融化了地上的坚冰让万物重新生长。多好的季节啊！"
+
+msgctxt "event.2.message"
+msgid "fnv:6293b36048ce0daf"
+msgstr "舞会开始了。在春天的庆典中，所有人都尽情放松。连赫拉都放下了她那美丽的长发。每个人都享受着美酒佳肴。平民百姓整日都是那么的快乐。你参加了他们的舞会并一直玩到深夜。"
+
+msgctxt "event.3.message"
+msgid "fnv:51c5fafd8c8a3e5c"
+msgstr "好了，你得为昨晚的饮酒过度而付出代价。你感到头快要裂开了，记得的最后一件事就是祈祷上苍不要再呕吐了。连猫在远处走路的声音对你而言都是巨响，你发誓再也不如此荒淫无度了。"
+
+msgctxt "event.4.message"
+msgid "fnv:0f04f63ceea3cecf"
+msgstr "阿芙罗狄斯不仅是阿芙罗狄蒂的庆典，对于情侣而言更是一个特殊的日子。全希腊的人都在这一天尽情享受美妙生活。即使你也准备在今天与你的爱人共同度过。你买了一份精巧的礼物，并准备了一顿浪漫的晚宴，今晚会很快乐的。"
+
+msgctxt "event.5.message"
+msgid "fnv:286e39b9cab2976d"
+msgstr "这是一个充满葡萄美酒与歌声的日子。酒神巴克斯为人们提供了这一切。整日人们都在享用葡萄美酒，放声高歌，吟诗作乐。许多人还参加了葡萄酒品尝大赛。"
+
+msgctxt "event.6.message"
+msgid "fnv:a7ed2f39dde2c41c"
+msgstr "那个晚上你与你的部队尽情放松，你喝的实在太多了，大大超出了你所能承受的量，你唱了一天的歌直到喉咙沙哑。不过那天无论你唱的好坏都不会有人大声叫好。这是一个尽情歌舞的夜晚，一个与朋友共度的夜晚，多美妙啊。"
+
+msgctxt "event.7.message"
+msgid "fnv:3e63fd1ff8b126bd"
+msgstr "你必须为昨晚的饮酒过度付出代价。什么时候你才能明白饮酒过度会头疼？但无论如何，人们的心情都很愉快。虽说你喝的多了点儿，但至少还不太坏，真希望明年快点到来。"

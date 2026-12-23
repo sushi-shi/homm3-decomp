@@ -1,0 +1,124 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: land of titans (allied).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+#. missing: the release does not have it
+msgctxt "map.name"
+msgid "fnv:b6beb8b91463fd45"
+msgstr ""
+
+#. missing: the release does not have it
+msgctxt "map.description"
+msgid "fnv:43c61701268278e6"
+msgstr ""
+
+#. variant: from land of titans.h3m
+msgctxt "rumour.1"
+msgid "fnv:7f896cb84a154d4b"
+msgstr "Полный набор артефактов Легиона находится где-то на территории Титанов."
+
+#. variant: from land of titans.h3m
+msgctxt "rumour.2"
+msgid "fnv:2c40db1a8f63ea30"
+msgstr "Полный набор артефактов Легиона находится где-то на территории Титанов."
+
+#. variant: from land of titans.h3m
+msgctxt "object.65.44.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Только здесь разрешён вход на землю Титанов."
+
+#. variant: from land of titans.h3m
+msgctxt "object.37.86.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "Верноподданные своему королю Титану устроили вам засаду."
+
+#. variant: from land of titans.h3m
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "Верноподданные своему королю Титану устроили вам засаду."
+
+#. variant: from land of titans.h3m
+msgctxt "object.53.101.0.seer.proposal"
+msgid "fnv:463dcb6f4dd5d9ce"
+msgstr "Пожилой Титан, сидя на своём старом стуле говорит: \"Я искал все артефакты Легиона последнюю пару лет, но я уже стар и если вы найдёте их для меня, я дам Вам Божественный Шлем Просвещения (Всё равно их у меня два)\". "
+
+#. variant: from land of titans.h3m
+msgctxt "town.17.93.0.name"
+msgid "fnv:bb9a2155b015e96c"
+msgstr "Тифус"
+
+#. variant: from land of titans.h3m
+msgctxt "object.63.45.0.event.message"
+msgid "fnv:72b4ab24f2d69b08"
+msgstr "Вы натыкаетесь на чей-то громадных размеров след с кровавым пятном на дне."
+
+#. variant: from land of titans.h3m
+msgctxt "object.15.95.0.sign.text"
+msgid "fnv:f11ed6806721497b"
+msgstr ""
+"Зимний дворец короля Тифуса.\n"
+"Приходите в следующем году, его нет дома.\n"
+"Спасибо Вам за ваше время и терпение."
+
+#. variant: from land of titans.h3m
+msgctxt "object.18.40.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Только здесь разрешён вход на землю Титанов."
+
+#. variant: from land of titans.h3m
+msgctxt "object.65.75.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Только здесь разрешён вход на землю Титанов."
+
+#. variant: from land of titans.h3m
+msgctxt "object.2.76.0.seer.proposal"
+msgid "fnv:281d733313b446cc"
+msgstr "Пожилой Титан приветствует вас в хижине. Затем он садится на свой стул и говорит: \"Наша семейная реликвия Гладиус Титанов была украдена, если Вы вернёте её нам, то мы присоединимся к Вам, чтобы нанести поражение Королю, который не желает помогать. Мы бы и сами смогли отправиться на поиски нашей реликвии, но наш король запрещает нам покидать хижины."
+
+#. variant: from land of titans.h3m
+msgctxt "object.2.76.0.seer.completion"
+msgid "fnv:841df2ad5912806d"
+msgstr "Спасибо за возвращение нашей семейной реликвии, как и обещали, мы присоединимся к Вам и поможем нанести поражение нашему несправедливому Королю."
+
+#. variant: from land of titans.h3m
+msgctxt "object.21.82.1.monster.message"
+msgid "fnv:221de5cdde4e6662"
+msgstr "Король и его отряд атакуют!"
+
+#. variant: from land of titans.h3m
+msgctxt "object.19.92.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "Титаны и их домашние животные охраняют этот артефакт. Вы желаете бороться с ними?"
+
+#. variant: from land of titans.h3m
+msgctxt "object.22.85.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "Титаны и их домашние животные охраняют этот артефакт. Вы желаете бороться с ними?"
+
+#. variant: from land of titans.h3m
+msgctxt "object.12.101.1.sign.text"
+msgid "fnv:4e5fef2d07f1e793"
+msgstr "Добро пожаловать в Дом Короля Тифуса, Короля Титанов... здесь вы найдёте свою погибель."
+
+#. missing: the release does not have it
+msgctxt "event.1.message"
+msgid "fnv:2ba0687bc4bb2c6a"
+msgstr ""
+
+#. missing: the release does not have it
+msgctxt "event.2.message"
+msgid "fnv:93e10a032e378d0a"
+msgstr ""
+
+#. missing: the release does not have it
+msgctxt "event.3.message"
+msgid "fnv:05fead752dd93f77"
+msgstr ""
+
+#. missing: the release does not have it
+msgctxt "event.4.message"
+msgid "fnv:8120fd54c4d0e3a4"
+msgstr ""

@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the challenge.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:4d46f7cdc9d63c05"
+msgstr "放手一搏"
+
+msgctxt "map.description"
+msgid "fnv:398b36be61f0857a"
+msgstr "国王得了绝症，他想选拔一个最英勇的将领来继承王位，于是对外宣称如果有人能把神器带到奥斯瓦城，他就能成为新的国王。"
+
+msgctxt "object.64.47.0.event.message"
+msgid "fnv:20e363541010b30e"
+msgstr "一群大耳怪来向你收买路钱。"
+
+msgctxt "object.45.14.0.sign.text"
+msgid "fnv:8737265935d25e53"
+msgstr ""
+"黄金岛\n"
+
+msgctxt "object.59.28.0.event.message"
+msgid "fnv:6d517f948b62b75c"
+msgstr "你发现了财宝。"
+
+msgctxt "object.58.26.0.sign.text"
+msgid "fnv:3b9c953001e3f539"
+msgstr "这儿没有财宝。"
+
+msgctxt "town.5.15.0.name"
+msgid "fnv:188a58c05e545764"
+msgstr "奥斯瓦"
+
+msgctxt "object.41.7.0.event.message"
+msgid "fnv:9395fbc0fc9a11e4"
+msgstr "你在沙地里行走的时候发现了许多金银财宝。"

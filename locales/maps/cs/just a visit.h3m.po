@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: just a visit.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:b5548d6765e9e75f"
+msgstr "Pouhá návštěva"
+
+msgctxt "map.description"
+msgid "fnv:20eba278f619de24"
+msgstr "Císař nedávno oznámil, že brzy zavítá na panství jednoho ze svých čtyř lordů. Taková návštěva jistě znamená, že si císař chce mezi svými vazaly vybrat následníka. Lordi se proto ihned pustili do války mezi sebou, aby každý z nich prokázal, že právě jen on je tím jediným, který může vládnout."
+
+msgctxt "town.6.9.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Posily pro počítač."
+
+msgctxt "town.21.35.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus počítači."
+
+msgctxt "object.16.59.0.monster.message"
+msgid "fnv:fcac5ebf4041fb7c"
+msgstr "Lord Ranaine zde umístil naší jednotku, abychom odrazili vetřelce jako jsi ty. Připrav se na smrt, kojote. Nikdo nám nevezme tuto zemi!"
+
+msgctxt "object.11.22.0.monster.message"
+msgid "fnv:fcac5ebf4041fb7c"
+msgstr "Lord Ranaine zde umístil naší jednotku, abychom odrazili vetřelce jako jsi ty. Připrav se na smrt, kojote. Nikdo nám nevezme tuto zemi!"
+
+msgctxt "town.8.67.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Posily pro počítač."
+
+msgctxt "object.31.33.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Moncien posílá pozdravení. Doufá, že zemřete rychle, ale určitě beze cti, protože taková lůza jako vy, snad ani nemůže chápat význam slova čest. Připravte se zemřít!\""
+
+msgctxt "object.43.21.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Ranaine by jistě ocenil, kdybyste se teď vzdali. Že ne? Tak to si jistě přejete zemřít. Doufáme, že k vám bohové budou v příštím životě laskavější než v tom nynějším.\""
+
+msgctxt "object.17.17.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Lenwin si přeje vaši smrt rychle, aby již mohl být korunován císařem. Prosím, prokažte mu tu laskavost, ať se už můžeme vrátit domů a sloužit novému císaři.\""
+
+msgctxt "object.67.21.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Ranaine by jistě ocenil, kdybyste se teď vzdali. Že ne? Tak to si jistě přejete zemřít. Doufáme, že k vám bohové budou v příštím životě laskavější než v tom nynějším.\""
+
+msgctxt "object.50.36.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Moncien posílá pozdravení. Doufá, že zemřete rychle, ale určitě beze cti, protože taková lůza jako vy, snad ani nemůže chápat význam slova čest. Připravte se zemřít!\""
+
+msgctxt "object.63.16.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Lenwin si přeje vaši smrt rychle, aby již mohl být korunován císařem. Prosím, prokažte mu tu laskavost, ať se už můžeme vrátit domů a sloužit novému císaři.\""
+
+msgctxt "object.34.71.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Ranaine by jistě ocenil, kdybyste se teď vzdali. Že ne? Tak to si jistě přejete zemřít. Doufáme, že k vám bohové budou v příštím životě laskavější než v tom nynějším.\""
+
+msgctxt "object.37.55.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Lenwin si přeje vaši smrt rychle, aby již mohl být korunován císařem. Prosím, prokažte mu tu laskavost, ať se už můžeme vrátit domů a sloužit novému císaři.\""
+
+msgctxt "object.66.52.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Jakoby odnikud vyskočilo několik mužů, všichni přichystaní k boji. Jeden říká: \"Lord Moncien posílá pozdravení. Doufá, že zemřete rychle, ale určitě beze cti, protože taková lůza jako vy, snad ani nemůže chápat význam slova čest. Připravte se zemřít!\""
+
+msgctxt "event.1.message"
+msgid "fnv:c6fc9d07228ce808"
+msgstr "Nedávno císař oznámil, že brzy zavítá na panství jednoho ze svých lordů. Všichni čtyři vazalové jsou z té zprávy velmi rozčilení, neboť ví, že si samotářský a neplodný císař přijede vybrat dědice. Chtiví dokázat, že jsou schopni vládnout celé zemi, každý z lordů vyhlásil válku všem ostatním. Musíš porazit své soupeře, abys právě ty byl tím, koho si císař zvolí za svého nástupce."
+
+msgctxt "event.2.message"
+msgid "fnv:283d6fb65349e6f8"
+msgstr "Kráčíš hrdě vpřed pod modrou zástavou s jasným cílem - podrobit si nepřátele a zajistit tak trůn pro sebe. Je zřejmé, že právě ty budeš pro císaře nejlepší volbou, protože jsi schopen žít v nejdrsnějším klimatu a tvé země plodí více, i když ostatní vládnou v úrodnějších krajích. V tvojí mysli není ani stín pochyb o tom, že válka bude snadná a ty budeš vítězem."
+
+msgctxt "event.3.message"
+msgid "fnv:f6c2d3bd6dcf7f43"
+msgstr "Država, které vládneš, je největší v zemi. S bohatými zdroji, které máš k dispozici, jsi schopen rychle vybudovat silnou armádu, rozdrtit slabší lordy a tak ukázat císaři svoji cenu."
+
+msgctxt "event.4.message"
+msgid "fnv:f8ac7113eb8e33ea"
+msgstr "Kraj zde je drsný, zakalil tvé vojsko v mocné bojovníky. Nehostinná krajina je tvou výhodou, snadno převálcuješ slabochy pocházející z mírných zemí. Uchvátíš jejich hrady a možná jeden či dva přestavíš v letní sídlo, na kterém pak budeš trávit dny odpočinku s rodinou."
+
+msgctxt "event.5.message"
+msgid "fnv:6c16a1dd134d682b"
+msgstr "Dorazily první zprávy z předních linií. Lord Moncien se bije pod oranžovou zástavou a zdá se, že není dostatečně odhodlaný, aby se mohl stát císařem. Fialový prapor, který používá lord Lenwin, má příliš domýšlivou barvu pro někoho, kdo chce vládnout. Nad vojsky lorda Ranaina vlaje červená zástava, snad podle jeho krvavých praktik. To je nepřítel, na kterého si musím dávat pozor! Avšak taktika všech tří je nezralá a vypadá to, že neví, jakými směry vyslat své armády. Mohlo by být snadné chytit je do pasti a potom dobýt jejich města."
+
+msgctxt "event.6.message"
+msgid "fnv:3ecc68915de30fd0"
+msgstr "Dorazily první zprávy z předních linií. Lord Ellant, bojující pod modrou zástavou, zřejmě stále sedí na tom ledovci, který nazývá svým domovem. Fialový prapor, který používá lord Lenwin, má příliš domýšlivou barvu pro někoho, kdo chce vládnout. Nad vojsky lorda Ranaina vlaje červená zástava, snad podle jeho krvavých praktik. To je nepřítel, na kterého si musím dávat pozor! Avšak taktika všech tří je nezralá, a vypadá to, že neví, jakými směry vyslat své armády. Mohlo by být snadné chytit je do pasti a potom dobýt jejich města."
+
+msgctxt "event.7.message"
+msgid "fnv:71bce00250bd9a0b"
+msgstr "Dorazily první zprávy z předních linií. Lord Ellant, bojující pod modrou zástavou, zřejmě stále sedí na tom ledovci, který nazývá svým domovem. Lord Moncien se bije pod oranžovým praporem a zdá se, že není dostatečně odhodlaný, aby se mohl stát císařem. Nemá snad oranžový prapor jenom kvůli tomu, že neměl po ruce žlutou barvu? Nad vojsky lorda Ranaina vlaje rudá zástava, snad podle jeho krvavých praktik. To je nepřítel, na kterého si musím dávat pozor! Avšak taktika všech tří je nezralá, a vypadá to, že neví, jakými směry vyslat své armády. Mohlo by být snadné chytit je do pasti a potom dobýt jejich města."
+
+msgctxt "event.8.message"
+msgid "fnv:9330ab94384ce963"
+msgstr "V tvém hradu byl polapen špión Lenwinovy armády. Ihned byl podroben mučení, kat byl však příliš horlivý a zajatec zemřel dříve, než stačil cokoli důležitého říci. Přemýšlel jsi, jak mrtvého špióna využít a rozhodl ses poslat jeho rozčtvrcené tělo zpět lordu Lenwinovi. Posel ti později oznámil, že se lorda Lenwin při otevírání balíčku málem dostal infarkt a jeho žena vykřikla: \"Můj bratr!\" Jsi přesvědčený, že lord Lenwin již dobře pochopil tvé odhodlání dosáhnout na trůn."
+
+msgctxt "event.9.message"
+msgid "fnv:512e6cec883b861a"
+msgstr "V tvém hradu byl polapen špión Lenwinovy armády. Ihned byl podroben mučení, kat byl však příliš horlivý a zajatec zemřel dříve, než stačil cokoli důležitého říci. Přemýšlel jsi, jak mrtvého špióna využít a rozhodl ses poslat jeho rozčtvrcené tělo zpět lordu Lenwinovi. Posel ti později oznámil, že lord Lenwin při otevírání balíčku klesl na kolena a vykřikl: \"Můj bratr!\" Jsi přesvědčený, že lord Lenwin již dobře pochopil tvé odhodlání dosáhnout na trůn."
+
+msgctxt "event.10.message"
+msgid "fnv:c0178b7ee4c78eb4"
+msgstr "V průběhu dvou dnů jsi přišel o bratra a švagra. Lord Ranaine a Lord Moncien byli oba zajati vojáky lorda Ellanta, mučeni, rozčtvrceni a jejich ostatky byly poslány na tvůj hrad. Přísahal jsi, že pomstíš jejich smrt roztrháním svých nepřátel a obětováním jejich zbytků bohu války. Pokorně se modlíš k Fortuně a bohyně se usmála a obdarovala tě."
+
+msgctxt "event.11.message"
+msgid "fnv:5bad2989e30bd495"
+msgstr "Dnes byl doručen do tábora velký balík s označením, že ho posílá tvá matka. Nedůvěřivě jsi ho položil doprostřed mýtiny a zdálky otevřel. Obsah balíku po kontaktu se vzduchem ihned explodoval - magický výbuch byl pravděpodobně určen jako nástroj k tvému zničení. Dobrá, tak to byl jasný útok na tvou osobu, protože tvá matka zemřela již před několika lety. Tento incident ti alespoň připomněl, že je čas, abys jí na hrob zanesl nějaké čerstvé kytky."
+
+msgctxt "event.12.message"
+msgid "fnv:01d775937cb5918a"
+msgstr "Abys pomstil ukrutnou ztrátu, poslal jsi svým nepřátelům tři explodující balíky. S trochou štěstí by tak mohli být zabiti a válka by skončila. Potom by ses nechal jmenovat novým císařem tak rychle, jak by to jen bylo možné. Přesvědčený, že se plán tvé odplaty brzy vyplní, navštívil jsi hroby svých blízkých a modlil ses, aby tví nepřátelé umírali v hrozných bolestech."
+
+msgctxt "event.13.message"
+msgid "fnv:b63b785f0d9d5ae9"
+msgstr "Dnes přišel balík od tvé matky. Hmm, to může znamenat jen jedno - koláče! A možná ještě teplé ponožky. Při dobývání té ledové země na severu, kde je neustále šest stop sněhu, bude ukrutná zima. Jeden z nedočkavých nováčků se jal otevřít balík, tu však zděšeně vykřikl a bleskurychle vyhodil zásilku z okna. Jak balík letěl vzduchem, otevřel se a explodoval. Tak to vypadá, že jsi matku pěkně naštval, když jsi jí letos zapomněl popřát ke Dni matek. Anebo lord Lenwin trochu znervózněl, když jsi zabil jeho rodinné příslušníky."
+
+msgctxt "event.14.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Císař zanedlouho dorazí a ty jsi nařídil provést velký úklid. Vždyť přijede oznámit datum tvé korunovace! Budeš potřebovat jídlo, víno, holky a spoustu další společenských nezbytností. Služebnictvo se horečně chystá na nastávající večírek, připravuje prostředí, zákusky a další potřeby pro slavnostní program. Zdaleka byl přivezen krejčí, který ušije šaty, v nichž přivítáš císaře. Vše musí být perfektní, nesmíš proto šetřit penězi."
+
+msgctxt "event.15.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Císař zanedlouho dorazí a ty jsi nařídil provést velký úklid. Vždyť přijede oznámit datum tvé korunovace! Budeš potřebovat jídlo, víno, holky a spoustu další společenských nezbytností. Služebnictvo se horečně chystá na nastávající večírek, připravuje prostředí, zákusky a další potřeby pro slavnostní program. Zdaleka byl přivezen krejčí, který ušije šaty, v nichž přivítáš císaře. Vše musí být perfektní, nesmíš proto šetřit penězi."
+
+msgctxt "event.16.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Císař zanedlouho dorazí a ty jsi nařídil provést velký úklid. Vždyť přijede oznámit datum tvé korunovace! Budeš potřebovat jídlo, víno, holky a spoustu další společenských nezbytností. Služebnictvo se horečně chystá na nastávající večírek, připravuje prostředí, zákusky a další potřeby pro slavnostní program. Zdaleka byl přivezen krejčí, který ušije šaty, v nichž přivítáš císaře. Vše musí být perfektní, nesmíš proto šetřit penězi."

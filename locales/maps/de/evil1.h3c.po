@@ -1,0 +1,152 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil1.h3c\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+#. same: the release has the same text
+msgctxt "campaign.name"
+msgid "fnv:89385c3f4af4e00e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "campaign.description"
+msgid "fnv:70406b946bd67752"
+msgstr ""
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f8ea99b4498a097"
+msgstr "Bevor Erathia die Elfen von AvLee um Unterstützung bitten kann, haben wir beschlossen, einen Schlag gegen den Ursprung von AvLees Stärke zu führen - die Königin der Goldenen Drachen. Wenn wir den stärksten Verbündeten der Elfen ausschalten, wird es ihnen unmöglich sein, Erathia militärische Hilfe zu gewähren."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:ecf3e7b2afe428b0"
+msgstr "Ein großes Elfenvolk bewohnt die südöstliche Küste Erathias. Grüne und Goldene Drachen, die dort leben, unterstützen seine Militärkräfte. Bevor wir diese Region erobern und unsere Truppen nach Steadwick verlagern, müssen wir diese Drachen vernichten. Unsere Kreegan-Verbündeten aus Eeofol wollen an dieser ehrenhaften Mission teilnehmen. Die Kreeganer sind tapfere Krieger. Sie werden das Gemetzel genießen."
+
+msgctxt "scenario.2.region"
+msgid "fnv:f7efb823d3071791"
+msgstr "Unsere Truppen werden den größten Teil des Weges zur Erathianischen Hauptstadt durch unterirdische Tunnel zurücklegen. Um das Überraschungselement zu wahren, müßt Ihr jede Erathianische Siedlung angreifen, auf die Ihr trefft. Benutzt die vielen Höhlen der Gegend für Eure Zwecke."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:6353a18752d1f47a"
+msgstr "Berichten zufolge sind Enrothianische Kriegsschiffe an der Südküste Erathias gelandet. Durch Kontakte in Eeofol wissen wir, daß Roland Ironfist diese Flotte nicht anführt. Ungeachtet dessen bleiben unsere Pläne unverändert. Wir beginnen die letzte Phase unserer unterirdischen Invasion und festigen unsere Stellung entlang der Südost-Küste.  Danach können wir Verstärkung von Nighon aus losschicken. Wir haben die letzten Tunnel in diese Gegend fertiggestellt. Ihr werdet den taktischen Vorteil haben."
+
+msgctxt "scenario.3.region"
+msgid "fnv:f242f71dd389c0c2"
+msgstr "Greift die Erathianische Hauptstadt Steadwick an. Es wird nicht einfach, denn die Hauptstadt ist leicht und gut zu verteidigen. Außerdem sind Königin Catherines Truppen dorthin unterwegs, was die Lage verschärft. Wir müssen Steadwick einnehmen, bevor sie ankommt."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:af1a5cbc2e7c7ed3"
+msgstr "Catherine Ironfist hat Hilfe aus Bracada und Avlee gerufen. Sie weiß, daß wir uns Steadwick nähern. Wir müssen Steadwick besetzen, bevor sie ankommt. Wenn wir die Kontrolle über Erathias Hauptstadt haben, wird selbst Catherine Ironfist sie uns nicht mehr entreißen können."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:88eaa9436d227ff1"
+msgstr "Ein teuflischer Plan"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e16a8d3b41b5c549"
+msgstr "Um zu gewinnen, müßt Ihr die Golddrachen-Königin finden und töten. Eure Helden dürfen in diesem Szenario nicht höher als Stufe 12 aufsteigen, aber im Schluß-Szenario dieser Kampagne stehen Euch Eure 8 stärksten Helden zur Verfügung."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:5dab45b17f7b9580"
+msgstr "Im Südwesten ist ein Mann, der Zugang zum Drachental hat."
+
+msgctxt "scenario.1.object.61.54.0.event.message"
+msgid "fnv:c9167d2b49acbbcc"
+msgstr "Eure Späher berichten, daß es in der unmittelbaren Umgebung viele Ressourcen gibt und daß im Süden ein Schamane lebt, der mit der Gegend vertraut ist und der Euch vielleicht helfen kann."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:6a95239e4afef652"
+msgstr "Unsere Untergebenen waren erfolgreich. Sie konnten einen Vulkan errichten und eine Festung in einem wenig bewohnten Wald direkt hinter Erathias Grenzen bauen. Während die Dungeon Overlords sich unterirdisch der Hauptstadt Erathias nähern, müßt Ihr deren Verbündete angreifen, die Elfen aus AvLee."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:331ddb12b025cb5a"
+msgstr "Die Golddrachen-Königin ist eine mächtige Verbündete AvLees. Ihr müßt ihre Höhle finden und ihrem Leben ein Ende bereiten. Dies wird die Elfen deutlich in ihren Bemühungen schwächen, unsere Pläne zur Zerstörung Erathias zu vereiteln. Geht nun und macht uns stolz!"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:c05fdc0c3647d22b"
+msgstr "Besetzung"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ecd4cb873924cbbe"
+msgstr "Um zu gewinnen, müßt Ihr alle feindlichen Städte einnehmen und alle gegnerischen Helden besiegen. Eure Helden dürfen in diesem Szenario nicht höher als Stufe 12 aufsteigen, aber im Schluß-Szenario stehen Euch Eure 8 stärksten Helden zur Verfügung."
+
+msgctxt "scenario.2.object.45.32.0.event.message"
+msgid "fnv:bef2f34c83b0c670"
+msgstr "Eine Stimme ertönt aus den Wolken herab: \"Unwürdige! Ihr habt einen heiligen Ort gestört und müßt bestraft werden!\" Ihr müßt einsehen, daß es keine gute Idee war, mehr Eurer Gier als Eurer Mission zu folgen."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:36ab774f37649bb5"
+msgstr "Als wir in die Region eindrangen, entdeckten wir eine Splitterkolonie, die lange als verloren gegolten hat. Wenn man sie 'überreden' könnte, uns zu helfen, könnten sie uns mit zusätzlichen Truppen unterstützen, um die überirdischen Städte zu sichern."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:0dc1eb63f66fa81c"
+msgstr "Wir haben auch einen Spion, der die Städte der Umgebung von einer kleinen abgelegenen Insel aus beobachtet hat.  Findet ihn und er wird sein Wissen mit Euch teilen."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:dc1a2143a1bc61bd"
+msgstr "Ein Berater tritt an Euch heran. \"Wir haben Meldung erhalten, daß Kriegsschiffe aus Enroth an der Südküste Erathias gelandet sind. Momentan wissen wir noch nicht die Größe der Flotte, oder wer sie befehligt. Wir wissen aber, daß diese Flotte nicht von Roland Ironfist kommandiert wird."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:40e1f45017731633"
+msgstr "Ein Bote berichtet: \"Es wird gemeldet, daß die Enrothianischen Streitkräfte im Süden von Catherine Ironfist, der Tochter von König Greifenherz von Erathia angeführt werden. Sie hat eine große Armee unter sich und bereits einen Brückenkopf an der Küste etabliert. Wir müssen sie aufhalten."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a48ddcb994f7981d"
+msgstr "Steadwicks Untergang"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7645d2fd1842857f"
+msgstr "Um zu gewinnen, müßt Ihr die Stadt Steadwick innerhalb von 3 Monaten einnehmen."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.hero.4.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.35.44.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:de923ee2119c347b"
+msgstr "Eure bisherigen Fortschritte sind zu beglückwünschen. Ihr habt den Osten Erathias verwüstet und seid nun in Reichweite Steadwicks, der Hauptstadt Erathias. Ihr müßt die Hauptstadt schnellstmöglich einnehmen!"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:ba0cacac1e22af20"
+msgstr "Nicht nur, daß Bracada und AvLee Verstärkung geschickt haben, jetzt erhielten wir auch noch die Nachricht, daß Königin Catherine mit einer ansehnlichen Armee aus dem Süden heranmarschiert. Wir müssen die Kontrolle über die Hauptstadt und seine Garnisonen erlangen, bevor sie ankommt."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:663d19f46d21ea5c"
+msgstr "Ihr erhaltet gerade einen Bericht über den Vorstoß Königin Catherines. Streitkräfte aus Nighon und Eeofol versuchen, ihren Marsch auf Steadwick aufzuhalten, aber es wird sie wohl nur zwei bis drei Monate kosten."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:d693908b0fee3869"
+msgstr "Ihr bekommt eine Nachricht aus dem Süden. Königin Catherines Armee wurde lange genug aufgehalten, so daß Euch zwei weitere Monate bleiben, die Hauptstadt zu erreichen. Unsere Streitkräfte haben jedoch beträchtliche Verluste hinnehmen müssen. Laßt ihre Opfer nicht sinnlos gewesen sein!"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:c8f6c844e9e300f7"
+msgstr "Ein Bericht aus dem Süden erreicht Euch. Unsere Truppen werfen sich weiterhin Königin Catherines Armee in den Weg, aber sie marschiert unbeirrt weiter in Richtung Norden. Euch bleiben noch höchstens drei bis vier Wochen, bevor sie die Hauptstadt erreicht."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:5370098d73260140"
+msgstr "Königin Catherines Marsch geht weiter - ihre Truppen sind nur vierzehn Tagesmärsche entfernt. Wenn ihr Euch nicht beeilt, bleibt keine Zeit, die Hauptstadt vor ihrer Ankunft zu sichern."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:4c8755cfd08efe7a"
+msgstr "Eure Späher haben Königin Catherines Armee sieben Tagesmärsche entfernt im Südwesten entdeckt. Falls sie die Hauptstadt vor Euch erreicht, ist alles verloren."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:597710205665761f"
+msgstr "Eine gewaltige Armee unter Führung von Königin Catherine hat an diesem Morgen Steadwick, die Hauptstadt Erathias erreicht. Uns bleibt nur noch der Rückzug unserer Truppen. Ihr habt versagt... auf der ganzen Linie."

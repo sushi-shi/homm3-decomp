@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: divided loyalties.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:201e9d75aafb709a"
+msgstr "Lealtà divise"
+
+msgctxt "map.description"
+msgid "fnv:baf24894402b5513"
+msgstr "Gli abitanti della superficie, un tempo amici, si sono alleati a coppie e si sono dichiarati guerra l'una con l'altra, trascinando nel conflitto anche i capi della regione sotterranea. Conquistate tutti i castelli nemici per ottenere la vittoria."
+
+msgctxt "object.17.66.0.sign.text"
+msgid "fnv:a13ca9a0d9624aa3"
+msgstr "Villaggio degli orchi di Wensal. Gli elfi non sono ammessi."
+
+msgctxt "object.23.26.0.sign.text"
+msgid "fnv:492d19baa4061458"
+msgstr "Benvenuti alla splendida villa goblin di Atha."
+
+msgctxt "object.68.62.0.resource.message"
+msgid "fnv:db037eb892ae4199"
+msgstr "Un gruppo di orchi con il loro mago si trova nei pressi di un mucchio d'oro: volete combattere per la ricchezza?"
+
+msgctxt "object.6.23.0.resource.message"
+msgid "fnv:a08fd3705cd55c16"
+msgstr "Pare che un piccolo esercito di gnomi faccia la guardia a questo oro: volete attaccare?"
+
+msgctxt "object.51.26.1.sign.text"
+msgid "fnv:cdf1c8f19f7fa853"
+msgstr "Trogloditi in doccia... Non disturbare, per favore!"
+
+msgctxt "object.0.62.1.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "Dei banditi sbucano da dietro gli alberi e attaccano."
+
+msgctxt "object.21.33.1.resource.message"
+msgid "fnv:ba37ccb8ecd83dee"
+msgstr "Alcuni gnomi fanno la guardia a questo oro: volete combattere per la ricchezza?"
+
+msgctxt "object.23.38.1.sign.text"
+msgid "fnv:ec927e1750054a99"
+msgstr "Benvenuti alla villa di Dwith lo gnomo. "
+
+msgctxt "object.39.20.1.event.message"
+msgid "fnv:bf48dff92785d9f3"
+msgstr "Degli gnomi piuttosto arrabbiati sbucano dalla miniera e attaccano."
+
+msgctxt "object.37.19.1.sign.text"
+msgid "fnv:0762fcde956859b8"
+msgstr "Miniera d'oro degli gnomi. Vietato l'ingresso."
+
+msgctxt "event.1.message"
+msgid "fnv:03ffefd47aeaaee7"
+msgstr "Organizzate il vostro esercito e distruggete i nemici, ma fate attenzione: la prossimità dei passaggi sotterranei dà a questi ultimi la possibilità di piombarvi addosso all'improvviso!"

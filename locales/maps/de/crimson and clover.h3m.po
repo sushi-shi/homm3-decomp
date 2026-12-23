@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crimson and clover.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:f4fd6d5bbbe04514"
+msgstr "Purpur und Kleeblatt"
+
+msgctxt "map.description"
+msgid "fnv:cf286adc38b2b3f8"
+msgstr "Als Ihr gestern an der Küste Eurer Heimat entlang gesegelt seid, kam plötzlich wie von Geisterhand starker Nebel auf. Ein paar Minuten später lief Euer Schiff auf Grund und zerschellte. Plötzlich löste sich der Nebel auf und gab den Blick auf ein verlassenes Schloß frei. Ist das irgendein Spielchen?"
+
+msgctxt "event.1.message"
+msgid "fnv:3847f4f003b20572"
+msgstr "In der Nacht werdet Ihr von einem gewaltigen Donnerschlag geweckt. Im Innenhof des Schlosses schwebt die riesige, geisterhafte Erscheinung eines Mannes mit Hirschkopf. \"Ich habe Euch und drei andere hierher geholt, damit Ihr um den Titel des Landesfürsten kämpft.\""

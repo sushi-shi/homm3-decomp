@@ -1,0 +1,1304 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: final.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:7efb4675fc29668d"
+msgstr "天使联盟"
+
+msgctxt "campaign.description"
+msgid "fnv:1215ec1d37f94ace"
+msgstr "四位伟大的英雄终于集合在一起，他们准备寻找神器“天使联盟”，攻入迪雅，消灭邪恶的亡灵巫师山德鲁，挫败他征服世界的阴谋。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:eee7d28b9653ffa7"
+msgstr "附近的农民不断被亡灵族屠杀，然后变成新的亡灵士兵。为什么亡灵族最近会如此猖獗呢？这背后一定有非常可怕的阴谋。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:83caed1b67f8cef4"
+msgstr "亡灵巫师在这片土地上肆虐，许多无辜的百姓最终变成了亡灵巫师的傀儡。当地的领主对此不闻不问，所以我决定靠自己的实力为民除害。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:2c15d10fbe43d4f7"
+msgstr "哈特富德的两个领主正打得不可开交，形势一片混乱。此外，听说神器“天赐神兵”的各个组成部分就分散在哈特富德的各个地区。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:4a27ce1b7a328122"
+msgstr "在我到埃拉西亚探访亲友的途中经过一个小村庄，当地的长官希望我能为他们寻找丢失的“天赐神首”，看来又有机会活动活动筋骨了。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:543b7dbe2918f04e"
+msgstr "费拉里领主被毒死了，格鲁负责调查他的死因，他发现了一个惊人的秘密：费拉里领主根本不是埃里人，他是个吸血鬼！"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c12ee45ec5963a1e"
+msgstr "今天早上，我听说费拉里领主被人下毒害死了。但经过我的调查，他根本就不是埃里人，他是个吸血鬼！我一定要查明这个吸血鬼假冒费拉里领主的原因，以及凶手杀害他的目的。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:7b130042900517ad"
+msgstr "菲亚特领主到迪雅和那儿的领主进行秘密会晤，但不幸被杀害了，尸体也变成了死亡骑士。作为他的手下，珍尼决定查明事情的真相，同时让菲亚特领主的亡灵安息。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:8c87833d532021e0"
+msgstr "我回到城堡，准备和菲亚特领主谈谈关于山德鲁的阴谋，但一到那儿就听说菲亚特领主到迪雅去了。不久之后，噩耗传来，菲亚特领主被杀害了，而且他还变成了死亡骑士。那些卑鄙无耻的亡灵巫师真该千刀万剐！我准备消灭他的肉身，让他的灵魂能够安息，这也是我最后一次为他效忠了。"
+
+msgctxt "scenario.5.region"
+msgid "fnv:9a83a0ac67ae28c5"
+msgstr "亡灵族入侵埃拉西亚的势头有增无减，你觉得自己势单力薄，需要找一些盟友齐心协力抵抗亡灵族的侵略。肯洛-哈格当然是你的第一选择，你花了许多精力才让他同意加入你的部队。"
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:259be38b288d6efd"
+msgstr "埃拉西亚的领主们对亡灵族的入侵视而不见。为了增强自己的实力，我找到了肯洛-哈格，我告诉他这场战争将使他成为最伟大的英雄，他对这句话颇为心动，最终答应和我联手抵抗亡灵族的入侵。"
+
+msgctxt "scenario.6.region"
+msgid "fnv:a7c620da36c3444a"
+msgstr "埃里的议会决定让格鲁和珍尼担当讨伐亡灵族的主将，为被杀害的费拉里领主、菲亚特领主、龙领主和所有无辜的百姓复仇。"
+
+msgctxt "scenario.6.prologue"
+msgid "fnv:a758d88fe1fd5ccc"
+msgstr "埃里的议会决定让我和珍尼担当讨伐亡灵族的主将，为被杀害的费拉里领主、菲亚特领主、龙领主和所有无辜的百姓复仇。我们刚到达边境地区，就看到了眼前的惨状。和亡灵巫师的战斗已经是刻不容缓了。"
+
+msgctxt "scenario.7.region"
+msgid "fnv:c0421fd5b3e1e0e3"
+msgstr "菲尼斯登上了迪雅国王的宝座，但他只是你手中的傀儡。埃里、埃拉西亚和克鲁罗德的联军正准备向你大举进攻，但是只要击溃这支军队，他们的实力就所剩无几了。"
+
+msgctxt "scenario.7.prologue"
+msgid "fnv:f946285c7969830b"
+msgstr "听说有四个不知天高地厚的英雄准备组织一个联军向我开战。勇气可嘉，但实在是自不量力。我要把这些小蚂蚁一脚踩死，然后让他们都加入我的亡灵军团。"
+
+msgctxt "scenario.8.region"
+msgid "fnv:4bf8d5f463f06e1d"
+msgstr "你的军队已经取得了战略上的主动权，现在你准备和菲尼斯兵分两路入侵埃里和埃拉西亚。百足之虫，死而不僵，对方仍然保存了一定的实力，所以你万万不可轻敌，两边的进攻实力要平均分配。"
+
+msgctxt "scenario.8.prologue"
+msgid "fnv:9a4abdfd77cacf59"
+msgstr "我们已经取得了辉煌的胜利，现在是扩大战果的时候了。为了解除后顾之忧，我决定同时进攻埃里和埃拉西亚。菲尼斯一直都依靠我来作战，但我决定这次也让他统帅一支部队。他虽然只是我的傀儡，但多少也得学点战斗技巧才能服众。"
+
+msgctxt "scenario.9.region"
+msgid "fnv:3164327d5ce5ed04"
+msgstr "珍尼和格鲁要在这片土地上找到一些天使联盟的配件。这儿有两个领主，他们对埃拉西亚只是形式上的服从，所以珍尼和格鲁要迫使他们交出这些宝物。"
+
+msgctxt "scenario.9.prologue"
+msgid "fnv:df46cbb8dc6876f0"
+msgstr "我非常熟悉这个地区，这儿的两个领主对埃拉西亚只是阳奉阴违，肯定不会乖乖交出宝物的。我们必须小心谨慎，必要时也只能兵戎相见了。"
+
+msgctxt "scenario.10.region"
+msgid "fnv:e17707a49b5a5b02"
+msgstr "这片克鲁罗德和埃拉西亚之间的边境地区有三个野蛮人领主，他们仇视一切外来者，所以你们一定要多加小心。"
+
+msgctxt "scenario.10.prologue"
+msgid "fnv:de9b24f41345b99d"
+msgstr "肯洛-哈格和我来到了边境地区，我们要寻找的宝物在野蛮人三兄弟手上，他们彼此之间都不太信任，更别说相信我们这些外人了，看来我们只能用武力夺取宝物了，其实这也是我们野蛮人一向的做事风格。"
+
+msgctxt "scenario.11.region"
+msgid "fnv:9844d87ddd6db394"
+msgstr "山德鲁的突击打散了四名英雄，但是只要他们能集合起来得到天使联盟，山德鲁的末日也就不远了。"
+
+msgctxt "scenario.11.prologue"
+msgid "fnv:0980653708c8e6a5"
+msgstr "我们已经得到了天使联盟的所有配件，但是山德鲁利用一次突击把我们打散了。我们必须冲破山德鲁的包围，集合在一起得到天使联盟。只要我们能成功，山德鲁就必败无疑；如果失败，山德鲁就会征服整个恩塔格瑞大陆。"
+
+msgctxt "scenario.12.region"
+msgid "fnv:a020f09db72614d1"
+msgstr "你们必须打败山德鲁，挫败他征服整个恩塔格瑞大陆的野心，并且把那些邪恶的神器拆解，分散到恩塔格瑞大陆的各个角落。"
+
+msgctxt "scenario.12.prologue"
+msgid "fnv:7e15458e6f6a043f"
+msgstr "终于杀入山德鲁的老巢了，我们的成败将决定恩塔格瑞大陆的命运。听说山德鲁正向迪雅的其他亡灵族请求增援，亡灵部队的行军速度缓慢，所以他们大约4个月后才能赶来。但是如果我们不能在4个月内战胜山德鲁，那么一切都完了。"
+
+msgctxt "scenario.12.epilogue"
+msgid "fnv:2e565936c80c9b78"
+msgstr "我们一致认为这些威力无穷的神器将威胁世界的和平，所以决定把它们拆解，分散到恩塔格瑞大陆的各个角落。我们四个又要分开，踏上各自的生命旅程了，希望这片大陆从此和平富饶。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:f674f25611676bd2"
+msgstr "英雄归来"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:fc8a67592161861d"
+msgstr "约克必须击败亡灵巫师。如果约克被敌人打败，任务就将失败。约克在这个场景中最多能升至第30级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.1.object.11.66.0.event.message"
+msgid "fnv:7650b809017f1bac"
+msgstr "你进入城市的时候，发现人们都显得精神振奋。你觉得有点奇怪，就找了个人来问。他说道：“我们都很高兴，因为你这样的大英雄一定能把敌人击退的。我们听说还有另一位野蛮人英雄在帮助我们。”你点了点头，决定好好保护这些平民。"
+
+msgctxt "scenario.1.object.22.17.0.event.message"
+msgid "fnv:358c14b2867bcb4a"
+msgstr "你在路的尽头发现了许多枯死的树，看来亡灵巫师们不久前在这里肆虐过。太可怕了，你决定继续追查。"
+
+msgctxt "scenario.1.object.37.8.0.event.message"
+msgid "fnv:93c7d3c16ca688bc"
+msgstr "你在行军途中暂时停了一会儿，好让马匹休息。你发现周围的一切景物都已经被亡灵巫师们彻底破坏了。"
+
+msgctxt "scenario.1.object.34.28.0.event.message"
+msgid "fnv:b2a41bf03956c8ef"
+msgstr "你发现了一个亡灵巫师的城堡，它是在埃拉西亚城堡的废墟上建立起来的，透出一片死亡的气息。你发誓一定要消灭这些恶魔。"
+
+msgctxt "scenario.1.object.32.58.0.event.message"
+msgid "fnv:0c86c644322f1896"
+msgstr "你发现前方矗立着一座亡灵城堡，于是让军队暂时停了下来。你愤怒的看着这座城堡，深深感到自己的努力还不够。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:bed43bf23bafbcd5"
+msgstr "几天前你听说了亡灵巫师侵略埃拉西亚的事。反正现在也无事可做，你打算到那儿去看看。你一向都讨厌亡灵巫师，给他们点教训也好。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fa0ac680c67442b5"
+msgstr "天赐神兵"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a84066415cfd29b5"
+msgstr "肯洛-哈格要找到所有使生物产量增加的宝物，将它们带到哈特富德。如果肯洛-哈格被敌人打败，任务就将失败。肯洛-哈格在这个场景中最多能升至第30级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.2.player.2.start.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr "查拉斯领主"
+
+msgctxt "scenario.2.player.2.hero.6.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr "查拉斯领主"
+
+msgctxt "scenario.2.player.2.hero.7.name"
+msgid "fnv:7609f1687bafcc12"
+msgstr "达拉尼"
+
+msgctxt "scenario.2.player.3.start.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr "维尔默领主"
+
+msgctxt "scenario.2.player.3.hero.0.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr "维尔默领主"
+
+msgctxt "scenario.2.town.59.11.0.name"
+msgid "fnv:1ee4f99ae8fb4c57"
+msgstr "哈特富德"
+
+msgctxt "scenario.2.town.59.11.0.event.1.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特富德的居民都来帮助你建设城堡。"
+
+msgctxt "scenario.2.town.59.11.0.event.2.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特富德的居民都来帮助你建设城堡。"
+
+msgctxt "scenario.2.town.59.11.0.event.3.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特富德的居民都来帮助你建设城堡。"
+
+msgctxt "scenario.2.town.59.11.0.event.4.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特富德的居民都来帮助你建设城堡。"
+
+msgctxt "scenario.2.town.59.11.0.event.5.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特富德的居民都来帮助你建设城堡。"
+
+msgctxt "scenario.2.object.61.25.0.monster.message"
+msgid "fnv:02db693835537952"
+msgstr "我们讨厌战争，不许任何人通过！"
+
+msgctxt "scenario.2.object.36.67.0.hero.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr "查拉斯领主"
+
+msgctxt "scenario.2.object.6.43.0.hero.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr "维尔默领主"
+
+msgctxt "scenario.2.object.44.18.0.monster.message"
+msgid "fnv:bdd4d9a7b5e65008"
+msgstr "请别伤害我们！我们什么都听你的。"
+
+msgctxt "scenario.2.object.8.60.0.event.message"
+msgid "fnv:828ab9f2ff2aaa60"
+msgstr "你找到了达拉尼的副官，他由于反对达拉尼的暴行而被流放。根据他的情报，达拉尼已经被山德鲁收买了，他准备把那些宝物都交给山德鲁。你给了他几个钱，让他回家乡去了。"
+
+msgctxt "scenario.2.object.68.2.0.guard.proposal"
+msgid "fnv:9746b2f3d9623015"
+msgstr "如果你想到岛上去，就得付8000个金币。"
+
+msgctxt "scenario.2.object.68.2.0.guard.completion"
+msgid "fnv:528ac9e5a28a0abc"
+msgstr "你的钱已经足够了，现在想通过吗？"
+
+msgctxt "scenario.2.object.11.58.0.hero.name"
+msgid "fnv:7609f1687bafcc12"
+msgstr "达拉尼"
+
+#. missing: the release has no such text
+msgctxt "scenario.2.object.30.42.1.guard.proposal"
+msgid "fnv:9692d0fd5a1310eb"
+msgstr ""
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6cc77904e9547f0c"
+msgstr ""
+"虽然你到处追查山德鲁的下落，但收效甚微。他就像空气一样消失了。经过许多天的努力，你终于决定放弃了。还是先去拜访一下你的亲戚吧，他们从克鲁罗德搬到埃拉西亚了。\n"
+"\n"
+"在你经过一个叫哈特富德的村庄时，当地的长官特米斯到酒店里拜访了你。\n"
+"\n"
+"“肯洛-哈格先生，我们真是太不幸了，有个叫达拉尼的骑士把我们村里的宝物“天赐神首”给偷走了。如果你能将这件宝物和附近地区的其它能使生物产量增加的宝物找到，我们将万分感激。我们没有太多的报酬可以给你，但你可以伸张正义，成为远近闻名的英雄，而且永远成为我们村里的贵宾。”\n"
+"\n"
+"又有人来要求你寻找宝物了，不知道这是不是山德鲁的阴谋，不过这些村民的确需要帮助，你也就不去想那么多了。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:365ceffcd3dd2366"
+msgstr "在你出发之后，听说附近还有另两名骑士在寻找这些宝物。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3925996941e89bca"
+msgstr "探子报告说偷走宝物的达拉尼躲在西南面的小岛上，至于其它的宝物可能在地下。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:3e9db5666d74b5e0"
+msgstr "除魔斩妖"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9c9c6d2f53184bdb"
+msgstr "格鲁必须消灭所有的亡灵族军队。如果格鲁被敌人打败，任务就将失败。格鲁在这个场景中最多能升至第30级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.3.town.4.4.0.name"
+msgid "fnv:029cec4efa1339e3"
+msgstr "瓦灵根"
+
+msgctxt "scenario.3.town.51.18.0.name"
+msgid "fnv:4cc85fd70695e7ea"
+msgstr "沙拉达"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:3b5b92c7bf890f21"
+msgstr "你一到瓦灵根就听说费拉里领主被人下毒杀害了。在检验他的尸体时竟然发现他不是精灵，而是吸血鬼！太可怕了，这其中一定有什么阴谋，你要找出这个凶手，让一切水落石出。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:7d69dca5ae32ac23"
+msgstr "探子报告说东面的沙拉达城被亡灵族攻占了，你准备立即去将那儿的亡灵怪物消灭。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:18a527ad64528880"
+msgstr "听说有个德鲁伊也在和亡灵族对抗，不知道这和费拉里领主的死有什么关系。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:0418dce4f5d8ee81"
+msgstr "桑德拉河是埃里和迪雅的分界线，也是恩塔格瑞最大的河流。河流附近的地区非常敏感，是兵家必争之地。桑德拉河有许多支流，真可谓四通八达。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:e60e49ff9b659aeb"
+msgstr "听说那些亡灵巫师把整村整村的人集中到一起加以杀害，然后把他们都变成亡灵部队。太可怕了！你发誓要把这些妖魔鬼怪们打回十八层地狱！"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:923f917e4655f6c1"
+msgstr "听说附近有许多地下隧道，它们是进行奇袭的捷径。你认为敌人在海岸附近一定防守得很严密，所以应该考虑从地下行军。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:f79c43e12c0e0784"
+msgstr "探子报告说亡灵族令人发指的暴行正愈演愈烈。此外，听说埃拉西亚出现了两个野蛮人英雄，他们作战的意图不明。"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:2c7ed11c491eb084"
+msgstr "你在审讯犯人时听说了山德鲁这个名字，他是维拉德的敌人，所以可能是杀死维拉德的幕后主使人。"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:78ea862c7ffba1ed"
+msgstr ""
+"你收到了埃拉西亚的长官的来信：“费拉里领主的死已经天下皆知了，埃里的贵族们现在都相互猜疑。你的任务就是找到凶手，让一切阴谋水落石出。要当心，最近亡灵族的活动非常频繁。你可以去找一位叫珍尼的德鲁伊，她会帮助你的。\n"
+"\n"
+"关于你为假费拉里领主执行的任务，格芬哈特国王不会猜疑你的，这不是你的错。”"
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:b6ca8db4f428731a"
+msgstr "根据情报，那个假的费拉里领主以前是迪雅的吸血鬼，叫维拉德。他到埃里来“扩充”军队，似乎准备在迪雅发动政变。真正的费拉里领主已经被杀害，而且可能变成了亡灵怪物。"
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:124ed7504ba8ec8d"
+msgstr "埃里和埃拉西亚的领主们都被你提交的报告惊呆了，他们要求你立即消灭附近的所有亡灵族部队，解救人民于水深火热之中。"
+
+msgctxt "scenario.3.event.12.message"
+msgid "fnv:5e419f87d1b38f13"
+msgstr ""
+"费拉里领主的死让你产生了许多疑问，以前他让你执行的那些任务是不是为了实现他的阴谋？你杀死的那个龙领主真的是叛徒吗？费拉里领主又是为了什么而被杀死的呢？\n"
+"\n"
+"你担心那些被你杀死的人死不瞑目，如果埃拉西亚的领主知道是你执行了这些任务，可能会误解你。"
+
+msgctxt "scenario.3.event.13.message"
+msgid "fnv:f1deb281b4571112"
+msgstr "你收到了一位叫珍尼的德鲁伊的信，她希望你在完成手头的任务之后和她会面，一起去调查亡灵族的动向。她认为亡灵族正在酝酿一场阴谋。她的想法和你不谋而合，你决定完成任务后尽早去见她。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:1c7e127152bb1fcd"
+msgstr "安魂曲"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8572db0c93b23fe0"
+msgstr "珍尼必须杀死菲亚特领主。如果珍尼被敌人打败，任务就将失败。珍尼在这个场景中最多能升至第30级，但她所有的经验值、技能和魔法都可以随她进入下一个场景。"
+
+msgctxt "scenario.4.hero.150.name"
+msgid "fnv:35fc2f9b0f30f414"
+msgstr "菲亚特领主"
+
+msgctxt "scenario.4.object.9.29.1.hero.biography"
+msgid "fnv:106d839af110d724"
+msgstr "有个亡灵巫师使菲亚特领主成为了死亡骑士，并且命令他进攻埃里。"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:9a8a9442358209be"
+msgstr "据说菲亚特领主去了迪雅和那儿的领主进行秘密会晤，但不知怎么回事他竟然被杀死，变成了死亡骑士。我准备消灭他的肉身，让他的灵魂能够安息。克兰也准备协助我的行动。我们偷偷潜入迪雅和埃里的交界处，准备建立一支大军攻入迪雅。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:dd8f6f27d90c0229"
+msgstr "我们发现了两个壁垒城，我和克兰准备分别进驻这两座城堡，招募军队后一起进攻迪雅。菲亚特领主，我会让你安息的。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:d702dfebf61b79db"
+msgstr "菲亚特领主的妻子给我写了一封信，原来当初他之所以去迪雅是为了查探费拉里领主的死因。据说费拉里死后人们发现他是个吸血鬼，其中一定有什么阴谋。但为什么会有迪雅的领主愿意告诉菲亚特领主这些内情呢？"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:9cbd6af11982e898"
+msgstr "探子带来了令我意外的消息：当地的迪雅领主几天前被杀死了，而凶手是另一个迪雅领主。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:7fd97f8e39494f0e"
+msgstr "很明显，菲亚特领主的死牵涉到一个大阴谋，也许他对某些事情知道太多了。我认为这个阴谋可能是吞并埃里。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:5afe1ef2acc2beb4"
+msgstr "令人意外的是迪雅的领主也被杀死了，所以这个阴谋的最终目的可能更恐怖。我准备向德鲁伊元老会报告这里的情况，让他们再去通知埃里的议会。"
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:9bf102587eea353f"
+msgstr "我写了封信问克兰是否知道有个叫格鲁的人，他告诉我格鲁是埃拉西亚精英部队的成员，曾经是菲亚特领主的手下。"
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:861d71a4d86d2df1"
+msgstr "我给格鲁写了封信，希望能在我完成手头的任务后和他见一面，谈谈发生在菲亚特领主和费拉里领主身上的阴谋。"
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:ff337311583f483e"
+msgstr "许多人对我蓝色的眼睛感到很有兴趣，其实这只是德鲁伊的一个特征。"
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:034dbec5a8119506"
+msgstr "强强联手"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:8a29d6de0bd57ada"
+msgstr "约克和肯洛-哈格要击败所有的亡灵巫师。但如果他们之中有人被打败，任务就将失败。约克和肯洛-哈格在这个场景中最多能升至第33级，但所有的经验值、技能和魔法都可以随他们进入下一个场景。"
+
+msgctxt "scenario.5.town.15.5.0.event.1.message"
+msgid "fnv:5174abeb418d4b50"
+msgstr "一批志愿军希望能跟随你和亡灵巫师战斗。"
+
+msgctxt "scenario.5.town.56.5.0.event.1.message"
+msgid "fnv:758e9c8148bb13ff"
+msgstr "一批士兵希望能跟随你和亡灵巫师战斗。"
+
+msgctxt "scenario.5.object.47.48.0.event.message"
+msgid "fnv:75cf929f82d10880"
+msgstr ""
+"你派出两个探子刺探敌情，结果只有一个安全返回，不过他偷听到了敌人的对话。\n"
+"\n"
+"“菲尼斯-威尔玛这下要大发雷霆了，我们再不取得胜利，他就会严惩我们的。”\n"
+"\n"
+"“怕什么？我们还没败呢。”\n"
+"\n"
+"“你别胡说八道，我什么时候怕过了？”\n"
+"\n"
+"“你说得对。”\n"
+"\n"
+"“现在快去设计进攻方案！” \n"
+"\n"
+"他们就说了这么多，你觉得非常有趣，不知这位菲尼斯-威尔玛是何方神圣。"
+
+msgctxt "scenario.5.object.33.45.0.seer.proposal"
+msgid "fnv:e924f06b2e24acd2"
+msgstr "北面的村庄被比蒙巨兽占据了，如果你能消灭它们，我会好好报答你的。"
+
+msgctxt "scenario.5.object.55.0.0.monster.message"
+msgid "fnv:d7ade59c091ab080"
+msgstr "这是我们的金子，你别妄想了！"
+
+msgctxt "scenario.5.object.56.0.0.resource.message"
+msgid "fnv:4f50dd816cd069f8"
+msgstr "真是一场激战，现在这些金子都是你的了。"
+
+msgctxt "scenario.5.object.47.2.0.event.message"
+msgid "fnv:844f8aef33a489c8"
+msgstr "你在路边看到一个垂死的人，他指着东方，向你说道：“我的金子 . . . 被很多半兽人抢走了 . . . 快 . . . ”他说到一半就断了气。"
+
+msgctxt "scenario.5.object.27.21.0.event.message"
+msgid "fnv:6e44a470e4492e85"
+msgstr "你的手下在路边发现了一卷古老的羊皮纸，上面画着藏宝图。你仔细研究了一会儿，发现宝藏就在南面不远处的村庄附近。"
+
+msgctxt "scenario.5.object.27.27.0.event.message"
+msgid "fnv:da88f0a82e31bd12"
+msgstr "你终于发现了埋藏在这儿的宝藏，运气真太好啦。"
+
+msgctxt "scenario.5.object.27.29.0.event.message"
+msgid "fnv:a02e05f8b25d66e9"
+msgstr "真是难以想象，这儿竟然会有那么多金子，你让部下把金子带上，然后继续行军。"
+
+msgctxt "scenario.5.object.28.31.0.event.message"
+msgid "fnv:c1ab6623b8759156"
+msgstr "你仔细观察了附近的地形，确定金子应该就埋在附近，于是命令手下开挖。"
+
+#. same: the release has the same text
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr ""
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:9889b2609b00df2a"
+msgstr "经过我的不懈努力，肯洛-哈格终于同意加入我的军队了。据说有个叫山德鲁的家伙骗他去找宝物，但事后就溜了。我答应帮助他寻找这个人。"
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:fd8e9c16bba28199"
+msgstr "今天你得到了一个好消息，有两个叫格鲁和珍尼的人正在埃里边境地区抗击亡灵巫师，想不到亡灵巫师有这么多敌人。你写了一封信要求和他们结盟。"
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:02eef2dca1f1c6f4"
+msgstr "附近的埃拉西亚城镇都已经被亡灵族占领了，肯洛-哈格急不可待的准备和敌人决战。这样太危险了，你希望等建立一支大军后再发动攻击，肯洛-哈格最终被你说服了，他毕竟还有点头脑。"
+
+msgctxt "scenario.5.event.5.message"
+msgid "fnv:00981b3e1739a269"
+msgstr "根据探子的情报，敌人非常强大，兵力至少有你们的三倍。你准备立即把这个消息告诉肯洛-哈格。"
+
+msgctxt "scenario.5.event.6.message"
+msgid "fnv:f90e067e0efc459d"
+msgstr "城堡建设的速度还不错，但是你怀疑敌人已经发现了你，你派出探子进行侦察。"
+
+msgctxt "scenario.5.event.7.message"
+msgid "fnv:6f4ad116b894116a"
+msgstr "肯洛-哈格给你回信了：“我们是战无不胜的野蛮人，怕什么？”你担心肯洛-哈格会冒冒失失的进攻，所以命令手下加紧建设。"
+
+msgctxt "scenario.5.event.8.message"
+msgid "fnv:aaaff787487adebc"
+msgstr "一切都准备得差不多了，你写信给肯洛-哈格，准备和他讨论作战计划。"
+
+msgctxt "scenario.5.event.9.message"
+msgid "fnv:3e638877cb9cdd2a"
+msgstr "今天肯洛-哈格和你开了作战会议，由于他被山德鲁骗得很惨，所以对亡灵巫师恨之入骨。你劝告他别太急躁，他答应了你，但你怀疑他口是心非。"
+
+msgctxt "scenario.5.event.10.message"
+msgid "fnv:253071dfdcbff797"
+msgstr "格鲁和珍尼给你回信了，他们希望能和你在迪雅西北部的布拉德会师，你决定消灭附近的亡灵巫师后立即赶过去。"
+
+msgctxt "scenario.6.map.name"
+msgid "fnv:3ae70f59a7198dbe"
+msgstr "复仇大计"
+
+msgctxt "scenario.6.map.description"
+msgid "fnv:6b6e0f9343f263f5"
+msgstr "格鲁和珍尼必须攻克克里泽城。如果格鲁或珍尼被敌人打败，任务就将失败。格鲁和珍尼在这个场景中最多能升至第33级，但他们所有的经验值、技能和魔法都可以随他们进入下一个场景。"
+
+msgctxt "scenario.6.town.38.67.0.name"
+msgid "fnv:1fc81dad4d61bfd4"
+msgstr "克里泽"
+
+msgctxt "scenario.6.object.35.71.0.sign.text"
+msgid "fnv:688076e0fb269729"
+msgstr "通往布拉德"
+
+msgctxt "scenario.6.event.1.message"
+msgid "fnv:b43c6fd628776973"
+msgstr "格鲁：我终于知道是山德鲁杀害了费拉里领主，而我杀死的那个龙领主根本不是叛徒。我向埃里的议会报告了这些情况，他们认为我应该将功赎罪，消灭山德鲁这个恶魔。我很高兴的接受了这个任务，并暂时离开了“丛林勇士”。"
+
+msgctxt "scenario.6.event.2.message"
+msgid "fnv:57502590dab70a47"
+msgstr "珍尼：我很小的时候就因为迪雅的侵略而家破人亡，很高兴议会能让我担当讨伐恶魔的大任。"
+
+msgctxt "scenario.6.event.3.message"
+msgid "fnv:2aed16a5004d7240"
+msgstr "珍尼：我今天收到了埃里克的来信，他告诉我山德鲁已经成为了亡灵巫师！此外，他会把我为他找到的宝物组合成一件神器。我真是气得要发疯！我得马上把这个消息告诉格鲁和埃里议会。"
+
+msgctxt "scenario.6.event.4.message"
+msgid "fnv:14a3fe7288883986"
+msgstr "格鲁：珍尼给我写了封信，她告诉我山德鲁已经成为亡灵巫师，而且他可能会拥有一件威力无穷的神器。我怀疑埃里的领主们就是因为阻挠了山德鲁的阴谋而惨遭杀害的。"
+
+msgctxt "scenario.6.event.5.message"
+msgid "fnv:1822e11106088d05"
+msgstr "格鲁：今天我收到了一个好消息：在埃拉西亚有两个野蛮人英雄正在拿迪雅的亡灵巫师开刀。我要立即把这个好消息告诉珍尼。"
+
+msgctxt "scenario.6.event.6.message"
+msgid "fnv:3b448fa4dac2e303"
+msgstr "珍尼：我收到了格鲁的来信，他告诉我有两个野蛮人英雄正在与迪雅的军队作战。真是太巧了，一小时前我的士兵带来了约克写给我的一封信。他们不满迪雅的暴行，准备和亡灵巫师们好好干一仗。但是他说肯洛-哈格为山德鲁找到了可以合成神器的宝物，看来埃里克说的是真的！"
+
+msgctxt "scenario.6.event.7.message"
+msgid "fnv:3131478408ef4c63"
+msgstr "此外，约克也意识到山德鲁可能在酝酿一场阴谋，他希望我们与他们合作。目前我们在迪雅北面，而他们在西面。我和格鲁商量后决定邀请他们到布拉德城和我们会师，不过我们现在首先要攻下克里泽城。"
+
+msgctxt "scenario.7.map.name"
+msgid "fnv:0f581316189e3ad9"
+msgstr "全面反击"
+
+msgctxt "scenario.7.map.description"
+msgid "fnv:0feee24ce5386a94"
+msgstr "山德鲁要打败所有的敌人，但如果他被敌人打败，任务就将失败。山德鲁在这个场景中最多能升至第40级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.7.object.25.6.0.event.message"
+msgid "fnv:fd96a7d68d7c264f"
+msgstr "当心其中有诈。"
+
+msgctxt "scenario.7.event.1.message"
+msgid "fnv:e0cc75fdc240bab7"
+msgstr "埃里和埃拉西亚的联军正在进犯迪雅的领土，在这危急情况下菲尼斯-威尔玛被推举为国王，真是狗运当头。而你的当务之急就是击退这些入侵者。"
+
+msgctxt "scenario.7.event.2.message"
+msgid "fnv:653c7b42cb4f64c3"
+msgstr "根据探子的情报，敌人已经会合了。不过由于埃里、埃拉西亚和克鲁罗德的军队混杂在一起，他们的士气受到了影响，这对于你来说真是天赐良机。你相信凭借手中的神器可以轻松收拾敌人。"
+
+msgctxt "scenario.7.event.3.message"
+msgid "fnv:9def6cce8f9c8e97"
+msgstr "你又得到了一个好消息，野蛮人肯洛-哈格正孤军深入，准备和你决一死战。真是个低能的家伙。当然，他的确是员猛将，而且手中也有神器，据说可以让生物产量增加，你不会过于轻敌的。"
+
+msgctxt "scenario.7.event.4.message"
+msgid "fnv:af6b80de35ea9d43"
+msgstr "又有一个老朋友来了，听说那个叫珍尼的德鲁伊的目的是杀死菲亚特领主，让他的亡灵安息。她得到了鬼王斗蓬，菲亚特是斗不过她的。不过有我在，我准备把这女人变成我手下的尸巫。"
+
+msgctxt "scenario.7.event.5.message"
+msgid "fnv:893970669c9593e0"
+msgstr "听说有个叫约克的人在领导敌人的军队，他的皮肤是蓝色的，不知道是不是蘑菇吃太多了。听说他经常提起一件叫“天使联盟”的神器，你准备去研究一下这神器有什么用。"
+
+msgctxt "scenario.7.event.6.message"
+msgid "fnv:d8a66c14d55d6118"
+msgstr "你的第四个敌人叫格鲁，是个半人半精灵的家伙，他的皮肤苍白、但头发红得像团火。他要调查费拉里领主的死因。噢，那其实是你派到埃里卧底的吸血鬼，不过他野心太大，你派人把他毒死了。说起来这个格鲁还帮了你大忙，因为当时他把埃里的军队都带到别处去了。"
+
+msgctxt "scenario.7.event.7.message"
+msgid "fnv:54708d12a9b3520c"
+msgstr "你在图书馆研究了一个晚上，明白了天使联盟的用处：只要敌方有一个英雄装备这件神器，所有的部队都不会因为兵种混合而降低士气。这天使联盟由六件宝物组成，威力极大，绝对不能让他们得到。"
+
+msgctxt "scenario.7.event.8.message"
+msgid "fnv:c1c4bdd939d5b67e"
+msgstr "看来目前你只能暂时把他们打退，不可能完全消灭。不过你准备一口气打进他们的领土，进而征服整个恩塔格瑞大陆。"
+
+msgctxt "scenario.8.map.name"
+msgid "fnv:12d15f6f5b1e01de"
+msgstr "穷凶极恶"
+
+msgctxt "scenario.8.map.description"
+msgid "fnv:3ad7505c693bd59d"
+msgstr "山德鲁要打败所有的敌人，但如果他被敌人打败，任务就将失败。山德鲁在这个场景中最多能升至第40级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.8.town.14.5.0.name"
+msgid "fnv:e450c58e473368d3"
+msgstr "萨雷特"
+
+msgctxt "scenario.8.town.14.5.0.event.1.message"
+msgid "fnv:21cc51e2f1c00e41"
+msgstr "这是电脑的部队。"
+
+msgctxt "scenario.8.town.38.4.0.name"
+msgid "fnv:2fa96132c33798fb"
+msgstr "麦德布鲁克"
+
+msgctxt "scenario.8.town.38.4.0.event.1.message"
+msgid "fnv:d0fa2f221108ae15"
+msgstr "这是电脑的部队。"
+
+msgctxt "scenario.8.town.38.4.0.event.2.message"
+msgid "fnv:092c6088dab480b8"
+msgstr "这儿有些资源。"
+
+msgctxt "scenario.8.town.67.3.0.name"
+msgid "fnv:28af47076f8cdbcc"
+msgstr "富里斯登"
+
+msgctxt "scenario.8.town.67.3.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "这是电脑的部队。"
+
+msgctxt "scenario.8.town.20.66.0.name"
+msgid "fnv:b1fabaaac913398d"
+msgstr "克拉格斯"
+
+msgctxt "scenario.8.town.28.21.0.name"
+msgid "fnv:3b3ecfdb1b3f8d88"
+msgstr "哈得森"
+
+msgctxt "scenario.8.town.28.21.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "这是电脑的部队。"
+
+msgctxt "scenario.8.town.71.15.0.name"
+msgid "fnv:786c3ff8b8f20f8e"
+msgstr "塞渥斯"
+
+msgctxt "scenario.8.town.50.60.0.name"
+msgid "fnv:62c6f6af2ed07d32"
+msgstr "沃斯登"
+
+msgctxt "scenario.8.town.50.60.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "这是电脑的部队。"
+
+msgctxt "scenario.8.town.34.55.0.name"
+msgid "fnv:68f8d616d9a37151"
+msgstr "萨斯拉莫"
+
+msgctxt "scenario.8.town.34.55.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "这是电脑的部队。"
+
+msgctxt "scenario.8.object.5.3.0.event.message"
+msgid "fnv:b0f0a31a2b7e12ad"
+msgstr "你遭到了丛林勇士的伏击，一场大战在所难免。"
+
+msgctxt "scenario.8.object.67.21.0.event.message"
+msgid "fnv:fc2f9c78da6f8741"
+msgstr "塞渥斯城就在前方了！就在你准备进攻的时候遭到了丛林勇士的袭击。"
+
+msgctxt "scenario.8.object.13.18.0.event.message"
+msgid "fnv:ee961f6238ad5082"
+msgstr "你遭到了丛林勇士的伏击，一场大战在所难免。"
+
+msgctxt "scenario.8.object.27.2.0.event.message"
+msgid "fnv:915e2f1f2326918c"
+msgstr "你遭到了丛林勇士的伏击，一场大战在所难免。"
+
+msgctxt "scenario.8.object.12.56.0.event.message"
+msgid "fnv:d55824edb8b3036a"
+msgstr "你遭到了丛林勇士的伏击，一场大战在所难免。"
+
+msgctxt "scenario.8.object.32.57.0.event.message"
+msgid "fnv:0b35567a3de1f0a4"
+msgstr "前方出现了几个精灵，这可能是敌人的陷井，但是你发现四周根本没有其它敌人，就放心追了过去。想不到此时竟然有大批敌人从地下钻了出来，又是丛林勇士！"
+
+msgctxt "scenario.8.object.3.8.0.event.message"
+msgid "fnv:a2e3b9f57e1401e3"
+msgstr "前方出现了几个精灵，这可能是敌人的陷井，但是你发现四周根本没有其它敌人，就放心追了过去，不过敌人早有准备。"
+
+msgctxt "scenario.8.object.62.5.0.event.message"
+msgid "fnv:524eb7209a257609"
+msgstr "你终于通过了这个驻地，但是很快又发现了敌人的大军，他们的首领大声叫道：“我就是德拉波，今天是你的死期！”你冷笑了一下，命令士兵开始进攻。"
+
+msgctxt "scenario.8.object.56.65.0.event.message"
+msgid "fnv:10e000dc90d0cadb"
+msgstr "你遭到了丛林勇士的伏击，一场大战在所难免。"
+
+msgctxt "scenario.8.town.12.44.0.name"
+msgid "fnv:327d48460b59b8dd"
+msgstr "雷斯通"
+
+msgctxt "scenario.8.event.1.message"
+msgid "fnv:0df1896b29b04312"
+msgstr "看来敌人的联军根本不堪一击，你准备继续进攻以扩大战果。现在菲尼斯-威尔玛对你非常信任，你是不会“辜负”他的信任的。"
+
+msgctxt "scenario.8.event.2.message"
+msgid "fnv:539a3d967ce19f65"
+msgstr "菲尼斯今天给你写了封信，其中的措辞非常傲慢。看来你离开没多久，他就自以为是老大了。一定是那些见风使舵的政客在他耳边不断吹风吧。你打算回去一次，好好给他上一课，让他知道谁才是真正的主人。"
+
+msgctxt "scenario.8.event.3.message"
+msgid "fnv:10f1f4697aff3d96"
+msgstr "今天你到议会里和菲尼斯碰了面，你当众羞辱了他一番，让他颜面扫地。你要让他明白你才是这个国家的主人，在你的威势面前，菲尼斯吓得浑身发抖。"
+
+msgctxt "scenario.8.event.4.message"
+msgid "fnv:59b7f1ab2b0b58fd"
+msgstr "探子报告了一个坏消息：野蛮人约克已经得到了同伴的增援，他很快就会出发去寻找天使联盟的配件。此外，埃里的议会和埃拉西亚的格芬哈特国王对边境的战事极为关注，他们准备向边境增派大军。看来你得赶快行动了，绝不能失了先机。"
+
+msgctxt "scenario.8.event.5.message"
+msgid "fnv:1f140cffc83d7654"
+msgstr "埃里的援军快要到达了，你一定要和当前的敌军速战速决，不能让他们组织有效的进攻。"
+
+msgctxt "scenario.8.event.6.message"
+msgid "fnv:fd8d0338ea2d3239"
+msgstr "埃拉西亚的援军也到达了，现在敌人的实力非常可怕，你要好好考虑今后的战略了。"
+
+msgctxt "scenario.8.event.7.message"
+msgid "fnv:5d4ca6663a124b0a"
+msgstr "今天你的探子带来了坏消息：埃里的精英部队“丛林勇士”已经开赴前线增援他们的主力部队了。你还没有和他们交过手，但知道这个对手小看不得。"
+
+msgctxt "scenario.8.event.8.message"
+msgid "fnv:8ba11e29108bffba"
+msgstr "丛林勇士的首领叫德拉波，非常勇猛。但是只要能把这个家伙解决掉，敌人就会陷入群龙无首的境地。"
+
+msgctxt "scenario.8.event.9.message"
+msgid "fnv:40564d24760eb43c"
+msgstr "你认为德拉波应该在你的主城的东北面一个叫富里斯登的城堡里。你准备对他发动一次奇袭，他的手上有幻影神弓，这件宝物一定得抢下来。"
+
+msgctxt "scenario.9.map.name"
+msgid "fnv:0945522d10c463da"
+msgstr "终极秘宝"
+
+msgctxt "scenario.9.map.description"
+msgid "fnv:1b572a95d6c4c615"
+msgstr "格鲁和珍尼必须找到圣靴、天使项链和神谕之冠。如果格鲁或珍尼被敌人打败，任务就将失败。格鲁和珍尼在这个场景中最多能升至第37级，但他们所有的经验值、技能和魔法都可以随他们进入下一个场景。"
+
+msgctxt "scenario.9.town.47.7.0.name"
+msgid "fnv:8f8bfa828abbc1ef"
+msgstr "沙亚尔"
+
+msgctxt "scenario.9.town.22.8.0.name"
+msgid "fnv:7589f257a0ceefb6"
+msgstr "法尔顿"
+
+msgctxt "scenario.9.town.6.25.0.name"
+msgid "fnv:005ad7f1b198930d"
+msgstr "索渥里"
+
+msgctxt "scenario.9.town.63.26.0.name"
+msgid "fnv:c912a9814daf1fb4"
+msgstr "克拉里"
+
+msgctxt "scenario.9.town.32.69.0.name"
+msgid "fnv:5ae4265be17bb324"
+msgstr "加拉德"
+
+msgctxt "scenario.9.town.44.65.0.name"
+msgid "fnv:9e15a760251462a0"
+msgstr "布林顿"
+
+msgctxt "scenario.9.town.19.40.0.name"
+msgid "fnv:229a3dec45631c32"
+msgstr "瓦特森"
+
+msgctxt "scenario.9.town.62.49.0.name"
+msgid "fnv:e36d7346050b8aa0"
+msgstr "德拉斯"
+
+msgctxt "scenario.9.town.46.41.0.name"
+msgid "fnv:352c0371b391bd31"
+msgstr "莫斯波特"
+
+msgctxt "scenario.9.town.9.60.0.name"
+msgid "fnv:baef5bbbb4b517fd"
+msgstr "特拉索"
+
+msgctxt "scenario.9.object.27.30.0.event.message"
+msgid "fnv:b581061b19851ab1"
+msgstr "前方出现了一群难民，你正准备向他们施舍时突然发现这是个陷井。"
+
+msgctxt "scenario.9.object.65.38.0.event.message"
+msgid "fnv:4880034b0efb5db1"
+msgstr "路边躺着个垂死的孩子，他的手中紧紧握着个小盒子。他把小盒子交给了你，然后静静的死去了。你打开盒子，发现了这个美妙的礼物，也许它是上帝的礼物。"
+
+msgctxt "scenario.9.object.3.44.0.event.message"
+msgid "fnv:1e1e36c710535722"
+msgstr "你在一口井边看见了一个老女人，她穿得破破烂烂，而且歇斯底里，你感到一种可怕的气息在蔓延。"
+
+msgctxt "scenario.9.event.1.message"
+msgid "fnv:cae6ea80819698b4"
+msgstr "在大败给山德鲁之后，格鲁和珍尼知道他们需要一件强力的武器才能和山德鲁抗衡。约克告诉了他们关于天使联盟的消息，他们准备出发寻找天使联盟的其中三个配件。"
+
+msgctxt "scenario.9.event.2.message"
+msgid "fnv:bffd11b19a88198c"
+msgstr "当地的农民说圣靴就在南面的布林顿城附近。"
+
+msgctxt "scenario.9.event.3.message"
+msgid "fnv:e1e37e1e2d6b9a62"
+msgstr "探子向你报告说天使项链就在南面的加拉德城附近。不过那儿有重兵把守，不知道能不能用金钱买通那儿的守卫。"
+
+msgctxt "scenario.9.event.4.message"
+msgid "fnv:f1410e6c8eba47cf"
+msgstr ""
+"附近的埃拉西亚边境地区一直是兵家必争之地。目前这里的两个领主都是忠于埃拉西亚的。不过格鲁说他们都是墙头草，只顾自己的利益。\n"
+"\n"
+"据说圣靴就在附近地区，不过天使项链和神谕之冠仍然下落不明。这两个领主不会同意让我们带走圣靴的，只能用武力夺取了。"
+
+msgctxt "scenario.9.event.5.message"
+msgid "fnv:b2189fc634b116b9"
+msgstr "虽然亡灵族的军队目前占优势，但只要我们找到天使联盟就可以扭转战局。目前我们已经得知圣靴和天使项链的下落了，大家的士气都很高昂。"
+
+msgctxt "scenario.9.event.6.message"
+msgid "fnv:1b048374f29c24b1"
+msgstr ""
+"肯洛-哈格和约克许多天都没有消息了，格鲁不禁非常担心。他们成功了吗？还是遇到挫折了？如果他们失败了，那埃里和埃拉西亚会变成什么样？\n"
+"\n"
+"格鲁感到不寒而栗，祈祷他们胜利归来。"
+
+msgctxt "scenario.9.event.7.message"
+msgid "fnv:b18f38ec10997102"
+msgstr "信使送来了元老们的信件：“珍尼，你的时间紧迫！随着埃里的人们不断被残杀，山德鲁的部队也就越来越多。我们现在只能依靠最终的神器了，你一定得加速行军。”"
+
+msgctxt "scenario.9.event.8.message"
+msgid "fnv:a18f99acaa02dc09"
+msgstr "珍尼精通占星术，她告诉格鲁山德鲁一定是把菲尼斯-威尔玛当傀儡，自己躲在暗中操纵，以免成为反对者的直接目标。这真是个不错的主意。但是他犯了个致命的错误，他不该得罪像肯洛-哈格和珍尼这样的英雄。而且他自持拥有两件神器，所以自大妄为，这就注定了他的失败。"
+
+msgctxt "scenario.9.event.9.message"
+msgid "fnv:2f19e385fae234e1"
+msgstr "经过长久的征战，格鲁已经变得非常成熟，他对胜利的渴望已经高于一切。珍尼的精神感应能力也更强了，这是她从战斗中获得的宝贵经验。"
+
+msgctxt "scenario.9.event.10.message"
+msgid "fnv:3e8a960e72d4a4d7"
+msgstr "今天早上，格鲁坐在营帐里静静思考自己的人生。不错，他已经成为了优秀的战士，但是人生经历的不足使得他被敌人利用了，现在他所能做的就是将功赎罪。目前他的首要目标就是消灭山德鲁，摧毁他的亡灵军团。只有为拯救人民而战才能使他的良心得到安宁。"
+
+msgctxt "scenario.10.map.name"
+msgid "fnv:493f56c84736a904"
+msgstr "惺惺相惜"
+
+msgctxt "scenario.10.map.description"
+msgid "fnv:58f882bad52b3e9f"
+msgstr "肯洛-哈格和约克要找到先知剑、神奇战甲和狮王盾。但如果他们之中有人被打败，任务就将失败。约克和肯洛-哈格在这个场景中最多能升至第37级，但所有的经验值、技能和魔法都可以随他们进入下一个场景。"
+
+msgctxt "scenario.10.player.2.start.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr "德那姆"
+
+msgctxt "scenario.10.player.2.hero.106.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr "德那姆"
+
+msgctxt "scenario.10.player.2.hero.108.name"
+msgid "fnv:a1be828a2e935f08"
+msgstr "泽尔萨"
+
+msgctxt "scenario.10.player.3.start.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr "斯渥卡"
+
+msgctxt "scenario.10.player.3.hero.105.name"
+msgid "fnv:faf7130016bd73ed"
+msgstr "维尔宁"
+
+msgctxt "scenario.10.player.3.hero.111.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr "斯渥卡"
+
+msgctxt "scenario.10.player.4.start.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr "查尔顿"
+
+msgctxt "scenario.10.player.4.hero.103.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr "查尔顿"
+
+msgctxt "scenario.10.object.11.11.0.hero.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr "查尔顿"
+
+msgctxt "scenario.10.object.13.46.0.hero.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr "斯渥卡"
+
+msgctxt "scenario.10.object.50.15.0.hero.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr "德那姆"
+
+msgctxt "scenario.10.object.69.64.0.sign.text"
+msgid "fnv:2d1f304c16fd2891"
+msgstr "克鲁罗德 - 埃拉西亚边境。 当前的领主 - 伯拉格公爵。"
+
+msgctxt "scenario.10.object.20.34.0.hero.name"
+msgid "fnv:faf7130016bd73ed"
+msgstr "维尔宁"
+
+msgctxt "scenario.10.object.50.4.0.hero.name"
+msgid "fnv:a1be828a2e935f08"
+msgstr "泽尔萨"
+
+msgctxt "scenario.10.object.22.5.1.artifact.message"
+msgid "fnv:1733eaa29b77978c"
+msgstr "先知剑由一群水晶龙守卫，你想和它们战斗吗？"
+
+msgctxt "scenario.10.object.5.50.1.artifact.message"
+msgid "fnv:4eaf760f4fe784aa"
+msgstr "狮王盾由一群赤龙守卫，你想和它们战斗吗？"
+
+msgctxt "scenario.10.object.10.44.1.monster.message"
+msgid "fnv:01bbf7bceafa93c9"
+msgstr "这些赤龙对生活很不满，现在它们终于找到了发泄的对象。"
+
+msgctxt "scenario.10.object.50.25.1.artifact.message"
+msgid "fnv:de863de1dec48344"
+msgstr "神奇战甲由一大群牛头怪守卫，你想和它们战斗吗？"
+
+msgctxt "scenario.10.town.54.54.1.event.1.message"
+msgid "fnv:8f89ab07e1c9827e"
+msgstr "野蛮人兄弟们得到了增援。"
+
+msgctxt "scenario.10.event.1.message"
+msgid "fnv:9596d80209a402b5"
+msgstr "约克和肯洛-哈格打听到了其它三件宝物的下落，它们在克鲁罗德的三个野蛮人兄弟手中。你们决定要赶快行动，绝对不能让山德鲁抢先一步。"
+
+msgctxt "scenario.10.event.2.message"
+msgid "fnv:6b7d774be71070f2"
+msgstr "在约克和肯洛-哈格到达克鲁罗德时遇上了洪水，他们被洪水冲散了。他们决定暂且分头行动，最后在河的上游会合。"
+
+msgctxt "scenario.10.event.3.message"
+msgid "fnv:96c05f3ab56b2e16"
+msgstr "据说这三兄弟从克鲁罗德的其它地方搬来了救兵，现在就算攻占了他们的城堡也不一定能找到宝物。"
+
+msgctxt "scenario.11.map.name"
+msgid "fnv:0ae93fb50ca42f94"
+msgstr "众志成城"
+
+msgctxt "scenario.11.map.description"
+msgid "fnv:ac65d503454b3537"
+msgstr "消灭所有的亡灵部队，并且得到最终神器“天使联盟”。但如果珍尼、格鲁、肯洛-哈格和约克被打败，任务就将失败。他们在这个场景中最多能升至第40级，但所有的经验值、技能和魔法都可以随他们进入下一个场景。"
+
+msgctxt "scenario.11.object.2.105.0.monster.message"
+msgid "fnv:99f5865e82deee9f"
+msgstr "这个矿坑世代以来就是我们的领土，你们这些该死的东西，留下来陪伴我们吧！"
+
+msgctxt "scenario.11.object.38.13.0.monster.message"
+msgid "fnv:9de747944552a773"
+msgstr "想抢水晶？先过我们这一关吧。"
+
+msgctxt "scenario.11.object.33.102.0.monster.message"
+msgid "fnv:c35c47c29a865887"
+msgstr "只要你乖乖的让我们喝点血，我们就让你采金矿。什么？你胆敢不同意？"
+
+msgctxt "scenario.11.object.13.15.0.monster.message"
+msgid "fnv:f9d9985ac8d05a01"
+msgstr "你休想从我们手上抢走这个矿井。"
+
+msgctxt "scenario.11.object.29.13.0.monster.message"
+msgid "fnv:86d68509821464c4"
+msgstr "既然来了，就留下来陪陪我们吧。"
+
+msgctxt "scenario.11.object.16.1.0.monster.message"
+msgid "fnv:6c9cb826477a8d50"
+msgstr "这是我们的财宝，你这个不知天高地厚的小子，准备受死吧。"
+
+msgctxt "scenario.11.object.7.66.0.monster.message"
+msgid "fnv:e9881b769cef9ec5"
+msgstr "这是我们的财宝，你这个不知天高地厚的小子，准备受死吧。"
+
+msgctxt "scenario.11.object.32.21.0.artifact.message"
+msgid "fnv:fea9549270f96f21"
+msgstr "这把战斧是失传已久的宝物。"
+
+msgctxt "scenario.11.object.4.72.0.artifact.message"
+msgid "fnv:82de72b996472b1f"
+msgstr "这把恶魔之棒是失传已久的宝物。"
+
+msgctxt "scenario.11.object.49.15.0.artifact.message"
+msgid "fnv:7f2c04481e2a6521"
+msgstr "看来矮人的宝物被别人抢走了，你想为矮人们复仇吗？"
+
+msgctxt "scenario.11.object.37.101.0.artifact.message"
+msgid "fnv:0ed9f7dba9b80f25"
+msgstr "这么好的宝物竟然被随便丢在地上。"
+
+msgctxt "scenario.11.object.45.88.0.artifact.message"
+msgid "fnv:047e698e86fa5159"
+msgstr "这个袋子里竟然有无数的黄金，太妙了！据说附近还有一些类似的宝物。"
+
+msgctxt "scenario.11.object.14.93.0.artifact.message"
+msgid "fnv:5973ed4a4a5140f1"
+msgstr "这是一双做工精美的鞋子，也许它的主人因为跑得太快而把它掉在这儿了。你决定把这双鞋子带上。"
+
+msgctxt "scenario.11.object.54.29.0.artifact.message"
+msgid "fnv:ad44e373d30d81b9"
+msgstr "这是火元素族的宝物，要得到它得付出点代价。"
+
+msgctxt "scenario.11.object.106.56.0.artifact.message"
+msgid "fnv:c991062d71168671"
+msgstr "土灵球本应埋在大地深处，但现在却露出了地面。你知道一定会有些生物的守护它。"
+
+msgctxt "scenario.11.object.51.44.0.artifact.message"
+msgid "fnv:6af13f9e6d9adb66"
+msgstr "你发现了气灵球，不过要得到它就得付出些代价。"
+
+msgctxt "scenario.11.object.14.72.0.artifact.message"
+msgid "fnv:10d2085ea3d6e930"
+msgstr "一个年轻人匆匆走过，掉下了一只魔力项圈，你把它拾了起来。"
+
+msgctxt "scenario.11.object.72.107.0.artifact.message"
+msgid "fnv:c85007fe9a6d00e9"
+msgstr "这是水灵球，不过要得到它就得付出些代价。"
+
+msgctxt "scenario.11.town.58.28.0.name"
+msgid "fnv:ebb3393ff40344b4"
+msgstr "克尔纳"
+
+msgctxt "scenario.11.object.89.8.0.event.message"
+msgid "fnv:0f1f997797eefc7b"
+msgstr "你经过一片池塘的时候被一群水元素挡住了去路，看来只能大战一场了。"
+
+msgctxt "scenario.11.object.89.46.0.event.message"
+msgid "fnv:ed9a3365a3c971e6"
+msgstr "你的军队遭到了土元素的袭击。"
+
+msgctxt "scenario.11.object.105.87.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "你的军队遭到了火元素的袭击。"
+
+msgctxt "scenario.11.object.85.80.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "你的军队遭到了火元素的袭击。"
+
+msgctxt "scenario.11.object.88.77.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "你的军队遭到了火元素的袭击。"
+
+msgctxt "scenario.11.object.99.83.0.event.message"
+msgid "fnv:6fbb798826f58e46"
+msgstr "你实在是不想再看到火元素了。"
+
+msgctxt "scenario.11.object.91.78.0.event.message"
+msgid "fnv:6fbb798826f58e46"
+msgstr "你实在是不想再看到火元素了。"
+
+msgctxt "scenario.11.object.103.76.0.event.message"
+msgid "fnv:cc3909222b54cf5d"
+msgstr "你的军队遭到了火元素的袭击。"
+
+msgctxt "scenario.11.object.62.99.0.event.message"
+msgid "fnv:bd5fb980b2ea4f6e"
+msgstr "听说附近有许多气元素。"
+
+msgctxt "scenario.11.object.43.91.0.event.message"
+msgid "fnv:4502e856e02ce6a9"
+msgstr "你的军队遭到了气元素的袭击。"
+
+msgctxt "scenario.11.object.44.5.0.event.message"
+msgid "fnv:af97b46b4d7b62d1"
+msgstr "你发现了一个美丽的山谷，这儿到处是鲜花和溪流。不幸的是这儿也有寄生虫，士兵的战斗力受到了很大影响。"
+
+msgctxt "scenario.11.event.1.message"
+msgid "fnv:66ed8dcd9a66d9d3"
+msgstr "我们把部队分成两部分，准备从两边包围亡灵族的军队。虽然亡灵族在附近地区有个要塞，但我们必须尽快将它们赶出这片土地。我们在这儿可以招募各种部队，而且天使联盟可以保证士兵混杂时士气不受影响。"
+
+msgctxt "scenario.11.event.2.message"
+msgid "fnv:e164a77cc88e6cc5"
+msgstr "据说魔法师们研究出了“丰收之角”的制作方法，它可以通过水银瓶、硫磺指环、水晶披风和宝石戒指融合而制成。这四件宝物就在附近地区，而且听说附近还有些黄金袋，山德鲁的手下肯定不会放过这些宝物的。"
+
+msgctxt "scenario.11.event.3.message"
+msgid "fnv:fb7e5b74248ae25c"
+msgstr "真是个坏消息。昨天晚上盗贼潜入你的城堡偷走了许多金子。"
+
+msgctxt "scenario.11.event.4.message"
+msgid "fnv:11bd64ad17f1af67"
+msgstr "一个奄奄一息的人冲进了珍尼的营帐，珍尼立即用治疗术为他治好了伤，他对珍尼说出了自己的故事：他在远方看到过一个水晶球，它以黄金为底座，由一些像浮云一样的奇形怪状的生物守护着。此后他就被亡灵怪物袭击了，不知道宝物是否还在那儿。"
+
+msgctxt "scenario.11.event.5.message"
+msgid "fnv:4a5808fcd1d07258"
+msgstr "丛林勇士的侦察兵带回了最新的消息：山德鲁召集了大批军队准备和你们决一死战。此外，还有个侦察兵听说在很远的地方有片遍布岩石的贫瘠土地，那儿有个带有泥土颜色的水晶球。山德鲁的军队正在寻找这个水晶球，不知道他是否已经得逞。"
+
+msgctxt "scenario.11.event.6.message"
+msgid "fnv:900ab618202f0c64"
+msgstr "肯洛-哈格的军队受到了跳蚤和虱子的侵袭，别以为这是个小问题，这些小东西绝对会影响士兵的战斗力。看来要除掉这些东西得花费许多时间和金钱。"
+
+msgctxt "scenario.11.event.7.message"
+msgid "fnv:37b72edd1dcf9384"
+msgstr "你的军队受到了盗贼的袭击，许多武器装备都受到了损坏。现在需要一大笔黄金和矿石来修复。"
+
+msgctxt "scenario.11.event.8.message"
+msgid "fnv:b4f4da0aa07e996f"
+msgstr "你们最近实在非常倒霉，所以找了一位智者来预测将来的命运。他告诉你们以后的日子里你们不会这么倒霉了，大家总算都松了口气。"
+
+msgctxt "scenario.11.event.9.message"
+msgid "fnv:d1a76e7c5eea51a0"
+msgstr "据说克尔纳城附近发生了件怪事：地面好像着火了，但没有东西在燃烧。有人看到那儿有个水晶球，有人看到那儿有火元素，总之众说纷纭。"
+
+msgctxt "scenario.11.event.10.message"
+msgid "fnv:ccad314698ee7391"
+msgstr "约克手下的一个比蒙带来了重要的情报：“我和许多亡灵怪物大战了一场，回来的时候在东南面的亡灵族领地里看到了一个水晶球。”约克非常高兴，立刻嘉奖了它。"
+
+msgctxt "scenario.11.event.11.message"
+msgid "fnv:8576162b9d6bcc4c"
+msgstr "今天格鲁收到了上级下达的指令，它这样写道：“很抱歉要告诉你一个不幸的消息，丛林勇士的首领德拉波将军被亡灵族的军队杀害了，罪魁祸首就是山德鲁。我们命令你尽快返回埃拉西亚，接受正规的训练，然后顶替德拉波的位置，指挥整个丛林勇士部队。”格鲁是德拉波最忠心的部下，他看完信后悲愤不已。"
+
+msgctxt "scenario.11.event.12.message"
+msgid "fnv:c483afcf458ad719"
+msgstr "你又收到了个坏消息，你的城堡里出现了白蚁！修复工作需要花费大量的木材和黄金。此外，除虫的专家向你索取一些宝石作为工作的报酬。"
+
+msgctxt "scenario.12.map.name"
+msgid "fnv:f8046b1996b89bfa"
+msgstr "除魔圣战"
+
+msgctxt "scenario.12.map.description"
+msgid "fnv:a53a4bcf564ffcf4"
+msgstr "消灭山德鲁和他所有的手下。如果你的任意一名主力英雄被打败，或者没有在四个月内消灭山德鲁，任务就将失败。"
+
+msgctxt "scenario.12.player.1.hero.70.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr "菲尼斯 "
+
+msgctxt "scenario.12.object.67.33.0.hero.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr "菲尼斯 "
+
+msgctxt "scenario.12.object.49.29.0.seer.proposal"
+msgid "fnv:ca6421d0f0c04206"
+msgstr "我们需要一些士兵加强这儿的防御，如果你能给我们50个大耳怪王，我们就给你水神靴，它是打败山德鲁的关键宝物。"
+
+msgctxt "scenario.12.object.49.29.0.seer.progress"
+msgid "fnv:fc163a8efd018d51"
+msgstr "想要水神靴？给我们50个大耳怪王。"
+
+msgctxt "scenario.12.object.49.29.0.seer.completion"
+msgid "fnv:f6646d134f678914"
+msgstr "太好啦！把50个大耳怪王给我们吧，我们会把水神靴给你。你只要把水神靴送给防御堡垒里的士兵，他们就会放你过去，这样你才能打败山德鲁。"
+
+msgctxt "scenario.12.object.6.2.0.artifact.message"
+msgid "fnv:8df1b2ffb89ccbb1"
+msgstr "火系魔法书就在眼前，不过你得证明自己的实力才能得到它。"
+
+msgctxt "scenario.12.object.65.21.0.artifact.message"
+msgid "fnv:7a1b5e83c957e0de"
+msgstr "水系魔法书就在眼前，不过你得证明自己的实力才能得到它。"
+
+msgctxt "scenario.12.object.47.42.0.monster.message"
+msgid "fnv:c631a866050c0805"
+msgstr "这些金人几个世纪以来一直守护着魔法书，你有信心打败200个金人吗？"
+
+msgctxt "scenario.12.object.59.50.0.seer.proposal"
+msgid "fnv:605be3520eb87108"
+msgstr "我们的朋友是一群巨龙，但是它们被一个亡灵巫师变成了亡灵。只要你能让它们的灵魂安息，我就会把神圣血瓶送给你。"
+
+msgctxt "scenario.12.object.59.50.0.seer.progress"
+msgid "fnv:f2f28b50f6553675"
+msgstr "巨龙的灵魂还没有安息，我不能把神圣血瓶送给你。"
+
+msgctxt "scenario.12.object.59.50.0.seer.completion"
+msgid "fnv:724635974667b5ba"
+msgstr "你终于成功了，现在我要把神圣血瓶送给你。我听说附近有些人正在寻找神圣血瓶，也许你可以去和他们做个交易。"
+
+msgctxt "scenario.12.object.65.7.0.guard.proposal"
+msgid "fnv:22926538f0a061d1"
+msgstr "我们需要水神靴才能离开这里，你能帮助我们吗？"
+
+msgctxt "scenario.12.object.65.7.0.guard.progress"
+msgid "fnv:3ed8ace5c60cf509"
+msgstr "没有水神靴，我们就走不了。"
+
+msgctxt "scenario.12.object.65.7.0.guard.completion"
+msgid "fnv:50e238940e5ae337"
+msgstr "把水神靴给我们，只有这样你才能通过。"
+
+msgctxt "scenario.12.object.13.50.1.seer.proposal"
+msgid "fnv:9e54adbf49615f17"
+msgstr "我的母亲生命垂危，如果你为我找到神圣血瓶，我就能治好她的病。作为交换，我可以给你一把幻影神弓。"
+
+msgctxt "scenario.12.object.13.50.1.seer.progress"
+msgid "fnv:24ccaa7c9a88b6d5"
+msgstr "如果你要幻影神弓，就用神圣血瓶来交换。"
+
+msgctxt "scenario.12.object.13.50.1.seer.completion"
+msgid "fnv:cf7d6c9eb664681b"
+msgstr "你想用神圣血瓶来交换幻影神弓吗？"
+
+msgctxt "scenario.12.object.14.51.1.monster.message"
+msgid "fnv:7f7a7ec5199b1e36"
+msgstr "我们不让任何人通过。"
+
+msgctxt "scenario.12.object.21.23.1.seer.proposal"
+msgid "fnv:b1ca57c0752c0770"
+msgstr "我对神圣血瓶很有兴趣，你能帮助我找到神圣血瓶吗？作为交换，我可以给你一件神器“魔力源泉”。"
+
+msgctxt "scenario.12.object.21.23.1.seer.completion"
+msgid "fnv:ef3840a8db1ef2a6"
+msgstr "太好了，你想用神圣血瓶和我交换魔力源泉吗？"
+
+msgctxt "scenario.12.object.20.25.1.monster.message"
+msgid "fnv:e4d4c1651c5f73e6"
+msgstr "“这是我们的领地，你死定了。”"
+
+msgctxt "scenario.12.object.51.58.1.seer.proposal"
+msgid "fnv:b926ecf7371600e3"
+msgstr "我对神圣血瓶很有兴趣，你能帮助我找到这件神器吗？作为交换，我可以给你一件神器“法师之戒”。"
+
+msgctxt "scenario.12.object.51.58.1.seer.completion"
+msgid "fnv:681d78f1c1240212"
+msgstr "太好了，你想用神圣血瓶和我交换法师之戒吗？"
+
+msgctxt "scenario.12.object.52.58.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.object.49.25.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.object.53.22.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.object.46.31.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.object.42.30.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.object.44.23.1.monster.message"
+msgid "fnv:40f1bdb6bb5d920f"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.object.56.61.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.object.52.62.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.object.54.57.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "我们是这儿的守护者，你休想过我们这一关。"
+
+msgctxt "scenario.12.event.1.message"
+msgid "fnv:d487cf1bc7d53ba7"
+msgstr "我们已经深入亡灵族的领地了，这里荒无人烟，只有稀稀拉拉的几棵树。我们每人都选择了一个城市作为基地。听说山德鲁的老巢就在沙漠的另一边，他的实力非常可怕。"
+
+msgctxt "scenario.12.event.2.message"
+msgid "fnv:08ed553e752e4c1d"
+msgstr "虽然我们拥有四个城市，但现在没有足够的金钱和资源来建设，而对方在资源方面占尽优势。我们一边派出探子侦察资源分布情况，一边向埃拉西亚请求增援，不过我看希望不大。"
+
+msgctxt "scenario.12.event.3.message"
+msgid "fnv:98ae4ffe816c732b"
+msgstr "据说地下埋藏着无尽的财宝，你可以通过一些传送门找到那些财宝。"
+
+msgctxt "scenario.12.event.4.message"
+msgid "fnv:e9eae9d153d5667c"
+msgstr "当初格鲁为费拉里领主找到的神器“神圣血瓶”应该就在附近地区，如果能得到它，我们就如虎添翼了。"
+
+msgctxt "scenario.12.event.5.message"
+msgid "fnv:2800cabdf66c4449"
+msgstr "一位智者路过肯洛-哈格的营地，向他索取了一些食物，作为回报，他告诉肯洛-哈格鬼龙是找到神圣血瓶的关键。"
+
+msgctxt "scenario.12.event.6.message"
+msgid "fnv:5e43a485bfbb8a9e"
+msgstr "据说地下隧道里有人正在寻找神圣血瓶，你应该去他们那儿看看。"
+
+msgctxt "scenario.12.event.7.message"
+msgid "fnv:852b7fce671625aa"
+msgstr "今天早上，你的营地遭到了盗贼的偷袭，等你赶到时已经太晚了，盗贼偷走了许多金钱和资源。"
+
+msgctxt "scenario.12.event.8.message"
+msgid "fnv:fbd64ceb844da01c"
+msgstr "沙漠上出现了奇异的景象，到处都是烟雾和火光，据说亡灵族收买了元素族，使得自己的魔法更加强大。你们一致认为只有珍尼才能对抗敌人的魔法。"
+
+msgctxt "scenario.12.event.9.message"
+msgid "fnv:59cf59b343f4f39c"
+msgstr "一位智者找到了格鲁，她告诉格鲁在沙漠的北面有一本火系魔法书，里面记载了所有的火系魔法。格鲁欣然给了她500金币作为报酬。"
+
+msgctxt "scenario.12.event.10.message"
+msgid "fnv:a66b6d3c50998ba0"
+msgstr "一位年老的智者找到了肯洛-哈格，他声称知道水系魔法书的下落。肯洛-哈格付了他500金币，他于是告诉肯洛-哈格水系魔法书就在山德鲁城堡的南面。"
+
+msgctxt "scenario.12.event.11.message"
+msgid "fnv:7b3eabdf9ba5917f"
+msgstr "据说沙漠里到处都有游牧民，只要他们加入，就能大大加快军队在沙漠里的行军速度。"
+
+msgctxt "scenario.12.event.12.message"
+msgid "fnv:153afdd914df64c2"
+msgstr "根据情报，要打败山德鲁就必须经过一个防御堡垒，但是只要你找到水神靴，守卫就会让你通过。"
+
+msgctxt "scenario.12.event.13.message"
+msgid "fnv:054064a23e233768"
+msgstr "听说有个商人有水神靴，但你必须用50个大耳怪王去和他交换。"
+
+msgctxt "scenario.12.event.14.message"
+msgid "fnv:7d6b4eb12e0a5c70"
+msgstr "你原本以为只要躲在城堡里敌人就拿你没有办法了，想不到他们在水里下了毒，看来士兵的医疗费少不了。"
+
+msgctxt "scenario.12.event.15.message"
+msgid "fnv:0e03ad1d7d87df5a"
+msgstr "你只剩下1个星期去打败山德鲁了，他的援军很快就会到达，到那时候你就要被包围了。"
+
+msgctxt "scenario.12.event.16.message"
+msgid "fnv:3c3ced8d676eaace"
+msgstr "山德鲁2星期之后就会得到增援，你们的时间紧迫。"
+
+msgctxt "scenario.12.event.17.message"
+msgid "fnv:b0ac5d5befbda58b"
+msgstr "你只剩下3个星期去打败山德鲁了，请抓紧时间。"
+
+msgctxt "scenario.12.event.18.message"
+msgid "fnv:c6cea32cfb2b2d55"
+msgstr "自从你们宣布和山德鲁正式决战以来，已经过去了三个月。目前山德鲁的势力还是很强大，你们要抓紧时间啦。"

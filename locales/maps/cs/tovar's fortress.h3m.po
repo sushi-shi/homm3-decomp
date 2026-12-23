@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tovar's fortress.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:de736987186d6409"
+msgstr "Tovarova pevnost"
+
+msgctxt "map.description"
+msgid "fnv:2c88d3d091526dd0"
+msgstr "Tovar byl pirátem, Tovar byl lupičem a teď je Tovar nebožtíkem. Začaly se šířit pověsti, že neblaze proslulý Tovar zemřel a jeho bohatství se nachází v jeho pevnosti. Místní vládci ho chtějí získat. Ale kdo ho získá jako první?"
+
+#. same: the release has the same text
+msgctxt "player.5.start.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.5.hero.7.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr ""
+
+msgctxt "object.48.46.0.event.message"
+msgid "fnv:2b7780ddd6955927"
+msgstr "Zdá se, že Tovar neukryl část svého pokladu příliš dobře!"
+
+msgctxt "object.49.37.0.event.message"
+msgid "fnv:c07176d1323b390b"
+msgstr "Zaútočili na tebe Tovaroví poskoci!"
+
+msgctxt "object.45.32.0.event.message"
+msgid "fnv:2b7780ddd6955927"
+msgstr "Zdá se, že Tovar neukryl část svého pokladu příliš dobře!"
+
+#. same: the release has the same text
+msgctxt "object.48.39.0.hero.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr ""
+
+msgctxt "object.48.39.0.hero.biography"
+msgid "fnv:e99a44c0dc28e4bb"
+msgstr "Pirát Tovar, postrach devíti moří. Jeho oblíbené rčení: \"Vaše peníze nebo vaše ruce a nohy. Nedávám si pozor a beru jedno z těch dvou.\" Není potřeba připomínat, že Tovar se proslavil jako nejbohatší pirát v této části světa."
+
+msgctxt "object.63.39.0.event.message"
+msgid "fnv:f640c21e7da122aa"
+msgstr "Přichází k tobě opilý pirát a říká: \"To je dobré znamení, že sem přicházíš. Znamená to, že Tovar je mrtev. Má služba končí.\" Poté pirát padl mrtvý na zem. Rozhlédl ses, zda se nikdo nedívá, a začínáš prohledávat jeho tělo."
+
+msgctxt "town.65.38.0.name"
+msgid "fnv:299d084f225e67f4"
+msgstr "Pevnost Tovara"
+
+msgctxt "town.26.15.1.event.1.message"
+msgid "fnv:5d62c27b40e5485b"
+msgstr "Bonus pro počítač"
+
+msgctxt "event.1.message"
+msgid "fnv:252858adc9355a88"
+msgstr "Všichni se mezi sebou rvou, kdo bude tím šťastlivcem, který jako první získá Tovarův poklad (ukrytý v jeho hradě). Byls varován, že dva vládci z podzemí (dřívější Tovaroví spojenci) se utkali v boji. Tak pečlivě je oblast hlídaná."
+
+msgctxt "event.2.message"
+msgid "fnv:217b8f3b3f7ddee6"
+msgstr "Investoři ti poslali nějaké zlato v naději, že jim pak dáš podíl z Tovarova bohatství."
+
+msgctxt "event.3.message"
+msgid "fnv:f15dd358bdaf9e1a"
+msgstr "Zvědové ti ohlašují, že vládci podzemí se zabarikádovali ve svých jeskyních tak, že se k nim nedostane žádná armáda. Bez použití kouzel nebudeš schopen zabrat jejich hrady (oni samozřejmě svými barikádami dokážou projít). Zvědové ti ještě ohlásili, že Tovar ve skutečnosti nezemřel, pouze se někde ukrývá."
+
+msgctxt "event.4.message"
+msgid "fnv:1bb446fe44e26d71"
+msgstr "Vládci podzemí dostávají bonus, protože jejich úkol je náročný."
+
+msgctxt "event.5.message"
+msgid "fnv:6c9b8a7d21324ea3"
+msgstr "Na základě předchozí zprávy ti tví rádcové radí, abys zapomněl na dobývání hradů vládců podzemí (nebo ostatních vládců) a zkusil dobýt rovnou Tovarovou pevnost, kde na tebe čekají Tovarovy poklady a vítězství."

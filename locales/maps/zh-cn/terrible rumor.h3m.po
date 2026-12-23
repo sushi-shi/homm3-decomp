@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: terrible rumor.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:867817e0d649b7d2"
+msgstr "谣言惑众"
+
+msgctxt "map.description"
+msgid "fnv:5ef053e81323ccd9"
+msgstr "有谣言说在施尔顿两个被称为王国守护神的领主竟然与地下城的邪恶势力结盟，妄图颠覆整个王国。如果谣言属实的话，你不但要消灭这两个背信弃义的无耻叛徒，还必须远征地下城，把里面的邪恶势力一网打尽。"
+
+msgctxt "event.1.message"
+msgid "fnv:caa6a9c3f8e7e57c"
+msgstr ""
+"你是米尔尼三世最器重的英雄。在经过周密的调查后，国王决定派你去施尔顿揭露那两个叛徒的阴谋。  施尔顿是王国中最危险的一个地方。那里是抵挡地下城邪恶势力进攻的前沿阵地。通往地下城的冥界之门就在那里，这是连接两个世界的唯一桥粱。\n"
+"\n"
+"国王听到有传言说这里的两个领主已经与地下城的邪恶势力结盟，正在策划阴谋妄图推翻整个王国。 你此行的目的就是查证是否确有其事。 如果谣言属实的话，你不但要消灭这两个背信弃义的无耻叛徒，还必须远征地下城，把里面的邪恶势力一网打尽。"

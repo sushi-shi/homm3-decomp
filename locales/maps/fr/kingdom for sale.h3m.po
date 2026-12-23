@@ -1,0 +1,208 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: kingdom for sale.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:50705ca2b38cf5d4"
+msgstr "Royaume à Vendre"
+
+msgctxt "map.description"
+msgid "fnv:877d0f238201bff8"
+msgstr "Le royaume de l'île de Lumière propose des terres aux seigneurs voisins... à un prix. Saurez-vous faire mieux que vos concurrents?"
+
+msgctxt "rumour.1"
+msgid "fnv:b641e7b572c431f8"
+msgstr "Les propriétés les plus chères sont celles qui disposent des meilleures garnisons."
+
+#. same: the release has the same text
+msgctxt "town.58.90.0.name"
+msgid "fnv:945ebb9703b3aafc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.74.40.0.name"
+msgid "fnv:f5ee922bbfb73169"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.72.68.0.name"
+msgid "fnv:822668c314fa2a4b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.49.37.0.name"
+msgid "fnv:4dbd64a642d8c7eb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.37.69.0.name"
+msgid "fnv:3cd8a15f14f24d01"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.41.81.0.name"
+msgid "fnv:7e319aa995c5e343"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.54.77.0.name"
+msgid "fnv:b4f5dd94c08f090d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.11.96.0.name"
+msgid "fnv:7175539dc63179da"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.34.94.0.name"
+msgid "fnv:81bc21d7dc1cc9be"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.101.97.0.name"
+msgid "fnv:5c18de3661ea3b03"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.76.101.0.name"
+msgid "fnv:e517105c95623f3f"
+msgstr ""
+
+msgctxt "object.47.38.0.guard.proposal"
+msgid "fnv:0cec3f389ae9e860"
+msgstr "4000 PO pour acheter Camden"
+
+msgctxt "object.35.70.0.guard.proposal"
+msgid "fnv:c5c5f5f784515401"
+msgstr "6000 PO pour acheter Craigmoor."
+
+msgctxt "object.39.82.0.guard.proposal"
+msgid "fnv:579a166c88d8970e"
+msgstr "6000 PO pour acheter West Herpsen."
+
+msgctxt "object.72.41.0.guard.proposal"
+msgid "fnv:3e4f357c00018069"
+msgstr "5000 PO pour acheter Craigon Hack."
+
+msgctxt "object.52.78.0.guard.proposal"
+msgid "fnv:db46252032a1cf0c"
+msgstr "6000 PO pour acheter East Herpsen."
+
+msgctxt "object.56.91.0.guard.proposal"
+msgid "fnv:a3faab7d1030314c"
+msgstr "6000 PO pour acheter Sandstrong."
+
+msgctxt "object.54.23.0.guard.proposal"
+msgid "fnv:3b98c8a20cfffc6a"
+msgstr "5000 PO pour acheter Vulcanam."
+
+#. same: the release has the same text
+msgctxt "town.53.51.0.name"
+msgid "fnv:93bbaed1f0dd473f"
+msgstr ""
+
+msgctxt "object.51.52.0.guard.proposal"
+msgid "fnv:4e13f248d1e414a9"
+msgstr "10000 PO pour acheter Newvorde."
+
+msgctxt "object.9.97.0.guard.proposal"
+msgid "fnv:40282c415995d80a"
+msgstr "10000 PO pour acheter Forgen."
+
+msgctxt "object.32.95.0.guard.proposal"
+msgid "fnv:7f4d676b7e3e6325"
+msgstr "10000 PO pour acheter Southbender."
+
+#. same: the release has the same text
+msgctxt "town.98.5.0.name"
+msgid "fnv:1d4fd016e2c8e244"
+msgstr ""
+
+msgctxt "object.96.6.0.guard.proposal"
+msgid "fnv:674b82d027d4daf5"
+msgstr "8000 PO pour acheter Redworth."
+
+msgctxt "object.48.39.0.sign.text"
+msgid "fnv:293287ddcbd39f1b"
+msgstr "Bienvenue à Camden."
+
+msgctxt "object.55.24.0.sign.text"
+msgid "fnv:1415c883b02011f2"
+msgstr "Bienvenue à Vulcanam."
+
+#. same: the release has the same text
+msgctxt "town.56.22.0.name"
+msgid "fnv:e66651cf2a039264"
+msgstr ""
+
+msgctxt "object.95.7.0.sign.text"
+msgid "fnv:157a6eda4836fc96"
+msgstr "Bienvenue à Redworth."
+
+msgctxt "object.57.92.0.sign.text"
+msgid "fnv:0bee9372e1fff225"
+msgstr "Bienvenue à Sandstrong."
+
+msgctxt "object.53.79.0.sign.text"
+msgid "fnv:f993d1218a56e3bb"
+msgstr "Bienvenue à East Herpsen."
+
+msgctxt "object.40.83.0.sign.text"
+msgid "fnv:30c82301f48fec7f"
+msgstr "Bienvenue à West Herpsen."
+
+msgctxt "object.36.71.0.sign.text"
+msgid "fnv:3bf0b7dc5e59864e"
+msgstr "Bienvenue à Craigmoor."
+
+msgctxt "object.33.96.0.sign.text"
+msgid "fnv:c10a8988ac836376"
+msgstr "Bienvenue à Southbender."
+
+msgctxt "object.10.98.0.sign.text"
+msgid "fnv:7f0d66e8a0f4d910"
+msgstr "Bienvenue à Forgen."
+
+msgctxt "object.73.42.0.sign.text"
+msgid "fnv:62537d89835b6843"
+msgstr "Bienvenue à Craigan Hack."
+
+msgctxt "object.71.70.0.sign.text"
+msgid "fnv:f566cbc9b47b9b63"
+msgstr "Bienvenue à Indiovar."
+
+msgctxt "object.52.53.0.sign.text"
+msgid "fnv:abcd0269e18ebb67"
+msgstr "Bienvenue à Newvorde."
+
+msgctxt "object.99.98.0.guard.proposal"
+msgid "fnv:898743099fc28c02"
+msgstr "10000 PO pour acheter Roughstone."
+
+msgctxt "object.74.102.0.guard.proposal"
+msgid "fnv:039530aef9429c3e"
+msgstr "10000 PO pour acheter Sagepost."
+
+msgctxt "object.101.98.0.sign.text"
+msgid "fnv:7d2b1295ef5db4a1"
+msgstr "Bienvenue à Roughstone, profitez de votre séjour."
+
+msgctxt "object.76.102.0.sign.text"
+msgid "fnv:8435d27938940571"
+msgstr "Bienvenu à Sagepost, profitez de votre séjour."
+
+msgctxt "event.1.message"
+msgid "fnv:36610b486cb13ccd"
+msgstr "Un agent immobilier s'approche et vous parle d'opportunités à saisir sur l'île de la Lumière. Si vous êtes suffisamment courageux et riche, il va de soi. Il vous précise que cette offre a déjà été faite aux autre seigneurs de la région."
+
+msgctxt "event.2.message"
+msgid "fnv:04a597145b98e3f6"
+msgstr "La banque vous prête 1000 PO dans l'espoir d'en tirer quelques bénéfices."
+
+msgctxt "event.3.message"
+msgid "fnv:1abdd83565763a13"
+msgstr "La banque réclame 500 PO d'intérêts sur votre prêt."

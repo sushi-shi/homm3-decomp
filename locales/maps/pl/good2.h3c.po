@@ -1,0 +1,218 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good2.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:2fc99789cea15b70"
+msgstr "Oswobodzenie"
+
+msgctxt "campaign.description"
+msgid "fnv:7fcf2d63f7acf360"
+msgstr "Umocniliśmy nasze pozycje w Erathii, ale kraj jest niemal doszczętnie zrujnowany. Zaczniemy od oswobodzenia stolicy i nie zatrzymamy się, dopóki ostatni najeźdźca  nie opuści naszych granic."
+
+msgctxt "scenario.1.region"
+msgid "fnv:e1c5727d7b792941"
+msgstr "Pierwszym krokiem ku wolności Erathii będzie odbicie stolicy. Nie będzie to łatwe zadanie, tym bardziej, że władcy podziemi zablokowali przesmyk prowadzący do doliny Steadwick."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:bbf08626c6a345be"
+msgstr "Raporty wywiadu informują, że w Steadwick zabarykadowały się oddziały wroga. Wszystkie drogi do stolicy są zablokowane, a posiłki dla wroga docierają podziemnymi tunelami. Armie operujące dotąd na zachodzie spotkają się z nami na polu bitwy. To wszystko co mam do powiedzenia. Nie spoczniemy, dopóki stolica królestwa nie znajdzie się w naszych rękach."
+
+msgctxt "scenario.2.region"
+msgid "fnv:043c27220410855e"
+msgstr ""
+"Do pałacu królowej Katarzyny przyszedł list od Lucyfera Kreegana III, najwyższego dowódcy sił zbrojnych Eeofolu. Lucyfer twierdzi, że pojmał męża Katarzyny, Rolanda Ironfista z Enroth i wyda go dopiero po zapłaceniu okupu w wysokości miliona sztuk złota. \n"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:a378147272a2547a"
+msgstr "Nazywam się Dorell, jestem ambasadorem z AvLee. Przynoszę wiadomości od królowej Katarzyny. Po odbiciu stolicy, na dwór przybył posłaniec Kreegan. Twierdzi, że mają zakładnika, którym jest król Erathii,  Roland.  Chcą dostać milion sztuk złota okupu. Nie jesteśmy w stanie potwierdzić prawdziwości jego słów. Bez względu na to, czy posłaniec kłamie czy nie, królowa nie chce zapłacić okupu. Posłaniec zdradził nam, iż król ma być podobno trzymany w fortecy klanu Kreelah znajdującej się głęboko na ziemiach królestwa Eofol. Twoim zadaniem jest wykrycie domniemanego miejsca przetrzymywania króla i uwolnienie go. Z powodu wagi misji otrzymasz wsparcie z AvLee. Pamiętaj: możesz uratować króla lub wpaść w śmiertelną pułapkę."
+
+msgctxt "scenario.3.region"
+msgid "fnv:f4dd2c8654401a06"
+msgstr "Ambasador Brakady w imieniu swego władcy, Gavina Magnusa, zaoferował pomoc w uwolnieniu zachodniej Erathii z rąk tataliańskich i krewlodzkich maruderów. Czas przypomnieć sąsiadom, którędy przebiega granica."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:84172233cbacd79b"
+msgstr "Jestem Winstan Langer, ambasador z Brakady rządzonej przez Wielkiego Wezyra Gavina Magnusa. Siły z Tatalii i Krewlodu ścierają się nieustannie w bitwach na ziemiach zachodniej Erathii. Chociaż konflikt trwa od kilku miesięcy, wciąż trwają walki. Choć mój władca jest zmartwiony wybuchem kolejnej wojny, przysyła ci posiłki, aby wesprzeć cię w potrzebie. Tej bitwy nie rozstrzygnie talent stratega, ale ilość gotowych na śmierć rycerzy. Powodzenia."
+
+msgctxt "scenario.4.region"
+msgid "fnv:f203c3ba56479fa8"
+msgstr "Wiemy już, że Erathia znajduje się pod kontrolą Nighonu i Eeofolu. Dosłownie podkopali się pod Nigońska Cieśniną i włamali do tuneli krasnoludów przy wybrzeżu Erathii. teraz musimy zmusić ich, by znów zeszli do tuneli - tym razem używając ich jako jedynej drogi ucieczki. Musimy na zawsze oczyścić z nich nasze ziemie!"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:ae03a51b46e37604"
+msgstr "Wiemy już, jak i dlaczego Erathia padła pod nawałem wojsk z Nighonu i Eeofolu. Używając sieci podziemnych tuneli wykopanych przez ich armie, najeźdźcy uderzyli równocześnie w wielu miejscach przeważającymi siłami. Odkryliśmy główną arterię, która transportuje wojska wroga z Nighonu do Erathii. Znajduje się ona pod oceanem, łącząc podziemia królestwa Nighonu z głównym kontynentem Erathii. Brakada i AvLee przysłały nam posiłki, aby wspomóc nas w trudnej walce. Naszym głównym celem jest zepchnięcie armii kreegańskich i nighońskich do tuneli, a następnie podążenie za nimi aż do wybrzeży królestwa Nighonu."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:dcf1d2099be5e305"
+msgstr "Bitwa o Steadwick"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:cf166b53ef5f3980"
+msgstr "Aby wygrać, musisz zdobyć Steadwick. Poszukaj jasnowidza - wypełnienie jego misji pozwoli ci przenieść nagrodę do następnego scenariusza."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:8e9bc96906773ad7"
+msgstr "Przypuszczalnie Władcy Podziemi poprzez podziemne tunele dostarczają zaopatrzenie do Steadwick."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:1c110dc4bc7cd1ff"
+msgstr "Władcy Podziemi kontrolują dwie bramy do podziemnych krain na zewnątrz Doliny Steadwick."
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:6a455b781db3c27b"
+msgstr "Generał Morgan Kendal trzymany jest jako jeniec w więzieniu na północnym zachodzie."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.3.5.0.prison.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr ""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:bd8f4c0fee6cff6a"
+msgstr "Wczesne raporty szpiegów wskazują na to, że wojska z Nighonu i Eeofolu umocniły swoje pozycje w Dolinie Steadwick. Jako że wszystkie przejścia na lądzie są zablokowane, posiłki muszą być dostarczane poprzez podziemne tunele. "
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:b594efcc982806d4"
+msgstr "Aby wejść do doliny, będziesz również musiał odnaleźć przejście, którego używają wrogowie lub znależć drogę wśród gór. Czas na dobre wiadomości - mamy poparcie Brakady. Jeśli tylko uda nam się tam dotrzeć, otrzymamy także pomoc od AvLee. Nie ustąpimy, dopóki Steadwick nie zostanie wyzwolone. "
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:85176f8d040dffd4"
+msgstr "Ci, którzy przeżyli oblężenie Staedwick twierdzą, że po śmierci króla Gryphonhearta, rządy w Erathi przypadły Morganowi Kendalowi, generałowi sił erathiańskich."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:3d89a21278a60ce4"
+msgstr "Świadkowie twierdzą, że genarał Kendal został schwytany podczas walki. Krążą pogłoski, że jest przetrzymywany w więzieniu na pólnocnym zachodzie. Dobrym pomysłem byłoby uwolnienie tego błyskotliwego przywódcy."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:8f3580515170c774"
+msgstr "Rozprawa z diabłem"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:0d2dd79002799803"
+msgstr "Aby wygrać, musisz przejąć miasto Kleesive. Niektóre  posterunki graniczne można pokonać jedynie pod warunkiem, że bohater posiada artefakt zdobyty w poprzednim scenariuszu."
+
+msgctxt "scenario.2.player.3.hero.58.name"
+msgid "fnv:4ef8398e15db1af2"
+msgstr "Przywódca kl"
+
+msgctxt "scenario.2.object.67.41.0.hero.name"
+msgid "fnv:4ef8398e15db1af2"
+msgstr "Przywódca kl"
+
+msgctxt "scenario.2.object.14.24.0.event.message"
+msgid "fnv:18cc7b0c8bc16ae0"
+msgstr "Jeden z twoich żołnierzy nagle krzyczy: \"Zasadzka!\". Masz dokładnie tyle czasu, ile potrzeba na wyjęcie broni."
+
+msgctxt "scenario.2.object.17.29.0.event.message"
+msgid "fnv:18cc7b0c8bc16ae0"
+msgstr "Jeden z twoich żołnierzy nagle krzyczy: \"Zasadzka!\". Masz dokładnie tyle czasu, ile potrzeba na wyjęcie broni."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.68.40.0.name"
+msgid "fnv:1a9fdaaafa2179d5"
+msgstr ""
+
+msgctxt "scenario.2.object.3.32.0.sign.text"
+msgid "fnv:3144e6a6198ca535"
+msgstr "Karczma Torga"
+
+msgctxt "scenario.2.object.8.21.0.sign.text"
+msgid "fnv:486bb21e6ca7f548"
+msgstr "Wieś Amnestia"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:49cb27dd51897cc4"
+msgstr "Z listu od przywódcy Eefolu wynika wyraźnie, że Król Roland Ironfist jest jeńcem diabłów i tylko okup w wyskości miliona złotych monet może utrzymać go przy życiu."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:10190dcb327ce443"
+msgstr "Żądania zawarte w liście w żaden sposób nie mogą być potwierdzone, ale przesłuchiwany posłaniec ujawnił, iż klan Kreelah przetrzymuje Rolanda na terytorium Eeofolu. Niezależnie od tego czy to prawda czy nie, Królowa nie ma zamiaru się poddać."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:b704b75cc1febd4c"
+msgstr "Główna forteca klanu Kreelah, Kleesive, jest położona blisko granicy z Erathią. Zdobądź ja i uwolnij Króla, jeżeli rzeczywiście jest tam więziony. Ponieważ nie wydaje nam się, aby Klan trzymał więźnia tak blisko granicy, prawdopodobnie jest to próba wciągnięcia naszych oddziałów w pułapkę."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:c16999583cf10c93"
+msgstr "Siły z AvLee właśnie przybyły, aby pomóc nam w wypełnieniu zadania. Powodzenia i niech chronią cię Niebiosa."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:9f851e5ddb8503aa"
+msgstr "Neutralna działalność"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:ee6b6f2036bde6ed"
+msgstr "Aby wygrać, musisz zająć wszystkie miasta i zamki wroga, oraz pokonać wszystkich wrogich bohaterów. Niektóre posterunki graniczne można pokonać jedynie pod warunkiem, że bohater posiada artefakt zdobyty w poprzednim scenariuszu."
+
+msgctxt "scenario.3.object.11.55.0.monster.message"
+msgid "fnv:8788feebf9b842bc"
+msgstr "Żywiołaki wody nie wydają się być chętne do pożyczenia swojej łodzi."
+
+msgctxt "scenario.3.object.27.69.0.monster.message"
+msgid "fnv:8788feebf9b842bc"
+msgstr "Żywiołaki wody nie wydają się być chętne do pożyczenia swojej łodzi."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:2fa5163091772ac1"
+msgstr "Zwiadowca donosi, że wzdłuż granicy znajduje się wiele obozów uchodźców, zapełnionych stworzeniami które zmuszone zostały do opuszczenia swoich domów z powodu nieustajacych walk w tym rejonie."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:617c626b3f938a4d"
+msgstr "Od miesięcy Tatalia i Krewlod walczyły z Erathią oraz między sobą, tocząc wiele granicznych potyczek. Czarodzieje z Brakady byliby zadowoleni, gdyby mogli zostać z dala od wszelkich konfliktów, ale po tym wszystkim co się wydarzyło, zdecydowali się udzielić nam pomocy."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:05b7e5337dbc1b1c"
+msgstr "Czarodzieje ustanowili posterunek na wspólnej granicy Erathii, Tatalii i Krewlodu. Nasze siły zostały wysłane w tamten rejon, aby do nich dołączyć. Powinniśmy być w stanie nie tylko powstrzymać walki, ale również ponownie ustanowić erathiańską granicę. "
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:98e361c3b327838a"
+msgstr "Uderz szybko i wyeliminuj cały opór w okolicy. Musimy nauczyć naszych sąsiadów, że próba wykorzystania osłabienia Erathii była bardzo nierozsądna."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:c744f4d39bf03017"
+msgstr "Tunele i troglodyci"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "Aby wygrać, musisz zająć wszystkie miasta i zamki wroga, oraz pokonać wszystkich wrogich bohaterów. Niektóre posterunki graniczne można pokonać jedynie pod warunkiem, że bohater posiada artefakt zdobyty w poprzednim scenariuszu."
+
+msgctxt "scenario.4.object.53.39.0.sign.text"
+msgid "fnv:eb7e9ae090e7f6f9"
+msgstr "Wyspa Cyklopów"
+
+msgctxt "scenario.4.object.0.25.0.artifact.message"
+msgid "fnv:acc3db452e8f00d2"
+msgstr "Oto leży przed tobą Tarcza Strażnika Niebios. Czy uznajesz, że masz do niej prawa?"
+
+msgctxt "scenario.4.object.1.14.0.artifact.message"
+msgid "fnv:62aef130b5930ee8"
+msgstr "Oto leży przed tobą Hełm Gromu. Czy uznajesz, że masz do niego prawa?"
+
+msgctxt "scenario.4.object.20.96.1.sign.text"
+msgid "fnv:5472b07038b8c457"
+msgstr "Biblioteka Przeklętych"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:d2a0b93fab914ee7"
+msgstr "Władcy Podziemi są bardzo wyrachowani. Podczas, gdy diabły z Eofolu atakują granice Erathii, siły Nighonu podkopują się w okolicach Steadwick. Nasze ziemie atakowane są równocześnie w wielu miejscach."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:c330e29770e66b20"
+msgstr "Siły wojskowe Erathii powinny zatrzymać inwazję na wschodnią część królestwa. Niestety masz na karku Władców Podziemi. Twoim zadaniem jest odparcie ich wojsk w okolice cieśniny Nighonu i utrzymanie linii frontu na ICH ziemiach."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:50ee0c2f48609129"
+msgstr "W tym decydującym natarciu będą nam pomagały siły AvLee i Brakady. W tunelach nie mogą przetrwać żadne posterunki Nighonu i Eofolu. Musimy dać Władcom Podziemi lekcję, której nigdy nie zapomną. Powodzenia."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f15429f583f08d31"
+msgstr "Masz szansę wysłać drogą morską sporą armię do Nighonu, uważaj jednak na zdradzieckie cieśniny, najeżone ostrymi skałami."

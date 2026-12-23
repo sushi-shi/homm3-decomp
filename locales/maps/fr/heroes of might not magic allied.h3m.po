@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: heroes of might not magic allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:fbb8354fc56cf2b7"
+msgstr "Heroes of Might, not Magic (A)"
+
+msgctxt "map.description"
+msgid "fnv:66ad81367c112aff"
+msgstr "Un sorcier démoniaque a enfermé toute la magie de ces terres dans sa Fiole de Sang de Dragon. La seule manière de récupérer la magie est d'unir toutes les villes pour le combattre. Cependant, chaque ville pense qu'elle est la plus à même de régner sur ces terres."
+
+msgctxt "object.40.37.0.monster.message"
+msgid "fnv:8e348c1a93d2c0ee"
+msgstr "\"Si vous désirez passer, vous devrez d'abord nous affronter !\""
+
+msgctxt "object.49.21.0.monster.message"
+msgid "fnv:5e78023a428f6bef"
+msgstr "Une seule personne sera admise ici. Et ce n'est pas vous."
+
+msgctxt "object.32.43.0.monster.message"
+msgid "fnv:83041ce8fdc65ddf"
+msgstr "Personne ne passe !"
+
+msgctxt "event.1.message"
+msgid "fnv:830a521479ac61ac"
+msgstr "Cette magnifique région fut naguère vibrante de sorcellerie et de magie, respirant la paix et l'harmonie. C'était il y a une vingtaine d'années, mais aujourd'hui tout a changé. Après la mort du bon Roi Vandaine, un sorcier démoniaque nommé Corthim est monté sur le trône et a tenu le royaume dans une poigne de fer. Cependant, toutes les villes de la région ont secrètement entraîné leurs magiciens dans l'espoir qu'ils puissent s'opposer à Corthim afin de revenir à des temps plus prospères."
+
+msgctxt "event.2.message"
+msgid "fnv:4bbaf1f7dbbe6bad"
+msgstr "Un collecteur de taxes a annoncé une nouvelle augmentation des impôts royaux. Désormais, toutes les villes de la région devront payer 2500 pièces d'or par semaine. Il s'agit d'une fois et demie ce que vous payiez auparavant ! Dans un accès de colère, vous écrasez votre poing sur la table et hurlez des obscénités. Vous savez qu'un refus de payer Corthim vous attirera, sinon la mort, du moins la souffrance éternelle de vos citoyens."
+
+msgctxt "event.3.message"
+msgid "fnv:64723a904a89cf87"
+msgstr "Sachez que votre généreuse contribution servira à payer de meilleures armées, un meilleur entraînement et de meilleures armes."
+
+msgctxt "event.4.message"
+msgid "fnv:ce9a6f6f90d05f5a"
+msgstr ""
+"Vous farfouillez dans votre besace et en sortez la précieuse pierre que votre grand-père, l'un des plus grands magiciens ayant foulés ces terres, vous a donné lorsque vous étiez enfant. Vous vous souvenez de ses paroles : \"Mon garçon, tant que la magie sera, cette pierre t'apportera la paix. Place la simplement dans ta main et elle flottera.\" Vous placez la pierre sur votre paume, mais rien ne se passe. Ce n'était encore jamais arrivé !\n"
+"Soudain une figure vaporeuse vous apparaît, vous reconnaissez instantanément le visage de Corthim. Vous sentez la rage monter en vous comme il commence à parler : \"Je vous ai observés. Vous avez des armées de magiciens si joliment dissimulées. Vous les entraînez en vue de me détruire, mais vos efforts seront vains. J'ai accompli l'impensable aujourd'hui. Vois-tu cette fiole ?\" Il exhibe un petit récipient de verre. \"Désormais, elle contient toute la magie de ces terres. Pendant que vous montiez vos armées, j'aspirais la magie. Vous avez étés bien fous de penser que je serai vaincu par la magie, moi le plus grand magicien qui ait jamais vécu !\"\n"
+"Comme le visage disparaît dans un nuage de fumée, votre esprit s'emballe, \"Le seul moyen de détrôner Corthim est d'unir les villes sous un seul commandement et d'organiser un soulèvement général.\""
+
+msgctxt "event.5.message"
+msgid "fnv:95d5c8b0950fa8c5"
+msgstr "Chacun a désormais surmonté le choc initial qu'a déclenché la perte de la magie. Les magiciens sont partis vers une ville désertée au sud et ont ouvert un club d'échec. Vous avez reçu les réponses à vos demandes d'alliance en vue de détrôner Corthim, mais elles sont toutes négatives. Le Roi Vandaine était le seul homme qui ait pu régner sur ces terres et les unifier. Depuis qu'il est parti, chacun pense que celui qui le remplacera ne vaudra pas mieux que Corthim. Certains ont choisi la voie de la coopération et tentent de maintenir Corthim au pouvoir, les autres se battent pour avoir l'honneur de le mettre à bas. Dans cette ambiance d'affrontement général, La puissance de Corthim augmente chaque jour."
+
+msgctxt "event.6.message"
+msgid "fnv:513ce8aac8fefe2e"
+msgstr "Votre conseiller est venu vous proposer un plan. Il suggère que vous entraîniez autant de troupes que possible, que vous éliminiez vos voisins et preniez le contrôle de leurs ressources. Ceci fait, vous pourrez déclarer la guerre a Corthim. Il gagne en influence et en pouvoir chaque jour, donc plus vous agirez vite, plus vous aurez de chances."

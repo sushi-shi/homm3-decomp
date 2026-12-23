@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: titans winter.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3ff72e2a10122688"
+msgstr "L'inverno dei titani"
+
+msgctxt "map.description"
+msgid "fnv:9e7c2724f8585ab1"
+msgstr "Un terribile terremoto ha lacerato il territorio. In seguito, sono nate diverse fazioni; è giunta l'ora di riunire il regno, ma questa volta sotto il VOSTRO vessillo! "
+
+msgctxt "object.71.11.0.box.message"
+msgid "fnv:3c758e0a82ffdc68"
+msgstr "Aprendo il vaso, trovate un interessante pezzo d'armatura. Decidete di tenerlo, ma la vostra coscienza vi obbliga a lasciare alcuni pezzi d'oro per il precedente sfortunato possessore. "

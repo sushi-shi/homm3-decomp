@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: emerald islesa.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3467bad6c5525f48"
+msgstr "Isole verdi (Alleati)"
+
+msgctxt "map.description"
+msgid "fnv:e17642bf85ef4981"
+msgstr "Le isole verdi sono il crocevia di un'importante rotta commerciale, ambita da numerosi baroni. Assieme al vostro alleato avete scelto di persuadere gli altri a rinunciare alle loro mire."
+
+msgctxt "object.6.19.0.event.message"
+msgid "fnv:bdf4611839dafbbf"
+msgstr "Incontrate un poveretto, attaccato da alcuni banditi. I vostri uomini allontanano i furfanti e lo sventurato vi ricompensa per il vostro aiuto."
+
+msgctxt "object.19.62.0.event.message"
+msgid "fnv:ec0f38f7d962d34c"
+msgstr "Nascosto fra gli alberi si trova un vecchio tesoro dei banditi."
+
+msgctxt "object.16.18.0.bottle.text"
+msgid "fnv:19719bcef062ac73"
+msgstr "Uno alla volta sotto la luna, troppo velocemente per gemere o lamentarsi..."
+
+msgctxt "object.28.20.0.event.message"
+msgid "fnv:e8f9f266c31ef3b3"
+msgstr "Nell'oceano si trova sommerso un tesoro dei pirati. "
+
+msgctxt "object.23.35.0.bottle.text"
+msgid "fnv:d9176cf45419b228"
+msgstr "Ognuno si volse verso di me con uno sguardo orribile, maledicendomi con il suo occhio..."
+
+msgctxt "object.34.60.0.bottle.text"
+msgid "fnv:d114a4ebb6094df3"
+msgstr "Con colpi ben assestati, caddero a terra... uno alla volta."
+
+msgctxt "object.27.50.0.bottle.text"
+msgid "fnv:56e31790beb31aea"
+msgstr "Quattro volte quindici uomini vivi e io non sentii né un gemito né un lamento..."
+
+msgctxt "object.57.29.0.bottle.text"
+msgid "fnv:9c03f94fb036da13"
+msgstr "Giorno dopo giorno. Giorno dopo giorno, solo il nostro respiro, come una nave dipinta in mezzo a un oceano finto..."
+
+msgctxt "object.69.40.0.bottle.text"
+msgid "fnv:15e7c9fdafefe1f6"
+msgstr "Acqua, acqua ondeggiante ovunque. Acqua, acqua ovunque e nemmeno una goccia da bere."
+
+msgctxt "object.46.35.0.event.message"
+msgid "fnv:961730d920379729"
+msgstr "Una voce sovrannaturale vi lancia una maledizione."
+
+msgctxt "object.43.13.0.event.message"
+msgid "fnv:2ca85aff86ce4b67"
+msgstr "Nascosta fra le rocce si trova una piccola miniera d'oro, che però sprofonda dopo l'estrazione del primo carico."
+
+msgctxt "event.1.message"
+msgid "fnv:19a9022a9b1844e2"
+msgstr "A causa della loro posizione, le isole verdi sono il centro focale dei tragitti commerciali di tutto il mondo. Il barone che otterrà il controllo delle rotte diventerà più ricco di Creso."
+
+msgctxt "event.2.message"
+msgid "fnv:9380a023339a6deb"
+msgstr "Ah, oggi il vento spira in modo favorevole: è arrivata una nave con utilissime provviste."
+
+msgctxt "event.3.message"
+msgid "fnv:aaade2de7e4195cb"
+msgstr "Il vostro barone ha scelto voi, il migliore dei suoi comandanti militari, per \"sottrarre\" il controllo delle rotte commerciali agli avversari. Servitevi della diplomazia, ma sentitevi libero di passare alle vie di fatto se necessario. Vi aspetta una grande ricompensa quando riporterete la vittoria."

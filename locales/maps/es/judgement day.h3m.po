@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: judgement day.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f7fc5f0c0c2316f"
+msgstr "El día del Juicio"
+
+msgctxt "map.description"
+msgid "fnv:418251e52dd0d4e6"
+msgstr "La leyenda dice que la Espada del Juicio se encuentra en estas cavernas. Tres Señores de las Mazmorras la están buscando, ya que quien controle la Espada, lo controlará todo."
+
+msgctxt "object.1.16.0.artifact.message"
+msgid "fnv:de1e59b200de1b46"
+msgstr "Sobre un altar de obsidiana reposa una espada del acero más puro. ¿Deseas agarrar su centelleante empuñadura?"
+
+msgctxt "object.1.17.0.monster.message"
+msgid "fnv:8571ac441aef5470"
+msgstr "La misión de los guardianes en proteger la sagrada Espada del Juicio. Durante siglos la han vigilado. Vénceles y la espada será tuya."
+
+msgctxt "event.1.message"
+msgid "fnv:9c22ac397bd1f1c5"
+msgstr "La Espada del Juicio se encuentra oculta en estas cavernas. Tres de los más poderosos Señores de las Mazmorras la están buscando, ya que quien controle la Espada, lo controlará todo."
+
+msgctxt "event.2.message"
+msgid "fnv:e2e4b3e43e5980a9"
+msgstr "El recaudador de impuestos te informa de que ya se han recibido las tasas."

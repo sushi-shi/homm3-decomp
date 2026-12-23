@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: emerald isles.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:e3582a72fd4bc423"
+msgstr "Bain de Sang"
+
+msgctxt "map.description"
+msgid "fnv:6ac627688990a9cb"
+msgstr "Les Iles Emeraudes s'étendent le long d'une très importante route maritime. Plusieurs Barons cherchent à en prendre le contrôle. \"Persuadez\" les autres de renoncer à toute revendication.  "
+
+msgctxt "object.6.19.0.event.message"
+msgid "fnv:bdf4611839dafbbf"
+msgstr "Vous tombez sur un trafiquant en train de se faire attaquer par des bandits. Vos hommes les mettent en fuite, et il vous récompense."
+
+msgctxt "object.19.62.0.event.message"
+msgid "fnv:ec0f38f7d962d34c"
+msgstr "Les arbres ne dissimulent-ils pas une cachette dans laquelle des bandits auraient entassé un trésor?"
+
+msgctxt "object.16.18.0.bottle.text"
+msgid "fnv:19719bcef062ac73"
+msgstr "Un par un sous la lune aux étoiles, trop rapide pour les soupirs et les gémissements. . ."
+
+msgctxt "object.28.20.0.event.message"
+msgid "fnv:e8f9f266c31ef3b3"
+msgstr "Rejeté par les marées de l'océan, un trésor pirate est enterré."
+
+msgctxt "object.23.35.0.bottle.text"
+msgid "fnv:d9176cf45419b228"
+msgstr "Ils tournèrent vers moi leurs visages défigurés par la haine, me maudissant du regard . . ."
+
+msgctxt "object.34.60.0.bottle.text"
+msgid "fnv:d114a4ebb6094df3"
+msgstr "Dans un bruit sourd, sans plus de vie, ils sont tombés... un par un."
+
+msgctxt "object.27.50.0.bottle.text"
+msgid "fnv:56e31790beb31aea"
+msgstr "Quatre fois 50 hommes pleins de vie et je n'entendis ni soupir ni gémissement. . ."
+
+msgctxt "object.57.29.0.bottle.text"
+msgid "fnv:9c03f94fb036da13"
+msgstr "Jour après jour. Jour après jour, sans un souffle de vent et sans un mouvement. Empêtrés comme pour l'éternité sur le grand océan. . ."
+
+msgctxt "object.69.40.0.bottle.text"
+msgid "fnv:15e7c9fdafefe1f6"
+msgstr "Et pas une goutte, pas une seule goutte à boire, seulement les larmes, les larmes du désespoir."
+
+msgctxt "object.46.35.0.event.message"
+msgid "fnv:961730d920379729"
+msgstr "Une voix désincarnée prononce une malédiction à votre encontre."
+
+msgctxt "object.43.13.0.event.message"
+msgid "fnv:2ca85aff86ce4b67"
+msgstr "Une petite mine d'or est ensevelie sous les récifs, mais elle s'effondrera sitôt le premier chargement enlevé."
+
+msgctxt "event.1.message"
+msgid "fnv:19a9022a9b1844e2"
+msgstr "En raison de leur emplacement, les Iles Emeraudes forment un noeud de routes commerciales. Le Baron qui contrôlera ces routes sera riche au-delà de l'imagination du plus avide."
+
+msgctxt "event.2.message"
+msgid "fnv:9380a023339a6deb"
+msgstr "Le vent des affaires souffle favorablement aujourd'hui. Un navire est arrivé, apportant les provisions dont vous avez besoin."
+
+msgctxt "event.3.message"
+msgid "fnv:aaade2de7e4195cb"
+msgstr "Votre Baron vous a choisi, vous, le meilleur de ses stratèges militaires. Il faut contrôler cette route, montrez-vous diplomate dans les limites du possible, et faites usage de la force si besoin est. Une retraite douce et dorée vous attend après le succès. "

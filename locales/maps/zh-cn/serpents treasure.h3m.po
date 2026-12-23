@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: serpents treasure.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3b5e2060e94dd7d7"
+msgstr "毒蛇的财宝"
+
+msgctxt "map.description"
+msgid "fnv:b77e605885fe89ff"
+msgstr "多年以前龙统治过这个国土，在你的帮助之下,它们还能再次统治这里吗？"
+
+msgctxt "object.123.60.0.sign.text"
+msgid "fnv:b45e1b05efa2e5ff"
+msgstr "监禁：瑞恩牧师。罪名：太伪善了。宣判：终生监禁。"
+
+msgctxt "object.125.61.0.monster.message"
+msgid "fnv:150b4970544d1e3e"
+msgstr "监狱的守护犬发起攻击！"
+
+msgctxt "object.56.133.0.box.message"
+msgid "fnv:9d33e4d5f4dfccbf"
+msgstr "你从飞龙的魔爪下救出一个老人，他立刻从茅屋拿出一样物品作为回报。"
+
+msgctxt "object.137.17.0.event.message"
+msgid "fnv:5452f67f820de247"
+msgstr "土元素和火元素从地下蹦出来发起攻击。"
+
+msgctxt "event.1.message"
+msgid "fnv:281d7ed3ec92bbed"
+msgstr "这里以前的龙王派来使者，告诉你若你能拥有25条黑龙，他就将帮助你。你同意了。但是当那个使者骑马离开时，你忽然想到：打败这里所有的领主之后，谁会是真正的统治者？"
+
+msgctxt "event.2.message"
+msgid "fnv:2f570f954786867d"
+msgstr "龙王给了你们1000金币作为支援。"

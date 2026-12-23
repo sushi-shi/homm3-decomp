@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: caught in the middle.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:376a53778e0da315"
+msgstr "Získání středu (S)"
+
+msgctxt "map.description"
+msgid "fnv:2bb1513e29dd416a"
+msgstr "Dva největší majitelé pozemků v tomto království žili dlouhé roky jako přátelé. Tak to bylo až do doby, než se začali hádat, kdo z nich má více země. Žádný z nich nechce prohrát, a tak celý spor vyústil do války. Kdo z nich ovládne střed krajiny, ten se stane vítězem."
+
+msgctxt "object.14.10.0.seer.proposal"
+msgid "fnv:657450c1a46886c0"
+msgstr "Poblíž monolitu, kterým se dostanu domů, se utábořili nějací bojovníci. Nemohl bys je z toho místa vyhnat? Pokud to uděláš, dám ti za to 40 golemů, které jsem stvořil. Samozřejmě, budeš je muset aktivovat správným heslem."
+
+msgctxt "object.14.10.0.seer.progress"
+msgid "fnv:e86078af26d60b95"
+msgstr "Omlouvám se, ale nemůžu ti dát golemy, dokud moje cesta domů nebude volná."
+
+msgctxt "object.14.10.0.seer.completion"
+msgid "fnv:70f1aa4be0b46054"
+msgstr ""
+"Perfektní! Teď můžu jít domů. Můžeš si vzít golemy.\n"
+"Hodně štěstí při jejich aktivaci tím správným heslem!"
+
+msgctxt "object.28.46.0.seer.proposal"
+msgid "fnv:196182bdde896558"
+msgstr "Zdravím tě. Jsem admirál Smirnov. Nějací zloději mi ukradli můj klobouk a já se bez něho nemůžu vydat na moře. Byl jsem ožra.., hmm, nemocný a nemohl jsem je pronásledovat. Vím jen to, že můj klobouk zmizel. Pokud mi ho přineseš, dobře ti zaplatím."
+
+msgctxt "object.28.46.0.seer.completion"
+msgid "fnv:1539a6036a9bfdcb"
+msgstr "Tady je 10 000 zlatých jako odměna za nalezení mého klobouku. Souhlasíš s výměnou?"
+
+msgctxt "town.36.38.1.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus počítači."
+
+msgctxt "event.1.message"
+msgid "fnv:2a0d33df7a45e93c"
+msgstr "Netrvalo dlouho a dva největší majitelé pozemků si vypověděli válku. Jeden z nich prohlásil, že má více země a ten druhy samozřejmě nesouhlasil. Po několika hodinách hádek jejich přátelství skončilo. Teď jsou z nich nepřátelé. Jediná cesta, jak se navzájem dostanou jeden k druhému, vede přes tvoje území. Ocitnout se uprostřed dvou válčících rodů není příliš zábavné."
+
+msgctxt "event.3.message"
+msgid "fnv:1c44ba5af942d2c8"
+msgstr "Začínáš se chystat k válce a připravuješ k tomuto účelu svůj starý hrad. Nechal jsi zpřístupnit a uklidit křídla hradu, která již dlouho nebyla používaná. Pozorně jsi přitom sledoval služebné, aby ti při té příležitosti neukradly nějaké cennosti. Ukázalo se, že to nebyl špatný nápad - při úklidu se objevily poklady, které tu kdysi ukryla tvoje babička pro horší časy. Máš dojem, že takové časy zrovna přišly."
+
+msgctxt "event.4.message"
+msgid "fnv:132b9a329bb028da"
+msgstr "A je to tady. Aurre a Nennia se chystají navzájem napadnout a přitom potáhnou přes tvoje území i země dalších lordů. Počínání lorda Aurre bys ještě pochopil: vždycky žil v daleké černé zemi zla. Ale pro počínání paní Nennie nenacházíš rozumné vysvětlení. Možná jedinou tvou šancí je pomoci paní Nennie, aby přišla k rozumu."
+
+msgctxt "event.5.message"
+msgid "fnv:dc6e9eea90590fe7"
+msgstr ""
+"Zatím nevíš, jak bys mohl pomoci paní Nennie, a tak jsi jí poslal poselství, kde se jí na to ptáš. Pokud ovšem bude ochotna tvoji pomoc přijmout. V poselství píšeš:\n"
+"\"Paní Nennia, vím, jak jste hrdá na svou rodinnou kultivovanost a jak je pro vás důležité hájit rodinnou čest. Kvůli tomu jsem ochoten uzavřít s vámi mír a povolit vaší armádě bezpečný průchod mými zeměmi. Takto můžete hájit svou čest bez toho, abyste způsobila nějaké škody rolníkům, přes jejichž území budete pochodovat. Prosím, odepište co nejdříve.\"\n"
+"Spokojený sám se sebou jsi dopis odeslal a doufáš, že to dobře dopadne."
+
+msgctxt "event.6.message"
+msgid "fnv:43aa7c991245f25e"
+msgstr "Paní Nennie ti doposud neodepsala. A každou chvíli se na tvém území můžou objevit její vojska. Myšlenka, že bys uzavřel mír s lordem Aurre, je směšná. Ten by spíše tvé území zabral, než aby s tebou nějakou mírovou dohodu podepsal. Radši jsi mu žádný dopis neposlal. V koutku duše doufáš, že mocná paní Nennie si s ním hravě poradí."
+
+msgctxt "event.7.message"
+msgid "fnv:866281e90d945a87"
+msgstr ""
+"Po dlouhé době paní Nennia konečně odpověděla na tvůj dopis. Odpověď není zrovna taková, jak bys očekával a po jejím přečtení máš pocit, že jsi ztracen.\n"
+"\"Nemám zapotřebí podepisovat s tebou nějakou smlouvu. Určitě jsi už nějakou smlouvu uzavřel s lordem Aurrem. Teď čekáš, až udělám chybný krok a spolu s ním napadnete mé země. Uzavírej spojenectví s lotry, jako jsi ty sám. Nemám jinou možnost, než tě zničit. Připrav se na setkání se stvořitelem, ty ďáble s rozeklaným jazykem.\"\n"
+"Nevěřícně kroutíš hlavou a schováváš dopis do stolu v naději, že někdy budeš schopen si ho přečíst znovu."
+
+msgctxt "event.8.message"
+msgid "fnv:0f546e85c25d3c46"
+msgstr "Lord Aurre se na tebe obrátil s jediným požadavkem. Pokud nechceš, aby ihned rozdrtil tvé město, máš mu poslat nějaké zásoby surovin. Příliš tomu nevěříš, ale rozhodl ses, že pro jistotu mu zaplatíš. Poslové vzali suroviny a odešli pryč. Dobře však víš, že ti násilníci se brzy vrátí."
+
+msgctxt "event.9.message"
+msgid "fnv:f1c395e3ecc52dd4"
+msgstr "Lidé tvé země jsou hrozně stresovaní. Dvě armády bojující kolem nich a další dva lordi, kteří bojují za vlastní přežití, jim optimismu nijak nepřidávají. Tys také skoro zapomněl na narozeniny svého syna. Něco takového se ti ještě dosud nestalo. Při tom všem se vůbec podivuješ, že se nezapomeneš ráno obléknout. Sklopil jsi oči a těžce sis povzdechl."
+
+msgctxt "event.10.message"
+msgid "fnv:c47c6ff88c5eeb68"
+msgstr "Válka se už vleče čtyři týdny a je načase si trochu odpočinout. Dnešní ráno trávíš v horké koupeli s léčivými minerály a vonnými oleji. Koupel ti moc prospěla. Ve tvé pracovně na tebe už čeká jeden z tvých mužů a ukazuje ti mapu, kterou našel. Podle všeho lord Aurre hledá poklad, který by pokryl jeho výdaje na tuto válku. Podle této mapy tví lidé skutečně nalezli menší poklad, který ti pomůže alespoň částečně pokrýt válečné výlohy."
+
+msgctxt "event.11.message"
+msgid "fnv:7a03bd20cf9e038b"
+msgstr "Paní Nennia teď nechce nic více než uzavřít s tebou mír, ale ty už nemáš žádný důvod, proč bys to měl udělat. Za tu dobu jsi byl schopen zabrat docela pěkný kus zemí a možná se ti nakonec povede vyhrát celou válku. Pokud se ti takhle povede i nadále, budeš za chvíli vlastnit všechno. Ostatní lordi moc neprotestovali a celkem rychle přešli na tvoji stranu. Lord Aurre se zatím vzpírá, ale možná, dost možná, že ovládneš i jeho země."
+
+msgctxt "event.12.message"
+msgid "fnv:9746700eee1ad93f"
+msgstr "Ozvala se ti tvá matka a je velice podrážděná. Nechápeš, co ji tak rozčílilo. Pak sis náhle vzpomněl - je Den matek! Pokud jí okamžitě něco nepošleš, popadne ji takový záchvat vzteku, žes to ještě nezažil. A to ještě nemluvíš o možnosti, že by se mohla objevit ona sama osobně. Okamžitě jsi zabalil nějaké drahokamy, po jakých vždy toužila, přidal jsi trochu zlata navíc a okamžitě k ní vysíláš posla."
+
+msgctxt "event.13.message"
+msgid "fnv:14ece4724bd3fe37"
+msgstr "Matka má ráda klenoty a ty sis u ní posledním balíčkem pěkně šplhnul. Doufáš, že ti za to pošle alespoň domácí buchty. Místo buchet se však u tebe objevil právník s nějakým dokumentem. Vysvětluje ti, že příštích pět let budeš dostávat v měsíčních splátkách své dědictví. Zcela omráčen jsi mu podepsal dokument a pak rychle přepočítáváš peníze, které jsi dnes dostal. Už se nemůžeš dočkat další splátky."
+
+msgctxt "event.14.message"
+msgid "fnv:cd8edfb7b1a348c4"
+msgstr "Dnes došly peníze z tvého dědictví. Můžeš je použít na zdárné ukončení války."

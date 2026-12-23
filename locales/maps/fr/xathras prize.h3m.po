@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: xathras prize.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:8ca76be41f522da6"
+msgstr "La Récompense Divine"
+
+msgctxt "map.description"
+msgid "fnv:3a888ce34d867245"
+msgstr "Les Maîtres de la légendaire ville de Xathras sont en quête du Graal. Et pour accélérer les recherches, ils offrent une récompense fabuleuse à celui qui le leur amènera."
+
+msgctxt "object.61.92.0.bottle.text"
+msgid "fnv:38fee7a1b0e51e3c"
+msgstr "Les tourbillons sont dangereux, évitez-les!"
+
+msgctxt "object.60.14.0.sign.text"
+msgid "fnv:a422189b1e124f4b"
+msgstr "Trésor pirate personnel de Trevor. Aucun débouché sur la mer. Défense d'entrer!"
+
+#. same: the release has the same text
+msgctxt "town.7.105.1.name"
+msgid "fnv:447363c9b7ce4234"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.88.25.1.name"
+msgid "fnv:b8f7cc41dd4ef984"
+msgstr ""
+
+msgctxt "object.94.68.1.sign.text"
+msgid "fnv:b62951d2bc3eed58"
+msgstr "Tombe de nos inconnus - Défense de toucher!"
+
+msgctxt "object.98.70.1.event.message"
+msgid "fnv:c043eaffd6df0c1d"
+msgstr "Des Fantômes se lèvent des sarcophages et vous attaquent!"
+
+msgctxt "object.97.68.1.event.message"
+msgid "fnv:ca64c9f83d6d0ebd"
+msgstr "Des Fantômes se dressent soudain devant vous et attaquent!"
+
+msgctxt "event.1.message"
+msgid "fnv:310cbbd2c6f516f2"
+msgstr "Des rumeurs persistantes affirment que les Maîtres de Xathras n'hésiteront pas à tuer tous ceux qui s'aventureront trop près, dans l'espoir de trouver le Graal. Ils préfèreraient ne pas avoir à payer la récompense. "
+
+msgctxt "event.2.message"
+msgid "fnv:dceeee32fe4a536c"
+msgstr "Rien de tel qu'une belle récompense pour pimenter une sanglante chasse au trésor. Enfin de l'action! Xian, Seigneur de la mythique Xathras, vous informe qu'il offre un Million de pièces d'Or à celui qui lui apportera le Graal."
+
+msgctxt "event.3.message"
+msgid "fnv:c91166d16cf9754e"
+msgstr "Vous devisez avec vos conseillers, et en venez à la conclusion que tous les Seigneurs du pays ont dû recevoir la même lettre. La mobilisation doit être générale et la bataille promet d'être rude. "

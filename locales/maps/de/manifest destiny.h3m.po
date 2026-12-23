@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: manifest destiny.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:cf891bca644c976a"
+msgstr "Eindeutiges Schicksal"
+
+msgctxt "map.description"
+msgid "fnv:c4aab63d3df017fc"
+msgstr "Die Nachbarländer wurden immer mehr übervölkert. Nur ein Königreich ist fähig, die anderen zu regieren.  Es ist an der Zeit, den anderen unbedeutenden Adligen zu zeigen, daß es Eure eindeutige Bestimmung ist, dieses Land zu regieren."
+
+msgctxt "event.1.message"
+msgid "fnv:2c94039873d38a2d"
+msgstr "Ihr habt den Fehdehandschuh geworfen und Eure Garnisonen bemannt.  Jetzt ist es soweit, hinauszumarschieren und Eure Bestimmung zu erfüllen.  Wer die Ressourcen kontrolliert, kontrolliert das Land.  Derjenige aber müßt Ihr sein!"

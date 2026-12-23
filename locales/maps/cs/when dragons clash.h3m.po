@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: when dragons clash.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b5c8bcf483a9610"
+msgstr "Když se srazí draci"
+
+msgctxt "map.description"
+msgid "fnv:96d44f22c8a6d916"
+msgstr "Ve válce Dobra a Zla musí jednou někdo vyhrát - avšak vítězství zde čeká pouze toho, kdo bude mít schopnost ovládat bojovníky této země."
+
+msgctxt "object.64.22.0.event.message"
+msgid "fnv:430993d11b1ce6f1"
+msgstr "Stařec žijící v těchto lesích se rozhodl naučit tě něčemu novému."
+
+msgctxt "town.60.66.1.event.1.message"
+msgid "fnv:86e88562272575eb"
+msgstr "Pobočník tě informuje, že dorazily posily spolu s hlášením, že si zatím vedeš dobře."
+
+msgctxt "object.30.63.1.scroll.message"
+msgid "fnv:7a77636a14b36b74"
+msgstr "Starý muž trpělivě očekává zuřivého válečníka. Když tě uviděl, podává ti svitek: \"Toto ti pomůže ve vzdálených bitvách.\""
+
+msgctxt "event.1.message"
+msgid "fnv:a0b44518964d592a"
+msgstr "Ti naivní přívrženci Dobra, obývající povrch země, tentokrát skutečně zašli příliš daleko, když si dovolili vyhlásit ti válku. Ale aby to udělali, budou potřebovat shromáždit armádu. Buď si jistý, že to bude TVOJE vlajka, která zavlaje nad každým obydlím nestvůr po celé zemi. Vítězství bude tvoje!"
+
+msgctxt "event.2.message"
+msgid "fnv:6c46403bb6f41605"
+msgstr "Je známo, že Zlo odjakživa číhalo pod povrchem této země, ale teď vyhlásilo otevřenou válku proti tobě. Vyvěs svoji vlajku nad každým obydlím nestvůr a zbav tak protivníka možnosti získávat bojovníky, tolik potřebné k vítězství!"

@@ -1,0 +1,219 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good2.h3c\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:2fc99789cea15b70"
+msgstr "Liberazione"
+
+#. wording: the English of the release's edition differs in a word
+msgctxt "campaign.description"
+msgid "fnv:7fcf2d63f7acf360"
+msgstr "Abbiamo stabilito una salda testa di ponte nell'Erathia, ma la nazione è ormai al collasso. Inizieremo liberando Steadwick, la vecchia capitale, e non ci fermeremo fino a quando gli invasori non saranno cacciati per sempre!"
+
+msgctxt "scenario.1.region"
+msgid "fnv:e1c5727d7b792941"
+msgstr "Il primo passo nella lotta per la liberazione di Erathia è quello di conquistare la capitale di Steadwick, espellendo le unità di Nighon. Non è un compito difficile, dal momento che i Signori delle Caverne hanno bloccato i passaggi fra le montagne che conducono alla vallata di Steadwick."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:bbf08626c6a345be"
+msgstr "I primi rapporti affermano che le forze da Nighon e da Eeofol si sono barricate all’interno di Steadwick. Tutti gli accessi da terra alla capitale sono stati bloccati e i loro rinforzi arrivano attraverso tunnel sotterranei. Noi ci riuniremo sul campo di battaglia con le unità provenienti da ovest. Non c’è molto altro da dire: non ci fermeremo fino a che Steadwick non verrà liberata."
+
+msgctxt "scenario.2.region"
+msgid "fnv:043c27220410855e"
+msgstr "Al palazzo della regina Caterina arriva una lettera da Lucifer Kreegan III, Alto Comandante di Eeofol. Nella carta, egli afferma di avere con sé un prigioniero, il marito della regina, Rolando Pugno di Ferro di Enroth. Solo un milione di pezzi d'oro può salvarlo."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:a378147272a2547a"
+msgstr "Mi chiamo Dorrell e sono ambasciatore di AvLee: porto un messaggio della Regina Caterina. Dopo la liberazione di Steadwick, un mediatore dei Kreegan ha chiesto udienza alla corte reale, sostenendo che la sua città ha fatto prigioniero Re Rolando Pugno di Ferro di Enroth. Il riscatto è di un milione di pezzi d’oro, ma noi non possiamo soddisfare questa richiesta. Vero o no, la Regina Caterina non vuole pagare. Dopo aver interrogato il mediatore, abbiamo appreso che Rolando è tenuto prigioniero in Eeofol dal clan Kreelah. Trovate ad ogni costo la loro base operativa: oltre al supporto dell’esercito Erathiano, potrete contare sul nostro aiuto da AvLee. La missione è della massima importanza: o liberate Rolando o finirete i vostri giorni in modo orribile..."
+
+msgctxt "scenario.3.region"
+msgid "fnv:f4dd2c8654401a06"
+msgstr "Un ambasciatore di Bracada porta un messaggio del suo signore, Gavin Magnus, che vi offre il suo aiuto per liberare l'Erathia occidentale dai predatori della Tatalia e dalle forze di Krewlish. È ora di ricordare ai vostri vicini dove sono i confini."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:84172233cbacd79b"
+msgstr "Mi chiamo Winstan Langer, sono un ambasciatore proveniente dalla Bracada, regione governata dal Gran Visir Gavin Magnus. Nell’area occidentale dell’Erathia stanno combattendo tra loro gli eserciti della Tatalia e di Krewlod. Dopo mesi di conflitto, la battaglia non accenna a terminare. Malgrado sia contrariato da un’altra guerra, il mio Re mi ha chiesto di inviarvi rinforzi per garantire la riuscita della vostra impresa. Non vinceranno le tattiche brillanti: conta la superiorità numerica. Buona fortuna."
+
+msgctxt "scenario.4.region"
+msgid "fnv:f203c3ba56479fa8"
+msgstr "Ora finalmente sappiamo come l'Erathia è caduta sotto il controllo di Nighon e di Eeofol. Essi hanno letteralmente scavato un tunnel sotto lo Stretto di Nighon, irrompendo direttamente nelle Caverne degli Elfi lungo le coste dell'Erathia. Non dobbiamo fare altro che spingerli nuovamente verso il tunnel - questa volta dovrà essere la loro unica via di uscita per lasciare queste terre per sempre!"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:ae03a51b46e37604"
+msgstr "Ora sappiamo come la Erathia cadde sotto Nighon ed Eeofol. Attraverso una estesa rete di tunnel sotterranei, scavati dall’esercito del Signore Supremo, le unità sono piombate contemporaneamente da più parti, in numero soverchiante. Si ritiene che i militari abbiano invaso metà del paese. Abbiamo scoperto l’arteria principale di trasporto delle forze da Nighon all’Erathia: si trova sotto l’oceano e connette il mondo sotterraneo di Nighon ai territori erathiani. La Bracada e AvLee hanno inviato un esercito in battaglia. Prima di tutto, dobbiamo annientare le unità di Kreegan e di Nighon sulla terraferma, quindi dedicarci alla regione sotterranea e rispedire il nemico da dove è venuto."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:dcf1d2099be5e305"
+msgstr "Liberazione di Steadwick"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:cf166b53ef5f3980"
+msgstr "Per vincere, dovete catturare la città di Steadwick. Cercate il Profeta: trovandolo, potrete portare con voi la ricompensa nello scenario successivo."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:8e9bc96906773ad7"
+msgstr "Si suppone che i Signori Supremi delle caverne stiano rifornendo Steadwick attraverso dei tunnel sotterranei."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:1c110dc4bc7cd1ff"
+msgstr "I Signori Supremi delle caverne hanno due cancelli sotterranei all'esterno della Valle di Steadwick."
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:6a455b781db3c27b"
+msgstr "Il Generale Morgan Kendal si trova nella prigione a nord ovest."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.3.5.0.prison.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr ""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:bd8f4c0fee6cff6a"
+msgstr "I primi rapporti esplorativi indicano che gli eserciti di Nighon ed Eeofol si sono barricati all'interno della Valle di Steadwick. Essendo bloccati tutti gli accessi di terra, sicuramente riceveranno i rifornimenti attraverso i tunnel sotterranei."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:b594efcc982806d4"
+msgstr "Dovrete trovare il passaggio usato per entrare nella vallata, oppure scoprire un accesso attraverso le montagne. La buona notizia è che avremo l'appoggio della Bracada e, riuscendo a raggiungerla, anche di AvLee. Non ci fermeremo fino a quando Steadwick non sarà liberata."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:85176f8d040dffd4"
+msgstr "I sopravvissuti all'assedio di Steadwick dicono che, dopo la morte di re Cuor di Grifone, l'Erathia è caduta nelle mani di Morgan Kendal, Generale del Comando Militare Regio dell'Erathia."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:3d89a21278a60ce4"
+msgstr "Secondo le testimonianze, il Generale Kendal è stato catturato durante la battaglia e molti ritengono che si trovi in una prigione a nord ovest. Dovremmo liberarlo, poiché è un brillante condottiero militare."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:8f3580515170c774"
+msgstr "A braccetto con il diavolo"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:0d2dd79002799803"
+msgstr "Per vincere, dovete catturare la città di Kleesive. Alcune guardie di confine possono essere oltrepassate solo se un eroe porta con sé un manufatto da uno scenario precedente, ma quello che si trova al di là delle guardie può essere trasportato nella missione successiva."
+
+#. missing: the release has no such text
+msgctxt "scenario.2.player.3.hero.58.name"
+msgid "fnv:4ef8398e15db1af2"
+msgstr ""
+
+msgctxt "scenario.2.object.67.41.0.hero.name"
+msgid "fnv:4ef8398e15db1af2"
+msgstr "Capo clan"
+
+msgctxt "scenario.2.object.14.24.0.event.message"
+msgid "fnv:18cc7b0c8bc16ae0"
+msgstr "Uno dei vostri soldati urla: \"Imboscata!\". Avete appena il tempo di estrarre le vostre armi."
+
+msgctxt "scenario.2.object.17.29.0.event.message"
+msgid "fnv:18cc7b0c8bc16ae0"
+msgstr "Uno dei vostri soldati urla: \"Imboscata!\". Avete appena il tempo di estrarre le vostre armi."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.68.40.0.name"
+msgid "fnv:1a9fdaaafa2179d5"
+msgstr ""
+
+msgctxt "scenario.2.object.3.32.0.sign.text"
+msgid "fnv:3144e6a6198ca535"
+msgstr "Taverna di Torg"
+
+msgctxt "scenario.2.object.8.21.0.sign.text"
+msgid "fnv:486bb21e6ca7f548"
+msgstr "Villaggio Amnesty "
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:49cb27dd51897cc4"
+msgstr "Una lettera da un capo di Eeofol afferma che re Rolando Pugno di Ferro è prigioniero dei diavoli e che solo un milione di pezzi d'oro lo può salvare."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:10190dcb327ce443"
+msgstr "Non possiamo soddisfare questa richiesta, ma sotto interrogatorio il messaggero ha rivelato che il clan Kreelah sta trattenendo Rolando entro i confini di Eeofol. Vero o no, la Regina non si arrenderà."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:b704b75cc1febd4c"
+msgstr "La fortezza principale del clan Kreelah, Kleesive, sorge sull'altro lato del confine erathiano. Dovete catturarla e liberare re Rolando, posto che egli si trovi veramente lì. È improbabile che il nemico tenga un ostaggio così vicino al fronte, pertanto fate attenzione: potrebbe essere una trappola."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:c16999583cf10c93"
+msgstr "Durante la lotta, verremo aiutati da alcune unità di AvLee. Buona fortuna: che le luci del paradiso vi proteggano."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:9f851e5ddb8503aa"
+msgstr "Affari neutrali"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:ee6b6f2036bde6ed"
+msgstr "Per vincere, dovete catturare tutte le città e i castelli nemici, uccidendo gli eroi ostili. Alcune guardie di confine possono essere oltrepassate solo se un eroe porta con sé un manufatto da uno scenario precedente, ma quello oltre le guardie potrà essere trasportato nella missione successiva."
+
+msgctxt "scenario.3.object.11.55.0.monster.message"
+msgid "fnv:8788feebf9b842bc"
+msgstr "Sembra che la creatura dell'acqua non desideri farvi usare la sua barca."
+
+msgctxt "scenario.3.object.27.69.0.monster.message"
+msgid "fnv:8788feebf9b842bc"
+msgstr "Sembra che la creatura dell'acqua non desideri farvi usare la sua barca."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:2fa5163091772ac1"
+msgstr "Un esploratore afferma che vi sono tre campi profughi lungo il confine, popolati da creature costrette ad abbandonare le loro case in seguito ai continui combattimenti nell'area."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:617c626b3f938a4d"
+msgstr "Per mesi, Tatalia e Krewlod hanno combattuto contro l'Erathia e l'uno contro l'altro, in numerose guerre di confine. Normalmente, i maghi della Bracada sarebbero contenti di rimanere fuori dai conflitti, ma dopo tutto ciò che ha passato l'Erathia, hanno deciso di appoggiarci."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:05b7e5337dbc1b1c"
+msgstr "I maghi hanno stabilito un modesto avamposto sul confine fra l'Erathia, Tatalia e Krewlod. Abbiamo inviato delle unità nell'area affinché si uniscano a loro: insieme, dovremmo riuscire non solo a fermare la guerra fra Tatalia e Krewlod, ma anche a ristabilire i confini erathiani."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:98e361c3b327838a"
+msgstr "Agite velocemente ed eliminate tutta l'opposizione nell'area. Dobbiamo insegnare ai nostri vicini che non è stata una bella idea quella di avvantaggiarsi della debolezza dell'Erathia."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:c744f4d39bf03017"
+msgstr "Tunnel e trogloditi"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "Per vincere, dovete catturare tutte le città e i castelli nemici, uccidendo gli eroi ostili. Alcune guardie di confine possono essere oltrepassate solo se un eroe porta con sé un manufatto da un precedente scenario, ma la ricompensa sarà grande."
+
+msgctxt "scenario.4.object.53.39.0.sign.text"
+msgid "fnv:eb7e9ae090e7f6f9"
+msgstr "Isola dei ciclopi"
+
+msgctxt "scenario.4.object.0.25.0.artifact.message"
+msgid "fnv:acc3db452e8f00d2"
+msgstr "Davanti a voi si trova il favoloso Scudo della Sentinella, che molto tempo fa il Profeta aveva predetto sarebbe finito in mano vostra. Volete impossessarvene? "
+
+msgctxt "scenario.4.object.1.14.0.artifact.message"
+msgid "fnv:62aef130b5930ee8"
+msgstr "Davanti a voi si trova il favoloso Elmo del Tuono, che molto tempo fa il Profeta aveva predetto sarebbe finito in mano vostra. Volete impossessarvene?"
+
+msgctxt "scenario.4.object.20.96.1.sign.text"
+msgid "fnv:5472b07038b8c457"
+msgstr "Libreria del Dannato"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:d2a0b93fab914ee7"
+msgstr "I Signori Supremi delle caverne sono dei ladri; mentre i diavoli di Eeofol hanno attaccato i confini dell'Erathia, le forze di Nighon hanno scavato un tunnel che le portasse a Steadwick, lanciando contemporaneamente un attacco a sorpresa contro la nazione."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:c330e29770e66b20"
+msgstr "Probabilmente l'invasione della regione orientale dell'Erathia è da attribuire al Comando Militare Regio. Nondimeno, i Signori Supremi delle caverne sono in cammino: il vostro compito è quello di respingerli a Nighon e stabilire una testa di ponte nella LORO zona."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:50ee0c2f48609129"
+msgstr "Le forze di AvLee e Bracada ci assisteranno in questa fase finale. Nei tunnel non possiamo permettere la sopravvivenza di avamposti di Nighon e di Eeofol. Dobbiamo impartire ai Signori Supremi delle caverne una lezione che non si dimenticheranno mai. Buona fortuna."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f15429f583f08d31"
+msgstr "Dovreste riuscire a condurre un esercito numeroso a Nighon via mare, attaccandola dall'alto. Tuttavia, fate attenzione perché le scogliere della zona sono estese e pericolose."

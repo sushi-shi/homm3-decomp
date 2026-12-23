@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: xathras prize.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:8ca76be41f522da6"
+msgstr "Il prezzo di Xathras"
+
+msgctxt "map.description"
+msgid "fnv:3a888ce34d867245"
+msgstr "La favolosa Città delle Caverne di Xathras sta cercando il Graal. Il Concilio cittadino offre un premio incredibile a colui che riuscirà a portarglielo."
+
+msgctxt "object.61.92.0.bottle.text"
+msgid "fnv:38fee7a1b0e51e3c"
+msgstr "I mulinelli non sono sicuri, evitateli quando possibile!"
+
+msgctxt "object.60.14.0.sign.text"
+msgid "fnv:a422189b1e124f4b"
+msgstr "Tesoro del pirata Trevor... non oltrepassare!"
+
+#. same: the release has the same text
+msgctxt "town.7.105.1.name"
+msgid "fnv:447363c9b7ce4234"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.88.25.1.name"
+msgid "fnv:b8f7cc41dd4ef984"
+msgstr ""
+
+msgctxt "object.94.68.1.sign.text"
+msgid "fnv:b62951d2bc3eed58"
+msgstr "Tomba degli Sconosciuti - Non toccare!"
+
+msgctxt "object.98.70.1.event.message"
+msgid "fnv:c043eaffd6df0c1d"
+msgstr "Dal sarcofago escono dei fantasmi che vi attaccano!"
+
+msgctxt "object.97.68.1.event.message"
+msgid "fnv:ca64c9f83d6d0ebd"
+msgstr "I fantasmi dei morti si svegliano e vi attaccano!"
+
+msgctxt "event.1.message"
+msgid "fnv:310cbbd2c6f516f2"
+msgstr "Si vocifera che i capi di Xathras cercheranno tutti gli eroi nelle vicinanze, nella speranza di trovare il Graal per primi ed evitando, dunque, di pagare la ricompensa."
+
+msgctxt "event.2.message"
+msgid "fnv:dceeee32fe4a536c"
+msgstr "Fino a oggi non eravate nemmeno sicuri dell'esistenza della Città di Xathras, ma in questo momento avete fra le mani una lettera firmata dal Signore Supremo Xian, con l'offerta di UN MILIONE di pezzi d'oro a colui che porterà il Graal in questa città."
+
+msgctxt "event.3.message"
+msgid "fnv:c91166d16cf9754e"
+msgstr "Durante la colazione, vi si avvicina un consigliere con delle notizie. Pare che la lettera che avete ricevuto sia stata inviata a tutti gli abitanti del regno! Non deve quindi stupire che anche gli altri capi stiano mobilitando le loro forze. A quanto pare, non sarete solo voi a cercare il Graal!"

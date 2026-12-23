@@ -1,0 +1,420 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: yog.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0dd32c90fcaebba2"
+msgstr "野蠻人的誕生"
+
+msgctxt "campaign.description"
+msgid "fnv:8889369f1ed13a08"
+msgstr "尤格一直都在魔法學院學習如何成為一位巫師，不過他的野蠻人血統卻驅策他成為一位戰士。尤格接受了溫斯頓‧包拉格斯的邀請，打算加入克魯洛德的大軍。很不幸的是，布拉卡達的巫師會用盡一切方法阻止他離開。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:92939ff0cffd0780"
+msgstr "你從來沒有對魔法在行過，你的神燈精靈血統也沒多大幫助。不過日子總算是還過得去，直到上個月你的愛人薇朵蜜娜變得太過自負。她的法力使她腐化，讓她變成了一位降巫師。從那時開始，你就變得非常憎恨魔法了。現在你下定決心離開巫師的生活，希望完成你的夢想....成為一位野蠻人戰士。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:6d7610942aaf8941"
+msgstr "我在布拉卡達的巫師底下接受魔法訓練都是為了我的母親，她是一位神燈精靈。但是我的身體裡也流著我那位野蠻人父親的血，而且我覺得我比較想拿的是利劍而不是法杖。命運似乎默認這一切，因為我竟然接到克魯洛德的溫斯頓‧包拉格斯公爵的請帖，邀請我加入他的軍隊。是到了我該離開此處的時候了，但是我知道我的教授們不會不戰而放我一馬的。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:fe1c45779f55d8be"
+msgstr "在你征服了果亞之後不久，一位使者來到，他來自於烏加克，也就是克魯洛德的首都。令你訝異的是，這是公爵的私人使者。在你閱讀信件時，你發現克魯洛德的野蠻人對你的戰技非常感到興趣。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:dcccd23173379c12"
+msgstr "自從從布拉卡達逃離後，我已經被好幾支克魯洛德軍隊攻擊了。我不明白為甚麼會這樣，我是公爵親自邀請來的客人呀！我必須趕快到首都去搞清楚為甚麼克魯洛德和他所有的軍隊都開始與我為敵。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:2b3bd46de132bf56"
+msgstr "你離開包拉格斯的會議時心情非常愉快，為了要趕快展現你的實力，你趕到塔塔利亞希望將天使護甲的頭兩個組件送到。一開始你以為這是件簡單的工作：你只要走進城鎮，然後把天使同盟的頭兩個組件交給亞蘭朵拉即可。但是當你由邊界走了幾天的路後，你發現塔塔利亞人不會讓你這麼輕鬆地完成任務。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:e5668e61883bfff6"
+msgstr "當我見到溫斯頓‧包拉格斯時，他承認是他命令克魯洛德軍隊對我展開攻擊的，但是目的是為了測試我的實力，是否夠格加入他們的陣營。我起先非常生氣，但是公爵說是我自己希望成為戰士的，所以理當接受磨練，我身體內的野蠻人血統讓我看到他的誠意。不過接下來包拉格斯還有一連串的測驗，要看看是我否真的決心和布拉卡達的巫師分道揚鑣。我必須把具有魔法的天使同盟神劍拆成四個組件，然後交給位於塔塔利亞、伊拉西亞以及布拉卡達的幾個人手中。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:1788158ce3384aba"
+msgstr "在塔塔利亞停留的時間並不會很久，你也很快地前往伊拉西亞尋找法勒和特文。還好伊拉西亞人和塔塔利亞人相比的話，比較不具有敵意。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:8f9fb4e3d77fb091"
+msgstr "我把神劍的第一部份交了出去，雖然我得克服自己心中的巫師慾望。現在我得找到一個名叫法勒的預言者的小屋，然後交給他另外兩個組件：天堂項鍊與勇氣獅盾。這並不是一件簡單的差事，因為伊拉西亞人對於大舉借道的別國大軍絕對不會很友善。"
+
+msgctxt "scenario.5.region"
+msgid "fnv:1128c4032551c556"
+msgstr "你的旅程的最後一部份就是回到布拉卡達，你知道愛恩正等著你出現。但是你已經別無選擇了，所以你便拔營出發，尋找貝里和歐魯克。"
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:fce0d1b20ba4999d"
+msgstr "溫斯頓‧包拉格斯的最後一道測驗是要我回到布拉卡達，我所拋棄的家鄉。我必須找到一個名叫貝里，還有一個名叫歐魯克的人，然後再把天使同盟最具威力的兩個組件交給他們：審判之劍和天啟頭盔。這還算是比較簡單的部份，我已經準備好要揚棄我所學的所有魔法了。困難的是我得在布拉卡達軍隊中殺出一條血路，而且他們也不可能讓我如願。"
+
+msgctxt "scenario.5.epilogue"
+msgid "fnv:6a4035d0a42c1d6f"
+msgstr "我已經通過公爵的所有測驗了，我已經證明我立志拋棄我的所有魔法，他們已經接納我加入他們的野蠻人大軍了！我的母親一定會對我感到很失望，不過我的克魯洛德的新家族已經用大酒杯歡迎我的加入，並且保證讓我享受許多冒險的樂趣！"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:e0c6133cfa95c57e"
+msgstr "潛逃"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:dba559191cb3ad01"
+msgstr "從布拉卡達逃脫並且佔領克魯洛德的果亞城鎮，便可贏得此場景的勝利。不過如果尤格在作戰時被擊敗，或是在五個月內未能佔領果亞，便算失敗。尤格最高只能升到第 9 級，但是他的經驗點數和技能可以被帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.2.hero.45.name"
+msgid "fnv:cb6a8e1a175795f2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.70.13.0.name"
+msgid "fnv:e3ef39e949176f91"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.5.50.0.name"
+msgid "fnv:751e000de2b6f483"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.70.4.0.name"
+msgid "fnv:25da977e4545fe18"
+msgstr ""
+
+msgctxt "scenario.1.object.57.8.0.monster.message"
+msgid "fnv:beeea2e1943a419c"
+msgstr "「我們在這個山谷中已經平靜渡過許多年頭了，現在你帶著軍隊來一副要找麻煩的樣子，我們沒有辦法忍受這種事情發生！」在你還沒來得及向這些上古巨獸解釋你的來意之前，他們就展開了攻擊。"
+
+msgctxt "scenario.1.object.58.7.0.event.message"
+msgid "fnv:93eb9a7571356615"
+msgstr "日誌第 7 筆記錄：這場戰爭原本可以避免的，我原本只是希望固守在此地，等到追兵稍緩再說，流血是沒有必要的。出現這麼多的上古巨獸，鎮民一定驚恐到了極點。嗯，如果有部隊開進我的老家，我也會覺得很緊張的吧。這些上古巨獸陣亡後，城鎮的防禦已經很脆弱了，當我的軍隊休息過後，我打算進攻果亞鎮，因為如果我讓他們再有另一次機會發動攻擊，誰知道他們會再派出甚麼鬼東西來。"
+
+msgctxt "scenario.1.object.8.24.0.event.message"
+msgid "fnv:5815274966604bb1"
+msgstr "日誌第 4 筆記錄：我先讓我的部隊休息，然後準備作戰通過邊界。正如我的斥候所報告的，邊境守軍非常強大，雖然我的部隊看起來有點憂慮，但是我相信他們能夠撐住的。如果我們....能夠通過邊界，他們的士氣必然會提升。"
+
+msgctxt "scenario.1.object.6.22.0.event.message"
+msgid "fnv:f59ac92937b8a36f"
+msgstr "日誌第 4 筆記錄（續）：這場戰爭真是慘烈，我從來沒想到過會損失這麼多的部隊，我下一次一定要更加小心。不過事過境遷，我已經通過邊界了，我只希望魔法學院的部隊不會也已通過了邊界。這個區域的路並不好走，克魯洛德公爵可能要過一陣子才會發現愛恩已經入侵他的領土了。"
+
+msgctxt "scenario.1.object.32.7.0.event.message"
+msgid "fnv:31751d483b52ddde"
+msgstr "日誌第 5 筆記錄：我的斥候建議我向南走，因為像這種規模的軍隊可能無法通過前面的山地。只要向南走個二到四天，便可以走到果亞鎮所在的山谷的入口。"
+
+msgctxt "scenario.1.object.48.20.0.event.message"
+msgid "fnv:7ed9d4f0e61ca76f"
+msgstr "日誌第 6 筆記錄：一切快要結束了，斥候的地圖顯示出這裡就是果亞鎮所在的山谷的入口，我要集合我的將領並且將大軍開進我的新家。 "
+
+msgctxt "scenario.1.object.56.9.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "這裡的守衛說他們奉令只讓尤格通過。"
+
+msgctxt "scenario.1.object.56.9.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "這裡的守衛說他們只讓尤格通過。"
+
+msgctxt "scenario.1.object.56.9.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "尤格終於來了，你要通過嗎？"
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.72.14.0.hero.name"
+msgid "fnv:cb6a8e1a175795f2"
+msgstr ""
+
+msgctxt "scenario.1.object.72.14.0.hero.biography"
+msgid "fnv:4e627b8934cf3b8c"
+msgstr "尤格師承布拉卡達的巫師多年，但是他寧可多花時間練劍，也不願學習魔法。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:c1430f78580c4d22"
+msgstr ""
+"身為野蠻人酋長和神燈精靈女魔法師之子，你經常發現心中有矛盾。你的母親在你年輕時就把你送進魔法學院，但是當你愈想順她的心意成為一位巫師時，你就愈會發現魔法學院的生活真是無聊至極。你在許多方面愈來愈像你的父親，你花在習劍上的時間比研習魔法教科書的時間要多。你的教授非常氣餒，因為你的戰鬥技巧對魔法會有不良的影響。每當校方試著要讓你更上軌道，你就更加痛恨魔法而且更熱愛冒險生活。\n"
+"\n"
+"事情已經到了一觸即發的程度，直到上星期你接到了溫斯頓‧包拉格斯的一封請帖為止，他是克魯洛德的公爵，他邀請你加入他的大軍。你在作戰時的卓越表現已經傳到了鄰國克魯洛德，而公爵也剛好迫切想要發掘新血輪，因此開始從外國徵召人才。你認為這是你一舉拋棄魔法師生涯的大好時機。\n"
+"\n"
+"你知道魔法學院的人一定會儘全力阻撓這項計劃，他們會封鎖邊界並且派人追殺你。你毫不屈服，派出你的一位同伴找一座城鎮，讓可以你在該處建立自己的部隊，為前往克魯洛德而戰。昨晚你的朋友從距離克拉南不遠的一座城鎮中送來訊息，你只要沿著往南的路一直走，便可以在幾天之內安全抵達。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:08c0159f2a9b36f6"
+msgstr "日誌第一筆記錄：我已經逃亡四天了，仍然沒有看到我朋友所說的那個城鎮。但是我還是得繼續向前走，因為我聽說魔法學院派了他們最厲害的一位法師率領一支軍隊來追殺我，那是一位名叫愛恩的巫師。我唯一的希望就是找到這個隱藏的城鎮，這樣子我便能擊敗愛恩，建立我自己的軍隊，並且順利通過邊界。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:d5d309edb64afb90"
+msgstr "日誌第 2 筆記錄：我們不久前抵達帕登，目前一切尚稱良好，只是我花了比預情更多的時間才建立起這支軍隊。不過我不認為邊境城門能夠擋住愛恩的軍隊多久，她一定會找出通過的方法的。今天一早我派了一名斥候通過邊界進入克魯洛德，尋找一座孤立的城鎮，我可以在此處堅守等待愛恩的到來。只要我愈早離開布拉卡達，情勢便會愈有利。"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:921098cf6c9093af"
+msgstr "日誌第 3 筆記錄：昨晚我的斥候帶回了一些好消息，有個叫做果亞的城鎮位於克魯洛德邊界的東邊，但是他也警告說邊界有重兵防禦。雖然這名斥候無法辨識出守軍的身份，但是他有看到泰坦、人面蛇后、以及大魔法師。看樣子要攻擊這個敵人，我得做好萬全的準備才行。"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:3ae97af0ac6fcd10"
+msgstr ""
+"你找到一本上古時代的魔法書，裡面記載的是邪惡的降巫術，這已經不是你第一次看到類似的書了。\n"
+"\n"
+"當你還在魔法學院之時，你和另一位名叫薇朵蜜娜的學生陷入熱戀。看來異類相吸這話一點都不假，因為與你完全不同的是，她非常熱愛讀書，尤其喜歡研習魔法！這是她的生活，而且她樂在其中。薇朵蜜娜在閒暇之時就搜尋神秘的魔法古籍，結果她終於找到了像這樣的一本書。她不顧教授的警告，研讀了那本書，結果其中的邪惡古文字將她變成了一個降巫師。她現在住在戴賈，她會在那裡渡過餘生。\n"
+"\n"
+"你毫不遲疑地就把這本受詛咒的書給賣了，以交換黃金和資源。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:095b7c90b990575d"
+msgstr "會面"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:43918ace3093ac18"
+msgstr "將尤格帶到克魯洛德的首都烏加克向溫斯頓‧包拉格斯公爵履職，便可贏得本場景的勝利。不過如果尤格在作戰時被擊敗，便算失敗。尤格最高可升到第 15 級，但是他的經驗點數和技能可以被帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.16.16.0.name"
+msgid "fnv:d3bb46a342f5e649"
+msgstr ""
+
+msgctxt "scenario.2.object.18.13.0.event.message"
+msgid "fnv:3ac810dcd79b4e25"
+msgstr "日誌第 11 筆記錄：我想我殺到離首都這麼近的位置，必定能吸引溫斯頓‧包拉格斯的注意了。嗯，我可不會在這裡等待他們發動攻擊，我要這個野蠻人為欺騙我而付出代價！"
+
+msgctxt "scenario.2.object.7.25.1.event.message"
+msgid "fnv:e585e8470c13f1b2"
+msgstr "日誌第 10 筆記錄：我試著想通過這座碉堡，不過這些野蠻人集結得很堅實。我試著想再找出一條通過這些山脈的路，不過我的部隊規模太大了，會損失慘重。還好我找到一些通往地底的通道，看來我轉運了，因為這些山洞看起來並沒有人看守。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6d066917a36aac3e"
+msgstr "愛恩比你所預期的還要早放棄追捕，她為了不想掀起布拉卡達和克魯洛德間的戰爭，在你越過邊界不久後就撤兵了。為了確保安全，你決定繼續停留幾個星期，然後再出發尋找克魯洛德的首都烏加克，向溫斯頓包拉格斯公爵履職。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:dc4f78167a108030"
+msgstr "日誌第 8 筆記錄：我的斥候報告說有數條通往烏加克的路，不過每一條路上都有重兵防禦。克魯洛德一定已把任何接近的外國軍隊視為重大威脅！我必須趕快前往首都履職。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:17f47da3c858771c"
+msgstr "日誌第 9 筆記錄：我的斥候帶回來一些很惱人的消息，克魯洛德人已經準備對我和我的軍隊發動戰爭。我被騙了！溫斯頓‧包拉格斯公爵用邀請我加入的請帖引誘我過來，然後現在我被充滿敵意的部隊給重重包圍了。我不明白為甚麼我會成為這個調虎離山計的主角，但是我一定得逃出去。我會一路殺到溫斯頓‧包拉格斯的家門口，然後把他那奸詐的腦袋砍下。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e406a419c4a717e7"
+msgstr "嚴苛的開始"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:d55b74f5fadefbcd"
+msgstr "將聖者草鞋和神奇護甲拿給亞蘭朵拉，便可贏得本場景的勝利。不過如果尤格在作戰時被擊敗，或是你遺失了天使同盟的任何一個組件，便算失敗。尤格最多可以升到第 18 級，不過他可以將經驗點數和技能帶到下一個場景。"
+
+msgctxt "scenario.3.object.12.68.0.seer.proposal"
+msgid "fnv:ae058f9e1d87a844"
+msgstr "我要找天空之球、淤泥之球、焚風之球、以及暴雨之球，如果你能幫我找到這四樣東西，我就會給你抑制之球。你必須要有抑制之球才能拿到地獄火之劍，而我聽說這是你要完成任務時所需要的東西。"
+
+msgctxt "scenario.3.object.12.68.0.seer.completion"
+msgid "fnv:a2981eb7809ba2b1"
+msgstr "很高興與你做生意，給我那四顆球，我就把抑制之球給你。可別把它給弄丟了，否則你將永遠無法找到地獄火之劍，完成你的任務。"
+
+msgctxt "scenario.3.object.43.61.0.seer.proposal"
+msgid "fnv:c4919f0871273759"
+msgstr "我需要抑制之球，如果你把這顆球給我，我就會給你地獄火之劍。"
+
+msgctxt "scenario.3.object.43.61.0.seer.completion"
+msgid "fnv:361da9d420d1b9ed"
+msgstr "我知道你需要這把劍才能打開封住地底通道的任務大門。請記得，如果你把地獄火之劍給弄丟了，就無法到地底去完成你的任務。"
+
+msgctxt "scenario.3.object.10.36.0.artifact.message"
+msgid "fnv:30b5a2ed63e21e9c"
+msgstr "你已經找到了焚風之球，如果你把這顆球弄丟了，就永遠無法完成你的任務。"
+
+msgctxt "scenario.3.object.9.36.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "這裡的守衛說他們奉令只讓尤格通過。"
+
+msgctxt "scenario.3.object.9.36.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "這裡的守衛說他們只讓尤格通過。"
+
+msgctxt "scenario.3.object.9.36.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "尤格終於來了，你要通過嗎？"
+
+msgctxt "scenario.3.object.8.31.0.artifact.message"
+msgid "fnv:7c07ecfddc145f23"
+msgstr "你已經找到了淤泥之球，如果你把這顆球弄丟了，就永遠無法完成你的任務。"
+
+msgctxt "scenario.3.object.3.31.0.artifact.message"
+msgid "fnv:674caad9f69d1c9a"
+msgstr "你已經找到了暴雨之球，如果你把這顆球弄丟了，就永遠無法完成你的任務。  "
+
+msgctxt "scenario.3.object.1.27.0.artifact.message"
+msgid "fnv:b4436c48cd2e54b0"
+msgstr "你已經找到了天空之球，如果你把這顆球弄丟了，就永遠無法完成你的任務。"
+
+msgctxt "scenario.3.object.9.31.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "這裡的守衛說他們奉令只讓尤格通過。"
+
+msgctxt "scenario.3.object.9.31.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "這裡的守衛說他們只讓尤格通過。"
+
+msgctxt "scenario.3.object.9.31.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "尤格終於來了，你要通過嗎？"
+
+msgctxt "scenario.3.object.2.27.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "這裡的守衛說他們奉令只讓尤格通過。"
+
+msgctxt "scenario.3.object.2.27.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "這裡的守衛說他們只讓尤格通過。"
+
+msgctxt "scenario.3.object.2.27.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "尤格終於來了，你要通過嗎？"
+
+msgctxt "scenario.3.object.2.31.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "這裡的守衛說他們奉令只讓尤格通過。"
+
+msgctxt "scenario.3.object.2.31.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "這裡的守衛說他們只讓尤格通過。"
+
+msgctxt "scenario.3.object.2.31.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "尤格終於來了，你要通過嗎？"
+
+msgctxt "scenario.3.object.37.27.1.seer.proposal"
+msgid "fnv:5c72f39c9ea4e4c5"
+msgstr "啊，你來了，我一直在這裡等你，我是亞蘭朵拉。溫斯頓包拉格斯告訴我你會來，我也聽說你會把神奇護甲和聖者草鞋給我。"
+
+msgctxt "scenario.3.object.37.27.1.seer.completion"
+msgid "fnv:9775010fdf996a82"
+msgstr "這是勇氣項鍊，把這個拿給溫斯頓‧包拉格斯，他就會瞭解你已經完成你的第一階段任務。"
+
+msgctxt "scenario.3.object.35.27.1.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "這裡的守衛說他們奉令只讓尤格通過。"
+
+msgctxt "scenario.3.object.35.27.1.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "這裡的守衛說他們只讓尤格通過。"
+
+msgctxt "scenario.3.object.35.27.1.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "尤格終於來了，你要通過嗎？"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:cfe55c4be1e9d1c0"
+msgstr "在塔塔利亞境內行走數天之後，你發現塔塔利亞人並不希望你出現在他們的國家。由於你可能還要花上一段時間才能找到亞蘭朵拉，因此你在開始搜尋之前先在一座小山谷中建築防禦工事。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:82f42ee0d6926225"
+msgstr "日誌第 12 筆記錄：當我搜尋城鎮之時，我派遣一位斥候出去在鄉間查探，但是仍然沒有發現亞蘭朵拉的蹤跡。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:66b7513964764f2e"
+msgstr "日誌第 13 筆記錄：我所有的斥候都回報說無法找到亞蘭朵拉，希望最後一位遲歸的斥候是因為得到好消息所以擔擱了。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:4f5d52e7668adfc6"
+msgstr "日誌第 14 筆記錄：正當我在擔心那最後一位斥候是否已經被殺時，他帶著好消息回來了，他找到了亞蘭朵拉。不幸的是，由於他已耗盡所有氣力，所以他在提到一個洞穴時就暈倒了。我下令讓他好好休息，明天一早就來向我報告。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:15df6cd877cef746"
+msgstr "日誌第 15 筆記錄：我叫那位已經找到亞蘭朵拉的斥候在休息後來見我，他更詳細的說出了那個洞穴的位置，在主要道路的北邊。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e010a5046c57e7fb"
+msgstr "法洛和特文"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:ba4554dfa5ba7891"
+msgstr "尤格必須要把天堂項鍊和勇氣獅盾交給法洛和特文，便能贏得本場景的勝利。不過如果尤格在作戰時被擊敗或是遺失了任何一件神器，便算失敗。尤格最多可以升到第 21 級，不過他可以將經驗點數和技能帶到下一個場景。"
+
+msgctxt "scenario.4.object.27.35.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "這裡的守衛說他們奉令只讓尤格通過。"
+
+msgctxt "scenario.4.object.27.35.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "這裡的守衛說他們只讓尤格通過。"
+
+msgctxt "scenario.4.object.27.35.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "尤格終於來了，你要通過嗎？"
+
+msgctxt "scenario.4.object.26.18.1.seer.proposal"
+msgid "fnv:d6a201329cfb926d"
+msgstr "「嗨，我是法勒，然後這是特文。溫斯頓‧包拉格斯公爵通知我們說你可能會來，你必須要把勇氣獅盾和天堂項鍊交給我們。」"
+
+msgctxt "scenario.4.object.26.18.1.seer.completion"
+msgid "fnv:9ec37233cf08227e"
+msgstr ""
+"   嗯，別只是杵在那裡！把盾和項鍊給我們，你就可以閃了！喔，等一下！把這個交給公爵，這樣子他就會知道你已經來過我們這裡，也完成你必須做的事情。\n"
+"\n"
+"   當你走到門邊時，法勒走了過來並且為特文的粗魯行為道歉。  \n"
+"\n"
+"  「請原諒特文，他有時候心情會不太好，祝你順利完成剩下的任務。」\n"
+"   你和法勒握了握手，接下來你必須找到貝里和歐魯克才能完成下一階段的任務。"
+
+msgctxt "scenario.4.object.18.8.1.event.message"
+msgid "fnv:69a3932eb7d5ddf9"
+msgstr "日誌第 17 筆記錄：距離我上一次寫日誌已經是很久的事了，因為我實在太忙了。伊拉西亞軍隊比我想像中還要快對我展開攻擊，不過看起來我好像要轉運了。我在湖中央找到一個洞穴，更棒的是法洛和特文好像都在底下的某處。"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:681e22f508fb447f"
+msgstr "在離開塔塔利亞之前，你派出一位使者，將勇氣項鍊拿給溫斯頓‧包拉格斯，這樣子他便會瞭解你已經成功完成第一階段的任務。在派出使者之後，你便前往伊拉西亞準備完成第二階段的任務。你已經在伊拉西亞好幾天了，但是你一直無法找到法洛和特文。你唯一的線索就是一位農夫回憶說他們住在地底某處。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:48aa26ef1a0d3fe3"
+msgstr "日誌第 16 筆記錄：在我目前的位置做好防禦工事並非難事，因為山地就是最好的天然屏障。不過我的斥候帶回來的資訊顯示出我未來的任務並不容易完成。如果我要找到法洛和特文的地底巢穴，我得先深入敵境找到一座守衛隊長的帳蓬。"
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:2ceee39ce0526d72"
+msgstr "回到布拉卡達"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:d1b5d7a48944b8c0"
+msgstr "你必須將天啟頭盔和審判之劍拿給貝里和歐魯克，便能贏得本場景的勝利。不過如果尤格在作戰時被擊敗或是遺失了任何一件神器，便算失敗。尤格最多可以升到第 25 級，不過他可以將經驗點數和技能帶到下一個場景。"
+
+msgctxt "scenario.5.object.35.35.0.seer.proposal"
+msgid "fnv:1883897305d33ccb"
+msgstr "你終於來了，我是歐魯克，我以為你已經發生意外了。你要把審判之劍給我嗎？"
+
+msgctxt "scenario.5.object.35.35.0.seer.completion"
+msgid "fnv:6f0076647501668d"
+msgstr "太好了，把這個當作證明拿給溫斯頓包拉格斯，表示你已經完成你的任務。"
+
+msgctxt "scenario.5.object.35.31.0.seer.proposal"
+msgid "fnv:b4aae5bd6fe50416"
+msgstr "我是貝里，有人告訴我說你會來，你有天啟頭盔要給我嗎？"
+
+msgctxt "scenario.5.object.35.31.0.seer.completion"
+msgid "fnv:d245991152ad93f2"
+msgstr "很好，現在把這把審判之劍拿到歐魯克的家中，他會讓你把勇氣項鍊拿給公爵。祝你好運，再見。"
+
+msgctxt "scenario.5.object.12.17.1.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "這裡的守衛說他們奉令只讓尤格通過。"
+
+msgctxt "scenario.5.object.12.17.1.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "這裡的守衛說他們只讓尤格通過。"
+
+msgctxt "scenario.5.object.12.17.1.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "尤格終於來了，你要通過嗎？"
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:e56cdc8180d86f58"
+msgstr "你馬上派遣一位使者到溫斯頓‧包拉格斯那裡，通知他你已經找到法勒和特文了，也已經把天堂項鍊和勇氣獅盾拿給他們了。使者很快就回來，但來公爵的特別指示：進入布達卡達，並且把天啟頭盔拿給貝里，再將審判之劍拿給歐魯克，然後把完成任務的證明帶回首都來。你知道愛恩一定準備在你回到布拉卡達時將你逮捕，所以你最好要小心一點。"
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:44bbfd46d158b6da"
+msgstr "日誌第 18 筆記錄：我已經把我的斥候送到布拉卡達境內，希望能得到有關愛恩的位置以及其企圖等有用的情報。在我等待斥候的消息的同時，我可以先建立好我的大軍。"
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:0977445e55d91815"
+msgstr "日誌第 19 筆記錄：我的斥候數個小時前回報說沒有愛恩的任何蹤跡，她顯然知道我正在調查她的位置，所以刻意用法術將自己隱藏起來。斥候回報的唯一一個有用的消息就是布拉卡達全國已進入備戰狀態，我不想在我以前的母國浪費太久的時間，所以我打算再派出斥候尋找貝里和歐魯克。"
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:aa7ae4969219efc8"
+msgstr "日誌第 20 筆記錄：我的斥候報告說已經找到貝里和歐魯克了，他們就在我的城鎮南方。我很幸運能夠這麼快就找到他們，愈快離開愛恩的地盤愈好。"

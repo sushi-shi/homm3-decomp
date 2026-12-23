@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: search for the grail.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:81fd4b0adf71c394"
+msgstr "La Quête du Graal"
+
+msgctxt "map.description"
+msgid "fnv:6b52f9cf19ee1b25"
+msgstr "Quelque part dans ce pays repose le Graal. Votre mission est divine: trouvez le Graal et ramenez-le! Mais prudence, nombreux sont ceux qui le cherchent aussi pour le compte de vos ennemis. "
+
+msgctxt "event.1.message"
+msgid "fnv:e2ec55977e64de78"
+msgstr "Tous les rapports ont été analysés, tous les textes sacrés étudiés, et toutes les histoires écoutées. Cela ne fait aucun doute: le Graal est dans cette région. Trouvez-le, et rapportez-le dans une ville sous contrôle. Nous n'accepterons aucun échec."

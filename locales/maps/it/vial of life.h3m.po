@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: vial of life.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:1e2fa1cb3c2f687c"
+msgstr "La fiala della vita"
+
+msgctxt "map.description"
+msgid "fnv:c9916c15089d375b"
+msgstr "Il Re di Kyran ha una malattia estremamente rara, che può essere curata con la Fiala del Sangue della Vita. Trovatela e portatela al sovrano per vincere la partita."
+
+msgctxt "rumour.1"
+msgid "fnv:809674233786d070"
+msgstr "I vampiri hanno la Fiala del Sangue della Vita e la stanno nascondendo."
+
+msgctxt "rumour.2"
+msgid "fnv:62e5e4cf1bfdda49"
+msgstr "Le isole sono collegate da monoliti."
+
+msgctxt "rumour.3"
+msgid "fnv:94b55c24f38ab159"
+msgstr "Il dragone Wrethen custodisce la Fiala del Sangue della Vita. Sarà la morte per chi lo importuna. "
+
+#. same: the release has the same text
+msgctxt "town.15.24.0.name"
+msgid "fnv:aab56d214f7e6797"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.90.45.0.name"
+msgid "fnv:aac36e214f8aa6a6"
+msgstr ""
+
+msgctxt "object.89.95.0.sign.text"
+msgid "fnv:2d93a55a0b5abefe"
+msgstr "Penisola di riparo, tutte le creature sono benvenute!"
+
+msgctxt "object.5.93.0.sign.text"
+msgid "fnv:215ea41614862816"
+msgstr "Campi di rifugi, penisola 2. Tutte le creature sono benvenute!"
+
+msgctxt "object.56.26.0.sign.text"
+msgid "fnv:146de77e5b815df3"
+msgstr "Abitante attuale: Fiona della fiamma - non attaccare per 333 anni."
+
+#. same: the release has the same text
+msgctxt "town.59.16.0.name"
+msgid "fnv:aab56e214f7e694a"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:d2ce203d6b9ac366"
+msgstr "Il Re di Kyran ha bisogno della Fiala del Sangue della Vita per sopravvivere. Portategliela per primo e otterrete la vittoria!"

@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for ardintinny.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:be12e64411bd2e09"
+msgstr "阿丁特尼之戰"
+
+msgctxt "map.description"
+msgid "fnv:f26e00149b1c2bb3"
+msgstr "你與其他4位領主企圖奪下獎章海灣，這裡有一條利潤豐厚的貿易路線。你必須搶在其他對手之前或是 6 個月的時間之內攻佔阿丁特尼，此乃控制獎章海灣的城鎮。"
+
+msgctxt "rumour.1"
+msgid "fnv:46297e27e146d74d"
+msgstr "有2座通往地底世界的門。"
+
+msgctxt "rumour.2"
+msgid "fnv:74bbe92d995473a0"
+msgstr "一座只能經由巨石柱前往的小島，是唯一通往阿丁特尼的道路。"
+
+msgctxt "object.33.42.0.sign.text"
+msgid "fnv:521bcbc61c690a0a"
+msgstr "道路盡頭"
+
+msgctxt "object.50.28.0.event.message"
+msgid "fnv:25501f5bb633fb59"
+msgstr "在你替一位受凍的老婆婆取暖後，她祝福你下次作戰時能得到好運氣。"
+
+msgctxt "town.54.23.0.name"
+msgid "fnv:cfd365bd874d50e3"
+msgstr "麥森隆"
+
+msgctxt "town.109.66.0.name"
+msgid "fnv:d8d5e4a4c05772fc"
+msgstr "凡森"
+
+msgctxt "object.100.61.0.sign.text"
+msgid "fnv:6b2f0998d725c406"
+msgstr "小心周遭的事件。"
+
+msgctxt "object.100.60.0.event.message"
+msgid "fnv:3fd308582d30887d"
+msgstr "離家太遠使你的部隊開始思念故鄉。"
+
+msgctxt "object.100.62.0.event.message"
+msgid "fnv:f17577719f5292a2"
+msgstr "一群強盜突然間衝出來，把你的黃金和寶石搶走！"
+
+msgctxt "object.101.61.0.event.message"
+msgid "fnv:cb4bdec6d01f6132"
+msgstr "你弄丟了你的幸運兔腳！"
+
+msgctxt "object.99.62.0.event.message"
+msgid "fnv:6d1c58b3af6b6e3b"
+msgstr "在古老的埋葬場中閒逛後，馬兒竟然辦起事來。你的部隊因為馬匹褻瀆了這塊可怕的地方，因而士氣下降。"
+
+msgctxt "town.115.124.0.name"
+msgid "fnv:b17872df247d94d3"
+msgstr "賽倫尼爾"
+
+msgctxt "town.27.113.0.name"
+msgid "fnv:d4d79e20c18fb691"
+msgstr "珍塔爾"
+
+msgctxt "town.26.63.0.name"
+msgid "fnv:18662143d9552a47"
+msgstr "艾柏渥席"
+
+msgctxt "town.86.41.0.name"
+msgid "fnv:93a51158a03e3339"
+msgstr "阿丁特尼"
+
+msgctxt "object.13.34.0.bottle.text"
+msgid "fnv:b87a96758e2fc534"
+msgstr "小心前方的落石！"
+
+msgctxt "object.72.110.0.artifact.message"
+msgid "fnv:2289912d4a5279de"
+msgstr "你看到前方有一顆奇異的光球，它的魔力強到你距離如此遠也能感受到。很不幸地是剛好有5位大天使用這顆球來玩遊戲，你想要攻擊他們搶奪那顆光球嗎？"
+
+msgctxt "object.87.22.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "你的長官總是說：「在進入未知領域之前，最好能夠事先準備妥當能夠迎接一場大混戰。」從經驗中你瞭解到他是對的，也許此時是檢查部隊的時候，以防萬一。"
+
+msgctxt "object.104.49.0.event.message"
+msgid "fnv:d11b5be91e6a30a4"
+msgstr "你的長官總是說：「在進入未知領域前務必準備妥當。」他有一個總是說對話的壞毛病，因此你最好聽他的話，好好檢查一下你的部隊。"
+
+msgctxt "object.94.115.0.event.message"
+msgid "fnv:a52824962f65f08e"
+msgstr "你的老長官曾說：「讓部隊準備妥當再開始開拔，如果你在戰爭開始前就缺乏前瞻力，是不可能獲得勝利的。」也許此時正是聽從她的建議、檢查部隊的時候。"
+
+msgctxt "object.43.110.0.event.message"
+msgid "fnv:c17f0e2626344a4e"
+msgstr "你的父親在你的生命中一直對你說：「進入未知領域前請準備妥當。」就因為他一向如此小心謹慎，因此他過了長久而安逸的一生。現在聽從古訓正是時候。"
+
+msgctxt "object.60.97.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "你的長官總是說：「在橫越不瞭解的區域之前，最好能夠事先準備妥當能夠迎接一場大混戰。」從經驗中你瞭解到他是對的，也許此時是檢查部隊的時候，以防萬一。"
+
+msgctxt "object.93.128.1.event.message"
+msgid "fnv:9cd92c8e0f593d4b"
+msgstr "你的部隊想念陽光和野外的生活，他們已逐漸喪失了希望，認為自己永遠回不到地面上了。"
+
+msgctxt "object.92.128.1.event.message"
+msgid "fnv:cd79262b95f5c467"
+msgstr "你的部隊開始想念陽光，也開始喪失了希望。"
+
+msgctxt "event.1.message"
+msgid "fnv:3e932976a1621503"
+msgstr "控制阿丁特尼的人民已經叛亂了，他們吊死了索爾米斯領主。現在藉由貿易路線所得到的豐厚收入，他們已經宣佈獨立。馬格多爾國王下詔表示凡是能收復該城的領主，就能接收獎章海灣的經營權。"
+
+msgctxt "event.2.message"
+msgid "fnv:a6b6cd48285d1f22"
+msgstr "你與其他4位領主企圖率先奪取阿丁特尼，根據你的間諜指出，阿丁特尼是由佈滿濃密叢林的山脈所圍繞。"
+
+msgctxt "event.3.message"
+msgid "fnv:66c1417f664413fc"
+msgstr "你的顧問建議你儘快開發你的大陸，最近的一些動亂和麻煩已經減少礦物產量。你必須派人驅使農民更努力工作，此外這裡應該也有可召募生力軍的地方，幫助你打下阿丁特尼。"
+
+msgctxt "event.4.message"
+msgid "fnv:7a7349ab827a8f9b"
+msgstr "據報此區域有許多卑鄙的生物出沒！當你離開宮殿之時，這些生物竟然膽大包天到進入你的區域。太粗魯了！"
+
+msgctxt "event.5.message"
+msgid "fnv:3d7a1c598e6bc46e"
+msgstr "你儘快地派出斥候去搜尋有關巨石柱的線索，你最好先知道你是否需要一位處女、一隻小牛、或是其它東西才能得到巨石柱的能力。你必須花費一資源來完成這項小任務。"
+
+msgctxt "event.6.message"
+msgid "fnv:7b4090a63e2ea32a"
+msgstr "發現在公海中可能藏有寶藏，你派出你的船艦在海上搜索。你腦中都是滿載著黃金的船隻回港的畫面，你馬上下令建造6艘新的船隻。"
+
+msgctxt "event.7.message"
+msgid "fnv:3cd723a86e4551db"
+msgstr "一艘船拖著破爛的船身進港，它損壞得相當嚴重。他們遭遇到了強風和惡劣的天候，使得船隻不斷地撞在礁石上。他們確實也被奇怪的漩渦帶到獎章海灣中，只可惜該處沒有任何陸地可供登陸。"
+
+msgctxt "event.8.message"
+msgid "fnv:5214fe7e753539b3"
+msgstr "你的斥候還沒有回來，他們從巨石柱那裡回來不應該會花這麼久的時間。他們只要去調查巨石柱需要甚麼才能運送軍隊，然後馬上回來就好了。他們到哪裡去了？"
+
+msgctxt "event.9.message"
+msgid "fnv:5e5da60ed4392eb0"
+msgstr "那些斥候有可能會隨時出現...."
+
+msgctxt "event.10.message"
+msgid "fnv:85d220ba0d9d300b"
+msgstr "你的另一艘遭到噩運的船隻回來了，這一艘船上滿載著貴重的水晶，它成功地在珊瑚礁中航行(幾乎滅頂)並且返航了。它在西北方找到了一個小島，上面富產水晶。他們並沒有留在當地與土著交談。"
+
+msgctxt "event.11.message"
+msgid "fnv:4fd5f32b5a0a71f9"
+msgstr "下落不明的斥候使你徹夜難眠。"
+
+msgctxt "event.12.message"
+msgid "fnv:267b8693730ce2b5"
+msgstr "終於有一位斥候回來了，很不幸他幾乎損失他所有的部隊，你給他的所有黃金也都用完了。「我們航行到另一個國度，但是一直沒能抵達阿丁特尼，我們能回家已經是大幸了。」這不是你期待中的好消息。"
+
+msgctxt "event.13.message"
+msgid "fnv:84eaffd752b6b772"
+msgstr "另一位斥候，也是你所想的最後一位，終於在離鄉多時後回來了。他抵達了阿丁特尼！憑藉著運氣，他抵達了通往阿丁特尼的中央小島。無論如何，你必須同意這是一項危險而艱苦的任務。"

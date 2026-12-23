@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: free for all.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:102a4eb54f14dbb7"
+msgstr "Ring volný"
+
+msgctxt "map.description"
+msgid "fnv:c0c8fcb0568bcc99"
+msgstr ""
+"Jsi to ty proti sedmi sousedům. Budeš však muset někoho přesvědčit, aby ti pomohl, pokud ovšem nejsi natolik silný, že to zvládneš sám.\n"
+"Skvělé pro vrácení úderů v multiplayeru!"
+
+msgctxt "event.1.message"
+msgid "fnv:a66d28bf63169149"
+msgstr "Země byla rozdělena po celé generace. Proměnlivé náboženské a politické přesvědčení jednotlivých kmenů způsobilo, že kdysi největší národ světa se rozdělil do osmi vojenských frakcí."
+
+msgctxt "event.2.message"
+msgid "fnv:d72acb71b520815b"
+msgstr "Zatím žádná z frakcí nebyla schopna získat kontrolu nad ostatními - vždy, když jedna ze skupin zesílila, ostatní se postavili proti ní. Jenže každý z nich současné hledal šanci, jak upevnit svoje mocenské postavení."
+
+msgctxt "event.3.message"
+msgid "fnv:1ffb2d474d501447"
+msgstr "Dnes má všech osm frakcí vyrovnané síly a navíc v současnosti neexistuje žádná aliance. Dokážeš přesvědčit své sousedy, aby na tebe neútočili dostatečně dlouho na to, abys stihl vybudovat vlastní silnou armádu? Konečně máš dlouho očekávanou šanci sjednotit celou zemi pod jediného vladaře... TEBE!"

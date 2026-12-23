@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: realm of chaos.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:d367ee8dbf53ed9d"
+msgstr "Le Règne du Chaos"
+
+msgctxt "map.description"
+msgid "fnv:0d59b8a8a1914f6b"
+msgstr "Les Bons veulent anéantir la Brute, qui en veut au monde entier, et les Truands se cachent dans la neutralité en attendant que les autres s'entretuent pour tout s'approprier. Et chacun dans son coin oeuvre à l'accomplissement de ses funestes rêves. "
+
+msgctxt "object.9.7.0.sign.text"
+msgid "fnv:97998c13a9cd20c2"
+msgstr "Juste au Sud des Terres de Glace se trouve la porte des Enfers. Longue vie aux forces de la Lumière!"
+
+msgctxt "object.48.3.0.monster.message"
+msgid "fnv:e363c68364b943d0"
+msgstr "Vous les contemplez jouer avec un collier qui scintille au soleil et décidez de vous l'approprier."
+
+msgctxt "object.57.62.0.sign.text"
+msgid "fnv:bce5a97ebc351a50"
+msgstr "Chemin pour de meilleurs troupes."
+
+msgctxt "object.46.34.1.sign.text"
+msgid "fnv:5abe3299fa88e129"
+msgstr "Ici, on tire les étrangers à vue!"
+
+msgctxt "object.51.65.1.sign.text"
+msgid "fnv:b76e4f435a66b9a1"
+msgstr "Attention à ces satanés culs-bénis."
+
+msgctxt "object.9.22.1.event.message"
+msgid "fnv:3b64b4e6027ca14f"
+msgstr "Une grande bataille s'est déroulée sur ce sol autrefois. Le meilleur des chevaliers est tombé ici, après un combat terrible contre les forces du Mal, et son dernier souffle a été pour maudire les Ténèbres. Depuis ce jour, la malédiction a marqué cette terre de son empreinte.  "
+
+msgctxt "object.23.39.1.event.message"
+msgid "fnv:97e2abc4f5d3dc4d"
+msgstr "En entrant dans cette région, vous pénétrez le territoire d'où le monde du dessous tire toute sa puissance. Ici se trouve la source de pouvoir du Shangri-La. "
+
+msgctxt "object.18.43.1.sign.text"
+msgid "fnv:9d98ed38b606737c"
+msgstr "L'amende est de 500 pièces d'or pour jet d'ordure illicite à Shangri-La."
+
+msgctxt "object.18.38.1.event.message"
+msgid "fnv:498c1a086eddecdb"
+msgstr "Alors que vous nettoyez vos armes, un Elfe vêtu d'un étrange uniforme bleu jaillit de derrière les buissons. Puis il vous fixe d'un sale oeil et dit: \"Vous étiez prévenu, il est interdit de jeter des ordures ici. L'amende est de 500 pièces d'or.\" Tout penaud, vous payez. "
+
+msgctxt "object.23.43.1.sign.text"
+msgid "fnv:f930268da0e7ca66"
+msgstr "Bienvenue à Shangri-La."
+
+msgctxt "event.1.message"
+msgid "fnv:85598f0eaa7ac655"
+msgstr "Chacun de vos bons voisins a son propre plan pour anéantir le mal et vos opinions divergent tant, qu'une petite guerre a éclaté. L'heure est venue pour vous de montrer qui est le maître, avant de débarrasser le monde du démon voué à sa perte. "
+
+msgctxt "event.2.message"
+msgid "fnv:d10738d95e2e7b71"
+msgstr "Vous pensiez vous être fait un allié solide pour conquérir le monde et ses richesses, et votre déception est immense. Tout porte à croire qu'il n'a pas l'intention de partager avec vous. Un tel égoïsme mérite une juste punition. Avec, cerise sur le gâteau, un grand pillage pour finir."
+
+msgctxt "event.3.message"
+msgid "fnv:5874cf2a100f0b85"
+msgstr "Cela fait des années que vous et vos deux ignobles voisins argumentez en vain sur la meilleure manière de conquérir le monde. Votre patience a des limites qui ont été franchies. Le plus simple paraît d'éliminer toute opposition avant d'oeuvrer à la réalisation du rêve ultime. "

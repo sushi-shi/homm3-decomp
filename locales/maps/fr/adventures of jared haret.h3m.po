@@ -1,0 +1,156 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: adventures of jared haret.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:0aa35ba65fd7ca73"
+msgstr "Les aventures de Jared Haret"
+
+msgctxt "map.description"
+msgid "fnv:bdf7366ba4008de4"
+msgstr "Le célèbre explorateur Jared Haret pourra t-il sortir des catacombes obscures dans lesquelles il est perdu et retrouver le chemin de son foyer ? "
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.1.hero.2.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.80.name"
+msgid "fnv:17c069115cd937be"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.3.start.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.3.hero.33.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.3.hero.44.name"
+msgid "fnv:fdb59cbd6a24dc1f"
+msgstr ""
+
+msgctxt "object.21.10.0.event.message"
+msgid "fnv:e3480dc6847e6649"
+msgstr "Finalement, après si longtemps, revoilà le soleil. Vos troupes, comme vous, célèbrent ce grand moment, mais malgré tout le voyage n'est pas terminé."
+
+msgctxt "object.8.4.0.monster.message"
+msgid "fnv:8e2495b0a0b5dc21"
+msgstr "Les magiciens déclarent : \"Tumlac a dit de ne laisser personne, surtout pas vous.\""
+
+#. same: the release has the same text
+msgctxt "object.5.18.0.hero.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr ""
+
+msgctxt "object.5.18.0.hero.biography"
+msgid "fnv:b41373d3e0e9b88e"
+msgstr "Thenith est le second lieutenant de Tumlac et lui est particulièrement loyal."
+
+msgctxt "object.5.7.0.event.message"
+msgid "fnv:ed81ddab99d504cb"
+msgstr "Un petit groupe de grands arbalétriers et de spadassins se blottit autour d'un feu de camp. Ces troupes étaient précédemment dans votre garnison; désormais c' ne sont plus que des réfugiés. Comme ils acceptent de rejoindre vos rangs, vous jurez de les venger."
+
+msgctxt "object.27.24.0.event.message"
+msgid "fnv:2c69159e8070bb73"
+msgstr "D'habitude, les anges préfèrent rester à l'écart, mais vous pourrez peut-être convaincre ceux là de rejoindre vos rangs."
+
+msgctxt "object.25.9.0.event.message"
+msgid "fnv:65bd8394df42908e"
+msgstr "Mauvaise nouvelle ! Le contremaître vous annonce que votre château a été capturé par Tumlac. Il semble que revenir à la surface n'a pas mit fin à votre périple."
+
+msgctxt "object.7.32.0.hero.biography"
+msgid "fnv:0574f6b9760fa88e"
+msgstr "Josephine est le premier lieutenant de Tumlac est lui est dévouée corps et âme."
+
+msgctxt "object.31.25.0.sign.text"
+msgid "fnv:7932e678984ed9eb"
+msgstr "Bienvenue au château Har-- Tumlac. Interdit à tout membre des Haret."
+
+msgctxt "object.31.27.0.event.message"
+msgid "fnv:cd728e4856b9ea98"
+msgstr "Une bande de bandits dégringole des arbres à votre approche. Vous reconnaissez en eux des loyaux sujets de la famille Haret. \"Nous sommes restés cachés trop longtemps, M Haret. Reprenons votre château et bottons le train de Tumlac.\" Sur ces mots ils se joignent à vous."
+
+msgctxt "town.35.23.0.name"
+msgid "fnv:2621909e24aa4bef"
+msgstr "Château Haret"
+
+msgctxt "town.11.29.0.name"
+msgid "fnv:96d56542ac04b851"
+msgstr "Château Tumlac"
+
+#. same: the release has the same text
+msgctxt "object.34.24.0.hero.name"
+msgid "fnv:fdb59cbd6a24dc1f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.7.33.1.hero.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr ""
+
+msgctxt "object.7.31.1.monster.message"
+msgid "fnv:7df9ae7edb671530"
+msgstr "Les troglodytes se précipitent pour protéger leur trésor."
+
+msgctxt "object.19.32.1.event.message"
+msgid "fnv:c5c48e25e9493e50"
+msgstr "Un contingent d'archers d'élite qui erre ici depuis trop longtemps rejoint votre armée avec plaisir."
+
+msgctxt "object.25.7.1.event.message"
+msgid "fnv:877f69b665da6cde"
+msgstr "Il semble qu'un éboulement ait bloqué le passage de gauche. Heureusement il n'y avait rien d'important là-bas."
+
+msgctxt "object.16.13.1.artifact.message"
+msgid "fnv:8152d3d6795994f0"
+msgstr "Ces jambières sont vieilles et ont manifestement utilisées moult fois (Sans doute avant que leur propriétaire n'ait été rôti)."
+
+msgctxt "object.16.14.1.artifact.message"
+msgid "fnv:a675b1c0cac47d32"
+msgstr "Un antique arc repose près du squelette d'un elfe mort depuis longtemps. Comme vous vous en saisissez, vous adressez une courte prière pour l'âme du pauvre hère."
+
+msgctxt "object.25.19.1.event.message"
+msgid "fnv:e7725f0f637b1b4c"
+msgstr "Quelques archers d'élite et des croisés retenus captifs par les minotaures décident qu'il serait plus prudent de rejoindre votre armée."
+
+msgctxt "object.25.26.1.artifact.message"
+msgid "fnv:de19d3d17a784ad7"
+msgstr "Des marques de griffes sur ces gants, vous déduisez que les minotaures ont du essayer de les enfiler, mais apparemment sans succès."
+
+msgctxt "object.26.25.1.event.message"
+msgid "fnv:a4a49e7b3d77d6dd"
+msgstr "Quelques archers d'élite et des croisés retenus captifs par les minotaures se joignent à vous."
+
+msgctxt "object.15.13.1.artifact.message"
+msgid "fnv:b40e9ec35e99adfb"
+msgstr "Ce superbe casque semble n'avoir que quelques éraflures."
+
+msgctxt "object.16.19.1.event.message"
+msgid "fnv:1dbf9666d96068b5"
+msgstr "Un petit ordre de moines retenus captifs par les minotaures se joignent à vous."
+
+#. same: the release has the same text
+msgctxt "object.29.11.1.hero.name"
+msgid "fnv:17c069115cd937be"
+msgstr ""
+
+msgctxt "object.30.3.1.event.message"
+msgid "fnv:07109a678c625ff1"
+msgstr "Un petit groupe de spadassins qui semblent perdu et en plein désarroi, vous fait de grands signes amicaux."
+
+msgctxt "event.1.message"
+msgid "fnv:722a45ac3ed7653f"
+msgstr "Un éboulement derrière vous vous a séparé de votre or et de votre armée. Pour arranger le tout, votre carte elle aussi a été perdue. Bon. Jared Haret ne s'est jamais laissé abattre par l'adversité, ce n'est pas maintenant que ça va commencer. Ca passe ou ca casse !"

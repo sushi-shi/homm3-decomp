@@ -1,0 +1,106 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven gold.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:039310b4da43746a"
+msgstr "Krasnoludzkie złoto"
+
+msgctxt "map.description"
+msgid "fnv:51ad5074a99a34b9"
+msgstr "W okolicy rozpętała się gorączka krasnoludzkiego złota wywołana wielkim szczęściem Invisa Smythersa (znanego krasnoludzkiego górnika), który odnalazł żyłę wartą 75000 sztuk tego cennego kruszcu. Miejscowi władcy organizują wyprawy poszukiwawcze. Wygra ten, który pierwszy zdobędzie równowartość skarb"
+
+msgctxt "rumour.1"
+msgid "fnv:6a3948a344ad3707"
+msgstr "W okolicy są jeszcze żyły złota warte ponad 50000 sztuk złota."
+
+msgctxt "rumour.2"
+msgid "fnv:30b132412d329bb0"
+msgstr "Krasnoludy dysponują podziemnym skarbcem, wypchanym tonami drogocenności, wartych ponad 150000 sztuk złota."
+
+msgctxt "object.22.18.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Gdy krasnoludy atakują, zauważasz, że mają kieszenie wypchane częścią złota z kopalni."
+
+msgctxt "object.28.13.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Gdy krasnoludy atakują, zauważasz, że mają kieszenie wypchane częścią złota z kopalni."
+
+msgctxt "object.8.2.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Gdy krasnoludy atakują, zauważasz, że mają kieszenie wypchane częścią złota z kopalni."
+
+msgctxt "object.9.16.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Gdy krasnoludy atakują, zauważasz, że mają kieszenie wypchane częścią złota z kopalni."
+
+msgctxt "object.18.21.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Gdy krasnoludy atakują, zauważasz, że mają kieszenie wypchane częścią złota z kopalni."
+
+msgctxt "object.32.3.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Gdy krasnoludy atakują, zauważasz, że mają kieszenie wypchane częścią złota z kopalni."
+
+msgctxt "object.28.33.1.event.message"
+msgid "fnv:e8a49ba8bf4a202c"
+msgstr "Rozpuszczający złoto skalny śluz wyciekł spod ziemi i skonsumował część twoich surowców."
+
+msgctxt "object.13.16.1.sign.text"
+msgid "fnv:caa24fa068251fbf"
+msgstr "Skarbiec krasnoludów. Nie wchodzić!"
+
+msgctxt "object.16.35.1.resource.message"
+msgid "fnv:da91a81ab5c682ec"
+msgstr "Ten wielki stos złota jest zdaje się pilnowany przez obserwatorów; czy chcesz spróbować go zabrać?"
+
+msgctxt "object.11.34.1.event.message"
+msgid "fnv:3b7fd3740990b37a"
+msgstr "Zawał w skalnym korytarzu powoduje mały zamęt w twojej armii. Musisz wynająć grupkę krasnoludzkich górników, aby odkopali część jednostek. W całym tym zamieszaniu część twoich surowców zostaje spałaszowana przez złotożerny skalny śluz."
+
+msgctxt "object.29.5.1.event.message"
+msgid "fnv:69311942aee50f8b"
+msgstr "Rozpuszczający złoto skalny śluz wyciekł spod ziemi i skonsumował część twoich surowców."
+
+msgctxt "object.14.7.1.event.message"
+msgid "fnv:75f4be6980d2d406"
+msgstr "Na przeciwległej ścianie komnaty widać połyskujące złoto."
+
+msgctxt "object.34.33.1.resource.message"
+msgid "fnv:03ac44172e7e768e"
+msgstr "Przed żyłą złota pojawia się niewielka armia krasnoludów i ostrzega, że złoto dostaniesz dopiero po ich trupach. Wygląda na to, że jest to bogata, świeża żyła. Czy chcesz z nimi walczyć?"
+
+msgctxt "object.3.14.1.event.message"
+msgid "fnv:a1b0af9384df2100"
+msgstr "Z ukrycia wyskakuje więcej krasnoludów i bierze cię na cel."
+
+msgctxt "object.4.19.1.event.message"
+msgid "fnv:a1b0af9384df2100"
+msgstr "Z ukrycia wyskakuje więcej krasnoludów i bierze cię na cel."
+
+msgctxt "object.8.9.1.resource.message"
+msgid "fnv:020c84fabd46d312"
+msgstr "Przed żyłą złota pojawia się niewielka armia krasnoludów i ostrzega, że złoto dostaniesz dopiero po ich trupach. Wygląda na to, że jest to bogata, świeża żyła. Czy chcesz z nimi walczyć?"
+
+msgctxt "object.10.16.1.monster.message"
+msgid "fnv:51060dab4fdf20ef"
+msgstr "Cała horda krasnoludów rusza na ciebie w obronie swoich skarbów."
+
+msgctxt "object.34.6.1.resource.message"
+msgid "fnv:020c84fabd46d312"
+msgstr "Przed żyłą złota pojawia się niewielka armia krasnoludów i ostrzega, że złoto dostaniesz dopiero po ich trupach. Wygląda na to, że jest to bogata, świeża żyła. Czy chcesz z nimi walczyć?"
+
+msgctxt "event.1.message"
+msgid "fnv:f3a90ba0b080f587"
+msgstr "Wraz z odkryciem w podziemnych kopalniach wielkich złóż złota, okolicę atakuje gorączka złota. Zwiadowcy donoszą, że krasnoludy dobrze strzegą swych zapasów, więc lepiej uważaj."
+
+msgctxt "event.2.message"
+msgid "fnv:551d02edbae82d8a"
+msgstr "Przybywa armia drobnych poszukiwaczy złota. Dajesz im trochę kruszcu, aby sobie poszli, zanim znajdą wielkie złoża, które powinny przypaść tobie."
+
+msgctxt "event.3.message"
+msgid "fnv:113e96c0b6880a4b"
+msgstr "Rozpuszczający złoto skalny śluz przesączył się do twego magazynu i roztopił część skarbów. A niech go chwyci migrena! Sprzątaczki będą musiały harować całą noc."

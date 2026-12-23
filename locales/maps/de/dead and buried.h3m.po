@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dead and buried.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a3374c5a35614cb"
+msgstr "Tot und begraben"
+
+msgctxt "map.description"
+msgid "fnv:47758c853738028e"
+msgstr "Gegen wen wollt Ihr zuerst kämpfen? Gegen die Toten oder die Begrabenen?"

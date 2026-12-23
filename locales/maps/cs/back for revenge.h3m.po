@@ -1,0 +1,152 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: back for revenge.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:0bc4d72ea9713033"
+msgstr "Zpět pro pomstu"
+
+msgctxt "map.description"
+msgid "fnv:4cf5d9554cf8461d"
+msgstr "Jak legendy praví, uplynuly již tisíce let od doby, kdy poslední z behemotů uprchl do hor skrýt se před honáky a lovci kožešin. Nyní se behemoti vrátili vykonat pomstu. Vesnice v podhůří naléhavě potřebují tvoji pomoc při zabíjení prastarých zvířat."
+
+msgctxt "town.107.5.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Pomoc počítači."
+
+msgctxt "town.16.25.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus počítači."
+
+msgctxt "town.8.95.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus pro počítač."
+
+msgctxt "object.21.111.0.event.message"
+msgid "fnv:e50159c1d7a2c97c"
+msgstr "Na mýtině nedaleko cechu otrokářů jsi našel kostru. V její kostěné ruce vidíš kouzelnou knihu. Mrtvý už ji nebude potřebovat, tobě bude určitě více ku prospěchu. Rozevíráš mrtvé prsty a bereš si ji. Cítíš se přitom trochu provinile."
+
+msgctxt "town.140.24.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus pro počítač."
+
+msgctxt "town.111.139.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus počítači."
+
+msgctxt "town.76.140.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus počítači."
+
+msgctxt "object.99.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Slyšeli jsme o tvé snaze porazit ty pradávné potvory a rozhodli jsme se přidat a bojovat za společnou věc."
+
+msgctxt "object.98.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Slyšeli jsme o tvé snaze porazit ty pradávné potvory a rozhodli jsme se přidat a bojovat za společnou věc."
+
+msgctxt "object.97.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Slyšeli jsme o tvé snaze porazit ty pradávné potvory a rozhodli jsme se přidat a bojovat za společnou věc."
+
+msgctxt "object.95.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Slyšeli jsme o tvé snaze porazit ty pradávné potvory a rozhodli jsme se přidat a bojovat za společnou věc."
+
+msgctxt "town.128.5.0.event.1.message"
+msgid "fnv:02d4c87bb84e9161"
+msgstr "Měšťané jsou náramně rádi, že právě ty jsi nyní jejich vůdcem. Rozhodli se podpořit tě v tvých činech."
+
+msgctxt "town.128.5.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus počítači."
+
+msgctxt "town.113.38.0.event.1.message"
+msgid "fnv:83011409b82a5ce0"
+msgstr "Měšťané jsou náramně rádi, že právě ty jsi nyní jejich vůdcem. Rozhodli se podpořit tě v tvých činech."
+
+msgctxt "town.113.38.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bojovníci pro počítač."
+
+msgctxt "town.50.85.0.event.1.message"
+msgid "fnv:704448e3eb0fafa6"
+msgstr "Obyvatelé města se jsou potěšeni způsobem tvého vedení a nabízí ti pomoc ve tvém úkolu porazit dávné bestie."
+
+msgctxt "town.50.85.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus počítači."
+
+msgctxt "object.91.51.0.monster.message"
+msgid "fnv:bb3e8ad706fda076"
+msgstr ""
+"Když jsi připravil své muže k útoku na to množství bestií, jeden z behemotů předstoupil. Jasným a hlasitým hlasem řekl: \"Byli jsme loveni příliš dlouho. Po staletí jste z nás rvali kůži a prodávali svým lidem. Ten čas je pryč, dnes zemřete VY.\"\n"
+"A pak zaútočili."
+
+msgctxt "object.115.50.0.event.message"
+msgid "fnv:ed4c7db2757042e4"
+msgstr "Zastavil jsi své oddíly nedaleko brány a před nadcházející bitvou jim povoluješ krátký odpočinek. Právě když jsi zvedal měch s vínem ke rtům, vzduch se před tebou začal třpytit. Tasíš meč a úžasnou rychlostí krájíš obraz lebky, který se vlní před tebou. Meč však zjevením volně prochází. Poznal jsi, že se jedná o iluzi, a tak trpělivě čekáš, až přízrak zmizí. Těsně předtím, než se tak stane, přízrak promluví: \"Varuji tě. Toto místo není pro živé.\" Stejně jako se objevil, obraz najednou zmizel."
+
+msgctxt "object.113.49.0.event.message"
+msgid "fnv:9a69cf3d5143cd50"
+msgstr "Rychle jsi prošel branou. Bitva se vydařila. Tvé ztráty naštěstí nebyly příliš velké. Dal jsi vojsku povel k pohybu, když tu se znovu rozvlnil vzduch a opět se před tebou zjevil přízrak té samé lebky. A i nyní promluvila: \"Varovala jsem tě, ale ty jsi neposlouchal. Za to teď zaplatíš!\". Víš, že iluze ti nemůže ublížit, a tak trpělivě čekáš, až zmizí. Najednou jsi však obklopen duchy draků."
+
+msgctxt "object.124.7.0.event.message"
+msgid "fnv:9d087b690bb60802"
+msgstr "Cesta, která byla před pěti minutami volná, je nyní přeplněná stovkami gremlinů, kteří se vynořili zpoza stromů a všichni unisono zpívají: \"Drž se dál od našeho hradu.\""
+
+msgctxt "object.123.8.0.sign.text"
+msgid "fnv:ac692423b72bf5f3"
+msgstr "Gremliní cesta"
+
+msgctxt "object.104.120.0.sign.text"
+msgid "fnv:ce8f4881f6f36e22"
+msgstr "Vítejte na Krystalovém ostrově. Užijte si váš pobyt."
+
+msgctxt "object.86.55.0.event.message"
+msgid "fnv:bae0139979db9b8c"
+msgstr "Jak se tak potulujete po horách, udělal sis chvilku a pořádně se rozhlédl kolem. Kosti a zpola sežrané... věci... leží všude kolem. Cítíš, že behemoti už nejsou daleko."
+
+msgctxt "object.99.56.0.event.message"
+msgid "fnv:7977bc1ab5948acc"
+msgstr ""
+"Když jste se přiblížili na dohled bráně, zastavili jste a nasloucháte zvukům podobným hromu. Hromu? Ze zcela čisté oblohy?\n"
+"S vědomím, že se nelze vrátit zpět, jsi nechal shromáždit oddíly a tvé vojsko se pohnulo vpřed vstříc svému osudu."
+
+msgctxt "object.92.52.0.event.message"
+msgid "fnv:202be1639633c224"
+msgstr "Dosáhl jsi vrcholu malého kopce a zvuk hromu je stále hlasitější a hlasitější. A najednou to vidíš. To nebyl hrom, co jste slyšeli, ale řev stovek a stovek behemotů. Nastávající bitva bude možná o dost tužší, než jsi předpokládal."
+
+msgctxt "town.23.51.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus pro počítač."
+
+msgctxt "town.109.98.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr "Bonus počítači."
+
+msgctxt "event.1.message"
+msgid "fnv:b5e92e035f39f882"
+msgstr "Tisíce let byli behemoti vybíjeni kvůli své kožešině, která vždy byla a i nyní stále ještě je velmi vysoce ceněna. Behemotí kůže byla tak oblíbena, že se kvůli ní dostala tato zvířata téměř na pokraj vyhubení. Většina lidí věřila, že behemoti vymřeli - ale jen do doby, než jednoho dne začaly tyto bestie terorizovat země v blízkosti hor. Musíš vesničanům pomoci v průběhu pěti měsíců, jinak behemoti kompletně zničí vše v celém kraji."
+
+msgctxt "event.2.message"
+msgid "fnv:760fc62fe1e5cc1e"
+msgstr "Tvoji výběrčí vybrali daně a přidali peníze do pokladnice."
+
+msgctxt "event.3.message"
+msgid "fnv:693c9618e46dbdc6"
+msgstr ""
+"Chvíli po setmění jsi rozbil tábor. Netrvalo dlouho a zaslechl jsi přijíždějícího jezdce. Ten se prodral mezi stromy, zastavil se přímo před tebou a předal depeši. Otevřel jsi zprávu a čteš: \"Další dvě města byla zničena. Musíš si pospíšit, musíš najít ty behemoty, nebo zničí zemi. Nezajímá mě, jak to uděláš, ani kolik vojska máš k dispozici. Jsou lstivější, než se zdají: všichni naši zvědové se dostali do slepé uličky. Bojujeme s nepřítelem, kterého nemůžeme polapit. Prosím, pospěš si!\"\n"
+"Rychle napíšeš odpověď a předáš ji poslovi. Vydáváš rozkaz, posel dostává nového čerstvého koně a ihned se obrací k odjezdu."
+
+msgctxt "event.4.message"
+msgid "fnv:b3ade23eb17efd32"
+msgstr "Až doteď byly útoky behemotů sporadické. Panovalo přesvědčení, že se jedná o náhodné střety - nyní však bestie sešly z hor v neuvěřitelných množstvích. Nevěda přesně, co král zamýšlí, rozhodl ses vyslat k němu několik poslů. Doufejme, že má představu, co dělat. "
+
+msgctxt "event.5.message"
+msgid "fnv:951d77ff8c168cf3"
+msgstr "Nyní je již vše jasné. Důvodem, proč behemoti neustále unikají zvědům a pronásledovatelům, jsou brány, kterými naši muži nemohou proniknout. Alespoň něco. Už na nic nečekáš, rychle píšeš zprávu o svých objevech a posíláš ji po rychlém kurýrovi přímo králi."

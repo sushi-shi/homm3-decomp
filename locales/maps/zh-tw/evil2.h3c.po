@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil2.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8aff9d1998f745cf"
+msgstr "國王萬歲"
+
+msgctxt "campaign.description"
+msgid "fnv:b8801040cfc80d04"
+msgstr "伊拉西亞的戰事是對戴賈國最好的一件事，如果大規模的戰爭正好為我們的不死軍團提供了絕佳的收割時機。今日我們將逐漸茁壯，而明日我們將為自己征服伊拉西亞。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:23128c66a62847a5"
+msgstr "將我們從伊拉西亞放逐的葛萊風哈特國王已經死了，奈恩和伊歐佛的入侵帶來他的死亡，至少現在我們可以建立我們的軍隊自己進攻伊拉西亞，然而，首先我們需要一位戰術家，你必須找到葛萊風哈特國王的墳墓。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:fee7d9586ef26280"
+msgstr "我們國家的目標就是殺掉那個把我們從伊拉西亞放逐的人，無論如何，奈恩和伊歐佛後來的入侵給我們帶來意想不到的幫助，伊拉西亞充滿了死人，對降巫師來說，這是一個豐收的季節，也是一個戰爭的季節。凱薩琳皇后是個難纏的敵人，為了擊敗伊拉西亞剩餘的部隊，我們需要一位比她更偉大的戰術家。我們有一個計畫....一個反諷的計劃，當凱薩琳正忙著策劃對付奈恩和伊歐佛的最後幾場戰役時，你必須潛入伊拉西亞並找出葛萊風哈特國王的墳墓。當你找到葛萊風哈特國王的墳墓所在地時，我們將讓這個死掉的國王復活，把他變成我們的爪牙。有葛萊風哈特國王指揮我們的部隊，他的老家將成為我們的死者之地。"
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:004febf1c93ed2f3"
+msgstr "葛萊風哈特國王復活之時，就是前國王威爾瑪不幸的開始。葛萊風哈特國王已經掌控軍隊的指揮權....也重新奪回王座，他控制死者的能力是前所未見的，這預示我們的進攻行動將會成功。然而，我們的領主正看著他們的新國王，尋找任何一絲的弱點。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:9ff261fa78aaa5ff"
+msgstr "我們可以沿著伊拉西亞的邊界找尋一個完美的地區，在那裡召喚足夠的生物組織一個軍隊，而不會引起伊拉西亞軍隊的注意。建立一支軍隊，但是要快，我們馬上要用到這些軍隊。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:757c0ee35741d11a"
+msgstr "在我們開始對伊拉西亞進行大規模的攻擊之前，我們必須補充我們的兵力。伊拉西亞稠密的人口將提供我們所需要的新兵，侵略這個區域，讓我們所需的軍隊復活。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:cc3aaf73f3671fef"
+msgstr "有一位傲慢的死亡騎士不想加入這場進攻伊拉西亞的光榮戰役，他相信只要他置身事外，他的土地就能逃過伊拉西亞軍反擊的蹂躪，現在應該是命令他服從的時刻了。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:9493706d0d22c2d2"
+msgstr "一個名叫莫特的死亡騎士拒絕服從葛萊風哈特的命令， 必須要殺雞儆猴，才能讓其他人不敢再有類似的叛逆行徑。因此莫特和他的部隊必須被孤立，你必須滲透他的部隊、殺掉他、奪取他的指揮權。如果他死了，你就可以讓他復活，將他雇用到你的軍隊中。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:22025db5b6e62ab5"
+msgstr "時間已到了，葛萊風哈特國王的亡魂選擇此時為進攻的時刻，從戴賈各地來的部隊都會傾入伊拉西亞，並且淹沒整個伊拉西亞。你出擊的地點是由葛萊風哈特國王親自圈選的，你發誓絕不會失敗。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:351b54b5a755471d"
+msgstr "伊拉西亞的軍隊就在我們前面，是到了勇敢攻擊的時刻了，葛萊風哈特曾經訓練過他們的將領，因此他必定知道他們的戰術。士氣將會決定這場戰役的勝敗，士氣並不是這些不死生物的要素，一旦我們用這些不死生物補足我們的軍力，我們的部隊將會增大而他們的士氣將會開始動搖。然後我們將蜂擁而上，葛萊風哈特將立刻再次統治伊拉西亞。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:2b7fb162e175f207"
+msgstr "獅鷲之心"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:6f6fe7f7c7b6252f"
+msgstr "你必須要在 3 個月之內把壓迫之靈帶到史東凱索城，才能獲得勝利。找出預言者─完成預言者的任務，你就可以得到一件可帶到下一個場景的獎品。"
+
+msgctxt "scenario.1.town.18.23.0.name"
+msgid "fnv:073c9fdc16df5b6e"
+msgstr "史東凱索"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:a379ff0d51d48229"
+msgstr "我們的間諜報告說葛萊風哈特國王的陵墓是在伊拉西亞北部邊界的史東凱索城內，也就是和奈恩與伊歐佛的交戰區內。找到這個地方並且佔領之，我們就能使這位國王復活。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:9b6d15ff72495966"
+msgstr "你也必須要找出壓迫之靈，然後把它帶到史東凱索成，因為使國王復活的祭典上必須要用到這件神器。不過你得要快一點─如果他的遺體失去了靈魂，就對我們一點用處都沒有了。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:6cc1858d2ea6a998"
+msgstr "收割季節"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a530c17221c301f2"
+msgstr "你必須要在 3 個月之內聚集 2500 具骷髏。有些邊境守衛只准帶有上一個場景的任務神器的英雄通過，不過在邊境守衛後的神器可以帶到下一個場景中。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:4b0d038e8c044ab9"
+msgstr "為了要以奇襲奪下伊拉西亞，我們必須在 3 個月之內發動攻擊。不過我們的軍隊實力還沒有強大到能夠發動全面攻擊的地步，我們希望你能延著伊拉西亞邊界「採收」一些生物，把他們轉化成足夠數量的不死生物，以便讓我們發動戰役。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7c7a2047c594fdab"
+msgstr "一如以往，你的動作必須要快。我們要奇襲伊拉西亞，所以我們不能拖延超過3個月的時間，在那時我們一定要能提供 2500 具的骷髏。如果你失敗了，我們就再也沒有機會抵抗伊拉西亞了。不准失敗。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:52e1715b1313dd38"
+msgstr "你的長官寄給你一封信，上面說：「你開始的進度不錯，但是你現在只剩 3 個星期的時間來完成任務了。」"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:ef29662e7309edf0"
+msgstr "你的長官寄給你一封信，上面說：「我知道你在趕工中，不過請記住，我們需要的是 2500 具骷髏，而現在距離我們發動攻擊的時間只剩下 2 週了。」"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fef0505cd220ee9c"
+msgstr "你的長官寄給你一封信，上面說：「從今天算起的一個星期後，我們就要攻擊伊拉西亞了。我相信你知道失敗是絕對不能被容許的。」"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:8be8cd013dcacda2"
+msgstr "你的一位顧問走過來說：「我們剛剛得知山德羅和他的軍隊已經在此區域被俘擄了，如果你能找到他並且救出他，對我們的任務一定有所幫助。」"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:12a950832e623a0b"
+msgstr "肉體懲罰"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7009e1c6f51020b1"
+msgstr "你必須擊敗死亡騎士莫特，才能夠獲得勝利。有些邊境守衛只准帶有上一個場景的任務神器的英雄通過，不過在邊境守衛後的神器可以帶到下一個場景中。"
+
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:1e116919b5200013"
+msgstr "莫特"
+
+msgctxt "scenario.3.player.1.hero.70.name"
+msgid "fnv:1e116919b5200013"
+msgstr "莫特"
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:5548e2c4a226321c"
+msgstr "漩渦是通往死者洞穴的大門，而幻術護肩則是鑰匙。"
+
+msgctxt "scenario.3.object.63.66.0.hero.name"
+msgid "fnv:1e116919b5200013"
+msgstr "莫特"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:c7dde834ac83ad96"
+msgstr "你收到一封來自死亡法師國王葛萊風哈特的信，上面說：「指揮官：我的一位將領─死亡騎士莫特，似乎不是很願意服從我的命令，他甚至認為我們不應該攻打伊拉西亞。很好，我們的計劃就不再需要他的參與了。」"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:b1a199e271bd1646"
+msgstr "「不過我們卻需要他的軍隊，而且我絕對不能容許任何不服從命令的人不受到懲罰。你的任務是找到莫特並且殺了他，這樣子你就可以再把他復活，並且讓他成為你軍隊的一份子。完成這項任務後，你就能取代他而成為我的新將領。」"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:26c8964a7b064bf7"
+msgstr "就連看著這位不死國王的親筆簽名，都會讓你感到不寒而慄。你馬上寫下你的答覆，簡單明瞭：「我會不辱使命的。」你絕對不能讓莫特把你擊敗。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:ab8ba68a78973ad6"
+msgstr "日以繼夜"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "你必須要佔領所有敵方城鎮和城堡，並且擊敗所有敵方英雄，才能夠獲得勝利。有些邊境守衛只准帶有上一個場景的任務神器的英雄通過，不過你所得到的獎品是很可觀的。"
+
+msgctxt "scenario.4.object.56.79.0.artifact.message"
+msgid "fnv:de8a21113188298c"
+msgstr "在你面前的是傳說中的泰坦短劍，預言者很久以前就預測會由你所得到。你要宣佈這是你的神器嗎？"
+
+msgctxt "scenario.4.object.50.79.0.artifact.message"
+msgid "fnv:54f0b47604a47ccf"
+msgstr "在你面前的是傳說中的泰坦胸甲，預言者很久以前就預測會由你所得到。你要宣佈這是你的神器嗎？"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:e88c879588c6b5ad"
+msgstr "你收到葛萊風哈特國王親自下達的指令，你要從伊拉西亞邊境的三個堡壘發動攻擊。我們所受到的抵抗應該是很薄弱的，不過你必須要在他們的援軍抵達之前儘快肅清該區域。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:75dc36cac64fa554"
+msgstr "很明顯葛萊風哈特國王希望奪回伊拉西亞的王位，不過這一次他希望是以征服的方式完成。你可以聞到一大堆生物的味道，等待著採收成不死生物。去吧，時候到了。"

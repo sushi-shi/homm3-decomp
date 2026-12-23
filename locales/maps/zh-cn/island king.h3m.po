@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island king.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:760f241b79232923"
+msgstr "骨肉相残"
+
+msgctxt "map.description"
+msgid "fnv:f04687a9fce9153e"
+msgstr "老国王驾崩后，他的七个儿子谁都不服谁，均认为自己最有资格继承王位。既然心平气和的谈判已经无济于事，那只有兵戈相见，用武力来证明谁是这里真正的主宰。其实大家心里都明白，如果继承人的问题得不到及时解决的话，整个国家将陷入四分五裂的危险局面。"
+
+msgctxt "object.35.96.0.guard.proposal"
+msgid "fnv:82c51f30df7d3ac3"
+msgstr "这个金矿里面十分危险。如果你的等级未达到11级，门口的卫兵根本不会让你进去。"
+
+msgctxt "object.35.96.0.guard.progress"
+msgid "fnv:b4e258c11b4ead89"
+msgstr "卫兵禁止等级低于11级的菜鸟进入此地。"
+
+msgctxt "event.1.message"
+msgid "fnv:e52b283d3b9b3b09"
+msgstr "老国王还没有来得及指定继承人，就匆忙撒手人圜。他的七个儿子年龄相仿，分别是国王的七个妻子所生，平时相处还算容洽。但在王位继承人如此重大的问题上，就顾不上兄弟情谊了。每个人都认为自己最有资格继承王位。这场王位之争很快从相互间的争吵演变为骨肉相残的血战。他们率领各自的支持者，决定用武力来证明自己的实力。如果继承人的问题得不到及时解决的话，整个国家将陷入四分五裂的危险局面。"

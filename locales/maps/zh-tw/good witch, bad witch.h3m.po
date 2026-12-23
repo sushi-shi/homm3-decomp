@@ -1,0 +1,213 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good witch, bad witch.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:aa13010a7b475f2d"
+msgstr "好女巫，壞女巫"
+
+msgctxt "map.description"
+msgid "fnv:e210935a0a623518"
+msgstr "哥琪莉亞是東方的壞女巫，她決定請求南邊的魔法師支援，以便擴展她的疆界。如果這些援軍來到，一切就完了。葛琳達身為西方的好女巫，決定在時間用完前阻止這項行動。"
+
+msgctxt "player.1.start.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "葛琳達"
+
+msgctxt "player.1.hero.120.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "葛琳達"
+
+#. same: the release has the same text
+msgctxt "player.2.start.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.121.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+msgctxt "player.2.hero.123.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr "邪惡表兄弟"
+
+msgctxt "town.107.73.0.name"
+msgid "fnv:ef31058adb652985"
+msgstr "東女巫 "
+
+msgctxt "town.107.73.0.event.1.message"
+msgid "fnv:dd703c8b40d6e8f3"
+msgstr "降巫師讓壞女巫獲得加權。"
+
+#. same: the release has the same text
+msgctxt "object.106.74.0.hero.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+msgctxt "object.106.74.0.hero.biography"
+msgid "fnv:f45e0848060d7f0c"
+msgstr "哥琪莉亞是東方的壞女巫，她決定請求南邊的降巫師支援，以便接收這整個區域。她的死敵葛琳達是唯一能夠阻止她的人。"
+
+msgctxt "object.38.39.0.hero.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "葛琳達"
+
+msgctxt "object.36.39.0.sign.text"
+msgid "fnv:43c060c04478b9a3"
+msgstr "灰色的石磚路。"
+
+msgctxt "object.13.43.0.event.message"
+msgid "fnv:6de2ac19885f6438"
+msgstr "看到那些美麗的罌粟花妳感到很驚奇，妳打個哈欠後馬上就睡著了。一會兒之後妳醒過來，感到有點奇怪，突然間一群小鬼從四處圍過來。"
+
+msgctxt "town.11.60.0.name"
+msgid "fnv:86e5c289b190b66e"
+msgstr "小矮人城鎮"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:0f3e9dafe861ffac"
+msgstr "南往小矮人城鎮"
+
+msgctxt "object.72.15.0.event.message"
+msgid "fnv:b4bad156fda2950b"
+msgstr "哥琪莉亞的部隊在此伏擊妳！"
+
+msgctxt "object.63.61.0.sign.text"
+msgid "fnv:7dd7bb9dcfbda055"
+msgstr "石翼魔峽谷。小心！"
+
+msgctxt "object.62.61.0.event.message"
+msgid "fnv:e6193d3a6b5ba65c"
+msgstr "石翼魔從山上翻下來並且展開攻擊！"
+
+msgctxt "object.0.32.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "石人從水晶之中走出並且展開攻擊。"
+
+msgctxt "object.3.33.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "石人從水晶之中走出並且展開攻擊。"
+
+msgctxt "object.3.31.0.sign.text"
+msgid "fnv:b466ec651b231823"
+msgstr "水晶場。小心守衛者！"
+
+msgctxt "object.2.71.0.monster.message"
+msgid "fnv:7d9b04d7650d0e61"
+msgstr "精靈們願意加入妳的陣營對抗壞女巫，並且讓妳擁有資源加權。"
+
+msgctxt "object.3.81.0.event.message"
+msgid "fnv:969601002b9897a1"
+msgstr "一群僧侶堵在城門口，要求妳給他們資源。妳最好聽從他們的話，如果不的話，下場會很慘。"
+
+msgctxt "object.16.52.0.sign.text"
+msgid "fnv:76bbde67ec0f8289"
+msgstr "小矮人撤退。"
+
+msgctxt "object.66.37.0.sign.text"
+msgid "fnv:f984c639a919def1"
+msgstr "人面鳥峽谷。"
+
+msgctxt "object.87.48.0.box.message"
+msgid "fnv:b55e27235cc0a217"
+msgstr "妳在箱子裡發現一些鏽巨人，妳給他們上了點油後，他們就復活了並加入妳的陣營！"
+
+msgctxt "object.11.32.0.event.message"
+msgid "fnv:3806ce639d00195d"
+msgstr "妳在路邊發現了一群膽小的豺狼人，在經過一小時推心置腹的交談後，他們重拾勇氣並決定加入妳的陣營。"
+
+msgctxt "object.74.47.0.sign.text"
+msgid "fnv:dfdad37a48472964"
+msgstr "孤獨沼澤。"
+
+msgctxt "object.107.65.0.artifact.message"
+msgid "fnv:3b1156b067353c8b"
+msgstr "當妳接近那遺跡後，一群綠龍突然間飛下來並且向妳宣戰，妳要和牠們一戰嗎？"
+
+msgctxt "object.102.63.0.sign.text"
+msgid "fnv:f0cc05b1982138ca"
+msgstr "卡薩拉的貯藏所，小心！"
+
+msgctxt "object.74.54.0.sign.text"
+msgid "fnv:1431efb433020658"
+msgstr "小心邪惡森林！"
+
+msgctxt "object.25.22.0.monster.message"
+msgid "fnv:7e48c06d697d2eb6"
+msgstr "北方的邪惡騎士向妳敬了個禮，然後便展開攻擊。"
+
+msgctxt "object.26.64.0.sign.text"
+msgid "fnv:db4d5cded381a836"
+msgstr "小矮人商店。"
+
+msgctxt "object.44.51.0.sign.text"
+msgid "fnv:c3013c2c861b02a1"
+msgstr "緊急基金。"
+
+msgctxt "object.5.63.0.sign.text"
+msgid "fnv:4e755aaa1db34cda"
+msgstr "小矮人池。禁止游泳！"
+
+msgctxt "town.39.38.0.name"
+msgid "fnv:29b14ac71272f84a"
+msgstr "翡翠城"
+
+msgctxt "object.97.41.0.event.message"
+msgid "fnv:1a64d247cb2deaec"
+msgstr "當妳靠近陵墓之時妳注意到有個石板，上面寫著「葛琳達」。"
+
+msgctxt "object.40.9.0.monster.message"
+msgid "fnv:d03566ee87c3dd12"
+msgstr "北方的石翼魔怒目注視著妳，在攻擊之前牠們羞辱妳的名字並且做出不雅的動作。"
+
+msgctxt "object.94.74.0.event.message"
+msgid "fnv:fc55368f68ccbadb"
+msgstr "這個駐防地是用來防止哥琪莉亞進入的，不幸的是，它可能也會防止妳出去。"
+
+msgctxt "object.75.57.0.event.message"
+msgid "fnv:97cd02de957c34c8"
+msgstr "妳發現一顆蘋果還掛在樹上，便把它摘下來吃。「如果我把妳身上的一部份拔下來吃，妳會如何？」那顆樹大吼，突然間它和附近的樹木都展開攻擊！"
+
+msgctxt "object.92.36.0.hero.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr "邪惡表兄弟"
+
+msgctxt "object.32.31.0.event.message"
+msgid "fnv:edbcef50828e9c99"
+msgstr "不死生物由沙地上冒起並展開攻擊，很明顯地，這是壞女巫的幹的好事。"
+
+msgctxt "object.96.78.0.guard.proposal"
+msgid "fnv:bff8d90c7b5759bd"
+msgstr "一個疲倦的老守衛說：「只有擊敗北邊那些石翼魔的人才能通過。」"
+
+msgctxt "object.96.78.0.guard.progress"
+msgid "fnv:bb48b922e5a8c961"
+msgstr "那個疲倦的老守衛看著你說道：「我沒有聽說任何有關北方的石翼魔已被擊敗的事，所以妳不能過去。」"
+
+msgctxt "object.96.78.0.guard.completion"
+msgid "fnv:8c6037b54566c4c7"
+msgstr "妳擊敗北方那些邪惡的石翼魔的消息傳得很快，妳現在要通過嗎？我勇敢的女巫？"
+
+msgctxt "object.96.79.0.event.message"
+msgid "fnv:1617c850360dc0c7"
+msgstr "妳看到了一個如水晶般清澈的小池塘，旁邊有些衣物。把那些衣服撿起來後，妳認為那曾是一個女巫的，為何她會把衣服留在這裡則不得而知。當妳正要離開時，你注意到有一個訊息被刻寫在池塘旁的地上，上面寫道：「我被融解了....」"
+
+msgctxt "object.97.77.0.event.message"
+msgid "fnv:15fbd8a231335374"
+msgstr "效忠哥琪莉亞讀石翼魔突然衝出沼澤並展開攻擊。"
+
+msgctxt "event.1.message"
+msgid "fnv:610ab7f772e23d24"
+msgstr "當妳準備好要出發前往阻止哥琪莉亞時，妳忠心的地獄犬托托以及牠的一小群朋友出現，加入妳的部隊中。"
+
+msgctxt "event.2.message"
+msgid "fnv:7f6a494a642b343d"
+msgstr "一個破碎的聲音說道：「我會抓到妳的，我的小美人，還有妳的地獄犬托托也是一樣！」狂笑聲逐漸消失在遠處。 "
+
+msgctxt "event.3.message"
+msgid "fnv:f635803963216b67"
+msgstr "一群飽受哥琪莉亞的言辭所折磨的小矮人捐出兩千塊黃金給「打死壞女巫基金會」。"

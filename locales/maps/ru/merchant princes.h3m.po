@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: merchant princes.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:f0aa63a3055a26c7"
+msgstr "Принцы торговли"
+
+msgctxt "map.description"
+msgid "fnv:685a671150dafe19"
+msgstr "Столкновение принцев владеющих разными ресурсами вылилось в настоящую торговую войну.  Воистину деньги - изобретение дьявола."
+
+msgctxt "event.1.message"
+msgid "fnv:e79696d60eb84294"
+msgstr "Вам больше не удается заставить врагов быть повежливее, придется утихомиривать их другими средствами.  Уничтожение конкуренции не только стабилизирует цены, но и даст тебе фору при выходе на новые рынки.  Тебе неизвестны угрызения совести, твой бог - золото, и только золото."
+
+msgctxt "event.2.message"
+msgid "fnv:3753077661ba8b09"
+msgstr "Сегодня день расчетов.  Все торговцы должны отчислить часть товаров и денег в счет гильдии, это традиция."

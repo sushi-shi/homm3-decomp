@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: divided loyalties.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:201e9d75aafb709a"
+msgstr "Podzielone zdania"
+
+msgctxt "map.description"
+msgid "fnv:baf24894402b5513"
+msgstr "Kiedyś zaprzyjaźnieni, mieszkańcy ziemi rozdzielili się na dwie grupy, które wypowiedziały sobie wojnę. Ich konflikt pociągnął za sobą identyczne konsekwencje w stosunkach pomiędzy Władcami Podziemi. Żeby zwyciężyć musisz zdobyć wszystkie zamki wroga."
+
+msgctxt "object.17.66.0.sign.text"
+msgid "fnv:a13ca9a0d9624aa3"
+msgstr "Miasto Orków, Wensal. Elfom wstep wzbroniony!"
+
+msgctxt "object.23.26.0.sign.text"
+msgid "fnv:492d19baa4061458"
+msgstr "Witamy w Atha, przepięknym mieście goblinów."
+
+msgctxt "object.68.62.0.resource.message"
+msgid "fnv:db037eb892ae4199"
+msgstr "Grupa Ogrów pilnuje całej góry złota. Masz ochotę na mała potyczkę?"
+
+msgctxt "object.6.23.0.resource.message"
+msgid "fnv:a08fd3705cd55c16"
+msgstr "Tego złota pilnuje niewielki oddział krasnoludów. Chcesz ich zaatakować?"
+
+msgctxt "object.51.26.1.sign.text"
+msgid "fnv:cdf1c8f19f7fa853"
+msgstr "Łaźnie Tryglodytów... prosimy o zachowanie ciszy!"
+
+msgctxt "object.0.62.1.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "Zza drzew wyskakują bandyci!"
+
+msgctxt "object.21.33.1.resource.message"
+msgid "fnv:ba37ccb8ecd83dee"
+msgstr "Tego złota pilnuje niewielki oddział krasnoludów. Chcesz ich zaatakować?"
+
+msgctxt "object.23.38.1.sign.text"
+msgid "fnv:ec927e1750054a99"
+msgstr "Witamy w Dwith."
+
+msgctxt "object.39.20.1.event.message"
+msgid "fnv:bf48dff92785d9f3"
+msgstr "Rozzłoszczone krasnoludy wyskakują z kopalni i atakują."
+
+msgctxt "object.37.19.1.sign.text"
+msgid "fnv:0762fcde956859b8"
+msgstr "Krasnoludzka kopalnia złota. Wstęp wzbroniony."
+
+msgctxt "event.1.message"
+msgid "fnv:03ffefd47aeaaee7"
+msgstr "Buduj swoją potęgę, niszcz wroga, ale uważaj - bliskość Portali Ziemi oznacza że wróg może cię zaskoczyć!"

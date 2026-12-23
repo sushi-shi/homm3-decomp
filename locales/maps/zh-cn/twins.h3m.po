@@ -1,0 +1,75 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: twins.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:489d6c261a9af5a0"
+msgstr "双胞胎"
+
+msgctxt "map.description"
+msgid "fnv:c04d8fc7bc419f24"
+msgstr "听说王子要结婚了，举国上下一片欢腾，不过，有一个人却在暗中冷笑。"
+
+msgctxt "object.20.21.0.event.message"
+msgid "fnv:379aaccc947cace5"
+msgstr "你来到了这个陌生的地方，所有的人对你都爱理不理的。"
+
+msgctxt "object.10.3.0.sign.text"
+msgid "fnv:5560bd7e05599c27"
+msgstr ""
+"东面很危险。\n"
+
+msgctxt "object.28.12.0.event.message"
+msgid "fnv:dc78ccdead10ea56"
+msgstr "你在路过一片树林的时候中了敌人的埋伏。"
+
+msgctxt "object.8.33.0.event.message"
+msgid "fnv:5dab77f65e3afc07"
+msgstr "你在路上遇到了一个女人，她送给你一些非常有趣的东西。"
+
+msgctxt "object.1.24.0.event.message"
+msgid "fnv:a70344a403a6f461"
+msgstr "你中了埋伏！"
+
+msgctxt "object.10.27.0.event.message"
+msgid "fnv:c20059fa4e35b652"
+msgstr "你的士兵向你献上了战利品。"
+
+msgctxt "town.8.25.0.event.1.message"
+msgid "fnv:0ef00914d22c3380"
+msgstr "你收到了国王的来信：“我儿年幼无知，竟然违背我的意愿要和你的双胞胎姐姐成婚，她根本就没有能力帮助我儿治理国家。我看好的是你，我相信你才是新娘的合适人选，现在离他们成婚还有六个月，好好考虑一下吧。”读完信之后，你惊喜莫名，准备先为自己准备好嫁妆。"
+
+msgctxt "town.8.25.0.event.2.message"
+msgid "fnv:3b4065729b878031"
+msgstr "你想到自己的姐姐是个性情火爆的人，如果知道你和国王的秘密交易，一定会和你反目成仇，看来得好好准备一番。"
+
+msgctxt "town.8.25.0.event.3.message"
+msgid "fnv:e0f2069a90787ab2"
+msgstr "你给姐姐写了封信，希望她能“正视现实”。"
+
+msgctxt "town.8.25.0.event.4.message"
+msgid "fnv:6aeaf883c60db1eb"
+msgstr "你的姐姐给你回信了，她在信中大骂你无耻，要你立刻滚出这个国家，不然就要和你反目成仇。"
+
+msgctxt "town.8.25.0.event.5.message"
+msgid "fnv:5f3dd2501dad3e3e"
+msgstr "你终于迎来了一生中最幸福的一天，你和王子走上了红地毯，成为万人景仰的王后。而你的姐姐则将在地牢里度过下半生。"
+
+msgctxt "object.22.26.1.event.message"
+msgid "fnv:e28a0a945abe4c81"
+msgstr "这儿有个神秘的洞穴，你准备在附近查看一下。"
+
+msgctxt "town.29.23.1.event.1.message"
+msgid "fnv:a7f0f9486d218850"
+msgstr "你收到了国王的信：“我知道我儿非常喜欢你，但你根本就没有帮助我儿治理国家的能力，我决定让你的妹妹成为王后，你就为了国家牺牲一下自己的幸福吧。”你愤怒的把信撕成粉碎，同时心里已经有了主意：你和妹妹是双胞胎，只要找个机会把她杀掉就行了，别人根本认不出来。"
+
+msgctxt "town.29.23.1.event.2.message"
+msgid "fnv:13fdd09a68594d15"
+msgstr "你的妹妹和王子今天结婚，你的计划彻底失败了，看来下半生只能在痛苦中度过了。"
+
+msgctxt "event.1.message"
+msgid "fnv:365228ca6f0aee88"
+msgstr "王子要结婚的消息已经传遍天下了，人们都在为他们祝福，只有你知道这一切绝不会风平浪静。"

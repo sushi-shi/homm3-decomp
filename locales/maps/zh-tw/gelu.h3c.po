@@ -1,0 +1,243 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelu.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6099f5c8d04293c7"
+msgstr "生命靈藥"
+
+msgctxt "campaign.description"
+msgid "fnv:c9c7781fc244f43a"
+msgstr "季魯花費了好幾個月接受訓練，希望成為伊拉西亞的精英森林守衛，他的期末測驗任務是收集一個名為「生命靈藥」的神器，他必須找到這個神器的四個組件，讓它不會落入降巫師的手中。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:c5654281c54c928e"
+msgstr "此區是一處特別的練習場，也是你期末測驗地點，很多人沒有通過考試，但是有更多人通過了，祝你好運。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:296495efac51af2c"
+msgstr "森林守衛是伊拉西亞的眼睛與耳朵，我們要到任何需要我們的地方，而那經常是傳統作戰難以涵蓋的地方。我們是森林的影子，能夠看見一切，而且只要發射一支隱而不見的弓箭就能帶來對手沉默的死亡。季魯，你在訓練時表現傑出，但是現在已經到了期末測驗的階段了，靠近蓋亞羽飾的一個小山谷就是這次測驗的地點，清除此區中的所有敵人以便在森林守衛行列中獲取一個地位，祝你好運。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:b099eb4d7aa5211b"
+msgstr "強盜肆虐這個地區，無論到哪裡都要盡可能謀取盜賊工會的協助，他們的消息非常靈通。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:cfd031991ef3ead6"
+msgstr "謠傳生命靈藥的其中一個必要組件活力戒指就在艾弗利南方的山塔納地區，把握時間是很重要的，因為已發現一個死亡騎士正在與那些長久以來威脅這個地區的強盜交涉，我們相信他已經率先僱用他們去尋找活力戒指了。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:be21260485cce836"
+msgstr "這些龍王並非以明辨道理聞名，但是或許你可以不用流血作戰就能說服他們放棄戒指。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:085b9516785d7016"
+msgstr "生命靈藥的第二個組件生命戒指藏於龍谷中，那裡住著一群有權勢的精靈貴族，為數個金龍與綠龍巢穴的看守人，這些龍王一向效忠於艾弗利，但是我們害怕其中某位領主已經遭到降巫師的收買，假如這位背叛的龍王在你之前找到戒指，他將變成一個艾佛利軍隊無法抵擋的強大敵人。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:93f414381a63a46d"
+msgstr "吸血鬼王沃基爾一直使用鮮血之瓶來補充食物，拿走瓶子，他將會因為被迫要使用舊式方法進食而深感憤慨，從他身上偷走鮮血之瓶會帶給他極大的傷害和焦慮。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:d911189ea6c29786"
+msgstr "構成生命靈藥的最後一項神器就在吸血鬼王沃基爾的手中，聽說鮮血之瓶讓他能夠不用借助於其他令人不快的吸血方法來維生。雖然這個神器在那裡就已經可防止一些不幸發生，但是我們對這個瓶子的需求更是迫切，因此，你必須找出方法從吸血鬼王手中偷走鮮血之瓶，但是切記，並非所有的工作都要用直接的方法完成，巧妙利用你所受的訓練，隨時保持警覺。"
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:8882846f3d863c32"
+msgstr "我已經完成生命靈藥的建設了，從戴賈的降巫師威脅中拯救了艾佛利，也替自己在森林守衛中贏得光榮的地位，我盼望能夠忠心地保護這塊我深愛著的美麗國土。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:67eef81c8cd4b935"
+msgstr "畢業課題"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e5b348d933976a22"
+msgstr "必須擊敗所有季魯的敵人，才能贏得這個場景的勝利。但是如果季魯在戰鬥中失敗了，便輸掉了整個場景。你的英雄最多只能升到第 10 級，但是季魯和其他兩位英雄可以把他們的經驗點數、技能、以及法術帶到下一個場景。"
+
+msgctxt "scenario.1.object.34.4.0.monster.message"
+msgid "fnv:4ce59d151f19e118"
+msgstr "「悉聽尊便，先生，您有何指示？」"
+
+msgctxt "scenario.1.object.31.1.0.monster.message"
+msgid "fnv:104fc757886b7052"
+msgstr "「敬候您的命令。」"
+
+msgctxt "scenario.1.object.17.5.0.monster.message"
+msgid "fnv:f00454f3aec145ae"
+msgstr "這條幽森陰暗的小道詭異地平靜，突然間你聽到數百條蛇發出的嘶斯聲，就在你找機會撤退之前，二三十個蛇髮女妖滑出來攻擊你。"
+
+msgctxt "scenario.1.object.16.16.0.box.message"
+msgid "fnv:1138da86bfe0bc72"
+msgstr "你感受到一股令人毛骨悚然的氣息從前面的盒子散發出來，一道白熱光芒環繞著它，還有詭異的彩色霧氣從裂縫排出。"
+
+msgctxt "scenario.1.object.20.13.0.event.message"
+msgid "fnv:2a208725dc6d7bb0"
+msgstr "這個城市看起來是設立作戰基地的絕佳地點，趕快攻下這個城市，建立你的基地。但是千萬小心！你的對手可能會趁你離開時偷溜進來佔領此城，切記要留一些部隊在城裡，如果可能的話，留下一位中尉來防守這個城市。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:aff68658bce8fc6b"
+msgstr "恭喜你，訓練生。你只剩一個測驗，即可完成訓練加入森林守衛優秀的行列。你必須征服靠近蓋亞羽飾的山谷地區，此區有許多怪物、好幾個城鎮和一些假扮敵人的森林守衛成員。這是一塊交通繁忙的土地，所以，航海應該相當容易。要通過這個測驗，你必須用任何必要手段擊敗此地的每一個人。祝你好運，訓練生，願上帝眷顧你。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:eec18f0a750f0cd5"
+msgstr "你開始執行任務至今已過了 30 天，你花費太多時間了，身為森林守衛的一員，你必須要能夠加快腳步去攻擊你的敵人，在他還虛弱沒有防禦的時候襲擊他，他對我們在一個區域上面的行動掌握得愈少，就愈不可能防範我們的攻擊。趕快出擊，並立即鞏固這個地區，能否生存主要就是靠我們迅速的部署工作。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:fe65931affcf6838"
+msgstr "訓練生，這已經太離譜了！這樣大小的地區，現在早應該要清除完畢才對，森林守衛的任務就是講求速度、隱密和效率，或許我們應該重新評估你的進展狀況，再送你回去受訓。現在趕快去保住這個地區！"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:c3b2753cbb3ed33c"
+msgstr "森林守衛的巡邏隊員必須處理各式各樣突發的麻煩狀況，若事情沒有按照預先計劃進行的話，突發事件就加倍發生。這就是其中一件，你的一些補給火車遭到偷襲，上面載運的貨品都被搶走了，請處理這個狀況。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:402a43ed1ea725e2"
+msgstr "惡漢"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:96e1a3de9fff4309"
+msgstr "必須阻止一群艾弗利的盜賊領主將活力戒指賣給戴賈的死亡騎士領主，才能贏得這個場景的勝利。但是如果季魯在戰鬥中失敗了，便輸掉了整個場景。季魯最多只能升到第 15 級，但是他可以把他的經驗點數、技能、以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.30.31.0.name"
+msgid "fnv:737aa870fa1ad376"
+msgstr ""
+
+msgctxt "scenario.2.object.1.69.0.seer.proposal"
+msgid "fnv:c3993e1fc21576d8"
+msgstr "我的朋友菲嵐叫我等一位名叫季魯的白人，你就是他嗎？"
+
+msgctxt "scenario.2.object.1.69.0.seer.progress"
+msgid "fnv:bae80119e09eb64e"
+msgstr "有人叫我等一位名叫季魯的人，若是你在旅途中看到他，告訴他哪裡可以找到我家。"
+
+msgctxt "scenario.2.object.64.2.0.seer.proposal"
+msgid "fnv:958a4c6e7742647d"
+msgstr "在我告訴你戒指放在何處之前，你必須先把勇氣徽章拿來給我，以證明你對我是有價值的，沒找到這個神器就不要回來。"
+
+msgctxt "scenario.2.object.64.2.0.seer.progress"
+msgid "fnv:96c5bd27b9d9cf48"
+msgstr "你沒找到勇氣徽章嗎？嘖嘖嘖，我以為你應該更有能耐才對，回去荒野中把它找回來，只有這樣我才會告訴你哪裡可以找到活力戒指。"
+
+msgctxt "scenario.2.object.64.2.0.seer.completion"
+msgid "fnv:bcca9d0f1513dcf4"
+msgstr "你已經證明你的價值了，因此，我要把活力戒指的下落告訴你。擁有這枚戒指的人住在這裡西南方的一間小屋裡，他把戒指藏起來了，只有我認為有價值的人，他才會將戒指交給他，我會通知他你即將到達，帶著這些天使之翼，會加快你的腳步。當你到達時，他就會將你要尋找的東西給你了。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:cb2a895e0a2f61c8"
+msgstr "森林守衛已被指派去找回調配生命靈藥所需的數種神器，如果這個威力強大的藥水落入戴賈的降巫師手中，他們會把靈藥好的魔力轉成他們自己不當的用途。季魯，你被遴選出來領軍襲擊這個受到邪惡宗教暗殺團體控制的地區。大家相信他們擁有活力戒指，或者至少知道戒指在哪裡，並且正計劃將戒指賣給降巫師。你必須阻止他們，取得這枚戒指，不要讓我們失望，因為除了你自己之外，還有許多人的性命正瀕臨危險，祝你好運。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a42ff4380ad0484e"
+msgstr "你的間諜告訴你在東北方有個預言家知道活力戒指放在何處，把這個人找出來，向他探聽戒指的下落，再取回戒指。當心！降巫師也在找尋戒指。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3521103fd62a22df"
+msgstr "在此區中的戰神是一群惡漢狂徒，他們不斷劫掠商隊、摧毀村莊和殘殺駐紮守軍，完全沒有考慮到會帶給家鄉什麼後果。因此，他們也會愚蠢地將活力戒指賣給降巫師，只為了幾分錢出賣他們的鄉民，千萬不要饒恕或可憐這些背叛者。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:065613a431397bb1"
+msgstr "我們的斥候回報有一個戰神已經與降巫師接洽，很快就會碰面了。掌握時間是非常重要的，若是讓戒指落入降巫師的手中，你就必須借用武力取回戒指了。運用必要的手段，務必確保戒指的安全，切記最好的防禦就是最強的攻擊：千萬要在此地的惡漢組織軍團偷走戒指之前，將他們一網打盡。無論如何，如果你確實需要的話，也只有進攻戴賈了。"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:1bc43b4c5a691359"
+msgstr "住在東北方的預言家是一位名叫費雷多的老智者，去向他探聽戒指的消息，但是他應該不會直接坦白地告訴你戒指的下落，聽說他會先測驗那些找尋戒指的人。盡力完成他要求你做的工作，因為你必須獲得那枚戒指。"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:3529b90199a9835a"
+msgstr "昨晚你睡覺時做了一連串的惡夢，看到許多不好的事情發生，一個穿著斗篷的人影伸出他瘦骨如柴的手橫掃過一片綠草如茵的平原，留下的卻是一塊荒蕪之地，到處充滿不死生物，這些恐怖的景象縈繞著你，一陣陣陰險的笑聲回盪在你的腦海中。你醒來之後，深感害怕而顫抖著，但是你仍堅決要找到活力戒指。"
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:5c42e682aeb97d35"
+msgstr "警告你，這個地區是一場光榮聖戰的舊址，現在已成為聖地，不要有褻瀆的行為。"
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:03064c474e177903"
+msgstr "強盜攻擊你的補給線，搶走價值斐然的資源。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:61bc9aa7771e5c93"
+msgstr "龍王之谷"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7a1ada6533e8f413"
+msgstr "這個山谷是龍王的土地，必須要擊敗他們，找出生命戒指，才能贏得這個場景的勝利。但是如果季魯在戰鬥中失敗了，便輸掉了整個場景。季魯最多只能升到第 20 級，但是他的經驗點數、技能、以及法術可以帶到下一個場景。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:26c65b61e9d80c6f"
+msgstr "在龍谷中的某處可以找到生命戒指，這是生命靈藥的第二個組件，這個戒指就在龍王居住的山谷中，這些龍王負責照顧遍佈艾弗利的綠龍和金龍。然而，其中一個龍王開始貪污，現在更要密謀反叛艾弗利，我們相信他與戴賈結盟，和那些降巫師勾結合作。他已經發現戒指就在此處，並企圖取得這枚戒指，你要盡力不要讓他這樣做，趕快為我們拿取戒指，這樣我們才能在降巫師攫取這個超強的神器之前製造生命靈藥。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:9986bedea21198b7"
+msgstr "我們現在確定這個龍王已經開始與艾弗利和其人民作對，他和黑暗勢力結盟，他掩飾著他的邪惡本質，讓你相信他是艾弗利貴族中一個正直的成員，而不是一個叛變的殺人魔。他展現給全世界看的外表是一位廣受尊敬的龍王，然而他卻允許降巫師秘密地收拾我們人民的生命。消滅他和他的隨從將是你為艾弗利所做的一件大善事，他們應該會獎賞你一筆可觀的酬勞，你的名聲也將永存於後代子孫心中。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:58e21b40582e68d8"
+msgstr "謠傳有人在一個火焰湖附近發現生命戒指。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:895b2ba86388a3bf"
+msgstr "法洛勒領主給你的工作讓你有絕佳的機會磨練你的技能，從早期在森林守衛學苑受訓的那些日子以來，你從未看過如此多的戰鬥，雖然你害怕黑暗的時代已經來臨，但是你覺得你正在參與一項高貴的事業，生命靈藥將能幫忙治癒艾弗利的許多苦痛。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:6838d7c7d11f7665"
+msgstr "清晨微風中飄來一股煙味，你懷疑你所找尋的火焰湖就在這裡的南邊。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e74a3c70271b10a6"
+msgstr "夜賊"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8585a1c001de4628"
+msgstr "必須從吸血鬼王沃基爾的手中偷走鮮血之瓶，來製造生命靈藥，才能贏得這個場景的勝利。但是如果季魯在戰鬥中失敗了，便輸掉了整個場景。季魯最多只能升到第 25 級，但是可以把他的經驗點數、技能、以及法術帶到下一個戰役。"
+
+msgctxt "scenario.4.object.71.14.0.seer.proposal"
+msgid "fnv:03b9be91443b62d9"
+msgstr "「喂，嘿，這裡啦！我們聽說你在尋找一個由某位吸血鬼王所擁有的瓶子，我們盜賊工會也在尋找一些東西，你幫我們去找，我們會幫忙找出你要的東西。如果你幫我們找到泰坦短劍和看守者之盾，我們也會幫你從吸血鬼王家裡偷到前面所說的那個瓶子，就這樣說定了嗎？我想是吧！」"
+
+msgctxt "scenario.4.object.71.14.0.seer.progress"
+msgid "fnv:c064c92509ffcc9f"
+msgstr "「還沒有找到呀！嗯？如果你真的那麼想要拿到那個瓶子，你最好趕快出去多用點心搜尋，懂了嗎？」"
+
+msgctxt "scenario.4.object.71.14.0.seer.completion"
+msgid "fnv:d1a8880597522fb5"
+msgstr "「很好！現在我們就來做個買賣，那麼，就這樣說定，現在你把看守者之盾和泰坦短劍交給我，我的朋友就會把你要的鮮血之瓶給你，這樣說定囉？」"
+
+msgctxt "scenario.4.object.7.67.0.monster.message"
+msgid "fnv:a6ed76c110b59881"
+msgstr "你竟敢潛入我家偷東西！我們應該要扒你的皮抽你的骨。"
+
+msgctxt "scenario.4.object.67.69.0.monster.message"
+msgid "fnv:77601a4f5223b1ad"
+msgstr "小偷！趕快叫醒我的孩子們，午餐準備好了！"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:1ce80c16b88fde9b"
+msgstr "現在該去取得生命靈藥的最後一個組件鮮血之瓶了。鮮血之瓶長久以來一直在吸血鬼王沃基爾手中，他用這個瓶子來補給他對人類鮮血的需要，聽說他發現舊式的吸血方法是沒有品味、粗野、且不符他的格調的，把這個神器從他身上偷走可以達成兩件事：完成靈藥的製作和讓他感到困窘和不安，甚至還可以殺掉他，但是我想我們不會這麼幸運的。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:4c69608e9b9409dd"
+msgstr "至目前為止你都做得很好，季魯。我法洛勒領主很滿意你的服務，也會將此報告給你的森林守衛上司。這次與伊拉西亞的合作行動為我們帶來很好的服務，或許對治癒木材戰爭所帶來的傷痛有極大的幫助。我應該要送你一面小金牌以答謝你對我的忠心，請接受這個小禮物以及我最深的謝意，感謝你努力拯救艾弗利和保護它的人民。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:1a1a1e67eb781e3a"
+msgstr "沃基爾是一個實力強大的吸血鬼王，有很好的防禦性，當你潛入戴賈去偷鮮血之瓶時，千萬要多小心，因為他對你們這種竊賊一向是提高警覺的。"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f7329e21e11472f0"
+msgstr "謠傳泰坦短劍是由住在西南方山谷中的黑龍看守著。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:b50af6a90205b4d7"
+msgstr "一個路人告訴你他曾在東南方某處看到一面微微發光的盾牌，若不是一隻紅龍把他趕走，他早就拿走那面盾牌了。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:0bd89051951a1f1d"
+msgstr "提防盜賊工會的人，因為他們都是靠不住的奸詐小人，確定你手上有他們要找的東西，而且在把東西交給他們之前，要先確定你看到了你所要的東西。"
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:57224a3b535c8f1f"
+msgstr "一旦你拿到鮮血之瓶，把它和生命戒指與活力戒指結合，即可製造生命靈藥。你必須要同時擁有這三樣物品才能製造出生命靈藥，而且要讓生命靈藥穩定，你必須要讓這三樣物品一直放在一起。製造的過程很簡單，把兩枚戒指放入瓶中，並將你所拿到的那個卷軸裡的文字吟誦三遍，一旦你唸完第三次時，生命靈藥就產生了，然後立刻將它拿來給我。"

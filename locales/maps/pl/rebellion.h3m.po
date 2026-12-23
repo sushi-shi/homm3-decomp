@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rebellion.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a962ec02eb9ea49"
+msgstr "Rebelia"
+
+msgctxt "map.description"
+msgid "fnv:799c4928ae0a66bf"
+msgstr "Właśnie wybuchł bunt chłopów. Jedyną nadzieją na pokój jest odnalezienie Graala."
+
+#. same: the release has the same text
+msgctxt "town.38.35.0.name"
+msgid "fnv:cd27f5f77b2a78b0"
+msgstr ""
+
+msgctxt "town.38.35.0.event.1.message"
+msgid "fnv:33da340894e7bb54"
+msgstr "Ludność zamieszkująca miasto jest bardzo niezadowolona.  Będziesz musiał poświęcić sporo czasu i pieniędzy żeby stłumić zamieszki."
+
+msgctxt "object.58.48.0.event.message"
+msgid "fnv:25b37a3327234033"
+msgstr "Te tereny należą do Barbarzyńców. Resztki tych którzy próbowali podbić ich ziemie leżą rozrzucone po okolicy."
+
+msgctxt "event.1.message"
+msgid "fnv:a3103a39efe071c8"
+msgstr "Właśnie przygotowywałeś się do najazdu na swojego sąsiada, kiedy nagle wybuchło powstanie. Musisz zjednoczyć wszystkie nacje zamieszkujące okolicę."
+
+msgctxt "event.2.message"
+msgid "fnv:f4fef8900e18586e"
+msgstr "Miasto Pleasanton leży na granicy trzech terenów zamieszkałych przez różne nacje. Jesteś przekonany że dostarczenie do niego Graala rozwiązałoby problem rebeliantów."
+
+msgctxt "event.3.message"
+msgid "fnv:925c0abebaca72b9"
+msgstr "Oczywiście problemem jest odnalezienie Graala zanim zrobią to twoi wrogowie. To ty musisz dostarczyć Graala do Pleasanton, inaczej twoje imię zostanie zapomniane."

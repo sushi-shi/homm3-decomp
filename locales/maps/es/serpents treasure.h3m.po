@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: serpents treasure.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3b5e2060e94dd7d7"
+msgstr "El tesoro de la Serpiente"
+
+msgctxt "map.description"
+msgid "fnv:b77e605885fe89ff"
+msgstr "En el pasado, los dragones dominaban la tierra. ¿Podrán dominarla de nuevo? (Con un poco de ayuda por tu parte, claro está)"
+
+msgctxt "object.123.60.0.sign.text"
+msgid "fnv:b45e1b05efa2e5ff"
+msgstr "Prisionero:  Rion, Clérigo. Delito: Ser bueno.  Sentencia: Cadena perpetua."
+
+msgctxt "object.125.61.0.monster.message"
+msgid "fnv:150b4970544d1e3e"
+msgstr "¡Los perros guardianes atacan!"
+
+msgctxt "object.56.133.0.box.message"
+msgid "fnv:9d33e4d5f4dfccbf"
+msgstr "Rescatas a un anciano de las garras de un Wyvern y, agradecido, te entrega este objeto."
+
+msgctxt "object.137.17.0.event.message"
+msgid "fnv:5452f67f820de247"
+msgstr "Los Elementales de Fuego y Tierra atacan."
+
+msgctxt "event.1.message"
+msgid "fnv:281d7ed3ec92bbed"
+msgstr "Un mensajero del antiguo Señor de los Dragones te informa de que si consigues que 25 Dragones negros sean leales a tu causa, te prestará su ayuda. Aceptas, pero te queda la duda sobre quién dirigirá a los dragones una vez que hayan vencido. "
+
+msgctxt "event.2.message"
+msgid "fnv:2f570f954786867d"
+msgstr "Los Señores de los Dragones te entregan 1000 piezas de oro para ayudarte en tu (su) causa."

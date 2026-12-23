@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: golems aplenty.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:450cd239cec816fb"
+msgstr "千军万马"
+
+msgctxt "map.description"
+msgid "fnv:3bc658c631c78608"
+msgstr "数千年来南方的魔法师们在他们神秘的山谷中不断创造着各种可怕的人偶，现在他们却离开了那个山谷。一些好战的诸侯于是决定去那个山谷招募这些强大的人偶。如果你能首先招募到一定数量的人偶，就可以取得全面的胜利。"
+
+msgctxt "object.2.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你意外地发现一些呆立不动的人偶。当你走上前去，这些人偶竟然复活了。于是他们加入了你的队伍。"
+
+msgctxt "object.40.71.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你意外地发现一些呆立不动的人偶。当你走上前去，这些人偶竟然复活了。于是他们加入了你的队伍。"
+
+msgctxt "object.65.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你意外地发现一些呆立不动的人偶。当你走上前去，这些人偶竟然复活了。于是他们加入了你的队伍。"
+
+msgctxt "object.19.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你意外地发现一些呆立不动的人偶。当你走上前去，这些人偶竟然复活了。于是他们加入了你的队伍。"
+
+msgctxt "town.38.60.0.name"
+msgid "fnv:7acd3c789f716568"
+msgstr "梅克尼兹"
+
+msgctxt "object.65.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你意外地发现一些呆立不动的人偶。当你走上前去，这些人偶竟然复活了。于是他们加入了你的队伍。"
+
+msgctxt "object.1.48.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "你意外地发现一些呆立不动的人偶。当你走上前去，这些人偶竟然复活了。于是他们加入了你的队伍。"
+
+msgctxt "object.34.45.0.monster.message"
+msgid "fnv:054d08f4579e0b0a"
+msgstr "看来魔法师们并没有全部离开这个山谷，有一部分还留守在这个学院里。"
+
+msgctxt "object.35.46.0.sign.text"
+msgid "fnv:c4a0fa5eddda61d7"
+msgstr "雅明学院-传授制作人偶的地方"
+
+msgctxt "event.1.message"
+msgid "fnv:ba586667721df2c4"
+msgstr "南方的魔法师们离开了他们神秘的山谷(也许去和北方的魔法师一较高下)。趁此大好时机，你可以去他们的老巢招募那些强大的人偶。有了这些巨无霸的帮助，你可以尽情收拾那些与你作对的诸侯了。"
+
+msgctxt "event.2.message"
+msgid "fnv:73f122c479a94757"
+msgstr "传说魔法师们把那些尚未发动的人偶全都藏在一个秘密地窖里。要是果真如此，你一定要找到那个地窖。"
+
+msgctxt "event.3.message"
+msgid "fnv:582011cd15ff8914"
+msgstr "你在地窖里找到一本旧书，名字是“人偶的1001种用途”。你略微翻了一下，觉得里面尽是些胡说八道的东西。于是你把它卖给一个古董商人，还赚了几百个金币。"
+
+msgctxt "event.4.message"
+msgid "fnv:f24d36de2f70a534"
+msgstr "一个商人手里有1000个人偶要卖给你，可是你拒绝了。1000个破烂人偶能有什么用？"

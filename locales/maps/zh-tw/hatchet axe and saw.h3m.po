@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hatchet axe and saw.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:54cdc150770c98a4"
+msgstr "伐木斧、戰斧、以及鋸子"
+
+msgctxt "map.description"
+msgid "fnv:34ff80a2cf155d21"
+msgstr "邪惡大軍急需要木材，因此選擇了一個樹人小村落準備開採，一群得知此計劃的精靈們決定阻止他們。"
+
+msgctxt "object.51.17.0.guard.proposal"
+msgid "fnv:56e521f1db0c43da"
+msgstr "沒有任何人能通過，這是為那些有身價的戰士所保留的。你必須是菁英戰士，也就是超過10級，才能進入此區域。"
+
+msgctxt "object.20.45.0.event.message"
+msgid "fnv:3f5e5035c43445ad"
+msgstr "風向一直在變，就像那些樹人一樣。你一定要小心，因為許多人對你持有敵意，你必須向他們證明你的實力，英勇作戰。"
+
+msgctxt "object.24.22.0.guard.proposal"
+msgid "fnv:33e34089833c937e"
+msgstr "沒有任何人能通過，這是為那些有身價的戰士所保留的。你必須是菁英戰士，也就是超過10級，才能進入此區域。"
+
+msgctxt "event.1.message"
+msgid "fnv:ca97f89c65fd9b7e"
+msgstr "你的大陸中所有的木材都腐敗了，原木四處都是，但是毫無可以直接使用的木材。現在我們必須尋找另一個可伐木的地點，目標已經發現了：樹人。由活的樹人所提供的木材遠比橡木和楓木好用而且結實。你接到命令要找到並且征服散佈在此河域中的樹人村落。不過要小心精靈與他們的同盟以及其他的樹林保護者。如果他們成功阻止我們的計劃，我們的城市就會凋零。"
+
+msgctxt "event.2.message"
+msgid "fnv:82c9300279716207"
+msgstr "愈來愈多來自黑暗兇殘的地獄的軍隊進駐我們的世界，而且他們只會消耗而不知保留。現在他們的木材已經開始不夠用了，我們的間諜來報說地獄的黑暗鍊金術師準備要提煉樹人那結實的血肉。你必須興兵對抗侵略此區域的黑暗領主，拯救此河域的樹人村落。祝好運，願光明和上天永遠與你同在。"
+
+msgctxt "event.3.message"
+msgid "fnv:24ac8a28ba5ba2fd"
+msgstr "枯萎病在此地區寺虐，德魯依教徒報告說有些樹木已經開始腐敗。據說有方法可以治療此種植物病但尚未被找到，也許在那些地獄城鎮裡能找到方法。"
+
+msgctxt "event.4.message"
+msgid "fnv:da3f81feadef3359"
+msgstr "影響我們的樹木的枯萎病也開始在此地區擴散了，搶下樹人村落的需求是更加迫切了。"
+
+msgctxt "event.5.message"
+msgid "fnv:0edf7da9dc449aed"
+msgstr "枯萎病又開始襲擊我們，更多的木材在地窖中腐敗了。"

@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: loss of innocence(allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:f8cc2adc2279b8e6"
+msgstr "和平的希望(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:9eeec4effe77cb79"
+msgstr "这片大陆的人民已经享受了几个世纪的和平，但最近一些野心家联合起来妄图称霸，现在只有你和你的盟友才是人们重获和平的希望。 "
+
+msgctxt "object.9.104.0.event.message"
+msgid "fnv:a14e8618ef092f55"
+msgstr "你发现这儿有座废弃的房屋，你的士兵在里面发现一本古老的书。"
+
+msgctxt "object.62.102.0.event.message"
+msgid "fnv:a8c132d127ae670c"
+msgstr "你在这片空地上意外的发现一枚指环。"
+
+msgctxt "event.1.message"
+msgid "fnv:d2bfa45fd83bf517"
+msgstr "努力奋战吧，现在只有你们才能拯救这片大陆。"

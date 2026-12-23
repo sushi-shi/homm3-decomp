@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unholy quest.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ec37175cf71ad86e"
+msgstr "Unheilige Suche"
+
+msgctxt "map.description"
+msgid "fnv:4c2821779b6ca330"
+msgstr "Tief unter der Oberfläche lauern Monster, wie sie noch niemand je gesehen hat. Es gibt Gerüchte, die besagen, daß die Monster sich darauf vorbereiten, die Welt an der Oberfläche zu erobern. Geht und schlachtet ihre bösen Armeen, bevor sie zu groß werden. Ihr seid vielleicht die einzige Hoffnung!"
+
+msgctxt "object.70.68.0.monster.message"
+msgid "fnv:f5e97d8f09f6271f"
+msgstr "Bitte laßt uns Eurer Sache anschließen."
+
+msgctxt "object.72.70.0.monster.message"
+msgid "fnv:c2d7d0ec988d0f48"
+msgstr "Wir melden uns freiwillig für Eure Armee."
+
+msgctxt "object.70.71.0.monster.message"
+msgid "fnv:6ad00a4f97624ace"
+msgstr "Wir sind bereit an Eurer Seite zu kämpfen."
+
+msgctxt "object.69.74.0.monster.message"
+msgid "fnv:807c0eae71076220"
+msgstr "Wir haben nichts Besseres zu tun und fühlten uns gezwungen, Euch zu helfen."
+
+msgctxt "object.67.73.0.sign.text"
+msgid "fnv:e8aa793f7e888484"
+msgstr "\"Noma Flactis Xombuxer\". Moment mal... bedeutet das nicht \"Grube der Feuerdämonen\"?"
+
+msgctxt "object.66.70.0.artifact.message"
+msgid "fnv:8530b41e754ea27c"
+msgstr "Ein Imp steht Wache. Er sagt: \"Bleibt weg, ich bewahre dieses Geschenk für meinen Lord auf. Er wird bald hier sein und dann wird alles uns gehören\"."
+
+msgctxt "object.66.80.0.monster.message"
+msgid "fnv:b701847c19a5e843"
+msgstr "Ich habe meine Sachen gepackt und warte auf ein Schiff. Ich werde nie wieder in den Untergrund gehen. Ihr werdet mich schon umbringen müssen oder ich werde die ganze Strecke schwimmen, aber ich werde mich niemals einer solch verrückten Aufgabe anschließen!"
+
+msgctxt "object.71.76.0.monster.message"
+msgid "fnv:8607b6a0e7f702be"
+msgstr "Laßt mich in Ruhe. Ich bin gerade aus der Unterwelt entkommen. Ich bin in diesen Wald gelaufen, um mich zu verstecken. Die einzige Hilfe dort unten sind die Überreste der Lebenden - sucht ihre Gebeine und sie werden wieder kämpfen, um ihre Seelen zu befreien."
+
+msgctxt "object.130.96.0.monster.message"
+msgid "fnv:4398d28c314bd2fa"
+msgstr "Willkommen, wir haben Eure Ankunft erwartet. Die Meisten wollen sich Eurer Sache anschließen, aber es gibt einige, die verängstigt sind und lieber durch Eure Klinge sterben würden, als zur Unterwelt zurückzukehren. Laßt uns weitergehen und alle mitnehmen, die wir brauchen, um die Welt zu reinigen."
+
+msgctxt "object.130.110.0.sign.text"
+msgid "fnv:37c83133ce359ef1"
+msgstr "Untote sind nicht willkommen!"
+
+msgctxt "object.135.109.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Verschwindet mit all diesen Knochen! Ihr werdet eine neue Armee für den Kampf gegen die Unterwelt brauchen und Ihr seid am richtigen Ort. Macht Euch alles Gute zu Nutze und kommt zurück, um die böse Fiona niederzumetzeln."
+
+msgctxt "object.132.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Verschwindet mit all diesen Knochen! Ihr werdet eine neue Armee für den Kampf gegen die Unterwelt brauchen und Ihr seid am richtigen Ort. Macht Euch alles Gute zu Nutze und kommt zurück, um die böse Fiona niederzumetzeln."
+
+msgctxt "object.134.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Verschwindet mit all diesen Knochen! Ihr werdet eine neue Armee für den Kampf gegen die Unterwelt brauchen und Ihr seid am richtigen Ort. Macht Euch alles Gute zu Nutze und kommt zurück, um die böse Fiona niederzumetzeln."
+
+msgctxt "object.136.135.0.monster.message"
+msgid "fnv:716865f880021059"
+msgstr "Wir haben lange und hart für solch eine Aufgabe trainiert, aber wir sind immer noch nicht sicher, ob wir uns jenen anschließen sollen, die Seite an Seite mit den Untoten gekämpft haben. Laßt uns nachdenken."
+
+msgctxt "object.60.125.0.monster.message"
+msgid "fnv:35beafee670fa26e"
+msgstr "Wir werden uns an Eurer Aufgabe, die Unterwelt von der bösen Fiona zu befreien, beteiligen, falls Ihr und Eure Truppen mir helft, mein Schloß zurückzuerobern."
+
+msgctxt "object.13.10.1.monster.message"
+msgid "fnv:e94c0635d6d8d6e9"
+msgstr "Oh, unsere müden Knochen sind schon sooo lange versklavt worden. Eure Armee hat hier unten keine Chance. Laßt sie gehen. Laßt uns und viele andere Eure neuen Truppen sein. Es ist die einzige Möglichkeit."
+
+msgctxt "object.1.23.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "ABWÄRTS!"
+
+msgctxt "object.9.53.1.monster.message"
+msgid "fnv:f45d07ca35e3046c"
+msgstr "Kommt schnell! Wir haben eine der Garnisonen eingenommen und viele wollen sich Euch anschließen."
+
+msgctxt "object.24.134.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "ABWÄRTS!"
+
+msgctxt "object.57.100.1.monster.message"
+msgid "fnv:f1e9c9f61a668dcb"
+msgstr "Folgt dem Schwefel!"
+
+msgctxt "object.93.133.1.monster.message"
+msgid "fnv:e1be227f50271742"
+msgstr "Warum habt Ihr die Hilfe der Toten beansprucht? All diese Knochen hätten in Ruhe gelassen werden müssen. Kämpft gegen uns, dann folgt diesem Tunnel ins Land der Gesegneten. Ihr müßt gereinigt werden!"
+
+msgctxt "object.67.106.1.sign.text"
+msgid "fnv:1f6b8a40b6b9b30c"
+msgstr "Vertraut nicht den Skeletten!"
+
+msgctxt "object.62.105.1.monster.message"
+msgid "fnv:96909753ac246735"
+msgstr "Wir haben Euch so gut es ging geholfen, aber Ihr dürft hier nicht rein. Verschwindet!"
+
+msgctxt "object.90.54.1.sign.text"
+msgid "fnv:a77eee285b19b3a9"
+msgstr "VORSICHT, ICH LEBE!"
+
+msgctxt "object.25.18.1.monster.message"
+msgid "fnv:782275513bbb3d79"
+msgstr "Gut, daß Ihr uns gefunden habt. Wir haben uns in dieser Ecke versteckt und gehofft, daß unsere Späher Euch finden würden."
+
+msgctxt "object.79.67.1.sign.text"
+msgid "fnv:42817c996f9fe0af"
+msgstr "Abkürzung, hier entlang!"
+
+msgctxt "object.67.90.1.monster.message"
+msgid "fnv:363b9a5e806a25af"
+msgstr "Schämt Euch! Folgt nicht dem Schwefel, folgt den Edelsteinen zu Eurer Rettung!"

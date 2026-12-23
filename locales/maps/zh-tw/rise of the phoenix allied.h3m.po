@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rise of the phoenix allied.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:b105c44ab5cb06a6"
+msgstr "鳳凰王的誕生(同盟國)"
+
+msgctxt "map.description"
+msgid "fnv:5d05884f82079349"
+msgstr "鳳凰王誕生在此區域中，結果引發了此地兩個領主的大戰。擊敗鳳凰王將是至高的榮譽，而且如果你成功了，另一位領主一定會放下武器對你俯首稱臣。"
+
+msgctxt "object.48.58.0.event.message"
+msgid "fnv:60d44fd1296e4fdf"
+msgstr "火元素從周圍的岩漿中跳出並對你展開攻擊！"
+
+msgctxt "object.50.58.0.monster.message"
+msgid "fnv:4cec50958d8bb935"
+msgstr "看起來鳳凰王生下了一些子嗣，而且牠們立刻對你展開攻擊。"
+
+msgctxt "event.1.message"
+msgid "fnv:dba7ca4091f12302"
+msgstr "獵殺鳳凰王的行動展開了！只要成為第一個擊敗鳳凰王的人，就能成為此區域的唯一統治者！ (當然你也可以用比較遜的撇步達到目標─擊敗另一位競爭者。選擇權全在你)"
+
+msgctxt "event.2.message"
+msgid "fnv:08d27429f3bf536a"
+msgstr "整個城鎮的人都在慶賀「鳳凰獵殺行動」的開始，而且以金錢資助你達成目標。"
+
+msgctxt "event.3.message"
+msgid "fnv:b9cca41a825305ff"
+msgstr "多虧了這陣子的鳳凰熱潮，新出品的鳳凰娃娃和相關玩具已經熱賣到最高點了！"
+
+msgctxt "event.4.message"
+msgid "fnv:efbb941dad394e2e"
+msgstr "火元素十分吃味，因為大家都把目光放在牠們的遠親─鳳凰─身上，因此牠們衝進你的店裡，搗毀了一些資源。"
+
+msgctxt "event.5.message"
+msgid "fnv:8ab628557ea53449"
+msgstr "你被火元素的幼稚行為氣炸了，你雇用了一些水元素來好好教訓火元素一頓。希望這樣子能夠讓火元素沒時間再來騷擾你，讓你專心獵殺鳳凰王。"
+
+msgctxt "event.6.message"
+msgid "fnv:fa1f4a93a3725ff2"
+msgstr "戰場上滿是煙霧和蒸氣，看起來其中有許多元素生物！希望這是你最後一次和牠們遭遇。"

@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: battle of the sexes.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:e66a86196d15302b"
+msgstr "Kampf der Geschlechter (Team)"
+
+msgctxt "map.description"
+msgid "fnv:2ff0aa04996ac418"
+msgstr "Seit Ewigkeiten leben Männer und Frauen in verschiedenen Welten und handeln nach unterschiedlichen Gesetzen. Nun leben sie in getrennten Burgen und kämpfen den Kampf der Geschlechter in aller Öffentlichkeit. Die Frauen haben die roten und grünen Banner, die Männer die blauen und hellbraunen Banner."
+
+msgctxt "object.103.6.0.seer.proposal"
+msgid "fnv:df626f64e154dacd"
+msgstr "Wenn Ihr uns 10 Einheiten Quecksilber, Schwefel, Kristalle und Edelsteine bezahlt, um unsere Familien zu ernähren, während wir weg sind. werden wir Euch im Kampf gegen die Frauen beistehen, so dass sie sich unterwerfen werden."
+
+msgctxt "object.103.6.0.seer.progress"
+msgid "fnv:36cdeaa60602de2d"
+msgstr "Tut mir leid, Kumpel, unser Preis bleibt. Billig sind wir nicht, wisst Ihr."
+
+msgctxt "object.103.6.0.seer.completion"
+msgid "fnv:543160263e9127f9"
+msgstr "Großartig! Nun haben wir die Gewissheit, dass unsere Familien versorgt sind und wir können den Frauen mal so richtig die Hölle heiß machen."
+
+msgctxt "object.100.76.0.seer.proposal"
+msgid "fnv:add3a04ed20113c7"
+msgstr "Diese alten Vetteln haben einen Teil unserer Habe gestohlen und uns aus unserem Heim vertrieben. Wenn Ihr diesen alten Harpyien zeigt, wer das Sagen hat, helfen wir Euch."
+
+msgctxt "object.100.76.0.seer.progress"
+msgid "fnv:a429904fbc48cbdf"
+msgstr "Sie sind immer noch da. Man kommt ja gar nicht zur Ruhe, während diese alten nörgelnden Vetteln die ganze Zeit hier herumflattern."
+
+msgctxt "object.100.76.0.seer.completion"
+msgid "fnv:641c7d4264154c34"
+msgstr "Großartig! Diese alten Hexen sind endlich weg. Wurde auch Zeit, diese nörgelnde Brut loszuwerden. Möchtet Ihr, dass wir uns Euch jetzt anschließen?"
+
+msgctxt "object.28.2.0.seer.proposal"
+msgid "fnv:76bab7f7f8ae181e"
+msgstr "Beweist, dass Ihr eine würdige Kriegerin seid und wir werden Euch helfen. Nehmt den wertlosen Schwertkämpfern westlich von hier das Abzeichen der Courage ab."
+
+msgctxt "object.28.2.0.seer.progress"
+msgid "fnv:6ed9ee8191de306f"
+msgstr "Ihr seid noch immer keine würdige Kriegerin. Kommt nicht wieder, bis Ihr es seid."
+
+msgctxt "object.28.2.0.seer.completion"
+msgid "fnv:443f017e6230442c"
+msgstr "Nun seid Ihr eine würdige Kriegerin. Wir werden Euch helfen, wenn Ihr es wollt."
+
+msgctxt "object.8.89.0.seer.proposal"
+msgid "fnv:e152cfcb9fc124bd"
+msgstr "Nördlich von hier halten sich einige barbarische Oger auf. Sie haben das Gebiet in der Nähe des Mammutbaums erobert. Wenn Ihr sie vernichtet, werden wir Euch helfen, denn das beweist, dass Ihr wirklich eine unabhängige Frau seid."
+
+msgctxt "object.8.89.0.seer.progress"
+msgid "fnv:80a871a0b90d9f65"
+msgstr "Ihr habt noch immer nicht bewiesen, dass Ihr eine wahre Frau seid."
+
+msgctxt "object.8.89.0.seer.completion"
+msgid "fnv:3f013812757e3d0c"
+msgstr "Ihr habt diese ekligen Männer vernichtet. Möchtet Ihr, dass wir uns Euch anschließen?"
+
+msgctxt "event.1.message"
+msgid "fnv:5df6d3270a0626c9"
+msgstr "Schon seit Jahrhunderten weiß jede Gesellschaft, dass Frauen den Männern in jedem Bereich weitaus überlegen sind. Frauen sind dafür verantwortlich, dass die Familie wächst und gedeiht und sie sammeln fast alle Nahrungsmittel. Die Männer mögen damit prahlen, das Abendessen nach Hause zu bringen, aber sie fangen nur sehr selten etwas und verbringen die meiste Zeit damit, anzugeben, wie groß und stark sie doch sind. Die meiste Zeit verrichten sie gar keine Arbeit und sind völlig faule Kerle. Es ist an der Zeit ihnen zu zeigen, dass Frauen ihnen sogar in der Kriegsführung überlegen sind - dem einzigen, von dem sie sagen, dass sie darin besser sind als Frauen."
+
+msgctxt "event.2.message"
+msgid "fnv:f34538b5a0d9600e"
+msgstr "Frauen sind zu anmaßend geworden. Sie versuchen, der Küche zu entkommen und haben tatsächlich das Ziel, den Männern gleich zu werden. Sie reden sich ein, dass sie ohne uns leben können! Unsinn! Sie würden keine drei Tage ohne uns durchhalten. Wer würde denn das Abendessen nach Hause bringen? Wer tötet denn dann die Spinnen oder andere abscheuliche Insekten? Sie werden schon in wenigen Tagen aufgeben, aber der Kampf wird ein für allemal klar stellen, dass Männer den Frauen hoffnungslos überlegen sind."
+
+msgctxt "event.3.message"
+msgid "fnv:6769c39efe060517"
+msgstr "Das Leben ohne Frauen ist schön. Es war so richtig schön ruhig, weil niemand da ist, der Euch die ganze Zeit das Ohr voll redet. Ihr konntet bis Mittag schlafen und die ganze Nacht mit Euren Kumpeln aufbleiben. Niemand hat Euch dazu gezwungen, Eure Sachen aufzuheben, den Müll rauszutragen, oder Euch zu waschen. Bis jetzt läuft es großartig. Vielleicht war das ganze ja gar keine so schlechte Idee."
+
+msgctxt "event.4.message"
+msgid "fnv:a28dc2b9c1e779ca"
+msgstr "Unabhängigkeit ist wunderbar. Mittlerweile sieht es hier so aus, wie Ihr es wollt. Die ganzen elenden Sachen, die sie überall im Haus verstreut hatte, habt Ihr gegen die Hausmauer geknallt und das rosafarbene Rüschchenzeug ist auch im Müll. Verschwunden sind auch die merkwürdigen Unterhemdchen, die an der Leine trockneten, genauso wie der eklig-süße Geruch irgend einer lila Blume, von der Ihr noch nie was gehört habt. Stattdessen herrscht jetzt der schöne, strenge Körpergeruch vor. Das Leben ist so schön wie nie zuvor und Ihr wollt diese sich aufplusternde, schnell redende Idiotin nie wieder in Eurem Haus haben."
+
+msgctxt "event.5.message"
+msgid "fnv:e294f5d5967296c6"
+msgstr "Heute morgen konntet Ihr für den Rülpstest üben. Den letzten Wettbewerb habt Ihr gewonnen. Aber die alte Hexe hat Euch nicht mehr rülpsen lassen und so seid Ihr aus der Übung gekommen. Egal. Nach ein paar schön sprudelnden Bieren und ein paar Tagen Übung werdet Ihr mit Sicherheit den Rülpspokal nach Hause bringen."
+
+msgctxt "event.6.message"
+msgid "fnv:6497d0261269afdd"
+msgstr "Während Ihr nach sauberer Wäsche sucht, findet Ihr ihre Vorräte an Schönheitsprodukten. Ihr habt niemals verstanden, wozu sie das ganze Zeug braucht - geholfen hat es ihr nicht. Ganz zu schweigen von den Zeiten, als Ihr auf dem Sofa schlafen musstet, nur weil ihr gelacht hattet, als sie dieses grüne klebrige Zeug im Gesicht verteilt hatte. Euch kommt eine Idee, wodurch dieses Zeug vielleicht doch noch Verwendung finden wird."
+
+msgctxt "event.7.message"
+msgid "fnv:a7309c07a30886da"
+msgstr "Ihr ganzer Müll fand also schließlich doch noch eine gute Verwendung. Das grüne Zeug wurde als Spachtel verwendet, um einige Steine zusammenzuhalten (Einer dieser Barbaren war in der Lage, die Wand nur mit seiner Stirn ein wenig einzureißen. Er ist so toll.). Das durchsichtige klebrige Zeug kann man wunderbar als Wachs verwenden, so dass das Holz nicht trocken wird und bricht. Und das fettige Zeug ölt die ganzen quietschenden Teile Eurer Rüstung eigentlich sehr gut. Aus irgendeinem Grund mögen es die Pferde, wenn man dieses rosafarbene riechende Zeug auf Ihre Hinterhand schmiert. Aber es stinkt zu sehr, deswegen habt Ihr es nicht mehr wiederholt."
+
+msgctxt "event.8.message"
+msgid "fnv:6c3974b664445506"
+msgstr "Heute kam eine Notiz mit einem Päckchen. Auf selbstgebackene Plätzchen Eurer Mutter hoffend seid Ihr sehr enttäuscht, als Ihr bemerkt, dass es von der Hexe kommt. Auf dem Zettel steht: \"Hier ist Dein unnützes Zeug. Habe das andere Zeug verbrannt, weil es Flöhe hatte. Bitte nimm ein Bad. Ich kann dich von hier aus riechen.\" Ihr werdet wirklich böse, flucht eine Weile vor Euch hin und öffnet dann endlich das Päckchen. Der überwältigende Gestank nach Fußpilz nimmt Euch den Atem und Ihr müsst Euch übergeben, so dass diese stinkenden Socken weitere komische Farben und Gerüche vorweisen können. Das ganze Zeug wird verbrannt, aber so, dass Euch der Gestank nicht unter die Nase kommt. Ihr riecht unter Eurer Achsel und entscheidet, dass die Zeit für Euer monatliches Bad gekommen ist."
+
+msgctxt "event.9.message"
+msgid "fnv:a00d2b78791d41f0"
+msgstr "Ihr wollt Euch an Ihr rächen und schickt Ihr alle zerbrochenen Habseligkeiten und halbleere Flaschen mit dem klebrigen Zeug zu und legt dem einen Zettel bei. \"Hier hast Du Dein Zeug. War nichts wert, habe es also einfach in das Päckchen geschmissen. Verrate mir mal, wo ich noch mehr von dem Spachtel herbekomme. War wirklich gut.\" Grinsend schickt Ihr den armen Boten los."
+
+msgctxt "event.10.message"
+msgid "fnv:7ff37c233bc23ef7"
+msgstr "Ihre Antwort ist kurz, was nicht ungewöhnlich ist. Sie war schon immer schnell dabei, Euch zu beleidigen, aber ansonsten immer etwas schwer von Begriff. Auf dem Zettel steht: \"Ich habe immer das Zeug zwischen deinen Zehen als Spachtel genommen. Du hast genug produziert, um die ganze Burg zu spachteln.\" Ihr schmeißt den Zettel verärgert ins Feuer. Ihr seid Euch ziemlich sicher, dass sie Euch nur beleidigen will, aber Ihr überprüft die Spachtelmasse - nur um sicher zu gehen."
+
+msgctxt "event.11.message"
+msgid "fnv:02cfa3b577fdd7ed"
+msgstr "Heute kam eine Vorladung, zusammen mit dem Einnehmer. Ihr habt letzten Monat vergessen, Unterhalt zu zahlen und nun sind Eure Eltern richtig verärgert. Sie passen auf die Kinder auf, während Ihr diese kleine Fehde austragt und Ihr sollt eigentlich jeden Monat Unterhalt zahlen. Nun müsst Ihr eine Menge Gold zusammenkratzen, damit der Einnehmer nicht den unangenehmen Teil seiner Aufgabe erfüllen muss."
+
+msgctxt "event.12.message"
+msgid "fnv:e5bc970c6020a08d"
+msgstr "Unterhalt ist wieder fällig und nach der Erfahrung letzten Monats habt Ihr beschlossen, dass es besser ist das Gold jeden Monat pünktlich abzugeben."
+
+msgctxt "event.13.message"
+msgid "fnv:ff103a2efdb6a6c4"
+msgstr "Wir hatten eine wundervolle Woche. Hier ist es sauber, richtig sauber. Man muss hinter Niemandem sauber machen, keiner lässt seine stinkenden Socken oder dreckigen Unterhosen überall liegen. Ohne Männer in der Nähe kann man ein ruhiges Abendessen genießen, ein Buch lesen, Musik hören und das Leben ohne diese giftigen Dämpfe genießen, die sie regelmäßig ausstoßen. Das war das Beste, was Ihr je gemacht habt, und mit etwas Glück, werden sie sich schnell unterwerfen, so dass Ihr Euch Besserem zuwenden könnt."
+
+msgctxt "event.14.message"
+msgid "fnv:203b73e86ebc9362"
+msgstr "Dadurch dass Ihr nicht mehr dieses ausgewachsene Riesenbaby bedienen müsst, habt Ihr nun Zeit, anderen Interessen nachzukommen. Die Meditationskurse gehen gut voran und Ihr erforscht Euer Inneres mit großem Erfolg. Es sieht so aus, als wäret Ihr eine gute Turmspringerin. Ihr könnt problemlos aus 12 Meter Höhe springen und während des Sprungs noch Saltos schlagen. Ihr hofft, dass Ihr noch die Dreifach-Sprünge mit der Drehung hinbekommen werdet und schon bald aus 20 Meter Höhe springen könnt."
+
+msgctxt "event.15.message"
+msgid "fnv:d6e9a6af99c781d7"
+msgstr "Das Gästezimmer ist immer noch nicht fertig gestellt. Ihr müsst Euch wirklich mal darum kümmern. Leider wart Ihr noch nie gut, wenn es ums Ausmessen ging. Ihr scheint immer verkehrt zu schätzen, und das könnte beim Bau hinderlich sein. Ihr bittet also um mehrere Maßbänder, damit Ihr beim Bau mit den richtigen Werten arbeiten könnt. Bevor Ihr anfangt, bestellt Ihr noch drei Bücher zum Thema \"Bauen\", setzt Euch hin und lest sie."
+
+msgctxt "event.16.message"
+msgid "fnv:d5771e80e783cabc"
+msgstr "Das Gästezimmer muss bis nächste Woche warten. Ihre müsst Unterhalt für die Kinder zahlen. Ihr seht zu, dass Ihr alles schnell erledigt bekommt und verbringt den Großteil des Tages mit den Kindern. Ihr geht mit Onya und Thallan spazieren, anschließend schwimmen und veranstaltet zu guter Letzt noch ein Picknick. Sie fragen Euch nach den Kämpfen aus und Ihr beschreibt, wie Ihr böse Monster besiegt und glorreiche Schlachten gewonnen habt. Natürlich werden die Details ausgelassen. Sie sind erst zwölf und zehn Jahre alt und solche Themen schicken sich nicht für Kinder in diesem Alter."
+
+msgctxt "event.17.message"
+msgid "fnv:748320560ce873dc"
+msgstr "Nun seid Ihr wieder daran, das Gästezimmer zu bauen und habt herausgefunden, warum Ihr immer ein Problem mit dem Rechnen hattet. Euer Ex hatte versucht Euch davon zu überzeugen, dass dieses kleine bisschen \"---\" 20 cm lang war."
+
+msgctxt "event.18.message"
+msgid "fnv:e92c5494052e59b9"
+msgstr "Iih. Dieser eklige Mann hat seine Schmutzwäsche hier gelassen. Und er hat Flöhe! Seitdem Ihr ausgezogen seid, hat er nicht gebadet, noch nicht einmal sein monatliches Flohbad genommen! Das ist widerlich. Ihr nehmt die Sachen und verbrennt sie alle und werdet so alle Flöhe los. Dann kommt Euch eine Idee und Ihr nehmt die Socken, wickelt sie in ein braunes Päckchen und schickt sie mit einem Zettel los. Soll er sich um den Gestank kümmern."
+
+msgctxt "event.19.message"
+msgid "fnv:14f1516f3af8fff7"
+msgstr "Ihr erhaltet ein Päckchen von ihm: darin sind zerbrochene Flaschen und Schnickschnack. Ihr seid kurz davor, böse zu werden, bis Ihr bemerkt, dass - seitdem Ihr ihn verlassen habt - sein Schnarchen weder Euch noch sonst Jemanden wach gehalten hat. Nun sind die Tränensäcke unter den Augen weg und Ihr seht zehn Jahre jünger aus - nur, weil Ihr genug Schlaf bekommt. Ihr zuckt die Schultern und werft den alten Teil von Euch in den Müll. Ihr solltet ihm eine Dankeskarte senden."
+
+msgctxt "event.20.message"
+msgid "fnv:28b174d2b04f6ac7"
+msgstr "Ihr schickt ihm eine Karte, aber keine Dankeskarte. Wenn er schon etwas als Spachtel benutzen will, soll er doch Mist zwischen seinen Zehen nehmen. Es hat bis jetzt immer funktioniert. Natürlich werdet Ihr ihm nichts von den Minzeblättern und den Tannennadeln sagen, mit denen Ihr den Gestank vertrieben habt."
+
+msgctxt "event.21.message"
+msgid "fnv:80e66175fa392772"
+msgstr "Nun, da der Krieg in vollem Ausmaß entbrannt ist, habt Ihr nicht viel Zeit, die Kinder zu sehen. Ihr schickt also Gold und ein kleines Geschenk für jeden und einen kurzen Brief, in dem steht, wie sehr Ihr sie vermisst. Ihr hofft, dass dieser Krieg bald vorüber ist, so dass Ihr Euch den wichtigen Dingen des Lebens widmen könnt."
+
+msgctxt "event.22.message"
+msgid "fnv:89545dafab72e4e1"
+msgstr "Sieht so aus, als hätte die Hexe recht gehabt. Sie hat das Zeug zwischen Euren Zehen wirklich als Spachtel genommen. Also sammelt Ihr das Zeug aller Männer ein und beginnt, den Spachtel zu mischen. Nach der ersten Stunde, wenn man das Zeug erhitzen muss, fängt es an, wirklich übel zu stinken. Der Gestank wird so schlimm, dass Ihr fast ohnmächtig werdet. Einer der Männer gießt eine Menge Met in die Mixtur und der Gestank löst sich langsam auf. Diese Frau muss ihren Geruchssinn verloren haben, denn das Zeug stinkt wirklich! Aber es funktioniert."
+
+msgctxt "event.23.message"
+msgid "fnv:3b89ae53d2c9fe26"
+msgstr "Ihr hört von der stinkenden Wolke, die er produziert hat und lacht herzlich. Der Trottel benutzte Met, um den Gestank abzuschwächen, aber das wird es nur verflüssigen, und die Mischung wird weicher. Die ganze Burg wird um ihn herum einstürzen! Das wird noch lustiger als damals, als er vier Tage brauchte, um den Weg vom See nach Hause zu finden. Zwei Sachen, die ein Mann nie tut: Nach dem Weg fragen oder Gebrauchsanweisungen lesen."
+
+msgctxt "event.24.message"
+msgid "fnv:850c9a93986b5101"
+msgstr "Das Met im Spachtel war eine schlechte Idee. Gestern begannen die Teile, die Ihr aufgestockt habt, herunterzufallen. Dadurch sind einige andere Teile auch runtergefallen und nun müsst Ihr dieses alte Buch über Bauarbeiten raussuchen, um herauszufinden, wie man das macht. Die Frau hat Euch hereingelegt und Ihr werdet Euch an Ihr rächen - mit einem Schwert in ihrem Bauch!"
+
+msgctxt "event.25.message"
+msgid "fnv:f4c3a8b727330099"
+msgstr "Es war zum Schreien! Ihr habt das ganze mit Eurem Teleskop beobachtet. Seine Burg fing an, auseinander zu fallen! Ah, nur gerecht. Nun muss der Trottel doch wirklich jemanden einstellen, oder es noch einmal versuchen. Vielleicht benutzt er diesmal ja ein Buch. Ihr fragt Euch, ob er überhaupt lesen kann. Ist egal. Jetzt, da sich seine Burg in einem solchen Zustand befindet, ist ein günstiger Moment gekommen, anzugreifen."

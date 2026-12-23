@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the gauntlet.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:8841ae94b2e930b2"
+msgstr "考验"
+
+msgctxt "map.description"
+msgid "fnv:8b9b72cfc4430d55"
+msgstr "为了证明自己的价值，你要接受五个领主的考验，他们个个都久经沙场，战绩辉煌。不过有个好消息，他们不会一拥而上，你可以一次只和其中一个领主作战。"
+
+msgctxt "rumour.1"
+msgid "fnv:1a637335a26c1034"
+msgstr "第五位领主拥有神器。"
+
+msgctxt "rumour.2"
+msgid "fnv:8a295bcac04adb32"
+msgstr "地下领主统率着许多邪眼。"
+
+msgctxt "rumour.3"
+msgid "fnv:03994dbd7c1c8a92"
+msgstr "通往地狱城的唯一方法就是飞过大山。"
+
+msgctxt "object.83.66.0.box.message"
+msgid "fnv:3af229405a37c035"
+msgstr "盒子里出现了许多恶鬼，它们之中有些想加入你，有些则与你为敌。"
+
+msgctxt "object.55.1.0.bottle.text"
+msgid "fnv:b620aa849431cf85"
+msgstr "“光阴似箭，你要抓紧时间。”"
+
+msgctxt "object.102.26.0.scroll.message"
+msgid "fnv:c245129d4ead6761"
+msgstr "附近出现了许多水元素，想和它们大战一场吗？"
+
+msgctxt "object.18.83.0.event.message"
+msgid "fnv:7e50c64a081fa725"
+msgstr "你遇到了船长，他建议你先到小岛的西北方走一趟。"
+
+msgctxt "object.8.75.0.sign.text"
+msgid "fnv:b7862c7bc2dbe8e8"
+msgstr "这个营帐无关紧要，但如果你够胆也可以去试试。"
+
+msgctxt "object.23.81.0.bottle.text"
+msgid "fnv:bfe7ada90bbd39c4"
+msgstr "“北面的小岛非常值得一去，还犹豫什么？”"
+
+msgctxt "object.3.0.0.event.message"
+msgid "fnv:29aea4e6943aa338"
+msgstr "一个神秘的声音在你耳边回响：“你击败了第一个对手，干得不错啊，这是你的奖励。”"
+
+msgctxt "object.68.16.0.event.message"
+msgid "fnv:c0ac38d69ac52e4f"
+msgstr "一个神秘的声音在你耳边回响：“你击败了第三个对手，干得不错啊，这是你的奖励。”"
+
+msgctxt "object.75.52.0.event.message"
+msgid "fnv:9bbc4a2f6026af89"
+msgstr "一个神秘的声音在你耳边回响：“你击败了第四个对手，干得不错啊，这是你的奖励。”"
+
+msgctxt "object.74.44.0.sign.text"
+msgid "fnv:a9f536b5748c4490"
+msgstr "到魔法师小屋接受最后一个奖励吧。"
+
+msgctxt "object.83.33.0.sign.text"
+msgid "fnv:c6f8c5ee0e007a39"
+msgstr "这个卷轴可以让你在水面上行走。"
+
+msgctxt "town.71.19.1.event.1.message"
+msgid "fnv:c4859c960cafae6a"
+msgstr "这是电脑奖励。"
+
+msgctxt "object.30.23.1.event.message"
+msgid "fnv:05834792126eda21"
+msgstr "一个神秘的声音在你耳边回响：“你击败了第二个对手，干得不错啊，这是你的奖励。”"
+
+msgctxt "event.1.message"
+msgid "fnv:b4444b1451a95370"
+msgstr "欢迎你接受考验，你要在规定时间内击败五个领主。祝你好运。"

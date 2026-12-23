@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tale of two lands.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:385b50fc17958a42"
+msgstr "Сказание о двух землях."
+
+msgctxt "map.description"
+msgid "fnv:9c1ca5c017982549"
+msgstr "Континенты Восточного и Западного Варесбурга решили провести последнюю войну. Берегите ресурсы на вашем континенте и затем быстро перемещайтесь на другой, это лучшая тактика для вашего сражения за Варесбург. "
+
+msgctxt "object.20.14.0.sign.text"
+msgid "fnv:3a82c0af45b3c0e7"
+msgstr "Западный Варенсбург- Северная окраина"
+
+msgctxt "object.104.19.0.sign.text"
+msgid "fnv:8c5379c58cda7fe6"
+msgstr "Восточный Варенсбург - Северная окраина"
+
+msgctxt "object.102.124.0.sign.text"
+msgid "fnv:6f4cc671757b9a08"
+msgstr "Восточный Варенсбург - Южная окраина"
+
+msgctxt "object.35.115.0.sign.text"
+msgid "fnv:b767663349cdd43b"
+msgstr "Западный Варенсбург - Южная окраина"
+
+msgctxt "object.34.78.0.sign.text"
+msgid "fnv:3bbf936dad4d080c"
+msgstr "Университет западного Варенсбурга...,потому что цена за свободу - знание."
+
+msgctxt "object.95.64.0.sign.text"
+msgid "fnv:b58fd1e512cdb27c"
+msgstr "Университет Восточного Варесбурга, вы платите и эта плата за обучение."
+
+msgctxt "object.34.67.1.guard.proposal"
+msgid "fnv:f15de5c30b753e77"
+msgstr "Старик охранник изрёк: \"Только человек с опытом и величием Осьминога сможет пройти\""
+
+msgctxt "object.40.57.1.guard.proposal"
+msgid "fnv:53372deccfc9907b"
+msgstr "Старый охранник изрёк: \"Только человек с знаниями и силой Осьминога сможет пройти\""
+
+msgctxt "object.51.57.1.guard.proposal"
+msgid "fnv:739dd20dfec9f1e4"
+msgstr "Старый охранник изрёк: \"Только человек с силой и защитой Осьминога сможет пройти\""
+
+msgctxt "object.116.71.1.guard.proposal"
+msgid "fnv:739e2b1d9cfea0dd"
+msgstr "Старик охранник изрёк: \"Вам нужно довести пекарей до этого уровня, чтобы пройти\""
+
+msgctxt "object.109.87.1.guard.proposal"
+msgid "fnv:4faf245186e4368c"
+msgstr "Старик охранник изрёк: \"Только человек с опытом Гидры может пройти\""
+
+msgctxt "event.1.message"
+msgid "fnv:a15cc16f00540fac"
+msgstr "Варесбургская война началась! Можете ли Вы одержать победу в сражении двух континентов? "
+
+msgctxt "event.2.message"
+msgid "fnv:ed1af46c6df8d8d6"
+msgstr "Увеличение затрат для нужд армии, потребуют дополнительных ресурсов."
+
+msgctxt "event.3.message"
+msgid "fnv:1b299a7ddbaaf4d6"
+msgstr "В конце месяца в Варесбурге пройдет день Отдыха. К сожалению это значит, что работа по производству оружия будет простаивать. "

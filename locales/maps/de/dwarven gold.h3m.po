@@ -1,0 +1,106 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven gold.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:039310b4da43746a"
+msgstr "Zwergengold"
+
+msgctxt "map.description"
+msgid "fnv:51ad5074a99a34b9"
+msgstr "Eine Zwergengold-Hysterie ist in der Region ausgebrochen, nachdem Invis Smythers (der berühmte Zwerg und Minenspezialist) auf Gold stieß und eine Ader entdeckte, die 75.000 Goldstücke wert ist. Die örtlichen Lords haben Expeditionen begonnen. Der erste Lord, der 75.000 Goldstücke erlangt, gewinnt."
+
+msgctxt "rumour.1"
+msgid "fnv:6a3948a344ad3707"
+msgstr "Es gibt da draußen immer noch Adern, die 50.000 Goldstücke wert sind."
+
+msgctxt "rumour.2"
+msgid "fnv:30b132412d329bb0"
+msgstr "Die Zwerge haben eine unterirdische Schatzkammer, in der sie zahllose Schätze angehäuft haben, die mehr als 150.000 Goldstücke wert sind."
+
+msgctxt "object.22.18.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Als die Zwerge angreifen, bemerkt Ihr, dass sie einen Teil des Goldes aus der Mine in ihre Taschen gesteckt haben."
+
+msgctxt "object.28.13.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Als die Zwerge angreifen, bemerkt Ihr, dass sie einen Teil des Goldes aus der Mine in ihre Taschen gesteckt haben."
+
+msgctxt "object.8.2.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Als die Zwerge angreifen, bemerkt Ihr, dass sie einen Teil des Goldes aus der Mine in ihre Taschen gesteckt haben."
+
+msgctxt "object.9.16.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Als die Zwerge angreifen, bemerkt Ihr, dass sie einen Teil des Goldes aus der Mine in ihre Taschen gesteckt haben."
+
+msgctxt "object.18.21.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Als die Zwerge angreifen, bemerkt Ihr, dass sie einen Teil des Goldes aus der Mine in ihre Taschen gesteckt haben."
+
+msgctxt "object.32.3.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "Als die Zwerge angreifen, bemerkt Ihr, dass sie einen Teil des Goldes aus der Mine in ihre Taschen gesteckt haben."
+
+msgctxt "object.28.33.1.event.message"
+msgid "fnv:e8a49ba8bf4a202c"
+msgstr "Goldfressender Felsschleim frisst sich nach oben und verschlingt nun einen Teil Eurer Ressourcen."
+
+msgctxt "object.13.16.1.sign.text"
+msgid "fnv:caa24fa068251fbf"
+msgstr "Zwergenschatz. Bleibt weg!"
+
+msgctxt "object.16.35.1.resource.message"
+msgid "fnv:da91a81ab5c682ec"
+msgstr "Böse Augen scheinen diesen großen Stapel geschürftes Gold zu bewachen. Wollt Ihr versuchen, es zu stehlen?"
+
+msgctxt "object.11.34.1.event.message"
+msgid "fnv:3b7fd3740990b37a"
+msgstr "Eine einstürzende Felsdecke versetzt Eure Armee in heilloses Durcheinander. Ihr müsst eine kleine Gruppe Minenzwerge anheuern, damit diese Eure Truppen ausgraben. In dieser Verwirrung taucht auch noch goldfressender Felsschleim auf und nimmt sich einen Teil Eurer Ressourcen."
+
+msgctxt "object.29.5.1.event.message"
+msgid "fnv:69311942aee50f8b"
+msgstr "Goldfressender Felsschleim frisst sich nach oben und verschlingt nun einen Teil Eurer Ressourcen."
+
+msgctxt "object.14.7.1.event.message"
+msgid "fnv:75f4be6980d2d406"
+msgstr "Am Ende des Raumes glitzert Gold an der Wand."
+
+msgctxt "object.34.33.1.resource.message"
+msgid "fnv:03ac44172e7e768e"
+msgstr "Plötzlich steht eine kleine Armee Zwerge vor der Goldader und warnt Euch, dass Ihr erst sie besiegen müsst, bevor Ihr an die Ader heran könnt. Es sieht so aus, als wäre es ein reiche, dicke Ader. Möchtet Ihr mit ihnen kämpfen?"
+
+msgctxt "object.3.14.1.event.message"
+msgid "fnv:a1b0af9384df2100"
+msgstr "Es kommen noch mehr Zwerge hervor und greifen an."
+
+msgctxt "object.4.19.1.event.message"
+msgid "fnv:a1b0af9384df2100"
+msgstr "Es kommen noch mehr Zwerge hervor und greifen an."
+
+msgctxt "object.8.9.1.resource.message"
+msgid "fnv:020c84fabd46d312"
+msgstr "Plötzlich steht eine kleine Armee Zwerge vor der Goldader und warnt Euch, dass Ihr erst sie besiegen müsst, bevor Ihr an die Ader heran könnt. Es sieht so aus, als wäre es ein reiche, dicke Ader. Möchtet Ihr mit ihnen kämpfen?"
+
+msgctxt "object.10.16.1.monster.message"
+msgid "fnv:51060dab4fdf20ef"
+msgstr "Eine Armee Zwerge eilt auf Euch zu, um Ihre Schatzkammer zu verteidigen."
+
+msgctxt "object.34.6.1.resource.message"
+msgid "fnv:020c84fabd46d312"
+msgstr "Plötzlich steht eine kleine Armee Zwerge vor der Goldader und warnt Euch, dass Ihr erst sie besiegen müsst, bevor Ihr an die Ader heran könnt. Es sieht so aus, als wäre es ein reiche, dicke Ader. Möchtet Ihr mit ihnen kämpfen?"
+
+msgctxt "event.1.message"
+msgid "fnv:f3a90ba0b080f587"
+msgstr "Das Goldfieber hat zugeschlagen, als in den unterirdischen Minen riesige Goldadern entdeckt wurden. Die Späher berichten, dass die Zwerge Ihr Gold gut verteidigen können, seid gewarnt!"
+
+msgctxt "event.2.message"
+msgid "fnv:551d02edbae82d8a"
+msgstr "Eine Flut armer Goldjäger kam heute an. Ihr gebt ihnen Gold, so dass sie weggehen, bevor sie die reiche Ader finden, die eigentlich Euch gehören sollte."
+
+msgctxt "event.3.message"
+msgid "fnv:113e96c0b6880a4b"
+msgstr "Goldfressender Felsschleim hat sich in Eure Schatzkammer gefressen und verschlingt nun einen Teil Eures Gewinns. Dieser verfluchte Schleim! Die Putzkolonne wird heute Nacht Überstunden machen müssen."

@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven tunnels.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:a5bb06d49609c5a7"
+msgstr "Тоннели гномов"
+
+msgctxt "map.description"
+msgid "fnv:d90e916b96499bd0"
+msgstr "Древние тоннели, вырытые гномами, уже давно заселены существами всех видов. Высокие горы и густые леса преграждают путь вашим врагам, но эти старые тоннели могут оказаться очень полезными при завоевании мира."

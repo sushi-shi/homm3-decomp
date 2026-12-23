@@ -1,0 +1,1244 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fire.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:5a0b1034b5cb9769"
+msgstr "Jouer avec le Feu"
+
+msgctxt "campaign.description"
+msgid "fnv:9984bbbb918372aa"
+msgstr "Grande sorcière du feu, Adrienne découvre qu'un chevalier de la mort transforme la population locale en morts-vivants. Rétablissez la paix sur les terres et chassez ce maléfique chevalier. L'extermination totale de la peste mort-vivante est désormais votre but ultime."
+
+msgctxt "scenario.1.region"
+msgid "fnv:36924c1b7f9c05c8"
+msgstr "Les paysans ont été massacrés et gonflent maintenant les rangs d'une armée de morts-vivants. Comme si quelqu'un \"cultivait\" le peuple pour monter une gigantesque armée de soldats obéissants. Personne ne sait encore à quoi elle servira, mais il est impératif que quelqu'un restaure l'ordre à la frontière entre Erathia et Tatalia. Ce quelqu'un, c'est vous."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:94bc50ea3b1b8d8d"
+msgstr "Revenant d'Erathia dans son pays natal de Tatalia, j'ai traversé de nombreuses villes. Mais en chemin je n'ai pas vu âme qui vive. Je n'ai senti que l'odeur âcre qui se dégage des morts-vivants. Je crains qu'un nécromancien ne soit en train de se constituer une armée. Je ne sais point qui... Je ne sais point pourquoi..."
+
+msgctxt "scenario.2.region"
+msgid "fnv:830cbee40edb0bc7"
+msgstr "C'est maintenant certain, Lord Haart a été rappelé d'entre les morts et crée maintenant une monstrueuse armée de morts-vivants. Dans son sillage, il ne laisse que mort et désolation. Le suivre est chose simple. Restaurer l'harmonie risque d'être une autre paire de manches. Libérez les habitants de leurs geôliers morts-vivants et ils viendront grossir vos rangs."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d366b32211c02ecb"
+msgstr "Au terme de la Guerre de Restauration, le culte de Lord Haart tomba en déliquescence et ses membres s'enfuirent. Il semblerait qu'ils aient refait surface et aient rendu vie à leur maître. Lord Haart parcourt de nouveau Tatalia, mais n'est plus qu'un Chevalier de la Mort. Je dois trouver de l'aide pour continuer la lutte et le vaincre. J'espère que mes compatriotes auront la sagesse de ne pas fuir un Héros qui a embrassé la magie du feu."
+
+msgctxt "scenario.3.region"
+msgid "fnv:9f5de567df372783"
+msgstr "Il est temps d'affronter Haart, le Chevalier de la Mort ! Rassemblez vos forces et éliminez l'ennemi infâme. Ses serviteurs prêtent main forte à son armée de mort alors qu'il se fraie un passage à travers Tatalia en direction de l'océan."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:e0b0a606c0d6ec56"
+msgstr "Je ne sais si les morts ont le moindre souvenir de leur vie. Si Lord Haart avait le moindre souvenir de Tatalia, il ne connaissait que mal ce pays. Mes éclaireurs m'ont informée que le chevalier de la mort se dirige vers le nord-ouest le long de la côte. Il est pris au piège. Mais le moral de mon armée est au plus bas. Mon peuple n'apprécie pas de suivre une sorcière qui a épousé la magie du feu, mais il apprécie encore moins l'idée de grossir les rangs des morts-vivants."
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:c9c87cb274bf5e51"
+msgstr "Demain, je me réveillerai et ce cauchemar prendra fin tant pour moi que pour Tatalia et pour mon peuple. Je ne sais si j'ai mis en terre un héros ou un mécréant. Lors de mes voyages, j'ai entendu de nombreuses histoires retraçant l'épopée et la chute de Lord Haart. Maintenant que je m'allonge pour prendre du repos, je m'interroge : mon peuple se souviendra-t-il de moi comme d'une héroïne... ou bien comme d'une sorcière du feu au pays de la terre et de l'eau..."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:92c40f9d3d606942"
+msgstr "Villes paysannes"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:3bb8b955f3c96837"
+msgstr "Etablissez une base de départ et libérez les villes des deux côtés de la frontière. Détruisez les Morts-vivants de la région et les Nécromanciens responsables de leur prolifération. Adrienne et vos trois meilleurs héros sont limités au niveau douze, mais seront transférés au scénario suivant."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:6a4e0d22980bd822"
+msgstr "Sir Michael est au Nord-ouest : les Chats-huants le retiennent prisonnier."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:bc2200ec04abe2eb"
+msgstr "La Fête de la vie de Krewlod devrait être rebaptisée la Fête des Tripes et du Carnage !"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:a39440e6b6e8cc20"
+msgstr "Les Morts-vivants bloquent tous les passages entre Erathia et Tatalia."
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:98356abf6b501d16"
+msgstr "Nosferatu garde un trésor de grande valeur."
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:9ca2c0b44102eb47"
+msgstr "Adrienne la Sorcière utilise la Magie du Feu !"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.64.62.0.name"
+msgid "fnv:55f9d45c62b04c05"
+msgstr ""
+
+msgctxt "scenario.1.object.37.70.0.seer.proposal"
+msgid "fnv:5ab6ba2c1b384942"
+msgstr "Vos compétences sont lamentables. Lorsque vous aurez atteint une compétence d'attaque dix fois supérieure à celle d'un novice, revenez me voir. Là seulement serez-vous digne d'apprendre les vraies tactiques des grands guerriers. "
+
+msgctxt "scenario.1.object.60.67.0.monster.message"
+msgid "fnv:e6720be469b78180"
+msgstr "Dans les rangs de ces créatures, vous voyez les formes cadavériques des paysans jadis vivants, leurs âmes torturées incapables d'échapper à cet enfer et d'entrer dans le repos éternel. Avec la plus puissante détermination, vous commencez à libérer leurs âmes de la seul manière que vous connaissez. "
+
+msgctxt "scenario.1.object.7.2.0.monster.message"
+msgid "fnv:3b698c6b11dba159"
+msgstr "Le Maître des Clés vous a peut-être donné l'autorisation de passer, mais vous n'avez pas demandé notre avis. Et nous, nous disons non. "
+
+msgctxt "scenario.1.object.58.10.0.monster.message"
+msgid "fnv:f4c948aba6b25b2c"
+msgstr "Ah, voyez ! Des recrues !"
+
+msgctxt "scenario.1.object.14.6.0.event.message"
+msgid "fnv:05c97dcf3ea2d1d5"
+msgstr "Un trésor non protégé brille devant vous. Vous vous précipitez pour vous emparer de ces précieux ravitaillements et vous ne voyez pas les yeux qui vous observent à travers les buissons. Quand tous vos hommes sont en place, le piège se referme !"
+
+msgctxt "scenario.1.object.12.71.0.monster.message"
+msgid "fnv:0900db12e5caf6d3"
+msgstr "Nous sommes heureux de vous voir rejoindre nos rangs. Venez, je vous en prie. Bienvenue."
+
+msgctxt "scenario.1.object.55.9.0.sign.text"
+msgid "fnv:a27b14320c44bbb0"
+msgstr "Attention aux Chats-huants !"
+
+msgctxt "scenario.1.object.56.8.0.monster.message"
+msgid "fnv:e74a98bbd8992d3d"
+msgstr "\"Mais regardez ce que nous avons là, les enfants. Un petit tas de larves qui insiste pour devenir notre repas ! Mmmm, quelle bonne idée. A s'en lécher les babines. Allons, les enfants ! Le dîner est servi !\""
+
+msgctxt "scenario.1.object.58.3.0.monster.message"
+msgid "fnv:0ef394414fbc4414"
+msgstr "Eh, regardez ! Le souper !"
+
+msgctxt "scenario.1.object.52.3.0.monster.message"
+msgid "fnv:e8ac3f6e0bd19851"
+msgstr "\"Je vous avez dit que cette garde deviendrait intéressante, les gars ! Ces charmantes gens nous fournissent un divertissement culinaire !\""
+
+msgctxt "scenario.1.object.69.6.0.monster.message"
+msgid "fnv:87bc49134aefcc34"
+msgstr "\"Eh bien, par exemple. Regardez ce qui vient pas ici. Vous croyez pouvoir nous avoir ? Ce n'est pas mon opinion.\""
+
+msgctxt "scenario.1.object.71.7.0.monster.message"
+msgid "fnv:357737d9cf2eae0e"
+msgstr "Ainsi les Erathiens ne veulent pas payer le prix ? Très bien. Ca nous convient tout autant de vous avoir comme repas du soir. Les autres nous serviront de banque alimentaire. Ca apprendra à tous qu'on ne se joue pas des Chats-huants. "
+
+msgctxt "scenario.1.object.71.8.0.event.message"
+msgid "fnv:6ac287d07d33593e"
+msgstr "En approchant des geôles, vous voyez un groupe d'Erathiens implorer leur libération. Vous appelez Sir Michael qui approche. Vous lui montrez la lettre, il la lit et met un genou en terre. \"Je fais voeu de loyauté pour moi et mes hommes.\" Satisfaite, vous entreprenez de libérer les prisonniers. "
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.70.9.0.prison.name"
+msgid "fnv:26ac2c9d1dd56660"
+msgstr ""
+
+msgctxt "scenario.1.object.47.24.0.event.message"
+msgid "fnv:831b2e64521b7949"
+msgstr "La puanteur de la putréfaction souille vos narines et vous sentez la décomposition imprégner l'atmosphère. L'horreur zombie ravage le pays, personne ne peut plus supporter d'y vivre. En ralliant vos troupes, vous parvenez à repartir avec une détermination accrue. Le moral remonte."
+
+msgctxt "scenario.1.object.17.71.0.event.message"
+msgid "fnv:a282092c98a92b62"
+msgstr "Un feu de camp bruyant brille devant vous. Des bandits boivent autour des flammes et jouent avec leur butin. Des bruissements à votre gauche indique la présence d'observateurs. Une famille, pauvre et perdue, fait son apparition, craignant que vous ne vous en preniez à elle. Vous la rassurez et vous la mettez à l'abri. Maintenant, il est de temps de s'occuper des bandits."
+
+msgctxt "scenario.1.object.41.41.0.event.message"
+msgid "fnv:b631afc45154ce73"
+msgstr "Une jeune fille titube sur votre chemin. Sa robe est en lambeaux et elle meurt de faim. Vous lui présentez à boire et à manger et elle se rue sur le pain. Elle est courageuse : elle a compté le nombre des troupes dans les garnisons en se cachant des éclaireurs pendant des jours. Elle a compté cinq hommes sur de grands chevaux noirs, dix personnes brandissant des bâtons luminescents et une vingtaine de suceurs de sang. Il y avait vingt-cinq femmes habillées de loques avec des yeux lumineux. Cinquante cadavres en décomposition errent au ralenti avec une centaine de squelettes dans des reliquats d'armure. Une fois son histoire racontée, elle commence à pleurer nerveusement, soulagée d'être hors de danger et enfin protégée de ces horreurs qu'une enfant ne devrait pas connaître. "
+
+msgctxt "scenario.1.object.71.4.0.event.message"
+msgid "fnv:80b7f8de6a50cbf9"
+msgstr "Traversant la petite vallée, les troupes découvrent une terre désolée où une grande bataille a eu lieu. Des cadavres, des armes et des chevaux jonchent le sol en sinistres trophées. Non loin, les hurlements des hommes qu'on torture et des agonisants se répercutent à travers les bois. Vos éclaireurs, après une rapide reconnaissance, racontent que des Vampires se nourrissent des survivants. Les restes meurtris d'une armée ne sont que de la nourriture pour ces créatures sans âme. Les hurlements d'un chef sont audibles. Sir Michael est en vie."
+
+msgctxt "scenario.1.object.28.28.0.seer.proposal"
+msgid "fnv:1f7f77a348def1ba"
+msgstr "Je vous enseignerai volontiers le sort Foudre Terrible, mais vous devez d'abord m'apporter les ingrédients nécessaires à un autre de mes sorts. Lorsque cette mission aura été accomplie, je vous enseignerai Foudre Terrible."
+
+msgctxt "scenario.1.object.55.29.0.event.message"
+msgid "fnv:568a0f43be85dfa6"
+msgstr "Un message est écrit en lettres de sang sur le rocher : \"Vous n'avez pas d'intérêt culinaire pour nous si vous n'êtes pas du groupe sanguin A+, B- ou AB+. Toute autre personne devrait nous laisser en paix. Mais ceux qui sont du groupe adéquat peuvent faire un tour dans notre mine de cristal.\""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:e150190a4b2f9e6b"
+msgstr "Vous pénétrez dans cette région, non loin de la frontière de Tatalia, et vous vous sentez heureuse de vous rapprocher de votre foyer. Les mois passés à Steadwick pour étudier avec les clercs ont été utiles et féconds, mais vous étiez si éloignée de ces marais que vous aimez et qui sont votre vraie maison. La Sorcière du Feu, comme on vous appelle, ne supporte pas d'être loin de chez elle, mais elle n'y est pas vraiment la bienvenue non plus. Car les habitants de Tatalia craignent la Magie du Feu et fuient ceux qui s'en servent. Connaissant son pouvoir, et désireuse de le maîtriser, vous avez abandonné l'idée d'être acceptée ; la rançon de la puissance. "
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:0f9c9e9abc19cbca"
+msgstr ""
+"Les buissons remuent et vous vous préparez à l'attaque. Même à Erathia il est des bêtes dont il faut se méfier. Mais ce ne sont pas des bêtes, ce sont des paysans. Du sang coagulé tache leur visage et leur corps fantomatiques. Ces paysans sont prisonniers d'une grande terreur. Ils peuvent à peine se remettre de l'horreur dont ils ont été les témoins. Finalement, rafraîchis d'un peu d'eau et apaisés, l'un d'eux parvient à raconter son histoire dans un bégaiement presque dénué de sens. \n"
+"\n"
+" \"Je... J'étais aux champs et ma femme cueillait des fruits avec les enfants.\" Il ferme les yeux pour chasser les images et respire profondément. \"A... Alors nous avons perçu une sorte de plainte que nous n'avions jamais entendue avant. Glacé d'horreur, j'ai vu ces choses abominables voler vers ma femme et mes enfants.\" Il pleure, incapable de parler pendant un moment. \"Alors j'ai couru, couru, couru. Sans regarder en arrière. Mortimer m'a trouvé deux jours plus tard. Mais il est mort maintenant, ou c'est tout comme. Il marche, mais ne voit pas, ne comprend pas que nous sommes ses amis. Il a tué son propre fils !\" L'homme s'effondre complètement et pleure comme un enfant. Tout ça ne disait rien de bon. Et les autres paysans ont confirmé vos craintes. "
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:195a3638e6c07b7a"
+msgstr "Quelqu'un massacre les paysans pour bâtir une armée de Morts-vivants. "
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:65e9093ce8c4a29d"
+msgstr "Des messages sont promptement mandés vers l'Est aux dirigeants de Tatalia et aux seigneurs d'Erathia. Le premier message affirme : \"Erathia a été attaquée par d'étranges ennemis inconnus. Ils sont très puissants. Nous devrions nous préparer au cas où Erathia ploierait sous le choc.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:9368d6eb79d99362"
+msgstr "Avant d'envoyer votre message aux gouvernants d'Erathia, vous le lisez une dernière fois : \"Mon nom est Adrienne, Sorcière de Tatalia. Je sais que nous nous combattions naguère, mais il est temps maintenant de nous unir. Dernièrement, revenant de Steadwick, j'ai croisé la route de paysans de Brastleton. Ils ont confirmé que les Morts-vivants pullulaient dans la région. Erathia est assiégée par ces vils créatures. Je suis la seule à avoir accueilli leurs doléances. J'ignore ce que représente pour vous cette nouvelle menace, mais toute aide serait la bienvenue.\" Satisfaite de l'urgence que trahit votre message, vous l'envoyez en espérant qu'Erathia prendra au sérieux cette demande d'aide venue de Tatalia. Vous priez que le sort ne vous abandonne pas et vous revenez à vos affaires courantes. "
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:2b0cff664205b924"
+msgstr "Un messager, parmi ceux que vous aviez mandés à Tatalia, est de retour. Il confirme vos pires craintes. La lèpre des Morts-vivants s'étend au-delà de la frontière et pénètre dans Tatalia. Il ne sera pas possible de contacter les dirigeants avant longtemps. Vous devrez affronter cette situation sans l'aide de votre terre natale bien-aimée. "
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:570764ec4d7bb06d"
+msgstr "un messager revient du château du chevalier. Il ne porte pas le sceau officiel, mais les nouvelles ne sont pas bonnes. Le chevalier vous envoie un message : \"Erathia ne vous aidera pas. Nous avons été attaqués par des bêtes hideuses équipées d'armes puissantes. Tous nos clercs et tous nos chevaliers sont appelés à défendre Erathia contre ces bêtes démoniaques. Bonne chance !\" Ses propos sont loyaux, mais tout ceci ne nous est d'aucun secours. Au moins peut-on recruter quelques Erathiens pour défendre cette cause."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:ec433c5a1410c0cd"
+msgstr "Finalement, après plusieurs jours, les messagers reviennent avec une réponse officielle : \"Nous avons le regret de vous informer que nous ne pouvons pas vous assister comme vous le requérez. En raison d'une nouvelle menace effrayante, nous ne pouvons nous séparer du moindre chevalier, du moindre clerc. Les problèmes que vous évoquez se répandant sur la frontière entre Erathia et Tatalia, nous vous serions reconnaissants si vous pouviez mettre fin à ces menus ennuis. Il existe cependant un chevalier que vous devriez pouvoir recruter. Il a été kidnappé par un groupe qui se fait appeler \"les Chats-huants\". Si vous le libérez et que vous lui montrez cette lettre, il se mettra à votre service.\" Contenant mal la fureur qui bouillonne en vous, vous roulez la lettre en boule dans votre poche. Vous ordonnez sèchement que le camp soit levé, sans rien dire des mauvaises nouvelles reçues. Votre instinct vous avertit qu'il y a là plus que de \"menus ennuis\", mais les idiots n'écoutent jamais les sages."
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:c05ae71331c1a0fe"
+msgstr "La nuit dernière, vous avez croisé des entassements de chairs en décomposition. Rien ne bougeait mais vous aviez la certitude que c'était un piège. Plutôt que de risquer une autre confrontation, vous avez lâché toute la puissance de votre magie du feu, nettoyant la zone de ces corps pourrissants. Les hommes ont d'abord été effrayés par le spectacle de votre magie fulgurante. Reculant loin de ceux qui étaient sans nul doute devenus des Morts-vivants, ils se tenaient éloignés de vous. Toute la nuit vos propres troupes, terrifiées par votre magie du feu, vous ont évitée. Au matin, des fumées noires teintaient le ciel. En vous précipitant pour voir pourquoi la forêt brûlait vous avez découvert le plus étonnant spectacle. Les hommes entouraient un bûcher. Là ils brûlaient le corps des morts. Apparemment ils avaient fait la paix avec le feu et compris son utilité. Si les corps n'étaient pas détruits par la flamme, ils rejoindraient l'armée des Morts-vivants tôt ou tard. C'était mieux ainsi. "
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:2b3053ab7b348ca7"
+msgstr "Il y a quelques jours, vous avez vu le chef. C'est un Chevalier de la Mort sur un grand destrier noir. Des serviteurs fidèles obéissent à ses moindres désirs. Il est allé loin dans Tatalia, et vous savez que cela ne présage rien de bon pour votre terre natale. Le temps joue contre Vous. Vous devez éradiquer ce fléau !"
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:794aa37b18499c47"
+msgstr ""
+"Votre ami et conseiller le plus fidèle, Baltron, entre sous votre tente. \"Adrienne, il ne faut pas espérer qu'Erathia nous assiste et pourtant vous mendiez son aide. La guerre les a beaucoup marqués, là-bas, et de nouvelles attaques les frappent probablement maintenant. Pourquoi agir ainsi ?\" \n"
+"\n"
+" \"Il me faut essayer.\" Un sourire étrange éclaire une seconde votre visage. \"Ainsi, je suis couverte. Si nous échouons, personne ne pourra dire que je n'ai pas tout tenté. Et s'ils ne refusaient pas ? C'est une possibilité que je ne puis négliger. Vous n'êtes pas un guerrier. J'ai besoin de troupes, de combattants, de jeteurs de sorts. J'apprécie votre aide, mais nous avons besoin de secours. Cette bataille ne sera pas facile.\" Et de nouveau, vous paraissez soucieuse. "
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:5dfdaee4caef1e6b"
+msgstr ""
+"\"Chère jeune sorcière,\" vous comprenez qu'il va s'agir d'un sermon. \"Je vous avais prévenue de ne pas mendier l'aide d'Erathia. Même les Tataliens ne peuvent être joints. Je suis même étonné qu'ils aient pris le temps de vous écrire...\" \n"
+"\n"
+"Vous l'interrompez violemment : \"Silence ! C'est moi qui décide ici. Je ne veux pas de vos 'je vous l'avais bien dit' ! Je savais ce qu'on me répondrait. Mais maintenant que j'ai tenté de rassembler tous les secours possibles, nous pouvons nous consacrer à cette plaie de Morts-vivants qui infeste la région.\" Inconsciemment vous avez serré les poings et le pouvoir commence à en sortir et à s'enrouler autour de vous comme un serpent prêt à frapper. Voyant la terreur que vous provoquez, vous sortez en maudissant Baltron de vous avoir fâchée. "
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:ca4ddc6e64deb09c"
+msgstr ""
+"Baltron se précipite sous votre tente, vous réveillant d'un sommeil profond. \"Adrienne ! Les hommes posent des problèmes ! Venez vite !\" Vous habillant à la hâte, vous entrez dans le camp et vous découvrez une mêlée générale. Tataliens et Erathiens se battent, une gigantesque rixe met le camp à feu et à sang. \"Arrêtez immédiatement !\" Votre voix est puissante, mais personne n'écoute. Vous tentez encore de hurler mais vous parvenez seulement à vous casser la voix. Du plus profond de vous, vous appelez la colère nécessaire à relâcher la magie du feu. \n"
+"\n"
+"Vous lâchez des flammes haut dans le ciel et les hommes se bousculent pour se mettre à l'abri. Vous retrouvez une humeur pacifiée, les hommes gardent prudemment leurs distances tandis que vous arpentez le camp, à la recherche des meneurs. Il est facile de mettre la main sur eux. Ce sont deux cavaliers à la tête brûlée qui ont déjà été punis : ils ont provoqué des Grandes Gorgones en essayant de les chevaucher. L'un des faiseurs de troubles est mort à présent, ayant appris à ses dépends pourquoi il vaut mieux ne pas regarder une Grande Gorgone dans les yeux. En regardant froidement le cavalier survivant, vous le saisissez d'une main. \n"
+"\n"
+"Mâchoires contractées, vous parvenez tout de même à dire : \"Plus - personne - ne - se - battra - ICI !\" Tout le camp sursaute car vous ponctuez votre dernier mot avec une petite boule de feu lancée par votre main libre. Le Cavalier va devoir changer de vêtements... Vous le lâchez et vous retournez à votre tente. Baltron prend votre relais, réprimandant à la ronde et ordonnant des soins pour les blessés ou des bûchers pour les morts. "
+
+msgctxt "scenario.1.event.14.message"
+msgid "fnv:a3c436a0abdc508f"
+msgstr "La journée a été longue et difficile. Traverser des territoires familiers et ne trouver que des monceaux de cadavres en décomposition accablerait n'importe qui. En soupirant lourdement vous vous retirez sous votre simple tente pour essayer de glaner quelques heures de repos. L'entrée de votre tente étant soulevée vous entrez précautionneusement ; les Morts-vivants connaissent peut-être l'assassinat ? Vous n'aurez pas aujourd'hui réponse à cette question. Des dizaines de bouquets de fleurs décorent votre tente en répandant un parfum capiteux. Vous respirez à pleins poumons et vous comprenez que cela ne vient pas des soldats ni de Baltron. Des rires en provenance de l'entrée vous permettent de comprendre qui a fait ce geste. Des enfants, que vous avez récemment secourus, s'amusent à vous voir humer des fleurs au milieu des horreurs de la guerre. Vous leur lancez un sourire et vous les envoyez au lit. Cette nuit du moins vous dormirez bien, et vous rêverez peut-être à votre enfance."
+
+msgctxt "scenario.1.event.15.message"
+msgid "fnv:3fcfe989940cada6"
+msgstr "Maintenant il est temps de parler aux dirigeants de Tatalia, une menace gangrène Erathia. Le pouvoir que sous-tend cette menace est encore inconnu, mais vous le craignez plus puissant que les dirigeants d'Erathia ne l'avaient soupçonné. Tatalia doit comprendre qu'il lui faut soutenir Erathia en cas de chute. Repoussant la pensée de cette autre guerre qui menace, vous voulez simplement rentrer chez vous. "
+
+msgctxt "scenario.1.event.16.message"
+msgid "fnv:bbcfd58d716c4860"
+msgstr "Les éclaireurs ont suivi les traces du Chevalier de la Mort et ont rapporté des renseignements sur son identité. Les Chevaliers de la Mort et autres Nécromanciens que l'on voit par ici étaient naguère des fidèles du culte de Lord Haart. Cela a été confirmé d'Erathia : Lord Haart a été ressuscité des morts. Il a alors bâti une armée de morts dévoués à sa cause. Il est une force de destruction qui se déplace dans le royaume de la vie. "
+
+msgctxt "scenario.1.event.17.message"
+msgid "fnv:568e0a3a91fb1a39"
+msgstr "Cet étrange Chevalier de la Mort paraît plus puissant que les autres. Il est inquiétant de ne pas savoir qui il est ni pourquoi votre présence ne l'émeut pas. Vous savez qu'il pourrait être dangereux de ne pas savoir de quoi il retourne, vous envoyez alors des éclaireurs vers Tatalia et Erathia."
+
+msgctxt "scenario.1.event.18.message"
+msgid "fnv:db8817eb989a2be5"
+msgstr "Une réponse est parvenue de Tatalia. Ils ne savent pas qui est le Chevalier de la Mort. Ils ont leurs propres problèmes et ils vous laissent vous occuper des quelques nécromanciens que vous avez pu voir dans la vallée. Comme la moitié au moins des terres infectées appartiennent à Erathia, vous savez que Tatalia ne vous aidera guère. "
+
+msgctxt "scenario.1.event.19.message"
+msgid "fnv:536586f4a0d59e72"
+msgstr "Un messager arrive d'Erathia. Là-bas on a besoin d'argent pour poursuivre la guerre. Occupés par leurs propres difficultés, ils n'ont pas vu les problèmes qui se profilaient à la frontière. Le messager affirme que s'il ne revient pas avec la dîme due par cette région, il lui faudra dire aux soldats d'Erathia qu'il y a une sorcière tatalienne dans les parages : ce ne serait pas bon pour vous. Navrée de devoir jouer avec diplomatie, vous remettez la dîme exigée. "
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:a2cc197a2e5d81ab"
+msgstr "La marche des Morts-vivants"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:75193a1d884db4f3"
+msgstr "Pour vaincre, emparez-vous de toutes les demeures des créatures en de sept mois. Attention, chacune est sévèrement gardée par une horde de Morts-vivants. Si vous perdez Adrienne, alors tout est fini. Les héros seront limités au niveau 32, mais six de vos héros vous suivront dans le scénario suivant."
+
+msgctxt "scenario.2.rumour.1"
+msgid "fnv:ccd059dda4b03e92"
+msgstr "Des êtres étranges viennent d'un autre plan. "
+
+msgctxt "scenario.2.rumour.2"
+msgid "fnv:b0195a65482c78bf"
+msgstr "Des entités puissantes sont là pour nous aider !"
+
+msgctxt "scenario.2.rumour.3"
+msgid "fnv:bfadaebdea35303d"
+msgstr "Adrienne est une Sorcière du Feu."
+
+msgctxt "scenario.2.rumour.4"
+msgid "fnv:3687b39691b9f08d"
+msgstr "Adrienne a eu commerce avec les Démons. "
+
+msgctxt "scenario.2.rumour.5"
+msgid "fnv:97b79e307096b880"
+msgstr "Au Nord se trouve un grand trésor."
+
+msgctxt "scenario.2.rumour.6"
+msgid "fnv:532430e8cf907383"
+msgstr "Vous avez surtout besoin de bois pour construire une forteresse."
+
+msgctxt "scenario.2.rumour.7"
+msgid "fnv:8940e6c08783611e"
+msgstr "Un soldat idiot venu d'Enroth a pris l'excursion de trois heures, une fois."
+
+msgctxt "scenario.2.rumour.8"
+msgid "fnv:3ee217c1d870869a"
+msgstr "Il y a un Dragon d'Azur. Attention, il est extrêmement puissant !"
+
+msgctxt "scenario.2.rumour.9"
+msgid "fnv:f69af84ac45a568d"
+msgstr "Un jeune garçon veut tuer un Dragon d'Azur !"
+
+msgctxt "scenario.2.rumour.10"
+msgid "fnv:190d861191e67adf"
+msgstr "Une Seigneur de guerre de Nighon ambitionne de devenir reine."
+
+msgctxt "scenario.2.rumour.11"
+msgid "fnv:49385b539e730157"
+msgstr "La Fiole de Sang de Dragon vient du Grand-père de tous les Dragons."
+
+msgctxt "scenario.2.rumour.12"
+msgid "fnv:52919f8a740fe7a0"
+msgstr "Si vous buvez de la Fiole de Sang de Dragon vous vous transformerez en Dragon. "
+
+msgctxt "scenario.2.rumour.13"
+msgid "fnv:68bbf891b91c7773"
+msgstr "L'urine des Dragons Féeriques est un puissant colorant violet."
+
+msgctxt "scenario.2.rumour.14"
+msgid "fnv:7985faf9363dbf9f"
+msgstr "Seul un Enrothien peut vouloir devenir Alchimiste des senteurs."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.63.103.0.name"
+msgid "fnv:6427888d8362cfa6"
+msgstr ""
+
+msgctxt "scenario.2.town.63.103.0.event.1.message"
+msgid "fnv:dfa5bb5a87575294"
+msgstr "Prêts à agir, monseigneur !"
+
+msgctxt "scenario.2.town.63.103.0.event.2.message"
+msgid "fnv:ea98c61cea6d39fd"
+msgstr "D'autres troupes arrivent de la frontière, peu d'abord et davantage à présent. Avec un peu de chance, d'autres encore seront là bientôt."
+
+msgctxt "scenario.2.town.63.103.0.event.3.message"
+msgid "fnv:9a879e7eab43aa81"
+msgstr "Ce sont les derniers renforts ! "
+
+msgctxt "scenario.2.object.107.37.0.seer.proposal"
+msgid "fnv:cec6170172ebb497"
+msgstr "Vous arrivez près du camp de Gnoll Maraudeurs équipés d'instruments de forage. En voyant venir un héros si puissant, ils se précipitent vers vous. Un Gnoll s'avance et demande : \"Pouvez-vous débarrasser notre mine des Elémentaires de l'eau qui les occupent ? Si vous le pouvez nous rejoindrons vos rangs.\" "
+
+msgctxt "scenario.2.object.7.107.0.monster.message"
+msgid "fnv:f2b9f21a872a4c70"
+msgstr "Au secours ! Aidez-nous par pitié ! Un Chevalier de la Mort est passé par ici il y a quelques semaines, mettant la région à feu et à sang. Heureusement que la végétation marécageuse repousse vite, mais le Chevalier continue à ravager Tatalia. Nous nous joindrons à vos forces pour détruire les serviteurs du mal. "
+
+msgctxt "scenario.2.object.25.103.0.monster.message"
+msgid "fnv:4898319d3c697b16"
+msgstr "\"Halte ! Seuls ceux qui sont loyaux à Tatalia peuvent passer !\" Un Homme-Lézard s'approche de vous et réalise que vous portez l'oriflamme de Tatalia, que vous êtes un grand héros. \"Parfait ! Enfin de l'aide ! Nous vous rejoindrons dans la lutte pour débarrasser le pays de l'infection qui la ronge.\""
+
+msgctxt "scenario.2.object.67.18.0.monster.message"
+msgid "fnv:acda75f1a57042b0"
+msgstr "Ce groupe de Dragons possédait autrefois de grands trésors tels que nul n'en a jamais vus. Ils ne sont plus désormais que l'ombre de ce qu'ils étaient. Ils ne gardent plus qu'une mine sans valeur. Vous ressentez presque de la pitié pour ces pauvres âmes enfermées dans le souvenir de leur ancienne gloire."
+
+msgctxt "scenario.2.object.8.88.0.seer.proposal"
+msgid "fnv:0dc9d4ee784eed87"
+msgstr "Prouvez-moi que vous méritez de connaître ce puissant sort. Revenez avec la Croix du Mérite et je vous enseignerai Contre-attaque."
+
+msgctxt "scenario.2.object.10.74.0.seer.proposal"
+msgid "fnv:bbc7d4955b76a440"
+msgstr "Un Magicien du mal ne veut pas que j'enseigne aux autres les mystères des Arts Secrets. Pour ce faire, il m'a chassé et il a placé des gardes à l'entrée de la vallée. Détruisez ces Golems et je vous offrirai une croix pour prouver votre mérite."
+
+msgctxt "scenario.2.object.5.53.0.event.message"
+msgid "fnv:9eba01e69cf8394d"
+msgstr "L'Enseignant vous voit et s'exclame : \"Ah, merci de me permettre de revenir dans mon école. Venez et nous vous apprendrons comment améliorer les compétences que vous possédez déjà.\""
+
+msgctxt "scenario.2.object.41.103.0.seer.proposal"
+msgid "fnv:28bf147757a0a823"
+msgstr "Je savais que vous viendriez vite, Adrienne. Je vous enseignerai ce que vous désirez connaître : la puissante Magie du Feu. Mais d'abord vous devez me prouver vos aptitudes. Au Nord, une foule d'Elémentaires du feu terrorise la population locale. Réduisez à néant cette menace et revenez me voir."
+
+msgctxt "scenario.2.object.41.65.0.seer.proposal"
+msgid "fnv:ccd7adfd42f0e8ad"
+msgstr "Ainsi, la grande Sorcière du Feu est venue jusqu'à moi. Cela me convient. Il me faut visiter ma famille loin vers l'Ouest, mais j'aime à voir le danger avant qu'il ne me voit. J'ai besoin de la lunette : donnez-la moi et je vous enseignerai un petit quelque chose qui vous aidera dans vos voyages."
+
+msgctxt "scenario.2.object.70.43.0.seer.proposal"
+msgid "fnv:e1541fb62475c676"
+msgstr "Vous entrez dans la hutte du Prophète et il sourit d'avance. \"Il semble que j'aie besoin de quelque chose que vous possédez et que vous ayez aussi quelque chose à me demander. Je vous donnerai la lunette si vous m'offrez 50 cristaux. Ne me demandez pas pourquoi, jeune gourde ! Faites-le, c'est tout !\""
+
+msgctxt "scenario.2.object.30.18.0.seer.proposal"
+msgid "fnv:4019de42ee305a4a"
+msgstr "Il est temps que nous réglions nos différends avec les Elémentaires de l'eau qui habitent nos terres. Prouvez-moi que vous avez fait la paix avec eux. Ramenez trente d'entre eux et je vous enseignerai le sort Portail de Retour."
+
+msgctxt "scenario.2.object.104.65.0.event.message"
+msgid "fnv:f65fe57e09fc0073"
+msgstr "Ici vous voyez pourquoi certains citoyens de Tatalia se sont enfouis sous terre pour échapper aux Morts-vivants qui ont envahi leurs terres. Malheureusement il semble qu'ils aient été suivis."
+
+msgctxt "scenario.2.object.8.28.0.event.message"
+msgid "fnv:0efdc7b4ea294af8"
+msgstr "C'est par ici que beaucoup de Tataliens se sont enfuis sous terre. Il vous faut maintenant les délivrer parce que les Morts-vivants les ont suivis sans hésiter. Vos hommes s'arment de courage et vous entrez dans un monde souterrain sombre et spongieux. Pas moyen de savoir ce qui vous attend ici."
+
+msgctxt "scenario.2.object.71.23.0.event.message"
+msgid "fnv:fb443cb028f6c67d"
+msgstr "C'est par ici que beaucoup de Tataliens se sont enfuis sous terre. Il vous faut maintenant les délivrer parce que les Morts-vivants les ont suivis sans hésiter."
+
+msgctxt "scenario.2.object.24.97.0.monster.message"
+msgid "fnv:d50e5129357c4544"
+msgstr "Avez-vous libéré Greenville à l'Est ? La ville est gardée par une garnison de Morts-vivants, mais les habitants seront plus que ravis de rejoindre vos rangs une fois libérés. Nous vous montrerons le chemin si vous le désirez."
+
+msgctxt "scenario.2.object.43.0.0.resource.message"
+msgid "fnv:758d2db108cca375"
+msgstr "En découvrant ici un peu d'or, vos hommes sont heureux de percevoir leur solde de la terre elle-même. Les premiers qui meurent n'ont même pas le temps de comprendre qu'ils étaient observés. Les Morts-vivants ne sont pas les seuls dangers dans les profondeurs sauvages des marais."
+
+msgctxt "scenario.2.object.39.25.0.event.message"
+msgid "fnv:238cdb49d925b155"
+msgstr "Vous voyez quelques Tataliens agrippés à des morceaux de bois flottants. Vous les embarquez et ils s'exclament : \"Merci de votre secours ! Notre navire s'est fracassé il y a quelques temps et personne ne semblait en mesure de nous secourir. Nous vous sommes très reconnaissants et nous serons heureux de nous mettre à vos ordres.\""
+
+msgctxt "scenario.2.object.37.105.0.event.message"
+msgid "fnv:a0b00e923fa8294c"
+msgstr "Ces remparts sont d'ordinaire ceux des armées tataliennes. Ce sont maintenant ceux de la mort et de la décomposition. Bien que vous ayez passé les derniers mois à croiser des bataillons de Morts-vivants, rien ne vous avait préparés à la vue de ces chairs pourrissantes cherchant leur souper."
+
+msgctxt "scenario.2.object.86.28.0.event.message"
+msgid "fnv:49c5cecd632b3d28"
+msgstr "C'était naguère l'entrée d'une des plus grandes villes du pays. Elle était riche de tous les conforts de la civilisation et attirait des centaines de résidents et de travailleurs. Ce n'est plus qu'une succession chaotique de bâtiments au coeur d'une guerre contre les Morts-vivants qu'elle est en train de perdre."
+
+msgctxt "scenario.2.object.9.101.0.event.message"
+msgid "fnv:e0a7e243e2783c85"
+msgstr "Il n'y a pas si longtemps, c'était une jolie petite ville où un voyageur pouvait se reposer à l'auberge. Il ne reste plus grand-chose désormais. Les quelques habitants qui sont restés sont tués au fur et à mesure qu'ils quittent leurs habitations et ils ne font qu'élargir la sinistre armée en décomposition qui habite leur ville."
+
+msgctxt "scenario.2.object.31.72.0.event.message"
+msgid "fnv:bc6bee804402db94"
+msgstr "En approchant de la ville à demi détruite de Basdar, des murmures émergent des rangs de votre armée. Vos soldats s'inquiètent de leur foyer et de leur famille. Ils se demandent s'ils rentreront jamais chez eux et s'il restera quelque chose vers quoi rentrer. Le moral des troupes est affecté par ces discussions. Il faut réagir. Vous avez besoin de bonnes nouvelles, car si ça n'est pas le cas, vous allez sûrement perdre la guerre."
+
+msgctxt "scenario.2.object.41.47.0.event.message"
+msgid "fnv:f8487b0010bb717c"
+msgstr "Ce petit village de pêcheurs a été détruit. Seules quelques maisons demeurent encore, à demi ravagées. Les Morts-vivants ont stoppé toute production dans la ville et tout est gâché dans les terres avoisinantes. Les gens sont massés dans un coin, attendant le pire. Il es temps de libérer les Tataliens."
+
+msgctxt "scenario.2.object.6.7.0.event.message"
+msgid "fnv:55a73c227caa6f45"
+msgstr "Pour utiliser les ressources tataliennes vous devez recevoir la bénédiction d'un ancien. Une fois entrée dans sa tente il vous permettra d'avoir accès aux plus grandes richesses contenues derrière cette porte. Ce que vous trouverez là permettra probablement de payer de nombreuses troupes pour les batailles à venir."
+
+msgctxt "scenario.2.object.44.0.0.event.message"
+msgid "fnv:1c996dbd77b66b8c"
+msgstr "Cette zone est paisible et silencieuse, l'invasion des Morts-vivants n'a pas prévalu ici. Malgré ça, vous jetez des regards nerveux à chaque mouvement de branches dans la forêt. Les hommes se déploient pour collecter de l'or sous la protection de leurs camarades. Mais aucune attaque n'est lancée contre vous et la tension se relâche un peu."
+
+msgctxt "scenario.2.object.26.25.0.event.message"
+msgid "fnv:ae44361bd8ac3e7b"
+msgstr "Vos hommes trébuchent, harassés par les interminables batailles, mais vous vous réjouissez car vous êtes sur le point de libérer une autre ville de Tatalia. Mais à peine un pas plus loin vos hommes tombent dans une embuscade ! Les lignes se forment rapidement et vous faites face à l'ennemi."
+
+msgctxt "scenario.2.object.6.67.0.event.message"
+msgid "fnv:e690729f3f3a231a"
+msgstr "Le vent souffle du sud aujourd'hui, apportant l'odeur de cadavres en putréfaction et d'abominations pourrissantes. On entend patrouiller ce qui fut autrefois une garnison tatalienne. Maintenant tout n'est plus que pestilence de Morts-vivants et des gémissements se font entendre tandis que vous approchez."
+
+msgctxt "scenario.2.object.12.90.0.event.message"
+msgid "fnv:897fa02f23311b3f"
+msgstr "La poupée brisée d'un enfant gît sur le chemin. Vous vous arrêtez pour la prendre et l'un des hommes blêmit avant de s'effondrer. Il serre la poupée brisée contre sa poitrine, pleurant son enfant perdu et tous les enfants sacrifiés de cette guerre. Comme les autres, il a tué sa part d'enfants Morts-vivants dans les batailles. L'horreur de tuer un cadavre vivant qui fut autrefois un enfant atteint les plus endurcis des hommes."
+
+msgctxt "scenario.2.object.74.99.0.event.message"
+msgid "fnv:321a90c8d970a897"
+msgstr "Des enfants en loques jouent calmement près de la fontaine. Leur rires joyeux réchauffent le coeur. De longues traces rougeâtres et des cicatrices sont visibles sous leurs hardes. Malgré la mort omniprésente, ces enfants semblent heureux. Vous ordonnez que les orphelins soient nourris et habillés décemment. Un garçon d'environ douze ans s'approche de vous. \"Merci de vos soins. Prenez cette Médaille, elle nous a donné du courage mais vous en aurez besoin plus que nous dans le futur.\""
+
+msgctxt "scenario.2.object.58.106.0.event.message"
+msgid "fnv:fc0fbe0731ff74cb"
+msgstr "Vos troupes reprennent la route de Scarlum avec soulagement. Cette ville a la réputation d'être solide et prête à tout. Vous savez que les Morts-vivants n'auront pas eu la tâche facile face à cette population énergique. C'est dans cette ville que sont nés et ont été élevés quelques-uns des plus puissants Belluaires. Les héros de la Guerre de Succession appelaient Scarlum leur foyer. Les habitants de Scarlum ne sont peut-être pas riches, mais ils sont fiers de ce qu'ils ont accompli et chérissent moins les raffinements de l'existence que les coeurs ardents. Les citoyens de Scarlum renforceront dignement votre armée."
+
+msgctxt "scenario.2.object.93.105.0.event.message"
+msgid "fnv:3166229774ce862f"
+msgstr "Vous approchez de l'école et vous êtes heureuse que ses portes n'aient jamais eu à fermer. Ici, vous pouvez affiner une compétence et acquérir des atouts décisifs dans la guerre contre les Morts-vivants. Les stupides créatures en décomposition ont épargné cet endroit et les professeurs n'ont pas subi l'infernal destin d'être amalgamés à l'armée de l'ennemi."
+
+msgctxt "scenario.2.object.80.77.0.event.message"
+msgid "fnv:c7d492d4221a69b3"
+msgstr "En regardant les eaux sereines d'un Grand lac vous aspirez à des jours de paix et de tranquillité. Vous vous retournez pour rejoindre le chemin et vous voyez approcher un enfant pétri de la sagesse des anciens. \"A ceux qui entrent dans mon havre de paix avec un coeur pur j'offre quelque chose.\" L'enfant disparaît mais laisse une récompense."
+
+msgctxt "scenario.2.object.97.46.0.event.message"
+msgid "fnv:8108cf65644c3ffe"
+msgstr "Dans ce ravin la plaie des Morts-vivants est partie. Toute trace d'horreur surnaturelle a disparu, comme si elle n'avait jamais été là. Peut-être les Morts-vivants ont-ils oublié cet endroit ? Si tel est le cas, c'est un bienfait pour toutes les créatures des lieux. La peur d'une attaque faiblit, comme emportée par une petite brise d'été. Avec un soupir de soulagement, vous poursuivez précautionneusement votre chemin le long de la rivière. Tout est calme, bonnes gens."
+
+msgctxt "scenario.2.object.41.36.0.event.message"
+msgid "fnv:989aee74bbe23a98"
+msgstr "Des centaines de Gnolls terrifiés se terrent dans les fourrés. Ils n'oseront pas sortir aussi longtemps que les ignobles créatures seront en mouvement. Comme la menace s'éloigne, ils vous accueillent joyeusement et vous montrent le ravitaillement qu'ils ont su cacher. Ils sont immédiatement incorporés dans vos rangs."
+
+msgctxt "scenario.2.object.20.106.0.monster.message"
+msgid "fnv:9575ede52ffc809b"
+msgstr "Au secours ! Aidez-nous par pitié ! Un Chevalier de la Mort est passé par ici il y a quelques semaines, mettant la région à feu et à sang. Heureusement que la végétation marécageuse repousse vite, mais le Chevalier continue à ravager Tatalia. Nous nous joindrons à vos forces pour détruire les serviteurs du mal. "
+
+msgctxt "scenario.2.object.13.101.0.monster.message"
+msgid "fnv:4898319d3c697b16"
+msgstr "\"Halte ! Seuls ceux qui sont loyaux à Tatalia peuvent passer !\" Un Homme-Lézard s'approche de vous et réalise que vous portez l'oriflamme de Tatalia, que vous êtes un grand héros. \"Parfait ! Enfin de l'aide ! Nous vous rejoindrons dans la lutte pour débarrasser le pays de l'infection qui la ronge.\""
+
+msgctxt "scenario.2.object.39.101.0.event.message"
+msgid "fnv:41e6e4d9a5bceb82"
+msgstr "Un paysan s'approche et vous dit : \"Attention aux monolithes à sens unique. Les Nécromanciens les utilisent pour surgir ici et étouffer les insurrections. Si vous n'y prenez pas garde, ils vous attaqueront au moment où vous vous y attendez le moins."
+
+msgctxt "scenario.2.object.29.67.1.event.message"
+msgid "fnv:7aca2e90fbf89f31"
+msgstr "En suivant la rivière, vous arrivez dans une zone où le lit est érodé, créant un espace où la végétation peut croître largement. La puanteur est insoutenable ici : le vent ne vient jamais disperser l'odeur des corps en putréfaction. Ici vous devez trouver et libérer des Tataliens qui ont été piégés."
+
+msgctxt "scenario.2.object.25.81.1.event.message"
+msgid "fnv:ae0ad1598fe7fc44"
+msgstr "Les Hydres se sont enfuies là-dessous pour échapper momentanément aux hordes des Morts-vivants. Maintenant les bêtes les plus puissantes, les Dragons, attendent à leurs portes et tuent les Hydres qui émergent de leurs demeures. Les Hydres ne peuvent que perdre cette bataille si personne ne les aide."
+
+msgctxt "scenario.2.object.15.88.1.event.message"
+msgid "fnv:80bf0526d7bf9c1d"
+msgstr "Il semble que les Morts-vivants ne fassent pas de discrimination : pour augmenter leur nombre, ils tuent tout le monde. Les Elémentaires de l'eau ont été victimes des tactiques déjà employées à Tatalia. Si vous pouvez les protéger de l'invasion des Morts-vivants, il est probable que les Elémentaires de l'eau se joindront à votre cause."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:542849368b01fd75"
+msgstr "Libérant la frontière entre Erathia et Tatalia de l'emprise des Morts-vivants, vous avancez dans Tatalia, terrifiée de ce que vous découvrez. Ce Chevalier de la Mort a une bonne avance sur vous et vos troupes et il n'a pas gaspillé cette avance. Des ruines fumaient encore là il y a peu. Le pays se refait lentement mais il faudra encore du temps avant qu'il ne retrouve son lustre passé. Pour l'instant, la végétation repousse dans différentes zones mais laisse d'autres endroits à nu. Le premier lieutenant vous demande pourquoi vous souriez : \"Il est difficile de brûler les marécages, l'eau est là pour éteindre les feux. Les incendies ont consumé de grandes portions de forêt et de végétation montagneuse mais le pays retrouve sa vigueur plus vite qu'ils ne l'espéraient sans doute. Seuls les étrangers ignorent à quel point nos marais retrouvent vite leur verdeur.\" Votre sourire se transforme en grimace lorsque vous apercevez des cadavres en décomposition."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:44b73dbcb23a0734"
+msgstr "Vous regardez autour de vous, à la recherche d'un lieu où établir votre camp. Des rapports prétendent qu'il existe une ville acceptable dans l'Est, mais le chemin en est bloqué par les Morts-vivants. Les éclaireurs sont envoyés à la recherche de l'ennemi. Vous déployez le reste de vos forces, vous trouvez la ville et vous battez les zombies."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:d5aad72771c0f1b0"
+msgstr "Les éclaireurs commencent à revenir et les nouvelles ne sont pas bonnes. Le premier n'a pas eu besoin d'aller bien loin pour tomber sur une bande de Morts-vivants. Il semble que le Chevalier de la Mort ait eu une idée ingénieuse. Ses troupes ont été laissées à la garde des maisons de Tatalia. Lorsque les nouvelles recrues prêtes à se battre pour Tatalia faisaient leur apparition chaque semaine, les Morts-vivants étaient prêts à l'attaque. Des pouvoir magiques puissants étaient utilisés ; il suffisait de laisser un groupe de Morts-vivants dans la zone pour que les Tataliens morts rejoignent automatiquement les rangs de l'ennemi. Grâce à cette stratégie, les armées du Chevalier de la Mort augmentent chaque semaine et bientôt nul ne pourra plus l'arrêter. Les éclaireurs suivants racontent que cette stratégie est employée dans tout le pays. Les Morts-vivants doivent être boutés hors de ces terres et les Tataliens libérés du joug qui les opprime. "
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:f5465c573f9ecac7"
+msgstr "Les derniers éclaireurs reviennent avec d'autres renseignements. Aucun n'est rassurant. Des Tataliens en fuite se sont enfoncés sous la terre dans les tunnels marécageux qui sillonnent cette zone. Les Morts-vivants les ont suivis aveuglément et ont continué leur tâche. Loin sous la terre il y a plusieurs demeures de puissants Tataliens qui sont actuellement assassinés et transformés en Morts-vivants. Vous froncez les sourcils à cette mauvaise nouvelle et vous avez du mal à cacher votre désarroi à vos hommes. Le bruit se répand parmi les soldats que de grandes hordes de Morts-vivants sont prêtes à jaillir sous leurs pieds. La rumeur ne disparaîtra pas de sitôt."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:f106356b589535ae"
+msgstr "Il est possible que les Morts-vivants ne brillent pas par l'intelligence, mais il semble que les Chevaliers de la Mort ou que les Liches aient eu une brillante idée. Comme les Tataliens dépendent grandement de leurs ressources en bois et en minerai pour construire leurs villages et leurs cités, de plus puissantes créations vont être affectées à leur garde. Les créations les plus faibles sont laissées en faction devant les mines de moindre importance et les créations les plus efficaces sont cachées près des bois et des mines d'or. Il semble que ces Morts-vivants soient plus pitoyables que vous ne l'aviez imaginé."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:d08e056792727fa2"
+msgstr "Des rumeurs vous sont parvenues affirmant que des Basilics se sont fait piéger sur l'un des Grands Lacs. Il semble qu'ils aient tenté d'échapper aux hordes et aux essaims de Morts-vivants mais qu'ils aient échoué chez des Elémentaires de l'Eau qui n'ont pas apprécié le viol de leur domaine. Avec un peu de chance, certains d'entre eux sont encore en vie."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:4aefca4f8f3cc00c"
+msgstr "\"Madame, nous affrontons des difficultés. Une sorcière venue d'ailleurs est apparue sur notre territoire pour nous aider. Elle a été heureuse d'apprendre que certains travaillaient déjà dur à libérer Tatalia de cette infection, mais elle a tout appris à votre propos, Adrienne. Votre utilisation de la Magie du Feu l'a décidée à partir : elle va rendre compte aux dirigeants de votre transgression. Sa peur pourrait bien réduire nos efforts à néant.\" Le visage du conseiller est solennelle. Il s'est toujours montré un bon conseiller, honnête et loyal. Vous attendez les mauvaises nouvelles. \"Si elle va effectivement faire son rapport aux dirigeants, ça lui prendra quelques semaines de déplacement. Puis elle devra attendre pour présenter ses doléances aux dirigeants. Avec la Fête de la Vie à Krewlod nos dirigeants attendent de savoir qui sera leur nouveau roi, s'il y en a un. Jusqu'à ce que le nouveau chef de Krewlod soient intronisé, nos dirigeants préféreront garder le maximum de forces à leur frontière.\" Il fait une pause et reprend : \"Mais une fois que tout cela aura été réglé, les dirigeants pourront tourner leur attention vers vous. Si nous échouons ils vous en feront porter la faute, même si vous n'y êtes pour rien. A cause de votre usage de la Magie du Feu, les Tataliens vous éviteront jusqu'à ce que leur vie soit en jeu.\" Il crache sur le sol, dégoûté par la conception que son propre peuple a de la Magie du Feu. C'est grâce à cette puissance que vous avez été capable de nettoyer la frontière des Morts-vivants et de libérer les populations. Les gens ont la mémoire courte. \"Nous devrions être loin d'ici lorsque cela surviendra et, j'espère, sur les traces de la menace réelle.\" \"Je suis d'accord, mon ami. Le choix de ma puissance est le fardeau que je dois porter. Mais vous ne devriez pas avoir à le porter également.\" Vous savez ce qu'il va répliquer. \"C'est absurde et vous le savez.\" Telle est sa réponse. \"Revenons maintenant aux affaires qui nous occupent, à savoir la destruction de ces abominations.\" Vous hochez la tête en signe d'acquiescement. "
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:8ee6e84815e01067"
+msgstr "Un éclaireur est de retour : Lord Haart a définitivement quitté les lieux, laissant seulement deux larbins derrière lui pour maintenir la zone sous son autorité. Il vous faudra les battre tous les deux avant de libérer Tatalia. Il y en a un loin vers le Nord et l'Ouest, un autre moins loin vers l'Est. Ce dernier paraît plus coriace."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:aa3bc3b619453925"
+msgstr "Pour mieux comprendre comment vont les choses, vous envoyez des éclaireurs à la frontière de Krewlod. Là ils verront qui gagne la Fête de la Vie, dans la mesure où quelqu'un gagne. Lorsqu'un roi aura été désigné, Tatalia saura comment réagir face au roi et pourra tourner son attention vers autre chose. Il serait préférable que vous ayez libéré une autre zone avant qu'ils n'entendent l'autre héros."
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:d9aefd3fa2d9aaa9"
+msgstr "Des rumeurs prétendent qu'un grand trésor se trouve au Nord-est ont filtré dans le camp. On pourrait trouver là des ressources indispensables ainsi que d'autres richesses qui dépassent l'imagination. Vous n'êtes que modérément convaincue, parce que vous avez beaucoup d'imagination. En tout état de cause ça vaut le coup d'y jeter un coup d'oeil. "
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:52f7f8f5e4b3c629"
+msgstr "Les rumeurs ont été confirmées. Il y a un grand trésor loin dans le Nord. Bien sûr il faudra traverser les terres des Nécromanciens. Et il y a un problème. Vous devrez rendre visite à une personne nommée le Maître des Clés : en fait, il vous faudra visiter deux de ces personnes. Les deux zones où ils se trouvent recèlent apparemment de grands trésors, mais tous les deux sont puissamment gardés. Seul le Maître des Clés peut vous faire passer. "
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:3e2347d364ee8e4a"
+msgstr "Sous la surface, le nombre des Morts-vivants augmente car de jeunes créatures quittent leur maison chaque jour. Plusieurs antres d'Hydres se trouvent là, mais les Dragons ne peuvent se reproduire en partant des Hydres. Voici enfin une bonne nouvelle. "
+
+msgctxt "scenario.2.event.13.message"
+msgid "fnv:5d60dc681390d8b8"
+msgstr "La chose a été confirmée : Kilgor est le nouveau roi de Krewlod, il a passé victorieusement les quatre Epreuves. Vous ignorez tout de ce jeune barbare, mais il doit être un excellent guerrier. Ca ne fait rien. Bientôt les dirigeants auront le temps de tourner leur attention vers vos activités. Vous allez avoir besoin d'une diversion."
+
+msgctxt "scenario.2.event.14.message"
+msgid "fnv:73d7c5a7418f3725"
+msgstr "Aujourd'hui n'est pas une bonne journée pour vous. C'est votre anniversaire. Au contraire de beaucoup, vous ne pouvez pas le célébrer en famille, même vos concitoyens refuseraient de célébrer quoi que ce soit en votre compagnie. Silencieusement, vous vous rendez dans la forêt pour être seule et pour méditer. Un jour de paix serait merveilleux, mais quelques heures de tranquillité dans la pâleur de l'aube feront l'affaire."
+
+msgctxt "scenario.2.event.15.message"
+msgid "fnv:cf4449b8d89837c5"
+msgstr ""
+"\"Excusez-moi...\" Un de vos lieutenants s'approche précautionneusement, au fait de votre humeur sombre des derniers jours. \"Nous avons cru comprendre que votre anniversaire a eu lieu, il y a quelques jours. Nous vous avons apporté quelque chose.\" Curieuse, vous acceptez le rouleau de parchemin. Il est écrit :\n"
+"\n"
+"Aux dirigeants :\n"
+"\n"
+" La situation est terrible. Nous sommes submergés par les Morts-vivants. Tous les villages sont tombés dans la région. Nous ne somme guère nombreux, l'ennemi nous combat à deux contre un. Nous avons reçu la confirmation que Lord Haart a été ressuscité des morts et conduit une armée de Liches et de Chevaliers de la Mort. Ils mettent la région des marécages à feu et à sang. Aidez-nous, ou Tatalia sera consumée !\n"
+"\n"
+"Tiva\n"
+"\n"
+"Vous appréciez votre cadeau d'anniversaire."
+
+msgctxt "scenario.2.event.16.message"
+msgid "fnv:f73cced444e1c176"
+msgstr "En recevant ce message, les dirigeants n'avaient guère d'autre choix que de mener une enquête. Si Lord Haart est vraiment en action, cela passe avant une sorcière même utilisant la Magie du Feu. Les dirigeants ont été possédés. Pour le moment au moins."
+
+msgctxt "scenario.2.event.17.message"
+msgid "fnv:30b871f24c4b7d30"
+msgstr ""
+"Les dirigeants ont répondu :\n"
+"\n"
+"Tiva,\n"
+"\n"
+" Nous avons avisé. Ce sont bien Lord Haart et ses suivants qui incendient Tatalia, pas la Sorcière du Feu. Par conséquent toute information à son propos sera traitée plus tard. Nous enverrons de l'aide aussitôt que possible. Continuez votre excellent travail.\n"
+"\n"
+"Les dirigeants.\n"
+"\n"
+"Vous éclatez de rire. Toute autre réponse aurait été lourde de menace."
+
+msgctxt "scenario.2.event.18.message"
+msgid "fnv:294df3450d973657"
+msgstr "Fidèles à leur parole, les dirigeants ont envoyé de l'aide. Des troupes s'assemblent à Scarlum, revenant de la frontière. Ce sont des troupes endurcies, prêtes à la bataille."
+
+msgctxt "scenario.2.event.19.message"
+msgid "fnv:11562f5477af05e6"
+msgstr "La rumeur prétend que les Erudits possèdent la connaissance de sorts puissants, mais qu'ils sont bien protégés. Il semble que ces Erudits ne souhaitent pas être dérangés par les âmes faibles. Seuls ceux qui oseront détruire les Golems de Diamant qui obstruent le chemin apprendront les sorts que possèdent chaque Erudit. "
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a7b6232de65aefef"
+msgstr "Tatalia en Feu"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:b59c0ecdeaeba267"
+msgstr "Battez Lord Haart et tous ses suivants, libérez Tatalia de l'emprise du mal.  Si Adrienne meurt, vous perdrez votre guerre contre les forces de destruction.  Cherchez la cabane du prophète pour trouver les Traités de la magie du feu et de la terre qui vous aideront à détruire Lord Haart."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.68.name"
+msgid "fnv:4b7cdfe436d58f2d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.75.name"
+msgid "fnv:417eee697cb04fe7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.76.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.start.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.67.name"
+msgid "fnv:9cad93ceab943410"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.69.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.70.name"
+msgid "fnv:9a2801f2b735fb49"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.78.name"
+msgid "fnv:81673c2ba04349ab"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.start.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.66.name"
+msgid "fnv:80fcaebd1f3dcb3c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.71.name"
+msgid "fnv:c9f761fd1a31423e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.72.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.79.name"
+msgid "fnv:f7ea29fedb63c409"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.start.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.64.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.65.name"
+msgid "fnv:0ac75d16184114fb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.73.name"
+msgid "fnv:0e7599492f935f1e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.74.name"
+msgid "fnv:bbd2fafc76830a13"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:0e8182455bb3f9b1"
+msgstr "Les Elémentaires de l'eau profitent du chaos pour envahir nos terres !"
+
+msgctxt "scenario.3.town.70.39.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "L'ordinateur reçoit les troupes du joueur."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.53.91.0.name"
+msgid "fnv:ed710dcf285b590c"
+msgstr ""
+
+msgctxt "scenario.3.town.89.5.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "L'ordinateur reçoit les troupes du joueur."
+
+msgctxt "scenario.3.town.19.128.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "L'ordinateur reçoit les troupes du joueur."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.141.22.0.name"
+msgid "fnv:be118c48a7440d34"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.73.125.0.name"
+msgid "fnv:48521c2183ad495c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.100.136.0.name"
+msgid "fnv:004bb2502223c0eb"
+msgstr ""
+
+msgctxt "scenario.3.town.100.136.0.event.1.message"
+msgid "fnv:8b1d38db032232b2"
+msgstr "Il y a des troupes disponibles à Rakops."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.137.120.0.name"
+msgid "fnv:56acb97314dc7486"
+msgstr ""
+
+msgctxt "scenario.3.town.137.120.0.event.1.message"
+msgid "fnv:f47b1d8761fd2579"
+msgstr "Des troupes peuvent être recrutées à Sehithwa."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.129.94.0.name"
+msgid "fnv:ea4b55a177d51872"
+msgstr ""
+
+msgctxt "scenario.3.town.129.94.0.event.1.message"
+msgid "fnv:b84d483bd937bacb"
+msgstr "Il y a des troupes disponibles à Aseranton."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.117.72.0.name"
+msgid "fnv:ddb410b4e34bc99f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.107.6.0.name"
+msgid "fnv:db1c21e3730d05ec"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.18.5.0.name"
+msgid "fnv:eec748768ee6a9db"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.6.31.0.name"
+msgid "fnv:2aa508a755456d1c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.121.47.0.name"
+msgid "fnv:0a9f6ae46a3f27ad"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.17.83.0.name"
+msgid "fnv:b1952fc8f6c05c24"
+msgstr ""
+
+msgctxt "scenario.3.object.4.32.0.monster.message"
+msgid "fnv:3fa9429aa8e5cdd3"
+msgstr "Des paysans sont massés dans le fort : ils ne demandent qu'à retourner chez eux et à rebâtir leur vie.  Sur le chemin de leur liberté se tiennent des Liches. Ces Liches n'ont pas l'air d'humeur à négocier ou à s'enfuir. D'accord, vous n'avez pas envie de bavarder non plus."
+
+msgctxt "scenario.3.object.132.142.0.sign.text"
+msgid "fnv:8e2151c5a37e8b56"
+msgstr ""
+"<------- Océan\n"
+"\n"
+
+msgctxt "scenario.3.object.127.119.0.guard.proposal"
+msgid "fnv:b3cf49025321ff69"
+msgstr "Nous avons été contraints de venir vivre ici au lieu d'habiter chez nous près de la fontaine.  Nous ne partirons pas d'ici tant que les Dragons Squelettes n'auront pas été détruits.  Et personne d'autre ne pourra passer non plus.  "
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.42.103.0.name"
+msgid "fnv:22c6a3a2f9361a83"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.29.67.0.name"
+msgid "fnv:5a002213cbac10c7"
+msgstr ""
+
+msgctxt "scenario.3.object.124.70.0.event.message"
+msgid "fnv:c2a564306f5b7207"
+msgstr "Droit devant il y a des ressources à rassembler.  Comme vous avez battu les Morts-vivants à la garnison, vous ne vous attendiez pas à une embuscade.  Des Elémentaires de l'eau se précipitent sur vous de tous côtés, prêts à défendre leurs possessions."
+
+msgctxt "scenario.3.town.142.57.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Ceci donne à l'ordinateur les troupes du joueur."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.43.39.0.name"
+msgid "fnv:33ef2aa3410a89df"
+msgstr ""
+
+msgctxt "scenario.3.object.68.113.0.seer.proposal"
+msgid "fnv:dc31d73a3a132dfe"
+msgstr "Je suis à la recherche du meilleur moyen pour exterminer les Morts-vivants qui infestent nos marais.  Amenez-moi 200 Guerriers Squelettes et je vous dirai tout ce que je sais à propos des Morts-vivants."
+
+msgctxt "scenario.3.object.68.113.0.seer.completion"
+msgid "fnv:632f5c77e395f1e0"
+msgstr "Au moins, les 20 Guerriers Squelettes contribueront à l'effort de guerre.  Donnez-les moi et vous gagnerez 20000 points d'expérience."
+
+msgctxt "scenario.3.object.75.89.0.seer.proposal"
+msgid "fnv:420e31a4d1abff2b"
+msgstr "J'ai eu vent de vos besoins, mais j'ai des besoins moi aussi.  Pour quitter mon humble chaumière, je veux l'assurance d'une bonne protection avant de donner mon seul autre moyen de défense : le Traité de la Magie de la Terre.  Apportez-moi l'Armure Miraculeuse et je vous donnerai le Traité."
+
+msgctxt "scenario.3.object.85.76.0.seer.proposal"
+msgid "fnv:f883ca9eef750338"
+msgstr "Pour terminer mon Traité de la magie du feu, j'ai besoin de l'Epée Flamboyante.  Rapportez-la moi et je vous donnerai le Traité pour servir votre cause."
+
+msgctxt "scenario.3.object.116.86.0.seer.proposal"
+msgid "fnv:2dfb69b78ab42628"
+msgstr "Des Revenants ont pris possession de notre maison.  Si vous les battez, nos mâles rejoindront vos rangs pour la guerre.  Les Revenants sont au Sud-est d'ici, au-delà de la garnison."
+
+msgctxt "scenario.3.object.116.86.0.seer.completion"
+msgid "fnv:6424657c5e755fd4"
+msgstr "Parfait !  Nos femmes et nos enfants peuvent rentrer à la maison.  Nous contribuerons à votre effort de guerre."
+
+msgctxt "scenario.3.object.96.59.0.seer.proposal"
+msgid "fnv:7c16babbcd846c75"
+msgstr "Si vous prouvez votre valeur, je vous donnerai de l'argent pour mener votre guerre.  Atteignez le niveau 32 et je vous donnerai 10000 pièces d'or.  Jusque là, ne m'ennuyez pas !"
+
+msgctxt "scenario.3.object.96.59.0.seer.completion"
+msgid "fnv:8305babdbe9a0597"
+msgstr "Vous me l'aviez promis.  Et vous avez effectivement atteint le niveau 32.  Entrez, entrez.  Voici l'argent que je vous ai promis."
+
+msgctxt "scenario.3.object.111.41.0.seer.proposal"
+msgid "fnv:05a3e77b0bd7a8e1"
+msgstr "Je peux vous aider à créer l'Epée Flamboyante.  Pour cela, vous devez me rapporter 20 unités de minerai et de bois, 20 unités de mercure, de soufre, de gemmes et de cristal et 5000 pièces d'or.  Je ferai alors l'Epée pour contribuer à l'effort de guerre."
+
+msgctxt "scenario.3.object.111.41.0.seer.completion"
+msgid "fnv:5c0c3bf4ee7b4a46"
+msgstr "Enfin !  Donnez-moi 10 unités de bois, 5 de mercure, 10 de minerai, 5 de soufre, 5 unités de cristal, 5 gemmes et 3000 pièces d'or et je fabriquerai l'Epée pour vous."
+
+msgctxt "scenario.3.object.84.24.0.seer.proposal"
+msgid "fnv:a0c2de449d86a7d0"
+msgstr "Qenay est une bête maléfique et immonde.  Il est monstrueux, il tue tout ce qui bouge.  Il a été mon époux tendrement aimé autrefois, mai il a été tué et il s'est transformé en une bête fétide.  Je vous enseignerai le sort Envol si vous donnez le repos à son âme."
+
+msgctxt "scenario.3.object.84.24.0.seer.completion"
+msgid "fnv:e4997df82a4c886c"
+msgstr "Qenay est enfin en paix.  Merci beaucoup d'avoir fait cela pour moi.  Je suis heureuse que son âme trouve le pardon de ses actes comme Nécromancien.  Etudiez le parchemin et vous connaîtrez le sort Envol."
+
+msgctxt "scenario.3.object.114.59.0.seer.proposal"
+msgid "fnv:f4bf40246ad02a47"
+msgstr "Photima a trahi son peuple et a rejoint les forces du mal.  Je la veux morte.  Je paierai 20 unités de mercure à celui qui l'enverra en Enfer où est sa véritable place.  "
+
+msgctxt "scenario.3.object.114.59.0.seer.completion"
+msgid "fnv:02ad0db2ef63f688"
+msgstr "Je pensais que ce jour ne viendrait jamais !  Photima n'est plus !  Vous avez bien mérité vos 20 unités de mercure."
+
+msgctxt "scenario.3.object.143.137.0.monster.message"
+msgid "fnv:40ca072554f83b4d"
+msgstr "Nous avons été prévenus de votre arrivée et nous avons protégé la zone de Lord Haart et de ses suivants.  Ils sont partis, mais nous restons en éveil, au cas où... Quelques Morts-vivants ont franchi notre barrière, mais pas beaucoup.  Nous vous aiderons à nettoyer le pays."
+
+msgctxt "scenario.3.object.137.135.0.monster.message"
+msgid "fnv:6f5950b9367cf7e9"
+msgstr "Nos frères nous ont avertis de votre visite.  Nous sommes heureux de vous voir.  Cette guerre est une malédiction pour nous et nous avons perdu tous nos chefs face au Chevalier de la Mort.  Laissez-nous combattre cette plaie à vos côtés."
+
+msgctxt "scenario.3.object.143.130.0.monster.message"
+msgid "fnv:d78344ae94f2230f"
+msgstr "D'autres dans la hutte sont prêts à vous rejoindre, vous n'avez qu'à les appeler."
+
+msgctxt "scenario.3.object.133.128.0.monster.message"
+msgid "fnv:2407a1b99612df9e"
+msgstr "La nouvelle de votre arrivée est venue jusqu'à nous et nous sommes prêts à vous rejoindre.  D'autres attendent à l'intérieur, vous n'avez qu'à les rassembler."
+
+msgctxt "scenario.3.object.124.127.0.monster.message"
+msgid "fnv:25e27e4845fedd46"
+msgstr "Parfait !  Nous espérions que vous viendriez et que vous nous laisseriez rejoindre votre armée.  j'ai hâte de me débarrasser de ces Morts-vivants qui infestent notre pays. "
+
+msgctxt "scenario.3.object.119.125.0.monster.message"
+msgid "fnv:ac1cc0101241fe41"
+msgstr "Nous avons entendu parler de vous et nous souhaitons rejoindre votre armée.  Notre seul désir est de débarrasser notre terre des forces du mal et de lui rendre sa gloire et sa beauté."
+
+msgctxt "scenario.3.object.111.122.0.monster.message"
+msgid "fnv:bf3b49192c993ed7"
+msgstr "Il faut que nous vous disions quelque chose.  Au Nord, certains des nôtres ont été capables de résister contre les Morts-vivants, mais ils ne tiendront pas indéfiniment.  Dépêchez-vous de leur porter secours sinon ils succomberont.  Nous souhaitons rejoindre vos forces pour combattre l'ennemi."
+
+msgctxt "scenario.3.object.133.105.0.monster.message"
+msgid "fnv:fbe88726af4cb4d4"
+msgstr "Heureusement, les Morts-vivants nous considèrent comme des êtres insignifiants.  Ils nous laissent tranquilles.  Nous voudrions rejoindre vos forces pour l'honneur de débarrasser Tatalia de ses ennemis.  "
+
+msgctxt "scenario.3.object.141.97.0.monster.message"
+msgid "fnv:ce01700b2bd5b6eb"
+msgstr "Salutations !  Nous avons entendu dire que vous veniez par ici et nous voulions être sûrs de pouvoir nous joindre à vos forces.  N'oubliez pas non plus ceux qui sont au Nord, ils désirent faire la guerre également."
+
+msgctxt "scenario.3.object.142.92.0.monster.message"
+msgid "fnv:75862829a60bbe51"
+msgstr "Nos frères du Sud ont dû vous dire que nous voulions également rejoindre vos forces.  Des éclaireurs nous ont dit que des Diablotins se trouvent au Nord.  Ils ont fui leurs terres, apparemment, après avoir été battus par Erathia.  Nous devrions nous débarrasser d'eux avant que d'autres ne les rejoignent."
+
+msgctxt "scenario.3.object.118.92.0.event.message"
+msgid "fnv:b6306fe52a0001e6"
+msgstr "Un vieil homme est assis sur le sol, jouant avec des morceaux de bois.  Il lève le regard vers vous et dit : \"C'est une bonne chose que les Morts-vivants suivent les ordres à la lettre.  Les Liches leur ont dit de ne laisser passer personne, et ils ne laissent passer personne, pas même les leurs.  Ils sont stupides.\""
+
+msgctxt "scenario.3.object.119.98.0.monster.message"
+msgid "fnv:f2a34f5e6c7ed58a"
+msgstr "Nous sommes heureux de constater que les héros s'enfoncent enfin en territoire ennemi.  Allons recruter nos frères jusqu'au Nord-ouest, après quoi nous devrions libérer ces pauvres Guêpes Serpents.  Je crois qu'elles sont assez puissantes pour intimider les Morts-vivants."
+
+msgctxt "scenario.3.object.111.95.0.monster.message"
+msgid "fnv:a1ee7edc7861c5bb"
+msgstr "Nous laisserez-vous nous joindre à votre armée ?  Nous voulons nettoyer Tatalia de cette vermine."
+
+msgctxt "scenario.3.object.135.111.0.monster.message"
+msgid "fnv:9df691a9cb3ef98a"
+msgstr "S'il vous plaît !  Nous essayons de libérer les Guêpes Serpents, mais nous n'y parvenons pas.  Laissez-nous rejoindre vos forces et ensemble nous libérerons les Tataliens !"
+
+msgctxt "scenario.3.object.137.141.0.event.message"
+msgid "fnv:fa766fa98809a98e"
+msgstr "Un sillage de destruction est laissé par Lord Haart et par ses serviteurs zombies.  Mais la végétation commence à refleurir dans la montagne.  Les marécages de Tatalia ont une étonnante aptitude à refleurir.  Vous savez que si Lord Haart et ses suivants ne sont pas battus prochainement ils transformeront les splendides contrées de Tatalia en terre brûlée pour Morts-vivants.  Même ici, il faut qu'un peu de verdure demeure quelque part pour que le reste repousse."
+
+msgctxt "scenario.3.object.113.137.0.event.message"
+msgid "fnv:8241cf55a86b7fb6"
+msgstr "Incapable de se débarrasser complètement des ardentes défenses tataliennes, Lord Haart les a circonscrites dans une zone limitée.  Une fois les suivants de Lord Haart installés dans leurs nouvelles demeures, ils reviendront ici finir le travail.  Les ressources seront bientôt épuisées et les défenses de Tatalia tomberont."
+
+msgctxt "scenario.3.object.45.110.0.event.message"
+msgid "fnv:6760ca409cc18e47"
+msgstr "Les Tataliens se battent pour maintenir Lord Haart et ses suivants loin de leurs foyers, mais ils perdent peu à peu cette guerre d'usure.  Quand leurs camarades morts se relèvent pour combattre avec l'ennemi, l'espoir se dissipe comme une brume d'été."
+
+msgctxt "scenario.3.object.120.81.0.monster.message"
+msgid "fnv:5e75422a37cb1ef3"
+msgstr "Ainsi vous voulez voler notre mercure ?  Personne ne peut combattre notre magie.  Rejoignez nos rangs, absurdes cloportes."
+
+msgctxt "scenario.3.object.98.73.0.monster.message"
+msgid "fnv:c66092103b5ba1ed"
+msgstr "Vous pensez sans doute que nous sommes de piètres gardiens pour cette vallée, mais ne nous jugez pas au premier regard.  Si vous parvenez à franchir nos lignes, il vous restera à combattre de redoutables ennemis."
+
+msgctxt "scenario.3.object.3.62.0.monster.message"
+msgid "fnv:72e1bbede0e5f2c7"
+msgstr "Ici le fantôme des Dragons hante le seuil de leurs anciens antres.  Même s'ils ont été abattus par des héros il y a des centaines d'années, leur rapacité a enchaîné leur âme dans ces lieux.  Il est temps de les renvoyer dans l'autre monde et de voir les richesses qu'ils ont entassées depuis des siècles."
+
+msgctxt "scenario.3.object.55.96.0.monster.message"
+msgid "fnv:31c6769c37a8be69"
+msgstr "Un alchimiste disparu et oublié a laissé ses créations ici pour garder l'entrée de son laboratoire.  Elles agissent désormais automatiquement et ne laisseront passer personne sans un combat sauvage.  Pour piller le laboratoire, vous devez d'abord détruire ces automates bornés."
+
+msgctxt "scenario.3.object.46.84.0.monster.message"
+msgid "fnv:23cbd7f871e90e60"
+msgstr "Vous croisez la route d'un groupe de Grands Basilics qui ont décidé de vivre leur vie en toute indépendance.  En attaquant les autres habitants des lieux ils ont pris possession d'une mine de soufre et accumulé des points de vie.  Il est temps de leur faire comprendre que le seul moyen de vaincre pour les Tataliens est d'être unis."
+
+msgctxt "scenario.3.object.45.84.0.event.message"
+msgid "fnv:e43e714a4f5bcd59"
+msgstr "Vous abordez le territoire des Grands Basilics et vous voyez des dizaines de ces créatures s'approcher de vous.  Ils veulent se rendre.  \"Nous ne voulions pas lutter contre Tatalia, mais nous y avons été contraints.  Permettez-nous de rejoindre vos rangs et de combattre à vos côtés.\""
+
+msgctxt "scenario.3.object.36.81.0.event.message"
+msgid "fnv:011d09c93afe335a"
+msgstr "L'air s'agite soudainement, se transformant en plusieurs tornades de petite taille.  Vous craignez une mousson précoce et vous vous éloignez de la côte.  Vous entrez dans la zone mieux protégée des forêts, mais vous êtes stoppée.  Il semble que les tornades soient des Elémentaires de l'air décidés à bloquer votre chemin et à sucer votre sang."
+
+msgctxt "scenario.3.object.23.56.0.monster.message"
+msgid "fnv:3aa59f05f02d33db"
+msgstr "Nous avons besoin des diamants contenus dans cette mine de gemmes pour survivre.  Si nous vous laissons les prendre, nous mourrons.  La logique nous impose de vous interdire l'accès.  Je ne comprends pas pourquoi vous ne nous laissez pas vivre paisiblement avec notre mine, mais si vous insistez nous vous écraserons."
+
+msgctxt "scenario.3.object.139.47.0.monster.message"
+msgid "fnv:75b045bc5e56aafb"
+msgstr "Pendant des années nous avons été l'esclave des autres.  C'est fini !  A présent nous avons trouvé un foyer et nous nous battrons pour le conserver.  Aucun Belluaire, aucune Sorcière ne nous donnera plus jamais d'ordre.  Nous mourrons plutôt que de devenir de la chair à canon pour vos guerres ! "
+
+msgctxt "scenario.3.object.131.1.0.resource.message"
+msgid "fnv:cfcbfc040d5b5ec0"
+msgstr "Un grand monceau de bois est posé sur la route devant vous.  Derrière, il y a le cadavre des bûcherons.  Ils sont morts en tentant de participer à l'effort de guerre.  Vous commencez à collecter le bois et vous découvrez les assassins..."
+
+msgctxt "scenario.3.object.111.38.0.event.message"
+msgid "fnv:cb80caa6c4b3036b"
+msgstr "L'infection s'est étendue dans toute les directions.  Les hurlements des Tataliens agonisants se succèdent les uns après les autres.  Le feulement étrange et stertoreux des Morts-vivants qui s'emparent de leur proie peut s'entendre par dessus les bruissements de la forêt."
+
+msgctxt "scenario.3.object.114.38.0.event.message"
+msgid "fnv:b59958d29993580a"
+msgstr "Comme vos troupes s'approchent du tournant vous pouvez voir une garnison proche.  La puanteur de la mort et de la décomposition remplit l'air et beaucoup en tombent malades.  Les derniers vestiges de la vie disparaissent de cette zone.  Il ne restera bientôt plus que de la chair pourrissante."
+
+msgctxt "scenario.3.object.115.39.0.event.message"
+msgid "fnv:4d25a718b2d72a1d"
+msgstr "Des cadavres rampent, surgissant de derrière les arbres.  Les hommes sont pétrifiés de terreur tandis que les corps en décomposition avancent.  Réalisant le piège, vous commandez à vos hommes de battre en retraite, mais d'autres Morts-vivants bloquent votre retraite. Vous êtes encerclés et vous n'avez d'autre choix que de combattre ces monstruosités."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.58.78.0.hero.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.69.40.0.hero.name"
+msgid "fnv:4b7cdfe436d58f2d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.73.41.0.hero.name"
+msgid "fnv:417eee697cb04fe7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.49.137.0.hero.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.17.129.0.hero.name"
+msgid "fnv:0e7599492f935f1e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.53.138.0.hero.name"
+msgid "fnv:0ac75d16184114fb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.16.131.0.hero.name"
+msgid "fnv:bbd2fafc76830a13"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.51.17.0.hero.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.55.19.0.hero.name"
+msgid "fnv:c9f761fd1a31423e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.86.7.0.hero.name"
+msgid "fnv:80fcaebd1f3dcb3c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.87.10.0.hero.name"
+msgid "fnv:f7ea29fedb63c409"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.143.59.0.hero.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+msgctxt "scenario.3.object.55.121.0.event.message"
+msgid "fnv:f60959cf7264067b"
+msgstr "Vous vous rendez compte que les créneaux sont couverts du sang de votre peuple.  Des morceaux de chair en putréfaction recouvrent la zone.  Une odeur pestilentielle rend les hommes nauséeux.  Une fois que les hommes ont retrouvé leur sang-froid, vous allez de l'avant avec détermination."
+
+msgctxt "scenario.3.object.34.120.0.event.message"
+msgid "fnv:00b870c05b4d84c2"
+msgstr "Des chairs en putréfaction et des cadavres pestilentiels sont votre lot quotidien dans votre combat pour nettoyer Tatalia de la menace des Morts-vivants.  Vous savez que si vous échouez, Lord Haart sera capable d'élever une armée invincible, et c'est ça qui vous donne le courage de continuer.  "
+
+msgctxt "scenario.3.object.93.138.0.monster.message"
+msgid "fnv:fc1f3acd101d0652"
+msgstr "Parfait !  Notre dîner est servi, nous vous serons éternellement reconnaissants pour la rapidité du service.  Nos compliments au chef."
+
+msgctxt "scenario.3.object.140.109.0.event.message"
+msgid "fnv:20d41a198b9f84bf"
+msgstr "Dans la clairière en face de vous, vous voyez l'entrée d'une grotte qui mène aux terres souterraines.  Là-dessous, des Morts-vivants se sont infiltrés chez les habitants.  Vous entendez des murmures et des rumeurs parlant de villes englouties qui existeraient encore aujourd'hui.  Parfois les mythes se voient confirmés."
+
+msgctxt "scenario.3.object.130.95.0.event.message"
+msgid "fnv:5c5d5848c5ad10b1"
+msgstr "Ce qui fut naguère une communauté prospère n'est plus qu'un tas de ruines fumantes.  Certains habitants peuvent être vus, vivant dans les fourrés.  Pour rappeler les citoyens, il va vous falloir disperser les ignobles créatures."
+
+msgctxt "scenario.3.object.134.80.0.event.message"
+msgid "fnv:53f677f2cb25c766"
+msgstr "Suivre le sillage de destruction laissé par cet ennemi s'est révélé trop facile.  Vous auriez aimé que ce soit plus dur.  Une telle dévastation pourrait paralyser Tatalia pour longtemps.  Votre coeur se brise de voir les corps noircis des créatures des marais et les membres broyés des citoyens de Tatalia."
+
+msgctxt "scenario.3.object.122.57.0.event.message"
+msgid "fnv:8e6b11a25c5d940a"
+msgstr "C'est sans doute par ici que les Morts-vivants se sont introduits sous terre.  Le chemin vers la caverne est clairement défriché.  Tout a été remué de fond en comble, aucune zone ne leur a échappé.  C'est angoissant de penser combien ces Chevaliers de la Mort et ces Nécromanciens sont acharnés."
+
+msgctxt "scenario.3.object.129.57.0.event.message"
+msgid "fnv:0b89c2575becc412"
+msgstr "Cette petite clairière n'a pas été atteinte par les Morts-vivants, elle est restée pure.  Vous ignorez comment ils ont pu manquer cet endroit et vous vous en moquez.  Vous êtes heureuse qu'ils n'aient pas laissé des centaines de leurs immondes créatures derrière eux.  Vos vous remettez rapidement en marche."
+
+msgctxt "scenario.3.object.129.54.0.event.message"
+msgid "fnv:750949b379f964c3"
+msgstr "En entrant dans la clairière vous êtes brusquement entourés par une centaine au moins des ignobles esclaves d'un seigneur maudit.  Avec une agilité surprenante, vous formez les rangs et vous vous préparez à écraser les créatures impies."
+
+msgctxt "scenario.3.object.131.22.0.event.message"
+msgid "fnv:4a878da6df934755"
+msgstr "Un jeune homme se cache dans les fourrés.  Il approche hardiment de l'armée.  Il sourit, plaisante, met tout le monde à l'aise.  Vous gardez tout de même un oeil sur lui.  Il reste amical pendant tout le repas du soir et vous dit ensuite adieu.  Bien après, vous vous rendez compte qu'il a emporté quelques objets avec lui."
+
+msgctxt "scenario.3.object.9.22.0.event.message"
+msgid "fnv:bad1ab81421fc625"
+msgstr "Explorer cette petite île s'est révélé une épreuve de courage.  Au milieu des marais luxuriants a surgi la menace des Morts-vivants.  Des vétérans aguerris tremblaient dans leurs bottes à chaque nouveau combat mais ont trouvé le courage de mettre fin à cette infection.  Vous êtes fière de vos hommes et le moral croît."
+
+msgctxt "scenario.3.object.122.11.0.event.message"
+msgid "fnv:9cbb1019adce6360"
+msgstr "Ici, au milieu des épaves flottantes, vous apercevez un éclat métallique sous les eaux troubles du marais.  Un homme s'empare de l'objet étincelant.  Votre chance a l'air de tourner."
+
+msgctxt "scenario.3.object.107.8.0.event.message"
+msgid "fnv:09d7480ea629c2e2"
+msgstr "En fouillant les fourrés pendant que leurs camarades se reposent de la marche du jour, quelques hommes trouvent des objets perdus.  Et c'est une découverte plutôt intéressante."
+
+msgctxt "scenario.3.object.22.51.0.event.message"
+msgid "fnv:ee3ba891a27a1510"
+msgstr "Cette petite zone de Tatalia ne semble pas touchée par la mort et la destruction.  Une splendide fontaine gazouille gaiement au loin tandis que les oiseaux se répondent d'une branche à l'autre.  Le monde semble paisible un moment. Votre chance est peut-être en train de tourner. Peut-être."
+
+msgctxt "scenario.3.object.127.130.0.monster.message"
+msgid "fnv:9886c04cefc47c4c"
+msgstr "Il était temps que vous arriviez !  J'ai l'impression qu'on vous attend depuis des siècles.  J'espère que vous ne nous considérerez pas indignes de rejoindre vos troupes."
+
+msgctxt "scenario.3.object.99.73.0.event.message"
+msgid "fnv:a8fd658e135101ce"
+msgstr "De l'air impalpable et du sol meuble surgissent les restes fantomatiques de Dragons morts depuis des lustres.  Ils hululent et hurlent et vos hommes se bouchent les oreilles, terrifiés, tentant vainement de ne plus entendre les horribles cris.  Entourés par ces hurlements vengeurs vous n'avez d'autre choix que de faire face et de combattre."
+
+msgctxt "scenario.3.town.52.15.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Ceci donne à l'ordinateur les troupes du joueur."
+
+msgctxt "scenario.3.town.56.74.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Ceci donne à l'ordinateur les troupes du joueur."
+
+msgctxt "scenario.3.town.53.136.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Ceci donne à l'ordinateur les troupes du joueur."
+
+msgctxt "scenario.3.object.71.91.0.monster.message"
+msgid "fnv:1103fd0635daee4c"
+msgstr "Personne ne nous battra jamais ! Nous ne sommes pas des Gnolls fadasses ou des Hommes-lézards effarouchés par leur ombre.  Nous sommes grands et solides. Nous avons des armures puissantes !"
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.140.60.0.hero.name"
+msgid "fnv:81673c2ba04349ab"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.28.50.1.name"
+msgid "fnv:54919246cdc52c9a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.62.134.1.name"
+msgid "fnv:39169ed0a503e7cd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.27.15.1.name"
+msgid "fnv:39d1ecf4f8104049"
+msgstr ""
+
+msgctxt "scenario.3.object.127.100.1.resource.message"
+msgid "fnv:2d7158361bbfea02"
+msgstr "Je suppose que ces instructions sont suivies."
+
+msgctxt "scenario.3.object.119.99.1.monster.message"
+msgid "fnv:9d12705f146b3813"
+msgstr "Nous sommes les Gardiens du sous-sol.  Personne ne passera."
+
+msgctxt "scenario.3.object.123.101.1.resource.message"
+msgid "fnv:c5de97187a03313f"
+msgstr "Ca ne m'étonne pas que l'endroit ait été défendu !"
+
+msgctxt "scenario.3.object.120.104.1.resource.message"
+msgid "fnv:6060139e23a64d21"
+msgstr "Cela va nous permettre d'éponger quelques dettes."
+
+msgctxt "scenario.3.object.123.104.1.resource.message"
+msgid "fnv:f4a827f053ad91e7"
+msgstr "Vous ne serez plus jamais à court de minerai."
+
+msgctxt "scenario.3.object.119.104.1.resource.message"
+msgid "fnv:92361fed60f0b1db"
+msgstr "Vous pouvez enfin construire pour les Gnolls cette maison forestière qu'ils souhaitaient."
+
+msgctxt "scenario.3.object.122.104.1.resource.message"
+msgid "fnv:85e3586b7d53684d"
+msgstr "Qu'est-ce que vous allez pouvoir faire de tout ce soufre ?"
+
+msgctxt "scenario.3.object.120.102.1.resource.message"
+msgid "fnv:92b58b1682ee934a"
+msgstr "Ils avaient une bonne raison de bien garder l'endroit.  Il y a des tonnes de mercure ici."
+
+msgctxt "scenario.3.object.101.3.1.artifact.message"
+msgid "fnv:056e820465d82d5e"
+msgstr "Vous croyez vraiment nous impressionner ?  Partez !  Si vous ne nous laissez pas tranquilles, nous broierons vos os et nous boirons votre sang.  Posez-vous la question : \"Dois-je rester ?\" (Oui-combattre, Non-fuir !)"
+
+msgctxt "scenario.3.object.80.51.1.monster.message"
+msgid "fnv:01c79d05f4ac559c"
+msgstr "Ils nous ont volé nos maisons, mais ils ne voleront pas notre or !"
+
+msgctxt "scenario.3.object.56.59.1.monster.message"
+msgid "fnv:22a15403b419a82a"
+msgstr "Le Maître des clés ne veut pas être dérangé par des êtres tels que vous.  Seuls ceux qui sont dignes de son attention passeront.  Prouvez votre valeur en nous battant !"
+
+msgctxt "scenario.3.object.59.68.1.monster.message"
+msgid "fnv:4cac173f97821379"
+msgstr "Nous sommes les derniers de notre race ici.  Avec nos souffles de feu nous extermineront les infidèles sur ces terres.  Préparez-vous à rencontrer votre créateur, mortels abrutis !"
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.8.90.1.name"
+msgid "fnv:73b29c94d5e87c28"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.123.9.1.hero.name"
+msgid "fnv:9a2801f2b735fb49"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.125.11.1.hero.name"
+msgid "fnv:9cad93ceab943410"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:67d785293d43549a"
+msgstr "Vous avez voyagé pendant des jours en suivant un mince panache de fumée.  Enfin, après des journées d'incendie contre lesquels vous ne pouviez rien, la fumée faiblit et vous parvenez sur les lieux de la destruction. Ici Lord Haart a brûlé un chemin à travers Tatalia, bâtissant une armée de Morts-vivants avec ceux que les feux ont tués."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:aeeb80db40551472"
+msgstr "Les suivants de Lord Haart se sont séparés sur trois voies.  Eux aussi ont brûlé des chemins dans les marécages autrefois luxuriants.  Bien que ces incendies aient eu lieu il y a une semaine à peine, les terres sont déjà en train de retrouver leur verdeur première.  "
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:0aa547e07ea3c658"
+msgstr "Un messager vous parvient avec des nouvelles de quelques villes qui ont réussi à se protéger.  Mais leur liberté ne devrait pas durer longtemps : les Morts-vivants asservis par Lord Haart ont amenuisé leurs forces.  Ils vous supplient de leur accorder votre aide avant qu'ils ne soient eux-mêmes zombifiés.  Ils sont situés dans la mer du Sud."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9d88221aaa34edc8"
+msgstr "Sortant des fourrés, une petite créature file sous votre nez.  Sortant leurs armes et préparant leurs sorts, les hommes explorent les buissons et trouvent un enfant Gnoll excité dans une anfractuosité rocheuse.  Vous vous relaxez, vous approchez doucement le jeune enfant. Il est couvert d'écorchures et de contusions, des traces de suie et de cendre parsèment ses vêtements et son visage.  Il réalise que vous êtes un allié et il commence aussitôt à bafouiller : \"Il y a une ville au Nord qui s'appelle Terisan.  Nous nous sommes battus contre les Morts-vivants pendant plusieurs mois mais notre situation est désespérée.  Nous vous implorons, libérez-nous de cette menace.  S'il vous plaît, je ne veux pas que ma famille périsse.  Nous vous promettons de vous suivre si vous venez à notre aide.  Je suis le seul à avoir survécu à l'expédition.  S'il vous plaît, je vous en prie...\"  Vous devez faire quelque chose ou cette ville tombera bientôt, avant de se relever contre vous."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:142ce9678587062e"
+msgstr "Un message vous parvient du Nord, envoyé par les habitants de Thanel Falls.  Ils ont tenu bon jusqu'à maintenant mais ils ne savent pas combien de temps ils pourront encore résister avant d'être à court de vivres.  Si vous pouviez leur envoyer du ravitaillement, ils tiendraient plus longtemps.  Vous comprenez qu'il n'est plus question de perdre un pouce de terrain et vous envoyez les vivres requises."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:a8e6240feeafb539"
+msgstr "Vous envoyez des messagers aux villes qui sont encore hors de votre atteinte.  Vos messages disent : \"Essayez de tenir encore un peu.  Nous fonçons aussi vite que nous le pouvons à travers les marécages.  Avec un peu de chance nous serons là rapidement.\"  Vous espérez que les villes tiendront contre l'invasion des Morts-vivants."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:cc73e8df35ef8ea5"
+msgstr "Un messager, hors d'haleine et épuisé, fait irruption dans le camp, appelant Adrienne.  Vous prenez le message que vous lisez rapidement et vous souriez.  Les dirigeants ont pris bonne note des événements au Nord de Tatalia.  Ils saluent votre travail. Pour le moment, du moins.  De l'aide vous sera bientôt envoyée."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:9e67269ad5c118e2"
+msgstr "Quatre cavaliers arrivent au campement à travers les marécages.  Chaque cheval en tire deux autres chargés de sacs.  Les cavaliers déchargent rapidement leurs bagages et les laissent lourdement tomber sur le sol.  Vous les inspectez : ce sont des ressources diverses.  L'un des cavaliers explique : \"Adrienne, nous apportons ce que les dirigeants ont promis.  Ils ne peuvent mander de troupe pour le moment mais ils envoient des matériaux destinés à la construction de villes et de villages par ici.  Les troupes arriveront bientôt.\""
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:1b64c09bc3f572a1"
+msgstr "Des chariots à bâche sont arrivés au campement.  Chacun est traîné par quatre chevaux couverts de sueur et les yeux hagards de la terrifiante chevauchée qu'ils ont accomplie à travers le territoire ennemi.  Vous débâchez les chariots et vous découvrez le bois et le minerai que vous espériez tant."
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:62ef46fd1e6153e5"
+msgstr "Enfin ! Des troupes se présentent à vos principaux campements.  Vous pouvez recruter ceux dont vous avez besoin et laisser les autres se reposer.  Ces soldats seront un supplément de choix pour votre armée.  "

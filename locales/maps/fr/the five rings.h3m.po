@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the five rings.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:3903bf11b2ab5cd7"
+msgstr "Les Cinq Cercles"
+
+msgctxt "map.description"
+msgid "fnv:7a9dc16c56c89005"
+msgstr "Les cinq Seigneurs Elémentaires ont choisi notre monde pour nouvelle demeure avec la ferme intention de le redessiner à leur sinistre image. Vous devez les affronter séparément pour les vaincre. L'Eau, le Feu, la Terre, l'Air, et le Vide devront être traversés."
+
+msgctxt "rumour.1"
+msgid "fnv:3d2db25bc1ba44d6"
+msgstr "Au sud-est de la Porte entre les Mondes, dans le Cercle de l'Eau, repose le Traité de l'Eau."
+
+msgctxt "rumour.2"
+msgid "fnv:9fb67bcbd167f714"
+msgstr "Au nord de la Porte des Enfers, en plein coeur du Cercle du Feu, se trouve le Traité du Feu."
+
+msgctxt "rumour.3"
+msgid "fnv:cddcfaf77c91dfa6"
+msgstr "Au sud d'un moulin à vent, dans les steppes du nord du Cercle de la Terre, est enterré le Traité de la Terre."
+
+msgctxt "rumour.4"
+msgid "fnv:dfd06146414f4602"
+msgstr "A l'ouest du nid de Harpies dans le Cercle de l'Air, au sommet d'une montagne, est niché le le Traité de l'Air. "
+
+msgctxt "object.35.29.0.event.message"
+msgid "fnv:fa3d2a40c4782877"
+msgstr "Cachés dans les rochers, plusieurs nids débordent d'oeufs de Rocks. Au marché noir, ils valent très cher, et c'est tentant... Mais les mères sont de retour..."
+
+msgctxt "object.63.13.0.event.message"
+msgid "fnv:25721ce432d29ada"
+msgstr "Plusieurs Elémentaires de l'Eau se terrent sur la côte. Ils ont l'air de sentinelles. "
+
+msgctxt "object.38.74.0.event.message"
+msgid "fnv:87172dfa1f63cfc7"
+msgstr "Plusieurs Elémentaires de Terre se tapissent dans les collines. Ils ont l'air de sentinelles."
+
+msgctxt "object.23.43.0.event.message"
+msgid "fnv:d7e1e9470c87e2c0"
+msgstr "Plusieurs Elémentaires de l'Air rôdent près des falaises. Ils ont l'air de sentinelles."
+
+msgctxt "object.54.56.0.event.message"
+msgid "fnv:7bf0b55961129ccf"
+msgstr "Plusieurs Elémentaires du Feu se camouflent au milieu des arbres calcinés. Ils ont l'air de sentinelles."
+
+msgctxt "object.53.54.1.sign.text"
+msgid "fnv:85fa10e0efca5bbc"
+msgstr "Provisions des Seigneurs Elémentaires - Passez votre chemin!"
+
+msgctxt "object.64.42.1.event.message"
+msgid "fnv:c2f446898b7390ee"
+msgstr "Une petite statue gît à moitié brûlée sur le sol. Vous l'effleurez, et soudain tout vous paraît plus clair. "
+
+msgctxt "object.34.41.1.event.message"
+msgid "fnv:d526b00ce6a8ae17"
+msgstr "S'élevant au croisement de plusieurs chemins, un tourbillon d'énergie mystique vous entoure soudain. Un éclair jaillit, un frisson vous parcourt, puis tout redevient normal. "
+
+msgctxt "object.24.47.1.event.message"
+msgid "fnv:a591cd2b79a9e20b"
+msgstr "Le squelette d'un guerrier mort au combat il y très longtemps tombe en poussière dès que vous l'effleurez. Une cape vous reste dans les mains. Elle semble animée d'une légère vibration entre vos mains. "
+
+msgctxt "object.75.57.1.event.message"
+msgid "fnv:21929d7d4864293b"
+msgstr "Un vieillard agonise au milieu des arbres. Son corps brisé repose tristement. Vous lui donnez à boire et il vous remercie du regard, puis vous tend une main fripée que vous serrez. Il meurt aussitôt en même temps que la lumière envahit votre esprit."
+
+msgctxt "object.44.46.1.event.message"
+msgid "fnv:92fbd5275f1161de"
+msgstr "Cachés dans les buissons se trouvent quelques moines blessés. Vous les soignez et ils décident de vous suivre."
+
+msgctxt "object.45.56.1.event.message"
+msgid "fnv:f0fbc95d42222684"
+msgstr "Un reflet doré a accroché votre regard. Vous réalisez trop tard que tout ce qui brille n'est pas or, et que ce reflet était celui d'un sabre d'Ogre. "
+
+msgctxt "object.61.74.1.event.message"
+msgid "fnv:46db4bd4b38a03fc"
+msgstr "Une voix s'élève soudain, grave et puissante: \"Tu as profané le Sanctuaire Intérieur des Seigneurs Elémentaires! Tu seras maudit! \""
+
+msgctxt "object.75.24.1.event.message"
+msgid "fnv:af15e9a6c36c55c0"
+msgstr "Alors que vous approchez de la cabane Gnoll, une escouade surgit et attaque."
+
+msgctxt "object.45.37.1.event.message"
+msgid "fnv:d8bf627fcf4c0c33"
+msgstr "Un Sabre très soigneusement caché. Il a l'air surchargé d'énergie."
+
+msgctxt "event.1.message"
+msgid "fnv:b4e83aa38327b5fe"
+msgstr "Une rude épreuve vous attend. Les cinq Seigneurs Elémentaires ont choisi ce monde pour s'y installer, et ils comptent le façonner à leur image. Pour les vaincre, une seule chance: traverser les cinq Cercles Elémentaires de l'Existence. "
+
+msgctxt "event.2.message"
+msgid "fnv:f85722112cf25636"
+msgstr "Un Mage qui est parvenu à échapper aux Seigneurs ennemis a caché les Traités magiques un peu partout dans les Cercles. Cherchez, et cherchez bien, sur le chemin qu'il a emprunté. Ils sont essentiels à votre succès."

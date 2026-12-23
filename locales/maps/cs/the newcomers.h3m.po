@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the newcomers.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:c0937a6c9467fce1"
+msgstr "Přistěhovalci"
+
+msgctxt "map.description"
+msgid "fnv:298180a781c56de4"
+msgstr "V minulém roce vyvstal hrozný problém. Na Magarianské vrchovině se tísní již dvanáct měst. Surovin, které poskytuje země, je nedostatek. Nová města berou to, co náleží tobě. Musíš jim vyhlásit válku a města zlikvidovat."
+
+msgctxt "object.19.13.0.event.message"
+msgid "fnv:21d306ed0f322119"
+msgstr "Do tváře ti fouká chladný vánek. Tvé plíce málem zmrzly, když ses nadechl studeného horského vzduchu. Sluneční paprsky, které se odrážejí od sněhové pokrývky tě málem oslepily. S přivřenýma očima se začínáš rozhlížet kolem sebe. Podle zápachu ve vzduchu usuzuješ, že město je nedaleko."
+
+msgctxt "object.14.16.0.event.message"
+msgid "fnv:0825af32a42a22c4"
+msgstr "Cestu ti uzavírá sírová duna. Vypadá, že ještě není zcela vytěžená, ale nezdá se být opuštěná. Hledáš nějaké stopy, které by naznačovaly, že by tu v poslední době někdo těžil. V síře zahlédneš stopy, které jsou jen několik dnů staré. Vzpomeneš si, co ti říkal posel o neoznačených, ale hlídaných dolech."
+
+msgctxt "object.2.19.0.event.message"
+msgid "fnv:d9e51ca5a8b044db"
+msgstr "Při pohledu na nedaleké město sevřeš ruce do pěstí. Odporný zapáchající mrak, který se z něho valí, zahaluje celé okolí. Tvůj kůň taky sleduje ten dým, pak si odfrkne, ukousne trs trávy a pustí se do přežvykování. Je čas s tím navždy skoncovat."
+
+msgctxt "object.24.25.0.event.message"
+msgid "fnv:e604cd3c9ea4af51"
+msgstr "Vždy ses považoval za dobrého objevitele. Teď se ti to vyplatilo."
+
+msgctxt "object.33.21.0.event.message"
+msgid "fnv:4f3d0aae73e1fb46"
+msgstr "Pamatuješ si, že jako dítě jsi chodil do těchto míst se svým otcem. Měl jsi v plánu taky sem vzít svoje děti, abys pokračoval v tradici. Teď je ale po tvých plánech. Rozrůstající se město navždy zničilo krásná místa a tím i milióny báječných vzpomínek."
+
+msgctxt "event.1.message"
+msgid "fnv:35103ce6a623e66f"
+msgstr "Po dlouhé roky byla tato země zdrojem štěstí pro všechny, kteří žili v tomto koutě Antagarichu. Minulý rok však vyvstal hrozný problém. Kdysi prostorná země se šesti městy a dostatkem všeho se stala Mekkou, přecpanou hledači bohatství. Došlo to tak daleko, že začíná být nedostatek surovin. Na Magarianské vrchovině se tísní již dvanáct měst. Jako jeden z prvních osadníků této země již nemůžeš déle vydržet ty hrozné podmínky. Tvůj dobytek se již nemá kde pást. Suroviny jsou čím dál vzácnější. A země po právu náleží tobě. Tuto zemi ovládli tví předci. Nově vzniklá města si berou, co náleží tobě. Musíš jim vyhlásit válku a města zlikvidovat."
+
+msgctxt "event.2.message"
+msgid "fnv:5636a4c5c7087db3"
+msgstr "Jak hezký den. Ranní mlha se válí na loukách tvého města. Chceš se zhluboka nadechnout čistého horského vzduchu. Místo toho tvé plíce naplní zápach a tvé oči začínají slzet. Zjistíš, že to, co jsi považoval za mlhu, je vlastně směs dýmu, sazí a zápach hořící síry. Vidíš, že všechen dým a zápach se valí ze sousedního města. Teď si uvědomíš, že dým pokrývá již téměř celé tvoje město."
+
+msgctxt "event.3.message"
+msgid "fnv:b6eb57ce9d821eaf"
+msgstr "Zrovna se vrátil tvůj posel a oznamuje ti, že město se bude i nadále rozšiřovat. Nemíní vůbec přestat s obtěžováním okolí. Všimneš si, že posel napadá na levou nohu. Na místě, kde stojí, se začíná rozlévat kaluž krve."
+
+msgctxt "event.4.message"
+msgid "fnv:e30f63d7c305cf94"
+msgstr "Posel se zhroutí a vypráví ti o hrůzných obyvatelích nového města. \"Strašná obluda s velkýma očima mne chytla při návratu domů.\" Posel si zakryl tvář rukama a rozplakal se. Když mu začneš ošetřovat jeho rány, posel ti řekne o plánech nového města. Mají v úmyslu začít válku a převzít kontrolu nad celou zemi."
+
+msgctxt "event.5.message"
+msgid "fnv:caa5fcdeee57a36b"
+msgstr "Mezitím posel pokračuje: \"Rozhodli se, že nikoho do svého města bez boje nevpustí. Všechna města jsou velmi tajnůstkářská. Jejich obyvatelé při svých cestách nezanechávají žádné stopy. Města již ovládají většinu dolů. Některé doly však nejsou označené a jsou dobré hlídané. Zdá se, že zatím nechystají armádu, ale pokračují v hromadění surovin.\""
+
+msgctxt "event.6.message"
+msgid "fnv:5aa8c83af3fc2fd2"
+msgstr "\"Nechtějí, aby někdo věděl, kdo, nebo dokonce co jsou zač. Musíme je zastavit! Jinak nás vyhladoví nebo zabijí v boji. Měli bychom se připravit na válku.\" Pochválil jsi posla za jeho hrdinství a za zprávy, které ti přinesl. Dokončil jsi ošetření jeho vážně zraněné nohy. Posel se postavil a zkouší, zda může chodit. Rozhodl ses, že se zprávami obeznámíš všechny obyvatele svého města."
+
+msgctxt "event.7.message"
+msgid "fnv:86cf2902ae561a47"
+msgstr "Vyslal jsi rychlého posla se zprávou do města, aby jim vyřídil, jak kouř z hořící síry tě dennodenně obtěžuje. Zprávu končíš se slovy, že pokud s tím nepřestanou, tak uvidí..."

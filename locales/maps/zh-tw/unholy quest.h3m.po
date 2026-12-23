@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unholy quest.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:ec37175cf71ad86e"
+msgstr "邪惡的任務"
+
+msgctxt "map.description"
+msgid "fnv:4c2821779b6ca330"
+msgstr "在地底深處潛藏著許多從來沒有人見過的可怕怪物，傳說中這些怪物正在蓄勢待發，準備從地底來到地面佔領這個新世界。勇往直前並且在這些邪惡的軍隊坐大之前把他們給消滅掉，你可能是這個世界的最後希望！"
+
+msgctxt "object.70.68.0.monster.message"
+msgid "fnv:f5e97d8f09f6271f"
+msgstr "請讓我加入你的任務。"
+
+msgctxt "object.72.70.0.monster.message"
+msgid "fnv:c2d7d0ec988d0f48"
+msgstr "我們自願加入你和你的軍隊陣營。"
+
+msgctxt "object.70.71.0.monster.message"
+msgid "fnv:6ad00a4f97624ace"
+msgstr "我們準備好要為你而戰了。"
+
+msgctxt "object.69.74.0.monster.message"
+msgid "fnv:807c0eae71076220"
+msgstr "由於沒有更好的選擇，我們只好加入你的陣營了。"
+
+msgctxt "object.67.73.0.sign.text"
+msgid "fnv:e8aa793f7e888484"
+msgstr "「\"摩那佛萊克提斯桑姆巴克瑟」且慢且慢....這不就是「火惡魔洞穴」的意思嗎？"
+
+msgctxt "object.66.70.0.artifact.message"
+msgid "fnv:8530b41e754ea27c"
+msgstr "有隻小鬼在前方守衛著，他說：「走開，我有一個禮物要給我的主人，他馬上就會來到這裡，到那時所有的一切都將會是我們的了。」"
+
+msgctxt "object.66.80.0.monster.message"
+msgid "fnv:b701847c19a5e843"
+msgstr "我已經收拾妥當，正在等一艘船。我絕對不要再到地底下面去，你要不殺了我，要不就讓我自己游回去，我才不要參加這個瘋狂的任務！"
+
+msgctxt "object.71.76.0.monster.message"
+msgid "fnv:8607b6a0e7f702be"
+msgstr "饒了我吧，我才剛從地底下獲得自由，躲藏到這座森林裡。地底下唯一能幫助你的就是那些殘存的活人，仍然為了解放他們的靈魂而戰。"
+
+msgctxt "object.130.96.0.monster.message"
+msgid "fnv:4398d28c314bd2fa"
+msgstr "歡迎，我們一直在等你來。我們之中大部分的人都願意加入你的陣營，但是城裡仍有些人寧可死在你劍下也不願意回到地下去。能多找一點人我們就多找一點人吧，然後我們就出發去整頓這個世界。"
+
+msgctxt "object.130.110.0.sign.text"
+msgid "fnv:37c83133ce359ef1"
+msgstr "不歡迎不死生物"
+
+msgctxt "object.135.109.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "願那些枯骨能早日超渡！你需要一支新的軍隊才能在地底下作戰，而你是找對了地方。請善用一切好的東西，回去將邪惡的薇歐娜除掉。"
+
+msgctxt "object.132.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "願那些枯骨能早日超渡！你需要一支新的軍隊才能在地底下作戰，而你是找對了地方。請善用一切好的東西，回去將邪惡的薇歐娜除掉。"
+
+msgctxt "object.134.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "願那些枯骨能早日超渡！你需要一支新的軍隊才能在地底下作戰，而你是找對了地方。請善用一切好的東西，回去將邪惡的薇歐娜除掉。"
+
+msgctxt "object.136.135.0.monster.message"
+msgid "fnv:716865f880021059"
+msgstr "我們已經受過長久而嚴格的訓練，希望能夠完成此一任務，不過我們現在還沒有把握是否能擊敗這些死亡大軍，請讓我們再考慮一下。"
+
+msgctxt "object.60.125.0.monster.message"
+msgid "fnv:35beafee670fa26e"
+msgstr "如果你幫我們拿回這座城堡，我們就和你一起到地下世界討伐邪惡的薇歐娜。"
+
+msgctxt "object.13.10.1.monster.message"
+msgid "fnv:e94c0635d6d8d6e9"
+msgstr "喔，我們這些深感厭倦的枯骨已經被奴役許多許多年了，你的軍隊在底下是不會活命的。放他們走吧，讓我們成為你的生力軍。這是唯一的方法。"
+
+msgctxt "object.1.23.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "下去！"
+
+msgctxt "object.9.53.1.monster.message"
+msgid "fnv:f45d07ca35e3046c"
+msgstr "快點來！我們已經打下他們的一座城池了，有更多生力軍願意加入。"
+
+msgctxt "object.24.134.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "下去！"
+
+msgctxt "object.57.100.1.monster.message"
+msgid "fnv:f1e9c9f61a668dcb"
+msgstr "跟著硫磺走！"
+
+msgctxt "object.93.133.1.monster.message"
+msgid "fnv:e1be227f50271742"
+msgstr "為甚麼你要尋求這些不死生物的幫助？這些枯骨應該要早日超渡。和我們作戰，然後沿著這個通道，前往祈福之地吧，你必須要被淨化！"
+
+msgctxt "object.67.106.1.sign.text"
+msgid "fnv:1f6b8a40b6b9b30c"
+msgstr "不要相信骷髏"
+
+msgctxt "object.62.105.1.monster.message"
+msgid "fnv:96909753ac246735"
+msgstr "我們已經儘可能地幫你了，但是你必須離開這裡。走吧！"
+
+msgctxt "object.90.54.1.sign.text"
+msgid "fnv:a77eee285b19b3a9"
+msgstr "小心，我活著！"
+
+msgctxt "object.25.18.1.monster.message"
+msgid "fnv:782275513bbb3d79"
+msgstr "很好，你找到我們了。我們一直躲在這個角落，希望我們的斥候能找到你。"
+
+msgctxt "object.79.67.1.sign.text"
+msgid "fnv:42817c996f9fe0af"
+msgstr "捷徑，請往此走！"
+
+msgctxt "object.67.90.1.monster.message"
+msgid "fnv:363b9a5e806a25af"
+msgstr "你真可恥！不要跟著硫磺走，寶石才能引你得到救贖！"

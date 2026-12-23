@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: sands of blood.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:70b213a85e90fcdd"
+msgstr "Krvavé písčiny"
+
+msgctxt "map.description"
+msgid "fnv:fe6bdb5108be4efe"
+msgstr "Tvá země má hodně písku a dokonce i zlata. Pověsti vypravují o obrovském pokladu pod zemí. Je jisté, že první vládce, který je získá, bude schopen ovládnout své sousedy."
+
+msgctxt "event.1.message"
+msgid "fnv:442cce8eeef07f26"
+msgstr "Tví zvědové ti ohlašují, že několik tvých ne zrovna přátelských sousedů má v plánu získat bohatství z podzemí, aby mohli ovládnout pouštní písčiny tvé země. Musíš k nim proniknout dřív, než se oni dostanou k tobě."

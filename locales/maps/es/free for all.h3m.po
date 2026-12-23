@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: free for all.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:102a4eb54f14dbb7"
+msgstr "Todos contra todos"
+
+msgctxt "map.description"
+msgid "fnv:c0c8fcb0568bcc99"
+msgstr "Deberás luchar contra los siete oponentes. A lo mejor es necesario que convenzas a alguno de ellos para que te eche una mano ¡hasta que puedas acabar con él! ¡Ideal para una despiadada partida multijugador!"
+
+msgctxt "event.1.message"
+msgid "fnv:a66d28bf63169149"
+msgstr "Nuestra tierra lleva generaciones dividida. Las distintas creencias religiosas y políticas han separado en ocho partes a una de las más grandes naciones del mundo."
+
+msgctxt "event.2.message"
+msgid "fnv:d72acb71b520815b"
+msgstr "Nadie ha podido hacerse con el control. En cuanto alguien ha demostrado su fuerza, el resto de facciones se han puesto de acuerdo para acabar con el insurrecto, pero sin desaprovechar la oportunidad de mejorar su propia posición."
+
+msgctxt "event.3.message"
+msgid "fnv:1ffb2d474d501447"
+msgstr "Hoy en día, las ocho facciones están muy igualadas y no hay alianzas. ¿Podrás evitar los ataques de tus vecinos al tiempo que fortaleces tus ejércitos? Esta es la oportunidad de reunir tu nación bajo un único reinado ¡El tuyo!"

@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: free for all.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:102a4eb54f14dbb7"
+msgstr "Offen für alle"
+
+msgctxt "map.description"
+msgid "fnv:c0c8fcb0568bcc99"
+msgstr "Nun heißt es Ihr gegen Eure sieben Nachbarn in diesem gewaltigen Gemetzel. Aber Ihr benötigt Andere, die Euch helfen, zumindest solange, bis Ihr stark genug seid, alleine klar zu kommen. Ein perfektes Multiplayer-Spiel!"
+
+msgctxt "event.1.message"
+msgid "fnv:a66d28bf63169149"
+msgstr "Seit Generationen ist das Land geteilt. Unterschiedliche Religionen und politische Orientierungen sind für das Auseinanderbrechen der einst größten Nation der Welt in acht verfeindete Splittergruppen verantwortlich."
+
+msgctxt "event.2.message"
+msgid "fnv:d72acb71b520815b"
+msgstr "Keine der Gruppierungen konnte jemals die Oberhand gewinnen - immer wenn eine Gruppe Stärke zeigte, haben die anderen zusammen gegen sie gekämpft, obwohl jede einzelne ständig nach der Gelegenheit sucht, die Macht an sich zu reißen."
+
+msgctxt "event.3.message"
+msgid "fnv:1ffb2d474d501447"
+msgstr "Heutzutage haben alle acht Gruppierungen ungefähr die gleiche Stärke und es gibt momentan keine Verbündeten. Könnt Ihr Eure Nachbarn überzeugen, Euch lange genug zu verschonen, um eigene Truppen aufzubauen? Das ist endlich die Gelegenheit, das Land unter einem Herrscher zu vereinigen...Unter Euch!"

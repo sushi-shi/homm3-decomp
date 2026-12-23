@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a warm and familiar place.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:ddf9499a76f999c4"
+msgstr "Ciepłe, znajome miejsce"
+
+msgctxt "map.description"
+msgid "fnv:2c08b79d28babfbf"
+msgstr "Rozpoczynają się zmagania dwóch pomniejszych władców piekieł o tron Króla Chowańców."
+
+msgctxt "object.8.4.0.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "Pilnujemy bramy między dwoma poziomami piekieł. Ta brama prowadzi do domeny pana, z którym rywalizujesz o tron Króla Chowańców. Strzeż się, gdyż to zmyślna to bestia - atak podejmujesz na własne ryzyko!"
+
+msgctxt "object.2.23.0.event.message"
+msgid "fnv:aa300742eb3e261d"
+msgstr "Nie możesz się otrząsnąć z niesamowitego wrażenia, że ktoś cię tu obserwuje. Nie wiesz, skąd się ono bierze - ale wiesz, że to nie przejdzie samo."
+
+msgctxt "object.30.3.1.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "Pilnujemy bramy między dwoma poziomami piekieł. Ta brama prowadzi do domeny pana, z którym rywalizujesz o tron Króla Chowańców. Strzeż się, gdyż to zmyślna to bestia - atak podejmujesz na własne ryzyko!"
+
+msgctxt "object.32.18.1.event.message"
+msgid "fnv:366496d1c74cba80"
+msgstr "Przez plecy przebiega ci zimny dreszcz. Masz wrażenie, że ktoś cię obserwuje."
+
+msgctxt "event.1.message"
+msgid "fnv:99977409d1071871"
+msgstr "Zarówno ciebie, jak i twojego przeciwnika aż świerzbią szpony, aby zająć wakujące stanowisko w piekielnej hierarchii - nie ma władcy hord pomniejszych demonów. Postanowiłeś wypełnić tę lukę i zostać Królem Chowańców. Aby złożyć u Władców Piekieł prośbę o to stanowisko, musisz zdobyć sobie poparcie tych, których chcesz kontrolować. Władcy nie potraktują cię poważnie, jeśli nie będziesz mieć do swojej dyspozycji połowy legionu chowańców - chyba nietrudno zgromadzić pięć setek tych stworzeń, co?"
+
+msgctxt "event.2.message"
+msgid "fnv:43bc5f45ad552e6f"
+msgstr "Bogowie Piekieł żądają daniny. Opłata jest obowiązkowa pod rygorem tortur."

@@ -1,0 +1,37 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the great race.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:09817ef2f591d326"
+msgstr "Velký závod"
+
+msgctxt "map.description"
+msgid "fnv:50ef21cbdbf7ea9d"
+msgstr "Svatba šlechtice a princezny byla zrušená kvůli jejímu otci, který má strach z hrozného proroctví. Řekl mu ho nějaký temný lord, který by také chtěl získat ruku princezny. Vylekaný otec zamkl dceru ve věži. Dokáže ji šlechtic najít a zachránit?"
+
+msgctxt "rumour.1"
+msgid "fnv:e8154ae4bd9dec65"
+msgstr "Abys mohl uplatnit svůj nárok na město, musíš navštívit všechny chaty věštců."
+
+msgctxt "object.26.46.0.guard.proposal"
+msgid "fnv:c52f975b9eca6497"
+msgstr "Místní hlídka požaduje mýtné od všech cestujících. Dovolí ti projít, pokud zaplatíš 25 000 zlatých."
+
+msgctxt "event.1.message"
+msgid "fnv:aa4cadca7f3393c2"
+msgstr ""
+"Mladý šlechtic se zasnoubil s krásnou princeznou, kterou hluboce miloval. Bohužel se do princezny zamiloval i jeden temný lord. Ze zoufalství se proto snažil zabránit svatbě princezny s hodným šlechticem. Proto jejímu otci sdělil hrozné (ale vymyšlené) proroctví. Řekl mu, že pokud se svatba uskuteční, princezna porodí dítě, z kterého vyroste mocný čaroděj a svrhne všechna království v zemi.\n"
+"\n"
+"Plány temného lorda, jak získat princeznu pro sebe, však selhaly. Vyděšený otec zamkl dceru do nejhlídanější věže a vyhlásil, že navěky zůstane sama a bezdětná. Navzdory všem prosbám a argumentům obou nápadníků, princeznin otec své rozhodnutí nechce změnit. Tak hrozně se obává proroctví.\n"
+"\n"
+"Teď se oba nápadníci rozhodli princeznu zachránit před jejím podvedeným otcem. Bohužel, úkol šlechtice znovu získat svoji lásku je dvojnásobně obtížný. Temný lord má v sousedním městě příbuzného, který je mocným čarodějem. Ten souhlasil, že na princeznu sešle mocné kouzlo, po kterém se zamiluje do temného lorda. Za svoji službu si žádá království princeznina otce.\n"
+"\n"
+"Teď začíná závod o dobytí města, kde se princezna nachází a o její záchranu (nebo záhubu)."
+
+msgctxt "event.2.message"
+msgid "fnv:260e58835992fd6c"
+msgstr "Přišel posel od tvého důvěrného rádce. Přinesl ti zprávu, ve které stojí: \"Můj pane, obdrželi jsme informace o chatách věštců, které jsou rozptýlené po celé krajině. Abyste zachránil svoji lásku, musíte splnit úkoly, které dostanete v každé chatě.\""

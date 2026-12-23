@@ -1,0 +1,47 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: all for one.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:488c42a2ff8d06f3"
+msgstr "臣服"
+
+msgctxt "map.description"
+msgid "fnv:70d32764dc2cee29"
+msgstr "你的两个生死之交在国王死后为了争权夺利而成为你的敌人。你必须显示你的实力，让他们受到教训。"
+
+msgctxt "object.17.41.0.bottle.text"
+msgid "fnv:821f2a9bc679a649"
+msgstr "找到神器，这是你唯一的希望！"
+
+msgctxt "object.20.30.0.event.message"
+msgid "fnv:f361abe13c87e588"
+msgstr "一个老人走近说：“照理说女巫威迪斯应该有一双抗魔靴，但她目前被关押在一所监狱里面！”"
+
+msgctxt "object.12.15.1.monster.message"
+msgid "fnv:491c47b7d0e13093"
+msgstr "我的宝贝，哈哈......"
+
+msgctxt "object.34.57.1.monster.message"
+msgid "fnv:d0bf719130d73379"
+msgstr "发现人，保管人，哈哈......"
+
+#. same: the release has the same text
+msgctxt "object.50.53.1.box.message"
+msgid "fnv:5f0e286923cbdd1b"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:7c79ac5e62e2fd73"
+msgstr "你和两个从小就密不可分的最好的朋友做任何事都形影不离。后来你做了国王的侍卫，尽管经常接受国王的不同的任务，你们三个仍然经常在一起欢聚。"
+
+msgctxt "event.2.message"
+msgid "fnv:bb0b2bcfdbfca7e9"
+msgstr "可是当国王死后，你们之间的友谊发生了变化。你们每人都分得了一部分统治权，但是对于如何去治理国家，你们之间有了严重的分歧。"
+
+msgctxt "event.3.message"
+msgid "fnv:be2b4b5639f1be71"
+msgstr "昨天，你们三个停止了谈判。你已经决定让你的两个“朋友”理解到唯一的交流形式就是彻底的战争。"

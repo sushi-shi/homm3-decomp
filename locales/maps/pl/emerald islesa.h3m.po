@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: emerald islesa.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:3467bad6c5525f48"
+msgstr "Szmaragdowe wyspy (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:e17642bf85ef4981"
+msgstr "Szmaragdowe Wyspy leżą w pobliżu ruchliwego szlaku handlowego, który chciałoby kontrolować kilku Baronów. Zostałeś wybrany, aby 'wyperswadować' innym, żeby dali sobie spokój z próbami przejęcia nad nim kontroli..."
+
+msgctxt "object.6.19.0.event.message"
+msgid "fnv:bdf4611839dafbbf"
+msgstr "Zauważasz podróżnika, którego atakują bandyci. Twoi ludzie przeganiają bandytów, a podróżnik nagradza twój trud."
+
+msgctxt "object.19.62.0.event.message"
+msgid "fnv:ec0f38f7d962d34c"
+msgstr "Pomiędzy drzewami ukryty jest stary piracki skarb."
+
+msgctxt "object.16.18.0.bottle.text"
+msgid "fnv:19719bcef062ac73"
+msgstr "Jedna po drugiej gwiazdy spadają z nieba, żeby je dostrzec bystrego oka trzeba..."
+
+msgctxt "object.28.20.0.event.message"
+msgid "fnv:e8f9f266c31ef3b3"
+msgstr "Fale odkryły miejsce, w którym ukryty jest stary piracki skarb."
+
+msgctxt "object.23.35.0.bottle.text"
+msgid "fnv:d9176cf45419b228"
+msgstr "Wszyscy spojrzeli na mnie z wrogością i przekleństwem w oczach...."
+
+msgctxt "object.34.60.0.bottle.text"
+msgid "fnv:d114a4ebb6094df3"
+msgstr "Z ciężkim chlupnięciem jeden po drugim. Szli na dno z głuchym łupnięciem..."
+
+msgctxt "object.27.50.0.bottle.text"
+msgid "fnv:56e31790beb31aea"
+msgstr "Cztery razy po pięćdziesięciu ludzi i ani jednego jęku czy westchnienia..."
+
+msgctxt "object.57.29.0.bottle.text"
+msgid "fnv:9c03f94fb036da13"
+msgstr "Dzień za dniem. Dzień za dniem w bezruchu. Niczym statek zabawka na malowanym morzu..."
+
+msgctxt "object.69.40.0.bottle.text"
+msgid "fnv:15e7c9fdafefe1f6"
+msgstr "Woda, wszędzie woda, a ludzie toną nie dając znaku życia. Woda, wszędzie woda, ale ani kropli czegoś do picia."
+
+msgctxt "object.46.35.0.event.message"
+msgid "fnv:961730d920379729"
+msgstr "Ponury głos rzuca na ciebie przekleństwo."
+
+msgctxt "object.43.13.0.event.message"
+msgid "fnv:2ca85aff86ce4b67"
+msgstr "Pomiędzy skałami ukryta jest niewielka kopalnia złota, kiedy jednak wydobywasz trochę złota zapada się strop w chodniku."
+
+msgctxt "event.1.message"
+msgid "fnv:19a9022a9b1844e2"
+msgstr "Szmaragdowe Wyspy leżą na przecięciu wielu szlaków handlowych. Ten kto będzie je kontrolował zdobędzie niewyobrażalne bogactwa."
+
+msgctxt "event.2.message"
+msgid "fnv:9380a023339a6deb"
+msgstr "Ah, wiatry są dzisiaj pomyślne - przybył statek z dostawą."
+
+msgctxt "event.3.message"
+msgid "fnv:aaade2de7e4195cb"
+msgstr "Twój Baron wybrał ciebie, swojego najlepszego dowódcę, abyś 'uzyskał' kontrolę nad szlakami handlowymi, nad którymi panują aktualnie inni Baronowie. Korzystaj ze środków dyplomatycznych, ale jeśli zawiodą nie wzbraniaj się przed użyciem siły. Kiedy już wypełnisz misję czeka cię sowita nagroda."

@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: freedom.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:2dfe527ea3103571"
+msgstr "Liberté"
+
+msgctxt "map.description"
+msgid "fnv:ae9793191c3d805b"
+msgstr "Des années durant, les peuples de ce pays ont trop compté les uns sur les autres. Vous avez décidé qu'il était temps de déclarer votre indépendance et de devenir une nation libre. Malheureusement, vos voisins ne semblent pas de cet avis. "

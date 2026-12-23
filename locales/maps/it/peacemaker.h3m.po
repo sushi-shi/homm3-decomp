@@ -1,0 +1,63 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: peacemaker.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:e278c091404ab46f"
+msgstr "Il paciere"
+
+msgctxt "map.description"
+msgid "fnv:abc53ea288fb4cc7"
+msgstr "La città degli elfi di Sharath è diventata ostile ai Signori circostanti in seguito alla sesta disputa di confine nell'ultimo mese. Conquistatela per porre fine alla contesa.  "
+
+msgctxt "rumour.1"
+msgid "fnv:ff8aa5a808ac4d20"
+msgstr "Sulle isole si trovano le chiavi per annientare le difese degli elfi."
+
+msgctxt "rumour.2"
+msgid "fnv:2bb4b96d6e7d6bfd"
+msgstr "Vi sono degli orchi nella foresta che si uniranno a voi nella lotta contro gli elfi."
+
+#. same: the release has the same text
+msgctxt "town.36.37.0.name"
+msgid "fnv:ca9f252fdc3bd6a8"
+msgstr ""
+
+msgctxt "object.8.27.0.bottle.text"
+msgid "fnv:1517097c17a4516e"
+msgstr "Le isole sono la chiave."
+
+msgctxt "object.69.57.0.bottle.text"
+msgid "fnv:60951944a87f8a4e"
+msgstr "Le isole sono la chiave."
+
+msgctxt "object.24.45.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Gli orchi si uniscono volentieri a voi nella lotta contro gli elfi."
+
+msgctxt "object.42.25.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Gli orchi si uniscono volentieri a voi nella lotta contro gli elfi."
+
+msgctxt "object.49.35.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Gli orchi si uniscono volentieri a voi nella lotta contro gli elfi."
+
+msgctxt "event.1.message"
+msgid "fnv:e1633dee5a0ef736"
+msgstr "Gli elfi hanno inviato dei rinforzi e, stando alle vostre stime, ci vorranno quattro mesi prima che queste creature riescano a radunarsi attorno a Sharath. Dovete conquistare quest'ultima prima di quell'epoca."
+
+msgctxt "event.2.message"
+msgid "fnv:62028d2d4fb8c853"
+msgstr "Inviate un messaggio agli altri Signori, avvertendoli che sarebbe prudente allearsi per combattere Sharath. Attendete con ansia la risposta."
+
+msgctxt "event.3.message"
+msgid "fnv:04c29d7de9d7e0a9"
+msgstr "L'atteggiamento degli altri Signori è freddo: ognuno pensa di poter sconfiggere anche gli altri, come pure gli elfi. Mah, sembra che dobbiate contare solo sulle vostre forze."
+
+msgctxt "event.4.message"
+msgid "fnv:1278c416568ae05b"
+msgstr "Dei ricchi patroni d'oltremare vi inviano dell'oro a sostegno della vostra causa."

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ascension.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:10292829d2962df0"
+msgstr "Восхождение"
+
+msgctxt "map.description"
+msgid "fnv:b65952e96006316f"
+msgstr "Три Лорда, три региона. Регионы легко удержать, но сложно захватить. Хотели бы вы расширить свои границы и навечно избавиться от своих ненавистных врагов? "
+
+msgctxt "object.13.42.0.sign.text"
+msgid "fnv:0f88d82377e17d60"
+msgstr "Рыбная ловля запрещена."

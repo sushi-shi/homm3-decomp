@@ -1,0 +1,305 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the mandate of heaven.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:0476fbd277fe4198"
+msgstr "奉天承運"
+
+msgctxt "map.description"
+msgid "fnv:5a9bcf2d51a2d815"
+msgstr "魔王已經入侵了，只有你才能幫助式微的艾倫費斯特王朝尋回天道。"
+
+msgctxt "player.3.start.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "女皇"
+
+#. same: the release has the same text
+msgctxt "town.74.68.0.name"
+msgid "fnv:92eb4ede5760604b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.116.50.0.name"
+msgid "fnv:bb99f787ffce837b"
+msgstr ""
+
+msgctxt "town.124.105.0.name"
+msgid "fnv:0840d601608e78ea"
+msgstr "新索披蓋爾"
+
+msgctxt "town.112.94.0.name"
+msgid "fnv:bb8de05824f593fd"
+msgstr "艾倫費斯特"
+
+msgctxt "town.139.72.0.name"
+msgid "fnv:04e601aea907834c"
+msgstr "迷霧塔"
+
+#. same: the release has the same text
+msgctxt "town.37.44.0.name"
+msgid "fnv:eea8971114fd09a6"
+msgstr ""
+
+msgctxt "town.66.90.0.name"
+msgid "fnv:056751b67ae26af4"
+msgstr "德雷肯穆爾"
+
+msgctxt "object.49.94.0.event.message"
+msgid "fnv:4618c7d10400a708"
+msgstr "你走進一間感覺十分溫暖與溫馨的神殿，此時天空突然打開，神祇將光線照在你身上。歡迎來到本神殿。"
+
+#. same: the release has the same text
+msgctxt "town.82.43.0.name"
+msgid "fnv:04f23c13e8ffdcba"
+msgstr ""
+
+msgctxt "object.46.76.0.event.message"
+msgid "fnv:6fa3c35d90903dcf"
+msgstr "石碑 #6: erbthieaeuu_o'd"
+
+msgctxt "object.120.88.0.event.message"
+msgid "fnv:b209503190a45502"
+msgstr "石碑 #1: ltotecthothesaip"
+
+msgctxt "object.17.77.0.sign.text"
+msgid "fnv:72104c68d7a3e119"
+msgstr "歡迎光臨德雷根山德"
+
+msgctxt "object.141.63.0.event.message"
+msgid "fnv:2c8eb5e6a720b253"
+msgstr "石碑 #2: nhrrh_aherheatvdi"
+
+msgctxt "object.110.18.0.event.message"
+msgid "fnv:9c93f6245450df6f"
+msgstr "石碑 #11: d_re_e_Hpfotyhz_"
+
+msgctxt "object.19.90.0.event.message"
+msgid "fnv:14552b3b7d779fed"
+msgstr "石碑 #13: oon_htfdorstusl_"
+
+msgctxt "object.28.24.0.event.message"
+msgid "fnv:7eb63d52673f654d"
+msgstr "石碑 #10: nnaifnt_ieif_tu_"
+
+#. same: the release has the same text
+msgctxt "town.77.28.0.name"
+msgid "fnv:41adb408d64cee1a"
+msgstr ""
+
+msgctxt "town.7.16.0.name"
+msgid "fnv:009dfef6643345d2"
+msgstr "巢穴"
+
+msgctxt "object.7.33.0.sign.text"
+msgid "fnv:18fb30cca232e038"
+msgstr "東往史威特瓦特"
+
+msgctxt "object.17.36.0.event.message"
+msgid "fnv:f1e46330e7ab37b0"
+msgstr "石碑 #7: _ay,enis_nn_ans."
+
+msgctxt "object.62.66.0.sign.text"
+msgid "fnv:376724f09c558686"
+msgstr "洛克罕姆"
+
+msgctxt "object.81.52.0.sign.text"
+msgid "fnv:f65b688acb1ba913"
+msgstr "影子工會"
+
+msgctxt "object.115.110.0.sign.text"
+msgid "fnv:9dc253c7d7bca41d"
+msgstr "惡鬼前哨站"
+
+msgctxt "object.89.31.0.sign.text"
+msgid "fnv:bbbccd02db37581b"
+msgstr "戰神堡壘"
+
+msgctxt "object.127.34.0.sign.text"
+msgid "fnv:f393c85d13026eb9"
+msgstr "阿拉摩斯城的地下城"
+
+msgctxt "object.109.43.0.sign.text"
+msgid "fnv:ce5cc30a8259ccb1"
+msgstr "西爾佛罕姆要塞"
+
+msgctxt "object.91.116.0.sign.text"
+msgid "fnv:013d7b2933d06c52"
+msgstr "寇爾拉根的地產"
+
+msgctxt "object.99.107.0.sign.text"
+msgid "fnv:7aaf1b10b972b69d"
+msgstr "史耐格的鐵礦"
+
+msgctxt "object.105.108.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "巴亞神廟"
+
+msgctxt "object.115.118.0.sign.text"
+msgid "fnv:383baca050cf5809"
+msgstr "龍戰士的洞穴"
+
+msgctxt "object.31.87.0.sign.text"
+msgid "fnv:120d55ffb7fc2ff4"
+msgstr "瓦恩陵墓"
+
+msgctxt "object.34.108.0.sign.text"
+msgid "fnv:c7cde754c0e21437"
+msgstr "阿布杜爾的沙漠休息站"
+
+msgctxt "object.5.137.0.sign.text"
+msgid "fnv:e99e86e4f7978165"
+msgstr "巴亞大神廟"
+
+msgctxt "object.12.126.0.sign.text"
+msgid "fnv:c37eae0851b04be0"
+msgstr "歡迎來到隱士之島"
+
+msgctxt "object.51.68.0.sign.text"
+msgid "fnv:c1d110bc2c5e41be"
+msgstr "毒蛇之廟"
+
+msgctxt "object.32.55.0.sign.text"
+msgid "fnv:67d15336fb96a837"
+msgstr "克里格史派爾城的地下城"
+
+msgctxt "object.50.48.0.sign.text"
+msgid "fnv:1e1366f055264d08"
+msgstr "巴亞上神廟"
+
+msgctxt "object.8.67.0.sign.text"
+msgid "fnv:9a5ebd5a5ee000c9"
+msgstr "歡迎光臨艾登布魯克"
+
+msgctxt "object.22.67.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "巴亞神廟"
+
+msgctxt "object.45.22.0.sign.text"
+msgid "fnv:2b181d9aef729249"
+msgstr "阿嘉的實驗室"
+
+msgctxt "object.57.75.0.sign.text"
+msgid "fnv:b5c7ff2fa504d622"
+msgstr "瘋子艾斯利克的陵墓"
+
+msgctxt "object.68.81.0.sign.text"
+msgid "fnv:600439629c091758"
+msgstr "龍戰士堡"
+
+msgctxt "object.57.80.0.event.message"
+msgid "fnv:63d7f05245b5a54a"
+msgstr "石碑#4: t_haat_It_enIc"
+
+msgctxt "object.107.60.0.sign.text"
+msgid "fnv:3be93430d017d67f"
+msgstr "贊沙神廟"
+
+msgctxt "object.100.78.0.sign.text"
+msgid "fnv:b94b098fc8ec7108"
+msgstr "太陽神廟"
+
+msgctxt "object.111.73.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "巴亞神廟"
+
+msgctxt "object.92.84.0.sign.text"
+msgid "fnv:b6063aa08a73e26c"
+msgstr "鐵拳神廟"
+
+msgctxt "object.116.104.0.sign.text"
+msgid "fnv:ed1e3a8c2882dbf1"
+msgstr "廢棄的神廟"
+
+msgctxt "object.101.102.0.sign.text"
+msgid "fnv:fd4d687a664ae48e"
+msgstr "影子工會隱匿處"
+
+msgctxt "object.102.89.0.sign.text"
+msgid "fnv:8815cc6fcfa971ff"
+msgstr "火神廳堂"
+
+msgctxt "object.81.111.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "巴亞神廟"
+
+msgctxt "object.90.95.0.sign.text"
+msgid "fnv:215cb72e3ac81127"
+msgstr "史耐格的洞穴"
+
+msgctxt "object.16.67.0.event.message"
+msgid "fnv:762a8b4fe583d5f4"
+msgstr "石碑#8: lg_____gtS_cln;__"
+
+msgctxt "object.91.47.0.sign.text"
+msgid "fnv:015fcde9a6e0dcb8"
+msgstr "巨石柱"
+
+msgctxt "object.36.33.0.sign.text"
+msgid "fnv:bb1f39307ea25eb1"
+msgstr "龍騎士的巢穴"
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:4adcb5977d6bb6cd"
+msgstr "歡迎來到白帽鎮"
+
+#. same: the release has the same text
+msgctxt "town.138.32.0.name"
+msgid "fnv:aeb696be1d86cab4"
+msgstr ""
+
+msgctxt "object.66.94.0.sign.text"
+msgid "fnv:f4d9b65ed2cc7ed5"
+msgstr "達克穆爾城的地下城"
+
+msgctxt "object.96.87.0.sign.text"
+msgid "fnv:1c21cb94c1a5bc6b"
+msgstr "海萊克堡"
+
+msgctxt "object.37.70.0.sign.text"
+msgid "fnv:f3ef048c132359df"
+msgstr "狼巢"
+
+msgctxt "object.95.114.0.event.message"
+msgid "fnv:0bf97e0074c18c79"
+msgstr "石碑#3: _etecpe_ersoede"
+
+msgctxt "object.95.116.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "巴亞神廟"
+
+msgctxt "town.34.68.0.name"
+msgid "fnv:19cf2206501667b7"
+msgstr "柏萊克夏"
+
+msgctxt "object.5.21.0.hero.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "女皇"
+
+msgctxt "object.122.54.0.event.message"
+msgid "fnv:34d328479e901b86"
+msgstr "石碑#12: _t_staoi_on_oiz_"
+
+#. same: the release has the same text
+msgctxt "object.104.89.0.event.message"
+msgid "fnv:17b6632ffd804c2a"
+msgstr ""
+
+msgctxt "object.79.26.0.event.message"
+msgid "fnv:a8fdf4f6789ce4b3"
+msgstr "石碑#9: aoflo'h.hbtid_p_"
+
+msgctxt "object.137.79.0.sign.text"
+msgid "fnv:30b26bdc76cd1fc7"
+msgstr "西爾佛罕姆前哨"
+
+msgctxt "object.55.94.1.sign.text"
+msgid "fnv:ca88026e581b7968"
+msgstr "龍繁威瑟海德"
+
+msgctxt "event.1.message"
+msgid "fnv:d545a9a042238dad"
+msgstr "魔王已經入侵安洛斯，而羅蘭國王也已經失蹤了。年老的法勒格已經教導你必要的技能，他也賦予你擊敗魔王、並為式微的艾倫費斯特王朝尋回天道的神聖使命。"

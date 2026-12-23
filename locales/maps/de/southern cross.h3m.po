@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "Kreuz des Südens"
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "Einige sagen, daß diese Inselkette in den Südmeeren von unseren Urahnen als eine Art riesiger Kalender erschaffen wurde. Könnt Ihr diese Region unter Eure Kontrolle bringen?"
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "Der Lageplan dieser merkwürdigen Inselkette in den Südmeeren hat viele zu Spekulationen veranlaßt, daß sie von den Alten als gewaltiger Kalender oder als eine andere phantastische Vorrichtung erschaffen wurde."
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "Die Diskussionen der Astrologen über die wahren Ursprünge der Region sind in letzter Zeit so hitzig geworden, daß sie Euch überzeugt haben, gegen Eure Nachbarn Krieg zu führen. Die Nation, die übrigbleibt, wird mit Sicherheit Geschichte schreiben."

@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island king allied.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:d69fe04fb35cde48"
+msgstr "Král ostrova (S)"
+
+msgctxt "map.description"
+msgid "fnv:f04687a9fce9153e"
+msgstr "Král je mrtev. Zanechal po sobě sedm synů a každý z nich si dělá nárok na trůn. Jejich vzájemné soupeření přerostlo až do nenávistné války. Teď shromažďují svoje armády a chystají se na válku. Pokud se to v dohledné době nevyřeší, království se rozpadne."
+
+msgctxt "object.35.96.0.guard.proposal"
+msgid "fnv:82c51f30df7d3ac3"
+msgstr ""
+"Uvnitř tohoto zlatého dolu se skrývá nebezpečí.\n"
+"Hlídka si tě pochybovačně změřila pohledem a říká, že tě nechá projít, až když dosáhneš 11. úrovně."
+
+msgctxt "object.35.96.0.guard.progress"
+msgid "fnv:b4e258c11b4ead89"
+msgstr "Hlídka nepustí dál nikoho, kdo ještě nedosáhl 11. úrovně."
+
+msgctxt "event.1.message"
+msgid "fnv:e52b283d3b9b3b09"
+msgstr "Král náhle zemřel a neustanovil žádného dědice. Zanechal po sobě sedm synů, kteří jsou stejně staří, protože každý z nich má jinou matku z králova rozlehlého harému. Každý ze synů si dělá nárok na trůn a k ostatním cítí pouze nenávist. Jejich soupeření rychle přerostlo ve válku. Teď shromažďují své stoupence a chystají své armády na velkou válku. Pokud se to v dohledné době nevyřeší, království se rozpadne."

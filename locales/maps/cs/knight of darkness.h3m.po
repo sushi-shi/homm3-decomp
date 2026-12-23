@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: knight of darkness.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:601d6f72f339cc58"
+msgstr "Rytíř temnoty"
+
+msgctxt "map.description"
+msgid "fnv:15f8a12c84839d24"
+msgstr "V této zemi vládne strašlivý nekromant a tebe královna pověřila, abys jej zničil."
+
+msgctxt "event.1.message"
+msgid "fnv:883e2561139fbb94"
+msgstr "Tuto krajinu terorizuje strašlivý nekromant. Královna tě pověřila, abys ho zničil. Je však ohromně silný, takže si musíš vybudovat pořádnou armádu."

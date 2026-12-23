@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: monk's retreat.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:29e97a21a88a4493"
+msgstr "Retraite de Moines"
+
+msgctxt "map.description"
+msgid "fnv:28ba5da0c1b7ad60"
+msgstr "Les moines qui ont dominé cette région du monde pendant des années ont finalement été repoussés dans leur île sanctuaire. Vous êtes l'un des seigneurs récemment libérés par le départ des moines et vous pensez qu'il est de votre devoir de réunifier ces terres sous votre loi."
+
+msgctxt "object.31.78.0.sign.text"
+msgid "fnv:fe361913d07a2b20"
+msgstr "Vous entrez dans la vallée des trèfles"
+
+msgctxt "object.56.31.0.sign.text"
+msgid "fnv:6a3fe8c4c4fb794e"
+msgstr "Vous entrez dans la vallée des brumes"
+
+msgctxt "object.64.59.0.sign.text"
+msgid "fnv:942c5cb7caec388d"
+msgstr "Vous entrez dans la vallée d'argile"
+
+msgctxt "object.62.60.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Les moines vous regardent d'un air menaçant du haut des remparts."
+
+msgctxt "object.29.79.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Les moines vous regardent d'un air menaçant du haut des remparts."
+
+msgctxt "object.59.32.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Les moines vous regardent d'un air menaçant du haut des remparts."
+
+msgctxt "object.52.31.1.sign.text"
+msgid "fnv:3dc78c6aab080648"
+msgstr "Il est interdit de rester en vie plus d'une heure en ces lieux."
+
+msgctxt "object.38.79.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nous ne vous permettrons pas de déranger les morts !"
+
+msgctxt "object.71.62.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nous ne vous permettrons pas de déranger les morts !"
+
+msgctxt "object.50.33.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nous ne vous permettrons pas de déranger les morts !"
+
+msgctxt "object.74.61.1.sign.text"
+msgid "fnv:c4b19ab408a053e3"
+msgstr "Marchez en silence, les morts ne veulent pas être dérangés."
+
+msgctxt "object.40.77.1.sign.text"
+msgid "fnv:9e7456df263a3f9d"
+msgstr "Laissez les morts se reposer. Interdit aux personnes no autorisées."
+
+msgctxt "event.1.message"
+msgid "fnv:1f832fe9261119c1"
+msgstr "Comme vous commencez à conquérir la région, vous entendez des rumeurs qui sous-entendent que les moines qui ont dominé la région sont encore barricadés quelque part sur leur île sanctuaire. Si vous pouviez les trouver et mettre la main sur les objets magiques et les richesses qu'ils ont accumulées au cours des ans, Vous disposeriez d'un atout majeur dans votre combat contre les autres seigneurs."
+
+msgctxt "event.2.message"
+msgid "fnv:6d0d89aee301f939"
+msgstr "Des éclaireurs vous informent que les moines gardent des sépultures souterraines. Ceci expliquerait pourquoi ils se sont retranchés dans ces régions. Soudain, vos yeux s'illuminent à la pensée des trésors fabuleux qui pourraient y être enfouis."
+
+msgctxt "event.3.message"
+msgid "fnv:e4f6d2775303e468"
+msgstr "Un marchand ambulant vous annonce que la vallée des trèfles regorgerait de richesses, mais que la présence des moines qui la défendent l'empêche de s'y rendre lui-même pour vérifier cette rumeur."
+
+msgctxt "event.4.message"
+msgid "fnv:de87b25599b8886f"
+msgstr "Un aventurier de passage laisse entendre que la vallée des brumes cacherait nombre de richesses et d'objets magiques au coeur de ses nuages denses. Malheureusement, les moines qui la garde risquent de s'opposer à toute visite indésirable."
+
+msgctxt "event.5.message"
+msgid "fnv:a81ef84e230d3625"
+msgstr "Vous trouvez un vieux livre parlant d'une île où se trouverait la vallée d'argile. Il décrit également les richesses, tant naturelles que matérielles, qui sont censées y foisonner. Malheureusement, comme les autres vallées, les moines y montent une garde vigilante."

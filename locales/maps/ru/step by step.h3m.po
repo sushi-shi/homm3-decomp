@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: step by step.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:36494e700fe1e5c6"
+msgstr "Шаг за шагом"
+
+msgctxt "map.description"
+msgid "fnv:55b626d5efc1d0cb"
+msgstr "Суровая зима отделила то, что когда-то было вашим королевством. Теперь зима кончилась, пришло время возвращать своё королевство назад, шаг за шагом.  "

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: marshland menace.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:ea8f04eef52891a8"
+msgstr "沼澤威脅"
+
+msgctxt "map.description"
+msgid "fnv:b7282333efc48cac"
+msgstr "你的祖先們把一個巨大的威脅封印在北方的沼澤地，但你的一些貪心的戰神鄰居們想要摧毀邊境守衛，進入沼澤區尋找當地傳說中的寶藏。"
+
+msgctxt "event.1.message"
+msgid "fnv:1594142818e01f0f"
+msgstr "昨夜你的三位戰神同夥們解開了讓守衛隊長的帳篷隱形的法術，一場突如其來的魔法風暴肆虐了一整晚以及幾乎整個早上。當風暴停息後，你接到報告說你的許多礦坑已經被怪物所攻佔，整個國家陷入了一片混亂。你一面詛咒著你的戰神同伴，一面和你的私人衛隊出去收復失土。一旦解決了這些麻煩，你會親手收拾掉每一個和這場動亂有關的白癡戰神。希望，只是希望，被你的祖先封印在北方沼澤地的強大邪惡勢力還沒有被釋放出來。"

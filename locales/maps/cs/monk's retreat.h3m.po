@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: monk's retreat.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:29e97a21a88a4493"
+msgstr "Utočiště mnichů "
+
+msgctxt "map.description"
+msgid "fnv:28ba5da0c1b7ad60"
+msgstr "Mniši, kteří po dlouhé roky vládli v tomto světě, byli konečně vyhnáni zpět na ostrov, do své staré vlasti. Jeden z lordů, který po vyhnání mnichů získal svobodu, má pocit, že je jeho povinností připojit tyto země k svému panství."
+
+msgctxt "object.31.78.0.sign.text"
+msgid "fnv:fe361913d07a2b20"
+msgstr "Vstupujete do - Údolí čtyřlístků."
+
+msgctxt "object.56.31.0.sign.text"
+msgid "fnv:6a3fe8c4c4fb794e"
+msgstr "Vstupujete do - Údolí mlh."
+
+msgctxt "object.64.59.0.sign.text"
+msgid "fnv:942c5cb7caec388d"
+msgstr "Vstupujete do - Údolí jílu."
+
+msgctxt "object.62.60.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Z cimbuří posádky na tebe nenávistně shlížejí mniši."
+
+msgctxt "object.29.79.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Z cimbuří posádky na tebe nenávistně shlížejí mniši."
+
+msgctxt "object.59.32.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "Z cimbuří posádky na tebe nenávistně shlížejí mniši."
+
+msgctxt "object.52.31.1.sign.text"
+msgid "fnv:3dc78c6aab080648"
+msgstr "Varování: \"Živým není povoleno se zdržovat v těchto místech déle než hodinu.\""
+
+msgctxt "object.38.79.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nedovolíme ti rušit naše mrtvé!"
+
+msgctxt "object.71.62.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nedovolíme ti rušit naše mrtvé!"
+
+msgctxt "object.50.33.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "Nedovolíme ti rušit naše mrtvé!"
+
+msgctxt "object.74.61.1.sign.text"
+msgid "fnv:c4b19ab408a053e3"
+msgstr "Postupujte tiše. Mrtví nechtějí být rušeni."
+
+msgctxt "object.40.77.1.sign.text"
+msgid "fnv:9e7456df263a3f9d"
+msgstr "Nechte mrtvé na pokoji. Neoprávněný vstup je zakázaný."
+
+msgctxt "event.1.message"
+msgid "fnv:1f832fe9261119c1"
+msgstr "Když jsi vyrazil podrobit si krajinu, zaslechl jsi, že mniši, kteří tu vládli, jsou zabarikádovaní někde na svých domovských ostrovech. Pokud bys dokázal dobýt tyto země a vydrancovat všechno zlato a artefakty, které mniši po dlouhé roky shromažďovali, byl bys schopen vyhlásit válku i okolním vládcům."
+
+msgctxt "event.2.message"
+msgid "fnv:6d0d89aee301f939"
+msgstr "Zvědové ti ohlásili, že mniši na svých ostrovech hlídají podzemní katakomby, kde se nacházejí hrobky jejich předků. To by vysvětlovalo, proč se uchýlili zrovna do těchto oblastí. V očích se ti zableskne, když si představíš, jaké poklady a artefakty mohou být ukryté v podzemí."
+
+msgctxt "event.3.message"
+msgid "fnv:e4f6d2775303e468"
+msgstr "Od projíždějící karavany obchodníků jsi zaslechl, že na jednom z ostrovů se nachází údolí plné polí čtyřlístků. Bohužel se tam nemohli dostat, protože kolem měli mniši hlídky."
+
+msgctxt "event.4.message"
+msgid "fnv:de87b25599b8886f"
+msgstr "Nějaký dobrodruh ti včera vyprávěl, že na jednom z ostrovů se nachází údolí mlh. Všechno bohatství a artefakty se ukrývá v husté mlze. Bohužel mniši údolí hlídají a dostat se do něho je problém."
+
+msgctxt "event.5.message"
+msgid "fnv:a81ef84e230d3625"
+msgstr "V knihovně si objevil knihu o ostrově, kde se nachází \"Údolí jílu\". Kniha vypravuje o bohaté flóře a fauně na tomto ostrově a také o bohatství, které se tam nachází. Ale i toto údolí je stejně jako ostatní hlídané mnichy."

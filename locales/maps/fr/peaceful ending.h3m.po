@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: peaceful ending.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:3993aa79f4890d6b"
+msgstr "Pour la paix"
+
+msgctxt "map.description"
+msgid "fnv:e69c4ee79b136da5"
+msgstr "Pour autant que l'on sache, le commerce a toujours été le moteur de la paix. Tout allait bien jusqu'à ce qu'une des nations mette fin à ses accords commerciaux, sans raison apparente. Chacun ayant besoin de ressources, une guerre qui dure encore aujourd'hui éclata. Il faut rétablir la paix."
+
+msgctxt "event.1.message"
+msgid "fnv:54a34474ee809f26"
+msgstr ""
+"Des années de sanglantes rivalités ont finalement pris fin. Autrefois, conquérir était la première idée appliquée lorsque quelqu'un voulait quelque chose. Il n'apparaissait à personne que le commerce était une alternative au combat.\n"
+"Ce matin, vos espions vous ont informé que toutes les autres nations constituaient des réserves en prévision d'une longue guerre. Autant pour la paix!"
+
+msgctxt "event.2.message"
+msgid "fnv:1044dd082aec76b6"
+msgstr "Le commerce se passait si bien ! Vous ne comprenez toujours pas pourquoi ils doivent avoir systématiquement recours à la guerre. Après une courte réflexion, vous parvenez à cette conclusion : s'ils ont accepté la paix une fois auparavant, peut-être l'accepteront-ils encore. Après avoir rédigé un message destiné à chaque seigneur, vous appelez vos messagers."
+
+msgctxt "event.3.message"
+msgid "fnv:db8bea6b803534da"
+msgstr "Lord Galan fut le premier à répondre : \"Lord Vitius, j'espère que ce message vous trouvera en bonne santé. Je n'ai aucun grief personnel avec vous. Cependant, j'ai un réel besoin des ressources qui sont sur vos terres. Le commerce commençait à me revenir bien trop cher. Sans rancune, Lord Galan. \" Si un message pouvait vous exaspérer, c'était bien celui-là. Si Lord Galan veut la guerre, c'est ce qu'il va avoir."
+
+msgctxt "event.4.message"
+msgid "fnv:b24c59f809c16e09"
+msgstr "Les messages mettent de plus en plus de temps à arriver. Malheureusement, vous ne pouvez rien faire pour accélérer le rythme. Les autres seigneurs doivent prendre le temps de répondre. Sinon, vous-même n'aurez aucune foi en l'éventuelle paix qui en résultera."
+
+msgctxt "event.5.message"
+msgid "fnv:f8dc94ea85075bad"
+msgstr "La seconde réponse vint de Lord Dusan. Pendant que vous la lisez, vous sentez la moutarde vous monter au nez. Personne ne vous parle sur ce ton ! Après avoir brûlé la lettre, vous ordonnez à vos soldats de se tenir prêts. Ces messages ne semblent pas produire les effets que vous espériez."
+
+msgctxt "event.6.message"
+msgid "fnv:3594be4a70526ee1"
+msgstr "Ce là fait deux fois que l'on vous insulte ! Lord Haloruk ne s'en tirera pas à si bon compte !"
+
+msgctxt "event.7.message"
+msgid "fnv:9e27eb79503b1329"
+msgstr "C'est scandaleux ! D'abord deux insultes, et maintenant ça ! La tête de votre messager a été retrouvée dans un panier sur un cheval abandonné. Pire encore ! C'était le frère de votre femme. Vous n'êtes pas particulièrement attristé par sa mort, mais votre femme risque d'en être perturbée. Il vaudrait mieux que vous lui laissiez un message pour l'en informer, puis que vous quittiez le château pour quelques jours. Peut-être, rien n'est moins sûr, que si vous rapportiez la tête de Lord Gloril à votre femme, elle pourrait vous pardonner... en partie."
+
+msgctxt "event.8.message"
+msgid "fnv:151d7b5d6f924da0"
+msgstr ""
+"Le dernier à répondre fut Lord Ellian. Au moins votre messager avait-il encore sa tête. Votre femme aurait probablement monté sa propre armée pour vous chasser si elle avait découvert que vous aviez également utilisé son second frère !\n"
+"\n"
+"Vous commencez la lecture du parchemin : \"Vitius,\" ça commence mal, il n'a même pas utilisé votre titre. \"Je réponds personnellement à votre message, je serais donc succinct. NON, il ne peut y avoir de paix. Abandonnez-moi vos terres et vos ressources ou vous les payerez de votre vie.\"\n"
+"\n"
+"Avec cette dernière lettre en main, vous lancez une humble supplication au dieu de la guerre, puis mobilisez toutes les troupes disponibles. Jusqu'ici vous avez été gentils avec tout le monde dans l'espoir de revenir à la paix. Désormais, vous réalisez l'impossibilité de la chose. Après un dernier regard à votre château, vous prenez la tête de votre armée avec en tête le meurtre et le carnage."

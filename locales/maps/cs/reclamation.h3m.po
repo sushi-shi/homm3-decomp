@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: reclamation.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:34b201c70cae599e"
+msgstr "Návrat"
+
+msgctxt "map.description"
+msgid "fnv:d42ce531252199ed"
+msgstr "Před dávnými věky byly tři národy poraženy cizími nájezdníky a vyhnány ze svých dědičných zemí. Vítězové si jejich zemi rozdělili na několik menších království. Teď se původní obyvatelé vracejí, aby dobyli zpět svoji vlast. Ty však odmítáš jim vydat něco, co je ve tvém vlastnictví."
+
+#. same: the release has the same text
+msgctxt "town.16.38.0.name"
+msgid "fnv:a5263a848037063e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.10.57.0.name"
+msgid "fnv:4979a7cfcbb374b1"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.49.62.0.name"
+msgid "fnv:be8ece61fa3ccc41"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.136.47.0.name"
+msgid "fnv:9ec0d7011aeccb50"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.116.104.0.name"
+msgid "fnv:a7377b68a2079100"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.95.63.0.name"
+msgid "fnv:de23705ad1f1671f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.49.20.0.name"
+msgid "fnv:25027180a7f1ee66"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.128.38.0.name"
+msgid "fnv:752002714ec04e2c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.105.136.0.name"
+msgid "fnv:685836fe7e70755c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.23.18.0.name"
+msgid "fnv:fe720b70fbf31694"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.140.6.0.name"
+msgid "fnv:45f50be8362d8909"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.42.84.0.name"
+msgid "fnv:28e94ef6fac0f4a3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.62.46.0.name"
+msgid "fnv:795c3760cf86c590"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.91.79.0.name"
+msgid "fnv:460742d2a720f283"
+msgstr ""
+
+msgctxt "object.84.29.0.sign.text"
+msgid "fnv:5e1918cc92069806"
+msgstr "Vítejte v Kanadě, eh!"
+
+#. same: the release has the same text
+msgctxt "town.120.73.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr ""
+
+msgctxt "object.23.77.0.sign.text"
+msgid "fnv:55c5f53297ae6f99"
+msgstr "Opouštíte Kalifornii. Prosím, chovejte se i nadále slušně."
+
+#. same: the release has the same text
+msgctxt "town.46.48.0.name"
+msgid "fnv:3642fc9d1abb8860"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.89.17.0.name"
+msgid "fnv:06aef3d3edaa116d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.68.133.0.name"
+msgid "fnv:d71f066efc4e5eba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.41.101.0.name"
+msgid "fnv:23a91e500ede283a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.55.98.0.name"
+msgid "fnv:ff9a0afefa88fbbb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.14.78.0.name"
+msgid "fnv:27d831e0cbb420d4"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b908a6cfc0ae14a0"
+msgstr ""
+"Před dávnými věky byly tři národy poraženy cizími nájezdníky a vyhnány ze svých dědičných zemí. V nouzi se usadili na ostrovech na jihu nebo v zamrzlých severských pustinách. Vítězové si jejich zemi rozdělili na několik menších království, které vede rada čtyř panovníků.\n"
+"\n"
+"Nedávné sopečné erupce zničily ostrovy osadníků. Ti se teď vracejí a činí si nárok na své mateřské země. Chtějí si vzít zpět, co bylo ukradeno jejich předkům. Stávající obyvatelé o tom však nechtějí ani slyšet. Jak říkají, oni prý žádnou zemi neukradli - všechno se stalo před tisíci roky. Žádná strana nemíní ustoupit té druhé a celá situace vyústila do války."

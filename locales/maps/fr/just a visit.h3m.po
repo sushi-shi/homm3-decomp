@@ -1,0 +1,137 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: just a visit.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:b5548d6765e9e75f"
+msgstr "Visite de Courtoisie"
+
+msgctxt "map.description"
+msgid "fnv:20eba278f619de24"
+msgstr "L'Empereur, qui vivait en reclus, a annoncé qu'il rendrait visite à l'un de ses quatre vassaux. Sachant que l'Empereur veut se choisir un successeur, les quatre seigneurs se déclarent immédiatement la guerre pour démontrer leur puissance et prouver leur capacité à diriger tout l'empire."
+
+#. same: the release has the same text
+msgctxt "town.6.9.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.21.35.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.16.59.0.monster.message"
+msgid "fnv:fcac5ebf4041fb7c"
+msgstr "Sire Ranaine nous a placés ici pour chasser les intrus dans ton genre. Prépare-toi à mourir, vermine. Nul ne peut conquérir cette terre !"
+
+msgctxt "object.11.22.0.monster.message"
+msgid "fnv:fcac5ebf4041fb7c"
+msgstr "Sire Ranaine nous a placés ici pour chasser les intrus dans ton genre. Prépare-toi à mourir, vermine. Nul ne peut conquérir cette terre !"
+
+#. same: the release has the same text
+msgctxt "town.8.67.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.31.33.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent : \"Sire Moncien vous salue. Il vous souhaite de mourir vite, mais vous ne sauriez mourir honorablement, car une vermine comme vous ne sait pas ce qu'est l'honneur. Préparez-vous à mourir ! \""
+
+msgctxt "object.43.21.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent : \"Sire Ranaine apprécierait que vous vous rendiez dès maintenant. Non ? Alors, vous avez sûrement un dernier désir ? Nous souhaitons que les dieux vous soient plus favorables dans l'autre monde que dans celui-ci. \""
+
+msgctxt "object.17.17.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent  : \"Sire Lenwin souhaite que vous mouriez rapidement afin d'être couronné Empereur. Soyez aimable de vite trépasser, que nous puissions rentrer chez nous servir le nouvel Empereur \"."
+
+msgctxt "object.67.21.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent : \"Sire Ranaine apprécierait que vous vous rendiez dès maintenant. Non ? Alors, vous avez sûrement un dernier désir ? Nous souhaitons que les dieux vous soient plus favorables dans l'autre monde que dans celui-ci. \""
+
+msgctxt "object.50.36.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent : \"Sire Moncien vous salue. Il vous souhaite de mourir vite, mais vous ne sauriez mourir honorablement, car une vermine comme vous ne sait pas ce qu'est l'honneur. Préparez-vous à mourir ! \""
+
+msgctxt "object.63.16.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent  : \"Sire Lenwin souhaite que vous mouriez rapidement afin d'être couronné Empereur. Soyez aimable de vite trépasser, que nous puissions rentrer chez nous servir le nouvel Empereur \"."
+
+msgctxt "object.34.71.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent : \"Sire Ranaine apprécierait que vous vous rendiez dès maintenant. Non ? Alors, vous avez sûrement un dernier désir ? Nous souhaitons que les dieux vous soient plus favorables dans l'autre monde que dans celui-ci. \""
+
+msgctxt "object.37.55.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent  : \"Sire Lenwin souhaite que vous mouriez rapidement afin d'être couronné Empereur. Soyez aimable de vite trépasser, que nous puissions rentrer chez nous servir le nouvel Empereur \"."
+
+msgctxt "object.66.52.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Des hommes sortent de nulle part, prêts au combat. Ils disent : \"Sire Moncien vous salue. Il vous souhaite de mourir vite, mais vous ne sauriez mourir honorablement, car une vermine comme vous ne sait pas ce qu'est l'honneur. Préparez-vous à mourir ! \""
+
+msgctxt "event.1.message"
+msgid "fnv:c6fc9d07228ce808"
+msgstr "Il y a peu, l'Empereur a annoncé qu'il allait rendre visite à l'un de ses quatre vassaux. L'excitation a immédiatement gagné les quatre seigneurs, car cette visite était le signe que l'Empereur, qui vivait en reclus, sans héritier, allait se choisir un successeur. Soucieux de prouver leur capacité à diriger et leur puissance, ils se sont immédiatement déclaré la guerre les uns aux autres. Vous devez vaincre les autres seigneurs pour inciter l'Empereur à vous rendre visite. "
+
+msgctxt "event.2.message"
+msgid "fnv:283d6fb65349e6f8"
+msgstr "Vous arborez la bannière bleue alors que vous partez conquérir les terres de vos ennemis et vous assurer le trône. Vous êtes sans aucun doute le meilleur des quatre : vous vivez sous les latitudes les moins clémentes, et votre terre est même plus florissante que celle des autres, pourtant plus fertile. Au fond de vous, vous êtes certain que vous vaincrez sans effort les autres seigneurs."
+
+msgctxt "event.3.message"
+msgid "fnv:f6c2d3bd6dcf7f43"
+msgstr "Vous dirigez le domaine le plus important de la région. Avec toutes ces ressources à votre disposition, vous êtes sûr de mettre rapidement sur pied une armée puissante, et de battre les autres, plus faibles, afin de montrer à l'Empereur votre valeur."
+
+msgctxt "event.4.message"
+msgid "fnv:f8ac7113eb8e33ea"
+msgstr "Ici, la terre est aride et a endurci votre armée, composée de vaillants guerriers. Avec l'avantage d'un terrain plus difficile, vous allez facilement bousculer les armées des sols plus cléments, prendre leurs châteaux et peut-être en envoyer un ou deux à la maison pour passer des vacances avec la famille."
+
+msgctxt "event.5.message"
+msgid "fnv:6c16a1dd134d682b"
+msgstr "Des rapports du front vous parviennent. Sire Moncien arbore la Bannière Orange, montrant par là qu'il n'est pas assez fort pour être Empereur. La Bannière Pourpre, arborée par Sire Lenwin, est une couleur bien arrogante pour qui ne régnera pas. Sire Ranaine a choisi la couleur rouge, peut-être à cause de son goût pour le sang. Voici un homme respectable ! Mais leur tactique à tous les trois est apathique, et on dirait qu'ils ne savent où diriger leurs troupes. Il devrait être facile de les piéger et de prendre leurs châteaux."
+
+msgctxt "event.6.message"
+msgid "fnv:3ecc68915de30fd0"
+msgstr "Des rapports du front vous parviennent. Sire Ellant arbore la Bannière Bleue, sûrement en l'honneur de cet iceberg qu'il a appelé sa terre depuis trop longtemps. La Bannière Pourpre, utilisée par Sire Lenwin, est une couleur bien arrogante pour qui ne régnera pas. Sire Ranaine a choisi la couleur rouge, peut-être à cause de son goût pour le sang. Voici un homme respectable ! Mais leur tactique à tous les trois est apathique, et on dirait qu'ils ne savent où diriger leurs troupes. Il devrait être facile de les piéger et de prendre leurs châteaux."
+
+msgctxt "event.7.message"
+msgid "fnv:71bce00250bd9a0b"
+msgstr "Des rapports du front vous parviennent. Sire Ellant arbore la Bannière Bleue, sûrement en l'honneur de cet iceberg qu'il a appelé sa terre depuis trop longtemps. Sire Moncien porte une Bannière Orange, prouvant ainsi qu'il n'est pas assez fort pour être Empereur. Est-ce qu'il a choisi le Orange faute d'avoir trouvé du Jaune ? Sire Ranaine a choisi la couleur rouge, peut-être à cause de son goût pour le sang. Voici un homme respectable ! Mais leur tactique à tous les trois est apathique, et on dirait qu'ils ne savent où diriger leurs troupes. Il devrait être facile de les piéger et de prendre leurs châteaux."
+
+msgctxt "event.8.message"
+msgid "fnv:9330ab94384ce963"
+msgstr "Un espion de Sire Lenwin a été pris dans votre château. Vous le faites immédiatement torturer, mais le bourreau est trop zélé et l'homme meurt avant d'avoir révélé quoi que ce soit d'utile. Soucieux d'utiliser tout de même cet espion, vous envoyez son corps mutilé à Sire Lenwin. Votre messager vous raconte plus tard qu'en le voyant Sire Lenwin a reculé, horrifié, alors que sa femme criait \" Mon frère ! \". Vous êtes satisfait : Sire Lenwin doit avoir compris, à présent, que vous n'abandonnerez pas vos chances de monter sur le trône."
+
+msgctxt "event.9.message"
+msgid "fnv:512e6cec883b861a"
+msgstr "Un espion de Sire Lenwin a été pris dans votre château. Vous le faites immédiatement torturer, mais le bourreau est trop zélé et l'homme meurt avant d'avoir révélé quoi que ce soit d'utile. Soucieux d'utiliser tout de même cet espion, vous envoyez son corps mutilé à Sire Lenwin. Votre messager vous raconte plus tard qu'en le voyant Sire Lenwin est tombé à genoux en criant \" Mon frère ! \". Vous êtes satisfait : Sire Lenwin doit avoir compris, à présent, que vous n'abandonnerez pas vos chances de monter sur le trône."
+
+msgctxt "event.10.message"
+msgid "fnv:c0178b7ee4c78eb4"
+msgstr "En deux jours, vous avez perdu vos deux frères et le frère de votre femme. Sire Ranaine and Sire Moncien ont tous deux été capturés par Sire Ellant, torturés, exécutés et leurs corps vous ont été envoyés. Vous prenez la résolution de les venger en anéantissant vos ennemis et en sacrifiant leurs restes aux dieux de la guerre. Vous priez humblement pour que le sort vous soit favorable, et les dieux se penchent vers vous, car vous recevez un cadeau."
+
+msgctxt "event.11.message"
+msgid "fnv:5bad2989e30bd495"
+msgstr "Un grand paquet vous est envoyé par votre mère. Méfiant, vous ouvrez ce paquet de loin, au milieu d'un espace découvert. Dès son contact avec l'air, le paquet explose. Ce colis magique était destiné à vous détruire ! Piège dérisoire, car votre mère est morte depuis quelques années déjà. Cet incident vous rappelle que vous devez fleurir sa tombe."
+
+msgctxt "event.12.message"
+msgid "fnv:01d775937cb5918a"
+msgstr "Pour venger vos morts, vous envoyez un colis piégé à chacun de vos ennemis. Avec un peu de chance, leur mort mettra fin à cette guerre. Finalement, vous n'avez pas tellement envie d'être sacré Empereur trop vite. Satisfait en pensant que votre vengeance sera bientôt accomplie, vous vous rendez sur les tombes de vos frères et priez pour que les morts de vos ennemis ne soient pas trop terribles."
+
+msgctxt "event.13.message"
+msgid "fnv:b63b785f0d9d5ae9"
+msgstr "Un paquet est arrivé aujourd'hui, envoyé par votre mère. Cela veut dire une seule chose : Hum ! Des biscuits... Et peut-être des chaussettes de laine pour aller conquérir cette maudite terre du nord, toujours couverte de neige et de glace. Dans sa hâte à ouvrir le colis, un de vos serviteurs se précipite en avant et le paquet tombe par la fenêtre. Au contact de l'air, le paquet s'ouvre et explose. Ou votre Môman est très en colère que vous ayez oublié la Fête des Mères cette année, ou Sire Lenwin vous en veut d'avoir tué un membre de sa famille..."
+
+msgctxt "event.14.message"
+msgid "fnv:693392b2fe072651"
+msgstr "L'Empereur sera bientôt là, et vous remettez le château en état. Après tout, il vient annoncer la date de votre couronnement ! Il vous faut du vin, de la nourriture, d'accortes servantes et une décoration appropriée. Vos serviteurs préparent la fête, organisent le repas et toutes les festivités. Vous avez même fait venir un tailleur de loin pour réaliser le costume que vous porterez pour l'arrivée de l'Empereur. Tout doit être parfait et vous dépensez de grosses sommes d'argent."
+
+msgctxt "event.15.message"
+msgid "fnv:693392b2fe072651"
+msgstr "L'Empereur sera bientôt là, et vous remettez le château en état. Après tout, il vient annoncer la date de votre couronnement ! Il vous faut du vin, de la nourriture, d'accortes servantes et une décoration appropriée. Vos serviteurs préparent la fête, organisent le repas et toutes les festivités. Vous avez même fait venir un tailleur de loin pour réaliser le costume que vous porterez pour l'arrivée de l'Empereur. Tout doit être parfait et vous dépensez de grosses sommes d'argent."
+
+msgctxt "event.16.message"
+msgid "fnv:693392b2fe072651"
+msgstr "L'Empereur sera bientôt là, et vous remettez le château en état. Après tout, il vient annoncer la date de votre couronnement ! Il vous faut du vin, de la nourriture, d'accortes servantes et une décoration appropriée. Vos serviteurs préparent la fête, organisent le repas et toutes les festivités. Vous avez même fait venir un tailleur de loin pour réaliser le costume que vous porterez pour l'arrivée de l'Empereur. Tout doit être parfait et vous dépensez de grosses sommes d'argent."

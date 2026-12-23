@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: all for one.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:488c42a2ff8d06f3"
+msgstr "Un Pour Tous"
+
+msgctxt "map.description"
+msgid "fnv:70d32764dc2cee29"
+msgstr "Il était une fois les trois meilleurs amis du monde. A la mort du Roi qu'ils servaient, le royaume est divisé entre eux. Mais pour gouverner un Royaume, un seul Roi suffit, et ce sera le plus fort."
+
+msgctxt "object.17.41.0.bottle.text"
+msgid "fnv:821f2a9bc679a649"
+msgstr "Trouvez le Graal, c'est votre seul espoir!"
+
+msgctxt "object.20.30.0.event.message"
+msgid "fnv:f361abe13c87e588"
+msgstr "Un Vieillard s'approche et vous murmure: \"Verdish la sorcière détient peut-être les Bottes du Tigre, mais elle est enfermée en prison.\""
+
+msgctxt "object.12.15.1.monster.message"
+msgid "fnv:491c47b7d0e13093"
+msgstr "Mon trésor, héhéhé..."
+
+msgctxt "object.34.57.1.monster.message"
+msgid "fnv:d0bf719130d73379"
+msgstr "C'est à celui qui le trouve, héhéhé..."
+
+msgctxt "object.50.53.1.box.message"
+msgid "fnv:5f0e286923cbdd1b"
+msgstr "Oh #%$&!"
+
+msgctxt "event.1.message"
+msgid "fnv:7c79ac5e62e2fd73"
+msgstr "Vous aviez deux amis. Depuis l'enfance, vous étiez inséparables et unis comme les doigts d'un seule main. Entrés au service du Roi, vous partagiez ensemble les plaisirs et les joies, festoyant longtemps dans la nuit après vous être acquittés de vos tâches respectives."
+
+msgctxt "event.2.message"
+msgid "fnv:bb0b2bcfdbfca7e9"
+msgstr "Puis le Roi est mort et les choses ont changé. Chacun d'entre vous a hérité d'une part du Royaume, et votre amitié n'a pas survécu au décès du roi. Chacun de vous avait son idée sur la meilleure manière de gouverner."
+
+msgctxt "event.3.message"
+msgid "fnv:be2b4b5639f1be71"
+msgstr "Depuis hier, les ponts sont coupés entre vous trois. La guerre des mots s'achève et chacun se prépare secrètement. Ce sont les armes qui vont parler maintenant, et s'il n'en reste qu'un, ce sera vous."

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: chasing a dream.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:06c8c961617c50c2"
+msgstr "A la Poursuite d'un Rêve"
+
+msgctxt "map.description"
+msgid "fnv:25d6c0ff9c7660e9"
+msgstr "Avec deux autres jeunes héros prometteurs, vous recevez l'opportunité de gagner un domaine et un titre de Seigneur des Marches dans un concours lancé par un grand seigneur. Pour gagner le titre, vous devrez vaincre vos deux adversaires. "
+
+msgctxt "event.1.message"
+msgid "fnv:16aff4d2b7e6c1da"
+msgstr "Vous rêvez de devenir un seigneur depuis votre plus tendre enfance. Voici enfin une chance de gagner le titre de Seigneur des Marches. Pour ce faire, il vous faudra vaincre deux autres jeunes héros prometteurs qui veulent eux aussi le titre. "

@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogs.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:d2d6beffa408f75d"
+msgstr "Schlacht in den Sümpfen"
+
+msgctxt "map.description"
+msgid "fnv:7cd079eee715ec64"
+msgstr "Ein klassischer Fall von Gras, das auf der anderen Seite grüner ist. Ihr müßt zuerst Eure lästigen Nachbarn loswerden und durch den Sumpf waten, um die Reichtümer zu erreichen, die dort auf Euch warten."
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "Schon allein bei dem Anblick dieses Ortes erkennt Ihr, daß Ihr hier wahrscheinlich das erste lebende Wesen seit Jahrhunderten seid. Ihr erzittert bei dem kalten Schauer, der über Euren Rücken läuft."
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "Ihr habt stets ein friedliches Leben geführt. Bescheiden habt Ihr Euch eine kleine Küstenregion mit Eurem Nachbarn geteilt. Interessant an dieser Region war nur, daß es an eine tiefe, trübselige Sumpflandschaft angrenzte."
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "Eines Tages tauchte zu jedermanns Überraschung ein Reisender aus den Sümpfen auf. Er erzählte nicht nur von unermeßlichen Reichtümern in den Sümpfen, sondern auch von einem noch unglaublicherem Land auf der anderen Seite! Neugierig habt Ihr Späher losgeschickt, aber sie sind nie zurückgekehrt."
+
+msgctxt "event.4.message"
+msgid "fnv:5fe2803324e8a1b8"
+msgstr "Zuerst habt Ihr gedacht, die Späher seien verloren, aber dann kommt Euch ein Gedanke. Vielleicht ist das Land auf der anderen Seite der Sümpfe SO phantastisch, daß die Späher es nicht mehr verlassen wollten? Ihr erzählt Eurem Nachbarn davon. Der aber will das ferne Land für sich beanspruchen!"
+
+msgctxt "event.5.message"
+msgid "fnv:2c879bf28bedb4a2"
+msgstr "Plötzlich ist die friedliche Koexistenz mit Eurem Nachbarn zu Ende. Erteilt Ihm eine Lektion in Bescheidenheit und beansprucht dann die Schätze jenseits der Sümpfe für Euch selbst!"

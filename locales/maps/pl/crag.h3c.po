@@ -1,0 +1,467 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crag.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6cd5b26462e69134"
+msgstr "Tnij i rąb"
+
+msgctxt "campaign.description"
+msgid "fnv:52bacfa0c1273ff0"
+msgstr "Świeżo przybyły do Erathii w poszukiwaniu przygód, Crag Hack spotyka młodego czarownika imieniem Sandro, który wynajmuje go, by odszukał cztery elementy Zbroi Przeklętego. Po ich zdobyciu, Sandro będzie mógł zniszczyć ten złowrogi artefakt. W zamian za pomoc, Crag otrzyma wysoką nagrodę."
+
+msgctxt "scenario.1.region"
+msgid "fnv:8e213c631cbb6b38"
+msgstr "Ta stosunkowo górzysta część Avauntnell od wieków była domem dla wielu plemion barbarzyńców (zapewne dlatego, że leży w pobliżu Krewlod). Podejmowane przez Erathiańczyków próby osiedlania się w tej okolicy zazwyczaj spełzały na niczym, głównie ze względu na niegościnne ukształtowanie terenu oraz najazdy rdzennych mieszkańców krainy. Jednak można tu znaleźć jedno lub dwa miasta... "
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:3324b3892bc9aead"
+msgstr "Widząc, jak gołymi rękoma wyrzucam z gospody bandę goblinów, czarownik imieniem Sandro zaprosił mnie do swojego stolika. Obiecał godziwą nagrodę za odnalezienie czegoś, co nazwał Czaszkowym Hełmem. Żeby zdobyć ten skarb trzeba będzie zapewne obciąć komuś głowę. Zapowiada się pyszna zabawa!"
+
+msgctxt "scenario.2.region"
+msgid "fnv:24f1369562e3fc03"
+msgstr "Ta część Avauntnell była niegdyś domem wędrownych plemion barbarzyńców, ale w ostatnich czasach żyzne łąki oraz lasy (przedzielone nielicznymi bagnami) zwabiły tu nowych osadników. Osadnicy ci, zmuszeni do obrony przed najazdami barbarzyńców i atakami rabusiów, zorganizowali oddziały wojskowe pod patronatem Erathii. Każdy, kto nie jest obywatelem tego królestwa, powinien mieć się na baczności wkraczając na te ziemie. "
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:469bdfff70166cb6"
+msgstr "Wróciłem do tawerny, aby oddać Sandro ten paskudny hełm, którego tak bardzo pragnął. Teraz chce, bym przyniósł mu jakiś miecz należący do Rycerza Śmierci. Ponoć ten opancerzony chuderlak chowa się gdzieś w bagnach, więc będę musiał przedrzeć się przez mile błota, nim będę miał szansę wydrzeć miecz z jego zimnych, martwych rąk!"
+
+msgctxt "scenario.3.region"
+msgid "fnv:67286044fe52dc40"
+msgstr "Tę cześć Avauntnell zamieszkuje niewielka grupa nekromantów, zwąca siebie \"Hebanową Dłonią\". Erathia nie zajęła się nimi do tej pory, gdyż obozują na bagnistych pustkowiach i organizowanie kampanii przeciw nim wydaje się stratą czasu i pieniędzy. Mówi się, że oddają boską cześć jednej z nieśmiertelnych ras, której przedstawicieli trzymają pod kluczem, by modlić się do nich dzień i noc. "
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:bdf247d19715c9b4"
+msgstr "Przyniosłem Sandro jego przeklęty miecz, a on zażądał, bym stanął do walki z jakimś nekromantą i odebrał mu coś, co ma być zbroją zrobioną z kości. Ha! Już ja mu te kości porachuję!"
+
+msgctxt "scenario.4.region"
+msgid "fnv:37de42b121091ba7"
+msgstr "W tej części Avauntnell żyje kolejna grupa nekromantów oraz pewna liczba erathiańskich żołnierzy, którzy za łapówki przymykają oczy na czarną magię. Nekromanci, zwani \"Dłonią Śmierci\", są stosunkowo spokojni, więc władca Erathii nie ma pojęcia, że królewskie wojsko zostało przekupione i nekromanci panoszą się tu bez przeszkód od dziesiątek lat."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:7a50a8553affb8d5"
+msgstr ""
+"Sandro każe mi znowu walczyć z nekromantami, tym razem\n"
+"o jakąś tarczę. Kolejni śmierdzący nieumarli do zgładzenia!\n"
+"To nie jest tak zabawne, jak mi się z początku wydawało.\n"
+"Grrr! Na szczęście to już ostatnia rzecz, którą muszę znaleźć\n"
+"nim ten chciwy czarownik wypłaci mi nagrodę."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:58c56b11521ea617"
+msgstr "Oszukano mnie! Ten złodziej zabrał wszystkie artefakty i nie dał mi złamanego grosza! Niech ja tylko znajdę Sandro, a odrąbię mu ramiona i wepchnę je do jego kłamliwej gardzieli! Argggggh!"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d2be6c5b13fc4acd"
+msgstr "Rozbijanie głów"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:c7f190b2f6edfd06"
+msgstr "Pierwszy artefakt, Czaszkowy Hełm, Crag Hack musi wydrzeć Barshonowi, barbarzyńcy, nie przegrywając żadnej bitwy. Crag nie może awansować powyżej 10 poziomu, ale nabyte doświadczenie, umiejętności i zaklęcia będą mu służyć w następnym scenariuszu. "
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.1.start.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.1.hero.97.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.start.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.hero.101.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.53.12.0.guard.proposal"
+msgid "fnv:6901741358f69c09"
+msgstr "Mała grupa barbarzyńskich strażników pozwoli ci przejść, jeśli pokonasz nękające okoliczne tereny trolle. Niektórzy z barbarzyńców sądzą, że trolle mogą ukrywać się pod ziemią. "
+
+msgctxt "scenario.1.object.53.12.0.guard.progress"
+msgid "fnv:8881da81bf78d7f6"
+msgstr "Barbarzyńcy nie przepuszczą cię, bo nie oczyściłeś jeszcze podziemi z trolli. "
+
+msgctxt "scenario.1.object.53.12.0.guard.completion"
+msgid "fnv:8c358b026fa71e60"
+msgstr "Wieść o twoim zwycięstwie nad trollami zamieszkującymi podziemia szybko rozeszła się po okolicy. Czy chcesz przejść, o waleczny barbarzyńco?"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.55.28.0.name"
+msgid "fnv:73c115978436d097"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.69.4.0.hero.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.27.33.0.monster.message"
+msgid "fnv:d82558abe66c27b9"
+msgstr "\"Ty odejść. Trolle tu rządzić i nie chcieć nikogo widzieć.\""
+
+msgctxt "scenario.1.object.54.12.0.event.message"
+msgid "fnv:d1abef93c2f6e490"
+msgstr ""
+"Otrzymałeś wiadomość od Barshona: \"Wiem, że chcesz odebrać mi Czaszkowy Hełm, ale nie oddam go bez walki. To pamiątka przekazywana w mojej rodzinie z pokolenia na pokolenie. Jeśli chcesz ją mieć, będziesz musiał wydrzeć ją z moich zimnych, martwych rąk.\"\n"
+"\n"
+"Drąc pergamin, przypominasz sobie Sandro, który twierdził, że Barshon znalazł hełm.  Wzruszasz ramionami. Barshon to ponoć przebiegły wąż. Czas odciąć mu jego kłamliwy jęzor!"
+
+msgctxt "scenario.1.object.34.49.0.guard.proposal"
+msgid "fnv:f9feb61beab1539d"
+msgstr "Stary czarownik twierdzi, że z jego chaty zobaczysz, gdzie jest Barshon. Domaga się za to 2000 sztuk złota. "
+
+msgctxt "scenario.1.object.34.49.0.guard.progress"
+msgid "fnv:e8f10da8f7de974e"
+msgstr "Nie masz 2000 sztuk złota, więc chciwy czarownik nie wpuści cię do środka. "
+
+msgctxt "scenario.1.object.34.49.0.guard.completion"
+msgid "fnv:697658ea83975cd3"
+msgstr "Stary czarownik znacząco spojrzał na wypchane złotem sakiewki przytroczone do twojego pasa. Zgadza się, byś wszedł do jego chaty za 2000 sztuk złota. Czy zamierzasz mu zapłacić?"
+
+msgctxt "scenario.1.object.54.29.0.sign.text"
+msgid "fnv:e10cb94579356508"
+msgstr "Miasto Timintal. Wejście tylko dla Erathiańczyków. "
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.50.66.0.hero.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+msgctxt "scenario.1.object.50.66.0.event.message"
+msgid "fnv:c1e57a1cdc44ac1f"
+msgstr "Młody barbarzyńca na koniu krzyczy: \"Ja, Gurnis barbarzyńca, żądam, byś wycofał się z tej ziemi. Odejdź albo zginiesz!\""
+
+msgctxt "scenario.1.object.35.28.1.monster.message"
+msgid "fnv:dfde9b8d26a303fc"
+msgstr "Trolle wyją: \"Wynoś się z naszego domu!\""
+
+msgctxt "scenario.1.object.27.33.1.event.message"
+msgid "fnv:1f33f1f9052d0619"
+msgstr "Kości tworzą coś, co wygląda na podziemne leże trolli."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:52a48830985a2abe"
+msgstr ""
+"\"Wydajesz się być odpowiednim człowiekiem do zadań, które chcę ci zlecić, panie Hack\", powiedział Sandro, gładko uczesany człowiek o przenikliwym spojrzeniu, siedzący naprzeciw ciebie w tawernie Wingtail. Z aprobatą pokiwał głową, patrząc na twoją słuszną posturę, imponującą nawet jak na barbarzyńcę. \n"
+"\n"
+"\"CRAG Hack\", warknąłeś. Czarodzieje! Zdaje im się, że są tacy przebiegli. A nawet nie potrafią dobrze spamiętać prostego imienia! \n"
+"\n"
+"\"Poszukuję czterech przedmiotów zagrabionych przez złych ludzi. Pojedynczo są bezużyteczne i nic nie warte. Ale mając wszystkie, można stworzyć potężną broń. Broń, której bardzo potrzebuję.\"\n"
+"\n"
+" Splunąłeś kością kurczaka pod nogi chuderlawego użytkownika magii. \"Czemu miałbym ci pomóc?\"\n"
+"\n"
+"Małe oczy Sandro zamieniły się w szparki. \"Bo jeśli przyniesiesz mi te cztery części, dam ci pięćset tysięcy sztuk złota i akt własności do małej posiadłości. Co więcej, dzięki nim będę w stanie zniszczyć Zbroję Przeklętego - artefakt o niewypowiedzianej aurze zła. TERAZ wiesz, dlaczego?\"\n"
+"\n"
+"Z wolna kiwasz potakująco głową. Zniszczenie czegokolwiek, a szczególnie noszącego znamiona zła, przemawia do twojego barbarzyńskiego poczucia etyki. \"A wiesz gdzie są te cztery przedmioty?\"\n"
+"\n"
+"\"Tak, wiem. Tu.\" Sandro podaje ci małą mapkę. \"To kraj, w którym żyje Barshon, barbarzyńca. To bardzo zły człowiek. Wydobył spod ziemi pierwszy z poszukiwanych przeze mnie przedmiotów. To Czaszkowy Hełm. Ostrzegam, nie słuchaj tego, co będzie ci mówił. Chociaż jest barbarzyńcą jak ty, nie ma za grosz honoru i jest przebiegły jak wąż. Pomagają mu też inni barbarzyńcy, którzy spróbują cię powstrzymać. To bardzo niebezpieczna wyprawa. Podejmiesz się tego zadania?\"\n"
+"\n"
+"Gwałtownie podrywasz się od stołu, chwytasz swój bojowy topór i wbijasz go głęboko w blat, dwa centymetry od dłoni Sandro.  \"Podejmuję się! Ale jeśli mnie oszukasz, czarowniku, żywcem obedrę cię ze skóry.\""
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:a8c4626354e3f113"
+msgstr "Swą wizytę w Avautnell, postanawiasz zacząć od założenia własnej warowni. Najszybszym sposobem będzie przejęcie jednego z miast należących do nękających ten rejon barbarzyńców. Potem wystarczy odszukać tego Barshona i zabrać mu hełm. "
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:55eaf3ee8ea92a1e"
+msgstr "Zwiadowcy donoszą, że Barshon zjednoczył siły z wędrującymi po okolicy barbarzyńcami. Ponoć na północnym wschodzie znajduje się erathiańska wioska."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fad0fb7fdee0ccd3"
+msgstr "Czarna owca"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:42d1a149af510683"
+msgstr "Tym razem musisz odebrać niejakiemu Marzethowi miecz Rycerza Śmierci, nie przegrywając przy tym żadnej bitwy. Crag Hack nie może awansować powyżej 15 poziomu, ale zabierze doświadczenie, umiejętności i zaklęcia do następnego scenariusza."
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.1.hero.65.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.39.44.0.name"
+msgid "fnv:45f4825f4cb898dc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.57.58.0.name"
+msgid "fnv:b6ac386a80f53d97"
+msgstr ""
+
+msgctxt "scenario.2.object.15.68.0.event.message"
+msgid "fnv:784a569051bbf4a3"
+msgstr "Jaszczuroludzie wychodzą z bagna i atakują!"
+
+msgctxt "scenario.2.object.5.69.0.sign.text"
+msgid "fnv:385df0541adb5f50"
+msgstr "Wejście do wykopów zabronione pod karą śmierci. Podpisano: Marzeth."
+
+msgctxt "scenario.2.object.64.9.0.event.message"
+msgid "fnv:1f430b27b7f33956"
+msgstr "Przywódca twierdzy i jego klan wyjechali ci na spotkanie. Klepiąc pobratymca barbarzyńcę w mięsień piwny, zauważasz, że jego oczy są dziwnie puste. Chociaż nowy sojusznik wyraża się uprzejmie o Sandro, wciąż nie możesz zrozumieć, w jaki sposób czarownik przekonał tego krewkiego barbarzyńcę, by go wspierał."
+
+msgctxt "scenario.2.object.19.19.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "Te ziemie należą do Rycerzy Miecza. Jeśli nie masz przepustki, ODEJDŹ!"
+
+msgctxt "scenario.2.object.49.36.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "Te ziemie należą do Rycerzy Miecza. Jeśli nie masz przepustki, ODEJDŹ!"
+
+msgctxt "scenario.2.object.15.19.0.event.message"
+msgid "fnv:00b69027d8c956a2"
+msgstr ""
+"Z zarośli wyłaniają się wojownicy i trwożnie mierzą cię wzrokiem.  \"Czy masz przepustkę?\" pyta dowódca.\n"
+"\n"
+"Pokazujesz swój topór i mówisz: \"TO jest moja przepustka!\" Słysząc to, dowódca wydaje żołnierzom rozkaz ataku."
+
+msgctxt "scenario.2.object.46.39.0.event.message"
+msgid "fnv:f3312eff2ba8d973"
+msgstr ""
+"Z zarośli wyłaniają się wojownicy i trwożnie mierzą cię wzrokiem.  \"Czy masz przepustkę?\" pyta dowódca.\n"
+"\n"
+"\"Przepustkę?\" Śmiejesz się w głos. \"Nie potrzebuję waszej zafajdanej przepustki!\" Słysząc to, dowódca wydaje żołnierzom rozkaz ataku."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.13.32.0.name"
+msgid "fnv:afc766dce3328b70"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.11.61.1.hero.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr ""
+
+msgctxt "scenario.2.object.11.61.1.hero.biography"
+msgid "fnv:a6b5612786e6509a"
+msgstr "Marzeth był kiedyś Rycerzem Miecza. Otrzymawszy w spadku przeklęty miecz, zaczął zamieniać się w Rycerza Śmierci.  I tylko śmierć może go skutecznie wyleczyć."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:3e61b0cd0fbf11ef"
+msgstr ""
+"\"O widzę, że przyniósł mi pan Czaszkowy Hełm, panie Hack\", wykrzykuje Sandro na twój widok. \n"
+"\n"
+"\"Mówiłem już, jestem CRAG Hack. I wiesz, co powiedział mi Barshon? Twierdził, że hełm jest w jego rodzinie od pokoleń.\"\n"
+"\n"
+"\"Widzisz! Ostrzegałem cię, że będzie kłamał, byle tylko zachować hełm dla siebie! I on śmiał nazywać siebie barbarzyńcą! Ten tchórz nie wiedział, co to honor. Mam nadzieję, że nie miał lekkiej śmierci.\"\n"
+"\n"
+"Nigdy wcześniej nie słyszałeś tak brutalnych słów z ust czarownika. Z uniesionymi brwiami słuchasz dalszych wywodów Sandro. \"Kolejnym przedmiotem, którego potrzebuję, jest miecz Rycerza Śmierci. Został skradziony z grobowca wielkiego bohatera przez Rycerza Śmierci imieniem Marzeth. Obawiam się, że odnalezienie go nie będzie łatwym zadaniem. Marzeth mieszka na mokradłach, zupełnie niepodobnych do skalistych pagórków, które wy, barbarzyńcy, tak bardzo lubicie. Co gorsza, ma on sojuszników, którzy będą go bronić.\"\n"
+"\n"
+"Zrywasz się na równe nogi i łapiesz za topór. \"Nie bój nic! Odnajdę choćby na dnie bagna i wytnę w pień jaszczuroludzi, którzy ośmielili się sprofanować grób bohatera.\"\n"
+"\n"
+"\"I jeszcze jedno, nim odjedziesz. Ja też mam sojuszników w tym regionie. Znam przywódcę jednego z barbarzyńskich osiedli. Zgodził się, byś założył w nim swą bazę.\" \n"
+"Po raz pierwszy spoglądasz na Sandro z czymś w rodzaju szacunku. Ten czarownik zdobył zaufanie barbarzyńcy, przywódcy miasta!  \"Nie będę więc marnować dłużej czasu, Sandro. Idę po twój miecz, do kompletu z hełmem.\" Mówisz otwierając drzwi."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:cab2f0f569beda41"
+msgstr "Zwiadowcy donoszą, że w prowincji znajdują się trzy zamki. Według plotek, Marzeth jest pod ochroną tego, który należy do bractwa zwanego Rycerzami Miecza. Dziwne. Dlaczego ludzie chronią Rycerza Śmierci? Potrząsasz głową. Rozbolała cię od nadmiaru myślenia."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:067f3bc6f24a34e7"
+msgstr "Zwiadowcy przynieśli następne wieści. Podobno Marzeth był Rycerzem Miecza, póki nie odziedziczył pewnego magicznego ostrza. Ta przeklęta broń przemieniła jego duszę do tego stopnia, że stał się Rycerzem Śmierci. To wyjaśnia, czemu ludzie go bronią, ale kłóci się z opowieścią Sandro, jakoby Marzeth ukradł miecz z krypty wojownika. Cóż, plotki to tylko plotki."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e577b2bff2d077c1"
+msgstr "Żebra w dłoń"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:8af5f9cdfe385db5"
+msgstr "Crag Hack musi zdobyć Klatkę Żebrową należącą do jednego z liszów grasujących na bagnach Ferris, nie przegrywając żadnej bitwy. Crag Hack nie może awansować powyżej 20 poziomu, ale ze zdobytego doświadczenia, umiejętności i zaklęć będzie mógł korzystać w następnym scenariuszu."
+
+msgctxt "scenario.3.town.55.56.0.event.1.message"
+msgid "fnv:becbc8b1fe31d481"
+msgstr "Oto pieniądze od fanatycznych wielbicieli!"
+
+msgctxt "scenario.3.town.11.13.0.event.1.message"
+msgid "fnv:d45f1dc6d1c3a47d"
+msgstr "Zamieszkujące w pobliżu plemię goblinów przysyła ci swych wojowników jako trybut dla barbarzyńskich braci, którzy pomogli im odeprzeć atak wędrownego plemienia ogrów."
+
+msgctxt "scenario.3.object.5.29.0.sign.text"
+msgid "fnv:b6978423f858ce45"
+msgstr ""
+"Kopalnia złota - na północ\n"
+"\n"
+"Namiot - na południe"
+
+msgctxt "scenario.3.object.9.22.0.sign.text"
+msgid "fnv:26f57f03d394ffad"
+msgstr ""
+"Jasnoniebieski - zachodzące słońce\n"
+"\n"
+"Ciemnoniebieski - wschodzące słońce "
+
+msgctxt "scenario.3.object.5.5.0.resource.message"
+msgid "fnv:994d09c792ace348"
+msgstr "W zboczu góry znajdujesz bogatą żyłę złota. "
+
+msgctxt "scenario.3.object.27.59.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "Mumie syczą: \"Nikt nie będzie kalał naszych grobów.\""
+
+msgctxt "scenario.3.object.15.61.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "Mumie syczą: \"Nikt nie będzie kalał naszych grobów.\""
+
+msgctxt "scenario.3.object.53.61.0.event.message"
+msgid "fnv:5d66edc8b79bf0c3"
+msgstr "Wygląda na to, że nekromanci z \"Hebanowej Dłoni\" zabarykadowali się w swoim zamku! Może warto zostawić te tchórzliwe wywłoki na później. Na razie trzeba zająć się poszukiwaniem żeber."
+
+msgctxt "scenario.3.object.69.68.0.monster.message"
+msgid "fnv:f7b39c056be6b6da"
+msgstr "Podczas ataku liszów zauważasz, że jeden z nich nosi zbroję zrobioną z ludzkich żeber. "
+
+msgctxt "scenario.3.object.59.35.0.sign.text"
+msgid "fnv:a943cf9b134eb491"
+msgstr "Bagna Ferris - na południe. Uwaga, teren prywatny należący do \"Hebanowej Dłoni\". Właściciele nie lubią intruzów."
+
+msgctxt "scenario.3.object.18.64.0.sign.text"
+msgid "fnv:bef6584523e78393"
+msgstr "Bagna Ferris - na wschód. Uwaga, teren prywatny należący do \"Hebanowej Dłoni\". Właściciele nie lubią intruzów."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:23f7e563604ae445"
+msgstr ""
+"\"Wyśmienicie! Widzę, że znów odniosłeś sukces, panie Hack!\" Powiedział Sandro, witając cię w tawernie Wingtail.\n"
+"\n"
+"\"CRAG Hack\", warczysz.  \"Ten śmierdzący Rycerz Śmierci, Marzeth, ostatecznie przeniósł się do wieczności.\"\n"
+"\n"
+"\"Trzecim przedmiotem, którego potrzebuję, jest Klatka Żebrowa, będąca w posiadaniu grupy nekromantów zamieszkujących małe bagienko o nazwie Ferris,\"  mówi Sandro, wręczając ci niewielką mapkę. \"Przechowywano ją dla mnie w sanktuarium, ale nekromanci, znając jej wartość, spalili budynek i ukradli Klatkę. Zrobią wszystko, by ją zatrzymać.\" \n"
+"\n"
+"\"Mam walczyć z nieumarłymi? Nie lubię ich smrodu. Strasznie cuchną.\"  Patrząc na mapę, unosisz brwi. \n"
+"\n"
+"Sandro rozchyla sakwę, pokazując złoto i klejnoty.  \"Pomyśl o nagrodzie, którą ci obiecałem, oraz o tym, że zdobyte przez ciebie przedmioty posłużą do usunięcia z Enroth potężnego artefaktu zła.\" \n"
+"\n"
+"Zastanawiasz się przez chwilę, po czym z wolna przytakujesz. W końcu ci nekromanci spalili jedyne miejsce, w którym bohater może czuć się bezpiecznie. Ale walka dla tego czarownika nie jest wcale tak zabawna, jak początkowo sądziłeś. Sandro zbyt często zmusza cię do myślenia."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:eace8fbf9c1e662a"
+msgstr "Pierwszym krokiem, po wejściu na obszar zaznaczony na mapie Sandro, powinno być zajęcie miasta. Najwyraźniej w tej prowincji czarownik nie miał przyjaciół, którzy zechcieliby cię ugościć, ale na szczęście zwiadowcy znaleźli w pobliżu niezajętą twierdzę..."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e881ecce69a35e9d"
+msgstr "Rozkazujesz zwiadowcom przekazać nekromantom następującą wiadomość: \"Oddajcie Klatkę Żebrową albo Crag Hack zetrze wasze kości na proch, tak jak wy obróciliście w popiół sanktuarium.\"  Posłaniec szybko opuszcza obóz i znika w zaroślach. "
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:26afe1f27eb56423"
+msgstr "Zwiadowca wrócił. Posiniaczony, zakrwawiony i okaleczony, ale żywy... Przekuśtykawszy w twoją stronę, wręczył ci wiadomość: \"O sanktuarium nic nie wiemy, panie Hack. Wiemy za to, że jesteś już martwy. Tyle, że jeszcze o tym nie wiesz.\" Składasz papier mamrocząc, że na imię masz przecież Crag. Gdy próbujesz wcisnąć zwitek papieru w dłoń posłańca, jego ręka bezwładnie opada na ziemię. Zamieniono go w zombie! Jednym celnym uderzeniem topora pozbawiasz go głowy. Przeklęci nekromanci! Nienawidzisz ich z całej duszy!"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:f274a3b3134f7eb2"
+msgstr "Cmentarna hiena"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:f74dde079162304a"
+msgstr "Odbierz Tarczę Zionącej Śmierci nekromanckiej sekcie \"Dłoń Śmierci\", nie przegrywając przy tym żadnej bitwy. Crag Hack nie może awansować powyżej 25 poziomu, ale będzie mógł korzystać ze zdobytego doświadczenia, umiejętności i zaklęć w następnej kampanii. "
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.hero.67.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+msgctxt "scenario.4.object.55.62.0.guard.proposal"
+msgid "fnv:0516a57b1686a869"
+msgstr "Szkielet w czarnej szacie mówi: \"Charnath próbował sprofanować ten cmentarz przed tobą. A teraz się ukrywa. Przepuszczę cię tylko pod warunkiem, że go ukarzesz.\""
+
+msgctxt "scenario.4.object.55.62.0.guard.progress"
+msgid "fnv:e5f8455600aebff4"
+msgstr "Szkielet wie, że Charnath nie umarł i nie pozwala ci przejść."
+
+msgctxt "scenario.4.object.55.62.0.guard.completion"
+msgid "fnv:7fdff70c1d1c9c96"
+msgstr "Zwyciężając Charnatha zmazałeś jego i swoje winy. Teraz możesz przejść, jeśli chcesz. "
+
+msgctxt "scenario.4.town.12.10.0.event.1.message"
+msgid "fnv:6b7aa332f541326c"
+msgstr "Agresywna akcja rekrutacyjna prowadzona w mieście przez kapitana i jego ludzi przyniosła pewne efekty."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.69.70.0.hero.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.35.15.0.prison.name"
+msgid "fnv:2f280ccd5811f80a"
+msgstr ""
+
+msgctxt "scenario.4.object.35.15.0.prison.biography"
+msgid "fnv:09b3df47cd3c4399"
+msgstr "Slash to dawny kompan od kieliszka Craga Hacka, jeszcze z czasów Enroth. Przybył do Erathii, by ukryć się przed konstablami, którzy chcieli przesłuchać go na okoliczność pewnej... sprzeczki z kilkoma chłopami. W Erathii aresztowano go za oszukiwanie przy grze w karty. "
+
+msgctxt "scenario.4.object.23.25.0.event.message"
+msgid "fnv:d3814b04b9a849bf"
+msgstr "Na pierwszy rzut oka widać, że miasto jest opanowane przez nieumarłych. Zwiadowcy doradzają ostrożność - i dużą liczbę oddziałów."
+
+msgctxt "scenario.4.object.56.62.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "Dusze przeklętych, których tu pogrzebano, wstały z grobów i ruszyły do ataku!"
+
+msgctxt "scenario.4.object.50.62.0.event.message"
+msgid "fnv:01243dcf804a630e"
+msgstr "\"Ostrożnie!\" szepcze jeden ze szkutników, wyraźnie wstrząśnięty. \"Widziałem już na tej wyspie nieumarłych pojawiających się jakby znikąd.\" Wciskasz mu kilka monet, dziękując za ostrzeżenie. "
+
+msgctxt "scenario.4.object.33.15.0.sign.text"
+msgid "fnv:798345168a12af9b"
+msgstr "Więzienie Enroth #520. Aktualny aresztant: Slash."
+
+msgctxt "scenario.4.object.54.58.0.sign.text"
+msgid "fnv:41d33268c82269ae"
+msgstr "Śmierć może leżeć i czekać. Śmierć może też latać. Ale wraz z mijającymi eonami nawet śmierć może umrzeć. Witaj na cmentarzu Martwe Zmartwienie."
+
+msgctxt "scenario.4.object.34.16.0.monster.message"
+msgid "fnv:d3e89b1bc9b39c36"
+msgstr "Wygląda na to, że wampiry zabiły prawdziwych strażników, a teraz złowrogo łypią na więźnia."
+
+msgctxt "scenario.4.object.19.25.0.event.message"
+msgid "fnv:1ffe23e52448306d"
+msgstr "Droga na wschód ginie pod stosem śmieci i kości."
+
+msgctxt "scenario.4.object.51.55.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "Dusze przeklętych, których tu pogrzebano, wstały z grobów i ruszyły do ataku!"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:0ff322edb5ab0d54"
+msgstr ""
+"\"Masz Klatkę Żebrową! Wspaniała robota, panie Hack.\" Mówi Sandro, witając cię w tawernie Wingtail. \n"
+"\n"
+"\"CRAG Hack\", poprawiasz gniewnie czarownika. \n"
+"\n"
+"\"Został już tylko jeden przedmiot.\" Sandro rozwija mapę i wskazuje prowincję. \"Do wykonania tego zadania pozyskałem kilku byłych żołnierzy Erathii, obecnie najemników. Przydadzą ci się. Mają zamek, który stanie się twoją bazą. Będziesz potrzebował ich pomocy, gdyż ostatni przedmiot, Tarcza Zionącej Śmierci, znajduje się w rękach nekromanckiej sekty \"Dłoń Śmierci\". Odebrali tarczę pokonanemu wampirowi, który znalazł w tych liszach godnego siebie przeciwnika.\" \n"
+"\n"
+"\"Żadnych nieumarłych!\" warczysz. \n"
+"\n"
+"\"Myśl o nagrodzie, jaką dostaniesz, gdy przyniesiesz mi tarczę. Nie dość, że staniesz się bogatym człowiekiem, to jeszcze raz wyświadczysz Erathii wielką przysługę\", przypomniał Sandro. \"I jeszcze jedno. Tak jak inni, nekromanci też spróbują cię okłamać. Nie słuchaj ich.\"\n"
+"\n"
+"Wychodząc, zastanawiasz się nad kłamstwami, których musiałeś wysłuchać w służbie Sandro. Może należałoby odebrać nagrodę, ZANIM oddasz mu ostatni artefakt."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:664e966c6ee55c78"
+msgstr ""
+"Gdy podjechałeś do zamku wskazanego przez Sandro na mapie, jego kapitan wyjechał ci na powitanie. \"Witaj! Sandro uprzedził nas o twoim przybyciu. Udzielimy ci wszelkiej niezbędnej pomocy.\"\n"
+"\n"
+"\"Dobrze. Powiedz mi coś o naszym zadaniu. Wkrótce wyruszamy i chcę wiedzieć, czego się spodziewać.\"\n"
+"\n"
+"Kapitan najemników potakuje i opowiada o nekromantach zamieszkujących na południu. \"Dłoń Śmierci\", jak nazywają tę sektę, do niedawna zachowywała się bardzo spokojnie. Jednak wkrótce po tym, jak Sandro wynajął kapitana, nekromanci stali się aktywniejsi i zaczęli wysyłać nieumarłych na północ."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:c1cbf85540ad203c"
+msgstr "Otrzymałeś wiadomość od \"Dłoni Śmierci\": \"Wiemy, że wysłał cię nasz wspólny znajomy i wiemy, czego szukasz. Ale pamiętaj, że Tarcza Zionącej Śmierci jest dla nas relikwią. Od wielu lat spoczywa na naszym cmentarzu. Zrobimy wszystko, by cię powstrzymać.\" Kolejne kłamstwa, gnieciesz papier, ale wątpliwości pozostają. Czy Sandro jest godzien zaufania?"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:7b03d91799e732ab"
+msgstr "Sandro przysyła pieniądze, by wspomóc twoje starania."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:6822d1b9e8382adb"
+msgstr "Zwiadowcy donoszą, że \"Dłoń Śmierci\" bardzo skutecznie zabarykadowała swoje zamki. Irytuje cię ich tchórzostwo, ale dochodzisz do wniosku, że ważniejsze od oblegania wrogich zamków jest odnalezienie tarczy. "

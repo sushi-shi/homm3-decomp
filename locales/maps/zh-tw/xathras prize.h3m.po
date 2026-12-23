@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: xathras prize.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:8ca76be41f522da6"
+msgstr "薩拉斯的代價"
+
+msgctxt "map.description"
+msgid "fnv:3a888ce34d867245"
+msgstr "傳說中的地下巨城薩拉斯正在尋找聖杯，為了加快搜尋的速度，薩拉斯的議會提供了重賞，送給將聖杯帶到該城市的人。"
+
+msgctxt "object.61.92.0.bottle.text"
+msgid "fnv:38fee7a1b0e51e3c"
+msgstr "漩渦是很不安全的，要儘可能地避開！"
+
+msgctxt "object.60.14.0.sign.text"
+msgid "fnv:a422189b1e124f4b"
+msgstr "崔佛的內陸海盜寶藏....閒人勿近！"
+
+#. same: the release has the same text
+msgctxt "town.7.105.1.name"
+msgid "fnv:447363c9b7ce4234"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.88.25.1.name"
+msgid "fnv:b8f7cc41dd4ef984"
+msgstr ""
+
+msgctxt "object.94.68.1.sign.text"
+msgid "fnv:b62951d2bc3eed58"
+msgstr "不知名的陵墓─請勿碰觸！"
+
+msgctxt "object.98.70.1.event.message"
+msgid "fnv:c043eaffd6df0c1d"
+msgstr "死者的鬼魂從石棺中跑出來，並且對你展開攻擊！"
+
+msgctxt "object.97.68.1.event.message"
+msgid "fnv:ca64c9f83d6d0ebd"
+msgstr "死者的鬼魂跑出來對你展開攻擊！"
+
+msgctxt "event.1.message"
+msgid "fnv:310cbbd2c6f516f2"
+msgstr "有謠言指出薩拉斯的領導者會殺死前往該城的所有英雄，希望能先找到聖杯，而省下鉅額的獎金！"
+
+msgctxt "event.2.message"
+msgid "fnv:dceeee32fe4a536c"
+msgstr "啊，沒有甚麼比金錢更能使人流血拼鬥。到今天為止，你還無法確定薩拉斯城是否存在，不過你手中握有席安親筆簽名的信，他就是薩拉斯的城主，他提供一百萬元賞金給任何將聖杯帶到他的城市的人。"
+
+msgctxt "event.3.message"
+msgid "fnv:c91166d16cf9754e"
+msgstr "當你坐下來準備吃早餐時，一位顧問帶來了一個消息。很顯然地，其他王國的許多英雄也得到了與你手中的信相同的一封信，他們也都有機會獲得相同的賞金。某些領導者此時已經開始動員部隊了，其他人也都開始了搜索行動！"

@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "La Clef du Succès"
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "Le feu de la guerre couve entre deux ennemis séparés seulement par une montagne.  Un seul petit col très surveillé relie les 2 territoires. Et l'heure est maintenant venue d'en finir avec votre indésirable voisin."
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "Depuis plus de 400 ans, vos Gardes Frontières s'opposent à toute tentative d'invasion de vos voisins et ennemis. Aujourd'hui, les choses ont changé et tout porte à croire que les territoires du nord, suffisamment affaiblis, seraient incapables de repousser une attaque de grande envergure."
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "Préparez cette attaque, et aussitôt que vous vous sentirez assez puissant, retirez vos Gardes Frontières et passez à l'assaut. Le temps est venu d'éliminer toute menace extérieure."

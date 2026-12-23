@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "Ostrov ohně "
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "Na Ostrově ohně se usídlil ďábel Memphos a jeho hordy přisluhovačů. Znič ho dřív, než jeho vliv zamoří celou oblast."
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "V sousedním kaňonu žijí nějací andělé. Co kdyby se přidali do boje proti ďáblům?"
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "Uh..oo!... ďáblovy stopy v trávě vypadají jako stopy nějakého zvířete. A těch jsi už zvládl..."
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "Dobelhal se k tobě stařec a prosí tě o kus jídla. Poté, co jsi ho nakrmil, ti stařec prozradil, že v kaňonu najdeš anděly, které můžeš požádat o pomoc."
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "Memphos a jeho hordy se postavili před tvoji armádu a rozdováděně začínají útočit. To je ten pravý! Poraž Memphose a země bude zachráněna!"
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "\"Vzdej úctu mrtvému\""
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "Andělé se rozhodli pomoci ti ve tvém boji proti ďáblům."
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "Země je pokryta stopami ďáblů. Vypadá to, že na pobřeží jsou zvědové."
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "Elfí zvědové ti oznamují, že ďáblům bude trvat asi čtyři měsíce, než nashromáždí dostatečnou armádu, aby mohli vyrazit. Potřebuješ odstranit Memphose, abys zastavil hrozící nebezpečí."
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "Stín ďáblů se plíží pořád blíž. Máš nejvyšší čas vyrazit!  Musíš zničit Memphose a zachránit tuto zemi!"

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crimson and clover.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:f4fd6d5bbbe04514"
+msgstr "Le Naufrage"
+
+msgctxt "map.description"
+msgid "fnv:cf286adc38b2b3f8"
+msgstr "Hier, alors que vous voguiez paisiblement le long de la côte de votre terre natale, une brume impénétrable a soudain recouvert votre navire. Quelques minutes plus tard, vous heurtiez des récifs et faisiez naufrage. La brume disparaissait aussitôt, révélant la proximité d'un château abandonné.  "
+
+msgctxt "event.1.message"
+msgid "fnv:3847f4f003b20572"
+msgstr "En pleine nuit un terrible coup de tonnerre vous réveille. La silhouette fantomatique d'un géant à tête de cerf apparaît au-dessus de la cour du château. \"Je vous ai fait venir, toi et trois autres, pour choisir le prochain Seigneur de ce pays. Que le sang des vaincus abreuve le Trèfle.\""

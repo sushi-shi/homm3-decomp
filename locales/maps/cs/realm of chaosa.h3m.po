@@ -1,0 +1,68 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: realm of chaosa.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:d2b3528920e83c6a"
+msgstr "Království Chaosu (S)"
+
+msgctxt "map.description"
+msgid "fnv:1024416201dbf632"
+msgstr "Dobro si přeje zničit Zlo, neutrálové prostě chtějí všechno pro sebe a Zlo chce zničit svět! Samozřejmě každý má své plány, jak těchto cílů dosáhnout..."
+
+msgctxt "object.9.7.0.sign.text"
+msgid "fnv:97998c13a9cd20c2"
+msgstr ""
+"Pod zamrzlou zemí leží vchod do podzemí.\n"
+"Budiž pochváleny síly Světla!"
+
+msgctxt "object.48.3.0.monster.message"
+msgid "fnv:e363c68364b943d0"
+msgstr "Vidíš, jak si tyto nestvůry hrají s jiskřivým náhrdelníkem. Rozhodl ses, že ho chceš pro sebe."
+
+msgctxt "object.57.62.0.sign.text"
+msgid "fnv:bce5a97ebc351a50"
+msgstr "Cesta pouze pro odvážné."
+
+msgctxt "object.46.34.1.sign.text"
+msgid "fnv:5abe3299fa88e129"
+msgstr "Provinilci budou přísně potrestání!"
+
+msgctxt "object.51.65.1.sign.text"
+msgid "fnv:b76e4f435a66b9a1"
+msgstr "Pozor na dobrodince!"
+
+msgctxt "object.9.22.1.event.message"
+msgid "fnv:3b64b4e6027ca14f"
+msgstr "Na tomto místě se odehrála velká bitva. Rytíř Velkého dobra bojoval tvrdě, ale proti temným silám zla neměl šanci. Než vypustil svoji duši, proklel toto místo. Země zůstala prokletá až do dnešních dob."
+
+msgctxt "object.23.39.1.event.message"
+msgid "fnv:97e2abc4f5d3dc4d"
+msgstr "Když jsi vstoupil do této oblasti, narazil jsi na zemi, která je pokryta magickým porostem, který čerpá svoji sílu z podsvětí. Je to zdroj síly Shangri-La."
+
+msgctxt "object.18.43.1.sign.text"
+msgid "fnv:9d98ed38b606737c"
+msgstr "500 zlatých za znečišťování Shangri-La."
+
+msgctxt "object.18.38.1.event.message"
+msgid "fnv:498c1a086eddecdb"
+msgstr "Z křoví se vynořil elf v podivném modrém oblečení, zrovna když jsi čistil svoji zbraň. S nelibosti tě pozoruje a říká: \"Byl jsi varován, abys neznečišťoval Shangri-La. Dá to kus práce udržet tuto oblast krásnou. Takže to bude za 500 zlatých.\" Jsi tak zaskočený, že mu beze slova platíš."
+
+msgctxt "object.23.43.1.sign.text"
+msgid "fnv:f930268da0e7ca66"
+msgstr "Vítejte v Shangri-La."
+
+msgctxt "event.1.message"
+msgid "fnv:f7ca1282b62859a3"
+msgstr "Obdržel jsi zprávu, že vládci Zla se spolčili a vyrazili zničit všechny vládce Dobra. Proto ses rozhodl spojit s ostatními vládci Dobra, abys byl ochráněn ty sám a navíc zbavil svět Zla."
+
+msgctxt "event.2.message"
+msgid "fnv:e17297c0cec78d4f"
+msgstr "Našel sis společníka, který ti pomůže v dobývání bohatých světu. Vládci Dobra a Zla vedou navzájem válku, a tak je ideální čas pro vyplenění celého světa! Tito pošetilci Dobra a Zla se nikdy nedoví, kdo je dostal!"
+
+msgctxt "event.3.message"
+msgid "fnv:a219376a41b99307"
+msgstr "Již po mnoho let vedeš se svými dvěmi odpornými sousedy spor o tom, jak si podrobit svět. Dvě nedávné osudné \"náhody\" způsobily, že vládci Zla nakonec přijali tvé dobyvačné plány. Ti blázni Dobra nebudou mít proti vašim složeným armádám absolutně žádnou šanci."

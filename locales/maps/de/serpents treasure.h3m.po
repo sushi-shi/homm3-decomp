@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: serpents treasure.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3b5e2060e94dd7d7"
+msgstr "Der Schlangen-Schatz"
+
+msgctxt "map.description"
+msgid "fnv:b77e605885fe89ff"
+msgstr "Vor langer, langer Zeit beherrschten Drachen dieses Reich. Können sie wieder herrschen? (Natürlich, mit Eurer Hilfe!)"
+
+msgctxt "object.123.60.0.sign.text"
+msgid "fnv:b45e1b05efa2e5ff"
+msgstr "Gefangener: Rion, der Kleriker.  Verurteilt wegen: zu viel Heldentum.  Strafe: Lebenslänglich"
+
+msgctxt "object.125.61.0.monster.message"
+msgid "fnv:150b4970544d1e3e"
+msgstr "Der Gefängniswachhund greift an!"
+
+msgctxt "object.56.133.0.box.message"
+msgid "fnv:9d33e4d5f4dfccbf"
+msgstr "Ihr entdeckt und rettet einen alten Mann vor einer kleinen Wyvern. Er belohnt Euch mit einem Gegenstand aus seiner Hütte."
+
+msgctxt "object.137.17.0.event.message"
+msgid "fnv:5452f67f820de247"
+msgstr "Erd- und Feuerwesen entspringen dem Boden und greifen an."
+
+msgctxt "event.1.message"
+msgid "fnv:281d7ed3ec92bbed"
+msgstr "Ein Kundschafter des früheren Drachen-Lords dieser Region sagt, daß er Euch helfen wird, wenn Ihr 25 Schwarze Drachen für Eure Sache gewinnen könnt. Ihr stimmt zu, aber als der Kundschafter wegreitet, müßt Ihr Euch fragen, wer nun tatsächlich herrschen würde, wenn erst alle Lords besiegt sind?"
+
+msgctxt "event.2.message"
+msgid "fnv:2f570f954786867d"
+msgstr "Die Drachen-Lords geben Euch 1000 Goldstücke, um Eure Sache zu unterstützen."

@@ -1,0 +1,42 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: resource war.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:857bdd40d4e878fb"
+msgstr "各取所需"
+
+msgctxt "map.description"
+msgid "fnv:1d5055a562a37b88"
+msgstr "这片土地的地形构造十分奇特，每种资源集中在各不相同的地区内，彼此之间的距离十分遥远。要得到所有资源是一件相当费劲的事，于是你决定和另一个领主结盟，这样双方可以各取所需。然而这一举动激怒了你以前的盟友，一场战争就要爆发了。"
+
+msgctxt "town.20.17.0.event.1.message"
+msgid "fnv:74d58322fa952c21"
+msgstr "为了表示诚意，你的盟友为你建造了一个市场。"
+
+msgctxt "town.40.35.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "为了表示诚意，你的盟友为你建造了一个市场。"
+
+msgctxt "town.52.41.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "为了表示诚意，你的盟友为你建造了一个市场。"
+
+msgctxt "town.63.51.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "为了表示诚意，你的盟友为你建造了一个市场。"
+
+msgctxt "town.30.25.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "为了表示诚意，你的盟友为你建造了一个市场。"
+
+msgctxt "town.44.25.1.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "为了表示诚意，你的盟友为你建造了一个市场。"
+
+msgctxt "event.1.message"
+msgid "fnv:ca34586fdda9166d"
+msgstr "你和邻近的一个领主建立了贸易联盟，双方的资源可以互相补充。这一举动激怒了你以前的盟友，他们决定向你宣战。而其它与你接壤的国家害怕这个联盟可能对他们不利，也发兵向你进攻。幸好这些对手各自为战，并没有结成联盟，也许这是你获得胜利的唯一机会。"

@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "Carte in tavola"
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "Nel tentativo di ridurre le guerre fra le varie nazioni, l'Imperatore ha imposto che una piccola regione venga utilizzata come campo di battaglia, così da risolvere le contese fra i vari Signori. Il vostro castello è già pronto, pertanto dovete \"solo\" distruggere i vostri avversari. Buona fortuna!"
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "La contesa è iniziata e terminerà quando ne rimarrà solo uno. Seguendo il rituale bellico di questa regione, vi vengono fornite scorte sufficienti per condurre la guerra."
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "Dovete fare attenzione anche agli indigeni, che cercheranno di fermare sia voi sia i vostri avversari!"

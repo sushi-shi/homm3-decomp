@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: neutral1.h3c\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+#. same: the release has the same text
+msgctxt "campaign.name"
+msgid "fnv:8c8797d26038e7b2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "campaign.description"
+msgid "fnv:7490b71634d13778"
+msgstr ""
+
+msgctxt "scenario.1.region"
+msgid "fnv:3f799f296f5306cd"
+msgstr "Euch wird ein Söldnervertrag mit König Tralossk von Tatalia angeboten, der ein für allemal wünscht, daß seine Nation aus etwas anderem als nur Sumpfland bestehen soll. Jetzt da Erathia abgelenkt ist, hat er beschlossen, daß der Augenblick für eine Ausweitung der Tatalianischen Grenzen gekommen ist."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:25ae2a62e083e599"
+msgstr "Wie Ihr es vorhergesehen habt, ist der Tod König Greifenherz’ eine Chance, Eure Fähigkeiten als Söldner zu beweisen. Ein Botschafter aus Tatalia hat uns im Auftrag von König Tralossk aufgesucht. Vor zwanzig Jahren unterzeichnete Tatalia nach unzähligen Grenzscharmützeln entlang der Westküste Erathias eine Vereinbarung, die Feindseligkeiten zu beenden. König Greifenherz ist tot. Die Vereinbarung ist mit ihm gestorben. Aggressive Taktik gehörte nie zu Tatalias militärischen Eigenschaften. Ihre Truppen sind riesig, und sollten sie Erathianisches Land erobern, werden sie es auch halten. Sie brauchen jedoch Generäle zur Führung ihrer Helden, die ihre Grenzen erweitern und Platz für ihre wachsende Bevölkerung schaffen können."
+
+msgctxt "scenario.2.region"
+msgid "fnv:8e4107c4b5e14ef2"
+msgstr "Herzog Winston Boragus, der Anführer von Krewlod, bietet Euch einen Söldnervertrag an, nach dem Ihr eine Reihe von Überfällen im Erathianischen Gebiet durchführen sollt. Der Plan ist, genug Gold zu rauben, um den Armeen von Krewlod den Kauf von dem zu ermöglichen, was sie für... andere Dinge brauchen.\""
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:062aa382b50a18cc"
+msgstr "Eure Fähigkeiten haben die Nation der Barbaren von Krewlod aufhorchen lassen. Ihre Gefechte mit dem Erathianischen Militär an ihrer östlichen Grenze sind legendär. Viele loben sie dafür, daß sie die Erathianischen Soldaten hart gemacht haben. Kürzlich gab es einen erfolgreichen Angriff auf die Grenze und ungewöhnlich viele Gefangene. In den Verhören wurde der Verdacht bestätigt: Ohne König Greifenherz hat Erathia seine Seele verloren. Eure Aufgabe ist es, das Erathianische Land, das in unmittelbarer Reichweite Krewlods ist, schnell zu plündern. Wenn sie erst die Mittel haben, die sie brauchen... ist ein Krieg denkbar. Bis dahin wird Eure unparteiische Hilfe benötigt. Solltet Ihr gefangen genommen werden, wird Krewlod behaupten, daß Ihr ein übereifriger Klanchef seid, der außerhalb der Interessen der Nation agieren würde."
+
+msgctxt "scenario.3.region"
+msgid "fnv:05483c0ef3704640"
+msgstr "Sowohl König Tralossk von Tatalia als auch Herzog Boragus von Krewlod wollen Euch in ihren Dienst nehmen. Beide Länder wollen das letzte Stück Land zwischen ihren beiden Ländern einnehmen. Ironischerweise ist dieses Gebiet beinahe wertlos. Ihr müß entscheiden, welchem Land Ihr dienen wollt. Die Entscheidung liegt allein bei Euch."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c540e7a838fa1b92"
+msgstr "Botschafter aus Tatalia und Krewlod ersuchen – wieder – Eure Dienste. Beide Nationen erheben Anspruch auf den letzten Streifen Erathias zwischen ihren Ländern. Es gibt nur noch wenige Erathianische Schlösser in dieser Gegend. Sie werden kaum Widerstand leisten können. Die heftigsten Kämpfe wird es zwischen Tatalia und Krewlod geben.  Die Ironie ist, daß das Land wertlos ist. Dies ist ein Grenzkrieg. Tatalia will sich vom Flachland bis zu den Bergen ausdehnen. Krewlod möchte Tatalias Vorstoß stoppen, bevor es die nördliche Grenze erreicht. Egal, für welche Seite Ihr kämpfen werdet, die andere wird Euch als Verräter betrachten. Entscheidet Euch klug. Entscheidet Euch für die Siegerseite. Euer Leben hängt davon ab."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:ea08900706ea7bbb"
+msgstr "Grenzländer"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:7742d38f0c3c9482"
+msgstr "Um zu gewinnen, müßt Ihr alle Minen erobern. Eure Helden dürfen in diesem Szenario nicht höher als Stufe 12 aufsteigen, aber Eure 8 stärksten Helden werden Euch im Schluß-Szenario dieser Kampagne zur Verfügung stehen."
+
+msgctxt "scenario.1.object.48.25.0.sign.text"
+msgid "fnv:504446ff3dea4864"
+msgstr "Willkommen in Tatalia."
+
+msgctxt "scenario.1.object.49.28.0.sign.text"
+msgid "fnv:3f3452d8f499fd2e"
+msgstr "Willkommen in Erathia."
+
+msgctxt "scenario.1.object.27.24.0.sign.text"
+msgid "fnv:bec4af230a5ab9c3"
+msgstr "Sechster Tempel Tatalias"
+
+msgctxt "scenario.1.object.9.28.0.sign.text"
+msgid "fnv:b2a58fb942691736"
+msgstr "Abduls Belagerungswaffen-Fabrik. Keine Rückerstattung"
+
+msgctxt "scenario.1.object.60.11.0.sign.text"
+msgid "fnv:e2bb7bf3e29c8be1"
+msgstr "Saurianer-Dorf - Besucher nicht willkommen"
+
+msgctxt "scenario.1.object.32.8.0.monster.message"
+msgid "fnv:30fa5414a763402f"
+msgstr "Die Gnolle haben es anscheinend satt, dieses Zelt zu bewachen. Nach einer kurzen Diskussion schließen sie sich Euch an."
+
+msgctxt "scenario.1.object.10.9.0.sign.text"
+msgid "fnv:7f721677b47ff7a3"
+msgstr "Königliche Jacht - Nur für Botschafter!"
+
+msgctxt "scenario.1.object.42.19.0.event.message"
+msgid "fnv:a2a16b88c9696311"
+msgstr "Eine kleine Gruppe Gnolle taucht am Ende der Straße auf.  Als sie auf Euch zukommen (in einer unbedrohlichen Weise), gibt Euch der Anführer eine offizielle Notiz, auf der steht: \" Diese Soldaten sind für den größeren Ruhm Tatalias, setzt sie ein, wenn Ihr wollt. Unterzeichnet, König Tralossk.\""
+
+msgctxt "scenario.1.object.44.64.0.sign.text"
+msgid "fnv:8132de6365bf9edd"
+msgstr "Abduls Abwehr-Training - Alle sind willkommen"
+
+msgctxt "scenario.1.object.57.71.0.event.message"
+msgid "fnv:0f6e39c1ae5344bd"
+msgstr "Diese Straße führt weiter ins Innere Erathias, aber vielleicht solltet Ihr diese Gegend erst sichern, bevor Ihr weitermarschiert."
+
+msgctxt "scenario.1.object.31.47.0.sign.text"
+msgid "fnv:47d5951704cf3648"
+msgstr "Sumpf-Feen - Bitte nicht stören"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:540ac1cfc6b33c64"
+msgstr "Eure ersten Befehle von König Tralossk sind eindeutig: besetzt alle Minen in der Umgebung, so daß die Armeen Tatalias die notwendigen Ressourcen erhalten, um einen größeren militärischen Feldzug gegen Erathia starten zu können."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:656e87d1ad84b605"
+msgstr "Es gibt jedoch eine gute und eine schlechte Nachricht. Die gute ist, daß die drei Erathianischen Außenposten in der Gegend aufgrund des Krieges im Osten stark dezimiert sind. Die schlechte ist, daß sie viel schneller Verstärkung bekommen können als wir, deshalb müßt Ihr zügig handeln."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:8632a03ed9bbc454"
+msgstr "Wenn Ihr natürlich den Widerstand in der Umgebung eliminieren könntet, könntet Ihr Euren Auftrag in aller Ruhe erfüllen."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:d10a48483c3e7a2f"
+msgstr "Goldrausch"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:3a30241b192c7579"
+msgstr "Um zu gewinnen, müßt Ihr 200.000 Goldmünzen anhäufen. In diesem Szenario dürfen Eure Helden nicht höher als Stufe 12 aufsteigen, aber Eure 8 stärksten Helden werden Euch im Schluß-Szenario dieser Kampagne zur Verfügung stehen."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:11c007dccf6ec0ee"
+msgstr "Lange dauerten die Gefechte mit dem Erathianischen Militär an unserer Ostgrenze an. Viele danken uns dafür, daß wir ihre Soldaten abgehärtet und zu stärkeren Kriegern gemacht haben. Kürzlich ist ein Grenzangriff erfolgreich verlaufen, aber er führte zu einer außergewöhnlich hohen Zahl an Gefangenen."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:5df44a252d86205e"
+msgstr "Die Verhöre dieser Gefangenen bestätigten unseren Verdacht. Ohne ihren König hat Erathia kein Herz mehr. Es ist nicht unser Ziel, einen Krieg zu beginnen, sondern das Land in unserer Reichweite zu plündern. Wenn wir die nötigen Ressourcen haben, können wir über einen Krieg nachdenken."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:779778cab7e32064"
+msgstr "Bis dahin benötigen wir Eure unabhängige Beteiligung an den Überfällen auf die Erathianischen Gebiete im unmittelbaren Osten. Solltet Ihr gefangen genommen werden, werden wir behaupten, daß Ihr ein übereifriger Klanchef wärt, der außerhalb der Interessen seines Volkes agieren würde."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:5cd95180e61313fb"
+msgstr "Ihr werdet gut bezahlt, aber Ihr müßt für Euer Geld arbeiten. Der Herzog hat beschlossen, daß Krewlod mindestens 200.000 Goldmünzen für weitere Unternehmungen braucht. Setzt Euch in Bewegung, und viel Glück."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:cf00e18fd595501a"
+msgstr "Gier"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9d886f115f428c98"
+msgstr "Um zu gewinnen, müßt Ihr alle feindlichen Städte und Schlösser einnehmen und alle gegnerischen Helden besiegen. Egal, welche Seite Ihr wählt, die andere wird Euch als Verräter betrachten."
+
+msgctxt "scenario.3.object.46.66.0.sign.text"
+msgid "fnv:38b8d319d1f4f28c"
+msgstr "Südstraße"
+
+msgctxt "scenario.3.object.60.16.0.sign.text"
+msgid "fnv:a7a1358c04d32daa"
+msgstr "Nordstraße"
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.96.43.0.sign.text"
+msgid "fnv:1b72f59484ee91e2"
+msgstr ""
+
+msgctxt "scenario.3.object.87.57.0.sign.text"
+msgid "fnv:1ec33d737937ed15"
+msgstr "Ork Villa"
+
+msgctxt "scenario.3.object.43.66.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Banditen springen aus dem Unterholz und greifen an!"
+
+msgctxt "scenario.3.object.76.15.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Banditen springen aus dem Unterholz und greifen an!"
+
+msgctxt "scenario.3.object.50.14.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Banditen springen aus dem Unterholz und greifen an!"
+
+msgctxt "scenario.3.object.27.60.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Banditen springen aus dem Unterholz und greifen an!"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:f17dd08912b73556"
+msgstr "Ihr erhaltet eine Botschaft von König Tralossk- \"Ich freue mich, daß Ihr unsere Seite gewählt habt. Eure Erfahrungen, wie diese Barbaren kämpfen, werden Euch von Vorteil sein, aber es ist wahrscheinlich, daß Herzog Boragus für diesen Verrat ein Kopfgeld auf Euch ausgesetzt hat.\""
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0d4caa8eb3324ab9"
+msgstr "\"Dieser Kampf geht bis zum bitteren Ende. Wir wollen unsere Grenzen bis in die Krewlod Hügel ausdehnen und sie wollen uns daran hindern. Eine angebliche Erathianische Einheit kann sehr leicht in der Mitte eingeschlossen werden, aber dagegen können und wollen wir nichts tun.\""
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:73e98e97c976d470"
+msgstr "\"Seid erfolgreich und Ihr werdet von allen in Tatalia verehrt. Versagt und...nun, das müssen wir jetzt noch nicht besprechen.\" Der Brief ist mit dem Schuppen-Symbol des Hauses Tralossk versehen."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:93ede996bb72d18f"
+msgstr "Einer von Herzog Boragus' Generälen richtet sich an Euch. \"Eigentlich habe ich Söldner nie gemocht, aber Ihr habt Euch eines zweiten Auftrages würdig erwiesen. Ich hörte, daß der alte Tralossk so getobt hat, als Ihr sein Angebot abgelehnt habt, daß er Euren Kopf gefordert hat."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:4900b4e9dc2459d8"
+msgstr "\"Nun, für den Fall, daß Ihr es noch nicht bemerkt habt, dies ist ein Grenzkrieg. Der alte Tralossk will einen Teil unseres Territoriums besetzen. IHR sollt ihn stoppen. Herzog Boragus mag Euch, aber Euer Leben wird keinen Pfifferling mehr wert sein, falls Tatalias Truppen siegen sollten."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:78a51ecf64105820"
+msgstr "\"Nun, Eure Befehle sind eindeutig. Stoppt den Vorstoß Tatalias und prügelt diese jämmerlichen Echsen so weit über die Grenze zurück, daß sie noch nicht einmal mehr über trockenes Land nachdenken. Oh, wo Ihr schon dabei seid, zerstört auch diese lästigen Erathianischen Außenposten. Viel Spaß!\""

@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: battle of the sexes.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:e66a86196d15302b"
+msgstr "Bitva pohlaví "
+
+msgctxt "map.description"
+msgid "fnv:2ff0aa04996ac418"
+msgstr "Kdysi žili muži a ženy ve stejné zemi a řídili se stejnými zákony. Nyní žijí v oddělených hradech a bojují proti sobě v bitvě pohlaví, která začala před stovkami let. Ženy si zvolily červenou a zelenou vlajku, zatímco muži bojují pod modrou a hnědou vlajkou."
+
+msgctxt "object.103.6.0.seer.proposal"
+msgid "fnv:df626f64e154dacd"
+msgstr "Pokud nám zaplatíš po 10 dílů rtuti, síry, krystalů a drahokamů, abychom mohli nakrmit naše rodiny, budeme moci odejít z tohoto místa. Naše rodiny odejdou a všichni muži se přidají k tobě, abys mohl porazit ty pošetilé ženy!"
+
+msgctxt "object.103.6.0.seer.progress"
+msgid "fnv:36cdeaa60602de2d"
+msgstr "Je nám líto, člověče, ale trváme na svých požadavcích. Pochop, že po tobě nechceme příliš mnoho."
+
+msgctxt "object.103.6.0.seer.completion"
+msgid "fnv:543160263e9127f9"
+msgstr "Nádhera! Teď bude o naše rodiny postaráno. Bojovníci můžou vyrazit s tebou a pomoci  ti porazit  ty hloupé ženy!"
+
+msgctxt "object.100.76.0.seer.proposal"
+msgid "fnv:add3a04ed20113c7"
+msgstr "Okradly nás staré harpyje a vyhnaly nás z našeho domova. Pokud jim udělíš pořádnou lekci, rádi se k tobě přidáme."
+
+msgctxt "object.100.76.0.seer.progress"
+msgid "fnv:a429904fbc48cbdf"
+msgstr "Ty staré harpyje tam pořád jsou. Dokud ty kdákající potvory nezlikviduješ, nepřidáme se k tobě."
+
+msgctxt "object.100.76.0.seer.completion"
+msgid "fnv:641c7d4264154c34"
+msgstr "Tak přece jsi to dokázal! Konečně jsou pryč. Přijmeš nás teď do své armády?"
+
+msgctxt "object.28.2.0.seer.proposal"
+msgid "fnv:76bab7f7f8ae181e"
+msgstr "Dokaž, že jsi schopnou válečnicí, a my se k tobě přidáme. Jdi a přines nám medaili za statečnost od těch ničemných šermířů, kteří drží hlídku směrem na západ z tohoto místa."
+
+msgctxt "object.28.2.0.seer.progress"
+msgid "fnv:6ed9ee8191de306f"
+msgstr "Zatím jsi nedokázala, že jsi schopnou válečnicí. Vrať se zpět, až to dokážeš."
+
+msgctxt "object.28.2.0.seer.completion"
+msgid "fnv:443f017e6230442c"
+msgstr "Vítej, zdatná válečnice. Vezmeš nás do své armády?"
+
+msgctxt "object.8.89.0.seer.proposal"
+msgid "fnv:e152cfcb9fc124bd"
+msgstr "Na sever odtud jsou nějací barbarští zlobři. Ovládají oblast poblíž rozhledny. Pokud je zlikviduješ, s radostí se přidáme k tobě, abychom ti pomohly ve spravedlivém boji za nezávislost žen."
+
+msgctxt "object.8.89.0.seer.progress"
+msgid "fnv:80a871a0b90d9f65"
+msgstr "Zatím jsi nedokázala, že jsi opravdovou bojovnicí."
+
+msgctxt "object.8.89.0.seer.completion"
+msgid "fnv:3f013812757e3d0c"
+msgstr "Konečně jsi zlikvidovala ty protivné muže. Přijmeš nás do své armády?"
+
+msgctxt "event.1.message"
+msgid "fnv:5df6d3270a0626c9"
+msgstr "Už po století každý rod ví, že ženy jsou ve všech ohledech lepší než muži. Za výchovu dětí a péči o domácnost byly odpovědné ženy. Muži se sice chválí, že přinesli domů večeři, ale zřídka něco uloví. Stejně většinu času stráví chvástáním, jací jsou silní a odolní. Většinu času však skutečně nepracují, protože jsou lenoši. Teď je konečně čas ukázat, že ženy jsou také lepší v umění války. V umění, na které si muži dělají výsadní právo a o kterém si myslí, že je žádná žena nezvládne."
+
+msgctxt "event.2.message"
+msgid "fnv:f34538b5a0d9600e"
+msgstr "Ty ženy si začaly příliš dovolovat. Zkoušejí se dostat z kuchyní a pokoušejí se vyrovnat mužům. V jejich hlavách se zrodila myšlenka na to, že by mohly žít bez mužů! To je absurdní! Nemohly by bez nás přežít ani tři dny! Kdo jim přinese domů večeři? Kdo zabije pavouky a ostatní havěť, které se ony tak bojí? Brzo nás budou prosit, abychom se vrátili. Ale tento boj je přesvědčí jednou provždy, že muži jsou mnohem lepší než ony."
+
+msgctxt "event.3.message"
+msgid "fnv:6769c39efe060517"
+msgstr "Bez žen kolem je život o dost lepší. Je tady opravdu klid, protože už neslyšíš neustálé brebentění. Byl jsi dokonce schopen prospat celé poledne a pak zůstat vzhůru po celou noc se svými přáteli. Nikdo tě nenutí, aby ses zvedl, vynesl odpadky nebo ses umyl. Doposud to je skvělé. Možná tato válka nebyla tak špatný nápad, jak se zdálo."
+
+msgctxt "event.4.message"
+msgid "fnv:a28dc2b9c1e779ca"
+msgstr "Nezávislost je báječná věc. Takhle nějak sis představoval báječný život. Všechny \"opilecké věci\", které ti žena vyhodila z domu, se rozbily o protější zeď. Tak tys jí na oplátku vyhodil její růžovoučké haraburdí do koše. Suché spodní prádlo ležící na polici už je pro tebe neobvyklé. Také ten až nechutně sladký zápach nějakých purpurových květin, o kterých jsi nikdy neslyšel, byl překryt mužným zápachem tvého těla. Život je lepší než předtím a ty už tu ukecanou a nafintěnou idiotku nechceš nikdy vidět u sebe doma."
+
+msgctxt "event.5.message"
+msgid "fnv:e294f5d5967296c6"
+msgstr "Dnes ráno můžeš konečně trénovat na soutěž v krkání. Minulý ročník této soutěže jsi vyhrál. Ale ta tvoje čarodějnice tě nenechala trénovat, a proto jsi vyšel z cviku. Teď na tom nezáleží. Vypil jsi několik napěněných piv a pár dnů jsi pilně cvičil. Určitě trofej ze soutěže přineseš domů ty."
+
+msgctxt "event.6.message"
+msgid "fnv:6497d0261269afdd"
+msgstr "Když jsi hledal nějaké čisté oblečení, našel jsi \"zkrášlující výrobky\" své ženy. Nikdy jsi nepochopil, proč se zbytečně s tímto haraburdím dře; stejně pokud jde o krásu, její námaha byla zbytečná. A to se nezmiňuješ o tom, že pokaždé, když ses jí smál kvůli zelenému sajrajtu na obličeji, tě vyhodila spát na pohovku. To ti vnuklo nápad. Už víš, jak bude toto haraburdí užitečné."
+
+msgctxt "event.7.message"
+msgid "fnv:a7309c07a30886da"
+msgstr "Konečně jsi našel využití pro všechny serepetičky své ženy. Ten zelený sajrajt se výborně hodí jako tmel. Ucpal jsi jím několik škvír mezi cihlami. (Při minulé oslavě u tebe doma ti totiž jeden z barbarů hlavou prorazil zeď. Bylo to tak zábavné.) Ta růžová vodička pro změnu výborně chrání tvůj dřevěný štít před popraskáním na horkém letním slunci a všechny ty olejíčky jsi použil na promazání svého brnění. Z nějakého neznámého důvodu se tvým koním líbilo, když jsi jim namazal zadky růžovou smradlavou mastí. Je to ale tak odporný puch, žes to víckrát neudělal."
+
+msgctxt "event.8.message"
+msgid "fnv:6c3974b664445506"
+msgstr "Dostal jsi balíček a k němu byl přiložený dopis. Doufal jsi, že jsou to buchty od maminky, ale jsi velmi zklamaný, když podle písma v dopise poznáváš rukopis své čarodějnice. Píše ti: \"Tady ti posílám zpět tvé krámy. Zbytek věcí jsem spálila, protože byly zablešené. Měl by ses konečně vykoupat. Cítím tě až sem.\" Tak teď ses opravdu naštval. S nadávkami ses pustil do otevírání balíku. Málem tě porazil ohromující zápach. V balíku leží plísní a houbami porostlé tvoje ponožky, které hrají všemi barvami. Po dlouhé době jsi musel vyvětrat. Přičichl sis k sobě a rozhodl ses, že je čas na pravidelnou měsíční koupel."
+
+msgctxt "event.9.message"
+msgid "fnv:a00d2b78791d41f0"
+msgstr "Abys jí oplatil tu zákeřnost, vzal jsi všechny její rozbité věci a poloprázdné lahvičky od lepkavých směsí a zabalil jsi je do balíku. Pak jsi přiložil malý lístek, na který jsi napsal: \"Tady je to tvoje haraburdí. Mně to nebylo k ničemu, a proto ti ho posílám zpět. Jenom mi řekni, kde můžu sehnat víc tmelu. Docela se mi hodí.\" Pak jsi balíček poslal."
+
+msgctxt "event.10.message"
+msgid "fnv:7ff37c233bc23ef7"
+msgstr "Nějak si pospíšila s odpovědí, což u ní není neobvyklé. Vždy měla po ruce nějakou urážku a když spustila, tak se nedala zastavit. V dopise stojí: \"Používám to haraburdí, které nazýváš tmelem, na něco jiného. A mám ho tolik, že bych jím mohla naplnit vodní příkop kolem svého hradu.\" Rozhněvaně jsi hodil dopis do ohně. Určitě tě chtěla opět urazit. Každopádně jsi ale zkontroloval všechna místa, která jsi tím tmelem opravoval."
+
+msgctxt "event.11.message"
+msgid "fnv:02cfa3b577fdd7ed"
+msgstr "Dnes k tobě došel posel a nese ti zprávu. Zapomněl jsi za minulý měsíc zaplatit příspěvek na své děti. Tví rodiče, kteří se o děti během tvého sporu s manželkou starají, jsou z toho zoufalí. A to jsi jim sliboval, že jim budeš platit pravidelně a bez upomínání. Takže jsi poslovi okamžitě vyplatil požadovanou sumu, aby ses ho co nejrychleji zbavil."
+
+msgctxt "event.12.message"
+msgid "fnv:e5bc970c6020a08d"
+msgstr "Opět musíš zaplatit příspěvek na děti. A po poslední zkušenosti ses radši rozhodl, že jim to budeš posílat pravidelně každý měsíc."
+
+msgctxt "event.13.message"
+msgid "fnv:ff103a2efdb6a6c4"
+msgstr "To byl ale skvělý týden. Tvůj domov je čistý, velmi čistý. Není tady nikdo, po kom bys musela sbírat odpadky, nikdo, kdo všude za sebou zanechává smradlavé ponožky a špinavé spodní prádlo. Bez mužů kolem si můžeš vychutnat tichý oběd, číst knihu, poslouchat hudbu a užívat si života bez nechutného smradu, kterým jsou muži cítit. Ta válka byla nejlepším nápadem ve tvém životě. S trochou štěstí muže stlučete tak, že se vám pokoří, a ty i ostatní ženy budete moci pokračovat v nádherném životě."
+
+msgctxt "event.14.message"
+msgid "fnv:203b73e86ebc9362"
+msgstr "Nemusíš už obsluhovat to přerostlé dítě, a proto máš čas na své zájmy. Meditační kurs se ti daří, a ty jsi velmi úspěšně prozkoumala sebe sama. Také docela dobře umíš skákat do vody - ponoříš se až 40 stop hluboko a při skoku uděláš salto. Doufáš, že se brzy naučíš trojité salto a lehce se ponoříš 50 stop pod hladinu."
+
+msgctxt "event.15.message"
+msgid "fnv:d6e9a6af99c781d7"
+msgstr "Již dost dlouho jsi zanedbávala pokoj pro hosty. Rozhodla ses, že to změníš. Bohužel jsi nikdy nebyla dobrá ve měření od oka - vždy sis něco perfektně naplánovala, ale když jsi to chtěla prakticky provést, tak jsi zjistila, že se to tam nevejde a nastaly potíže. Koupila sis proto několik pravítek, abys odvedla co nejlepší práci. Objednala sis tři knihy o stavebnictví, a ještě dříve, než se do přestavby pokoje pro hosty pustíš, důkladně si je prostuduješ."
+
+msgctxt "event.16.message"
+msgid "fnv:d5771e80e783cabc"
+msgstr "S úpravami pokoje pro hosty budeš muset chvíli počkat. Přišly tě navštívit tvé dcery. Musela jsi jim přece přispět nějakým zlaťáčkem, ale prožila jsi s nimi hezké odpoledne. Vzala jsi Onyu a Thallan na procházku, šly jste si zaplavat a udělaly jste si piknik. Zeptaly se tě, jak pokračuješ ve válce a tys jim popsala své slavné bitvy, ve kterých jsi porazila zlá monstra. Samozřejmě, že všechny ty krvavé detaily jsi vynechala. Je jim pouze 12 a 10 let a o takových hrůzách by neměly slyšet."
+
+msgctxt "event.17.message"
+msgid "fnv:748320560ce873dc"
+msgstr "Konečně ses pustila do úprav v pokoji pro hosty a zjistila jsi, proč jsi dosud měla problémy s matematikou. Tvůj exmanžel tě totiž neustále přesvědčoval, že takovýto kousek, \"---\", je devět palců."
+
+msgctxt "event.18.message"
+msgid "fnv:e92c5494052e59b9"
+msgstr "Fuj. Ten hnusák tady nechal své špinavé prádlo. A je plné blech! Určitě se nekoupal od doby, cos ho opustila. Vzala jsi tu zablešenou hromadu a hodila ji do ohně, aby ses zbavila blech. Pak jsi dostala nápad. Zabalila jsi jeho ponožky a poslala jsi mu je v balíku. Ať si taky užije trochu smradu."
+
+msgctxt "event.19.message"
+msgid "fnv:14f1516f3af8fff7"
+msgstr "Dnes jsi od něho dostala balíček. V balíčku jsou rozbité a poloprázdné lahvičky, zabalené do tvého spodního prádla. Co jsi od něho odešla, určitě zešílel. Ale alespoň máš pokoj od jeho ustavičného chrápání, kvůli kterému ses nedokázala vyspat. Teď, když se po tolika letech můžeš v klidu vyspat, ti zmizely ty hrozné váčky pod očima. Ještě že to všechno už patří minulosti. Mohla bys mu poslat \"děkovný dopis\"."
+
+msgctxt "event.20.message"
+msgid "fnv:28b174d2b04f6ac7"
+msgstr "Poslala jsi mu dopis, ale ne děkovný. Pokud chce tu látku používat jako tmel, ať si ji vyškrábe mezi prsty na nohou, jak to vždy dělal. Anebo ať si to vyšťárá někde jinde."
+
+msgctxt "event.21.message"
+msgid "fnv:80e66175fa392772"
+msgstr "Teď, když je válka v plném proudu, nemáš na své děti příliš čas. Poslala jsi jim proto alespoň peníze a malý dárek pro každé z nich, aby viděly, jak na ně myslíš a jak moc ti chybí. Doufáš, že válka brzy skončí a ty se vrátíš zpět ke klidnému životu."
+
+msgctxt "event.22.message"
+msgid "fnv:89545dafab72e4e1"
+msgstr "Vypadá to, že ta čarodějnice měla pravdu. Ten nesmysl mezi tvými prsty jde doopravdy použít jako tmel. Okamžitě jsi to začal sbírat od všech svých bojovníků. Po první hodině, když jsi to začal rozpouštět v hrnci, se z toho začíná kouřit. Za chvíli je puch tak hrozný, že jsi málem omdlel. Jeden z tvých mužů ze zoufalství přilil do hrnce džbán medoviny a zápach se konečně trochu zmírnil. Tvá žena asi nemá čich, protože ten smrad se skoro nedá vydržet. Ale funguje to skutečně skvěle."
+
+msgctxt "event.23.message"
+msgid "fnv:3b89ae53d2c9fe26"
+msgstr "Zaslechla jsi o strašném zápachu, který se šíří kolem tvého muže, a dobře se tím bavíš. Ten blázen použil medovinu, aby zmírnil zápach. Ale tím to pouze rozředil a udělal z toho řídkou hmotu. Pokud to použije jako tmel mezi cihlami, brzy mu spadne hrad na hlavu! To bude přinejmenším tak zábavné, jako když se vracel z rybolovu přes čtyři dny. Teď ses ujistila, že muži neumějí číst návody nebo neumějí číst vůbec."
+
+msgctxt "event.24.message"
+msgid "fnv:850c9a93986b5101"
+msgstr "Ta medovina do tmelu asi neměla přijít. Včera jsi zjistil, že všude, kde jsi tmel použil, začínají ze zdi vypadávat cihly. To způsobilo, že několik zdí se zcela zhroutilo. Tak sis vyhledal knihu o stavebnictví a začal jsi studovat, jak se to má doopravdy dělat. Určitě tě tvá žena podvedla! Až se ti dostane do rukou, tak si to pěkně odskáče!"
+
+msgctxt "event.25.message"
+msgid "fnv:f4c3a8b727330099"
+msgstr "To bylo hrozné! Celou věc jsi pozorovala dalekohledem. Hrad tvého muže se rozpadal přímo před očima. Boží mlýny melou pomalu, ale jistě! Teď si ten blázen musí hledat podnájem nebo se pustit do pořádné opravy. Možná tentokrát bude skutečně používat knihu. Divila by ses však, kdyby uměl číst. Teď, když je jeho hrad v takovém stavu, je vhodná příležitost zaútočit."
