@@ -1,6 +1,6 @@
-# Builds the game and both editors with the newest Visual Studio, as somebody
-# who opens src/Heroes3.sln would. No file of the original game is needed: the
-# pictures are grey placeholders.
+# Builds the game and both editors with Visual Studio, as somebody who opens
+# src/Heroes3.sln would. No file of the original game is needed: the pictures
+# are grey placeholders. Only the logs are kept, never the programs.
 name: Visual Studio
 
 on:
@@ -18,35 +18,38 @@ concurrency:
 
 jobs:
   build:
-    runs-on: windows-latest
-    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - program: Heroes3
-            project: src\Game\Heroes3.vcxproj
-          - program: MapEditor
-            project: src\Editor\Map Editor.vcxproj
-          - program: CampaignEditor
-            project: src\CampaignEditor\Campaign Editor.vcxproj
-    name: ${{ matrix.program }}
+          - { name: newest, runner: windows-latest }
+          - { name: "2022", runner: windows-2022 }
+          - { name: newest-with-options, runner: windows-latest, options: "/p:Homm3FixBugs=1 /p:Homm3CheckGameDisc=1" }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Placeholder pictures and import libraries
-        run: python tools\retail_inputs.py --game --h3maped --h3ccmped
-      - name: Build
+      - name: Build src/Heroes3.sln
         shell: pwsh
         run: |
-          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
-          $msbuild = Join-Path $vs 'MSBuild\Current\Bin\MSBuild.exe'
-          & $msbuild -version
-          & $msbuild '${{ matrix.project }}' /m /nologo /p:Configuration=Release /p:Platform=Win32 `
-              '/clp:Summary;ErrorsOnly' '/flp:LogFile=build.log;Verbosity=normal'
-          exit $LASTEXITCODE
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -property installationPath
+          "Visual Studio " + (& $vswhere -latest -property catalog_productDisplayVersion)
+          $options = "${{ matrix.options }}".Split(' ', [StringSplitOptions]::RemoveEmptyEntries)
+          & "$vs\MSBuild\Current\Bin\MSBuild.exe" src\Heroes3.sln /m /nologo `
+            /p:Configuration=Release /p:Platform=Win32 @options `
+            '/clp:Summary;ErrorsOnly' '/flp:LogFile=build.log;Verbosity=normal'
+          $failed = $LASTEXITCODE -ne 0
+          foreach ($program in 'HEROES3.EXE', 'h3maped.exe', 'h3ccmped.exe') {
+            $file = "build\vs\$program"
+            if (Test-Path $file) { "built   $program, $((Get-Item $file).Length) bytes" }
+            else { "MISSING $program"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: log-${{ matrix.program }}
+          name: log-${{ matrix.name }}
           path: build.log
