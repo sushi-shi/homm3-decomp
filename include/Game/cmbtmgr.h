@@ -766,7 +766,12 @@ public:
     void ResetLimitCreature();
     void SetupGridForArmy(const army* thisArmy);
     int UpdateGrid(int bPostGridIsClean, int bSetupGrid);
+    void ComposeBackground();
     void DrawBackground();
+    void DrawScene();
+#ifndef _WIN32
+    void DrawReference(Bitmap16Bit* target, army* flier, int x, int y);
+#endif
     void UpdateCombatArea();
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
     bool is_computer_action() const;

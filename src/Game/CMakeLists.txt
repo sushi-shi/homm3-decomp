@@ -161,6 +161,7 @@ target_sources(Heroes3 PRIVATE
   winmgr.cpp)
 
 if(HOMM3_PLATFORM STREQUAL "POSIX")
+  target_sources(Heroes3 PRIVATE redrawcheck.cpp)
   target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
   target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
   if(EMSCRIPTEN)

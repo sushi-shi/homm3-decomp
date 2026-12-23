@@ -34,6 +34,7 @@
 #include "palette.h"
 #include "path.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "textresource.h"
 #include "town.h"
 #include "townmgr.h"
@@ -3420,6 +3421,7 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT], period);
         gpWindowManager->UpdateScreen(TtlExtent);
+        HOMM3_CHECK_COMBAT_SCREEN("PlayAnimation");
     }
 
     if (nframes > 0)

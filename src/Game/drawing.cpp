@@ -19,6 +19,7 @@
 #include "misc.h"
 #include "palette.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
@@ -602,13 +603,9 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     return update;
 }
 
-void combatManager::DrawBackground()
+// Compose the battlefield without anything that moves.
+void combatManager::ComposeBackground()
 {
-    if (IsQuickCombat())
-        return;
-    if (bBackgroundDrawn)
-        return;
-
     ResourceManager::GetBackdrop(cBkgName, SaveScreenPostGrid);
 
     if (iElevationOverlay >= 0) {
@@ -645,6 +642,16 @@ void combatManager::DrawBackground()
                              COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT,
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
+}
+
+void combatManager::DrawBackground()
+{
+    if (IsQuickCombat())
+        return;
+    if (bBackgroundDrawn)
+        return;
+
+    ComposeBackground();
     SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
                      gpWindowManager->screenBitmap, 0, 0, false);
     bBackgroundDrawn = 1;
@@ -742,6 +749,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         Extent.iMinX, Extent.iMinY, false);
     DrawFrame(false);
     gpWindowManager->UpdateScreen(Extent);
+    HOMM3_CHECK_COMBAT_SCREEN("UpdateMouseGrid");
 
     Extent = SaveExtent;
     LimitToExtent = iSaveLimitToExtent;
@@ -776,61 +784,11 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 //   rows 6..10     <----      in open battles all rows run left to right
 //
 // A moving bridge goes down before its row and the lowered rope goes
-// over it afterward. Chat and status panels are drawn last.
-void combatManager::DrawFrame(bool update,
-                              bool bLimitCreatureEffect,
-                              bool bLimitDraw, int iDelay,
-                              bool bRefreshBackground,
-                              bool bDoDelayTil)
+// over it afterward.
+void combatManager::DrawScene()
 {
-    if (bBattleOver)
-        return;
-    if (IsQuickCombat())
-        return;
-    if (!bCombatShowIt)
-        return;
-
     int column;
     int row;
-    SLimitData temp_limits;
-
-    if (bLimitCreatureEffect) {
-        ComputeMaxExtent();
-        LimitToExtent = 1;
-    }
-
-    if (chatMan.ChatChanged()) {
-        LimitToExtent = 0;
-        bLimitCreatureEffect = bLimitDraw = false;
-        if (bBackgroundDrawn) {
-            SaveScreenPostGrid->Draw(
-                mainWindow->m_chatWidget->x,
-                mainWindow->m_chatWidget->y,
-                mainWindow->m_chatWidget->width,
-                mainWindow->m_chatWidget->height,
-                gpWindowManager->screenBitmap,
-                mainWindow->m_chatWidget->x,
-                mainWindow->m_chatWidget->y, false);
-        } else {
-            DrawBackground();
-        }
-    } else if (bRefreshBackground) {
-        if (bBackgroundDrawn) {
-            if (bLimitCreatureEffect || bLimitDraw || LimitToExtent) {
-                SaveScreenPostGrid->Draw(
-                    Extent.iMinX, Extent.iMinY,
-                    Extent.Width(), Extent.Height(),
-                    gpWindowManager->screenBitmap,
-                    Extent.iMinX, Extent.iMinY, false);
-            } else {
-                SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
-                                 gpWindowManager->screenBitmap,
-                                 0, 0, false);
-            }
-        } else {
-            DrawBackground();
-        }
-    }
 
     for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
         for (column = 1; column < COMBAT_GRID_LAST_COLUMN; column++) {
@@ -930,13 +888,70 @@ void combatManager::DrawFrame(bool update,
             DrawObject(wallImages[eWallSectionDoorRope][iDoorStatus],
                        traits.x, traits.y);
         }
-        PollSound();
+        if (!HOMM3_DRAWING_REFERENCE)
+            PollSound();
     }
 
     if (fortificationLevel > eFortificationNone)
         DrawWallAt(LOWER_WALL_RIGHT_GRIDINDEX, -1);
     if (fortificationLevel > eFortificationNone)
         DrawWallAt(LOWER_TOWER_DRAW_GRIDINDEX, -1);
+}
+
+// Restore the background, draw the scene and, last, the chat and status
+// panels. A limited frame redraws only the bounds of what changes.
+void combatManager::DrawFrame(bool update,
+                              bool bLimitCreatureEffect,
+                              bool bLimitDraw, int iDelay,
+                              bool bRefreshBackground,
+                              bool bDoDelayTil)
+{
+    if (bBattleOver)
+        return;
+    if (IsQuickCombat())
+        return;
+    if (!bCombatShowIt)
+        return;
+
+    if (bLimitCreatureEffect) {
+        ComputeMaxExtent();
+        LimitToExtent = 1;
+    }
+
+    if (chatMan.ChatChanged()) {
+        LimitToExtent = 0;
+        bLimitCreatureEffect = bLimitDraw = false;
+        if (bBackgroundDrawn) {
+            SaveScreenPostGrid->Draw(
+                mainWindow->m_chatWidget->x,
+                mainWindow->m_chatWidget->y,
+                mainWindow->m_chatWidget->width,
+                mainWindow->m_chatWidget->height,
+                gpWindowManager->screenBitmap,
+                mainWindow->m_chatWidget->x,
+                mainWindow->m_chatWidget->y, false);
+        } else {
+            DrawBackground();
+        }
+    } else if (bRefreshBackground) {
+        if (bBackgroundDrawn) {
+            if (bLimitCreatureEffect || bLimitDraw || LimitToExtent) {
+                SaveScreenPostGrid->Draw(
+                    Extent.iMinX, Extent.iMinY,
+                    Extent.Width(), Extent.Height(),
+                    gpWindowManager->screenBitmap,
+                    Extent.iMinX, Extent.iMinY, false);
+            } else {
+                SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
+                                 gpWindowManager->screenBitmap,
+                                 0, 0, false);
+            }
+        } else {
+            DrawBackground();
+        }
+    }
+
+    DrawScene();
 
     mainWindow->DrawChatText(false);
     if (gConfig.iCombatViewArmy)
@@ -958,6 +973,7 @@ void combatManager::DrawFrame(bool update,
         } else {
             UpdateCombatArea();
         }
+        HOMM3_CHECK_COMBAT_SCREEN("DrawFrame");
     }
 
     if (bLimitCreatureEffect || bLimitDraw)
@@ -1832,3 +1848,56 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     if (!leave_last_frame)
         DrawFrame(true, false, false, iDelay, true, true);
 }
+
+#ifndef _WIN32
+// Draw the state of the battle from scratch, leaving the game's own
+// pictures and bounds as they were (redrawcheck.h).
+void combatManager::DrawReference(Bitmap16Bit* target, army* flier, int x, int y)
+{
+    static Bitmap16Bit pre_grid(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
+    static Bitmap16Bit post_grid(SCREEN_WIDTH, SCREEN_HEIGHT);
+
+    Bitmap16Bit* save_screen = gpWindowManager->screenBitmap;
+    Bitmap16Bit* save_pre = SaveScreenPreGrid;
+    Bitmap16Bit* save_post = SaveScreenPostGrid;
+    const SLimitData save_extent = Extent;
+    const bool save_biggest = SaveBiggestExtent;
+    const int save_limit = LimitToExtent;
+    const int save_compute = ComputeExtentOnly;
+    const int save_grid_showing = bGridWasShowing;
+    unsigned char save_shade[COMBAT_GRID_CELLS];
+    memcpy(save_shade, iLastDrawGridShade, sizeof(save_shade));
+
+    SaveScreenPreGrid = &pre_grid;
+    SaveScreenPostGrid = &post_grid;
+    gpWindowManager->screenBitmap = target;
+    SaveBiggestExtent = false;
+    LimitToExtent = 0;
+    ComputeExtentOnly = 0;
+
+    ComposeBackground();
+    for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++)
+        if (cell[hex].background_offset != -1)
+            post_grid.Darken(cell[hex].hexULX, cell[hex].hexULY,
+                             COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
+                             CombatCellShaded, 0, 0);
+    post_grid.Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, target, 0, 0, false);
+    DrawScene();
+    if (mainWindow->m_chatWidget)
+        mainWindow->m_chatWidget->Draw();
+    if (gConfig.iCombatViewArmy)
+        DrawCreatureAndHeroSubwindows();
+    if (flier)
+        flier->DrawToBuffer(x, y, 0);
+
+    gpWindowManager->screenBitmap = save_screen;
+    SaveScreenPreGrid = save_pre;
+    SaveScreenPostGrid = save_post;
+    Extent = save_extent;
+    SaveBiggestExtent = save_biggest;
+    LimitToExtent = save_limit;
+    ComputeExtentOnly = save_compute;
+    bGridWasShowing = save_grid_showing;
+    memcpy(iLastDrawGridShade, save_shade, sizeof(save_shade));
+}
+#endif

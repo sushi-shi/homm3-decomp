@@ -8,6 +8,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "sample.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -170,6 +171,8 @@ int army::Fly(int destIndex)
                     = GameTime::NextFrameTime(
                         glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FLY_PERIOD);
                 gpWindowManager->UpdateScreen(TtlExtent);
+                HOMM3_CHECK_COMBAT_FLIGHT("Fly", this, static_cast<int>(x),
+                                          static_cast<int>(y));
             }
         }
     }
