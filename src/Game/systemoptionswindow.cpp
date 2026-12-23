@@ -317,6 +317,7 @@ void TSystemOptionsWindow::ShowLanguage()
         it->first->SetText((*GameText)[it->second]);
     if (m_languageButton)
         m_languageButton->SetText(language::Name(language::Current()));
+    ReplaceBackground();
     DrawWindow(false);
     gpWindowManager->UpdateScreen();
 }

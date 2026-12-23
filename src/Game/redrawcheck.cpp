@@ -4,18 +4,36 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <string>
+#include <typeinfo>
+#include <vector>
 
+#ifndef __EMSCRIPTEN__
+#include <execinfo.h>
+#endif
+
+#include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "army.h"
 #include "bitmap16.h"
 #include "cmbtmgr.h"
+#include "drawprobe.h"
+#include "game.h"
+#include "global.h"
+#include "kb.h"
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "screen.h"
+#include "smackmgr.h"
+#include "townmgr.h"
+#include "window.h"
 #include "winmgr.h"
 
 #include "../Platform/Host.h"
 #include "../Platform/Window.h"
+
+extern int gbInPollSound;
 
 namespace {
 
@@ -31,9 +49,15 @@ const std::string& folder()
     return path;
 }
 
+// The rows of a 16-bit picture of the whole screen.
+struct Picture {
+    const unsigned short* pixels;
+    int pitch;  // in pixels
+    const unsigned short* row(int y) const { return pixels + y * pitch; }
+};
+
 // The rows of both pictures, the screen left and the reference right.
-void writePicture(const std::string& path, const unsigned short* screen, int screenPitch,
-                  const Bitmap16Bit& reference)
+void writePicture(const std::string& path, const Picture& picture, const Picture& reference)
 {
     std::FILE* file = std::fopen(path.c_str(), "wb");
     if (!file)
@@ -42,7 +66,7 @@ void writePicture(const std::string& path, const unsigned short* screen, int scr
     for (int y = 0; y < SCREEN_HEIGHT; ++y) {
         unsigned char row[2 * SCREEN_WIDTH * 3];
         unsigned char* out = row;
-        const unsigned short* lines[2] = { screen + y * screenPitch, reference.GetMap(0, y) };
+        const unsigned short* lines[2] = { picture.row(y), reference.row(y) };
         for (const unsigned short* line : lines) {
             for (int x = 0; x < SCREEN_WIDTH; ++x) {
                 *out++ = static_cast<unsigned char>((line[x] >> 11) << 3);
@@ -55,26 +79,81 @@ void writePicture(const std::string& path, const unsigned short* screen, int scr
     std::fclose(file);
 }
 
-// Compares the area on the player's screen with the reference, leaving
-// out the pointer, which lies over both.
-void compare(const char* where, const SLimitData& area, const Bitmap16Bit& reference)
+Picture playersScreen()
+{
+    return { platform::window::screen(), platform::window::screenPitch() / 2 };
+}
+
+Picture gamesBuffer()
+{
+    Bitmap16Bit* buffer = gpWindowManager->screenBitmap;
+    return { buffer->GetMap(), buffer->GetPitch() / 2 };
+}
+
+typedef std::vector<unsigned short> Saved;
+
+Saved save(const Picture& picture)
+{
+    Saved copy;
+    copy.reserve(SCREEN_WIDTH * SCREEN_HEIGHT);
+    for (int y = 0; y < SCREEN_HEIGHT; ++y)
+        copy.insert(copy.end(), picture.row(y), picture.row(y) + SCREEN_WIDTH);
+    return copy;
+}
+
+void putBack(const Saved& copy)
+{
+    Bitmap16Bit* buffer = gpWindowManager->screenBitmap;
+    for (int y = 0; y < SCREEN_HEIGHT; ++y)
+        std::memcpy(buffer->GetMap(0, y), &copy[y * SCREEN_WIDTH], SCREEN_WIDTH * 2);
+}
+
+Picture view(const Saved& copy) { return { copy.data(), SCREEN_WIDTH }; }
+
+std::FILE* reportFile()
 {
     static std::FILE* report = std::fopen((folder() + "/redraw.txt").c_str(), "w");
+    if (!report)
+        platform::host::report("redraw check", "cannot write in %s", folder().c_str());
+    return report;
+}
+
+// The checks made of each kind, for the summary of a run.
+std::map<std::string, int>& counts()
+{
+    static std::map<std::string, int> checks;
+    return checks;
+}
+
+void writeSummary()
+{
+    std::FILE* file = std::fopen((folder() + "/checks.txt").c_str(), "w");
+    if (!file)
+        return;
+    for (const auto& [name, count] : counts())
+        std::fprintf(file, "%7d %s\n", count, name.c_str());
+    std::fclose(file);
+}
+
+// Compares the area of a picture with the reference. The pointer lies
+// over the player's screen only.
+void compare(const char* where, const SLimitData& area, const Picture& picture,
+             const Picture& reference, bool leaveOutPointer)
+{
     static int checks = 0;
     static int faults = 0;
-    if (!report) {
-        platform::host::report("redraw check", "cannot write in %s", folder().c_str());
+    std::FILE* report = reportFile();
+    if (!report)
         return;
-    }
 
-    const RECT pointer = gpMouseManager->GetDrawnRect();
-    const unsigned short* screen = platform::window::screen();
-    const int pitch = platform::window::screenPitch() / 2;
+    RECT pointer = { 0, 0, 0, 0 };
+    if (leaveOutPointer)
+        pointer = gpMouseManager->GetDrawnRect();
     SLimitData bounds = heroWindowManager::NullLimits;
     int wrong = 0;
     for (int y = area.iMinY; y <= area.iMaxY; ++y) {
-        const unsigned short* shown = screen + y * pitch;
-        const unsigned short* wanted = reference.GetMap(0, y);
+        const unsigned short* shown = picture.row(y);
+        const unsigned short* wanted = reference.row(y);
         for (int x = area.iMinX; x <= area.iMaxX; ++x) {
             if (shown[x] == wanted[x])
                 continue;
@@ -85,22 +164,149 @@ void compare(const char* where, const SLimitData& area, const Bitmap16Bit& refer
         }
     }
     ++checks;
+    if (!counts()[where]++)
+        writeSummary();
     if (wrong) {
         ++faults;
         std::fprintf(report, "%s: %d pixels in %d,%d..%d,%d (fault %d, check %d)\n",
                      where, wrong, bounds.iMinX, bounds.iMinY,
                      bounds.iMaxX, bounds.iMaxY, faults, checks);
-        if (faults <= kPictures) {
+        // One picture for each place that goes wrong.
+        static std::map<std::string, int> pictures;
+        const std::string place = std::string(where) + std::to_string(bounds.iMinX) + ","
+            + std::to_string(bounds.iMinY);
+        if (static_cast<int>(pictures.size()) < kPictures && !pictures[place]++) {
             char name[32];
             std::snprintf(name, sizeof(name), "/fault-%03d.ppm", faults);
-            writePicture(folder() + name, screen, pitch, reference);
+            writePicture(folder() + name, picture, reference);
         }
         platform::host::report("redraw check", "%s: %d pixels differ from a complete redraw",
                                where, wrong);
     } else if (checks % 100 == 0) {
         std::fprintf(report, "%d checks, %d faults\n", checks, faults);
+        writeSummary();
     }
     std::fflush(report);
+}
+
+// The name of a window's class, without the length in front.
+std::string className(const heroWindow& window)
+{
+    std::string name = typeid(window).name();
+    return name.substr(name.find_first_not_of("0123456789"));
+}
+
+void seeThroughTwice(const char* operation, int pixels, int left, int top, int right, int bottom)
+{
+    std::FILE* report = reportFile();
+    if (!report)
+        return;
+    const heroWindow* window = gpWindowManager->GetTopWindow();
+    std::fprintf(report, "%s drawn again over itself: %d pixels in %d,%d..%d,%d under %s\n",
+                 operation, pixels, left, top, right, bottom,
+                 window ? className(*window).c_str() : "no window");
+    std::fflush(report);
+#ifndef __EMSCRIPTEN__
+    void* calls[16];
+    backtrace_symbols_fd(calls, backtrace(calls, 16), fileno(report));
+#endif
+    platform::host::report("redraw check", "%s drawn again over itself: %d pixels", operation,
+                           pixels);
+}
+
+// While a reference is drawn, the game shows nothing, moves nothing and
+// plays nothing.
+class Aside {
+public:
+    Aside() : m_screen(save(gamesBuffer())), m_fade(gpWindowManager->isWaitingForFadeIn),
+              m_poll(gbInPollSound)
+    {
+        gpWindowManager->isWaitingForFadeIn = true;
+        gbInPollSound = 1;
+        draw_probe::pause(true);
+    }
+    ~Aside()
+    {
+        putBack(m_screen);
+        gpWindowManager->isWaitingForFadeIn = m_fade;
+        gbInPollSound = m_poll;
+        draw_probe::pause(false);
+    }
+    const Saved& screen() const { return m_screen; }
+
+private:
+    Saved m_screen;
+    bool m_fade;
+    int m_poll;
+};
+
+// The map inside its frame.
+const SLimitData kMapArea(8, 8, 599, 551);
+const SLimitData kTownArea(0, 0, SCREEN_WIDTH - 1, 373);
+
+// A colour that neither the map nor a town uses for much.
+const unsigned short kUnpainted = 0xf81f;
+
+// The animation of the map as it was last drawn.
+struct MapPhase {
+    int animation = -1;
+    int walk = 0;
+    bool moving = false;
+    unsigned long colours = 0;
+    int x = 0, y = 0, z = 0;
+};
+MapPhase g_map;
+bool g_shown = false;
+
+// Windows that draw more than their widgets: a complete redraw of the
+// window is not what the player sees.
+bool drawsBeyondWidgets(const std::string& name)
+{
+    return name == "TSingleSelectionWindow";
+}
+
+bool isMapWindow(const heroWindow* window)
+{
+    return gpAdvManager && window == gpAdvManager->advWindow;
+}
+
+bool isTownWindow(const heroWindow* window)
+{
+    return gpTownManager && gpTownManager->currTown && window == gpTownManager->townWindow;
+}
+
+// The map as it was last drawn, unless its colours or its hero moved on.
+void checkMap()
+{
+    advManager* map = gpAdvManager;
+    if (map->bHeroMoving || g_map.moving || g_map.animation < 0
+        || g_map.colours != glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT]
+        || g_map.x != map->map_origin.x || g_map.y != map->map_origin.y
+        || g_map.z != map->map_origin.z)
+        return;
+    Aside aside;
+    const int animation = map->animCtr;
+    const int walk = map->cursorFrameCount;
+    const MapPhase phase = g_map;
+    map->animCtr = g_map.animation;
+    map->cursorFrameCount = g_map.walk;
+    gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, kUnpainted);
+    map->CompleteDraw(g_map.x, g_map.y, g_map.z, true, false);
+    map->animCtr = animation;
+    map->cursorFrameCount = walk;
+    g_map = phase;
+    compare("adventure map", kMapArea, view(aside.screen()), gamesBuffer(), false);
+}
+
+// The town over nothing against the town over itself.
+void checkTown()
+{
+    Aside aside;
+    gpTownManager->DrawTown(0, 0, false);
+    const Saved over = save(gamesBuffer());
+    gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, kUnpainted);
+    gpTownManager->DrawTown(0, 0, false);
+    compare("town", kTownArea, view(over), gamesBuffer(), false);
 }
 
 }
@@ -116,7 +322,60 @@ void combatScreen(const char* where, army* flier, int x, int y)
         return;
     static Bitmap16Bit reference(SCREEN_WIDTH, SCREEN_HEIGHT);
     gpCombatManager->DrawReference(&reference, flier, x, y);
-    compare(where, combatManager::CombatAreaLimits, reference);
+    compare(where, combatManager::CombatAreaLimits, playersScreen(),
+            { reference.GetMap(), reference.GetPitch() / 2 }, true);
+}
+
+void shown()
+{
+    if (folder().empty())
+        return;
+    g_shown = true;
+    draw_probe::watch(gpWindowManager->screenBitmap->GetMap(), SCREEN_WIDTH, SCREEN_HEIGHT,
+                      seeThroughTwice);
+    draw_probe::shown();
+}
+
+void mapDrawn()
+{
+    if (folder().empty() || gbDrawingPuzzle || gbAllBlack)
+        return;
+    g_map.animation = gpAdvManager->animCtr;
+    g_map.walk = gpAdvManager->cursorFrameCount;
+    g_map.moving = gpAdvManager->bHeroMoving;
+    g_map.colours = glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT];
+    g_map.x = gpAdvManager->map_origin.x;
+    g_map.y = gpAdvManager->map_origin.y;
+    g_map.z = gpAdvManager->map_origin.z;
+}
+
+void idle()
+{
+    if (folder().empty() || !g_shown || gpWindowManager->isWaitingForFadeIn || VideoPlaying())
+        return;
+    g_shown = false;
+    heroWindow* window = gpWindowManager->GetTopWindow();
+    if (!window)
+        return;
+    const std::string name = className(*window);
+    compare(("screen: " + name).c_str(), heroWindowManager::ScreenLimits, playersScreen(),
+            gamesBuffer(), true);
+
+    if (isMapWindow(window))
+        checkMap();
+    else if (isTownWindow(window))
+        checkTown();
+
+    if (drawsBeyondWidgets(name))
+        return;
+    SLimitData area = heroWindowManager::ScreenLimits;
+    // The hint of the map's status line is written over the finished window.
+    if (isMapWindow(window))
+        area.iMaxY = kMapArea.iMaxY;
+    Aside aside;
+    window->DrawReference();
+    compare(("window: " + name).c_str(), area, view(aside.screen()),
+            gamesBuffer(), false);
 }
 
 }

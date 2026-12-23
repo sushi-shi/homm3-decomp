@@ -22,6 +22,7 @@
 #include "bitmap816.h"
 #include "netmsg.h"
 #include "remote.h"
+#include "redrawcheck.h"
 #include "seerhut.h"
 #include "townmgr.h"
 #include "philai.h"
@@ -3427,6 +3428,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
 
     gpMouseManager->Disable();
     cursorDrawn = 0;
+    HOMM3_CHECK_MAP_DRAWN();
 
     int x;
     int y;

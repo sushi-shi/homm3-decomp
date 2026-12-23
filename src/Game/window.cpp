@@ -63,8 +63,8 @@ heroWindow::~heroWindow()
         delete background;
 }
 
-// Save the background before darkening the shadow. A second pass over
-// a smaller rectangle leaves a lighter rim on each strip.
+// A second pass over a smaller rectangle leaves a lighter rim on each
+// strip of the shadow.
 //
 //     +----------------+  .  top of window
 //     |                |  .  8 pixels
@@ -75,6 +75,19 @@ heroWindow::~heroWindow()
 //        |################|  bottom strip
 //        +----------------+
 //     <8>
+void heroWindow::DarkenShadow() const
+{
+    gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset + 1,
+                                           DropShadowXOffset - 1, height - DropShadowYOffset - 1);
+    gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset,
+                                           DropShadowXOffset, height - DropShadowYOffset);
+    gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset + 1, y + height,
+                                           width - 2, DropShadowYOffset - 1);
+    gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset, y + height,
+                                           width, DropShadowYOffset);
+}
+
+// Save the background before darkening the shadow.
 int heroWindow::Open(int newPriority, bool update)
 {
     if (status & VISIBLE)
@@ -84,16 +97,8 @@ int heroWindow::Open(int newPriority, bool update)
             return 3;
     }
     priority = newPriority;
-    if (type & DROP_SHADOW) {
-        gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset + 1,
-                                               DropShadowXOffset - 1, height - DropShadowYOffset - 1);
-        gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset,
-                                               DropShadowXOffset, height - DropShadowYOffset);
-        gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset + 1, y + height,
-                                               width - 2, DropShadowYOffset - 1);
-        gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset, y + height,
-                                               width, DropShadowYOffset);
-    }
+    if (type & DROP_SHADOW)
+        DarkenShadow();
     if (VideoPlaying()) {
         DrawWindow(false);
         VideoDrawCurrentFrame();
@@ -294,6 +299,20 @@ void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
     }
 }
 
+#ifndef _WIN32
+// Draw the window as Open does, for redrawcheck.cpp.
+void heroWindow::DrawReference()
+{
+    if (background) {
+        background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
+                         gpWindowManager->screenBitmap, x, y, false);
+        if (type & DROP_SHADOW)
+            DarkenShadow();
+    }
+    DrawWindow(false);
+}
+#endif
+
 int heroWindow::SaveBackground()
 {
     if (type & DROP_SHADOW)
@@ -302,6 +321,16 @@ int heroWindow::SaveBackground()
         background = new Bitmap16Bit(width, height);
     background->Grab(gpWindowManager->screenBitmap, x, y);
     return 0;
+}
+
+// Something below the open window was drawn again, over the window too.
+// Save the new background, shade it and leave the window to be drawn.
+void heroWindow::ReplaceBackground()
+{
+    if (background)
+        background->Grab(gpWindowManager->screenBitmap, x, y);
+    if (type & DROP_SHADOW)
+        DarkenShadow();
 }
 
 // Restore the whole saved bitmap, including any shadow, then discard it.

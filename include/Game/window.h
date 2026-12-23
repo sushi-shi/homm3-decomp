@@ -80,12 +80,14 @@ public:
     widget* GetWidget(int id);
     void SetFocus(int id);
     int GetFocus();
+    void ReplaceBackground();
 
 protected:
     static int HeroWindowHandler(message& msg);
 
 private:
     enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
+    void DarkenShadow() const;
     int SaveBackground();
     void RestoreBackground(bool update);
 
@@ -103,6 +105,9 @@ public:
     virtual void DrawWindow(bool update, int iLowID = MIN_WIDGET_ID,
                             int iHighID = MAX_WIDGET_ID);
     virtual void DoModal(bool fadeIn);
+#ifndef _WIN32
+    void DrawReference();
+#endif
 
 protected:
     void delete_widgets();

@@ -3,6 +3,7 @@
 #include "csprite.h"
 
 #include "cspriteframe.h"
+#include "drawprobe.h"
 #include "palette.h"
 
 // ResourceManager::GetSprite builds all sequences when it loads a DEF.
@@ -153,6 +154,7 @@ void CSprite::DrawCreature(int seqnum, int framenum, int sx, int sy,
                            int dx, int dy, int dw, int dh, int dpitch,
                            bool hflip, unsigned short outcolor) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
     s[seqnum]->f[framenum]->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
         *p, hflip, outcolor);
@@ -163,6 +165,7 @@ void CSprite::DrawCreatureAlpha(int seqnum, int framenum, int sx, int sy,
                                 int dx, int dy, int dw, int dh, int dpitch,
                                 bool hflip, unsigned short outcolor) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, sw, sh);
     s[seqnum]->f[framenum]->DrawCreatureAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, outcolor);
 }
@@ -191,6 +194,7 @@ void CSprite::DrawAdvObjWithFlagAlpha(int framenum, int sx, int sy,
                                      unsigned short outcolor,
                                      bool hflip) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawAdvObjWithFlagAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor, hflip);
 }
@@ -199,6 +203,7 @@ void CSprite::DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
                                unsigned short* dst, int dx, int dy, int dw,
                                int dh, int dpitch, bool hflip) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawAdvObjShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -231,6 +236,7 @@ void CSprite::DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                              int dh, int dpitch, bool hflip,
                              bool vflip) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawTileShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
@@ -240,6 +246,7 @@ void CSprite::DrawShroudTile(int framenum, int sx, int sy, int sw, int sh,
                              int dh, int dpitch, bool hflip,
                              bool vflip) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawShroudTile(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
@@ -257,6 +264,7 @@ void CSprite::DrawHeroShadow(int seqnum, int framenum, int sx, int sy,
                              int dx, int dy, int dw, int dh, int dpitch,
                              bool hflip) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
     s[seqnum]->f[framenum]->DrawHeroShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -266,6 +274,7 @@ void CSprite::DrawHeroAlpha(int seqnum, int framenum, int sx, int sy,
                             int dx, int dy, int dw, int dh, int dpitch,
                             bool hflip) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, sw, sh);
     s[seqnum]->f[framenum]->DrawHeroAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -276,6 +285,7 @@ void CSprite::DrawCombatHero(int seqnum, int framenum, int sx, int sy,
                              int dx, int dy, int dw, int dh, int dpitch,
                              bool hflip) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
     s[seqnum]->f[framenum]->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, 0);
 }
@@ -285,6 +295,10 @@ void CSprite::DrawSpellEffect(int seqnum, int framenum, int sx, int sy,
                               int dx, int dy, int dw, int dh, int dpitch,
                               bool hflip, bool alpha) const
 {
+#ifndef _WIN32
+    // A repeated opaque picture says nothing: only the blend is watched.
+    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, alpha ? sw : 0, sh);
+#endif
     s[seqnum]->f[framenum]->DrawSpellEffect(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, alpha);
 }
@@ -300,6 +314,7 @@ void CSprite::DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
 void CSprite::DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawAdvObjShadowScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
@@ -323,6 +338,7 @@ void CSprite::DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
 void CSprite::DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
     int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const
 {
+    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
     s[0]->f[framenum]->DrawAdvObjShadowScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
