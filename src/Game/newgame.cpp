@@ -19,25 +19,25 @@
 #include "window.h"
 #include "winmgr.h"
 
-// Dead in retail (never used; confirmed in Complete): this flag stays set.
-//
+// Dead in retail (never used; confirmed in Complete): the cursor flag of
+// Heroes II's new-game chat line, whose code is gone.
 // Evidence: Dreamcast has the same unnamed 1 at 0x1cda94. It accounts
-// for all the initialized data in newgame.obj. Its purpose is unknown.
-DATA(0x00681718) static int g_newGameUnreadFlag = 1;
+// for all the initialized data in newgame.obj. Heroes II sets it to 1 too.
+DATA(0x00681718) static int NGKPcursorFlashOn = 1;
 
-// Dead in retail (never used; confirmed in Complete): the purpose of
-// these five variables is unknown.
-// FLAGGED FOR CLEANUP (accepted for 100%): the names are placeholders whose
-// suffixes only reproduce positions between the terrain masks.
-//
+// Dead in retail (never used; confirmed in Complete): the rest of the chat
+// line: cursor position, text, background picture and displayed text.
+// FLAGGED FOR CLEANUP (accepted for 100%): g_newGameUnreadType is a placeholder
+// whose suffix only reproduces its position between the terrain masks. The
+// others are Heroes II's names and fall in the right places by themselves.
 // Evidence: Dreamcast leaves the same five dwords untouched in newgame.obj
 // at 0x1e9154, 0x1e9160, 0x1e916c, 0x1e9178 and 0x1e9180. Chinese AB and
 // SoD 3.1 have the same gaps, which precede the masks in Chinese RoE.
-DATA(0x0069ca84) static int g_newGameUnreadStatus;
+DATA(0x0069ca84) static int NGKPcursorIndex;
 DATA(0x0069ca90) static int g_newGameUnreadType;
-DATA(0x0069ca9c) static int g_newGameUnreadIndex;
-DATA(0x0069caa8) static int g_newGameUnreadMode;
-DATA(0x0069cab0) static int g_newGameUnreadTimer;
+DATA(0x0069ca9c) static char* cNGKPCore;
+DATA(0x0069caa8) static int NGKPBkg;
+DATA(0x0069cab0) static char* cNGKPDisplay;
 
 VA(0x005132b0, 0x1B)
 DC_ADDRESS(0x103494, 0x20)

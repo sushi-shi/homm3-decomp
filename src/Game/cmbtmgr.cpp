@@ -118,7 +118,7 @@ DATA(0x0063be60) const combatManager::TWallTarget combatManager::wallTargets[kNu
 //
 // Evidence: In Complete the seed separates the obstacle names from
 // the wall names in .data.
-DATA(0x0066d840) int g_combatSeed = 1;
+DATA(0x0066d840) int giSeed = 1;
 // The art and its screen coordinates are fixed. walls.txt supplies the
 // section names and hit points.
 //
@@ -1184,7 +1184,7 @@ OD_ADDRESS(0x4b3ec0, 0x3be)
 DC_LOC(1178, 162)
 void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
 {
-    g_combatSeed = iSeed;
+    giSeed = iSeed;
     SRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     map_point = point;
     EventCell = gpAdvManager->GetCell(point);

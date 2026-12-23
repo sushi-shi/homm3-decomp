@@ -54,7 +54,7 @@ private:
 SIZE(TMainMenu, 0x54);
 
 // EarlySetup records the CD check result for oldmain and the menu.
-// Dreamcast stores it at 0x1cb7e0. The name follows HoMM2's iCDRomErr.
-extern int g_cdRomErr;
+// Dreamcast stores it at 0x1cb7e0. The name is Heroes II's.
+extern int iCDRomErr;
 
 #endif  /* HOMM3_MAINMENU_H */

@@ -23,6 +23,13 @@ proof sources are:
   names, keys and nesting of the game and of a later revision of the map
   editor. Complete's retail RTTI wins where both name a type.
 
+Heroes II's CodeView names come after all of these. Use one only where
+Heroes III has no native name, the item is the same thing, and the name is
+in Heroes II's own symbols rather than our reconstruction. For an
+uninitialized variable, check that its hash also fits Complete's `.bss`
+order. [original-names-heroes2.tsv](../reference/original-names-heroes2.tsv)
+lists the names taken and what supports each.
+
 Decided 2026-10-08. Renaming back to proven originals is planned soon. The
 cross-platform port later normalizes names to its own consistent format; that
 is not done in the decomp.

@@ -63,8 +63,8 @@ src/Game/ai_player.cpp	bound	*	*[[]resource] < *	an adventure-AI trade reserve i
 src/Game/cmbtmgr.cpp	bound	5	*rand() % 5 == 0*	a one-in-five roll per leftover creature (the remainder of origNumTroops / 5)
 include/Game/cmbtmgr.h	dimension	*	*;  // +0x*	a retail member array's extent, fixed by the layout offsets in its comment
 src/Game/hero.cpp	bound	*	*GetNumberOfRows() < *	the row count of the text resource this loader reads (MOVEMENT.TXT, BALLIST.TXT); the TXT file fixes it
-src/Game/hero.cpp	bound	12	*<= 12*	the experience table's length (g_experienceForLevel[12], retail data); past level 12 a formula takes over
-src/Game/hero.cpp	dimension	12	static short g_experienceForLevel[[]12] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+src/Game/hero.cpp	bound	12	*<= 12*	the experience table's length (gMinExpForLevel[12], retail data); past level 12 a formula takes over
+src/Game/hero.cpp	dimension	12	static short gMinExpForLevel[[]12] = {	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
 src/Game/hero.cpp	bound	6	*playerOwner < 6 &&*	a retail bug kept as written: the bound is six, not kNumPlayers, so computer players 6 and 7 never get the bonus (comment above)
 src/ResourceManager/palette.cpp	size	3	memmove(Palette + begin*	one RGB triple's byte count in a 24-bit palette (colour cycling shifts the range by one entry)
 src/Game/spells.cpp	dimension	*	unsigned char g_bolt*Colors[[]*][[]*] = {	a retail data table's shape (DATA on the line above): its initializer and the image's data layout fix it; the inner 3 is one RGB triple

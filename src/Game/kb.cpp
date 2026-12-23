@@ -208,12 +208,12 @@ static const int g_progressSegments = 20;
 DATA(0x00699578)
 int gbInPollSound = 0;
 // SetupCDRom and the main menu use the result of SetupCDDrive.
-DATA(0x0069957c) int g_cdRomErr = 0;
+DATA(0x0069957c) int iCDRomErr = 0;
 // EarlySetup initializes the managers and game data once.
 DATA(0x00699580)
 int bEarlySetupDone = 0;
 DATA(0x00699584)
-static int g_runStartEventsOnEntry = 0;
+static int bForceCheckTimeEvent = 0;
 DATA(0x00699588)
 int giNormalDialogStart = 0;
 
@@ -463,7 +463,7 @@ static void SetupCDRom()
 {
     int oldNoSound = gbNoSound;
 
-    switch (g_cdRomErr) {
+    switch (iCDRomErr) {
     case CD_ROM_DRIVE_UNAVAILABLE:
         gpMouseManager->ShowPointer(false);
         gbNoSound = 1;
@@ -543,7 +543,7 @@ int EarlySetup()
     AI_initialize();
     if (!InterpretCommandLine())
         return 1;
-    g_cdRomErr = SetupCDDrive();
+    iCDRomErr = SetupCDDrive();
     if (!LoadAnimHeaders())
         ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
             "\xb2\xbb\xc4\xdc\xb3\xf5\xca\xbc\xbb\xaf\xd7\xca\xd4\xb4 - "
@@ -552,18 +552,18 @@ int EarlySetup()
         ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
             "\xb2\xbb\xc4\xdc\xb3\xf5\xca\xbc\xbb\xaf\xd7\xca\xd4\xb4 - "
             "\xbf\xc9\xc4\xdc\xb4\xc5\xc5\xcc\xd3\xd0\xce\xca\xcc\xe2\xa1\xa3"));
-    if (!g_cdRomErr) {
+    if (!iCDRomErr) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
                 for (i = 0; 1; i++) {
                     if (i >= numAnim) {
-                        g_cdRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
+                        iCDRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
                         break;
                     }
                     if (!stricmp(AnimHeader[i].filename,
                                  DATA_COMPGEN(0x0067f5e0, expansionOneVideoName,
                                      "h3abab1.smk"))) {
-                        g_cdRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
+                        iCDRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
                         break;
                     }
                 }
@@ -993,7 +993,7 @@ int oldmain()
             gpWindowManager->colorCyclingOn = 1;
 
         if (g_lobbyLaunched) {
-            g_runStartEventsOnEntry = 1;
+            bForceCheckTimeEvent = 1;
             gpWindowManager->UpdateScreen();
             VideoPause();
             if (!LobbyLaunchConnect()) {
@@ -1056,7 +1056,7 @@ int oldmain()
         case TMainMenu::LOAD_GAME_ID: {
             if (!DoLoadGame())
                 goto mainMenu;
-            g_runStartEventsOnEntry = 0;
+            bForceCheckTimeEvent = 0;
             break;
         }
 
@@ -1194,8 +1194,8 @@ int oldmain()
 
             if (command == TMainMenu::NEW_GAME_ID
                 || command == TMainMenu::RESTART_ID
-                || g_runStartEventsOnEntry) {
-                g_runStartEventsOnEntry = 0;
+                || bForceCheckTimeEvent) {
+                bForceCheckTimeEvent = 0;
                 launch_sample(
                     DATA_COMPGEN(0x00660c80, oldMainNewDaySample,
                                  "newday.wav"),
@@ -1283,7 +1283,7 @@ int oldmain()
                     if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
                         if (DoCampaignWindow(false, campaignSet)) {
                             gbGameOver = 0;
-                            g_runStartEventsOnEntry = 1;
+                            bForceCheckTimeEvent = 1;
                             goto runGame;
                         }
                     }
@@ -1302,7 +1302,7 @@ int oldmain()
                     if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_CANCEL) {
                         gbGameOver = 0;
-                        g_runStartEventsOnEntry = 1;
+                        bForceCheckTimeEvent = 1;
                         goto runGame;
                     }
                 }
@@ -4381,7 +4381,7 @@ void get_quickview_size(const char* text, int* width, int* height)
 
 // Active dialog, saved and restored when a nested dialog opens.
 DATA(0x00699590)
-static TDialogBox* g_normalDialogWindow = NULL;
+static TDialogBox* pNormalDialogWindow = NULL;
 
 // Dreamcast 0xe5f60 returns the private pointer at 0x1cb81c.
 DC_ADDRESS(0x0e5f60, 0x6)
@@ -4389,7 +4389,7 @@ MAC_ADDRESS(0x117eb0, 0x8)
 DC_LOC(5478, 2)
 TDialogBox* GetCurrentNormalDialog()
 {
-    return g_normalDialogWindow;
+    return pNormalDialogWindow;
 }
 
 // Destroy the eight icons before releasing the dialog text.
@@ -4485,7 +4485,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     int SaveNormalDialogType;
     int SaveNormalDialogSelection;
     giNormalDialogStart = GameTime::Get();
-    pSaveNormalDialogWindow = g_normalDialogWindow;
+    pSaveNormalDialogWindow = pNormalDialogWindow;
     SaveNormalDialogType = giNormalDialogMBType;
     SaveNormalDialogSelection = g_normalDialogReturnValue;
     giNormalDialogMBType = dialog_info.iMBType;
@@ -4503,11 +4503,11 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         dialog_info.text_widget_width = SCREEN_WIDTH - 32;
     }
 
-    g_normalDialogWindow = new TDialogBox(
+    pNormalDialogWindow = new TDialogBox(
         dialog_info.x, dialog_info.y,
         dialog_info.width, dialog_info.height,
         heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
-    if (!g_normalDialogWindow) {
+    if (!pNormalDialogWindow) {
         MemError();
     }
 
@@ -4516,9 +4516,9 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     message msg;
     playerData* localPlayer = gpGame->GetLocalPlayer();
     if (localPlayer) {
-        for (int id = g_normalDialogWindow->beginID;
-             id <= g_normalDialogWindow->endID; ++id) {
-            g_normalDialogWindow->BroadcastMessage(
+        for (int id = pNormalDialogWindow->beginID;
+             id <= pNormalDialogWindow->endID; ++id) {
+            pNormalDialogWindow->BroadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, id,
                 gpGame->GetLocalPlayerGamePos());
         }
@@ -4750,7 +4750,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     }
 
     for (i = 0; i < widgets.size(); ++i)
-        g_normalDialogWindow->AddWidget(widgets[i], APPEND_PRIORITY);
+        pNormalDialogWindow->AddWidget(widgets[i], APPEND_PRIORITY);
 
     mouseManager::EPointerSet oldSet = gpMouseManager->GetSet();
     int oldFrame = gpMouseManager->GetFrame();
@@ -4764,20 +4764,20 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     if (dialog_info.iMBType == NORMAL_DIALOG_WAIT_CANCEL
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
-        gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler);
+        gpWindowManager->DoDialog(pNormalDialogWindow, WaitHandler);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
         // Chinese SoD 3.1 centers the popup again before quick view.
-        g_normalDialogWindow->x = (SCREEN_WIDTH - g_normalDialogWindow->width) / 2;
-        gpWindowManager->DoQuickView(g_normalDialogWindow);
+        pNormalDialogWindow->x = (SCREEN_WIDTH - pNormalDialogWindow->width) / 2;
+        gpWindowManager->DoQuickView(pNormalDialogWindow);
     } else {
         gpWindowManager->DoDialog(
-            g_normalDialogWindow, NormalDialogHandler);
+            pNormalDialogWindow, NormalDialogHandler);
     }
     VideoResume();
 
-    delete g_normalDialogWindow;
+    delete pNormalDialogWindow;
     gpMouseManager->SetPointer(oldFrame, oldSet);
-    g_normalDialogWindow = pSaveNormalDialogWindow;
+    pNormalDialogWindow = pSaveNormalDialogWindow;
 
     for (i = 0; i < widgets.size(); ++i)
         delete widgets[i];

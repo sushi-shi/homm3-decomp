@@ -1145,7 +1145,7 @@ Facts, each applied:
   whole main `.data` of newgame.obj, in Dreamcast too (3:0x15a94, one unnamed
   dword 1). Nothing reads it in retail; an unreferenced `static int x = 1;`
   keeps its cell and its symbol (scratch unit). Declared as
-  `g_newGameUnreadFlag`; no native name.
+  `NGKPcursorFlashOn`, which Heroes II also sets to 1.
 - **rmg's masks, earlier reconstruction.** See [the current order](#placing-objects-in-the-generator). The /Od-form rewrites shortened rmg.cpp's own stream
   ahead of `tryAddObject`, and one mask stood ahead of it (nine behind).
   What decides the split now is which standard headers precede `rmg.h`:
@@ -1257,6 +1257,21 @@ Found, not applied:
   names. The cells and names that remain have no native spelling: closing
   `.bss` needs names chosen by bucket, a decision for the whole image.
 
+### Heroes II's names (2026-12-23)
+
+Heroes II's CodeView names fit the walk wherever they could be tested:
+nine market variables, `casWin`, `castleSlotsUse`, `bInTeleportGetDest`,
+`iVWXPixelOffset` and `iVWYPixelOffset`. The candidates were chosen by use
+before their buckets were computed. In the market the four names between
+Snow and Rough come out as 334, 377, 408 and 409, in retail's order. The
+image stays identical. All adopted names are in
+[original-names-heroes2.tsv](original-names-heroes2.tsv).
+
+`tpWindow` (981) and `OVScrollKnob` (44) do not fit the objects that took
+over their jobs. `bMouseWasVis` (986) would fit cmbtmgr's unread word and
+`gbNewGameDialogOver` (408) newgame's second one. Neither is adopted: the
+first has nothing else to support it, and Heroes II initializes the second.
+
 ### Round 5: function emission order (lane OL1, 2026-12-12)
 
 Relinked from origin 16c4b7caf plus the batch it was rebased on. Scratch:
@@ -1366,13 +1381,13 @@ rmg_road keep their bytes).
 
 | object | cell(s) | window | name | evidence |
 | --- | --- | --- | --- | --- |
-| newgame | five unread dwords behind Rock, Snow, Swamp, Water, Grass | 207..242, 263..466, 529..793, 833..951, 953..990 | `g_newGameUnreadStatus` (238), `..Type` (437), `..Index` (694), `..Mode` (866), `..Timer` (964) | no native name; /Od SoD 3.1 has the gaps |
+| newgame | five unread dwords behind Rock, Snow, Swamp, Water, Grass | 207..242, 263..466, 529..793, 833..951, 953..990 | `NGKPcursorIndex` (239), `g_newGameUnreadType` (437), `cNGKPCore` (689), `NGKPBkg` (875), `cNGKPDisplay` (972) | Heroes II's names, except the second; /Od SoD 3.1 has the gaps |
 | campaignwindow | Dreamcast's `x`, `q` | 263..466, 529..793 | reconstructed at function scope, keys 349 and 544 | The [Windows member name](#campaign-handler-statics-in-the-incremental-link) also accounts for the two SoD gaps |
 | mainmenu | the open-menu pointer | 529..793 | `MainMenu` (717) | the HD Edition's name; Dreamcast's `mainMenu` (295) is kb.obj's |
 | cmbtmgr | unread dword Grass..Sand; one behind the walk | 953..990; explicit zero | `g_combatUnreadTime` (975); `g_combatUnreadZero = 0` | Dreamcast has the first, unnamed |
 | advmgr | unread dwords Rough..Swamp, Subterranean..USMsg | 468..527, 795..826 | `g_advManagerUnreadFlag` (478), `g_advManagerUnreadOffset` (808) | Dreamcast's `long XInc` (471) would reach the first but is 127 in its `.data` |
 | game | two walked, four zeros ahead of `gbGameOver` | 263..466, 529..771; zeros | `g_gameUnreadValue` (325), Dreamcast's `saveBuffer2` (540); zeros Dreamcast's `bMapInitialized`, `saveBuffer`, then `g_gameUnreadZeroFirst`/`Second` | now beside `gArtifactSpritePrefix` as in Dreamcast, with `TransmitSaveGame` exact after recovering the shared quest base and Complete widget IDs |
-| tradpost | hero, left-denomination flag, pane selector; one unread | 88..205, 207..242, 438..466; 833..951 | `g_dealHero` (99), `g_dealLeftDenom` (210), `g_tradePane` (453); `g_marketUnreadFlag` (852) | the role names of 70519fb75 broke the fit of 91647dd9f's |
+| tradpost | hero, left-denomination flag, pane selector; one unread | 88..205, 207..242, 438..466; 833..951 | `g_dealHero` (99), `bLeftDenominated` (235), `g_tradePane` (453); `maxUnitsToTrade` (905) | the role names of 70519fb75 broke the fit of 91647dd9f's |
 | townmgr | two walked pairs, three zeros behind `townCheat` | 529..673, 851..951; zeros | `g_townUnreadX`/`Y` (567, 552), `g_townUnreadStart`/`End` (949, 869), `g_townUnreadZeroFirst..Third` | tradpost's `.bss` starts at its Lava mask (0x6aaa6c), Dreamcast's 0x7c bytes |
 | ai_player | the `type_AI_initializer` object | 263..466 | `AI_initializer` (300) | The four bytes after the visibility table align `AI_player` to eight bytes. The two arrays are contiguous with 165 visibility values on Dreamcast and Android. |
 | rmg_river, rmg_road | the `TLineTilesetTraits` objects | 263..466, 529..793 | `g_rmgRiverLineTileTraits` (374), `g_rmgRoadLineTileTraits` (558) | Loki keeps them private |

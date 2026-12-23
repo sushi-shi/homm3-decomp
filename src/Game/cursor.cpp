@@ -28,10 +28,10 @@ enum ECursorMoveTuning {
 };
 
 // The same speed setting indexes both the pixel step and the frame delay.
-DATA(0x0063d6c8) static const int g_walkSpeedPixels[] = {
+DATA(0x0063d6c8) static const int giPixelsPerStep[] = {
     2, 8, CURSOR_IRREGULAR_STEP_PIXELS, 16, ADV_TILE_SIZE
 };
-DATA(0x0063d6dc) static const int g_scrollDelayValues[] = { 100, 50, 50, 50, 100 };
+DATA(0x0063d6dc) static const int giStepDelay[] = { 100, 50, 50, 50, 100 };
 
 // Current and queued walking sounds. The next sample starts when the
 // eight-frame walk cycle wraps.
@@ -44,7 +44,7 @@ DATA(0x006968e4) sample* newWalkSample = NULL;
 // Evidence: Complete 0x4805af addresses the byte after newWalkSample.
 // Android HD 0xffe3e clears bHeroMoving, then 0xffe42..0xffe44 clears
 // the private byte at 0x2a2f84, between the two exported walk handles.
-DATA(0x006968e8) static unsigned char g_unnamed6968e8 = 0;
+DATA(0x006968e8) static unsigned char bMoveSoundMade = 0;
 
 DC_ADDRESS(0x079a48, 0x3c)
 MAC_ADDRESS(0x08e514, 0x60)
@@ -422,8 +422,8 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
             DATA(0x0063d6f0)
             static const int startVals[3] = { -ADV_TILE_SIZE, 0, ADV_TILE_SIZE };
 
-            walk_speed = g_walkSpeedPixels[speedIndex];
-            iScrollDelayValue = g_scrollDelayValues[speedIndex];
+            walk_speed = giPixelsPerStep[speedIndex];
+            iScrollDelayValue = giStepDelay[speedIndex];
             iterations = ADV_TILE_SIZE / walk_speed;
 
             scrollX = startVals[xInc + 1];
@@ -451,7 +451,7 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
     }
 
     bHeroMoving = false;
-    g_unnamed6968e8 = 0;
+    bMoveSoundMade = 0;
 }
 
 // A step can stop at an object before entering its cell. Boarding and

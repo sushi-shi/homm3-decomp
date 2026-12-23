@@ -49,9 +49,9 @@ static int updateSpellTarget(long hex);
 // Teleport prompts for a destination after the first click.
 //
 // Evidence: InitiateSpell writes this flag and SpellTargetMessage reads
-// it. Those are the only references to 0x6a3cac. The name is inferred.
+// it, the only references to 0x6a3cac. The name is Heroes II's.
 DATA(0x006a3cac)
-static bool g_teleportOriginPicked;
+static bool bInTeleportGetDest;
 
 // The Orb of Inhibition prevents opening the book. Its message names
 // the holder. The Recanter's Cloak check comes after spell selection
@@ -365,7 +365,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     }
 
     case eSpellTeleport:
-        g_teleportOriginPicked = false;
+        bInTeleportGetDest = false;
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
                          NORMAL_DIALOG_DEFAULT);
@@ -376,7 +376,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         gpWindowManager->DoDialog(NULL, HandleCastTeleport);
         if (!giNextAction)
             break;
-        g_teleportOriginPicked = true;
+        bInTeleportGetDest = true;
         gpWindowManager->DoDialog(NULL, HandleGetTeleportDestination);
         break;
 
@@ -4458,7 +4458,7 @@ void combatManager::SpellTargetMessage(int spellId, int targetIndex,
         mainWindow->combat_message(gText, false, false);
         return;
     case eSpellTeleport:
-        if (g_teleportOriginPicked) {
+        if (bInTeleportGetDest) {
             mainWindow->combat_message((*GameText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
             return;
         }
