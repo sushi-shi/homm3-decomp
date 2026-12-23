@@ -130,7 +130,9 @@
       # for the resource tests; without it they are skipped. Arguments go
       # to the build step, for example -j4.
       p32 = pkgs.pkgsi686Linux;
-      linuxTools = [ pkgs.cmake pkgs.ninja pkgs.pkg-config pkgs.python3 ];
+      linuxTools = [ pkgs.cmake pkgs.ninja pkgs.pkg-config
+                     # tools/button_layers.py works on pictures.
+                     (pkgs.python3.withPackages (packages: [ packages.numpy ])) ];
       # The game's window, input, sound and movies, built for i686.
       linuxLibraries = [ p32.sdl3 p32.ffmpeg-headless ];
       linuxPrefix = pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev linuxLibraries;

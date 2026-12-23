@@ -47,7 +47,9 @@ import zlib
 
 import character_set
 import check_messages
+import button_layers
 import compiled_strings
+from pictures import pixels
 
 # Complete searches its sprites in H3sprite then H3ab_spr, its bitmaps in
 # H3bitmap then H3ab_bmp (resourcemanager.cpp, g_completeSpriteArchives).
@@ -72,6 +74,10 @@ TEXTS = {
     'skilllev.txt', 'tcommand.txt', 'tentcolr.txt', 'terrname.txt',
     'turndur.txt', 'tvrninfo.txt', 'vcdesc.txt', 'xtrainfo.txt',
 }
+# The format of the packs, which the game checks (kPackFormat in
+# src/Game/language.cpp). Raise both when an older game would show a new
+# pack wrongly, or a new game an old one.
+PACK_FORMAT = 3
 PICTURES = ('.pcx', '.def')
 FONTS = ('.fnt',)
 
@@ -412,92 +418,6 @@ def picture_verdict(key, english, localized):
     if area >= BACKGROUND_AREA and share > OTHER_ART_SHARE:
         return 'other art (%d%% of %dx%d changed)' % (round(100 * share), mine[0][0], mine[0][1])
     return None
-
-
-def bitmap_pixels(data):
-    """A LOD bitmap: size, width, height, then indices and an RGB palette,
-    or three bytes a pixel. [(width, height, RGB bytes)]."""
-    size, width, height = struct.unpack_from('<3I', data)
-    pixels = data[12:12 + size]
-    if size == width * height:
-        palette = data[12 + size:12 + size + 768]
-        return [(width, height, b''.join(palette[3 * i:3 * i + 3] for i in pixels))]
-    if size == 3 * width * height:
-        return [(width, height, pixels)]
-    return []
-
-
-def def_frame(data, offset, palette):
-    """One frame of a DEF on its full canvas, as RGB. Indices below 8 are
-    the special colors (transparent, shadows, the player's flag) and stay
-    as themselves."""
-    size, kind, full_width, full_height, width, height, left, top = \
-        struct.unpack_from('<8i', data, offset)
-    start = offset + 32
-    canvas = bytearray(full_width * full_height)
-
-    def put(x, y, values):
-        row = (top + y) * full_width + left + x
-        canvas[row:row + len(values)] = values
-
-    for y in range(height):
-        x = 0
-        if kind == 0:
-            put(0, y, data[start + y * width:start + (y + 1) * width])
-            continue
-        if kind == 1:
-            position = start + struct.unpack_from('<I', data, start + 4 * y)[0]
-            while x < width:
-                code, length = data[position], data[position + 1] + 1
-                position += 2
-                if code == 0xff:
-                    put(x, y, data[position:position + length])
-                    position += length
-                else:
-                    put(x, y, bytes([code]) * length)
-                x += length
-            continue
-        if kind == 2:
-            position = start + struct.unpack_from('<H', data, start + 2 * y)[0]
-        elif kind == 3:
-            position = start + struct.unpack_from('<H', data, start + 2 * (width // 32) * y)[0]
-        else:
-            return None
-        while x < width:
-            code, length = data[position] >> 5, (data[position] & 0x1f) + 1
-            position += 1
-            if code == 7:
-                put(x, y, data[position:position + length])
-                position += length
-            else:
-                put(x, y, bytes([code]) * length)
-            x += length
-    rgb = b''.join(bytes([i, i, i]) if i < 8 else palette[3 * i:3 * i + 3] for i in canvas)
-    return (full_width, full_height, rgb)
-
-
-def def_pixels(data):
-    """Every frame of a DEF, in directory order."""
-    count = struct.unpack_from('<I', data, 12)[0]
-    palette = data[16:16 + 768]
-    position = 16 + 768
-    frames = []
-    for _ in range(count):
-        frame_count = struct.unpack_from('<I', data, position + 4)[0]
-        position += 16 + 13 * frame_count
-        for k in range(frame_count):
-            frame = def_frame(data, struct.unpack_from('<I', data, position + 4 * k)[0], palette)
-            if frame:
-                frames.append(frame)
-        position += 4 * frame_count
-    return frames
-
-
-def pixels(key, data):
-    try:
-        return def_pixels(data) if key.endswith('.def') else bitmap_pixels(data)
-    except (struct.error, IndexError):
-        return []
 
 
 def text_share(key, english, localized):
@@ -1072,6 +992,10 @@ def main():
     pictures_left = []    # (picture, why)
     pictures = []         # (key, name, attributes, bytes) to take
     other = []            # members never taken
+    places = {}           # picture: where it lies, when not where the English one does
+
+    def reader(members):
+        return lambda key: members[key][2].read(members[key][3])
     for key in sorted(english):
         ename, eattributes, elod, ekey = english[key]
         extension = os.path.splitext(key)[1]
@@ -1135,18 +1059,37 @@ def main():
             counts['font'] += 1
         elif extension in PICTURES:
             why = picture_verdict(key, edata, ldata) if args.pictures == 'text' else None
+            if args.pictures == 'text' and key in button_layers.NAMES:
+                continue            # below, with their title
+            if why and key in button_layers.CORNERS:
+                place = button_layers.on_same_ground(reader(english), reader(localized), key)
+                if place:
+                    places[key] = place
+                    why = None
             if why:
                 pictures_left.append((ename, why))
             else:
                 pictures.append((key, ename, eattributes, ldata))
         else:
             other.append(ename)
+    # The buttons of the main menus hold a piece of their title. A language
+    # that shows its release's title shows its buttons as they are; one that
+    # shows Complete's gets them on Complete's.
+    if args.pictures == 'text' and all(key in localized for key in button_layers.NAMES):
+        own_title = any(key == button_layers.TITLE for key, _, _, _ in pictures) \
+            or reader(english)(button_layers.TITLE) == reader(localized)(button_layers.TITLE)
+        moved = {} if own_title else button_layers.on_english_title(
+            reader(english), reader(localized), release)
+        for key in button_layers.NAMES:
+            ename, eattributes, _, _ = english[key]
+            data, place = moved.get(key, (reader(localized)(key), None))
+            taken.append((ename, eattributes, data))
+            counts['picture'] += 1
+            if place:
+                places[key] = place
     # A screen must not mix languages: when a picture with words is left
     # English for its size, so are its kin, the pictures its source file
-    # names whose names start with the same two letters (the main menu's
-    # mmenu*.def, the new game menu's gt*.def). CD Projekt's main menu
-    # buttons are all SoD's, of other sizes; the French release has three
-    # of the five.
+    # names whose names start with the same two letters.
     sources = screens() if args.pictures == 'text' else None
     if sources:
         mixed = set()
@@ -1203,13 +1146,14 @@ def main():
                                                             ensure_ascii=False),
                                    detail.replace('\n', '\\n').replace('\t', ' '),
                                    source if status == 'translated' else 'English')) + '\n')
-    old = os.path.join(out, 'strings.txt')
-    if os.path.exists(old):
-        os.remove(old)
+    for old in ('strings.txt', 'language.ini'):
+        if os.path.exists(os.path.join(out, old)):
+            os.remove(os.path.join(out, old))
 
     keys = []
-    with open(os.path.join(out, 'language.ini'), 'wb') as ini:
+    with open(os.path.join(out, 'pack.ini'), 'wb') as ini:
         ini.write(b'; made by tools/language_pack.py\n')
+        ini.write(b'format=%d\n' % PACK_FORMAT)
         ini.write(b'name=' + name.encode(encoding) + b'\n')
         ini.write(b'codepage=%d\n' % codepage)
         if encrypted:
@@ -1218,6 +1162,9 @@ def main():
         else:
             for line in keyboard(args.english_exe, program_of(args.localized), keys):
                 ini.write(line + b'\n')
+        # Buttons that lie elsewhere than the English ones: x, y, width, height.
+        for key, place in sorted(places.items()):
+            ini.write(('place.%s=%d,%d,%d,%d\n' % ((key,) + place)).encode())
         ini.write(('release=%s\n' % source).encode())
 
     def cells(places):

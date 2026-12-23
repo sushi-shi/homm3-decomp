@@ -10,8 +10,8 @@ every language.
 | Language | Release (GOG 28740 installer unless named) | Code page | Pack from it |
 | --- | --- | --- | --- |
 | Russian | Buka's 2003 Complete ("Полное собрание") | 1251 | 50 text resources, 9 fonts, 124 pictures, 65 messages, its keyboard |
-| Polish | CD Projekt's 2004 Złota Edycja (SoD 3.2) | 1250 | 50 text resources, 9 fonts, 103 pictures, 12 messages |
-| French | the French Shadow of Death 3.1 | 1252 | 49 text resources, 6 fonts, 110 pictures, 39 messages, its keyboard |
+| Polish | CD Projekt's 2004 Złota Edycja (SoD 3.2) | 1250 | 50 text resources, 9 fonts, 118 pictures, 12 messages |
+| French | the French Shadow of Death 3.1 | 1252 | 49 text resources, 6 fonts, 111 pictures, 39 messages, its keyboard |
 | Traditional Chinese | Shadow of Death 3.2, April 2001 (disc) | 950 | 50 text resources, 13,473 glyphs in 4 sizes, 79 pictures, 23 messages |
 | Simplified Chinese | Shadow of Death 3.1, July 2000 (disc) | 936 | 50 text resources, 7,438 glyphs in 3 sizes, 109 pictures, 48 messages |
 
@@ -29,7 +29,7 @@ pack in `~/.local/share/homm3/languages/ru` is found with no setting at
 all; `HOMM3_USER_DATA` names another player's folder.
 
 ```text
-languages/ru/language.ini   name=, codepage=, release=, scancodes=, shift=, keyboard=
+languages/ru/pack.ini       format=, name=, codepage=, release=, place.*=, scancodes=, shift=, keyboard=
 languages/ru/lang.lod       the localized members, in the LOD format
 languages/ru/messages.mo    the messages compiled into the game, by their codes
 languages/ru/messages.po    the same for people, with the places in the two programs
@@ -39,8 +39,18 @@ languages/zh-tw/characters.bin  the characters and glyphs of a double-byte page
 languages/ru/report.txt     what the tool took and what stayed English
 ```
 
-[tools/language_pack.py](../tools/language_pack.py) makes one from two
-installations:
+**The format.** `format=` in `pack.ini` is 3. The game reads that format
+only, and only the code pages of the known releases (1250, 1251, 1252, 936
+and 950). It leaves any other pack out of the switch and reports the
+file and the reason, as "the pack has format 2 and this game reads format 3.
+Make the pack again with this version's tools/language_pack.py". Packs up to
+format 2 had `language.ini` in place of `pack.ini` and no number, so a
+game from before this rule finds nothing in a newer pack and does not
+list it. Raise `PACK_FORMAT` in the tool and `kPackFormat` in
+[language.cpp](../src/Game/language.cpp) together.
+
+[tools/language_pack.py](../tools/language_pack.py) makes a pack from two
+installations (it needs Python 3 with numpy, as `nix develop .#linux` has):
 
 ```sh
 python3 tools/language_pack.py --english /path/to/Heroes3 \
@@ -80,9 +90,8 @@ change the edition's art; `--pictures all` takes every picture that
 differs. The decision compares each picture with the English one:
 
 - both must have the same frames and sizes, give or take two pixels, or
-  the window's layout would change (CD Projekt's main menu buttons are
-  SoD's, of other sizes; Buka's random map strength buttons are a pixel
-  wider, which is the same button);
+  the window's layout would change (Buka's random map strength buttons are
+  a pixel wider, which is the same button);
 - a picture of 100,000 pixels or more is a background or an illustration.
   It is taken while at most 80% of its pixels changed: Buka's main menu
   changes 2% (its title), its loading screen 62% and its multiplayer
@@ -93,9 +102,46 @@ differs. The decision compares each picture with the English one:
   words: Buka's Load Game button changes 88% of its pixels. It is taken;
 - a screen must not mix languages: when a picture is left English for its
   size, so are its kin, the pictures its source file names whose names
-  start with the same two letters. CD Projekt's main menu, new game menu
-  and campaign buttons are all SoD's, so those three screens stay English
-  in Polish rather than showing some Polish buttons.
+  start with the same two letters.
+
+**Buttons on the title picture.** The buttons of the main menu, the new
+game and load game menus and the choice of campaigns, and the words over
+the title in the first two (`newgame.pcx`, `loadgame.pcx`), are not cut out:
+each holds a piece of the title it was made for, with its shadow and the
+light of its highlighted state mixed in. The French, Polish and Chinese
+releases made theirs for the Shadow of Death title, so on Complete's they
+stood in dark plates. [tools/button_layers.py](../tools/button_layers.py)
+takes them off their own title and puts them on Complete's:
+
+- the drawing (picture and letters) is the release's, pixel for pixel;
+- around it, the release's button and its title give how much the shadow
+  darkens and the light brightens the title at each pixel, and the same is
+  done to Complete's title. Where the release's title is black no shadow can
+  be measured, and the German and French light is cut off before it fades;
+  there the mean of the same release's other buttons, or of the English
+  light, at that distance is used;
+- the drawing lies over the English button's drawing. When the release's is
+  larger, as most Polish ones are, `pack.ini` gives its rectangle
+  (`place.mmenulg.def=520,132,249,119`), and the button is drawn and pressed
+  there.
+
+A language whose release has Complete's title with its own words (Russian)
+shows that title and that release's buttons as they are, and `--pictures
+all` takes a release's title and buttons as one set; the two are never
+mixed. As a proof, the buttons of the English Shadow of Death go through the
+same steps and come out as Complete's English ones: over the pixels that a
+button changes, the normal and the highlighted state differ by 8 of 255 on
+average (the pressed main menu buttons more, because Complete presses
+them to the right and the Shadow of Death to the left).
+
+These 17 pictures are all there are. They were found by moving every button
+and label that a release changed over each of the 120 large pictures of the
+English game: an outline that agrees with a background (by less than 10 of
+255) belongs to it. The others lie on panels which the releases have as
+Complete does; of those only the campaign screen's button is wider in
+French, and it gets its own rectangle too. `tools/validate_pack.py` draws
+each of the 17 on the title that the pack shows and fails when its outline
+stands out more than the worst English one's.
 
 It never takes the files that hold only rules (`ballist`, `building`,
 `cranim`, `movement`, `rand_trn`, `rmg`, `walls`), the campaign files
@@ -117,7 +163,7 @@ the pack keeps English, and the messages it took with their addresses.
 **Language names.** The switch shows each language by the name its
 release's installer gives it: the GOG installers' language list reads
 English, Français, Polski and Русский (the Inno Setup header of each of
-the three installers). The tool writes the name into `language.ini` in the
+the three installers). The tool writes the name into `pack.ini` in the
 release's code page; `English` is compiled in.
 
 The two Chinese discs name their language nowhere. Their names are those
@@ -197,8 +243,7 @@ page. The game reads it with a few lines of its own
 ([messages.cpp](../src/ResourceManager/messages.cpp)), as Visual C++ 6 has no
 gettext. The packs stay outside the repository, so no build step runs
 xgettext or msgfmt; the tool writes both files. A catalog whose English text
-is not this version's is refused, and so is a pack of the older format
-(`strings.txt`): the game says that it must be made again.
+is not this version's is refused.
 
 **Which text belongs to which code.** Both programs are builds of the same
 source, so the instruction that uses a message is in both.
@@ -358,7 +403,7 @@ and the traits tables keep their numbers on a switch.
 | CD Projekt 2004 | creature costs and statistics of SoD 3.2: Angels and Archangels cost no gems, Lizardmen, Serpent and Dragon Flies, Cerberi, Pit Lords, Ogre Magi, Master Genies and the elementals' wandering groups differ | Complete's numbers |
 | CD Projekt 2004 | Dragon Utopia's guards and rewards of SoD 3.2 (`crbanks.txt`) | Complete's numbers |
 | CD Projekt 2004 | `mineevnt.txt` breaks its quoted messages with CR LF, which the game's reader counts as rows | joined as in English |
-| French SoD 3.1, CD Projekt 2004 | Shadow of Death pictures (main menu, scenario screens, multiplayer picture) and main menu buttons of other sizes | not taken: Complete's art and buttons |
+| French SoD 3.1, CD Projekt 2004 | Shadow of Death pictures (main menu, scenario screens, multiplayer picture) | not taken: Complete's art, with the release's buttons on it |
 | French SoD 3.1 | AZERTY scan codes and its own Shift table | reproduced in text entry |
 
 `report.txt` of each pack lists every cell behind these rows.
@@ -384,7 +429,9 @@ results, the end-of-turn question, the save dialog with its default name
 and text typed on the release's keyboard, the main menu, the high scores,
 the credits, the campaign screen and the scenario list with its advanced
 options. Each of these must differ from English. The game then starts
-again on the same player folder and must come up in that language.
+again on the same player folder and must come up in that language. Packs of
+an older and a newer format and of an unknown code page must be refused
+with the reason.
 
 With all packs installed, the test presses the button until English comes
 back: every screen after that must equal a run without packs that clicked

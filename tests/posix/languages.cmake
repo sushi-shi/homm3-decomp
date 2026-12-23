@@ -17,7 +17,7 @@ if(NOT PACKS)
   message("skipped: HOMM3_LANGUAGES is not set")
   return()
 endif()
-file(GLOB settings RELATIVE "${PACKS}" "${PACKS}/*/language.ini")
+file(GLOB settings RELATIVE "${PACKS}" "${PACKS}/*/pack.ini")
 set(codes "")
 foreach(file IN LISTS settings)
   get_filename_component(code "${file}" DIRECTORY)
@@ -100,21 +100,18 @@ function(bottom run shot result)
   set(${result} "${rows}" PARENT_SCOPE)
 endfunction()
 
-# Screens with text of the text resources, which show the language. The
-# main menu and the campaign screen are pictures only, and CD Projekt's
-# buttons for them have other sizes than Complete's, so a Polish pack
-# leaves them English. 13-confirm shows System Options, where only a run
+# Screens with text of the text resources, which show the language, and the
+# main menu's buttons. 13-confirm shows System Options, where only a run
 # with packs has the language button.
-set(localized 11-save 15-scenarios 20-town-quick-view 21-town 22-hall
+set(localized 11-save 14-menu 15-scenarios 20-town-quick-view 21-town 22-hall
     23-marketplace 24-mage-guild 25-fort 26-recruit 27-hero-screen 28-overview
     30-spell-book 31-adventure-options 32-puzzle 34-creature 35-results
-    36-high-scores 39-advanced-options)
+    36-high-scores 38-campaigns 39-advanced-options)
 # 37-credits is not compared: CreditsWait copies the panel's background
 # from the screen with a transparent blit, so the menu art's key-colour
 # pixels keep what the new bitmap's memory held, which differs with any
 # other allocation before it.
-set(after 07-map 08-hero 09-end-turn 10-map 12-map 14-menu 33-battle
-    38-campaigns ${localized})
+set(after 07-map 08-hero 09-end-turn 10-map 12-map 33-battle ${localized})
 list(LENGTH codes count)
 math(EXPR presses "${count} + 1")
 run(english ${presses})
@@ -142,6 +139,35 @@ foreach(code IN LISTS codes)
   endif()
   message(STATUS "${code}: switched; screens in ${WORK}/${code}/shots")
 endforeach()
+
+# A pack the game cannot show is refused with the reason and left out of the
+# switch: an older format (language.ini), a newer one, an unknown code page.
+set(directory "${WORK}/refused")
+set(folders "${directory}/user/languages")
+file(MAKE_DIRECTORY "${directory}/shots")
+file(WRITE "${folders}/old/language.ini" "name=Old\ncodepage=1252\n")
+file(WRITE "${folders}/new/pack.ini" "format=99\nname=New\ncodepage=1252\n")
+file(WRITE "${folders}/page/pack.ini" "format=3\nname=Page\ncodepage=1253\n")
+execute_process(
+  COMMAND "${CMAKE_COMMAND}" -E env
+    "HOMM3_DATA=${DATA}" "HOMM3_USER_DATA=${directory}/user"
+    "HOMM3_INPUT_REPLAY=${REPLAYS}/language-restart.replay"
+    "HOMM3_SCREENSHOT=${directory}/shots/" "HOMM3_AUDIO_RENDER=${directory}/mix.wav"
+    SDL_VIDEODRIVER=dummy
+    ${prefix} "${PROGRAM}"
+  WORKING_DIRECTORY "${directory}"
+  RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE output TIMEOUT 900)
+foreach(line
+    "old.language.ini: the pack has format 2 and this game reads format 3"
+    "new.pack.ini: the pack has format 99 and this game reads format 3"
+    "page.pack.ini: this game does not know the pack's code page 1253")
+  if(NOT output MATCHES "${line}")
+    message(FATAL_ERROR "no report \"${line}\" in\n${output}")
+  endif()
+endforeach()
+if(status EQUAL 0)
+  message(FATAL_ERROR "a refused language pack did not make an unattended run fail")
+endif()
 
 run(round ${presses} ${codes})
 bottom(round 06-language-${presses} rows)

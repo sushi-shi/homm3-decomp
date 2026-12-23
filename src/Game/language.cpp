@@ -1,7 +1,7 @@
 // Language packs (docs/localization.md). A pack is a folder of the
 // languages folder, beside the game's Data folder or in the player's:
 //
-//     languages\ru\language.ini   its name, code page and origin
+//     languages\ru\pack.ini       its format, name, code page and origin
 //     languages\ru\lang.lod       the members its release localized
 //     languages\ru\messages.mo   the release's text for the messages compiled
 //                                 into the game, by their codes (messages.h)
@@ -59,6 +59,10 @@ struct TShiftCase {
     bool notWithControl;
 };
 
+struct TPlace {
+    int x, y, width, height;
+};
+
 struct TLanguagePack {
     std::string folder;
     std::string name;
@@ -71,11 +75,20 @@ struct TLanguagePack {
     // Read once and kept: the game holds pointers into the text.
     MessageCatalog* messages;
     int codePage;
+    // Where the release's buttons lie on Complete's title, by picture.
+    std::map<std::string, TPlace> places;
     // Of a double-byte code page, read once and kept.
     CharacterSet* characters;
 
     TLanguagePack() : messages(NULL), codePage(1252), characters(NULL) {}
 };
+
+// The format of the packs this build reads: format= of pack.ini. The tool
+// (tools/language_pack.py, PACK_FORMAT) and this number change together, when an
+// older build would show a pack wrongly or a newer one needs more of it.
+// Packs before format 3 have language.ini in place of pack.ini, so that the
+// builds which did not check a format do not list the newer ones.
+const int kPackFormat = 3;
 
 // English is not a pack. Its name is the one the English release's
 // installer gives its language.
@@ -172,8 +185,7 @@ bool readSettings(const std::string& path, std::map<std::string, std::string>& v
     return true;
 }
 
-// The pack's messages. A pack of an older tool has strings.txt in their
-// place, keyed by the English text, and must be made again.
+// The pack's messages.
 void readMessages(TLanguagePack& pack)
 {
     if (pack.messages)
@@ -187,11 +199,6 @@ void readMessages(TLanguagePack& pack)
         fclose(file);
     } else {
         problem = "missing";
-        file = platform::openFile(packFile(pack, "strings.txt").c_str(), "rb");
-        if (file) {
-            problem = "missing: an older tools/language_pack.py made this pack";
-            fclose(file);
-        }
     }
     if (!problem.empty())
         platform::reportProblem(path.c_str(), (path + ": " + problem
@@ -210,6 +217,51 @@ void watchText(const char* text, bool cut)
         platform::noteOnce(text, (std::string("cut off: ") + text).c_str());
     if (g_current > 0 && g_packs[g_current - 1].messages)
         g_packs[g_current - 1].messages->noteShown(text);
+}
+
+bool isDoubleByte(int codePage)
+{
+    return codePage == 932 || codePage == 936 || codePage == 949 || codePage == 950;
+}
+
+// The code pages of the known releases. Text of another one would be drawn
+// with the wrong letters.
+bool isKnownCodePage(int codePage)
+{
+    return codePage == 1250 || codePage == 1251 || codePage == 1252
+        || codePage == 936 || codePage == 950;
+}
+
+// Why this build cannot show the pack, or nothing.
+std::string refusal(std::map<std::string, std::string>& settings)
+{
+    char text[200];
+    int format = atoi(settings["format"].c_str());
+    if (format < kPackFormat)
+        sprintf(text, "the pack has format %d and this game reads format %d. Make the pack"
+                      " again with this version's tools/language_pack.py", format, kPackFormat);
+    else if (format > kPackFormat)
+        sprintf(text, "the pack has format %d and this game reads format %d. It needs a newer"
+                      " version of the game", format, kPackFormat);
+    else if (!isKnownCodePage(atoi(settings["codepage"].c_str())))
+        sprintf(text, "this game does not know the pack's code page %d",
+                atoi(settings["codepage"].c_str()));
+    else
+        return std::string();
+    return text;
+}
+
+// place.mmenulg.def=519,132,252,121: left, top, width and height.
+void readPlaces(TLanguagePack& pack, const std::map<std::string, std::string>& settings)
+{
+    const std::string prefix = "place.";
+    std::map<std::string, std::string>::const_iterator i = settings.lower_bound(prefix);
+    for (; i != settings.end() && i->first.compare(0, prefix.size(), prefix) == 0; ++i) {
+        TPlace place;
+        if (sscanf(i->second.c_str(), "%d,%d,%d,%d",
+                   &place.x, &place.y, &place.width, &place.height) == 4)
+            pack.places[i->first.substr(prefix.size())] = place;
+    }
 }
 
 void findPacks()
@@ -233,14 +285,25 @@ void findPacks()
         TLanguagePack pack;
         pack.folder = *i;
         std::map<std::string, std::string> settings;
-        if (!readSettings(packFile(pack, "language.ini"), settings))
+        std::string path = packFile(pack, "pack.ini");
+        if (!readSettings(path, settings)) {
+            path = packFile(pack, "language.ini");
+            if (!readSettings(path, settings))
+                continue;
+            settings["format"] = "2";
+        }
+        std::string problem = refusal(settings);
+        if (!problem.empty()) {
+            platform::reportProblem(path.c_str(),
+                (path + ": " + problem + ". The language is left out.").c_str());
             continue;
+        }
         pack.name = settings["name"];
-        if (!settings["codepage"].empty())
-            pack.codePage = atoi(settings["codepage"].c_str());
+        pack.codePage = atoi(settings["codepage"].c_str());
         if (pack.name.empty())
             pack.name = pack.folder;
         readKeyboard(pack, settings);
+        readPlaces(pack, settings);
         g_packs.push_back(pack);
     }
 }
@@ -307,11 +370,6 @@ void followDefaultSaveName(const std::string& before)
         strncpy(lastSaveName, Tr("save.default_name"), sizeof(lastSaveName) - 1);
         lastSaveName[sizeof(lastSaveName) - 1] = 0;
     }
-}
-
-bool isDoubleByte(int codePage)
-{
-    return codePage == 932 || codePage == 936 || codePage == 949 || codePage == 950;
 }
 
 // The characters of the pack's code page. False when it needs them and
@@ -413,6 +471,21 @@ bool TypedKey(int& code, int qualifier)
 int CodePage()
 {
     return g_current > 0 ? g_packs[g_current - 1].codePage : 1252;
+}
+
+bool PlaceOf(const char* picture, int& x, int& y, int& width, int& height)
+{
+    if (g_current <= 0)
+        return false;
+    const std::map<std::string, TPlace>& places = g_packs[g_current - 1].places;
+    std::map<std::string, TPlace>::const_iterator place = places.find(picture);
+    if (place == places.end())
+        return false;
+    x = place->second.x;
+    y = place->second.y;
+    width = place->second.width;
+    height = place->second.height;
+    return true;
 }
 
 int Count()

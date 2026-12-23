@@ -36,6 +36,7 @@ import struct
 import sys
 
 import check_messages
+import button_layers
 import language_pack
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -149,11 +150,15 @@ def overflows(english, pack, fonts, english_fonts, characters, english_character
 def validate(folder, english_members):
     name = os.path.basename(os.path.normpath(folder))
     errors = []
-    settings = dict(line.split(b'=', 1) for line in
-                    open(os.path.join(folder, 'language.ini'), 'rb').read().splitlines()
-                    if b'=' in line and not line.startswith(b';'))
-    if not os.path.exists(os.path.join(folder, 'messages.mo')):
+    if not os.path.exists(os.path.join(folder, 'pack.ini')):
         print('%s: made by an older tools/language_pack.py; make it again' % folder)
+        return False
+    settings = dict(line.split(b'=', 1) for line in
+                    open(os.path.join(folder, 'pack.ini'), 'rb').read().splitlines()
+                    if b'=' in line and not line.startswith(b';'))
+    if settings.get(b'format') != b'%d' % language_pack.PACK_FORMAT:
+        print('%s: format %s, this tool checks format %d; make it again'
+              % (folder, settings.get(b'format', b'none').decode(), language_pack.PACK_FORMAT))
         return False
     lod = language_pack.Lod(os.path.join(folder, 'lang.lod'))
 
@@ -161,6 +166,13 @@ def validate(folder, english_members):
         if key in lod.members:
             return lod.read(key)
         return english_members[key][2].read(english_members[key][3])
+    places = {key[6:].decode(): tuple(int(n) for n in value.split(b','))
+              for key, value in settings.items() if key.startswith(b'place.')}
+    for key, seam, allowed in button_layers.seams(
+            lambda key: english_members[key][2].read(english_members[key][3]), member, places):
+        if seam > allowed:
+            errors.append('%s: stands out from the title picture by %.1f, the English buttons '
+                          'by at most %.1f' % (key, seam, allowed))
     font_names = [key for key in english_members if key.endswith('.fnt')]
     english_fonts = {key: english_members[key][2].read(english_members[key][3])
                      for key in font_names}
