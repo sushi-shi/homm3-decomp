@@ -77,6 +77,8 @@ struct TLanguagePack {
     int codePage;
     // Where the release's buttons lie on Complete's title, by picture.
     std::map<std::string, TPlace> places;
+    // The release's smaller fonts, by the names of Complete's.
+    std::map<std::string, std::string> smallerFonts;
     // Of a double-byte code page, read once and kept.
     CharacterSet* characters;
 
@@ -219,6 +221,49 @@ void watchText(const char* text, bool cut)
         g_packs[g_current - 1].messages->noteShown(text);
 }
 
+// The selected pack's smaller fonts, by the names of the game's.
+std::map<std::string, font*> g_smallerFonts;
+
+std::string lowerCase(const char* name)
+{
+    std::string result = name;
+    for (std::string::size_type i = 0; i < result.size(); ++i)
+        if (result[i] >= 'A' && result[i] <= 'Z')
+            result[i] += 'a' - 'A';
+    return result;
+}
+
+font* smallerFont(const font& wanted)
+{
+    std::map<std::string, font*>::const_iterator found =
+        g_smallerFonts.find(lowerCase(wanted.get_Name()));
+    return found == g_smallerFonts.end() ? NULL : found->second;
+}
+
+void releaseSmallerFonts()
+{
+    font::UseSmaller(NULL);
+    std::map<std::string, font*>::iterator i = g_smallerFonts.begin();
+    for (; i != g_smallerFonts.end(); ++i)
+        ResourceManager::Dispose(i->second);
+    g_smallerFonts.clear();
+}
+
+void loadSmallerFonts(const TLanguagePack& pack)
+{
+    std::map<std::string, std::string>::const_iterator i = pack.smallerFonts.begin();
+    for (; i != pack.smallerFonts.end(); ++i) {
+        font* smaller = ResourceManager::GetFont(i->second.c_str());
+        if (smaller)
+            g_smallerFonts[i->first] = smaller;
+        else
+            platform::reportProblem(i->second.c_str(),
+                                    (pack.folder + " lacks its font " + i->second).c_str());
+    }
+    if (!g_smallerFonts.empty())
+        font::UseSmaller(smallerFont);
+}
+
 bool isDoubleByte(int codePage)
 {
     return codePage == 932 || codePage == 936 || codePage == 949 || codePage == 950;
@@ -264,6 +309,16 @@ void readPlaces(TLanguagePack& pack, const std::map<std::string, std::string>& s
     }
 }
 
+// smaller.medfont.fnt=medfont2.fnt: in what a text is drawn that does not fit
+// its field in Complete's font.
+void readSmallerFonts(TLanguagePack& pack, const std::map<std::string, std::string>& settings)
+{
+    const std::string prefix = "smaller.";
+    std::map<std::string, std::string>::const_iterator i = settings.lower_bound(prefix);
+    for (; i != settings.end() && i->first.compare(0, prefix.size(), prefix) == 0; ++i)
+        pack.smallerFonts[i->first.substr(prefix.size())] = i->second;
+}
+
 void findPacks()
 {
     char folder[_MAX_PATH + 1];
@@ -304,6 +359,7 @@ void findPacks()
             pack.name = pack.folder;
         readKeyboard(pack, settings);
         readPlaces(pack, settings);
+        readSmallerFonts(pack, settings);
         g_packs.push_back(pack);
     }
 }
@@ -411,6 +467,7 @@ bool selectPack(int index)
         archive = packFile(g_packs[index - 1], "lang.lod");
     if (!ResourceManager::SelectLanguageArchive(index > 0 ? archive.c_str() : NULL))
         return false;
+    releaseSmallerFonts();
     g_current = index;
     CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
 #ifndef _WIN32
@@ -421,6 +478,7 @@ bool selectPack(int index)
         readMessages(g_packs[index - 1]);
         SelectMessages(g_packs[index - 1].messages);
         font::Watch(watchText);
+        loadSmallerFonts(g_packs[index - 1]);
     } else {
         SelectMessages(NULL);
         font::Watch(NULL);
