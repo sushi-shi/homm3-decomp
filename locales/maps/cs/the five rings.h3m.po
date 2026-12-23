@@ -1,0 +1,100 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the five rings.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:3903bf11b2ab5cd7"
+msgstr "Pět prstenů "
+
+msgctxt "map.description"
+msgid "fnv:7a9dc16c56c89005"
+msgstr "Pět vládců živlů si vybralo náš svět za svůj domov, jenž chtějí přetvořit k obrazu svému. Musíš jim čelit, abys je zastavil."
+
+msgctxt "rumour.1"
+msgid "fnv:3d2db25bc1ba44d6"
+msgstr "Na jihovýchod od brány mezi dvěma světy v kruhu vody leží kniha nepředstavitelné magické síly."
+
+msgctxt "rumour.2"
+msgid "fnv:9fb67bcbd167f714"
+msgstr "Uprostřed kruhu ohně, na sever od  brány démonů, se může vyskytovat kniha, která obsahuje tajemství mystického ohně."
+
+msgctxt "rumour.3"
+msgid "fnv:cddcfaf77c91dfa6"
+msgstr "Na jih od větrného mlýna, v severních stepích kruhu země, je ukrytý svazek kouzel požehnaný Gaem."
+
+msgctxt "rumour.4"
+msgid "fnv:dfd06146414f4602"
+msgstr "Na západ od patra harpyjí v kruhu větru pod velkou horou je ukrytá kniha, která soustřeďuje moudrost veškeré vzdušné magie."
+
+msgctxt "object.35.29.0.event.message"
+msgid "fnv:fa3d2a40c4782877"
+msgstr "Pod kopcem je ukryto několik zemských elementálů. Zdá se, že něco hlídají."
+
+msgctxt "object.63.13.0.event.message"
+msgid "fnv:25721ce432d29ada"
+msgstr "U břehu je ukryto několik vodních elementálů. Zdá se, že něco hlídají."
+
+msgctxt "object.38.74.0.event.message"
+msgid "fnv:87172dfa1f63cfc7"
+msgstr "Mezi skalami je několik hnízd plných vajec rochů. Víš o tom, že mají velkou cenu, a tak si je zkusil vzít. Jenže ... vrátili se rodiče i s posilami."
+
+msgctxt "object.23.43.0.event.message"
+msgid "fnv:d7e1e9470c87e2c0"
+msgstr "Několik vzdušných elementálů se obrací tváří ke skále. Vypadá to, jako by tam něco ukrývali."
+
+msgctxt "object.54.56.0.event.message"
+msgid "fnv:7bf0b55961129ccf"
+msgstr "Ve zbytcích vypáleného lesa se snaží ukrýt několik ohnivých elementálů. Zdá se, že něco před tebou chtějí ukrýt."
+
+msgctxt "object.53.54.1.sign.text"
+msgid "fnv:85fa10e0efca5bbc"
+msgstr "Sklady vládců živlů. Nevstupovat!"
+
+msgctxt "object.64.42.1.event.message"
+msgid "fnv:c2f446898b7390ee"
+msgstr "Vidíš sošku, napůl zapadlou do země. Opatrně ji zvedneš a máš divný pocit. Cítíš, že tvá mysl je náhle čistá."
+
+msgctxt "object.34.41.1.event.message"
+msgid "fnv:d526b00ce6a8ae17"
+msgstr "Uprostřed soutoků elementálů tě nečekaně přepadlo tornádo magických sil. Bylo to tak náhlé, že ses nestihl ani vzpamatovat. Jak rychle to však začalo, tak náhle to i skončilo."
+
+msgctxt "object.24.47.1.event.message"
+msgid "fnv:a591cd2b79a9e20b"
+msgstr "Kosti dlouho mrtvého válečníka se ti rozpadají pod rukama a odhalují plášť, který ti zůstává v rukou."
+
+msgctxt "object.75.57.1.event.message"
+msgid "fnv:21929d7d4864293b"
+msgstr "Mezi stromy odpočívá nějaký stařec. Je těžce zraněn. Ošetřil jsi mu rány a nabídl mu vodu. I přes tvoji péči stařec však skonal. Než však vypustil duši, dotkl se tvé hlavy a ty jsi zaslechl jemné cinkání."
+
+msgctxt "object.44.46.1.event.message"
+msgid "fnv:92fbd5275f1161de"
+msgstr "Ukrytí v křoví leží nějací zranění mniši. Ošetřil jsi jim jejich rány a oni ti nabídli své služby."
+
+msgctxt "object.45.56.1.event.message"
+msgid "fnv:f0fbc95d42222684"
+msgstr "Do oči ti padne nějaký lesk. Příliš pozdě sis všiml, že to není lesk zlata, ale třpyt zbraní zlobrů!"
+
+msgctxt "object.61.74.1.event.message"
+msgid "fnv:46db4bd4b38a03fc"
+msgstr "Hlas hřímá. \"Porušil jsi vnitřní svatyni vládců živlů! Svrab na tebe!\""
+
+msgctxt "object.75.24.1.event.message"
+msgid "fnv:af15e9a6c36c55c0"
+msgstr "Jakmile ses přiblížil k chatrči gnolů, byl jsi napaden stráží."
+
+msgctxt "object.45.37.1.event.message"
+msgid "fnv:d8bf627fcf4c0c33"
+msgstr "Malý meč je pečlivě ukrytý. Vypadá to, že je naplněn nějakou tajemnou silou."
+
+msgctxt "event.1.message"
+msgid "fnv:b4e83aa38327b5fe"
+msgstr ""
+"Pozoruhodný pokus byl spuštěn. Pět vládců živlů si vybralo tento svět jako svůj nový domov a přetváří ho k obrazu svému.\n"
+"Jen pokud projdeš pěti kruhy živlů: vodním, ohnivým, zemským, větrným a prázdnoty, budeš schopen porazit tyto záludné vládce."
+
+msgctxt "event.2.message"
+msgid "fnv:f85722112cf25636"
+msgstr "Mágům se povedlo uniknout vládcům živlů a ukrýt mocné knihy magie jednotlivých živlů - každou v jednom kruhu. Měl by ses je pokusit získat. Musíš však hledat na správných místech. Jsou ukryty opravdu dobře, ale mohou ti hodně pomoci ve tvém úkolu."

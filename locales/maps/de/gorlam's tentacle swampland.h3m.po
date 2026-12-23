@@ -1,0 +1,85 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gorlam's tentacle swampland.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:669c309116b19204"
+msgstr "Gorlams Tentakelsumpf"
+
+msgctxt "map.description"
+msgid "fnv:edd13988742ce9da"
+msgstr "Gorlams Tentakelsumpf hat schon immer wenig Ressourcen gehabt (deswegen ist Gorlam wohl nicht lange dort geblieben). Als eine von zwei neuen Fraktionen, ist es Eure Aufgabe alle Ressourcen dieser Region zu sichern, oder Ihr werdet aus der Region vertrieben."
+
+msgctxt "rumour.1"
+msgid "fnv:9aae3125c9ba18fd"
+msgstr "Einige der früheren Sumpfbewohner haben in der Region vielleicht einige Ressourcen in flachen Senken versteckt."
+
+msgctxt "rumour.2"
+msgid "fnv:65bf86b55703018e"
+msgstr "Ein großartiges Artefakt, das in den Echsenkriegen verwendet wurde, wurde in einem der \"Arme\" der Tentakel versteckt."
+
+msgctxt "object.21.41.0.monster.message"
+msgid "fnv:62e49a371d97d847"
+msgstr "Die Hunde scheinen in der Nähe ein Schwefelbett zu haben."
+
+msgctxt "object.45.25.0.monster.message"
+msgid "fnv:a1dc98d13e62c068"
+msgstr "Die Harpyien lebten in einem Nest aus Gold."
+
+msgctxt "object.20.8.0.event.message"
+msgid "fnv:00f3fb78521a0ad6"
+msgstr "Es macht den Anschein, als hätten die alten Bewohner ein kleines Lager mit Ressourcen zurückgelassen, das in einem flachen Bach vergraben war. Ihr hebt das Versteck schnell aus."
+
+msgctxt "object.39.46.0.event.message"
+msgid "fnv:a7f421307cdacb2d"
+msgstr "Piraten erheben sich aus dem Sand, stehlen etwas von Eurem Gold und verschwinden im Wasser, bevor auch nur irgendetwas unternommen werden kann."
+
+msgctxt "object.2.29.0.event.message"
+msgid "fnv:021ad4a441dd0f93"
+msgstr "Ihr seht ein Paar halbvergrabener Stiefel im Sand."
+
+msgctxt "object.61.15.0.event.message"
+msgid "fnv:7143fa3b01b227ae"
+msgstr "Unter einem lockeren Haufen Dreck findet Ihr versteckte Ressourcen!"
+
+msgctxt "object.25.55.0.event.message"
+msgid "fnv:ab171ffb9e082f14"
+msgstr "Im Sand neben dem Skelett eines Gnolls vergraben, findet Ihr einen Kriegs-Morgenstern, der im letzten Echsenkrieg von einem Häuptling verwendet wurde."
+
+msgctxt "object.31.29.0.event.message"
+msgid "fnv:8b8227eb256072dc"
+msgstr "Ihr seht etwas aus einem Felsen herausragen."
+
+msgctxt "object.30.29.0.monster.message"
+msgid "fnv:f053710f050d31d0"
+msgstr "Als die Vampire angreifen, sieht es so aus, als würden sie etwas bewachen, aber es ist nichts zu sehen."
+
+msgctxt "object.34.20.0.monster.message"
+msgid "fnv:dfcd326ea9ec116f"
+msgstr "Einer der Engel tritt nach vorne und warnt: \"Die Kräfte des Guten bewachen dieses unterirdische Tor. Niemand soll passieren.\""
+
+msgctxt "event.1.message"
+msgid "fnv:33d44b96c03f76e7"
+msgstr "Ihr durchsucht die Gegend und findet etwas Holz und Erz, das Ihr gebrauchen könnt."
+
+msgctxt "event.2.message"
+msgid "fnv:c6291e9a0a7c2e6c"
+msgstr "Wenn Ihr die Ressourcen dieses Gebiets nicht innerhalb von drei Monaten sichern könnt, werden Euch Eure Gläubiger aus Eurer Burg vertreiben!"
+
+msgctxt "event.3.message"
+msgid "fnv:c71748e9965ffcb4"
+msgstr ""
+"Ihr findet ungefähr eine halbe Meile von Eurer Burg entfernt ein Pergament halb vergraben im Sumpf. Darauf steht: \"Warum kauft Ihr nicht ein Grundstück, von dem Ihr wisst, dass es im Wert steigen wird? Gorlam wird Euch persönlich garantieren, dass die aufregende Flora und Fauna dafür sorgen wird, dass der Wert steigt. Und das Land ist auch für Kinder so gut wie sicher!\"\n"
+"\n"
+"Ohne weiterzulesen, zerknüllt Ihr das Papier und schmeißt es weg. Es wird sofort von einer riesigen Baumkröte gefressen."
+
+msgctxt "event.4.message"
+msgid "fnv:7f37139923f6d38a"
+msgstr "Eure Gläubiger wollen eine Bestätigung dafür, dass sie ihre Ressourcen erhalten werden. Das einzige, was Ihr tun könnt, ist Euch zu fügen."
+
+msgctxt "event.5.message"
+msgid "fnv:5e3a5555b3ebe318"
+msgstr "Die Schwiegereltern kommen auf einen Besuch vorbei, reisen aber schnell wieder ab, als der Geruch nach faulen Abfällen und verwesenden Kadavern durch die Burg zieht."

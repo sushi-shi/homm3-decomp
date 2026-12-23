@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fort noxis.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:f31614312e54959e"
+msgstr "Fort Noxis, votre principale ville, est assiégée! Défendez-la suffisamment longtemps pour que les renforts arrivent. Si vous perdez la ville, vous perdez la partie."
+
+#. same: the release has the same text
+msgctxt "town.19.18.1.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr ""
+
+msgctxt "town.6.5.1.event.1.message"
+msgid "fnv:4fdba3aab0daaca9"
+msgstr "Le citoyens vous soutiennent de leurs deniers."
+
+msgctxt "event.1.message"
+msgid "fnv:a11a9d4fd0dca009"
+msgstr "Vous devez défendre Fort Noxis jusqu'à ce que les renforts arrivent. Un de vos conseillers avisés vous suggère de conserver votre héros dans les environs jusqu'à ce que les renforts soient effectivement arrivés. Bonne chance!"

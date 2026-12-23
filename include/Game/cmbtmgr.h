@@ -335,6 +335,7 @@ public:
     bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y);
     bool ScrollTo(int x, int y, int width, int height, bool draw,
                   bool doscroll_x, bool doscroll_y);
+    // The part of the battlefield that SaveScreenPreGrid keeps.
     static const SLimitData GridAreaLimits;
     static const SLimitData DrawbridgeLimits;
     static const SLimitData LeftHeroLimits;

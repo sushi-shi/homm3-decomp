@@ -1,0 +1,406 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: festival.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:d25781a60491afd4"
+msgstr "Festiwal życia"
+
+msgctxt "campaign.description"
+msgid "fnv:abd629bd85ef1123"
+msgstr "Co trzydzieści lat młodzież Krewlod może próbować zmienić przywódców klanów i walczyć o tron. Zabij starożytnego behemota, oczyść teren z bestii hodowanych tu od trzydziestu lat, pokonaj pozostałych pretendentów do tronu, a na koniec wyzwij samego króla!  "
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f3ad20742fb9c11"
+msgstr "Szybko wspinasz się po szczeblach władzy udowadniając, że masz umiejętności wojownika i przywódcy. Możesz teraz wyzwać samego króla Boragusa, by walczył z Tobą o koronę Krewlodu. Jeśli pokonasz potężnego Boragusa, potwierdzisz swą siłę i determinację. To walka na śmierć i życie. Zwycięzca zostaje władcą."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:c55d38192f643e8c"
+msgstr "Król Borugas cieszy się wielkim szacunkiem. Wielu uważa nawet, że jest największym z władców Krewlodu. Nie znam go osobiście, lecz jego osiągnięcia nie robią na mnie wrażenia. Gdyby chciał zdobyć mój szacunek, musiałby stanąć na mej mogile."
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:fccc96562efb9b73"
+msgstr "Skąpałem tę krainę we krwi moich wrogów i zasiadłem na tronie Krewlodu. Zaczyna się moje panowanie. Jestem królem."
+
+msgctxt "scenario.2.region"
+msgid "fnv:8dc7feec62a773ca"
+msgstr ""
+"Wspaniale, młodzieńcze! Teraz ty i trzej twoi rywale musicie walczyć o prawo do wyzwania samego króla. Aby zwyciężyć pokonaj ich samych oraz ich stronników. Trzej sojusznicy, którzy wspierali cię w czasie ostatniej misji, pomogą ci i teraz. Powodzenia. \n"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:1b4a8b6addb6708c"
+msgstr "Podczas Festiwalu Życia ci, którzy popełnią błąd, giną z ręki przeciwnika, a jeśli zostaną pojmani - sami muszą odebrać sobie życie. Okażę mym wrogom łaskę i nie będę brał jeńców."
+
+msgctxt "scenario.3.region"
+msgid "fnv:0dd0cadb39259b23"
+msgstr "To dzikie miejsce, ludzie pojawiają się tu raz na 30 lat, podczas Festiwalu Życia. Każdy pretendent do tronu musi z pomocą trzech sojuszników oczyścić niewielki obszar tego regionu z dzikich bestii, aby udowodnić swe przywódcze zdolności. Jeśli ci się to uda, zaliczysz ten test."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:a5792fbab106d765"
+msgstr "Oswoiłem największą bestię. Teraz muszę okiełznać pozostałe potwory. Każda kolejna rzeź zwiększa mą moc i żądzę krwi. Zasiądę na tronie Krewlod. Żaden człowiek ani bestia nie stanie już na mej drodze."
+
+msgctxt "scenario.4.region"
+msgid "fnv:2e762c64b94d616a"
+msgstr "Przyszedł czas, by stanąć do walki o przywództwo. Tak jak pozostali młodzi pretendenci musisz zaliczyć trzy testy. Pierwszy jest stosunkowo łatwy, trzeba zabić starożytnego behemota. Od trzech pokoleń Ostry Pazur nie daje się pokonać w czasie festiwalu. Musisz wykonać to zadanie, aby dalej uczestniczyć w festiwalu."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:257bd0a83ddf320b"
+msgstr "U boku mego ojca zabiłem niegdyś behemota. Nie był to jednak Starożytny Behemot. By sięgnąć po tron, muszę pokonać jedną z tych siejących strach bestii. Cieszę się już na to spotkanie. Gdy pokonam jednego, będę wiedział jak postępować z innymi. Dzięki ich pomocy moja krwawa droga do tronu zakończy się sukcesem."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:4498badc336cbb4f"
+msgstr "Zdobyć tron"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:33a09507ddd78544"
+msgstr "Masz trzy miesiące, by obalić króla. Pamiętaj jednak, że Kilgor musi przeżyć. To sprawa tronu w Krewlod, więc nie zawiedź. "
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.2.start.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.2.hero.154.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr ""
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:2b34c986b740ab31"
+msgstr "Ta droga prowadzi z powrotem do zamku królewskiego, lecz jest dobrze strzeżona. "
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.63.10.0.hero.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr ""
+
+msgctxt "scenario.1.object.63.10.0.hero.biography"
+msgid "fnv:015b086fdeae9e3f"
+msgstr "Sława diuka Winstona Borugasa opiera się na tym, że udało mu się kiedyś pokonać gołymi rękami namiestnika wioski i jego strażników. Szybko też zjednoczył inne plemiona. Trzydzieści lat temu, gdy urósł w siłę, zwyciężył w Festiwalu Życia. Doskonale dowodzi ogrami w czasie bitwy, z racji czego ma sporą przewagę. "
+
+msgctxt "scenario.1.object.66.5.0.guard.proposal"
+msgid "fnv:2a6347a79e00747c"
+msgstr "Strażnik tego posterunku skarży się, że jego ulubione łowisko zostało nawiedzone przez grupę żywiołaków wody. Przepuści przez wrota pierwszą osobę, która go od nich wybawi. "
+
+msgctxt "scenario.1.object.1.26.0.monster.message"
+msgid "fnv:8ca03305ca725f65"
+msgstr "Śmiejesz się widząc grupę chłopów pilnujących swych plonów i bogactw. "
+
+msgctxt "scenario.1.object.63.10.0.event.message"
+msgid "fnv:aaa3b88204f388ae"
+msgstr "Oto specjalny dodatek dla króla Krewlod."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:c1e1f02558c9791f"
+msgstr "Poza diukiem Borugasem wszyscy przeciwnicy leżą u twych stóp. Oto zaczyna się końcowy test Festiwalu Życia, drogi do tronu Krewlod. Koniec Borugasa będzie początkiem władzy Kilgora Potężnego, który sam się ogłosił królem. Porażka nie wchodzi w grę. "
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:63a525fc7a55a8d7"
+msgstr "Masz tylko trzy miesiące na pokonanie diuka. Tak więc czas może również okazać się twoim wrogiem! "
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:825a2fca02dd8d31"
+msgstr "Diuk Borugas przesyła wiadomość \"Niech wygra lepszy wojownik, młodzieńcze. Postaram się nie uczynić ci dużej krzywdy, o ile moi trzej kompani mnie nie ubiegną.\""
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:e855883fc8ed73e7"
+msgstr "Diuk Borugas wysyła kolejną wiadomość \"Tchórzostwo czasami się opłaca, samobójstwo też jest pewnym rozwiązaniem.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:5a8470abe4837e93"
+msgstr "Odsyłasz diukowi swoją raczej mało uprzejmą odpowiedź, uświadamiając go, co może zrobić ze swoimi groźbami. Może go to na jakiś czas uciszy. "
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:f09a164712dfd847"
+msgstr "Jak na razie brak nowych wiadomości. To dobrze. Teraz możesz się skoncentrować na tym, jak pokonać tego głupca. "
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:a5b6e791a46bc003"
+msgstr "Wojna klanów"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:fc5ec3582bfc8588"
+msgstr "Inne klany również ubiegają się o prawo do wyznaczenia kandydata na króla. Musisz je pokonać nie tracąc przy tym żadnego z bohaterów, którzy towarzyszą ci od początku. Tylko oni i Kilgor zostaną przeniesieni do następnej misji. Poziom doświadczenia ograniczony jest do trzydziestego. "
+
+msgctxt "scenario.2.rumour.1"
+msgid "fnv:e77e5bbf7fc09d10"
+msgstr "Wspaniały artefakt oczekuje na tego, kto pierwszy dotrze do środka. "
+
+msgctxt "scenario.2.rumour.2"
+msgid "fnv:6cef9786b420ef62"
+msgstr "Krążą plotki, że gdzieś tu znajduje się miasto strzeżone przez smoki. "
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.96.59.0.name"
+msgid "fnv:5671eae2799c4b29"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.59.98.0.name"
+msgid "fnv:ef3f171674dc7da2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.58.13.0.name"
+msgid "fnv:a840cbd010370b29"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.11.56.0.name"
+msgid "fnv:1904fa5379ee5754"
+msgstr ""
+
+msgctxt "scenario.2.object.10.105.0.artifact.message"
+msgid "fnv:d491434797a5e1b1"
+msgstr "Żołnierze klanu Degab przesuwają się, by chronić księgę. Atakujesz ich? "
+
+msgctxt "scenario.2.object.92.54.0.seer.proposal"
+msgid "fnv:eedfa458c78937dc"
+msgstr "Gry wkraczasz do chaty, znad książki spogląda na ciebie staro wyglądający mag. \"Przybyłeś aby zdobyć po wiedzę o Wojnie? \".  Przez chwilę chichocze. \" Hmmm, jeden z moich przygłupich uczniów skradł moją księgę... która to była? A tak, o magii ognia. Jeśli przyniesiesz mi ją z powrotem, dam ci w zamian stado behemotów, które od lat hoduję.\"  Na chwilę przerywa i przygląda ci się. \"Na co czekasz, idź po nią!!\""
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8e7ce10c3b955d8d"
+msgstr "Rozpoczął się trzeci test. Przeciwko tobie stanęło trzech przeciwników, każdy sprawdzony w bitwie i niezwykle silny, każdy przebył te same testy, co ty. Jeśli ich pokonasz, zdołasz udowodnić swą gotowość do wyzwania samego króla! "
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:9dd5d57d10631a98"
+msgstr "Wiadomość od klanu Telez: \"Poddaj się teraz, zanim zgnieciemy cię jak pchłę, którą jesteś.\""
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:532eccbad6988666"
+msgstr "Klan Degab przesyła wiadomość: \"Gdy podasz się teraz, twa śmierć będzie szybka i bezbolesna. Jeśli nie, przygotuj się na długie męczarnie.\""
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:f387d23eca114e5d"
+msgstr "Klan Vilmit zawiadamia: \"<Ugh>..zgnieciemy cię jak robaka, którym jesteś..<Ugh>\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:85bd246ac7fc97a9"
+msgstr "Obłaskawianie nieoswojonego"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:008f7782438ca5db"
+msgstr "By udowodnić, że umiesz ustrzec te ziemie przed niebezpieczeństwami, musisz pokonać wszystkie zamieszkujące je stworzenia w ciągu czterech miesięcy. Śmierć Kilgora lub któregoś z jego towarzyszy oznacza przegraną. Bohaterowie są ograniczeni do poziomu dwudziestego. "
+
+msgctxt "scenario.3.object.8.55.0.artifact.message"
+msgid "fnv:b3aa2fc56a46bfd4"
+msgstr "Ratujesz mieszkańca bagien przed grupą ważek. W zamian daje ci on swój topór. "
+
+msgctxt "scenario.3.object.52.61.0.artifact.message"
+msgid "fnv:2cbbe80f19b760f0"
+msgstr "Znajdujesz małą jaskinię gryfów. Znajduje się w niej topór i kilka jaj. "
+
+msgctxt "scenario.3.object.71.52.0.artifact.message"
+msgid "fnv:12f5119ada2d4480"
+msgstr "W jaskini odnajdujesz starego barbarzyńcę, z którym dzielisz się jedzeniem. W zamian daje ci on swą starą, lecz dobrze wykonaną i zachowaną tarczę. "
+
+msgctxt "scenario.3.object.36.38.0.artifact.message"
+msgid "fnv:fcb49485e90c7937"
+msgstr "Stary teleskop leży na wpół zakopany w piasku. "
+
+msgctxt "scenario.3.object.68.4.0.artifact.message"
+msgid "fnv:d09dcc86ee31e88a"
+msgstr "Dziwnie ubrany człowiek rzuca w twoją stronę amulet, a następnie znika. "
+
+msgctxt "scenario.3.object.69.4.0.artifact.message"
+msgid "fnv:f581fdff7ced88d1"
+msgstr "Wygląda na to, że jakiś roztargniony wampir zostawił to tutaj. "
+
+msgctxt "scenario.3.object.9.60.0.sign.text"
+msgid "fnv:b906803fa4fb19fe"
+msgstr "Nie karmić ważek. "
+
+msgctxt "scenario.3.object.5.6.0.sign.text"
+msgid "fnv:ae41820405b7156d"
+msgstr "Żywych drzew nie można używać jako podpałki. "
+
+msgctxt "scenario.3.object.54.5.0.sign.text"
+msgid "fnv:767474efc39ae666"
+msgstr "Uwaga zły pies. "
+
+msgctxt "scenario.3.object.13.26.0.sign.text"
+msgid "fnv:a7f77c9d856888cc"
+msgstr "Teren cyklopów... zawsze miej jedno oko otwarte. "
+
+msgctxt "scenario.3.object.19.50.0.sign.text"
+msgid "fnv:cb6250f4de2e63b3"
+msgstr "Mantikory i chimery! Zbroja mile widziana."
+
+msgctxt "scenario.3.object.48.54.0.sign.text"
+msgid "fnv:d770a11b50747945"
+msgstr "Teren behemota; jeśli nie będziesz się ruszał, może nie zaatakuje. "
+
+msgctxt "scenario.3.object.57.63.0.sign.text"
+msgid "fnv:bb9bc741e245f72a"
+msgstr "Teren gryfów; strzeż się, albowiem jadają konie. "
+
+msgctxt "scenario.3.object.30.65.0.sign.text"
+msgid "fnv:914c61732b152802"
+msgstr "Kismit, plemię orków; obcy są niemile widziani. "
+
+msgctxt "scenario.3.object.32.10.0.sign.text"
+msgid "fnv:d59e5973b773b405"
+msgstr "Wilczy jeźdźcy Threth witają cię w piekle. "
+
+msgctxt "scenario.3.object.33.38.0.sign.text"
+msgid "fnv:702b328bc0f9d822"
+msgstr "Jesteś teraz na terenie goblińskiego plemienia Utopia. \"Barbarzyńców jadamy na śniadanie\" - to ich motto. "
+
+msgctxt "scenario.3.object.67.16.0.sign.text"
+msgid "fnv:767474efc39ae666"
+msgstr "Uwaga zły pies. "
+
+msgctxt "scenario.3.object.37.23.0.sign.text"
+msgid "fnv:88558c3d3e8fbb8f"
+msgstr "Wita cię plemię ogrów Plith. "
+
+msgctxt "scenario.3.object.41.38.0.artifact.message"
+msgid "fnv:b7c9b07e17396293"
+msgstr "Zmęczony stary wojownik zdecydował się podarować ci swój topór. "
+
+msgctxt "scenario.3.object.67.3.0.artifact.message"
+msgid "fnv:b526be810570994f"
+msgstr "Napis na butach: \"Martwy człek nie opowie żadnej historii\". "
+
+msgctxt "scenario.3.object.28.25.0.resource.message"
+msgid "fnv:ca3e23541b74c848"
+msgstr "Ta żyła kryształów wydaje się szczególnie obfita. "
+
+msgctxt "scenario.3.object.33.37.1.sign.text"
+msgid "fnv:6225ce06d321636e"
+msgstr "Strzeż się! Spojrzenie kobiety może być śmiertelne. "
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:4a31bdb18db85d09"
+msgstr "Dostajesz pod swą komendę trzech bohaterów. Dbaj o mich, ponieważ dzięki nim może udać ci się oczyścić ten teren. Masz cztery miesiące, by wykonać zadanie. Powodzenia i miłego polowania. "
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:a0f48061c3057bc3"
+msgstr "Zwiadowcy donoszą, że poszczególne regiony zdają się być zamieszkane przez jednolite grupy stworzeń: gryfy, wilczych jeźdźców itp. Nie wyglądają one na skore do przyłączenia się do Ciebie. To naprawdę dzikie bestie. "
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e21220fa1d603f89"
+msgstr "Zwiadowcy raportują, że twoi trzej bohaterowie zostali zatrzymani przez strażników granicznych, którzy czekają na właściwe rozkazy. Twoim zadaniem jest odnalezienie kluczników. "
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:2b23255a3d6c57ea"
+msgstr "Ostry Pazur"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:9e1c247bfa3c95e2"
+msgstr ""
+"Musisz zabić starożytnego behemota, Ostrego Pazura. Udowodnij swoją moc i zabij go w ciągu najbliższych trzech miesięcy. Jeśli ci się nie uda stracisz szansę zostania królem. Jeśli Kilgor zginie, nie zostanie królem. Jego poziom jest ograniczony do dwunastego.\n"
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.start.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.hero.149.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+msgctxt "scenario.4.rumour.1"
+msgid "fnv:12ef042b0ea1e21f"
+msgstr "Mówi się, że dusze ofiar Ostrego Pazura krążą w okolicach jego nory. "
+
+msgctxt "scenario.4.rumour.2"
+msgid "fnv:e2e437ed9f0af9dc"
+msgstr "Krążą pogłoski, że Ostry Pazur mieszka w norze pilnowanej przez smoki. "
+
+msgctxt "scenario.4.rumour.3"
+msgid "fnv:bcbd3c4882c80888"
+msgstr "Mówi się, że Ostry Pazur czasami bawi się ze swoją rodziną i dla zabawy trzyma kilka czarnych smoków. "
+
+msgctxt "scenario.4.object.7.2.0.artifact.message"
+msgid "fnv:642fc7644567ab37"
+msgstr "Ratujesz starego żeglarza przed grupą orków, w zamian dostajesz od niego teleskop. "
+
+msgctxt "scenario.4.object.20.48.0.sign.text"
+msgid "fnv:16ea92d6be4251d7"
+msgstr "Ty nie używać łódka. Łódka należeć do Yog. Ty dotknąć łódka i ty być zginąć! "
+
+msgctxt "scenario.4.object.36.68.0.monster.message"
+msgid "fnv:729bace0be573911"
+msgstr "Strażnicy przemieszczają się, by strzec swej szkoły. "
+
+msgctxt "scenario.4.object.27.21.0.monster.message"
+msgid "fnv:9324e6c62efee864"
+msgstr "Znajdujesz grupę ogrów, nastawionych przyjaźnie do twego plemienia. "
+
+msgctxt "scenario.4.object.34.2.0.artifact.message"
+msgid "fnv:f302a40fd1411f1e"
+msgstr "Stary łucznik daje ci jeden ze swoich łuków. "
+
+msgctxt "scenario.4.object.36.11.0.monster.message"
+msgid "fnv:375a5d2a97f9028b"
+msgstr "Grupka ogrów dochodzi do wniosku, że znacznie lepiej dla nich będzie pozostawić cię w spokoju. "
+
+msgctxt "scenario.4.object.43.20.0.event.message"
+msgid "fnv:c70fe87a28a884f0"
+msgstr "Zasadzka! "
+
+msgctxt "scenario.4.object.33.6.0.event.message"
+msgid "fnv:c70fe87a28a884f0"
+msgstr "Zasadzka! "
+
+msgctxt "scenario.4.object.30.42.0.event.message"
+msgid "fnv:4d7b18f70b150bfb"
+msgstr "Duża grupa przyjacielskich hobgoblinów wyłania się z gór i przyłącza się do ciebie. "
+
+msgctxt "scenario.4.object.57.3.0.event.message"
+msgid "fnv:c5413ca7906e5993"
+msgstr "Czarne smoki pojawiają się wokół ciebie i pytają, czy mogą dołączyć do twej krucjaty przeciw Ostremu Pazurowi, ich znienawidzonemu wrogowi. "
+
+msgctxt "scenario.4.object.44.33.0.event.message"
+msgid "fnv:96bbf87ebb1f6e9a"
+msgstr "Duża grupa przyjaźnie nastawionych wilczych jeźdźców wyłoniła się zza drzew. "
+
+msgctxt "scenario.4.object.4.5.0.event.message"
+msgid "fnv:bc8a311223f3366c"
+msgstr "Zwiadowcy donoszą o twierdzy niedaleko na południe, należy iść dokładnie wzdłuż drogi. To może być dobry punkt wypadowy dla naszych działań. "
+
+msgctxt "scenario.4.object.44.4.0.monster.message"
+msgid "fnv:9332830763bb7e34"
+msgstr "Wygląda na to, że gorgony coś piją. Podnoszą głowy i uznają, że jednak mają ochotę na małą przekąskę. "
+
+msgctxt "scenario.4.object.54.15.0.sign.text"
+msgid "fnv:a4c2a397dde6c52b"
+msgstr "Należy pamiętać o Gor-alu Złotym, który jest tutaj pogrzebany. Niestety przegrał pojedynek z Pazurem. "
+
+msgctxt "scenario.4.object.20.5.0.event.message"
+msgid "fnv:c203d2dd518a9b1c"
+msgstr "Widzisz trzy artefakty strzeżone przez rodzinę ogrzych szamanów. Wyzywają cię one do walki. "
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.2.3.0.hero.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+msgctxt "scenario.4.object.68.3.0.event.message"
+msgid "fnv:5a68e66044e04687"
+msgstr "Smród Ostrego Pazura wydobywa się z głębin. Niżej słyszysz inne behemoty; być może to jego rodzina zdecydowała się przyłączyć do niego. Tak czy inaczej, wszystkie polegną pod twym potężnym ostrzem. Przez twoje ciało przebiega nagły dreszcz. "
+
+msgctxt "scenario.4.object.64.4.1.event.message"
+msgid "fnv:cb2cd993e32fbde2"
+msgstr "Rozwścieczone duchy poległych ofiar starożytnego behemota powstają i atakują cię. "
+
+msgctxt "scenario.4.object.62.5.1.monster.message"
+msgid "fnv:e3b01ccad1295c0a"
+msgstr "Ostry Pazur i jego rodzina atakują! "
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:05d0263ef0c2acad"
+msgstr "Zwiadowcy donoszą, że odnaleźli trzy drogi wiodące przez góry. Pierwsza jest pilnowana przez cyklopy, druga przez roki, a trzecia przez ogry. Nie mogli sprawdzić dokąd prowadzą, ale krążą pogłoski o wirze. "
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:dc87eab876e7858b"
+msgstr "Zaczyna się pierwszy test. Ostry Pazur terroryzuje te okolice od pokoleń, ale jego panowanie zbliża się do końca. To trudne wyzwanie: pokonać go na czas i utrzymać pozycję w Festiwalu Życia. Twa pewność siebie jest jednak niezachwiana. "
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:5a278678a11cd625"
+msgstr "Straszny ryk Ostrego Pazura rozlega się w całej krainie niczym dźwięk obdzieranego ze skóry stworzenia. "

@@ -1,0 +1,83 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: south of hell.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:d75dff463bec12ce"
+msgstr "地狱恶魔"
+
+msgctxt "map.description"
+msgid "fnv:bc652addcf2e437f"
+msgstr "地狱的恶魔多年以来一直试图引诱你加入他们，但你对之不屑一顾，现在他们决定用武力来解决问题。"
+
+msgctxt "rumour.1"
+msgid "fnv:25ba8fccd764c473"
+msgstr "据说地狱恶魔得到了火神的帮助。"
+
+msgctxt "town.12.102.0.event.1.message"
+msgid "fnv:d34e827fb7a4c586"
+msgstr "当地的生物都愿意帮助你，它们不愿自己的土地被恶魔亵渎。"
+
+msgctxt "town.12.102.0.event.2.message"
+msgid "fnv:9fbabf5fa3e5e569"
+msgstr "你为了招募那些生物而提高了税率。"
+
+msgctxt "object.50.75.0.guard.proposal"
+msgid "fnv:21a85e3e42cdfe23"
+msgstr "只要你付4000黄金，我们就把城堡卖给你。"
+
+msgctxt "object.50.75.0.guard.progress"
+msgid "fnv:1e429b9dd9cb4a91"
+msgstr "连4000黄金都没有，懒得理你。"
+
+msgctxt "object.50.75.0.guard.completion"
+msgid "fnv:a11791bfe7adad8d"
+msgstr "这4000黄金绝对是值得的。怎么样，考虑好没有？"
+
+#. same: the release has the same text
+msgctxt "object.5.44.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr ""
+
+msgctxt "object.21.45.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr "欢迎来到地狱。"
+
+msgctxt "object.63.50.0.sign.text"
+msgid "fnv:6a7e8e4226a557f3"
+msgstr "欢迎来到地狱。"
+
+msgctxt "object.96.43.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr "欢迎来到地狱。"
+
+msgctxt "object.49.42.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr "欢迎来到地狱。"
+
+msgctxt "object.51.76.0.sign.text"
+msgid "fnv:4ab29f1e41288cb4"
+msgstr "出售城堡，价格公道。"
+
+msgctxt "object.64.69.0.bottle.text"
+msgid "fnv:bf3d740f1d66f51a"
+msgstr "小心地狱的恶魔。"
+
+msgctxt "town.101.101.0.event.1.message"
+msgid "fnv:d34e827fb7a4c586"
+msgstr "当地的生物都愿意帮助你，它们不愿自己的土地被恶魔亵渎。"
+
+msgctxt "town.101.101.0.event.2.message"
+msgid "fnv:9fbabf5fa3e5e569"
+msgstr "你为了招募那些生物而提高了税率。"
+
+msgctxt "event.1.message"
+msgid "fnv:767c1eac686c2b6e"
+msgstr "恶魔一向喜欢用武力解决问题。"
+
+msgctxt "event.2.message"
+msgid "fnv:b61475cb1d7d81e4"
+msgstr "坏消息一个接一个，听说恶魔要与你为敌之后，你的邻国准备趁火打劫。"

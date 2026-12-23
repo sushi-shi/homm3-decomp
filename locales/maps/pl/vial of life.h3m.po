@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: vial of life.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:1e2fa1cb3c2f687c"
+msgstr "Żywa krew"
+
+msgctxt "map.description"
+msgid "fnv:c9916c15089d375b"
+msgstr "Król Kyran cierpi na rzadko spotykaną chorobę. Jedynym lekarstwem, które może mu pomóc jest Fiolka Żywej Krwi. Aby wygrać, trzeba znaleźć ten lek i dostarczyć  go Królowi."
+
+msgctxt "rumour.1"
+msgid "fnv:809674233786d070"
+msgstr "To wampiry ukrywają Fiolkę Żywej Krwi."
+
+msgctxt "rumour.2"
+msgid "fnv:62e5e4cf1bfdda49"
+msgstr "Wyspy są połączone monolitami."
+
+msgctxt "rumour.3"
+msgid "fnv:94b55c24f38ab159"
+msgstr "Fiolki Żywej Krwi pilnuje Smok Wrethen. Wielu śmiałków próbowało to zmienić... "
+
+#. same: the release has the same text
+msgctxt "town.15.24.0.name"
+msgid "fnv:aab56d214f7e6797"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.90.45.0.name"
+msgid "fnv:aac36e214f8aa6a6"
+msgstr ""
+
+msgctxt "object.89.95.0.sign.text"
+msgid "fnv:2d93a55a0b5abefe"
+msgstr "Obóz Uchodźców Peninsula, Witamy!"
+
+msgctxt "object.5.93.0.sign.text"
+msgid "fnv:215ea41614862816"
+msgstr "Obóz Uchodźców, Peninsula 2.  Witamy."
+
+msgctxt "object.56.26.0.sign.text"
+msgid "fnv:146de77e5b815df3"
+msgstr "Ocecny lokator - Fiona Ognista - nie wypuszczać przez najbliższe 333 lata."
+
+#. same: the release has the same text
+msgctxt "town.59.16.0.name"
+msgid "fnv:aab56e214f7e694a"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:d2ce203d6b9ac366"
+msgstr "Król Kyran potrzebuje Fiolki Żywej Krwi. Inaczej nie przeżyje. Dostarcz mu ją, a odniesiesz wspaniałe zwycięstwo."

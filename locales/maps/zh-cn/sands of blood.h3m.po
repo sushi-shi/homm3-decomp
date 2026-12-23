@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: sands of blood.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:70b213a85e90fcdd"
+msgstr "碧血黄沙"
+
+msgctxt "map.description"
+msgid "fnv:fe6bdb5108be4efe"
+msgstr "据说这片大陆的地下埋藏着无数的资源，现在就看谁能第一个将之找到了。"
+
+msgctxt "event.1.message"
+msgid "fnv:442cce8eeef07f26"
+msgstr "根据情报，你的邻国正对这些资源虎视眈眈，你一定要尽全力保护自己应得的财富。"

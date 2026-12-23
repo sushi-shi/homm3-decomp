@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the five rings.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3903bf11b2ab5cd7"
+msgstr "Cinque anelli "
+
+msgctxt "map.description"
+msgid "fnv:7a9dc16c56c89005"
+msgstr "I cinque Signori Elementali hanno scelto il nostro mondo come nuova patria da plasmare a loro immagine. Dovete affrontarli tutti, a turno, per fermarli. "
+
+msgctxt "rumour.1"
+msgid "fnv:3d2db25bc1ba44d6"
+msgstr "A sud est del Passaggio fra i Mondi, nell'anello di acqua, si trova un tomo di inimmaginabile potere magico. "
+
+msgctxt "rumour.2"
+msgid "fnv:9fb67bcbd167f714"
+msgstr "Al centro dell'anello di fuoco, a nord del Passaggio del Demone, si trova un libro che contiene i segreti della fiamma mistica. "
+
+msgctxt "rumour.3"
+msgid "fnv:cddcfaf77c91dfa6"
+msgstr "A sud di un mulino a vento nella steppa settentrionale dell'anello della terra, si trova un libro di incantesimi benedetto dal bacio di Gaea."
+
+msgctxt "rumour.4"
+msgid "fnv:dfd06146414f4602"
+msgstr "A sud di un mulino a vento nella steppa settentrionale dell'anello della terra, si trova un libro di incantesimi benedetto dal bacio di Gaea."
+
+msgctxt "object.35.29.0.event.message"
+msgid "fnv:fa3d2a40c4782877"
+msgstr "Nascosti fra le rocce vi sono diversi nidi con uova di roc. Sapete che queste ultime valgono una bella somma, pertanto cercate di impossessarvene. Purtroppo... ecco la mamma, con un po' di amici."
+
+msgctxt "object.63.13.0.event.message"
+msgid "fnv:25721ce432d29ada"
+msgstr "Nell'area si trovano nascosti diversi elementali dell'acqua: pare che stiano facendo la guardia a qualcosa."
+
+msgctxt "object.38.74.0.event.message"
+msgid "fnv:87172dfa1f63cfc7"
+msgstr "Fra le colline vi sono diversi elementali della terra: pare che stiano facendo la guardia a qualcosa."
+
+msgctxt "object.23.43.0.event.message"
+msgid "fnv:d7e1e9470c87e2c0"
+msgstr "Posizionati intorno alla rupe vi sono diversi elementali dell'aria: pare che stiano facendo la guardia a qualcosa. "
+
+msgctxt "object.54.56.0.event.message"
+msgid "fnv:7bf0b55961129ccf"
+msgstr "Nascosti fra gli alberi bruciati vi sono diversi elementali del fuoco: pare che stiano facendo la guardia a qualcosa."
+
+msgctxt "object.53.54.1.sign.text"
+msgid "fnv:85fa10e0efca5bbc"
+msgstr "Provviste dei Signori Elementali. Mantenersi alla larga! "
+
+msgctxt "object.64.42.1.event.message"
+msgid "fnv:c2f446898b7390ee"
+msgstr "Sepolta per metà nel terreno si trova una piccola statua, che al tatto dà una strana sensazione. Improvvisamente, vi accorgete di avere le idee più chiare."
+
+msgctxt "object.34.41.1.event.message"
+msgid "fnv:d526b00ce6a8ae17"
+msgstr "Stando al centro di queste confluenze, viene prodotto un tornado di energie mistiche, che vi rinvigorisce e vi risana. La sua scomparsa è rapida tanto quanto la sua apparizione."
+
+msgctxt "object.24.47.1.event.message"
+msgid "fnv:a591cd2b79a9e20b"
+msgstr "Le ossa di un guerriero morto da molto tempo si sbriciolano al vostro tocco e vi lasciano nelle mani una maschera che sembra dotata di vita propria."
+
+msgctxt "object.75.57.1.event.message"
+msgid "fnv:21929d7d4864293b"
+msgstr "Fra gli alberi si trova un vecchio, decisamente in cattive condizioni. Lo aiutate e gli offrite dell'acqua. Egli vi ringrazia per la vostra gentilezza ed esala l'ultimo respiro. Toccandovi per l'ultima volta, sentite uno strano formicolio."
+
+msgctxt "object.44.46.1.event.message"
+msgid "fnv:92fbd5275f1161de"
+msgstr "Fra i cespugli si trovano alcuni monaci feriti. Li aiutate ed essi si offrono di unirsi a voi."
+
+msgctxt "object.45.56.1.event.message"
+msgid "fnv:f0fbc95d42222684"
+msgstr "Qualcosa di luccicante cattura la vostra attenzione. Troppo tardi vi rendete conto che quello strano bagliore non era prodotto dall'oro, bensì dalle armi degli orchi! "
+
+msgctxt "object.61.74.1.event.message"
+msgid "fnv:46db4bd4b38a03fc"
+msgstr "Rimbomba una voce: \"Avete violato il santuario interno dei Signori Elementali! Morirete di malattia!\""
+
+msgctxt "object.75.24.1.event.message"
+msgid "fnv:af15e9a6c36c55c0"
+msgstr "Mentre vi avvicinate alla Capanna dello Gnoll, un gruppo vi tende un'imboscata."
+
+msgctxt "object.45.37.1.event.message"
+msgid "fnv:d8bf627fcf4c0c33"
+msgstr "Nascosta con attenzione si trova una piccola spada, che sembra impregnata di energia."
+
+msgctxt "event.1.message"
+msgid "fnv:b4e83aa38327b5fe"
+msgstr "Dovete superare una difficile prova. I cinque Signori Elementali hanno scelto il nostro mondo come nuova dimora da plasmare a loro immagine. Solo passando attraverso i cinque Anelli Elementali dell'Esistenza (Acqua, Fuoco, Terra, Aria e Vuoto) potrete sconfiggerli."
+
+msgctxt "event.2.message"
+msgid "fnv:f85722112cf25636"
+msgstr "Fuggendo dai Signori Elementali, un mago ha nascosto i potenti tomi della magia elementale da qualche parte negli Anelli. Dovreste pertanto cercarli al di fuori del percorso: essi sono ben nascosti, ma vi aiuteranno notevolmente nella missione."

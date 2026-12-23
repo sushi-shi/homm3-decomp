@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: titans winter.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:3ff72e2a10122688"
+msgstr "Le Choc des Titans"
+
+msgctxt "map.description"
+msgid "fnv:9e7c2724f8585ab1"
+msgstr "Un terrible tremblement de terre a déchiré le pays, le faisant sombrer dans l'anarchie. De nombreuses factions ennemies sont apparues, et il faut un homme fort pour remettre les choses en ordre. Réunifiez le Royaume sous votre bannière!"
+
+msgctxt "object.71.11.0.box.message"
+msgid "fnv:3c758e0a82ffdc68"
+msgstr "En ouvrant la boîte vous trouvez une extraordinaire armure. Vous n'y pouvez résister et en prenez possession. Votre mauvaise conscience vous incite à laisser un peu d'or à titre de maigre dédommagement."

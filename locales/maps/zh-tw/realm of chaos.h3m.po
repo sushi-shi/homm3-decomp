@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: realm of chaos.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:d367ee8dbf53ed9d"
+msgstr "混沌國度"
+
+msgctxt "map.description"
+msgid "fnv:0d59b8a8a1914f6b"
+msgstr "好人想要除掉壞人，中立者只想到自己，而壞人則想毀滅掉全世界！當然，每個人心中都有自己的一套計劃，以及完成計劃的方法...."
+
+msgctxt "object.9.7.0.sign.text"
+msgid "fnv:97998c13a9cd20c2"
+msgstr "在冰凍的大地之下有一道通往地底世界的大門，光明大軍萬歲！"
+
+msgctxt "object.48.3.0.monster.message"
+msgid "fnv:e363c68364b943d0"
+msgstr "你看到他們把玩著一個發光的墜飾，你決定將此物據為己有。"
+
+msgctxt "object.57.62.0.sign.text"
+msgid "fnv:bce5a97ebc351a50"
+msgstr "較好的部隊請走此路。"
+
+msgctxt "object.46.34.1.sign.text"
+msgid "fnv:5abe3299fa88e129"
+msgstr "侵入者格殺毋論！"
+
+msgctxt "object.51.65.1.sign.text"
+msgid "fnv:b76e4f435a66b9a1"
+msgstr "小心那些找麻煩的社會改革者。"
+
+msgctxt "object.9.22.1.event.message"
+msgid "fnv:3b64b4e6027ca14f"
+msgstr "此地發生了一場大戰，偉大而善良的騎士堅苦奮戰，最後敗給了黑暗的邪惡大軍。在他嚥下最後一口氣時他詛咒黑暗，至今大地仍承受著這詛咒。"
+
+msgctxt "object.23.39.1.event.message"
+msgid "fnv:97e2abc4f5d3dc4d"
+msgstr "當你進入此區域時，你來到了賦予綠色地下世界魔力的大地，這是香格里拉的力量。"
+
+msgctxt "object.18.43.1.sign.text"
+msgid "fnv:9d98ed38b606737c"
+msgstr "在香格里拉亂丟垃圾要罰 500 元黃金。"
+
+msgctxt "object.18.38.1.event.message"
+msgid "fnv:498c1a086eddecdb"
+msgstr "在你清理武器上的血跡時，一位穿著奇異藍色制服的精靈從樹林中跳出。他嚴肅且不滿地表示：「早警告你不准在香格里拉亂丟垃圾了，要使這裡維持美麗是很辛苦的。你要繳交 500 元的罰金。」你很不好意思地如數繳納。"
+
+msgctxt "object.23.43.1.sign.text"
+msgid "fnv:f930268da0e7ca66"
+msgstr "歡迎來到香格里拉。"
+
+msgctxt "event.1.message"
+msgid "fnv:85598f0eaa7ac655"
+msgstr "你的每一個好鄰居都有自己的一套除惡計劃，而你們的意見是如此的不同，以致於同盟之間的一場戰爭已經爆發了，你得告訴他們誰才是老大，然後將壞人趕出這個世界！"
+
+msgctxt "event.2.message"
+msgid "fnv:d10738d95e2e7b71"
+msgstr "你以為你已經找到了一個可以幫助你奪取世界財富的同志，不過他顯然只想獨吞。給他一個教訓，然後把他搶個精光！"
+
+msgctxt "event.3.message"
+msgid "fnv:5874cf2a100f0b85"
+msgstr "多年以來你與你的2個可恥的鄰國一直爭辯著要如何征服世界，當你瞭解到你們的意見永遠無法達到一致時，你決定把他們都給滅了，然後自己來統一世界！"

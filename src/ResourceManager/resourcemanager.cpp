@@ -24,6 +24,7 @@
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "cspriteframe.h"
+#include "drawfix.h"
 #include "resourcemanager_sprite_headers.h"
 #include "csprite.h"
 
@@ -1560,6 +1561,25 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
             if (shared)
                 frame = static_cast<CSpriteFrame*>(get_from_cache(
                     sequences[sequenceIndex].fname[frameIndex]));
+            const char* frameName = sequences[sequenceIndex].fname[frameIndex];
+#if HOMM3_FIX_DRAWING
+            // Some sprites give their own pictures the names of another's
+            // (scnrvict.def and scnrvl.def, the spell effects C01spW0.def
+            // and c01spw.def). The original draws whichever was loaded
+            // first. Keep a different picture under a name of its own.
+            char ownName[16];
+            if (frame && !frame->IsImage(
+                    CroppedsfHdr.EncodingMethod, CroppedsfHdr.Width, CroppedsfHdr.Height,
+                    CroppedsfHdr.CroppedWidth, CroppedsfHdr.CroppedHeight,
+                    CroppedsfHdr.CroppedX, CroppedsfHdr.CroppedY,
+                    framedata, CroppedsfHdr.DataSize)) {
+                static unsigned int ownNames = 0;
+                frame->Dispose();
+                frame = NULL;
+                sprintf(ownName, "#%u", ++ownNames);
+                frameName = ownName;
+            }
+#endif
 
             if (!frame) {
                 if (Sdef.type == RType_sprite ||
@@ -1571,7 +1591,7 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
                     Sdef.type == RType_pointer ||
                     Sdef.type == RType_combat_hero) {
                     frame = new CSpriteFrame(
-                        sequences[sequenceIndex].fname[frameIndex],
+                        frameName,
                         CroppedsfHdr.Width, CroppedsfHdr.Height,
                         framedata, CroppedsfHdr.DataSize,
                         TEncodingMethod(CroppedsfHdr.EncodingMethod),
@@ -1582,7 +1602,7 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
                     // Retail bug: The compact frame uses an uninitialized
                     // encoding from the cropped header.
                     frame = new CSpriteFrame(
-                        sequences[sequenceIndex].fname[frameIndex],
+                        frameName,
                         sfHdr.Width, sfHdr.Height,
                         framedata, sfHdr.DataSize,
                         TEncodingMethod(CroppedsfHdr.EncodingMethod));
@@ -1914,6 +1934,26 @@ void reload(resource& cached)
     }
 }
 }
+}
+
+font* ResourceManager::LoadFontOf(const char* path, const char* name)
+{
+    LODFile opened;
+    LODFile* archive = &opened;
+    if (path) {
+        if (opened.open(path, 1) != 0 || !opened.pointAt(name))
+            return NULL;
+    } else {
+        bool selected = g_languageArchiveOpen;
+        g_languageArchiveOpen = false;
+        archive = lookup_bitmap_resource(name);
+        g_languageArchiveOpen = selected;
+        if (!archive)
+            return NULL;
+    }
+    int size = archive->getItemIndex(name)->size;
+    t_lod_file_adapter stream(archive);
+    return load_font(name, stream, size);
 }
 
 bool ResourceManager::SelectLanguageArchive(const char* path)

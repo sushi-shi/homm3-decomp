@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dead and buried.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a3374c5a35614cb"
+msgstr "La Mort ou la Vie"
+
+msgctxt "map.description"
+msgid "fnv:47758c853738028e"
+msgstr "Lesquels souhaitez-vous combattre en premier? Les Morts ou les Morts?"

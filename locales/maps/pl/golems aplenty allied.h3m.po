@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: golems aplenty allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:5cf41a00e5c6e120"
+msgstr "Urodzaj na golemy (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:3bc658c631c78608"
+msgstr "Czarnoksiężnicy z południa opuścili swoją dolinę po tysiącletnich doświadczeniach z golemami. Teraz zwaśnieni miejscowi władcy mają okazję wkroczyć i przejąć generatory. Jeśli będziesz pierwszym, który zgromadzi odpowiednią liczbę golemów, zyskasz decydującą przewagę. "
+
+msgctxt "object.2.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Na niewielkiej polance dostrzegasz grupkę nieruchomych golemów. Gdy się do nich zbliżasz, ożywają i przyłączają się do twoich wojsk."
+
+msgctxt "object.40.71.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Na niewielkiej polance dostrzegasz grupkę nieruchomych golemów. Gdy się do nich zbliżasz, ożywają i przyłączają się do twoich wojsk."
+
+msgctxt "object.65.69.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Na niewielkiej polance dostrzegasz grupkę nieruchomych golemów. Gdy się do nich zbliżasz, ożywają i przyłączają się do twoich wojsk."
+
+msgctxt "object.19.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Na niewielkiej polance dostrzegasz grupkę nieruchomych golemów. Gdy się do nich zbliżasz, ożywają i przyłączają się do twoich wojsk."
+
+#. same: the release has the same text
+msgctxt "town.38.60.0.name"
+msgid "fnv:7acd3c789f716568"
+msgstr ""
+
+msgctxt "object.65.47.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Na niewielkiej polance dostrzegasz grupkę nieruchomych golemów. Gdy się do nich zbliżasz, ożywają i przyłączają się do twoich wojsk."
+
+msgctxt "object.1.48.0.event.message"
+msgid "fnv:402d1df51a081494"
+msgstr "Na niewielkiej polance dostrzegasz grupkę nieruchomych golemów. Gdy się do nich zbliżasz, ożywają i przyłączają się do twoich wojsk."
+
+msgctxt "object.34.45.0.monster.message"
+msgid "fnv:054d08f4579e0b0a"
+msgstr "Wygląda na to, że nie wszyscy czarnoksiężnicy opuścili ten rejon. Kilku pozostało - pewnie po to, żeby pilnować uniwersytetu."
+
+msgctxt "object.35.46.0.sign.text"
+msgid "fnv:c4a0fa5eddda61d7"
+msgstr "Uniwersytet Edmina - Wstąp i naucz się budować golemy!"
+
+msgctxt "event.1.message"
+msgid "fnv:ba586667721df2c4"
+msgstr "Czarnoksiężnicy z południa odeszli (być może zmęczeni ciągłymi walkami, jakie toczą się na północy). Pora zająć się tym, co po sobie zostawili, i wykorzystać to dla pokonania pozostałych rywalizujących z tobą władców."
+
+msgctxt "event.2.message"
+msgid "fnv:73f122c479a94757"
+msgstr "Plotka głosi, że czarnoksiężnicy z południa dysponowali ukrytymi składami nieczynnych golemów, które chcieli wykorzystać, lecz jakoś nigdy tego nie zrobili. Odnalezienie tych składów może zapewnić ci dużą przewagę - jeśli naprawdę istnieją."
+
+msgctxt "event.3.message"
+msgid "fnv:582011cd15ff8914"
+msgstr "W piwnicy znajdujesz zakurzone tomisko pod tytułem \"1001 zastosowań zardzewiałego golema\". Przeczytawszy spis treści dochodzisz do wniosku, że to same bzdury, i sprzedajesz ją za kilkaset sztuk złota wędrownemu antykwaryście."
+
+msgctxt "event.4.message"
+msgid "fnv:f24d36de2f70a534"
+msgstr "Wędrowny kupiec proponuje ci kupno tysiąca zardzewiałych golemów, ale odmawiasz. Co miałbyś robić z taką ilością złomu?"

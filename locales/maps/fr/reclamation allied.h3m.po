@@ -1,0 +1,133 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: reclamation allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:4d67f4b3f57988fb"
+msgstr "Récupération (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:d42ce531252199ed"
+msgstr "Il y a des siècles, trois nations furent vaincues et chassées de leurs terres ancestrales. Les vainqueurs ont morcelé ces terres en de nombreux petits royaumes. Aujourd'hui, les anciens peuples veulent reprendre leurs terres natales. Vous ne les laisserez prendre ce qui désormais vous appartient."
+
+#. same: the release has the same text
+msgctxt "town.16.38.0.name"
+msgid "fnv:a5263a848037063e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.10.57.0.name"
+msgid "fnv:4979a7cfcbb374b1"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.49.62.0.name"
+msgid "fnv:be8ece61fa3ccc41"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.136.47.0.name"
+msgid "fnv:9ec0d7011aeccb50"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.116.104.0.name"
+msgid "fnv:a7377b68a2079100"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.95.63.0.name"
+msgid "fnv:de23705ad1f1671f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.49.20.0.name"
+msgid "fnv:25027180a7f1ee66"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.128.38.0.name"
+msgid "fnv:752002714ec04e2c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.105.136.0.name"
+msgid "fnv:685836fe7e70755c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.23.18.0.name"
+msgid "fnv:fe720b70fbf31694"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.140.6.0.name"
+msgid "fnv:45f50be8362d8909"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.42.84.0.name"
+msgid "fnv:28e94ef6fac0f4a3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.62.46.0.name"
+msgid "fnv:795c3760cf86c590"
+msgstr ""
+
+msgctxt "town.91.79.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr "Columbus"
+
+msgctxt "object.84.29.0.sign.text"
+msgid "fnv:5e1918cc92069806"
+msgstr "Bienvenue au Canada, ha !"
+
+#. same: the release has the same text
+msgctxt "town.120.73.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr ""
+
+msgctxt "object.23.77.0.sign.text"
+msgid "fnv:55c5f53297ae6f99"
+msgstr "Vous quittez la Californie. Vous pouvez reprendre un comportement normal."
+
+#. same: the release has the same text
+msgctxt "town.46.48.0.name"
+msgid "fnv:3642fc9d1abb8860"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.89.17.0.name"
+msgid "fnv:06aef3d3edaa116d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.68.133.0.name"
+msgid "fnv:d71f066efc4e5eba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.41.101.0.name"
+msgid "fnv:23a91e500ede283a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.55.98.0.name"
+msgid "fnv:ff9a0afefa88fbbb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.14.78.0.name"
+msgid "fnv:27d831e0cbb420d4"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b908a6cfc0ae14a0"
+msgstr ""
+"Il y a des siècles, trois nations furent vaincues et chassées de leurs terres ancestrales, forcées à s'installer dans les îles du sud ou la toundra du nord. Les vainqueurs ont morcelé ces terres en de nombreux petits royaumes, dont le conseil des quatre rois maintient à peine les liens.\n"
+"\n"
+"Il y a peu, des éruptions volcaniques ont détruit les îles des exilés. Ils reviennent donc pour reconquérir les terres volées à leurs ancêtres. Cependant, les actuels occupants des lieux ne céderont pas. Ils n'ont jamais rien volé, expliquent-ils, tout cela est arrivé il y a des centaines d'années ! Aucune nation ne voulant démordre de ses arguments, la situation a dégénéré en guerre ouverte."

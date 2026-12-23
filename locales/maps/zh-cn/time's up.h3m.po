@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: time's up.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:d999b5807e795f7a"
+msgstr "英雄本色"
+
+msgctxt "map.description"
+msgid "fnv:6566afe75d11fb69"
+msgstr "统一天下的条件已经成熟了，现在这个光荣的使命要靠你来实现。"

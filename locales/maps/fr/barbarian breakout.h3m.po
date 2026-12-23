@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: barbarian breakout.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:7b6d0444388c9f2a"
+msgstr "L'Invasion"
+
+msgctxt "map.description"
+msgid "fnv:8e84d690ff9f4c72"
+msgstr "Préparez-vous à la guerre au plus vite, les Barbares vont bientôt sortir de leur isolement et tenter de vous envahir. Prudence, ils sont redoutables, alors n'oubliez pas que l'union fait la force."
+
+#. same: the release has the same text
+msgctxt "town.28.11.0.name"
+msgid "fnv:0e301024792baec0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.26.1.name"
+msgid "fnv:195337bbe5f92c5e"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:c26d19c43ec91a43"
+msgstr "Sonnez le branle-bas de combat! Les Barbares s'arment et se mobilisent, et leurs hordes ne vont pas tarder à déferler dans vos campagnes. Ils réclament votre territoire et ne semblent pas décidés à patienter plus longtemps."

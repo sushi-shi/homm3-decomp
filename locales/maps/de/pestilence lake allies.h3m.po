@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: pestilence lake allies.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:7ebae5f08cb0bf27"
+msgstr "Seuchensee (Team)"
+
+msgctxt "map.description"
+msgid "fnv:34290f7bb77388ed"
+msgstr "Der Seuchensee liegt in einem Tal tief in einem unheilvoll wirkenden Gebirge. Ihrer Ansicht nach war es immer ein Vorteil, nur einen Nachbarn zu haben. Jetzt ist ein weiterer Fürst in die Gegend gezogen. Er versucht Euch und Euren Verbündeten zu verdrängen. Grund genug ihn zum Teufel zu jagen!"
+
+msgctxt "object.53.69.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Seuchensee\n"
+"- Kein Trinkwasser!"
+
+msgctxt "object.67.54.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Seuchensee\n"
+"- Kein Trinkwasser!"
+
+msgctxt "object.41.55.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Seuchensee\n"
+"- Kein Trinkwasser!"
+
+msgctxt "object.48.44.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Seuchensee\n"
+"- Kein Trinkwasser!"
+
+msgctxt "object.76.13.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Die Magischen Ebenen verleihen Euch einen speziellen Bonus!"
+
+msgctxt "object.92.27.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Die Magischen Ebenen verleihen Euch einen speziellen Bonus!"
+
+msgctxt "object.41.10.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Die Magischen Ebenen verleihen Euch einen speziellen Bonus!"
+
+msgctxt "event.1.message"
+msgid "fnv:c289e6b8d3ea7829"
+msgstr "Ihr und Euer Verbündeter seid ursprünglich an den Seuchensee gezogen, um dem Rest der Welt zu entkommen. Und letzte Woche meldeten Eure Späher einen weiteren Fürsten, der sich in dieser Region niedergelassen hat. Eure Späher fanden außerdem heraus, dass Euer Nachbar Armeen für einen Krieg zusammenzieht. Das will er also! Es ist nur natürlich, dass Ihr denkt, es wäre besser ihn wieder zu verjagen!"

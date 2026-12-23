@@ -1,0 +1,118 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dragon orb.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:97028ab42f1ef0ff"
+msgstr "Dračí kruh"
+
+msgctxt "map.description"
+msgid "fnv:4338b1700de75170"
+msgstr "Dračí páni podpoří toho vládce, který najde artefakt \"Sféra neměnnosti\" nebo porazí ostatní vládce v tomto království. V každém případě skutečným vládcem této země se můžeš stát jedině ty!"
+
+msgctxt "rumour.1"
+msgid "fnv:a076ad92ceb85cb2"
+msgstr "Grál se nachází někde blízko dračího kruhu."
+
+msgctxt "object.23.56.0.artifact.message"
+msgid "fnv:03e7b81c1c8d2137"
+msgstr "Z lesa vyšli zlatí draci a chtějí po tobě heslo vlastníka artefaktu. Budeš s nimi o artefakt bojovat?"
+
+msgctxt "object.64.22.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat krystaly. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.63.22.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat krystaly. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.64.23.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat krystaly. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.63.23.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat krystaly. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.67.20.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat síru. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.68.20.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat síru. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.68.21.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat síru. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.67.21.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat síru. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.69.17.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat rtuť. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.70.17.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat rtuť. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.69.18.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat rtuť. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.70.18.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat rtuť. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.69.13.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat drahokamy. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.70.13.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat drahokamy. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.69.14.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat drahokamy. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.70.14.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "Z výšky se snesli na zem draci a odmítají ti vydat drahokamy. Chceš s nimi o suroviny bojovat?"
+
+msgctxt "object.8.24.0.artifact.message"
+msgid "fnv:e690f7e4fd9f74c7"
+msgstr "Po vystoupení z monolitu jsi uviděl meč zvaný \"Ohnivý jazyk rudého draka\" ležící na podstavci. I když není tvým cílem získání tohoto meče, jistě ti dobře poslouží při plnění tvého úkolu."
+
+msgctxt "object.41.62.0.artifact.message"
+msgid "fnv:ef281401ce1b25b5"
+msgstr "Po vystoupení z monolitu jsi uviděl \"Sandály svatého\" ležící na podstavci. I když není tvým cílem jejich získání, jistě ti dobře poslouží při plnění tvého úkolu."
+
+msgctxt "object.47.43.0.box.message"
+msgid "fnv:3b871162aa04306f"
+msgstr "Cizokrajná skříňka je ozdobená dřevoryty, které představují propletené, okřídlené hady."
+
+msgctxt "object.51.52.0.box.message"
+msgid "fnv:e86a6a842b451e9e"
+msgstr "Zdá se, že skříňka je hlídaná skupinou zelených draků."
+
+msgctxt "object.52.51.0.event.message"
+msgid "fnv:d613ffcb981db6bd"
+msgstr "Na jihozápadě jsi zahlédl draky."
+
+msgctxt "object.61.46.1.event.message"
+msgid "fnv:02b43bc8ac153616"
+msgstr "Tato podzemní sluj je silně cítit draky."
+
+msgctxt "event.1.message"
+msgid "fnv:cfb25b8238a3deaa"
+msgstr "Dračí páni ti poslali zprávu, že se domnívají, že artefakt Sféra neměnnosti se pravděpodobně nachází někde na jihozápadě."
+
+msgctxt "event.2.message"
+msgid "fnv:6a50b1e6e37c085f"
+msgstr "Dračí páni poslali malý dárek."

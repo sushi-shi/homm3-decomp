@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warmongers.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:940d838ace927262"
+msgstr "Les Seigneurs de la Guerre"
+
+msgctxt "map.description"
+msgid "fnv:3b596dd52f2b6e4c"
+msgstr "Vous couliez des jours heureux dans l'amour et la paix jusqu'à ce qu'outre-mer trois Seigneurs vous déclarent soudain la guerre. Il faut vous préparer à repousser l'invasion, mais méfiez-vous aussi de vos voisins qui sont peut-être mal intentionnés."
+
+msgctxt "rumour.1"
+msgid "fnv:6234402355de2398"
+msgstr "Prudence! Des bandits peuvent surgir sans prévenir."
+
+msgctxt "object.21.102.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Vous découvrez une petite cache de ressources."
+
+msgctxt "object.21.103.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Vous découvrez une petite cache de ressources."
+
+msgctxt "object.31.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Vous découvrez une petite cache de ressources."
+
+msgctxt "object.32.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Vous découvrez une petite cache de ressources."
+
+msgctxt "object.18.32.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Cette porte est gardée en permanence. On n'entre pas sans sauf-conduit."
+
+msgctxt "object.21.28.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Cette porte est gardée en permanence. On n'entre pas sans sauf-conduit."
+
+msgctxt "object.53.44.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Cette porte est gardée en permanence. On n'entre pas sans sauf-conduit."
+
+msgctxt "object.54.40.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Cette porte est gardée en permanence. On n'entre pas sans sauf-conduit."
+
+msgctxt "object.37.85.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Cette porte est gardée en permanence. On n'entre pas sans sauf-conduit."
+
+msgctxt "object.34.82.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Cette porte est gardée en permanence. On n'entre pas sans sauf-conduit."
+
+msgctxt "object.15.113.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Cette porte est gardée en permanence. On n'entre pas sans sauf-conduit."
+
+msgctxt "object.16.116.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Cette porte est gardée en permanence. On n'entre pas sans sauf-conduit."
+
+msgctxt "object.82.125.0.event.message"
+msgid "fnv:ba4fbbe6f6b3395e"
+msgstr "Des Bandits bondissent de derrière les rochers et vous attaquent!"
+
+msgctxt "object.47.3.0.event.message"
+msgid "fnv:2490fa46f79731af"
+msgstr "Des Bandits jaillissent de sous la neige et vous attaquent!"
+
+msgctxt "object.92.55.0.sign.text"
+msgid "fnv:a56d520b7131e792"
+msgstr "Bienvenue à l'Ile du Phare - Pas de trésor enterré SVP."
+
+msgctxt "object.90.58.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "Vous trouvez un trésor enterré!"
+
+msgctxt "object.96.53.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "Vous trouvez un trésor enterré!"
+
+msgctxt "object.59.51.0.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "Des Bandits surgissent de derrière les arbres et vous attaquent!"
+
+msgctxt "event.1.message"
+msgid "fnv:1e31cd549f6aa88d"
+msgstr "Trois des plus sanguinaires Seigneurs de l'autre rive sont alliés et voués à votre perte. Vous devez préparer la défense, sans cesser de surveiller vos voisins qui pourraient bien être animés de mauvaises intentions. "

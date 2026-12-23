@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: heroes of might not magic.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:c2c8132a6bf3450d"
+msgstr "Viel Might keine Magic "
+
+msgctxt "map.description"
+msgid "fnv:66ad81367c112aff"
+msgstr "Ein böser Zauberer hat alle Magie des Landes in seiner Phiole mit dem Blut des Drachen aufgesogen. Der einzige Weg die Magie zurückzuholen besteht, wenn sich alle Städte im Kampf gegen ihn vereinigen. Allerdings glaubt jede Stadt, dass sie das Land besser als die anderen regieren könnte."
+
+msgctxt "object.40.37.0.monster.message"
+msgid "fnv:8e348c1a93d2c0ee"
+msgstr "\"Wenn Ihr hier entlang wollt, müsst Ihr erst an uns vorbei!\""
+
+msgctxt "object.49.21.0.monster.message"
+msgid "fnv:5e78023a428f6bef"
+msgstr "Nur eine Person darf hier passieren. Und diese Person seid nicht Ihr."
+
+msgctxt "object.32.43.0.monster.message"
+msgid "fnv:83041ce8fdc65ddf"
+msgstr "Hier darf niemand durch!"
+
+msgctxt "event.1.message"
+msgid "fnv:830a521479ac61ac"
+msgstr "Dieses wunderschöne Land war einst von Zauberei und Magie, Harmonie und Frieden erfüllt. Das war vor zwanzig Jahren, aber seitdem hat sich viel geändert. Nachdem der gütige König Vandaine abgetreten war, übernahm der böse Zauberer Corthim seinen Thron und regiert das Königreich seitdem mit eiserner Hand. Allerdings haben alle Städte des Landes ihre Zauberer weiter ausgebildet und dabei gehofft, sie könnten Corthim eines Tages besiegen und alles wieder so herstellen, wie es früher war."
+
+msgctxt "event.2.message"
+msgid "fnv:4bbaf1f7dbbe6bad"
+msgstr "Ein Steuereintreiber hat die Nachricht von einer weiteren Steuererhöhung Corthims überbracht. Fortan sollen alle Städte der Region 2500 Goldstücke pro Woche Steuern zahlen. Das ist schon wieder die Hälfte mehr als Ihr vorher bezahlt habt. In einem Wutausbruch trommelt Ihr mit den Fäusten auf den Schreibtisch und brüllt unverständliche Wörter. Ihr wisst, dass Corthim Euch nicht töten wird, wenn Ihr nicht bezahlt, sondern er wird die gesamte Stadt bis in alle Ewigkeit dafür bezahlen lassen."
+
+msgctxt "event.3.message"
+msgid "fnv:64723a904a89cf87"
+msgstr "Ihr solltet Euch im Klaren darüber sein, dass Euer Geld besser ausgebildete Armeen und bessere Waffen vor Eure Haustür bringen wird."
+
+msgctxt "event.4.message"
+msgid "fnv:ce9a6f6f90d05f5a"
+msgstr ""
+"Ihr durchwühlt Euren Rucksack und findet den wertvollen Stein, den Euch Euer Großvater, einer der größten Zauberer des Landes, gegeben hat als Ihr noch ein kleines Kind wart. Ihr erinnert Euch, wie er sagte: \"Junge, solange es Magie gibt, wird dir dieser Stein Frieden bringen. Leg ihn in deine Handfläche und er wird sich erheben und schweben.\" Ihr nehmt den Stein in die Hand, aber er liegt nur da wie ein einfacher Kiesel. Das ist noch nie zuvor passiert!\n"
+"Plötzlich erscheint eine nebulöse Figur vor Euch, die Ihr sofort als Corthim erkennt. Ihr fühlt, wie Euch der Zorn übermannt, während Ihr ihm zuhört: \"Ich habe Euch und die anderen beobachtet. Ihr habt alle eine ganz schöne Armee von Zauberern versteckt. Ihr bildet sie aus, um mich zu besiegen, aber Eure Mühen sind umsonst. Wisst Ihr, ich habe heute etwas ganz Außergewöhnliches getan. Seht Ihr diese Phiole?\" Er hält ein Glasgefäß hoch. \"Es enthält jetzt alle Magie dieses Landes. Während Ihr Eure Armee ausgebaut habt, habe ich langsam die Magie aufgesogen. Ihr Narren habt geglaubt, Ihr könntet mich mit Magie besiegen, aber dabei bin ich der größte Zauberer dieses Landes!\"\n"
+"Als die Gestalt in einer Rauchwolke verschwindet, denkt Ihr bei Euch: \"Der einzige Weg Corthim zu entthronen, ist, alle Städte des Landes zu vereinigen und ihn mit Gewalt zu verjagen.\""
+
+msgctxt "event.5.message"
+msgid "fnv:95d5c8b0950fa8c5"
+msgstr "Inzwischen haben alle den anfänglichen Schock überwunden, dass die Magie aus dem Land verschwunden ist. Die Zauberer sind in eine verlassene Stadt im Süden gezogen und haben dort einen Schachclub gegründet. Ihr habt aus den anderen Städten Antwort auf euren Vorschlag Corthim zu entthronen erhalten, aber sie waren nicht sehr positiv. König Vandaine war der einzige König, der dieses Land beherrschen und die Dinge wieder ins Gleichgewicht bringen könnte. Seit er fort ist, glauben alle, dass jeder, der seinen Platz einnimmt, nicht besser als Corthim sein wird. Einige haben sich entschlossen, für Corthims Machterhaltung zu kämpfen. Andere kämpfen, um ihn zu entthronen. Und da alle gegeneinander kämpfen, wird Corthim immer mächtiger und mächtiger."
+
+msgctxt "event.6.message"
+msgid "fnv:513ce8aac8fefe2e"
+msgstr "Euer Berater hat einen Plan ausgearbeitet. Er schlägt vor, dass Ihr so viele Truppen wie möglich ausbildet, alle Nachbarstädte besetzt und dann die Kontrolle über ihre Ressourcen und Truppen übernehmt. Nachdem Ihr dies getan habt, könnt Ihr Corthim den Krieg erklären. Er wird jeden Tag mächtiger und deshalb ist es wichtig, dass Ihr keine weitere Zeit verliert."

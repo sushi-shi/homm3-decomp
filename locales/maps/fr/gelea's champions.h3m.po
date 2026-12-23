@@ -1,0 +1,74 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelea's champions.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:82fbd66f486c169f"
+msgstr "Champions de Gelea"
+
+msgctxt "map.description"
+msgid "fnv:f5312c2682b4b9f3"
+msgstr "Vous avez été envahis par des seigneurs de guerre d'un autre monde. Le temps est venu de contre-attaquer. Le problème est qu'un autre seigneur local brigue le contrôle absolu de ces terres, les vôtres comprises."
+
+msgctxt "object.56.26.0.event.message"
+msgid "fnv:0a7d7944d089a84a"
+msgstr "Vous vous agenouillez au bord de l'eau et priez. Les esprits de l'eau vous donnent leur bénédiction."
+
+msgctxt "object.62.71.0.event.message"
+msgid "fnv:7dea6b00ca6a8956"
+msgstr "Un petit camp est discernable et ses occupants semblent garder l'obélisque érigé sur la petite péninsule à l'ouest."
+
+msgctxt "object.51.58.0.event.message"
+msgid "fnv:5840e8997d8f132e"
+msgstr "Assise au bord de l'eau, une femme pleure. Elle vous raconte l'histoire de son fils disparu et de son ignoble ravisseur. Vous jurez de la venger et sentez une résurgence de votre attachement à votre monde."
+
+msgctxt "object.51.10.0.event.message"
+msgid "fnv:2f670c9e255a9a5f"
+msgstr "Les eaux calmes de la mer plus au nord s'ouvrent avant de rejeter un vieil homme sur la grève. Seigneurs Blancs!!! C'est l'aide de camp de votre père. Ces infâmes envahisseurs ont tué le meilleur homme que vous ayez jamais connu."
+
+msgctxt "object.38.15.0.event.message"
+msgid "fnv:18b79518dcc38059"
+msgstr "Comme vous approchez de la futaie, plusieurs hommes armés sortent du couvert et vous attaquent. L'un d'eux hurle : \"LA BOURSE OU LA VIE!!!\""
+
+msgctxt "object.12.51.0.event.message"
+msgid "fnv:c5d6482eb0d83b46"
+msgstr "Comme votre armée marche vers son destin, vous remarquez un étrange personnage se traînant dans la même direction que vous. Vous l'interroger mais n'obtenez rien d'autre que des marmonnements désordonnés à propos d'une rencontre avec le mal face à face."
+
+msgctxt "object.22.25.0.event.message"
+msgid "fnv:b628c1b67911ad1f"
+msgstr "Un vieux convoi royal est à moitié embourbé dans les marais. Vous le fouillez et il apparaît qu'il reste encore de l'or et quelques joyaux dans les vieux coffres. Il parait évident qu'il s'agit de ce que les voleurs n'ont pu emporter avec eux."
+
+msgctxt "object.28.58.0.event.message"
+msgid "fnv:269ac96c0955e3a2"
+msgstr "Plusieurs ruffians se cachent derrière les rochers. Certains souhaitent vous rejoindre, les autres sont là pour vous tuer, quel qu'en soit le prix."
+
+msgctxt "object.10.37.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "Vous faites halte pour entraîner vos troupes et, vous prenant au jeu, vous vous entraînez avec elles."
+
+msgctxt "object.53.52.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "Vous faites halte pour entraîner vos troupes et, vous prenant au jeu, vous vous entraînez avec elles."
+
+msgctxt "object.27.33.1.sign.text"
+msgid "fnv:dae4806114f0a3ed"
+msgstr "Les bateaux de Mondo . . . Réservé aux Membres!"
+
+msgctxt "object.25.38.1.bottle.text"
+msgid "fnv:9e51824ebaaafc90"
+msgstr "Un tourbillon semble mener vers un autre monde."
+
+msgctxt "object.2.4.1.event.message"
+msgid "fnv:b2eb1788d1f0530b"
+msgstr "Comme vous approchez du tourbillon qui devrait vous ramener vers votre monde, vous apercevez un navire fendant les flots et battant un pavillon orné d'une tête de mort sur deux épées croisées."
+
+msgctxt "event.1.message"
+msgid "fnv:32512dbba778f64b"
+msgstr "Depuis toujours, votre royaume a été à la merci du peuple de Shadoor, un monde semblable au vôtre mais aux idées très différentes. Ils n'ont traité votre peuple que par le mépris. En voilà assez! Un autre roi de Gelea souhaite conquérir Shadoor autant que vous, mais ses but sont bien moins avouables. Quoi de plus noble et puissant que votre vengeance? Vous ne pouvez faillir face à ceux de Shadoor et votre voisin ne vous empêchera pas de prendre votre revanche. Vous êtes donc contraint de conquérir monde, sous peine de finir comme esclave. Et vous avez déjà courbé l'échine trop longtemps."
+
+msgctxt "event.2.message"
+msgid "fnv:f1fb2f731dc6854a"
+msgstr "Votre peuple a réuni ce qu'il a pu pour soutenir vos efforts de guerre."

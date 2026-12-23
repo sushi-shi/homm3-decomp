@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: xathras prize.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:8ca76be41f522da6"
+msgstr "Вознаграждение Ксатраса"
+
+msgctxt "map.description"
+msgid "fnv:3a888ce34d867245"
+msgstr "Прославленный подземный город Ксатрас ищет Грааль. Чтобы ускорить поиски, Совет Ксатраса предложит сказочное вознаграждение любому, кто принесёт Грааль в их город."
+
+msgctxt "object.61.92.0.bottle.text"
+msgid "fnv:38fee7a1b0e51e3c"
+msgstr "Водовороты опасны, старайтесь не попадать в них. "
+
+msgctxt "object.60.14.0.sign.text"
+msgid "fnv:a422189b1e124f4b"
+msgstr "Пиратское сокровище Тревора. Вход воспрещён. "
+
+msgctxt "town.7.105.1.name"
+msgid "fnv:447363c9b7ce4234"
+msgstr "Ксатрас"
+
+msgctxt "town.88.25.1.name"
+msgid "fnv:b8f7cc41dd4ef984"
+msgstr "Сартакс"
+
+msgctxt "object.94.68.1.sign.text"
+msgid "fnv:b62951d2bc3eed58"
+msgstr "Могила неизвестных воинов. Не прикасаться!"
+
+msgctxt "object.98.70.1.event.message"
+msgid "fnv:c043eaffd6df0c1d"
+msgstr "Призраки прошлого встают из саркофага и нападают на вас!"
+
+msgctxt "object.97.68.1.event.message"
+msgid "fnv:ca64c9f83d6d0ebd"
+msgstr "Призраки умерших встают и нападают на вас. "
+
+msgctxt "event.1.message"
+msgid "fnv:310cbbd2c6f516f2"
+msgstr "Когда вы сели позавтракать, подошёл советник с новостями. Очевидно, что такие же письма были разосланы во все окрестные королевства. Всем предлагается вознаграждение, поэтому сейчас наверняка они собирают свои войска. Другие тоже будут искать Грааль!"
+
+msgctxt "event.2.message"
+msgid "fnv:dceeee32fe4a536c"
+msgstr "Ходит слух, что правители Ксатраса попытаются убить любого героя, который приблизится к городу. Таким образом, они хотят заполучить Грааль и не заплатить вознаграждение. "
+
+msgctxt "event.3.message"
+msgid "fnv:c91166d16cf9754e"
+msgstr "Ничто не разгоняет кровь так, как звон монет. До сего дня вы даже не знали о существовании города под названием Ксатрас. А теперь вы держите в руках письмо, подписанное Сианом, верховным правителем Ксатраса. В нём предлагается вознаграждение в один миллион золотом тому, кто принесёт Грааль в город. "

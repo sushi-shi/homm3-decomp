@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: land of titans (allied).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:b6beb8b91463fd45"
+msgstr "泰坦大陆(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:43c61701268278e6"
+msgstr "泰坦族的国王许诺只要在四个月之内打败他，就可以得到他的王位。想试试吗？"
+
+msgctxt "rumour.1"
+msgid "fnv:7f896cb84a154d4b"
+msgstr "据说附近有许多能使生物增长速度加快的宝物。"
+
+msgctxt "rumour.2"
+msgid "fnv:2c40db1a8f63ea30"
+msgstr "据说泰坦族的国王寸步不离他的城堡。"
+
+msgctxt "object.65.44.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "从这儿就能进入泰坦大陆，不过只有知道访问过首领营帐的人才能通过。"
+
+msgctxt "object.37.86.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "忠于国王的泰坦向你发动了突袭。"
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "忠于国王的泰坦向你发动了突袭。"
+
+msgctxt "object.53.101.0.seer.proposal"
+msgid "fnv:463dcb6f4dd5d9ce"
+msgstr "一个年老的泰坦向你说道：“我一生都在寻找能使生物增长速度加快的宝物，但还是没有成功。如果你能把它们都找到，我愿意用神谕之冠和你交换。”"
+
+msgctxt "town.17.93.0.name"
+msgid "fnv:bb9a2155b015e96c"
+msgstr "帝法斯"
+
+msgctxt "object.63.45.0.event.message"
+msgid "fnv:72b4ab24f2d69b08"
+msgstr "你发现地上有个血迹斑斑的巨大脚印。"
+
+msgctxt "object.15.95.0.sign.text"
+msgid "fnv:f11ed6806721497b"
+msgstr "这里是帝法斯国王的冬宫，非常抱歉，他现在不在。"
+
+msgctxt "object.18.40.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "从这儿就能进入泰坦大陆，不过只有知道访问过首领营帐的人才能通过。"
+
+msgctxt "object.65.75.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "从这儿就能进入泰坦大陆，不过只有知道访问过首领营帐的人才能通过。"
+
+msgctxt "object.2.76.0.seer.proposal"
+msgid "fnv:281d733313b446cc"
+msgstr "一个年老的泰坦对你说：“有个小偷偷走了我们的泰坦之剑，那该死的国王竟然不让我们离开这儿出去寻找。如果你能帮我们把它找回来，我们都愿意加入你和国王战斗。”"
+
+msgctxt "object.2.76.0.seer.completion"
+msgid "fnv:841df2ad5912806d"
+msgstr "感谢你为我们找到了泰坦之剑，我们现在都愿意加入你。"
+
+msgctxt "object.21.82.1.monster.message"
+msgid "fnv:221de5cdde4e6662"
+msgstr "国王和他的随从向你发起猛攻。"
+
+msgctxt "object.19.92.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "这里有一些泰坦在守卫，你想和他们战斗吗？"
+
+msgctxt "object.22.85.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "这里有一些泰坦在守卫，你想和他们战斗吗？"
+
+msgctxt "object.12.101.1.sign.text"
+msgid "fnv:4e5fef2d07f1e793"
+msgstr "嘿嘿，准备好受死了吗？"
+
+msgctxt "event.1.message"
+msgid "fnv:2ba0687bc4bb2c6a"
+msgstr "泰坦族的国王许诺只要在四个月之内打败他，就可以得到他的王位。哼，他还真以为天下没有能人了，让他知道天外有天吧。 "
+
+msgctxt "event.2.message"
+msgid "fnv:93e10a032e378d0a"
+msgstr "你和你的盟友约定胜利之后平分领土。"
+
+msgctxt "event.3.message"
+msgid "fnv:05fead752dd93f77"
+msgstr "根据情报，东北面有一个地道入口，看来得抽空去那儿看一下。"
+
+msgctxt "event.4.message"
+msgid "fnv:8120fd54c4d0e3a4"
+msgstr "东北面的地道入口通往一个首领营帐，只有去过那儿才能进入泰坦大陆。"

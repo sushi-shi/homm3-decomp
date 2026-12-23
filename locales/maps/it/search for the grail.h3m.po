@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: search for the grail.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:81fd4b0adf71c394"
+msgstr "Alla ricerca del Graal "
+
+msgctxt "map.description"
+msgid "fnv:6b52f9cf19ee1b25"
+msgstr "Da qualche parte in questa zona si trova il Graal. Siete stato incaricato di trovarlo e di impossessarvene. Fate attenzione: anche le creature dei vostri nemici lo stanno cercando."
+
+msgctxt "event.1.message"
+msgid "fnv:e2ec55977e64de78"
+msgstr "Sono state completate tutte le ricerche, i testi sono stati studiati e le storie controllate: i vostri consiglieri hanno concluso che il Graal potrebbe trovarsi in QUESTA area. Recuperatelo e portatelo in tutte le città che si trovano sotto il vostro dominio. Non dovete fallire! "

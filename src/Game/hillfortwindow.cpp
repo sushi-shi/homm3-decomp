@@ -461,7 +461,7 @@ void THillFortWindow::HandleClick(message& msg)
     case HERO_PORTRAIT_ID:
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->get_class_name());
+                gpGame->GetCurrHero()->get_name(), gpGame->GetCurrHero()->get_class_name());
         if (rightClick)
             NormalDialog(gText, NORMAL_DIALOG_POPUP);
         else
@@ -558,7 +558,7 @@ int THillFortWindow::HillFortWindowHandler(message& msg)
             case THillFortWindow::HERO_PORTRAIT_ID:
                 sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                        gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->get_class_name());
+                        gpGame->GetCurrHero()->get_name(), gpGame->GetCurrHero()->get_class_name());
                 msg.extra = reinterpret_cast<int>(gText);
                 break;
 

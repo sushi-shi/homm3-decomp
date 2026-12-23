@@ -1,0 +1,222 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good witch, bad witch.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:aa13010a7b475f2d"
+msgstr "Dobrá a zlá čarodějnice"
+
+msgctxt "map.description"
+msgid "fnv:e210935a0a623518"
+msgstr "Gulcheria, zlá čarodějnice ze západu, se rozhodla rozšířit své hranice na východě. K tomu si zavolala na pomoc nekromantské kouzelníky ze vzdálených jižních oblastí. Pokud tyto posily dorazí, vše je ztraceno. Ty, jako dobrá čarodějnice Glinda z východních zemí, musíš Gulcherii zastavit a porazit."
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.1.hero.120.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.start.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.121.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.123.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.107.73.0.name"
+msgid "fnv:ef31058adb652985"
+msgstr ""
+
+msgctxt "town.107.73.0.event.1.message"
+msgid "fnv:dd703c8b40d6e8f3"
+msgstr "Zlé čarodějnici pomáhají nekromanti."
+
+#. same: the release has the same text
+msgctxt "object.106.74.0.hero.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+msgctxt "object.106.74.0.hero.biography"
+msgid "fnv:f45e0848060d7f0c"
+msgstr "Gulcheria je zlá čarodějnice z východu, která chce ovládnout celou krajinu za pomoci nekromantů z jihu. Glinda, její úhlavní nepřítel, je jediná, kdo ji může zastavit."
+
+#. same: the release has the same text
+msgctxt "object.38.39.0.hero.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+msgctxt "object.36.39.0.sign.text"
+msgid "fnv:43c060c04478b9a3"
+msgstr "Cesta ze šedých kamenů."
+
+msgctxt "object.13.43.0.event.message"
+msgid "fnv:6de2ac19885f6438"
+msgstr "Obdivuješ nádherné květy kolem, pak najednou zívneš a usneš. Když se probudíš, máš podivný pocit nebezpečí. Náhle tě obklopili desítky ďáblíků."
+
+msgctxt "town.11.60.0.name"
+msgid "fnv:86e5c289b190b66e"
+msgstr "Munchkin"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:0f3e9dafe861ffac"
+msgstr "Na jih do města Munchkin."
+
+msgctxt "object.72.15.0.event.message"
+msgid "fnv:b4bad156fda2950b"
+msgstr "Přepadly tě oddíly Gulcherie!"
+
+msgctxt "object.63.61.0.sign.text"
+msgid "fnv:7dd7bb9dcfbda055"
+msgstr "Kaňon chrličů.  Nevstupujte!"
+
+msgctxt "object.62.61.0.event.message"
+msgid "fnv:e6193d3a6b5ba65c"
+msgstr "Z okolních skal se snesla horda chrličů a útočí!"
+
+msgctxt "object.0.32.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Najednou se odněkud objevili golemové a útočí."
+
+msgctxt "object.3.33.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Najednou se odněkud objevili golemové a útočí."
+
+msgctxt "object.3.31.0.sign.text"
+msgid "fnv:b466ec651b231823"
+msgstr "Krystalové pláně.  Pozor, místo je hlídané!"
+
+msgctxt "object.2.71.0.monster.message"
+msgid "fnv:7d9b04d7650d0e61"
+msgstr "Elfové se s radostí přidávají k tobě a přinášejí ti darem nějaké suroviny."
+
+msgctxt "object.3.81.0.event.message"
+msgid "fnv:969601002b9897a1"
+msgstr "Před bránou stojí horda mnichů a za vstup požaduje suroviny. Radši jim dáváš co chtějí, protože kdyby se naštvali, dokážou být dost zlí, velmi zlí."
+
+msgctxt "object.16.52.0.sign.text"
+msgid "fnv:76bbde67ec0f8289"
+msgstr "Munchkinské zátiší."
+
+msgctxt "object.66.37.0.sign.text"
+msgid "fnv:f984c639a919def1"
+msgstr "Kaňon harpyjí."
+
+msgctxt "object.87.48.0.box.message"
+msgid "fnv:b55e27235cc0a217"
+msgstr "Ve skříňce se nalézá několik zrezivělých golemů. Stačilo však použít trochu oleje a golemové jsou ochotni přidat se do tvé armády!"
+
+msgctxt "object.11.32.0.event.message"
+msgid "fnv:3806ce639d00195d"
+msgstr "Vedle silnice se schovává skupina gnolů. Po hodině srdečného rozhovoru nabyli odvahu a rozhodli se k tobě přidat."
+
+msgctxt "object.74.47.0.sign.text"
+msgid "fnv:dfdad37a48472964"
+msgstr "Opuštěný močál."
+
+msgctxt "object.107.65.0.artifact.message"
+msgid "fnv:3b1156b067353c8b"
+msgstr "Pomalu ses přiblížil k relikvii a v tom momentě se tam ukázala i skupina zelených draků. Vyzývají tě k souboji o tento vzácný artefakt. Přijmeš jejich výzvu?"
+
+msgctxt "object.102.63.0.sign.text"
+msgid "fnv:f0cc05b1982138ca"
+msgstr "Casarahské skladiště. Nevstupovat!"
+
+msgctxt "object.74.54.0.sign.text"
+msgid "fnv:1431efb433020658"
+msgstr "Pozor na zlé stromy!"
+
+msgctxt "object.25.22.0.monster.message"
+msgid "fnv:7e48c06d697d2eb6"
+msgstr "Rytíři zla ze severu tě pozdravili a... útočí."
+
+msgctxt "object.26.64.0.sign.text"
+msgid "fnv:db4d5cded381a836"
+msgstr "Skladiště Munchkinu."
+
+msgctxt "object.44.51.0.sign.text"
+msgid "fnv:c3013c2c861b02a1"
+msgstr "Nouzové zásoby."
+
+msgctxt "object.5.63.0.sign.text"
+msgid "fnv:4e755aaa1db34cda"
+msgstr "Munchkinské jezírko.  Zákaz plavání!"
+
+#. same: the release has the same text
+msgctxt "town.39.38.0.name"
+msgid "fnv:29b14ac71272f84a"
+msgstr ""
+
+msgctxt "object.97.41.0.event.message"
+msgid "fnv:1a64d247cb2deaec"
+msgstr "Vidíš, že na hrobce je nově umístěná deska s jediným slovem - \"Glinda\"."
+
+msgctxt "object.40.9.0.monster.message"
+msgid "fnv:d03566ee87c3dd12"
+msgstr "Zlí chrliči ze severu na tebe civí, nadávají a ukazují sprostá gesta. Pak náhle zaútočili."
+
+msgctxt "object.94.74.0.event.message"
+msgid "fnv:fc55368f68ccbadb"
+msgstr "Tato posádka je tu kvůli tomu, aby zadržela Gulcherii. Bohužel tě od ní odděluje také."
+
+msgctxt "object.75.57.0.event.message"
+msgid "fnv:97cd02de957c34c8"
+msgstr "Na jednom ze stromů visí krásné jablko. Neodoláš a utrhneš je. \"Zajímaly by mne tvé pocity, kdybych si něco utrhl já z tebe,\" ječí strom. V tom okamžiku na tebe zaútočily okolní stromy!"
+
+#. same: the release has the same text
+msgctxt "object.92.36.0.hero.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr ""
+
+msgctxt "object.32.31.0.event.message"
+msgid "fnv:edbcef50828e9c99"
+msgstr "Z písku povstali mrtví a útočí. Tuto past na tebe zřejmě musela nachystat zlá čarodějnice."
+
+msgctxt "object.96.78.0.guard.proposal"
+msgid "fnv:bff8d90c7b5759bd"
+msgstr "Starý unavený hlídač říká: \"Uvolním ti cestu, ale nejdřív musíš porazit zlé chrliče na severu.\""
+
+msgctxt "object.96.78.0.guard.progress"
+msgid "fnv:bb48b922e5a8c961"
+msgstr "Hlídač se na tebe znuděně podíval a říká: \"Ještě jsem neslyšel zprávu o tom, že by chrliči na severu byli poraženi. Dokud žijí, dál se nedostaneš\"."
+
+msgctxt "object.96.78.0.guard.completion"
+msgid "fnv:8c6037b54566c4c7"
+msgstr "Zpráva o tvé porážce zlých chrličů už ke mně dorazila. Přeješ si nyní projít, statečná čarodějnice?"
+
+msgctxt "object.96.79.0.event.message"
+msgid "fnv:1617c850360dc0c7"
+msgstr "Před tebou je malé jezírko s křišťálově čistou vodou a kolem leží nějaké šaty. Po jejich prohlídce zjišťuješ, že ty šaty kdysi pravděpodobně patřily nějaké čarodějnici. Je však pro tebe záhadou, proč je tu zanechala. Už chceš odejít pryč, když si všimneš, že poblíž vody je načmáráno v blátě: \"Rozpouštím seee...\""
+
+msgctxt "object.97.77.0.event.message"
+msgid "fnv:15fbd8a231335374"
+msgstr "Z bažiny vyletěli chrliči oddaní Gulcheře a útočí."
+
+msgctxt "event.1.message"
+msgid "fnv:610ab7f772e23d24"
+msgstr "Když se Glinda rozhodla, že zastaví Gulcherii, její věrný pekelný pes Toto i se svými přáteli se k ní přidali a chtějí ji na cestách doprovázet."
+
+msgctxt "event.2.message"
+msgid "fnv:7f6a494a642b343d"
+msgstr "Ozval se nehmotný hlas: \"Dostanu tě, moje milá, a tvého pekelného psa Tota taky!\" Ďábelský smích se pomalu vytratil v dálce. "
+
+msgctxt "event.3.message"
+msgid "fnv:f635803963216b67"
+msgstr ""
+"Skupina trpaslíků z města Munchkin, které Gulcheria před nějakým časem urazila, ti poslali 2000 zlatých na fond\n"
+"{\"Nakopat {zlou {čarodějnici\"}."

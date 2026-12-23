@@ -19,6 +19,13 @@ class Bitmap16Bit;
 // So text is never taken apart by bytes: ask for the length of the
 // character that starts at a place and step by it.
 //
+// A map can hold letters that the selected page has not, as a Russian map in
+// the English game. Each comes with a byte in front that names its page, and
+// the font of an installed language draws it:
+//
+//     bytes        12 CA   12 E0   20   48         0x12 is code page 1251
+//     characters   K       a      ' '   H          (Cyrillic K and a)
+//
 // A character set comes from a language pack (characters.bin,
 // docs/localization.md). It lists the pairs of its code page with their
 // Unicode values, and holds a sheet of glyphs for each of the game's
@@ -66,8 +73,18 @@ public:
     // Lower case for ASCII letters that are characters of their own.
     static void lower(std::string& text);
 
-    // A pair's code is lead byte * 256 + trail byte.
-    static bool isWide(int code) { return code >= 0x100; }
+    // A pair's code is lead byte * 256 + trail byte. A character of another
+    // page has the byte that names the page above that.
+    static bool isWide(int code) { return (code & 0xffff) >= 0x100; }
+    static bool isForeign(int code) { return code > 0xffff; }
+    static int foreignPage(int code);
+    // The bytes of a character of another page; code is its own in that page.
+    static std::string foreign(int codePage, int code);
+    // Names the set of another double-byte page, or NULL, for whoever draws
+    // its characters.
+    typedef const CharacterSet* (*TSets)(int codePage);
+    static void useSets(TSets sets) { s_sets = sets; }
+    static const CharacterSet* setOf(int code);
     unsigned unicode(int code) const;
     // The code of a Unicode character, or 0.
     int fromUnicode(unsigned character) const;
@@ -77,6 +94,9 @@ public:
     // The rows of a glyph, one 32-bit word each with the leftmost pixel in
     // bit 0; NULL when the release drew none for this character.
     const unsigned long* glyph(const TSheet& sheet, int code) const;
+    // Whether the release has a glyph for the character: a code page can have
+    // traditional characters that a simplified Chinese release never drew.
+    bool draws(int code) const;
 
     // Whether a line may end between two characters, either of them wide.
     // Closing punctuation does not start a line and an opening bracket
@@ -94,12 +114,17 @@ private:
     int m_codePage;
     unsigned m_glyphCount;
     std::vector<TCharacter> m_characters;
+    // Unicode * 65536 + code, sorted, of the characters above 0x7f.
+    std::vector<unsigned long> m_byUnicode;
     std::vector<TSheet> m_sheets;
     std::vector<unsigned long> m_glyphs;
 
     const TCharacter* find(int code) const;
 
+    static unsigned unicodeOf(int code);
+
     static const CharacterSet* s_selected;
+    static TSets s_sets;
 };
 
 #endif

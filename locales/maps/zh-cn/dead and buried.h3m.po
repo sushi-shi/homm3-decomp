@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dead and buried.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a3374c5a35614cb"
+msgstr "死人和被埋葬的人"
+
+msgctxt "map.description"
+msgid "fnv:47758c853738028e"
+msgstr "你希望首先和谁格斗？是与死人还是被埋葬的人？"

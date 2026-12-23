@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: all for one.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:488c42a2ff8d06f3"
+msgstr "人人為我"
+
+msgctxt "map.description"
+msgid "fnv:70d32764dc2cee29"
+msgstr "在國王亡故之後，三位老朋友分別繼承了王國的一部份控制權，轉眼間老朋友就變成敵人了。你必須告訴你的老朋友，統治國家的手段就是....征服。"
+
+msgctxt "object.17.41.0.bottle.text"
+msgid "fnv:821f2a9bc679a649"
+msgstr "去尋找聖杯，這是你唯一的希望！"
+
+msgctxt "object.20.30.0.event.message"
+msgid "fnv:f361abe13c87e588"
+msgstr "一位老人走過來告訴你：「也許維迪女巫有對立之靴，但是她被關在監獄裡！」"
+
+msgctxt "object.12.15.1.monster.message"
+msgid "fnv:491c47b7d0e13093"
+msgstr "我的寶貝，嘻嘻...."
+
+msgctxt "object.34.57.1.monster.message"
+msgid "fnv:d0bf719130d73379"
+msgstr "搜尋者保護者，嘻嘻...."
+
+msgctxt "object.50.53.1.box.message"
+msgid "fnv:5f0e286923cbdd1b"
+msgstr "喔 #%$& !"
+
+msgctxt "event.1.message"
+msgid "fnv:7c79ac5e62e2fd73"
+msgstr "你和你的兩位最好的朋友年輕時是寸步不離的，做什麼事都是他們兩位陪伴的。後來你們進入皇宮裡為國王服務，雖然你們經常負責不同任務，但是你們三個總是在任務達成時一起慶祝。"
+
+msgctxt "event.2.message"
+msgid "fnv:bb0b2bcfdbfca7e9"
+msgstr "然而當國王去世時，你們的友誼就變質了，你們每一個人都繼承了一部份的控制權。但是當真正要去治理王國時，你們每個人對於國家的運作方式都抱持著不同的意見。"
+
+msgctxt "event.3.message"
+msgid "fnv:be2b4b5639f1be71"
+msgstr "昨天你們三個彼此已經不再說話了，你已經決定了，唯一能使你那兩位「朋友」瞭解的溝通方式就是一場殲滅戰。"

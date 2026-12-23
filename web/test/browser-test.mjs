@@ -36,7 +36,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const source = path.resolve(here, '../..');
 
 function options() {
-  const values = { python: 'python3', only: 'new-game,load-game,folder,input' };
+  const values = { python: 'python3', only: 'new-game,load-game,folder,input,timing' };
   // An empty value may arrive as no argument at all.
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
@@ -393,6 +393,95 @@ async function inputTest(session, base, work) {
   return clicked > 20000 && back > 20000 && audio === 'running';
 }
 
+// The delays a player meets (docs/porting.md, "Like the original"): clicks
+// at the main menu, before and after the game stood still for 50, 200, 1000
+// and 5000 ms. The page notes when each press happened; the game's log has
+// its answer. steady_clock is performance.now() in a page.
+async function timingTest(session, base, work) {
+  log('timing: clicks at the main menu, with forced stalls');
+  const stalls = [[35000, 50], [41000, 200], [47000, 1000], [54000, 5000]];
+  const feel = encodeURIComponent(stalls.map((stall) => stall.join(':')).join(' '));
+  await session.send('Page.navigate', { url: `${base}/heroes3.html?feel=${feel}` });
+  await waitFor(session, ['ready'], 120 * 1000);
+  const mouse = (type, x, y) => session.send('Input.dispatchMouseEvent',
+    { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
+  const click = async (x, y) => {
+    await mouse('mouseMoved', x, y);
+    await mouse('mousePressed', x, y);
+    await sleep(100);
+    await mouse('mouseReleased', x, y);
+  };
+  for (let i = 0; i < 100; i++) {
+    if (await session.evaluate('!document.getElementById("start").hidden')) break;
+    await sleep(100);
+  }
+  const start = JSON.parse(await session.evaluate(
+    'JSON.stringify(document.getElementById("start").getBoundingClientRect())'));
+  await click(start.x + start.width / 2, start.y + start.height / 2);
+  await waitFor(session, ['running'], 10 * 1000);
+  const canvas = JSON.parse(await session.evaluate(
+    'JSON.stringify(document.getElementById("canvas").getBoundingClientRect())'));
+  const at = (x, y) => [canvas.x + (x + 0.5) * canvas.width / 800, canvas.y + (y + 0.5) * canvas.height / 600];
+  await session.evaluate(`window.presses = [];
+    addEventListener('mousedown', (event) => presses.push(event.timeStamp), true); 0`);
+  await sleep(4000);
+  for (let i = 0; i < 4; i++) {
+    await click(...at(400, 300));
+    await sleep(1500);
+  }
+  await sleep(3000);
+  await session.evaluate('presses.length = 0');
+  // Until 75 s after the log began.
+  while (await session.evaluate('performance.now()') < 75000) {
+    await click(...at(640, 75));
+    await sleep(900);
+    await click(...at(640, 560));
+    await sleep(900);
+  }
+  await sleep(1000);
+  const presses = JSON.parse(await session.evaluate('JSON.stringify(presses)'));
+  const text = Buffer.from(await readFile(session, '/feel.log')).toString();
+  await fs.mkdir(path.join(work, 'timing'), { recursive: true });
+  await fs.writeFile(path.join(work, 'timing', 'feel.log'), text);
+  await fs.writeFile(path.join(work, 'timing', 'presses.json'), JSON.stringify(presses));
+  const events = text.split('\n').map((line) => line.split(' ')).filter((words) => words.length > 2)
+    .map((words) => ({ time: words[0] / 1000, name: words[2] === 'in' ? words[3] : words[2], argument: words[3] }));
+  const after = (time, name) => events.find((event) => event.time >= time && event.name === name);
+  const stood = events.filter((event) => event.name === 'stall')
+    .map((event) => ({ begin: event.time, end: event.time + Number(event.argument) }));
+  if (stood.length !== stalls.length) return `${stood.length} of ${stalls.length} stalls happened`;
+  const groups = { 'before a stall': [], 'within 2 s after one': [], later: [] };
+  for (const press of presses) {
+    if (stood.some((stall) => press > stall.begin - 400 && press < stall.end)) continue;
+    const read = after(press, 'left-down');
+    const drawn = read && after(read.time, 'draw');
+    const shown = drawn && after(drawn.time, 'shown');
+    const sound = read && after(read.time, 'sound');
+    const mixed = sound && after(sound.time, 'mixed');
+    if (!shown || !mixed) continue;
+    const past = stood.filter((stall) => stall.end <= press);
+    const group = past.length === 0 ? 'before a stall'
+      : press - past[past.length - 1].end < 2000 ? 'within 2 s after one' : 'later';
+    groups[group].push([read.time - press, shown.time - press, mixed.time - press]);
+  }
+  const median = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+  const table = {};
+  for (const [name, rows] of Object.entries(groups)) {
+    if (!rows.length) return `no click ${name}`;
+    table[name] = [0, 1, 2].map((column) => median(rows.map((row) => row[column])));
+    log(`timing: ${name}: press to message ${table[name][0].toFixed(1)}, to picture ` +
+      `${table[name][1].toFixed(1)}, to the sound's block ${table[name][2].toFixed(1)} ms ` +
+      `(medians of ${rows.length})`);
+  }
+  // The delays return to what they were; 30 ms is the noise of a browser
+  // that draws with the processor.
+  for (const name of ['within 2 s after one', 'later']) {
+    const worse = table[name].findIndex((value, i) => value > table['before a stall'][i] + 30);
+    if (worse >= 0) return `${['the message', 'the picture', 'the sound'][worse]} stays late ${name}`;
+  }
+  return '';
+}
+
 async function main() {
   const option = options();
   if (!option.data || !existsSync(option.data)) {
@@ -462,6 +551,10 @@ async function main() {
     }
     if (only.includes('input') && !await inputTest(session, base, work)) {
       failures.push('input: the game did not answer the pointer and the keyboard');
+    }
+    if (only.includes('timing')) {
+      const problem = await timingTest(session, base, work);
+      if (problem) failures.push(`timing: ${problem}`);
     }
   } finally {
     browser.kill();

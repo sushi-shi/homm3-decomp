@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ready or not.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:635bca44ad74ea84"
+msgstr "Готов ты или нет"
+
+msgctxt "map.description"
+msgid "fnv:190e63631b7e0f57"
+msgstr "Война пришла... готов ты или нет. Твои враги заряжают орудия... готов ты или нет.  Ты должен победить... готов ты или нет.  Иначе они похоронят тебя... готов ты или нет!"
+
+msgctxt "town.62.35.0.name"
+msgid "fnv:0c0f4371bdb3d7dc"
+msgstr "Место Киприс"
+
+msgctxt "town.30.59.0.name"
+msgid "fnv:ecabff8fed5e654d"
+msgstr "Огненная башня"
+
+msgctxt "town.32.13.0.name"
+msgid "fnv:04e2ada9c9062d3b"
+msgstr "Деревянный Хол"
+
+msgctxt "object.36.36.0.sign.text"
+msgid "fnv:fdae1af6f3e71c52"
+msgstr "На севере - Деревянный Холм.  На востоке - Место Киприс.  На юге - Огненная башня."

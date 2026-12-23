@@ -1,0 +1,178 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: overthrow thy neighbors.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:9276e88b7feed865"
+msgstr "Ras le bol des voisins!"
+
+msgctxt "map.description"
+msgid "fnv:9749cec6f2bb6c8b"
+msgstr "Le bon, la brute, et le truand."
+
+msgctxt "rumour.1"
+msgid "fnv:a96c11396c78947c"
+msgstr "Il y aurait des Objets Magiques très utiles au nord dans la forêt."
+
+msgctxt "rumour.2"
+msgid "fnv:9cfff58761453b49"
+msgstr "Des Reconnaissances parlent d'une ville perdue dans le désert inférieur, gardée par des Dragons."
+
+msgctxt "object.8.35.0.sign.text"
+msgid "fnv:18175e3b87eb7b6c"
+msgstr "Jeunes à cheveux longs, passez votre chemin!"
+
+msgctxt "object.71.71.0.resource.message"
+msgid "fnv:291ba0b7ec24c08f"
+msgstr "Ce tas de ressources appartient certainement à quelqu'un. Oserez-vous vous l'approprier?"
+
+msgctxt "object.65.61.0.resource.message"
+msgid "fnv:291ba0b7ec24c08f"
+msgstr "Ce tas de ressources appartient certainement à quelqu'un. Oserez-vous vous l'approprier?"
+
+msgctxt "object.69.1.0.bottle.text"
+msgid "fnv:a3782eb0b5d10b99"
+msgstr "Il y a bien longtemps, quand les chevaliers étaient pressés et les toilettes pas encore inventées, les gens baissaient culotte dans le fossé, puis s'é"
+
+msgctxt "town.6.21.0.event.1.message"
+msgid "fnv:524442ed00cfe3f9"
+msgstr "Un jour de plus dans le désert. Qui a bien pu construire un château ici, dans le grand nulle part. L'océan est à 2 jours de marche, et la plupart des ressources, à une journée. Des informateurs évoquent une guerre entre les Clercs et les Apostats pour le contrôle des mines du pays. "
+
+msgctxt "town.6.21.0.event.2.message"
+msgid "fnv:a096c708ceaaa50c"
+msgstr "Il faut agir sans plus attendre. L'impensable se produira si notre Royaume perd le contrôle des mines du pays. Apprêtez-vous au long voyage et aux durs combats qui vous attendent. "
+
+msgctxt "town.6.21.0.event.3.message"
+msgid "fnv:0077ca5bb93813c6"
+msgstr "On achève le recensement dans votre ville. La population s'est accrue ces dernières années, à tel point qu'on peut maintenant parler de surpopulation. une solution s'impose: il faut une autre ville pour y loger vos ouailles. Et trois possibilités s'offrent à vous..."
+
+msgctxt "town.6.21.0.event.4.message"
+msgid "fnv:0b765ea2f48a5466"
+msgstr "Un: une alliance avec les Zélotes du château des Clercs droit à l'ouest. Deux: une alliance avec ces démons qui peuplent Hadès, ce qu'ici on nomme l'Enfer. Trois: les renverser tous et s'emparer de leurs châteaux. Vos ministres vous regardent et attendent votre décision. "
+
+msgctxt "town.6.21.0.event.5.message"
+msgid "fnv:dc7b13ae8cad3ef9"
+msgstr "\"Eh bien, je suis plutôt partisan de la manière forte.\""
+
+msgctxt "town.6.21.0.event.6.message"
+msgid "fnv:e1d535d13e5e7829"
+msgstr "Les Reconnaissances assurent qu'ils y a une ville abandonnée dans le désert inférieur. Des Dragons la gardent. Si vous les terrassez, votre problème de surpopulation est résolu. "
+
+msgctxt "town.56.25.0.event.1.message"
+msgid "fnv:49cfd5ea8abc4904"
+msgstr "Tout va bien au château. Votre influence bénéfique pénètre jusqu'aux plus profondes forêts, ou presque. Tel un maître vous avez su apprendre à vos fidèles comment être en paix avec eux-mêmes, comment n'être qu'un dans un tout, comment accomplir l'infini, et comment en jouir jusqu'à l'oubli."
+
+msgctxt "town.56.25.0.event.2.message"
+msgid "fnv:8185eebac1be66a6"
+msgstr "Dans votre Royaume secret, \"tout n'est qu'ordre et beauté, luxe, calme et volupté\". Néanmoins, l'infâme maître d'Hadès, la plus sinistre racaille jamais enfantée par la Terre, se comporte comme si vous n'existiez pas. Cela contrarie vos rêves utopiques."
+
+msgctxt "town.56.25.0.event.3.message"
+msgid "fnv:073b975f4d84da46"
+msgstr "Après une longue méditation, vous prenez finalement la décision d'envoyer un messager à Hadès pour qu'il somme ceux qui y grouillent de faire acte de déférence ou d'en payer le prix. Le messager part, vous attendez le coeur plein d'espoir. "
+
+msgctxt "town.56.25.0.event.4.message"
+msgid "fnv:7f2df1ae85786744"
+msgstr "Vos ministres vous informent que l'ennemi revendique progressivement toutes les mines du pays, et vous réalisez soudain que si vous les perdez toutes, c'est la fin de votre royaume, et votre chute. Le temps est venu pour le sage de passer à l'action."
+
+msgctxt "town.56.25.0.event.5.message"
+msgid "fnv:6151a6eeb94633f6"
+msgstr "La réponse de l'ennemi vous parvient: Ces monstres démoniaques vous ont renvoyé la tête tranchée de votre messager plantée sur un trident. Son crâne a été évidé, et à l'intérieur se trouve, déchiré et souillé de sang et de crachats, votre message retourné."
+
+msgctxt "town.56.25.0.event.6.message"
+msgid "fnv:ae1b463b17fd846b"
+msgstr "Et, cynisme absolu, c'est un artiste qui apporte la tête morte et vide, avec pour mission de ne revenir qu'après avoir peint la douleur et les pleurs. Vous déclarez un deuil de trois jours."
+
+msgctxt "town.56.25.0.event.7.message"
+msgid "fnv:10ddf8cf7988edad"
+msgstr "La ville est unie dans les prières pour aider ceux qui se sont égarés à Hadès. Quel espoir trouver dans un monde où règne une telle folie? Vous donnez l'ordre à vos ministres d'envoyer là-bas un Clerc porter une douzaine de roses pour atténuer les tensions existantes. "
+
+msgctxt "town.56.25.0.event.8.message"
+msgid "fnv:53a9c7ee4ef51101"
+msgstr "Vos ministres vous avisent que le Clerc est de retour, échappé par miracle de l'emprise démoniaque des griffes d'Hadès, et rendu à moitié fou par ce qu'il y a vu. Vous pensez: il lui a fallu plus de temps que je ne croyais.  "
+
+msgctxt "object.40.11.0.sign.text"
+msgid "fnv:b3b17e8ee73dda1e"
+msgstr "L'herbe est toujours plus verte ailleurs."
+
+msgctxt "town.64.50.0.event.1.message"
+msgid "fnv:3c19c6e74f819578"
+msgstr "Encore un long jour d'ennui à Hadès à compter le temps qui passe et le temps qui reste. Et on vous dérange encore, un énième message de ces culs bénis qui grouillent dans cette ville à l'ouest. Vous en avez plus qu'assez de leurs incessantes menaces et du vide absolu de leur pensée.  "
+
+msgctxt "town.64.50.0.event.2.message"
+msgid "fnv:7e53dde8f86056c1"
+msgstr "Ces dernières semaines, ils vous ont assailli de messagers de mauvais augure apportant des avalanches de messages insensés. Maintenant vous les brûlez, et vous pensez déjà au moment où vous brûlerez ceux qui les ont écrits. Un papier à moitié consumé attire votre attention. "
+
+msgctxt "town.64.50.0.event.3.message"
+msgid "fnv:706cd3e1247bb44d"
+msgstr "A sa lecture, vous blêmissez un peu plus, les menaces sont terribles, ils sont peut-être déjà en chemin, ils assurent qu'ils surgiront quand vous vous y attendrez le moins. Votre colère monte, vos poings se serrent, une lueur de haine éclaire soudain votre regard."
+
+msgctxt "town.64.50.0.event.4.message"
+msgid "fnv:d629c3a2938a1422"
+msgstr "Vous donnez les ordres pour qu'une réponse sans équivoque soit expédiée. Puis vous vous préparez à la guerre, et à la mort. Un de vos conseillers vous suggère de vous attaquer à leurs mines, pour leurs couper les ressources. L'idée est bonne, là est leur point faible."
+
+msgctxt "town.64.50.0.event.5.message"
+msgid "fnv:61345e4ed1312afc"
+msgstr "Votre réponse est à la mesure de votre solitude. La tête décapitée du messager, sa cervelle extraite à la cuillère pour rassasier les rats, et dans son crâne vide le message retourné. Dans la vie, il faut se faire respecter."
+
+msgctxt "town.64.50.0.event.6.message"
+msgid "fnv:6628026730e0b35b"
+msgstr "Les ressources ne représentent pas tout. Le sang doit couler un peu aussi. Vous criez: \"Tuez les tous! Poursuivez les, jusque dans leurs châteaux et chaumières! Et emparez-vous des mines! Ils vont sentir souffler le vent de ma colère!\" "
+
+msgctxt "town.64.50.0.event.7.message"
+msgid "fnv:9c0b93448ee7cc3c"
+msgstr "Comme vous avez une âme d'artiste, vous avez envoyé un peintre avec la tête du messager, pour saisir l'infinie douleur de ceux qui vont se nourrir de cette mort. Vous avez accroché le tableau dans vos toilettes. "
+
+msgctxt "town.64.50.0.event.8.message"
+msgid "fnv:196f4c6715e829ce"
+msgstr "Choqués par vos manières et persuadés que vous êtes sous l'emprise démoniaque de quelque mauvais sort, l'ennemi vous informe qu'il prie pour vous et vous fait parvenir une douzaine de roses et un Clerc de bon conseil."
+
+msgctxt "town.64.50.0.event.9.message"
+msgid "fnv:7c05ca91858f55e4"
+msgstr "Vous avez laissé échapper le Clerc pour qu'il puisse témoigner de ce que vous lui avez fait. Chaque jour la vie ne fait que commencer..."
+
+msgctxt "object.63.51.0.sign.text"
+msgid "fnv:10ae22488aca35cb"
+msgstr "Prenez du bon temps!"
+
+msgctxt "object.12.40.0.sign.text"
+msgid "fnv:5e679186c737adca"
+msgstr "Ne lisez pas ça!"
+
+msgctxt "object.28.23.0.bottle.text"
+msgid "fnv:26b2978e19b114d8"
+msgstr "Sur l'océan Bonnie s'est doucement étendue..."
+
+msgctxt "object.21.54.0.event.message"
+msgid "fnv:fe750e35de91e1df"
+msgstr "Vous n'avez pas cru vos Reconnaissances, mais elles avaient dit vrai. Quatre Dragons gardent un château vide. Il vous faudrait quelque Pourfendeur magique. Tiens! Qu'y a-t-il donc là-bas dans l'arbre? Ce papier, un signe peut-être... "
+
+msgctxt "object.22.53.0.scroll.message"
+msgid "fnv:a56bb9a9a6d286ff"
+msgstr "C'est le destin! Un Pourfendeur magique! Qui l'a mis là pour que vous le trouviez, peu importe. Vous n'êtes pas seul dans votre lutte, voilà tout. Un geste de vous et l'objet est votre. Le prenez-vous?  "
+
+msgctxt "object.12.54.1.event.message"
+msgid "fnv:b2cff0894c7a16ab"
+msgstr "Vous vous retrouvez là où la vie semble ne jamais avoir existé. Tout est calme, mais pourtant il y a comme une infinie rumeur qui monte, et cette odeur persistante de pourriture qui vous envahit toujours plus. Un frisson vous parcourt: des Squelettes sont étendus partout."
+
+msgctxt "object.13.56.1.sign.text"
+msgid "fnv:f71fb438d7a9eb12"
+msgstr "D'ici on ne s'en va qu'en mourant."
+
+msgctxt "object.12.57.1.monster.message"
+msgid "fnv:6c75ac187aafdbc4"
+msgstr "\"C'est comme si j'étais ici depuis une éternité, avec seulement la mort à attendre.\" Il y a trois chemins. L'indice qui mène au Graal est au bout d'un de ces trois chemins. Il faut choisir, et vaincre ou mourir."
+
+msgctxt "object.24.46.1.sign.text"
+msgid "fnv:baee4e50b3db4daa"
+msgstr "Aller plus loin c'est courir à la mort."
+
+msgctxt "object.15.44.1.sign.text"
+msgid "fnv:6196a131c75c1efd"
+msgstr "Que la pitié soit accordée aux âmes égarées qui dépassent cette limite."
+
+msgctxt "object.27.53.1.sign.text"
+msgid "fnv:cf0d39e98675ead0"
+msgstr "Vade Retro!"

@@ -1,6 +1,6 @@
 // A probe inside the original HEROES3.EXE (Complete 4.0), loaded by
 // launch.exe. It replaces entries of the program's import table, never its
-// code, and does two things.
+// code (only FEEL_RANDOM does, below), and does two things.
 //
 // It writes what the game does, with the time of each event, to the file
 // FEEL_LOG names: messages read, copies to the screen, sounds and movies.
@@ -49,6 +49,9 @@ static void flushLog(void)
     g_used = 0;
 }
 
+static int g_virtual;
+static volatile DWORD g_now = 1000000;
+
 static void eventAt(LONGLONG when, const char* format, ...)
 {
     va_list arguments;
@@ -57,7 +60,7 @@ static void eventAt(LONGLONG when, const char* format, ...)
     EnterCriticalSection(&g_lock);
     if (g_used > (int)sizeof(g_text) - 1024)
         flushLog();
-    g_used += snprintf(g_text + g_used, 32, "%lld ", when);
+    g_used += snprintf(g_text + g_used, 64, "%lld %lu ", when, g_virtual ? g_now : timeGetTime());
     va_start(arguments, format);
     g_used += vsnprintf(g_text + g_used, 900, format, arguments);
     va_end(arguments);
@@ -74,11 +77,10 @@ static void eventAt(LONGLONG when, const char* format, ...)
 // --- The virtual clock ------------------------------------------------------
 
 static const DWORD kStart = 1000000;
-static int g_virtual;
-static volatile DWORD g_now = 1000000;
 static int g_queries;
 static long long g_date = 946684800LL;  // 2000-01-01 UTC
 static DWORD g_mainThread;
+static volatile int g_mainWaits;
 
 static int onMain(void)
 {
@@ -113,8 +115,23 @@ static void WINAPI mySleep(DWORD ms)
             Sleep(0);
         return;
     }
-    for (until = g_now + ms; (LONG)(g_now - until) < 0;)
-        Sleep(1);
+    // The main thread's waits move the clock; where it waits for this one,
+    // the clock goes to the end of the sleep, as in the port.
+    for (until = g_now + ms; (LONG)(g_now - until) < 0; Sleep(1))
+        if (g_mainWaits)
+            g_now = until;
+}
+
+static void WINAPI myEnterCriticalSection(CRITICAL_SECTION* section)
+{
+    if (!g_virtual || !onMain() || TryEnterCriticalSection(section)) {
+        if (!g_virtual || !onMain())
+            EnterCriticalSection(section);
+        return;
+    }
+    g_mainWaits = 1;
+    EnterCriticalSection(section);
+    g_mainWaits = 0;
 }
 
 static void clockTime(SYSTEMTIME* result)
@@ -144,6 +161,22 @@ static DWORD WINAPI myGetTimeZoneInformation(TIME_ZONE_INFORMATION* zone)
     return TIME_ZONE_ID_UNKNOWN;
 }
 
+// Every file is as old as the clock is, so that lists of saved games repeat.
+static BOOL WINAPI myGetFileTime(HANDLE file, FILETIME* created, FILETIME* read, FILETIME* written)
+{
+    SYSTEMTIME time;
+    if (!GetFileTime(file, created, read, written) || !g_virtual)
+        return GetFileTime(file, created, read, written);
+    clockTime(&time);
+    if (created)
+        SystemTimeToFileTime(&time, created);
+    if (read)
+        SystemTimeToFileTime(&time, read);
+    if (written)
+        SystemTimeToFileTime(&time, written);
+    return TRUE;
+}
+
 // --- The replay ---------------------------------------------------------------
 
 enum Kind { MOVE, LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP, KEY_DOWN, KEY_UP, SHOT, EXIT,
@@ -166,6 +199,7 @@ static int g_leftDown, g_rightDown;
 static unsigned char g_down[256], g_toggled[256];
 static char g_shots[MAX_PATH];
 static IDirectDrawSurface* g_primary;
+static HRESULT(WINAPI* g_unlock)(IDirectDrawSurface*, void*);  // the surface's own
 
 struct Key { const char* name; unsigned char vk, scan, extended; };
 static const struct Key kKeys[] = {
@@ -312,8 +346,8 @@ static void shoot(const char* name)
         WriteFile(file, (char*)description.lpSurface + y * description.lPitch, header[0] * 2,
                   &written, NULL);
     CloseHandle(file);
-    IDirectDrawSurface_Unlock(g_primary, NULL);
-    event("shot %s %u", name, (unsigned)g_now);
+    g_unlock(g_primary, NULL);
+    event("shot %s", name);
 }
 
 static void runReplay(void)
@@ -464,6 +498,24 @@ static BOOL replayMessage(MSG* message)
     return TRUE;
 }
 
+// FEEL_STALLS, as the port's HOMM3_FEEL_STALLS (src/Platform/Trace.h).
+static char g_stallText[2048];
+static const char* g_stalls = g_stallText;
+
+static void stall(void)
+{
+    static DWORD started;
+    int after, length, read;
+    if (!started)
+        started = GetTickCount();
+    if (sscanf(g_stalls, "%d:%d%n", &after, &length, &read) != 2
+        || GetTickCount() - started < (DWORD)after)
+        return;
+    g_stalls += read;
+    event("stall %d", length);
+    Sleep(length);
+}
+
 static BOOL WINAPI myPeekMessageA(MSG* message, HWND window, UINT first, UINT last, UINT remove)
 {
     BOOL found;
@@ -471,6 +523,8 @@ static BOOL WINAPI myPeekMessageA(MSG* message, HWND window, UINT first, UINT la
         found = PeekMessageA(message, window, first, last, remove);
         if (found && (remove & PM_REMOVE))
             logMessage(message);
+        if (!found && onMain())
+            stall();
         return found;
     }
     if (replayMessage(message))
@@ -563,7 +617,6 @@ typedef HRESULT(WINAPI* Copy)(IDirectDrawSurface*, RECT*, IDirectDrawSurface*, R
 typedef HRESULT(WINAPI* Unlock)(IDirectDrawSurface*, void*);
 static Create g_create;
 static Copy g_copy;
-static Unlock g_unlock;
 
 static void* replaceSlot(void** slot, void* with)
 {
@@ -647,7 +700,71 @@ static FARPROC miles(const char* name)
     return GetProcAddress(GetModuleHandleA("MSS32.DLL"), name);
 }
 
-static struct { void* sample; unsigned size, sum; } g_samples[32];
+struct Sample {
+    void* sample;
+    unsigned size, sum;
+    // Under a replay a sample's progress is reckoned as the port does
+    // (src/Platform/Sdl3/Audio.cpp), in frames of a 44100 Hz output.
+    ULONGLONG rate, frames, begun, paused;
+    int loops, playing, stopped;
+};
+static struct Sample g_samples[32];
+static DWORD g_opened;
+
+static struct Sample* sampleOf(void* handle)
+{
+    int i;
+    for (i = 0; i < 31; ++i) {
+        if (!g_samples[i].sample)
+            g_samples[i].sample = handle;
+        if (g_samples[i].sample == handle)
+            break;
+    }
+    return &g_samples[i];
+}
+
+static ULONGLONG outputFrame(void)
+{
+    return (ULONGLONG)(ticks() - g_opened) * 44100 / 1000;
+}
+
+static int sounds(const struct Sample* sample)
+{
+    ULONGLONG at = sample->stopped ? sample->paused : outputFrame();
+    return sample->playing
+        && (sample->loops <= 0
+            || (at - sample->begun) * sample->rate / 44100 < sample->frames * sample->loops);
+}
+
+// The rate and the length in frames of a RIFF WAVE file, 4-bit IMA ADPCM
+// or PCM.
+static void measure(struct Sample* sample, const unsigned char* wave)
+{
+    unsigned at, end = 8 + *(const unsigned*)(wave + 4);
+    unsigned format = 1, channels = 1, block = 1, bits = 8;
+    for (at = 12; at + 8 <= end; at += 8 + ((*(const unsigned*)(wave + at + 4) + 1) & ~1u)) {
+        unsigned length = *(const unsigned*)(wave + at + 4);
+        const unsigned char* body = wave + at + 8;
+        if (!memcmp(wave + at, "fmt ", 4)) {
+            format = *(const unsigned short*)body;
+            channels = *(const unsigned short*)(body + 2);
+            sample->rate = *(const unsigned*)(body + 4);
+            block = *(const unsigned short*)(body + 12);
+            bits = *(const unsigned short*)(body + 14);
+        } else if (!memcmp(wave + at, "data", 4)) {
+            if (length > end - at - 8)
+                length = end - at - 8;
+            if (format == 17) {
+                unsigned header = 4 * channels, rest = length % block;
+                sample->frames = (ULONGLONG)(length / block) * (1 + (block - header) / header * 8)
+                    + (rest >= header ? 1 + (rest - header) / header * 8 : 0);
+            } else {
+                sample->frames = length / (bits / 8) / channels;
+            }
+            return;
+        }
+    }
+}
 
 #define MILES(name, type) static type real; if (!real) real = (type)miles(name)
 typedef void(WINAPI* Call1)(void*);
@@ -660,22 +777,73 @@ static int WINAPI mySetSampleFile(void* sample, const unsigned char* wave, int b
     unsigned size = 8 + *(const unsigned*)(wave + 4), sum = 2166136261u, i;
     for (i = 0; i < size && i < 2048; ++i)
         sum = (sum ^ wave[i]) * 16777619u;
-    for (i = 0; i < 32; ++i) {
-        if (!g_samples[i].sample || g_samples[i].sample == sample) {
-            g_samples[i].sample = sample;
-            g_samples[i].size = size;
-            g_samples[i].sum = sum;
-            break;
-        }
-    }
+    sampleOf(sample)->size = size;
+    sampleOf(sample)->sum = sum;
+    sampleOf(sample)->playing = 0;
+    measure(sampleOf(sample), wave);
     return real(sample, wave, block);
+}
+
+static int WINAPI myOpenDriver(void** driver, void* wave, int device, void* format)
+{
+    typedef int(WINAPI * Function)(void**, void*, int, void*);
+    MILES("_AIL_waveOutOpen@16", Function);
+    g_opened = g_now;
+    return real(driver, wave, device, format);
+}
+
+static void WINAPI myInitSample(void* sample)
+{
+    MILES("_AIL_init_sample@4", Call1);
+    sampleOf(sample)->playing = 0;
+    sampleOf(sample)->loops = 1;
+    sampleOf(sample)->stopped = 0;
+    real(sample);
+}
+
+static void WINAPI mySetLoops(void* sample, int count)
+{
+    MILES("_AIL_set_sample_loop_count@8", Call2);
+    sampleOf(sample)->loops = count;
+    real(sample, count);
+}
+
+static int WINAPI mySampleStatus(void* sample)
+{
+    typedef int(WINAPI * Function)(void*);
+    MILES("_AIL_sample_status@4", Function);
+    if (!g_virtual)
+        return real(sample);
+    if (!sample)
+        return 0;
+    return !sounds(sampleOf(sample)) ? 2 : sampleOf(sample)->stopped ? 8 : 4;
+}
+
+static void WINAPI myStopSample(void* sample)
+{
+    MILES("_AIL_stop_sample@4", Call1);
+    if (sounds(sampleOf(sample))) {
+        sampleOf(sample)->paused = outputFrame();
+        sampleOf(sample)->stopped = 1;
+    }
+    real(sample);
+}
+
+static void WINAPI myResumeSample(void* sample)
+{
+    MILES("_AIL_resume_sample@4", Call1);
+    struct Sample* entry = sampleOf(sample);
+    if (entry->stopped)
+        entry->begun += outputFrame() - entry->paused;
+    entry->stopped = 0;
+    real(sample);
 }
 
 static void sampleEvent(const char* what, void* sample)
 {
     int i;
     for (i = 0; i < 32; ++i) {
-        if (g_samples[i].sample == sample) {
+        if (g_samples[i].sample == sample && g_samples[i].size) {
             event("%s %d %u-%08x", what, i, g_samples[i].size, g_samples[i].sum);
             return;
         }
@@ -686,6 +854,9 @@ static void WINAPI myStartSample(void* sample)
 {
     MILES("_AIL_start_sample@4", Call1);
     sampleEvent("sound", sample);
+    sampleOf(sample)->playing = 1;
+    sampleOf(sample)->stopped = 0;
+    sampleOf(sample)->begun = outputFrame();
     real(sample);
 }
 
@@ -693,6 +864,7 @@ static void WINAPI myEndSample(void* sample)
 {
     MILES("_AIL_end_sample@4", Call1);
     sampleEvent("sound-end", sample);
+    sampleOf(sample)->playing = 0;
     real(sample);
 }
 
@@ -955,8 +1127,10 @@ static FARPROC WINAPI milesGetProcAddress(HMODULE module, LPCSTR name)
 
 // --- Movies ---------------------------------------------------------------------------
 //
-// Under a replay a frame is due as in the port (src/Platform/Video.cpp):
-// at the movie's rate on the virtual clock from its opening.
+// Under a replay the libraries themselves decide when a frame is due, from
+// the virtual clock (libraryTime). Only a Smacker movie with sound follows
+// its sound, which plays in real time, so its frames are due at the movie's
+// rate from its opening instead.
 
 struct Movie { void* handle; ULONGLONG due; unsigned frame; };
 static struct Movie g_movies[8];
@@ -977,12 +1151,17 @@ static struct Movie* movie(void* handle, int make)
     return &g_movies[7];
 }
 
-static void advance(struct Movie* clip)
+// timeGetTime for the two libraries: only the game's own question whether a
+// frame is due moves the clock on.
+static DWORD WINAPI libraryTime(void)
 {
-    ULONGLONG now = (ULONGLONG)g_now * 1000;
-    clip->due += clip->frame;
-    if (now > clip->due + 1000000)
-        clip->due = now;
+    return g_now;
+}
+
+// The track the movie follows, -1 for none (SMACKW32.DLL 0x10007874).
+static int followsSound(void* smack)
+{
+    return *(int*)((char*)smack + 0x444) != -1;
 }
 
 static FARPROC smacker(const char* name) { return GetProcAddress(GetModuleHandleA("SMACKW32.DLL"), name); }
@@ -1019,7 +1198,10 @@ static unsigned WINAPI mySmackWait(void* smack)
         real = (void*)smacker("_SmackWait@4");
     if (!g_virtual)
         return real(smack);
-    return (ULONGLONG)ticks() * 1000 < movie(smack, 0)->due;
+    if (followsSound(smack))
+        return (ULONGLONG)ticks() * 1000 < movie(smack, 0)->due;
+    ticks();
+    return real(smack);
 }
 static void WINAPI mySmackNextFrame(void* smack)
 {
@@ -1027,7 +1209,7 @@ static void WINAPI mySmackNextFrame(void* smack)
     if (!real)
         real = (Call1)smacker("_SmackNextFrame@4");
     real(smack);
-    advance(movie(smack, 0));
+    movie(smack, 0)->due += movie(smack, 0)->frame;
 }
 static unsigned WINAPI mySmackDoFrame(void* smack)
 {
@@ -1046,9 +1228,10 @@ static unsigned* WINAPI myBinkOpen(const char* name, unsigned flags)
         real = (void*)bink("_BinkOpen@8");
     clip = real(name, flags);
     if (clip) {
-        struct Movie* entry = movie(clip, 1);
-        entry->frame = (unsigned)(1000000ull * clip[8] / clip[7]);
-        event("movie %u %u %u %u", clip[0], clip[1], clip[4], entry->frame);
+        // The game's BINKW32.DLL: width, height, frames, the frame to show,
+        // the rate's numerator and denominator.
+        event("movie %u %u %u %u", clip[0], clip[1], clip[2],
+              (unsigned)(1000000ull * clip[5] / clip[4]));
     }
     return clip;
 }
@@ -1057,7 +1240,6 @@ static void WINAPI myBinkClose(void* clip)
     static Call1 real;
     if (!real)
         real = (Call1)bink("_BinkClose@4");
-    memset(movie(clip, 0), 0, sizeof(struct Movie));
     event("movie-end");
     real(clip);
 }
@@ -1066,9 +1248,9 @@ static int WINAPI myBinkWait(void* clip)
     static int(WINAPI * real)(void*);
     if (!real)
         real = (void*)bink("_BinkWait@4");
-    if (!g_virtual)
-        return real(clip);
-    return (ULONGLONG)ticks() * 1000 < movie(clip, 0)->due;
+    if (g_virtual)
+        ticks();
+    return real(clip);
 }
 static void WINAPI myBinkNextFrame(void* clip)
 {
@@ -1076,15 +1258,79 @@ static void WINAPI myBinkNextFrame(void* clip)
     if (!real)
         real = (Call1)bink("_BinkNextFrame@4");
     real(clip);
-    advance(movie(clip, 0));
 }
 static int WINAPI myBinkDoFrame(void* clip)
 {
     static int(WINAPI * real)(void*);
     if (!real)
         real = (void*)bink("_BinkDoFrame@4");
-    event("movie-frame %u", ((unsigned*)clip)[5]);
+    event("movie-frame %u", ((unsigned*)clip)[3]);
     return real(clip);
+}
+
+// --- The random numbers --------------------------------------------------------------
+//
+// FEEL_RANDOM writes a line for each seed and draw of the C runtime's rand:
+// the state after it and the program's addresses on the stack. Two calls of
+// Complete 4.0 are redirected, at the addresses of its rand and srand.
+
+static unsigned* randomState(void)
+{
+    char* data = ((char*(__cdecl*)(void))0x0061D303)();  // _getptd
+    return (unsigned*)(data + 0x14);
+}
+
+static void randomEvent(const char* what, unsigned state, const unsigned* stack)
+{
+    char text[128] = "";
+    int i, found = 0;
+    for (i = 0; i < 64 && found < 5; ++i)
+        if (stack[i] > 0x00401000 && stack[i] < 0x0063A000)
+            snprintf(text + 9 * found++, 10, " %08x", stack[i]);
+    event("%s %08x%s", what, state, text);
+}
+
+static int __cdecl myRand(void)
+{
+    unsigned* state = randomState();
+    *state = *state * 214013u + 2531011u;
+    randomEvent("random", *state, (const unsigned*)__builtin_frame_address(0) + 1);
+    return *state >> 16 & 0x7fff;
+}
+
+static void __cdecl mySrand(unsigned seed)
+{
+    *randomState() = seed;
+    randomEvent("seed", seed, (const unsigned*)__builtin_frame_address(0) + 1);
+}
+
+static void jump(DWORD from, void* to)
+{
+    DWORD protection;
+    unsigned char* code = (unsigned char*)from;
+    VirtualProtect(code, 5, PAGE_EXECUTE_READWRITE, &protection);
+    code[0] = 0xE9;
+    *(DWORD*)(code + 1) = (DWORD)to - (from + 5);
+    VirtualProtect(code, 5, protection, &protection);
+}
+
+// --- A map cell off the map ----------------------------------------------------------
+//
+// town::update_shipyard looks for a boat at 0x005BF2C3 even where an inland
+// town got its shipyard by a cheat and has no place for one. Whether that
+// read crashes depends on what lies beside the map in memory. Where it
+// would, the game reads an empty cell instead.
+
+static LONG CALLBACK offTheMap(EXCEPTION_POINTERS* exception)
+{
+    static char empty[64];
+    if (exception->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION
+        || exception->ContextRecord->Eip != 0x005BF2C3)
+        return EXCEPTION_CONTINUE_SEARCH;
+    event("off-the-map");
+    exception->ContextRecord->Edx = (DWORD)empty;
+    exception->ContextRecord->Eax = 0;
+    return EXCEPTION_CONTINUE_EXECUTION;
 }
 
 // --- The import table ---------------------------------------------------------------------
@@ -1092,13 +1338,17 @@ static int WINAPI myBinkDoFrame(void* clip)
 struct Hook { const char* name; void* function; };
 static const struct Hook kGame[] = {
     { "timeGetTime", myTimeGetTime }, { "Sleep", mySleep }, { "GetLocalTime", myGetLocalTime },
-    { "GetSystemTime", myGetSystemTime }, { "GetTimeZoneInformation", myGetTimeZoneInformation },
+    { "GetSystemTime", myGetSystemTime }, { "GetFileTime", myGetFileTime }, { "GetTimeZoneInformation", myGetTimeZoneInformation },
     { "PeekMessageA", myPeekMessageA }, { "GetMessageA", myGetMessageA },
     { "GetCursorPos", myGetCursorPos }, { "ScreenToClient", myScreenToClient },
     { "GetKeyState", myGetKeyState }, { "IsIconic", myIsIconic },
     { "RegisterClassA", myRegisterClassA }, { "CreateWindowExA", myCreateWindowExA },
     { "MessageBoxA", myMessageBoxA }, { "DirectDrawCreate", myDirectDrawCreate },
     { "_AIL_set_sample_file@12", mySetSampleFile }, { "_AIL_start_sample@4", myStartSample },
+    { "_AIL_waveOutOpen@16", myOpenDriver }, { "_AIL_init_sample@4", myInitSample },
+    { "_AIL_set_sample_loop_count@8", mySetLoops }, { "_AIL_sample_status@4", mySampleStatus },
+    { "_AIL_stop_sample@4", myStopSample }, { "_AIL_resume_sample@4", myResumeSample },
+    { "EnterCriticalSection", myEnterCriticalSection },
     { "_AIL_end_sample@4", myEndSample }, { "_AIL_open_stream@12", myOpenStream },
     { "_AIL_start_stream@4", myStartStream }, { "_AIL_pause_stream@8", myPauseStream },
     { "_AIL_set_stream_volume@8", mySetStreamVolume },
@@ -1111,6 +1361,10 @@ static const struct Hook kGame[] = {
 };
 static const struct Hook kMiles[] = {
     { "GetProcAddress", milesGetProcAddress }, { NULL, NULL },
+};
+
+static const struct Hook kMovies[] = {
+    { "timeGetTime", libraryTime }, { NULL, NULL },
 };
 
 static int hook(HMODULE module, const struct Hook* hooks)
@@ -1159,6 +1413,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void* reserved)
     g_frequency = frequency.QuadPart;
     if (GetEnvironmentVariableA("FEEL_LOG", path, sizeof(path)))
         g_log = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, 0, NULL);
+    GetEnvironmentVariableA("FEEL_STALLS", g_stallText, sizeof(g_stallText));
     GetEnvironmentVariableA("FEEL_SHOTS", g_shots, sizeof(g_shots));
     if (GetEnvironmentVariableA("FEEL_REPLAY", path, sizeof(path))) {
         g_virtual = 1;
@@ -1168,8 +1423,19 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void* reserved)
             return FALSE;
         }
     }
+    AddVectoredExceptionHandler(1, offTheMap);
     game = hook(GetModuleHandleA(NULL), kGame);
+    if (GetEnvironmentVariableA("FEEL_RANDOM", path, sizeof(path))) {
+        jump(0x00617E5C, myRand);
+        jump(0x00617E4F, mySrand);
+    }
     sound = hook(GetModuleHandleA("MSS32.DLL"), kMiles);
+    if (g_virtual && (hook(GetModuleHandleA("SMACKW32.DLL"), kMovies) != 1
+            || hook(GetModuleHandleA("BINKW32.DLL"), kMovies) != 1)) {
+        event("error the movies' clock is not found");
+        flushLog();
+        return FALSE;
+    }
     event("probe %d %d %s", game, sound, g_virtual ? "replay" : "real");
     return sound == 1;
 }

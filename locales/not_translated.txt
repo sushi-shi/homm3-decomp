@@ -21,9 +21,9 @@ text\.cpp	<Check(Text|Spreadsheet)Resource\([^;"]*	names of sections, compared w
 resourcemanager\.cpp	(sfx|ResourceManager)	a kind of resource, and the title of the report on a missing one
 resourcemanager\.cpp	Get(Resource|Bitmap816|Bitmap24|Bitmap16|Palette|Font|Text|Spreadsheet|Sample|Sprite|Backdrop|Backdrop24)	the report on a missing resource: the function that failed
 resourcemanager\.cpp	<typeName =	the report on a missing resource: its kind
-font\.cpp	(glyph %04x %\.20s|byte %02x%02x|code page %d: .*)	the port's own reports (include/Platform/Report.h)
-.*	<HOMM3_CHECK_COMBAT_(SCREEN|FLIGHT)\(	the drawing check's own report: where the picture was compared
-redrawcheck\.cpp	(?s:.*)	the drawing check's own report and its files
+font\.cpp	(glyph %04x %\.20s|foreign %06x|no installed language draws .*|byte %02x%02x|code page %d: .*)	the port's own reports (include/Platform/Report.h)
+.*	<HOMM3_CHECK_(COMBAT_(SCREEN|FLIGHT|BUFFER)|BUFFER)\(	the drawing check's own report: where the picture was compared
+redraw(check|combats)\.cpp	(?s:.*)	the drawing check's own report and its files
 messages\.cpp	.*	the port's own reports on language packs, and gettext's words
 language\.cpp	(cut off: |: missing or damaged; the language cannot be shown|missing.*|.*Make the language pack again.*|: )	the port's own reports on language packs
 
@@ -39,7 +39,10 @@ charset\.cpp	H3CS	the mark characters.bin starts with
 misc\.cpp	([A-Z][a-z]+ )*[A-Z][A-Za-z]+( ID| X| Y| Creatures| Spells)?	names of the game's registry settings
 (misc|language)\.cpp	SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III\\1\.0	the settings' registry key
 language\.cpp	(the pack has format %d .*| lacks its font |this game does not know the pack's code page %d|\. The language is left out\.)	the port's own reports (include/Platform/Report.h)
-language\.cpp	(Language|format|place\.|smaller\.|scancodes|shift|keyboard|name|codepage|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
+language\.cpp	(en|maps\\\*\.lang)	the code of English, and the files of a pack
+maptext\.cpp	.*	the codes of a map's texts, its file's format, and the port's own reports (include/Platform/Report.h)
+codepage\.cpp	.*	letters of languages, and the port's own report of how a page was found
+language\.cpp	(Language|format|place\.|smaller\.|scancodes|shift|keyboard|name|codepage|letters|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
 remote\.cpp	(SOFTWARE\\Microsoft\\DirectPlay\\Applications\\Heroes of Might and Magic III|Heroes3\.icd)	DirectPlay's registry key and the program it names
 u2dvers\.cpp	\\StringFileInfo\\.*	the version record of the program
 clang_vc6\.cpp	\.CRT\$XIB	a section of the program

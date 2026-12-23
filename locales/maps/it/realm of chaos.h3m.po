@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: realm of chaos.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:d367ee8dbf53ed9d"
+msgstr "Il regno del Caos"
+
+msgctxt "map.description"
+msgid "fnv:0d59b8a8a1914f6b"
+msgstr "Le forze del bene vogliono distruggere quelle del male, i neutrali vogliono tutto per sé, mentre il male brama di distruggere il mondo! Naturalmente, ognuno ha un piano per raggiungere il proprio obiettivo..."
+
+msgctxt "object.9.7.0.sign.text"
+msgid "fnv:97998c13a9cd20c2"
+msgstr "Sotto le terre ghiacciate si trova il cancello verso le profondità della terra. Lunga vita alle forze della luce! "
+
+msgctxt "object.48.3.0.monster.message"
+msgid "fnv:e363c68364b943d0"
+msgstr "Li vedete giocare con una sfavillante collana e decidete di impadronirvene."
+
+msgctxt "object.57.62.0.sign.text"
+msgid "fnv:bce5a97ebc351a50"
+msgstr "Migliori truppe: di qui."
+
+msgctxt "object.46.34.1.sign.text"
+msgid "fnv:5abe3299fa88e129"
+msgstr "Si sparerà a vista agli invasori! "
+
+msgctxt "object.51.65.1.sign.text"
+msgid "fnv:b76e4f435a66b9a1"
+msgstr "Occhio ai rompitasche."
+
+msgctxt "object.9.22.1.event.message"
+msgid "fnv:3b64b4e6027ca14f"
+msgstr "Su quest'area è stata combattuta una gloriosa battaglia. Un cavaliere di grande bontà ha lottato duramente, perdendo contro le oscure forze del male. Esalando il suo ultimo respiro, ha maledetto le forze dell'oscurità. Da quel giorno, queste terre sono maledette."
+
+msgctxt "object.23.39.1.event.message"
+msgid "fnv:97e2abc4f5d3dc4d"
+msgstr "Entrando nella regione, attraversate una terra che dà l'energia a questo magico fazzoletto verde sotterraneo: è la fonte del potere di Shangri-La."
+
+msgctxt "object.18.43.1.sign.text"
+msgid "fnv:9d98ed38b606737c"
+msgstr "500 pezzi d'oro per inquinare Shangri-La."
+
+msgctxt "object.18.38.1.event.message"
+msgid "fnv:498c1a086eddecdb"
+msgstr "Dai cespugli sbuca un elfo in una strana uniforme blu, proprio dopo che avete riposto le armi. Con atteggiamento severo, vi comunica: \"Eravate stato avvertito di non insozzare Shangri-La. È stato duro mantenere splendida questa regione. Fuori 500 pezzi d'oro\". Da codardo, lo pagate."
+
+msgctxt "object.23.43.1.sign.text"
+msgid "fnv:f930268da0e7ca66"
+msgstr "Benvenuti a Shangri-La."
+
+msgctxt "event.1.message"
+msgid "fnv:85598f0eaa7ac655"
+msgstr "Ciascuno dei vostri buoni vicini ha un piano per distruggere il male. Le vostre opinioni sono talmente divergenti che vi siete messi uno contro l'altro. Mostrate a tutti chi è il padrone, dopodiché potrete liberare il mondo dal male."
+
+msgctxt "event.2.message"
+msgid "fnv:d10738d95e2e7b71"
+msgstr "Pensavate di aver trovato un compagno che vi avrebbe aiutato a impadronirvi delle ricchezze del mondo, ma sembra che egli voglia tutto per sé. Dategli una lezione, poi pensate ad arricchirvi! "
+
+msgctxt "event.3.message"
+msgid "fnv:5874cf2a100f0b85"
+msgstr "Per molti anni, voi e i vostri due codardi vicini eravate d'accordo su come conquistare il mondo. Comprendendo che non è possibile raggiungere alcun accordo, avete deciso di eliminarli e procedere con il vostro piano di conquista."

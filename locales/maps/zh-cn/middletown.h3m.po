@@ -1,0 +1,74 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: middletown.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:d14dca9757ff9a74"
+msgstr "中心城"
+
+msgctxt "map.description"
+msgid "fnv:b9b9a8b35fef1a24"
+msgstr "喀帕沙国土经常处于动乱之中，你要在国家的中心找到一个立足点以平息所有的动乱。去攻占那座中心城，击败所有对手，嬴得战争的胜利吧。"
+
+msgctxt "town.80.37.0.event.1.message"
+msgid "fnv:8adb53ab1f741771"
+msgstr "战利品"
+
+msgctxt "object.55.53.0.sign.text"
+msgid "fnv:64e6db68642348ce"
+msgstr "欢迎你来到喀帕沙的中心城!  (请小心，城市还在建造中）。"
+
+msgctxt "object.61.98.0.event.message"
+msgid "fnv:92f8b7ea38bfe357"
+msgstr "卫士站立在门口向你索取过路费。"
+
+msgctxt "object.26.80.0.event.message"
+msgid "fnv:3ab12fea242cf0e3"
+msgstr "一群海盗从树后跳出来，其中的一个大声叫喊着“他们要拿走我们的灯塔......啊啊......”。在他们进攻时，你注意到附近有海盗埋藏的财宝。"
+
+msgctxt "object.80.17.0.box.message"
+msgid "fnv:f4afc13665899de3"
+msgstr "一群怪兽正在美餐海盗的遗体。"
+
+msgctxt "object.86.16.0.event.message"
+msgid "fnv:a00ecdefae0370e3"
+msgstr "一群小怪物冲出地面并发起攻击。"
+
+msgctxt "object.66.27.0.sign.text"
+msgid "fnv:6785643afe90a2e4"
+msgstr "喀帕沙军事学院，有身份证明的学生可以享受折扣。"
+
+msgctxt "object.25.50.0.sign.text"
+msgid "fnv:6e834aef072ca514"
+msgstr "喀帕沙学院，根据你的表现给予奖学金。"
+
+msgctxt "object.3.80.0.sign.text"
+msgid "fnv:fa35e0281e77670d"
+msgstr "这里是喀帕沙一世的坟墓。请勿进入！"
+
+msgctxt "town.56.51.0.name"
+msgid "fnv:d14dca9757ff9a74"
+msgstr "中心城"
+
+msgctxt "object.58.95.0.sign.text"
+msgid "fnv:bd444a9518f33762"
+msgstr "欢迎来喀帕沙广场，这里是喀帕沙虫子的家。"
+
+msgctxt "object.76.53.1.sign.text"
+msgid "fnv:86ecfe7808611fca"
+msgstr "东边--喀帕沙矿场。请戴上防护帽。"
+
+msgctxt "object.21.54.1.sign.text"
+msgid "fnv:ac16620b016cd7e0"
+msgstr "西边--喀帕沙矿场。请戴上防护帽。"
+
+msgctxt "object.47.57.1.artifact.message"
+msgid "fnv:f05133e8a576378d"
+msgstr "附近住着一群飞龙，你想与它们战斗并得到宝物吗？"
+
+msgctxt "event.1.message"
+msgid "fnv:7284b82232c8f5ba"
+msgstr "喀帕沙国需要一个强有力的统治者。胜利将属于第一个占领中心城的人。"

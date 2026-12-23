@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlordsa.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:480e9f885c0828db"
+msgstr "Fleuves de Discorde (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:49d3bc401662f140"
+msgstr "La contrée où se rencontrent les fleuves le Stin et Devos est peuplée de quatre paires de Seigneurs en lutte perpétuelle pour le contrôle du territoire. Le vainqueur de cette lutte dominera la région et contrôlera le commerce de quatre nations."
+
+msgctxt "event.1.message"
+msgid "fnv:d545878e4dad1bcd"
+msgstr "Vous et votre frère avez approuvé le lancement de la campagne « ultime » pour le contrôle de la région Stin-Devos. Vous avez tous deux prêté serment: « La victoire ou la mort »."

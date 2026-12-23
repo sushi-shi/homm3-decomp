@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fort noxis.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr "围城"
+
+msgctxt "map.description"
+msgid "fnv:f31614312e54959e"
+msgstr "你的城堡诺泽斯被敌人团团围住了，你一定要坚持到援军到达，然后大举反攻。"
+
+msgctxt "town.19.18.1.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr "诺泽斯"
+
+msgctxt "town.6.5.1.event.1.message"
+msgid "fnv:4fdba3aab0daaca9"
+msgstr "当地人民向你提供援助。"
+
+msgctxt "event.1.message"
+msgid "fnv:a11a9d4fd0dca009"
+msgstr "你的城堡诺泽斯被敌人团团围住了，在援军到来之前你一定要坚持住。"

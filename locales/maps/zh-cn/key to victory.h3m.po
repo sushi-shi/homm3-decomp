@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "取胜的关键"
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "两支的军队之间即将发生一场可怕的战争，他们只是被重兵把守的山口隔开。"
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "400年来，你的国家与北方诸国之间被一批边境岗哨隔开。如今你的占卜师告知你北方诸国已经日渐衰弱，但你仍需要一支强大的部队才能入侵。"
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "当你强大的部队准备就绪时，你就可撤去边境岗哨。你需要的是进攻，不是防御。"

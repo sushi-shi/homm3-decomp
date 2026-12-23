@@ -16,8 +16,6 @@ import signal
 import subprocess
 import time
 
-import numpy
-
 ORIGINAL_SHA256 = "057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274"
 WIDTH, HEIGHT = 800, 600
 
@@ -74,12 +72,38 @@ class Display:
         self.process.wait()
 
 
+class NoDisplay:
+    """For the port alone under a replay: SDL draws into memory."""
+    name = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        pass
+
+
+def memory_log(folder):
+    """The log of a run, in memory: a loaded disk holds up a write for tenths
+    of a second, and with it the game that is measured."""
+    target = pathlib.Path("/dev/shm" if os.path.isdir("/dev/shm") else folder)
+    if target != folder:
+        target = target / ("homm3-feel-%d-%s-%s.txt" % (os.getuid(), folder.parent.name, folder.name))
+        target.unlink(missing_ok=True)
+        (folder / "log.txt").symlink_to(target)
+        return target
+    return folder / "log.txt"
+
+
 def quiet_environment(display):
     """The environment of a game: the display given, and no sound."""
     environment = {name: value for name, value in os.environ.items()
                    if not name.startswith(("HOMM3_", "WAYLAND", "PIPEWIRE", "PULSE", "DBUS"))}
-    environment.update(DISPLAY=display, SDL_AUDIODRIVER="dummy", SDL_VIDEODRIVER="x11",
-                       PULSE_SERVER="unix:/nonexistent", PIPEWIRE_REMOTE="nonexistent")
+    environment.update(DISPLAY=display or "", SDL_AUDIODRIVER="dummy",
+                       SDL_VIDEODRIVER="x11" if display else "dummy",
+                       PULSE_SERVER="unix:/nonexistent", PIPEWIRE_REMOTE="nonexistent", TZ="UTC",
+                       # No graphics card draws on the virtual display.
+                       SDL_RENDER_DRIVER="software")
     return environment
 
 
@@ -90,11 +114,16 @@ class Run:
         self.folder, self.process, self.log, self.shots = folder, process, log, shots
 
     def wait(self, timeout):
-        try:
-            return self.process.wait(timeout)
-        except subprocess.TimeoutExpired:
-            self.stop()
-            raise Failure("%s did not end within %d s" % (self.folder, timeout))
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                return self.process.wait(1)
+            # Wine's debugger then waits for ever.
+            if b"wine: Unhandled" in (self.folder / "output.txt").read_bytes():
+                self.stop()
+                raise Failure("%s crashed, see output.txt" % self.folder)
+        self.stop()
+        raise Failure("%s did not end within %d s" % (self.folder, timeout))
 
     def stop(self):
         with contextlib.suppress(ProcessLookupError):
@@ -119,11 +148,14 @@ class Port:
         for save in saves:
             shutil.copy(save, folder / "user" / "Games")
         environment = quiet_environment(display)
+        log = memory_log(folder)
         environment.update(HOMM3_DATA=str(self.data), HOMM3_USER_DATA=str(folder / "user"),
-                           HOMM3_SCREENSHOT=str(folder / "shots") + "/",
-                           HOMM3_FEEL_LOG=str(folder / "log.txt"))
+                           HOMM3_FEEL_LOG=str(log))
+        if os.environ.get("FEEL_RANDOM"):
+            environment["HOMM3_FEEL_RANDOM"] = "1"
         if replay:
-            environment["HOMM3_INPUT_REPLAY"] = str(pathlib.Path(replay).resolve())
+            environment.update(HOMM3_INPUT_REPLAY=str(pathlib.Path(replay).resolve()),
+                               HOMM3_SCREENSHOT=str(folder / "shots") + "/")
         environment.update(extra or {})
         with open(folder / "output.txt", "w") as output:
             process = subprocess.Popen([str(self.program), *arguments], cwd=folder, env=environment,
@@ -132,6 +164,7 @@ class Port:
 
     @staticmethod
     def picture(run, name):
+        import numpy
         path = run.shots / (name + ".bmp")
         if not path.exists():
             return None
@@ -222,7 +255,7 @@ class Original:
                  settings, "utf-16")
         self._wine(display, "regedit", "/S", windows(settings_file))
         environment = self.environment(display)
-        environment.update(FEEL_LOG=windows(folder / "log.txt"),
+        environment.update(FEEL_LOG=windows(memory_log(folder)),
                            FEEL_SHOTS=windows(folder / "shots") + "\\")
         if replay:
             environment["FEEL_REPLAY"] = windows(pathlib.Path(replay).resolve())
@@ -239,6 +272,7 @@ class Original:
 
     @staticmethod
     def picture(run, name):
+        import numpy
         path = run.shots / (name + ".565")
         if not path.exists():
             return None
@@ -253,11 +287,11 @@ class Original:
 
 
 def events(path):
-    """The lines of a log as (microseconds, name, [arguments])."""
+    """The lines of a log as (microseconds, game's clock, name, [arguments])."""
     result = []
     with open(path, errors="replace") as lines:
         for line in lines:
             parts = line.split()
-            if len(parts) >= 2 and re.fullmatch(r"\d+", parts[0]):
-                result.append((int(parts[0]), parts[1], parts[2:]))
+            if len(parts) >= 3 and re.fullmatch(r"\d+", parts[0]):
+                result.append((int(parts[0]), int(parts[1]), parts[2], parts[3:]))
     return result

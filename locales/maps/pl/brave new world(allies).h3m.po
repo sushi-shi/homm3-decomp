@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: brave new world(allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:423d50bfbbe1d9e4"
+msgstr "Nowy wspaniały świat (sojusz) "
+
+msgctxt "map.description"
+msgid "fnv:c18161e38990db8e"
+msgstr "Olbrzymia siła wstrząsnęła posadami świata, rozrywając kontynenty i zmieniając podział terytoriów. Gdy ziemia się uspokoiła, ludzie wypełzli ze swoich kryjówek i przystąpili do budowy nowego, wspaniałego świata."
+
+msgctxt "rumour.1"
+msgid "fnv:853b42cbdc0eb063"
+msgstr "Crag Hack to nieśmiertelny, który zawsze będzie z nami."
+
+msgctxt "rumour.2"
+msgid "fnv:a5a934815be01049"
+msgstr "Ten zrzędliwy staruszek pozbawił nas swoją władzą darmowych posiłków."
+
+msgctxt "rumour.3"
+msgid "fnv:ee5255bc6a347b22"
+msgstr "Jeden z wizjonerów jest miłym dziwakiem."
+
+msgctxt "rumour.4"
+msgid "fnv:3ec6f0aaa3d98061"
+msgstr "Pociągnięcie jednego z wizjonerów za kozią bródkę przynosi szczęście - lub kończy się policzkiem."
+
+msgctxt "rumour.5"
+msgid "fnv:37abcafd36091771"
+msgstr "Wielki inżynier sam nie jest w stanie poradzić sobie z własnymi wynalazkami."
+
+msgctxt "rumour.6"
+msgid "fnv:a4a5b526187a64e1"
+msgstr "Jest taka dama, która oswoiła dwa fioletowe smoki."
+
+msgctxt "rumour.7"
+msgid "fnv:1e2c58521296e2d5"
+msgstr "Wizjoner lubi hałas, zwany przez niego muzyką."
+
+msgctxt "rumour.8"
+msgid "fnv:4411c1cdc8716498"
+msgstr "Jeden z wizjonerów bawi się zabawkami."
+
+msgctxt "rumour.9"
+msgid "fnv:310653363b60d737"
+msgstr "Jeden z wizjonerów to kutwa."
+
+msgctxt "rumour.10"
+msgid "fnv:ac9ded6b824094bf"
+msgstr "Jeden z wizjonerów ma już czwórkę dzieci!"
+
+msgctxt "rumour.11"
+msgid "fnv:1fb40f186e94bbaa"
+msgstr "Jest taki jeden wiekowy wizjoner, o wiele starszy od innych."
+
+msgctxt "rumour.12"
+msgid "fnv:53f84b82a53dfa89"
+msgstr "Stwórca świata jest na tyle potężny, że oswoił żmiję i jeździ na niej po niebie."
+
+msgctxt "rumour.13"
+msgid "fnv:1e042fc5f955b013"
+msgstr "Asystent Stwórcy ma listę osób do zwolnienia. Jest na niej jeden z wizjonerów!"
+
+msgctxt "rumour.14"
+msgid "fnv:9852023f220e8a59"
+msgstr "Przywódcą artystów jest Leśna Pani dysponująca mocą kryształów."
+
+msgctxt "rumour.15"
+msgid "fnv:e5031d259fba3705"
+msgstr "Wielki inżynier zrobił narzędzia, których wizjonerzy potrzebują do uformowania tego świata."
+
+msgctxt "rumour.16"
+msgid "fnv:a04ee18dd41aa2cd"
+msgstr "Jeden z artystów lubi szkicować stwory tego świata."
+
+msgctxt "rumour.17"
+msgid "fnv:30567ffb2775231a"
+msgstr "Jeden z artystów lubi rysować kobiety w skąpych, skórzanych wdziankach."
+
+msgctxt "rumour.18"
+msgid "fnv:5222b142a08782e2"
+msgstr "Dwoje spośród artystów jest parą, w swojej pracowni mają wielki ogród."
+
+msgctxt "rumour.19"
+msgid "fnv:ce13c44c7802836e"
+msgstr "Jedna z artystek pozwoliła, by jej ogród rósł dziko zgodnie z fantazją natury."
+
+msgctxt "object.20.9.0.seer.proposal"
+msgid "fnv:5578ca5adf8bbd95"
+msgstr "Błagamy o pomoc! Nie jesteśmy w stanie odpędzić hord straszliwych, krwiożerczych wampirów, które wciąż atakują nasze domy. Jest tu strażnica, która ma ich powstrzymywać, ale nic to nie daje! One po prostu uciekają! Jeśli uda ci się je zabić, przywieź nam jako dowód kaptur wampira. Wtedy będziesz mógł odprowadzić nas do domu, a tam czeka cię wielka nagroda!"
+
+msgctxt "object.20.9.0.seer.progress"
+msgid "fnv:4924d7a987f22497"
+msgstr "Przykro mi, ale nie możemy pójść do domu, dopóki wszystkie wampiry nie zostaną zabite."
+
+msgctxt "object.20.9.0.seer.completion"
+msgid "fnv:7a3979a8425db0de"
+msgstr "Hurra! Udało ci się! Nasz bohaterze! Daj nam kaptur, a podążymy za tobą. Musimy iść do domów. Dobrze?"
+
+msgctxt "object.97.95.0.seer.proposal"
+msgid "fnv:8776ea21ad77bd87"
+msgstr "<Uff> Ja Grog. Ty mi przynieść kulę przeciwstawienia. Ja Ci dać starą kolczugę z łusek. Głupie żywiołaki magii trzymać ta kula. Oni rzucać mnóstwo czarów. Ja nie wygrać walki z ciotowatymi magami.  <Uff> Przynieś mi kula albo ja odgryźć ci głowa! Idź na północ w pobliże oceanu i znajdź żywiołaki."
+
+msgctxt "object.97.95.0.seer.progress"
+msgid "fnv:49b8814e9fbc3b6c"
+msgstr "Nie ma jabłka? To ja odgryźć ci łeb! Idź sobie na północ do innej szkoły wojny. Głupiec!"
+
+msgctxt "object.97.95.0.seer.completion"
+msgid "fnv:894154e5e165341d"
+msgstr "Dobrze! <Uff> Daj mi kula, a ja dam ci kolczuga ze smoczych łusek. Chcesz się zamienić, nie? <Ugh>"
+
+msgctxt "object.64.43.0.event.message"
+msgid "fnv:4c509833d338f8ca"
+msgstr "Gdzieś za budynkiem gildii najemników jest na wpół zakopana, bardzo stara księga. Dochodzisz do wniosku, że nikomu nie jest potrzebna i wkładasz ją do swojego plecaka. "
+
+msgctxt "object.14.84.0.seer.proposal"
+msgid "fnv:619607531a7ff2d6"
+msgstr "Błagamy o pomoc! Żyliśmy sobie spokojnie na południe stąd wśród wzgórz, dopóki żywiołaki lodu nie zajęły tego terenu! Zapłacimy ci, tylko się ich pozbądź. Mamy dość spore oszczędności, jakieś 10 tysięcy sztuk złota. Oddamy ci to wszystko, byleby tylko wrócić wreszcie do domu."
+
+msgctxt "object.14.84.0.seer.progress"
+msgid "fnv:e466d01ae25997c7"
+msgstr "Nie trać odwagi. Pokonanie żywiołaków lodu jest wprawdzie trudne, ale z pewnością ci się uda."
+
+msgctxt "object.14.84.0.seer.completion"
+msgid "fnv:4f4103b7b6448ede"
+msgstr "Wreszcie, udało ci się pokonać żywiołaki lodu. Możemy wracać do domu! Czy przyjmiesz od nas 10 tysięcy sztuk złota?"
+
+msgctxt "object.18.52.0.sign.text"
+msgid "fnv:5ed69472d0523594"
+msgstr "Spójrz na ten przedmiot."
+
+msgctxt "object.35.92.0.seer.proposal"
+msgid "fnv:2d126b813a2ddd89"
+msgstr "Jak się masz. Wejdź, ogrzej się. Właśnie pracuję nad nowymi formułami, ale potrzebuję kryształowych smoków. Gdybym dostał, powiedzmy dwa takie smoki, podzieliłbym się z tobą moją miksturą, która zwiększyłaby o dziesięć punktów twoją skuteczność ataku. Ale dopiero wtedy, gdy sprowadzisz tu dwa kryształowe smoki."
+
+msgctxt "object.35.92.0.seer.progress"
+msgid "fnv:12635a678dc2c478"
+msgstr "Nie udało ci się znaleźć dwóch kryształowych smoków?  Na pewno są jakieś na zachód stąd.  "
+
+msgctxt "object.35.92.0.seer.completion"
+msgid "fnv:63a94b6d8a1940cf"
+msgstr "Wreszcie, dwa kryształowe smoki. Możesz je przywiązać do drzewa? Ja w tym czasie przyniosę miksturę. Chcesz się przecież zamienić, prawda?"
+
+msgctxt "object.79.27.0.seer.proposal"
+msgid "fnv:b01daa82474c6ebe"
+msgstr "Tylko ludzie w dobrej kondycji mogą wejść i pocałować kamień Blattnera. Po osiągnięciu 10 punktów w każdej z podstawowych umiejętności możesz w ten sposób podnieść o trzy punkty morale swoich ludzi."
+
+msgctxt "object.79.27.0.seer.progress"
+msgid "fnv:3df052393e8cadca"
+msgstr "Nie jesteś godzien. "
+
+msgctxt "object.79.27.0.seer.completion"
+msgid "fnv:2b2182ba7128f810"
+msgstr "Teraz jesteś godzien. Podejdź i pocałuj kamień Blattnera, aby podnieść o trzy punkty morale swoich ludzi."
+
+msgctxt "object.60.62.0.seer.proposal"
+msgid "fnv:0dad82e8802d6a0f"
+msgstr "Chcemy wybudować nową siedzibę na jednej z tych przytulnych wysepek przy wybrzeżu. Jeśli dostarczysz mi 10 jednostek drewna, 5 rtęci, 10 rudy, 5 siarki, 5 kryształów, 5 klejnotów oraz 3000 sztuk złota, to będziemy mogli zacząć budowę. Jeśli nam to wszystko dostarczysz, pokażę ci takie rzeczy, których nie uczą w szkołach!"
+
+msgctxt "object.60.62.0.seer.progress"
+msgid "fnv:0aee6987b0f9c135"
+msgstr "Och, to za mało.  Potrzebuję 10 jednostek drewna, 5 rtęci, 10 rudy, 5 siarki, 5 kryształów, 5 klejnotów oraz 3000 sztuk złota. To, co posiadasz, nie pomoże mi zrealizować planu."
+
+msgctxt "object.60.62.0.seer.completion"
+msgid "fnv:ad5d0bb56c9b3823"
+msgstr "W końcu! Zostaw te zasoby, a ja pokażę ci coś, czego nie uczą w szkołach. Dowiesz się wielu rzeczy, które pozwolą ci szybciej awansować.  Chcesz poświęcić na to te zasoby? "
+
+msgctxt "object.18.37.0.guard.proposal"
+msgid "fnv:d102aeef625a9797"
+msgstr "Przykro mi, ale ta dolina należy do dobrych duszków. Opuścimy nasz posterunek dopiero, gdy wszystkie duszki, a jest ich 75, zostaną tu przywiezione. "
+
+msgctxt "object.18.37.0.guard.progress"
+msgid "fnv:633285ac6e691d74"
+msgstr "Przykro mi, ale nie wszyscy jeszcze wrócili. "
+
+msgctxt "object.18.37.0.guard.completion"
+msgid "fnv:c878425606c2b8ea"
+msgstr "Teraz możesz wkroczyć na ich terytorium - są już w domu. Możesz je wypuścić? Wtedy będziemy mogli ruszyć w swoją stronę. Zrobisz to?"
+
+msgctxt "object.18.36.0.artifact.message"
+msgid "fnv:40d3ab5f19850705"
+msgstr "\"Wielkie dzięki!\" Mówią duszki wlatując do swojego domku. \"Weź ten piękny naszyjnik, na którym wisieliśmy. Być w domu to dla nas wystarczająca przyjemność!\""
+
+msgctxt "object.97.7.0.seer.proposal"
+msgid "fnv:4d8f4674e811829e"
+msgstr "Jesteśmy oddziałem żywiołaków magmy szukającym przywódcy. Możemy pójść tylko za bohaterem wielkiej sławy mającym co najmniej dziesiąty poziom. Wróć, gdy będziesz godzien naszej wierności."
+
+msgctxt "object.97.7.0.seer.progress"
+msgid "fnv:d70666b0606d8550"
+msgstr "A. To znowu ty.  Wróć, gdy zdobędziesz dziesiąty poziom, teraz nie jesteś nas godzien."
+
+msgctxt "object.97.7.0.seer.completion"
+msgid "fnv:bd72a8a7b7248bbb"
+msgstr "Wreszcie jest ktoś godzien, by zostać naszym przywódcą. Zabierzesz nas ze sobą?"
+
+msgctxt "event.1.message"
+msgid "fnv:e7dd245070e22f46"
+msgstr "Po wielkim trzęsieniu frakcje rozpadły się, choć niektórzy nauczyli się współpracować. Żaden z wizjonerów nie mógł opanować nowego świata, więc ośmiu wybrało sobie partnerów i wraz z nimi próbują podbić świat. Jesteś jednym z tych potężnych wizjonerów, którzy będą twórcami nowej epoki, epoki cudów. Korzystaj rozważnie ze swoich bogactw. Musisz skłonić wojowników i bohaterów, by stawili się pod twoje sztandary. Potem przyjdzie pora na pozyskanie dla twojej chwalebnej wizji innych wizjonerów."

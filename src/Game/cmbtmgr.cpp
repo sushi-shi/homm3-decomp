@@ -11,6 +11,7 @@
 #include "combatwindow.h"
 #include "creaturetype.h"
 #include "csprite.h"
+#include "drawfix.h"
 #include "drawing.h"
 #include "findpath.h"
 #include "forcefeedback.h"
@@ -657,10 +658,16 @@ const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = 
 // These clipping rectangles include their right and bottom edges.
 const SLimitData combatManager::CombatAreaLimits(
     0, 0, SCREEN_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
+#if HOMM3_FIX_DRAWING
+// The war machines' hexes lie outside the grid, and are shaded too.
+const SLimitData combatManager::GridAreaLimits(
+    0, 0, SCREEN_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
+#else
 const SLimitData combatManager::GridAreaLimits(
     COMBAT_GRID_LEFT, COMBAT_GRID_TOP,
     COMBAT_GRID_LEFT + COMBAT_GRID_VISIBLE_WIDTH - 1,
     COMBAT_GRID_TOP + COMBAT_GRID_HEIGHT - 1);
+#endif
 const SLimitData combatManager::DrawbridgeLimits(365, 211, 542, 380);
 const SLimitData combatManager::LeftHeroLimits(0, 16, 57, 127);
 const SLimitData combatManager::RightHeroLimits(
@@ -739,7 +746,7 @@ int combatManager::Open(int newPriority)
         gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
     }
 
-    SaveScreenPreGrid = new Bitmap16Bit(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
+    SaveScreenPreGrid = new Bitmap16Bit(GridAreaLimits.Width(), GridAreaLimits.Height());
     SaveScreenPostGrid = new Bitmap16Bit(SCREEN_WIDTH, SCREEN_HEIGHT);
     combatMouseBackground = new Bitmap16Bit(
         COMBAT_MOUSE_HEX_COUNT * (COMBAT_HEX_WIDTH + 1), COMBAT_HEX_HEIGHT);
@@ -1805,13 +1812,13 @@ void combatManager::SetNextArmy(ECombatSide group, int index)
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT],
                                 stack->GetName(),
-                                drained->name);
+                                drained->get_name());
                         else
                             result = format_string(
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT],
                                 stack->GetName(),
-                                drained->name);
+                                drained->get_name());
                         if (mainWindow)
                             mainWindow->combat_message(result.c_str(), true,
                                                        false);
@@ -2740,6 +2747,7 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
         ++frame;
@@ -2824,15 +2832,22 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
             x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         ++frame;
         if (frame >= missile->GetNumFrames())
             frame = 0;
         GameTime::DelayTil(next_frame_time);
     }
 
+#if HOMM3_FIX_DRAWING
+    // Retail bug: a target nearer than half a step has no frame, and the
+    // original draws the memory of a background that it never saved.
+    if (nframes > 0)
+#endif
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
+    HOMM3_CHECK_COMBAT_SCREEN("missile");
     ResourceManager::Dispose(missile);
 }
 
@@ -2904,12 +2919,19 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         GameTime::DelayTil(next_frame_time);
     }
 
+#if HOMM3_FIX_DRAWING
+    // Retail bug: a target nearer than half a step has no frame, and the
+    // original draws the memory of a background that it never saved.
+    if (nframes > 0)
+#endif
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
+    HOMM3_CHECK_COMBAT_SCREEN("missile");
 }
 
 void combatManager::CombatSystemOptions()

@@ -1,0 +1,110 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: reclamation.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:34b201c70cae599e"
+msgstr "收復失土"
+
+msgctxt "map.description"
+msgid "fnv:d42ce531252199ed"
+msgstr "許多許多年之前，三個國家分別被入侵者擊敗，人民流離失所。入侵者的國家後來分裂成好幾個小王國，這些地區的先民的後代決定重新收復祖先的失土。不過你拒絕交出你所擁有的一切。"
+
+msgctxt "town.16.38.0.name"
+msgid "fnv:a5263a848037063e"
+msgstr "西雅圖"
+
+msgctxt "town.10.57.0.name"
+msgid "fnv:4979a7cfcbb374b1"
+msgstr "紅木城"
+
+msgctxt "town.49.62.0.name"
+msgid "fnv:be8ece61fa3ccc41"
+msgstr "丹佛"
+
+msgctxt "town.136.47.0.name"
+msgid "fnv:9ec0d7011aeccb50"
+msgstr "城堡石"
+
+msgctxt "town.116.104.0.name"
+msgid "fnv:a7377b68a2079100"
+msgstr "福特皮爾斯"
+
+msgctxt "town.95.63.0.name"
+msgid "fnv:de23705ad1f1671f"
+msgstr "芝加哥"
+
+msgctxt "town.49.20.0.name"
+msgid "fnv:25027180a7f1ee66"
+msgstr "卡加利"
+
+msgctxt "town.128.38.0.name"
+msgid "fnv:752002714ec04e2c"
+msgstr "魁北克"
+
+msgctxt "town.105.136.0.name"
+msgid "fnv:685836fe7e70755c"
+msgstr "真德摩"
+
+msgctxt "town.23.18.0.name"
+msgid "fnv:fe720b70fbf31694"
+msgstr "溫哥華"
+
+msgctxt "town.140.6.0.name"
+msgid "fnv:45f50be8362d8909"
+msgstr "史蓋福非爾"
+
+msgctxt "town.42.84.0.name"
+msgid "fnv:28e94ef6fac0f4a3"
+msgstr "佛雷格史塔夫"
+
+msgctxt "town.62.46.0.name"
+msgid "fnv:795c3760cf86c590"
+msgstr "皮爾"
+
+msgctxt "town.91.79.0.name"
+msgid "fnv:460742d2a720f283"
+msgstr "哥倫布"
+
+msgctxt "object.84.29.0.sign.text"
+msgid "fnv:5e1918cc92069806"
+msgstr "歡迎來到加拿大，嗯！"
+
+msgctxt "town.120.73.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr "列治文"
+
+msgctxt "object.23.77.0.sign.text"
+msgid "fnv:55c5f53297ae6f99"
+msgstr "現在已離開加州，請恢復正常行為。"
+
+msgctxt "town.46.48.0.name"
+msgid "fnv:3642fc9d1abb8860"
+msgstr "寇第"
+
+msgctxt "town.89.17.0.name"
+msgid "fnv:06aef3d3edaa116d"
+msgstr "湯普森"
+
+msgctxt "town.68.133.0.name"
+msgid "fnv:d71f066efc4e5eba"
+msgstr "佩伯拉"
+
+msgctxt "town.41.101.0.name"
+msgid "fnv:23a91e500ede283a"
+msgstr "羅蘭崗"
+
+msgctxt "town.55.98.0.name"
+msgid "fnv:ff9a0afefa88fbbb"
+msgstr "奧士汀"
+
+msgctxt "town.14.78.0.name"
+msgid "fnv:27d831e0cbb420d4"
+msgstr "阿枸喇"
+
+msgctxt "event.1.message"
+msgid "fnv:b908a6cfc0ae14a0"
+msgstr "許多許多年之前，三個國家分別被入侵者擊敗，人民流離失所，被迫遷往南方的島嶼和北方的凍土荒地。入侵者的國家後來分裂成好幾個小王國，由四個國王所組成的聯合政府統治。最近火山爆發使得島嶼難民的居所被嚴重破壞，因此他們想返回故土申張主權，取回祖先們被竊佔的國土。想當然爾，這些土地上現有的住民當然不肯退讓。他們並不是竊佔他人家園的始作甬者，他們解釋道，這些事是數千年前他們的祖先做的！由於雙方各有堅持互不退讓，情況當然是一定會發展成為戰爭。"

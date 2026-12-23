@@ -16,6 +16,7 @@
 #include "button.h"
 #include "castle.h"
 #include "creaturetype.h"
+#include "drawfix.h"
 #include "exec.h"
 #include "forcefeedback.h"
 #include "game.h"
@@ -1907,17 +1908,17 @@ void townManager::SetHeroCommand()
 
     if (srcStrip == destStrip) {
         if (!srcStrip->m_pos)
-            sprintf(townText, cTownCommand[4], garrisonHero->name);
+            sprintf(townText, cTownCommand[4], garrisonHero->get_name());
         else
-            sprintf(townText, cTownCommand[4], visitingHero->name);
+            sprintf(townText, cTownCommand[4], visitingHero->get_name());
         command = TOWN_COMMAND_VIEW_HERO;
     } else if (!srcStrip->m_pos) {
         if (currTown->occupyingHero == eHeroNone) {
-            sprintf(townText, cTownCommand[6], garrisonHero->name);
+            sprintf(townText, cTownCommand[6], garrisonHero->get_name());
             command = TOWN_COMMAND_MOVE_HERO_FROM_GARRISON;
         } else if (garrisonHero->playerOwner == visitingHero->playerOwner) {
-            sprintf(townText, cTownCommand[7], garrisonHero->name,
-                    visitingHero->name);
+            sprintf(townText, cTownCommand[7], garrisonHero->get_name(),
+                    visitingHero->get_name());
             command = TOWN_COMMAND_SWAP_HEROES;
         } else {
             strcpy(townText, cTownCommand[9]);
@@ -1925,11 +1926,11 @@ void townManager::SetHeroCommand()
     } else {
         if (visitingHero->playerOwner == currTown->playerOwner) {
             if (currTown->garrisonHero == eHeroNone) {
-                sprintf(townText, cTownCommand[6], visitingHero->name);
+                sprintf(townText, cTownCommand[6], visitingHero->get_name());
                 command = TOWN_COMMAND_MOVE_HERO_TO_GARRISON;
             } else {
-                sprintf(townText, cTownCommand[7], visitingHero->name,
-                        garrisonHero->name);
+                sprintf(townText, cTownCommand[7], visitingHero->get_name(),
+                        garrisonHero->get_name());
                 command = TOWN_COMMAND_SWAP_HEROES;
             }
         } else {
@@ -2060,7 +2061,7 @@ void townManager::SetCommandAndText(message& msg)
                 command = -2;
             } else {
                 sprintf(townText, cTownCommand[12],
-                        gpGame->GetHero(currTown->garrisonHero)->name);
+                        gpGame->GetHero(currTown->garrisonHero)->get_name());
                 command = TOWN_COMMAND_SELECT_SLOT;
             }
         }
@@ -2089,7 +2090,7 @@ void townManager::SetCommandAndText(message& msg)
             currStrip = heroStrip;
             currIndex = -1;
             sprintf(townText, cTownCommand[32],
-                    gpGame->GetHero(currTown->occupyingHero)->name);
+                    gpGame->GetHero(currTown->occupyingHero)->get_name());
             command = TOWN_COMMAND_SELECT_SLOT;
         }
         break;
@@ -2452,7 +2453,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     switch (codeY) {
     case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
     case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
-        strcpy(gText, gpGame->GetHero(g_guildBestHeroIndex[codeY - HERO_P0])->name);
+        strcpy(gText, gpGame->GetHero(g_guildBestHeroIndex[codeY - HERO_P0])->get_name());
         break;
     case CREATURE_P0: case CREATURE_P1: case CREATURE_P2: case CREATURE_P3:
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
@@ -5499,7 +5500,7 @@ void TTavernWindow::SetRolloverText(int codeY)
                 if (selected == eHeroNone)
                     gText[0] = 0;
                 else
-                    sprintf(gText, cTavernInfo[TAVERN_HELP_RECRUIT], gpGame->GetHero(selected)->name,
+                    sprintf(gText, cTavernInfo[TAVERN_HELP_RECRUIT], gpGame->GetHero(selected)->get_name(),
                             gpGame->GetHero(selected)->get_class_name());
             }
         }
@@ -5511,7 +5512,7 @@ void TTavernWindow::SetRolloverText(int codeY)
         if (recruit == eHeroNone)
             gText[0] = 0;
         else
-            sprintf(gText, cTavernInfo[TAVERN_HELP_SELECT], gpGame->GetHero(recruit)->name);
+            sprintf(gText, cTavernInfo[TAVERN_HELP_SELECT], gpGame->GetHero(recruit)->get_name());
         break;
     }
 
@@ -5534,6 +5535,10 @@ void TTavernWindow::SetRolloverText(int codeY)
 
     m_rolloverText->SetText(gText);
     DrawWindow(false, TAVERN_ROLLOVER_BACK_ID, TAVERN_ROLLOVER_TEXT_ID);
+#if HOMM3_FIX_DRAWING
+    // Retail bug: the original draws the hint and does not show it.
+    ShowWidgets(TAVERN_ROLLOVER_BACK_ID, TAVERN_ROLLOVER_BACK_ID);
+#endif
 }
 
 // Hiring and closing both end the dialog. The caller uses the button
@@ -5596,7 +5601,7 @@ int TTavernWindow::WindowHandler(message& msg)
                     int numArts = current_hero->get_number_in_backpack(false)
                                   + current_hero->get_equipped_artifacts(false);
                     language::FormatText(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
-                            g_tavernRecruit->name, g_tavernRecruit->Level,
+                            g_tavernRecruit->get_name(), g_tavernRecruit->Level,
                             g_tavernRecruit->get_class_name(), numArts);
                     int end = strlen(gText);
                     if (numArts == 1 && endsInPlural(gText)) {
@@ -5670,7 +5675,8 @@ static bool DoTavern()
 
     msg.extra = reinterpret_cast<int>(gText);
     if (gpCurPlayer->IsLocalHuman()) {
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
+        sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT],
+                language::Shown(gpGame->cCurRumour, MAP_TEXT_RUMOUR));
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = TAVERN_RUMOR_TEXT_ID;
         tavern->BroadcastMessage(msg);
@@ -5723,7 +5729,7 @@ static bool DoTavern()
     if (g_tavernRecruit) {
         int total = g_tavernRecruit->get_number_in_backpack(false)
                   + g_tavernRecruit->get_equipped_artifacts(false);
-        language::FormatText(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernRecruit->name,
+        language::FormatText(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernRecruit->get_name(),
                 g_tavernRecruit->Level, g_tavernRecruit->get_class_name(), total);
         int len = strlen(gText);
         if (total == 1 && endsInPlural(gText)) {

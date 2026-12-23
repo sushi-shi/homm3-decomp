@@ -127,7 +127,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
             NormalDialog(
                 format_string(
                     (*GameText)[GENERAL_TEXT_SHIPYARD_BLOCKED_FORMAT],
-                    gpGame->GetCurrHero()->name).c_str(),
+                    gpGame->GetCurrHero()->get_name()).c_str(),
                 NORMAL_DIALOG_DEFAULT);
         }
         return;
@@ -404,10 +404,10 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         if (human_player) {
-            if (treasure->Message.length() > 0) {
+            if (!treasure->Message.empty()) {
                 OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
                 UpdBottomView(false, true, true);
-                NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO);
+                NormalDialog(treasure->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_YESNO);
             } else {
                 showArtifactGuardians(treasure->Guardians);
             }
@@ -428,8 +428,8 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                          RES_ARTIFACT, artifactId);
         }
     } else if (human_player) {
-        const char* message = treasure->Message.length() > 0
-            ? treasure->Message.c_str() : gArtifactEvent[artifactId];
+        const char* message = !treasure->Message.empty()
+            ? treasure->Message.shown(MAP_TEXT_MESSAGE, point) : gArtifactEvent[artifactId];
         NormalDialog(message, NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
                      RES_ARTIFACT, artifactId);
     }
@@ -534,7 +534,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
     std::string alternate;
     std::vector<type_dialog_resource> rewards;
     alternate = format_string((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_REWARD_FORMAT],
-                              current_hero->name);
+                              current_hero->get_name());
 
     if (BlackBox->ExperienceBonus > 0) {
         experience_gained = BlackBox->ExperienceBonus
@@ -584,11 +584,11 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         } else if (BlackBox->ManaBonus + current_hero->mana < 0) {
             amount = -current_hero->mana;
             alternate = format_string((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LOSE_MANA_FORMAT],
-                                      current_hero->name);
+                                      current_hero->get_name());
         } else {
             amount = BlackBox->ManaBonus;
             alternate = format_string((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GAIN_MANA_FORMAT],
-                                      current_hero->name);
+                                      current_hero->get_name());
         }
         if (human_player && amount)
             add_reward(msg, alternate, rewards, RES_MANA, amount);
@@ -601,12 +601,12 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
             if (BlackBox->MoraleBonus < 0) {
                 add_reward(msg, format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LOSE_MORALE_FORMAT],
-                    current_hero->name), rewards, RES_BAD_MORALE,
+                    current_hero->get_name()), rewards, RES_BAD_MORALE,
                            BlackBox->MoraleBonus);
             } else {
                 add_reward(msg, format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GAIN_MORALE_FORMAT],
-                    current_hero->name), rewards, RES_GOOD_MORALE,
+                    current_hero->get_name()), rewards, RES_GOOD_MORALE,
                            BlackBox->MoraleBonus);
             }
         }
@@ -619,12 +619,12 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
             if (BlackBox->LuckBonus < 0) {
                 add_reward(msg, format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LOSE_LUCK_FORMAT],
-                    current_hero->name), rewards, RES_BAD_LUCK,
+                    current_hero->get_name()), rewards, RES_BAD_LUCK,
                            BlackBox->LuckBonus);
             } else {
                 add_reward(msg, format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GAIN_LUCK_FORMAT],
-                    current_hero->name), rewards, RES_GOOD_LUCK,
+                    current_hero->get_name()), rewards, RES_GOOD_LUCK,
                            BlackBox->LuckBonus);
             }
         }
@@ -639,12 +639,12 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                 if (BlackBox->ResQty[i] > 0)
                     add_reward(msg, format_string(
                         (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT],
-                        current_hero->name), rewards, EGameResource(i),
+                        current_hero->get_name()), rewards, EGameResource(i),
                                BlackBox->ResQty[i]);
                 else
                     add_reward(msg, format_string(
                         (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LOSE_TREASURE_FORMAT],
-                        current_hero->name), rewards, EGameResource(i),
+                        current_hero->get_name()), rewards, EGameResource(i),
                                BlackBox->ResQty[i]
                                    - type_dialog_resource::RESOURCE_LOSS_OFFSET);
             }
@@ -660,7 +660,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
             if (human_player)
                 add_reward(msg, format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT],
-                    current_hero->name), rewards, RES_ARTIFACT,
+                    current_hero->get_name()), rewards, RES_ARTIFACT,
                            BlackBox->Artifacts[i]);
             artifact.type = BlackBox->Artifacts[i];
             current_hero->GiveArtifact(artifact);
@@ -681,11 +681,11 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                     if (rewards.size() > 0) {
                         msg = format_string(
                             (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELLS_FORMAT],
-                            current_hero->name);
+                            current_hero->get_name());
                     }
                     add_reward(msg, format_string(
                         (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELL_FORMAT],
-                        current_hero->name), rewards, RES_SPELL,
+                        current_hero->get_name()), rewards, RES_SPELL,
                                BlackBox->Spells[i]);
                 }
                 current_hero->AddSpell(BlackBox->Spells[i]);
@@ -706,11 +706,11 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
             if (quantity == 1)
                 alternate = format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_CREATURE_JOINS_FORMAT],
-                    GetArmyName(type, CREATURE_NAME_SINGULAR), current_hero->name);
+                    GetArmyName(type, CREATURE_NAME_SINGULAR), current_hero->get_name());
             else
                 alternate = format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_CREATURES_JOIN_FORMAT],
-                    GetArmyName(type), current_hero->name);
+                    GetArmyName(type), current_hero->get_name());
             add_reward(msg, alternate, rewards, RES_MONSTER,
                        packWords(type, quantity));
         }
@@ -750,8 +750,8 @@ void advManager::DoEventBlackBox(hero* current_hero, NewmapCell* cell,
     BlackBoxData* BlackBox = cell->get_black_box();
 
     if (human_player) {
-        if (strlen(BlackBox->Message.c_str()) > 0)
-            NormalDialog(BlackBox->Message.c_str(), NORMAL_DIALOG_DEFAULT);
+        if (!BlackBox->Message.empty())
+            NormalDialog(BlackBox->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_DEFAULT);
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_PROMPT],
                      NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -784,7 +784,7 @@ void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
     BlackBoxData* BlackBox = &map->BlackBoxList[cell->event_info.index];
-    const char* text = BlackBox->Message.c_str();
+    const char* text = BlackBox->Message.shown(MAP_TEXT_MESSAGE, point);
 
     if (BlackBox->HasCustomGuardians && BlackBox->Guardians.GetNumArmies()) {
         if (human_player) {
@@ -1442,7 +1442,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     std::vector<type_dialog_resource> spells_exchanged;
     type_dialog_resource spell_info;
 
-    msg = format_string((*GameText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], first_hero->name);
+    msg = format_string((*GameText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], first_hero->get_name());
     spell_info.resource = RES_SECONDARY_SKILL;
     spell_info.qualifier = (eSecSkillMagicScholar + 1) * kNumMasteries
                          + first_hero->SSLevel[eSecSkillMagicScholar] - 1;
@@ -1471,7 +1471,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
         // The English message names the teacher after the list.
         msg += (*GameText)[GENERAL_TEXT_LEARNS_FRAGMENT];
         appendScholarSpells(msg, spells_exchanged, spells_learned, learnedIconCount);
-        msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
+        msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->get_name());
     }
 
     if (spells_taught.size() > 0) {
@@ -1481,7 +1481,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
         }
         msg += (*GameText)[GENERAL_TEXT_TEACHES_FRAGMENT];
         appendScholarSpells(msg, spells_exchanged, spells_taught, taughtIconCount);
-        msg += format_string((*GameText)[GENERAL_TEXT_TO_HERO_FORMAT], second_hero->name);
+        msg += format_string((*GameText)[GENERAL_TEXT_TO_HERO_FORMAT], second_hero->get_name());
     }
 
     msg += ".";
@@ -2043,10 +2043,10 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         if (human_player) {
-            if (treasure->Message.length() > 0) {
+            if (!treasure->Message.empty()) {
                 OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
                 UpdBottomView(false, true, true);
-                NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO);
+                NormalDialog(treasure->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                     return;
             }
@@ -2073,8 +2073,8 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
     }
 
     if (human_player) {
-        if (treasure->Message.length() > 0)
-            NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_DEFAULT);
+        if (!treasure->Message.empty())
+            NormalDialog(treasure->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_DEFAULT);
         char prompt[52];
         strcpy(prompt, gResourceNames[type]);
         prompt[0] = tolower(prompt[0]);
@@ -2359,8 +2359,8 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         if (human_player) {
-            if (treasure->Message.length() > 0) {
-                NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO);
+            if (!treasure->Message.empty()) {
+                NormalDialog(treasure->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                     return;
             }
@@ -2387,8 +2387,8 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
     }
 
     if (human_player) {
-        if (treasure->Message.length() > 0) {
-            NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_DEFAULT,
+        if (!treasure->Message.empty()) {
+            NormalDialog(treasure->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_DEFAULT,
                          DIALOG_CENTER, DIALOG_CENTER, RES_SPELL, spell);
         } else {
             std::string text;
@@ -2956,8 +2956,8 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     if (cell->IsCustomized()) {
         MonsterData* customMonster =
             &map->CustomMonsterList[cell->monster_info.index];
-        if (human_player && customMonster->Message.length() > 0)
-            NormalDialog(customMonster->Message.c_str(), NORMAL_DIALOG_DEFAULT);
+        if (human_player && !customMonster->Message.empty())
+            NormalDialog(customMonster->Message.shown(MAP_TEXT_MESSAGE, point), NORMAL_DIALOG_DEFAULT);
     }
 
     heroStrength = AI_approximate_strength(current_hero);
@@ -3649,7 +3649,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         if (cell->extraInfo != -1) {
             if (gpGame->signPool[cell->extraInfo].hasText) {
-                NormalDialog(gpGame->signPool[cell->extraInfo].signText.c_str(),
+                NormalDialog(gpGame->signPool[cell->extraInfo].signText.shown(MAP_TEXT_SIGN, point),
                              NORMAL_DIALOG_DEFAULT);
             } else {
                 NormalDialog(cRandomSignText[point.x % kNumRandomSigns],
@@ -3742,7 +3742,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         if (cell->extraInfo != -1) {
             if (gpGame->signPool[cell->extraInfo].hasText) {
-                NormalDialog(gpGame->signPool[cell->extraInfo].signText.c_str(),
+                NormalDialog(gpGame->signPool[cell->extraInfo].signText.shown(MAP_TEXT_SIGN, point),
                              NORMAL_DIALOG_DEFAULT);
             } else {
                 NormalDialog(cRandomSignText[point.x % kNumRandomSigns],

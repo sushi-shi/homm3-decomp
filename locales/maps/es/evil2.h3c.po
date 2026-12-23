@@ -1,0 +1,167 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil2.h3c\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8aff9d1998f745cf"
+msgstr "Larga vida al Rey"
+
+#. wording: the English of the release's edition differs in a word
+msgctxt "campaign.description"
+msgid "fnv:b8801040cfc80d04"
+msgstr "La guerra de Erathia es lo mejor que podría suponer para Deyja. Una guerra esta escala nos proporciona no muertos sin límite para nuestros ejércitos. Hoy es momento de celebración. Mañana pensaremos en la conquista."
+
+msgctxt "scenario.1.region"
+msgid "fnv:23128c66a62847a5"
+msgstr "El Rey Gryphonheart, el hombre que nos expulsó de Erathia, ha muerto. La invasión de Nighon y Eofol nos ha dejado el regalo de la muerte. Al fin podremos formar nuestros ejércitos e invadir Erathia. Pero necesitaremos los servicios de un buen estratega. Encuentra la tumba del Rey Gryphonheart."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:fee7d9586ef26280"
+msgstr "La meta de nuestra nación fue matar al hombre que nos desterró de Erathia. Sin embargo, la invasión por Nighon y Eeofol nos ha hecho un inesperado favor.  Erathia está sembrada de muertos. Para los Nigromantes, es tiempo de cosecha. Es tiempo de guerra. La Reina Catherine es un formidable adversario. Para vencer el aparato militar que queda en Erathia, necesitamos un estratega mejor que ella. Tenemos un plan…un plan irónico. Mientras Catherine organiza los últimos progresos de su guerra con Nighon y Eeofol, tendrás que internarte en  Erathia y localizar la tumba del Rey Gryphonheart. Sé prudente. La región está ocupada por fuerzas erathianas dispersas. Cuando encuentres la tumba, resucitaremos al difunto rey y le convertiremos en nuestro peón. Con el Rey Gryphonheart al mando de nuestros ejércitos, su antiguo hogar se volverá nuestra tierra de los muertos."
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:004febf1c93ed2f3"
+msgstr "Mientras resucitaba el Rey Gryphonheart de los muertos, el antiguo Rey Vilmar se encontró con algo inesperado. El Rey Gryphonheart ha tomado posesión de los asuntos militares... y del trono. Su control sobre los muertos está más allá de nada que hayamos visto. Esto son buenos augurios para nuestra invasión. Sin embargo, nuestros nobles vigilan a su nuevo rey, buscando algún signo de debilidad."
+
+msgctxt "scenario.2.region"
+msgid "fnv:9ff261fa78aaa5ff"
+msgstr "Hemos encontrado una zona ideal al lado de la frontera de Erathia donde podremos recoger el número suficiente de criaturas para nuestros ejércitos sin llamar la atención de los militares de Erathia. Recluta un ejército, pero date prisa: necesitamos esas tropas inmediatamente."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:757c0ee35741d11a"
+msgstr "Antes de comenzar la invasión a gran escala de Erathia, debemos completar nuestras filas. La populosa Erathia nos proveerá con los reclutas que necesitemos. Invade la región y resucita a las tropas necesarias."
+
+msgctxt "scenario.3.region"
+msgid "fnv:cc3aaf73f3671fef"
+msgstr "Un Caballero de la muerte rebelde no quiere tomar parte en la gloriosa invasión a Erathia. Piensa que, al permanecer al margen de la lucha, sus tierras se libran de cualquier contraataque de Erathia. Es el momento de enseñarle un poco de obediencia."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:9493706d0d22c2d2"
+msgstr "Mot, un Caballero de la Muerte, rehusa obedecer las órdenes del Rey Gryphonheart. Se tiene que dar ejemplo para que otros no cometan tan  pérfida acción. Mot se ha aislado con sus ejércitos. Infíltrate en sus tropas, mátalo y toma el mando.  Cuando esté muerto, resucita su cadáver y úsalo en tus filas."
+
+msgctxt "scenario.4.region"
+msgid "fnv:22025db5b6e62ab5"
+msgstr "Ha llegado el momento. El Rey Gryphonheart ha decidido que es el momento de atacar. Las fuerzas de Deyja derrotarán a Erathia. Tu lugar en el campo de batalla ha sido elegido personalmente por el Rey. Recuerda que has prometido no fallar."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:351b54b5a755471d"
+msgstr "Los asuntos militares de Erathia quedaron atrás. Es hora de dar un gran golpe. El Rey Gryphonheart ha entrenado a sus generales y conocen sus tácticas. La moral decidirá esta batalla y eso no es factor determinante para los no muertos. Una vez que hayamos completado nuestras filas con sus muertos, nuestra horda crecerá y su moral vacilará. Entonces nos abalanzaremos sobre ellos. El Rey Gryphonheart pronto mandará de nuevo sobre Erathia."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:2b7fb162e175f207"
+msgstr "El corazón de un Grifo"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:6f6fe7f7c7b6252f"
+msgstr "Para ganar, deberás llevar el Espíritu de la Opresión a Stonecastle, antes de tres meses. Busca al Vidente, completa la tarea que te encomiende y podrás llevar tu recompensa al próximo escenario."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.18.23.0.name"
+msgid "fnv:073c9fdc16df5b6e"
+msgstr ""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:a379ff0d51d48229"
+msgstr "Nuestros espías nos informan de que la tumba del Rey Gryphonheart se encuentra en la ciudad de Stonecastle, cerca de la frontera norte de Erathia, en un lugar que no se vio afectado por la guerra con Nighon y Eeofol. Encuentra este lugar y captúralo, para que podamos revivir el cuerpo del Rey."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:9b6d15ff72495966"
+msgstr "Busca el Espíritu de la Opresión y tráelo a Stonecastle. Es uno de los objetos que necesitamos para revivir el cuerpo del Rey. Debes darte prisa: el cuerpo resultará inútil si el espíritu le ha abandonado."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:6cc1858d2ea6a998"
+msgstr "Temporada de cosecha"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a530c17221c301f2"
+msgstr "Para ganar, tendrás que reunir un total de 2500 esqueletos en tus ejércitos, en menos de tres meses. Para pasar por algunos guardas fronterizos necesitarás el Artefacto de una Misión del escenario anterior. Si encuentras un Artefacto tras pasar por un guarda fronterizo, podrás conservarlo hasta el s"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:4b0d038e8c044ab9"
+msgstr "Para pillar desprevenida a Erathia, deberemos atacar este mes. Nuestras fuerzas no aguantarían un ataque a gran escala, por lo que tendrás que alistar a las criaturas no muertas que hay en la frontera de Erathia, hasta conseguir el número suficiente para poder comenzar la campaña."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7c7a2047c594fdab"
+msgstr "Al igual que en la ocasión anterior, debes darte prisa para aprovechar el factor sorpresa en nuestro ataque: no podemos tardar más de tres meses. Debes conseguir un mínimo de 2500 esqueletos. Si fracasas, lo habremos perdido todo. No fracases."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:52e1715b1313dd38"
+msgstr "Recibes una carta de tus superiores. \"Tus progresos son alentadores, pero te quedan tres semanas para acabar la misión\""
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:ef29662e7309edf0"
+msgstr "Recibes una carta de tus superiores. \"Confío en que estés haciendo progresos. Recuerda, necesitamos un mínimo de 2500 esqueletos y quedan dos semanas para el ataque.\""
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fef0505cd220ee9c"
+msgstr "Recibes una carta de tus superiores. \"Atacaremos Erathia dentro de una semana. Tus 2500 esqueletos son fundamentales para nuestro éxito. Confío en que sepas que el fracaso no es una opción válida.\""
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:8be8cd013dcacda2"
+msgstr "Se acerca un consejero. \"Hemos descubierto que Sandro y su ejército están prisioneros por esta zona. Si puedes encontrarle y liberarle, nos ayudará en nuestra misión.\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:12a950832e623a0b"
+msgstr "Castigo corpóreo"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7009e1c6f51020b1"
+msgstr "Para ganar debes vencer al Caballero de la Muerte, Mot. Para pasar por algunos guardas fronterizos necesitarás el Artefacto de una Misión del escenario anterior. Si encuentras un Artefacto tras pasar por un guarda fronterizo, podrás conservarlo hasta el siguiente escenario."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+#. missing: the release has no such text
+msgctxt "scenario.3.player.1.hero.70.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:5548e2c4a226321c"
+msgstr "El remolino es la puerta a las Cavernas de los Muertos. La Gargantilla de Hechicería es la llave."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.63.66.0.hero.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:c7dde834ac83ad96"
+msgstr "Recibes una carta del cadáver Rey Gryphonheart. \"Comandante: parece que uno de mis generales, un Caballero de la Muerte que responde al nombre de Mot, no quiere seguir mis órdenes y piensa que no deberíamos invadir Erathia. Bien, no le necesitamos para nuestros planes.\""
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:b1a199e271bd1646"
+msgstr "\"Sin embargo, necesitamos sus ejércitos. No puedo permitir que la desobediencia quede impune. Encuentra a Mot y acaba con él. Luego le resucitaremos y entrará como subalterno en tu ejército. Véncele y serás mi nuevo general.\""
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:26c8964a7b064bf7"
+msgstr "Sólo con mirar la firma del Rey no muerto, los escalofríos recorren tu espalda. Rápidamente, le respondes \"Se hará\". No puedes dejar que Mot te venza."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:ab8ba68a78973ad6"
+msgstr "Del día a la noche"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "Para ganar, debes capturar todas las ciudades y castillos enemigos y derrotar a todos sus héroes. Para pasar por algunos guardas fronterizos necesitarás el Artefacto de una Misión del escenario anterior. Si lo haces, la recompensa será grande."
+
+msgctxt "scenario.4.object.56.79.0.artifact.message"
+msgid "fnv:de8a21113188298c"
+msgstr "Ante ti se encuentra el fabuloso Gladius del Titán. El Vidente predijo hace tiempo que sería tuyo. ¿Lo reclamas?"
+
+msgctxt "scenario.4.object.50.79.0.artifact.message"
+msgid "fnv:54f0b47604a47ccf"
+msgstr "Ante ti se encuentra la fabulosa Coraza del Titán. El Vidente predijo hace tiempo que sería tuya. ¿La reclamas?"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:e88c879588c6b5ad"
+msgstr "Has recibido órdenes personales del Rey Gryphonheart. Tu ataque debe partir de las tres fortalezas que hay en la frontera de Erathia. En un primer momento, la resistencia no será problemática, pero deberás asegurar la zona antes de que les lleguen refuerzos."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:75dc36cac64fa554"
+msgstr "Está claro que el Rey Gryphonheart quiere recuperar el trono de Erathia pero, esta vez, como conquistador. Desde aquí te llega el olor de las vidas que esperan pasar a tus manos. Adelante, ha llegado el momento."

@@ -1,0 +1,451 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gem.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:83dbbea6a44fb492"
+msgstr "新開始"
+
+msgctxt "campaign.description"
+msgid "fnv:6151ea4a313b587f"
+msgstr "珍姆才剛從結束繼承戰爭的安洛斯來到此處，她首先幫助綠目蓿鎮的民兵，然後再幫一位巫師的學徒對抗戴賈的降巫師。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:bf7f3c294dcea3fc"
+msgstr "妳同意率領綠目蓿鎮的民兵掃蕩邊界區域的不死生物掠奪者。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:f074553b303d054a"
+msgstr "很難相信距離阿齊巴特和他的降巫師同黨被消滅、同時也是繼承戰爭的結束之日，已經一年了。當時我每天活在夢靨之中，因為安洛斯四處都是不死生物。我希望我以前的老師亞曼達一切都安好，我想要前往安塔葛律齊這塊新的大陸，逃避戰爭的創傷。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:628a10f2235a5748"
+msgstr "你答應幫助一位名叫山德羅的巫師學徒，他的老師艾斯利克需要殯葬者的護身符來從來抗降巫術的研究。艾斯利克是個老學究，而山德羅則還太嫩，兩者都無法親自找尋這個護身符。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d66eb6629e55e41e"
+msgstr "我遇到了一位名叫山德羅的巫師，他正在從事對抗降巫術的研究。他正在製造一種魔法護身符，這東西能夠毀滅不死生物，他答應給我一大筆金錢，請我幫他尋找製造神器所需的組件。他好像認為我是最合適的傭兵。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:b97e8ffbbd9ebcf9"
+msgstr "山德羅的探子泰瑞克想要盜取吸血鬼的大衣，很不幸在他跨越邊界之時，一群土匪逮到了他。你得交付贖金，才能贖回泰瑞克和那件大衣。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:afd23cce652465c4"
+msgstr "當我把殯葬者的護身符交給山德羅時，他告訴我他還雇用了一位名叫泰瑞克的野蠻人找尋另外一件神器─吸血鬼的大衣。不過泰瑞克已經很久都沒有消息了，山德羅擔心他可能已經遭到不測。我的看法是，一群土匪劫走了泰瑞克，並且把他關在戴賈邊界的地牢中等待有人出贖金將他贖回。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:7cc6db64e17c8785"
+msgstr "珍姆要幫山德羅的老師找的最後一件東西的位置非常靠近戴賈的邊界，甚至已經在戴賈境內。戴賈的邊境領主看到珍姆出現時是不可能會高興的。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:ee25e2fcd8c2c84a"
+msgstr "我開始出發尋找山德羅所要的最後一件神器─死者之鞋。與其它神器不同的是，這雙鞋子可能是位於戴賈境內，而邊界經常有糾紛發生。有件事是可以確定的：該區域內有好幾個戴賈領主，他們是不會喜歡看到我出現在那裡的。這會是一個很艱苦的任務，不過也是很值得的，重要的事物永遠不會是免費的。"
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:53ed3360ee2b0f07"
+msgstr "山德羅耍了我！不過他是為了甚麼呢？為甚麼他帶了死者之鞋就跑了，沒有支付我酬勞呢？他把錢留著自己花用嗎？他把其它神器都給了艾斯利克嗎？他當然絕對不可能是戴賈的間諜─我為了拿到這些神器所摧毀的不死生物大軍遠比那些神器本身來得重要。這些都不合理！我得寫封信給布拉卡達的艾斯利克，並且馬上告訴法葉特領主這件事。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:85886a8c0560f77d"
+msgstr "掃蕩邊界"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:5ed382b75eef089a"
+msgstr "擊敗你所有的敵人，便可贏得本場景的勝利。不過如果珍姆在作戰中被擊敗，就算失敗。珍姆最多可以升到第 10 級，但是可以將她的經驗點數、技能、以及法術帶到下一個場景。"
+
+msgctxt "scenario.1.hero.27.biography"
+msgid "fnv:6500f914ba6a4c93"
+msgstr "珍姆是安洛斯有史以來最偉大的女魔法師之一，在繼承戰爭時期為羅蘭艾倫費斯特服務。在羅蘭鞏固了安洛斯的王位之後，珍姆就離開那裡，來到安塔葛律齊。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:d19bf9c53280d764"
+msgstr ""
+"八個月之前我的老師亞曼達告訴我，安塔葛律齊大陸上有人發明了一種東西，可以幫助我消除我的夢靨。這種東西叫做急救帳蓬，可以治療各種的傷害。我從安洛斯遠渡重洋來到安塔葛律齊，終於在綠目蓿鎮找到了，我在這裡購買了這個神奇的東西。\n"
+"\n"
+"我很快就瞭解到急救帳蓬在此地也很搶手，因為綠目蓿鎮位於伊拉西亞、艾弗利、以及戴賈之間的競爭之地當中。目前這塊地方是屬於伊拉西亞的領土，但是戴賈的降巫師們已經越過邊界了。由於伊拉西亞軍隊對於此一威脅反應太慢，綠目蓿的鎮長迪里諾已經自己召募民兵了，但是他們還缺少一位作戰經驗豐富的指揮官。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:41bc91e388df022d"
+msgstr "當迪里諾知道我是安洛斯繼承戰爭時期的一位統帥時，他馬上請我到綠目蓿鎮的大會堂去商討他目前所面臨的威脅。我很同情迪里諾的處境，也答應領導他的民兵消滅來犯的降巫師。我並不喜歡再度被捲進戰爭中，但是我不能讓這些降巫師像摧殘安洛斯大陸那樣的毀滅伊拉西亞。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:269a2ccc19ca7003"
+msgstr "我們正在紮營時，我麾下的一隻人頭馬走了過來。「我的女主人珍姆閣下，」他問道：「為甚麼妳的頭髮會在作戰前和作戰時轉成黑色？」這個問題嚇了我一跳，我瞪著他看了好一會兒。「我不是故意問的....」我開始狂笑。「不不不，沒有關係，我想你也不是故意的。在我的故鄉，大多數的魔法師都是黑髮的。」我看出他眼中的困惑，於是解釋道，「這是為了混淆我們的敵人，這樣子可以讓敵人無法確定我們的位置。當然了，安塔葛律齊並沒有多少我認識的魔法師。」我看了他的眼神忍不住大笑，我的回答讓他愈來愈迷糊了，不過也再也沒有人問過我有關我的頭髮的事了。"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:88659afad8ee3a8b"
+msgstr "我聽從迪里諾的建議，把軍隊駐紮在綠目蓿鎮北方兩座空的壁壘城堡中。這些城堡對我來說是很奇特的新舊組合，住在城堡中的某些生物很像我以前的老朋友：矮人、精靈、以及獨角獸。我以前也曾經統領過人頭馬，不過他們是弓箭手，不是矛兵。不過我覺得最奇怪的是飛馬騎士、樹人、以及巨龍也把這些城堡稱為是他們的家。"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:c987a41a3f218b17"
+msgstr "我的精靈斥候剛才報告說北方有兩個降巫師的城堡，那群掠奪者就在那裡，只要他們一直在那邊，就會不斷越過邊界來騷擾。把那座城鎮打下來，就能防止他們繼續來劫掠。"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:912c04bbb99baa14"
+msgstr ""
+"我昨天騎馬經過一個小村莊，我突然有一個很可怕的似曾相識的感覺。一位降巫師已經對這個小村莊完成「收割」行動，也就是說，他們已經把整個村落的人都殺光了，然後把死屍復活成骷髏兵或是僵屍。他們唯一無法取用的死屍就是小孩子的屍體，因為太小了。\n"
+"當然了，人類並不是唯一被屠殺的，因為飼主都死光了，所有的家禽家畜也遲早會餓死或是渴死。"
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:444baf078c4b80fa"
+msgstr ""
+"我正和一小群巡邏兵在入夜前的一刻在森林中行走，蝙蝠在夜晚中呼嘯而過追逐昆蟲。突然間他們因為某種原因而飛近，包圍我們，然後現身為為吸血鬼王。\n"
+"\n"
+"妖精們開始尖叫，精靈也發出大喊，骷髏手從地下冒起把我的座騎絆倒。我半跪著，從天空呼叫閃電，轟擊著那群攻擊我的矮人的幽魂。獨角獸開始衝鋒，用他們的尖角頂刺著吸血鬼王。就在不遠處，一隻骷髏兵殺了我的一位德魯依教徒。\n"
+"\n"
+"天空被閃光照亮，因為我的鳳凰含著火球從天空中飛下來猛撲，攻擊那些還存活著的吸血鬼王和骷髏。那位降巫師丟出了最後一道法術，然後開始逃逸。"
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:492d9f514f95937c"
+msgstr ""
+"我從吊床上滾下來，身體因為極度的痛苦和憤怒而顫抖著，這一次那位降巫師一定要為死者付出代價。我從我的帳蓬中衝出，我舉起我的手把燈打開，不讓那位降巫師逃走，結果令我困惑的是，我只看到一個營帳。\n"
+"\n"
+"「女主人閣下？」一位步哨兵關心地問道。\n"
+"\n"
+"「我做了一個夢，」我說道。「只是一個....一個夢，一個惡夢。我很好，很好。」"
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:75c8c0d0cf5e664a"
+msgstr "昨晚我遇到了克蘭西，他是一位率領獨角獸的遊俠英雄，他的領主是一位名叫法葉特的艾弗利邊境領主。我們很快地結為好友，當他告訴我有關艾弗利和它境內的德魯依教徒與遊俠的事時，我也告訴他安洛斯和它境內的魔法師的事。克蘭西很明顯地是在打探競爭之地境內的戴賈入侵者的事，雖然他並沒有向我明講他的目的。我告訴他說我正在幫助綠目蓿鎮的民兵對抗那些不死生物劫掠者，我想我有點太過強調我對不死生物的憎恨了。"
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:e889ff8cfa0d6ff1"
+msgstr "我昨晚夢到了亞曼達，她問我對安塔葛律齊的感覺如何。我對她說伊拉西亞的許多地方都已經太擁擠了，而且也太文明了。我看到這些景象，就覺得我比較喜歡競爭之地的鄉間生活，不過我不喜歡伊拉西亞的領主們漠視這裡的人的態度。我也告訴亞曼達遊俠克蘭西所說的有關艾弗利的事，那裡似乎也適宜人居，非常開放也非常野性，我喜歡這種生活。我也開始很喜歡壁壘城鎮的生物了，他們是組成艾弗利的城鎮和部隊的主要成員。"
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:27b8bde6a85ccaa6"
+msgstr ""
+"我把小孩子的屍體埋葬好，把還活著的動物放走。最可怕的事就是，這些已經死掉的小孩子還是最幸運的，他們的靈魂已經被超渡轉世了。而那些成人的苦難靈魂則必須被禁錮在他們那已被復活的軀殼裡，除非身體被摧毀，否則永遠無法轉世。\n"
+"\n"
+"保護這些人民的領主去哪裡了？這塊土地應該是屬於伊拉西亞的，但是我沒有看到任何有組織的軍隊在對抗這些降巫師。他們難道不知道所有的降巫師在世界上仍有一個活人時就永遠不會停止「收割」嗎？"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:634e3c11c962bd24"
+msgstr "追尋護身符"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:28b62113d36dac32"
+msgstr "拿到殯葬者的護身符，便可贏得本場景的勝利。不過如果珍姆或克蘭西在作戰中被擊敗，就算失敗。你的英雄最多可以升到 15 級，但是珍姆和克蘭西可以將他們的經驗點數、技能、以及法術帶到下一個場景。"
+
+msgctxt "scenario.2.hero.27.biography"
+msgid "fnv:de5d83b085086685"
+msgstr "在經過戴賈的戰役後，珍姆答應幫助一位巫師拿到殯葬者的護身符，以進行抗降巫術的研究。"
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.19.59.0.name"
+msgid "fnv:cbd0f96f7f5348f9"
+msgstr ""
+
+msgctxt "scenario.2.object.32.5.0.event.message"
+msgid "fnv:045b2ec42b283e72"
+msgstr "突然間你聞到一股中人欲嘔的死亡氣息。「有埋伏！」你的一位士兵指著天空大聲尖叫道。"
+
+msgctxt "scenario.2.object.39.8.0.artifact.message"
+msgid "fnv:29f3aa5a005bc054"
+msgstr "在鬼龍所看守的一大片珠寶和黃金之中，你找到了殯葬者的護身符。"
+
+msgctxt "scenario.2.object.38.8.0.monster.message"
+msgid "fnv:4ab92ce8fb23b1ae"
+msgstr "雖然這裡的景色優美，但是一股中人欲嘔的死亡氣息四處瀰漫，你看到前方有一群鬼龍。"
+
+msgctxt "scenario.2.object.54.64.0.resource.message"
+msgid "fnv:d4e13a7ebf260e52"
+msgstr "當你想撿起金磚時，你發現地面上露出的只是一小角，這個金磚實在太巨大了！"
+
+msgctxt "scenario.2.object.42.20.0.resource.message"
+msgid "fnv:d4e13a7ebf260e52"
+msgstr "當你想撿起金磚時，你發現地面上露出的只是一小角，這個金磚實在太巨大了！"
+
+msgctxt "scenario.2.object.17.60.0.hero.biography"
+msgid "fnv:62a64f978b295ce7"
+msgstr "當克蘭西辭去法葉特領主麾下的將軍一職後，他決定加入珍姆的行列。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:191cfb716deb7aee"
+msgstr "我告訴克蘭西我同意幫助一位巫師的學徒山德羅，幫他把殯葬者的護身符拿給他的老師艾斯利克。當我提到這個護身符是用來做為抗降巫術的研究時，克蘭西摸著他的鬍鬚，他說要幫我完成這項任務，我嚇了一跳。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:994d4f0161a18d6d"
+msgstr "根據山德羅所說，殯葬者的護身符是在克里夫其城的北東北方，由一群鬼龍看守。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:bb1da7854cb4734c"
+msgstr "我在壁壘城鎮中感到有家的感覺，我甚至已經開始習慣那些巨龍了！不過老實說，反而是那些樹人讓我感到不太自在。我並不是針對他們個人，他們十分友善。是以前一些難忘的記憶，我從小就沒見過會動的樹。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:1133edcfa7194008"
+msgstr "我的精靈斥候報告說，東北方有一位降巫師，看起來他是位於護身符所在的位置附近。斥候也報告說，那位降巫師一直恐嚇和殺戮當地人。我一定要把那位降巫師，讓那些他所禁錮的不死怨靈永遠安息。"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:57ac45f821843e59"
+msgstr "我的一位精靈斥候和一位當地人談話時，那位當地人說他看到了一群鬼龍數個月前從地底通道中走出，也許守衛著護身符的那群鬼龍可以在地底下找到！"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:cf0ed20e173ff2c1"
+msgstr ""
+"昨晚當我們正在紮營時，一位年老的德魯依教徒出現。他說他從迪里諾鎮長和克蘭西那裡聽說了我的事蹟，很見跟我見一面。我一見到他就非常喜歡他，我們聊了一整夜。他對於魔法師和德魯依教徒的不同很感興趣，而且他對我的老師非常好奇。\n"
+"\n"
+"當我發現他的溫柔個性和雙眼和我的老師亞曼達一樣時，我開始告訴他有關我的老師的事。他嚇了一跳，不過我並不方便告訴他太多有關亞曼達的事。最近這陣子你必須非常提防陌生人，雖然我們第二天早上還是聊得很愉快。"
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:c15e36a337d0f6d8"
+msgstr "今天早上，一陣慘烈的尖叫帶領我們到一個很小的村莊。一小群骷髏和僵屍正在攻擊村民，不過他們完全不是我的軍隊的對手。我親自把最後一隻骷髏擺平，我把那隻骷髏擊倒，然後用我的座騎的巨蹄一直踐踏牠，直到牠變成一堆骨屑時為止。當那隻骷髏身體上所禁錮的靈魂被超渡時，我發誓我聽到了它所發出的一陣解脫的聲音。我的部隊後來都用很奇怪的眼神看著我。"
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:b5acca9545e56059"
+msgstr "人們對黃金的感情真是奇怪。如果你不讓他們把錢給你，他們就會不知道該怎麼做，然後就會很生氣。所以我想到一個辦法，人家能付支付多少酬勞，我就拿多少酬勞─如果他們可以支付的話；這樣子事情會比較容易解決。我可以說如果我沒有拿山德羅的酬勞的話，他就根本不知道如何跟我打交道，他很有自信地認為他可以用錢買到我的忠誠。但是最有趣的事就是，我甚至可以免費幫助他進行抗降巫術的研究計劃。"
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:e95f71c6321ac4aa"
+msgstr "我今天收到山德羅寄來的一封很有趣的信，很顯然他已經說服他的老師，我可以幫助他們一起完成所有的任務。看樣子艾斯利克所做的不只是研究，他認為他已經找到能製造出抗降巫術的神器的方法，不過要完成此神器他需要三樣神器：殯葬者的護身符、吸血鬼的大衣、以及一雙死者之鞋。山德羅會在我找到護身符時給我更多的黃金，讓我繼續去找其它兩件神器。"
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:a3ee77fbd4b961d2"
+msgstr "我回信給山德羅說，艾斯利克的任務很不錯，我會在找到殯葬者的護身符後繼續尋找其它兩件神器。把信送出去後，我決定在完成任務後拜訪艾斯利克一下，順便請求他讓我對他的研究計劃贊助一些黃金。我欽佩他的偉大情操。"
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:f8ada9b38516b7e4"
+msgstr "我送出訊息告訴克蘭西有關艾斯利克的計劃，以及我答應幫助山德羅找尋吸血鬼的大衣與死者之鞋。"
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:a6e895c28347c52f"
+msgstr "克蘭西送回給我一個訊息，他說他也很想幫助艾斯利克，不過他得先知會他現在的雇主，法葉特領主。克蘭西認為法葉特領主應該會讓他幫助艾斯利克，只要我們不要觸怒伊拉西亞人就好。"
+
+msgctxt "scenario.2.event.13.message"
+msgid "fnv:b0cf08c1fb4cb7d7"
+msgstr "我回答說我很高興能夠再得到他的幫助，而且強調這是我私人的任務，不是他的責任。他告訴我說他很清楚這一點，然後讚美我在綠目蓿民兵戰役中的表現，讓我大笑。馬屁精！當然了，妳能期待從一個舌璨蓮花的人口中得到甚麼呢？"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:6f5b0b274e38b07a"
+msgstr "尋找大衣"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:49203927b35893bb"
+msgstr "把吸血鬼的大衣拿到理霍鎮，便可贏得本場景的勝利。不過如果珍姆或是克蘭西在作戰中被擊敗，或是你失去大衣，便算失敗。你的英雄最多可以升到第 20 級，但是珍姆和克蘭西可以將他們的經驗點數、技能、以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.11.11.0.name"
+msgid "fnv:c1b1c06bbd56af42"
+msgstr ""
+
+msgctxt "scenario.3.object.54.44.1.guard.proposal"
+msgid "fnv:b1813df694ac69e0"
+msgstr "一群土匪控制著這座塔，他們說：「如果你想要泰瑞克和他的裝備，你得付40,000黃金做為贖金。」"
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.54.44.1.guard.progress"
+msgid "fnv:468522c698248542"
+msgstr ""
+
+msgctxt "scenario.3.object.54.44.1.guard.completion"
+msgid "fnv:1223b0509521a9bb"
+msgstr "泰瑞克在北邊的監獄裡，他的贖金是40,000黃金，你要付贖金嗎？"
+
+msgctxt "scenario.3.object.3.17.1.artifact.message"
+msgid "fnv:0c206646c0665bf8"
+msgstr "一群蛇髮女妖在神器附近棲息，你要攻擊嗎？"
+
+msgctxt "scenario.3.object.9.29.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "一群人面鳥在神器附近棲息，你要攻擊他們嗎？"
+
+msgctxt "scenario.3.object.18.16.1.artifact.message"
+msgid "fnv:7ac2af0ec1ecdd10"
+msgstr "一大片的石雕像是個警示，表示附近有蛇髮女妖在守衛著這個神器，你要攻擊他們嗎？"
+
+msgctxt "scenario.3.object.22.7.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "許多牛頭人和人面獅守衛著這個神器，你想要用武力從他們手上奪取神器嗎？"
+
+msgctxt "scenario.3.object.25.17.1.artifact.message"
+msgid "fnv:31691ecd98f53e7d"
+msgstr "許多眼魔正在守衛著這個神器，你要攻擊嗎？"
+
+msgctxt "scenario.3.object.23.54.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "一群人面鳥在神器附近棲息，你要攻擊他們嗎？"
+
+msgctxt "scenario.3.object.29.63.1.artifact.message"
+msgid "fnv:480664ce1af18cd5"
+msgstr "一群蛇髮女妖在神器附近棲息，你要攻擊嗎？"
+
+msgctxt "scenario.3.object.22.61.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "許多牛頭人和人面獅守衛著這個神器，你想要用武力從他們手上奪取神器嗎？"
+
+msgctxt "scenario.3.object.65.31.1.artifact.message"
+msgid "fnv:0c206646c0665bf8"
+msgstr "一群蛇髮女妖在神器附近棲息，你要攻擊嗎？"
+
+msgctxt "scenario.3.object.65.23.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "一群人面鳥在神器附近棲息，你要攻擊他們嗎？"
+
+msgctxt "scenario.3.object.66.28.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "許多牛頭人和人面獅守衛著這個神器，你想要用武力從他們手上奪取神器嗎？"
+
+msgctxt "scenario.3.object.49.52.1.artifact.message"
+msgid "fnv:f2614e1a3a1d0f2c"
+msgstr "許多沉睡中的巨龍圍繞著這些遺跡，你想要挑戰牠們以奪取這些神器嗎？"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:72c3013d4b124fe4"
+msgstr ""
+"一位名叫泰瑞克的野蠻人已經幫山德羅找到吸血鬼的大衣了，很不幸的是，競爭之地的盜匪趁泰瑞克要回到戴賈之時把他抓了起來。泰瑞克說服了那些土匪，說他的朋友會付贖金贖回泰瑞克和他身上的東西。\n"
+"\n"
+"我用水晶球占卜的結果是，泰瑞克被關在戴賈邊界附近的地牢裡。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:4b6d2cca2b0db672"
+msgstr "一隊斥候在我們一開始時的基地的東北方找到了一座中立的壁壘。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:2bc61ceff7e68171"
+msgstr "很顯然我讓戴賈的那些邊境領主印象深刻，我的精靈斥候報告說，最接近的那位邊境領主已經集結了大軍，準備挑戰我們。他們懷疑當我們進入競爭之地的這個區域時，已經被吸血鬼斥候發現了行蹤。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:246865949e3919f7"
+msgstr "我今天也得到了一些好消息，克蘭西得到他的領主的同意，可以幫助我尋找另外兩件神器。法葉特領主說只要我們答應不侵略艾弗利，他就完全沒有意見。我相信他最後那句話是故意在開玩笑的。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:96d2b495ec5950fe"
+msgstr ""
+"今天我們騎馬經過在一個月前被另一個降巫師「收割」過的小村莊，我把僅存的小孩子的遺骸都埋葬起來。沒有任何成人的屍體，我知道他們一定又被復活成骷髏了。\n"
+"\n"
+"當我看到這種景象時，就會覺得自己又老、又疲倦，而且非常不安。如果伊拉西亞人無法保護自己的人民免受恐懼的威脅，我不認為他們能夠繼續保有競爭之地。"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:9cd2b454818d571f"
+msgstr "我今天正在想....一些事情，有時候我會故意不去想一些事情，但是真是太難過了，而且我覺得自己又開始定居下來了。痛恨那些令人憎恨的事物或是不原諒那些不可饒恕的事物，並不是件不對的事。我覺得不對的是讓那些怨恨和無法饒恕的感情把一個人變成他所痛恨和永不饒恕的人。我不會再犯下這種錯誤，我不會跟他們一樣的。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:45a79c2b75204dac"
+msgstr ""
+"我昨晚又夢到了亞曼達，我想這個夢是真的，她正在用魔法與我聯繫。\n"
+"\n"
+"她問我過得好不好，我告訴她我已經幫山德羅找到護身符了，並且答應幫他的老師艾斯利克繼續找到吸血鬼的大衣和一雙死者之鞋。我因為盛怒而全身顫抖，我也告訴她有關「收割」的事，還有我如何幫助此區域的村民的事。她用她那雙聰慧、溫柔的雙眼看著我，並且要我多加小心，一定要非常小心，她看起來非常擔心。"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:b0b12aaaf27da7c5"
+msgstr "克蘭西的領主法葉特今天到了！真是令人驚喜呀！他宣稱他是來「打獵」的，然後對我眨了眨眼。這是我第一次有機會和他說話，我很喜歡他。我們聊有關森林、動物、以及風土民情的事，在他離開前，他說他希望我能以英雄的身份加入艾弗利大軍，為他或是其他的艾弗利領主服務。他叫我近幾天之內送個訊息給他，告訴他我的想法。"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:373a5e18d72c0977"
+msgstr "我本來想要在法葉特領主來訪過之後馬上寫信給他，不過我逼迫我自己多拖延一些時間。最後我還是寫信給他，跟他說我很樂意加入他的軍隊，不過我得先把艾斯利克所要的神器通通找到。我想他會瞭解的，我得先把手上的事情完成。"
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:5fb5f479f6c865e0"
+msgstr "我今天收到一封法葉特領主寄來的信，我迫不及待馬上打開來看。上面說當我完成了山德羅的任務之後，他便正式邀請我成為他麾下的一位統帥。他還寫了一些奉承的話，讓我不由得大笑。這位精靈領主也是個很有特色的人，為他工作一定也很快樂。"
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:0d162609a11bca17"
+msgstr "我必須專心執行我的任務，我發現我自己無法獨立對抗世界上的所有邪惡，真是令人感到痛苦。我所能做的就是幫助他們人自助，我送給迪里諾鎮長一些黃金，幫助他在綠目蓿鎮附近重建，那些民兵也可以保護他們。我也把我剩下來的所有黃金用來幫助他資助民兵，這些民兵都是自願的，但是他們仍然需要武器、裝備、以及補給品。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:37dad64a6d8b71dd"
+msgstr "追尋死者之鞋"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:22e26846c91cf492"
+msgstr "把死者之鞋拿到珍姆一開始的城鎮，便可贏得本戰役的勝利。不過如果珍姆或是克蘭西在作戰中被擊敗，或是你失去死者之鞋，便算失敗。你的英雄最多可以升到第 25 級，但是珍姆可以將她的經驗點數、技能、以及法術帶到下一個戰役。"
+
+msgctxt "scenario.4.object.75.3.0.seer.proposal"
+msgid "fnv:63fcf20612404aa3"
+msgstr "我是一個預言者，我預見你會需要聖者草鞋。只要你帶來 25 隻鬼龍，我就把草鞋給你。當她看到你咬緊牙根時開始狂笑。「你會成功的。」"
+
+msgctxt "scenario.4.object.75.3.0.seer.progress"
+msgid "fnv:9899fc410cffaf17"
+msgstr "沒有 25 隻鬼龍？很好，草鞋不給你。"
+
+msgctxt "scenario.4.object.75.3.0.seer.completion"
+msgid "fnv:a79b4132b1106575"
+msgstr "終於來了，25 隻鬼龍！你花的時間也還真久，來吧，草鞋給你，鞋子上那股神聖的光輝真讓我感到不舒服。"
+
+msgctxt "scenario.4.object.3.104.0.guard.proposal"
+msgid "fnv:10bf7b8251445f9a"
+msgstr "一位法力高強的巫師控制著這座塔，他說除非你幫他找到聖者草鞋，否則他不會讓你過去。"
+
+msgctxt "scenario.4.object.3.104.0.guard.progress"
+msgid "fnv:f25e0066e26bbf91"
+msgstr "巫師的意志是非常堅定的，如果你想要通過，就把聖者草鞋拿來給我。"
+
+msgctxt "scenario.4.object.3.104.0.guard.completion"
+msgid "fnv:3ee4fdc2fe2060f2"
+msgstr "這位巫師同意用聖者草鞋做為代價讓你通過，你現在要通過嗎？"
+
+msgctxt "scenario.4.object.2.103.0.artifact.message"
+msgid "fnv:15078a55f190f787"
+msgstr "死者之鞋就在山區小沼地的中央，你感到汗毛直豎，一陣寒氣夾帶著一股中人欲嘔的氣味，你要把鞋子給撿起來嗎？"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:8ab9043e203ed6f2"
+msgstr ""
+"要拿到死者之鞋並不是件容易的事，我的精靈斥候通知我，這個區域內至少有兩個戴賈邊界領主。他們看到我如此接近戴賈，一定會做出非常激烈的反應。\n"
+"\n"
+"我得避免受到那些邊界領主的干擾，繼續向死者之鞋前進。\n"
+"\n"
+"當然了，如果能同時擊敗戴賈軍隊又拿到死者之鞋，自己是最好的了。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:cd69a60ccd7e27fe"
+msgstr "我試著用水晶球占卜出死者之鞋的位置，不過卻一無所獲。我的水晶球占卜技能主要是針對活的東西，不過根據山德羅所說，這雙鞋子是在南邊的一位巫師手中。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:a7dfb4d43fc21c9b"
+msgstr ""
+"我今天早上突然有個訪客：一位以前曾和我談過話的老德魯依教徒來了，在早餐時他叫我考慮看看要不要成為一位德魯依教徒。\n"
+"\n"
+"我愣了好一陣子，不過接下來我搖頭，然後告訴他我是一位魔法師。老德魯依靜靜地咬了另一口麵包，然後告訴我，據他所知，身為一位魔法師並不是成為德魯依教徒的障礙。他在用完早餐後離開了，不過在離開前他給了我一本書，並且說這本書可以讓我瞭解成為一位德魯依教徒的意義。"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:44d6e56cfa7726bd"
+msgstr "我昨晚夢到了亞曼達，我很高興看到她。我告訴她所有有關老德魯依教徒的事，他那令人訝異的請求，以及我看完那本書之後的感想。亞曼達問我有關那位德魯依教徒的請求的感想。「我感到很榮耀，」我停了一下子後說。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:a536b09a3515b648"
+msgstr "我已經做了61年的女魔法師了，隨著經驗的累積，你會學會如何保護你自己和你的軍隊免受魔法的侵襲。每天當太陽升起時，我就會花一點時間用水晶球占卜，看看我的軍隊是否中了不良的魔法。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:def4a985ce7d6bb3"
+msgstr "今天早上我發現我的軍隊有一半的人受到一種法術的影響，那看起來像是一種降巫術的變體，我五年前曾看過類似的法術，叫做「黑爪」。這種法術會讓受害者的身體從內而外的腐爛，還好我及時在我們拔營前發現這道法術。"
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:6e7dd610d0853e45"
+msgstr "我並不像以前那樣值得信賴，在拿到了老德魯依教徒給我的書之後，我大略翻了一下，找看看有沒有任何的咒文或是法術，結果我只看到一些輕微控制天氣的咒文。也許我今天晚上應該詳細翻一下這本書。"
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:5138590d28256a68"
+msgstr "我昨晚把那本德魯依之書讀完了，我仔細地讀，思考它所提到的事，以及它所沒有提到的事。雖然書中的表達方式不同，不過其中的哲學和魔法師的部份其實是一樣的。"
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:71152fec2b1aa871"
+msgstr "「珍姆，」亞曼達回答說，「如果這兩種哲學如你所說是一樣的，那麼加入他們也許正是個好主意。。」我告訴她說我不行，我會覺得對她、還有我的師姐師妹很不忠誠。艾曼達搖搖頭，並且要我去找出在我下決定前他們需要哪一種的誓言。"
+
+msgctxt "scenario.4.event.10.message"
+msgid "fnv:bc4de433b2341b2d"
+msgstr "我仔細想了想老德魯依教徒的請求以及亞曼達的話，我想我會找出需要何種的誓言。倘若兩個誓言之間沒有任何衝突，那麼我會加入德魯依教派，這樣子我就可以在安塔葛律齊找到新家。我今天會送個訊息給老德魯依教徒，請他過來談一談，然後我可以向他詢問成為德魯依教徒需要發甚麼誓言。"
+
+msgctxt "scenario.4.event.11.message"
+msgid "fnv:ee8e1427d66057e6"
+msgstr "我今天早上和老德魯依教徒碰面，一起吃了頓早餐。我對他很坦誠，我告訴他我正在考慮他的請求，加入德魯依教派，但我很擔心我加入教派時所要發的誓。"
+
+msgctxt "scenario.4.event.12.message"
+msgid "fnv:1d276cd574e6113c"
+msgstr "他說每位德魯依教徒都是自己寫下自己的誓言，在午餐之前我們就討論出一套讓我覺得很高興的誓言。我瞭解亞曼達的話的意思，我很安心地讓老德魯依教徒把我的誓言送到德魯依教派的最高教會去。"
+
+msgctxt "scenario.4.event.13.message"
+msgid "fnv:e744b58c3cda6f3c"
+msgstr "亞曼達昨晚出現在我的夢中，我們互相打招呼後，我告訴她我和老德魯依教徒碰過面，還有我把我舊的誓言融入我這裡的新生活。我的一部份將永遠是魔法師，但是我會轉職成德魯依教徒，最後希望能在安塔葛律齊找到全新的生活。我請求亞曼達幫我向其他的女魔法師祈求，希望他們能讓我成為一位德魯依教徒。"
+
+msgctxt "scenario.4.event.14.message"
+msgid "fnv:f3aeb66743468b46"
+msgstr "亞曼達昨晚出現，她告訴我，師姐和師妹們已經同意我加入德魯依教派了。她抱了抱我，並且告訴我說她認為這是一個「全新的開始」，她希望我能在安塔葛律齊找到新的生活。"
+
+msgctxt "scenario.4.event.15.message"
+msgid "fnv:b73ec8b7cf292beb"
+msgstr "我把修改過的誓言寄給老德魯依教徒，我告訴他修改過的版本跟以前那份略有不同。我也告訴他我想要以魔法師的身份完成找尋死者之鞋的任務。在此之後，如果德魯依教派的最高教會同意了我的誓言，那我就會在下一次的滿月時宣誓加入德魯依教派。我覺得我心上的那塊大石頭已經掉了下來，我馬上就會成為一位艾弗利英雄和德魯依教徒了。不過我得先幫山德羅找到死者之鞋。"

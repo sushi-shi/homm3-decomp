@@ -183,6 +183,10 @@ class Fonts(unittest.TestCase):
         # A word is not split.
         self.assertFalse(self.holds(b'abcdefghi', (40, 30)))
 
+    def test_the_sources_give_each_kind_of_name_its_field(self):
+        found = {(font, wide, high) for _, wide, high, _, font in validate_pack.name_fields()}
+        self.assertEqual(found, {('smalfont.fnt', 150, 17), ('smalfont.fnt', 90, 18)})
+
 
 class Pictures(unittest.TestCase):
     def test_a_written_sprite_reads_back(self):

@@ -418,6 +418,30 @@ bool GameSelectionHeadersStruct::write(TAbstractFile* outfile)
     return !m_saved.save(outfile);
 }
 
+TMapOfText GameSelectionHeadersStruct::get_map() const
+{
+    TMapOfText map = language::MapOfFile(m_setup.m_path, m_setup.cFilename);
+    return map.file.empty() ? m_saved.get_map() : map;
+}
+
+// Whether kept is what the list keeps of original.
+static bool keeps(const char* kept, const MapText& original)
+{
+    return *kept && strncmp(kept, original.original().c_str(), strlen(kept)) == 0;
+}
+
+const char* GameSelectionHeadersStruct::get_title() const
+{
+    return keeps(m_title, m_header.Name) ? m_header.Name.shown(MAP_TEXT_NAME, get_map())
+                                         : m_title;
+}
+
+const char* GameSelectionHeadersStruct::get_description() const
+{
+    return keeps(m_description, m_header.Description)
+        ? m_header.Description.shown(MAP_TEXT_DESCRIPTION, get_map()) : m_description;
+}
+
 // This animated dialog polls for a message from one player.
 class CHostWaitDlg : public CAnimatedDlg {
 public:
@@ -981,8 +1005,10 @@ public:
     bool operator()(const GameSelectionHeadersStruct& a,
                     const GameSelectionHeadersStruct& b)
     {
-        const char* sa = a.m_title;
-        const char* sb = b.m_title;
+        // The players of a network game name a scenario by its place in the list,
+        // which must not depend on their languages.
+        const char* sa = gbRemoteOn ? a.m_title : a.get_title();
+        const char* sb = gbRemoteOn ? b.m_title : b.get_title();
         char nameA[256] = " ";
         char nameB[256] = " ";
 
@@ -1939,6 +1965,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             "smalfont.fnt", 0, 1, false, KEYCODE_TAB, widget::BUTTON, font::WHITE);
         Widgets.push_back(chatToggle);
     }
+
+    // Hidden while the scenario names its language or has plain letters only.
+    m_codePageButton = new textButton(
+        622, 105, 128, 20, SSW_CODE_PAGE, "gspbut2.def", "",
+        "smalfont.fnt", 0, 1, false, 0, widget::BUTTON, font::WHITE);
+    Widgets.push_back(m_codePageButton);
 
     Widgets.push_back(new iconWidget(
         714, 28, MAP_SIZE_ICON_WIDTH, MAP_SIZE_ICON_HEIGHT, WHICHMAP_ID,
@@ -3528,6 +3560,7 @@ void TSingleSelectionWindow::GetHeaders(
     }
     platform::changeFolder("..");
 
+    language::MapsMayHaveChanged();
     headers.clear();
     GameSelectionHeadersStruct mapHeader;
     const char* pszDir = get_file_directory();
@@ -3605,9 +3638,10 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
 
     memcpy(pHeader->m_heroAvailability, gpGame->heroAllocInfo,
            sizeof(pHeader->m_heroAvailability));
-    CharacterSet::copy(pHeader->m_title, pHeader->m_header.Name.c_str(),
+    CharacterSet::copy(pHeader->m_title, pHeader->m_header.Name.original().c_str(),
                        sizeof(pHeader->m_title) - 1);
-    CharacterSet::copy(pHeader->m_description, pHeader->m_header.Description.c_str(),
+    CharacterSet::copy(pHeader->m_description,
+                       pHeader->m_header.Description.original().c_str(),
                        sizeof(pHeader->m_description) - 1);
 
     if (dir[0])
@@ -3663,7 +3697,37 @@ void TSingleSelectionWindow::update_game_vars(
                                  header.m_description);
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
     gpGame->sSetup.difficulty = static_cast<signed char>(lastDiff);
-    m_descriptionWidget->set_text(header.m_description);
+    m_descriptionWidget->set_text(header.get_description());
+    update_code_page();
+}
+
+// The button shows the letters in which the selected scenario is read, with a
+// question mark while nobody and nothing has told which ones it has.
+void TSingleSelectionWindow::update_code_page()
+{
+    language::EMapCodePage source;
+    int page = language::CodePageOf(get_current_map(), source);
+    if (source == language::MAP_CODE_PAGE_NONE || source == language::MAP_CODE_PAGE_NAMED) {
+        m_codePageButton->hide();
+        return;
+    }
+    std::string label = language::LettersOf(page);
+    if (source == language::MAP_CODE_PAGE_UNKNOWN)
+        label += " ?";
+    m_codePageButton->SetText(label.c_str());
+    m_codePageButton->show();
+}
+
+// The player's choice is kept for the scenario's file. After the last page
+// comes what the game finds itself.
+void TSingleSelectionWindow::next_code_page()
+{
+    language::ChooseNextCodePage(get_current_map());
+    if (currentMap >= 0 && static_cast<unsigned>(currentMap) < SelectionHeaders.size())
+        m_descriptionWidget->set_text(SelectionHeaders[currentMap].get_description());
+    update_code_page();
+    DrawWindow(false);
+    this->Update();
 }
 
 // Setting the description can run widget code. In load mode, resolve the
@@ -3843,13 +3907,13 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
 const char* TSingleSelectionWindow::GetFileName(int which)
 {
     if (which == -1) {
-        return gpGame->sMapHeader.Name.c_str();
+        return gpGame->sMapHeader.Name.shown(MAP_TEXT_NAME);
     }
     if (loadGameMode != 0 || saveGameMode != 0) {
         const char* mapName;
         if (SelectionHeaders.size() > 0
                 && SelectionHeaders.size() > static_cast<unsigned int>(which))
-            mapName = SelectionHeaders[which].m_title;
+            mapName = SelectionHeaders[which].get_title();
         else
             mapName = (*GameText)[GENERAL_TEXT_EMPTY];
         if (strlen(mapName) == 0)
@@ -3870,7 +3934,7 @@ const char* TSingleSelectionWindow::GetMapName(int which)
     const char* mapName;
     if (which >= 0
             && SelectionHeaders.size() > static_cast<unsigned int>(which))
-        mapName = SelectionHeaders[which].m_title;
+        mapName = SelectionHeaders[which].get_title();
     else
         mapName = (*GameText)[GENERAL_TEXT_EMPTY];
     if (strlen(mapName) == 0)
@@ -4462,7 +4526,8 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                 break;
             }
             BroadcastMessage(msg);
-            m_descriptionWidget->set_text(gpGame->sMapHeader.Description.c_str());
+            m_descriptionWidget->set_text(
+                gpGame->sMapHeader.Description.shown(MAP_TEXT_DESCRIPTION));
         } else {
             m_descriptionWidget->set_text("");
         }
@@ -5102,6 +5167,10 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         break;
     case const_show_saved_random_maps:
         show_saved_random_maps();
+        break;
+
+    case SSW_CODE_PAGE:
+        next_code_page();
         break;
 
     case CHAT_DESC_ID:
@@ -6986,6 +7055,14 @@ TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
     return pick_alignment(slotAtt->legal_alignments, true);
 }
 
+TMapOfText TSingleSelectionWindow::get_current_map() const
+{
+    if (m_randomMapSelected || currentMap < 0
+            || static_cast<unsigned>(currentMap) >= SelectionHeaders.size())
+        return language::RunningMap();
+    return SelectionHeaders[currentMap].get_map();
+}
+
 const char* TSingleSelectionWindow::GetHeroName(int gamePos)
 {
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
@@ -6993,7 +7070,8 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     if (loadGameMode) {
         if (slotAtt->nonRandomHeroId != eHeroNone) {
             if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
-                return slotAtt->nonRandomHeroCustomName;
+                return language::Shown(slotAtt->nonRandomHeroCustomName,
+                                       MAP_TEXT_HERO_NAME, get_current_map());
         }
         THeroID heroId = gpGame->sSetup.startingHero[gamePos];
         if (heroId == eHeroNone)
@@ -7003,15 +7081,18 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
         std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
         if (it != setups.end()
                 && !it->second.m_name.empty())
-            return it->second.m_name.c_str();
-        return gpGame->heroPool[heroId].name;
+            return language::Shown(it->second.m_name.c_str(), MAP_TEXT_HERO_NAME,
+                                   get_current_map());
+        return language::Shown(gpGame->heroPool[heroId].name, MAP_TEXT_HERO_NAME,
+                               get_current_map());
     }
     THeroID heroId = GetHeroInPos(gamePos);
     if (heroId == eHeroNone)
         return (*GameText)[GENERAL_TEXT_SETUP_NONE];
     if (slotAtt->nonRandomHeroId != eHeroNone) {
         if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
-            return slotAtt->nonRandomHeroCustomName;
+            return language::Shown(slotAtt->nonRandomHeroCustomName,
+                                   MAP_TEXT_HERO_NAME, get_current_map());
     }
     if (slotAtt->nonRandomHeroId != eHeroNone && !slotAtt->GenerateHero
             && !slotAtt->hasRandomHero)
@@ -7021,7 +7102,8 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
     if (it != setups.end()
             && !it->second.m_name.empty())
-        return it->second.m_name.c_str();
+        return language::Shown(it->second.m_name.c_str(), MAP_TEXT_HERO_NAME,
+                               get_current_map());
     return gpGame->heroPool[heroId].name;
 }
 

@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hold the middle.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:06174a005fb5c07c"
+msgstr "Tenir au Centre"
+
+msgctxt "map.description"
+msgid "fnv:a332c05211364181"
+msgstr "La ville du centre de la carte est facilement accessible, mais pourrez-vous la tenir suffisamment longtemps pour y construire un siège de capitale?"
+
+msgctxt "event.1.message"
+msgid "fnv:9d6991684a5736f9"
+msgstr "Pouvez-vous atteindre la ville du centre et la tenir suffisamment longtemps pour en faire votre capitale? Vos trois adversaires ont parié que vous n'y parviendriez pas! "
+
+msgctxt "event.2.message"
+msgid "fnv:4d7d433041ec77ef"
+msgstr "Des voleurs travaillant pour l'un de vos rivaux ont dérobé des pierres et du bois dans vos réserves."

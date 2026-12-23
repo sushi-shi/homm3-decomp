@@ -18,6 +18,8 @@ extern "C" {
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <memory>
+#include <vector>
 
 namespace platform::movie {
 namespace {
@@ -167,6 +169,124 @@ struct Stream {
     }
 };
 
+// The sound of a stream as interleaved 16-bit samples, a piece at a time.
+class Converter {
+public:
+    Converter() : m_frame(av_frame_alloc()) {}
+    ~Converter()
+    {
+        swr_free(&m_resampler);
+        av_frame_free(&m_frame);
+    }
+    Converter(const Converter&) = delete;
+    Converter& operator=(const Converter&) = delete;
+
+    // Known from the first piece on.
+    int rate() const { return m_rate; }
+    int channels() const { return m_channels; }
+
+    bool next(Stream& stream, std::vector<std::int16_t>& samples)
+    {
+        if (!stream.next(m_frame))
+            return false;
+        if (!m_resampler) {
+            m_rate = m_frame->sample_rate;
+            m_channels = std::min(m_frame->ch_layout.nb_channels, 2);
+            AVChannelLayout layout;
+            av_channel_layout_default(&layout, m_channels);
+            if (swr_alloc_set_opts2(&m_resampler, &layout, AV_SAMPLE_FMT_S16, m_rate,
+                                    &m_frame->ch_layout,
+                                    static_cast<AVSampleFormat>(m_frame->format), m_rate, 0,
+                                    nullptr) < 0
+                || swr_init(m_resampler) < 0) {
+                host::report("movie sound", "the resampler refused %d Hz", m_rate);
+                return false;
+            }
+        }
+        samples.resize(static_cast<std::size_t>(m_frame->nb_samples) * m_channels);
+        std::uint8_t* out = reinterpret_cast<std::uint8_t*>(samples.data());
+        int converted = swr_convert(m_resampler, &out, m_frame->nb_samples,
+                                    const_cast<const std::uint8_t**>(m_frame->extended_data),
+                                    m_frame->nb_samples);
+        if (converted < 0)
+            host::log("movie: %d samples of its sound are lost", m_frame->nb_samples);
+        samples.resize(static_cast<std::size_t>(std::max(converted, 0)) * m_channels);
+        return true;
+    }
+
+private:
+    AVFrame* m_frame;
+    SwrContext* m_resampler = nullptr;
+    int m_rate = 0;
+    int m_channels = 0;
+};
+
+class MovieSound final : public audio::Encoded {
+public:
+    MovieSound(const Source& source, Format format, std::size_t frames, int channels)
+        : m_source(source), m_format(format), m_frames(frames), m_channels(channels)
+    {
+        // The game may close its file while the last block still plays.
+        m_source.descriptor = dup(source.descriptor);
+    }
+    ~MovieSound() override { close(m_source.descriptor); }
+    MovieSound(const MovieSound&) = delete;
+    MovieSound& operator=(const MovieSound&) = delete;
+
+    std::size_t frames() const override { return m_frames; }
+    std::unique_ptr<audio::Reader> reader() const override;
+
+private:
+    class Reader;
+    Source m_source;
+    Format m_format;
+    std::size_t m_frames;
+    int m_channels;
+};
+
+// The sound's owner keeps the MovieSound for as long as its voice plays.
+class MovieSound::Reader final : public audio::Reader {
+public:
+    explicit Reader(const MovieSound& owner) : m_owner(owner), m_silence(2, 0) { restart(); }
+
+    const std::int16_t* frame(std::size_t index) override
+    {
+        std::size_t channels = static_cast<std::size_t>(m_owner.m_channels);
+        if (index < m_first)
+            restart();
+        while (!m_ended && index >= m_first + m_samples.size() / channels) {
+            m_first += m_samples.size() / channels;
+            m_samples.clear();
+            m_ended = !m_converter->next(*m_stream, m_samples);
+        }
+        std::size_t at = (index - m_first) * channels;
+        return at + channels <= m_samples.size() ? &m_samples[at] : m_silence.data();
+    }
+
+private:
+    void restart()
+    {
+        m_stream = std::make_unique<Stream>();
+        m_converter = std::make_unique<Converter>();
+        m_ended = !m_stream->open(m_owner.m_source, m_owner.m_format, AVMEDIA_TYPE_AUDIO);
+        m_first = 0;
+        m_samples.clear();
+    }
+
+    const MovieSound& m_owner;
+    std::unique_ptr<Stream> m_stream;
+    std::unique_ptr<Converter> m_converter;
+    std::size_t m_first = 0;
+    std::vector<std::int16_t> m_samples;
+    std::vector<std::int16_t> m_silence;
+    bool m_ended = false;
+};
+
+std::unique_ptr<audio::Reader> MovieSound::reader() const
+{
+    return std::make_unique<Reader>(*this);
+}
+
 std::uint16_t pack565(int r, int g, int b)
 {
     r = std::clamp(r, 0, 255);
@@ -245,39 +365,32 @@ public:
                 host::report("movie sound", "at offset %lld", static_cast<long long>(m_source.base));
             return m_audio;
         }
-        SwrContext* resampler = nullptr;
-        AVFrame* frame = av_frame_alloc();
-        while (stream.next(frame)) {
-            // The decoder knows the format from the first frame on.
-            if (!resampler) {
-                m_audio.rate = frame->sample_rate;
-                m_audio.channels = std::min(frame->ch_layout.nb_channels, 2);
-                AVChannelLayout layout;
-                av_channel_layout_default(&layout, m_audio.channels);
-                if (swr_alloc_set_opts2(&resampler, &layout, AV_SAMPLE_FMT_S16, m_audio.rate,
-                                        &frame->ch_layout,
-                                        static_cast<AVSampleFormat>(frame->format),
-                                        frame->sample_rate, 0, nullptr) < 0
-                    || swr_init(resampler) < 0) {
-                    host::log("movie: its sound cannot be converted");
-                    m_audio.samples.clear();
-                    host::report("movie sound", "the resampler refused %d Hz", m_audio.rate);
-                    break;
-                }
-            }
-            std::size_t at = m_audio.samples.size();
-            m_audio.samples.resize(at + static_cast<std::size_t>(frame->nb_samples) * m_audio.channels);
-            std::uint8_t* out = reinterpret_cast<std::uint8_t*>(&m_audio.samples[at]);
-            int converted = swr_convert(resampler, &out, frame->nb_samples,
-                                        const_cast<const std::uint8_t**>(frame->extended_data),
-                                        frame->nb_samples);
-            if (converted < 0)
-                host::log("movie: %d samples of its sound are lost", frame->nb_samples);
-            m_audio.samples.resize(at + static_cast<std::size_t>(std::max(converted, 0)) * m_audio.channels);
+        Converter converter;
+        std::vector<std::int16_t> samples;
+        while (converter.next(stream, samples))
+            m_audio.samples.insert(m_audio.samples.end(), samples.begin(), samples.end());
+        if (converter.channels()) {
+            m_audio.rate = converter.rate();
+            m_audio.channels = converter.channels();
         }
-        av_frame_free(&frame);
-        swr_free(&resampler);
         return m_audio;
+    }
+
+    audio::SoundPointer sound() override
+    {
+        Stream stream;
+        if (!stream.open(m_source, m_format, AVMEDIA_TYPE_AUDIO))
+            return nullptr;
+        auto sound = std::make_shared<audio::Sound>();
+        sound->rate = stream.codec->sample_rate;
+        sound->channels = std::min(stream.codec->ch_layout.nb_channels, 2);
+        // A sound track may last a little longer than the pictures.
+        std::uint64_t length = static_cast<std::uint64_t>(m_info.frames) * m_info.frameMicroseconds
+            + 2000000;
+        sound->encoded = std::make_shared<MovieSound>(
+            m_source, m_format, static_cast<std::size_t>(length * sound->rate / 1000000),
+            sound->channels);
+        return sound;
     }
 
 private:
@@ -290,12 +403,17 @@ private:
             std::uint32_t color = palette[m_frame->data[0][y * m_frame->linesize[0] + x]];
             return pack565((color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff);
         }
-        int luma = m_frame->data[0][y * m_frame->linesize[0] + x] - 16;
-        int u = m_frame->data[1][(y / 2) * m_frame->linesize[1] + x / 2] - 128;
-        int v = m_frame->data[2][(y / 2) * m_frame->linesize[2] + x / 2] - 128;
-        int scaled = 298 * luma;
-        return pack565((scaled + 409 * v + 128) >> 8, (scaled - 100 * u - 208 * v + 128) >> 8,
-                       (scaled + 516 * u + 128) >> 8);
+        // As BINKW32.DLL does: chroma of the nearest sample, and each term
+        // cut towards zero. Its factors of U and V are the other way round
+        // from the usual ones (2.017 for V, 1.596 for U), and the
+        // original's movies show it.
+        const int y16 = m_frame->data[0][y * m_frame->linesize[0] + x] - 16;
+        const int luma = std::max(y16, 0) * 0x950a / 32768;
+        const int u = m_frame->data[1][(y / 2) * m_frame->linesize[1] + x / 2] - 128;
+        const int v = m_frame->data[2][(y / 2) * m_frame->linesize[2] + x / 2] - 128;
+        return pack565(luma + v * 0x10235 / 32768,
+                       luma - u * 0x680f / 32768 - v * 0x3225 / 32768,
+                       luma + u * 0xcc4b / 32768);
     }
 
     Source m_source;

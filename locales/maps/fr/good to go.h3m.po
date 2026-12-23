@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "En Lice"
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "Las des guerres incessantes entre Seigneurs de son Empire, l'Empereur a décidé de circonscrire leur champ de bataille à une région unique où ils pourront régler leurs différends. Vous commencez avec un Château entièrement construit, vos forces sont donc immédiatement disponibles pour le combat."
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "Le duel a commencé. Il s'achèvera par la victoire d'un des deux combattants. Faites que ce soit vous. Vous disposez de suffisamment de ressources pour combattre sans autre préoccupation que celle de vaincre. "
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "Soyez prudent, les autochtones ont la ferme intention de ne laisser repartir personne."

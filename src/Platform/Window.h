@@ -36,6 +36,13 @@ void raise();
 // Something drew on the screen; present shows it, on the main thread.
 void markDirty();
 void present();
+// The game draws straight on the screen, and the player saw each change at
+// once. A change is presented at the next empty message pump, but the game
+// also computes, loads and sleeps without pumping. So where it waits, reads
+// the clock or is about to draw again, a change that has stood for
+// kStanding is presented first: longer than the pieces of one picture take,
+// so that no half-drawn one is shown.
+void presentStanding();
 
 // The pointer of the window system, shown or not. The game draws its
 // own pointer on the screen.

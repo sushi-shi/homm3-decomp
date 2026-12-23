@@ -6,6 +6,8 @@
 #include "../Host.h"
 #include "../InputReplay.h"
 #include "../Session.h"
+#include "../Trace.h"
+#include "../Writer.h"
 
 #include <SDL3/SDL.h>
 #include <zlib.h>
@@ -14,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <deque>
+#include <memory>
 #include <vector>
 
 namespace platform::window {
@@ -216,6 +219,7 @@ SDL_Renderer* g_renderer = nullptr;
 SDL_Texture* g_texture = nullptr;
 std::vector<std::uint16_t> g_screen(kWidth * kHeight);
 bool g_dirty = true;
+std::uint64_t g_changedAt = 0;
 bool g_minimized = false;
 bool g_sdlVideo = false;
 
@@ -253,28 +257,35 @@ bool g_pumped = false;
 std::uint32_t g_lastPump = 0;
 std::FILE* g_recordFile = nullptr;
 gzFile g_recordGz = nullptr;
+std::unique_ptr<Writer> g_recorder;
 std::uint32_t g_lastFlush = 0;
 const std::uint32_t kLeastAdvance = 4;
 const std::uint32_t kRecordShotInterval = 5000;
 std::uint32_t g_nextShot = kRecordShotInterval;
 
-void recordLine(const std::string& line)
+// The writer's thread compresses and writes the lines.
+void writeRecording(const std::string& text)
 {
     if (g_recordGz) {
-        gzwrite(g_recordGz, const_cast<char*>(line.data()), static_cast<unsigned>(line.size()));
-        gzputc(g_recordGz, '\n');
+        gzwrite(g_recordGz, const_cast<char*>(text.data()), static_cast<unsigned>(text.size()));
+        gzflush(g_recordGz, Z_SYNC_FLUSH);
     } else if (g_recordFile) {
-        std::fputs(line.c_str(), g_recordFile);
-        std::fputc('\n', g_recordFile);
+        std::fwrite(text.data(), 1, text.size(), g_recordFile);
+        std::fflush(g_recordFile);
     }
 }
 
-void flushRecording()
+void recordLine(const std::string& line)
 {
-    if (g_recordGz)
-        gzflush(g_recordGz, Z_SYNC_FLUSH);
-    else if (g_recordFile)
-        std::fflush(g_recordFile);
+    if (g_recorder)
+        g_recorder->add(line + "\n");
+}
+
+// Leaves nothing unwritten, for the end of the program or a crash.
+void finishRecording()
+{
+    if (g_recorder)
+        g_recorder->finish();
 }
 
 unsigned buttonFlags()
@@ -383,6 +394,7 @@ void apply(const ReplayAction& action)
             host::report("screenshot", "replay line %d: shot without HOMM3_SCREENSHOT", action.line);
         else if (!saveScreen(path))
             host::report("screenshot", "cannot write %s", path.c_str());
+        trace::event("shot %s", action.name.c_str());
         break;
     }
     case ReplayAction::Kind::Close:
@@ -390,7 +402,9 @@ void apply(const ReplayAction& action)
         break;
     case ReplayAction::Kind::Exit:
         host::log("replay line %d: exit %d", action.line, action.status);
-        flushRecording();
+        finishRecording();
+        trace::event("exit %d", action.status);
+        trace::close();
         std::fflush(nullptr);
         std::_Exit(host::reported() ? host::kReportedStatus : action.status);
     case ReplayAction::Kind::FocusLost:
@@ -460,7 +474,11 @@ void runRecording(std::uint32_t now)
     }
     g_pending.clear();
     if (flush || now - g_lastFlush >= 1000) {
-        flushRecording();
+        // A replay that is recorded repeats its memory too, so it waits.
+        if (g_replaying)
+            g_recorder->finish();
+        else
+            g_recorder->flush();
         g_lastFlush = now;
     }
 }
@@ -470,11 +488,16 @@ void hostInput(const ReplayAction& action)
 {
     if (g_replaying)
         return;
+    // Moves between two pumps are one, as Windows makes them: a mouse that
+    // reports a thousand times a second must not leave the game a queue of
+    // places to draw its pointer at.
     if (!g_recording) {
+        if (action.kind == ReplayAction::Kind::Move && !g_messages.empty()
+            && g_messages.back().id == messagePointerMove)
+            g_messages.pop_back();
         apply(action);
         return;
     }
-    // Moves between two pumps are one, as Windows makes them.
     if (action.kind == ReplayAction::Kind::Move && !g_pending.empty()
         && g_pending.back().kind == ReplayAction::Kind::Move) {
         g_pending.back() = action;
@@ -498,7 +521,7 @@ ReplayAction hostAction(ReplayAction::Kind kind, int x = 0, int y = 0)
 // often costs more than the game. A replay does the same work at every
 // pump, so that even what the game reads from uninitialized memory
 // repeats.
-const std::uint64_t kEventInterval = 4000000;  // nanoseconds
+const std::uint64_t kEventInterval = 1000000;  // nanoseconds
 
 void hostEvents()
 {
@@ -647,13 +670,14 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
             host::log("HOMM3_INPUT_RECORD: cannot write %s", recordPath.c_str());
             return false;
         }
+        g_recorder = std::make_unique<Writer>(writeRecording);
         recordLine("# Heroes III input, recorded from the game's start (docs/porting.md)");
         ReplayAction date;
         date.kind = ReplayAction::Kind::Date;
         date.seconds = host::virtualDate();
         recordLine(formatAction(date));
-        flushRecording();
-        session::setRecordingFlush(flushRecording);
+        g_recorder->flush();
+        session::setRecordingFlush(finishRecording);
         g_recording = true;
         if (!g_replaying)
             g_replayStart = host::ticks();
@@ -674,13 +698,14 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
 
 void shutdown()
 {
+    session::setRecordingFlush(nullptr);
+    g_recorder.reset();
     if (g_recordGz)
         gzclose(g_recordGz);
     if (g_recordFile)
         std::fclose(g_recordFile);
     g_recordGz = nullptr;
     g_recordFile = nullptr;
-    session::setRecordingFlush(nullptr);
     if (g_texture)
         SDL_DestroyTexture(g_texture);
     if (g_renderer)
@@ -781,6 +806,7 @@ void raise()
 void markDirty()
 {
     g_dirty = true;
+    g_changedAt = SDL_GetTicksNS();
 }
 
 // With a person at the controls the screen goes to the window at most
@@ -788,7 +814,7 @@ void markDirty()
 // the next idle pump after it, so that a game redrawing at every pump
 // does not redraw the window as often. A replay presents at every pump
 // with a change (see hostEvents).
-const std::uint64_t kPresentInterval = 8000000;  // nanoseconds
+const std::uint64_t kPresentInterval = 4000000;  // nanoseconds
 std::uint64_t g_lastPresent = 0;
 
 void present()
@@ -802,11 +828,45 @@ void present()
         g_lastPresent = now;
     }
     g_dirty = false;
+    std::int64_t before = trace::now();
     if (!SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch())
         || !SDL_RenderClear(g_renderer)
         || !SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr)
         || !SDL_RenderPresent(g_renderer))
         host::report("screen", "cannot be shown: %s", SDL_GetError());
+    trace::event("shown %d", static_cast<int>(trace::now() - before));
+}
+
+const std::uint64_t kStanding = 4000000;  // nanoseconds
+
+void presentStanding()
+{
+    if (g_dirty && !g_replaying && SDL_GetTicksNS() - g_changedAt >= kStanding)
+        present();
+}
+
+namespace {
+
+void traceMessage(const Message& message)
+{
+    if (!trace::on())
+        return;
+    int x = static_cast<short>(message.lParam & 0xffff);
+    int y = static_cast<short>((message.lParam >> 16) & 0xffff);
+    switch (message.id) {
+    case messagePointerMove: trace::event("in move %d %d", x, y); break;
+    case messageLeftDown:
+    case messageLeftDoubleClick: trace::event("in left-down %d %d", x, y); break;
+    case messageLeftUp: trace::event("in left-up %d %d", x, y); break;
+    case messageRightDown:
+    case messageRightDoubleClick: trace::event("in right-down %d %d", x, y); break;
+    case messageRightUp: trace::event("in right-up %d %d", x, y); break;
+    case messageKeyDown: trace::event("in key-down %u", message.wParam & 0xff); break;
+    case messageKeyUp: trace::event("in key-up %u", message.wParam & 0xff); break;
+    case messageActivateProgram: trace::event("in focus %u", message.wParam); break;
+    }
+}
+
 }
 
 void showSystemCursor(bool visible)
@@ -835,6 +895,7 @@ bool pollMessage(Message& message)
         return false;
     message = g_messages.front();
     g_messages.pop_front();
+    traceMessage(message);
     return true;
 }
 

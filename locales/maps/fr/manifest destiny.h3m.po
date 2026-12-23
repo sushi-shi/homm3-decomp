@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: manifest destiny.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:cf891bca644c976a"
+msgstr "L'Heure du Destin"
+
+msgctxt "map.description"
+msgid "fnv:c4aab63d3df017fc"
+msgstr "Petit à petit, la population des territoires voisins s'est accrue. Un seul Royaume est de taille à gouverner les autres. Le vôtre. Et le moment est venu de montrer à vos insignifiants voisins la force du destin qui vous pousse à gouverner ce pays."
+
+msgctxt "event.1.message"
+msgid "fnv:2c94039873d38a2d"
+msgstr "Vous avez relevé le défi et mobilisé vos garnisons. Le temps est venu d'accomplir votre destinée. Et vous savez que celui qui contrôlera les ressources sera le maître de ce pays. "

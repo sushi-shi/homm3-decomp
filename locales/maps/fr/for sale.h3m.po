@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: for sale.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:29ee326160186b8b"
+msgstr "A vendre"
+
+msgctxt "map.description"
+msgid "fnv:69b02e660056fbfd"
+msgstr "Un riche seigneur a mis son magnifique château en vente. Tout en combattant vos adversaires, vous devez rassembler assez d'or pour acquérir ce royaume avant eux. Une seule contrainte : vous ne devez pas perdre votre ville natale. "
+
+msgctxt "object.9.15.0.sign.text"
+msgid "fnv:2f6eca2434537542"
+msgstr ""
+"A vendre\n"
+"Par le propriétaire\n"
+"50 637 pièces d'or"
+
+msgctxt "object.11.15.0.guard.proposal"
+msgid "fnv:524dc241b95062dd"
+msgstr "Les gardes ne vous laisseront pas passer tant que vous n'aurez pas assez d'or pour acheter le château, soit 50 637 pièces d'or."
+
+msgctxt "object.11.15.0.guard.progress"
+msgid "fnv:64b7ac766d6e7484"
+msgstr "Comme vous n'avez même pas 50 605 pièces d'or, ils vous interdisent le passage."
+
+msgctxt "object.11.15.0.guard.completion"
+msgid "fnv:aa906a10177bec99"
+msgstr "Félicitations ! Ce merveilleux château est à vous pour 50 605 pièces d'or. Voulez-vous l'acheter ?"
+
+msgctxt "object.14.13.0.sign.text"
+msgid "fnv:6e84042972c154e2"
+msgstr ""
+"A vendre\n"
+"Par le propriétaire\n"
+"50 637 pièces d'or"
+
+msgctxt "object.2.2.0.guard.proposal"
+msgid "fnv:6905c683c4d63a41"
+msgstr "Le contenu de la boîte est particulièrement dangereux. Bien que méfiants, les gardes vous laissent faire, puisque vous avez acquis un niveau d'expérience de 9."
+
+msgctxt "object.2.2.0.guard.progress"
+msgid "fnv:f9c6c11a18a7e53c"
+msgstr "Les gardes ne laisseront passer personne qui ait moins de 9 de niveau d'expérience."
+
+msgctxt "object.2.2.0.guard.completion"
+msgid "fnv:45f2af62bb4c31dc"
+msgstr "Les gardes vérifient que votre niveau d'expérience est de 9. Voulez-vous aller à la boîte, maintenant ?"
+
+msgctxt "event.1.message"
+msgid "fnv:cb144e481e140880"
+msgstr "Les brigands ont lancé un raid sur votre camp et pris 5 037 pièces d 'or. Par bonheur, personne n'a été tué. Mais cette perte ampute gravement le trésor de votre ville."
+
+msgctxt "event.2.message"
+msgid "fnv:2059a60429e80e5e"
+msgstr "Les brigands ont de nouveau attaqué votre ville. Il doit bien y avoir un moyen de vous débarrasser de ces hors-la-loi !"
+
+msgctxt "event.3.message"
+msgid "fnv:4e1e1ca19f3d3929"
+msgstr "Un riche seigneur a mis son magnifique château en vente. Il a l'intention de diriger des domaines plus vastes et veut s'extraire de cet endroit trop exigu. Il en demande 50 637 pièces d'or. Le château est entièrement construit. La rumeur s'est répandue partout : le premier héros à rapporter la somme correcte obtient le château. Une seule contrainte : vous ne devez pas perdre votre ville natale. "
+
+msgctxt "event.4.message"
+msgid "fnv:d55754f7d6824687"
+msgstr "On entend partout des rumeurs disant qu'une bande de brigands fous parcourt la région en volant l'or et en tuant ceux qui ne se rendent pas. Vous ordonnez à vos troupes de surveiller tous les mouvements suspects. "
+
+msgctxt "event.5.message"
+msgid "fnv:6ba8179f9a2b1fc4"
+msgstr "Un messager vous apporte de terribles nouvelles. Les rumeurs sur la bande de brigands sont vraies. Ils ont attaqué et massacré une armée entière, la nuit dernière, et emporté 15 037 pièces d'or ! Un frisson glacé court le long de votre échine et vous vous recueillez un instant en mémoire des disparus. Vous envoyez un message chez vous pour ordonner de lever plus d'unités aguerries. Dans l'intervalle, vous montez la garde partout dans le royaume, nuit et jour, afin de prévenir les attaques surprises."

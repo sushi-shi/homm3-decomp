@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: free for all.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:102a4eb54f14dbb7"
+msgstr "Chacun pour Soi"
+
+msgctxt "map.description"
+msgid "fnv:c0c8fcb0568bcc99"
+msgstr "Vous êtes seul contre vos sept voisins dans cette mêlée générale, et il paraît sage de faire preuve de diplomatie. Bien entendu, les alliances sont faites pour être rompues, et le jour viendra où vous serez assez puissant pour agir seul. "
+
+msgctxt "event.1.message"
+msgid "fnv:a66d28bf63169149"
+msgstr "Depuis des générations, le pays est divisé politiquement et religieusement et avec les années, huit clans se sont formés, tous plus ou moins en conflit les uns avec les autres. "
+
+msgctxt "event.2.message"
+msgid "fnv:d72acb71b520815b"
+msgstr "Aucun clan n'est jamais parvenu à s'emparer du pouvoir central, car dès qu'un seigneur devenait trop puissant, tous les autres s'unissaient contre lui. "
+
+msgctxt "event.3.message"
+msgid "fnv:1ffb2d474d501447"
+msgstr "Les huit belligérants sont pour l'instant divisés et de force équivalente. À vous de convaincre vos voisins de vous laisser en paix le temps d'achever vos préparatifs. Quand vous vous sentirez assez puissant, accomplissez votre destin et unifiez ce pays sous une seule bannière: la vôtre!"

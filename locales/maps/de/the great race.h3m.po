@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the great race.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:09817ef2f591d326"
+msgstr "Das Große Rennen"
+
+msgctxt "map.description"
+msgid "fnv:50ef21cbdbf7ea9d"
+msgstr "Die Hochzeit eines Adligen mit einer Prinzessin wurde abgesagt. Ihr Vater fürchtet eine schreckliche Prophezeiung, die ihm ein böse Lord übermittelte, der es ebenfalls auf die Prinzessin abgesehen hat. Der entsetzte Vater hat die Tochter eingeschlossen. Mal sehen, ob der Adlige sie zuerst rettet."
+
+msgctxt "rumour.1"
+msgid "fnv:e8154ae4bd9dec65"
+msgstr "Um die Stadt sein Eigen nennen zu können, muss der Held die Hütten aller Seher besuchen."
+
+msgctxt "object.26.46.0.guard.proposal"
+msgid "fnv:c52f975b9eca6497"
+msgstr "Die Wachen verlangen von allen Reisenden Wegzoll. Sie werden Euch für 25.000 Goldstücke passieren lassen."
+
+msgctxt "event.1.message"
+msgid "fnv:aa4cadca7f3393c2"
+msgstr ""
+"Ein edler Nobelmann war mit einer wunderschönen Prinzessin verlobt, die er sehr liebte. Allerdings gab es einen bösen Lord, der ebenfalls die Hand der Prinzessin wollte und der verzweifelt versuchte, die Hochzeit zu verhindern. Er trat mit einer fürchterlichen (aber erfundenen) Prophezeiung an den Vater heran. Der Lord erzählte dem Vater, dass, falls die Hochzeit wie geplant stattfände, die Prinzessin ein Kind gebären würde. Dieses Kind würde später ein mächtiger Kriegsherr werden, der alle Königreiche des Landes ins Verderben stürzen werde.\n"
+"\n"
+"\n"
+"Der Plan des Kriegsherrn, die Prinzessin selber heiraten zu können, schlug allerdings fehl. Der entsetzte Vater schloss die junge Frau in seinen sichersten Turm ein und beschloss, dass sie allein und kinderlos bleiben solle. Trotz aller Bitten und Flehen sowohl vom edlen Nobelmann als auch vom bösen Lord, wich der Vater nicht von seiner Entscheidung ab - so viel Angst hatte er vor der Prophezeiung.\n"
+"\n"
+"Nun sind sowohl der Nobelmann als auch der Lord dazu entschlossen, die junge Frau von ihrem gutmeinenden aber fehlgeleiteten Vater zu retten. Leider ist die Aufgabe des Nobelmanns, seine Prinzessin wiederzugewinnen doppelt schwierig, weil sich der böse Lord mit einem mächtigen Zauberer aus einer benachbarten Stadt verbündet hat. Der Zauberer hat sich bereit erklärt, einen Zauber auszusprechen, damit die Prinzessin sich in den bösen Lord verliebt. Dafür möchte er das Königreich des Vaters.\n"
+"\n"
+"Nun wird man sehen, wem es zuerst gelingen wird, die Stadt des Vaters zu besetzen und die Prinzessin zu befreien (oder zu verdammen)."
+
+msgctxt "event.2.message"
+msgid "fnv:260e58835992fd6c"
+msgstr "Ein Bote bringt Euch eine Nachricht von Euren Beratern. \"Mein Lord, wir haben erfahren, dass sich die Hütten der Seher über das gesamte Land verstreuen. Um Eure wahre Liebe zu retten, müsst Ihr jede Aufgabe erfüllen, die Euch in jeder Hütte der Seher gestellt wird.\""

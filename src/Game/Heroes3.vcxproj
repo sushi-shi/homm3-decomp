@@ -82,6 +82,7 @@
     <ClCompile Include="bitmap8.cpp" />
     <ClCompile Include="..\ResourceManager\bitmap816.cpp" />
     <ClCompile Include="..\ResourceManager\charset.cpp" />
+    <ClCompile Include="..\ResourceManager\codepage.cpp" />
     <ClCompile Include="border.cpp" />
     <ClCompile Include="bottomviewsubwindow.cpp" />
     <ClCompile Include="button.cpp" />
@@ -147,6 +148,7 @@
     <ClCompile Include="..\ResourceManager\messages.cpp" />
     <ClCompile Include="mainmenu.cpp" />
     <ClCompile Include="mapcell.cpp" />
+    <ClCompile Include="maptext.cpp" />
     <ClCompile Include="misc.cpp" />
     <ClCompile Include="monframeinfo.cpp" />
     <ClCompile Include="mousemgr.cpp" />

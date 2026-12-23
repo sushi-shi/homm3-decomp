@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: titans winter.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:3ff72e2a10122688"
+msgstr "Zima titánů "
+
+msgctxt "map.description"
+msgid "fnv:9e7c2724f8585ab1"
+msgstr "Zemi roztrhlo strašné zemětřesení. Vzniklo mnoho různých frakcí. Teď přichází chvíle pro znovusjednocení říše, ale tentokrát pod TVÝM velením!"
+
+msgctxt "object.71.11.0.box.message"
+msgid "fnv:3c758e0a82ffdc68"
+msgstr "Po otevření skříňky jsi nalezl úžasný kus brnění. Rozhodl ses, že si ho ponecháš. Tvé svědomí ti však říká, že bys měl zanechat pro předešlého politováníhodného majitele nějaké zlato."

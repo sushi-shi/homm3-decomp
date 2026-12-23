@@ -1,0 +1,151 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil1.h3c\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:89385c3f4af4e00e"
+msgstr "Diavoli dell'inferno"
+
+#. wording: the English of the release's edition differs in a word
+msgctxt "campaign.description"
+msgid "fnv:70406b946bd67752"
+msgstr "Nella storia dell'Erathia, Steadwick non è mai capitolata di fronte al nemico. Oggi daremo il via a una gloriosa campagna, con lo scopo di riscrivere la storia: l'Erathia non interferirà più con i nostri interessi religiosi. Il fattore sorpresa è dalla nostra: presto otterremo anche la vittoria!"
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f8ea99b4498a097"
+msgstr "Prima che l'Erathia possa chiamare in suo aiuto gli elfi di AvLee, abbiamo deciso di indebolire quest'ultima, puntando direttamente al suo cuore - la regina dei dragoni d'oro. Eliminando il più forte alleato degli elfi, essi non saranno in grado di offrire aiuto all'Erathia."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:ecf3e7b2afe428b0"
+msgstr "La costa a sud est dell’Erathia è popolata da numerosi elfi, il cui esercito comprende anche dragoni verdi e d’oro, nativi della regione. Prima di conquistare il territorio e dirigere le nostre forze verso Steadwick, dobbiamo neutralizzare queste creature. I nostri alleati Kreegan da Eeofol hanno richiesto l’onore di partecipare alla missione. I Kreegan sono feroci guerrieri: si godranno il massacro."
+
+msgctxt "scenario.2.region"
+msgid "fnv:f7efb823d3071791"
+msgstr "Le nostre truppe copriranno la maggior parte della strada per la capitale dell'Erathia sfruttando i tunnel sotterranei. Per conservare il fattore sorpresa, dovrete attaccare tutti gli insediamenti che incontrerete. Per avere migliori risultati, servitevi della vasta rete di caverne presenti in quest'area."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:6353a18752d1f47a"
+msgstr "Secondo gli ultimi rapporti, una flotta di navi da guerra erathiane hanno raggiunto la costa meridionale dell’Erathia. Grazie a delle fonti in Eeofol, sappiamo per certo che Rolando Pugno di Ferro non può essere al comando della flotta. Ciò nonostante, i nostri piani rimangono gli stessi: dare il via all’ultima fase dell’invasione sotterranea e consolidare le nostre posizioni lungo la costa sud orientale. In seguito, potremo intensificare il trasporto di rinforzi da Nighon. Gli ultimi tunnel che conducono a quest’area sono pronti e vi daranno un notevole vantaggio tattico."
+
+msgctxt "scenario.3.region"
+msgid "fnv:f242f71dd389c0c2"
+msgstr "Attaccate Steadwick, la capitale dell'Erathia. Non sarà facile, visto che questa città è strenuamente difesa. A rendere le cose ancora peggiori, le forze guidate dalla regina Caterina stanno puntando su di voi!"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:af1a5cbc2e7c7ed3"
+msgstr "Caterina Pugno di Ferro ha chiesto aiuto alla Bracada e ad AvLee: sa che siamo vicini a Steadwick. Pertanto, dobbiamo occupare quest’ultima prima del suo arrivo. Se conquisteremo la capitale dell’Erathia, sarà difficile che Caterina riesca a strapparcela."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:88eaa9436d227ff1"
+msgstr "Un piano diabolico"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e16a8d3b41b5c549"
+msgstr "Per vincere, dovete trovare e uccidere il Dragone d'Oro. In questo scenario, i vostri eroi saranno limitati al dodicesimo livello, ma gli 8 più forti saranno disponibili nell'ultima missione di questa campagna."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:5dab45b17f7b9580"
+msgstr "C'è un uomo a sud ovest che ha accesso alla Valle del Dragone."
+
+msgctxt "scenario.1.object.61.54.0.event.message"
+msgid "fnv:c9167d2b49acbbcc"
+msgstr "I vostri esploratori affermano che l'area circostante ha molte risorse, mentre a sud si trova uno sciamano che conosce la regione e potrebbe aiutarci."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:6a95239e4afef652"
+msgstr "I nostri subalterni hanno agito bene: sono riusciti a innalzare un vulcano e a costruire un forte in una foresta scarsamente popolata oltre i confini dell'Erathia. Mentre il Signore Supremo delle caverne si dirige sottoterra verso la capitale, dovete sgominare i suoi alleati, gli elfi di AvLee."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:331ddb12b025cb5a"
+msgstr "Il Dragone d'Oro è un potente alleato di AvLee. Dovete trovare la sua tana e assistere alla sua morte, così da indebolire seriamente gli elfi fino a renderli innocui. Un pericolo in meno per i nostri piani di distruzione dell'Erathia. Ora andate e fateci onore! "
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:c05fdc0c3647d22b"
+msgstr "Attacco decisivo"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ecd4cb873924cbbe"
+msgstr "Per vincere, dovete catturare tutte le città e i castelli nemici, sconfiggendo gli eroi ostili. In questo scenario, i vostri eroi saranno limitati al dodicesimo livello, ma gli 8 più forti saranno disponibili nello scenario finale di questa campagna."
+
+msgctxt "scenario.2.object.45.32.0.event.message"
+msgid "fnv:bef2f34c83b0c670"
+msgstr "Una voce rimbomba dalle nuvole: \"Infedeli! Avete violato un luogo sacro e verrete puniti!\" Vi rendete conto che seguire la bramosia, anziché la missione, non è stata così una buona idea."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:36ab774f37649bb5"
+msgstr "Scavando un tunnel nella regione, abbiamo scoperto i resti di una colonia che si pensava perduta molto tempo fa. Se riuscissimo a \"persuaderla\" a unirsi alla nostra causa, essa potrebbe fornirci le truppe supplementari di cui abbiamo bisogno per conquistare le truppe di superficie."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:0dc1eb63f66fa81c"
+msgstr "Abbiamo anche un agente che sta spiando le torre della regione da una piccola isola lontana dalla mischia. Trovatelo e vi descriverà le caratteristiche dell'area."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:dc1a2143a1bc61bd"
+msgstr "Si avvicina un consigliere. \"Secondo i rapporti, le navi da guerra provenienti da Enroth sono attraccate nella costa meridionale dell'Erathia. Non sappiamo chi le comanda o le dimensioni della flotta. Grazie alle fonti in Eeofol, sappiamo però che questa non è condotta da Rolando Pugno di Ferro\"."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:40e1f45017731633"
+msgstr "Si avvicina un consigliere. \"Le notizie non sono buone. Le numerose forze di Enroth sono guidate da Caterina Pugno di Ferro, figlia di re Cuor di Grifone. Ella ha stabilito una testa di ponte lungo la costa. Se non ci sbrighiamo, riuscirà a raggiungere Steadwick prima di noi\"."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a48ddcb994f7981d"
+msgstr "La caduta di Steadwick "
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7645d2fd1842857f"
+msgstr "Per vincere, dovete invadere la città di Steadwick entro 3 mesi."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. missing: the release has no such text
+msgctxt "scenario.3.player.1.hero.4.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.35.44.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:de923ee2119c347b"
+msgstr "Congratulazioni per quanto avete ottenuto fino a ora. Avete seminato la distruzione nella regione orientale dell'Erathia e ora vi trovate a distanza di tiro dal municipio di Steadwick. Dovete catturare velocemente la città! "
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:ba0cacac1e22af20"
+msgstr "Non solo Bracada e AvLee hanno inviato rinforzi, ma la regina Caterina Pugno di Ferro sta giungendo da sud con un considerevole esercito. Dobbiamo controllare la capitale e i suoi presidi prima del suo arrivo."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:663d19f46d21ea5c"
+msgstr "Avete ricevuto un rapporto sui progressi della regina Caterina. Gli eserciti di Nighon e Eeofol stanno cercando di rallentare la sua marcia su Steadwick, ma è improbabile che riusciranno a trattenerla per più di due o tre mesi."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:d693908b0fee3869"
+msgstr "Secondo un rapporto che avete ricevuto da sud, le forze della regina Caterina sono state ostacolate a sufficienza, consentendovi almeno due mesi supplementari per raggiungere il municipio; tuttavia, le nostre forze hanno subito perdite significative. Non vanificate questo sacrificio."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:c8f6c844e9e300f7"
+msgstr "Secondo un rapporto che avete ricevuto da sud, le nostre forze continuano a incrociare il percorso dell'esercito della regina Caterina; ciò nonostante, ella prosegue la sua marcia verso nord. Avete al massimo tre o quattro settimane prima che ella raggiunga il municipio."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:5370098d73260140"
+msgstr "La marcia della regina Caterina continua - le sue forze sono a due sole settimane di distanza. Se non vi affrettate, non avremo il tempo di conquistare il municipio prima del suo arrivo."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:4c8755cfd08efe7a"
+msgstr "Il rapporto dei vostri esploratori afferma che l'esercito della regina Caterina è a sette giorni di distanza, proveniente da sud ovest. Se ella raggiunge il municipio prima di voi, tutto sarà perduto."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:597710205665761f"
+msgstr "Questa mattina, è stato effettuato un massiccio attacco dell'esercito della regina Caterina Pugno di Ferro contro il municipio erathiano di Steadwick. Non abbiamo altra scelta che ritirare le nostre forze. Avete fallito. Miseramente."

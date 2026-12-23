@@ -3531,7 +3531,9 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     DECODE_LITTLE_ENDIAN_LONG(int_buffer);
 
     numObjects = int_buffer;
-    Objects.resize(numObjects);
+    // One object is made and copied, as VC6's resize does by itself: an
+    // object's constructor draws a random number.
+    Objects.resize(numObjects, CObject());
     for (x = 0; x < Objects.size(); ++x) {
         int v;
 
@@ -3633,7 +3635,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     if (count < sizeof(int_buffer))
         return -1;
 
-    Objects.resize(int_buffer);
+    Objects.resize(int_buffer, CObject());
     for (x = 0; x < Objects.size(); ++x) {
         count = loadObject(infile, Objects[x]);
         if (count < 0)

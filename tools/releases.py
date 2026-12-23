@@ -81,8 +81,46 @@ PACKS = {
     'fr': Pack('Français', 1252, ('fr', 'fr-chronicles'), ('es-roe',)),
     'cs': Pack('Čeština', 1250, ('cs',), ()),
     'de': Pack('Deutsch', 1252, ('de', 'de-chronicles'), ('es-roe',)),
-    'es': Pack('Español', 1252, ('es-chronicles', 'es-roe'), ()),
-    'it': Pack('Italiano', 1252, ('it-chronicles', 'it-roe'), ('es-roe',)),
+    'es': Pack('Español', 1252, ('es-chronicles', 'es-roe'), ('de',)),
+    'it': Pack('Italiano', 1252, ('it-chronicles', 'it-roe'), ('es-roe', 'de')),
     'zh-tw': Pack('中文(繁體)', 950, ('zh-tw',), ()),
     'zh-cn': Pack('中文(简体)', 936, ('zh-cn-chronicles', 'zh-cn'), ()),
+}
+
+# The releases whose maps and campaigns are Complete's in the pack's language
+# (release_maps.py). The expansions have only their own; the Shadow of Death
+# has the maps of the first game too, and Complete those of all three.
+MapRelease = collections.namedtuple('MapRelease', 'folder label codepage')
+
+MAP_RELEASES = {key: MapRelease(release.folder, release.label, release.codepage)
+                for key, release in RELEASES.items() if 'chronicles' not in key}
+MAP_RELEASES.update((name, MapRelease(*fields)) for name, fields in {
+    'de-roe': ('roe-de', 'the German Restoration of Erathia (1999)', 1252),
+    'zh-cn-ab': ('ab-chs', "the Simplified Chinese Armageddon's Blade", 936),
+    'zh-cn-roe': ('roe-chs', 'the Simplified Chinese Restoration of Erathia', 936),
+    'en-ab': ('ab-us-1999', "the English Armageddon's Blade 1.0 (1999)", 1252),
+    'en-sod': ('sod-3.0-us', 'the English Shadow of Death 3.0', 1252),
+    'en-roe': ('roe-us-1999', 'the English Restoration of Erathia (1999)', 1252),
+}.items())
+
+MAPS = {
+    'ru': ('ru',), 'pl': ('pl',), 'fr': ('fr',), 'cs': ('cs',),
+    'de': ('de', 'de-roe'),
+    'es': ('es-roe',), 'it': ('it-roe',),
+    'zh-tw': ('zh-tw',), 'zh-cn': ('zh-cn', 'zh-cn-ab', 'zh-cn-roe'),
+}
+
+# The English editions they were made from, the first game first.
+ENGLISH_MAPS = ('en-roe', 'en-ab', 'en-sod')
+
+# Why the maps of an edition stay in English, where more is known than that no
+# release of it in the language has turned up.
+WITHOUT_MAPS = {
+    ('de', 'en-ab'): "the German Armageddon's Blade was sold with the English disc",
+    ('es', 'en-ab'): "the Spanish release has the first game only",
+    ('es', 'en-sod'): "the Spanish release has the first game only",
+    ('it', 'en-ab'): "the Italian release has the first game only",
+    ('it', 'en-sod'): "the Italian release has the first game only",
+    ('zh-tw', 'en-ab'): "the Traditional Chinese Shadow of Death does not have the maps of"
+                        " Armageddon's Blade",
 }

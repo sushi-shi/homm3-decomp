@@ -27,6 +27,17 @@ target_link_libraries(homm3_platform_tests PRIVATE Platform Win32Shim)
 homm3_posix_port(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
 
+# The delays between the player and the game, recording and not. They are
+# real time, so no other test runs beside them.
+add_executable(homm3_timing timing.cpp)
+target_link_libraries(homm3_timing PRIVATE Platform)
+homm3_posix_port(homm3_timing)
+foreach(way record plain)
+  add_test(NAME timing_${way}
+    COMMAND homm3_timing "${CMAKE_CURRENT_BINARY_DIR}/timing-${way}" ${way})
+  set_tests_properties(timing_${way} PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+endforeach()
+
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)
 homm3_posix_cpp(homm3_text_tests)
@@ -40,6 +51,9 @@ add_test(NAME messages
   COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tools/check_messages.py")
 add_test(NAME language_tools
   COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/test_language_tools.py")
+# With an installed game it also reads every map there.
+add_test(NAME map_texts
+  COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/test_map_texts.py" "${HOMM3_DATA}")
 
 # The resource layer on an installed game, named by HOMM3_DATA. Both
 # tests report themselves skipped when it is empty.
@@ -63,6 +77,14 @@ foreach(kind sounds movies music graphics)
   set_tests_properties(assets_${kind} PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
 endforeach()
 
+# Every frame of every sprite of the installed game, drawn whole, mirrored
+# and cut at every edge, against a renderer of the test's own.
+add_executable(homm3_sprites sprites.cpp)
+homm3_posix_cpp(homm3_sprites)
+target_link_libraries(homm3_sprites PRIVATE ResourceManager zlib)
+add_test(NAME sprites COMMAND homm3_sprites "${HOMM3_DATA}")
+set_tests_properties(sprites PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 3000)
+
 # Saved games compared apart from the bytes from uninitialized memory.
 add_executable(homm3_compare_saves compare_saves.cpp)
 target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
@@ -79,11 +101,37 @@ add_test(NAME gameplay
           -P "${CMAKE_CURRENT_SOURCE_DIR}/gameplay.cmake")
 set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
+# The scenes of the comparison with the original game (tests/feel), played
+# by the port alone: its pictures against the hashes of those that were the
+# original's, pixel for pixel.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(fixes "")
+if(HOMM3_FIX_BUGS)
+  set(fixes --fixes)
+endif()
+add_test(NAME pictures
+  COMMAND "${Python3_EXECUTABLE}" -B "${PROJECT_SOURCE_DIR}/tests/feel/feel.py"
+          --port "$<TARGET_FILE:Heroes3>" "--data=${HOMM3_DATA}"
+          --work "${CMAKE_CURRENT_BINARY_DIR}/feel" check ${fixes})
+set_tests_properties(pictures PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
+
+# A folder of packs made by tools/language_pack.py (docs/localization.md).
+set(HOMM3_LANGUAGES "$ENV{HOMM3_LANGUAGES}" CACHE PATH
+    "Folder of language packs for the language test; empty skips it")
+
+# Every partial redraw against a complete one, through three fights, a walk,
+# a town and nine numbered battles, three of them sieges, and the menus in
+# English and in the packs of HOMM3_LANGUAGES.
+add_test(NAME redraw
+  COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
+          "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/redraw"
+          "-DPACKS=${HOMM3_LANGUAGES}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/redraw.cmake")
+set_tests_properties(redraw PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 5000)
+
 # The language switch with the packs of HOMM3_LANGUAGES, a folder of
 # packs made by tools/language_pack.py (docs/localization.md). Skipped
 # without packs.
-set(HOMM3_LANGUAGES "$ENV{HOMM3_LANGUAGES}" CACHE PATH
-    "Folder of language packs for the language test; empty skips it")
 add_test(NAME language_packs
   COMMAND "${CMAKE_COMMAND}" "-DPYTHON=${Python3_EXECUTABLE}" "-DDATA=${HOMM3_DATA}"
           "-DPACKS=${HOMM3_LANGUAGES}" "-DTOOLS=${PROJECT_SOURCE_DIR}/tools"
@@ -95,6 +143,11 @@ add_test(NAME languages
           "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/languages"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/languages.cmake")
 set_tests_properties(languages PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
+add_test(NAME language_maps
+  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/maps.py"
+          "--program=$<TARGET_FILE:Heroes3>" "--data=${HOMM3_DATA}" "--packs=${HOMM3_LANGUAGES}"
+          "--work=${CMAKE_CURRENT_BINARY_DIR}/language_maps")
+set_tests_properties(language_maps PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
 # The sizes and offsets of the game's records, as the Win32 C++17 build
 # checks them: saved games and maps depend on Visual C++'s layout.

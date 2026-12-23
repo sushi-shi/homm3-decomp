@@ -1,0 +1,111 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: war of the mighty (allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+#. missing: the release does not have it
+msgctxt "map.name"
+msgid "fnv:5fa53d7ddee3e826"
+msgstr ""
+
+#. missing: the release does not have it
+msgctxt "map.description"
+msgid "fnv:394c53e4b5233c62"
+msgstr ""
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.54.57.0.seer.proposal"
+msgid "fnv:8cf544f10723a948"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků.  Asi se jim znelíbily jeho otázky ohledně jejich náboženství.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 6 000 zlata."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.14.8.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 6 000 zlata."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.135.11.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 6 000 zlata."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.59.79.0.seer.proposal"
+msgid "fnv:b6387fdae28cb612"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků. Asi se jim znelíbily jeho otázky, jak často platí daně svému králi.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 6 000 zlata."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.12.135.0.seer.proposal"
+msgid "fnv:bae22d570a2ad403"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 6 000 zlata."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.84.92.0.seer.proposal"
+msgid "fnv:c8e4519619e6cc4b"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků. Asi se jim znelíbily jeho otázky ohledně jejich rozmnožování.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 6 000 zlata."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.132.139.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 6 000 zlata."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.94.58.0.seer.proposal"
+msgid "fnv:a4e25a12a5907883"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků. Asi se jim znelíbily jeho otázky ohledně smradu jejich nohou.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 6 000 zlata."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.60.51.0.sign.text"
+msgid "fnv:920f852f89b937ad"
+msgstr "Cesta je pouze pro karavany s dřevem, rtuti a drahokamy."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.49.60.0.sign.text"
+msgid "fnv:c5a18d08d4360557"
+msgstr "Cesta je pouze pro karavany s kamením, sírou a krystaly."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.49.89.0.sign.text"
+msgid "fnv:ae1affc5b61b35ba"
+msgstr "Cesta je pouze pro karavany s dřevem, rtuti a krystaly."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.56.96.0.sign.text"
+msgid "fnv:19b876fba2cd9832"
+msgstr "Cesta je pouze pro karavany s kamením, drahokamy a sírou."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.86.94.0.sign.text"
+msgid "fnv:dcf9299e0693b95f"
+msgstr "Cesta je pouze pro karavany s dřevem, drahokamy a sírou."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.93.88.0.sign.text"
+msgid "fnv:843dbf0e2cc64dc9"
+msgstr "Cesta je pouze pro karavany s kamením, krystaly a rtuti."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.89.50.0.sign.text"
+msgid "fnv:fb050910b160bad1"
+msgstr "Cesta je pouze pro karavany s kamením, rtuti a krystaly."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.94.62.0.sign.text"
+msgid "fnv:dcf9299e0693b95f"
+msgstr "Cesta je pouze pro karavany s dřevem, drahokamy a sírou."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.71.66.0.guard.proposal"
+msgid "fnv:ea32f9ff849813e0"
+msgstr "Tento přístav je jediný v této zemi.  Stráž si tě podezíravě prohlíží, ale souhlasí, že tě pustí dál, když dosáhneš 8. úrovně."
+
+#. variant: from war of the mighty.h3m
+msgctxt "object.76.67.1.seer.proposal"
+msgid "fnv:bf068e56f35f7d0b"
+msgstr "Můj přítel učenec byl uvězněn skupinou bojovníků. Asi se jim znelíbily jeho otázky ohledně jejich všivé populace.  Když se ti podaří ho zachránit, vyplatím ti jako odměnu 8 000 zlata."
+
+#. missing: the release does not have it
+msgctxt "event.1.message"
+msgid "fnv:5e1dd2e3c1a57cff"
+msgstr ""

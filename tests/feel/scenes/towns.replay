@@ -1,0 +1,432 @@
+# Each of the nine towns with every building, its hall, fort, mage guild,
+# tavern and marketplace; the player's town of Arrogance is chosen in the
+# advanced options and nwczion builds the rest.
+# The cheat builds a shipyard in inland towns too, where town::update_shipyard
+# reads a map cell off the map. The probe keeps the original from crashing.
+2000 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++2500 key Return
++1500 shot castle-1-town
++0 click 45 214
++1200 shot castle-2-hall
++0 key Escape
++900 move 400 5
++0 click 538 97
++1200 shot castle-3-fort
++0 key Escape
++900 move 400 5
++0 click 747 226
++1200 shot castle-4-guild
++0 key Escape
++900 move 400 5
++0 click 40 265
++1200 shot castle-5-tavern
++0 key Escape
++900 move 400 5
++0 click 453 294
++1200 shot castle-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++0 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++1500 shot rampart-1-town
++0 click 579 247
++1200 shot rampart-2-hall
++0 key Escape
++900 move 400 5
++0 click 139 78
++1200 shot rampart-3-fort
++0 key Escape
++900 move 400 5
++0 click 494 260
++1200 shot rampart-4-guild
++0 key Escape
++900 move 400 5
++0 click 221 264
++1200 shot rampart-5-tavern
++0 key Escape
++900 move 400 5
++0 click 169 331
++1200 shot rampart-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++0 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++700 click 230 147
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++2500 key Return
++1500 shot tower-1-town
++0 click 45 142
++1200 shot tower-2-hall
++0 key Escape
++900 move 400 5
++0 click 361 60
++1200 shot tower-3-fort
++0 key Escape
++900 move 400 5
++0 click 637 142
++1200 shot tower-4-guild
++0 key Escape
++900 move 400 5
++0 click 415 313
++1200 shot tower-5-tavern
++0 key Escape
++900 move 400 5
++0 click 654 322
++1200 shot tower-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++0 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++1500 shot inferno-1-town
++0 click 45 191
++1200 shot inferno-2-hall
++0 key Escape
++900 move 400 5
++0 click 282 78
++1200 shot inferno-3-fort
++0 key Escape
++900 move 400 5
++0 click 707 187
++1200 shot inferno-4-guild
++0 key Escape
++900 move 400 5
++0 click 145 254
++1200 shot inferno-5-tavern
++0 key Escape
++900 move 400 5
++0 click 551 331
++1200 shot inferno-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++0 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++1500 shot necropolis-1-town
++0 click 526 86
++1200 shot necropolis-2-hall
++0 key Escape
++900 move 400 5
++0 click 94 78
++1200 shot necropolis-3-fort
++0 key Escape
++900 move 400 5
++0 click 381 176
++1200 shot necropolis-4-guild
++0 key Escape
++900 move 400 5
++0 click 548 224
++1200 shot necropolis-5-tavern
++0 key Escape
++900 move 400 5
++0 click 387 245
++1200 shot necropolis-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++0 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++1500 shot dungeon-1-town
++0 click 45 263
++1200 shot dungeon-2-hall
++0 key Escape
++900 move 400 5
++0 click 423 147
++1200 shot dungeon-3-fort
++0 key Escape
++900 move 400 5
++0 click 204 179
++1200 shot dungeon-4-guild
++0 key Escape
++900 move 400 5
++0 click 251 332
++1200 shot dungeon-5-tavern
++0 key Escape
++900 move 400 5
++0 click 630 348
++1200 shot dungeon-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++0 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++2500 key Return
++1500 shot stronghold-1-town
++0 click 45 208
++1200 shot stronghold-2-hall
++0 key Escape
++900 move 400 5
++0 click 462 174
++1200 shot stronghold-3-fort
++0 key Escape
++900 move 400 5
++0 click 513 127
++1200 shot stronghold-4-guild
++0 key Escape
++900 move 400 5
++0 click 210 315
++1200 shot stronghold-5-tavern
++0 key Escape
++900 move 400 5
++0 click 437 338
++1200 shot stronghold-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++0 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++1500 shot fortress-1-town
++0 click 211 62
++1200 shot fortress-2-hall
++0 key Escape
++900 move 400 5
++0 click 428 115
++1200 shot fortress-3-fort
++0 key Escape
++900 move 400 5
++0 click 40 260
++1200 shot fortress-4-guild
++0 key Escape
++900 move 400 5
++0 click 674 254
++1200 shot fortress-5-tavern
++0 key Escape
++900 move 400 5
++0 click 422 249
++1200 shot fortress-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++0 click 640 75
++1500 click 640 75
++2500 click 480 525
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++700 click 230 147
++500 click 480 560
++7000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key Z
++40 key I
++40 key O
++40 key N
++200 key Return
++1000 click 775 215
++600 click 775 215
++1500 shot conflux-1-town
++0 click 45 224
++1200 shot conflux-2-hall
++0 key Escape
++900 move 400 5
++0 click 409 161
++1200 shot conflux-3-fort
++0 key Escape
++900 move 400 5
++0 click 246 118
++1200 shot conflux-4-guild
++0 key Escape
++900 move 400 5
++0 click 593 238
++1200 shot conflux-5-tavern
++0 key Escape
++900 move 400 5
++0 click 387 246
++1200 shot conflux-6-market
++0 key Escape
++900 move 400 5
++0 key Escape
++1500 click 725 305
++1500 click 566 435
++1200 key Return
++4000 move 400 300
++10 exit 0

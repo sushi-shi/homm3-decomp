@@ -1,0 +1,1230 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ab.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+#. same: the release has the same text
+msgctxt "campaign.name"
+msgid "fnv:3784d4ce4c61ddd1"
+msgstr ""
+
+msgctxt "campaign.description"
+msgid "fnv:6f562c397ae09528"
+msgstr "Le couple Royal, Catherine et Roland, et Gelu, un guerrier des forces d'élite d'Erathia, doivent travailler de consert pour éliminer le Roi Lucifer d'Eeofol. Ce dernier prévoit de fabriquer l'Epée de l'Apocalypse et de l'utiliser pour mettre le monde à feu et à sang."
+
+msgctxt "scenario.1.region"
+msgid "fnv:2126d90ad70fbf3d"
+msgstr "Les troupes d'Eeofol sont aux frontières d'Erathia. La Reine Catherine elle-même a choisi de contenir le flot des envahisseurs en se retranchant derrière les frontières en attendant les renforts. Catherine ne doit pas échouer."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:e6ec2981fb4969d0"
+msgstr "J'ai sous estimé la force et la résolution de mes adversaires. Pendant les guerres de Restauration, les Kreegans ne furent qu'une gêne mineure. Ils combattent aujourd'hui avec une rage que ni moi ni Roland n'avons encore rencontrée. J'ai replacé le gros de mes troupes derrières les frontières d'Erathia. Seule Moss Valey s'étend entre nous et les Kreegans ; l'un des plus beaux paysages d'Erathia. Tactiquement, c'est parfait : si je peux tenir cette vallée, je fermerai les frontières d'Erathia. J'aurai alors un peu de temps pour mettre au point la chute du roi démon Lucifer avant qu'il ne réduise le monde en cendre avec l'Epée de l'Apocalypse."
+
+msgctxt "scenario.2.region"
+msgid "fnv:5ffcea6cd2b28d2c"
+msgstr "Xeron Le Terrible est le plus grand héros d'Eeofol. Depuis un certain temps, il tente de donner vie au rêve du Roi Lucifer, mais chaque fois qu'il était sur le point de récupérer l'un des objets nécessaires à la fabrication de l'Epée de l'Apocalypse, un héros des Conflux le lui a soufflé. Aujourd'hui, ces derniers sont acculés à Avlee et prêts à être éliminés."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:decd7975a22a9fdd"
+msgstr "Ma quête est sacrée, confiée par mon roi en personne. J'ai fouillé le continent tout entier pour trouver les reliques qu'il désire. Chacune d'elles m'a été ravie par un mystérieux héros avant même que j'aie pu en récupérer une seule. J'ai poursuivi ces héros pendant des mois. Aujourd'hui, ils sont acculés. Ils me remettront les reliques... dussent-ils en mourir !"
+
+msgctxt "scenario.3.region"
+msgid "fnv:6293424c946b28f2"
+msgstr "Gelu, le chef demi-elfe d'une unité d'élite d'Erathia, a été chargé de mener une guerre à la frontière Avlee-Eeofol. Cette zone est parsemée de petites garnisons et d'avant-postes. C'est là que Gelu devra recruter les troupes nécessaires à ses opérations de guérilla."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:3fd74405240f3aa2"
+msgstr "Des messagers m'informent que la reine Catherine et Roland Ironfist font retraite vers la frontière érathienne. Avlee a choisi d'ignorer les hostilités mais a délibérément laissé des héros agir selon leur bon plaisir. Sous les ordres de la reine, nous allons effectuer quelques raids le long de la frontière d'Avlee. Nous n'avons pour soutien que la milice locale, qui est hostile aux Kreegans. Si nous sommes capturés, Erathia et Avlee nieront avoir eu connaissance de nos agissements. En dehors de ça, c'est comme d'habitude."
+
+msgctxt "scenario.4.region"
+msgid "fnv:9287a2027eb9d54b"
+msgstr "Xeron doit retrouver le Grand Forgeron, Khazandar. Il est le seul homme possédant les connaissances et les compétences nécessaires à la fabrication de l'Epée de l'Apocalypse. Xeron doit absolument le \"persuader\" d'exécuter ce travail. Il faut qu'il s'attende à des interférences de la part des Conflux."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:c6a65bbbfaeb3167"
+msgstr "Mon roi cherche à fabriquer l'Epée de l'Apocalypse. Cette arme de légende lui permettra de mettre le monde à feu et à sang. J'ai les différentes pièces nécessaires à sa fabrication, mais seul le grand forgeron Khazandar sait comment les fusionner. Cette fois encore, des héros mystérieux se dressent face à moi pour m'empêcher de parvenir au bout de ma quête. Ils ont encerclé Khazandar, mais ne l'ont pas tué comme je l'aurais fait à leur place. Cela prouve leur faiblesse. Ils ne barreront pas ma route."
+
+msgctxt "scenario.5.region"
+msgid "fnv:a3091d689ad5f636"
+msgstr "Le Roi Roland et le Général Morgan Kendal sont sur la rive ouest du Grand Lac. Ils vont devoir mener une armée composée de forces d'Erathia et des Conflux loin dans les territoires Kreegans. Il leur faut traverser le lac et passer les montagnes avant de préparer une percée vers le nord et les armées de Catherine, afin de prendre les démons en tenaille."
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:640ee342bd7c8483"
+msgstr "Les Héros des Conflux nous disent que les dieux des élémentaires les ont envoyés vers nous. Ainsi, ensemble, nous pourrons détruire Lucifer Kreegan et l'empêcher de mettre le monde à feu et à sang. Catherine a confiance dans ces nouveaux alliés. Je ne suis pas aussi rassuré qu'elle. Cependant, nous avons peu de latitude dans le choix de nos amis : la guerre dure et nos forces diminuent. Si ces héros des élémentaires veulent devenir nos alliés, ils devront prouver leur loyauté dans les batailles à venir... sous mon commandement."
+
+msgctxt "scenario.6.region"
+msgid "fnv:bb49048a9bf2e1d4"
+msgstr "Gelu doit utiliser son armée pour couper la retraite aux armées d'Eeofol. Le Roi Roland et le Général Kendal avancent sur les Kreegans afin de les rabattre sur lui et sur les forces de Catherine. Pour s'assurer de la défaite du Roi Lucifer, les Kreegans ne doivent pas pouvoir s'enfuir."
+
+msgctxt "scenario.6.prologue"
+msgid "fnv:2890a5547cebb03b"
+msgstr "Dans mes opérations, les informations sont toujours peu nombreuses, et jamais absolument fiables. On me dit à présent que les élémentaires des Conflux que nous avons rencontrés se sont alliés avec la reine Catherine dans sa guerre contre Lucifer Kreegan. J'ai l'ordre de m'enfoncer profondément dans Eeofol, derrière les forces principales de Kreegan que Catherine maintient à la frontière. Je suis censé leur couper la retraite. J'espère qu'il ne s'agit pas d'un piège. "
+
+msgctxt "scenario.7.region"
+msgid "fnv:f61335c38d4ebb31"
+msgstr "Catherine a perdu le soutien d'Erathia. Ils sont fatigués par la guerre et ne désirent pas continuer celle-ci plus avant. Pour s'assurer de la victoire, Catherine a abdiqué et a rejoint Roland avec les armées des Conflux, s'enfonçant toujours plus loin dans Eeofol. Le Général Kendal est resté pour choisir le prochain seigneur d'Erathia. En secret, il a envoyé les forces de Gelu pour aider celle qui fut sa reine et son amie."
+
+msgctxt "scenario.7.prologue"
+msgid "fnv:7d02cb6c0089e964"
+msgstr "La plus grande partie des forces Kreegan sont détruites et les seigneurs d'Erathia se sont lassés de cette guerre, coupant leurs soutiens en ressources. Ils ne comprennent pas. Nous sommes en phase critique. Pour continuer cette guerre, j'ai renoncé à la couronne d'Erathia. Les forces des Conflux, Roland et moi continuons à harceler la capitale d'Eeofol. Entre nous et le roi démon se dresse Xenon : d'après les rumeurs, il serait porteur de l'Epée de l'Apocalypse. Nous devons réussir pour la sauvegarde d'Erathia et du monde."
+
+msgctxt "scenario.8.region"
+msgid "fnv:045607bbb35b0c36"
+msgstr "Les Kreegans sont menacés d'extinction, mais restent dangereux. Le Roi Lucifer attend les Seigneurs de Guerre de Nighon en renfort. Cette armée devrait arriver en une soixantaine de jours. Le vent a tourné en faveur de Catherine qui a désormais l'Epée en sa possession. Elle la portera jusqu'en enfer s'il le faut pour éliminer, ô ironie, le Roi Kreegan avec cette arme forgée par lui pour détruire le monde."
+
+msgctxt "scenario.8.prologue"
+msgid "fnv:749c693cc4d0396f"
+msgstr "L'Epée de l'Apocalypse n'est plus une menace. Pourtant, le roi Lucifer est toujours sur le trône d'Eeofol. Les quelques clans Kreegans restants ont rejoint leur roi et sa cause perdue. Mais des espions érathiens nous informent de la demande d'assistance de Lucifer aux Seigneurs de Guerre de Nighon. Ce n'est cependant qu'une rumeur. Si elle est fondée, nous devons empêcher cette aide d'arriver jusqu'au roi démon, avant de détrôner ce dernier. Le temps est compté, mais l'Epée de l'Apocalypse est entre nos mains. Il est temps de déclencher l'Armageddon directement au coeur de l'enfer !"
+
+msgctxt "scenario.8.epilogue"
+msgid "fnv:4c75cd22cef65ebc"
+msgstr "Lucifer Kreegan est mort. Les quelques clans Kreegans restants sont partis, la queue entre les jambes. La grande majorité des Conflux élémentaires ont disparu. Je suis certaine que nous les reverrons... si besoin est. Quant à Roland et moi, nous repartons bientôt pour Enroth où nous reverrons notre fils. J'ai remis l'Epée de l'Apocalypse dans les mains de Gelu. Lui et ses guérilleros se sont évanouis dans les forêts d'Erathia. J'ignore s'il va détruire l'Epée... ou s'en servir. Nous le découvrirons tous bien assez tôt."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:3195fa8ba6ff2af2"
+msgstr "La Charge de Catherine"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:2995d0efc21a1a0e"
+msgstr "Catherine doit vaincre tous ses ennemis ou ils s'abattront sur Erathia tel un fléau. Si Catherine meurt, alors tout espoir est perdu et les démons d'Eeofol gagneront facilement. Catherine est limitée au 18ème niveau, mais conserve ses caractéristiques et son livre de sorts pour le scénario suivant."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.65.60.0.name"
+msgid "fnv:42098afc79524d9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.62.37.0.name"
+msgid "fnv:8a8d7b8f074012a0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.38.24.0.name"
+msgid "fnv:26a78b2edd20c867"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.38.50.0.name"
+msgid "fnv:3975a846fc793159"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.14.57.0.name"
+msgid "fnv:f73c515501dd220d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.66.13.0.name"
+msgid "fnv:391512c1823ab225"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.6.39.0.name"
+msgid "fnv:35b2f0d6be12f598"
+msgstr ""
+
+msgctxt "scenario.1.town.6.39.0.event.1.message"
+msgid "fnv:92f6e92abb57f758"
+msgstr "Les renforts suivants sont arrivés."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.11.15.0.name"
+msgid "fnv:93a3d3e0104d06c5"
+msgstr ""
+
+msgctxt "scenario.1.object.25.4.0.monster.message"
+msgid "fnv:6c24ac88fcb49610"
+msgstr "Nous, pixies, avons été choisis pour garder le caractère sacré de ce Conflux Elémentaire. Entrez si vous l'osez. Ceci est une Vallée Sacrée et nous nous opposerons à toute violation. Si nous vous estimons digne d'y entrer, nous vous laisserons passer.\""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.35.67.0.name"
+msgid "fnv:98b104d32a0420a9"
+msgstr ""
+
+msgctxt "scenario.1.object.41.67.0.monster.message"
+msgid "fnv:af70b57de188e25b"
+msgstr "Des pans de la montagne à votre gauche et à votre droite se meuvent soudainement, et se transforment en une douzaine de grandes créatures de forme humaine. Fixer leurs orbites vides est hautement déstabilisant, mais vous faites ce que vous devez pour protéger vos hommes."
+
+msgctxt "scenario.1.object.24.69.0.monster.message"
+msgid "fnv:f75fbe986582e272"
+msgstr "Devant vous se tient une troupe d'hommes fait de flammes vivantes. Leurs yeux impassibles vous fixent. Ils ne parlent pas, mais passent à l'attaque. Ils semblent protéger quelque chose."
+
+msgctxt "scenario.1.object.33.68.0.event.message"
+msgid "fnv:41cedfa25dd386c9"
+msgstr "Devant vous se dresse une ville dont l'architecture vous est inconnue. Les toits arrondis, les flèches élancées, les sons étranges émanant de toute part se fondent pour former une entité insolite que vos érudits ne peuvent expliquer. Cette ville n'était pas là la dernière fois que vous êtes passée. D'où vient-elle ? Qui l'a bâtit ? Toutes ces questions se bousculent dans votre esprit. Vous espérez seulement que les réponses ne signifieront pas un avenir plus sombre encore pour Erathia, si vous deviez faillir dans votre entreprise.  "
+
+msgctxt "scenario.1.object.36.5.0.event.message"
+msgid "fnv:11eadf46a945d948"
+msgstr "Cette haute et scintillante citadelle défie les sombres cieux vous surplombant. L'espoir et l'émerveillement vous submergent alors que vous approchez des portails d'entrée. A ce moment, un éclaireur faisant partie de votre escorte, vient vous prévenir de la présence de créatures que l'on n'avait plus observées depuis longtemps à Erathia. Massées sur les murs, elles se préparent à l'assaut. Elles semblent sur leur garde et préparées au combat. Y a-t-il quelque chose qu'elles savent et que vous ignorez ? La seule manière de savoir est d'avancer."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.38.4.0.name"
+msgid "fnv:797c2fd8089f92d4"
+msgstr ""
+
+msgctxt "scenario.1.object.23.40.0.monster.message"
+msgid "fnv:b144686552632718"
+msgstr "\"Personne ne passe. Quoi que vous fassiez, nous vaincrons.\""
+
+msgctxt "scenario.1.object.56.7.0.event.message"
+msgid "fnv:2a4a78930e4c5bd6"
+msgstr "Au-delà de ces murs s'étend le redoutable territoire d'Eeofol, une terre ravagée par d'énormes failles volcaniques et de prodigieuses coulées de lave. Des démons de tous types et de toutes formes patrouillent le pays, jadis fertile, vert et habité par une race paisible de petites gens appelés les Hobbits. Cela jusqu'à la Nuit des Etoiles Filantes quand les Kreegans arrivèrent. Maintenant, quelques villages solitaires sont tout ce qu'il reste de leur race. Les démons les ont éparpillés aux quatre vents et les ont transformés en un peuple aigri sans espoir et sans terre."
+
+msgctxt "scenario.1.object.51.38.0.event.message"
+msgid "fnv:5c7ced2a2882fd6a"
+msgstr "Eeofol, terre des démons et autres créatures diaboliques. On dit que les Kreegans furent une punition des dieux pour les péchés commis par un peuple qui s'écartait du chemin de la vertu. La Nuit des Etoiles Filantes est vue par beaucoup comme une sorte de terrible présage de malheur et de désespoir. Le pays jadis fertile d'Eeofol est maintenant brûlé et noirci, des rivières de magma ont remplacé les eaux claires et miroitantes. Les ruisseaux bouillonnants charrient désormais de la roche en fusion. Quel paysage déprimant, mais la nécessité de persévérer ne s'est jamais fait mieux ressentir. Le Roi Lucifer doit être arrêté, sinon tout l'Antagarich subira le même sort que le pays des Hobbits."
+
+msgctxt "scenario.1.object.54.57.0.event.message"
+msgid "fnv:03d1dfba056d91ab"
+msgstr "Les murs noircis des portes frontalières qui jadis protégeaient ces terres des horreurs qui s'étendent au-delà portent maintenant le blason des Clans Kreegan d'Eeofol. Une odeur nauséabonde imprègne les environs, infiltrant vos habits et les pores de votre peau. Les vapeurs nocives des terres volcaniques d'Eeofol ont pollué le pays et tué la plupart des arbres. C'est le sort réservé à Erathia si le roi dément Lucifer continue sur sa lancée. Si vous échouez, voici ce qui attend votre pays. Cette vision vous terrifie et renforce votre résolution."
+
+msgctxt "scenario.1.object.64.14.0.event.message"
+msgid "fnv:2185f84ea8e6aea7"
+msgstr "Voici Darqtane, nommée ainsi jadis à la gloire d'un dieu obscur que le peuple de ce pays croyait oublié. Son esprit vit à l'intérieur des murs de ce monument élevé pour son âme noire, car Darqtane était un dieu de la torture et de la souffrance. Les hurlements des victimes torturées de Kreegan sont comme des prières alimentant sa puissance."
+
+msgctxt "scenario.1.object.18.40.0.monster.message"
+msgid "fnv:2533d4b907aacdd0"
+msgstr "\"Bienvenue, Votre Majesté\", persifle le démon. \"Le Roi Lucifer vous fait part de son estime pour le petit rôle que vous avez joué dans son ascension vers le trône. Il souhaiterait également se recueillir... sur votre tombe pour avoir aidé à massacrer les siens.\" Sur ce, le groupe de créatures lance un assaut brutal destiné à vous anéantir."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:0d225fc5f805998c"
+msgstr "Après l'invasion initiale d'Eeofol, vous avez trouvé sur votre chemin la force d'élite des Kreegans surnommée le Poing de la Puissance Impie. Ces régiments entraînés aux combats vous ont repoussé jusqu'à la frontière et menacent maintenant d'avancer plus encore sur le territoire d'Erathia. C'est ici, sur les Terres Contestées qui s'étendent entre Erathia et Eeofol, que vous installez votre camp. Votre plan : attendre les renforts à l'abri des tranchées. Et cela représente certainement le dernier espoir d'Erathia. Une erreur ou la défaite, et Erathia connaîtra pour toujours le vide, le désespoir et devra subir l'obscurité."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:cdf24b7a81b1d9a9"
+msgstr "Un éclaireur arrive à votre camp portant un message. Il vous salue très bas et vous confie un message du Général Morgan Kendal. Les mains tremblantes, il vous tend le parchemin enroulé, des gouttes de sueur perlent à son front. Ce ne sont point de bonnes nouvelles qu'il apporte. \"Ma Reine, j'ai le regret de vous informer que les forces maudites d'Eeofol ont percé nos défenses de l'Est. J'ai failli à mon devoir, mais je jure sur la tombe de votre père bien-aimé que ma retraite protégera Steadwick de ces créatures immondes.\"-- Morgan  "
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:96dc5ce3674da58a"
+msgstr ""
+"Un messager saute précipitamment au bas de sa monture pour apporter des nouvelles urgentes à sa Reine. Vous prenez le parchemin des mains du souriant messager et le déroulez. Le parchemin est mouillé, mais lisible. En le lisant, une bienfaisante lumière envahit votre âme. De bonnes nouvelles sont enfin arrivées.\n"
+"\n"
+"\"Ma chère Catherine, j'ai regroupé une imposante armée aux abords de Steadwick. Cela prendra quelque temps pour venir jusqu'à vous, car nous consoliderons d'abord le front est. J'ai prévu de rejoindre l'armée de Kendal aux alentours de Killian's Wake et de repousser les forces ennemies qui le harcèlent. Une fois cette tâche accomplie et les troupes Kreegans mises en déroute, je viendrai vous aider accompagné des troupes de Kendal. Vous devez tenir ma bien-aimée. Le sort d'Erathia dépend de votre ténacité. Je vous reverrai bientôt. Je le jure.\"  Votre dévoué époux, Roland"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:8aa6ccfe3c73da68"
+msgstr "Des pluies diluviennes commencent à tomber. Une odeur étrange émane de la pluie qui semble ronger les armures et les armes. Les magiciens de la cour font ce qu'ils peuvent pour protéger les troupes de cette pluie acide, mais leurs pouvoirs sont sévèrement limités face à un tel assaut. Cela coûtera cher de réparer les équipements endommagés."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:a3c35b47bd4707cf"
+msgstr "Le chef des alchimistes vous informe qu'ils ont trouvé un moyen de filtrer la pluie et d'en extraire des éléments. Cela signifie qu'une petite quantité de soufre peut être collectée de cette lugubre averse."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:675e15cde8a1a4c3"
+msgstr "Un messager, les habits déchirés et l'air désespéré, se présente à votre tente. Il est blessé mais repousse les personnes qui essaient de l'aider. Il a un message à délivrer. Vous pouvez deviner immédiatement en voyant son état que les nouvelles sont graves. \"Ma chère épouse, j'ai le regret de vous informer que nous avons rencontré une grande résistance lors de notre entreprise pour rejoindre les forces du Général Kendal. Les serviteurs d'Eeofol sont des plus redoutables, bien plus que ce que j'avais prévu. Plusieurs centaines de guerriers loyaux sont tombés et je crains qu'un plus grand nombre encore ne soit sacrifié avant que tout ceci ne soit fini. Je suis maintenant dans l'incapacité de prédire quand nous serons libres de venir fortifier votre position. Vous devrez tenir plus longtemps que je ne l'avais espéré à l'origine. Vous me manquez terriblement. Sachez que je viendrai, peu importe le prix à payer. Rien ne saurait me tenir loin de vous. Peut-être qu'un jour nous pourrons retourner à Enroth, près de notre fils bien-aimé, Nicolai.\" -- Roland. Broyant le parchemin, vous rentrez dans votre tente, les yeux emplis de larmes."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:8b1af46b235b3a34"
+msgstr "Au Premier Jour de la Fête de la Vie, les nuages menaçants qui avaient apporté cette détestable pluie se dissipent. Une vive lumière inonde les champs et vous réchauffe alors que vous passez vos troupes en revue, apaisant votre esprit troublé. Peut-être que les dieux vous favorisent-ils enfin."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:b899c185e994693b"
+msgstr "Un jour, un homme paniqué arrive à votre camp avec un message. L'ouvrant précipitamment, vous lisez hâtivement la lettre, un profond désespoir envahit rapidement votre noble visage. Des nouvelles du Roi Roland blessé sont arrivées. Accablée de douleur, vous vous retirez hâtivement dans votre tente."
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:50f190f5bf2c942e"
+msgstr "Alors que vous continuez votre quête pour prendre votre revanche sur les disciples du Roi fou Lucifer, votre rage ne cesse de croître. L'ombre qui couvre votre âme menace de vous engloutir, mais une petite flamme se ranime lorsqu'un autre messager arrive, hagard mais souriant. \"Ma chère Catherine, je suis vraiment désolé de ne pas avoir écrit, mais on m'a dit que vous aviez été tenue informée de ma santé. Rassurez-vous, il n'y a rien à craindre. Mes blessures n'étaient pas profondes, et je regrette que vous ayez été importunée par de telles nouvelles. J'ai été blessé quand nous avons finalement rencontré les forces du Général Kendal. Une imposante armée de démons et de chiens de l'enfer tenaient un col et nous devions ouvrir une brèche. J'ai mené la charge, au cours de laquelle j'ai été légèrement blessé. Ne craignez rien, j'ai tué la chose responsable de mes maux. Tout va bien, et j'espère qu'il en est de même pour vous et votre campagne.\" -- Roland  "
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:38b825e307e82daa"
+msgstr "La nuit dernière, à l'Heure du Loup, un assassin armé de d'objets magiques et démoniaques, s'infiltra dans votre camp plein d'un désir de meurtre. Alors qu'il passait près de votre tente ouverte, quelqu'un le repéra et Ketai, un jeune spadassin, le captura. Au moment de sa capture, vous avez été immédiatement réveillée, à votre grand déplaisir. Un peu plus tard, votre regard froid comme l'acier se posa sur ce prétendu assassin. Il fut questionné pendant un court moment avant que vous ne vous tourniez vers votre conseiller. \"Qu'il soit éviscéré et écartelé, puis exposé et que cela serve d'avertissement\"."
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:8f40a66271469325"
+msgstr ""
+"Vous rassemblez vos troupes devant vous. Leur moral est bas et toutes sont épuisées par les combats incessants et la marche. Noble et fière, vous enfourchez votre monture avant de grimper sur une petite hauteur. C'est alors que vous brandissez la bannière d'Erathia et parlez.\n"
+"\n"
+"\"Cela fait cent douze jours que les disciples du Roi Lucifer ont envahi nos terres. Nous tenons bon, mais ce qui véritablement mettra à l'épreuve notre courage et notre valeur est à venir. Le Roi Roland et le Général Kendal se battent actuellement pour sauver la frontière est, pendant que nous défendons cette région contre les forces Kreegan. Cependant, nous nous battons contre un puissant ennemi. Les abominations auxquelles nous faisons face dans ce conflit sont de sauvages et hideux guerriers, armés d'objets magiques puissants. Vous avez bien combattu, mes amis, et je vous demande de continuer ainsi pour les combats à venir. Ce ne sera pas facile, mais je vous promets la victoire, car nous sommes d'Erathia. Nous avons déjà vaincu les forces de Deyja, d'Eeofol et de Nighon. Il ne s'agit ici que du tiers de ce triumvirat. Continuez à vous battre, mes guerriers, pas seulement pour Erathia, mais parce que tout l'Antagarich dépend de notre victoire.\" Droite et fière sur votre monture, vous êtes rejointe par vos hommes qui vous acclament. Vous souriez, sachant que le prochain combat, bien que difficile, sera victorieux. Vous en avez la certitude."
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:a572ee4ffbf757f0"
+msgstr "Alors que le conflit entre dans son quatrième mois, les hommes semblent motivés mais las. De temps en temps un rapport arrive de Steadwick, mais l'attente entre chaque messager est de plus en plus longue. Roland n'a pas envoyé un message depuis des semaines. Refusant de montrer la moindre faiblesse, vous envoyez un messager pour connaître le sort de l'armée de votre mari. Inquiète pour sa sécurité et sentant la résolution de votre armée s'étioler, vous avez décidé d'agir. Vous exhortez le messager à s'assurer que le parchemin sera remis à Roland personnellement."
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:8a97cc67fb1c2b12"
+msgstr "Un cavalier approche tenant un parchemin. L'homme est celui que vous aviez envoyé pour localiser les forces de Roland. Il s'incline devant vous et passe son casque à un page présent. Epoussetant ses habits, il accepte une outre d'eau et boit longuement. L'eau fraîche emporte un peu de la saleté accumulée sur la route. \"Le Roi Roland est en plein combat contre les forces de Kreegan et ne peut vous envoyer de troupes. Dans les prochaines semaines, une partie de ses forces seront à votre disposition, ma Reine. Il regrette de ne pouvoir se battre à vos côtés.\" Le congédiant, vous retournez à votre tente."
+
+msgctxt "scenario.1.event.14.message"
+msgid "fnv:d2db2fd26c8f8d68"
+msgstr "Un messager arrive, vous glisse rapidement un parchemin, salue et repart. Vous ouvrez avec empressement le message et lisez, votre visage s'illuminant au fur et à mesure. Dès que vous avez fini, vous le remettez dans son étui, donnez quelques ordres, et sortez. \"Ma chère Catherine, j'ai eu la possibilité d'envoyer un petit contingent de troupes vers votre position. Ils n'ont pas été payés depuis longtemps, il faudra donc pourvoir à cela également. Ils devraient arriver à Fort Defiance au moment où vous recevrez cette lettre. Marchez avec la lumière, mon amour.\" -- Roland"
+
+msgctxt "scenario.1.event.15.message"
+msgid "fnv:a9ad46dbe391e254"
+msgstr ""
+"Un cavalier arrive à votre camp portant un message qui porte le sceau du Général Morgan Kendal. Vous acceptez le message que vous tend le cavalier, brisez le sceau, déroulez le parchemin et lisez attentivement son contenu.\n"
+"\n"
+"\"Pardonnez-moi ma Reine, mais je dois vous apporter de graves nouvelles. Récemment, j'ai été le témoin d'événements des plus étranges. Une ville d'architecture singulière est apparue de nulle part. Elle avait des toits comme des bulbes de tulipes, faits de bronze, de la toile de tente gaiement colorée de toute part, et les murs étaient gardés par des élémentaires de tous types. Depuis, j'ai vu plusieurs de ces citadelles dans la région. Je ne connais pas la nature de ces villes ni si elles sont hostiles. Nous pourrions peut-être les persuader de se joindre à notre cause, à moins que nous ayons à nous défendre d'elles. Je ne crois pas que quelqu'un puisse rester neutre longtemps dans cette région.\"-- Morgan"
+
+msgctxt "scenario.1.event.16.message"
+msgid "fnv:bc1dea4265e45e08"
+msgstr "Les forces d'Eeofol se sont en fait révélées puissantes. C'est pourquoi une stratégie osée et des tactiques astucieuses seront nécessaires pour gagner ce conflit. Vous appelez l'un de vos messagers les plus loyaux. Vous avez besoin d'un genre différent de soldat pour le plan que vous avez en tête. La Garde Forestière agit depuis des générations comme les yeux et les oreilles d'Erathia, peut-être est-il temps désormais de l'employer de manière différente. Ecrivant rapidement un message , vous demandez à Gelu, le capitaine de la Garde Forestière, d'entreprendre une mission spéciale pour vous."
+
+msgctxt "scenario.1.event.17.message"
+msgid "fnv:2805ab21e986cafd"
+msgstr "Les longs mois qui se sont écoulés depuis que vous avez quitté Enroth n'ont été que luttes, terreur, chagrin et triomphe. Cependant, vous n'avez jamais perdu de vue ce qui était important pour vous, votre fils Nicolai. Vos pensées s'envolent vers lui alors que l'inquiétude vous envahit, car il est seul à Enroth et l'a toujours été depuis votre retour à Erathia. Roland fut fait prisonnier lors de la Nuit des Etoiles Filantes. Votre seule consolation est de savoir que Nicolai bénéficie de l'aide de Wilbur Humphrey, le régent nommé par Roland. Votre fils vous manque terriblement et vous désirez plus que tout rentrer chez vous. Vous pourrez peut-être, quand cette guerre sera finie et que la paix sera rétablie dans votre pays de naissance, rejoindre votre fils, même si ce n'est que pour peu de temps."
+
+msgctxt "scenario.1.event.18.message"
+msgid "fnv:6bdd0d02b38077b6"
+msgstr ""
+"En faisant les cent pas dans le pré, vous vous creusez la tête pour trouver un sens à cette guerre démente que vous menez. Dans quel but Lucifer participe-t-il à cette folie ? Qu'a-t-il donc à y gagner ? Les réponses à de telles questions ne s'obtiendront pas facilement. Alors que vous réfléchissez à tel ou tel problème, un moine timide s'éclaircit doucement la voix pour annoncer sa présence. Vous retournant vivement pour faire face au bruit soudain, vos cheveux couleur de feu retombent d'une telle manière autour de votre visage que le pauvre ecclésiastique est terrorisé. Tremblant, il vous informe qu'un éclat de cristal fut livré il y a quelques temps accompagné d'un ordre formel : vous le montrer immédiatement. Soupçonnant un piège, les mages de votre concile décidèrent de l'étudier. Ne trouvant aucun piège magique ou sort pouvant porter atteinte à leur Reine, ils vous le confie.\n"
+"\n"
+"Un visage démoniaque apparaît dans le cristal dès que vous approchez. Le visage est barbu, cornu et ses dents acérées luisent. Un sourire ironique figé se change rapidement en ricanement alors qu'il se met à parler. \"Ah, la célèbre Catherine Gryphonheart, ou devrais-je dire Ironfist. Cela me semble un nom bien plus approprié pour vous. Au cas où vous ne le sauriez pas, je suis Lucifer Kreegan, Roi de Eeofol et l'Annonceur de la Destruction. J'espère que vous réalisez combien les efforts que vous faites pour m'attaquer sont vains, comme le prouve la pathétique invasion que j'ai repoussée presque jusqu'à votre propre capitale. Vous ne pouvez pas gagner face à la puissance de mes armées ou le pouvoir de mon arme secrète. Ce jour verra la fin de votre précieux Antagarich, Enroth, et tout ce qui est sous ma surveillance. Préparez-vous à l'oubli, Catherine, Reine d'Erathia, car il ne saurait tarder.\" Sur ce, l'image disparaît et, restée seule, vous sentez encore la menace planer autour de vous. Marmonnant quelque chose au sujet d'hommes fous, vous retournez à votre conseil de guerre, et préparez les prochaines batailles."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:4eda116e484b51a5"
+msgstr "A la recherche d'Armageddon"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:9ca92294f924817c"
+msgstr "Xeron doit rassembler l'Epée Flamboyante, le Plastron Vulcain, et le Bouclier des Damnés. S'il meurt, les espoirs d'Eeofol meurent avec lui. Il est limité au 12ème niveau, mais conserve ses caractéristiques et son livre de sorts pour le prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.66.21.0.name"
+msgid "fnv:402c56be47de640c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.28.63.0.name"
+msgid "fnv:cb376e4e85f86e51"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.66.64.0.name"
+msgid "fnv:ef484e2c2c8cf0fa"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.29.6.0.name"
+msgid "fnv:3636f02946e90ced"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.30.35.0.name"
+msgid "fnv:d98482972c915c09"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.5.44.0.name"
+msgid "fnv:5e88edbdc3958709"
+msgstr ""
+
+msgctxt "scenario.2.object.11.25.0.artifact.message"
+msgid "fnv:c832ca4f8c38504c"
+msgstr "Brillant au soleil se trouve un plastron qui luit d'une inquiétante lumière orange. Vous vous approchez et remarquez que des flammes semblent danser à l'intérieur du métal, sous la surface même du plastron. Voici une vision des plus étranges. Vous reconnaissez immédiatement ce que vous recherchez depuis si longtemps, Le Plastron Vulcain."
+
+msgctxt "scenario.2.object.1.56.0.artifact.message"
+msgid "fnv:bbe0df9580cf864b"
+msgstr "Sur un sol chatoyant chargé d'une énergie magique frémissante, vous remarquez un bouclier protégé par des flammes diaboliques. Rouges et noires, ces flammes caressent en surface le bouclier et soulignent son contour d'une manière menaçante."
+
+msgctxt "scenario.2.object.1.7.0.artifact.message"
+msgid "fnv:c5709936d0559ab6"
+msgstr "Sur un petit autel est posée une épée, sa lame forgée dans les flammes putrides de l'Enfer. Elle vous appelle et vous faîtes vôtre son désir sournois de carnage en la portant à vos côtés."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.6.4.0.name"
+msgid "fnv:c82745eb8ffcb688"
+msgstr ""
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:0bf9e432e1e2d912"
+msgstr "\"Mon loyal Xeron, tu dois mener à bien la glorieuse tâche de localiser les objets magiques nécessaires à la fabrication de l'Epée de l'Apocalypse. Mis à part tes échecs passés, tu es le plus à même d'accomplir cette tâche. C'est ce que m'ont dit mes visions,\" ajoute Lucifer sur un ton calme mais implacable. \"Les trois héros Elémentaires qui t'ont battu par le passé ont été localisés et semblent sous contrôle pour l'instant. Bien qu'ils se soient moqués de toi en rassemblant ce que tu cherchais avant ton arrivée, tu dois te concentrer sur ta quête. Ne laisse pas des choses insignifiantes comme la fierté te barrer la route. Xenofex fut un idiot en s'autorisant à être arrogant et fier. Ce sont ces choses qui l'ont mené à sa perte face aux héros d'Erathia.\" \"Les Chaînes de Gladiateur t'ont été confiées comme moyen de t'assurer que ces héros ne t'échapperont pas. Traque-les, localise les objets magiques dont tu as besoin, et punis les pour héros leur transgression. Comment osent-ils donc te barrer la route ?\" \"Tu as été choisi pour ta loyauté et ta ténacité. Ne me déçois pas. Je suivrai tes progrès.\" Sur ce, l'image disparaît et vous voici responsable de vos décisions et stratégies. Cette fois, vous faîtes le serment au nom de tout ce qui est obscur et démoniaque, de ne pas échouer. Faillir, c'est mourir ; réussir, c'est votre unique but."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:4a5e92acd01b4d2e"
+msgstr ""
+"Accompagné d'un \"vlaf\" et d'un nuage de soufre, se téléporte Xex, le messager que vous avez envoyé pour localiser un sage possédant des informations. Xex tient sous son emprise un petit humain aux traits sombres et à la moustache épaisse. L'homme époussette ses habits comme s'il pouvait enlever l'odeur nocive de la téléportation démoniaque. \"Etes-vous celui que je cherche, humain ?\" Sleen à l'air un peu nerveux, mais salut bien bas son interlocuteur et répond \"C'est bien moi, Juge Sleen, Maître Sage et Historien des Arcanes.\" \"Dis-moi tout ce que tu sais des trois héros des Conflux qui m'ont échappé ces dernières semaines. Je veux savoir tout ce que tu sais ou je t'arrache le coeur et en fait mon goûter.\" Déglutissant avec difficulté, Sleen répond: \"Il y a Fiur du domaine du Feu, Ciele de l'Océan Eternel, et Erdamon du Plan de la Terre. Fiur garde le Bouclier des Damnés; Ciele l'Epée Flamboyante; et Erdamon le Plastron Vulcain. Assemblés correctement, les trois objets magiques forment une arme d'une puissance incommensurable, surnommée plus justement l'Epée de l'Apocalypse.\"\n"
+"\n"
+"Excellent, humain. Tu vas pouvoir vivre une heure de plus. Et dis-moi, où puis-je trouver ces héros ?\" Vous commencez alors à jouer avec vos doigts et prenez une attitude méditative.\n"
+"\"Fiur se trouve au sud ouest. Je ne connais pas la localisation des deux autres votre grandeur,\" susurre Sleen. \"Mais je serais heureux et honoré si vous m'autorisiez à rechercher les endroits où vivent ces deux insaisissables.\"\n"
+"\"Très bien, Sage, mais si vous ne me rapportez pas ces informations dans une semaine, j'enverrai Xex vous prendre votre coeur palpitant pour mon souper. Maintenant PARTEZ !\" Sur ce, Xex saisit le sage apeuré et \"vlaf\" disparaît. Vous souriez d'un sourire démoniaque et appelez vos capitaines. Fiur est à nouveau à portée de vos mains et ne pourra pas fuir cette fois."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:201145e5a0facc7f"
+msgstr "La nuit dernière, vous marchiez à vive allure dans le noir, considérant les différentes possibilités, quand soudain vous avez entendu un bruit sur votre gauche. Doucement, vous vous êtes tourné pour voir la source de ce bruit. A votre grand plaisir, vous avez remarqué un petit elfe se dandiner dans un arbre avec une longue vue et un carquois de flèches. Un petit sourire intérieur et vous vous téléportez à côté de l'elfe. La puanteur du soufre remplit les narines de l'elfe et faillit le faire vomir. Avec un sourire démoniaque, vous l'avez ramené au camp pour l'interroger. L'interrogatoire fut long et atrocement douloureux pour l'elfe, mais hélas, il ne parla pas. Le leader de ces raids doit être localisé pour pouvoir traiter cette affaire."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:0f96bfa47465df11"
+msgstr "Vos disciples rapportent que plusieurs trains d'approvisionnement ont été attaqués, pillés et les chariots détruits. Malheureusement les bandits se sont échappés avant qu'aucun ne puisse être capturé. Cela va être un problème coûteux."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:d8d14f21240a3ad2"
+msgstr "Le rabat de votre tente est rejeté sur le côté et une silhouette humaine est projetée au sol. Un large sourire découvrant vos dents contracte les muscles de votre visage et vos yeux se baissent sur la forme pathétique d'un homme gisant à terre, brisé et meurtri. \"Bonjour Sleen, qu'est-ce qui t'amène à ma porte en ce jour lugubre ?\" Sleen roule simplement sur le dos et tente de recouvrer une vision correcte, sérieusement étourdi par vos gardes un peu trop nerveux. \"Je vous apporte des nouvelles, Votre Eminence, des deux héros des Conflux que vous cherchez. On peut trouver Ciele, la Charmeuse Océane, près de la ville de Phaedral qui est très fortifiée. Erdamon, le Dompteur de la Terre, se trouve au sud-est de cette ville, et pas trop loin non plus,\" dit l'humain le regard fuyant, ses yeux mobiles, cherchant une sortie au cas où ce sombre seigneur ne serait pas apaisé par son rapport. \"Très bien, humain. Tu vas pouvoir retourner à ta minable petite vie. Je t'épargnerai comme je te l'ai dit. Maintenant dehors ! Hors de ma vue avant que je ne décide de prendre mon souper. XEX ! Eloigne ce pathétique mollusque. Emmène-le dans un endroit... très déplaisant.\" Aussitôt, la brute démoniaque Xex attrape Sleen par le poignet et \"Vlaf\", disparaît. De retour quelques instants plus tard, Xex raconte qu'il a laissé Sleen dans les brumes d'une bataille entre l'armée d'un jeune magicien des Archimages et un groupe de dragons violets aux ailes de papillon. Cela lui sembla assez déplaisant sans pour autant le laisser pour mort."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:319f431f57ed7f13"
+msgstr "Des rapports commencent à pleuvoir de toute part. Quelqu'un s'est attaqué à de petits campements, et il y a même des raids aventureux dans les villes. Ils sont peu nombreux, mais très puissants. Ces attaques-éclair sont difficiles à contrer, mais vous arrivez à convaincre vos disciples qu'il est possible d'arrêter ces raids de guérilla."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:0da2a2bb6e1e3a19"
+msgstr "L'un de vos espions vous informe qu'une grande cachette remplie d'or et de ressources est située au nord."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:aa6e2415d086709f"
+msgstr "\"Le Roi Lucifer souhaite savoir ce que vous faîtes pour obtenir les pièces nécessaires à l'assemblage de ce dont il rêve depuis des mois maintenant, l'Epée de l'Apocalypse,\" se fit entendre la voix profonde de baryton émanant de l'éclat cristallin rouge gardé dans la \"Chambre de Communication\". Votre coeur bondit dans votre poitrine. \"Je sais où trouver les trois héros que vous cherchez , Maître. Tout ce qu'il me reste à faire est de détruire ces armées de vermines. Je les aurai bientôt en ma possession. Ne craignez rien, je n'échouerai pas.\" \"Arrange-toi pour que tu dises vrai, Xeron. Il me serait détestable de penser à ce qui pourrait arriver si tu échouais.\" La voix s'éteignit dans l'obscurité, la pierre rouge étrangement silencieuse et terne. vous êtes enfin seul."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:fc5340c08bc5fc1a"
+msgstr "Un jeune servant des Abîmes s'avance à grands pas au centre du camp et se fraie un chemin jusqu'à vous. Une fois arrivé, il marque un salut rapide et vous informe qu'une rumeur court sur un accord passé entre la Reine Catherine et ces maudits Conflux Elémentaires pour s'allier contre les puissances d'Eeofol. \"Rien de bien inquiétant. Une fois l'Epée forgée, rien ne pourra résister sur son passage. Ils se noieront tous dans des lacs de sang, avec du feu pour seul épitaphe.\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a8e5b65f1870b291"
+msgstr "Les Ombres de la Forêt"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:981f01ec9f4b78f7"
+msgstr "Gelu doit vaincre tous les ennemis de cette région en utilisant des techniques de guérilla. Il est le seul à pouvoir mener ce raid grâce à ses compétences, et sans lui tout est perdu. Gelu est limité au 12ème niveau, mais conserve ses caractéristiques et son livre de sorts pour le prochain scénario."
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:744c2e2e50a81404"
+msgstr "Gelu est un enfant trouvé, découvert par un membre de la Brigade de la Griffe commandée par le Capitaine Catherine Gryphonheart. Ce membre est maintenant un Général de l'armée d'Erathia."
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:e5d849c247611197"
+msgstr "Le chef de la Garde Forestière serait un enfant d'ascendance mi-humaine mi-elfe Vori."
+
+msgctxt "scenario.3.rumour.3"
+msgid "fnv:7658676f73f2c044"
+msgstr "Le roux flamboyant de la chevelure de Gelu n'est pas habituellement une couleur de cheveux commune aux elfes Vori."
+
+msgctxt "scenario.3.rumour.4"
+msgid "fnv:9673f81036a1717c"
+msgstr "Le Général Morgan Kendal servait jadis dans la Brigade de la Griffe."
+
+msgctxt "scenario.3.rumour.5"
+msgid "fnv:a1f0a771df97fa99"
+msgstr "La Reine Catherine fut jadis un Capitaine de la Brigade de la Griffe."
+
+msgctxt "scenario.3.rumour.6"
+msgid "fnv:b9fddecc7da2c485"
+msgstr "La Brigade de la Griffe est une unité d'élite de l'Armée d'Erathia."
+
+msgctxt "scenario.3.rumour.7"
+msgid "fnv:621c1369f1c1958f"
+msgstr "Gelu est né avec un don pour l'arc. C'est un expert au tir à l'arc."
+
+msgctxt "scenario.3.rumour.8"
+msgid "fnv:857dd5b57115d712"
+msgstr "La Garde Forestière représente les yeux et les oreilles d'Erathia avant une bataille. La dissimulation est leur arme la plus efficace."
+
+msgctxt "scenario.3.rumour.9"
+msgid "fnv:717b776759e78366"
+msgstr "La ville de Diasamere est un lieu intéressant pour travailler et pour vivre."
+
+msgctxt "scenario.3.rumour.10"
+msgid "fnv:0457ffc294798ccd"
+msgstr "A Diasamere, on peut trouver quantité d'informations sur des choses comme les démons Kreegans."
+
+msgctxt "scenario.3.rumour.11"
+msgid "fnv:fb1e887287a98f62"
+msgstr "La première apparition des démons Kreegans eut lieu pendant la Nuit des Etoiles Filantes."
+
+msgctxt "scenario.3.rumour.12"
+msgid "fnv:b1ba8fc642896abd"
+msgstr "Gelu fut élevé par un illustre Général d'Erathia."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.10.17.0.name"
+msgid "fnv:469e64200304e6af"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.67.27.0.name"
+msgid "fnv:f715166e80e86c12"
+msgstr ""
+
+msgctxt "scenario.3.town.67.27.0.event.1.message"
+msgid "fnv:462f3441cdd8b083"
+msgstr "Plusieurs nouvelles recrues sont arrivées."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.35.52.0.name"
+msgid "fnv:60a9a13a2e163c2e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.12.63.0.name"
+msgid "fnv:eb8d0b0a770fef8f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.58.62.0.name"
+msgid "fnv:797fbf3d567d4b68"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.27.37.0.name"
+msgid "fnv:9e8193b9ca420642"
+msgstr ""
+
+msgctxt "scenario.3.object.26.2.0.scroll.message"
+msgid "fnv:3c9eeb2ce4afb5df"
+msgstr "A moitié enfoui dans le sol, aux abords de la mine, il semble y avoir un petit rouleau. En le dégageant de la terre, vous voyez l'écriture magique danser devant vos yeux. Un sage se précipite pour vous dire de quel sort il s'agit."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.35.5.0.name"
+msgid "fnv:b29a6e0d9de0ea0d"
+msgstr ""
+
+msgctxt "scenario.3.object.29.3.0.monster.message"
+msgid "fnv:a6993a5669194448"
+msgstr "Une bande de souriantes petites fées volettent de-ci, de-là, cherchant quelque chose à faire. A votre approche, elles sourient et affluent autour de vous. Celles-ci semblent être des pixies et elles souhaitent ardemment se battre contre les êtres du mal qui envahissent le pays."
+
+msgctxt "scenario.3.object.33.6.0.event.message"
+msgid "fnv:b57a9984714bebca"
+msgstr "Quelle sorte de bizarrerie est-ce là ? L'architecture ne ressemble à rien de ce que l'on peut voir à Erathia, Avlee ou n'importe où ailleurs, sauf peut-être Bracada. Mais que ferait une cité Bracadienne si loin de son pays ? Pire encore, comment est-elle venue ici alors qu'elle n'y était pas il y a quelques mois ? Voilà des questions judicieuses, peut-être que pénétrer dans cette ville apportera des réponses."
+
+msgctxt "scenario.3.object.32.15.0.monster.message"
+msgid "fnv:2c92b4a30df95d98"
+msgstr "\"Nous avons trouver ces gantelets. Nous avons pensé que vous aimeriez peut-être les avoir.\""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:40f916fe7fff9339"
+msgstr "Gelu, vous avez été prévenu tôt ce matin que vos compétences spéciales étaient requises pour un plan osé. Pendant que Catherine et les forces d'Erathia contiennent l'armée d'Eeofol sur la frontière ouest, on vous a ordonné de vous infiltrer à Avlee accompagné d'une petite troupe de guérilleros pour y harceler l'ennemi. On vous a aussi demandé de recruter des alliés parmi la population locale. Dans ce but, vous avez installé votre camp de base dans la ville de Diasamere le long de la frontière d'Avlee et d'Eeofol. Les elfes vous ont offert un abri et vous ont aidé à préparer le prochain combat. La région est parsemée de petites garnisons et d'avant-postes. Un grand nombre de mercenaires, dont certains ont participé aux récentes guerres, se sont installés dans cette région. Beaucoup sont loyaux à Avlee, mais certains préfèrent rester neutres et se battront pour le rester. Le mouvement, la dissimulation et des tactiques astucieuses sont les clés victorieuses de cette Guerre Obscure, et non pas la force brute, car l'ennemi est véritablement puissant. Bonne chance !  "
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:df1321b994fa2878"
+msgstr "Les hommes que vous avez envoyés pour opérer des raids sur les lignes d'approvisionnement ennemies sont revenus avec un beau butin."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:c6007564fed583e0"
+msgstr "Au moment où vous enjambez une petite flaque d'eau, vous entendez une voix aérienne et douce vous appeler. La voix est celle d'une femme, vous semble-t-il. Vous vous agenouillez auprès de la minuscule mare et regarder à travers l'eau immobile. A votre surprise, s'y trouve le visage d'une femme d'une grande beauté. Elle vous fait signe, murmurant votre nom, des vents chauds soufflant sur l'eau, ridant légèrement la surface. \"Je suis Ciele, la Charmeuse des Océans. Je représente le Plan Elémentaire de l'Eau et je suis une parmi beaucoup ici qui protègent ce monde de ceux qui souhaiteraient le dégrader. Je t'envoie ce message Gelu, parce que ta destinée va suivre des chemins similaires aux nôtres. Méfie-toi du Seigneur Sombre, car il est sur le point de forger une arme d'une puissance incommensurable.\" C'est alors qu'un vent froid se leva et éparpilla l'eau, dissipant l'image de Ciele. Déconcerté par cet avertissement, mais attiré par cette femme d'une certaine façon, vous chevauchez votre monture et reprenez le cours de votre mission, décidant que ce message crypté devra attendre : pour l'heure, vous devez vous hâter."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:4769a52187886d28"
+msgstr ""
+"Une caravane de gitans passe près de votre camp et plusieurs de vos hommes décident de se faire dire la bonne aventure. Comme c'est une période troublée et que la possibilité d'être tué est grande, vous autorisez vos hommes à prendre part à cette petite distraction. Vous décidez même de vous joindre à eux. La gitane, une femme se faisant appeler Nayestra l'Oracle, lit leur avenir, l'un après l'autre, pour certains il est plutôt bon, pour d'autres c'est plutôt moyen. Finalement, votre tour arrive. En voyant votre teint pâle, vos yeux noirs de jais, et vos cheveux roux flamboyants, elle recule, surprise. Votre étrange apparence et votre saisissante présence l'intriguent et lui font peur, mais c'est une professionnelle. Elle prend votre main, vous mène à sa table et commence à déchiffrer votre paume. Ce qu'elle voit est très étrange. Votre ligne de vie est incertaine, cependant votre destinée est claire. Vous allez devenir un personnage très célèbre, d'une grande importance, néanmoins la route sera tortueuse également. Quelque chose dans votre avenir lui fait marquer une pause. Elle voit le mal dans votre avenir, et pourtant elle ne peut savoir s'il s'agira d'une force extérieure influençant votre destinée ou quelque chose venant de l'intérieur. Gelu possède une dualité des plus étranges assurément.\n"
+"D'où vous venez et où vous allez sont des informations floues, quelque chose que Nayestra n'a jamais vu auparavant. Chacune de ces choses vous sont dites l'une après l'autre et vous écoutez avec une grande attention, suspendu à chacun de ses mots. Lorsque vous vous levez pour sortir de sa tente, vous lui remettez une gemme et quelques pièces d'or, puis partez, la saluant comme si elle était de lignée royale. Elle rayonne en voyant la récompense, car tout ce qu'elle demande habituellement se résume à quelques pièces d'argent et que vous promettiez de vous de donner le meilleur de vous-même. Vous êtes en fait un héros, au moins pour elle."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:95ea2d0f2c9e6984"
+msgstr ""
+"Deux guerriers traînant un troisième homme entrent dans le camp tôt dans la matinée. L'homme qu'ils portent est gravement blessé et semble aux portes de la mort. Les soigneurs se précipitent vers lui et commence à oeuvrer lorsque vous vous approchez. A première vue, vous remarquez que cet homme est un spadassin de la Brigade de la Griffe. Comment est-il arrivé si loin au nord, vous ne le savez pas mais le fait est qu'il est bien là. Au moment où vous vous agenouillez près de lui, il s'agrippe aux revers de votre manteau et d'une voix sifflante prononce cet avertissement. \"Il y a une créature dans les parages, mon seigneur, un diable nommé Xeron...toux...il cherche l'Epée de l'Apocalypse...toux... . Mon unité fut envoyée ici par ... toux ... le Général Kendal pour vous aider... râle... . Je suis le seul survivant. Xeron est sur le point de ... toux... forger l'Epée. Il va l'utiliser... râle... pour nous détruire... toux ... tousssss.\"\n"
+"Ses mots se fondent dans le silence et il retombe mort. Son corps se détend, sans vie, et les mots de cet homme se gravent dans votre esprit. Quelle est donc cette Epée de l'Apocalypse et qui est ce Xeron dont vous ne cessez d'entendre parler ? Il vous faut des réponses et vite, car Erathia manque de temps."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:a63e12ba6a4c5550"
+msgstr "Vous êtes conscient d'un danger, une sensation étrange de picotements dans la nuque. Vous vous retournez l'épée en main, rapide comme l'éclair, et vous faîtes face à une créature sortie de terre. Sa forme est vaguement humanoïde et mesure environ un mètre de haut. Elle vous salut, se présente comme un disciple d'Erdamon, et prétend porter un message destiné à vous seul. Déconcerté, vous l'invitez à poursuivre, bien qu'avec circonspection. \"Vous êtes connu sous le nom de Gelu, n'est-ce pas ? Bien, je suis Erdamon, le Façonneur de la terre. Je viens du Plan Elémentaire de la Terre et j'ai été envoyé pour protéger ce monde de ceux qui voudraient le détruire. Ciele m'a dit que vous aviez parlé avec elle. J'imagine que vous avez déjà rencontré les disciples du Seigneur Sombre ? Excellent. Le Seigneur Sombre a beaucoup de noms et de nombreux disciples, le pire d'entre eux étant Xeron, engeance mi-humaine mi-démon. Attention à lui, car il a une grande connaissance des arts diaboliques en plus d'avoir une affinité avec tout ce qui est démoniaque.\" Puis la petite créature réintégra la terre comme si elle n'en était jamais sortie. Pensant que vous aviez simplement fait un rêve, vous vous rallongez et réfléchissez à ce que cet Erdamon vous a dit."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:56d845fcdf734ac7"
+msgstr ""
+"La nuit dernière, assis autour du feu de camp, vous et quelques-uns de vos plus loyaux conseillers furent jetés en arrière lorsque soudainement les flammes explosèrent en tourbillonnant. Les flammes s'élevèrent vers le ciel et s'unirent donnant naissance à une forme humanoïde, ses yeux brûlant d'un vert scintillant. \"Je viens parler au guerrier mi-humain connu sous le nom de Gelu, celui dont les yeux sont noirs comme l'obsidienne, dont la peau est blanche comme l'albâtre et les cheveux couleur de feu. On me nomme Fiur, le Chevaucheur du Feu. Je suis celui qui, né du feu, vient défendre ce monde de ceux qui veulent le détruire. Une ombre maléfique s'étend sur ce monde, gagnant du terrain chaque jour. L'être nommé Xeron est un serviteur du Seigneur Sombre et est en ce moment même à la recherche des outils dont il a besoin pour créer une arme d'une puissance destructive terrible, l'Epée de l'Apocalypse. Mes semblables, des héros des Conflux, Ciele et Erdamon, ont caché ces outils dans un pays lointain. Cependant, ce Xeron nous a localisés malgré tout. Il est puissant et nous devons essayer de l'arrêter, mais nous craignons maintenant de ne pouvoir empêcher la création de l'arme. Nous pouvons, néanmoins, vous informer que le porteur de l'Epée n'est pas invincible.\"\n"
+"Ces mots prononcés, les flammes s'embrasèrent en un grand phoenix flamboyant dont le souffle illumina le ciel, repoussant l'obscurité de la nuit le temps d'un soupir. Puis il s'en retourna dans la fournaise et retrouva sa forme de simple feu de camp, comme si rien ne s'était produit."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:88fbe3b9e2a5699d"
+msgstr "Le Messager de la Mort"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:4a590f1d88fa8451"
+msgstr "Xeron doit trouver le Grand Forgeron Khazandar et doit l'obliger à forger l'Epée de l'Apocalypse. Si Xeron meurt, tout est perdu. Xeron est limité au 24ème Niveau."
+
+msgctxt "scenario.4.rumour.1"
+msgid "fnv:b217d63d1125687e"
+msgstr "Xeron est né de l'union d'un chevalier d'Erathia et d'une succube."
+
+msgctxt "scenario.4.rumour.2"
+msgid "fnv:9d3c9552ea815f98"
+msgstr "Le père de Xeron fut séduit par une succube. Elle épargna sa vie.   De ce fait, il fut corrompu et ne fut plus jamais le même."
+
+msgctxt "scenario.4.rumour.3"
+msgid "fnv:47618de1eda1b1e7"
+msgstr "Khazandar fut jadis un alchimiste à Bracada."
+
+msgctxt "scenario.4.rumour.4"
+msgid "fnv:167ca3d7bfd62de4"
+msgstr "Khazandar fut jadis un magicien qui se fit chasser de Bracada à cause de ses manières trop brutales."
+
+msgctxt "scenario.4.rumour.5"
+msgid "fnv:9315bd9511ad8120"
+msgstr "Le Forgeron fut jadis un magicien, mais il ne termina jamais ses études."
+
+msgctxt "scenario.4.rumour.6"
+msgid "fnv:be95fee486952a42"
+msgstr "On dit que Khazandar fut l'apprenti de Galen, un forgeron qui créa une puissante épée pour le Seigneur Haart."
+
+msgctxt "scenario.4.rumour.7"
+msgid "fnv:df7777d1c836ba2f"
+msgstr "Ainsi Khazandar vécu jadis dans la Baie de Tarach et eut la tâche de faire un marteau indestructible pour le grand prêtre du Temple de Baa."
+
+msgctxt "scenario.4.rumour.8"
+msgid "fnv:280467777267ad51"
+msgstr "La Baie de Tarach est une ville portuaire de Bracada dont la réputation est d'être un havre pour les gens qui vivent dans l'illégalité. Ce n'est pas un endroit agréable."
+
+msgctxt "scenario.4.rumour.9"
+msgid "fnv:1dadd15ce2b68007"
+msgstr "Xex est un ami d'enfance de Xeron. Il lui est loyal depuis très longtemps."
+
+msgctxt "scenario.4.rumour.10"
+msgid "fnv:f071ac72f6957bf2"
+msgstr "Les Kreegans vénèrent des dieux mauvais tel que Erebus, le Dieu de l'Obscurité et de la Destruction."
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.99.79.0.name"
+msgid "fnv:4072311a196c0b71"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.58.67.0.name"
+msgid "fnv:8ab5d424f21ffc0a"
+msgstr ""
+
+msgctxt "scenario.4.town.101.48.0.name"
+msgid "fnv:78a4bda65c8730e6"
+msgstr "Pic de la Dagu"
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.75.13.0.name"
+msgid "fnv:5d51686695cbdfba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.22.94.0.name"
+msgid "fnv:6398474336d28aef"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.23.62.0.name"
+msgid "fnv:17d21c1bfcf4ff99"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.15.9.0.name"
+msgid "fnv:e22a2dcaaa343f18"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.50.96.0.name"
+msgid "fnv:9ebcfae294b995b5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.67.43.0.name"
+msgid "fnv:d836d68f2135d82c"
+msgstr ""
+
+msgctxt "scenario.4.town.104.16.0.name"
+msgid "fnv:61fe315d563c72ea"
+msgstr "Hall des Vanda"
+
+msgctxt "scenario.4.object.34.62.0.event.message"
+msgid "fnv:29be6572a2291d38"
+msgstr "Un peu en amont se trouve un accès à un vieux réseaux de tunnels relié à Nighon. Enfin les informations de Sleen vont être payantes."
+
+msgctxt "scenario.4.object.28.50.1.seer.proposal"
+msgid "fnv:f7104c6282c6d298"
+msgstr "En approchant de la hutte, vous entendez une mélodie étrange provenant de l'intérieur. C'est un air triste mais rebelle, empli d'amertume et de colère. Vous êtes intrigué par cette chanson et montez jusqu'à la porte que vous poussez du pied. Assis tranquillement dans un fauteuil à bascule un vieil homme avec une grande barbe blanche, fume une pipe. Les yeux dans le vide, il a le regard fixe. Eclaircissant votre voix, vous attirez son attention, en quelque sorte. \"Oui? Que voulez-vous?\" demande le vieil homme irrité. \"Je suis un homme occupé, alors dépêchez-vous\". \"Je viens de loin, vieil homme. On dit que vous vous prénommez Khazandar, le Grand Forgeron, et que vous êtes le seul à pouvoir assembler l'Epée de l'Apocalypse. J'ai apporté les légendaires objets magiques nécessaires au rituel. Tout ce qu'il vous reste à faire est de forger l'Epée.\"    Le vieil homme vous regarde, choisit ses mots soigneusement et tire sur sa pipe. \"Ainsi, vous êtes finalement venu me demander de créer mon dernier chef-d'oeuvre. Oui, je suis Khazandar et oui, je vous ferai votre épée. Toutefois, j'y mets quelques conditions. Premièrement, je veux être épargné par votre Apocalypse. Deuxièmement, je veux être payé... bien payé. Je pense que 30 000 pièces d'or devraient suffire. Une fois que je les aurai, vous pourrez apporter les objets magiques à mon apprenti et je vous ferai votre épée.\""
+
+msgctxt "scenario.4.object.28.50.1.seer.progress"
+msgid "fnv:0a5987c27128dea7"
+msgstr "Vous regardant fixement, la respiration difficile, Khazandar tousse et crache des glaires verdâtres à vos pieds. \"Quand vous aurez mes 30 000 pièces d'or, je ferai votre épée. Pas avant. Partez!\""
+
+msgctxt "scenario.4.object.28.50.1.seer.completion"
+msgid "fnv:e5ee9b22b59f8865"
+msgstr "\"Enfin! Voilà, donnez-moi l'or! Au fait, puisque vous y allez de toute façon, apportez ceci également à mon apprenti, il le cherche. Je vous rejoins d'ici peu, dès que j'aurai fini mon travail ici. Alors je vous fabriquerai votre arme.\""
+
+msgctxt "scenario.4.object.45.63.1.event.message"
+msgid "fnv:6b55fbb7d1305eb2"
+msgstr "L'air est chargé de l'odeur humide et moisie de la fiente de dragon. Suivre ce chemin n'est peut-être pas une bonne idée."
+
+msgctxt "scenario.4.object.58.67.1.event.message"
+msgid "fnv:2a46c6e22b942a51"
+msgstr "L'électricité crépite au-dessus de vos têtes et plusieurs de vos hommes ont les cheveux dressés sur leur tête. Voilà qui est étrange..."
+
+msgctxt "scenario.4.object.62.68.1.event.message"
+msgid "fnv:53f6f8b89e357f2b"
+msgstr "Des vagues de chaleur émanent de ce passage. Peut-être qu'un sympathique lac de lave vous attend là-haut. Au moins, vous pourriez vous détendre et relâcher la tension de vos muscles. Cependant, avec la chance que vous avez, vous n'en espérez pas tant."
+
+msgctxt "scenario.4.object.44.72.1.event.message"
+msgid "fnv:f750d5252188c1a4"
+msgstr "L'odeur de renfermé dans ces profondeurs est étouffante. Un sentiment d'incertitude vous étreint le coeur. Dommage que Sleen n'ait pu en fin de compte trouver cette satanée hutte. Ne serait-ce pas le crépitement des flammes que vous entendez ?"
+
+msgctxt "scenario.4.object.54.53.1.event.message"
+msgid "fnv:88c3083560a168d2"
+msgstr "Du fond de la caverne retentit un son que vous n'aviez jamais entendu auparavant. C'est une sorte de plainte doublée d'un crépitement. Vous n'êtes pas vraiment sûr de sa provenance, d'ailleurs ça pourrait très bien n'être que le vent qui vous joue des tours...mais peut-être que non."
+
+msgctxt "scenario.4.object.22.67.1.seer.proposal"
+msgid "fnv:50e37e43681b3b64"
+msgstr "\"Mon maître avait dit que vous viendriez. Il m'a demandé de vous recevoir ici et de m'attendre à ce que vous déposiez plusieurs objets magiques. Avez-vous l'Epée Flamboyante, le Plastron Vulcain et le Bouclier des Damnés ? Ah oui, il a aussi mentionné le fait que vous auriez ma Sphère d'Immanence. Je la cherche depuis des mois. Avez-vous toutes ces choses?\""
+
+msgctxt "scenario.4.object.22.67.1.seer.progress"
+msgid "fnv:a94b7945bad67930"
+msgstr "\"Si vous n'apportez pas tout ce qui est nécessaire, comment voulez-vous que mon maître et moi-même travaillions sur votre Epée? Nous devons procéder dans l'ordre, ou alors les procédés complexes utilisés n'auront aucun effet et l'Epée sera inutilisable.\""
+
+msgctxt "scenario.4.object.22.67.1.seer.completion"
+msgid "fnv:d92e7e1e430c16e2"
+msgstr "Khazandar et son apprenti se retirent et bientôt vous entendez des incantations, le fracas du marteau sur l'acier, et des injures fuser lorsque le marteau tombe malencontreusement sur une main. Après un certain moment, le vieux Khazandar émerge de la forge portant une épée enveloppée dans une toile épaisse.   Il ôte délicatement la toile et vous découvrez une arme à l'intérieur de laquelle palpite une lumière. L'épée est étrange, et vous n'en avez jamais vue de semblable en Antagarich à ce jour. La garde a la forme d'un aigle et la lame constitue une étrange continuité, cependant elle porte infailliblement la marque du mal. \"Voici votre épée, être Obscur. Merci pour votre paiement. Maintenant laissez-moi.\""
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:410a4116f5051f68"
+msgstr ""
+"\"Sleen nous a fourni le nom de l'homme que vous devez trouver. Le Grand Forgeron Khazandar, un alchimiste et forgeur d'armes d'une grande réputation, qui est le seul homme dans tout l'Antagarich qui possède la connaissance et les compétences pour forger l'Epée de l'Apocalypse. Trouve-le, Xeron. Trouve-le et oblige-le à forger l'Epée, et s'il n'y consent pas, fais-le souffrir jusqu'à ce qu'il accepte. Ma vision deviendra réalité et c'est toi qui lui donnera vie. \n"
+"\n"
+"D'après Sleen, il est retenu quelque part dans la région des Terres Contestées, protégé par ces maudits Conflux. Détruis-les. Fais-les souffrir pour avoir oser se tenir sur le chemin de la destinée. Tu es trop proche de la victoire pour être arrêté par cette vermine. Si tu réussis, les récompenses seront à la hauteur. Si tu faillis, je me ferai un manteau de ta peau et tes yeux orneront mes anneaux\".\n"
+"La vision quitte l'éclat cristallin rouge, et vous appelez Sleen à vos côtés. Xex, votre loyal serviteur, se téléporte et revient rapidement avec un homme apeuré. \"Alors Sleen, voici ce que tu vas faire pour moi. Trouve-moi où habite ce forgeron. Echouer n'est pas une option.\""
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:d90888bca649419c"
+msgstr "Xex se téléporte à côté de vous, un message sur ses lèvres. S'agenouillant devant son seigneur et maître, Xex commence son rapport. \"Mon maître, je viens vous informer que malheureusement notre ennemi a repris ses attaques sournoises sur nos lignes d'approvisionnement. Nous avons perdu trois caravanes de plus et ce maudit guerrier à la peau blanche a laissé sa marque sur l'un des wagons.\" \"Relève-toi Xex, mon loyal compagnon. J'ai une tâche pour toi. Va trouver Sleen et met un nom sur ce mystérieux guerrier à la peau blanche. Je souhaiterais connaître son nom, que je puisse le nommer lorsque je le tuerai.\""
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:4c18e710f8e0557a"
+msgstr ""
+"Sleen trébuche sur le sol, ayant été poussé ici par Xex. Vous vous tournez et faîtes face au petit homme qui vous a fourni de bien intéressantes informations. Vous remarquez des gouttes de sueurs perlant sur son visage et vous savez qu'il est sous l'emprise de la terreur. Il est évident que Sleen a toujours peur que vous mettiez à exécution la menace de dévorer son coeur. \"Je vous apporte des nouvelles, Votre Eminence,\" déclare Sleen terrorisé. \"Le Grand Forgeron Khazandar est gardé dans une simple hutte quelque part dans les tunnels utilisés par les puissants Seigneurs de Nighon lors de l'invasion d'Erathia il n'y a pas si longtemps. Il sera d'autant plus facile à repérer qu'il sera entouré de nombreux gardes.\"\n"
+"\"Félicitations Sleen, tu as réussi à agréablement me surprendre en ce qui concerne tes talents d'indicateur. Peut-être que je n'aurai pas à te manger après tout. Néanmoins, je ne prévoirais rien à long terme si j'étais toi.\""
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:cb35fec7912f6ca6"
+msgstr "Un démon messager entre précipitamment alors que vous teniez conseil aux premières heures de l'aube. Furieux de l'intrusion, vous attrapez le démon par la gorge et le soulevez de terre. Votre souffle fétide sur son visage, vous lui demandez pourquoi vous avez été interrompu.   \"Mon maître, je viens vous délivrer un message envoyé par nos espions patrouillant sur les Terres Contestées. Ils parlent d'une réunion entre les Seigneurs Elémentaires des Conflux et la Reine Catherine. Ils disent aussi qu'un accord a été passé entre les deux armées. Ils sont maintenant alliés !\" arrive à croasser le démon juste avant que vous ne brisiez sa trachée. Jetant son corps sans vie au sol, vous explosez de rage. \"Apportez-moi Sleen ! Je veux savoir pourquoi cette petite information lui a échappé. Je veux savoir pourquoi la Reine Catherine est toujours en vie ! Je veux savoir pourquoi je suis ENTOURE d'incompétents ! Xex ! Débarrasse-moi de cette masse inutile d'excrément de griffon. J'ai besoin de réfléchir.\""
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:891c11be28c4c7af"
+msgstr "Xex apparaît dans la tente et s'agenouille devant vous alors que vous étiez profondément absorbé dans l'examen des cartes. Vous vous retournez et posez votre main sur l'épaule de Xex. \"Qu'y a t'il mon cher compagnon ? Encore de mauvaises nouvelles ? N'hésite pas à tout me dire.\" \"J'ai de graves nouvelles pour vous, mon maître. Nos espions m'ont informé que la Reine Catherine et ses forces avancent actuellement sur Kreelah. Nos lignes septentrionales n'ont pas réussi à suffisamment percer ses défenses pour gagner du terrain sur Erathia et j'ai des raisons de croire que le Roi Roland l'y a aidé en lui envoyant des troupes. Lui-même a fait une percée sur Eeofol. Mon seigneur, je crains que nous ne soyons battus.\" \"JAMAIS !\" Vous giflez Xex, le propulsant en arrière. \"Je n'arrive pas à croire que nous en soyons arrivé là. Je ne tolérerai plus jamais l'échec. Je veux qu'ils soient tous massacrés. Anéantissez-les. Ne laissez aucun survivant. ALLEZ !!\"   Xex s'empresse de sortir de la tente alors que vous libérez votre fureur sur la table où est posée la carte. Cartes et pions volent à travers la tente, s'éparpillant comme des spores emportés par le vent. \"Sache ceci, Catherine Ironfist, j'aurai ma revanche. Je jure par Erebus l'Obscur que j'écorcherai vif devant les yeux de votre fils. Mon courroux s'abattra sur vous !\""
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:eb6a984ebdcb6e85"
+msgstr "La mine abattue, Xex entre dans vos quartiers, faisant triste figure. Il vous apporte certainement de graves nouvelles. Il s'agenouille comme la tradition le veut, mais est prié de se relever et de faire son rapport. \"Mon maître, j'ai le regret de vous informer que votre mère a péri dans la bataille. Il s'agit de ce guerrier à la peau blanche qui ne cesse de nous harceler. Elle combattit vaillamment mais fut tué par ce maudit homme lors d'un raid qu'il menait. Je suis vraiment désolé, mon Seigneur,\" déclare Xex en faisant un pas en arrière. \"Laisse-moi.\" Seul dans la tente, vous tombez à genoux et vous sanglotez. Bientôt vos pleurs se transforment en rire, un rire sans joie, un rire exhalant une rage démente. Quelques instants plus tard, votre colère explose et vous débitez un flot d'injures, détruisant tout ce qui passe à porter de vos mains. "
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:acd94dcf74c4ed1f"
+msgstr "Des rêves obsédants troublent votre sommeil. Vous voyez des esprits venir à vous, avec un avertissement. \"Le cours présent de vos actions vous mène droit à la destruction et à votre perte.\" Vous leur riez au nez et les visions deviennent plus effrayantes encore. Pourtant vous continuez à vous moquez de leurs pathétiques essais pour vous décourager d'accomplir votre mission. Vous avez dû affronter des choses bien plus terrifiantes dans votre existence que ces fantômes insipides hantant votre sommeil."
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:ac385e59434c9d32"
+msgstr "Le Retour du Roi"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:db464ecc30781493"
+msgstr "Roland doit vaincre les armées démoniaques qui ont établi leur campement de l'autre côté du Grand Lac. Sans Roland, les hommes battront en retraite et la partie sera perdue. Roland est limité au 24ème niveau. Il conserve ses caractéristiques et son livre de sorts pour le prochain scénario."
+
+msgctxt "scenario.5.player.2.hero.144.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "Gén. Kendal"
+
+msgctxt "scenario.5.rumour.1"
+msgid "fnv:1865d7e70eabad82"
+msgstr "Dissimulé sur une île au milieu du Grand Lac est situé un havre pour les voleurs qui entreposent des objets magiques volés d'une puissance variable."
+
+msgctxt "scenario.5.rumour.2"
+msgid "fnv:d4f1a39ceafe704a"
+msgstr "Le presque inépuisable trésor des pirates de Regna peut être trouvé sur une île à l'est de Faler-sur-Mer."
+
+msgctxt "scenario.5.rumour.3"
+msgid "fnv:d48668e52e444794"
+msgstr "Le Grand Lac fut jadis une cachette pour les pirates de Regna lorsqu'ils fuyaient la Marine d'Erathia. Plus d'un bateau doit toujours être là, attendant les pillards."
+
+msgctxt "scenario.5.rumour.4"
+msgid "fnv:708ce92873a02b51"
+msgstr "L'Amiral Magnus Bonn d'Erathia captura sur ce lac la redoutable femme pirate Pirouette. Elle fut vaincue au combat et par la suite, les pirates de Regna cessèrent d'utiliser ce lac comme cachette."
+
+msgctxt "scenario.5.rumour.5"
+msgid "fnv:b7c3ba23a9677649"
+msgstr "J'ai récemment vu des Hobbits et ils avaient l'air méchant, comme s'ils étaient prêts à se battre."
+
+msgctxt "scenario.5.rumour.6"
+msgid "fnv:97357da3c78d9080"
+msgstr "Eeofol était jadis le pays natal des Hobbits. C'est à dire jusqu'à la Nuit des Etoiles Filantes, quand les démons arrivèrent."
+
+msgctxt "scenario.5.rumour.7"
+msgid "fnv:4b87f56d25d5f89f"
+msgstr "Un chariot d'approvisionnement des Kreegans fut détruit de manière inexplicable la semaine dernière et la seule indication de l'identité des attaquants fut une phrase gravée dans le bois qui disait \"Les Guérilleros de Tavin sont passés par là.\""
+
+msgctxt "scenario.5.rumour.8"
+msgid "fnv:9b670ac59c8e6430"
+msgstr "Quelqu'un d'un grand savoir aide le Général Xeron de Kreegan. Il paraît qu'il avait jadis un contentieux pour un poste de médiateur quelque part."
+
+msgctxt "scenario.5.town.67.7.0.name"
+msgid "fnv:7d6649932e0f04fd"
+msgstr "Croissant Funè"
+
+msgctxt "scenario.5.town.60.29.0.name"
+msgid "fnv:9bcfd32776d38022"
+msgstr "Porte de la Mo"
+
+msgctxt "scenario.5.town.68.67.0.name"
+msgid "fnv:4954b80598f6cff7"
+msgstr "Champ des Pleu"
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.10.33.0.name"
+msgid "fnv:d7c9a972c585d2df"
+msgstr ""
+
+msgctxt "scenario.5.town.36.44.0.name"
+msgid "fnv:706da5949eb61ab0"
+msgstr "Eauglaciale"
+
+msgctxt "scenario.5.town.39.4.0.name"
+msgid "fnv:c6c63cca1da9ee82"
+msgstr "Pont Damné"
+
+msgctxt "scenario.5.town.56.53.0.name"
+msgid "fnv:65edae4b65df3b3f"
+msgstr "Combe du Fauch"
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.24.4.0.name"
+msgid "fnv:5730bb6b75592832"
+msgstr ""
+
+msgctxt "scenario.5.town.5.7.0.name"
+msgid "fnv:9c94eb8c5c9496a1"
+msgstr "Hautefort"
+
+msgctxt "scenario.5.town.7.68.0.name"
+msgid "fnv:3686c97b669e32e9"
+msgstr "Faler-sur-Mer"
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.20.44.0.name"
+msgid "fnv:456486d1856daf35"
+msgstr ""
+
+msgctxt "scenario.5.object.5.8.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "Gén. Kendal"
+
+msgctxt "scenario.5.object.17.56.0.event.message"
+msgid "fnv:5e640bfa4c1106c9"
+msgstr "Ce petit point d'eau salée est en fait le lieu où s'est retiré un puissant Aquamancien. En dérangeant ce lieu de paix, les gardiens qu'il avait ensorcelés pour protéger son corps, lancent une attaque brutale."
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:bcc541d78a6d564f"
+msgstr "Debout sur le bord du Grand Lac, vous, Roi d'Enroth, contemplez la situation. Votre armée est installée sur la rive ouest, faisant face aux champs des régions de l'est sous le contrôle d'Eeofol. Vos forces et celles du Général Kendal sont récemment arrivées pour une mission de grande importance. Ici vous avez rejoint vos nouveaux alliés originaires des Conflux Elémentaires. Vous voulez couper les voies d'approvisionnement des Kreegans et repousser l'armée d'Eeofol loin des frontières d'Erathia, droit sur les troupes de Catherine et de Gelu. Si cela réussit, les Kreegans d'Eeofol seront obligés de mener une guerre défensive. Vous devez préserver l'alliance, car l'union des alliés d'Erathia est de plus en plus difficile à maintenir. Catherine elle-même doit faire face à une pression croissante réclamant une fin rapide du conflit. Il est évident que ces inconscients n'ont aucune idée de la gravité des conséquences d'un échec. Si jamais vous étiez incapable d'arrêter la campagne démente de terreur et de destruction du Roi Lucifer, non seulement Erathia devra faire face à son courroux, mais aussi tout l'Antagarich. Votre cher Enroth pourrait même tomber sous les flammes de ce maudit roi démon.   Frissonnant à cette idée, vous vous ressaisissez, défroissez votre tunique et rejoignez à grandes enjambées vos officiers. Chevauchant votre étalon érathien, vous donnez l'ordre d'avancer. Il y a une guerre à mener et un monde à gagner."
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:f4a312834e0161db"
+msgstr "Une lettre de Catherine est arrivée à votre camp la nuit dernière. Vous étiez très émue comme un enfant peut l'être au moment des fêtes du solstice. Le parchemin sentait beaucoup de choses, en particulier son parfum, celui que vous aimez tant. \"Mon cher Roland, je vous écris pour vous faire part de mauvaises nouvelles. Mes espions m'ont informée que le héros des Kreegans appelé Xeron a réussi l'impossible, l'Epée de l'Apocalypse reforgée est maintenant en sa possession. Soyez sur vos gardes, car on dit qu'il a envoyé une grande armée vous affronter. Prenez soin de vous et saluez le Général Kendal de ma part. Je sais que vous réussirez, car j'ai foi en vous deux.\" -- Catherine."
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:b5ee6029399ecd97"
+msgstr "Un message est arrivé tard la nuit dernière. Des éclaireurs ont repéré une île à l'est de Faler-sur-Mer aux abords infranchissables. Le scintillement de l'or pouvait se voir sur ces côtes. C'est peut-être là que les redoutables Pirates de Regna ont dissimulé leur trésor. Le problème est comment accoster l'île ? Il doit y avoir un moyen, soit un tunnel soit un téléporteur."
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:0cf9987a7c520c17"
+msgstr "Alors que le Général Kendal se prépare à parler à ses troupes, un timide fermier se présente devant lui. Ce fermier raconte au noble Général les méfaits de ces créatures maléfiques et les raisons qu'il a de croire qu'elles sont responsables de la disparition de son bétail. Le Général Kendal, en fin diplomate, lui assure qu'il veillera personnellement à ce que le bétail lui soit rendu ou qu'il soit vengé. Le fermier repart, satisfait et rassuré, car il sait que Morgan Kendal est un homme d'honneur."
+
+msgctxt "scenario.5.event.5.message"
+msgid "fnv:24b8d51f708b9428"
+msgstr "Un jeune messager Centaure arrive ce matin alors que le petit déjeuner vient de se terminer, vous présentant un message de Gelu. Vous remerciez le jeune éclaireur et le centaure s'en retourne en trottant vers son maître. Vous ouvrez la lettre et la lisez. \"Mon seigneur et époux de ma Reine, je vous ai envoyé Hrisleagh avec ce message pour vous informer de notre situation. Notre stratégie de guérilla fonctionne bien et l'ennemi est sensiblement gêné grâce à nos attaques. Il recule régulièrement, mais j'ai perdu beaucoup d'hommes dans ces actions. J'ai commencé à intégrer les troupes de nos nouveaux alliés et les trouve très efficaces. Ils se battent courageusement et avec talent. Il est dans votre intérêt de leur faire confiance, car ils sont loyaux et féroces. Bonne chance mon seigneur. Que la Lumière éclaire toujours votre chemin.\"--Gelu, Capitaine de la Garde Forestière."
+
+msgctxt "scenario.5.event.6.message"
+msgid "fnv:28479397b5e2f9d4"
+msgstr "Des images et des sons tourbillonnent dans votre esprit alors que vous dormez, des images terribles resurgissent de votre mémoire, torturent vôtre âme qui n'aspire qu'à trouver la paix. Vous avez été retenu captif pendant presque sept ans et la torture qui vous a été infligée fut inimaginable. Maintenant vous subissez les contrecoups de ces sept années. Vous faites toujours le même rêve. Vous êtes enfermé dans une cellule, les murs, de froides pierres grises suintantes, une unique porte de sortie. Vous êtes enchaîné à un lit, votre peau est recouverte d'insectes, et vous êtes obligé d'entendre les cris des pauvres hères qui vous accompagnent dans cet enfer. Le bruit révoltant du fouet qui s'abat sur la chair, chaque claquement et hurlement des victimes frappées, déchire votre être. Vous luttez pour vous libérer de ce terrible cauchemar, mais vous êtes au contraire entraîné plus profondément encore.  Alors que les cris continuent de retentir, votre porte s'ouvre et plusieurs créatures grotesques entrent dans la cellule, vous enlèvent vos chaînes et traînent votre corps meurtri dans une cour. Là, vous êtes attaché au pilori et lentement, on vous arrache votre peau. Vous essayez désespérément de ne pas crier, et de tenir aussi longtemps que possible. Pendant que vous êtes écorché vif, vous entrevoyez du coin de l'oeil les seigneurs démons, qui tous se moquent de ce roi impuissant. Vous serrez les dents, la douleur est insupportable, et retenez difficilement vos larmes. S'étant bien amusés, ils vous jettent à nouveau dans votre cellule après avoir pansé vos blessures, mais la souffrance est toujours bien présente. Incapable de bouger, paralysé par la douleur, vous restez étendu sur la pierre froide du sol, essayant de vous mettre en position foetale. Soulevant votre tête, vous entrouvrez vos paupières enflées, et voyez le visage spectral de votre traître de frère se moquant de vous. Le fantôme éthéré d'Archibald pointe son doigt sur vous et éclate d'un rire glacial, un rire qui vous rend fou de rage comme vous ne l'auriez jamais imaginé. Vous n'avez jamais été si désespéré jusqu'alors. Vous n'aviez pas vécu cette solitude depuis votre bannissement durant les Guerres de Succession. Vous voulez mourir, cessez simplement d'exister, mais les créatures démoniaques reviennent et vous emportent pour être roué de coups une fois encore. Alors qu'ils allaient saisir vos bras, vous vous réveillez en sursaut et vous recroquevillez au fond de votre lit. Ce n'est pas la première nuit que vous faîtes ce cauchemar, mais c'est la première fois depuis de nombreuses semaines. Vous devez trouver un moyen d'apaiser ces démons intérieurs, quelque chose pour chasser ces cauchemars une fois pour toute."
+
+msgctxt "scenario.5.event.7.message"
+msgid "fnv:b0688062dae39431"
+msgstr "Du haut d'une petite colline vous contemplez le Grand Lac, les yeux emplis de larmes, car aujourd'hui votre fils Nicolai a 16 ans et vous êtes là, loin de lui, guerroyant. Vous avez le coeur serré car votre fils vous manque cruellement et cela aggrave votre dépression, avec en plus ces cauchemars, et maintenant ça. La vie ne vous semble pas juste. Dans un pays lointain, votre fils est en train de devenir un homme pendant que êtes cloué ici à combattre une fois encore ces maudits démons. Vous espérez que cette guerre sera la dernière. Vous en avez assez de vous battre."
+
+msgctxt "scenario.6.map.name"
+msgid "fnv:19fd96448cdcdd3d"
+msgstr "Une Epée dans le Dos"
+
+msgctxt "scenario.6.map.description"
+msgid "fnv:3d4feed20959c521"
+msgstr "Gelu doit vaincre toutes les armées d'Eeofol dans cette région et couper toute voie de retraite. S'il est battu, cette quête échouera. Gelu est limité au 24ème niveau. Toutes ses caractéristiques et son livre de sorts sont conservés pour le prochain scénario."
+
+msgctxt "scenario.6.rumour.1"
+msgid "fnv:76c19c3de5cd3787"
+msgstr "Un groupe se faisant appeler Les Guérilleros de Tavin a commencé à attaquer les caravanes marchandes des Kreegans ainsi que leurs quartiers militaires dans et autour de Kreelah."
+
+msgctxt "scenario.6.rumour.2"
+msgid "fnv:6cd3f2846396e837"
+msgstr "Plusieurs corps de Hobbits ont été retrouvés sur le site d'une bataille près de Moortanis."
+
+msgctxt "scenario.6.rumour.3"
+msgid "fnv:615aabaa222c7b6a"
+msgstr "L'élite des guerriers du Roi Lucifer, les Fils d'Erebus, se prépare à marcher au combat."
+
+msgctxt "scenario.6.rumour.4"
+msgid "fnv:ee0efa3319dc4ea0"
+msgstr "Xeron, le bras droit du Roi Lucifer, s'est procuré l'Epée de l'Apocalypse, à ce qu'il paraît."
+
+msgctxt "scenario.6.rumour.5"
+msgid "fnv:cc346c2e0715a005"
+msgstr "Contrairement à ce que l'on supposait, le Roi Lucifer ne quittera pas Kreelah à cause de son plan."
+
+msgctxt "scenario.6.rumour.6"
+msgid "fnv:784e2f8ba5447737"
+msgstr "Le Roi Lucifer veut détruire le monde."
+
+msgctxt "scenario.6.town.8.7.0.name"
+msgid "fnv:25795d8ceecbcf2b"
+msgstr "Le Cairn d'Ash"
+
+msgctxt "scenario.6.object.38.2.0.monster.message"
+msgid "fnv:63b90fe1b3d0a96e"
+msgstr "\"Vous z'allez êt' mangé par grands méchants Fils d'Erebus. Nous z'allons goûter vous d'abord.\""
+
+msgctxt "scenario.6.object.2.13.0.monster.message"
+msgid "fnv:a50088b0fb1fae2d"
+msgstr "\"Fils d'Erebus presque arrivés. I'vont vous hacher menu pour avoir attaqué nous.\""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.68.64.0.name"
+msgid "fnv:fb119339f535ad13"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.60.12.0.name"
+msgid "fnv:01f932196ee9fddb"
+msgstr ""
+
+msgctxt "scenario.6.object.39.12.0.monster.message"
+msgid "fnv:c170ff7af6e0040d"
+msgstr "\"Nous, les Fils inférieurs d'Erebus, ne vous laisserons pas passer. Soyez braves et mourrez, ou bien passez votre chemin et fuyez. Nous ne demandons pas de faveurs et n'en dispensons aucune.\""
+
+msgctxt "scenario.6.object.38.9.0.monster.message"
+msgid "fnv:631ac4d8d74e0ad2"
+msgstr "\"Si vous les z'y voyez les grands Fils d'Erebus, vous zallez avoir la trouill'd'vot' vie. Nous on en sait queq'chose.\""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.35.35.0.name"
+msgid "fnv:b7a5bd141fc076ca"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.10.23.0.name"
+msgid "fnv:2dc97c0b0ff33ba6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.32.5.0.name"
+msgid "fnv:67d9f63d44f97564"
+msgstr ""
+
+msgctxt "scenario.6.object.2.1.0.monster.message"
+msgid "fnv:66cc6742a6269402"
+msgstr "\"Nous pas aimer vous. Vous mourir maintenant.\""
+
+msgctxt "scenario.6.object.10.36.0.monster.message"
+msgid "fnv:b0b1c62ecbe1ed69"
+msgstr "\"Nous sommes les Fils inférieurs d'Erebus. Préparez-vous à sombrer dans l'oubli.\""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.17.59.0.name"
+msgid "fnv:44a19acee08cf072"
+msgstr ""
+
+msgctxt "scenario.6.object.13.19.0.monster.message"
+msgid "fnv:3fdb9dc33ec1a847"
+msgstr "\"Vous frissonnez et désespérez car les Fils d'Erebus se régaleront de vos chairs sanglantes.\""
+
+msgctxt "scenario.6.object.25.10.0.monster.message"
+msgid "fnv:41b1f35aa173eb2d"
+msgstr "\"Nous manger os des doigts !\" crie le chef. \"DOIGTS !DOIGTS !\" scandent le reste des familiers derrière lui, jetant des coups d'oeil furtifs cachés derrière le chef. Courageux guerriers, dirait-on."
+
+msgctxt "scenario.6.object.20.18.0.monster.message"
+msgid "fnv:5638d55c9bcc6a3f"
+msgstr "\"Jamais plus vous ne marcherez dans la lumière. Les Fils d'Erebus arrivent.\""
+
+msgctxt "scenario.6.object.9.2.0.monster.message"
+msgid "fnv:d68161bc414bd014"
+msgstr "\"Pas un pas de plus, vermisseaux. Nos flammes purificatrices vous réduiront en cendres si vous nous défiez.\""
+
+msgctxt "scenario.6.object.14.3.0.monster.message"
+msgid "fnv:ac76dde6ddcb26c3"
+msgstr "\"Fils d'Erebus venir. Attention! I'vont vous manger!\""
+
+msgctxt "scenario.6.object.21.1.0.monster.message"
+msgid "fnv:8949b05c01228cb8"
+msgstr "\"Vos entrailles décoreront nos repaires. Fuyez maintenant, c'est votre seul espoir de vivre.\""
+
+msgctxt "scenario.6.object.66.65.0.event.message"
+msgid "fnv:c8a843187582cd65"
+msgstr "Alors que votre armée approche de la cité de Jagos, vous remarquez quelque chose d'étrange. Il y a un nombre incroyable d'hommes crucifiés sur les remparts. L'un d'eux en particulier attire le regard. Il a de longs cheveux gris, une longue barbe, des moustaches, et une aura singulière l'entoure, même mort. Il semble que le Grand Forgeron Khazandar ait trouvé une fin prématurée, et pas des plus plaisantes. Non seulement il a été tué, mais il a été humilié et exposé aux moqueries et aux sarcasmes de la populace. Vous pouvez sentir le carnage à des kilomètres à la ronde, pourtant vous êtes attiré vers cet endroit de manière inexplicable. Quelque chose doit être fait pour arrêter cette folie. Ceux qui suivent l'être obscur appelé Lucifer paieront de leur vie, jurez-vous silencieusement en continuant d'avancer sur la route."
+
+msgctxt "scenario.6.object.43.17.0.event.message"
+msgid "fnv:0495a331e20b7f14"
+msgstr "Vous voyez un peu plus loin ce qui semble être un champ de bataille couvert de plusieurs dizaines de cadavres appartenant aux deux camps. Le fluide vital des démons morts empli l'air matinal d'une odeur maléfique, alors que les corps de leurs adversaires confirment bien les rumeurs sur le ralliement des hobbits pour la reconquête de leur terre.  Dégoûté à la vue de ces centaines de hobbits morts, vous êtes forcé de quitter cet endroit maudit. Vos hommes ne sont pas si chanceux, car peu d'entre eux ont des chevaux aussi agiles que le vôtre et doivent traverser le carnage avec plus de lenteur. Beaucoup vident leurs entrailles, ajoutant un degré d'horreur aux odeurs insoutenables qui les assaillent en chemin."
+
+msgctxt "scenario.6.object.9.29.0.event.message"
+msgid "fnv:462bc6d6cf0139dd"
+msgstr "Un groupe de démons semblent fuir. Ou bien ils se sauvent véritablement, ou bien ils ont été envoyés en mission suicide. Quel pathétique déploiement de force ; ils ne sont pas à la hauteur de vos troupes."
+
+msgctxt "scenario.6.event.1.message"
+msgid "fnv:6584565527a6bc35"
+msgstr "Le message envoyé la nuit dernière vous disait ceci : \"Gelu, vous avez fort bien mené vos attaques de guérilleros, mais il est temps de faire une percée sur Eeofol, la capitale de Kreelah et d'en finir une fois pour toute. Pendant que mon époux et moi-même attaquerons par le sud, vous devez mener une invasion à travers Avlee et couper toute voie de retraite aux Kreegans. Je ne souhaite pas traverser la campagne d'Eeofol à la recherche de ce Roi Lucifer. Nous ne pouvons lui permettre d'utiliser l'Epée de l'Apocalypse. Ni maintenant, ni jamais! Ne manquez pas à l'appel, mon loyal Gelu. Il y a trop en jeu."
+
+msgctxt "scenario.6.event.2.message"
+msgid "fnv:b81d984db3014df7"
+msgstr "Endiguer les foules de réfugiés quand on est à la recherche de l'ennemi n'est jamais une tâche facile. Vos troupes ratissent la campagne cherchant ceux qui fuiraient leur terre natale dans l'espoir de tromper le destin. On vous a ordonné de semer le trouble chez les Kreegans et cela sera fait. Dans ce but, vous avez constitué plusieurs équipes dont la tâche est de surveiller les mouvements de population et de repérer des cibles potentielles. L'une de ces équipes vous rapporte qu'elle a capturé un \"réfugié\" quelque peu intéressant, le candidat à la Médiation nommé Sleen. Vous ordonnez qu'il vous soit immédiatement amené pour être interrogé. Après plusieurs heures d'interrogatoire, Sleen finit par craquer et avoue les faits suivants : Xeron a bien l'épée et a l'intention de l'utiliser très bientôt. Sleen mentionne également un forgeron renommé qui fut \"convaincu\" de forger l'arme. Malgré la pression, Sleen refuse de donner le nom du forgeron. Vous pensez que ce n'est pas important pour l'instant. Le fait inquiétant est que l'Epée soit bien forgée et circule librement dans le monde. Maintenant le plus difficile va être de localiser cette arme et de la neutraliser. Sleen, enchaîné, sera emmené à Steadwick où il sera jugé pour ses crimes."
+
+msgctxt "scenario.6.event.3.message"
+msgid "fnv:6840555240b0cfd6"
+msgstr "Un message vous est délivré via un étrange messager, un cadavre transpercé d'une lance et planté contre un arbre. Quand on vous apporte le message, il vous est décrit où il fut trouvé. Le message vous fait grimacer, de par sa cruauté. Vous lisez : \"Au meurtrier Gelu, ceci est le seul avertissement que vous recevrez. Je vais vous tuer, vous et tous ceux que vous aimez. Je vais vous faire ce que vous m'avez fait. Ce message a pour but de venger ma mère, espèce de monstre.\" -- Xeron, Chef des Fils d'Erebus et porteur de l'Epée de l'Apocalypse. Déconcerté, vous repensez à ceux que vous avez tués récemment. Aucune femme ne vient à votre esprit. Il y avait bien une succube lors de ce raid il y a deux semaines, mais l'idée qu'elle puisse être la mère de quelqu'un ne vous a absolument pas effleuré l'esprit, étant donné qu'elle essayait alors d'absorber votre âme."
+
+msgctxt "scenario.6.event.4.message"
+msgid "fnv:dbee6014a1a4e273"
+msgstr "Kieran, l'un de vos plus sûrs éclaireurs, vous rapporte qu'hier son équipe faisait une patrouille dans la région près de Moortanis. Là, elle a pu voir un groupe de démons essayer de passer la frontière vers Avlee, mais avant que son équipe ne puisse agir, les démons furent coupés en morceaux par une horde de petits guerriers humanoïdes armés de frondes et d'épées courtes. Bien que le nombre de ces petites personnes n'ait pas été très élevé, les démons n'eurent aucune chance. Ils arrivèrent à en tuer quelques-uns, mais pas suffisamment pour avoir le dessus. Quand les démons furent tous morts, les petits hommes disparurent dans des tunnels dont les entrées sont bien dissimulées. Kieran et son équipe furent abasourdis par la rapidité et la férocité de l'attaque, mais se décidèrent finalement à aller jeter un coup d'oeil au champ de bataille. Les petits hommes étaient en fait des Hobbits. Il est généralement admis que les Hobbits qui vivaient jadis en Eeofol furent tous massacrés, mais apparemment il en est autrement. Intéressant."
+
+msgctxt "scenario.6.event.5.message"
+msgid "fnv:5ad2fd4f64faf4ad"
+msgstr "Une lettre fut apportée ce matin par un chevaucheur de griffon portant le sceau du Roi d'Enroth.  L'ouvrant rapidement, vous la lisez deux fois pour être sûr d'avoir bien mémorisé son contenu, puis vous la détruisez. Il était écrit : \"Gelu, je vous informe que mon armée se met en marche. Le Général Kendal retourne à Steadwick pour s'occuper de problèmes politiques internes, mais nous sentons malgré tout sa présence parmi nous. Vous avez fait un excellent travail jusque-là, avec votre stratégie efficace de guérilla qui a semé la zizanie chez nos ennemis. Continuez ainsi et que la Lumière éclaire votre chemin.\" -- Roland."
+
+msgctxt "scenario.6.event.6.message"
+msgid "fnv:102fb6df8043dc39"
+msgstr "Une lettre arrive de la Reine Catherine, apportée par un chevaucheur de griffon. Le messager, apparemment pressé, dépose simplement la lettre sans même descendre de la grande créature ailée. Vous ouvrez sans plus attendre la lettre cachetée et lisez, choqué et stupéfait par ce que vous apprenez. \"Gelu, mon loyal disciple, je vous envoie cette lettre pour vous informer que les nobles d'Erathia sont de plus en plus difficiles à rallier sur la nécessité de cette guerre. Ils ne veulent plus m'accorder leur soutien et ont cessé de verser leurs contributions, qu'il s'agisse d'or ou d'approvisionnement. Les troupes commencent même à être retenues ou retardées. Ils me disent qu'ils considèrent cette guerre terminée. Ces hommes déments comprennent bien peu la gravité de la situation à laquelle nous devons faire face. C'est pourquoi, je vous recommande de faire appel à nos nouveaux alliés plus fréquemment, car nous aurons besoin d'eux pour gagner cette guerre. J'ai un plan pour négocier avec la noblesse, mais il me faudra gérer au mieux le temps qu'il nous reste. Bonne chance, nous comptons tous sur vous.\" -- Catherine"
+
+msgctxt "scenario.6.event.7.message"
+msgid "fnv:665e20dc5f61b3c5"
+msgstr "Toute cette discussion autour des Fils d'Erebus vous fait réfléchir. Vous appelez donc un messager pour demander un entretien au Juge Fairweather et pour lui délivrer un message. Sachant que le Juge est le plus avisé des sages de tout l'Antagarich, vous envoyez ce messager muni d'une longue liste de requêtes sur des sujets généraux ou plus précis. Votre priorité est d'empêcher les hordes de démons de fuir de votre côté, toutefois il n'y a pas de mal à en savoir plus sur ses ennemis."
+
+msgctxt "scenario.6.event.8.message"
+msgid "fnv:9b5d1a7628355a8e"
+msgstr "Tôt ce matin, le messager que vous aviez envoyé auprès du Juge Fairweather revient. Il est fatigué, faible et souffre du manque de sommeil, néanmoins il est revenu. Il s'évanouit, et ses affaires sont fouillées pour trouver la lettre qu'il a rapportée. Vous ouvrez la lettre et lisez ce qui suit : \"En réponse à vos questions, je vous dirai ceci, jeune Gelu de la Garde Forestière. L'Ordre Maudit des Fils d'Erebus est un ordre quasi-monastique de démons et d'hérétiques partageant un unique désir, réaliser les souhaits de leur seigneur, le Roi Lucifer.  Tous sont parfaitement entraînés et des vétérans endurcis. Le plus diabolique et vicieux de leur ordre est celui que l'on nomme Xeron. D'après ce que j'ai pu apprendre, il est leur chef actuel, choisi par le Roi Lucifer lui-même pour cette mission. Bien que leur avenir semble compromis, ne pensez pas que l'un d'eux abandonne, car ils aiment la traîtrise. Ils ont toujours une ruse en réserve. Ne leur faites pas confiance même s'ils choisissent la reddition. Bonne chance dans votre quête.\" --Juge Fairweather, Médiateur et Sage"
+
+msgctxt "scenario.6.event.9.message"
+msgid "fnv:def3d5db2ee0b383"
+msgstr "Vos espions rapportent que plusieurs troupes de hobbits ont gagné une victoire mineure et qu'ils tiennent la route marchande du sud. Ils ne pourront pas tenir longtemps car les Fils d'Erebus ont commencé à se rassembler. Si vous vous dépêchez, vous pouvez les aider à reconquérir leur territoire. Ils sont timides, ne vous attendez donc pas à ce qu'ils vous aident spontanément."
+
+msgctxt "scenario.6.event.10.message"
+msgid "fnv:8f3fb8fd098ff2ea"
+msgstr "Au crépuscule, la nuit dernière, un jeune garçon arriva en courant à votre camp, cherchant le pâle guerrier appelé le Tueur de démons. Il trébucha, hagard et affamé, et tomba à vos pieds. Il leva les yeux, fixant votre visage et s'évanouit.  Quelques heures plus tard, le garçon se réveilla et expliqua qu'il était l'apprenti du Grand Forgeron Khazandar. Il narra alors son histoire : il travaillait comme simple aide dans une petite forge, quand arrivèrent des gens mystérieux ressemblant à des créatures surnaturelles, qui parlaient tout bas à Khazandar et qui disparurent dans un nuage de fumée bleue.  Des semaines plus tard, il fut appelé à nouveau à travailler pour Khazandar en tant que premier apprenti, ce qui était vraiment un grand honneur. La différence cette fois-ci était que les gens autour de Khazandar n'étaient pas les personnages mystérieux d'avant, mais plutôt des gens démoniaques et effrayant. Un démon, grand et paraissant puissant, se moquait du garçon d'un air méprisant, chaque jour. Et quand fut fini ce qui devait être créé, le démon, appelé Xeron par ses disciples, ordonna qu'on conduise les artisans à Jagos pour y être exécutés. Khazandar, continua-t-il, fut emmené et le garçon enfermé dans une cellule pour y finir ses jours. Il ne revit jamais Khazandar. Après seulement quelques jours, le garçon réussit à s'échapper et arriva jusqu'à vous. Il avait entendu parler de ce pâle guerrier qui ne cessait de combattre les démons ces derniers mois, et décida de partir à sa recherche. Le garçon voulait vous prévenir que la chose qu'il avait aidé à créer était une arme surnommée \"l'Epée de l'Apocalypse\"."
+
+msgctxt "scenario.7.map.name"
+msgid "fnv:4be58b09635c1791"
+msgstr "Tuer un héros"
+
+msgctxt "scenario.7.map.description"
+msgid "fnv:0ca3d7300cb66dbd"
+msgstr "Catherine, Gelu et Roland doivent vaincre le héros démoniaque Xeron. Si un seul d'entre eux tombe, tout est perdu. Catherine, Roland et Gelu sont limités au 36ème niveau et conserveront leurs caractéristiques et leurs livres de sorts pour le prochain scénario."
+
+msgctxt "scenario.7.rumour.1"
+msgid "fnv:3dc067992e9fd6e5"
+msgstr "Des espions Hobbits se sont infiltrés dans le palais."
+
+msgctxt "scenario.7.rumour.2"
+msgid "fnv:37262b6e78fa8b36"
+msgstr "Xeron a capturé plusieurs Hobbits pour lui servir d'esclaves. Ces esclaves sont en fait des espions."
+
+msgctxt "scenario.7.rumour.3"
+msgid "fnv:5ec9bfe7972968c9"
+msgstr "Gelu a tué la mère de Xeron. Xeron veut se venger."
+
+msgctxt "scenario.7.rumour.4"
+msgid "fnv:fc2783d7dc1b0a6b"
+msgstr "La mère de Xeron, une succube, a séduit un chevalier d'Erathia qui changea, à la suite de cette rencontre. Son âme fut corrompue irrévocablement."
+
+msgctxt "scenario.7.rumour.5"
+msgid "fnv:aea59516bad1fe00"
+msgstr "Xeron porte l'Epée sur lui presque tout le temps et dort même avec."
+
+msgctxt "scenario.7.rumour.6"
+msgid "fnv:2f1efb72630ab02d"
+msgstr "L'épée de l'Apocalypse permet à son porteur de lancer un sort d'Apocalypse."
+
+msgctxt "scenario.7.rumour.7"
+msgid "fnv:b2b1addaa8eecdfb"
+msgstr "Il est dit que celui qui porte l'Epée de l'Apocalypse est immunisé au sort du même nom."
+
+msgctxt "scenario.7.rumour.8"
+msgid "fnv:82a8f6b4a9ef4f8c"
+msgstr "Celui qui porte l'Epée de l'Apocalypse est pratiquement invincible."
+
+msgctxt "scenario.7.rumour.9"
+msgid "fnv:da98b4d3219aa010"
+msgstr "Les Guérilleros de Tavin opèrent dans la région en secret."
+
+msgctxt "scenario.7.rumour.10"
+msgid "fnv:d8ad890c0c6d2ad5"
+msgstr "L'Epée de l'Apocalypse est née du Chaos, dotée d'une forme par la Magie, et dotée de matière par l'acier et la chair."
+
+msgctxt "scenario.7.rumour.11"
+msgid "fnv:b3beee8ae087323f"
+msgstr "L'Epée se nourrit des âmes des morts."
+
+msgctxt "scenario.7.rumour.12"
+msgid "fnv:8832c3408f9bc044"
+msgstr "L'Epée fut forgée à l'aide des quatre éléments mélangés avec du fluide vital démoniaque."
+
+msgctxt "scenario.7.rumour.13"
+msgid "fnv:8f3b14ac1284595f"
+msgstr "Xeron a nourrit l'Epée en semant les graines du chaos. Les troubles et les conflits lui donnent son pouvoir."
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.35.35.0.name"
+msgid "fnv:58966cf795b96006"
+msgstr ""
+
+msgctxt "scenario.7.town.35.35.0.event.1.message"
+msgid "fnv:a4a4faac8630e2df"
+msgstr "Ici."
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.35.57.0.name"
+msgid "fnv:ddd2ff87afc53ae0"
+msgstr ""
+
+msgctxt "scenario.7.town.35.57.0.event.1.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "Ici"
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.8.65.0.name"
+msgid "fnv:88539af66f9e7334"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.15.46.0.name"
+msgid "fnv:4b6cf361a7d1f5c3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.27.12.0.name"
+msgid "fnv:c491f8aa7921cbc8"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.63.43.0.name"
+msgid "fnv:b68f6bf9f584339d"
+msgstr ""
+
+msgctxt "scenario.7.town.63.43.0.event.1.message"
+msgid "fnv:49533a19cd9c702c"
+msgstr "Ici"
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.62.9.0.name"
+msgid "fnv:092a8c28f7426260"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.19.67.0.name"
+msgid "fnv:a7b46b46801bc9ff"
+msgstr ""
+
+msgctxt "scenario.7.object.33.38.0.artifact.message"
+msgid "fnv:8cb331c1bc768020"
+msgstr "Te voici donc Xeron. La grande épée maudite est là."
+
+msgctxt "scenario.7.object.59.10.0.monster.message"
+msgid "fnv:d75b895f206317f3"
+msgstr "\"Armés et prêts, chef. Quels sont vos ordres ?\""
+
+msgctxt "scenario.7.object.61.10.0.monster.message"
+msgid "fnv:d75b895f206317f3"
+msgstr "\"Armés et prêts, chef. Quels sont vos ordres ?\""
+
+msgctxt "scenario.7.event.1.message"
+msgid "fnv:226fe31628c2b8af"
+msgstr "Les soutiens pour cette guerre ont grandement diminué parmi la noblesse d'Erathia depuis quelques mois. Cela a coûté cher en or et en vies, de précieuses ressources sont perdues. Cependant, cette guerre est d'une importance primordiale si ce que le devin a dit est vrai. S'ils ont vraiment forgé l'Epée de l'Apocalypse, il faut absolument arrêter le Roi Lucifer et sa quête démente. Il faut traiter ce problème rapidement et définitivement.  En voyant que la population d'Erathia considérait cette guerre comme finie, la noblesse refuse de soutenir plus longtemps votre effort de guerre. Découragée, vous avez décrété que le Général Morgan Kendal serait nommé Régent et agirait à votre place, sa première tâche étant de trouver un nouveau chef pour le royaume que votre père avait si grandement gouverné. Vous avez choisi d'abdiquer et de vous allier aux Conflux Elémentaires dans un dernier effort pour détruire ce roi dément et ses hordes démoniaques une fois pour toute. Les yeux brillants d'émotion, mais d'apparence stoïque, vous avez transféré le contrôle de votre royaume natal au Général Kendal et êtes partie vers votre destinée. Quand tout aura été réglé, vous et Roland retournerez enfin auprès de votre fils Nicolai en Enroth. Erathia étant un état indépendant, aucune intervention d'Enroth ne sera nécessaire. Sa destinée lui appartenait désormais. Vous avez une guerre à mener, un monde à sauver et vous ne pouvez pas faire les terribles choix que vous devez faire accablée par le chagrin."
+
+msgctxt "scenario.7.event.2.message"
+msgid "fnv:9e78dea2fb749885"
+msgstr "Les jours prochains ne seront qu'une succession de territoires hostiles et de nuits sans sommeil. Roland et vos forces ont avancé sur les plaines d'Eeofol ravagées par le feu, en direction de Kreelah, la capitale. La nouvelle de votre arrivée s'est rapidement propagée et vous avez rencontré une grande résistance. Bien que le combat fut d'une rare violence, vos prouesses tactiques et la ténacité de Roland ont eu raison de l'ennemi si bien que vous l'avez repoussé jusqu'à la capitale. Maintenant, vous tenez fermement la majeure partie d'Eeofol, les forteresses Conflux poussant comme des champignons. Les problèmes surgissent lorsque l'on vous rapporte que Xeron, le brillant seigneur de guerre d'Eeofol, est arrivé avec la presque totalité des Fils d'Erebus, la garde royale d'Eeofol. Pire encore, des espions vous informent qu'il porte une grande épée au pouvoir immense. Il semble qu'en fait, vos pires craintes s'avèrent justifiées; L'Epée de l'Apocalypse est non seulement réelle mais elle est ici, sur le champ de bataille.  Pour que cet assaut réussisse, Xeron doit mourir et vous devez récupérer l'Epée de l'Apocalypse.  Une fois qu'il sera vaincu, le reste ne sera qu'un jeu d'enfant."
+
+msgctxt "scenario.7.event.3.message"
+msgid "fnv:3716efa80263b8a4"
+msgstr "Un messager venant du nord approche de votre camp avec précaution. Il porte les atours d'un éclaireur de la Garde de la Griffe et tient un parchemin dans sa main. Vous lui faîtes signe d'approcher, prenez le parchemin, et l'ouvrez pour lire son contenu. Après une lecture rapide, vous vous tournez vers le messager et vous lui demandez d'aller porter ce message au Roi Roland. Le messager repart informer le Roi Roland que Gelu a été envoyé de ce côté également, à la demande du Général Kendal. Erathia soutient toujours votre cause, et pas de la même manière que par le passé. Qu'il est agréable de savoir que vous allez gagner et cela d'autant plus facilement que Gelu et ses forces sont arrivés. Cependant, l'impression que Xeron ne sera pas facile à vaincre continue de vous obséder. Les jours à venir vont être dangereux, et constituent une période critique, mais il n'est pas possible de faire marche arrière. Cette Epée doit être retirée des mains meurtrières de celui qui la manie, peu importe le prix."
+
+msgctxt "scenario.7.event.4.message"
+msgid "fnv:26b6afb3ad1b86ed"
+msgstr "Une forme sombre se glisse dans la salle de réunion ou vous tenez séance. La silhouette éthérée se transforme en un être humanoïde, façonné par le vent. Sa voix, crépitante comme la foudre et assourdissante comme le tonnerre, emplit la salle gagnant l'attention de l'auditoire. \"Je représente les Seigneurs Elémentaires des Grands Conflux. Je suis venu vous donner un avertissement. L'utilisation de l'Epée de l'Apocalypse anéantira bientôt ce monde. Elle doit être neutralisée ou alors elle nous consumera tous. Ne sous-estimez pas ce Xeron. Il est rusé et pervers. Soyez prudente quant à sa puissance et avisée quant à son pouvoir.\" Son avertissement délivré, l'être élémentaire se dissipe et retourne auprès de son maître. L'auditoire est abasourdi; incapable de commenter la menace terrible qui a été proférée à l'instant dans cette salle. Vous vous éclaircissez la voix pour regagner l'attention de tous. \"Mes amis et compatriotes, nous avons maintenant la preuve que les Seigneurs Conflux travaillent véritablement pour notre victoire et en faveur du monde en général. Nous devons prendre en compte cet avertissement et récupérer l'Epée de l'Apocalypse. De cette manière, NOUS contrôlerons l'arme, et notre ennemi dans le même temps. Si nous pouvons localiser ce Xeron, nous pourrons neutraliser cette arme d'annihilation avant qu'il n'ait l'opportunité d'utiliser tous ces pouvoirs. Maintenant, remettons-nous au travail et cherchons un moyen d'arrêter ces fous.\""
+
+msgctxt "scenario.7.event.5.message"
+msgid "fnv:18fee46d00d45a0f"
+msgstr "Un petit chariot d'approvisionnement apparaît avec un message proclamant qu'il s'agit d'un cadeau pour un ami. En lisant ce message, vous souriez et laissez vos souvenirs vous ramener à Steadwick auprès d'un vieil ami."
+
+msgctxt "scenario.7.event.6.message"
+msgid "fnv:2cd92dd5f81cc189"
+msgstr ""
+"Roland se leva pour parler à ses troupes, faisant de grands pas sur la plate-forme qu'il avait installée uniquement dans ce but. La baisse de moral de ses troupes nécessitait une action immédiate, car les fortes tensions commençaient à engendrer des bagarres entre les hommes. Personne n'a encore été gravement blessé, mais il y a déjà plusieurs incidents notables. Il était temps de faire quelque chose rapidement pour rallier ces troupes.\n"
+"\n"
+"\"Tout au long de ces derniers mois, nous avons marché, traversant les régions désolées de cette terre maudite. Le temps est venu où nous allons être à nouveau en mesure d'agir. Notre ennemi est en vue et l'occasion se présente de porter un coup fatal à ces créatures. Comme vous le savez tous, j'ai été retenu prisonnier par ces animaux pendant des années, je sais donc de quoi je parle quand je dis que nous ne pouvons pas permettre à ces choses d'exister PLUS longtemps dans notre monde! Ils doivent être éradiqué de l'Antagarich comme les bêtes qu'ils sont! A cette fin, j'ai besoin de vous, de votre force, de votre courage. Nous devons avancer rapidement vers Kreelah, et annihiler ces monstres une fois pour toute; renvoyons-les en Enfer! Nous ne ferons pas de quartier, ne laisserons aucun survivant. Les ovations de la foule mettent fin de façon véhémente au discours de Roland sur le génocide. En quittant la scène, Roland tremble presque perceptiblement. La rage dans son coeur, en faisant surface, assombrit son regard autrefois vif, une ombre noire dévoilant les souffrances de son âme. Son esprit traumatisé par la captivité ne retrouvera la paix que dans une victoire totale. Les Kreegans doivent payer pour ce qu'ils lui ont fait, sans compter ce qu'il lui en a coûté à lui et à son âme immortelle."
+
+msgctxt "scenario.7.event.7.message"
+msgid "fnv:6362e61ed98b434c"
+msgstr "\"Ma Reine,\" vous annonce un page, \"vous avez un visiteur. Il prétend représenter les Conflux.\"  Vous faîtes signe au garçon de faire entrer l'homme et il repart pour aller chercher son visiteur. Il revient quelques instants plus tard avec un homme grand et élancé habillé d'une longue robe, son visage caché par une capuche azurée. La broderie argentée représentant des runes scintille légèrement, mise en valeur par le bleu profond des robes et attire l'attention, dissimulant ainsi son physique. Tout ce que l'on peut voir du visage mystérieux de cet homme est sa barbe noire, consciencieusement peignée, et une forte mâchoire inférieure. Il parle très bas, à peine plus fort qu'un murmure, avec un net accent.    \"Salutations Catherine Ironfist d'Enroth. On m'appelle Tamar le Voyageur. Je traverse les plans, à la recherche de la connaissance, protecteur des vies héroïques. Je suis aussi le Seigneur Elémentaire de l'Air. Je suis venu aujourd'hui pour partager avec vous une vision que j'ai eue. Dans cette vision j'ai vu des futurs possibles, l'un lumineux, l'autre obscur. Vous venez de traverser un croisement, Catherine, choisissant le chemin de la Lumière. Il y a d'autres êtres, certains aimés, d'autres loyaux, qui font face maintenant à ce même croisement. Ils commencent à choisir un chemin, qui peut être différent du vôtre. Il n'est pas trop tard pour changer leur trajectoire. Ils peuvent être persuadés de retourner vers le chemin tracé par le soleil, opposé à celui qui s'enfonce dans la nuit. Choisissez sagement Catherine, car si vous n'aidez pas ceux que vous aimez et en qui vous avez confiance, je crains que vous ne connaissiez une grande peine.\"  Un éclair zèbre le ciel et quand vos yeux recouvrent la vue, momentanément aveuglés par la lumière, Tamar le Voyageur n'est plus en votre présence. Les avertissements de ce soi-disant Seigneur Elémentaire vous inquiètent et vous donnent à réfléchir. Parlait-il de Roland ? Sa souffrance et son désespoir pourraient anéantir ce qu'il a de meilleur. Vous devriez peut-être parler avec lui de cette guerre et de ses effets sur son esprit. Vous êtes submergée par la crainte qu'il ne se laisse aller et que son besoin de revanche ne le consume. Vous envoyez une lettre à Roland immédiatement. Le fait d'envoyer un messager apporte un léger réconfort à votre âme blessée et vous permet de dormir, même difficilement."
+
+msgctxt "scenario.7.event.8.message"
+msgid "fnv:e60df05ad2f44572"
+msgstr "Un rapport arrive à Roland. Le message décrit d'horribles atrocités commises par les Kreegans; Des histoires d'esclaves, dénudés et battus, empalés sur des piques par pure cruauté, utilisés pour des rites de magie noire, et même donnés en pâture aux monstrueuses créatures. En lisant, les feux de la vengeance brûlent dans la poitrine de Roland. Ces monstres perpétuent l'inimaginable. Les souvenirs de la torture et des hurlements submergent son esprit à nouveau, lui rappelant les odeurs et les sons de sa captivité. Il bout de rage, déchiquetant lentement le parchemin qu'il était en train de lire. Ne pouvant plus supporter la pression, il hurle de rage. \"Je vais tous les tuer !!! Peu importe où ils se cachent, peu importe où ils fuiront. Ils n'auront aucun moyen d'échapper à ma colère. Sachez ceci, Roi Lucifer, vos disciples se noieront tous dans leur propre sang. J'aurai ma vengeance!\" Après avoir jeté le parchemin déchiré sur le sol brûlé, il sort comme un ouragan pour rassembler son armure et ses armes et pour se préparer au combat une fois de plus."
+
+msgctxt "scenario.7.event.9.message"
+msgid "fnv:c2bac0296a609038"
+msgstr ""
+"Roland se réveilla tôt ce matin à l'annonce d'un messager lui apportant une lettre de laquelle émanait un parfum qu'il reconnût immédiatement comme appartenant à Catherine. Elle savait qu'il l'aimait beaucoup. Il rompit le sceau et lut le message immédiatement.\n"
+"\n"
+"\"Mon cher époux, j'ai récemment reçu une visite de quelqu'un qui m'a apporté conseil. Il m'a parlé des croisements que nous sommes tous amenés à traverser et du chemin que j'avais récemment choisi de suivre. Son avertissement portait sur des personnes que j'aime et en qui j'ai confiance, qui font face à ces mêmes croisements et qui prennent une route différente de la mienne. J'ai peur qu'il ne parle de vous et de votre récent emprisonnement. J'espère sincèrement que vous n'êtes pas sur le chemin qui mène à l'obscurité, mais que vous vous préparez à me rejoindre sur le chemin de la lumière. De grâce, répondez-moi et persuadez-moi que je ne vous ai pas perdu parce que vous voulez vous venger. Je ne veux pas être seule sur ce chemin. Je vous aime, mon époux, et vous aimerai toujours, peu importe le chemin que vous choisirez, mais ne vous imaginez pas que je vous laisserai prendre une route obscure sans me battre. Cette destination peut être changée. Si vous êtes consumé par des sentiments de revanche et de haine, je suis là pour vous aider, de n'importe quelle manière. Prenez soin de vous mon amour. Je serai près de vous dès que nous aurons vaincu ce Xeron et ses fils d'Erebus.\" Roland rangea le parchemin et retourna à sa tente, les yeux emplis de larmes, car il commençait à suspecter qu'elle pourrait avoir raison."
+
+msgctxt "scenario.8.map.name"
+msgid "fnv:95a9eab72f52bafa"
+msgstr "A la frontière de l'Oubli"
+
+msgctxt "scenario.8.map.description"
+msgid "fnv:6ed155a0425d69fb"
+msgstr "Gelu a 60 jours pour s'emparer de Kreelah, capitale d'Eeofol, grâce à l'Epée de l'Apocalypse, avant que les forces des Seigneurs de guerre n'arrivent pour soutenir le Roi Lucifer. Si Gelu, Roland ou Catherine tombe, votre guerre se termine ici."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.37.36.0.name"
+msgid "fnv:0156f172842f240f"
+msgstr ""
+
+msgctxt "scenario.8.town.37.36.0.event.1.message"
+msgid "fnv:fe28024eccffef85"
+msgstr "Te voici mon ami. Passe ton chemin !"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.11.61.0.name"
+msgid "fnv:34149d9f9a18fa1c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.65.48.0.name"
+msgid "fnv:1ce4d8ac5f5417a7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.39.67.0.name"
+msgid "fnv:de15f7f4b09f6266"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.4.14.0.name"
+msgid "fnv:6f6061dc493cd9d2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.61.8.0.name"
+msgid "fnv:c1598ec7624d4505"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.23.6.0.name"
+msgid "fnv:377962d5671b3bd3"
+msgstr ""
+
+msgctxt "scenario.8.object.8.7.0.monster.message"
+msgid "fnv:c957210ea4001cfc"
+msgstr "\"Nous sommes membres des troupes guérilleros de Tavin et nous avons pour instruction de vous aider. Tavin est honoré que vous nous aidiez à reconquérir notre pays natal.\""
+
+msgctxt "scenario.8.event.1.message"
+msgid "fnv:4997f1303d40e1ca"
+msgstr "Xeron a été vaincu, mais il a réussi à se téléporter avant d'avoir pu être achevé. Peu importe, car nous avons maintenant l'Epée en notre possession et il est temps d'arrêter tout ceci. Ce qui reste des clans Kreegan ont choisi pour capital la cité de Kreelah et s'y sont installés. Nous leur sommes supérieurs en nombre, cependant ils sont assez puissants pour tenir, avec de l'aide.  Nos espions ont appris que le Roi Lucifer, désespéré, a envoyé un émissaire aux Seigneurs de guerre et aux Mages de guerre de Nighon pour les supplier de l'aider. Nous n'avons aucun moyen de savoir s'ils ont accepté ou pas, nous devons donc nous attendre au pire. Au plus court, il faudrait 60 jours à une armée partant de Nighon pour venir jusqu'à cette vallée. Nous devons nous hâter. Le Roi Lucifer doit être éliminé avant.   Tout ce que nous trouvons sur notre chemin est ce qui reste des Fils d'Erebus et apparemment Xeron a choisi d'être au côté de son roi jusqu'à la fin. Ils se seront retranchés en grand nombre, il est donc impératif que nous réunissions de puissantes armées. Que la Lumière illumine notre chemin et bénisse cette entreprise. Tout l'Antagarich dépend de notre succès. Bonne chance à nous tous."
+
+msgctxt "scenario.8.event.2.message"
+msgid "fnv:5326035077b745bb"
+msgstr "Quelques instants après le petit déjeuner, un messager informe Catherine que des patrouilles ont capturé un jeune Mage de guerre qui se dirigeait apparemment vers Kreelah. Sur lui ils ont trouvé une note adressée au Roi Lucifer. Une lecture approfondie de la note leur confirme ce qu'ils craignaient le plus : les Seigneurs de guerre de Nighon se sont effectivement alliés avec les diables d'Eeofol une fois de plus. Une grande armée est en marche utilisant les souterrains pour voyager et devrait arriver dans 50 jours environ. Catherine pâlit en lisant ces nouvelles, mais ne montre rien aux gens qui sont sous ses ordres. Elle doit être forte en ce moment stratégique de la guerre. Un seul signe de faiblesse peut amoindrir leurs chances de succès. Le temps n'est plus seulement un concept abstrait, c'est un obstacle décisif à surmonter."
+
+msgctxt "scenario.8.event.3.message"
+msgid "fnv:af1689a17693491f"
+msgstr "La nuit dernière, alors que Gelu dormait dans sa couverture, il fut visité par un rêve étrange. Il était peuplé de visions de batailles glorieuses et une puissance personnelle immense lui était insufflée. Il se vit choisi par le Général Kendal pour être le nouveau roi d'Erathia. Plus tard, il se voyait mettre fin aux dissensions en Antagarich et être nommé chef de tout le continent. Il vit l'Antagarich enfin en paix. Tout au long de son rêve, en arrière plan, était cette femme éblouissante, ses yeux couleur émeraude, sa peau fine comme de la soie, ses cheveux couleur acier. Elle était envoûtante, troublante et mystérieuse. Dans chaque scène de ce possible avenir, elle était là et lui apportait calme et force. La dernière image présente à son esprit avant qu'il ne se réveille fut celle d'une épée finement travaillée. Instantanément, il sut que c'était la clé de son rêve. Il sut immédiatement que cette épée devait lui appartenir et avait été un instrument de la création du monde dans lequel il avait vécu le temps de ce rêve. Cette épée ressemblait étrangement à l'Epée de l'Apocalypse."
+
+msgctxt "scenario.8.event.4.message"
+msgid "fnv:87e74f2a126bb324"
+msgstr "Au petit matin, alors qu'il fait encore nuit, Catherine est réveillée par un vent léger soufflant sur son corps, le caressant comme Roland l'avait souvent fait, avec douceur et tendresse. Elle se tourne, s'attendant à voir son bien-aimé à ses côtés, quand elle aperçoit une silhouette habillée d'une robe bleu ciel ornée d'écritures runiques argentées. La silhouette attend immobile, silencieuse. \"Salutations, Tamar. Que faites-vous ici? Quelles visions avez-vous eu pour venir me parler maintenant ?\" demande Catherine, attristée que ce ne soit pas Roland. \"Je suis venu vous faire profiter de ma sagesse, Reine d'Enroth\", déclare Tamar d'une voix douce. \"Le guerrier pâle souvent appelé le Tueur de Démons, sera un élément d'une grande importance dans votre jeu. Il est la clé de la victoire. Vous devez vous assurer qu'il trouvera l'Epée et sera envoyé à Kreelah pour affronter le Roi Lucifer. Il a une mission à accomplir et personne ne doit se trouver sur son chemin, car s'il tombe, tout ne sera que chaos. Les océans se soulèveront, le sol engloutira des cités entières, et le monde disparaîtra dans une mort affreuse. Je ne pense pas que vous souhaitiez qu'une telle chose arrive, ai-je tort ?\" Catherine fixe du regard le visage dissimulé dans l'ombre de ce Seigneur Elémentaire et soupire, \"Non, bien sûr que non.\" \"C'est bien ce que je pensais. Ainsi, reposez-vous maintenant, Catherine Ironfist, car les jours à venir seront obscurcis par les conflits et illuminés par de glorieuses victoires. Vous l'emporterez si vous faîtes confiance à votre coeur et si vous vous détendez. Le coeur est la seule chose que ces diables ne peuvent vous prendre, servez-vous de lui comme d'une arme suprême. Bonne chance. Je prie pour votre salut et celui de ceux que vous commandez.\" Là-dessus, Tamar disparaît comme s'il n'était jamais venu, comme s'il s'agissait d'un simple rêve. Quelque peu épuisée et troublée, Catherine se rendort, sa tâche clairement définie. Gelu est celui qui doit porter l'Epée jusqu'à Kreelah et tuer le Roi Lucifer. Cela semble une chose plus facile à dire qu'à faire."
+
+msgctxt "scenario.8.event.5.message"
+msgid "fnv:3677e511f73e1593"
+msgstr "Un message arrive ce matin, informant les chefs de l'armée de Catherine de l'avenir réservé à Sleen. Sleen a été jugé par le magistrat nommé par le Général Kendal, Johannes Bonn, et condamné à vivre une vie misérable en prison, à effectuer des travaux forcés et à croupir dans la solitude de manière à ce qu'il puisse méditer sur ce qu'il a fait."
+
+msgctxt "scenario.8.event.6.message"
+msgid "fnv:f30f3d0235878e99"
+msgstr "Tôt dans la matinée, une légion de hobbits commandés par Tavin, armés de lance-pierres, fit une halte pour informer Gelu qu'ils avaient porté un coup à l'armée de l'ennemi. L'un des laquais de Xeron a été tué alors qu'il était en mission pour son maître. L'Archidiable Xex n'était plus et ne sera jamais plus. Gelu, souriant, s'adresse à ses troupes et leur apprend les bonnes nouvelles. Lorsque la clameur commence à baisser en intensité, il leur propose de prendre Kreelah plus tôt que prévu. Regonflés à bloc, ils acceptent ce défi avec aplomb. Rien ne peut plus les arrêter maintenant."
+
+msgctxt "scenario.8.event.7.message"
+msgid "fnv:9c7f5e85e962590e"
+msgstr "La nuit dernière, Roland s'est endormi dans son lit, trempé de sueur, son esprit entraîné dans une course effrénée, et empli de visions de vengeance et de malveillance. Alors qu'il dormait, la chaleur augmenta, ainsi que l'intensité de ces rêves, des rêves peuplés de lieux et de gens depuis longtemps oubliés. Chaque rêve apparaissant plus rapidement et plus puissamment que le précédent. Certains apparaissaient sous la forme de fantômes, d'autres sous forme de visions prémonitoires, mais tous pointaient dans la même direction : ils fonçaient tête baissée sur un chemin obscur. Le rêve le plus étrange qu'il fit mettait en scène un vieillard aux cheveux longs, aux traits ridés et aux doigts noueux. Il parla des morts d'une voix grinçante. \"Roi Roland, je viens te raconter une histoire. C'est une histoire de vengeance et de souffrance, de maux et de perte. Je fus jadis un mage de grande réputation à Bracada, mais fut dépouillé de mon titre d'Archimage et condamné à devenir simplement un petit alchimiste, accusé d'avoir été beaucoup trop mercenaire dans mes manières. Et pourtant, c'est ainsi que je prospérais. Mes compétences en tant que forgeur d'armes et alchimiste étaient inégalées et j'étais salué comme un héros par certains. Je fis des armes pour les rois et les prêtres, les seigneurs et les ruffians. N'importe qui et tout le monde, pour peu qu'il ait de l'argent, pouvait se payer mes services, qu'il soit un être du bien ou un être du mal. Cela m'était égal. C'est alors que Xeron vint avec sa terrible quête. Il joua de ma cupidité et de ma colère en me donnant de l'or et la chance de me venger. Ce désir brûlant m'aveugla et je ne vis pas que Xeron était un véritable démon. J'ai payé cette faute de ma vie et de mon âme immortelle.  Je suis venu te parler maintenant, Roland Ironfist, pour te montrer que tu prends le mauvais chemin, un chemin qui t'éloignera de ta femme et ton fils bien-aimés. Fais demi-tour maintenant et tout sera pardonné. Ignore mes avertissements et tu seras pour toujours comme ton frère Archibald. Ton innocence est peut-être à jamais perdue, mais ne permets pas que ta bonne humeur et ton noble coeur soient sacrifiés.\"  L'image disparaît et est remplacée par celle de votre père, le vieux roi Ironfist. Le visage de votre père avait depuis longtemps été presque effacé de votre mémoire. Cela fait tant d'années que votre cher père est mort. Des souvenirs resurgissent des mauvais traitements et de l'humiliation que vous a fait subir votre frère. Cela vous rappelle également la force qu'il avait alors et sa persévérance durant les Guerres de Succession. Le visage de votre père exprimait de la déception en considérant son noble fils. Le Roi Ironfist secoue simplement sa tête et s'en retourne vers les brumes sombres de la mort.  Roland se réveille en sursaut, criant le nom de son père et cherchant à atteindre sa main. Réalisant qu'il ne s'agissait que d'un rêve, il se rallonge pour se rendormir. Alors qu'il essaie de retrouver le sommeil, il ne peut s'empêcher de revoir l'image de son père tournant le dos à son fils favori. Roland comprend à ce moment ce que le fantôme de Khazandar et ce que la lettre de Catherine essayaient de lui dire. Il s'habille sur-le-champ et part à la recherche d'un clerc. Il s'était écarté du chemin de la lumière; il était temps d'en reprendre la direction."

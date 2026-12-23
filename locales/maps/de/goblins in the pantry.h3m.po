@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: goblins in the pantry.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:fd252c7c8c21e8b3"
+msgstr "Goblins in der Vorratskammer"
+
+msgctxt "map.description"
+msgid "fnv:4d38f1a47f11507c"
+msgstr "Eine Goblin-Siedlung ist der Schlüssel zur Kontrolle über diese Region und Ihr müsst sie auf Eure Seite bringen, bevor es Eure Gegner tun."
+
+msgctxt "object.42.19.0.monster.message"
+msgid "fnv:ef9d244b98de52bd"
+msgstr "Wir werden uns nur vor dem Starken verbeugen. Besiegt uns und wir werden uns Euch anschließen, aber Ihr müsst uns alle besiegen."
+
+msgctxt "object.28.19.0.monster.message"
+msgid "fnv:fa14b38dd467c6ec"
+msgstr "Wir sind hier, um zu kämpfen. Werdet Ihr kämpfen oder ängstlich davonrennen?"
+
+msgctxt "event.1.message"
+msgid "fnv:bd89be90ac828cbd"
+msgstr "In diesem Land gibt es sehr viele Goblin-Stämme. Alle Stämme, bis auf einen, haben sich für das kommende Fest des Lebens für eine Seite entschieden. Ihr müsst diesen letzten Stamm überzeugen, sich auf Eure Seite zu schlagen. Das Problem ist, dass drei weitere Barbarenfürsten das gleiche versuchen."

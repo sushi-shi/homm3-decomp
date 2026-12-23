@@ -19,12 +19,34 @@
 
 namespace platform::audio {
 
-// Interleaved signed 16-bit frames.
+// Reads the frames of a sound that is decoded as it plays. Reading on is
+// cheap; going elsewhere starts the decoder again a little before it.
+class Reader {
+public:
+    virtual ~Reader() = default;
+    // The samples of a frame below the sound's frames(), one per channel;
+    // valid until the next call.
+    virtual const std::int16_t* frame(std::size_t index) = 0;
+};
+
+// A sound's file in memory, whose frames are counted but not decoded.
+class Encoded {
+public:
+    virtual ~Encoded() = default;
+    virtual std::size_t frames() const = 0;
+    virtual std::unique_ptr<Reader> reader() const = 0;
+};
+
+// Interleaved signed 16-bit frames, or a file that holds them.
 struct Sound {
     int rate = 22050;
     int channels = 1;
     std::vector<std::int16_t> samples;
-    std::size_t frames() const { return channels ? samples.size() / channels : 0; }
+    std::shared_ptr<const Encoded> encoded;
+    std::size_t frames() const
+    {
+        return encoded ? encoded->frames() : channels ? samples.size() / channels : 0;
+    }
 };
 
 using SoundPointer = std::shared_ptr<const Sound>;
@@ -53,8 +75,11 @@ void service();
 // A RIFF WAVE file in memory: PCM, 8 or 16 bits, or IMA ADPCM, which
 // all the game's sounds are. Null, with a report, for anything else.
 SoundPointer decodeWave(const void* data, std::size_t size);
-// A file the host can decode (the game's MP3 music), by host path.
+// A file the host can decode, decoded whole, by host path.
 SoundPointer decodeFile(const char* hostPath);
+// The game's MP3 music, by host path: decoded as it plays, so that the
+// game does not stand still while a track opens.
+SoundPointer openMp3(const char* hostPath);
 
 }
 

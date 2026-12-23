@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "火岛"
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "恶魔莫菲斯带领他的部落在小岛的东南方占据了一片土地，乘他立足未稳，消灭他。"
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "一些天使住在附近的峡谷里，在与恶魔交战时他们会帮助你吗？"
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "哦，恶魔的脚印留在草地上，看来这些畜牲已经来过这里了。"
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "一个老人步履蹒跚走来对你说他很饿。在你给他一些食物后老人告诉你有天使住在峡谷里，你可以去寻找天使以求得援助。"
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "莫菲斯和他的手下发现了你的部队并开始进攻。击败莫菲斯，解救这片土地！"
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "“给死者的供品”"
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "天使决定帮助你去和恶魔作战。"
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "到处都是恶魔的脚印。看来他们在海岸边出没。"
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "精灵侦探告诉你恶魔大约需要四个月的时间才能召募到足够多的部队并横渡海峡。你必须击败莫菲斯才能阻止这件事。"
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "恶魔的阴影悄然而至。你没有更多的时间了，快去击败恶魔莫菲斯，保卫这里。"

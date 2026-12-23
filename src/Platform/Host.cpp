@@ -2,6 +2,7 @@
 
 #include "Audio.h"
 #include "Session.h"
+#include "Trace.h"
 #include "Window.h"
 
 #include "Platform/Clock.h"
@@ -327,6 +328,8 @@ bool nextDeadline(std::uint32_t& deadline)
 // Lets time pass for a main thread that nothing else can satisfy.
 void passTime(bool timed, std::uint32_t deadline)
 {
+    if (!g_unattended)
+        window::present();
     std::uint32_t taskDeadline;
     bool other = nextDeadline(taskDeadline);
     if (other && (!timed || static_cast<std::int32_t>(taskDeadline - deadline) < 0))
@@ -454,6 +457,7 @@ bool reported()
 
 std::uint32_t ticks()
 {
+    window::presentStanding();
     browserTurn();
     if (!g_virtual)
         return realTicks();
@@ -464,6 +468,11 @@ std::uint32_t ticks()
         g_paceOrigin -= std::chrono::milliseconds(1);
     }
     return g_virtualNow;
+}
+
+std::uint32_t clockUnread()
+{
+    return g_virtual ? g_virtualNow : realTicks();
 }
 
 bool virtualClock()
@@ -506,6 +515,7 @@ void idle()
 {
     if (t_task != &mainTask())
         return;
+    trace::stall();
     browserTurn();
     if (g_virtual) {
         ++g_virtualNow;
@@ -684,6 +694,7 @@ bool startup(int, char**)
             g_virtualDate = static_cast<long long>(std::time(nullptr)) - kVirtualStart / 1000;
         }
     }
+    trace::open();
     g_paceOrigin = std::chrono::steady_clock::now();
     if (!window::startup(replay, record, environment("HOMM3_SCREENSHOT")))
         return false;
@@ -696,6 +707,7 @@ void shutdown()
     audio::close();
     session::finish();
     window::shutdown();
+    trace::close();
     if (g_unattended && reported()) {
         std::fflush(nullptr);
         std::_Exit(kReportedStatus);

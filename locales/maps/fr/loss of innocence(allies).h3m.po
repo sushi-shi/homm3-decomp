@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: loss of innocence(allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:f8cc2adc2279b8e6"
+msgstr "Innocence Perdue (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:9eeec4effe77cb79"
+msgstr "Pendant des années, les pays vécurent en paix. Aujourd'hui, les autres seigneurs ont pour objectif de tuer quiconque leur barre la route. Vous devez les arrêter et leur ôter l'envie de recommencer..."
+
+msgctxt "object.9.104.0.event.message"
+msgid "fnv:a14e8618ef092f55"
+msgstr "Vous arrivez dans un lieu qui semble avoir servi de bibliothèque, il y a fort longtemps. En regardant autour de vous, vous trouvez un livre abandonné."
+
+msgctxt "object.62.102.0.event.message"
+msgid "fnv:a8c132d127ae670c"
+msgstr "Vous arrivez dans une clairière et remarquez un objet brillant au sol. En vous penchant, vous découvrez un anneau. Probablement un objet oublié par les dragons."
+
+msgctxt "event.1.message"
+msgid "fnv:d2bfa45fd83bf517"
+msgstr "Ca y est. Les autres seigneurs ont été pris d'une folie mégalomaniaque et veulent s'emparer du monde. Vous êtes le seul à pouvoir les en empêcher. Arrêtez-les et protégez la veuve et l'orphelin."

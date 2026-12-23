@@ -157,7 +157,7 @@ set(folders "${directory}/user/languages")
 file(MAKE_DIRECTORY "${directory}/shots")
 file(WRITE "${folders}/old/language.ini" "name=Old\ncodepage=1252\n")
 file(WRITE "${folders}/new/pack.ini" "format=99\nname=New\ncodepage=1252\n")
-file(WRITE "${folders}/page/pack.ini" "format=3\nname=Page\ncodepage=1253\n")
+file(WRITE "${folders}/page/pack.ini" "format=4\nname=Page\ncodepage=1253\n")
 execute_process(
   COMMAND "${CMAKE_COMMAND}" -E env
     "HOMM3_DATA=${DATA}" "HOMM3_USER_DATA=${directory}/user"
@@ -168,8 +168,8 @@ execute_process(
   WORKING_DIRECTORY "${directory}"
   RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE output TIMEOUT 900)
 foreach(line
-    "old.language.ini: the pack has format 2 and this game reads format 3"
-    "new.pack.ini: the pack has format 99 and this game reads format 3"
+    "old.language.ini: the pack has format 2 and this game reads format 4"
+    "new.pack.ini: the pack has format 99 and this game reads format 4"
     "page.pack.ini: this game does not know the pack's code page 1253")
   if(NOT output MATCHES "${line}")
     message(FATAL_ERROR "no report \"${line}\" in\n${output}")

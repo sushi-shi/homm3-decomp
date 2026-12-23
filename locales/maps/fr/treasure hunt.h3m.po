@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: treasure hunt.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:a450e1664eb4bb61"
+msgstr "Chasse au Trésor"
+
+msgctxt "map.description"
+msgid "fnv:3623d97021b11d50"
+msgstr "Vous devez faire la preuve au roi de votre courage, ce qui devrait être facile. Emparez-vous de toutes les mines au nom de votre père et il saura qu'il peut prendre sa retraite tranquille. "
+
+msgctxt "event.1.message"
+msgid "fnv:d8e6ca9d805a12b9"
+msgstr "Vous êtes parvenu à destination. Cette île est celle sur laquelle vous devez faire vos preuves avant de prendre la place de votre père sur le trône. Votre quête est simple : il faut vous emparer de toutes les mines."
+
+msgctxt "event.2.message"
+msgid "fnv:3ae25ef20fe24bbe"
+msgstr "Vous aviez peur que le trajet ne soit houleux, mais il fut plutôt calme. Il se trame forcément quelque chose. En remontant vos manches, vous riez intérieurement : cette affaire vous prendra au plus une semaine..."

@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: battle of the sexes allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:8f1d63776c6a1890"
+msgstr "Wojna płci (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:2ff0aa04996ac418"
+msgstr "Od wieków mężczyźni i kobiety żyli w oddzielnych światach i podlegali odmiennym prawom. Teraz zajmują oddzielne zamki i otwarcie toczą rozpoczętą całe wieki temu walkę płci. Kobiety walczą pod czerwonymi i zielonymi sztandarami, natomiast mężczyźni - pod niebieskimi i brązowymi."
+
+msgctxt "object.103.6.0.seer.proposal"
+msgid "fnv:df626f64e154dacd"
+msgstr "Jeśli zapłacisz nam po 10 uncji rtęci, siarki, kryształów i klejnotów, aby nasze rodziny miały z czego żyć podczas naszej nieobecności, przyłączymy się do ciebie, by przywołać te kobiety do porządku!"
+
+msgctxt "object.103.6.0.seer.progress"
+msgid "fnv:36cdeaa60602de2d"
+msgstr "Niestety, koleś, cena jest, jaka jest. Nie sprzedajemy się tanio."
+
+msgctxt "object.103.6.0.seer.completion"
+msgid "fnv:543160263e9127f9"
+msgstr "Wspaniale! Teraz będziemy pewni, że nasze rodziny będą się mieć dobrze i z chęcią skopiemy tyłki paru babom!"
+
+msgctxt "object.100.76.0.seer.proposal"
+msgid "fnv:add3a04ed20113c7"
+msgstr "Te stare harpie wiedźmy okradły nas i wyrzuciły z domów. Jeśli dasz im nauczkę, przyłączymy się do ciebie."
+
+msgctxt "object.100.76.0.seer.progress"
+msgid "fnv:a429904fbc48cbdf"
+msgstr "Nadal tam są. Te skrzydła harpii tak trzepoczą, że człowiek nie ma chwili spokoju.\r"
+
+msgctxt "object.100.76.0.seer.completion"
+msgid "fnv:641c7d4264154c34"
+msgstr "Znakomicie! W końcu ktoś zrobił porządek z tymi wiedźmami. Dobrze, że pozbyliśmy się tego śmiecia. Czy chcesz, byśmy się do ciebie przyłączyli?"
+
+msgctxt "object.28.2.0.seer.proposal"
+msgid "fnv:76bab7f7f8ae181e"
+msgstr "Udowodnij, że jesteś godną wojowniczką, a dołączymy do twojej armii. Odbierz order męstwa tym nędznym zbrojnym, którzy mieszkają na zachód stąd."
+
+msgctxt "object.28.2.0.seer.progress"
+msgid "fnv:6ed9ee8191de306f"
+msgstr "Nadal nie jesteś godna naszego towarzystwa. Nie wracaj, dopóki to się nie zmieni."
+
+msgctxt "object.28.2.0.seer.completion"
+msgid "fnv:443f017e6230442c"
+msgstr "Teraz jesteś prawdziwą wojowniczką. Przyłączymy się do ciebie, jeśli nas przyjmiesz."
+
+msgctxt "object.8.89.0.seer.proposal"
+msgid "fnv:e152cfcb9fc124bd"
+msgstr "Na północ stąd przebywa kilka barbarzyńskich ogrów. Zajęły teren wokół sekwoi. Jeśli ich usuniesz, dołączymy do twej armii, gdyż będziemy mieć pewność, że jesteś prawdziwie niezależną babą."
+
+msgctxt "object.8.89.0.seer.progress"
+msgid "fnv:80a871a0b90d9f65"
+msgstr "Jeszcze nie udowodniłaś, że jesteś prawdziwą babą."
+
+msgctxt "object.8.89.0.seer.completion"
+msgid "fnv:3f013812757e3d0c"
+msgstr "Zlikwidowałaś tych ohydnych samców, czy mamy się teraz do ciebie przyłączyć?"
+
+msgctxt "event.1.message"
+msgid "fnv:5df6d3270a0626c9"
+msgstr "Od wieków wszyscy wiedzą, że baby pod każdym względem górują nad chłopamy. To one zajmują się rodziną i zdobywaniem prawie wszystkich potrzebnych rzeczy. Chłopy mogą gadać o tym, że to oni przynoszą do domu żarcie na obiad, ale rzadko udaje im się cokolwiek złapać, a tak naprawdę większość czasu spędzają na przechwalaniu się, jacy to oni wielcy i silni. Prawie nie zajmują się prawdziwą pracą i są tylko leniwymi palantami. Pora pokazać im, że baby mogą ich pobić nawet w wojnie - jedynej rzeczy, w której - jak twierdzili - są od nich lepsi."
+
+msgctxt "event.2.message"
+msgid "fnv:f34538b5a0d9600e"
+msgstr "Kobiety stały się zbyt przemądrzałe. Chcą wyjść z kuchni i stać się naprawdę równe mężczyznom. Zaczęło się im nawet wydawać, że poradzą sobie bez nas! Bzdura! I trzech dni by bez mężczyzn nie wytrzymały. Kto przyniósłby im do domu coś, co można zjeść na obiad? Kto zabijałby pająki i inne ohydne robale? Same poddałyby się po paru dniach, ale ta wojna pokaże im raz na zawsze, że mężczyźni są lepsi."
+
+msgctxt "event.3.message"
+msgid "fnv:6769c39efe060517"
+msgstr "Dobrze się żyje, gdy w pobliżu nie ma kobiet. Jest naprawdę cicho, bo nie ma nikogo, kto by gadał bez przerwy, aż ci uszy spuchną. Można spać do południa i całe noce przegadywać z kumplami. Nikt nie zmusza do sprzątania po sobie, wynoszenia śmieci czy zmywania. Jak na razie jest świetnie. Może jednak cała ta wojna nie była takim złym pomysłem?"
+
+msgctxt "event.4.message"
+msgid "fnv:a28dc2b9c1e779ca"
+msgstr "Niezależność to wspaniała rzecz. Do tej pory udało ci się nadać otoczeniu taki wygląd, jakiego zawsze sobie życzyłeś. Wszystkie mdłe bibelociki zostały rozbite o mur obronny, a to różowe świństwo z falbankami spuściłeś do fosy. W niebyt odeszły dziwaczne elementy bielizny, które zawsze suszyły się na krenelażu, zaś mdlący odór jakiegoś fioletowego kwiatka, o którym w życiu nie słyszałeś, został zastąpiony miłym, stanowczym zapachem męskiego ciała. Życie jest lepsze niż kiedykolwiek - nikt o zdrowych zmysłach nie chciałby mieć znowu w domu tej rozgadanej i wystrojonej idiotki."
+
+msgctxt "event.5.message"
+msgid "fnv:e294f5d5967296c6"
+msgstr "Dzisiejszego ranka miałeś okazję potrenować do zawodów w bekaniu. Ostatnim razem zdobyłeś tytuł mistrza, ale twoja wiedźma nie pozwalała ci bekać w domu, więc wyszedłeś z wprawy. Nieważne. Kilka porządnie spienionych piw i parę dni solidnych ćwiczeń, a przydźwigasz do domu nagrodę Wielkiego Bekacza."
+
+msgctxt "event.6.message"
+msgid "fnv:6497d0261269afdd"
+msgstr "Szukając jakichś czystych slipek trafiasz na zapasy jej kosmetyków. Nigdy nie byłeś w stanie zrozumieć, dlaczego ona zawraca sobie głowę takim badziewiem; nigdy nie dało się zauważyć pozytywnych skutków działania tych specyfików. Nie wspominając o tym, że zmuszała cię do sypiania na sofie za każdym razem, gdy się uśmiałeś na widok jej maseczki z zielonej glinki. Glina przywodzi cię do pewnego pomysłu, który może przydać wszystkim tym śmieciom nieco wartości."
+
+msgctxt "event.7.message"
+msgid "fnv:a7309c07a30886da"
+msgstr "Wszystkie pozostałości jej śmiecia zostały w końcu rozsądnie wykorzystane. Zielone świństwo posłużyło jako zaprawa trzymająca w kupie kilka cegieł. (Jeden z barbarzyńców zdołał trochę nadkruszyć mur, waląc weń głową. Jest świetny!) Przezroczysty śluz znakomicie się sprawdza jako wosk, chroniący drewniane rękojeści od rozsychania się i pękania, natomiast to bardziej gęste całkiem dobrze nadaje się do smarowania skrzypiących kawałków zbroi. Z jakiegoś powodu koniom podobało się różowe cuchnące mazidło, którym namaściłeś ich zady, jednak przez tę woń omal się nie porzygałeś i więcej tego nie powtórzysz."
+
+msgctxt "event.8.message"
+msgid "fnv:6c3974b664445506"
+msgstr "Dziś dostałeś paczkę z liścikiem. Mając nadzieję, że to domowe ciasteczka od mamusi, czujesz się głęboko rozczarowany, odkrywając, że to od wiedźmy. Liścik głosi: \"Odsyłam ci twoje bezużyteczne rupiecie. Resztę spaliłam, bo była zapchlona. Wykąp się, proszę. Czuć cię nawet tutaj.\" Czując rosnącą wściekłość, przez kilka chwil używasz różnych nieparlamentarnych wyrażeń, w końcu otwierasz paczkę. Przeraźliwy smród przepoconej wełny prowokuje cię do wymiotów, co przyozdabia twoje i tak już przejrzałe skarpety całkiem nowymi kolorami. Każesz spalić całą zawartość paczki wraz z opakowaniem, a obwąchawszy się pod pachami stwierdzasz, że pora już na comiesięczną kąpiel."
+
+msgctxt "event.9.message"
+msgid "fnv:a00d2b78791d41f0"
+msgstr "Chcąc się na niej odegrać, odsyłasz jej wszystkie potłuczone drobiazgi i opróżnione do połowy butelki i pudełka z maziami, z dopiskiem: \"A tu odsyłam ci twoje śmieci. Nie nadawały się do niczego, więc po prostu zwaliłem je na kupę do tego pudła. Powiedz mi, gdzie dostanę więcej tej zielonej zaprawy. Przydaje się na budowie.\" Szczerząc zęby w uśmiechu wyprawiasz nieszczęsnego posłańca."
+
+msgctxt "event.10.message"
+msgid "fnv:7ff37c233bc23ef7"
+msgstr "Odpowiedziała nader szybko, co nie jest niczym niezwykłym. Zawsze była szybka w obelgach, szkoda, że rozumowanie nie szło jej równie gładko. Liścik głosi: \"Jako zaprawy używałam brudu spomiędzy twoich palców u nóg. Tyle jej było, że można by otynkować cały zamek.\" Ze złością rzucasz kartkę w ogień. Jesteś prawie pewny, że ona znów cię obraża, ale sprawdzasz zapasy tynktur alchemicznych - tak na wszelki wypadek."
+
+msgctxt "event.11.message"
+msgid "fnv:02cfa3b577fdd7ed"
+msgstr "Dziś przyszło napomnienie, wraz z komornikiem. Zapomniałeś opłacić utrzymanie dzieci i twoi rodzice są na ciebie naprawdę wściekli. To oni opiekują się potomstwem w czasie tego drobnego kryzysu małżeńskiego, a ty masz płacić co miesiąc na ich utrzymanie. Musisz więc teraz wyskrobać poważną sumę w gotówce, aby tylko komornik nie wziął się do swojej roboty."
+
+msgctxt "event.12.message"
+msgid "fnv:e5bc970c6020a08d"
+msgstr "Znowu trzeba płacić na utrzymanie dzieci, a po tym, co działo się przy poprzedniej okazji, doszedłeś do wniosku, że lepiej dawać tę forsę raz na miesiąc."
+
+msgctxt "event.13.message"
+msgid "fnv:ff103a2efdb6a6c4"
+msgstr "Przez cały tydzień było cudownie. W zamku jest czysto, naprawdę czysto. Po nikim nie trzeba sprzątać, nikt nie rozrzuca po domu śmierdzących skarpet ani brudnej bielizny. Bez mężczyzn w pobliżu można spokojnie zjeść obiad, poczytać książkę, posłuchać muzyki i cieszyć się życiem pozbawionym duszących zapaszków, które oni regularnie z siebie wydzielają. To był najlepszy pomysł w twoim życiu. Przy odrobinie szczęścia szybko wbijesz im do głowy, gdzie jest ich miejsce i zajmiesz się ważniejszymi sprawami."
+
+msgctxt "event.14.message"
+msgid "fnv:203b73e86ebc9362"
+msgstr "Gdy nie musisz już czekać na swego przerośniętego dzieciaka, masz wiele czasu na realizowanie innych zadań. Zajęcia z medytacji idą ci bardzo dobrze, badasz swoje bogate wnętrze z coraz większym powodzeniem. Odkryłaś też, że jesteś niezłym skoczkiem - z łatwością skaczesz z jakichś piętnastu metrów, wykonując po drodze kilka salt. Masz nadzieję, że wkrótce nauczysz się potrójnego salta z podwójną śrubą i zaczniesz skakać z dwudziestu metrów."
+
+msgctxt "event.15.message"
+msgid "fnv:d6e9a6af99c781d7"
+msgstr "Pokój gościnny już od dłuższego czasu znajduje się w stanie rozkładu i naprawdę należałoby go wykończyć. Niestety, mierzenie różnych rzeczy nigdy ci nie szło - zawsze udaje ci się przecenić ilość dostępnego miejsca, co podczas prac budowlanych powoduje ustawiczne kłopoty. Zamawiasz więc kilka nowych linijek i taśm mierniczych, aby wreszcie dojść z tym do ładu. Przed ponownym przystąpieniem do pracy kupujesz trzy książki o remontach, siadasz i studiujesz je od deski do deski."
+
+msgctxt "event.16.message"
+msgid "fnv:d5771e80e783cabc"
+msgstr "Pokój gościnny będzie musiał poczekać do następnego tygodnia. Musisz odrobić opiekę nad dziećmi. Załatwiasz więc szybko wszystkie sprawy i spędzasz sporą część dnia ze swymi dzieciakami. Zabierasz Onyę i Thallana na długi spacer, a potem idziecie popływać i urządzacie piknik. Dzieci pytają o walki, opowiadasz im więc, jak pokonujesz niedobre potwory i wygrywasz wspaniałe bitwy. Pomijasz oczywiście wszystkie krwawe szczegóły. Dzieci mają tylko dwanaście i dziesięć lat i tego typu sprawy nie są na ich wiek."
+
+msgctxt "event.17.message"
+msgid "fnv:748320560ce873dc"
+msgstr "Wracasz do remontowania pokoju gościnnego i odkrywasz, czemu zawsze miałaś problemy z pomiarami. Twój były przekonywał cię, że jego atrybut miał dwadzieścia pięć centymetrów... "
+
+msgctxt "event.18.message"
+msgid "fnv:e92c5494052e59b9"
+msgstr "Uch. Ten okropny facet pozostawił tu swoje brudy. I miał pchły! Nie kąpał się od momentu, kiedy go zostawiłaś, nie brał nawet comiesięcznego prysznica odkażającego! To skandal. Zbierasz wszystkie brudne ubrania i palisz je, pozbywając się w ten sposób pcheł. Potem do głowy przychodzi ci pewien pomysł; zawijasz jego skarpety w grubą warstwę papieru pakowego, dołączasz liścik i wysyłasz. Niech się nawącha."
+
+msgctxt "event.19.message"
+msgid "fnv:14f1516f3af8fff7"
+msgstr "Przychodzi paczka od niego: potłuczone butelki i bibeloty. Już masz się wściec, kiedy nagle zdajesz sobie sprawę z tego, że odkąd odeszłaś, jego chrapanie nie przeszkadza już spać ani tobie, ani komukolwiek innemu. Worki pod oczami znikły i odmłodniałaś o co najmniej dziesięć lat - tylko dzięki temu, że możesz się dobrze wyspać. Wzruszając ramionami wyrzucasz cząstki dawnej siebie. Warto by wysłać mu liścik z podziękowaniem."
+
+msgctxt "event.20.message"
+msgid "fnv:28b174d2b04f6ac7"
+msgstr "No i wysyłasz mu liścik, ale bynajmniej nie z podziękowaniem. Jeśli potrzebuje czegoś zamiast zaprawy, to niech spróbuje podłubać sobie między palcami u nóg.  Ten surowiec zawsze się dotąd sprawdzał. Oczywiście pomijasz uwagi na temat liści mięty i szpilek sosnowych, dodawanych dla usunięcia odoru."
+
+msgctxt "event.21.message"
+msgid "fnv:80e66175fa392772"
+msgstr "Teraz, gdy wojna rozwinęła się na całego, nie masz wiele czasu na spotykanie się z dziećmi. Wysyłasz więc pieniądze i drobny upominek każdemu z nich, a także liścik, mówiący, jak bardzo za nimi tęsknisz. Masz nadzieję, że wojna szybko się skończy i będziesz mogła wrócić do ważniejszych spraw."
+
+msgctxt "event.22.message"
+msgid "fnv:89545dafab72e4e1"
+msgstr "Zdaje się, że wiedźma miała rację. Naprawdę używała jako zaprawy brudu z spomiędzy twoich palców u nóg. W takim razie zbierasz go od wszystkich swoich ludzi i zaczynacie mieszać zaprawę. Po pierwszej godzinie, gdy nadchodzi pora, by podgrzać mieszankę, wszystko zaczyna naprawdę cuchnąć. Odór staje się tak okropny, że niemal tracisz przytomność. Jeden z twoich ludzi wylewa do kadzi całą baryłkę miodu i smród zaczyna się rozpraszać. Ta baba musi mieć kompletnie zatkany nos, by nie czuć tego odoru! Ale miód podziałał."
+
+msgctxt "event.23.message"
+msgid "fnv:3b89ae53d2c9fe26"
+msgstr "Dochodzą do ciebie słuchy o tej cuchnącej chmurze, jaką on przyrządza, i śmiejesz się z całego serca. Ten głuptak użył miodu, by usunąć smród, lecz miód rozcieńcza zaprawę, tworząc luźniejszą mieszankę. Cały zamek rozsypie się w pył, gdy tylko ktoś tupnie! Będzie śmieszniej niż wtedy, gdy całe cztery dni wracał do domu znad jeziora. Mężczyźni nigdy nie robią dwóch rzeczy: nie proszą o instrukcje ani ich nie czytają."
+
+msgctxt "event.24.message"
+msgid "fnv:850c9a93986b5101"
+msgstr "Miód w zaprawie nie był dobrym pomysłem. Dzisiaj na głowę zaczęły ci lecieć cegły, które kładliście wczoraj. Pociągnęły za sobą te, które położyliście przedwczoraj, i teraz musisz wygrzebać skądś tę starą książkę o budownictwie i przeczytać, co dalej. Ta kobieta wpuściła cię w maliny, ale ty zmusisz ją, żeby też w nie weszła - choćby trzeba jej było w tym celu wsadzić miecz w brzuch!"
+
+msgctxt "event.25.message"
+msgid "fnv:f4c3a8b727330099"
+msgstr "To było nieprawdopodobne! Widziałaś wszystko przez teleskop. Jego zamek dosłownie zaczął się rozlatywać! Ach, nareszcie sprawiedliwość. Teraz ten biedny głuptak będzie musiał naprawdę kogoś zatrudnić lub zdobyć się na jeszcze jedną beznadziejną próbę. Może tym razem skorzysta w końcu z książki. Zastanawiasz się, czy on w ogóle umie czytać. Nieważne. Tak fatalny stan jego zamku oznacza wspaniałą okazję do ataku."

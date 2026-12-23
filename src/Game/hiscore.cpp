@@ -689,7 +689,10 @@ void THighScoreWindow::Update()
             0xa3, 0x35 + i * 0x32, 0x7a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         medFont->DrawBoundedString(
-            currentRec.m_land, gpWindowManager->screenBitmap,
+            language::Shown(currentRec.m_land, bIsStandard ? MAP_TEXT_NAME
+                                                             : MAP_TEXT_CAMPAIGN_NAME,
+                            TMapOfText()),
+            gpWindowManager->screenBitmap,
             0x12f, 0x35 + i * 0x32, 0xd2, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 

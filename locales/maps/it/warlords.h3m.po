@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "Guerra totale!"
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "La regione bagnata dai fiumi Stin e Devos è popolata da otto Signori della guerra che si scontrano continuamente per il controllo dei territori. Il vincitore di questa contesa dominerà la regione e controllerà i traffici commerciali di quattro nazioni."

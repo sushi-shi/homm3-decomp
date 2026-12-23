@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dragon pass.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:28f92c7b0bbd11f1"
+msgstr "La Passe des Dragons"
+
+msgctxt "map.description"
+msgid "fnv:fdc0394551f738a5"
+msgstr "La Passe des Dragons est source de conflits depuis des générations, à cause de ses richesses naturelles et magiques. Rendez-vous à la Passe et tirez-en rapidement les moyens de vaincre vos ennemis."
+
+msgctxt "town.10.34.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Des investisseurs qui souhaitent ardemment que les dragons disparaissent de la passe, vous offrent quelques troupes, ainsi qu'une somme en numéraire pour soutenir votre effort."
+
+msgctxt "town.40.65.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Des investisseurs qui souhaitent ardemment que les dragons disparaissent de la passe, vous offrent quelques troupes, ainsi qu'une somme en numéraire pour soutenir votre effort."
+
+msgctxt "town.66.42.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Des investisseurs qui souhaitent ardemment que les dragons disparaissent de la passe, vous offrent quelques troupes, ainsi qu'une somme en numéraire pour soutenir votre effort."
+
+msgctxt "town.37.8.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Des investisseurs qui souhaitent ardemment que les dragons disparaissent de la passe, vous offrent quelques troupes, ainsi qu'une somme en numéraire pour soutenir votre effort."
+
+msgctxt "object.18.48.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Bienvenue à la Passe des Dragons."
+
+msgctxt "object.49.21.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Bienvenue à la Passe des Dragons."
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Bienvenue à la Passe des Dragons."
+
+msgctxt "object.24.60.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Bienvenue à la Passe des Dragons."
+
+msgctxt "event.1.message"
+msgid "fnv:70d278a85ca3255e"
+msgstr "Comme vous vous préparez à vous lancer dans votre première tâche (investir la Passe des Dragons et vous emparer de ses richesses), vous entendez dire que des dragons rouges se seraient installés sur la route qui mène à la tente qui vous permettra d'obtenir le droit de rentrer dans la passe ...(soupir)... rien n'est jamais simple. Vous devez absolument trouver ces dragons et les éliminer."
+
+msgctxt "event.2.message"
+msgid "fnv:85c06b39a76e0f28"
+msgstr "Il semble que quelques marchands revenant de la passe fassent circuler une rumeur alarmante : Les dragons seraient revenus habiter la passe (allez savoir). Les ressources ne vont peut-être pas être si simples à récupérer..."

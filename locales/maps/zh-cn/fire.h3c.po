@@ -1,0 +1,1156 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fire.h3c\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "campaign.name"
+msgid "fnv:5a0b1034b5cb9769"
+msgstr "烽火连天"
+
+msgctxt "campaign.description"
+msgid "fnv:9984bbbb918372aa"
+msgstr "女巫埃德妮发现附近的居民都被变成了亡灵，她决定为拯救人民而战，消灭幕后的黑手。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:36924c1b7f9c05c8"
+msgstr "一群又一群的平民百姓被杀死，他们被用来制造亡灵怪物。埃德妮还不清楚罗德-哈特到底要用这支军队达到什么目的，但绝对不能让这幕惨剧继续上演。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:94bc50ea3b1b8d8d"
+msgstr "好漫长的一段旅程啊，终于回到了我的故乡泰塔利亚。不过，这儿到处都是阴森森的，我几天来连个活人都没看见，而且还有许多可怕的僵尸远远地跟在我身后，恐怕我的同胞们都被恶魔控制了。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:830cbee40edb0bc7"
+msgstr "罗德-哈特的确是个可怕的对手，他给整个泰塔利亚带来了恐怖和绝望，所到之处生灵涂炭，令人惨不忍睹。埃德妮下定决心要把他消灭，并且一路上救出被抓住的平民百姓，或许他们会愿意加入她的军队。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d366b32211c02ecb"
+msgstr "听说罗德-哈特被凯瑟琳杀死后，他的军队就一哄而散了。现在看来，他们一定是在暗中策划着让他们的主子复活。如果对方真是那个臭名昭著的罗德-哈特，我实在没有必胜的信心。只希望我的同胞们能给予我最大的支持，和我并肩作战，铲除邪恶。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:9f5de567df372783"
+msgstr "埃德妮得知她的对手就是臭名昭著的死亡骑士罗德-哈特，他正率领着亡灵军团准备席卷整个泰塔利亚。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:e0b0a606c0d6ec56"
+msgstr "我军获得了初步的胜利，这场胜仗使得战士们信心大增。根据情报，罗德-哈特已经率军向西北撤退，在海湾附近安营扎寨。这对我来说是个难得的好机会，我准备在那儿和他展开决战，把他彻底击溃。不过，由于我太年轻，在军队中还没有建立起威望，这使得我军的凝聚力稍嫌不足。"
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:c9c87cb274bf5e51"
+msgstr "泰塔利亚人民的这场恶梦终于要结束了，我的祖国又恢复了安宁与详和。至于罗德-哈特，真的很难说他到底是个恶魔还是英雄，但至少他是个值得尊敬的对手。至于我自己，不求名，不求利，只要看到自己的同胞过得幸福快乐，我也就心满意足了。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:92c40f9d3d606942"
+msgstr "生灵涂炭"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:3bb8b955f3c96837"
+msgstr "建立一个基地，解放所有的城镇，消灭所有的亡灵怪物，杀死操纵它们的巫师。你的所有英雄最多可以升到12级，但埃德妮和其他三个最强的英雄可以进入下一个场景。"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:6a4e0d22980bd822"
+msgstr "麦克尔爵士被关在东北方。"
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:bc2200ec04abe2eb"
+msgstr "克鲁罗德人每隔三十年就要进行一次王位争夺战。"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:a39440e6b6e8cc20"
+msgstr "埃拉西亚和泰塔利亚的边境地区到处都是亡灵怪物。"
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:98356abf6b501d16"
+msgstr "听说附近有个宝库。"
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:9ca2c0b44102eb47"
+msgstr "埃德妮擅长使用火魔法。"
+
+msgctxt "scenario.1.town.64.62.0.name"
+msgid "fnv:55f9d45c62b04c05"
+msgstr "布拉斯尔顿"
+
+msgctxt "scenario.1.object.37.70.0.seer.proposal"
+msgid "fnv:5ab6ba2c1b384942"
+msgstr "你的战斗技能太差了，等你真正掌握了进攻的技巧之后再来找我吧，我会让你成为杰出的战士。"
+
+msgctxt "scenario.1.object.60.67.0.monster.message"
+msgid "fnv:e6720be469b78180"
+msgstr "你看出这些亡灵其实都是由农民变成的，你决定帮助他们从这苦难的人世解脱。"
+
+msgctxt "scenario.1.object.7.2.0.monster.message"
+msgid "fnv:3b698c6b11dba159"
+msgstr "“我们不会让你通过的，准备受死吧。”"
+
+msgctxt "scenario.1.object.58.10.0.monster.message"
+msgid "fnv:f4c948aba6b25b2c"
+msgstr "“准备受死吧！”"
+
+msgctxt "scenario.1.object.14.6.0.event.message"
+msgid "fnv:05c97dcf3ea2d1d5"
+msgstr "眼前出现了无尽的财宝，战士们一涌而上，抢夺财宝，想不到中了敌人的埋伏。"
+
+msgctxt "scenario.1.object.12.71.0.monster.message"
+msgid "fnv:0900db12e5caf6d3"
+msgstr "“加入我们吧。”"
+
+msgctxt "scenario.1.object.55.9.0.sign.text"
+msgid "fnv:a27b14320c44bbb0"
+msgstr "当心“黑暗使者”"
+
+msgctxt "scenario.1.object.56.8.0.monster.message"
+msgid "fnv:e74a98bbd8992d3d"
+msgstr "哈哈哈，弟兄们，今天晚餐有着落啦！"
+
+msgctxt "scenario.1.object.58.3.0.monster.message"
+msgid "fnv:0ef394414fbc4414"
+msgstr "“准备受死吧！”"
+
+msgctxt "scenario.1.object.52.3.0.monster.message"
+msgid "fnv:e8ac3f6e0bd19851"
+msgstr "“哈哈哈，弟兄们，陪这些家伙玩玩吧！”"
+
+msgctxt "scenario.1.object.69.6.0.monster.message"
+msgid "fnv:87bc49134aefcc34"
+msgstr "“哈哈哈，弟兄们，今天晚餐有着落啦！”"
+
+msgctxt "scenario.1.object.71.7.0.monster.message"
+msgid "fnv:357737d9cf2eae0e"
+msgstr "“哈哈哈，弟兄们，陪这些家伙玩玩吧！”"
+
+msgctxt "scenario.1.object.71.8.0.event.message"
+msgid "fnv:6ac287d07d33593e"
+msgstr "你率领军队冲进监狱救出了麦克尔，他发誓永远为你效劳。"
+
+msgctxt "scenario.1.object.70.9.0.prison.name"
+msgid "fnv:26ac2c9d1dd56660"
+msgstr "麦克尔爵士"
+
+msgctxt "scenario.1.object.47.24.0.event.message"
+msgid "fnv:831b2e64521b7949"
+msgstr "空气中充满了腐尸的臭味，四周弥漫着诡异的气息，尽管环境险恶，你铲除邪恶的意志却没有一丝动摇。"
+
+msgctxt "scenario.1.object.17.71.0.event.message"
+msgid "fnv:a282092c98a92b62"
+msgstr "你发现了一群强盗，他们正肆意凌辱着抓来的百姓，你立刻冲上前去与他们战斗。"
+
+msgctxt "scenario.1.object.41.41.0.event.message"
+msgid "fnv:b631afc45154ce73"
+msgstr "你在路上发现了一个被遗弃的小女孩，她穿着一身破破烂烂的衣裳，饥寒交迫。她向你讲述了一家人被僵尸杀死的凄惨故事，你听过之后不禁为之伤心流泪。"
+
+msgctxt "scenario.1.object.71.4.0.event.message"
+msgid "fnv:80b7f8de6a50cbf9"
+msgstr "你的军队经过了一个战场，可能就在前几天，这里爆发过激战，地上到处都是人类的死尸，但几乎没有什么血迹，你意识到他们是被吸血鬼杀害的。"
+
+msgctxt "scenario.1.object.28.28.0.seer.proposal"
+msgid "fnv:1f7f77a348def1ba"
+msgstr "如果你能为我找到修炼魔法的必需品，我就教你连锁闪电魔法。"
+
+msgctxt "scenario.1.object.55.29.0.event.message"
+msgid "fnv:568a0f43be85dfa6"
+msgstr "在石头上用鲜血写着一行字：“我们非常挑食，对A型血、B型血和AB型血都没有兴趣，但如果你是O型血，竭诚欢迎。”"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:e150190a4b2f9e6b"
+msgstr "经过长途跋涉，你终于回到了自己的故乡。当初你一心要学习火魔法，而村民们认为火魔法只能带来毁灭，对之深恶痛绝。无奈之下，你只能离开泰塔利亚，四处漂泊，拜师学艺，几年之后终于成为了火魔法大师。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:0f9c9e9abc19cbca"
+msgstr "身后的灌木丛一阵晃动，你立刻提高警惕，作好了战斗准备。想不到出现的却是个浑身浴血，半死不活的人。你让他喝了几口水，休息了一会儿，他告诉了你自己的经历：他只是个普通的农民，今天早上和妻子在田里耕种时被一群僵尸袭击，他的妻子被害死后也变成了僵尸，而他则拼尽全力逃了出来。听完这番话，你只觉得心急如焚，不知还有多少无辜百姓会惨遭杀害。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:195a3638e6c07b7a"
+msgstr "据说有人正在屠杀农民以建立亡灵军团。"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:65e9093ce8c4a29d"
+msgstr "你向埃拉西亚和泰塔利亚的领主派出了信使，希望他们了解形势的严峻。"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:9368d6eb79d99362"
+msgstr "你又向埃拉西亚和泰塔利亚的领主派出了信使，希望他们能为你提供帮助。"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:2b0cff664205b924"
+msgstr "你派到泰塔利亚的使者只有一个活着回来，他告诉你外面到处都是僵尸，他的同伴都被杀死了，要不是他跑得快，早就一命归西了。你不由得皱起了眉头，看来短期之内不可能得到增援了。"
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:570764ec4d7bb06d"
+msgstr "你派到埃拉西亚的使者回来了，正如你所担心的那样，埃拉西亚的领主们正忙着打仗，无力援助你。"
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:ec433c5a1410c0cd"
+msgstr "今天你收到了埃拉西亚领主的来信。“尊敬的女士，我们为无法援助你而深表遗憾，但以下的消息可能对你有用：有个叫麦克尔的英勇的骑士被一群自称为“黑暗使者”的匪徒抓住了，如果你能设法把他救出来，他一定会乐意加入你的军队。”"
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:c05ae71331c1a0fe"
+msgstr "昨天晚上，你的军队遭到了无数僵尸的袭击，将士们都惊惶失措，觉得根本没有获胜的机会。此时，你使出了自己最拿手的火魔法，数千个僵尸在刹那间被一团大火球烧成了灰烬。你的手下第一次真正体会到火魔法的威力，他们终于意识到火魔法并不是邪恶的，相反，它可以用来消灭邪恶。"
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:2b3053ab7b348ca7"
+msgstr "你终于知道了控制这些亡灵的是一些死亡骑士，听说他们正率军进攻泰塔利亚的其它地区，看来你要加快行军速度了。"
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:794aa37b18499c47"
+msgstr "你最好的参谋拜尔伦走进你的营帐，他告诉你埃拉西亚的领主们正和欧弗的军队打得不可开交，向他们寻求援助是不会有结果的。你觉得他说的话非常有道理，但现在你一无粮草，二无军队，只能死马当作活马医，不管怎么样先试试看吧。"
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:5dfdaee4caef1e6b"
+msgstr "拜尔伦走到你的面前：“你看，我说得没错吧，这些领主是不会帮助我们的。”“别多废话了！”，你生气的打断了他，“还是想想今后怎么靠我们自己打败对手吧。”"
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:ca4ddc6e64deb09c"
+msgstr "昨天晚上，营地里起了一阵骚乱，你听到吵闹声后立刻赶了过去，发现是两名战士在打架，周围的人则在起哄。你大声喝斥，但却被四周的声音掩盖了。勃然大怒之下，你向天空放出了火魔法，这下子所有人都惊惶失措，呆在当场。你严厉处罚了肇事者，并且警告所有的士兵不许再目无军纪。"
+
+msgctxt "scenario.1.event.14.message"
+msgid "fnv:a3c436a0abdc508f"
+msgstr "经过一天的紧张战斗后，你疲倦的回到自己的营帐前，突然发现门半开着。难道是敌人派来了杀手？你提高警惕，小心谨慎的打开了门，却发现原来是虚惊一场，屋子里面竟然堆满了鲜花！然后你发现了躲在里面的孩子们，他们都是你这些天来收留的孤儿，他们用这些鲜花来表示对你的感激。你觉得非常高兴，晚上做梦的时候还梦到了自己童年的快乐时光。"
+
+msgctxt "scenario.1.event.15.message"
+msgid "fnv:3fcfe989940cada6"
+msgstr "你决定派出使者将此地的严峻形势告诉附近的领主，希望他们能协助你铲除邪恶。"
+
+msgctxt "scenario.1.event.16.message"
+msgid "fnv:bbcfd58d716c4860"
+msgstr "终于有个探子为你带来了情报，据说这些死亡骑士是罗德-哈特的旧部下，罗德-哈特复活后，他们又走到了一起。"
+
+msgctxt "scenario.1.event.17.message"
+msgid "fnv:568e0a3a91fb1a39"
+msgstr "真是奇怪，这些死亡骑士似乎一点都不在乎你的进攻，这是怎么回事呢？你派出探子到各个地方调查，希望得到这些神秘人物的更多情报。"
+
+msgctxt "scenario.1.event.18.message"
+msgid "fnv:db8817eb989a2be5"
+msgstr "你派到泰塔利亚去的探子回来了，他们没有为你带来任何情报。"
+
+msgctxt "scenario.1.event.19.message"
+msgid "fnv:536586f4a0d59e72"
+msgstr "你派到埃拉西亚去的探子回来了，他们没有为你带来任何情报。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:a2cc197a2e5d81ab"
+msgstr "亡灵军团"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:75193a1d884db4f3"
+msgstr "要赢得这场战役，你必须在七个月之内占领所有的生物巢穴，但每个巢穴前都有亡灵怪物在守卫。你的英雄最多可以升到32级，但六个最强的英雄可以随你进入下一个场景。"
+
+msgctxt "scenario.2.rumour.1"
+msgid "fnv:ccd059dda4b03e92"
+msgstr "周围出现了奇怪的生物。"
+
+msgctxt "scenario.2.rumour.2"
+msgid "fnv:b0195a65482c78bf"
+msgstr "一些奇怪的生物愿意帮助我们。"
+
+msgctxt "scenario.2.rumour.3"
+msgid "fnv:bfadaebdea35303d"
+msgstr "埃德妮擅长使用火系魔法。"
+
+msgctxt "scenario.2.rumour.4"
+msgid "fnv:3687b39691b9f08d"
+msgstr "埃德妮是恶魔克星。"
+
+msgctxt "scenario.2.rumour.5"
+msgid "fnv:97b79e307096b880"
+msgstr "北方有无数财宝。"
+
+msgctxt "scenario.2.rumour.6"
+msgid "fnv:532430e8cf907383"
+msgstr "城堡要建好，木材最重要。"
+
+msgctxt "scenario.2.rumour.7"
+msgid "fnv:8940e6c08783611e"
+msgstr "据说有个恩洛斯的骑士在旅行的时候遇上了许多倒霉事。"
+
+msgctxt "scenario.2.rumour.8"
+msgid "fnv:3ee217c1d870869a"
+msgstr "据说世上最强的龙是圣龙。"
+
+msgctxt "scenario.2.rumour.9"
+msgid "fnv:f69af84ac45a568d"
+msgstr "有个年轻人一心要成为屠龙英雄。"
+
+msgctxt "scenario.2.rumour.10"
+msgid "fnv:190d861191e67adf"
+msgstr "有个尼根的地下领主想要成为那里的国王。"
+
+msgctxt "scenario.2.rumour.11"
+msgid "fnv:49385b539e730157"
+msgstr "龙之血瓶里装着上古巨龙的血。"
+
+msgctxt "scenario.2.rumour.12"
+msgid "fnv:52919f8a740fe7a0"
+msgstr "如果喝了上古巨龙的血，人就会变成龙。"
+
+msgctxt "scenario.2.rumour.13"
+msgid "fnv:68bbf891b91c7773"
+msgstr "紫色的龙非常淘气。"
+
+msgctxt "scenario.2.rumour.14"
+msgid "fnv:7985faf9363dbf9f"
+msgstr "听说有个恩洛斯的花花公子自称为香水专家。"
+
+msgctxt "scenario.2.town.63.103.0.name"
+msgid "fnv:6427888d8362cfa6"
+msgstr "斯加勒"
+
+msgctxt "scenario.2.town.63.103.0.event.1.message"
+msgid "fnv:dfa5bb5a87575294"
+msgstr "长官，随时为您效劳！"
+
+msgctxt "scenario.2.town.63.103.0.event.2.message"
+msgid "fnv:ea98c61cea6d39fd"
+msgstr "又有援军抵达了。"
+
+msgctxt "scenario.2.town.63.103.0.event.3.message"
+msgid "fnv:9a879e7eab43aa81"
+msgstr "这是最后一批援军。"
+
+msgctxt "scenario.2.object.107.37.0.seer.proposal"
+msgid "fnv:cec6170172ebb497"
+msgstr "你遇到一群大狼人，他们走上前来对你说：“你能消灭那些占了我们的矿的水元素吗？如果你能帮忙，我们就加入你的军队。”"
+
+msgctxt "scenario.2.object.7.107.0.monster.message"
+msgid "fnv:f2b9f21a872a4c70"
+msgstr "几星期以前，有一大群亡灵经过这里，他们把这儿的一切全毁了！我们愿意加入你一起消灭这些邪恶的亡灵。"
+
+msgctxt "scenario.2.object.25.103.0.monster.message"
+msgid "fnv:4898319d3c697b16"
+msgstr "这儿的蜥蜴勇士认出你是与亡灵作战的英雄，他们希望加入你的军队。"
+
+msgctxt "scenario.2.object.67.18.0.monster.message"
+msgid "fnv:acda75f1a57042b0"
+msgstr "这些龙在生前曾经无比荣耀，但死后却只能在这里守护着一个小小的矿，你觉得它们非常可怜。"
+
+msgctxt "scenario.2.object.8.88.0.seer.proposal"
+msgid "fnv:0dc9d4ee784eed87"
+msgstr "只要你带来勇士勋章，我就教你“反戈一击”魔法。"
+
+msgctxt "scenario.2.object.10.74.0.seer.proposal"
+msgid "fnv:bbc7d4955b76a440"
+msgstr "有个邪恶的巫师把我关了起来，并且让这些人偶看守我。如果你能把我救出去，我就给你勇士勋章。"
+
+msgctxt "scenario.2.object.5.53.0.event.message"
+msgid "fnv:9eba01e69cf8394d"
+msgstr "“谢谢你让我回到学校，快进来吧，我能为你提升能力。”"
+
+msgctxt "scenario.2.object.41.103.0.seer.proposal"
+msgid "fnv:28bf147757a0a823"
+msgstr "埃德妮，非常高兴你能来，我会教你强力的火系魔法。不过，你先要证明自己的实力，北方有一群火元素，你把它们消灭后再来见我吧。"
+
+msgctxt "scenario.2.object.41.65.0.seer.proposal"
+msgid "fnv:ccd7adfd42f0e8ad"
+msgstr "如果你能为我找到窥镜，我就会教你两手。"
+
+msgctxt "scenario.2.object.70.43.0.seer.proposal"
+msgid "fnv:e1541fb62475c676"
+msgstr "我知道你要窥镜，只要给我50水晶，我就把它给你。别问我为什么要水晶，那不关你的事。"
+
+msgctxt "scenario.2.object.30.18.0.seer.proposal"
+msgid "fnv:4019de42ee305a4a"
+msgstr "我非常希望能见到水元素，如果你能带30个水元素来，我就教你时空之门魔法。"
+
+msgctxt "scenario.2.object.104.65.0.event.message"
+msgid "fnv:f65fe57e09fc0073"
+msgstr "你遇到了许多躲避亡灵的难民，但他们被亡灵发现了。"
+
+msgctxt "scenario.2.object.8.28.0.event.message"
+msgid "fnv:0efdc7b4ea294af8"
+msgstr "许多难民逃进了地下避难，但你看到亡灵军团在他们后面紧追不放，所以也跟着进了地下。"
+
+msgctxt "scenario.2.object.71.23.0.event.message"
+msgid "fnv:fb443cb028f6c67d"
+msgstr "你遇到了许多躲避亡灵的难民，但他们被亡灵发现了。"
+
+msgctxt "scenario.2.object.24.97.0.monster.message"
+msgid "fnv:d50e5129357c4544"
+msgstr "如果你能解放东面的格灵维尔，那儿的人民都会加入你，我们可以为你带路。"
+
+msgctxt "scenario.2.object.43.0.0.resource.message"
+msgid "fnv:758d2db108cca375"
+msgstr "你的军队在附近发现了黄金，他们过于兴奋，没有发现潜伏的危险。"
+
+msgctxt "scenario.2.object.39.25.0.event.message"
+msgid "fnv:238cdb49d925b155"
+msgstr "你解救了一些船只失事的幸存者，他们愿意加入你。"
+
+msgctxt "scenario.2.object.37.105.0.event.message"
+msgid "fnv:a0b00e923fa8294c"
+msgstr "这些堡垒都被亡灵占领了，他们简直无所不在。"
+
+msgctxt "scenario.2.object.86.28.0.event.message"
+msgid "fnv:49c5cecd632b3d28"
+msgstr "这儿曾经是个雄伟的城市，但现在已经被亡灵军团洗劫一空，成为废墟了。"
+
+msgctxt "scenario.2.object.9.101.0.event.message"
+msgid "fnv:e0a7e243e2783c85"
+msgstr "这儿曾经是个美丽的小村庄，但现在却满目疮痍，让人惨不忍睹。"
+
+msgctxt "scenario.2.object.31.72.0.event.message"
+msgid "fnv:bc6bee804402db94"
+msgstr "你又来到了一个被彻底破坏的村庄，这儿的情景触目惊心。士兵们开始惊慌失措，因为他们怀疑自己的家乡也变成了这副模样。你觉得需要用什么好消息鼓舞一下士气，不然可就糟糕了。"
+
+msgctxt "scenario.2.object.41.47.0.event.message"
+msgid "fnv:f8487b0010bb717c"
+msgstr "这个小渔村被亡灵军团糟蹋得满目疮痍，让人惨不忍睹。这儿的渔民大多都被杀了，幸存的人也半死不活。"
+
+msgctxt "scenario.2.object.6.7.0.event.message"
+msgid "fnv:55a73c227caa6f45"
+msgstr "你先要去访问一位老者，然后才能得到这些财宝。有了这些财宝，你就可以招募足够的军队。"
+
+msgctxt "scenario.2.object.44.0.0.event.message"
+msgid "fnv:1c996dbd77b66b8c"
+msgstr "这个地区还算安全，亡灵军团还没有到过这里，但你发现许多村民都躲进了林子里，看来他们都听到了有关亡灵军团的传闻。"
+
+msgctxt "scenario.2.object.26.25.0.event.message"
+msgid "fnv:ae44361bd8ac3e7b"
+msgstr "你的军队正赶去解放一座城镇，但半路上遇到了埋伏。"
+
+msgctxt "scenario.2.object.6.67.0.event.message"
+msgid "fnv:e690729f3f3a231a"
+msgstr "你接近了一座泰塔利亚城堡，但很远就闻到了血腥味，看来这里已经被亡灵军团占领了。"
+
+msgctxt "scenario.2.object.12.90.0.event.message"
+msgid "fnv:897fa02f23311b3f"
+msgstr "你在路上发现了一个破旧的布娃娃，你轻轻将它拿起，禁不住热泪盈眶。自从开战以来，你已经不知看到多少孩子家破人亡了。"
+
+msgctxt "scenario.2.object.74.99.0.event.message"
+msgid "fnv:321a90c8d970a897"
+msgstr "你在路边发现了一群孩子，他们虽然衣衫褴褛，但玩得很高兴。你被这快乐的气氛感染，陪他们玩了一会儿，走的时候让士兵给了他们许多食物。这时有个孩子走过来说：“谢谢你，尊敬的女士，我们有件礼物要送给你，这是个勋章，希望它能带给你勇气。”"
+
+msgctxt "scenario.2.object.58.106.0.event.message"
+msgid "fnv:fc0fbe0731ff74cb"
+msgstr "你的军队接近了斯加勒城堡，这是个远近闻名的坚固要塞，附近的人以英勇善战而出名，你希望在这儿能好好补充一下兵力。"
+
+msgctxt "scenario.2.object.93.105.0.event.message"
+msgid "fnv:3166229774ce862f"
+msgstr "你发现这所学院没有被亡灵侵袭，看来可以在这儿好好修炼一下。"
+
+msgctxt "scenario.2.object.80.77.0.event.message"
+msgid "fnv:c7d492d4221a69b3"
+msgstr "你在湖边静静祈祷，希望饱受煎熬的人民能够获得安宁。此时神明出现，他被你的善良深深感动，给了你一件礼物。"
+
+msgctxt "scenario.2.object.97.46.0.event.message"
+msgid "fnv:8108cf65644c3ffe"
+msgstr "这个山谷一片详和安宁，丝毫没有战争的痕迹，看来亡灵军团还没有发现这里。你欣赏着这美丽的景色，感到非常欣慰。"
+
+msgctxt "scenario.2.object.41.36.0.event.message"
+msgid "fnv:989aee74bbe23a98"
+msgstr "你发现草丛里躲着几百个狼人，它们听说危险已经过去，无不欢欣鼓舞，并且表示愿意加入你的军队。"
+
+msgctxt "scenario.2.object.20.106.0.monster.message"
+msgid "fnv:9575ede52ffc809b"
+msgstr "我们的家园被亡灵军团毁了，我们愿意加入你的军队一起消灭亡灵。"
+
+msgctxt "scenario.2.object.13.101.0.monster.message"
+msgid "fnv:4898319d3c697b16"
+msgstr "这儿的蜥蜴勇士认出你是与亡灵作战的英雄，他们希望加入你的军队。"
+
+msgctxt "scenario.2.object.39.101.0.event.message"
+msgid "fnv:41e6e4d9a5bceb82"
+msgstr "一个农夫走过来对你说：“要当心单向入口碑，亡灵军团经常利用它们搞突袭。”"
+
+msgctxt "scenario.2.object.29.67.1.event.message"
+msgid "fnv:7aca2e90fbf89f31"
+msgstr "你来到了一片新的土地，这儿也有许多亡灵怪物，你盘算着应该怎么去拯救这儿的泰塔利亚人民。"
+
+msgctxt "scenario.2.object.25.81.1.event.message"
+msgid "fnv:ae0ad1598fe7fc44"
+msgstr "这些九头怪正被亡灵怪物围攻，你决定助它们一臂之力。"
+
+msgctxt "scenario.2.object.15.88.1.event.message"
+msgid "fnv:80bf0526d7bf9c1d"
+msgstr "这些水元素正被亡灵怪物围攻，你决定助它们一臂之力。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:542849368b01fd75"
+msgstr "经过艰苦的战斗，你终于消灭了边境地区的亡灵，虽然这里被战争破坏得满目疮痍，但勤劳的人民已经开始重建他们的家园。不过目前战争的形势并不乐观，因为这些死亡骑士正向泰塔利亚的内地进军。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:44b73dbcb23a0734"
+msgstr "你现在急需寻找一个城堡作为基地，探子报告说东面就有一个城堡，但一路上会有许多亡灵。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:d5aad72771c0f1b0"
+msgstr "根据探子带回的情报，你的对手死亡骑士现在正用一种新的方法扩充实力，他们派出亡灵占领了泰塔利亚所有的生物巢穴，只要一有新的生物出现，亡灵就将它们杀死，然后变成新的亡灵。这样一来，死亡骑士的军队就会不断扩充，在数量上占压倒性的优势。我们一定要消灭所有的亡灵，解放所有的生物巢穴，彻底挫败敌人的阴谋。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:f5465c573f9ecac7"
+msgstr "今天你又接到了坏消息，据说所有的亡灵都在向泰塔利亚的地下聚集，他们要在那里组建一支空前强大的军队，然后将地面上的一切生灵屠杀殆尽。"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:f106356b589535ae"
+msgstr "这次死亡骑士又有新的阴谋了，他们知道建造城堡最重要的材料是木材和矿石，所以派出大量军队守卫这两种矿，妄图让你资源短缺，看来这些该死的死亡骑士真是越来越狡猾了。"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:d08e056792727fa2"
+msgstr "据说有许多蜥蜴被水元素关了起来，因为它们不小心进入了水元素的领地。"
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:4aefca4f8f3cc00c"
+msgstr "“尊敬的埃德妮，我恐怕又要带给你坏消息了，现在克鲁罗德正在进行王位争夺战，局面一片混乱，泰塔利亚的领主们不得不派重兵防守那里边境。就算这场危机能妥善解决，他们也不会马上给我们派援军，因为他们对火魔法颇有成见。”听了参谋拜尔伦的这番话，你不禁怒火中烧：“我用这火魔法不知消灭了多少敌人，拯救了多少人民，他们根本不配对我指手划脚。算了，我们目前还是靠自己吧，我要用实际行动改变他们的看法。”"
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:8ee6e84815e01067"
+msgstr "根据情报，罗德-哈特已经离开了这儿，他留下两个将军为他治理这片土地，其中一个将军在西北面，另一个在东面，东面的这个将军实力强大，而且离你很近。"
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:aa3bc3b619453925"
+msgstr "克鲁罗德正在进行王位争夺战，在那之后泰塔利亚的领主们才会考虑给我们派援军，你一定要在那之前解放这片土地，让他们相信你的实力。"
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:d9aefd3fa2d9aaa9"
+msgstr "最近有传言说东北方有巨大的宝藏，你对之非常感兴趣。"
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:52f7f8f5e4b3c629"
+msgstr "传言已经得到了证实，在北方的确有宝藏，而且有两处，但那儿有关卡在守卫。要得到宝藏，你必须首先访问两个首领营帐，从那儿知道口令后才能通过关卡。"
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:3e2347d364ee8e4a"
+msgstr "亡灵们正在地底下不断扩充他们的军队，据说那儿有许多九头怪巢穴。"
+
+msgctxt "scenario.2.event.13.message"
+msgid "fnv:5d60dc681390d8b8"
+msgstr "克鲁罗德的王位争夺战有结果了，有个叫科尔格的成为了新的国王。你从没听说过这个人，但想来他应该非常英勇善战。好啦，现在那些领主们该有时间来考虑援助你了。"
+
+msgctxt "scenario.2.event.14.message"
+msgid "fnv:73d7c5a7418f3725"
+msgstr "今天是你的生日，原本是值得庆祝的一天，可惜家人远在千里之外，又有谁会和你一起庆祝呢？"
+
+msgctxt "scenario.2.event.15.message"
+msgid "fnv:cf4449b8d89837c5"
+msgstr "你的部下送来了一封战报：“尊敬的阁下，前线的战况非常紧急，敌人似乎无穷无尽，我们快要支持不住了。据说这些敌人都是罗德-哈特的手下，他们会屠杀一切有生命的东西。”"
+
+msgctxt "scenario.2.event.16.message"
+msgid "fnv:f73cced444e1c176"
+msgstr "你把那封战报送到了泰塔利亚的领主手里，他们看到罗德-哈特的名字之后非常震惊，你觉得他们很快就会同意帮助你了。"
+
+msgctxt "scenario.2.event.17.message"
+msgid "fnv:30b871f24c4b7d30"
+msgstr "泰塔利亚的领主来信了，他们看到了形势的严峻，非常愿意帮助你。"
+
+msgctxt "scenario.2.event.18.message"
+msgid "fnv:294df3450d973657"
+msgstr "泰塔利亚的领主们果然派来了援军，他们已经抵达了斯加勒城。"
+
+msgctxt "scenario.2.event.19.message"
+msgid "fnv:11562f5477af05e6"
+msgstr "学者们通常都懂得非常强劲的魔法，但你必须击败那些钻石人才能获得他们的接见。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a7b6232de65aefef"
+msgstr "怒火燎原"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:b59c0ecdeaeba267"
+msgstr "击败罗德-哈特和他所有的手下，将泰塔利亚从邪恶的统治中解放出来。埃德妮可以在先知小屋得到土系魔法书和火系魔法书。此外，一定要保证埃德妮的安全。"
+
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr "塞泽斯"
+
+msgctxt "scenario.3.player.2.hero.68.name"
+msgid "fnv:4b7cdfe436d58f2d"
+msgstr "卡里亚那"
+
+msgctxt "scenario.3.player.2.hero.75.name"
+msgid "fnv:417eee697cb04fe7"
+msgstr "阿泽拉斯"
+
+msgctxt "scenario.3.player.2.hero.76.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr "塞泽斯"
+
+msgctxt "scenario.3.player.5.start.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr "威尔伦"
+
+msgctxt "scenario.3.player.5.hero.67.name"
+msgid "fnv:9cad93ceab943410"
+msgstr "德肯萨"
+
+msgctxt "scenario.3.player.5.hero.69.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr "威尔伦"
+
+msgctxt "scenario.3.player.5.hero.70.name"
+msgid "fnv:9a2801f2b735fb49"
+msgstr "塔拉奇"
+
+msgctxt "scenario.3.player.5.hero.78.name"
+msgid "fnv:81673c2ba04349ab"
+msgstr "菲莉莫尔"
+
+msgctxt "scenario.3.player.6.start.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr "荷坦斯尔"
+
+msgctxt "scenario.3.player.6.hero.66.name"
+msgid "fnv:80fcaebd1f3dcb3c"
+msgstr "米哈利斯"
+
+msgctxt "scenario.3.player.6.hero.71.name"
+msgid "fnv:c9f761fd1a31423e"
+msgstr "古德莫"
+
+msgctxt "scenario.3.player.6.hero.72.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr "荷坦斯尔"
+
+msgctxt "scenario.3.player.6.hero.79.name"
+msgid "fnv:f7ea29fedb63c409"
+msgstr "克尔内"
+
+msgctxt "scenario.3.player.7.start.name"
+msgid "fnv:54202c40c835578f"
+msgstr "欧贝肯"
+
+msgctxt "scenario.3.player.7.hero.64.name"
+msgid "fnv:54202c40c835578f"
+msgstr "欧贝肯"
+
+msgctxt "scenario.3.player.7.hero.65.name"
+msgid "fnv:0ac75d16184114fb"
+msgstr "加兰"
+
+msgctxt "scenario.3.player.7.hero.73.name"
+msgid "fnv:0e7599492f935f1e"
+msgstr "忒加尔"
+
+msgctxt "scenario.3.player.7.hero.74.name"
+msgid "fnv:bbd2fafc76830a13"
+msgstr "阿加伦"
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:0e8182455bb3f9b1"
+msgstr "水元素趁火打劫，入侵了泰塔利亚。"
+
+msgctxt "scenario.3.town.70.39.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "这是把军队送给电脑玩家。"
+
+msgctxt "scenario.3.town.53.91.0.name"
+msgid "fnv:ed710dcf285b590c"
+msgstr "内斯拉姆"
+
+msgctxt "scenario.3.town.89.5.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "这是把军队送给电脑玩家。"
+
+msgctxt "scenario.3.town.19.128.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "这是把军队送给电脑玩家。"
+
+msgctxt "scenario.3.town.141.22.0.name"
+msgid "fnv:be118c48a7440d34"
+msgstr "格拉斯"
+
+msgctxt "scenario.3.town.73.125.0.name"
+msgid "fnv:48521c2183ad495c"
+msgstr "科鲁蒙"
+
+msgctxt "scenario.3.town.100.136.0.name"
+msgid "fnv:004bb2502223c0eb"
+msgstr "拉克普斯"
+
+msgctxt "scenario.3.town.100.136.0.event.1.message"
+msgid "fnv:8b1d38db032232b2"
+msgstr "拉克普斯城堡有可以招募的士兵。"
+
+msgctxt "scenario.3.town.137.120.0.name"
+msgid "fnv:56acb97314dc7486"
+msgstr "塞斯维亚"
+
+msgctxt "scenario.3.town.137.120.0.event.1.message"
+msgid "fnv:f47b1d8761fd2579"
+msgstr "塞斯维亚城堡有可以招募的士兵。"
+
+msgctxt "scenario.3.town.129.94.0.name"
+msgid "fnv:ea4b55a177d51872"
+msgstr "阿斯特拉顿"
+
+msgctxt "scenario.3.town.129.94.0.event.1.message"
+msgid "fnv:b84d483bd937bacb"
+msgstr "阿斯特拉顿城堡有可以招募的士兵。"
+
+msgctxt "scenario.3.town.117.72.0.name"
+msgid "fnv:ddb410b4e34bc99f"
+msgstr "塔利森"
+
+msgctxt "scenario.3.town.107.6.0.name"
+msgid "fnv:db1c21e3730d05ec"
+msgstr "波加拉图"
+
+msgctxt "scenario.3.town.18.5.0.name"
+msgid "fnv:eec748768ee6a9db"
+msgstr "卡利维尔"
+
+msgctxt "scenario.3.town.6.31.0.name"
+msgid "fnv:2aa508a755456d1c"
+msgstr "安德拉"
+
+msgctxt "scenario.3.town.121.47.0.name"
+msgid "fnv:0a9f6ae46a3f27ad"
+msgstr "塔诺福斯"
+
+msgctxt "scenario.3.town.17.83.0.name"
+msgid "fnv:b1952fc8f6c05c24"
+msgstr "那克尔"
+
+msgctxt "scenario.3.object.4.32.0.monster.message"
+msgid "fnv:3fa9429aa8e5cdd3"
+msgstr "你发现一群穷凶极恶的尸巫正在围攻几个农民，你立刻决定拔刀相助。"
+
+msgctxt "scenario.3.object.132.142.0.sign.text"
+msgid "fnv:8e2151c5a37e8b56"
+msgstr ""
+"<------- 海洋\n"
+"\n"
+
+msgctxt "scenario.3.object.127.119.0.guard.proposal"
+msgid "fnv:b3cf49025321ff69"
+msgstr "只要你把骨龙消灭，我们就让你通过这里。"
+
+msgctxt "scenario.3.town.42.103.0.name"
+msgid "fnv:22c6a3a2f9361a83"
+msgstr "瓦伦塔"
+
+msgctxt "scenario.3.town.29.67.0.name"
+msgid "fnv:5a002213cbac10c7"
+msgstr "普鲁特"
+
+msgctxt "scenario.3.object.124.70.0.event.message"
+msgid "fnv:c2a564306f5b7207"
+msgstr "你在附近发现了许多资源，但想不到它们是水元素的财物，看来一场大战在所难免。"
+
+msgctxt "scenario.3.town.142.57.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "这是把军队送给电脑玩家。"
+
+msgctxt "scenario.3.town.43.39.0.name"
+msgid "fnv:33ef2aa3410a89df"
+msgstr "泽普费尔"
+
+msgctxt "scenario.3.object.68.113.0.seer.proposal"
+msgid "fnv:dc31d73a3a132dfe"
+msgstr "我正在研究消灭亡灵的方法，但缺少研究材料，如果你能给我200个骷髅勇士，我就把我的知识传授给你。"
+
+msgctxt "scenario.3.object.68.113.0.seer.completion"
+msgid "fnv:632f5c77e395f1e0"
+msgstr "好，你终于找到200个骷髅勇士了，把它们给我，我传授你20000点经验值。"
+
+msgctxt "scenario.3.object.75.89.0.seer.proposal"
+msgid "fnv:420e31a4d1abff2b"
+msgstr "如果你为我找到神奇战甲，我就把土系魔法书给你。"
+
+msgctxt "scenario.3.object.85.76.0.seer.proposal"
+msgid "fnv:f883ca9eef750338"
+msgstr "如果你为我找到火神剑，我就把火系魔法书给你。"
+
+msgctxt "scenario.3.object.116.86.0.seer.proposal"
+msgid "fnv:2dfb69b78ab42628"
+msgstr "我的家乡就在东南面，在驻地的后方，现在那儿被幽灵占领了。如果你能把它们消灭，我就会帮助你。"
+
+msgctxt "scenario.3.object.116.86.0.seer.completion"
+msgid "fnv:6424657c5e755fd4"
+msgstr "太好了，现在我们可以安居乐业了！非常感谢你，我会竭尽所能来帮助你。"
+
+msgctxt "scenario.3.object.96.59.0.seer.proposal"
+msgid "fnv:7c16babbcd846c75"
+msgstr "我愿意为真正的英雄提供10000黄金的军费，你还差得远，等达到32级后再来找我吧。"
+
+msgctxt "scenario.3.object.96.59.0.seer.completion"
+msgid "fnv:8305babdbe9a0597"
+msgstr "你达到了32级，是个真正的英雄，这是我许诺的10000黄金。"
+
+msgctxt "scenario.3.object.111.41.0.seer.proposal"
+msgid "fnv:05a3e77b0bd7a8e1"
+msgstr "我可以为你铸造火神剑，但你要给我5000黄金、20木材、20矿石、20水银、20硫磺、20宝石和20水晶。"
+
+msgctxt "scenario.3.object.111.41.0.seer.completion"
+msgid "fnv:5c0c3bf4ee7b4a46"
+msgstr "给我3000黄金、10木材、10矿石、5水银、5硫磺、5宝石和5水晶，我就为你铸造火神剑。"
+
+msgctxt "scenario.3.object.84.24.0.seer.proposal"
+msgid "fnv:a0c2de449d86a7d0"
+msgstr "克尔内是我的丈夫，他是个善良的人，但他不幸被亡灵杀害，现在自己也变成了无恶不做的亡灵。如果你能让他的灵魂安息，我就教你飞行奇术魔法。"
+
+msgctxt "scenario.3.object.84.24.0.seer.completion"
+msgid "fnv:e4997df82a4c886c"
+msgstr "克尔内的灵魂终于可以安息了，非常感谢你。我现在就教你飞行奇术魔法。"
+
+msgctxt "scenario.3.object.114.59.0.seer.proposal"
+msgid "fnv:f4bf40246ad02a47"
+msgstr "菲莉莫尔加入了亡灵军团，她是泰塔利亚的叛徒。如果你能为民除此害，我会给你20水银。"
+
+msgctxt "scenario.3.object.114.59.0.seer.completion"
+msgid "fnv:02ad0db2ef63f688"
+msgstr "菲莉莫尔终于恶贯满盈了，这是我答应你的20水银。"
+
+msgctxt "scenario.3.object.143.137.0.monster.message"
+msgid "fnv:40ca072554f83b4d"
+msgstr "我们一直坚守在这里，抗击亡灵军团，保卫我们的家园，现在终于盼到救星了，让我们加入你吧。"
+
+msgctxt "scenario.3.object.137.135.0.monster.message"
+msgid "fnv:6f5950b9367cf7e9"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。"
+
+msgctxt "scenario.3.object.143.130.0.monster.message"
+msgid "fnv:d78344ae94f2230f"
+msgstr "让我们一起战斗吧，屋子里还有许多想加入你的战士。"
+
+msgctxt "scenario.3.object.133.128.0.monster.message"
+msgid "fnv:2407a1b99612df9e"
+msgstr "让我们一起战斗吧，屋子里还有许多想加入你的战士。"
+
+msgctxt "scenario.3.object.124.127.0.monster.message"
+msgid "fnv:25e27e4845fedd46"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。"
+
+msgctxt "scenario.3.object.119.125.0.monster.message"
+msgid "fnv:ac1cc0101241fe41"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。"
+
+msgctxt "scenario.3.object.111.122.0.monster.message"
+msgid "fnv:bf3b49192c993ed7"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。还有件事要告诉你，北面还有一些反抗亡灵军团的勇士，他们正陷于苦战，快去帮帮他们吧。"
+
+msgctxt "scenario.3.object.133.105.0.monster.message"
+msgid "fnv:fbe88726af4cb4d4"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。"
+
+msgctxt "scenario.3.object.141.97.0.monster.message"
+msgid "fnv:ce01700b2bd5b6eb"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。还有件事要告诉你，北面还有一些反抗亡灵军团的勇士，他们正陷于苦战，快去帮帮他们吧。"
+
+msgctxt "scenario.3.object.142.92.0.monster.message"
+msgid "fnv:75862829a60bbe51"
+msgstr "南方的伙伴们应该告诉过你我们的消息吧，我们非常愿意加入你。最近我们发现有一群小怪物侵入了泰塔利亚，它们应该就在北面，我们快去消灭它们吧。"
+
+msgctxt "scenario.3.object.118.92.0.event.message"
+msgid "fnv:b6306fe52a0001e6"
+msgstr "你发现了一个老人，他正在制做一个木头玩具。他对你说：“亡灵骑士命令他的手下不让任何人通过，这些没脑子的僵尸现在谁也不让过，连它们的同类也不例外。”"
+
+msgctxt "scenario.3.object.119.98.0.monster.message"
+msgid "fnv:f2a34f5e6c7ed58a"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。还有件事要告诉你，西北方还有一些反抗亡灵军团的勇士，他们正陷于苦战，快去帮帮他们吧。"
+
+msgctxt "scenario.3.object.111.95.0.monster.message"
+msgid "fnv:a1ee7edc7861c5bb"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。"
+
+msgctxt "scenario.3.object.135.111.0.monster.message"
+msgid "fnv:9df691a9cb3ef98a"
+msgstr "我们誓死保卫自己的家园，让我们加入你的军队一起消灭亡灵军团吧。"
+
+msgctxt "scenario.3.object.137.141.0.event.message"
+msgid "fnv:fa766fa98809a98e"
+msgstr "你发现这片沼泽地有着非凡的生命力，被焚烧的植物已经开始重生了。但如果不赶快消灭亡灵军团，总有一天这片土地会变成不毛之地。"
+
+msgctxt "scenario.3.object.113.137.0.event.message"
+msgid "fnv:8241cf55a86b7fb6"
+msgstr "罗德-哈特正在围攻这个地区，目前还没有得手。但他的增援部队正源源不断的开来，而泰塔利亚守军的资源快要用尽了，如果你不为他们解围，这儿迟早会陷落的。"
+
+msgctxt "scenario.3.object.45.110.0.event.message"
+msgid "fnv:6760ca409cc18e47"
+msgstr "泰塔利亚守军快要坚持不住了，如果你不派援军，这儿迟早会陷落的。"
+
+msgctxt "scenario.3.object.120.81.0.monster.message"
+msgid "fnv:5e75422a37cb1ef3"
+msgstr "你这小丑，想来偷东西吗？我们不会让你活着回去。"
+
+msgctxt "scenario.3.object.98.73.0.monster.message"
+msgid "fnv:c66092103b5ba1ed"
+msgstr "你想通过吗？别做梦了。"
+
+msgctxt "scenario.3.object.3.62.0.monster.message"
+msgid "fnv:72e1bbede0e5f2c7"
+msgstr "这些龙数百年前就被杀死了，但它们的亡灵迟迟不肯散去，你决定把这些亡灵送进地狱，然后看看它们到底在守护些什么。"
+
+msgctxt "scenario.3.object.55.96.0.monster.message"
+msgid "fnv:31c6769c37a8be69"
+msgstr "这些金人守护着实验室，它们奉命不让任何人进入，要想进去看看的话，不动武是不行的。"
+
+msgctxt "scenario.3.object.46.84.0.monster.message"
+msgid "fnv:23cbd7f871e90e60"
+msgstr "你发现一群巨蜥，它们占领了一座硫磺矿。"
+
+msgctxt "scenario.3.object.45.84.0.event.message"
+msgid "fnv:e43e714a4f5bcd59"
+msgstr "你遇到一群巨蜥，它们表示愿意加入你一起战斗。"
+
+msgctxt "scenario.3.object.36.81.0.event.message"
+msgid "fnv:011d09c93afe335a"
+msgstr "你忽然发现空气有异动，像是暴风雨的前兆，但很快就发现那是一群来势汹汹的气元素。"
+
+msgctxt "scenario.3.object.23.56.0.monster.message"
+msgid "fnv:3aa59f05f02d33db"
+msgstr "我们一定要依靠这座宝石矿才能活下去，如果你想要把矿抢走，我们就跟你拼命。"
+
+msgctxt "scenario.3.object.139.47.0.monster.message"
+msgid "fnv:75b045bc5e56aafb"
+msgstr "不要对我们指手划脚，我们是英勇的战士，不听任何人的指挥。"
+
+msgctxt "scenario.3.object.131.1.0.resource.message"
+msgid "fnv:cfcbfc040d5b5ec0"
+msgstr "前方的路上有许多木材，但你发现伐木的人都死在了边上，你好奇的向那儿走了几步，却突然遭到了偷袭。"
+
+msgctxt "scenario.3.object.111.38.0.event.message"
+msgid "fnv:cb80caa6c4b3036b"
+msgstr "这儿流行着瘟疫，平民百姓一个接一个的病倒，你能隐约听到附近有亡灵的吼叫声。"
+
+msgctxt "scenario.3.object.114.38.0.event.message"
+msgid "fnv:b59958d29993580a"
+msgstr "你率军接近了一座堡垒，但远远就闻到亡灵的腐臭味，难道这儿也已经被亡灵占领了吗？"
+
+msgctxt "scenario.3.object.115.39.0.event.message"
+msgid "fnv:4d25a718b2d72a1d"
+msgstr "你的军队被亡灵包围了，现在别无选择，只有拼死一战。"
+
+msgctxt "scenario.3.object.58.78.0.hero.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr "塞泽斯"
+
+msgctxt "scenario.3.object.69.40.0.hero.name"
+msgid "fnv:4b7cdfe436d58f2d"
+msgstr "卡里亚那"
+
+msgctxt "scenario.3.object.73.41.0.hero.name"
+msgid "fnv:417eee697cb04fe7"
+msgstr "阿泽拉斯"
+
+msgctxt "scenario.3.object.49.137.0.hero.name"
+msgid "fnv:54202c40c835578f"
+msgstr "欧贝肯"
+
+msgctxt "scenario.3.object.17.129.0.hero.name"
+msgid "fnv:0e7599492f935f1e"
+msgstr "忒加尔"
+
+msgctxt "scenario.3.object.53.138.0.hero.name"
+msgid "fnv:0ac75d16184114fb"
+msgstr "加兰"
+
+msgctxt "scenario.3.object.16.131.0.hero.name"
+msgid "fnv:bbd2fafc76830a13"
+msgstr "阿加伦"
+
+msgctxt "scenario.3.object.51.17.0.hero.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr "荷坦斯尔"
+
+msgctxt "scenario.3.object.55.19.0.hero.name"
+msgid "fnv:c9f761fd1a31423e"
+msgstr "古德莫"
+
+msgctxt "scenario.3.object.86.7.0.hero.name"
+msgid "fnv:80fcaebd1f3dcb3c"
+msgstr "米哈利斯"
+
+msgctxt "scenario.3.object.87.10.0.hero.name"
+msgid "fnv:f7ea29fedb63c409"
+msgstr "克尔内"
+
+msgctxt "scenario.3.object.143.59.0.hero.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr "威尔伦"
+
+msgctxt "scenario.3.object.55.121.0.event.message"
+msgid "fnv:f60959cf7264067b"
+msgstr "你发现这儿遍地死尸，景象惨不忍睹，许多士兵都因为腐臭味而不断呕吐。看到了这恐怖的景象，你更坚定了铲除邪恶的决心。"
+
+msgctxt "scenario.3.object.34.120.0.event.message"
+msgid "fnv:00b870c05b4d84c2"
+msgstr "最近几乎天天都能看到死尸，你都快要麻木了。但不管遇到什么艰难险阻，你铲除邪恶的决心是不会动摇的。"
+
+msgctxt "scenario.3.object.93.138.0.monster.message"
+msgid "fnv:fc1f3acd101d0652"
+msgstr "太好啦，我们的午餐送上门来了。"
+
+msgctxt "scenario.3.object.140.109.0.event.message"
+msgid "fnv:20d41a198b9f84bf"
+msgstr "前方就是地下隧道的入口，听说亡灵军团在地底下聚集了数以万计的精锐部队，准备有朝一日占领整个世界。"
+
+msgctxt "scenario.3.object.130.95.0.event.message"
+msgid "fnv:5c5d5848c5ad10b1"
+msgstr "有一群怪物在这里肆虐，你决定为民除害。"
+
+msgctxt "scenario.3.object.134.80.0.event.message"
+msgid "fnv:53f677f2cb25c766"
+msgstr "已经这么长时间了，你还是没能找到罗德-哈特，但到处都是他破坏的残骸，真是触目惊心。"
+
+msgctxt "scenario.3.object.122.57.0.event.message"
+msgid "fnv:8e6b11a25c5d940a"
+msgstr "亡灵怪物应该就是从这里进入地下的。"
+
+msgctxt "scenario.3.object.129.57.0.event.message"
+msgid "fnv:0b89c2575becc412"
+msgstr "看来这附近还没有被亡灵怪物占领，所以一切都显得生气勃勃。"
+
+msgctxt "scenario.3.object.129.54.0.event.message"
+msgid "fnv:750949b379f964c3"
+msgstr "你在这里意外的遭到了伏击，但你的士兵都身经百战，很快就组成了战斗队形。"
+
+msgctxt "scenario.3.object.131.22.0.event.message"
+msgid "fnv:4a878da6df934755"
+msgstr "你遇到了一个流浪汉，他无忧无虑，机智幽默，让士兵们着实轻松了一下。他走的时候还送给你一件宝物。"
+
+msgctxt "scenario.3.object.9.22.0.event.message"
+msgid "fnv:bad1ab81421fc625"
+msgstr "你的军队在树丛里遭遇敌人，你身先士卒，英勇奋战，增加了士兵的士气。"
+
+msgctxt "scenario.3.object.122.11.0.event.message"
+msgid "fnv:9cbb1019adce6360"
+msgstr "你发现有个闪光的东西浮在水面上，立刻叫手下将它捞了上来。"
+
+msgctxt "scenario.3.object.107.8.0.event.message"
+msgid "fnv:09d7480ea629c2e2"
+msgstr "你的手下在附近发现了宝物。"
+
+msgctxt "scenario.3.object.22.51.0.event.message"
+msgid "fnv:ee3ba891a27a1510"
+msgstr "你发现了这片安静详和的土地，一座美丽的喷泉使这儿充满生气，你在这儿休息了一会儿，觉得自己的运气真不错。"
+
+msgctxt "scenario.3.object.127.130.0.monster.message"
+msgid "fnv:9886c04cefc47c4c"
+msgstr "我们盼星星，盼月亮，终于盼到了你，让我们加入你的军队吧。"
+
+msgctxt "scenario.3.object.99.73.0.event.message"
+msgid "fnv:a8fd658e135101ce"
+msgstr "你遇到了巨龙的亡灵，它们气势汹汹的向你冲来，看来只能拔刀应战了。"
+
+msgctxt "scenario.3.town.52.15.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "这是把军队送给电脑玩家。"
+
+msgctxt "scenario.3.town.56.74.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "这是把军队送给电脑玩家。"
+
+msgctxt "scenario.3.town.53.136.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "这是把军队送给电脑玩家。"
+
+msgctxt "scenario.3.object.71.91.0.monster.message"
+msgid "fnv:1103fd0635daee4c"
+msgstr "你这个笨蛋，别来惹我们！"
+
+msgctxt "scenario.3.object.140.60.0.hero.name"
+msgid "fnv:81673c2ba04349ab"
+msgstr "菲莉莫尔"
+
+msgctxt "scenario.3.town.28.50.1.name"
+msgid "fnv:54919246cdc52c9a"
+msgstr "托格恩"
+
+msgctxt "scenario.3.town.62.134.1.name"
+msgid "fnv:39169ed0a503e7cd"
+msgstr "伦德"
+
+msgctxt "scenario.3.town.27.15.1.name"
+msgid "fnv:39d1ecf4f8104049"
+msgstr "德尔波"
+
+msgctxt "scenario.3.object.127.100.1.resource.message"
+msgid "fnv:2d7158361bbfea02"
+msgstr "这儿有黄金。"
+
+msgctxt "scenario.3.object.119.99.1.monster.message"
+msgid "fnv:9d12705f146b3813"
+msgstr "我们奉命不让任何人通过。"
+
+msgctxt "scenario.3.object.123.101.1.resource.message"
+msgid "fnv:c5de97187a03313f"
+msgstr "我们不用为水晶发愁了。"
+
+msgctxt "scenario.3.object.120.104.1.resource.message"
+msgid "fnv:6060139e23a64d21"
+msgstr "我们不用为宝石发愁了。"
+
+msgctxt "scenario.3.object.123.104.1.resource.message"
+msgid "fnv:f4a827f053ad91e7"
+msgstr "我们不用为矿石发愁了。"
+
+msgctxt "scenario.3.object.119.104.1.resource.message"
+msgid "fnv:92361fed60f0b1db"
+msgstr "我们不用为木材发愁了。"
+
+msgctxt "scenario.3.object.122.104.1.resource.message"
+msgid "fnv:85e3586b7d53684d"
+msgstr "我们不用为硫磺发愁了。"
+
+msgctxt "scenario.3.object.120.102.1.resource.message"
+msgid "fnv:92b58b1682ee934a"
+msgstr "我们不用为水银发愁了。"
+
+msgctxt "scenario.3.object.101.3.1.artifact.message"
+msgid "fnv:056e820465d82d5e"
+msgstr "快滚开，不要来惹我们，不然把你五马分尸。"
+
+msgctxt "scenario.3.object.80.51.1.monster.message"
+msgid "fnv:01c79d05f4ac559c"
+msgstr "连我们都敢惹？你死定了！"
+
+msgctxt "scenario.3.object.56.59.1.monster.message"
+msgid "fnv:22a15403b419a82a"
+msgstr "想要通过这里就要证明自己的实力。"
+
+msgctxt "scenario.3.object.59.68.1.monster.message"
+msgid "fnv:4cac173f97821379"
+msgstr "连我们都敢惹？你死定了！"
+
+msgctxt "scenario.3.town.8.90.1.name"
+msgid "fnv:73b29c94d5e87c28"
+msgstr "伦德拉"
+
+msgctxt "scenario.3.object.123.9.1.hero.name"
+msgid "fnv:9a2801f2b735fb49"
+msgstr "塔拉奇"
+
+msgctxt "scenario.3.object.125.11.1.hero.name"
+msgid "fnv:9cad93ceab943410"
+msgstr "德肯萨"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:67d785293d43549a"
+msgstr "一连几天，前方的路都被浓烟遮蔽，你好不容易穿过了浓烟，却发现这些烟都是从被罗德-哈特焚毁的村庄中散发出的。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:aeeb80db40551472"
+msgstr "罗德-哈特的手下兵分三路，到处进行杀人放火的勾当。不过，这片沼泽地有着非凡的生命力，被焚烧的植物已经开始重生了。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:0aa547e07ea3c658"
+msgstr "你得知有几个泰塔利亚的城堡正苦苦抵挡着亡灵军团的进攻，它们就在南面的海洋附近。但如果你不马上派兵支援，它们迟早会陷落的。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9d88221aaa34edc8"
+msgstr "你在草丛里发现了一个狼人，它满身伤痕，奄奄一息。看见你之后，它声嘶力竭的说道：“快救救我们的塔利森城堡吧，我们已经和亡灵军团战斗了几个月，现在快要弹尽粮绝了。城堡就在北面，如果你答应帮助我们，我们都愿意加入你。”你感到了形势的严峻，现在应该马上派兵增援了。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:142ce9678587062e"
+msgstr "你得知北方的塔诺福斯城堡正苦苦抵挡着亡灵军团的进攻，但城里的守军缺少资源，你立即为他们送去一些资源。"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:a8e6240feeafb539"
+msgstr "你向那些请求增援的城堡派出信使，希望它们再支持几天，你的援军很快就能到达了。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:cc73e8df35ef8ea5"
+msgstr "一个信使飞奔而来，他为你带来了好消息：泰塔利亚的领主们决定向你增派援军。"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:9e67269ad5c118e2"
+msgstr "一群骑士向你的军队飞马赶来，他们带来了大量的资源，为首的骑士向你禀报：“尊敬的阁下，泰塔利亚的领主们已经派出了援军，但可能要过些天才能到达，我们先为你把资源送来了。”"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:1b64c09bc3f572a1"
+msgstr "你的部下缴获了两辆运送车，在车上发现了许多木材和矿石。"
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:62ef46fd1e6153e5"
+msgstr "援军终于抵达了！这下可以好好补充兵力了。"

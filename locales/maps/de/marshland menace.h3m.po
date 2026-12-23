@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: marshland menace.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ea8f04eef52891a8"
+msgstr "Die Bedrohung aus dem Sumpf"
+
+msgctxt "map.description"
+msgid "fnv:b7282333efc48cac"
+msgstr "Eure Vorfahren haben in den nördlichen Sümpfen eine große Gefahr eingeschlossen. Nun reden einige Eurer Nachbarn, die habgierige Kriegsherrn sind, davon die Grenzwachen zu vernichten, um zu den Schätzen zu gelangen, die in Massen in den Sümpfen verstreut sein sollen."
+
+msgctxt "event.1.message"
+msgid "fnv:1594142818e01f0f"
+msgstr "Letzte Nacht haben drei der anderen Kriegsherrn den Zauber gebrochen, der das Zelt des Schlüsselmeisters für die Grenzwachen versteckt gehalten hatte. Ein riesiger magischer Sturm brach los und dauerte die ganze Nacht und den Großteil des Morgens an. Sobald der Sturm nachgelassen hatte, habt Ihr Berichte erhalten, dass nun Monster Eure Minen bewachen und Euer Land verwüsten. Ihr verwünscht die anderen Kriegsherrn und reitet mit Eurer persönlichen Wache los, um Euer Land zurückzuerobern. Wenn Ihr das erledigt habt, werdet Ihr jeden dieser Trottel persönlich vernichten, der für diesen Mist verantwortlich ist. Und vielleicht, nur vielleicht, wird, was immer auch Eure Vorfahren im nördlichen Sumpfgebiet eingeschlossen haben, dort bleiben und Euch in Ruhe lassen."

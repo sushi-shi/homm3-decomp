@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: loss of innocence(allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+#. missing: the release does not have it
+msgctxt "map.name"
+msgid "fnv:f8cc2adc2279b8e6"
+msgstr ""
+
+#. missing: the release does not have it
+msgctxt "map.description"
+msgid "fnv:9eeec4effe77cb79"
+msgstr ""
+
+#. variant: from loss of innocence.h3m
+msgctxt "object.9.104.0.event.message"
+msgid "fnv:a14e8618ef092f55"
+msgstr "Prozkoumal jsi oblast kolem knihovny, zda nenajdeš něco zajímavého. Najednou jsi uviděl na zemi knihu, kterou tu asi někdo zapomněl."
+
+#. variant: from loss of innocence.h3m
+msgctxt "object.62.102.0.event.message"
+msgid "fnv:a8c132d127ae670c"
+msgstr "Najednou tvé oči zachytily nějaký třpyt. Pozorně ses podíval na zem a v křoví jsi uviděl štít. Rozhlédl ses, zda ho nehlídají nějací draci, a pak sis ho vzal."
+
+#. variant: from loss of innocence.h3m
+msgctxt "event.1.message"
+msgid "fnv:d2bfa45fd83bf517"
+msgstr "Už to začalo. Jednotliví vládci se rozhodli, že si podmaní a ovládnou celý svět. Jsi jediný, kdo je může zastavit. Zastav tyto kruté vládce. Udělej přítrž zabíjení nevinných!"

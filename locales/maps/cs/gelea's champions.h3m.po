@@ -1,0 +1,76 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelea's champions.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:82fbd66f486c169f"
+msgstr "Bojovníci z Gelea"
+
+msgctxt "map.description"
+msgid "fnv:f5312c2682b4b9f3"
+msgstr "Byl jsi napaden bojovníky z jiného světa. Přišel čas vrátit jim úder. Jediným problémem však je, že někdo z tvého světa chce ovládnout všechno - včetně tvé země."
+
+msgctxt "object.56.26.0.event.message"
+msgid "fnv:0a7d7944d089a84a"
+msgstr "Klekl sis k řece a přijímáš požehnání duchů vody."
+
+msgctxt "object.62.71.0.event.message"
+msgid "fnv:7dea6b00ca6a8956"
+msgstr "Během malého odpočinku u ohně sis všiml osamělého obelisku na poloostrově na západě."
+
+msgctxt "object.51.58.0.event.message"
+msgid "fnv:5840e8997d8f132e"
+msgstr "Na břehu moře sedí žena a pláče. Vypráví ti příběh o ztraceném dítěti a ďábelských únoscích, kteří ho unesli. Přísaháš jim krutou pomstu a nesmyslná invaze do vašeho světa tě ještě více rozzuřila."
+
+msgctxt "object.51.10.0.event.message"
+msgid "fnv:2f670c9e255a9a5f"
+msgstr "V klidných vodách severního moře myje nádobí nějaký stařec. Bohové světla! Je to otrok tvého otce. Zlo si dokonce troufá zničit nejlepšího přítele, jakého jsi kdy měl."
+
+msgctxt "object.38.15.0.event.message"
+msgid "fnv:18b79518dcc38059"
+msgstr "Jak ses přiblížil k lesíku, napadlo tě několik po zuby ozbrojených mužů. Jeden z nich řve: \"Stůj a vzdej se!\""
+
+msgctxt "object.12.51.0.event.message"
+msgid "fnv:c5d6482eb0d83b46"
+msgstr "Pochoduješ se svými jednotkami vstříc svému osudu. Najednou jste si všimli osamělé postavy, která se vleče stejným směrem. Ptáš se jí, kam má namířeno, ale osoba tě ignoruje a mumlá něco o setkání se zlem."
+
+msgctxt "object.22.25.0.event.message"
+msgid "fnv:b628c1b67911ad1f"
+msgstr "Vidíš starý královský kočár, napůl zapadlý v bažině. Zdá se, že je tu už dlouho. Nechal jsi ho prohledat a tví bojovníci v něm nalezli malé množství zlata. Určitě tu toho bylo víc, ale už to pobrali nějací zloději."
+
+msgctxt "object.28.58.0.event.message"
+msgid "fnv:269ac96c0955e3a2"
+msgstr "Mezi skalami se ukrývalo několik pobudů. Někteří z nich by se k tobě chtěli přidat, ale to se nelíbí ostatním, kteří jejich nadšení nesdílejí."
+
+msgctxt "object.10.37.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "Zastavil ses, abys trochu vytrénoval své bojovníky. Okolní terén je pro výcvik ideální."
+
+msgctxt "object.53.52.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "Zastavil ses, abys trochu vytrénoval své bojovníky. Okolní terén je pro výcvik ideální."
+
+msgctxt "object.27.33.1.sign.text"
+msgid "fnv:dae4806114f0a3ed"
+msgstr ""
+"Mondovy loděnice.\n"
+"Pouze pro členy!"
+
+msgctxt "object.25.38.1.bottle.text"
+msgid "fnv:9e51824ebaaafc90"
+msgstr "Vodní vír tě přenese do jiného světa."
+
+msgctxt "object.2.4.1.event.message"
+msgid "fnv:b2eb1788d1f0530b"
+msgstr "Zdá se, že tento vír tě zavedl do jiného světa. Pak ale zahlédneš blížící se loď, které na stěžni vlaje vlajka s rozšklebenou lebkou a zkříženými meči."
+
+msgctxt "event.1.message"
+msgid "fnv:32512dbba778f64b"
+msgstr "Po dlouhé věky lidí tvého království žili pod rozmarnou, ale milosrdnou vládou Shadooru. Světa, který vypadá skoro jako váš vlastní. Tví lidé nebyli obtěžováni ničím, s čím by sis nedokázal poradit. V Gelea se však dostal k moci král, který se rozhodl podrobit si nejen Shadoor, ale i ostatní krajiny. Taky by ses chtěl pomstít Shadooru. Shadooru je zase proti srsti, že by tvoji krajinu měl dobýt král z Gelea. Nakonec jsi v nouzi přinucen k tomu, že se rozhodneš porazit všechny. Jinak budeš věčně jen obyčejným otrokem pro jiné. A ty už nechceš otročit - chceš svobodu pro sebe i pro svůj lid."
+
+msgctxt "event.2.message"
+msgid "fnv:f1fb2f731dc6854a"
+msgstr "Lidé přispěli vším, čím mohli, aby tvá snaha byla úspěšná."

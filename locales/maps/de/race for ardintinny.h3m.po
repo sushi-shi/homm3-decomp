@@ -1,0 +1,168 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for ardintinny.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:be12e64411bd2e09"
+msgstr "Wettlauf"
+
+msgctxt "map.description"
+msgid "fnv:f26e00149b1c2bb3"
+msgstr "Ihr und vier weitere Lords begehrt die Medaillen-Bucht, eine profitable Handelsroute. Ihr müßt vor Euren Gegnern oder vor Ablauf von sechs Monaten Ardintinny kontrollieren, die Stadt, welche die Medaillen-Bucht regiert."
+
+msgctxt "rumour.1"
+msgid "fnv:46297e27e146d74d"
+msgstr "Dort sind zwei Tore zur Unterwelt."
+
+msgctxt "rumour.2"
+msgid "fnv:74bbe92d995473a0"
+msgstr "Eine Insel, die nur über Monolithen erreicht werden kann, ist der Zugang zu Ardintinny."
+
+msgctxt "object.33.42.0.sign.text"
+msgid "fnv:521bcbc61c690a0a"
+msgstr "Ende der Straße"
+
+msgctxt "object.50.28.0.event.message"
+msgid "fnv:25501f5bb633fb59"
+msgstr "Ihr wärmt eine frierende alte Frau. Sie segnet Euch mit viel Glück für Eure nächste Schlacht."
+
+#. same: the release has the same text
+msgctxt "town.54.23.0.name"
+msgid "fnv:cfd365bd874d50e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.66.0.name"
+msgid "fnv:d8d5e4a4c05772fc"
+msgstr ""
+
+msgctxt "object.100.61.0.sign.text"
+msgid "fnv:6b2f0998d725c406"
+msgstr "Paßt auf, was um Euch herum geschieht."
+
+msgctxt "object.100.60.0.event.message"
+msgid "fnv:3fd308582d30887d"
+msgstr "Eure Soldaten fangen so fern von der Heimat an, ihre Familien zu vermissen."
+
+msgctxt "object.100.62.0.event.message"
+msgid "fnv:f17577719f5292a2"
+msgstr "Eine Gruppe Banditen stürmt aus dem Nichts hervor, und stiehlt Euch Gold und Eure Edelsteine!"
+
+msgctxt "object.101.61.0.event.message"
+msgid "fnv:cb4bdec6d01f6132"
+msgstr "Ihr habt Euren Glücksbringer, die Hasenpfote, verloren!"
+
+msgctxt "object.99.62.0.event.message"
+msgid "fnv:6d1c58b3af6b6e3b"
+msgstr "Als Ihr über eine uralte Begräbnisstätte reitet, erledigen die Pferde ihr Geschäft. Eure Soldaten verlieren an Kampfmoral, als die Pferde diesen heiligen Platz entweihen."
+
+#. same: the release has the same text
+msgctxt "town.115.124.0.name"
+msgid "fnv:b17872df247d94d3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.27.113.0.name"
+msgid "fnv:d4d79e20c18fb691"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.26.63.0.name"
+msgid "fnv:18662143d9552a47"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.86.41.0.name"
+msgid "fnv:93a51158a03e3339"
+msgstr ""
+
+msgctxt "object.13.34.0.bottle.text"
+msgid "fnv:b87a96758e2fc534"
+msgstr "Vorsicht vor den Felsen!"
+
+msgctxt "object.72.110.0.artifact.message"
+msgid "fnv:2289912d4a5279de"
+msgstr "Ihr seht eine wundersame Zauberkugel. Ihre Kraft strahlt weit genug, daß Ihr sie spüren könnt. Leider wird sie jedoch von fünf Erzengeln bewacht, die sie als Ball in einem Spiel benutzen. Wollt Ihr gegen sie um die Kugel kämpfen?"
+
+msgctxt "object.87.22.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Euer Herr hat immer gesagt: \"Bevor man sich in unbekannte Gebiete vorwagt, ist es ratsam auf lange, zermürbende Kämpfe gut vorbereitet zu sein.\" Die Erfahrung hat Euch gezeigt, daß er Recht hatte. Vielleicht ist es das Beste, Eure Soldaten vorsichtshalber nochmal zu überprüfen."
+
+msgctxt "object.104.49.0.event.message"
+msgid "fnv:d11b5be91e6a30a4"
+msgstr "Euer Herr hat immer gesagt: \"In unbekannte Länder sollte man bestens vorbereitet reisen.\" Seine schlechte Eigenschaft war, daß er immer Recht hatte. Es scheint ratsam, die Einsatzbereitschaft Eurer Soldaten nochmals zu überprüfen."
+
+msgctxt "object.94.115.0.event.message"
+msgid "fnv:a52824962f65f08e"
+msgstr "Euer alter Herr pflegte zu sagen: \"Am besten reist man mit einer gut vorbereiteten Truppe Soldaten. Es bringt nichts, Schlachten zu gewinnen, wenn man den Krieg aufgrund unzureichender Voraussicht verliert.\" Es wäre wohl klug, auf seine Worte zu hören und Eure Truppen nochmal zu kontrollieren."
+
+msgctxt "object.43.110.0.event.message"
+msgid "fnv:c17f0e2626344a4e"
+msgstr "Euer ganzes Leben habt Ihr von Eurem Vater gesagt bekommen: \"Geh in das Unbekannte stets vorbereitet.\" Er lebte ein langes und gesundes Leben, weil er immer auf das Unerwartete vorbereitet war. Jetzt wäre die Zeit reif, auf den alten Sack zu hören."
+
+msgctxt "object.60.97.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Euer Herr sagte immer: \"Bevor man sich in unbekannte Gebiete vorwagt, ist es ratsam auf lange, zermürbende Kämpfe gut vorbereitet zu sein.\" Die Erfahrung hat Euch gezeigt, daß er Recht hatte. Vielleicht ist es das Beste, Eure Soldaten vorsichtshalber nochmal zu überprüfen."
+
+msgctxt "object.93.128.1.event.message"
+msgid "fnv:9cd92c8e0f593d4b"
+msgstr "Eure Soldaten vermissen das Sonnenlicht und die frische Luft. Sie verlieren die Hoffnung, daß sie jemals wieder an die Oberfläche zurückkommen."
+
+msgctxt "object.92.128.1.event.message"
+msgid "fnv:cd79262b95f5c467"
+msgstr "Eure Soldaten beginnen, das Tageslicht zu vermissen und verlieren die Hoffnung."
+
+msgctxt "event.1.message"
+msgid "fnv:3e932976a1621503"
+msgstr "Die Bevölkerung Ardintinnys hat rebelliert und Lord Thormis aufgeknüpft. Mit der Kontrolle über den Reichtum der Medaillen-Bucht haben sie einen unabhängigen Staat ausgerufen. König Magdor hat verfügt, daß derjenige die Kontrolle über die Medaillen-Bucht haben kann, der die Stadt zurückerobert."
+
+msgctxt "event.2.message"
+msgid "fnv:a6b6cd48285d1f22"
+msgstr "Ihr und vier weitere Lords kämpfen darum, Ardintinny als Erster zu erreichen. Euren Spionen zufolge umgeben riesige Gebirgszüge mit dichten Wäldern Ardintinny."
+
+msgctxt "event.3.message"
+msgid "fnv:66c1417f664413fc"
+msgstr "Euer Ratgeber schlägt vor, daß Ihr Eure Länder zügig erforscht. Vor kurzem haben Aufstände die Produktion in den Minen ins Stocken gebracht. Ihr solltet jemanden aussenden, der die Bauern wieder zum Arbeiten bringt. Außerdem könnt Ihr weitere Soldaten für Euren Ausflug nach Ardintinny rekrutieren."
+
+msgctxt "event.4.message"
+msgid "fnv:7a7349ab827a8f9b"
+msgstr "Es gibt Berichte über eine lästige Ungeziefer-Plage in der Umgebung! Als Ihr in Eurem Palast wart, sind diese Kreaturen frech geworden und in Eure Gegend vorgedrungen. Wie unhöflich!"
+
+msgctxt "event.5.message"
+msgid "fnv:3d7a1c598e6bc46e"
+msgstr "Sofort schickt Ihr Späher aus, um mehr über diese Monolithen herauszufinden. Es ist immer gut zu wissen, ob Ihr eine Jungfrau, ein Kalb oder irgendetwas anderes benötigt, um Zugang zu ihren Kräften zu bekommen. Ihr müßt ein paar Eurer Ressourcen für diese kleine Unternehmung opfern."
+
+msgctxt "event.6.message"
+msgid "fnv:7b4090a63e2ea32a"
+msgstr "Ihr findet heraus, daß auf hoher See vielleicht ein Schatz zu finden ist und sendet Eure Schiffsflotte aus, um die Gewässer entlang der Küsten zu erforschen. Die Vision von schwer mit Gold beladenen Schiffen läßt Euch nicht mehr los. Ihr ordnet sofort den Bau von sechs neuen Schiffen an."
+
+msgctxt "event.7.message"
+msgid "fnv:3cd723a86e4551db"
+msgstr "Ein Schiff trudelt schwer beschädigt im Hafen ein. Heftige Winde und grauenvolles Wetter schmetterten die Flotte auf die Riffe. Sie berichteten von einem merkwürdigen Strudel, der sie zur Medaillen-Bucht brachte. Unglücklicherweise gab es dort keinen Anlegeplatz."
+
+msgctxt "event.8.message"
+msgid "fnv:5214fe7e753539b3"
+msgstr "Eure Späher sind immer noch nicht da und eigentlich hätten sie längst von den Monolithen zurückgekehrt sein müssen. Alles was sie zu tun hatten war, herauszufinden was die Monolithen für den Transport von Soldaten benötigen. Wo könnten sie nur sein?"
+
+msgctxt "event.9.message"
+msgid "fnv:5e5da60ed4392eb0"
+msgstr "Diese Späher müßten jetzt jeden Tag kommen..."
+
+msgctxt "event.10.message"
+msgid "fnv:85d220ba0d9d300b"
+msgstr "Ein weiteres Eurer Schiffe hat den Hafen erreicht. Es ist mit wertvollen Kristallen beladen, und konnte gerade so die Riffe umfahren und nach Hause zurückkehren. Sie haben eine kleine Insel im Nordwesten entdeckt, auf der es große Kristall-Vorkommen gibt. Mehr haben sie jedoch nicht herausgefunden."
+
+msgctxt "event.11.message"
+msgid "fnv:4fd5f32b5a0a71f9"
+msgstr "Das Fehlen jeglicher Lebenszeichen von Euren Spähern läßt Euch nicht mehr ruhig schlafen."
+
+msgctxt "event.12.message"
+msgid "fnv:267b8693730ce2b5"
+msgstr "Ein Späher hat es schließlich nach Hause geschafft. Leider hat er fast alle Soldaten und das Geld, was Ihr ihm gegeben hattet, verloren. \"Wir reisten durch die anderen Reichsgebiete, schafften es aber nie bis zu Ardintinny. Es war pures Glück, daß wir es noch in die Heimat geschafft haben.\""
+
+msgctxt "event.13.message"
+msgid "fnv:84eaffd752b6b772"
+msgstr "Noch ein Späher, und Ihr nehmt an es ist der letzte, konnte nach langer Zeit in die Heimat zurückkehren. Er ist bis nach Ardintinny vorgestoßen! Nur mit Glück kann man auf die zentrale Insel gelangen, die nach Ardintinny führt. Ihr solltet Euch gut vorbereiten, denn der Weg ist tückisch und schwer."

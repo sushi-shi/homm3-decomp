@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "Señores de la Guerra"
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "La región donde se unen los ríos Stin y Devos está habitada por ocho Señores de la Guerra, en constante pugna por el control del terreno. El ganador no sólo se hará con el mando, sino que estará a cargo del comercio entre las cuatro naciones."

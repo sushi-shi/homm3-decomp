@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "Klucz do zwycięstwa"
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "Nadchodzi czas wojny. I nie przeszkodzi w niej dzielący wrogów łańcuch gór."
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "Przez 400 lat Strażnicy Graniczni powstrzymywali inwazję wroga. Twoi astrologowie twierdzą że teraz masz szansę na zwycięstwo, bo twój przeciwnik jest osłabiony. Mimo tego będziesz potrzebował silnej armii."
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "Zbierz siły i gdy przyjdzie odpowiedni moment zaatakuj wroga. Tym razem nie będziesz odpierał inwazji, ale staniesz na jej czele."

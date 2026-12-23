@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: time's up.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:d999b5807e795f7a"
+msgstr "Plus le Temps"
+
+msgctxt "map.description"
+msgid "fnv:6566afe75d11fb69"
+msgstr "Pendant des années, les peuples de ce pays ont réussi à éviter la guerre. Mais l'heure est venue. Eliminez vos ennemis et prenez le contrôle de cette terre qui est la vôtre. "

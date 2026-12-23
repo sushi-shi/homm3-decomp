@@ -27,9 +27,11 @@ such a pack can take its text from several. The pack goes to OUT/CODE/
                     .po, where the two programs hold it
   untranslated.txt  the messages that stay English, and why
   characters.bin    the characters and glyphs of a double-byte language
-  coverage.tsv      every message and every text cell: translated, the same,
-                    missing or rejected, with the reason and the release it
-                    comes from
+  maps/FILE.lang    the release's texts of a map or campaign, by their places,
+                    from locales/maps (tools/map_catalog.py)
+  coverage.tsv      every message, text cell and map text: translated, the
+                    same, missing or rejected, with the reason and the release
+                    it comes from
   report.txt        what was taken, what stayed English and why
 
 The text resources keep the English files' layout: a row or a cell the
@@ -41,6 +43,7 @@ tools/validate_pack.py checks a pack against locales/exceptions/CODE.txt.
 The pack holds the release's own text. Nothing is translated here.
 """
 import argparse
+import collections
 import difflib
 import hashlib
 import json
@@ -58,6 +61,7 @@ import button_layers
 import button_plates
 import compiled_strings
 import fonts
+import pack_maps
 import releases
 from pictures import pixels
 
@@ -90,11 +94,17 @@ TEXTS = {
 # The format of the packs, which the game checks (kPackFormat in
 # src/Game/language.cpp). Raise both when an older game would show a new
 # pack wrongly, or a new game an old one.
-PACK_FORMAT = 3
+PACK_FORMAT = 4
 PICTURES = ('.pcx', '.def')
 FONTS = ('.fnt',)
+MAPS = ('.h3m', '.tut', '.h3c')
 # A font that only one file's text is written with.
 FONT_TEXT = {'credits.fnt': 'credits.txt'}
+
+# The game's own next smaller font of the same kind, for a text that fits its
+# field in none of the releases' versions of the font: labels, and the titles
+# of scenarios and campaigns.
+SMALLER_FACE = {'smalfont.fnt': 'tiny.fnt', 'bigfont.fnt': 'medfont.fnt'}
 
 # The releases an installed game can be, by the language of its
 # goggame-*.info or its program's SHA-256 (releases.py).
@@ -116,7 +126,8 @@ class Lod:
     member with a packed size is a zlib stream."""
 
     def __init__(self, path):
-        self.data = open(path, 'rb').read()
+        with open(path, 'rb') as file:
+            self.data = file.read()
         if self.data[:3] != b'LOD':
             raise SystemExit('%s: not a LOD archive' % path)
         count = struct.unpack_from('<I', self.data, 8)[0]
@@ -133,6 +144,32 @@ class Lod:
         if packed:
             return zlib.decompress(self.data[offset:offset + packed])
         return self.data[offset:offset + size]
+
+
+def archives_of(folder):
+    """The bitmap archives in the order in which the game searches them."""
+    found = {name.lower(): os.path.join(root, name)
+             for root, _, names in os.walk(folder) for name in names}
+    return [found[name.lower()] for name in SEARCH_ORDER[1] if name.lower() in found]
+
+
+def map_files(folder):
+    """{file name in lower case: [(where it is, bytes)]} of a release: the
+    files of the folder, then the campaigns in the archives."""
+    found = {}
+    for root, _, names in sorted(os.walk(folder)):
+        for name in sorted(names):
+            path, key = os.path.join(root, name), name.lower()
+            if key.endswith(MAPS):
+                with open(path, 'rb') as file:
+                    found.setdefault(key, []).append((os.path.relpath(path, folder), file.read()))
+    for path in archives_of(folder):
+        lod = Lod(path)
+        for member in lod.members:
+            if member.endswith(MAPS):
+                found.setdefault(member, []).append(('%s/%s' % (os.path.basename(path), member),
+                                                     lod.read(member)))
+    return found
 
 
 def write_lod(path, members):
@@ -1426,15 +1463,29 @@ def main():
     write_catalog(out, messages, code, encoding, origin)
     coverage.extend((m.code, m.status, m.english, m.detail or m.doubt, m.origin) for m in messages)
 
+    # The texts of the maps and campaigns.
+    def unknown(text):
+        page = characters and {chr(unicode) for _, unicode, index in characters.codes
+                               if index is not None}
+        return ' '.join(sorted({letter for letter in text if letter > '\x7f' and (
+            letter not in page if characters else not letter.encode(encoding, 'ignore'))}))
+    map_coverage, map_letters = pack_maps.add(
+        out, code, encoding, {file: copies[0][1] for file, copies in map_files(args.english).items()},
+        unknown)
+    coverage.extend(map_coverage)
+
     # The fonts: Complete's own while they draw every letter of the text.
     font_lines = []
     smaller_fonts = {}
+    drawn_letters = b''
     if not characters:
+        text_fonts = []
         used = set()
         for _, _, data in taken:
             used |= set(data.decode(encoding, 'replace'))
         for message in messages:
             used |= set((message.text or b'').decode(encoding))
+        used |= map_letters
         used = {c for c in used if c >= '\x80' and c != '\ufffd'}
         for key, edata in fonts_of:
             ename, eattributes, _, _ = english[key]
@@ -1447,18 +1498,30 @@ def main():
                           for source in sources + font_sources
                           if source.read(key) and source.codepage == codepage]
             label, font, absent = fonts.closest(fonts.Font(edata, 1252), candidates, letters)
+            if key not in FONT_TEXT:
+                text_fonts.append(font)
             if label:
                 taken.append((ename, eattributes, font.data))
                 counts['font'] += 1
             font_lines.append('%s: %s%s' % (ename, label or 'Complete\'s own', absent and
                                             ', without ' + absent))
             second = fonts.smaller(font, candidates, letters)
+            last = key
             if second:
-                smaller_fonts[key] = os.path.splitext(key)[0] + '2.fnt'
-                taken.append((smaller_fonts[key], eattributes, second[1].data))
+                last = smaller_fonts[key] = os.path.splitext(key)[0] + '2.fnt'
+                taken.append((last, eattributes, second[1].data))
                 counts['font'] += 1
                 font_lines.append('%s, for a text that its field cannot hold in the other: %s'
                                   % (ename, second[0]))
+            if key in SMALLER_FACE:
+                smaller_fonts[last] = SMALLER_FACE[key]
+        # For the maps of this language when the player has selected another
+        # one: the letters of its texts, small and large. The picture of any
+        # other byte can be a leftover of another code page.
+        other_case = {other for c in used for other in (c.upper(), c.lower())
+                      if len(other) == 1 and other.encode(encoding, 'ignore')}
+        drawn_letters = bytes(sorted(c.encode(encoding)[0] for c in used | other_case if (
+            any if c in used else all)(font.draws(c) for font in text_fonts)))
 
     missing.extend(english[key][0] for key in drawn
                    if all(source.read(key) is None for source in sources))
@@ -1491,6 +1554,8 @@ def main():
         ini.write(b'format=%d\n' % PACK_FORMAT)
         ini.write(b'name=' + name.encode(encoding) + b'\n')
         ini.write(b'codepage=%d\n' % codepage)
+        if drawn_letters:
+            ini.write(b'letters=%s\n' % drawn_letters.hex().encode())
         program = next((source for source in sources if source.program), None)
         if program is None:
             keys.append('compiled strings and text entry: the release\'s program is encrypted '
@@ -1522,6 +1587,9 @@ def main():
     lines.append('')
     lines.append('Taken: %d text resources, %d fonts, %d pictures, %d compiled strings.'
                  % (counts['text'], counts['font'], counts['picture'], translated))
+    map_counts = collections.Counter(status for _, status, _, _, _ in map_coverage)
+    lines.append('Texts of maps and campaigns: %d translated, %d the same in the release, %d missing.'
+                 % (map_counts['translated'], map_counts['same'], map_counts['missing']))
     lines.extend(key[0].upper() + key[1:] + '.' for key in keys)
     if font_lines:
         listed('Fonts:', font_lines)
@@ -1570,9 +1638,9 @@ def main():
           % (out, counts['text'], counts['font'], counts['picture'], translated))
     print('stays English: %d missing members, %d unchanged files, %d files with English rows, '
           '%d with missing rows, %d texts with other printf arguments, %d pictures not taken, '
-          '%d compiled strings; see report.txt'
+          '%d compiled strings, %d map texts; see report.txt'
           % (len(missing), len(identical), len(same_text), len(lacking), len(format_kept),
-             len(pictures_left), len(left)))
+             len(pictures_left), len(left), map_counts['missing']))
 
 
 if __name__ == '__main__':

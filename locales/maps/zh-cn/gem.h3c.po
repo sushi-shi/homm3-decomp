@@ -1,0 +1,442 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gem.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:83dbbea6a44fb492"
+msgstr "踏上征途"
+
+msgctxt "campaign.description"
+msgid "fnv:6151ea4a313b587f"
+msgstr "珍尼在恩洛斯的王位继承战结束之后来到了这片土地，她首先要帮助卡拉瓦的军队消灭附近的盗贼，然后帮助一个魔法师对抗迪雅的亡灵巫师。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:bf7f3c294dcea3fc"
+msgstr "珍尼要帮助卡拉瓦当地的军队消灭附近的盗贼。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:f074553b303d054a"
+msgstr "阿基巴德和他的亡灵巫师被打败已经有一年了，在那段战争岁月里我的生活就像是一场恶梦，恩洛斯尸横遍野。我希望我的导师阿曼达是正确的，她告诉我在这片恩塔格瑞大陆上可以找到治愈人们的创伤的方法。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:628a10f2235a5748"
+msgstr "你答应帮助一个叫山德鲁的魔法师。山德鲁的师父埃里克需要亡灵护身符来进行对付亡灵巫师的魔法实验。山德鲁经验不足，现在就要依靠你了。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d66eb6629e55e41e"
+msgstr "我遇到了一个叫山德鲁的魔法师，他声称正在研究一种对付亡灵巫师的神器，他愿意出大价钱雇我去为他寻找一些必须的宝物，看来我快要成为雇佣兵了。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:b97e8ffbbd9ebcf9"
+msgstr "山德鲁的朋友特洛克找到了吸血鬼披风的下落，不过他在回来时被盗贼抓住了，你必须救出特洛克，并且得到吸血鬼披风。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:afd23cce652465c4"
+msgstr "当我把亡灵护身符交给山德鲁时，他告诉我他的朋友特洛克找到了吸血鬼披风的下落，不过他现在已经失踪了。我用魔法找到了特洛克，他被盗贼抓住了，目前关在迪雅附近的一个地下监狱里，我必须赶快去把他救出来。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:7cc6db64e17c8785"
+msgstr "山德鲁需要的最后一件宝物是死神靴，它目前在迪雅。很明显，迪雅的领主们是不会欢迎珍尼的。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:ee25e2fcd8c2c84a"
+msgstr "我现在要出发去寻找山德鲁需要的最后一件宝物死神靴了。和以前不同，这次的宝物在迪雅境内，迪雅的领主可不是好惹的。不过这件宝物的价值非同一般，为它冒些险也是值得的。"
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:53ed3360ee2b0f07"
+msgstr "山德鲁欺骗了我！但是为什么呢？他把这些宝物私吞了还是把酬金私吞了？他有没有把宝物交给埃里克？我想他肯定不是迪雅的间谍，因为我在寻宝过程中消灭了许多迪雅的部队。这到底是怎么回事？我要写信给埃里克问个明白，还得马上向菲亚特领主报告这次的事件。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:85886a8c0560f77d"
+msgstr "保护边境"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:5ed382b75eef089a"
+msgstr "珍尼要消灭所有的敌人。如果珍尼被敌人打败，任务就将失败。珍尼在这个场景中最多能升至第10级，但她所有的经验值、技能和魔法都可以随她进入下一个场景。"
+
+msgctxt "scenario.1.hero.27.biography"
+msgid "fnv:6500f914ba6a4c93"
+msgstr "珍尼在王位继承战时是罗兰德国王手下的将领。战争结束后她来到了恩塔格瑞大陆。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:d19bf9c53280d764"
+msgstr ""
+"8个月前我的导师阿曼达告诉我在恩塔格瑞大陆上出现了一种新的战争武器，叫作“医疗帐篷”，它可以用来治愈人们的伤口。\n"
+"\n"
+"卡拉瓦地区处在埃拉西亚、埃里和迪雅的交界处。它虽然是埃拉西亚的领土，但经常受到迪雅的侵袭。当地的长官德里诺组织了一支民兵部队，但找不到合适的将领。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:41bc91e388df022d"
+msgstr "当德里诺知道我以前是个将军后就恳求我领导他的部队消灭那些亡灵。我虽然不好战，但也有责任保卫埃拉西亚的领土，同时为民除害。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:269a2ccc19ca7003"
+msgstr "今天晚上有个半人马向我提了个问题：“珍尼女士，为什么你的头发在战斗时会变成黑色呢？”我对他解释道：“这是恩洛斯大陆上的魔法师的一种战术。只要改变头发的颜色，敌人的侦察兵就会搞不清楚你在哪里，这对我们非常有利。不过，在恩塔格瑞好像没人这么做。”我想他们再也不会对我头发的颜色有疑问了。"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:88659afad8ee3a8b"
+msgstr "根据德里诺的指示，我在卡拉瓦北面找到一个空的壁垒城，里面有许多奇妙的生物。看到飞马、枯木战士和龙住在一个城里还真是有意思。"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:c987a41a3f218b17"
+msgstr "根据情报，北面有两座亡灵族的城堡。只要攻下这两座城堡，就可以把它们彻底赶回老家。"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:912c04bbb99baa14"
+msgstr ""
+"我昨天发现了一个被亡灵袭击过的村庄，里面所有的人都被杀死，变成了僵尸。不过，小孩的尸体由于太小而没有变成僵尸。\n"
+"\n"
+"由于没有人来照料，村庄里的牲口很快也会死去。"
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:444baf078c4b80fa"
+msgstr ""
+"今天傍晚，我们在树林里遇到了一群蝙蝠，它们很快就变成了吸血鬼。\n"
+"\n"
+"同时，无数双手从地下伸出来抓向我们；我立即用闪电杀死了一个僵尸；独角兽们向吸血鬼展开了反击；但立刻又有个僵尸杀死了我的一个僧侣；此时天空突然变亮，原来是我的凤凰在用火焚烧敌人。敌人施放了最后一个魔法，逃之夭夭了。"
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:492d9f514f95937c"
+msgstr "我非常愤怒，正要指挥部队进行追击，此时我从梦中惊醒了。真是一场恶梦。"
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:75c8c0d0cf5e664a"
+msgstr "昨天晚上，我遇到了克兰。他是埃里的领主菲亚特手下的将军。我们很快成了好朋友。我们互相介绍了自己的经历，看来他是埃里专门负责边境地区安全的将领。"
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:e889ff8cfa0d6ff1"
+msgstr "我昨天晚上又梦见了阿曼达，她问我恩塔格瑞怎么样。我告诉他埃拉西亚非常不错，但是这里的领主似乎不太关心他们的人民。我还向她介绍了克兰以及埃里的情况，埃里可能也是个不错的地方。此外，我还很喜欢壁垒城，里面的士兵非常英勇善战。"
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:27b8bde6a85ccaa6"
+msgstr ""
+"我埋葬了孩子们的尸体，把活着的动物放生了。其实孩子们还是幸运的，他们的灵魂至少可以升天，而大人们变成僵尸后灵魂永远不能升天，只有被完全消灭时才能得到解脱。\n"
+"\n"
+"为什么埃拉西亚的领主们不来保卫他们的人民？难道要等所有人都变成僵尸他们才能明白事态的严重性？"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:634e3c11c962bd24"
+msgstr "亡灵护身符"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:28b62113d36dac32"
+msgstr "珍尼要找到亡灵护身符。如果珍尼或克兰被敌人打败，任务就将失败。你的英雄在这个场景中最多能升至第15级，但是珍尼和克兰可以陪你进入下一个场景。"
+
+msgctxt "scenario.2.hero.27.biography"
+msgid "fnv:de5d83b085086685"
+msgstr "珍尼决定帮助一个魔法师对抗亡灵巫师。"
+
+msgctxt "scenario.2.town.19.59.0.name"
+msgid "fnv:cbd0f96f7f5348f9"
+msgstr "克里菲特"
+
+msgctxt "scenario.2.object.32.5.0.event.message"
+msgid "fnv:045b2ec42b283e72"
+msgstr "你的士兵突然指向天空大喊：“有敌人！”"
+
+msgctxt "scenario.2.object.39.8.0.artifact.message"
+msgid "fnv:29f3aa5a005bc054"
+msgstr "你在鬼龙的巢穴里找到了亡灵护身符。"
+
+msgctxt "scenario.2.object.38.8.0.monster.message"
+msgid "fnv:4ab92ce8fb23b1ae"
+msgstr "你看到一群鬼龙气势汹汹的向你冲来。"
+
+msgctxt "scenario.2.object.54.64.0.resource.message"
+msgid "fnv:d4e13a7ebf260e52"
+msgstr "你发现了许多金币。"
+
+msgctxt "scenario.2.object.42.20.0.resource.message"
+msgid "fnv:d4e13a7ebf260e52"
+msgstr "你发现了许多金币。"
+
+msgctxt "scenario.2.object.17.60.0.hero.biography"
+msgid "fnv:62a64f978b295ce7"
+msgstr "克兰将军是菲亚特领主的手下，他决定帮助珍尼完成任务。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:191cfb716deb7aee"
+msgstr "我对克兰谈起了我决定帮助魔法师山德鲁和他师父埃里克的事。当克兰得知亡灵护身符会被用来对抗亡灵巫师后，决定加入我的队伍。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:994d4f0161a18d6d"
+msgstr "根据山德鲁的情报，亡灵护身符在东北面的克里菲特城堡附近的鬼龙巢穴里。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:bb1da7854cb4734c"
+msgstr "我在壁垒城里过得很愉快，我甚至和龙交上了朋友。最滑稽的是那些枯木卫士，我以前从来没想过世界上竟然有会动的树。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:1133edcfa7194008"
+msgstr "根据情报，东北面有个亡灵巫师正在屠杀无辜的百姓，而且他可能会知道亡灵护身符的下落。我决定立即出发去为民除害。"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:57ac45f821843e59"
+msgstr "据说有人几个月前在地下隧道看见过一大群鬼龙，也许亡灵护身符就在它们身上。"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:cf0ed20e173ff2c1"
+msgstr ""
+"昨天晚上有个年老的德鲁伊来找我，他愿意为我提供帮助。我们在聊天时讨论了一些关于魔法的知识，我就向他提起了我的导师阿曼达。\n"
+"\n"
+"我突然发现他和阿曼达同样有着坚定的眼神，这让他吃惊不小。第二天他向我礼貌的道别后就离开了。"
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:c15e36a337d0f6d8"
+msgstr "今天早上，我们的军队遭遇了一群僵尸，它们虽然数量众多，但仍然不是我们的对手。我在亲手杀死最后一个僵尸时觉得它呼出一口气，似乎得到了解脱。"
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:b5acca9545e56059"
+msgstr "人就是这么奇怪，如果你为他们做什么事但不收钱，他们就会不高兴。今天山德鲁给了我一笔钱，其实我情愿免费为他的研究提供帮助。"
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:e95f71c6321ac4aa"
+msgstr "我收到了山德鲁的一封信，他已经说服他的师父埃里克相信我了。埃里克正在研究对付亡灵巫师的宝物，但他需要有三件次要宝物作为研究材料，它们是亡灵护身符、吸血鬼披风和死神靴。我找到亡灵护身符后山德鲁会出大价钱再让我去找其它两件宝物。"
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:a3ee77fbd4b961d2"
+msgstr "我对埃里克肃然起敬，立即回信告诉山德鲁我会为他寻找所有的宝物。此外，我还准备尽可能资助埃里克的研究。"
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:f8ada9b38516b7e4"
+msgstr "我写信告诉克兰准备帮助山德鲁寻找吸血鬼披风和死神靴的事。"
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:a6e895c28347c52f"
+msgstr "克兰告诉我他同意帮助埃里克，不过先要得到他的领主菲亚特的首肯。克兰认为只要不损害埃拉西亚的利益，菲亚特肯定会同意的。"
+
+msgctxt "scenario.2.event.13.message"
+msgid "fnv:b0cf08c1fb4cb7d7"
+msgstr "我告诉他这个任务是我接的，不会分钱给他。克兰立刻同意了，并且对我在卡拉瓦的事迹大加赞扬。真是个满口甜言蜜语的家伙。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:6f5b0b274e38b07a"
+msgstr "吸血鬼披风"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:49203927b35893bb"
+msgstr "珍尼要将吸血鬼披风带到里尔城。如果珍尼或克兰被敌人打败，任务就将失败。你的英雄在这个场景中最多能升至第20级，但是珍尼和克兰可以陪你进入下一个场景。"
+
+msgctxt "scenario.3.town.11.11.0.name"
+msgid "fnv:c1b1c06bbd56af42"
+msgstr "里尔"
+
+msgctxt "scenario.3.object.54.44.1.guard.proposal"
+msgid "fnv:b1813df694ac69e0"
+msgstr "这儿有一群盗贼，他们说：“如果你想让特洛克活着回去，就得拿出40000金币作为赎金。”"
+
+msgctxt "scenario.3.object.54.44.1.guard.progress"
+msgid "fnv:468522c698248542"
+msgstr "没有金子就不放人。"
+
+msgctxt "scenario.3.object.54.44.1.guard.completion"
+msgid "fnv:1223b0509521a9bb"
+msgstr "特洛克在北面的监狱里，他的赎金是40000，你准备支付吗？"
+
+msgctxt "scenario.3.object.3.17.1.artifact.message"
+msgid "fnv:0c206646c0665bf8"
+msgstr "一群美杜莎守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.9.29.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "一群鹰身女妖守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.18.16.1.artifact.message"
+msgid "fnv:7ac2af0ec1ecdd10"
+msgstr "一群美杜莎守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.22.7.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "一群牛头怪和蝎狮守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.25.17.1.artifact.message"
+msgid "fnv:31691ecd98f53e7d"
+msgstr "一群邪眼守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.23.54.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "一群鹰身女妖守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.29.63.1.artifact.message"
+msgid "fnv:480664ce1af18cd5"
+msgstr "一群美杜莎守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.22.61.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "许多牛头怪和蝎狮守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.65.31.1.artifact.message"
+msgid "fnv:0c206646c0665bf8"
+msgstr "一群美杜莎守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.65.23.1.artifact.message"
+msgid "fnv:54a641a3278d612c"
+msgstr "一群鹰身女妖守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.66.28.1.artifact.message"
+msgid "fnv:40ef3b41e912f9e4"
+msgstr "许多牛头怪和蝎狮守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.object.49.52.1.artifact.message"
+msgid "fnv:f2614e1a3a1d0f2c"
+msgstr "许多龙守卫着宝物，你想和它们作战吗？"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:72c3013d4b124fe4"
+msgstr ""
+"有个野蛮人英雄特洛克找到了吸血鬼披风的下落，不过他在回来时被盗贼抓住了。\n"
+"\n"
+"根据情报，他被关在迪雅边境的一个地下监狱里。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:4b6d2cca2b0db672"
+msgstr "探子发现我们初始城堡的东北面有个中立的壁垒城堡。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:2bc61ceff7e68171"
+msgstr "听说迪雅的巫师已经组织了一支大军准备消灭我们。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:246865949e3919f7"
+msgstr "菲亚特领主已经同意让克兰和我并肩作战了，这真是个好消息。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:96d2b495ec5950fe"
+msgstr ""
+"我今天又发现了一个被吸血鬼血洗的村庄，里面没有大人的尸体，估计他们都已经加入僵尸的队伍了。\n"
+"\n"
+"我感到非常痛苦，为什么埃拉西亚的领主这么不关心自己的人民呢？"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:9cd2b454818d571f"
+msgstr "我最近仔细思考了一些事情。我觉得不能对亡灵有姑息之心，唯一正确的做法就是让它们的灵魂快快解脱。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:45a79c2b75204dac"
+msgstr ""
+"我又梦见了阿曼达，她似乎在用魔法和我交流。\n"
+"\n"
+"我告诉她我准备帮助山德鲁和他的师父埃里克寻找吸血鬼披风和死神靴。我还告诉她亡灵巫师在这儿的暴行。她凝神看了我很久，告诉我要小心，非常非常小心。"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:b0b12aaaf27da7c5"
+msgstr "菲亚特领主今天来访，他说他碰巧在附近打猎。我们谈了许多事情，我对他非常有好感。他临走时邀请我加入埃里的军队，要我几天后给他答复。"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:373a5e18d72c0977"
+msgstr "我给菲亚特领主写了封信，告诉他我在处理完手头上的事之后很乐意加入埃里的军队。"
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:5fb5f479f6c865e0"
+msgstr "菲亚特领主给我回信了，他热切的盼望着我在帮助山德鲁完成任务后加入埃里军队。他还写了些奉承我的话，非常好笑，看来他会是个不错的上级。"
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:0d162609a11bca17"
+msgstr "我觉得不能光靠自己一个人的力量和敌人作战。我给了德里诺长官一笔军费，让他在卡拉瓦附近驻扎军队保护当地人民。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:37dad64a6d8b71dd"
+msgstr "死神靴"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:22e26846c91cf492"
+msgstr "珍尼要将死神靴带回初始城堡。如果珍尼或克兰被敌人打败，任务就将失败。你的英雄在这个场景中最多能升至第25级，但是珍尼可以陪你进入下一个战役。"
+
+msgctxt "scenario.4.object.75.3.0.seer.proposal"
+msgid "fnv:63fcf20612404aa3"
+msgstr "我是个智者，我预见到你会需要圣靴。我可以送一双给你，只要你给我25条鬼龙就行了。"
+
+msgctxt "scenario.4.object.75.3.0.seer.progress"
+msgid "fnv:9899fc410cffaf17"
+msgstr "没有25条鬼龙？那你就见鬼去吧。"
+
+msgctxt "scenario.4.object.75.3.0.seer.completion"
+msgid "fnv:a79b4132b1106575"
+msgstr "啊，25条鬼龙！太好啦，这是你的圣靴。"
+
+msgctxt "scenario.4.object.3.104.0.guard.proposal"
+msgid "fnv:10bf7b8251445f9a"
+msgstr "这儿有个魔法师，如果你能为他找到圣靴，他就会让你通过。"
+
+msgctxt "scenario.4.object.3.104.0.guard.progress"
+msgid "fnv:f25e0066e26bbf91"
+msgstr "如果你要通过，一定得找到圣靴。"
+
+msgctxt "scenario.4.object.3.104.0.guard.completion"
+msgid "fnv:3ee4fdc2fe2060f2"
+msgstr "只要你把圣靴给魔法师，他就让你通过，你同意吗？"
+
+msgctxt "scenario.4.object.2.103.0.artifact.message"
+msgid "fnv:15078a55f190f787"
+msgstr "你终于在山上找到了死神靴，它带着一种死亡的气息。你要带走死神靴吗？"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:8ab9043e203ed6f2"
+msgstr ""
+"要得到死神靴可不是件容易的事情，附近至少有两个迪雅的领主，他们会千方百计的阻挠我。\n"
+"\n"
+"所以我一定要注意他们的动向。\n"
+"\n"
+"当然，如果能够打败他们就更好。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:cd69a60ccd7e27fe"
+msgstr "根据山德鲁的情报，死神靴在南面的一个巫师手上。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:a7dfb4d43fc21c9b"
+msgstr ""
+"那个曾经访问过我的德鲁伊又来见我了，他希望我也成为一个德鲁伊。\n"
+"\n"
+"我不免大吃一惊，告诉他我已经是个魔法师了。但他说我也可以同时成为德鲁伊，并且给了我一本魔法书让我了解德鲁伊的魔法。"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:44d6e56cfa7726bd"
+msgstr "我昨天晚上梦见了阿曼达，告诉了她有关那个德鲁伊的事情。阿曼达问我是怎么想的，我告诉她德鲁伊的魔法非常优秀。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:a536b09a3515b648"
+msgstr "我成为一个魔法师已经多年了。每天太阳升起的时候我都会为我的军队祈祷。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:def4a985ce7d6bb3"
+msgstr "今天早上我发现许多士兵中了亡灵巫师们的魔法，他们的身体正在慢慢腐烂。幸好我懂得破除这个魔法的咒语，把他们都治好了。"
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:6e7dd610d0853e45"
+msgstr "我翻了一下德鲁伊送给我的魔法书，觉得里面有些不错的知识。"
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:5138590d28256a68"
+msgstr "我仔细阅读了那本魔法书，觉得里面的原理和我所学的一样。"
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:71152fec2b1aa871"
+msgstr "阿曼达说：“珍尼，如果大家不反对，我觉得你加入德鲁伊的组织也不错。”不过我还是觉得这样做非常不好，于是阿曼达让我去询问加入德鲁伊到底要有什么规定。"
+
+msgctxt "scenario.4.event.10.message"
+msgid "fnv:bc4de433b2341b2d"
+msgstr "我觉得阿曼达说得有道理，如果德鲁伊和魔法师的宗旨不矛盾，我就可以加入他们。于是我写信给那个德鲁伊要求和他见面。"
+
+msgctxt "scenario.4.event.11.message"
+msgid "fnv:ee8e1427d66057e6"
+msgstr "我今天早上和德鲁伊碰了面，我告诉他我考虑加入他们，但是不知道他们有什么规定。"
+
+msgctxt "scenario.4.event.12.message"
+msgid "fnv:1d276cd574e6113c"
+msgstr "他告诉我这可以根据个人情况来决定，然后答应在不触犯魔法师的信条的前提下让我加入德鲁伊组织。"
+
+msgctxt "scenario.4.event.13.message"
+msgid "fnv:e744b58c3cda6f3c"
+msgstr "阿曼达又和我在梦中相会了，我告诉她我决定加入德鲁伊，但这只是为了寻求更多的知识，同时绝对不放弃魔法师的身份。我请求她把这些告诉其他魔法师，希望得到他们的谅解。"
+
+msgctxt "scenario.4.event.14.message"
+msgid "fnv:f3aeb66743468b46"
+msgstr "阿曼达在梦中告诉我其他魔法师同意了我的申请。她拥抱了我，祝贺我在恩塔格瑞找到了生命的新起点。"
+
+msgctxt "scenario.4.event.15.message"
+msgid "fnv:b73ec8b7cf292beb"
+msgstr "我给德鲁伊写了一封信，告诉他我已经同意加入他们。不过目前我还要完成山德鲁的任务，只要我为他找到了死神靴，就会正式加入埃里的德鲁伊组织。"

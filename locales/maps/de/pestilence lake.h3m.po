@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: pestilence lake.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:39aa1b1a9a1b764a"
+msgstr "Seuchensee"
+
+msgctxt "map.description"
+msgid "fnv:0891a212b4630d20"
+msgstr "Der Seuchensee liegt in einem Tal tief in einem unheilvoll wirkenden Gebirge. Ihrer Ansicht nach war es immer ein Vorteil, nur einen Nachbarn zu haben. Jetzt ist ein weiterer Fürst in die Gegend gezogen und versucht Euch zu verdrängen. Grund genug ihn zum Teufel zu jagen!"
+
+msgctxt "object.53.69.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Seuchensee\n"
+"Kein Trinkwasser!"
+
+msgctxt "object.67.54.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Seuchensee\n"
+"Kein Trinkwasser!"
+
+msgctxt "object.41.55.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Seuchensee\n"
+"Kein Trinkwasser!"
+
+msgctxt "object.48.44.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"Seuchensee\n"
+"Kein Trinkwasser!"
+
+msgctxt "object.76.13.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Die Magischen Ebenen verleihen Euch einen speziellen Bonus!"
+
+msgctxt "object.92.27.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Die Magischen Ebenen verleihen Euch einen speziellen Bonus!"
+
+msgctxt "object.41.10.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "Die Magischen Ebenen verleihen Euch einen speziellen Bonus!"
+
+msgctxt "event.1.message"
+msgid "fnv:97223a32614e1dfa"
+msgstr "Ihr seid ursprünglich an den Seuchensee gezogen, um dem Rest der Welt zu entkommen. Aber sehr zur Eurer Verärgerung, habt Ihr vor einigen Monaten entdeckt, dass Ihr einen neuen Nachbarn habt. Ihr habt ihn ignoriert und gehofft, er würde es ebenfalls tun. Und letzte Woche meldeten Eure Späher einen weiteren Fürsten, der sich in dieser Region niedergelassen hat. Eure Späher fanden außerdem heraus, dass Eure Nachbarn Armeen für einen Krieg zusammen ziehen. Das wollen sie also! Ihr werdet sie beide aus den Bergen vertreiben und wieder für Ruhe und Frieden sorgen."

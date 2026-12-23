@@ -1,0 +1,79 @@
+# allow: 11-chat 1 a pixel beside a glyph, as at the credits
+# The adventure map of Arrogance and the screens that open over it.
+2000 click 640 75
++1500 click 640 75
++2500 click 480 560
++7000 shot 01-letter
++0 key Return
++1500 shot 02-map
++0 click 775 215
++800 shot 03-town-chosen
++0 click 640 215
++800 shot 04-hero-chosen
++0 key Return
++1500 shot 05-hero
++0 right-down 60 520
++700 shot 06-creature-popup
++0 right-up 60 520
++300 key Escape
++1500 right-down 775 215
++700 shot 07-town-popup
++0 right-up 775 215
++500 right-down 200 200
++700 shot 08-map-popup
++0 right-up 200 200
++500 key K
++1500 shot 09-kingdom
++0 click 767 520
++800 shot 10-kingdom-towns
++0 key Escape
++1000 key Escape
++1000 key Escape
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key W
++40 key H
++40 key A
++40 key T
++40 key I
++40 key S
++40 key T
++40 key H
++40 key E
++40 key M
++40 key A
++40 key T
++40 key R
++40 key I
++40 key X
++300 shot 11-chat
++0 key Return
++1500 shot 12-map-revealed
++0 key V
++2000 shot 13-view-world
++0 key Escape
++1500 key P
++3500 shot 14-puzzle
++0 key Escape
++1500 key I
++1500 shot 15-scenario-information
++0 key Escape
++1500 key O
++1500 shot 16-system-options
++0 key Escape
++1500 key C
++1500 shot 17-spell-book
++0 key Escape
++0 key U
++1000 shot 19-underground
++0 click 750 80
++1000 shot 20-elsewhere
++0 click 700 140
++1000 shot 21-elsewhere
++0 click 760 150
++1000 shot 22-elsewhere
++0 key E
++1500 shot 23-end-turn
++10 exit 0

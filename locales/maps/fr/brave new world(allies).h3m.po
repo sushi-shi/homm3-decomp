@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: brave new world(allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:423d50bfbbe1d9e4"
+msgstr "Meilleur des Mondes (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:c18161e38990db8e"
+msgstr "Les bases mêmes du monde on été bouleversées, les continents ont éclaté et les régions ont changé. Après le retour du calme, les survivants sont sortis de leurs trous et ont commencé a reconstruire le Meilleur des Mondes."
+
+msgctxt "rumour.1"
+msgid "fnv:853b42cbdc0eb063"
+msgstr "Crag Hack est un immortel qui sera toujours avec nous."
+
+msgctxt "rumour.2"
+msgid "fnv:a5a934815be01049"
+msgstr "Le vieux souverain ronchon a fermé les soupes populaires."
+
+msgctxt "rumour.3"
+msgid "fnv:ee5255bc6a347b22"
+msgstr "L'un des Visionnaires est un excentrique sympathique."
+
+msgctxt "rumour.4"
+msgid "fnv:3ec6f0aaa3d98061"
+msgstr "Tirer le bouc d'un Visionnaire attire la chance... et les gifles."
+
+msgctxt "rumour.5"
+msgid "fnv:37abcafd36091771"
+msgstr "Le Grand Ingénieur a créé des engins que même lui ne peut défaire."
+
+msgctxt "rumour.6"
+msgid "fnv:a4a5b526187a64e1"
+msgstr "Il est une dame qui a domestiqué deux dragons pourpres."
+
+msgctxt "rumour.7"
+msgid "fnv:1e2c58521296e2d5"
+msgstr "L'un des Visionnaires écoute des bruits assourdissants qu'ils appelle de la musique."
+
+msgctxt "rumour.8"
+msgid "fnv:4411c1cdc8716498"
+msgstr "L'un des Visionnaires s'amuse avec des jouets d'enfant."
+
+msgctxt "rumour.9"
+msgid "fnv:310653363b60d737"
+msgstr "L'un des Visionnaires est un pingre."
+
+msgctxt "rumour.10"
+msgid "fnv:ac9ded6b824094bf"
+msgstr "L'un des Visionnaires a déjà quatre enfants!"
+
+msgctxt "rumour.11"
+msgid "fnv:1fb40f186e94bbaa"
+msgstr "L'un des Visionnaires est bien plus vieux que les autres."
+
+msgctxt "rumour.12"
+msgid "fnv:53f84b82a53dfa89"
+msgstr "Le créateur du monde est si puissant qu'il a dompté le Grand Ver et qu'il s'en sert pour traverser les cieux."
+
+msgctxt "rumour.13"
+msgid "fnv:1e042fc5f955b013"
+msgstr "L'assistant du créateur du monde a une liste noire. L'un des Visionnaires y est en bonne place!"
+
+msgctxt "rumour.14"
+msgid "fnv:9852023f220e8a59"
+msgstr "C'est une Gente Dame qui est à la tête des Artistes. Elle dispose du pouvoir des Cristaux."
+
+msgctxt "rumour.15"
+msgid "fnv:e5031d259fba3705"
+msgstr "Un Grand Ingénieur a créé les outils que les Visionnaires utilisent pour façonner le monde."
+
+msgctxt "rumour.16"
+msgid "fnv:a04ee18dd41aa2cd"
+msgstr "L'un des Artistes aime dessiner les créatures du monde."
+
+msgctxt "rumour.17"
+msgid "fnv:30567ffb2775231a"
+msgstr "L'un des Artistes aime dessiner des femmes habillées de légères combinaisons de cuir."
+
+msgctxt "rumour.18"
+msgid "fnv:5222b142a08782e2"
+msgstr "Deux artistes vivent en couple et travaillent dans un magnifique jardin."
+
+msgctxt "rumour.19"
+msgid "fnv:ce13c44c7802836e"
+msgstr "L'une des Artistes a abandonné son jardin aux bons soins de la nature."
+
+msgctxt "object.20.9.0.seer.proposal"
+msgid "fnv:5578ca5adf8bbd95"
+msgstr "Aidez-nous, s'il vous plaît! Nous sommes incapables de nous débarrasser de ces horribles vampires qui ne cessent d'attaquer nos foyers. Nous avons installé un poste de garde pour qu'ils restent à l'écart, mais ça n'a servi à rien! Ils sont simplement passés au-dessus. Si vous les tuez, rapportez-nous la Capuche du Vampire comme preuve de votre haut fait. Vous pourrez alors nous escorter jusqu'à nos maisons où vous recevrez une récompense digne de vous!"
+
+msgctxt "object.20.9.0.seer.progress"
+msgid "fnv:4924d7a987f22497"
+msgstr "Je suis navré, mais nous ne pouvons rentrer chez nous tant que les vampires ne sont pas exterminés."
+
+msgctxt "object.20.9.0.seer.completion"
+msgid "fnv:7a3979a8425db0de"
+msgstr "OUI! Vous avez réussi! Vous êtes un héros. Donnez-nous la Capuche et nous viendrons avec vous pour que vous nous rameniez chez nous. D'accord?"
+
+msgctxt "object.97.95.0.seer.proposal"
+msgid "fnv:8776ea21ad77bd87"
+msgstr "<Greu> Moi Grog. Vous cherche Globe d'Inhibition pour moi. Moi vous donne vieille Armure Dragon. Stupides Elémentaires de Magie avoir Globe. Ils lancent beaucoup sorts. Moi gagne pas bataille contre trouillards magiciens. <Greu> Vous amène moi Globe ou moi mange votre tête! Vous va au Nord, à côté océan, trouve Elémentaires."
+
+msgctxt "object.97.95.0.seer.progress"
+msgid "fnv:49b8814e9fbc3b6c"
+msgstr "Pas Globe? Moi mange tête! Vous retourne Nord, près autre Ecole de Guerre. Idiot!"
+
+msgctxt "object.97.95.0.seer.completion"
+msgid "fnv:894154e5e165341d"
+msgstr "Bien! <Greu> Donne moi Globe et moi donne Armure Dragon. Toi veux échanger, non? <Greu>"
+
+msgctxt "object.64.43.0.event.message"
+msgid "fnv:4c509833d338f8ca"
+msgstr "Derrière le marché aux esclaves, vous buttez sur un très vieux livre à demi enterré. Puisque personne ne semble en avoir besoin, vous le mettez dans votre besace."
+
+msgctxt "object.14.84.0.seer.proposal"
+msgid "fnv:619607531a7ff2d6"
+msgstr "Aidez-nous, s'il vous plaît! Nous vivions paisiblement un peu plus au sud, jusqu'à l'arrivée des Elémentaires de Glace. Si vous les chassez, nous vous payerons. Nous avons 10000 pièces d'Or d'économies. Elles sont à vous si nous pouvons retourner chez nous."
+
+msgctxt "object.14.84.0.seer.progress"
+msgid "fnv:e466d01ae25997c7"
+msgstr "Ne ruinez pas nos espoirs. Les Elémentaires sont des ennemis puissants, mais vous devez y arriver."
+
+msgctxt "object.14.84.0.seer.completion"
+msgid "fnv:4f4103b7b6448ede"
+msgstr "Enfin, vous y êtes parvenu et nous pouvons rentrer chez nous! Acceptez-vous de prendre ces 10000 pièces d'Or?"
+
+msgctxt "object.18.52.0.sign.text"
+msgid "fnv:5ed69472d0523594"
+msgstr "Regardez par là, cet objet magique."
+
+msgctxt "object.35.92.0.seer.proposal"
+msgid "fnv:2d126b813a2ddd89"
+msgstr "Bonjour. Entrez donc vous mettre a l'abri du froid. Je travaille sur quelques nouvelles formules, mais j'ai besoin d'un Dragon de Cristal. Si vous m'en amenez un je vous l'échange contre une potion qui augmentera votre Attaque de dix points. Uniquement si vous m'apportez un Dragon de Cristal."
+
+msgctxt "object.35.92.0.seer.progress"
+msgid "fnv:12635a678dc2c478"
+msgstr "Alors, ce dragon? Je suis certain que vous en rencontrerez un peu plus à l'ouest."
+
+msgctxt "object.35.92.0.seer.completion"
+msgid "fnv:63a94b6d8a1940cf"
+msgstr "Enfin, un Dragon de Cristal. Si vous pouviez l'enchaîner dans le jardin. Nos avions dit, une de mes puissantes potions... c'est cela?"
+
+msgctxt "object.79.27.0.seer.proposal"
+msgid "fnv:b01daa82474c6ebe"
+msgstr "Seuls ceux qui sont rompus à tout peuvent venir embrasser la Pierre de Blattner. Lorsque vos quatre caractéristiques auront un niveau de 10 ou plus, vous pourrez entrer et prier pour le moral de vos troupes."
+
+msgctxt "object.79.27.0.seer.progress"
+msgid "fnv:3df052393e8cadca"
+msgstr "Vous ne le méritez pas."
+
+msgctxt "object.79.27.0.seer.completion"
+msgid "fnv:2b2182ba7128f810"
+msgstr "Maintenant, vous le méritez. Entrez et embrassez la Pierre de Blattner ; le moral de vos troupe sera augmenté de trois rangs."
+
+msgctxt "object.60.62.0.seer.proposal"
+msgid "fnv:0dad82e8802d6a0f"
+msgstr "Nous essayons de construire une nouvelle confrérie sur une de ces petites îles de la côte. Si vous nous apportez 10 Bois, 5 Mercure, 10 Pierre, 5 Soufre, 5 Cristaux, 5 Gemmes et 3000 Or, nous pourrons lancer la construction. Je m'engage alors à vous transmettre un peu de mon savoir."
+
+msgctxt "object.60.62.0.seer.progress"
+msgid "fnv:0aee6987b0f9c135"
+msgstr "Hum, ce n'est pas assez. J'ai besoin de 10 Bois, 5 Mercure, 10 Pierre, 5 Soufre, 5 Cristaux, 5 Gemmes et 3000 Or. Nous n'arriverons à rien avec ce que vous avez."
+
+msgctxt "object.60.62.0.seer.completion"
+msgid "fnv:ad5d0bb56c9b3823"
+msgstr "Enfin! Voilà le marché : Donnez moi les ressources et je vous enseigne quelques petites choses. Cela vous permettra certainement de progresser en niveau. Alors, ça vous va?"
+
+msgctxt "object.18.37.0.guard.proposal"
+msgid "fnv:d102aeef625a9797"
+msgstr "Je suis désolé, mais cette vallée est propriété des Fées. Lorsque 75 d'entre elles seront revenues, nous ouvrirons le portail."
+
+msgctxt "object.18.37.0.guard.progress"
+msgid "fnv:633285ac6e691d74"
+msgstr "Je suis désolé, vous n'avez pas amené toutes les Fées."
+
+msgctxt "object.18.37.0.guard.completion"
+msgid "fnv:c878425606c2b8ea"
+msgstr "Maintenant, vous pourriez passer. Si vous étiez assez aimables pour les laisser s'installer afin que nous puissions partir. Vous êtes décidés?"
+
+msgctxt "object.18.36.0.artifact.message"
+msgid "fnv:40d3ab5f19850705"
+msgstr "\"Merci beaucoup!\" Disent les fées en s'égaillant un peu partout. \"prenez ce joli collier comme récompense. Vous le méritez bien pour nous avoir rendu service\"."
+
+msgctxt "object.97.7.0.seer.proposal"
+msgid "fnv:4d8f4674e811829e"
+msgstr "Nous sommes une horde d'Elémentaires de Magma et nous cherchons un maître à servir. Seul un héros d'un grand renom, du dixième niveau au moins, mérite nos services. Revenez lorsque vous serez digne de notre loyauté."
+
+msgctxt "object.97.7.0.seer.progress"
+msgid "fnv:d70666b0606d8550"
+msgstr "Gwo. Encore vous! Revenez lorsque vous serez niveau dix. Pour l'instant vous n'en valez pas la peine."
+
+msgctxt "object.97.7.0.seer.completion"
+msgid "fnv:bd72a8a7b7248bbb"
+msgstr "Enfin! Quelqu'un qui saura nous guider. Voulez-vous que nous entrions à votre service?"
+
+msgctxt "event.1.message"
+msgid "fnv:e7dd245070e22f46"
+msgstr "Après le grand Bouleversement, de nombreuses factions émergèrent. Aucun des huit Visionnaires ne pouvant diriger ce Monde Nouveau, ils décidèrent de le conquérir ensemble. Vous êtes l'un de ces puissants Visionnaires qui amèneront le monde dans un nouvel âge, l'Ere des Merveilles. Utiliser les vastes ressources dont vous disposez pour réunir des troupes et des héros sous votre commandement : vous pourriez même amener les autres Visionnaires à partager votre point de vue."

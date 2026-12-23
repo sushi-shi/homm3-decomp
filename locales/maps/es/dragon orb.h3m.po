@@ -1,0 +1,118 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dragon orb.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:97028ab42f1ef0ff"
+msgstr "El Orbe del Dragón"
+
+msgctxt "map.description"
+msgid "fnv:4338b1700de75170"
+msgstr "Los Señores de los Dragones de esta región apoyarán al que el que encuentre la Esfera de Permanencia o derrotan al resto de Señores. En ambos casos te convertirías en el gobernante de esta tierra. "
+
+msgctxt "rumour.1"
+msgid "fnv:a076ad92ceb85cb2"
+msgstr "El Grial está en alguna parte del Orbe del Dragón."
+
+msgctxt "object.23.56.0.artifact.message"
+msgid "fnv:03e7b81c1c8d2137"
+msgstr "Unos Dragones dorados surgen del bosque y reclaman la posesión de la Esfera. ¿Quieres luchar contra ellos?"
+
+msgctxt "object.64.22.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "Unos dragones reclaman el cristal ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.63.22.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "Unos dragones reclaman el cristal ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.64.23.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "Unos dragones reclaman el cristal ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.63.23.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "Unos dragones reclaman el cristal ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.67.20.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "Unos dragones reclaman el azufre ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.68.20.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "Unos dragones reclaman el azufre ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.68.21.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "Unos dragones reclaman el azufre ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.67.21.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "Unos dragones reclaman el azufre ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.69.17.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "Unos dragones reclaman el mercurio ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.70.17.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "Unos dragones reclaman el mercurio ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.69.18.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "Unos dragones reclaman el mercurio ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.70.18.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "Unos dragones reclaman el mercurio ¿Quieres luchar para conseguirlo?"
+
+msgctxt "object.69.13.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "Unos dragones reclaman las gemas ¿Quieres luchar para conseguirlas?"
+
+msgctxt "object.70.13.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "Unos dragones reclaman las gemas ¿Quieres luchar para conseguirlas?"
+
+msgctxt "object.69.14.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "Unos dragones reclaman las gemas ¿Quieres luchar para conseguirlas?"
+
+msgctxt "object.70.14.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "Unos dragones reclaman las gemas ¿Quieres luchar para conseguirlas?"
+
+msgctxt "object.8.24.0.artifact.message"
+msgid "fnv:e690f7e4fd9f74c7"
+msgstr "Al salir del monolito, ves la Lengua Ígnea del Dragón Rojo sobre un pedestal. Aunque no es tu meta, este artefacto te ayudará en tu búsqueda."
+
+msgctxt "object.41.62.0.artifact.message"
+msgid "fnv:ef281401ce1b25b5"
+msgstr "Al salir del monolito, ves las Sandalias del Santo sobre un pedestal. Aunque no es tu meta, este artefacto te ayudará en tu búsqueda."
+
+msgctxt "object.47.43.0.box.message"
+msgid "fnv:3b871162aa04306f"
+msgstr "La caja está adornada con unas tallas que representan unas serpientes aladas entrelazadas."
+
+msgctxt "object.51.52.0.box.message"
+msgid "fnv:e86a6a842b451e9e"
+msgstr "La caja parece estar protegida por un pequeño grupo de Dragones verdes."
+
+msgctxt "object.52.51.0.event.message"
+msgid "fnv:d613ffcb981db6bd"
+msgstr "Puedes ver dragones al sudoeste."
+
+msgctxt "object.61.46.1.event.message"
+msgid "fnv:02b43bc8ac153616"
+msgstr "La caverna apesta a dragón."
+
+msgctxt "event.1.message"
+msgid "fnv:cfb25b8238a3deaa"
+msgstr "Los Señores de los Dragones te envían un mensaje indicando que la Esfera de  Permanencia se encuentra al sudoeste."
+
+msgctxt "event.2.message"
+msgid "fnv:6a50b1e6e37c085f"
+msgstr "Los Señores de los Dragones te envían un regalo."

@@ -1,0 +1,808 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fool.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:54b56645ee65ee61"
+msgstr "Une Obstination Hardie"
+
+msgctxt "campaign.description"
+msgid "fnv:8bf0cb579ba2679c"
+msgstr "Accompagnez Sir Christian qui partit pour un voyage de quelques heures et se retrouva à lutter pour sa vie à chaque instant."
+
+msgctxt "scenario.1.region"
+msgid "fnv:893cccc50da7e00d"
+msgstr "Alors qu'il faisait une croisière, le navire de Sir Christian fut dévié de son cap par une tempête. Lorsque le capitaine et son équipage reprirent leurs esprits, ils n'avaient pas la moindre idée de l'endroit où ils étaient. Ils naviguèrent sous un ciel ombrageux, sans parvenir à déterminer leur position. Ils découvrirent alors une petite île et tentèrent d'y débarquer. Lors de leurs tentatives, le navire s'échoua sur un rocher. Les indigènes semblaient amicaux et les accueillirent à bras ouverts. Ils promirent à Sir Christian de l'aider à quitter l'île s'il leur construisait une capitale."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:d4818a7556c0c9f2"
+msgstr "Je ne voulais que quelques jours de vacances. Un ouragan plus tard, me voici là, sur cette île, entouré de ces sauvages nauséabonds. Peut-être mon père avait-il raison lorsque je lui ai parlé de mon désir de devenir un alchimiste parfumeur. J'espère que mon entraînement militaire m'aidera à sortir de cette prison de sable oubliée de tous."
+
+msgctxt "scenario.2.region"
+msgid "fnv:82c54bb8b5162e38"
+msgstr "Sir Christian rentrait chez lui quand un membre d'équipage découvrit que le bateau n'avait pas de gouverne. A la place d'un fier navire, ils avaient embarqué sur un caboteur. Après plusieurs jours de mer, ils s'échouèrent sur une nouvelle île... pleine de pirates."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:227f9a62dd8568f0"
+msgstr "J'ignore si c'est la justice immanente, une plaisanterie de mauvais goût ou de la simple sauvagerie, mais on vient de m'avertir que mes amis indigènes avaient \"oublié\" les nécessaires instruments de navigation. Après bien des nuits et bien des jours d'angoisse en mer, nous avons eu le bonheur de découvrir une autre petite île... remplie de pirates. Apparemment, eux non plus n'apprécient pas l'art des alchimistes parfumeurs. "
+
+msgctxt "scenario.3.region"
+msgid "fnv:25d6abd460bd038b"
+msgstr "Après avoir découvert qu'il était utilisé comme moyen pour atteindre sa reine et son pays, Sir Christian termina sa quête et s'enfuit de l'île, sur un véritable navire qu'il était parvenu à voler, et rallia l'île militaire de la Reine Catherine pour lui apporter son aide. Les quatre îles alentours, initialement utilisées pour protéger celle du centre, sont aujourd'hui infestées de pirates Regnans. La Reine Catherine devrait venir sur l'île d'ici quatre mois."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:29ef79475febd9ab"
+msgstr "Si vous me demandez à qui vont mes loyautés, honnêtement, je vous répondrai : \"à quiconque peut me ramener chez moi.\" Dès lors, quand j'ai entendu parler d'un poste érathien voisin, j'ai su que ma délivrance était proche. J'ai donc laissé ces répugnants pirates au milieu de la nuit et j'ai rejoint le poste érathien au matin. J'ignorais que cette petite avant-garde était la prochaine cible de mes anciens alliés pirates... "
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:97b879f4e35986c3"
+msgstr "Quelle chance ! J'ai réussi à m'embarquer à bord du navire de la reine Catherine, qui fait voile vers Erathia pour les funérailles de son père. Il paraît que les paysages érathiens sont splendides. Au moins n'aurai-je plus à batailler sans cesse. Ce devrait même être un endroit charmant pour des vacances. J'ai hâte d'y être. "
+
+msgctxt "scenario.4.region"
+msgid "fnv:5dea383f97eb54bf"
+msgstr "Les indigènes furent si heureux de la réussite de Sir Christian qu'ils en oublièrent leur promesse. Les jours et les nuits de festivités qui suivirent se transformèrent en semaines et Sir Christian en fut contrarié. Laissant ses hôtes, il se rendit à la taverne et rencontra le chef des tribus qu'il venait de vaincre. Ce dernier conclu que Sir Christian était un homme trop dangereux pour qu'il reste sur l'île. Si Sir Christian acceptait de les débarrasser de ses anciens alliés, ils l'aideraient à rentrer chez lui."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:efedbf3bfbe889e9"
+msgstr "Je le jure... Ces indigènes ne connaissent que deux choses : comment initier une guerre et comment faire la fête. Apparemment, les indigènes que je viens de vaincre souhaitent mon départ autant que moi. Une seule condition à cela : je dois défricher les terres que je leur ai prises. Beurk ! Quelle puanteur ! "
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:4013e57b27c3a5d3"
+msgstr "Perdu en Mer"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:14c0b6de898b4843"
+msgstr "Sir Christian doit faire de la ville située sur la péninsule sud-est une capitale. Il est limité au niveau 8. A la fin de cette quête, il commencera la mission suivante en conservant ses caractéristiques et son livre de sort. S'il est battu lors d'un combat, la quête est terminée."
+
+msgctxt "scenario.1.object.31.58.0.monster.message"
+msgid "fnv:3f49d177fce3556a"
+msgstr "Cherchez-moi et vous allez me trouver ! "
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.39.39.0.sign.text"
+msgid "fnv:702f7cba0c91b991"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.41.34.0.sign.text"
+msgid "fnv:cc4248de4b5b8de2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.50.37.0.sign.text"
+msgid "fnv:326ac8235b9eca08"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.52.51.0.sign.text"
+msgid "fnv:d02585bf43630272"
+msgstr ""
+
+msgctxt "scenario.1.object.10.2.0.sign.text"
+msgid "fnv:53a427bafe648b5a"
+msgstr "Plage Musclée I"
+
+msgctxt "scenario.1.object.7.10.0.sign.text"
+msgid "fnv:847a95be44d85149"
+msgstr "Plage Musclée II"
+
+msgctxt "scenario.1.object.15.16.0.sign.text"
+msgid "fnv:847a8ebe44d84564"
+msgstr "Plage Musclée IV"
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.10.50.0.sign.text"
+msgid "fnv:d2bd1fe7bc98f237"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.24.62.0.sign.text"
+msgid "fnv:85ea8057e4ebb2e8"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.17.44.0.sign.text"
+msgid "fnv:78f17e59fc506324"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.64.51.0.sign.text"
+msgid "fnv:d02598bf436322bb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.65.58.0.sign.text"
+msgid "fnv:12c467ff813ca32c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.57.68.0.sign.text"
+msgid "fnv:20add4289a4b4b98"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.59.23.0.sign.text"
+msgid "fnv:10ccc724c48efda2"
+msgstr ""
+
+msgctxt "scenario.1.object.13.12.0.artifact.message"
+msgid "fnv:bc739366a120beb7"
+msgstr "Bien qu'il n'y ait personne pour vous voir, vous avez fait la preuve de votre courage. Vous méritez le Chariot des Bâtisseurs. Voulez-vous le prendre maintenant ?"
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.13.58.0.sign.text"
+msgid "fnv:78f18559fc506f09"
+msgstr ""
+
+msgctxt "scenario.1.object.30.57.0.monster.message"
+msgid "fnv:0ea2f4b3c6012396"
+msgstr "\"Z'êtes pas d'ici vous !\""
+
+msgctxt "scenario.1.object.36.46.0.guard.proposal"
+msgid "fnv:62a43df637b84295"
+msgstr "Vous arrivez devant le garde. Il vous regarde d'un air douteux, mais accepte de vous laisser passer lorsque vous serez niveau 7."
+
+msgctxt "scenario.1.object.36.46.0.guard.progress"
+msgid "fnv:fdb1e2a572c305af"
+msgstr "\"Niveau 7 tu n'es pas. Quand niveau 7 tu seras, passer tu pourras.\""
+
+msgctxt "scenario.1.object.36.46.0.guard.completion"
+msgid "fnv:3deb90b600af78d7"
+msgstr "Le petit garde vert voit dans vos yeux que vous êtes bien niveau 7. Voulez-vous passer ?"
+
+msgctxt "scenario.1.object.13.47.0.sign.text"
+msgid "fnv:ed6ff90aae43f06b"
+msgstr "Attention à la Zone 51."
+
+msgctxt "scenario.1.object.23.59.0.event.message"
+msgid "fnv:5228c950e44ab6cf"
+msgstr "Ayant mauvaise conscience de vous être ainsi comporté avec le pauvre marchand, vous décidez de retourner le voir et de vous excuser. En arrivant, vous ne trouvez à la place du marchand qu'un horrible et énorme monstre."
+
+msgctxt "scenario.1.object.24.59.0.event.message"
+msgid "fnv:59d0cae3e340f8e8"
+msgstr "Vous rencontrez un marchand qui donne l'impression de ne pas avoir vu de client depuis des années. L'air désespéré, il vous fait son numéro en jouant sur la corde sensible : \"Avec cette carte, vous trouverez tous les trésors ! Une carte dont certains disent qu'elle mène au Marché du Temps\". Vous jetez un coup d'oeil au morceau de parchemin qu'il vous tend avant de vous esclaffer. Vous lui jetez quelques pièces en lui disant : \"Ca ! Le Marché du Temps ? L'endroit qu'elle décrit a été découvert bien avant la restauration d'Erathia. Quiconque vous dirait autre chose a quelque chose à vous vendre\". Sur ce, vous repartez d'un pas assuré."
+
+msgctxt "scenario.1.object.39.30.0.event.message"
+msgid "fnv:645a5ce209e23e96"
+msgstr "Un pauvre ivrogne s'extirpe à grand peine de la taverne et commence à vous interpeller. Essayant de ne pas rire, vous écoutez ce qu'il vous dit et tentez de lui donner un sens. \"Vous zavez qu'à ennntrer dans la taverne...nnn. Béniz zoient lez ménestrelz ! Y zont fortiches, ces Mano Verda.\""
+
+msgctxt "scenario.1.object.16.56.0.event.message"
+msgid "fnv:a9f5838fb6367bc6"
+msgstr "Encore un carrefour ! Vous commencez à en avoir assez de tous ces carrefours. A compter de maintenant, ce sont vos conseillers qui vous diront quel chemin suivre. Après tout, c'est leur travail."
+
+msgctxt "scenario.1.object.48.27.0.event.message"
+msgid "fnv:35eaecd10cf039a4"
+msgstr "Alors que vous avancez, vous rencontrez une paysanne apparemment épuisée, qui portent des sacs visiblement très lourds. Vous proposez galamment à la femme de l'aider. \"Vous voulez m'aider seulement parce que je suis une femme !\", vous répond-elle. \"Certainement pas, madame. Seulement à cause de votre âge\"."
+
+msgctxt "scenario.1.object.54.56.0.event.message"
+msgid "fnv:497bb976e1fec367"
+msgstr "Encore un carrefour ! Vous vous étonnez du nombre impressionnant de carrefours. Votre sac est de plus en plus lourd, mais cela ne vous dit pas quel chemin choisir."
+
+msgctxt "scenario.1.object.59.48.0.event.message"
+msgid "fnv:25dc01e3d3aa8878"
+msgstr "Deux ! Deux carrefours sur la route ! Vous vous demandez pourquoi tous ces carrefours vous rappellent une histoire de vampire. Vous reprenez la route. "
+
+msgctxt "scenario.1.object.57.55.0.box.message"
+msgid "fnv:b4ac420ab02f9784"
+msgstr "Vous avancez sur la pointe des pieds jusqu'à la boîte qui se trouve entre deux arbres. Vous vous méfiez un peu, car la dernière fois que vous avez ouvert une boîte sans en connaître le contenu, vous vous êtes réveillé sur la table d'un tatoueur avec une aiguille dans les fesses. Vous ouvrez la boîte avec précaution."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.48.61.0.sign.text"
+msgid "fnv:12c47eff813cca41"
+msgstr ""
+
+msgctxt "scenario.1.object.53.37.0.event.message"
+msgid "fnv:c5c47a71819da470"
+msgstr "Un garde vous interpelle au croisement. Le garde, un troll aux cheveux longs, vous réclame 147 pièces d'or pour vous laisser passer. Vous ne l'entendez pas de cette oreille et posez la main sur le pommeau de votre arme quand soudainement, venant des arbres..."
+
+msgctxt "scenario.1.object.32.55.0.event.message"
+msgid "fnv:3f01c954a0da4941"
+msgstr "Vous faites face à un tas de petits gobelins malodorants. Ils se rassemblent devant vous et commencent à chanter à l'unisson : \"Suivez la route, suivez la route, suivez la rooooouuuuute. Suivez, suivez, suivez, suivez la route. Suivez la route, suivez la route, suivez, suivez, suivez la route.\" Vous êtes convaincu que tout cela n'est qu'une illusion et que vous avez probablement avalé trop d'eau de mer lors du naufrage."
+
+msgctxt "scenario.1.object.44.36.0.event.message"
+msgid "fnv:6c120348552c0261"
+msgstr "Vous arrivez à un croisement et demandez à la plus proche créature comment rejoindre une taverne. Vous regardez plus attentivement la créature. Elle vous semble familière, mais vous n'y pensez rapidement plus. La créature vous regarde alors droit dans les yeux et répond : \"Vous ne manquez pas de culot. Revenir ici après tout ce que vous avez fait\". Vous vous tournez vers la créature, balbutiant un timide \"Moi ?\". La créature approche de vous de façon menaçante. Soudain, elle vous prend dans ses bras et hurle : \"Comment vas-tu mon vieil ami ? Cela fait une éternité que nous ne nous sommes vus. Tu ne te souviens pas de moi ?\" Vous réalisez alors que vous n'avez pas la moindre idée de qui il s'agit, mais vous jouez le jeu. La créature, apparemment un homme, vous indique la direction à suivre pour rejoindre la taverne et vous donne quelques pièces. \"Les blondes sont les plus amères, mais elles sont bonnes. Peut-être puis-je vous accompagner ?\""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.65.31.0.sign.text"
+msgid "fnv:36c587e921ff269f"
+msgstr ""
+
+msgctxt "scenario.1.object.61.31.0.event.message"
+msgid "fnv:d309fa72e812d61c"
+msgstr "Maudit soit le concepteur de ces routes. Vous commencez à avoir les yeux qui tournent à force de tomber sur des croisements. Quelle route choisir ? Posant la question à vos troupes, elles vous répondent : \"lancez une plume au vent, et suivons-la !\""
+
+msgctxt "scenario.1.object.48.19.0.event.message"
+msgid "fnv:67aec4d0c3352386"
+msgstr "Alors que vous vous tenez au carrefour, vous apercevez une famille de paysans aux vêtements élimés et leur pitoyable chariot tiré par un cheval borgne. Vous vous penchez pour leur proposer votre assistance, mais le chef de famille, un chauve trapu, est trop occupé à essayer de tenir ses quatre enfants pour prendre garde à vous. Sa femme, en revanche, vous lance un clin d'oeil aguicheur. Vous devenez tout rouge et disparaissez aussi rapidement que votre dignité le permet."
+
+msgctxt "scenario.1.object.45.23.0.event.message"
+msgid "fnv:b4ca633737bf48f4"
+msgstr "Alors que vous êtes au beau milieu des bois, vous trébuchez sur un coffre masqué par la verdure. Plusieurs heures d'efforts plus tard, vous devez faire appel à votre soldat le plus lourd pour qu'il s'assoit dessus et parvienne, enfin, à l'ouvrir."
+
+msgctxt "scenario.1.object.33.56.0.event.message"
+msgid "fnv:21d18eb463cdcd28"
+msgstr "Des hobgobelins vous encerclent. Soudain, un chant s'échappe de leurs gorges : \"Nous sommes de la guilde des Marteaux de Guerre, des Marteaux de Guerre, des Marteaux de Guerre... Et au nom de la guilde des Marteaux de Guerre, nous vous souhaitons la bienvenue en territoire Truncheon.\""
+
+msgctxt "scenario.1.object.23.20.0.event.message"
+msgid "fnv:0a5d4e5dd98a3811"
+msgstr "Vous commencez à vous plaindre à vos soldats : \"Comment pouvons-nous suivre cette route alors qu'elle compte tant de carrefours et de croisements ?\" Vous lancez une pièce en l'air, et choisissez une direction au hasard."
+
+msgctxt "scenario.1.object.23.17.0.event.message"
+msgid "fnv:ba3c3d36417766cd"
+msgstr "Vous voici devant encore un croisement. Vous grincez des dents. Alors que vous allez exploser de rage, un de vos conseillers vient vous signaler que la route est encore longue, et qu'il faut avancer."
+
+msgctxt "scenario.1.object.23.14.0.event.message"
+msgid "fnv:2b7fe24df13be8cd"
+msgstr "Cela fait longtemps que vous suivez cette route droite et étroite. Mais vous voilà à un croisement et vous ne savez quelle direction prendre."
+
+msgctxt "scenario.1.object.21.11.0.event.message"
+msgid "fnv:2937baa12f4dc900"
+msgstr "Vous laissez échapper un soupir avant de vous mordre les lèvres, désespéré devant ce nouveau croisement. Que faire, vous emparer de la scierie ou bien continuer le long de l'autre route ? Vous espérez qu'il y a une taverne non loin. Une bonne bière, il n'y a que ça de vrai."
+
+msgctxt "scenario.1.object.18.6.0.sign.text"
+msgid "fnv:f49d724efb91a300"
+msgstr "Plage Musclée III"
+
+msgctxt "scenario.1.object.49.34.0.event.message"
+msgid "fnv:c6922a0ab9e40d5e"
+msgstr "Un imposant rocher bloque la route. Vous envoyez quelques hommes en reconnaissance voir ce qu'il y a derrière. \"Sire ! Vous n'allez pas le croire ! Encore un croisement !\" Vous regardez le rocher et remarquez qu'il y a quelques inscriptions gravées. Espérant déchiffrer quelque profonde connaissance, vous étudiez les symboles, mais comprenez rapidement qu'il ne s'agit que de simples graffitis."
+
+msgctxt "scenario.1.object.55.66.0.event.message"
+msgid "fnv:90668a143b07393b"
+msgstr "Vous commencez à pleurer. Vos soldats commencent à se moquer de vous. Vous voilà bien parti pour construire une capitale..."
+
+msgctxt "scenario.1.object.27.33.0.event.message"
+msgid "fnv:b4a59f506eddad5d"
+msgstr "Vous arrivez à un croisement dont les deux routes mènent à travers un bois. Les deux routes semblent sensiblement aussi peu fréquentées. Celle de gauche est peut être un peu plus verte, mais ce n'est peut-être qu'une vue de l'esprit."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.20.38.0.sign.text"
+msgid "fnv:85ea6f57e4eb9605"
+msgstr ""
+
+msgctxt "scenario.1.object.30.55.0.event.message"
+msgid "fnv:a96129b7e84e2212"
+msgstr "Horreur ! Encore un croisement ! Que faire ? Après de nombreuses heures de débat, vous décidez de la route à prendre."
+
+msgctxt "scenario.1.object.36.54.0.monster.message"
+msgid "fnv:b474bb2dd3cbc47b"
+msgstr "Vous avez une fille ? "
+
+msgctxt "scenario.1.object.34.55.0.monster.message"
+msgid "fnv:3f4145607ecdc3f9"
+msgstr "Allez à la forteresse."
+
+msgctxt "scenario.1.object.24.30.0.event.message"
+msgid "fnv:1bf28060bee0ced0"
+msgstr "Vous avez pris la route la moins fréquentée, et cela a fait toute la différence."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:0e3bc4462695532d"
+msgstr "Alors qu'il participait à une croisière, le puissant Sir Christian et son navire furent dévié de leur cap par une soudaine tempête. Lorsque le capitaine et son équipage reprirent leurs esprits, ils n'avaient pas la moindre idée de l'endroit où ils pouvaient se trouver. Durant près d'une semaine, ils naviguèrent sous un ciel ombrageux, sans parvenir à déterminer leur position. Ils découvrirent alors une petite île et tentèrent d'y débarquer. Lors de leurs tentatives, le navire s'échoua sur un rocher. Fort heureusement, aucun blessé ne fût à déplorer et ils parvinrent à rejoindre la terre ferme. Les indigènes, bien que curieux, semblaient amicaux et les accueillirent à bras ouverts. Ils promirent à Sir Christian de l'aider à quitter l'île s'il leur construisait une vraie capitale."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:cd635c673a002515"
+msgstr "Le chef des indigènes vous accueille. Ce personnage jovial semble très excité et déclare : \"Nos prières ont été entendues ! Vous êtes celui qui va nous aider. Nous avons entre nos mains une ville en ruines plus à l'est. Nous la protégeons de notre mieux contre les velléités des maraudeurs du nord. S'ils s'en emparaient, ils perdraient tout sens de la raison et cela nous conduirait à la guerre. Ce serait un drame, fort amusant certes, mais tout de même\". Vous le regardez étrangement et il poursuit : \"Si vous pouviez nous construire une capitale, nous serions ravis de vous aider à réparer votre navire. Pour rejoindre la ville, vous DEVEZ suivre la route\". Le remerciant de sa générosité, vous acceptez le marché. "
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:e16a6ed7f2a8a1af"
+msgstr "Des nouvelles terribles arrivent jusqu'à vous. Un messager des indigènes vous rejoint et vous annonce : \"Sire, notre ville a été pillée hier soir. Les voleurs ont dérobé toutes nos provisions de bois, mais n'ont pas pris le trésor\". Un des habitants aurait trouvé des indices qui mèneraient aux voleurs, dont une note :"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:75c0f284b3c82594"
+msgstr "Plus de bois pour faire des cure-dents ! Ne faites confiance à personne. Nous reviendrons quand vous vous y attendrez le moins. Sincèrement vôtre, Prince Woody Sparkly Face"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:af369c50e46ab598"
+msgstr "Attention aux Pirates"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:76237646ae2f9891"
+msgstr "Un défi de grande envergure attend Sir Christian. Il doit capturer toutes les villes et châteaux ennemis ainsi que vaincre tous les héros ennemis. Il est limité au niveau 24. Il conservera ses caractéristiques et son livre de sort pour le prochain scénario. S'il échoue, sa quête est terminée."
+
+msgctxt "scenario.2.object.24.69.0.event.message"
+msgid "fnv:e56f4fb739b598b9"
+msgstr ""
+"Un groupe d'affreux zombies saouls s'approchent de vous : \"Devriez vous méfier, nous sommes des hommes recherchés.\" \"Des hommes ?\" répondez-vous, \"Bien, je ferai attention.\" \"Non, vous allez mourir !\" \n"
+"Soudain, ils se jettent sur vous.\n"
+
+msgctxt "scenario.2.object.28.16.0.monster.message"
+msgid "fnv:e224566c920a8431"
+msgstr "Allez à la Forteresse. "
+
+msgctxt "scenario.2.object.33.28.0.event.message"
+msgid "fnv:33977dbdddf5407f"
+msgstr "Alors que vous soulagez votre vessie, vous rencontrez un lutin. Vous espérez vous emparer de son pot d'or, mais il vous remet à la place un bol de céréales."
+
+msgctxt "scenario.2.object.26.87.0.event.message"
+msgid "fnv:01297baab7bb6c3e"
+msgstr "Il fait si chaud que vous pourriez faire frire des oeufs sur la selle de votre cheval. Vous décidez de vous arrêter le long du ruisseau pour vous y rafraîchir."
+
+msgctxt "scenario.2.object.29.15.0.monster.message"
+msgid "fnv:ac71e9e2db6c87ab"
+msgstr "\"Vous n'êtes qu'une fille !\""
+
+msgctxt "scenario.2.object.60.67.0.bottle.text"
+msgid "fnv:a3a9ea08875bfb76"
+msgstr "Ceci est un SOS"
+
+msgctxt "scenario.2.object.8.65.0.bottle.text"
+msgid "fnv:62de8ab8a1e165c4"
+msgstr "A l'aide, Rhonda"
+
+msgctxt "scenario.2.object.82.4.0.bottle.text"
+msgid "fnv:c2770e3538874f42"
+msgstr "Au secours ! J'ai besoin d'aide !"
+
+msgctxt "scenario.2.object.90.48.0.bottle.text"
+msgid "fnv:af8146c5f1d916a1"
+msgstr ""
+"J'aimerais avoir l'aide de mes amis !\n"
+
+msgctxt "scenario.2.object.5.96.0.bottle.text"
+msgid "fnv:893902c8c752d962"
+msgstr "Une bouteille de bière."
+
+msgctxt "scenario.2.object.24.10.0.bottle.text"
+msgid "fnv:f017307ae38db4d0"
+msgstr "Déchiffrez ce message : Un Jouet à Virus Vert. Que les cieux vous soient cléments."
+
+msgctxt "scenario.2.object.27.18.0.monster.message"
+msgid "fnv:9da9371c9de4174a"
+msgstr "\"Allez à la Forteresse et constituez une véritable armée !\" "
+
+msgctxt "scenario.2.object.13.12.0.event.message"
+msgid "fnv:1ec5b49d057271e0"
+msgstr "Comme les gobelins vous en avaient averti, il y a un garde à l'entrée de la ville qui demande à voir vos papiers. Il exhibe les siens comme une véritable décoration. Vous lui souriez et lui tendez vos papiers. Vous vous promenez dans la ville et remarquez qu'il n'y a aucune taverne. Une ville de pirates sans taverne ! Etrange. Etrange..."
+
+msgctxt "scenario.2.object.88.83.0.event.message"
+msgid "fnv:368670ecb45c972c"
+msgstr "Un mort-vivant imprégné d'alcool s'approche et vous invite à la convention bisannuelle des décédés. \"Venez ! Venez ! Vous serez mon invité !\" Et le mort-vivant de s'agiter et de vous serrer la main avec excitation, avant que ses bras n'en tombent. Il commence alors à rire bruyamment. Votre estomac est sur le point de se retourner quand vous remarquez que les bras sont vraiment très froids et très lourds. Vous les soulevez pour les regarder de plus près."
+
+msgctxt "scenario.2.town.15.11.0.event.1.message"
+msgid "fnv:37873bc5d8d343f6"
+msgstr "Les pirates sont tombés du chariot et ont construit une taverne en votre honneur. Vous aviez bien l'impression que les pirates d'Alanon ne devaient pas être des pirates très heureux."
+
+msgctxt "scenario.2.object.40.35.0.monster.message"
+msgid "fnv:75212618362e38a7"
+msgstr "Un groupe de mages bloque le chemin. Dans ce genre de situation, vous auriez tendance à vous battre, mais vous avez aussi appris à respecter ceux qui sont plus forts que vous. L'un des mages vous défie à une partie d'échecs. Si vous gagnez, vous pourrez passer. Dans ce type de combat, vous seriez complètement désarmé. Vous décidez donc de tirer votre épée."
+
+msgctxt "scenario.2.object.35.83.0.event.message"
+msgid "fnv:a68bdbcf00d7f059"
+msgstr "Venant de nulle part, une lumière brillante et aveuglante vous entoure, vous et votre armée. Vous sombrez tous dans l'inconscience. Provenant de la lumière, des hordes de Kreegans approchent et vous dérobent de vos richesses avant de disparaître."
+
+msgctxt "scenario.2.object.35.84.0.sign.text"
+msgid "fnv:999eab81a2c71fde"
+msgstr "Zone 51"
+
+msgctxt "scenario.2.object.19.14.0.event.message"
+msgid "fnv:e9551f433806d1ea"
+msgstr "Vous rencontrez le capitaine. Il s'agit d'un vieil ogre, gras et puant. De sa voix d'outre-tombe, il se présente et vous donne une quête. \"Salut, moussaillon ! On m'appelle Grand Hogfling. Nous n'avons pas beaucoup de temps. Votre quête est... Non, pas pour vous ça. Votre quête est de vous emparer des trois îles voisines, tenues par nos ennemis. Si vous y parvenez, mon assistant, Hogfling, vous attendra sur votre navire pour vous aider à rentrer chez vous\". Vous le remerciez et partez en vous demandant ce que vous veniez faire dans cette galère."
+
+msgctxt "scenario.2.object.23.16.0.event.message"
+msgid "fnv:cc56661a58a92012"
+msgstr "Vous approchez des orques qui gardent la ville. Soudain, vous êtes encerclé par des gobelins qui vous bombardent de paperasses. \"Une mutuelle de pirates ?\" demandez-vous naïvement. \"Bien sûr, et prenez vos papiers. Vous en aurez besoin et vous aurez en plus droit à une réduction à la taverne !\" Maintenant que vous avez vendu votre âme aux pirates, on vous conseille d'aller à la Forteresse apprendre quelle est votre quête."
+
+msgctxt "scenario.2.object.20.21.1.monster.message"
+msgid "fnv:d5a2a9001682da68"
+msgstr "\"Approchez encore, et votre chariot va partir en flammes !\""
+
+msgctxt "scenario.2.object.94.73.1.event.message"
+msgid "fnv:c4af931fc58b9743"
+msgstr "Alors que vous approchez de la taverne, des cyclopes vous arrêtent. Ils vous observent, vous et vos hommes. \"Elles sont à vous ces troupes ?\", demande l'un des cyclopes ? Vous répondez : \"Ce ne sont pas les troupes que vous recherchez.\" Le cyclope dit alors : \"Ce ne sont pas les troupes que nous recherchons. Allez, circulez.\""
+
+msgctxt "scenario.2.object.39.84.1.sign.text"
+msgid "fnv:50a4b92ea84afb4f"
+msgstr "Voici l'or. Encore plus jaune et brillant. Merci aux nouveaux troglodytes. Les nouveaux troglodytes, pour un or encore plus jaune."
+
+msgctxt "scenario.2.object.40.13.1.guard.proposal"
+msgid "fnv:2093fef87196e48f"
+msgstr "Un puissant magicien habite dans cette tour. Il refuse de vous laisser passer avant que vous ne lui rapportiez le Globe d'Inhibition. Vous trouverez un téléporteur non loin de cet objet, qui vous ramènera jusqu'ici."
+
+msgctxt "scenario.2.object.40.13.1.guard.progress"
+msgid "fnv:05c90cf3660c86a4"
+msgstr "Le magicien est catégorique. Personne ne passe tant qu'il n'a pas le Globe d'Inhibition. N'oubliez pas de prendre le téléporteur."
+
+msgctxt "scenario.2.object.37.13.1.sign.text"
+msgid "fnv:4d180fc754e0fff3"
+msgstr "Cet objet que vous cherchez est au sud-est. Vos problèmes seront terminés lorsque vous aurez passé le gardien de la quête."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:fc515e773460b23d"
+msgstr "Alors que Sir Christian semblait parti pour enfin rentrer chez lui, l'un des membres de l'équipage s'aperçut que le navire ne disposait d'aucun équipement de navigation. Au lieu de leur donner un véritable navire, ses alliés ne lui avaient fourni qu'une embarcation susceptible de faire de courtes traversées. L'équipage commença à se demander quel pari Sir Christian pouvait bien avoir perdu. Ils essayèrent tant bien que mal de se fier aux étoiles par nuit claire, mais il leur était toujours impossible de savoir avec précision où ils se trouvaient. Après des jours de navigation en aveugle, alors que l'équipage commençait à perdre espoir, la vigie aperçut une petite île sur laquelle flottait un drapeau violet. La barcasse dont ils disposaient parvint à la rejoindre, mais l'océan lui en avait fait trop subir pour qu'elle puisse un jour reprendre la mer. Une fois sur la terre ferme, Sir Christian rencontra le chef des indigènes et apprit qu'il s'agissait des fameux pirates de Regna, qui avaient pour réputation de piller tout navire d'Erathia ou d'Enroth qu'ils croisaient. Sir Christian expliqua la raison de son arrêt sur leur île. Le chef des indigènes promit de l'aider à une seule condition : Sir Christian devait jurer fidélité et loyauté à la cause des Pirates et ne jamais trahir leurs secrets. S'il refusait son offre, Sir Christian n'avait qu'une alternative : couler en mer. Il prit donc la décision qui s'imposait et accepta l'offre qui lui était faite. Les pirates acceptèrent donc d'aider Sir Christian une fois qu'il aurait accompli une petite quête. Sir Christian accepta en rechignant, et commença à faire partir des bouteilles à la mer en espérant que l'une d'entre elles parviendrait jusqu'en Erathia."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:4eb4a456208cc6fc"
+msgstr "Attention aux marais de flammes des souterrains. L'ennemi s'est emparé d'un puissant fort dans leurs environs. Vous devez donc reprendre ce fort ainsi que tous les autres. Bonne chance, et faites vite."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:4081d15d7fbe6801"
+msgstr "Félicitations encore pour avoir rejoint l'Union des Pirates de Regna. Nous sommes ravis de vous compter parmi nous. Rappelez-vous cependant que vous devez être à jour de vos cotisations pour rester l'un des nôtres. Votre généreuse donation permettra la construction d'un orphelinat réservé aux enfants de pirates morts en mission. Merci encore."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:3bcc3904093809b0"
+msgstr "Votre conseiller vous suggère d'envoyer quelques espions sur les îles voisines pour y récolter des informations. Vous engagez donc des espions auprès d'une société spécialisée, vous rappelant vos déboires antérieurs. "
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:eb59acd9a8baa1e3"
+msgstr "La moitié seulement de vos espions sont rentrés. Ils ont été battus à mort et sont parvenus à grand peine à s'échapper. Les autres ont trépassé sous la question. Ils vous informent que l'ennemi est bien plus puissant qu'escompté, et que son artillerie seule pourrait suffire à vous anéantir. Vous les récompensez comme il se doit, tout en leur conseillant d'aller prendre un bain tellement ils empestent."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:81e76d168ce6b106"
+msgstr "Alors que vous vous promenez, vous rencontrez un messager. Il est assis, essoufflé, sur un rocher. Vous descendez de cheval et vous commencez à lui parler. Il se présente alors comme un agent d'Erathia. De surprise, vous manquez de tomber à terre. \"D'Erathia ?\". \"Absolument\", répond le jeune homme. \"J'ai un message de la plus haute importance à délivrer à Sir Christian. Peut-être pouvez-vous m'indiquer où le trouver ?\". Vous lui répondez : \"Peut-être. Dites-moi d'abord quel est ce message...\". Le jeune homme vous regarde intrigué, puis se décide : \"Très bien, mais c'est assez long... Voilà. Erathia a appris que Sir Christian et son équipage avaient disparu en mer. Afin d'éviter la mort, Sir Christian a dû rejoindre les rangs des Pirates de Regna dans l'espoir de pouvoir un jour rentrer chez lui\". Vous lui demandez comment Erathia a obtenu ces informations. Il vous répond qu'un bateau de pêche aurait trouvé des bouteilles à la mer contenant ces dernières. En revanche, il vous informe également que la Reine Catherine pense que les pirates vous utilisent pour prendre le contrôle des autres villes pirates afin d'être suffisamment puissants pour attaquer la base militaire de Catherine non loin d'Enroth. Vous recommandez au messager de rentrer rapidement en Erathia et de prévenir la Reine que Sir Christian est désormais au courant. Vous réfléchissez quelques instants à la situation et décidez de continuer à mener votre quête, afin de ne pas éveiller les soupçons. Dès que possible, vous déserterez pour rejoindre la base d'Erathia et la protéger. Ensuite, si la fortune le veut, vous pourrez rentrer chez vous. \"Si je survis...\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:4df52d320ade484c"
+msgstr "Vite ! Attendez..."
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:bd1216b372ba7255"
+msgstr "Sir Christian n'a qu'une chose à faire pour gagner ce scénario : survivre quatre mois. Il est complètement encerclé et doit empêcher les Pirates de Regna de s'emparer de la base de la Reine Catherine. Si Sir Christian est vaincu, sa campagne est perdue."
+
+msgctxt "scenario.3.object.73.62.0.box.message"
+msgid "fnv:bc01c9b7aee2c3d8"
+msgstr "Vous avez fait le mauvais choix."
+
+msgctxt "scenario.3.object.74.62.0.box.message"
+msgid "fnv:f3d51c0e8fecb666"
+msgstr "Je prie que vous ayez aiguisé votre épée."
+
+msgctxt "scenario.3.object.75.62.0.box.message"
+msgid "fnv:02f9bdd398a6dcd3"
+msgstr "Vous avez fait le bon choix. Vous êtes béni."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.13.21.0.sign.text"
+msgid "fnv:27adc1e68bb7a4d0"
+msgstr ""
+
+msgctxt "scenario.3.object.29.14.0.event.message"
+msgid "fnv:662029987b0768eb"
+msgstr "Vous ne tuerez point à la recherche d'un trésor."
+
+msgctxt "scenario.3.object.102.34.0.sign.text"
+msgid "fnv:54a0da657013d59a"
+msgstr "Vive les jeux."
+
+msgctxt "scenario.3.object.85.9.0.sign.text"
+msgid "fnv:8558353a7d8c5525"
+msgstr ""
+"Nous avons ce que vous cherchez\n"
+"Nous savons tout."
+
+msgctxt "scenario.3.object.45.35.0.monster.message"
+msgid "fnv:aefaf595e8d1e4a7"
+msgstr "C'est un jour merveilleux, parfait pour aller à la plage. Un groupe de cyclopes vous barre la route. \"C'est notre plage\", râle l'un d'entre eux. Vous souriez. \"C'est moi que tu regardes, bigleux ? Arrête de loucher ! Dégage !\" Vous tirez votre épée."
+
+msgctxt "scenario.3.object.91.33.0.sign.text"
+msgid "fnv:e108d70ec093c5aa"
+msgstr "Bienvenue dans la jungle."
+
+msgctxt "scenario.3.object.71.30.0.bottle.text"
+msgid "fnv:0374361c24a24a3d"
+msgstr "J'espère que quelqu'un trouvera mon \"message in a bottle\"."
+
+msgctxt "scenario.3.object.47.101.0.event.message"
+msgid "fnv:03f80d1582cab572"
+msgstr "Attention aux limbes."
+
+msgctxt "scenario.3.object.41.101.0.event.message"
+msgid "fnv:b3de15ad7776773a"
+msgstr "Attention au Triangle des Bermudes."
+
+msgctxt "scenario.3.object.44.106.0.event.message"
+msgid "fnv:c48b9c7ef0cb4da7"
+msgstr "Attention au Triangle des Diables"
+
+msgctxt "scenario.3.object.16.57.0.bottle.text"
+msgid "fnv:e450ef7ffd836ada"
+msgstr "Aidez-moi à me faire passer pour un autre."
+
+msgctxt "scenario.3.object.67.28.0.event.message"
+msgid "fnv:4fe3f8f6f4afb68f"
+msgstr "Alors que vous approchez du marché, vous remarquez une cabane d'aisance à l'extérieur, bien évidemment fermée à clef. Vous demandez au propriétaire de vous prêter les clefs. Il se penche derrière son comptoir, et sort la clef, attachée à un tronc d'arbre. \"Soyez assez aimable de ne pas l'égarer. C'est la seule que j'aie !\""
+
+msgctxt "scenario.3.object.47.43.0.monster.message"
+msgid "fnv:3a11fca4f14df3ec"
+msgstr "\"Zug zug !\""
+
+msgctxt "scenario.3.object.74.66.0.sign.text"
+msgid "fnv:9775df66254cda0b"
+msgstr "Choisissez l'une des boîtes. Une seule suffira. Deux renferment douleur et peine. La dernière... vous verrez !"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:07336b2467fcd35b"
+msgstr "Si quelqu'un vous avait demandé à ce moment précis vers qui se tournait votre loyauté, vous auriez répondu : \"A quiconque peut me ramener chez moi !\" Lorsque vous avez appris l'existence de ce poste avancé d'Erathia, vous avez compris qu'il s'agissait de votre seule chance de rentrer chez vous. Après avoir rempli votre mission, vous avez fuit le groupe des pirates pour rejoindre la base de la Reine. Vous ne saviez cependant pas que cette dernière était la prochaine cible de vos anciens alliés. Les quatre îles qui entouraient la base la protégeaient, mais désormais, elle doit se défendre seule. Catherine viendra renforcer l'avant-poste d'ici quatre mois, avant de rentrer à Erathia. En attendant sa venue, vous devez empêcher les pirates de s'emparer de l'île."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:c2f106fe32348340"
+msgstr "Les voiles des navires de la Reine Catherine ont été aperçues à l'horizon. Les pirates de Regna sont également au courant de son arrivée et lèvent le camp. C'est la meilleure nouvelle que vous ayez reçue depuis longtemps. Il ne vous reste plus qu'à prendre un bain pour accueillir la Reine comme il se doit."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:a0ad79a3b06b087e"
+msgstr ""
+"Asseyez-vous confortablement pour que je vous conte une histoire,\n"
+"Une histoire complètement surréaliste\n"
+"qui commence dans les Collines d'Agoura,\n"
+"à bord du vaisseau New World.\n"
+"Le Grand Mike était un père bien fatigué,\n"
+"et Ryan nous avait rempli la panse.\n"
+"Cinq autres travaillaient sur le jeu\n"
+"depuis cinq longs mois.\n"
+"\n"
+"Coup de tonnerre !\n"
+"\n"
+"Les fans commençaient à s'impatienter,\n"
+"la ville des Forges fut abandonnée,\n"
+"sans le courage des concepteurs\n"
+"l'extension n'aurait jamais vu le jour.\n"
+"\n"
+"Elle était prévue pour une sortie en août,\n"
+"avec Ryan Den,\n"
+"et Michael aussi,\n"
+"Dave le pingre,\n"
+"et le vieux Walt.\n"
+"Le concepteur, Greg,\n"
+"Marcus et\n"
+"grâce à Jen :\n"
+"c'est Armageddon's Blade!\n"
+"\n"
+"Merci à :\n"
+"Professeur..................................Greg Fulton\n"
+"M. Howell................................David Botan\n"
+"Mme Howell (alias Lovey)........Walter Johnson\n"
+"Ginger.......................................Marcus Pregent\n"
+"Mary Ann..................................Jennifer Bullard\n"
+"Skipper.....................................Michael Wolf\n"
+"Gilligan......................................Ryan Den\n"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:2b1952f302f7dd08"
+msgstr "La semaine s'est plutôt bien déroulée. Avec un peu de chance, les pirates vont vous laisser tranquille. Mais il est vrai que la chance n'a pas vraiment été de votre côté ces derniers temps. Vous vous interrogez mentalement sur ce que peut valoir votre peau de ces jours. Un alchimiste donnerait peut-être jusqu'à trente-huit pièces de bronze, juste de quoi payer un repas. Vous espérez sincèrement que vous avez plus de valeur aux yeux de Catherine..."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:821c5879d811a126"
+msgstr "On dirait que ces stupides téléporteurs font tout pour vous rendre la vie dure. Après plusieurs tentatives avortées pour les détruire, vous vous demandez ce que vous pouvez encore essayer. Les gobelins ont bien essayé d'en ronger un, il ne resta plus d'eux qu'une sorte de bouillie verte. Les ogres, pour leur part, n'ont pas eu plus de chance en essayant d'en abattre un de leurs massues. Rien à faire..."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:17e01adab280ebb3"
+msgstr "Il semblerait que ces pirates soient vraiment décidés à vous rendre la vie dure. Vous remarquez que certaines de leurs troupes vous espionnent. Voyant que vous les regardez, ils semblent pris de panique et forme la lettre L avec leurs doigts juste devant leur front avant de fuir à toutes jambes. Vos troupes l'ont remarqué, et maintenant, elles vous saluent de la même façon. Vous n'y pensez plus guère, estimant que l'important, c'est qu'elles se comportent bien au combat."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:f20fd20210b9e46e"
+msgstr ""
+"Apprendre plus de choses sur les plans ennemis est une chose des plus importantes, et vous tentez d'en convaincre certains de vos gobelins.\n"
+"\"Nous devons savoir ce que prépare l'ennemi et ce dont il dispose.\"\n"
+"\"Nous le savons déjà : des dents pointues et des griffes aiguisées, en plus d'armes effilées.\"\n"
+"\"Certes, mais combien sont-ils ?\"\n"
+"\"Beaucoup trop !\"\n"
+"\"D'accord, mais précisément ?\"\n"
+"\"Disons six.\"\n"
+"\"Six quoi ?\"\n"
+"\"Six fois trop nombreux !\"\n"
+"\"Non ! Je veux une vraie estimation de leurs forces, pas de simples blagues à six sous !\"\n"
+"\"Désolé sire, mais je n'en sais rien.\"\n"
+"\"Alors pourquoi n'essayez-vous pas d'aller voir !\"\n"
+"\"Chef, heu... Il fallait me demander ça il y a quinze minutes. Là, c'est l'heure de la pause. Je vais prendre un thé...\"\n"
+"Tous les gobelins s'en vont prendre leur thé de quatre heures. Vous restez planté là, complètement abasourdi. Vous commencez à pleurer."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:c6b7d889c7be496c"
+msgstr "Vous rencontrez une vieille femme et la saluez d'un \"Bonne journée Grand-mère !\" Elle s'arrête, penchée sur sa canne et se tourne vers vous : \"Fiston ? Où étais-tu passé ? Ca fait une éternité que je n'ai pas eu de tes nouvelles ! Tu pourrais écrire ! Au moins pour me remercier des chaussettes que je t'ai tricotées l'hiver dernier...\", et elle continue à parler, et à parler. Vous n'essayez même pas de l'arrêter pour lui dire que vous n'êtes pas son petit-fils, elle ne vous écouterait pas de toute façon. Une heure plus tard, elle s'arrête et vous demande de la raccompagner chez elle. Vous donnez cinquante pièces d'or à l'un de vos soldats pour qu'il s'en charge."
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:7b3f5afde1542b67"
+msgstr ""
+"Un jeune garçon d'une douzaine d'années arrive mystérieusement dans votre camp une nuit. Il dit qu'il fait des études pour obtenir un poste dans la cour de la reine. Comme il refuse de répondre à vos questions sur le poste qu'il veut atteindre, vous pensez qu'il veut devenir garde du corps.\n"
+"En vous levant le matin suivant, vous mettez les deux pieds sur une couverture pleine de miel. Vous réalisez quelques instants plus tard qu'au moins la moitié des insectes de l'île sont venus assister à votre déconfiture et vous sortez de votre tente en courant, pour tomber au beau milieu d'un tas de foin. Vous extirpant de ce dernier, vous effrayez la cuisinière du camp, effrayée par votre tenue, elle se précipite vers vous en battant des bras comme un oiseau jub-jub. Vous vous réveillez quelques minutes plus tard avec un oeuf de poule sur le front et comprenez enfin ce que souhaite devenir le jeune garçon : bouffon."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:7e4c0fdc60368762"
+msgstr "Leur Part du Marché"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:d0e70f6b242f8dbb"
+msgstr "Pour gagner, Sir Christian doit vaincre tous ses ennemis. Il dispose d'une ville alliée au nord-ouest. Il ne peut dépasser le niveau 16 dans ce scénario, mais conserve ses caractéristiques et son livre de sort pour le prochain."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.39.39.0.sign.text"
+msgid "fnv:702f7cba0c91b991"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.41.34.0.sign.text"
+msgid "fnv:cc4248de4b5b8de2"
+msgstr ""
+
+msgctxt "scenario.4.object.50.37.0.sign.text"
+msgid "fnv:a4a64843ca54e735"
+msgstr "Venice III."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.52.51.0.sign.text"
+msgid "fnv:d02585bf43630272"
+msgstr ""
+
+msgctxt "scenario.4.object.10.2.0.sign.text"
+msgid "fnv:53a427bafe648b5a"
+msgstr "Plage Musclée I"
+
+msgctxt "scenario.4.object.15.16.0.sign.text"
+msgid "fnv:847a8ebe44d84564"
+msgstr "Plage Musclée IV"
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.10.50.0.sign.text"
+msgid "fnv:d2bd1fe7bc98f237"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.17.44.0.sign.text"
+msgid "fnv:78f17e59fc506324"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.21.38.0.sign.text"
+msgid "fnv:85ea6f57e4eb9605"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.64.51.0.sign.text"
+msgid "fnv:d02598bf436322bb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.65.58.0.sign.text"
+msgid "fnv:12c467ff813ca32c"
+msgstr ""
+
+msgctxt "scenario.4.object.57.68.0.sign.text"
+msgid "fnv:1f4cb884687a38e5"
+msgstr "Malibu III était ici."
+
+msgctxt "scenario.4.object.13.58.0.sign.text"
+msgid "fnv:20f99885227bbbcc"
+msgstr "Zuma IV était ici."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.65.31.0.sign.text"
+msgid "fnv:36c587e921ff269f"
+msgstr ""
+
+msgctxt "scenario.4.object.18.6.0.sign.text"
+msgid "fnv:f49d724efb91a300"
+msgstr "Plage Musclée III"
+
+msgctxt "scenario.4.object.63.27.0.sign.text"
+msgid "fnv:dae0ac831f1f7387"
+msgstr "Waikiki II."
+
+msgctxt "scenario.4.object.24.63.0.sign.text"
+msgid "fnv:1da69852dd6a9c95"
+msgstr "Zuma V."
+
+msgctxt "scenario.4.object.29.59.0.sign.text"
+msgid "fnv:ed6ff90aae43f06b"
+msgstr "Attention à la Zone 51."
+
+msgctxt "scenario.4.object.48.60.0.sign.text"
+msgid "fnv:0dbf55f3bd0ef3a4"
+msgstr "Malibu II."
+
+msgctxt "scenario.4.object.7.10.0.sign.text"
+msgid "fnv:0ae5dabbc98cbd8c"
+msgstr "Plage Musclée II."
+
+msgctxt "scenario.4.object.64.16.0.event.message"
+msgid "fnv:4542ed2f3d305eb7"
+msgstr "Vous regardez la mer et rêver de votre pays. Soudain, vous remarquez quelque chose dans les rochers. Vous vous penchez et ramassez un petit cylindre dans un parchemin. Vous retirez le parchemin avec précaution."
+
+msgctxt "scenario.4.object.38.16.0.event.message"
+msgid "fnv:c2832ef45ef36e9e"
+msgstr "Alors que vous traversez un bois, votre cheval trébuche sur un petit coffret. Vous démontez et le ramassez. Vous ouvrez le coffret et, à la surprise de tous, vous en sortez six bières."
+
+msgctxt "scenario.4.object.32.27.0.event.message"
+msgid "fnv:38e5495885c70651"
+msgstr "Vous entendez des bruits dans les buissons. Vos troupes et vous-même marquez le pas et observez attentivement les abords de la route. Tout reste silencieux pendant quelques instants, puis soudain, une pierre traverse les airs et vient vous frapper en plein visage, vous assommant. Une heure passe avant que vous repreniez vos esprits. Vous trouvez un morceau de papier attaché à la pierre. \"Nous vous surveillons, vous ET vos troupes. Nous avons une formidable capitale et nous pouvons y vivre tranquillement... Lorsque vous en aurez assez de vivre, venez nous voir ! P.S. Attention aux chutes de pierre !\""
+
+msgctxt "scenario.4.object.27.49.0.event.message"
+msgid "fnv:15f853885e17c271"
+msgstr "Vous vous arrêtez brutalement. \"Tout va bien, sire ?\", vous demande un des conseillers. Vous lui répondez : \"Vous ne savez pas dans quoi je viens de marcher...\""
+
+msgctxt "scenario.4.object.32.55.0.event.message"
+msgid "fnv:886d4abbfd53f9f4"
+msgstr "Alors que vous approchez de l'entrée de la ville, vous entendez deux jeunes femmes qui radotent. \"Tu as déjà vu Sir Christian ? Il est vraiment adorable ?\" L'autre répond : \"Tu es folle ! Il se lave. Ce n'est pas naturel. Les vrais hommes ne se lavent pas\". Ce à quoi l'autre répond à son tour : \"Tu as raison, de toute façon, il ressemble à une bête fauve. Il n'est pas beau du tout !\" Et les deux girondes de partir en rigolant. Vous ramassez les morceaux brisés de votre ego et suivez votre chemin."
+
+msgctxt "scenario.4.object.43.35.0.monster.message"
+msgid "fnv:5a83ad922dcef3d6"
+msgstr "\"Laissez-moi me présenter. Je suis Dushnar. Je voudrais vous féliciter pour le château que vous avez construit dans ma ville. Mes compatriotes vous ont fait beaucoup de tort. Je souhaite vous rejoindre pour vous assister et nous faire pardonner.\""
+
+msgctxt "scenario.4.object.38.24.0.box.message"
+msgid "fnv:be7e13bfceff5c37"
+msgstr ""
+"VOUS AVEZ PERDU ! RIEN DU TOUT ! AU REVOIR !\n"
+
+msgctxt "scenario.4.object.5.51.0.event.message"
+msgid "fnv:6374131278647a2f"
+msgstr "Un vieil homme décrépi approche de vous. Vous vous arrêtez et le saluez. Il vous regarde droit dans les yeux avant de dire : \"Votre mère ne vous a jamais dit. Elle ne vous a jamais révélé la vérité sur votre père ! Je suis votre père !\" Choqué, vous regardez l'homme et lui demandez : \"Est-ce que j'ai une soeur jumelle ?\" Il vous regarde, vous tend un objet et disparaît."
+
+msgctxt "scenario.4.object.27.31.0.event.message"
+msgid "fnv:3e7b6b9cec2134fe"
+msgstr "Un jeune chevalier vous arrête. \"Vous n'avez pas le droit d'aller plus loin ! Si vous allez par là, vous allez tomber, et par là, vos grappins ne vous en sortiront pas. Vous êtes fou de continuer ! Repartez ! Maintenant !\" Vous riez et continuez votre chemin en lui jetant quelques pièces."
+
+msgctxt "scenario.4.object.48.63.0.event.message"
+msgid "fnv:d8bc121ddd761b78"
+msgstr "\"Comme j'ai peur !\". Vous riez. \"Il est temps qu'ils préparent leurs défenses. Bien entendu, ils ne l'auraient pas fait tant que je tenais les rênes. Mais je crois me souvenir qu'il y a un autre chemin, et ces idiots n'auront certainement pas pensé à le garder.\" Un de vos soldats vous signale tout de même qu'il serait bon de se dépêcher..."
+
+msgctxt "scenario.4.object.48.33.0.event.message"
+msgid "fnv:7e170a84a17ca0b2"
+msgstr "Un marchand s'approche de vous paniqué ! \"Fuyez, messire, fuyez ! Les tribus du sud approchent. Vous devez vous préparer à la guerre et rapidement ! Prenez cela ! Cela vous portera chance !\". Il vous tend un trèfle, quand soudain une flèche vient se ficher dans son front, avec le mot : \"MEFIEZ-VOUS. COMMENCEZ A AVOIR PEUR.\""
+
+msgctxt "scenario.4.object.47.19.0.event.message"
+msgid "fnv:ceaec9ea3fd9df7f"
+msgstr "\"Stop !\" Des hommes-lézard surgissent de derrière les arbres et vous encerclent. L'un d'entre eux s'adresse à vous : \"Bien, bien, bien. Venez jusqu'à moi... Que vous puissiez utiliser vos jambes une dernière fois.\" "
+
+msgctxt "scenario.4.object.30.22.0.monster.message"
+msgid "fnv:cba0680d3cf48c03"
+msgstr "\"Vous avez tué mon frère ! Vous allez mourir.\""
+
+msgctxt "scenario.4.object.29.10.0.event.message"
+msgid "fnv:03a962fb46cfbbaa"
+msgstr "Vous ne parvenez pas à en croire vos yeux. Voilà un soldat sylvanien qui alimente un feu avec des branches ! \"Vous avez froid ?\" lui demandez-vous. \"Non, je n'ai pas froid petite chose, je détruis une malédiction qui frappe tous les sylvaniens ! Avez-vous jamais été marié ? Non, évidemment ! Alors vous ne savez pas ce qu'est une belle-mère !\" Et le soldat sylvanien de continuer son labeur."
+
+msgctxt "scenario.4.object.40.32.0.event.message"
+msgid "fnv:39ca4eaf368fc971"
+msgstr "Vous avez repris confiance après avoir rencontré vos nouveaux alliés. Vous terminez votre dernière bouteille de bière et entamez le voyage pour rejoindre votre nouveau foyer loin de chez vous. De là, vous pourrez détruire vos anciens alliés, soi-disant."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:9dc854e64bf2c95c"
+msgstr "Les indigènes furent si heureux que Sir Christian leur construise une capitale qu'ils en oublièrent leur promesse. Les jours et les nuits de festivités qui suivirent la réussite de Sir Christian se transformèrent en semaines, puis en mois. Lorsque Sir Christian leur rappela qu'ils devaient tenir leurs engagements, ils se mirent à rire et le convièrent à embrasser l'arrière-train d'un mulet. Laissant ses hôtes à leurs festins, Sir Christian se rendit dans une taverne afin de boire pour oublier son chagrin. Assis au bar, contemplant le fond de son verre de bière, il sentit soudain la lame d'un couteau contre sa gorge. \"Retournez-vous, lentement\". En se retournant, il put voir le visage du chef des tribus du nord, vaincues il y a peu. Sir Christian réfléchit aussi vite que son esprit embrumé d'alcool le permettait et commença : \"Pouvons-nous parler ?\" Ils s'attablèrent tous ensemble et entamèrent la discussion. Sir Christian leur expliqua la situation. Bien que suspicieux, les hommes du nord estimèrent qu'il était bien trop dangereux qu'il reste sur cette île. Après d'âpres négociations et beaucoup de bières, ils parvinrent à un accord. Si Sir Christian acceptait de les débarrasser de la tribu du sud, ils l'aideraient à rentrer chez lui. Pour éviter que l'histoire ne se répète, Sir Christian réclama que lui et le chef de la tribu du nord signent un traité de sang."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:ebe488e7cf294b99"
+msgstr ""
+"En vous rendant dans vos nouveaux quartiers, vous commencez à réfléchir aux stratégies à employer. Le voyage vous donne également l'occasion de vous remettre des blessures subies lors des précédents combats (sans parler des migraines qui vont indubitablement suivre la longue nuit d'ivresse que vous vous préparez). Plongeant la main dans votre sac, vous en tirez une bouteille marquée : \n"
+"BIERE ROUSSE \n"
+"Soudain, vous sautez de cheval, courez dans les buissons et videz votre panse. Votre vie toute entière passe devant vos yeux avant que vous juriez sur la tombe de votre grand-père qu'on ne vous y reprendrait plus. \n"
+"\"Multitude est notre surnom.\"\n"
+"\"Rien d'étonnant à ce qu'il soit à vendre.\"\n"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:4890ecefff66b5b7"
+msgstr "Vos valeureux espions sont de retour ! Une puanteur terrifiante remplit vos narines alors que vous approchez d'eux. Leur aspect dépenaillé et leurs cheveux en bataille vous font vous interroger sur leur crédibilité. L'un d'entre eux avance : \"Sire. Nous, vos vaillants espions, sommes de retour. Burp !\". Il regagne ensuite les rangs et rote une seconde fois. \"Vous empestez l'alcool !\" hurlez-vous. \"Sire. Vous avez l'oeil, ou le nez !\" continue l'espion. Un autre espion commence à parler. \"Heu... Nos ennemis fortifient leurs villes et... heu... leurs garnisons aussi rapidement que possible, sire... HIC !\". Vous tempêtez sur les soûlards le temps de passer vos nerfs. Ils n'ont rien à vous apprendre que vous ne savez déjà."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:de94ef8c70637c19"
+msgstr "Encore une journée torride. Vous êtes sur le point de tomber d'épuisement. Vous vous arrêtez pour prendre une pause, quand deux superbes jeunes femmes habillées d'un simple surcot en mailles s'approchent de vous et vous tendent un pack de douze bières. Vous jetez un rapide coup d'oeil au fond des bouteilles pour vous assurer qu'elles sont propres à la consommation. Vous regardez de nouveau les deux jeunes femmes, et l'une d'elles vous fait un clin d'oeil, avant de poser son doigt sur ses lèvres et de le poser sur les vôtres. Elles se retournent et commencent à s'en aller. Vous n'aviez jamais eu une aussi agréable vision. Vos mains deviennent moites et vous ressentez une sensation jusqu'alors inconnu. \"Ce doit être l'amour !\", hurlez-vous. Vous ouvrez une bouteille et prenez une longue gorgée. Soudain, la sensation d'une brise glaciale vient vous rafraîchir. \"C'est l'amour ! Ou alors cette bière est miraculeuse !\". Vous passez les bouteilles parmi vos troupes."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:65b8c2581fd4ea88"
+msgstr "Votre conseiller vous suggère d'envoyer des espions se renseigner derrière les lignes ennemies. Vous donnez votre accord et donnez l'ordre à quatre de vos hommes d'aller chercher des informations chez l'ennemi et de revenir dans cinq jours faire leur rapport."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:819711f0b10fb057"
+msgstr ""
+"Vous remarquez une jeune combattante qui vous tourne le dos. Elle semble être en train de réparer son armure. Ensorcelé par sa beauté, vous réfléchissez à un moyen de l'impressionner. Depuis que vous avez lu ce livre \"Comment draguer les guerrières\", qui traînait dans la taverne où vous vous êtes endormi saoul la semaine dernière, plus rien ne vous fait peur. Vous la rejoignez et tentez l'une des approches conseillées :\n"
+" \"Ne nous sommes nous pas déjà croisés dans l'arène l'an dernier ?\"\n"
+"Elle ne répond pas, peut-être parce qu'elle ne vous a pas entendu, le vent est bruyant dans les arbres. de toute façon, cette réplique ne vous plaisait pas et vous venez d'en trouver une qui la fera fondre à coup sûr. Vous avancez encore et vous lui dites : \n"
+" \"Chaque seconde de chaque heure de chaque journée est une torture. Je pense à vous sans cesse, et mon chagrin n'en est pas moindre. Vos yeux d'azur m'ont ensorcelé à tel point que le soleil est fade en comparaison à votre lumière. J'aimerai me blottir dans vos bras comme un enfant qui n'a connu que le froid.\"\n"
+" Pas plus de succès. C'est comme si vous n'aviez rien dit. Vous lui tapez sur l'épaule. Elle se retourne d'un bond, une dague à la main.\n"
+"\"Que puis-je pour vous ?\"\n"
+"\"Salutations gente dame, je suis Sir...\"\n"
+"\"Quoi ?\"\n"
+"\"Je suis...\"\n"
+"\"Quoi ? Je ne vous entends pas...\". \n"
+"Vous hurlez : \"JE SUIS SIR...\"\n"
+"\"Une seconde !\" \n"
+"Elle vous interrompt encore, met ses mains à ses oreilles et en sort quelque chose. \n"
+"\"Désolée, je mets ces bouchons pour éviter que les insectes ne rentrent dans mes oreilles. Que disiez-vous ?\"\n"
+"Vous restez là, subjugué par sa beauté, ne trouvant plus quoi dire. Vous essayez donc une phrase tirée de ce merveilleux livre\n"
+"\"Ca vous dirait de sortir avec un gars qui n'a pas la gale ?\"\n"
+"Elle croise les bras et vous regarde bizarrement. Vous commencez à rougir et à ne plus savoir quoi dire. Pour relancer la conversation, vous essayez de l'inviter à boire \n"
+" \"Heu... Un petit rapide, ça vous tente ?\"\n"
+"\"Sale pervers ! Je ne veux rien avoir à faire avec vous !\"\n"
+"Elle s'approche et vous met deux claques avant de monter à cheval et de s'en aller.\n"

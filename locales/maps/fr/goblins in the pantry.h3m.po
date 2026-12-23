@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: goblins in the pantry.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:fd252c7c8c21e8b3"
+msgstr "Des Gobelins dans le Placard "
+
+msgctxt "map.description"
+msgid "fnv:4d38f1a47f11507c"
+msgstr "Un village de gobelins est le point clé pour assurer le contrôle de la région, et vous devez les rallier à votre cause avant que vos adversaires ne le fassent. "
+
+msgctxt "object.42.19.0.monster.message"
+msgid "fnv:ef9d244b98de52bd"
+msgstr "Nous ne courberons la tête que devant les puissants. Si vous nous battez au combat, nous serons des vôtres, mais vous devrez nous battre tous."
+
+msgctxt "object.28.19.0.monster.message"
+msgid "fnv:fa14b38dd467c6ec"
+msgstr "Nous sommes ici pour nous battre. Allez-vous accepter la bataille ou vous enfuir en tremblant ?"
+
+msgctxt "event.1.message"
+msgid "fnv:bd89be90ac828cbd"
+msgstr "Il y a dans ce domaine beaucoup de tribus de gobelins. Toutes sauf une ont choisi leur camp pour le prochain Festival de la Vie. Vous devez convaincre cette dernière tribu de se joindre à vous. Le problème, c'est trois autres seigneurs barbares ont exactement le même projet. "

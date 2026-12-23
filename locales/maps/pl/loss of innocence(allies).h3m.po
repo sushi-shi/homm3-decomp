@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: loss of innocence(allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:f8cc2adc2279b8e6"
+msgstr "Utrata niewinności "
+
+msgctxt "map.description"
+msgid "fnv:9eeec4effe77cb79"
+msgstr "Od lat dwa kraje żyły w pokoju. Lecz teraz dwóch silnych władców zjednoczyło się i zamierzają zabić wszystkich, którzy staną im na drodze. Pozostali władcy też połączyli swe siły. Ty i twoi sojusznicy musicie wybić im z głów pomysł podbicia waszych ziem."
+
+msgctxt "object.9.104.0.event.message"
+msgid "fnv:a14e8618ef092f55"
+msgstr "Znajdujesz miejsce, które przypomina opuszczoną bibliotekę. Rozglądając się zauważasz pozostawioną tu książkę. "
+
+msgctxt "object.62.102.0.event.message"
+msgid "fnv:a8c132d127ae670c"
+msgstr "Przechodząc przez polanę, widzisz na ziemi coś błyszczącego.  Jest to pierścień.  Dochodzisz do wniosku, że pewnie zostawiły go smoki i zabierasz go ze sobą."
+
+msgctxt "event.1.message"
+msgid "fnv:d2bfa45fd83bf517"
+msgstr "Zaczęło się. Inni władcy postanowili rozpocząć podbój świata. Tylko ty i twoi sojusznicy stoicie im na drodze. Musicie powstrzymać falę okrucieństwa. Nie pozwólcie im zabijać niewinnych. "

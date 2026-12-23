@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dragon pass.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:28f92c7b0bbd11f1"
+msgstr "龙族宝藏"
+
+msgctxt "map.description"
+msgid "fnv:fdc0394551f738a5"
+msgstr "为了寻找龙族宝藏，你踏上了漫漫征途。敌人虽然不好对付，但只要能抢先找到宝藏就胜券在握了。"
+
+msgctxt "town.10.34.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "当地人为你带来了援助。"
+
+msgctxt "town.40.65.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "当地人为你带来了援助。"
+
+msgctxt "town.66.42.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "当地人为你带来了援助。"
+
+msgctxt "town.37.8.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "当地人为你带来了援助。"
+
+msgctxt "object.18.48.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "欢迎来到龙族领地。"
+
+msgctxt "object.49.21.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "欢迎来到龙族领地。"
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "欢迎来到龙族领地。"
+
+msgctxt "object.24.60.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "欢迎来到龙族领地。"
+
+msgctxt "event.1.message"
+msgid "fnv:70d278a85ca3255e"
+msgstr "听说有一群巨龙在守卫着它们的宝藏，你可要当心了。"
+
+msgctxt "event.2.message"
+msgid "fnv:85c06b39a76e0f28"
+msgstr "来自远方的旅人给你带来了最新消息：“宝藏附近到处都是巨龙！”"

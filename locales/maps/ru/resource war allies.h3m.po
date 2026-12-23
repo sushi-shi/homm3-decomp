@@ -1,0 +1,42 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: resource war allies.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:19dcad8c6c5a2720"
+msgstr "Война за ресурсы (С)"
+
+msgctxt "map.description"
+msgid "fnv:1d5055a562a37b88"
+msgstr "По счастью или нет, но ресурсы этой страны разбросаны по разным землям.  Для более выгодного использования своих ресурсов, вы решили объединиться с лордом, у которого этих ресурсов нет.  Этот союз весьма огорчил ваших поставщиков."
+
+msgctxt "town.20.17.0.event.1.message"
+msgid "fnv:74d58322fa952c21"
+msgstr "В качестве жеста доброй воли, ваш союзник построил вам Рынок."
+
+msgctxt "town.40.35.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "В качестве жеста доброй воли, ваш союзник построил вам Рынок."
+
+msgctxt "town.52.41.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "В качестве жеста доброй воли, ваш союзник построил вам Рынок."
+
+msgctxt "town.63.51.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "В качестве жеста доброй воли, ваш союзник построил вам Рынок."
+
+msgctxt "town.30.25.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "В качестве жеста доброй воли, ваш союзник построил вам Рынок."
+
+msgctxt "town.44.25.1.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "В качестве жеста доброй воли, ваш союзник построил вам Рынок."
+
+msgctxt "event.1.message"
+msgid "fnv:ca34586fdda9166d"
+msgstr "Узнав о вашем союзе с близлежащим лордом, ваши поставщики объявили вам войну.  Остальные лорды из близлежащих земель, боясь вашего союза, также призвали к оружию свои армии.  Слава богам, не все ваши враги объединены в союзы, и достаточно много времени они будут вынуждены потратить на междоусобные разборки."

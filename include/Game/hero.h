@@ -11,6 +11,7 @@
 #include "csprite.h"
 #include "heroid.h"
 #include "herospec.h"
+#include "maptext.h"
 #include "primaryskill.h"
 #include "spellschool.h"
 
@@ -303,7 +304,7 @@ public:
     TSex m_sex;
 
     bool m_hasCustomBiography;
-    std::string m_biography;
+    MapText m_biography;
 
     hero();
     void initialize(THeroID index);
@@ -430,6 +431,8 @@ public:
                       bool bCheckEnd = true);
     void UseSpell(int cost);
     void hire(int iPlayer, type_point point);
+    // The name on the screen. The field name holds the map's bytes.
+    const char* get_name() const;
     const char* get_class_name() const;
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);

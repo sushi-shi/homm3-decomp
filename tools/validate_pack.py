@@ -12,6 +12,9 @@ covers. It reads the pack and the English files by itself and fails on
   - an entry that is not translated and that no line of
     locales/exceptions/ (common.txt and the language's own) excuses;
   - a line of the language's exceptions that excuses nothing any more;
+  - a text of a map or campaign that is in no line of coverage.tsv, that is
+    not translated and has no reason there, or whose translation in maps/ is
+    for another English text or no text of the map;
   - a text whose printf arguments the game does not pass;
   - braces that are not in pairs where the English ones are, unless an
     exception with the status "braces" says why;
@@ -42,6 +45,8 @@ import check_messages
 import button_layers
 import fonts as font_files
 import language_pack
+import map_catalog
+import map_text
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 STATUSES = ('translated', 'same', 'missing', 'rejected')
@@ -155,7 +160,7 @@ FIELD = re.compile(r'new textWidget\(\s*(-?\d+),\s*(-?\d+),\s*(\d+),\s*(\d+),\s*
 
 
 def fields():
-    """[(file, width, height, row of genrltxt.txt, font)] of the labels
+    """[(source file, width, height, code, font)] of the labels
     whose fields the sources give as numbers."""
     header = open(os.path.join(ROOT, 'include/ResourceManager/textresource.h'),
                   encoding='latin-1').read()
@@ -169,17 +174,49 @@ def fields():
             for match in FIELD.finditer(text):
                 if match.group(5) in rows:
                     found.append((name, int(match.group(3)), int(match.group(4)),
-                                  rows[match.group(5)], match.group(6).lower()))
+                                  'genrltxt.txt:%d' % rows[match.group(5)],
+                                  match.group(6).lower()))
+    return found
+
+
+# The names of the tables that a window shows in fields of one size: the
+# identifier of the field, whose widget the sources give with its size; the
+# file and its column; the first rows, which hold a name each.
+NAMES_IN_FIELDS = (
+    # The town hall. The last group of either file is of no town.
+    ('CASTLE_BUILD_NAME_FIRST_ID', 'bldgneut.txt', 0, 0, 19),
+    ('CASTLE_BUILD_NAME_FIRST_ID', 'bldgspec.txt', 0, 0, 99),
+    ('CASTLE_BUILD_NAME_FIRST_ID', 'dwelling.txt', 0, 0, 126),
+    # The hero screen.
+    ('SPECIALTY_TEXT_ID', 'herospec.txt', 0, 2, 158),
+)
+
+
+def name_fields():
+    """[(source file, width, height, code, font)] of NAMES_IN_FIELDS."""
+    folder = os.path.join(ROOT, 'src/Game')
+    sources = {name: open(os.path.join(folder, name), encoding='latin-1').read()
+               for name in sorted(os.listdir(folder)) if name.endswith('.cpp')}
+    found = []
+    for widget, file, column, first, end in NAMES_IN_FIELDS:
+        pattern = re.compile(r'new textWidget\(\s*\w+,\s*\w+,\s*(\d+),\s*(\d+),\s*NULL,\s*'
+                             r'"(\w+\.fnt)",\s*font::\w+,\s*%s\b' % widget)
+        places = [(name, match) for name, text in sources.items() for match in pattern.finditer(text)]
+        if len(places) != 1:
+            raise SystemExit('the sources have %d fields %s' % (len(places), widget))
+        (name, match), = places
+        found.extend((name, int(match.group(1)), int(match.group(2)),
+                      '%s:%d:%d' % (file, row, column), match.group(3).lower())
+                     for row in range(first, end))
     return found
 
 
 def overflows(english, pack, fonts, english_fonts, smaller, characters, sheets):
-    """[(code, file, field, whether the release's smaller font holds it)]
+    """[(code, file, field, the smaller font that holds it or None)]
     of the labels that their fields cannot hold, where they hold the English
     ones."""
     found = []
-    for file, wide, high, row, font in fields():
-        code = 'genrltxt.txt:%d' % row
+    for file, wide, high, code, font in fields() + name_fields():
         if code not in pack:
             continue
         mine, theirs = (language_pack.unquoted(texts[code]) for texts in (pack, english))
@@ -187,12 +224,19 @@ def overflows(english, pack, fonts, english_fonts, smaller, characters, sheets):
         if holds(fonts[font], characters, sheets.get(font, 0), mine, field) \
                 or not holds(english_fonts[font], Characters('', english_fonts), 0, theirs, field):
             continue
-        found.append((code, file, field, font in smaller
-                      and holds(smaller[font], characters, 0, mine, field)))
+        # The game goes on to the next smaller font until one holds the text.
+        lower = font
+        while lower in smaller:
+            lower = smaller[lower]
+            if holds(fonts[lower], characters, 0, mine, field):
+                break
+        else:
+            lower = None
+        found.append((code, file, field, lower))
     return sorted(set(found))
 
 
-def validate(folder, english_members):
+def validate(folder, english_folder, english_members):
     name = os.path.basename(os.path.normpath(folder))
     errors = []
     if not os.path.exists(os.path.join(folder, 'pack.ini')):
@@ -274,6 +318,34 @@ def validate(folder, english_members):
                 cell = cell.split(b'\t')[place[1]]
             shown[code] = cell
 
+    # The texts of the maps: the English file's by their places, and what
+    # the pack has for them.
+    catalogs = os.path.join(folder, 'maps')
+    left = set(os.listdir(catalogs)) if os.path.isdir(catalogs) else set()
+    map_codes = set()
+    for file, copies in sorted(language_pack.map_files(english_folder).items()):
+        texts = {}
+        if file + '.lang' in left:
+            left.remove(file + '.lang')
+            try:
+                with open(os.path.join(catalogs, file + '.lang'), 'rb') as data:
+                    texts = map_catalog.read(data.read()).languages[name]
+            except (map_catalog.Damaged, KeyError) as error:
+                errors.append('maps/%s.lang: %r' % (file, error))
+        for text in map_text.read(copies[0][1]).shown():
+            code = '%s:%s' % (file, text.code)
+            map_codes.add(code)
+            english[code] = shown[code] = map_text.seen(text.data)
+            mark, translation = texts.pop(text.code, (None, ''))
+            if mark == map_text.fingerprint(text.data):
+                # The same text can have other bytes in the pack's code page.
+                shown[code] = text.data if translation == map_catalog.decode(text.data, 1252) \
+                    else translation.encode('cp%d' % int(settings[b'codepage']), 'replace')
+            elif mark is not None:
+                errors.append('%s: the translation is of another English text' % code)
+        errors.extend('%s:%s: the map has no such text' % (file, place) for place in texts)
+    errors.extend('maps/%s: for no map of the game' % file for file in sorted(left))
+
     coverage = {}
     for line in open(os.path.join(folder, 'coverage.tsv'), encoding='utf-8'):
         if not line.startswith('#'):
@@ -281,18 +353,22 @@ def validate(folder, english_members):
             coverage[code] = (status, detail)
     if not own:
         errors.append('locales/exceptions/%s.txt: no reviewed exceptions for this language' % name)
-    counts = {'messages': collections.Counter(), 'text files': collections.Counter()}
+    counts = {kind: collections.Counter() for kind in ('messages', 'text files', 'maps')}
     for code, text in english.items():
         status, detail = coverage.get(code, (None, ''))
         if status not in STATUSES:
             errors.append('%s: coverage.tsv does not list it' % code)
             continue
-        counts['text files' if '.txt:' in code else 'messages'][status] += 1
+        counts['maps' if code in map_codes else 'text files' if '.txt:' in code
+               else 'messages'][status] += 1
         # As the game reads them: a release may quote a cell or not.
         if (status == 'translated') == (language_pack.unquoted(shown[code])
                                         == language_pack.unquoted(text)):
             errors.append('%s: listed as %s, but the pack shows %r' % (code, status, shown[code][:60]))
-        if status != 'translated':
+        if code in map_codes:
+            if status != 'translated' and not detail:
+                errors.append('%s: %s and coverage.tsv gives no reason' % (code, status))
+        elif status != 'translated':
             for pattern, statuses, _, number in own + common:
                 if status in statuses and pattern.match(code):
                     used.add((number, pattern.pattern))
@@ -325,13 +401,14 @@ def validate(folder, english_members):
                     errors.append('%s: %s: %s' % (code, 'no glyph' if known is False
                                                   else 'no character', piece.hex()))
                     break
+    smaller = {key[8:].decode(): value.decode()
+               for key, value in settings.items() if key.startswith(b'smaller.')}
+    fonts.update((name, member(name)) for name in smaller.values())
     if characters.pairs is None:
         for font, letters, code in undrawn_letters(shown, coverage, lod, fonts,
                                                    int(settings[b'codepage'])):
             if not excused('%s:%s' % (font, letters), 'glyph'):
                 errors.append('%s does not draw %s (%s)' % (font, letters, code))
-    smaller = {key[8:].decode(): lod.read(value.decode())
-               for key, value in settings.items() if key.startswith(b'smaller.')}
     wide = overflows(english, shown, fonts, english_fonts, smaller, characters, sheets)
     for code, file, field, small in wide:
         if not small and not excused(code, 'fit'):
@@ -351,7 +428,7 @@ def validate(folder, english_members):
     print('  labels that do not fit their field, where the English does: %d' % len(wide))
     for code, file, field, small in wide:
         print('    %s (%s, %d by %d)%s' % ((code, file) + field + (
-            ': fits in the release\'s smaller font' if small else '',)))
+            ': fits in %s' % small if small else '',)))
     for error in errors[:60]:
         print('  ERROR ' + error)
     if len(errors) > 60:
@@ -365,7 +442,7 @@ def main():
     parser.add_argument('packs', nargs='+')
     args = parser.parse_args()
     members = language_pack.installed_members(args.english)
-    good = [validate(folder, members) for folder in args.packs]
+    good = [validate(folder, args.english, members) for folder in args.packs]
     return 0 if all(good) else 1
 
 

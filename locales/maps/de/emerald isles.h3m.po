@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: emerald isles.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:e3582a72fd4bc423"
+msgstr "Smaragd-Inseln"
+
+msgctxt "map.description"
+msgid "fnv:6ac627688990a9cb"
+msgstr "Die Smaragd-Inseln liegen entlang einer Haupt-Schiffahrtsroute, welche mehrere Barone zu kontrollieren versuchen. Ihr wurdet auserwählt, diese davon zu 'überzeugen', darauf zu verzichten."
+
+msgctxt "object.6.19.0.event.message"
+msgid "fnv:bdf4611839dafbbf"
+msgstr "Ihr begegnet einem Hausierer, der von Banditen angegriffen wird.  Eure Männer vertreiben die Banditen und er belohnt Eure Unterstützung."
+
+msgctxt "object.19.62.0.event.message"
+msgid "fnv:ec0f38f7d962d34c"
+msgstr "Zwischen den Bäumen ist ein alter Schatz der Banditen versteckt."
+
+msgctxt "object.16.18.0.bottle.text"
+msgid "fnv:19719bcef062ac73"
+msgstr "Einer nach dem anderen unter dem hartnäckigen Mond, zu schnell, um zu stöhnen oder zu seufzen. . ."
+
+msgctxt "object.28.20.0.event.message"
+msgid "fnv:e8f9f266c31ef3b3"
+msgstr "Ein Piratenschatz wurde vom Ozean angespült."
+
+msgctxt "object.23.35.0.bottle.text"
+msgid "fnv:d9176cf45419b228"
+msgstr "Ein jeder schaute sich mit entsetzlichem Schmerz um und verfluchte mich mit den Augen. . ."
+
+msgctxt "object.34.60.0.bottle.text"
+msgid "fnv:d114a4ebb6094df3"
+msgstr "Mit lautem Getose, ein lebloser Matrose, fiel einer nach dem anderen. . ."
+
+msgctxt "object.27.50.0.bottle.text"
+msgid "fnv:56e31790beb31aea"
+msgstr "Vier mal Fünfzig lebende Männer und ich hörte keinen seufzen noch stöhnen. . ."
+
+msgctxt "object.57.29.0.bottle.text"
+msgid "fnv:9c03f94fb036da13"
+msgstr "Tagein, tagaus. Tagein, tagaus atmeten wir weder noch rührten wir uns.  So reglos wie ein gemaltes Schiff auf einem gemalten Ozean. . ."
+
+msgctxt "object.69.40.0.bottle.text"
+msgid "fnv:15e7c9fdafefe1f6"
+msgstr "Wasser, Wasser überall und alle Planken schrumpften.  Wasser, Wasser überall, aber keinen Tropfen zu trinken."
+
+msgctxt "object.46.35.0.event.message"
+msgid "fnv:961730d920379729"
+msgstr "Eine geisterhafte Stimme spricht einen Fluch auf Euch aus."
+
+msgctxt "object.43.13.0.event.message"
+msgid "fnv:2ca85aff86ce4b67"
+msgstr "Eine kleine Goldmine liegt zwischen den Felsen, sie bricht aber zusammen, als die erste Ladung Gold entfernt wird."
+
+msgctxt "event.1.message"
+msgid "fnv:19a9022a9b1844e2"
+msgstr "Aufgrund ihrer Lage sind die Smaragd-Inseln ein Knotenpunkt von Handelswegen aus aller Welt.  Der Baron, der diese Wege kontrollieren könnte, würde Reichtümer jenseits aller Vorstellungskraft besitzen."
+
+msgctxt "event.2.message"
+msgid "fnv:9380a023339a6deb"
+msgstr "Ah, der Handelswind weht heute günstig - ein Schiff mit dringend benötigten Vorräten ist angekommen."
+
+msgctxt "event.3.message"
+msgid "fnv:aaade2de7e4195cb"
+msgstr "Euer Baron hat Euch ausgesucht, um die Kontrolle über diese Handelswege von den anderen Baronen zu 'erwerben'. Wenn Ihr wollt, seid diplomatisch, doch falls Diplomatie versagt, könnt Ihr ohne zu zögern Eure Stärke beweisen. Eine wertvolle Belohnung erwartet Euch, wenn Ihr erfolgreich seid."

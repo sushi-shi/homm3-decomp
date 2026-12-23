@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: adventures of jared haret.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:0aa35ba65fd7ca73"
+msgstr "傑瑞德哈瑞特的冒險"
+
+msgctxt "map.description"
+msgid "fnv:bdf7366ba4008de4"
+msgstr "有名的探險家傑瑞德‧哈瑞特在陰暗的地下墓穴迷路了，他能找到回家的路嗎？"
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.1.hero.2.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.80.name"
+msgid "fnv:17c069115cd937be"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.3.start.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.3.hero.33.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.3.hero.44.name"
+msgid "fnv:fdb59cbd6a24dc1f"
+msgstr ""
+
+msgctxt "object.21.10.0.event.message"
+msgid "fnv:e3480dc6847e6649"
+msgstr "你終於看到闊別已久的太陽，你和大部分的隊伍成員都非常振奮，但是在未抵達家門之前，這趟旅程尚未結束。"
+
+msgctxt "object.8.4.0.monster.message"
+msgid "fnv:8e2495b0a0b5dc21"
+msgstr "這群巫師對你說：「湯姆拉克說任何人不准通過，尤其是你。」"
+
+#. same: the release has the same text
+msgctxt "object.5.18.0.hero.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr ""
+
+msgctxt "object.5.18.0.hero.biography"
+msgid "fnv:b41373d3e0e9b88e"
+msgstr "桑尼斯是湯姆拉克的少尉，對他十分忠誠。"
+
+msgctxt "object.5.7.0.event.message"
+msgid "fnv:ed81ddab99d504cb"
+msgstr "一小群神射手與劍客蜷縮在營火旁邊，這些部隊曾經是你的一支駐城守軍，現在卻淪為一幫潦倒的難民，當他們同意加入你的陣營後，你發視為他們報仇。"
+
+msgctxt "object.27.24.0.event.message"
+msgid "fnv:2c69159e8070bb73"
+msgstr "這些天使經常喜愛獨處，但是你可以「說服」他們加入你的陣營。"
+
+msgctxt "object.25.9.0.event.message"
+msgid "fnv:65bd8394df42908e"
+msgstr "壞消息！造船工頭告訴你，鄰國的湯姆拉克巫師已經佔領了你的城堡，看樣子回到地面並不表示這趟冒險已經結束了。"
+
+msgctxt "object.7.32.0.hero.biography"
+msgid "fnv:0574f6b9760fa88e"
+msgstr "約瑟芬是湯姆拉克的中尉，對他非常忠誠。"
+
+msgctxt "object.31.25.0.sign.text"
+msgid "fnv:7932e678984ed9eb"
+msgstr "歡迎光臨哈...湯姆拉克城堡，哈瑞特氏不准入內。"
+
+msgctxt "object.31.27.0.event.message"
+msgid "fnv:cd728e4856b9ea98"
+msgstr "當你走近樹叢時，一群強盜從裡面爬出來，你認出他們其中大部分曾服膺於哈瑞特家族，他們加入你的陣營時對你說：「哈瑞特先生，我們已經躲藏太久了，讓我們收復我們的城堡，把湯姆哈克踢出去吧！」"
+
+#. same: the release has the same text
+msgctxt "town.35.23.0.name"
+msgid "fnv:2621909e24aa4bef"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.11.29.0.name"
+msgid "fnv:96d56542ac04b851"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.34.24.0.hero.name"
+msgid "fnv:fdb59cbd6a24dc1f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.7.33.1.hero.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr ""
+
+msgctxt "object.7.31.1.monster.message"
+msgid "fnv:7df9ae7edb671530"
+msgstr "一群穴居人跑過去衛護他們的寶庫。"
+
+msgctxt "object.19.32.1.event.message"
+msgid "fnv:c5c48e25e9493e50"
+msgstr "一群迷路的神射手在這裡遊蕩好幾天了，他們非常高興地加入你的陣營。"
+
+msgctxt "object.25.7.1.event.message"
+msgid "fnv:877f69b665da6cde"
+msgstr "左邊的通道似乎已經坍塌了，無法通行，希望後面並沒有重要的東西。"
+
+msgctxt "object.16.13.1.artifact.message"
+msgid "fnv:8152d3d6795994f0"
+msgstr "這些護脛套很老舊，看得出來以前的主人經常使用（在被烘焦之前）。"
+
+msgctxt "object.16.14.1.artifact.message"
+msgid "fnv:a675b1c0cac47d32"
+msgstr "一把古老的弓躺在一堆白骨旁邊，這位精靈死去已久，取走這把弓之前，你向他所膜拜的什麼神祇稍微禱告一下，略表對死者的尊敬。"
+
+msgctxt "object.25.19.1.event.message"
+msgid "fnv:e7725f0f637b1b4c"
+msgstr "一群遭到牛頭人俘虜的神射手與十字軍審慎考慮後，決定加入你的陣營。"
+
+msgctxt "object.25.26.1.artifact.message"
+msgid "fnv:de19d3d17a784ad7"
+msgstr "從這些手套上面的爪痕來看，牛頭人似乎曾試戴過，但卻發現尺寸不合。"
+
+msgctxt "object.26.25.1.event.message"
+msgid "fnv:a4a49e7b3d77d6dd"
+msgstr "一群潦倒的十字軍與神射手，遭到牛頭人囚禁，他們決定加入你的陣營！"
+
+msgctxt "object.15.13.1.artifact.message"
+msgid "fnv:b40e9ec35e99adfb"
+msgstr "這頂閃閃發光的頭盔似乎祇有一些焦痕而已。"
+
+msgctxt "object.16.19.1.event.message"
+msgid "fnv:1dbf9666d96068b5"
+msgstr "一小群遭到牛頭人俘虜的僧侶加入你的陣營。"
+
+#. same: the release has the same text
+msgctxt "object.29.11.1.hero.name"
+msgid "fnv:17c069115cd937be"
+msgstr ""
+
+msgctxt "object.30.3.1.event.message"
+msgid "fnv:07109a678c625ff1"
+msgstr "一小群劍客好像迷路了，一臉迷惑的模樣，當你走近時，他們抬起頭來向你揮手。"
+
+msgctxt "event.1.message"
+msgid "fnv:722a45ac3ed7653f"
+msgstr "你身後突然坍塌，將你與大部分的黃金與軍隊隔開，更慘的是，你的地圖也遺失了，好吧！傑瑞德‧哈瑞特從未讓任何逆境打敗，現在他也不會被這些意外擊倒，你是堅固的哈瑞特城堡，或只是一尊不堪一擊的半身雕像呢！ "

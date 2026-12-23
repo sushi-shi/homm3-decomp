@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: marshland menace.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:ea8f04eef52891a8"
+msgstr "Hrozba bažin"
+
+msgctxt "map.description"
+msgid "fnv:b7282333efc48cac"
+msgstr "Tví předci zavřeli v severních močálech něco velmi nebezpečného. Teď jeden z tvých chamtivých sousedů mluví o zrušení strážních věží a získání přístupu do bažin. Povídá se, že se tam nacházejí velké poklady."
+
+msgctxt "event.1.message"
+msgid "fnv:1594142818e01f0f"
+msgstr "Včera večer tři čarodějové zrušili kouzlo, které ukrývalo klíče k strážním věžím. Ohromná magická bouře řádila celou noc a dnešní dopoledne. Jakmile bouře skončila, začaly přicházet zprávy o zrůdách, které se objevily u všech dolů a pustoší celou krajinu. Proklínáš všechny čaroděje a chystáš si armádu, abys zcivilizoval své země. Až to všechno dokončíš, máš v plánu osobně zabít každého čaroděje, který je za to zodpovědný. A možná, nebo spíš určitě, cokoli tví předci zavřeli v severních močálech, zůstane tam zavřeno navždy."

@@ -132,7 +132,7 @@ bool isMark(const TTextCell& cell)
 // in between do not count.
 bool mayBreakBefore(const TTextCells& cells, int lineStart, int pos)
 {
-    if (!CharacterSet::selected() || cells[pos].code == 0 || isMark(cells[pos]))
+    if (cells[pos].code == 0 || isMark(cells[pos]))
         return false;
     int before = pos - 1;
     while (before >= lineStart && isMark(cells[before]))
@@ -141,15 +141,25 @@ bool mayBreakBefore(const TTextCells& cells, int lineStart, int pos)
         && CharacterSet::mayBreakBetween(cells[before].code, cells[pos].code);
 }
 
+// Whether lines end between two characters of the text, as in a double-byte
+// language.
+bool breaksBetween(const TTextCells& cells)
+{
+    if (CharacterSet::selected())
+        return true;
+    for (unsigned i = 0; i < cells.size(); i++)
+        if (CharacterSet::isWide(cells[i].code))
+            return true;
+    return false;
+}
+
 // The cell where the next line starts. The space or line break that ends a
 // line is passed over. In a double-byte language a line can also end where
 // there is neither.
 int nextLine(const TTextCells& cells, int lineStart, int pos)
 {
-    if (!CharacterSet::selected())
-        return pos + 1;
     if (pos >= static_cast<int>(cells.size()) || cells[pos].code == ' '
-            || cells[pos].code == '\n' || cells[pos].code == 0)
+            || cells[pos].code == '\n' || cells[pos].code == 0 || !breaksBetween(cells))
         return pos + 1;
     return pos > lineStart ? pos : lineStart + 1;
 }
@@ -168,18 +178,23 @@ bool highlightedAt(const TTextCells& cells, int end)
 
 font::TTextWatcher font::s_watcher = NULL;
 font::TSmallerFont font::s_smaller = NULL;
+font::TForeignFont font::s_foreign = NULL;
 
-const CharacterSet::TSheet* font::wideSheet() const
+const CharacterSet::TSheet* font::wideSheet(int code) const
 {
-    const CharacterSet* characters = CharacterSet::selected();
+    const CharacterSet* characters = CharacterSet::setOf(code);
     return characters ? characters->sheet(get_Name()) : NULL;
+}
+
+const font* font::foreignFont(int code) const
+{
+    return s_foreign ? s_foreign(*this, CharacterSet::foreignPage(code), code & 0xff) : NULL;
 }
 
 // Take the text apart into characters with their widths. A last cell of
 // code 0 stands for the end of the text.
 void font::decode(const char* text, int size, TTextCells& cells) const
 {
-    const CharacterSet::TSheet* sheet = wideSheet();
     cells.clear();
     // An overlong word can leave a line that ends before it starts.
     if (size > 0)
@@ -190,11 +205,24 @@ void font::decode(const char* text, int size, TTextCells& cells) const
         int length = CharacterSet::length(text + offset);
         cell.offset = offset;
         cell.code = static_cast<unsigned char>(text[offset]);
-        if (length == 2) {
-            cell.code = cell.code << 8 | static_cast<unsigned char>(text[offset + 1]);
-            cell.width = sheet ? sheet->advance() : GetCharacterWidth('?');
-        } else {
-            cell.width = GetCharacterWidth(static_cast<unsigned char>(cell.code));
+        cell.width = GetCharacterWidth(static_cast<unsigned char>(cell.code));
+        if (length > 1) {
+            // The byte that names another page goes above the character's two.
+            if (length == 2 && cell.code < 0x80)
+                cell.code <<= 8;
+            for (int i = 1; i < length; i++)
+                cell.code = cell.code << 8 | static_cast<unsigned char>(text[offset + i]);
+            cell.width = GetCharacterWidth('?');
+            if (CharacterSet::isWide(cell.code)) {
+                const CharacterSet::TSheet* sheet = wideSheet(cell.code);
+                if (sheet)
+                    cell.width = sheet->advance();
+            } else {
+                const font* foreign = foreignFont(cell.code);
+                if (foreign)
+                    cell.width = foreign->GetCharacterWidth(
+                        static_cast<unsigned char>(cell.code));
+            }
         }
         cells.push_back(cell);
         offset += length;
@@ -207,12 +235,12 @@ void font::decode(const char* text, int size, TTextCells& cells) const
 
 int font::leftBearing(int code) const
 {
-    return CharacterSet::isWide(code) ? 0 : fs.abc[code].abcA;
+    return code >= GLYPH_COUNT ? 0 : fs.abc[code].abcA;
 }
 
 int font::rightBearing(int code) const
 {
-    return CharacterSet::isWide(code) ? 0 : fs.abc[code].abcC;
+    return code >= GLYPH_COUNT ? 0 : fs.abc[code].abcC;
 }
 
 // A double-byte character from the glyphs of the selected language. As in
@@ -224,18 +252,20 @@ int font::rightBearing(int code) const
 //     . . . .        . . s .
 //
 // The text goes over the shadow. Both stay inside the clip box.
-void font::DrawWideCharacter(int code, const CharacterSet::TSheet* sheet,
-                             Bitmap16Bit* bmp, int x, int y, int color,
+void font::DrawWideCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color,
                              int clipX, int clipY, int clipWidth, int clipHeight) const
 {
-    const CharacterSet* characters = CharacterSet::selected();
+    const CharacterSet* characters = CharacterSet::setOf(code);
+    const CharacterSet::TSheet* sheet = wideSheet(code);
+    code &= 0xffff;
     const unsigned long* rows = sheet ? characters->glyph(*sheet, code) : NULL;
     if (!rows) {
         char subject[64];
         char line[160];
         sprintf(subject, "glyph %04x %.20s", code, get_Name());
         sprintf(line, "code page %d: no glyph in %.20s for the character %04X (U+%04X)",
-                characters->codePage(), get_Name(), code, characters->unicode(code));
+                characters ? characters->codePage() : 0, get_Name(), code,
+                characters ? characters->unicode(code) : 0);
         platform::reportProblem(subject, line);
         DrawCharacter('?', bmp, x, y, color);
         return;
@@ -268,6 +298,64 @@ void font::DrawWideCharacter(int code, const CharacterSet::TSheet* sheet,
     }
 }
 
+// The row below the capitals.
+int font::baseline() const
+{
+    const unsigned char* pixels = Data + fs.Offset['H'];
+    int width = fs.abc['H'].abcB;
+    for (int row = fs.height; row-- > 0;)
+        for (int col = 0; col < width; col++)
+            if (pixels[row * width + col] == GLYPH_PIXEL_SOLID)
+                return row + 1;
+    return fs.height;
+}
+
+// A letter of another code page, from the font of a language that has it. The
+// two fonts may differ in height; their letters stand on one line:
+//
+//      #  #     #
+//      ####    # #
+//      #  #   #   #
+//     ------+--------  baseline
+void font::DrawForeignCharacter(int code, Bitmap16Bit* bmp, int x, int y, int color,
+                                int clipX, int clipY, int clipWidth, int clipHeight) const
+{
+    const font* foreign = foreignFont(code);
+    int c = code & 0xff;
+    if (!foreign) {
+        char subject[64];
+        char line[160];
+        sprintf(subject, "foreign %06x", code);
+        sprintf(line, "no installed language draws the letter %02X of code page %d", c,
+                CharacterSet::foreignPage(code));
+        platform::reportProblem(subject, line);
+        DrawCharacter('?', bmp, x, y, color);
+        return;
+    }
+    int left = clipX > 0 ? clipX : 0;
+    int top = clipY > 0 ? clipY : 0;
+    int right = clipX + clipWidth;
+    if (right > bmp->GetWidth())
+        right = bmp->GetWidth();
+    int bottom = clipY + clipHeight;
+    if (bottom > bmp->GetHeight())
+        bottom = bmp->GetHeight();
+    x += foreign->fs.abc[c].abcA;
+    y += baseline() - foreign->baseline();
+    const unsigned char* pixels = foreign->Data + foreign->fs.Offset[c];
+    int width = foreign->fs.abc[c].abcB;
+    for (int row = 0; row < foreign->fs.height; row++, pixels += width) {
+        if (y + row < top || y + row >= bottom)
+            continue;
+        unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(bmp->GetMap()))
+            + (y + row) * bmp->GetPitch()));
+        for (int col = 0; col < width; col++)
+            if (pixels[col] && x + col >= left && x + col < right)
+                out[x + col] = Palette.Palette[pixels[col] == GLYPH_PIXEL_SOLID ? color : 32];
+    }
+}
+
 // Braces switch highlighting on and off without drawing a glyph.
 // The cursor position counts the braces along with the visible text.
 void font::DrawStringExecute(const unsigned char* text, int count,
@@ -287,7 +375,6 @@ void font::DrawStringExecute(const unsigned char* text, int count,
 
     TTextCells cells;
     decode(static_cast<const char*>(static_cast<const void*>(text)), count, cells);
-    const CharacterSet::TSheet* sheet = wideSheet();
     const TTextCell* cell = &cells[0];
     const TTextCell* end = cell + cells.size() - 1;
 
@@ -317,8 +404,11 @@ void font::DrawStringExecute(const unsigned char* text, int count,
             if (x + cell->width > clipX + clipWidth)
                 break;
             if (CharacterSet::isWide(c)) {
-                DrawWideCharacter(c, sheet, bitmap, x, y, color + highlighted,
+                DrawWideCharacter(c, bitmap, x, y, color + highlighted,
                                   clipX, clipY, clipWidth, clipHeight);
+            } else if (CharacterSet::isForeign(c)) {
+                DrawForeignCharacter(c, bitmap, x, y, color + highlighted,
+                                     clipX, clipY, clipWidth, clipHeight);
             } else {
                 if (c >= 0x80 && CharacterSet::selected())
                     reportUndecoded(text, cell->offset);
@@ -398,9 +488,12 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         return;
     }
 
+    // The smaller fonts one after the other, until one holds the text.
     if (s_smaller && cursorPos == -1 && !holds(str, boxWidth, boxHeight)) {
         font* smaller = s_smaller(*this);
-        if (smaller && smaller != this && smaller->holds(str, boxWidth, boxHeight)) {
+        while (smaller && !smaller->holds(str, boxWidth, boxHeight))
+            smaller = s_smaller(*smaller);
+        if (smaller) {
             smaller->DrawBoundedString(str, bitmap, x, y, boxWidth, boxHeight,
                                        color_scheme, justification, cursorPos);
             return;
@@ -493,7 +586,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         }
         // The game starts each line without a highlight. In a double-byte
         // language a line often ends inside one, and it goes on.
-        bool highlighted = CharacterSet::selected() && highlightedAt(cells, lineStart);
+        bool highlighted = breaksBetween(cells) && highlightedAt(cells, lineStart);
         DrawStringExecute(reinterpret_cast<const unsigned char*>(str + cells[lineStart].offset),
                           cells[pos].offset - cells[lineStart].offset, bitmap, currX + x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
@@ -741,7 +834,7 @@ void font::wrap_text(const char* str, int boxWidth,
 
     // Each line is drawn by itself, so a highlight that a double-byte
     // language breaks across lines starts again on the next.
-    if (CharacterSet::selected()) {
+    if (breaksBetween(cells)) {
         bool highlighted = false;
         for (unsigned i = 0; i < result.size(); i++) {
             bool before = highlighted;

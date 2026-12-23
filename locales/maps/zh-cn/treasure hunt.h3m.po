@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: treasure hunt.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:a450e1664eb4bb61"
+msgstr "争夺矿产"
+
+msgctxt "map.description"
+msgid "fnv:3623d97021b11d50"
+msgstr "你要将所有的矿产都占领，以此来证明自己的实力。"
+
+msgctxt "event.1.message"
+msgid "fnv:d8e6ca9d805a12b9"
+msgstr "作为王位的继承人，你要以实际行动来证明自己的实力。将所有的矿产都占领吧。"
+
+msgctxt "event.2.message"
+msgid "fnv:3ae25ef20fe24bbe"
+msgstr "这座小岛非常平静，这次的任务真是非常简单，看来一星期之后就能回家了。"

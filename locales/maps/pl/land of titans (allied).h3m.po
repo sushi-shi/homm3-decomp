@@ -1,0 +1,99 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: land of titans (allied).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:b6beb8b91463fd45"
+msgstr "Ziemia tytanów (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:43c61701268278e6"
+msgstr "Król tytanów ogłosił co następuje: Kto w ciągu pięciu miesięcy zdoła go pokonać, ten zostanie władcą jego kraju. Podołasz temu zadaniu, a może stchórzysz jak inni?"
+
+msgctxt "rumour.1"
+msgid "fnv:7f896cb84a154d4b"
+msgstr "Kompletny zestaw artefaktów legionisty leży gdzieś na terytorium tytanów."
+
+msgctxt "rumour.2"
+msgid "fnv:2c40db1a8f63ea30"
+msgstr "Król tytanów spędza większość czasu w okolicy swojego zamku."
+
+msgctxt "object.65.44.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Tu zaczyna się ziemia tytanów - wstęp tylko dla upoważnionych. Nieupoważnieni zostaną zabici."
+
+msgctxt "object.37.86.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "Tytani wierni swojemu królowi atakują cię z zasadzki."
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "Tytani wierni swojemu królowi atakują cię z zasadzki."
+
+msgctxt "object.53.101.0.seer.proposal"
+msgid "fnv:463dcb6f4dd5d9ce"
+msgstr "Wiekowy tytan siedzący na antycznym krześle mówi: \"Od wielu lat prowadzę poszukiwania artefaktów legionu, ale starzeję się, więc jeśli znajdziesz je wszystkie za mnie, ofiaruję ci hełm boskich mocy (i tak mam takie dwa)\"."
+
+#. same: the release has the same text
+msgctxt "town.17.93.0.name"
+msgid "fnv:bb9a2155b015e96c"
+msgstr ""
+
+msgctxt "object.63.45.0.event.message"
+msgid "fnv:72b4ab24f2d69b08"
+msgstr "Natykasz się na ślady olbrzymich stóp z rozsmarowanymi w nich plamami krwi. "
+
+msgctxt "object.15.95.0.sign.text"
+msgid "fnv:f11ed6806721497b"
+msgstr "Zimowy zamek króla Tyfusa.  Wróć w przyszłym roku, bo teraz nie ma go w domu. Dziękujemy za cierpliwość."
+
+msgctxt "object.18.40.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Tu zaczyna się ziemia tytanów - wstęp tylko dla upoważnionych. Nieupoważnieni zostaną zabici."
+
+msgctxt "object.65.75.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Tu zaczyna się ziemia tytanów - wstęp tylko dla upoważnionych. Nieupoważnieni zostaną zabici."
+
+msgctxt "object.2.76.0.seer.proposal"
+msgid "fnv:281d733313b446cc"
+msgstr "Wita cię starszy tytan. Siada na krześle i mówi \"Nasz rodzinny skarb - Gladius Tytanów został skradziony. Jeżeli go odnajdziesz i nam zwrócisz dołączymy do twojej armii. Sami wyruszylibyśmy na poszukiwania, król zabronił nam opuszczać domy. Pomóż nam!\"."
+
+msgctxt "object.2.76.0.seer.completion"
+msgid "fnv:841df2ad5912806d"
+msgstr "Dziękuję ci za zwrot mojej własności. Tak jak obiecałem dołączymy do ciebie w walce przeciwko naszemu niesprawiedliwemu królowi."
+
+msgctxt "object.21.82.1.monster.message"
+msgid "fnv:221de5cdde4e6662"
+msgstr "Król i jego poplecznicy atakują!"
+
+msgctxt "object.19.92.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "Tego przedmiotu strzegą tytani i ich podopieczni. Czy chcesz z nimi walczyć?"
+
+msgctxt "object.22.85.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "Tego przedmiotu strzegą tytani i ich podopieczni. Czy chcesz z nimi walczyć?"
+
+msgctxt "object.12.101.1.sign.text"
+msgid "fnv:4e5fef2d07f1e793"
+msgstr "Witamy w posiadłości króla tytanów Tyfusa...  tutaj spotkasz swoje przeznaczenie."
+
+msgctxt "event.1.message"
+msgid "fnv:2ba0687bc4bb2c6a"
+msgstr "Król tytanów obiecuje swoje królestwo temu, kto zdoła pokonać go w ciągu czterech miesięcy. Aby mieć większe szanse, sprzymierzyłeś się ze swoim sąsiadem, ale wasi przeciwnicy zrobili to samo.  "
+
+msgctxt "event.2.message"
+msgid "fnv:93e10a032e378d0a"
+msgstr "Razem ze wspólnikiem decydujecie, że po zabiciu króla tytanów podzielicie jego królestwo między siebie."
+
+msgctxt "event.3.message"
+msgid "fnv:05fead752dd93f77"
+msgstr "Zwiadowcy informują, że odkryli podziemną bramę w północno-wschodnim zakątku ziemi tytanów, która być może umożliwi wejście na ich terytorium. "
+
+msgctxt "event.4.message"
+msgid "fnv:8120fd54c4d0e3a4"
+msgstr "Zwiadowcy potwierdzają, że brama prowadzi do tunelu wychodzącego w innej krainie, przez który można wejść do ziemi tytanów.  Twoi doradcy uznają, że powinieneś udać się tam jak najszybciej, bo jeśli będziesz zwlekać, cztery miesiące minął, a król tytanów nadal będzie władał swoim krajem."

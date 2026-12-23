@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogsa.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:f7f8b5beec4c27aa"
+msgstr "Bagienna utopia (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:5342f8004c89f7fa"
+msgstr "Klasyczna historia: trawa po drugiej stronie wydaje się bardziej zielona. Ty i twoi sojusznicy musicie pokonać bagna, aby przeważyć losy wojny na swoją stronę i zdobyć terytorium wroga."
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "Wystarczy spojrzeć na to miejsce, żeby zdać sobie sprawę, że prawdopodobnie jesteś pierwszą od wieków żywą istotą, która postawiła tu swoją stopę. Otrząsasz się, odganiając straszliwy dreszcz, który pełznie po twoich plecach."
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "Zawsze prowadziłeś spokojne życie, pokornie koegzystując z sąsiadami na skromnym wybrzeżu, w świecie, którego najbardziej interesującą cechą było to, że otaczało go głębokie, ponure bagno."
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "Ku zdziwieniu wszystkich, pewnego dnia od strony bagna nadszedł podróżnik opowiadający historie nie tylko o bogactwach, które tam się znajdują, ale także o wspaniałych krajach leżących po drugiej jego stronie! Chcąc dowiedzieć się czegoś więcej, wysłałeś na bagna zwiadowców, ale nie wrócili. "
+
+msgctxt "event.4.message"
+msgid "fnv:57cb6a66882dc081"
+msgstr "Na początku sądziłeś, że się zgubili, ale w twojej głowie zaświtała pewna myśl. Być może kraje po drugiej stronie bagna były TAK fantastyczne, że zwiadowcy zrezygnowali z powrotu? Podzieliłeś się tą myślą z sąsiadem i zanim zdążyłeś się zorientować już wyruszyłeś na wielką wyprawę!"
+
+msgctxt "event.5.message"
+msgid "fnv:db9561587bf737a3"
+msgstr "Orientujesz się nagle, iż długi okres pokoju z twoim sąsiadem gwałtownie się zakończył. Udziel mu solidnej lekcji a potem podbij bogaty kraj za bagnami!"

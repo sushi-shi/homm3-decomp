@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "La clave de la victoria"
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "Una guerra está a punto de estallar entre dos fuerzas separadas únicamente por un paso en las montañas."
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "Durante 400 años, los guardas fronterizos han vigilado el paso que comunica tu país con las tierras del norte. Tus astrólogos afirman que los bárbaros del norte están ahora lo suficientemente debilitados para no resistirse a tus ejércitos, pero no conviene que te confíes."
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "Prepara tu ejército y, cuando estés listo, retira a los guardas fronterizos. Es mejor eliminar las posibilidades de invasión que bloquearlas."

@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: darwin's prize(allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:d0e36b9315221089"
+msgstr "Darwinova cena (S)"
+
+msgctxt "map.description"
+msgid "fnv:6307dac77ce0c508"
+msgstr "Dva lordi ovládají pobřeží a jejich odměnou je přístup k moři. Další dva lordi ve vnitrozemí se spojili, aby zaútočili na ty, kteří žijí na pobřeží a za přístup k moři žádají nekřesťanské ceny. Lordi na pobřeží nechtěli zůstat pozadu a spojili se také, aby se mohli lépe bránit."
+
+#. same: the release has the same text
+msgctxt "town.5.4.0.name"
+msgid "fnv:509dd40b53de9c83"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.4.47.0.name"
+msgid "fnv:ffbc1dae02b3f3ca"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.69.50.0.name"
+msgid "fnv:fbb607fe28bf1598"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.47.66.0.name"
+msgid "fnv:e0b151199227559d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.57.6.0.name"
+msgid "fnv:0e16e1c294a495c8"
+msgstr ""

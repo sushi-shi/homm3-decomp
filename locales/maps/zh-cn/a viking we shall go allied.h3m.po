@@ -1,0 +1,250 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a viking we shall go allied.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:4a2ed1527432afef"
+msgstr "维京风暴(结盟)"
+
+msgctxt "map.description"
+msgid "fnv:13ff6f584c6f1ba0"
+msgstr ""
+"地点：欧洲\n"
+"时间：蒙昧时期\n"
+"欧洲诸侯们自相残杀，相互蚕食。维京蛮族趁此大好时机，大举入侵欧洲大陆，妄图成为这片大陆的新主人。"
+
+msgctxt "rumour.1"
+msgid "fnv:3d8fe2ab019dd728"
+msgstr "在爱尔兰西面的北海中，据说有一个被称为航船坟墓的可怕地方。"
+
+msgctxt "town.10.6.0.name"
+msgid "fnv:df46a695cd1b13a9"
+msgstr "雷克雅未克"
+
+msgctxt "town.86.34.0.name"
+msgid "fnv:187d4ec05e49bc0a"
+msgstr "奥斯陆"
+
+msgctxt "town.22.126.0.name"
+msgid "fnv:36b7adf5a4f0c69d"
+msgstr "格拉纳达"
+
+msgctxt "town.20.97.0.name"
+msgid "fnv:d15a0e282469b7d3"
+msgstr "圣地亚哥"
+
+msgctxt "town.25.37.0.name"
+msgid "fnv:600c51812bf2252b"
+msgstr "都柏林"
+
+msgctxt "town.10.114.0.name"
+msgid "fnv:a13f2d71441954f2"
+msgstr "里斯本"
+
+msgctxt "town.25.111.0.name"
+msgid "fnv:11b7bbf33842fa38"
+msgstr "马德里"
+
+msgctxt "town.107.129.0.name"
+msgid "fnv:fe8e736e3f91fd55"
+msgstr "帕勒莫"
+
+msgctxt "town.114.79.0.name"
+msgid "fnv:b928111edc4b2d05"
+msgstr "威尼斯"
+
+msgctxt "town.129.11.0.name"
+msgid "fnv:641c501939c77a11"
+msgstr "伯丁"
+
+msgctxt "town.71.99.0.name"
+msgid "fnv:339a12c6b63c357c"
+msgstr "尼斯"
+
+msgctxt "town.48.89.0.name"
+msgid "fnv:6fae5917d8aaef3f"
+msgstr "波尔多"
+
+msgctxt "town.114.54.0.name"
+msgid "fnv:924985461af8c14a"
+msgstr "华沙"
+
+msgctxt "town.139.86.0.name"
+msgid "fnv:d4914b4f1e556bbe"
+msgstr "萨拉热窝"
+
+msgctxt "town.93.60.0.name"
+msgid "fnv:867093d65b4dfd51"
+msgstr "柏林"
+
+msgctxt "town.123.41.0.name"
+msgid "fnv:bc24fa6152c05b35"
+msgstr "塔林"
+
+msgctxt "town.80.53.0.name"
+msgid "fnv:4687b2b8634b176b"
+msgstr "汉堡"
+
+msgctxt "town.63.78.0.name"
+msgid "fnv:cbb57d0e13c03ee0"
+msgstr "巴黎"
+
+msgctxt "town.78.69.0.name"
+msgid "fnv:68a5aa31927ff470"
+msgstr "法兰克福"
+
+msgctxt "town.89.82.0.name"
+msgid "fnv:1bedff04652ebc6e"
+msgstr "苏黎世"
+
+msgctxt "town.112.105.0.name"
+msgid "fnv:ca84192bef57ff34"
+msgstr "罗马"
+
+msgctxt "town.105.14.0.name"
+msgid "fnv:7f1ede3809c856c3"
+msgstr "斯德哥尔摩"
+
+msgctxt "town.103.94.0.name"
+msgid "fnv:0bf9f900e5804b1d"
+msgstr "热那亚"
+
+msgctxt "town.136.114.0.name"
+msgid "fnv:ca942474034d2406"
+msgstr "塔兰托"
+
+msgctxt "town.91.107.0.name"
+msgid "fnv:bde4b39a38195182"
+msgstr "摩纳哥"
+
+msgctxt "object.74.87.0.sign.text"
+msgid "fnv:780ec41582b73672"
+msgstr ""
+"北至巴黎\n"
+"南至尼斯\n"
+"东至苏黎世"
+
+msgctxt "town.48.66.0.name"
+msgid "fnv:dd2d08ad6da4494e"
+msgstr "加来"
+
+msgctxt "town.137.27.0.name"
+msgid "fnv:a7725c4778eb9ea4"
+msgstr "赫尔辛基"
+
+msgctxt "town.100.42.0.name"
+msgid "fnv:71b1cc4742210a45"
+msgstr "哥本哈根"
+
+msgctxt "town.37.34.0.name"
+msgid "fnv:1ac2ba8b087a835d"
+msgstr "格拉斯哥"
+
+msgctxt "town.37.54.0.name"
+msgid "fnv:de223b0a1d1dfb3f"
+msgstr "伦敦"
+
+msgctxt "object.54.4.0.sign.text"
+msgid "fnv:514677689861adf4"
+msgstr "祝贺你！你已经成功进入了北极圈。"
+
+msgctxt "object.11.119.0.sign.text"
+msgid "fnv:8c631e3f2b303d47"
+msgstr "现在进入葡萄牙。"
+
+msgctxt "object.34.101.0.sign.text"
+msgid "fnv:70f019d015810de8"
+msgstr "北至法国，南至西班牙和葡萄牙"
+
+msgctxt "object.75.74.0.sign.text"
+msgid "fnv:cb805fa7d8a00c57"
+msgstr "西至法国，东至德国"
+
+msgctxt "object.107.52.0.sign.text"
+msgid "fnv:adee662acc9a7a0e"
+msgstr "欢迎来到俄国北方，不过别招惹哥萨克骑兵！"
+
+msgctxt "object.89.27.0.sign.text"
+msgid "fnv:c09362f5fb4f4edd"
+msgstr "欢迎来到挪威，维京人的故乡！"
+
+msgctxt "object.33.56.0.sign.text"
+msgid "fnv:51fce5ee750ebef3"
+msgstr "英伦诸岛"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:99cc0ac59fc6ddda"
+msgstr "欢迎来到爱尔兰的翡翠岛"
+
+msgctxt "town.131.67.0.name"
+msgid "fnv:70c087de3ae75326"
+msgstr "基辅"
+
+msgctxt "town.143.47.0.name"
+msgid "fnv:f5b30ced9bebff69"
+msgstr "莫斯科"
+
+msgctxt "town.47.137.0.name"
+msgid "fnv:9485e91759f303a0"
+msgstr "阿尔及尔"
+
+msgctxt "town.20.135.0.name"
+msgid "fnv:365f4039d49208f0"
+msgstr "卡萨布兰卡"
+
+msgctxt "event.1.message"
+msgid "fnv:897eb7cbe8b16c5d"
+msgstr "你是维京部落的领袖，身体中流着维京皇室祖先的圣血。维京铁骑一向来去无踪，所到之处寸草不留。如今你决定进军欧洲大陆，把那些道貌岸然的诸侯们踩在脚下。任何人胆敢抵抗，等待他的将是地狱中的熊熊烈焰。万能的天神奥丁将时刻保佑你，放手大干一场吧！"
+
+msgctxt "event.2.message"
+msgid "fnv:848bc628e5270de2"
+msgstr ""
+"听说那些讨厌的斯堪的纳维亚半岛的蛮族又要入侵欧洲大陆了。这正是我们法兰西趁机扩张领土的好机会。不过南部的西班牙人和西北面的英国人都不是好惹的。特别要注意入侵意大利时千万别惹怒教皇。我们要向他证明，意大利并不能保证教庭的安全，还不如迁到巴黎来比较合适。嗯...，说不定这可能是个意外的收获。这主意真不错！\n"
+"\n"
+"上帝保佑法兰西！"
+
+msgctxt "event.3.message"
+msgid "fnv:eeef8b41dff54a05"
+msgstr "教皇得知那些维京强盗们已经开始登陆，并不断向俄国内陆地区渗透。他决定不惜一切力量阻止这些野蛮人的入侵。教皇授权你组织一支神圣的十字军，千方百计把这些异教徒赶入大海。虽然他们的实力不容小视，但教皇对你抱有很大信心。上帝会保佑你的，赶快出发吧！"
+
+msgctxt "event.4.message"
+msgid "fnv:608c98f3e118e9d8"
+msgstr "维京强盗们正大举向欧洲大陆展开进攻。要是让这些异教徒得逞的话，那可要天下大乱了。如果能把他们击退，教皇一定会对你另眼相看，而且还能趁机捞些别国的土地，何乐而不为呢！维京人是要好好教训一下了，不过那些法国人也不是什么好东西。他们那种傲慢的态度，令人看了就生气。要知道，只有我们西班牙才是世界上最强大的国家，我们是这里的主宰，任何人都必须匍匐在我们的脚下。"
+
+msgctxt "event.5.message"
+msgid "fnv:3572177a8086d89f"
+msgstr ""
+"那些讨厌的斯堪的纳维亚野蛮人又开始登陆向欧洲大陆发动进攻了。这次我们绝不会袖手旁观，一定要制止他们的暴行。俄国已经许诺，我们只要出兵和维京人开战，他们就会助一臂之力。\n"
+"\n"
+"法国警告我们一旦军队踏上他们的领土，就要向我们宣战。我们大英帝国可不会接受这种威胁，一定要教训一下他们。西班牙和意大利也不是什么好东西，他们一定会在这种时候趁火打劫。我们英勇无敌的皇家军队一定要保卫帝国的领土，并力争扩张帝国的版图。愿上帝保佑吾皇！"
+
+msgctxt "event.6.message"
+msgid "fnv:d3885d63ba5104fc"
+msgstr "教皇陛下授权你指挥这支英勇无敌的十字军部队。"
+
+msgctxt "event.7.message"
+msgid "fnv:1dc4c9457531c8f7"
+msgstr "海上掀起冲天的巨浪，狂风暴雨肆意蹂躏着这片大陆。智者告诉你这场风暴是雷电之神的恩赐，它会帮助你扫清一切障碍。向欧洲进军吧，荣耀与财富在等待它们真正的主人。"
+
+msgctxt "event.8.message"
+msgid "fnv:64445eab9d9ec001"
+msgstr "一场猛烈的风暴席卷整个大陆，摧毁了几乎所有的良田。可怕的饥荒正在不断蔓延，到处尸脬遍地，民不聊生。我们到底有何罪孽，竟会得到神灵如此的惩罚？"
+
+msgctxt "event.9.message"
+msgid "fnv:5a8f2fde13a2ba3d"
+msgstr "维京人对我们大陆发动的进攻，今天已经是第13天了。眼看自己的信徒被这些异教徒肆意蹂躏，屠杀，教皇陛下悲愤交加，不幸身染重病。教皇的安危关系到整个欧洲大陆的和平，大家为他祈祷吧。"
+
+msgctxt "event.10.message"
+msgid "fnv:8e165192f40e5a60"
+msgstr "教皇患病已经整整两个月了。看来病魔这次已经下决心把他带去见上帝了。教庭正在讨论下任教皇的合适人选。一旦有了结果，就会通知所有的欧洲诸侯。"
+
+msgctxt "event.11.message"
+msgid "fnv:be8749ad1edfd277"
+msgstr "听说教皇身染重病，快要去见他的上帝了。如今各路诸侯大军士气低落，无心恋战。看来这真是天助我也，最后决战的时刻到来了。只要攻占罗马，这些愚蠢的基督徒就会臣服在我们维京人的脚下。感谢万能的天神奥丁，我们是你忠诚的奴仆。我要告诉所有的战士，这次我们要是大功告成，就会成为维京人的英雄，终生金钱美女享用不尽。"
+
+msgctxt "event.12.message"
+msgid "fnv:9554e693f1225da5"
+msgstr "教皇的身体越来越差，整个大陆的局势也象他的身体一样越来越糟。这种黑暗的日子到底何时才到尽头？"

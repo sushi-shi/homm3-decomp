@@ -40,5 +40,6 @@ town\.view\.income	same	seen only with the cheat that shows all towns; left in E
 # Slips of the release.
 sptraits\.txt:(8|38|39|40|41|74|75|77):(30|31)	braces	an opening brace too many, or one too few, is the release's own slip; the title's colour begins or ends elsewhere, as it did there
 sptraits\.txt:62:29	braces	the release forgot the closing brace: the whole text shows in the title's colour, as it did there
+good witch, bad witch\.h3m:event\.3\.message	braces	two opening braces too many are the release's own slip; they change nothing on the screen
 tiny\.fnt:.*	glyph	the release's smallest font has a box for this letter; its texts in that font are numbers and names of keys
 mmenuqt\.def	seam	the release's own button on this title picture: its word reaches past the light around the skulls, and nothing shows by eye

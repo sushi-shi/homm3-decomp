@@ -33,6 +33,7 @@ target_sources(Heroes3 PRIVATE
   bitmap8.cpp
   ../ResourceManager/bitmap816.cpp
   ../ResourceManager/charset.cpp
+  ../ResourceManager/codepage.cpp
   border.cpp
   bottomviewsubwindow.cpp
   button.cpp
@@ -95,6 +96,7 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
+  maptext.cpp
   misc.cpp
   monframeinfo.cpp
   mousemgr.cpp
@@ -163,7 +165,7 @@ target_sources(Heroes3 PRIVATE
   winmgr.cpp)
 
 if(HOMM3_PLATFORM STREQUAL "POSIX")
-  target_sources(Heroes3 PRIVATE redrawcheck.cpp)
+  target_sources(Heroes3 PRIVATE redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
   target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
   target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
   if(EMSCRIPTEN)

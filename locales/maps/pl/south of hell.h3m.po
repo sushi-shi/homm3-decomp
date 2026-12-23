@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: south of hell.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:d75dff463bec12ce"
+msgstr "Na południe od piekła "
+
+msgctxt "map.description"
+msgid "fnv:bc652addcf2e437f"
+msgstr "Z północy dotarła broszura, w której jest napisane: \"Chodźcie do nas! W piekle nie jest tak źle. Mamy podgrzewane baseny, kąpiele w gorącym błocie...\" Rozwiązania były oczywiste: propozycja została odrzucona i podjęta decyzję, aby siłą zająć krainy na południu. "
+
+msgctxt "rumour.1"
+msgid "fnv:25ba8fccd764c473"
+msgstr "Mówi się, że piekłu pomaga samo bóstwo ognia."
+
+msgctxt "town.12.102.0.event.1.message"
+msgid "fnv:d34e827fb7a4c586"
+msgstr "Miejscowe stwory zbierają się u twojego boku, gdy dowiadują się, że w piekle są tak wysokie podatki, że z pewnością wszystkich zrujnują."
+
+msgctxt "town.12.102.0.event.2.message"
+msgid "fnv:9fbabf5fa3e5e569"
+msgstr "Podnosisz nieco podatki, żeby mieć czym zapłacić za nowe wojska."
+
+msgctxt "object.50.75.0.guard.proposal"
+msgid "fnv:21a85e3e42cdfe23"
+msgstr "Za to miasto trzeba zapłacić cztery tysiące sztuk złota. "
+
+msgctxt "object.50.75.0.guard.progress"
+msgid "fnv:1e429b9dd9cb4a91"
+msgstr "Skoro nie masz 4000 sztuk złota, to pewnie ci się nie przyda. "
+
+msgctxt "object.50.75.0.guard.completion"
+msgid "fnv:a11791bfe7adad8d"
+msgstr "Strażnicy sprzedają ten zamek. Oddadzą go za 4000 sztuk złota. Płacisz? "
+
+msgctxt "object.5.44.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr "Witamy w PIEKLE! Życzymy miłego pobytu."
+
+msgctxt "object.21.45.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr "Witamy w PIEKLE!Życzymy miłego pobytu."
+
+msgctxt "object.63.50.0.sign.text"
+msgid "fnv:6a7e8e4226a557f3"
+msgstr "Witamy w PIEKLE! Jeśli jest ci za gorąco, to wyjdź z kuchni (tzn. z piekła)."
+
+msgctxt "object.96.43.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr "Witamy w PIEKLE! Życzymy miłego pobytu."
+
+msgctxt "object.49.42.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr "Witamy w PIEKLE! Życzymy miłego pobytu."
+
+msgctxt "object.51.76.0.sign.text"
+msgid "fnv:4ab29f1e41288cb4"
+msgstr "Miasto na sprzedaż... kto pierwszy, ten lepszy (pierwszy zakup wiąże się z niewielką opłatą)."
+
+msgctxt "object.64.69.0.bottle.text"
+msgid "fnv:bf3d740f1d66f51a"
+msgstr "Piekło nie wpada w szał jak wzgardzona niewiasta. "
+
+msgctxt "town.101.101.0.event.1.message"
+msgid "fnv:d34e827fb7a4c586"
+msgstr "Miejscowe stwory zbierają się u twojego boku, gdy dowiadują się, że w piekle są tak wysokie podatki, iż nie byłyby w stanie ich płacić."
+
+msgctxt "town.101.101.0.event.2.message"
+msgid "fnv:9fbabf5fa3e5e569"
+msgstr "Podnosisz nieco podatki, żeby mieć czym zapłacić za nowe wojska."
+
+msgctxt "event.1.message"
+msgid "fnv:767c1eac686c2b6e"
+msgstr "Szpiedzy donoszą, że piekło przemyciło kilku 'doradców', którzy mają 'przekonać' cię, iż ich oferta jest dla ciebie jedynym wyjściem."
+
+msgctxt "event.2.message"
+msgid "fnv:b61475cb1d7d81e4"
+msgstr "Twój odwieczny wróg postanowił pomóc ci odeprzeć zakusy piekła. Trudno czasami zaufać komuś, z kim się kiedyś walczyło, ale piekło jest tak duże, że każda pomoc się przyda."

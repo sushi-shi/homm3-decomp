@@ -22,6 +22,7 @@
 #include "bitmap816.h"
 #include "netmsg.h"
 #include "remote.h"
+#include "redrawcheck.h"
 #include "seerhut.h"
 #include "townmgr.h"
 #include "philai.h"
@@ -35,6 +36,7 @@
 #include "campaignbrief.h"
 #include "creature_bank.h"
 #include "creaturegenerator.h"
+#include "drawfix.h"
 #include "exec.h"
 #include "global.h"
 #include "herospec.h"
@@ -1806,7 +1808,7 @@ void set_town_help(char* buffer, const NewmapCell* cell)
 {
     town* current_town = gpGame->GetTown(cell->extraInfo);
     sprintf(buffer, "%s, %s",
-        current_town->cName.c_str(),
+        current_town->get_name(),
         townManager::GetTownTypeName(TTownType(cell->objectIndex)));
 }
 
@@ -1815,7 +1817,7 @@ void set_hero_help(char* buffer, const NewmapCell* cell)
     hero* current_hero = gpGame->GetHero(cell->GetHeroId());
     sprintf(buffer,
             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-            current_hero->name, current_hero->get_class_name());
+            current_hero->get_name(), current_hero->get_class_name());
 }
 
 void set_pyramid_help(
@@ -3426,6 +3428,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
 
     gpMouseManager->Disable();
     cursorDrawn = 0;
+    HOMM3_CHECK_MAP_DRAWN();
 
     int x;
     int y;
@@ -6362,11 +6365,11 @@ void advManager::TownQuickView(int townId, int x, int y,
         playerData& enemy_player = gpGame->player[thisTown->playerOwner];
         type_building_id building;
 
-        msg = thisTown->cName;
+        msg = thisTown->get_name();
         msg += "\n\n";
         if (thisTown->garrisonHero >= 0) {
             const hero* this_hero = gpGame->GetHero(thisTown->garrisonHero);
-            msg += this_hero->name;
+            msg += this_hero->get_name();
             first = false;
         }
 
@@ -7548,6 +7551,10 @@ void advManager::StartLocalPlayerTurn()
     if (gpCurPlayer->IsLocalHuman()) {
         if (gbGoSolo) {
             gbGoSolo = false;
+#if HOMM3_FIX_DRAWING
+            // The last step of a computer's hero is drawn, but not shown yet.
+            gpWindowManager->UpdateScreen();
+#endif
             NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                                 NORMAL_DIALOG_YESNO, 2000);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {

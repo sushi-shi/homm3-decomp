@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: free for all.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:102a4eb54f14dbb7"
+msgstr "Tutti contro tutti"
+
+msgctxt "map.description"
+msgid "fnv:c0c8fcb0568bcc99"
+msgstr "Siete voi contro sette avversari in questa mega-rissa, ma dovete convincere gli altri ad aiutarvi, almeno fino a che non sarete forti a sufficienza per fare da soli. Scenario perfetto per una partita multigiocatore all'ultimo sangue!"
+
+msgctxt "event.1.message"
+msgid "fnv:a66d28bf63169149"
+msgstr "Per intere generazioni, questo territorio è sempre stato diviso. Diverse credenze religiose e politiche hanno reso quella che un tempo era la più grande nazione del mondo una regione spaccata in otto fazioni."
+
+msgctxt "event.2.message"
+msgid "fnv:d72acb71b520815b"
+msgstr "Nessuna fazione è mai riuscita a ottenere il controllo: ogni volta che un gruppo ha mostrato i denti, gli altri si sono uniti per combatterlo. In ogni caso, tutti stanno cercando di diventare sempre più potenti."
+
+msgctxt "event.3.message"
+msgid "fnv:1ffb2d474d501447"
+msgstr "Attualmente, tutte e otto le fazioni sono quasi allo stesso livello e non esiste alcuna alleanza. Riuscirete a convincere i vostri vicini a non attaccare la vostra fazione per un po', così da poter assemblare il vostro esercito? Riunire questo territorio sotto un solo comando... IL VOSTRO!"

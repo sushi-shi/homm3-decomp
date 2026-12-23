@@ -15,6 +15,7 @@ target_sources(ResourceManager PRIVATE
   bitmap24.cpp
   bitmap816.cpp
   charset.cpp
+  codepage.cpp
   csequence.cpp
   csprite.cpp
   cspriteframe.cpp
@@ -28,5 +29,9 @@ target_sources(ResourceManager PRIVATE
   resourcemanager.cpp
   sample.cpp
   textresource.cpp)
+
+if(HOMM3_PLATFORM STREQUAL "POSIX")
+  target_sources(ResourceManager PRIVATE drawprobe.cpp)
+endif()
 
 target_link_libraries(ResourceManager PRIVATE zlib)

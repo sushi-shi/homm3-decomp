@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: carpe diem.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:7f750a80ee96892f"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:0f29ab35a16b48ab"
+msgstr "Il y a quelques années, les dieux décidèrent de ne plus s'investir dans les affaires du monde. Aujourd'hui, l'anarchie est totale. Chacun impute le départ des dieux aux autres. Assis sur votre trône, vous décidez que vous êtes le seul qui mérite de gouverner."
+
+msgctxt "object.66.0.1.scroll.message"
+msgid "fnv:c09e8c632fa77891"
+msgstr "Alors que vous vous baissez pour ramasser le vieux parchemin, vous entendez quelqu'un bouger derrière vous. Vous vous retournez et apercevez des archers dans les arbres. Vous ne savez pas vraiment pourquoi, mais vous êtes certains qu'ils attaqueront si vous ramassez ce parchemin. Désirez-vous prendre le parchemin ?"
+
+msgctxt "event.1.message"
+msgid "fnv:e39e54b4c4f5910e"
+msgstr "Vous avez tendance à penser que les dieux n'ont jamais abandonné les hommes, mais bien que les hommes ont abandonné leurs dieux. Pour les faire revenir, vous devez amener les gens à croire aux dieux à nouveau, par la force si nécessaire."
+
+msgctxt "event.2.message"
+msgid "fnv:8d1427879918efdb"
+msgstr "Vous n'aurez pas mis bien longtemps à réaliser que les gens ne se prosterneront pas si facilement devant un nouveau dieu. Bien, si c'est la guerre qu'ils veulent, c'est une guerre qu'ils auront !"
+
+msgctxt "event.3.message"
+msgid "fnv:81b44afa4a4b9e3f"
+msgstr "Au fait du prix de la guerre, vous donnez quelques ressources afin d'accélérer un peu les choses."

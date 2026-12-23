@@ -60,6 +60,10 @@ inline void Dispose(resource* item)
 // opened; the selection then stays as it was.
 bool SelectLanguageArchive(const char* path);
 
+// A copy of a font of the language archive at path or, for NULL, of the
+// game's own archives, whatever language is selected. NULL if it is not there.
+font* LoadFontOf(const char* path, const char* name);
+
 LODFile* PointToSpriteResource(const char* name);
 LODFile* PointToBitmapResource(const char* name);
 

@@ -17,6 +17,7 @@
 #include "hero.h"
 #include "DC_precompiledheaders.h"
 #include "mapcell.h"
+#include "maptext.h"
 #include "savegame.h"
 #include "secondaryskill.h"
 #include "smackmgr.h"
@@ -124,7 +125,7 @@ struct HeroExtra {
     type_point location;
     char PatrolRadius;  // A negative radius disables patrolling.
     bool m_hasCustomBiography;
-    std::string m_biography;
+    MapText m_biography;
     // -1 keeps the default sex for this hero.
     int m_sex;
     bool m_customSpells;
@@ -349,8 +350,8 @@ public:
 
 class NewSMapHeader : public CMapHeaderData {
 public:
-    std::string Name;
-    std::string Description;
+    MapText Name;
+    MapText Description;
     std::bitset<kNumHeroes> m_availableHeroes;
     int Get(const char* directory, const char* filename, int campaignMap);
     int Read(TAbstractFile* infile, int campaignMap);
@@ -358,6 +359,7 @@ public:
     int Load(TAbstractFile* infile, int saveVersion);
     // Map strings carry a four-byte length. Saved strings use two bytes.
     static int readString(TAbstractFile* infile, std::string& s);
+    static int readString(TAbstractFile* infile, MapText& text);
     int readVictoryCondition(char type, TAbstractFile* infile);
     int readLossCondition(char type, TAbstractFile* infile);
     int saveVictoryCondition(char type, TAbstractFile* outfile);
@@ -405,7 +407,7 @@ struct TownExtra {
     char bCustomArmies;
     armyGroup townArmy;
     char bCustomName;
-    std::string cName;
+    MapText cName;
     TTownType townType;
     char bIsGrouped;
     // The first mask forbids spells in the guild. The second requires them.
@@ -553,6 +555,12 @@ public:
     int save(TAbstractFile* outfile);
     int load(TAbstractFile* infile);
     void setup();
+    TMapOfText get_map() const;
+
+private:
+    // The scenario's file. The list of saved games puts the save's own name into
+    // m_mapSetup.
+    std::string m_mapFile;
 };
 
 // UpdateGameVars uses both tables to restore the player slots.
@@ -573,7 +581,7 @@ public:
 
 struct Sign {
     unsigned char hasText;
-    std::string signText;
+    MapText signText;
 
     Sign() : hasText(0) {}
 };
@@ -626,7 +634,7 @@ public:
     game();
     ~game();
     struct TRumour {
-        std::string RumourText;
+        MapText RumourText;
         unsigned char Unavailable;
     };
     // No Windows use is known.
@@ -783,7 +791,9 @@ public:
     // Human players may have a preselected hero in this optional array.
     void CreateTownHeroes(THeroID* startingHeroIds);
     static int saveString(TAbstractFile* outfile, std::string& s);
+    static int saveString(TAbstractFile* outfile, const MapText& text);
     static int loadString(TAbstractFile* infile, std::string& s);
+    static int loadString(TAbstractFile* infile, MapText& text);
 
 private:
     int LoadRumours(TAbstractFile* infile);
@@ -847,7 +857,7 @@ public:
     void ShowHeroesLogo();
     void SetMapSize(int width, int height);
     void CheckForTimeEvent();
-    void GiveTimeEventReward(const TTimedEvent& thisEvent);
+    void GiveTimeEventReward(const TTimedEvent& thisEvent, const char* message);
     void CheckForTownEvent();
     void GiveTownEventReward(const TTownEvent& thisEvent);
     bool IsHuman(int gamePos) const;
@@ -1125,7 +1135,7 @@ public:
 
     const char* GetTownName(int iTownId) const
     {
-        return GetTown(iTownId)->cName.c_str();
+        return GetTown(iTownId)->get_name();
     }
 
     mine* GetMine(int which) { return &minePool[which]; }

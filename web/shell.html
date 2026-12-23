@@ -291,6 +291,12 @@
     // sound to /shots and starts by itself on packaged data, or as soon as
     // a folder is chosen.
     async function testSetUp(module) {
+      // For the browser test: the log of what the player sees and hears,
+      // and forced stalls of the game (src/Platform/Trace.h).
+      if (query.has('feel')) {
+        module.ENV.HOMM3_FEEL_LOG = '/feel.log';
+        module.ENV.HOMM3_FEEL_STALLS = query.get('feel');
+      }
       if (!query.has('replay')) return;
       module.addRunDependency('replay');
       const text = await (await fetch(query.get('replay'), { cache: 'no-cache' })).text();

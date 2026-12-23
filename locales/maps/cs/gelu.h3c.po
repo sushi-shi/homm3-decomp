@@ -1,0 +1,255 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelu.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6099f5c8d04293c7"
+msgstr "Elixír života"
+
+msgctxt "campaign.description"
+msgid "fnv:c9c7781fc244f43a"
+msgstr "Gelu hodně měsíců tvrdě trénoval, aby se mohl stát členem erathijské elitní jednotky Lesní hlídka. Jeho závěrečným úkolem je poskládat artefakt známý jako Elixír života. Musí najít tři komponenty, ze kterých se artefakt skládá, a vyrvat je z rukou nekromantů."
+
+msgctxt "scenario.1.region"
+msgid "fnv:c5654281c54c928e"
+msgstr "Tato oblast je speciální výcvikovou oblastí a je místem tvé závěrečné zkoušky. Mnozí tímto testem neprošli, ale ještě více jich uspělo. Hodně štěstí."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:296495efac51af2c"
+msgstr "Lesní hlídka je očima a ušima Erathie. Jdeme tam, kde jsme nejvíce potřební. Většinou jsou to úkoly, které by tradiční armáda nezvládla. Jsme stíny lesa, které všechno vidí a přinášejí tichou smrt svými luky. Ve výcviku jsi byl velice úspěšný. Teď nastal čas tvé závěrečné zkoušky. Místem, kde zkoušku složíš, bude malé údolí poblíž hor Gaia. Vyčisti krajinu od všech nepřátel a získáš své postavení v Lesní hlídce. Hodně štěstí."
+
+msgctxt "scenario.2.region"
+msgid "fnv:b099eb4d7aa5211b"
+msgstr "Tuto oblast zamořili loupežníci. Kdykoliv to bude možné, navštiv cech zlodějů. Získáš tam velice cenné informace."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:cfd031991ef3ead6"
+msgstr "Zvěsti říkají, že Prsten vitality, který je jedním z komponentů Elixíru života, se nachází na jihu AvLee v oblasti Shantanna. O prsten usiluje také temný rytíř. Ten byl viděn, jak rozmlouvá s loupežníky, kteří již delší dobu sužují oblast. Rytíř však potřebuje získat čas pro nalezení prstenu a my věříme, že prsten nalezneš jako první."
+
+msgctxt "scenario.3.region"
+msgid "fnv:be21260485cce836"
+msgstr "Dračí pány nezná žádná z rozumných bytostí, ale snad se ti je povede přemluvit, aby se vzdali prstenu bez krveprolití."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:085b9516785d7016"
+msgstr "V údolí Dagrond je ukryt Prsten života, druhá složka Elixíru života. V údolí žije mocná skupina elfské šlechty. Jejich úkolem je hlídat několik slují zlatých a zelených draků. Tito dračí pánové byli vždy věrní AvLee, ale máme strach, aby jeden z nich nebyl nekromantem. Jestliže tento zrádce nalezne prsten dříve než ty, stane se příliš silným na to, aby mu vojska AvLee odolala."
+
+msgctxt "scenario.4.region"
+msgid "fnv:93f414381a63a46d"
+msgstr "Upíří lord Vokial užívá ampulku Krve života jako doplněk svého krmení. Vezmi mu ji a on bude nucen přejít k tradičnímu způsobu stravování. Tím, že mu ji ukradneš, mu způsobíš velkou škodu a potíže."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:d911189ea6c29786"
+msgstr "Pro vytvoření Elixíru života je nutná poslední část, která je v nemrtvých rukou vampýřího lorda Vokiala. Povídá se, že mu Ampulka krve života umožňuje přežívat, aniž by se musel uchýlit k ohavnějšímu způsobu stravování. I když tento artefakt může udržet zlo tam, kde je, nutně ho potřebujeme. Musíš najít způsob, jak od Vokiala ampulku získat. Pamatuj, ne každý úkol se dá splnit přímou cestou. Používej své schopnosti moudře, ale zůstaň neoblomný."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:8882846f3d863c32"
+msgstr "Povedlo se mi získat Elixír života a zachránit AvLee před hrozbou nekromantů z Deyji. Tím jsem si vydobyl čestné místo v Lesní hlídce. Už se těším na čestnou službu při ochraně této nádherné země, kterou tak moc miluji."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:67eef81c8cd4b935"
+msgstr "Závěrečná zkouška"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e5b348d933976a22"
+msgstr "Gelu vyhraje, pokud zničí všechny nepřátele. Pokud v boji padne, je vše ztraceno. Všichni hrdinové mohou postoupit na 10. úroveň, ale Gelu a dva další hrdinové si přenášejí své zkušenosti, schopnosti a kouzla do dalšího scénáře."
+
+msgctxt "scenario.1.object.34.4.0.monster.message"
+msgid "fnv:4ce59d151f19e118"
+msgstr "\"Pane, jsme připraveni. Jaké jsou vaše rozkazy?\""
+
+msgctxt "scenario.1.object.31.1.0.monster.message"
+msgid "fnv:104fc757886b7052"
+msgstr "\"Čekáme na tvé rozkazy.\""
+
+msgctxt "scenario.1.object.17.5.0.monster.message"
+msgid "fnv:f00454f3aec145ae"
+msgstr "Zlověstné stíny nevěští nic dobrého. Náhle zaslechneš syčení stovek hadů. Než se stihneš otočit na cestu zpět, ukázalo se několik desítek medúz, které na tebe okamžitě zaútočí."
+
+msgctxt "scenario.1.object.16.16.0.box.message"
+msgid "fnv:1138da86bfe0bc72"
+msgstr "Ze skříňky před sebou máš tajemný pocit. Sálá z ní žár a kolem pulzuje různobarevná mlha."
+
+msgctxt "scenario.1.object.20.13.0.event.message"
+msgid "fnv:2a208725dc6d7bb0"
+msgstr "Toto město vypadá jako perfektní místo pro tvoji základnu. Zaber ho a urychleně vystavěj. Ale buď obezřetný! Zatímco budeš na výpravě, mohli by se objevit tví protivníci a zabrat ho. Vždy v něm nechávej nějakou zálohu a jednoho ze svých pobočníků, aby ho chránili před případnými útoky."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:aff68658bce8fc6b"
+msgstr "Blahopřeji, kadete. Máš před sebou poslední zkoušku, která tě dělí od tvého přijetí do Lesní hlídky. Podrob si tuto oblast v údolí poblíž hřebenu Gaia. Tato krajina je plná zrůd, je v ní několik měst a několik členů Lesní hlídky, kteří jsou přestrojeni za mocné nepřátele. Krajem se dá lehce cestovat, takže orientace by ti neměla dělat problémy. Abys prošel touto zkouškou, musíš porazit každého v této zemi. Hodně štěstí, kadete. Ať tě ochraňuje světlo."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:eec18f0a750f0cd5"
+msgstr "Od začátku tvé zkoušky uplynulo již 30 dnů. Trvá ti to příliš dlouho. Jako člen Lesní hlídky musíš být schopen rychlých přesunů a nečekaných výpadů na nepřítele. Musíš dokázat zaútočit, dokud jsou tví nepřátelé slabí a zranitelní, dokud neznají naši aktivitu a pravděpodobně vůbec nepočítají s nějakými útoky. Zrychli svou činnost a bezodkladně zajisti bezpečnost této krajiny. Na tvé pohotovosti závisí další životy."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:fe65931affcf6838"
+msgstr "Kadete, tvůj postup je vyloženě komický. Oblast této velikosti by měla být už dávno pod tvou ochranou. Mise Lesní hlídky vyžadují rychlost, utajení a výkonnost. Možná bychom měli znovu přehodnotit tvůj postup a poslat tě zpět do výcviku. Tak si pospěš a zaber tuto oblast!"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:c3b2753cbb3ed33c"
+msgstr "Hraničáři v Lesní hlídce se musí umět vypořádat s množstvím nejrůznějších nepředvídaných obtížných situací. Stane se, že přijde doba, kdy věci nejdou tak, jak byly naplánované, nebo jak se očekávalo. Teď právě takováto doba nastala. Několik zásobovacích oddílů bylo přepadeno a všechny zásoby byly ukradeny. Poraď si s tou situací, jak nejlépe umíš."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:402a43ed1ea725e2"
+msgstr "Zabijáci"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:96e1a3de9fff4309"
+msgstr "Abys vyhrál tento scénář, musíš zastavit skupinu zlodějských lordů z AvLee dřív, než prodají Prsten vitality temným rytířům z Deyji. Pokud Gelu v boji zemře, je vše ztraceno. Gelu může postoupit maximálně na 15. úroveň a do dalšího scénáře si přenáší zkušenosti, schopnosti a kouzla."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.30.31.0.name"
+msgid "fnv:737aa870fa1ad376"
+msgstr ""
+
+msgctxt "scenario.2.object.1.69.0.seer.proposal"
+msgid "fnv:c3993e1fc21576d8"
+msgstr "Můj přítel Phelan mi řekl, abych očekával bledého válečníka jménem Gelu. Ty jsi kdo?"
+
+msgctxt "scenario.2.object.1.69.0.seer.progress"
+msgid "fnv:bae80119e09eb64e"
+msgstr "Bylo mi řečeno, abych očekával Gelu. Pokud ho někde potkáš, dej mu vědět, kde se nachází můj domov."
+
+msgctxt "scenario.2.object.64.2.0.seer.proposal"
+msgid "fnv:958a4c6e7742647d"
+msgstr "Než ti řeknu, kde se nachází prsten, musíš mi dokázat, že jsi hoden ho získat. Přines mi proto Medaili za statečnost. Bez ní se zpět nevracej."
+
+msgctxt "scenario.2.object.64.2.0.seer.progress"
+msgid "fnv:96c5bd27b9d9cf48"
+msgstr "Ještě pořád jsi nenalezl Medaili za statečnost? Tsk, tsk. Myslel jsem si, že jsi mnohem lepší. Vrať se zpět do divočiny a hledej lépe. Jen tak ti prozradím, kde se Prsten vitality nachází."
+
+msgctxt "scenario.2.object.64.2.0.seer.completion"
+msgid "fnv:bcca9d0f1513dcf4"
+msgstr ""
+"Prokázal jsi své schopnosti. Proto ti sdělím, kde se prsten nachází.\n"
+"\n"
+"Má ho poustevník, který bydlí v malé chatrči na jihozápad odtud. Ukrývá ten prsten a dá ho pouze tomu, o kom usoudí, že je toho hoden. Upozorním ho na tvůj příjezd. Vezmi si tato Andělská křídla, která zrychlí tvůj pohyb. Až tam dorazíš, dostaneš to, co hledáš."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:cb2a895e0a2f61c8"
+msgstr ""
+"Lesní hlídka má za úkol získat několik artefaktů potřebných pro vytvoření Elixíru života. Pokud by tento mocný nápoj padl do rukou nekromantům z Deyji, mohli by zneužít jeho blahodárné účinky pro své zvrácené cíle.\n"
+"\n"
+"Ty, Gelu, jsi byl vybrán jako vůdce výpravy do krajiny, která je pod kontrolou zvrhlých lupičů. Věří se, že právě oni mají Prsten vitality. Nebo alespoň vědí, kde se nachází. Musíš je zastavit a prsten získat, než jej prodají nekromantům. Nejde jen o tvůj život, ale i o životy mnoha dalších. Nezklam nás. Hodně štěstí."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a42ff4380ad0484e"
+msgstr "Tvoji zvědové vypravují o věštci na severovýchodě, který ví, kde se Prsten vitality nachází. Najdi ho, zjisti, kde je prsten, a jdi pro něj. Buď obezřetný! Po prstenu pátrají také nekromanti."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3521103fd62a22df"
+msgstr "Vládcové této krajiny jsou zabijáci a šílenci. Okrádají karavany, přepadávají vesnice a vyvražďují posádky. Vůbec přitom nemyslí na následky, které to způsobí této krajině. Jsou tak pošetilí, že chtějí prodat Prsten vitality nekromantům. Za zlato, které naplní jejich pokladnice, jsou ochotni zradit své krajany. Neber na tyto zrádce vůbec žádné ohledy a neměj s nimi slitování."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:065613a431397bb1"
+msgstr "Zvědové ti ohlásili, že jeden z vládců této krajiny navázal styk s nekromanty a v dohledné době se s nimi chce setkat. Základem je čas. Pokud by prsten padl do rukou nekromantů, musel bys o něj svést tvrdý boj. Použij všechny dostupné prostředky, abys udržel prsten mimo dosah těch zrůd. Pamatuj, že nejlepší obranou je rovnou zaútočit: vyčisti oblast od zabijáků dřív, než se stihnou zorganizovat a ukrást prsten. Deyju napadni, jen pokud to bude bezpodmínečně nutné."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:1bc43b4c5a691359"
+msgstr "Na severovýchodě žije starý kouzelník jménem Feredor. Popros ho o radu, ale věz, že prsten přímo od něho nedostaneš. Věštec prý tvrdí, že je pouze zkouškou pro ty, kteří prsten hledají. Splň jeho úkol, abys artefakt získal."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:3529b90199a9835a"
+msgstr "Včera v noci byl tvůj spánek přerušován hrozivými sny a temnými vizemi událostí, které přijdou. Pronásledovaly tě obrazy zakuklených postav, které tě stíhaly s napřaženýma kostnatýma rukama napříč travnatou plání. Postavy za sebou nechávaly zpustošenou zemi plnou nemrtvých zrůd. Ve tvé mysli a duši se ozýval zlověstný smích. Probudil ses otřesen, ale pevně rozhodnut získat Prsten vitality."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:5c42e682aeb97d35"
+msgstr "Dej si pozor. Tato krajina byla místem slavné bitvy a teď je svatou zemí. Neznesvěcuj ji."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:03064c474e177903"
+msgstr "Lupiči zaútočili na tvé zásobovací oddíly a ukradli nějaké suroviny."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:61bc9aa7771e5c93"
+msgstr " Údolí dračích pánů "
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7a1ada6533e8f413"
+msgstr "Toto údolí je zemí dračích pánů. Musíš je porazit a najít Prsten života. Pokud Gelu zemře v boji, vše je ztraceno. Gelu může postoupit na 20. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do dalšího scénáře."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:26c65b61e9d80c6f"
+msgstr ""
+"Kdesi v údolí Dagrondu je Prsten života, druhá složka potřebná pro vytvoření Elixíru života. Prsten se nachází v údolí, kde žijí dračí páni. Dračí páni mají v oblibě zelené a zlaté draky, kteří žijí všude v AvLee. Jeden z dračích pánů v této oblasti je zkažený a chystá spiknutí proti AvLee. Domníváme se, že je v spolku s Deyjou a spolupracuje s nekromanty.\n"
+"\n"
+"Tento muž zjistil, že prsten je někde tady, a chtěl by ho získat sám pro sebe. Ty mu v tom musíš zabránit. Získej prsten pro nás, abychom mohli vytvořit Elixír života dřív, než po něm natáhnou své drápy nekromanti."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:9986bedea21198b7"
+msgstr "Teď už víme zcela jistě, že dračí pán pracuje proti AvLee a jeho lidem. Je ve spolku s temnými silami, bytostmi tak pokroucenými, že bys spíše uvěřil, že je to poctivý člen avLeeské šlechty než podlý vrah. Tvář, kterou ukazuje světu, říká, že je to velice respektovaný dračí pán, zatímco na druhé straně dovoluje nekromantům v tichosti sklízet naše lidi. Pokud jej a jeho stoupence zničíš, prokážeš AvLee velikou službou. Získáš slušnou odměnu a tvé jméno si budou pamatovat všechny příští generace."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:58e21b40582e68d8"
+msgstr "Pověsti říkají, že Prsten života se nachází poblíž ohnivého jezera."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:895b2ba86388a3bf"
+msgstr "Tvá práce pro lorda Falorela výrazně posílila tvé schopnosti. Od svého odchodu z akademie Lesní hlídky jsi neměl chvilku oddechu. I když se obáváš budoucích temných časů, cítíš, že se podílíš na důležité výpravě. Elixír života pomůže vyléčit mnoho nemocných v AvLee."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:6838d7c7d11f7665"
+msgstr "Ráno k tobě vítr donesl zápach kouře. Máš tušení, že ohnivé jezero, které hledáš, se nachází směrem na jih.."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e74a3c70271b10a6"
+msgstr "Noční zloděj"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8585a1c001de4628"
+msgstr "Abys vyhrál, musíš získat od upířího lorda Vokiala Ampulku krve, již potřebuješ k vytvoření Elixíru života. Pokud Gelu zemře, tvá mise končí. Gelu může postoupit na 25. úroveň, ale své schopnosti, zkušenosti a kouzla si přenese do své další kampaně."
+
+msgctxt "scenario.4.object.71.14.0.seer.proposal"
+msgid "fnv:03b9be91443b62d9"
+msgstr "\"Psst. Hej! Tady jsem. Slyšeli jsme, že hledáš ampulku, kterou vlastní jeden z upířích lordů. My z cechu zlodějů také hledáme několik věcí. Udělej nám laskavost a my se ti odplatíme stejně. Pokud nám přineseš Meč titánů a Štít strážce, můžeme pro tebe z domova toho upíra ukrást potřebnou ampulku. Tak co? Uděláme spolu kšeft? Myslím si, že ano.\""
+
+msgctxt "scenario.4.object.71.14.0.seer.progress"
+msgid "fnv:c064c92509ffcc9f"
+msgstr "\"Ještě to nemáš? Jestli chceš získat tu ampulku, uděláš líp, když odejdeš a budeš se snažit víc. Rozuměl jsi?\""
+
+msgctxt "scenario.4.object.71.14.0.seer.completion"
+msgid "fnv:d1a8880597522fb5"
+msgstr "\"Výborně! Teď můžeme mluvit o obchodu. Takže uděláme kšeft. Dej nám Meč titánů a Štít strážce a my ti za to dáme Ampulku krve. Takhle je radost obchodovat, ne?\""
+
+msgctxt "scenario.4.object.7.67.0.monster.message"
+msgid "fnv:a6ed76c110b59881"
+msgstr "Ty si troufáš vstoupit do naší blízkosti, abys nás okradl! Za chvíli budeme hodovat na tvých zuhelnatělých pozůstatcích."
+
+msgctxt "scenario.4.object.67.69.0.monster.message"
+msgid "fnv:77601a4f5223b1ad"
+msgstr "Zloději! Vzbuďte se, mé děti, dorazil nám oběd!"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:1ce80c16b88fde9b"
+msgstr "Přišel čas, abys získal poslední složku, která je potřebná pro vytvoření Elixíru života, Ampulku krve. Po dlouhou dobu byla ampulka v drápech upířího lorda Vokiala, který ji používá jako doplněk své stravy, když v nouzi potřebuje lidskou krev. Říká se, že tradiční způsob krmení se mu zdá odporný, zaostalý a nehodný někoho takového, jako je on. Ukradení artefaktu bude mít za následek dvě věci: zkompletování Elixíru života a velké problémy pro Vokiala. Mohlo by ho to dokonce zničit, ale pochybuji, že bychom měli takové štěstí."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:4c69608e9b9409dd"
+msgstr "Gelu, dosud jsi nám sloužil dobře. Já, lord Falorel, jsem potěšen tvou službou a podám o tom zprávu tvým nadřízeným v Lesní hlídce. Toto riskantní spojení s Erathií nám slouží dobře a já se brzy vydám na dlouhou cestu, abych si vyléčil svá zranění z timberských válek. Tvoji oddanost odměním malým množstvím zlata. Prosím, přijmi tento můj vděk za oddanost, s níž chráníš AvLee a její lid."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:1a1a1e67eb781e3a"
+msgstr "Vokial je mocný upíří lord a bude dobře hlídán. Až vyrazíš do Deyji pro ampulku, buď obezřetný. Na zloděje, jako jsi ty, si tam dávají pozor."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f7329e21e11472f0"
+msgstr "Pověsti praví, že Meč titánů se nachází v nějakém údolí na jihozápadě a je hlídán černými draky."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:b50af6a90205b4d7"
+msgstr "Kolemjdoucí poutník ti řekl historku o třpytivém štítu, který kdysi viděl při svém putování někde na jihovýchodě. Dokonce ho chtěl vzít, ale zahnali ho červení draci."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:0bd89051951a1f1d"
+msgstr "Dej si pozor na cech zlodějů. Jsou zrádní a mazaní. Ujisti se, že máš věc, kterou po tobě chtějí, a než jim ji předáš, vždy chtěj nejdříve vidět to, co ti nabízejí."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:57224a3b535c8f1f"
+msgstr ""
+"Až získáš Ampulku krve, tak ji zkombinuj s Prstenem života a Prstenem vitality - tak stvoříš Elixír života. Musíš mít všechny tři předměty, abys elixír vytvořil, a pokud budou všechny tři artefakty pohromadě, bude existovat i elixír.\n"
+"\n"
+"Postup je jednoduchý. Vlož prsteny do ampulky a třikrát prones slova ze svitku, který jsi obdržel. Jakmile dokončíš poslední slova, vznikne elixír. Pak mi ho okamžitě přines."

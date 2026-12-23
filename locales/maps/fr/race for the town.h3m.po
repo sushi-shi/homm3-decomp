@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for the town.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:4f5fc0c0b7b4a065"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:cf8bd629b294c8dd"
+msgstr "La charmante Damoiselle Lorel est en âge de se marier, mais son père ne sait qui choisir comme époux. Pour s'assurer que le marié sera à même de subvenir aux besoins de la belle, il a organisé un grand concours. Le premier qui parviendra à entrer dans la ville de Rithen Falls aura la main de Lorel."

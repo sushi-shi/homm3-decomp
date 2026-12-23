@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "Всегда готов!"
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "Стремясь сделать так, чтобы войны между различными государствами случались реже, Император выделил небольшой участок земли, на котором Властители, имеющие разногласия, выясняли бы отношения. В начале игры вы получаете полностью построенный Замок."
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "Схватка началась и в ней будет лишь один победитель. Вам даётся достаточное количество ресурсов для ведения войны - таков обычай здешних мест. "
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "Будьте начеку, местные жители попытаются сделать так, чтобы победа не досталась ни вам, ни вашему противнику. "

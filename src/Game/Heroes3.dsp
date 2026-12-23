@@ -126,6 +126,10 @@ SOURCE=..\ResourceManager\charset.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\ResourceManager\codepage.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\border.cpp
 # End Source File
 # Begin Source File
@@ -378,6 +382,10 @@ SOURCE=.\mainmenu.cpp
 # Begin Source File
 
 SOURCE=.\mapcell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\maptext.cpp
 # End Source File
 # Begin Source File
 

@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "L'Ile Démoniaque"
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "Le Diable Memphos et ses infâmes hordes se sont installés dans le sud-ouest de l'Ile. Attaquez-le, avant que son influence maléfique ne se soit répandue dans toute la région."
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "Ces Anges qui folâtrent dans un canyon voisin, ne pourraient-ils pas vous être d'une précieuse aide? "
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "Hum hum... des traces de Diable sur le sol. On dirait bien que vous avez été précédé ici."
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "Un vieil homme misérable vous demande du pain. Vous accédez à sa requête et pour vous remercier, il évoque des Anges qui folâtrent non loin dans le Canyon. "
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "Vous êtes repéré par les troupes de Memphos qui passent aussitôt à l'attaque dans d'affreux hurlements. L'heure est venue. Il faut vaincre. "
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "\"En Hommage A La Mort\""
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "Réjouissez-vous, les Anges ont décidé de vous apporter leur soutien. Cela semble de bon augure."
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "Ce ne sont pas les traces de Diables qui manquent dans le coin. Tout porte à croire qu'ils sont en reconnaissance le long de la côte."
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "Les Reconnaissances Elfes vous informent qu'environ quatre mois sont nécessaires aux Diables avant de pouvoir traverser. La seule façon de les arrêter est d'éliminer Memphos. "
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "N'entendez-vous pas déjà le souffle rauque et saccadé des Diables qui se rapprochent? Pressez-vous, il ne vous reste plus beaucoup de temps."

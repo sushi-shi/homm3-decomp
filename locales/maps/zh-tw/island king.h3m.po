@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island king.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:760f241b79232923"
+msgstr "島嶼國王"
+
+msgctxt "map.description"
+msgid "fnv:f04687a9fce9153e"
+msgstr "國王已經駕崩了，他有七個孩子，但每個孩子都認為自己有權利繼承王位。他們之間的衝突已經發展成為戰爭，因為他們各自找到了支持者和同盟。如果繼承權的問題不趕快得到解決，這個王國一定會分裂。"
+
+msgctxt "object.35.96.0.guard.proposal"
+msgid "fnv:82c51f30df7d3ac3"
+msgstr "金礦內相當危險，守衛很懷疑地看著你，不過他們答應當你升到第 11 級時讓你進去。"
+
+msgctxt "object.35.96.0.guard.progress"
+msgid "fnv:b4e258c11b4ead89"
+msgstr "這裡的守衛不會讓任何 11 級以下的人通過。"
+
+msgctxt "event.1.message"
+msgid "fnv:e52b283d3b9b3b09"
+msgstr "國王在沒有指定繼承人的情況下突然間駕崩了，他遺留下七個孩子，每個都是同樣年歲，而且每個都是國王的不同妻妾所生。每個孩子都認為自己有權利繼承王位，而且他們之間完全沒有任何手足之情。他們之間的衝突已經發展成為戰爭，因為他們各自找到了支持者和同盟。如果繼承權的問題不趕快得到解決，這個王國一定會分裂。"

@@ -1,0 +1,186 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unexpected inheritance.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:a3fc87f27860de0a"
+msgstr "继承人"
+
+msgctxt "map.description"
+msgid "fnv:6a2765d767ab44b0"
+msgstr "你有一个声名显赫的亲戚，他最近意外身亡，你成为了他的遗产继承人。不幸的是，你听说附近的领主已经准备入侵你的领地了。"
+
+msgctxt "rumour.1"
+msgid "fnv:f7f840d55c52a655"
+msgstr "撒纳多尔是一座充满传奇色彩的城市。"
+
+msgctxt "rumour.2"
+msgid "fnv:4d1b785b5b75869d"
+msgstr "撒纳多尔是一座充满传奇色彩的城市。"
+
+msgctxt "rumour.3"
+msgid "fnv:771212e0bcf4f63a"
+msgstr "一个名叫多纳的向导带了一群学者到西北方的山上探险。"
+
+msgctxt "object.37.5.0.sign.text"
+msgid "fnv:9a0c8924ddad3d16"
+msgstr "当心点，可别喂了野兽。"
+
+msgctxt "object.71.36.0.sign.text"
+msgid "fnv:cfbc702ef42cd4a7"
+msgstr "当心怪物！"
+
+msgctxt "object.32.68.0.sign.text"
+msgid "fnv:7389249211407817"
+msgstr "如若进入，后果自负。"
+
+msgctxt "object.0.36.0.sign.text"
+msgid "fnv:220c1e4a9e3c90cd"
+msgstr "当心怪物！"
+
+msgctxt "object.37.63.0.event.message"
+msgid "fnv:2af6d5f47714048a"
+msgstr "你遭到了伏击。"
+
+msgctxt "object.34.10.0.event.message"
+msgid "fnv:2af6d5f47714048a"
+msgstr "你遭到了伏击。"
+
+msgctxt "object.40.21.0.event.message"
+msgid "fnv:2f8abd3247442667"
+msgstr "你遭到了伏击。"
+
+msgctxt "object.63.34.0.event.message"
+msgid "fnv:2f8abd3247442667"
+msgstr "你遭到了伏击。"
+
+msgctxt "object.31.67.0.event.message"
+msgid "fnv:2980a8c8767e023a"
+msgstr "你遭到了伏击。"
+
+msgctxt "object.15.61.0.event.message"
+msgid "fnv:2980a8c8767e023a"
+msgstr "你遭到了伏击。"
+
+msgctxt "object.6.6.1.box.message"
+msgid "fnv:139384508ec3f7d2"
+msgstr "嗯，这个盒子真是很有意思。"
+
+msgctxt "town.41.39.1.name"
+msgid "fnv:11262ac00764b4ac"
+msgstr "撒纳多尔"
+
+msgctxt "object.61.64.1.box.message"
+msgid "fnv:6192555eedb5d814"
+msgstr "嗯，这个盒子真是很有意思。"
+
+msgctxt "event.1.message"
+msgid "fnv:d38cefde8ded445d"
+msgstr "你接待了一个吟游诗人，他告诉你世界上有一种潘多拉之盒，但没人知道里面会出现什么。"
+
+msgctxt "event.2.message"
+msgid "fnv:8e8cc164ad7eee59"
+msgstr "今天早上起来，心情非常之好，你让仆人为你准备早餐。不过，你注意到他们的表情都很奇怪，这有什么好奇怪的，难道他们以前的主人不吃早餐的？"
+
+msgctxt "event.3.message"
+msgid "fnv:8cd72e9fc0cc9ced"
+msgstr "你让手下处决了下毒的厨师，然后命令你的助手每天为你试吃食物。"
+
+msgctxt "event.4.message"
+msgid "fnv:f893ace40dd37441"
+msgstr "用完早餐之后，你的助手告诉你你的亲戚就是被厨师毒死的，而且今天就要审判这个厨师。你吓了一大跳，立刻冲出去把早餐都吐了出来。这该死的笨蛋，怎么不早点说。不久之后，你手下的将军前来报告军情，据他们说邻国正对你的领地虎视眈眈。"
+
+msgctxt "event.5.message"
+msgid "fnv:488ecf8447ad8974"
+msgstr "你在图书馆找到了一张地图，你发现邻国和你的领地隔着一座山，大部队不可能通过，但小股敌军就很难说了。"
+
+msgctxt "event.6.message"
+msgid "fnv:70ce1cc6b7e65b1f"
+msgstr "昨天晚上，你派出三个探子去侦察敌军的行动。"
+
+msgctxt "event.7.message"
+msgid "fnv:1e1c3a42ee3b64a6"
+msgstr "今天你遭到了刺客的暗算，太可怕了。"
+
+msgctxt "event.8.message"
+msgid "fnv:ea1fce157285ba41"
+msgstr "根据探子的情报，这次刺杀是由你的邻国策划的。"
+
+msgctxt "event.9.message"
+msgid "fnv:e97a140bafcec816"
+msgstr "你雇了一些工匠来翻修城堡。"
+
+msgctxt "event.10.message"
+msgid "fnv:23d3388088233233"
+msgstr "你和手下的将领开了个会，他们认为敌人唯一的入侵路线就是走地下隧道，你让他们不要封锁隧道，应该诱敌深入，然后将他们围歼。"
+
+msgctxt "event.11.message"
+msgid "fnv:408a055b17adcc79"
+msgstr "你手下的将领非常能干，他们说动野外的强盗去抢劫敌人的运输队，而且你还可以分到一些战利品。"
+
+msgctxt "event.12.message"
+msgid "fnv:109ca3825f1509f3"
+msgstr "你的一个物资仓库昨晚被袭击了，应该不是强盗干的。"
+
+msgctxt "event.13.message"
+msgid "fnv:6336f28ca27d1b39"
+msgstr "你收买了邻国国王的一个侍女，她答应为你提供秘密情报。"
+
+msgctxt "event.14.message"
+msgid "fnv:d4e3164a67d18a6e"
+msgstr "你想到一个好主意，你决定让那个被你收买的侍女在她主子的房间里放条蛇，说不定一条蛇就可以结束一场战争。"
+
+msgctxt "event.15.message"
+msgid "fnv:247a8651dab6ca25"
+msgstr "自从为你试吃食物以来，你的助手日渐憔悴，你觉得有点于心不忍，就批准他以后不用如此了，他用一种奇怪的眼光看了你一眼，然后匆匆离开了。"
+
+msgctxt "event.16.message"
+msgid "fnv:b7dc760428d6ac15"
+msgstr "鉴于助手的奇怪举动，你派了个人监视他的一举一动。"
+
+msgctxt "event.17.message"
+msgid "fnv:fe2fcd280e8d29cd"
+msgstr "野外的强盗又抢劫了敌人的物资，你从中得到不少好处。"
+
+msgctxt "event.18.message"
+msgid "fnv:22ddd27ced1ace9c"
+msgstr "又有一个物资仓库昨晚被袭击了，看来敌人已经渗透到你的领土了。"
+
+msgctxt "event.19.message"
+msgid "fnv:c1f8be4aa2b7b214"
+msgstr "昨天有个内奸企图用毒蝎子暗算你，但被你识破了，你把他关进地牢，让他受尽折磨而死。"
+
+msgctxt "event.20.message"
+msgid "fnv:3a602c0289923b6a"
+msgstr "监视你助手的人向你报告：“大人，我发现那家伙鬼鬼祟祟的，也许他已经被敌人收买了，但目前我还没有掌握确凿的证据。"
+
+msgctxt "event.21.message"
+msgid "fnv:08b1c19e5702d89c"
+msgstr "你接待最新的情报：敌人又派来了刺客。为了安全起见，你决定经常更换住所。"
+
+msgctxt "event.22.message"
+msgid "fnv:2fe9bd46b1e6d053"
+msgstr "你到一个物资仓库进行视察，想不到有一小撮敌人在你的必经之路上埋伏。幸好他们人数不多，你又有所准备，所以很快就把他们消灭了，真是虚惊一场。"
+
+msgctxt "event.23.message"
+msgid "fnv:0b18fef8ef807311"
+msgstr "回到城堡后，侍卫们告诉你在你去视察物资仓库的那天早上，你的宝座突然爆炸了。你吓出了一身冷汗，看来自己还真是命大。"
+
+msgctxt "event.24.message"
+msgid "fnv:51711ac9da108b69"
+msgstr "昨天晚上你又遭到了刺客的暗算，幸好你逃得快，不然可要一命归西了。"
+
+msgctxt "event.25.message"
+msgid "fnv:7ce8d15c608ef3d2"
+msgstr "你终于得到了确切的情报，你的助手已经被敌人收买了，那些刺杀行动都是他策划的。真是太可恶了，你决定立刻把他抓起来。 "
+
+msgctxt "event.26.message"
+msgid "fnv:2a685a8a323c003e"
+msgstr "你带领士兵冲到了助手的门前，他一看大事不妙撒腿就跑，你和士兵在后面紧紧追赶，终于追得他无路可逃，将他就地处决了。"
+
+msgctxt "event.27.message"
+msgid "fnv:589f5eec8a7d181c"
+msgstr "听说你的强盗朋友打着你的名号在外面无法无天，你写了封信去警告他们稍微克制一下。"

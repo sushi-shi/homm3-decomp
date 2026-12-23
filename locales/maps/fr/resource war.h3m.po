@@ -1,0 +1,42 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: resource war.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:857bdd40d4e878fb"
+msgstr "Guerre de Ressources"
+
+msgctxt "map.description"
+msgid "fnv:1d5055a562a37b88"
+msgstr "Par un caprice de la nature, les ressources de ces terres sont concentrées en différents endroits. Pour éviter de ruineux coûts d'approvisionnement, vous vous êtes allié à un seigneur dont les productions sont complémentaires aux vôtres. Cette alliance semble déranger votre précédent fournisseur."
+
+msgctxt "town.20.17.0.event.1.message"
+msgid "fnv:74d58322fa952c21"
+msgstr "Dans un geste de bonne volonté, votre allié fait construire un Marché pour vous."
+
+msgctxt "town.40.35.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Dans un geste de bonne volonté, votre allié fait construire un Marché pour vous."
+
+msgctxt "town.52.41.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Dans un geste de bonne volonté, votre allié fait construire un Marché pour vous."
+
+msgctxt "town.63.51.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Dans un geste de bonne volonté, votre allié fait construire un Marché pour vous."
+
+msgctxt "town.30.25.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Dans un geste de bonne volonté, votre allié fait construire un Marché pour vous."
+
+msgctxt "town.44.25.1.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Dans un geste de bonne volonté, votre allié fait construire un Marché pour vous."
+
+msgctxt "event.1.message"
+msgid "fnv:ca34586fdda9166d"
+msgstr "Apprenant l'accord commercial entre vous et votre voisin, votre ancien fournisseur vous a déclaré la guerre. Vos voisins, craignant la puissance de cette alliance, ont également mobilisé. Heureusement, ils ne sont pas tous alliés et ont saisi l'occasion pour se déclarer la guerre entre eux."

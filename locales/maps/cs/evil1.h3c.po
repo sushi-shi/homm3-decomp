@@ -1,0 +1,150 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil1.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:89385c3f4af4e00e"
+msgstr "Jeskyně a ďáblové "
+
+msgctxt "campaign.description"
+msgid "fnv:70406b946bd67752"
+msgstr "Pád Steadwicku do rukou nepřátel nebyl ještě nikdy v historii zaznamenán. Dnes zahajujeme tažení, jež tento fakt navždy změní. Nepřipustíme, aby nám Erathie dál určovala, jak máme žít. Na naší straně je výhoda překvapení. Brzy bude naše i vítězství!"
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f8ea99b4498a097"
+msgstr "Než si Erathie povolá na pomoc elfy z AvLee, udeříme na slabinu avleeské moci - královnu zlatých draků. Po odstranění nejsilnějšího spojence nebudou elfové schopni poskytnout Erathii jakoukoliv pomoc."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:ecf3e7b2afe428b0"
+msgstr "Jihovýchodní břeh Erathie obývá velký národ elfů. Tato krajina je také domovem zelených a zlatých draků, kteří výrazně zvětšují moc vládců země. Před podrobením této oblasti musíme proto zničit tyto draky, i když to znamená, že se do Steadwicku dostaneme oklikou. Tímto úkolem nás poctili naši kreeganští spojenci z Eeofolu, kteří jsou zuřivými válečníky. Budou mít z našeho vítězství velkou radost."
+
+msgctxt "scenario.2.region"
+msgid "fnv:f7efb823d3071791"
+msgstr "Naše vojenské jednotky urazí většinu vzdálenosti do erathijského hlavního města skrytě, přes podzemní tunely. Abys udržel moment překvapení, nemusíš útočit na každou erathijskou usedlost, na kterou narazíš. Využij rozlehlou síť jeskyní v této oblasti, abys úspěšně dokončil svůj úkol."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:6353a18752d1f47a"
+msgstr "Zprávy, které jsme obdrželi, tvrdí, že válečné lodě Enrothu zakotvily u jižního pobřeží Erathie. Nevíme, kdo jim velí, ani neznáme jejich vojenskou sílu. Ze spolehlivých zdrojů v Eeofolu však víme, že Roland - Železná Pěst této flotile určitě nevelí. Naše plány zůstávají bez ohledu na tuto skutečnost beze změny. Začneme poslední fázi naší podzemní invaze a upevníme naše strategické pozice podél celého jihovýchodního pobřeží. Později můžeme naše pozice posílit dalšími jednotkami z Nighonu. Dokončili jsme poslední tunely do této oblasti. Proti nepříteli máme taktickou výhodu."
+
+msgctxt "scenario.3.region"
+msgid "fnv:f242f71dd389c0c2"
+msgstr "Zaútoč na hlavní město Erathie, Steadwick. Nebude to snadné, protože jako hlavní město bude určitě dobře bráněno. Aby to bylo ještě horší, vojsko královny Catheriny se dalo do pohybu. Musíš dobýt Steadwick před jejím příchodem!"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:af1a5cbc2e7c7ed3"
+msgstr "Catherine si zajistila podporu z Bracady a AvLee. Ví, že jsme poblíž Steadwicku, musíme ho tedy dobýt před jejím příchodem. Pokud se jednou zmocníme hlavního města Erathie, ani sama Catherine nám ho z našich rukou nevyrve."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:88eaa9436d227ff1"
+msgstr " Ďábelský plán"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e16a8d3b41b5c549"
+msgstr "Abys vyhrál, musíš najít a zabít královnu zlatých draků. Třebaže jsou tví hrdinové limitování maximálně 12. úrovní, osm nejlepších si budeš moci přenést do závěrečného scénáře tohoto tažení."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:5dab45b17f7b9580"
+msgstr "Na jihozápadě žije někdo, kdo má trvalý přístup do Dračího údolí."
+
+msgctxt "scenario.1.object.61.54.0.event.message"
+msgid "fnv:c9167d2b49acbbcc"
+msgstr "Zvědové ti oznamují, že okolní oblast je bohatá na přírodní zdroje surovin a že někde na jihu osamoceně žije starý šaman, který tuto oblast dobře zná a může být ochoten ti pomoci."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:6a95239e4afef652"
+msgstr "Naši poddaní si vedou dobře. Povedlo se jim probudit sopku a zřídit pevnost v řídce obydleném lese mimo erathijskou hranici. Zatímco Tyrani z podzemních kobek připravují svou cestu k hlavnímu městu Erathie pod zemí, ty musíš udeřit na erathijské spojence - elfy z AvLee."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:331ddb12b025cb5a"
+msgstr "Královna zlatých draků je mocným spojencem elfů z AvLee. Musíš najít její doupě a postarat se o její smrt. To významně oslabí elfy a prospěje našim plánům na zničení Erathie. Jdi, ať jsme na tebe pyšní!"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:c05fdc0c3647d22b"
+msgstr "Roztržení země "
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ecd4cb873924cbbe"
+msgstr "Abys vyhrál, musíš dobýt všechna nepřátelská města a hrady a porazit všechny hrdiny. Tví hrdinové mohou dosáhnout max. 12. úrovně, ale osm nejsilnějších se objeví na začátku posledního scénáře tohoto tažení."
+
+msgctxt "scenario.2.object.45.32.0.event.message"
+msgid "fnv:bef2f34c83b0c670"
+msgstr "Z mraků zaduněl nějaký hlas: \"Nevěřící! Porušili jste posvátné místo a musíte být potrestáni!\" To, žes dal přednost vlastní nenasytnosti před svým hlavním úkolem, nebylo zrovna nejlepším nápadem."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:36ab774f37649bb5"
+msgstr "Když jsme se podkopali do této krajiny, objevili jsme kolonie, o kterých jsme si mysleli, že jsou dávno ztracené. Pokud by se nám povedlo získat je na naši stranu, mohli bychom v nich naverbovat dostatečnou armádu pro zabezpečení měst na povrchu."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:0dc1eb63f66fa81c"
+msgstr "Máme také na izolovaném ostrově agenta, který je ochotný slídit ve městech. Najdi ho a on se s tebou podělí o poznatky, které získá."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:dc1a2143a1bc61bd"
+msgstr "Přišla informační zpráva: \"Dostali jsme hlášení, že válečná loď z Enrothu zakotvila u jižního pobřeží Erathie. Zatím nevíme, kdo jí velí, ani neznáme její válečnou sílu. Z našich zdrojů v Eeofolu však víme, že jí určitě nevelí Roland Železná Pěst.\""
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:40e1f45017731633"
+msgstr "Přišla informační zpráva: \"Nejnovější zprávy nejsou příznivé. Armádu Enrothu na jihu vede sama Catherine, dcera bývalého krále Griffiního Srdce z Erathie. Velí obrovskému vojsku a vybudovala podél pobřeží předsunuté základny. Jestliže si nepospíšíme, může se stát, že dosáhne Steadwicku ještě před námi.\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a48ddcb994f7981d"
+msgstr "Pád Steadwicku"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7645d2fd1842857f"
+msgstr "Abys vyhrál, musíš dobýt Steadwick do tří měsíců."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.hero.4.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.35.44.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:de923ee2119c347b"
+msgstr "Jsi potěšen dosavadním postupem. Máš zpustošit východní Erathii a jsi na dohled od Steadwicku, hlavního města Erathie. Musíš urychleně dobýt hlavní město!"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:ba0cacac1e22af20"
+msgstr "Nejen Bracada a AvLee poslaly své posily, ale máme zprávy, že od jihu postupuje také Catherine se svou obrovskou armádou. Musíme obsadit hlavní město před jejím příchodem."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:663d19f46d21ea5c"
+msgstr "Právě jsi dostal zprávu o postupu královny Catherine. Síly z Nighonu a Eeofolu se snaží zdržet její postup k Steadwicku. Pochybuji však, že se jim povede zdržet ji o více než dva nebo tři měsíce."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:d693908b0fee3869"
+msgstr "Došlo hlášení z jihu. Armáda královny Catherine byla dostatečně zdržena a podle našich odhadů jí bude trvat minimálně dva měsíce, než dorazí do Steadwicku. Naše vlastní vojska však utrpěla závažné ztráty. Nedopusť, aby naše oběti přišly nazmar."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:c8f6c844e9e300f7"
+msgstr "Obdržel jsi další zprávu z jihu. Naše jednotky pokračují ve výpadech na armádu královny Catherine, která stále postupuje na sever. Máš nanejvýš tři nebo čtyři týdny, než dorazí do hlavního města."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:5370098d73260140"
+msgstr "Postup královny Catherine stále pokračuje - její armáda je už jen asi čtrnáct dnů cesty od hlavního města. Jestli si nepospíšíš, nebudeme moci obsadit Steadwick před jejím příchodem."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:4c8755cfd08efe7a"
+msgstr "Tví zvědové ti hlásí, že vojsko Catherine se blíží z jihozápadu. K Steadwicku mu zbývá pouhých sedm dnů. Pokud dosáhne hlavního města před tebou, všechno bude ztraceno."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:597710205665761f"
+msgstr "Dnes ráno dorazila  ohromná armáda pod vedením Catherine do Steadwicku, hlavního města Erathie. Nezůstává nám nic jiného než ustoupit. Zklamal jsi nás... bídáku."

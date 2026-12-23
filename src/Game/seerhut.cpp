@@ -114,9 +114,9 @@ void type_quest::save(TAbstractFile* file)
     write_uchar(file, m_seerHut);
     write_uchar(file, static_cast<unsigned char>(m_textVariant));
     write_long(file, m_limit);
-    write_string32(file, m_proposalText);
-    write_string32(file, m_progressText);
-    write_string32(file, m_completionText);
+    write_string32(file, m_proposalText.original());
+    write_string32(file, m_progressText.original());
+    write_string32(file, m_completionText.original());
 }
 
 // The deadline is inclusive. Zero days left means the hero can
@@ -132,16 +132,18 @@ std::string type_quest::get_deadline_text() const
 
 std::string type_quest::get_progress_text() const
 {
-    if (m_limit < 0)
-        return m_progressText;
-    return m_progressText + get_deadline_text();
+    std::string text = m_progressText.shown(MAP_TEXT_PROGRESS);
+    if (m_limit >= 0)
+        text += get_deadline_text();
+    return text;
 }
 
 std::string type_quest::get_proposal_text() const
 {
-    if (m_limit < 0)
-        return m_proposalText;
-    return m_proposalText + get_deadline_text();
+    std::string text = m_proposalText.shown(MAP_TEXT_PROPOSAL);
+    if (m_limit >= 0)
+        text += get_deadline_text();
+    return text;
 }
 
 type_experience_quest::type_experience_quest(bool seerHut)
@@ -205,13 +207,13 @@ void type_experience_quest::save(TAbstractFile* file)
 void type_experience_quest::update()
 {
     const type_quest_text& texts = get_quest_text();
-    if (m_proposalText.length() == 0)
+    if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                               m_requiredLevel);
-    if (m_progressText.length() == 0)
+    if (m_progressText.empty())
         m_progressText = format_string(texts.m_progressFormat.c_str(),
                               m_requiredLevel);
-    if (m_completionText.length() == 0)
+    if (m_completionText.empty())
         m_completionText = format_string(texts.m_completionFormat.c_str(),
                               m_requiredLevel);
 }
@@ -277,7 +279,7 @@ void type_skill_quest::do_progress_dialog(const hero* currentHero)
             missing[i] = 0;
     }
 
-    if (m_progressText.length() > 0) {
+    if (!m_progressText.empty()) {
         do_dialog(get_progress_text().c_str(), missing);
     } else {
         std::string requirement = get_skill_string(missing);
@@ -336,10 +338,10 @@ void type_skill_quest::update()
     const type_quest_text& texts = get_quest_text();
     std::string requirement = get_skill_string(m_requiredSkills);
 
-    if (m_proposalText.length() == 0)
+    if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                                      requirement.c_str());
-    if (m_completionText.length() == 0)
+    if (m_completionText.empty())
         m_completionText = format_string(texts.m_completionFormat.c_str(),
                                        requirement.c_str());
 }
@@ -354,13 +356,13 @@ type_defeat_hero_quest::type_defeat_hero_quest(bool seerHut)
 
 std::string type_defeat_hero_quest::get_goal_text() const
 {
-    return gpGame->GetHero(m_targetHero)->name;
+    return gpGame->GetHero(m_targetHero)->get_name();
 }
 
 std::string type_defeat_hero_quest::get_rollover_text() const
 {
     return format_string(get_quest_text().m_descriptionFormat.c_str(),
-                         gpGame->GetHero(m_targetHero)->name);
+                         gpGame->GetHero(m_targetHero)->get_name());
 }
 
 type_quest_type type_defeat_hero_quest::get_type() const
@@ -434,15 +436,15 @@ void type_defeat_hero_quest::update()
             break;
         }
     }
-    if (m_targetHero != eHeroNone && m_proposalText.length() == 0)
+    if (m_targetHero != eHeroNone && m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
-                              targetHero->name);
-    if (m_targetHero != eHeroNone && m_progressText.length() == 0)
+                              targetHero->get_name());
+    if (m_targetHero != eHeroNone && m_progressText.empty())
         m_progressText = format_string(texts.m_progressFormat.c_str(),
-                              targetHero->name);
-    if (m_targetHero != eHeroNone && m_completionText.length() == 0)
+                              targetHero->get_name());
+    if (m_targetHero != eHeroNone && m_completionText.empty())
         m_completionText = format_string(texts.m_completionFormat.c_str(),
-                              targetHero->name);
+                              targetHero->get_name());
 }
 
 type_monster_quest::type_monster_quest(bool seerHut)
@@ -549,13 +551,13 @@ void type_monster_quest::update()
         if (m_position.z)
             direction += language::Tr("quest.place.underground");
 
-        if (m_proposalText.length() == 0)
+        if (m_proposalText.empty())
             m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                                          monsterName, direction.c_str());
-        if (m_progressText.length() == 0)
+        if (m_progressText.empty())
             m_progressText = format_string(texts.m_progressFormat.c_str(),
                                          monsterName, direction.c_str());
-        if (m_completionText.length() == 0)
+        if (m_completionText.empty())
             m_completionText = format_string(texts.m_completionFormat.c_str(),
                                            monsterName, direction.c_str());
     }
@@ -638,14 +640,14 @@ void type_artifact_quest::do_progress_dialog(const hero* currentHero)
         }
     }
 
-    if (m_progressText.length() == 0) {
+    if (m_progressText.empty()) {
         std::string textFormat = get_quest_text().m_progressFormat;
         std::string text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
         do_dialog(text.c_str(), missingArtifacts);
     } else {
-        do_dialog(m_progressText.c_str(), missingArtifacts);
+        do_dialog(m_progressText.shown(MAP_TEXT_PROGRESS), missingArtifacts);
     }
 }
 
@@ -705,10 +707,10 @@ void type_artifact_quest::update()
     std::string requirement;
     requirement = get_goal_text();
 
-    if (m_proposalText.length() == 0)
+    if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                                      requirement.c_str());
-    if (m_completionText.length() == 0)
+    if (m_completionText.empty())
         m_completionText = format_string(texts.m_completionFormat.c_str(),
                                        requirement.c_str());
 }
@@ -801,13 +803,13 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
         dialogResources.push_back(resource);
     }
 
-    if (m_progressText.length() == 0) {
+    if (m_progressText.empty()) {
         std::string textFormat = get_quest_text().m_progressFormat;
         text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
     } else {
-        text = m_progressText;
+        text = m_progressText.shown(MAP_TEXT_PROGRESS);
     }
     extended_dialog(text.c_str(), dialogResources);
 }
@@ -832,7 +834,7 @@ void type_creature_quest::do_proposal_dialog()
         dialogResources.push_back(resource);
     }
 
-    if (m_proposalText.length() == 0) {
+    if (m_proposalText.empty()) {
         std::string textFormat = get_quest_text().m_proposalFormat;
         if (m_limit >= 0)
             textFormat += get_deadline_text();
@@ -887,7 +889,7 @@ void type_creature_quest::save(TAbstractFile* file)
 
 void type_creature_quest::update()
 {
-    if (m_completionText.length() == 0) {
+    if (m_completionText.empty()) {
         std::string requirement = get_goal_text();
         std::string text = get_quest_text().m_completionFormat;
         m_completionText = format_string(text.c_str(),
@@ -978,13 +980,13 @@ void type_resource_quest::do_progress_dialog(const hero* currentHero)
         dialogResources.push_back(resource);
     }
 
-    if (m_progressText.length() == 0) {
+    if (m_progressText.empty()) {
         std::string textFormat = get_quest_text().m_progressFormat;
         text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
     } else {
-        text = m_progressText;
+        text = m_progressText.shown(MAP_TEXT_PROGRESS);
     }
     extended_dialog(text.c_str(), dialogResources);
 }
@@ -1000,7 +1002,7 @@ void type_resource_quest::do_proposal_dialog()
         resource.qualifier = m_resources[i];
         dialogResources.push_back(resource);
     }
-    extended_dialog(m_proposalText.c_str(), dialogResources);
+    extended_dialog(m_proposalText.shown(MAP_TEXT_PROPOSAL), dialogResources);
 }
 
 // The seven four-byte amounts are contiguous and little-endian.
@@ -1038,10 +1040,10 @@ void type_resource_quest::update()
         requirements.push_back(requirement);
     }
     requirement = joinTextList(requirements);
-    if (m_proposalText.length() == 0)
+    if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                               requirement.c_str());
-    if (m_completionText.length() == 0)
+    if (m_completionText.empty())
         m_completionText = format_string(texts.m_completionFormat.c_str(),
                               requirement.c_str());
 }
@@ -1068,13 +1070,13 @@ void type_be_hero_quest::do_proposal_dialog()
 
 std::string type_be_hero_quest::get_goal_text() const
 {
-    return gpGame->GetHero(m_requiredHero)->name;
+    return gpGame->GetHero(m_requiredHero)->get_name();
 }
 
 std::string type_be_hero_quest::get_rollover_text() const
 {
     return format_string(get_quest_text().m_descriptionFormat.c_str(),
-                         gpGame->GetHero(m_requiredHero)->name);
+                         gpGame->GetHero(m_requiredHero)->get_name());
 }
 
 type_quest_type type_be_hero_quest::get_type() const
@@ -1106,13 +1108,13 @@ void type_be_hero_quest::update()
     const type_quest_text& texts = get_quest_text();
     if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
-                              requiredHero->name);
+                              requiredHero->get_name());
     if (m_progressText.empty())
         m_progressText = format_string(texts.m_progressFormat.c_str(),
-                              requiredHero->name);
+                              requiredHero->get_name());
     if (m_completionText.empty())
         m_completionText = format_string(texts.m_completionFormat.c_str(),
-                              requiredHero->name);
+                              requiredHero->get_name());
 }
 
 type_belong_to_player_quest::type_belong_to_player_quest(bool seerHut)

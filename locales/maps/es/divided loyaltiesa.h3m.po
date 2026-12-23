@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: divided loyaltiesa.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:e0f611d5a9657677"
+msgstr "Lealtad enfrentada"
+
+msgctxt "map.description"
+msgid "fnv:48f4d074d0cce5ef"
+msgstr "Los habitantes de la superficie, una vez amigos, se han declarado la guerra entre sí. Los señores subterráneas han hecho lo mismo. Conquista los castillos enemigos y reclama la victoria."
+
+msgctxt "rumour.1"
+msgid "fnv:dc06c0f65ff55e5a"
+msgstr "Los héroes aliados pueden intercambiar monstruos y objetos."
+
+msgctxt "object.17.66.0.sign.text"
+msgid "fnv:a13ca9a0d9624aa3"
+msgstr "Poblado orco de Wensal, no se admiten elfos."
+
+msgctxt "object.23.26.0.sign.text"
+msgid "fnv:492d19baa4061458"
+msgstr "Bienvenido a la Villa goblin de Atha."
+
+msgctxt "object.68.62.0.resource.message"
+msgid "fnv:db037eb892ae4199"
+msgstr "Un grupo de Ogros y Magos Ogro discuten por un montón de oro. ¿Quieres luchar contra ellos?"
+
+msgctxt "object.6.23.0.resource.message"
+msgid "fnv:a08fd3705cd55c16"
+msgstr "Un pequeño ejército de enanos protege el oro ¿Quieres luchar contra ellos?"
+
+msgctxt "object.51.26.1.sign.text"
+msgid "fnv:cdf1c8f19f7fa853"
+msgstr "Baños de Trogloditas... No hagan ruido."
+
+msgctxt "object.0.62.1.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "Un grupo de bandidos ataca."
+
+msgctxt "object.21.33.1.resource.message"
+msgid "fnv:ba37ccb8ecd83dee"
+msgstr "Unos enanos protegen el oro ¿Quieres luchar contra ellos?"
+
+msgctxt "object.23.38.1.sign.text"
+msgid "fnv:ec927e1750054a99"
+msgstr "Bienvenido a la Villa enana de Dwith. "
+
+msgctxt "object.39.20.1.event.message"
+msgid "fnv:bf48dff92785d9f3"
+msgstr "Unos enfadados enanos aparecen en la mina y atacan."
+
+msgctxt "object.37.19.1.sign.text"
+msgid "fnv:0762fcde956859b8"
+msgstr "Mina de Oro. Prohibido el paso."
+
+msgctxt "event.1.message"
+msgid "fnv:03ffefd47aeaaee7"
+msgstr "Agrupa otras fuerzas y aplasta a tus enemigos, pero ten cuidado: las puertas subterráneas están próximas, y los enemigos pueden aparecer sin que te des cuenta."

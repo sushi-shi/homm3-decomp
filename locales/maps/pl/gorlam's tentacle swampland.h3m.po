@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gorlam's tentacle swampland.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:669c309116b19204"
+msgstr "Trzęsawisko \"Macka Gorlama\""
+
+msgctxt "map.description"
+msgid "fnv:edd13988742ce9da"
+msgstr "Trzęsawisko \"Macka Gorlama\" zawsze było ubogie w surowce - pewnie dlatego Gorlam opuścił je wkrótce po zasiedleniu. Twoim zadaniem jako szefa jednej z dwóch rywalizujących frakcji jest zajęcie wszystkich źródeł surowców w okolicy - w przeciwnym razie zostaniesz wyparty przez wroga."
+
+msgctxt "rumour.1"
+msgid "fnv:9aae3125c9ba18fd"
+msgstr "Niektórzy z poprzednich mieszkańców trzęsawiska mogli ukryć pewne ilości surowców w płytkich kryjówkach rozrzuconych po całej krainie."
+
+msgctxt "rumour.2"
+msgid "fnv:65bf86b55703018e"
+msgstr "Niezwykły przedmiot używany podczas Wojen Ludzi-jaszczurów jest zakopany gdzieś na jednej z 'macek'."
+
+msgctxt "object.21.41.0.monster.message"
+msgid "fnv:62e49a371d97d847"
+msgstr "Wygląda na to, że w pobliżu swe siarkowe leże mają piekielne ogary."
+
+msgctxt "object.45.25.0.monster.message"
+msgid "fnv:a1dc98d13e62c068"
+msgstr "Harpie mieszkały w złotym gnieździe."
+
+msgctxt "object.20.8.0.event.message"
+msgid "fnv:00f3fb78521a0ad6"
+msgstr "Wygląda na to, że poprzedni mieszkańcy pozostawili po sobie niewielki zapas surowców. Zakopali je w płytkim dole, który odsłaniasz kilkoma szybkimi ruchami łopaty."
+
+msgctxt "object.39.46.0.event.message"
+msgid "fnv:a7f421307cdacb2d"
+msgstr "Spomiędzy wydm wyskakują piraci, kradną ci trochę złota i znikają na horyzoncie, zanim zdążysz podjąć czynności odwetowe."
+
+msgctxt "object.2.29.0.event.message"
+msgid "fnv:021ad4a441dd0f93"
+msgstr "Zauważasz parę butów wystających spod piasku."
+
+msgctxt "object.61.15.0.event.message"
+msgid "fnv:7143fa3b01b227ae"
+msgstr "Pod stosem sypkiej ziemi znajdujesz ukryte surowce!"
+
+msgctxt "object.25.55.0.event.message"
+msgid "fnv:ab171ffb9e082f14"
+msgstr "W pobliżu szkieletu gnolla znajdujesz zakopany w piasku korbacz, używany przez wodza w ostatniej Wojnie Ludzi-jaszczurów."
+
+msgctxt "object.31.29.0.event.message"
+msgid "fnv:8b8227eb256072dc"
+msgstr "Dostrzegasz, że coś wystaje nieco spod głazu."
+
+msgctxt "object.30.29.0.monster.message"
+msgid "fnv:f053710f050d31d0"
+msgstr "Gdy wampiry atakują, dochodzisz do wniosku, że czegoś strzegły, lecz jakoś nie można tego dostrzec."
+
+msgctxt "object.34.20.0.monster.message"
+msgid "fnv:dfcd326ea9ec116f"
+msgstr "Jeden z aniołów występuje naprzód i ostrzega: \"Tej bramy do podziemia strzegą siły dobra. Nikt nią nie przejdzie!\""
+
+msgctxt "event.1.message"
+msgid "fnv:33d44b96c03f76e7"
+msgstr "Włócząc się po okolicy znajdujesz trochę drewna i kamienia, które okażą się zapewne niezwykle potrzebne."
+
+msgctxt "event.2.message"
+msgid "fnv:c6291e9a0a7c2e6c"
+msgstr "Jeśli w ciągu trzech miesięcy nie zajmiesz wszystkich surowców w okolicy, wierzyciele wyrzucą cię z zamku!"
+
+msgctxt "event.3.message"
+msgid "fnv:c71748e9965ffcb4"
+msgstr "Około pół mili od zamku znajdujesz na wpół zagrzebany w błocie skrawek pergaminu. Tekst głosi: \"Dlaczego nie kupić nieruchomości, której wartość na pewno pójdzie w górę! Gorlam daje osobistą gwarancję, że niecodzienna flora i fauna zwiększy wartość twej posiadłości, a przy tym jest całkowicie bezpieczna dla dzieci!\" Nie doczytawszy do końca z irytacją rzucasz kartkę na ziemię, gdzie pożera ją łapczywie olbrzymia ropucha drzewna."
+
+msgctxt "event.4.message"
+msgid "fnv:7f37139923f6d38a"
+msgstr "Wierzyciele pragną otrzymać dodatkowe gwarancje, że otrzymają od ciebie należne surowce. Nie pozostaje ci nic innego, jak wyrazić zgodę."
+
+msgctxt "event.5.message"
+msgid "fnv:5e3a5555b3ebe318"
+msgstr "Teściowie wpadają do ciebie z krótką wakacyjną wizytą, i równie szybko wyjeżdżają, gdy do zamku dociera odór pleśniejących odpadków i gnijących zwłok."

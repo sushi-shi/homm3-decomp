@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rise of the phoenix.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:0f8423fafe8f38b9"
+msgstr "Povstání Fénixe"
+
+msgctxt "map.description"
+msgid "fnv:87e63d19384211b9"
+msgstr "V této části světa se opět zrodil První Fénix a přerušil dlouhou válku mezi čtyřmi lordy. Porážka Prvního Fénixe bude slavným činem a pokud bys to dokázal ty, ostatní lordi by se jistě vzdali bez boje a podřídili by se tvé vládě."
+
+msgctxt "object.48.58.0.event.message"
+msgid "fnv:60d44fd1296e4fdf"
+msgstr "Z lávy vyskočili ohniví elementálové a útočí!"
+
+msgctxt "object.50.58.0.monster.message"
+msgid "fnv:4cec50958d8bb935"
+msgstr "Vypadá to, že První Fénix zplodil nějaké potomstvo a všichni na tebe začínají útočit."
+
+msgctxt "event.1.message"
+msgid "fnv:7951e52b5193484c"
+msgstr "Hon na Prvního Fénixe začal! Poraz ho jako první a získáš právo vládnout této krajině! (Nebo bys to mohl udělat nudnějším způsobem - poražením ostatních tří lordů. Rozhodnutí je na tobě.)"
+
+msgctxt "event.2.message"
+msgid "fnv:08d27429f3bf536a"
+msgstr "Lidé všude slaví to, co označují slovy \"Hon na  Velkého Fénixe\" a podporují tě zlatem, aby ti pomohli ve tvém snažení."
+
+msgctxt "event.3.message"
+msgid "fnv:b9cca41a825305ff"
+msgstr "Vypukla fénixí horečka - prodej nových hraček fénixe a dalších podobných blbostí slaví neobyčejně velký úspěch!"
+
+msgctxt "event.4.message"
+msgid "fnv:efbb941dad394e2e"
+msgstr "Ohniví elementálové žárlí na pozornost, která se věnuje jejich bratranci, fénixovi. Vnikli do tvých skladů a zničili ti nějaké suroviny."
+
+msgctxt "event.5.message"
+msgid "fnv:8ab628557ea53449"
+msgstr "Vztek kvůli všem potížím s ohnivými elementály je důvodem k tomu, že jsi najal několik vodních elementálů, aby jim dali na vyučenou. Doufáš, že je to zaneprázdní na dost dlouho, abys mohl nerušeně pronásledovat fénixe."
+
+msgctxt "event.6.message"
+msgid "fnv:fa1f4a93a3725ff2"
+msgstr "Nad bojištěm se vznáší kouř a pára. Vypadá to, že elementálové svádějí tvrdé boje. Doufáš, že je to naposled, co o nich slyšíš."

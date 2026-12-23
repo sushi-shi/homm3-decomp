@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: one bad day - allied.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:ab1e3070b919d887"
+msgstr "Jeden špatný den (S)"
+
+msgctxt "map.description"
+msgid "fnv:b75920cc36c51747"
+msgstr "Velmi dlouho sužovala válka tuto zemi. Po létech bojů se blíží konec díky dohodě o dvou sňatcích. Vše jde relativně dobře až do doby, kdy nevěsty a ženichové, kteří s tímto uspořádáním nesouhlasí, zmizí. A tak se rodiče znovu pouští do válčení."
+
+msgctxt "object.11.13.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Nevstupovat!"
+
+msgctxt "object.15.62.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Nevstupovat!"
+
+msgctxt "object.48.47.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Nevstupovat!"
+
+msgctxt "object.70.8.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Nevstupovat!"
+
+msgctxt "town.28.19.0.event.1.message"
+msgid "fnv:136ac07d1a93460c"
+msgstr "Vybírání daní tě vždy rozveselí."
+
+msgctxt "object.53.6.0.seer.proposal"
+msgid "fnv:4f41f35046c5ace4"
+msgstr "Vítej poutníku, jmenuji se Autena. Nedávno jsem se dozvěděla, že mě hledáš. Pomohu ti ve tvém úkolu při sestavení Síly Dračího otce, ale nejprve musíš prokázat, že jsi toho hoden. Aréna, kterou provozuje můj bratr, je v obležení rochů. Bratr má k dispozici pouze mladé nezkušené šlechtice, zatím se jim nepodařilo ptáky zahnat. Znič je a já ti dám korunu z dračích zubů."
+
+msgctxt "object.53.6.0.seer.progress"
+msgid "fnv:aaff93a52788bd17"
+msgstr "Je mi líto, ale můj bratr je stále uvězněn v aréně. Korunu z dračích zubů si vysloužíš, když porazíš ptáky, kteří arénu obléhají."
+
+msgctxt "object.53.6.0.seer.completion"
+msgid "fnv:97d8cdc35a50c862"
+msgstr "Jak vidím, jsi skutečně hodný obléci Sílu Dračího otce. Vezmi si tuto korunu z dračích zubů a pokračuj v cestě. Slyšela jsem zvěsti o další části artefaktu ležící v lávové zemi na jihu. Je skryta jižně od hrobky válečníka v místech, kde jen málo lidí doposud zanechalo své stopy."
+
+msgctxt "object.32.56.0.event.message"
+msgid "fnv:6c0e9da1274201cc"
+msgstr "Chtivý souboje jsem zde čekal věky, nyní jsem však již velmi unaven. Dám ti štít z dračí kůže. Podle starých pověstí je jen malým kusem artefaktu Síly dračího otce. Přeji ti hodně štěstí při hledání dalších částí."
+
+msgctxt "object.72.42.0.seer.proposal"
+msgid "fnv:d1618cae7c00938d"
+msgstr "Zdravím tě, příteli. Dny mých odvážných činů již dávno pominuly. Nedaleko odtud je jezírko drahokamů, které bylo dlouhá léta zdrojem mých příjmů. Jsem již příliš stár, abych mohl dál těžit. Přineseš-li, řekněme, padesát drahokamů, vyměním je za háv z dračích křídel."
+
+msgctxt "object.72.42.0.seer.progress"
+msgid "fnv:c7cc93d43c94860c"
+msgstr "Oh, to nestačí. Potřebuji padesát drahokamů, menší množství mě ve stáří nezajistí."
+
+msgctxt "object.72.42.0.seer.completion"
+msgid "fnv:01bfaf072c2c1d1c"
+msgstr "Výborně, nyní mám dostatek drahokamů, abych mohl odejít na odpočinek. Dej mi těch padesát drahých kamenů a já ti za ně dám háv z dračích křídel. A pokud jsi zvědavý, tak háv je jednou nedílnou součástí Síly Dračího otce. Bez něj nemůžeš moci toto mocné brnění vytvořit. Jsi připraven na výměnu?"
+
+msgctxt "object.19.45.0.seer.proposal"
+msgid "fnv:75fd9c0207de23f2"
+msgstr "Vítej, poutníku. Jsem Liladone. Má skupina se rozpadla a bez lidí, kteří by pro mě pracovali, jsem jen obyčejný bandita. Udělej mi laskavost a naverbuj pro mě 40 zlodějů. Zdržují se nedaleko odtud, já však nemám peníze, abych je najal. Udělej to a já ti slibuji dlouhý rozhovor o náhrdelníku z dračích zubů včetně všech novinek, které jsem o artefaktu zaslechl."
+
+msgctxt "object.19.45.0.seer.progress"
+msgid "fnv:d4322917ef29116b"
+msgstr "Je mi líto, kamaráde, ale dokud mi neopatříš 40 zlodějů, tak nemůže být řeči o smlouvání."
+
+msgctxt "object.19.45.0.seer.completion"
+msgid "fnv:ebc8a42e1aebc759"
+msgstr "Dobrá, protože jsi je všechny přivedl a zaplatil jejich žold, nebudu již vyžadovat další služby. Propusť je do mého domu a já ti dám náhrdelník vyrobený z dračích zubů. Co říkáš na moji nabídku?"
+
+msgctxt "object.14.25.0.seer.proposal"
+msgid "fnv:8af03b6fdde8d3d2"
+msgstr "Vždy jsem si přál posedět a popovídat s někým zkušenějším, než jsem já sám. Když se ti povede dosáhnout 10. úrovně, přijď znova. Povyprávíš mi, co jsi prožil a já ti také řeknu, co vím a co jsem kdy zaslechl. Nestačí? Pak ti tedy přidám prsten, který nosím. Tento, je to Tiché oko draka."
+
+msgctxt "object.14.25.0.seer.progress"
+msgid "fnv:85c559f82bdda5ff"
+msgstr "Pche!  Zase ty!  Už jsem ti říkal, že se máš vrátit, až budeš na 10. úrovni."
+
+msgctxt "object.14.25.0.seer.completion"
+msgid "fnv:f958a4517d184425"
+msgstr "Skvělé! Sedni a povídej, ať se oba dozvíme, co zná ten druhý. Posedíš? Dám ti Tiché oko draka, jak jsem slíbil."
+
+msgctxt "object.21.19.0.artifact.message"
+msgid "fnv:cb1d1af5a6c60a22"
+msgstr "Jsme strážci dávného pokladu našich předků. Chceš-li mermomocí relikvii ukrást, pak se připrav, že tě spálí náš smrtící dech. Utíkej, slabý smrtelníku, nebo se postav tváří v tvář rychlé, avšak bolestivé smrti."
+
+msgctxt "object.50.31.0.event.message"
+msgid "fnv:9ddcef099e1c1dff"
+msgstr "Po dlouhých hodinách hledání jsi konečně objevil Holeně z dračích kostí. Opatrně se rozhlížíš v očekávání nenadálého útoku, ale ten nepřichází. Nakládáš proto holeně a rychle pokračuješ dál svou cestou."
+
+msgctxt "object.65.35.0.event.message"
+msgid "fnv:aca79e2e38dfef2e"
+msgstr "Na druhé straně cesty vidíš šupinové brnění. Natáhneš se po něm ve snaze ho sebrat, když jsi znenadání napaden evidentně velmi rozhněvanými zelenými draky, kteří si asi jen tak nenechají ukrást svůj majetek. Avšak dříve, než jsi stačil vydat povel k ústupu, jeden z tvých mágů pochopí, že jde o klam a obrátí tě k boji."
+
+msgctxt "event.1.message"
+msgid "fnv:4c2a0ce844bdb307"
+msgstr "Velmi dlouho sužovala válka tuto zemi. Po létech bojů se blíží konec díky dohodě o dvou sňatcích. Vše jde podle plánu, dokud děti těsně před svatebním dnem nezmizí. Rodiče se navzájem obviňují a znovu začíná válka."
+
+msgctxt "event.2.message"
+msgid "fnv:986a050206e81c9f"
+msgstr "Tvá dcera Asrea utekla a je to evidentně chyba Torilana, protože jeho syn je kašpar, který by snad ani nemohl manželství s tvou malou rozkošnou holčičkou unést. To prase jí určitě muselo včera v noci nějak ublížit. Přísahal jsi odplatu otci i synovi."
+
+msgctxt "event.3.message"
+msgid "fnv:3fb7d37472375e62"
+msgstr "Tvá dcera Altaldil utekla a je to evidentně Agukova chyba, protože jeho syn je kašpar, který by snad ani nemohl manželství s tvou malou rozkošnou holčičkou unést. To prase jí určitě muselo včera v noci nějak ublížit. Přísahal jsi odplatu otci i synovi."
+
+msgctxt "event.4.message"
+msgid "fnv:93bbacb44c11159a"
+msgstr "Tvůj syn Cothim utekl a je to jasně Manirapiusova chyba, neboť jeho dcera je bezpochyby ta nejošklivější bytost, jakou jsi v poslední době viděl. Ta snad musela spadnout až z vrcholku nějakého velmi vysokého stromu a po cestě dolů se praštit o všechny jeho větve. Není divu, že tvůj chlapec utekl - sám jsi chtěl utéct, když jsi ji poprvé viděl! Nyní syna musíš uchránit, nejlépe rozbitím Manirapiusovy lebky."
+
+msgctxt "event.5.message"
+msgid "fnv:b285feaeb89cb977"
+msgstr "Tvůj syn Boruk utekl a je to jasně Bralakova chyba, neboť jeho dcera je bezpochyby ta nejošklivější bytost, jakou jsi v poslední době viděl. Ta snad musela spadnout až z vrcholku nějakého velmi vysokého stromu a po cestě dolů se praštit o všechny jeho větve. Není divu, že tvůj chlapec utekl - sám jsi chtěl utéct, když jsi ji poprvé viděl! Nyní syna musíš uchránit, nejlépe rozbitím Bralakovy lebky."
+
+msgctxt "event.6.message"
+msgid "fnv:200353a06acd1ffd"
+msgstr "Kolují zvěsti o čemsi jménem \"Síla Dračího otce\". Nikdy předtím jsi o tom neslyšel, ale tušíš, že by to mohlo být užitečné v plánu tvé pomsty. Několik tvých učenců nyní horečně zkoumá význam tohoto jména."
+
+msgctxt "event.7.message"
+msgid "fnv:ae0521a5d6d10be0"
+msgstr "Učenci mají dobré zprávy. Síla Dračího otce je kombinace artefaktů, které jsou známé svou magickou silou. Může posílit majitelovy vlastnosti a poskytne všem jeho jednotkám imunitu vůči všem kouzlům až do čtvrté úrovně. Mít takový předmět ve své výstroji! Ihned jsi vyslal stopaře, aby vypátrali, kde se nalézají potřebné díly."
+
+msgctxt "event.8.message"
+msgid "fnv:6e055032587cdf22"
+msgstr "Stopaři se navrátili a ty nyní víš, kde se nachází jednotlivé části Síly Dračího otce. Koruna z dračích zubů spočívá v chatrči moudré stařeny jménem Autena. Náhrdelník z dračích zubů je ukryt v domě Liladona. Gwyad drží Tiché oko draka a Igata vlastní Háv z dračích křídel. Ostatní jsou rozptýleny na různých místech, jejich přesná poloha zatím není známa."
+
+msgctxt "event.9.message"
+msgid "fnv:2f2f2f3f4e5695ae"
+msgstr "Byla objevena poloha artefaktu Holeně z dračích kostí. Půjdeš-li do země žhavé lávy a postavíš se za sošku štěstí, najdeš ho. Tak alespoň praví legenda."
+
+msgctxt "event.10.message"
+msgid "fnv:66f1062524af0e1d"
+msgstr "Brnění z dračí kůže je ukryto na východě na pomezí země trávy a země sněhu. Staré pověsti říkají, že brnění je dobře hlídáno zelenými draky, ale někteří tvrdí, že je to jen zdařilá iluze. Bylo by nenapravitelné bláznovství spoléhat na to, že se jedná pouze o iluzi, a proto pro artefakt posíláš jednu ze svých nejlepších jednotek."
+
+msgctxt "event.11.message"
+msgid "fnv:db3b12a86689e532"
+msgstr "V zemi štěstěny a čtyřlístků leží Ohnivý jazyk rudého draka. Je to prastarý artefakt vyrobený z jazyku prvního červeného draka. Abys ho dostal, musíš použít monolity. A buď připraven k obtížné bitvě! Červení draci jsou známí tím, že jen velmi neradi vydávají své rodové poklady."
+
+msgctxt "event.12.message"
+msgid "fnv:f05fa330893d8a68"
+msgstr "Podle legend je znamením, které tě dovede k štítu z dračí kůže, hrobka válečníka ležící na jižním konci lávové země. Budeš-li putovat podél pobřeží, jistě artefakt nalezneš. Zatím ho nikdo nenašel, protože doteď nikdo neměl důvod tudy procházet."
+
+msgctxt "event.13.message"
+msgid "fnv:af39401f6c964e1d"
+msgstr "Ostatní lordi tě viní z trápení, které mají se svými potomky. Ti spratkové nejsou tvým problémem, máš dost starostí s vlastním dítětem. A to je právě důvod, proč bys měl vládnout celé zemi - ostatní nejsou způsobilí vzít na sebe takovou odpovědnost!"
+
+msgctxt "event.14.message"
+msgid "fnv:7f8cd4a405de0998"
+msgstr "Tvá dcera se dnes objevila s nějakým mužem v objetí. Již se za toho lotra vdala a je v jiném stavu. Zřejmě si nedávali pozor. Ten darebák se ji však nechce vzdát, protože řekl, že budou raději žít v chudobě než jeden bez druhého. Nevěda, co dělat jiného, ukryl jsi oba na svém hradě a doufáš, že se ostatní lordi nedozví o těchto potížích."
+
+msgctxt "event.15.message"
+msgid "fnv:c65ca5a6789a0e05"
+msgstr "Tvůj syn se dnes objevil s nějakou dívkou v objetí. Již se s tou vesnickou husou oženil a ona je navíc těhotná. Zřejmě se ho ta selka nechce vzdát, protože řekla, že budou raději žít v chudobě než jeden bez druhého. Nevěda, co dělat jiného, ukryl jsi oba na svém hradě a doufáš, že se ostatní lordi nedozví o těchto potížích."

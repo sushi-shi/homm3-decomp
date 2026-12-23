@@ -1,0 +1,1714 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: pandora's box .h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:035ff2baa970a44f"
+msgstr "Pandořina skříňka"
+
+msgctxt "map.description"
+msgid "fnv:b99f17a97f9ee429"
+msgstr "Hádes musel nečekaně odjet a svěřil celé království svým služebníkům. Až dosud šlo všechno bez problémů, ale nyní to vypadá, že se něco děje. Pokud se Hádes rychle nevrátí do svého království, nebo někdo rychle nevyřeší tento problém, ať už je jakýkoliv, Řecko může být zničeno."
+
+msgctxt "player.2.start.name"
+msgid "fnv:7d056a8b88ab0978"
+msgstr "Herkules"
+
+#. same: the release has the same text
+msgctxt "player.2.hero.6.name"
+msgid "fnv:3b1c03371b3f8d24"
+msgstr ""
+
+msgctxt "player.2.hero.144.name"
+msgid "fnv:7d056a8b88ab0978"
+msgstr "Herkules"
+
+#. same: the release has the same text
+msgctxt "player.3.start.name"
+msgid "fnv:cbb57d0e13c03ee0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.3.hero.1.name"
+msgid "fnv:cbb57d0e13c03ee0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.3.hero.7.name"
+msgid "fnv:66a8c996ba69c266"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.4.start.name"
+msgid "fnv:dfec89e7d7039599"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.4.hero.88.name"
+msgid "fnv:caae0837ba242b88"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.4.hero.91.name"
+msgid "fnv:dfec89e7d7039599"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.6.start.name"
+msgid "fnv:da76468d9d434a1c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.6.hero.2.name"
+msgid "fnv:52a9c5304256d4bd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.6.hero.12.name"
+msgid "fnv:da76468d9d434a1c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.8.start.name"
+msgid "fnv:3adb72d6c1fde4ea"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.8.hero.23.name"
+msgid "fnv:3adb72d6c1fde4ea"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.8.hero.31.name"
+msgid "fnv:dca2616c712c3478"
+msgstr ""
+
+msgctxt "rumour.1"
+msgid "fnv:be68f9bff7221672"
+msgstr "Zeus se nachází v severní části Řecka na hoře zvané Olymp."
+
+msgctxt "rumour.2"
+msgid "fnv:1038216b5cf804c5"
+msgstr "Podsvětí bylo napadeno přívrženci zla."
+
+msgctxt "rumour.3"
+msgid "fnv:acc7ed8c5093af3e"
+msgstr "Múza tragédie hledá suroviny."
+
+msgctxt "rumour.4"
+msgid "fnv:ecb35c8cb0cb48ad"
+msgstr "Melpomene, múza Tragédie, věří, že naivita je tragédií."
+
+msgctxt "rumour.5"
+msgid "fnv:dcdae17c0a4526b0"
+msgstr "Múza tragédie se tě bude snažit oklamat. Nabídne ti neexistující meč výměnou za suroviny."
+
+#. same: the release has the same text
+msgctxt "town.80.55.0.name"
+msgid "fnv:05d359f7b6794433"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.127.83.0.name"
+msgid "fnv:7ef7863f9317313b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.20.37.0.name"
+msgid "fnv:ab4b70fd24a5bc8b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.49.95.0.name"
+msgid "fnv:1c1f231c252f0e78"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.70.101.0.name"
+msgid "fnv:40960dc080df4946"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.51.111.0.name"
+msgid "fnv:3c27305abc13cdc3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.92.101.0.name"
+msgid "fnv:8ddfa03dee2e8618"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.100.121.0.name"
+msgid "fnv:1156d8b118faebed"
+msgstr ""
+
+msgctxt "town.111.106.0.name"
+msgid "fnv:e2a55a4261f32ab0"
+msgstr "Athény"
+
+msgctxt "town.76.73.0.name"
+msgid "fnv:3a251573ea69db21"
+msgstr "Delfy"
+
+#. same: the release has the same text
+msgctxt "town.89.6.0.name"
+msgid "fnv:d70f897384bf4973"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.64.6.0.name"
+msgid "fnv:600c8dfa949f4145"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.54.20.0.name"
+msgid "fnv:6643e65276f27144"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.43.48.0.name"
+msgid "fnv:a9b5a512501d1a0b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.43.34.0.name"
+msgid "fnv:551f9ca800b8cc31"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.108.12.0.name"
+msgid "fnv:1361019909a3acc3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.53.61.0.name"
+msgid "fnv:57a40058be31f85c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.40.10.0.prison.name"
+msgid "fnv:5fc895fa94658211"
+msgstr ""
+
+msgctxt "object.40.10.0.prison.biography"
+msgid "fnv:5df2be50f8b8453a"
+msgstr "Abderus je věrným a dobrým přítelem Herkula. Dělal mu společníka při jeho putování Řeckem. Při pokusu zastavit nájezdníky se ocitl ve vězení, kde čeká už několik let na vysvobození."
+
+#. missing: the release has no such text
+msgctxt "object.66.4.0.prison.name"
+msgid "fnv:0aa691602b54d45a"
+msgstr ""
+
+msgctxt "object.66.4.0.prison.biography"
+msgid "fnv:569d67b9dd4a36f1"
+msgstr "Achates byl společníkem Aenease při jeho putování a pozdějším letu z Tróje. Je vzorem věrného přítele a společníka. Poté, co se s Aeneasem rozešel, cestoval po Řecku a hledal smysl života."
+
+msgctxt "object.83.105.0.seer.proposal"
+msgid "fnv:2d59f0a4bfaf5114"
+msgstr "Zdravím tě. Jsem Aoede, múza písně. Bohužel nějaké Staré harpyje se usadily zrovna na místě, kde jsem chtěla strávit prázdniny. Pokud bys byl tak laskav a zlikvidoval je, dobře se ti odměním."
+
+msgctxt "object.83.105.0.seer.completion"
+msgid "fnv:b1f560a22008a6b9"
+msgstr "Tak přece se ti povedlo porazit ty Staré harpyje a já můžu konečně odejít na své oblíbené místo. Děkuji ti mnohokrát. Za tvoji pomoc tě něco naučím a rozšířím tak tvoje znalosti."
+
+msgctxt "object.96.128.0.seer.proposal"
+msgid "fnv:f65bf05d300e5774"
+msgstr "Prosím tě, hrdino, pomoz mi. Jsem Admetus a toto je má žena, Alcestis. Obětovala svůj život, abych já mohl žít. Pokud bys mi přinesl Ampulku krve, jeden mocný kouzelník ji bude schopen vrátit k životu. Pokud to dokážeš, naučím tě hodně ze svých znalostí. Pomůžeš mi?"
+
+#. same: the release has the same text
+msgctxt "town.102.83.0.name"
+msgid "fnv:21e72cdc9717edb7"
+msgstr ""
+
+msgctxt "object.101.79.0.seer.proposal"
+msgid "fnv:ac43b866273aa396"
+msgstr "Vítej, už dlouho čekám na tvůj příchod. Nedaleko se usadila nějaká nová stvoření. Říkají si Psychičtí elementálové. Pokud bys byl tak laskav a několik z nich mi přivedl, abych s nimi mohl prodiskutovat některé filozofické otázky, zvýším sílu tvých kouzel."
+
+msgctxt "object.101.79.0.seer.progress"
+msgid "fnv:2849894ea34a638b"
+msgstr "Neměl jsi štěstí při hledání Psychických elementálů? Ještě to zkus. Určitě tu mají někde svůj domov."
+
+msgctxt "object.101.79.0.seer.completion"
+msgid "fnv:9ebf62c575b526d9"
+msgstr "Znamenitě! Přiveď je dovnitř a můžeš jít. Musím s nimi projednat hodně filozofických problémů."
+
+msgctxt "object.42.70.0.seer.proposal"
+msgid "fnv:0064006223e61385"
+msgstr "Jsem Clio, múza historie. Někde na jihu se vyskytuje Tětiva z hřívy jednorožce. Kromě jiného je magickým artefaktem.V jiné historické zprávě stojí, že z hřívy jednorožců byly vyráběny i struny hudebních nástrojů. Prosím tě, dones mi tu tětivu a já se ti za tvou snahu odměním."
+
+msgctxt "object.42.70.0.seer.completion"
+msgid "fnv:67f259a100e40ff2"
+msgstr "Jsem ráda, že se ti tětivu podařilo najít. Pokud jsi ochoten měnit, nabízím ti za ni 5.000 zkušeností. Tak co? Provedeme výměnu?"
+
+#. same: the release has the same text
+msgctxt "town.64.52.0.name"
+msgid "fnv:0a17ee0e93bb5fcd"
+msgstr ""
+
+msgctxt "object.63.45.0.seer.proposal"
+msgid "fnv:c34f483a958e94a3"
+msgstr "Jsem stará a moudrá a jen tak každého k sobě domů nepustím. Můžeš vstoupit až tehdy, když dosáhneš 20. úrovně."
+
+msgctxt "object.63.45.0.seer.completion"
+msgid "fnv:dcb992375267a061"
+msgstr "Nyní jsi hoden vstoupit ke mně domů. Jmenuji se Terpsichore, múza vzdělávání. Když tady chvíli zůstaneš, za hodinu tě naučím to, co by ses sám naučil za týdny."
+
+#. same: the release has the same text
+msgctxt "town.5.5.0.name"
+msgid "fnv:c27e013e396adf64"
+msgstr ""
+
+msgctxt "object.25.10.0.seer.proposal"
+msgid "fnv:72e4ee61828453dc"
+msgstr "Zdravím tě. Jsem Melpomene. Provádím důležité experimenty, které by měly vyřešit otázku zničení démonů, kteří napadli Řecko. Pokud mi přineseš 50 kamení a dřeva a po 25 od ostatních vzácných surovin a k tomu ještě 10.000 zlatých, dám ti mocnou zbraň, kterou dokážeš porazit všechny démony."
+
+msgctxt "object.25.10.0.seer.completion"
+msgid "fnv:0d714a597df2f05e"
+msgstr "Konečně! Dej mi ty suroviny a já ti za ně dám Meč zkázy."
+
+#. same: the release has the same text
+msgctxt "town.67.129.0.name"
+msgid "fnv:7e5aa8b55ebb053f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.64.36.0.name"
+msgid "fnv:61919292d4c39514"
+msgstr ""
+
+msgctxt "object.13.28.0.seer.proposal"
+msgid "fnv:3721e87f7e32c777"
+msgstr "Jsem múza astronomie, Urania. Abych mohla studovat vzdálené hvězdy, potřebuji Kukátko. Dones mi ho a já ti dám tento prsten ze vzácných drahokamů."
+
+msgctxt "object.73.65.0.seer.proposal"
+msgid "fnv:3e6bfd3e0bba37b0"
+msgstr "Jsem Erato, múza lyrického umění. V poslední době jsem ztratila inspiraci, ale jsem si jistá, že pokud bys mi donesl 50 nádherných drahokamů, mohla bych najít inspiraci, kterou hledám. Jindy mne inspiroval svou krásou tento Zlatý luk, ale dnes už mi nic neříká. Už ho nebudu potřebovat. Pokud mi doneseš ty drahokamy, věnuji ti ho."
+
+msgctxt "object.73.65.0.seer.progress"
+msgid "fnv:243fa4d3d847a6bf"
+msgstr "Omlouvám se, ale trvám na 50 drahokamech. Musíš sám uznat, že je to velice vzácný luk."
+
+msgctxt "object.73.65.0.seer.completion"
+msgid "fnv:3dcaa56370f46892"
+msgstr "Děkuji ti. Jsou nádherné. Už mne začínají inspirovat. Vyměníš ty drahokamy za vzácný luk?"
+
+msgctxt "object.50.1.0.seer.proposal"
+msgid "fnv:6ee59fdb7195e8e9"
+msgstr "Výborně! Konečně jsi sem dorazil. Jsem Euterpé, múza flétny. Zanedlouho musím začít vyučovat, ale mám nedostatek fléten. Dones mi 100 dřev a budu si moci potřebné flétny vyrobit. Nemám něco ohromné ceny, ale mohla bych ti dát toto pěkné těžítko."
+
+msgctxt "object.50.1.0.seer.completion"
+msgid "fnv:ad9c785a2947d610"
+msgstr "Mockrát ti děkuji. Necháš mi to dřevo? Já ti samozřejmě věnuji toto nádherné těžítko."
+
+msgctxt "object.77.74.0.event.message"
+msgid "fnv:797f285c332d7df4"
+msgstr "Zdravíme tě, poutníku. Víme, proč jsi zde. Hledej Pandoru za velkými horami na severu. Najdi město Lydia. Tam najdeš mladou dívku. Pouze ona ví, kde se skříňka nachází."
+
+msgctxt "object.76.74.0.sign.text"
+msgid "fnv:5afef4fcc25ce3ef"
+msgstr ""
+"Věštírna ------>\n"
+"Pouze 1 krok doprava."
+
+msgctxt "object.83.69.0.event.message"
+msgid "fnv:7b4a9e76f115b115"
+msgstr "Jak sám vidíš, údolí kolem Delf zaplavila ďábelská stvoření. Jsi si jistý, že ve věštírně nejsou spokojeni s tím, jak se události vyvíjejí."
+
+msgctxt "object.81.72.0.monster.message"
+msgid "fnv:c2dc22e5ca373b12"
+msgstr "To je naše údolí! To nebylo od tebe nejchytřejší, že jsi sem přišel!"
+
+msgctxt "object.64.72.0.sign.text"
+msgid "fnv:16adc88624071e63"
+msgstr "Aby ses dostal do Lydie, kde je Pandora, vezmi si loď na jihu a pluj oceánem k prvnímu ostrovu, na který narazíš."
+
+msgctxt "object.14.134.0.event.message"
+msgid "fnv:cf9a91eae03a5318"
+msgstr "Tady, na tomto ostrově, ukryla Pandora svoji skříňku. Musíš ji najít, otevřít a vzít si to, co v ní najdeš. Mělo by ti to pomoci porazit démony. Sotva jsi však vyšel z teleportu, tvá družina byla napadena! Démoni ti skříňku nebudou chtít vydat zadarmo!"
+
+msgctxt "object.6.135.0.box.message"
+msgid "fnv:2b61a51021217505"
+msgstr "Tak přece jsi nalezl Pandořinu skříňku! Konečně získáš poklady, které obsahuje a s jejich pomocí  budeš schopen porazit démony, kteří přepadli podsvětí.  Ve chvíli, kdy jsi chtěl otevřít skříňku, vyvalila se z ní horda Medúz. \"Nech tu skříňku na pokoji! Je to naše msta bohům za to, že námi pohrdají!\""
+
+msgctxt "object.142.132.0.event.message"
+msgid "fnv:c6e1d2933dacf004"
+msgstr "Tento vchod do podzemních jeskyň je vstupem do podsvětí. Po této cestě se vydal Aeneas do jiných světů. Pokud se chceš dostat do podsvětí, musíš se touto cestou vydat také."
+
+msgctxt "object.134.104.0.sign.text"
+msgid "fnv:f2284356b3d0db25"
+msgstr "Cesta do podsvětí vodním vírem je dočasně mimo provoz. Bude opět otevřena až v okamžiku, kdy všichni démoni budou poraženi."
+
+msgctxt "object.32.61.0.monster.message"
+msgid "fnv:57668483ca44d351"
+msgstr ""
+"Jsem Achelous a tohle jsou mí poskoci. Nikdo nedokáže porazit mne, boha řeky!\n"
+"Připrav se na to, že tu skončíš svůj bídný život"
+
+msgctxt "object.90.143.0.monster.message"
+msgid "fnv:a67c41b5c8f03410"
+msgstr "Jsme Alastor, mstitelé démonů. Přísahali jsme pomstu všem, kteří pomlouvali naší paní. A pokud víme, patříš k nim také. Připrav se na smrt!"
+
+msgctxt "object.19.92.0.event.message"
+msgid "fnv:e343fd7cc80f5066"
+msgstr "Po vstupu na mýtinu jsi uviděl sochu muže. Na tabulce u sochy stojí: \"Zde je člověk, který byl proměněný v kámen, protože měl srdce z kamene. Neopětoval lásku, kterou dostával.\" Pod tím je podepsaný Anteros, bůh vzájemné lásky. Doufáš, že tu není nikdo, kdo je do tebe tajně zamilovaný."
+
+msgctxt "object.124.128.0.event.message"
+msgid "fnv:91bd01013bacc6aa"
+msgstr "Na tomto bujném ostrově vidíš krásnou ženu, která pečuje o rostliny. Stydlivě se na tebe usmívá, ale pak se skromně odvrátí stranou. Tví bojovníci okouzlení její krásou se rozhodli ji následovat, navzdory tvým protestům. Rychle ji následují do hloubi bujných zahrad."
+
+msgctxt "object.123.127.0.event.message"
+msgid "fnv:c5c9e2cb7774fd24"
+msgstr "Krásná žena ukazuje bojovníkům místo velké krásy a míru. Konečně se představila. Je to Antheia, bohyně zahrad a květin lásky. Má schopnost vštípit vášeň do lidské duše. Nechceš tomu věřit, ale mužstvu to zvedlo morálku."
+
+msgctxt "object.13.106.0.monster.message"
+msgid "fnv:268b8aa25ba8ec8a"
+msgstr "Jsme Arimaspianci a jsme tu kvůli obchodním záležitostem. Dokud jsme na tomto ostrově, nikdo cizí sem nesmí vstoupit. Nepotřebujeme tě tu! Jdi pryč! Cože? Chceš si hrát na drsňáka? Tak dostaneš malou lekci!"
+
+msgctxt "object.19.109.0.monster.message"
+msgid "fnv:78e871ce6a2b1435"
+msgstr "Vidíme, že naše řeči bereš na lehkou váhu. S naši hlídkou sis poradil, ale teď budeš mít do činění s elitou! Arimaspianci, vpřed!"
+
+#. missing: the release has another map here
+msgctxt "object.23.108.0.monster.message"
+msgid "fnv:70282a0c0282545c"
+msgstr ""
+
+msgctxt "object.24.113.0.monster.message"
+msgid "fnv:4a140bd7ae819e99"
+msgstr "Jsme neobyčejně potěšeni, že jsi nám pomohl. Zbyl tu ještě dostatek zlata. Prosíme, vezmi si ho jako odměnu za zabití Arimaspianců. Takoví surovci bez mozku ve svých velkých hlavách s velkým mrkajícím okem si nezaslouží nic. Byli bychom rádi, kdybychom mohli bojovat s hrdinou, jako jsi ty. Vezmeš nás k sobě?"
+
+msgctxt "object.21.111.0.monster.message"
+msgid "fnv:53e999a8a0bee696"
+msgstr "Děkujeme ti, žes uštědřil Arimaspiancům pořádnou lekci. Nikdy by nás dobrovolně nenechali na pokoji. Doufáme, že jim ta lekce stačila, a už se tu nikdy neukážou. Naštěstí jsme byli schopni většinu zlata ubránit. Co bys řekl, kdybychom ti nabídli své služby?"
+
+msgctxt "object.26.135.0.event.message"
+msgid "fnv:33572688d37a622d"
+msgstr "Někde v těchto končinách leželo tajemné město Atlantis, které se ztratilo v mořských hlubinách. Teď tu není nic, jen několik vrcholků skal. Směrem na západ je vidět nějaký ostrov, ale to je pouze zbytek legendárního místa. Když sis uvědomil, kolik lidí tu asi zemřelo, cítíš velký smutek."
+
+msgctxt "object.6.37.0.event.message"
+msgid "fnv:8421d149f65d8f83"
+msgstr "Ozval se tajemný hlas: \"Toto je prokletý ostrov. Jsou zde ti, kteří spáchali hrozné zločiny, a teď platí za své hříchy proti bohům a lidem. Dávej si pozor na každém kroku, abys nespadl do pastí, které tyto ubohé duše nastražily.\" Tajemný hlas ztichl, ale všichni z toho máte podivné mrazení v zádech."
+
+msgctxt "object.3.36.0.event.message"
+msgid "fnv:efe54b6dcd2259f5"
+msgstr ""
+"Uviděl jsi nějakou velkou hostinu. Žena a Thyestes se jí účastní také, spolu s čmuchalem.\n"
+"Když se čmuchal otočil, poznal jsi krále Mycenae, Atreuse. V přestrojení sleduje, jak služebníci nosí hlavní chod. On však nejí. Když všichni dojedli, předstoupil a všem oznámil, že to, na čem hodovali, byl Thyestesův syn!"
+
+msgctxt "object.3.37.0.event.message"
+msgid "fnv:b8d9bb12d1c1e61d"
+msgstr "Překvapením jsi zůstal stát na místě. Vidíš muže, který svádí vdanou ženu. Je to Thyestes a podle toho, co si pamatuješ, je to bratr krále Mycenae, který nedávno zemřel. Najednou sis všiml ještě jednoho muže, který tuto dvojici skrytě pozoruje."
+
+msgctxt "object.3.35.0.resource.message"
+msgid "fnv:15f5f15f7b6ae43a"
+msgstr "Divíš se, že tato malá kupička tretek měla cenu tak hrozné podívané, jaké jste byli svědky. Tví lidé jsou z toho pořádně zhnusení."
+
+msgctxt "object.128.109.0.monster.message"
+msgid "fnv:1c50a4a638c07ec8"
+msgstr "Vítej, poutníku. Jsem Aurora, bohyně svítání. Toto jsou moji stoupenci, kteří mi pomáhají, aby každé svítání bylo dokonalé. Doslechla jsem se o problémech v podsvětí a chtěla bych ti pomoci. Vezmeš si mé pomocníky do své armády?"
+
+msgctxt "object.122.36.0.event.message"
+msgid "fnv:841714b27b611b3c"
+msgstr "Nevidíš žádného nepřítele, ale pořád máš pocit, jako by po tvé levé straně číhalo nebezpečí. Otočil ses, ale opět nic podezřelého nevidíš. Vydal jsi proto rozkaz k pochodu, a v tom momentě jsi zaslechl smích mladíka. Jsi z toho zmatený a nevíš, co dělat. Nakonec jsi nad tím vším mávl rukou a jdete svou cestou."
+
+msgctxt "object.121.38.0.event.message"
+msgid "fnv:a4878eb5190d1f4e"
+msgstr "V pocitu náhlého nebezpečí jsi zastavil celou družinu a očekáváte útok. V tom momentě asi tucet tvých bojovníku padlo na zem. Někdo tajemný jim svázal tkaničky na botách. Pomalu se zvedají ze země, ostatní se jim za zády smějí a ty jim nadáváš, až se hory zelenají. To jsou ale nemehla!"
+
+msgctxt "object.120.39.0.event.message"
+msgid "fnv:c3962e90715ca273"
+msgstr "Najednou křivolaká stezka končí a před sebou vidíte malý palouk. Můžete tu napojit koně v nedalekém jezírku a sami si trochu odpočinout. Náhle se znovu ozve tajemný smích. Nervózně se všichni rozhlížíte kolem. Vypadá to, jako byste se dostali do nějaké pasti."
+
+msgctxt "object.118.37.0.event.message"
+msgid "fnv:17e12564a0ed3f9f"
+msgstr "Náhle se z ničeho nic před vámi objevil mladík. Smekl svůj klobouk, hluboce se poklonil a veselým hlasem řekl: \"Bylo mi ctí, obchodovat s vámi!\" a zmizel. Okamžitě jsi nařídil kontrolu vašich zásob. Vypadá to, že jste se potkali s Autolycusem, králem zlodějů."
+
+msgctxt "object.124.34.0.monster.message"
+msgid "fnv:88789bd53ecaba39"
+msgstr "Vypadá to, že nějaká ďábelská stvoření začínají zabírat i území mimo podsvětí. To není dobré znamení."
+
+msgctxt "object.70.49.0.event.message"
+msgid "fnv:0e6aa49d1cba4e7b"
+msgstr "Zjistil jsi, že toto je místo, kde Boan porušila zákon a navštívila posvátnou studnu, i když nebyla hrdinkou. Byla za to potrestána bohy. Pramen se tehdy začal zvětšovat a pronásledoval jí. Ve snaze uniknout se velmi modlila o odpuštění až se nakonec změnila v řeku Boyne."
+
+msgctxt "object.66.39.0.sign.text"
+msgid "fnv:aea5b95ec65cc145"
+msgstr "Vítejte u řeky Boyne. Prosím, nerybařte."
+
+msgctxt "object.68.41.0.event.message"
+msgid "fnv:882525ba2b946608"
+msgstr "Zeptal ses svých rádců, co si myslí o tom ukazateli. \"Vidíš těch devět stromů podél řeky? Jejich plody se živí Lososi Znalosti. Kdo je sní, bude vševědoucí. Tušíme, že bohové nechtějí, abys jím byl zrovna ty.\" Rozhodneš se přání bohů respektovat."
+
+msgctxt "object.126.110.0.monster.message"
+msgid "fnv:f7f0d87a46fe0ed6"
+msgstr "Zdravím tě. Jsem Boreas, bůh severních větrů. Viděl jsem, jak se bavíš s mou matkou Aurorou. Přál bych si také přidat se k tobě i se svými přáteli, abychom ti pomohli zničit zlo v podsvětí. Vezmeš nás do své armády?"
+
+#. missing: the release has another map here
+msgctxt "object.134.116.0.event.message"
+msgid "fnv:4e59da948eaab228"
+msgstr ""
+
+msgctxt "object.33.26.0.event.message"
+msgid "fnv:7559b3e577e0ff57"
+msgstr "Zakopl jsi o hůl ve tvaru hada a uvědomil si, že jsi narazil na ztracenou Hermesovu hůl Caduceus! Raduješ se ze svého štěstí. Za chvíli přilétá bůh s létajícími botami. Je to Hermes. \"Děkuji ti, že jsi našel moji hůl. Tady máš pár mincí za odměnu. Budou se ti hodit.\" Hodil ti měšec zlaťáků, vzal si svou hůl a uletěl."
+
+msgctxt "object.17.95.0.event.message"
+msgid "fnv:4e87d0480dcfaba0"
+msgstr ""
+"V koutě mýtiny je půvabná a elegantní žena. Vypráví heroický epos malému houfu lidí. Pouze Kalliopé, hlavní múza, může mluvit takhle výřečně. Jsi šťastný, že jsi ji mohl slyšet.\n"
+"Pochválil jsi její řeč, ona se usmála a tebe osvítil bůh štěstí."
+
+msgctxt "object.142.97.0.sign.text"
+msgid "fnv:94cbb2e57c320b56"
+msgstr "Vítejte v Ogygii."
+
+msgctxt "object.140.95.0.event.message"
+msgid "fnv:17e7b0776981c8c9"
+msgstr "Najednou se před tebou zjevila nádherná mořská nymfa. Tví lidé jsou její krásou tak okouzleni, že zapomněli na své poslání. Nevíš, co bys měl podniknout proti tak mocné ženě, ale pak sis uvědomil, že je to Calypso, která si vyčíhala i Odyssea. Začal jsi svým mužům připomínat její zradu, ale Calypso to tak nenechala!"
+
+msgctxt "object.27.99.0.event.message"
+msgid "fnv:a4a964fae741a873"
+msgstr "Potkal jsi Clio, múzu historie, která vypráví, co se stalo nového v celém světě a Řecku. Rozhodl ses, že trocha výuky ti neuškodí. Sedl sis proto a vyslechl sis několik lekcí. Za tu chvíli ses dozvěděl spoustu zajímavých novinek."
+
+msgctxt "object.20.97.0.event.message"
+msgid "fnv:a82e8bbe49e2590d"
+msgstr "Potkal jsi svatební průvod ve kterém kráčí šťastný mladý pár. Nevěsta je okouzlující a nádherným hlasem zpívá ještě nádhernější písně. Když skončila, uvědomil sis, že je to múza Erato, která zpívá milostné a svatební písně. Za tvůj nadšený potlesk se ti odměnila."
+
+msgctxt "object.19.91.0.monster.message"
+msgid "fnv:64a969c3f50946ac"
+msgstr "Ty sem nepatříš! Tento ostrov a jeho obyvatelé nesmí být rušeni. Nařídil to Apollón. My jeho nařízení nedovolíme porušit. Měl jsi odejít, dokud jsi měl šanci. Teď se chystej na boj!"
+
+msgctxt "object.21.89.0.sign.text"
+msgid "fnv:1e5b7c520ed83acd"
+msgstr "Soukromý ostrov. Vstup pouze pro múzy a pozvané hosty. Podle Apollónova nařízení nikdo jiný nebude vpuštěn."
+
+msgctxt "object.22.96.0.event.message"
+msgid "fnv:177bd6d280b3d3f9"
+msgstr "Vidíš několik žen, které si bezstarostně hrají. Mezi nimi je i jedna neobyčejně krásná. Pozdravil jsi ji a ona se ti představila: \"Jsem Dafné, matka Persea. Jednou mne osvobodil z bronzové věže, kam mne uvěznil můj otec. Na toto místo mne pozval Apollón.\" Nechceš rozhněvat bohy, a tak jsi ženy zanechal jejich zábavě."
+
+msgctxt "object.53.49.0.event.message"
+msgid "fnv:412ed7dc3d664b96"
+msgstr "Vidíš mladíka, který žene stádo ovcí. Připomíná ti Hermese, ale je krásný jako nymfa. Když vidí tvůj udivený pohled, tak vysvětluje: \"Mým otcem je Hermes a mou matkou nymfa. Matka mne opustila a vyrůstal jsem u pastýřů. Jsem Dafnis.\" Pak se obrátil a žene dál své ovce na pastvu."
+
+msgctxt "object.51.67.0.event.message"
+msgid "fnv:920f299a08acc92c"
+msgstr "Zdá se, že tento potok má v sobě něco víc než jen vodu, která v něm teče. Přímo před tebou se motá veselý, zavalitý člověk s velkým břichem a džbánem vína. Směje se a začíná zpívat veselou píseň. Najednou spadl do potoka a má další důvod, aby se napil vína. Uvědomil sis, že je to určitě Dionýsos."
+
+msgctxt "object.52.66.0.event.message"
+msgid "fnv:1f4b5df14e866aea"
+msgstr "Dionýsos s úsměvem následuje tvoji družinu a nakonec všechny přesvědčil, aby se přidali k jeho veselé slavnosti. Říká, že slaví \"nenarozeniny\". Vymyslel si tento termín, aby si zabezpečil společnost k oslavě i ve všedních dnech. Zdá se, že taková oslava má dobrý vliv na morálku mužstva."
+
+msgctxt "object.59.60.0.event.message"
+msgid "fnv:a715bc3ef721525a"
+msgstr "Asi jste s Dionýsem strávili příliš mnoho času a všichni tví bojovníci mají hroznou kocovinu. Drží si bolavé hlavy a na každém kroku zvrací. Asi chvíli potrvá, než se dostanou do dobré formy."
+
+msgctxt "object.48.57.0.event.message"
+msgid "fnv:627dfb80a7377403"
+msgstr "Kousek od cesty na malebné mýtině vidíš několik krásných žen. Jsou velmi skromně oblečené a dovádějí na okraji lesa. Jsou to nymfy nebo dryády, jak jim říkají místní obyvatelé. Povídá se, že svádějí muže k tanci a kradou jim cennosti. Když jste je minuli, zkontrolovali jste si svá zavazadla."
+
+msgctxt "object.51.56.0.event.message"
+msgid "fnv:300fb4258f4ef6c6"
+msgstr "Křičíš na své muže, aby šli směrem ke škole války a zjišťuješ, jak ti ozvěna vrací tvá slova. Pak sis v ohybu cesty všiml plaché nymfy. Cokoliv uslyší, všechno zopakuje. Vzpomněl sis na nymfu Echo, která je prokletá k tomu, aby nikdy nemohla vyslovit vlastní myšlenky, pouze opakovat slova jiných."
+
+msgctxt "object.45.63.0.event.message"
+msgid "fnv:34629a107a8af6c4"
+msgstr "Vidíš ženu, která pečuje o duby. Zřejmě je tou, která tento nádherný dubový les udržuje v pořádku. Představila se jako Egeria, bohyně léčivých pramenů a královna dubů. Pomohl jsi jí chvíli s její prací a dostal jsi za to dar."
+
+msgctxt "object.139.5.0.event.message"
+msgid "fnv:a300d5e52a22d196"
+msgstr "Nádherná žena obdivuje východní oblohu. S vážným pohledem hledí do nebe. Ptáš se ji, zda nepotřebuje s něčím pomoci a ona odpovídá: \"Jsem Eos, bohyně svítání. Pokud se dostanu co nejdál na východ, naleznu snadnější způsob, jak stvořit dokonalý východ slunce.\"  Zanechal jsi bohyni s jejími myšlenkami a pokračuješ dál."
+
+msgctxt "object.47.106.0.event.message"
+msgid "fnv:1968ab1b648928e0"
+msgstr "Kousek od tebe sedí v trávě tři lidé, kteří tu mají piknik. Vypadá to, že tu tráví příjemné odpoledne mladí manželé se svou dcerou. Na sobě mají cizokrajné oblečení z nějaké daleké země. Rozhodl ses k nim zajít a zjistit, co jsou zač."
+
+msgctxt "object.48.106.0.event.message"
+msgid "fnv:ab2fd9c991773a64"
+msgstr "Když ses přiblížil, s překvapením jsi zjistil, že je to egyptský král Epaphus se svoji manželkou Cassiopeiou. Jejich dcera Libye se bude brzo vdávat. Epaphus je velmi pyšný, protože její nastávající po své manželce pojmenuje svou zemi. Epaphus a jeho žena jsou původem z Řecka. On je synem Dia a Io."
+
+msgctxt "object.62.87.0.event.message"
+msgid "fnv:5d78f7fcd107fc6a"
+msgstr "Z lesa vyšel muž a ptá se tě: \"Poznáváš mne?\" Když nic neříkáš, křičí: \"Mého bratra Prométhea bys určitě poznal! A mne neznáš! Nikdo, vskutku nikdo nezná Epimethua. Nevadí, jednou mne všichni poznají! Braň se, hlupáku!\""
+
+msgctxt "object.68.30.0.event.message"
+msgid "fnv:3688c1905d375671"
+msgstr "Před tebou se tyčí neznámé zařízení, z kterého vyvěrá kruh temnoty. Ze zvědavosti se ptáš muže, který na stroji pracuje, o co to vlastně jde. \"Stroj přináší k nepřátelům temnotu dokonce i za dne. Je to můj vynález. Jmenuji se Erato, bůh temnoty.\" Není to špatný nápad, možná bys ho měl vyzkoušet."
+
+msgctxt "object.38.73.0.monster.message"
+msgid "fnv:99b77ddec4fbf2be"
+msgstr "Jsem Eridanus, bůh řeky. To je moje území. Jsi tu obyčejným vetřelcem! Za svou opovážlivost zaplatíš životem. Nikdo tudy neprojde jen tak, bez boje!"
+
+msgctxt "object.24.98.0.event.message"
+msgid "fnv:c3bc837b57b9741a"
+msgstr "Opět slyšíš nádhernou hudbu, která k tobě doléhá jako libozvučné snění. Jdeš pomalu za zdrojem hudby a přišel jsi k smyslné ženě, která hraje na podivný nástroj jako bohyně. Nemáš žádné pochybnosti, že je to Euterpe, múza hudby. Vydržel jsi ji poslouchat celé odpoledne a dobře sis u toho odpočinul."
+
+msgctxt "object.67.115.0.event.message"
+msgid "fnv:06ae094be6d89c46"
+msgstr ""
+"\"Zdravím tě, cizinče. Jsem Fáma. Kdo jsi ty? Zrovna jsem ti chtěla říct několik zajímavých novinek. Víš o tom, že Zeus v podobě ženy následoval jinou ženu do její ložnice a pak s ní tam dělal ošklivé věci? Héra je opět ---\"\n"
+"Vyprostil ses ženě a dal se do běhu."
+
+msgctxt "object.66.115.0.event.message"
+msgid "fnv:72476b82d52b3eaf"
+msgstr "\"Dobrá, v každém případě je Héra opět připravena vyrazit a proměnit tu chudinku na ropuchu nebo něco podobného. Slyšel jsi, co udělal Áres minulou noc?  Ó bohové. Přišel přímo doprostřed malé vesničky a celou ji do základu vypálil, a to jen proto, že měli raději Apollóna než -\""
+
+msgctxt "object.64.114.0.event.message"
+msgid "fnv:67f19e74428ac014"
+msgstr "Tato žena se jen tak nevzdává. Sype ze sebe jeden drb za druhým a zdržuje tě úmyslně od tvého poslání. Nakonec jsi zjistil, že je bohyní klepů a pomluv. V duchu se modlíš, aby dostala laryngitidu a konečně ztichla."
+
+msgctxt "object.63.113.0.event.message"
+msgid "fnv:c9573d4655acbd2b"
+msgstr "Tvé modlitby však nebyly vyslyšeny. \"Věděl jsi, že Afrodita vynalezla věc, kterou může používat každý? Slyšela jsem, že to polkneš a to pak jde někam, kam to patří a zabrání to ... určitě víš, co myslím, abys měl děti. Tomu nemůžu uvěřit. Určitě je to nějaký nesmysl. Tak jako tak...\""
+
+msgctxt "object.63.112.0.event.message"
+msgid "fnv:506423b4ac175f14"
+msgstr "Konečně! Bohové vyslyšeli tvé modlitby  a Fáma si našla někoho jiného, koho bude obtěžovat. Najednou je v lese takové ticho. Rozhodl ses, že bude nejlepší odsud urychleně zmizet."
+
+msgctxt "object.95.81.0.event.message"
+msgid "fnv:9d484c01e4c4e0af"
+msgstr "Vidíš ženu, která kojí svoje malé dítě. Okamžitě jsi poznal Felicitas, bohyni štěstí a smíchu. Mimo jiné se také stará o malé děti, které opustili jejich rodiče. Poznal jsi, že potřebuje trošku pomoci, a tak jsi jí něco daroval."
+
+msgctxt "object.93.85.0.monster.message"
+msgid "fnv:3a59d72a69b77608"
+msgstr "Jedná harpyje vykročila dopředu a zakdákala, \"Já jsem Aello, jedna z těch, co trestají všechny, kteří se dopustili zločinů.  Já vím o tvých zločinech a jsem zde, abych tě potrestala. Samozřejmě, že nehrají fér, a tak jsem si přivedla s sebou pár přítelkyň."
+
+msgctxt "object.94.81.0.monster.message"
+msgid "fnv:517bc4d54efba396"
+msgstr "Po několika krocích jsi zahlédl další, ještě zlomyslněji vypadající skupinu harpyjí. Zdá se, že tyhle jsou zde taky proto, aby trestaly hříšníky. Jejich vůdce je Ocypete. Netrpěl jsi už dost? Hmmm... oni si to nemyslí."
+
+msgctxt "object.97.73.0.monster.message"
+msgid "fnv:08ce009a2f71d146"
+msgstr "\"Jsem zde, abych potrestala každého za jeho zločiny. Nejsem si jistá, jestli jsi nějaký spáchal nebo ne, ale potrestám tě za ten, který spácháš v budoucnosti!\" Tohle musí být Celaeno, jedna z harpyjí, která je zde proto, aby trestala hříšníky za jejich hříchy."
+
+msgctxt "object.47.40.0.monster.message"
+msgid "fnv:c6d43e197e4118aa"
+msgstr "\"Jsem  Hebrus, bůh této řeky. Tohle jsou moji přívrženci. Prosím, přidej se k nám a uděláme si malou projížďku na řece. Pokud odmítneš, rozzlobíš mě a já tě budu muset zabít. Ale o tom teď přece nebudeme mluvit, že?\""
+
+msgctxt "object.49.132.0.event.message"
+msgid "fnv:fb4c5bfacb319385"
+msgstr "Poblíž malého jezírka jsi spatřil mladou ženu nevídané krásy. Sedí tiše na břehu a chladí si nohy ve vodě. Ohromen její nadpozemskou krásou jsi pomalu zjistil, že je to Helena Trojská. Teď už chápeš, proč kvůli téhle nádherné krásce začala válka."
+
+msgctxt "object.136.124.0.event.message"
+msgid "fnv:b74c624fa67a674c"
+msgstr "Zahlédl jsi muže se slunečně zlatými vlasy a modrýma očima, kolem kterého září jasné světlo. Je to Hélios, bůh světla. Pohledem na něj jsi málem oslepl kvůli září, jež z něho vycházela. Hélios se vydal pryč, ale nejdřív něco upustil do trávy."
+
+msgctxt "object.105.38.0.event.message"
+msgid "fnv:1da13a3d01992752"
+msgstr "\"Buď pozdraven, poutníku. Jsem Hemera, bohyně dne. Věřím, že si užíváš dnů, které vám smrtelníkům přináším. Osobně si myslím, že jsou mnohem lepší než noci, které přináší Nyx.\"  Protože jsi ji nechtěl rozhněvat, pochválil jsi její práci. Za tvé úžasné lichotky se ti odměnila."
+
+msgctxt "object.96.35.0.event.message"
+msgid "fnv:21fab9c9700360fa"
+msgstr "Vidíš ženu, která cestuje směrem ke svému příbytku v horách. Na chvíli se u tebe zastavila, aby tě mohla pozdravit. \"Zdravím tě. Jsem Hestia, bohyně rodinného krbu. Moje zkušenosti mi říkají, že ty se o svůj staráš vzorně. Chtěla bych proto tvoji snahu ocenit.\""
+
+msgctxt "object.141.52.0.event.message"
+msgid "fnv:f8f3c500da8f748c"
+msgstr "Vidíš vousatého, staříka s křídly jestřába a mazlíčkem ještěrkou po boku. Poznal jsi ta znamení. To nemůže být nikdo jiný než Hypnos, bůh snů. Jeho síla je úžasná a zakouzlil na tebe a tvé bojovníky kouzlo spánku. Po probuzení se cítíš odpočinutý a jsi připraven pokračovat v cestě."
+
+msgctxt "object.140.51.0.monster.message"
+msgid "fnv:5ac3a028a17e81e5"
+msgstr "\"Ha! Nějaký dareba by chtěl přes nás přejít do jiného světa. Nemáš nejmenší šanci, bláznivý smrtelníku. Zničíme tě! Připrav se na smrt!\""
+
+msgctxt "object.112.38.0.event.message"
+msgid "fnv:4ab2c467d12dab08"
+msgstr "Vidíš před sebou flotilu lodí, která je připravena k odplutí. Aby měli námořníci dobrý vítr, rozhodli se obětovat krásnou mladou dívku! Už jsi připraven zkřížit jejich plány, když se najednou námořníkům ukáže bohyně Artemis a povídá: \"Agamemnóne, neměl bys obětovat svoji dceru Iphigenia. Je předurčena, aby se stala bohyní.\""
+
+msgctxt "object.45.124.0.event.message"
+msgid "fnv:957a569810d580f1"
+msgstr "Přibližuješ se k úzké roklí a vidíš nádhernou ženu, která si hraje se zvířaty mnoha druhů. Nádherné hedvábné šaty vlají při každém jejím pohybu. Jsi tak ohromen, že na chvíli přestáváš myslet na hrůzy kolem. Když žena odešla, uvědomil sis, že to byla Irene, bohyně míru."
+
+msgctxt "object.43.28.0.event.message"
+msgid "fnv:6fabbd9804847db7"
+msgstr "U obydlí jsi spatřil Pegase, jak si hraje se ženou, jejíž vlasy se třpytí všemi barvami duhy. Bez jakýchkoliv pochybnosti je ti  jasné, že ta žena, která si tak bezstarostně hraje s Pegasy, je Iris, bohyně duhy. Než odešla pryč, upustila na zem několik předmětů."
+
+msgctxt "object.19.32.0.event.message"
+msgid "fnv:74bc077fff53767b"
+msgstr "Potkal jsi tři sladce vonící ženy, které jsou ale staré a vrásčité. Ptají se tě, za co se nejčastěji modlíš. Tvoje odpověď musí být přesná, protože se rozhodly, že tvoje přání splní, pokud se bude týkat tvého poslání. Uvědomil sis, že to musí být Litai."
+
+msgctxt "object.25.31.0.event.message"
+msgid "fnv:173c2d06b85f6e64"
+msgstr "\"Zdravím tě, poutníku. Vidím, že přicházíš zdaleka. Moje jméno je Meditrina, přála bych si pomoci ti ve tvém poslání. Abych ti pomohla zbavit Řecko strašné hrozby, dám ti tento prsten. Používej ho s rozumem.\" Ztratila se pryč a na místě, kde stála, leží prsten. Zvedl jsi vzácný dar a poděkoval jsi překrásné bohyni zdraví."
+
+msgctxt "object.59.35.0.event.message"
+msgid "fnv:cef8de72cdbef10d"
+msgstr "Cestou jsi narazil na ženu, která vypráví příběhy. Protože máš trošku času navíc, zastavil ses a naslouchal jsi jí. Její příběh je o velké tragédii, která je tak dojemná, že všichni kolem pláčou. Odcházíš z mýtiny a zjišťuješ, že před bitvou není dobré poslouchat povídky múzy Melpomene."
+
+msgctxt "object.41.36.0.event.message"
+msgid "fnv:58660d2244d95496"
+msgstr "Vypadá to, že Dionýsos není v těchto dnech ve své vinici. Určitě se veselí někde jinde. Snad mu nebude vadit, když si vezmeš vzorek jeho vína."
+
+msgctxt "object.63.7.0.hero.name"
+msgid "fnv:7d056a8b88ab0978"
+msgstr "Herkules"
+
+msgctxt "object.63.7.0.hero.biography"
+msgid "fnv:3faf60fa61f44154"
+msgstr "Herkules je slavným synem Dia. Cestoval po Řecku a napravoval křivdy. Je znám porážkou Cerbera, splněním 12 úkolu včetně úklidu Augiášových chlévů. Teď bude pomáhat svému otci, aby byl v zemi opět nastolen pořádek."
+
+#. same: the release has the same text
+msgctxt "object.53.22.0.hero.name"
+msgid "fnv:3b1c03371b3f8d24"
+msgstr ""
+
+msgctxt "object.53.22.0.hero.biography"
+msgid "fnv:1efbbe0a81e3653c"
+msgstr "Persues je synem Dia a je známým hrdinou. Z jeho smělých činů si můžeme připomenout zabití Medúzy, aby tak dokázal své právo na trůn. Později zachránil s pomocí Pegase Andromedu, kterou si vzal za manželku."
+
+#. same: the release has the same text
+msgctxt "object.91.102.0.hero.name"
+msgid "fnv:dfec89e7d7039599"
+msgstr ""
+
+msgctxt "object.91.102.0.hero.biography"
+msgid "fnv:c2bc44c4c3494bfb"
+msgstr "Abaris je knězem Apollona a patří k jeho oblíbencům. Apollón ho má tak rád, že mu dal kouzelný šíp, který ho dělá neviditelným. Abaris je také schopným léčitelem a věštcem. Teď přispěchal na Apollónovo zavolání a bude v jeho službách, dokud nebudou všichni démoni poraženi."
+
+#. same: the release has the same text
+msgctxt "object.99.123.0.hero.name"
+msgid "fnv:caae0837ba242b88"
+msgstr ""
+
+msgctxt "object.99.123.0.hero.biography"
+msgid "fnv:2584632b197e1736"
+msgstr "Laocoon je trojský prorok, syn Antenora. Je duchovním Apollóna a Poseidona. Varoval Trójany před dřevěným koněm. Byl vyhnán z města, protože si bohové jeho smrt nepřáli. Teď slouží Apollónovi a pomáhá mu zbavit Řecko démonů."
+
+msgctxt "town.36.73.0.name"
+msgid "fnv:85c8b1fb52a175e7"
+msgstr "Trója"
+
+#. same: the release has the same text
+msgctxt "town.34.55.0.name"
+msgid "fnv:41a06bcfa2899c42"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.31.56.0.hero.name"
+msgid "fnv:3adb72d6c1fde4ea"
+msgstr ""
+
+msgctxt "object.31.56.0.hero.biography"
+msgid "fnv:df57cdf9d3b85602"
+msgstr "Aeneas je synem Anchisese a Aphrodite. Byl účastníkem trojské války a vedl ty, co válku přežili, do Itálie. Tam jim pomohl začít nový život. Po skončení tohoto úkolu se jen nedávno vrátil do rodného Řecka."
+
+#. same: the release has the same text
+msgctxt "object.35.78.0.hero.name"
+msgid "fnv:dca2616c712c3478"
+msgstr ""
+
+msgctxt "object.35.78.0.hero.biography"
+msgid "fnv:b12848647684db79"
+msgstr "Eros je řecký bůh lásky a syn Afrodity. Stará se, aby milenci navzájem našli jeden druhého a aby každý člověk nalezl lásku ve svém životě. Také trestá ty, kteří lásku zneužívají nebo ji zmaří. Teď hájí Řecko, aby se mohl opět vrátit k práci, kterou nade všechno miluje."
+
+#. same: the release has the same text
+msgctxt "object.102.84.0.hero.name"
+msgid "fnv:da76468d9d434a1c"
+msgstr ""
+
+msgctxt "object.102.84.0.hero.biography"
+msgid "fnv:2fcfe2b216929bb7"
+msgstr "Theseus je synem Aegeuse a Aethry. Aby dokázal své právo na trůn Atén, musel zabít Minotaura. Po úspěšném splnění tohoto úkolu se stal korunovaným vládcem Atén a oddaným spojencem Athény."
+
+#. same: the release has the same text
+msgctxt "object.111.107.0.hero.name"
+msgid "fnv:52a9c5304256d4bd"
+msgstr ""
+
+msgctxt "object.111.107.0.hero.biography"
+msgid "fnv:eddf596400443864"
+msgstr "Erechtheus je synem Hefaista a Atthis. Byl vychován Athénou, protože rodiče byli zaneprázdněni jinými povinnostmi. Athénu považuje za svoji skutečnou matku a často jí pomáhá jako zrovna teď."
+
+#. same: the release has the same text
+msgctxt "object.69.102.0.hero.name"
+msgid "fnv:cbb57d0e13c03ee0"
+msgstr ""
+
+msgctxt "object.69.102.0.hero.biography"
+msgid "fnv:e7bd586803eb390c"
+msgstr "Paris je odpovědný za trojskou válku. Afrodita mu slíbila Helenu, pokud ji prohlásí za nejkrásnější v jejím sporu s Hérou a Athénou. Udělal to a ona mu umožnila vzít si Helenu do Tróje. Teď slouží Áreovi, který má rád schopné válečníky."
+
+#. same: the release has the same text
+msgctxt "object.48.96.0.hero.name"
+msgid "fnv:66a8c996ba69c266"
+msgstr ""
+
+msgctxt "object.48.96.0.hero.biography"
+msgid "fnv:aed7a80727c94a56"
+msgstr "Poena je nástrojem pomsty Nemesis. S velkými zkušenostmi v trestání zločinců strávila mnoho let při vykonávaní božích soudů. Teď trestá démony za zabrání podsvětí a pustošení Řecka."
+
+#. same: the release has the same text
+msgctxt "object.23.66.0.prison.name"
+msgid "fnv:9d3df33af4545783"
+msgstr ""
+
+msgctxt "object.23.66.0.prison.biography"
+msgid "fnv:aa7be86bfb032c78"
+msgstr "Acastus je synem Peliase a je jedním z argonautů. Při cestě s Jasonem spadl přes palubu a byl považován za mrtvého. Po týdnech plavání v oceánu přistál na břehu u malé vesnice. Vypravoval místním svůj příběh, ale ti ho považovali za šíleného a zavřeli ho do vězení."
+
+#. same: the release has the same text
+msgctxt "object.15.81.0.prison.name"
+msgid "fnv:fc52ce1ac7bac00b"
+msgstr ""
+
+msgctxt "object.15.81.0.prison.biography"
+msgid "fnv:efa60d0b8554cc90"
+msgstr "Selene je jedou z mnoha řeckých bohyní měsíce. Kvůli nedávným děním v podsvětí ztratila většinu své síly. Lidé z nedalekého města ji však považovali za bláznivou ženskou a lstí ji dostali do vězení. Teď udělá všechno proto, aby démoni byli zničeni a ona získala svoji sílu zpět."
+
+#. same: the release has the same text
+msgctxt "object.74.96.0.prison.name"
+msgid "fnv:a96502154d88346f"
+msgstr ""
+
+msgctxt "object.74.96.0.prison.biography"
+msgid "fnv:fd168fbeddaccb91"
+msgstr "Alcaeus je synem Persea a Andromedy. Znalý hrdinství svého otce se Alcaeus po vyslechnutí všech historek vydal hledat vlastní slávu. Při pokusu o záchranu nějakých obchodníků byl chycený právě těmi zrůdami, které chtěl porazit. Ty, než aby riskovaly zabití pravnuka Dia, zavřely ho do vězení, kde čeká na své vysvobození."
+
+#. same: the release has the same text
+msgctxt "object.93.107.0.prison.name"
+msgid "fnv:c698ea2f4701b1f7"
+msgstr ""
+
+msgctxt "object.93.107.0.prison.biography"
+msgid "fnv:9c674346d700f49a"
+msgstr "Amphion je synem Dia a Antiope. Učil se u Hermese a rychle zvládl hudební umění. Na lyru hraje tak znamenitě, že byl svou hudbou schopen pohnout kameny a postavit tak zdi Théb. Při cestě domů na svatbu s Niobe byl přepaden někým, kdo si myslel, že ne umělec, ale nástroj má v sobě tu velkou moc."
+
+#. same: the release has the same text
+msgctxt "object.112.128.0.prison.name"
+msgid "fnv:8ed00d7db6fbf1df"
+msgstr ""
+
+msgctxt "object.112.128.0.prison.biography"
+msgid "fnv:8fb092f6f3208530"
+msgstr "Antilochus je synem Nestora. Hrdina nedávné trojské války byl zabit v boji Memnonem. Utíkal na místo, kde by mohl předběhnout smrt alespoň do doby, než bude Hádes pryč. Ani sám neví, jak se ocitnul ve vězení."
+
+#. same: the release has the same text
+msgctxt "object.96.78.0.prison.name"
+msgid "fnv:49f7b02a1e43c731"
+msgstr ""
+
+msgctxt "object.96.78.0.prison.biography"
+msgid "fnv:c8119d4ed55e6186"
+msgstr "Astrea je dcerou Dia a Themis. Byla bohyní spravedlnosti, ale zjistila, že bude víc užitečnější při vyhánění démonů z Řecka. Než to stačila udělat, byla uvězněna těmi, kteří nenávidí spravedlnost."
+
+#. same: the release has the same text
+msgctxt "object.104.88.0.prison.name"
+msgid "fnv:16602137a4c775b0"
+msgstr ""
+
+msgctxt "object.104.88.0.prison.biography"
+msgid "fnv:8c88f610f9330c69"
+msgstr "Zethus je synem Dia a Antiope a dvojčetem Amphiona. Aby našel vlastní identitu, v mladém věku odešel hledat své štěstí do světa. Donedávna se mu vedlo dobře, ale naneštěstí zkřížil cestu lupičům, kteří ho uvěznili."
+
+#. same: the release has the same text
+msgctxt "object.56.30.0.prison.name"
+msgid "fnv:136782cb893a0eb8"
+msgstr ""
+
+msgctxt "object.56.30.0.prison.biography"
+msgid "fnv:0ac6ecc7c36e7d10"
+msgstr "Artemis je řecká bohyně luny, snad originální. Ona je také veliká panna bohyně plodnosti, květeny, divokého živočišného života a lovu. Nemá ráda muže, kteří zkouší zbavit dívky panenství, a dělá všechno pro jejich ochranu."
+
+#. same: the release has the same text
+msgctxt "object.35.29.0.prison.name"
+msgid "fnv:5d3c1b560cbe1532"
+msgstr ""
+
+msgctxt "object.35.29.0.prison.biography"
+msgid "fnv:129fc3f38909e780"
+msgstr "Lacedaemon je synem Dia a Taygete. Teď je ženatý se Sparte a je králem Lacadaemonu. Pro svoji roztomilou ženu vybudoval krásné město a nazval ho Sparta. Momentálně se stáhl do ústraní, aby relaxoval a odpočinul si od vladařských povinností. Bohužel si ho vyčíhali loupežníci a domů se dostane poněkud později."
+
+#. same: the release has the same text
+msgctxt "object.90.56.0.prison.name"
+msgid "fnv:d3cc57d310979052"
+msgstr ""
+
+msgctxt "object.90.56.0.prison.biography"
+msgid "fnv:a264d2c7567ddd64"
+msgstr "Odysseus je jedním z největších řeckých hrdinů všech dob. S brilantní taktikou vymyslel strategii dřevěného koně a způsobil pád Tróje. Po trojské válce začal putovat Řeckem. Nedávno byl zajat, ale věří v brzký útěk."
+
+msgctxt "object.110.77.0.prison.name"
+msgid "fnv:8df2e35782b7a2fb"
+msgstr "Orfeus"
+
+msgctxt "object.110.77.0.prison.biography"
+msgid "fnv:d214dcca4e859ce8"
+msgstr "Básník a hudebník Orfeus je synem Apollona a múzy Calliope. Oženil se s Euridiké, kterou miluje nade všechno. Když byl na obchodní cestě, byl zahnán na tento ostrůvek velkou bouří. Svým hudebním talentem byl schopen obveselovat lidi, ale narazil na lorda, kterému jeho hudba učarovala natolik, že ho uvěznil."
+
+#. same: the release has the same text
+msgctxt "object.77.130.0.prison.name"
+msgid "fnv:78a0954ae1068a74"
+msgstr ""
+
+msgctxt "object.77.130.0.prison.biography"
+msgid "fnv:aa62b9b287d443db"
+msgstr "Polydeuces bylo dvojčetem Castora a synem Dia a Ledy. Narodil se z vejce poté, co jeho otec navštívil matku v podobě labutě. Jeho sestra Helena byla příčinou trojské války a on byl ve skupině, která ji šla vysvobodit."
+
+#. same: the release has the same text
+msgctxt "object.48.119.0.prison.name"
+msgid "fnv:18859d5a4bc285b3"
+msgstr ""
+
+msgctxt "object.48.119.0.prison.biography"
+msgid "fnv:adaf6044b11b1279"
+msgstr "Castor je dvojčetem Polydeucea a synem Dia a Ledy. Narodil se z vejce, stejně jako jeho bratr a sestra. Stalo se to proto, že Zeus navštívil Ledu v podobě labutě. Byl jedním z těch, kteří vysvobodili jeho sestru Helenu od Parise z Tróje."
+
+#. same: the release has the same text
+msgctxt "object.2.41.0.prison.name"
+msgid "fnv:78d1e33e50f923f9"
+msgstr ""
+
+msgctxt "object.2.41.0.prison.biography"
+msgid "fnv:a3a4091e4e31a643"
+msgstr "Tlepolemus je synem Herkula a je králem Argosu. Po zabití svého strýce Licymnia musel uprchnout ze země. Poslušen věštby se usadil na ostrově Rhodos a založil tam města Lindos, Isalysos a Cameirus. Bojoval s Řeky v trojské válce a byl zabit Sarpedonem, králem Lycie. Chtěl varovat nadsvět, ale byl zajat démony a uvězněn."
+
+#. same: the release has the same text
+msgctxt "object.103.38.0.prison.name"
+msgid "fnv:e7216c2c004ba985"
+msgstr ""
+
+msgctxt "object.103.38.0.prison.biography"
+msgid "fnv:1413a461a395a126"
+msgstr "Rhea je řeckou bohyní Země, hor a lesů. Po obsazení podsvětí démony její síly začaly slábnout. Byla zahnána na tento ostrov hordou démonů a ďáblů a nakonec uvězněna."
+
+#. same: the release has the same text
+msgctxt "object.134.50.0.prison.name"
+msgid "fnv:e764b8691e50dcf7"
+msgstr ""
+
+msgctxt "object.134.50.0.prison.biography"
+msgid "fnv:37feb1768c2daf33"
+msgstr "Themis je řecká bohyně lidských práv. Je dcerou Urania a Gaey. Byla mocnou bohyní až do doby, než démoni začali potlačovat právo všude kolem, a tím její síla vyprchala."
+
+#. same: the release has the same text
+msgctxt "object.130.66.0.prison.name"
+msgid "fnv:e729e855c8d469d8"
+msgstr ""
+
+msgctxt "object.130.66.0.prison.biography"
+msgid "fnv:f150d0f2ec0c5883"
+msgstr "Tyche je řeckou bohyní štěstí. Je dcerou Dia, ale nikdo neví, kdo je její matkou. Zcela vyčerpána se dostala na tento malý ostrov. I přes štěstí, které může rozdávat jiným, se jí lepí smůla na paty."
+
+#. same: the release has the same text
+msgctxt "object.134.123.0.prison.name"
+msgid "fnv:2437a430a1487a56"
+msgstr ""
+
+msgctxt "object.134.123.0.prison.biography"
+msgid "fnv:a196519ebd0b37e7"
+msgstr "Tyndareus je králem Sparty. Byl svržen Hippocoonem, ale později se za pomoci Herkula opět ujal trůnu. Kvůli nedávným událostem ho Áres umístil na tento ostrov, aby se nemusel dělit o vládu s kýmkoliv jiným."
+
+#. same: the release has the same text
+msgctxt "object.140.136.0.prison.name"
+msgid "fnv:094905b67d0a3c3c"
+msgstr ""
+
+msgctxt "object.140.136.0.prison.biography"
+msgid "fnv:df4b98ce7ce2268c"
+msgstr "Xuthrus je synem Heleny a nymfy Orseis. Byl králem Peloponesu a manželem Creusy. Po smrti svého otce byl Xuthrus vyhnán bratry z Thessaly a rozhodl se odcestovat do Atén. To se mu kvůli ohromné bouři nepovedlo. Doufá, že se tam brzy dostane."
+
+#. same: the release has the same text
+msgctxt "object.37.41.0.prison.name"
+msgid "fnv:a0f24ca49e06a3d8"
+msgstr ""
+
+msgctxt "object.37.41.0.prison.biography"
+msgid "fnv:bc504b94e0eef687"
+msgstr "Mnemosyne je matka múz. Je kronikářkou velkých událostí. Když se jí démoni ptali, zda to, co udělali, je velká událost, řekla jim, že ne. Kvůli své odpovědi byla uvězněna a hlídaná. Netroufli si ji však zabít, dokud moc Apollóna nebude v totálním rozkladu."
+
+#. same: the release has the same text
+msgctxt "object.21.37.0.prison.name"
+msgid "fnv:193bccd8f2736a70"
+msgstr ""
+
+msgctxt "object.21.37.0.prison.biography"
+msgid "fnv:720195f324335070"
+msgstr "Harmonia je dcerou Árese a Afrodity. Nedávno se provdala za Cadma. Jako svatební dar dostala náhrdelník nevídané krásy, který vyrobil samotný Hefaistos."
+
+msgctxt "object.10.45.0.monster.message"
+msgid "fnv:c34c97b2f3601cf5"
+msgstr "Zdravím tě, poutníku. Mé jméno je Abas. Stal jsem se obětí Deméter, která není schopná odpustit neškodný žert. Pravděpodobně jsi už slyšel o mém magickém štítu a myslíš si, že jako ještěrčí muž jsem dost slabý na to, abys mi ho mohl vzít. Tak to teda zkus!"
+
+msgctxt "object.16.29.0.monster.message"
+msgid "fnv:37dc51cda33ac4e2"
+msgstr "Nedovolíme ti pokračovat ve tvém poslání vyhladit nás. Připrav se na smrt!"
+
+#. same: the release has the same text
+msgctxt "object.81.33.0.prison.name"
+msgid "fnv:62836d025c22bdc8"
+msgstr ""
+
+msgctxt "object.81.33.0.prison.biography"
+msgid "fnv:18e52bf972ab5f26"
+msgstr "Terminus je řecký bůh hranic. Poté, co řekl démonům, aby se drželi daleko za hranicemi, a po pokusu varovat Mt. Olymp, byl uvězněn a pečlivě hlídán."
+
+msgctxt "object.89.82.0.seer.proposal"
+msgid "fnv:94a431dca832c2f8"
+msgstr "Hledáme Ptáka vnímání. Pokud bys nám ho pomohl získat od těch hanebných ďábelských stvoření, byli bychom ochotni tě následovat. Zvaž, prosíme, náš návrh, protože jsme silnými bojovníky."
+
+msgctxt "object.89.82.0.seer.completion"
+msgid "fnv:a09d3d1c0e7c9db9"
+msgstr "Vidíme, že se ti Ptáka vnímání podařilo získat. Deset z nás tě bude následovat. Cože? Je to málo? Tak kolik bojovníků bys s sebou chtěl? Padesát?! To v žádném případě. Co bys řekl dvaceti? Co? Ty jich chceš čtyřicet?! Třicet, a to je naše poslední nabídka. Výborně! Nech tu ptáka a vyber si z nás třicet bojovníků, kteří půjdou s tebou."
+
+msgctxt "object.85.7.0.seer.proposal"
+msgid "fnv:af5f480a895e6559"
+msgstr "Jsem Melete, múza praxe. Jen když někdo v praxi zvýší všechny své základní schopnosti alespoň na 10, budu ochotna ho naučit něco dalšího."
+
+msgctxt "object.85.7.0.seer.progress"
+msgid "fnv:bdc905e3bd6d8741"
+msgstr "Lituji, ale ještě nejsi hoden, abych tě učila."
+
+msgctxt "object.85.7.0.seer.completion"
+msgid "fnv:aa6ba59188027018"
+msgstr "Znamenité! Teď jsi hoden mé pozornosti. Jsi ochoten strávit u mne nějaký čas a naučit se něčemu novému?"
+
+msgctxt "object.133.118.0.seer.proposal"
+msgid "fnv:73bb2e50aeefb263"
+msgstr "Buď pozdraven, poutníku. Já jsem Mneme, múza vzpomínek. Potřebuji vyslat své studenty na východní břeh ostrova, ale bohužel se tam vyskytují Magmatičtí elementálové, kteří je nechtějí nechat projít. Poraz je, a já se ti odměním."
+
+msgctxt "object.133.118.0.seer.completion"
+msgid "fnv:e0331f7a76a3248f"
+msgstr "Konečně jsi porazil Magmatické elementály a já mohu dokázat, že mi paměť ještě slouží i s ohledem na můj věk. Přijmeš za svou pomoc malý dar?"
+
+msgctxt "object.129.141.0.seer.proposal"
+msgid "fnv:6a69918b897f216d"
+msgstr "Vítej hrdino! Jsem Polymnia, múza tance. Na místě, kam s oblibou chodím tancovat, se usadili Rezaví draci. Prosím, přesvědči je, ať opustí mé oblíbené místo. Pokud mi pomůžeš, dobře se ti za tvoji pomoc odměním."
+
+msgctxt "object.129.141.0.seer.completion"
+msgid "fnv:509560ebe0152f71"
+msgstr "Konečně jsi porazil Rezavé draky a já mohu jít tančit mezi stromy. Prosím, vezmi si tento přívěsek. Je to vzácný artefakt, ale já ho již nebudu potřebovat."
+
+msgctxt "object.102.69.0.seer.proposal"
+msgid "fnv:0e97f402c59a1a53"
+msgstr "Ha! Považuješ se za dost zkušeného? Jsem múza Thalia. Nejsi nic víc než mladé štěně. Až dosáhneš 30. úroveň, vrať se zpět ke mně."
+
+msgctxt "object.102.69.0.seer.completion"
+msgid "fnv:f547d2e4b4d064e1"
+msgstr "Skutečně jsi se snažil získat 30. úroveň kvůli mně? Taková sranda! Jak perfektní žert! A dokonce za to něco očekáváš? Proč bych ti za to měla něco dát? Konec konců tvá síla je tvou odměnou. Jsi zábavnější, než jsem myslela. Budu to muset zapracovat do některé mé komedie. Vždyť jsem přece múza - komedie!"
+
+msgctxt "object.39.87.0.monster.message"
+msgid "fnv:4946fdda72260653"
+msgstr "Byli jsme loveni kvůli našim hřívám a rohům, a tak jsme ti zabrali jeden z důležitých dolů! Nikdo nám ho nevezme!"
+
+msgctxt "object.78.82.0.monster.message"
+msgid "fnv:a183e3ca3c0cb78f"
+msgstr "Jsme rádi, že sis s námi přišel pohrát. Umíš tančit tango? Nebo dáš přednost něčemu modernějšímu?"
+
+msgctxt "object.3.6.0.event.message"
+msgid "fnv:25bc0500f6635e95"
+msgstr "Dej si pozor na Melpomene, múzu tragédie. Věří, že lstivost je obrovská tragédie. Nevěř všemu, co říká. Její domov je východně odtud."
+
+#. same: the release has the same text
+msgctxt "object.58.102.0.prison.name"
+msgid "fnv:44a86057e4f213e5"
+msgstr ""
+
+msgctxt "object.58.102.0.prison.biography"
+msgid "fnv:39a39a4e01482d24"
+msgstr "Britomartis je dcerou Dia a Carme. Je pannou lovkyň, které žily v lese. Vesničané, kteří žárlili na její původ, lovkyně vyhnali z jejich území a ji uvěznili. Pohrozili jim, že když některá z nich se ještě ukáže poblíž, bude uvězněna taky. Britomartis teď bude vděčně sloužit tomu, kdo ji z vězení dostane."
+
+#. missing: the release has another map here
+msgctxt "object.95.143.0.event.message"
+msgid "fnv:9326ff3b183520a8"
+msgstr ""
+
+msgctxt "object.54.96.1.event.message"
+msgid "fnv:afa161ffade4ad57"
+msgstr "Před sebou vidíš jámu, kterou kopal Odysseus, aby přivolal duše mrtvých. Lil do ni mléko, med, víno a vodu a sypal do ní bílý ječmen. Po podřezání berana a ovce přišly duše mrtvých, aby zodpověděly jeho otázky."
+
+msgctxt "object.54.95.1.event.message"
+msgid "fnv:b35d22a98639c42c"
+msgstr "Zdá se, že duše mrtvých, které přivolal Odysseus, se již nevrátily zpět, odkud přišly. Nebo se vrátit nemohly a jsou teď nešťastné, že tu musí zůstat navěky."
+
+msgctxt "object.70.97.1.sign.text"
+msgid "fnv:b5552eba23586a23"
+msgstr "Nešťastné jsou duše, které nejsou pohřbené. Charón je nepřeveze přes jezero Cocytus na druhou stranu."
+
+msgctxt "object.128.23.1.sign.text"
+msgid "fnv:a8d2ab47398b1871"
+msgstr "Vítejte u řeky Lethé. Pouze ti, kteří nejsou ještě narození, nebo ti, kteří budou znovuzrození, by měli pít z vod zapomenutí."
+
+msgctxt "object.128.24.1.event.message"
+msgid "fnv:614713278891d9f8"
+msgstr "Jak ses přiblížil k pláži, vidíš stovky průhledných duši nořit se do vod a zhluboka pít ze Zapomnění. Když to skončí, duše náhle vyrážejí nahoru a mizí. Možná by ses neměl přibližovat k vodě příliš blízko."
+
+msgctxt "object.82.140.1.sign.text"
+msgid "fnv:34984853e9d5bf92"
+msgstr "Abys dorazil do Hádova království, musíš projít osmi hrůzami Podsvětí."
+
+msgctxt "object.65.58.1.event.message"
+msgid "fnv:9f126715a8ef9811"
+msgstr "Sledujíc cestu vstupuješ do Asphodeliných polí. Dobře víš, že se zde nacházejí duše, které nejsou schopné projít údolím Smutku. Jsou to ti, kteří zemřeli v dětství, odsouzení k smrti za falešné obvinění a ti, co spáchali sebevraždu. Lituješ tyto duše, že musí snášet tak těžký osud"
+
+msgctxt "object.65.62.1.event.message"
+msgid "fnv:c7e5cb0765f46183"
+msgstr "Najednou sis uvědomil, že tu není Cerberus. Pak sis vzpomněl, že když Hádes odjížděl, vzal si ho s sebou. Místo Cerbera však vstup do podsvětí hlídá jiná stráž."
+
+msgctxt "object.65.57.1.event.message"
+msgid "fnv:2fae033d01cc19f0"
+msgstr "Strmé okolní skály, které by měly být plné ztracených duší, jsou pusté. Není tu absolutně nikdo. Zdá se, že když je Hádes pryč, v podsvětí vládne chaos."
+
+msgctxt "object.105.30.1.monster.message"
+msgid "fnv:a6c8aa122d24c8af"
+msgstr "To je hlídka Elysejských polí. Nikoho, kdo sem nepatří, dál nepustí. Jsou tu již tak dlouho, že už dávno vyšli ze cviku. Přesto se ale staví k odporu. Konec konců, nemůžeš zemřít dvakrát."
+
+msgctxt "object.107.25.1.monster.message"
+msgid "fnv:40c7e7bdfb06082b"
+msgstr "Narazil jsi na muže, kteří se zúčastnili velké Trojské války. Všichni vypadají nějací zaražení. Ale i navzdory tomu většina z nich jsou správní chlapi jako před svou smrti."
+
+msgctxt "object.110.29.1.monster.message"
+msgid "fnv:370789bdeb63f172"
+msgstr "Skupina hádajících se mužů zaujala tvojí pozornost. Jsou to všechno mrtví mniši, kteří zde diskutují o teologii a dalších vznešených myšlenkách. Co jiného by taky celou věčnost měli dělat?"
+
+msgctxt "object.113.21.1.monster.message"
+msgid "fnv:f4923f1d96792294"
+msgstr "Tady to vypadá na Kentauří oblast. Tito Kentauři skotačí na polích a radostně se čvachtají v jezeře. Když procházíš lesem, rádi si s tebou povídají."
+
+msgctxt "object.122.21.1.monster.message"
+msgid "fnv:c3b1c3e575b62f0e"
+msgstr "Na Elysejských polích jsou rozpustilí trpaslíci. Muži, ženy i děti se válejí po zemi a mají z toho viditelný požitek. Když spatří rušitele jejich věčného štěstí, muži se rychle formují a radí se, co podniknou."
+
+msgctxt "object.130.22.1.monster.message"
+msgid "fnv:3e3a2e17215b06f1"
+msgstr "Vypadá to, jakoby se skupina lukostřelců shromáždila k nějakým závodům. Ptají se, zda se nechceš připojit. Po tvém odmítnutí se rozhodnou použít tě jako terč pro své cvičení."
+
+msgctxt "object.112.32.1.event.message"
+msgid "fnv:bee994bd2db55083"
+msgstr "Tak, jak to dělala vždy, tvá matka na tebe žalovala a začala ti vykládat o umývání uši a slušném chování u jídla. Musel jsi ji poslouchat dlouhé hodiny, než tě zachránil otec. Naštěstí přednáška skončila dřív, než se pustila do ostřejších výtek. Mužstvo se ti ještě dlouho za zády posmívalo."
+
+msgctxt "object.121.25.1.monster.message"
+msgid "fnv:5b58c7e62b0a84e5"
+msgstr "Vypadá to, že koně následovali své pány a zemřeli s nimi společně v boji. Skupina šampiónů trénuje s oštěpy. Rozhodl ses, že by bylo zábavné přidat se k nim."
+
+msgctxt "object.76.119.1.sign.text"
+msgid "fnv:98718e0667f3612c"
+msgstr "Vpředu je strom, z kterého visí falešné sny."
+
+msgctxt "object.73.117.1.event.message"
+msgid "fnv:08bbd7ec04413f26"
+msgstr "Nevěřil jsi ceduli a rozhodl ses podívat, zda z toho stromu opravdu visí sny. Po tom, jak se ti zdálo o velkém bohatství, uvažuješ, že bys měl ceduli věřit. Teď však tvoje sny o bohatství odešly a odešlo i tvé bohatství!"
+
+msgctxt "object.65.63.1.event.message"
+msgid "fnv:cf7746d1de2a3b09"
+msgstr "Charón ti říká, \"Vyberu si svůj plat, až tě povezu zpět. Počkám si zde na tebe!\""
+
+msgctxt "object.65.90.1.event.message"
+msgid "fnv:5a9c3918c97e71ab"
+msgstr "Převozník Charón požaduje svůj plat, pokud tě má převézt přes jezero Cocytus. Natahuje svou kostnatou ruku a přijímá zlaťák, který mu podáváš. Pak se vyškrábe do své loďky a trpělivě čeká."
+
+msgctxt "object.80.141.1.event.message"
+msgid "fnv:0e7d646021a703db"
+msgstr "Vstoupil jsi do země mrtvých a divíš se, proč Aeneas zvolil tuto cestu. Je pustá a vyplněna hrůzami, které si obyčejný smrtelník nedokáže představit. Teď se zamýšlíš, proč jsi vlastně vstoupil sem, do podsvětí. Všechno kolem vyplňuje prázdnota. Tvé jednotky jsou z toho také nešťastné."
+
+msgctxt "town.90.21.1.name"
+msgid "fnv:41b75968249aa71c"
+msgstr "Soudní dvůr"
+
+msgctxt "town.101.46.1.name"
+msgid "fnv:0d8dc55b3f7330d3"
+msgstr "Hádovo sídlo"
+
+msgctxt "town.61.123.1.name"
+msgid "fnv:6c75b351f95e0d41"
+msgstr "Palác"
+
+msgctxt "object.50.104.1.prison.name"
+msgid "fnv:596e1545116df0ed"
+msgstr "Persephona"
+
+msgctxt "object.50.104.1.prison.biography"
+msgid "fnv:5aaa9bab2d4646f3"
+msgstr "Hádova manželka Persephona je dcerou Dia a Deméter. Když Hádes odjel, starala se o celé podsvětí. Bohužel nebyla dost silná, aby odolala náporu démonů a ďáblů. Nakonec byla uvězněna na vlastním území."
+
+msgctxt "object.55.106.1.event.message"
+msgid "fnv:afce347a9a504679"
+msgstr "Za rohem jsi zahlédl nějaké vězení na místě, kde by žádné nemělo být. Toto je oblast patřící Persephone - místo klidu a harmonie. Kdo by tam mohl být uvězněn a proč?"
+
+msgctxt "object.50.105.1.event.message"
+msgid "fnv:b12b5606538432e5"
+msgstr "Za okny vězení vidíš Persephonu a její družinu. Ptáš se jí, proč je uvězněná. Říká ti, že před nedávnem vtrhli na její území ďáblové a způsobili tam hotovou pohromu. Ona i se svou družinou nakonec skončila zde. Prosí tě, abys ji vysvobodil a ona ti na oplátku pomůže uvést věci na pravou míru."
+
+msgctxt "object.53.106.1.monster.message"
+msgid "fnv:72b189bc4d6ba54d"
+msgstr "Ty si myslíš, že se přes nás dostaneš? Nemáš šanci, smrtelníku! Vysajeme nejdříve tvé bojovníky a potom tebe ! Přichystej se, že se k nám přidáš!"
+
+msgctxt "object.11.14.1.monster.message"
+msgid "fnv:56df540b942b9426"
+msgstr "Vrať se odkud jsi přišel, pošetilý smrtelníku! Přes nás se dostanou pouze ti nejmocnější. Zachraň si kůži a vrať se do země živých!"
+
+msgctxt "object.77.25.1.sign.text"
+msgid "fnv:2004d82b0a5291ee"
+msgstr "Vítejte v Hádově království."
+
+msgctxt "object.77.21.1.monster.message"
+msgid "fnv:39dcbd362269bbc5"
+msgstr ""
+"Nechceme tě tu! Jdi pryč! Jestli se nevrátíš, čeká tě smrt!\n"
+"Pokud neustoupíš, my sami tě zbavíme života."
+
+msgctxt "object.77.102.1.event.message"
+msgid "fnv:2f3b72bbe10c77c3"
+msgstr "Protože o Podsvětí nikdo nepečuje, ztracené duše se začaly rozlétat z míst, kde byla pohřbena jejich těla. Pomalu, ale jistě zaplavují celé podsvětí!"
+
+msgctxt "object.81.139.1.monster.message"
+msgid "fnv:e5373e707a455e6b"
+msgstr "Jsme první hrůzou Podsvětí. Jsme sice slepí, ale můžeme tě praštit velmi přesně. Je příliš pozdě na zbabělý útěk. Za chvíli se staneš jedním ze zdejších obyvatel!"
+
+msgctxt "object.80.123.1.monster.message"
+msgid "fnv:43ba5c10210d8600"
+msgstr ""
+"Jsme osmou a poslední hrůzou podzemí. Nikdo není silnější než my. Dokonce ani ty ne.\n"
+"Nadešel čas, aby ses přidal ke svým předkům."
+
+msgctxt "object.82.137.1.monster.message"
+msgid "fnv:feb4580dfb7fb5d0"
+msgstr "Jsme druhou hrůzou Podsvětí. Jsme sestry Harpyjí, ale bojovat umíme mnohem lépe."
+
+msgctxt "object.84.133.1.monster.message"
+msgid "fnv:c483d3fa8b097afb"
+msgstr "Jsme čtvrtou hrůzou Podsvětí. Naše předkyně, Medúza zhřešila proti bohům. Za svůj čin byla proto vyhnána z Řecka a nakonec skončila tady v Podsvětí. Je to její chyba, že jsme tak ohyzdnými bytostmi. A je chybou bohů, že ty tu vypustíš svoji bídnou duši."
+
+msgctxt "object.82.131.1.monster.message"
+msgid "fnv:3774ae6afcd99717"
+msgstr "Jsme pátou hrůzou Podzemí. Hrůzné bytosti, které jsou dílem bohů. Kdyby naše chlípná předkyně nezahořela láskou k býkovi, nikdy by jsme tu nebyli. Ze své smrti můžeš vinit bohy!"
+
+msgctxt "object.80.129.1.monster.message"
+msgid "fnv:73675cf478bbaa32"
+msgstr ""
+"Jsme šestou hrůzou Podzemí.\n"
+"Jsme kříženci lva a škorpióna. Jednoho dne se bohové strašně nudili, a tak stvořili nás. Nedali nám však k životu žádnou zemi na povrchu, ale strčili nás sem, abychom zastavili každého pošetilce, který se pokusí dostat do Hádova království."
+
+msgctxt "object.79.127.1.monster.message"
+msgid "fnv:e2c677328fecb5b3"
+msgstr "Jsme sedmou hrůzou Podzemí. Pouze Černí draci jsou hroznější než my. Připrav se na to, že se staneš naší večeři."
+
+msgctxt "object.85.135.1.monster.message"
+msgid "fnv:cdb547c3a4c5579b"
+msgstr "Jsme třetí hrůzou Podsvětí. Naše třpytivé paprsky ti přinesou smrt. A pokud bys měl to štěstí, že se dostaneš do naší blízkosti, usmažíme tě našimi chapadly. Čas zde plyne pomalu a ty pro nás budeš vítaným rozptýlením. Za to jsme ti moc vděční."
+
+msgctxt "object.54.142.1.prison.name"
+msgid "fnv:6b96f3602bdac8c3"
+msgstr "Deméter"
+
+msgctxt "object.54.142.1.prison.biography"
+msgid "fnv:b5c7ed2b9e41265e"
+msgstr "Deméter je řeckou bohyní Země a dcerou Crona a Rhey. Při pokusu najít svoji dceru Persephonu byla polapená a uvězněná. Těm, kteří uvěznili ji i její dceru, přísahala strašnou pomstu."
+
+msgctxt "object.65.93.1.event.message"
+msgid "fnv:3f681ec0272bd037"
+msgstr ""
+"Kdysi na tomto místě uctívaná bohyně, Erinye, pronásledující nepotrestané zločiny, potrestala hříšné duše. Teď tu žádné nejsou, protože vládce je pryč a nemá je kdo zadržet.\n"
+"Tak se duše mrtvých šly proletět podsvětím. Naštěstí pro tebe!"
+
+msgctxt "object.65.60.1.monster.message"
+msgid "fnv:08f18cfb231d625d"
+msgstr "Hádes nám nabídl toto místo, abychom vystřídali Cerbera, dokud bude pryč. Za tu dobu, co tu hlídáme, se přes nás ještě nikdo nedostal. Nemysli si, že tobě se to povede. Svůj úkol plníme se vší vážnosti."
+
+msgctxt "object.66.51.1.event.message"
+msgid "fnv:f2b87089cd84e927"
+msgstr "Toto údolí se zdá mnohem menší, než jsi předpokládal. Vypadá to, jakoby se černá temnota vkrádala do podsvětí a pohlcovala ho. Nebo to není to pravé údolí? Konec konců Hádes je všemocný bůh..."
+
+msgctxt "object.67.27.1.sign.text"
+msgid "fnv:21f823afc9c32b89"
+msgstr ""
+"---> Hádovo sídlo\n"
+"---> Elysejská pole\n"
+"<--- Tartarus"
+
+msgctxt "object.73.40.1.sign.text"
+msgid "fnv:de0ad564be0f0826"
+msgstr "Zde odpočívají proslulí válečníci."
+
+msgctxt "object.73.39.1.event.message"
+msgid "fnv:686c7c6b92e8e6b1"
+msgstr "Zde na tomto místě by měli odpočívat velcí válečníci, ale není tu nic jiného kromě zbytků několika koster. Kam asi všichni odešli?"
+
+msgctxt "object.73.36.1.event.message"
+msgid "fnv:82f9198d4a33dde9"
+msgstr "Jedna z koster se nepatrně pohnula. Zjistil jsi, že tyto hrozné pozůstatky patří velkému válečníkovi. Natáhl k tobě kostnatou ruku a říká, \" Zkoušeli jsme je zastavit, ale neuspěli jsme. Bylo jich příliš moc. Prosím, řekni Hádovi, že jsme všichni odešli do zapomenutí. Nechci...\" A najednou zmizel."
+
+msgctxt "object.71.42.1.monster.message"
+msgid "fnv:58874387ae5d491a"
+msgstr "Jsem Busiris, který byl předurčen aby se stal králem Egypta. Zabil mne však hrdina jako jsi ty! Théby stojí jen proto, že jsem to nařídil já. Bylo to velkolepé město, ale už není. Teď jsem nemrtvý ubožák, nucený pít krev živým. Ty budeš mým obědem!"
+
+msgctxt "object.22.20.1.event.message"
+msgid "fnv:e79a460b4deaafe9"
+msgstr "Vidíš, že mučení neunikli všichni. Ixion, král Lapithae v Thessaly ještě trpí. Pořád se otáčí na ohnivém kole. Rarášci a ďáblici se snaží do něj strefovat dýkami jako do terče. Když tě uviděli, našli si nový terč."
+
+#. same: the release has the same text
+msgctxt "object.95.21.1.prison.name"
+msgid "fnv:57cff133095dc56c"
+msgstr ""
+
+msgctxt "object.95.21.1.prison.biography"
+msgid "fnv:7fad75966308c0b2"
+msgstr "Absyrtus je jedním z Hádových soudců. Byl synem Aeetea, krále Colchisu, a bratrem Medey. Když Medea prchala s Jasonem, vzala Absyrtua s sebou a zavraždila ho. Rozřezala ho na kusy a poházela kolem cesty, aby získala náskok před svým otcem, který ji pronásledoval."
+
+#. same: the release has the same text
+msgctxt "object.87.41.1.prison.name"
+msgid "fnv:5cbe8b6e5deb1537"
+msgstr ""
+
+msgctxt "object.87.41.1.prison.biography"
+msgid "fnv:1fce58be66a9119d"
+msgstr "Acestes je siciliánský lukostřelec, který v soutěži obratnosti vystřelil šíp s takovou sílou, že šíp shořel. Později byl zabit v trojské válce a byl zařazen do Hádovy osobní stráže. Teď je uvězněn a čeká, až bude moci využít své schopnosti v boji proti démonům, kteří přepadli Řecko."
+
+#. same: the release has the same text
+msgctxt "object.66.47.1.prison.name"
+msgid "fnv:ae583f27dc7969e3"
+msgstr ""
+
+msgctxt "object.66.47.1.prison.biography"
+msgid "fnv:6e4ee92d40f718c1"
+msgstr "Hermes je řecký bůh poslů. Byl zajat, když se pokoušel doručit poselství, že podsvětí bylo napadeno. Teď čeká, až ho někdo vysvobodí nebo zničí ty ohavné démony."
+
+msgctxt "object.105.31.1.event.message"
+msgid "fnv:669d99318cc78391"
+msgstr "Před sebou vidíš místo naplněné zázraky a nadpozemskou nádherou. To musí být Elysejská pole. Slyšíš smích a šťastně projevy jejich obyvatel. Děti i dospělí si tu hrají společně po celou věčnost."
+
+msgctxt "object.12.28.1.event.message"
+msgid "fnv:9b1873ee20f2de72"
+msgstr "Před tebou stojí nový hrad, který si postavily síly zla v podsvětí. Je to jejich hlavní základna. Pokud chceš opět nastolit pořádek v podsvětí, musíš hrad dobýt. Bude to velmi těžký boj."
+
+msgctxt "event.1.message"
+msgid "fnv:c0fd6f6d6a4cc663"
+msgstr ""
+"Hurááá! Je Anthesteria, oslavy jara. Dlouhá zima končí, Persephona se vrátila z podsvětí zpět na sluneční světlo k své matce Deméter. Deméter uvolnila své ledový sevření a nechává všechny věci znovu růst.\n"
+"Jaký podivuhodný čas!"
+
+msgctxt "event.2.message"
+msgid "fnv:6c8bb38276719f85"
+msgstr "Je čas oslav. Při oslavách jara se každý uvolní. Dokonce i Héra si rozpustila vlasy. Každý jí a pije, co hrdlo ráčí. Rolníci a řemeslníci se veselí po celý den. Užíváš si oslav a soutěží, které probíhají celý den až do pozdních nočních hodin. I když na některých místech ještě leží sníh, jistě brzo roztaje."
+
+msgctxt "event.3.message"
+msgid "fnv:02e86f891be51b90"
+msgstr "Dnes platíš za včerejší hodování. Máš pocit, jakoby ti měla každým okamžikem explodovat hlava a poslední věcí, na kterou si vzpomínáš bylo, jak ses modlil, abys už konečně přestal zvracet. I našlapování kočky ti připadá příliš hlučné. Přísahal bys na svou smrt, že slyšíš, jak ti v hlavě vybuchují ty nejhlučnější rakety, jaké kdys slyšel."
+
+msgctxt "event.4.message"
+msgid "fnv:0f04f63ceea3cecf"
+msgstr "Dnes je Afrodisia, oslava Afrodity a zvlášť lásky. Tuto slavnost slaví lidé všech společenských vrstev po celém Řecku. Dokonce i vy, bohové, ji dnes slavíte se svými drahými polovičkami. Té své lásce jsi koupil hezký dárek, naplánoval romantickou večeři a už se nemůžeš dočkat nočních radovánek."
+
+msgctxt "event.5.message"
+msgid "fnv:b275db74856ec443"
+msgstr "Začala oslava Vína a písní. Bakchanálie oslavují Bakchuse, který přinesl báječné věci. Soutěže ve zpěvu, balady, básně a hodně pití - to je náplň dnešního dne. Lidé tráví den jídlem a těší se na soutěže v ochutnávkách vín. Večer dáváš svým bojovníkům volno. Pijí víno, co jim hrdlo ráčí a zpívají do ochraptění. Nikdo se netrápí tím, zda umí zpívat pěkně, nebo vyje falešně jako pes na měsíc. Je noc večírků a přátelství. Noc, kdy má být všem lidem dobře."
+
+msgctxt "event.6.message"
+msgid "fnv:695a5edcd96158c2"
+msgstr "Následky předešlých prohýřených nocí jsou hrozné. Kdy se konečně naučíš, že po víně tě bolí hlava? Lidé jsou v dobré náladě, i navzdory hrozně kocovině. Ještě že jsi byl natolik chytrý, že sis víno alespoň z části ředil vodou a tím se vyhnul nejhoršímu. Ale stejně se už nemůžeš dočkat příštího roku. Hermes přísahá, že v opilosti již nikdy nebude létat."
+
+msgctxt "event.7.message"
+msgid "fnv:35a64af751a688fd"
+msgstr "Na severu Řecka začala zima a zemi přikryla sněhová pokrývka. Ve střední oblasti začíná podzim, ale na jihu pořád ještě vládne léto. Víš, že Deméter, bohyně Země se zlobí, protože její dcera musí zůstat u Hádese po celých šest měsíců. Chtěla svoji dceru jen pro sebe, a tak si vylévá svou zlobu na obyvatelích Řecka. Zanedlouho celou zemi pokryje sníh. Pak se Persephona vrátí z podsvětí do milující náruče své matky. Až k tomu dojde, opět se vrátí jaro a všichni budou znovu šťastní. Na tenhle den čeká celé Řecko, zatímco se krajina chystá k zimnímu spánku."
+
+msgctxt "event.8.message"
+msgid "fnv:8e86154bdee049f1"
+msgstr "Nemesis se svou pomocnicí Diké začaly trestat ty, kteří si to zaslouží. Byly za svým posláním v dalekých zemích, ale teď se vrátily, protože tu mají práce nad hlavu."
+
+#. missing: the release has another map here
+msgctxt "event.9.message"
+msgid "fnv:0f16cc3f4047de8c"
+msgstr ""
+
+msgctxt "event.10.message"
+msgid "fnv:5ed72b03c1316ff0"
+msgstr "Zase budeš muset dokázat, že jsi lepší než ostatní bohové, protože ty jsi ZEUS, vládce všech bohů. Nyní se věci zdají být vážnější než kdy jindy a ty musíš zjistit, co se stalo v Hádově říši. Všechny tvé pletky musí jít stranou (nebo alespoň většina). Jedna nebo dvě ti nemohou uškodit. Ne! Ty se musíš zcela soustředit nebo vše bude ztraceno. Herkules a Perseus se ukázali být prospěšnými a nyní ti opět nabízejí svou pomoc. To je, konec konců, velmi cenná pomoc při jejich znalostech a zkušenostech. Musíš tedy zjistit, co se zde děje."
+
+msgctxt "event.11.message"
+msgid "fnv:f842c54d61bda126"
+msgstr "Opět povinnosti povolaly Área, boha války, aby zachránil svět. Už sis dávno zvykl na to, že ostatní bohové nedokážou odolávat útokům a zachránit si své životy. Nepokoje v podsvětí by tě jindy nechaly chladným, ale nyní to vypadá, že se nemrtví vymykají kontrole. Na tom však nezáleží, stejně zvítězíš. Paris, muž, který začal Trojskou válku a Enyo, řecká bohyně války, se k tobě přidali, aby tě podpořili v nastávající době slávy."
+
+msgctxt "event.12.message"
+msgid "fnv:ecd9a40405c8f0e4"
+msgstr "Bůh slunce opět směřuje do Řecka, aby zachránil den, jak jej známe. Nejde jen o tebe, Apollóne, ale je to určitý druh světské povinnosti řídit svůj kočár na cestě oblohou každý den. Tví služebníci jsou dobře vycvičení, dokáží tedy tyto povinnosti po nějaký čas převzít za tebe. Události, které se odehrávají v podsvětí, se tvého království příliš netýkají, ale jsou velmi důležité pro Dia. A Deméter, když chce, dokáže být velmi nepříjemná. Od té doby, co se její dcera Persephona zdržuje v Hádové říši, všichni musí přispěchat na pomoc, jinak poznají její hněv. Najal sis proto Abarise a Laocoona jako své zvědy a vůdce."
+
+msgctxt "event.13.message"
+msgid "fnv:1d70ec6825e153ce"
+msgstr "Zdá se, že Řecko potřebuje opět tvou nezměrnou moudrost a inteligenci. Ale po pravdě: kdo by nepotřeboval bohyni moudrosti na své straně? Protože Zeus nadržuje své dceři, jsi v následujících událostech přímo nepostradatelná. Poslední dobou ses toho dost naučila. Artemis je příliš daleko na to, než aby se obtěžovala do Řecka. Asi opět musí opustit veřejné lázně a zabít nějaké voyagery. Proto jsi tentokrát povolala Thésea a Erechthea. Určitě jsi zvolila dobře, neboť tito hrdinové dokončí svůj úkol velmi rychle."
+
+msgctxt "event.14.message"
+msgid "fnv:a644a0f45b0a5726"
+msgstr "Budeš mít opět příležitost týrat smrtelníky svou ohromující krásou a šarmem. Jak zlomyslné! Jsi sice bohyně krásy a všechny ty věci kolem Hádovy říše tě příliš nezajímají, ale kdo ví? Když už nic, tak to bude alespoň legrace. Pokud ne, jednoduše se vrátíš zpátky. Prostě zjistíš, o jaké potíže se jedná, vyřešíš je a všechny zásluhy budou tvé. Jak jednoduché! Tyto záležitosti se samozřejmě řeší lépe s věrnými následovníky. Erós, tvůj syn, a Aeneas, skvělý muž, kterého stále obdivuješ, se o tento úkol s radostí \"postarají\"."
+
+msgctxt "event.15.message"
+msgid "fnv:d9bcc357dd1a77b4"
+msgstr "Hádes je pryč už dva měsíce a až dosud se nevyskytly žádné problémy. Všechno funguje, jak má. Avšak věštci z Delf varují před nějakým nebezpečím a bohové by se měli připravit na možné problémy. Od této chvíle je na vás pěti, abyste připravili své hrdiny na to, co se chystá. Ať už je to cokoliv, nesmíte se nechat zaskočit. Někteří jsou už dost rozladěni, protože Hádes o sobě vůbec nedal vědět. Deméter je vážně nervózní, protože sebou nevzal ani Persephonu. Myslí si, že tím svoji manželku zostudil."
+
+msgctxt "event.16.message"
+msgid "fnv:cf163e45474a25dc"
+msgstr ""
+"Mladá dívka, Pandora, je vnučkou Pandory, která vypustila na svět všechno zlo.\n"
+"Nyní pokračuje ve šlépějích své babičky a  na svět vypustila ďábelské démony. Pod rouškou noci pronikli na zem, ničí a pustoší, na co přijdou, a napadají nevinné obyvatele. Hrdinové i domobrana proti nim bojují, ale zlo se pořád šíří. Pandora má strach z pomsty a ukryla se neznámo kam. Zřejmě se bojí, že ji za ty hrůzy bohové potrestají."
+
+msgctxt "event.17.message"
+msgid "fnv:63fe7be6dee9adff"
+msgstr "Každý z bohů vyslal své zvědy, aby pátrali po démonech. Všichni dobře víte, že pokud je nepolapíte co nejdříve, mohou vám způsobit mnoho problémů. Zvědové byli vyslání do čtyř koutů Řecka a malá skupina má za úkol prozkoumat podsvětí."
+
+msgctxt "event.18.message"
+msgid "fnv:8b8afb3b43a772dc"
+msgstr "Ti, kteří prohledávali celé Řecko, našli několik stop po ďábelských démonech. Všechny stopy směřují k branám do podsvětí. Během Hádovy nepřítomnosti mohou tahle stvoření během krátké doby natropit nepředvídatelné problémy. Začínáš se obávat toho, co přijde, a tak vysíláš další zvědy, aby toho zjistili víc."
+
+msgctxt "event.19.message"
+msgid "fnv:4b1451114d37f05d"
+msgstr "Pandora nejenže prokletou skříňku otevřela, ona si ji dokonce vzala s sebou. Zjistilo se, že Pandora opustila Řecko, ale nikdo neví, kam odjela. Skříňku prý někde schovala, aby se ujistila, že už ji nikdo podruhé neotevře. Musíš tuto skříňku najít, protože, jak každý ví, uvnitř skříňky je klíč ke zničení monster. Hodně lidí se vydalo skříňku hledat a všichni ostatní se modlí, aby skříňka byla nalezena co nejdřív."
+
+#. missing: the release has another map here
+msgctxt "event.20.message"
+msgid "fnv:6ea25276bbed71dc"
+msgstr ""
+
+msgctxt "event.21.message"
+msgid "fnv:e558d63327941976"
+msgstr "Máš na svědomí několika žen, které zemřely jen proto, že unikly tvé pozornosti. Nemesis tě potrestá chorobou, která jde vyléčit pouze jednou vzácnou bylinou. Na její získání budeš muset vynaložit hodně svých zdrojů, než se ti ji povede získat a vytvořit z ní účinný lék."
+
+#. missing: the release has another map here
+msgctxt "event.22.message"
+msgid "fnv:663b35d12122207b"
+msgstr ""
+
+#. missing: the release has another map here
+msgctxt "event.23.message"
+msgid "fnv:f0c0ec92cab6dbac"
+msgstr ""
+
+msgctxt "event.24.message"
+msgid "fnv:51de0cd50feb644f"
+msgstr "Minule byl u tvého dvora spatřen Autolycus, král zlodějů. Jeho jízlivý smích zazněl z tržiště, kde si pohazoval do vzduchu mincí. Máš strach z nejhoršího. Nařídil jsi okamžitě zkontrolovat pokladnu a zjišťuješ, že jsi byl okraden. Šílíš vztekem a křičíš, že chceš hlavu toho zloděje. Nikdo ho však nemůže najít. Jednoho dne však toho chytráka dostaneš a roztrhneš ho vejpůl."
+
+msgctxt "event.25.message"
+msgid "fnv:d5c99f6831387610"
+msgstr "Král zlodějů udeřil znovu - nebo alespoň někdo, kdo se mu hrozně podobá. Tentokrát ale zašel příliš daleko, ale pořád ho nikdo nemůže dostat. Zeus se chystá na něj políčit past. Doufejme, že se mu to povede."
+
+msgctxt "event.26.message"
+msgid "fnv:bd5fa0897bdf4565"
+msgstr "Zeus se pokusit polapit zloděje, ale ten se mu vysmál do obličeje a vesele odskákal svojí cestou. A neodešel s prázdnou. Několik dalších dnů vztekem kopeš do psů v kuchyni."
+
+msgctxt "event.27.message"
+msgid "fnv:90cbb193a09eefa4"
+msgstr "Tentokrát past sklapla. Každý se snažil udělat něco pro to, aby zastavil Autolycuse, který vám všem krade majetek. Bohatství potřebujete k tomu, abyste mohli zachránit svět. Kdysi mohl okrást kohokoliv, ale teď, jakmile se přiblíží k svůdnému diamantu, PRÁSK! Bude chycen jako krysa, kterou bezesporu je."
+
+msgctxt "event.28.message"
+msgid "fnv:8e4d274d14551db9"
+msgstr "Autolycus byl pomalu obrácen naruby a důkladně prohledán, aby mu bylo odebráno všechno cenné, co měl u sebe. Jakmile bylo všechno sečteno a roztříděno, je vidět, že toho moc není. Zdá se, že v posledních dnech si na váš účet bohatě užíval. Dostal proto pár pořádných facek a byl hozen do vězení. Doufejme, že ho to poučí a velmi rychle začne okrádat radši obyčejné smrtelníky."
+
+msgctxt "event.29.message"
+msgid "fnv:a01e7c898381e49d"
+msgstr "Tak se to potvrdilo. Věštci z Delf vědí, kde se nachází Pandora. Věštba však bude sdělena pouze božskému hrdinovi. Abys našel skříňku, nebo abys zjistil, kde je Pandora, budeš muset navštívit věštce v Delfách."
+
+msgctxt "event.30.message"
+msgid "fnv:a248af434aeee694"
+msgstr "Přišly zprávy z podsvětí. Vypadá to tam čím dál tím hůře. Někdo unesl Persephonu a Deméter se ji vydala hledat, aby ji zachránila. Všude jsou démoni a ďáblové, kteří chrání své nové království. Tartarus byl proměněn na zemi hříšníků. Někdo zde musí obnovit pořádek. Mrtvé nikdo nesoudí a začínají se rozlézat po celém podzemí a byli dokonce spatřeni i na povrchu. Nikdo neví, co se stalo s Hádovými pomocníky, ale všichni musí být osvobozeni, ať mohou pokračovat ve své práci."
+
+msgctxt "event.31.message"
+msgid "fnv:128fc1920390ce87"
+msgstr "Dnes, stejně jako každé ráno, používáš svou božskou moc, aby ses postaral o všechny podřadné věci v životě. Dnes ráno ses ale při rutinních povinnostech zadýchal. Je to divný pocit, jaký jsi zatím nezažil. Konec konců, jsi přece bůh a nic tě nemůže ohrozit."
+
+msgctxt "event.32.message"
+msgid "fnv:7b77cbc7aa416a62"
+msgstr "Celý týden cítíš hroznou únavu. Není to vyčerpanost z jednání se smrtelníky, ale z přílišného užívání své božské síly. Proboha! Ale něco takového je přece nemožné! Okamžitě nařizuješ svolat mudrce, aby zjistili, co se vlastně děje."
+
+msgctxt "event.33.message"
+msgid "fnv:39253696e974d5fc"
+msgstr "Mudrci se dlouho radili a pak přišli na tento fakt: Démoni a ďáblové nalezli způsob, jakým lze vysávat sílu od bohů. Pokud nebudou všichni zničeni do deseti měsíců, stanou se ze všech bohů obyčejní smrtelníci. Podle výpočtů učenců jsi už promrhal přes čtyřicet dní! S hrůzou o tom informuješ ostatní a zjišťuješ, že jsou na tom stejně. Zlé síly musí být zastaveny!"
+
+msgctxt "event.34.message"
+msgid "fnv:c7327a65a2238c3f"
+msgstr "Dnes ses zmohl pouze na pár kroků, abys vyhověl několika jednoduchým prosbám. Měl jsi v úmyslu pomáhat svým věrným stoupencům, ale dostaly se k tobě pouze záhadné zprávy. Nemůžeš uvěřit tomu, že ztrácíš svou božskou sílu. Musíš to co nejdříve zastavit!"
+
+msgctxt "event.35.message"
+msgid "fnv:eada9a49c6313ad0"
+msgstr "Situace se stále zhoršuje. Přišel jsi k závěru, že pokud se to rychle nevyřeší, brzo bude po tobě. Konec konců, bohové žijí ze své síly. Bez ní nemohou existovat."
+
+msgctxt "event.36.message"
+msgid "fnv:18b9c370708a9dd5"
+msgstr "S každým dalším dnem se víc a víc trápíš úbytkem svých sil. Tví vojáci začínají pozorovat malý rozdíl ve tvém chování. Umývání a vonění je pro tebe zbytečným přepychem, který si nemůžeš dovolit. Dnes ses dokonce musel vykoupat. Taková potupa!"
+
+msgctxt "event.37.message"
+msgid "fnv:76d767e34d1bc91e"
+msgstr "Abys dokázal udržet své protivníky v šachu, musíš častěji používat obyčejnou sílu, aby sis udržel slávu. Tentokrát se ti povedl pěkný trik a alespoň navenek vypadáš jako mocný bůh. Ale ve skutečnosti jsi na tom dost bídně."
+
+msgctxt "event.38.message"
+msgid "fnv:80593f5c49655697"
+msgstr "Už to tak vypadá, že pomalu, ale jistě přicházíš o svoji sílu. To co pro tebe bylo jednoduché, se stává příliš složitým a je skoro nemožné dělat něco složitějšího. Brzy přijdeš o veškerou sílu. Buď zničíš všechny démony, nebo odejdeš do zapomenutí."
+
+msgctxt "event.39.message"
+msgid "fnv:3df6fba8ba18fa4e"
+msgstr "Ztráta tvé síly se stává očividnou. Čím víc zeslábneš, tím menší budeš mít pravděpodobnost, že se ti povede porazit smrtelníky. Zanedlouho bude skoro všechno záležet na polobozích, kteří se při plnění tohoto úkolu nespoléhají pouze na svoji sílu."
+
+msgctxt "event.40.message"
+msgid "fnv:d42f4922219a721d"
+msgstr "Jsi už tak slabý, že je lehčí vzít na sebe lidskou podobu a zůstat v ní. Je to lepší než pátrat po démonech ve své božské podobě. Spoléhaní se na posly a magii smrtelníku tě zbavuje možností komunikace s ostatními a začíná tě už pěkně štvát. Ale do doby, než bude opět všechno v pořádku, tak jediné, co můžeš dělat, je kopat vztekem do psů."
+
+msgctxt "event.41.message"
+msgid "fnv:746d6cd6d0a16534"
+msgstr ""
+"Hrozně páchneš. Být smrtelníkem je velmi obtížné a nedůstojné. Koupání? Co to k čertu je? Jeden z tvých generálů tě zdvořile informuje, jak se máš vykoupat, učesat, vyčistit si zuby a o spoustě dalších trapných detailů, o kterých se ani nechceš zmiňovat. Doufáš, že to brzy nebudeš potřebovat.\n"
+"Je čas zničit démony a vrátit všechno do normálu."
+
+msgctxt "event.42.message"
+msgid "fnv:a595208f666c0ed1"
+msgstr "Tvůj pohár trpělivosti přetekl. Všem bohům se už nelíbí být smrtelníky a vše, co chtějí, je vrátit se zpět na Olymp. Bohužel bez síly, o kterou Olymp přišel, je to jen obyčejná hora kamení. Zatraceně! Tvá trpělivost je u konce. Začínáš plánovat poslední podrobnosti útoku proti démonům!"
+
+msgctxt "event.43.message"
+msgid "fnv:e2b603c9403e0a27"
+msgstr ""
+"S velkým vzrušením se připravuješ na setkání s velkým Áreem. Myšlenky na jeho perfektní postavu mají na tebe elektrizující účinek. S radostí cestuješ do Hefaistovy kovárny, kde vás nikdo nemůže spatřit.\n"
+"Vzadu v kovárně je malé lůžko, na kterém si Áreem užíváte dlouhé hodiny."
+
+msgctxt "event.44.message"
+msgid "fnv:ae3f2c05103e3de0"
+msgstr "S velkým nadšením se připravuješ na setkání s Afroditou. Myšlenky na její dráždivé tělo mají na tebe elektrizující účinek. Radostně cestuješ do Hefaistovy kovárny, kde vás nikdo nemůže spatřit. Vzadu v kovárně je malé lůžko, na kterém si Afroditou užíváte dlouhé hodiny."
+
+msgctxt "event.45.message"
+msgid "fnv:f830f127a6faca8d"
+msgstr "Opět ses vydala do Hefaistovy kovárny, abys byla se svým milým. Leželi jste na posteli, přitisknuti pevně k sobě, když náhle z postele vystřelily kovové pásy a pevně vás připoutaly k posteli. K vašemu zděšení a hrůze se najednou objevili ostatní bohové a začali se vám vysmívat, jak jste nazí a zranitelní. Uvědomuješ si, že to byl Hélios, bůh slunce, který všechno vidí a který o vašem půlnočním dobrodružství řekl Hefaistovi. Hoříš vztekem a studem. Ani nevíš, jak se vám povedlo z pásů uvolnit a z kovárny utéci."
+
+msgctxt "event.46.message"
+msgid "fnv:3a1e952044b1f1ef"
+msgstr "Hefaistos svolává všechny bohy do své kovárny, ale upozorňuje, abyste se o tom ani slovem nezmínili Áreovi a Afroditě. Všichni jste zvědaví, co se bude dít a potichu vyčkáváte v temném koutu kovárny. Konečně přichází Áres a po něm Afrodita. Oba se svlékli a zalezli na malé lůžko v zadní části kovárny. Všichni stěží udržujete smích, když je tak vidíte. Když však z postele vystřelily kovové pásy a připoutaly nahé milence k posteli, nevydržel už nikdo. Všichni jste se naplno rozesmáli. Každý ukazuje na prstem na nahá těla a směje se, až se za boky popadá a od smíchu začíná až slzet. Nakonec se zuřícímu párku podařilo uniknout z kovárny, ale vy ostatní se ještě dlouho dobře bavíte."
+
+msgctxt "event.47.message"
+msgid "fnv:7ce1c01cff363e38"
+msgstr "Už nějakou dobu tě přitahuje Hermes, hezký posel bohů. Áres s tebou už nějakou dobu nemluví a toulá se kdoví kde. Nevadí. Hermes vypadá mnohem lépe a není tak vlezlý jako bůh války. Po několika skleničkách vína a krátkém rozhovoru jsi zjistila, že Hermes ti může pomoci ve tvé samotě. Svědomitě se chystáš na dnešní večer, kdy ti má Hermes opět přinést nějaké poselství."
+
+msgctxt "event.48.message"
+msgid "fnv:7af368f8b0276e20"
+msgstr ""
+"Hermesovi se samozřejmě nechtělo dlouho čekat před doručením zprávy. Již dlouho před večerem tě vyhlížel, vykukujíc z mraků. Když jsi sešla dolů z mraků, zjistila jsi, že ti tento svazek přinese mnoho potěšení. Když jsi to Hermesovi řekla, zdá se, že trochu roztál. Ujistila jsi ho, že dítě bude moci navštívit kdykoliv, ale že zrovna teď nebyl očekáván.\n"
+"Konec konců doručování zpráv je obtížný úkol a poslední dobou se dějí divné věci."
+
+msgctxt "event.49.message"
+msgid "fnv:1d26582fe15de195"
+msgstr "Nemáš na mateřství tolik času, a tak jsi své těhotenství uspíšila. Po pečlivém uvážení jsi našla opuštěný ostrov a nechala jsi na něm svého krásného kluka s vodní nymfou, aby se o něj chvíli starala."
+
+msgctxt "event.50.message"
+msgid "fnv:ff7ae80216456fc8"
+msgstr "Do oka ti padl hezký smrtelník, Anchises. Očarován tvým vtipem a šarmem ti Anchises rychle podlehl. Alespoň trochu ses odreagovala v příjemné kratochvíli od věčného válčení. Použila jsi svůj vlastní vynález, aby se ty malé potvůrky nedostaly tam, kam mají a alespoň jste prožili bezstarostnou a vášnivou noc."
+
+msgctxt "event.51.message"
+msgid "fnv:c504ca660f8d9805"
+msgstr "Při cestě lesem jsi potkala mladíka, který je obklopen jemnou květinovou vůní. Je tak krásný, že ti to až bere dech, a proto ses rozhodla, že ho musíš mít pro sebe. Touto myšlenkou posedlá jsi ho zavedla do svého hradu a ukázala jsi mu divy svého pokoje."
+
+msgctxt "event.52.message"
+msgid "fnv:a1e882f4ac59f5af"
+msgstr "Dva dny ses těšila z jemných doteků mladého Faethona. Oba jste strávili nádherné chvíle, ale všechno jednou musí skončit. Povinnosti bohyně tě nutí radovánky ukončit. S velkou lítostí jsi poslala Faethona zpět do jeho zalesněné vlasti."
+
+msgctxt "event.53.message"
+msgid "fnv:075402e08389b37c"
+msgstr "Zaujal tě mladý nadaný sochař, jehož výrobky jsou opravdu nádherné. Těšíš se na každou další návštěvu jeho ateliéru, aby ses mohla podívat, na čem zase pracuje. Tentokrát vytvořil z bílého kamene sochu ženy nadpozemské krásy. Hořce zahodil své dláto na zem a pláče u nohou sochy. Jsi zdrcená, když vidíš, jak se tvůj oblíbený sochař trápí. Nasloucháš tedy jeho srdci, abys zjistila, co ho trápí. Nemusíš naslouchat dlouho. Pláče, protože se zamiloval do své sochy. Je to ztělesnění jeho ideálu. Do sochy vložil všechny své touhy. S velikou lítostí  jsi vdechla soše život, přesně tak, jak doufal. Plný radosti Adonis sevřel ženu ve své náruči a chválí tě, protože ví, že takový zázrak kvůli lásce mohla udělat pouze Afrodita."
+
+msgctxt "event.54.message"
+msgid "fnv:72d9d1fe1a4e1685"
+msgstr "Tvé oči spatřily hezkého mladíka se silným tělem a láskou k cestování. Je to Butes, který nedávno cestoval s Jásonem a argonauty. Dohlížíš na něj a dbáš na to, aby se mu nic zlého nestalo. Až přijde vhodná doba, vaše cesty se zkříží."
+
+msgctxt "event.55.message"
+msgid "fnv:b1c82282fbd8f448"
+msgstr ""
+"Butes odplaval k Sirénám, očarovaný jejich odpornou písní. Zručně jsi ho vylovila z moře a přenesla na Sicílii. Tam bude v bezpečí před Sirénami i před démony, kteří se v posledních dnech rozšířili po celé zemi. Cítíš potřebu strávit dnešní noc příjemněji, a tak Butesovi vypravuješ, kdo ho zachránil. Vysvětlila jsi mu i to, jak by se ti mohl odvděčit.\n"
+"Bude ti vděčným společníkem v nočních činnostech."
+
+msgctxt "event.56.message"
+msgid "fnv:dd97677735a99e9e"
+msgstr "Když teď přicházíš o tolik síly, je nezbytně nutné, aby byl každý bůh uctíván s maximální vírou. Zjistila jsi, že žádná z lemnianských žen tě neuctívá. Rozzlobená ses okamžitě vydala vysvětlit jim celou situaci. Přesvědčila ses však, že skutečně všechny ženy bohyní lásky pohrdají, a tak ses k nim otočila zády. Odstranila jsi veškerou lásku mezi nimi a jejich manžely. To byl také důvod, že všichni muži začali obcovat se ženami z Thracie, které potřebují dobré muže. Muži proto opustili své manželky a na ostrově zůstaly pouze zahořklé ženy."
+
+msgctxt "event.57.message"
+msgid "fnv:c0fb1f7ba2297799"
+msgstr "Po několika dnech bez svých mužů se lemnianské ženy obrátily zpět na tvou víru. Vroucně tě uctívají, postí se a přinášejí oběti. Nakonec si tě usmířily a tys jím poslala nové muže.Připomněla jsi jim, aby už nikdy žádným bohem nepohrdaly."
+
+msgctxt "event.58.message"
+msgid "fnv:2d9ec6758ea976a2"
+msgstr "V soutěsce sedí skupina cizinců a filozofují o tom, zda je lepší pivo nebo víno. Divoce diskutují, jestli ti víno nebo pivo mohou zlepšit náladu, jak to tvrdí Ryionius a Waltus. Davius a Mikeus se shodli, že pokud by vůbec něco pili, tak by to bylo víno, protože je přece jen lepší následovat Dionýse. Marcus, který má jméno podle Marsu, římského boha války se pře, že víno i pivo pouze kalí smysly a nedovolují bojovat naplno. Chvíli je posloucháš a vidíš, že diskuse se změnila ve rvačku. Gustus se přiklonil také k vínu a Bonitius s ním vřele souhlasil. Hlasitě ses rozesmála, muži ztichli a zvědavě tě pozorují. Nakonec ses jim představila."
+
+msgctxt "event.59.message"
+msgid "fnv:68a7c5f242097655"
+msgstr ""
+"Nádherná žena s dlouhými hnědými vlasy a krásnýma hlubokýma očima už nějakou dobu zaměstnává tvoji mysl. Nejsi schopen to vydržet a jdeš do jejího domu na námluvy.\n"
+"Máš nečekaný úspěch. Je zcela okouzlená tvým vtipem, šarmem a tvé překrásné básně, které jsi složil a které umíš tak krásně recitovat, ji dělají nesmírně šťastnou."
+
+msgctxt "event.60.message"
+msgid "fnv:a4eca1c9a7b725c8"
+msgstr "Když ses vrátil do příbytku Marpessy, našel jsi pouze vzkaz, že odjela na okřídleném voze s Idasem. Rozzuřený pronásleduješ novomanželé napříč celým Řeckem. Když jsi je konečně dohonil, jsi připraven zničit Idaa a vzít si Marpessu pro sebe. Poseidon, jenž daroval Idaovi okřídlený kočár, zasáhl a žádá Dia, aby tento případ rozhodl osobně. Zeus nakonec souhlasil, že se celé věci ujme. Velmi výmluvně jsi Diovi objasnil svoji nehynoucí lásku k Marpesse. Ta však se strachem předstoupila a sděluje Diovi své pocity. Bojí se, že bys ji, až zestárne, opustil, protože že už zdaleka nebude tak krásná jako je dnes. Zeus souhlasí s jejím moudrým vysvětlením a rozhodl, aby se Marpessa stala Idaovou manželkou. Se zlomeným srdcem opouštíš toto místo."
+
+msgctxt "event.61.message"
+msgid "fnv:2cefcabe40e98a27"
+msgstr "Jeden z tvých nejvěrnějších stoupenců, Cyparissus, se k tobě v chrámu modlil, že nikde nenachází pražádnou útěchu. Jeden z jeho oblíbených společníků byl zabit a on tě prosí o svolení, aby se mohl navěky rmoutit. Vyhověl jsi jeho přání a proměnil jsi ho na Cypříšek."
+
+msgctxt "event.62.message"
+msgid "fnv:a9fdb6a80d360ce7"
+msgstr "Popletl ti hlavu nějaký sladký hoch. Je tak mladý a přitom tak silný. Se zájmem jsi proto šel Hyacinthuse navštívit. Jenže kvůli tvé božské síle, s kterou jsi dorazil, jsi s hrůzou zjistil, žes ho nechtěně zabil. Zem lačně vpíjí jeho krev a  na místě, kde mladík zemřel, vyrostla květina, kterou jsi pojmenoval po své ztracené lásce - Hyacint."
+
+msgctxt "event.63.message"
+msgid "fnv:5cdae7d81f8f9997"
+msgstr "Pozoroval jsi smrtelníky a najednou ti zrak padl na hezkého mladíka jménem Hymenaeus. Zatímco s ním trávíš svůj volný čas, úplně jsi zapomněl na své povinnosti v hradě. Hermes, věčný šprýmař ti ukradl nějaký dobytek a tvé pastýře přivedl k zoufalství. Vzteklý jsi sice získal dobytek zpět, ale přišel jsi o spoustu času, který jsi mohl strávit s Hymenaem."
+
+#. missing: the release has another map here
+msgctxt "event.64.message"
+msgid "fnv:6b708dd18dc8413f"
+msgstr ""
+
+msgctxt "event.65.message"
+msgid "fnv:fc929de278598c99"
+msgstr "Konečně sis našel čas, abys mohl navštívit milovanou Rhoeo, ale ona není ve svém pokoji. Jsi zvědavý, co se stalo, a tak se ptáš služebnictva. Dozvěděl ses, že její otec si všiml její nerozvážnosti a uvěřil tomu, že ji svedl obyčejný člověk. Rozhněvaný ji zamkl do bedny a hodil do moře. K smrti vyděšený okamžitě spěcháš za Poseidonem."
+
+msgctxt "event.66.message"
+msgid "fnv:f3e75a17f6302b2f"
+msgstr "Poseidonovi se podařilo bednu vylovit a vytáhl ji na pobřeží Delosu, kde by Rhoeo měla být v bezpečí. Zaopatřil jsi jí za manžela smrtelníka. Zašeptal jsi jí do ucha, aby vašeho syna pojmenovala Anius a vychovala ho jako jednoho z tvých knězů."
+
+msgctxt "event.67.message"
+msgid "fnv:02ce030a402b48db"
+msgstr "Jedna z tvých dcer je Cycnus. Je trochu domýšlivá, ale konec konců, je to přece jen dcera boha. Jeden z jejích ctitelů, hezký mladík jménem Phylius, chce získat její srdce. Bohužel ona ho jen využívá k plnění různých úkolů anebo nošení dárků. Proto jsi ji přiměl, aby přišla na hrad a chceš jí domluvit. Samozřejmě jako každá dcera ani ona svého otce neposlouchá."
+
+msgctxt "event.68.message"
+msgid "fnv:ea2ae0029cfbcf85"
+msgstr "Tentokrát zašla Cycnus příliš daleko. Chudák mladík nesplnil jeden z jejich dalších úkolů. V zoufalství proto skočil z útesu. Slitoval ses nad tím ubožákem a proměnils ho v labuť. Konečně může vést klidnější a smysluplnější život a nemusí se honit za tvou pošetilou dcerou."
+
+msgctxt "event.69.message"
+msgid "fnv:524e00f2a3d895d9"
+msgstr "Přišla za tebou tvoje zdrcená dcera Cycnus. Konečně zjistila, jak moc ji Phylius miloval, a cítí se vinná. Chtěla by s ním být. S povzdechem ses rozhodl, že jí pomůžeš, ale ne tak, jak si představuje. Tiše ji proměníš na labuť. Teď může spolu s Phyliem žít klidný společný život."
+
+msgctxt "event.70.message"
+msgid "fnv:3699402badbf4faf"
+msgstr ""
+"Vidíš skupinu mladých mužů, z kterých se někteří pokoušejí hrát na hudební nástroje, zatímco se ostatní snaží o něco, co má být zpěvem. Jejich přátelé tleskají a prosí, aby někdo tu skupinu, která si říká \"Honkeys\", umlčel. Davius tvrdí, že si tak říkají kvůli těm odporným zvukům, které způsobují. Waltus říká, že se nemohou srovnávat se žádnou hudební skupinou, ale spíš by se měli považovat za válečnou zbraň. Urážky se začínají stupňovat, a tak ses rozhodl, že jejich spor rozhodneš.\n"
+"\n"
+"Po tvém zjevení všichni zmlkli. Posluchači jsou šťastní, že se konečně rozhostilo ticho. 'Muzikanti' jsou šťastní taky, protože si myslí, že jsi jim přišel gratulovat. Ty však zklameš obě strany.\n"
+"\n"
+"\"Nepřišel jsem vás zastavit, ale pomoci vám, abyste se zlepšili,\" řekl jsi a pokynul rukou, aby skupina porozuměla pojmům jako harmonie, rytmus a hudba. Později jsou všichni mnohem šťastnější."
+
+msgctxt "event.71.message"
+msgid "fnv:f946145f76f5331f"
+msgstr "Se ztrátou tvé božské síly se do tvých snů začínají plížit noční můry. Hrozné obrazy, které se ti v spánku objevují, jsou důvodem, že se ráno probouzíš promočený potem. Většinou se ti zdá o tom, že Aloads tě dostal už před rokem. Drží tě uvnitř malého mosazného džbánu, z kterého není úniku. Dlouhou dobu tato malá nádoba byla celým tvým světem a temné hrůzy si zahrávaly s tvojí mysli. Chvilku předtím, než jsi mohl přijít o rozum, se objevil Hermes a zachránil tě. Probudil ses s výkřikem hrůzy a přemýšlíš, co by se stalo, kdyby tě Hermes nevysvobodil."
+
+msgctxt "event.72.message"
+msgid "fnv:a091e2cc43bb9662"
+msgstr "Toto je den, kdy vzpomínáš na to, co se mohlo stát, kdybys nebyl statečný. Toto je den klidu, kdy nikdo nesmí vyrušit tvé rozjímání. Před mnoha léty jeden z Poseidonových synů, Halirrhothius zkusil znesvětit tvoji drahocennou dceru, Alcippe. Byl jsi sice schopen zastavit toho hnusného spratka, ale jen za cenu jeho smrti. Rozhněvaný Poseidon požádal o soudní proces a ty ses musel zodpovídat před dvanácti dalšími bohy. Ten den ses strachem skoro nemohl hýbat. Pokud by tě uznali vinným, přišel bys o svou sílu. Hora Areopag, která teď nese jméno Áreův vršek, má pořád sílu, aby tě srazila na kolena. Nikdy nedokážeš zapomenout na to, čeho je schopen někdo kvůli pomstě, ale budeš také vědět, že pouze připravení odejdou z bojiště po vlastních nohách."
+
+msgctxt "event.73.message"
+msgid "fnv:10f231f700ead455"
+msgstr "Ráno se rozpršelo a tebe začalo bolet stehno. Nevíš, čím to může být, a proto jsi požádal o pomoc svého felčara. Neznáš žádný důvod, proč najednou cítíš takovou bolest. Až doteď ses s ničím takovým nesetkal. Felčar se tě zeptal, jestli jsi na tom místě nebyl někdy zraněn. Vzpomněl sis, že zrovna na tom místě tě zranil Herkules, když jsi pomáhal v jedné válce Pyliancům. Ten padouch ti tehdy vrazil do nohy kus dřeva. Felčar ti vysvětlil, že tu bolest v staré ráně způsobuje změna počasí. Uvědomil sis, že je lepší být bohem než nějakým smrtelníkem."
+
+msgctxt "event.74.message"
+msgid "fnv:8138c9c4826f1542"
+msgstr "Zatímco jsi byl pryč, byl jeden z tvých hradů napaden. Ptáš se, jestli se bitvy zúčastnili i Deimos a Phobus. Tvůj generál ti přikývl. Synové Árese, Strach a Hrůza v té bitvě bojovali a nepřítele rozsekali na kousíčky. Pyšně se zašklebíš, protože tito tví synové jsou pýchou tvého rodu."
+
+msgctxt "event.75.message"
+msgid "fnv:3efb1f1d33bec8e2"
+msgstr "Tvůj syn, Diomedes, je králem Bistonianců v Thracii. Zanedlouho bude mít narozeniny a ty přemýšlíš, jakým dárkem ho překvapíš. Jeho matka,  Cyrene, která tě před několika léty opustila, mu zase dá lepší dar. Za všechno může Apollón, který ji viděl zápasit s lvem bez jakýchkoliv zbraní a zamiloval se do ní. On už je takový. Pokaždé se zamiluje do žen jiných mužů. I když se to stalo už dávno, srdce ti pořád ještě spaluje hněv."
+
+msgctxt "event.76.message"
+msgid "fnv:a7dbb2233843368d"
+msgstr "Ha! Konečně jsi přišel na dokonalý dar. Diomedes miluje koně, ale také si myslí, že všechna stvoření by měla být masožravá. Takže mu dáš nějaké masožravé koně. To také udrží pod kontrolou rolníky a současně trumfneš Cyrene."
+
+msgctxt "event.77.message"
+msgid "fnv:23d3c66299386718"
+msgstr ""
+"Diomedes si zamiloval tvůj dar mnohem víc, než dary své matky. Ona mu dala několik tanečnic, které také umí pěkně zpívat, ale vůbec se nevyrovnají tvým masožravým koním.\n"
+"Cyrene řekla, že její dar bys dokázal ocenit pouze ty. Dobrá práce, myslíš si. Konečně se ti něco povedlo."
+
+msgctxt "event.78.message"
+msgid "fnv:9ba9a5f4bf628e45"
+msgstr ""
+"Jeden ze tvých synů, Meleager, byl jedním z argonautů. Byl to zdatný bojovník a válečník. Byl jsi pyšný na svého syna, který dokázal statečně bojovat. Proto jsi pečlivě chránil bednu, ve které jsi uschovával doutnající polínko, které představovalo jeho život. Byl to nápad Altaey, abys nenechal polínko dohořet. Tak alespoň mohl Meleager žít dlouhý a plnohodnotný život. Pokud polínko shoří, tvůj syn zemře - alespoň podle Moerae, která se mýlí jen vzácně.\n"
+"\n"
+"Ale dnes tvá pýcha skončila. Meleager zabil všechny bratry své matky. Všichni byli dobří otcové svým rodinám. Althaea kvůli tomu celý den proplakala. Pak vytáhla polínko z bedny a zapálila ho. Víš, že je to jediná cesta, jak zabránit opakování této věci, a proto jsi ji nechal ukončit život vašeho syna."
+
+msgctxt "event.79.message"
+msgid "fnv:0011e6a012cd189c"
+msgstr ""
+"Skupina mladíků, známá jako \"návrháři\", stojí kolem a předvádí bojové chvaty. Je hrůza se na to dívat. Rozesmál ses, a pak ses rozhodl, že jim ukážeš, jak se to má správně dělat.\n"
+"\n"
+"Když ses jim ukázal, všichni tě okamžitě poznali. Jejich reakce jsou následující: Mikeus: \"Mír, bratře\". Ryan zakníkal: \"Ahoj\" a počůral se strachy. Markus: \"Zkus to.\" Davius:\"Žádná válka s bohy v poslední době?\" Timieas: \"Nechceš nálepku Honkeys?\" Waltus - tiše se ztratil.\n"
+"\n"
+"Dopadlo to trošku jinak, než sis představoval."
+
+#. missing: the release has another map here
+msgctxt "event.80.message"
+msgid "fnv:be8b18c592f9aba2"
+msgstr ""
+
+#. missing: the release has another map here
+msgctxt "event.81.message"
+msgid "fnv:a8f0e3c0f73c587e"
+msgstr ""
+
+msgctxt "event.82.message"
+msgid "fnv:78e4556dd79ec6ec"
+msgstr ""
+"Jako šedooká bohyně moudrosti jsi často nazývána myslí bohů. Jsi schopná poskytnout zkušenost, odvahu a vítězství ve válce těm, kteří na to mají právo nebo zkázu pro ty, co se provinili.\n"
+"\n"
+"Dnešní den je dnem soudů. Řeší se případy, s kterými si nikdo neví rady, a ty jsi jediná, která je může rozhodnout. Po pěti případech máš možnost potrestat tři, kteří lhali a odměnit dva, kteří byli v právu."
+
+msgctxt "event.83.message"
+msgid "fnv:914190683942e172"
+msgstr "Už nějaký čas si všímáš, že rolníci nevěnují pozornost některým důležitým věcem. Vzala jsi proto ze skály olivovník, přinesla ho rolníkům a ukázala jim, jak ho mají zasadit a pečovat o něj. Pak jsi jim vysvětlila, jak mají vyrábět olivový olej a jak ho používat při vaření. Patří to k tvým povinnostem, protože jsi bohyně moudrosti a tvé znalosti prostí lidé potřebují."
+
+msgctxt "event.84.message"
+msgid "fnv:9a0e9582a1aa8a90"
+msgstr ""
+"Nedávno jsi pomohla lidem vynalézt lepší šaty. Hefaistos, který je kovářem bohů, pomohl s brněním a dalšími podobnými věcmi, i když sám se moc neobléká. Ukázala jsi lidem výšivku a další parády, které se šaty souvisí. Brzy v Řecku nastane změna módy a objeví se složitější a hezčí oblečení.\n"
+"Doufáš že takové, které lidi víc zahalí."
+
+msgctxt "event.85.message"
+msgid "fnv:1855a4c5663e3ea7"
+msgstr "V poslední době nějak na zemi upadá hrnčířství, které je důležitou součástí životního stylu. Rozhodla ses proto, že naučíš lidi vyrábět sklo a používat ho v domácnostech. I když máš popálené prsty a horkem ses málem rozpustila, přece jen si naučila několik lidí, jak foukat sklo. Teď budou za sklem bláznit všichni urození lidé a budou tě chválit za tento dar."
+
+msgctxt "event.86.message"
+msgid "fnv:ce57bf14779a9e1c"
+msgstr "Orestes je mladík, který nedávno zabil svou matku Klytaymnéstru. Případ byl odložen a žádný soud se nekonal, protože s něčím takovým se ještě nikdo nikdy nesetkal. Samozřejmě ses rozhodla, že tento případ vyřešíš. Bylo to složité, protože Klytaemnéstra zabila svého manžela, Agamemnona. Nakonec jsi rozhodla, že by měl být Orestes omilostněn, protože vlastně jen pomstil vraždu svého otce."
+
+msgctxt "event.87.message"
+msgid "fnv:927f5721debf8d06"
+msgstr "Navštívil tě Hefaistos, aby ochutnal proslavená Dionýsova vína. Na první pohled vidíš, že je opilý a navíc zamilovaný, a tak se ho pokoušíš od toho zdvořile odradit. Ten se však nedá a už začíná slintat blahem. Když ti poslintal celé boty, odhodila jsi pryč veškerou slušnost a pořádně jsi toho chlíváka nakopla. Zmohl se jen na zachrčení a padl na záda. S pohrdáním sis ho naposled změřila pohledem a potěšena, že sis opět uchránila své panenství, odcházíš pryč."
+
+msgctxt "event.88.message"
+msgid "fnv:7491940be91b03e6"
+msgstr "Vypadá to, že ses potkala s potomkem kováře bohů, Hefaista. Spodní polovinu těla má hadí a horní lidskou. Jmenuje se Erichthonius. Slitovala ses nad ubohým hochem a vyměnila jsi mu jeho hadí polovinu těla za lidskou. Pak jsi ho poslala do Athén, kde se může vzdělávat u tvých knězů."
+
+msgctxt "event.89.message"
+msgid "fnv:9ca90471033f60af"
+msgstr "V jednou z tvých chrámů v Aténách se modlí chudá přadlena Nicandra. Celý rok pracovala pro Alcinoe, ale nedostala přiměřenou odměnu.Teď je chudá a musí žít na ulici. Rozzlobená nad nehorázností, která se stala jedné z tvých tkadlen, přísaháš Alcinoe pomstu."
+
+msgctxt "event.90.message"
+msgid "fnv:b66e254ff4f805e7"
+msgstr "Tvá pomsta Alcinoe konečně dozrála. Zamilovala se do lupiče, který ji vezme někam daleko a až se jí dostatečně nabaží, odkopne ji. Zatím manžel Alcinoe bude potřebovat ženu, která by pečovala o jeho tři malé děti. Naštěstí Nicandra tyto děti zná, a tak se postará, aby nestrádali. Takže Nicandra má teď domov a Alcinoe se octla na ulici. Na světě zavládl pořádek."
+
+#. missing: the release has another map here
+msgctxt "event.91.message"
+msgid "fnv:64deadd77cb39f41"
+msgstr ""
+
+msgctxt "event.92.message"
+msgid "fnv:f6eb36485ae11a07"
+msgstr "Konečně sis našla chvíli času, abys ho strávila s Héliem a poznala ho mnohem lépe. Rozhodla ses, že ho budeš ochraňovat. Aby sis byla jistá, že se mu nic nestane, umístila jsi ho na jednom ostrově s několika blízkými přáteli a služebníky. Když jsi ho opouštěla, rozhodla ses, že až skončí potíže s démony, jednou se sem vrátíš."
+
+msgctxt "event.93.message"
+msgid "fnv:d8bc9468cb4271c2"
+msgstr "Je zřejmé, že čekáš Héliovo dítě. Víš, že by ses o něj stejně nedokázala postarat, a proto jsi celou věc uspíšila a odnesla jsi syna Corybantha na ostrov k jeho otci. Teď můžeš vidět oba najednou, kdykoliv se ti zachce."
+
+msgctxt "event.94.message"
+msgid "fnv:8d53cf6d47377bcb"
+msgstr "V návalu zlosti jsi popadl Prométhea, blázna, který přinesl lidem oheň. Přibil jsi toho bídáka k hoře Kavkaz a každý den k němu posíláš orla. Orel se vždy vrhne střemhlav dolů a trhá Prométheovi játra. Každou noc játra opět dorostou a druhý den podstoupí Prométheus strašná muka nanovo. Takový trest je pro tebe zadostiučiněním a ty můžeš opět klidně spát."
+
+msgctxt "event.95.message"
+msgid "fnv:12e1d1df0a1d8b11"
+msgstr "Hefaistos ti působí samé potíže a budeš ho muset vyhodit z nebes. Dokonce, když jste se minule s Hérou hádali, ten troufalec se jí zastával. A opět, když ses přel s Athénou, zkoušel jí pomáhat. Takže teď si sbalí svých pět švestek a nebudeš se muset obávat nějakých hloupých poznámek. Jako bůh máš nárok pouze na dobré rady od spolehlivých a věrných."
+
+msgctxt "event.96.message"
+msgid "fnv:a470b623da05b996"
+msgstr "Zdá se, že Afrodita i další bohyně si užívají s Ganymedesem, hezkým mladíkem, který je synem krále Laomedona z Tróje. Těžce sis povzdechl a rozhodl, že mladík bude obsluhovat v šenku bohy, aby ho ruce bohyň nechaly na pokoji. Jeho otci jsi jako vyrovnání za syna poslal několik klisen. Své konečné rozhodnutí jsi oznámil všem bohyním, které tím ale nebyly moc nadšené."
+
+msgctxt "event.97.message"
+msgid "fnv:de7e3061c1c0e9f7"
+msgstr "Callirrhoe byla vždy tvoji věrnou stoupenkyní. Teď se ptá, jestli jsi jí ještě příznivě nakloněn. Její synové dospívají a chtějí pomstít vraždu svého otce. Uvažoval jsi o její prosbě, protože víš, co pro dítě znamená dospělost, ale taky víš, jak je kruté vyrůstat bez otce. Nakonec jsi její prosbě vyhověl. Stačil jeden tvůj pokyn a chlapci dospěli, dostali zbraně a zbroj. Poté jsi jim ukázal, kde mají hledat vraha svého otce."
+
+msgctxt "event.98.message"
+msgid "fnv:35578fd6aefb94e7"
+msgstr "Máš plnou hlavu krásné dívky Juturny, která chodí každý den k nádhernému jezeru. Nařídil jsi jednomu sluhovi, aby zabavil Héru, zatímco půjdeš za tou dívkou. Když ji konečně držíš v náruči, šeptáš jí sladké nesmysly do uší. Najednou zjišťuješ, že se celá chvěje a vzlyká. Ptáš se, co se jí nelíbí. Vyjde najevo, že je stoupenkyní Artemis a patří k jejím pannám. To, co teď dělá se Artemis nebude líbit. Víš, že ji Artemis nejspíše potrestá, a tak ses rozhodl, udělat z ní bohyni. Stala se z ní bohyně jezer a řek, s očima hlubokýma jako tůně - v kterých se tak často topíš."
+
+msgctxt "event.99.message"
+msgid "fnv:8fb06ec2f288bbe8"
+msgstr "Aegina, dcera boha řeky Asopuse, je nádherná žena. Proměněn na orla jsi ji odnesl na ostrov Oenone. Slíbil jsi jí, že po ní tento ostrov pojmenuješ. Zatímco trávíš čas s touto kráskou, její otec tě sleduje. Použil jsi proto své blesky a poslal ho pryč k jeho řece, abyste mohli s Aeginou zůstat osamotě."
+
+msgctxt "event.100.message"
+msgid "fnv:d5259c56b07e066e"
+msgstr "Tvoje dcera s Carme, Britomartis, byla pronásledována krétským králem Minosem. Proto skočila z útesu do moře a ty ses obával, že je mrtvá. Naštěstí ji zachránili nějací rybáři, kteří ji chytili do svých sítí. Když se Artemis doslechla, že si dívka zachovala svoje panenství, udělala z ní bohyni Měsíce. Je pořád lepší, než mít mrtvou nebo zneuctěnou dceru. Ale další bohyně Měsíce?"

@@ -1,0 +1,168 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for ardintinny.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:be12e64411bd2e09"
+msgstr "La radura del medaglione"
+
+msgctxt "map.description"
+msgid "fnv:f26e00149b1c2bb3"
+msgstr "Assieme ad altri quattro capi, ambite a impadronirvi della radura del medaglione, un importante tragitto commerciale. Prima dei vostri avversari, o entro sei mesi, dovete conquistare Ardintinny, la torre che controlla la radura."
+
+msgctxt "rumour.1"
+msgid "fnv:46297e27e146d74d"
+msgstr "Vi sono due passaggi che conducono sottoterra."
+
+msgctxt "rumour.2"
+msgid "fnv:74bbe92d995473a0"
+msgstr "Un'isola raggiungibile dal monolito conduce ad Ardintinny."
+
+msgctxt "object.33.42.0.sign.text"
+msgid "fnv:521bcbc61c690a0a"
+msgstr "Fine della strada"
+
+msgctxt "object.50.28.0.event.message"
+msgid "fnv:25501f5bb633fb59"
+msgstr "Riscaldando una vecchia donna congelata, quest'ultima vi benedice per la vostra prossima battaglia."
+
+#. same: the release has the same text
+msgctxt "town.54.23.0.name"
+msgid "fnv:cfd365bd874d50e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.66.0.name"
+msgid "fnv:d8d5e4a4c05772fc"
+msgstr ""
+
+msgctxt "object.100.61.0.sign.text"
+msgid "fnv:6b2f0998d725c406"
+msgstr "Fate attenzione ai pericoli che ci circondano."
+
+msgctxt "object.100.60.0.event.message"
+msgid "fnv:3fd308582d30887d"
+msgstr "La lontananza da casa fa venire alle vostre truppe la nostalgia delle loro famiglie."
+
+msgctxt "object.100.62.0.event.message"
+msgid "fnv:f17577719f5292a2"
+msgstr "Un gruppo di banditi sbuca dal nulla, rubandovi oro e gemme!"
+
+msgctxt "object.101.61.0.event.message"
+msgid "fnv:cb4bdec6d01f6132"
+msgstr "Perdete la vostra zampa di coniglio portafortuna! "
+
+msgctxt "object.99.62.0.event.message"
+msgid "fnv:6d1c58b3af6b6e3b"
+msgstr "Passando sopra un antico luogo di sepoltura, i cavalli fanno i loro bisogni. Le vostre truppe si rattristano al vedere dissacrato questo luogo."
+
+#. same: the release has the same text
+msgctxt "town.115.124.0.name"
+msgid "fnv:b17872df247d94d3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.27.113.0.name"
+msgid "fnv:d4d79e20c18fb691"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.26.63.0.name"
+msgid "fnv:18662143d9552a47"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.86.41.0.name"
+msgid "fnv:93a51158a03e3339"
+msgstr ""
+
+msgctxt "object.13.34.0.bottle.text"
+msgid "fnv:b87a96758e2fc534"
+msgstr "Fate attenzione alle rocce!"
+
+msgctxt "object.72.110.0.artifact.message"
+msgid "fnv:2289912d4a5279de"
+msgstr "Vedete un meraviglioso obice davanti a voi, che irradia un potere percepibile. Purtroppo, è sorvegliato da cinque arcangeli, che lo stanno usando in una sorta di gioco. Volete provare a combatterli per impossessarvene? "
+
+msgctxt "object.87.22.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Il vostro maestro vi diceva sempre: \"Prima di attraversare delle zone sconosciute, l'uomo saggio si prepara alla possibilità di lunghe e impegnative battaglie\". Con l'esperienza, avete imparato che il consiglio è quanto mai utile. Forse fareste meglio a controllare minuziosamente le vostre truppe."
+
+msgctxt "object.104.49.0.event.message"
+msgid "fnv:d11b5be91e6a30a4"
+msgstr "Il vostro maestro vi diceva sempre: \"L'uomo saggio viaggia in territori sconosciuti con una preparazione adeguata\". Aveva la cattiva abitudine di essere sempre nel giusto. Fareste bene a controllare minuziosamente la preparazione delle vostre truppe."
+
+msgctxt "object.94.115.0.event.message"
+msgid "fnv:a52824962f65f08e"
+msgstr "Il vostro vecchio maestro vi diceva sempre: \"L'uomo saggio viaggia con delle truppe ben preparate. Non serve vincere le battaglie, se perdete la guerra per miopia tattica\". Fareste bene ad ascoltare le sue parole, controllando minuziosamente il vostro esercito."
+
+msgctxt "object.43.110.0.event.message"
+msgid "fnv:c17f0e2626344a4e"
+msgstr "Vostro padre vi ha sempre detto: \"Vai preparato nei territori sconosciuti\". Egli visse a lungo e prosperosamente, soprattutto perché sapeva sempre affrontare gli imprevisti. Non sarebbe male ascoltare il vostro vecchio genitore."
+
+msgctxt "object.60.97.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Il vostro maestro vi diceva sempre: \"Prima di attraversare delle zone sconosciute, l'uomo saggio si prepara alla possibilità di lunghe e impegnative battaglie\". Con l'esperienza, avete imparato che il consiglio è quanto mai utile. Forse fareste meglio a controllare minuziosamente le vostre truppe."
+
+msgctxt "object.93.128.1.event.message"
+msgid "fnv:9cd92c8e0f593d4b"
+msgstr "Alle vostre truppe manca la luce del sole e l'aria fresca. Stanno perdendo la speranza di riuscire a tornare nuovamente in superficie."
+
+msgctxt "object.92.128.1.event.message"
+msgid "fnv:cd79262b95f5c467"
+msgstr "Le vostre truppe cominciano ad avere nostalgia della luce del sole e stanno perdendo la speranza."
+
+msgctxt "event.1.message"
+msgid "fnv:3e932976a1621503"
+msgstr "La popolazione che controlla Ardintinny si è ribellata: ora, ad avvantaggiarsi del benessere garantito dalla radura del medaglione c'è quella gente, organizzata in uno stato indipendente. Il re Magdor ha decretato che il capo che conquisterà la torre avrà il controllo della radura."
+
+msgctxt "event.2.message"
+msgid "fnv:a6b6cd48285d1f22"
+msgstr "State combattendo contro altri quattro capi per raggiungere per primi Ardintinny. Stando alle vostre spie, la torre è circondata da imponenti catene montuose ricoperte dalla foresta."
+
+msgctxt "event.3.message"
+msgid "fnv:66c1417f664413fc"
+msgstr "Il vostro consigliere vi suggerisce di esplorare velocemente i territori. In seguito a recenti disordini, la produzione in miniera si è ridotta. Cercate di \"incoraggiare\" i contadini a lavorare nuovamente duro. Inoltre, potreste reclutare altre unità per il vostro attacco contro Ardintinny."
+
+msgctxt "event.4.message"
+msgid "fnv:7a7349ab827a8f9b"
+msgstr "Quest'area è stata infestata da devastanti roditori! Mentre eravate lontani dal palazzo, queste creature sono arrivate nella vostra zona. Che maleducati!"
+
+msgctxt "event.5.message"
+msgid "fnv:3d7a1c598e6bc46e"
+msgstr "Rapidamente, inviate degli esploratori per saperne di più riguardo a questi monoliti: è sempre conveniente sapere se necessitate di una fanciulla vergine, di un vitello o di qualcos'altro per accedere al loro potere. Dovete spendere parte delle vostre risorse per finanziare questa piccola missione."
+
+msgctxt "event.6.message"
+msgid "fnv:7b4090a63e2ea32a"
+msgstr "Scoprendo che vi è la possibilità di un tesoro al di là del mare, inviate una flotta di navi in esplorazione. Visioni di imbarcazioni stracolme di oro riempiono la vostra testa. Immediatamente, ordinate la costruzione di altre sei navi."
+
+msgctxt "event.7.message"
+msgid "fnv:3cd723a86e4551db"
+msgstr "Una nave attracca al porto, severamente danneggiata. Le imbarcazioni hanno affrontato forti venti, schiantandosi infine contro la scogliera. I vostri uomini parlano di uno strano uragano che li ha portati alla radura del medaglione. Purtroppo, non c'è alcun posto dove poter attraccare."
+
+msgctxt "event.8.message"
+msgid "fnv:5214fe7e753539b3"
+msgstr "I vostri esploratori non sono ancora tornati: non dovevano metterci così tanto tempo. Tutto quello che dovevano fare era scoprire ciò di cui necessitavano i monoliti per trasportare le truppe. Dove diavolo si saranno cacciati? "
+
+msgctxt "event.9.message"
+msgid "fnv:5e5da60ed4392eb0"
+msgstr "Quegli esploratori potrebbero comparire da un momento all'altro..."
+
+msgctxt "event.10.message"
+msgid "fnv:85d220ba0d9d300b"
+msgstr "Un'altra delle vostre navi è ritornata al porto, carica di preziosi cristalli. L'imbarcazione è riuscita a superare le scogliere e a ritornare a casa, ma nel mentre si è imbattuta in una piccola isola a nord ovest ricca di cristalli. Comunque, la ciurma non è entrata in contatto con gli indigeni."
+
+msgctxt "event.11.message"
+msgid "fnv:4fd5f32b5a0a71f9"
+msgstr "Il prolungato silenzio dei vostri esploratori vi impedisce di fare dei sonni tranquilli."
+
+msgctxt "event.12.message"
+msgid "fnv:267b8693730ce2b5"
+msgstr "Finalmente è tornato un esploratore. Purtroppo, ha perso la maggior parte delle sue truppe, nonché il denaro che gli avevate dato. \"Abbiamo viaggiato verso altri regni, senza mai giungere ad Ardintinny. Siamo tornati a casa per puro caso\". Non erano queste le notizie che stavate aspettando."
+
+msgctxt "event.13.message"
+msgid "fnv:84eaffd752b6b772"
+msgstr "Un altro esploratore, probabilmente l'ultimo, è ritornato dal suo lungo viaggio lontano da casa. Ha raggiunto Ardintinny! È possibile approdare a un'isola centrale che conduce al luogo. In ogni caso, dovreste occuparvi personalmente dell'impresa, dal momento che la strada è lunga e faticosa."

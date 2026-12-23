@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: brave new world(allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:423d50bfbbe1d9e4"
+msgstr "Udatný Nový svět (S)"
+
+msgctxt "map.description"
+msgid "fnv:c18161e38990db8e"
+msgstr "Obrovské geologické změny otřásly základy světa. Pevniny se lámou a dělí na mnoho nových částí. Když se otřesy země zklidnily, lidé začínají vylézat ze svých úkrytu a podmaňovat si Nový svět."
+
+msgctxt "rumour.1"
+msgid "fnv:853b42cbdc0eb063"
+msgstr "Crag Hack je nesmrtelný a bude navždy s námi."
+
+msgctxt "rumour.2"
+msgid "fnv:a5a934815be01049"
+msgstr "Starý mrzutý vládce nám vzal naše jídlo."
+
+msgctxt "rumour.3"
+msgid "fnv:ee5255bc6a347b22"
+msgstr "Jeden z vizionářů je pěkný podivín."
+
+msgctxt "rumour.4"
+msgid "fnv:3ec6f0aaa3d98061"
+msgstr "Pokud jednomu z vizionářů vytrhnete chlup z jeho kozí bradky, získáte štěstí nebo facku."
+
+msgctxt "rumour.5"
+msgid "fnv:37abcafd36091771"
+msgstr "Velký odborník vytvořil takové výmysly, že je ani sám nedokáže ovládnout."
+
+msgctxt "rumour.6"
+msgid "fnv:a4a5b526187a64e1"
+msgstr "Jen je dáma, která zkrotila dva purpurové draky."
+
+msgctxt "rumour.7"
+msgid "fnv:1e2c58521296e2d5"
+msgstr "Jeden z vizionářů má rád hluk, který nazývá hudbou."
+
+msgctxt "rumour.8"
+msgid "fnv:4411c1cdc8716498"
+msgstr "Jeden z vizionářů si pořád hraje s dětskými hračkami."
+
+msgctxt "rumour.9"
+msgid "fnv:310653363b60d737"
+msgstr "Jeden z vizionářů je hrozný lakomec."
+
+msgctxt "rumour.10"
+msgid "fnv:ac9ded6b824094bf"
+msgstr "Jeden z vizionářů má již čtyři děti!"
+
+msgctxt "rumour.11"
+msgid "fnv:1fb40f186e94bbaa"
+msgstr "Jeden z vizionářů je starší, než všichni ostatní."
+
+msgctxt "rumour.12"
+msgid "fnv:53f84b82a53dfa89"
+msgstr "Tvůrce světa je tak mocný, že ovládl zmiji a používá ji k jízdě napříč oblohou."
+
+msgctxt "rumour.13"
+msgid "fnv:1e042fc5f955b013"
+msgstr "Pomocník tvůrce má seznam lidí na upálení. Nachází se na něm i jeden z vizionářů!"
+
+msgctxt "rumour.14"
+msgid "fnv:9852023f220e8a59"
+msgstr "Hlavní návrhářka je půvabná dáma, která vládne mocí krystalů."
+
+msgctxt "rumour.15"
+msgid "fnv:e5031d259fba3705"
+msgstr "Veliký odborník vytvořil mocné nástroje, pomocí kterých vizionáři tvoří tento svět."
+
+msgctxt "rumour.16"
+msgid "fnv:a04ee18dd41aa2cd"
+msgstr "Jeden z návrhářů s oblibou tvoří nové skicy Nového světa."
+
+msgctxt "rumour.17"
+msgid "fnv:30567ffb2775231a"
+msgstr "Jeden z návrhářů s oblibou kreslí ženy, které jsou skromně oblečené do kůže."
+
+msgctxt "rumour.18"
+msgid "fnv:5222b142a08782e2"
+msgstr "Dva z návrhářů tvoří pár a na svém pracovišti mají velkou zahradu."
+
+msgctxt "rumour.19"
+msgid "fnv:ce13c44c7802836e"
+msgstr "Jedná z návrhářek nechává svoji zahrádku neupravenou a divokou."
+
+msgctxt "object.20.9.0.seer.proposal"
+msgid "fnv:5578ca5adf8bbd95"
+msgstr "Prosíme, pomoz nám! Nejsme schopné porazit ty hrozné upíry, kteří útočí na náš domov. Zatím je zadržuje stráž, ale kdo ví na jak dlouho! Pokud se ti je povede zabít, dones nám jako důkaz upíří kutnu. Pak nás můžeš doprovodit domů a budeš bohatě odměněn!"
+
+msgctxt "object.20.9.0.seer.progress"
+msgid "fnv:4924d7a987f22497"
+msgstr "Promiň, ale nemůžeme jít domů, dokud všichni upíři nebudou mrtví."
+
+msgctxt "object.20.9.0.seer.completion"
+msgid "fnv:7a3979a8425db0de"
+msgstr "Hurááá! Dokázals to! Hrdino! Dej nám teď upíři kutnu a my půjdeme s tebou. Můžeš nás teď doprovodit do našeho domova. OK?"
+
+msgctxt "object.97.95.0.seer.proposal"
+msgid "fnv:8776ea21ad77bd87"
+msgstr "Já Grog. Ty dát blokující koule mne. Já dát šupinaté brnění ty. Stupidní magičtí elementálové mít kouli. Já nemoci vyhrát bitvu proti přihřátí mágové. Oni moc kouzlit.  Donést mi kouli, nebo já ti ukousnout hlava. Jít na sever najít elementály!"
+
+msgctxt "object.97.95.0.seer.progress"
+msgid "fnv:49b8814e9fbc3b6c"
+msgstr "Ne koule?  Ukousnut ti hlava! Jít na sever k škola války. Tupec!"
+
+msgctxt "object.97.95.0.seer.completion"
+msgid "fnv:894154e5e165341d"
+msgstr "Dobrý!  Dát mi koule a já dát brnění z draka šupiny. Budem dělat veksl? "
+
+msgctxt "object.64.43.0.event.message"
+msgid "fnv:4c509833d338f8ca"
+msgstr "Za budovou cechu otrokářů jsi objevil ukrytou starou knihu. Nevíš, kdo ji sem ukryl, ale ty ji budeš potřebovat určitě víc."
+
+msgctxt "object.14.84.0.seer.proposal"
+msgid "fnv:619607531a7ff2d6"
+msgstr "Prosíme, pomoz nám! Žili jsme spokojeně v horách na jihu, dokud nás nevyhnali ledoví elementálové. Pokud je zlikviduješ, dobře ti zaplatíme. Máme docela pěkné úspory. Když se budeme moci vrátit domů, dáme ti 10 000 zlatých."
+
+msgctxt "object.14.84.0.seer.progress"
+msgid "fnv:e466d01ae25997c7"
+msgstr "Neztrácej odvahu. Porážka ledových elementálů je určitě dost těžkým úkolem, ale ty ho určitě zvládneš."
+
+msgctxt "object.14.84.0.seer.completion"
+msgid "fnv:4f4103b7b6448ede"
+msgstr "Konečně jsi porazil ledové elementály a my se můžeme vrátit domů. Jsi připraven přijmout svou odměnu 10 000 zlatých?"
+
+msgctxt "object.18.52.0.sign.text"
+msgid "fnv:5ed69472d0523594"
+msgstr "To by mne zajímalo, jak chceš získat ten artefakt za pilou."
+
+msgctxt "object.35.92.0.seer.proposal"
+msgid "fnv:2d126b813a2ddd89"
+msgstr "Haló tam. Pojď z té zimy dovnitř. Zrovna pracuji na nových kouzelných formulkách, ale potřebuji krystalové draky. Pokud bys mi přivedl 2 takové draky, dal bych ti napít z mého lektvaru, po kterém se ti zvýší útočná síla o 10. Ale nejdříve mi musíš přivést dva krystalové draky."
+
+msgctxt "object.35.92.0.seer.progress"
+msgid "fnv:12635a678dc2c478"
+msgstr "Neměl jsi zatím štěstí při hledání 2 krystalových draků? Jsem si zcela jist, že je najdeš někde na západě."
+
+msgctxt "object.35.92.0.seer.completion"
+msgid "fnv:63a94b6d8a1940cf"
+msgstr "Tak vidíš, povedlo se ti to! Buď tak laskav a uvaž je řetězem tady vedle. Já zatím donesu ten lektvar."
+
+msgctxt "object.79.27.0.seer.proposal"
+msgid "fnv:b01daa82474c6ebe"
+msgstr "Pouze velcí válečníci mohou vstoupit a políbit posvátný kámen. Až budeš mít všechny čtyři základní schopnosti 10, můžeš vstoupit a zvýšit morálku svých bojovníků o tři body."
+
+msgctxt "object.79.27.0.seer.progress"
+msgid "fnv:3df052393e8cadca"
+msgstr "Ještě nejsi hoden!"
+
+msgctxt "object.79.27.0.seer.completion"
+msgid "fnv:2b2182ba7128f810"
+msgstr "Teď jsi už hoden vstoupit. Pojď a polib tento posvátný kámen, který zvýší morálku tvých bojovníků o tři body."
+
+msgctxt "object.60.62.0.seer.proposal"
+msgid "fnv:0dad82e8802d6a0f"
+msgstr "Pokouším se vybudovat novou stavbu na jednom z těch mnohých útulných ostrovů při pobřeží. Pokud bys mi přinesl 10 dřeva, 5 rtuti, 10 kamení, 5 síry, 5 krystalů, 5 drahokamů a 3000 zlata, mohl bych vybudovat podzemní tunel z pobřeží na ostrov. Za tyto suroviny tě naučím nějaké triky, které by ses nenaučil v žádné škole."
+
+msgctxt "object.60.62.0.seer.progress"
+msgid "fnv:0aee6987b0f9c135"
+msgstr "Ale ne! To nestačí! Potřebuji 10 dřeva, 5 rtuti, 10 kamení, 5 síry, 5 krystalů, 5 drahokamů a 3000 zlata. Jinak svoji práci nedokončím."
+
+msgctxt "object.60.62.0.seer.completion"
+msgid "fnv:ad5d0bb56c9b3823"
+msgstr "No konečně! Dej mi ty suroviny a já tě za to naučím něco, co by ses v nijaké jiné škole nenaučil. Jsi připraven na malou lekci?"
+
+msgctxt "object.18.37.0.guard.proposal"
+msgid "fnv:d102aeef625a9797"
+msgstr "Lituji, ale místo za mnou patří vílám. Pouze když sem dovedeš 75 dalších víl, uvolním ti cestu."
+
+msgctxt "object.18.37.0.guard.progress"
+msgid "fnv:633285ac6e691d74"
+msgstr "Lituji, ale musíš přivést všech 75 víl."
+
+msgctxt "object.18.37.0.guard.completion"
+msgid "fnv:c878425606c2b8ea"
+msgstr "Můžeš teď pokračovat dál. Víly jsou konečně doma. Nebudu ti již bránit v cestě."
+
+msgctxt "object.18.36.0.artifact.message"
+msgid "fnv:40d3ab5f19850705"
+msgstr "\"Děkujeme mockrát!\" Říkají víly a radostně poletují kolem svého malého domova. \"Vem si tento nádherný náhrdelník. My teď půjdeme domů a uděláme si pohodlí.\""
+
+msgctxt "object.97.7.0.seer.proposal"
+msgid "fnv:4d8f4674e811829e"
+msgstr "Zde žije horda magmatických elementálů. Čekají na nějakého schopného vůdce, ke kterému by se mohli přidat. Budou však následovat pouze slavného hrdinu, který dosáhl alespoň 10. úroveň. Vrať se, až se zlepšíš."
+
+msgctxt "object.97.7.0.seer.progress"
+msgid "fnv:d70666b0606d8550"
+msgstr "Fuj! Opět ty? Vrať se, až dosáhneš 10. úroveň, jak jsem ti to už říkal."
+
+msgctxt "object.97.7.0.seer.completion"
+msgid "fnv:bd72a8a7b7248bbb"
+msgstr "Konečně někdo, kdo je hoden se stát naším vůdcem! Vezmeš nás do své armády?"
+
+msgctxt "event.1.message"
+msgid "fnv:e7dd245070e22f46"
+msgstr "Po velkém dělení kontinentu lidé vylezli ze svých úkrytů a někteří se rozhodli spojit své síly a dobývat Nový svět společně. Žádný z vizionářů by nedokázal ovládnout Nový svět sám, a tak osm Vizionářů si zvolilo své partnery a budou si podrobovat svět společně. Jsi jedním z těchto mocných vizionářů, kteří se zúčastní budování nového věku - Věku zázraků. Použij své ohromné bohatství pro posílení své armády a naverbuj hrdiny pod svůj prapor. Společně se svým spojencem si podrobte ostatní bludné vizionáře, ať pracují pro vaší větší slávu."

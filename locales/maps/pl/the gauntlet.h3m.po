@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the gauntlet.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:8841ae94b2e930b2"
+msgstr "Wyzwanie"
+
+msgctxt "map.description"
+msgid "fnv:8b9b72cfc4430d55"
+msgstr "Podołasz \"Wyzwaniu\"? To brutalny wyścig z czasem, w którym musisz pokonać pięciu władców, którzy zjednoczyli się przeciwko tobie? Dobrze, że możesz walczyć z nimi pojedynczo, chociaż każdy z nich jest równie silny. To z pewnością nie jest zabawa dla małych dziewczynek."
+
+msgctxt "rumour.1"
+msgid "fnv:1a637335a26c1034"
+msgstr "Piąty władca jest posiadaczem świętego Graala."
+
+msgctxt "rumour.2"
+msgid "fnv:8a295bcac04adb32"
+msgstr "Władca Lochów sprzymierzył się z hordami strażników."
+
+msgctxt "rumour.3"
+msgid "fnv:03994dbd7c1c8a92"
+msgstr "Jedynym sposobem, żeby dostać się do trzech piekielnych zamków jest lot nad górami."
+
+msgctxt "object.83.66.0.box.message"
+msgid "fnv:3af229405a37c035"
+msgstr "Z puszki wydostaje się horda demonów... część z nich postanawia stanąć po twojej stronie, ale reszta woli wystawić cię na próbę."
+
+msgctxt "object.55.1.0.bottle.text"
+msgid "fnv:b620aa849431cf85"
+msgstr "W butelce jest kartka, na której napisano: \"Czas nie czeka na nikogo, a zwłaszcza na ciebie. Przestań się ociągać i bierz się do roboty\". Podpisano - "
+
+msgctxt "object.102.26.0.scroll.message"
+msgid "fnv:c245129d4ead6761"
+msgstr "Widzisz żywiołaki wody z pobliskiego wywierzyska.  Ruszyły, by odciąć ci drogę do papirusu. Chcesz z nimi walczyć?"
+
+msgctxt "object.18.83.0.event.message"
+msgid "fnv:7e50c64a081fa725"
+msgstr "Natykasz się na kapitana stojącego przed swoim statkiem. Mówi, że dobrze zrobisz jeśli odwiedzisz namioty leżące na północnym zachodzie wyspy (o ile jeszcze ich nie odwiedzałeś). "
+
+msgctxt "object.8.75.0.sign.text"
+msgid "fnv:b7862c7bc2dbe8e8"
+msgstr "Brązowy namiot na północy nie jest niezbędny. Podpisano - wieszcze rękawicy."
+
+msgctxt "object.23.81.0.bottle.text"
+msgid "fnv:bfe7ada90bbd39c4"
+msgstr "W butelce jest kartka, na której napisano: \"Mała wyspa prosto na północ to pierwszy cel, do którego nie możesz się spóźnić\".  Podpisano - wieszcze ręk"
+
+msgctxt "object.3.0.0.event.message"
+msgid "fnv:29aea4e6943aa338"
+msgstr "Złowieszczy głos syczy: \"Gratuluję pokonania pierwszego przeciwnika, oto nagroda\""
+
+msgctxt "object.68.16.0.event.message"
+msgid "fnv:c0ac38d69ac52e4f"
+msgstr "Złowieszczy głos oświadcza: \"Udało ci się pokonać trzeciego przeciwnika, oto nagroda\""
+
+msgctxt "object.75.52.0.event.message"
+msgid "fnv:9bbc4a2f6026af89"
+msgstr "Złowieszczy głos oświadcza:  \"Udało ci się pokonać czwartego przeciwnika. Powodzenia w walce z następnym. Oto nagroda\". Brzmienie głosu nie nastraja zbyt optymistyczne."
+
+msgctxt "object.74.44.0.sign.text"
+msgid "fnv:a9f536b5748c4490"
+msgstr "Stań przed chatą maga, aby dostać ostatnią nagrodę.  Podpisano - wieszcze rękawicy."
+
+msgctxt "object.83.33.0.sign.text"
+msgid "fnv:c6f8c5ee0e007a39"
+msgstr "Bez papirusu nie przejdziesz wody, widzisz?  Podpisano - wieszcze rękawicy."
+
+msgctxt "town.71.19.1.event.1.message"
+msgid "fnv:c4859c960cafae6a"
+msgstr "To jest premia komputerowa."
+
+msgctxt "object.30.23.1.event.message"
+msgid "fnv:05834792126eda21"
+msgstr "Złowieszczy głos syczy: \"Gratuluję pokonania drugiego przeciwnika, oto nagroda\""
+
+msgctxt "event.1.message"
+msgid "fnv:b4444b1451a95370"
+msgstr "Witamy w \"Wyzwaniu\" - zanim czas dobiegnie końca, musisz pokonać pięciu władców, którzy zjednoczyli się przeciwko tobie. Powodzenia!"

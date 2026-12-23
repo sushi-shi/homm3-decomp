@@ -1,0 +1,216 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good witch, bad witch.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:aa13010a7b475f2d"
+msgstr "Magie Blanche, Magie Noire"
+
+msgctxt "map.description"
+msgid "fnv:e210935a0a623518"
+msgstr "Gulcheria, Sorcière Noire de l'Est, a décidé d'étendre son territoire en faisant appel à des renforts, des mages de guerre venus du grand sud. Si ces renforts lui parviennent, tout est perdu. Vous êtes Glinda, Sorcière Blanche de l'ouest, et vous devez l'arrêter avant qu'il ne soit trop tard. "
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.1.hero.120.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.start.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.121.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+msgctxt "player.2.hero.123.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr "Cousine Malé"
+
+msgctxt "town.107.73.0.name"
+msgid "fnv:ef31058adb652985"
+msgstr "Sorcière de l'"
+
+msgctxt "town.107.73.0.event.1.message"
+msgid "fnv:dd703c8b40d6e8f3"
+msgstr "Les Nécromanciens font une donation à la Sorcière Noire."
+
+#. same: the release has the same text
+msgctxt "object.106.74.0.hero.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+msgctxt "object.106.74.0.hero.biography"
+msgid "fnv:f45e0848060d7f0c"
+msgstr "Gulcheria est la Sorcière Noire de l'Est, qui projette de s'approprier toute la terre vers le sud, avec l'aide des Nécromanciens. Glinda, son ennemie ancestrale, est la seule qui puisse l'arrêter."
+
+#. same: the release has the same text
+msgctxt "object.38.39.0.hero.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+msgctxt "object.36.39.0.sign.text"
+msgid "fnv:43c060c04478b9a3"
+msgstr "Route de Briques Rouges"
+
+msgctxt "object.13.43.0.event.message"
+msgid "fnv:6de2ac19885f6438"
+msgstr "Vous vous émerveillez devant de merveilleuses marguerites, vous baillez et vous retrouvez soudainement endormie. Vous vous réveillez quelques instants plus tard avec un mauvais pressentiment, et, brusquement, des douzaines de diablotins se jettent sur vous de tous côtés."
+
+msgctxt "town.11.60.0.name"
+msgid "fnv:86e5c289b190b66e"
+msgstr "Ville des Munc"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:0f3e9dafe861ffac"
+msgstr "Vers le Sud, Ville des Munchkins."
+
+msgctxt "object.72.15.0.event.message"
+msgid "fnv:b4bad156fda2950b"
+msgstr "Embuscade !"
+
+msgctxt "object.63.61.0.sign.text"
+msgid "fnv:7dd7bb9dcfbda055"
+msgstr "Faille aux Gargouilles. Passez au large !"
+
+msgctxt "object.62.61.0.event.message"
+msgid "fnv:e6193d3a6b5ba65c"
+msgstr "Des gargouilles fondent sur vous depuis les montagnes et attaquent !"
+
+msgctxt "object.0.32.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Des golems sortent des cristaux et attaquent."
+
+msgctxt "object.3.33.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Des golems sortent des cristaux et attaquent."
+
+msgctxt "object.3.31.0.sign.text"
+msgid "fnv:b466ec651b231823"
+msgstr "Champs de Cristaux. Attention aux gardiens !"
+
+msgctxt "object.2.71.0.monster.message"
+msgid "fnv:7d9b04d7650d0e61"
+msgstr "Les elfes se joignent à vous de bon coeur et vous offrent leurs ressources en donation."
+
+msgctxt "object.3.81.0.event.message"
+msgid "fnv:969601002b9897a1"
+msgstr "Une horde de moines placés derrière les portes exigent de l'argent pour vous laisser entrer dans l'école. Vous préférez obtempérer, car sinon, cela pourrait être néfaste. Très néfaste."
+
+msgctxt "object.16.52.0.sign.text"
+msgid "fnv:76bbde67ec0f8289"
+msgstr "Retraite des Munchkins."
+
+msgctxt "object.66.37.0.sign.text"
+msgid "fnv:f984c639a919def1"
+msgstr "Faille aux Harpies."
+
+msgctxt "object.87.48.0.box.message"
+msgid "fnv:b55e27235cc0a217"
+msgstr "Vous trouvez quelques golems rouillés dans la boîte. Vous les huilez un peu, ils reviennent à la vie et se joignent à vous !"
+
+msgctxt "object.11.32.0.event.message"
+msgid "fnv:3806ce639d00195d"
+msgstr "Vous trouvez un groupe de Gnolls gardiens de vaches sur le bord de la route. Après une heure de discussion en tête-à-tête, ils rassemblent leur courage et décident de vous suivre."
+
+msgctxt "object.74.47.0.sign.text"
+msgid "fnv:dfdad37a48472964"
+msgstr "Le Marais de Forlorn."
+
+msgctxt "object.107.65.0.artifact.message"
+msgid "fnv:3b1156b067353c8b"
+msgstr "Quand vous approchez de la relique un groupe de dragons verts vole vers vous pour vous défier. Voulez-vous les combattre."
+
+msgctxt "object.102.63.0.sign.text"
+msgid "fnv:f0cc05b1982138ca"
+msgstr "Cache de Casara. Passez au large !"
+
+msgctxt "object.74.54.0.sign.text"
+msgid "fnv:1431efb433020658"
+msgstr "Prenez garde à la Forêt Démoniaque !"
+
+msgctxt "object.25.22.0.monster.message"
+msgid "fnv:7e48c06d697d2eb6"
+msgstr "Les Chevaliers du Mal venus du Nord vous saluent et attaquent."
+
+msgctxt "object.26.64.0.sign.text"
+msgid "fnv:db4d5cded381a836"
+msgstr "Magasins des Munchkins."
+
+msgctxt "object.44.51.0.sign.text"
+msgid "fnv:c3013c2c861b02a1"
+msgstr "Secours d'urgence"
+
+msgctxt "object.5.63.0.sign.text"
+msgid "fnv:4e755aaa1db34cda"
+msgstr "Mare des Munchkins : Baignade interdite !"
+
+msgctxt "town.39.38.0.name"
+msgid "fnv:29b14ac71272f84a"
+msgstr "Cité d'Emeraud"
+
+msgctxt "object.97.41.0.event.message"
+msgid "fnv:1a64d247cb2deaec"
+msgstr "En vous approchant de la tombe vous voyez qu'elle est surmontée d'une plaque portant le nom \" Glinda \"."
+
+msgctxt "object.40.9.0.monster.message"
+msgid "fnv:d03566ee87c3dd12"
+msgstr "Les Gargouilles maléfiques du Nord vous regardent, et vous insultent de la voix et du geste avant d'attaquer."
+
+msgctxt "object.94.74.0.event.message"
+msgid "fnv:fc55368f68ccbadb"
+msgstr "Cette garnison a été construite pour y enfermer Gulcheria. Malheureusement, vous risquez d'être enfermée dehors !"
+
+msgctxt "object.75.57.0.event.message"
+msgid "fnv:97cd02de957c34c8"
+msgstr "Vous trouvez une pomme qui pend toujours au pommier et la cueillez. \" Ca vous plairait que j'arrache vos fruits ? \" hurle l'arbre. Soudain, tous les arbres des environs vous attaquent !"
+
+msgctxt "object.92.36.0.hero.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr "Cousine Malé"
+
+msgctxt "object.32.31.0.event.message"
+msgid "fnv:edbcef50828e9c99"
+msgstr "Des morts-vivants montent du sable et attaquent. Manifestement, la Sorcière Noire se déchaîne !"
+
+msgctxt "object.96.78.0.guard.proposal"
+msgid "fnv:bff8d90c7b5759bd"
+msgstr "Ainsi parle un vieux garde fatigué : \" Seule la défaite des Gargouilles Maléfiques venues du Nord vous ouvrira le chemin ! \""
+
+msgctxt "object.96.78.0.guard.progress"
+msgid "fnv:bb48b922e5a8c961"
+msgstr "Le vieux garde fatigué vous regarde et dit : \" Je n'ai jamais entendu parler de la défaite des Gargouilles Maléfiques venues du Nord, et vous ne passerez pas ! \""
+
+msgctxt "object.96.78.0.guard.completion"
+msgid "fnv:8c6037b54566c4c7"
+msgstr "Les nouvelles de votre victoire sur les Gargouilles Maléfiques venues du Nord est arrivée jusqu'ici. Voulez-vous passer, O Puissante Sorcière ?"
+
+msgctxt "object.96.79.0.event.message"
+msgid "fnv:1617c850360dc0c7"
+msgstr "Vous arrivez à proximité d'une petite mare d'eau claire comme du cristal, auprès de laquelle se trouvent des vêtements. Vous les ramassez et déterminez qu'ils ont du appartenir à une sorcière. Ce que vous ne comprenez pas, c'est la raison pour laquelle ils sont restés là. Au moment où vous partez, vous voyez un message dans la boue, à côté de l'eau : \" Je foooonnnds... \""
+
+msgctxt "object.97.77.0.event.message"
+msgid "fnv:15fbd8a231335374"
+msgstr "Les Gargouilles fidèles à Gulcheria jaillissent du marais et attaquent."
+
+msgctxt "event.1.message"
+msgid "fnv:610ab7f772e23d24"
+msgstr "Alors que vous préparez votre voyage pour arrêter Gulcheria, votre fidèle chien de l'Enfer Toto et quelques-uns uns de ses amis se joignent à vous. "
+
+msgctxt "event.2.message"
+msgid "fnv:7f6a494a642b343d"
+msgstr "Une voix désincarnée grince : \" Je vous aurai, mes chéris, et j'aurai votre chien de l'Enfer Toto lui aussi ! \". Le rire s'évanouit dans le lointain."
+
+msgctxt "event.3.message"
+msgid "fnv:f635803963216b67"
+msgstr "Un groupe de munchkins nains insultés par Gulcheria font une donation de 2 000 pièces d'or à l'association \" Réduire en pièces la Sorcière Noire \"."

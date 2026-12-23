@@ -1,0 +1,74 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tovar's fortress (allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:a9a36482de3bf0d8"
+msgstr "海盗的财宝(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:2c88d3d091526dd0"
+msgstr "据说你的领土附近埋藏着海盗的财宝，你决定出发寻找这些财宝，同时击败那些胆敢阻挠你的人。"
+
+msgctxt "player.5.start.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr "特尔文"
+
+msgctxt "player.5.hero.7.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr "特尔文"
+
+msgctxt "object.48.46.0.event.message"
+msgid "fnv:2b7780ddd6955927"
+msgstr "这些应该是海盗财宝的一部分。"
+
+msgctxt "object.49.37.0.event.message"
+msgid "fnv:c07176d1323b390b"
+msgstr "敌人进攻了。"
+
+msgctxt "object.45.32.0.event.message"
+msgid "fnv:2b7780ddd6955927"
+msgstr "这些应该是海盗财宝的一部分。"
+
+msgctxt "object.48.39.0.hero.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr "特尔文"
+
+msgctxt "object.48.39.0.hero.biography"
+msgid "fnv:e99a44c0dc28e4bb"
+msgstr "臭名昭著的海盗首领，世界上最富有的人。"
+
+msgctxt "object.63.39.0.event.message"
+msgid "fnv:138a53b24cc3a6ef"
+msgstr "运气不错。"
+
+msgctxt "town.65.38.0.name"
+msgid "fnv:0275074323d11d14"
+msgstr "海盗城"
+
+msgctxt "town.26.15.1.event.1.message"
+msgid "fnv:5d62c27b40e5485b"
+msgstr "这是对地下领主的奖励。"
+
+msgctxt "event.1.message"
+msgid "fnv:252858adc9355a88"
+msgstr "据说附近有座海盗城，海盗的财宝都在那儿。你要当心你的两个邻国，它们一定会千方百计的来阻挠你。"
+
+msgctxt "event.2.message"
+msgid "fnv:217b8f3b3f7ddee6"
+msgstr "当地的人民为你提供了援助。"
+
+msgctxt "event.3.message"
+msgid "fnv:20e57d976ce47372"
+msgstr "根据情报，地下领主堵住了地下的隧道。另外，据说海盗首领还没有死。"
+
+msgctxt "event.4.message"
+msgid "fnv:b323fee36a9fe331"
+msgstr "据说地下领主得到了增援。"
+
+msgctxt "event.5.message"
+msgid "fnv:9767af4359605157"
+msgstr "根据手头掌握的情报，你决定不去招惹地下领主，把精力都集中在寻宝上。"

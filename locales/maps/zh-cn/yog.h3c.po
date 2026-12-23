@@ -1,0 +1,414 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: yog.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0dd32c90fcaebba2"
+msgstr "勇者无敌"
+
+msgctxt "campaign.description"
+msgid "fnv:8889369f1ed13a08"
+msgstr "约克虽然在布拉卡达的魔法学院学习魔法，但他其实更想做一名战士。云斯顿-伯拉格公爵希望约克能加入他的军队，而约克接受了邀请。不过魔法学院是不会放过背叛者的。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:92939ff0cffd0780"
+msgstr "你虽然有精灵血统，但魔法天赋却实在太差，你希望能成为一名战士。你爱慕的少女埃米亚因为研究魔法失败而最终成为了亡灵巫师，这更使你对魔法深恶痛绝。你现在决定离开布拉卡达，加入野蛮人的行列。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:6d7610942aaf8941"
+msgstr "多年以来，我一直在布拉卡达遵从母亲的教导学习魔法，但从父亲那儿继承的野蛮人血统使我更适合于成为一名战士。云斯顿-伯拉格公爵邀请我加入他的军队，而我欣然同意了，看来我命中注定会成为一个野蛮人。我知道魔法学院是不会放过我的，看来要一路杀出去了。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:fe1c45779f55d8be"
+msgstr "你占领古罗亚城之后，云斯顿-伯拉格公爵给你写了一封信，他对你大加赞扬，邀请你去克鲁罗德首都乌拉克和他会面。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:dcccd23173379c12"
+msgstr "自从离开布拉卡达，我一直莫名其妙的遭到克鲁罗德军队的袭击。这是怎么回事？我可是云斯顿-伯拉格公爵邀请来的！我决定到克鲁罗德首都乌拉克找到公爵，把这事情问个水落石出。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:2b3bd46de132bf56"
+msgstr "你非常高兴的结束了和公爵的会面，为了证明自己的实力，你决定接受公爵的任务：把圣靴和神奇战甲带给阿兰多拉。起先你以为这是个简单的任务，但你很快就发现泰塔利亚人没那么好对付。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:e5668e61883bfff6"
+msgstr "当我和云斯顿-伯拉格公爵会面后，他告诉我这一切只是他对我的考验。我虽然有点生气，但为自己通过了考验而庆幸不已。现在云斯顿-伯拉格公爵交给我一个任务：把天使联盟的几个配件分别送到泰塔利亚、埃拉西亚和布拉卡达去。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:1788158ce3384aba"
+msgstr "完成了泰塔利亚的任务后，你马不停蹄的赶往埃拉西亚寻找费拉和特尔文。也许埃拉西亚人比较好对付。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:8f9fb4e3d77fb091"
+msgstr "我的第一个任务终于完成了，现在我要赶到埃拉西亚把天使项链和狮王盾交给智者费拉和特尔文。这说起来容易做起来难，埃拉西亚人不会容我这样来去自如的。"
+
+msgctxt "scenario.5.region"
+msgid "fnv:1128c4032551c556"
+msgstr "为了完成最后一个任务，你回到了布拉卡达，你要把神谕之冠和先知剑带给布罗格和奥拉克。老朋友埃尔尼一定会来找你的麻烦，你要有心理准备。"
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:fce0d1b20ba4999d"
+msgstr "云斯顿-伯拉格公爵的最后一个任务必须在布拉卡达完成。我终于又回到了自己的故乡。我要把神谕之冠和先知剑带给智者布罗格和奥拉克。我已经在战斗中磨炼了自己，现在要让我的同胞们看看我是多么适合做一名战士，而不是一个碌碌无为的魔法师。"
+
+msgctxt "scenario.5.epilogue"
+msgid "fnv:6a4035d0a42c1d6f"
+msgstr "我完成了公爵交给我的全部任务，光荣的加入了克鲁罗德的野蛮人军团。我的母亲一定会很伤心的，但是我也顾不了那么多了，波澜壮阔的冒险生涯正向我招手呢！"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:e0c6133cfa95c57e"
+msgstr "亡命天涯"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:dba559191cb3ad01"
+msgstr "逃离布拉卡达，攻克古罗亚城堡。如果约克被敌人打败，任务就将失败。约克在这个场景中最多能升至第9级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.1.player.2.hero.45.name"
+msgid "fnv:cb6a8e1a175795f2"
+msgstr "约克"
+
+msgctxt "scenario.1.town.70.13.0.name"
+msgid "fnv:e3ef39e949176f91"
+msgstr "卡里亚"
+
+msgctxt "scenario.1.town.5.50.0.name"
+msgid "fnv:751e000de2b6f483"
+msgstr "博登"
+
+msgctxt "scenario.1.town.70.4.0.name"
+msgid "fnv:25da977e4545fe18"
+msgstr "古罗亚"
+
+msgctxt "scenario.1.object.57.8.0.monster.message"
+msgid "fnv:beeea2e1943a419c"
+msgstr "“我们世代居住在这里，你竟敢来侵犯我们的家园。不能容忍！”你还没来得及解释，这些比蒙巨兽就开始向你进攻了。"
+
+msgctxt "scenario.1.object.58.7.0.event.message"
+msgid "fnv:93eb9a7571356615"
+msgstr "旅行日记7：其实这场战斗原本是可以避免的，你根本就不想大开杀戒。不过这也怪不得当地人，他们把你当作入侵者也是理所当然的。你现在别无选择，一定要尽快夺取古罗亚城。"
+
+msgctxt "scenario.1.object.8.24.0.event.message"
+msgid "fnv:5815274966604bb1"
+msgstr "旅行日记4：探子报告说边境地区有重兵把守。不过我相信士兵们不会让我失望的。只要我们能跨过边境，军队的士气就会深受鼓舞。"
+
+msgctxt "scenario.1.object.6.22.0.event.message"
+msgid "fnv:f59ac92937b8a36f"
+msgstr "旅行日记4(后续)：战斗太激烈了，伤亡数字非常惊人。但是我们已经通过了边境，现在是天高任鸟飞了。不过，我希望学院不要一意孤行，跨过边境来追击我。"
+
+msgctxt "scenario.1.object.32.7.0.event.message"
+msgid "fnv:31751d483b52ddde"
+msgstr "旅行日记5：我的探子告诉我南面有条通往古罗亚城的小路。"
+
+msgctxt "scenario.1.object.48.20.0.event.message"
+msgid "fnv:7ed9d4f0e61ca76f"
+msgstr "旅行日记6：离古罗亚城已经不远了，我要聚集所有的军队进行最后冲刺。"
+
+msgctxt "scenario.1.object.56.9.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "这儿只有约克能够通过。"
+
+msgctxt "scenario.1.object.56.9.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "这儿只有约克能够通过。"
+
+msgctxt "scenario.1.object.56.9.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "你想通过这里吗？"
+
+msgctxt "scenario.1.object.72.14.0.hero.name"
+msgid "fnv:cb6a8e1a175795f2"
+msgstr "约克"
+
+msgctxt "scenario.1.object.72.14.0.hero.biography"
+msgid "fnv:4e627b8934cf3b8c"
+msgstr "约克在布拉卡达学习魔法，但他其实更想成为一个战士。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:c1430f78580c4d22"
+msgstr ""
+"你的父亲是个野蛮人，而母亲则是个魔法师。虽然母亲很小就把你送进了魔法学院，但你并不喜欢学习魔法。  事实上你更像自己的父亲，你希望能成为挥舞宝剑的战士。虽然你的母亲和魔法学院都在不断警告你，但你对之不屑一顾。\n"
+"\n"
+"上星期你收到了云斯顿-伯拉格公爵给你的邀请信，他希望你能加入他的军队。太好了，这是摆脱魔法的束缚，踏上战场奋勇杀敌的大好时机。\n"
+"\n"
+"不过，你知道魔法学院是不会轻易放过你的。所以你拜托朋友为你寻找一个可以作为基地的城堡，你准备一路上杀出重围。昨天晚上朋友告诉你南面有个城堡，就在路的尽头。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:08c0159f2a9b36f6"
+msgstr "旅行日记1：我开始逃亡已经有4天了，到现在还没有发现那座城堡。不过我已经不能回头了，因为学院已经派了名将埃尔尼来追击我。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:d5d309edb64afb90"
+msgstr "旅行日记2：我们不久前到达了博登城堡。一切还算顺利，不过城堡的建设速度让我不太满意。我今天派出探子到克鲁罗德的领土侦察，希望能找到一个合适的城堡。"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:921098cf6c9093af"
+msgstr "旅行日记3：昨天晚上探子带回了好消息，他告诉我克鲁罗德东面有一个叫古罗亚的城堡。不过，那儿似乎有重兵把守。看来在进攻之前我得好好准备一番。"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:3ae97af0ac6fcd10"
+msgstr ""
+"你发现了一本魔法书。\n"
+"\n"
+"这让你想起了埃米亚。她是个漂亮的女人，而且勤奋好学。和你不同，她最喜欢研究的就是魔法。所以虽然你非常喜欢她，但根本没什么机会去接近她。据说她后来因为研究了禁忌的魔法而最终变成了巫师。\n"
+"\n"
+"你决定把书卖掉换些金子和资源。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:095b7c90b990575d"
+msgstr "如愿以偿"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:43918ace3093ac18"
+msgstr "让约克到达克鲁罗德的首都乌拉克和云斯顿-伯拉格公爵会面。如果约克被敌人打败，任务就将失败。约克在这个场景中最多能升至第15级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.2.town.16.16.0.name"
+msgid "fnv:d3bb46a342f5e649"
+msgstr "乌拉克"
+
+msgctxt "scenario.2.object.18.13.0.event.message"
+msgid "fnv:3ac810dcd79b4e25"
+msgstr "旅行日记11：看来云斯顿-伯拉格公爵已经明白我的意图了。我要让他尝尝我的厉害！"
+
+msgctxt "scenario.2.object.7.25.1.event.message"
+msgid "fnv:e585e8470c13f1b2"
+msgstr "旅行日记10：驻地里有重兵把守，硬攻不是明智之举。不过我发现附近有地下隧道，真是天无绝人之路。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6d066917a36aac3e"
+msgstr "看来埃尔尼已经决定不再追击你了，因为她不敢冒挑起两国间战争的险。不过，你还是决定尽快到达乌拉克和云斯顿-伯拉格公爵会面。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:dc4f78167a108030"
+msgstr "旅行日记8：通往乌拉克的路有许多条，不过每条都有重兵把守。看来他们正警惕着外敌入侵。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:17f47da3c858771c"
+msgstr "旅行日记9：我的探子带回了惊人的消息：云斯顿-伯拉格公爵的军队正准备对我开战！我被他骗了！真是太卑鄙了！为了弄清楚他为什么会欺骗我，我决定要一路攻到乌拉克！"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e406a419c4a717e7"
+msgstr "接受使命"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:d55b74f5fadefbcd"
+msgstr "约克要把圣靴和神奇战甲带给阿兰多拉。如果约克被敌人打败或者天使联盟的配件被夺走，任务就将失败。约克在这个场景中最多能升至第18级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.3.object.12.68.0.seer.proposal"
+msgid "fnv:ae058f9e1d87a844"
+msgstr "如果你能给我气灵球、土灵球、水灵球和火灵球，我就把禁魔球交给你。禁魔球可以帮助你得到火神剑。"
+
+msgctxt "scenario.3.object.12.68.0.seer.completion"
+msgid "fnv:a2981eb7809ba2b1"
+msgstr "干得真不错，现在快把那四件宝物给我，我会把禁魔球交给你。禁魔球可以帮助你得到火神剑。"
+
+msgctxt "scenario.3.object.43.61.0.seer.proposal"
+msgid "fnv:c4919f0871273759"
+msgstr "我需要禁魔球，如果你能帮我找到它，我会送你一把火神剑。得到火神剑后你才能进入地下隧道。"
+
+msgctxt "scenario.3.object.43.61.0.seer.completion"
+msgid "fnv:361da9d420d1b9ed"
+msgstr "太好了，快把禁魔球给我，我会送你一把火神剑。得到火神剑后你才能进入地下隧道。你要记住，如果敌人夺走了你的火神剑，你的任务就会失败。"
+
+msgctxt "scenario.3.object.10.36.0.artifact.message"
+msgid "fnv:30b5a2ed63e21e9c"
+msgstr "你得到了火灵球。你要记住，如果敌人夺走了你的火灵球，你的任务就会没法完成。"
+
+msgctxt "scenario.3.object.9.36.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.9.36.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.9.36.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "你想通过吗？"
+
+msgctxt "scenario.3.object.8.31.0.artifact.message"
+msgid "fnv:7c07ecfddc145f23"
+msgstr "你得到了土灵球。你要记住，如果敌人夺走了你的火灵球，你的任务就会没法完成。"
+
+msgctxt "scenario.3.object.3.31.0.artifact.message"
+msgid "fnv:674caad9f69d1c9a"
+msgstr "你得到了水灵球。你要记住，如果敌人夺走了你的火灵球，你的任务就会没法完成。"
+
+msgctxt "scenario.3.object.1.27.0.artifact.message"
+msgid "fnv:b4436c48cd2e54b0"
+msgstr "你得到了气灵球。你要记住，如果敌人夺走了你的火灵球，你的任务就会没法完成。"
+
+msgctxt "scenario.3.object.9.31.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.9.31.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.9.31.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "你想通过吗？"
+
+msgctxt "scenario.3.object.2.27.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.2.27.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.2.27.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "你想通过吗？"
+
+msgctxt "scenario.3.object.2.31.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.2.31.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.2.31.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "你想通过吗？"
+
+msgctxt "scenario.3.object.37.27.1.seer.proposal"
+msgid "fnv:5c72f39c9ea4e4c5"
+msgstr "你终于来了。我是阿兰多拉，云斯顿-伯拉格公爵说你会把圣靴和神奇战甲带给我。"
+
+msgctxt "scenario.3.object.37.27.1.seer.completion"
+msgid "fnv:9775010fdf996a82"
+msgstr "这是勇气挂件，你把它带给云斯顿-伯拉格公爵吧，他会犒赏你的。 "
+
+msgctxt "scenario.3.object.35.27.1.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.35.27.1.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.3.object.35.27.1.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "你想通过吗？"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:cfe55c4be1e9d1c0"
+msgstr "看来泰塔利亚的人不会欢迎我的，我在开始搜寻宝物之前一定要聚集足够的力量。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:82f42ee0d6926225"
+msgstr "旅行日记12：我派出的探子没有得到关于阿兰多拉的消息。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:66b7513964764f2e"
+msgstr "旅行日记13：现在只有一个探子还没有回来，希望他能带给我好消息。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:4f5d52e7668adfc6"
+msgstr "旅行日记14：最后的那个探子终于回来了，但是他过于劳累，我让他先去休息。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:15df6cd877cef746"
+msgstr "旅行日记15：今天早上，探子来向我报告了他的发现，原来阿兰多拉就住在北面道路的尽头。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e010a5046c57e7fb"
+msgstr "再接再厉"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:ba4554dfa5ba7891"
+msgstr "约克必须把天使项链和狮王盾交给费拉和特尔文。如果约克被敌人打败，任务就将失败。约克在这个场景中最多能升至第21级，但他所有的经验值、技能和魔法都可以随他进入下一个场景。"
+
+msgctxt "scenario.4.object.27.35.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.4.object.27.35.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.4.object.27.35.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "你想通过吗？"
+
+msgctxt "scenario.4.object.26.18.1.seer.proposal"
+msgid "fnv:d6a201329cfb926d"
+msgstr "“你好，我是费拉，这位是特尔文。云斯顿-伯拉格公爵说你会把天使项链和狮王盾交给我们。”"
+
+msgctxt "scenario.4.object.26.18.1.seer.completion"
+msgid "fnv:9ec37233cf08227e"
+msgstr ""
+"   “嘿，你站在那儿干嘛？快把东西给我然后走人。等等，把这个交给公爵，让他知道你已经完成任务了。”\n"
+"\n"
+"   费拉走了过来，他为特尔文的粗鲁向你道歉。  \n"
+"\n"
+"   “请不要怪他，他的心情不好。”\n"
+"   在和他们告别之后，你踏上了寻找布罗格和奥拉克的旅程。"
+
+msgctxt "scenario.4.object.18.8.1.event.message"
+msgid "fnv:69a3932eb7d5ddf9"
+msgstr "旅行日记17：虽然埃拉西亚的军队给我制造了点麻烦，不过现在好运要来了。我在一个小岛上发现了一个洞穴，费拉和特尔文应该就住在洞穴下面的隧道里。"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:681e22f508fb447f"
+msgstr "在你离开泰塔利亚之前让人把勇气挂件送给了云斯顿-伯拉格公爵，让他知道你已经完成了第一个任务。现在你来到了埃拉西亚，但还没有找到费拉和特尔文的下落。只是从一个农夫那儿打听到他们住在地下。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:48aa26ef1a0d3fe3"
+msgstr "旅行日记16：我已经在当地站稳了脚跟。据说要到达费拉和特尔文的住处，就必须先到敌人的占领区访问首领营帐。"
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:2ceee39ce0526d72"
+msgstr "重返布拉卡达"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:d1b5d7a48944b8c0"
+msgstr "约克必须把神谕之冠和先知剑带给布罗格和奥拉克。如果约克被敌人打败，任务就将失败。约克在这个场景中最多能升至第25级，但他所有的经验值、技能和魔法都可以随他进入下一个战役。"
+
+msgctxt "scenario.5.object.35.35.0.seer.proposal"
+msgid "fnv:1883897305d33ccb"
+msgstr "你终于来啦。我是奥拉克，你带来先知剑了吗？"
+
+msgctxt "scenario.5.object.35.35.0.seer.completion"
+msgid "fnv:6f0076647501668d"
+msgstr "好极了！把这个带给云斯顿-伯拉格公爵，让他知道你完成了任务。"
+
+msgctxt "scenario.5.object.35.31.0.seer.proposal"
+msgid "fnv:b4aae5bd6fe50416"
+msgstr "你终于来啦。我是布罗格，你带来神谕之冠了吗？"
+
+msgctxt "scenario.5.object.35.31.0.seer.completion"
+msgid "fnv:d245991152ad93f2"
+msgstr "好极了！把这先知剑带给奥拉克，他会给你勇气挂件。祝你好运。"
+
+msgctxt "scenario.5.object.12.17.1.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.5.object.12.17.1.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "这儿只允许约克通过。"
+
+msgctxt "scenario.5.object.12.17.1.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "你想通过吗？"
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:e56cdc8180d86f58"
+msgstr "在你离开埃拉西亚之前派人告诉云斯顿-伯拉格公爵你已经完成了第二个任务。公爵立刻给你传达了下一道命令，让你回到布拉卡达寻找神谕之冠和先知剑，然后把它们带给布罗格和奥拉克。老朋友埃尔尼肯定会来找你的麻烦，所以你要小心了。"
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:44bbfd46d158b6da"
+msgstr "旅行日记18：我在招募军队的同时让探子去打听埃尔尼的动向。"
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:0977445e55d91815"
+msgstr "旅行日记19：探子带回了埃尔尼的消息。她已经知道我回来了，而且用魔法隐藏了自己的行踪。此外，布拉卡达现在笼罩在一片战争的阴影下。我决定让探子再去打听布罗格和奥拉克的下落。"
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:aa7ae4969219efc8"
+msgstr "旅行日记20：根据探子得到的情报，布罗格和奥拉克在南面。我决定马上展开行动。"

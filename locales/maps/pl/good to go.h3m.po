@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "Wojna planowana"
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "Aby ograniczyć ilość wojen toczonych przez poszczególne nacje Cesarz ogłosił, że od tej pory wszystkie konflikty zbrojne mają się odbywać na małym, wyznaczonym przez niego terenie. Twój zamek jest już ukończony. Możesz więc skoncentrować się na walce. Powodzenia!"
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "Pojedynek się rozpoczął, i zakończy się dopiero kiedy na placu boju pozostanie tylko jeden Lord.  W ramach przyjętego protokołu wojennego zostają ci dostarczone zasoby, które pozwolą ci na spokojne rozpoczęcie wojny."
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "Musisz być ostrożny, mieszkańcy tej ziemi będą starali się przeszkodzić zarówno tobie jak i twojemu wrogowi!"

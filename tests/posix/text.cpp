@@ -6,7 +6,9 @@
 #include <string>
 #include <vector>
 
+#include "bitmap16.h"
 #include "charset.h"
+#include "codepage.h"
 #include "font.h"
 #include "messages.h"
 
@@ -108,6 +110,89 @@ void characters()
               && !CharacterSet::mayBreakBetween('a', 'b')
               && !CharacterSet::mayBreakBetween(0xa7f0, 0xa141)
               && !CharacterSet::mayBreakBetween(0xa15d, 0xa7f0), "where a line may end");
+}
+
+// The page of a map that does not name it (a player's map in an English game).
+void codePages()
+{
+    std::string why;
+    std::vector<std::string> texts;
+    texts.push_back("Welcome, hero!");
+    check(codepage::detect(texts, why) == 0, "plain letters name no page");
+    // "Dobro pozhalovat, geroi! Vash zamok osazhden.", in 1251.
+    texts.push_back("\xc4\xee\xe1\xf0\xee \xef\xee\xe6\xe0\xeb\xee\xe2\xe0\xf2\xfc, "
+                    "\xe3\xe5\xf0\xee\xe9! \xc2\xe0\xf8 \xe7\xe0\xec\xee\xea "
+                    "\xee\xf1\xe0\xe6\xe4\xe5\xed.");
+    check(codepage::detect(texts, why) == codepage::CYRILLIC && !why.empty(), "Russian");
+    texts.assign(1, "H\xe9ros, le ch\xe2teau est assi\xe9g\xe9. \xc0 vous de jouer, \xeatre "
+                    "fran\xe7" "ais!");
+    check(codepage::detect(texts, why) == codepage::WESTERN, "French");
+    texts.assign(1, "Bohaterze, zamek jest obl\xea\xbfony. Ruszaj do walki, wr\xf3g ju\xbf "
+                    "nadci\xb9ga, a ja b\xea" "d\xea czeka\xe6.");
+    check(codepage::detect(texts, why) == codepage::CENTRAL_EUROPE, "Polish");
+    texts.assign(1, "\xc6");
+    check(codepage::detect(texts, why) == 0, "one letter is not enough");
+    // "yingxiong, nide chengbao bei weigong le", in 936.
+    texts.assign(1, "\xd3\xa2\xd0\xdb\xa3\xac\xc4\xe3\xb5\xc4\xb3\xc7\xb1\xa4\xb1\xbb"
+                    "\xce\xa7\xb9\xa5\xc1\xcb\xa1\xa3\xbf\xec\xc8\xa5\xbe\xc8\xcb\xfb"
+                    "\xc3\xc7\xa1\xa3");
+    check(codepage::detect(texts, why) == codepage::SIMPLIFIED_CHINESE, "Chinese");
+}
+
+const CharacterSet* setOfPage(int page)
+{
+    return page == codepage::TRADITIONAL_CHINESE ? CharacterSet::selected() : NULL;
+}
+
+font* g_cyrillic;
+
+const font* fontOfPage(const font&, int page, int)
+{
+    return page == codepage::CYRILLIC ? g_cyrillic : NULL;
+}
+
+// Letters of another page than the selected one's in the same line.
+void foreignLetters()
+{
+    std::string zhe = CharacterSet::foreign(codepage::CYRILLIC, 0xe6);
+    std::string attack = CharacterSet::foreign(codepage::TRADITIONAL_CHINESE, 0xa7f0);
+    check(zhe.size() == 2 && attack.size() == 3, "a letter comes with its page");
+    std::string text = "a" + zhe + attack + "b";
+    check(CharacterSet::length(text.c_str() + 1) == 2 && CharacterSet::length(text.c_str() + 3) == 3,
+          "the length of a foreign letter");
+    check(CharacterSet::lengthBefore(text.c_str(), 6) == 3
+              && CharacterSet::fit(text.c_str(), 5) == 3, "it is not taken apart");
+    CharacterSet::useSets(setOfPage);
+    font::UseForeign(fontOfPage);
+
+    font::TFontSpec spec;
+    memset(&spec, 0, sizeof(spec));
+    spec.height = 2;
+    spec.abc[int('H')].abcB = 1;
+    spec.Offset[int('H')] = 0;
+    spec.abc[int('a')].abcB = 5;
+    spec.abc[int('b')].abcB = 5;
+    spec.abc[int('?')].abcB = 3;
+    // The capital's foot is in the first row of this font and in the second
+    // row of the other.
+    unsigned char pixels[2] = { 0xff, 0 };
+    font own("test.fnt", spec, sizeof(pixels), pixels);
+    spec.abc[0xe6].abcB = 2;
+    spec.Offset[0xe6] = 2;
+    unsigned char foreignPixels[6] = { 0, 0xff, 0, 0, 0xff, 0xff };
+    g_cyrillic = new font("test.fnt", spec, sizeof(foreignPixels), foreignPixels);
+    check(own.get_string_width(text.c_str()) == 5 + 2 + 11 + 5, "their widths");
+
+    Bitmap16Bit canvas(30, 4);
+    canvas.FillRect(0, 0, 30, 4, 7);
+    own.DrawBoundedString(zhe.c_str(), &canvas, 0, 0, 30, 4, font::WHITE, font::LEFT_JUSTIFIED);
+    // The letter's second row stands on the first, where this font's letters end.
+    const unsigned short* rows = static_cast<const unsigned short*>(canvas.GetMap());
+    int pitch = canvas.GetPitch() / 2;
+    check(rows[0] != 7 && rows[1] != 7 && rows[pitch] == 7 && rows[pitch + 1] == 7,
+          "drawn on one line");
+    font::UseForeign(NULL);
+    CharacterSet::useSets(NULL);
 }
 
 // Letters 5 wide, spaces 4, double-byte characters 11.
@@ -216,6 +301,8 @@ void messages()
 int main()
 {
     characters();
+    codePages();
+    foreignLetters();
     lines();
     messages();
     CharacterSet::select(NULL);

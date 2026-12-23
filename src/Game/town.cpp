@@ -300,10 +300,10 @@ int town::load(TAbstractFile* infile, int saveVersion)
         nameLength = read_ushort(infile);
         infile->read(gText, nameLength);
         gText[nameLength] = 0;
-        cName = gText;
+        cName = std::string(gText);
     } else {
         infile->read(gText, g_townNameFixedLength);
-        cName = gText;
+        cName = std::string(gText);
     }
 
     count = infile->read(population, sizeof(population));
@@ -422,8 +422,8 @@ int town::save(TAbstractFile* outfile)
     if (count < sizeof(char_buffer))
         return -1;
 
-    write_ushort(outfile, cName.length());
-    outfile->write(cName.c_str(), cName.length());
+    write_ushort(outfile, cName.original().length());
+    outfile->write(cName.original().c_str(), cName.original().length());
 
     count = outfile->write(population, sizeof(population));
     if (count < sizeof(population))
@@ -1284,7 +1284,7 @@ static void show_building_rewards(const town* this_town,
         msg += GetBuildingName(this_town->GetTownType(), rewards[i].qualifier);
     }
     msg = format_string((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
-                         this_town->cName.c_str(), msg.c_str());
+                         this_town->get_name(), msg.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
         extended_dialog(msg.c_str(), rewards);
@@ -1313,7 +1313,7 @@ static void show_creature_rewards(const town* this_town,
     }
     count = highWord(rewards[0].qualifier);
     msg = format_string((*GameText)[GENERAL_TEXT_EVENT_CREATURES_FORMAT],
-                         count, msg.c_str(), this_town->cName.c_str());
+                         count, msg.c_str(), this_town->get_name());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
         extended_dialog(msg.c_str(), rewards);
@@ -1721,6 +1721,11 @@ void town::PlaceInMap(THeroID hero_id, long player_id, bool reset_flags)
 TTerrainType town::GetNativeTerrain() const
 {
     return townManager::GetNativeTerrain(GetTownType());
+}
+
+const char* town::get_name() const
+{
+    return cName.shown(MAP_TEXT_TOWN_NAME, type_point(mapX, mapY, mapZ));
 }
 
 const char* town::GetTypeName() const

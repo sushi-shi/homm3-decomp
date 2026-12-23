@@ -200,7 +200,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         3, 2, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
         TQuickHeroWindow::PORTRAIT_ID,
         akHeroTraits[who->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(66, 2, 107, 17, who->name,
+    Widgets.push_back(new textWidget(66, 2, 107, 17, who->get_name(),
         "smalfont.fnt", font::WHITE, TQuickHeroWindow::NAME_ID, font::LEFT_JUSTIFIED));
 
     int id = TQuickHeroWindow::ATTACK_ID;
@@ -286,7 +286,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         3, 2, TOWN_PORTRAIT_WIDTH, TOWN_PORTRAIT_HEIGHT,
         TQuickTownWindow::PORTRAIT_ID, "itpt.def",
         which->GetPortraitFrame(false)));
-    Widgets.push_back(new textWidget(66, 1, 107, 16, which->cName.c_str(),
+    Widgets.push_back(new textWidget(66, 1, 107, 16, which->get_name(),
         "smalfont.fnt", font::WHITE, TQuickTownWindow::NAME_ID, font::LEFT_JUSTIFIED));
 
     int level = HALL_FRAME_VILLAGE;

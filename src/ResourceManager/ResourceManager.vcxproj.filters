@@ -23,6 +23,9 @@
     <ClCompile Include="charset.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="codepage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="csequence.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

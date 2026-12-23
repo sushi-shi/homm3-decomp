@@ -1,0 +1,1228 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fire.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:5a0b1034b5cb9769"
+msgstr "Igranie z ogniem"
+
+msgctxt "campaign.description"
+msgid "fnv:9984bbbb918372aa"
+msgstr "Adrianna, wiedźma ognia, odkrywa, że martwy rycerz zamienia okoliczną ludność w nieumarłych. Powróć do swej ojczyzny i odszukaj tego demona. Twym celem jest całkowite oczyszczenie kraju z plagi nieumarłych."
+
+msgctxt "scenario.1.region"
+msgid "fnv:36924c1b7f9c05c8"
+msgstr "By powołać armię nieumarłych, wyrżnięto wszystkich okolicznych chłopów. To tak, jakby hodować ludzi w celu stworzenia ogromnej rzeszy bezrozumnych żołnierzy. Nie wiadomo komu i jakim celom będzie służyć ta armia, ale z pewnością ktoś musi przywrócić porządek na granicy Erathii i Tatalii. Tym kimś jesteś ty."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:94bc50ea3b1b8d8d"
+msgstr "Podróżując z Erathii do mej ojczyzny, Tatalii, mijałam wiele miast. I nie spotkałam żywej duszy. Dookoła czuć jedynie odrażający odór śmierci. Obawiam się,  iż nekromanta zwołuje w okolicy swoją armię. \"KIM JEST...\" nie wiadomo. \"DLACZEGO...\" nie wiadomo."
+
+msgctxt "scenario.2.region"
+msgid "fnv:830cbee40edb0bc7"
+msgstr "Mam potwierdzone wiadomości. Lord Haart został wskrzeszony i ciągnie przez Tatalię tworząc potworną armię nieumarłych. Po jej przejściu pozostają jedynie zwłoki i zgliszcza. Nie trudno go wyśledzić. Odrodzenie zniszczonej ziemi będzie wymagało czasu. Uwolnij mieszkańców od plagi nieumarłych, a chętnie przyłączą się do ciebie. "
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d366b32211c02ecb"
+msgstr "Wraz z zakończeniem wojny domowej, zniknęli też wyznawcy nekromanckiego kultu lorda Haarta. Jednak wygląda na to, że jakoś udało im się przetrwać, a teraz wskrzesili swego mentora. Lord Haart maszeruje przez ziemie Tatalii jako martwy rycerz. Jeśli mam kontynuować polowanie na tego nieżywego wojownika, będę potrzebowała pomocy. Mam nadzieję że moi ziomkowie będą dość roztropni i nie ulękną się mej magii ognia."
+
+msgctxt "scenario.3.region"
+msgid "fnv:9f5de567df372783"
+msgstr "Przyszedł czas na konfrontację z martwym rycerzem, lordem Haartem. Zmobilizuj armię i pokonaj podstępnego wroga. Jego lojalni wyznawcy wiernie mu towarzyszą w tym potwornym pochodzie ku wybrzeżu oceanu. "
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:e0b0a606c0d6ec56"
+msgstr "Nie wiem, ile ze swego zwykłego życia pamiętają umarli. Lecz nawet jeśli Lord Haart pamiętał Tatalię, nie przydało mu się to na nic. Zwiadowcy donoszą, że martwy rycerz zwrócił się ku północnemu zachodowi i podąża wzdłuż wybrzeża. W ten sposób sam zamknął się w pułapce. Niestety morale armii jest niskie. Moi ludzie nie mogą ścierpieć czarodziejki w roli wodza! Na szczęście jeszcze większym wstrętem napawa ich perspektywa przeistoczenia w nieumarłych."
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:c9c87cb274bf5e51"
+msgstr "Gdy jutro się zbudzę, ten koszmar będzie skończony zarówno dla mnie, jak i dla Tatalii i jej ludu. Nie wiem, czy pochowałam bohatera ... czy łotra. Podczas mych podróży słyszałam wiele opowieści, których bohaterem był lord Haart, jego szaleńcza brawura i ostateczny upadek. Układając głowę na poduszce zastanawiam się, jak będą kiedyś mówić o mnie... wiedźma ognia w krainie wody i ziemi... czy bohaterka, która ocaliła swój kraj."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:92c40f9d3d606942"
+msgstr "Wsie i farmy"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:3bb8b955f3c96837"
+msgstr "Załóż główną kwaterę, a następnie uwolnij miasta po obu stronach granicy. Zniszcz wszystkich nieumarłych w okolicy i pokonaj nekromantów, którzy ich ożywiają. Adrienne i twoi trzej najlepsi bohaterowie są ograniczeni do 12 poziomu, ale przejdą do następnej misji."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:6a4e0d22980bd822"
+msgstr "Sir Michael jest więziony przez Plemię Nocy na północnym wschodzie."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:bc2200ec04abe2eb"
+msgstr "Krewlodzki Festiwal Życia powinien być raczej nazwany Świętem Jatki i Masakry!"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:a39440e6b6e8cc20"
+msgstr "Nieumarli blokują wszystkie przejścia między Erathią, a Tatalią."
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:98356abf6b501d16"
+msgstr "Kilku Nosferatu strzeże wielkich bogactw."
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:9ca2c0b44102eb47"
+msgstr "Wiedźma Adrienne korzysta z magii ognia!"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.64.62.0.name"
+msgid "fnv:55f9d45c62b04c05"
+msgstr ""
+
+msgctxt "scenario.1.object.37.70.0.seer.proposal"
+msgid "fnv:5ab6ba2c1b384942"
+msgstr "Twoje umiejętności są beznadziejne. Wróć do mnie, gdy zyskasz biegłość w ataku dziesięciokrotnie większą niż nowicjusz. Dopiero wtedy uznam, że warto cię nauczyć wielkich taktyk prawdziwego wojownika."
+
+msgctxt "scenario.1.object.60.67.0.monster.message"
+msgid "fnv:e6720be469b78180"
+msgstr "Wśród tych stworów widzisz niezgrabne istoty przypominające żywych niegdyś wieśniaków, których umęczone dusze nie są w stanie uciec z tego piekła i rozpocząć wiecznego życia. Z twardą determinacją zaczynasz ich uwalniać jedynym znanym ci sposobem."
+
+msgctxt "scenario.1.object.7.2.0.monster.message"
+msgid "fnv:3b698c6b11dba159"
+msgstr "Klucznik mógł zezwolić ci na przejście, ale trzeba było się zwrócić także do nas o pozwolenie. Nie możesz przejść."
+
+msgctxt "scenario.1.object.58.10.0.monster.message"
+msgid "fnv:f4c948aba6b25b2c"
+msgstr "O, patrz! Rekruci!"
+
+msgctxt "scenario.1.object.14.6.0.event.message"
+msgid "fnv:05c97dcf3ea2d1d5"
+msgstr "Przed tobą leży niestrzeżony skarb. Żołnierze rwą naprzód, by dostać w swoje ręce tak potrzebne zasoby - nie zważając na oczy przebłyskujące przez poszycie. Gdy wszyscy są w zasięgu, pułapka zostaje uruchomiona!"
+
+msgctxt "scenario.1.object.12.71.0.monster.message"
+msgid "fnv:0900db12e5caf6d3"
+msgstr "Cieszymy się, że dołączasz do naszych szeregów. Proszę, wejdź. Witamy."
+
+msgctxt "scenario.1.object.55.9.0.sign.text"
+msgid "fnv:a27b14320c44bbb0"
+msgstr "Strzeż się Plemienia Nocy!"
+
+msgctxt "scenario.1.object.56.8.0.monster.message"
+msgid "fnv:e74a98bbd8992d3d"
+msgstr "\"Popatrzcie, co tu mamy, chłopcy. Gromada ludzi, którzy chcą zostać naszym obiadem. Mniam, mniam, to dobrze. Paluszki lizać. Do roboty! Podano do stołu!\""
+
+msgctxt "scenario.1.object.58.3.0.monster.message"
+msgid "fnv:0ef394414fbc4414"
+msgstr "Hej, patrzcie! Obiadek!"
+
+msgctxt "scenario.1.object.52.3.0.monster.message"
+msgid "fnv:e8ac3f6e0bd19851"
+msgstr "\"A nie mówiłem wam, chłopcy, że to pilnowanie jeszcze zrobi się ciekawe. Ci mili ludzie dostarczą nam rozrywki!\""
+
+msgctxt "scenario.1.object.69.6.0.monster.message"
+msgid "fnv:87bc49134aefcc34"
+msgstr "\"No, no, no. Popatrzcie, co do nas przylazło. Wydaje ci się, że dasz nam radę? Śmiem wątpić.\""
+
+msgctxt "scenario.1.object.71.7.0.monster.message"
+msgid "fnv:357737d9cf2eae0e"
+msgstr "Zatem Erathianie nie chcą zapłacić okupu? Bardzo dobrze. W sam raz nadasz się na przekąskę przed snem. Resztą będziemy się sycić później. W ten sposób ludzie nauczą się nie wchodzić w drogę Plemieniu Nocy."
+
+msgctxt "scenario.1.object.71.8.0.event.message"
+msgid "fnv:6ac287d07d33593e"
+msgstr "Zbliżając się do więzienia, widzisz grupkę Erathian radujących się z bliskiego uwolnienia. Sir Michael wychodzi przed innych. Pokazujesz mu list, a on, przeczytawszy, przyklęka na jedno kolano. \"Ślubuję wierność własną i moich ludzi.\" "
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.70.9.0.prison.name"
+msgid "fnv:26ac2c9d1dd56660"
+msgstr ""
+
+msgctxt "scenario.1.object.47.24.0.event.message"
+msgid "fnv:831b2e64521b7949"
+msgstr "Odór śmierci wypełnia twoje płuca, a rozkład można smakować w powietrzu. Zaraza nieumarłych splamiła tę ziemię, kalając ją tak, że nikt nie będzie w stanie tu żyć. Zbierasz żołnierzy i możesz przeć naprzód z nową siłą. Morale rośnie."
+
+msgctxt "scenario.1.object.17.71.0.event.message"
+msgid "fnv:a282092c98a92b62"
+msgstr "Przed tobą płonie huczące ognisko. Przy ogniu bandyci piją i zabawiają się ze swym łupem. Szelest z lewej strony ostrzega cię o obecności podglądaczy. Pojawia się biedna i zagubiona rodzina, w strachu, że uczynisz jej krzywdę. Przełamawszy ich obawy odsyłasz biedaków na tyły, w bezpieczne miejsce. Teraz możesz zająć się bandytami."
+
+msgctxt "scenario.1.object.41.41.0.event.message"
+msgid "fnv:b631afc45154ce73"
+msgstr "Przed tobą pojawia się młoda dziewczyna. Słania się na nogach z wycieńczenia, a jej sukienka jest brudna i potargana. Łapczywie rzuca się na jedzenie i wodę. Jej opowieść świadczy o tym, co ostatnio robiła - ukrywając się przez kilka dni przed oddziałami zwiadowczymi badała liczebność garnizonu. Ostatnie obserwacje wykazały, że jest tam pięciu mężczyzn na wielkich czarnych koniach, dziesięciu z jarzącymi się laskami i dwudziestu krwiopijców. Poza tym spostrzegła jeszcze trzydzieści pięć kobiet w łachmanach, z ognistymi oczyma, zdolnych do lotu. Po obozie snuło się jeszcze powoli pięćdziesiąt gnijących trupów oraz setka szkieletów w szczątkach zbroi. Skończywszy swą relację, dziewczyna zaczyna niepowstrzymanie szlochać, z ulgi, że nic jej już nie grozi, a koszmary, których takie dzieci nie powinny nigdy widzieć na oczy, są daleko."
+
+msgctxt "scenario.1.object.71.4.0.event.message"
+msgid "fnv:80b7f8de6a50cbf9"
+msgstr "Przeszedłszy przez niewielką dolinę, żołnierze docierają do znękanej ziemi, na której stoczono wielką bitwę. Ciała ludzi i koni oraz szczątki uzbrojenia zaścielają całą okolicę jako gorzkie przypomnienie wojny. Spomiędzy niedalekich drzew dochodzą echa krzyków torturowanych i umierających. Rzuciwszy okiem, zwiadowcy donoszą o wampirach pożywiających się tymi, którzy przetrwali bitwę. Sterane resztki armii stanowią posiłek bezdusznych stworów. Słychać jeszcze głos jej dowódcy. Sir Michael żyje."
+
+msgctxt "scenario.1.object.28.28.0.seer.proposal"
+msgid "fnv:1f7f77a348def1ba"
+msgstr "Z radością nauczę cię zaklęcia błyskawicy łańcuchowej, ale najpierw musisz zebrać składniki dla innego z moich czarów. Gdy tego dokonasz, zdradzę ci tajniki błyskawicy łańcuchowej."
+
+msgctxt "scenario.1.object.55.29.0.event.message"
+msgid "fnv:568a0f43be85dfa6"
+msgstr "Na kamiennej gładzi widnieją słowa wypisane krwią: \"Jeśli nie masz grupy A+, B- lub AB+, nie zaprosimy cię na obiad. Tacy niech zostawią nas w spokoju. Jednak tych, którzy mają właściwą grupę, zapraszamy na słodką drzemkę w naszej kopalni kryształów.\""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:e150190a4b2f9e6b"
+msgstr "Przybywasz w te strony, niezbyt odległe od granicy z Tatalią, ciesząc się, że jesteś już prawie w domu. Czas spędzony w Steadwick na nauce u duchownych nie został zmarnowany, lecz zbyt długo byłaś daleko od moczarów, które kochasz i nazywasz swym domem. Ognista Wiedźma, jak cię nazywają, nie zniesie długiego rozstania ze swą krainą, pomimo że nie jest w nim zbyt mile widziana. Lud Tatalii obawia się magii ognia i unika tych, którzy ją stosują. Wiedząc, jaką potęgę zapewnia magia, zapragnęłaś nią zawładnąć i zrezygnowałaś z popularności."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:0f9c9e9abc19cbca"
+msgstr ""
+"W krzakach coś szeleści, a ty przygotowujesz się do walki. Nawet w Erathii pojawiają się groźne bestie. Lecz tym razem to nie zwierzęta, a chłopi. Ich twarze i wynędzniałe ciała pokrywa zastygła krew. Włada nimi tylko przerażenie. Ledwo są w stanie opowiedzieć o koszmarze, którego doświadczyli. W końcu, pokrzepiony łykiem wody i uspokajającymi zabiegami, jeden z nich opowiada, niemal niezrozumiałymi, urywanymi słowami. \n"
+"\n"
+" \"Pra-pracowałem na polu, a moja żona zbierała z dziećmi jagody.\" Wieśniak zamyka oczy, by zdusić w sobie te obrazy i nabiera głęboko powietrza. \"Po-potem wokół nas rozległo się zawodzenie, jakiego nikt wcześniej nie słyszał. Patrzyłem skamieniały ze strachu, jak te okropne stwory płynęły ku mojej kobiecie i dzieciom.\" Szloch na chwilę odbiera mu głos. \"Potem biegłem, biegłem i biegłem. Nie obejrzałem się ani razu. Mortimer znalazł mnie dwa dni później. Ale on już teraz nie żyje - mniej więcej. Chodzi, ale nie widzi ani nie słyszy, że jesteśmy jego przyjaciółmi. Zabił własnego syna!\" W końcu chłop załamuje się zupełnie i szlocha niczym dziecko. Jest źle, bardzo źle. Inne doniesienia potwierdzają twoje najgorsze obawy. "
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:195a3638e6c07b7a"
+msgstr "Ktoś morduje chłopów, aby stworzyć armię nieumarłych."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:65e9093ce8c4a29d"
+msgstr "Posłańcy czym prędzej wyruszają do władców Tatalii i na wschód, do władców Erathii. Pierwsza wiadomość brzmi: \"Erathia jest atakowana przez dziwnego, nowego wroga. Jest on niezwykle potężny. Powinniśmy poczynić przygotowania na wypadek, gdyby Erathia nie zdołała ich zatrzymać.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:9368d6eb79d99362"
+msgstr "Przed wysłaniem, jeszcze raz przeglądasz list do erathiańskiego rządu. \"Nazywam się Adrienne, jestem tataliańską wiedźmą. Wiem, że ostatnio toczyliśmy wojnę, lecz teraz nadeszła pora współdziałania. Wracając niedawno do domu ze Steadwick, natknęłam się na grupkę wieśniaków z Brastleton. Moi ludzie zdobyli potwierdzenie informacji, że kraj nawiedzany jest przez nieumarłych. Te podłe stwory atakują Erathię. Jestem jedyną osobą, która odpowiedziała na błagania o pomoc. Wiem, jakie macie kłopoty z tym nowym zagrożeniem, lecz każda pomoc jest ważna.\" Zadowolona z tego, że wiadomość podkreśla konieczność szybkiego działania, wysyłasz ją, w nadziei, że Erathianie poważnie rozpatrzą prośbę o pomoc z Tatalii. Modląc się o pomyślny rozwój spraw, wracasz do swoich zwykłych zajęć."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:2b0cff664205b924"
+msgstr "Z oddziału wysłanego do Tatalii wraca tylko jeden człowiek. Potwierdza twoje najgorsze obawy. Plaga nieumarłych przekroczyła granicę i pojawiła się w Tatalii. Nie ma sposobu, by w najbliższym czasie przesłać jakąś wiadomość władcom kraju. Musisz sobie poradzić bez pomocy z ukochanej ojczyzny."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:570764ec4d7bb06d"
+msgstr "Wraca posłaniec z zamku rycerzy. Nie przynosi oficjalnej odpowiedzi, lecz nowiny nie są dobre. Rycerz przysyła ci wiadomość, głoszącą: \"Nie będzie pomocy z Erathii. Jesteśmy atakowani przez ohydne stwory posługujące się potężną bronią. Wszyscy nasi rycerze i duchowni zostali wezwani do obrony kraju przed tymi demonicznymi potworami. Powodzenia.\" To uczciwe słowa, lecz nie wróżą dobrze twojej sprawie. Może jednak uda ci się zwerbować kilku Erathiańczyków."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:ec433c5a1410c0cd"
+msgstr "W końcu po kilku dniach powracają wysłannicy z oficjalną odpowiedzią. \"Z żalem informujemy, iż nie możemy udzielić ci, pani, takiej pomocy. Z powodu nowego, poważnego zagrożenia, nie możemy pozwolić sobie na odesłanie choćby jednego rycerza czy duchownego. Ponieważ niepokoje mają miejsce na granicy erathiańsko-tataliańskiej, bylibyśmy wdzięczni, gdybyś, pani, wraz ze swymi ludźmi, była uprzejma usunąć ową niedogodność. Jest jeden rycerz, którego może uda ci się zwerbować do pomocy. Jest on jeńcem grupy, która nazywa siebie \"Plemieniem Nocy\". Jeśli go uwolnisz i okażesz mu niniejszy list, zapewni ci wszelką dostępną pomoc.\" Ledwo panując nad płonącą w twym wnętrzu gwałtowną furią, mniesz list i upychasz go do sakiewki. Szorstkim głosem rozkazujesz zwijać obóz, nie mówiąc ni słowa o złych wieściach. Twoja intuicja podpowiada ci, że cała sprawa to więcej niż drobna niedogodność, lecz głupcy nigdy nie słuchają argumentów."
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:c05ae71331c1a0fe"
+msgstr "Ostatniego wieczoru natknęliście się na wiele stosów gnijącego mięsa. Mimo iż się nie poruszały, byłaś przekonana, że to pułapka. Nie chcąc ryzykować kolejnej konfrontacji, uwolniłaś całą potęgę magii ognia, oczyszczając okolicę z przegniłych zwłok. Ten pokaz magicznej siły przeraził ludzi. Wzdragając się na widok zniszczenia tego, co bez wątpienia stałoby się nieumarłymi, zaczęli cię unikać. Przez całą noc trzymali się z daleka od ciebie, pełni lęku przed ognistym czarem. Rankiem ukazał się słup dymu bijącego w niebo. Pośpieszywszy do lasu, aby sprawdzić, co się pali, ujrzałaś wielce zadziwiający widok. Ponurzy ludzie otaczali stos pogrzebowy, na którym dopalały się zwłoki. Jak widać, oswoili się z ogniem i docenili jego wartość w takiej sytuacji. Gdyby ciała zmarłych nie zostały doszczętnie unicestwione, niewątpliwie pomnożyliby oni szeregi nieumarłych."
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:2b3053ab7b348ca7"
+msgstr "Kilka dni temu pojawił się w pobliżu tajemniczy władca. To nieumarły rycerz na wielkim czarnym rumaku. Wierni zwolennicy spełniają każde jego życzenie i wykonują każdy rozkaz. Rycerz posunął się głębiej w granice Tatalii, a ty wiesz, że nie wróży to dobrze twej krainie. Trzeba działać szybko. Musisz zlikwidować to zagrożenie!"
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:794aa37b18499c47"
+msgstr "W twoim namiocie zjawia się najbardziej zaufany przyjaciel i doradca, Baltron. \"Adrienne, nie ma mowy, żeby Erathia udzieliła nam pomocy, a ty zaczynasz ich o nią błagać? Oni wciąż nie mogą nam wybaczyć ostatniej wojny i pewnie sami są atakowani. Po co się tym trudzić?\" \"Cóż, muszę próbować.\" Twoją twarz przebiega szybki uśmieszek. \"W ten sposób zabezpieczam się ze wszystkich stron. Jeśli się nam nie powiedzie, nikt nie będzie mógł twierdzić, że powinnam była poprosić o pomoc. A jeśli nie odmówią? Tej możliwości nie można wykluczyć. Nie jesteś wojownikiem. Potrzebuję żołnierzy i innych wojowników lub czarodziejów. Twoje rady są cenne, lecz po prostu trzeba nam wsparcia. Dobrze wiesz, że to nie będzie mała łatwa bitewka.\" Zwykły grymas wraca na swoje miejsce. "
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:5dfdaee4caef1e6b"
+msgstr ""
+"\"Moja najdroższa młoda wiedźmo\" - już wiesz, że nastąpi pogadanka z cyklu 'A nie mówiłem'. \"Naprawdę przestrzegałem cię przed błaganiem Erathian o pomoc. Przecież nawet Tatalianie są poza naszym zasięgiem. Jestem prawdziwie zaskoczony, że w ogóle chciało im się coś pisać w odpowiedzi-\"  \n"
+"Przerywasz mu z wściekłością. \"Cisza! To ja podejmuję tutaj decyzje. Daruj sobie te bzdury w stylu 'Przecież ostrzegałem'. Byłam świadoma, że taka może być ich odpowiedź. Skoro zabezpieczyłam się od tej strony, sami możemy zająć się likwidacją tej epidemii nieumarłych na naszej ziemi.\" Podczas tej przemowy nieświadomie zaciskasz dłonie, a energia zaczyna jarzyć się wokół ciebie, niczym wąż gotowy do uderzenia. Na widok strachu w jego oczach opanowujesz się i przeklinasz go za to, że cię tak rozwścieczył. "
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:ca4ddc6e64deb09c"
+msgstr "Baltron wpadł do twego namiotu, budząc cię z głębokiego snu. \"Adrienne! Mamy kłopoty z ludźmi! Chodź szybko!\" Pośpiesznie i po omacku narzucając na siebie ubranie wychodzisz na zewnątrz, prosto w środek zamętu. Tatalianie i Erathianie biją się, zaciekła walka na pięści ogarnęła cały obóz!  \"Przestać natychmiast!\" - niesie się twój mocny głos, lecz nikt go nie słucha.  Krzyczysz jeszcze raz - na próżno. Wiedząc, że kolejny okrzyk doprowadzi jedynie do bólu gardła, z głębi swego umysłu przyzywasz gniew potrzebny do wyzwolenia potęgi ognia. Kiedy całe niebo staje w płomieniach, twoi ludzie szybko rozbiegają się w poszukiwaniu kryjówek. Gdy przemierzasz obóz w poszukiwaniu winnych, żołnierze przezornie trzymają się od ciebie z dala, czekając, aż ochłoniesz z gniewu. Nietrudno znaleźć podżegaczy. Już dwukrotnie karałaś dwóch gorącogłowych kawalerzystów za obrazę potężnych gorgon walczących w twojej armii - próbowali ich dosiadać. Teraz jeden z awanturników leży martwy - odkrył, dlaczego nie należy patrzeć prosto w oczy potężnej gorgonie. Mierząc zimnym spojrzeniem drugiego kawalerzystę, bez słowa podnosisz go jedną ręką za gardło. Syczysz przez zaciśnięte zęby: \"Nie - będzie - więcej - BURD!\"  Cały obóz podskakuje, gdy podkreślasz ostatnie słowo niewielką ognistą eksplozją z wolnej ręki. Kawalerzysta będzie musiał zmienić pludry. Rzuciwszy go na ziemię, kierujesz się na powrót do swego namiotu. Pojawia się Baltron z dalszymi złorzeczeniami. Opatruje rannych i zajmuje się spaleniem martwych."
+
+msgctxt "scenario.1.event.14.message"
+msgid "fnv:a3c436a0abdc508f"
+msgstr "Dzień był długi i męczący. Podróż przez znajome okolice, zasłane obecnie zwałami gnijących trupów, dała się wszystkim we znaki. Z ciężkim westchnieniem wycofujesz się do swego prostego namiotu na kilka godzin snu. Zauważywszy, że klapa jest podniesiona, ostrożnie wkraczasz do środka, zastanawiając się, czy nieumarli znają obyczaje zabójców. Jeśli nawet tak jest, to dziś nie poznasz odpowiedzi. Wnętrze namiotu zaścielają dziesiątki kwiatów, wypełniając je niebiańskim aromatem. Oddychasz głęboko i zdajesz sobie sprawę, że nie jest to coś, co mogliby zrobić żołnierze lub Baltron. Chichoty, rozlegające się przy wejściu do namiotu, zdradzają sprawców. Uratowane ostatnio dzieci obserwują, jak cieszysz się zwykłym zapachem kwiatów wśród koszmarów wojny. Obdarzasz je uśmiechem i przeganiasz do łóżek. Przynajmniej tej nocy będziesz spać spokojnie i śnić jedynie o własnym dzieciństwie."
+
+msgctxt "scenario.1.event.15.message"
+msgid "fnv:3fcfe989940cada6"
+msgstr "Pora teraz porozmawiać z władcami Tatalii, jako że w Erathii pojawiło się zło. Nie wiadomo jeszcze, jaka siła za nim stoi. Podejrzewasz jednak, iż jest ona większa, niż rządzący Erathią chcieliby przypuszczać. Należy ostrzec Tatalię, aby w razie potrzeby udzieliła sąsiadowi pomocy. Odsuwając od siebie myśli o jeszcze jednej wojnie, niecierpliwie czekasz powrotu do domu."
+
+msgctxt "scenario.1.event.16.message"
+msgid "fnv:bbcfd58d716c4860"
+msgstr "Twoi zwiadowcy śledzili nieumarłego rycerza i w końcu powrócili z pewnymi wiadomościami. Nieumarli rycerze i widywani w okolicy nekromanci byli niegdyś żywymi wyznawcami kultu, który służył lordowi Haartowi. Z Erathii nadeszło potwierdzenie - lord Haart został wskrzeszony. Następnie on z kolei ożywił martwych wyznawców, którzy teraz służą mu z najwyższym poświęceniem. Jest siłą śmierci, kalającą krainę wspaniałego życia."
+
+msgctxt "scenario.1.event.17.message"
+msgid "fnv:568e0a3a91fb1a39"
+msgstr "Ten dziwny rycerz wydaje się potężniejszy od innych. Martwi cię, że nie wiesz, kim jest ani dlaczego nie niepokoi go twoja obecność. Świadoma faktu, iż ta niewiedza może ci przysporzyć poważnych szkód, wysyłasz zwiadowców do Tatalii i Erathii, aby spróbowali się czegoś dowiedzieć."
+
+msgctxt "scenario.1.event.18.message"
+msgid "fnv:db8817eb989a2be5"
+msgstr "Nadeszła odpowiedź z Tatalii.  Nie wiedzą, kim jest nieumarły rycerz. Mają własne problemy i polecają ci zająć się kilkoma nekromantami, widzianymi w dolinie. Ponieważ przynajmniej połowa tego terenu należy do Erathii, wiesz, że Tatalia niewiele zrobi, by ci pomóc. "
+
+msgctxt "scenario.1.event.19.message"
+msgid "fnv:536586f4a0d59e72"
+msgstr "Przybywa posłaniec z Erathii. Jej władcy potrzebują pieniędzy na prowadzenie wojny. Zajęci własnymi kłopotami ignorują fakt, że na pograniczu dzieje się coś niedobrego. Wysłannik mówi, że jeśli nie powróci z należną daniną, będzie musiał przekazać erathiańskiej armii, że na tych terenach porusza się tataliańska wiedźma, a to mogłoby mieć dla ciebie bardzo przykre następstwa. Zaciskając zęby i przeklinając politykę, płacisz daninę."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:a2cc197a2e5d81ab"
+msgstr "Pochód nieumarłych"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:75193a1d884db4f3"
+msgstr "Musisz w ciągu 7 miesięcy oflagować wszystkie źródła stworów - każdego pilnują hordy nieumarłych. Jeśli Adrienne zginie, wszystko zostanie stracone. Awanse bohaterów zostają ograniczone do poziomu 32, ale sześciu z nich przejdzie do następnego scenariusza."
+
+msgctxt "scenario.2.rumour.1"
+msgid "fnv:ccd059dda4b03e92"
+msgstr "Z innego wymiaru przybyły dziwne istoty."
+
+msgctxt "scenario.2.rumour.2"
+msgid "fnv:b0195a65482c78bf"
+msgstr "Są tu potężne istoty, które nam pomogą!"
+
+msgctxt "scenario.2.rumour.3"
+msgid "fnv:bfadaebdea35303d"
+msgstr "Adrienne jest wiedźmą ognia."
+
+msgctxt "scenario.2.rumour.4"
+msgid "fnv:3687b39691b9f08d"
+msgstr "Adrienne potrafi przywoływać demony!"
+
+msgctxt "scenario.2.rumour.5"
+msgid "fnv:97b79e307096b880"
+msgstr "Na północy znajduje się wielki skarb."
+
+msgctxt "scenario.2.rumour.6"
+msgid "fnv:532430e8cf907383"
+msgstr "Do budowy fortecy potrzeba więcej drewna niż pozostałych surowców."
+
+msgctxt "scenario.2.rumour.7"
+msgid "fnv:8940e6c08783611e"
+msgstr "Głupi żołnierz z Enrothu wybrał się kiedyś na trzygodzinną wycieczkę."
+
+msgctxt "scenario.2.rumour.8"
+msgid "fnv:3ee217c1d870869a"
+msgstr "Jest tu błękitny smok - uważaj, takie są najpotężniejsze!"
+
+msgctxt "scenario.2.rumour.9"
+msgid "fnv:f69af84ac45a568d"
+msgstr "Młody chłopiec chce ubić błękitnego smoka!"
+
+msgctxt "scenario.2.rumour.10"
+msgid "fnv:190d861191e67adf"
+msgstr "Nighońska władczyni chce zostać królową."
+
+msgctxt "scenario.2.rumour.11"
+msgid "fnv:49385b539e730157"
+msgstr "Fiolka smoczej krwi pochodzi od pradziada wszystkich smoków."
+
+msgctxt "scenario.2.rumour.12"
+msgid "fnv:52919f8a740fe7a0"
+msgstr "Jeśli wypijesz fiolkę smoczej krwi, zmienisz się w smoka."
+
+msgctxt "scenario.2.rumour.13"
+msgid "fnv:68bbf891b91c7773"
+msgstr "Jeśli obsika cię czarodziejski smok, przybierzesz barwę fioletu."
+
+msgctxt "scenario.2.rumour.14"
+msgid "fnv:7985faf9363dbf9f"
+msgstr "Tylko Enrothianin chciałby zostać perfumistą."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.63.103.0.name"
+msgid "fnv:6427888d8362cfa6"
+msgstr ""
+
+msgctxt "scenario.2.town.63.103.0.event.1.message"
+msgid "fnv:dfa5bb5a87575294"
+msgstr "Jesteśmy gotowi do działania, pani!"
+
+msgctxt "scenario.2.town.63.103.0.event.2.message"
+msgid "fnv:ea98c61cea6d39fd"
+msgstr "Z pogranicza zaczyna wracać coraz więcej żołnierzy. Początkowo była ich tylko garstka, lecz stale przybywają nowi. Przy odrobinie szczęścia powinni pojawić się następni."
+
+msgctxt "scenario.2.town.63.103.0.event.3.message"
+msgid "fnv:9a879e7eab43aa81"
+msgstr "To już ostatnia część posiłków."
+
+msgctxt "scenario.2.object.107.37.0.seer.proposal"
+msgid "fnv:cec6170172ebb497"
+msgstr "Napotykasz obóz gnolli maruderów posiadających górnicze narzędzia. Widząc tak potężnego bohatera, zrywają się na równe nogi i podążają ku tobie. Jeden zostaje wypchnięty naprzód i pyta: \"Czy możesz zniszczyć żywioły wody, które zajęły naszą kopalnię? Jeśli to zrobisz, przyłączymy się do twojej armii.\""
+
+msgctxt "scenario.2.object.7.107.0.monster.message"
+msgid "fnv:f2b9f21a872a4c70"
+msgstr "Pomocy! Proszę, pomóż nam! Kilka tygodni temu przybył tu martwy rycerz i wypalił mokradła do gołej ziemi. Na szczęście roślinność rośnie tu szybko.  Jednak ten rycerz nadal krąży po Tatalii, paląc wszystko, co się da. Przyłączymy się do ciebie, aby zniszczyć ten pomiot zła."
+
+msgctxt "scenario.2.object.25.103.0.monster.message"
+msgid "fnv:4898319d3c697b16"
+msgstr "\"Stać! Tylko wierni wobec Tatalii mogą przejść.\" Jeden z jaszczuroludzi występuje naprzód i nagle spostrzega, że powiewa nad tobą sztandar Tatalii i że jesteś wielką bohaterką. \"Wspaniale! Pomoc w końcu nadeszła. Połączymy nasze siły, by pozbyć się nieumarłych nękających nasze ziemie.\""
+
+msgctxt "scenario.2.object.67.18.0.monster.message"
+msgid "fnv:acda75f1a57042b0"
+msgstr "Ta grupa smoków posiadała niegdyś skarby, jakich ludzkie oko nie widziało. Teraz są tylko duchami tego, czym były dawniej, a strzegą jedynie nędznej kopalni. Prawie żal ci tych nieszczęsnych stworzeń, schwytanych w pułapkę chciwości i żałosnych wspomnień minionej chwały."
+
+msgctxt "scenario.2.object.8.88.0.seer.proposal"
+msgid "fnv:0dc9d4ee784eed87"
+msgstr "Udowodnij mi, że zasługujesz na to, by nauczyć się ode mnie potężnego czaru. Wróć do mnie z Herbem Męstwa, a nauczę cię zaklęcia kontruderzenia."
+
+msgctxt "scenario.2.object.10.74.0.seer.proposal"
+msgid "fnv:bbc7d4955b76a440"
+msgstr "Zły czarnoksiężnik zabrania mi wtajemniczać obcych w arkana magii. Z tego powodu przepędził mnie i postawił strażników u wejścia do mej doliny. Proszę, zniszcz te golemy, a dam ci Herb Męstwa."
+
+msgctxt "scenario.2.object.5.53.0.event.message"
+msgid "fnv:9eba01e69cf8394d"
+msgstr "Na twój widok nauczyciel odzywa się: \"Ach, dziękuję ci za umożliwienie mi powrotu do mej szkoły. Wejdźmy, a nauczę cię, jak poszerzyć swoją wiedzę.\""
+
+msgctxt "scenario.2.object.41.103.0.seer.proposal"
+msgid "fnv:28bf147757a0a823"
+msgstr "Twoje szybkie przybycie, Adrienne, nie jest dla mnie niespodzianką. Nauczę cię tego, co pragniesz poznać - potężnej magii ognia. Najpierw jednak udowodnij mi, że twoje umiejętności są tak wielkie, jak je ludzie opisują. Na północy gromada żywiołaków ognia terroryzuje miejscową ludność. Pokonaj bestie i wróć do mnie."
+
+msgctxt "scenario.2.object.41.65.0.seer.proposal"
+msgid "fnv:ccd7adfd42f0e8ad"
+msgstr "Proszę, proszę, oto wielka wiedźma ognia w moich skromnych progach. Całkiem mi to odpowiada. Muszę udać się w odwiedziny moich krewnych na zachodzie, ale chcę zobaczyć, jakie niebezpieczeństwa czekają mnie po drodze. W tym celu potrzebuję teleskopu - daj mi go, a nauczę cię pewnej sztuczki, która pomoże ci w podróżach."
+
+msgctxt "scenario.2.object.70.43.0.seer.proposal"
+msgid "fnv:e1541fb62475c676"
+msgstr "Wchodzisz do chaty jasnowidza, a jej właściciel uśmiecha się z zadowoleniem. \"Zdaje się, że potrzebuję czegoś, co możesz mi dostarczyć, a ty potrzebujesz tego, co mam. Dam ci teleskop w zamian za 50 kryształów. I nie pytaj, na co mi one, mała złośnico! Po prostu daj mi je!\""
+
+msgctxt "scenario.2.object.30.18.0.seer.proposal"
+msgid "fnv:4019de42ee305a4a"
+msgstr "Pora już, aby nasz lud doszedł do ładu z żywiołakami wody, które licznie zamieszkują te ziemie. Udowodnij mi, że potrafisz zawrzeć pokój z tymi istotami. Wróć do mnie z trzydziestoma żywiołakami, a nauczę cię zaklęcia Miejskiego Portalu."
+
+msgctxt "scenario.2.object.104.65.0.event.message"
+msgid "fnv:f65fe57e09fc0073"
+msgstr "Widać, że część mieszkańców Tatalii zeszła pod ziemię, uciekając przed nieumarłymi, które najechały ich ojczyznę. Niestety, wygląda na to, że byli śledzeni."
+
+msgctxt "scenario.2.object.8.28.0.event.message"
+msgid "fnv:0efdc7b4ea294af8"
+msgstr "Tutaj wielu Tatalian schroniło się pod ziemią. Teraz musisz ich wyswobodzić, ponieważ nieumarli ślepo za nimi podążali. Twoi żołnierze musza wykazać się wyjątkowym męstwem, gdy zagłębiacie się w mroczne, wilgotne podziemie. Nikt nie wie, co was tam czeka."
+
+msgctxt "scenario.2.object.71.23.0.event.message"
+msgid "fnv:fb443cb028f6c67d"
+msgstr "Tutaj wielu Tatalian schroniło się pod ziemią. Musisz ich wyswobodzić, ponieważ nieumarli ślepo za nimi podążali."
+
+msgctxt "scenario.2.object.24.97.0.monster.message"
+msgid "fnv:d50e5129357c4544"
+msgstr "Czy wyzwoliłaś Greenville, na wschód stąd? Miasto jest strzeżone przez posterunek nieumarłych. Jego mieszkańcy na pewno z radością dołączą do każdego, kto ich tylko wyswobodzi. Jeśli trzeba, pokażemy ci drogę."
+
+msgctxt "scenario.2.object.43.0.0.resource.message"
+msgid "fnv:758d2db108cca375"
+msgstr "Odkrywszy sporą ilość złota, ludzie byli bardzo zadowoleni z tego, że mogą zebrać z ziemi to, co im się należy. Ci, którzy polegli jako pierwsi, nawet nie wiedzieli, że byli obserwowani. W podmokłych ostępach czają się nie tylko nieumarli."
+
+msgctxt "scenario.2.object.39.25.0.event.message"
+msgid "fnv:238cdb49d925b155"
+msgstr "Zauważyłaś kilku Tatalian uczepionych niesionego falami drzewa. Gdy wciągnięto ich na pokład, mówią: \"Dziękujemy za ratunek! Nasz statek zatonął jakiś czas temu i nikt nie był w stanie przyjść nam z pomocą. Jesteśmy niezmiernie wdzięczni i z radością przyłączymy się do twych oddziałów.\""
+
+msgctxt "scenario.2.object.37.105.0.event.message"
+msgid "fnv:a0b00e923fa8294c"
+msgstr "Te blanki były zwykle obsadzone tataliańskim wojskiem. Teraz panuje tu jedynie odór śmierci i rozkładu. Mimo że ostatnie miesiące spędziłaś przedzierając się przez umocnienia zajęte przez nieumarłych i tak nic nie mogłoby cię przygotować na widok gnijącego mięsa, które gapi się na swój najbliższy posiłek."
+
+msgctxt "scenario.2.object.86.28.0.event.message"
+msgid "fnv:49c5cecd632b3d28"
+msgstr "To było kiedyś wejście do jednego z największych miast tego obszaru. Miejsce to obfitowało we wszelkie zdobycze cywilizacji i przyciągało setki ludzi, którzy osiedlali się tu i pracowali. Teraz miasto, które przegrało walkę z nieumarłymi stanowi jedynie zespół rozrzuconych bezładnie budynków."
+
+msgctxt "scenario.2.object.9.101.0.event.message"
+msgid "fnv:e0a7e243e2783c85"
+msgstr "Jeszcze nie tak dawno temu było tu urocze miasteczko, w którym strudzony drogą podróżnik mógł wypocząć w gospodzie. Niewiele z tego pozostało. Nieliczni mieszkańcy, którzy tu jeszcze pozostali, są mordowani, gdy tylko wychylą nos z domu i powiększają odrażającą armię okupantów."
+
+msgctxt "scenario.2.object.31.72.0.event.message"
+msgid "fnv:bc6bee804402db94"
+msgstr "Gdy twoje wojska podchodzą do na wpół zniszczonego miasta Basdar, wśród żołnierzy daje się słyszeć ponure pomruki. Martwią się o swe domy i rodziny. Ludzie zaczynają się zastanawiać, kiedy powrócą z wojny i czy będą mieli do czego wracać. Takie rozterki źle wpływają morale. Trzeba czym prędzej coś zrobić. Muszą nadejść jakieś dobre wieści, w przeciwnym razie z pewnością przegrasz tę wojnę."
+
+msgctxt "scenario.2.object.41.47.0.event.message"
+msgid "fnv:f8487b0010bb717c"
+msgstr "Ta rybacka wioska została zniszczona. Pozostało z niej jedynie kilka rozrzuconych chat. Nieumarli wymordowali rybaków i zanieczyszczają okoliczny teren. Ludzie żyją stłoczeni na uboczu, obawiając się najgorszego. Pora wyswobodzić Tatalian."
+
+msgctxt "scenario.2.object.6.7.0.event.message"
+msgid "fnv:55a73c227caa6f45"
+msgstr "Aby skorzystać z tataliańskich surowców, musisz najpierw postarać się o błogosławieństwo starszego tych terenów. Gdy odwiedzisz go w jego namiocie, prześle odpowiednią wiadomość i będziesz mogła wykorzystać wielkie bogactwa przechowywane bezpiecznie za tą bramą. To, co się tu znajduje, z pewnością pozwoli ci opłacić wielu żołnierzy w nadchodzących bitwach."
+
+msgctxt "scenario.2.object.44.0.0.event.message"
+msgid "fnv:1c996dbd77b66b8c"
+msgstr "Ten rejon jest cichy i spokojny, inwazja nieumarłych jeszcze tu nie dotarła. Lecz nawet w tych warunkach każdy szelest wśród drzew spotyka się z nerwowymi spojrzeniami. Gdy ludzie idą zebrać złoto, drugie tyle żołnierzy bacznie oczekuje ataku, który nie nadchodzi. Choć raz można sobie pozwolić na trochę odprężenia."
+
+msgctxt "scenario.2.object.26.25.0.event.message"
+msgid "fnv:ae44361bd8ac3e7b"
+msgstr "Gdy twoi ludzie ledwo trzymają się na nogach, wyczerpani przedłużającą się walką, ty już się cieszysz, za chwilę wyzwolisz kolejne tataliańskie miasto. Jednak wraz z kolejnym krokiem twoja armia zostaje ostrzelana - Zasadzka! Żołnierze szybko formują szyk i stają gotowi na powitanie wroga."
+
+msgctxt "scenario.2.object.6.67.0.event.message"
+msgid "fnv:e690729f3f3a231a"
+msgstr "Dziś południowy wiatr niesie ze sobą woń rozkładających się ciał i gnijących okropieństw. Można je zobaczyć, jak patrolują to, co niegdyś było tataliańską strażnicą. Teraz jej mury ociekają śluzem i szczątkami nieumarłych, a gdy podchodzisz bliżej, wyraźnie słychać słabe zawodzenie."
+
+msgctxt "scenario.2.object.12.90.0.event.message"
+msgid "fnv:897fa02f23311b3f"
+msgstr "Na ścieżce leży popsuta laleczka. Jeden z twych ludzi zatrzymuje się, by ją podnieść, i długo wpatruje się w nią przed kompletnym załamaniem. Tuli potarganą zabawkę do piersi, szlochając za wszystkimi dziećmi, które padły ofiarą tej wojny. Tak jak pozostali żołnierze zabił przypadającą na niego część dzieci-nieumarłych, które apatycznie sunęły naprzód podczas walki. Nawet najtwardszych i najbardziej doświadczonych żołnierzy ogarnia groza, gdy trzeba zabić chodzące zwłoki, które niegdyś były dzieckiem."
+
+msgctxt "scenario.2.object.74.99.0.event.message"
+msgid "fnv:321a90c8d970a897"
+msgstr "Wokół fontanny bawi się spokojnie grupka dzieci w łachmanach. Ich radosny śmiech rozgrzewa serce. Spod łachmanów prześwitują długie, czerwone pręgi i blizny. Pomimo bliskości śmierci dzieci te wydają się szczęśliwe. Gdy wydałaś rozkazy, by sieroty zostały nakarmione i odziane, podchodzi do ciebie chłopiec liczący około dwunastu lat. \"Dziękujemy za troską. Weź ten order - dodawał nam odwagi, ale jest pewny, że w przyszłości tobie bardziej się przyda.\""
+
+msgctxt "scenario.2.object.58.106.0.event.message"
+msgid "fnv:fc0fbe0731ff74cb"
+msgstr "Z pewną ulgą twoje oddziały prą do Scarlum. Miejscowość ta znana jest ze swej wytrzymałości i gotowości na wszystko. Wiesz, że nieumarłym niełatwo byłoby wedrzeć się do miasta czy zastraszyć jego mieszkańców. W tym mieście rodzili się i wychowywali najpotężniejsi władcy zwierząt. Bohaterowie Wojny o Sukcesję zwali je swoim domem. Mieszkańcy Scarlum może nie posiadają wielkich bogactw, lecz są dumni z tego, co osiągnęli, i cenią nie tyle życiowe rozrywki, co mężne serca i wytrzymałe ciała. Będą znakomitym dodatkiem do twojej armii."
+
+msgctxt "scenario.2.object.93.105.0.event.message"
+msgid "fnv:3166229774ce862f"
+msgstr "Zbliżając się do szkoły, cieszysz się, że nigdy nie musiała zamykać swych podwoi. Można tu szlifować swoje umiejętności i doskonalić się w sztuce niszczenia plagi nieumarłych. Z niewiadomych powodów te bezmyślne gnijące stwory ominęły to miejsce, oszczędzając nauczycielom groźby wcielenia do swej przeraźliwej armii."
+
+msgctxt "scenario.2.object.80.77.0.event.message"
+msgid "fnv:c7d492d4221a69b3"
+msgstr "Spoglądając na spokojne wody Wielkiego Jeziora, marzysz o dniach wytchnienia i pokoju. Gdy się odwracasz, by wrócić do swej armii, widzisz zbliżające się do ciebie dziecko, w którego oczach zawiera się mądrość wieków. \"Ludziom o czystym sercu, którzy schronili się w moim ustroniu, przekazuję szczodre nagrody.\" Dziecko znika, lecz nie bez śladu."
+
+msgctxt "scenario.2.object.97.46.0.event.message"
+msgid "fnv:8108cf65644c3ffe"
+msgstr "W tym parowie nie czuć odoru nieumarłych. Brak jakichkolwiek śladów nienaturalnych bestii, jakby ich tu nigdy nie było. Kto wie, może przypadkiem ominęły to miejsce. Jeśli tak się stało, było to niespotykane szczęście dla wszystkich żyjących tu stworzeń. Obawa ataku znika, spływając niczym kurz i pył podczas kąpieli w strumieniu. Oddychając z ulgą, ostrożnie wybierasz swą drogę przez rzekę. Chodź raz jest spokojnie."
+
+msgctxt "scenario.2.object.41.36.0.event.message"
+msgid "fnv:989aee74bbe23a98"
+msgstr "W krzakach tłoczą się setki przerażonych gnolli. Odważą się wyjść dopiero wtedy, gdy potwory zostaną zniszczone. Widząc, że zagrożenie minęło, witają cię radośnie i pokazują ci zapasy, jakie udawało im się od jakiegoś czasu ukrywać. Natychmiast zostają wcieleni do twoich wojsk."
+
+msgctxt "scenario.2.object.20.106.0.monster.message"
+msgid "fnv:9575ede52ffc809b"
+msgstr "Pomocy! Proszę, pomóż nam! Jakiś rycerz śmierci przybył tu kilka tygodni temu, wypalając mokradła do gołej ziemi. Na szczęście nasza roślinność rośnie szybko, ale ten rycerz nadal krąży po Tatalii, paląc wszystko, co się da. Przyłączymy się do ciebie, aby zniszczyć ten pomiot zła."
+
+msgctxt "scenario.2.object.13.101.0.monster.message"
+msgid "fnv:4898319d3c697b16"
+msgstr "\"Stać! Tylko wierni wobec Tatalii mogą przejść.\" Jeden z jaszczuroludzi występuje naprzód i nagle spostrzega, że powiewa nad tobą sztandar Tatalii i że jesteś wielką bohaterką. \"Wspaniale! Pomoc w końcu nadeszła. Połączymy nasze siły, by pozbyć się nieumarłych nękających nasze ziemie.\""
+
+msgctxt "scenario.2.object.39.101.0.event.message"
+msgid "fnv:41e6e4d9a5bceb82"
+msgstr "Jakiś wieśniak występuje naprzód, mówiąc: \"Uważaj na jednokierunkowe portale. Nekromanci korzystali z nich, by pojawiać się jakby znikąd i szerzyć zamęt. Jeśli nie zachowasz ostrożności, zaatakują cię w najmniej spodziewanej chwili."
+
+msgctxt "scenario.2.object.29.67.1.event.message"
+msgid "fnv:7aca2e90fbf89f31"
+msgstr "Idąc z biegiem rzeki, docierasz do miejsca, w którym stara ona skalne podłoże, tworząc kolejny zakątek, w którym może gnieździć się bujna roślinność. Trochę dalej odór staje się wprost nie do wytrzymania, ponieważ żaden wiatr nie rozwiewa smrodu gnijących trupów. Musisz odnaleźć i uwolnić schwytanych w pułapkę Tatalian."
+
+msgctxt "scenario.2.object.25.81.1.event.message"
+msgid "fnv:ae0ad1598fe7fc44"
+msgstr "Hydry wymknęły się hordom nieumarłych, ale na krótko. Teraz przy ich legowisku trzymają straż najpotężniejsze potwory - smoki, mordując młode hydry, gdy tylko wyjdą z wody. To bitwa, której hydry nie mogą wygrać, chyba że ktoś im szybko pomoże."
+
+msgctxt "scenario.2.object.15.88.1.event.message"
+msgid "fnv:80bf0526d7bf9c1d"
+msgstr "Wygląda na to, że nieumarli nie pomijają nikogo, jeśli chodzi i pomnożenie własnych szeregów. Żywiołaki wody stały się ofiarami tej samej taktyki, przez którą cierpi cała Tatalia. Jeśli uda ci się unicestwić hordy nękające domy żywiołaków, jest bardzo prawdopodobne, że przyłączą się one do twoich sił."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:542849368b01fd75"
+msgstr "Uwolniwszy pogranicze erathiańsko-tataliańskie od nieumarłych, zapuszczasz się dalej w głąb Tatalii pełna obaw, co napotkasz. Ten rycerz miał sporą przewagę czasową nad tobą i twoimi oddziałami - i raczej jej nie marnował. Jeszcze nie tak dawno wznosiły się wokół wypalone ruiny. Teraz ziemia podnosi się ze zgliszcz, choć trzeba trochę czasu, aby bujne trzęsawiska uleczyły ten kraj. Na razie w pewnych miejscach zaczynają szybko wzrastać drzewa i krzewy, choć inne okolice są wciąż nieco ogołocone. Twój porucznik pyta, dlaczego uśmiechasz się do siebie. \"Trudno jest spalić mokradła, tyle jest tu wody, gaszącej płomienie. Pożary strawiły ogromne połacie lasów, lecz ziemia leczy rany szybciej, niż mogliby się spodziewać. Tylko obcy nie rozumieją, jak prędko nasze bagna wracają do siebie.\" Nagle twój uśmiech przekształca się w grymas zgrozy - na widok rozkładających się ciał."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:44b73dbcb23a0734"
+msgstr "Zaczynasz rozglądać się wokół, szukając miejsca pod swą główną siedzibę. Doniesienia mówią o odpowiednim mieście na wschodzie, lecz przejście jest zablokowane przez nieumarłych. Wysyłasz zwiadowców, by zlokalizowali wroga i ustalili jego liczebność. Reszta twoich wojsk ma się rozproszyć, odszukać miasto i zlikwidować nieumarłych."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:d5aad72771c0f1b0"
+msgstr "Zaczynają wracać zwiadowcy, ale przynoszone przez nich wiadomości nie są dobre. Pierwszy, który wrócił nie zdołał zajść zbyt daleko, gdy natknął się na grupy nieumarłych. Wydaje się, że poczynaniami nieumarłego rycerza kierował wieki geniusz. Rycerz pozostawił części swych oddziałów, by strzegły wszelkich osiedli w Tatalii. Gdy z każdym tygodniem pojawiali się nowi rekruci, gotowi do walki o Tatalię, nieumarli mieli atakować. Na wszystkie miejsca rzucono potężne czary, które sprawiły, że sama obecność nieumarłych w danym rejonie ożywiała martwych Tatalian, aby pomnożyli szeregi wroga. Dzięki tej taktyce armia rycerza śmierci miała powiększać się każdego tygodnia i wkrótce stałaby się nie do zatrzymania. Kilku następnych zwiadowców doniosło, że metoda ta była stosowana powszechnie. Musisz oczyścić kraj z nieumarłych i uwolnić Tatalian z ich kościstego uścisku."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:f5465c573f9ecac7"
+msgstr "Kilku ostatnich zwiadowców wróciło z nowymi wiadomościami. Żadna z nich nie jest pomyślna. Umykający Tatalianie zapuścili się głęboko pod ziemię, do wilgotnych korytarzy znajdujących się pod tym obszarem. Nieumarli podążały za nimi ślepo posłuszne swoim rozkazom. W wielkiej głębi ziemi znajduje się kilka osiedli potężnych Tatalian, którzy są teraz mordowani i przekształcani w potężnych nieumarłych. Zmartwienie na twojej twarzy trudno ukryć przed ludźmi. Szerzy się plotka o wielkich oddziałach, które mogą w każdej chwili wynurzyć się spod ziemi. Minie trochę czasu, zanim te pogłoski ucichną."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:f106356b589535ae"
+msgstr "Być może nieumarli nie są zbyt inteligentni, wydaje się jednak, że jeden z martwych rycerzy lub upiorów wpadł na znakomity pomysł. Skoro Tatalianie, budując swe miasta i osiedla, polegają głównie na drewnie i rudzie, potężniejsze potwory będą strzegły właśnie tych surowców. Pozostawiwszy słabsze stwory na straży najmniej pożądanych kopalń, silniejsze czają się w pobliżu tartaków i kopalni rudy. Wygląda na to, że ci nieumarli są bardziej perfidni, niż ci się wydawało."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:d08e056792727fa2"
+msgstr "Dochodzą do ciebie wieści o bazyliszkach schwytanych w pułapkę w okolicy jednego z Wielkich Jezior. Zdaje się, że próbowały uciec przed hordami nieumarłych i zostały złapane przez jakiegoś żywiołaka wody, któremu nie spodobało się wtargnięcie na jego terytorium. Przy odrobinie szczęścia część  z nich może jeszcze żyć."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:4aefca4f8f3cc00c"
+msgstr "\"Moja pani, mamy kłopoty. W okolicy pojawiła się inna wiedźma, aby nam dopomóc. Była zadowolona z tego, że część z nas zabrała się już do oczyszczania Tatalii z tej zarazy, lecz w pewnym momencie dowiedziała się o tobie, Adrienne. Odeszła kiedy dowiedziała się, że posługujesz się magią ognia - udała się do władców, aby donieść im o twoich bezeceństwach. Jej obawy mogą zniweczyć nasze wysiłki.\" Twarz doradcy jest poważna. To dobry pomocnik, uczciwy i szczery. Czekasz na złe nowiny. \"Jeśli naprawdę postanowiła dotrzeć do władców, podróż zajmie jej kilka tygodni. Potem będzie musiała zaczekać na okazję przedstawienia władcom swej sprawy. A ponieważ nadchodzi Festiwal Życia w Krewlodzie nasi władcy będą czekać na to, kto zostanie królem. Do chwili mianowania nowego pana Krewlodu nasi władcy będą woleli utrzymywać poważne siły na pograniczu.\" Doradca milknie na chwilę, po czym kontynuuje: \"Jednak gdy to wszystko minie, władcy poświęcą uwagę tobie. Jeśli nasza misja się nie powiedzie, obciążą tym ciebie, nawet gdy nie będzie w tym twojej winy. Używasz magii ognia, więc Tatalianie będą cię unikać aż do chwili, gdy ich życie znajdzie się w niebezpieczeństwie.\" Doradca spluwa na ziemię, w dezaprobacie do uczuć, jakie jego własny lud żywi do magii ognia. \"Przecież tylko dzięki tej wiedzy byłaś w stanie oczyścić pogranicze z nieumarłych, a teraz możesz uwolnić mieszkańców. Ludzie mają tak krótką pamięć. Do tej pory powinniśmy być już daleko - oby na tropie prawdziwego źródła zagrożenia.\" \"Masz rację, przyjacielu. Ale wybór źródła mocy to moje własne brzemię. Nie musisz brać tego na siebie\" - mówisz do niego, znając z góry odpowiedź. \"Bzdura, dobrze o tym wiesz\" - stwierdza. \"Teraz powinniśmy wrócić do bieżących problemów - i jak najszybciej zniszczyć tę zarazę.\" Kiwasz głową, zgadzając się z nim."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:8ee6e84815e01067"
+msgstr "Wrócił zwiadowca z wiadomością, że Lord Haart ostatecznie wycofał się z tego rejonu, pozostawiając jedynie dwójkę swych podwładnych, których zadaniem jest utrzymanie władzy. Żeby wyzwolić całą Tatalię, musisz pokonać ich obu. Jeden z popleczników Lorda Haarta jest daleko na północnym zachodzie, zaś drugi - w pobliżu, na wschodzie. Ten drugi sprawi większe kłopoty."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:aa3bc3b619453925"
+msgstr "Aby poznać dalszy bieg spraw, masz zamiar wysłać zwiadowców na granicę Krewlodu. Tam będą mogli dowiedzieć się, kto zwycięży w Festiwalu Życia, jeśli w ogóle komuś się to uda. Po wybraniu króla Tatalia będzie miała jeden kłopot z głowy i zyska czas na zajęcie się innymi sprawami. Najlepiej byłoby, gdyby udało ci się wyzwolić kolejny obszar, nim ktoś o tobie usłyszy."
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:d9aefd3fa2d9aaa9"
+msgstr "W obozie dają się słyszeć pogłoski o wielkim skarbie, daleko na północnym wschodzie. Można tam podobno znaleźć brakujące zaopatrzenie, wraz z innymi bogactwami przekraczającymi najbardziej szalone wyobrażenia. Nie jesteś tego taka pewna - potrafisz sobie wyobrazić całkiem sporo. Ale i tak warto sprawdzić te wieści."
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:52f7f8f5e4b3c629"
+msgstr "Pogłoska zyskała potwierdzenie. Daleko na północy znajduje się wielki skarb. Oczywiście po drodze trzeba będzie pokonać nekromantów. Poza tym jest jeszcze coś. Musisz odwiedzić kogoś, kto jest nazywany \"klucznikiem\" - a właściwie nawet dwóch kluczników. Wygląda na to, że wielkie skarby znajdują się w dwóch miejscach, a oba są mocno strzeżone. A przejść można tylko za pozwoleniem klucznika."
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:3e2347d364ee8e4a"
+msgstr "Pod powierzchnią szeregi nieumarłych rosną w siłę; co tydzień nowe stwory opuszczają swe gniazda. Jest tam kilka legowisk hydr, ale smoki nie mogą skorzystać z nich dla zwiększenia swej liczebności. W końcu jakaś dobra nowina."
+
+msgctxt "scenario.2.event.13.message"
+msgid "fnv:5d60dc681390d8b8"
+msgstr "To już pewna wiadomość: nowym królem Krewlodu jest Kilgor, który przeszedł pomyślnie Cztery Próby. Nie wiesz nic o tym młodym barbarzyńcy, ale musi być wspaniałym wojownikiem. Nieważne zresztą. Wkrótce władcy znajdą czas, by poświęcić więcej uwagi twoim poczynaniom. Musisz ich jakoś zająć."
+
+msgctxt "scenario.2.event.14.message"
+msgid "fnv:73d7c5a7418f3725"
+msgstr "Dziś jest bardzo przygnębiający dzień. Dzień twych urodzin. W przeciwieństwie do wielu ludzi, nie możesz obchodzić ich w gronie rodziny, a nawet w towarzystwie rodaków. Niepostrzeżenie oddalasz się w kierunku lasu, by zażyć samotnej przechadzki i porozmyślać. Spokojny dzień bardzo by ci się przydał, lecz będziesz musiała zadowolić się tylko kilkoma porannymi godzinami."
+
+msgctxt "scenario.2.event.15.message"
+msgid "fnv:cf4449b8d89837c5"
+msgstr ""
+"\"Proszę wybaczyć, pani\" - jeden z twoich poruczników podchodzi do ciebie z szacunkiem, świadom twego podłego nastroju w ostatnich dniach. \"Wiemy, że kilka dni temu były twoje urodziny. Mamy coś dla ciebie, pani.\" Z ciekawością przyjmujesz od niego zwój pergaminu. Widnieją na nim następujące słowa:\n"
+"Władcy, Sytuacja jest krytyczna. Atakują nas nieumarli. Wszystkie wioski w okolicy zostały zniszczone. Jest nas niewielu, a wróg jest od nas co najmniej dwukrotnie liczniejszy. Potwierdziły się pogłoski o tym, że wskrzeszony lord Haart prowadzi swe siły składające się z upiorów i martwych rycerzy. Palą mokradła, aż nic na nich nie pozostanie. Pomóżcie nam, albo spłonie cała Tatalia. - Tiva\n"
+"Uwielbiasz takie prezenty."
+
+msgctxt "scenario.2.event.16.message"
+msgid "fnv:f73cced444e1c176"
+msgstr "Po otrzymaniu tej wiadomości władcy nie mieli innego wyjścia, jak tylko zbadać, co się dzieje. Gdyby lord Haart naprawdę powrócił na świat, byłby ważniejszy od wiedźmy posługującej się ogniem. Władcy zostali wyprowadzeni w pole - przynajmniej chwilowo."
+
+msgctxt "scenario.2.event.17.message"
+msgid "fnv:30b871f24c4b7d30"
+msgstr ""
+"Władcy odpowiadają na wcześniejszy list:\n"
+"\n"
+"Tiva,\n"
+"\n"
+"   Zbadaliśmy sytuację. Ponad wszelką wątpliwość Tatalię pali lord Haart ze swymi poplecznikami, a nie wiedźma ognia. Wszelkie przyszłe doniesienia na jej temat zostaną rozpatrzone w późniejszym terminie. Bezzwłocznie wyślemy pomoc. Kontynuuj swoją chwalebną działalność.\n"
+"\n"
+"Władcy.\n"
+"\n"
+"Wybuchasz głośnym śmiechem. Każda inna odpowiedź przysporzyłaby ci kłopotów."
+
+msgctxt "scenario.2.event.18.message"
+msgid "fnv:294df3450d973657"
+msgstr "Wierni swemu słowu władcy przysyłają pomoc. Trochę żołnierzy gromadzi się już w Scarlum, wracając do domu z pogranicza. To twardzi, zaprawieni w boju weterani, gotowi do walki."
+
+msgctxt "scenario.2.event.19.message"
+msgid "fnv:11562f5477af05e6"
+msgstr "Plotka głosi, że uczeni dysponują znajomością potężnych zaklęć, lecz są mocno strzeżeni. Wydaje się, że nie chcą, by ich spokój zakłócali ludzie słabego ducha. Tylko bohaterowi, który zdoła zniszczyć diamentowe golemy stojące na drodze, dane będzie poznać potężne zaklęcia."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a7b6232de65aefef"
+msgstr "Spalenie Tatalii"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:b59c0ecdeaeba267"
+msgstr "Pokonaj lorda Haarta i wszystkich jego zwolenników, aby uwolnić Tatalię z kościstych palców śmiercionośnego zła. Jeśli Adrienne zginie, przegrasz swą walkę. W chatach jasnowidzów znajdziesz woluminy magii ognia i ziemi, które dopomogą ci w zniszczeniu lorda Haarta."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.68.name"
+msgid "fnv:4b7cdfe436d58f2d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.75.name"
+msgid "fnv:417eee697cb04fe7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.76.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.start.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.67.name"
+msgid "fnv:9cad93ceab943410"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.69.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.70.name"
+msgid "fnv:9a2801f2b735fb49"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.78.name"
+msgid "fnv:81673c2ba04349ab"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.start.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.66.name"
+msgid "fnv:80fcaebd1f3dcb3c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.71.name"
+msgid "fnv:c9f761fd1a31423e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.72.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.79.name"
+msgid "fnv:f7ea29fedb63c409"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.start.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.64.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.65.name"
+msgid "fnv:0ac75d16184114fb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.73.name"
+msgid "fnv:0e7599492f935f1e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.74.name"
+msgid "fnv:bbd2fafc76830a13"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:0e8182455bb3f9b1"
+msgstr "Żywiołaki wody wykorzystują panujący zamęt i napadają na twoje ziemie!"
+
+msgctxt "scenario.3.town.70.39.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Gracz sterowany przez komputer otrzyma żołnierzy."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.53.91.0.name"
+msgid "fnv:ed710dcf285b590c"
+msgstr ""
+
+msgctxt "scenario.3.town.89.5.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Gracz sterowany przez komputer otrzyma żołnierzy."
+
+msgctxt "scenario.3.town.19.128.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Gracz sterowany przez komputer otrzyma żołnierzy."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.141.22.0.name"
+msgid "fnv:be118c48a7440d34"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.73.125.0.name"
+msgid "fnv:48521c2183ad495c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.100.136.0.name"
+msgid "fnv:004bb2502223c0eb"
+msgstr ""
+
+msgctxt "scenario.3.town.100.136.0.event.1.message"
+msgid "fnv:8b1d38db032232b2"
+msgstr "W Rakops dostępni są żołnierze."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.137.120.0.name"
+msgid "fnv:56acb97314dc7486"
+msgstr ""
+
+msgctxt "scenario.3.town.137.120.0.event.1.message"
+msgid "fnv:f47b1d8761fd2579"
+msgstr "W Sehithwie można werbować żołnierzy."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.129.94.0.name"
+msgid "fnv:ea4b55a177d51872"
+msgstr ""
+
+msgctxt "scenario.3.town.129.94.0.event.1.message"
+msgid "fnv:b84d483bd937bacb"
+msgstr "W Aseranton dostępni są żołnierze."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.117.72.0.name"
+msgid "fnv:ddb410b4e34bc99f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.107.6.0.name"
+msgid "fnv:db1c21e3730d05ec"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.18.5.0.name"
+msgid "fnv:eec748768ee6a9db"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.6.31.0.name"
+msgid "fnv:2aa508a755456d1c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.121.47.0.name"
+msgid "fnv:0a9f6ae46a3f27ad"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.17.83.0.name"
+msgid "fnv:b1952fc8f6c05c24"
+msgstr ""
+
+msgctxt "scenario.3.object.4.32.0.monster.message"
+msgid "fnv:3fa9429aa8e5cdd3"
+msgstr "W forcie stłoczeni są wieśniacy, którzy nie pragną niczego więcej, jak tylko wrócić do domów i zacząć na nowo budować swoje życie. Na ich drodze do wolności stoi grupa liczy. Upiory nie są w nastroju do negocjacji czy odwrotu, ale to ci akurat odpowiada."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.132.142.0.sign.text"
+msgid "fnv:8e2151c5a37e8b56"
+msgstr ""
+
+msgctxt "scenario.3.object.127.119.0.guard.proposal"
+msgid "fnv:b3cf49025321ff69"
+msgstr "Zmuszono nas, byśmy zamieszkali tu zamiast w naszym domu przy fontannie. Opuścimy to miejsce dopiero wtedy, gdy kościane smoki zostaną zniszczone. Na razie nikt tędy nie przejdzie."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.42.103.0.name"
+msgid "fnv:22c6a3a2f9361a83"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.29.67.0.name"
+msgid "fnv:5a002213cbac10c7"
+msgstr ""
+
+msgctxt "scenario.3.object.124.70.0.event.message"
+msgid "fnv:c2a564306f5b7207"
+msgstr "Przed tobą leżą cenne surowce, jakby tylko czekały, aż ktoś je zbierze. Garnizon nieumarłych został pokonany, nie spodziewasz więc się zasadzki! Niestety, żywiołaki wody atakują twój oddział ze wszystkich stron, chroniąc swoje łupy!"
+
+msgctxt "scenario.3.town.142.57.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Gracz prowadzony prze komputer otrzyma żołnierzy."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.43.39.0.name"
+msgid "fnv:33ef2aa3410a89df"
+msgstr ""
+
+msgctxt "scenario.3.object.68.113.0.seer.proposal"
+msgid "fnv:dc31d73a3a132dfe"
+msgstr "Poszukuję lepszych sposobów eliminowania nieumarłych, którzy nękają nasze ziemie. Przyprowadź mi 200 kościejów, a nauczę cię wszystkiego, co wiem o nieumarłych."
+
+msgctxt "scenario.3.object.68.113.0.seer.completion"
+msgid "fnv:632f5c77e395f1e0"
+msgstr "Wreszcie - 200 kościejów, którzy przyczynią się do postępów w zmaganiach wojennych. Daj mi ich, a otrzymasz 20000 punktów doświadczenia."
+
+msgctxt "scenario.3.object.75.89.0.seer.proposal"
+msgid "fnv:420e31a4d1abff2b"
+msgstr "Słyszałem o twoich potrzebach, ale mam także własne. Potrzebuję dobrej ochrony, jeśli mam opuścić mój dom pozbywszy się mego jedynego zabezpieczenia - księgi Magii Ziemi. Przynieś mi Zbroję Cudów, a dam ci księgę."
+
+msgctxt "scenario.3.object.85.76.0.seer.proposal"
+msgid "fnv:f883ca9eef750338"
+msgstr "Aby ukończyć moją księgę Magii Ognia, potrzebuję Miecza Ognia Piekielnego. Przynieś mi go, a przekażę księgę na rzecz twojej sprawy."
+
+msgctxt "scenario.3.object.116.86.0.seer.proposal"
+msgid "fnv:2dfb69b78ab42628"
+msgstr "Zjawy zajęły nasz dom! Jeśli je pokonasz, nasi mężczyźni przyłączą się do twojej armii. Są na południowy wschód stąd, za garnizonem."
+
+msgctxt "scenario.3.object.116.86.0.seer.completion"
+msgid "fnv:6424657c5e755fd4"
+msgstr "Wspaniale! Nasze żony i dzieci mogą wrócić do domów. Pomożemy ci w walce."
+
+msgctxt "scenario.3.object.96.59.0.seer.proposal"
+msgid "fnv:7c16babbcd846c75"
+msgstr "Jeśli dowiedziesz swej wartości, dam pieniądze na prowadzenie wojny. Osiągnij 32 poziom doświadczenia, a dostaniesz ode mnie 10000 sztuk złota. Wcześniej nie zawracaj mi głowy!"
+
+msgctxt "scenario.3.object.96.59.0.seer.completion"
+msgid "fnv:8305babdbe9a0597"
+msgstr "A myślałem, że już cię nie zobaczę. Rzeczywiście jesteś na 32 poziomie. Wchodź, wchodź. Oto obiecane pieniądze."
+
+msgctxt "scenario.3.object.111.41.0.seer.proposal"
+msgid "fnv:05a3e77b0bd7a8e1"
+msgstr "Pomogę ci zdobyć Miecz Ognia Piekielnego. W tym celu musisz przynieść mi w sumie 20 jednostek drewna i rudy, 20 rtęci, siarki, klejnotów i kryształów oraz 5000 sztuk złota. Tylko wówczas wykonam dla ciebie tę broń."
+
+msgctxt "scenario.3.object.111.41.0.seer.completion"
+msgid "fnv:5c0c3bf4ee7b4a46"
+msgstr "Nareszcie! Daj mi zatem 10 jednostek drewna, 5 rtęci, 10 rudy, 5 siarki, 5 kryształów, 5 klejnotów i 3000 sztuk złota, a zrobię dla ciebie ten miecz."
+
+msgctxt "scenario.3.object.84.24.0.seer.proposal"
+msgid "fnv:a0c2de449d86a7d0"
+msgstr "Qenay to zły i ohydny potwór. Jest nieszczęściem tej krainy, zabija wszystko, co ujrzy. Kiedyś był moim ukochanym mężem, lecz został zabity i przekształcony w tego potwora.. Jeśli wyślesz jego duszę na spoczynek, nauczę cię zaklęcia latania."
+
+msgctxt "scenario.3.object.84.24.0.seer.completion"
+msgid "fnv:e4997df82a4c886c"
+msgstr "Qenay spoczął w końcu w grobie. Dziękuję, że zrobiłaś to dla mnie. Cieszę się, że jego dusza odpokutuje wreszcie za okropne czyny. Przestudiuj ten zwój, a dowiesz się, jak latać."
+
+msgctxt "scenario.3.object.114.59.0.seer.proposal"
+msgid "fnv:f4bf40246ad02a47"
+msgstr "Photima zdradziła swój lud i przeszła na stronę zła i ciemności. Chcę, by ją zabito. Zapłacę 20 uncji rtęci temu, kto umieści jej duszę na należnym miejscu - w piekle."
+
+msgctxt "scenario.3.object.114.59.0.seer.completion"
+msgid "fnv:02ad0db2ef63f688"
+msgstr "A już mi się zdawało, że ten dzień nie nadejdzie nigdy! Nie ma Photimy. Zasłużyłaś na 20 uncji rtęci."
+
+msgctxt "scenario.3.object.143.137.0.monster.message"
+msgid "fnv:40ca072554f83b4d"
+msgstr "Słyszeliśmy o twym pochodzie, więc strzegliśmy tej okolicy przed lordem Haartem i jego zwolennikami. Oni poszli już dalej, lecz my trzymamy tutaj straż - na wszelki wypadek. Mijało nas trochę nieumarłych, niewielu. Pomożemy ci oczyścić kraj."
+
+msgctxt "scenario.3.object.137.135.0.monster.message"
+msgid "fnv:6f5950b9367cf7e9"
+msgstr "Nasi bracia powiadomili nas o twym nadejściu. Dobrze, że cię spotykamy. Nas również wiele kosztowała ta wojna - w walce z martwym rycerzem straciliśmy wszystkich przywódców. Pozwól, że dołączymy do ciebie, aby razem zwalczać tę plagę."
+
+msgctxt "scenario.3.object.143.130.0.monster.message"
+msgid "fnv:d78344ae94f2230f"
+msgstr "W chacie jest więcej chętnych do przyłączenia się - idź tam i wezwij ich."
+
+msgctxt "scenario.3.object.133.128.0.monster.message"
+msgid "fnv:2407a1b99612df9e"
+msgstr "Wieści już do nas dotarły, jesteśmy gotowi dołączyć do twoich sił. W środku jest nas więcej, musisz tylko po nich pójść."
+
+msgctxt "scenario.3.object.124.127.0.monster.message"
+msgid "fnv:25e27e4845fedd46"
+msgstr "Znakomicie! Mieliśmy nadzieję, że się zjawisz i zwerbujesz nas do swej armii. Już nie możemy się doczekać, kiedy pozbędziemy się nieumarłych nękających nasze ziemie."
+
+msgctxt "scenario.3.object.119.125.0.monster.message"
+msgid "fnv:ac1cc0101241fe41"
+msgstr "Słyszeliśmy o tobie i chcemy dołączyć do twego wojska. Naszym jedynym życzeniem jest unicestwienie całego zła w naszej ojczyźnie i przywrócenie jej dawnej chwały i piękna."
+
+msgctxt "scenario.3.object.111.122.0.monster.message"
+msgid "fnv:bf3b49192c993ed7"
+msgstr "Jest coś, o czym powinnaś wiedzieć. Na północy część naszego ludu opera się nieumarłym, ale nie utrzymają się długo. Działaj szybko, inaczej na pewno padną. Chcemy do ciebie dołączyć i pomóc pokonać naszych wrogów."
+
+msgctxt "scenario.3.object.133.105.0.monster.message"
+msgid "fnv:fbe88726af4cb4d4"
+msgstr "Na szczęście nieumarli uznali, że nie jesteśmy groźni i zostawili nas w spokoju. Chcielibyśmy dołączyć do twej armii i wziąć udział w zaszczytnej misji oczyszczenia Tatalii z tych okropieństw.  "
+
+msgctxt "scenario.3.object.141.97.0.monster.message"
+msgid "fnv:ce01700b2bd5b6eb"
+msgstr "Witaj!  Słyszeliśmy, że twój pochód wiedzie tędy i chcieliśmy do niego dołączyć. Nie zapomnij, że na północ stąd znajduje się więcej chętnych do wzięcia udziału w wojnie."
+
+msgctxt "scenario.3.object.142.92.0.monster.message"
+msgid "fnv:75862829a60bbe51"
+msgstr "Nasi bracia na południu musieli powiedzieć ci, że my również chcemy przyłączyć się do twojej armii. Zwiadowcy mówili nam o pewnej liczbie diablików, które pojawiły się niedaleko, na północy. Widać umknęły ze swych rodzinnych stron, gdy pokonała ich Erathia. Powinniśmy ich usunąć, zanim zjawi się ich więcej!"
+
+msgctxt "scenario.3.object.118.92.0.event.message"
+msgid "fnv:b6306fe52a0001e6"
+msgstr "Jakiś staruszek siedzi na ziemi i rzeźbi z drewna małą zabawkę. Spogląda w górę, na ciebie, i mówi: \"To dobrze, że nieumarli wykonują wszystkie rozkazy co do joty. Lisz mówi do nich 'Nie pozwólcie nikomu przejść', a one nie przepuszczają nawet innych nieumarłych! Bezmyślne stwory, całkiem bezmyślne.\""
+
+msgctxt "scenario.3.object.119.98.0.monster.message"
+msgid "fnv:f2a34f5e6c7ed58a"
+msgstr "Dobrze widzieć, że bohaterowie w końcu wkraczają głębiej na terytorium wroga. Zbierz naszych braci, którzy oczekują niedaleko stąd, na północnym zachodzie, a potem chodźmy uwolnić te biedne ważki. Są na tyle potężne, że nieumarli na pewno zwrócili na nie uwagę."
+
+msgctxt "scenario.3.object.111.95.0.monster.message"
+msgid "fnv:a1ee7edc7861c5bb"
+msgstr "Czy zezwolisz nam dołączyć do swej armii? My także pragniemy uwolnić Tatalię od tej plagi."
+
+msgctxt "scenario.3.object.135.111.0.monster.message"
+msgid "fnv:9df691a9cb3ef98a"
+msgstr "Proszę! Próbujemy uwolnić ważki, ale sami nie jesteśmy w stanie tego dokonać. Pozwól, abyśmy połączyli nasze siły i wspólnie uwolnili Tatalian!"
+
+msgctxt "scenario.3.object.137.141.0.event.message"
+msgid "fnv:fa766fa98809a98e"
+msgstr "Drogę lorda Haarta i jego nieumarłych popleczników wciąż znaczą ślady zniszczenia, choć ziemia powoli wraca do życia. Tu i ówdzie góry są pokryte niewielkimi plamkami zieleni. Dzięki zadziwiającym zdolnościom regeneracyjnym, mokradła Tatalii wkrótce całkowicie podniosą się ze zgliszcz. Wiesz jednak, że jeśli lord Haart i jego kompani nie zostaną wnet unicestwieni, przekształcą piękne trzęsawiska w całkowicie nagą krainę nieumarłych. Nawet roślinność na podmokłych teremach nie rozrośnie się na powrót, jeśli będzie systematycznie niszczona."
+
+msgctxt "scenario.3.object.113.137.0.event.message"
+msgid "fnv:8241cf55a86b7fb6"
+msgstr "Nie mogąc całkowicie przełamać zaciekłej obrony Tatalian, lord Haart wyparł ich do tego małego zakątka. Gdy zwolennicy lorda Haarta urządzą się już w swych nowych domach, wrócą tu, aby dokończyć rozpoczęte dzieło. Wkrótce Tatalianie wyczerpią zapasy i obrona padnie."
+
+msgctxt "scenario.3.object.45.110.0.event.message"
+msgid "fnv:6760ca409cc18e47"
+msgstr "Tatalianie walczą o utrzymanie lorda Haarta i jego popleczników z dala od swych ziem, lecz powoli przegrywają tę wojnę na wyniszczenie. Gdy polegli towarzysze wstają z martwych i zasilają szeregi wroga, nadzieja wypływa z Tatalian niczym woda z pękniętego dzbana."
+
+msgctxt "scenario.3.object.120.81.0.monster.message"
+msgid "fnv:5e75422a37cb1ef3"
+msgstr "Chcesz zatem ukraść naszą rtęć? Nikt nie wytrzyma naszych zaklęć. Przygotuj się, zaraz do nas dołączysz żywy dziwolągu."
+
+msgctxt "scenario.3.object.98.73.0.monster.message"
+msgid "fnv:c66092103b5ba1ed"
+msgstr "Może ci się wydawać, że jesteśmy jedynie marnymi strażnikami tej doliny, lecz pozory czasem bardzo mylą. A jeśli nawet uda ci się nas pokonać, są jeszcze więksi strażnicy, którzy oskubią twoje ciało aż do kości!"
+
+msgctxt "scenario.3.object.3.62.0.monster.message"
+msgid "fnv:72e1bbede0e5f2c7"
+msgstr "Tutaj duchy smoków nawiedzają wejścia do swych pradawnych legowisk. Choć same smoki zostały już pokonane wiele stuleci temu, chciwość trzyma tu ich duchy na uwięzi. Pora wysłać je w otchłań niebytu i sprawdzić, jakich skarbów strzegły przez całe stulecia."
+
+msgctxt "scenario.3.object.55.96.0.monster.message"
+msgid "fnv:31c6769c37a8be69"
+msgstr "Zaginiony i zapomniany alchemik pozostawił tu swoje twory, aby strzegły wejścia do jego laboratorium. Działając całkowicie samoczynnie nikomu nie pozwolą przejść bez zaciekłej walki. Aby zebrać skarby złożone w laboratorium, musisz zniszczyć te bezduszne automaty."
+
+msgctxt "scenario.3.object.46.84.0.monster.message"
+msgid "fnv:23cbd7f871e90e60"
+msgstr "Napotykasz grupę większych bazyliszków, które postanowiły żyć na własną rękę. Atakując innych mieszkańców kraju, przejęły w swe władanie miejscową kopalnię i nagromadziły nieco bogactw. Pora pokazać im, że Tatalia zwycięży tylko wtedy, gdy wszyscy będą zjednoczeni."
+
+msgctxt "scenario.3.object.45.84.0.event.message"
+msgid "fnv:e43e714a4f5bcd59"
+msgstr "Wkroczywszy na terytorium większych bazyliszków, widzisz dziesiątki tych stworzeń zdążających ku tobie. Ich ruchy wyrażają całkowite poddanie. \"Nie chcieliśmy występować przeciwko Tatalii, ale zostaliśmy zmuszeni. Prosimy, pozwól nam dołączyć do twej armii i walczyć u twego boku.\""
+
+msgctxt "scenario.3.object.36.81.0.event.message"
+msgid "fnv:011d09c93afe335a"
+msgstr "Powietrze świszczy gwałtownie, rozrywając się na kilka małych trąb powietrznych. Obawiając się sztormu, chcesz odsunąć się od wybrzeża pod osłonę lasu, ale zostajesz zatrzymana. Zdaje się, że te trąby powietrzne to w rzeczywistości stojące na twej drodze żywiołaki powietrza żądne twojej krwi!"
+
+msgctxt "scenario.3.object.23.56.0.monster.message"
+msgid "fnv:3aa59f05f02d33db"
+msgstr "By przetrwać, potrzebujemy brylantów z tego stawu. Jeśli pozwolimy ci je zabrać, zginiemy. Zatem, myśląc logicznie, nie pozwolimy ci na to. Nie rozumiemy, dlaczego nie zostawisz nas i naszego stawu w spokoju. Ale skoro nalegasz, wyświadczymy ci tę uprzejmość i zmiażdżymy cię."
+
+msgctxt "scenario.3.object.139.47.0.monster.message"
+msgid "fnv:75b045bc5e56aafb"
+msgstr "Przez wiele lat musieliśmy spełniać rozkazy innych. Koniec z tym! Teraz znaleźliśmy sobie dom i będziemy walczyć, jeśli ktoś zechce nam go odebrać. Żaden władca zwierząt, żadna wiedźma nie będą nami więcej pomiatać. Prędzej umrzemy, niż zostaniemy twoimi żołnierzykami!"
+
+msgctxt "scenario.3.object.131.1.0.resource.message"
+msgid "fnv:cfcbfc040d5b5ec0"
+msgstr "Na drodze leży wielki stos drewna, a przy nim ciała drwali. Zginęli starając się wypełnić swoją część obowiązku wobec Tatalii. Gdy zbliżasz się do zebrania drewna, odkrywasz też i morderców..."
+
+msgctxt "scenario.3.object.111.38.0.event.message"
+msgid "fnv:cb80caa6c4b3036b"
+msgstr "Zaraza szeroko się tu rozpleniła. Z dala słychać słabe krzyki ginących jeden po drugim Tatalian. Ciche nawoływania przetrzebionej dzikiej zwierzyny są zagłuszane przez dziwne, nienaturalne odgłosy wydawane przez nieumarłych podkradających się powoli do swych ofiar. "
+
+msgctxt "scenario.3.object.114.38.0.event.message"
+msgid "fnv:b59958d29993580a"
+msgstr "Gdy twoi żołnierze pokonują zakręt, w niewielkim oddaleniu dostrzegasz garnizon. Odór śmierci i rozkładu wypełnia powietrze, wywołując mdłości u wielu ludzi. Wszyscy zdają sobie sprawę, że w tej okolicy dogasają już ostatnie iskierki życia. Wkrótce pozostanie tu jedynie gnijące mięso."
+
+msgctxt "scenario.3.object.115.39.0.event.message"
+msgid "fnv:4d25a718b2d72a1d"
+msgstr "Spomiędzy drzew wypełzają gnijące trupy. Żołnierze stają sparaliżowani strachem, gdy chodzące zwłoki kuśtykają w ich kierunku. Zdając sobie sprawę z pułapki, nakazujesz swym żołnierzom pośpieszny odwrót, lecz drogę wnet zastępuje wam więcej nieumarłych. Otoczeni, nie macie innego wyjścia, jak podjąć walkę z tymi obrzydliwymi stworami."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.58.78.0.hero.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.69.40.0.hero.name"
+msgid "fnv:4b7cdfe436d58f2d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.73.41.0.hero.name"
+msgid "fnv:417eee697cb04fe7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.49.137.0.hero.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.17.129.0.hero.name"
+msgid "fnv:0e7599492f935f1e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.53.138.0.hero.name"
+msgid "fnv:0ac75d16184114fb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.16.131.0.hero.name"
+msgid "fnv:bbd2fafc76830a13"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.51.17.0.hero.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.55.19.0.hero.name"
+msgid "fnv:c9f761fd1a31423e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.86.7.0.hero.name"
+msgid "fnv:80fcaebd1f3dcb3c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.87.10.0.hero.name"
+msgid "fnv:f7ea29fedb63c409"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.143.59.0.hero.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+msgctxt "scenario.3.object.55.121.0.event.message"
+msgid "fnv:f60959cf7264067b"
+msgstr "Mury pokryte są skorupą zaschłej krwi twojego ludu. Wszędzie wokół walają się szczątki gnijących ciał. Smród sprawia, że na światło dzienne wracają obiady z ostatniego tygodnia. Gdy twoi ludzie wreszcie otrząsają się z wrażenia, nakazujesz szybki pochód naprzód."
+
+msgctxt "scenario.3.object.34.120.0.event.message"
+msgid "fnv:00b870c05b4d84c2"
+msgstr "Gnijące mięso i cuchnące zwłoki to już codzienność w tej walce. Wiesz, że jeśli zawiedziesz, lord Haart będzie mógł zgromadzić armię, jakiej nikt nigdy nie zdoła pokonać, to dodaje sił i tobie i twoim ludziom."
+
+msgctxt "scenario.3.object.93.138.0.monster.message"
+msgid "fnv:fc1f3acd101d0652"
+msgstr "Wspaniale! Dostarczono nasz obiadek - jesteśmy nieskończenie wdzięczni za tak szybką obsługę. Wyrazy uznania dla szefa kuchni."
+
+msgctxt "scenario.3.object.140.109.0.event.message"
+msgid "fnv:20d41a198b9f84bf"
+msgstr "Na polanie przed sobą widzisz wejście do jaskini, prowadzącej do podziemnych krain. Tam kolejne zastępy nieumarłych nękają mieszkańców podziemi. Wielokrotnie zdarzyło ci się słyszeć plotki o zaginionych miastach kwitnących do dziś pod powierzchnią ziemi. Pora, by ktoś sprawdził wiarygodność tych mitów."
+
+msgctxt "scenario.3.object.130.95.0.event.message"
+msgid "fnv:5c5d5848c5ad10b1"
+msgstr "To, co niegdyś było gwarnym miastem, dziś stanowi jedynie dymiącą kupę gruzu. W gęstwinie widziano jeszcze jakichś żywych ludzi, lecz by skłonić ich do wyjścia, musisz zniszczyć potwory."
+
+msgctxt "scenario.3.object.134.80.0.event.message"
+msgid "fnv:53f677f2cb25c766"
+msgstr "Tropienie tego przeciwnika po śladach zniszczenia, jakie za sobą zostawił, jest zadaniem zbyt łatwym. Wolałabyś, aby było nieco trudniejsze. Takie spustoszenia mogą na długo udaremnić normalne życie w Tatalii. Widok poczerniałych ciał bagiennych zwierząt i poodcinanych ludzkich kończyn łamie ci serce."
+
+msgctxt "scenario.3.object.122.57.0.event.message"
+msgid "fnv:8e6b11a25c5d940a"
+msgstr "Tutaj ożywione potwory musiały schodzić do podziemia. Widać dobrze wydeptane ścieżki, prowadzące w dół i w górę. Nie pozostawiły kamienia na kamieniu, żaden zakątek krainy nie uniknął zniszczenia. Ciężko myśleć, jak bardzo drobiazgowi są ci rycerze śmierci i nekromanci."
+
+msgctxt "scenario.3.object.129.57.0.event.message"
+msgid "fnv:0b89c2575becc412"
+msgstr "Ta polanka jest nietknięta przez nieumarłych - jakoś uszła ich kościstym uściskom. Nie wiesz i nie obchodzi cię, dlaczego wrogowie przeoczyli to miejsce. Jesteś wdzięczna losowi, że nie pozostawili tutaj swych potwornych śladów. Ruszasz szybko naprzód."
+
+msgctxt "scenario.3.object.129.54.0.event.message"
+msgid "fnv:750949b379f964c3"
+msgstr "Wkroczywszy na polankę, zostajecie nagle otoczeni przez co najmniej setkę bestii służących teraz czarnemu panu. Z właściwą sobie zręcznością formujecie szyk i przygotowujecie do zniszczenia bluźnierczych potworów."
+
+msgctxt "scenario.3.object.131.22.0.event.message"
+msgid "fnv:4a878da6df934755"
+msgstr "Z gąszczu wyłonił się jakiś młodzieniec, śmiało występujący naprzeciw twej armii. Uśmiecha się, dowcipkuje i z łatwością pozyskuje zaufanie twoich ludzi. Zachowując ostrożność masz na niego oko. On pozostaje przyjacielski przez cały wieczorny posiłek, a potem żegna się z tobą. Poniewczasie odkrywasz, że zniknął wraz z pewnymi przedmiotami."
+
+msgctxt "scenario.3.object.9.22.0.event.message"
+msgid "fnv:bad1ab81421fc625"
+msgstr "Zbadanie tej wysepki okazało się próbą charakteru. W bujnej roślinności ukrywają się przerażające ożywione trupy. Doświadczeni żołnierze trzęsą portkami za każdym razem, gdy dochodzi do starcia, lecz jakoś znajdują odwagę do walki z zarazą. Rośnie twoja duma z tych ludzi, a to podnosi ich morale."
+
+msgctxt "scenario.3.object.122.11.0.event.message"
+msgid "fnv:9cbb1019adce6360"
+msgstr "Pośród unoszących się na wodzie szczątków dostrzegasz błysk metalu - jakiś przedmiot leży na dnie płytkich, mulistych wód trzęsawiska. Jeden z twoich ludzi wyskakuje z okrętu i wydobywa znalezisko. Zdaje się, że twoje szczęście wraca."
+
+msgctxt "scenario.3.object.107.8.0.event.message"
+msgid "fnv:09d7480ea629c2e2"
+msgstr "Kilku twoich żołnierzy, przeszukawszy okoliczne poszycie podczas przerwy w wędrówce, przynosi trochę znalezisk. Całkiem niezła zdobycz."
+
+msgctxt "scenario.3.object.22.51.0.event.message"
+msgid "fnv:ee3ba891a27a1510"
+msgstr "Ta niewielka część Tatalii wydaje się być nietknięta przez śmierć i zniszczenie. W pięknej fontannie radośnie pluska woda, ptaki świergocą i nawołują się. Przez chwilę cały świat wydaje się spokojny. Może, być może twoje szczęście powraca."
+
+msgctxt "scenario.3.object.127.130.0.monster.message"
+msgid "fnv:9886c04cefc47c4c"
+msgstr "Dotarliście tu w samą porę! Wydaje się, że czekamy już całą wieczność. Mam nadzieję, że uważasz nas za godnych dołączenia do twojej armii!"
+
+msgctxt "scenario.3.object.99.73.0.event.message"
+msgid "fnv:a8fd658e135101ce"
+msgstr "Z zawirowań powietrza i z pyłu leżącego na ziemi podnoszą się upiorne pozostałości dawno zabitych smoków. Wyją i zawodzą, a twoi ludzie drżą ze strachu i zatykają uszy, na próżno starając się zagłuszyć te okropne dźwięki. Otoczeni przez mściwy ryk nie macie innego wyboru, jak tylko stanąć do walki."
+
+msgctxt "scenario.3.town.52.15.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Gracz prowadzony przez komputer otrzyma żołnierzy."
+
+msgctxt "scenario.3.town.56.74.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Gracz prowadzony przez komputer otrzyma żołnierzy."
+
+msgctxt "scenario.3.town.53.136.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Gracz prowadzony przez komputer otrzyma żołnierzy."
+
+msgctxt "scenario.3.object.71.91.0.monster.message"
+msgid "fnv:1103fd0635daee4c"
+msgstr "Nikt nas nigdy nie pokona! Nie jesteśmy takie, jak te niezgrabne gnolle czy jaszczuroludzie, których powali lada podmuch wiatru. Jesteśmy wielkie, imponujące i potężne - i mamy mocne pancerze!"
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.140.60.0.hero.name"
+msgid "fnv:81673c2ba04349ab"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.28.50.1.name"
+msgid "fnv:54919246cdc52c9a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.62.134.1.name"
+msgid "fnv:39169ed0a503e7cd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.27.15.1.name"
+msgid "fnv:39d1ecf4f8104049"
+msgstr ""
+
+msgctxt "scenario.3.object.127.100.1.resource.message"
+msgid "fnv:2d7158361bbfea02"
+msgstr "Zdaje się, że nauka nie idzie w las."
+
+msgctxt "scenario.3.object.119.99.1.monster.message"
+msgid "fnv:9d12705f146b3813"
+msgstr "Jesteśmy strażniczkami podziemia. Nie przepuścimy nikogo."
+
+msgctxt "scenario.3.object.123.101.1.resource.message"
+msgid "fnv:c5de97187a03313f"
+msgstr "Nic dziwnego, że to miejsce było strzeżone!"
+
+msgctxt "scenario.3.object.120.104.1.resource.message"
+msgid "fnv:6060139e23a64d21"
+msgstr "To pokryje sporą część wojennych kosztów."
+
+msgctxt "scenario.3.object.123.104.1.resource.message"
+msgid "fnv:f4a827f053ad91e7"
+msgstr "Już nigdy nie zabraknie ci rudy."
+
+msgctxt "scenario.3.object.119.104.1.resource.message"
+msgid "fnv:92361fed60f0b1db"
+msgstr "Ha, w końcu będzie można wybudować gnollom ten nadrzewny domek, o który od tak dawna się dobijają."
+
+msgctxt "scenario.3.object.122.104.1.resource.message"
+msgid "fnv:85e3586b7d53684d"
+msgstr "I co zrobimy z tą całą siarką?"
+
+msgctxt "scenario.3.object.120.102.1.resource.message"
+msgid "fnv:92b58b1682ee934a"
+msgstr "Musiał być jakiś powód, dla którego pilnowano tego miejsca. Jest tu całkiem sporo rtęci."
+
+msgctxt "scenario.3.object.101.3.1.artifact.message"
+msgid "fnv:056e820465d82d5e"
+msgstr "Czy myślisz, że ktoś tak beznadziejny może to nam zabrać? Wynoś się! Jeśli nie odejdziesz precz, zmiażdżymy twoje kości i wypijemy twoją krew! Zastanawiasz się: \"Chcę odejść czy zostać?\" (Tak-walka, Nie-ucieczka!)"
+
+msgctxt "scenario.3.object.80.51.1.monster.message"
+msgid "fnv:01c79d05f4ac559c"
+msgstr "Zabrali nasze domy, ale nie ukradną naszego złota!"
+
+msgctxt "scenario.3.object.56.59.1.monster.message"
+msgid "fnv:22a15403b419a82a"
+msgstr "Klucznik nie chce, by tacy jak ty, zakłócali mu spokój. Zobaczy się tylko z tymi, którzy okażą się godni. Udowodnij to, pokonując nas w walce!"
+
+msgctxt "scenario.3.object.59.68.1.monster.message"
+msgid "fnv:4cac173f97821379"
+msgstr "Jesteśmy ostatnimi z naszego rodu. Nasz ognisty dech oczyści tę krainę z niewiernych. Przygotujcie się na spotkanie swego stwórcy, śmiertelni głupcy."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.8.90.1.name"
+msgid "fnv:73b29c94d5e87c28"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.123.9.1.hero.name"
+msgid "fnv:9a2801f2b735fb49"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.125.11.1.hero.name"
+msgid "fnv:9cad93ceab943410"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:67d785293d43549a"
+msgstr "Już od wielu dni podróżujesz w chmurach gęstego dymu. W końcu niekontrolowane pożary przygasają, dym rzednie i możesz ocenić rozmiary zniszczeń. Tak oto lord Haart wypalił swoją drogę przez Tatalię, tworząc armię nieumarłych z nieszczęśników, którzy zginęli w płomieniach."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:aeeb80db40551472"
+msgstr "Zwolennicy Lorda Haarta rozdzielili się i poszli trzema drogami. Oni również wypalili swoje drogi przez spokojne niegdyś mokradła. Lecz mimo iż pożary miały miejsce zaledwie tydzień temu, moczary już zaczynają podnosić się z  popiołów."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:0aa547e07ea3c658"
+msgstr "Przybywa posłaniec z wiadomością o kilku miastach, które zdołały się oprzeć napastnikom. Jednak nie utrzymają się już zbyt długo. Nieumarli lorda Haarta zdziesiątkowali ich garnizony. Błagają cię, abyś im pomogła, zanim sami powiększą szeregi nieumarłych. Miasta te znajdują się przy południowej części wybrzeża."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9d88221aaa34edc8"
+msgstr "Jakieś małe stworzonko znika z pola widzenia, przedzierając się przez poszycie. Twoi ludzie wycinają drogę, przygotowując równocześnie broń i zaklęcia, aby w końcu osaczyć pod jakąś skałką małe dziecko gnolli. Odprężona podchodzisz do niego. Mały jest potargany i wynędzniały, jego twarz i ubranie pokrywają smugi brudu i popiołu. Widząc, że jesteś sojusznikiem, natychmiast zaczyna bełkotać: \"Na północ stąd jest miasto o nazwie Terisan. Już od kilku miesięcy opieramy się natarciu nieumarłych, ale ich napór wkrótce będzie dla nas zbyt silny. Błagamy cię, pomóż nam uwolnić się od tej zarazy. Proszę, nie chcę, by moja rodzina zginęła. Obiecujemy, że będziemy słuchać twoich rozkazów, jeśli nam pomożesz. Tylko mnie udało się przetrwać z całej grupy zbrojnych, która zrobiła wypad poza miasto. Proszę, błagam!\" Musisz coś zrobić jak najszybciej, w przeciwnym razie miasto padnie i wróg wykorzysta je w walce z tobą."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:142ce9678587062e"
+msgstr "Nadchodzi wiadomość z północy, od mieszkańców Thanel Falls. Jak dotąd opierają się napastnikom, ale nie wiadomo, na jak długo wystarczy im jeszcze zapasów i sił. Gdybyś przysłała im nieco zasobów, mogliby utrzymać się dłużej. Zdając sobie sprawę z faktu, że nie możesz utracić już więcej terytoriów, dzielisz się z nimi tym, co masz."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:a8e6240feeafb539"
+msgstr "Wysyłasz posłańców do miast, które wciąż są poza twoim zasięgiem. Wiadomość jest prosta: \"Proszę, wytrzymajcie jeszcze trochę. Idziemy przez bagna tak szybko, jak to możliwe. Przy odrobinie szczęścia wkrótce powinniśmy do was dotrzeć.\" Oby były jeszcze w stanie opierać się falom nieumarłych."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:cc73e8df35ef8ea5"
+msgstr "Wyczerpany posłaniec wpada bez tchu do obozu wołając twoje imię. Rozwijasz list, przebiegając szybko wzrokiem jego treść, i uśmiechasz się. Władcy wiedzą o wydarzeniach w północnej Tatalii. Teraz doceniają twoją wartość - przynajmniej chwilowo. Wkrótce nadejdzie pomoc."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:9e67269ad5c118e2"
+msgstr "Do obozu przybywa czwórka jeźdźców, zwinnie poruszających się po mokradłach.  Każdy konny prowadzi dwa luzaki obładowane wielkimi sakwami. Jeźdźcy szybko zsiadają i ściągają sakwy, które ciężko opadają na ziemię. Szybki rzut oka ujawnia upchane w nich zapasy. Jeden z jeźdźców odzywa się w te słowa: \"Witaj, Adrienne, przynosimy wieści od władców. Nie mogą w tej chwili posłać ci wojsk, ale dają ci surowce, by pomóc w rozbudowie tutejszych miast i umocnień. Żołnierze zjawią się wkrótce.\""
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:1b64c09bc3f572a1"
+msgstr "Do obozu powoli wtaczają się dwa kryte wozy ciągnięte przez czwórkę koni.  Zwierzęta pokryte są pianą i dziko przewracają oczami po przerażającej galopadzie przez wrogie terytorium. Zaglądając do wozów, odkrywasz tak potrzebne drewno i rudę."
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:62ef46fd1e6153e5"
+msgstr "Wreszcie! Do twoich głównych obozów zaczynają przybywać wojska. Możesz teraz zwerbować tych, których potrzebujesz, a reszcie pozwolić na odpoczynek. Ci ludzie będą znakomitym wsparciem dla twojej armii."

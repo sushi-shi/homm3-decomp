@@ -4,6 +4,7 @@
 
 #include "border.h"
 #include "button.h"
+#include "drawfix.h"
 #include "game.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -192,7 +193,13 @@ static int GameTypeWindowHandler(message& msg)
         g_gameTypeDlg->DrawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
+#if HOMM3_FIX_DRAWING
+        // The outer buttons are larger than what the original shows.
+        g_gameTypeDlg->ShowWidgets(TGameTypeWindow::SINGLE_ID,
+                                   TGameTypeWindow::NEW_LOAD_ID);
+#else
         gpWindowManager->UpdateScreen(526, 7, 250, 560);
+#endif
         gpWindowManager->UpdateScreen(114, 312, 300, 48);
         VideoDrawRects();
     }

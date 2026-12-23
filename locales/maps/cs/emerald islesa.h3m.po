@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: emerald islesa.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:3467bad6c5525f48"
+msgstr "Smaragdové ostrovy (S)"
+
+msgctxt "map.description"
+msgid "fnv:e17642bf85ef4981"
+msgstr "Smaragdové ostrovy leží při hlavní námořní cestě, na níž si několik baronů činí nárok. Byl jsi vybrán, abys jejich nároky umlčel navždy."
+
+msgctxt "object.6.19.0.event.message"
+msgid "fnv:bdf4611839dafbbf"
+msgstr "Potkal jsi podomního obchodníka, který je napaden loupežníky. Tví muži lumpy zahnali a obchodník se za tvoji pomoc odměnil."
+
+msgctxt "object.19.62.0.event.message"
+msgid "fnv:ec0f38f7d962d34c"
+msgstr "Mezi stromy jsi našel ukrytou starou truhlu s pokladem loupežníků."
+
+msgctxt "object.16.18.0.bottle.text"
+msgid "fnv:19719bcef062ac73"
+msgstr "Jeden po druhém hvězdami pronásledovaný měsíc, příliš rychle pro sten nebo vzdech..."
+
+msgctxt "object.28.20.0.event.message"
+msgid "fnv:e8f9f266c31ef3b3"
+msgstr "Na písečnou pláž vyvrhly vlny oceánu pohřbený pirátský poklad."
+
+msgctxt "object.23.35.0.bottle.text"
+msgid "fnv:d9176cf45419b228"
+msgstr "Každý odvrací svoji tvář s hroznou bolesti a proklíná mne svým pohledem..."
+
+msgctxt "object.34.60.0.bottle.text"
+msgid "fnv:d114a4ebb6094df3"
+msgstr ""
+"S temným žuchnutím,\n"
+"bezduché masy,\n"
+"upadly... \n"
+"jedna po druhé."
+
+msgctxt "object.27.50.0.bottle.text"
+msgid "fnv:56e31790beb31aea"
+msgstr ""
+" Čtyřikrát padesát živých mužů \n"
+" a neslyšel jsem ani vzdech, ani sten..."
+
+msgctxt "object.57.29.0.bottle.text"
+msgid "fnv:9c03f94fb036da13"
+msgstr ""
+"Den po dni.\n"
+"Den po dni jsme přilepení.\n"
+"Ani závan, ani pohyb.\n"
+"Neužitečný jako malovaná loď na namalovaném oceánu..."
+
+msgctxt "object.69.40.0.bottle.text"
+msgid "fnv:15e7c9fdafefe1f6"
+msgstr ""
+"Voda, všude voda a paluby praskají vyschnutím.\n"
+"Voda, všude voda a ani kapka k napití."
+
+msgctxt "object.46.35.0.event.message"
+msgid "fnv:961730d920379729"
+msgstr "Nehmotný hlas na tebe přivolal prokletí."
+
+msgctxt "object.43.13.0.event.message"
+msgid "fnv:2ca85aff86ce4b67"
+msgstr "Mezi skalami je ukrytý malý zlatý důl. Jakmile jsi z něho vzal pár hrud zlata, důl se zhroutil."
+
+msgctxt "event.1.message"
+msgid "fnv:19a9022a9b1844e2"
+msgstr "Vzhledem ke svému umístění jsou Smaragdové ostrovy místem, kde se křižují hlavní obchodní cesty z celého světa. Baron, kterému by se povedlo převzít kontrolu nad těmito námořními cestami, by získal bohatství, o jakém se mu nezdálo ani v nejdivočejších snech."
+
+msgctxt "event.2.message"
+msgid "fnv:9380a023339a6deb"
+msgstr "Dnes vane čerstvý vítr, který prospívá obchodu - dorazila loď s mnoha potřebnými surovinami."
+
+msgctxt "event.3.message"
+msgid "fnv:aaade2de7e4195cb"
+msgstr "Tvůj baron si tě vyvolil jako nejlepšího ze svých vojenských vůdců, abys mu pomohl získat kontrolu nad všemi ostatními obchodními cestami. Kde je nutné, použij diplomacii, ale pokud ta selže, máš volnou ruku k použití vojenské síly. Pokud uspěješ, čeká tě skvělá budoucnost."

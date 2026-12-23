@@ -1,0 +1,92 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: south of hell (allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:a370804f7a72b3eb"
+msgstr "Au Sud de l'Enfer (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:bc652addcf2e437f"
+msgstr "La brochure touristique indique : \"Rejoignez-nous! L'Enfer n'est pas si terrible. Nous avons des piscines chauffées, des bains de boue...\" Bien évidemment, vous avez refusé leur offre et ils ont décidé de s'emparer de vos terres par la force."
+
+msgctxt "rumour.1"
+msgid "fnv:25ba8fccd764c473"
+msgstr "On dit que le Dieu du Feu en personne soutient l'Enfer."
+
+msgctxt "town.12.102.0.event.1.message"
+msgid "fnv:d34e827fb7a4c586"
+msgstr "Les créatures indigènes se rallient à vos côtés en réalisant que l'Enfer signifie des impôts très élevés et qu'ils n'ont pas l'intention de payer si cher leur tranquillité."
+
+msgctxt "town.12.102.0.event.2.message"
+msgid "fnv:9fbabf5fa3e5e569"
+msgstr "Afin de pouvoir payer vos nouvelles armées, vous décidez d'augmenter légèrement les impôts."
+
+msgctxt "object.50.75.0.guard.proposal"
+msgid "fnv:21a85e3e42cdfe23"
+msgstr "Vous devez payer quatre mille PO pour acheter cette ville."
+
+msgctxt "object.50.75.0.guard.progress"
+msgid "fnv:1e429b9dd9cb4a91"
+msgstr "Comme vous n'avez pas 4000 PO sur vous, vous n'avez pas l'intention d'acheter ce château."
+
+msgctxt "object.50.75.0.guard.completion"
+msgid "fnv:a11791bfe7adad8d"
+msgstr "Les gardes veulent être payés correctement. Ils vous laissent le château pour 4000 PO. Acceptez-vous de payer?"
+
+msgctxt "object.5.44.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr ""
+"Bienvenue en ENFER!\n"
+"Profitez bien de votre séjour."
+
+msgctxt "object.21.45.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr ""
+"Bienvenue en ENFER!\n"
+"Profitez bien de votre séjour."
+
+msgctxt "object.63.50.0.sign.text"
+msgid "fnv:6a7e8e4226a557f3"
+msgstr ""
+"Bienvenue en ENFER!\n"
+"Si vous n'aimez pas la chaleur, fichez le camp."
+
+msgctxt "object.96.43.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr ""
+"Bienvenue en ENFER!\n"
+"Profitez bien de votre séjour."
+
+msgctxt "object.49.42.0.sign.text"
+msgid "fnv:8232fbc5b413f4bf"
+msgstr ""
+"Bienvenue en ENFER!\n"
+"Profitez bien de votre séjour."
+
+msgctxt "object.51.76.0.sign.text"
+msgid "fnv:4ab29f1e41288cb4"
+msgstr "Ville à vendre... premier arrivé, premier servi (Une faible taxe est réclamée au premier acheteur)."
+
+msgctxt "object.64.69.0.bottle.text"
+msgid "fnv:bf3d740f1d66f51a"
+msgstr "L'Enfer ce n'est rien comparé à une femme."
+
+msgctxt "town.101.101.0.event.1.message"
+msgid "fnv:d34e827fb7a4c586"
+msgstr "Les créatures indigènes se rallient à vos côtés en réalisant que l'Enfer signifie des impôts très élevés et qu'ils n'ont pas l'intention de payer si cher leur tranquillité."
+
+msgctxt "town.101.101.0.event.2.message"
+msgid "fnv:9fbabf5fa3e5e569"
+msgstr "Afin de pouvoir payer vos nouvelles armées, vous décidez d'augmenter légèrement les impôts."
+
+msgctxt "event.1.message"
+msgid "fnv:767c1eac686c2b6e"
+msgstr "Vos espions vous signalent que l'Enfer a payé des conseillers pour qu'ils vous 'persuadent' que votre seule chance est d'accepter leur offre."
+
+msgctxt "event.2.message"
+msgid "fnv:0eb41718e4e56f12"
+msgstr "De mal en pis... Non seulement l'Enfer essaie de s'emparer de vos terres, mais vos anciens ennemis des pays enneigés viennent de vous déclarer la guerre. Parviendrez-vous à repousser ces deux agresseurs?"

@@ -833,7 +833,7 @@ std::string t_crossover_options::get_right_click_text(t_campaign_header& campaig
     campaign.get_map_header(scenario, mapHeader);
     return format_string(
         (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT],
-        mapHeader.Name.c_str());
+        mapHeader.Name.shown(MAP_TEXT_NAME, campaign.get_map(scenario)));
 }
 
 // A negative selection uses the first player's slot.
@@ -915,6 +915,12 @@ std::string t_start_hero_options::get_right_click_text(t_campaign_header& campai
 
 int t_start_hero_options::get_start_position(int which) const
 {
+#if HOMM3_FIX_BUGS || !defined(_WIN32)
+    // Retail bug: a briefing opens without a choice, and the original
+    // reads the player in front of the list for its flags.
+    if (which < 0)
+        which = 0;
+#endif
     return m_choices[which].m_player;
 }
 
@@ -1727,7 +1733,7 @@ bool t_campaign_header::open()
         }
         m_regionMap = read_uchar(&streamFile);
         m_campaignName = read_string32(&streamFile);
-        if (m_campaignName.length() == 0)
+        if (m_campaignName.empty())
             m_campaignName = (*GameText)[GENERAL_TEXT_UNNAMED];
         m_campaignDesc = read_string32(&streamFile);
         m_variableDifficulty = read_char(&streamFile) != 0;
@@ -1787,7 +1793,7 @@ void t_campaign_header::compute_scenario_flags(bool* available)
     }
 }
 
-void t_scenario::show_movie(bool epilogue)
+void t_scenario::show_movie(bool epilogue, const TMapOfText& map)
 {
     t_campaign_movie* text;
     if (epilogue)
@@ -1796,12 +1802,13 @@ void t_scenario::show_movie(bool epilogue)
         text = m_prologue;
     if (text == NULL)
         return;
-    text->play();
+    text->play(text->m_subtitles.shown(
+        epilogue ? MAP_TEXT_EPILOGUE : MAP_TEXT_PROLOGUE, map));
 }
 
 // Wait for the movie, narration and subtitles to finish. Either mouse
 // button or any key except F4 skips the rest.
-void t_campaign_movie::play()
+void t_campaign_movie::play(const char* subtitles)
 {
     if (m_video < 0)
         return;
@@ -1839,7 +1846,7 @@ void t_campaign_movie::play()
     const int STRIP_HEIGHT = 82;
     const int STRIP_X = 96;
     const int STRIP_Y = 510;
-    int textHeight = bigFont->LineLength(m_subtitles.c_str(), STRIP_WIDTH)
+    int textHeight = bigFont->LineLength(subtitles, STRIP_WIDTH)
                       * bigFont->fs.height;
     Bitmap16Bit* strip = NULL;
     int scrollY = 0;
@@ -1866,7 +1873,7 @@ void t_campaign_movie::play()
     gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH,
                                             SCREEN_HEIGHT, 0);
 
-    if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {
+    if (*subtitles && (gConfig.VideoSubtitles || !speechName)) {
         if (textHeight < STRIP_HEIGHT)
             textHeight = STRIP_HEIGHT;
         strip = new Bitmap16Bit(STRIP_WIDTH,
@@ -1874,7 +1881,7 @@ void t_campaign_movie::play()
         if (!strip)
             MemError();
         strip->FillRect(0, 0, strip->GetWidth(), strip->GetHeight(), 0);
-        bigFont->DrawBoundedString(m_subtitles.c_str(), strip, 0, 0,
+        bigFont->DrawBoundedString(subtitles, strip, 0, 0,
                                      strip->GetWidth(), strip->GetHeight(),
                                      font::TColor(g_campaignSubtitleColor), font::CENTER_JUSTIFIED);
     }
@@ -2027,7 +2034,7 @@ void t_campaign_header::show_movie(int which, bool epilogue)
 {
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
     t_scenario* scenario = m_scenarios[which];
-    scenario->show_movie(epilogue);
+    scenario->show_movie(epilogue, get_map(which));
 }
 
 void t_campaign_header::start_scenario(

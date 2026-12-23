@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: irrational hostility.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:6623485ced3f6b51"
+msgstr "征服者"
+
+msgctxt "map.description"
+msgid "fnv:e7ffe99da0570c2e"
+msgstr "这片大陆太平静了，你决定挑起一场战争，活跃一下气氛。"
+
+msgctxt "object.15.11.0.sign.text"
+msgid "fnv:f7206ea127bf5a4c"
+msgstr "南面是独角兽的家园，请小心。"
+
+msgctxt "object.35.32.0.sign.text"
+msgid "fnv:f37a07f292380a14"
+msgstr "北面是独角兽的家园，请小心。"

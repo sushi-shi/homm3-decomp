@@ -910,7 +910,7 @@ int swapManager::Open(int newPriority)
                 akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
 
         language::FormatText(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
-                m_heroes[hero]->name, m_heroes[hero]->Level,
+                m_heroes[hero]->get_name(), m_heroes[hero]->Level,
                 m_heroes[hero]->get_class_name());
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = kSwapLeftHeroName + hero;
@@ -1737,7 +1737,7 @@ int swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone)
                     {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
-                                m_heroes[0]->name, m_heroes[0]->mana,
+                                m_heroes[0]->get_name(), m_heroes[0]->mana,
                                 m_heroes[0]->GetMaxMana());
                         NormalDialog(
                             gText,
@@ -1797,7 +1797,7 @@ int swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone)
                     {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
-                                m_heroes[1]->name, m_heroes[1]->mana,
+                                m_heroes[1]->get_name(), m_heroes[1]->mana,
                                 m_heroes[1]->GetMaxMana());
                         NormalDialog(
                             gText,
@@ -1926,7 +1926,7 @@ void swapManager::SetRolloverText(int codeY)
 
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                m_heroes[codeY - kSwapRolloverHeroLeft]->name,
+                m_heroes[codeY - kSwapRolloverHeroLeft]->get_name(),
                 m_heroes[codeY - kSwapRolloverHeroLeft]->get_class_name());
         break;
 

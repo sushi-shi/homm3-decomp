@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven tunnels.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:a5bb06d49609c5a7"
+msgstr "Trpasličí tunely"
+
+msgctxt "map.description"
+msgid "fnv:d90e916b96499bd0"
+msgstr "Prastaré tunely, které byly vykopány trpaslíky před dávnými věky, zaplavili bojovníci nejrůznějších druhů. Strmá pohoří a neprůchodné pralesy ti blokují cestu k tvým nepřátelům. Staré tunely by ti však mohly prokázat dobrou službu při dobývání světa."

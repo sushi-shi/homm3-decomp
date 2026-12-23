@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rise of the phoenix allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:b105c44ab5cb06a6"
+msgstr "Wzlot feniksa (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:5d05884f82079349"
+msgstr "W tym rejonie świata pojawił się Pierwszy Feniks, zakłócając przedłużającą się wojnę między dwoma grupami możnowładców. Pokonanie tego stwora przyniosłoby zwycięzcy wielki zaszczyt; gdyby udało się to jednej ze stron konfliktu, druga niewątpliwie ugięłaby się przed triumfatorami."
+
+msgctxt "object.48.58.0.event.message"
+msgid "fnv:60d44fd1296e4fdf"
+msgstr "Z pobliskiego jeziora lawy wyskakują żywiołaki ognia i przystępują do ataku!"
+
+msgctxt "object.50.58.0.monster.message"
+msgid "fnv:4cec50958d8bb935"
+msgstr "Wygląda na to, że Pierwszy Feniks dorobił się potomstwa, które właśnie cię atakuje."
+
+msgctxt "event.1.message"
+msgid "fnv:dba7ca4091f12302"
+msgstr "Rozpoczyna się polowanie na Pierwszego Feniksa! Jeśli go pokonasz, to będziesz mógł sięgnąć po władzę nad całym regionem! Możesz również wybrać nudniejszą drogę i po prostu pobić wszystkich przeciwników. Wybór należy do ciebie."
+
+msgctxt "event.2.message"
+msgid "fnv:08d27429f3bf536a"
+msgstr "Wszyscy w okolicy świętują wydarzenie, które nazwano \"wielkimi łowami na feniksa\", i dorzucają złoto, by wspomóc cię w wysiłkach."
+
+msgctxt "event.3.message"
+msgid "fnv:b9cca41a825305ff"
+msgstr "Cała ta feniksomania powoduje kolosalny wzrost sprzedaży feniksogotchi, fenikso-monów i tym podobnego badziewia!"
+
+msgctxt "event.4.message"
+msgid "fnv:efbb941dad394e2e"
+msgstr "Zazdrosne o popularność jaką cieszą się ich kuzyni feniksy, żywiołaki ognia wdzierają się do twoich magazynów i niszczą część surowców."
+
+msgctxt "event.5.message"
+msgid "fnv:8ab628557ea53449"
+msgstr "Rozwścieczony z powodu kłopotów wywołanych przez żywiołaki ognia, zatrudniasz kilka żywiołaków wody, aby dały im nauczkę. Jeśli dobrze pójdzie, żywiołaki zajmą się sobą, a ty będziesz mógł sobie spokojnie tropić Pierwszego Feniksa."
+
+msgctxt "event.6.message"
+msgid "fnv:fa1f4a93a3725ff2"
+msgstr "Nad polem walki unosi się dym i para. Wygląda na to, że żywiołaki na serio wzięły się do walki! Miejmy nadzieję, że więcej już o nich nie usłyszysz."

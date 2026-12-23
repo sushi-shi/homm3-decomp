@@ -1,0 +1,61 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: knee deep in the dead.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:38ee3728d5ca2136"
+msgstr "Po kolena v mrtvých"
+
+msgctxt "map.description"
+msgid "fnv:e006376265e92975"
+msgstr "Probudil ses a zjistil jsi, že svět se změnil.  Všude jsou samé zombie.  Jsi po kolena v mrtvých."
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:47e0f24c8bfcec58"
+msgstr ""
+
+msgctxt "player.2.start.name"
+msgid "fnv:6c7d0dbfe34c04c5"
+msgstr "Pán mrtvých"
+
+#. same: the release has the same text
+msgctxt "object.21.20.0.hero.name"
+msgid "fnv:47e0f24c8bfcec58"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.4.5.0.name"
+msgid "fnv:4072311a196c0b71"
+msgstr ""
+
+msgctxt "object.3.6.0.hero.name"
+msgid "fnv:6c7d0dbfe34c04c5"
+msgstr "Pán mrtvých"
+
+msgctxt "object.34.13.0.event.message"
+msgid "fnv:f4cf5bd71460c23a"
+msgstr "Jak se blížíš k zamrzlým oblastem Pána mrtvých, zmocňuje se tě zlá předtucha."
+
+msgctxt "object.24.19.0.sign.text"
+msgid "fnv:de7c11170acaaac5"
+msgstr "Západ - k hradu.  Východ - na cvičiště."
+
+msgctxt "event.1.message"
+msgid "fnv:a1c2e8b117702df0"
+msgstr "Během vojenského cvičení tvá armáda upadla do hlubokého spánku.  Po probuzení zjišťuješ, že jsi obklopen obrovskou armádou zombií, z nichž mnozí vypadají jako tví bývalí strážci hranic.  Nevíš, co se děje, a musíš se dostat domů."
+
+msgctxt "event.2.message"
+msgid "fnv:dd277f3fd1ed6299"
+msgstr "Zdá se, že ses stal obětí pověsti, podle které za úplňku prvního roku sedmého Cyklu saně povstane Pán mrtvých, jenž probudí mrtvé z jejich hrobů a s jejich pomocí převezme vládu nad světem živých.  Kdyby se ti tak Pána mrtvých podařilo najít a zničit jej..."
+
+msgctxt "event.3.message"
+msgid "fnv:2d9defa8e8b30153"
+msgstr "Vítr k tobě zanesl ozvěnu zlého smíchu. Opravdu jsi to slyšel, nebo se ti jen něco zdálo?"
+
+msgctxt "event.4.message"
+msgid "fnv:ceb89cd0e660a948"
+msgstr "Dorazilo zboží ze vzdálených končin tvého království. Jedná se o velmi důležitou zásilku. Bude se ti velice hodit v nadcházející bitvě."

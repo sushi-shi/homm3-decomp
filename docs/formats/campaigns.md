@@ -156,3 +156,17 @@ same amount of mercury, sulfur, crystal and gems.
 
 Progress through a campaign, completed scenarios and the actual
 crossover heroes belong to the [saved game](saves.md).
+
+## Translations
+
+This port can add a campaign's texts in other languages as one more gzip
+member at the end of the file. No offset changes, as the header's sizes count
+from the start, so the original game and campaign editor read the file as before.
+
+```text
+   | gzip header | gzip map A | gzip map B | gzip: catalog, footer of 20 bytes |
+```
+
+The catalog and its footer are those of a [scenario](maps.md#translations); its
+codes start with `campaign.` or with `scenario.<n>.` for the n-th scenario,
+counted from 1 with the blank regions. See [the texts of maps](../map-texts.md).

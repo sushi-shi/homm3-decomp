@@ -863,7 +863,7 @@ int hero::save(TAbstractFile* outfile)
     write_char(outfile, m_sex);
     write_char(outfile, m_hasCustomBiography);
 
-    write_string32(outfile, m_biography);
+    write_string32(outfile, m_biography.original());
 
     write_char(outfile, playerOwner);
     write_char(outfile, patrolRadius);
@@ -1016,7 +1016,7 @@ void hero::initialize(THeroID index)
     dWalkSpellsCast = 0;
     identifyLevel = eMasteryInvalid;
     m_hasCustomBiography = false;
-    m_biography = "";
+    m_biography = MapText();
     IsSleeping = 0;
     formation = PlacementFormation;
     flags = 0;
@@ -1151,12 +1151,17 @@ const char* hero::get_class_name() const
     return akHeroClassTraits[hero_class].m_name;
 }
 
+const char* hero::get_name() const
+{
+    return language::Shown(name, MAP_TEXT_HERO_NAME);
+}
+
 // A custom biography takes precedence. Built-in campaigns recognize
 // General Kendal by portrait. A renamed hero displays the new name.
 const char* hero::get_biography() const
 {
     if (m_hasCustomBiography)
-        return m_biography.c_str();
+        return m_biography.shown(MAP_TEXT_BIOGRAPHY);
 
     if (gbInCampaign) {
         int campaign = gpGame->sCampaign.getCurrentCampaign();
@@ -1167,7 +1172,7 @@ const char* hero::get_biography() const
 
     if (strcmp(name, akHeroTraits[id].m_name) == 0)
         return gHeroBio[id];
-    return name;
+    return get_name();
 }
 
 bool hero::belongs_to_human() const
@@ -1786,7 +1791,7 @@ void hero::CheckLevel()
         Level++;
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
-                name);
+                get_name());
         SRand(iLevelSeed * 156823 + static_cast<unsigned>(Level) * 214013
               + 154079);
 
@@ -2177,7 +2182,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
     case PORTRAIT_ID:
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                gpHVHero->name, gpHVHero->get_class_name());
+                gpHVHero->get_name(), gpHVHero->get_class_name());
         break;
 
     case MORALE_ID:
@@ -2315,7 +2320,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
 
     case DISMISS_ID:
         sprintf(gText, cHeroScreen[HERO_TEXT_DISMISS_FORMAT],
-                gpHVHero->name, gpHVHero->get_class_name());
+                gpHVHero->get_name(), gpHVHero->get_class_name());
         break;
 
     case EXIT_ID:
@@ -2986,7 +2991,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case MANA_ICON_ID:
                 if (holding_artifact.type == eArtifactNone) {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
-                            gpHVHero->name, gpHVHero->mana,
+                            gpHVHero->get_name(), gpHVHero->mana,
                             gpHVHero->GetMaxMana());
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
@@ -3747,7 +3752,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.extra = gpGame->GetLocalPlayerGamePos();
     BroadcastMessage(msg);
 
-    strcpy(gText, gpHVHero->name);
+    strcpy(gText, gpHVHero->get_name());
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = HERO_NAME_ID;
     msg.extra = reinterpret_cast<int>(gText);
@@ -4412,7 +4417,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
             if (show_cap_window
                 && gpGame->IsLocalHuman(playerOwner)) {
                 std::string message =
-                    format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
+                    format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], get_name());
                 NormalDialog(message.c_str(), NORMAL_DIALOG_DEFAULT,
                              DIALOG_CENTER, DIALOG_CENTER, RES_EXPERIENCE, 0);
             }

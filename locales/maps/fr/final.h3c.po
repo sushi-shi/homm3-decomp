@@ -1,0 +1,1358 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: final.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:7efb4675fc29668d"
+msgstr "L'Alliance maudite"
+
+msgctxt "campaign.description"
+msgid "fnv:1215ec1d37f94ace"
+msgstr "Quatre héros doivent découvrir le complot se tramant sur les frontières entre AvLee et Deyja et entre Erathia et Deyja. De là, ils doivent trouver l'Alliance Angélique, envahir Deyja et arrêter Sandro, la liche puissante qui projette de conquérir le monde."
+
+msgctxt "scenario.1.region"
+msgid "fnv:eee7d28b9653ffa7"
+msgstr "Comme des champs de blé, les paysans de cette région sont récoltés pour gonfler les rangs des morts-vivants. Ne vous demandez pas pourquoi les morts-vivants feraient une telle chose. Pourquoi prétendre connaître le mal ? Néanmoins, vous ne pouvez vous empêcher de redouter que quelque chose de bien plus sinistre ne soit à l'oeuvre."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:83caed1b67f8cef4"
+msgstr "Un Nécromancien est à l'oeuvre ici. Dans toute la région, les paysans se transforment en cadavres ambulants. Mais aucun noble ou seigneur ne s'est présenté pour mettre un terme à ceci. Je prends l'initiative d'éradiquer cette menace !"
+
+msgctxt "scenario.2.region"
+msgid "fnv:2c15d10fbe43d4f7"
+msgstr "La ville d'Hartferd est restée indépendante parce que les deux seigneurs de cette région ont été trop occupés à se faire la guerre pour tourner leur regard vers de nouveaux territoires. De récentes rumeurs placent la statue de Légion, un objet magique, à proximité, c'est pourquoi la vie à Hartferd risque de devenir un peu plus compliquée."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:4a27ce1b7a328122"
+msgstr "En allant voir des parents à Erathia, j'ai traversé un village dont l'objet magique sacré, le Buste de Légion, a été volé. Le bourgmestre veut que le Buste lui soit ramené ainsi que les autres pièces de la statue de Légion, si je peux les trouver. C'est tout juste ce dont j'ai besoin pour me remonter le moral, une distraction !"
+
+msgctxt "scenario.3.region"
+msgid "fnv:543b7dbe2918f04e"
+msgstr "Gelu a été appelé pour enquêter sur la mort de Lord Falorel. Beaucoup pensent que le poison en est la cause. Mais Gelu découvre rapidement que Falorel n'était plus de ce monde. C'était un vampire déguisé en Seigneur d'AvLee !"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c12ee45ec5963a1e"
+msgstr "Ce matin j'ai appris que Lord Falorel était mort, apparemment empoisonné. Ce qui fut découvert peu de temps après a fait beaucoup de bruit dans tout AvLee. En fait c'était un Vampire déguisé en Seigneur de guerre elfique. Je dois trouver qui l'a empoisonné et comment il est parvenu à une position aussi haute à AvLee."
+
+msgctxt "scenario.4.region"
+msgid "fnv:7b130042900517ad"
+msgstr "L'employeur de Gem, Lord Fayette de la frontière d'AvLee, a été tué par les Nécromanciens pendant une mission secrète. Incapable de laisser un ennemi vaincu en paix, les Nécromanciens ont humilié un peu plus Fayette en le transformant en Chevalier de la Mort. Gem ne peut accepter cette insulte. Le corps animé de Lord Fayette doit être détruit pour trouver le repos éternel."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:8c87833d532021e0"
+msgstr "Quand je suis allée dire à Lord Fayette que Sandro me dupait, j'appris qu'il était parti en mission à Deyja alors que je recherchais les bottes et n'était pas encore revenue. C'est alors que j'ai eu une vision à son propos et ai découvert que sa mission avait été un échec. Il avait été tué par les Nécromanciens et... et ...ressuscité en Chevalier de la Mort ! Maudits soient les Nécromanciens ! Il y a un dernier service que je peux rendre à mon seigneur. Je l'aiderai à trouver le repos éternel en détruisant son corps qui l'enchaîne à ce monde. Je le lui dois."
+
+msgctxt "scenario.5.region"
+msgid "fnv:9a83a0ac67ae28c5"
+msgstr "La présence des Nécromanciens en Erathia est plus forte que vous ne pensiez. Il est sûr que vous ne pouvez gagner cette bataille seule, vous cherchez donc de l'aide. Votre choix d'un allié était évident, mais Crag Hack ne fut pas facile à trouver. Cela pris même plus de temps à le convaincre que ces \"adeptes de la magie\" devaient être arrêtés. A la fin, ce fut sa soif inextinguible d'écraser des morts-vivants qui le convaincu."
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:259be38b288d6efd"
+msgstr "Barbares tous les deux, nous étions heureux de nous être trouvés sur cette terre étrangère. Ensemble nous suivons la trace des Nécromanciens, et je suis choqué que leurs actions n'aient pas été remarquées par les dirigeants d'Erathia. Crag n'avait pas envie d'approfondir ce sujet jusqu'à ce que je mentionne son glorieux combat. Cela marche toujours avec les Barbares comme lui."
+
+msgctxt "scenario.6.region"
+msgid "fnv:a7c620da36c3444a"
+msgstr "Il a été ordonné à Gelu et Gem par le Conseil des Anciens de venger les meurtres de Lord Fayette et des nombreuses autres victimes des Nécromanciens. Ils ont pour objectif Deyja, puis la frontière erathienne, enfin le Château du Nécromancien où ils sont sûrs de trouver des informations sur la mort de Lord Fayette."
+
+msgctxt "scenario.6.prologue"
+msgid "fnv:a758d88fe1fd5ccc"
+msgstr "Quelques jours plus tôt, le Conseil des Anciens d'AvLee a ordonné à Gem et moi-même de venger la mort de Lord Falorel, Lord Fayette, des Seigneurs Dragon et de toutes les autres victimes des raids du Nécromancien. A la frontière, nous avons été témoins de cette...cette horrible scène. Les seigneurs de Deyjan doivent être détruits avant que tous les habitants d'AvLee ne soient capturés pour leurs armées de morts-vivants."
+
+msgctxt "scenario.7.region"
+msgid "fnv:c0421fd5b3e1e0e3"
+msgstr "Avec Finneas sur le trône, il est temps de passer à la prochaine étape de votre plan. Les troupes d'AvLee, d'Erathia et de Krewlod ont toutes envahi le territoire de Deyja, pensant qu'elles vous auront où elles voudront. Mais c'est justement le contraire, n'est-ce pas ? C'est vous qui les avez attirées ici, juste où vous vouliez, et maintenant votre objectif de domination du monde est un peu plus proche."
+
+msgctxt "scenario.7.prologue"
+msgid "fnv:f946285c7969830b"
+msgstr "Quatre héros très courageux mais stupides ont pénétré dans mon royaume. Ils cherchent à me dissuader avec leurs forces combinées d'envahir Erathia et AvLee. Cependant, leur intrusion ne me déplaît pas, car mes armées de morts-vivants pourraient enrôler quelques recrues de plus. Je vais capturer ces héros, et ils paieront éternellement de leur âme pour leur impudence."
+
+msgctxt "scenario.8.region"
+msgid "fnv:4bf8d5f463f06e1d"
+msgstr "La bataille est à moitié finie. Vous et Finneas devez à présent envahir simultanément AvLee et Erathia. Concentrer vos troupes sur l'une des régions donnera à l'autre un grand avantage tactique. C'est pourquoi vos troupes doivent être divisées. Certains appellent les armées d'AvLee \" le Mur de Destruction \", et tout le monde sait que les défenseurs d'Erathia s'approchent de l'invincibilité. Cela ne sera pas une tâche facile."
+
+msgctxt "scenario.8.prologue"
+msgid "fnv:9a4abdfd77cacf59"
+msgstr "Il fut aisé de retirer de Deyja les troupes d'AvLee, d'Erathia et de Krewlod, mais l'invasion en elle-même sera beaucoup plus difficile. Pour lancer une offensive qui ne laissera pas une frontière ouverte, nous devons prendre d'assaut simultanément les deux frontières. Une fois encore, Finneas souhaite que je m'occupe de l'affaire personnellement. Sa foi en mes compétences est touchante, mais même un roi fantoche doit un jour apprendre à commander s'il doit devenir un outil efficace."
+
+msgctxt "scenario.9.region"
+msgid "fnv:3164327d5ce5ed04"
+msgstr "Gem et Gelu recherchent les différentes pièces de \" L'Alliance Angélique \" dans une région d'Erathia frontalière à AvLee. Deux Seigneurs de la Guerre règnent sur cette terre, et leur allégeance à Erathia ne tient qu'à un fil, ils devront donc être \" persuadés \" de renoncer à ces objets magiques puissants."
+
+msgctxt "scenario.9.prologue"
+msgid "fnv:df46cbb8dc6876f0"
+msgstr "Je connais bien cette région. Les seigneurs qui contrôlent cette contrée sont loyaux envers Erathia seulement lorsque ça les arrange. Nous devons être prudents, car ce sont des adversaires redoutables et bien retranchés. Mais si nous voulons localiser les pièces de l'Alliance Angélique, nous pourrions avoir à \" persuader \" ces seigneurs de nous assister."
+
+msgctxt "scenario.10.region"
+msgid "fnv:e17707a49b5a5b02"
+msgstr " \" Voyageurs soyez sur vos gardes \" est inscrit sur de nombreux panneaux menant à cette région que certains appellent même \" la Terre de ceux qui ont été Prévenus \". Trois frères barbares règnent sur cette frontière contestée entre Erathia et Krewlod. Ils se font à peine confiance, sans compter les étrangers. Vous avez été prévenu."
+
+msgctxt "scenario.10.prologue"
+msgid "fnv:de9b24f41345b99d"
+msgstr "Crag et moi-même avons été patrouiller la frontière contestée entre Erathia et Krewlod car trois frères barbares détiennent l'un des objets magiques que nous recherchons. Cependant, nous avons été prévenus que les frères se faisaient à peine confiance, sans compter les étrangers. Ils ne renonceront pas aux objets magiques sans combattre. Car c'est ce que font de mieux les Barbares."
+
+msgctxt "scenario.11.region"
+msgid "fnv:9844d87ddd6db394"
+msgstr "Sandro a utilisé ses forces pour mettre une distance entre les quatre héros et ainsi les arrêter de construire l'Alliance Angélique. Si ce puissant objet magique est reconstitué, la défaite de Sandro semble possible et ses plans de conquête seront anéantis."
+
+msgctxt "scenario.11.prologue"
+msgid "fnv:0980653708c8e6a5"
+msgstr "Nous avons retrouvé les pièces de l'Alliance Angélique, mais Sandro a été informé de notre prouesse et a bloqué notre chemin. Le gros de ces troupes nous sépare maintenant l'un de l'autre. Nous devons faire une percée au travers de l'armée du Nécromancien, et converger sur un point. Une fois que les pièces de l'Alliance Angélique seront réunis, nous pourront vaincre Sandro. Si nous échouons, il dominera tout l'Antagarich."
+
+msgctxt "scenario.12.region"
+msgid "fnv:a020f09db72614d1"
+msgstr "Sandro doit être vaincu pour s'assurer qu'il n'acquerra jamais plus de puissance et ne menacera plus l'Antagarich. La seule façon est de détruire l'objet magique qui lui donnait de la puissance et de disperser les pièces à travers le monde."
+
+msgctxt "scenario.12.prologue"
+msgid "fnv:7e15458e6f6a043f"
+msgstr "Nous affrontons le Nécromancien dans sa tanière. Il est maintenant temps de régler nos comptes, mais notre vengeance doit être prompt. Sandro a envoyé chercher d'autres renforts venant de Deyja. Bien que les morts-vivants soient lents, ils seront là dans quatre mois. Si nous n'avons pas vaincu Sandro d'ici là, il aura pris le contrôle de tout l'Antagarich. Je frissonne à cette pensée. Echouer n'est tout simplement pas une option."
+
+msgctxt "scenario.12.epilogue"
+msgid "fnv:2e565936c80c9b78"
+msgstr "Après s'être rendus compte à quel point ces objets magiques étaient corrompus, nous avons décidé de les désassembler en composants moins puissants et de les disperser à travers l'Antagarich. Quant à nous, nous avons décidé de nous séparer également, pour détacher nos pensées d'un désastre qui pourrait être ultime."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:f674f25611676bd2"
+msgstr "Récolte"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:fc8a67592161861d"
+msgstr "Yog doit vaincre les Nécromanciens en faisant des ravages dans cette partie d'Erathia pour gagner le scénario. Cependant, si Yog est vaincu, le scénario est perdu. Yog est limité au 30ème niveau mais gardera son expériences, ses compétences au prochain scénario."
+
+msgctxt "scenario.1.object.11.66.0.event.message"
+msgid "fnv:7650b809017f1bac"
+msgstr "En approchant de la ville, vous remarquez que les gens sont plutôt de bonne humeur. Cherchant à en savoir plus, vous questionnez un paysan du coin. Il explique : \" Ben, monsieur, c'est parce que vous êtes ici pour nous sauver. Et en plus, dans la ville de ma sœur il y a un autre Barbare qui les aide contre les Nécromanciens. Ca veut dire qu'Erathia et Krewlod font la paix, non ? \" Vous acquiescez et repartez, ne voulant pas anéantir ses espoirs. Vous prenez note qu'il vous faudra vérifier qui est cet autre barbare qui a des problèmes avec les Nécromanciens également. "
+
+msgctxt "scenario.1.object.22.17.0.event.message"
+msgid "fnv:358c14b2867bcb4a"
+msgstr "Debout sur une petite falaise, vous remarquez que la route se divise un peu plus haut. Au-delà de la division de la route, il y a des arbres qui pourrissent, preuve de l'influence du Nécromancien. Ce ne n'est pas un bon signe, et pour en savoir plus, vous allez voir de plus près cette pourriture."
+
+msgctxt "scenario.1.object.37.8.0.event.message"
+msgid "fnv:93c7d3c16ca688bc"
+msgstr "Voyant que les chevaux nécessitaient du repos, vous vous arrêtez sur le bas-côté de la route pour quelques minutes. En buvant un peu d'eau, vous photographiez mentalement votre environnement et ce que les nécromanciens démoniaques ont fait à ce qui était autrefois un superbe paysage. Celui qui a fait ça paiera, et chèrement."
+
+msgctxt "scenario.1.object.34.28.0.event.message"
+msgid "fnv:b2a41bf03956c8ef"
+msgstr "Alors que vous voyagiez, vous vous arrêtez soudainement ayant découvert un château de Nécromancien. Il est établi sur les ruines d'une vieille ville érathienne. Quelques murs sont toujours visibles, disparaissant sous l'ombre de la Nécropole. La puanteur de la mort vous soulève le cœur mais renforce votre résolution d'aider ces gens."
+
+msgctxt "scenario.1.object.32.58.0.event.message"
+msgid "fnv:0c86c644322f1896"
+msgstr "Vous ordonnez rapidement à votre armée de s'arrêter. Sur les hauteurs du domaine nouvellement annexé par le Nécromancien, vous fermez vos yeux et serrez vos poings, la rage et la haine envahissant votre être. Malgré tous vos efforts pour lever une armée et vaincre ses viles créatures, il vous semble que vous n'allez pas assez vite pour arrêter leur avancée."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:bed43bf23bafbcd5"
+msgstr "Il y a quelques jours vous avez entendu une rumeur sur l'invasion d'Erathia par les Nécromanciens. Puisque vous ne faîtes plus rien d'intéressant, vous allez vérifier ces rumeurs. Apparemment, les Nécromanciens de Deyja ont déplacé une grande partie de leurs troupes en Erathia. Détestant les morts-vivants et la magie noire du Nécromancien, vous allez leur proposer vos compétences pour les chasser d'Erathia."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fa0ac680c67442b5"
+msgstr "La statue de Légion"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a84066415cfd29b5"
+msgstr "Crag Hack doit trouver les pièces de la statue de Légion et les ramener à la ville de Hartferd pour gagner le scénario. Cependant, si Crag Hack est vaincu, le scénario est perdu. Crag Hack est limité au niveau 30 mais gardera son expérience, ses compétences et ses sorts pour le prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.start.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.hero.6.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.hero.7.name"
+msgid "fnv:7609f1687bafcc12"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.3.start.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.3.hero.0.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.59.11.0.name"
+msgid "fnv:1ee4f99ae8fb4c57"
+msgstr ""
+
+msgctxt "scenario.2.town.59.11.0.event.1.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Les habitants de Hartferd fortifient leur ville pour vous aider."
+
+msgctxt "scenario.2.town.59.11.0.event.2.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Les habitants de Hartferd fortifient leur ville pour vous aider."
+
+msgctxt "scenario.2.town.59.11.0.event.3.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Les habitants de Hartferd fortifient leur ville pour vous aider."
+
+msgctxt "scenario.2.town.59.11.0.event.4.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Les habitants de Hartferd fortifient leur ville pour vous aider."
+
+msgctxt "scenario.2.town.59.11.0.event.5.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Les habitants de Hartferd fortifient leur ville pour vous aider."
+
+msgctxt "scenario.2.object.61.25.0.monster.message"
+msgid "fnv:02db693835537952"
+msgstr "Le combat doit s'arrêter ! Personne ne passera !"
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.36.67.0.hero.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.6.43.0.hero.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+msgctxt "scenario.2.object.44.18.0.monster.message"
+msgid "fnv:bdd4d9a7b5e65008"
+msgstr "Pitié, ne nous faîtes pas de mal ! Nous ferons ce que vous voudrez, c'est promis !"
+
+msgctxt "scenario.2.object.8.60.0.event.message"
+msgid "fnv:828ab9f2ff2aaa60"
+msgstr "Vous trouvez un vieux serviteur de Tyranell, congédié par le chevalier, assis sur le sable, découragé. Vous l'interrogez et il vous dit que Sandro paierait Tyranell une jolie somme pour qu'il lui trouve le Buste et d'autres pièces de la statue de Légion. Tyranell attend simplement que les autorités stoppent les recherches à son encontre pour continuer sa quête. Pour cette information, vous donnez au serviteur de l'or et le laissez partir."
+
+msgctxt "scenario.2.object.68.2.0.guard.proposal"
+msgid "fnv:9746b2f3d9623015"
+msgstr "Pour passer la tente (vous donnant l'accès à l'Ile) les gardes veulent 8000 pièces d'or."
+
+msgctxt "scenario.2.object.68.2.0.guard.completion"
+msgid "fnv:528ac9e5a28a0abc"
+msgstr "Les gardes voient que vous avez l'argent pour passer la tente d'accès à l'Ile. Voulez-vous payer ce droit d'accès ?"
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.11.58.0.hero.name"
+msgid "fnv:7609f1687bafcc12"
+msgstr ""
+
+msgctxt "scenario.2.object.30.42.1.guard.proposal"
+msgid "fnv:9692d0fd5a1310eb"
+msgstr "Les gardes ici disent qu'ils ont des ordres pour ne laisser passer que Crag Hack."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6cc77904e9547f0c"
+msgstr ""
+"Les jours et les semaines passés à rechercher Sandro après sa trahison ont été vains. Personne ne semble avoir vu le magicien que vous décrivez. Certains reconnaissent vaguement le nom mais haussent les épaules quand il s'agit de savoir où il pourrait être. Vous abandonnez pour l'instant et décidez de rendre visite à des parents qui ont emménagé à Krewlod en Erathia.\n"
+"\n"
+"En passant par une ville appelée Hartferd, son maire, un homme chauve et corpulent appelé Timis, vous accoste à l'auberge où vous êtes descendu.\n"
+"\n"
+"\" Aidez-nous, monsieur... Crag Hack, si je peux vous appelé ainsi. Un grande tragédie nous afflige. Un chevalier nommé Tyranell a volé l'objet magique de notre ville, le Buste de Légion, il est donc important que nous le récupérions. De plus, on dit que les autres pièces de la statue de Légion sont à proximité, vous pourriez peut-être aussi nous les retrouver ? Une fois que l'objet magique sera entier, Hartferd deviendrait vraiment une ville fabuleuse. Nous ne pouvons vous offrir de récompense mais vous seriez honoré comme un héros et seriez toujours le bienvenu ici. \"\n"
+"\n"
+"Alors que Timis parle, vous ne pouvez vous empêcher de penser qu'une fois de plus il vous faut trouver des objets magiques pour quelqu'un. Peut-être que Sandro y est pour quelque chose. Vous l'auriez probablement aidé de toute façon, mais maintenant ils ne pourraient pas vous retenir avec deux douzaines de chevaux."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:365ceffcd3dd2366"
+msgstr "Alors que vous partez en quête du Buste volé et des autres pièces de la statue de Légion, un éclaireur s'approche et vous dit qu'il y a deux autres factions de chevaliers dans la région. Les deux sont en patrouille, et aucune n'est favorable aux étrangers."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3925996941e89bca"
+msgstr "Les éclaireurs rapportent que selon la rumeur, Tyranell (le chevalier que a volé le Buste de Légion) se cache quelque part sur l'Ile au sud-ouest. Quant aux autres pièces, ils ne savent rien de plus si ce n'est qu'elles pourraient être enterrées quelque part aux environs."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:3e9db5666d74b5e0"
+msgstr "A la recherche d'un tueur"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9c9c6d2f53184bdb"
+msgstr "Annihilez tous les Nécromanciens de ce territoire pour gagner le scénario. Cependant, si Gelu est vaincu, le scénario est perdu. Gelu est limité au 30ème niveau mais gardera son expérience, ses compétences et ses sorts pour le prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.4.4.0.name"
+msgid "fnv:029cec4efa1339e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.51.18.0.name"
+msgid "fnv:4cc85fd70695e7ea"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:3b5b92c7bf890f21"
+msgstr "En arrivant à Willowglen ce matin, vous découvrez que Lord Falorel a été empoisonné. Cependant, une inspection du corps révèle que Lord Falorel n'était finalement pas un elfe ! Il semble qu'il se faisait passer pour un elfe alors qu'en réalité il était un Vampire ! Il se passe des choses très étranges, et vous devez découvrir quoi ! Sans tenir compte de la supercherie utilisée ici, vous devez localiser et arrêter le meurtrier par égards pour AvLee."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:7d69dca5ae32ac23"
+msgstr "Un messager vous rapporte que des forces nécromanciennes ont envahi la ville de Soledare. Des squelettes arpentent les rues, et la ville a été complètement soumise. Hâtez-vous vers l'est et libérez Soledare. Bien qu'elle ait été presque entièrement détruite, vous trouvez un moyen de rendre à Soledare son visage d'antan."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:18a527ad64528880"
+msgstr "La rumeur dit qu'une druidesse d'une contrée lointaine a des problèmes avec les Nécromanciens. Vous devez vous demander si la mort de Lord Falorel n'aurait pas de rapport avec ses problèmes."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:0418dce4f5d8ee81"
+msgstr "Les eaux de la rivière Shandar séparent cette région frontalière entre AvLee et Deyja. L'une des rivière les plus large de tout l'Antagarich, le Shandar fut jadis une route fluviale vitale entre les Hobbits d'Eeofol et les cités occidentales d'AvLee. Maintenant c'est une frontière à défendre, une zone de grande surveillance et de conflits récurrents. De nombreux courants rapides traversent le Shandar, mais on peut y naviguer en sûreté, ce qui en fait un point stratégique."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:e60e49ff9b659aeb"
+msgstr "En enfermant les villageois dans des enclos, les Nécromanciens peuvent facilement les massacrer et les transformer massivement en morts-vivants. Les détails sont macabres et vous soulèvent le cœur, menaçant de vous rendre malade. Heureusement, votre entraînement s'avère des plus adéquate pour conjurer une telle vision. Vous êtes indigné et jurez de venger ces pauvres âmes."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:923f917e4655f6c1"
+msgstr "Il y a un vaste réseau de tunnels souterrains dans cette région qui s'étend bien en-dessous de la rivière et permet l'accès à une grande variété de lieux. Utilisé correctement, ce système de tunnels peut permettre des attaques surprises et des assauts éclairs. Ceci est une idée qui vaut définitivement la peine d'être étudiée car l'ennemi surveillera certainement de près ses côtes."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:f79c43e12c0e0784"
+msgstr "Vos éclaireurs rapportent qu'ils ont vu ces rituels de transformation en squelettes, et il sont épouvantés à l'extrême. Le besoin de troupes se fait sentir pour les Nécromanciens. Ils rapportent également qu'il y a deux barbares qui agissent en Erathia, semant le trouble. L'autre possibilité est qu'ils se préparent pour quelque chose d'important. Cette pensée n'est pas du tout la bienvenue dans votre esprit... cependant elle y perdure."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:2c7ed11c491eb084"
+msgstr "L'interrogatoire des prisonniers amenés devant vous aboutit à un seul nom : Sandro. Apparemment, ce Sandro fut un rival de Vayarad et pourrait être celui qui ordonna son empoisonnement."
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:78ea862c7ffba1ed"
+msgstr ""
+"Un rapport de vos commandants erathiens arrive :\n"
+"\" Maintenant que la supercherie de Lord Falorel est connue de la population, la nouvelle s'est répandue rapidement et la noblesse elfe est effrayée et méfiante. Trouvez l'identité du meurtrier. Les elfes vérifient parmi eux pour voir si AvLee est davantage compromis. Nous avons eu vent d'activité nécromancienne. Cherchez une druidesse nommée Gem qui enquête aussi sur des événements similaires.\n"
+"\n"
+"\" En ce qui concerne les actions que vous avez entreprises sous le commandement de cet imposteur, ne craignez rien ! Le Roi Gryphonheart comprend la situation et soutient votre position actuelle. \""
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:b6ca8db4f428731a"
+msgstr "Vos devins ont découvert que le véritable nom de Lord Falorel était Vayarad, et qu'il était un Seigneur Vampire du nord-ouest de Deyja. Il avait essaimé sa substance à travers AvLee, préparant un coup d'état à Deyja. Les rangs de ses armées grossissaient plutôt lentement mais néanmoins sûrement. Ils pensent également que le véritable Lord Falorel fut tué quelque temps auparavant et remplacé par ce Vayarad. Il est vraisemblable que Falorel fut transformé en un mort-vivant et qu'il sert actuellement dans les armées de Deyja."
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:124ed7504ba8ec8d"
+msgstr "Ces champs de la mort doivent être fermés. Les lords à AvLee et vos supérieurs en Erathia sont grandement affligés par vos rapports sur les événements se déroulant non loin de là. La conquête des villes de cette région ralentira grandement la production de squelettes pour les nécromanciens. Ces atrocités doivent cesser immédiatement. Alors seulement, les terreurs de la nuit laisseront votre sommeil en paix."
+
+msgctxt "scenario.3.event.12.message"
+msgid "fnv:5e419f87d1b38f13"
+msgstr ""
+"La mort de Lord Falorel et la découverte qu'il était vraiment un Vampire remet en question toutes vos actions passées. Ces lords étaient-ils vraiment des bandits qui attaquaient la région ? Et ce Seigneur Dragon, était-il vraiment associé aux Nécromanciens ? Vous ne saurez probablement jamais ce que mijotait cet imposteur, mais vous savez qu'il avait des ennemis et qu'ils l'ont retrouvé.\n"
+"A la lumière de ces événements, les cris de ceux que vous avez injustement tués vous hanteront. Il vous faut expier pour laver votre âme, et il est impératif que les dirigeants d'Erathia aient connaissance de ces évènements. Vous craignez qu'ils ne soient pas contents de votre rôle dans tout ceci."
+
+msgctxt "scenario.3.event.13.message"
+msgid "fnv:f1deb281b4571112"
+msgstr "Une lettre d'une druidesse nommée Gem est arrivée aujourd'hui. Elle veut vous rencontrer quand vous en aurez fini avec les problèmes concernant Lord Falorel et souhaite approfondir les événements récents liés aux Nécromanciens. Elle pense qu'ils préparent une attaque au sein du territoire d'AvLee, et vous êtes du même avis. Votre réponse est affirmative : une fois que vous aurez tout réglé ici, vous la rencontrerez."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:1c7e127152bb1fcd"
+msgstr "Repos Eternel"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8572db0c93b23fe0"
+msgstr "Vous devez tuer Lord Fayette pour gagner le scénario. Cependant, si Gem est vaincue, le scénario est perdu. Gem est limitée au 30ème niveau mais gardera son expérience, ses compétences et ses sorts au prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.4.hero.150.name"
+msgid "fnv:35fc2f9b0f30f414"
+msgstr ""
+
+msgctxt "scenario.4.object.9.29.1.hero.biography"
+msgid "fnv:106d839af110d724"
+msgstr "Un Nécromancien inconnu transforma Lord Fayette en Chevalier de la Mort. Il a été ordonné à Lord Fayette d'envahir AvLee."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:9a8a9442358209be"
+msgstr "Lord Fayette a été transformé en Chevalier de la Mort pendant une mission secrète à Deyja. Apparemment il devait rencontrer secrètement l'un des Lords de la Frontière deyjane, mais il y eut un problème. Je suis déterminé à offrir à son âme la paix éternelle en détruisant son corps mort-vivant. Clancy s'est porté volontaire pour m'aider. Nous nous sommes glissés par delà la frontière dans un no man's land entre AvLee et Deyja. A partit de là, nous construirons nos forces et avancerons dans Deyja."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:dd8f6f27d90c0229"
+msgstr "Nous avons localisé deux Remparts. Clancy et moi en occuperons chacun un, pour reconstruire nos forces et nos châteaux, et puis nous combinerons nos forces pour avancer sur Deyja. Je sais grâce à une vision que le Chevalier de la Mort recherché est aux alentours de Deyja. Maudits soient-ils ! Nous vous offrirons un repos éternel Lord Fayette. Je le promets."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:d702dfebf61b79db"
+msgstr "J'ai reçu un message de la femme de Lord Fayette aujourd'hui. Elle me dit qu'elle a découvert le but de la mission secrète de son mari. Apparemment il essayait de découvrir des informations sur ce qui était arrivé à son voisin, Lord Falorel. Lord Falorel fut trouvé mort par un Rôdeur nommé Gelu, mais le corps était celui d'un vampire. Cette histoire n'est pas claire. Falorel a-t'il été remplacé par le vampire ? Le vrai Falorel fut-il capturé et transformé en vampire ? Ou se passait-il autre chose ? Et qui a tué le vampire ? Hum, encore une question : pourquoi un Lord de la Frontière deyjane voulait-il parler à Lord Fayette de ceci ?"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:9cbd6af11982e898"
+msgstr "Même à Deyja, il y a quelques habitants qui ne sont pas des morts-vivants. Mes éclaireurs ont pris contact avec certains hier. Ils avaient des nouvelles intéressantes. Le Seigneur local de la Frontière deyjane a récemment été assassiné. Il fut apparemment tué le même jour que Lord Fayette. Le plus intéressant est que les gens questionnés par les éclaireurs pensent qu'un autre Seigneur de Deyja a assassiné le Seigneur de la Frontière."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:7fd97f8e39494f0e"
+msgstr "Cela devient des plus évident que la mort de ce Lord Fayette fut le résultat d'un complot plus large. Je ne sais pas s'il fut tué parce qu'il était Seigneur de la Frontière ou parce qu'il en avait trop découvert sur ce qui se passait. Si le Seigneur de la Frontière deyjane n'avait pas été tué, je dirais qu'il s'agissait d'un plan pour envahir AvLee dans la confusion résultant de la mort de deux Lords de la Frontière voisinant AvLee."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:5afe1ef2acc2beb4"
+msgstr "Ca semblerait logique excepté que le Lord de la Frontière deyjane avoisinant fut aussi tué. On dirait que le complot est bien plus qu'une simple invasion ou qu'il y a plus d'une chose en jeu. J'ai décidé d'envoyer ce que je sais au Haut Conseil des Druides et de leur demander de communiquer ces informations au Conseil des Anciens d'Avlee."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:9bf102587eea353f"
+msgstr "J'ai envoyé un message à Clancy la semaine dernière lui demandant ce qu'il savait sur Gelu. J'ai reçu sa réponse aujourd'hui. Il est intéressant de noter que Gelu est Erathien et qu'il est récemment devenu membre d'une unité d'élite. Puis il fut assigné au service de Lord Falorel pour une opération menée par Erathia et AvLee qui fut annulée à cause de la mort de Falorel."
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:861d71a4d86d2df1"
+msgstr "J'envoie une lettre à Gelu lui disant que selon moi, la mort de Falorel et de Fayette sont liées et je lui demande de le rencontrer après l'enterrement de Lord Fayette. Je souhaiterais savoir ce qu'il sait sur ce qui se passe actuellement."
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:ff337311583f483e"
+msgstr "J'ai surpris mes troupes en train de parler de mes yeux. C'était amusant. Apparemment ils pensent que le bleu autour de mes yeux est une sorte de peinture de guerre. Je suppose qu'ils seraient déçus si je leur disais que ç'est simplement parce que je suis Druide. J'ai enchanté mon visage lors d'une cérémonie pour honorer un acte qu'une petite créature avait fait pour moi. Dans mon cas, il s'agit de ratons laveurs qui m'avaient lavé ma nourriture dans l'eau. Le geste des ratons laveurs n'est peut-être pas un cadeau monumental, mais je chéris ce souvenir."
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:034dbec5a8119506"
+msgstr "Des secrets révélés"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:8a29d6de0bd57ada"
+msgstr "Yog et Crag Hack doivent vaincre les Nécromanciens pour gagner le scénario. Cependant si l'un des deux héros est vaincu, le scénario est perdu. Yog et Crag Hack sont limités au 33ème niveau mais garderont leur expérience, leurs compétences et leurs sorts au prochain scénario."
+
+msgctxt "scenario.5.town.15.5.0.event.1.message"
+msgid "fnv:5174abeb418d4b50"
+msgstr "Quelques troupes loyales arrivent finalement pour vous aider à combattre ces Nécromanciens!"
+
+msgctxt "scenario.5.town.56.5.0.event.1.message"
+msgid "fnv:758e9c8148bb13ff"
+msgstr "Des recrues sont arrivées et désirent se battre pour vous."
+
+msgctxt "scenario.5.object.47.48.0.event.message"
+msgid "fnv:75cf929f82d10880"
+msgstr ""
+"Vous aviez envoyé deux éclaireurs pour vérifier les fortifications de la ville. Un seul revint, mais il avait plus que des informations sur les fortifications. Il avait mémorisé une intéressante conversation.\n"
+"\n"
+"\" Cela devient ridicule. Finneas Vilmar sera furieux quand il apprendra nos pertes. Nos ordres étaient simples : venir ici et assembler une armée. Nous ne pouvons même pas faire cela ! Je vais arracher la tête de ce barbare et en faire un presse-papier... Une fois que je l'aurai attrapé bien sûr \" déclara le Nécromancien.\n"
+"\n"
+" \" Ils n'ont pas encore gagné, ne craignez rien \", répondit le soldat.\n"
+"\n"
+"\" JE N'AI PAS PEUR ! Vous m'entendez ? Rien ne me fait peur dans ce monde ! \"\n"
+"\n"
+"\"Oui, mon seigneur.\"\n"
+"\n"
+"\"Maintenant ramenez-moi les têtes de ces barbares puants ! MAINTENANT ! \"\n"
+"\n"
+"\" Et ils ont cessé leur conversation, monsieur \".\n"
+"Prenant note, vous décidez qu'une fois que ces nécromanciens seront partis, vous rendrez visite à ce Finneas Vilmar."
+
+msgctxt "scenario.5.object.33.45.0.seer.proposal"
+msgid "fnv:e924f06b2e24acd2"
+msgstr "De vieux Béhémoths menacent les villages juste au nord d'ici. Si vous étiez hardi au point de les vaincre, je vous récompenserai grandement."
+
+msgctxt "scenario.5.object.55.0.0.monster.message"
+msgid "fnv:d7ade59c091ab080"
+msgstr "Nous rassemblons cet or depuis des années! Vous ne nous le prendrez pas !"
+
+msgctxt "scenario.5.object.56.0.0.resource.message"
+msgid "fnv:4f50dd816cd069f8"
+msgstr "En essuyant le sang de votre épée, vous vous dîtes que c'était un bon combat. Puisque les Orcs n'auront plus besoin de cet or, vous décidez de le prendre."
+
+msgctxt "scenario.5.object.47.2.0.event.message"
+msgid "fnv:844f8aef33a489c8"
+msgstr "En traversant le terrain accidenté, vous apercevez un homme allongé sur le côté du chemin, un plaie profonde entaillant son flanc. Quand il vous voit arrivé, il vous fait signe. Avant que vous ne soyez près de lui, il pointe vers l'est et murmure d'une voix rauque, \" Mon or...pris...beaucoup d'orcs...dépêchez-vous. \""
+
+msgctxt "scenario.5.object.27.21.0.event.message"
+msgid "fnv:6e44a470e4492e85"
+msgstr "Au moment où le soleil effleure sa pointe, vous remarquez un scintillement sur le côté de la route. Ne sachant pas ce que c'est, vous stoppez votre armée et envoyez quelqu'un vérifier. Le Gobelin revient quelques minutes plus tard avec une épée et un morceau de parchemin. Vous remarquez immédiatement que l'épée ne vaut rien, et dîtes au Gobelin de la garder. Par contre le parchemin est différent. Vous le déroulez et découvrez qu'il s'agit d'une note décrivant des trésors enterrés quelque part aux alentours. Dans un coin du parchemin, vous voyez une petite carte. Prenant quelques repères, vous remarquez que les trésors sont dans une vallée pas très loin d'ici au sud."
+
+msgctxt "scenario.5.object.27.27.0.event.message"
+msgid "fnv:da88f0a82e31bd12"
+msgstr "Après plusieurs heures de recherche, vous trouvez finalement l'endroit où trouver le trésor enterré indiqué par la carte. Ne voulant pas faire le travail vous-même, vous ordonnez à quelques uns de vos hommes de le faire pour vous. Quelques minutes plus tard, vous êtes grandement récompensé."
+
+msgctxt "scenario.5.object.27.29.0.event.message"
+msgid "fnv:a02e05f8b25d66e9"
+msgstr "En montrant à vos hommes où ils doivent commencer à creuser, vous vous étonnez que quelqu'un ait voulu enterrer tant d'or. Ne trouvant pas de bonne raison pour ne pas prendre l'or, vous le rangez dans vos sacoches et ordonnez à votre armée de se mettre en marche."
+
+msgctxt "scenario.5.object.28.31.0.event.message"
+msgid "fnv:c1ab6623b8759156"
+msgstr "Vous regardez le sol, puis votre carte. Celui-ci fut définitivement le plus difficile à trouver. Vous décidez que c'est l'endroit où le trésor doit être, vous ordonnez à vos hommes de creuser le dernier des trésors enterrés."
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "Ici"
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:9889b2609b00df2a"
+msgstr "Cela m'a pris un peu de temps pour trouver Crag Hack et le convaincre de se joindre à moi. Maintenant il est très enthousiaste à l'idée de donner une bonne leçon à un nécromancien. Alors que nous campions, il me raconta comment un Magicien nommé Sandro le dupa en lui demandant quatre objets magiques sans le payer. Je n'ai jamais entendu parler de ce Magicien mais je garderai un œil ouvert pour quiconque correspondrait à sa description."
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:fd8e9c16bba28199"
+msgstr "Vous avez eu vent d'une nouvelle prometteuse la nuit dernière alors que vous alliez vous couchez. Il semble que Crag et vous ne soyez pas les seuls à combattre les Nécromanciens. Un rôdeur et un druide, Gelu et Gem, s'attaquent également aux forces des morts-vivants, mais ils agissent sur AvLee. Vous n'aviez pas réalisé que l'influence du Nécromancien s'étendait si loin. Vous écrivez rapidement une lettre expliquant votre situation et leur envoyez, espérant qu'ils vous retrouveront plus tard."
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:02eef2dca1f1c6f4"
+msgstr "Peu de temps après votre association avec Crag Hack, vous tombez sur une région d'Erathia complètement envahie par les morts-vivants. Etant un barbare assoiffé de sang, Crag voulut se précipiter et s'occuper lui-même de tous les Nécromanciens. Le convaincre de rester et de rassembler une armée fut plus facile que vous ne le pensiez. Tout ce que vous avez eu à faire fut de lui suggérer qu'une fois l'armée rassemblée, il pourrait écraser tous les morts-vivants de cette région d'ici quelques semaines. Finalement, il acquiesça... Au moins il a un peu de cervelle pensez-vous alors qu'il sort de la pièce "
+
+msgctxt "scenario.5.event.5.message"
+msgid "fnv:00981b3e1739a269"
+msgstr "Le rapport de l'éclaireur en main, vous réalisez que les forces du Nécromancien sont beaucoup plus imposantes que prévu. Non seulement elles vont vous encercler, mais ils sont trois fois plus nombreux que nous !... Je dois informer Crag Hack de tout cela immédiatement !"
+
+msgctxt "scenario.5.event.6.message"
+msgid "fnv:f90e067e0efc459d"
+msgstr "La construction des villes est en bonne voie. Cela va plus lentement que vous ne le souhaiteriez, mais sans raison aucune, vous avez l'impression que les problèmes vont bientôt arriver. Mal à l'aise, vous envoyez des éclaireurs en reconnaissance. Espérons qu'ils ramèneront des renseignements sur l'ennemi."
+
+msgctxt "scenario.5.event.7.message"
+msgid "fnv:6f4ad116b894116a"
+msgstr "Vous riez tout bas lorsque vous réalisez que c'était folie de vous être associé à ce... ce... ce Barbare. La réponse de Crag vous était parvenue il y a peu de temps. Voici ce qu'il disait : \" Nous construisons, nous écrasons. Ne craignez pas ces choses puantes. \" C'était plutôt brutal comme message. Réalisant que ce Barbare se précipitera probablement dans la bataille à moitié préparé, vous hurlez des ordres pour accélérer les préparations."
+
+msgctxt "scenario.5.event.8.message"
+msgid "fnv:aaaff787487adebc"
+msgstr "Voilà, je suis presque prêt. Je pense qu'il est temps d'organiser une rencontre avec Crag Hack pour discuter d'un plan d'attaque. Vous appelez un messager et écrivez rapidement une lettre pour le rencontrer dans les prochaines semaines."
+
+msgctxt "scenario.5.event.9.message"
+msgid "fnv:3e638877cb9cdd2a"
+msgstr "Crag Hack est arrivé aujourd'hui, et il était impatient de mettre au point une stratégie pour écraser les Nécromanciens. Il avait de l'expérience, expliquant comment il avait tué beaucoup de Nécromanciens pour des objets magiques. Ces objets magiques étaient supposés lui apporter richesse, territoire et femmes. Mais ça n'est jamais arrivé parce que Sandro l'a dupé sur cette affaire. Maintenant il veut juste tuer pour se relaxer. Je lui ai dévoilé mes plans, lui démontrant qu'actuellement, plus il attendait, plus il aurait de nécromanciens à tuer. Il semblait être d'accord, mais je n'étais pas convaincu quand il est parti."
+
+msgctxt "scenario.5.event.10.message"
+msgid "fnv:253071dfdcbff797"
+msgstr "Un messager est arrivé il y a peu de temps m'informant que Gem et Gelu veulent me rencontrer à Bragden, qui est au nord-ouest de Deyja. \" Bien \", pensez-vous, \" dès que nous en aurons fini ici nous partirons. \""
+
+msgctxt "scenario.6.map.name"
+msgid "fnv:3ae70f59a7198dbe"
+msgstr "Agents de la Vengeance"
+
+msgctxt "scenario.6.map.description"
+msgid "fnv:6b6e0f9343f263f5"
+msgstr "Vous devez prendre le Château Crypthome pour gagner le scénario. Cependant, si Gem ou Gelu sont vaincus, le scénario est perdu. Les héros sont limités au 33ème niveau mais garderont leur expérience, leurs compétences et leurs sorts au prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.38.67.0.name"
+msgid "fnv:1fc81dad4d61bfd4"
+msgstr ""
+
+msgctxt "scenario.6.object.35.71.0.sign.text"
+msgid "fnv:688076e0fb269729"
+msgstr "Vers Blagden"
+
+msgctxt "scenario.6.event.1.message"
+msgid "fnv:b43c6fd628776973"
+msgstr "Gelu : Après avoir appris que Sandro était derrière le meurtre de lord Falorel, j'ai enquêté un peu plus et j'ai découvert que les Seigneurs Dragon que j'ai détruits n'étaient pas des criminels. Ils étaient véritablement des Seigneurs de la Frontière d'AvLee. Je devais une explication au Conseil des Anciens d'AvLee et accepterai leur jugement pour ma faute. Le Conseil fut sceptique, mais après avoir consulté leur Oracle, ils décrétèrent que je devais participer à une campagne punitive contre Deyja pour faire amende. Je me sens lié par l'honneur en acceptant leur jugement, et ai donc pris un congé auprès de la Garde Forestière."
+
+msgctxt "scenario.6.event.2.message"
+msgid "fnv:57502590dab70a47"
+msgstr "Gem : La poupée s'est approchée de moi. Elle était semblable à celle que ma sœur a eu juste avant de mourir. Je me souviens avoir pensé qu'elle était la fille la plus chanceuse du monde pour avoir une poupée comme ça. Puis la horde de squelettes tua tout le monde dans mon village. Je fus la seule survivante. Je suis HEUREUSE que le Conseil des Anciens m'ait choisie pour accompagner celui qui punira Deyja."
+
+msgctxt "scenario.6.event.3.message"
+msgid "fnv:2aed16a5004d7240"
+msgstr "Gem : j'ai reçu un message d'Ethric aujourd'hui. Ethric dit que Sandro fut son apprenti il y a des années. Il dit que Sandro s'enfuit et devint un Nécromancien ! Il y avait d'autres mauvaises nouvelles. Ethric dit que Sandro pourrait essayer de construire un puissant objet magique à partir de tous les objets magiques que j'ai réunis pour lui. J'étais si furieux, que j'ai hurlé. Aucun de mes soldats ne put m'approcher pendant une heure. Je dois informer Gelu et le Conseil des Anciens."
+
+msgctxt "scenario.6.event.4.message"
+msgid "fnv:14a3fe7288883986"
+msgstr "Gelu : J'ai reçu un message de Gem aujourd'hui. Elle a découvert que Sandro est un Nécromancien. Elle semblait furieuse. Elle dit que Sandro pourrait avoir crée un puissant objet magique à partir de tous les objets magiques qu'elle a réunis pour lui. Je me demande si les Seigneurs d'AvLee ont leur part dans ce plan ?"
+
+msgctxt "scenario.6.event.5.message"
+msgid "fnv:1822e11106088d05"
+msgstr "Gelu : Mes éclaireurs ont rencontré des irréguliers erathiens aujourd'hui. Ils faisaient partie d'une milice de la ville de Clovergreen. Ils connaissaient Gem. Ils ont aussi fourni des informations intéressantes. Deux Barbares nommés Crag Hack et Yog envahissent actuellement Deyja. Je dois prévenir Gem et envoyer un message au Haut Commandement d'Erathia."
+
+msgctxt "scenario.6.event.6.message"
+msgid "fnv:3b448fa4dac2e303"
+msgstr "Gem : Aujourd'hui j'ai reçu des nouvelles de Gelu concernant une paire de Barbares attaquant Deyja à partir des Terres Contestées. A ma surprise, une heure plus tard, quelques uns de mes éclaireurs elfes escortaient des espions Orc m'apportant un message. Il provenait d'un héros Barbare bleu nommé Yog. Hmm, je l'ai rencontré une fois en Enroth. Il accompagne un autre Barbare nommé Crag Hack. J'ai entendu parlé de Crag aussi. Yog et Crag Hack sont en colère contre les Nécromanciens, Sandro en particulier. Quoi ?! Crag a réuni des objets magiques pour Sandro, qui FORMENT une puissant objet magique ! Ethric avait raison !"
+
+msgctxt "scenario.6.event.7.message"
+msgid "fnv:3131478408ef4c63"
+msgstr "Pour exprimer leur déplaisir concernant Sandro, les Barbares ont décidé d'envahir Deyja, mais Yog veut savoir ce qui se passe vraiment. C'est une bonne synchronisation pour notre campagne. Nous attaquons Deyja par le Nord pendant qu'ils attaquent sur l'ouest. Les Erathiens vont être dans tous leurs états quand ils vont entendre parler de Yog et Crag. Je veux parler à Yog. Où est cette carte ? Hmm, Gelu et moi devons d'abord prendre le Château Crypthome pour sécuriser cette partie de Deyja, puis nous demanderons à Yog et Crag de nous retrouver, Gelu et moi-même, dans un lieu nommé Blagden."
+
+msgctxt "scenario.7.map.name"
+msgid "fnv:0f581316189e3ad9"
+msgstr "La colère de Sandro"
+
+msgctxt "scenario.7.map.description"
+msgid "fnv:0feee24ce5386a94"
+msgstr "Exterminez toutes les forces ennemies pour gagner le scénario. Cependant, si Sandro est vaincu, le scénario est perdu. Sandro est limité au 40ème niveau mais gardera son expérience, ses compétences et ses sorts au prochain scénario."
+
+msgctxt "scenario.7.object.25.6.0.event.message"
+msgid "fnv:fd96a7d68d7c264f"
+msgstr "Quelque chose vous dit que c'est trop beau pour être vrai."
+
+msgctxt "scenario.7.event.1.message"
+msgid "fnv:e0cc75fdc240bab7"
+msgstr "Les actes héroïques des Rôdeurs d'AvLee et de quelques Barbares agissant à partir d'Erathia permirent d'éliminer les opposants au sacre de Finneas Vilmar. Grâce à cet heureux événement il fut rapidement couronné, et vous avez maintenant la tâche d'anéantir les ennemis qui ont envahi le pays. Des espions sont déjà infiltrés dans les armées ennemies pour découvrir ce que vous pouvez."
+
+msgctxt "scenario.7.event.2.message"
+msgid "fnv:653c7b42cb4f64c3"
+msgstr "Vos espions ont envoyé des messages, et les nouvelles ne sont pas bonnes. Les deux groupes sont alliés, mais il est probable qu'ils souffrent moralement. Les troupes d'AvLee, d'Erathia et de Krewlod sont toutes en station dans ces châteaux. Il vous sera facile d'exploiter cette faiblesse vitale. Avec l'Armure des Damnés et la Cape du Roi des Morts en votre possession, vous les surprendrez facilement et jèterez ces envahisseurs hors de vos territoires."
+
+msgctxt "scenario.7.event.3.message"
+msgid "fnv:9def6cce8f9c8e97"
+msgstr "D'autres informations ont été obtenues, et vous riez presque en entendant les nouvelles. Crag Hack, le barbare sans cervelle, saccage tout sur son chemin, espérant vous mettre en pièces. Il veut toujours son or, un titre et une terre. C'est presque risible, presque. Crag Hack n'est pas un ennemi à sous-estimer. Ses récentes activités ont stoppé les récoltes sur les terres d'Erathia, et il a assemblé la Statue de Légion, permettant aux Erathiens de faire croître leur population. Ce à quoi vous ne pourrez faire face. Mr. Hack aura son dû, avec votre permission."
+
+msgctxt "scenario.7.event.4.message"
+msgid "fnv:af6b80de35ea9d43"
+msgstr "Un autre de vos \"vieux\" ami s'oppose à vous aujourd'hui. Gem, la femme Druide, a pris les armes et fut responsable du massacre de Lord Fayette et de son armée de morts-vivants. Cela fut un tel gâchis ! Elle fut capable de vaincre l'armée que vous lui aviez confiée et de tuer un excellent Chevalier de la Mort. Quel dommage, il semblait être un type bien. Ca ne fait rien. Elle a assemblé les pièces de la Cape du Roi de la Mort. Elle a bien sûr envoyé une lettre à Ethric, l'informant de votre localisation. Elle fera une adorable liche. "
+
+msgctxt "scenario.7.event.5.message"
+msgid "fnv:893970669c9593e0"
+msgstr "Un nouvel individu dirige la force brute de Crag Hack. Son nom est Yog. Ou bien votre espion a découvert un individu véritablement intéressant ou bien il a mangé trop de champignons. Yog est complètement bleu et a les traits d'un très grand Génie. D'après vos sources, il fut jadis un magicien et a mentionné l'Alliance Angélique quelques fois. Vous ne vous souciez pas de ce qu'il pu être jadis, mais ce nouvel objet magique mentionné retient votre attention. Quelques nuits à la bibliothèque serait une excellent façon de passer votre temps."
+
+msgctxt "scenario.7.event.6.message"
+msgid "fnv:d8a66c14d55d6118"
+msgstr "Votre contact dans le camp du Rôdeur est revenu avec des informations concernant votre quatrième adversaire. Celui-là est un autre individu intéressant, un elfe blanc nommé Gelu. Au début vous avez cru qu'il était albinos, mais sa chevelure d'un roux flamboyant démontre que c'est demi-elfe Vori. Ce Rôdeur fait partie d'une unité de forces spéciales érathienne opérant à AvLee. Il enquêta sur la mort de Lord Falorel, le vampire qui s'est fait passer avec succès pour un seigneur d'AvLee... jusqu'à que vous empoisonniez Falorel parce qu'il était devenu trop puissant. Maintenant vous allez devoir vous occuper de ce maudit Rôdeur, qui jadis vous fit une petite faveur en occupant les troupes d'AvLee."
+
+msgctxt "scenario.7.event.7.message"
+msgid "fnv:54708d12a9b3520c"
+msgstr "Les nuits passées à la bibliothèque ont été payantes. Vous avez découvert ce qu'était l'Alliance Angélique. C'est une puissante épée combinant six autres pièces et permettant aux trois villes alliées de ne pas souffrir de pénalités morales peu importe quel héros porte l'épée. Il est de la plus haute importance que ces héros ne partent pas à la recherche de cet objet magique. Avec un tel objet, ils ont effectivement une chance contre vous."
+
+msgctxt "scenario.7.event.8.message"
+msgid "fnv:c1c4bdd939d5b67e"
+msgstr ""
+"Il est devenu clair que vous chasserez ces ennemis hors de Deyja mais vous ne pourrez atteindre les porteurs d'anneaux. Ils se replieront vers des villes et des camps mieux armés et mieux entraînés à l'extérieur des frontières de Deyja.\n"
+"\n"
+"Ca n'aura aucune incidence. Vous les vaincrez et continuerez à avancer sur l'Antagarich. Bientôt, très bientôt, vous serez le maître de ce monde. "
+
+#. same: the release has the same text
+msgctxt "scenario.8.map.name"
+msgid "fnv:12d15f6f5b1e01de"
+msgstr ""
+
+msgctxt "scenario.8.map.description"
+msgid "fnv:3ad7505c693bd59d"
+msgstr "Vaincre les Rôdeurs et les Barbares opposés à Sandro et ses forces de morts-vivants pour gagner le scénario. Cependant, si Sandro est vaincu, le scénario est perdu. Sandro est limité au niveau 40 mais gardera son expérience, ses compétences et ses sorts au prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.14.5.0.name"
+msgid "fnv:e450c58e473368d3"
+msgstr ""
+
+msgctxt "scenario.8.town.14.5.0.event.1.message"
+msgid "fnv:21cc51e2f1c00e41"
+msgstr "Voici des troupes pour l'ordinateur."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.38.4.0.name"
+msgid "fnv:2fa96132c33798fb"
+msgstr ""
+
+msgctxt "scenario.8.town.38.4.0.event.1.message"
+msgid "fnv:d0fa2f221108ae15"
+msgstr "Voici des troupes pour l'ordinateur"
+
+msgctxt "scenario.8.town.38.4.0.event.2.message"
+msgid "fnv:092c6088dab480b8"
+msgstr "Servez-vous parmi ces ressources"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.67.3.0.name"
+msgid "fnv:28af47076f8cdbcc"
+msgstr ""
+
+msgctxt "scenario.8.town.67.3.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "Voici des créatures pour l'ordinateur."
+
+msgctxt "scenario.8.town.20.66.0.name"
+msgid "fnv:b1fabaaac913398d"
+msgstr "Chez Crag"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.28.21.0.name"
+msgid "fnv:3b3ecfdb1b3f8d88"
+msgstr ""
+
+msgctxt "scenario.8.town.28.21.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "Voici des créatures pour l'ordinateur."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.71.15.0.name"
+msgid "fnv:786c3ff8b8f20f8e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.50.60.0.name"
+msgid "fnv:62c6f6af2ed07d32"
+msgstr ""
+
+msgctxt "scenario.8.town.50.60.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "Voici des créatures pour l'ordinateur."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.34.55.0.name"
+msgid "fnv:68f8d616d9a37151"
+msgstr ""
+
+msgctxt "scenario.8.town.34.55.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "Voici des créatures pour l'ordinateur."
+
+msgctxt "scenario.8.object.5.3.0.event.message"
+msgid "fnv:b0f0a31a2b7e12ad"
+msgstr "Voulant prendre le contrôle de la Carrière, vous ne voyez pas la Garde Forestière se rapprocher silencieusement, et préparer une embuscade. N'ayant plus le choix, vous préparez votre défense."
+
+msgctxt "scenario.8.object.67.21.0.event.message"
+msgid "fnv:fc2f9c78da6f8741"
+msgstr "La ville de Silver Falls se trouve plus loin, et alors que vous traversez un passage rocheux, il devient évident que la ville est mieux défendue que vous ne l'espériez. La Garde Forestière patrouille ici, et ils vous encerclent."
+
+msgctxt "scenario.8.object.13.18.0.event.message"
+msgid "fnv:ee961f6238ad5082"
+msgstr "En déplaçant vos troupes sur le terrain, le moindre bruit attire votre attention. Il est trop tard ! La Garde Forestière attaque !"
+
+msgctxt "scenario.8.object.27.2.0.event.message"
+msgid "fnv:915e2f1f2326918c"
+msgstr "Vous précipitant sur l'or que le Moulin a à vous offrir, vous ne remarquez pas l'approche silencieuse des elfes se refermant sur vos arrières. Piégé, vous vous retournez et faîtes face à vos attaquants."
+
+msgctxt "scenario.8.object.12.56.0.event.message"
+msgid "fnv:d55824edb8b3036a"
+msgstr "Espérant gagner plus de soufre, vous repoussez le feuillage, mais tombez face à face avec la Garde Forestière. Vous ne pouvez fuir, et êtes attaqué par la force de combat d'élite."
+
+msgctxt "scenario.8.object.32.57.0.event.message"
+msgid "fnv:0b35567a3de1f0a4"
+msgstr "Thestlemore est protégé par quelques elfes, mais vous suspectez un piège. Incapable de voir quelqu'un d'autre à proximité, vous êtes totalement surpris quand ils surgissent du sol même et encerclent vos troupes. Une fois encore vous faîtes face à la Garde Forestière."
+
+msgctxt "scenario.8.object.3.8.0.event.message"
+msgid "fnv:a2e3b9f57e1401e3"
+msgstr "Les quelques gardes Forestiers réunis ici ne sont pas une menace pour vos troupes. Avant de vous affronter, l'un deux s'enfuit pour ramener des renforts. Ce ne serait pas une bonne idée de retourner à cet endroit une fois que vous en aurez fini avec ce groupe."
+
+msgctxt "scenario.8.object.62.5.0.event.message"
+msgid "fnv:524eb7209a257609"
+msgstr "Après avoir réussi à passer au travers de la garnison, vous êtes quand même encerclé par plus de troupes. Il semble que la Garde Forestière appelle cet endroit son territoire. L'un des elfes fait un pas en avant et déclare : \" Je suis Caleb. Vous ne me vaincrez pas ! \" Le sourire aux lèvres, vous avancez pour l'éradiquer de ce monde."
+
+msgctxt "scenario.8.object.56.65.0.event.message"
+msgid "fnv:10e000dc90d0cadb"
+msgstr "Vous recherchez du mercure fabriqué dans un labo d'Alchimiste mais vous ignorez l'activité ennemie potentielle. Malheureusement, vous auriez dû écouter vos éclaireurs car la Garde Forestière vous attaque !"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.12.44.0.name"
+msgid "fnv:327d48460b59b8dd"
+msgstr ""
+
+msgctxt "scenario.8.event.1.message"
+msgid "fnv:0df1896b29b04312"
+msgstr "Faire sortir les troupes d'AvLee, d'Erathia et de Krewlod de la ville de Deyja fut plus facile que vous ne le pensiez. Votre nouvelle tâche sera plus difficile. Pour lancer une attaque qui ne laissera pas une frontière ouverte, les deux frontières doivent être attaquées. Finneas souhaite que vous gèreriez cette affaire personnellement. Sa foi en vos capacités est touchante, mais viendra un temps où vous souhaiterez ne pas avoir à mener ces batailles personnellement. "
+
+msgctxt "scenario.8.event.2.message"
+msgid "fnv:539a3d967ce19f65"
+msgstr "Finneas vous a envoyé un message; le ton était arrogant et autoritaire comme s'il contrôlait la situation. Vous partez pour quelques mois, et il croit soudainement mener la danse ! Les idioties que ces courtisans murmurent dans son oreille ont dû lui monter à la tête Cette sorte d'attitude n'est pas tolérable, et ne sera pas permise. Heureusement, votre présence est requise à la cour, vous allez donc rapidement vous y rendre afin de remplir certaines obligations. Vous rappèlerez à Finneas qui commande vraiment."
+
+msgctxt "scenario.8.event.3.message"
+msgid "fnv:10f1f4697aff3d96"
+msgstr "Ce fut un plaisir d'apparaître à la cour et de voler dans les plumes de Finneas. Il était plutôt ennuyé de vous voir et dû se retirer tôt pour se reprendre. Les rumeurs circulant sur le château n'étaient pas bonnes. Vous rappelez à Finneas dans ces quartiers privés que c'est vous qui l'avez mis sur le trône et que c'est vous qui pourrait l'en faire choir. Les marques de vos doigts osseux sont maintenant présents sur sa poitrine, un petit sort que vous avez récupéré il y a des années. Finneas ne vous remettra pas en colère de si tôt."
+
+msgctxt "scenario.8.event.4.message"
+msgid "fnv:59b7f1ab2b0b58fd"
+msgstr "Les espions ont confirmé vos craintes. Yog le Barbare a encouragé ses camarades à chercher l'Alliance Angélique. Dès que les renforts arriveront, ils partiront à la recherche des pièces nécessaires. On suspecte qu'AvLee serait capable de fournir plus de troupes au plus tôt d'ici deux semaines. Gryphonheart est inquiet et a envoyé des hommes pour qu'ils recensent combien d'hommes sont nécessaires et pourquoi les Barbares défendent la frontière d'Erathia. Avec tant de troupes en mouvement, vous allez devoir conquérir ce royaume rapidement. Si ces quatre héros réussissent à réunir toutes les pièces pour l'Alliance Angélique, vous pourriez perdre."
+
+msgctxt "scenario.8.event.5.message"
+msgid "fnv:1f140cffc83d7654"
+msgstr "Les troupes pour AvLee sont arrivées et vont poser un problème. Il serait sage que cette zone soit sûre rapidement afin que vous puissiez repousser leurs lignes et les tenir à l'écart en utilisant moins de troupes. Faire durer cette bataille n'est pas une bonne idée."
+
+msgctxt "scenario.8.event.6.message"
+msgid "fnv:fd8d0338ea2d3239"
+msgstr "Vous pourriez ne pas gagner si cela continue. Des troupes d'Erathia sont arrivées, et elles sont déjà dans les châteaux. Avec tous ces renforts, l'Alliance Angélique ne sera pas nécessaire."
+
+msgctxt "scenario.8.event.7.message"
+msgid "fnv:5d4ca6663a124b0a"
+msgstr "De mauvaises nouvelles sont arrivées sous forme de poussière et d'os. En patrouillant sur le territoire d'AvLee, vos éclaireurs sont tombés nez à nez avec le groupe d'élite connu sous le nom de Garde Forestière. Vous savez que Gelu, le demi-elfe Vori, est un membre de ce groupe, mais vous êtes certain qu'un autre les dirige. Qui ? Voilà la question, mais vous ne savez à qui demander."
+
+msgctxt "scenario.8.event.8.message"
+msgid "fnv:8ba11e29108bffba"
+msgstr "Le Capitaine de la Garde Forestière est Caleb, un elfe extrêmement compétent. Si vous pouviez le tuer, les raids disparaîtraient certainement. Ils sont de plus en plus audacieux au fil des semaines, comme si le désespoir était une force directrice. Débarrassez-vous du leader et le reste se désintégrera. "
+
+msgctxt "scenario.8.event.9.message"
+msgid "fnv:40564d24760eb43c"
+msgstr "Vous suspectez que Caleb se trouve vers Foretdale, une ville en AvLee localisée au nord et à l'est de vos châteaux principaux. Avec de la chance vous devriez l'attraper ici, peut-être en pleine sieste. La rumeur dit qu'il porte l'Arc d'Archer d'Elite, et que ce puissant arc serait très utile entre vos mains."
+
+msgctxt "scenario.9.map.name"
+msgid "fnv:0945522d10c463da"
+msgstr "Persévérer, Chercher"
+
+msgctxt "scenario.9.map.description"
+msgid "fnv:1b572a95d6c4c615"
+msgstr "Gem et Gelu doivent trouver les Sandales Sacrées, le Heaume de l'Illumination et le Collier de Béatitude. Cependant, si l'un deux est vaincu, vous avez perdu. Ils sont limités au 37ème niveau mais garderont leur expérience, leurs compétences et leurs sorts au prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.47.7.0.name"
+msgid "fnv:8f8bfa828abbc1ef"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.22.8.0.name"
+msgid "fnv:7589f257a0ceefb6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.6.25.0.name"
+msgid "fnv:005ad7f1b198930d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.63.26.0.name"
+msgid "fnv:c912a9814daf1fb4"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.32.69.0.name"
+msgid "fnv:5ae4265be17bb324"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.44.65.0.name"
+msgid "fnv:9e15a760251462a0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.19.40.0.name"
+msgid "fnv:229a3dec45631c32"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.62.49.0.name"
+msgid "fnv:e36d7346050b8aa0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.46.41.0.name"
+msgid "fnv:352c0371b391bd31"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.9.60.0.name"
+msgid "fnv:baef5bbbb4b517fd"
+msgstr ""
+
+msgctxt "scenario.9.object.27.30.0.event.message"
+msgid "fnv:b581061b19851ab1"
+msgstr "Un groupe de réfugiés approche, l'air désespéré et affamé. Au moment où vous tendez votre main en toute amitié, vous réalisez que c'est un piège."
+
+msgctxt "scenario.9.object.65.38.0.event.message"
+msgid "fnv:4880034b0efb5db1"
+msgstr "Un jeune garçon est étendu sur la route, meurtri et brisé. Il tient dans ses mains une petite boîte. Il vous la tend lorsque vous passez, et vous la prenez alors qu'il meurt. A l'intérieur, vous voyez un cadeaux magnifique. Comment cela a-t'il pu tomber entre les mains de ces seigneurs de la guerre ? Peut-être est-ce un cadeau du ciel ?"
+
+msgctxt "scenario.9.object.3.44.0.event.message"
+msgid "fnv:1e1e36c710535722"
+msgstr "Assise à côté du puits se trouve une étrange petite femme se parlant à elle-même. Elle est habillée d'une robe de tissu grossier et a des fleurs dans ses cheveux. Doucement vous approchez. Même le plus petit geste la fait hurler. Elle serre ses mains contre sa poitrine et recule. Alors que vous tentez de vous excuser, elle pointe un doigt vers vous et crie une avertissement ou un sort. Vous sentez un picotement et un frisson secouer votre corps. Un sentiment d'épouvante vous envahit."
+
+msgctxt "scenario.9.event.1.message"
+msgid "fnv:cae6ea80819698b4"
+msgstr "Après leur récente défaite, Gem et Gelu ne savaient que faire. Ils avaient besoin d'une arme, quelque chose pour vaincre tous les objets magiques réunis de Sandro. Grâce aux informations du Barbare Yog, il connaissaient la localisation approximative de trois des pièces de l'Alliance Angélique. Ces pièces étaient cruciales pour arrêter ce fou de Sandro et sa marionnette, le Roi Vilmar."
+
+msgctxt "scenario.9.event.2.message"
+msgid "fnv:bffd11b19a88198c"
+msgstr "Les fermiers locaux passant près de votre armée ont repéré les Sandales Sacrées. Ils vous disent qu'elles sont localisées au sud, près de la ville de Berrinton."
+
+msgctxt "scenario.9.event.3.message"
+msgid "fnv:e1e37e1e2d6b9a62"
+msgstr "Un éclaireur rapporte à Gem qu'il a localisé le Collier de Béatitude près de la ville de Jared's Hill au sud. La garde y est renforcée, une approche discrète est donc de rigueur. Peut-être qu'une pièce d'or pourrait être glissée dans des mains opportunes en passant au poste de garde."
+
+msgctxt "scenario.9.event.4.message"
+msgid "fnv:f1410e6c8eba47cf"
+msgstr ""
+"De l'autre côté d'un petit affluent de la Rivière Shandar, s'étend une région d'Erathia qui fut une zone critique durant la Guerre du Bois. Les deux opposants se disputèrent et contrôlèrent cette région de nombreuses fois pendant cette période, la dévastant et la ruinant. Actuellement les deux Seigneurs de Guerre qui ont prêté allégeance à Erathia la contrôlent maintenant, mais Gelu me dit que ce n'est pas officiel. Ils suivent la bannière d'Erathia parce que ça les arrange pour l'instant, mais en réalité, ils ne sont fidèles qu'à eux-même.\n"
+"\n"
+"Les Sandales Sacrées seraient localisées ici, mais le Heaume de l'Illumination et le Collier de Béatitude ne sont que des rumeurs. Ces gens ne verront pas l'intérêt de nous aider, et ne renonceront pas aux objets magiques sans combattre. Quelle pitié que nous ayons à faire couler le sang de gens innocents pour sauver nos vies et stopper ce fou de Sandro. Mais tel est le destin de ces imbéciles."
+
+msgctxt "scenario.9.event.5.message"
+msgid "fnv:b2189fc634b116b9"
+msgstr "Bien que les forces du Nécromancien nous aient mis en déroute, nous serons en mesure de les chasser de nos terres une fois que l'Alliance sera forgée. Nous aurons besoin de garder la tête froide pour les prochains mois pendant nos recherches. Avec la localisation des Sandales et du collier de Béatitude, notre morale s'améliore. Si les puissances célestes sont avec nous, nous l'emporterons."
+
+msgctxt "scenario.9.event.6.message"
+msgid "fnv:1b048374f29c24b1"
+msgstr ""
+"L'absence de nouvelles de Crag ou de Yog inquiète Gelu. Il fait les cent pas, tracassé par ce manque d'information. Ont-ils réussi ? Ont-ils échoué ? S'ils ne localisent pas les pièces qu'ils recherchaient, qu'adviendra-t'il du peuple d'AvLee ou d'Erathia ?\n"
+"\n"
+"Son pâle visage se crispe alors qu'un mauvais pressentiment l'envahit. Il passe en revue ses troupes avec un sentiment de crainte et d'incertitude. Ceci est peut-être une ruse, tout comme celles utilisées pour Gem et Crag Hack. Cela semble bien trop facile."
+
+msgctxt "scenario.9.event.7.message"
+msgid "fnv:b18f38ec10997102"
+msgstr ""
+"Un coursier arrive devant Gem et lui présente un message. Le message, provenant du Conseil des Anciens, est le suivant :\n"
+"\n"
+"\" Gem, vous devez faire vite, car le peuple d'AvLee se fait massacrer comme du bétail, c'est une vrai boucherie. Celui appelé Sandro relève nos morts pour les faire siens. Ceux qui conviennent deviennent même ses forces les plus puissantes. En tout état de cause nous pensons que ses légions atteindront des proportions inimaginables en quelques mois. Vous devez arrêter ceci immédiatement. Hâtez vos recherches, car nous sommes morts sans cet objet magique."
+
+msgctxt "scenario.9.event.8.message"
+msgid "fnv:a18f99acaa02dc09"
+msgstr "En se penchant sur sa coupe, Gem a souvent appris la véritable nature des choses l'entourant. C'est ainsi qu'elle dévoila à Gelu le stratagème de Sandro, qu'il utilisait Vilmar comme une marionnette pour contrôler Deyja dans l'ombre. Ceci lui permettait de garder le contrôle mais de ne pas être une cible, un plan rusé en fait. Cependant, il sous estima l'intelligence de ceux qu'il dupa. Il ne pensa pas à la roublardise de Crag Hack ou à l'ingéniosité de Gem. Il n'en avait peut-être que faire, préférant croire qu'il aurait les objets magiques en sa possession bien avant que sa ruse ne soit détectée. Qui sait ?"
+
+msgctxt "scenario.9.event.9.message"
+msgid "fnv:2f19e385fae234e1"
+msgstr "Un nuage froid et gris est descendu sur la terre aujourd'hui. Les feux de la guerre ont brûlé intensément alors que les ténèbres s'abattaient sur les champs et les prairies. Des nouvelles de la défaite des régions ouest d'AvLee étaient arrivées. Gelu, le regard plus dur que jamais, se remémora son éternelle tactique pour obtenir la victoire. Gem, cependant, choisit une route plus spirituelle, observant des rites mortuaires pour les victimes, une offrande aux puissances célestes pour aider les morts à voyager vers l'au-delà. Plus que jamais, le besoin d'opportunités se faisait sentir.( Now more than ever, the need for expedience was apparent.)"
+
+msgctxt "scenario.9.event.10.message"
+msgid "fnv:3e8a960e72d4a4d7"
+msgstr "Gelu s'assit dans sa tente ce matin là et songea à sa vie. Il a appris à se battre, à se dissimuler et à espionner, mais aucun de ces entraînements ne l'a préparé aux conséquences de ses fautes. Le jour de la rédemption viendra pour lui, mais ce jour n'est pas aujourd'hui. D'abord, il doit jouer son rôle dans la destruction de ce Sandro et de ses armées de morts-vivants. Arrêter ce fou soulagera au moins en partie son âme des fautes qu'il a commises et de la souffrance dispensée lorsqu'il détruisit les seigneurs d'AvLee. Peut-être alors que les démons de son sommeil le laisseront en paix enfin."
+
+msgctxt "scenario.10.map.name"
+msgid "fnv:493f56c84736a904"
+msgstr "Les Frères Barbares"
+
+msgctxt "scenario.10.map.description"
+msgid "fnv:58f882bad52b3e9f"
+msgstr "Crag Hack et Yog doivent trouver l'Epée de Justice, l'Armure Miraculeuse et le Bouclier Cœur de Lion. Cependant, si l'un des héros est vaincu, le scénario est perdu. Ils sont limités au 37ème niveau mais garderont leur expérience, leurs compétences et leurs sorts au prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.start.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.hero.106.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.hero.108.name"
+msgid "fnv:a1be828a2e935f08"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.start.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.hero.105.name"
+msgid "fnv:faf7130016bd73ed"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.hero.111.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.4.start.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.4.hero.103.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.11.11.0.hero.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.13.46.0.hero.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.50.15.0.hero.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+msgctxt "scenario.10.object.69.64.0.sign.text"
+msgid "fnv:2d1f304c16fd2891"
+msgstr "La zone frontalière de Krewlod et d'Erathia. Contrôleur actuel, Roi Boragus de Krewlod."
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.20.34.0.hero.name"
+msgid "fnv:faf7130016bd73ed"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.50.4.0.hero.name"
+msgid "fnv:a1be828a2e935f08"
+msgstr ""
+
+msgctxt "scenario.10.object.22.5.1.artifact.message"
+msgid "fnv:1733eaa29b77978c"
+msgstr "Quelques Dragons de Cristal vous défient pour l'Epée. Voulez-vous les combattre ?"
+
+msgctxt "scenario.10.object.5.50.1.artifact.message"
+msgid "fnv:4eaf760f4fe784aa"
+msgstr "Un petit groupe de Dragons Rouge s'abat sur vous et vous défient pour le bouclier. Voulez-vous les combattre ?"
+
+msgctxt "scenario.10.object.10.44.1.monster.message"
+msgid "fnv:01bbf7bceafa93c9"
+msgstr "Ces Dragons Rouge ont l'air plutôt à l'étroit dans cet endroit et ils décident de se défouler sur vous."
+
+msgctxt "scenario.10.object.50.25.1.artifact.message"
+msgid "fnv:de863de1dec48344"
+msgstr "Une horde de Roi Minotaures furieux vous défie pour l'Armure Miraculeuse. Voulez-vous les combattre ?"
+
+msgctxt "scenario.10.town.54.54.1.event.1.message"
+msgid "fnv:8f89ab07e1c9827e"
+msgstr "Les Renforts arrivent pour les Frères Barbares."
+
+msgctxt "scenario.10.event.1.message"
+msgid "fnv:9596d80209a402b5"
+msgstr "Yog et Crag Hack ont découvert que trois des six objets magiques dont Yog pensait s'être débarrassés pour toujours ont refait surface, achetés par trois frères Barbares vivant dans une petite région contestée de Krewlod. Les frères peuvent penser qu'ils ont le droit sur ces objets magiques, mais il est simplement trop dangereux pour eux d'être en possession de ces pièces, spécialement si Sandro le découvre."
+
+msgctxt "scenario.10.event.2.message"
+msgid "fnv:6b7d774be71070f2"
+msgstr "Alors que Yog et Hack pénètrent sur le territoire des Frères Barbares, un déluge soudain s'abat sur les héros et les sépare. Hurlant à travers les rapides, ils décident de se retrouver plus haut sur la rivière, si possible, pensant qu'elle doit se rétrécir ou s'arrêter quelque part. "
+
+msgctxt "scenario.10.event.3.message"
+msgid "fnv:96c05f3ab56b2e16"
+msgstr "Les éclaireurs rapportent que les frères apportent des renforts provenant de différents endroits de Krewlod pour aider à défendre leurs objets magiques. Conquérir leurs châteaux ici ne signifiera pas qu'ils sont vaincus."
+
+#. same: the release has the same text
+msgctxt "scenario.11.map.name"
+msgid "fnv:0ae93fb50ca42f94"
+msgstr ""
+
+msgctxt "scenario.11.map.description"
+msgid "fnv:ac65d503454b3537"
+msgstr "Vainquez tous les Nécromanciens de cette région et créez l'Alliance Angélique pour gagner. Cependant , si Gem, Gelu, Crag Hack ou Yog est vaincu, vous avez perdu. Les quatre héros sont limités au 40ème niveau mais garderont leur expérience, leurs compétences et leurs sorts au prochain scénario."
+
+msgctxt "scenario.11.object.2.105.0.monster.message"
+msgid "fnv:99f5865e82deee9f"
+msgstr "Ceci est NOTRE carrière, et vous n'êtes pas invité à l'exploiter ! Nous sommes ici depuis longtemps, attendant le matériel nécessaire pour la remettre en service. Ne croyez pas que vous pourrez vous amusez ici et travailler dans cette carrière ! Vous allez mourir, espèce d'idiot !"
+
+msgctxt "scenario.11.object.38.13.0.monster.message"
+msgid "fnv:9de747944552a773"
+msgstr "Vous êtes les bienvenus sur l'exploitation de cette veine de cristal...tant que l'on pourra se nourrir de votre propre sang !"
+
+msgctxt "scenario.11.object.33.102.0.monster.message"
+msgid "fnv:c35c47c29a865887"
+msgstr "Nous serions plus qu'heureux de vous laisser exploiter cette mine d'or, tant que vous nous laissez boire votre sang. Non ? Alors battons-nous !"
+
+msgctxt "scenario.11.object.13.15.0.monster.message"
+msgid "fnv:f9d9985ac8d05a01"
+msgstr "Nous sommes bûcherons depuis des générations, et ceci est NOTRE scierie ! Personne ne nous la prendra !"
+
+msgctxt "scenario.11.object.29.13.0.monster.message"
+msgid "fnv:86d68509821464c4"
+msgstr "Nous sommes les veuves des hommes massacrés par des machines infernales, et nous allons vous empêcher de faire plus de veuves et d'orphelins ! Préparez-vous à mourir !"
+
+msgctxt "scenario.11.object.16.1.0.monster.message"
+msgid "fnv:6c9cb826477a8d50"
+msgstr "Nous avons rassemblé ces trésors, et vous ne pouvez entrer ici ! Puisque vous forcez le passage, nous n'avons d'autre alternative que de vous détruire !"
+
+msgctxt "scenario.11.object.7.66.0.monster.message"
+msgid "fnv:e9881b769cef9ec5"
+msgstr "Ce sont nos trésors, et personne ne pourra toucher ces stupides oiseaux si nous l'avons décidé ! En fait, c'est ce que nous avons décidé : battez-vous ou mourrez !"
+
+msgctxt "scenario.11.object.32.21.0.artifact.message"
+msgid "fnv:fea9549270f96f21"
+msgstr "Cette hache se trouvait jadis dans le Grand Hall mais elle fut volée il y a quelques années. Vous êtes heureux de la récupérer."
+
+msgctxt "scenario.11.object.4.72.0.artifact.message"
+msgid "fnv:82de72b996472b1f"
+msgstr "Peu importe qui est cet Ogre, il ne cesse de laisser traîner ces affaires. Vous le mettriez volontiers à l'amende mais ce qu'il laisse n'est pas vraiment à jeter."
+
+msgctxt "scenario.11.object.49.15.0.artifact.message"
+msgid "fnv:7f2c04481e2a6521"
+msgstr "Quels qu'aient été les opposants, il semble que les Nains ont été vaincus. En écartant les buissons, vous découvrez qui les a vaincus. Voulez-vous fuir ou venger la mort des Nains ?"
+
+msgctxt "scenario.11.object.37.101.0.artifact.message"
+msgid "fnv:0ed9f7dba9b80f25"
+msgstr "Il semble qu'un Ogre a laissé traîner ça. Ce serait dommage de laisser aux ordures un objet aussi utile."
+
+msgctxt "scenario.11.object.45.88.0.artifact.message"
+msgid "fnv:047e698e86fa5159"
+msgstr "Voici une petite bourse et elle est remplie d'or ! Quelle journée ! Vous avez trouvé l'un des objets magiques dont les soldats de la Garde Forestière parlaient. Vous trouverez peut-être les autres aussi."
+
+msgctxt "scenario.11.object.14.93.0.artifact.message"
+msgid "fnv:5973ed4a4a5140f1"
+msgstr "Une paire de bottes en parfait état a été laissée ici. Le propriétaire les a peut-être perdues en courant trop vite. Et bien, vous ne les abandonnerez pas à n'importe qui. Après tout, Sandro pourrait essayer de s'en emparer."
+
+msgctxt "scenario.11.object.54.29.0.artifact.message"
+msgid "fnv:ad44e373d30d81b9"
+msgstr "Cet objet magique provient du Plan Elémentaire de Feu, et il est reconnu que ces ardents habitants n'aiment pas que n'importe qui vole leur propriété."
+
+msgctxt "scenario.11.object.106.56.0.artifact.message"
+msgid "fnv:c991062d71168671"
+msgstr "Généralement le Globe des Pierres est profondément enterré dans la planète, où il est facilement accessible par les Elémentaires de la Terre. Mais, pour une raison quelconque, il a refait surface. Vous savez qu'il sera sous surveillance."
+
+msgctxt "scenario.11.object.51.44.0.artifact.message"
+msgid "fnv:6af13f9e6d9adb66"
+msgstr "Les Dieux de l'Air semblent vous être favorables et ont déposé un objet magique des plus précieux sur votre chemin. La seule question serait : en valez-vous la peine ?"
+
+msgctxt "scenario.11.object.14.72.0.artifact.message"
+msgid "fnv:10d2085ea3d6e930"
+msgstr "Un jeune mage à la barbe brune vous fait signe, vous salut et disparaît promptement. Il a dû se tromper dans son sort parce qu'il a laissé derrière lui ce superbe collier. Tant pis pour lui s'il s'est trompé. Vous ramassez et enfilez le collier."
+
+msgctxt "scenario.11.object.72.107.0.artifact.message"
+msgid "fnv:c85007fe9a6d00e9"
+msgstr "Cet objet magique provient du royaume alternatif des élémentaires ; plus précisément du Plan Elémentaire de l'Eau. Il est reconnu que cet objet magique sera sous surveillance."
+
+#. same: the release has the same text
+msgctxt "scenario.11.town.58.28.0.name"
+msgid "fnv:ebb3393ff40344b4"
+msgstr ""
+
+msgctxt "scenario.11.object.89.8.0.event.message"
+msgid "fnv:0f1f997797eefc7b"
+msgstr "En voyageant à travers ces charmantes mares, vous êtes attaqué par des Elémentaires de l'Eau qui protègent ces eaux avec violence. Sans autre recours, vous vous défendez."
+
+msgctxt "scenario.11.object.89.46.0.event.message"
+msgid "fnv:ed9a3365a3c971e6"
+msgstr "En voyageant à travers les terres désertiques, vous réalisez que ce serait un lieu idéal pour des Elémentaires de la Terre. Aucun autre élément n'est vraiment présent ici, excepté cette pyramide, et ils pourraient vivre relativement en paix. Alors que vous réfléchissez, vos hommes sont encerclés par des Elémentaires de la Terre, qui vivent ici, et qui vous attaquent !"
+
+msgctxt "scenario.11.object.105.87.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "Toute cette terre semble être en feu, comme si les Elémentaires de feu s'étaient pris d'affection pour cette région. Nerveux et sur vos gardes, vous avez à peine le temps d'éviter les Elémentaire de Feu qui se jettent sur vous !"
+
+msgctxt "scenario.11.object.85.80.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "Toute cette terre semble être en feu, comme si les Elémentaires de feu s'étaient pris d'affection pour cette région. Nerveux et sur vos gardes, vous avez à peine le temps d'éviter les Elémentaire de Feu qui se jettent sur vous !"
+
+msgctxt "scenario.11.object.88.77.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "Toute cette terre semble être en feu, comme si les Elémentaires de feu s'étaient pris d'affection pour cette région. Nerveux et sur vos gardes, vous avez à peine le temps d'éviter les Elémentaire de Feu qui se jettent sur vous !"
+
+msgctxt "scenario.11.object.99.83.0.event.message"
+msgid "fnv:6fbb798826f58e46"
+msgstr "Avec tous les Elémentaires de Feu dans la région, vous devriez être plus prudent et évitez de vous retrouvez dans une autre embuscade. Heureusement, il ne semble pas y en avoir à proximité pour l'instant."
+
+msgctxt "scenario.11.object.91.78.0.event.message"
+msgid "fnv:6fbb798826f58e46"
+msgstr "Avec tous les Elémentaires de Feu dans la région, vous devriez être plus prudent et évitez de vous retrouvez dans une autre embuscade. Heureusement, il ne semble pas y en avoir à proximité pour l'instant."
+
+msgctxt "scenario.11.object.103.76.0.event.message"
+msgid "fnv:cc3909222b54cf5d"
+msgstr "Vous n'étiez pas suffisamment sur vos gardes et êtes attaqué par des Elémentaires de Feu !"
+
+msgctxt "scenario.11.object.62.99.0.event.message"
+msgid "fnv:bd5fb980b2ea4f6e"
+msgstr "Cette région est définitivement située plus haut que les autres. Il serait sage de garder un œil ouvert au cas où des Elémentaires de l'Air patrouilleraient."
+
+msgctxt "scenario.11.object.43.91.0.event.message"
+msgid "fnv:4502e856e02ce6a9"
+msgstr "Surgissant des nuages, des Elémentaires de l'Air plongent sur vous, et ils semblent avoir emmené avec eux leurs grands frères, les Elémentaires des Tempêtes ! Ne pouvant vous échapper, vous êtes piégé et obligé de les combattre !"
+
+msgctxt "scenario.11.object.44.5.0.event.message"
+msgid "fnv:af97b46b4d7b62d1"
+msgstr "Passant par cette calme vallée, vous admirez le merveilleux paysage. C'est superbe ici, avec la jolie mare et le cours d'eau bondissant gaiement. Des fleurs éclatantes poussent sous le feuillage vert, et une brise tiède souffle. Malheureusement vous n'êtes pas les seuls dans cette jolie petite vallée : des vers ont élu domicile dans cette région et dans votre corps. Puisqu'il n'y a pas de cure mis à part le temps, vous et vos troupes fonctionneront plus lentement que normalement."
+
+msgctxt "scenario.11.event.1.message"
+msgid "fnv:66ed8dcd9a66d9d3"
+msgstr "Nous sommes séparés des autres par cette crique. Les deux groupes doivent stabiliser leur position et chasser les Nécromanciens des Terres Contestées et d'AvLee. Les Nécromanciens ont main mise sur cette endroit, mais nous devrions pouvoir les en chasser. Il y a des troupes erathiennes éparpillées sur la région, et avec l'Alliance Angélique, nos troupes ne devraient pas avoir de problème pour travailler ensemble."
+
+msgctxt "scenario.11.event.2.message"
+msgid "fnv:e164a77cc88e6cc5"
+msgstr "Des recherches sur la combinaison d'objets magiques avaient continué après que vous quatre soyez partis en quête de l'Alliance Angélique. Les magiciens ont découvert une corne faite de métaux précieux appelée Manne Céleste. Si vous mettez le Flacon Mercurien, l'Anneau Sulfureux, la Cape Cristalline et la Bague des Joailliers ensemble, ils formeront cette Manne Céleste. Des rumeurs ont circulé comme quoi ces objets, ainsi que quelques sacs d'or, se trouveraient dans la région. Les forces de Sandro les recherchent certainement."
+
+msgctxt "scenario.11.event.3.message"
+msgid "fnv:fb7e5b74248ae25c"
+msgstr "Un désastre est arrivé. Des voleurs sont entrés dans le château tard pendant la nuit, ont tué les gardes et ont volé autant d'argent qu'ils pouvaient en prendre. Cela remet en cause votre organisation concernant la construction."
+
+msgctxt "scenario.11.event.4.message"
+msgid "fnv:11bd64ad17f1af67"
+msgstr "Une nuit, un homme arrive dans votre camp, vacille puis s'évanouit sur le sol au pieds de Gem. Elle le soigne rapidement avec sa magie druidique, et il peut alors lui raconter son histoire. Il décrit un lieu où des diablotins ont placé une cachette de trésors volés, mais ce n'est qu'un point de repère où se trouve une merveilleuse sphère fixée sur un socle en or. La sphère tourbillonne comme si elle était emplie de nuages et semble en fait s'épandre sur le sol. Il a vu des créatures magiques faites de rien de plus que de nuages flotter dans et autour de la sphère. Chassé par les Nécromanciens, il ne sait pas si la sphère est toujours là où s'ils l'ont prise."
+
+msgctxt "scenario.11.event.5.message"
+msgid "fnv:4a5808fcd1d07258"
+msgstr "Les éclaireurs de la Garde Forestière reviennent, chacun d'eux apportant des informations intéressantes. Sandro se déplace dans votre direction à la tête d'une grande d'armée. Des généraux ont les pièces de la Manne Céleste, mais elles devraient être facilement récupérables. L'un des éclaireurs, le dernier à revenir, a une information primordiale. Sur les terres stériles du nécromancien s'étend une terre encore plus rocheuse et désertique. Traversable, cette terre contient une sphère avec un socle en or. La sphère semble être faite de limons ou de boue, mais l'éclaireur assure qu'elle a de la puissance. Elle est peut-être déjà tombée aux mains de Sandro, car il en était proche."
+
+msgctxt "scenario.11.event.6.message"
+msgid "fnv:900ab618202f0c64"
+msgstr "Crag sortit de sa tente en jurant. Tout le camp était infesté de mouches et de poux. En temps normal il ne paierait aucune attention à ce genre de choses, mais beaucoup de soldats vont souffrir des conséquences fâcheuses s'ils ne s'en occupent pas. Le coût est énorme pour éliminer les mouches des derniers Béhémoth, Orc, Loup, Cavaliers et de tout le reste des ces êtres poilus."
+
+msgctxt "scenario.11.event.7.message"
+msgid "fnv:37b72edd1dcf9384"
+msgstr "Une bande de pillards s'est abattue sur le camp et a surpris tout le monde ici. Ayant sauvé leur vie de peu, les troupes sont indemnes, mais tout l'équipement doit être remplacé. Les forgerons demandent de plus en plus de minerai pour faire les métaux et plus d'or en paiement."
+
+msgctxt "scenario.11.event.8.message"
+msgid "fnv:b4f4da0aa07e996f"
+msgstr "Sachant que la chance ne vous sourit pas actuellement, une prophète a été engagée pour prévoir les désastres. Elle regardera dans le futur et verra si quelque chose causera encore des désastres. Avec de la chance et un peu de travail, les futurs problèmes peuvent être évités. "
+
+msgctxt "scenario.11.event.9.message"
+msgid "fnv:d1a76e7c5eea51a0"
+msgstr "Des choses étranges ont été vues. Près de la petite ville de Gourney, le sol semble être en feu, mais rien ne brûle à sa proximité. Certains ont vu une sphère spectaculaire siégeant au milieu, des flammes rouges et oranges tourbillonnant à sa surface brûlante. D'autres disent qu'il y a des Elémentaires de Feu qui dansent parmi les flammes, mais personne n'est sûr."
+
+msgctxt "scenario.11.event.10.message"
+msgid "fnv:ccad314698ee7391"
+msgstr "Un Béhémoth, l'un des éclaireurs de Yog, revient en haillons et sale mais aussi très heureux et excité. Il s'écrie : \" J'ai tué une centaine de ces créatures squelettiques avant qu'elles ne me chassent jusqu'ici. Et j'ai vu cette jolie boule au milieu d'une mare aussi loin que j'ai pu aller au sud. C'est à l'est d'ici, loin dans le territoire Nécro. \"  Il gonfle sa poitrine avec fierté, sachant qu'il a rapporté d'importantes informations car Yog a l'air très excité. Un repas et un bain furent offerts au Béhémoth."
+
+msgctxt "scenario.11.event.11.message"
+msgid "fnv:8576162b9d6bcc4c"
+msgstr "Un message est arrivé pour Gelu. Il le lut rapidement et se mit dans une colère noire, hurlant de manière inintelligible et frappant ses points contre les arbres et les rochers. Son second ramassa et lut la note.: \" Nous avons le regret de vous informer que Caleb, Capitaine de la Garde Forestière, fut tué lors de la dernière attaque des Nécromanciens. Nous avons eu confirmation qu'il fut tué par les forces de Sandro. Nous vous demandons de retourner dès que possible à Erathia. Une fois là-bas, vous serez entraînez aux tâches formelles de Capitaine et prendrez le commandement de la Garde Forestière. Félicitations \". Sachant que Gelu devait être très proche de Caleb, ceci ne sera pas une promotion à fêter."
+
+msgctxt "scenario.11.event.12.message"
+msgid "fnv:c483afcf458ad719"
+msgstr "Ce n'est vraiment pas votre semaine. Un messager voyageant de châteaux en châteaux, essayant de coordonner l'assaut, a accidentellement transporté des termites. Il ne les a pas remarquées car il n'avait pas de bois sur lui. Mais les châteaux en font maintenant les frais, et il va falloir beaucoup de bois pour tout reconstruire et beaucoup d'or pour payer l'exterminateur. Ainsi que la femme de l'exterminateur, que vous devrez apaiser avec de jolies gemmes, ou alors il ne viendra pas et vous perdrez toutes vos défenses."
+
+msgctxt "scenario.12.map.name"
+msgid "fnv:f8046b1996b89bfa"
+msgstr "La Chute de Sandro"
+
+msgctxt "scenario.12.map.description"
+msgid "fnv:a53a4bcf564ffcf4"
+msgstr "Vainquez Sandro et toutes ses créatures pour gagner. Cependant , si l'un des quatre héros est vaincu ou ne réussit pas à vaincre les forces de Sandro en quatre mois, vous avez perdu."
+
+#. same: the release has the same text
+msgctxt "scenario.12.player.1.hero.70.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.12.object.67.33.0.hero.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+msgctxt "scenario.12.object.49.29.0.seer.proposal"
+msgid "fnv:ca6421d0f0c04206"
+msgstr "Pour tenir notre position et garder nos espions en place plus longtemps, nous avons besoin de plus de chair à canon pour attirer l'attention. Apportez-nous 50 Hobgobelins, et nous vous donnerons les Bottes de Lévitation. Vous en aurez besoin pour atteindre Sandro."
+
+msgctxt "scenario.12.object.49.29.0.seer.progress"
+msgid "fnv:fc163a8efd018d51"
+msgstr "Vous n'aurez les bottes que si nous avons les 50 Hobgobelins."
+
+msgctxt "scenario.12.object.49.29.0.seer.completion"
+msgid "fnv:f6646d134f678914"
+msgstr "Excellent! Nous pouvons à présent allez plus souvent en reconnaissance à Deyja. Donnez-nous les 50 Hobgobelins, et nous vous donnerons les Bottes de Lévitation. D'ici vous pouvez aller auprès des Gardes à l'extérieur de sa tour. Ils veulent s'échapper mais ne le peuvent. Avec les Bottes de Lévitation ils pourront s'enfuir, et vous pourrez passer les portes pour tuer Sandro... ou au moins lui porter un grand coup."
+
+msgctxt "scenario.12.object.6.2.0.artifact.message"
+msgid "fnv:8df1b2ffb89ccbb1"
+msgstr "Cet ancien traité est gardé depuis des siècles, mais est resté là, sans protection et sans surveillance. Vraiment ?"
+
+msgctxt "scenario.12.object.65.21.0.artifact.message"
+msgid "fnv:7a1b5e83c957e0de"
+msgstr "Les gardiens postés ici par les Seigneurs de l'Eau des siècles auparavant protègent ce traité. Face à de tels adversaires, il n'est pas étonnant que les Nécromanciens en soient encore à se battre."
+
+msgctxt "scenario.12.object.47.42.0.monster.message"
+msgid "fnv:c631a866050c0805"
+msgstr "Ces golems furent postés ici des siècles auparavant pour protéger les deux Traités de Magie volés auprès des Seigneurs Elémentaires. Vous devez vaincre les 200 gardiens pour avoir accès aux précieux livres."
+
+msgctxt "scenario.12.object.59.50.0.seer.proposal"
+msgid "fnv:605be3520eb87108"
+msgstr "Nos frères étaient autrefois de magnifiques dragons qui vivaient sur ces terres. Maintenant ce ne sont que d'hideux fantômes de ce qu'ils étaient jadis, contrôlés par un simple Nécromancien mortel. Si vous apportez la paix à leurs âmes, nous vous donnerons la clé de grands trésors."
+
+msgctxt "scenario.12.object.59.50.0.seer.progress"
+msgid "fnv:f2f28b50f6553675"
+msgstr "Jusqu'à ce que leurs âmes soient en paix, nous ne nous séparerons pas de l'Elixir de Vie."
+
+msgctxt "scenario.12.object.59.50.0.seer.completion"
+msgid "fnv:724635974667b5ba"
+msgstr "Merci beaucoup pour votre fait héroïque. Je sais que c'était difficile de les combattre malgré leur pauvre condition. Voici l'Elixir de Vie. Vous pouvez le garder ou le vendre. Les habitants du souterrain échangeraient cet objet pour quelque chose que vous trouverez plus utile. Cherchez les téléporteurs, et vous trouverez peut-être quelque chose de plus grande valeur."
+
+msgctxt "scenario.12.object.65.7.0.guard.proposal"
+msgid "fnv:22926538f0a061d1"
+msgstr "Nous ne pouvons quitter cet endroit. Seul en volant pourrions nous partir. Les Bottes de Lévitation sont notre seule chance. Nous devons traverser un immense lac, et sans la permission de prendre le bateau, nous sommes bloqués ici. Avec les Bottes, nous pourrions traverser par nous-mêmes et disparaître dans un autre territoire de Deyja."
+
+msgctxt "scenario.12.object.65.7.0.guard.progress"
+msgid "fnv:3ed8ace5c60cf509"
+msgstr "Sans les Bottes de Lévitation nous ne pouvons partir, et vous ne pouvez passer."
+
+msgctxt "scenario.12.object.65.7.0.guard.completion"
+msgid "fnv:50e238940e5ae337"
+msgstr "Donnez-nous les Bottes de Lévitation, et nous vous quitterons pour que vous passiez. Sans quoi nous sommes dans une impasse."
+
+msgctxt "scenario.12.object.13.50.1.seer.proposal"
+msgid "fnv:9e54adbf49615f17"
+msgstr "J'ai désespérément besoin de l'Elixir de Vie. La santé de ma mère se dégrade et l'eau de l'Elixir la soignerait. J'ai juré de donné ma plus chère possession, l'Arc d'Archer d'Elite, si je peux trouver l'Elixir de Vie."
+
+msgctxt "scenario.12.object.13.50.1.seer.progress"
+msgid "fnv:24ccaa7c9a88b6d5"
+msgstr "A moins que vous n'ayez l'Elixir de Vie je n'abandonnerai pas mon arc."
+
+msgctxt "scenario.12.object.13.50.1.seer.completion"
+msgid "fnv:cf7d6c9eb664681b"
+msgstr "Voici l'Elixir ! Où l'avez-vous trouvé ? Peu importe. L'échangerez-vous contre mon Arc d'Archer d'Elite ?"
+
+msgctxt "scenario.12.object.14.51.1.monster.message"
+msgid "fnv:7f7a7ec5199b1e36"
+msgstr "Nous ne laisserons passer personne. Jamison le Prophète essaie d'aider sa mère, qui apporte son soutien à la magie de l'Air et de l'Eau mais qui n'apprécie pas nos pouvoirs. Pour son impudence nous ne laisserons passer personne."
+
+msgctxt "scenario.12.object.21.23.1.seer.proposal"
+msgid "fnv:b1ca57c0752c0770"
+msgstr "J'ai entendu parler d'un ancien objet magique appelé l'Elixir de Vie. En échange de cet objet magique rare, je veux bien vous donner cet vieillerie, le Puits de Mana. Revenez avec l'objet magique et je ferai un échange avec vous."
+
+msgctxt "scenario.12.object.21.23.1.seer.completion"
+msgid "fnv:ef3840a8db1ef2a6"
+msgstr "Quelle belle pièce ! L'échangerez-vous contre le Puits de Mana ?"
+
+msgctxt "scenario.12.object.20.25.1.monster.message"
+msgid "fnv:e4d4c1651c5f73e6"
+msgstr "\"Ceci est notre territoire !\" hurlent les Phénix. \"A mort!\""
+
+msgctxt "scenario.12.object.51.58.1.seer.proposal"
+msgid "fnv:b926ecf7371600e3"
+msgstr "Je cherche l'Elixir de Vie. Cet anneau appartenait jadis à mon grand-père, un mage puissant. Il possède de grands pouvoirs, et je vous le donnerai en échange de l'Elixir."
+
+msgctxt "scenario.12.object.51.58.1.seer.completion"
+msgid "fnv:681d78f1c1240212"
+msgstr "Je vous donnerai l'Anneau des Mages de mon grand-père si vous me donner l'Elixir de Vie."
+
+msgctxt "scenario.12.object.52.58.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "Nous ne permettrons à personne d'entrer dans notre sanctuaire. Nous allons vous liquéfier et vous mettre dans nos mares !"
+
+msgctxt "scenario.12.object.49.25.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "Ceci est notre royaume ! Les mortels ne sont pas les bienvenus ! Préparez-vous à ne faire qu'un avec l'éther !"
+
+msgctxt "scenario.12.object.53.22.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "Ceci est notre royaume ! Les mortels ne sont pas les bienvenus ! Préparez-vous à ne faire qu'un avec l'éther !"
+
+msgctxt "scenario.12.object.46.31.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "Ceci est notre royaume ! Les mortels ne sont pas les bienvenus ! Préparez-vous à ne faire qu'un avec l'éther !"
+
+msgctxt "scenario.12.object.42.30.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "Ceci est notre royaume ! Les mortels ne sont pas les bienvenus ! Préparez-vous à ne faire qu'un avec l'éther !"
+
+msgctxt "scenario.12.object.44.23.1.monster.message"
+msgid "fnv:40f1bdb6bb5d920f"
+msgstr "Nous sommes les gardiens et nous ne vous laisserons pas entrer ici. Ne croyez pas que vous pourrez nous échapper !"
+
+msgctxt "scenario.12.object.56.61.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "Nous ne permettrons à personne d'entrer dans notre sanctuaire. Nous allons vous liquéfier et vous mettre dans nos mares !"
+
+msgctxt "scenario.12.object.52.62.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "Nous ne permettrons à personne d'entrer dans notre sanctuaire. Nous allons vous liquéfier et vous mettre dans nos mares !"
+
+msgctxt "scenario.12.object.54.57.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "Nous ne permettrons à personne d'entrer dans notre sanctuaire. Nous allons vous liquéfier et vous mettre dans nos mares !"
+
+msgctxt "scenario.12.event.1.message"
+msgid "fnv:d487cf1bc7d53ba7"
+msgstr "Nous sommes loin dans le territoire du Nécromancien. Presque tout dépérit ici ; seuls quelques arbres réussissent à s'accrocher à la terre après le passage d'un Nécromancien et de sa magie mortelle. Chacun de nous dirige une ville et a commencé les préparations pour l'assaut final. Sandro est au-delà du désert. Des rumeurs sur des pièges mortels et des bandes de maraudeurs vagabonds nous ont tous rendu méfiants, même l'intrépide Crag Hack."
+
+msgctxt "scenario.12.event.2.message"
+msgid "fnv:08ed553e752e4c1d"
+msgstr "Nous avons hâtivement remis en exploitation les scieries et les carrières. Avec quatre châteaux, nos ressources vont rapidement s'épuiser. Il va être impératif de trouver d'autres ressources et de l'argent pour établir et gérer une ville. Chacun de nous parcourt la campagne, envoyant des éclaireurs. Les Nécromanciens ont essentiellement construit des villes et sont en avance sur nous. J'ai informé notre base, espérant recevoir des renforts, mais je ne sais pas si nous en aurons. "
+
+msgctxt "scenario.12.event.3.message"
+msgid "fnv:98ae4ffe816c732b"
+msgstr "Des rapports sur l'existence d'un téléporteur vers les souterrains ont refait surface. Il paraît qu'il y a des cavernes souterraines emplies de trésors allant au-delà de vos rêves les plus fous. Tout ce que vous devez faire est d'aller près d'un Général de Sandro et d'utiliser le téléporteur."
+
+msgctxt "scenario.12.event.4.message"
+msgid "fnv:e9eae9d153d5667c"
+msgstr "L'un des objets magiques recherché était l'Elixir de Vie. Gelu avait réuni les composants pour Lord Falorel, qui apparemment ne l'avait pas utilisé mais qui au contraire le cacha pour que personne ne l'utilise contre lui. Cet objet magique pourrait être très utile, si on le trouvait. Les mages l'ont localisé dans cette région mais ne connaisse pas son emplacement exact."
+
+msgctxt "scenario.12.event.5.message"
+msgid "fnv:2800cabdf66c4449"
+msgstr "Un mystique erre dans le camp, mendiant de la nourriture. Crag Hack exige que le mystique gagne sa nourriture et son logement, le vieil homme observe donc le grand barbare avec attention. Il déclara alors, \" Les Dragons Fantômes sont la clé pour obtenir l'Elixir de Vie. \" Après avoir dit cela, il se mit à manger et ignora Crag pour le reste de la nuit, au grand dam de Crag."
+
+msgctxt "scenario.12.event.6.message"
+msgid "fnv:5e43a485bfbb8a9e"
+msgstr "L'un des éclaireurs rapporte que des gens dans les cavernes souterraines pourraient rechercher l'Elixir de Vie, et il serait mieux de faire ses courses à proximité pour voir ce qu'on peut en tirer."
+
+msgctxt "scenario.12.event.7.message"
+msgid "fnv:852b7fce671625aa"
+msgstr "Tôt le matin, avant que le soleil n'ait touché les dalles du sol, la sonnerie d'alarme retentit. Espérant un combat, Yog sauta au bas de son lit, hache en main, et courut vers le bruit. Il devint évident que tous s'étaient réveillés trop tard. Les bandits s'étaient déjà enfuis avec des provisions, des poulets, de l'or, des bijoux, des armes et des armures. Le pauvre trésorier fut tiré de son lit pour faire le compte de ce que cela coûterait."
+
+msgctxt "scenario.12.event.8.message"
+msgid "fnv:fbd64ceb844da01c"
+msgstr "Une grande colonne de fumée a été vue s'élevant du désert telle un hideux serpent noir. Ceux qui sont revenus de l'expédition ont des nouvelles intéressantes à annoncer. Les élémentaires ont été corrompus par les Nécromanciens et laissent leur feu consumer le sol pour augmenter la Magie du Feu sans rien brûler. Il serait sage d'envoyer un jeteur de sort pour s'occuper de ce nécromancien. Tous les yeux se tournent alors vers Gem."
+
+msgctxt "scenario.12.event.9.message"
+msgid "fnv:59cf59b343f4f39c"
+msgstr "Une femme devin entre dans le camp et déclare qu'elle a d'importantes informations pour Gelu. Il accepte de la voir et elle lui dit : \"Très au nord du désert se trouve le Traité du Feu. A l'intérieur vous trouverez tous les sorts que vous recherchez pour vaincre vos ennemis. Il serait sage de trouver cet objet magique avant eux. Vous me devez 500 pièces d'or.\" Gelu paie la femme et Gem se demande quel âge peut avoir cette dernière."
+
+msgctxt "scenario.12.event.10.message"
+msgid "fnv:a66b6d3c50998ba0"
+msgstr "Un vieil homme chancelant arrive en ville suivi de toute sa famille. Le groupe d'une cinquantaine de personnes se dirige vers Crag Hack, et le vieil homme s'approche. \"S'il vous plaît, mon seigneur, j'ai d'importantes informations à vous communiquer si vous me donnez suffisamment d'or pour nourrir ma famille.\" Crag accepte de payer l'homme 500 pièces d'or et voici ce qu'il dit : \"Le grand Traité de L'Eau est situé juste au sud du château de Sandro. Entre ses pages se trouvent des sorts puissants, et ils peuvent être lancés par une personne qui a assez de sagesse."
+
+msgctxt "scenario.12.event.11.message"
+msgid "fnv:7b3eabdf9ba5917f"
+msgstr "Vous êtes informé que des nomades se déplacent rapidement à travers le désert. Il est possible d'engager ces hommes pour aider vos troupes à avancer plus vite dans le désert et dans la région de Sandro. Tout ce que vous devez faire est de chercher la tente rayée."
+
+msgctxt "scenario.12.event.12.message"
+msgid "fnv:153afdd914df64c2"
+msgstr "La Garde Forestière revient avec les informations dont vous avez besoin. Sandro se terre dans une tour de garde, et ils ne bougeront pas. Apparemment il y a des gens qui souhaitent sortir de Deyja, mais ils ont besoin des Bottes de Lévitation pour se faire. Si vous leur apportez les bottes, ils vous laisseront passer au travers de leur tour de garde et vous pourrez vaincre Sandro dans son château."
+
+msgctxt "scenario.12.event.13.message"
+msgid "fnv:054064a23e233768"
+msgstr "L'un de vos agents détient les Bottes de Lévitation, mais vous devez amener 50 hobgobelins pour prouver que vous n'êtes pas du côté des Nécromanciens. Il veut aussi des troupes supplémentaires pour continuer son travail sur les frontières de Deyja. Vous devrez visiter cette hutte pour vaincre Sandro."
+
+msgctxt "scenario.12.event.14.message"
+msgid "fnv:7d6b4eb12e0a5c70"
+msgstr "Muré à l'intérieur de votre château, les morts-vivants sont incapables de vous atteindre. Pendant longtemps il restèrent à l'extérieur, essayant désespérément de rentrer. Puis un jour vos hommes tombent, abattus par la peste. Les nécromanciens ont empoisonné votre réserve d'eau avec de la viande pourrie, et maintenant vous payez chèrement pour les soins dont vous avez besoin."
+
+msgctxt "scenario.12.event.15.message"
+msgid "fnv:0e03ad1d7d87df5a"
+msgstr "D'ici une semaine le temps vous manquera. Les troupes dont Sandro a besoin sont en route. Si vous ne vous dépêchez pas, vous serez pris entre deux grandes armées. Il est impératif que vous réussissiez."
+
+msgctxt "scenario.12.event.16.message"
+msgid "fnv:3c3ced8d676eaace"
+msgstr "Dans tout juste deux semaines Sandro aura les renforts nécessaires, et vous ne serez plus qu'un mauvais souvenir. Vous feriez mieux de vaincre toutes ses forces ou périr pour rien."
+
+msgctxt "scenario.12.event.17.message"
+msgid "fnv:b0ac5d5befbda58b"
+msgstr "Il reste peu de temps, et vous ne devriez pas le gaspiller. Les troupes de Sandro ont été repérées non loin et seront là d'ici trois semaines. Faites vite, car Sandro gagnera si vous n'achevez pas votre tâche très bientôt."
+
+msgctxt "scenario.12.event.18.message"
+msgid "fnv:c6cea32cfb2b2d55"
+msgstr "Il ne reste qu'un mois avant que les troupes de Sandro n'arrivent ici. Les éclaireurs les ont repérés à l'horizon. Vous disposerez peut-être d'un jour au plus s'ils ne voyagent pas rapidement. Si Sandro et toutes ses créatures ne sont pas bientôt éliminées, votre cause sera vaine et vous aurez perdu votre temps."

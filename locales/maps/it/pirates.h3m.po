@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: pirates.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:ae36c856d1f487d8"
+msgstr "Pirati!"
+
+msgctxt "map.description"
+msgid "fnv:2a36e404cecbf7ec"
+msgstr "Nel Mare della Prosperità vi sono delle isole in cui vivono alcuni malvagi pirati. Siete stati inviati con un piccolo contingente di truppe per conquistare uno dei castelli e stabilire una base con la quale liberare la regione da questi temibili assassini."
+
+msgctxt "object.5.22.0.sign.text"
+msgid "fnv:c03fcdadc9152590"
+msgstr "A nord si trova la città di Elisio."
+
+msgctxt "object.29.14.0.event.message"
+msgid "fnv:c713a498efa12fba"
+msgstr "Nascoste sulla spiaggia vi sono diverse piccole pepite che sembrano dei vecchi gioielli. Portandole alla luce, scoprite che sono di valore."
+
+msgctxt "town.7.4.0.name"
+msgid "fnv:ceb759bac7e28639"
+msgstr "Elisio"
+
+msgctxt "event.1.message"
+msgid "fnv:f7b2c5d02fb053e6"
+msgstr "Nel Mare della Prosperità, vi è un gruppo di pirati che ha preso di mira le imbarcazioni commerciali. Vi è stato assegnato un piccolo contingente di truppe con l'obiettivo di conquistare le isole a nord ovest. Da lì, potrete liberare questo arcipelago occupato dai Corsari. Buona fortuna!"
+
+msgctxt "event.2.message"
+msgid "fnv:c756ae17525af973"
+msgstr "Giunge una nave carica di provviste."

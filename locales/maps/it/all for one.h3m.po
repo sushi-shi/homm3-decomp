@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: all for one.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:488c42a2ff8d06f3"
+msgstr "Tutti per uno"
+
+msgctxt "map.description"
+msgid "fnv:70d32764dc2cee29"
+msgstr "Tre amici di lunga data divennero nemici nel momento in cui ognuno di essi conquistò parte del regno in seguito alla prematura morte del Re. Dovete mostrare ai vostri ex amici come comandare... mediante la conquista."
+
+msgctxt "object.17.41.0.bottle.text"
+msgid "fnv:821f2a9bc679a649"
+msgstr "Trovate il Graal, è la vostra unica speranza!"
+
+msgctxt "object.20.30.0.event.message"
+msgid "fnv:f361abe13c87e588"
+msgstr "Un vecchio si avvicina e vi dice: \"Sembra che la strega Verdish abbia gli Stivali della Polarità, ma è rinchiusa in una prigione\"."
+
+msgctxt "object.12.15.1.monster.message"
+msgid "fnv:491c47b7d0e13093"
+msgstr "Tesoro mio, eh eh eh..."
+
+msgctxt "object.34.57.1.monster.message"
+msgid "fnv:d0bf719130d73379"
+msgstr "Perso qualcosa?"
+
+msgctxt "object.50.53.1.box.message"
+msgid "fnv:5f0e286923cbdd1b"
+msgstr "Oh #%$&!"
+
+msgctxt "event.1.message"
+msgid "fnv:7c79ac5e62e2fd73"
+msgstr "Da giovani, voi e i vostri amici eravate inseparabili e non facevate nulla se non quando eravate tutti presenti. In seguito, entraste al servizio del Re ma, malgrado foste spesso assegnati a incarichi differenti, nessuno riuscì mai a separarvi."
+
+msgctxt "event.2.message"
+msgid "fnv:bb0b2bcfdbfca7e9"
+msgstr "In ogni caso, la vostra amicizia si ruppe quando il Re morì. Ciascuno di voi invase una parte del regno, ma quando si trattò di mettersi d'accordo su come governare, ognuno aveva un parere differente su come procedere."
+
+msgctxt "event.3.message"
+msgid "fnv:be2b4b5639f1be71"
+msgstr "Ieri avete interrotto qualunque contatto, decidendo che l'unico modo per procedere con i vostri ex amici è la guerra. "

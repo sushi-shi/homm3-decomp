@@ -5,7 +5,8 @@ Options. Every translated word comes from an official localized release
 of the game, taken from the player's own copy of it: we write no text and
 translate none. A string that a release does not translate stays in
 English and is listed below. The rules of the game stay Complete's in
-every language.
+every language. The texts of maps and campaigns, and maps that carry several
+languages, are in [the texts of maps](map-texts.md).
 
 | Language | Releases, the preferred one first | Code page | Pack from them |
 | --- | --- | --- | --- |
@@ -42,8 +43,9 @@ pack in `~/.local/share/homm3/languages/ru` is found with no setting at
 all; `HOMM3_USER_DATA` names another player's folder.
 
 ```text
-languages/ru/pack.ini       format=, name=, codepage=, release=, place.*=, scancodes=, shift=, keyboard=
+languages/ru/pack.ini       format=, name=, codepage=, letters=, release=, place.*=, smaller.*=, scancodes=, shift=, keyboard=
 languages/ru/lang.lod       the localized members, in the LOD format
+languages/ru/maps/*.lang    the translations of the game's maps and campaigns
 languages/ru/messages.mo    the messages compiled into the game, by their codes
 languages/ru/messages.po    the same for people, with the places in the two programs
 languages/ru/untranslated.txt   what stays English and is seen, with the reason
@@ -52,10 +54,10 @@ languages/zh-tw/characters.bin  the characters and glyphs of a double-byte page
 languages/ru/report.txt     what the tool took and what stayed English
 ```
 
-**The format.** `format=` in `pack.ini` is 3. The game reads that format
+**The format.** `format=` in `pack.ini` is 4. The game reads that format
 only, and only the code pages of the known releases (1250, 1251, 1252, 936
 and 950). It leaves any other pack out of the switch and reports the
-file and the reason, as "the pack has format 2 and this game reads format 3.
+file and the reason, as "the pack has format 3 and this game reads format 4.
 Make the pack again with this version's tools/language_pack.py". Packs up to
 format 2 had `language.ini` in place of `pack.ini` and no number, so a
 game from before this rule finds nothing in a newer pack and does not
@@ -193,9 +195,9 @@ rectangles in the color of a panel that has texture in the English
 picture, and fails on one.
 
 It never takes the files that hold only rules (`ballist`, `building`,
-`cranim`, `movement`, `rand_trn`, `rmg`, `walls`), the campaign files
-(`.h3c`, which hold their scenarios' maps), the editors' text, masks or
-anything else.
+`cranim`, `movement`, `rand_trn`, `rmg`, `walls`), the editors' text, masks or
+anything else. Of maps and campaigns (`.h3m`, `.tut`, `.h3c`) it takes the
+texts and never the files ([the game's own maps](map-texts.md#the-games-own-maps)).
 
 **What stays English.** The tool prints a summary and writes all of it to
 `report.txt`, under "What stays English, and why": members of the English
@@ -220,10 +222,11 @@ names are the ones Windows gives: Čeština, Deutsch, Español, Italiano, and
 中文(繁體) and 中文(简体) for the two Chinese scripts. This is the one place
 where a pack's text is not the release's.
 
-The repository holds no text of the releases. The short catalogs of
-compiled strings could be committed (`locales/<code>.txt`) so that a pack
-would need only the localized archives. That would put about 5 KB of each
-release's text into the tree; it is the owner's call.
+Of the releases' text the repository holds the translations of the maps,
+`locales/maps` (13 MB), without which a pack is made all the same. Everything
+else comes from the player's copy. The short catalogs of compiled strings
+could be committed too (`locales/<code>.txt`), about 5 KB for each release; it
+is the owner's call.
 
 ## The switch
 
@@ -269,10 +272,10 @@ cache; the test visits each of them in each language. The game always loads its 
 switches to the saved language after, so the rules come from English
 data even when the game starts in another language.
 
-What the game already holds keeps its language: the names of heroes and
-towns of a game in progress (they are saved with it, as in the original),
-the names a map gives, and a widget's copy of a string until its window
-opens again. The memory of the replaced contents is not given back.
+What the game already holds keeps its language: the default names of heroes and
+towns of a game in progress (they are saved with it, as in the original) and
+a widget's copy of a string until its window opens again. The texts of the
+map change with the switch ([more](map-texts.md#what-keeps-its-language)). The memory of the replaced contents is not given back.
 
 ## Messages compiled into the game
 
@@ -370,8 +373,9 @@ failed start and of a crash; in every language but Simplified Chinese,
 
 Each release's text and fonts use its Windows code page: Cyrillic in 1251,
 Polish and Czech in 1250, the languages of Western Europe in 1252. The game
-draws bytes as glyph numbers of the selected fonts, as each release does.
-Text is never converted.
+draws bytes as glyph numbers of the selected fonts, as each release does. A
+pack's text is never converted; a map's own text is, from
+[its code page](map-texts.md#the-code-page-of-a-map).
 
 **Which font.** The windows were made for Complete's fonts, so a language keeps
 each of them that draws all of its letters, and a pack brings a font only
@@ -396,27 +400,34 @@ releases of the Shadow of Death the serif letters at 15 pixels instead of 25.
 
 **A text that does not fit.** The French and German texts were made to fit
 those smaller fonts. Where a field cannot hold a text, wrapped between its
-words, in the game's font, and can in the release's smaller one, it is drawn
-in the smaller one (`font::DrawBoundedString`; `smaller.medfont.fnt=medfont2.fnt`
-in `pack.ini`). Of the fields whose size the sources give, these are French
-"Limite de déplacement", "Force des monstres" and the two instructions of the
-altar and the skeleton transformer; German "Geschwindigkeit" and "Wählt einen
-Anfangsbonus:"; Spanish the skeleton transformer's. Where no font of the
-releases helps, the text stays as the release has it and is cut, and the
-language's exceptions say what the player sees: three labels in Spanish,
-four in Italian, one each in Polish, Russian and Simplified Chinese.
+words, in the game's font, it is drawn in the first of these that can:
 
-The validator knows only the fields whose size the sources give. Names of
-buildings and of heroes' specialties are not among them; the game reports
-those when it draws them. In the frames of the `languages` test these are
-cut: Spanish "Linterna Mágica Mejorada", "Rayo Disruptor" and "Aliados:",
-Italian "Lanterna Magica Potenziata", "Altare dell'Aria Potenziato", "Altare
-dell'Acqua Potenziato" and "Raggio Disgregatore", Polish "Morowe powietrze".
+1. the release's own font of that name, when it is lower (the Spanish and
+   Italian releases of the first game have none, and take the German one:
+   the same letters, two pixels lower and a fifth narrower);
+2. for `smalfont.fnt`, the game's `tiny.fnt`, the same kind of letter in the
+   next size, and for `bigfont.fnt`, whose texts are titles, `medfont.fnt`.
+
+`pack.ini` names each step (`smaller.smalfont.fnt=smalfont2.fnt`,
+`smaller.smalfont2.fnt=tiny.fnt`), and `font::DrawBoundedString` walks them.
+A text that no step holds is drawn in the game's font and cut as before.
+
+The validator measures the labels whose fields the sources give, the names
+of the buildings in the town hall and those of the heroes' specialties
+(`NAMES_IN_FIELDS` in [validate_pack.py](../tools/validate_pack.py)), and
+lists the font each one ends in. Four stay cut, each excused in its
+language's exceptions with what the player sees: Spanish "Elementales de
+Fuego", two pixels too long; Italian "Monumento del Signore della Guerra", one
+pixel; the Italian label of four lines in the fort's field of one; and the
+Simplified Chinese label of the world view. The game reports any other text
+that is cut when it draws it: in the `languages` test the Italian name of
+Disrupting Ray in the spell book, which is in `tiny.fnt` already.
 
 - Saved games, maps and campaigns store names as bytes. A game saved in
-  Russian loads in any language; its Cyrillic names then show as the
-  selected fonts' glyphs for those bytes, as they would in the English
-  release.
+  Russian loads in any language. Its map's texts are shown in the selected one;
+  the default names of its heroes and towns, which are of the moment the game
+  started, then show as the selected fonts' glyphs for those bytes, as they would
+  in the English release.
 - File names are bytes too. The Russian default save name is
   `НОВАЯ ИГРА.gm1` in 1251, and the port writes those bytes as the file's
   name on the host. Case matching covers ASCII only.
@@ -532,8 +543,16 @@ and the traits tables keep their numbers on a switch.
 ## Tests
 
 `ctest --preset linux` runs `messages` (every string behind a code), `text`
-(the text layer), `language_tools` (the tools on small cases) and
+(the text layer), `language_tools` and `map_texts` (the tools on small cases;
+`map_texts` also reads every map of the installed game) and
 `language_packs` (nothing forgotten in the packs of `HOMM3_LANGUAGES`).
+
+`ctest --preset linux -R language_maps` runs [maps.py](../tests/posix/maps.py): it
+plays a map of the installed game in each language of `HOMM3_LANGUAGES`, and
+its screens must be those of a map that has the translation as its own text.
+It does the same with translations in the map and beside it, in a campaign, with
+a changed original, after a switch in the running game, after loading a
+game saved in English, and in English with a map in each code page.
 
 `ctest --preset linux -R languages` runs
 [languages.cmake](../tests/posix/languages.cmake) with the packs of

@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fort noxis.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:f31614312e54959e"
+msgstr "Fort Noxis, twoje główne źródło przychodów, znajduje się pod oblężeniem! Musisz go obronić, aż dotrą do ciebie posiłki. "
+
+#. same: the release has the same text
+msgctxt "town.19.18.1.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr ""
+
+msgctxt "town.6.5.1.event.1.message"
+msgid "fnv:4fdba3aab0daaca9"
+msgstr "Ciekawi bitwy obywatele przeznaczyli pewne środki na jej organizację."
+
+msgctxt "event.1.message"
+msgid "fnv:a11a9d4fd0dca009"
+msgstr "Musisz obronić Fort Noxis do czasu kiedy przybędzie pomoc. Doradca uważa, że byłoby wskazane, aby twój podziemny bohater pozostał w pobliżu Fort Noxis do chwili przybycia odsieczy. Powodzenia!"

@@ -1,0 +1,1501 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: myth and legend.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:0d39c3f0a0da58cb"
+msgstr "Mito e leggenda"
+
+msgctxt "map.description"
+msgid "fnv:5657f258780be27f"
+msgstr "Siete un Dio. Spaventare i mortali e soddisfare le preghiere è sempre stato divertente per voi. Fin troppo: la noia è alle porte. Per fortuna, Autolico ha pensato a garantire ulteriore sollazzo a voi e a tutti gli altri dei: egli ha rubato la corazza del Titano e voi dovete trovarla per primo."
+
+msgctxt "player.1.start.name"
+msgid "fnv:2437a430a1487a56"
+msgstr "Tindaro"
+
+msgctxt "player.2.start.name"
+msgid "fnv:53b7cb822b261887"
+msgstr "Efesto"
+
+msgctxt "player.3.start.name"
+msgid "fnv:6e80c8e05615240d"
+msgstr "Erebo"
+
+msgctxt "player.4.start.name"
+msgid "fnv:136782cb893a0eb8"
+msgstr "Artemide"
+
+msgctxt "player.5.start.name"
+msgid "fnv:d2da3fee2484fdb4"
+msgstr "Amfritrite"
+
+#. same: the release has the same text
+msgctxt "player.6.start.name"
+msgid "fnv:41ac2719c990180d"
+msgstr ""
+
+msgctxt "player.7.start.name"
+msgid "fnv:7d056a8b88ab0978"
+msgstr "Eracle"
+
+msgctxt "player.8.start.name"
+msgid "fnv:b498f63c2dca58c2"
+msgstr "Cupido"
+
+#. missing: the release has another map here
+msgctxt "town.111.3.0.name"
+msgid "fnv:d70f897384bf4973"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.67.32.0.name"
+msgid "fnv:61919292d4c39514"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.53.118.0.name"
+msgid "fnv:3c27305abc13cdc3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.68.132.0.name"
+msgid "fnv:7e5aa8b55ebb053f"
+msgstr ""
+
+msgctxt "town.68.132.0.event.1.message"
+msgid "fnv:2281039e6fba59ba"
+msgstr "Siete Poseidone, il dio del Mare. Normalmente, non vi piacciono i divertimenti e gli scherzi, ma spesso vostro fratello Zeus è piuttosto noioso. Per non parlare del fatto che questa è l'occasione ideale per mostrargli che siete il migliore della famiglia."
+
+msgctxt "town.68.132.0.event.2.message"
+msgid "fnv:4f4ae006171a30f7"
+msgstr " È stata una scelta difficile da fare. Amfritrite, vostra moglie, e Nauplio, vostro figlio, morivano dalla voglia di unirsi a voi nella ricerca della Corazza del Titano."
+
+msgctxt "town.68.132.0.event.3.message"
+msgid "fnv:5dddf06852550406"
+msgstr "Lungo la costa sta camminando la donna più bella del mondo. Si chiama Medusa. Parlate con lei per un istante, dopodiché vi innamorate l'uno dell'altro. Ella vi propone di incontrarvi ancora la sera successiva."
+
+msgctxt "town.68.132.0.event.4.message"
+msgid "fnv:56afbc6ac495752c"
+msgstr "Incontrate Medusa in un tempio oscuro. Godete della sua compagnia tutto il giorno: è una donna eccezionale, molto graziosa nelle fattezze e nei movimenti. Ogni momento accanto a lei è speciale. Dopo l'incontro, vi accorgete che siete stati nel tempio di Atena. Sperate che ella non l'abbia notato."
+
+msgctxt "town.68.132.0.event.5.message"
+msgid "fnv:760bfe62f662f284"
+msgstr "Sentite Medusa gridare e vi precipitate da lei. Arrivando alla costa, vedete un'orrenda creatura con dei serpenti al posto dei capelli. Orripilato, vi rendete conto che si tratta della vostra splendida compagna, diventata così brutta da trasformare i mortali in pietra col solo potere dello sguardo."
+
+msgctxt "town.68.132.0.event.6.message"
+msgid "fnv:28fdac14fb1e5d8d"
+msgstr "Immediatamente, conducete Medusa su un'isola. Per rimediare alla sua solitudine, ci portate anche la sorella. Medusa urla: \"Fammi tornare come prima! Non posso sopportare di vivere con queste sembianze!\". Rispondete: \"Hai commesso una colpa nei confronti di una dea. Cosa ti aspettavi?\"."
+
+msgctxt "town.68.132.0.event.7.message"
+msgid "fnv:1c321c95d1805149"
+msgstr "Vi accorgete che Medusa sta per avere un figlio. Non siete particolarmente entusiasta dell'idea, ma decidete che non volete assolutamente un altro bambino. Servendovi dei vostri poteri divini, trasformate il piccolo in qualcosa di completamente differente. Si sorprenderà molto, Medusa?"
+
+msgctxt "town.68.132.0.event.8.message"
+msgid "fnv:475710f5f3981f78"
+msgstr "Inutile dirlo, la sorpresa di Medusa è stata enorme quando ella ha partorito un cavallo alato. Si tratta di uno splendido stallone bianco, forte e indipendente. In poche ore, l'animale si libra in volo ed esplora tutta la Grecia. Soddisfatto della vostra opera, ignorate gli insulti di Medusa."
+
+msgctxt "town.68.132.0.event.9.message"
+msgid "fnv:26db8570bad56534"
+msgstr "Dopo una faticosa giornata in mare, capite che sarebbe più facile se le acque dell'oceano fossero più placide. Pensate a questo problema, concludendo che sarebbe carino avere qualcuno che ammansisca le acque per voi. Raccogliete i componenti e vi preparate alla creazione per il giorno successivo."
+
+msgctxt "town.68.132.0.event.10.message"
+msgid "fnv:b391c4ef5d41e178"
+msgstr "Questa mattina vi siete alzato presto, sapendo che era un buon giorno per creare dei servi. Lavorando gli ingredienti, plasmate delle creature metà uomini e metà pesci, che suoneranno dei corni per placare le acque prima del vostro passaggio. Bella roba, questa creazione. Davvero."
+
+msgctxt "town.68.132.0.event.11.message"
+msgid "fnv:f4b1a7efcbc267fd"
+msgstr "Questi Tritoni sono stati una buona idea. Hanno eletto un re, chiamandolo Tritone (non molto originale). Pensate ora di aggiungere anche il genere femminile, Che dovrà provvedere alla sopravvivenza della specie. Le creature hanno costruito una splendida città acquatica. Siete soddisfatto di loro."
+
+msgctxt "town.68.132.0.event.12.message"
+msgid "fnv:6fdaa06d3774a72a"
+msgstr "Vi sentite stanchissimo per tutto il lavoro svolto, pertanto decidete di fare una visita a una vecchia fiamma, Amimone. Le cose le stanno andando piuttosto bene e si è dimostrata a suo agio con i Satiri. L'eterna primavera che avete creato per lei risplende ovunque e i territori sono lussureggianti."
+
+msgctxt "town.68.132.0.event.13.message"
+msgid "fnv:4d6e1ab687a9cd9a"
+msgstr "Vi sentite bene questa mattina. Avete passato la notte con Amimone: momenti davvero speciali! Avete parlato dei tempi andati, dicendole di Nauplia, che si diletta a distruggere città. Avete ricordato la notte in cui egli è stato concepito (o quasi - avete preso in prestito un guanto di gomma)."
+
+msgctxt "town.68.132.0.event.14.message"
+msgid "fnv:e3d34303f881e90e"
+msgstr "Quel Re che di solito governa il vostro castello principale si è vantato che potrebbe fare un lavoro migliore del vostro! Che insulto! Voi vi state comportando bene, tutto ciò è ridicolo. Adirato, fate visita a quello sprezzante mortale. Il vostro arrivo è trionfale, con i Tritoni che vi annunciano."
+
+msgctxt "town.68.132.0.event.15.message"
+msgid "fnv:877e834af0ff9232"
+msgstr "Al re tremano le gambe per la punizione contro il suo tradimento. \"Dovrete incatenare Andromeda, vostra figlia, a una roccia. I miei mostri marini la mangeranno in tre giorni. Altrimenti, distruggerò città\". \"Dopo essermene andato\", aggiungete. Lo lasciate: potrà così lavarsi le sue mutande sporche."
+
+msgctxt "town.68.132.0.event.16.message"
+msgid "fnv:7e48b9d9969077cc"
+msgstr "Inviate i mostri marini per far divorare Andromeda, ma dal nulla sbuca un eroe che la salva. E lo fa cavalcando Pegaso, la vostra creatura. Che insolenza! Fareste bene a lasciare per sempre a terra quel piccolo disobbediente! Occupato in altri affari, per il momento lasciate perdere la faccenda."
+
+msgctxt "town.68.132.0.event.17.message"
+msgid "fnv:a0b1051758fdfb28"
+msgstr "Ricordandovi che vi siete promesso di portare Pegaso a terra, lo chiamate dinanzi al vostro cospetto. Volare non è solo affare vostro. Lo sgridate severamente e la sua unica risposta è: \"Sembrava molto divertente, papà. Scusatemi\". Lo chiudete nella sua stanza per una settimana."
+
+msgctxt "town.68.132.0.event.18.message"
+msgid "fnv:1e07e74e94d66275"
+msgstr "Teseo viene a trovarvi. È uno di quegli eroi che va in giro ad aiutare la gente; vi ricordate che egli è figlio di Zeus ma, naturalmente, Era non è contenta della sua esistenza. Fatto curioso, egli chiede di essere ricevuto. Un vostro consigliere vi ricorda di un'altra riunione: lo vedrete domani."
+
+msgctxt "town.68.132.0.event.19.message"
+msgid "fnv:c034792e9d2c60b5"
+msgstr "Teseo vi dice: \"Sembra che mio figlio abbia commesso un'atrocità contro la sua matrigna, Fedra: le ha fatto una proposta\". Non trovate il fatto così inusuale ma, dopotutto, siete un dio. \"Vorrei che lei lo conciasse in modo tale che non ne rimanga nemmeno il corpo. Non voglio più vederlo\"."
+
+msgctxt "town.68.132.0.event.20.message"
+msgid "fnv:5a13a55cdd5af4c3"
+msgstr "Ci pensate un momento; siete d'accordo. Non avete mai tormentato nessuno, ma discoli come quello sono sempre dei bersagli allettanti. Mentre Teseo vi lascia, guardate nella piscina e trovate Ippolito, che gioca con i suoi amici. Attento a non colpire anche gli altri, gli donate un grande potere."
+
+msgctxt "town.68.132.0.event.21.message"
+msgid "fnv:27aff03f48299e35"
+msgstr "State parlottando con Averno, quando venite a sapere qualcosa di interessante: sembra che Fedra si sia suicidata l'altro giorno, sconvolta dal fatto che Ippolito venne ucciso senza aver commesso nulla di male. Sentendovi un po' in colpa, decidete di resuscitarlo e di dire a Teseo la verità."
+
+msgctxt "town.68.132.0.event.22.message"
+msgid "fnv:30ad1c3f2e314778"
+msgstr "Vostro figlio Orione vi chiede aiuto. Gli era stata promessa una graziosa fanciulla di nome Merope, qualora fosse riuscito a cavalcare il Chio. Riuscì nell'impresa, ma Merope non gli fu concessa. Gli suggerite di sedurla: ella sarà sua. Ringraziandovi, Orione se ne va velocemente per trovarla."
+
+msgctxt "town.68.132.0.event.23.message"
+msgid "fnv:09429ff53235cc57"
+msgstr "Orione è riuscito a sedurre Merope, ma le cose non sono andate come previsto. Anziché cadere tra le sue braccia, ella ha opposto resistenza. Orione è assai triste e depresso; voi cercate di tirarlo su, ma lui è stato colpito da una freccia di Cupido e niente potrà consolarlo."
+
+msgctxt "town.68.132.0.event.24.message"
+msgid "fnv:96cf6aae83708fa8"
+msgstr "Ella ha chiesto che Orione venisse ucciso! Che ingrata... Indagando un po', venite a scoprire che se ne dovrebbe occupare Apollo. Lo pregate di non farlo, ma di immortalare la sua figura fra le stelle: là Orione sarà più felice. E dispiaciuto dell'intera faccenda. "
+
+msgctxt "town.68.132.0.event.25.message"
+msgid "fnv:585089a043f5c6e0"
+msgstr "Apollo ha mantenuto la sua parola, facendo in modo che Artemide dirigesse la sua freccia verso Orione. La sua figura si trova là, immortalata come cacciatore. Soddisfatto, ogni notte potrete guardare le stelle e vedere vostro figlio. Avevate ragione: là è più felice."
+
+msgctxt "town.77.82.0.name"
+msgid "fnv:3a251573ea69db21"
+msgstr "Delfi"
+
+#. same: the release has the same text
+msgctxt "town.34.54.0.name"
+msgid "fnv:41a06bcfa2899c42"
+msgstr ""
+
+msgctxt "town.96.108.0.name"
+msgid "fnv:8ddfa03dee2e8618"
+msgstr "Corinto"
+
+msgctxt "town.96.108.0.event.1.message"
+msgid "fnv:4cf7a1fad79c0a25"
+msgstr "Conducendo il vostro carro, incrociate una bella fanciulla, Creusa. Ella entra nel vostro cuore (almeno per il momento) e voi le offrite la vita eterna. Ella non può rifiutare, dopodiché godete della sua compagnia prima di ritornare ai vostri affari."
+
+msgctxt "town.96.108.0.event.2.message"
+msgid "fnv:0245fcdcf9b2c78c"
+msgstr "Voi siete Apollo, il dio del sole. Conducete il vostro carro nei cieli, portando la luce nel mondo. Beh, l'avete fatto così a lungo che i cavalli ormai conoscono la strada e non hanno più bisogno di voi, pertanto decidete di abbandonare il lavoro e di dare un'occhiata in giro."
+
+msgctxt "town.96.108.0.event.3.message"
+msgid "fnv:9bc56d1fe659d688"
+msgstr "Il vostro sacerdote Abario si è offerto di unirsi a voi in questa missione. Ione, vostro figlio, non vede l'ora di scorrazzare in Grecia e avere una grande avventura, proprio come suo padre. Beh, non proprio come suo padre."
+
+msgctxt "town.96.108.0.event.4.message"
+msgid "fnv:da9b5e863d3fac94"
+msgstr "Creusa vi invia un messaggio: vuole chiacchierare un po' con voi. Tuttora innamorato, andate dalle sue parti e scambiate qualche parola. Dopo tre ore di suo chiacchiericcio sconclusionato, vi innervosite e la convincete a chiudere il becco e a passare all'azione. Ella è lieta di obbedirvi."
+
+msgctxt "town.96.108.0.event.5.message"
+msgid "fnv:c4607b5ad5b8f214"
+msgstr "Per il terzo giorno di fila, avete passato la sera a parlare con Creusa. Siete un uomo d'azione e ora cominciate ad annoiarvi. Le dite che la situazione richiede che non la vediate per un po'. Con un po' di fortuna, ella si sposerà con un mortale, lasciandovi libero per sempre."
+
+msgctxt "town.96.108.0.event.6.message"
+msgid "fnv:6c54414271acd97c"
+msgstr "Spiate una vergine incantevole. Dopo averla seguita tutto il giorno, scoprite che il suo nome è Dafne. Ella è molto timida, ma sapete come conquistarla. Le inviate mazzi di fiori e dolciumi, nella speranza che accetterà di visitare il vostro castello. Per il momento, comunque, nessuna risposta."
+
+msgctxt "town.96.108.0.event.7.message"
+msgid "fnv:5882f0013aee36b7"
+msgstr "Finora, non avete sentito una sola parola da Dafne, che si fa negare dai suoi genitori. All'inizio vi siete comportato bene, ma sapete che ella si nasconde nella sua stanza. Dopotutto, siete un dio. La prossima volta, la vedrete. Sicuro! "
+
+msgctxt "town.96.108.0.event.8.message"
+msgid "fnv:351d863ee6e17f08"
+msgstr "Andate da Dafne, ma ella fugge. La inseguite, ma lei chiede aiuto a Demetra. Improvvisamente, le sue braccia si alzano verso il cielo, diventano marroni e si riempiono di foglie. I suoi piedi mettono radici. È diventata un albero di alloro! Era vero che non voleva vedervi. Tristi, tornate a casa."
+
+msgctxt "town.96.108.0.event.9.message"
+msgid "fnv:2b56dd90d19b834b"
+msgstr "Calliope, la musa dell'eloquenza e dei poemi eroici, vi ferma, in cerca di ispirazione. Decidete di aiutarla e le narrate alcune delle vostre gesta eroiche. Trascorrete una tranquilla serata accanto al fuoco e, dopo qualche bicchiere di vino, decidete di cimentarvi in qualche ballo..."
+
+msgctxt "town.96.108.0.event.10.message"
+msgid "fnv:fab66b745ce30fbe"
+msgstr "Tutti hanno dei bambini. Siete così soddisfatto quando apprendete che Calliope ha avuto un figlio, Orfeo. È uno splendido bambino con un grande avvenire. Una domestica cinguetta: \"Il figlio di Apollo, il dio del sole, ha un avvenire luminoso\". Perdonatela: siete troppo felice per arrabbiarvi."
+
+msgctxt "town.96.108.0.event.11.message"
+msgid "fnv:d323bbe3e4287183"
+msgstr "Artemide arriva con un centauro, una creatura benevola che ha preso lezioni di caccia. Ora è interessato alla guarigione e voi acconsentite a insegnargli ciò che sapete. Non è una cattiva idea: egli non ha problemi ad apprendere e la sua sete di conoscenza è notevole. "
+
+msgctxt "town.96.108.0.event.12.message"
+msgid "fnv:faf70d0ea93c6911"
+msgstr "Pare che questo moccioso sia venuto in possesso dei flauti di Atena e ora pensa di essere migliore di voi! Che arroganti, questi mortali! È ora di instaurare una sana paura nella popolazione e giungete da lui. All'inizio, vedendovi, rimane impaurito, ma presto si arriva alla sfida."
+
+msgctxt "town.96.108.0.event.13.message"
+msgid "fnv:56117b9f3216d9cb"
+msgstr "Marsia non è male con i flauti e l'aiuto di Atena gli ha giovato; ma voi siete indubbiamente il migliore sulla piazza. Lo dimostrate, battendolo in una sfida. Rispettosamente, egli vi porge il flauto e cerca di svignarsela. Voi non volete che se la cavi così a buon mercato e lo scorticate vivo. "
+
+msgctxt "town.96.108.0.event.14.message"
+msgid "fnv:38ea3a122db2d396"
+msgstr "Suonare il flauto è sempre stata una vostra passione. Da sempre, nessuno ha dubitato del fatto che voi siete il migliore e quella piccola disputa con Marsia lo ha dimostrato. Nessuno si è mai sognato di mettere alla prova la vostra esperienza, ma ora Pan ha affermato di essere migliore di voi."
+
+msgctxt "town.96.108.0.event.15.message"
+msgid "fnv:edc8295d66199c85"
+msgstr "Vi brucia che qualcuno possa dimostrarsi alla vostra altezza, specie se si tratta di Pan, un insolente. La gente sussurra che potrebbe essere migliore, ma lo dice a bassa a voce e non troppo spesso. Non avete voglia di pensare alla contesa, pertanto decidete semplicemente di fare una passeggiata. "
+
+msgctxt "town.96.108.0.event.16.message"
+msgid "fnv:13ab7b5f21d3e64e"
+msgstr "Nel mentre, incontrate un uomo che sta suonando una melodia: è un'aria di Pan. Il tale vi dice che quest'ultimo è decisamente migliore di Apollo, pontificando ovunque riguardo alla grandezza di Pan. La vostra temperatura corporea aumenta sempre più; alla fine, gli dite che voi siete Apollo."
+
+msgctxt "town.96.108.0.event.17.message"
+msgid "fnv:9d31bd12cdcf479d"
+msgstr "Il povero Mida trema davanti alla vostra ira. Capite che non potete reagire: rimediereste solo una cattiva reputazione. Volete però scaricare la vostra frustrazione su qualcuno e improvvisamente vi viene un'idea. \"Ecco due belle orecchie da asino, così il mondo intero saprà che razza di somaro sei\"."
+
+msgctxt "town.96.108.0.event.18.message"
+msgid "fnv:30dcbecfc5060e9f"
+msgstr "Decisamente adirato per l'intera faccenda-Pan, decidete di abbandonare per sempre i flauti. Forse passerete al triangolo, o a qualcosa del genere. Nell'udire ciò, arriva Tersicore, musa della danza, decisamente adirata per il fatto che voi non potrete più suonare per lei. "
+
+msgctxt "town.96.108.0.event.19.message"
+msgid "fnv:6d2bb22865e4d56a"
+msgstr "Tersicore vi dice: \"Penso che dovrò smettere di danzare ora che non suonerete più per me. Ho bisogno che mi accompagni il migliore flauto\". Vi sentite un po' meglio e pensate che abbia ragione. Dopo un po', ricominciate a produrre nuovamente della splendida arte."
+
+msgctxt "town.96.108.0.event.20.message"
+msgid "fnv:5e6b07ff54021e3a"
+msgstr "Vostro figlio Orfeo ha sposato una donna splendida, Euridice. Purtroppo, quest'ultima è stata morsa da un serpente nel giardino. Dite a Orfeo di comprare un disinfestante, anche se i figli non ascoltano mai. Ma di certo non è il momento adatto per un predicozzo. Gli suggerite di parlare con Ade. "
+
+msgctxt "town.96.108.0.event.21.message"
+msgid "fnv:08d8939d02cfa255"
+msgstr "Orfeo fece un patto con Ade: se egli fosse riuscito a tirare fuori di lì Euridice, quest'ultima sarebbe stata di nuovo sua. Egli doveva solo non volgere indietro lo sguardo fino a che l'amata non fosse uscita alla luce del sole. Tuttavia, egli non rispettò i patti ed Euridice fu persa per sempre."
+
+msgctxt "town.96.108.0.event.22.message"
+msgid "fnv:40679ee0d5c031e5"
+msgstr "L'iroso Orfeo cominciò a prendere di mira tutti, ma purtroppo lo fece anche con le donne menadi della Tracia, che offese. Proprio mentre esse stavano per farlo a pezzi a causa del suo comportamento offensivo, voi lo portaste nell'Ade, così ora egli si trova, felice per sempre, con la sua amata."
+
+msgctxt "town.96.108.0.event.23.message"
+msgid "fnv:56e59a6e3567467d"
+msgstr "Durante la celebrazione, incontrate una splendida donna di nome Coronide. Insieme, vi appartate nel bosco e fate una festicciola per vostro conto."
+
+msgctxt "town.96.108.0.event.24.message"
+msgid "fnv:e617d2d6adeb8e3c"
+msgstr "Coronide potrebbe partorire da un momento all'altro. Ella camminava nel bosco, ma in tal modo fece arrabbiare Artemide, che l'accusò di far scappare la sua preda. Le suggerite quindi che, essendo così vicina al parto, ella farebbe bene a stare attorno alla casa. Coronide accetta di buon grado."
+
+msgctxt "town.96.108.0.event.25.message"
+msgid "fnv:b40be1e25c6f9600"
+msgstr "Coronide ha avuto uno splendido bambino, Esculapio, una creatura sorridente e vigorosa. Ella decide di portarlo a fare una passeggiata nel bosco ma, nel mentre, fa scappare un alce che Artemide stava cacciando. Fuori di sé, quest'ultima la colpisce con una freccia, trasformandola in un uccellino."
+
+msgctxt "town.96.108.0.event.26.message"
+msgid "fnv:b19a729dbcee5d05"
+msgstr "Non sapendo cosa fare, state vicino a quell'uccellino melodioso e che un tempo era Coronide. Atena arriva sul luogo, scusandosi per Artemide e suggerendovi di mandare il bambino a vivere con Chirone, una persona in gamba e in debito con voi. L'idea è buona e la mettete in pratica immediatamente."
+
+msgctxt "town.96.108.0.event.27.message"
+msgid "fnv:2c52e05e311b6754"
+msgstr "Vedendovi triste per vostro figlio, Talia viene da voi per rincuorarvi. Ella è la musa della commedia e della burla: questa volta, ha con sé dei versi interessanti e un'opera su cui vuole la vostra opinione. L'inizio è questo: \"C'era una volta un tale da Nantucket...\"."
+
+msgctxt "town.96.108.0.event.28.message"
+msgid "fnv:269d2e5409f194e3"
+msgstr "Dopo qualche ora di versi, di danze e di balli, vi sentite decisamente meglio. Ella ha senza ombra di dubbio un grande talento per questo genere di cose. Vi piace inoltre l'opera che inizia con: \"C'era una volta un tale da Brighton...\"."
+
+msgctxt "town.96.108.0.event.29.message"
+msgid "fnv:c9dff70269122660"
+msgstr "Polimnia sta per tenere un discorso e vuole la vostra opinione. Ella è la musa della canzone ma eccelle soprattutto nell'oratoria. Ascoltate i suoi versi, che spiegano perché è meglio rispettare la natura che inquinarla. Non sono malvagi, pertanto decidete di riciclarli nel prossimo secolo."
+
+msgctxt "town.96.108.0.event.30.message"
+msgid "fnv:465bebedeb071f65"
+msgstr "Pranzate assieme a un vostro amico, ma sotto spoglie mortali. Nel mentre, ascoltate qualche pettegolezzo: pare che Niobe si vanti di avere partorito dodici figli, la maggior parte dei quali si trovano lontani da casa, distinguendosi per il loro valore. \"Non male\", pensate dentro di voi. "
+
+msgctxt "town.96.108.0.event.31.message"
+msgid "fnv:a985717ecf0d171d"
+msgstr "La frase successiva vi rende furioso. Ella ha irriso vostra madre, Leda, perché ha avuto solamente due figli! Come osa! Chi pensa di essere questa stupida mortale? Uscite adirato e trovate vostra sorella Artemide, per riferirle l'accaduto. Di comune accordo, decidete di vedere Zeus l'indomani."
+
+msgctxt "town.96.108.0.event.32.message"
+msgid "fnv:efe40fce2f376c11"
+msgstr "Infuriati, parlate a Zeus di questo problema. Egli concorda sul fatto che occorre prendere provvedimenti e vi promette che escogiterà qualcosa. Toccherà a lui infliggere la punizione, principalmente perché è arrabbiato quanto voi."
+
+msgctxt "town.96.108.0.event.33.message"
+msgid "fnv:bf1bc04a243427d0"
+msgstr "Zeus vi fa sapere che inventerà qualcosa di particolarmente adatto al contesto, ma voi dovrete avere pazienza. Non volendo interferire con i suoi piani, vi mordete la lingua e vi ritirate per qualche giorno."
+
+msgctxt "town.96.108.0.event.34.message"
+msgid "fnv:79212f7557d820d3"
+msgstr "Venite a scoprire cos'ha in mente Zeus per Niobe. Egli richiama tutti i bambini nel giardino; sedendo su una panchina, li incolla ai loro posti, dicendo che li sta punendo per la malalingua della loro madre. I loro sguardi atterriti sono impressi per sempre nella pietra. "
+
+msgctxt "town.96.108.0.event.35.message"
+msgid "fnv:022983830318b727"
+msgstr "Niobe non va nel suo giardino privato per qualche giorno, ma in seguito la sua reazione conferma la punizione. Sedendosi al posto di Zeus, lo sguardo fisso dei suoi bambini la rende atterrita oltre ogni immaginazione. D'ora in avanti, i mortali ci penseranno due volte prima di calunniare gli dei. "
+
+msgctxt "town.96.108.0.event.36.message"
+msgid "fnv:d42eaea9b78e376e"
+msgstr "Una giovane donna, Merope, prega al vostro tempio. Chiede vendetta contro un giovane cacciatore, Orione (il figlio di Poseidone). Non volendolo colpire sconsideratamente, interrogate la ragazza. Pare che egli avrebbe dovuto riceverla se ella avesse portato a termine un compito, cosa che fece. "
+
+msgctxt "town.96.108.0.event.37.message"
+msgid "fnv:83a4171816fa25fc"
+msgstr "Il padre di Merope decise di darla a un altro, anziché a Orione, pertanto quest'ultimo tentò di sedurla. Ora, ella chiede vendetta per il torto che le è stato fatto, dal momento che niente di tutto ciò è dovuto a sua colpa. Riconoscete che egli le fece del male, ma bisogna fare molta attenzione."
+
+#. same: the release has the same text
+msgctxt "town.67.101.0.name"
+msgid "fnv:40960dc080df4946"
+msgstr ""
+
+msgctxt "object.67.137.0.hero.name"
+msgid "fnv:d2da3fee2484fdb4"
+msgstr "Amfritrite"
+
+#. same: the release has the same text
+msgctxt "town.63.6.0.name"
+msgid "fnv:3a017cfffccf8554"
+msgstr ""
+
+msgctxt "town.42.103.0.name"
+msgid "fnv:1c1f231c252f0e78"
+msgstr "Patrasso"
+
+#. same: the release has the same text
+msgctxt "town.91.122.0.name"
+msgid "fnv:1156d8b118faebed"
+msgstr ""
+
+msgctxt "town.102.83.0.name"
+msgid "fnv:21e72cdc9717edb7"
+msgstr "Chio"
+
+#. same: the release has the same text
+msgctxt "town.18.36.0.name"
+msgid "fnv:e8b7dafc4bae6cb6"
+msgstr ""
+
+msgctxt "object.44.41.0.event.message"
+msgid "fnv:9541c5fa226b4c6c"
+msgstr "Vi avvicinate all'anello delle fate, dove una splendida fanciulla alata gioca a fare la donna. I suoi lunghi capelli si lasciano cullare dal vento. A un tratto, vi chiede di farle compagnia e voi accettate di buon grado. Diverse ore dopo, ella vi dice di essere Arianna, la moglie di Dioniso."
+
+msgctxt "object.54.37.0.event.message"
+msgid "fnv:6b41ddfc79af1c06"
+msgstr "Avvicinandovi all'incantevole statua, vi ricordate una storia che vi narrò vostra madre parecchio tempo addietro. Il racconto riguardava Aretusa, una ninfa trasformata in una fontana da Artemide, cosicché ella potesse fuggire ad Alfea. Se si tratta di lei, ha scelto un posto perfetto dove riposare."
+
+msgctxt "object.52.39.0.event.message"
+msgid "fnv:3109022a10f1cb2f"
+msgstr "Avvicinandovi a quell'uomo erudito, vedete che si sta prendendo cura di diverse api. Egli si avvicina a voi e vi dice: \"Non temete, le api sono innocue. Volete un po' di miele? Il mio nome è Aristeo\". Egli nota il vostro sguardo perplesso e aggiunge: \"Figlio di Apollo. Ho inventato l'apicoltura\"."
+
+msgctxt "object.48.33.0.event.message"
+msgid "fnv:dbba4c4a0c7f0733"
+msgstr "Passeggiando vicino un mulino, notate una splendida ragazza, che vi si mostra sorridente. Incantato, la seguite lungo il fiume, perdendo monete e gioielli senza accorgervene. Inciampando, vi accorgete che il corso non è d'acqua, ma di vino. Con gioia, voi e i vostri uomini bevete senza esitazione."
+
+msgctxt "object.49.33.0.event.message"
+msgid "fnv:0f9c1603ecd5880e"
+msgstr "Vi svegliate il giorno seguente, accanto al fiume di vino. Chiedete a uno dei centauri chi fosse quella donna: lui sorride. \"Era Ate, la dea dell'infatuazione, della discordia e della colpevolezza\". Vi rammaricate per aver perso un giorno anziché dedicarvi alla missione: non trovate più le truppe!"
+
+msgctxt "object.44.27.0.event.message"
+msgid "fnv:7263dda04f8a7a2c"
+msgstr "Questo è il dominio di Dioniso. Dalle profondità scorre un fiume di vino verso la valle sottostante. Si possono sentire facilmente versi di gioia e risa. Le guardie sembrano decisamente frastornate e stanno cantando a pieni polmoni. Il vino scorre liberamente lungo i bordi delle mura. "
+
+msgctxt "town.46.26.0.name"
+msgid "fnv:551f9ca800b8cc31"
+msgstr "Cantina"
+
+msgctxt "object.47.36.0.artifact.message"
+msgid "fnv:1d88743cff0a6a09"
+msgstr "Trovate il borsellino d'oro senza fondo di Dioniso, che egli ha fatto cadere. Sembra che il dio abbia perso la memoria diventando vecchio. Forse, però, il borsellino è andato smarrito in seguito a una sbornia."
+
+msgctxt "object.49.42.0.artifact.message"
+msgid "fnv:a14387e117e87641"
+msgstr "Una donna siede tranquillamente in una radura, con uno splendido anello che le adorna un dito. Ella vi guarda e dice: \"Sono la dea della pace, Eirene. Vedo che avete viaggiato a lungo e molto vi aspetta ancora. Prendete questo anello: vi aiuterà ad affrontare le prossime battaglie\"."
+
+msgctxt "object.56.32.0.event.message"
+msgid "fnv:000899e51c8313c1"
+msgstr "Un bel giovinetto ozia presso un laghetto colmo di gemme. Il suo flauto suona una melodia ipnotizzante. Improvvisamente, vi dimenticate di tutto il resto, gettate le armi e danzate per tutta la notte. Cadete in un sonno profondo. L'indomani, il giovinetto non c'è più, e così alcune vostre gemme!"
+
+msgctxt "object.42.41.0.event.message"
+msgid "fnv:14f7c327e9ea7f21"
+msgstr "Avvicinandovi all'osservatorio, vedete delle gemelle che giocano in un campo di fiori. Esse vi porgono delle ghirlande e voi vi unite a loro cantando e danzando. Sono le dee Flora e Fauna, protettrici delle donne, della giovinezza, dei fiori e della primavera. Andandosene, vi lasciano un regalino."
+
+msgctxt "object.63.64.0.event.message"
+msgid "fnv:abc93d1810d4fd94"
+msgstr "A guardia di questa valle c'è un gruppo di cavalli alati d'argento. Originariamente, solo i centauri abitavano questa fertile valle, ma in seguito si sono insediate numerose specie. "
+
+msgctxt "object.80.86.0.event.message"
+msgid "fnv:00aec4ab38cafad0"
+msgstr "A guardia di questa valle c'è un gruppo di unicorni. Originariamente, solo i centauri abitavano questa fertile valle, ma in seguito si sono insediate numerose specie. "
+
+msgctxt "object.57.75.0.monster.message"
+msgid "fnv:215feff030e12561"
+msgstr "I centauri sono a guardia di questa valle e lasciano passare solo le creature pacifiche."
+
+msgctxt "object.55.74.0.event.message"
+msgid "fnv:5b379cacff904ded"
+msgstr "Questa è la valle dell'apprendimento, dedicata ad Atena, la dea della saggezza. Qui, si trovano tutte le scuole filosofiche e di pensiero per educare coloro che passano di qui."
+
+msgctxt "object.44.59.0.event.message"
+msgid "fnv:5b379cacff904ded"
+msgstr "Questa è la valle dell'apprendimento, dedicata ad Atena, la dea della saggezza. Qui, si trovano tutte le scuole filosofiche e di pensiero per educare coloro che passano di qui."
+
+msgctxt "object.126.109.0.event.message"
+msgid "fnv:e0798e8b526ffa05"
+msgstr "Una graziosa donna vi avvicina: è Circe. Vi invita a pranzo. Fate attenzione ai vostri modi, e trascorrete così momenti piuttosto piacevoli; poi ella dice: \"Siete molto più attraente di Odisseo e dei suoi sudici uomini. Sono contento che vi siano persone che conoscono ancora le buone maniere\"."
+
+msgctxt "object.125.109.0.artifact.message"
+msgid "fnv:d29cfcf24af46cb8"
+msgstr "Lasciate la compagnia e Circe vi offre questo pendaglio, per aiutarvi nel corso delle vostre peregrinazioni via mare."
+
+msgctxt "object.104.40.0.event.message"
+msgid "fnv:cf0cedd7a3f5482d"
+msgstr "Venite a conoscenza dell'esistenza di un vecchio profeta cieco, di nome Tiresia. Egli vi spiega che è stato accecato da Era, per aver preso le parti di Zeus. Tuttavia, quest'ultimo l'ha ricompensato con il dono della profezia. \"Venite a me e vi mostrerò quello che avete bisogno di conoscere\"."
+
+msgctxt "object.22.66.0.event.message"
+msgid "fnv:f173859dcafbac73"
+msgstr "Vedete un uomo con una splendida donna: fanno un picnic non troppo distanti da una statua. Stanno discutendo della statua; la donna dice: \"E così Afrodite non può portare in vita questa statua, come ha fatto con me, ma sono sicura che è abbastanza bella. Non tormentarti così, mio caro Pigmalione."
+
+msgctxt "object.21.67.0.event.message"
+msgid "fnv:8ba7f6e721c099aa"
+msgstr "Mentre vi avvicinate alla coppia, egli grida: \"Cosa pensi? Che questa statua sia di valore tale da meritare una benedizione dagli dei? Esaminala meglio e dimmi cosa ne pensi\". Ora sapete che la statua merita sicuramente una benedizione degli dei. Glielo dite ed egli ammicca orgogliosamente."
+
+msgctxt "object.28.59.0.monster.message"
+msgid "fnv:8ef6f919dc9ac17e"
+msgstr "Dai cespugli sbuca una banda di ladri, guidata da un uomo coraggioso. Il suo nome è Sceiron e vi intima: \"Se mi date tutto l'oro in vostro possesso vi lascerò andare, altrimenti vi getterò in mare e vi farò mangiare dai pesci\". Declinate la sua generosa offerta."
+
+msgctxt "object.135.117.0.event.message"
+msgid "fnv:c98735cac7a0c4bf"
+msgstr "Cadete nel panico quando capite conto di chi si tratta: è Procrustes, ladro e assassino. Lega le vittime a un letto speciale: le persone basse vengono allungate, quelle alte vengono accorciate. Urlate, cogliendolo di sorpresa: il rumore delle vostre truppe lo allontana prima che possa uccidervi."
+
+msgctxt "object.135.118.0.event.message"
+msgid "fnv:ede7d3fe27f6c5c9"
+msgstr "Disorientato dopo la battaglia, incontrate un vecchio uomo gentile, che vi offre parte del suo pranzo e un luogo dove dormire. Notate che le sue mani sono piuttosto forti per uno della sua età. Egli vi porta nella sua casa e vi offre un lauto pranzo; anche il sonno è altrettanto piacevole."
+
+msgctxt "object.41.66.0.event.message"
+msgid "fnv:1404c0df57ec2bc2"
+msgstr "Vi trovate nei pressi della torre e vedete uno stormo di sette colombe. Vi ricordate di una storia sulle Pleiadi, le sette figlie di Atlante e di Pleidone, trasformate in volatili da Zeus, così da poter sfuggire alle attenzioni di Orione."
+
+msgctxt "town.105.61.0.name"
+msgid "fnv:7ef7863f9317313b"
+msgstr "Itaca"
+
+msgctxt "object.84.55.0.hero.name"
+msgid "fnv:53b7cb822b261887"
+msgstr "Efesto"
+
+msgctxt "object.70.101.0.hero.name"
+msgid "fnv:2437a430a1487a56"
+msgstr "Tindaro"
+
+#. same: the release has the same text
+msgctxt "object.92.109.0.hero.name"
+msgid "fnv:41ac2719c990180d"
+msgstr ""
+
+msgctxt "object.31.27.0.event.message"
+msgid "fnv:d81df58497ae477d"
+msgstr "Dopo la battaglia con gli uomini-lucertola, uno di essi si trasforma in essere umano. \"Grazie per avermi liberato da questo incantesimo. Ho schernito Demetra ed ella trasformò in un uomo-lucertola. Prendete il mio scudo: usatelo sempre\". Poi muore. A voi non resta che prendergli l'arma protettiva."
+
+msgctxt "object.61.7.0.event.message"
+msgid "fnv:67fb3c87b5120a56"
+msgstr "Questa è l'antica città greca di Abdera, fondata da Eracle e chiamata così in ricordo del suo buon amico Abdero, che lo accompagnò nelle sue fatiche. Abdero fu mangiato vivo dalla giumenta Diomede. Non esattamente una bella fine."
+
+msgctxt "object.61.18.0.monster.message"
+msgid "fnv:9f939a25ecc7b30c"
+msgstr "Vi avvicinate a dei tiratori scelti, uno dei quali attira la vostra attenzione, scoccando una freccia con tale forza che il dardo prende fuoco. Che incredibile abilità! Vi ricordate allora che egli è Aceste, un arciere siciliano che nessuno è mai riuscito a eguagliare."
+
+msgctxt "object.32.24.0.event.message"
+msgid "fnv:510128e3aab56ac4"
+msgstr "Vi avvicinate a un accampamento e vedete un gruppo di uomini che si allontana. Parlate con il loro capo, Acheo, il quale vi dice che sta ritornando in Tessalia per riconquistare il trono sottratto a suo padre. "
+
+msgctxt "object.28.91.0.monster.message"
+msgid "fnv:b04fdad5fbe8c8c0"
+msgstr "Vi imbattete in un diavolo a cui manca una delle due corna. Egli sta gridando: \"Un giorno ti prenderò, Eracle!\". I suoi amici stanno invano cercando di consolarlo."
+
+msgctxt "object.34.93.0.monster.message"
+msgid "fnv:29575d383ce5e77d"
+msgstr "Vi avvicinate a due ciclopi, coi piedi legati a un bastone: stanno cercando di liberarsi, ma non sono d'accordo su come fare. Suscitano la vostra compassione e decidete di aiutarli. Un po' imbarazzati, vi dicono: \"Non combatteremo mai più l'uno contro l'altro, ma voi siete un'altra storia!\". "
+
+msgctxt "object.65.52.0.monster.message"
+msgid "fnv:0a79f0c62f909128"
+msgstr "Vedete un Ciclope davanti a un uomo, in procinto di schiacciarlo. Sua moglie è tenuta prigioniera da un gruppo di ciclopi, che acclamano il loro capo. Rapidamente, uscite allo scoperto e li attaccate."
+
+msgctxt "object.66.52.0.event.message"
+msgid "fnv:4e9ff71c4c125f44"
+msgstr "Fuggendo da quei malvagi ciclopi, l'uomo corre verso sua moglie, che esclama: \"Acis, sei vivo! Siano ringraziati gli dei!\". Egli risponde: \"Sto bene. Grazie agli dei, queste care persone hanno ucciso Polifemo. Ora potremo vivere in pace\". Se ne vanno in fretta, ma vi lasciano un piccolo regalo."
+
+msgctxt "object.73.77.0.event.message"
+msgid "fnv:7c13b6d7c866ba96"
+msgstr "Incuriosito, fermate un tale e gli domandate chi siano. Vi risponde: \"Sono Aconte e Cidippe. Il primo giurò ad Artemide di sposare Cidippe, che stava per maritarsi con un altro, ma si ammalò a tal punto che suo padre la costrinse a unirsi ad Aconte\". Lasciate un regalo sul tavolo e andate avanti."
+
+msgctxt "object.74.77.0.event.message"
+msgid "fnv:9cd7f8a60d0a9beb"
+msgstr "Vedete una giovane coppia mentre celebra il rito del matrimonio nella radura innanzi a voi. Il ragazzo sembra assai felice, come pure la sua famiglia; tuttavia, non si può dire lo stesso dell'infelice sposa, i cui genitori hanno uno sguardo severo. Vi avvicinate, con l'intento di passare oltre."
+
+msgctxt "object.113.106.0.hero.name"
+msgid "fnv:136782cb893a0eb8"
+msgstr "Artemide"
+
+msgctxt "object.28.30.0.monster.message"
+msgid "fnv:85cf1044afcb79b8"
+msgstr "Vi avvicinate al mostro marino di nome Addanc e alle sue compagne. Essi torturano i viaggiatori che cercano di utilizzare l'acqua del lago Ilyon. Pensate sia meglio tenersi alla larga da queste disgustose creature."
+
+msgctxt "object.18.91.0.sign.text"
+msgid "fnv:1f889ead6880124e"
+msgstr "Qui giacciono Agamennone e Cassandra. Possano i loro corpi riposare in pace."
+
+msgctxt "object.19.90.0.event.message"
+msgid "fnv:195c15d414ba1741"
+msgstr "Avvicinandovi alla tomba, ricordate una storia di un tale di nome Agamennone. Egli era un eroe della guerra di Troia, che vinse in premio la figlia di Priamo, Cassandra. Non era anche colui che sacrificò suo figlio Ifigenia, per far sì che le navi greche venissero sospinte da venti favorevoli?"
+
+msgctxt "object.19.89.0.event.message"
+msgid "fnv:df64f05e81e1e026"
+msgstr "Ora che ci pensate, è proprio lui. Sua moglie Clitennestra e il suo amante Egisto lo uccisero assieme a Cassandra dopo il loro ritorno. La storia vuole che Oreste ed Elettra, anch'essi suoi figli, abbiano ucciso in seguito la loro madre e il suo amante, dopo che Oreste fece ritorno a Micene."
+
+msgctxt "object.55.30.0.event.message"
+msgid "fnv:af682d91f5ea4922"
+msgstr "Prima dell'avvento della primavera, conoscete Alcmena, la madre di Eracle. Ella è una donna estremamente bella e saggia; pensando che potete imparare qualcosa da lei, vi sedete a parlarle. Dopo un po', ella ritorna alla sua casa, ma voi ricordate gran parte dei suoi insegnamenti."
+
+msgctxt "object.123.53.0.event.message"
+msgid "fnv:e0e7c04ecadc60b7"
+msgstr "Davanti a voi, seduta con le sirene, vedete Alcione, una dea del mare. Ella è colei che trasforma la vita in morte e viceversa. Vedendovi, invia la sua Naga contro di voi, per trasformare la morte in vita. "
+
+msgctxt "object.123.52.0.event.message"
+msgid "fnv:3071446070486b5c"
+msgstr "Portandosi più vicina, ella si volge verso di voi e resuscita i caduti delle battaglie sul mare, aggiungendoli al vostro esercito e trasformando la morte in vita."
+
+msgctxt "object.123.128.0.event.message"
+msgid "fnv:8e990fe037790d4c"
+msgstr "Avvicinandovi al mulino, vedete una megera: è la Strega del Mulino, la dea della luna e del destino. Vi dice: \"Sai chi sono. È sorprendente, dal momento che la metà delle dee sono della luna. Per lo meno, non sono la solita belloccia\". Siete d'accordo: vi insegna un nuovo incantesimo."
+
+msgctxt "object.27.42.0.event.message"
+msgid "fnv:157f53d2202f988e"
+msgstr "Vedete il tumulo di una grande Regina amazzone, Pentesilea. Su un albero c'è un epitaffio: \"Qui giace Pentesilea, una coraggiosa amazzone che morì durante l'assedio di Troia. Possa la sua anima riposare in pace nei Campi Elisei\"."
+
+msgctxt "object.23.110.0.event.message"
+msgid "fnv:3af3b84c7cfd4cf0"
+msgstr "Ora sapete che solo Ambrosia, colei che fornisce i frutti agli dei, potrebbe trovarsi su questa isola ben protetta. Immediatamente, iniziate a cercarla con tutte le vostre forze: un solo morso di quei frutti significa vita eterna. Che cosa meravigliosa! "
+
+msgctxt "object.26.114.0.sign.text"
+msgid "fnv:ea9bbecfc26f158b"
+msgstr "Luogo di riposo di Ambrosia."
+
+msgctxt "object.14.106.0.event.message"
+msgid "fnv:0519abf347c87eb5"
+msgstr "Fate per toccare il frutto, ma la vostra mano ci passa attraverso. È solo un'illusione! Sentite una risata. \"Bel gesto, mortale, ma pensi veramente che lasceremmo quel frutto alla portata di tutti? Ah! Ah!\" Diventate rosso come un peperone. \"Sei uno spasso. Mi hai divertito e meriti un regalo\"."
+
+msgctxt "object.45.33.0.event.message"
+msgid "fnv:a4c9f8e70b496afb"
+msgstr "Vi sono tre persone sedute nel giardino: due Re e una donna. Quest'ultima sta negoziando un trattato di pace fra le due teste calde. Decidete di origliare e, perché no, di apprendere qualcosa. Scoprite così che è Amfitione, la dea dell'amicizia fra le nazioni, che sta mediando le trattative."
+
+msgctxt "object.27.28.0.event.message"
+msgid "fnv:0be21f1b514702d3"
+msgstr "Vedete un uomo che suona una lira: la sua musica fa muovere le pietre, che formano così un forte. Egli vi saluta: \"Sono Anfione, un musicista. Ermes mi ha insegnato a suonare, ecco perché le pietre si muovono al suono della mia lira\". Vi fa sentire una melodia: come per incanto, ecco un nuovo forte."
+
+msgctxt "object.30.94.0.sign.text"
+msgid "fnv:7ee5295c4d0bef31"
+msgstr "Isola della gente che odia Eracle."
+
+msgctxt "object.71.80.0.event.message"
+msgid "fnv:568e9d3f7ee9a76e"
+msgstr "Vi imbattete in una gara podistica: una donna velocissima sta battendo un giovane, che cade sulle ginocchia, implora pietà, ma invano. Viene eliminato. Un altro ragazzo sfida la donna: si aiuta con tre mele d'oro, ciascuna delle quali rallenta la donna mentre questa si ferma per raccoglierle."
+
+msgctxt "object.72.80.0.artifact.message"
+msgid "fnv:0866b8c7a1e948da"
+msgstr "La tattica del ragazzo ha funzionato ed egli ha il privilegio di sposare Atalanta, la cacciatrice. Estasiato, le toglie i sandali, che voi provvedete immediatamente a raccogliere. Bel colpo!"
+
+msgctxt "object.27.39.0.event.message"
+msgid "fnv:9a4dcd8dff850ea5"
+msgstr "Il fiume Alfeo scorre fra le stalle. Vi rendete conto che si tratta delle stalle augee: Eracle deviò il fiume in modo da pulirle. Siete soddisfatto della manovra, poiché l'odore è forte malgrado ci passi in mezzo un fiume. Chissà cosa sarebbe stato senza il corso d'acqua! "
+
+msgctxt "object.50.66.0.event.message"
+msgid "fnv:a75726ed3aeeda1c"
+msgstr "Presso la scuola, incontrate un giovane, che vi chiede: \"Avete una moneta, signore? Sono Bellerofonte, calunniato ingiustamente. Ho combattuto contro la Chimera sono riuscito a vincere e solo con l'aiuto di Pegaso. Egli, però, si ritirò e durante i miei viaggi ho finito i soldi\". Gli date un denaro."
+
+msgctxt "object.54.63.0.event.message"
+msgid "fnv:89242f2e91b5aaca"
+msgstr "Vi imbattete in un uomo che insegna a diversi giovani. Il suo nome è Cadmo, l'inventore dell'alfabeto: pare che stia insegnando a leggere e a scrivere. Non volendo perdervi questa opportunità, vi unite alla scolaresca. Andandovene, ne sapete molto più di prima."
+
+#. same: the release has the same text
+msgctxt "town.73.57.0.name"
+msgid "fnv:05d359f7b6794433"
+msgstr ""
+
+msgctxt "town.73.57.0.event.1.message"
+msgid "fnv:037628c1fc99b81b"
+msgstr "Siete Era, la Regina degli dei. L'unica ragione per la quale avete deciso di unirvi al gruppo è di tenere sotto controllo Zeus. A quel pervertito piacciono le donne e questa non è che l'ennesima scusa per fare baldoria. Forse vi cimenterete anche voi nell'impresa."
+
+msgctxt "town.73.57.0.event.2.message"
+msgid "fnv:9de2d4a06b5eeea3"
+msgstr "Avete facilmente reclutato Efesto, vostro figlio, nonché il suo amico Prometeo. A differenza di Zeus, voi conoscete il valore della fedeltà e non avete uno stuolo di giovincelli che ruotano attorno all'Olimpo."
+
+msgctxt "town.73.57.0.event.3.message"
+msgid "fnv:63d0c97cd792e1a5"
+msgstr "Zeus ne ha combinata una delle sue: si è trasformato in un cigno per incontrare alcune belle contadine. Decidete, così, di dargli pane per i suoi denti: ha le sembianze di un cigno? Bene, che la sua compagna partorisca delle uova! Ridete pensando alla faccia che farà Zeus quando scoprirà la cosa."
+
+msgctxt "town.73.57.0.event.4.message"
+msgid "fnv:83dacffbca82af4a"
+msgstr "Leda ha partorito delle uova, due bimbi e una bambina. Ve la ridete, e fate visita alla ragazza; le lanciate contro una piccola maledizione e tornate a casa. Ella sarà solo un problema per i mortali e, presumibilmente, anche le altre donne respingeranno Zeus a causa dei problemi che porta con sé."
+
+msgctxt "town.73.57.0.event.5.message"
+msgid "fnv:8bddb248f6f6817e"
+msgstr "Vi assicurate che il paesello venga a sapere che Leda ha partorito delle uova, probabilmente per colpa di Zeus. La gente è in fermento: che cosa strana, chissà come si sentirà Era... Pensate che potreste approfittare della situazione per estorcere qualcosa a quell'imbroglione che avete per marito."
+
+msgctxt "town.73.57.0.event.6.message"
+msgid "fnv:9644ef7d0dae608f"
+msgstr "Piombate nel castello di Zeus e lo umiliate pubblicamente. Egli non osa fare nulla, poiché teme che voi scatenerete qualcosa contro i piccoli. Continuate così fino a quando egli vi ammansisce con dei regali preziosi. Dal momento che avete un castello da costruire, accettate di buon grado."
+
+msgctxt "town.73.57.0.event.7.message"
+msgid "fnv:aaad6f026050e214"
+msgstr "Sembra che Teseo sia ancora in cerca di qualche altra impresa; voi lo odiate quando si comporta così. Egli si trastulla per rendere più interessante la vita di alcuni mortali. Oggi, desidera vendetta per quel contadino chiacchierone del villaggio. "
+
+msgctxt "town.73.57.0.event.8.message"
+msgid "fnv:967c884e17d40a61"
+msgstr "Pensando che sarebbe meglio se egli fosse occupato con qualcosa d'altro, gli inviate contro un'orda di barbari, che egli combatterà tutto il giorno. Alla fine riesce a vincerli, ma non vi scoccerà per un po' di tempo: la sua città è andata in fiamme e ora sarà impegnato con la sua ricostruzione."
+
+msgctxt "town.60.19.0.name"
+msgid "fnv:d82ffe083ddba219"
+msgstr "Monte Olimpo"
+
+msgctxt "town.60.19.0.event.1.message"
+msgid "fnv:2b12f248c6d675cd"
+msgstr "Siete Zeus, il Re degli dei, onnipotente, forte, nonché decisamente interessato a quella biondona che vedete... Oh, uhm, scusate. In ogni caso, dovete vincere la contesa e, nel frattempo, divertire il più possibile i contadini."
+
+msgctxt "town.60.19.0.event.2.message"
+msgid "fnv:bdacd22e39194e64"
+msgstr "Valutate la situazione riguardo ai due figli che avete scelto: Eracle e Perseo sono indubbiamente i migliori fra la vostra prole. Se non altro, Era non è ancora riuscita a ucciderli."
+
+msgctxt "town.60.19.0.event.3.message"
+msgid "fnv:f86e27fc02c4be95"
+msgstr "Decidete di fare una visita alla bellissima Leda. Non volete attirare troppo l'attenzione, pertanto vi trasformate in un cigno e nuotate fino a lei in un laghetto. Quando la lasciate, sapete che ella avrà delle \"uova\"."
+
+msgctxt "town.60.19.0.event.4.message"
+msgid "fnv:5525c997336a63bd"
+msgstr "Come vi aspettavate, Leda ha covato due uova; esse sono piuttosto grosse e una di esse contiene due piccoli. Sospirate: sicuramente, Era verrà a sapere della faccenda e si arrabbierà parecchio con voi. Ormai, dovrebbe essere abituata a queste cose."
+
+msgctxt "town.60.19.0.event.5.message"
+msgid "fnv:f855f3b0d03b403d"
+msgstr "Le uova di Leda si sono schiuse: una delle due ha dato alla luce Elena e Polluce, l'altra Castore. Non c'è dubbio sull'appartenenza dei figli: tutti e tre vi assomigliano - quando assumete sembianze mortali, è chiaro. L'ostetrica vuole essere pagata, mentre Leda ha bisogno di articoli per bambini."
+
+msgctxt "town.60.19.0.event.6.message"
+msgid "fnv:e749ccad4c157729"
+msgstr "Era giunge al vostro castello e comincia a strillare, proprio davanti a tutti. È livida dalla rabbia e pronta a uccidere. Temendo che possa fare qualcosa ai vostri piccoli, la corrompete con dei cristalli, giusto per ammansirla. Ella accetta di buon grado e si cheta. "
+
+msgctxt "town.60.19.0.event.7.message"
+msgid "fnv:9b1b2134216b6eb5"
+msgstr "I Cureti, servitori di vostra madre, vi fanno visita. Vi hanno protetto fin dall'infanzia. \"Non dovreste comportarvi così con le altre donne. Non è carino nei confronti di Era. Non approviamo, ma non vogliamo che quei poveri bambini debbano soffrire. Ecco del denaro per superare questo momento\"."
+
+msgctxt "town.60.19.0.event.8.message"
+msgid "fnv:1377a00b0eeab97b"
+msgstr "Afrodite arriva in una scia di fumo: è eccitatissima riguardo ad un certo \"guanto fallico\". Conosciuta la sua funzione, realizzate che quell'oggetto potrebbe essere la soluzione perfetta per voi. La abbracciate e accettate con gratitudine il regalo. Siete così felice che le date alcuni cristalli."
+
+msgctxt "town.60.19.0.event.9.message"
+msgid "fnv:2eeb42a4d76a2440"
+msgstr "Conoscete una donna straordinaria: Europa. Vi infatuate di lei e pensate a un posticino dove poterla incontrare. Tuttavia, vi ricordate tutti i vostri passati problemi con le donne: sapete che se Era scoprisse qualcosa, vi staccherebbe la testa dal collo, o anche peggio. Vi fate una doccia fredda."
+
+msgctxt "town.60.19.0.event.10.message"
+msgid "fnv:f0f2dfbeebccf6d2"
+msgstr "Avete visto Europa alla festa due giorni fa e il solo ricordo vi fa ribollire il sangue. Cercate in tutti i modi di tenere lontano la testa da lei, osservando scene meno allegre: Ares è impegnato al punchingball, Dioniso bighellona sul monte Olimpo e via di questo passo. Nessuno sta lavorando."
+
+msgctxt "town.60.19.0.event.11.message"
+msgid "fnv:b20eec53da77a60e"
+msgstr "Avete dovuto attendere fino a oggi per fare questa invenzione, ma ora non vedete l'ora che sia pomeriggio. Europa vi ha promesso di incontrarvi alla segheria: le avete spiegato che dovete sperimentare una nuova invenzione e lei sembrava particolarmente eccitata anche riguardo a questa cosa."
+
+msgctxt "town.60.19.0.event.12.message"
+msgid "fnv:680ca72e73f355d8"
+msgstr "Bel pomeriggio, quello di ieri. Dopo aver preparato tutto, avete provato assieme a Europa quel guanto fallico - diverse volte. Che splendido finale dopo tutte quelle tensioni dell'ultima settimana. Anche Europa sembrava estremamente soddisfatta. Dopotutto, siete un dio e sapete cosa fare."
+
+msgctxt "town.60.19.0.event.13.message"
+msgid "fnv:50cb4383d7af5ed6"
+msgstr "Ermes ha incontrato vostro figlio Perseo. Gli inviate un messaggero, e questo ritorna con qualcosa per voi: Perseo ha bisogno di un po' di tempo per liberare Andromeda, che verrà altrimenti mangiata da un mostro marino. Gesta come quelle sono efficacissime per le pubbliche relazioni. Acconsentite."
+
+msgctxt "town.60.19.0.event.14.message"
+msgid "fnv:e674132a70884c0d"
+msgstr "Bene! Perseo ha liberato Andromeda, grazie al cavallo alato Pegaso. Egli sembra piuttosto innamorato della fanciulla. Estremamente contento per la faccenda, decidete di pagare le spese del suo matrimonio. Andromeda si mette subito al lavoro e compila l'elenco degli invitati. È un po' lungo, però."
+
+msgctxt "town.60.19.0.event.15.message"
+msgid "fnv:0d284188d844a0d2"
+msgstr "Non volendo sprecare tempo, si sposano il giorno successivo. Alcuni invitati giungono al castello portando numerosi regali per la coppia. Dal momento che ella non parla a suo padre, tocca a voi pagare il conto. Per vostra fortuna, le cose sono state fatte di fretta e pertanto non è così salato."
+
+msgctxt "town.60.19.0.event.16.message"
+msgid "fnv:829acf357be88fee"
+msgstr "Dopo il matrimonio di un vostro figlio, guardando il solitario Eracle, vi chiedete che tipo di donna potrebbe interessarlo. Egli dovrebbe liberarla: dopotutto, Eracle è il vostro preferito e dovrebbe essere coraggioso come suo fratello minore. Ci pensate un po' e alla fine trovate la donna adatta."
+
+msgctxt "town.60.19.0.event.17.message"
+msgid "fnv:e0843746e9bac116"
+msgstr "Deianira ha il temperamento perfetto per diventare la moglie di Eracle. È molto dolce, intelligente e, naturalmente, molto carina. Non rimarrà turbata dai lunghi viaggi e dalle fatiche che egli compie. La mettete in grave pericolo: un dragone sta per divorarla. Naturalmente, Eracle la salva."
+
+msgctxt "town.60.19.0.event.18.message"
+msgid "fnv:05dcf6906a3542b7"
+msgstr "Dal momento che Deianira non è ai ferri corti con suo padre, tocca a quest'ultimo pagare il conto. Spingete la coppia a prendersela con calma e a progettare un matrimonio in grande stile. Eracle non vuole a causa dei costi; nemmeno Deianira lo desidera, ma i suoi genitori sono dell'opinione opposta."
+
+msgctxt "town.60.19.0.event.19.message"
+msgid "fnv:d2b027057f08aa5e"
+msgstr "Un giorno Era vi ferma e vi parla di un odioso figlio avuto da Afrodite e da Dioniso: Priapo. Incuriosito, vi accingete a verificare: effettivamente, quel figlio è così indisponente che rovinerebbe la reputazione del monte Olimpo. Lo allontanate dalla montagna e lo mandate a crescere fra i pastori."
+
+msgctxt "town.60.19.0.event.20.message"
+msgid "fnv:dc596917989b1c0a"
+msgstr "Gli sono occorsi dei giorni, ma alla fine è venuta a sgridarvi. Irritata per il fatto che voi spargete il vostro seme divino, ne fa una tragedia. Alla fine, riuscite a prendere la parola e le spiegate tutto riguardo al guanto fallico, sostenendo che l'avete provato per fare un favore ad Afrodite."
+
+msgctxt "town.60.19.0.event.21.message"
+msgid "fnv:94b79cf9e17d107e"
+msgstr "Pare che Era l'abbia bevuta, ma non è certo la persona più felice del mondo. Vi sedete e discutete nuovamente dell'intera faccenda da cima a fondo, convenendo sulle cose che non vanno bene. Dopo ore di discussioni, urla e promesse, giungete a un accordo: siete un poco di buono e ve ne scusate."
+
+msgctxt "town.60.19.0.event.22.message"
+msgid "fnv:2d75db3df2b595b5"
+msgstr "Al termine, vi coccolate un po' sul divano. Beh, una cosa tira l'altra ed entrambi vi ricordate quando vi siete uniti per la prima volta. La vita torna a sorridervi e pare che avrete una figlia domani mattina. Decidete di chiamarla Ebe."
+
+msgctxt "town.60.19.0.event.23.message"
+msgid "fnv:99cc50329a336f8a"
+msgstr "Artemide e Apollo chiedono aiuto: vogliono vendicarsi di Niobe, che ha calunniato la loro madre. Ha parlato male di Leto poiché questa ha avuto solo due figli. Acconsentite a punire quella malalingua, che non merita di trovarsi in Grecia. Avete bisogno di qualche giorno per escogitare qualcosa."
+
+msgctxt "town.60.19.0.event.24.message"
+msgid "fnv:c633ca1e564d99a6"
+msgstr "Avete deciso cosa può ferire Niobe. Chiamando tutti i suoi dodici figli nel suo giardino privato, chiedete loro di mettersi in cerchio attorno a voi. I giovanotti ubbidiscono e, mentre vi guardano, vengono trasformati in pietra, con il loro sguardo terrorizzato che viene immortalato per sempre."
+
+msgctxt "town.60.19.0.event.25.message"
+msgid "fnv:542c895c44f4c12c"
+msgstr "Ella non va nel suo giardino privato per qualche giorno, ma quando lo fa la sua reazione conferma l'entità della pena. Sedersi nel posto occupato da voi, con i suoi bambini che la fissano, è una punizione troppo severa da sopportare. I mortali ci penseranno due volte prima di parlare male degli dei."
+
+msgctxt "town.60.19.0.event.26.message"
+msgid "fnv:73c58c927bbd120f"
+msgstr "Quel folle mortale si è cacciato in testa che è una buona cosa riportare in vita la gente. Sentite il bisogno di punirlo: lo trovate in Grecia e lo colpite con un fulmine, uccidendolo. I mortali non possono trastullarsi con i poteri divini, anche se si tratta del figlio di Apollo."
+
+msgctxt "town.60.19.0.event.27.message"
+msgid "fnv:408605a967317e85"
+msgstr "Durante la visita a Europa, la notte scorsa, il guanto fallico si è rotto. Non ci avete fatto caso e avete continuato a dilettarvi. La mattina seguente, vi rendete conto che Era verrà sicuramente a scoprire la cosa e vi preparate al temporale in arrivo, tenendo con voi i suoi zuccherini preferiti. "
+
+msgctxt "town.60.19.0.event.28.message"
+msgid "fnv:c55bef8060819b40"
+msgstr "Incontrate questa donna nel villaggio: il suo nome è Io ed ella fa breccia nel vostro cuore come nessun'altra ha mai saputo fare. Immediatamente, le sfiorate i piedi e la impressionate con fulmini e lampi. In nessun modo la lascerete andare."
+
+msgctxt "town.60.19.0.event.29.message"
+msgid "fnv:592d476268aaf0bc"
+msgstr "Non potete vivere senza lei: è ora di renderla una dea. Sarà la vostra nuova moglie, mentre Era può andare a farsi friggere. Perché mai sulla terra avete sposato quella megera? Sempre dietro a brontolare e a lamentarsi. Io è così perfetta e amabile, non c'è posto per nessun'altra nel vostro cuore."
+
+msgctxt "town.60.19.0.event.30.message"
+msgid "fnv:8903dc29bbf7fc3f"
+msgstr "Era irrompe sul monte Olimpo con una sola cosa nella sua testa. Vi ricordate di averla sposata: dispone di un grande potere, che sicuramente verrà utilizzato contro Io. Non sapete proprio cosa fare e alla fine la trasformate in una colomba. Tuttavia, prima che ella possa volare via, Era la cattura."
+
+msgctxt "town.60.19.0.event.31.message"
+msgid "fnv:25baf509ccb0fe4b"
+msgstr "Portando la tremante colomba nel cortile, Era colpisce Io, che si trasforma in una mucca bianca. Vostra moglie vi guarda e dice: \"Non farmi mai più una cosa del genere\". Vi porta dentro casa vostra e in seguito le urla coprono ogni cosa. Ella ha ragione: non farete mai più una cosa del genere."
+
+msgctxt "object.26.44.0.artifact.message"
+msgid "fnv:51627669af80123e"
+msgstr "Un giovane si avvicina a voi e vi sfida in un combattimento. Accettate senza esitazione e dopo una lunga lotta lo battete. Egli dice: \"Solo un altro è riuscito a battermi: Teseo. Anche voi siete un grande guerriero. Il mio nome è Cercione\". Se ne va, abbandonando il suo pacco. Vi guardate dentro."
+
+msgctxt "object.26.101.0.event.message"
+msgid "fnv:a21351d61f6658fb"
+msgstr "Incontrate tre splendide donne, che vi salutano calorosamente e vi chiedono di stare con loro per un po'. Capite che queste tre donne sono le Cariti. Messo in soggezione dalla loro presenza, cercate di impressionarle, ma in realtà finite col divertirle. Vi danno pertanto un dono."
+
+msgctxt "object.82.143.0.sign.text"
+msgid "fnv:90d9a097762bfd6b"
+msgstr "Chryse, la dea dell'oro, fa la guardia alla sua miniera privata. Fate attenzione!"
+
+msgctxt "object.49.41.0.monster.message"
+msgid "fnv:1d5c634a4ca4c721"
+msgstr "Vedete un giovane, ubriaco con i suoi amici, mentre molesta un paio di affascinanti vergini. Vi avvicinate coraggiosamente e dite loro di finirla e di andare a dormire. Il loro capo, di nome Comeo, decide di combattervi e voi non siete certo il tipo da fare marcia indietro."
+
+msgctxt "object.139.136.0.sign.text"
+msgid "fnv:abd127b3b7284bbf"
+msgstr "Benvenuti a Creta"
+
+msgctxt "object.142.131.0.event.message"
+msgid "fnv:0afc3700c4d7ec3e"
+msgstr "Vedete una spaziosa entrata a una caverna che conduce sottoterra. Vi rendete conto che è ciò di cui vi parlava Dedalo: deve trattarsi dell'accesso alla tana del Minotauro. Forse Pasifae è ancora viva e può aiutarvi a trovare la Corazza del Titano."
+
+msgctxt "object.138.136.0.event.message"
+msgid "fnv:9b8a1a2ccba16eff"
+msgstr "Sbarcando sull'isola, trovate due persone: padre e figlio. Il primo vi dice: \"Siete sul punto più alto di Creta. Mio figlio Icaro e io vogliamo abbandonare l'isola servendoci delle ali che ho creato\". Ne notate un paio su ciascuno di loro. Non è un brutto modo per viaggiare. Dite loro addio."
+
+msgctxt "object.13.47.0.sign.text"
+msgid "fnv:142fd58a58e7316b"
+msgstr "Benvenuti all'isola di Demetra. Visite disponibili."
+
+msgctxt "object.139.50.0.sign.text"
+msgid "fnv:d10b94d3800a37e4"
+msgstr "Terre degli elementali"
+
+msgctxt "object.5.38.0.event.message"
+msgid "fnv:63169e404087f515"
+msgstr "Quasi camminate sopra un giovane addormentato. Demetra vi avverte giusto in tempo, spiegandovi: \"Questo è Endimione, un tempo amato da Selene, la dea della luna. Egli ha ottenuto il sonno eterno, cosicché manterrà la giovinezza per sempre\". Che prezzo da pagare."
+
+msgctxt "object.136.49.0.monster.message"
+msgid "fnv:8527c026f1436b8e"
+msgstr "Vi imbattete in Medusa, non quella originale. Naturalmente, la sua testa è coperta da un foulard, ma i suoi tentacoli sono egualmente letali. Queste donne non sono bellissime come l'originale, ma cosa vi aspettavate da copie a buon mercato?"
+
+msgctxt "object.37.23.0.event.message"
+msgid "fnv:acc3c88be3955a90"
+msgstr "Esaminate la mappa in vostro possesso e vi domandate da dove saltino fuori queste montagne. Il vostro secondo vi dice che probabilmente si tratta di una coppia trasformata in tal modo da Zeus e da Era. Quella decisione fu probabilmente l'unica su cui furono d'accordo le due divinità. "
+
+msgctxt "object.0.31.0.event.message"
+msgid "fnv:c85736e6cb84b7e4"
+msgstr "Incontrate un giovane uomo. Ha barba e seno! Se ne va, indispettito dal vostro evidente stupore. Demetra vi spiega: \"Ermafrodito era amato da una ninfea che voleva unirsi a lui per sempre. Zeus acconsentì e i due divennero una sola persona. Attenzione a ciò che si desidera\"."
+
+msgctxt "object.56.62.0.event.message"
+msgid "fnv:6a5480e45e34dc31"
+msgstr "Qui nella radura, si trova Ermes, che insegna agli studenti l'arte dell'eloquio. Quatto quatto, lemme lemme, decidete di svignarvela, ma egli non vi lascia andare fino alla fine della lezione. Vi sedete e vi unite alla scolaresca, apprendendo contro la vostra volontà."
+
+msgctxt "town.34.70.0.name"
+msgid "fnv:85c8b1fb52a175e7"
+msgstr "Troia"
+
+msgctxt "town.34.70.0.event.1.message"
+msgid "fnv:ef0e7422e6984025"
+msgstr "Siete Afrodite, la dea dell'amore e della bellezza. Siete piuttosto annoiata dalla vita, ma questo è un bel diversivo. È più che probabile che, nel corso delle vicende, troverete dei mortali con cui divertirvi, per non parlare di qualche uomo con cui passare un po' di tempo."
+
+msgctxt "town.34.70.0.event.2.message"
+msgid "fnv:93442f265e83a981"
+msgstr "Cupido è sempre stato pronto a cose del genere, pertanto egli è stato la vostra prima scelta. Enea era un eroe troiano, pertanto vi immaginate che sarebbe particolarmente indicato per battaglie e cose del genere."
+
+msgctxt "town.34.70.0.event.3.message"
+msgid "fnv:d4e04445b5e3f471"
+msgstr "I vostri occhi si posano sul Re di Creta, Minosse. È un uomo piuttosto carino e si dice sia particolarmente in gamba. Incuriosita, lo osservate per verificare. Le voci sono vere e voi premiate la sua bravura con un interessante diversivo all'interno del suo castello."
+
+msgctxt "town.34.70.0.event.4.message"
+msgid "fnv:c2b1fa7349cbf9cf"
+msgstr "Sembra che la moglie di Minosse, Pasifae, abbia sparlato di voi in seguito al vostro \"premio\". Infuriata, le recate visita. \"A causa della tua impudenza, ti darò un piccolo desiderio - per i tori. Dopo tutto, è ciò che ti meriti. La lasciate intontita, sentendovi in pace con voi stessa."
+
+msgctxt "town.34.70.0.event.5.message"
+msgid "fnv:16a701af17db7d6b"
+msgstr "Sentite di Leda, la donna che ha partorito due uova. Quella Elena è molto bella ed è ovvio che suo padre sia Zeus. Vi chiedete se l'abbia presa Era, ma siete sicura che non sia troppo contenta."
+
+msgctxt "town.34.70.0.event.6.message"
+msgid "fnv:97a546eff695524b"
+msgstr "Che storia! Pare che Pasifae abbia convinto un consigliere a creare un abito attraente per un toro! La faccenda ha funzionato così bene che ella ha partorito il Minotauro. Minosse è estremamente contrariato e ha posto i due in un labirinto. Quanto potranno resistere in questa situazione?"
+
+msgctxt "town.34.70.0.event.7.message"
+msgid "fnv:ca29c86f4d7fdf89"
+msgstr "Annoiata, fate visita ad Are: è sempre così attraente con tutti quei muscoli. Palesandovi nella sua abitazione, notate che egli è annoiato tanto quanto voi. Pare che i contadini ne abbiano abbastanza di tutti quegli attacchi. Salutate Are con un po' di attività notturna."
+
+msgctxt "town.34.70.0.event.8.message"
+msgid "fnv:11bc3cde2ac1adc8"
+msgstr "Ugh! Ora siete incinta. Sembra che la notte con Are abbia avuto qualche effetto collaterale. Beh, potrebbe essere un'esperienza interessante. Dopo i primi tempi di indisposizione mattiniera, gonfiore e irritabilità, decidete che quel che è troppo è troppo. È ora di far ritornare la felicità."
+
+msgctxt "town.34.70.0.event.9.message"
+msgid "fnv:f0c5e7c73c5da20b"
+msgstr "Are non è molto soddisfatto della sua bambina: sembra contrariato dal fatto che non è mascolina, temprata e altre sciocchezze del genere. Bene, voi vi divertirete a vestirla con indumenti di seta e nastrini. Se non altro, vi ha fatto un bel regalo."
+
+msgctxt "town.34.70.0.event.10.message"
+msgid "fnv:2c8b2aa810b589ce"
+msgstr "Beh, questa bambina era proprio graziosa - per circa dieci secondi. Poi, ha rimesso tutto sul vostro vestito preferito. Questo è troppo. È ora di finirla. Bing! Ella è adulta. Ora potete uscire insieme a fare compere, ella è una persona psicologicamente stabile e di piacevole compagnia. Voilà!"
+
+msgctxt "town.34.70.0.event.11.message"
+msgid "fnv:d28a46fa1db9b161"
+msgstr "Per vostra fortuna, ella è cresciuta. C'è un giovane assai carino, di nome Pito. Voi gli mostrate la fortuna di essere con la dea dell'amore. Ecco come dovrebbero andare le cose. Tranne che la fertilità! Questa va eliminata. Se non altro, avete un'altra figlia perfetta con cui fare compere."
+
+msgctxt "town.34.70.0.event.12.message"
+msgid "fnv:bb99cc2b7eee3640"
+msgstr "Ci avete pensato da quando avete avuto il secondo figlio. La gente dovrebbe potersi abbandonare ai piaceri della carne senza aver un bambino ogni volta. È qualcosa di estremamente seccante e ci deve essere qualcosa che possa porvi rimedio. Trascorrete il resto della giornata in profonda meditazione."
+
+msgctxt "town.34.70.0.event.13.message"
+msgid "fnv:560cf79e6bbfc433"
+msgstr "Vi è venuta un'idea in sogno: il guanto fallico funzionerà alla perfezione! Rapidamente, ne realizzate uno, adattandolo alla forma femminile. Eccitata, vi precipitate a mostrarlo a Zeus. Di sicuro, presto ne avrà bisogno uno anche lui."
+
+msgctxt "town.34.70.0.event.14.message"
+msgid "fnv:06d2ff3f586a50a5"
+msgstr "Correte da Zeus a parlargli della vostra invenzione. All'inizio non sembra molto favorevole ma, dopo un po' di spiegazioni, rimane del tutto entusiasta all'idea del guanto fallico. Così entusiasta, che vi dà dei cristalli per il vostro lavoro. Che bella giornata!"
+
+msgctxt "town.34.70.0.event.15.message"
+msgid "fnv:f8a6b7168881a864"
+msgstr "Durante il banchetto in vostro onore, assaggiate un po' del vino di Dioniso. È piuttosto buono, ma altrettanto forte. Alla fine vi appartate in un posto tranquillo, brindando all'amore, al vino e alla salute. Le cose vanno come dovrebbero andare in una festa. "
+
+msgctxt "town.34.70.0.event.16.message"
+msgid "fnv:96d538f5558cd628"
+msgstr "Questa volta, decidete che forse dovreste portare avanti la gravidanza. Principalmente perché Dioniso vi ha detto che siete veramente carina in maternità. Siete d'accordo: la dea dell'amore e della bellezza è sempre graziosa. Naturalmente, per qualche tempo ci sono anche degli inconvenienti..."
+
+msgctxt "town.34.70.0.event.17.message"
+msgid "fnv:bd3e7ee4a39d3402"
+msgstr "Era vi fa visita, per vedere come vanno le cose. Ella sa che non siete particolarmente contenta della situazione, ma vi fate forza. Vi lamentate dell'ansietà, del gonfiore, del malessere e di quelle orribili smagliature. È così irritante avere bimbi perfetti tutte le volte. È ora di cambiare! "
+
+msgctxt "town.34.70.0.event.18.message"
+msgid "fnv:1e119f5981fcec08"
+msgstr "Era ritorna dopo pochi giorni. Ride amabilmente e dice che conosce un modo per alleviare le vostre sofferenze. Accarezza la vostra pancia e voi vi rendete conto che sta succedendo qualcosa di strano. Ella ride fra sé e sé mentre se ne va. Sconcertata, decidete che è ora di far uscire questo piccolo."
+
+msgctxt "town.34.70.0.event.19.message"
+msgid "fnv:0f1068532554077f"
+msgstr "Quella strega! Ha rovinato il vostro bambino perfetto, che ora è odioso e irritante. Infelice e contrariata, avete perfino schifo a vederlo. Mentre state pensando alla situazione, arriva Zeus, che guarda vostro figlio e lo allontana dal monte Olimpo, spedendolo in un campo di pastori."
+
+msgctxt "town.34.70.0.event.20.message"
+msgid "fnv:9810bb2be73fd245"
+msgstr "Vedendo vostro figlio Priapo da lontano, vi rendete conto che sarebbe dovuto diventare un uomo bellissimo, aggraziato ed elegante, non una cosa orribile. Infuriata per questa ingiustizia, decidete di vendicarvi. L'opportunità non si farà attendere: di ciò siete sicura."
+
+msgctxt "town.34.70.0.event.21.message"
+msgid "fnv:c2fc2e22c619c034"
+msgstr "Passeggiando fra i palazzi di Troia, vi rendete conto che sta per presentarsi l'occasione. Paride, il sovrano, è pazzamente innamorato di Elena, una splendida ragazza... sposata. Per non parlare del fatto che a lui manca qualche rotella. Due più due fa quattro."
+
+msgctxt "town.34.70.0.event.22.message"
+msgid "fnv:8e7576dc2a0615b9"
+msgstr "Vi recate a fare visita a Era, da parecchio tempo impegnata a tenere sott'occhio Zeus, che l'ha imbrogliata di nuovo. Questa volta sono giunti a una sorta di accordo, sistemando le cose. Ma per quanto tempo? Confidando in tutto il vostro charme e nel vostro fascino, arrivate al punto."
+
+msgctxt "town.34.70.0.event.23.message"
+msgid "fnv:116f59d49a481b35"
+msgstr "Dite, quasi casualmente: \"Dunque, naturalmente Atena è piuttosto bella, dopotutto ha preso da suo padre Zeus. Molti dicono che io sia la più bella, semplicemente perché sono la dea dell'amore. E non hanno tutti i torti. C'è chi dice, invece, che sei tu la più bella, in qualità di regina\"."
+
+msgctxt "town.34.70.0.event.24.message"
+msgid "fnv:fc20338b67396fa3"
+msgstr "\"Beh, mi piacerebbe sapere chi è veramente la più bella\", risponde Era. \"Forse dovremmo chiedere a un mortale\", lanciando il guanto. \"Lo pensi davvero?\", dice. \"Sì, lo penso davvero\", risponde. \"Bene, chiederò ad Atena, per vedere se le interessa la sfida\". Vi accordate per chiederglielo domani. "
+
+msgctxt "town.34.70.0.event.25.message"
+msgid "fnv:2ddc95a39e860185"
+msgstr "Non è stato troppo difficile coinvolgere la dea nella competizione. Sarà davvero divertente. Proponete Paride, un re, nonché un uomo dai gusti raffinati. Tutti e tre convenite su questo nome: quando ritornerà dalla spedizione di caccia, chiederete il suo parere a riguardo."
+
+msgctxt "town.34.70.0.event.26.message"
+msgid "fnv:0ce4af928848348e"
+msgstr "Sapete con precisione dove si trova Paride, impegnato con la caccia, e gli fate una piccola visita. Gli promettete Elena se affermerà che voi siete la più bella: egli accetta la proposta. Battete le mani e ritornate allegramente al castello, prima che qualcuno noti la vostra assenza. "
+
+msgctxt "town.34.70.0.event.27.message"
+msgid "fnv:7c36b8a5f13d0d6d"
+msgstr "Assieme alle altre due dee, vi incontrate a Troia. Paride torna dalla caccia e viene preparato a giudicare la bellezza delle tre donne. Egli vi esamina tutte attentamente, alla fine si ferma davanti a voi, Afrodite, e dice: \"Voi, mia cara, siete la più bella di tutte\". Infuriata, Era si dilegua. "
+
+msgctxt "town.34.70.0.event.28.message"
+msgid "fnv:c38fb81abfb0826d"
+msgstr "Come promesso, portate Elena da Paride. Suo marito, comunque, ha qualcosa da dire riguardo alla faccenda. La guerra di Troia inizia a causa di questa splendida donna. Se non altro, se la gente deve proprio combattere, che lo faccia per la bellezza e l'amore."
+
+msgctxt "town.34.70.0.event.29.message"
+msgid "fnv:7a48443b6ff578b3"
+msgstr "Umiliare Era non è stato sufficiente per placare la vostra sete di vendetta. Avete in serbo per lei qualcosa di meglio coinvolgendo anche Zeus, reo di aver cacciato vostro figlio anziché trasformarlo in qualcosa di meglio. Nella faccenda sarà coinvolta anche la graziosa fanciulla del villaggio, Io."
+
+msgctxt "town.34.70.0.event.30.message"
+msgid "fnv:a5d61ead3942688b"
+msgstr "Sistemate Cupido e nascondete le sue frecce fra gli alberi: non saranno viste. Zeus passa vicino a una graziosa fanciulla, ma la degna solo di un'occhiata. Ma la freccia di Cupido lo colpisce: si innamora all'istante. Si comporta in modo del tutto folle nel tentativo di fare colpo su di lei."
+
+msgctxt "town.34.70.0.event.31.message"
+msgid "fnv:bb2b3a61df2a4352"
+msgstr "Perfetto. Zeus è follemente innamorato e ha deciso che ne ha abbastanza di Era e dei suoi brontolii. Egli ama perdutamente Io e non la lascerà andare. Sta addirittura considerando di renderla una dea. Allegramente, passeggiate ridendo fino a farvi venire le lacrime agli occhi. Perfetto!"
+
+msgctxt "town.34.70.0.event.32.message"
+msgid "fnv:d232bb1082dc0321"
+msgstr "Era ha scoperto la tresca ed è sul piede di guerra. Barrendo più forte che mai, piomba al monte Olimpo con intenti bellicosi. Temendo che sua moglie uccida Io, Zeus trasforma quest'ultima in una colomba bianca. Era è così adirata che muta le sue sembianze in quelle di una mucca bianca. "
+
+msgctxt "object.37.69.0.event.message"
+msgid "fnv:483b0b8e7e672307"
+msgstr "Vedete il disastro causato dalla distruzione di Troia. Sapete che la figlia di Priamo, Laodice, è stata colpita durante la caduta della città. Sempre meglio tenersi lontani da posti del genere."
+
+msgctxt "object.0.39.0.event.message"
+msgid "fnv:65b2d4c5c45d4047"
+msgstr "Vedete un pioppo bianco. \"Un tempo, questo era Leuce, che era amata da Ade. Non mi ricordo più perché, ma per proteggerla la trasformò in un pioppo bianco. Strano tipo\". Ella scuote la testa e attende che voi terminiate l'ispezione della cassa."
+
+msgctxt "object.134.69.0.event.message"
+msgid "fnv:eb86de03024c911b"
+msgstr "In lontananza vedete un fabbro. Il rumore prodotto dal martello mentre batte sul metallo echeggia in tutta la vallata: evidentemente, qualcuno sta lavorando duro. Purtroppo, vi sono anche altre creature, probabilmente delle guardie."
+
+msgctxt "object.131.65.0.event.message"
+msgid "fnv:6a073cac4321391f"
+msgstr "Incontrate un omone che sta lavorando alacremente su qualcosa, servendosi del suo grande martello. Non siete sicuro di cosa stia facendo. \"Chi sei?\", vi chiede aspramente. Glielo dite. \"Sono Efesto. Vattene\". Lo conoscete: gli dei gli furono ostili e Zeus lo spedì qui, su Lemnos, come punizione. "
+
+msgctxt "object.134.70.0.sign.text"
+msgid "fnv:6fbbeef336fe6928"
+msgstr "Benvenuti all'isola di Lemnos."
+
+msgctxt "object.48.57.0.artifact.message"
+msgid "fnv:283e15e8780f4519"
+msgstr "Vedete un uomo che sta piangendo. Vi spiega che egli è Mida e che tutto ciò che tocca diventa oro. Non ha più potuto mangiare e ha trasformato perfino sua figlia in oro. Solo se qualcuno uccide la bestia, egli sarà libero. La ricompensa è questa borsa. "
+
+msgctxt "object.48.36.0.event.message"
+msgid "fnv:2bd64382a7f1ddea"
+msgstr "Dal lago spicca un fiore, un narciso. Vi ricordate della storia di un grazioso fanciullo di nome Narciso, che rifiutò l'amore di Eco, una ninfa. Questa lo condannò a innamorarsi del suo riflesso in uno specchio d'acqua. Deve essere lui. Ora vi pare più modesto e apprendete qualcosa da lui."
+
+msgctxt "object.58.98.0.event.message"
+msgid "fnv:43a21a94274e7191"
+msgstr "Lungo la strada, incontrate due uomini che stanno discutendo animatamente. Passano alle vie di fatto, estraggono una spada e il più giovane uccide l'altro. \"Sono Edipo. Non so nemmeno il suo nome, ma è stato un folle a sguainare la sua spada contro di me\". Scuotete la testa: avete visto fin troppo. "
+
+msgctxt "object.59.98.0.event.message"
+msgid "fnv:00193e230be9e0f0"
+msgstr "Vi ricordate ciò che l'oracolo di Delfi disse di Edipo. Egli stava per uccidere suo padre Laio: quest'ultimo si lasciò uccidere. Edipo, ovviamente, non fece lo stesso. Vi voltate e osservate l'uomo mentre si allontana. Non dirgli che ha ucciso suo padre sarà la vostra buona azione della giornata."
+
+msgctxt "object.54.94.0.event.message"
+msgid "fnv:575adf6d71a49091"
+msgstr "Incontrate una donna con un vaso riccamente ornato. Vi dice di essere Pandora e che il vaso è stato creato per risolvere tutti i problemi dell'uomo. \"Non c'è speranza\". Non riuscite a trattenere la curiosità e aprite il vaso per vedere cosa c'è dentro. Vi esce la Speranza. \"Grazie\", ella vi grida."
+
+msgctxt "object.52.26.0.event.message"
+msgid "fnv:6b9737c3bc7c2343"
+msgstr "Incontrate un vecchio uomo. È Titone, l'uomo che ha ricevuto la vita eterna da Zeus su richiesta di Eos. Ma quest'ultima si dimenticò di chiedere l'eterna giovinezza per il suo amato: egli diventa così sempre più vecchio e decrepito. Naturalmente, ella non lo ama più. Che ragazza!"
+
+msgctxt "object.3.43.0.event.message"
+msgid "fnv:188a554b70c36eba"
+msgstr "Lungo il cammino, vedete uno splendido alloro. Demetra vi dice: \"Una volta, esso era una giovane donna di nome Dafne. Era desiderata da Apollo, ma non voleva le attenzioni di quest'ultimo. Mi chiese di trasformarla in un albero e io scelsi l'alloro. Ora, ella è piuttosto felice, nel mio giardino."
+
+msgctxt "object.63.22.0.hero.name"
+msgid "fnv:7d056a8b88ab0978"
+msgstr "Eracle"
+
+msgctxt "object.101.67.0.hero.name"
+msgid "fnv:5bd54a294bb90ff9"
+msgstr "Prometeo"
+
+msgctxt "object.101.84.0.hero.name"
+msgid "fnv:52a9c5304256d4bd"
+msgstr "Eretteo"
+
+msgctxt "object.47.101.0.hero.name"
+msgid "fnv:d3cc57d310979052"
+msgstr "Odisseo"
+
+msgctxt "object.37.81.0.hero.name"
+msgid "fnv:b498f63c2dca58c2"
+msgstr "Cupido"
+
+msgctxt "object.33.55.0.hero.name"
+msgid "fnv:3adb72d6c1fde4ea"
+msgstr "Enea"
+
+msgctxt "object.52.120.0.hero.name"
+msgid "fnv:e1c528c50729ba46"
+msgstr "Nauplio"
+
+msgctxt "object.91.123.0.hero.name"
+msgid "fnv:dfec89e7d7039599"
+msgstr "Abario"
+
+msgctxt "object.61.8.0.hero.name"
+msgid "fnv:3b1c03371b3f8d24"
+msgstr "Perseo"
+
+msgctxt "object.21.124.0.event.message"
+msgid "fnv:f85463424bb85707"
+msgstr "Queste sono le sirene, trasformate in sì strane creature da Demetra per non aver protetto la sua unica figlia Persefone. Un tempo esse erano splendide ninfe, ma ora sono creature veramente orribili!"
+
+msgctxt "object.113.135.0.monster.message"
+msgid "fnv:f3ccf2a688c2fc2b"
+msgstr "Riconoscenti per averli liberati da questa piccola isola, svuotano i loro borsellini nella vostra cassa."
+
+msgctxt "object.95.38.0.monster.message"
+msgid "fnv:1bf27e02f43fde22"
+msgstr "Questo è Tifone assieme ad alcuni dei suoi amici, che un tempo furono imprigionati qui da Zeus. Essi hanno deciso di prendere la vostra nave e salpare per seminare distruzione ovunque. Tocca a voi fermarli."
+
+msgctxt "object.113.136.0.event.message"
+msgid "fnv:7fc670bfea685bb3"
+msgstr "Vedete alcuni uomini in un campo di fiori, che tengono acceso un fuoco di bivacco. Vi avvicinate e uno di loro si fa avanti: \"Salve! Io sono Acasto, uno degli Argonauti. Ci siamo separati dal resto del gruppo e stiamo cercando un modo per lasciare quest'isola. Per favore, prendeteci con voi\"."
+
+msgctxt "object.139.55.0.event.message"
+msgid "fnv:1dba2b06b635f09c"
+msgstr "Incontrate un vecchio che vive nelle caverne. Egli dice di chiamarsi Eolo: custodisce i venti e li lascia liberi per volere degli dei. Chiacchierate un po' e lo rendete felice facendogli compagnia. \"Andate sulla spiaggia: troverete qualcosa di interessante. Sarà vostro\"."
+
+msgctxt "object.12.46.0.event.message"
+msgid "fnv:36b9635919287fe4"
+msgstr "\"Grazie per aver eliminato queste bestie\", dice una fanciulla dalle sembianze umane. \"Odio quando i non-morti cercano di arrivare sulla mia isola. Visto che mi avete aiutato, vi farò compiere un viaggio davvero unico. Venite con me\". Vi fa cenno di seguirla: chi siete voi per discutere con una dea?"
+
+msgctxt "object.31.92.0.monster.message"
+msgid "fnv:9bc84b48cb5fe7e0"
+msgstr "Sorprendentemente, il gigante sembra già morto. Gli chiedete spiegazioni ed egli risponde: \"Io sono Anteo, figlio di Poseidone, invincibile fino a quando rimasi in contatto con la terra. Eracle mi uccise strangolandomi. Da quando sono stato sepolto, sono lentamente ritornato in vita\"."
+
+msgctxt "object.94.143.0.event.message"
+msgid "fnv:3bfde6acf9c8e863"
+msgstr "Vi avvicinate al passaggio verso le profondità della terra e vi vengono in mente le storie più terrificanti. Facendo appello al vostro coraggio, continuate la vostra marcia, tenendo d'occhio le anime perdute e le terrificanti creature che, così si mormora, vivono là sotto."
+
+msgctxt "object.25.112.0.event.message"
+msgid "fnv:f3859b7d3bc8560f"
+msgstr "Non siete sicuri di dove si trovi Ambrosia - sempre che sia veramente qui. In ogni caso, vedete due gruppi di creature che si comportano come se stessero facendo la guardia a qualcosa di piuttosto importante. Chi lo sa, magari si trova lì."
+
+msgctxt "object.15.107.0.event.message"
+msgid "fnv:ea69c5f383b46bb1"
+msgstr "Camminando attorno alle montagne, vedete lì vicino un albero. Dai suoi rami pendono degli strani frutti: deve essere Ambrosia. Volete affrettarvi, ma c'è un piccolo problema: la strada è bloccata. Non importa, dovreste riuscire facilmente a togliere di mezzo queste creature e a proseguire."
+
+msgctxt "object.49.55.0.event.message"
+msgid "fnv:3b614f705d62b8b0"
+msgstr "Avvicinandovi al santuario, vi rendete conto che questo è il monte Elicona. Il santuario è sacro e viene custodito dalle muse. Fareste bene a comportarvi in modo assai gentile e garbato, qui: non sarebbe una grande cosa irritare le muse."
+
+msgctxt "town.111.106.0.name"
+msgid "fnv:e2a55a4261f32ab0"
+msgstr "Atene"
+
+msgctxt "town.111.106.0.event.1.message"
+msgid "fnv:d94b3319a2882965"
+msgstr "Siete Atena, la dea della saggezza. Dovete provare che siete sicuramente la più saggia di tutti gli dei e trovare la corazza per prima. Per non parlare del fatto che in precedenza non c'è stato molto da fare. Forse, lungo la strada troverete dei mortali da torturare."
+
+msgctxt "town.111.106.0.event.2.message"
+msgid "fnv:28257fede6ace697"
+msgstr " È stato facile convincere Eretteo ad aiutarvi. Dopo tutto, lo avete cresciuto come un figlio. Artemide, la dea della caccia, è stata felice di unirsi a voi. In fin dei conti, ella ama la caccia tanto quanto voi."
+
+msgctxt "town.111.106.0.event.3.message"
+msgid "fnv:831799638591d1f0"
+msgstr "Una delle vostre sacerdotesse ha incontrato Poseidone. Non ci fate caso, ciò potrebbe darvi un vantaggio nella contesa. La loro conversazione non vi è assolutamente utile. Che sfortuna, ma non importa."
+
+msgctxt "town.111.106.0.event.4.message"
+msgid "fnv:56703545baaa776f"
+msgstr "Infuriata, piombate al vostro castello, urlando e prendendo a calci qualsiasi cosa. Come osano? Poseidone e quella prostituta, Medusa, hanno compiuto degli atti così disgustosi - e nel vostro tempio! Pagheranno caro per ciò che hanno fatto sul vostro altare. O sì, la pagheranno!"
+
+msgctxt "town.111.106.0.event.5.message"
+msgid "fnv:789fa6e1a36e3a3b"
+msgstr "Ecco la punizione perfetta. Senza alcun preavviso, andate da Medusa: vedete la paura nei suoi occhi. Comprimete la sua faccia e il suo corpo. La parte inferiore diventa un serpente e la sua faccia è così brutta che pietrificherà quelli che la guarderanno! I suoi capelli sono ora serpenti sibilanti."
+
+msgctxt "town.111.106.0.event.6.message"
+msgid "fnv:90737516f994f40f"
+msgstr "Poseidone porta Medusa e le sue sorelle su un'isola. Siete molto soddisfatti della loro scomparsa. Le sorelle prendono in giro Medusa ed ella le trasforma in pietra. Pensate che sarebbe meglio se vivessero lì tutte quante, vista la loro bruttezza. Così avviene: il vostro divertimento ha inizio."
+
+msgctxt "town.111.106.0.event.7.message"
+msgid "fnv:775adbb1869e3b8d"
+msgstr "Artemide protesta per tutto questo sgradevole viaggiare. Le parlate di questo piccolo e meraviglioso laghetto, con una rinfrescante cascata e degli splendidi fiori. Egli si lascia suggestionare e si fa un bagno. Sfortunatamente, un cacciatore (uno dei suoi seguaci) si rivela un guardone."
+
+msgctxt "town.111.106.0.event.8.message"
+msgid "fnv:b8a8c23a3c62f08d"
+msgstr "Scoprite che Artemide ha trasformato Atteone, il cacciatore, in un cervo. Non è una cattiva punizione per qualcuno che spia una dea. In seguito, udite il latrato di alcuni cani da caccia, mentre da un cervo proviene la voce di un uomo! Povero Atteone: attaccato dai suoi stessi cani!"
+
+msgctxt "town.111.106.0.event.9.message"
+msgid "fnv:75189a9f1d1d4612"
+msgstr "Decidete di restituire al povero Atteone le sue sembianze umane. I cani appaiono assai confusi quando trovano il loro padrone al posto di un cervo. Egli è oltremodo felice per non essere stato ridotto a brandelli. Dite ad Artemide di fare più attenzione quando si fa il bagno. Gli uomini sono uomini."
+
+msgctxt "town.111.106.0.event.10.message"
+msgid "fnv:5f8bd2a62f8372b4"
+msgstr "Incontrate un giovane centauro durante i vostri viaggi. Egli ha un naturale talento di cacciatore. Impressionato, lo mandate da Artemide, cosicché possa imparare qualcosa da lei. Ella è d'accordo a prenderlo come studente, stupita dal suo talento. L'avreste fatto voi stessa, ma non avete il tempo."
+
+msgctxt "town.111.106.0.event.11.message"
+msgid "fnv:6520b0ab633eac4e"
+msgstr "Artemide insegna a Chirone tutto ciò che sa sulla caccia. La sua sete di sapere sembra insaziabile. Non sapendo cos'altro fare con lui, lo mandate da Apollo: sembra che egli abbia del talento anche per la guarigione. Apollo è più che soddisfatto di avere un nuovo studente."
+
+msgctxt "town.111.106.0.event.12.message"
+msgid "fnv:b4213bdf60c027fc"
+msgstr "Questa fiera ragazza di uno dei villaggi ha un grande talento per la tessitura e la filatura. Le recate visita e la vedete al lavoro: è piuttosto brava e siete impressionata al punto da acquistare parte dei suoi prodotti. Naturalmente, non lo dite a nessuno: non starebbe bene."
+
+msgctxt "town.111.106.0.event.13.message"
+msgid "fnv:7d11dbb14410c6f9"
+msgstr "Sembra che Aracne sappia muovere la lingua allo stesso modo con cui tesse vestiti: va in giro a dire di essere una tessitrice migliore di voi! Decidete che avete tempo per impartire una lezione a questa piccola mortale e vi palesate nuovamente nella sua capanna, questa volta con diverse intenzioni."
+
+msgctxt "town.111.106.0.event.14.message"
+msgid "fnv:a310a3cb968e0bf5"
+msgstr "Arrivate nella sua dimora mentre ella è intenta a vantarsi con diverse signore che è una tessitrice migliore di Atena stessa. \"Bene\", dite, \"vediamo un po' quanto siete brava\". Impallidendo solo un po', la donna prepara due telai e vi mettete subito al lavoro. Siete la migliore."
+
+msgctxt "town.111.106.0.event.15.message"
+msgid "fnv:86efe6f593c12777"
+msgstr "Volete impartirle una punizione e le dite: \"A filare, io sono sempre la migliore. Tu ricorderai al mondo intero che nessuno tesse la tela come me\". Il suo corpo comincia a raggrinzirsi e diventa scuro e peloso. L'avete trasformata in un ragno, così nessuno metterà ancora in dubbio il vostro talento."
+
+msgctxt "town.111.106.0.event.16.message"
+msgid "fnv:b211c951e230e25d"
+msgstr "Artemide possiede questo enorme cane da caccia, Lelapo. Dal momento che si mette sempre nei guai da solo, ella vi chiede di dargli un'occhiata mentre è impegnata altrove. Sentendovi un poco colpevole, acconsentite a fare la guardia. Dopo tutto, è solo un cane, non è vero? "
+
+msgctxt "town.111.106.0.event.17.message"
+msgid "fnv:f3b82caf10ab0edf"
+msgstr "Dopo gli ultimi tre giorni, stabilite che siete un gatto. Quel cagnaccio ha ridotto a brandelli 4 tende, tritato 3 delle vostre migliori pantofole e, nemmeno a dirlo, sparso i suoi escrementi ovunque. Inoltre, ha orinato sul pavimento mentre stavate cercando di fare bella impressione sul tipo!"
+
+msgctxt "town.111.106.0.event.18.message"
+msgid "fnv:c30c138c25f80703"
+msgstr "Volevate mettere fuori il cane durante la notte, ma la bestia si mette a latrare fino a che non lo riportate dentro. Non riuscite ad addormentarvi. Se state giocando a scacchi, dà un colpo alla scacchiera con la coda. Quel cane se ne deve andare! Lo dite ad Artemide, ma ella replica: \"È tuo\"."
+
+msgctxt "town.111.106.0.event.19.message"
+msgid "fnv:63e06459a3b36451"
+msgstr "Artemide ha detto che non lo vuole indietro. Bel cane, molto affettuoso, ma crea scompiglio ovunque in meno di cinque minuti. Stiamo parlando di un orsaccio in un negozio di porcellane. Borbottando, non avete la più pallida idea di cosa farvene. In ogni caso, la bestia non può rimanere con voi!"
+
+msgctxt "town.111.106.0.event.20.message"
+msgid "fnv:b4f7da36c3dd8cbc"
+msgstr "Finalmente! Artemide arriva e dice che vuole tenere Lelapo con lei: parteciperà a un matrimonio e Procri, la sposa, adora i cani. Sicuramente, si innamorerà di Lelapo, che sarà così un regalo perfetto. Mollate il guinzaglio e lo lasciate andare. Finalmente la pace! "
+
+msgctxt "town.111.106.0.event.21.message"
+msgid "fnv:dfed34634c73d5d2"
+msgstr " È il giorno dopo la festa: siete sicuri di avere lasciato il vostro flauto sul tavolo del salone, o forse su quello del conservatorio. Prima o poi lo ritroverete. Riconoscete che non dovreste ingurgitare così tanto vino in queste occasioni, per il semplice fatto che il seguito non è eccezionale."
+
+msgctxt "town.111.106.0.event.22.message"
+msgid "fnv:a5eb242534678fb9"
+msgstr "Sembra che qualcuno abbia trovato il vostro flauto: è Marisa il satiro, che stava suonando il suo durante la festa, ma deve averlo preso con sé al termine. Egli ha sfidato Apollo e ha perso. Sembra che quest'ultimo se la prenda peggio di voi per una sfida. Non dovreste lasciare in giro cose simili."
+
+msgctxt "town.111.106.0.event.23.message"
+msgid "fnv:b647f2c9eae3554c"
+msgstr "Sembra che Apollo stia progettando di uccidere Orione, il figlio di Poseidone. Quest'ultimo ha chiesto che non venga ucciso e Apollo ha passato la patata bollente ad Artemide, la quale immortalerà l'immagine del cacciatore, l'attività preferita di Orione, nel cielo. Dopotutto, non è così male."
+
+msgctxt "town.111.106.0.event.24.message"
+msgid "fnv:afd15f01a9df1ca2"
+msgstr "Afrodite compare improvvisamente, dicendo che è stata indetta una gara di bellezza fra dee: pare che i mortali stiano decidendo chi sia la più bella tra Afrodite, Era o Atena. Sapendo che c'è sotto qualcosa, accettate: non vi aspettate di vincere, ma di sicuro non rifiuterete una sfida."
+
+msgctxt "town.111.106.0.event.25.message"
+msgid "fnv:ab6bef9a3ed29fdc"
+msgstr "Arrivate a Troia, il luogo del la sfida. Pare che un tale di nome Paride sia un esperto in materia. Vi immaginate che sia stato corrotto. Se non altro si comporta come se non fosse vero, ma alla fine sceglie Afrodite. Era se ne va, infuriata e rabbiosa come non mai. Scuotete le spalle e tornate."
+
+msgctxt "town.111.106.0.event.26.message"
+msgid "fnv:b44f1d6663981459"
+msgstr "Artemide vi chiede perché non ve la siate presa per la sconfitta. \"È una gara che riguarda qualcosa con cui tu sei nata. Secondo, è stata una montatura. Oltretutto, è stato tutto organizzato per umiliare Era, e ne è valsa di certo la pena\". Ridacchiate, osservando l'espressione della sua faccia."
+
+msgctxt "town.111.106.0.event.27.message"
+msgid "fnv:69693ad52a4d43d4"
+msgstr "Artemide giunge da voi e vi chiede il permesso di parlare con Zeus. Pare che Niobe abbia ridicolizzato sua madre perché quest'ultima ha avuto solo due figli. La salutate con la vostra benedizione."
+
+msgctxt "town.111.106.0.event.28.message"
+msgid "fnv:957d8665949ab5dc"
+msgstr "La punizione è piuttosto dura per Niobe, ma adatta a una donna che deride gli dei. Tutti i suoi dodici figli vengono trasformati in statue, nel suo giardino. Zeus è colui che ha ideato la punizione, a vostro avviso decisamente appropriata."
+
+msgctxt "town.111.106.0.event.29.message"
+msgid "fnv:6f4bde512f1c7dc7"
+msgstr "Ultimamente, Artemide è stata piuttosto irritabile: ha trasformato in un rospo un altro cacciatore che l'ha vista fare il bagno. Non così male. Egli vivrà per il resto dei suoi giorni cacciando mosche ed evitando bisce d'acqua. Davvero non male. Tuttavia, Artemide è quanto mai brontolona."
+
+msgctxt "town.111.106.0.event.30.message"
+msgid "fnv:ab3cb6a090fc0305"
+msgstr "In uno dei villaggi si trova una donna incinta carina, che spesso va nella foresta canticchiando melodie e canzoni al suo bambino. Artemide si irrita parecchio, perché ella fa fuggire tutte le prede. Quando non ne può più, dice alla donna di allontanarsi dalla foresta. Quest'ultima acconsente."
+
+msgctxt "town.111.106.0.event.31.message"
+msgid "fnv:3cb809e5e1187384"
+msgstr "La donna che cantava nella foresta ha dato alla luce il suo bambino. Poi ha portato Esculapio nella foresta, per mostrargli le meraviglie della natura. Parlando ha irritato Artemide al punto che ella l'ha colpita con una freccia, trasformandola in un uccello. \"Ora canterà meglio\"."
+
+msgctxt "town.111.106.0.event.32.message"
+msgid "fnv:3cd3c8136411c8aa"
+msgstr "Dopo un po' arriva Apollo, che osserva impotente l'uccellino. Quindi, prende il ragazzo, che voi intuite essere suo figlio. Gli suggerite di portarlo da Chirone, che potrebbe crescerlo e insegnarli l'arte della guarigione e della caccia. Apollo la ritiene una buona idea e la segue senza esitazione. "
+
+msgctxt "object.136.95.0.event.message"
+msgid "fnv:a74017f144f04ec2"
+msgstr "Sbarcando, vedete una ninfa di mare che cammina sulla spiaggia. Vi chiede di unirsi a lei. Una vocina vi sussurra: \"Non è questa Calipso, che ha imprigionato Odisseo mentre tornava a casa? Non dire sì!\". Ascoltate il vostro buon senso e rifiutate l'invito. Infuriata, Calipso vi maledice."
+
+msgctxt "object.136.58.0.event.message"
+msgid "fnv:c5460e940c70a337"
+msgstr "Avvicinandovi al gorgo, chiamate Eolo, che vive sulle isole. Gli dite che gli dei vogliono che voi andiate sottoterra: egli accondiscende, scatenando venti che non avete mai visto prima. Tali venti creano un immenso vortice nell'acqua, che conduce direttamente nelle profondità terrestri."
+
+msgctxt "object.54.96.1.event.message"
+msgid "fnv:afa161ffade4ad57"
+msgstr "Davanti a voi vedete la fossa che Odisseo scavò per chiamare a sé gli spiriti dei morti. Egli versò latte, miele, vino e acqua e miscelò il tutto con dell'orzo bianco. Ma solo dopo che egli tagliò la gola a un ariete e a una pecora, gli spiriti dei morti giunsero per rispondere alle sue risposte."
+
+msgctxt "object.54.95.1.event.message"
+msgid "fnv:4f33e0ca7a0e42ff"
+msgstr "Sembra che le anime dei morti richiamate da Odisseo non furono infastidite dal dover ritornare nel luogo da cui erano provenute. O, forse, devono rimanere lì e non sono contente di trascorrere l'eternità in quel posto."
+
+msgctxt "object.57.101.1.event.message"
+msgid "fnv:abdf659a8927e0ef"
+msgstr "Trovate strano che un posto del genere esista nell'Ade. Tuttavia, qui nelle terre dei morti si trova una splendida macchia verde che interrompe il nulla delle profondità terrestri."
+
+msgctxt "object.54.122.1.event.message"
+msgid "fnv:a1914c58b704eb83"
+msgstr "Su una panca fra gli alberi, scorgete una splendida ragazza. Lei vi saluta calorosamente, dicendovi di essere Persefone, moglie di Ade. Questo è il suo boschetto privato. Chiacchierate con lei per un po', allontanando la sua solitudine; in cambio, vi dà il permesso a esplorare la sua piccola oasi. "
+
+msgctxt "object.54.123.1.event.message"
+msgid "fnv:cb350b99b87a562c"
+msgstr "Le vostre truppe sono ispirate dalla gentilezza che avete usato con una ragazza così adorabile e così sola. "
+
+msgctxt "town.95.28.1.name"
+msgid "fnv:ed3a010f60d16866"
+msgstr "Casa di Ade"
+
+msgctxt "town.95.28.1.event.1.message"
+msgid "fnv:4999be32e26b271d"
+msgstr "Date una veloce occhiata ai vostri fedelissimi. C'è Erebo, il dio dell'oscurità, che è sempre in cerca di divertimento. Poi viene Radamante, un giudice del vostro regno. Da quando gli avete dato quella carica, egli cerca sempre di trovare un buco nella sua agenda per lavorare al vostro fianco."
+
+msgctxt "town.95.28.1.event.2.message"
+msgid "fnv:a79cad0a567cc1ea"
+msgstr "Non è ovvio che voi siate Ade? Il dio delle profondità terrestri, con un notevole vantaggio sul resto degli dei: semplicemente, siete migliore di loro. Per non parlare di quanto siano distratti dalle beghe quotidiane. Sicuramente, mentre voi cercate la Corazza, essi staranno litigando."
+
+msgctxt "object.70.97.1.sign.text"
+msgid "fnv:b5552eba23586a23"
+msgstr "Sfortunate sono le anime insepolte: Caronte non le porterà sull'altra riva del lago Cocito. "
+
+msgctxt "object.128.23.1.sign.text"
+msgid "fnv:faae6bf32c232911"
+msgstr "Benvenuti al fiume Lete. Solo coloro che non sono ancora nati o chi deve rinascere dovrebbe bere dall'acqua dell'oblio."
+
+msgctxt "object.128.24.1.event.message"
+msgid "fnv:614713278891d9f8"
+msgstr "Avvicinandovi alla spiaggia, vedete centinaia di anime trasparenti che si immergono nell'acqua e bevono generosamente. Al termine, la loro anima sale improvvisamente verso l'alto e scompare. Forse non dovrebbero avvicinarsi così tanto all'acqua."
+
+msgctxt "object.103.32.1.sign.text"
+msgid "fnv:4905a482533de998"
+msgstr "Benvenuti ai Campi Elisei. "
+
+msgctxt "object.105.31.1.event.message"
+msgid "fnv:669d99318cc78391"
+msgstr "Davanti a voi si trova uno splendido luogo pieno di meraviglie: deve trattarsi dei Campi Elisei. Potete udire le risa e le urla spensierate dei suoi abitanti: bambini e adulti giocheranno e si divertiranno qui per tutta l'eternità."
+
+msgctxt "object.75.24.1.sign.text"
+msgid "fnv:2004d82b0a5291ee"
+msgstr "Benvenuti nel regno dell'Ade."
+
+msgctxt "object.77.25.1.event.message"
+msgid "fnv:bca2d678f778bbbe"
+msgstr "Sbirciando furtivamente il terrificante regno sotterraneo dell'Ade, siete contenti di non dover trascorrervi molto tempo. È incredibilmente caldo, pieno di corsi di lava e di vulcani attivi. Per non parlare di queste bestie."
+
+msgctxt "object.82.140.1.sign.text"
+msgid "fnv:34984853e9d5bf92"
+msgstr "Per raggiungere il regno dell'Ade, dovete passare attraverso gli otto orrori del mondo sotterraneo."
+
+msgctxt "object.65.58.1.event.message"
+msgid "fnv:6f8b41d8c6faeb6e"
+msgstr "Entrate nei Campi Asfodeli. Qui si trovano le anime che non possono passare attraverso la valle del pianto: sono le persone che morirono nell'infanzia, morti in seguito all'inganno, nonché quelle che si uccisero. Avete pietà di queste povere anime perdute e del destino di cui devono soffrire."
+
+msgctxt "object.65.62.1.event.message"
+msgid "fnv:d9c793e78c1490ed"
+msgstr "Davanti a voi vedete Cerbero, il cane con tre teste che protegge le terre dei non-morti. Ossia voi. Notate che vi sono diverse creature uguali a Cerbero: sembra che dopo l'affare con Eracle, egli abbia deciso di clonarsi qualche volta, giusto per sicurezza."
+
+msgctxt "object.65.57.1.event.message"
+msgid "fnv:c2cf07e6024b8415"
+msgstr "Le vedete sedute sulle colline, anime incapaci di passare attraverso la valle. Vedete Aiace, un eroe della guerra di Troia, che si uccise per vergogna dopo essere impazzito di gelosia per il fatto che Agamennone consegnò l'armatura di Achille a Odisseo. Decidete di non perdere tempo e di proseguire."
+
+msgctxt "object.65.52.1.sign.text"
+msgid "fnv:c5d19b8a668036c0"
+msgstr "Questa è la valle del pianto, dove giacciono le persone che ebbero amori infelici."
+
+msgctxt "object.63.46.1.event.message"
+msgid "fnv:22e371d93ae4c88a"
+msgstr "Mentre oltrepassate questa triste valle, vi ricordate di un amore perduto. Vi si spezza il cuore a pensarci. Intristito, continuate il vostro cammino. "
+
+msgctxt "town.105.45.1.name"
+msgid "fnv:3ad0c3b6919d5a20"
+msgstr "Infero"
+
+msgctxt "object.70.33.1.event.message"
+msgid "fnv:ba9b093cbbabb88e"
+msgstr "Finalmente siete fuori da questa deprimente valle! Davanti a voi vedete un gruppo di uomini e di donne che stanno chiacchierando. Su un lato, vedete un altro gruppo di persone che si combattono fra di loro. Incuriosito, date un'occhiata da vicino: cosa significa questo segno? "
+
+msgctxt "object.71.32.1.sign.text"
+msgid "fnv:de0ad564be0f0826"
+msgstr "Qui giacciono gli eroi di guerra."
+
+msgctxt "object.66.30.1.monster.message"
+msgid "fnv:60de05e603f9046d"
+msgstr "Avvicinandovi al gruppo di uomini, vi rendete conto che quello al centro è Giasone, mentre gli altri sono gli Argonauti. Messo in soggezione dalla presenza di guerrieri di quel calibro, vi fermate un momento prima di avvicinarvi."
+
+msgctxt "object.68.27.1.sign.text"
+msgid "fnv:21f823afc9c32b89"
+msgstr ""
+"---> Palazzo di Ade\n"
+"--->Campi Elisei\n"
+"<--- Tartaro"
+
+msgctxt "object.72.31.1.monster.message"
+msgid "fnv:2540441ffc9dddf8"
+msgstr "\"Saluti, viaggiatore. Mi chiamo Ettore, un principe di Troia ucciso da Achille nella guerra di Troia. Io e i miei uomini ci uniremo a voi per poterlo sconfiggere insieme alla sua masnada\"."
+
+msgctxt "object.73.32.1.monster.message"
+msgid "fnv:dd5826cfbfc853b3"
+msgstr "\"Salve!\", irrompe un allegro individuo. \"Vi piacerebbe lottare con me? Beh, con noi. Pare che abbia fatto delle amicizie quaggiù. Per un po' ci siamo allenati tra di noi, ma con un nuovo sfidante sarebbe più interessante\". Ci pensate su e accondiscendete. \"Grande! Il mio nome è Achille. Combattiamo!"
+
+msgctxt "object.74.32.1.artifact.message"
+msgid "fnv:e3c845b6a5efc230"
+msgstr "Dopo aver sconfitto Achille e i suoi uomini, vi imbattete in quel piccolo oggetto che egli aveva nascosto. Ettore vi è estremamente riconoscente e vi ringrazia più volte per avergli consentito di vendicarsi di Achille."
+
+msgctxt "object.28.26.1.event.message"
+msgid "fnv:1f48c13ad6ee20b4"
+msgstr "Questo è il Tartaro. È stato un viaggio lungo e faticoso, ma finalmente siete qui, il luogo in cui le anime dannate vengono mantenute nell'inferno per l'eternità. Essi piangeranno per sempre a causa delle torture. Sapete che queste odiose anime non si fermeranno davanti a nulla per divorarvi."
+
+msgctxt "object.64.28.1.monster.message"
+msgid "fnv:5412fa87a244f206"
+msgstr "\"Salve. Mi chiamo Sarpedonte, un altro soldato della guerra di Troia. In precedenza, ero il Re della Licia, nell'Asia Minore. I miei genitori sono Zeus ed Europa. Io...\". Lo ignorate, rendendovi conto che probabilmente si tratta di un altro soldato solitario in cerca dell'ultima gloriosa battaglia."
+
+msgctxt "object.105.30.1.monster.message"
+msgid "fnv:a6c8aa122d24c8af"
+msgstr "Questi sono i guardiani dei Campi Elisei, che tengono lontani coloro che non sono autorizzati a entrare. In ogni caso, da molto tempo nessuno li ha importunati e ora sono fuori allenamento, per quanto combatteranno sicuramente con valore. Dopo tutto, si muore una volta sola. "
+
+msgctxt "object.107.25.1.monster.message"
+msgid "fnv:40c7e7bdfb06082b"
+msgstr "Incrociate degli uomini che stanno inscenando di nuovo la guerra di Troia. Sembrano senzienti, ma anche in questo caso si tratta di creature che ripetono le gesta compiute prima di morire. "
+
+msgctxt "object.110.29.1.monster.message"
+msgid "fnv:370789bdeb63f172"
+msgstr "Un gruppo di uomini in litigio attira la vostra attenzione: si tratta di alcuni monaci fanatici che sono venuti qui per discutere di teologia e di altri argomenti di tale importanza. Cos'altro potrebbero fare per l'eternità?"
+
+msgctxt "object.113.21.1.monster.message"
+msgid "fnv:f4923f1d96792294"
+msgstr "Sembra essere l'area dei Centauri: queste creature stanno giocando nei campi, facendosi il bagno nel lago. Quando passate attraverso la foresta, si fermano a parlare con voi."
+
+msgctxt "object.122.21.1.monster.message"
+msgid "fnv:c3b1c3e575b62f0e"
+msgstr "Qui se la spassano gli gnomi dei Campi Elisei. Uomini, donne e bambini si divertono senza sosta; tuttavia, vedendo degli intrusi nella loro felicità eterna, gli uomini si riuniscono velocemente e decidono cosa fare con voi."
+
+msgctxt "object.130.22.1.monster.message"
+msgid "fnv:3e3a2e17215b06f1"
+msgstr " È come se un gruppo si sia riunito per una gara di tiro con l'arco. Quei tizi vi invitano a unirvi a loro; sentendo il vostro rifiuto, decidono di usarvi come bersaglio."
+
+msgctxt "object.112.32.1.event.message"
+msgid "fnv:bee994bd2db55083"
+msgstr "Vostra madre arriva di soppiatto alle vostre spalle e vi raccomanda di pulirvi le orecchie e mangiare con garbo. La ascoltate per circa un'ora, dopodiché vi porta in salvo vostro padre. Se ne vanno prima che ella entri in argomenti più personali. Gli uomini ridono alle vostre spalle per giorni."
+
+msgctxt "object.121.25.1.monster.message"
+msgid "fnv:5b58c7e62b0a84e5"
+msgstr "Sembra che i cavalli abbiano fatto la fine dei padroni quando questi ultimi sono morti in battaglia. Il gruppo di campioni sta allenandosi con le lance e voi decidete di divertirvi un po' unendovi a loro."
+
+msgctxt "object.76.119.1.sign.text"
+msgid "fnv:f5da30c54dc42891"
+msgstr "Davanti a voi giace l'albero delle illusioni."
+
+msgctxt "object.73.117.1.event.message"
+msgid "fnv:278d180ff036ce9f"
+msgstr "Non credendo al segno, decidete di vedere se l'albero concede anche sogni veri. Dopo aver sognato un grande benessere, vi rendete conto che avreste fatto meglio a credere al segno: l'illusione è svanita, come pure alcuni dei vostri oggetti preziosi! "
+
+msgctxt "object.65.92.1.monster.message"
+msgid "fnv:219feaac364a9ac2"
+msgstr "Siete assalito dalle Erinni, le riverite dee che puniscono i crimini che non sono ancora stati espiati. Nulla sfugge ai loro acuti occhi, che seguono i malvagi senza sosta. Vi chiedete se essi sono al corrente del piccolo incidente che avete avuto poco fa..."
+
+msgctxt "object.47.15.1.monster.message"
+msgid "fnv:f9d86ce56028a3ca"
+msgstr "Incontrate tre streghe con un dente e un occhio solo. Dite loro di scansarsi e di lasciarvi passare, ma esse si mettono a ridere. \"Fuori i draghi alati! Li cucineremo in una zuppa!\". Dal nulla spuntano quelle terribili creature, che immediatamente vi attaccano con estrema brutalità."
+
+msgctxt "object.46.15.1.event.message"
+msgid "fnv:bd357618ef7adc55"
+msgstr "Dopo aver battuto i draghi delle streghe, uccidete anche queste ultime rapidamente. Oltrepassando le loro carcasse, uno dei vostri uomini nota un occhio: non sembra umano, bensì di dragone. Lo esaminate e lo ponete nella vostra sacca: chissà che non abbia dei poteri magici."
+
+msgctxt "object.64.19.1.monster.message"
+msgid "fnv:42d7527ebe6a3b5d"
+msgstr "Riconoscete questa creatura: è Tifone, il padre dei venti forti e rovinosi. Sembra che si tratti di un'altra creatura imprigionata da Zeus. Egli vi dice: \"Se ti distruggo, potrò andarmene libero. Venite a me, amici miei! Uniamoci e liberiamoci\". Molte creature si mettono insieme e vi attaccano."
+
+msgctxt "object.4.15.1.event.message"
+msgid "fnv:0f40f73df4baa050"
+msgstr "Passate con attenzione attorno a un uomo torturato, legato a terra. Egli è Tito, che usò violenza su Leto. La punizione consiste nel trascorrere l'eternità imprigionato al suolo, mentre due avvoltoi gli mangiano il fegato senza sosta."
+
+msgctxt "object.17.24.1.event.message"
+msgid "fnv:f314737a72ab13da"
+msgstr "Vi fermate presso un lago nelle vicinanze e bevete un po' d'acqua. Vedete un uomo incapace di piegare la testa a sufficienza per bere dal lago, o raggiungere i frutti che pendono sopra la sua testa. Decidete che è meglio lasciare Tantalo in balia della sua punizione, accelerando la vostra marcia."
+
+msgctxt "object.24.26.1.event.message"
+msgid "fnv:ae220eb9157df51e"
+msgstr "Incontrate un'anima torturata, una scena non certo rara. È Sisifo, un tempo il re malvagio di Corinto, che ora è condannato ad arrivare in cima a una salita, venendo sempre riportato in basso prima che raggiunga il traguardo. Lo sorpassate velocemente, prima che ricada indietro e vi travolga."
+
+msgctxt "object.49.126.1.event.message"
+msgid "fnv:092827d8b4da269d"
+msgstr "C'è una donna seduta a quella fontana. Dice di chiamarsi Stige e secondo voi è una ninfa, decisamente bella. Vi ricordate che ella aiutò Zeus a sconfiggere i titani: come ricompensa, le fu concesso di viaggiare dove voleva. Da allora, lei e Persefone sono diventate amiche."
+
+msgctxt "object.92.31.1.hero.name"
+msgid "fnv:6e80c8e05615240d"
+msgstr "Erebo"
+
+msgctxt "object.138.136.1.event.message"
+msgid "fnv:5a62c55465357897"
+msgstr "Entrate nell'oscuro labirinto e vi rendete conto che gli altri abitanti hanno già fatto lo stesso. Pare che il Minotauro non sia stato solo. Sperate che valga la pena intraprendere questo viaggio."
+
+msgctxt "object.96.105.1.monster.message"
+msgid "fnv:ed05f1e797c41c50"
+msgstr "Finalmente! Avete trovato il Minotauro, con alcuni dei suoi amici. L'attacco da parte loro è immediato."
+
+msgctxt "object.94.104.1.event.message"
+msgid "fnv:67dcc3fdb43a8d38"
+msgstr "Vedete una donna seduta. Si alza in piedi e vi abbraccia. \"Grazie per avermi salvata! Prendete tutto ciò che potete portare con voi, ma portatemi via di qui\". Siete d'accordo a prendere con voi Pasifae e a portarla al sicuro. In segno di gratitudine, ella vi regala un elmo."
+
+msgctxt "object.0.14.1.monster.message"
+msgid "fnv:0ee2b35e45444fec"
+msgstr "\"E così sei venuto per rubarmi la Corazza del Titano. Buona fortuna, piccolo stupido! Bwhahahahahahahaha!\""
+
+msgctxt "object.29.25.1.event.message"
+msgid "fnv:cef2f8e74e877ff4"
+msgstr "Ipno, il figlio della notte, vi saluta quando entrate nel Tartaro, consentendo alle vostre truppe di riposarsi e alleviando le vostre pene. Per aiutarvi nella vostra missione, vi dà un regalo. Lo ringraziate e continuate per la vostra strada."
+
+msgctxt "object.4.19.1.event.message"
+msgid "fnv:19323038974b0840"
+msgstr "Incontrate un uomo che è stato legato a una ruota di fuoco. Vi torna in mente la storia del Re dei Lapiti, Issione, un tipo assai malvagio. Gli dei lo punirono per tutta l'eternità, nel Tartaro. È a lui che vostra madre si riferiva per tenervi in riga. Non siete contenti di come siete diventati? "
+
+msgctxt "object.70.12.1.event.message"
+msgid "fnv:8f3c4123f61f3239"
+msgstr "Vedete un uomo seduto. C'è un'iscrizione: \"Qui siede Peiriteo, cosicché non possa portar via nessun'altra donna\". Egli aiutò Teseo a rapire Antiope l'amazzone e Elena. Evidentemente, deve aver cercato di fare lo stesso con Persefone nell'Ade, per ottenere una punizione del genere. Idiota."
+
+msgctxt "object.104.46.1.hero.name"
+msgid "fnv:8cf15831c747c317"
+msgstr "Radamante"
+
+msgctxt "object.65.63.1.event.message"
+msgid "fnv:cf7746d1de2a3b09"
+msgstr "Caronte vi dice: \"Accetterò il mio compenso quando vi porterò indietro. Fino ad allora, vi aspetterò qui\"."
+
+msgctxt "object.48.131.1.event.message"
+msgid "fnv:ea789365dce88c20"
+msgstr "Sbarcando, vedete una giovane donna tristissima. È molto sola e voi chiacchierate con lei per un po'. Vi dice che è Persefone, la moglie di Ade. Vi consente di esplorare il suo boschetto, dal momento che è l'unica area vivente nelle profondità della terra."
+
+msgctxt "object.65.90.1.event.message"
+msgid "fnv:5a9c3918c97e71ab"
+msgstr "Il traghettatore Caronte ora chiede il suo compenso per avervi fatto attraversare il lago Cocito. Apre la sua mano ossuta e accetta il pezzo d'oro che gli date, dopodiché torna alla sua barca, attendendovi con pazienza."
+
+msgctxt "object.80.141.1.event.message"
+msgid "fnv:3b1d3d4002b71589"
+msgstr "Entrate nella terra dei morti e vi domandate perché Enea abbia seguito questo percorso: si tratta di una regione arida e piena di orrori che vanno al di là di ogni immaginazione. Attorno allo stretto sentiero non vi è che il nulla e le vostre truppe non sono di certo contente."
+
+msgctxt "event.1.message"
+msgid "fnv:c0fd6f6d6a4cc663"
+msgstr "Oggi è Antesteria, la festa della primavera. Il lungo inverno è finito, Persefone è ritornata dalle profondità della terra e raggiungerà la luce del sole con sua madre Demetra. Quest'ultima ha tolto la cappa gelata che copriva il mondo e la natura potrà sbocciare di nuovo. Che splendido tempo!"
+
+msgctxt "event.2.message"
+msgid "fnv:6293b36048ce0daf"
+msgstr " È ora di una feeeeesta! Quando si celebra la primavera, ci si abbandona alla gioia sfrenata. Ogni Era si scioglie i capelli, la gente beve e si abbuffa. I contadini e gli artigiani fanno baldoria per tutto la giornata e voi vi unite all'allegria, andando poi a dormire, stanchi ma soddisfatti."
+
+msgctxt "event.3.message"
+msgid "fnv:51c5fafd8c8a3e5c"
+msgstr "Beh, la festa dell'ultima notte ha avuto uno strascico. Vi sembra che la vostra testa stia per esplodere e l'ultima cosa che ricordate è la preghiera che il vostro stomaco vi desse finalmente un po' di pace. I gatti fanno troppo rumore e i loro passi vi rimbombano nella testa come campane."
+
+msgctxt "event.4.message"
+msgid "fnv:0f04f63ceea3cecf"
+msgstr "Afrodisia è la festa di Afrodite o, per essere più precisi, dell'amore. Essa è celebrata in Grecia dalle persone di tutte le età. Anche voi, un dio, passate il giorno con i vostri cari. La cena è deliziosa e la notte scorre rapida."
+
+msgctxt "event.5.message"
+msgid "fnv:286e39b9cab2976d"
+msgstr "Questa è la festa del vino e della canzone: le dionisiache sono in onore di Dioniso, il dio di queste splendide gioie. Cantare, ballare, comporre poesie e bere: ecco cosa si fa in questo giorno. Molti passano il tempo mangiando e gustando delicate bevande. "
+
+msgctxt "event.6.message"
+msgid "fnv:a7ed2f39dde2c41c"
+msgstr "Quella sera, vi rilassate con le vostre truppe, bevendo enormi quantità di vino e cantando a squarciagola fino a che vi rimane un filo voce: nessuno si accorge di quanto siete stonati. È una notte dedicata alla festa e agli amici, una notte per sentirsi bene."
+
+msgctxt "event.7.message"
+msgid "fnv:3e63fd1ff8b126bd"
+msgstr "La bisboccia dell'ultima notte vi è costata cara: imparerete mai che il vino fa venire il mal di testa? La gente si sente bene, malgrado tutti gli eccessi. Se non altro, siete stato abbastanza furbo da bere parecchia acqua ed evitare il peggio. Sarà dura aspettare fino all'anno prossimo!"

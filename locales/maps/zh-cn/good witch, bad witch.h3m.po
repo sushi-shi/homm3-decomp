@@ -1,0 +1,210 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good witch, bad witch.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:aa13010a7b475f2d"
+msgstr "水火不容"
+
+msgctxt "map.description"
+msgid "fnv:e210935a0a623518"
+msgstr "东方邪恶魔法师首领古齐亚决定借助南方君主的力量扩张自己的国土。一旦南方援军及时赶到，战局将无法挽回。作为西方正义魔法师的领袖，你一定要在敌人援军到达之前把东方那些恶魔全部消灭。"
+
+msgctxt "player.1.start.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "琳达"
+
+msgctxt "player.1.hero.120.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "琳达"
+
+msgctxt "player.2.start.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr "古齐亚"
+
+msgctxt "player.2.hero.121.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr "古齐亚"
+
+msgctxt "player.2.hero.123.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr "邪派高手"
+
+msgctxt "town.107.73.0.name"
+msgid "fnv:ef31058adb652985"
+msgstr "东方魔法师"
+
+msgctxt "town.107.73.0.event.1.message"
+msgid "fnv:dd703c8b40d6e8f3"
+msgstr "亡灵巫师奖赏了邪恶魔法师。"
+
+msgctxt "object.106.74.0.hero.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr "古齐亚"
+
+msgctxt "object.106.74.0.hero.biography"
+msgid "fnv:f45e0848060d7f0c"
+msgstr "古齐亚是东方邪恶魔法师的领袖，她计划借助南方亡灵巫师的力量来占领这个地方。只有她的死敌西方正义魔法师领袖琳达能够破坏她的阴谋。"
+
+msgctxt "object.38.39.0.hero.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "琳达"
+
+msgctxt "object.36.39.0.sign.text"
+msgid "fnv:43c060c04478b9a3"
+msgstr "灰砖路"
+
+msgctxt "object.13.43.0.event.message"
+msgid "fnv:6de2ac19885f6438"
+msgstr "你下令部队安营休息。正当你们睡梦正酣时，大批小妖从四面八方冲过来。"
+
+msgctxt "town.11.60.0.name"
+msgid "fnv:86e5c289b190b66e"
+msgstr "蒙克镇"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:0f3e9dafe861ffac"
+msgstr "蒙克镇以南"
+
+msgctxt "object.72.15.0.event.message"
+msgid "fnv:b4bad156fda2950b"
+msgstr "你陷入古齐亚的部队的埋伏圈！"
+
+msgctxt "object.63.61.0.sign.text"
+msgid "fnv:7dd7bb9dcfbda055"
+msgstr "石像怪山谷，禁止入内！"
+
+msgctxt "object.62.61.0.event.message"
+msgid "fnv:e6193d3a6b5ba65c"
+msgstr "石像怪从天而降，向你发动进攻。"
+
+msgctxt "object.0.32.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "人偶从水晶丛中冲出来，向你发动进攻。"
+
+msgctxt "object.3.33.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "人偶从水晶丛中冲出来，向你发动进攻。"
+
+msgctxt "object.3.31.0.sign.text"
+msgid "fnv:b466ec651b231823"
+msgstr "水晶矿床。小心卫兵！"
+
+msgctxt "object.2.71.0.monster.message"
+msgid "fnv:7d9b04d7650d0e61"
+msgstr "精灵们愿意跟随你共同抗击邪恶魔法师，并送上资源作为礼物。"
+
+msgctxt "object.3.81.0.event.message"
+msgid "fnv:969601002b9897a1"
+msgstr "学院门前站着一群僧侣，他们索要一些资源才让你进去。你最好满足他们的要求，不然可没有好果子吃。"
+
+msgctxt "object.16.52.0.sign.text"
+msgid "fnv:76bbde67ec0f8289"
+msgstr "蒙克静休所"
+
+msgctxt "object.66.37.0.sign.text"
+msgid "fnv:f984c639a919def1"
+msgstr "鹰身女妖山谷"
+
+msgctxt "object.87.48.0.box.message"
+msgid "fnv:b55e27235cc0a217"
+msgstr "你在一个盒子里找到一些生锈的人偶。你给它们上了点油，它们竟然复活了，还加入你的队伍。"
+
+msgctxt "object.11.32.0.event.message"
+msgid "fnv:3806ce639d00195d"
+msgstr "你在路边发现一群胆小的狼人。经过推心置腹的长谈，它们重新鼓起勇气，加入了你的队伍。"
+
+msgctxt "object.74.47.0.sign.text"
+msgid "fnv:dfdad37a48472964"
+msgstr "死亡沼泽"
+
+msgctxt "object.107.65.0.artifact.message"
+msgid "fnv:3b1156b067353c8b"
+msgstr "当你靠近一处圣物时，一小队绿龙从天而降，要和你交手。你是否接受挑战？"
+
+msgctxt "object.102.63.0.sign.text"
+msgid "fnv:f0cc05b1982138ca"
+msgstr "卡萨拉的密室，闲人禁止入内！"
+
+msgctxt "object.74.54.0.sign.text"
+msgid "fnv:1431efb433020658"
+msgstr "邪恶森林，里面危机四伏。"
+
+msgctxt "object.25.22.0.monster.message"
+msgid "fnv:7e48c06d697d2eb6"
+msgstr "北方的邪恶骑士向你猛扑过来。"
+
+msgctxt "object.26.64.0.sign.text"
+msgid "fnv:db4d5cded381a836"
+msgstr "蒙克仓库。"
+
+msgctxt "object.44.51.0.sign.text"
+msgid "fnv:c3013c2c861b02a1"
+msgstr "应急基金会。"
+
+msgctxt "object.5.63.0.sign.text"
+msgid "fnv:4e755aaa1db34cda"
+msgstr "蒙克池塘，请勿下水游泳。"
+
+msgctxt "town.39.38.0.name"
+msgid "fnv:29b14ac71272f84a"
+msgstr "翡翠城堡"
+
+msgctxt "object.97.41.0.event.message"
+msgid "fnv:1a64d247cb2deaec"
+msgstr "当你靠近这个坟墓时，竟然发现墓碑上刻着你的大名。"
+
+msgctxt "object.40.9.0.monster.message"
+msgid "fnv:d03566ee87c3dd12"
+msgstr "北方的邪恶石像怪向你发动猛烈进攻。"
+
+msgctxt "object.94.74.0.event.message"
+msgid "fnv:fc55368f68ccbadb"
+msgstr "这个兵营是为古齐亚准备的，你不得进入。"
+
+msgctxt "object.75.57.0.event.message"
+msgid "fnv:97cd02de957c34c8"
+msgstr "你半路上摘了一个树上的苹果。那棵苹果树向你大发脾气，连同其它树木一起向你发动进攻。"
+
+msgctxt "object.92.36.0.hero.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr "邪派高手"
+
+msgctxt "object.32.31.0.event.message"
+msgid "fnv:edbcef50828e9c99"
+msgstr "不死亡灵们从地上爬起来向你进攻。这肯定是邪派巫师们搞的鬼。 "
+
+msgctxt "object.96.78.0.guard.proposal"
+msgid "fnv:bff8d90c7b5759bd"
+msgstr "一个卫兵宣布，“要通过这里，必须击败北方的邪恶石像怪。”"
+
+msgctxt "object.96.78.0.guard.progress"
+msgid "fnv:bb48b922e5a8c961"
+msgstr "卫兵对你说，“我还没有得到你胜利的消息，你现在不能过去。”"
+
+msgctxt "object.96.78.0.guard.completion"
+msgid "fnv:8c6037b54566c4c7"
+msgstr "我们已经得知你击败了北方的邪恶石像怪，现在你是否决定要通过这里？"
+
+msgctxt "object.96.79.0.event.message"
+msgid "fnv:1617c850360dc0c7"
+msgstr "你路过一个清澈见底的池塘，发现一旁有几件衣服。你捡起衣服，发现竟是魔法师的穿戴。那个魔法师为什么要把衣服留在这儿呢？当你要离开的时候，发现岸边刻着一行字，上面写着，“我正在溶化。”"
+
+msgctxt "object.97.77.0.event.message"
+msgid "fnv:15fbd8a231335374"
+msgstr "忠于古齐亚的石像怪从沼泽地里蜂拥而出，向你冲来。"
+
+msgctxt "event.1.message"
+msgid "fnv:610ab7f772e23d24"
+msgstr "当你出征前去讨伐古齐亚时，你忠实的宠物地狱犬托托和它的伙伴一起加入了你的部队。"
+
+msgctxt "event.2.message"
+msgid "fnv:7f6a494a642b343d"
+msgstr "突然隐约响起一个可怕的声音，“你们都将属于我，包括那只小狗！”笑声在远处不断回荡。"
+
+msgctxt "event.3.message"
+msgid "fnv:f635803963216b67"
+msgstr "曾被古齐亚辱骂的一群矮人捐出2000个金币，作为“击败邪恶魔法师”的资金。"
