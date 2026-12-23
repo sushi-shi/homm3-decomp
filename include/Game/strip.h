@@ -31,7 +31,7 @@ enum EStripWidgetIds {
 
 class strip {
 public:
-    char m_pad00[0x1c];
+    char m_pad00[0x1c];  // unused, probably Heroes II's window pointer and unused bytes
     int m_x;              // ctor inX
     int m_y;              // ctor inY
     int m_pos;            // ctor inPos - widget-id family selector

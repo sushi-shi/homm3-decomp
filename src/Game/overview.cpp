@@ -1228,8 +1228,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= g_lastRowWidgetId) {
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
-        // DoRollover also accepts the first empty row. It has a
-        // background but no newly created hero or town controls.
+        // Retail bug: the first empty row passes this test. It has a
+        // background but no hero or town controls. DoRollover does the same.
         if (giOverviewTop[giOverviewType] + iSlot > giOverviewItems[giOverviewType])
             return 0;
         codeY -= OVERVIEW_ROW_FIRST_ID;

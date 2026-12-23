@@ -204,6 +204,8 @@ public:
     int m_destinationHeroIndex;
     int m_sourceArmySlot;
     int m_destinationArmySlot;
+    // -1 for no selection, 0 for an army slot. In Heroes II the same field
+    // held the kind of the selected item, and 1 meant an artifact.
     int m_armySelectionPending;
 
     // In a network trade between two humans, the giver sends updates.

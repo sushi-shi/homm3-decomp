@@ -27,7 +27,7 @@ __int64 bitNumber[64] = {
     0x0100000000000000i64, 0x0200000000000000i64, 0x0400000000000000i64, 0x0800000000000000i64, 0x1000000000000000i64, 0x2000000000000000i64, 0x4000000000000000i64, 0x8000000000000000i64
 };
 // The hall shows the next upgrade for each building in this order.
-unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
+unsigned char castleSlotsBase[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
     { // Castle
         DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
         DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
@@ -84,12 +84,12 @@ unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
         ARTIFACT_MERCHANTS_ID, MAGIC_UNIVERSITY_ID
     },
 };
-// The number of buildings in each town's row of g_hallBuildingIds.
+// The number of buildings in each town's row of castleSlotsBase.
 const unsigned char g_hallBuildingCounts[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
 
 // Current hall window and the building displayed in each slot.
-static heroWindow* g_buildMenuWindow;
-static unsigned char g_hallMenuSlots[CASTLE_HALL_SLOT_COUNT];
+static heroWindow* casWin;
+static unsigned char castleSlotsUse[CASTLE_HALL_SLOT_COUNT];
 
 // Resource icons and amounts share their help text. Gold comes first
 // in the text table and last among the resource widgets.
@@ -133,63 +133,63 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     int i;
     message msg;
 
-    g_buildMenuWindow = inCasWin;
+    casWin = inCasWin;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->GetLocalPlayerGamePos();
-    g_buildMenuWindow->BroadcastMessage(msg);
+    casWin->BroadcastMessage(msg);
 
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
-        g_hallMenuSlots[i] = g_hallBuildingIds[currTown->townType][i];
+        castleSlotsUse[i] = castleSlotsBase[currTown->townType][i];
 
-        if (g_hallMenuSlots[i] >= DWELLING_0_ID) {
-            if (currTown->HasBuilding(g_hallMenuSlots[i], true))
-                g_hallMenuSlots[i] += kNumCreatureTypesPerTown;
+        if (castleSlotsUse[i] >= DWELLING_0_ID) {
+            if (currTown->HasBuilding(castleSlotsUse[i], true))
+                castleSlotsUse[i] += kNumCreatureTypesPerTown;
             continue;
         }
-        switch (g_hallMenuSlots[i]) {
+        switch (castleSlotsUse[i]) {
         case CASTLE_FORT_ID:
             if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
-                g_hallMenuSlots[i] = CASTLE_CITADEL_ID;
+                castleSlotsUse[i] = CASTLE_CITADEL_ID;
             } else if (currTown->HasBuilding(CASTLE_CITADEL_ID, true)) {
-                g_hallMenuSlots[i] = CASTLE_CASTLE_ID;
+                castleSlotsUse[i] = CASTLE_CASTLE_ID;
             }
             break;
 
         case HALL_VILLAGE_ID:
             if (currTown->HasBuilding(HALL_VILLAGE_ID, false)) {
-                g_hallMenuSlots[i] = HALL_TOWN_ID;
+                castleSlotsUse[i] = HALL_TOWN_ID;
             } else if (currTown->HasBuilding(HALL_TOWN_ID, false)) {
-                g_hallMenuSlots[i] = HALL_CITY_ID;
+                castleSlotsUse[i] = HALL_CITY_ID;
             } else if (currTown->HasBuilding(HALL_CITY_ID, true)) {
-                g_hallMenuSlots[i] = HALL_CAPITOL_ID;
+                castleSlotsUse[i] = HALL_CAPITOL_ID;
             }
             break;
 
         case MAGE_GUILD_ID:
             if (currTown->HasBuilding(MAGE_GUILD_ID, false))
-                g_hallMenuSlots[i] = MAGE_GUILD2_ID;
+                castleSlotsUse[i] = MAGE_GUILD2_ID;
             else if (currTown->HasBuilding(MAGE_GUILD2_ID, false))
-                g_hallMenuSlots[i] = MAGE_GUILD3_ID;
+                castleSlotsUse[i] = MAGE_GUILD3_ID;
             else if (currTown->HasBuilding(MAGE_GUILD3_ID, false)) {
                 if (currTown->townType == eTownStronghold
                     || currTown->townType == eTownFortress)
-                    g_hallMenuSlots[i] = MAGE_GUILD3_ID;
+                    castleSlotsUse[i] = MAGE_GUILD3_ID;
                 else
-                    g_hallMenuSlots[i] = MAGE_GUILD4_ID;
+                    castleSlotsUse[i] = MAGE_GUILD4_ID;
             } else if (currTown->HasBuilding(MAGE_GUILD4_ID, true)) {
                 if (currTown->townType == eTownCastle) {
-                    g_hallMenuSlots[i] = MAGE_GUILD4_ID;
+                    castleSlotsUse[i] = MAGE_GUILD4_ID;
                 } else {
-                    g_hallMenuSlots[i] = MAGE_GUILD5_ID;
+                    castleSlotsUse[i] = MAGE_GUILD5_ID;
                 }
             }
             break;
 
         case MARKETPLACE_ID:
             if (currTown->HasBuilding(MARKETPLACE_ID, true))
-                g_hallMenuSlots[i] = MARKETPLACE_SILO_ID;
+                castleSlotsUse[i] = MARKETPLACE_SILO_ID;
             break;
         }
     }
@@ -197,63 +197,63 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     switch (currTown->townType) {
     case eTownCastle:
         if (currTown->HasBuilding(DWELLING_2_UPG_ID, true))
-            g_hallMenuSlots[14] = HORDE_UPG_ID;
+            castleSlotsUse[14] = HORDE_UPG_ID;
         if (currTown->HasBuilding(TAVERN_ID, true))
-            g_hallMenuSlots[8] = const_brotherhood_of_the_sword;
+            castleSlotsUse[8] = const_brotherhood_of_the_sword;
         if (currTown->HasBuilding(DOCK_ID, true))
-            g_hallMenuSlots[9] = const_lighthouse;
+            castleSlotsUse[9] = const_lighthouse;
         break;
 
     case eTownRampart:
         if (currTown->HasBuilding(DWELLING_1_UPG_ID, true))
-            g_hallMenuSlots[13] = HORDE_UPG_ID;
+            castleSlotsUse[13] = HORDE_UPG_ID;
         if (currTown->HasBuilding(DWELLING_4_UPG_ID, true))
-            g_hallMenuSlots[14] = HORDE_2_UPG_ID;
+            castleSlotsUse[14] = HORDE_2_UPG_ID;
         if (currTown->HasBuilding(const_mystic_garden, false)
             || currTown->HasBuilding(const_rainbow, false)) {
-            g_hallMenuSlots[16] = const_rainbow;
+            castleSlotsUse[16] = const_rainbow;
         }
         break;
 
     case eTownTower:
         if (currTown->HasBuilding(DWELLING_1_UPG_ID, true))
-            g_hallMenuSlots[14] = HORDE_UPG_ID;
+            castleSlotsUse[14] = HORDE_UPG_ID;
         break;
 
     case eTownInferno:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_hallMenuSlots[13] = HORDE_UPG_ID;
+            castleSlotsUse[13] = HORDE_UPG_ID;
         if (currTown->HasBuilding(DWELLING_2_UPG_ID, true))
-            g_hallMenuSlots[17] = HORDE_2_UPG_ID;
+            castleSlotsUse[17] = HORDE_2_UPG_ID;
         break;
 
     case eTownNecropolis:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_hallMenuSlots[14] = HORDE_UPG_ID;
+            castleSlotsUse[14] = HORDE_UPG_ID;
         break;
 
     case eTownDungeon:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_hallMenuSlots[13] = HORDE_UPG_ID;
+            castleSlotsUse[13] = HORDE_UPG_ID;
         break;
 
     case eTownStronghold:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_hallMenuSlots[13] = HORDE_UPG_ID;
+            castleSlotsUse[13] = HORDE_UPG_ID;
         break;
 
     case eTownFortress:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_hallMenuSlots[14] = HORDE_UPG_ID;
+            castleSlotsUse[14] = HORDE_UPG_ID;
         if (currTown->HasBuilding(const_blood_obelisk, false)
             || currTown->HasBuilding(const_glyphs_of_fear, false)) {
-            g_hallMenuSlots[15] = const_glyphs_of_fear;
+            castleSlotsUse[15] = const_glyphs_of_fear;
         }
         break;
 
     case eTownConflux:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_hallMenuSlots[14] = HORDE_UPG_ID;
+            castleSlotsUse[14] = HORDE_UPG_ID;
         break;
     }
 
@@ -264,47 +264,47 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
         canBuildMask = currTown->get_buildable_mask();
 
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
-        if (CanBuy(currTown, g_hallMenuSlots[i]))
-            canBuyMask |= bitNumber[g_hallMenuSlots[i]];
+        if (CanBuy(currTown, castleSlotsUse[i]))
+            canBuyMask |= bitNumber[castleSlotsUse[i]];
     }
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_ICON_FIRST_ID + i;
-        msg.extra = g_hallMenuSlots[i];
-        g_buildMenuWindow->BroadcastMessage(msg);
+        msg.extra = castleSlotsUse[i];
+        casWin->BroadcastMessage(msg);
     }
 
     msg.codeX = widget::WIDGET_SET_TEXT;
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.extra =
-            reinterpret_cast<int>(GetBuildingName(currTown->GetTownType(), g_hallMenuSlots[i]));
-        g_buildMenuWindow->BroadcastMessage(msg);
+            reinterpret_cast<int>(GetBuildingName(currTown->GetTownType(), castleSlotsUse[i]));
+        casWin->BroadcastMessage(msg);
     }
 
     for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         int state = -1;
-        if (currTown->HasBuilding(g_hallMenuSlots[i], true))
+        if (currTown->HasBuilding(castleSlotsUse[i], true))
             state = buildingBuilt;
-        else if (!(canBuildMask & bitNumber[g_hallMenuSlots[i]]))
+        else if (!(canBuildMask & bitNumber[castleSlotsUse[i]]))
             state = buildingUnavailable;
-        else if (!(canBuyMask & bitNumber[g_hallMenuSlots[i]]))
+        else if (!(canBuyMask & bitNumber[castleSlotsUse[i]]))
             state = buildingUnaffordable;
 
         if (state != -1) {
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
             msg.extra = widget::WIDGET_DRAWN;
-            g_buildMenuWindow->BroadcastMessage(msg);
+            casWin->BroadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.extra = state;
-            g_buildMenuWindow->BroadcastMessage(msg);
+            casWin->BroadcastMessage(msg);
         } else {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
             msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
-            g_buildMenuWindow->BroadcastMessage(msg);
+            casWin->BroadcastMessage(msg);
         }
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = CASTLE_BUILD_FRAME_FIRST_ID + i;
@@ -312,11 +312,11 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             msg.extra = 0;
         else if (state == -1)
             msg.extra = 1;
-        else if (currTown->can_ever_build((type_building_id) g_hallMenuSlots[i]))
+        else if (currTown->can_ever_build((type_building_id) castleSlotsUse[i]))
             msg.extra = 2;
         else
             msg.extra = 3;
-        g_buildMenuWindow->BroadcastMessage(msg);
+        casWin->BroadcastMessage(msg);
     }
 }
 
@@ -350,7 +350,7 @@ int THallWindow::WindowHandler(message& msg)
             building = msg.codeY - CASTLE_BUILD_BUTTON_FIRST_ID;
         }
         if (building != CASTLE_BUILDING_NONE)
-            building = g_hallMenuSlots[building];
+            building = castleSlotsUse[building];
     }
 
     if (hover) {
