@@ -77,7 +77,7 @@ void event(const char* format, ...)
     if (!g_log)
         return;
     char line[512];
-    i32 length = std::snprintf(line, sizeof(line), "%lld %u ", static_cast<i64>(time),
+    i32 length = std::snprintf(line, sizeof(line), "%lld %u ", static_cast<long long>(time),
                                host::clockUnread());
     std::va_list arguments;
     va_start(arguments, format);

@@ -76,15 +76,11 @@ static_assert(offsetof(LODEntry, csize) == 28);
 static_assert(sizeof(SpriteDefHeader) == 784 && offsetof(SpriteDefHeader, pal) == 16);
 static_assert(sizeof(TRGBA) == 4);
 
-// These records hold pointers, so their size is right in a 32-bit program
-// only. A 64-bit build must first read or send them field by field. See
-// docs/integer-types.md.
 static_assert(sizeof(font::TFontSpec) == 4128);
 static_assert(offsetof(font::TFontSpec, pal) == 12);
 static_assert(offsetof(font::TFontSpec, abc) == 32);
 static_assert(offsetof(font::TFontSpec, Offset) == 3104);
 static_assert(sizeof(SpriteDataHeader) == 16);
-static_assert(offsetof(SpriteDataHeader, fname) == 8);
 static_assert(sizeof(THeroRecord) == 1170 && sizeof(CTradeRequestMsg) == 2360);
 
 }

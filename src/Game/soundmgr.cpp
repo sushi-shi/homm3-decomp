@@ -142,7 +142,9 @@ soundManager::soundManager()
 {
     status = STATUS_INACTIVE;
     memset(iLastVolume, 0, sizeof(iLastVolume));
-    memset(&m_samplesEnabled, 0, sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
+    m_samplesEnabled = 0;
+    memset(m_sampleHandles, 0, sizeof(m_sampleHandles));
+    m_sampleNum = 0;
     m_playSounds = 0;
     ds = NULL;
     bChangeSounds = 0;
@@ -222,8 +224,9 @@ static platform::SoundDevice openSound()
 i32 soundManager::Open(i32 newPriority)
 {
     m_currentTerrainMusic = AMBIENT_MUSIC_NONE;
-    memset(&m_samplesEnabled, 0,
-           sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
+    m_samplesEnabled = 0;
+    memset(m_sampleHandles, 0, sizeof(m_sampleHandles));
+    m_sampleNum = 0;
 
     if (!gbNoSound) {
         platform::startSoundSystem();

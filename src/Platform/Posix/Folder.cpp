@@ -108,7 +108,7 @@ bool platform::diskSpace(u32* sectorsPerCluster, u32* bytesPerSector,
     const u64 cluster = 64 * 512;
     auto clusters = [&](u64 blocks) {
         return static_cast<u32>(
-            std::min(blocks * status.f_frsize / cluster, 0x10000ull));
+            std::min<u64>(blocks * status.f_frsize / cluster, 0x10000));
     };
     *sectorsPerCluster = 64;
     *bytesPerSector = 512;

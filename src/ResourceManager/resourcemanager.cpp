@@ -1485,15 +1485,18 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
     if (!sprite)
         return NULL;
 
-    SpriteDataHeader* sequences =
-        new SpriteDataHeader[Sdef.numseqs];
+    SpriteSequence* sequences =
+        new SpriteSequence[Sdef.numseqs];
 
     i32 sequenceIndex;
     for (sequenceIndex = 0;
          sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
-        memcpy(&sequences[sequenceIndex], definitionPosition, sizeof(SpriteDataHeader));
-        definitionPosition += sizeof(SpriteDataHeader);
+        SpriteDataHeader header;
+        memcpy(&header, definitionPosition, sizeof(header));
+        definitionPosition += sizeof(header);
+        sequences[sequenceIndex].seqnumber = header.seqnumber;
+        sequences[sequenceIndex].numframes = header.numframes;
 
         sequences[sequenceIndex].fname =
             new SpriteFrameName[sequences[sequenceIndex].numframes];

@@ -672,13 +672,13 @@ i32 main(i32 argc, char** argv)
         }
     }
     for (const auto& call : g_drawsOf)
-        printf("%-28s %10lld draws, %d wrong\n", call.first.c_str(), call.second,
+        printf("%-28s %10lld draws, %d wrong\n", call.first.c_str(), static_cast<long long>(call.second),
                g_failuresOf[call.first]);
     printf("%d pairs of files share the names of different pictures\n",
            static_cast<i32>(sharing.size()));
     printf("%d files, %d frames (method 0: %d, 1: %d, 2: %d, 3: %d), %lld draws, %d wrong; "
            "%d frame names with several pictures\n",
-           files, frames, methods[0], methods[1], methods[2], methods[3], g_draws, g_failed,
+           files, frames, methods[0], methods[1], methods[2], methods[3], static_cast<long long>(g_draws), g_failed,
            collisions);
     if (!frames) {
         printf("no frame was compared\n");
