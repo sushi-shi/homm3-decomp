@@ -41,9 +41,6 @@ struct SampleChannelStruct {
     i32 m_next;  // the round-robin steal cursor
 };
 
-i32 g_soundSampleRate = 44100;
-i32 g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
-i32 g_soundOutputChannels = 2;
 // There is room for fourteen handles, but the game requests only twelve.
 //
 //    channel     0   1     2           3
@@ -64,9 +61,6 @@ platform::Music MP3stream;
 i32 currentLoop;
 i32 waitingLoop;
 MP3ResumePosition g_savedMp3ResumePositions[50];
-#ifdef _WIN32
-PCMWAVEFORMAT g_driverFormat;
-#endif
 
 const i32 g_musicFadeSteps = 10;
 
@@ -142,7 +136,9 @@ soundManager::soundManager()
 {
     status = STATUS_INACTIVE;
     memset(iLastVolume, 0, sizeof(iLastVolume));
-    memset(&m_samplesEnabled, 0, sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
+    m_samplesEnabled = 0;
+    memset(m_sampleHandles, 0, sizeof(m_sampleHandles));
+    m_sampleNum = 0;
     m_playSounds = 0;
     ds = NULL;
     bChangeSounds = 0;
@@ -151,97 +147,20 @@ soundManager::soundManager()
     platform::initializeCriticalSection(&section_MP3_name_change);
 }
 
-#ifdef _WIN32
-// Prefer DirectSound. If the driver fails or reports emulation, switch
-// to waveOut. Further failures halve the requested sample rate.
-static platform::SoundDevice openSound()
-{
-    platform::SoundDevice driver;
-    i32 openResult;
-    char description[128];
-
-    AIL_set_preference(DIG_USE_WAVEOUT, 0);
-    AIL_set_preference(DIG_USE_MSS_MIXER, 1);
-    AIL_set_preference(DIG_DS_FRAGMENT_SIZE, 100);
-
-    while (g_soundSampleRate >= 11025) {
-        g_driverFormat.wf.wFormatTag = 1;
-        g_driverFormat.wf.nChannels =
-            static_cast<u16>(g_soundOutputChannels);
-        g_driverFormat.wf.nSamplesPerSec = g_soundSampleRate;
-        g_driverFormat.wf.nAvgBytesPerSec =
-            g_soundSampleRate * (g_soundBitsPerSample / 8) * g_soundOutputChannels;
-        g_driverFormat.wf.nBlockAlign = static_cast<u16>(
-            (g_soundBitsPerSample / 8) * g_soundOutputChannels);
-        g_driverFormat.wBitsPerSample =
-            static_cast<u16>(g_soundBitsPerSample);
-
-        // Obtain the Miles window before opening the driver.
-        AIL_HWND();
-        openResult = AIL_waveOutOpen(&driver, NULL, -1, &g_driverFormat.wf);
-        if (!openResult) {
-            strcpy(description, "Device: ");
-            AIL_digital_configuration(
-                driver, NULL, NULL, description + strlen(description));
-            if (!AIL_get_preference(DIG_USE_WAVEOUT)
-                && strstr(description, "Emulated")) {
-                AIL_waveOutClose(driver);
-            // The fallback sets this preference a second time.
-                AIL_set_preference(DIG_USE_WAVEOUT, 1);
-                goto waveFallback;
-            }
-            return driver;
-        }
-        if (!AIL_get_preference(DIG_USE_WAVEOUT)) {
-        waveFallback:
-            AIL_set_preference(DIG_USE_WAVEOUT, 1);
-        } else {
-            g_soundSampleRate /= 2;
-            // Retail bug: tests for 8-bit output and stores 8 again.
-            // A failing 8-bit device retries forever.
-            if (g_soundSampleRate < 11025
-                && g_soundBitsPerSample == SOUND_BITS_PER_SAMPLE_8) {
-                g_soundSampleRate = 22050;
-                g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_8;
-            }
-        }
-    }
-    // Never read.
-    // The failed driver is cleared before the literal null return.
-    driver = NULL;
-    return NULL;
-}
-#else
-static platform::SoundDevice openSound()
-{
-    return platform::openSoundDevice();
-}
-#endif
-
-// Bind both movie decoders to the same Miles device as the game sounds.
 i32 soundManager::Open(i32 newPriority)
 {
     m_currentTerrainMusic = AMBIENT_MUSIC_NONE;
-    memset(&m_samplesEnabled, 0,
-           sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
+    m_samplesEnabled = 0;
+    memset(m_sampleHandles, 0, sizeof(m_sampleHandles));
+    m_sampleNum = 0;
 
     if (!gbNoSound) {
         platform::startSoundSystem();
         if (!gbDontTryDigital && !ds)
-            ds = openSound();
+            ds = platform::openSoundDevice();
 
-        if (!ds) {
+        if (!ds)
             gConfig.soundOn = 0;
-        } else {
-#ifdef _WIN32
-            LPDIRECTSOUNDBUFFER buffer = static_cast<LPDIRECTSOUNDBUFFER>(
-                gpSoundManager->ds->lppdsb);
-            if (buffer)
-                buffer->SetVolume(0);
-            SmackSoundUseMSS(gpSoundManager->ds);
-            BinkSoundUseMiles(gpSoundManager->ds);
-#endif
-        }
         m_playSounds = 1;
 
         AllocateSampleHandles();
@@ -592,7 +511,7 @@ void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait)
 }
 
 // Worker entry point for launch_sample.
-static void __cdecl waitEndSampleThread(void* arglist);
+static void PLATFORM_CALL waitEndSampleThread(void* arglist);
 
 void launch_sample(const char* sample_name, i32 max_time, i32 channel)
 {
@@ -625,7 +544,7 @@ void launch_sample(const char* sample_name, i32 max_time, i32 channel)
 
 // Check for shutdown before querying the device, then wait in tenths of
 // a second. Even a failed playback request needs its resource released.
-static void __cdecl waitEndSampleThread(void* arglist)
+static void PLATFORM_CALL waitEndSampleThread(void* arglist)
 {
     ++g_sampleWorkerCount;
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
@@ -659,7 +578,7 @@ void soundManager::service_sounds()
     platform::leaveCriticalSection(&section_sound_call);
 }
 
-void __cdecl ProcessMP3Stop(void* nothing)
+void PLATFORM_CALL ProcessMP3Stop(void* nothing)
 {
     gpSoundManager->ThreadStopMP3();
     platform::endThread();
@@ -683,7 +602,7 @@ void GetMP3Position()
 
 // Never called. Reopen the current stream and fade up to nine tenths of
 // its volume. ResumeStream queues ProcessStopAndPlayMP3 instead.
-void __cdecl ThreadResumeStream(void* nothing)
+void PLATFORM_CALL ThreadResumeStream(void* nothing)
 {
     platform::enterCriticalSection(&gpSoundManager->section_MP3_change);
     if (MP3stream && !bInShutDown && currentStream[0]) {
@@ -725,7 +644,7 @@ void __cdecl ThreadResumeStream(void* nothing)
 //   StartMP3  ---+                 +--> restore position, fade in (zero)
 //                +--> waiting ---> current
 //   ResumeStream-+                 +--> play at full volume (fixed count)
-void __cdecl ProcessStopAndPlayMP3(void* nothing)
+void PLATFORM_CALL ProcessStopAndPlayMP3(void* nothing)
 {
     char temp[100];
     platform::enterCriticalSection(&gpSoundManager->section_MP3_change);

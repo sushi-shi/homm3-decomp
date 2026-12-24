@@ -62,7 +62,7 @@ picked. That second change concerns the choice of target.
 | [Startup](../src/ResourceManager/gamecontext.cpp) | Starts with SoD features. Also enables Armageddon's Blade (AB) content if all five files below are present. | Starts with all four feature bits set. The probe has an empty body. |
 | [Opening videos](../src/Game/kb.cpp) | Plays IDs 28 and 29. | After both succeed, also plays ID 30 framed by `introrim.pcx`. |
 | [Menu and campaign backdrop](../src/Game/kb.cpp) | Opens video 33 at y = 370. | Opens it at y = 0. |
-| [Initial sound request](../src/Game/soundmgr.cpp) | 22050 Hz, 16-bit mono. | 44100 Hz, 16-bit stereo. A later override can change this. |
+| [Initial sound request](../src/Platform/Windows/Sound.cpp) | 22050 Hz, 16-bit mono. | 44100 Hz, 16-bit stereo. A later override can change this. |
 | [Credits](../src/Game/smackmgr.cpp) | Allows Bink in 3.1 and 3.2 if preferred and supported by the installation. | The video table selects Smacker even when Bink is preferred. |
 | [About box and version resource](../src/Game/heroes3.rc) | The 3.1 dialog and strings identify Shadow of Death 3.1. The numeric 3.1 resource still says 3.0.0.0. | The dialog identifies Complete 4.0 and the numeric resource says 4.0.0.0. |
 
@@ -144,7 +144,7 @@ build settings. The links below point to the English implementations.
 The Chinese text changes reach beyond resource tables. For example, the
 [generator](../src/Editor/rmg.cpp) writes a localized map name and
 description, and the game has translated network, event and startup
-messages in the executable itself. The [force feedback](../src/Game/forcefeedback.cpp)
+messages in the executable itself. The [force feedback](../src/Platform/Windows/ForceFeedback.cpp)
 library also differs. Chinese 3.1 uses IFC 2.1, the English games use
 IFC 2.0.3. The game-level calls serve the same purpose.
 

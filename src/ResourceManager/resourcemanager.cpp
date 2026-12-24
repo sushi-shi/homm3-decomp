@@ -1436,22 +1436,18 @@ CSprite* ResourceManager::GetSprite(const char* name)
     LODFile* lodFile = lookup_sprite_resource(name);
 
     if (!lodFile) {
-#ifdef _WIN32
         report_missing_sprite_resource(
             "GetSprite",
             RType_sprite, name);
-#endif
 
         // Retail bug: The second lookup repeats the original name
         // instead of trying the fallback sprite default.def.
         lodFile = lookup_sprite_resource(name);
 
         if (!lodFile) {
-#ifdef _WIN32
             report_missing_sprite_resource(
                 "GetSprite",
                 RType_sprite, name);
-#endif
             return NULL;
         }
     }
@@ -1485,15 +1481,18 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
     if (!sprite)
         return NULL;
 
-    SpriteDataHeader* sequences =
-        new SpriteDataHeader[Sdef.numseqs];
+    SpriteSequence* sequences =
+        new SpriteSequence[Sdef.numseqs];
 
     i32 sequenceIndex;
     for (sequenceIndex = 0;
          sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
-        memcpy(&sequences[sequenceIndex], definitionPosition, sizeof(SpriteDataHeader));
-        definitionPosition += sizeof(SpriteDataHeader);
+        SpriteDataHeader header;
+        memcpy(&header, definitionPosition, sizeof(header));
+        definitionPosition += sizeof(header);
+        sequences[sequenceIndex].seqnumber = header.seqnumber;
+        sequences[sequenceIndex].numframes = header.numframes;
 
         sequences[sequenceIndex].fname =
             new SpriteFrameName[sequences[sequenceIndex].numframes];

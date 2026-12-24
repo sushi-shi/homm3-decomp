@@ -1,11 +1,11 @@
 add_library(zlib STATIC)
 set_target_properties(zlib PROPERTIES OUTPUT_NAME "zlib" PREFIX "")
 target_include_directories(zlib PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-if(HOMM3_PLATFORM STREQUAL "POSIX")
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
   # This unmodified C89 release uses K&R definitions throughout.
   target_compile_options(zlib PRIVATE -std=gnu89 -Wno-deprecated-non-prototype)
   set_source_files_properties(gzio.c PROPERTIES COMPILE_OPTIONS
-    "-include;${PROJECT_SOURCE_DIR}/src/Platform/Posix/zlib_errno.h")
+    "-include;${PROJECT_SOURCE_DIR}/src/Platform/Hosted/Posix/zlib_errno.h")
 else()
   target_compile_definitions(zlib PRIVATE _WINDOWS)
   target_compile_options(zlib PRIVATE /O2 /Gr)

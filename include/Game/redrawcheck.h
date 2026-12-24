@@ -3,9 +3,9 @@
 
 #include "fixed_ints.h"
 
-// A checker of partial redraws for the POSIX build (docs/porting.md,
-// Drawing). HOMM3_REDRAW_CHECK names a folder for its reports; without
-// it nothing is checked. The Win32 programs compile none of it.
+// A checker of partial redraws (docs/porting.md, Drawing), in builds that
+// set HOMM3_REDRAW_CHECKS. At run time HOMM3_REDRAW_CHECK names a folder
+// for its reports; without it nothing is checked.
 //
 //     game state ----> partial redraw ----> the player's screen
 //          |                                        |
@@ -21,17 +21,7 @@
 // See-through drawing is watched all the time (drawprobe.h).
 // HOMM3_REDRAW_COMBATS=1-40 plays those battles of redrawcombats.cpp.
 
-#ifdef _WIN32
-
-#define HOMM3_CHECK_COMBAT_SCREEN(where)
-#define HOMM3_CHECK_COMBAT_FLIGHT(where, flier, x, y)
-#define HOMM3_CHECK_BUFFER(where)
-#define HOMM3_CHECK_COMBAT_BUFFER(where)
-#define HOMM3_CHECK_SHOWN()
-#define HOMM3_CHECK_IDLE()
-#define HOMM3_CHECK_MAP_DRAWN()
-
-#else
+#if HOMM3_REDRAW_CHECKS
 
 class army;
 
@@ -63,6 +53,16 @@ void chooseSpell();
 #define HOMM3_CHECK_SHOWN() redraw_check::shown()
 #define HOMM3_CHECK_IDLE() redraw_check::idle()
 #define HOMM3_CHECK_MAP_DRAWN() redraw_check::mapDrawn()
+
+#else
+
+#define HOMM3_CHECK_COMBAT_SCREEN(where)
+#define HOMM3_CHECK_COMBAT_FLIGHT(where, flier, x, y)
+#define HOMM3_CHECK_BUFFER(where)
+#define HOMM3_CHECK_COMBAT_BUFFER(where)
+#define HOMM3_CHECK_SHOWN()
+#define HOMM3_CHECK_IDLE()
+#define HOMM3_CHECK_MAP_DRAWN()
 
 #endif
 

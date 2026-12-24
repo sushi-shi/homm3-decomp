@@ -315,7 +315,6 @@ void heroWindow::ShowWidgets(i32 lowId, i32 highId) const
         gpWindowManager->UpdateScreen(area);
 }
 
-#ifndef _WIN32
 // Draw the window as Open does, for redrawcheck.cpp.
 void heroWindow::DrawReference()
 {
@@ -327,7 +326,6 @@ void heroWindow::DrawReference()
     }
     DrawWindow(false);
 }
-#endif
 
 i32 heroWindow::SaveBackground()
 {

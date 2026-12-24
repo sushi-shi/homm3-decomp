@@ -510,12 +510,10 @@ bool mayDivide(const std::string& word, u32 at)
     return codepage::mayDivide(CodePage(), word, at);
 }
 
-#ifndef _WIN32
-i32 codeOf(u32 character)
+i32 PLATFORM_CALL codeOf(u32 character)
 {
     return CharacterSet::selected()->fromUnicode(character);
 }
-#endif
 
 bool selectPack(i32 index)
 {
@@ -532,10 +530,8 @@ bool selectPack(i32 index)
     g_current = index;
     CharacterSet::select(index > 0 ? g_packs[index - 1].characters : NULL);
     font::UseSmaller(index > 0 ? smallerFont : NULL, mayDivide);
-#ifndef _WIN32
     platform::useDoubleBytePage(CharacterSet::selected() ? CodePage() : 0,
                                 CharacterSet::selected() ? codeOf : NULL);
-#endif
     if (index > 0) {
         readMessages(g_packs[index - 1]);
         SelectMessages(g_packs[index - 1].messages);

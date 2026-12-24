@@ -122,7 +122,7 @@
       cxx17 = build true;
       app = package: { type = "app"; program = "${package}/bin/homm3-build"; };
 
-      # The POSIX build of docs/porting.md for 32-bit Linux, with the Clang
+      # The build of docs/porting.md for 32-bit Linux, with the Clang
       # of nixpkgs' i686 package set: the `linux` preset configured, built
       # and tested in build/linux of this checkout. Clang is the compiler of
       # the browser build too, and GCC has no switch for its warning on the
@@ -133,29 +133,32 @@
       linuxTools = [ pkgs.cmake pkgs.ninja pkgs.pkg-config
                      # tools/button_layers.py works on pictures.
                      (pkgs.python3.withPackages (packages: [ packages.numpy ])) ];
-      # The game's window, input, sound and movies, built for i686.
-      linuxLibraries = [ p32.sdl3 p32.ffmpeg-headless ];
-      linuxPrefix = pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev linuxLibraries;
-      linuxPkgConfig = pkgs.lib.makeSearchPath "lib/pkgconfig" (map pkgs.lib.getDev linuxLibraries);
+      # The game's window, input, sound and movies.
+      librariesOf = host: [ host.sdl3 host.ffmpeg-headless ];
+      linuxLibraries = librariesOf p32;
       # nixpkgs' hardening without the overflow checks the game was built without.
       linuxHardening = "bindnow format pic relro stackclashprotection strictoverflow";
-      linux = pkgs.writeShellApplication {
-        name = "homm3-linux";
-        runtimeInputs = linuxTools ++ [ p32.clang ];
+      linuxBuild = preset: host: pkgs.writeShellApplication {
+        name = "homm3-${preset}";
+        runtimeInputs = linuxTools ++ [ host.clang ];
         text = ''
           if [ ! -f CMakePresets.json ] || [ ! -d src/ResourceManager ]; then
-            echo "homm3-linux: run this in the root of the engine tree" >&2
+            echo "homm3-${preset}: run this in the root of the engine tree" >&2
             exit 2
           fi
-          export CC=${p32.clang}/bin/clang CXX=${p32.clang}/bin/clang++
+          export CC=${host.clang}/bin/clang CXX=${host.clang}/bin/clang++
           # The game is built without overflow checks, as it was (cmake/posix.cmake).
           export NIX_HARDENING_ENABLE="${linuxHardening}"
-          export CMAKE_PREFIX_PATH="${linuxPrefix}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
-          cmake --preset linux
-          cmake --build --preset linux "$@"
-          ctest --preset linux
+          export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+          cmake --preset ${preset}
+          cmake --build --preset ${preset} "$@"
+          ctest --preset ${preset}
         '';
       };
+      linux = linuxBuild "linux" p32;
+      # The same for x86_64, in build/linux64. Its results must be those of
+      # the 32-bit build.
+      linux64 = linuxBuild "linux64" pkgs;
 
       # --- The browser build (docs/porting.md) -------------------------------
       #
@@ -258,7 +261,7 @@
         '';
       };
 
-      # The sources of the POSIX build.
+      # The sources of the Linux build.
       linuxSource = builtins.path {
         path = ./.;
         name = "homm3-linux-source";
@@ -276,7 +279,7 @@
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
         hardeningDisable = [ "fortify" "stackprotector" ];
-        cmakeFlags = [ "-DHOMM3_PLATFORM=POSIX" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
+        cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         doCheck = true;
         installPhase = ''
           install -Dm755 tests/homm3_platform_tests "$out/bin/homm3_platform_tests"
@@ -294,7 +297,7 @@
         buildInputs = linuxLibraries;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
-        cmakeFlags = [ "-DHOMM3_PLATFORM=POSIX" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
+        cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         ninjaFlags = [ "Heroes3" ];
         dontStrip = true;
         installPhase = ''
@@ -442,7 +445,7 @@
     in {
       packages.${system} = {
         default = vc6;
-        inherit vc6 cxx17 linux wasm heroes3 play feel;
+        inherit vc6 cxx17 linux linux64 wasm heroes3 play feel;
         feel-probe = feelProbe;
         sdl3-web = sdl3Web;
         ffmpeg-web = ffmpegWeb;
@@ -453,6 +456,7 @@
         vc6 = app vc6;
         cxx17 = app cxx17;
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
+        linux64 = { type = "app"; program = "${linux64}/bin/homm3-linux64"; };
         wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
         play = { type = "app"; program = "${play}/bin/homm3-play"; };
         feel = { type = "app"; program = "${feel}/bin/homm3-feel"; };

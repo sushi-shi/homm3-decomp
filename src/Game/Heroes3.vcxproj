@@ -40,7 +40,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.11;..\..\vendor\bink-0.5a\include;..\..\vendor\directplay-6.1\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\Platform\Windows\include;..\..\vendor\victor-4.11;..\..\vendor\directplay-6.1\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <OmitFramePointers>false</OmitFramePointers>
@@ -228,7 +228,6 @@
     <ClCompile Include="towngatewindow.cpp" />
     <ClCompile Include="townmgr.cpp" />
     <ClCompile Include="tradpost.cpp" />
-    <ClCompile Include="u2dvers.cpp" />
     <ClCompile Include="university_window.cpp" />
     <ClCompile Include="victorylossconditions.cpp" />
     <ClCompile Include="viewarmywindow.cpp" />
@@ -237,6 +236,7 @@
     <ClCompile Include="window.cpp" />
     <ClCompile Include="winfile.cpp" />
     <ClCompile Include="wingraph.cpp" />
+    <ClCompile Include="..\Platform\Windows\WinMain.cpp" />
     <ClCompile Include="winmgr.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -443,7 +443,6 @@
     <ClInclude Include="..\..\include\Game\townmgr.h" />
     <ClInclude Include="..\..\include\Game\townmgr_globals.h" />
     <ClInclude Include="..\..\include\Game\tradpost.h" />
-    <ClInclude Include="..\..\include\Game\u2dvers.h" />
     <ClInclude Include="..\..\include\Editor\Uncopyable.h" />
     <ClInclude Include="..\..\include\Editor\UniqueSet.h" />
     <ClInclude Include="..\..\include\Game\university_window.h" />
@@ -469,6 +468,9 @@
     </ProjectReference>
     <ProjectReference Include="..\..\vendor\zlib-1.1.3\zlib.vcxproj">
       <Project>{e4b1a0d6-e294-52f5-ac23-f79f00caff97}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Platform\Windows\Platform.vcxproj">
+      <Project>{2991fa9c-2de3-59a2-b9d8-882f8a3d564c}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

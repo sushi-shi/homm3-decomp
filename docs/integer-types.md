@@ -73,27 +73,34 @@ nix shell nixpkgs#python3 -c python3 -I tools/fixed_ints.py merge origin/engine-
 Files that only that branch has may stay as they are. Give `convert` the
 folders to change in that case.
 
-## What a 64-bit build still needs
+## 64-bit programs
+
+The port runs in 64 bits on Linux and the Mac. The game's screens, sound
+and saved games are the same there as in 32 bits. The Windows programs
+stay 32-bit.
 
 [record_layouts.cpp](../tests/record_layouts.cpp) checks the records that go
 to a file or to another player as one block of bytes. It cannot see the
 messages that are declared inside `singleselectionwindow.cpp` and
-`swapmgr.cpp`. Four records hold pointers, so their size is right in a
-32-bit program only:
+`swapmgr.cpp`. Four records of the original hold pointers:
 
-- `font::TFontSpec` is read from the start of a `.fnt` file. The file has
-  five 32-bit palette pointers at byte 12. They mean nothing there.
-- `SpriteDataHeader` is copied from a DEF. The last two of its four 32-bit
-  numbers are replaced by pointers after the copy.
+- `font::TFontSpec` is the start of a `.fnt` file. The file has five 32-bit
+  addresses at byte 12, which nothing reads. They are numbers here.
+- `SpriteDataHeader` is a sequence of a DEF, with two such addresses.
+  `SpriteSequence` holds it in memory, with the pointers.
 - `CTradeRequestMsg` and `CHeroUpdateMsg` send two whole `hero` objects. A
-  hero contains a `std::string` with the custom biography. Its pointer goes
-  to the other player, where it means nothing. `THeroRecord` in
+  hero contains a `std::string` with the custom biography. Its pointer would
+  go to the other player, where it means nothing. `THeroRecord` in
   [hero.h](../include/Game/hero.h) keeps the 16 bytes of the original string
   in a build with another library, but fills them with zeros.
 
-A 64-bit version must read and send these field by field.
+Compilers do not warn when a record with pointers is copied by its size, or
+when several fields are cleared as one block and the pointers between them
+leave gaps. All 2,070 `sizeof` expressions of the game were compared between
+the two builds. Those that differ are array lengths, a record's own memory
+and the records above.
 
-Other places that still assume 32 bits:
+Places that still assume 32 bits, in the Windows programs and the texts:
 
 - `type_random_map_generator` holds pointers. The check of its size in
   [editor_types.cpp](../tests/editor_types.cpp) is for a 32-bit build.

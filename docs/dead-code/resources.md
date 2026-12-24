@@ -8,68 +8,44 @@
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`Bitmap8Bit`](../../src/Game/bitmap8.cpp#L1) | Never called | SoD 3.1 | Implements indexed bitmap storage and PCX input and output. The game uses other bitmap classes. |
-
-## [src/Game/forcefeedback.cpp](../../src/Game/forcefeedback.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`t_impl::get_boundary`](../../src/Game/forcefeedback.cpp#L193) | Never called | SoD 3.1 | Converts the force-feedback enclosure back to client coordinates. |
-| [`t_impl::move`](../../src/Game/forcefeedback.cpp#L204) | Never called | SoD 3.1 | Moves the enclosure and saves its new bounds only if the device accepts them. |
-| [`t_impl::change_parameters`](../../src/Game/forcefeedback.cpp#L219) | Never called | SoD 3.1 | Changes the enclosure while retaining the clipping mask, inner effect and angle. |
-| [`t_enclosure::get_boundary`](../../src/Game/forcefeedback.cpp#L267) | Never called | SoD 3.1 | Exposes the current rectangle. The game activates enclosures without querying it. |
-| [`t_enclosure::move`](../../src/Game/forcefeedback.cpp#L284) | Never called | SoD 3.1 | Moves one enclosure independently of the game window. |
-| [`t_enclosure::change_parameters`](../../src/Game/forcefeedback.cpp#L291) | Never called | SoD 3.1 | Changes an existing enclosure's boundary and walls. |
+| [`Bitmap8Bit`](../../src/Game/bitmap8.cpp#L1) | Never called | SoD 3.1 | Implements indexed bitmap storage and PCX input. The game uses other bitmap classes. |
 
 ## [src/Game/soundmgr.cpp](../../src/Game/soundmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`openSound`](../../src/Game/soundmgr.cpp#L206) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
-| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L549) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
-| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L673) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
-
-## [src/Game/wingraph.cpp](../../src/Game/wingraph.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`_DEBUG`](../../src/Game/wingraph.cpp#L6) | Debug only | SoD 3.1 | Provides the formatting support for the paint rectangle diagnostic. |
-| [`DDBlitToFront`](../../src/Game/wingraph.cpp#L354) | Debug only | SoD 3.1 | Traces a lost surface or display mode change while copying to the front surface. |
-| [`DDBlitFromFront`](../../src/Game/wingraph.cpp#L394) | Debug only | SoD 3.1 | Traces the same failures while copying from the front surface. |
-| [`DDBlit`](../../src/Game/wingraph.cpp#L436) | Debug only | SoD 3.1 | Reports a lost surface during a general blit. |
-| [`DDRestoreSurfaces`](../../src/Game/wingraph.cpp#L996) | Debug only | SoD 3.1 | Prints the name of each lost surface before restoring it. |
-| [`AppPaint`](../../src/Game/wingraph.cpp#L1168) | Never read | SoD 3.1 | Stores the device context returned by BeginPaint in hdc. The paint path ignores the handle. |
-| [`AppPaint`](../../src/Game/wingraph.cpp#L1169) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
+| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L473) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
+| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L605) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
 
 ## [src/ResourceManager/csprite.cpp](../../src/ResourceManager/csprite.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L53) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
+| [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L54) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
 
 ## [src/ResourceManager/font.cpp](../../src/ResourceManager/font.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`font::font`](../../src/ResourceManager/font.cpp#L8) | Never called | SoD 3.1 | Creates a font with no glyph data. The loaded fonts use another constructor. |
+| [`font::font`](../../src/ResourceManager/font.cpp#L12) | Never called | SoD 3.1 | Creates a font with no glyph data. The loaded fonts use another constructor. |
 
 ## [src/ResourceManager/lodfile.cpp](../../src/ResourceManager/lodfile.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L218) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
-| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L314) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
+| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L225) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
+| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L321) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
 
 ## [src/ResourceManager/resourcemanager.cpp](../../src/ResourceManager/resourcemanager.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L686) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1606) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
-| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1666) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
-| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1686) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1703) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1715) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
+| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L702) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1660) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1727) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
+| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1747) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1766) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1778) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
 
 ## [src/ResourceManager/textresource.cpp](../../src/ResourceManager/textresource.cpp)
 
@@ -77,6 +53,12 @@
 | --- | --- | --- | --- |
 | [`TTextResource`](../../src/ResourceManager/textresource.cpp#L7) | Never called | SoD 3.1 | Constructs an empty text resource outside the cache. |
 | [`TSpreadsheetResource`](../../src/ResourceManager/textresource.cpp#L96) | Never called | SoD 3.1 | Constructs an empty table outside the cache. |
+
+## [src/Platform/Windows/Surface.cpp](../../src/Platform/Windows/Surface.cpp)
+
+| Site | State | Evidence | What it does |
+| --- | --- | --- | --- |
+| [`regainSurfaces`](../../src/Platform/Windows/Surface.cpp#L219) | Debug only | SoD 3.1 | Traces a lost surface during a blit. |
 
 ## [vendor/victor-4.11/cover.c](../../vendor/victor-4.11/cover.c)
 

@@ -25,7 +25,7 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SOURCES = ('src/Game', 'src/ResourceManager')
+SOURCES = ('src/Game', 'src/ResourceManager', 'src/Platform/Windows')
 # What the game compiles of the map editor: the random map generator.
 SHARED = ('src/Editor/objecttype.cpp', 'src/Editor/random_object_placer.cpp',
           'src/Editor/rmg.cpp', 'src/Editor/rmg_support.cpp', 'src/Editor/rmg_river.cpp',

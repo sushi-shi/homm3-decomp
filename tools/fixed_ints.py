@@ -21,9 +21,9 @@ HEADER = "fixed_ints.h"
 FOLDERS = ("include", "src", "tests")
 SUFFIXES = (".h", ".cpp", ".c", ".inl")
 
-# clang_vc6.cpp and two headers of the port supply names that the compiler
+# clang_vc6.cpp and three headers of the port supply names that the compiler
 # and the C library fix.
-SKIPPED = {HEADER, "clang_vc6.cpp", "winsock.h", "zlib_errno.h"}
+SKIPPED = {HEADER, "clang_vc6.cpp", "winsock.h", "zlib_byte.h", "zlib_errno.h"}
 # The probe is a DLL of its own that sees only the Windows headers.
 SKIPPED_FOLDERS = ("tests/feel",)
 

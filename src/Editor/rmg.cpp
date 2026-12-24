@@ -1466,10 +1466,10 @@ type_zone_connection* type_zone_def::find_connection(i32 destinationZone)
 // type is drawn at once from the template's allowed towns; its size starts
 // at the template's and its bounds are empty until calculateZoneBounds.
 //
-// Every call draws a random number when any town is allowed, so the two
-// zones create_zones makes itself (a test slot and added water zones),
-// whose town flags it never sets, draw or not depending on leftover
-// memory.
+// Every call draws a random number when any town is allowed. The original
+// never set the town flags of the two zones that create_zones makes itself
+// (a test slot and added water zones), so leftover memory decided whether
+// they drew one. They allow no town.
 type_map_zone::type_map_zone(type_zone_def* newSlot)
 {
     m_templateZone = newSlot;
@@ -3623,10 +3623,9 @@ inline void type_random_map_generator::set_hero_available(THeroID hero)
 // cannot have in a prison (special heroes, and those of the other edition)
 // and sets the object count limits.
 //
-// Retail bug: the next keymaster's tent colour is never set. type_map_
-// generator::make_map builds the generator on its stack, so the first
-// border guard takes its colour from whatever that memory held, and the
-// same seed can give different colours.
+// The original never sets the next keymaster's tent colour: the first
+// border guard took its colour from leftover memory, and a seed did not
+// give the same map twice.
 type_random_map_generator::type_random_map_generator(
     const type_map_generator& request, type_progress_bar* progress)
     : t_abstract_random_generator(request.m_width, request.m_height, request.m_levels,
@@ -3648,6 +3647,7 @@ type_random_map_generator::type_random_map_generator(
     if (m_templates.size() == 0)
         return;
     m_nextSeerHutPrototypeIndex = 0;
+    m_nextKeyTentColor = 0;
     memset(m_usedQuestArtifacts, 0, sizeof(m_usedQuestArtifacts));
     memset(m_disabledHeroes, 0, sizeof(m_disabledHeroes));
     memset(m_objectCountByType, 0, sizeof(m_objectCountByType));
@@ -5239,6 +5239,7 @@ void type_random_map_generator::create_zones(
         testSlot.m_zoneIndex = RMG_NO_ZONE;
         testSlot.m_kind = RMG_TEMPLATE_JUNCTION;
         testSlot.m_size = 0;
+        memset(testSlot.m_allowedTowns, 0, sizeof(testSlot.m_allowedTowns));
         type_map_zone testZone(&testSlot);
         type_map_zone* addedZone = NULL;
         for (zone = 0; zone < originalZones; ++zone) {
@@ -5266,12 +5267,10 @@ void type_random_map_generator::create_zones(
                 testZone.set_location(position);
                 if (canPlaceZone(&testZone)) {
                     if (position.m_z == RMG_SURFACE_LEVEL) {
-                        // m_allowedTowns stays untouched before the zone
-                        // constructor reads it, so recycled heap contents
-                        // decide whether it draws a random number.
                         slot = new type_zone_def;
                         slot->m_zoneIndex = mapTemplate->m_zones.size();
                         slot->m_size = radius;
+                        memset(slot->m_allowedTowns, 0, sizeof(slot->m_allowedTowns));
                         memset(slot->m_allowedMonsters, 0, sizeof(slot->m_allowedMonsters));
                         memset(slot->m_allowedTerrain, 0, sizeof(slot->m_allowedTerrain));
                         memset(slot->m_mineCounts, 0, sizeof(slot->m_mineCounts));

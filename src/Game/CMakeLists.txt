@@ -1,4 +1,4 @@
-if(HOMM3_PLATFORM STREQUAL "POSIX")
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
   # The game for the host (docs/porting.md): the same units as the Win32
   # program, the platform layer instead of the Windows libraries.
   add_executable(Heroes3)
@@ -153,7 +153,6 @@ target_sources(Heroes3 PRIVATE
   towngatewindow.cpp
   townmgr.cpp
   tradpost.cpp
-  u2dvers.cpp
   university_window.cpp
   victorylossconditions.cpp
   viewarmywindow.cpp
@@ -165,21 +164,18 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
-if(HOMM3_PLATFORM STREQUAL "POSIX")
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
   target_sources(Heroes3 PRIVATE redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
   target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
   target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
-  if(EMSCRIPTEN)
-    # heroes3.html, .js and .wasm: the page of web/shell.html.
-    target_link_libraries(Heroes3 PRIVATE WebLink)
-    set_target_properties(Heroes3 PROPERTIES SUFFIX ".html")
-    target_link_options(Heroes3 PRIVATE "SHELL:--shell-file ${PROJECT_SOURCE_DIR}/web/shell.html")
-    set_property(TARGET Heroes3 APPEND PROPERTY LINK_DEPENDS "${PROJECT_SOURCE_DIR}/web/shell.html")
-  endif()
+  homm3_platform_program(Heroes3)
   return()
 endif()
 
+target_sources(Heroes3 PRIVATE ../Platform/Windows/WinMain.cpp)
+
 target_link_libraries(Heroes3 PRIVATE
+  Platform
   version.lib
   winmm.lib
   mss32.lib

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Platform/Disc.h"
 #include "Platform/File.h"
 
 #include "misc.h"
@@ -472,75 +473,44 @@ void WritePrefs()
 }
 
 #if HOMM3_CHECK_GAME_DISC
-static char g_driveRoot[] = "A:\\";
+const i32 DRIVE_COUNT = 26;
 
-// Drive numbers start at zero for A.
-static i32 IsCDDrive(i32 drive)
+// Whether the video archive is on the selected drive.
+static bool IsGameDisc()
 {
-    g_driveRoot[0] = static_cast<char>(drive + 'A');
-    return GetDriveTypeA(g_driveRoot) == DRIVE_CDROM;
+    const i32 file = platform::openDescriptor(get_video_file_name().c_str());
+    if (file == -1)
+        return false;
+    platform::closeDescriptor(file);
+    return true;
 }
 
 // Try the registered drive first, then scan CD-ROM drives from C onward
 // twice with a three-second pause. Save the first drive with the archive.
 static i32 FindGameDisc()
 {
-    i32 file;
-    char numDrives;
-
-    DWORD drives = 0;
-    i32 drive;
-    drives = GetLogicalDrives();
     if (strlen(gcRegCDRomPath) > 0) {
         g_archiveDriveLetter = gcRegCDRomPath[0];
-        drive = toupper(g_archiveDriveLetter) - 'A';
-        if ((drives & (1 << drive)) && IsCDDrive(drive)) {
-            file = platform::openDescriptor(get_video_file_name().c_str());
-            if (file != -1) {
-                platform::closeDescriptor(file);
-                return CD_ROM_READY;
-            }
-        }
+        if (platform::isDiscDrive(toupper(g_archiveDriveLetter) - 'A') && IsGameDisc())
+            return CD_ROM_READY;
     }
 
-    char cdDrives[26] = { 0 };
-    i32 count = 0;
-    MCIERROR mciResult;
-    i32 attempt;
-    char result[256];
-    char command[256];
-    for (drive = 2; drive < 26; drive++) {
-        if ((drives & (1 << drive)) && IsCDDrive(drive))
-            cdDrives[count++] = static_cast<char>(drive);
+    i32 cdDrives[DRIVE_COUNT];
+    i32 numDrives = 0;
+    for (i32 candidate = 2; candidate < DRIVE_COUNT; candidate++) {
+        if (platform::isDiscDrive(candidate))
+            cdDrives[numDrives++] = candidate;
     }
 
-    numDrives = static_cast<char>(count);
-    for (attempt = 0; attempt < 2; attempt++) {
-        for (drive = 0; drive < numDrives; drive++) {
-            wsprintfA(command, "open %c: type cdaudio alias CD", cdDrives[drive] + 'A');
-            mciResult = mciSendStringA(command, result, 255, NULL);
-            if (!mciResult) {
-                wsprintfA(command, "info CD UPC wait");
-                mciResult = mciSendStringA(command, result, 255, NULL);
-                wsprintfA(command, "info CD identity wait");
-                mciResult = mciSendStringA(command, result, 255, NULL);
-                wsprintfA(command, "close CD");
-                mciResult = mciSendStringA(command, result, 255, NULL);
-            }
+    for (i32 attempt = 0; attempt < 2; attempt++) {
+        for (i32 drive = 0; drive < numDrives; drive++) {
+            platform::readDiscIdentity(cdDrives[drive]);
             g_archiveDriveLetter = static_cast<char>(cdDrives[drive] + 'A');
-            file = platform::openDescriptor(get_video_file_name().c_str());
-            if (file == -1)
+            if (!IsGameDisc())
                 continue;
-            i32 position = _lseek(file, 0, SEEK_END);
-            if (position != -1) {
-                position = _lseek(file, -100, SEEK_CUR);
-                if (position != -1)
-                    position = platform::readDescriptor(file, result, 100);
-            }
-            platform::closeDescriptor(file);
             platform::Settings key = NULL;
             if (platform::openSettings(g_prefRegKey, &key)) {
-                gcRegCDRomPath[0] = static_cast<char>(cdDrives[drive] + 'A');
+                gcRegCDRomPath[0] = g_archiveDriveLetter;
                 gcRegCDRomPath[1] = ':';
                 gcRegCDRomPath[2] = '\0';
                 platform::writeText(key, g_prefCdDrive, gcRegCDRomPath, strlen(gcRegCDRomPath));

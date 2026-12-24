@@ -7,13 +7,18 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <filesystem>
 #include <string>
 #include <thread>
 #include <vector>
 
-#include "../../src/Platform/FileName.h"
-#include "../../src/Platform/InputReplay.h"
+#include "../../src/Platform/Desktop/InstalledGame.h"
+#include "../../src/Platform/Hosted/FileName.h"
+#include "../../src/Platform/Hosted/Files.h"
+#include "../../src/Platform/Hosted/Host.h"
+#include "../../src/Platform/Hosted/InputReplay.h"
 #include "Platform/File.h"
+#include "Platform/GzFile.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
 #include "Platform/Win32Shim/msvcrt.h"
@@ -98,33 +103,33 @@ std::string resolved(const std::string& path, bool* found)
 //     root/twins/ABC
 void checkPaths()
 {
-    const char* temporary = getenv("TMPDIR");
-    std::string pattern = std::string(temporary && *temporary ? temporary : "/tmp") + "/homm3-paths-XXXXXX";
-    std::vector<char> name(pattern.begin(), pattern.end());
-    name.push_back(0);
-    if (!mkdtemp(name.data())) {
-        check(false, "a temporary directory");
-        return;
-    }
-    const std::string root = name.data();
+    char name[] = "/tmp/homm3-paths-XXXXXX";
+    check(mkdtemp(name) != nullptr, "a temporary directory");
+    const std::string root = name;
     mkdir((root + "/Data").c_str(), 0700);
     mkdir((root + "/twins").c_str(), 0700);
     writeFile(root + "/Data/H3bitmap.lod", "LOD");
     writeFile(root + "/twins/abc", "lower");
     writeFile(root + "/twins/ABC", "upper");
 
+    // A Mac's volume usually takes DATA for Data by itself. Any spelling is
+    // the file's own there, and no two files differ only in case.
+    const bool anyCase = access((root + "/DATA").c_str(), F_OK) == 0;
+    auto same = [anyCase](const std::string& path, const std::string& expected) {
+        return anyCase ? strcasecmp(path.c_str(), expected.c_str()) == 0 : path == expected;
+    };
     bool found = false;
-    check(resolved(root + "\\DATA\\h3bitmap.lod", &found) == root + "/Data/H3bitmap.lod" && found,
+    check(same(resolved(root + "\\DATA\\h3bitmap.lod", &found), root + "/Data/H3bitmap.lod") && found,
           "backslashes and letter case");
-    check(resolved(root + "//data/", &found) == root + "/Data/" && found,
+    check(same(resolved(root + "//data/", &found), root + "/Data/") && found,
           "a repeated separator and a trailing one");
-    check(resolved(root + "/DATA/Saved.gm1", &found) == root + "/Data/Saved.gm1" && !found,
+    check(same(resolved(root + "/DATA/Saved.gm1", &found), root + "/Data/Saved.gm1") && !found,
           "a new name keeps its spelling");
     check(resolved(root + "/missing/DATA", &found) == root + "/missing/DATA" && !found,
           "nothing after a missing directory is matched");
     check(resolved(root + "/twins/abc", &found) == root + "/twins/abc" && found,
           "the exact spelling wins");
-    check(resolved(root + "/twins/Abc", &found) == root + "/twins/Abc" && !found,
+    check(resolved(root + "/twins/Abc", &found) == root + "/twins/Abc" && found == anyCase,
           "two spellings that differ only in case are ambiguous");
     char small[8];
     check(!platform::resolvePath((root + "/Data").c_str(), small, sizeof(small)),
@@ -143,13 +148,22 @@ void checkPaths()
     struct stat status;
     check(stat((root + "/Data/Saved.gm1").c_str(), &status) == 0, "the new file is in Data");
 
-    unlink((root + "/Data/Saved.gm1").c_str());
-    unlink((root + "/Data/H3bitmap.lod").c_str());
-    unlink((root + "/twins/abc").c_str());
-    unlink((root + "/twins/ABC").c_str());
-    rmdir((root + "/Data").c_str());
-    rmdir((root + "/twins").c_str());
-    rmdir(root.c_str());
+    // The modes of game::SaveGame, with a compression level in the middle.
+    for (const char* mode : { "wb6+", "wb0+" }) {
+        const std::string saved = root + "\\DATA\\Saved.gm1";
+        char game[] = "a saved game", loaded[sizeof(game)] = { 0 };
+        gzFile written = platform::openGzFile(saved.c_str(), mode);
+        check(written && gzwrite(written, game, sizeof(game)) == sizeof(game)
+                  && gzclose(written) == Z_OK,
+              "a saved game is written");
+        gzFile read = platform::openGzFile(saved.c_str(), "rb");
+        check(read && gzread(read, loaded, sizeof(loaded)) == sizeof(loaded)
+                  && gzclose(read) == Z_OK && strcmp(loaded, game) == 0,
+              "a saved game is read back");
+    }
+    check(!platform::openGzFile((root + "\\DATA\\none.gm1").c_str(), "rb"), "no such saved game");
+
+    std::filesystem::remove_all(root);
 }
 
 i32 sign(i32 value)
@@ -244,27 +258,27 @@ bool isRect(const RECT& rect, i32 left, i32 top, i32 right, i32 bottom)
     return rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom;
 }
 
-// The game's names in a page's file system, and back.
-void checkPageNames()
+// The game's names where the host's are UTF-8, and back.
+void checkUtf8Names()
 {
-    using platform::files::nameFromPage;
-    using platform::files::pageName;
+    using platform::files::nameFromUtf8;
+    using platform::files::utf8Name;
     const std::string russian = "\xcd\xce\xc2\xc0\xdf.GM1";
-    check(pageName(russian) == "\u00cd\u00ce\u00c2\u00c0\u00df.GM1", "a character for each byte");
-    check(pageName("\xcd\xce") != pageName("\xce\xcd"), "two names of one length");
-    check(pageName("Save1.GM1") == "Save1.GM1", "an ASCII name");
+    check(utf8Name(russian) == "\u00cd\u00ce\u00c2\u00c0\u00df.GM1", "a character for each byte");
+    check(utf8Name("\xcd\xce") != utf8Name("\xce\xcd"), "two names of one length");
+    check(utf8Name("Save1.GM1") == "Save1.GM1", "an ASCII name");
     // A character of code page 936 whose two bytes are also UTF-8, for U+0123.
     const std::string both = "\xc4\xa3";
-    check(nameFromPage("\u0123") == both && pageName(both) == "\u0123", "bytes that are UTF-8 too");
+    check(nameFromUtf8("\u0123") == both && utf8Name(both) == "\u0123", "bytes that are UTF-8 too");
     // The names of the player's files.
     const std::string map = "\u041a\u0430\u0440\u0442\u0430.h3m";
-    check(pageName(nameFromPage(map)) == map, "a map with a Russian name");
-    check(nameFromPage("\u00e9.h3m") == "\xe9.h3m" && pageName("\xe9.h3m") == "\u00e9.h3m",
+    check(utf8Name(nameFromUtf8(map)) == map, "a map with a Russian name");
+    check(nameFromUtf8("\u00e9.h3m") == "\xe9.h3m" && utf8Name("\xe9.h3m") == "\u00e9.h3m",
           "a map with a French name");
     for (i32 first = 1; first < 256; ++first) {
         for (i32 second = 1; second < 256; ++second) {
             const std::string name = { static_cast<char>(first), static_cast<char>(second), 'a' };
-            if (nameFromPage(pageName(name)) != name)
+            if (nameFromUtf8(utf8Name(name)) != name)
                 check(false, "every two bytes, there and back");
         }
     }
@@ -373,6 +387,69 @@ void checkPcx()
     unlink(path.c_str());
 }
 
+// The search for the installed game: what is missing is named, names
+// match in any case, and an earlier choice is used while it is good.
+void checkInstalledGame()
+{
+    using platform::desktop::findInstalledGame;
+    using platform::desktop::InstalledGame;
+    using platform::system::Ask;
+    auto problem = [](const std::string& folder) {
+        const auto found = InstalledGame::in(folder);
+        const auto* text = std::get_if<InstalledGame::Problem>(&found);
+        return text ? *text : "";
+    };
+    char folder[] = "/tmp/homm3-installed-XXXXXX";
+    check(mkdtemp(folder) != nullptr, "a folder for the installed game");
+    const std::string root = folder;
+    // The usual places are below HOME, and the player may have the game.
+    setenv("HOME", folder, 1);
+
+    const std::string game = root + "/Heroes III";
+    check(problem(game) == game + " is not a folder.", "no such folder");
+    check(!findInstalledGame(root + "/config", Ask::Nobody), "nothing is remembered yet");
+    std::filesystem::create_directories(game + "/DATA");
+    std::filesystem::create_directories(root + "/config");
+    for (const char* name : { "H3bitmap.lod", "H3SPRITE.LOD", "Heroes3.snd", "VIDEO.VID" })
+        writeFile(game + "/DATA/" + name, "");
+    check(problem(game) == game + " has no Data folder with these files of "
+          "Heroes III Complete: h3ab_bmp.lod.", "a game before Complete");
+    writeFile(root + "/config/installed-game", (game + "\n").c_str());
+    check(!findInstalledGame(root + "/config", Ask::Nobody), "a choice that is no longer good");
+    writeFile(game + "/DATA/H3ab_bmp.lod", "");
+    check(problem(game + "/DATA/").empty(), "an installed Complete, named by its Data folder");
+    const auto remembered = findInstalledGame(root + "/config", Ask::Nobody);
+    check(remembered && remembered->folder() == game, "the remembered folder");
+    std::filesystem::remove_all(root);
+}
+
+// A saved game with a Russian name is written, listed and read under the
+// same bytes, whatever the host does with them.
+void checkRussianName()
+{
+    char folder[] = "/tmp/homm3-names-XXXXXX";
+    check(mkdtemp(folder) != nullptr, "a player's folder");
+    setenv("HOMM3_DATA", folder, 1);
+    setenv("HOMM3_USER_DATA", folder, 1);
+    setenv("HOMM3_INPUT_RECORD", "off", 1);
+    setenv("SDL_VIDEODRIVER", "dummy", 1);
+    check(platform::host::startup(), "the host starts");
+    const char* name = "games\\\xcd\xce\xc2\xdb\xc9.GM1";
+    if (FILE* file = platform::openFile(name, "wb")) {
+        fputs("SAVE", file);
+        fclose(file);
+    }
+    const auto listed = platform::files::list("games\\*.GM1");
+    check(listed.size() == 1 && listed[0].name == "\xcd\xce\xc2\xdb\xc9.GM1",
+          "a saved game with a Russian name is listed");
+    FILE* file = platform::openFile(name, "rb");
+    check(file && fgetc(file) == 'S', "and read again");
+    if (file)
+        fclose(file);
+    platform::host::shutdown();
+    std::filesystem::remove_all(folder);
+}
+
 i32 main()
 {
     checkRandom();
@@ -380,10 +457,12 @@ i32 main()
     checkRuntimeNames();
     checkReplayFormat();
     checkCodePages();
-    checkPageNames();
+    checkUtf8Names();
     checkRects();
     checkSurfaces();
     checkPcx();
+    checkInstalledGame();
+    checkRussianName();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;

@@ -3,24 +3,17 @@
 
 #include "fixed_ints.h"
 
-// A watch over see-through drawing for the POSIX build (docs/porting.md,
-// Drawing). A shadow, an alpha blend or a dimming depends on the pixel
-// below it. Repeated on a pixel that nobody restored, it darkens again.
-// The Win32 programs compile none of it.
+// A watch over see-through drawing (docs/porting.md, Drawing), in builds
+// that set HOMM3_REDRAW_CHECKS. A shadow, an alpha blend or a dimming
+// depends on the pixel below it. Repeated on a pixel that nobody restored,
+// it darkens again.
 //
 //     epoch 1   ground 40   shadow -> 30      recorded: 30, this object
 //     shown     ...
 //     epoch 2   restored 40 shadow -> 30      nothing to say
 //     epoch 2   still 30    shadow -> 22      reported
 
-#ifdef _WIN32
-
-#define HOMM3_PROBE_SEE_THROUGH(kind, object, x, y, w, h)
-#define HOMM3_PROBE_DIMMING(kind, object, bitmap, x, y, w, h)
-#define HOMM3_PROBE_PAUSE(paused)
-#define HOMM3_PROBE_FORGET()
-
-#else
+#if HOMM3_REDRAW_CHECKS
 
 #include <cstdint>
 #include <vector>
@@ -91,6 +84,13 @@ private:
     draw_probe::SeeThrough see_through(__func__, draw_probe::kind, object, x, y,        \
                                        (bitmap)->GetMap(), (bitmap)->GetPitch(), x, y,  \
                                        w, h, (bitmap)->GetWidth(), (bitmap)->GetHeight())
+
+#else
+
+#define HOMM3_PROBE_SEE_THROUGH(kind, object, x, y, w, h)
+#define HOMM3_PROBE_DIMMING(kind, object, bitmap, x, y, w, h)
+#define HOMM3_PROBE_PAUSE(paused)
+#define HOMM3_PROBE_FORGET()
 
 #endif
 

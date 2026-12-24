@@ -13,7 +13,6 @@
 #include "netmsg.h"
 #include "singleselectionwindow.h"
 #include "button.h"
-#include "u2dvers.h"
 #include "array.h"
 
 #include <algorithm>
@@ -318,7 +317,7 @@ static i32 g_scenarioListVisibleRows = 0;
 platform::Thread hMouseThread = NULL;
 platform::Event hEndMouseThreadEvent = NULL;
 
-unsigned __stdcall ProcessMouse(void* nothing)
+u32 PLATFORM_CALL ProcessMouse(void* nothing)
 {
     while (!platform::waitForEvent(hEndMouseThreadEvent, 41)) {
         if (bInShutDown)
@@ -365,19 +364,7 @@ void StopMouseThread()
 // The lobby sends the product version with its initial setup message.
 void GetGameVersion(char* version)
 {
-#ifdef _WIN32
-    char filename[GAME_PATH_SIZE];
-    GetModuleFileNameA(NULL, filename, sizeof(filename));
-    TFileVersionInfo file_version_info(filename);
-    std::string product_version;
-    if (file_version_info.GetProductVersion(&product_version))
-        strcpy(version, product_version.c_str());
-    else
-        version[0] = 0;
-#else
-    // The ProductVersion of heroes3.rc.
-    strcpy(version, "4.0");
-#endif
+    strcpy(version, platform::productVersion().c_str());
 }
 
 static bool HasNonRandomHero(i32 gamePos)

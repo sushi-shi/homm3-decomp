@@ -2,7 +2,7 @@
 set(HOMM3_LANGUAGES "$ENV{HOMM3_LANGUAGES}" CACHE PATH
     "Folder of language packs for the language tests; empty skips them")
 
-if(EMSCRIPTEN)
+if(HOMM3_PLATFORM STREQUAL "Web")
   # The browser build: the page in a headless Chromium, driven by the same
   # replays as the gameplay test below, with the installed game served
   # from HOMM3_DATA and the player's folder in IndexedDB. HOMM3_CHROMIUM
@@ -27,7 +27,8 @@ endif()
 
 # Checks of the platform layer, with no game data.
 add_executable(homm3_platform_tests platform.cpp)
-target_include_directories(homm3_platform_tests PRIVATE "${PROJECT_SOURCE_DIR}/vendor/victor-4.11")
+target_include_directories(homm3_platform_tests PRIVATE
+  "${PROJECT_SOURCE_DIR}/vendor/victor-4.11" "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
 target_link_libraries(homm3_platform_tests PRIVATE Platform Win32Shim)
 homm3_posix_port(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
@@ -42,6 +43,14 @@ foreach(way record plain)
     COMMAND homm3_timing "${CMAKE_CURRENT_BINARY_DIR}/timing-${way}" ${way})
   set_tests_properties(timing_${way} PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
 endforeach()
+
+# The window on the host's own screen, for a person or a screenshot to
+# judge. The test only opens it on SDL's dummy screen.
+add_executable(homm3_window window.cpp)
+target_link_libraries(homm3_window PRIVATE Platform)
+homm3_posix_port(homm3_window)
+add_test(NAME window COMMAND homm3_window 0)
+set_tests_properties(window PROPERTIES ENVIRONMENT SDL_VIDEODRIVER=dummy)
 
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)

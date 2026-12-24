@@ -1,6 +1,7 @@
-// File wraps Windows file handles. CTextFile reads and writes lines
-// through the C runtime. CFindFile wraps a directory search.
+// File wraps the platform's file handles. CTextFile reads and writes lines
+// through the C runtime.
 
+#include <string.h>
 #include <string>
 
 #include "winfile.h"
@@ -35,16 +36,6 @@ bool File::Close()
     return true;
 }
 
-char* File::GetLastError()
-{
-    return sLastError;
-}
-
-void File::UpdateError(const char* sError)
-{
-    strcpy(sLastError, sError);
-}
-
 bool File::Exists(const char* sFilename)
 {
     return platform::fileExists(sFilename);
@@ -59,49 +50,6 @@ bool File::Delete(const char* sFilename)
         return true;
     return false;
 }
-
-#ifdef _WIN32
-// Never called. Refuse to overwrite a file and report why a rename failed.
-bool File::Rename(char* sOldName, char* sNewName)
-{
-    if (!Exists(sOldName)) {
-        UpdateError("Rename source file does not exist.");
-        return false;
-    }
-
-    if (Exists(sNewName)) {
-        UpdateError("Rename destination file already exists");
-        return false;
-    }
-
-    i32 result = rename(sOldName, sNewName);
-    if (result == 0)
-        return true;
-
-    UpdateError("Access to file to rename was denied");
-    return false;
-}
-
-// Never called. Set the file attributes.
-bool File::SetAttribute(char* sFilename, FileAttribute fileAttribute)
-{
-    if (SetFileAttributesA(sFilename, fileAttribute))
-        return true;
-    return false;
-}
-
-FileAttribute File::GetAttribute(char* sFilename)
-{
-    FileAttribute attribute = static_cast<FileAttribute>(GetFileAttributesA(sFilename));
-
-    if (attribute == faError) {
-        UpdateError("Unable to get file attribute");
-        return faError;
-    }
-
-    return attribute;
-}
-#endif
 
 // Reopening an existing file preserves its contents. A missing file
 // can be created only if the caller requested write access.
@@ -281,113 +229,3 @@ bool CTextFile::WriteLine(char* line)
     fwrite(newLine, 1, 1, m_file);
     return true;
 }
-
-// Never used. Only the Windows builds keep it.
-#ifdef _WIN32
-CFindFile::CFindFile()
-{
-    m_searchHandle = INVALID_HANDLE_VALUE;
-    memset(&m_findData, 0, sizeof(m_findData));
-}
-
-CFindFile::~CFindFile()
-{
-    Close();
-}
-
-bool CFindFile::FindFile(const char* sFile)
-{
-    Close();
-    m_searchHandle = FindFirstFileA(sFile, &m_findData);
-    if (m_searchHandle == INVALID_HANDLE_VALUE)
-        return false;
-
-    return true;
-}
-
-bool CFindFile::FindNext()
-{
-    if (!FindNextFileA(m_searchHandle, &m_findData))
-        return false;
-
-    return true;
-}
-
-void CFindFile::Close()
-{
-    if (m_searchHandle != INVALID_HANDLE_VALUE)
-        FindClose(m_searchHandle);
-
-    m_searchHandle = INVALID_HANDLE_VALUE;
-}
-
-u32 CFindFile::GetLength()
-{
-    if (m_searchHandle == INVALID_HANDLE_VALUE)
-        return 0;
-
-    // Retail bug: the result is only 32 bits wide. Multiplying by
-    // MAXDWORD subtracts the high word from the low word.
-    return m_findData.nFileSizeHigh * MAXDWORD + m_findData.nFileSizeLow;
-}
-
-// Never called. Return the current entry name, or null without a search.
-char* CFindFile::GetFilename()
-{
-    if (m_searchHandle == INVALID_HANDLE_VALUE)
-        return NULL;
-    return m_findData.cFileName;
-}
-
-bool CFindFile::IsReadOnly()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_READONLY)
-        return true;
-    return false;
-}
-
-bool CFindFile::IsSystem()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_SYSTEM)
-        return true;
-    return false;
-}
-
-bool CFindFile::IsNormal()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_NORMAL)
-        return true;
-    return false;
-}
-
-// Never called. Recognize the current and parent directory entries.
-bool CFindFile::IsDots()
-{
-    if (strcmp(m_findData.cFileName, ".") == 0
-        || strcmp(m_findData.cFileName, "..") == 0)
-        return true;
-    return false;
-}
-
-// Never called. Count both dot entries as directories.
-bool CFindFile::IsDirectory()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-        return true;
-    return IsDots();
-}
-
-bool CFindFile::IsHidden()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_HIDDEN)
-        return true;
-    return false;
-}
-
-bool CFindFile::IsArchived()
-{
-    if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE)
-        return true;
-    return false;
-}
-#endif

@@ -1,6 +1,6 @@
 // Temporary: the Microsoft C runtime names that shared sources use
 // without a header of their own (on Windows <string.h> and <stdlib.h>
-// declare them). The POSIX build includes this file ahead of every
+// declare them). The builds other than Windows include this file ahead of every
 // shared game source. Each name keeps the Microsoft behaviour in the C
 // locale, which is the only one the game runs in.
 #ifndef HOMM3_PLATFORM_WIN32SHIM_MSVCRT_H

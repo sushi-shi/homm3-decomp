@@ -1,4 +1,5 @@
-// The watch over see-through drawing; POSIX build only (drawprobe.h).
+// The watch over see-through drawing, in builds that set
+// HOMM3_REDRAW_CHECKS (drawprobe.h).
 #include "drawprobe.h"
 
 #include <algorithm>

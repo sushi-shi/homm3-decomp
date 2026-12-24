@@ -57,6 +57,7 @@ target_link_libraries(CampaignEditor PRIVATE
   nafxcw.lib
   version.lib
   Victor
-  zlib
-  ResourceManager)
+  ResourceManager
+  Platform
+  zlib)
 homm3_resources(CampaignEditor h3ccmped CampaignEditor.rc)

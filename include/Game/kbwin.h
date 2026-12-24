@@ -12,7 +12,8 @@ void AppExit();
 void Process1WindowsMessage();
 void KBChangeMenu(platform::Menu newMenu);
 void SetNoDialogMenus(i32 bEnabled);
-i32 AppCommand(platform::WindowHandle hwnd, u32 msg, u32 wParam, i32 lParam);
+i32 AppCommand(platform::WindowHandle hwnd, u32 msg, platform::MessageWord wParam,
+               platform::MessageLong lParam);
 
 // The menu and the F1 and F4 shortcuts use the same commands.
 enum KbWinMenuCommand {
@@ -53,10 +54,6 @@ extern bool bInShutDown;
 extern bool bWasInactive;
 extern bool g_musicWasPlaying;
 extern SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
-
-// The program after its entry: WinMain on Windows, main elsewhere
-// (src/Platform/Posix/Main.cpp). commandLine holds the arguments alone.
-i32 AppMain(platform::ProgramHandle program, const char* commandLine);
 
 // The Windows hook is empty. The hero window still calls it.
 void InitVideo();

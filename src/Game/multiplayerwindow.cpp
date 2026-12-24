@@ -1489,19 +1489,6 @@ bool TMultiPlayerWindow::OnDirect()
     return true;
 }
 
-#ifdef _WIN32
-// Never called. Checks for Windows NT.
-bool TMultiPlayerWindow::IsNT()
-{
-    OSVERSIONINFOA vInfo;
-    vInfo.dwOSVersionInfoSize = sizeof(vInfo);
-    BOOL gotVersion = GetVersionExA(&vInfo);
-    if (gotVersion && vInfo.dwPlatformId == VER_PLATFORM_WIN32_NT)
-        return true;
-    return false;
-}
-#endif
-
 template
 void CAutoArray<CDPlaySession>::Destroy(bool deleteData);
 

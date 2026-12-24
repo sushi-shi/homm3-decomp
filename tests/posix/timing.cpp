@@ -17,8 +17,8 @@
 #include "Platform/Clock.h"
 #include "Platform/Window.h"
 
-#include "../../src/Platform/Host.h"
-#include "../../src/Platform/Trace.h"
+#include "../../src/Platform/Hosted/Host.h"
+#include "../../src/Platform/Hosted/Trace.h"
 
 #include <SDL3/SDL.h>
 
@@ -78,7 +78,8 @@ std::vector<u8> wave()
 
 i32 g_moves = 0;
 
-i32 answer(platform::WindowHandle, u32 message, u32, i32)
+platform::MessageResult answer(platform::WindowHandle, u32 message, platform::MessageWord,
+                               platform::MessageLong)
 {
     if (message == platform::messagePointerMove)
         ++g_moves;
@@ -90,10 +91,13 @@ i32 answer(platform::WindowHandle, u32 message, u32, i32)
     if (g_then == Then::Sleep)
         platform::sleep(60);
     if (g_then == Then::Compute) {
-        // Computing that looks at the clock now and then.
-        for (const std::uint64_t end = SDL_GetTicksNS() + 60000000; SDL_GetTicksNS() < end;) {
+        // Computing that looks at the clock every millisecond. It does not
+        // sleep in between: a Mac makes such a sleep several times longer.
+        const std::uint64_t start = SDL_GetTicksNS();
+        for (std::uint64_t part = 1; part <= 60; ++part) {
+            while (SDL_GetTicksNS() < start + part * 1000000) {
+            }
             platform::milliseconds();
-            SDL_Delay(1);
         }
     }
     return 0;
@@ -207,20 +211,23 @@ i32 main(i32 argc, char** argv)
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     setenv("SDL_RENDER_DRIVER", "software", 1);
     setenv("SDL_AUDIODRIVER", "dummy", 1);
-    if (!platform::host::startup(argc, argv))
+    if (!platform::host::startup())
         return 1;
     if (platform::host::virtualClock() != (std::strcmp(argv[2], "record") == 0)) {
         std::fprintf(stderr, "FAIL: the recording is not as asked\n");
         return 1;
     }
-    if (!platform::openWindow(answer, "timing", false))
+    platform::WindowSetup setup = {};
+    setup.title = "timing";
+    setup.procedure = answer;
+    if (!platform::openWindow(setup))
         return 1;
     i32 windows = 0;
     SDL_Window** all = SDL_GetWindows(&windows);
     g_window = windows ? SDL_GetWindowID(all[0]) : 0;
     SDL_free(all);
     platform::ColorMasks masks;
-    g_screen = platform::openScreen(false, &masks);
+    g_screen = platform::openScreen({}, &masks);
     g_picture = platform::createSurface(64, 64);
     const std::vector<u8> sound = wave();
     platform::SoundDevice device = platform::openSoundDevice();

@@ -1,15 +1,15 @@
-# The POSIX build: zlib, the resource manager and the platform layer
-# with the host's GCC or Clang and its C++ standard library, and the
-# tests in tests/posix. docs/porting.md describes the layering. With
-# Emscripten's toolchain it is the browser build: the same sources for
-# wasm32, which is a 32-bit little-endian target too.
+# The builds other than Windows: zlib, the resource manager, the platform
+# layer and the game with the host's GCC or Clang and its C++ standard
+# library, and the tests in tests/posix. docs/porting.md describes the
+# layering. HOMM3_PLATFORM is Linux, Mac or Web; Web takes Emscripten's
+# toolchain, whose wasm32 is a 32-bit little-endian target too.
 include(CTest)
 
 if(HOMM3_CXX17)
   message(FATAL_ERROR "HOMM3_CXX17 selects the Win32 clang-cl build. Use a separate build directory.")
 endif()
 if(NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  message(FATAL_ERROR "The POSIX build needs GCC or Clang, not ${CMAKE_CXX_COMPILER_ID}.")
+  message(FATAL_ERROR "These builds need GCC or Clang, not ${CMAKE_CXX_COMPILER_ID}.")
 endif()
 
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
@@ -26,10 +26,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# The game's records, pointers and packed layouts are those of 32-bit
-# x86, so the build is 32-bit. On a 64-bit host that takes -m32 and a
-# multilib toolchain; say so here rather than at the first source file.
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+# The program has the pointer size of the compiler's target. The 32-bit
+# build is the reference: its records are those of the original. On a
+# 64-bit host HOMM3_32BIT=ON takes -m32 and a multilib toolchain; say so
+# here rather than at the first source file.
+option(HOMM3_32BIT "Build a 32-bit program with a 64-bit compiler" OFF)
+if(HOMM3_32BIT AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
   add_compile_options(-m32)
   add_link_options(-m32)
 
@@ -53,22 +55,22 @@ endif()
 
 # Shared headers and libraries use the same setting as the Win32 builds.
 add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
+# These builds always draw correctly, and can check their redraws.
+add_compile_definitions(HOMM3_FIX_DRAWING=1 HOMM3_REDRAW_CHECKS=1)
 
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
     "Installed Heroes III Complete, or its Data folder, for the resource tests; empty skips them")
 
-# The browser build catches C++ exceptions through JavaScript, the kind
-# of exception handling that Asyncify can unwind through (docs/porting.md).
-set(HOMM3_WEB_CXX "")
-if(EMSCRIPTEN)
-  set(HOMM3_WEB_CXX $<$<COMPILE_LANGUAGE:CXX>:-fexceptions>)
-endif()
+# zlib comes first: a platform may have something to add to it.
+add_subdirectory(vendor/zlib-1.1.3 zlib)
 
-# The game's floating point on x86 hosts; see homm3_posix_cpp.
-set(HOMM3_X86_FLOAT "")
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86_64|AMD64)$")
-  set(HOMM3_X86_FLOAT -msse2 -mfpmath=sse)
-endif()
+# What the build does differently on Linux, on the Mac and in a browser:
+# the libraries, the platform layer's own sources, and
+#   HOMM3_PLATFORM_CXX        options for all C++
+#   HOMM3_PLATFORM_GAME_CXX   options for the shared game sources
+#   HOMM3_PLATFORM_GAME_LINK  options for the programs made of them
+#   homm3_platform_program    makes the game a page or an application
+include("src/Platform/${HOMM3_PLATFORM}/Platform.cmake")
 
 # Shared game sources compiled for the host. The Win32 shim goes first
 # on the include path so that <dplay.h> finds it, and msvcrt.h stands
@@ -92,7 +94,7 @@ function(homm3_posix_cpp target)
     # does not fit in the rest of its declared type starts a new unit, even
     # in a packed record. The game's records are written to saved games and
     # read from maps with sizeof, so type_point must keep its four bytes.
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-mms-bitfields>
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-mms-bitfields>
     # The game was built without checks for buffer overflows. Distribution
     # compilers add them, and they would stop the program where the game
     # writes past a buffer into the next field, as its readers sometimes do.
@@ -101,33 +103,23 @@ function(homm3_posix_cpp target)
     # rounds each value to its declared type when it is stored. SSE2 gives
     # the same double arithmetic, and evaluating float expressions as
     # double rounds them where VC6 does (docs/porting.md).
-    ${HOMM3_X86_FLOAT}
-    $<$<CXX_COMPILER_ID:Clang>:-ffp-eval-method=double> -ffp-contract=off
+    ${HOMM3_PLATFORM_GAME_CXX}
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-ffp-eval-method=double> -ffp-contract=off
     # std::auto_ptr and <strstream>, which C++17 deprecates and the
     # libraries still offer, reads whose byte count the game does not
     # check, and int limits that the game divides by as float, rounding
     # as VC6 does. Microsoft's extensions give the i64 literal suffix.
     -Wno-deprecated -Wno-deprecated-declarations -Wno-unused-result
-    $<$<CXX_COMPILER_ID:Clang>:-fms-extensions -Wno-implicit-const-int-float-conversion>
-    ${HOMM3_WEB_CXX})
-  if(EMSCRIPTEN)
-    # libc++ removes std::auto_ptr, bind2nd and binary_function from C++17
-    # unless asked to keep them.
-    target_compile_definitions(${target} PRIVATE _LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR
-      _LIBCPP_ENABLE_CXX17_REMOVED_BINDERS _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION)
-  endif()
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-fms-extensions -Wno-implicit-const-int-float-conversion>
+    $<$<COMPILE_LANGUAGE:CXX>:${HOMM3_PLATFORM_CXX}>)
+  # libc++ removes std::auto_ptr, bind2nd and binary_function from C++17
+  # unless asked to keep them.
+  target_compile_definitions(${target} PRIVATE _LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR
+    _LIBCPP_ENABLE_CXX17_REMOVED_BINDERS _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION)
   if(NOT HOMM3_ASSERTIONS)
     target_compile_definitions(${target} PRIVATE NDEBUG)
   endif()
-  # The game's zlib 1.1.3 stays inside the
-  # program. Exported, its inflate and deflate would take the place of
-  # the system's zlib in the shared libraries that use it: FFmpeg, and the
-  # PNG reader of the GTK decorations SDL loads on some Wayland desktops,
-  # which then stopped the program.
-  # A page has no shared libraries.
-  if(NOT EMSCRIPTEN)
-    target_link_options(${target} PRIVATE "LINKER:--exclude-libs,zlib.a")
-  endif()
+  target_link_options(${target} PRIVATE ${HOMM3_PLATFORM_GAME_LINK})
   if(HOMM3_WARNINGS_AS_ERRORS)
     target_compile_options(${target} PRIVATE -Werror)
   endif()
@@ -136,14 +128,15 @@ endfunction()
 
 # Code written for the port: the platform layer and the tests.
 function(homm3_posix_port target)
-  target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wshadow ${HOMM3_WEB_CXX})
+  # char is signed as in the game's code; ARM hosts other than Apple's
+  # would make it unsigned.
+  target_compile_options(${target} PRIVATE -fsigned-char -Wall -Wextra -Wpedantic -Wshadow $<$<COMPILE_LANGUAGE:CXX>:${HOMM3_PLATFORM_CXX}>)
   if(HOMM3_WARNINGS_AS_ERRORS)
     target_compile_options(${target} PRIVATE -Werror)
   endif()
 endfunction()
 
-add_subdirectory(src/Platform Platform)
-add_subdirectory(vendor/zlib-1.1.3 zlib)
+add_subdirectory(src/Platform/Hosted Platform)
 add_subdirectory(src/ResourceManager ResourceManager)
 add_subdirectory(src/Game Game)
 add_subdirectory(tests/posix tests)

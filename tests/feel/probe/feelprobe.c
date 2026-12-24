@@ -4,7 +4,7 @@
 //
 // It writes what the game does, with the time of each event, to the file
 // FEEL_LOG names: messages read, copies to the screen, sounds and movies.
-// The port writes the same lines (src/Platform/Trace.h). Miles gets a
+// The port writes the same lines (src/Platform/Hosted/Trace.h). Miles gets a
 // sound device that plays nothing and notes when its first audible sample
 // would be heard, so no run of the probe can make a sound.
 //
@@ -498,7 +498,7 @@ static BOOL replayMessage(MSG* message)
     return TRUE;
 }
 
-// FEEL_STALLS, as the port's HOMM3_FEEL_STALLS (src/Platform/Trace.h).
+// FEEL_STALLS, as the port's HOMM3_FEEL_STALLS (src/Platform/Hosted/Trace.h).
 static char g_stallText[2048];
 static const char* g_stalls = g_stallText;
 
@@ -704,7 +704,7 @@ struct Sample {
     void* sample;
     unsigned size, sum;
     // Under a replay a sample's progress is reckoned as the port does
-    // (src/Platform/Sdl3/Audio.cpp), in frames of a 44100 Hz output.
+    // (src/Platform/Hosted/Sdl3/Audio.cpp), in frames of a 44100 Hz output.
     ULONGLONG rate, frames, begun, paused;
     int loops, playing, stopped;
 };

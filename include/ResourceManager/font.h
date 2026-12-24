@@ -42,7 +42,8 @@ public:
         char baseyoffset;
         char pad;
         u32 numpal;
-        u16* pal[MAXFONTPAL];
+        // Addresses in the program that wrote the file. Nothing reads them.
+        u32 pal[MAXFONTPAL];
         myABC abc[GLYPH_COUNT];
         u32 Offset[GLYPH_COUNT];
     };
