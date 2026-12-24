@@ -14,6 +14,12 @@
       }
     },
     {
+      "name": "linux64",
+      "displayName": "Linux x86_64",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/build/linux64"
+    },
+    {
       "name": "mac",
       "displayName": "Mac application, configured through tools/mac/build.sh",
       "generator": "Ninja",
@@ -56,12 +62,14 @@
   ],
   "buildPresets": [
     { "name": "linux", "configurePreset": "linux" },
+    { "name": "linux64", "configurePreset": "linux64" },
     { "name": "mac", "configurePreset": "mac" },
     { "name": "wasm", "configurePreset": "wasm" },
     { "name": "linux-asan", "configurePreset": "linux-asan" }
   ],
   "testPresets": [
     { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } },
+    { "name": "linux64", "configurePreset": "linux64", "output": { "outputOnFailure": true } },
     { "name": "mac", "configurePreset": "mac", "output": { "outputOnFailure": true } },
     { "name": "wasm", "configurePreset": "wasm", "output": { "outputOnFailure": true, "verbosity": "verbose" } },
     {

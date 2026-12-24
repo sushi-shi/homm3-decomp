@@ -1,13 +1,14 @@
 # Porting
 
-New World is moving the game from Win32 to other hosts: first 32-bit
-Linux, then the browser (wasm32), maybe Android later. Each port must
+New World is moving the game from Win32 to other hosts: Linux, the
+browser (wasm32) and the Mac, maybe Android later. Each port must
 play the same game as Complete. That means the same random sequence,
 file formats, saved games and network messages. The Win32 builds (VC6
 and clang-cl) stay as they are.
 
-The whole game builds and runs on i686 Linux and in the browser
-(wasm32, [The browser](#the-browser)). It reaches the main menu, plays a
+The whole game builds and runs on Linux, in 32 and 64 bits, and in the
+browser (wasm32, [The browser](#the-browser)). [The Mac](#the-mac) gets
+the 64-bit program. It reaches the main menu, plays a
 scenario, saves and loads games, and plays its sound, music and Smacker
 and Bink movies, through SDL3 and FFmpeg. It switches between English and
 the [languages](localization.md) of the player's localized releases from
@@ -22,11 +23,13 @@ src/Platform/                the host services (C++17): Host, Window, Audio, Fil
 src/Platform/Sdl3/           the window, screen, input and sound output through SDL3
 src/Platform/Ffmpeg/         Smacker, Bink and MP3 through FFmpeg
 src/Platform/Posix/          files and the program's entry
+src/Platform/Mac/            what the Mac application says about itself
 src/Platform/Web/            the browser's side: reads of the installed game, the end of the program
 src/Platform/Win32Shim/      the answers of the two network libraries, and the runtime's functions
 web/                         the browser build's page, its JavaScript library, a server and the test
 tests/posix/                 tests of the POSIX build, and the gameplay replays
-cmake/posix.cmake            the POSIX build (HOMM3_PLATFORM=POSIX), Linux or Emscripten
+tools/mac/build.sh           the Mac application with its libraries
+cmake/posix.cmake            the POSIX build (HOMM3_PLATFORM=POSIX): Linux, the Mac or Emscripten
 ```
 
 Shared game code is still built by VC6 and stays VC6-era C++. On
@@ -305,8 +308,25 @@ HOMM3_DATA=/path/to/Heroes3 build/linux/Game/heroes3
 game starts. `nix build .#checks.x86_64-linux.linux` builds in the
 sandbox and runs the tests that need no data.
 
-The build is 32-bit: CMake adds `-m32` on a 64-bit compiler and stops if
-that cannot link. The game sources are compiled with `-fsigned-char
+Without `HOMM3_DATA` the program looks for the installed game itself
+([InstalledGame.cpp](../src/Platform/InstalledGame.cpp)): the folder
+chosen before, the folder of the program, Steam's folder. Then it asks
+the player, and keeps the answer in `~/.config/homm3/installed-game`,
+where `nix run .#play` keeps it too. It checks that the archives of
+Complete are there and names the missing ones. A replay never asks.
+
+The `linux` preset is the 32-bit build. Its records and pointers have the
+sizes of the original, so it is the reference for the others. `linux64`
+is the same for x86_64, in `build/linux64`:
+
+```sh
+HOMM3_DATA=/path/to/Heroes3 nix run .#linux64 -- -j4
+```
+
+CMake builds for the compiler's own pointer size. `-DHOMM3_32BIT=ON` adds
+`-m32` on a 64-bit compiler and stops if that cannot link.
+
+The game sources are compiled with `-fsigned-char
 -fwrapv -fno-strict-aliasing`, Microsoft's extensions (for the `i64`
 literal suffix), and without the overflow checks distribution compilers
 add (`_FORTIFY_SOURCE`, the stack protector): the game was built without
@@ -351,6 +371,47 @@ float expressions as double too; its C library is musl, not glibc.
 | `languages` | the [language switch](localization.md#tests) with the packs of `HOMM3_LANGUAGES`; skipped without them |
 | `language_maps` | the [texts of maps](map-texts.md) with the same packs: in the map, beside it and in the pack, after a switch and a load, and in each code page; skipped without packs |
 | `homm3_engine_types` | compiles [engine_types.cpp](../tests/engine_types.cpp): record sizes and offsets as Visual C++ lays them out |
+
+## The Mac
+
+```sh
+tools/mac/build.sh                  # on the Mac; needs CMake, Ninja and
+                                    # Apple's command line tools
+open "build/mac/Game/Heroes III.app"
+```
+
+A Mac runs only 64-bit programs, on an Apple or an Intel processor.
+`--universal` builds one application for both. The script builds SDL3 3.4
+and the same minimal FFmpeg 8.1 as the browser's from pinned sources into
+`build/mac-libraries` and links them into the program, so the application
+needs macOS 11 or newer and nothing else. The first start asks for the
+folder of the installed game (the one with `Data`, `Maps` and `MP3`,
+copied from a Windows computer, for example) and remembers it. When the
+application lies in that folder, it does not ask.
+
+What differs from Linux:
+
+- The player's folder is `~/Library/Application Support/homm3`: settings,
+  saved games, `languages`, `sessions` and the remembered `installed-game`.
+- The window uses all pixels of a Retina screen
+  (`SDL_WINDOW_HIGH_PIXEL_DENSITY`). Otherwise the system would enlarge
+  and blur the picture.
+- A second thread gets 512 KB of stack there. The game's threads ask for
+  8 MB on every host, as glibc gives them.
+- `crash.txt` has the line for Apple's `atos` instead of the mappings that
+  `addr2line` needs.
+- The application is signed without a developer's name (`codesign --sign -`).
+  That is enough on the Mac that built it. A Mac that downloads such an
+  application refuses it until its owner allows it in the system settings.
+- C and C++ libraries are Apple's. The sine or the logarithm of a number may
+  differ from glibc's in the last place (Floating point, above).
+
+GitHub builds the application for both processors and runs the tests that
+need no game data, on an Apple processor and under Rosetta as an Intel one
+([mac.yml](../.github/workflows/mac.yml)). It keeps logs and
+pictures of the window drawn by [homm3_window](../tests/posix/window.cpp),
+not the program. The game's files cannot go there, so the gameplay tests
+run on Linux, in 64 bits.
 
 ## The browser
 
@@ -1271,7 +1332,7 @@ Windows path needs it; each keeps the Windows behaviour.
 | Flags of the first hero in the briefing of a campaign that starts with a choice of heroes | reads the entry before the list, whatever is in memory there | takes the first choice | a read outside the list; it crashed the port |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
 
-## 32-bit assumptions met so far
+## Assumptions about the processor
 
 - Bit-fields are laid out as Visual C++ lays them out (`-mms-bitfields`).
   `type_point` packs `short` fields of 10, 10 and 4 bits under
@@ -1285,8 +1346,8 @@ Windows path needs it; each keeps the Windows behaviour.
   [engine_types.cpp](../tests/engine_types.cpp) and
   [record_layouts.cpp](../tests/record_layouts.cpp), which check it.
 - The sources name integers by size, so a 64-bit `long` changes nothing.
-  [Integer types](integer-types.md#what-a-64-bit-build-still-needs) lists
-  what a 64-bit build still needs.
+  Records with pointers have another size in a 64-bit program
+  ([Integer types](integer-types.md#64-bit-programs)).
 - `byteorder.h` assumes little-endian data.
 - File sizes come from `ftell` into `i32`.
 - The random map generator keeps its `time` seed in an `i32`.
