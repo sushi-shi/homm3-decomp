@@ -20,7 +20,7 @@ The hall window searches the town's objects before calling `BuyBuild`. The purch
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`recruitUnit::Open`](../../src/Game/recruit.cpp#L393) | Never read | Complete | Clears errorExit on entry. No failure path tests it. |
+| [`recruitUnit::Open`](../../src/Game/recruit.cpp#L389) | Never read | Complete | Clears errorExit on entry. No failure path tests it. |
 
 ## [src/Game/sacrifice_window.cpp](../../src/Game/sacrifice_window.cpp)
 
@@ -32,25 +32,25 @@ The hall window searches the town's objects before calling `BuyBuild`. The purch
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DrawSelector`](../../src/Game/swapmgr.cpp#L1011) | Never read | SoD 3.1 | Stores slot coordinates and width. The drawing code uses their numeric values directly. |
-| [`GetOurHero`](../../src/Game/swapmgr.cpp#L2293) | Never called | SoD 3.1 | Returns our side of the swap. The trade messages need the other hero's owner. |
+| [`DrawSelector`](../../src/Game/swapmgr.cpp#L1012) | Never read | SoD 3.1 | Stores slot coordinates and width. The drawing code uses their numeric values directly. |
+| [`GetOurHero`](../../src/Game/swapmgr.cpp#L2294) | Never called | SoD 3.1 | Returns our side of the swap. The trade messages need the other hero's owner. |
 
 ## [src/Game/town.cpp](../../src/Game/town.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1062) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
-| [`town::is_disabled`](../../src/Game/town.cpp#L1687) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
+| [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1071) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
+| [`town::is_disabled`](../../src/Game/town.cpp#L1696) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
 
 ## [src/Game/townmgr.cpp](../../src/Game/townmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`multiWin`](../../src/Game/townmgr.cpp#L785) | Unused | Complete | Reserves a global window pointer. The manager uses its own member with the same name. |
-| [`DoCommand`](../../src/Game/townmgr.cpp#L4669) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
+| [`multiWin`](../../src/Game/townmgr.cpp#L796) | Unused | Complete | Reserves a global window pointer. The manager uses its own member with the same name. |
+| [`DoCommand`](../../src/Game/townmgr.cpp#L4680) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
 
 ## [src/Game/university_window.cpp](../../src/Game/university_window.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`skill_click`](../../src/Game/university_window.cpp#L303) | Never read | Complete | Constructs an empty help string. The purchase button takes its text from new_text. |
+| [`skill_click`](../../src/Game/university_window.cpp#L304) | Never read | Complete | Constructs an empty help string. The purchase button takes its text from new_text. |

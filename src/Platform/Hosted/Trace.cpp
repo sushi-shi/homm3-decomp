@@ -5,6 +5,7 @@
 #include "Writer.h"
 
 #include <chrono>
+#include <cinttypes>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -74,7 +75,7 @@ void event(const char* format, ...)
     if (!g_log)
         return;
     char line[512];
-    i32 length = std::snprintf(line, sizeof(line), "%lld %u ", static_cast<long long>(time),
+    i32 length = std::snprintf(line, sizeof(line), "%" PRId64 " %u ", time,
                                host::clockUnread());
     std::va_list arguments;
     va_start(arguments, format);

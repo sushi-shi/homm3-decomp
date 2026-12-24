@@ -21,31 +21,31 @@
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L53) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
+| [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L54) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
 
 ## [src/ResourceManager/font.cpp](../../src/ResourceManager/font.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`font::font`](../../src/ResourceManager/font.cpp#L8) | Never called | SoD 3.1 | Creates a font with no glyph data. The loaded fonts use another constructor. |
+| [`font::font`](../../src/ResourceManager/font.cpp#L12) | Never called | SoD 3.1 | Creates a font with no glyph data. The loaded fonts use another constructor. |
 
 ## [src/ResourceManager/lodfile.cpp](../../src/ResourceManager/lodfile.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L218) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
-| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L314) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
+| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L225) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
+| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L321) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
 
 ## [src/ResourceManager/resourcemanager.cpp](../../src/ResourceManager/resourcemanager.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L686) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1606) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
-| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1666) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
-| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1686) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1703) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
-| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1715) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
+| [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L702) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1660) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1727) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
+| [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1747) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1766) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
+| [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1778) | Debug only | SoD 3.1 | Reports an attempt to dispose of a resource the manager does not own. |
 
 ## [src/ResourceManager/textresource.cpp](../../src/ResourceManager/textresource.cpp)
 

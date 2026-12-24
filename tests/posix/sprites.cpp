@@ -26,6 +26,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <cinttypes>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -368,8 +369,8 @@ const Pixel kColour = 0xffe0;
 
 #define HOMM3_PART part.sx, part.sy, part.sw, part.sh, canvas, part.dx, part.dy, \
                    part.canvasWidth, part.canvasHeight, pitch
-#define HOMM3_CALL [](const CSprite& sprite, int group, int frame, const Call& call, \
-                      const Part& part, Pixel* canvas, int pitch)
+#define HOMM3_CALL [](const CSprite& sprite, i32 group, i32 frame, const Call& call, \
+                      const Part& part, Pixel* canvas, i32 pitch)
 #define HOMM3_UNUSED (void)group, (void)frame, (void)call
 
 // What the game may draw a frame of a method with, and what must come
@@ -672,13 +673,13 @@ i32 main(i32 argc, char** argv)
         }
     }
     for (const auto& call : g_drawsOf)
-        printf("%-28s %10lld draws, %d wrong\n", call.first.c_str(), static_cast<long long>(call.second),
+        printf("%-28s %10" PRId64 " draws, %d wrong\n", call.first.c_str(), call.second,
                g_failuresOf[call.first]);
     printf("%d pairs of files share the names of different pictures\n",
            static_cast<i32>(sharing.size()));
-    printf("%d files, %d frames (method 0: %d, 1: %d, 2: %d, 3: %d), %lld draws, %d wrong; "
-           "%d frame names with several pictures\n",
-           files, frames, methods[0], methods[1], methods[2], methods[3], static_cast<long long>(g_draws), g_failed,
+    printf("%d files, %d frames (method 0: %d, 1: %d, 2: %d, 3: %d), %" PRId64 " draws, "
+           "%d wrong; %d frame names with several pictures\n",
+           files, frames, methods[0], methods[1], methods[2], methods[3], g_draws, g_failed,
            collisions);
     if (!frames) {
         printf("no frame was compared\n");

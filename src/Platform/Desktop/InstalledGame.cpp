@@ -32,7 +32,7 @@ std::optional<fs::path> entryNamed(const fs::path& folder, const char* name)
 using Choice = std::optional<fs::path>;
 
 // SDL may call this from a thread of the system's dialog.
-void SDLCALL onChoice(void* data, const char* const* folders, int)
+void SDLCALL onChoice(void* data, const char* const* folders, i32)
 {
     Choice choice;
     if (!folders)
@@ -69,7 +69,7 @@ bool wantsToChoose(const InstalledGame::Problem& problem)
     box.message = text.c_str();
     box.numbuttons = SDL_arraysize(buttons);
     box.buttons = buttons;
-    int pressed = quit;
+    i32 pressed = quit;
     if (!SDL_ShowMessageBox(&box, &pressed))
         host::log("cannot ask for the installed game: %s", SDL_GetError());
     return pressed == choose;

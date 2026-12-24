@@ -63,9 +63,10 @@ file name is spelled, the kind of window, and what a crash leaves behind.
 Each folder defines all of it, and its `Platform.cmake` holds what the
 build does differently: libraries, compiler options, and how the program
 is packed. A new platform is a new folder. A `#if` for a system belongs
-in none of the other files. Three have one: `msvcrt.h`, which stands in
-for the Microsoft runtime where there is none, and the resource scripts of
-the two editors, where Microsoft's compiler wrote it.
+in none of the other files. Four have one: `msvcrt.h`, which stands in
+for the Microsoft runtime where there is none, the resource scripts of the
+two editors, where Microsoft's compiler wrote it, and the `pcx.h` of the
+Victor library, whose records hold Windows handles.
 
 Shared game code is still built by VC6 and stays VC6-era C++, and so does
 `src/Platform/Windows`. The types the interface takes from the system,
