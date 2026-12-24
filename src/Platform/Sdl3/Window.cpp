@@ -549,8 +549,11 @@ void hostEvents()
             closing = false;
             break;
         // The screen keeps its pixels, so an exposed window is presented
-        // again instead of being repainted by the game.
+        // again instead of being repainted by the game. So is one of another
+        // size: a Mac's window grows to the full screen in steps, and would
+        // stretch what it last showed on the way.
         case SDL_EVENT_WINDOW_EXPOSED:
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
             g_dirty = true;
             break;
         case SDL_EVENT_WINDOW_MINIMIZED:
