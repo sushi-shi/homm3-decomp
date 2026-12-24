@@ -68,36 +68,6 @@ void Bitmap8Bit::clear()
     }
 }
 
-#ifdef _WIN32
-// Never called.
-// Retail bug: Export swaps green and blue relative to import.
-i32 Bitmap8Bit::exportPCXFile(const char* filename)
-{
-    imgdes pcxfile;
-    i32 i;
-
-    if (!map)
-        return 2;
-
-    allocimage(&pcxfile, Width, Height, 8);
-    for (i = 0; i < Height; ++i) {
-        u8* src;
-        u8* dst;
-        dst = pcxfile.ibuff + i * pcxfile.buffwidth;
-        src = map + i * Width;
-        memcpy(dst, src, Width);
-    }
-    for (i = 0; i < PALETTE_COLOR_COUNT; ++i) {
-        pcxfile.palette[i].rgbRed = palette.Palette[i * 3];
-        pcxfile.palette[i].rgbBlue = palette.Palette[i * 3 + 1];
-        pcxfile.palette[i].rgbGreen = palette.Palette[i * 3 + 2];
-    }
-    savepcx(filename, &pcxfile);
-    freeimage(&pcxfile);
-    return 0;
-}
-#endif
-
 i32 Bitmap8Bit::importPCXFile(const char* filename)
 {
     imgdes pcxfile;
