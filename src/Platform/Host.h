@@ -6,6 +6,7 @@
 #define HOMM3_PLATFORM_HOST_H
 
 #include <cstdint>
+#include <cstdio>
 #include <functional>
 #include <string>
 
@@ -31,6 +32,9 @@ void log(const char* format, ...);
 void report(const char* kind, const char* format, ...);
 bool reported();
 const i32 kReportedStatus = 70;
+
+// The calls that led here, as text.
+void writeBacktrace(std::FILE* file);
 
 // --- The clock --------------------------------------------------------
 //

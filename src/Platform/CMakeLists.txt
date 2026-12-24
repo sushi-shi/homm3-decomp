@@ -46,6 +46,7 @@ endif()
 add_library(Platform STATIC
   Random.cpp
   Host.cpp
+  Hosted/Hosted.cpp
   Notice.cpp
   Pcx.cpp
   InputReplay.cpp
@@ -72,7 +73,7 @@ if(EMSCRIPTEN)
 else()
   target_sources(Platform PRIVATE InstalledGame.cpp)
 endif()
-target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include"
+target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include" Hosted/include
   PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3" "${PROJECT_SOURCE_DIR}/vendor/victor-4.11")
 target_link_libraries(Platform PUBLIC SDL3::SDL3 ${HOMM3_FFMPEG} ${HOMM3_THREADS} zlib)
 homm3_posix_port(Platform)

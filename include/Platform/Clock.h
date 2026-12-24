@@ -2,58 +2,20 @@
 #define HOMM3_PLATFORM_CLOCK_H
 
 #include "fixed_ints.h"
+#include "PlatformTypes.h"
 
-// The game's clock and its waits. milliseconds counts as timeGetTime does
-// and wraps after 49 days; sleep waits at least that many milliseconds, a
-// sleep of 0 only lets the game's other threads run. The game asks for the
-// clock's finest resolution at start and gives it back at the end. On
-// Windows these are the original winmm and kernel32 calls, inline here.
-// Elsewhere the host's clock answers (docs/porting.md): under an input
-// replay it is virtual and moves only when the game waits.
-#ifdef _WIN32
-#include <windows.h>
-#include <mmsystem.h>
-#endif
-
+// The game's clock and its waits. milliseconds counts as Windows'
+// timeGetTime does and wraps after 49 days; sleep waits at least that many
+// milliseconds, a sleep of 0 only lets the game's other threads run. The
+// game asks for the clock's finest resolution at start and gives it back
+// at the end. On Linux, a Mac and the web the clock is virtual under an
+// input replay and moves only when the game waits (docs/porting.md).
 namespace platform {
 
-#ifdef _WIN32
-
-inline u32 milliseconds()
-{
-    return timeGetTime();
-}
-
-inline void sleep(u32 milliseconds)
-{
-    Sleep(milliseconds);
-}
-
-inline void beginFineClock()
-{
-    timeBeginPeriod(1);
-}
-
-inline void endFineClock()
-{
-    timeEndPeriod(1);
-}
-
-#else
-
-u32 milliseconds();
-void sleep(u32 milliseconds);
-
-// The host's clock is always as fine as the game needs.
-inline void beginFineClock()
-{
-}
-
-inline void endFineClock()
-{
-}
-
-#endif
+u32 PLATFORM_CALL milliseconds();
+void PLATFORM_CALL sleep(u32 milliseconds);
+void PLATFORM_CALL beginFineClock();
+void PLATFORM_CALL endFineClock();
 
 }
 

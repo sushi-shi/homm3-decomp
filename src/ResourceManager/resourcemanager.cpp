@@ -1436,22 +1436,18 @@ CSprite* ResourceManager::GetSprite(const char* name)
     LODFile* lodFile = lookup_sprite_resource(name);
 
     if (!lodFile) {
-#ifdef _WIN32
         report_missing_sprite_resource(
             "GetSprite",
             RType_sprite, name);
-#endif
 
         // Retail bug: The second lookup repeats the original name
         // instead of trying the fallback sprite default.def.
         lodFile = lookup_sprite_resource(name);
 
         if (!lodFile) {
-#ifdef _WIN32
             report_missing_sprite_resource(
                 "GetSprite",
                 RType_sprite, name);
-#endif
             return NULL;
         }
     }
