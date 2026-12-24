@@ -49,7 +49,6 @@ use the same setting because fixes can change game state and AI decisions.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Creature names | Pass the table count to [GetArmyName](../include/Game/creaturetype.h) in a release build. | Treats the one-past-end ID as a creature. | Returns an empty string. Applies to the game and both editors. |
-| Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
 | Glyph widths | Wrap text containing byte `0xee` from MEDFONT.FNT with [DrawBoundedString](../src/ResourceManager/font.cpp). | For a negative bearing the adjustment can use a negative glyph index. | Looks up the same unsigned byte for the check and the adjustment. |
 | Measuring lines | Pass text with a newline to [LineWidth](../src/ResourceManager/font.cpp). | Never returns. | Skips the newline and returns the width of the other characters. |
 | Team lists | [Show a team](../src/Game/kb.cpp) of three surviving players. | Lists `A, & B, & C`. | Lists `A, B, & C`. One- and two-person teams keep their wording. |
@@ -126,6 +125,16 @@ the same paths.
 | Campaign filenames | Open a [campaign briefing](../src/Game/campaignbrief.cpp) or [restart a campaign map](../src/Game/kb.cpp). | Takes the filename from a temporary string that expires before the header read. | Keeps the string alive through the read. |
 | LOD arrays | Call the unused [LODFile::pack](../src/ResourceManager/lodfile.cpp) on an open archive in a scratch directory. | Frees two arrays with scalar delete. | Frees both arrays with `delete[]`. The shipped programs never call the packer. |
 | TGA palettes | Read a TGA without a color map using [Victor's palette reader](../vendor/victor-4.11/savetga.c). | Attempts to close a handle even when no palette file was opened. | Closes the handle only on the palette path. |
+
+## Always fixed here
+
+The compilers of the other platforms give the original code of these two
+another result, so every build of this branch has the fix.
+
+| Fix | Trigger | Original | Here |
+| --- | --- | --- | --- |
+| Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
+| Briefing without a choice | Open the [briefing](../src/Game/customcampaign.cpp) of a custom campaign scenario that starts with a choice of heroes. | Reads the player in front of the list for the flags, whatever is there. | Shows the flags of the first choice's player. |
 
 For invalid reads, inspect the index in a debugger or use a bounds
 checker. An out-of-range access can appear to work. A crash is unnecessary

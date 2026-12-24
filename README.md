@@ -100,7 +100,7 @@ follow the
 | Folder | Contents |
 | --- | --- |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
-| [src/Platform](src/Platform) | Window, sound, movies and files on Linux, the Mac and in the browser |
+| [src/Platform](src/Platform) | Window, sound, movies and files on each platform: [Windows](src/Platform/Windows), Linux, the Mac and the browser |
 | [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
 | [src/CampaignEditor](src/CampaignEditor) | The campaign editor |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |

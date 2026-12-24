@@ -39,13 +39,12 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`WinMain`](../../src/Game/kbwin.cpp#L33) | Debug only | SoD 3.1 | Enables the runtime's memory leak report at program exit. |
-| [`AppInit`](../../src/Game/kbwin.cpp#L80) | Debug only | SoD 3.1 | Adds the version and build time to the window title. |
-| [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L298) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
-| [`insideProcessMessage`](../../src/Game/kbwin.cpp#L399) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
-| [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L421) | Unused | Complete | Leaves a color cycling timestamp at zero. |
-| [`iTempX`](../../src/Game/kbwin.cpp#L431) | Unused | Complete | Reserves temporary x and y coordinates without using either one. |
-| [`g_musicWasPlaying`](../../src/Game/kbwin.cpp#L437) | Never read | Complete | Saves the music state when the game loses focus. Reactivation resumes the stream without testing the flag. |
+| [`AppInit`](../../src/Game/kbwin.cpp#L57) | Debug only | SoD 3.1 | Adds the version and build time to the window title. |
+| [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L240) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
+| [`insideProcessMessage`](../../src/Game/kbwin.cpp#L197) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
+| [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L363) | Unused | Complete | Leaves a color cycling timestamp at zero. |
+| [`iTempX`](../../src/Game/kbwin.cpp#L369) | Unused | Complete | Reserves temporary x and y coordinates without using either one. |
+| [`g_musicWasPlaying`](../../src/Game/kbwin.cpp#L142) | Never read | Complete | Saves the music state when the game loses focus. Reactivation resumes the stream without testing the flag. |
 
 ## [src/Game/profile.cpp](../../src/Game/profile.cpp)
 
@@ -81,22 +80,24 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | --- | --- | --- | --- |
 | [`heroWindow::MoveWindow`](../../src/Game/window.cpp#L320) | Never called | SoD 3.1 | Applies a relative offset and keeps the window on screen. |
 
-## [src/Game/winfile.cpp](../../src/Game/winfile.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`File::Rename`](../../src/Game/winfile.cpp#L60) | Never called | Complete | Renames a file without overwriting an existing destination and reports errors. |
-| [`File::SetAttribute`](../../src/Game/winfile.cpp#L81) | Never called | Complete | Applies file attributes to a named file. |
-| [`CFindFile::GetFilename`](../../src/Game/winfile.cpp#L329) | Never called | SoD 3.1 | Returns the current search result's name or null when no search is active. |
-| [`CFindFile::IsDots`](../../src/Game/winfile.cpp#L358) | Never called | SoD 3.1 | Recognizes the current and parent directory entries. |
-| [`CFindFile::IsDirectory`](../../src/Game/winfile.cpp#L367) | Never called | SoD 3.1 | Tests for a directory, including both dot entries. |
-
 ## [src/Game/winmgr.cpp](../../src/Game/winmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`heroWindowManager::Flash`](../../src/Game/winmgr.cpp#L622) | Never called | SoD 3.1 | Alternates two images three times, finishing on the saved source. The default interval is 100 milliseconds. |
 | [`heroWindowManager::FadeBlit`](../../src/Game/winmgr.cpp#L665) | Never called | SoD 3.1 | Blends an indexed bitmap into a saved destination, skipping transparent pixels when requested. |
+
+## [src/Platform/Windows/WinMain.cpp](../../src/Platform/Windows/WinMain.cpp)
+
+| Site | State | Evidence | What it does |
+| --- | --- | --- | --- |
+| [`WinMain`](../../src/Platform/Windows/WinMain.cpp#L7) | Debug only | SoD 3.1 | Enables the runtime's memory leak report at program exit. |
+
+## [src/Platform/Windows/Window.cpp](../../src/Platform/Windows/Window.cpp)
+
+| Site | State | Evidence | What it does |
+| --- | --- | --- | --- |
+| [`repaint`](../../src/Platform/Windows/Window.cpp#L44) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
 
 ## [include/Game/button.h](../../include/Game/button.h)
 

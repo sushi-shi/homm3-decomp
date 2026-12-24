@@ -21,7 +21,6 @@ The DirectPlay wrappers include two different send paths and a matching receiver
 | [`AddHelp`](../../src/Game/multiplayerwindow.cpp#L31) | Never called | SoD 3.1 | Builds a pair of help strings, reusing the rollover text when the second string is absent. |
 | [`OnDirectHost`](../../src/Game/multiplayerwindow.cpp#L1091) | Never read | SoD 3.1 | Sets four serial port fields but passes a null settings pointer to InitRemote. |
 | [`OnDirectJoin`](../../src/Game/multiplayerwindow.cpp#L1200) | Never read | SoD 3.1 | Prepares a 57600-baud serial connection and passes null too. Session enumeration replaces the initial failure flag. |
-| [`TMultiPlayerWindow::IsNT`](../../src/Game/multiplayerwindow.cpp#L1492) | Never called | SoD 3.1 | Tests whether Windows belongs to the NT family. |
 
 ## [src/Game/remote.cpp](../../src/Game/remote.cpp)
 
