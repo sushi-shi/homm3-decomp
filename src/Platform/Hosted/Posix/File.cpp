@@ -277,6 +277,16 @@ bool wildcard(const char* pattern, const char* name)
     return wildcard(pattern + 1, name + 1);
 }
 
+bool writes(const char* mode)
+{
+    return strpbrk(mode, "wa") != nullptr;
+}
+
+void reportUnwritten(const std::string& file)
+{
+    platform::host::report("file", "write %s: %s", file.c_str(), strerror(errno));
+}
+
 }
 
 const char platform::files::kGameFolder[] = "C:\\HEROES3";
@@ -408,11 +418,11 @@ FILE* platform::openFile(const char* path, const char* mode)
 {
     std::string text(mode);
     Parsed parsed = parse(path);
-    if (text.find('w') != std::string::npos || text.find('a') != std::string::npos) {
+    if (writes(mode)) {
         std::string written = spellForWriting(parsed, true);
         FILE* file = fopen(written.c_str(), mode);
         if (!file)
-            host::report("file", "write %s: %s", written.c_str(), strerror(errno));
+            reportUnwritten(written);
         return file;
     }
     std::string found = spellForReading(parsed);
@@ -430,19 +440,19 @@ void platform::beforeLoading()
     window::presentStanding();
 }
 
+// zlib opens the file itself: its mode is not one of fopen's. A saved
+// game's "wb6+" has the compression level in it, and a Mac's fopen
+// ignores the level and all that follows.
 gzFile platform::openGzFile(const char* path, const char* mode)
 {
-    FILE* file = openFile(path, mode);
+    const Parsed parsed = parse(path);
+    if (!writes(mode))
+        return gzopen(spellForReading(parsed).c_str(), mode);
+    const std::string written = spellForWriting(parsed, true);
+    gzFile file = gzopen(written.c_str(), mode);
     if (!file)
-        return nullptr;
-    i32 descriptor = dup(fileno(file));
-    fclose(file);
-    if (descriptor < 0)
-        return nullptr;
-    gzFile result = gzdopen(descriptor, mode);
-    if (!result)
-        close(descriptor);
-    return result;
+        reportUnwritten(written);
+    return file;
 }
 
 // Under a replay every file is as old as the replay's day, so that the

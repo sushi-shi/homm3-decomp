@@ -18,6 +18,7 @@
 #include "../../src/Platform/Hosted/Host.h"
 #include "../../src/Platform/Hosted/InputReplay.h"
 #include "Platform/File.h"
+#include "Platform/GzFile.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
 #include "Platform/Win32Shim/msvcrt.h"
@@ -146,6 +147,21 @@ void checkPaths()
         fclose(file);
     struct stat status;
     check(stat((root + "/Data/Saved.gm1").c_str(), &status) == 0, "the new file is in Data");
+
+    // The modes of game::SaveGame, with a compression level in the middle.
+    for (const char* mode : { "wb6+", "wb0+" }) {
+        const std::string saved = root + "\\DATA\\Saved.gm1";
+        char game[] = "a saved game", loaded[sizeof(game)] = { 0 };
+        gzFile written = platform::openGzFile(saved.c_str(), mode);
+        check(written && gzwrite(written, game, sizeof(game)) == sizeof(game)
+                  && gzclose(written) == Z_OK,
+              "a saved game is written");
+        gzFile read = platform::openGzFile(saved.c_str(), "rb");
+        check(read && gzread(read, loaded, sizeof(loaded)) == sizeof(loaded)
+                  && gzclose(read) == Z_OK && strcmp(loaded, game) == 0,
+              "a saved game is read back");
+    }
+    check(!platform::openGzFile((root + "\\DATA\\none.gm1").c_str(), "rb"), "no such saved game");
 
     std::filesystem::remove_all(root);
 }
