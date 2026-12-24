@@ -1230,8 +1230,11 @@ and the release build, except for a random map: from the same seed the
 two make different ones. Valgrind names the two reads of the generator's
 unset memory: the first keymaster's tent colour
 (`type_random_map_generator`'s `m_nextKeyTentColor`) and the town flags
-of the zones that `create_zones` adds. Both are the original's; there too
-a seed did not fix the map. Each build repeats its own maps. Valgrind
+of the zones that `create_zones` adds, both of the one it tries on the
+stack and of the one it keeps. Both are the original's; there too
+a seed did not fix the map. Each build repeats its own maps. The 32-bit
+and the 64-bit build make different ones for this reason alone: with the
+three values set, both made the same file. Valgrind
 also sees the bottom view's end time, the view world window's level and a
 text field read before they are set, as the original did.
 
