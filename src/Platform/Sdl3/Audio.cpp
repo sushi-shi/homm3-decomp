@@ -221,10 +221,6 @@ bool open()
             host::log("no sound: %s", SDL_GetError());
             return false;
         }
-#ifndef __EMSCRIPTEN__
-        // About 12 ms a block: a sound starts with what is seen.
-        SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "512");
-#endif
         SDL_AudioSpec spec = { SDL_AUDIO_S16, kChannels, kRate };
         g_device = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec,
                                              mixForDevice, nullptr);

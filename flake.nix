@@ -261,7 +261,7 @@
         '';
       };
 
-      # The sources of the POSIX build.
+      # The sources of the Linux build.
       linuxSource = builtins.path {
         path = ./.;
         name = "homm3-linux-source";
@@ -279,7 +279,7 @@
         nativeBuildInputs = linuxTools;
         buildInputs = linuxLibraries;
         hardeningDisable = [ "fortify" "stackprotector" ];
-        cmakeFlags = [ "-DHOMM3_PLATFORM=POSIX" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
+        cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         doCheck = true;
         installPhase = ''
           install -Dm755 tests/homm3_platform_tests "$out/bin/homm3_platform_tests"
@@ -297,7 +297,7 @@
         buildInputs = linuxLibraries;
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
-        cmakeFlags = [ "-DHOMM3_PLATFORM=POSIX" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
+        cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
         ninjaFlags = [ "Heroes3" ];
         dontStrip = true;
         installPhase = ''

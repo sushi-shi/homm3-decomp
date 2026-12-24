@@ -486,8 +486,8 @@
       print: (text) => { console.log(text); output(text); },
       printErr: (text) => { console.error(text); output(text); },
       preRun: [(module) => {
-        module.ENV.HOMM3_DATA = '/game';
-        module.ENV.HOMM3_USER_DATA = '/user';
+        // A page has no folder to hand over, and runs on the host's clock.
+        module.ENV.HOMM3_INPUT_RECORD = 'off';
         // The player's folder, read back from IndexedDB before the game
         // starts and written to it whenever the game closes a file there.
         module.FS.mkdirTree('/user');

@@ -34,7 +34,7 @@ void enterCriticalSection(CriticalSection* section)
 {
     host::TaskId self = host::currentTask();
     if (section->owner != 0 && section->owner != self)
-        host::waitUntil([section] { return section->owner == 0; }, ~0u);
+        host::waitUntil([section] { return section->owner == 0; });
     section->owner = self;
     ++section->depth;
 }
@@ -70,7 +70,7 @@ void endWaitedThread(u32)
 void waitForThread(Thread thread)
 {
     host::TaskId task = thread->task;
-    host::waitUntil([task] { return host::taskFinished(task); }, ~0u);
+    host::waitUntil([task] { return host::taskFinished(task); });
 }
 
 void closeThread(Thread thread)
@@ -93,8 +93,7 @@ void setEvent(Event event)
 
 bool waitForEvent(Event event, u32 milliseconds)
 {
-    if (!host::waitUntil([event] { return event->signaled; },
-                         static_cast<std::uint32_t>(milliseconds)))
+    if (!host::waitUntil([event] { return event->signaled; }, milliseconds))
         return false;
     if (!event->manualReset)
         event->signaled = false;

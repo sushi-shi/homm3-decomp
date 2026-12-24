@@ -6,6 +6,7 @@
 #include "../Host.h"
 #include "../InputReplay.h"
 #include "../Session.h"
+#include "../System.h"
 #include "../Trace.h"
 #include "../Writer.h"
 
@@ -682,12 +683,7 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
         if (!g_replaying)
             g_replayStart = host::ticks();
     }
-#ifdef __EMSCRIPTEN__
-    // SDL would give the browser a turn at every presented frame and every
-    // delay, each a timer of at least a millisecond; the host gives it its
-    // turns (Host.cpp).
-    SDL_SetHint(SDL_HINT_EMSCRIPTEN_ASYNCIFY, "0");
-#endif
+    system::setSdlHints();
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
         host::log("SDL_Init: %s", SDL_GetError());
         return false;
@@ -698,7 +694,6 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
 
 void shutdown()
 {
-    session::setRecordingFlush(nullptr);
     g_recorder.reset();
     if (g_recordGz)
         gzclose(g_recordGz);
@@ -734,60 +729,39 @@ bool open(const char* title, bool fullscreen)
 {
     if (g_window)
         return true;
-    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
-#ifdef __EMSCRIPTEN__
-    // In the browser the page sizes the canvas (web/shell.html); SDL makes
-    // it that many device pixels, and only the player can make it full
-    // screen.
-    flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
-    fullscreen = false;
-#elif defined(__APPLE__)
-    // Draw with the screen's own pixels. Without this a Retina screen
-    // shows a picture of half the size, enlarged and blurred.
-    flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
-#endif
-    if (fullscreen && !g_replaying)
-        flags |= SDL_WINDOW_FULLSCREEN;
+    const bool fills = fullscreen && !g_replaying
+        && system::kWindow.fullScreen == system::FullScreen::ByGame;
+    const SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | system::kWindow.flags
+        | (fills ? SDL_WINDOW_FULLSCREEN : 0);
     if (!SDL_CreateWindowAndRenderer(title, kWidth, kHeight, flags, &g_window, &g_renderer)) {
         host::report("window", "SDL_CreateWindowAndRenderer: %s", SDL_GetError());
         return false;
     }
     SDL_SetRenderLogicalPresentation(g_renderer, kWidth, kHeight,
                                      SDL_LOGICAL_PRESENTATION_LETTERBOX);
-    host::log("window %s, renderer %s", fullscreen && !g_replaying ? "full screen" : "800x600",
+    host::log("window %s, renderer %s", fills ? "full screen" : "800x600",
               SDL_GetRendererName(g_renderer));
     // A full-screen game keeps the pointer on its screen, as DirectDraw's
     // exclusive mode did; SDL lets it go while the window has no focus.
-    SDL_SetWindowMouseGrab(g_window, fullscreen && !g_replaying);
+    SDL_SetWindowMouseGrab(g_window, fills);
     g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
                                   SDL_TEXTUREACCESS_STREAMING, kWidth, kHeight);
     if (!g_texture) {
         host::report("window", "SDL_CreateTexture: %s", SDL_GetError());
         return false;
     }
-#ifdef __EMSCRIPTEN__
-    // A page scales the screen by any factor; this keeps the pixels sharp
-    // and of equal size, blending only the edges between them.
-    SDL_SetTextureScaleMode(g_texture, SDL_SCALEMODE_PIXELART);
-#else
-    SDL_SetTextureScaleMode(g_texture, SDL_SCALEMODE_NEAREST);
-#endif
+    SDL_SetTextureScaleMode(g_texture, system::kWindow.scaling);
     g_dirty = true;
     return true;
 }
 
 void setFullscreen(bool fullscreen)
 {
-#ifdef __EMSCRIPTEN__
-    // A page may go full screen only in answer to the player's gesture.
-    (void)fullscreen;
-#else
-    if (g_window && !g_replaying) {
-        if (!SDL_SetWindowFullscreen(g_window, fullscreen))
-            host::report("full screen", "%s: %s", fullscreen ? "on" : "off", SDL_GetError());
-        SDL_SetWindowMouseGrab(g_window, fullscreen);
-    }
-#endif
+    if (!g_window || g_replaying || system::kWindow.fullScreen != system::FullScreen::ByGame)
+        return;
+    if (!SDL_SetWindowFullscreen(g_window, fullscreen))
+        host::report("full screen", "%s: %s", fullscreen ? "on" : "off", SDL_GetError());
+    SDL_SetWindowMouseGrab(g_window, fullscreen);
 }
 
 bool minimized()

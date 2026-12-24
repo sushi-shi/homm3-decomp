@@ -10,7 +10,7 @@ i32 AppMain(void* program, const char* commandLine);
 
 i32 main(i32 argc, char** argv)
 {
-    if (!platform::host::startup(argc, argv))
+    if (!platform::host::startup())
         return 1;
     std::atexit(platform::host::shutdown);
     // The game reads its command line as Windows passes it: the arguments

@@ -71,7 +71,7 @@ i32 main(i32 argc, char** argv)
     setenv("HOMM3_USER_DATA", (folder + "/homm3-window").c_str(), 1);
     setenv("HOMM3_INPUT_RECORD", "off", 1);
     unsetenv("HOMM3_INPUT_REPLAY");
-    if (!platform::host::startup(argc, argv))
+    if (!platform::host::startup())
         return 1;
     const bool full = argc > 2 && std::strcmp(argv[2], "full") == 0;
     if (!platform::window::open("homm3_window", full))

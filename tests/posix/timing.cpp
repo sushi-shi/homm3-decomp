@@ -90,10 +90,13 @@ i32 answer(platform::WindowHandle, u32 message, u32, i32)
     if (g_then == Then::Sleep)
         platform::sleep(60);
     if (g_then == Then::Compute) {
-        // Computing that looks at the clock now and then.
-        for (const std::uint64_t end = SDL_GetTicksNS() + 60000000; SDL_GetTicksNS() < end;) {
+        // Computing that looks at the clock every millisecond. It does not
+        // sleep in between: a Mac makes such a sleep several times longer.
+        const std::uint64_t start = SDL_GetTicksNS();
+        for (std::uint64_t part = 1; part <= 60; ++part) {
+            while (SDL_GetTicksNS() < start + part * 1000000) {
+            }
             platform::milliseconds();
-            SDL_Delay(1);
         }
     }
     return 0;
@@ -207,7 +210,7 @@ i32 main(i32 argc, char** argv)
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     setenv("SDL_RENDER_DRIVER", "software", 1);
     setenv("SDL_AUDIODRIVER", "dummy", 1);
-    if (!platform::host::startup(argc, argv))
+    if (!platform::host::startup())
         return 1;
     if (platform::host::virtualClock() != (std::strcmp(argv[2], "record") == 0)) {
         std::fprintf(stderr, "FAIL: the recording is not as asked\n");

@@ -23,14 +23,43 @@ src/Platform/                the host services (C++17): Host, Window, Audio, Fil
 src/Platform/Sdl3/           the window, screen, input and sound output through SDL3
 src/Platform/Ffmpeg/         Smacker, Bink and MP3 through FFmpeg
 src/Platform/Posix/          files and the program's entry
-src/Platform/Mac/            what the Mac application says about itself
-src/Platform/Web/            the browser's side: reads of the installed game, the end of the program
+src/Platform/System.h        what Linux, the Mac and the browser each do in a way of their own
+src/Platform/Linux/          that for Linux
+src/Platform/Mac/            that for the Mac, and what the application says about itself
+src/Platform/Web/            that for the browser: its turns, fibers, reads of the installed game
+src/Platform/Desktop/        what Linux and the Mac have in common
 src/Platform/Win32Shim/      the answers of the two network libraries, and the runtime's functions
 web/                         the browser build's page, its JavaScript library, a server and the test
 tests/posix/                 tests of the POSIX build, and the gameplay replays
 tools/mac/build.sh           the Mac application with its libraries
-cmake/posix.cmake            the POSIX build (HOMM3_PLATFORM=POSIX): Linux, the Mac or Emscripten
+cmake/posix.cmake            the builds other than Windows (HOMM3_PLATFORM=Linux, Mac or Web)
 ```
+
+### One library for each platform
+
+The build names its platform, and that selects one folder of
+`src/Platform`. Everything else is built on the same interface and does
+not ask where it runs:
+
+```text
+              game and resource manager
+                 include/Platform
+      +------------------+------------------+
+      |                src/Platform (host services, SDL3, FFmpeg, POSIX files)
+      |                  System.h
+      |         +--------+--------+
+   Windows    Linux     Mac      Web
+                +-Desktop-+
+```
+
+[System.h](../src/Platform/System.h) lists the differences between Linux,
+the Mac and the browser: how the program waits, how the game's threads
+take turns, where the player's files and the installed game are, how a
+file name is spelled, the kind of window, and what a crash leaves behind.
+Each folder defines all of it, and its `Platform.cmake` holds what the
+build does differently: libraries, compiler options, and how the program
+is packed. A new platform is a new folder. A `#if` for a system belongs
+in none of the other files.
 
 Shared game code is still built by VC6 and stays VC6-era C++. On
 Windows each interface of `include/Platform` is the original call,
@@ -152,8 +181,8 @@ the browser can run them as fibers, and the game's unguarded shared
 state stays as consistent as it was on one Windows processor. A critical
 section only has to remember its owner. Events, waits, `Sleep` and
 `_beginthreadex` are built on this; `rand` keeps one state per thread.
-On Linux each task is a thread that waits for the baton; in the browser
-it is a fiber ([The browser](#how-the-program-runs-in-a-page)).
+On Linux and the Mac each task is a thread that waits for its turn
+([Flow.cpp](../src/Platform/Desktop/Flow.cpp)); in the browser it is a fiber ([The browser](#how-the-program-runs-in-a-page)).
 
 ### Idle
 
@@ -309,7 +338,7 @@ game starts. `nix build .#checks.x86_64-linux.linux` builds in the
 sandbox and runs the tests that need no data.
 
 Without `HOMM3_DATA` the program looks for the installed game itself
-([InstalledGame.cpp](../src/Platform/InstalledGame.cpp)): the folder
+([InstalledGame.cpp](../src/Platform/Desktop/InstalledGame.cpp)): the folder
 chosen before, the folder of the program, Steam's folder. Then it asks
 the player, and keeps the answer in `~/.config/homm3/installed-game`,
 where `nix run .#play` keeps it too. It checks that the archives of
@@ -393,6 +422,11 @@ What differs from Linux:
 
 - The player's folder is `~/Library/Application Support/homm3`: settings,
   saved games, `languages`, `sessions` and the remembered `installed-game`.
+- A Mac's volumes take only UTF-8 for a file's name. The game names files
+  in its language's code page, so each byte above 0x7f stands for the
+  character of that number, as in the browser
+  ([FileName.h](../src/Platform/FileName.h)). Between a Mac and Linux a
+  saved game with such a name has to be renamed.
 - The window uses all pixels of a Retina screen
   (`SDL_WINDOW_HIGH_PIXEL_DENSITY`). Otherwise the system would enlarge
   and blur the picture.
@@ -485,7 +519,7 @@ nested in its dialogs, and threads that wait for each other.
 
 - **Asyncify.** The program is linked with `-sASYNCIFY`, which lets a
   call set the whole call stack aside, return to the browser, and take
-  the stack up again later. [Host.cpp](../src/Platform/Host.cpp) gives
+  the stack up again later. [Time.cpp](../src/Platform/Web/Time.cpp) gives
   the browser a turn whenever 10 ms of the host's time have passed since
   the last, at the moments the game waits, pumps an empty queue or reads
   the clock; a turn is a message to the page's own `MessageChannel`, which
@@ -497,7 +531,7 @@ nested in its dialogs, and threads that wait for each other.
 - **Fibers for the game's threads.** The tasks of
   [The game's threads](#the-games-threads) are Emscripten fibers in the
   browser: a hand-over is `emscripten_fiber_swap`, the same points and the
-  same order as the Linux build's threads passing their baton. Each task
+  same order as the Linux build's threads taking turns. Each task
   has a 512 KB C stack, freed when it ends. No pthreads, so the page
   needs no cross-origin isolation headers and runs from any static server.
 - **Exceptions through JavaScript.** The game catches C++ exceptions.
@@ -560,7 +594,7 @@ well ahead of its clock.
 
 ### The player's folder
 
-`HOMM3_USER_DATA` is `/user`, Emscripten's IndexedDB file system. It is
+It is `/user`, Emscripten's IndexedDB file system. It is
 read back from IndexedDB before the program starts, and written to it
 whenever the game closes a file it changed there (`autoPersist`), when
 the game ends and when the page is hidden or closed. Saved games and
@@ -829,7 +863,7 @@ Copies of the screen that are put back later:
 
 The browser build has no sessions: a page has no folder to hand over and
 no signals, so there is no recording, `session.log`, `crash.txt` or last
-screen. The log goes to the browser's console, a crash is the page's own
+screen; the page sets `HOMM3_INPUT_RECORD` to `off`. The log goes to the browser's console, a crash is the page's own
 error with its call stack, and settings and saves are kept in IndexedDB.
 Replays work there (`HOMM3_INPUT_REPLAY`), as the browser test uses them,
 recordings from Linux among them.

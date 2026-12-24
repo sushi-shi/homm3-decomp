@@ -1,15 +1,14 @@
-// A file written by a thread of its own, since a busy disk can hold up a
-// write for tenths of a second and the game must not stand still for it.
-// C++17, platform only. In the browser, whose files are in memory, the text
-// is written at once.
+// A file written beside the game, since a busy disk can hold up a write for
+// tenths of a second and the game must not stand still for it. C++17,
+// platform only. On Linux and the Mac a thread of its own writes
+// (Desktop/Writer.cpp); a page's files are in memory, and the text is
+// written at once (Web/Writer.cpp).
 #ifndef HOMM3_PLATFORM_WRITER_H
 #define HOMM3_PLATFORM_WRITER_H
 
-#include <condition_variable>
 #include <functional>
-#include <mutex>
+#include <memory>
 #include <string>
-#include <thread>
 
 namespace platform {
 
@@ -31,16 +30,8 @@ public:
     void finish();
 
 private:
-    void run();
-
-    std::function<void(const std::string&)> m_sink;
-    std::mutex m_mutex;
-    std::condition_variable m_wake;
-    std::string m_text;
-    bool m_asked = false;
-    bool m_writing = false;
-    bool m_closing = false;
-    std::thread m_thread;
+    struct State;
+    std::unique_ptr<State> m_state;
 };
 
 }

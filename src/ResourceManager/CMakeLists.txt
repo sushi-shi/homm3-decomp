@@ -1,6 +1,6 @@
 add_library(ResourceManager STATIC)
 set_target_properties(ResourceManager PROPERTIES OUTPUT_NAME "Libraries" PREFIX "")
-if(HOMM3_PLATFORM STREQUAL "POSIX")
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
   homm3_posix_cpp(ResourceManager)
 else()
   homm3_cpp(ResourceManager)
@@ -30,7 +30,7 @@ target_sources(ResourceManager PRIVATE
   sample.cpp
   textresource.cpp)
 
-if(HOMM3_PLATFORM STREQUAL "POSIX")
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
   target_sources(ResourceManager PRIVATE drawprobe.cpp)
 endif()
 

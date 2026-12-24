@@ -1,4 +1,4 @@
-if(HOMM3_PLATFORM STREQUAL "POSIX")
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
   # The game for the host (docs/porting.md): the same units as the Win32
   # program, the platform layer instead of the Windows libraries.
   add_executable(Heroes3)
@@ -165,25 +165,11 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
-if(HOMM3_PLATFORM STREQUAL "POSIX")
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
   target_sources(Heroes3 PRIVATE redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
   target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
   target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
-  if(EMSCRIPTEN)
-    # heroes3.html, .js and .wasm: the page of web/shell.html.
-    target_link_libraries(Heroes3 PRIVATE WebLink)
-    set_target_properties(Heroes3 PROPERTIES SUFFIX ".html")
-    target_link_options(Heroes3 PRIVATE "SHELL:--shell-file ${PROJECT_SOURCE_DIR}/web/shell.html")
-    set_property(TARGET Heroes3 APPEND PROPERTY LINK_DEPENDS "${PROJECT_SOURCE_DIR}/web/shell.html")
-  elseif(APPLE)
-    # "Heroes III.app". A Mac runs only signed programs; "-" signs without
-    # a developer's name, which is enough where the program was built.
-    set_target_properties(Heroes3 PROPERTIES
-      MACOSX_BUNDLE TRUE OUTPUT_NAME "Heroes III"
-      MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/src/Platform/Mac/Info.plist.in")
-    add_custom_command(TARGET Heroes3 POST_BUILD
-      COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:Heroes3>" VERBATIM)
-  endif()
+  homm3_platform_program(Heroes3)
   return()
 endif()
 

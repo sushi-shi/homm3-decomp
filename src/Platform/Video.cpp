@@ -8,6 +8,7 @@
 #include "Files.h"
 #include "Host.h"
 #include "Movie.h"
+#include "System.h"
 #include "Trace.h"
 
 #include <cstdint>
@@ -59,21 +60,9 @@ struct Clip {
     void openSound()
     {
         std::int64_t before = trace::now();
-#ifdef __EMSCRIPTEN__
-        // The page's sound cannot wait for a piece of a file.
-        const movie::Audio& decoded = movie->audio();
-        if (!decoded.samples.empty()) {
-            auto whole = std::make_shared<audio::Sound>();
-            whole->rate = decoded.rate;
-            whole->channels = decoded.channels;
-            whole->samples = decoded.samples;
-            sound = whole;
-        }
+        sound = system::movieSound(*movie);
         // The pictures start with the sound, not with its decoding.
         opened = nowMicroseconds();
-#else
-        sound = movie->sound();
-#endif
         trace::event("movie-sound %d", static_cast<i32>(trace::now() - before));
         if (sound)
             startSound();

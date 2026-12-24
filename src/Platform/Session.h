@@ -19,6 +19,7 @@
 #ifndef HOMM3_PLATFORM_SESSION_H
 #define HOMM3_PLATFORM_SESSION_H
 
+#include <optional>
 #include <string>
 
 #include "fixed_ints.h"
@@ -30,8 +31,8 @@ const i32 kKeptSessions = 5;
 
 // Opens a new session folder in the player's folder, removes the oldest
 // beyond kKeptSessions and installs the crash handler. Gives the path of
-// the recording to write.
-bool startup(const std::string& userRoot, std::string& recordPath);
+// the recording to write, or nothing if there can be no folder.
+std::optional<std::string> startup(const std::string& userRoot);
 bool active();
 const std::string& folder();
 
@@ -47,8 +48,9 @@ void log(const char* line);
 void noteRead(const std::string& hostPath);
 void noteWritten(const std::string& hostPath);
 
-// The recording's file, which the crash handler flushes; null for none.
+// What writes the rest of the recording, for the crash handler.
 void setRecordingFlush(void (*flush)());
+void flushRecording();
 
 // The end of a normal run.
 void finish();

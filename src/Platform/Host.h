@@ -6,7 +6,9 @@
 #define HOMM3_PLATFORM_HOST_H
 
 #include <cstdint>
+#include <filesystem>
 #include <functional>
+#include <optional>
 #include <string>
 
 #include "fixed_ints.h"
@@ -17,8 +19,11 @@ namespace platform::host {
 // HOMM3_USER_DATA, HOMM3_INPUT_REPLAY, HOMM3_INPUT_RECORD,
 // HOMM3_REPLAY_PACE and HOMM3_SCREENSHOT; Session.h describes what a
 // session keeps.
-bool startup(i32 argc, char** argv);
+bool startup();
 void shutdown();
+
+// The value of an environment variable, "" when it is not set.
+std::string environment(const char* name);
 
 // Writes a line to the standard error stream, prefixed with [homm3].
 void log(const char* format, ...);
@@ -88,10 +93,11 @@ bool taskFinished(TaskId task);
 TaskId currentTask();
 const TaskId kMainTask = 1;
 
-// Waits until ready() is true or, when timeoutMs is not ~0u, until that
-// many milliseconds have passed. Returns false on the timeout. ready is
-// evaluated only while no other task runs.
-bool waitUntil(const std::function<bool()>& ready, std::uint32_t timeoutMs);
+// Waits until ready() is true or, with a timeout, until that many
+// milliseconds have passed. Returns false on the timeout. ready is evaluated
+// only while no other task runs.
+bool waitUntil(const std::function<bool()>& ready,
+               std::optional<std::uint32_t> timeoutMs = std::nullopt);
 void sleep(std::uint32_t milliseconds);
 
 // Ends the calling task (not the main thread) at once, as _endthread does.
@@ -103,11 +109,14 @@ void yieldToTasks();
 // --- Files --------------------------------------------------------------
 //
 // The game's file system has two roots: the installed game (HOMM3_DATA,
-// read only) and the player's folder (HOMM3_USER_DATA, by default
-// $XDG_DATA_HOME/homm3, on a Mac Library/Application Support/homm3), where everything the game writes goes. A game
-// path is looked up in the player's folder first.
+// read only) and the player's folder (HOMM3_USER_DATA), where everything the
+// game writes goes. System.h gives both when they are not named. A game path
+// is looked up in the player's folder first.
 const std::string& dataRoot();
 const std::string& userRoot();
+
+// The folder of the game that a person named, who may mean its Data folder.
+std::filesystem::path gameFolder(const std::filesystem::path& named);
 
 }
 

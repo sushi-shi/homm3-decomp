@@ -2,7 +2,7 @@
 set(HOMM3_LANGUAGES "$ENV{HOMM3_LANGUAGES}" CACHE PATH
     "Folder of language packs for the language tests; empty skips them")
 
-if(EMSCRIPTEN)
+if(HOMM3_PLATFORM STREQUAL "Web")
   # The browser build: the page in a headless Chromium, driven by the same
   # replays as the gameplay test below, with the installed game served
   # from HOMM3_DATA and the player's folder in IndexedDB. HOMM3_CHROMIUM

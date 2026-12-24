@@ -1,6 +1,7 @@
 #include "Trace.h"
 
 #include "Host.h"
+#include "System.h"
 #include "Writer.h"
 
 #include <chrono>
@@ -11,10 +12,6 @@
 #include <mutex>
 #include <string>
 #include <thread>
-
-#ifdef __GLIBC__
-#include <execinfo.h>
-#endif
 
 namespace platform::trace {
 namespace {
@@ -107,11 +104,9 @@ void random(const char* what, std::uint32_t state)
 {
     if (!g_random)
         return;
-    void* callers[8] = {};
-#ifdef __GLIBC__
-    backtrace(callers, 8);
-#endif
-    event("%s %08x %p %p %p %p", what, state, callers[2], callers[3], callers[4], callers[5]);
+    void* callers[5] = {};
+    system::callers(callers, 5);
+    event("%s %08x %p %p %p %p", what, state, callers[1], callers[2], callers[3], callers[4]);
 }
 
 }

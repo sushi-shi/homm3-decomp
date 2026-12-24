@@ -42,7 +42,7 @@ bool allBytes(const std::u32string& characters)
 
 }
 
-std::string platform::files::pageName(const std::string& gameName)
+std::string platform::files::utf8Name(const std::string& gameName)
 {
     const std::optional<std::u32string> characters = charactersOf(gameName);
     if (characters && !allBytes(*characters))
@@ -60,11 +60,11 @@ std::string platform::files::pageName(const std::string& gameName)
     return name;
 }
 
-std::string platform::files::nameFromPage(const std::string& pageName)
+std::string platform::files::nameFromUtf8(const std::string& hostName)
 {
-    const std::optional<std::u32string> characters = charactersOf(pageName);
+    const std::optional<std::u32string> characters = charactersOf(hostName);
     if (!characters || !allBytes(*characters))
-        return pageName;
+        return hostName;
     std::string name;
     for (char32_t character : *characters)
         name += static_cast<char>(character);
