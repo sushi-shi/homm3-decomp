@@ -514,11 +514,10 @@ public:
     Bitmap816* GoldBox;
     Bitmap816* Flags[kNumPlayers];  // adopflg%c.pcx
     Bitmap816* Panels[kNumPlayers];  // adop_cpnl.pcx
-    // Retail bug: the constructor writes the random portrait one past
-    // HeroPix, into randomTownQuestion. The destructor releases that
-    // same extra entry through HeroPix.
-    Bitmap816* HeroPix[kNumHeroPortraits];
-    Bitmap816* randomTownQuestion;
+    // The last entry is the random portrait. The original array ended
+    // before it and kept it in the next member, randomTownQuestion, which
+    // had no other use.
+    Bitmap816* HeroPix[kNumHeroPortraits + 1];
     Bitmap816* randomHeroQuestion;
     Bitmap816* randomTown;
     Bitmap816* randomHero;

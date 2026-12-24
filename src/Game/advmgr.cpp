@@ -3395,6 +3395,13 @@ i32 advManager::ProcessSearch(i32 x, i32 y, i32 z)
 // constructed at startup.
 message USMsg;
 
+// The bit of a looping sound in touchedSounds. Its number wraps at 32, as
+// the x86 shift does that the original relied on.
+static i32 soundBit(i32 soundId)
+{
+    return static_cast<i32>(1u << (soundId & 31));
+}
+
 void advManager::UpdateScreen(i32 bAllowIntermediateMouse, i32 bForceDraw)
 {
     gpWindowManager->UpdateScreen(ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
@@ -6927,7 +6934,7 @@ void advManager::SetEnvironmentOrigin(type_point point, i32 reset)
                 soundArray[i].soundId = invalid_sound;
             }
             if (soundArray[i].soundId != invalid_sound
-                && (touchedSounds & (1 << soundArray[i].soundId))) {
+                && (touchedSounds & soundBit(soundArray[i].soundId))) {
                 gpSoundManager->ModifySample(
                     loopedSample[soundArray[i].soundId]->memSample.memHSample,
                     SAMPLE_MODIFY_RESTORE_VOLUME,
@@ -7178,7 +7185,7 @@ void advManager::InsertSound(i32 x, i32 y, i32 z, i32 soundPriority,
         if (soundArray[i].soundId == soundId) {
             if (soundArray[i].priority > soundPriority) {
                 soundArray[i].priority = soundPriority;
-                touchedSounds |= 1 << soundArray[i].soundId;
+                touchedSounds |= soundBit(soundArray[i].soundId);
             }
             return;
         }
@@ -7210,7 +7217,7 @@ void advManager::InsertSound(i32 x, i32 y, i32 z, i32 soundPriority,
         loopedSample[soundId]->memSample.memLooping = MILES_LOOP_FOREVER;
         loopedSample[soundId]->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
         gpSoundManager->MemorySample(loopedSample[soundId]);
-        touchedSounds ^= 1 << soundArray[iWorstPriorityPos].soundId;
+        touchedSounds ^= soundBit(soundArray[iWorstPriorityPos].soundId);
     }
 }
 

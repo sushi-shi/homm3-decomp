@@ -242,7 +242,8 @@ void type_AI_player::calculate_demand()
         for (building = 0; building < MAX_BUILDING_TYPE; building++) {
             if (build_mask & bitNumber[building]) {
                 // Retail bug: The Grail can be in this mask. Its price
-                // index is one past the faction's nine special buildings.
+                // index is one past the faction's nine special buildings;
+                // get_build_cost_array says what it reads.
                 build_cost = currentTown->get_build_cost_array(
                     type_building_id(building));
                 for (i = 0; i < NUM_RESOURCES; i++)
@@ -3693,7 +3694,7 @@ bool type_AI_player::hire_heroes()
         secondValue = total_artifact_value(second, team);
     }
 
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
     if (!first || (second && secondValue > firstValue)) {
 #else
     // Retail bug: An empty second recruit slot leaves secondValue

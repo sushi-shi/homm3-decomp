@@ -437,8 +437,15 @@ FILE* platform::openFile(const char* path, const char* mode)
         errno = ENOENT;
         return nullptr;
     }
-    const bool kept = access == Access::Update && files::inInstalledGame(*found);
-    return fopen(found->c_str(), kept ? "rb" : mode);
+    const bool update = access == Access::Update;
+    if (update && files::inInstalledGame(*found))
+        return fopen(found->c_str(), "rb");
+    FILE* file = fopen(found->c_str(), mode);
+    // A program without a session, as a test is, may read a write-protected
+    // installation. Nothing writes to a file that it opens with "r+".
+    if (!file && update && (errno == EROFS || errno == EACCES))
+        file = fopen(found->c_str(), "rb");
+    return file;
 }
 
 void platform::beforeLoading()

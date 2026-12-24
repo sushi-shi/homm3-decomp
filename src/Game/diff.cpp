@@ -80,7 +80,7 @@ CDiffMaker::CDiffMaker(u8* oldData, i32 oldSize,
 i32 CDiffMaker::CountSameBytes(i32 oldOffset, i32 newOffset)
 {
     i32 count = 0;
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
     while (oldOffset + count < m_oldSize && newOffset + count < m_newSize
            && m_oldData[oldOffset + count] == m_newData[newOffset + count])
         ++count;

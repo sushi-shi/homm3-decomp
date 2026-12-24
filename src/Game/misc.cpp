@@ -356,7 +356,7 @@ static void ReadPrefsFromRegistry()
         // even though player names have room for only 20 characters.
         cbData = kNetworkNameReadBytes;
         platform::readSetting(key, g_prefNetworkDefaultName, gConfig.cNetName, &cbData);
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
         gConfig.cNetName[kMaxPlayerNameLength] = '\0';
 #else
         gConfig.cNetName[kNetworkNameReadBytes] = '\0';

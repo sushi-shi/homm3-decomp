@@ -4,6 +4,7 @@ option(HOMM3_CXX17 "Build Win32 with clang-cl in C++17 mode and the VC6 SDK" OFF
 option(HOMM3_WARNINGS_AS_ERRORS "Fail the build on compiler warnings" OFF)
 option(HOMM3_ASSERTIONS "Check engine assertions with the release runtime" OFF)
 option(HOMM3_FIX_BUGS "Apply the optional game and editor bug fixes" OFF)
+option(HOMM3_FIX_MEMORY "POSIX: fix the original's memory errors, without the other bug fixes" OFF)
 option(HOMM3_CHECK_GAME_DISC "Enable the physical CD checks and optional CD archives" OFF)
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
 option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" ON)

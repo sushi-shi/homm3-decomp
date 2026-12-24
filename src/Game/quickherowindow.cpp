@@ -94,7 +94,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 thisHero->disguiseLevel <= eMasteryAdvanced) {
                 for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
                     TCreatureType creature = thisHero->heroArmy.armies[slot];
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
                     if (creature != eCreatureNone &&
 #else
                     // Retail bug: Testing the slot instead of the creature lets

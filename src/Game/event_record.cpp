@@ -280,11 +280,11 @@ type_record_hide_boat::type_record_hide_boat(boat* _current_boat,
                                              bool occupied,
                                              THeroID occupyingHero)
 {
-    m_currentBoat = _current_boat;
+    m_boatId = _current_boat - gpGame->GetBoat(0);
     m_occupied = occupied;
-    m_previousOccupied = m_currentBoat->occupied;
+    m_previousOccupied = _current_boat->occupied;
     m_occupyingHero = occupyingHero;
-    m_previousOccupyingHero = m_currentBoat->occupying_hero;
+    m_previousOccupyingHero = _current_boat->occupying_hero;
 }
 
 type_event_record* type_record_hide_boat::create()
@@ -320,14 +320,15 @@ bool type_record_hide_boat::load(TAbstractFile* infile, i32 version)
         m_previousOccupyingHero = static_cast<THeroID>(read_short(infile));
         m_occupyingHero = static_cast<THeroID>(read_short(infile));
     }
-    m_currentBoat = gpGame->GetBoat(id);
+    m_boatId = static_cast<u8>(id);
     return true;
 }
 
 bool type_record_hide_boat::save(TAbstractFile* outfile)
 {
     outfile->write(&m_playerId, 1);
-    if (outfile->write(&m_currentBoat->id, 1) != 1)
+    const u8 id = static_cast<u8>(m_boatId);
+    if (outfile->write(&id, 1) != 1)
         return false;
     write_char(outfile, m_previousOccupied);
     write_char(outfile, m_occupied);
@@ -336,11 +337,16 @@ bool type_record_hide_boat::save(TAbstractFile* outfile)
     return true;
 }
 
+boat* type_record_hide_boat::currentBoat() const
+{
+    return gpGame->GetBoat(m_boatId);
+}
+
 void type_record_hide_boat::replay(bool draw)
 {
-    m_currentBoat->occupied = m_occupied;
-    m_currentBoat->occupying_hero = m_occupyingHero;
-    m_currentBoat->restore_cell();
+    currentBoat()->occupied = m_occupied;
+    currentBoat()->occupying_hero = m_occupyingHero;
+    currentBoat()->restore_cell();
     if (draw) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen();
@@ -350,9 +356,9 @@ void type_record_hide_boat::replay(bool draw)
 // The boat wrapper widens its unsigned byte ID for obscure_cell.
 void type_record_hide_boat::undo()
 {
-    m_currentBoat->occupied = m_previousOccupied;
-    m_currentBoat->occupying_hero = m_previousOccupyingHero;
-    m_currentBoat->obscure_cell();
+    currentBoat()->occupied = m_previousOccupied;
+    currentBoat()->occupying_hero = m_previousOccupyingHero;
+    currentBoat()->obscure_cell();
 }
 
 type_record_show_boat::type_record_show_boat(boat* _current_boat,
@@ -398,11 +404,11 @@ bool type_record_show_boat::save(TAbstractFile* outfile)
 
 void type_record_show_boat::replay(bool draw)
 {
-    m_currentBoat->occupied = m_occupied;
-    m_currentBoat->mapX = m_location.x;
-    m_currentBoat->mapY = m_location.y;
-    m_currentBoat->mapZ = m_location.z;
-    m_currentBoat->obscure_cell();
+    currentBoat()->occupied = m_occupied;
+    currentBoat()->mapX = m_location.x;
+    currentBoat()->mapY = m_location.y;
+    currentBoat()->mapZ = m_location.z;
+    currentBoat()->obscure_cell();
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
@@ -412,11 +418,11 @@ void type_record_show_boat::replay(bool draw)
 
 void type_record_show_boat::undo()
 {
-    m_currentBoat->occupied = m_previousOccupied;
-    m_currentBoat->restore_cell();
-    m_currentBoat->mapX = m_previousLocation.x;
-    m_currentBoat->mapY = m_previousLocation.y;
-    m_currentBoat->mapZ = m_previousLocation.z;
+    currentBoat()->occupied = m_previousOccupied;
+    currentBoat()->restore_cell();
+    currentBoat()->mapX = m_previousLocation.x;
+    currentBoat()->mapY = m_previousLocation.y;
+    currentBoat()->mapZ = m_previousLocation.z;
 }
 
 type_record_erase::type_record_erase(type_point _location,

@@ -1339,6 +1339,13 @@ Windows path needs it; each keeps the Windows behaviour.
   code that has nothing to do with Windows are the C++ they stand for;
   [packed_words.h](../include/Game/packed_words.h) packs the two numbers
   of a reward.
+- `event_record.cpp` names a boat by its place in the pool and not by its
+  address, which went stale when the pool grew. `game.cpp` takes no first
+  element of an empty list and does not divide by a map's obelisks when it has
+  none. `town.cpp` spells out the row that the original found behind its table
+  of costs.
+- `TObjectType` (`objecttype.h`) has a member that is always zero where
+  pointers have 64 bits, because the map editor compares whole objects.
 - `lodfile.cpp` calls `platform::beforeLoading` before it looks for an
   item, which is empty on Windows and shows the last drawing on the port.
 - `mapcell.cpp` draws as many random numbers as VC6's code does: `resize`

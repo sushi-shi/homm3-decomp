@@ -90,6 +90,12 @@ private:
 
     // The editor reads the latter through getTerrainMask.
     u32 _m_imageNum;
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8
+    // The masks are 8-byte aligned here. The map editor's obstacle brush
+    // compares whole objects with memcmp, so the gap must not hold leftover
+    // bytes.
+    u32 _m_maskAlignment = 0;
+#endif
     std::bitset<OBJECT_MASK_CELLS> _m_passableMask;
     std::bitset<OBJECT_MASK_CELLS> _m_triggerMask;
     TTerrainMask _m_terrainMask;

@@ -54,7 +54,8 @@ if(HOMM3_32BIT AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
 endif()
 
 # Shared headers and libraries use the same setting as the Win32 builds.
-add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
+add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>
+  HOMM3_FIX_MEMORY=$<BOOL:${HOMM3_FIX_MEMORY}>)
 # These builds always draw correctly, and can check their redraws.
 add_compile_definitions(HOMM3_FIX_DRAWING=1 HOMM3_REDRAW_CHECKS=1)
 

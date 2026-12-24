@@ -1579,9 +1579,11 @@ i32 game::SetupPuzzlePieces(i32 whichPlayer, i32 countOnly)
 
     iPiecesRemoved = GetNumObelisks(whichPlayer);
     iExtraPieces = TPuzzleWindow::PUZZLE_PIECE_COUNT - numObelisks;
-    fPercentObelisksFound =
-        (static_cast<float>(GetNumObelisks(whichPlayer))) /
-        (static_cast<float>(numObelisks));
+    // Without obelisks the original divided zero by zero. The test below
+    // replaces the result.
+    fPercentObelisksFound = numObelisks
+        ? static_cast<float>(GetNumObelisks(whichPlayer)) / static_cast<float>(numObelisks)
+        : 0.0f;
     fPercentExtraPieces =
         (fPercentObelisksFound * fPercentObelisksFound + fPercentObelisksFound) / 2.0f;
     iPiecesRemoved = static_cast<i32>(
@@ -2112,6 +2114,17 @@ i32 game::LoadRumours(TAbstractFile* infile)
     return 1;
 }
 
+// The address to transfer a list from, also when the list is empty.
+template <class T>
+static T* first_element(std::vector<T>& elements)
+{
+#if defined(__cplusplus) && __cplusplus >= 201103L
+    return elements.data();
+#else
+    return &elements[0];
+#endif
+}
+
 // The file uses a signed byte for the black market count and a short
 // for the other raw vectors below. An empty list needs only its count.
 //
@@ -2128,7 +2141,7 @@ i32 game::SaveBlackMarkets(TAbstractFile* outfile)
     if (BlackMarkets.empty())
         return 0;
 #endif
-    count = outfile->write(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
+    count = outfile->write(first_element(BlackMarkets), black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
     return 0;
@@ -2148,7 +2161,7 @@ i32 game::LoadBlackMarkets(TAbstractFile* infile)
     if (BlackMarkets.empty())
         return 0;
 #endif
-    count = infile->read(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
+    count = infile->read(first_element(BlackMarkets), black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
     return 0;
@@ -2168,7 +2181,7 @@ bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
     if (dest_vector.empty())
         return true;
 #endif
-    if (infile->read(&dest_vector[0], count * sizeof(T)) < count * sizeof(T))
+    if (infile->read(first_element(dest_vector), count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
 }
@@ -2183,7 +2196,7 @@ bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
     if (src_vector.empty())
         return true;
 #endif
-    if (outfile->write(&src_vector[0], count * sizeof(T)) < count * sizeof(T))
+    if (outfile->write(first_element(src_vector), count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
 }

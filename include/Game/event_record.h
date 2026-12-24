@@ -138,7 +138,11 @@ protected:
     type_record_hide_boat() {}
 public:
 
-    boat* m_currentBoat;
+    // The boat's place in the pool. The original kept its address, which
+    // went stale when a new boat made the pool grow, and the next save
+    // read freed memory.
+    i32 m_boatId;
+    boat* currentBoat() const;
     u8 m_occupied;
     u8 m_previousOccupied;
     THeroID m_occupyingHero;
