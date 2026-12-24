@@ -22,6 +22,9 @@ Package=<4>
     Project_Dep_Name zlib
     End Project Dependency
     Begin Project Dependency
+    Project_Dep_Name Platform
+    End Project Dependency
+    Begin Project Dependency
     Project_Dep_Name ResourceManager
     End Project Dependency
 }}}
@@ -42,6 +45,9 @@ Package=<4>
     Begin Project Dependency
     Project_Dep_Name zlib
     End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Platform
+    End Project Dependency
 }}}
 
 ###############################################################################
@@ -61,7 +67,25 @@ Package=<4>
     Project_Dep_Name zlib
     End Project Dependency
     Begin Project Dependency
+    Project_Dep_Name Platform
+    End Project Dependency
+    Begin Project Dependency
     Project_Dep_Name ResourceManager
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "Platform"=.\Platform\Windows\Platform.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name zlib
     End Project Dependency
 }}}
 
@@ -77,6 +101,9 @@ Package=<4>
 {{{
     Begin Project Dependency
     Project_Dep_Name zlib
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Platform
     End Project Dependency
 }}}
 

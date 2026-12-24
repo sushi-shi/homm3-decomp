@@ -1,11 +1,6 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
-#include "platform.h"
-#ifdef _WIN32
-#include <dsound.h>
-#endif
-
 #include "fixed_ints.h"
 #include "basemgr.h"
 #include "kbwin.h"
@@ -47,12 +42,6 @@ void ClearMemSample(SAMPLE2 sample2);
 void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait = -1);
 void launch_sample(const char* sample_name, i32 max_time = -1,
                    i32 channel = SOUND_CHANNEL_EFFECTS);
-
-// Open can retry with a different sample width if the driver fails.
-enum ESoundBitsPerSample {
-    SOUND_BITS_PER_SAMPLE_8 = 8,
-    SOUND_BITS_PER_SAMPLE_16 = 16
-};
 
 // ConvertVolume scales music and effects with separate settings.
 enum EVolumeType {

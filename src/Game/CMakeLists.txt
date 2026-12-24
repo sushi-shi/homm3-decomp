@@ -153,7 +153,6 @@ target_sources(Heroes3 PRIVATE
   towngatewindow.cpp
   townmgr.cpp
   tradpost.cpp
-  u2dvers.cpp
   university_window.cpp
   victorylossconditions.cpp
   viewarmywindow.cpp
@@ -173,7 +172,10 @@ if(NOT HOMM3_PLATFORM STREQUAL "Windows")
   return()
 endif()
 
+target_sources(Heroes3 PRIVATE ../Platform/Windows/WinMain.cpp)
+
 target_link_libraries(Heroes3 PRIVATE
+  Platform
   version.lib
   winmm.lib
   mss32.lib

@@ -35,18 +35,14 @@ void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer);
 
 bool SetFullScreenStatus(i32 bFullScreenOn);
 void CleanUpWinGraphics();
-#ifdef _WIN32
-i32 AppPaint(HWND hwnd, HDC hdc);
-#endif
 void InitGraphics();
 i32 GetDesktopWidth();
 i32 GetDesktopHeight();
 // Windowed mode needs a 16-bit desktop to match the game's surfaces.
 enum { SCREEN_BITS_PER_PIXEL = 16 };
 bool GetDesktopInfo();
-i32 DDRestoreSurfaces();
 
-// AppPaint supplies the rectangle that needs repainting.
+// Show a part of the back buffer.
 void RobAppBlit(tagRECT* comb_rect);
 
 // SetFullScreenStatus ignores requests while this flag is set.

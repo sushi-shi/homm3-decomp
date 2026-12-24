@@ -78,7 +78,8 @@ std::vector<u8> wave()
 
 i32 g_moves = 0;
 
-i32 answer(platform::WindowHandle, u32 message, u32, i32)
+platform::MessageResult answer(platform::WindowHandle, u32 message, platform::MessageWord,
+                               platform::MessageLong)
 {
     if (message == platform::messagePointerMove)
         ++g_moves;
@@ -216,14 +217,17 @@ i32 main(i32 argc, char** argv)
         std::fprintf(stderr, "FAIL: the recording is not as asked\n");
         return 1;
     }
-    if (!platform::openWindow(answer, "timing", false))
+    platform::WindowSetup setup = {};
+    setup.title = "timing";
+    setup.procedure = answer;
+    if (!platform::openWindow(setup))
         return 1;
     i32 windows = 0;
     SDL_Window** all = SDL_GetWindows(&windows);
     g_window = windows ? SDL_GetWindowID(all[0]) : 0;
     SDL_free(all);
     platform::ColorMasks masks;
-    g_screen = platform::openScreen(false, &masks);
+    g_screen = platform::openScreen({}, &masks);
     g_picture = platform::createSurface(64, 64);
     const std::vector<u8> sound = wave();
     platform::SoundDevice device = platform::openSoundDevice();

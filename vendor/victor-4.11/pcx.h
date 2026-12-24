@@ -9,7 +9,7 @@
 #endif
 
 #ifdef _WIN32
-#include "platform.h"
+#include <windows.h>
 #else
 #include "Platform/Rgb.h"
 #ifndef WINAPI

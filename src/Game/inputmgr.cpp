@@ -44,10 +44,8 @@ i32 KeyboardMessageHandler(platform::WindowHandle, u32 winMsg,
         e->codeX = (lParam >> 16) & 0xff;
         break;
     }
-#ifndef _WIN32
     // The character waits here until AsciiConvert takes it.
     e->extra = winMsg == platform::messageKeyDown ? platform::typedCharacter(wParam) : 0;
-#endif
     if (e->id != MESSAGE_NONE) {
         e->qualifier = gpInputManager->GetCurrQuals();
         gpInputManager->iTail++;
@@ -240,10 +238,8 @@ void inputManager::SetKeyCodeType(i32 newType)
     Flush();
 }
 
-// Windows translates scan codes here.
 void inputManager::AsciiConvert(message& msg)
 {
-#ifndef _WIN32
     // What the player's own layout types comes first. The scan code tables
     // answer when it types nothing the language can write.
     char typed[platform::kCharacterBytes];
@@ -259,7 +255,6 @@ void inputManager::AsciiConvert(message& msg)
         msg.extra = msg.codeX << 8 | static_cast<u8>(typed[1]);
         return;
     }
-#endif
     // A language pack brings its release's keyboard (docs/localization.md).
     if (language::TypedKey(msg.codeX, msg.qualifier))
         return;
@@ -297,16 +292,14 @@ void inputManager::AsciiConvert(message& msg)
 }
 
 // The two bytes of the character that AsciiConvert left in the message, if
-// the player typed a double-byte one. Windows' key messages carry none.
+// the player typed a double-byte one.
 bool inputManager::GetWideCharacter(const message& msg, char* bytes) const
 {
-#ifndef _WIN32
     if (CharacterSet::selected() && CharacterSet::isWide(msg.extra)) {
         bytes[0] = static_cast<char>(msg.extra >> 8);
         bytes[1] = static_cast<char>(msg.extra);
         return true;
     }
-#endif
     return false;
 }
 

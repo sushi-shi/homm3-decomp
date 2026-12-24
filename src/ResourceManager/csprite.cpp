@@ -296,10 +296,8 @@ void CSprite::DrawSpellEffect(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                               i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                               bool hflip, bool alpha) const
 {
-#ifndef _WIN32
     // A repeated opaque picture says nothing: only the blend is watched.
     HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, alpha ? sw : 0, sh);
-#endif
     s[seqnum]->f[framenum]->DrawSpellEffect(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, alpha);
 }

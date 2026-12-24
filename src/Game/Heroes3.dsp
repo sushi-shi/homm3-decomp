@@ -41,8 +41,8 @@ RSC=rc.exe
 # PROP Output_Dir "Release"
 # PROP Intermediate_Dir "Release"
 # PROP Target_Dir ""
-# ADD BASE CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
-# ADD CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
+# ADD BASE CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\Platform\Windows\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
+# ADD CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\Platform\Windows\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
 LINK32=link.exe
 # ADD BASE LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
 # ADD LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
@@ -647,10 +647,6 @@ SOURCE=.\tradpost.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\u2dvers.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\university_window.cpp
 # End Source File
 # Begin Source File
@@ -680,6 +676,10 @@ SOURCE=.\winfile.cpp
 # Begin Source File
 
 SOURCE=.\wingraph.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Platform\Windows\WinMain.cpp
 # End Source File
 # Begin Source File
 
@@ -1500,10 +1500,6 @@ SOURCE=..\..\include\Game\townmgr_globals.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\tradpost.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\u2dvers.h
 # End Source File
 # Begin Source File
 

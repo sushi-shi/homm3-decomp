@@ -1,4 +1,5 @@
-// The checker of partial redraws; POSIX build only (redrawcheck.h).
+// The checker of partial redraws, in builds that set HOMM3_REDRAW_CHECKS
+// (redrawcheck.h).
 #include "redrawcheck.h"
 
 #include <cstdio>
@@ -8,10 +9,6 @@
 #include <string>
 #include <typeinfo>
 #include <vector>
-
-#ifndef __EMSCRIPTEN__
-#include <execinfo.h>
-#endif
 
 #include "advmgr.h"
 #include "adventuremapwindow.h"
@@ -209,11 +206,7 @@ void seeThroughTwice(const char* operation, i32 pixels, i32 left, i32 top, i32 r
     std::fprintf(report, "%s drawn again over itself: %d pixels in %d,%d..%d,%d under %s\n",
                  operation, pixels, left, top, right, bottom,
                  window ? className(*window).c_str() : "no window");
-    std::fflush(report);
-#ifndef __EMSCRIPTEN__
-    void* calls[16];
-    backtrace_symbols_fd(calls, backtrace(calls, 16), fileno(report));
-#endif
+    platform::system::writeBacktrace(report);
     platform::host::report("redraw check", "%s drawn again over itself: %d pixels", operation,
                            pixels);
 }

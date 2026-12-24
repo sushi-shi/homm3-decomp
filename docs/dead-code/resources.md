@@ -8,38 +8,14 @@
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`Bitmap8Bit`](../../src/Game/bitmap8.cpp#L1) | Never called | SoD 3.1 | Implements indexed bitmap storage and PCX input and output. The game uses other bitmap classes. |
-
-## [src/Game/forcefeedback.cpp](../../src/Game/forcefeedback.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`t_impl::get_boundary`](../../src/Game/forcefeedback.cpp#L193) | Never called | SoD 3.1 | Converts the force-feedback enclosure back to client coordinates. |
-| [`t_impl::move`](../../src/Game/forcefeedback.cpp#L204) | Never called | SoD 3.1 | Moves the enclosure and saves its new bounds only if the device accepts them. |
-| [`t_impl::change_parameters`](../../src/Game/forcefeedback.cpp#L219) | Never called | SoD 3.1 | Changes the enclosure while retaining the clipping mask, inner effect and angle. |
-| [`t_enclosure::get_boundary`](../../src/Game/forcefeedback.cpp#L267) | Never called | SoD 3.1 | Exposes the current rectangle. The game activates enclosures without querying it. |
-| [`t_enclosure::move`](../../src/Game/forcefeedback.cpp#L284) | Never called | SoD 3.1 | Moves one enclosure independently of the game window. |
-| [`t_enclosure::change_parameters`](../../src/Game/forcefeedback.cpp#L291) | Never called | SoD 3.1 | Changes an existing enclosure's boundary and walls. |
+| [`Bitmap8Bit`](../../src/Game/bitmap8.cpp#L1) | Never called | SoD 3.1 | Implements indexed bitmap storage and PCX input. The game uses other bitmap classes. |
 
 ## [src/Game/soundmgr.cpp](../../src/Game/soundmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`openSound`](../../src/Game/soundmgr.cpp#L206) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
-| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L549) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
-| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L673) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
-
-## [src/Game/wingraph.cpp](../../src/Game/wingraph.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`_DEBUG`](../../src/Game/wingraph.cpp#L6) | Debug only | SoD 3.1 | Provides the formatting support for the paint rectangle diagnostic. |
-| [`DDBlitToFront`](../../src/Game/wingraph.cpp#L354) | Debug only | SoD 3.1 | Traces a lost surface or display mode change while copying to the front surface. |
-| [`DDBlitFromFront`](../../src/Game/wingraph.cpp#L394) | Debug only | SoD 3.1 | Traces the same failures while copying from the front surface. |
-| [`DDBlit`](../../src/Game/wingraph.cpp#L436) | Debug only | SoD 3.1 | Reports a lost surface during a general blit. |
-| [`DDRestoreSurfaces`](../../src/Game/wingraph.cpp#L996) | Debug only | SoD 3.1 | Prints the name of each lost surface before restoring it. |
-| [`AppPaint`](../../src/Game/wingraph.cpp#L1168) | Never read | SoD 3.1 | Stores the device context returned by BeginPaint in hdc. The paint path ignores the handle. |
-| [`AppPaint`](../../src/Game/wingraph.cpp#L1169) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
+| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L473) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
+| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L605) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
 
 ## [src/ResourceManager/csprite.cpp](../../src/ResourceManager/csprite.cpp)
 
@@ -77,6 +53,12 @@
 | --- | --- | --- | --- |
 | [`TTextResource`](../../src/ResourceManager/textresource.cpp#L7) | Never called | SoD 3.1 | Constructs an empty text resource outside the cache. |
 | [`TSpreadsheetResource`](../../src/ResourceManager/textresource.cpp#L96) | Never called | SoD 3.1 | Constructs an empty table outside the cache. |
+
+## [src/Platform/Windows/Surface.cpp](../../src/Platform/Windows/Surface.cpp)
+
+| Site | State | Evidence | What it does |
+| --- | --- | --- | --- |
+| [`regainSurfaces`](../../src/Platform/Windows/Surface.cpp#L219) | Debug only | SoD 3.1 | Traces a lost surface during a blit. |
 
 ## [vendor/victor-4.11/cover.c](../../vendor/victor-4.11/cover.c)
 

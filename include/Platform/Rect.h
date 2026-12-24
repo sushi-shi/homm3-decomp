@@ -2,54 +2,16 @@
 #define HOMM3_PLATFORM_RECT_H
 
 #include "fixed_ints.h"
+#include "PlatformTypes.h"
 
-// Windows' rectangle and point, which the game's own records and
-// interfaces use. A rectangle ends before its right column and bottom row.
+// What the game does with Windows' rectangle RECT, which its own records
+// and interfaces use. A rectangle ends before its right column and bottom
+// row. The functions compute what user32's do.
 //
 //     (left,top) +-------+
 //                |       |
 //                +-------+ (right,bottom)
-//
-// On Windows each function is the original user32 call, inline here;
-// elsewhere they compute the same.
-#ifdef _WIN32
-#include <windows.h>
-#else
-struct tagRECT {
-    i32 left;
-    i32 top;
-    i32 right;
-    i32 bottom;
-};
-typedef tagRECT RECT;
-
-struct tagPOINT {
-    i32 x;
-    i32 y;
-};
-typedef tagPOINT POINT;
-#endif
-
 namespace platform {
-
-#ifdef _WIN32
-
-inline bool isRectEmpty(const RECT* rect) { return IsRectEmpty(rect) != 0; }
-inline void offsetRect(RECT* rect, i32 dx, i32 dy) { OffsetRect(rect, dx, dy); }
-
-// Both leave an empty rectangle at 0,0 when there is nothing in common or
-// nothing at all.
-inline void intersectRect(RECT* result, const RECT* first, const RECT* second)
-{
-    IntersectRect(result, first, second);
-}
-
-inline void unionRect(RECT* result, const RECT* first, const RECT* second)
-{
-    UnionRect(result, first, second);
-}
-
-#else
 
 inline bool isRectEmpty(const RECT* rect)
 {
@@ -64,6 +26,8 @@ inline void offsetRect(RECT* rect, i32 dx, i32 dy)
     rect->bottom += dy;
 }
 
+// Both leave an empty rectangle at 0,0 when there is nothing in common or
+// nothing at all.
 inline void intersectRect(RECT* result, const RECT* first, const RECT* second)
 {
     RECT common;
@@ -96,8 +60,6 @@ inline void unionRect(RECT* result, const RECT* first, const RECT* second)
     }
     *result = whole;
 }
-
-#endif
 
 }
 

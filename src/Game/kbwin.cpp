@@ -1,8 +1,5 @@
 #include "prefs.h"
 
-#ifdef _WIN32
-#include <crtdbg.h>
-#endif
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
@@ -18,39 +15,25 @@
 #include "mousemgr.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
-#include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
 #include "messages.h"
 #include "Platform/Clock.h"
 #include "Platform/Notice.h"
+#include "Platform/Program.h"
 #include "Platform/Random.h"
 
 static bool AppInit();
-static platform::MessageResult CALLBACK AppWndProc(platform::WindowHandle hwnd,
+static platform::MessageResult PLATFORM_CALL AppWndProc(platform::WindowHandle hwnd,
     u32 msg, platform::MessageWord wParam, platform::MessageLong lParam);
+static void PLATFORM_CALL SaveWindowPlace(i32 x, i32 y);
+static void PLATFORM_CALL RepaintWindow(RECT* area);
+static void PLATFORM_CALL ForgetPointer();
+static void PLATFORM_CALL KeepSoundPlaying();
 static void SetMenus(platform::Menu menu, i32 enabled);
 
-#ifdef _WIN32
-static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam,
-    LPARAM messageData);
-
-int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR szCmdLine, int)
+i32 PLATFORM_CALL AppMain(platform::ProgramHandle program, const char* commandLine)
 {
-    return AppMain(hInst, szCmdLine);
-}
-#endif
-
-i32 AppMain(platform::ProgramHandle program, const char* commandLine)
-{
-#if defined(_DEBUG) && defined(_WIN32)
-    // Debug only.
-    // Report memory leaks when the game exits.
-    i32 tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
-    tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
-    _CrtSetDbgFlag(tmpFlag);
-#endif
-
     hInstApp = program;
     bool alreadyRunning;
     gEventHandle = platform::claimInstance("Heroes III", &alreadyRunning);
@@ -71,80 +54,63 @@ i32 AppMain(platform::ProgramHandle program, const char* commandLine)
     return 0;
 }
 
-#ifdef _WIN32
-// Give the window an 800x600 client area.
-static HWND CreateAppWindow()
-{
-    WNDCLASSA cls;
-    cls.hCursor = NULL;
-    cls.hIcon = LoadIconA(hInstApp, MAKEINTRESOURCEA(0x73));
-    cls.lpszMenuName = NULL;
-    cls.lpszClassName = szAppName;
-    cls.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
-    cls.hInstance = hInstApp;
-    cls.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
-    cls.lpfnWndProc = AppWndProc;
-    cls.cbWndExtra = 0;
-    cls.cbClsExtra = 0;
-    if (!RegisterClassA(&cls))
-        return NULL;
-
-    DWORD windowStyle;
-    DWORD windowExStyle;
-    RECT rectWind;
-    if (gConfig.wc.bFullScreen) {
-        windowStyle = WS_POPUP | WS_VISIBLE;
-        windowExStyle = WS_EX_TOPMOST;
-    } else {
-        windowExStyle = 0;
-        windowStyle = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-    }
-    rectWind.left = 0;
-    rectWind.top = 0;
-    rectWind.right = SCREEN_WIDTH;
-    rectWind.bottom = SCREEN_HEIGHT;
-    AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
-    return CreateWindowExA(windowExStyle, szAppName, szTitle, windowStyle,
-        gConfig.wc.winX, gConfig.wc.winY,
-        rectWind.right - rectWind.left, rectWind.bottom - rectWind.top,
-        NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, hInstApp, NULL);
-}
-#endif
-
 static bool AppInit()
 {
     // Debug only. Append the version and build time to the title.
 #ifdef _DEBUG
     strcat(szTitle, "  ");
-#ifdef _WIN32
-    {
-        char path[352];
-        GetModuleFileNameA(NULL, path, sizeof(path) - 1);
-        TFileVersionInfo versionInfo(path);
-        std::string version;
-        if (versionInfo.GetProductVersion(&version))
-            strcat(szTitle, version.c_str());
-    }
-#endif
+    strcat(szTitle, platform::productVersion().c_str());
     strcat(szTitle, " " __DATE__ " " __TIME__);
 #endif
-#ifdef _WIN32
-    hwndApp = CreateAppWindow();
-#else
-    hwndApp = platform::openWindow(AppWndProc, szTitle, gConfig.wc.bFullScreen != 0);
-#endif
+    platform::WindowSetup setup;
+    setup.program = hInstApp;
+    setup.name = szAppName;
+    setup.title = szTitle;
+    setup.fullScreen = gConfig.wc.bFullScreen != 0;
+    setup.x = gConfig.wc.winX;
+    setup.y = gConfig.wc.winY;
+    setup.menu = gDefaultMenu;
+    setup.width = SCREEN_WIDTH;
+    setup.height = SCREEN_HEIGHT;
+    setup.procedure = AppWndProc;
+    setup.moved = SaveWindowPlace;
+    setup.repaint = RepaintWindow;
+    setup.forgetPointer = ForgetPointer;
+    hwndApp = platform::openWindow(setup);
     if (!hwndApp)
         return false;
     InitGraphics();
-#ifdef _WIN32
-    SetCursor(LoadCursorA(NULL, IDC_ARROW));
-#endif
     return true;
 }
 
-// SDL's window is not resized, moved or repainted by the game: the
-// messages about that come on Windows alone.
-static platform::MessageResult CALLBACK AppWndProc(platform::WindowHandle hwnd,
+// A window that is closing keeps the place it had.
+static void PLATFORM_CALL SaveWindowPlace(i32 x, i32 y)
+{
+    if (!gbClosingApp && !gConfig.wc.bFullScreen) {
+        gConfig.wc.winX = x;
+        gConfig.wc.winY = y;
+        WritePrefs();
+    }
+}
+
+static void PLATFORM_CALL RepaintWindow(RECT* area)
+{
+    RobAppBlit(area);
+}
+
+// The window can become an icon before there is a pointer.
+static void PLATFORM_CALL ForgetPointer()
+{
+    if (gpMouseManager)
+        gpMouseManager->Reset();
+}
+
+static void PLATFORM_CALL KeepSoundPlaying()
+{
+    PollSound();
+}
+
+static platform::MessageResult PLATFORM_CALL AppWndProc(platform::WindowHandle hwnd,
     u32 msg, platform::MessageWord wParam, platform::MessageLong lParam)
 {
     switch (msg) {
@@ -152,9 +118,6 @@ static platform::MessageResult CALLBACK AppWndProc(platform::WindowHandle hwnd,
             return platform::handleByDefault(hwnd, msg, wParam, lParam);
         case platform::messageCreate:
             platform::msvcSrand(GameTime::Get());
-#ifdef _WIN32
-            GdiSetBatchLimit(1);
-#endif
             return 0;
         case platform::messageKeyDown:
         case platform::messageKeyUp:
@@ -197,37 +160,8 @@ static platform::MessageResult CALLBACK AppWndProc(platform::WindowHandle hwnd,
                 return 0;
             }
             break;
-#ifdef _WIN32
-        case WM_ACTIVATE:
-            if (hwnd == hwndApp) {
-                const bool minimized = HIWORD(wParam) != 0;
-                if (gpMouseManager && (IsIconic(hwndApp) != 0) != minimized)
-                    gpMouseManager->Reset();
-                return 0;
-            }
-            break;
-        case WM_ERASEBKGND:
-            return 1;
-        case WM_MOVE:
-            if (!hwndApp)
-                return 0;
-            if (!(GetWindowLongA(hwndApp, GWL_STYLE) & (WS_MAXIMIZE | WS_MINIMIZE)) && !gbClosingApp) {
-                force_feedback::on_window_moved();
-                if (!gConfig.wc.bFullScreen) {
-                    RECT rcTemp;
-                    GetWindowRect(hwnd, &rcTemp);
-                    gConfig.wc.winX = rcTemp.left;
-                    gConfig.wc.winY = rcTemp.top;
-                    WritePrefs();
-                }
-            }
-            return 0;
-        case WM_COMMAND:
+        case platform::messageCommand:
             return AppCommand(hwnd, msg, wParam, lParam);
-        case WM_PAINT:
-            AppPaint(hwnd, NULL);
-            return 0;
-#endif
         case platform::messageClose:
             if (hwnd == hwndApp && GameUnsaved()) {
                 VideoPause();
@@ -276,19 +210,16 @@ void Process1WindowsMessage()
 
 // The Chinese build still sends the Help command on F1 but has no
 // WinHelp case. The command reaches HandleAppSpecificMenuCommands.
-i32 AppCommand(platform::WindowHandle hwnd, u32, u32 wParam, i32)
+i32 AppCommand(platform::WindowHandle hwnd, u32, platform::MessageWord wParam,
+               platform::MessageLong)
 {
     i32 command = wParam & 0xffff;
     switch (command) {
-#ifdef _WIN32
-        // Only the menu bar offers the about box.
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
-            DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), hwnd,
-                (DLGPROC)AppAbout, 0);
+            platform::showAbout(hInstApp, hwnd, KeepSoundPlaying);
             gpMouseManager->ShowSystemCursor(false);
             break;
-#endif
         case KBWIN_MENU_HELP:
             platform::openHelp(hwndApp, ".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
             break;
@@ -303,22 +234,6 @@ i32 AppCommand(platform::WindowHandle hwnd, u32, u32 wParam, i32)
     }
     return 0;
 }
-
-#ifdef _WIN32
-static BOOL CALLBACK AppAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM)
-{
-    switch (message) {
-        case WM_INITDIALOG:
-            return 1;
-        case WM_COMMAND:
-            if (LOWORD(messageParam) == IDOK)
-                EndDialog(dialog, 1);
-            return 1;
-    }
-    PollSound();
-    return 0;
-}
-#endif
 
 // Never called.
 // This menu hook has an empty body.

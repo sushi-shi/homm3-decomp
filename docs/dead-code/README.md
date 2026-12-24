@@ -47,25 +47,29 @@ open the file linked in its heading and search for the symbol.
 | [Combat, spells and AI](combat.md) | 14 | 35 |
 | [Game state, heroes, campaigns and scores](world.md) | 15 | 53 |
 | [Towns, trading and army management](towns.md) | 8 | 11 |
-| [Application, input and windows](windows.md) | 13 | 41 |
-| [Multiplayer and lobby](network.md) | 3 | 11 |
-| [Graphics, sound, resources and image processing](resources.md) | 14 | 37 |
-| Total | 77 | 229 |
+| [Application, input and windows](windows.md) | 14 | 37 |
+| [Multiplayer and lobby](network.md) | 3 | 10 |
+| [Graphics, sound, resources and image processing](resources.md) | 13 | 24 |
+| Total | 77 | 211 |
+
+The Windows calls of the game moved to [src/Platform/Windows](../../src/Platform/Windows)
+on this branch. [Removed with the platform library](removed.md) lists the
+code that did not move with them.
 
 ## Reading the index
 
 Each row describes one marked passage in this source tree. One passage
 can cover several variables. A single function can contain more than
-one passage. For example, [AppPaint](resources.md#srcgamewingraphcpp)
-ignores the handle returned by `BeginPaint` and logs the paint rectangle
-only in debug builds. The rectangle still determines what gets redrawn.
+one passage. For example, [repaint](windows.md#srcplatformwindowswindowcpp)
+logs the paint rectangle only in debug builds. The rectangle still
+determines what gets redrawn.
 
 | Source label | Sites | Meaning here |
 | --- | ---: | --- |
-| Never read | 52 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
-| Never called | 97 | There is no live path from the program in question to this routine. Unused routines can call each other. |
+| Never read | 50 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
+| Never called | 85 | There is no live path from the program in question to this routine. Unused routines can call each other. |
 | Unused | 22 | A parameter, local, field, object or result has no effective consumer here. |
-| Debug only | 29 | Debugging code, checks or supporting declarations disappear from normal play. |
+| Debug only | 25 | Debugging code, checks or supporting declarations disappear from normal play. |
 | Redundant | 20 | An earlier operation or test already establishes the same result. |
 | Unreachable | 9 | An earlier return, branch or forced value rules out this arm. |
 
@@ -74,8 +78,8 @@ means the English Complete build retains evidence of it. **SoD 3.1**
 means the earlier Shadow of Death build preserves it and its presence in
 Complete's original source remains uncertain. **Other** marks a reconstruction
 without either confirmation in Complete or a specific SoD attribution.
-All 229 sites are in this tree. Complete confirms 54 of them.
-The other 175 could have been removed or compiled away. See
+All 211 sites are in this tree. Complete confirms 52 of them.
+The other 159 could have been removed or compiled away. See
 [the version comparison](../versions.md).
 
 ## Other ways a feature can disappear

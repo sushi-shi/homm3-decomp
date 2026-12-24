@@ -84,9 +84,9 @@ void clip(RECT& to, const SurfaceState& toSurface, RECT& from, const SurfaceStat
 
 }
 
-Surface openScreen(bool fullScreen, ColorMasks* masks)
+Surface openScreen(const ScreenSetup& setup, ColorMasks* masks)
 {
-    window::setFullscreen(fullScreen);
+    window::setFullscreen(setup.fullScreen);
     masks->red = window::kRedMask;
     masks->green = window::kGreenMask;
     masks->blue = window::kBlueMask;

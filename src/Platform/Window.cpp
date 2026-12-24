@@ -51,11 +51,11 @@ void handle(const window::Message& message)
 
 }
 
-WindowHandle openWindow(WindowProcedure procedure, const char* title, bool fullScreen)
+WindowHandle openWindow(const WindowSetup& setup)
 {
-    if (!window::open(title, fullScreen))
+    if (!window::open(setup.title, setup.fullScreen))
         return nullptr;
-    g_window.procedure = procedure;
+    g_window.procedure = setup.procedure;
     handle({ messageCreate, 0, 0 });
     return &g_window;
 }

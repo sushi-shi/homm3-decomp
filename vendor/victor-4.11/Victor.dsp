@@ -41,8 +41,8 @@ RSC=rc.exe
 # PROP Output_Dir "Release"
 # PROP Intermediate_Dir "Release"
 # PROP Target_Dir ""
-# ADD BASE CPP /nologo /Gd /ML /O2 /Ob2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I ".\." /I "..\bink-0.5a\include" /I "..\ifc-2.0.3\include" /I "..\miles-5.0e\include" /I "..\smacker-3.2h\include" /I "..\zlib-1.1.3" /D "_WINDOWS" /D "NO_STRICT" /c
-# ADD CPP /nologo /Gd /ML /O2 /Ob2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I ".\." /I "..\bink-0.5a\include" /I "..\ifc-2.0.3\include" /I "..\miles-5.0e\include" /I "..\smacker-3.2h\include" /I "..\zlib-1.1.3" /D "_WINDOWS" /D "NO_STRICT" /c
+# ADD BASE CPP /nologo /Gd /ML /O2 /Ob2 /I ".\." /D "_WINDOWS" /D "NO_STRICT" /c
+# ADD CPP /nologo /Gd /ML /O2 /Ob2 /I ".\." /D "_WINDOWS" /D "NO_STRICT" /c
 LIB32=link.exe -lib
 # ADD BASE LIB32 /nologo
 # ADD LIB32 /nologo
@@ -150,15 +150,7 @@ SOURCE=.\wtavg.c
 # PROP Default_Filter "h;hpp;hxx;hm;inl"
 # Begin Source File
 
-SOURCE=..\..\include\Game\byteorder.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\pcx.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\platform.h
 # End Source File
 # Begin Source File
 

@@ -4,8 +4,6 @@
 #include "text.h"
 
 #include <algorithm>
-#ifdef _WIN32
-#endif
 #include <string.h>
 #include <strstream>
 
@@ -916,12 +914,10 @@ std::string t_start_hero_options::get_right_click_text(t_campaign_header& campai
 
 i32 t_start_hero_options::get_start_position(i32 which) const
 {
-#if HOMM3_FIX_BUGS || !defined(_WIN32)
-    // Retail bug: a briefing opens without a choice, and the original
-    // reads the player in front of the list for its flags.
+    // A briefing opens without a choice. The original then reads the player
+    // in front of the list for its flags, whatever is there.
     if (which < 0)
         which = 0;
-#endif
     return m_choices[which].m_player;
 }
 
