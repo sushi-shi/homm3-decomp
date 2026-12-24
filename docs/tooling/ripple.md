@@ -239,6 +239,21 @@ is a fast-forward and requires passing checks in the same run.
   apply the correction inside that helper. Adapt the same correction to
   New World's platform code when carrying the fix further. Repeat the same command
   to check the resolved commit.
+- **Integer types, source to engine only.** Decomp and source keep `long`
+  and `unsigned`; the engine and New World say `i32` and `u32`. An ordinary
+  merge conflicts wherever source changed a line with such a type, and one
+  without a conflict can still bring old types in. In a checkout of the
+  engine branch (after a conflict, the reported one, once you have run
+  `git merge --abort` there):
+
+  ```sh
+  nix shell nixpkgs#python3 -c python3 -I tools/fixed_ints.py merge source-complete-4.0
+  ```
+
+  Resolve what is left, check that `tools/fixed_ints.py check` lists no
+  file, commit, and repeat the ripple command. The engine's
+  [notes](https://github.com/sushi-shi/homm3-decomp/blob/engine-complete-4.0/docs/integer-types.md)
+  explain the script.
 - **Failed check.** The checkout and merge stay local for inspection.
   Correct the problem on the branch that owns it and run the step again.
 

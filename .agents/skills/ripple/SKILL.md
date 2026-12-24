@@ -65,6 +65,12 @@ its immediate upstream, then builds the game and both editors with
 `nix develop` when `tools/Cargo.toml` exists. Changed machine code is allowed on both.
 Check behavior and file compatibility for the affected code.
 
+Source keeps the original integer types and the engine names them by size.
+Merge source changes in game code with the engine's own script,
+`tools/fixed_ints.py merge source-complete-4.0`, as
+[ripple.md](../../../docs/tooling/ripple.md#merge) describes. Then run
+`homm3 ripple merge engine --push` to check and publish the result.
+
 On conflicts, keep the intent of both changes. Adapt source fixes to
 engine refactors in `build/ripple/merge-engine`. Carry those changes into
 New World's implementations in `build/ripple/merge-new-world`. Never replace
