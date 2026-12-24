@@ -30,15 +30,19 @@ jobs:
           command -v ninja || brew install --quiet ninja
           sw_vers; uname -m; clang --version | head -1; cmake --version | head -1
           mkdir -p logs
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
-          path: |
-            build/mac-libraries/arm64-x86_64
-          key: mac-libraries-${{ runner.os }}-${{ hashFiles('tools/mac/build.sh') }}
+          path: build/mac-libraries/arm64-x86_64
+          key: mac-libraries-${{ hashFiles('tools/mac/build.sh') }}
       - name: Build
         run: |
           set -o pipefail
-          tools/mac/build.sh --universal -k 0 2>&1 | tee logs/build.log
+          tools/mac/build.sh --universal -- -k 0 2>&1 | tee logs/build.log
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('build/mac-libraries/arm64-x86_64/versions') != ''
+        with:
+          path: build/mac-libraries/arm64-x86_64
+          key: mac-libraries-${{ hashFiles('tools/mac/build.sh') }}
       - name: The application stands alone
         run: |
           app="build/mac/Game/Heroes III.app"

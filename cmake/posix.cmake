@@ -141,7 +141,9 @@ endfunction()
 
 # Code written for the port: the platform layer and the tests.
 function(homm3_posix_port target)
-  target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wshadow ${HOMM3_WEB_CXX})
+  # char is signed as in the game's code; ARM hosts other than Apple's
+  # would make it unsigned.
+  target_compile_options(${target} PRIVATE -fsigned-char -Wall -Wextra -Wpedantic -Wshadow ${HOMM3_WEB_CXX})
   if(HOMM3_WARNINGS_AS_ERRORS)
     target_compile_options(${target} PRIVATE -Werror)
   endif()

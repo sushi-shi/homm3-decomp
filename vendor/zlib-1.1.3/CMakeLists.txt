@@ -7,9 +7,11 @@ if(HOMM3_PLATFORM STREQUAL "POSIX")
   set_source_files_properties(gzio.c PROPERTIES COMPILE_OPTIONS
     "-include;${PROJECT_SOURCE_DIR}/src/Platform/Posix/zlib_errno.h")
   if(APPLE)
-    # zutil.h takes every Mac for Mac OS 9, which has no fdopen, unless
-    # there is a macro of that name.
-    target_compile_options(zlib PRIVATE "SHELL:-include stdio.h" -Dfdopen=fdopen)
+    # This release takes every Mac for Mac OS 9. Its users lack the name
+    # Byte, and zutil.h does without fdopen unless a macro has that name.
+    target_compile_options(zlib
+      PUBLIC "SHELL:-include \"${PROJECT_SOURCE_DIR}/src/Platform/Mac/zlib_byte.h\""
+      PRIVATE "SHELL:-include stdio.h" -Dfdopen=fdopen)
   endif()
 else()
   target_compile_definitions(zlib PRIVATE _WINDOWS)
