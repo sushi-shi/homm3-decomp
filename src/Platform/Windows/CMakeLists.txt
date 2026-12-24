@@ -1,6 +1,6 @@
 # The platform layer of the Windows programs: the interfaces of
 # include/Platform over Windows' own calls, DirectDraw, Miles, Smacker, Bink
-# and Immersion's library. src/Platform/CMakeLists.txt is the layer of the
+# and Immersion's library. src/Platform/Hosted/CMakeLists.txt is the layer of the
 # other platforms. The game compiles WinMain.cpp itself.
 add_library(Platform STATIC)
 set_target_properties(Platform PROPERTIES PREFIX "")

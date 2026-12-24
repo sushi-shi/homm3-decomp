@@ -1,6 +1,6 @@
 // Flows as fibers. Asyncify sets the call stack of one aside while another
 // runs.
-#include "../System.h"
+#include "../Hosted/System.h"
 
 #include <emscripten/fiber.h>
 

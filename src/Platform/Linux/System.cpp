@@ -1,7 +1,7 @@
 // Linux, and what else follows the XDG folders.
 #include "../Desktop/Desktop.h"
-#include "../Host.h"
-#include "../System.h"
+#include "../Hosted/Host.h"
+#include "../Hosted/System.h"
 
 #include <SDL3/SDL_filesystem.h>
 

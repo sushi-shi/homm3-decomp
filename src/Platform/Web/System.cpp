@@ -1,6 +1,6 @@
 // The browser. web/shell.html mounts the two folders and starts the program.
-#include "../FileName.h"
-#include "../System.h"
+#include "../Hosted/FileName.h"
+#include "../Hosted/System.h"
 
 #include <SDL3/SDL_hints.h>
 

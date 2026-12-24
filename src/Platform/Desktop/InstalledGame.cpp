@@ -1,6 +1,6 @@
 #include "InstalledGame.h"
 
-#include "../Host.h"
+#include "../Hosted/Host.h"
 #include "Desktop.h"
 
 #include <SDL3/SDL.h>

@@ -1,6 +1,6 @@
 """The scenes of the comparisons, and the check of the port's pictures alone.
 
-A scene is a replay (src/Platform/InputReplay.h) in scenes/. Comments of
+A scene is a replay (src/Platform/Hosted/InputReplay.h) in scenes/. Comments of
 the form "# name: value" at its top say what it needs:
 
     # saves: NAME ...          saved games, each made by saves/NAME.replay

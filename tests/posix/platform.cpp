@@ -13,10 +13,10 @@
 #include <vector>
 
 #include "../../src/Platform/Desktop/InstalledGame.h"
-#include "../../src/Platform/FileName.h"
-#include "../../src/Platform/Files.h"
-#include "../../src/Platform/Host.h"
-#include "../../src/Platform/InputReplay.h"
+#include "../../src/Platform/Hosted/FileName.h"
+#include "../../src/Platform/Hosted/Files.h"
+#include "../../src/Platform/Hosted/Host.h"
+#include "../../src/Platform/Hosted/InputReplay.h"
 #include "Platform/File.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"

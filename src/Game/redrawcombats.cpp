@@ -1,4 +1,4 @@
-// Battles for the checker of partial redraws; POSIX build only
+// Battles for the checker of partial redraws; not in the Windows builds
 // (redrawcheck.h). HOMM3_REDRAW_COMBATS=1-40 plays those numbers of an
 // endless list from the adventure map of any game, both sides moved by the
 // computer, and ends the game after them.
@@ -30,7 +30,7 @@
 #include "prefs.h"
 #include "town.h"
 
-#include "../Platform/Host.h"
+#include "../Platform/Hosted/Host.h"
 
 namespace {
 

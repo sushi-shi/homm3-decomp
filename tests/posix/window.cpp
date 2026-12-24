@@ -11,8 +11,8 @@
 //     homm3_window <seconds> [full]
 #include "Platform/Window.h"
 
-#include "../../src/Platform/Host.h"
-#include "../../src/Platform/Window.h"
+#include "../../src/Platform/Hosted/Host.h"
+#include "../../src/Platform/Hosted/Window.h"
 
 #include <SDL3/SDL.h>
 
@@ -58,7 +58,8 @@ void drawPicture()
     platform::window::markDirty();
 }
 
-i32 ignore(platform::WindowHandle, u32, u32, i32)
+platform::MessageResult PLATFORM_CALL ignore(platform::WindowHandle, u32, platform::MessageWord,
+                                             platform::MessageLong)
 {
     return 0;
 }
@@ -78,8 +79,11 @@ i32 main(i32 argc, char** argv)
     unsetenv("HOMM3_INPUT_REPLAY");
     if (!platform::host::startup())
         return 1;
-    const bool full = argc > 2 && std::strcmp(argv[2], "full") == 0;
-    if (!platform::openWindow(ignore, "homm3_window", full))
+    platform::WindowSetup setup = {};
+    setup.title = "homm3_window";
+    setup.fullScreen = argc > 2 && std::strcmp(argv[2], "full") == 0;
+    setup.procedure = ignore;
+    if (!platform::openWindow(setup))
         return 1;
     drawPicture();
 

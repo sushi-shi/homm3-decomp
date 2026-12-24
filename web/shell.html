@@ -462,7 +462,7 @@
     // a folder is chosen.
     async function testSetUp(module) {
       // For the browser test: the log of what the player sees and hears,
-      // and forced stalls of the game (src/Platform/Trace.h).
+      // and forced stalls of the game (src/Platform/Hosted/Trace.h).
       if (query.has('feel')) {
         module.ENV.HOMM3_FEEL_LOG = '/feel.log';
         module.ENV.HOMM3_FEEL_STALLS = query.get('feel');

@@ -45,7 +45,7 @@ i32 _strcmpi(const char* left, const char* right)
 //     ".\DATA\" in the game's Maps   ->   "C:/HEROES3/Maps/DATA/"
 //
 // A host path stays one. Any other path is a game path, relative to the
-// game's current folder (src/Platform/Files.h).
+// game's current folder (src/Platform/Hosted/Files.h).
 char* _fullpath(char* buffer, const char* path, size_t size)
 {
     std::string text(path ? path : "");

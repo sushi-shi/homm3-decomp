@@ -33,7 +33,7 @@
 #include <string>
 #include <vector>
 
-#include "../../src/Platform/Host.h"
+#include "../../src/Platform/Hosted/Host.h"
 #include "Platform/File.h"
 #include "bitmap16.h"
 #include "csprite.h"

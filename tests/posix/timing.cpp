@@ -17,8 +17,8 @@
 #include "Platform/Clock.h"
 #include "Platform/Window.h"
 
-#include "../../src/Platform/Host.h"
-#include "../../src/Platform/Trace.h"
+#include "../../src/Platform/Hosted/Host.h"
+#include "../../src/Platform/Hosted/Trace.h"
 
 #include <SDL3/SDL.h>
 

@@ -1,4 +1,4 @@
-// The host services behind the POSIX build: the game's clock, its
+// The host services behind the builds other than Windows: the game's clock, its
 // threads, the two roots of its file system and the window. C++17, for
 // the platform layer only; the game reaches them through
 // the interfaces of include/Platform.
@@ -36,7 +36,6 @@ void log(const char* format, ...);
 void report(const char* kind, const char* format, ...);
 bool reported();
 const i32 kReportedStatus = 70;
-
 
 // --- The clock --------------------------------------------------------
 //

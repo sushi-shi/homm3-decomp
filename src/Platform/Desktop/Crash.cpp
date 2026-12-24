@@ -1,9 +1,9 @@
 // What a crash or a signal leaves in the session's folder (Session.h). The
 // handler uses only calls that are safe in one.
-#include "../Host.h"
-#include "../Session.h"
-#include "../System.h"
-#include "../Window.h"
+#include "../Hosted/Host.h"
+#include "../Hosted/Session.h"
+#include "../Hosted/System.h"
+#include "../Hosted/Window.h"
 #include "Desktop.h"
 
 #include <cstdint>

@@ -122,7 +122,7 @@
       cxx17 = build true;
       app = package: { type = "app"; program = "${package}/bin/homm3-build"; };
 
-      # The POSIX build of docs/porting.md for 32-bit Linux, with the Clang
+      # The build of docs/porting.md for 32-bit Linux, with the Clang
       # of nixpkgs' i686 package set: the `linux` preset configured, built
       # and tested in build/linux of this checkout. Clang is the compiler of
       # the browser build too, and GCC has no switch for its warning on the

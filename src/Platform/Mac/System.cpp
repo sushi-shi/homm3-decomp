@@ -1,8 +1,8 @@
 // The Mac.
 #include "../Desktop/Desktop.h"
-#include "../FileName.h"
-#include "../Host.h"
-#include "../System.h"
+#include "../Hosted/FileName.h"
+#include "../Hosted/Host.h"
+#include "../Hosted/System.h"
 
 #include <SDL3/SDL_filesystem.h>
 

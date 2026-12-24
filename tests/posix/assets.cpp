@@ -28,9 +28,9 @@
 #include <string>
 #include <vector>
 
-#include "../../src/Platform/Audio.h"
-#include "../../src/Platform/Host.h"
-#include "../../src/Platform/Movie.h"
+#include "../../src/Platform/Hosted/Audio.h"
+#include "../../src/Platform/Hosted/Host.h"
+#include "../../src/Platform/Hosted/Movie.h"
 #include "Platform/File.h"
 #include "bitmap16.h"
 #include "bitmap24.h"

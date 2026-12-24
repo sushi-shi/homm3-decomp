@@ -1,6 +1,6 @@
 // What Linux, a Mac and the web do not have or do by themselves: the parts
 // of include/Platform that have nothing to do here. The rest is in the
-// other files of src/Platform.
+// other files of this folder.
 #include "Platform/Clock.h"
 #include "Platform/Disc.h"
 #include "Platform/ForceFeedback.h"

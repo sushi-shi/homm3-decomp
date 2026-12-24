@@ -5,7 +5,7 @@
 // the game waits, pumps an empty queue or reads the clock. A turn changes
 // nothing the game can see; under a replay the host's input is ignored
 // anyway.
-#include "../System.h"
+#include "../Hosted/System.h"
 
 #include <emscripten.h>
 

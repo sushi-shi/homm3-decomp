@@ -3,7 +3,7 @@
 #ifndef HOMM3_PLATFORM_INSTALLEDGAME_H
 #define HOMM3_PLATFORM_INSTALLEDGAME_H
 
-#include "../System.h"
+#include "../Hosted/System.h"
 
 #include <filesystem>
 #include <optional>
