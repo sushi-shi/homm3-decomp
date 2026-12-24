@@ -22,6 +22,7 @@ still has all of it, in the files named here.
 | `File::Rename` | `winfile.cpp` | Never called | Complete | Renamed a file without overwriting an existing destination and reported errors. |
 | `File::SetAttribute` | `winfile.cpp` | Never called | Complete | Applied file attributes to a named file. |
 | `File::GetAttribute` | `winfile.cpp` | Never called | Complete | Read the attributes of a named file. |
+| `File::GetLastError`, `UpdateError` | `winfile.cpp` | Never called | Complete | Kept the text of the last error. Only the three functions above wrote it, and nothing read it. |
 | `CFindFile` | `winfile.cpp` | Never called | SoD 3.1 | Searched a folder. `GetFilename` returned the current name, `IsDots` recognized the current and parent directory, and `IsDirectory` tested for any directory. `GetLength` was one byte short for every 4 GiB. |
 | `TMultiPlayerWindow::IsNT` | `multiplayerwindow.cpp` | Never called | SoD 3.1 | Tested whether Windows belongs to the NT family. |
 | `TFileVersionInfo` | `u2dvers.cpp` | Never called | Complete | Read the version resource of a program. Its header declares twelve getters and only the one for the product version has a body. The library reads that version itself ([Program.cpp](../../src/Platform/Windows/Program.cpp)). |

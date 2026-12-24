@@ -36,16 +36,6 @@ bool File::Close()
     return true;
 }
 
-char* File::GetLastError()
-{
-    return sLastError;
-}
-
-void File::UpdateError(const char* sError)
-{
-    strcpy(sLastError, sError);
-}
-
 bool File::Exists(const char* sFilename)
 {
     return platform::fileExists(sFilename);

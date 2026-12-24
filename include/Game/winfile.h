@@ -36,16 +36,10 @@ public:
     virtual u32 GetPosition();
     virtual u32 GetLength();
 
-    char* GetLastError();
-
 protected:
-    char sLastError[256];
     u8 open;
 
-    void UpdateError(const char* sError);
-
 private:
-
     void Init()
     {
         m_hFile = NULL;
