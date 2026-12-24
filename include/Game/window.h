@@ -108,9 +108,7 @@ public:
     virtual void DoModal(bool fadeIn);
     // Bring the area of these widgets from memory to the screen.
     void ShowWidgets(i32 lowId, i32 highId) const;
-#ifndef _WIN32
     void DrawReference();
-#endif
 
 protected:
     void delete_widgets();

@@ -781,9 +781,7 @@ public:
     void CopyMouseHex(const hexcell& hex, bool save);
     void UnshadeMouseGrid();
     void ShadeMouseGrid();
-#ifndef _WIN32
     void DrawReference(Bitmap16Bit* target, army* flier, i32 x, i32 y);
-#endif
     void UpdateCombatArea();
     bool HandleCombatPlayerDrop(u32 dpid, message& msg);
     bool is_computer_action() const;

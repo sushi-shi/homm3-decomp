@@ -2215,7 +2215,6 @@ void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
         DrawFrame(true, false, false, iDelay, true, true);
 }
 
-#ifndef _WIN32
 // Draw the state of the battle from scratch, leaving the game's own
 // pictures and bounds as they were (redrawcheck.h).
 void combatManager::DrawReference(Bitmap16Bit* target, army* flier, i32 x, i32 y)
@@ -2253,4 +2252,3 @@ void combatManager::DrawReference(Bitmap16Bit* target, army* flier, i32 x, i32 y
     bGridWasShowing = save_grid_showing;
     memcpy(iLastDrawGridShade, save_shade, sizeof(save_shade));
 }
-#endif
