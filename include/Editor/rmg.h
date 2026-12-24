@@ -1585,9 +1585,7 @@ public:
     i32 m_computerTeamCount;
     // Cycle through the available seer hut designs.
     i32 m_nextSeerHutPrototypeIndex;
-    // Retail bug: The constructor leaves the first tent color
-    // uninitialized. After the first placement the generator uses
-    // the first remaining color.
+    // The first colour that no border guard has yet.
     i32 m_nextKeyTentColor;
     i32 m_primaryTownZoneCount;
     i32 m_primaryTownZoneCountsByAlignment[kNumTownTypes];

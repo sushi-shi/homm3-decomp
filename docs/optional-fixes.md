@@ -128,13 +128,14 @@ the same paths.
 
 ## Always fixed here
 
-The compilers of the other platforms give the original code of these two
+The compilers of the other platforms give the original code of these three
 another result, so every build of this branch has the fix.
 
 | Fix | Trigger | Original | Here |
 | --- | --- | --- | --- |
 | Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
 | Briefing without a choice | Open the [briefing](../src/Game/customcampaign.cpp) of a custom campaign scenario that starts with a choice of heroes. | Reads the player in front of the list for the flags, whatever is there. | Shows the flags of the first choice's player. |
+| Random map seeds | [Generate a random map](../src/Editor/rmg.cpp) with water or an underground twice from one seed. | Never sets the first border guard's color, nor the towns allowed in the water it adds. Leftover memory changes the map. | The first border guard has the first color and the added water allows no town. One seed gives one map. |
 
 For invalid reads, inspect the index in a debugger or use a bounds
 checker. An out-of-range access can appear to work. A crash is unnecessary

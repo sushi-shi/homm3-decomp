@@ -29,6 +29,6 @@ When a flood fails to reach a tile, the generator returns early. Only debug buil
 | [`obstacle_fits`](../../src/Editor/rmg.cpp#L3210) | Never called | SoD 3.1 | Checks for at least one passable tile and rejects a footprint that blocks a path or crosses the wrong terrain. |
 | [`place_obstacle`](../../src/Editor/rmg.cpp#L3458) | Unused | Complete | Constructs and destroys an empty list of object types. Selection uses the other candidate lists and their weights. |
 | [`paintZoneTerrain`](../../src/Editor/rmg.cpp#L3012) | Redundant | SoD 3.1 | Checks the islands setting twice before shrinking a surface zone. |
-| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6075) | Debug only | SoD 3.1 | Would print the coordinates of a tile the flood failed to reach. The early return still runs. |
-| [`write_header`](../../src/Editor/rmg.cpp#L9609) | Never read | Complete | Reserves an extra per-player flag array. No header field comes from it. |
-| [`remove_block`](../../src/Editor/rmg.cpp#L10290) | Never called | SoD 3.1 | Rolls back a treasure placement using the saved tile flags. |
+| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6074) | Debug only | SoD 3.1 | Would print the coordinates of a tile the flood failed to reach. The early return still runs. |
+| [`write_header`](../../src/Editor/rmg.cpp#L9608) | Never read | Complete | Reserves an extra per-player flag array. No header field comes from it. |
+| [`remove_block`](../../src/Editor/rmg.cpp#L10289) | Never called | SoD 3.1 | Rolls back a treasure placement using the saved tile flags. |

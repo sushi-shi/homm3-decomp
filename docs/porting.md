@@ -1222,19 +1222,12 @@ their file layouts. Findings and what the port does about them:
 | index 8 to 12 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | retail bug; the result depended on the tables that follow in the program, so the source has the hexes that Complete's executable reads there (12, 0, 0, 12) |
 | index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; an empty slot's zero count cancels what was read |
 | an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory; now the boat has no hero (table above) |
+| a random map that its seed does not fix | the random map generator reads the first keymaster's tent colour (`m_nextKeyTentColor`) and the town flags of the zones that `create_zones` adds, and sets neither | original uninitialized memory; the 32-bit and the 64-bit build made different maps, and the latter another one in some runs. Now the first tent has the first colour and these zones allow no town, like all else that `create_zones` clears in them, so a seed gives one map in every build |
 | one pixel of a new bitmap shown without being set (seen in the tests' pictures) | `CreditsWait` copies the menu behind the credits without the pixels of value 1, and the menu has one | original uninitialized memory; now the pixel has the menu's own value |
 | integer division by zero | `oldmain`'s first-start Bink speed test | the test movie did not open: `hasLoop` compared the address of an empty string with that of another, which is one address only where the compiler pools them; off Windows it now compares the text, which gives the pooled result |
 
 The walks through the game give the same screenshots in the sanitizer
-and the release build, except for a random map: from the same seed the
-two make different ones. Valgrind names the two reads of the generator's
-unset memory: the first keymaster's tent colour
-(`type_random_map_generator`'s `m_nextKeyTentColor`) and the town flags
-of the zones that `create_zones` adds, both of the one it tries on the
-stack and of the one it keeps. Both are the original's; there too
-a seed did not fix the map. Each build repeats its own maps. The 32-bit
-and the 64-bit build make different ones for this reason alone: with the
-three values set, both made the same file. Valgrind
+and the release build. Valgrind
 also sees the bottom view's end time, the view world window's level and a
 text field read before they are set, as the original did.
 
