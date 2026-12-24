@@ -741,6 +741,10 @@ bool open(const char* title, bool fullscreen)
     // screen.
     flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
     fullscreen = false;
+#elif defined(__APPLE__)
+    // Draw with the screen's own pixels. Without this a Retina screen
+    // shows a picture of half the size, enlarged and blurred.
+    flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
 #endif
     if (fullscreen && !g_replaying)
         flags |= SDL_WINDOW_FULLSCREEN;

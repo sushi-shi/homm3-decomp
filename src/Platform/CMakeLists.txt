@@ -2,6 +2,7 @@
 # the host services behind them (src/Platform/*.h) and their SDL3 and
 # POSIX backends. The browser build uses the same backends, Emscripten's
 # builds of SDL3 and FFmpeg, and the installed game of Web/.
+set(HOMM3_LIBRARIES "" CACHE PATH "Folder with static SDL3 and FFmpeg; empty takes the system's")
 if(EMSCRIPTEN)
   # The flake's web shell and app name both builds (CMakePresets.json).
   # Emscripten's toolchain searches only its own system root, so they are
@@ -21,6 +22,18 @@ if(EMSCRIPTEN)
   endforeach()
   set(HOMM3_FFMPEG Ffmpeg)
   set(HOMM3_THREADS "")
+elseif(HOMM3_LIBRARIES)
+  # Static SDL3 and FFmpeg in one folder (tools/mac/build.sh).
+  find_package(Threads REQUIRED)
+  find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-static
+               PATHS "${HOMM3_LIBRARIES}" NO_DEFAULT_PATH)
+  add_library(Ffmpeg INTERFACE)
+  target_include_directories(Ffmpeg SYSTEM INTERFACE "${HOMM3_LIBRARIES}/include")
+  foreach(library avformat avcodec swresample avutil)
+    target_link_libraries(Ffmpeg INTERFACE "${HOMM3_LIBRARIES}/lib/lib${library}.a")
+  endforeach()
+  set(HOMM3_FFMPEG Ffmpeg)
+  set(HOMM3_THREADS Threads::Threads)
 else()
   find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
   find_package(Threads REQUIRED)
@@ -56,6 +69,8 @@ add_library(Platform STATIC
   Writer.cpp)
 if(EMSCRIPTEN)
   target_sources(Platform PRIVATE Web/Data.cpp Web/Page.cpp)
+else()
+  target_sources(Platform PRIVATE InstalledGame.cpp)
 endif()
 target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include"
   PRIVATE "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3" "${PROJECT_SOURCE_DIR}/vendor/victor-4.11")

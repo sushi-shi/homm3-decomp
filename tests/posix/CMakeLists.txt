@@ -43,6 +43,14 @@ foreach(way record plain)
   set_tests_properties(timing_${way} PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
 endforeach()
 
+# The window on the host's own screen, for a person or a screenshot to
+# judge. The test only opens it on SDL's dummy screen.
+add_executable(homm3_window window.cpp)
+target_link_libraries(homm3_window PRIVATE Platform)
+homm3_posix_port(homm3_window)
+add_test(NAME window COMMAND homm3_window 0)
+set_tests_properties(window PROPERTIES ENVIRONMENT SDL_VIDEODRIVER=dummy)
+
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)
 homm3_posix_cpp(homm3_text_tests)

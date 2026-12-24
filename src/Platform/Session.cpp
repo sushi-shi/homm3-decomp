@@ -18,6 +18,9 @@
 
 #ifndef __EMSCRIPTEN__
 #include <execinfo.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 #include <fcntl.h>
 #include <signal.h>
 #include <unistd.h>
@@ -110,7 +113,13 @@ void put(i32 descriptor, const char* text)
     }
 }
 
-void putNumber(i32 descriptor, u32 value, u32 base)
+#ifdef __APPLE__
+// Where the system loaded the program, and from which file; atos needs both.
+std::uintptr_t g_loadAddress = 0;
+const char* g_programPath = "";
+#endif
+
+void putNumber(i32 descriptor, u64 value, u32 base)
 {
     char text[32];
     char* at = text + sizeof(text) - 1;
@@ -181,14 +190,23 @@ void onSignal(i32 signal, siginfo_t* info, void*)
         put(descriptor, ")");
         if (fault) {
             put(descriptor, ", address ");
-            putNumber(descriptor, reinterpret_cast<u32>(info->si_addr), 16);
+            putNumber(descriptor, reinterpret_cast<std::uintptr_t>(info->si_addr), 16);
         }
         put(descriptor, ", game clock ");
         putNumber(descriptor, host::ticks(), 10);
+#ifdef __APPLE__
+        put(descriptor, "\n\nBacktrace (atos -o \"");
+        put(descriptor, g_programPath);
+        put(descriptor, "\" -l ");
+        putNumber(descriptor, g_loadAddress, 16);
+        put(descriptor, " <address> names the lines):\n");
+#else
         put(descriptor, "\n\nBacktrace (addr2line -f -C -e heroes3 <offset> names the lines):\n");
+#endif
         void* frames[128];
         i32 count = backtrace(frames, 128);
         backtrace_symbols_fd(frames, count, descriptor);
+#ifndef __APPLE__
         // The executable mappings place the addresses above.
         put(descriptor, "\nExecutable mappings:\n");
         i32 maps = open("/proc/self/maps", O_RDONLY);
@@ -210,6 +228,7 @@ void onSignal(i32 signal, siginfo_t* info, void*)
             }
             close(maps);
         }
+#endif
         close(descriptor);
     }
     writeScreen(g_screenPath);
@@ -234,6 +253,10 @@ void installHandler()
     // signal handler; use it once now.
     void* frames[4];
     backtrace(frames, 4);
+#ifdef __APPLE__
+    g_loadAddress = reinterpret_cast<std::uintptr_t>(_dyld_get_image_header(0));
+    g_programPath = _dyld_get_image_name(0);
+#endif
 
     stack_t alternate;
     alternate.ss_sp = g_stack;

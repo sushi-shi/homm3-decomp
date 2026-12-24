@@ -26,10 +26,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# The game's records, pointers and packed layouts are those of 32-bit
-# x86, so the build is 32-bit. On a 64-bit host that takes -m32 and a
-# multilib toolchain; say so here rather than at the first source file.
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+# The program has the pointer size of the compiler's target. The 32-bit
+# build is the reference: its records are those of the original. On a
+# 64-bit host HOMM3_32BIT=ON takes -m32 and a multilib toolchain; say so
+# here rather than at the first source file.
+option(HOMM3_32BIT "Build a 32-bit program with a 64-bit compiler" OFF)
+if(HOMM3_32BIT AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
   add_compile_options(-m32)
   add_link_options(-m32)
 
@@ -66,7 +68,9 @@ endif()
 
 # The game's floating point on x86 hosts; see homm3_posix_cpp.
 set(HOMM3_X86_FLOAT "")
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86_64|AMD64)$")
+# A Mac program for both kinds of processor takes no options for one, and
+# 64-bit x86 computes with SSE2 anyway.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(i.86|x86_64|AMD64)$" AND NOT APPLE)
   set(HOMM3_X86_FLOAT -msse2 -mfpmath=sse)
 endif()
 
@@ -92,7 +96,7 @@ function(homm3_posix_cpp target)
     # does not fit in the rest of its declared type starts a new unit, even
     # in a packed record. The game's records are written to saved games and
     # read from maps with sizeof, so type_point must keep its four bytes.
-    $<$<CXX_COMPILER_ID:GNU,Clang>:-mms-bitfields>
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-mms-bitfields>
     # The game was built without checks for buffer overflows. Distribution
     # compilers add them, and they would stop the program where the game
     # writes past a buffer into the next field, as its readers sometimes do.
@@ -102,15 +106,15 @@ function(homm3_posix_cpp target)
     # the same double arithmetic, and evaluating float expressions as
     # double rounds them where VC6 does (docs/porting.md).
     ${HOMM3_X86_FLOAT}
-    $<$<CXX_COMPILER_ID:Clang>:-ffp-eval-method=double> -ffp-contract=off
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-ffp-eval-method=double> -ffp-contract=off
     # std::auto_ptr and <strstream>, which C++17 deprecates and the
     # libraries still offer, reads whose byte count the game does not
     # check, and int limits that the game divides by as float, rounding
     # as VC6 does. Microsoft's extensions give the i64 literal suffix.
     -Wno-deprecated -Wno-deprecated-declarations -Wno-unused-result
-    $<$<CXX_COMPILER_ID:Clang>:-fms-extensions -Wno-implicit-const-int-float-conversion>
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-fms-extensions -Wno-implicit-const-int-float-conversion>
     ${HOMM3_WEB_CXX})
-  if(EMSCRIPTEN)
+  if(EMSCRIPTEN OR APPLE)
     # libc++ removes std::auto_ptr, bind2nd and binary_function from C++17
     # unless asked to keep them.
     target_compile_definitions(${target} PRIVATE _LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR
@@ -124,8 +128,9 @@ function(homm3_posix_cpp target)
   # the system's zlib in the shared libraries that use it: FFmpeg, and the
   # PNG reader of the GTK decorations SDL loads on some Wayland desktops,
   # which then stopped the program.
-  # A page has no shared libraries.
-  if(NOT EMSCRIPTEN)
+  # A page has no shared libraries, and on a Mac each library keeps to the
+  # one it was linked with.
+  if(NOT EMSCRIPTEN AND NOT APPLE)
     target_link_options(${target} PRIVATE "LINKER:--exclude-libs,zlib.a")
   endif()
   if(HOMM3_WARNINGS_AS_ERRORS)

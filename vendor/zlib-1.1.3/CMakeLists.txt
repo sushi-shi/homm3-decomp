@@ -6,6 +6,11 @@ if(HOMM3_PLATFORM STREQUAL "POSIX")
   target_compile_options(zlib PRIVATE -std=gnu89 -Wno-deprecated-non-prototype)
   set_source_files_properties(gzio.c PROPERTIES COMPILE_OPTIONS
     "-include;${PROJECT_SOURCE_DIR}/src/Platform/Posix/zlib_errno.h")
+  if(APPLE)
+    # zutil.h takes every Mac for Mac OS 9, which has no fdopen, unless
+    # there is a macro of that name.
+    target_compile_options(zlib PRIVATE "SHELL:-include stdio.h" -Dfdopen=fdopen)
+  endif()
 else()
   target_compile_definitions(zlib PRIVATE _WINDOWS)
   target_compile_options(zlib PRIVATE /O2 /Gr)

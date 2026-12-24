@@ -1,6 +1,9 @@
 #include "Host.h"
 
 #include "Audio.h"
+#ifndef __EMSCRIPTEN__
+#include "InstalledGame.h"
+#endif
 #include "Session.h"
 #include "Trace.h"
 #include "Window.h"
@@ -17,6 +20,7 @@
 #include <memory>
 #include <mutex>
 #include <set>
+#include <system_error>
 #include <vector>
 
 #include <sys/stat.h>
@@ -26,6 +30,7 @@
 #include <emscripten/fiber.h>
 #else
 #include <condition_variable>
+#include <pthread.h>
 #include <thread>
 #endif
 
@@ -172,12 +177,13 @@ struct Task {
 #else
     bool baton = false;
     std::condition_variable wake;
-    std::thread thread;
+    pthread_t thread;
+    bool joinable = false;
 
     ~Task()
     {
-        if (thread.joinable())
-            thread.detach();
+        if (joinable)
+            pthread_detach(thread);
     }
 #endif
 };
@@ -261,28 +267,47 @@ void releaseFinished(Task& task)
 // happens at the same point of every run and the heap repeats with it.
 void releaseFinished(Task& task)
 {
-    if (task.finished && task.thread.joinable())
-        task.thread.join();
+    if (task.finished && task.joinable) {
+        pthread_join(task.thread, nullptr);
+        task.joinable = false;
+    }
 }
+
+void* threadEntry(void* argument)
+{
+    Task& task = *static_cast<Task*>(argument);
+    std::unique_lock<std::mutex> lock(g_mutex);
+    task.wake.wait(lock, [&] { return task.baton; });
+    t_task = &task;
+    lock.unlock();
+    try {
+        task.start();
+    } catch (const TaskExit&) {
+    }
+    lock.lock();
+    task.finished = true;
+    task.ready = nullptr;
+    task.baton = false;
+    mainTask().baton = true;
+    mainTask().wake.notify_one();
+    return nullptr;
+}
+
+// The game's threads had 1 MB of stack on Windows, and records grow with
+// the size of a pointer. A Mac gives a second thread 512 KB unless asked
+// for more, glibc gives it 8 MB.
+const std::size_t kThreadStack = 8 << 20;
 
 void runTask(Task& task)
 {
-    task.thread = std::thread([&task] {
-        std::unique_lock<std::mutex> lock(g_mutex);
-        task.wake.wait(lock, [&] { return task.baton; });
-        t_task = &task;
-        lock.unlock();
-        try {
-            task.start();
-        } catch (const TaskExit&) {
-        }
-        lock.lock();
-        task.finished = true;
-        task.ready = nullptr;
-        task.baton = false;
-        mainTask().baton = true;
-        mainTask().wake.notify_one();
-    });
+    pthread_attr_t attributes;
+    pthread_attr_init(&attributes);
+    pthread_attr_setstacksize(&attributes, kThreadStack);
+    i32 error = pthread_create(&task.thread, &attributes, threadEntry, &task);
+    pthread_attr_destroy(&attributes);
+    if (error)
+        throw std::system_error(error, std::generic_category(), "a thread of the game");
+    task.joinable = true;
 }
 #endif
 
@@ -397,6 +422,20 @@ bool makeDirectories(const std::string& path)
             return false;
     }
     return true;
+}
+
+// The folder of this port below the host's folder for such data: the
+// XDG folders, and on a Mac its Application Support for both.
+std::string ownFolder([[maybe_unused]] const char* variable, [[maybe_unused]] const char* below)
+{
+#ifdef __APPLE__
+    return environment("HOME") + "/Library/Application Support/homm3";
+#else
+    std::string base = environment(variable);
+    if (base.empty())
+        base = environment("HOME") + below;
+    return base + "/homm3";
+#endif
 }
 
 }
@@ -634,7 +673,12 @@ bool startup(i32, char**)
         g_tasks.push_back(std::move(main));
     }
 
+    const std::string replay = environment("HOMM3_INPUT_REPLAY");
     g_dataRoot = withoutTrailingSlash(environment("HOMM3_DATA"));
+#ifndef __EMSCRIPTEN__
+    if (g_dataRoot.empty())
+        g_dataRoot = findInstalledGame(ownFolder("XDG_CONFIG_HOME", "/.config"), replay.empty());
+#endif
     if (g_dataRoot.empty()) {
         log("set HOMM3_DATA to the folder of an installed Heroes III Complete");
         return false;
@@ -650,12 +694,8 @@ bool startup(i32, char**)
     }
 
     g_userRoot = withoutTrailingSlash(environment("HOMM3_USER_DATA"));
-    if (g_userRoot.empty()) {
-        std::string base = environment("XDG_DATA_HOME");
-        if (base.empty())
-            base = environment("HOME") + "/.local/share";
-        g_userRoot = base + "/homm3";
-    }
+    if (g_userRoot.empty())
+        g_userRoot = ownFolder("XDG_DATA_HOME", "/.local/share");
     if (!makeDirectories(g_userRoot)) {
         log("cannot create the player's folder %s", g_userRoot.c_str());
         return false;
@@ -663,7 +703,6 @@ bool startup(i32, char**)
 
     // A replay drives the game; otherwise a person plays, and the input is
     // recorded unless HOMM3_INPUT_RECORD is "off" (Session.h).
-    std::string replay = environment("HOMM3_INPUT_REPLAY");
     std::string record;
     if (!replay.empty()) {
         // HOMM3_REAL_CLOCK plays a replay on the host's clock: a run that

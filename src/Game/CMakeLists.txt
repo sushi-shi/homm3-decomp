@@ -175,6 +175,14 @@ if(HOMM3_PLATFORM STREQUAL "POSIX")
     set_target_properties(Heroes3 PROPERTIES SUFFIX ".html")
     target_link_options(Heroes3 PRIVATE "SHELL:--shell-file ${PROJECT_SOURCE_DIR}/web/shell.html")
     set_property(TARGET Heroes3 APPEND PROPERTY LINK_DEPENDS "${PROJECT_SOURCE_DIR}/web/shell.html")
+  elseif(APPLE)
+    # "Heroes III.app". A Mac runs only signed programs; "-" signs without
+    # a developer's name, which is enough where the program was built.
+    set_target_properties(Heroes3 PROPERTIES
+      MACOSX_BUNDLE TRUE OUTPUT_NAME "Heroes III"
+      MACOSX_BUNDLE_INFO_PLIST "${PROJECT_SOURCE_DIR}/src/Platform/Mac/Info.plist.in")
+    add_custom_command(TARGET Heroes3 POST_BUILD
+      COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:Heroes3>" VERBATIM)
   endif()
   return()
 endif()

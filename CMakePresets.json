@@ -14,6 +14,19 @@
       }
     },
     {
+      "name": "mac",
+      "displayName": "Mac application, configured through tools/mac/build.sh",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/mac",
+      "cacheVariables": {
+        "HOMM3_PLATFORM": "POSIX",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "11.0",
+        "HOMM3_WARNINGS_AS_ERRORS": "ON",
+        "HOMM3_DATA": "$env{HOMM3_DATA}"
+      }
+    },
+    {
       "name": "wasm",
       "displayName": "Browser (wasm32), configured through emcmake",
       "generator": "Ninja",
@@ -43,11 +56,13 @@
   ],
   "buildPresets": [
     { "name": "linux", "configurePreset": "linux" },
+    { "name": "mac", "configurePreset": "mac" },
     { "name": "wasm", "configurePreset": "wasm" },
     { "name": "linux-asan", "configurePreset": "linux-asan" }
   ],
   "testPresets": [
     { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } },
+    { "name": "mac", "configurePreset": "mac", "output": { "outputOnFailure": true } },
     { "name": "wasm", "configurePreset": "wasm", "output": { "outputOnFailure": true, "verbosity": "verbose" } },
     {
       "name": "linux-asan",

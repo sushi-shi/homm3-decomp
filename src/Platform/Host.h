@@ -104,7 +104,7 @@ void yieldToTasks();
 //
 // The game's file system has two roots: the installed game (HOMM3_DATA,
 // read only) and the player's folder (HOMM3_USER_DATA, by default
-// $XDG_DATA_HOME/homm3), where everything the game writes goes. A game
+// $XDG_DATA_HOME/homm3, on a Mac Library/Application Support/homm3), where everything the game writes goes. A game
 // path is looked up in the player's folder first.
 const std::string& dataRoot();
 const std::string& userRoot();

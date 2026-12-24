@@ -7,12 +7,14 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <filesystem>
 #include <string>
 #include <thread>
 #include <vector>
 
 #include "../../src/Platform/FileName.h"
 #include "../../src/Platform/InputReplay.h"
+#include "../../src/Platform/InstalledGame.h"
 #include "Platform/File.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
@@ -373,6 +375,35 @@ void checkPcx()
     unlink(path.c_str());
 }
 
+// The search for the installed game: what is missing is named, names
+// match in any case, and an earlier choice is used while it is good.
+void checkInstalledGame()
+{
+    using platform::host::findInstalledGame;
+    using platform::host::installedGameProblem;
+    char folder[] = "/tmp/homm3-installed-XXXXXX";
+    check(mkdtemp(folder) != nullptr, "a folder for the installed game");
+    const std::string root = folder;
+    // The usual places are below HOME, and the player may have the game.
+    setenv("HOME", folder, 1);
+
+    const std::string game = root + "/Heroes III";
+    check(installedGameProblem(game) == game + " is not a folder.", "no such folder");
+    check(findInstalledGame(root + "/config", false).empty(), "nothing is remembered yet");
+    std::filesystem::create_directories(game + "/DATA");
+    std::filesystem::create_directories(root + "/config");
+    for (const char* name : { "H3bitmap.lod", "H3SPRITE.LOD", "Heroes3.snd", "VIDEO.VID" })
+        writeFile(game + "/DATA/" + name, "");
+    check(installedGameProblem(game) == game + " has no Data folder with these files of "
+          "Heroes III Complete: h3ab_bmp.lod.", "a game before Complete");
+    writeFile(root + "/config/installed-game", (game + "\n").c_str());
+    check(findInstalledGame(root + "/config", false).empty(), "a choice that is no longer good");
+    writeFile(game + "/DATA/H3ab_bmp.lod", "");
+    check(installedGameProblem(game).empty(), "an installed Complete");
+    check(findInstalledGame(root + "/config", false) == game, "the remembered folder");
+    std::filesystem::remove_all(root);
+}
+
 i32 main()
 {
     checkRandom();
@@ -384,6 +415,7 @@ i32 main()
     checkRects();
     checkSurfaces();
     checkPcx();
+    checkInstalledGame();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;
