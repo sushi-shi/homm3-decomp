@@ -58,6 +58,11 @@ void drawPicture()
     platform::window::markDirty();
 }
 
+i32 ignore(platform::WindowHandle, u32, u32, i32)
+{
+    return 0;
+}
+
 }
 
 i32 main(i32 argc, char** argv)
@@ -74,16 +79,13 @@ i32 main(i32 argc, char** argv)
     if (!platform::host::startup())
         return 1;
     const bool full = argc > 2 && std::strcmp(argv[2], "full") == 0;
-    if (!platform::window::open("homm3_window", full))
+    if (!platform::openWindow(ignore, "homm3_window", full))
         return 1;
     drawPicture();
 
     const Uint64 end = SDL_GetTicks() + static_cast<Uint64>(std::atoi(argv[1])) * 1000;
-    platform::window::Message message;
     do {
-        while (platform::window::pollMessage(message)) {
-        }
-        platform::host::idle();
+        platform::handleMessage();
     } while (SDL_GetTicks() < end);
 
     i32 count = 0;

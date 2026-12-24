@@ -67,9 +67,10 @@ jobs:
           screencapture -x logs/window.png; wait $! || true; cat logs/window.txt
           build/mac/tests/homm3_window 8 full > logs/full-screen.txt 2>&1 & sleep 6
           screencapture -x logs/full-screen.png; wait $! || true; cat logs/full-screen.txt
-          # Without the installed game the application asks for its folder.
+          # Without the installed game the application asks for its folder,
+          # and SDL makes a gentler signal wait for the answer.
           "build/mac/Game/Heroes III.app/Contents/MacOS/Heroes III" > logs/first-start.txt 2>&1 & sleep 5
-          screencapture -x logs/first-start.png; kill $!; wait $! || true; cat logs/first-start.txt
+          screencapture -x logs/first-start.png; kill -9 $!; wait $! || true; cat logs/first-start.txt
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
