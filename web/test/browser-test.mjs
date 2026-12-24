@@ -406,9 +406,6 @@ const kLoad = `2000 click 400 300
 +1000 exit 0
 `;
 
-// Some pixels of the credits are whatever the memory held (languages.cmake).
-const kCredits = '37-credits.bmp';
-
 // packageSite(name, game, folder): the page with an installation and these
 // packs as packaged data; returns its address.
 async function languagesTest(session, base, option, work, packageSite) {
@@ -433,7 +430,7 @@ async function languagesTest(session, base, option, work, packageSite) {
   const check = async (name, result, reference) => {
     if (!linux) return;
     const differing = await compare(name, result.shots, path.join(linux, reference, 'shots'), 'screenshot');
-    failures.push(...differing.filter((file) => file !== kCredits).map((file) => `${name}: ${file} differs from Linux`));
+    failures.push(...differing.map((file) => `${name}: ${file} differs from Linux`));
   };
   // Each pack alone in a folder, as in the Linux test.
   const alone = async (language) => {

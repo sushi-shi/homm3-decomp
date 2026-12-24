@@ -494,6 +494,10 @@ void CreditsWait()
     background = new Bitmap16Bit(panelWidth, panelHeight);
     if (!background)
         MemError();
+    // Retail bug: the copy below skips pixels of value 1, and the main menu's
+    // picture has one behind the credits. The original left there what the
+    // new bitmap's memory held.
+    background->FillRect(0, 0, background->GetWidth(), background->GetHeight(), 1);
     gpWindowManager->screenBitmap->Draw(
         panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
         gpWindowManager->screenBitmap->GetHeight(), background->GetMap(),

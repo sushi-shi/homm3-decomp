@@ -542,8 +542,7 @@ folder after its `gameplay` test (`nix run .#wasm` uses
 game must equal the Linux run's. They do: the eight screenshots and two saves
 of `new-game`, and the four screenshots of `load-game` and of `folder`. The frames of `languages` are compared with those
 in `tests/languages` and `tests/language_maps` beside that folder, after the
-Linux build's tests of these names; the credits may differ, where a few pixels
-are whatever the memory held. The test also compares the sound and reports it,
+Linux build's tests of these names. The test also compares the sound and reports it,
 without failing. It has the same length, and 35,010 of 27.4 million samples
 differ by one step: FFmpeg's decoders and resampler use x86 SIMD on Linux and
 portable C in the browser, which round floating point differently.
@@ -1113,6 +1112,7 @@ their file layouts. Findings and what the port does about them:
 | index 8 to 12 of `wallTargets[8]` | `should_stay_in_castle` (siege AI) | retail bug; the result depended on the tables that follow in the program, so the source has the hexes that Complete's executable reads there (12, 0, 0, 12) |
 | index -1 of `TCreatureTypeTraits[150]` | `create_skeletons` | retail bug in the source; an empty slot's zero count cancels what was read |
 | an invalid hero ID saved | `SaveBoatPool`: `get_new_boat_id` adds a boat whose fields are never set | original uninitialized memory; now the boat has no hero (table above) |
+| one pixel of a new bitmap shown without being set (seen in the tests' pictures) | `CreditsWait` copies the menu behind the credits without the pixels of value 1, and the menu has one | original uninitialized memory; now the pixel has the menu's own value |
 | integer division by zero | `oldmain`'s first-start Bink speed test | the test movie did not open: `hasLoop` compared the address of an empty string with that of another, which is one address only where the compiler pools them; off Windows it now compares the text, which gives the pooled result |
 
 The walks through the game give the same screenshots in the sanitizer

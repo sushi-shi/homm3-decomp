@@ -144,10 +144,8 @@ set(localized 11-save 14-menu 15-scenarios 20-town-quick-view 21-town 22-hall
     23-marketplace 24-mage-guild 25-fort 26-recruit 27-hero-screen 28-overview
     30-spell-book 31-adventure-options 32-puzzle 34-creature 35-results
     36-high-scores 38-campaigns 39-advanced-options)
-# 37-credits is not compared: CreditsWait copies the panel's background
-# from the screen with a transparent blit, so the menu art's key-colour
-# pixels keep what the new bitmap's memory held, which differs with any
-# other allocation before it.
+# 37-credits is not compared: most releases have no translation of
+# Complete's credits.
 set(after 07-map 08-hero 09-end-turn 10-map 12-map 33-battle ${localized})
 list(LENGTH codes count)
 math(EXPR presses "${count} + 1")
