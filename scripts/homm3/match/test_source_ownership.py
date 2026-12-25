@@ -769,6 +769,44 @@ class OwnershipTest(unittest.TestCase):
         self.assertEqual(od_address_hint(raw, raw.index('void f')), 0x41af00)
         self.assertIsNone(od_address_hint(raw, raw.index('void g')))
 
+    def test_scan_reads_the_od_address_below_a_va(self):
+        # The extent of a claimed definition begins at its VA, above the
+        # OD_ADDRESS line; reading the claims from there missed every one.
+        from homm3.match.source_ownership import scan_unit
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parsing_project(root)
+            (root / 'src').mkdir()
+            (root / 'src/widget.cpp').write_text(
+                '#define VA(addr, size) __attribute__((annotate("va:" #addr " size:" #size)))\n'
+                '#define OD_ADDRESS(addr, size)\n'
+                'VA(0x401000, 0x10)\nOD_ADDRESS(0x41af00, 0x4e)\nvoid f() {}\n'
+                'OD_ADDRESS(0x41b000, 0x20)\nvoid g() {}\n'
+                'VA(0x401020, 0x10)\nvoid h() {}\n')
+            definitions, errors, _ = scan_unit({'source': 'src/widget.cpp'}, root)
+            self.assertEqual(errors, [])
+            self.assertEqual({d.name: d.od_address for d in definitions},
+                             {'f': 0x41af00, 'g': 0x41b000, 'h': None})
+
+    def test_dreamcast_calls_this_names_the_older_spelling(self):
+        from homm3.match.source_ownership import original_name_hint
+        for line, name in (('// Evidence: Dreamcast calls this Widget::Draw.', 'Widget::Draw'),
+                           ('// Dreamcast calls this Key::operator<. More prose.', 'Key::operator<'),
+                           ('// Dreamcast calls this once per frame.', ''),
+                           ('// The game calls this Widget::Draw.', '')):
+            raw = f'// note\n//\n{line}\nVA(0x401000, 0x10)\nvoid f() {{}}\n'
+            self.assertEqual(original_name_hint(raw, raw.index('void f')), name, line)
+
+    def test_sod_body_locates_a_member_dreamcast_only_declares(self):
+        from dataclasses import replace
+        d = definition()
+        declared = replace(origin(), file='', line=0, offset='',
+                           declaration_only=True, type_index=0x1234)
+        errors, _ = compare([d], [declared], {}, {})
+        self.assertTrue(any(e.startswith('UNLOCATED ') for e in errors))
+        errors, counts = compare([replace(d, od_address=0x644720)], [declared], {}, {})
+        self.assertEqual((errors, counts), ([], {'sod_only': 1}))
+
     def test_body_claimed_only_for_another_image_is_not_an_unclaimed_game_function(self):
         from dataclasses import replace
         d = replace(definition(name='TEraseOp::TEraseOp', file='src/widget.cpp', inline=False),

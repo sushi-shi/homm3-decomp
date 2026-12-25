@@ -171,6 +171,15 @@ class SourceInventoryTest(unittest.TestCase):
                                      signature='void (int)')], [origin()], {}, {})
         self.assertIn('invalid_source', {r['status'] for r in rows})
 
+    def test_sod_body_accounts_for_a_member_dreamcast_only_declares(self):
+        d = replace(definition(), od_address=0x644720)
+        declared = replace(origin(), file='', line=0, module='', offset='',
+                           declaration_only=True, type_index=0x1234)
+        rows, errors = reconcile([d], [declared], {}, {})
+        self.assertEqual((errors, [r['status'] for r in rows]), ([], ['sod_evidence']))
+        rows, _ = reconcile([replace(d, od_address=None)], [declared], {}, {})
+        self.assertEqual([r['status'] for r in rows], ['invalid_source'])
+
     def test_dreamcast_order_is_a_lead_not_an_inventory_error(self):
         first = replace(definition('Widget::b'), va=None, inline=True)
         second = replace(definition('Widget::a'), va=None, inline=True, line=30, offset=30)

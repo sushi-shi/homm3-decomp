@@ -84,11 +84,11 @@ public:
     virtual int Main(message& msg);
 
     DC_ADDRESS(0x12f010, 0x4)
-    DC_LOC(120, 1)
+    DC_LOC(120, 1)  // DC stub
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const {}
 
     DC_ADDRESS(0x12f014, 0x4)
-    DC_LOC(121, 1)
+    DC_LOC(121, 1)  // DC stub
     virtual void Draw() const {}
 };
 

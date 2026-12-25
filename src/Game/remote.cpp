@@ -2876,7 +2876,7 @@ CNetMsgHandler::~CNetMsgHandler()
 VA(0x00557900, 0x4)
 DC_ADDRESS(0x0201f8, 0xc)
 MAC_ADDRESS(0x2155ec, 0x8)
-DC_LOC(629, 1)
+DC_LOC(629, 1)  // remote.h
 CNetMsg* CNetMsgHandler::GetAbortPopupMsg()
 {
     return m_pAbortPopupMsg;

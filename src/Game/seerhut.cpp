@@ -1782,8 +1782,9 @@ int TSeerHut::get_AI_value(const hero* currentHero) const
 // or decline a reward. The AI compares the reward with the price
 // after marking the hut visited, so the exploration bonus is gone.
 //
-// Evidence: SoD 0x663cc5..0x663d6d and Mac 0x169bfc draw the
-// empty-hut text here. Both call the reward methods directly.
+// Evidence: Dreamcast calls this TSeerHut::DoSeerEvent. SoD
+// 0x663cc5..0x663d6d and Mac 0x169bfc draw the empty-hut text here. Both
+// call the reward methods directly.
 // Dreamcast used separate dialog helpers for the single-artifact hut.
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)

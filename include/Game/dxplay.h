@@ -374,7 +374,7 @@ protected:
 
     VA(0x00496cc0, 0x5)
     DC_ADDRESS(0x08bf14, 0x4)
-    DC_LOC(434, 1)
+    DC_LOC(434, 1)  // DC stub
     virtual bool ReceiveMsg(unsigned long from, unsigned long to, CDPlayMsg* pMsg)
     {
         return true;
@@ -384,7 +384,7 @@ protected:
 
     VA(0x00496cd0, 0x5)
     DC_ADDRESS(0x08bf18, 0x4)
-    DC_LOC(440, 1)
+    DC_LOC(440, 1)  // DC stub
     virtual bool SysMsgAddGroupToGroup(DPMSG_ADDGROUPTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
@@ -393,7 +393,7 @@ protected:
     // Complete folds the return-true handlers together. Dreamcast and
     // the Chinese SoD vtable retain a separate entry for each message.
     DC_ADDRESS(0x08bf1c, 0x4)
-    DC_LOC(441, 1)
+    DC_LOC(441, 1)  // DC stub
     virtual bool SysMsgAddPlayerToGroup(
         DPMSG_ADDPLAYERTOGROUP* pSysMsg, unsigned long toID)
     {
@@ -401,7 +401,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf20, 0x4)
-    DC_LOC(442, 1)
+    DC_LOC(442, 1)  // DC stub
     virtual bool SysMsgChat(
         DPMSG_CHAT* pSysMsg, unsigned long toID)
     {
@@ -409,7 +409,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf24, 0x4)
-    DC_LOC(443, 1)
+    DC_LOC(443, 1)  // DC stub
     virtual bool SysMsgDeleteGroupFromGroup(
         DPMSG_DELETEGROUPFROMGROUP* pSysMsg, unsigned long toID)
     {
@@ -417,7 +417,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf28, 0x4)
-    DC_LOC(444, 1)
+    DC_LOC(444, 1)  // DC stub
     virtual bool SysMsgDeletePlayerFromGroup(
         DPMSG_DELETEPLAYERFROMGROUP* pSysMsg, unsigned long toID)
     {
@@ -425,7 +425,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf2c, 0x4)
-    DC_LOC(445, 1)
+    DC_LOC(445, 1)  // DC stub
     virtual bool SysMsgSecureMessage(
         DPMSG_SECUREMESSAGE* pSysMsg, unsigned long toID)
     {
@@ -433,7 +433,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf30, 0x4)
-    DC_LOC(446, 1)
+    DC_LOC(446, 1)  // DC stub
     virtual bool SysMsgSessionLost(
         DPMSG_SESSIONLOST* pSysMsg, unsigned long toID)
     {
@@ -441,7 +441,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf34, 0x4)
-    DC_LOC(447, 1)
+    DC_LOC(447, 1)  // DC stub
     virtual bool SysMsgSetPlayerOrGroupData(
         DPMSG_SETPLAYERORGROUPDATA* pSysMsg, unsigned long toID)
     {
@@ -449,7 +449,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf38, 0x4)
-    DC_LOC(448, 1)
+    DC_LOC(448, 1)  // DC stub
     virtual bool SysMsgSetPlayerOrGroupName(
         DPMSG_SETPLAYERORGROUPNAME* pSysMsg, unsigned long toID)
     {
@@ -457,7 +457,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf3c, 0x4)
-    DC_LOC(449, 1)
+    DC_LOC(449, 1)  // DC stub
     virtual bool SysMsgSetSessionDesc(
         DPMSG_SETSESSIONDESC* pSysMsg, unsigned long toID)
     {
@@ -465,7 +465,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf40, 0x4)
-    DC_LOC(450, 1)
+    DC_LOC(450, 1)  // DC stub
     virtual bool SysMsgStartSession(
         DPMSG_STARTSESSION* pSysMsg, unsigned long toID)
     {

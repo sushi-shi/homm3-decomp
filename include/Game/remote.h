@@ -75,12 +75,12 @@ public:
     void SetLogFileName(char* sLogFileName);
 
     DC_ADDRESS(0x0e709c, 0x4)
-    DC_LOC(235, 11)
+    DC_LOC(235, 11)  // DC stub
     void InitLogFile() {}
 
     DC_ADDRESS(0x070ac4, 0x4)
     MAC_ADDRESS(0x082798, 0x1c)
-    DC_LOC(249, 25)
+    DC_LOC(249, 25)  // DC stub
     void Log(char* format, ...) {}
 
 protected:
@@ -419,7 +419,7 @@ public:
     }
 
     DC_ADDRESS(0x070aec, 0x4)
-    DC_LOC(554, 2)
+    DC_LOC(554, 2)  // DC stub
     void SetMessage(CNetMsg* pNetMsg) { m_pNetMsg = pNetMsg; }
 
 protected:
@@ -475,7 +475,7 @@ public:
     VA(0x00555170, 0x5)
     DC_ADDRESS(0x11f80c, 0x4)
     MAC_ADDRESS(0x215e1c, 0x8)
-    DC_LOC(658, 1)
+    DC_LOC(658, 1)  // DC stub
     virtual CNetMsg* CheckHandleNet(bool inPopup,
                                     bool* msgReceived)
     {
@@ -485,7 +485,7 @@ public:
     VA(0x00555180, 0x5)
     DC_ADDRESS(0x11f810, 0x4)
     MAC_ADDRESS(0x215e24, 0x8)
-    DC_LOC(659, 1)
+    DC_LOC(659, 1)  // DC stub
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg)
     {
         return NULL;

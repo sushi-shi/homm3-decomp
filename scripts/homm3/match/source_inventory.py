@@ -42,7 +42,7 @@ def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
               order_placements=None, symbols=None, retail_functions=None, sod_pairs=None):
     """Return evidence rows and hard errors; never infer an exemption from absence.
 
-    A definition with no Dreamcast identity is resolved by the SoD 3.1 or
+    A definition with no Dreamcast body is resolved by the SoD 3.1 or
     Mac body that keeps it (`sod_evidence` / `mac_evidence`), as by a
     reviewed Windows-only row. Order findings against Dreamcast's lines are
     leads for `homm3 order doc`, not errors (source_ownership.split_order_leads)."""
@@ -61,6 +61,7 @@ def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
         definitions_by_name[ownership.procedure_name(
             definition.original_name or definition.name)].append(definition)
     origin_names = {ownership.procedure_name(o.name) for o in origins}
+    written_names = {ownership.procedure_name(o.name) for o in origins if not o.declaration_only}
     origin_offsets = {o.offset for o in origins if o.offset}
     for definition, counterparts in matches:
         if definition.template:
@@ -148,12 +149,17 @@ def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
             row.update(status='other_image',
                        reason=f'Kept only by {keepers} (VA_AT); the game drops it unreferenced')
         else:
-            has_identity = (ownership.procedure_name(definition.original_name or definition.name)
-                            in origin_names or definition.dc_offset in origin_offsets)
-            evidence = '' if has_identity else ownership.native_windows_evidence(definition, sod_pairs)
+            name = ownership.procedure_name(definition.original_name or definition.name)
+            has_identity = name in origin_names or definition.dc_offset in origin_offsets
+            evidence = ownership.native_windows_evidence(definition, sod_pairs)
+            # A name Dreamcast only declares has no body there to pair with:
+            # the SoD body decides it. A Dreamcast body must be matched.
+            if has_identity and not (evidence == 'sod' and name not in written_names
+                                     and definition.dc_offset not in origin_offsets):
+                evidence = ''
             if evidence == 'sod':
                 row.update(status='sod_evidence',
-                           reason='No Dreamcast counterpart; the SoD 3.1 game keeps the body '
+                           reason='No Dreamcast body; the SoD 3.1 game keeps it '
                                   '(OD_ADDRESS or a paired config/od_baseline.tsv row)')
             elif evidence == 'mac':
                 row.update(status='mac_evidence',

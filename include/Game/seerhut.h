@@ -273,8 +273,9 @@ public:
         return m_quest && !m_quest->get_quest_text().m_questLogFormat.empty();
     }
 
-    // Evidence: the old Dreamcast hut takes a byte. All six SoD calls
-    // to 0x41f4c0 pass an int, narrowed only in PlayerHasInfo.
+    // Evidence: Dreamcast calls this TSeerHut::QuestActiveforPlayer. Its
+    // hut takes a byte. All six SoD calls to 0x41f4c0 pass an int, narrowed
+    // only in PlayerHasInfo.
     DC_ADDRESS(0x003250, 0x22)
     DC_LOC(112, 2)
     bool has_quest(const int playerNum) const
@@ -282,6 +283,8 @@ public:
         return PlayerHasInfo(playerNum) && m_quest;
     }
 
+    // Evidence: Dreamcast calls this TSeerHut::PlayerHasInfo. SoD 0x41f520
+    // serves quest guards too.
     DC_ADDRESS(0x02021c, 0x26)
     DC_LOC(117, 3)
     bool PlayerHasInfo(const unsigned char playerNum) const

@@ -3989,8 +3989,9 @@ bool combatManager::check_moat_damage(
 // If the original type will not fit, try its upgrade at two thirds of
 // the number, rounded up.
 //
-// Evidence: Dreamcast calls this RaiseSkeletons. RaiseUndead fits the
-// SoD 3.1 jump table and the expanded choice of creatures.
+// Evidence: Dreamcast calls this combatManager::RaiseSkeletons.
+// RaiseUndead fits the SoD 3.1 jump table and the expanded choice of
+// creatures.
 VA(0x00469f20, 0xBA)
 DC_ADDRESS(0x06359c, 0xac)
 MAC_ADDRESS(0x0766dc, 0x114)

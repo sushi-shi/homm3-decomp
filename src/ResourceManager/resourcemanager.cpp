@@ -317,10 +317,11 @@ VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveProfiles)
 }
 }
 
-// Evidence: The map editor keeps this comparison between the archive
-// table initializers and the cache initializer at 0x4dafb0.
 namespace ResourceManager {
 namespace {
+// Evidence: Dreamcast calls this ResourceManager::TCacheMapKey::operator<.
+// The map editor keeps this comparison between the archive table
+// initializers and the cache initializer at 0x4dafb0.
 DC_ADDRESS(0x122bf8, 0x1c)
 DC_LOC(126, 2)
 bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y)

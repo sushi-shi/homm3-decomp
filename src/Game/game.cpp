@@ -2570,7 +2570,7 @@ VA(0x004bc0e0, 0x251)
 DC_ADDRESS(0x0bceb4, 0x4c)
 MAC_ADDRESS(0x0cf490, 0x260)
 OD_ADDRESS(0x53f330, 0xab)
-DC_LOC(1301, 9)
+DC_LOC(1301, 9)  // Game.h
 t_save_game_header::t_save_game_header()
 {
     memset(id, 0, sizeof(id));
@@ -2582,7 +2582,7 @@ VA(0x004bc350, 0x271)
 DC_ADDRESS(0x0bcf00, 0x6c)
 MAC_ADDRESS(0x0cf6f0, 0x330)
 OD_ADDRESS(0x53f410, 0x177)
-DC_LOC(1312, 11)
+DC_LOC(1312, 11)  // Game.h
 void t_save_game_header::reset()
 {
     if (gbInCampaign)
@@ -2622,10 +2622,12 @@ void t_save_game_header::reset()
 //   filename (351 bytes) <-------------+
 //      |
 //      +-> rating -> dead count -> dead flags -> human flags -> current player
+//
+// Evidence: Dreamcast calls this SavedGameHeader::Save.
 VA(0x004bc5d0, 0x17A)
 DC_ADDRESS(0x0bcf6c, 0x78)
 MAC_ADDRESS(0x0cfa20, 0x214)
-DC_LOC(1325, 17)
+DC_LOC(1325, 17)  // Game.h
 int t_save_game_header::save(TAbstractFile* outfile)
 {
     int count;
@@ -2672,7 +2674,7 @@ VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
 OD_ADDRESS(0x53f7e0, 0x52e)
-DC_LOC(1344, 22)
+DC_LOC(1344, 22)  // Game.h
 int t_save_game_header::load(TAbstractFile* infile)
 {
     std::string openedName;
@@ -3748,8 +3750,9 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
 // Reserve the players' chosen heroes before loading the map. Towns and
 // heroes must be in place before quests can resolve their targets.
 //
-// Evidence: SoD 0x543ff0 admits start_map with the open stream and campaign
-// context. Dreamcast and Android NewMap already take THeroID* here.
+// Evidence: Dreamcast calls this game::NewMap. SoD 0x543ff0 admits start_map
+// with the open stream and campaign context. Dreamcast and Android NewMap
+// already take THeroID* here.
 VA(0x004bfe70, 0x6A8)
 DC_ADDRESS(0x0aada4, 0xb2a)
 MAC_ADDRESS(0x0d5a9c, 0x8b4)

@@ -1133,6 +1133,8 @@ void hero::initialize(short index)
 }
 
 // Apply the scenario's overrides to an initialized hero.
+//
+// Evidence: Dreamcast calls this initialize_hero.
 VA(0x004d8b30, 0x434)
 DC_ADDRESS(0x0b6c84, 0x57e)
 MAC_ADDRESS(0x0f454c, 0x528)

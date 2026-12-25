@@ -433,6 +433,10 @@ _ORIGINAL_NAME = (
     re.compile(r"//\s+Original:\s+([^;]+);\s+[^;,]+\.(?:cpp|h):\d+(?:,\s+dc\s+0x[0-9a-fA-F]+)?\.?(?:\s.*)?"),
     # The DC_LOC macro carries the position: `// Original: name.` (prose may follow).
     re.compile(r"//\s+Original:\s+([A-Za-z_~][\w:~<>]*)\.(?:\s.*)?"),
+    # A later native name replaced Dreamcast's: `// Evidence: Dreamcast calls
+    # this name.` states the older one without claiming it for Complete.
+    re.compile(r"//\s+(?:Evidence:\s+)?Dreamcast\s+calls\s+this\s+"
+               r"([A-Za-z_~][\w:~<>]*?)\.(?:\s.*)?"),
 )
 
 
@@ -449,7 +453,8 @@ def od_address_hint(raw: str | LineIndex, start: int) -> int | None:
 
 
 def original_name_hint(raw: str | LineIndex, start: int) -> str:
-    """Only an explicit Original: comment authorizes a semantic rename."""
+    """Only an explicit `Original:` or `Dreamcast calls this` comment
+    authorizes a semantic rename."""
     names = [match.group(1).strip() for line in attached_prefix(raw, start)
              for pattern in _ORIGINAL_NAME
              if (match := pattern.fullmatch(line.strip()))]
@@ -1164,8 +1169,10 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
                           and cursor.storage_class == cindex.StorageClass.STATIC),
                 mac_offset=macs[0][0] if len(macs) == 1 else None,
                 mac_size=macs[0][1] if len(macs) == 1 else None,
+                # From the name: the extent of a definition with a VA begins
+                # at that VA, above its OD_ADDRESS line.
                 od_address=od_address_hint(
-                    line_indexes[relative], char_offset(cursor.extent.start.offset)),
+                    line_indexes[relative], char_offset(cursor.location.offset)),
                 dc_addresses=tuple(dcs),
                 va_at=tuple(va_at),
                 canonical_argument_types=tuple(
@@ -1878,6 +1885,11 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             continue
         candidates = written
         if all(o.declaration_only for o in candidates):
+            if native_windows_evidence(d, sod_pairs) == 'sod':
+                # Dreamcast only declares it; the SoD 3.1 game keeps the
+                # body and so its place, which the declaration lacks.
+                counts['sod_only'] += 1
+                continue
             expected = sorted({f'{o.name} ({", ".join(o.argument_types or ())})'
                                + (' const' if o.const else '')
                                + f' [type {o.type_index:#x}]' for o in candidates})

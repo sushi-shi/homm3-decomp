@@ -387,11 +387,11 @@ public:
     ~TAutoStrPtr() { delete[] m_string; }
 
     DC_ADDRESS(0x0d60f4, 0x4)
-    DC_LOC(396, 1)
+    DC_LOC(396, 1)  // DC stub
     void set(char* pStr) { m_string = pStr; }
 
     DC_ADDRESS(0x0d60f8, 0x4)
-    DC_LOC(398, 1)
+    DC_LOC(398, 1)  // DC stub
     char* get() const { return m_string; }
 
 private:
