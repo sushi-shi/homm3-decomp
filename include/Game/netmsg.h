@@ -531,6 +531,11 @@ public:
 };
 
 // Mine and town IDs each use one byte. Their owner is a game position.
+//
+// Retail bug: the byte is signed, and a map can have more than 128 mines.
+// When one of the later mines changes hands in a network game, the other
+// computers get a negative number. They write the owner in front of the
+// mine list, and the mine keeps its old owner there.
 class CMCClaimMine : public CMapChange {
 public:
     i8 m_mineId;
