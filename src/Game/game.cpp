@@ -3063,7 +3063,7 @@ DC_LOC(3257, 6)
 int SGameSetupOptions::save(TAbstractFile* outfile)
 {
     // Retail bug: The second write repeats the colors in place of the
-    // handicaps. Loading leaves the handicap row unchanged.
+    // handicaps. After loading a game no player has a handicap any more.
     outfile->write(color, sizeof(color));
     outfile->write(color, sizeof(handicap));
     outfile->write(alignment, sizeof(alignment));
@@ -3456,9 +3456,10 @@ OD_ADDRESS(0x5430b0, 0x1cd)
 DC_LOC(3842, 109)
 int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
 {
-    // Retail bug: a new game turns the town building cheat off, but loading
-    // one does not. The next town screen in the loaded game then builds
-    // everything, without marking its player as a cheater.
+    // Retail bug: loading a game does not turn the town building cheat off,
+    // and neither does starting a new scenario. Only a restart, a campaign
+    // map and the tutorial do. The next town screen then builds everything,
+    // without marking its player as a cheater.
     SetupOrigData();
     if (bIsOrigData)
         return 0;
@@ -5540,8 +5541,8 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
 
     case eVCDefeatMonster:
         // Retail bug: the kind of monster is not saved. Load a game whose
-        // goal is to defeat a monster, and the goal's text names the monster
-        // left over from before or a wrong one.
+        // goal is to defeat a monster, and the goal's text names no monster
+        // or a wrong one.
         write_uchar(outfile, m_victoryCondition.MonsterX);
         write_uchar(outfile, m_victoryCondition.MonsterY);
         write_uchar(outfile, m_victoryCondition.MonsterZ);
