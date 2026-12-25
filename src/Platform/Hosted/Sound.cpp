@@ -11,6 +11,7 @@
 #include "Trace.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 struct _SAMPLE {
@@ -192,13 +193,13 @@ Music openMusic(SoundDevice device, const char* gamePath)
 {
     if (!present(device, "openMusic"))
         return nullptr;
-    std::string path = files::forReading(gamePath);
-    if (path.empty()) {
+    const std::optional<std::string> path = files::forReading(gamePath);
+    if (!path) {
         host::report("music file", "%s is not in the installed game", gamePath);
         return nullptr;
     }
     std::int64_t before = trace::now();
-    audio::SoundPointer sound = audio::openMp3(path.c_str());
+    audio::SoundPointer sound = audio::openMp3(path->c_str());
     trace::event("music-open %d %s", static_cast<i32>(trace::now() - before), gamePath);
     if (!sound)
         return nullptr;

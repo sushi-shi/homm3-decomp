@@ -58,8 +58,7 @@ struct Key {
     std::map<std::string, std::pair<std::string, Value>> values;
 };
 
-std::map<std::string, Key> g_keys;
-bool g_loaded = false;
+using Keys = std::map<std::string, Key>;
 
 std::string filePath()
 {
@@ -96,14 +95,14 @@ bool unquote(const std::string& line, std::string::size_type& at, std::string& o
     return false;
 }
 
-void save()
+void save(const Keys& keys)
 {
     // Written beside the old file and renamed over it, so that a run that
     // ends here leaves the settings it had.
     const std::string next = filePath() + ".new";
     std::ofstream file(next, std::ios::binary | std::ios::trunc);
     file << "REGEDIT4\r\n";
-    for (const auto& entry : g_keys) {
+    for (const auto& entry : keys) {
         const Key& key = entry.second;
         file << "\r\n[" << key.name << "]\r\n";
         for (const auto& item : key.values) {
@@ -193,17 +192,15 @@ bool parse(const std::string& text, Value& value)
 
 // A line that cannot be read is reported and lost at the next change; no
 // file yet means a player who starts for the first time.
-void load()
+Keys load()
 {
-    if (g_loaded)
-        return;
-    g_loaded = true;
+    Keys keys;
     std::ifstream file(filePath(), std::ios::binary);
     if (!file) {
         if (errno != ENOENT)
             platform::host::report("settings", "cannot read %s: %s", filePath().c_str(),
                                 std::strerror(errno));
-        return;
+        return keys;
     }
     std::string line;
     Key* key = nullptr;
@@ -214,7 +211,7 @@ void load()
             continue;
         if (line.size() > 2 && line[0] == '[' && line.back() == ']') {
             std::string name = line.substr(1, line.size() - 2);
-            key = &g_keys[folded(name)];
+            key = &keys[folded(name)];
             key->name = name;
             continue;
         }
@@ -228,14 +225,22 @@ void load()
             platform::host::report("settings", "%s line %d is not a setting: %s", filePath().c_str(),
                                 count, line.c_str());
     }
+    return keys;
+}
+
+// The player's settings, read when the game first asks for one.
+Keys& stored()
+{
+    static Keys keys = load();
+    return keys;
 }
 
 // The value of that name, or null.
 const Value* find(platform::Settings settings, const char* name)
 {
-    load();
-    std::map<std::string, Key>::const_iterator key = g_keys.find(folded(settings->path));
-    if (key == g_keys.end())
+    const Keys& keys = stored();
+    Keys::const_iterator key = keys.find(folded(settings->path));
+    if (key == keys.end())
         return nullptr;
     auto value = key->second.values.find(folded(name));
     return value == key->second.values.end() ? nullptr : &value->second.second;
@@ -243,11 +248,11 @@ const Value* find(platform::Settings settings, const char* name)
 
 void store(platform::Settings settings, const char* name, const Value& value)
 {
-    load();
-    Key& key = g_keys[folded(settings->path)];
+    Keys& keys = stored();
+    Key& key = keys[folded(settings->path)];
     key.name = settings->path;
     key.values[folded(name)] = std::make_pair(std::string(name), value);
-    save();
+    save(keys);
 }
 
 }
@@ -256,9 +261,8 @@ namespace platform {
 
 bool openSettings(const char* path, Settings* settings)
 {
-    load();
     std::string full = std::string(kRoot) + path;
-    if (g_keys.find(folded(full)) == g_keys.end())
+    if (stored().count(folded(full)) == 0)
         return false;
     *settings = new SettingsKey { full };
     return true;
@@ -274,8 +278,9 @@ bool createSettings(const char* path, Settings* settings)
     if (openSettings(path, settings))
         return true;
     std::string full = std::string(kRoot) + path;
-    g_keys[folded(full)].name = full;
-    save();
+    Keys& keys = stored();
+    keys[folded(full)].name = full;
+    save(keys);
     *settings = new SettingsKey { full };
     return true;
 }

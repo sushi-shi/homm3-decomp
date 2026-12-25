@@ -12,8 +12,10 @@
 #include <cstring>
 #include <ctime>
 #include <filesystem>
+#include <optional>
 #include <set>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 namespace platform::session {
@@ -21,13 +23,17 @@ namespace {
 
 namespace fs = std::filesystem;
 
-bool g_active = false;
-std::string g_folder;
-std::string g_userRoot;
-std::string g_start;
-std::FILE* g_log = nullptr;
-// Files of the player's folder copied into start/ or written, relative.
-std::set<std::string> g_seen;
+struct Session {
+    std::string userRoot;
+    std::string folder;
+    std::string start;
+    std::FILE* log = nullptr;
+    // Files of the player's folder copied into start/ or written, relative.
+    std::set<std::string> seen;
+};
+
+// The program's session, if it keeps one.
+std::optional<Session> g_session;
 void (*g_flushRecording)() = [] {};
 
 std::string stamp(const char* format)
@@ -57,16 +63,17 @@ void rotate(const fs::path& sessions, std::size_t keep)
     }
 }
 
-// The path relative to the player's folder, or "" when it lies outside
-// it or among the sessions.
-std::string relativeToUser(const std::string& path)
+// The path relative to the player's folder, or nothing when it lies
+// outside it, is the folder itself or belongs to the sessions.
+std::optional<std::string> relativeToUser(const Session& session, const std::string& path)
 {
-    if (g_userRoot.empty() || path.size() <= g_userRoot.size()
-        || path.compare(0, g_userRoot.size(), g_userRoot) != 0 || path[g_userRoot.size()] != '/')
-        return "";
-    std::string relative = path.substr(g_userRoot.size() + 1);
+    const std::string& root = session.userRoot;
+    if (path.size() <= root.size() + 1 || path.compare(0, root.size(), root) != 0
+        || path[root.size()] != '/')
+        return std::nullopt;
+    std::string relative = path.substr(root.size() + 1);
     if (relative == "sessions" || relative.compare(0, 9, "sessions/") == 0)
-        return "";
+        return std::nullopt;
     return relative;
 }
 
@@ -74,7 +81,6 @@ std::string relativeToUser(const std::string& path)
 
 std::optional<std::string> startup(const std::string& userRoot)
 {
-    g_userRoot = userRoot;
     fs::path sessions = fs::path(userRoot) / "sessions";
     std::error_code error;
     fs::create_directories(sessions, error);
@@ -87,31 +93,23 @@ std::optional<std::string> startup(const std::string& userRoot)
         std::fprintf(stderr, "[homm3] cannot create the session folder %s\n", folder.c_str());
         return std::nullopt;
     }
-    g_folder = folder.string();
-    g_start = (folder / "start").string();
-    g_log = std::fopen((folder / "session.log").c_str(), "w");
-    g_active = true;
+    g_session.emplace();
+    g_session->userRoot = userRoot;
+    g_session->folder = folder.string();
+    g_session->start = (folder / "start").string();
+    g_session->log = std::fopen((folder / "session.log").c_str(), "w");
     // The settings are read before the game asks for any file.
     noteRead(userRoot + "/registry.reg");
-    system::installCrashHandler(g_folder + "/crash.txt", g_folder + "/last-screen.bmp");
+    system::installCrashHandler(g_session->folder + "/crash.txt",
+                                g_session->folder + "/last-screen.bmp");
     return (folder / "input.replay.gz").string();
-}
-
-bool active()
-{
-    return g_active;
-}
-
-const std::string& folder()
-{
-    return g_folder;
 }
 
 void describeHost()
 {
-    if (!g_active)
+    if (!g_session)
         return;
-    host::log("session %s", g_folder.c_str());
+    host::log("session %s", g_session->folder.c_str());
     host::log("installed game %s", host::dataRoot().c_str());
     host::log("player's folder %s", host::userRoot().c_str());
     const char* video = SDL_GetCurrentVideoDriver();
@@ -121,21 +119,21 @@ void describeHost()
 
 void log(const char* line)
 {
-    if (!g_log)
+    if (!g_session || !g_session->log)
         return;
-    std::fprintf(g_log, "%s %10u %s\n", stamp("%H:%M:%S").c_str(), host::ticks(), line);
-    std::fflush(g_log);
+    std::fprintf(g_session->log, "%s %10u %s\n", stamp("%H:%M:%S").c_str(), host::ticks(), line);
+    std::fflush(g_session->log);
 }
 
 void noteRead(const std::string& hostPath)
 {
-    if (!g_active)
+    if (!g_session)
         return;
-    std::string relative = relativeToUser(hostPath);
-    if (relative.empty() || !g_seen.insert(relative).second)
+    const std::optional<std::string> relative = relativeToUser(*g_session, hostPath);
+    if (!relative || !g_session->seen.insert(*relative).second)
         return;
     std::error_code error;
-    fs::path target = fs::path(g_start) / relative;
+    fs::path target = fs::path(g_session->start) / *relative;
     if (fs::is_directory(hostPath, error)) {
         fs::create_directories(target, error);
     } else if (fs::exists(hostPath, error)) {
@@ -146,11 +144,11 @@ void noteRead(const std::string& hostPath)
 
 void noteWritten(const std::string& hostPath)
 {
-    if (!g_active)
+    if (!g_session)
         return;
-    std::string relative = relativeToUser(hostPath);
-    if (!relative.empty() && g_seen.insert(relative).second)
-        host::log("writes %s", relative.c_str());
+    const std::optional<std::string> relative = relativeToUser(*g_session, hostPath);
+    if (relative && g_session->seen.insert(*relative).second)
+        host::log("writes %s", relative->c_str());
 }
 
 void setRecordingFlush(void (*flush)())
@@ -165,14 +163,13 @@ void flushRecording()
 
 void finish()
 {
-    if (!g_active)
+    if (!g_session)
         return;
     const char* audio = SDL_GetCurrentAudioDriver();
     host::log("audio driver %s", audio ? audio : "none");
     host::log("the program ends normally");
-    if (g_log)
-        std::fclose(g_log);
-    g_log = nullptr;
+    if (std::FILE* log = std::exchange(g_session->log, nullptr))
+        std::fclose(log);
 }
 
 }

@@ -33,8 +33,6 @@ const i32 kKeptSessions = 5;
 // beyond kKeptSessions and installs the crash handler. Gives the path of
 // the recording to write, or nothing if there can be no folder.
 std::optional<std::string> startup(const std::string& userRoot);
-bool active();
-const std::string& folder();
 
 // Writes the video driver and the session's folder to the log.
 void describeHost();

@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <cstring>
 #include <ctime>
+#include <optional>
 #include <string>
 
 #include <fcntl.h>
@@ -50,15 +51,15 @@ void check(const char* what, i32 descriptor, i64 done, u32 wanted)
 
 i32 openExisting(const char* path, i32 flags)
 {
-    std::string found = platform::files::forReading(path);
-    if (found.empty())
+    const std::optional<std::string> found = platform::files::forReading(path);
+    if (!found)
         return -1;
-    if (flags != O_RDONLY && platform::files::inInstalledGame(found)) {
+    if (flags != O_RDONLY && platform::files::inInstalledGame(*found)) {
         platform::host::log("%s belongs to the installed game and opens for reading only",
-                            found.c_str());
+                            found->c_str());
         flags = O_RDONLY;
     }
-    return openAt(found, flags);
+    return openAt(*found, flags);
 }
 
 platform::FileHandle handle(i32 descriptor)

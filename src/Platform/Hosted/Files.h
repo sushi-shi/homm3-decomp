@@ -19,6 +19,7 @@
 
 #include <cstdint>
 #include <ctime>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -33,9 +34,9 @@ extern const char kGameFolder[];
 std::string currentFolder();
 bool changeFolder(const char* gamePath);
 
-// The host path of an existing file or folder, or "" if neither root
+// The host path of an existing file or folder, or nothing if neither root
 // has one.
-std::string forReading(const char* gamePath);
+std::optional<std::string> forReading(const char* gamePath);
 
 // The host path to create or replace a file at: in the player's folder,
 // with the spelling of the folders that exist and any that do not created.

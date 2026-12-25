@@ -130,7 +130,8 @@ public:
     {
         const AVCodec* decoder = avcodec_find_decoder(AV_CODEC_ID_MP3);
         m_codec = avcodec_alloc_context3(decoder);
-        m_open = m_codec && avcodec_open2(m_codec, decoder, nullptr) == 0;
+        if (m_codec && avcodec_open2(m_codec, decoder, nullptr) != 0)
+            avcodec_free_context(&m_codec);
         m_frame = av_frame_alloc();
         m_packet = av_packet_alloc();
         m_next = m_file->packets.size();
@@ -164,7 +165,7 @@ private:
         std::size_t wanted = std::upper_bound(packets.begin(), packets.end(), index,
             [](std::size_t value, const Packet& packet) { return value < packet.first; })
             - packets.begin() - 1;
-        if (m_open)
+        if (m_codec)
             avcodec_flush_buffers(m_codec);
         for (m_next = wanted > kRunIn ? wanted - kRunIn : 0; m_next <= wanted; ++m_next)
             decode(m_next);
@@ -178,7 +179,7 @@ private:
         m_first = packet.first;
         m_count = packet.count;
         m_samples.assign(m_count * channels, 0);
-        if (!m_open)
+        if (!m_codec)
             return;
         m_packet->data = const_cast<std::uint8_t*>(&m_file->bytes[packet.offset]);
         m_packet->size = packet.size;
@@ -197,10 +198,9 @@ private:
     }
 
     std::shared_ptr<const Mp3> m_file;
-    AVCodecContext* m_codec = nullptr;
+    AVCodecContext* m_codec = nullptr;  // null if the decoder does not start
     AVFrame* m_frame = nullptr;
     AVPacket* m_packet = nullptr;
-    bool m_open = false;
     std::size_t m_next = 0;
     std::size_t m_first = 0;
     std::size_t m_count = 0;

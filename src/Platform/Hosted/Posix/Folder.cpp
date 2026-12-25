@@ -8,6 +8,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -72,23 +73,23 @@ void platform::closeFind(intptr_t search)
 
 bool platform::fileExists(const char* path)
 {
-    return !files::forReading(path).empty();
+    return files::forReading(path).has_value();
 }
 
 // Only the player's own files; the installed game stays as it is.
 bool platform::deleteFile(const char* path)
 {
-    std::string found = files::forReading(path);
-    if (found.empty()) {
+    const std::optional<std::string> found = files::forReading(path);
+    if (!found) {
         host::log("no file %s to delete in %s", path, files::currentFolder().c_str());
         return false;
     }
-    if (files::inInstalledGame(found)) {
-        host::log("%s belongs to the installed game and is not deleted", found.c_str());
+    if (files::inInstalledGame(*found)) {
+        host::log("%s belongs to the installed game and is not deleted", found->c_str());
         return false;
     }
-    if (unlink(found.c_str()) != 0) {
-        host::report("file", "cannot delete %s: %s", found.c_str(), std::strerror(errno));
+    if (unlink(found->c_str()) != 0) {
+        host::report("file", "cannot delete %s: %s", found->c_str(), std::strerror(errno));
         return false;
     }
     return true;
