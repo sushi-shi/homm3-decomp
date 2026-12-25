@@ -6,7 +6,8 @@ import sys
 import tempfile
 import unittest
 
-from homm3.analysis.compiler_warnings import aggregate, parse_diagnostics, run_job, write_report
+from homm3.analysis.compiler_warnings import (aggregate, parse_diagnostics, physical_lines, run_job,
+                                              widen_loop_scopes, write_report)
 
 
 class CompilerWarningTests(unittest.TestCase):
@@ -115,6 +116,47 @@ Z:\\sdk\\INCLUDE\\VECTOR(10) : warning C4100: unused
                                   object=str(Path(directory) / "a.obj")), timeout=5)
             self.assertEqual(result["returncode"], 0)
             self.assertEqual(result["status"], "missing-object")
+
+    def test_widened_loop_scope_keeps_every_line_number(self):
+        text = "void f() {\n  for (int i = 0; i < 3; i++)\n    g(i);\n  g(i);\n  g(other);\n}\n"
+        widened = widen_loop_scopes(text, [(4, "i"), (5, "other")])
+        self.assertEqual(widened.split("\n")[1], "  int i; for (i = 0; i < 3; i++)")
+        self.assertEqual(len(widened.split("\n")), len(text.split("\n")))
+        self.assertEqual(widen_loop_scopes(text, [(5, "other")]), text)
+
+    def test_only_the_nearest_earlier_loop_is_widened(self):
+        text = "for (int i = 0;;) a();\nfor (int i = 0;;) b();\nc(i);\nfor (int i = 0;;) d();"
+        self.assertEqual(widen_loop_scopes(text, [(3, "i")]).split("\n"),
+                         ["for (int i = 0;;) a();", "int i; for (i = 0;;) b();", "c(i);",
+                          "for (int i = 0;;) d();"])
+
+    def test_line_directives_are_blanked_in_place(self):
+        self.assertEqual(physical_lines("a\r\n#line 99\r\n  # line 7 \"b.cpp\"\r\nc // #line 5\r\n"),
+                         "a\r\n\r\n\r\nc // #line 5\r\n")
+
+    def test_clang_reads_a_unit_again_when_a_loop_scope_stopped_it(self):
+        # The stand-in compiler rejects `i` unless an overlay presents the copy.
+        compiler = ("import json, pathlib, sys\n"
+                    "source = pathlib.Path(sys.argv[-1])\n"
+                    "maps = [a.split(':', 1)[1] for a in sys.argv if a.endswith('.overlay.json')]\n"
+                    "for f in (json.loads(pathlib.Path(maps[0]).read_text())['roots'] if maps else []):\n"
+                    "    if f['name'] == str(source): source = pathlib.Path(f['external-contents'])\n"
+                    "if 'int i; for' not in source.read_text():\n"
+                    "    print(f\"{sys.argv[-1]}:2:3: error: use of undeclared identifier 'i'\")\n"
+                    "    sys.exit(1)\n")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "cl.py").write_text(compiler)
+            (root / "a.cpp").write_text("for (int i = 0;;) a();\nb(i);\n")
+            (root / "logs").mkdir()
+            wrapper = root / "cl"
+            wrapper.write_text(f"#!/bin/sh\nexec {sys.executable} {root / 'cl.py'} \"$@\"\n")
+            wrapper.chmod(0o755)
+            result = run_job(dict(compiler="clang", unit="a", source="a.cpp", beside={},
+                                  command=[str(wrapper), str(root / "a.cpp")], directory=directory,
+                                  env=dict(os.environ), log_path=str(root / "logs/a.log")), timeout=30)
+            self.assertEqual(result["status"], "complete")
+            self.assertEqual((root / "a.cpp").read_text(), "for (int i = 0;;) a();\nb(i);\n")
 
 
 if __name__ == "__main__":

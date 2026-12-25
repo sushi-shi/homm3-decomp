@@ -75,7 +75,19 @@ MSVC is the matching verdict.
 
 The two compilers can disagree about legal legacy source. For example, the
 existing VC6 `deque` header's dependent-base member lookup can fail in Clang.
-Such errors are retained and affected TUs are marked incomplete. An error-free
+Three differences of VC6 are handled instead of reported as errors:
+
+- The address of a temporary (`&CMCClaimMine(id, owner)`) stays a warning.
+- A variable declared in a `for` header lives on after the loop. If that stops
+  a TU, the audit reads it again from a copy that declares the variable before
+  the loop.
+- A header that retail kept beside a source is presented in that directory.
+
+The copies also drop `#line` directives, so a diagnostic names the line the
+file has it on. Line numbers are otherwise those of the source.
+
+Other errors are retained and affected TUs are marked incomplete. After an
+error Clang still parses the TU but prints no uninitialized-read diagnostic. An error-free
 MSVC build does not make the corresponding Clang diagnostic pass complete.
 
 ## Counting and interpretation

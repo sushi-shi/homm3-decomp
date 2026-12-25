@@ -26,7 +26,7 @@ import time
 from homm3 import manifest
 from homm3.core import images
 from homm3.build.compilation_database import commands
-from homm3.core import cc_wrap, clang, common
+from homm3.core import cc_wrap, clang, common, retail_source
 from homm3.vc6 import _toolchain
 from homm3.core.images import path as _image_path
 
@@ -36,7 +36,12 @@ CLANG_OPTIONS = [
     "-fno-color-diagnostics", "-fno-caret-diagnostics",
     "-fdiagnostics-format=clang", "-fdiagnostics-show-option",
     "-ftemplate-backtrace-limit=0",
+    # VC6 allows `&Temporary()` and the game sends its messages that way. As
+    # an error it hides every later flow diagnostic of the TU.
+    "-Wno-error=address-of-temporary",
 ]
+UNDECLARED = re.compile(r"use of undeclared identifier '(\w+)'")
+LINE_DIRECTIVE = re.compile(r"^[ \t]*#[ \t]*line\b[^\r\n]*", re.M)
 CLANG_DIAGNOSTIC = re.compile(
     r"^(.*?):(\d+):(\d+): (warning|error|fatal error|note): (.*)$")
 MSVC_DIAGNOSTIC = re.compile(
@@ -157,7 +162,72 @@ def source_inventory(root: Path) -> dict[str, str]:
             for name in paths if (root / name).is_file()}
 
 
+def physical_lines(text: str) -> str:
+    """The source without `#line` directives, so that a diagnostic names the
+    line the file has it on instead of the original `__LINE__`."""
+    return LINE_DIRECTIVE.sub("", text)
+
+
+def widen_loop_scopes(text: str, uses: list[tuple[int, str]]) -> str:
+    """Declare a loop variable in front of its loop, as VC6 scopes it, for
+    each (line, name) that Clang calls undeclared. Every line keeps its
+    number. A name without an earlier loop is left alone.
+
+        for (int i = 0; ...)   ->   int i; for (i = 0; ...)
+    """
+    lines = text.split("\n")
+    for row, name in uses:
+        loop = re.compile(rf"\bfor \(((?:unsigned )?\w+) ({re.escape(name)}\b)")
+        for index in range(min(row, len(lines)) - 1, -1, -1):
+            if loop.search(lines[index]):
+                lines[index] = loop.sub(r"\1 \2; for (\2", lines[index], count=1)
+                break
+    return "\n".join(lines)
+
+
+def write_overlay(log: Path, source: Path, copy: Path | None, beside: dict[str, str]) -> list[str]:
+    """The Clang options that present `copy` under the source's own name and
+    each header of `beside` ({name: header}) in the source's directory."""
+    files = [{"name": str(source.parent / name), "type": "file",
+              "external-contents": header, "use-external-name": True}
+             for name, header in beside.items()]
+    if copy:
+        files.append({"name": str(source), "type": "file",
+                      "external-contents": str(copy), "use-external-name": False})
+    overlay = log.with_suffix(".overlay.json")
+    overlay.write_text(json.dumps({"version": 0, "roots": files}, indent=1))
+    return ["/clang:-ivfsoverlay", "/clang:" + str(overlay)]
+
+
+def with_vc6_loop_scopes(job: dict, diagnostics: list[dict]) -> dict | None:
+    """The Clang job again, reading a copy of its source with VC6's loop
+    scopes; None when a loop scope is not what stopped it."""
+    source = Path(job["directory"]) / job["source"]
+    uses = [(d["line"], match[1]) for d in diagnostics
+            if d["severity"] == "error" and d["path"] == str(source)
+            and (match := UNDECLARED.match(d["message"]))]
+    text = physical_lines(source.read_bytes().decode("latin1"))
+    widened = widen_loop_scopes(text, uses)
+    if widened == text:
+        return None
+    log = Path(job["log_path"])
+    copy = log.with_suffix(source.suffix)
+    copy.write_bytes(widened.encode("latin1"))
+    command = list(job["command"])
+    command[1:1] = write_overlay(log, source, copy, job["beside"])
+    return dict(job, command=command)
+
+
 def run_job(job: dict, timeout: float) -> dict:
+    result = run_once(job, timeout)
+    if job["compiler"] == "clang" and result["status"] == "compile-error":
+        retry = with_vc6_loop_scopes(job, result["diagnostics"])
+        if retry is not None:
+            result = run_once(retry, timeout)
+    return result
+
+
+def run_once(job: dict, timeout: float) -> dict:
     started = time.monotonic()
     with Path(job["log_path"]).open("wb") as log:
         process = subprocess.Popen(
@@ -318,13 +388,25 @@ def main(argv=None) -> int:
         # needs the lowercase mirror the editor database uses.
         includes = [clang.lowercase_include(path, root) for path in Project(root).includes]
         rows = commands(dict(data, unit=units), root, exe, [mirror, *includes])
+        presented = retail_source.presentations(root, data["unit"])
         for unit, row in zip(units, rows):
             command = [a for a in row["arguments"] if a not in {"-Wno-everything", "/c"}]
             command[1:1] = ["/clang:" + option for option in CLANG_OPTIONS]
             command.insert(-1, "--")
+            log = out / "logs" / (unit["unit"] + ".clang.log")
+            # A header retail kept beside this source stands elsewhere in the tree.
+            beside = {name.rsplit("\\", 1)[1]: str(root / header) for name, header in
+                      retail_source.headers_beside(root, presented[unit["unit"]].source)}
+            source, copy = root / unit["source"], None
+            text = source.read_bytes().decode("latin1")
+            if physical_lines(text) != text:
+                copy = log.with_suffix(source.suffix)
+                copy.write_bytes(physical_lines(text).encode("latin1"))
+            if beside or copy:
+                command[1:1] = write_overlay(log, source, copy, beside)
             jobs.append(dict(compiler="clang", unit=unit["unit"], source=unit["source"],
                              command=command, env=dict(os.environ), directory=str(root),
-                             log_path=str(out / "logs" / (unit["unit"] + ".clang.log"))))
+                             beside=beside, log_path=str(log)))
     if "msvc" in selected:
         binaries = {name: str(_toolchain.resolve(name)) for name in ["CL.EXE", "C1.DLL", "C1XX.DLL", "C2.DLL"]}
         compilers["msvc"] = dict(binaries=binaries, identities={name: _toolchain.PINNED[name] for name in binaries},
