@@ -407,7 +407,8 @@ int font::LineLength(const char* str, int boxWidth) const
 }
 
 // Retail bug: A newline stops the inner loop without advancing idx,
-// so the outer loop repeats forever.
+// so the outer loop repeats forever. The game uses this only for
+// single lines, so none of its own texts gets here with a newline.
 VA(0x004b5920, 0x64)
 DC_ADDRESS(0x0a2554, 0x74)
 MAC_ADDRESS(0x0c97dc, 0xac)
@@ -570,7 +571,8 @@ void font::wrap_text(const char* str, int boxWidth,
             spaceCount = 0;
             spaceWidth = 0;
             // Retail bug: If a single character is wider than the box,
-            // this loop keeps appending empty lines.
+            // this loop keeps appending empty lines. The game's boxes are
+            // all wider than its widest character.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
                     charWidth = GetCharacterWidth(*p);
