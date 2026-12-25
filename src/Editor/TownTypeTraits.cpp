@@ -770,10 +770,9 @@ void InitializeTownTypeTraitsTable()
             { eTextTableDwelling, 89 }, { eTextTableDwelling, 96 }, { eTextTableDwelling, 90 },
             { eTextTableDwelling, 97 }
         },
-        // Retail bug: the first and the third special building have each
-        // other's name. What the editors call the Cage of Warlords the game
-        // builds as the one that gives a defending hero +2 defense
-        // (const_glyphs_of_fear), and the other way round.
+        // Retail bug: the Cage of Warlords and the Blood Obelisk have each
+        // other's name. A town that a map gives the Cage has the Obelisk in
+        // the game, and the other way round.
         {   // Fortress
             { eTextTableNeutral, 11 }, { eTextTableNeutral, 12 }, { eTextTableNeutral, 13 },
             { eTextTableNeutral, 7 }, { eTextTableNeutral, 8 }, { eTextTableNeutral, 9 },
