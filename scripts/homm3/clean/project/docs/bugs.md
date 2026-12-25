@@ -146,6 +146,8 @@ branch can fix some of them with a build option.
   [command.cpp](../src/Game/command.cpp))
 - **Advanced Forgetfulness hits every enemy.** Its description says one
   stack. ([spelldefs.cpp](../src/Game/spelldefs.cpp))
+- **Faerie Dragons cast without their own sound.** It ships with the game,
+  but is never loaded. (`LoadResources`, [army.cpp](../src/Game/army.cpp))
 - **After 20 stacks nothing more can be summoned or cloned,** even if most
   of them are dead. (`AbleToSummonElemental`,
   [spells.cpp](../src/Game/spells.cpp))
