@@ -525,6 +525,38 @@ reached any square on the original's screen; they still reach those 19
 columns, and no more on a wider one. The test `widths` plays a week at several
 widths and compares the saved games byte for byte.
 
+## Gamepads on Linux and the Mac
+
+A gamepad that SDL3 knows can be connected before or while the game runs.
+Xbox, PlayStation and Nintendo gamepads all do what the Switch's controls do
+([switch.md](switch.md#controls)):
+
+| Switch | Xbox | PlayStation |
+| --- | --- | --- |
+| A, B | A, B | Cross, Circle |
+| X, Y | Y, X | Triangle, Square |
+| L, R | LB, RB | L1, R1 |
+| ZL, ZR | LT, RT | L2, R2 |
+| Plus | Menu | Options |
+| Minus | View | Create, or Share |
+
+A touchpad works as a laptop's: one finger moves the pointer, a press clicks
+there, two fingers scroll the map, a list or a text, and two that spread or
+close in change the map's scale.
+
+While a gamepad is used, the pointer moves with every frame and a chosen row
+stays in view as its list scrolls. A mouse that moves brings the original's
+way back. Escape closes every window while a gamepad is connected.
+Recordings keep all this, and a replay does not read the devices.
+
+There is no keyboard on the screen, so the name of a saved game needs a real
+one. On Linux SDL reads a touchpad only with access to the gamepad's
+`/dev/hidraw`, which Steam's udev rules give. A build with `HOMM3_SDL2` has no gamepads.
+
+[Hosted/Controls.cpp](../src/Platform/Hosted/Controls.cpp) has what the
+controls do, and
+[Desktop/Gamepad.cpp](../src/Platform/Desktop/Gamepad.cpp) reads them. The
+test `gamepad` uses SDL's virtual ones.
 
 ## The browser
 

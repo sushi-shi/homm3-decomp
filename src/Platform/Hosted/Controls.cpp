@@ -407,7 +407,7 @@ bool fingerIsUp()
 void comeHomeInTime(float seconds, const GiveInput& give)
 {
     // These two are for the drawn pointer.
-    bool pointerUsed = stickIsUsed(g_pad.now.left) || (g_pad.now.buttons & buttonZR);
+    bool pointerUsed = stickIsUsed(g_pad.now.left) || (g_pad.now.buttons & (buttonZR | buttonClick));
     if (pointerUsed)
         focusLeads = false;
     if (!drawnPointer.held || !fingerIsUp())
@@ -723,6 +723,159 @@ void scrollMap(float seconds, const GiveInput& give)
     rest.y -= dy;
     if (dx || dy)
         give(scrollAction(dx, dy));
+}
+
+// --- The touchpad of a gamepad ---------------------------------------------------
+
+// The player does not see where a finger is on it, so it works as a laptop's:
+//
+//     none --one---> pointing    moves the pointer
+//       |  --two---> undecided --both go one way------> scrolling
+//       |                      --nearer or further----> scaling
+//       +<-- all up --- done <-- one of the two is up
+//
+// Ways count in the touchpad's width. A thumb that only rests there moves
+// nothing.
+const float kPadRest = 0.015f;
+const float kPadDecides = 0.03f;
+const float kPadLeastApart = 0.08f;
+// Pixels for the whole width: slowly, and at kPadFastWay widths a second.
+const float kPadPointer = 450.0f;
+const float kPadFarPointer = 1300.0f;
+const float kPadFastWay = 2.5f;
+const float kPadScroll = 900.0f;
+
+struct PadPointing {
+    Point at;
+    float speed = 0;
+    bool moves = false;
+};
+struct PadUndecided {
+    Point middle;
+    float apart;
+};
+struct PadScrolling {
+    Point begun;  // on the touchpad
+    Point from;   // on the picture
+};
+struct PadScaling {
+    float apart;
+};
+struct PadDone {};
+std::variant<NoFinger, PadPointing, PadUndecided, PadScrolling, PadScaling, PadDone> g_padTouch;
+
+void pointByPad(PadPointing& pointing, Point at, float passed, const GiveInput& give)
+{
+    // A press moves the finger a little, and the click is to stay in place.
+    if (g_pad.down() & buttonClick)
+        pointing = { at };
+    const float dx = at.x - pointing.at.x;
+    const float dy = at.y - pointing.at.y;
+    if (!pointing.moves && std::hypot(dx, dy) < kPadRest)
+        return;
+    pointing.at = at;
+    if (!pointing.moves) {
+        // The way that decided it is not one to go.
+        pointing.moves = true;
+        return;
+    }
+    if (passed > 0)
+        pointing.speed += (std::hypot(dx, dy) / passed - pointing.speed) * std::min(passed / kSpeedSeconds, 1.0f);
+    if (dx == 0 && dy == 0)
+        return;
+    const float fast = std::min(pointing.speed / kPadFastWay, 1.0f);
+    const float scale = kPadPointer + (kPadFarPointer - kPadPointer) * fast;
+    focusLeads = false;
+    comeHome(give);
+    pointerIsFinger = false;
+    const Point next = clamped({ g_pointer.x + dx * scale, g_pointer.y + dy * scale });
+    const bool moved = static_cast<i32>(next.x) != static_cast<i32>(g_pointer.x)
+        || static_cast<i32>(next.y) != static_cast<i32>(g_pointer.y);
+    g_pointer = next;
+    if (moved)
+        give(pointerAction(Kind::Move, g_pointer));
+}
+
+bool onMap()
+{
+    return screen() == Screen::Map || screen() == Screen::WorldView;
+}
+
+void decidePad(const PadUndecided& undecided, Point middle, float apart, const GiveInput& give)
+{
+    const float way = std::hypot(middle.x - undecided.middle.x, middle.y - undecided.middle.y);
+    const float change = std::abs(apart - undecided.apart);
+    if (std::max(way, change) < kPadDecides)
+        return;
+    if (change > way) {
+        if (onMap())
+            g_padTouch = PadScaling { undecided.apart };
+        else
+            g_padTouch = PadDone {};
+        return;
+    }
+    const std::optional<Point> from = onMap() ? g_pointer : listToScroll();
+    if (!from || g_mapScroll.going || !fingerIsUp()) {
+        g_padTouch = PadDone {};
+        return;
+    }
+    focusLeads = false;
+    comeHome(give);
+    // The pointer may have come from elsewhere.
+    const Point begins = onMap() ? g_pointer : *from;
+    give(pointerAction(Kind::ScrollStart, begins));
+    g_finger = Scrolling { begins, { 0, 0 } };
+    g_padTouch = PadScrolling { middle, begins };
+}
+
+void scaleByPad(PadScaling& scaling, float apart, const GiveInput& give)
+{
+    const i32 steps = pinchSteps(scaling.apart, apart);
+    if (steps == 0)
+        return;
+    const Point middle = { 304.0f + window::margin(), 270 };
+    ReplayAction action = pointerAction(Kind::Zoom, gameScrollsAt(g_pointer) ? g_pointer : middle);
+    action.steps = steps;
+    give(action);
+}
+
+// True while it scrolls, as the finger of a touch screen does.
+bool followPad(float passed, const GiveInput& give)
+{
+    const Devices& devices = g_pad.now;
+    if (devices.padFingers > 0 && std::holds_alternative<RunningOut>(g_finger))
+        endScroll(give);
+    Scrolling* scrolling = std::get_if<Scrolling>(&g_finger);
+    if (devices.padFingers < 2) {
+        if (std::holds_alternative<PadScrolling>(g_padTouch) && scrolling)
+            letGo(*scrolling, give);
+        if (devices.padFingers == 0) {
+            g_padTouch = NoFinger {};
+            return false;
+        }
+        if (std::holds_alternative<NoFinger>(g_padTouch))
+            g_padTouch = PadPointing { devices.padFinger[0] };
+        else if (PadPointing* pointing = std::get_if<PadPointing>(&g_padTouch))
+            pointByPad(*pointing, devices.padFinger[0], passed, give);
+        else
+            g_padTouch = PadDone {};
+        return false;
+    }
+    const Point one = devices.padFinger[0];
+    const Point other = devices.padFinger[1];
+    const Point middle = { (one.x + other.x) / 2, (one.y + other.y) / 2 };
+    const float apart = std::max(std::hypot(one.x - other.x, one.y - other.y), kPadLeastApart);
+    if (std::holds_alternative<NoFinger>(g_padTouch) || std::holds_alternative<PadPointing>(g_padTouch)) {
+        g_padTouch = PadUndecided { middle, apart };
+    } else if (const PadUndecided* undecided = std::get_if<PadUndecided>(&g_padTouch)) {
+        decidePad(PadUndecided(*undecided), middle, apart, give);
+    } else if (PadScaling* scaling = std::get_if<PadScaling>(&g_padTouch)) {
+        scaleByPad(*scaling, apart, give);
+    } else if (const PadScrolling* pad = std::get_if<PadScrolling>(&g_padTouch); pad && scrolling) {
+        scrollTo(*scrolling, { pad->from.x + (middle.x - pad->begun.x) * kPadScroll,
+                               pad->from.y + (middle.y - pad->begun.y) * kPadScroll }, passed, give);
+    }
+    return std::holds_alternative<PadScrolling>(g_padTouch);
 }
 
 // --- Held keys ----------------------------------------------------------------
@@ -1082,12 +1235,14 @@ bool poll(i32 pointerX, i32 pointerY, const GiveInput& give)
     pressUse(give);
     pressZR(give);
     buttons(kRightButtons, Kind::RightDown, Kind::RightUp, give);
+    buttons(buttonClick, Kind::LeftDown, Kind::LeftUp, give);
     pressKeys(give);
     holdToEndTurn(seconds, give);
     openByHolding(seconds, give);
     scrollMap(seconds, give);
     repeatingKeys(seconds, give);
-    followFinger(seconds, passed, give);
+    if (!followPad(passed, give))
+        followFinger(seconds, passed, give);
     return moved;
 }
 

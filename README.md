@@ -29,8 +29,8 @@ If Nix says that `nix-command` or `flakes` is disabled, add
 
 ## Play on a Mac
 
-This version is new. It builds and passes its tests, but nobody has played it on
-a Mac yet.
+This version is new. It has been played on a Mac, also with a PS5 controller.
+[Gamepads](docs/porting.md#gamepads-on-linux-and-the-mac)
 
 You need Apple's command line tools (`xcode-select --install`),
 [CMake](https://cmake.org) and [Ninja](https://ninja-build.org):
