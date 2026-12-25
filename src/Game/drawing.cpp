@@ -216,7 +216,7 @@ bool combatManager::show_creature_spell_error(
             && current_army->armyType == eCreatureOgreMage) {
         return false;
     }
-    if (!(targetArmy->Is(creatureDead))
+    if (!targetArmy->Is(creatureDead)
             && current_army->armyType == eCreaturePitFoe) {
         return false;
     }
@@ -262,7 +262,7 @@ bool combatManager::show_creature_spell_error(
         break;
 
     case eCreaturePitFoe:
-        if (!(targetArmy->Is(creatureAlive))) {
+        if (!targetArmy->Is(creatureAlive)) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT],
                     GetArmyName(eCreatureSingleHornedDemon));
             return true;
@@ -285,7 +285,7 @@ bool combatManager::show_creature_spell_error(
         // they lack the power to raise themselves. They never can.
         if (targetArmy->origNumTroops <= targetArmy->numTroops)
             return false;
-        if (!(targetArmy->Is(creatureAlive))) {
+        if (!targetArmy->Is(creatureAlive)) {
             strcpy(buffer, (*GameText)[GENERAL_TEXT_RESURRECTION_LIVING_ONLY]);
             return true;
         }

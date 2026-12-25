@@ -1056,7 +1056,7 @@ void townManager::SetupExtraStuff()
             // a Shipyard without water and buildings the map forbids. A
             // horde building comes before its dwelling, which then counts as
             // built, and the town has none of those creatures for hire.
-            if (!(currTown->HasBuilding(i, true))
+            if (!currTown->HasBuilding(i, true)
                 && (gTownEligibleBuildMask[currTown->townType] & bitNumber[i]))
                 currTown->BuildBuilding(i, false, true);
         }
@@ -1728,7 +1728,7 @@ void townManager::SetupTown(bool fade)
                 if (!objects[numObjects])
                     MemError();
                 if (objects[numObjects]->objBorder) {
-                    if (!(currTown->HasBuilding(objToLoad, false))) {
+                    if (!currTown->HasBuilding(objToLoad, false)) {
                         objects[numObjects]->objBorder->status
                             &= ~widget::WIDGET_ACTIVE;
                         objects[numObjects]->visible = 0;
@@ -1748,7 +1748,7 @@ void townManager::SetupTown(bool fade)
             i32 objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
             if (objToLoad != -1) {
                 if (objects[numObjects]->objBorder) {
-                    if (!(currTown->HasBuilding(objToLoad, false))) {
+                    if (!currTown->HasBuilding(objToLoad, false)) {
                         objects[numObjects]->objBorder->status
                             &= ~widget::WIDGET_ACTIVE;
                         objects[numObjects]->visible = 0;
@@ -3929,7 +3929,7 @@ void townManager::handle_hall_click()
         townHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (townHero && townHero->HasArtifact(eArtifactHolyGrail)
-        && !(currTown->HasBuilding(HOLY_GRAIL_ID, false))
+        && !currTown->HasBuilding(HOLY_GRAIL_ID, false)
         && gpCurPlayer->IsLocalHuman()) {
         if (currTown->is_legal_building(HOLY_GRAIL_ID)) {
             NormalDialog((*GameText)[GENERAL_TEXT_GRAIL_HOME_PROMPT], NORMAL_DIALOG_YESNO);
