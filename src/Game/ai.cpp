@@ -2111,6 +2111,8 @@ void combatManager::berserk_attack(army* current_army, const army* target)
         hex = target->get_second_grid_index();
     gpSearchArray->FindCombatPath(current_army, -1, hex, InPlacementPhase,
                                   COMBAT_PATH_SEARCH_LIMIT);
+    // Retail bug: The path leads to the main hex only. If a wide target can
+    // be reached only at its other hex, the berserk stack skips its turn.
     if (gpSearchArray->get_path_steps() == 0) {
         giNextAction = COMBAT_ACTION_SKIP_TURN;
         return;

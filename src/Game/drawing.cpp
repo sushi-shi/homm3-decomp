@@ -750,6 +750,9 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     int i;
     hexcell* tcell;
     int iCopyHeight;
+    // Retail bug: old_hexes outlives the battle. If the other player drops
+    // out while a hex is shaded, the next battle restores that hex with
+    // background_offset at -1 and reads in front of the saved picture.
     for (i = 0; i < old_hexes.size(); ++i) {
         tcell = &cell[old_hexes[i]];
         iCopyHeight = COMBAT_HEX_HEIGHT;
@@ -886,6 +889,9 @@ void combatManager::DrawFrame(bool update,
         LimitToExtent = 0;
         bLimitCreatureEffect = bLimitDraw = false;
         if (bBackgroundDrawn) {
+            // Retail bug: Only the chat area gets a clean background, but
+            // all stacks are drawn again. Their half-transparent shadows get
+            // darker with each chat change.
             SaveScreenPostGrid->Draw(
                 mainWindow->m_chatWidget->x,
                 mainWindow->m_chatWidget->y,

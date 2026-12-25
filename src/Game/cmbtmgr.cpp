@@ -1203,6 +1203,10 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
         if (iPlayer[i] >= 0) {
             IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
             IsLocalHuman[i] = gpGame->IsLocalHuman(iPlayer[i]);
+            // Retail bug: This looks at all heroes of the player, but a
+            // network battle sends only the two that fight. If another hero
+            // has just put on the Angelic Alliance, the two computers
+            // disagree about morale and the battle falls out of step.
             m_hasAngelicAlliance[i] =
                 gpGame->player[iPlayer[i]].hasGivenArtifact(eArtifactAngelicAlliance);
         } else {
@@ -1633,6 +1637,9 @@ const char* combatManager::GetBackgroundName()
         background = SiegeBkgNames[combatTown->townType];
     } else if (m_magicTerrain != MAGIC_TERRAIN_INVALID
                && m_magicTerrain != MAGIC_TERRAIN_COAST) {
+        // Retail bug: When two boats meet on magical terrain, the open field
+        // is drawn instead of the ships. The hexes between the hulls are
+        // still blocked, with nothing there to see.
         background = magicTerrainBkgNames[m_magicTerrain];
     } else if (Heroes[COMBAT_ATTACKER]
                && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT)
@@ -1753,6 +1760,9 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         return;
     if (!stack->numTroops)
         return;
+    // Retail bug: A stack that was blinded or turned to stone by the
+    // retaliation can still get the good morale message, but NextArmy then
+    // skips it.
     if (SRandom(1, GOOD_MORALE_LUCK_ROLL) > stack->GetMorale(true))
         return;
     stack->sMonInfo.attributes &= ~creatureDone;
@@ -1814,6 +1824,9 @@ bool combatManager::check_fear(army* selected)
     army* stack = Armies[opposingSide];
     count = numArmies[opposingSide];
     while (count--) {
+        // Retail bug: A clone whose time ran out keeps its numTroops, and
+        // nobody asks whether the stack is dead. Gone Azure Dragon clones
+        // still frighten the enemy.
         if (stack->armyType == eCreatureAzureDragon)
             azureDragons += stack->numTroops;
         stack++;
@@ -2801,6 +2814,9 @@ bool combatManager::should_lower_door(army* this_army, long hex) const
     if (this_army->get_controlling_side() != 1
         || fortificationLevel == eFortificationNone || iDoorStatus != DOOR_UP)
         return false;
+    // Retail bug: The outer hex belongs to the moat only in a Fortress, as
+    // TestRaiseDoor knows. In other towns a defender who merely steps there
+    // lowers the bridge.
     if (hex == DOOR_GRIDINDEX || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
         return true;

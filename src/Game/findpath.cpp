@@ -1154,6 +1154,9 @@ bool searchArray::FindCombatPath(const army* current_army,
                             && is_moat(pc.x + current_army->OffsetToFront()))
                         in_moat = true;
                 }
+                // Retail bug: A flyer may attack from a hex it can only pass
+                // over. A fully surrounded enemy is offered as a target, but
+                // there is nowhere to land and the turn is lost.
                 if (enemyCost <= limit && !in_moat) {
                     if (check_enemy_armies(adjacent, enemyCost, current_group,
                                          destination)

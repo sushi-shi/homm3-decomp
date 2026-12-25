@@ -222,6 +222,8 @@ static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityCreatureUniversal, { eCreatureYoungBehemoth }, 5, 5, 10 },
     { eHeroAbilityCreatureUniversal, { eCreatureBlackKnight }, 5, 5, 10 },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
+    // Retail bug: Roland's Swordsmen get no bonus. The game adds only the
+    // upgrade of the creature named here, never its base form.
     { eHeroAbilityCreature, { eCreatureCrusader } },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
     { eHeroAbilityCreature, { eCreatureOgre } },

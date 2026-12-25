@@ -1281,6 +1281,8 @@ void army::range_attack()
         Turn(true);
     }
     range_attack(target);
+    // Retail bug: The second volley does not ask for another shot, so a
+    // stack with one shot left still shoots twice.
     if (Is(creatureTwoAttacks) && target->numTroops > 0)
         range_attack(target);
     if (armyType == eCreatureBallista && target->numTroops > 0
@@ -1849,8 +1851,13 @@ void army::do_attack(int direction)
         armyToAttack->residualParalyze = true;
     bool incapacitated = do_attack(armyToAttack, direction);
     joustBonus = 0;
+    // Retail bug: Nothing checks that the attacker is still alive. If Fire
+    // Shield has just killed it, the defender strikes an empty hex and uses
+    // up a retaliation.
     if (armyToAttack->numTroops > 0
         && armyToAttack->can_retaliate(*this) && !incapacitated) {
+        // Retail bug: Quick combat has nothing to show but still waits here,
+        // and again before a second strike.
         GameTime::Delay(static_cast<int>(
             150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         gpCombatManager->currControl = 1 - gpCombatManager->currControl;
@@ -1967,6 +1974,9 @@ bool army::WalkTo(int destIndex, bool restore_facing)
         }
         Walk(gpSearchArray->get_step(i), i == stop, initial_walk);
         initial_walk = false;
+        // Retail bug: After an obstacle hurts the stack, Extent is empty.
+        // The next step does not measure it again, so its first frame is
+        // drawn over the standing stack.
         check_obstacle_attacks(i != stop);
         if (numTroops <= 0) {
             succeeded = false;
@@ -2216,6 +2226,8 @@ MAC_ADDRESS(0x04e840, 0x118)
 DC_LOC(2790, 8)
 bool army::can_shoot(const army* excluded) const
 {
+    // Retail bug: A ballista never runs out. Its shots count down past zero
+    // and it keeps shooting.
     if (armyType == eCreatureBallista
         || armyType == eCreatureArrowTower)
         return true;
@@ -2744,6 +2756,8 @@ int army::Damage(int damage)
 {
     damage += residualDamage;
     int killed = damage / sMonInfo.hitPoints;
+    // Retail bug: The remainder stays after the last creature dies, so
+    // get_total_hit_points can be negative for a dead stack.
     residualDamage = damage % sMonInfo.hitPoints;
     if (Is(creatureClone)) {
         killed = numTroops;
@@ -3214,6 +3228,9 @@ void army::get_berserk_targets(army_array& armies) const
                 || target->armyType == eCreatureArrowTower)
                 continue;
             if (canShootTarget) {
+                // Retail bug: Only the main hex of a wide stack counts. A
+                // berserk shooter can pass over the nearest stack when its
+                // other hex is the closer one.
                 value = combatManager::get_distance(gridIndex, target->gridIndex);
             } else {
                 if (!gpCombatManager->cell[target->gridIndex].bValidMove)
@@ -3413,6 +3430,9 @@ static TWallTargetId choose_wall_target(TWallTargetId wall,
             continue;
         if (!gpCombatManager->valid_wall_target(targets[i]))
             continue;
+        // Retail bug: The main building comes last in the list, right after
+        // the lower tower. A stray shot at it goes to the lower part of the
+        // wall, although it stands higher than the gate.
         long distance = abs(targets[i] - wall);
         if (distance > bestDistance)
             continue;
@@ -3440,6 +3460,9 @@ void army::AttackWall(int iTargetGridIndex)
     gpCombatManager->TurnOffHighlighter(true);
     TWallTargetId wall;
     wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
+    // Retail bug: A shot at a wall never lowers numShots, and no caller asks
+    // whether any are left. Cyclopes that have run out can still batter the
+    // walls.
     long level;
     hero* controller = get_controller();
     switch (armyType) {
@@ -3539,6 +3562,9 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     int startY = gpCombatManager->cell[gridIndex].refY
                  + sMonFrameInfo.iMissileOffset[MISSILE_POSE_LEVEL][1];
 
+    // Retail bug: The stack never turns. A Cyclops that has walked past the
+    // wall throws the rock over its shoulder.
+    //
     // Dead in retail (never read; SoD 3.1 /Od 0x483df5, unconfirmed in
     // Complete): the leftward-shot flag of cmbtmgr's missile flights.
     bool flipped = false;
@@ -3552,6 +3578,8 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     if (dx == 0) {
         angle = (dy > 0) ? -90 : 90;
     } else {
+        // Retail bug: Screen y grows downward and dy is not negated. The
+        // shooter aims up at a low wall and down at a high one.
         const float RADIANS_TO_DEGREES = DATA_COMPGEN(
             0x0063b8f0, missileRadiansToDegrees, 57.2957763671875f);
         angle = static_cast<float>(
@@ -3596,6 +3624,8 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
         gpCombatManager->DrawFrame(true, true, false, delay, true, true);
     }
 
+    // Retail bug: The frames after the release are never shown. The shooter
+    // snaps back to standing as the rock leaves its hands.
     currFrameType = cs_wait;
     currFrameIndex = 0;
     gpCombatManager->ShootBallisticMissile(startX, startY, destX, destY,
@@ -3913,6 +3943,9 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         gpCombatManager->LimitToExtent = 1;
         gpCombatManager->DrawFrame(false, false, false, 0, false);
         gpCombatManager->LimitToExtent = 0;
+        // Retail bug: The timer is not restarted for a new animation. After
+        // a long wait, as for a sound to end, it is overdue and the second
+        // frame replaces the first at once.
         GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
@@ -3999,6 +4032,8 @@ void army::new_turn()
             || ((akCreatureTypeTraits[armyType].attributes & creatureAlive)
                 && gpCombatManager->Heroes[group] != NULL
                 && gpCombatManager->Heroes[group]->IsWieldingArtifact(eArtifactElixirOfLife))) {
+            // Retail bug: A Troll with the Elixir of Life has more than 50
+            // hit points, so its top creature may not heal completely.
             const int regenLimit = 50;
             residualDamage -= residualDamage > regenLimit ? regenLimit : residualDamage;
             if (!gpCombatManager->IsQuickCombat()) {
@@ -4063,6 +4098,9 @@ void army::ResetRound()
                         DATA_COMPGEN(0x00660aa0, poisonWaveName, "Poison.wav"));
                     gpCombatManager->ShowSpellMessage(combatManager::eCasterCreature, eSpellPoison, this);
                 }
+                // Retail bug: PowEffect clears the list of stacks to remove.
+                // A clone whose time ran out earlier in this pass is dead
+                // but stays on the field.
                 gpCombatManager->PowEffect(eSpellEffectPoison, 1);
                 if (!gpCombatManager->IsQuickCombat())
                     WaitEndSample(poison_sample);
@@ -4527,6 +4565,8 @@ void army::cast_spell(long hex)
         if (dx == 0) {
             angle = (dy > 0) ? -90 : 90;
         } else {
+            // Retail bug: Screen y grows downward and dy is not negated. The
+            // caster points up at a target below it and down at one above.
             const float RADIANS_TO_DEGREES = DATA_COMPGEN(
                 0x0063b8f0, missileRadiansToDegrees, 57.2957763671875f);
             angle = static_cast<float>(
@@ -4602,6 +4642,8 @@ void army::cast_spell(long hex)
         break;
     }
     WaitSample(SHOOT_SAMPLE);
+    // Retail bug: With an empty Extent the first frame of the turn back is
+    // drawn over the last casting frame.
     gpCombatManager->Extent = heroWindowManager::NullLimits;
     // Retail bug: a Faerie Dragon that dies from its own spell is still
     // turned back. The turn ends in the standing pose, so the body gets up.

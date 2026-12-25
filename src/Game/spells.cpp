@@ -426,6 +426,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         break;
 
     case eSpellClone:
+        // Retail bug: numArmies never goes down. After 20 stacks no clone
+        // can be made, although AddArmy could reuse the slot of a dead
+        // summoned stack.
         if (numArmies[currControl] >= MAX_COMBAT_ARMIES) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT],
                     numArmies[currControl]);
@@ -1588,6 +1591,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 army* currentArmy = &Armies[side][index];
                 if (currentArmy->armyType == eCreatureFamiliar
                     && currentArmy->get_controlling_side() != currControl) {
+                    // Retail bug: Familiar clones whose time ran out keep
+                    // their numTroops, so they still channel mana.
                     numFamiliars += currentArmy->numTroops;
                 }
             }
@@ -4725,6 +4730,8 @@ OD_ADDRESS(0x6a8f90, 0x5d)
 DC_LOC(5912, 6)
 bool combatManager::AbleToSummonElemental(SpellID spell, long side)
 {
+    // Retail bug: numArmies never goes down. After 20 stacks no elemental
+    // can be summoned, although AddArmy could reuse a dead one's slot.
     if (numArmies[side] >= MAX_COMBAT_ARMIES)
         return false;
     if (SummonedElemental[side] == eCreatureNone)
