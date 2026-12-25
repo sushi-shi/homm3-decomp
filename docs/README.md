@@ -16,7 +16,7 @@ Start with [Getting started](../README.md#getting-started) and
 
 ## Formats and oracles
 
-- [Codec module](formats/codec-module.md), [LOD and DEF](formats/lod-def-formats.md), [format matrix](formats/resource-format-matrix.md)
+- [Codec module](formats/codec-module.md), [LOD and DEF](formats/lod-def-formats.md), [format matrix](formats/resource-format-matrix.md), [events, quests and texts of maps](formats/map-texts.md)
 - [RMG oracle](oracles/rmg.md) and [Victor oracle](oracles/victor.md)
 
 ## Reconstruction
