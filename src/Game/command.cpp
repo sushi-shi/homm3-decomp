@@ -1311,9 +1311,9 @@ int combatManager::GetCommand(int newIndex)
                 return SELECT_SPECIAL_ATTACK_BROKEN;
             return SELECT_SPECIAL_ATTACK;
         }
-        // Retail bug: a First Aid Tent cannot fight, but it is offered a strike
-        // at an enemy beside it. The tent has no pictures for an attack, so
-        // carrying it out can crash the game.
+        // Retail bug: a First Aid Tent cannot fight, but it is offered a
+        // strike at an enemy beside it. The tent has no pictures for an
+        // attack, so carrying it out can crash the game.
         if (currentArmy->ValidPath(newIndex, false)) {
             if (currentArmy->armyType == eCreatureBallista)
                 return SELECT_SPECIAL_ATTACK;
