@@ -12,6 +12,13 @@
 //     +100 key-down A U+0444         and the character it typed in the
 //                                    player's layout
 //     +100 key Escape                key-down then key-up
+//     +100 scroll-start 300 250      a finger goes down where the game scrolls
+//     +16 scroll -8 0                and moves 8 pixels to the left
+//     +16 scroll-end                 and is up
+//     +16 zoom 300 250 -1            two fingers around that point: one
+//                                    step closer, or away below 0
+//     +16 scale 300 250 -1           a button does so in the world view,
+//                                    and stays in it
 //     +0 screen 1064                 the display has the shape for a screen
 //                                    1064 wide, 800 to 1400. At time 0 the
 //                                    game starts with it, or else with 800
@@ -57,6 +64,11 @@ struct ReplayAction {
         RightUp,
         KeyDown,
         KeyUp,
+        ScrollStart,
+        Scroll,
+        ScrollEnd,
+        Zoom,
+        Scale,
         Screen,
         Shot,
         Close,
@@ -75,7 +87,7 @@ struct ReplayAction {
     i32 y = 0;
     // x counts from where it is on a screen of 800 to the right edge.
     bool fromRight = false;
-    // The width of a screen.
+    // The width of a screen too.
     i32 steps = 0;
     // The key name or the screenshot name.
     std::string name;

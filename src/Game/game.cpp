@@ -8431,7 +8431,22 @@ void game::DoNewTurn()
     if (gpCurPlayer->IsLocalHuman())
         gpSoundManager->m_playSounds = 1;
     gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
+#if HOMM3_SMOOTH_MAP
+    const type_point lastOrigin = gpAdvManager->map_origin;
+    const i32 lastScrollX = gpAdvManager->scrollX;
+    const i32 lastScrollY = gpAdvManager->scrollY;
+#endif
     gpAdvManager->SetInitialMapOrigin();
+#if HOMM3_SMOOTH_MAP
+    // The map stays where it was until the first hero or town is chosen below.
+    if ((gpCurPlayer->NextHero() >= 0 || gpCurPlayer->numTowns > 0)
+        && gpAdvManager->GlidesFromLastTurn(lastOrigin)) {
+        gpAdvManager->DemobilizeCurrHero(false, false);
+        gpAdvManager->map_origin = lastOrigin;
+        gpAdvManager->scrollX = lastScrollX;
+        gpAdvManager->scrollY = lastScrollY;
+    }
+#endif
     gpAdvManager->RedrawAdvScreen(false);
     gpAdvManager->OverrideBottomView(
         advManager::BVTYPE_NEW_TURN, advManager::BOTTOM_VIEW_DEFAULT_TIME);

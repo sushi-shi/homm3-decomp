@@ -130,12 +130,13 @@ add_test(NAME pictures
 set_tests_properties(pictures PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
 
 # Every partial redraw against a complete one, through three fights, a walk,
-# a town and nine numbered battles, three of them sieges, and the menus in
+# a town, the scrolling of both maps, nine numbered battles, three of them sieges, and the menus in
 # English and in the packs of HOMM3_LANGUAGES.
 add_test(NAME redraw
   COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
           "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/redraw"
-          "-DPACKS=${HOMM3_LANGUAGES}"
+          "-DPACKS=${HOMM3_LANGUAGES}" "-DPYTHON=${Python3_EXECUTABLE}"
+          "-DVIEW=608" "-DSCROLL=$<IF:$<BOOL:${HOMM3_FREE_MAP_SCROLL}>,free,$<IF:$<BOOL:${HOMM3_SMOOTH_MAP}>,smooth,squares>>"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/redraw.cmake")
 set_tests_properties(redraw PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 5000)
 
@@ -144,7 +145,8 @@ if(HOMM3_WIDE_SCREEN)
 add_test(NAME redraw_wide
   COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
           "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/redraw_wide"
-          "-DPACKS=${HOMM3_LANGUAGES}" "-DWIDTH=1000"
+          "-DPACKS=${HOMM3_LANGUAGES}" "-DPYTHON=${Python3_EXECUTABLE}"
+          "-DVIEW=808" "-DWIDTH=1000" "-DSCROLL=$<IF:$<BOOL:${HOMM3_FREE_MAP_SCROLL}>,free,$<IF:$<BOOL:${HOMM3_SMOOTH_MAP}>,smooth,squares>>"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/redraw.cmake")
 set_tests_properties(redraw_wide PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 5000)
 

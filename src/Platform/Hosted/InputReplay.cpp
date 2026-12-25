@@ -141,6 +141,25 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             ok = named(ReplayAction::Kind::KeyUp);
         else if (verb == "key")
             ok = named(ReplayAction::Kind::KeyDown) && named(ReplayAction::Kind::KeyUp);
+        else if (verb == "scroll-start")
+            ok = point(ReplayAction::Kind::ScrollStart);
+        else if (verb == "scroll")
+            ok = point(ReplayAction::Kind::Scroll);
+        else if (verb == "scroll-end") {
+            if (parts.size() != 2)
+                return fail("scroll-end takes nothing");
+            action.kind = ReplayAction::Kind::ScrollEnd;
+            actions.push_back(action);
+            ok = true;
+        }
+        else if (verb == "zoom" || verb == "scale") {
+            i32 steps = 0;
+            if (parts.size() != 5 || !number(parts[4], steps))
+                return fail("zoom and scale take x, y and steps");
+            action.steps = static_cast<i32>(steps);
+            parts.pop_back();
+            ok = point(verb == "zoom" ? ReplayAction::Kind::Zoom : ReplayAction::Kind::Scale);
+        }
         else if (verb == "screen") {
             i32 width = 0;
             if (parts.size() != 3 || !number(parts[2], width) || width < window::kGameWidth
@@ -235,6 +254,16 @@ std::string formatAction(const ReplayAction& action)
     }
     case ReplayAction::Kind::KeyUp:
         return named("key-up");
+    case ReplayAction::Kind::ScrollStart:
+        return point("scroll-start");
+    case ReplayAction::Kind::Scroll:
+        return point("scroll");
+    case ReplayAction::Kind::ScrollEnd:
+        return line + "scroll-end";
+    case ReplayAction::Kind::Zoom:
+        return point("zoom") + ' ' + std::to_string(action.steps);
+    case ReplayAction::Kind::Scale:
+        return point("scale") + ' ' + std::to_string(action.steps);
     case ReplayAction::Kind::Screen:
         return line + "screen " + std::to_string(action.steps);
     case ReplayAction::Kind::Shot:

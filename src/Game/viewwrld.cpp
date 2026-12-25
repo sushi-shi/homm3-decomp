@@ -86,7 +86,9 @@ static i32 ftol(double d)
     return *reinterpret_cast<i32*>(&d);
 }
 
-// Clip the icon's source rectangle while keeping the original draw origin.
+// Cuts the icon at the view's edges. The original took the view's top for 0
+// and drew what was left of a cut icon from the place of the whole one, so
+// that icons lay on the frame when the map moved under it.
 void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, i32 frame, i32 x, i32 y, i32 z)
 {
     i32 offset = (ADV_TILE_SIZE - giViewWorldScaleFloat) / 2.0f;
@@ -103,15 +105,15 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, i32 frame, i32 x, i32 
         tilew -= -baseX + mapViewLeft();
         baseX = mapViewLeft();
     }
-    if (baseY < 0) {
-        tiley += -baseY;
-        tileh -= -baseY;
-        baseY = 0;
+    if (baseY < ADVENTURE_VIEW_TOP) {
+        tiley += -baseY + ADVENTURE_VIEW_TOP;
+        tileh -= -baseY + ADVENTURE_VIEW_TOP;
+        baseY = ADVENTURE_VIEW_TOP;
     }
     if (baseX + tilew > mapViewRight())
         tilew = mapViewRight() - baseX;
-    if (baseY + tileh > ADVENTURE_VIEW_HEIGHT)
-        tileh = ADVENTURE_VIEW_HEIGHT - baseY;
+    if (baseY + tileh > ADVENTURE_VIEW_BOTTOM)
+        tileh = ADVENTURE_VIEW_BOTTOM - baseY;
     if (tilew <= 0 || tileh <= 0)
         return;
 
@@ -129,7 +131,7 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, i32 frame, i32 x, i32 
     // Retail bug: the picture is cut at the edge of the view but drawn from
     // its uncut position, so symbols at the left and top edges are shifted.
     srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
-                  gpWindowManager->screenBitmap, x - offset, y - offset, false,
+                  gpWindowManager->screenBitmap, baseX, baseY, false,
                   true);
 }
 
@@ -176,8 +178,12 @@ inline void VWClipScaleToScreenBuffer(i32 destX, i32 destY)
 
     for (y = 0; y < giViewWorldScale; ++y) {
         pos = destY + y;
-        if (pos < ADVENTURE_VIEW_TOP || pos >= ADVENTURE_VIEW_BOTTOM)
+        if (pos < ADVENTURE_VIEW_TOP || pos >= ADVENTURE_VIEW_BOTTOM) {
+            // The original began a tile cut at the top with its first row,
+            // which would shimmer when the map moves by the pixel.
+            sourceBufferLineStart = memoryBuffer->GetMap() + scaleLine[y] * Mwidth;
             continue;
+        }
 
         sourceBuffer = sourceBufferLineStart;
         screenBuffer = screenBufferLineStart;
@@ -1354,6 +1360,10 @@ void advManager::ViewWorld(i32 iWhatToDraw, TSkillMastery level)
     gpAdvManager->DemobilizeCurrHero();
     gpWindowManager->colorCyclingOn = 0;
     giCycleType = COLOR_CYCLE_VIEW_WORLD;
+    // The view draws its water once and moves the picture. Water of another
+    // phase would show where a part is added.
+    const bool oldColorCycling = ColorCyclingEnabled;
+    ColorCyclingEnabled = false;
     {
         TViewWorldWindow view_world_window;
         type_point map_center = get_map_center();
@@ -1363,6 +1373,7 @@ void advManager::ViewWorld(i32 iWhatToDraw, TSkillMastery level)
         gpWindowManager->colorCyclingOn = 1;
         view_world_window.DoModal(false);
     }
+    ColorCyclingEnabled = oldColorCycling;
     gbInViewWorld = 0;
     UpdateRadar(false, true, iVWMines, iVWHeroes, iVWTowns);
     gpWindowManager->colorCyclingOn = 0;
@@ -1416,6 +1427,7 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     iVWXPixelOffset = -screenMargin()
         + ((wholeWidth() - viewable_width * giViewWorldScale) >> 1);
     iVWYPixelOffset = (advManager::ADVENTURE_SCREEN_HEIGHT - viewable_height * giViewWorldScale) >> 1;
+    m_offsetX = m_offsetY = 0;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);
@@ -1432,51 +1444,151 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 
 void TViewWorldWindow::draw_window()
 {
-    gpAdvManager->VWCompleteDraw(origin.x, origin.y, origin.z,
-                                viewable_width, viewable_height);
+    draw_all_squares();
+    keep_squares();
+    draw_signs();
 }
 
-void advManager::VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
-                                i32 drawheight)
+void TViewWorldWindow::draw_reference()
+{
+    draw_all_squares();
+    draw_signs();
+}
+
+void TViewWorldWindow::draw_all_squares()
+{
+    gpWindowManager->screenBitmap->FillRect(
+        mapViewLeft(), ADVENTURE_VIEW_TOP,
+        mapViewWidth(), ADVENTURE_VIEW_HEIGHT, 0);
+    // One more on each side, which the view cuts.
+    draw_squares(-1, -1, viewable_width, viewable_height);
+}
+
+void TViewWorldWindow::draw_signs()
+{
+    gpAdvManager->VWDrawSigns(origin.x, origin.y, origin.z,
+                              viewable_width, viewable_height);
+}
+
+void TViewWorldWindow::draw_squares(i32 left, i32 top, i32 right, i32 bottom)
+{
+    gpAdvManager->VWDrawSquares(origin.x, origin.y, origin.z,
+                                left, top, right, bottom);
+}
+
+void TViewWorldWindow::keep_squares()
+{
+    m_squares.resize(mapViewWidth() * ADVENTURE_VIEW_HEIGHT);
+    m_squaresAnimation = gpAdvManager->animCtr;
+    for (i32 y = 0; y < ADVENTURE_VIEW_HEIGHT; y++)
+        memcpy(&m_squares[y * mapViewWidth()],
+               gpWindowManager->screenBitmap->GetMap(mapViewLeft(), ADVENTURE_VIEW_TOP + y),
+               mapViewWidth() * Bitmap16Bit::PixelSize);
+}
+
+// The squares along one axis that the view, moved by way, has to draw anew.
+// The rest of the picture is still there and only moves:
+//
+//     way > 0     |#######|#######|###|...|     . first to last
+//                 kept, moved back     new
+//
+// Positions count from the view's first square; begin and size are the view's.
+static void newSquares(i32 way, i32 begin, i32 size, i32 offset, i32 count, i32& first, i32& last)
+{
+    const i32 scale = giViewWorldScale;
+    // One square more keeps the divisions above 0.
+    if (way > 0) {
+        first = (begin + size - way - offset + scale) / scale - 1;
+        last = count;
+    } else {
+        first = -1;
+        last = (begin - way - 1 - offset + scale) / scale - 1;
+    }
+}
+
+void TViewWorldWindow::move_picture(i32 dx, i32 dy)
+{
+    if (m_squares.empty() || m_squaresAnimation != gpAdvManager->animCtr
+        || abs(dx) >= mapViewWidth() / 2 || abs(dy) >= ADVENTURE_VIEW_HEIGHT / 2) {
+        draw_window();
+        return;
+    }
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    const i32 width = mapViewWidth() - abs(dx);
+    for (i32 y = max(0, -dy); y < ADVENTURE_VIEW_HEIGHT - max(0, dy); y++)
+        memcpy(screen->GetMap(mapViewLeft() + max(0, -dx), ADVENTURE_VIEW_TOP + y),
+               &m_squares[(y + dy) * mapViewWidth() + max(0, dx)],
+               width * Bitmap16Bit::PixelSize);
+
+    const i32 scale = giViewWorldScale;
+    i32 first;
+    i32 last;
+    if (dx) {
+        newSquares(dx, mapViewLeft(), mapViewWidth(), iVWXPixelOffset,
+                   viewable_width, first, last);
+        const i32 left = max(+mapViewLeft(), first * scale + iVWXPixelOffset);
+        const i32 right = min(+mapViewRight(), (last + 1) * scale + iVWXPixelOffset);
+        screen->FillRect(left, ADVENTURE_VIEW_TOP, right - left, ADVENTURE_VIEW_HEIGHT, 0);
+        draw_squares(first, -1, last, viewable_height);
+    }
+    if (dy) {
+        newSquares(dy, 0, ADVENTURE_VIEW_HEIGHT, iVWYPixelOffset, viewable_height, first, last);
+        const i32 top = max(0, first * scale + iVWYPixelOffset);
+        const i32 bottom = min(+ADVENTURE_VIEW_HEIGHT, (last + 1) * scale + iVWYPixelOffset);
+        screen->FillRect(mapViewLeft(), ADVENTURE_VIEW_TOP + top,
+                         mapViewWidth(), bottom - top, 0);
+        draw_squares(-1, first, viewable_width, last);
+    }
+    keep_squares();
+    draw_signs();
+}
+
+// Each layer keeps to its own square, so a part of the view can be drawn
+// alone.
+void advManager::VWDrawSquares(i32 startX, i32 startY, i32 z, i32 left, i32 top,
+                               i32 right, i32 bottom)
 {
     i32 x;
     i32 y;
 
-    gpWindowManager->screenBitmap->FillRect(
-        mapViewLeft(), ADVENTURE_VIEW_TOP,
-        mapViewWidth(), ADVENTURE_VIEW_HEIGHT, 0);
-    for (y = -1; y <= drawheight; y++) {
-        for (x = -1; x <= drawwidth; x++)
+    for (y = top; y <= bottom; y++) {
+        for (x = left; x <= right; x++)
             VWDrawGround(startX + x, startY + y, z, x, y);
     }
-    for (y = -1; y <= drawheight; y++) {
-        for (x = -1; x <= drawwidth; x++)
+    for (y = top; y <= bottom; y++) {
+        for (x = left; x <= right; x++)
             VWDrawRiver(startX + x, startY + y, z, x, y);
     }
-    for (y = -1; y <= drawheight; y++) {
-        for (x = -1; x <= drawwidth; x++)
+    for (y = top; y <= bottom; y++) {
+        for (x = left; x <= right; x++)
             VWDrawRoad(startX + x, startY + y, z, x, y);
     }
-    for (y = -1; y <= drawheight; y++) {
-        for (x = -1; x <= drawwidth; x++)
+    for (y = top; y <= bottom; y++) {
+        for (x = left; x <= right; x++)
             VWDrawUnderlay(startX + x, startY + y, z, x, y);
     }
-    for (y = -1; y <= drawheight; y++) {
-        for (x = -1; x <= drawwidth; x++)
+    for (y = top; y <= bottom; y++) {
+        for (x = left; x <= right; x++)
             VWDrawAdvObjShadow(startX + x, startY + y, z, x, y);
     }
-    for (y = -1; y <= drawheight; y++) {
-        for (x = -1; x <= drawwidth; x++)
+    for (y = top; y <= bottom; y++) {
+        for (x = left; x <= right; x++)
             VWDrawAdvObj(startX + x, startY + y, z, x, y);
     }
     if (!iVWTerrains) {
-        for (y = -1; y <= drawheight; y++) {
-            for (x = -1; x <= drawwidth; x++)
+        for (y = top; y <= bottom; y++) {
+            for (x = left; x <= right; x++)
                 VWDrawShroud(startX + x, startY + y, z, x, y);
         }
     }
-    for (y = -1; y <= drawheight; y++) {
-        for (x = -1; x <= drawwidth; x++)
+}
+
+// The signs are larger than the squares and lie over their neighbours.
+void advManager::VWDrawSigns(i32 startX, i32 startY, i32 z, i32 drawwidth,
+                             i32 drawheight)
+{
+    for (i32 y = -1; y <= drawheight; y++) {
+        for (i32 x = -1; x <= drawwidth; x++)
             VWDrawSymbols(startX + x, startY + y, z, x, y);
     }
     DrawAdventureMapGems();
@@ -1526,6 +1638,10 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
     if (mry >= ry + rh)
         mry = ry + MAP_HEIGHT * 2 - 1;
 
+    // The view shows whole squares again.
+    iVWXPixelOffset -= m_offsetX;
+    iVWYPixelOffset -= m_offsetY;
+    m_offsetX = m_offsetY = 0;
     i32 mapX = (mrx - rx) / fRadarDivisor;
     i32 mapY = (mry - ry) / fRadarDivisor;
     origin.x = mapX - iVWCenterOffsetW;
@@ -1543,10 +1659,89 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
         mapViewWidth(), ADVENTURE_VIEW_HEIGHT);
 }
 
+bool TViewWorldWindow::ShowsMapAt(i32 x, i32 y) const
+{
+    return x >= mapViewLeft() && x < mapViewRight()
+        && y >= ADVENTURE_VIEW_TOP && y < ADVENTURE_VIEW_BOTTOM;
+}
+
 i32 viewWorldColumns(bool wide)
 {
     const i32 width = wide ? wholeWidth() : +advManager::ADVENTURE_SCREEN_WIDTH;
     return min(width / giViewWorldScale, MAP_WIDTH);
+}
+
+i32 TViewWorldWindow::TileSize() const
+{
+    return giViewWorldScale;
+}
+
+type_point TViewWorldWindow::PointAt(i32 x, i32 y) const
+{
+    return type_point(limit(0, origin.x + (x - iVWXPixelOffset) / giViewWorldScale, MAP_WIDTH - 1),
+                      limit(0, origin.y + (y - iVWYPixelOffset) / giViewWorldScale, MAP_HEIGHT - 1),
+                      origin.z);
+}
+
+bool TViewWorldWindow::ScrollByPixels(i32 dx, i32 dy)
+{
+    const i32 scale = giViewWorldScale;
+    // The view's first pixel on the map becomes the nearest square and the
+    // way from there, as on the adventure map.
+    const i32 left = limit(0, origin.x * scale - m_offsetX + dx, (MAP_WIDTH - viewable_width) * scale);
+    const i32 top = limit(0, origin.y * scale - m_offsetY + dy, (MAP_HEIGHT - viewable_height) * scale);
+    const i32 column = (left + scale / 2) / scale;
+    const i32 row = (top + scale / 2) / scale;
+    const i32 offsetX = column * scale - left;
+    const i32 offsetY = row * scale - top;
+    const i32 wayX = left - (origin.x * scale - m_offsetX);
+    const i32 wayY = top - (origin.y * scale - m_offsetY);
+    const bool moved = column != origin.x || row != origin.y;
+    if (!wayX && !wayY)
+        return false;
+    origin.x = column;
+    origin.y = row;
+    iVWXPixelOffset += offsetX - m_offsetX;
+    iVWYPixelOffset += offsetY - m_offsetY;
+    m_offsetX = offsetX;
+    m_offsetY = offsetY;
+    if (moved)
+        gpAdvManager->UpdateRadar(origin, true, true, iVWMines, iVWHeroes,
+                                  iVWTowns);
+    move_picture(wayX, wayY);
+    gpWindowManager->UpdateScreen(
+        mapViewLeft(), ADVENTURE_VIEW_TOP,
+        mapViewWidth(), ADVENTURE_VIEW_HEIGHT);
+    return true;
+}
+
+bool TViewWorldWindow::Zoom(i32 steps, i32 x, i32 y)
+{
+    static const float scales[] = {
+        VIEW_WORLD_TILE_SCALE_FAR, VIEW_WORLD_TILE_SCALE_MID, VIEW_WORLD_TILE_SCALE_FULL
+    };
+    i32 now = 0;
+    while (now < 2 && giViewWorldScaleFloat != scales[now])
+        now++;
+    const i32 next = limit(0, now + steps, 2);
+    if (next == now)
+        return false;
+
+    const type_point kept = PointAt(x, y);
+    giViewWorldScaleFloat = scales[next];
+    giViewWorldScale = giViewWorldScaleFloat;
+    // update_view_world keeps the middle of the view. Have that be the
+    // square which leaves the kept one at x and y.
+    const i32 columns = min(wholeWidth() / giViewWorldScale, MAP_WIDTH);
+    const i32 rows = min(advManager::ADVENTURE_SCREEN_HEIGHT / giViewWorldScale, MAP_HEIGHT);
+    const i32 left = -screenMargin() + (wholeWidth() - columns * giViewWorldScale) / 2;
+    const i32 top = (advManager::ADVENTURE_SCREEN_HEIGHT - rows * giViewWorldScale) / 2;
+    origin.x = kept.x - (x - left) / giViewWorldScale + columns / 2 - iVWCenterOffsetW;
+    origin.y = kept.y - (y - top) / giViewWorldScale + rows / 2 - iVWCenterOffsetH;
+    message chosen;
+    chosen.codeY = MAGNIFY_FAR_ID + next;
+    update_view_world(chosen);
+    return true;
 }
 
 // While dragging the radar, use the last mouse position received on

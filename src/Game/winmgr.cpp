@@ -4,6 +4,7 @@
 
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "gestures.h"
 #include "global.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -496,7 +497,8 @@ i32 heroWindowManager::DoDialog(heroWindow* dialogWindow,
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
-                        msg = gpInputManager->GetEvent();
+                        if (!CarryOutGesture(msg))
+                            msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->Main(msg);
                         if (dialogWindow
@@ -579,7 +581,8 @@ i32 heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
-                        msg = gpInputManager->GetEvent();
+                        if (!CarryOutGesture(msg))
+                            msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->Main(msg);
                         if (dialogWindow

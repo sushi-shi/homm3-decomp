@@ -3,6 +3,7 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "basemgr.h"
+#include "gestures.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -224,7 +225,8 @@ void executive::MainLoop()
     while (!done) {
         Process1WindowsMessage();
         gpWindowManager->FitScreen();
-        execMessage = gpInputManager->GetEvent();
+        if (!CarryOutGesture(execMessage))
+            execMessage = gpInputManager->GetEvent();
         dispatch = 1;
         currentManager = headManager;
         if (!currentManager)

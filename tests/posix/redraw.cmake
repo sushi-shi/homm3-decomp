@@ -1,11 +1,13 @@
 # The redraw check (docs/porting.md, Drawing) through recorded play: the
-# game of new-game.replay, then three fights, a walk over the map and a town,
+# game of new-game.replay, then three fights, a walk over the map, a town and
+# the scrolling of both maps,
 # then numbered battles, and the menus in every language of PACKS whose
 # buttons have places of their own. After each partial redraw the picture must equal
 # a complete one, and no shadow may fall twice on a pixel.
 #
 #   cmake -DPROGRAM=heroes3 -DDATA=/path/to/Heroes3 -DREPLAYS=dir -DWORK=dir
-#         [-DPACKS=dir] [-DWIDTH=800] -P redraw.cmake
+#         -DPYTHON=python3 -DSCROLL=squares|smooth|free [-DPACKS=dir] [-DVIEW=608]
+#         [-DWIDTH=800] -P redraw.cmake
 if(NOT DATA)
   message("skipped: HOMM3_DATA is not set")
   return()
@@ -68,6 +70,30 @@ checked(panels battlefield 300 DrawFrame 300)
 checked(spells DrawFrame 200 PowEffect 20 "window: TSpellbookWindow" 1)
 checked(walk "adventure map" 200 "window: TViewWorldWindow" 1 "window: TPuzzleWindow" 1)
 checked(town town 30 "window: TTownScreenWindow" 30 "clip: TTavernWindow" 20)
+execute_process(
+  COMMAND "${PYTHON}" -B "${CMAKE_CURRENT_LIST_DIR}/walking.py" ${SCROLL} "${WORK}/walk/check/positions.txt"
+  RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE output)
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "walk: the hero did not move as it should\n${output}")
+endif()
+message(STATUS "walk: ${output}")
+run(scroll redraw-scroll.replay "HOMM3_REDRAW_CHECK=${WORK}/scroll/check")
+checked(scroll "adventure map" 30 "world view" 30)
+execute_process(
+  COMMAND "${PYTHON}" -B "${CMAKE_CURRENT_LIST_DIR}/scrolling.py" ${SCROLL} "${WORK}/scroll/check/positions.txt" ${VIEW}
+  RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE output)
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "scroll: the maps did not move as they should\n${output}")
+endif()
+message(STATUS "scroll: ${output}")
+run(focus redraw-focus.replay "HOMM3_REDRAW_CHECK=${WORK}/focus/check")
+execute_process(
+  COMMAND "${PYTHON}" -B "${CMAKE_CURRENT_LIST_DIR}/focusing.py" ${SCROLL} "${WORK}/focus/check/positions.txt"
+  RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE output)
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "focus: the map did not come back as it should\n${output}")
+endif()
+message(STATUS "focus: ${output}")
 run(battles redraw-battles.replay "HOMM3_REDRAW_CHECK=${WORK}/battles/check"
     HOMM3_REDRAW_COMBATS=1-9)
 checked(battles DrawFrame 5000 PlayAnimation 1000 PowEffect 500)

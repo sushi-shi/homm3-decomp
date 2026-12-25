@@ -8,6 +8,7 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "ai_player.h"
+#include "gestures.h"
 #include "artifact.h"
 #include "binkmanager.h"
 #include "bitmap16.h"
@@ -316,10 +317,12 @@ static void InitMainClasses()
     gpTownManager = new townManager;
     gpSearchArray = new searchArray;
     gpPhilAI = new philAI;
+    OfferGestures(true);
 }
 
 static void DeleteMainClasses()
 {
+    OfferGestures(false);
     if (gpPhilAI)
         delete gpPhilAI;
     gpPhilAI = NULL;

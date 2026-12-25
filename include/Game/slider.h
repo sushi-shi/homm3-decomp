@@ -42,6 +42,8 @@ public:
     virtual void SetResolution(i32 num);
     virtual void SetState(i32 state);
     virtual void UpdateResolution(i32 num);
+    // Moves on by so many states, as the knob does, and tells the window.
+    void ScrollBy(i32 states);
 
 protected:
     CSprite* sliderSprite;

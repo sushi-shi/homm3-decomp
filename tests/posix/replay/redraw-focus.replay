@@ -1,0 +1,27 @@
+# The player folder that new-game.replay left: the map scrolls away from the
+# hero, who is then chosen, then the town, and then the next day begins.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3200 click 640 180
++2000 click 640 75
++3200 click 208 158
++700 click 500 550
++20000 shot 01-loaded
++100 move 799r 300
++1500 move 300 300
++800 shot 02-scrolled
++500 key H
++1500 shot 03-hero
++100 move 400 599
++1500 move 300 300
++800 key T
++1500 shot 04-town
++100 move 799r 300
++1500 move 300 300
++800 key E
++300 key Return
++20000 shot 05-next-day
++100 key Return
++10 exit 0

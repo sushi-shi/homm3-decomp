@@ -554,6 +554,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
 
     if (!bIsRemoteMove) {
         if (bShowIt || gpCurPlayer->IsLocalHuman()) {
+            AlignMap();
             map_origin.x = destination.x - mapViewTileX();
             map_origin.y = destination.y - HERO_VIEW_TILE_Y;
             map_origin.z = destination.z;

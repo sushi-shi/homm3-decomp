@@ -947,6 +947,8 @@ public:
     void ForceNewHover();
     void ScreenScroll(EMapDirection iDir, i32 bChangeMouse);
     void CheckScreenScroll();
+    // The way that a pointer at the edge of the screen scrolls.
+    EMapDirection PointerEdge();
     // Whether the map rests, so that the screen may change its width.
     bool MayFitScreen() const;
     // Each margin grew by that many pixels, and the view by that many columns
@@ -955,6 +957,17 @@ public:
     // Dimension Door and Scuttle Boat reach what the original's 19 columns
     // showed, however wide the display is. column is one of the view's.
     static bool InSpellRange(i32 column);
+    // Shows the map so many pixels further east and south. False when it is at
+    // its end already.
+    bool ScrollByPixels(i32 dx, i32 dy);
+#if HOMM3_SMOOTH_MAP
+    // Moves the map until the square is in the middle, before a hero or a town
+    // there is chosen. Does nothing where the player does not look at the map.
+    void GlideTo(type_point point);
+    // Whether the map may still stand where the player left it as their turn
+    // begins, to glide from there.
+    bool GlidesFromLastTurn(type_point origin);
+#endif
     // The view's column and row at a place of the screen, also while the map
     // stands between squares; -1 for a square that is cut by the view's edge:
     //
@@ -963,6 +976,13 @@ public:
     //     column      -1        0
     i32 ColumnAt(i32 x) const;
     i32 RowAt(i32 y) const;
+    // For a view that was put on another square, which it then shows whole.
+    void AlignMap() { scrollX = scrollY = 0; }
+    bool IsBetweenSquares() const;
+    void MoveMapOrigin(i32 newMapOriginX, i32 newMapOriginY);
+    // Has the map stand so that point is at x and y of the screen when it is
+    // shown next.
+    void PlaceMap(type_point point, i32 x, i32 y);
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
     void LoadRemote(bool makeOrig);
@@ -979,8 +999,10 @@ public:
     void DisableButtons();
     void EnableButtons();
     i32 MouseInScrollZone();
-    void VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
-                        i32 drawheight);
+    void VWDrawSquares(i32 startX, i32 startY, i32 z, i32 left, i32 top,
+                       i32 right, i32 bottom);
+    void VWDrawSigns(i32 startX, i32 startY, i32 z, i32 drawwidth,
+                     i32 drawheight);
     u16 GetRouteArray(i32 x, i32 y, i32 z);
 
 private:
@@ -999,6 +1021,9 @@ public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);
 
     void animate_move(class hero* curr, EMapDirection direction, i32 xInc, i32 yInc);
+#if HOMM3_SMOOTH_MAP
+    void walk_smoothly(i32 xInc, i32 yInc, i32 steps, i32 stepDelay);
+#endif
     i32 ValidMove(const class hero* currHero, EMapDirection direction, i32 bWithEvent,
                   bool normal_move_only);
     i32 ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);

@@ -1,6 +1,7 @@
 // The window, its 16-bit screen and its input through SDL3, with the
 // replay, recording and screenshot hooks.
 #include "../Window.h"
+#include "Platform/Gestures.h"
 #include "Platform/Window.h"
 
 #include "../Audio.h"
@@ -405,6 +406,26 @@ void apply(const ReplayAction& action)
         keyEvent(scancode, down, down ? action.typed : 0);
         break;
     }
+    case ReplayAction::Kind::ScrollStart:
+        if (startScroll)
+            startScroll(action.x, action.y);
+        break;
+    case ReplayAction::Kind::Scroll:
+        if (scroll)
+            scroll(action.x, action.y);
+        break;
+    case ReplayAction::Kind::ScrollEnd:
+        if (endScroll)
+            endScroll();
+        break;
+    case ReplayAction::Kind::Zoom:
+        if (zoom)
+            zoom(action.x, action.y, action.steps);
+        break;
+    case ReplayAction::Kind::Scale:
+        if (scale)
+            scale(action.x, action.y, action.steps);
+        break;
     case ReplayAction::Kind::Screen:
         g_wantedMargin = marginOfWidth(action.steps);
         break;
@@ -605,7 +626,8 @@ void hostEvents()
         // The controls count from the left edge of the picture, the game from
         // the edge of its own 800 pixels.
         system::pollControls(g_mouseX + margin(), g_mouseY, [](ReplayAction action) {
-            action.x -= margin();
+            if (action.kind != ReplayAction::Kind::Scroll)
+                action.x -= margin();
             hostInput(action);
         });
         followWindow();

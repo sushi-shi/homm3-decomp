@@ -26,6 +26,7 @@
 #include "screen.h"
 #include "smackmgr.h"
 #include "townmgr.h"
+#include "viewwrld.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -321,6 +322,35 @@ void checkMap()
     compare("adventure map", kMapArea, view(aside.screen()), gamesBuffer(), false);
 }
 
+// Each new place of a map: its name, the pixel of the map at the view's left
+// and top, the pixels of a square, and the game's time.
+void notePosition(const char* map, i32 left, i32 top, i32 square)
+{
+    static std::string last;
+    const std::string place = std::string(map) + " " + std::to_string(left) + " "
+        + std::to_string(top) + " " + std::to_string(square);
+    if (place == last)
+        return;
+    last = place;
+    static std::FILE* file = std::fopen((folder() + "/positions.txt").c_str(), "w");
+    if (!file)
+        return;
+    std::fprintf(file, "%s %u\n", place.c_str(), static_cast<u32>(GameTime::Get()));
+    std::fflush(file);
+}
+
+// The world view as the player sees it against one drawn as a whole.
+void checkWorld(TViewWorldWindow& world)
+{
+    const i32 square = world.TileSize();
+    notePosition("world", world.Origin().x * square - world.OffsetX(),
+                 world.Origin().y * square - world.OffsetY(), square);
+    Aside aside;
+    gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, kUnpainted);
+    world.draw_reference();
+    compare("world view", kMapArea, view(aside.screen()), gamesBuffer(), false);
+}
+
 // The town over nothing against the town over itself.
 void checkTown()
 {
@@ -383,6 +413,8 @@ void mapDrawn()
     g_map.x = gpAdvManager->map_origin.x;
     g_map.y = gpAdvManager->map_origin.y;
     g_map.z = gpAdvManager->map_origin.z;
+    notePosition("map", g_map.x * ADV_TILE_SIZE - gpAdvManager->scrollX,
+                 g_map.y * ADV_TILE_SIZE - gpAdvManager->scrollY, ADV_TILE_SIZE);
 }
 
 void idle()
@@ -438,6 +470,8 @@ void idle()
         checkMap();
     else if (isTownWindow(window))
         checkTown();
+    else if (TViewWorldWindow* world = dynamic_cast<TViewWorldWindow*>(window))
+        checkWorld(*world);
 
     if (drawsBeyondWidgets(name))
         return;
