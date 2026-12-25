@@ -3746,7 +3746,9 @@ int type_garrison_base_window::WindowHandler(message& msg)
 }
 
 // Retail bug: with an empty army the title reads one slot past both
-// arrays. The mine guard dialog uses a fixed title and skips the scan.
+// arrays. Only a damaged map gets here with one, through a Seer's Hut whose
+// reward names no creature. The mine guard dialog uses a fixed title and
+// skips the scan.
 //
 // Dreamcast line 5149 calls GetArmyName. SoD 3.1's jump table supports
 // the armyGroup reference and bool parameter here and in the caller.
@@ -4538,9 +4540,12 @@ int townManager::Main(message& msg)
         rightClick = 1;
     else
         rightClick = 0;
-    // Retail bug: the building cheat shifts a 32-bit integer before
-    // widening it to the eligibility mask. On x86 IDs 32 through 43
-    // therefore test the bits for IDs 0 through 11.
+    // Nothing in the game asks for a building this way, so this block never
+    // runs. It would shift a 32-bit integer before widening it to the
+    // eligibility mask, and on x86 IDs 32 through 43 would test the bits for
+    // IDs 0 through 11.
+    //
+    // Evidence: this block holds the only two references to 0x67832c.
     if (giDebugBuildingToBuild != -1) {
         int build = giDebugBuildingToBuild;
         giDebugBuildingToBuild = -1;
