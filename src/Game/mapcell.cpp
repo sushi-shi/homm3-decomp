@@ -3107,8 +3107,9 @@ void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
         m_quests.push_back(questGuard.get_quest());
 }
 
-// In Restoration of Erathia a Witch Hut can teach the first sixteen
-// secondary skills except Leadership and Necromancy.
+// Retail bug: on a Restoration of Erathia map a Witch Hut teaches only the
+// first sixteen secondary skills, except Leadership and Necromancy. No hut
+// there has Water Magic, Earth Magic, Tactics, Offense or the others after.
 MAC_ADDRESS(0x1257bc, 0x74)
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
@@ -4188,6 +4189,10 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
             thisCell.object_type_index = pos->ObjectIndex;
             thisCell.type = object_type.Type;
             thisCell.is_trigger = 1;
+            // Retail bug: a Refugee Camp keeps its creature here, and its
+            // type says 0, the Pikeman. When another object that covers the
+            // entrance is added or removed, such as a monster beside it, the
+            // camp offers Pikemen until the next week.
             thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
                 thisCell.extraInfo = object.extraInfo;
@@ -4328,6 +4333,10 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
             }
 
             NewmapCell::TObjectCell objCell;
+            // Retail bug: from object 65,536 on, after many holes or months
+            // of new monsters, the tile gets the number of an older object.
+            // The cell's own copy is signed: objects from 32,768 on can never
+            // be removed again.
             objCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
             objCell.CellX = Horiz;
             objCell.CellY = Vert;

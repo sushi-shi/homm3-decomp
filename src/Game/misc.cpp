@@ -867,6 +867,10 @@ long FileSize(char* filename)
 DATA(0x0067fb94)
 static int iLastSeed = 0x08156a03;
 
+// Retail bug: the game has only one sequence of random numbers. The puzzle
+// map, a new hero level and every fight start it again from a fixed number.
+// Whoever does the same things before the week ends can get the same week,
+// month and tavern heroes again.
 VA(0x0050c5f0, 0xE)
 DC_ADDRESS(0x0fe0b8, 0x18)
 MAC_ADDRESS(0x131490, 0x24)

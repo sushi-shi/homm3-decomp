@@ -131,6 +131,8 @@ OD_ADDRESS(0x5166f0, 0x360)
 DC_LOC(317, 56)
 void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_player)
 {
+    // Retail bug: if a town is selected, this selects the next hero, or the
+    // next town when no hero is left.
     MobilizeCurrHero();
 
     if (!gpGame->OnSameTeam(cell->shipyard_info.owner, giCurPlayer))
@@ -156,8 +158,13 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
                 NORMAL_DIALOG_DEFAULT);
         }
     } else {
+        // Retail bug: the active hero was taken off its tile above. If its
+        // own ship lies on the berth, the berth looks empty and a second ship
+        // is built on the same tile.
         NewmapCell* boatCell = gpGame->get_cell(boat_point);
 
+        // Retail bug: the limit of boats is not tested for an empty berth.
+        // The player can press Buy, and no boat appears.
         if (!boatCell->is_trigger
             || (boatCell->type != BOAT && boatCell->type != HERO
                 && gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS)) {
@@ -675,6 +682,8 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
 
     if (BlackBox->ManaBonus) {
         long amount;
+        // Retail bug: a hero who already has more than 999 spell points is
+        // set back to 999, even by a gift of spell points.
         if (BlackBox->ManaBonus + current_hero->mana > REWARD_MANA_CAP) {
             amount = REWARD_MANA_CAP - current_hero->mana;
         } else if (BlackBox->ManaBonus + current_hero->mana < 0) {
@@ -967,6 +976,9 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
     heroBoat->playerOwner = current_hero->playerOwner;
     if (gpGame->IsLocalHuman(heroBoat->playerOwner)) {
         cursorType = BOAT;
+        // Retail bug: the hero keeps its own direction. The boat is drawn
+        // with the picture for its direction but mirrored for the hero's, so
+        // it can point the wrong way until the next step.
         cursorDirection = heroBoat->facing;
         cursorBaseFrame = 0;
         cursorSequence = heroBoat->GetStandSequence();
@@ -2020,6 +2032,9 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
 
         if (current_mine->playerOwner < 0
             && current_mine->m_guards.GetNumArmies() == 1) {
+            // Retail bug: this expects the only stack in the first slot. A
+            // defeated player's mine keeps its guards, and that player could
+            // put them in any slot. The fight is then against creature -1.
             int guard_count = current_mine->m_guards.numTroops[0];
             int result = CombatMonsterEvent(
                 current_hero, current_mine->m_guards.armies[0],
@@ -2348,6 +2363,8 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
         amount = amount * GOLD_PER_PILE_UNIT;
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
+        // Retail bug: without a custom message the fight starts at once. A
+        // guarded artifact names its guards and asks first.
         if (human_player) {
             if (treasure->Message.length() > 0) {
                 OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
@@ -3136,6 +3153,9 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
                                     eCreatureNone, 0, 0);
     cell->monster_info.qty = amount;
 
+    // Retail bug: if both sides destroy each other, no one wins but the
+    // monsters still leave the map. When they were the goal of the map, it
+    // can no longer be won by defeating them.
     if (winner == COMBAT_WINNER_LEFT) {
         monsters_give_reward(current_hero, cell, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
@@ -3759,6 +3779,8 @@ void advManager::do_event_whirlpool(hero* current_hero,
     type_point exit_point;
     if (!gpGame->get_random_whirlpool(cell->extraInfo, exit_point))
         return;
+    // Retail bug: an enemy hero may stand on the exit. Monoliths fight that
+    // hero first. Here the two heroes end up on the same tile.
     StopCursor(true);
     gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
 }
@@ -3870,6 +3892,9 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             }
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 gpCurPlayer->resources[GOLD] -= mapPrice;
+                // Retail bug: the opened map is neither recorded nor sent.
+                // A replay does not show it. An ally in a network game does
+                // not see it until the next saved game arrives.
                 gpGame->MakeTerrainVisible(
                     giCurPlayer,
                     gpGame->cartographerMask[cell->objectIndex]);
@@ -4007,6 +4032,10 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                     eyeCell = gpGame->worldMap.cell(x, y, zEye);
                     if (eyeCell->type == EYE_OF_MAGI
                         && eyeCell->is_trigger) {
+                        // Retail bug: this is not sent, unlike the
+                        // observatory's. An ally in a network game does not
+                        // see these places until the next saved game
+                        // arrives.
                         gpGame->SetVisibility(x, y, zEye, giCurPlayer,
                                               10, false);
                         if (human_player) {
@@ -4729,6 +4758,9 @@ void advManager::EventSound(int eventID, int extraInfo)
     case TAVERN:
     case TRADING_POST:
     case WAR_MACHINE_FACTORY:
+        // Retail bug: the Freelancer's Guild is missing from this whole
+        // list. A visit to it is silent, while the other places to trade
+        // have a sound.
         sample_name = DATA_COMPGEN(0x00677790, storeSampleName, "Store.wav");
         break;
     case DRAGON_CITY:
@@ -5360,6 +5392,9 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
                          iFromWho, iWinner,
                          gbRetreatWin, gbSurrenderWin);
 
+    // Retail bug: the result of the battle is thrown away here. The town
+    // and the hero of the defender keep their army from before the battle
+    // until the next saved game arrives.
     if (leftArmyGroup)
         delete leftArmyGroup;
     if (rightArmyGroup)
@@ -5512,6 +5547,10 @@ int advManager::DoCombat(type_point point, hero* leftHero,
         hero* loser;
         int winning_player;
         target = gpGame->get_cell(point);
+        // Retail bug: a battle between computer players leaves before the
+        // quests are told who was defeated. The winner gets no credit for a
+        // quest to defeat them, and monsters that are gone can never be
+        // defeated again.
         if (AI_quick_combat(leftHero, rightHero, *rightArmyGroup, rightTown,
                             target))
             result = COMBAT_WINNER_LEFT;
@@ -5737,6 +5776,9 @@ combatFinished:
 
     bShowIt = bSaveShowIt;
     giCurPlayer = iSavePlayer;
+    // Retail bug: the attacker in a network game is human too. After the
+    // battle the defender waits without the waiting music, and the sounds
+    // of map objects stay on during the opponent's turn.
     if (!gpCurPlayer->IsHuman()) {
         if (!gbRemoteOn)
             gpGame->ShowComputerScreen();
@@ -5780,6 +5822,10 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     msg.m_leftGold = leftHero
         ? gpGame->player[leftHero->playerOwner].resources[GOLD] : 0;
     msg.m_rightOwner = right_player;
+    // Retail bug: without a defending hero this sends zero gold for the
+    // owner of the town, who then sees an empty treasury. The answer after
+    // an attack by a computer player also carries the zero. That one goes
+    // into the real game, so the gold is lost for good.
     msg.m_rightGold = rightHero
         ? gpGame->player[rightHero->playerOwner].resources[GOLD] : 0;
 

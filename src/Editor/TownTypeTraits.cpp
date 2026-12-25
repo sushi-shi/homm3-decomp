@@ -477,6 +477,10 @@ DATA(0x005a5d00) TTown::TBuildingTraits aElementalBuildingTraits[kNumBuildings] 
 };
 VA_COMPGEN(0x004caa70, 0x364, STATIC_CTOR, aElementalBuildingTraits)
 
+// Retail bug: dwellings 2 to 5 are in the wrong order. In the game they are
+// Air, Water, Fire and Earth. The growth a town event gives the Water
+// Elementals in the editor therefore goes to the Air Elementals, that of
+// Earth to Water, of Air to Fire and of Fire to Earth.
 DATA(0x005a6410) const TAbsoluteGeneratorTraits kElementalGenerator1Traits(eCreaturePixie, eCreatureSprite);
 VA_COMPGEN(0x004cadd4, 0x1f, STATIC_CTOR, kElementalGenerator1Traits)
 DATA(0x005a6440) const TAbsoluteGeneratorTraits kElementalGenerator2Traits(eCreatureWaterElemental, eCreatureIceElemental);
@@ -766,6 +770,9 @@ void InitializeTownTypeTraitsTable()
             { eTextTableDwelling, 89 }, { eTextTableDwelling, 96 }, { eTextTableDwelling, 90 },
             { eTextTableDwelling, 97 }
         },
+        // Retail bug: the Cage of Warlords and the Blood Obelisk have each
+        // other's name. A town that a map gives the Cage has the Obelisk in
+        // the game, and the other way round.
         {   // Fortress
             { eTextTableNeutral, 11 }, { eTextTableNeutral, 12 }, { eTextTableNeutral, 13 },
             { eTextTableNeutral, 7 }, { eTextTableNeutral, 8 }, { eTextTableNeutral, 9 },

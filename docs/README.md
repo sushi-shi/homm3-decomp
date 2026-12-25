@@ -40,6 +40,7 @@ Start with [Getting started](../README.md#getting-started) and
 - [RMG rainbow tables](tooling/rmg-rainbow-tables.md): precomputed native RMG results for Rust checks without Wine
 - [Mac tooling implementation report and current phase](tooling/mac-matching-report.md)
 - [Mac matching tooling rollout and worker readiness](tooling/mac-matching-roadmap.md)
+- [Bugs of the original that are still unfixed](research/unfixed-bugs.md)
 - [Executable libraries](reference/executable-libraries.md)
 - [What Heroes III took from Heroes II](reference/heroes2-ancestry.md), with every shared function, class and table
 - [Visual C++ 6 workspace and project files](reference/vc6-projects.md) (reconstructed), and [upgrading them](reference/vc6-projects.md#upgrading-to-a-current-visual-studio), or any `.dsw`/`.dsp`, to a `.sln` with `.vcxproj` files: `homm3 projects upgrade`, the stand-alone `dsp2vcxproj.py`

@@ -153,6 +153,9 @@ int button::Main(message& msg)
             break;
         if (status & WIDGET_DIMMED)
             break;
+        // Retail bug: a held key sends this message again and again, and
+        // each one plays the click sound. A second hotkey also presses its
+        // own button while the first one is still down.
         for (unsigned int key = 0; key < hotKeyCodes.size(); key++) {
             if (hotKeyCodes[key] == msg.codeX)
                 return Select(msg);

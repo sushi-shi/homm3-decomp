@@ -132,6 +132,8 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
     else
         frame += kNumPlayers * VW_SYMBOLS_PER_PLAYER;
 
+    // Retail bug: the picture is cut at the edge of the view but drawn from
+    // its uncut position, so symbols at the left and top edges are shifted.
     srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
                   gpWindowManager->screenBitmap, x - offset, y - offset, false,
                   true);
@@ -480,6 +482,9 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
             break;
         case MINE:
             if (iVWMines || explored)
+                // Retail bug: an abandoned mine has number 7, one past the
+                // gold mine, so it gets the wood pile symbol. What it
+                // really gives is stored in its mine.
                 VWDrawSprite(csVWIcons, thisCell,
                              thisCell->objectIndex + VW_SYMBOL_MINE,
                              baseX, baseY + ADVENTURE_SCREEN_Y, z);
@@ -751,6 +756,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     int drewSomething = 0;
+    // Retail bug: a shadow only darkens what is already in the buffer. The
+    // buffer is empty here and empty pixels are not copied to the screen,
+    // so View World never shows the shadows of objects.
     ZeroMemory(memoryBuffer->GetMap(),
                memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
@@ -928,6 +936,9 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
+    // Retail bug: this leaves for every unexplored tile, so the cloud edges
+    // below are never drawn without the terrain spell. The explored part
+    // ends in hard black steps.
     if (!(GetMapExtra(srcX, srcY, z) & playerBit)) {
         if (!iVWTerrains) {
             return;
@@ -1327,7 +1338,8 @@ TViewWorldWindow::TViewWorldWindow()
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
         gpGame->GetLocalPlayerGamePos());
 
-    // Retail bug: The constructor reads origin.z before init sets it.
+    // Retail bug: The constructor reads origin.z before init sets it. The
+    // Surface button can stay visible on a map without an underground.
     if (origin.z == 1 || gpGame->worldMap.GetNumLevels() == 1)
         m_undergroundButton->hide();
     if (origin.z == 0)

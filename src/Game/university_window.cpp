@@ -91,6 +91,8 @@ type_university_window::type_university_window(
     iconWidget* resourceIcon;
 
     current_hero = new_hero;
+    // Retail bug: the window is not in the middle. For its size that would
+    // be 167, 106.
     x = 135;
     y = 206;
     width = 465;

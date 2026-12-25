@@ -676,6 +676,8 @@ inline void hero::SetPrimarySkill(int skill, int amount)
 }
 
 // Apply adjustments to the raw value. GetPrimarySkill limits it on read.
+// Retail bug: the raw value is a signed byte. Raised past 127 it turns
+// negative, and the skill drops from 99 to 0 or 1.
 DC_ADDRESS(0x063a30, 0x12)
 DC_LOC(695, 4)
 inline void hero::AdjustPrimarySkill(int skill, int amount)

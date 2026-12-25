@@ -222,6 +222,8 @@ static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityCreatureUniversal, { eCreatureYoungBehemoth }, 5, 5, 10 },
     { eHeroAbilityCreatureUniversal, { eCreatureBlackKnight }, 5, 5, 10 },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
+    // Retail bug: Roland's Swordsmen get no bonus. The game adds only the
+    // upgrade of the creature named here, never its base form.
     { eHeroAbilityCreature, { eCreatureCrusader } },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
     { eHeroAbilityCreature, { eCreatureOgre } },
@@ -750,6 +752,9 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 
     obscure_cell();
 
+    // Retail bug: this sends the player whose turn it is, not the hero's
+    // owner. Move an ally's hero out of the garrison while you visit the
+    // ally's town, and the other machines show the hero as yours.
     SendMapChange(&CMCRecruitHero(id, point, giCurPlayer));
 }
 
@@ -1776,6 +1781,8 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     if (bGameLoaded)
         gpAdvManager->HideRoute(0, 0, 0);
 
+    // Retail bug: the turn replay does not know about the lost boat. Until
+    // the hero disappears, it shows the hero standing on the water.
     if (flags & HERO_FLAG_IN_BOAT) {
         gpGame->GetHeroBoat(id, true)->allocated = 0;
         flags &= ~HERO_FLAG_IN_BOAT;
@@ -4004,6 +4011,9 @@ void hero::UpdateStats()
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.extra = reinterpret_cast<int>(gText);
 
+    // Retail bug: the spell points text is not redrawn here. Put on or take
+    // off an artifact that gives Knowledge, and the hero screen keeps
+    // showing the old maximum.
     for (i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", gpHVHero->GetPrimarySkill(i));
         msg.codeY = i + THeroScreenWindow::PRIMARY_VALUE_FIRST_ID;
@@ -4058,6 +4068,9 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
         gpWindowManager->DoQuickView(heroWin);
     } else {
         heroWin->DoModal(false);
+        // Retail bug: only the search is renewed, not the arrows on the map.
+        // After a change of artifacts they show the old route and colors. The
+        // spells Fly and Water Walk leave them unchanged too.
         gpAdvManager->Reseed();
     }
     delete heroWin;
@@ -4071,6 +4084,10 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
         }
         return 1;
     }
+    // Retail bug: only the maximum follows a change of artifacts, not the
+    // points left. The Admiral's Hat scales the points by this maximum, so
+    // whoever takes off boots before boarding or landing and puts them on
+    // again after it gains points every time.
     gpHVHero->maxMobility =
         gpHVHero->GetMobility();
     gpHVHero = NULL;
@@ -5085,6 +5102,9 @@ int hero::GetMysticismBonus() const
     return bonus;
 }
 
+// Retail bug: this radius is applied only when the hero moves. A hero who
+// is hired, learns Scouting or puts on a Speculum uncovers nothing until the
+// next step.
 VA(0x004e4070, 0xEF)
 DC_ADDRESS(0x0d4560, 0x78)
 MAC_ADDRESS(0x104d40, 0x11c)
