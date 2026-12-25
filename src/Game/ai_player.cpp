@@ -969,6 +969,9 @@ static i32 value_of_building(town* current_town, type_building_id building,
             if (building == const_necromancy_amplifier) {
                 value = 0;
                 for (i32 i = 0; i < player->numHeroes; ++i) {
+                    // Retail bug: this counts the heroes of the Necromancer
+                    // class, not those with the Necromancy skill. Death
+                    // Knights are left out.
                     if (gpGame->GetHero(player->heroes[i])->hero_class
                         == eClassNecromancer)
                         value += 1000;
@@ -1679,6 +1682,9 @@ i32 type_AI_creature_swapper::do_best_swap(bool can_take_all)
                     }
                 }
             }
+            // Retail bug: for a very large army this product no longer
+            // fits. A worse swap can then look better, and the computer can
+            // go on swapping the same stacks forever.
             value = value * improvement / AI_PRIMARY_SKILL_SCALE;
             if (value > best_value) {
                 best_value = value;
@@ -2900,6 +2906,9 @@ i32 AI_choose_destination(hero* current_hero, i32 max_distance,
         raw_value = best_raw_value;
         if (best_point.move_cost > BASE_TERRAIN_COST)
             raw_value = best_raw_value * BASE_TERRAIN_COST / best_point.move_cost;
+        // Retail bug: the search may have been too short to reach the old
+        // target. Its cell is then empty with a cost of zero, so a far
+        // target counts as nearby and wins over better ones.
         cell = gpSearchArray->get_cell(best_point, false);
         best_point.is_nearby = (cell->last_point == start || cell->cost <= nearby_cost)
             && cell->adjusted_cost <= cell->cost
@@ -2985,7 +2994,15 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     if (path_cell.in_boat && !(current_hero->flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->type == BOAT && cell->is_trigger)) {
             gpAdvManager->StopCursor(true);
+            // Retail bug: the route does not count on Summon Boat when a
+            // boat already lies beside the hero, and plans to build a ship.
+            // Here the hero casts the spell anyway, then plans the same
+            // route again until the mana is gone.
             if (current_hero->can_summon_boat()) {
+                // Retail bug: the spell picks any open water beside the
+                // hero, not the tile of the route. If a map event covers
+                // the only water there, no boat comes, no mana is spent and
+                // the computer tries again forever.
                 if (first_step)
                     gpAdvManager->CastSpell(eSpellSummonBoat);
                 return false;

@@ -128,6 +128,26 @@ Every other victory type takes two more bytes before its payload,
    item = one byte in RoE, two bytes in AB+
 ```
 
+The game replaces `allow normal victory` for types 0, 4, 5 and 10. Type 5
+always allows it. The others allow it unless one player is alone on the
+map or the map is on a list of campaign scenarios in
+`game::ValidateVictoryLossConditions`. The editor writes a fixed value for
+these four and offers no choice.
+
+A position is the square on which a hero enters the object. The anchor of
+a placed town lies two squares to its right, that of a placed hero one. A
+hero who starts in a town stands on the entrance of the town.
+
+```text
+     town             hero           hero who starts in a town
+   . . . . .          . . .              . . . . .
+   . . . . .          . E @              . . . . .
+   . . E . @                             . . E h @
+
+   E  position in the condition    @  anchor    h  hero's square before
+                                                   the game moves him
+```
+
 Type 10 keeps its one-byte artifact even in SoD. For example,
 `0A 01 00 07 12 0C 00` allows normal victory, exempts the computer
 from this goal and asks for artifact 7 at (18, 12, 0). The next byte

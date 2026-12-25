@@ -30,20 +30,20 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | [`gbSkipIntro`](../../src/Game/kb.cpp#L144) | Unused | Complete | Keeps a spare skip-introduction switch at zero. |
 | [`gLowPage`](../../src/Game/kb.cpp#L165) | Unused | Complete | Keeps the low-memory page pointer and its acquisition flag clear. |
 | [`DoCampaignWindow`](../../src/Game/kb.cpp#L710) | Unreachable | Complete | Would translate the dialog result after the loop. The loop returns from inside instead. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1345) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
-| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1482) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
-| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1538) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
-| [`DoNormalDialog`](../../src/Game/kb.cpp#L3942) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1351) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
+| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1488) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
+| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1544) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
+| [`DoNormalDialog`](../../src/Game/kb.cpp#L3954) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
 
 ## [src/Game/kbwin.cpp](../../src/Game/kbwin.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`AppInit`](../../src/Game/kbwin.cpp#L57) | Debug only | SoD 3.1 | Adds the version and build time to the window title. |
-| [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L240) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
-| [`insideProcessMessage`](../../src/Game/kbwin.cpp#L197) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
-| [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L363) | Unused | Complete | Leaves a color cycling timestamp at zero. |
-| [`iTempX`](../../src/Game/kbwin.cpp#L369) | Unused | Complete | Reserves temporary x and y coordinates without using either one. |
+| [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L243) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
+| [`insideProcessMessage`](../../src/Game/kbwin.cpp#L200) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
+| [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L366) | Unused | Complete | Leaves a color cycling timestamp at zero. |
+| [`iTempX`](../../src/Game/kbwin.cpp#L372) | Unused | Complete | Reserves temporary x and y coordinates without using either one. |
 | [`g_musicWasPlaying`](../../src/Game/kbwin.cpp#L142) | Never read | Complete | Saves the music state when the game loses focus. Reactivation resumes the stream without testing the flag. |
 
 ## [src/Game/profile.cpp](../../src/Game/profile.cpp)

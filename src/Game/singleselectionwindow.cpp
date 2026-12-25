@@ -3740,7 +3740,8 @@ void TSingleSelectionWindow::UpdateGameVars()
         return;
     }
 
-    // Retail bug: the strict comparison admits an index equal to the size.
+    // Retail bug: the strict comparison admits an index equal to the size,
+    // such as the first map of an empty list.
     if (SelectionHeaders.size() < static_cast<u32>(currentMap))
         return;
 
@@ -5520,6 +5521,10 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
                 break;
             case KEYCODE_PAGE_UP:
                 if (inScenarioOptions) {
+                    // Retail bug: the selection moves with the list and is
+                    // not stopped at the first map. With the first map
+                    // selected and the list dragged down, Page Up reads
+                    // before the start of the list and can crash the game.
                     i32 currentMapOff = currentMap - currentIndex;
                     i32 nextIndex = currentIndex - (g_scenarioListVisibleRows - 1);
                     if (nextIndex < 0)

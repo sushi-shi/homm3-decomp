@@ -775,6 +775,10 @@ void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSampl
 
     platform::enterCriticalSection(&section_MP3_name_change);
     if (strcmp(filename, waitingStream) != 0) {
+        // Retail bug: a track that is fading out still counts as playing.
+        // If the game asks for it again in that second, it is not started
+        // again. The next track in line plays instead, or there is no music
+        // at all.
         if (strcmp(filename, currentStream) == 0) {
             platform::leaveCriticalSection(&section_MP3_name_change);
             platform::enterCriticalSection(&section_sound_call);
@@ -805,6 +809,10 @@ void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSampl
 
 void soundManager::StopMP3()
 {
+    // Retail bug: a track that fades in or out keeps this lock for about a
+    // second. The whole game waits for it, for example when the player
+    // turns the music off, or in a quick combat, which stops the music
+    // twice.
     platform::enterCriticalSection(&section_MP3_change);
     platform::enterCriticalSection(&section_sound_call);
     if (MP3stream && platform::musicStatus(MP3stream) == platform::soundPlaying) {

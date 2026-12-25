@@ -692,6 +692,9 @@ i32 advManager::Open(i32 newPriority)
         char sText[256];
         sprintf(sText, (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], gpCurPlayer->GetName());
         gpWindowManager->isWaitingForFadeIn = false;
+        // Retail bug: this stops the music of the map, and nothing starts
+        // it again here. The first player's first turn stays silent until
+        // the hero moves or a window is closed.
         gpGame->WaitForPlayer(sText, giCurPlayer);
         RedrawAdvScreen();
         OverrideBottomView(BVTYPE_NEW_TURN, BOTTOM_VIEW_DEFAULT_TIME);
@@ -864,6 +867,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
         if (curr->targetX == NO_HERO_TARGET || curr->targetY == NO_HERO_TARGET)
             break;
 
+        // Retail bug: the sound starts before the route is known. With Fly or
+        // Water Walk and too few points for one step the route is empty, and
+        // nothing stops the looping sound.
         {
             sample* sample_to_play =
                 cursorSamples[GetCell(curr->get_location())->GroundSet];
@@ -910,6 +916,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 if (bNoMove || bFoughtBattle || gbHitEvent)
                     break;
 
+                // Retail bug: a flight broken off here skips the checks of a
+                // last step. The hero can stop on the entrance of a mine
+                // without taking it, or beside a monster without a fight.
                 if (!curr->IsFlying(true) && !curr->CanWalkOnWater(true)) {
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
@@ -1014,6 +1023,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     case ADV_COMMAND_SHIPYARD: {
         gpMouseManager->ShowPointer(false);
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        // Retail bug: the old route search is kept, and there the berth is
+        // still empty water. The hero cannot board the new boat until
+        // something else starts a new search.
         DoEventShipyard(GetCell(get_mouse_map_point()), get_mouse_map_point(),
                         gpCurPlayer->IsLocalHuman());
         UpdateRadar(true, true, false, false, false);
@@ -1362,6 +1374,8 @@ i32 advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             curr_hero->targetY = curr_hero->mapY + normalDirTable[iMoveDir].m_y;
             curr_hero->targetZ = curr_hero->mapZ;
 
+            // Retail bug: a step onto another terrain ends with the looping
+            // sound of that terrain. Without an event nothing stops it here.
             peventCell = MoveHero(iMoveDir, true, trigger_point, &bNoMove, false,
                                    &bFoughtBattle, false);
             advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
@@ -3205,6 +3219,8 @@ i32 advManager::ProcessHover(i32 mouseX, i32 mouseY)
     enum { lastTurnShown = 3 };
     i32 turns = 0;
     if (path->cost > currHero->currMobility) {
+        // Retail bug: the points left over at the end of each day are lost but
+        // not counted here, so the pointer can show a day too few.
         turns = (path->cost - currHero->currMobility - 1) / currHero->maxMobility + 1;
         if (turns > lastTurnShown)
             turns = lastTurnShown;
@@ -3318,6 +3334,9 @@ i32 advManager::ProcessSearch(i32 x, i32 y, i32 z)
     if (gpCurPlayer->IsHuman())
         sample2 = LoadPlaySample("DIGSOUND.82M");
 
+    // Retail bug: the hole is neither recorded nor sent. A replay shows it
+    // from the start. Waiting network players do not see it until the next
+    // saved game arrives.
     gpGame->InsertObject(x, y, z, TERRAIN_HOLE, -1, -1);
 
     if (gpGame->ultimateX == x
@@ -4136,6 +4155,8 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
                 DrawCursor(2, 0);
         }
     }
+    // Retail bug: the selected hero is drawn last. The hero's lower half
+    // covers the top of another hero or ship standing on the tile below.
     if (destY == CURSOR_DEST_Y1) {
         if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
@@ -4762,6 +4783,9 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     i32 radar_w = advWindow->RadarWidget->width;
     i32 radar_h = advWindow->RadarWidget->height;
 
+    // Retail bug: a change that arrives while a window is open is skipped
+    // here and not made up for. After the quest log is closed, the minimap
+    // keeps its old state until something else redraws it.
     if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()) {
         CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
         if (pNetMsgHandler && pNetMsgHandler->IsInPopup() && !gbInReplay
@@ -6725,6 +6749,9 @@ void advManager::SetHeroContext(THeroID heroId, i32 bInMove, bool waitingPlayer,
         map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
+        // Retail bug: in a hot seat replay the opponent is the current
+        // player here. When a hero of theirs is on the other level, this
+        // shows you their heroes, towns, resources and army.
         if (advWindow->SetElevationToggleImage(map_origin.z))
             gpAdvManager->RedrawAdvScreen(false);
     }
@@ -7255,6 +7282,9 @@ void advManager::ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton)
 void advManager::HideRoute(i32 bUpdateScreen, i32 bRemoveTarget,
                            i32 bChangeButton)
 {
+    // Retail bug: during the turn of a computer or a network player, and in
+    // its replay, nothing is hidden. The arrows of your own route stay on
+    // the map.
     if (!gpCurPlayer->IsLocalHuman()
         && (!giDebugLevel || !giShowComputerRoute))
         return;

@@ -140,6 +140,9 @@ static platform::MessageResult PLATFORM_CALL AppWndProc(platform::WindowHandle h
                 if (gbForegroundApp) {
                     if (bWasInactive) {
                         g_musicWasPlaying = false;
+                        // Retail bug: this plays the last track even if the
+                        // game had stopped the music before the player
+                        // switched away. g_musicWasPlaying is not used.
                         gpSoundManager->ResumeStream();
                         gpSoundManager->ResumeSamples();
                         if (!gbRemoteOn)
