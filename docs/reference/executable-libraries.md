@@ -306,7 +306,8 @@ The target is retail with the post-link edits of
 
 **Which bytes each view reads** (`homm3.core.post_link`). The pinned GOG
 image is LINK's output plus edits made afterwards: header fields, the
-SafeDisc marker, the no-CD patch of `EarlySetup`, `ReadPrefsFromRegistry`
+SafeDisc marker, a load configuration that keeps the game on the first
+processor, the no-CD patch of `EarlySetup`, `ReadPrefsFromRegistry`
 and `SetupCDDrive`, bytes beyond `.text`'s end and import-table spelling.
 
 | view | bytes | used by |

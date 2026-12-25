@@ -31,12 +31,12 @@
 kind	offset	size	retail	link	what	evidence
 bytes	0x11e	2	0f41	0f01	Characteristics IMAGE_FILE_UP_SYSTEM_ONLY	Collector's 0x10f; LINK has no option for 0x4000
 bytes	0x160	4	0c542a00	00000000	CheckSum	stale: computed 0x2aaeb3; LINK writes 0 without /RELEASE; Collector's 0
-bytes	0x1d0	8	a002000040000000	0000000000000000	Load Configuration directory entry	points at 64 header bytes (0x2a0) holding no load-config structure; Collector's has none
+bytes	0x1d0	8	a002000040000000	0000000000000000	Load Configuration directory entry	points at the IMAGE_LOAD_CONFIG_DIRECTORY32 at 0x2a0 (0x40 bytes), whose only set field is ProcessAffinityMask (row 0x2d0); Collector's has none
 bytes	0x208	4	12862300	fa852300	.text VirtualSize	0x238612 covers the 24-byte strlen tail; LINK's end of the last contribution is 0x2385fa (Collector's)
 bytes	0x230	4	29390200	1c390200	.rdata VirtualSize	0x23929 covers the GetSysteminfo orphan string; Collector's 0x2391c
 bytes	0x280	4	3e840000	f8830000	.rsrc VirtualSize	0x843e covers the appended version-info text; Collector's 0x83f8
-bytes	0x2d0	1	01	00	header bytes behind the load-configuration entry	SafeDisc-era header data; Collector's zero
-bytes	0x2e0	8	2c02690000000001	0000000000000000	header bytes behind the load-configuration entry	SafeDisc-era header data; Collector's zero
+bytes	0x2d0	1	01	00	ProcessAffinityMask of the load configuration at 0x2a0	one edit with the entry at 0x1d0: mask 1 makes Windows keep the game on the first processor; Collector's zero
+bytes	0x2e0	8	2c02690000000001	0000000000000000	header bytes behind the load configuration	outside its 0x40 bytes, writer unknown; Collector's zero
 bytes	0xfd4	18	426f475f202a39302e30262121202059793e	000000000000000000000000000000000000	SafeDisc signature	BoG_ *90.0&!!  Yy> (BurnOutSharp GetSafeDiscVersion)
 bytes	0xff4	12	010000003200000014000000	000000000000000000000000	SafeDisc version 1.50.020	version DWORDs 1, 50, 20 after the signature
 bytes	0xed9df	1	eb	75	EarlySetup: CD check jne made jmp	no-CD edit; Collector's jne
