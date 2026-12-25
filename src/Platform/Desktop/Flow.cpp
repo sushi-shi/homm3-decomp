@@ -13,8 +13,12 @@ namespace {
 
 // The game's threads had 1 MB of stack on Windows, and records grow with
 // the size of a pointer. A Mac gives a second thread 512 KB unless asked
-// for more, glibc gives it 8 MB.
-const std::size_t kThreadStack = 8 << 20;
+// for more, glibc gives it 8 MB and libnx 128 KB. The Switch takes the whole
+// stack from its memory at once, so it asks for less (Switch/Platform.cmake).
+#ifndef HOMM3_THREAD_STACK
+#define HOMM3_THREAD_STACK (8 << 20)
+#endif
+const std::size_t kThreadStack = HOMM3_THREAD_STACK;
 
 std::mutex g_mutex;
 

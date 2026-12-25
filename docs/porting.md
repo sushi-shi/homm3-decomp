@@ -1,7 +1,8 @@
 # Porting
 
 New World is moving the game from Win32 to other hosts: Linux, the
-browser (wasm32) and the Mac, maybe Android later. Each port must
+browser (wasm32), the Mac and the [Nintendo Switch](switch.md), maybe
+Android later. Each port must
 play the same game as Complete. That means the same random sequence,
 file formats, saved games and network messages. The Win32 builds (VC6
 and clang-cl) stay as they are.
@@ -31,12 +32,14 @@ src/Platform/Hosted/         that interface everywhere else (C++17): the window,
 src/Platform/Linux/          that for Linux
 src/Platform/Mac/            that for the Mac, and what the application says about itself
 src/Platform/Web/            that for the browser: its turns, fibers, reads of the installed game
+src/Platform/Switch/         that for the Switch, its controls and its folders
+src/Platform/Sdl2/           SDL3's calls through SDL2, for the Switch
 src/Platform/Desktop/        what Linux and the Mac have in common
 
 web/                         the browser build's page, its JavaScript library, a server and the test
 tests/posix/                 tests of these builds, and the gameplay replays
 tools/mac/build.sh           the Mac application with its libraries
-cmake/posix.cmake            the builds other than Windows (HOMM3_PLATFORM=Linux, Mac or Web)
+cmake/posix.cmake            the builds other than Windows (HOMM3_PLATFORM=Linux, Mac, Web or Switch)
 ```
 
 ### One library for each platform
@@ -51,8 +54,8 @@ runs:
       +-------------+-------------+
       |                         Hosted
       |                        System.h
-      |                 +---------+--------+
-   Windows            Linux      Mac      Web
+      |                 +---------+--------+--------+
+   Windows            Linux      Mac      Web    Switch
                         +-Desktop-+
 ```
 
@@ -138,6 +141,13 @@ Files that only the other builds compile use C++17.
   the enclosure of Immersion's mice, which only Windows ever had.
 - [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
   in the player's layout ([Keyboards](#keyboards)).
+- [Pointer.h](../include/Platform/Pointer.h),
+  [Gestures.h](../include/Platform/Gestures.h) and
+  [ScreenKeyboard.h](../include/Platform/ScreenKeyboard.h): a gamepad, a
+  touch screen and a keyboard on the screen ([switch.md](switch.md)). Builds
+  that set `HOMM3_CONSOLE_INPUT` have them, as `posix.cmake` does. The game
+  uses them in `gestures.cpp`, `pointerspot.cpp` and `textntry.h`; without the
+  setting their functions do nothing.
 - [Program.h](../include/Platform/Program.h),
   [Report.h](../include/Platform/Report.h) and
   [Disc.h](../include/Platform/Disc.h): the program's version, the debug
@@ -1450,6 +1460,7 @@ Windows path needs it; each keeps the Windows behaviour.
 | Map that comes to a chosen hero or town, and to the first hero of a turn | jumps there | the same; with `HOMM3_SMOOTH_MAP` it glides there in at most 0.45 s, except to the other level, and in a hot seat game it still jumps as a turn begins | the player sees where the place lies |
 | Heroes that walk, of the player and of others | two to four pictures for a square, 50 ms each | the same; with `HOMM3_SMOOTH_MAP` as many as the display shows, in the same time and with the same pictures of the legs | the map moves with the hero, so the jumps are those of the whole view |
 | Width of the adventure map and world view (not on Windows or in the browser) | 19 columns, 800 pixels | as wide as the display's shape, up to 1400 pixels ([The width of the screen](#the-width-of-the-screen)) | wide displays; the rules still use the 19 |
+| Memory errors with `HOMM3_FIX_MEMORY` (off, but for the `switch` preset) | reads and writes outside its data in a few places | stays inside | another memory layout would not survive them ([switch.md](switch.md#memory-errors-of-the-original)) |
 
 ## Assumptions about the processor
 

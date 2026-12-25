@@ -55,6 +55,25 @@ add_test(NAME window COMMAND homm3_window 0)
 set_tests_properties(window PROPERTIES ENVIRONMENT SDL_VIDEODRIVER=dummy)
 endif()
 
+# The Switch's controls with devices of the test's own (switch/switch.h).
+# The macros are those of the console's build.
+add_executable(homm3_controls_tests controls.cpp
+  "${PROJECT_SOURCE_DIR}/src/Platform/Hosted/Controls.cpp"
+  "${PROJECT_SOURCE_DIR}/src/Platform/Switch/Controls.cpp")
+target_compile_options(homm3_controls_tests PRIVATE
+  -D__SWITCH__)
+target_include_directories(homm3_controls_tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/switch" "${PROJECT_SOURCE_DIR}/include")
+homm3_posix_port(homm3_controls_tests)
+add_test(NAME controls COMMAND homm3_controls_tests)
+
+# Whose saved games the Switch uses, with users of the test's own.
+add_executable(homm3_profile_tests profile.cpp
+  "${PROJECT_SOURCE_DIR}/src/Platform/Switch/Profile.cpp")
+target_include_directories(homm3_profile_tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/switch" "${PROJECT_SOURCE_DIR}/include")
+homm3_posix_port(homm3_profile_tests)
+add_test(NAME profile COMMAND homm3_profile_tests)
 
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)

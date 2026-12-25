@@ -20,6 +20,10 @@ rebuild. The earlier per-fix flags no longer select any behavior.
 In Visual Studio, set [`Homm3FixBugs=1`](visual-studio.md#settings). For other
 direct builds, define `HOMM3_FIX_BUGS=1` for all projects to enable the fixes. Leaving it undefined or setting it to `0` keeps the defaults.
 
+`HOMM3_FIX_MEMORY` turns on only those of the fixes that keep the game inside
+its own memory. The builds other than Windows have it (`-DHOMM3_FIX_MEMORY=ON`).
+It is off too, except in the `switch` preset ([switch.md](switch.md#memory-errors-of-the-original)).
+
 Use separate copies of the same save for a comparison. All peers should
 use the same setting because fixes can change game state and AI decisions.
 

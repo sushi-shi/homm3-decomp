@@ -1,9 +1,9 @@
 # Heroes of Might and Magic III: New World
 
-Heroes III Complete 4.0 for Linux, the Mac and the browser, built from the
-reconstructed C++ source. The game plays the same as the original and uses the
-same maps and saved games. You can switch between ten languages while playing.
-Network games do not work yet.
+Heroes III Complete 4.0 for Linux, the Mac, the browser and the Nintendo Switch,
+built from the reconstructed C++ source. The game plays the same as the original
+and uses the same maps and saved games. You can switch between ten languages
+while playing. Network games do not work yet.
 
 You need your own copy of Heroes III Complete, from GOG or Steam. The maps,
 graphics and sound come from there.
@@ -56,6 +56,30 @@ Then open `http://127.0.0.1:8080/heroes3.html` and choose the folder of your
 game. The page reads the files on your computer and uploads nothing.
 [More about the browser version](docs/porting.md#the-browser)
 
+## Play on a Nintendo Switch
+
+This version is new. It has run on a console.
+
+You need a console that runs homebrew, and [Docker](https://www.docker.com) to
+build the program:
+
+```sh
+tools/switch/build.sh
+```
+
+Make the folder `switch/homm3` on the SD card. Copy
+`build/switch/Game/homm3.nro` into it, and `Data`, `Maps` and `Mp3` from the
+installed game. Then hold R while opening a game to reach the homebrew menu, and
+start it there, not from the album.
+
+You play with the buttons, the sticks or the touch screen.
+[What each control does](docs/switch.md#controls)
+
+Saved games and settings are in `switch/homm3-saves`, in one folder for each
+user of the console. When something goes wrong, please attach
+`switch/homm3/log.txt` to your report.
+[More about the Switch version](docs/switch.md)
+
 ## Languages
 
 Besides English, the game can switch to Czech, French, German, Italian, Polish,
@@ -73,6 +97,7 @@ A map can carry its texts in several languages.
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` | Linux: `build/linux/Game/heroes3`, and its tests |
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html`, and its tests |
+| `tools/switch/build.sh` | Switch: `build/switch/Game/homm3.nro` |
 | `nix run .` | Windows, with Visual C++ 6.0: `build/src/Game/HEROES3.EXE` |
 | `nix run .#cxx17` | Windows, with Clang: `build/cxx17/src/Game/HEROES3.EXE` |
 
@@ -84,7 +109,7 @@ On Windows, you can also open [src/Heroes3.sln](src/Heroes3.sln) in
 [Visual Studio](docs/visual-studio.md) 2022 or newer.
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
-The Linux, Mac and browser versions always correct its
+The Linux, Mac, browser and Switch versions always correct its
 [drawing mistakes](docs/porting.md#drawing).
 
 ### Build without Nix
@@ -100,7 +125,7 @@ follow the
 | Folder | Contents |
 | --- | --- |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
-| [src/Platform](src/Platform) | Window, sound, movies and files on each platform: [Windows](src/Platform/Windows), Linux, the Mac and the browser |
+| [src/Platform](src/Platform) | Window, sound, movies and files on each platform: [Windows](src/Platform/Windows), Linux, the Mac, the browser and the Switch |
 | [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
 | [src/CampaignEditor](src/CampaignEditor) | The campaign editor |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
