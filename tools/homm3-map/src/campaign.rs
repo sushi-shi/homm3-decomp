@@ -2,7 +2,7 @@
 
 use core::fmt;
 
-use super::{Cursor, Error as StreamError, MapString};
+use super::{Cursor, Error as StreamError, MapString, Span};
 
 /// Maximum retail campaign region count (Unholy Alliance).
 pub const MAX_SCENARIOS: usize = 12;
@@ -159,6 +159,10 @@ pub struct Scenario<'a> {
     pub bonus_count: u8,
     /// Exact encoded bonus-record bytes.
     pub bonuses: &'a [u8],
+    /// The size field of the map in the header.
+    pub size_span: Span<'a>,
+    /// Everything behind the size field, from the prerequisites.
+    pub settings: Span<'a>,
 }
 
 impl Scenario<'_> {
@@ -178,6 +182,8 @@ impl Scenario<'_> {
         player_color: None,
         bonus_count: 0,
         bonuses: &[],
+        size_span: Span::EMPTY,
+        settings: Span::EMPTY,
     };
 
     /// Whether this region owns an embedded map member.
@@ -292,12 +298,17 @@ impl<'a> Campaign<'a> {
 
 fn parse_legacy_scenario<'a>(cursor: &mut Cursor<'a>) -> Result<Scenario<'a>, Error> {
     let map_name = cursor.map_string()?;
+    let size_offset = cursor.position();
     let packed_map_size = cursor.u32()?;
+    let size_span = cursor.span_from(size_offset);
+    let settings_offset = cursor.position();
     let prerequisites = u16::from(cursor.u8()?);
     Ok(Scenario {
         map_name,
         packed_map_size,
         prerequisites,
+        size_span,
+        settings: cursor.span_from(settings_offset),
         ..Scenario::EMPTY
     })
 }
@@ -309,7 +320,10 @@ fn parse_scenario<'a>(
     index: usize,
 ) -> Result<Scenario<'a>, Error> {
     let map_name = cursor.map_string()?;
+    let size_offset = cursor.position();
     let packed_map_size = cursor.u32()?;
+    let size_span = cursor.span_from(size_offset);
+    let settings_offset = cursor.position();
     let prerequisites = if scenario_count > 8 {
         cursor.u16()?
     } else {
@@ -360,6 +374,8 @@ fn parse_scenario<'a>(
         player_color,
         bonus_count,
         bonuses,
+        size_span,
+        settings: cursor.span_from(settings_offset),
     })
 }
 

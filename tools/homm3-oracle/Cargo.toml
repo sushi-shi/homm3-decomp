@@ -16,6 +16,7 @@ homm3-archive.workspace = true
 homm3-lod.workspace = true
 homm3-def.workspace = true
 homm3-map.workspace = true
+homm3-map-text.workspace = true
 homm3-save.workspace = true
 homm3-resource.workspace = true
 clap.workspace = true

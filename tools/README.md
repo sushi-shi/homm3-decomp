@@ -12,6 +12,7 @@ files, zlib, reporting, and PNG output at the edge.
 | `homm3-def` | `no_std`, no allocation, no dependencies | Parse DEF groups/frames, iterate all four packet encodings, and safely blit every ordinary draw encoding |
 | `homm3-resource` | `no_std`, no allocation, no dependencies | Parse PCX/PAL/FNT/MSK/TXT payloads and IFF/XMIDI envelopes |
 | `homm3-map` | `no_std`, no allocation, no dependencies | Parse complete H3M/TUT streams and H3C campaign descriptors/maps |
+| `homm3-map-text` | `std`, owned records | Read events, quests, messages and conditions into types, write them as [text](../docs/formats/map-texts.md) and back to the same bytes, and list what a map says without effect |
 | `homm3-save` | `no_std`, no allocation, no dependencies | Parse and exhaustively consume every GM/TGM/CGM revision accepted by retail Complete |
 | `homm3-oracle` | `std` | Read files, inflate zlib/gzip, census corpora, inspect runs, and emit inspection PNGs |
 | `homm3-rmg-data` | generated plain data | Bind existing C++ RMG domains without duplicating numeric definitions |
@@ -86,6 +87,17 @@ cargo run -p homm3-oracle --offline -- \
 cargo run -p homm3-oracle --offline -- \
   --map /path/to/Maps maps
 
+# Events, quests and texts there and back, and what they say without effect.
+cargo run -p homm3-oracle --offline -- \
+  --map /path/to/Maps --lod /path/to/H3bitmap.lod check-texts
+
+cargo run -p homm3-oracle --offline -- \
+  --map /path/to/Maps --lod /path/to/H3bitmap.lod doubt-texts
+
+# The texts of one map, and a map with other ones.
+cargo run -p homm3-oracle --offline -- texts Name.h3m > name.txt
+cargo run -p homm3-oracle --offline -- compile-texts name.txt New.h3m Name.h3m
+
 cargo run -p homm3-oracle --offline -- \
   --save /path/to/Games saves
 
@@ -113,6 +125,14 @@ version boundary as the retail loader. Complete can reset the running gzip
 CRC when writing an empty list. The command reports exactly how many bytes
 the trailer covers and verifies the whole record layout even when only the
 tail has a checksum. See the [real saves and checksum rules](../docs/todos/save-game-oracle.md).
+
+`texts` prints the events, quests, messages, rumours, biographies and
+conditions of a map or campaign, and `compile-texts` builds a map or campaign
+from such a text and the old file. `check-texts` takes every record of every
+H3M, TUT and H3C there and back and compares the unpacked maps byte for byte.
+`doubt-texts` lists events for nobody, quests nobody can do and other things
+that a map says and the game never does. The [text form](../docs/formats/map-texts.md)
+has a page of its own.
 
 Every command exits nonzero with archive/member context on a failure. `tokens`
 preserves the important difference between encoded fills and literal palette
