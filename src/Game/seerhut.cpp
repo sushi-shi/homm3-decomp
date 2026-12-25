@@ -1916,7 +1916,8 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
         if (ManaBonus + current_hero->mana > REWARD_MANA_CAP)
             amount = REWARD_MANA_CAP - current_hero->mana;
         // Retail bug: a reward that would take the mana below zero adds the
-        // hero's mana instead of subtracting it, doubling it.
+        // hero's mana instead of subtracting it, doubling it. The map editor
+        // only allows 1 to 999, so this needs a map made with another tool.
         else if (ManaBonus + current_hero->mana < 0)
             amount = current_hero->mana;
         else

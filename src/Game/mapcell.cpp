@@ -2869,9 +2869,10 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 Owner, experience);
         }
     }
-    // Retail bug: a generated prison has owner -1. This reads the four
-    // bytes before startingHero and writes the prisoner's ID there if
-    // the value is -1.
+    // Retail bug: a prison has owner -1. This reads the four bytes before
+    // startingHero and would write the prisoner's ID there if they were
+    // all 0xff. They hold other settings that are never all 0xff, so
+    // nothing is written.
     //
     // Evidence: type_hero::write emits 0xff at 0x533d15. The sign extension
     // at 0x50235c and store at 0x502372 precede the prison test at 0x502963.

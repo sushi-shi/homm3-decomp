@@ -2034,7 +2034,8 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
             && current_mine->m_guards.GetNumArmies() == 1) {
             // Retail bug: this expects the only stack in the first slot. A
             // defeated player's mine keeps its guards, and that player could
-            // put them in any slot. The fight is then against creature -1.
+            // put them in any slot. The battle is then against nobody, and
+            // the mine falls without a fight.
             int guard_count = current_mine->m_guards.numTroops[0];
             int result = CombatMonsterEvent(
                 current_hero, current_mine->m_guards.armies[0],
@@ -5547,7 +5548,7 @@ int advManager::DoCombat(type_point point, hero* leftHero,
         hero* loser;
         int winning_player;
         target = gpGame->get_cell(point);
-        // Retail bug: a battle between computer players leaves before the
+        // Retail bug: a battle without a human player leaves before the
         // quests are told who was defeated. The winner gets no credit for a
         // quest to defeat them, and monsters that are gone can never be
         // defeated again.
