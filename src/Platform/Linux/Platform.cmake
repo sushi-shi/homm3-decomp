@@ -1,7 +1,14 @@
 # Linux: the system's SDL3 and FFmpeg.
-find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
 find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
+# Tests the adapter of the Switch build (docs/switch.md).
+option(HOMM3_SDL2 "SDL3's calls through SDL2" OFF)
+if(HOMM3_SDL2)
+  set(HOMM3_SDL2_DEVICE "${CMAKE_CURRENT_LIST_DIR}/Sdl2Device.cpp")
+  include("${CMAKE_CURRENT_LIST_DIR}/../Sdl2/Sdl2.cmake")
+else()
+  find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3-shared)
+endif()
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET libavformat libavcodec libswresample libavutil)
 set(HOMM3_PLATFORM_LIBRARIES SDL3::SDL3 PkgConfig::FFMPEG Threads::Threads)
 include("${CMAKE_CURRENT_LIST_DIR}/../Desktop/Sources.cmake")

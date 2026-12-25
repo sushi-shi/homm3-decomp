@@ -34,7 +34,9 @@ homm3_posix_port(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
 
 # The delays between the player and the game, recording and not. They are
-# real time, so no other test runs beside them.
+# real time, so no other test runs beside them. This test and the next ask
+# SDL3 for more than the adapter over SDL2 has.
+if(NOT HOMM3_SDL2)
 add_executable(homm3_timing timing.cpp)
 target_link_libraries(homm3_timing PRIVATE Platform)
 homm3_posix_port(homm3_timing)
@@ -51,6 +53,8 @@ target_link_libraries(homm3_window PRIVATE Platform)
 homm3_posix_port(homm3_window)
 add_test(NAME window COMMAND homm3_window 0)
 set_tests_properties(window PROPERTIES ENVIRONMENT SDL_VIDEODRIVER=dummy)
+endif()
+
 
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)
