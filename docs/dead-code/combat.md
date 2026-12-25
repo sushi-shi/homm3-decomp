@@ -52,13 +52,13 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DrawToBuffer`](../../src/Game/army.cpp#L481) | Never read | SoD 3.1 | Initializes selected before the draw path supplies the effective selection state. |
-| [`range_attack`](../../src/Game/army.cpp#L1112) | Never read | SoD 3.1 | Saves the first facing and two vertical coordinates that the ranged animation never consults. |
-| [`do_post_attack`](../../src/Game/army.cpp#L1348) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
-| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L1895) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
-| [`Strength`](../../src/Game/army.cpp#L2467) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
-| [`attack_wall`](../../src/Game/army.cpp#L3172) | Never read | SoD 3.1 | Keeps a flag for leftward missile flight. The wall attack never reads it. |
-| [`can_cast_resurrect`](../../src/Game/army.cpp#L3662) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
+| [`DrawToBuffer`](../../src/Game/army.cpp#L483) | Never read | SoD 3.1 | Initializes selected before the draw path supplies the effective selection state. |
+| [`range_attack`](../../src/Game/army.cpp#L1114) | Never read | SoD 3.1 | Saves the first facing and two vertical coordinates that the ranged animation never consults. |
+| [`do_post_attack`](../../src/Game/army.cpp#L1350) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
+| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L1897) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
+| [`Strength`](../../src/Game/army.cpp#L2469) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
+| [`attack_wall`](../../src/Game/army.cpp#L3174) | Never read | SoD 3.1 | Keeps a flag for leftward missile flight. The wall attack never reads it. |
+| [`can_cast_resurrect`](../../src/Game/army.cpp#L3664) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
 
 ## [src/Game/armygrp.cpp](../../src/Game/armygrp.cpp)
 

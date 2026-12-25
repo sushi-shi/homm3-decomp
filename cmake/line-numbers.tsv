@@ -189,7 +189,7 @@ src/Game/ai.cpp	cf4c25ec8c241d06	98	128
 src/Game/ai_combat.cpp	a907e07d1cb609c5	103	132
 src/Game/ai_player.cpp	5b92e94439653f3c	99	132
 src/Game/ai_tactical.cpp	ead586604fcfbe6e	94	128
-src/Game/army.cpp	7b4054d456e4a73d	112	128
+src/Game/army.cpp	20e03f017a0791b0	112	128
 src/Game/armygrp.cpp	08a3a16df9397fbc	109	129
 src/Game/artifact.cpp	734874473c1614fb	112	128
 src/Game/binkmanager.cpp	284be0e916d6f4f3	104	131
