@@ -13,6 +13,7 @@
 #include "Platform/Settings.h"
 
 #include "Host.h"
+#include "System.h"
 
 #include <cerrno>
 #include <cstdint>
@@ -134,7 +135,7 @@ void save(const Keys& keys)
         }
     }
     file.close();
-    if (!file || std::rename(next.c_str(), filePath().c_str()) != 0)
+    if (!file || !platform::system::replaceFile(next, filePath()))
         platform::host::report("settings", "cannot write %s: %s", filePath().c_str(),
                             std::strerror(errno));
 }
@@ -194,6 +195,7 @@ bool parse(const std::string& text, Value& value)
 // file yet means a player who starts for the first time.
 Keys load()
 {
+    platform::system::finishReplacing(filePath() + ".new", filePath());
     Keys keys;
     std::ifstream file(filePath(), std::ios::binary);
     if (!file) {

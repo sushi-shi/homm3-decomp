@@ -12,6 +12,7 @@
 #define HOMM3_PLATFORM_SYSTEM_H
 
 #include "Audio.h"
+#include "InputReplay.h"
 #include "Movie.h"
 
 #include "fixed_ints.h"
@@ -27,6 +28,22 @@
 #include <string>
 
 namespace platform::system {
+
+// --- The program ---------------------------------------------------------
+
+// First thing in main, before the host starts. False when the program cannot
+// run; the player has then been told.
+bool prepare();
+
+// Calls the function when the program ends through exit or by returning from
+// main.
+void beforeExit(void (*function)());
+
+// Ends the program without what beforeExit was given.
+[[noreturn]] void endAtOnce(i32 status);
+
+// Tells the player in a window of the system's.
+void showError(const char* caption, const char* text);
 
 // --- Time ----------------------------------------------------------------
 
@@ -81,15 +98,43 @@ std::optional<std::string> installedGame(Ask ask);
 std::string hostName(const std::string& gameName);
 std::string gameName(const std::string& hostName);
 
+// Gives a finished file the name of an older one, whose place it takes. False,
+// with errno, when it cannot.
+bool replaceFile(const std::string& finished, const std::string& name);
+// Before the file is read: does what a replaceFile left undone that the
+// program did not live to end.
+void finishReplacing(const std::string& finished, const std::string& name);
+
+// --- Input -------------------------------------------------------------------
+
+// The devices of which SDL tells nothing here: a console's buttons, sticks and
+// touch screen. pollControls gives what changed since its last call; pointerX
+// and pointerY are where the game has its pointer now.
+using GiveInput = std::function<void(const ReplayAction&)>;
+void startControls();
+void pollControls(i32 pointerX, i32 pointerY, const GiveInput& give);
+
+bool editText(std::u32string& text, i32 longest);
+
 // --- Window and sound --------------------------------------------------------
 
 // How the game's window differs. Whose decision full screen is: a page may
 // only follow the player's own gesture.
 enum class FullScreen { ByGame, ByPlayer };
+// The window starts as large as the game's screen, or it is the whole display
+// and changes with it.
+enum class WindowSize { Game, Display };
+// Whether showing a picture stands still until the display takes it.
+enum class Showing { AtOnce, WaitsForDisplay };
+// SDL gives a request to quit once, or again at every poll.
+enum class QuitRequests { Once, Repeated };
 struct WindowKind {
     SDL_WindowFlags flags;
     SDL_ScaleMode scaling;
     FullScreen fullScreen;
+    WindowSize size;
+    Showing showing;
+    QuitRequests quitRequests;
 };
 extern const WindowKind kWindow;
 

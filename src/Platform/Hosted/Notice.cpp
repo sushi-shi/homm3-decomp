@@ -2,8 +2,7 @@
 #include "Platform/Notice.h"
 
 #include "Host.h"
-
-#include <SDL3/SDL.h>
+#include "System.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -18,8 +17,7 @@ void showNotice(WindowHandle, const char* text, const char* caption, u32)
         host::report("notice", "a player would see this box: %s: %s", caption, text);
         return;
     }
-    if (!SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, caption, text, nullptr))
-        host::report("notice", "cannot be shown: %s", SDL_GetError());
+    system::showError(caption, text);
 }
 
 // F1 opened HEROES3.HLP in Windows' help program.
