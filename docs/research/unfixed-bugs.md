@@ -26,7 +26,6 @@ the HD mod that comes with it, except where noted.
 | When you cannot attack from the side you point at, the game should take the nearest side you can. It can take one further round. | [command.cpp](../../src/Game/command.cpp) `SetCombatDirections` |
 | Computer players never use the fifth miscellaneous slot when they rearrange artifacts. | [ai_player.cpp](../../src/Game/ai_player.cpp) `remove_negative_artifacts` |
 | When an artifact could replace one of several, the computer takes the price of the last one, not of the cheapest. | [ai_player.cpp](../../src/Game/ai_player.cpp) `AI_get_equip_value` |
-| The computer judges Disease by the chance to resist Weakness. | [ai_tactical.cpp](../../src/Game/ai_tactical.cpp) `get_disease_value` |
 | The computer sees no value in the luck and morale of a Rally Flag. | [philai.cpp](../../src/Game/philai.cpp) `ValueOfRallyFlag` |
 | Random maps for Restoration of Erathia have no Fortress guards. The generator meant to leave out Conflux. | [rmg.cpp](../../src/Editor/rmg.cpp) `readRmgTemplateZones` |
 | In the list of custom campaigns, two quick clicks on different rows count as a double click. | [customcampaignwindow.cpp](../../src/Game/customcampaignwindow.cpp) `OnWidgetDeselect` |
@@ -44,7 +43,6 @@ tell, and the changelog says nothing about it. Some may be fixed.
 | Mistake | Where |
 |---|---|
 | When a hero gains Knowledge at a new level, the window shows the picture for spell points. | [levelupwindow.cpp](../../src/Game/levelupwindow.cpp) `TLevelUpWindow` |
-| A Seer's Hut that should take away more spell points than the hero has doubles them. | [seerhut.cpp](../../src/Game/seerhut.cpp) `GiveReward` |
 | Quests for artifacts, creatures and resources leave out the deadline when the hero comes back. | [seerhut.cpp](../../src/Game/seerhut.cpp) `do_progress_dialog` |
 | "Defeat this monster" calls the whole middle of the map central, even at the top or bottom edge. | [newgame.cpp](../../src/Game/newgame.cpp) `GetVictoryConditionText` |
 | Only Gelu may carry Armageddon's Blade, but the check looks at the item being replaced. Another hero can be given the blade and then cannot swap it. | [swapmgr.cpp](../../src/Game/swapmgr.cpp) `handle_artifact_click` |

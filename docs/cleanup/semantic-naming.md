@@ -802,7 +802,8 @@ with no MAX change.
 - **`value_of_luck_and_morale`:** retail tests `cmp edx,ecx; jg` at
   0x435899, so the recovery-only arm (`change <= value` with
   `value < 0 < change`) is dead.
-- **`get_disease_value`:** it rolls Weakness's resistance (`push 0x2d`).
+- **`get_disease_value`:** its resistance check names Weakness (`push 0x2d`).
+  It never runs. The computer only values Disease on a stack that has it.
 
 #### Smaller AI names
 | old | actual | new |
@@ -935,7 +936,7 @@ with no MAX change.
 - **Pre-SoD load arm:** the bytes are Dreamcast's `QuestCompleted`
   (was `noQuest`) and `playerGivenQuest` (was "reserved").
 - **Retail bug:** a negative mana reward that would go below zero
-  doubles the hero's mana.
+  doubles the hero's mana. The map editor cannot make such a reward.
 
 #### Smaller adventure names
 | old | actual | new |
@@ -1145,7 +1146,7 @@ restored directly ("proven original spelling wins"):
 | `g_artMerchantDialog`/`g_buyWindow`, `g_tradeBackpackScroll` | The sell-artifact and buy-artifact dialogs; the backpack start. | Low confidence. |
 | `castleOpen`, `MAP_ID`, `MAGNIFY_FULL_ID`, `SINGLE/DOUBLE_RESOURCE_BONUS`, `selectTown`, `m_click`, `GENERAL_TEXT_RECRUIT_TITLE`, `CAMPAIGN_ROW_AB_SEALED`, the music cue `m_track` | Each has a clearer name. | Low confidence. |
 | The VW `heroCellX/Y` copies | Row and column swapped, as in the native `HeroCellX/Y`. | It needs a note or the native capitalised spelling. |
-| Scenario Info and All Artifacts | An unset option can still select AGRText[4] (0x5696e7). The altar loop stops at 16 (0x5644f4) and skips the fifth miscellaneous slot. | Verified in Complete. See the comments beside each read. |
+| Scenario Info and All Artifacts | An unset option would select AGRText[4] (0x5696e7), but no row is drawn with one. The altar loop stops at 16 (0x5644f4) and skips the fifth miscellaneous slot. | Verified in Complete. See the comments beside each read. |
 | RS_PLAYER_ACTIVE | May name the local player. | Check the message handler and the receiving player. |
 
 ### Handover (ON2, editors round)

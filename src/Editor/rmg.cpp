@@ -8554,6 +8554,9 @@ bool type_random_map_generator::createGroundConnection(
                 guardValue = 0;
             }
         }
+        // Retail bug: a border guard on one crossing clears the guard value
+        // for all that follow. If no border guard fits at a later crossing,
+        // it stays open.
         if (guardValue > 0) {
             if (!(rand() & 1))
                 make_monster(guardValue, position);
@@ -11500,6 +11503,12 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                 subtype = object->get_link()->m_prototype->getExtra();
                 for (i = 0; i < m_monolithsTwoWay.size(); ++i) {
                     if (m_monolithsTwoWay[i]->get_link()->m_prototype->getExtra() == subtype) {
+                        // Retail bug: this is the bottom right cell. Four
+                        // of the eight two-way kinds have their entrance
+                        // one cell to the left of it.
+                        //
+                        // Evidence: the trigger masks of subtypes 4 to 7 in
+                        // objects.txt.
                         nextPosition = m_monolithsTwoWay[i]->get_location();
                         nextCost = positionCost + RMG_ROAD_MONOLITH_COST;
                         mapItem = m_map.get_square(nextPosition);
@@ -12312,6 +12321,9 @@ bool type_random_map_generator::make_map()
     m_templateName = m_templates[selected]->m_name;
     memset(humanSlots, 0, sizeof(humanSlots));
     memset(allSlots, 0, sizeof(allSlots));
+    // Retail bug: a starting zone without a player number has index -1 and
+    // writes in front of both arrays. The game's own templates 2SM2i(2) and
+    // 2SM0k have such zones.
     for (i = 0; i < m_templates[selected]->m_zones.size(); ++i) {
         slot = m_templates[selected]->m_zones[i];
         if (slot->m_kind == RMG_TEMPLATE_HUMAN) {

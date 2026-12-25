@@ -1340,7 +1340,9 @@ TViewWorldWindow::TViewWorldWindow()
         gpGame->GetLocalPlayerGamePos());
 
     // Retail bug: The constructor reads origin.z before init sets it. The
-    // Surface button can stay visible on a map without an underground.
+    // Surface button can stay visible on a map without an underground. A
+    // click on it brings up the Underground button, and that one draws a
+    // level that does not exist.
     if (origin.z == 1 || gpGame->worldMap.GetNumLevels() == 1)
         m_undergroundButton->hide();
     if (origin.z == 0)

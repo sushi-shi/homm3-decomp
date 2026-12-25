@@ -930,6 +930,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         const TObstacleInfo* shape = &WallObstacleInfo[4];
         int hex = targetIndex;
         for (int i = SPELL_WALL_BASE_ROW; i < n_hexes; ++i) {
+            // Retail bug: the flames rise on the target hex every time, not
+            // on the hex of the wall that is placed next.
             SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
             TObstacle new_wall = {
@@ -3711,7 +3713,8 @@ void combatManager::MirrorImage(int targetIndex, int level)
                     // A two-hex stack with no room around it is found as
                     // the place for its own copy. No copy appears. The
                     // original is taken for it and vanishes when the spell
-                    // ends.
+                    // ends. If only the hex behind the stack is free, the
+                    // copy appears there, half on top of the original.
                     if (source->CanFit(hex, 0, NULL))
                         goto found;
                 }

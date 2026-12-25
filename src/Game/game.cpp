@@ -4271,6 +4271,8 @@ void game::randomize_university(NewmapCell* cell)
 
     int availableCount = availableSkills.count();
     for (long slot = 0; slot < UNIVERSITY_SKILL_COUNT; ++slot) {
+        // Retail bug: a map may leave fewer than four secondary skills
+        // allowed. The search then finds none and runs past the last skill.
         long choice = Random(0, availableCount - 1);
         for (i = 0; ; ) {
             for (; !availableSkills[i]; ++i)
@@ -6875,8 +6877,9 @@ void game::NextPlayer()
         while (++giCurPlayer < kNumPlayers) {
             // Retail bug: the humans move first and then the computers, but
             // no one records who has already moved today. If a color
-            // changes from a human to the computer when a game is loaded,
-            // it can get a second turn on that day.
+            // changes from a human to the computer, it can get a second turn
+            // on that day. This happens when a game is loaded or a player
+            // leaves a network game.
             if (!playerDead[giCurPlayer]
                 && player[giCurPlayer].IsHuman() == last_was_human)
                 break;
@@ -8916,6 +8919,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         gbPlayerDrop = true;
                         TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                NET_BROADCAST_DPID, false, true);
+                        // Retail bug: the copy of the saved game is never
+                        // freed here.
                         return 0;
                     }
                     for (int i = 0; i < kNumPlayers; ++i) {

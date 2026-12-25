@@ -481,11 +481,12 @@ and `/S`. What `/P` controlled is in section 2.1.
 ## 5. The `Retail bug:` list
 
 Our source marks behaviour it reproduces on purpose although it is wrong
-with a `Retail bug:` comment (`grep -rn "Retail bug" src include`: 81
-comments, about 70 distinct bugs, since some cover one bug at two sites).
-For each, the function and its callers were read to find where a player
-meets it. None is labelled as a known community bug, because none could be
-matched with certainty.
+with a `Retail bug:` comment (`grep -rn "Retail bug" src include`). On
+10 December there were 81. For each, the function and its callers were read
+to find where a player meets it. This section describes those. On
+26 December all 592 notes were read again. The result is in
+[the working notes](dead-code/retail-bugs.md), with
+[a table of every mistake](../reference/retail-bugs.tsv).
 
 ### 5.1 Visible in the game
 
@@ -495,7 +496,6 @@ matched with certainty.
 | The Grail rumour ignores north/south | `game::SetSpecialRumour`, 0x4cd170 (game.cpp:9810) | Tavern rumour "The Grail may be found in the %s regions". Every test reads `ultimateX`, so only "northwestern" (west third), "southeastern" (east third) and "central" can appear, whatever the Grail's Y | high |
 | "Defeat monster" victory text says "central" too often | `game::GetVictoryConditionText`, 0x5139e0 (newgame.cpp:270) | Scenario Information for a "defeat a specific monster" map. The north and south arms repeat X tests and are never reached, so a monster in the middle column is "central" even at the map's top or bottom edge | high |
 | The first canned rumour is never told, rumours repeat early | `game::SetCannedRumour`, 0x4ccf20 (game.cpp:9699) | Weekly tavern rumour from randtvrn.txt. The slot marked used is not the one shown (the text is taken by the 1-based roll). Row 0 ("The Black Dragon may be stronger than a Titan, but not even a Titan could defeat an Archangel without help.") never appears, and a roll of 256 reads one entry past the table | high |
-| The Speed label shows "Hit points remaining" help | `TViewArmyWindow::convertID2HelpID`, 0x5f46c0 (viewarmywindow.cpp:450) | Creature info window: hover over or right-click the word "Speed" | high |
 | Enchanters judge every spell by the first stack only | `enchanterSpellHasTarget`, inlined in `army::castEnchanterSpell`, 0x447fe0 (army.cpp:4501) | Enchanters' turn in combat. The "is there a stack this spell helps" loop never advances, so buffs look only at the first friendly stack and Slow/Weakness only at the first enemy stack. Bloodlust is never chosen if the first friendly stack shoots, Cure only if it is damaged, and if no spell suits that one stack the Enchanters cast nothing | high |
 | Cover of Darkness reveals instead of hiding over the network | `CAdvMgrNetMsgHandler::HandleNetMsg`, case `RS_RESET_VISIBILITY`, 0x405e30 (advmgr.cpp:380) | TCP/IP or DirectPlay game, a hero visits a Cover of Darkness. The visitor's machine shrouds radius 20 for the other teams; the other machines handle the message with `SetVisibility`, which reveals the area to the visitor's team, and shroud nothing. The copies of the game then disagree about the shroud. Dreamcast and Mac have the same handler | high |
 | Handicaps are lost on reload | `SGameSetupOptions::save`/`load`, 0x4be140/0x4be260 (game.cpp:2944, 2977) | Start with a Mild or Severe handicap, save, load. The save writes the colours twice and never the handicaps, so the 15%/30% cut of mine income stops and Scenario Information shows "None". The reduced starting resources stay | high |
@@ -541,13 +541,10 @@ code, low on how noticeable):
   (`CSpriteFrame::DrawAdvObjWithFlagScaled25`, cspriteframe.cpp:3751); a
   partial shadow run does not advance, smearing shadows
   (`DrawAdvObjShadowScaled25`, cspriteframe.cpp:3871). Medium.
-- Map editor panner, horizontal-only mode: dragging past the east edge
-  subtracts the height instead of the width (`TPannerCtrl::_track`,
-  h3maped 0x493d50). Medium.
 - "Is this text blank" checks pass `char` to `isspace`, so accented or
   Cyrillic names index before the CRT's table: map validation, rumour,
   town, timed event and hero text import (MapValidation.cpp:64,
-  Rumor.cpp:55 and others). The effect depends on the bytes there. Low.
+  Rumor.cpp:55 and others). A text of such letters can count as blank.
 - The random map generator bugs of 5.1 are in the editor's copy too.
 
 ### 5.3 Not visible with shipped data
@@ -565,13 +562,9 @@ About forty more are latent:
   in a network game with an RoE player: Fortress guards are banned where
   Conflux was meant, and a Diamond Golem guard can be chosen regardless of
   the zone;
-- leaks and double frees (the campaign window's 14 Bink handles,
-  `LODFile::clear`, `delete` versus `delete[]` in both editors);
+- leaks and wrong frees (the campaign window's 14 Bink handles,
+  `delete` versus `delete[]` in both editors);
 - overruns that need hand-edited input (the registry network name).
-
-The full write-up of every comment, with the situations, is not kept in
-the repository; each `Retail bug:` comment in the source explains its own
-case.
 
 ## Full working notes
 

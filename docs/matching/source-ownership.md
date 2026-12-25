@@ -239,6 +239,8 @@ primitive argument and full ABI suffix against an actually emitted VC6 symbol.
 Renamed definitions retain their identity in an attached source comment of the
 form `// Original: Class::Name; Owner.h:123, dc 0x1234.`. The gate reads this
 explicit procedure bridge and still checks its owning file and source order.
+Where a later native name replaced Dreamcast's, `// Evidence: Dreamcast calls
+this Class::Name.` binds the older spelling in the same way.
 Incidental mentions in other comments do not establish an identity.
 Two physical definitions cannot bind the same unambiguous written CodeView
 function. This is a fatal `DUPLICATE`, including when a same-arity adapter
@@ -256,7 +258,8 @@ The inventory also reads named methods from full CodeView class field lists,
 including overload lists. A method without a procedure record remains a
 declaration-only identity: the field list proves its signature and generated
 status, but supplies no body file or line. Such a written counterpart is a
-fatal `UNLOCATED` finding until its body ownership/order is recovered. A missing
+fatal `UNLOCATED` finding until its body ownership/order is recovered, unless
+the SoD 3.1 game keeps the body (`sod_evidence`). A missing
 procedure alone cannot justify a Windows-only exemption or borrowing another
 overload's procedure line.
 

@@ -252,7 +252,7 @@ when modifying the engine.
   Advanced on ordinary terrain at 0x447fc0. After an Expert recast
   the attack against a Titan can still fail the test at 0x44249d.
 * Under Basic Forgetfulness, the ordinary [ranged damage preview](../src/Game/drawing.cpp)
-  uses the whole stack at 0x4933f5–0x493407. The [shot](../src/Game/army.cpp)
+  uses the whole stack, unless it is blessed or cursed, at 0x4933f5–0x493407. The [shot](../src/Game/army.cpp)
   calls `ComputeBaseDamage(false)` at 0x43fd1c. The count at
   0x443166–0x44319f is halved with a minimum of one. See the
   [worked combat examples](../scripts/homm3/clean/project/docs/engine-limits.md#active-effects)

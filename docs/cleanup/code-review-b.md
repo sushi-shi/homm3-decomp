@@ -123,7 +123,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | Site | Bug |
 | --- | --- |
 | `creature_bank.cpp` `initialize_creature_bank_traits` | the guard admits a 13-row sheet (two headers and one row per bank), but the loop reads one row per bank level: 2 + 11 * 4 |
-| `soundmgr.cpp` `soundManager::Open` | the bit-depth downgrade tests for 8-bit output and stores 8 again, so 16-bit output never retries at 8 bits and a failing 8-bit device retries forever |
+| `soundmgr.cpp` `soundManager::Open` | the bit-depth downgrade tests for 8-bit output and stores 8 again, so 8 bits are never tried and there is no sound if every 16-bit rate fails |
 | `soundmgr.cpp` `ThreadStopMP3` | appends to the 50-entry `g_mp3ResumePositions` with no bound check |
 | `misc.cpp` `ReadPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
 | `misc.cpp` `get_available_disk_space` | the 32-bit product wraps once 4 GiB or more is free |
@@ -310,7 +310,7 @@ Original bugs marked:
 | --- | --- |
 | `army.cpp` `enchanterSpellHasTarget` | `targets` never advances: the side's first stack is tested n times |
 | `ai_combat.cpp` `cast_mass_damage_spell` | the running `value` is not reset, so each stack also takes the previous stack's damage |
-| `viewarmywindow.cpp` `convertID2HelpID` | `SPEED_LABEL_ID` maps to row 7 (remaining health); `SPEED_ID` is 8 |
+| `viewarmywindow.cpp` `convertID2HelpID` | `SPEED_LABEL_ID` maps to row 7 (remaining health); `SPEED_ID` is 8. The value covers the label, so row 7 never shows |
 | `seerhut.cpp` `TSeerReward::getValue` | the luck arm discards its value and falls into the resource arm |
 | `viewwrld.cpp` `VWDrawGround` | quirk: the entry guard already returned off-map, so the border arm never runs (and tests srcX against `MAP_HEIGHT`) |
 | `viewwrld.cpp` `TViewWorldWindow::update_radar` | quirk: the upper clamps assume two radar pixels per tile (72x72); the origin clamps absorb it |
@@ -714,7 +714,7 @@ cspriteframe.
 
 | Site | Bug |
 | --- | --- |
-| `lodfile.cpp` `LODFile::clear` | latent: `dataBuffer` is freed but not cleared and `open()` does not reset it, so the first `pointAt()` on a reopened archive deletes it again |
+| `lodfile.cpp` `LODFile::clear` | never happens, no archive is reopened: `dataBuffer` is freed but not cleared and `open()` does not reset it, so the first `pointAt()` on a reopened archive deletes it again |
 | `csprite.cpp` `CSprite::CSprite(name, type, w, h)` | latent: `validSeqMask` is uninitialized for a type with no sequences; the destructor frees it |
 | `font.cpp` `DrawBoundedString` | two of the three bearing adjustments index `fs.abc[]` with a signed char: a character of 0x80 or above reads before the table |
 | `font.cpp` `LineWidth` | nothing steps over a newline: a text containing one never leaves the outer loop |

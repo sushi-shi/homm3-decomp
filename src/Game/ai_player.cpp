@@ -2644,7 +2644,8 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     }
 
     // Retail bug: Five times the strongest enemy stack's value is
-    // truncated to 16 bits when passed to split_army.
+    // truncated to 16 bits when passed to split_army. If that leaves
+    // exactly 0, split_army divides by it and the game crashes.
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         type = current_army.armies[slot];
         if (type != eCreatureNone

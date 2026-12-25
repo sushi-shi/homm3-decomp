@@ -2557,7 +2557,9 @@ void TSellArtifactWindow::Update(bool bUpdate)
             // the third backpack slot and leave the first two empty: the
             // count is 1, so the slot wraps to the empty first one, which
             // has no name. SetRolloverText does the same, so the game
-            // crashes as soon as the mouse is over the artifact.
+            // crashes as soon as the mouse is over the artifact. With
+            // artifacts in the first and third slot, choosing the third
+            // names and sells the first.
             //
             // Evidence: the name of artifact -1 comes from 0x6939d8, a zero
             // in the table of combined artifacts. The copy at 0x5ee819 then

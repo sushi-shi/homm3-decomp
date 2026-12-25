@@ -1804,6 +1804,9 @@ bool army::do_attack(army* armyToAttack, int direction)
     special = check_special_attack(armyToAttack);
     gpCombatManager->PowEffect(eSpellEffectNone, 0);
     if (!Is(creatureMultiHeaded)) {
+        // Retail bug: if a breath attack hits two stacks of the same
+        // creature, the message only gives the damage and losses of the
+        // first.
         if (behind && behind->armyType != armyToAttack->armyType)
             gpCombatManager->damage_message(
                 GetName(), numTroops,
@@ -2416,6 +2419,8 @@ OD_ADDRESS(0x480720, 0x1c6)
 DC_LOC(3002, 63)
 int army::ComputeBaseDamage(bool simulate_only) const
 {
+    // Retail bug: Forgetfulness should only make half the stack forget how to
+    // shoot. It also halves the damage when the stack fights hand to hand.
     const int adjusted_numTroops =
         spellInfluence[eSpellForgetfulness] > 0 && Is(creatureShootingArmy)
             ? max(numTroops / 2, 1)

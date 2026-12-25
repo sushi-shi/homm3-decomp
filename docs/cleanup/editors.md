@@ -227,8 +227,9 @@ Rejected probe: `TTreasurePropsGuardiansPage::OnInitDialog`, plain
 89.96 (note beside the statement).
 
 Retail bugs marked: `isspace` on sign-extended chars (Rumor, Town,
-MapValidation, `_isspace`); THeroPrototypePropsSheet checks the artifacts
-page twice and never the spells page.
+MapValidation, `_isspace`). THeroPrototypePropsSheet checks the artifacts
+page twice and never the spells page, which is harmless: a failed `new`
+throws before that.
 
 Leads, not applied: the editor writers' file-format versions 14/21/28 stay
 immediates (retail compares immediates; `akMapFileVersion` is a data
@@ -398,7 +399,7 @@ Findings not applied (retail behaviour or Loki text; file, reason):
   test the other lists make (GetItemData(LB_ERR) indexes the vector);
   random_object_placer `find_link` uses `placementRule` uninitialised when no
   prototype of the type/terrain/subtype exists; PannerCtrl `_track`
-  horizontal east offset subtracts the height; MainFrame refuses
+  horizontal east offset subtracts the height (the bitmaps are square); MainFrame refuses
   restore/maximize below 16 bpp but OnDisplayChange/OnQueryOpen test 15;
   MainFrame::ActivateFrame frees GetProfileBinary's array with delete.
 - Clumsy but retail: EditRewardDlg experience/mana kill-focus tests

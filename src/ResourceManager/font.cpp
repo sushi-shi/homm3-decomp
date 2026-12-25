@@ -333,6 +333,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos);
         currY += fs.height;
+        // Retail bug: this skips the space or newline that ended the line. A
+        // word cut because it is wider than the box loses a letter instead.
         ++pos;
     }
 }

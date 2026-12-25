@@ -556,6 +556,8 @@ void soundManager::AdjustMusicVolumes()
     SetMusicVolume();
 }
 
+// AMBIENT_MUSIC_NONE is not a terrain track, so passing it changes nothing.
+// The music plays on while a game is sent or received.
 VA(0x0059a1e0, 0x25)
 DC_ADDRESS(0x14b500, 0x26)
 MAC_ADDRESS(0x218d0c, 0x48)
