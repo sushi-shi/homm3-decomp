@@ -254,6 +254,13 @@ name = "homm3-map"
 version = "0.1.0"
 
 [[package]]
+name = "homm3-map-text"
+version = "0.1.0"
+dependencies = [
+ "homm3-map",
+]
+
+[[package]]
 name = "homm3-oracle"
 version = "0.1.0"
 dependencies = [
@@ -263,6 +270,7 @@ dependencies = [
  "homm3-def",
  "homm3-lod",
  "homm3-map",
+ "homm3-map-text",
  "homm3-resource",
  "homm3-save",
  "png",

@@ -1,5 +1,6 @@
 //! Corpus census and inspection commands for Heroes III resources.
 
+mod map_texts;
 mod save_gzip;
 
 use std::collections::BTreeMap;
@@ -85,6 +86,30 @@ enum Command {
     Resources,
     /// Inflate and validate every H3M/TUT scenario header under --map paths.
     Maps,
+    /// Print the events, quests and texts of a map or campaign.
+    Texts {
+        /// H3M or H3C file, or the name of a member if --lod is given.
+        file: String,
+        /// Also print records in which the maker said nothing.
+        #[arg(long)]
+        all: bool,
+    },
+    /// Put the records of a text into a map or campaign.
+    CompileTexts {
+        /// A text form, or a part of one.
+        text: PathBuf,
+        /// The file to write.
+        output: PathBuf,
+        /// The H3M or H3C file, or the name of a member if --lod is given,
+        /// that has everything the text does not say.
+        base: String,
+    },
+    /// Take the texts of all maps under --map paths and all campaigns in --lod
+    /// archives there and back, and compare the unpacked bytes.
+    CheckTexts,
+    /// List what maps under --map paths and campaigns in --lod archives say and
+    /// the game never does, such as events for nobody.
+    DoubtTexts,
     /// Inflate and validate every GM1..GM8, TGM, and CGM save under --save paths.
     Saves,
     /// Print packet runs for one frame.
@@ -255,6 +280,12 @@ fn run(cli: Cli) -> Result<()> {
             resource_census(&cli.lod)
         }
         Command::Maps => map_census(&cli.map),
+        Command::Texts { file, all } => map_texts::print_texts(&cli.lod, &file, all),
+        Command::CompileTexts { text, output, base } => {
+            map_texts::compile_texts(&cli.lod, &text, &output, &base)
+        }
+        Command::CheckTexts => map_texts::check_texts(&cli.map, &cli.lod),
+        Command::DoubtTexts => map_texts::doubt_texts(&cli.map, &cli.lod),
         Command::Saves => save_census(&cli.save),
         Command::Tokens {
             member,
@@ -438,7 +469,7 @@ fn map_census(roots: &[PathBuf]) -> Result<()> {
     }
     let mut paths = Vec::new();
     for root in roots {
-        collect_map_paths(root, &mut paths)?;
+        collect_paths(root, &MAP_EXTENSIONS, &mut paths)?;
     }
     paths.sort();
     paths.dedup();
@@ -457,24 +488,27 @@ fn map_census(roots: &[PathBuf]) -> Result<()> {
     report_map_census(&result)
 }
 
-fn collect_map_paths(path: &Path, output: &mut Vec<PathBuf>) -> Result<()> {
+/// Adds the files with one of these extensions under a path.
+fn collect_paths(path: &Path, extensions: &[&str], output: &mut Vec<PathBuf>) -> Result<()> {
     if path.is_dir() {
         for entry in fs::read_dir(path)? {
-            collect_map_paths(&entry?.path(), output)?;
+            collect_paths(&entry?.path(), extensions, output)?;
         }
-    } else if path.is_file() && is_map_path(path) {
+    } else if path.is_file() && has_extension(path, extensions) {
         output.push(path.to_owned());
     }
     Ok(())
 }
 
-fn is_map_path(path: &Path) -> bool {
-    path.extension()
-        .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| {
-            extension.eq_ignore_ascii_case("h3m") || extension.eq_ignore_ascii_case("tut")
-        })
+fn has_extension(path: &Path, extensions: &[&str]) -> bool {
+    let extension = path.extension().and_then(|extension| extension.to_str());
+    extension.is_some_and(|extension| {
+        let mut known = extensions.iter();
+        known.any(|known| extension.eq_ignore_ascii_case(known))
+    })
 }
+
+const MAP_EXTENSIONS: [&str; 2] = ["h3m", "tut"];
 
 fn census_map_file(path: &Path, result: &mut MapCensus) -> Result<()> {
     let compressed = fs::read(path)?;
@@ -1146,6 +1180,13 @@ fn dialect_for(entry: Entry<'_>, selected: DefDialect) -> Dialect {
 }
 
 fn extract_member(paths: &[PathBuf], member: &str, output: &Path) -> Result<()> {
+    fs::write(output, find_member(paths, member)?)?;
+    println!("wrote {}", output.display());
+    Ok(())
+}
+
+/// The bytes of the first member with this name.
+fn find_member(paths: &[PathBuf], member: &str) -> Result<Vec<u8>> {
     for path in paths {
         let image = load_archive(path)?;
         let archive = Archive::parse(&image)
@@ -1153,10 +1194,7 @@ fn extract_member(paths: &[PathBuf], member: &str, output: &Path) -> Result<()> 
         let Some(entry) = archive.find(member) else {
             continue;
         };
-        let bytes = member_bytes(&archive, entry)?;
-        fs::write(output, bytes)?;
-        println!("wrote {}", output.display());
-        return Ok(());
+        return member_bytes(&archive, entry);
     }
     Err(invalid_data(format!(
         "member {member:?} was not found in the supplied LOD archives"

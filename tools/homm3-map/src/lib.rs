@@ -4,6 +4,10 @@
 //!
 //! Inputs are already-inflated streams. Each stage borrows its validated
 //! extent and exposes the remaining bytes to the next retail loader stage.
+//!
+//! A [`Span`] says where a record lies in the slice its stage was given. The
+//! stages lie behind each other, so a stage begins at the length of the map
+//! less the length of that slice.
 
 mod body;
 pub mod campaign;
@@ -22,6 +26,9 @@ pub const HEADER_PADDING_SIZE: usize = 31;
 pub const LEGACY_HERO_BYTES: usize = 128 / 8;
 /// Hero-availability bits in Armageddon's Blade and Shadow of Death headers.
 pub const COMPLETE_HERO_BYTES: usize = 156_usize.div_ceil(8);
+
+/// Custom hero setups behind the rumors of a Shadow of Death map.
+const CUSTOM_HERO_COUNT: u8 = 156;
 
 /// Retail map-format generation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -190,6 +197,22 @@ impl<'a> MapString<'a> {
     }
 }
 
+/// The bytes of one record and where they begin in the slice of their stage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Span<'a> {
+    /// Offset of the first byte.
+    pub offset: usize,
+    /// The whole record.
+    pub bytes: &'a [u8],
+}
+
+impl Span<'_> {
+    pub(crate) const EMPTY: Self = Self {
+        offset: 0,
+        bytes: &[],
+    };
+}
+
 /// One variable-width player slot from the map header.
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -254,6 +277,8 @@ pub struct Victory<'a> {
     pub applies_to_computer: Option<bool>,
     /// Condition-specific payload after the common flags.
     pub payload: &'a [u8],
+    /// The whole record in the header, from its type byte.
+    pub span: Span<'a>,
 }
 
 /// A loss record with its condition-specific bytes preserved.
@@ -263,6 +288,8 @@ pub struct Loss<'a> {
     pub kind: u8,
     /// Condition-specific payload.
     pub payload: &'a [u8],
+    /// The whole record in the header, from its type byte.
+    pub span: Span<'a>,
 }
 
 /// A validated scenario-map header borrowing all variable data.
@@ -401,8 +428,11 @@ pub struct WorldPrefix<'a> {
     pub disabled_skills: &'a [u8],
     /// Number of two-string rumor records.
     pub rumour_count: u32,
+    /// The rumor list with its count.
+    pub rumours: Span<'a>,
     /// Number of present custom hero setup records among 156 flags.
     pub custom_hero_setups: usize,
+    setups: Span<'a>,
 }
 
 impl<'a> WorldPrefix<'a> {
@@ -431,15 +461,15 @@ impl<'a> WorldPrefix<'a> {
             let _name = cursor.map_string()?;
             let _text = cursor.map_string()?;
         }
+        let rumours = cursor.span_from(count_offset);
 
+        let setups_offset = cursor.position();
         let mut custom_hero_setups = 0usize;
         if version == Version::ShadowOfDeath {
-            for _ in 0..156 {
-                if cursor.u8()? == 0 {
-                    continue;
+            for _ in 0..CUSTOM_HERO_COUNT {
+                if parse_custom_hero_setup(&mut cursor)?.is_some() {
+                    custom_hero_setups += 1;
                 }
-                custom_hero_setups += 1;
-                parse_custom_hero_setup(&mut cursor)?;
             }
         }
         Ok(Self {
@@ -449,7 +479,30 @@ impl<'a> WorldPrefix<'a> {
             disabled_spells,
             disabled_skills,
             rumour_count,
+            rumours,
             custom_hero_setups,
+            setups: cursor.span_from(setups_offset),
+        })
+    }
+
+    /// The biographies of the present custom hero setups, with the hero ids.
+    /// Each is a presence flag and, if that is set, a string.
+    pub fn biographies(self) -> impl Iterator<Item = (u8, Span<'a>)> {
+        let mut cursor = Cursor::new(self.setups.bytes);
+        let count = if self.setups.bytes.is_empty() {
+            0
+        } else {
+            CUSTOM_HERO_COUNT
+        };
+        (0..count).filter_map(move |hero| {
+            let span = parse_custom_hero_setup(&mut cursor).ok()??;
+            Some((
+                hero,
+                Span {
+                    offset: self.setups.offset + span.offset,
+                    ..span
+                },
+            ))
         })
     }
 
@@ -703,7 +756,12 @@ fn parse_object_type<'a>(cursor: &mut Cursor<'a>) -> Result<ObjectType<'a>, Erro
     })
 }
 
-fn parse_custom_hero_setup(cursor: &mut Cursor<'_>) -> Result<(), Error> {
+/// Reads one presence flag and the setup behind it, and gives the place of
+/// the setup's biography.
+fn parse_custom_hero_setup<'a>(cursor: &mut Cursor<'a>) -> Result<Option<Span<'a>>, Error> {
+    if cursor.u8()? == 0 {
+        return Ok(None);
+    }
     if cursor.u8()? != 0 {
         let _experience = cursor.take(4)?;
     }
@@ -724,9 +782,7 @@ fn parse_custom_hero_setup(cursor: &mut Cursor<'_>) -> Result<(), Error> {
         })?;
         let _backpack = cursor.take(backpack_bytes)?;
     }
-    if cursor.u8()? != 0 {
-        let _name = cursor.map_string()?;
-    }
+    let biography = parse_biography(cursor)?;
     let _sex = cursor.i8()?;
     if cursor.u8()? != 0 {
         let _spells = cursor.take(9)?;
@@ -734,7 +790,15 @@ fn parse_custom_hero_setup(cursor: &mut Cursor<'_>) -> Result<(), Error> {
     if cursor.u8()? != 0 {
         let _primary_skills = cursor.take(4)?;
     }
-    Ok(())
+    Ok(Some(biography))
+}
+
+pub(crate) fn parse_biography<'a>(cursor: &mut Cursor<'a>) -> Result<Span<'a>, Error> {
+    let offset = cursor.position();
+    if cursor.u8()? != 0 {
+        cursor.skip_long_string()?;
+    }
+    Ok(cursor.span_from(offset))
 }
 
 fn parse_player<'a>(cursor: &mut Cursor<'a>, version: Version) -> Result<PlayerSlot<'a>, Error> {
@@ -806,6 +870,7 @@ fn parse_player<'a>(cursor: &mut Cursor<'a>, version: Version) -> Result<PlayerS
 }
 
 fn parse_victory<'a>(cursor: &mut Cursor<'a>, version: Version) -> Result<Victory<'a>, Error> {
+    let offset = cursor.position();
     let kind = cursor.u8()?;
     if kind == 0xff {
         return Ok(Victory {
@@ -813,6 +878,7 @@ fn parse_victory<'a>(cursor: &mut Cursor<'a>, version: Version) -> Result<Victor
             allow_normal: None,
             applies_to_computer: None,
             payload: &cursor.data[0..0],
+            span: cursor.span_from(offset),
         });
     }
     let allow_normal = Some(cursor.u8()? != 0);
@@ -831,10 +897,12 @@ fn parse_victory<'a>(cursor: &mut Cursor<'a>, version: Version) -> Result<Victor
         allow_normal,
         applies_to_computer,
         payload,
+        span: cursor.span_from(offset),
     })
 }
 
 fn parse_loss<'a>(cursor: &mut Cursor<'a>) -> Result<Loss<'a>, Error> {
+    let offset = cursor.position();
     let kind = cursor.u8()?;
     let payload_size = match kind {
         0 | 1 => 3,
@@ -844,6 +912,7 @@ fn parse_loss<'a>(cursor: &mut Cursor<'a>) -> Result<Loss<'a>, Error> {
     Ok(Loss {
         kind,
         payload: cursor.take(payload_size)?,
+        span: cursor.span_from(offset),
     })
 }
 
@@ -866,7 +935,7 @@ fn parse_hero_setups(cursor: &mut Cursor<'_>, version: Version) -> Result<u8, Er
     for _ in 0..count {
         let _key = cursor.u8()?;
         let _hero_id = cursor.u8()?;
-        let _name = cursor.map_string()?;
+        cursor.skip_long_string()?;
         let _availability = cursor.u8()?;
     }
     Ok(count)
@@ -933,6 +1002,23 @@ impl<'a> Cursor<'a> {
 
     pub(crate) fn remaining(&self) -> &'a [u8] {
         &self.data[self.position..]
+    }
+
+    /// What was read since `offset`.
+    pub(crate) fn span_from(&self, offset: usize) -> Span<'a> {
+        Span {
+            offset,
+            bytes: &self.data[offset..self.position],
+        }
+    }
+
+    /// A string whose length the game takes as it is. `read_string32` reads
+    /// quest texts, biographies and custom hero names of the header; the other
+    /// strings go through `NewSMapHeader::readString`, see [`MapString`].
+    pub(crate) fn skip_long_string(&mut self) -> Result<(), Error> {
+        let offset = self.position;
+        let size = usize::try_from(self.u32()?).map_err(|_| Error::SizeOverflow { offset })?;
+        self.take(size).map(|_| ())
     }
 
     pub(crate) fn map_string(&mut self) -> Result<MapString<'a>, Error> {

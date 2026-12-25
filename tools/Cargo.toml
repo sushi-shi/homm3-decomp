@@ -5,6 +5,7 @@ members = [
   "homm3-archive",
   "homm3-def",
   "homm3-map",
+  "homm3-map-text",
   "homm3-save",
   "homm3-resource",
   "homm3-oracle",
@@ -25,6 +26,7 @@ homm3-lod = { path = "homm3-lod" }
 homm3-archive = { path = "homm3-archive" }
 homm3-def = { path = "homm3-def" }
 homm3-map = { path = "homm3-map" }
+homm3-map-text = { path = "homm3-map-text" }
 homm3-save = { path = "homm3-save" }
 homm3-resource = { path = "homm3-resource" }
 homm3-rmg-data = { path = "homm3-rmg-data" }

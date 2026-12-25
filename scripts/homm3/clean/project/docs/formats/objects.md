@@ -259,6 +259,12 @@ has different meanings at the two positions.
    10    stack
 ```
 
+A deadline of -1 is none. The editor stores `(month - 1) * 28 +
+(week - 1) * 7 + (day - 1)`, and the game compares the number with a turn
+that starts at 1. The number is therefore the last day on which the quest
+can be done, [one day before](../bugs.md#heroes-and-the-adventure-map) the
+one in the editor.
+
 The creature requirement reads unsigned 16-bit quantities. A creature
 reward also reads an unsigned word, then assigns it to the signed
 16-bit quantity in [TCreatureStack](../../include/Game/seerhut.h).

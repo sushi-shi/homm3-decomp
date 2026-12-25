@@ -1,6 +1,9 @@
 //! Placed adventure objects and the final timed-event list.
 
-use crate::{checked_count, CountField, Cursor, Error, MapString, ObjectTable, Version};
+use crate::{
+    checked_count, parse_biography, CountField, Cursor, Error, MapString, ObjectTable, Span,
+    Version,
+};
 
 const RETAIL_OBJECT_CLASS_COUNT: u32 = 232;
 const ARMY_SLOTS: usize = 7;
@@ -156,8 +159,12 @@ pub struct PlacedObject<'a> {
     pub extra: u32,
     /// Complete serialized record, including coordinates and five-byte pad.
     pub raw: &'a [u8],
-    /// Class-specific bytes after the common twelve-byte prefix.
-    pub payload: &'a [u8],
+    /// Class-specific bytes after the common twelve-byte prefix, and where they
+    /// begin in the placed-object records.
+    pub payload: Span<'a>,
+    /// The event list of a town with its count, or the presence flag and string
+    /// of a hero's biography. It begins at an offset of the placed-object records.
+    pub nested: Option<Span<'a>>,
 }
 
 /// Iterator over validated placed-object records.
@@ -321,7 +328,7 @@ fn parse_placed_object<'a>(
     let object_class = retail_object_class(serialized_class);
     let _padding = cursor.take(5)?;
     let payload_start = cursor.position();
-    parse_object_payload(cursor, source, object_class, object_type.extra, version)?;
+    let nested = parse_object_payload(cursor, source, object_class, version)?;
     let end = cursor.position();
     Ok(PlacedObject {
         coordinates,
@@ -330,7 +337,8 @@ fn parse_placed_object<'a>(
         object_class,
         extra: object_type.extra,
         raw: checked_slice(source, start, end)?,
-        payload: checked_slice(source, payload_start, end)?,
+        payload: cursor.span_from(payload_start),
+        nested,
     })
 }
 
@@ -338,14 +346,13 @@ fn parse_object_payload<'a>(
     cursor: &mut Cursor<'a>,
     source: &'a [u8],
     object_class: u32,
-    extra: u32,
     version: Version,
-) -> Result<(), Error> {
+) -> Result<Option<Span<'a>>, Error> {
     match object_class {
         5 | 65..=69 => parse_artifact(cursor, version)?,
-        34 | 62 | 70 => parse_hero(cursor, version)?,
+        34 | 62 | 70 => return parse_hero(cursor, version),
         8 => {}
-        77 | 98 => parse_town(cursor, source, version)?,
+        77 | 98 => return parse_town(cursor, source, version).map(Some),
         54 | 71..=75 | 162..=164 => parse_monster(cursor, version)?,
         26 => {
             parse_black_box(cursor, version)?;
@@ -410,11 +417,9 @@ fn parse_object_payload<'a>(
         113 if version != Version::Restoration => {
             let _allowed_skills = cursor.take(4)?;
         }
-        _ => {
-            let _ = extra;
-        }
+        _ => {}
     }
-    Ok(())
+    Ok(None)
 }
 
 fn parse_artifact(cursor: &mut Cursor<'_>, version: Version) -> Result<(), Error> {
@@ -480,7 +485,7 @@ fn parse_town<'a>(
     cursor: &mut Cursor<'a>,
     source: &'a [u8],
     version: Version,
-) -> Result<(), Error> {
+) -> Result<Span<'a>, Error> {
     if version != Version::Restoration {
         let _identifier = cursor.take(4)?;
     }
@@ -510,14 +515,15 @@ fn parse_town<'a>(
         let _generator_bonuses = cursor.take(14)?;
         let _padding = cursor.take(4)?;
     }
+    let events = cursor.span_from(count_offset);
     if version == Version::ShadowOfDeath {
         let _random_town_alignment = cursor.u8()?;
     }
     let _padding = cursor.take(3)?;
-    Ok(())
+    Ok(events)
 }
 
-fn parse_hero(cursor: &mut Cursor<'_>, version: Version) -> Result<(), Error> {
+fn parse_hero<'a>(cursor: &mut Cursor<'a>, version: Version) -> Result<Option<Span<'a>>, Error> {
     if version != Version::Restoration {
         let _identifier = cursor.take(4)?;
     }
@@ -566,10 +572,9 @@ fn parse_hero(cursor: &mut Cursor<'_>, version: Version) -> Result<(), Error> {
         take_repeated(cursor, backpack_count, item_width(version))?;
     }
     let _patrol_radius = cursor.u8()?;
+    let mut biography = None;
     if version != Version::Restoration {
-        if cursor.u8()? != 0 {
-            let _biography = cursor.map_string()?;
-        }
+        biography = Some(parse_biography(cursor)?);
         let _sex = cursor.u8()?;
         if version == Version::ArmageddonsBlade {
             let _spell = cursor.u8()?;
@@ -583,7 +588,7 @@ fn parse_hero(cursor: &mut Cursor<'_>, version: Version) -> Result<(), Error> {
         }
     }
     let _padding = cursor.take(16)?;
-    Ok(())
+    Ok(biography)
 }
 
 fn parse_garrison(cursor: &mut Cursor<'_>, version: Version) -> Result<(), Error> {
@@ -627,9 +632,9 @@ fn parse_quest(cursor: &mut Cursor<'_>) -> Result<(), Error> {
         }
     }
     let _deadline = cursor.take(4)?;
-    let _proposal = cursor.map_string()?;
-    let _progress = cursor.map_string()?;
-    let _completion = cursor.map_string()?;
+    for _message in ["proposal", "progress", "completion"] {
+        cursor.skip_long_string()?;
+    }
     Ok(())
 }
 
