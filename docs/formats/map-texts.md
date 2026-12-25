@@ -136,12 +136,18 @@ that no human player gets, quests for heroes and monsters that are not there, em
 allow, rewards without a quest and quests without a reward, conditions about places with nothing there. Whether an artifact
 or a creature can be had is not looked at.
 
-It has 90 lines for the 273 maps. 63 are messages for the computer, mostly "comp" or "Troops", and tell nothing new. The
-others are slips of the makers:
+It has 90 lines for the 273 maps. 63 are messages for the computer, mostly "comp" or "Troops", and tell nothing new. A
+doubt is a question, not a verdict. Two of the others are jokes of the maker, both in "Pandora's Box":
 
-- "Pandora's Box": the seer at 25, 10 takes 50 wood, 50 ore, 25 of each other resource and 10,000 gold, promises Armageddon's
-  Blade, and gives nothing. The one at 102, 69 gives nothing on purpose, as his text says. Two more without a reward are in
-  `Sandro.h3c` and `fool.h3c`.
+- Melpomene, the Muse of Tragedy, at 25, 10 takes 50 wood, 50 ore, 25 of each other resource and 10,000 gold, promises
+  Armageddon's Blade, and gives nothing. A rumour of the map says that she "will try to trick you into giving her resources
+  in return for a fictional sword", and an event west of her house warns of her.
+- Thalia, the Muse of Comedy, at 102, 69 asks for level 30 and then laughs at whoever expects something for it.
+
+The rest look like slips:
+
+- Two seers take what they want without any text and give nothing: at 39, 68 in the first map of `Sandro.h3c` 12 griffins, at
+  80, 35 in the second map of `fool.h3c` wood, mercury, ore and sulfur.
 - "Back For Revenge": the event at 95, 54 with 20 gold dragons is for teal and pink. Only the computer can play them, and the
   event leaves the computer out.
 - "Myth and Legend": the story of Hera, eight events of the town at 73, 57, is for blue, whom only the computer can play.
