@@ -57,9 +57,10 @@ runs:
 ```
 
 [System.h](../src/Platform/Hosted/System.h) lists the differences between Linux,
-the Mac and the browser: how the program waits, how the game's threads
-take turns, where the player's files and the installed game are, how a
-file name is spelled, the kind of window, and what a crash leaves behind.
+the Mac, the browser and the Switch: how the program starts and ends, how
+it waits, how the game's threads take turns, where the player's files and the installed game are, how a
+file name is spelled, how a file replaces another, the kind of window, the
+devices SDL does not know, and what a crash leaves behind.
 Each folder defines all of it, and its `Platform.cmake` holds what the
 build does differently: libraries, compiler options, and how the program
 is packed. A new platform is a new folder. A `#if` for a system belongs

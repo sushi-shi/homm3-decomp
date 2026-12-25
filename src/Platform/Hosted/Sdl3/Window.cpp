@@ -3,6 +3,7 @@
 #include "../Window.h"
 #include "Platform/Window.h"
 
+#include "../Audio.h"
 #include "../Host.h"
 #include "../InputReplay.h"
 #include "../Session.h"
@@ -17,8 +18,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <deque>
+#include <cstring>
 #include <memory>
 #include <optional>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -223,6 +226,9 @@ SDL_Texture* g_texture = nullptr;
 std::vector<std::uint16_t> g_screen(kWidth * kHeight);
 bool g_dirty = true;
 std::uint64_t g_changedAt = 0;
+// The window lost its picture or changed its size, so that the same picture
+// has to be shown again.
+bool g_exposed = true;
 bool g_minimized = false;
 bool g_sdlVideo = false;
 
@@ -414,7 +420,7 @@ void apply(const ReplayAction& action)
         trace::event("exit %d", action.status);
         trace::close();
         std::fflush(nullptr);
-        std::_Exit(host::reported() ? host::kReportedStatus : action.status);
+        system::endAtOnce(host::reported() ? host::kReportedStatus : action.status);
     case ReplayAction::Kind::FocusLost:
     case ReplayAction::Kind::FocusGained:
         queue(messageActivateProgram, action.kind == ReplayAction::Kind::FocusGained, 0);
@@ -541,6 +547,7 @@ void hostEvents()
             return;
         last = now;
     }
+    system::pollControls(g_mouseX, g_mouseY, hostInput);
     SDL_Event event;
     while (g_sdlVideo && SDL_PollEvent(&event)) {
         switch (event.type) {
@@ -553,7 +560,7 @@ void hostEvents()
         case SDL_EVENT_QUIT:
             if (!closing)
                 hostInput(hostAction(ReplayAction::Kind::Close));
-            closing = false;
+            closing = system::kWindow.quitRequests == system::QuitRequests::Repeated;
             break;
         // The screen keeps its pixels, so an exposed window is presented
         // again instead of being repainted by the game. So is one of another
@@ -562,6 +569,7 @@ void hostEvents()
         case SDL_EVENT_WINDOW_EXPOSED:
         case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
             g_dirty = true;
+            g_exposed = true;
             break;
         case SDL_EVENT_WINDOW_MINIMIZED:
             host::log("the window is minimized");
@@ -570,6 +578,7 @@ void hostEvents()
         case SDL_EVENT_WINDOW_RESTORED:
         case SDL_EVENT_WINDOW_MAXIMIZED:
             g_dirty = true;
+            g_exposed = true;
             hostInput(hostAction(ReplayAction::Kind::Restore));
             break;
         case SDL_EVENT_WINDOW_FOCUS_GAINED:
@@ -701,6 +710,7 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
         return false;
     }
     g_sdlVideo = true;
+    system::startControls();
     return true;
 }
 
@@ -746,7 +756,15 @@ bool open(const char* title, bool fullscreen)
         && system::kWindow.fullScreen == system::FullScreen::ByGame;
     const SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | system::kWindow.flags
         | (fills ? SDL_WINDOW_FULLSCREEN : 0);
-    if (!SDL_CreateWindowAndRenderer(title, kWidth, kHeight, flags, &g_window, &g_renderer)) {
+    i32 width = kWidth;
+    i32 height = kHeight;
+    SDL_Rect bounds;
+    if (system::kWindow.size == system::WindowSize::Display
+        && SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &bounds)) {
+        width = bounds.w;
+        height = bounds.h;
+    }
+    if (!SDL_CreateWindowAndRenderer(title, width, height, flags, &g_window, &g_renderer)) {
         host::report("window", "SDL_CreateWindowAndRenderer: %s", SDL_GetError());
         return false;
     }
@@ -808,6 +826,21 @@ void markDirty()
 const std::uint64_t kPresentInterval = 4000000;  // nanoseconds
 std::uint64_t g_lastPresent = 0;
 
+// The game marks its screen as written also when it drew the same again, as
+// the pointer over a map that moved. Where showing a picture waits for the
+// display, a second time takes a frame from the next one.
+bool alreadyShown()
+{
+    static std::vector<std::remove_reference_t<decltype(g_screen[0])>> shown;
+    const std::size_t bytes = g_screen.size() * sizeof(g_screen[0]);
+    if (!g_exposed && shown.size() == g_screen.size()
+        && std::memcmp(shown.data(), g_screen.data(), bytes) == 0)
+        return true;
+    shown.assign(g_screen.begin(), g_screen.end());
+    g_exposed = false;
+    return false;
+}
+
 void present()
 {
     if (!g_dirty || !g_texture || host::currentTask() != host::kMainTask)
@@ -816,6 +849,10 @@ void present()
         std::uint64_t now = SDL_GetTicksNS();
         if (now - g_lastPresent < kPresentInterval)
             return;
+        if (system::kWindow.showing == system::Showing::WaitsForDisplay && alreadyShown()) {
+            g_dirty = false;
+            return;
+        }
         g_lastPresent = now;
     }
     g_dirty = false;
