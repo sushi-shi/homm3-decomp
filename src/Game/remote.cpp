@@ -1055,8 +1055,9 @@ void CChatManager::ClearChat()
         msgArray[i].killTime = 0;
 }
 
-// Retail bug: the requested size is ignored. Both buffers keep the
-// capacity supplied to the constructor. The global chat uses 20 lines.
+// The requested size is not used. Both buffers take the size given to the
+// constructor, which is the only caller and passes the same number. The
+// global chat uses 20 lines.
 VA(0x005540d0, 0x9C)
 DC_ADDRESS(0x11cabc, 0x68)
 MAC_ADDRESS(0x212058, 0xc0)
@@ -2070,8 +2071,11 @@ bool LobbyLaunchConnect()
             connection->lpPlayerName->lpszShortNameA, sizeof(gConfig.cNetName));
     delete connection;
     connection = NULL;
-    // Retail bug: the name field is char[21], so this terminator lands on
-    // the byte after it in gConfig.
+    // Retail bug: the name field is char[21] and ends gConfig, so this
+    // terminator lands on the variable after it. Nothing reads that one.
+    //
+    // Evidence: Complete 0x5561b3 clears 0x69882c. The only other access,
+    // at 0x4d5cb7, is a store.
     gConfig.cNetName[sizeof(gConfig.cNetName)] = 0;
     logFile.Log(DATA_COMPGEN(0x00682c6c, lobbyUserName,
                             "Username=[%s]"),
