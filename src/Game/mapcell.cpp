@@ -1081,7 +1081,7 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
         cell->artifact_info.custom = legacy.custom;
         if (!cell->artifact_info.custom) {
             cell->artifact_info.guard = legacy.guard;
-            cell->artifact_info.resource_price = static_cast<EGameResource>(legacy.resource_price);
+            cell->artifact_info.resource_price = legacy.resource_price;
             // The wider creature ID leaves fourteen bits for the old
             // fifteen-bit count. A quantity of 16384 would become zero.
             cell->artifact_info.guard_qty = legacy.guard_qty;

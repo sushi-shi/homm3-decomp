@@ -27,7 +27,7 @@ public:
     // 0x5c4b00. Only get_net_message fits its jump table. The first
     // name remains uncertain.
     unsigned int get_size() const { return m_position; }
-    CNetMsg* get_net_message() const { return (CNetMsg*)m_buffer; }
+    CNetMsg* get_net_message() const { return reinterpret_cast<CNetMsg*>(m_buffer); }
 
     bool m_ownsBuffer;  // +0x04
     char* m_buffer;              // +0x08

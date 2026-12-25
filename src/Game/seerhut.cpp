@@ -816,7 +816,7 @@ type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
 {
     m_artifacts.push_back(artifact);
     m_textVariant = textVariant;
-    gpGame->reservedArtifactInfo[artifact] = 1;
+    gpGame->reservedArtifactInfo[artifact] = true;
     update();
 }
 
@@ -942,7 +942,7 @@ void type_artifact_quest::read_definition(TAbstractFile* file)
     for (int i = 0; i < count; i++) {
         artifact = TArtifact(read_short(file));
         m_artifacts.push_back(artifact);
-        gpGame->reservedArtifactInfo[artifact] = 1;
+        gpGame->reservedArtifactInfo[artifact] = true;
     }
     type_quest::read_definition(file);
 }

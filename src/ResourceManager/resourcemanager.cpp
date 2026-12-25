@@ -2067,7 +2067,7 @@ bool ResourceManager::Report(const char* filename)
     for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
-        fprintf(file, "%13s: %13s 0x%08x %d\n", (const char*)position->first,
+        fprintf(file, "%13s: %13s 0x%08x %d\n", static_cast<const char*>(position->first),
                 value->get_Name(), value->get_resType(), value->GetReferenceCount());
     }
 

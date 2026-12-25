@@ -1009,14 +1009,14 @@ DC_ADDRESS(0x09c780, 0xa)
 DC_LOC(928, 2)
 inline TCreatureType ExtraInfoUnion::GetArtifactDefender() const
 {
-    return static_cast<TCreatureType>(artifact_info.guard);
+    return artifact_info.guard;
 }
 
 DC_ADDRESS(0x09c78c, 0xc)
 DC_LOC(933, 2)
 inline ArtifactPrices ExtraInfoUnion::GetArtifactPrice() const
 {
-    return static_cast<ArtifactPrices>(artifact_info.price);
+    return artifact_info.price;
 }
 
 DC_ADDRESS(0x09c798, 0xa)
@@ -1104,7 +1104,7 @@ DC_ADDRESS(0x09c84c, 0xc)
 DC_LOC(1023, 2)
 inline enum EGameResource ExtraInfoUnion::GetGardenResource() const
 {
-    return static_cast<EGameResource>(mystic_garden_info.resource);
+    return mystic_garden_info.resource;
 }
 
 DC_ADDRESS(0x0bc9b0, 0x54)
@@ -1276,7 +1276,7 @@ DC_ADDRESS(0x09c970, 0xc)
 DC_LOC(1161, 2)
 inline enum EGameResource ExtraInfoUnion::GetWagonResource() const
 {
-    return static_cast<EGameResource>(wagon_info.resource);
+    return wagon_info.resource;
 }
 
 DC_ADDRESS(0x09c97c, 0xa)
@@ -1350,7 +1350,7 @@ DC_ADDRESS(0x09c9e4, 0xc)
 DC_LOC(1235, 2)
 inline enum EGameResource ExtraInfoUnion::get_windmill_resource() const
 {
-    return static_cast<EGameResource>(wind_mill_info.resource);
+    return wind_mill_info.resource;
 }
 
 DC_ADDRESS(0x09c9f0, 0x24)
