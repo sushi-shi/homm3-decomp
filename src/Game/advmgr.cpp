@@ -993,6 +993,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
         if (curr->targetX == NO_HERO_TARGET || curr->targetY == NO_HERO_TARGET)
             break;
 
+        // Retail bug: the sound starts before the route is known. With Fly or
+        // Water Walk and too few points for one step the route is empty, and
+        // nothing stops the looping sound.
         {
             sample* sample_to_play =
                 cursorSamples[GetCell(curr->get_location())->GroundSet];
@@ -1039,6 +1042,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 if (bNoMove || bFoughtBattle || gbHitEvent)
                     break;
 
+                // Retail bug: a flight broken off here skips the checks of a
+                // last step. The hero can stop on the entrance of a mine
+                // without taking it, or beside a monster without a fight.
                 if (!curr->IsFlying(true) && !curr->CanWalkOnWater(true)) {
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
@@ -1146,6 +1152,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     case ADV_COMMAND_SHIPYARD: {
         gpMouseManager->ShowPointer(false);
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        // Retail bug: the old route search is kept, and there the berth is
+        // still empty water. The hero cannot board the new boat until
+        // something else starts a new search.
         DoEventShipyard(GetCell(get_mouse_map_point()), get_mouse_map_point(),
                         gpCurPlayer->IsLocalHuman());
         UpdateRadar(true, true, false, false, false);
@@ -1525,6 +1534,8 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             curr_hero->targetY = curr_hero->mapY + normalDirTable[iMoveDir].m_y;
             curr_hero->targetZ = curr_hero->mapZ;
 
+            // Retail bug: a step onto another terrain ends with the looping
+            // sound of that terrain. Without an event nothing stops it here.
             peventCell = MoveHero(iMoveDir, true, trigger_point, &bNoMove, false,
                                    &bFoughtBattle, false);
             advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
@@ -3545,6 +3556,9 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                     if (path_cell->cost <= currHero->currMobility) {
                         iTurns = 0;
                     } else {
+                        // Retail bug: the points left over at the end of each
+                        // day are lost but not counted here, so the pointer
+                        // can show a day too few.
                         iTurns = (path_cell->cost - currHero->currMobility - 1)
                                  / currHero->maxMobility + 1;
                         if (iTurns > lastTurnShown)

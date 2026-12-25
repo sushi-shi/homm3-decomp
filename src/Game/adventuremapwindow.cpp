@@ -220,6 +220,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(thereIsNoSpoonCode)
                && currentHero) {
         cheatUsed = true;
+        // Retail bug: this lowers the points of a hero who has more.
         currentHero->mana = CHEAT_SPELL_POINTS;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             currentHero->GiveArtifact(type_artifact(eArtifactSpellbook));

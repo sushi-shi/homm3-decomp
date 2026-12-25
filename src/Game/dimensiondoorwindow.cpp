@@ -104,6 +104,9 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
+        // Retail bug: leaving the map does not forget the last tile. If the
+        // mouse comes back over the same tile, the pointer stays an arrow and
+        // a click does nothing.
         if (gpAdvManager->InMapArea(mouseX, mouseY)) {
             mouseX /= ADV_TILE_SIZE;
             mouseY /= ADV_TILE_SIZE;
@@ -230,6 +233,8 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
+        // Retail bug: as in Dimension Door, coming back over the same tile
+        // leaves the arrow and a click does nothing.
         if (gpAdvManager->InMapArea(msg.mouseX, msg.mouseY)) {
             mouseX /= ADV_TILE_SIZE;
             mouseY /= ADV_TILE_SIZE;

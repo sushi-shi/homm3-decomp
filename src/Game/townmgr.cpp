@@ -4704,6 +4704,9 @@ int townManager::Main(message& msg)
                     MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
                     DIALOG_RETURN_CLOSE,
                     widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
+                // Retail bug: the berth is checked only when the town screen
+                // opens. If a boat lies there and the shipyard was built just
+                // now, a second boat can be bought on top of it.
                 if (gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
                     DoShipyard(currTown->townType);
                     townBank->Update(true, true);

@@ -185,15 +185,20 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
         cost = magic_costs[water_walking];
     if (flying >= 0) {
         if (!cell->Passable || terrain == eTerrainWater)
+            // Retail bug: over water Fly's cost also replaces the cost of a
+            // better Water Walk.
             cost = magic_costs[flying];
         else
             // Dreamcast 0x9f034 calls the by-value min at 0x2da4.
             cost = min(cost, magic_costs[flying]);
     }
-    // Odd directions are diagonal. T is the terrain's table cost at
-    // this Pathfinding level, ignoring roads, native terrain and spells.
-    // A diagonal step costs 1.4142135 times as much, except when the
-    // points left reach T but not T * 1.4142135:
+    // Retail bug: T below is the terrain's table cost at this Pathfinding
+    // level, without roads, native terrain and spells. On a road over swamp
+    // a hero with 80 points is refused a last diagonal step, although a
+    // straight one costs only 75.
+    //
+    // Odd directions are diagonal. The step costs 1.4142135 times as much,
+    // except when the points left reach T but not T * 1.4142135:
     //
     //   points left   0             T            T * 1.4142135
     //                 +-------------+------------+------------->
@@ -354,6 +359,9 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         }
     }
 
+    // Retail bug: the best point stands last, so a full queue drops the one
+    // to be searched next. A flying hero with many movement points can then
+    // find no way at all, not even to a near tile.
     if (queue.size() >= g_searchQueueLimit)
         queue.pop_back();
 

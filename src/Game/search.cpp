@@ -732,6 +732,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                                iPathfinding, search_type, native_terrain);
 
         // The target may be reached before the map is fully seeded.
+        // Retail bug: the first way found is not always the cheapest. The
+        // next hover or click searches on, and the route can change.
         if (target.is_valid() && get_cell(target, false)->visited) {
             if (was_on_map)
                 current_hero->obscure_cell();

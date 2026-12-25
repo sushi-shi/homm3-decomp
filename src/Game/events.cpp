@@ -131,6 +131,8 @@ OD_ADDRESS(0x5166f0, 0x360)
 DC_LOC(317, 56)
 void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_player)
 {
+    // Retail bug: if a town is selected, this selects the next hero, or the
+    // next town when no hero is left.
     MobilizeCurrHero();
 
     if (!gpGame->OnSameTeam(cell->shipyard_info.owner, giCurPlayer))
@@ -156,8 +158,13 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
                 NORMAL_DIALOG_DEFAULT);
         }
     } else {
+        // Retail bug: the active hero was taken off its tile above. If its
+        // own ship lies on the berth, the berth looks empty and a second ship
+        // is built on the same tile.
         NewmapCell* boatCell = gpGame->get_cell(boat_point);
 
+        // Retail bug: the limit of boats is not tested for an empty berth.
+        // The player can press Buy, and no boat appears.
         if (!boatCell->is_trigger
             || (boatCell->type != BOAT && boatCell->type != HERO
                 && gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS)) {
@@ -675,6 +682,8 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
 
     if (BlackBox->ManaBonus) {
         long amount;
+        // Retail bug: a hero who already has more than 999 spell points is
+        // set back to 999, even by a gift of spell points.
         if (BlackBox->ManaBonus + current_hero->mana > REWARD_MANA_CAP) {
             amount = REWARD_MANA_CAP - current_hero->mana;
         } else if (BlackBox->ManaBonus + current_hero->mana < 0) {
@@ -967,6 +976,9 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
     heroBoat->playerOwner = current_hero->playerOwner;
     if (gpGame->IsLocalHuman(heroBoat->playerOwner)) {
         cursorType = BOAT;
+        // Retail bug: the hero keeps its own direction. The boat is drawn
+        // with the picture for its direction but mirrored for the hero's, so
+        // it can point the wrong way until the next step.
         cursorDirection = heroBoat->facing;
         cursorBaseFrame = 0;
         cursorSequence = heroBoat->GetStandSequence();
@@ -2020,6 +2032,9 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
 
         if (current_mine->playerOwner < 0
             && current_mine->m_guards.GetNumArmies() == 1) {
+            // Retail bug: this expects the only stack in the first slot. A
+            // defeated player's mine keeps its guards, and that player could
+            // put them in any slot. The fight is then against creature -1.
             int guard_count = current_mine->m_guards.numTroops[0];
             int result = CombatMonsterEvent(
                 current_hero, current_mine->m_guards.armies[0],
@@ -2348,6 +2363,8 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
         amount = amount * GOLD_PER_PILE_UNIT;
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
+        // Retail bug: without a custom message the fight starts at once. A
+        // guarded artifact names its guards and asks first.
         if (human_player) {
             if (treasure->Message.length() > 0) {
                 OverrideBottomView(BVTYPE_NONE, BOTTOM_VIEW_DEFAULT_TIME);
@@ -3759,6 +3776,8 @@ void advManager::do_event_whirlpool(hero* current_hero,
     type_point exit_point;
     if (!gpGame->get_random_whirlpool(cell->extraInfo, exit_point))
         return;
+    // Retail bug: an enemy hero may stand on the exit. Monoliths fight that
+    // hero first. Here the two heroes end up on the same tile.
     StopCursor(true);
     gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
 }

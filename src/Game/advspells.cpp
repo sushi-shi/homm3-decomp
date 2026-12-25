@@ -484,6 +484,8 @@ void advManager::WaterWalk(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellWaterWalk];
     hero* who = gpGame->GetCurrHero();
+    // Retail bug: unlike Fly, the spell can be cast in a boat. It costs the
+    // spell points and has no effect there.
     if (who->CanWalkOnWater(false))
         return;
 

@@ -4060,6 +4060,9 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
         gpWindowManager->DoQuickView(heroWin);
     } else {
         heroWin->DoModal(false);
+        // Retail bug: only the search is renewed, not the arrows on the map.
+        // After a change of artifacts they show the old route and colors. The
+        // spells Fly and Water Walk leave them unchanged too.
         gpAdvManager->Reseed();
     }
     delete heroWin;
@@ -4073,6 +4076,10 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
         }
         return 1;
     }
+    // Retail bug: only the maximum follows a change of artifacts, not the
+    // points left. The Admiral's Hat scales the points by this maximum, so
+    // whoever takes off boots before boarding or landing and puts them on
+    // again after it gains points every time.
     gpHVHero->maxMobility =
         gpHVHero->GetMobility();
     gpHVHero = NULL;
@@ -5087,6 +5094,9 @@ int hero::GetMysticismBonus() const
     return bonus;
 }
 
+// Retail bug: this radius is applied only when the hero moves. A hero who
+// is hired, learns Scouting or puts on a Speculum uncovers nothing until the
+// next step.
 VA(0x004e4070, 0xEF)
 DC_ADDRESS(0x0d4560, 0x78)
 MAC_ADDRESS(0x104d40, 0x11c)

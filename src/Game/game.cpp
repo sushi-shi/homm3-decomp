@@ -542,7 +542,8 @@ void game::calculate_production()
         }
     }
 
-    // Crystal dragons pay once per player each week, across all armies.
+    // Retail bug: crystal dragons left in a garrison or a mine pay nothing.
+    // Those in towns and with heroes pay once per player each week.
     for (i = 0; i < kNumPlayers; ++i) {
         if (day == DAY_OF_WEEK_MONDAY && crystalDragonIncome[i])
             player[i].ai.turnProductionResource[CRYSTAL] += 3;
@@ -2043,6 +2044,8 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
         }
     }
 
+    // Retail bug: if no hero is left for this player, the list is empty and
+    // this returns whatever was in memory. The game can crash at the start.
     return heroArray[Random(1, top) - 1];
 }
 
@@ -5009,6 +5012,10 @@ void game::RandomizeEvents()
 
                 case WHIRLPOOL:
                     {
+                        // Retail bug: this takes the lowest object here. If
+                        // magic terrain lies under the whirlpool, the offsets
+                        // are the terrain's, the tiles get wrong IDs and the
+                        // whirlpool may not work.
                         NewmapCell::TObjectCell* thisObj = &tempCell->ObjectCellList[0];
                         // CellX and CellY count left and up from the object's
                         // bottom-right anchor. All trigger tiles share an ID
@@ -9835,6 +9842,8 @@ void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
 
     if (gpCurPlayer->IsLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
+        // Retail bug: an event without a text or resources still shows an
+        // empty window, for example one that only adds creatures to a town.
         extended_dialog(thisEvent.Message.c_str(), rewards);
 
         if (gbInCampaign) {
