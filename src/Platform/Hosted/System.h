@@ -118,6 +118,7 @@ using GiveInput = std::function<void(const ReplayAction&)>;
 void startControls();
 void pollControls(i32 pointerX, i32 pointerY, const GiveInput& give);
 
+// platform::editText (Platform/ScreenKeyboard.h).
 bool editText(std::u32string& text, i32 longest);
 
 // --- Window and sound --------------------------------------------------------

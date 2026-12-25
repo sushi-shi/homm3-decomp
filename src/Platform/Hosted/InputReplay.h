@@ -19,9 +19,13 @@
 //                                    step closer, or away below 0
 //     +16 scale 300 250 -1           a button does so in the world view,
 //                                    and stays in it
+//     +0 gamepad leads               a gamepad is used; rests, a mouse is in
+//                                    place of it; none, it is gone
 //     +0 screen 1064                 the display has the shape for a screen
 //                                    1064 wide, 800 to 1400. At time 0 the
 //                                    game starts with it, or else with 800
+//     +0 lead focus                  the cross chooses in the windows;
+//                                    pointer, a stick or a mouse does
 //     +1000 shot main-menu           HOMM3_SCREENSHOT + name + ".bmp"
 //     +10 close                      asks the window to close
 //     +10 exit 0                     ends the program with that status
@@ -69,6 +73,8 @@ struct ReplayAction {
         ScrollEnd,
         Zoom,
         Scale,
+        Gamepad,
+        Lead,
         Screen,
         Shot,
         Close,
@@ -89,7 +95,7 @@ struct ReplayAction {
     bool fromRight = false;
     // The width of a screen too.
     i32 steps = 0;
-    // The key name or the screenshot name.
+    // The key name, the screenshot name or the word of a gamepad or lead.
     std::string name;
     // The character a key-down types, in Unicode; 0 leaves it to the game.
     std::uint32_t typed = 0;

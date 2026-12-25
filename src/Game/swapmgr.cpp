@@ -682,9 +682,11 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new textWidget(
         4, 578, 724, 18, NULL, "smalfont.fnt",
         font::PRIMARY, kSwapStatusText, font::CENTER_JUSTIFIED));
-    Widgets.push_back(new button(
+    button* done = new button(
         732, 567, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, kSwapTradeRequestDone,
-        "iOkay.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER));
+        "iOkay.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER);
+    LetEscapeClose(done);
+    Widgets.push_back(done);
 
     Widgets.push_back(m_chatEdit);
     if (m_receiveButton)

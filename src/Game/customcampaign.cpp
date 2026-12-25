@@ -1,6 +1,7 @@
 // Campaign files, scenario bonuses and progress between maps.
 
 #include <fstream>
+#include "pointerspot.h"
 #include "text.h"
 
 #include <algorithm>
@@ -1817,6 +1818,7 @@ void t_scenario::show_movie(bool epilogue, const TMapOfText& map)
 // button or any key except F4 skips the rest.
 void t_campaign_movie::play(const char* subtitles)
 {
+    NoFocus film;
     if (m_video < 0)
         return;
 

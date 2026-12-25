@@ -69,9 +69,11 @@ TQuestLogWindow::TQuestLogWindow()
     Widgets.push_back(new slider(
         335, 112, SLIDER_FRAME_SIZE, 343, QUEST_LOG_SLIDER_ID, 10, QuestSliderCallback,
         slider::BROWN, QUEST_LOG_VISIBLE_ROWS));
-    Widgets.push_back(new button(
+    button* close = new button(
         324, 470, 32, 32, DIALOG_RETURN_OK, "QLexit.def",
-        button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER));
+        button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER);
+    LetEscapeClose(close);
+    Widgets.push_back(close);
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {

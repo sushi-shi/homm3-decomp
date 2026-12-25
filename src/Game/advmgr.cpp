@@ -47,6 +47,7 @@
 #include "mainmenu.h"
 #include "misc.h"
 #include "netgame.h"
+#include "pointerspot.h"
 #include "prefs.h"
 #include "puzzlewindow.h"
 #include "questlogwindow.h"
@@ -1310,6 +1311,8 @@ i32 advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_ESCAPE:
+        if (GoesBackOnly(msg))
+            break;
         VideoPause();
         NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
         VideoResume();

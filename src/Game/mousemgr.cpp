@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "gestures.h"
+#include "pointerspot.h"
 #include "mousemgr.h"
 
 #include "bitmap16.h"
@@ -448,8 +449,8 @@ void mouseManager::GetPointerPosition()
 void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
-    // Poll movement every 33 ms and animate spell pointers every 100 ms.
-    const i32 kUpdatePeriod = 33;
+    // Poll movement every 33 ms (PointerPeriod) and animate spell pointers every 100 ms.
+    const i32 kUpdatePeriod = PointerPeriod();
     const i32 kAnimatePeriod = 100;
     static u32 update_time = GameTime::Get() + kUpdatePeriod;
     static u32 animate_time = GameTime::Get() + kAnimatePeriod;

@@ -51,6 +51,7 @@
 #include "objnames.h"
 #include "palette.h"
 #include "philai.h"
+#include "pointerspot.h"
 #include "prefs.h"
 #include "remote.h"
 #include "netmsg.h"
@@ -317,11 +318,13 @@ static void InitMainClasses()
     gpTownManager = new townManager;
     gpSearchArray = new searchArray;
     gpPhilAI = new philAI;
+    OfferPointerSpots(true);
     OfferGestures(true);
 }
 
 static void DeleteMainClasses()
 {
+    OfferPointerSpots(false);
     OfferGestures(false);
     if (gpPhilAI)
         delete gpPhilAI;
@@ -479,6 +482,7 @@ i32 EarlySetup()
 
 void CreditsWait()
 {
+    NoFocus film;
     const i32 speed = 2;
     const i32 panelX = 460;
     const i32 panelY = 10;
@@ -594,6 +598,7 @@ void ShowCredits()
 // Draw the named frame around the movie.
 void ShowBorderedMovie(i32 videoId, const char* frameName)
 {
+    NoFocus film;
     bool done = false;
     message msg;
     Bitmap16Bit* frame = ResourceManager::GetBitmap16(frameName);
@@ -629,6 +634,7 @@ void ShowBorderedMovie(i32 videoId, const char* frameName)
 
 void LostGame()
 {
+    NoFocus film;
     bool done = false;
     message msg;
     VideoOpen(VIDEO_ID_LOSE_GAME, 0, 0, 0, 0, 0, true, true);
@@ -2786,6 +2792,7 @@ void FileError(const char* cBuf)
 
 void CongratsWait(i32 mode, char* rank, i32 iBase, i32 iScore, i32 iDayz)
 {
+    NoFocus film;
     i32 i;
     i32 done = 0;
     char temp[100];
@@ -4083,6 +4090,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             DIALOG_RETURN_OK,
             "iOkay.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+        LetEscapeClose(dialogButton);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;
