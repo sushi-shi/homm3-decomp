@@ -53,6 +53,12 @@ target_link_libraries(homm3_window PRIVATE Platform)
 homm3_posix_port(homm3_window)
 add_test(NAME window COMMAND homm3_window 0)
 set_tests_properties(window PROPERTIES ENVIRONMENT SDL_VIDEODRIVER=dummy)
+
+# Gamepads that SDL makes up.
+add_executable(homm3_gamepad_tests gamepad.cpp)
+target_link_libraries(homm3_gamepad_tests PRIVATE Platform)
+homm3_posix_port(homm3_gamepad_tests)
+add_test(NAME gamepad COMMAND homm3_gamepad_tests)
 endif()
 
 # The Switch's controls with devices of the test's own (switch/switch.h).

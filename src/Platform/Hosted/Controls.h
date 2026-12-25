@@ -11,6 +11,7 @@
 //     ZL, ZR            ZL, ZR     LT, RT     L2, R2
 //     Start             Plus       Menu       Options
 //     Select            Minus      View       Create or Share
+//     Click             -          -          press the touchpad
 //
 // They follow the makers' own rules: the button that chooses and the one that
 // goes back, the menu's button, and L and R from one screen to the next.
@@ -54,6 +55,10 @@
 //                       button; two fingers change the map's scale, and go from
 //                       the map to the world view and back. The drawn
 //                       pointer stays where it was
+//     touchpad          of a gamepad, as a laptop's: one finger moves the
+//                       pointer, two scroll what is there or change the
+//                       map's scale. A press is the left button at the
+//                       drawn pointer
 #ifndef HOMM3_PLATFORM_CONTROLS_H
 #define HOMM3_PLATFORM_CONTROLS_H
 
@@ -82,6 +87,7 @@ enum : u32 {
     buttonUp = 1 << 13,
     buttonRight = 1 << 14,
     buttonDown = 1 << 15,
+    buttonClick = 1 << 16,
 };
 
 // -1 to 1, to the right and down.
@@ -104,6 +110,10 @@ struct Devices {
     // Those on a touch screen; more than two count as two.
     i32 fingers = 0;
     Point finger[2];
+    // Those on a touchpad, which has no place on the picture. Both x and y
+    // count in the touchpad's width.
+    i32 padFingers = 0;
+    Point padFinger[2];
 };
 
 // The platform's own: the devices as they are now.

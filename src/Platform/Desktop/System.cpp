@@ -46,10 +46,6 @@ bool replaceFile(const std::string& finished, const std::string& name)
 
 void finishReplacing(const std::string&, const std::string&) {}
 
-// SDL tells of every device.
-void startControls() {}
-void pollControls(i32, i32, const GiveInput&) {}
-
 bool editText(std::u32string&, i32)
 {
     return false;
