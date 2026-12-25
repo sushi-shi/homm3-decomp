@@ -1079,6 +1079,9 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
     case eCreatureStoneGolem:
         damage /= 2;
         break;
+    // Retail bug: the rest is rounded down, so a weak spell can do no
+    // damage at all to Gold and Diamond Golems. An ordinary attack does at
+    // least 1.
     case eCreatureGoldGolem:
         damage = damage * 15 / 100;
         break;

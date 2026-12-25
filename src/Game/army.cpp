@@ -1142,6 +1142,10 @@ void army::range_attack(army* armyToAttack)
         int total_damage = 0;
         army* first = NULL;
         bool multiple_targets = false;
+        // Retail bug: nothing leaves out the Magogs themselves. With the
+        // Bow of the Sharpshooter they can shoot a stack next to them and
+        // burn in their own fire. The target is hit last, by the few that
+        // are left.
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex = i == COMBAT_DIRECTION_COUNT
                            ? targetCellIndex
@@ -2034,6 +2038,9 @@ long army::get_adjusted_attack(const army* enemy,
         }
     }
     if (spellInfluence[eSpellFrenzy]) {
+        // Retail bug: this is the defense against this enemy, so a
+        // Behemoth's claws lower it first. Frenzy gives less attack against
+        // Behemoths.
         long defense = get_adjusted_defense(enemy, false);
         attack = static_cast<long>(attack + defense * frenzyAdjust);
     }
@@ -2976,6 +2983,9 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
     case eSpellDisruptiveRay:
     case eSpellBerserk:
     case eSpellBind:
+        // Retail bug: 255 stands for the whole battle, but in a very long
+        // one Bind lets go while the Dendroids still stand there, and
+        // Berserk ends without an attack.
         rounds = 255;  // These still count down once per round.
         break;
     case eSpellFrenzy:
@@ -4271,6 +4281,9 @@ static bool group_has_shooters(long group)
     return false;
 }
 
+// Retail bug: Master Genies cast Slayer at the Advanced level, which also
+// works on Devils and Angels, but here only dragons, Behemoths, Hydras and
+// Phoenixes count. Dead ones count too, so a cast can be useless.
 DC_ADDRESS(0x04c1b8, 0x56)
 MAC_ADDRESS(0x05429c, 0x54)
 DC_LOC(5469, 11)
@@ -4590,6 +4603,8 @@ void army::cast_spell(long hex)
     }
     WaitSample(SHOOT_SAMPLE);
     gpCombatManager->Extent = heroWindowManager::NullLimits;
+    // Retail bug: a Faerie Dragon that dies from its own spell is still
+    // turned back. The turn ends in the standing pose, so the body gets up.
     if (saved_facing != facing
         && !gpCombatManager->IsQuickCombat())
         Turn(true);

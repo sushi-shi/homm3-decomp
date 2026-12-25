@@ -1074,6 +1074,10 @@ void combatManager::ResetRound()
         if (obstacle.duration > 0) {
             obstacle.duration--;
             if (obstacle.duration == 0) {
+                // Retail bug: a Force Field or Fire Wall that a spell
+                // removed is still in the list and still counts down. When
+                // its time is up, the game releases its sprite again, which
+                // is NULL by now, and crashes.
                 RemoveObstacle(iter - Obstacles.begin());
                 if (obstacle.dispel_effect != eSpellEffectNone)
                     SpellEffect(obstacle.dispel_effect, obstacle.grid_index,
@@ -1621,6 +1625,10 @@ void combatManager::DoVictory(int winningGroup)
                 survivingTroops += stack->numTroops;
             }
         }
+        // Retail bug: war machines, arrow towers, clones and summoned
+        // creatures count as survivors too. If all real stacks were raised
+        // only for this battle, a First Aid Tent is enough to leave the
+        // hero without an army.
         if (survivingTroops == 0 && lastAliveSlot != -1)
             Armies[side][lastAliveSlot].numTroops = 1;
     }
@@ -2317,6 +2325,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         // giNextActionExtra) crossing into CastSpell's DC-proven SpellID.
         CastSpell(static_cast<SpellID>(giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                   giNextActionGridIndex, eCasterHero, giNextActionGridIndex2, eMasteryNone, 3);
+        // Retail bug: a Blind that Magic Mirror sends back to the active
+        // stack does not end its turn. The blinded stack still acts.
         if (currentArmy->numTroops <= 0)
             iReturn = 1;
         ResetCycleTimers();
@@ -2362,6 +2372,9 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         currentArmy->cast_spell(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
+        // Retail bug: unlike a move or a shot, a creature's spell is not
+        // followed by a check for the end of the battle. The caster can
+        // still get good morale after it killed the last enemy.
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         iReturn = 1;
         ResetCycleTimers();
@@ -2486,6 +2499,9 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         }
     }
     CheckChangeSelector();
+    // Retail bug: this comes after the next stack was chosen. When Sorrow
+    // or Mirth ends with the round, the first stack of the new round still
+    // rolls for bad morale with the old value.
     UpdateArmyLuckAndMorale();
     gbProcessingCombatAction = 0;
     ResetMouse();

@@ -294,6 +294,9 @@ bool combatManager::show_creature_spell_error(
         break;
 
     case eCreatureArchangel:
+        // Retail bug: the Archangels themselves are not left out. If the
+        // pointer is on them and only a few are left, the game says that
+        // they lack the power to raise themselves. They never can.
         if (targetArmy->origNumTroops <= targetArmy->numTroops)
             return false;
         if (!(targetArmy->Is(creatureAlive))) {

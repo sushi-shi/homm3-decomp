@@ -3106,6 +3106,9 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
             gpCombatManager->giNextAction = COMBAT_ACTION_CAST_SPELL;
             gpCombatManager->giNextActionExtra = best_choice.spell;
             gpCombatManager->giNextActionGridIndex = best_choice.target_hex;
+            // Retail bug: Magic Mirror never reflects a spell of the
+            // computer player. The game rolls for the mirror only when a
+            // player aims the spell.
             gpCombatManager->giNextActionGridIndex2 = best_choice.second_target_hex;
             return true;
         }

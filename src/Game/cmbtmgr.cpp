@@ -2134,6 +2134,10 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
         case eTargetGate:
             iDoorStatus = DOOR_BROKEN;
             break;
+        // Retail bug: Earthquake can hit a tower that the town does not
+        // have. No stack belongs to it, so m_armySlot is 0 and the
+        // defender's first stack is marked dead instead. The other two
+        // towers are the same.
         case eTargetUpperTower:
             wallLevel[eWallSectionUpperTowerCover] = 0;
             wall_frame[eWallSectionUpperTowerCover] = 0;
@@ -3670,6 +3674,9 @@ void combatManager::checkRebirth()
             stack->sMonInfo.attributes |= creatureDone;
             if (!IsQuickCombat())
                 launch_sample(akSpellTraits[eSpellResurrection].m_sample);
+            // Retail bug: nothing checks that there is a body. Phoenixes
+            // given up in a Sacrifice come back too, and the count of
+            // bodies on their hex goes wrong.
             Resurrect(stack, resurrected * stack->sMonInfo.hitPoints, false);
         }
     }
@@ -3844,6 +3851,9 @@ bool combatManager::HexIsBlocked(int index) const
 {
     if (fortificationLevel > eFortificationNone
             && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
+        // Retail bug: only the state of the gate counts here. A Force Field
+        // in the gateway or in front of it does not stop the defenders, and
+        // stops nobody once the gate is down or destroyed.
         if (iDoorStatus == DOOR_UP && !DoorCanBeLowered())
             return true;
     } else if (cell[index].attributes & hexcell::IS_BLOCKED)
