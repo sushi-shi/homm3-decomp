@@ -44,4 +44,7 @@ private:
 // Suppress adventure map updates while the world view is open.
 extern i32 gbInViewWorld;
 
+// The columns of the map in view, on a wide display or on the original's.
+i32 viewWorldColumns(bool wide);
+
 #endif

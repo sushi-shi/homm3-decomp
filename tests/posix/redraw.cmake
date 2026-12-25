@@ -5,7 +5,7 @@
 # a complete one, and no shadow may fall twice on a pixel.
 #
 #   cmake -DPROGRAM=heroes3 -DDATA=/path/to/Heroes3 -DREPLAYS=dir -DWORK=dir
-#         [-DPACKS=dir] -P redraw.cmake
+#         [-DPACKS=dir] [-DWIDTH=800] -P redraw.cmake
 if(NOT DATA)
   message("skipped: HOMM3_DATA is not set")
   return()
@@ -23,7 +23,7 @@ function(run name replay)
   execute_process(
     COMMAND "${CMAKE_COMMAND}" -E env
       "HOMM3_DATA=${DATA}" "HOMM3_USER_DATA=${directory}/user"
-      "HOMM3_INPUT_REPLAY=${REPLAYS}/${replay}" ${ARGN}
+      "HOMM3_INPUT_REPLAY=${REPLAYS}/${replay}" "HOMM3_SCREEN_WIDTH=${WIDTH}" ${ARGN}
       "HOMM3_SCREENSHOT=${directory}/shots/"
       SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
       "${PROGRAM}"

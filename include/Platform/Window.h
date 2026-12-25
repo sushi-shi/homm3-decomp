@@ -114,8 +114,22 @@ bool PLATFORM_CALL onWindowThread(WindowHandle window);
 // key: keyShift, keyControl or keyAlt.
 bool PLATFORM_CALL isKeyDown(i32 key);
 
+// Pixels of the screen on each side of the window's client area, in which
+// the game has its 800 x 600. ResourceManager/screen.h says what they show.
+// They follow the display's shape in builds with HOMM3_WIDE_SCREEN, of which
+// Windows has none. In the others there are no margins.
+#if HOMM3_WIDE_SCREEN
+i32 windowMargin();
+// The display changed its shape. The margins are the old ones until the game
+// takes the new ones, which leaves the screen black.
+bool windowMarginWaits();
+void takeWindowMargin();
+#else
+inline i32 windowMargin() { return 0; }
+#endif
+
 // The window's top left pixel on the display. Off Windows the display is
-// the window's inside.
+// the window's inside, with its margins.
 ScreenPoint PLATFORM_CALL windowOrigin(WindowHandle window);
 // Turns the window's frame off for full screen and on again.
 void PLATFORM_CALL styleWindow(WindowHandle window, bool fullScreen);

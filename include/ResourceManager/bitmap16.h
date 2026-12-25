@@ -28,6 +28,11 @@ public:
     static u32 green_mask;
     static u32 blue_mask;
 
+    // Whether drawing may reach the margins beside the game's screen. The
+    // window manager opens them while the adventure map has the screen, so
+    // that a battle or a town clips at 800 pixels as it always did.
+    static bool marginsOpen;
+
 private:
     i32 DataSize;
     i32 ImageSize;
@@ -36,6 +41,8 @@ private:
     i32 Pitch;
     u16* map;
     bool referenced;
+    // Pixels before x = 0 and after x = Width that belong to the screen.
+    i32 Margin;
 
 public:
     virtual i32 get_memory_usage() const;
@@ -59,6 +66,8 @@ public:
     Bitmap16Bit(const char* name, const char* path);
     void import(i32 w, i32 h, const u16* data, i32 size);
     void reference(i32 w, i32 h, i32 pitch, u16* data);
+    // Refer to a surface with a margin on each side of the bitmap.
+    void referenceScreen(i32 w, i32 h, i32 pitch, u16* data, i32 margin);
 
     static void SetPixelFormat(u32 red, u32 green, u32 blue);
     void Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch, bool alpha) const;
@@ -88,6 +97,14 @@ public:
     i32 GetHeight() const { return Height; }
 
     i32 GetPitch() const { return Pitch; }
+
+    // The part that drawing may reach, in the terms of the functions that
+    // clip to a buffer from 0 to its width.
+    i32 GetMargin() const { return marginsOpen ? Margin : 0; }
+    u16* CanvasMap() { return map - GetMargin(); }
+    const u16* CanvasMap() const { return map - GetMargin(); }
+    i32 CanvasX(i32 x) const { return x + GetMargin(); }
+    i32 CanvasWidth() const { return Width + 2 * GetMargin(); }
 
     u16* GetMap(i32 x = 0, i32 y = 0);
     const u16* GetMap(i32 x, i32 y) const;
@@ -121,14 +138,14 @@ inline const u16* Bitmap16Bit::GetMap(i32 x, i32 y) const
 inline void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
                               Bitmap16Bit* dst, i32 dx, i32 dy, bool alpha) const
 {
-    Draw(sx, sy, sw, sh, dst->GetMap(),
-         dx, dy, dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+    Draw(sx, sy, sw, sh, dst->CanvasMap(),
+         dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(),
          alpha);
 }
 
 inline void Bitmap16Bit::Grab(const Bitmap16Bit* src, i32 sx, i32 sy)
 {
-    Grab(src->GetMap(0, 0), sx, sy, src->GetWidth(), src->GetHeight(),
+    Grab(src->CanvasMap(), src->CanvasX(sx), sy, src->CanvasWidth(), src->GetHeight(),
          src->GetPitch());
 }
 

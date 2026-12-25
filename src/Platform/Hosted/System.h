@@ -128,6 +128,8 @@ enum class FullScreen { ByGame, ByPlayer };
 // The window starts as large as the game's screen, or it is the whole display
 // and changes with it.
 enum class WindowSize { Game, Display };
+// Whether the game's screen takes the window's shape or is always 800 x 600.
+enum class ScreenShape { Fixed, Window };
 // Whether showing a picture stands still until the display takes it.
 enum class Showing { AtOnce, WaitsForDisplay };
 // SDL gives a request to quit once, or again at every poll.
@@ -137,6 +139,7 @@ struct WindowKind {
     SDL_ScaleMode scaling;
     FullScreen fullScreen;
     WindowSize size;
+    ScreenShape shape;
     Showing showing;
     QuitRequests quitRequests;
 };

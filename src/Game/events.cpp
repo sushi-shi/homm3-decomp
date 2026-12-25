@@ -3546,7 +3546,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                         gpGame->SetVisibility(x, y, zEye, giCurPlayer,
                                               10, false);
                         if (human_player) {
-                            map_origin.x = x - HERO_VIEW_TILE_X;
+                            map_origin.x = x - mapViewTileX();
                             map_origin.y = y - HERO_VIEW_TILE_Y;
                             map_origin.z = zEye;
                             CompleteDraw(false);

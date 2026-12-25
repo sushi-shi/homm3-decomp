@@ -58,6 +58,8 @@ add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>
   HOMM3_FIX_MEMORY=$<BOOL:${HOMM3_FIX_MEMORY}>)
 # These builds always draw correctly, and can check their redraws.
 add_compile_definitions(HOMM3_FIX_DRAWING=1 HOMM3_REDRAW_CHECKS=1)
+option(HOMM3_WIDE_SCREEN "The game's screen follows the display's shape, up to 1400 x 600; OFF keeps 800 x 600" ON)
+add_compile_definitions(HOMM3_WIDE_SCREEN=$<BOOL:${HOMM3_WIDE_SCREEN}>)
 
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
     "Installed Heroes III Complete, or its Data folder, for the resource tests; empty skips them")

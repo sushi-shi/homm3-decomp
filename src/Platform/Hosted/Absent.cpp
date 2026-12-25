@@ -64,7 +64,7 @@ void beep() {}
 // The screen the game draws on is the window's inside.
 ScreenPoint windowOrigin(WindowHandle)
 {
-    return { 0, 0 };
+    return { windowMargin(), 0 };
 }
 
 // The window system frames and places the window, and the game's display

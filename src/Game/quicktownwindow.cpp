@@ -205,8 +205,9 @@ void TQuickTownWindow::initialize_army_display(
 
 void TQuickTownWindow::center(i32 new_x, i32 new_y)
 {
-    x = limit(width / 2, new_x,
-              SCREEN_WIDTH - width / 2 - 1) - width / 2;
+    const i32 margin = gpWindowManager->screenBitmap->GetMargin();
+    x = limit(width / 2 - margin, new_x,
+              SCREEN_WIDTH + margin - width / 2 - 1) - width / 2;
     y = limit(height / 2, new_y,
               SCREEN_HEIGHT - height / 2 - 1) - height / 2;
 }

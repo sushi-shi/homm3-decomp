@@ -277,11 +277,11 @@ void font::DrawWideCharacter(i32 code, Bitmap16Bit* bmp, i32 x, i32 y, i32 color
         DrawCharacter('?', bmp, x, y, color);
         return;
     }
-    i32 left = clipX > 0 ? clipX : 0;
+    i32 left = clipX > -bmp->GetMargin() ? clipX : -bmp->GetMargin();
     i32 top = clipY > 0 ? clipY : 0;
     i32 right = clipX + clipWidth;
-    if (right > bmp->GetWidth())
-        right = bmp->GetWidth();
+    if (right > bmp->GetWidth() + bmp->GetMargin())
+        right = bmp->GetWidth() + bmp->GetMargin();
     i32 bottom = clipY + clipHeight;
     if (bottom > bmp->GetHeight())
         bottom = bmp->GetHeight();

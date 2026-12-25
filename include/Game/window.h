@@ -51,7 +51,10 @@ public:
         SAVEBACK = 2,
         DIALOG = 4,
         NOSAVEBACK = 8,
-        DROP_SHADOW = 0x10
+        DROP_SHADOW = 0x10,
+        // On a wide display: the window has the margins beside the game's
+        // screen. Every other full-screen window stands between leather.
+        WIDE_MAP = 0x10000
     };
     enum TStatus {
         NO_STATUS = 0,
@@ -96,6 +99,7 @@ public:
     void Sleep(bool sleep);
     // The window manager skips sleeping windows.
     bool IsAsleep() const { return m_sleepCount > 0; }
+    bool IsFullScreen() const { return width >= SCREEN_WIDTH && height >= SCREEN_HEIGHT; }
 
     virtual ~heroWindow();
     virtual i32 Open(i32 newPriority, bool update);

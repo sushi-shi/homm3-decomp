@@ -7,6 +7,7 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "bitmap16.h"
+#include "bitmap816.h"
 #include "border.h"
 #include "button.h"
 #include "csprite.h"
@@ -19,8 +20,10 @@
 #include "message.h"
 #include "mousemgr.h"
 #include "recruit.h"
+#include "resourcedisplay.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
+#include "wingraph.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
@@ -61,6 +64,11 @@ bool iVWArtifacts;
 // ViewWorld uses the spell level passed to it.
 TSkillMastery eVWLevel;
 bool iVWTowns;
+// The columns of the view with the parts that the frame covers.
+static i32 wholeWidth()
+{
+    return advManager::ADVENTURE_SCREEN_WIDTH + 2 * screenMargin();
+}
 // Pixel offsets that center the map inside the viewport.
 i32 iVWXPixelOffset;
 i32 iVWYPixelOffset;
@@ -90,18 +98,18 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, i32 frame, i32 x, i32 
     i32 tilew = ADV_TILE_SIZE;
     i32 tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < mapViewLeft()) {
+        tilex += -baseX + mapViewLeft();
+        tilew -= -baseX + mapViewLeft();
+        baseX = mapViewLeft();
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > mapViewRight())
+        tilew = mapViewRight() - baseX;
     if (baseY + tileh > ADVENTURE_VIEW_HEIGHT)
         tileh = ADVENTURE_VIEW_HEIGHT - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -141,22 +149,22 @@ inline void VWClipScaleToScreenBuffer(i32 destX, i32 destY)
     u16* sourcePixel;
 
     pos = destX + giViewWorldScale;
-    if (pos < ADVENTURE_VIEW_LEFT || destX >= ADVENTURE_VIEW_RIGHT)
+    if (pos < mapViewLeft() || destX >= mapViewRight())
         return;
     pos = destY + giViewWorldScale;
     if (pos < ADVENTURE_VIEW_TOP || destY >= ADVENTURE_VIEW_BOTTOM)
         return;
 
     i32 Mwidth = memoryBuffer->GetWidth();
-    i32 Swidth = gpWindowManager->screenBitmap->GetWidth();
+    i32 Swidth = gpWindowManager->screenBitmap->GetPitch() / Bitmap16Bit::PixelSize;
 
     i32 screenX = destX;
     i32 screenY = destY;
     i32 y, x;
-    if (screenX < ADVENTURE_VIEW_LEFT)
-        screenX = ADVENTURE_VIEW_LEFT;
-    else if (screenX > ADVENTURE_VIEW_RIGHT)
-        screenX = ADVENTURE_VIEW_RIGHT;
+    if (screenX < mapViewLeft())
+        screenX = mapViewLeft();
+    else if (screenX > mapViewRight())
+        screenX = mapViewRight();
     if (screenY < ADVENTURE_VIEW_TOP)
         screenY = ADVENTURE_VIEW_TOP;
     else if (screenY > ADVENTURE_VIEW_BOTTOM)
@@ -175,7 +183,7 @@ inline void VWClipScaleToScreenBuffer(i32 destX, i32 destY)
         screenBuffer = screenBufferLineStart;
         for (x = 0; x < giViewWorldScale; ++x) {
             pos = destX + x;
-            if (pos >= ADVENTURE_VIEW_LEFT && pos < ADVENTURE_VIEW_RIGHT) {
+            if (pos >= mapViewLeft() && pos < mapViewRight()) {
                 sourcePixel = sourceBuffer + scaleLine[x];
                 if (*sourcePixel)
                     *screenBuffer = *sourcePixel;
@@ -196,8 +204,8 @@ inline void VWScaleToScreenBuffer(i32 destX, i32 destY)
     u16* sourceBufferLineStart;
     u16* sourcePixel;
 
-    if (destX < ADVENTURE_VIEW_LEFT
-        || destX + giViewWorldScale >= ADVENTURE_VIEW_RIGHT
+    if (destX < mapViewLeft()
+        || destX + giViewWorldScale >= mapViewRight()
         || destY < ADVENTURE_VIEW_TOP
         || destY + giViewWorldScale >= ADVENTURE_VIEW_BOTTOM) {
         VWClipScaleToScreenBuffer(destX, destY);
@@ -205,7 +213,7 @@ inline void VWScaleToScreenBuffer(i32 destX, i32 destY)
     }
 
     i32 Mwidth = memoryBuffer->GetWidth();
-    i32 Swidth = gpWindowManager->screenBitmap->GetWidth();
+    i32 Swidth = gpWindowManager->screenBitmap->GetPitch() / Bitmap16Bit::PixelSize;
     i32 y, x;
     screenBufferLineStart = gpWindowManager->screenBitmap->GetMap(destX, destY);
     sourceBufferLineStart = memoryBuffer->GetMap();
@@ -602,21 +610,21 @@ void advManager::VWDrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
             if (row == OBJECT_DRAW_LAYER_HERO_BACK
                 && destY == CURSOR_DEST_Y0
                 && this->cursorVisible && !::gbDrawingPuzzle) {
-                if (destX == CURSOR_DEST_X0)
+                if (destX == HERO_VIEW_TILE_X - 1)
                     this->DrawCursor(0, 0);
-                if (destX == CURSOR_DEST_X1)
+                if (destX == HERO_VIEW_TILE_X)
                     this->DrawCursor(1, 0);
-                if (destX == CURSOR_DEST_X2)
+                if (destX == HERO_VIEW_TILE_X + 1)
                     this->DrawCursor(2, 0);
             }
             if (row == OBJECT_DRAW_LAYER_HERO_FRONT
                 && destY == CURSOR_DEST_Y1
                 && this->cursorVisible && !::gbDrawingPuzzle) {
-                if (destX == CURSOR_DEST_X0)
+                if (destX == HERO_VIEW_TILE_X - 1)
                     this->DrawCursor(0, 1);
-                if (destX == CURSOR_DEST_X1)
+                if (destX == HERO_VIEW_TILE_X)
                     this->DrawCursor(1, 1);
-                if (destX == CURSOR_DEST_X2)
+                if (destX == HERO_VIEW_TILE_X + 1)
                     this->DrawCursor(2, 1);
             }
         }
@@ -647,19 +655,19 @@ void advManager::VWDrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         }
 
         if (destY == CURSOR_DEST_Y0 && this->cursorVisible && explored) {
-            if (destX == CURSOR_DEST_X0)
+            if (destX == HERO_VIEW_TILE_X - 1)
                 this->DrawCursor(0, 0);
-            if (destX == CURSOR_DEST_X1)
+            if (destX == HERO_VIEW_TILE_X)
                 this->DrawCursor(1, 0);
-            if (destX == CURSOR_DEST_X2)
+            if (destX == HERO_VIEW_TILE_X + 1)
                 this->DrawCursor(2, 0);
         }
         if (destY == CURSOR_DEST_Y1 && this->cursorVisible && explored) {
-            if (destX == CURSOR_DEST_X0)
+            if (destX == HERO_VIEW_TILE_X - 1)
                 this->DrawCursor(0, 1);
-            if (destX == CURSOR_DEST_X1)
+            if (destX == HERO_VIEW_TILE_X)
                 this->DrawCursor(1, 1);
-            if (destX == CURSOR_DEST_X2)
+            if (destX == HERO_VIEW_TILE_X + 1)
                 this->DrawCursor(2, 1);
         }
     }
@@ -731,19 +739,19 @@ void advManager::VWDrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 de
     }
 
     if (destY == CURSOR_DEST_Y0 && cursorVisible && explored) {
-        if (destX == CURSOR_DEST_X0)
+        if (destX == HERO_VIEW_TILE_X - 1)
             DrawCursorShadow(0, 0);
-        if (destX == CURSOR_DEST_X1)
+        if (destX == HERO_VIEW_TILE_X)
             DrawCursorShadow(1, 0);
-        if (destX == CURSOR_DEST_X2)
+        if (destX == HERO_VIEW_TILE_X + 1)
             DrawCursorShadow(2, 0);
     }
     if (destY == CURSOR_DEST_Y1 && cursorVisible && explored) {
-        if (destX == CURSOR_DEST_X0)
+        if (destX == HERO_VIEW_TILE_X - 1)
             DrawCursorShadow(0, 1);
-        if (destX == CURSOR_DEST_X1)
+        if (destX == HERO_VIEW_TILE_X)
             DrawCursorShadow(1, 1);
-        if (destX == CURSOR_DEST_X2)
+        if (destX == HERO_VIEW_TILE_X + 1)
             DrawCursorShadow(2, 1);
     }
 
@@ -1064,7 +1072,7 @@ void advManager::VWDrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 }
 
 TViewWorldWindow::TViewWorldWindow()
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, WIDE_MAP)
 {
     x = 0;
     y = 0;
@@ -1227,10 +1235,14 @@ TViewWorldWindow::TViewWorldWindow()
     Widgets.push_back(ok);
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
+        if (*it) {
+            // The panel stands at the right of the screen, as the adventure
+            // map's own, which it covers.
+            (*it)->x += screenMargin();
             AddWidget(*it, APPEND_PRIORITY);
-        else
+        } else {
             MemError();
+        }
     }
 
     message msg;
@@ -1363,7 +1375,7 @@ void advManager::ViewWorld(i32 iWhatToDraw, TSkillMastery level)
 // origin to the last complete screen of tiles.
 void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
-    viewable_width = advManager::ADVENTURE_SCREEN_WIDTH / giViewWorldScale;
+    viewable_width = wholeWidth() / giViewWorldScale;
     viewable_height = advManager::ADVENTURE_SCREEN_HEIGHT / giViewWorldScale;
     float iSkipLevel = ADV_TILE_SIZE / giViewWorldScaleFloat;
     for (i32 i = 0; i < giViewWorldScale; i++)
@@ -1394,13 +1406,15 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
             origin.y = MAP_HEIGHT - viewable_height;
     }
 
-    // Center the map across all 608 pixels. Drawing clips to [8,600).
+    // Center the map across all 608 pixels. Drawing clips to [8,600). A wide
+    // display adds its margins on both sides.
     // For a small map at the middle zoom, all 36 columns fit.
     //
     //   0     8       106                 502       600   608
     //   |     |        +-------------------+         |     |
     //   |     | margin | 36 * 11 = 396 px  | margin  |     |
-    iVWXPixelOffset = (advManager::ADVENTURE_SCREEN_WIDTH - viewable_width * giViewWorldScale) >> 1;
+    iVWXPixelOffset = -screenMargin()
+        + ((wholeWidth() - viewable_width * giViewWorldScale) >> 1);
     iVWYPixelOffset = (advManager::ADVENTURE_SCREEN_HEIGHT - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
@@ -1429,8 +1443,8 @@ void advManager::VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
     i32 y;
 
     gpWindowManager->screenBitmap->FillRect(
-        ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-        ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT, 0);
+        mapViewLeft(), ADVENTURE_VIEW_TOP,
+        mapViewWidth(), ADVENTURE_VIEW_HEIGHT, 0);
     for (y = -1; y <= drawheight; y++) {
         for (x = -1; x <= drawwidth; x++)
             VWDrawGround(startX + x, startY + y, z, x, y);
@@ -1496,7 +1510,7 @@ void TViewWorldWindow::update_view_world(message& msg)
 
 void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
 {
-    i32 rx = gpAdvManager->advWindow->RadarWidget->x;
+    i32 rx = gpAdvManager->RadarLeft();
     i32 ry = gpAdvManager->advWindow->RadarWidget->y;
     i32 rw = gpAdvManager->advWindow->RadarWidget->width;
     i32 rh = gpAdvManager->advWindow->RadarWidget->height;
@@ -1525,8 +1539,14 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
                               iVWTowns);
     draw_window();
     gpWindowManager->UpdateScreen(
-        ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-        ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT);
+        mapViewLeft(), ADVENTURE_VIEW_TOP,
+        mapViewWidth(), ADVENTURE_VIEW_HEIGHT);
+}
+
+i32 viewWorldColumns(bool wide)
+{
+    const i32 width = wide ? wholeWidth() : +advManager::ADVENTURE_SCREEN_WIDTH;
+    return min(width / giViewWorldScale, MAP_WIDTH);
 }
 
 // While dragging the radar, use the last mouse position received on

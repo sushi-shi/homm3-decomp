@@ -115,8 +115,8 @@ i32 Bitmap24Bit::importPCXFile(const char* filename)
 void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, Bitmap16Bit* dst,
                        i32 dx, i32 dy) const
 {
-    Draw(sx, sy, sw, sh, dst->GetMap(), dx, dy,
-         dst->GetWidth(), dst->GetHeight(), dst->GetPitch());
+    Draw(sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+         dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch());
 }
 
 // Convert three BGR bytes to one display pixel while drawing.

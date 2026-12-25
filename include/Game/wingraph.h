@@ -42,6 +42,9 @@ i32 GetDesktopHeight();
 enum { SCREEN_BITS_PER_PIXEL = 16 };
 bool GetDesktopInfo();
 
+// The back buffer as wide as the screen has become.
+void FitBackBuffer();
+
 // Show a part of the back buffer.
 void RobAppBlit(tagRECT* comb_rect);
 

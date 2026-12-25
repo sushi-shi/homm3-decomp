@@ -86,7 +86,7 @@ void advManager::DrawCursor(i32 CellX, i32 CellY)
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    i32 refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    i32 refX = (CellX + cursorDestX0()) * ADV_TILE_SIZE + tileViewOrigin();
     i32 refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
@@ -138,7 +138,7 @@ void advManager::DrawCursorShadow(i32 CellX, i32 CellY)
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    i32 refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    i32 refX = (CellX + cursorDestX0()) * ADV_TILE_SIZE + tileViewOrigin();
     i32 refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
@@ -178,23 +178,23 @@ void advManager::DrawCursorAlpha()
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    i32 refX = CURSOR_DEST_X0 * ADV_TILE_SIZE;
+    i32 refX = cursorDestX0() * ADV_TILE_SIZE + tileViewOrigin();
     i32 refY = CURSOR_DEST_Y0 * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
     i32 clipx = 0;
     i32 clipy = 0;
     i32 rightClip = 0;
     i32 bottomClip = 0;
 
-    if (map_origin.x + CURSOR_DEST_X0 < 0) {
-        i32 shiftX = abs((map_origin.x + CURSOR_DEST_X0) * ADV_TILE_SIZE)
+    if (map_origin.x + cursorDestX0() < 0) {
+        i32 shiftX = abs((map_origin.x + cursorDestX0()) * ADV_TILE_SIZE)
                    + scrollX;
         clipx += shiftX;
         refX += shiftX;
     }
     // Retail bug: the right and bottom edges leave out the scroll offset, so
     // a see-through hero that moves there is cut off in the wrong place.
-    if (map_origin.x + CURSOR_DEST_X2 + 1 >= MAP_WIDTH)
-        rightClip += abs((MAP_WIDTH - (map_origin.x + CURSOR_DEST_X2 + 1))
+    if (map_origin.x + cursorDestX2() + 1 >= MAP_WIDTH)
+        rightClip += abs((MAP_WIDTH - (map_origin.x + cursorDestX2() + 1))
                          * ADV_TILE_SIZE);
 
     if (map_origin.y + CURSOR_DEST_Y0 < 0) {
@@ -308,7 +308,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
     StopCursor(true);
 
     if (bShowIt) {
-        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.x = curr->mapX - mapViewTileX();
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
     }
@@ -345,7 +345,7 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
         i32 speedIndex;
         speedIndex = gConfig.walkSpeed[gpCurPlayer->IsLocalHuman()];
 
-        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.x = curr->mapX - mapViewTileX();
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
         gbForceCompleteDraw = 1;
@@ -353,8 +353,8 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
         if (speedIndex == TSystemOptionsWindow::HERO_SPEED_JUMP) {
             CompleteDraw(false);
             gpWindowManager->UpdateScreen(
-                ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
-                ADVENTURE_SCREEN_WIDTH, ADVENTURE_SCREEN_HEIGHT);
+                mapViewOrigin(), ADVENTURE_SCREEN_Y,
+                (mapViewColumns() * ADV_TILE_SIZE), ADVENTURE_SCREEN_HEIGHT);
         } else {
             i32 walk_speed;
             i32 iScrollDelayValue;
@@ -382,8 +382,8 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
 
                 CompleteDraw(false);
                 gpWindowManager->UpdateScreen(
-                    ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
-                    ADVENTURE_SCREEN_WIDTH, ADVENTURE_SCREEN_HEIGHT);
+                    mapViewOrigin(), ADVENTURE_SCREEN_Y,
+                    (mapViewColumns() * ADV_TILE_SIZE), ADVENTURE_SCREEN_HEIGHT);
                 GameTime::DelayTil(next_frame_time);
             }
         }

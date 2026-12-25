@@ -27,7 +27,7 @@
 // lists. Each panel owns the widgets it adds to the parent window.
 type_bottom_view_window::type_bottom_view_window(heroWindow* parent_window)
 {
-    initialize(614, 400, 176, 166, parent_window);
+    initialize(614 + screenMargin(), 400, 176, 166, parent_window);
 }
 
 type_bottom_view_window::~type_bottom_view_window()

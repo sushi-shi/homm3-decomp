@@ -206,10 +206,12 @@ bool InitializeExtraInfoText()
 
 // Spell effects clip to the full 19 tiles starting at x = 8. Their
 // inclusive right edge is 615, beyond the visible map's last pixel at 599.
-const SLimitData advManager::mapLimits(
-    ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-    ADVENTURE_VIEW_LEFT + advManager::ADVENTURE_SCREEN_WIDTH - 1,
-    ADVENTURE_VIEW_BOTTOM - 1);
+SLimitData advManager::mapLimits()
+{
+    return SLimitData(mapViewLeft(), ADVENTURE_VIEW_TOP,
+                      mapViewLeft() + ADVENTURE_SCREEN_WIDTH + 2 * screenMargin() - 1,
+                      ADVENTURE_VIEW_TOP + ADVENTURE_SCREEN_HEIGHT - 1);
+}
 
 BlackBoxData* ExtraInfoUnion::get_black_box() const
 {
@@ -811,12 +813,12 @@ void advManager::Close()
     }
 }
 
-// Retail bug: the right edge uses the widget's y coordinate. This works
-// because the map starts at (8, 8).
+// The original right edge used the widget's y coordinate, which is 8 like
+// its x. A wide map starts further left.
 i32 advManager::InMapArea(i32 x, i32 y)
 {
     const widget* map_widget = advWindow->MapWidget;
-    return x >= map_widget->x && x < map_widget->y + map_widget->width
+    return x >= map_widget->x && x < map_widget->x + map_widget->width
         && y >= map_widget->y && y < map_widget->y + map_widget->height;
 }
 
@@ -1037,7 +1039,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     }
 
     advCommand = ADV_COMMAND_NONE;
-    lastHoverX = lastHoverY = -1;
+    lastHoverX = lastHoverY = NO_HOVER;
     return eventCell;
 }
 
@@ -1634,16 +1636,16 @@ void advManager::ProcessRadarSelect(const message& msg)
         (msg.mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
     i32 ry = static_cast<i32>(
         (msg.mouseY - advWindow->RadarWidget->y) / fRadarDivisor);
-    map_origin.x = rx - HERO_VIEW_TILE_X;
+    map_origin.x = rx - mapViewTileX();
     map_origin.y = ry - HERO_VIEW_TILE_Y;
 
     // The center tile can reach either edge of the map.
-    if (map_origin.x < -HERO_VIEW_TILE_X)
-        map_origin.x = -HERO_VIEW_TILE_X;
+    if (map_origin.x < -mapViewTileX())
+        map_origin.x = -mapViewTileX();
     if (map_origin.y < -HERO_VIEW_TILE_Y)
         map_origin.y = -HERO_VIEW_TILE_Y;
-    if (map_origin.x > MAP_WIDTH - 1 - HERO_VIEW_TILE_X)
-        map_origin.x = MAP_WIDTH - 1 - HERO_VIEW_TILE_X;
+    if (map_origin.x > MAP_WIDTH - 1 - mapViewTileX())
+        map_origin.x = MAP_WIDTH - 1 - mapViewTileX();
     if (map_origin.y > MAP_HEIGHT - 1 - HERO_VIEW_TILE_Y)
         map_origin.y = MAP_HEIGHT - 1 - HERO_VIEW_TILE_Y;
 
@@ -1690,7 +1692,7 @@ void advManager::ProcessRadarSelect(const message& msg)
             rx = min(rx, MAP_WIDTH - 1);
             ry = max(ry, 0);
             ry = min(ry, MAP_WIDTH - 1);  // MAP_WIDTH: maps are square
-            map_origin.x = rx - HERO_VIEW_TILE_X;
+            map_origin.x = rx - mapViewTileX();
             map_origin.y = ry - HERO_VIEW_TILE_Y;
 
             UpdateRadar(true, true, false, false, false);
@@ -1728,22 +1730,24 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
         } else {
             const bool showCurrentHero = gpCurPlayer == player
-                && lastHoverX == HERO_VIEW_TILE_X
+                && lastHoverX == mapViewTileX()
                 && lastHoverY == HERO_VIEW_TILE_Y
                 && gpGame->GetCurrHeroId() != eHeroNone && bCurHeroMobile;
             switch (showCurrentHero ? HERO : currCell->type) {
             case HERO:
                 HeroQuickView(showCurrentHero ? gpGame->GetCurrHeroId() : currCell->GetHeroId(),
-                              lastHoverX * ADV_TILE_SIZE,
-                              lastHoverY * ADV_TILE_SIZE, true);
+                              lastHoverX * ADV_TILE_SIZE + mapViewOrigin() + scrollX,
+                              lastHoverY * ADV_TILE_SIZE + scrollY, true);
                 break;
             case GARRISON:
-                garrison_quick_view(currCell->extraInfo, lastHoverX * ADV_TILE_SIZE,
-                                    lastHoverY * ADV_TILE_SIZE);
+                garrison_quick_view(currCell->extraInfo,
+                                    lastHoverX * ADV_TILE_SIZE + mapViewOrigin() + scrollX,
+                                    lastHoverY * ADV_TILE_SIZE + scrollY);
                 break;
             case TOWN:
-                TownQuickView(currCell->extraInfo, lastHoverX * ADV_TILE_SIZE,
-                              lastHoverY * ADV_TILE_SIZE, true);
+                TownQuickView(currCell->extraInfo,
+                              lastHoverX * ADV_TILE_SIZE + mapViewOrigin() + scrollX,
+                              lastHoverY * ADV_TILE_SIZE + scrollY, true);
                 break;
             case MONSTER:
                 MonsterQuickView(currCell, lastHoverX, lastHoverY);
@@ -2097,7 +2101,7 @@ NewmapCell* type_cell_adjuster::get_trigger_cell(NewmapCell* map_cell, i32 x, i3
 {
     restore_cell();
 
-    if (x == advManager::HERO_VIEW_TILE_X && y == advManager::HERO_VIEW_TILE_Y
+    if (x == mapViewTileX() && y == advManager::HERO_VIEW_TILE_Y
             && gpGame->GetCurrHeroId() != eHeroNone) {
         mobile_hero = gpGame->GetCurrHero();
         if (mobile_hero && !mobile_hero->is_on_map()) {
@@ -3002,8 +3006,8 @@ i32 advManager::ProcessWaitingHover(i32 mouseX, i32 mouseY)
     NewmapCell* currCell;
 
     if (InMapArea(mouseX, mouseY)) {
-        i32 rx = mouseX / ADV_TILE_SIZE;
-        i32 ry = mouseY / ADV_TILE_SIZE;
+        i32 rx = ColumnAt(mouseX);
+        i32 ry = RowAt(mouseY);
         advCommand = ADV_COMMAND_NONE;
         lastHoverX = rx;
         lastHoverY = ry;
@@ -3139,8 +3143,8 @@ i32 advManager::ProcessHover(i32 mouseX, i32 mouseY)
         return 1;
     }
 
-    const i32 rx = mouseX / ADV_TILE_SIZE;
-    const i32 ry = mouseY / ADV_TILE_SIZE;
+    const i32 rx = ColumnAt(mouseX);
+    const i32 ry = RowAt(mouseY);
     if (lastHoverX == rx && lastHoverY == ry)
         return 1;
 
@@ -3402,10 +3406,36 @@ static i32 soundBit(i32 soundId)
     return static_cast<i32>(1u << (soundId & 31));
 }
 
+// The tiles that CompleteDraw draws. The puzzle map has the game's own 800
+// pixels even on a wide display.
+struct TTileView {
+    i32 columns;
+    i32 origin;
+    i32 left;
+    i32 right;
+};
+
+static const TTileView& tileView()
+{
+    static TTileView mapView;
+    mapView = {
+        mapViewColumns(), mapViewOrigin(), mapViewLeft(), mapViewRight()
+    };
+    static const TTileView fixedView = {
+        ADV_TILE_COLUMNS, 0, ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_RIGHT
+    };
+    return gbDrawingPuzzle ? fixedView : mapView;
+}
+
+i32 tileViewOrigin()
+{
+    return tileView().origin;
+}
+
 void advManager::UpdateScreen(i32 bAllowIntermediateMouse, i32 bForceDraw)
 {
-    gpWindowManager->UpdateScreen(ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
-                                  ADVENTURE_SCREEN_WIDTH,
+    gpWindowManager->UpdateScreen(mapViewOrigin(), ADVENTURE_SCREEN_Y,
+                                  (mapViewColumns() * ADV_TILE_SIZE),
                                   ADVENTURE_SCREEN_HEIGHT);
 
     u32 curTime = GameTime::Get();
@@ -3421,17 +3451,20 @@ void advManager::UpdateScreen(i32 bAllowIntermediateMouse, i32 bForceDraw)
     Process1WindowsMessage();
 }
 
-void advManager::DrawAdventureMapGems()
+void advManager::DrawAdventureMapGems(bool onPuzzle)
 {
+    const TTileView& view = tileView();
+    const i32 left = (onPuzzle ? ADVENTURE_VIEW_LEFT : view.left) - 2;
+    const i32 right = (onPuzzle ? ADVENTURE_VIEW_RIGHT : view.right) - 44;
     i32 pos = gpGame->GetLocalPlayerGamePos();
     gemIcons[0]->Draw(0, pos, 0, 0, 46, 46,
-                      gpWindowManager->screenBitmap, 6, 6, false, true);
+                      gpWindowManager->screenBitmap, left, 6, false, true);
     gemIcons[1]->Draw(0, pos, 0, 0, 46, 46,
-                      gpWindowManager->screenBitmap, 556, 6, false, true);
+                      gpWindowManager->screenBitmap, right, 6, false, true);
     gemIcons[2]->Draw(0, pos, 0, 0, 46, 46,
-                      gpWindowManager->screenBitmap, 6, 508, false, true);
+                      gpWindowManager->screenBitmap, left, 508, false, true);
     gemIcons[3]->Draw(0, pos, 0, 0, 46, 46,
-                      gpWindowManager->screenBitmap, 556, 508, false, true);
+                      gpWindowManager->screenBitmap, right, 508, false, true);
 }
 
 void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, bool bUpdateBottomView)
@@ -3459,7 +3492,7 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
     i32 x;
     i32 y;
     // Draw one extra tile on each edge for scrolling.
-    i32 drawwidth = ADV_TILE_COLUMNS;
+    i32 drawwidth = tileView().columns;
     i32 drawheight = ADV_TILE_ROWS;
 
     for (y = -1; y <= drawheight; ++y) {
@@ -3975,6 +4008,7 @@ static bool isPuzzleScenery(TAdventureObjectType type)
 // Both scan results start out false.
 void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 {
+    const TTileView& view = tileView();
     i32 baseX;
     i32 baseY;
     NewmapCell* thisCell;
@@ -3987,25 +4021,25 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         return;
 
     thisCell = GetCell(srcX, srcY, z);
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     tilex = 0;
     tiley = 0;
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT) {
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right) {
+        tilew = view.right - baseX;
     }
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT) {
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
@@ -4114,21 +4148,21 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 
             if (row == OBJECT_DRAW_LAYER_HERO_BACK
                 && destY == CURSOR_DEST_Y0 && cursorVisible && !gbDrawingPuzzle) {
-                if (destX == CURSOR_DEST_X0)
+                if (destX == cursorDestX0())
                     DrawCursor(0, 0);
-                if (destX == CURSOR_DEST_X1)
+                if (destX == mapViewTileX())
                     DrawCursor(1, 0);
-                if (destX == CURSOR_DEST_X2)
+                if (destX == cursorDestX2())
                     DrawCursor(2, 0);
             }
             if (row == OBJECT_DRAW_LAYER_HERO_FRONT
                 && destY == CURSOR_DEST_Y1
                 && cursorVisible && !gbDrawingPuzzle) {
-                if (destX == CURSOR_DEST_X0)
+                if (destX == cursorDestX0())
                     DrawCursor(0, 1);
-                if (destX == CURSOR_DEST_X1)
+                if (destX == mapViewTileX())
                     DrawCursor(1, 1);
-                if (destX == CURSOR_DEST_X2)
+                if (destX == cursorDestX2())
                     DrawCursor(2, 1);
             }
         }
@@ -4154,11 +4188,11 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 
     if (destY == CURSOR_DEST_Y0) {
         if (cursorVisible && !gbDrawingPuzzle) {
-            if (destX == CURSOR_DEST_X0)
+            if (destX == cursorDestX0())
                 DrawCursor(0, 0);
-            if (destX == CURSOR_DEST_X1)
+            if (destX == mapViewTileX())
                 DrawCursor(1, 0);
-            if (destX == CURSOR_DEST_X2)
+            if (destX == cursorDestX2())
                 DrawCursor(2, 0);
         }
     }
@@ -4166,11 +4200,11 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     // covers the top of another hero or ship standing on the tile below.
     if (destY == CURSOR_DEST_Y1) {
         if (cursorVisible && !gbDrawingPuzzle) {
-            if (destX == CURSOR_DEST_X0)
+            if (destX == cursorDestX0())
                 DrawCursor(0, 1);
-            if (destX == CURSOR_DEST_X1)
+            if (destX == mapViewTileX())
                 DrawCursor(1, 1);
-            if (destX == CURSOR_DEST_X2)
+            if (destX == cursorDestX2())
                 DrawCursor(2, 1);
         }
     }
@@ -4180,6 +4214,7 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 // Both scan results start out false.
 void advManager::DrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 {
+    const TTileView& view = tileView();
     i32 baseX;
     i32 baseY;
     NewmapCell* thisCell;
@@ -4192,25 +4227,25 @@ void advManager::DrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 dest
         return;
 
     thisCell = GetCell(type_point(srcX, srcY, z));
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     tilex = 0;
     tiley = 0;
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right)
+        tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -4267,19 +4302,19 @@ void advManager::DrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 dest
     }
 
     if (destY == CURSOR_DEST_Y0 && cursorVisible && !gbDrawingPuzzle) {
-        if (destX == CURSOR_DEST_X0)
+        if (destX == cursorDestX0())
             DrawCursorShadow(0, 0);
-        if (destX == CURSOR_DEST_X1)
+        if (destX == mapViewTileX())
             DrawCursorShadow(1, 0);
-        if (destX == CURSOR_DEST_X2)
+        if (destX == cursorDestX2())
             DrawCursorShadow(2, 0);
     }
     if (destY == CURSOR_DEST_Y1 && cursorVisible && !gbDrawingPuzzle) {
-        if (destX == CURSOR_DEST_X0)
+        if (destX == cursorDestX0())
             DrawCursorShadow(0, 1);
-        if (destX == CURSOR_DEST_X1)
+        if (destX == mapViewTileX())
             DrawCursorShadow(1, 1);
-        if (destX == CURSOR_DEST_X2)
+        if (destX == cursorDestX2())
             DrawCursorShadow(2, 1);
     }
 
@@ -4300,6 +4335,7 @@ void advManager::DrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 dest
 
 void advManager::DrawRiver(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 {
+    const TTileView& view = tileView();
     i32 baseX;
     i32 baseY;
     NewmapCell* thisCell;
@@ -4315,25 +4351,25 @@ void advManager::DrawRiver(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (!thisCell->RiverSet)
         return;
 
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     tilex = 0;
     tiley = 0;
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right)
+        tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -4349,6 +4385,7 @@ void advManager::DrawRiver(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 // Roads sit half a tile below their terrain. Clip the last row to the map.
 void advManager::DrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 {
+    const TTileView& view = tileView();
     i32 baseX;
     i32 baseY;
     NewmapCell* thisCell;
@@ -4364,7 +4401,7 @@ void advManager::DrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (!thisCell->RoadSet)
         return;
 
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     // Roads join the centers of adjacent tiles. Start half a tile
     // down and clip that half again at the southern edge.
     baseY = destY * ADV_TILE_SIZE + scrollY + ADV_TILE_SIZE / 2;
@@ -4373,18 +4410,18 @@ void advManager::DrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right)
+        tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     if (srcY == MAP_HEIGHT - 1)
@@ -4402,6 +4439,7 @@ void advManager::DrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 void advManager::DrawArrowShadow(i32 srcX, i32 srcY, i32 z, i32 destX,
                                  i32 destY)
 {
+    const TTileView& view = tileView();
     i32 arrow;
     i32 baseX;
     i32 baseY;
@@ -4417,25 +4455,25 @@ void advManager::DrawArrowShadow(i32 srcX, i32 srcY, i32 z, i32 destX,
     if (!arrow)
         return;
 
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     tilex = 0;
     tiley = 0;
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right)
+        tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -4448,6 +4486,7 @@ void advManager::DrawArrowShadow(i32 srcX, i32 srcY, i32 z, i32 destX,
 
 void advManager::DrawArrow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 {
+    const TTileView& view = tileView();
     i32 arrow;
     i32 baseX;
     i32 baseY;
@@ -4463,25 +4502,25 @@ void advManager::DrawArrow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (!arrow)
         return;
 
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     tilex = 0;
     tiley = 0;
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right)
+        tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -4494,6 +4533,7 @@ void advManager::DrawArrow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 
 void advManager::DrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 {
+    const TTileView& view = tileView();
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH
         || (srcY >= MAP_HEIGHT && !gbAllBlack))
         return;
@@ -4504,25 +4544,25 @@ void advManager::DrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     bool bCloudCover = false;
     bool bCloudFlip = false;
 
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     i32 tilex = 0;
     i32 tiley = 0;
     i32 tilew = ADV_TILE_SIZE;
     i32 tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right)
+        tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -4575,6 +4615,7 @@ void advManager::DrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 
 void advManager::DrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 {
+    const TTileView& view = tileView();
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
@@ -4588,25 +4629,25 @@ void advManager::DrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 
     thisCell = GetCell(type_point(srcX, srcY, z));
 
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     tilex = 0;
     tiley = 0;
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right)
+        tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -4667,9 +4708,11 @@ void advManager::DrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 //      .. +-----------------+ ..
 //      19   28 29 30 31 ...   18
 //
-// Adding 16 keeps negative view coordinates positive before % 4.
+// The widest view goes further than 16 squares beyond the map, where % 4 would
+// be negative.
 void advManager::DrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 {
+    const TTileView& view = tileView();
     i32 baseX;
     i32 baseY;
     NewmapCell* thisCell;
@@ -4680,25 +4723,25 @@ void advManager::DrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     i32 iTile;
 
     thisCell = GetCell(type_point(srcX, srcY, z));
-    baseX = destX * ADV_TILE_SIZE + scrollX;
+    baseX = destX * ADV_TILE_SIZE + scrollX + view.origin;
     baseY = destY * ADV_TILE_SIZE + scrollY;
     tilex = 0;
     tiley = 0;
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
 
-    if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += -baseX + ADVENTURE_VIEW_LEFT;
-        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
-        baseX = ADVENTURE_VIEW_LEFT;
+    if (baseX < view.left) {
+        tilex += -baseX + view.left;
+        tilew -= -baseX + view.left;
+        baseX = view.left;
     }
     if (baseY < 0) {
         tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
+    if (baseX + tilew > view.right)
+        tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     if (tilew <= 0 || tileh <= 0)
@@ -4731,7 +4774,7 @@ void advManager::DrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         }
 
         if (iTile == -1)
-            iTile = (srcX + 16) % 4 + ((srcY + 16) % 4) * 4;
+            iTile = ((srcX + 16) & 3) + ((srcY + 16) & 3) * 4;
 
         borderTileset->DrawTile(
             iTile, tilex, tiley, tilew, tileh,
@@ -4773,6 +4816,54 @@ NewmapCell* advManager::GetCell(type_point point)
 //     d d e f
 //     g g h i
 //     g g h i
+// The marker's frames show the columns of the original's view, 19 of the
+// map. A wider one is put together from the left half, a piece of the middle
+// and the right half:
+//
+//     +- - - -        - - - - -        - - - -+
+//     |                                       |
+//     +- - - -        - - - - -        - - - -+
+//      9 columns       8 columns       10 columns
+static void drawWideMarker(const CSprite* icons, i32 frame, float scale, i32 x, i32 y,
+                           i32 sourceY, i32 height, i32 clipLeft, i32 clipRight,
+                           i32 columns, i32 wideColumns)
+{
+    const i32 half = static_cast<i32>(columns / 2 * scale);
+    const i32 added = static_cast<i32>((wideColumns - columns) * scale);
+    const i32 first = static_cast<i32>(scale) + 1;
+    // The side between the corners is as long as the picture has it.
+    const i32 side = max(1, half - first);
+    const i32 pieces = (added + side - 1) / side;
+    for (i32 i = 0; i < pieces + 2; ++i) {
+        i32 from = 0;
+        i32 to = x;
+        i32 width = half;
+        if (i > pieces) {
+            from = half;
+            to += half + added;
+            width = icons->GetWidth() - half;
+        } else if (i > 0) {
+            from = first;
+            to += half + (i - 1) * side;
+            width = min(side, added - (i - 1) * side);
+        }
+        if (to < clipLeft) {
+            from += clipLeft - to;
+            width -= clipLeft - to;
+            to = clipLeft;
+        }
+        width = min(width, clipRight - to);
+        if (width > 0 && height > 0)
+            icons->DrawInterface(frame, from, sourceY, width, height,
+                                 gpWindowManager->screenBitmap, to, y, false);
+    }
+}
+
+i32 advManager::RadarLeft() const
+{
+    return advWindow->RadarWidget->x;
+}
+
 void advManager::UpdateRadar(type_point origin, bool updateFlag,
                              bool bPartialUpdate, bool view_mines,
                              bool view_heros, bool view_towns)
@@ -4785,7 +4876,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     u16* curRadar;
     NewmapCell* currCell;
     i32 xOffset;
-    i32 radar_x = advWindow->RadarWidget->x;
+    i32 radar_x = RadarLeft();
     i32 radar_y = advWindow->RadarWidget->y;
     i32 radar_w = advWindow->RadarWidget->width;
     i32 radar_h = advWindow->RadarWidget->height;
@@ -4851,6 +4942,9 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
         break;
     }
 
+    // The original assumed 800 pixels per row within a block.
+    const i32 rowPixels = gpWindowManager->screenBitmap->GetPitch()
+        / Bitmap16Bit::PixelSize;
     i32 playerBit = giCurWatchPlayerBit;
     for (y = ulY; y <= brY; y++) {
         curRadar = radarRowStart + xOffset;
@@ -5008,33 +5102,31 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                 }
             }
 
-            // The row advance uses the bitmap pitch. Within a block,
-            // the game assumes 800 pixels per row.
             switch (MAP_HEIGHT) {
             case MAP_DIMENSION_SMALL:
                 curRadar[0] = color;
                 curRadar[1] = color;
                 curRadar[2] = color;
                 curRadar[3] = color;
-                curRadar[SCREEN_WIDTH] = color;
-                curRadar[SCREEN_WIDTH + 1] = color;
-                curRadar[SCREEN_WIDTH + 2] = color;
-                curRadar[SCREEN_WIDTH + 3] = color;
-                curRadar[2 * SCREEN_WIDTH] = color;
-                curRadar[2 * SCREEN_WIDTH + 1] = color;
-                curRadar[2 * SCREEN_WIDTH + 2] = color;
-                curRadar[2 * SCREEN_WIDTH + 3] = color;
-                curRadar[3 * SCREEN_WIDTH] = color;
-                curRadar[3 * SCREEN_WIDTH + 1] = color;
-                curRadar[3 * SCREEN_WIDTH + 2] = color;
-                curRadar[3 * SCREEN_WIDTH + 3] = color;
+                curRadar[rowPixels] = color;
+                curRadar[rowPixels + 1] = color;
+                curRadar[rowPixels + 2] = color;
+                curRadar[rowPixels + 3] = color;
+                curRadar[2 * rowPixels] = color;
+                curRadar[2 * rowPixels + 1] = color;
+                curRadar[2 * rowPixels + 2] = color;
+                curRadar[2 * rowPixels + 3] = color;
+                curRadar[3 * rowPixels] = color;
+                curRadar[3 * rowPixels + 1] = color;
+                curRadar[3 * rowPixels + 2] = color;
+                curRadar[3 * rowPixels + 3] = color;
                 curRadar += 4;
                 break;
             case MAP_DIMENSION_MEDIUM:
                 curRadar[0] = color;
                 curRadar[1] = color;
-                curRadar[SCREEN_WIDTH] = color;
-                curRadar[SCREEN_WIDTH + 1] = color;
+                curRadar[rowPixels] = color;
+                curRadar[rowPixels + 1] = color;
                 curRadar += 2;
                 break;
             case MAP_DIMENSION_LARGE:
@@ -5044,7 +5136,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                         curRadar += 1;
                     } else {
                         curRadar[0] = color;
-                        curRadar[SCREEN_WIDTH] = color;
+                        curRadar[rowPixels] = color;
                         curRadar += 1;
                     }
                 } else {
@@ -5055,8 +5147,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                     } else {
                         curRadar[0] = color;
                         curRadar[1] = color;
-                        curRadar[SCREEN_WIDTH] = color;
-                        curRadar[SCREEN_WIDTH + 1] = color;
+                        curRadar[rowPixels] = color;
+                        curRadar[rowPixels + 1] = color;
                         curRadar += 2;
                     }
                 }
@@ -5097,7 +5189,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
         case MAP_DIMENSION_LARGE:
             fMultiplier = 1.33f;
             if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
-                frame = 10;
+                // A frame of the wrong size cannot be widened.
+                frame = screenMargin() ? 8 : 10;
             else if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID)
                 frame = 9;
             else if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FAR)
@@ -5153,10 +5246,18 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     if (spr_h < 0)
         spr_h = 0;
 
-    if (!bSkipMarkerDraw)
-        radarIcons->DrawInterface(frame, spr_x, spr_y, spr_w, spr_h,
-                                  gpWindowManager->screenBitmap, scr_x, scr_y,
-                                  false);
+    if (!bSkipMarkerDraw) {
+        if (!screenMargin())
+            radarIcons->DrawInterface(frame, spr_x, spr_y, spr_w, spr_h,
+                                      gpWindowManager->screenBitmap, scr_x, scr_y,
+                                      false);
+        else
+            drawWideMarker(radarIcons, frame, fMultiplier,
+                           radar_x + static_cast<i32>(origin.x * fMultiplier), scr_y,
+                           spr_y, spr_h, radar_x, radar_x + radar_w,
+                           gbInViewWorld ? viewWorldColumns(false) : +ADV_TILE_COLUMNS,
+                           gbInViewWorld ? viewWorldColumns(true) : +mapViewColumns());
+    }
 
     if (updateFlag)
         gpWindowManager->UpdateScreen(radar_x, radar_y, radar_w, radar_h);
@@ -6118,14 +6219,14 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
     i32 height;
     get_quickview_size(gText, &width, &height);
 
-    i32 x = cellX * ADV_TILE_SIZE;
-    i32 y = cellY * ADV_TILE_SIZE;
-    if (x < ADVENTURE_VIEW_LEFT)
-        x = ADVENTURE_VIEW_LEFT;
+    i32 x = cellX * ADV_TILE_SIZE + mapViewOrigin() + scrollX;
+    i32 y = cellY * ADV_TILE_SIZE + scrollY;
+    if (x < mapViewLeft())
+        x = mapViewLeft();
     if (y < ADVENTURE_VIEW_TOP)
         y = ADVENTURE_VIEW_TOP;
-    if (x + width > ADVENTURE_VIEW_RIGHT) {
-        x = ADVENTURE_VIEW_RIGHT - width;
+    if (x + width > mapViewRight()) {
+        x = mapViewRight() - width;
     }
     if (y + height > ADVENTURE_VIEW_BOTTOM) {
         y = ADVENTURE_VIEW_BOTTOM - height;
@@ -6365,8 +6466,9 @@ void advManager::HeroQuickView(THeroID heroId, i32 x, i32 y,
         view_level = TQuickHeroWindow::ViewSome;
 
     TQuickHeroWindow infowin(thisHero, view_level);
-    infowin.x = limit(infowin.width / 2, x,
-                     SCREEN_WIDTH - infowin.width / 2 - 1)
+    const i32 margin = gpWindowManager->screenBitmap->GetMargin();
+    infowin.x = limit(infowin.width / 2 - margin, x,
+                     SCREEN_WIDTH + margin - infowin.width / 2 - 1)
                - infowin.width / 2;
     infowin.y = limit(infowin.height / 2, y,
                      SCREEN_HEIGHT - infowin.height / 2 - 1)
@@ -6467,8 +6569,9 @@ void advManager::TownQuickView(i32 townId, i32 x, i32 y,
         view_level = TQuickTownWindow::ViewNone;
 
     TQuickTownWindow infowin(thisTown, view_level);
-    infowin.x = limit(infowin.width / 2, x,
-                     SCREEN_WIDTH - infowin.width / 2 - 1)
+    const i32 margin = gpWindowManager->screenBitmap->GetMargin();
+    infowin.x = limit(infowin.width / 2 - margin, x,
+                     SCREEN_WIDTH + margin - infowin.width / 2 - 1)
                - infowin.width / 2;
     infowin.y = limit(infowin.height / 2, y,
                      SCREEN_HEIGHT - infowin.height / 2 - 1)
@@ -6553,10 +6656,12 @@ void advManager::MonsterQuickView(const NewmapCell* cell, i32 cellx, i32 celly)
         infowin = new TQuickCreatureWindow(TQuickCreatureWindow::ViewNone, id,
                                           count, TQuickCreatureWindow::Flee, 0);
     }
-    infowin->x = limit(infowin->width / 2, cellx * ADV_TILE_SIZE,
-                      SCREEN_WIDTH - infowin->width / 2 - 1)
+    const i32 margin = gpWindowManager->screenBitmap->GetMargin();
+    infowin->x = limit(infowin->width / 2 - margin,
+                      cellx * ADV_TILE_SIZE + mapViewOrigin() + scrollX,
+                      SCREEN_WIDTH + margin - infowin->width / 2 - 1)
                 - infowin->width / 2;
-    infowin->y = limit(infowin->height / 2, celly * ADV_TILE_SIZE,
+    infowin->y = limit(infowin->height / 2, celly * ADV_TILE_SIZE + scrollY,
                       SCREEN_HEIGHT - infowin->height / 2 - 1)
                 - infowin->height / 2;
     infowin->QuickWindowWait();
@@ -6566,12 +6671,13 @@ void advManager::MonsterQuickView(const NewmapCell* cell, i32 cellx, i32 celly)
 void advManager::RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder)
 {
     const i32 player_id = gpGame->GetLocalPlayerGamePos();
-    Bitmap816* const bmp = ResourceManager::GetBitmap816("AdvMap.pcx");
+    Bitmap816* const bmp = ResourceManager::GetBitmap816(
+        ResourceManager::ScreenWideName("AdvMap.pcx").c_str());
 
     if (bmp) {
         SetPlayerPaletteColors(bmp->GetPalette().Palette, player_id);
         bmp->Draw(0, 0, bmp->GetWidth(), bmp->GetHeight(),
-                  gpWindowManager->screenBitmap, 0, 0, false);
+                  gpWindowManager->screenBitmap, -screenMargin(), 0, false);
         ResourceManager::Dispose(bmp);
         bHeroLogoShowing = 0;
     }
@@ -6668,7 +6774,7 @@ void advManager::SetTownContext(i32 townId, bool waitingPlayer, bool update)
     player->currTown = townId;
 
     town* curr = gpGame->GetTown(player->currTown);
-    map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+    map_origin.x = curr->mapX - mapViewTileX();
     map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
     map_origin.z = curr->mapZ;
 
@@ -6753,7 +6859,7 @@ void advManager::SetHeroContext(THeroID heroId, i32 bInMove, bool waitingPlayer,
             bShowIt = 1;
         if (!waitingPlayer && draw_changes)
             cursorVisible = true;
-        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.x = curr->mapX - mapViewTileX();
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
         // Retail bug: in a hot seat replay the opponent is the current
@@ -7376,7 +7482,7 @@ void advManager::ForceNewHover()
     i32 x;
     i32 y;
     gpMouseManager->MouseCoords(x, y);
-    lastHoverX = -1;
+    lastHoverX = NO_HOVER;
     ProcessHover(x, y);
 }
 
@@ -7403,10 +7509,10 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
         gpMouseManager->SetPointer(iDir + ADV_SCROLL_POINTER,
                                    mouseManager::ADVENTURE_SET);
 
-    if (newMapOriginX < -HERO_VIEW_TILE_X)
-        newMapOriginX = -HERO_VIEW_TILE_X;
-    if (newMapOriginX > MAP_WIDTH - 1 - HERO_VIEW_TILE_X)
-        newMapOriginX = MAP_WIDTH - 1 - HERO_VIEW_TILE_X;
+    if (newMapOriginX < -mapViewTileX())
+        newMapOriginX = -mapViewTileX();
+    if (newMapOriginX > MAP_WIDTH - 1 - mapViewTileX())
+        newMapOriginX = MAP_WIDTH - 1 - mapViewTileX();
     if (newMapOriginY < -HERO_VIEW_TILE_Y)
         newMapOriginY = -HERO_VIEW_TILE_Y;
     if (newMapOriginY > MAP_HEIGHT - 1 - HERO_VIEW_TILE_Y)
@@ -7422,6 +7528,38 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
     }
 }
 
+i32 advManager::ColumnAt(i32 x) const
+{
+    // At most half a square is missing to 0, so that this divides none below.
+    return (x - mapViewOrigin() - scrollX + ADV_TILE_SIZE) / ADV_TILE_SIZE - 1;
+}
+
+i32 advManager::RowAt(i32 y) const
+{
+    return (y - scrollY + ADV_TILE_SIZE) / ADV_TILE_SIZE - 1;
+}
+
+bool advManager::MayFitScreen() const
+{
+    return status == STATUS_ACTIVE && advWindow && gpWindowManager->IsTopWindow(advWindow)
+        && !bHeroMoving && gpCurPlayer && gpCurPlayer->IsLocalHuman();
+}
+
+void advManager::FitScreen(i32 wider, i32 moreColumns)
+{
+    // The middle square stays where it is.
+    map_origin.x -= moreColumns;
+    lastHoverX = lastHoverY = NO_HOVER;
+    advWindow->FitScreen(wider);
+    RedrawAdvScreen();
+    ForceNewHover();
+}
+
+bool advManager::InSpellRange(i32 column)
+{
+    return abs(column - mapViewTileX()) <= HERO_VIEW_TILE_X;
+}
+
 void advManager::CheckScreenScroll()
 {
     const u32 scrollIntervalMs = 70;
@@ -7430,16 +7568,16 @@ void advManager::CheckScreenScroll()
     EMapDirection direction = MAP_DIRECTION_NONE;
     gpMouseManager->MouseCoords(rx, ry);
 
-    if (rx >= 0 && rx < SCREEN_WIDTH && ry >= 0
+    if (rx >= -screenMargin() && rx < SCREEN_WIDTH + screenMargin() && ry >= 0
         && ry < SCREEN_HEIGHT) {
-        if (rx < HOVER_SCROLL_MARGIN) {
+        if (rx < hoverScrollLeft()) {
             if (ry < HOVER_SCROLL_MARGIN)
                 direction = MAP_DIRECTION_NORTHWEST;
             else if (ry > HOVER_SCROLL_BOTTOM)
                 direction = MAP_DIRECTION_SOUTHWEST;
             else
                 direction = MAP_DIRECTION_WEST;
-        } else if (rx > HOVER_SCROLL_RIGHT) {
+        } else if (rx > hoverScrollRight()) {
             if (ry < HOVER_SCROLL_MARGIN)
                 direction = MAP_DIRECTION_NORTHEAST;
             else if (ry > HOVER_SCROLL_BOTTOM)
@@ -7479,9 +7617,9 @@ i32 advManager::MouseInScrollZone()
     i32 rx;
     i32 ry;
     gpMouseManager->MouseCoords(rx, ry);
-    if (rx < 0 || rx >= SCREEN_WIDTH || ry < 0 || ry >= SCREEN_HEIGHT)
+    if (rx < -screenMargin() || rx >= SCREEN_WIDTH + screenMargin() || ry < 0 || ry >= SCREEN_HEIGHT)
         return 0;
-    if (rx < HOVER_SCROLL_MARGIN || rx > HOVER_SCROLL_RIGHT
+    if (rx < hoverScrollLeft() || rx > hoverScrollRight()
         || ry < HOVER_SCROLL_MARGIN || ry > HOVER_SCROLL_BOTTOM)
         return 1;
     return 0;
@@ -7493,7 +7631,7 @@ void advManager::SetInitialMapOrigin()
 
     if (gpCurPlayer->IsLocalHuman() && gpGame->GetCurrTownId() != NO_TOWN_ID) {
         town* curr = gpGame->GetCurrTown();
-        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.x = curr->mapX - mapViewTileX();
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
     } else if (gpCurPlayer->IsLocalHuman()) {
@@ -7509,12 +7647,12 @@ void advManager::SetInitialMapOrigin()
             usePlayer = gpGame->GetLocalPlayer();
         if (usePlayer->numHeroes > 0) {
             hero* currHero = &gpGame->heroPool[usePlayer->heroes[0]];
-            map_origin.x = currHero->mapX - HERO_VIEW_TILE_X;
+            map_origin.x = currHero->mapX - mapViewTileX();
             map_origin.y = currHero->mapY - HERO_VIEW_TILE_Y;
             map_origin.z = currHero->mapZ;
         } else if (usePlayer->numTowns > 0) {
             town* currTown = &gpGame->townPool[usePlayer->towns[0]];
-            map_origin.x = currTown->mapX - HERO_VIEW_TILE_X;
+            map_origin.x = currTown->mapX - mapViewTileX();
             map_origin.y = currTown->mapY - HERO_VIEW_TILE_Y;
             map_origin.z = currTown->mapZ;
         } else {
@@ -7904,8 +8042,9 @@ void advManager::ViewPuzzle()
     gpGame->SetupPuzzlePieces(iPlayer, 0);
     TPuzzleWindow puzzle_window(gpGame->get_alignment(iPlayer));
     SAMPLE2 sample2 = LoadPlaySample("Obelisk.wav");
+    gpWindowManager->CloseMargins();
     puzzle_window.UpdatePuzzle(1);
-    DrawAdventureMapGems();
+    DrawAdventureMapGems(true);
     gpWindowManager->UpdateScreen();
 
     if (gpGame->numObelisks > 0) {
@@ -7919,7 +8058,7 @@ void advManager::ViewPuzzle()
             ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
             ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT, 0.625f, 0.0f);
         i32 piecesNotFound = puzzle_window.UpdatePuzzle(0);
-        DrawAdventureMapGems();
+        DrawAdventureMapGems(true);
         if (piecesNotFound != TPuzzleWindow::PUZZLE_PIECE_COUNT)
             gpWindowManager->FizzleForwardX(
                 ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
