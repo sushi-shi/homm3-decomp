@@ -195,6 +195,8 @@ void advManager::DrawCursorAlpha()
         clipx += shiftX;
         refX += shiftX;
     }
+    // Retail bug: the right and bottom edges leave out the scroll offset, so
+    // a see-through hero that moves there is cut off in the wrong place.
     if (map_origin.x + CURSOR_DEST_X2 + 1 >= MAP_WIDTH)
         rightClip += abs((MAP_WIDTH - (map_origin.x + CURSOR_DEST_X2 + 1))
                          * ADV_TILE_SIZE);
@@ -450,6 +452,9 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             eMasteryInvalid, eMasteryInvalid,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
+        // Retail bug: only the spells count here, not Angel Wings or Boots of
+        // Levitation. Over an obstacle or water the cost can come out too
+        // high. The hero then loses the points left and hangs there.
         nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
             curr->flightLevel, curr->waterWalkLevel,
@@ -591,6 +596,9 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     if (bIsRemoteMove && !gbFollowPlayerMode)
         curr->restore_cell();
 
+    // Retail bug: the step is recorded before the tiles it opens. A replay
+    // walks the hero into the fog first and then stops to draw the opened
+    // tiles, so the hero moves in jerks.
     if (!became_boat)
         gpGame->record_move(curr, direction, trigger_point);
 
@@ -624,6 +632,8 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         standEnd = true;
     }
 
+    // Retail bug: a hero with Fly or Water Walk also sets off events that it
+    // only passes over, and the move ends there.
     hasEvent = !bIsRemoteMove && destCell->HasTriggerableEvent();
     if (!bComputerMove && hasEvent)
         standEnd = true;
@@ -705,6 +715,8 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
     returnCell = end_move_hero(curr, returnCell, bIsRemoteMove,
                              iOrigX, iOrigY, standEnd, bFoughtBattle);
+    // Retail bug: a monster beside the tile is fought first. If the hero
+    // dies there, the event is still given to the dead hero.
     if (hasEvent) {
         gbHitEvent = 1;
         StopCursor(true);
@@ -736,6 +748,9 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
 
         monsterCell = GetCell(monster);
         heroCell = GetCell(curr->get_location());
+        // Retail bug: the hero panel is not drawn again after this fight. The
+        // skills of an artifact won from the monsters are missing there until
+        // the next event or selection.
         DoEventWanderingMonster(monsterCell, curr, monster,
                                 gpCurPlayer->IsLocalHuman()
                                     && !gbGoSolo);
@@ -902,8 +917,8 @@ void advManager::OnClaimTown(CMapChange* pMapChange)
 
 void advManager::OnBuildBoat(CMapChange* pMapChange)
 {
-    // The message carries the position and player only. Remote clients
-    // use the shipyard hull even when a spell created the boat.
+    // Retail bug: the message carries the position and player only. The
+    // other players see a shipyard boat even when a spell created it.
     CMCBuildBoat* change = static_cast<CMCBuildBoat*>(pMapChange);
     gpGame->CreateBoat(change->m_point.x, change->m_point.y, change->m_point.z,
                        change->m_playerPos, true, BOAT_TYPE_SHIPYARD);

@@ -55,9 +55,9 @@ Several marketplace windows compute both sides of a transaction. What a window o
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1060) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
-| [`check_shipyard_square`](../../src/Game/town.cpp#L1385) | Never read | SoD 3.1 | Copies the terrain and then reads GroundSet again to test for water. |
-| [`town::is_disabled`](../../src/Game/town.cpp#L1689) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
+| [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1064) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
+| [`check_shipyard_square`](../../src/Game/town.cpp#L1389) | Never read | SoD 3.1 | Copies the terrain and then reads GroundSet again to test for water. |
+| [`town::is_disabled`](../../src/Game/town.cpp#L1693) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
 
 ## [src/Game/townmgr.cpp](../../src/Game/townmgr.cpp)
 
@@ -66,15 +66,15 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | [`multiWin`](../../src/Game/townmgr.cpp#L786) | Unused | Complete | Reserves a global window pointer. The manager uses its own member with the same name. |
 | [`g_townUnreadX`](../../src/Game/townmgr.cpp#L835) | Unused | Complete | Reserves four words of town state. Their purpose is unknown. |
 | [`g_townUnreadZeroFirst`](../../src/Game/townmgr.cpp#L842) | Unused | Complete | Keeps three zero values next to the town cheat flag. |
-| [`SetupTown`](../../src/Game/townmgr.cpp#L1707) | Unused | SoD 3.1 | Fetches the local player's record. The palette change needs only a player number. |
-| [`townManager::Main`](../../src/Game/townmgr.cpp#L4281) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
-| [`DoCommand`](../../src/Game/townmgr.cpp#L4814) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
-| [`BuyBuild`](../../src/Game/townmgr.cpp#L5189) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
-| [`DoTavern`](../../src/Game/townmgr.cpp#L5798) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
-| [`MoveHero`](../../src/Game/townmgr.cpp#L5982) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
-| [`SetupWell`](../../src/Game/townmgr.cpp#L6839) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6994) | Unused | SoD 3.1 | Constructs a message but never sends it. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7032) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
+| [`SetupTown`](../../src/Game/townmgr.cpp#L1711) | Unused | SoD 3.1 | Fetches the local player's record. The palette change needs only a player number. |
+| [`townManager::Main`](../../src/Game/townmgr.cpp#L4292) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
+| [`DoCommand`](../../src/Game/townmgr.cpp#L4833) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
+| [`BuyBuild`](../../src/Game/townmgr.cpp#L5208) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
+| [`DoTavern`](../../src/Game/townmgr.cpp#L5817) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
+| [`MoveHero`](../../src/Game/townmgr.cpp#L6007) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
+| [`SetupWell`](../../src/Game/townmgr.cpp#L6864) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7019) | Unused | SoD 3.1 | Constructs a message but never sends it. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7057) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
 
 ## [src/Game/tradpost.cpp](../../src/Game/tradpost.cpp)
 
@@ -87,10 +87,10 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | [`TBuyArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2110) | Never read | SoD 3.1 | Calculates both quantities, but the purchase caption shows only the one on the left. |
 | [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2306) | Never read | SoD 3.1 | Clears a spare value when refreshing an artifact sale. |
 | [`TSellArtifactWindow::Update`](../../src/Game/tradpost.cpp#L2314) | Never read | SoD 3.1 | Calculates both quantities, but the sale caption shows only the one on the right. |
-| [`TSellCreatureWindow::Update`](../../src/Game/tradpost.cpp#L2478) | Never read | SoD 3.1 | Clears a spare value when refreshing a creature sale. |
+| [`TSellCreatureWindow::Update`](../../src/Game/tradpost.cpp#L2483) | Never read | SoD 3.1 | Clears a spare value when refreshing a creature sale. |
 
 ## [src/Game/university_window.cpp](../../src/Game/university_window.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`skill_click`](../../src/Game/university_window.cpp#L304) | Never read | Complete | Constructs an empty help string. The purchase button takes its text from new_text. |
+| [`skill_click`](../../src/Game/university_window.cpp#L306) | Never read | Complete | Constructs an empty help string. The purchase button takes its text from new_text. |

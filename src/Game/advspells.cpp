@@ -60,6 +60,8 @@ void advManager::CheckCastSpell()
             CastSpell(SpellID(gpWindowManager->dialogReturn));
         }
 
+        // Retail bug: after a spell that does not move the hero, the
+        // pointer stays an arrow until the mouse reaches another tile.
         UpdBottomView(true, true, true);
     }
 }
@@ -183,6 +185,10 @@ void advManager::SummonBoat(TSkillMastery level)
                 CompleteDraw(false);
                 gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
             }
+            // Retail bug: moving the boat is neither recorded nor sent. A
+            // replay shows it in its new place from the start. Waiting
+            // network players see it in the old place until the next saved
+            // game arrives.
             theBoat->mapX = x;
             theBoat->mapY = y;
             theBoat->mapZ = who->mapZ;
@@ -260,6 +266,9 @@ void advManager::SkuttleBoat(TSkillMastery level)
         gpWindowManager->SaveFizzleSourceX(boat_limits);
         CompleteDraw(false);
         gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
+        // Retail bug: sinking the boat is neither recorded nor sent. A
+        // replay does not show the boat at all. Waiting network players
+        // still see it until the next saved game arrives.
         theBoat.allocated = 0;
         Reseed();
         WaitEndSample(sample);
@@ -451,6 +460,8 @@ void advManager::WaterWalk(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellWaterWalk];
     hero* who = gpGame->GetCurrHero();
+    // Retail bug: unlike Fly, the spell can be cast in a boat. It costs the
+    // spell points and has no effect there.
     if (who->CanWalkOnWater(false))
         return;
 
@@ -526,6 +537,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
         CompleteDraw(false);
     }
     if (draw_changes && !gpCurPlayer->IsLocalHuman()) {
+        // Retail bug: the option to hide the computer's moves is only asked
+        // for the place of departure. An arrival in sight is always shown.
         if ((gConfig.BlackoutComputer == 0
              && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                            giCurWatchPlayerBit))

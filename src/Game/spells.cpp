@@ -183,6 +183,9 @@ static int updateSpellTargetFromMouse()
 // before the donor. Teleport selects the stack before the destination.
 void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell)
 {
+    // Retail bug: this also refuses a Faerie Dragon's spell from the F key
+    // or the Cast button once the hero has cast one. A click on the enemy
+    // works.
     if (bSpellsCast[currControl] && !DebugNoSpellLimit)
         return;
     if (spellToCast == eSpellNone)
@@ -193,6 +196,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     giNextActionGridIndex = INVALID_HEX_INDEX;
     giNextActionGridIndex2 = INVALID_HEX_INDEX;
 
+    // Retail bug: a Faerie Dragon can get here without a hero, for example
+    // in the garrison of a town. There is no hero to ask, and the game
+    // crashes.
     TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
                                                         m_magicTerrain);
     switch (spellToCast) {
@@ -358,6 +364,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                          NORMAL_DIALOG_DEFAULT);
             return;
         }
+        // Retail bug: a wounded stack passes both tests on its own. With
+        // only one stack the spell starts, but there is nobody to give up
+        // for it.
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, false, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
                          NORMAL_DIALOG_DEFAULT);
@@ -383,6 +392,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         break;
 
     case eSpellClone:
+        // Retail bug: numArmies never goes down. After 20 stacks no clone
+        // can be made, although AddArmy could reuse the slot of a dead
+        // summoned stack.
         if (numArmies[currControl] >= MAX_COMBAT_ARMIES) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT],
                     numArmies[currControl]);
@@ -1284,6 +1296,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     case eSpellResurrection:
     case eSpellAnimateDead:
+        // Retail bug: this searches again on the first hex of a wide body.
+        // If a small body lies there on top, the spell raises the small one
+        // instead of the one the player chose.
         Resurrect(spellId, target->gridIndex, power, mastery,
                   castingHero);
         break;
@@ -1355,6 +1370,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             int previous_hex = targetIndex;
             target->CanFit(targetIndex, 1, &targetIndex);
         }
+        // Retail bug: nobody lowers the gate. A defender's stack sent into
+        // the gateway stands inside the closed gate.
         PlaceArmyInGrid(*target, targetIndex);
         target->gridIndex = targetIndex;
         target->add_aura();
@@ -1381,6 +1398,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             gpWindowManager->FizzleForwardX(Extent, USE_DEFAULT_FADE_TIME);
         } else {
             RemoveObstacle(obstacleIndex);
+            // Retail bug: the hex under the pointer need not be the
+            // obstacle's own. A Force Field removed by another of its hexes
+            // fades in the wrong place.
             SpellEffect(replacementEffect, targetIndex, DEFAULT_FRAME_DELAY, false);
         }
         break;
@@ -1491,6 +1511,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 army* currentArmy = &Armies[side][index];
                 if (currentArmy->armyType == eCreatureFamiliar
                     && currentArmy->get_controlling_side() != currControl) {
+                    // Retail bug: Familiar clones whose time ran out keep
+                    // their numTroops, so they still channel mana.
                     numFamiliars += currentArmy->numTroops;
                 }
             }
@@ -1957,6 +1979,9 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
     switch (spell) {
     case eSpellSacrifice:
         if (first_target) {
+            // Retail bug: this looks for a target of Resurrection, a spell
+            // one level lower. Gold Dragons are immune to that, so
+            // Sacrifice cannot raise them.
             target = find_resurrection_target(side, hex, creature_spell);
         } else {
             target = cell[hex].get_army();
@@ -2007,6 +2032,8 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                         || (cell[targetIndex].attributes & hexcell::IS_FIREWALL))
                     return true;
                 break;
+            // Retail bug: the enemy's hidden Quicksand and Land Mines count
+            // too, so the pointer shows the player where they are.
             case eMasteryExpert:
                 return true;
             }
@@ -2068,6 +2095,9 @@ army* combatManager::find_resurrection_target(int iArmyGroup, int targetIndex,
                                     creature_spell))
             return target;
     } else {
+        // Retail bug: the gateway counts as a wall for the whole siege,
+        // even with the gate down or destroyed. Bodies there can never be
+        // raised. Animate Dead and the Pit Lords have the same test.
         if (tcell.attributes & hexcell::IS_BLOCKED)
             return NULL;
         // A wide corpse appears in both hex lists. Its part number
@@ -2378,6 +2408,9 @@ void combatManager::AreaEffect(int targetCell, SpellID iSpellType,
     mark_area_effect(iSpellType, targetCell, mastery, targets);
     long deaths = 0;
     int i;
+    // Retail bug: a Faerie Dragon's Fireball also gets the Sorcery and the
+    // artifacts of the hero on its side. So does its Chain Lightning, but
+    // not its spells that hit a single stack.
     hero* casting_hero = Heroes[currControl];
     army* target;
     army* victim = NULL;
@@ -2539,6 +2572,9 @@ void combatManager::Armageddon(int level, int power)
         MakeCreaturesVanish();
     if (bDamageDone
         && !IsQuickCombat()) {
+        // Retail bug: the damage in the log leaves out the hero's Sorcery
+        // and the Orb of Tempestuous Fire. The real damage above includes
+        // them.
         sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT],
                 ComputeSpellDamage(eSpellFirestorm, power, level,
                                    NULL, NULL, NULL, false));
@@ -3381,6 +3417,11 @@ void combatManager::MirrorImage(int targetIndex, int level)
                     hex = GetAdjacentCellIndexNoArmy(hex, dir);
                     if (!ValidHex(hex) || InInvisibleColumn(hex))
                         continue;
+                    // Retail bug: the hexes of the original count as free.
+                    // A two-hex stack with no room around it is found as
+                    // the place for its own copy. No copy appears. The
+                    // original is taken for it and vanishes when the spell
+                    // ends.
                     if (source->CanFit(hex, 0, NULL))
                         goto found;
                 }
@@ -3391,6 +3432,9 @@ void combatManager::MirrorImage(int targetIndex, int level)
     return;
 
 found:
+    // Retail bug: a defender's copy can be placed in the closed gateway.
+    // The gate would have to be lowered first, as it is for summoned
+    // creatures.
     AddArmy(currControl, source->armyType, source->numTroops, hex,
             creatureClone, 0);
     army* mirror = cell[hex].get_army();
@@ -3552,6 +3596,8 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 
     long raised = caster->get_resurrection_size(target);
     long origPosition = target->origPos;
+    // Retail bug: if the side already has 20 stacks, AddArmy returns NULL
+    // and the game crashes on the next line.
     target = AddArmy(caster->get_controlling_side(),
                      eCreatureSingleHornedDemon, raised,
                      target->gridIndex, 0, 1);
@@ -3632,6 +3678,10 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
         for (long i = 0; i < frames; i++) {
             gCurSpellEffectFrame = i;
             if (target_army->currFrameType == cs_death) {
+                // Retail bug: if the death animation is as long as the
+                // spell effect or longer, the else branch is never reached.
+                // The stack then keeps the first pose of its death until
+                // the next action.
                 if (i < deathFrames) {
                     target_army->currFrameIndex = deathFrames - i - 1;
                 } else {
@@ -3746,8 +3796,9 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
     return damage;
 }
 
-// A spell can belong to several schools. Only the first applicable
-// protection reduces its damage.
+// Retail bug: Magic Arrow belongs to all four schools, but only the first
+// protection found here lowers its damage, not the best one. A weak
+// Protection from Earth makes an Expert Protection from Air useless.
 int combatManager::ModifySpellDamageForSpells(int damage, int iSpellType,
                                               const army* targetArmy) const
 {
@@ -4194,6 +4245,9 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
                 result = format_string((*GameText)[GENERAL_TEXT_PARALYZE_MANY_FORMAT], targetName);
             break;
         default: {
+            // Retail bug: a stack that strikes back is not the current one.
+            // When Dragon Flies retaliate, the log says that their attacker
+            // cast Weakness.
             const army* caster = get_current_army();
             const char* casterName = caster->GetName();
             if (caster->numTroops == 1)
@@ -4274,6 +4328,8 @@ TCreatureType get_elemental_type(SpellID spell)
 
 bool combatManager::AbleToSummonElemental(SpellID spell, long side)
 {
+    // Retail bug: numArmies never goes down. After 20 stacks no elemental
+    // can be summoned, although AddArmy could reuse a dead one's slot.
     if (numArmies[side] >= MAX_COMBAT_ARMIES)
         return false;
     if (SummonedElemental[side] == eCreatureNone)

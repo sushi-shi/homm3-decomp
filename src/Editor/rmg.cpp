@@ -815,6 +815,9 @@ bool type_random_map::hasConnectedOutline(
                 blocked = true;
             if ((item->get_terrain() == eTerrainWater) != waterZone)
                 blocked = true;
+            // Retail bug: the next zone's ground counts as closed. An
+            // object in the mouth of an unguarded passage therefore seems
+            // to cut nothing off, and can plug the passage.
             if (item->get_zone_number() != zoneIndex)
                 blocked = true;
         }
@@ -1086,6 +1089,11 @@ void type_random_map::mark_obstacle(type_3d_point position)
 //     # # E      E entrance, A the approach cell: on the map, passable,
 //         A      in the zone, of the zone's kind (land or water), and no
 //                entrance unless its object is removed on visit
+//
+// Retail bug: the paths already reserved are not looked at, so a portal, a
+// gate, a shipyard or a mine can be set down on one. Only paths inside a
+// zone are laid again later (buildZoneConnectionPaths); a passage into the
+// next zone can stay blocked.
 bool type_random_map::canPlaceObject(
     type_object_type_link* properties, type_3d_point position, type_map_zone* zone)
 {
@@ -2677,7 +2685,8 @@ void type_treasure_block::mark_perimeter()
 // Retail bug: the guard's entrance is found with the trigger offset of the
 // group's last object, not the guard's own. When that object's entrance is
 // not its bottom-right cell, the reserved ground is shifted from the guard
-// by the difference.
+// by the difference, and a way to one of the treasures can stay open where
+// the guard does not reach.
 bool type_treasure_block::place_monster(type_object* guard)
 {
     update_perimeter();
@@ -2698,6 +2707,9 @@ bool type_treasure_block::place_monster(type_object* guard)
         object = m_objects[index];
         prototype = object->get_link()->m_prototype;
         entrance = object->get_location();
+        // Retail bug: an object with two entrances, such as the magic
+        // spring, is taken to have only the right one. The other can stay
+        // open, and a hero then uses the spring without meeting the guard.
         triggerCell = prototype->getTriggerLoc();
         entrance.m_x -= triggerCell.x();
         entrance.m_y -= triggerCell.y();
@@ -4457,6 +4469,12 @@ void type_random_map_generator::place_zones(const type_map_def& mapTemplate)
 // Each cell reached gets the zone, and is marked to take the zone's
 // terrain, except on the surface of an islands map, where only the island
 // inside the zone is land (insetIslandZone).
+//
+// Retail bug: nothing keeps the line from crossing itself, another line or
+// the middle of a zone, or from running through a third zone. Ground it
+// cuts off is not reached when the zone is filled: it belongs to no zone
+// and stays water, even on a map without water. A piece that leaves the map
+// is pressed onto its edge, a strip of the zone one cell wide.
 void type_random_map_generator::drawIrregularZoneBoundary(
     type_2d_point from, type_2d_point to, int zoneIndex, int level, int roughness)
 {
@@ -4503,6 +4521,11 @@ void type_random_map_generator::drawIrregularZoneBoundary(
 // its right with straight and diagonal steps. The cells get the zone and,
 // as for the ragged boundary, the mark to take its terrain; the last cell
 // gets only the zone.
+//
+// Retail bug: the last cell is left unmarked even where no other line
+// starts on it. That is so in the bottom-right corner of the map (the
+// top-right one for a zone that covers the whole map), which stays water,
+// or rock underground.
 void type_random_map_generator::mark_line(
     type_2d_point from, type_2d_point to, int zoneIndex, int level)
 {
@@ -4666,6 +4689,11 @@ void type_random_map_generator::traceZoneBoundary(
                     vertex = next;
             } while (!found);
             type_2d_point corner;
+            // Retail bug: when an edge leaves on one side of the map and
+            // the next comes back on the opposite side in the same row (or
+            // column), the walk ends at once. The border is drawn straight
+            // across the map, and the part beyond it stays water without a
+            // zone.
             while (from.m_x != to.m_x && from.m_y != to.m_y) {
                 if (from.m_x == bounds.m_minimumX && from.m_y != bounds.m_minimumY)
                     corner = type_2d_point(bounds.m_minimumX, bounds.m_minimumY);
@@ -5526,6 +5554,9 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
             }
         }
     }
+    // Retail bug: the painter widens land that is too thin to draw and can
+    // step outside the bounds. Those cells ask for no scenery, so an island
+    // meant to be scenery throughout keeps some open ground.
     for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
         for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
             item = m_map.get_square(point);
@@ -5736,6 +5767,10 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                             continue;
                         if (item->get_terrain() != eTerrainWater)
                             radius = 1;
+                        // Retail bug: this finds only the first of several
+                        // connections between the two zones. If it is guarded
+                        // the whole border is walled, and a wide one after it
+                        // gets just a narrow path.
                         connection = zone->get_definition()->find_connection(otherZone);
                         if (!connection || position.m_z == RMG_UNDERGROUND_LEVEL)
                             found = true;
@@ -6373,6 +6408,8 @@ bool type_random_map_generator::createGroundConnection(
     int selected;
     type_3d_point position;
     int borderColor;
+    // Retail bug: a crossing is drawn without looking at those already cut.
+    // Two can lie side by side and make one passage with two guards.
     for (index = 0; index < count; ++index) {
         selected = rand() % candidates.size();
         position = candidates[selected];
@@ -6894,6 +6931,11 @@ void type_random_map_generator::createMonolithConnection(
             m_monolithsTwoWay.push_back(object);
         else
             m_monolithsOneWay.push_back(object);
+        // Retail bug: the zone's entrance and the guard go by the portal's
+        // bottom-right cell, not by the cell a hero enters. Where the two
+        // differ the guard stands beside the way in, and if the ground
+        // there belongs to no zone, make_monster reads before the zone list
+        // and the game crashes.
         source->add_connection(object->get_location());
         if (connection->m_placeBorderObjects
             && placeMonolithBorderGuard(object->get_location(), destination))
@@ -7015,6 +7057,10 @@ void type_random_map_generator::connectZones()
 
             destination =
                 m_zones[connection->m_destination->m_zoneIndex];
+            // Retail bug: for a second connection between the same two
+            // zones this finds the first one again. The second stays open
+            // on the other side and is made once more from there, as an
+            // extra crossing.
             oppositeConnection =
                 destination->get_definition()->find_connection(zoneIndex);
 
@@ -8314,6 +8360,10 @@ int type_random_map_generator::fillTreasureGroup(type_map_zone* zone,
         remainder = value - total;
         if (remainder < RMG_TREASURE_MINIMUM_REMAINDER && remainder < total / 2)
             break;
+        // Retail bug: objects count against the limits only once the
+        // finished group is on the map. A group can hold two of a kind
+        // allowed once per zone, such as two magic springs, and the last
+        // group can go past the map's limit.
         for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
             for (creationAttempts = 0; creationAttempts < RMG_TREASURE_ATTEMPTS;
                  ++creationAttempts) {
@@ -8766,6 +8816,9 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
             switch (objectType) {
             case LITH_ONEWAY_ENTRANCE:
             case LITH_ONEWAY_EXIT:
+                // Retail bug: the ways in and out of one colour are treated
+                // alike. A road can lead to a way out, which no hero can
+                // enter, as if it went on from there.
                 object = mapItem->get_object(0);
                 subtype = object->get_link()->m_prototype->getExtra();
                 for (i = 0; i < m_monolithsOneWay.size(); ++i) {
@@ -8883,6 +8936,10 @@ bool type_random_map_generator::make_road(type_3d_point position, TRoadType road
                 position = item->get_previous_point();
                 if (position.m_z != level)
                     break;
+                // Retail bug: only a diagonal step ends the stroke here.
+                // When the way goes through two portals in the same row or
+                // column of this level, a road is painted straight across
+                // the map from one to the other.
                 if (previous.m_x != position.m_x && previous.m_y != position.m_y)
                     break;
                 painted = true;
@@ -9994,6 +10051,10 @@ bool type_random_map_generator::save(TAbstractFile* outfile)
 // Draws a hero for a prison among those the map does not use yet: the
 // first RMG_PRISON_HERO_COUNT heroes from AB on, the RoE heroes before.
 // The hero is then taken; with none left there is no hero.
+//
+// Retail bug: the lobby does not tell the generator which starting heroes
+// the players chose. One of them can be drawn for a prison; the hero then
+// starts with that player and the prison turns out to be empty.
 THeroID type_random_map_generator::pick_hero()
 {
     int hero;
@@ -10337,6 +10398,10 @@ void type_random_map_generator::remove_block(type_treasure_block* group)
 
 // Replaces an object with a treasure worth value to one and a half times
 // value at the same place (the object itself is only taken off the map).
+//
+// Retail bug: only the footprint of the new treasure is checked, not the
+// ground round it. If it is bigger than the old object it can block a path
+// or shut in the other treasures of its group.
 void type_random_map_generator::replaceObjectWithTreasure(type_object* object, int value)
 {
     type_3d_point position = object->get_location();

@@ -33,17 +33,17 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | [`PollSound`](../../src/Game/kb.cpp#L249) | Never read | SoD 3.1 | Sets a third delay to 300 milliseconds. No sound polling decision uses it. |
 | [`CreditsWait`](../../src/Game/kb.cpp#L476) | Never read | SoD 3.1 | Initializes a spare speed, zeroes a counter and sets a flag. None controls the scroll. |
 | [`DoCampaignWindow`](../../src/Game/kb.cpp#L708) | Unreachable | Complete | Would translate the dialog result after the loop. The loop returns from inside instead. |
-| [`oldmain`](../../src/Game/kb.cpp#L1002) | Never read | SoD 3.1 | Reads the current campaign and scenario indices. Only the scenario index is used. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1339) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1343) | Never read | Complete | Both Cancel and a successful choice set done before leaving without testing it. |
-| [`DoMultiPlayerWindow`](../../src/Game/kb.cpp#L1390) | Never read | SoD 3.1 | Records the same completion flag for either reply. The flag has no consumer. |
-| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1500) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
-| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1556) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
-| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2488) | Never read | SoD 3.1 | Each loss dialog marks bShowedEndMessage. Nothing reads the flag. |
-| [`CheckEndGame`](../../src/Game/kb.cpp#L2560) | Never read | SoD 3.1 | Copies the network state to bRemoteWasOn without consulting the copy. |
-| [`CongratsWait`](../../src/Game/kb.cpp#L2812) | Never read | SoD 3.1 | Initializes a null movie handle and an adjacent integer. Neither affects the wait. |
-| [`HandleAppSpecificMenuCommands`](../../src/Game/kb.cpp#L3131) | Never read | SoD 3.1 | Clears handled before a switch whose cases return 0 or 1 directly. |
-| [`DoNormalDialog`](../../src/Game/kb.cpp#L3974) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
+| [`oldmain`](../../src/Game/kb.cpp#L1005) | Never read | SoD 3.1 | Reads the current campaign and scenario indices. Only the scenario index is used. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1345) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1349) | Never read | Complete | Both Cancel and a successful choice set done before leaving without testing it. |
+| [`DoMultiPlayerWindow`](../../src/Game/kb.cpp#L1396) | Never read | SoD 3.1 | Records the same completion flag for either reply. The flag has no consumer. |
+| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1506) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
+| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1562) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
+| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2494) | Never read | SoD 3.1 | Each loss dialog marks bShowedEndMessage. Nothing reads the flag. |
+| [`CheckEndGame`](../../src/Game/kb.cpp#L2566) | Never read | SoD 3.1 | Copies the network state to bRemoteWasOn without consulting the copy. |
+| [`CongratsWait`](../../src/Game/kb.cpp#L2818) | Never read | SoD 3.1 | Initializes a null movie handle and an adjacent integer. Neither affects the wait. |
+| [`HandleAppSpecificMenuCommands`](../../src/Game/kb.cpp#L3137) | Never read | SoD 3.1 | Clears handled before a switch whose cases return 0 or 1 directly. |
+| [`DoNormalDialog`](../../src/Game/kb.cpp#L3986) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
 
 ## [src/Game/kbwin.cpp](../../src/Game/kbwin.cpp)
 
@@ -53,12 +53,12 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | [`WinMain`](../../src/Game/kbwin.cpp#L40) | Never read | SoD 3.1 | Requests a timer and saves its return code without checking it. |
 | [`AppInit`](../../src/Game/kbwin.cpp#L88) | Debug only | SoD 3.1 | Adds the version and build time to the window title. |
 | [`AppWndProc`](../../src/Game/kbwin.cpp#L129) | Never read | SoD 3.1 | Extracts the activation code from WM_ACTIVATE alongside the minimized flag. Only the latter is needed here. |
-| [`AppAbout`](../../src/Game/kbwin.cpp#L302) | Never read | SoD 3.1 | Extracts the sender and notification code from WM_COMMAND. The About dialog needs only the command ID. |
-| [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L323) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
-| [`insideProcessMessage`](../../src/Game/kbwin.cpp#L424) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
-| [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L446) | Unused | Complete | Leaves a color cycling timestamp at zero. |
-| [`iTempX`](../../src/Game/kbwin.cpp#L456) | Unused | Complete | Reserves temporary x and y coordinates without using either one. |
-| [`g_musicWasPlaying`](../../src/Game/kbwin.cpp#L462) | Never read | Complete | Saves the music state when the game loses focus. Reactivation resumes the stream without testing the flag. |
+| [`AppAbout`](../../src/Game/kbwin.cpp#L305) | Never read | SoD 3.1 | Extracts the sender and notification code from WM_COMMAND. The About dialog needs only the command ID. |
+| [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L326) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
+| [`insideProcessMessage`](../../src/Game/kbwin.cpp#L427) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
+| [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L449) | Unused | Complete | Leaves a color cycling timestamp at zero. |
+| [`iTempX`](../../src/Game/kbwin.cpp#L459) | Unused | Complete | Reserves temporary x and y coordinates without using either one. |
+| [`g_musicWasPlaying`](../../src/Game/kbwin.cpp#L465) | Never read | Complete | Saves the music state when the game loses focus. Reactivation resumes the stream without testing the flag. |
 
 ## [src/Game/levelupwindow.cpp](../../src/Game/levelupwindow.cpp)
 

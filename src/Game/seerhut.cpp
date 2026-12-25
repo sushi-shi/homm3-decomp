@@ -1493,6 +1493,8 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
     case eRewardMana:
     {
         int amount;
+        // Retail bug: a hero who already has more than 999 spell points is
+        // set back to 999.
         if (ManaBonus + current_hero->mana > REWARD_MANA_CAP)
             amount = REWARD_MANA_CAP - current_hero->mana;
         // Retail bug: a reward that would take the mana below zero adds the
