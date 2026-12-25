@@ -1149,8 +1149,8 @@ void army::range_attack(army* armyToAttack)
         bool multiple_targets = false;
         // Retail bug: nothing leaves out the Magogs themselves. With the
         // Bow of the Sharpshooter they can shoot a stack next to them and
-        // burn in their own fire. The target is hit last, by the few that
-        // are left.
+        // burn in their own fire. A target of one hex is hit last, only by
+        // the ones that are left.
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex = i == COMBAT_DIRECTION_COUNT
                            ? targetCellIndex
@@ -3475,9 +3475,9 @@ void army::AttackWall(int iTargetGridIndex)
     gpCombatManager->TurnOffHighlighter(true);
     TWallTargetId wall;
     wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
-    // Retail bug: A shot at a wall never lowers numShots, and no caller asks
-    // whether any are left. Cyclopes that have run out can still batter the
-    // walls.
+    // Retail bug: A shot at a wall never lowers numShots, and the player's
+    // pointer does not ask whether any are left. Cyclopes that have run out
+    // can still batter the walls. Under computer control they stop.
     long level;
     hero* controller = get_controller();
     switch (armyType) {
