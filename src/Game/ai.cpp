@@ -1869,7 +1869,8 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         }
         // Retail bug: a wide stack's danger is the worse of its two hexes,
         // but it is compared with the rear hex alone. If only the front hex
-        // is dangerous, as in a Fire Wall, the target is dropped.
+        // is dangerous, as in a Fire Wall, the target is dropped whenever
+        // the attack as a whole scores below zero.
         if (change < 0
                 && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY || IsHuman[our_group])
                 && chooser.get_hex_value() < enemy_attacks[chooser.get_best_hex()])

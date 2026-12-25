@@ -3913,8 +3913,9 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 
     long raised = caster->get_resurrection_size(target);
     long origPosition = target->origPos;
-    // Retail bug: if the side already has 20 stacks, AddArmy returns NULL
-    // and the game crashes on the next line.
+    // Retail bug: if the side already has 20 stacks and none of them is a
+    // dead summoned one, AddArmy returns NULL and the game crashes on the
+    // next line.
     target = AddArmy(caster->get_controlling_side(),
                      eCreatureSingleHornedDemon, raised,
                      target->gridIndex, 0, 1);
@@ -4002,7 +4003,8 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
                 // Retail bug: if the death animation is as long as the
                 // spell effect or longer, the else branch is never reached.
                 // The stack then keeps the first pose of its death until
-                // the next action.
+                // the next action. The game's own death animations are all
+                // shorter than the effect, so this takes changed ones.
                 if (i < deathFrames) {
                     target_army->currFrameIndex = deathFrames - i - 1;
                 } else {

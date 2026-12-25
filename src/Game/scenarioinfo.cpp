@@ -198,9 +198,9 @@ public:
                           windowX + 325, windowY + m_rowIndex * 50 + 124,
                           false, true);
 
-        // Retail bug: if a row reaches Draw with NEW_MAP_BONUS_NONE,
-        // it reads AGRText[4] from a table with only three entries.
-        // Setup normally replaces this constructor default.
+        // AGRText has three entries, so NEW_MAP_BONUS_NONE would read past
+        // its end. No row is drawn with that value. Setup always replaces
+        // this constructor default first.
         //
         // Evidence: 0x56969a handles only the random bonus separately.
         // The lookup at 0x5696e7 uses the original index. Android gives
