@@ -1028,7 +1028,7 @@ void town::update_shipyard()
             return;
         populationMask &= ~bitNumber[DOCK_WITH_BOAT_ID];
         update_full_building_mask();
-    } else if (!(HasBuilding(DOCK_WITH_BOAT_ID, true))) {
+    } else if (!HasBuilding(DOCK_WITH_BOAT_ID, true)) {
         create_building(DOCK_WITH_BOAT_ID);
         return;
     }
