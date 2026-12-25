@@ -122,8 +122,17 @@ file comparison; they are not byte-accounting categories or a causal patch log.
 | RVA `0x2395fa..0x239612` | zeros, beyond VirtualSize | 24-byte `strlen` |
 | RVA `0x239ffd..0x23a000` | zeros | `05 43 5f` |
 | RVA `0x25d91c` | zeros | `GetSysteminfo` |
+| Load Configuration directory entry, file offset `0x1d0` | none | RVA `0x2a0`, size `0x40` |
+| `ProcessAffinityMask` of that structure, file offset `0x2d0` | zero | 1 |
+| File offset `0x2e0`, 8 bytes behind the structure | zeros | `2c 02 69 00 00 00 00 01` |
 | Default sample rate / channels | 22050 / 1 | 44100 / 2 |
 | VA `0x41e223`, `0x41e35f`, `0x465d63` | `fdivr` memory operand | `fmul` with the same operand |
+
+The entry at `0x1d0` and the byte at `0x2d0` are one edit. The entry points at
+an `IMAGE_LOAD_CONFIG_DIRECTORY32` in the header, and the affinity mask is the
+only field set in it. Windows reads the mask when it starts the program and
+keeps the game on the first processor. The 8 bytes at `0x2e0` lie behind the
+structure, and it is not known what wrote them.
 
 The pinned header also contains the 18-byte SafeDisc signature at file offset
 `0xfd4`, followed by version DWORDs 1, 50, 20 at `0xff4`; the corresponding

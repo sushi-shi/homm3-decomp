@@ -1007,7 +1007,7 @@ with no MAX change.
 | `castleOpen` | Raised by the fort page and the tavern: "a modal town page is up". | It is the native Dreamcast name. HoMM2 has no global of that name. |
 | `TQuestGuard`/`TSeerData::m_visitedPlayers` | Behaviour is correct. Dreamcast spells it `playerInfo` (read by `PlayerHasInfo`). | Native-spelling restore, not a contradiction. |
 | `type_artifact_quest`/creature/resource `hasExpired` redeclarations | Undefined `unsigned char` redeclarations that hide `type_quest::hasExpired`. | They are declarations, so they need a build check. |
-| `get_equipped_artifacts(countWarMachines)` | Always 0 when the flag is true. | A possible `Retail bug:` that needs a byte check. |
+| `get_equipped_artifacts(countWarMachines)` | Always 0 when the flag is true. | A `Retail bug:`, noted at the function. |
 | `type_movement_constants::m_seaCaptainsHatBonus` | Loaded but never read; the hat adds `m_lighthouseBonus`. | It needs the movement.txt row labels. |
 | `monsters_fight` `survived` | It holds `ECombatWinner` (non-zero means the hero did not win). | It is ambiguous rather than wrong. |
 | `InvalidPlacementList` | The `ObjectTypes` indices whose mask fell back to default.msk. | A global symbol; it needs a delink. |

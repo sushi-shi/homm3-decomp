@@ -825,6 +825,19 @@ def _enum_pending(root: Path) -> tuple[int | None, str]:
     return pending, ", ".join(f"{n} {d}" for d, n in sorted(decisions.items()))
 
 
+PARTLY_READ = "# partly read: "
+
+
+def partly_read_units(root: Path) -> list[str]:
+    """The units Clang left at an error in the run behind the snapshot. It
+    prints no flow diagnostics after one, so they may hide findings."""
+    path = root / WARNINGS
+    if not path.is_file():
+        return []
+    return [unit for line in path.read_text().splitlines() if line.startswith(PARTLY_READ)
+            for unit in line[len(PARTLY_READ):].split(", ")]
+
+
 def warning_rows(root: Path) -> list[dict]:
     path = root / WARNINGS
     if not path.is_file():
@@ -853,10 +866,14 @@ def refresh_warnings(root: Path, reports: list[Path]) -> tuple[int, int]:
     """Rewrite config/reviews/compiler-warnings.tsv from `homm3 warnings
     --compiler clang` reports (their diagnostics.json): the triage classes'
     project diagnostics, each keeping the verdict an earlier row gave the
-    same path, code, message and source line. Returns (rows, verdicts kept)."""
+    same path, code, message and source line. Units that stopped at an error
+    are named in the head. Returns (rows, verdicts kept)."""
     old = {(r.get("path"), r.get("code"), r.get("message"), r.get("source")): r.get("verdict", "")
            for r in warning_rows(root)}
     found = {}
+    partly = sorted({job["unit"] for report in reports
+                     for job in json.loads((Path(report) / "jobs.json").read_text())
+                     if job["compiler"] == "clang" and job["status"] != "complete"})
     for report in reports:
         for d in json.loads((Path(report) / "diagnostics.json").read_text()):
             cls = WARNING_CLASSES.get(d.get("code"))
@@ -885,7 +902,9 @@ def refresh_warnings(root: Path, reports: list[Path]) -> tuple[int, int]:
     out = root / WARNINGS
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("# homm3 debt --refresh-warnings REPORT...: clang triage classes; "
-                   "an empty verdict is open\n" + "\t".join(WARNING_FIELDS) + "\n"
+                   "an empty verdict is open\n"
+                   + (PARTLY_READ + ", ".join(partly) + "\n" if partly else "")
+                   + "\t".join(WARNING_FIELDS) + "\n"
                    + "".join(r + "\n" for r in rows))
     return len(rows), kept
 
@@ -898,7 +917,11 @@ def _warning_count(root: Path) -> tuple[int | None, int | None, str]:
     kinds: dict[str, int] = {}
     for r in open_rows:
         kinds[r.get("class", "?")] = kinds.get(r.get("class", "?"), 0) + 1
-    return len(open_rows), len(rows), ", ".join(f"{n} {k}" for k, n in sorted(kinds.items()))
+    detail = [f"{n} {k}" for k, n in sorted(kinds.items())]
+    partly = partly_read_units(root)
+    if partly:
+        detail.append(f"{len(partly)} unit(s) read only up to an error")
+    return len(open_rows), len(rows), ", ".join(detail)
 
 
 # --- reviews -----------------------------------------------------------------------

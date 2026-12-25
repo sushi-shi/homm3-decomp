@@ -234,13 +234,22 @@ class Tree(unittest.TestCase):
             {"compiler": "clang", "origin": "project-source", "path": "src/a.cpp",
              "line": 2, "code": "-Wunsafe-buffer-usage", "message": "noise"}]
         (report / "diagnostics.json").write_text(json.dumps(diagnostics))
+        jobs = [{"compiler": "clang", "unit": "a", "status": "complete"},
+                {"compiler": "clang", "unit": "b", "status": "compile-error"}]
+        (report / "jobs.json").write_text(json.dumps(jobs))
         self.assertEqual(debt.refresh_warnings(self.root, [report]), (2, 0))
         path = self.root / debt.WARNINGS
         path.write_text(path.read_text().replace("if (a < b) g(x);\t\n",
                                                  "if (a < b) g(x);\tintended\n", 1))
         row = self.sites("warnings")
         self.assertEqual((row.open, row.total), (1, 2))
+        self.assertIn("1 unit(s) read only up to an error", row.detail)
         self.assertEqual(debt.refresh_warnings(self.root, [report]), (2, 1))
+        self.assertEqual(debt.partly_read_units(self.root), ["b"])
+        jobs[1]["status"] = "complete"
+        (report / "jobs.json").write_text(json.dumps(jobs))
+        self.assertEqual(debt.refresh_warnings(self.root, [report]), (2, 1))
+        self.assertEqual(debt.partly_read_units(self.root), [])
 
 
 class Readme(unittest.TestCase):

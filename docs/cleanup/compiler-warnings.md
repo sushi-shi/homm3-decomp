@@ -35,14 +35,23 @@ homm3 debt --refresh-warnings build/compiler-warnings/<game run> \
 ```
 
 The refresh keeps a verdict whose path, option, message and source line are
-unchanged. `homm3 debt` (row `warnings`) counts rows without one.
+unchanged. `homm3 debt` (row `warnings`) counts rows without one. Clang prints
+no uninitialized-read diagnostic for a unit that stops at an error, so the
+refresh names such units in the file's head and `homm3 debt` counts them.
 
-Until 2026-12-04 every editor unit failed in Clang (`afxwin.h` not found:
-the staged MFC headers are upper case); the audit now reads the lowercase
-mirror the editor database uses. The 2026-12-04 snapshot (1,075 rows: 545
-width, 492 sign, 38 uninitialized, no sequencing) covers all three images,
-but 29 game units and two map-editor units (`rmg`, `rmg_terrain`) stop with
-Clang errors: VC6's for-loop scope (`use of undeclared identifier 'zone'`),
-the Bink header's inline assembly and ambiguous `min` overloads. Their
-diagnostics before the first error are counted; the rest of those units is
-not covered. Owner: lane D.
+The 2026-12-25 snapshot has 1,051 rows (506 width, 460 sign, 85
+uninitialized, no sequencing) from all three images, each with a verdict. No
+row is a mistake of the reconstruction. Seven problems are the original's own
+and carry a `Retail bug:` comment in the source.
+
+Eight Victor units are still read only up to an error: `colproc`,
+`prtimage`, `resize`, `savejpg`, `savepcx`, `savetif`, `victor_colorreduce`
+and `victor_mediancut`. Their inline assembly jumps to C labels, which Clang
+does not accept. They were read once by hand with the assembly blanked out.
+The further reads that shows are not mistakes: the assembly stores the value,
+or the code before the read does.
+
+In the 2026-12-04 snapshot 31 units had stopped early, 29 of them in the
+game, and the debt row did not show it. Reading them to the end uncovered 11
+more reads of possibly uninitialized locals in the game, none of them a
+mistake. Owner: lane D.
