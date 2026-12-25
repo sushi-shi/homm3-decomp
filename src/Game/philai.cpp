@@ -329,6 +329,8 @@ void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market)
 
 static void buy_artifacts(hero* current_hero, town* current_town)
 {
+    // Retail bug: a Conflux can have Artifact Merchants too, but the
+    // computer never builds them here or buys from them.
     if (current_town->townType != eTownTower
         && current_town->townType != eTownDungeon)
         return;
@@ -585,6 +587,9 @@ static void mark_shipyards(playerData* player)
 
     for (i = 0; i < player->shipyards.size(); ++i) {
         shipyard = gpGame->get_cell(player->shipyards[i]);
+        // Retail bug: while a hero stands on the shipyard, the tile holds
+        // the hero's number instead of the place for the ship. The computer
+        // then plans with a wrong tile.
         if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
             continue;
 
@@ -1136,6 +1141,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
             return;
         // Retail bug: After learning the eighth skill, the AI can keep
         // choosing a zero-value offer and paying even when GiveSS fails.
+        // Nor does it ever weigh the price against the value of a skill.
         current_hero->GiveSS(bestSkill, 1);
         gpCurPlayer->resources[GOLD] -= UNIVERSITY_TUITION;
     } while (gpCurPlayer->resources[GOLD] >= UNIVERSITY_TUITION);
@@ -1587,6 +1593,9 @@ i32 type_spellvalue::get_summoning_value(i32 damage, i32 times_castable) const
 i32 type_spellvalue::get_raw_spell_value(SpellID spell) const
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
+    // Retail bug: this takes the magic of the ground the hero stands on. On
+    // Magic Plains every school already counts as Expert, so learning one
+    // looks worthless and scrolls look too good until the hero steps off.
     TSkillMastery mastery = our_hero->get_spell_level(spell);
     i32 timesCastable;
     i32 cost = our_hero->GetManaCost(spell, NULL, MAGIC_TERRAIN_INVALID);
@@ -2831,6 +2840,9 @@ static i32 valueOfGuildVisit(const hero* visitor, const town* currentTown)
 
     i32 value = 0;
     const i32 maxLevel = visitor->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM;
+    // Retail bug: a Conflux with the Aurora Borealis teaches every spell, but
+    // only those of the Mage Guild are counted.
+    //
     // The game includes the row at mageLevel in this zero-based scan.
     for (i32 row = 0; row < maxLevel && row <= currentTown->mageLevel; ++row) {
         for (i32 slot = 0; slot < currentTown->maxTownSpellAvailable[row]; ++slot) {

@@ -760,6 +760,10 @@ i32 FileSize(char* filename)
 // The last seed passed to the C runtime.
 static i32 iLastSeed = 0x08156a03;
 
+// Retail bug: the game has only one sequence of random numbers. The puzzle
+// map, a new hero level and every fight start it again from a fixed number.
+// Whoever does the same things before the week ends can get the same week,
+// month and tavern heroes again.
 void SRand(i32 iSeed)
 {
     iLastSeed = iSeed;

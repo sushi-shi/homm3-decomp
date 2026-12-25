@@ -39,18 +39,18 @@ The hall window searches the town's objects before calling `BuyBuild`. The purch
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1062) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
-| [`town::is_disabled`](../../src/Game/town.cpp#L1687) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
+| [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1066) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
+| [`town::is_disabled`](../../src/Game/town.cpp#L1691) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
 
 ## [src/Game/townmgr.cpp](../../src/Game/townmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`multiWin`](../../src/Game/townmgr.cpp#L785) | Unused | Complete | Reserves a global window pointer. The manager uses its own member with the same name. |
-| [`DoCommand`](../../src/Game/townmgr.cpp#L4669) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
+| [`DoCommand`](../../src/Game/townmgr.cpp#L4688) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
 
 ## [src/Game/university_window.cpp](../../src/Game/university_window.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`skill_click`](../../src/Game/university_window.cpp#L303) | Never read | Complete | Constructs an empty help string. The purchase button takes its text from new_text. |
+| [`skill_click`](../../src/Game/university_window.cpp#L305) | Never read | Complete | Constructs an empty help string. The purchase button takes its text from new_text. |

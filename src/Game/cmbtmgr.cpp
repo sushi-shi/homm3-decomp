@@ -1119,6 +1119,10 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
         if (iPlayer[i] >= 0) {
             IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
             IsLocalHuman[i] = gpGame->IsLocalHuman(iPlayer[i]);
+            // Retail bug: This looks at all heroes of the player, but a
+            // network battle sends only the two that fight. If another hero
+            // has just put on the Angelic Alliance, the two computers
+            // disagree about morale and the battle falls out of step.
             m_hasAngelicAlliance[i] =
                 gpGame->player[iPlayer[i]].hasGivenArtifact(eArtifactAngelicAlliance);
         } else {
@@ -1201,6 +1205,11 @@ void combatManager::InitNonVisualVars()
                     Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillAttack, 20);
                 break;
             case eTownFortress:
+                // Retail bug: the two bonuses are swapped against the town's
+                // own texts. The player reads "Glyphs of Fear, +2 defense"
+                // for the first building, but the garrison hero gets +2
+                // Attack from it. The second one, "Blood Obelisk, +2
+                // attack", gives +2 Defense.
                 if (combatTown->HasBuilding(const_blood_obelisk, true))
                     Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillAttack, 2);
                 if (combatTown->HasBuilding(const_glyphs_of_fear, true))
@@ -1470,6 +1479,9 @@ const char* combatManager::GetBackgroundName()
         background = SiegeBkgNames[combatTown->townType];
     } else if (m_magicTerrain != MAGIC_TERRAIN_INVALID
                && m_magicTerrain != MAGIC_TERRAIN_COAST) {
+        // Retail bug: When two boats meet on magical terrain, the open field
+        // is drawn instead of the ships. The hexes between the hulls are
+        // still blocked, with nothing there to see.
         background = magicTerrainBkgNames[m_magicTerrain];
     } else if (Heroes[COMBAT_ATTACKER]
                && (Heroes[COMBAT_ATTACKER]->flags & hero::HERO_FLAG_IN_BOAT)
@@ -1577,6 +1589,9 @@ void combatManager::CheckApplyGoodMorale(ECombatSide group, i32 index)
         return;
     if (!stack->numTroops)
         return;
+    // Retail bug: A stack that was blinded or turned to stone by the
+    // retaliation can still get the good morale message, but NextArmy then
+    // skips it.
     if (SRandom(1, GOOD_MORALE_LUCK_ROLL) > stack->GetMorale(true))
         return;
     stack->sMonInfo.attributes &= ~creatureDone;
@@ -1631,6 +1646,9 @@ bool combatManager::check_fear(army* selected)
     army* stack = Armies[opposingSide];
     count = numArmies[opposingSide];
     while (count--) {
+        // Retail bug: A clone whose time ran out keeps its numTroops, and
+        // nobody asks whether the stack is dead. Gone Azure Dragon clones
+        // still frighten the enemy.
         if (stack->armyType == eCreatureAzureDragon)
             azureDragons += stack->numTroops;
         stack++;
@@ -1916,6 +1934,10 @@ void combatManager::DamageWall(TWallTargetId target_wall, i32 damage)
         case eTargetGate:
             iDoorStatus = DOOR_BROKEN;
             break;
+        // Retail bug: Earthquake can hit a tower that the town does not
+        // have. No stack belongs to it, so m_armySlot is 0 and the
+        // defender's first stack is marked dead instead. The other two
+        // towers are the same.
         case eTargetUpperTower:
             wallLevel[eWallSectionUpperTowerCover] = 0;
             wall_frame[eWallSectionUpperTowerCover] = 0;
@@ -2505,6 +2527,9 @@ bool combatManager::should_lower_door(army* this_army, i32 hex) const
     if (this_army->get_controlling_side() != 1
         || fortificationLevel == eFortificationNone || iDoorStatus != DOOR_UP)
         return false;
+    // Retail bug: The outer hex belongs to the moat only in a Fortress, as
+    // TestRaiseDoor knows. In other towns a defender who merely steps there
+    // lowers the bridge.
     if (hex == DOOR_GRIDINDEX || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
         return true;
@@ -3277,6 +3302,9 @@ void combatManager::checkRebirth()
             stack->sMonInfo.attributes |= creatureDone;
             if (!IsQuickCombat())
                 launch_sample(akSpellTraits[eSpellResurrection].m_sample);
+            // Retail bug: nothing checks that there is a body. Phoenixes
+            // given up in a Sacrifice come back too, and the count of
+            // bodies on their hex goes wrong.
             Resurrect(stack, resurrected * stack->sMonInfo.hitPoints, false);
         }
     }
@@ -3419,6 +3447,9 @@ bool combatManager::HexIsBlocked(i32 index) const
 {
     if (fortificationLevel > eFortificationNone
             && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
+        // Retail bug: only the state of the gate counts here. A Force Field
+        // in the gateway or in front of it does not stop the defenders, and
+        // stops nobody once the gate is down or destroyed.
         if (iDoorStatus == DOOR_UP && !DoorCanBeLowered())
             return true;
     } else if (cell[index].attributes & hexcell::IS_BLOCKED)

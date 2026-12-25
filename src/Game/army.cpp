@@ -978,6 +978,10 @@ void army::range_attack(army* armyToAttack)
         i32 total_damage = 0;
         army* first = NULL;
         bool multiple_targets = false;
+        // Retail bug: nothing leaves out the Magogs themselves. With the
+        // Bow of the Sharpshooter they can shoot a stack next to them and
+        // burn in their own fire. The target is hit last, by the few that
+        // are left.
         for (i32 i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             i32 hex = i == COMBAT_DIRECTION_COUNT
                            ? targetCellIndex
@@ -1102,6 +1106,8 @@ void army::range_attack()
         Turn(true);
     }
     range_attack(target);
+    // Retail bug: The second volley does not ask for another shot, so a
+    // stack with one shot left still shoots twice.
     if (Is(creatureTwoAttacks) && target->numTroops > 0)
         range_attack(target);
     if (armyType == eCreatureBallista && target->numTroops > 0
@@ -1638,8 +1644,13 @@ void army::do_attack(ECombatDirection direction)
         armyToAttack->residualParalyze = true;
     bool incapacitated = do_attack(armyToAttack, direction);
     joustBonus = 0;
+    // Retail bug: Nothing checks that the attacker is still alive. If Fire
+    // Shield has just killed it, the defender strikes an empty hex and uses
+    // up a retaliation.
     if (armyToAttack->numTroops > 0
         && armyToAttack->can_retaliate(*this) && !incapacitated) {
+        // Retail bug: Quick combat has nothing to show but still waits here,
+        // and again before a second strike.
         GameTime::Delay(static_cast<i32>(
             150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         gpCombatManager->currControl = opposite_combat_side(gpCombatManager->currControl);
@@ -1745,6 +1756,9 @@ bool army::WalkTo(i32 destIndex, bool restore_facing)
         }
         Walk(gpSearchArray->get_combat_step(i), i == stop, initial_walk);
         initial_walk = false;
+        // Retail bug: After an obstacle hurts the stack, Extent is empty.
+        // The next step does not measure it again, so its first frame is
+        // drawn over the standing stack.
         check_obstacle_attacks(i != stop);
         if (numTroops <= 0) {
             succeeded = false;
@@ -1808,6 +1822,9 @@ i32 army::get_adjusted_attack(const army* enemy,
         }
     }
     if (spellInfluence[eSpellFrenzy]) {
+        // Retail bug: this is the defense against this enemy, so a
+        // Behemoth's claws lower it first. Frenzy gives less attack against
+        // Behemoths.
         i32 defense = get_adjusted_defense(enemy, false);
         attack = static_cast<i32>(attack + defense * frenzyAdjust);
     }
@@ -1907,6 +1924,9 @@ double army::get_average_damage() const
 
 i32 army::get_average_damage(const army& enemy, bool ranged_attack, i32 amount, bool limit_damage, i32 distance) const
 {
+    // Retail bug: Forgetfulness halves the shots of a stack, but this
+    // estimate still counts every shooter. The computer expects twice the
+    // damage.
     i32 baseDamage = static_cast<i32>(amount * get_average_damage());
     army* target = const_cast<army*>(&enemy);
     i32 damage = adjust_damage(target, baseDamage, ranged_attack, true,
@@ -1935,6 +1955,7 @@ bool army::is_enemy(const army* arg) const
 // The Bow of the Sharpshooter allows shooting next to an enemy.
 bool army::can_shoot(const army* excluded) const
 {
+    // A ballista never runs out of shots, although they are still counted.
     if (armyType == eCreatureBallista
         || armyType == eCreatureArrowTower)
         return true;
@@ -1967,8 +1988,13 @@ double army::get_unit_combat_value(i32 lowest_attack, i32 lowest_defense,
     i32 attackDiff = get_attack_modifier(NULL, ranged) - lowest_attack;
     i32 defenseDiff = get_defense_modifier() - lowest_defense;
     double attack;
+    // Retail bug: the reduction is the part of the damage that still gets
+    // through, so it should divide. Armorer, Shield and Air Shield make a
+    // stack worth less to the computer instead of more.
     double defense = (defenseDiff * 0.05 + 1.0)
                      * ComputeDefenderDamageReduction(ranged);
+    // Retail bug: excluded is never used. A melee stack that already stands
+    // beside a shooter sees no gain in keeping it blocked.
     if (ranged && !can_shoot(NULL))
         ranged = false;
     attack = attackDiff * 0.05 + 1.0;
@@ -2003,6 +2029,9 @@ double army::get_unit_combat_value(i32 lowest_attack, i32 lowest_defense,
         if (total == 0)
             result = 0.1;
         else
+            // Retail bug: once the side's regular troops are dead, sum is
+            // zero and its summoned stacks are worth nothing. The computer
+            // stops casting spells at the elementals that are left.
             result = sum * result / (sum + total);
     }
     return result;
@@ -2396,6 +2425,8 @@ i32 army::Damage(i32 damage)
 {
     damage += residualDamage;
     i32 killed = damage / sMonInfo.hitPoints;
+    // Retail bug: The remainder stays after the last creature dies, so
+    // get_total_hit_points can be negative for a dead stack.
     residualDamage = damage % sMonInfo.hitPoints;
     if (Is(creatureClone)) {
         killed = numTroops;
@@ -2606,6 +2637,9 @@ void army::SetSpellInfluence(i32 spell, i32 power, TSkillMastery mastery,
     case eSpellDisruptiveRay:
     case eSpellBerserk:
     case eSpellBind:
+        // Retail bug: 255 stands for the whole battle, but in a very long
+        // one Bind lets go while the Dendroids still stand there, and
+        // Berserk ends without an attack.
         rounds = 255;  // These still count down once per round.
         break;
     case eSpellFrenzy:
@@ -2826,6 +2860,9 @@ void army::get_berserk_targets(army_array& armies) const
                 || target->armyType == eCreatureArrowTower)
                 continue;
             if (canShootTarget) {
+                // Retail bug: Only the main hex of a wide stack counts. A
+                // berserk shooter can pass over the nearest stack when its
+                // other hex is the closer one.
                 value = combatManager::get_distance(gridIndex, target->gridIndex);
             } else {
                 if (!gpCombatManager->cell[target->gridIndex].bValidMove)
@@ -2990,6 +3027,9 @@ static TWallTargetId choose_wall_target(TWallTargetId wall,
             continue;
         if (!gpCombatManager->valid_wall_target(targets[i]))
             continue;
+        // Retail bug: The main building comes last in the list, right after
+        // the lower tower. A stray shot at it goes to the lower part of the
+        // wall, although it stands higher than the gate.
         i32 distance = abs(targets[i] - wall);
         if (distance > bestDistance)
             continue;
@@ -3010,6 +3050,9 @@ void army::AttackWall(i32 iTargetGridIndex)
     };
     gpCombatManager->m_selectorArmy = NULL;
     gpCombatManager->TurnOffHighlighter(true);
+    // Retail bug: A shot at a wall never lowers numShots, and no caller asks
+    // whether any are left. Cyclopes that have run out can still batter the
+    // walls.
     TWallTargetId wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
     TSkillMastery level;
     hero* controller = get_controller();
@@ -3092,6 +3135,8 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
         return;
     }
 
+    // Retail bug: The stack never turns. A Cyclops that has walked past the
+    // wall throws the rock over its shoulder.
     const i32 destX = combatManager::wallTargets[wall].hit_x;
     const i32 destY = combatManager::wallTargets[wall].hit_y;
 
@@ -3113,6 +3158,8 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
     if (dx == 0) {
         angle = (dy > 0) ? -90 : 90;
     } else {
+        // Retail bug: Screen y grows downward and dy is not negated. The
+        // shooter aims up at a low wall and down at a high one.
         const float RADIANS_TO_DEGREES = 57.2957763671875f;
         angle = static_cast<float>(
             atan(static_cast<double>(dy) / dx) * RADIANS_TO_DEGREES);
@@ -3154,6 +3201,8 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
         gpCombatManager->DrawFrame(true, true, false, delay, true, true);
     }
 
+    // Retail bug: The frames after the release are never shown. The shooter
+    // snaps back to standing as the rock leaves its hands.
     currFrameType = cs_wait;
     currFrameIndex = 0;
     gpCombatManager->ShootBallisticMissile(startX, startY, destX, destY,
@@ -3412,6 +3461,9 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
         gpCombatManager->LimitToExtent = 1;
         gpCombatManager->DrawFrame(false, false, false, 0, false);
         gpCombatManager->LimitToExtent = 0;
+        // Retail bug: The timer is not restarted for a new animation. After
+        // a long wait, as for a sound to end, it is overdue and the second
+        // frame replaces the first at once.
         GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
@@ -3489,6 +3541,8 @@ void army::new_turn()
             || ((akCreatureTypeTraits[armyType].attributes & creatureAlive)
                 && gpCombatManager->Heroes[group] != NULL
                 && gpCombatManager->Heroes[group]->IsWieldingArtifact(eArtifactElixirOfLife))) {
+            // Retail bug: A Troll with the Elixir of Life has more than 50
+            // hit points, so its top creature may not heal completely.
             const i32 regenLimit = 50;
             residualDamage -= residualDamage > regenLimit ? regenLimit : residualDamage;
             if (!gpCombatManager->IsQuickCombat()) {
@@ -3547,6 +3601,9 @@ void army::ResetRound()
                         "Poison.wav");
                     gpCombatManager->ShowSpellMessage(combatManager::eCasterCreature, eSpellPoison, this);
                 }
+                // Retail bug: PowEffect clears the list of stacks to remove.
+                // A clone whose time ran out earlier in this pass is dead
+                // but stays on the field.
                 gpCombatManager->PowEffect(eSpellEffectPoison, 1);
                 if (!gpCombatManager->IsQuickCombat())
                     WaitEndSample(poison_sample);
@@ -3733,6 +3790,9 @@ static bool group_has_shooters(ECombatSide group)
     return false;
 }
 
+// Retail bug: Master Genies cast Slayer at the Advanced level, which also
+// works on Devils and Angels, but here only dragons, Behemoths, Hydras and
+// Phoenixes count. Dead ones count too, so a cast can be useless.
 static bool group_has_dragons(ECombatSide group)
 {
     i32 i = gpCombatManager->numArmies[group];
@@ -3947,6 +4007,8 @@ void army::cast_spell(i32 hex)
         if (dx == 0) {
             angle = (dy > 0) ? -90 : 90;
         } else {
+            // Retail bug: Screen y grows downward and dy is not negated. The
+            // caster points up at a target below it and down at one above.
             const float RADIANS_TO_DEGREES = 57.2957763671875f;
             angle = static_cast<float>(
                 atan(static_cast<double>(dy) / dx) * RADIANS_TO_DEGREES);
@@ -4024,7 +4086,11 @@ void army::cast_spell(i32 hex)
         break;
     }
     WaitSample(SHOOT_SAMPLE);
+    // Retail bug: With an empty Extent the first frame of the turn back is
+    // drawn over the last casting frame.
     gpCombatManager->Extent = heroWindowManager::NullLimits;
+    // Retail bug: a Faerie Dragon that dies from its own spell is still
+    // turned back. The turn ends in the standing pose, so the body gets up.
     if (saved_facing != facing
         && !gpCombatManager->IsQuickCombat())
         Turn(true);
