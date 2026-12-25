@@ -918,6 +918,7 @@ private:
     void UpdateHeroLocator(i32 iWhich);
 public:
     void UpdateHeroLocators();
+    void ShowHero(i32 index);
     void SetupHeroView();
     virtual i32 ExitDialog(struct message& msg);
 };

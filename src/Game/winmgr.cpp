@@ -11,6 +11,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "pointerspot.h"
 #include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
@@ -151,6 +152,7 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, i32 newPriority,
 {
     heroWindow* at = tailWindow;
 
+    ForgetFocus(newWindow);
     if (newWindow->type & heroWindow::BACKDROP)
         newPriority = 0;
     if (newPriority == APPEND_PRIORITY) {
@@ -433,6 +435,7 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 {
     if (!killWindow)
         return;
+    ForgetFocus(killWindow);
     // One that puts back what it stood on shows that as it closes.
     bool mapInStack;
     if (m_savedMargins && MarginsAreOpenWithout(killWindow, mapInStack))
@@ -494,10 +497,11 @@ i32 heroWindowManager::DoDialog(heroWindow* dialogWindow,
                     endFlag = 0;
                     message msg;
                     i32 result;
+                    i32 told = 0;
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
-                        if (!CarryOutGesture(msg))
+                        if (!CarryOutGesture(msg) && !TellMenuPointer(dialogWindow, told, msg))
                             msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->Main(msg);

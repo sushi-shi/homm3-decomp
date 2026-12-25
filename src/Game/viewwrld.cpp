@@ -19,6 +19,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "pointerspot.h"
 #include "recruit.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
@@ -1227,6 +1228,10 @@ TViewWorldWindow::TViewWorldWindow()
         686, 538, 32, 32, NO_WIDGET_ID, "iam010.def", show_underground);
     m_surfaceButton = new type_func_button(
         686, 538, 32, 32, NO_WIDGET_ID, "iam003.def", show_surface);
+    if (const i32 key = WorldLevelKey()) {
+        m_undergroundButton->set_hotkey(key);
+        m_surfaceButton->set_hotkey(key);
+    }
     Widgets.push_back(m_undergroundButton);
     Widgets.push_back(m_surfaceButton);
 

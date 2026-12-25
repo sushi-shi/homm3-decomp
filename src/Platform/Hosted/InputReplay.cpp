@@ -160,6 +160,11 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             parts.pop_back();
             ok = point(verb == "zoom" ? ReplayAction::Kind::Zoom : ReplayAction::Kind::Scale);
         }
+        else if (verb == "gamepad") {
+            if (parts.size() != 3 || (parts[2] != "none" && parts[2] != "rests" && parts[2] != "leads"))
+                return fail("gamepad takes none, rests or leads");
+            ok = named(ReplayAction::Kind::Gamepad);
+        }
         else if (verb == "screen") {
             i32 width = 0;
             if (parts.size() != 3 || !number(parts[2], width) || width < window::kGameWidth
@@ -169,6 +174,11 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             action.steps = width;
             actions.push_back(action);
             ok = true;
+        }
+        else if (verb == "lead") {
+            if (parts.size() != 3 || (parts[2] != "focus" && parts[2] != "pointer"))
+                return fail("lead takes focus or pointer");
+            ok = named(ReplayAction::Kind::Lead);
         }
         else if (verb == "shot")
             ok = named(ReplayAction::Kind::Shot);
@@ -264,8 +274,12 @@ std::string formatAction(const ReplayAction& action)
         return point("zoom") + ' ' + std::to_string(action.steps);
     case ReplayAction::Kind::Scale:
         return point("scale") + ' ' + std::to_string(action.steps);
+    case ReplayAction::Kind::Gamepad:
+        return named("gamepad");
     case ReplayAction::Kind::Screen:
         return line + "screen " + std::to_string(action.steps);
+    case ReplayAction::Kind::Lead:
+        return named("lead");
     case ReplayAction::Kind::Shot:
         return named("shot");
     case ReplayAction::Kind::Close:

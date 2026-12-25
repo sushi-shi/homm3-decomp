@@ -1,12 +1,19 @@
 // Typed characters in the code page of the game's language.
 #include "Platform/CodePages.h"
 #include "Platform/Keyboard.h"
+#include "Platform/ScreenKeyboard.h"
+#include "System.h"
 
 namespace {
 
 i32 g_doubleBytePage = 0;
 platform::DoubleByteEncoder g_doubleByteEncoder = nullptr;
 
+}
+
+bool platform::editText(std::u32string& text, i32 longest)
+{
+    return system::editText(text, longest);
 }
 
 void platform::useDoubleBytePage(i32 codePage, DoubleByteEncoder encoder)
@@ -32,6 +39,17 @@ i32 platform::encodeCharacter(u32 character, i32 codePage, char bytes[kCharacter
     if (const i32 byte = platform::byteOfCharacter(codePage, character)) {
         bytes[0] = static_cast<char>(byte);
         return 1;
+    }
+    return 0;
+}
+
+u32 platform::decodeCharacter(u8 byte, i32 codePage)
+{
+    if (byte < 0x80)
+        return byte;
+    for (const CodePage& page : kCodePages) {
+        if (page.number == codePage)
+            return page.upper[byte - 0x80];
     }
     return 0;
 }

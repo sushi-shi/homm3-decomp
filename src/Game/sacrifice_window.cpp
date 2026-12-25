@@ -220,6 +220,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, i32 cur_player)
         widget_id++, "iOkay.def", exit_click);
     new_widget = exitButton;
     exitButton->set_hotkey(KEYCODE_ENTER);
+    LetEscapeClose(exitButton);
     new_widget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].Rollover, NULL, true);
     Widgets.push_back(new_widget);

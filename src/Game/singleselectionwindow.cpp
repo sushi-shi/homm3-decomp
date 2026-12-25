@@ -61,6 +61,7 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
+#include "pointerspot.h"
 #include "Platform/Random.h"
 #include "Platform/Thread.h"
 #include "Platform/Folder.h"
@@ -1775,7 +1776,7 @@ public:
     {
         switch (msg.codeX) {
         case KEYCODE_DELETE:
-            if (platform::isKeyDown(platform::keyControl))
+            if (platform::isKeyDown(platform::keyControl) || DeletesFile(msg))
                 return true;
             break;
         case KEYCODE_PERIOD:
@@ -5855,6 +5856,8 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
 
     if (!bExitFlag && msg.id != MESSAGE_NONE) {
         if (msg.id == MESSAGE_KEY_DOWN) {
+            // Saving, the keys belong to the name; the cross goes to the list.
+            const bool ignoresArrows = saveGameMode && !FocusLeads();
             switch (msg.codeX) {
             case KEYCODE_DELETE:
                 OnDeleteFile();
@@ -5862,7 +5865,7 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
             case KEYCODE_UP:
                 if (!inScenarioOptions)
                     break;
-                if (currentMap != 0 && !saveGameMode) {
+                if (currentMap > 0 && !ignoresArrows) {
                     i32 newMap = currentMap - 1;
                     if (newMap < currentIndex) {
                         currentIndex = newMap;
@@ -5876,7 +5879,7 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
                 if (!inScenarioOptions)
                     break;
                 if (currentMap + 1 < static_cast<i32>(shownCount())
-                        && !saveGameMode) {
+                        && !ignoresArrows) {
                     i32 newMap = currentMap + 1;
                     if (newMap > currentIndex + g_scenarioListVisibleRows - 1) {
                         ++currentIndex;
@@ -6655,7 +6658,7 @@ void TSingleSelectionWindow::OnChatWindowSlider(i32 newIndex)
 void TSingleSelectionWindow::OnFileMenuSlider(i32 newIndex)
 {
     currentIndex = newIndex;
-    SetCurrentMap(currentMap, true);
+    SetCurrentMap(RowInView(*this, currentMap, currentIndex, g_scenarioListVisibleRows), true);
 }
 
 void TSingleSelectionWindow::OnDurationSlider(i32 newIndex)

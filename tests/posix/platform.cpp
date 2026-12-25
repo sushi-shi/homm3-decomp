@@ -212,8 +212,10 @@ void checkReplayFormat()
         "+1 scroll-end\n"
         "+1 zoom 7 8 -1\n"
         "+1 scale 7 8 1\n"
+        "+1 gamepad leads\n"
         "+0 screen 1064\n"
         "+1 move 725r 305\n"
+        "+0 lead focus\n"
         "+1 focus-lost\n"
         "+1 focus-gained\n"
         "+1 minimize\n"
@@ -225,7 +227,7 @@ void checkReplayFormat()
     std::vector<platform::ReplayAction> actions;
     std::string error;
     check(platform::parseReplay(script, actions, error), "the replay parses: " + error);
-    check(actions.size() == 24, "twenty-four actions");
+    check(actions.size() == 26, "twenty-six actions");
     std::string written;
     for (const platform::ReplayAction& action : actions)
         written += platform::formatAction(action) + "\n";
@@ -241,6 +243,7 @@ void checkReplayFormat()
     }
     check(same, "formatAction and parseReplay agree");
     check(!actions.empty() && actions[0].seconds == 1766400000, "the date");
+    check(!platform::parseReplay("0 gamepad there\n", again, error), "a gamepad has three states");
     check(!platform::parseReplay("0 screen 799\n", again, error)
               && !platform::parseReplay("0 screen 1401\n", again, error),
           "a screen is 800 to 1400 wide");

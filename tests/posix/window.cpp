@@ -9,6 +9,7 @@
 //   +--------------------------+
 //
 //     homm3_window <seconds> [full]
+#include "Platform/Pointer.h"
 #include "Platform/Window.h"
 
 #include "../../src/Platform/Hosted/Host.h"
@@ -20,6 +21,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 
 namespace {
@@ -58,10 +61,58 @@ void drawPicture()
     platform::window::markDirty();
 }
 
-platform::MessageResult PLATFORM_CALL ignore(platform::WindowHandle, u32, platform::MessageWord,
-                                             platform::MessageLong)
+i32 g_moves = 0;
+
+platform::MessageResult PLATFORM_CALL countMoves(platform::WindowHandle, u32 id, platform::MessageWord,
+                                                 platform::MessageLong)
 {
+    g_moves += id == platform::messagePointerMove;
     return 0;
+}
+
+std::string shown(const std::string& folder)
+{
+    const std::string path = folder + "/homm3-window.bmp";
+    if (!platform::window::saveScreen(path))
+        return "";
+    std::ifstream file(path, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(file), {});
+}
+
+platform::FocusFrame frame()
+{
+    platform::FocusFrame frame;
+    frame.exists = frame.shown = true;
+    frame.x = 600;
+    frame.y = 150;
+    frame.width = 60;
+    frame.height = 30;
+    return frame;
+}
+
+// The frame around the focus goes with its window, and from a game that is
+// busy, though neither asks for input. True when it does.
+bool frameGoes(const std::string& folder)
+{
+    const std::string plain = shown(folder);
+    platform::focusFrame = frame;
+    platform::focusLeads = true;
+    const auto framed = [&] {
+        platform::handleMessage();
+        platform::window::presentStanding();
+        return shown(folder) != plain;
+    };
+    bool right = !plain.empty() && framed();
+    platform::focusEnded = true;
+    platform::window::presentStanding();
+    right = right && shown(folder) == plain && framed();
+    SDL_Delay(60);
+    platform::window::presentStanding();
+    right = right && shown(folder) == plain && framed();
+    platform::focusLeads = false;
+    platform::focusFrame = nullptr;
+    platform::handleMessage();
+    return right && shown(folder) == plain;
 }
 
 // A window of another shape asks for another width, which the screen has only
@@ -95,6 +146,40 @@ bool followsItsShape(SDL_Window* window)
     return width() == 800;
 }
 
+// While the mouse moves all the time, the game gets a turn without a move after
+// each one with a move, but the pointer goes along in every turn.
+bool leavesTurnsWithoutMoves()
+{
+    const auto turn = [] {
+        SDL_Delay(2);  // the host's events are read once in a millisecond
+        g_moves = 0;
+        while (platform::handleMessage())
+            ;
+        return g_moves;
+    };
+    turn();
+    turn();
+    i32 before = 0, turns = 0;
+    i32 lastX = -1;
+    for (i32 i = 0; i < 40; ++i) {
+        SDL_Event event = {};
+        event.type = SDL_EVENT_MOUSE_MOTION;
+        event.motion.x = 100.0f + 5.0f * static_cast<float>(i);
+        event.motion.y = 100;
+        SDL_PushEvent(&event);
+        const i32 moves = turn();
+        i32 x = 0, y = 0;
+        platform::window::cursorPosition(x, y);
+        if (moves > 1 || (moves && before) || x == lastX)
+            return false;
+        lastX = x;
+        before = moves;
+        turns += moves;
+    }
+    // The last place arrives too.
+    return turns == 20 && turn() + turn() == 1 && turn() == 0;
+}
+
 }
 
 i32 main(i32 argc, char** argv)
@@ -113,7 +198,7 @@ i32 main(i32 argc, char** argv)
     platform::WindowSetup setup = {};
     setup.title = "homm3_window";
     setup.fullScreen = argc > 2 && std::strcmp(argv[2], "full") == 0;
-    setup.procedure = ignore;
+    setup.procedure = countMoves;
     if (!platform::openWindow(setup))
         return 1;
     drawPicture();
@@ -122,6 +207,14 @@ i32 main(i32 argc, char** argv)
     do {
         platform::handleMessage();
     } while (SDL_GetTicks() < end);
+    if (!frameGoes(folder)) {
+        std::fprintf(stderr, "the frame around the focus stays\n");
+        return 1;
+    }
+    if (!leavesTurnsWithoutMoves()) {
+        std::fprintf(stderr, "a mouse that moves leaves the game no turn of its own\n");
+        return 1;
+    }
 
     i32 count = 0;
     SDL_Window** windows = SDL_GetWindows(&count);

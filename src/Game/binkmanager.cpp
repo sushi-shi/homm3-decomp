@@ -9,6 +9,7 @@
 #include "message.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "pointerspot.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "wingraph.h"
@@ -248,6 +249,7 @@ i32 BinkManager::PlayBink(i32 id, i32 x, i32 y, i32 w, i32 h)
 namespace BinkManager {
 static u8 playBinkCore(i32 id, i32 x, i32 y, i32 w, i32 h)
 {
+    NoFocus film;
     message msg;
     bool aborted;
 

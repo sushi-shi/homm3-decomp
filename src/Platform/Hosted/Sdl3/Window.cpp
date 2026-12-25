@@ -2,6 +2,7 @@
 // replay, recording and screenshot hooks.
 #include "../Window.h"
 #include "Platform/Gestures.h"
+#include "Platform/Pointer.h"
 #include "Platform/Window.h"
 
 #include "../Audio.h"
@@ -426,8 +427,18 @@ void apply(const ReplayAction& action)
         if (scale)
             scale(action.x, action.y, action.steps);
         break;
+    case ReplayAction::Kind::Gamepad:
+        gamepad = action.name == "leads" ? Gamepad::Leads
+            : action.name == "rests"     ? Gamepad::Rests
+                                         : Gamepad::None;
+        break;
     case ReplayAction::Kind::Screen:
         g_wantedMargin = marginOfWidth(action.steps);
+        break;
+    case ReplayAction::Kind::Lead:
+        // The controls have set it already, and may have again since.
+        if (g_replay)
+            focusLeads = action.name == "focus";
         break;
     case ReplayAction::Kind::Shot: {
         std::string path = g_shotPrefix + action.name + ".bmp";
@@ -574,6 +585,52 @@ ReplayAction hostAction(ReplayAction::Kind kind, i32 x = 0, i32 y = 0)
     return action;
 }
 
+// Where the pointer is once the game has the input that still waits.
+void latestPointer(i32& x, i32& y)
+{
+    x = g_mouseX;
+    y = g_mouseY;
+    if (!g_recording)
+        return;
+    for (const ReplayAction& action : g_recording->pending) {
+        switch (action.kind) {
+        case ReplayAction::Kind::Move:
+        case ReplayAction::Kind::LeftDown:
+        case ReplayAction::Kind::LeftUp:
+        case ReplayAction::Kind::RightDown:
+        case ReplayAction::Kind::RightUp:
+            x = action.x;
+            y = action.y;
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+// The controls count from the left edge of the picture, the game from the edge
+// of its own 800 pixels.
+void readControls()
+{
+    i32 x;
+    i32 y;
+    latestPointer(x, y);
+    system::pollControls(x + margin(), y, [](ReplayAction action) {
+        // The game asks which of the two leads as it takes a key.
+        static bool focusLed = false;
+        if (focusLed != focusLeads) {
+            focusLed = focusLeads;
+            ReplayAction lead;
+            lead.kind = ReplayAction::Kind::Lead;
+            lead.name = focusLeads ? "focus" : "pointer";
+            hostInput(lead);
+        }
+        if (action.kind != ReplayAction::Kind::Scroll)
+            action.x -= margin();
+        hostInput(action);
+    });
+}
+
 // A window on its way to the full screen, or under the player's mouse, has many
 // sizes. The one it rests at counts.
 const std::uint64_t kSizeRests = 200000000;  // nanoseconds
@@ -623,13 +680,7 @@ void hostEvents()
         last = now;
     }
     if (!g_replay) {
-        // The controls count from the left edge of the picture, the game from
-        // the edge of its own 800 pixels.
-        system::pollControls(g_mouseX + margin(), g_mouseY, [](ReplayAction action) {
-            if (action.kind != ReplayAction::Kind::Scroll)
-                action.x -= margin();
-            hostInput(action);
-        });
+        readControls();
         followWindow();
     }
     SDL_Event event;
@@ -794,7 +845,9 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
         return false;
     }
     g_sdlVideo = true;
-    system::startControls();
+    // A replay has its own.
+    if (!g_replay)
+        system::startControls();
     return true;
 }
 
@@ -1006,6 +1059,84 @@ bool alreadyShown()
     return false;
 }
 
+FocusFrame g_focusFrame;
+std::uint64_t g_askedAt = 0;
+
+// A click may start something long, such as loading a game. The game asks for
+// no input then, so nobody tells where the focus is, but its pictures are
+// still shown:
+//
+//     click --- window closes --- files are read --- next window --- input
+//                    |<------------ no frame ------------------->|
+//
+// A window that closes takes its frame along at once. One that stays loses it
+// after this time, which is longer than an ordinary click takes.
+const std::uint64_t kBusy = 50000000;  // nanoseconds
+
+void dropOldFocus()
+{
+    if (!g_focusFrame.shown || (!focusEnded && SDL_GetTicksNS() - g_askedAt < kBusy))
+        return;
+    g_focusFrame = {};
+    g_dirty = true;
+    g_exposed = true;
+}
+
+void followFocus()
+{
+    // Only the main task may ask the game's windows.
+    if (host::currentTask() != host::kMainTask)
+        return;
+    g_askedAt = SDL_GetTicksNS();
+    focusEnded = false;
+    FocusFrame frame;
+    if (focusLeads && focusFrame)
+        frame = focusFrame();
+    if (!frame.shown)
+        frame = {};
+    if (frame == g_focusFrame)
+        return;
+    g_focusFrame = frame;
+    g_dirty = true;
+    g_exposed = true;
+}
+
+// A line in the gold of the game's own frames, and a dark one around it. Both
+// are outside of the focused thing.
+void drawFocus(std::vector<std::uint16_t>& picture)
+{
+    const std::uint16_t kColours[] = { 0xeeaf, 0x0000 };
+    const i32 left = g_focusFrame.x + margin();
+    for (i32 ring = 0; ring < 2; ++ring) {
+        const auto dot = [&](i32 x, i32 y) {
+            picture[std::clamp(y, 0, kHeight - 1) * width() + std::clamp(x, 0, width() - 1)] = kColours[ring];
+        };
+        const i32 x0 = left - 1 - ring;
+        const i32 y0 = g_focusFrame.y - 1 - ring;
+        const i32 x1 = left + g_focusFrame.width + ring;
+        const i32 y1 = g_focusFrame.y + g_focusFrame.height + ring;
+        for (i32 x = x0; x <= x1; ++x) {
+            dot(x, y0);
+            dot(x, y1);
+        }
+        for (i32 y = y0; y <= y1; ++y) {
+            dot(x0, y);
+            dot(x1, y);
+        }
+    }
+}
+
+// What the player sees: the game's screen, and the focus on it.
+const std::vector<std::uint16_t>& picture()
+{
+    if (!g_focusFrame.shown)
+        return g_screen;
+    static std::vector<std::uint16_t> framed;
+    framed = g_screen;
+    drawFocus(framed);
+    return framed;
+}
+
 void present()
 {
     if (!g_dirty || !g_texture || host::currentTask() != host::kMainTask)
@@ -1022,7 +1153,7 @@ void present()
     }
     g_dirty = false;
     std::int64_t before = trace::now();
-    if (!SDL_UpdateTexture(g_texture, nullptr, g_screen.data(), screenPitch())
+    if (!SDL_UpdateTexture(g_texture, nullptr, picture().data(), screenPitch())
         || !SDL_RenderClear(g_renderer)
         || !SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr)
         || !SDL_RenderPresent(g_renderer))
@@ -1034,6 +1165,8 @@ const std::uint64_t kStanding = 4000000;  // nanoseconds
 
 void presentStanding()
 {
+    if (!g_replay && host::currentTask() == host::kMainTask)
+        dropOldFocus();
     if (g_dirty && !g_replay && SDL_GetTicksNS() - g_changedAt >= kStanding)
         present();
 }
@@ -1072,9 +1205,42 @@ void showSystemCursor(bool visible)
         SDL_HideCursor();
 }
 
+namespace {
+
+// Some windows of the game do not animate at a turn of its loop that brings a
+// move. Where showing a picture waits for the display, a turn takes a whole
+// frame, and a stick or a mouse that keeps moving has a move for each. So
+// every other turn goes without one:
+//
+//     turn       1     2     3     4
+//     pointer    a     b     c     d
+//     message    a     -     c     -
+//     animation        x           x
+//
+// The pointer is at its new place at once (cursorPosition). A click or a key
+// waits for nothing. Recordings and replays keep every move.
+bool g_moveGiven = false;  // in this turn
+bool g_restsNow = false;   // as the turn before had one
+
+bool onlyMoveWaits()
+{
+    return !g_replay && !g_recording && g_messages.size() == 1
+        && g_messages.front().id == messagePointerMove;
+}
+
+// The game reads until there is nothing more.
+bool endTurn()
+{
+    g_restsNow = g_moveGiven;
+    g_moveGiven = false;
+    return false;
+}
+
+}
+
 bool pollMessage(Message& message)
 {
-    if (g_messages.empty()) {
+    if (g_messages.empty() || onlyMoveWaits()) {
         hostEvents();
         if (g_replay || g_recording) {
             std::uint32_t now = host::ticks() - g_replayStart;
@@ -1084,10 +1250,12 @@ bool pollMessage(Message& message)
                 runRecording(*g_recording, now);
         }
     }
-    if (g_messages.empty())
-        return false;
+    followFocus();
+    if (g_messages.empty() || (onlyMoveWaits() && (g_moveGiven || g_restsNow)))
+        return endTurn();
     message = g_messages.front();
     g_messages.pop_front();
+    g_moveGiven = g_moveGiven || message.id == messagePointerMove;
     traceMessage(message);
     return true;
 }
@@ -1125,8 +1293,9 @@ bool saveScreen(const std::string& path)
     put32(34, imageBytes);
     std::fwrite(header, 1, sizeof(header), file);
     std::vector<u8> row(rowBytes);
+    const std::vector<std::uint16_t>& shown = picture();
     for (i32 y = kHeight - 1; y >= 0; --y) {
-        const std::uint16_t* pixels = &g_screen[y * width()];
+        const std::uint16_t* pixels = &shown[y * width()];
         for (i32 x = 0; x < width(); ++x) {
             std::uint16_t pixel = pixels[x];
             i32 r = (pixel >> 11) & 0x1f;
