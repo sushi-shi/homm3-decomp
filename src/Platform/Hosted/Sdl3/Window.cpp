@@ -230,6 +230,8 @@ i32 g_wantedMargin = 0;
 std::vector<std::uint16_t> g_screen(kGameWidth * kHeight);
 bool g_dirty = true;
 std::uint64_t g_changedAt = 0;
+// Drawn since the last picture; what was drawn twice counts twice.
+std::uint64_t g_changedPixels = 0;
 // The window lost its picture or changed its size, so that the same picture
 // has to be shown again.
 bool g_exposed = true;
@@ -1030,9 +1032,10 @@ void raise()
         host::log("SDL_RaiseWindow: %s", SDL_GetError());
 }
 
-void markDirty()
+void markDirty(i32 pixels)
 {
     g_dirty = true;
+    g_changedPixels += static_cast<std::uint64_t>(pixels);
     g_changedAt = SDL_GetTicksNS();
 }
 
@@ -1043,6 +1046,18 @@ void markDirty()
 // with a change (see hostEvents).
 const std::uint64_t kPresentInterval = 4000000;  // nanoseconds
 std::uint64_t g_lastPresent = 0;
+
+// Where showing a picture waits for the display, each one takes a frame. The
+// game draws the map and, once that is shown, the text and the pointer for
+// the square that came under it. So small a change waits for the next map,
+// which goes at once, or is shown alone near the end of the frame:
+//
+//     display   |                |                |
+//     before    | map ----> show | text show      | map ----> show
+//     now       | map ----> show | text  map ---> show
+const std::uint64_t kNextPicture = 12000000;  // nanoseconds
+const std::uint64_t kSmallChange = kGameWidth * kHeight / 4;
+std::uint64_t g_shownAt = 0;
 
 // The game marks its screen as written also when it drew the same again, as
 // the pointer over a map that moved. Where showing a picture waits for the
@@ -1145,9 +1160,14 @@ void present()
         std::uint64_t now = SDL_GetTicksNS();
         if (now - g_lastPresent < kPresentInterval)
             return;
-        if (system::kWindow.showing == system::Showing::WaitsForDisplay && alreadyShown()) {
-            g_dirty = false;
-            return;
+        if (system::kWindow.showing == system::Showing::WaitsForDisplay) {
+            if (g_changedPixels < kSmallChange && !g_exposed && now - g_shownAt < kNextPicture)
+                return;
+            if (alreadyShown()) {
+                g_dirty = false;
+                g_changedPixels = 0;
+                return;
+            }
         }
         g_lastPresent = now;
     }
@@ -1158,16 +1178,28 @@ void present()
         || !SDL_RenderTexture(g_renderer, g_texture, nullptr, nullptr)
         || !SDL_RenderPresent(g_renderer))
         host::report("screen", "cannot be shown: %s", SDL_GetError());
+    g_shownAt = SDL_GetTicksNS();
+    g_changedPixels = 0;
     trace::event("shown %d", static_cast<i32>(trace::now() - before));
 }
 
 const std::uint64_t kStanding = 4000000;  // nanoseconds
+// The console draws the map for 12 ms, and its small map before. That goes with
+// the map, not alone while the map is drawn.
+const std::uint64_t kSmallStanding = 40000000;  // nanoseconds
+
+bool standsLong()
+{
+    const bool small = system::kWindow.showing == system::Showing::WaitsForDisplay
+        && g_changedPixels < kSmallChange;
+    return SDL_GetTicksNS() - g_changedAt >= (small ? kSmallStanding : kStanding);
+}
 
 void presentStanding()
 {
     if (!g_replay && host::currentTask() == host::kMainTask)
         dropOldFocus();
-    if (g_dirty && !g_replay && SDL_GetTicksNS() - g_changedAt >= kStanding)
+    if (g_dirty && !g_replay && standsLong())
         present();
 }
 

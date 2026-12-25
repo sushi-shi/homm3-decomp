@@ -6,9 +6,13 @@ that runs homebrew and an installed Heroes III Complete.
 
 Status: it builds and links. The same game sources with 64-bit pointers run
 on ARM64 Linux: new game, load, walking, a battle, a month of computer turns
-and a random map. It has run on a
-console, but not every part that only the console has (the files of
-`src/Platform/Switch`, SDL's Switch drivers) has been checked there.
+and a random map. The whole `ctest` suite passes there with an installed game,
+SDL 3.4.8 and FFmpeg 8.1, except the three tests that need language packs,
+which were skipped.
+
+It has run on a console, where the speed of the freely scrolled map was
+measured: 60 frames a second, 1064 wide. The Joy-Cons, a Pro Controller, the
+touch screen and the software keyboard have been checked there.
 
 ## Build
 

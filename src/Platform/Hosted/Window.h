@@ -55,8 +55,9 @@ bool minimized();
 void restore();
 void raise();
 
-// Something drew on the screen; present shows it, on the main thread.
-void markDirty();
+// Something drew on the screen, so many pixels; present shows it, on the main
+// thread.
+void markDirty(i32 pixels);
 void present();
 // The game draws straight on the screen, and the player saw each change at
 // once. A change is presented at the next empty message pump, but the game
