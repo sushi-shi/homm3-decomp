@@ -363,6 +363,8 @@ public:
     i32 Read(TAbstractFile* infile, i32 campaignMap);
     i32 Save(TAbstractFile* outfile);
     i32 Load(TAbstractFile* infile, i32 saveVersion);
+    // One of hero's HERO_AVAILABILITY values: free or reserved.
+    i8 heroAvailability(i32 heroId) const;
     // Map strings carry a four-byte length. Saved strings use two bytes.
     static i32 readString(TAbstractFile* infile, std::string& s);
     static i32 readString(TAbstractFile* infile, MapText& text);
@@ -900,6 +902,7 @@ private:
     i32 SaveHeroPool(TAbstractFile* outfile);
 
 public:
+    void setNormalVictory(VictoryConditionStruct& condition) const;
     void ValidateVictoryLossConditions(bool check_map_locations);
     void GiveTroopsToNeutralTown(i32 iTownId);
     void GiveTroopsToNeutralTowns();

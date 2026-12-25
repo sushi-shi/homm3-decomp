@@ -29,6 +29,9 @@ void endAtOnce(i32 status)
     std::_Exit(status);
 }
 
+// The system finds a core.
+void placeReader() {}
+
 void showError(const char* caption, const char* text)
 {
     if (!SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, caption, text, nullptr))

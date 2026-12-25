@@ -3,8 +3,11 @@
 
 #include <stddef.h>
 
+#include <string>
+
 #include "fixed_ints.h"
 #include "PlatformTypes.h"
+#include "Platform/OpenFile.h"
 
 // The game's current folder, the names in a folder and what can be done to
 // a file by name. Paths are game paths (File.h). On Linux, a Mac and the web the
@@ -16,7 +19,19 @@ struct FoundFile {
     char name[260];
     // Seconds since 1970.
     i32 time_write;
+    // The same moment as getFileTime gives it for the open file.
+    FileTime changed;
+    // Where the host has the file, so that opening it needs no search. Empty
+    // on Windows, which searches by itself.
+    std::string hostPath;
+    // The date on the disk, which a replay does not show, and the size.
+    i64 written;
+    i64 size;
 };
+
+// Whether the file has not been written between two listings, going by its
+// place, date and size.
+bool PLATFORM_CALL isUnchanged(const FoundFile& before, const FoundFile& now);
 
 void PLATFORM_CALL currentFolder(char* buffer, size_t size);
 bool PLATFORM_CALL changeFolder(const char* path);

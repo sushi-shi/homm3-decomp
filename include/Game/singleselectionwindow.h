@@ -5,6 +5,7 @@
 #include "platform_file_time.h"
 
 #include <string.h>
+#include <algorithm>
 #include <vector>
 
 #include "advmgr_popup.h"
@@ -13,16 +14,25 @@
 #include "game.h"
 #include "heroid.h"
 #include "mapformat.h"
+#include "message.h"
+#include "mousemgr.h"
+#include "newgame.h"
 #include "playercount.h"
 #include "remote.h"
 #include "savegame.h"
 #include "struct.h"
 #include "town_type.h"
 #include "videogamestate.h"
+#include "Platform/Folder.h"
 
 // The briefing saves the current game headers while showing a campaign.
 extern game* saveHeader;
 void BackupGameHeaders(game* dest, game* src);
+
+// Has the maps read beside the main menu, for the list of a new scenario. No
+// game may begin before endMapsAhead, which forgets those that no list took.
+void readMapsAhead();
+void endMapsAhead();
 
 const char* GetResourceBonusCaption(TTownType townType);
 const char* GetResourceBonusDescription(TTownType townType);
@@ -118,6 +128,36 @@ public:
     // or, in place of these, why the file cannot be played.
     const char* get_title() const;
     const char* get_description() const;
+};
+
+// The files of one list. Sorting it moves only their numbers:
+//
+//     m_rows    A  B  C  D
+//     m_order   2  0  3  1      the first file is C
+class HeaderList {
+public:
+    std::vector<GameSelectionHeadersStruct> m_rows;
+    std::vector<i32> m_order;
+
+    u32 size() const { return m_order.size(); }
+    // The file at a place of the order. Players name files by it over the
+    // network.
+    GameSelectionHeadersStruct& operator[](i32 place) { return m_rows[m_order[place]]; }
+    void clear()
+    {
+        m_rows.clear();
+        m_order.clear();
+    }
+    void add(const GameSelectionHeadersStruct& row)
+    {
+        m_order.push_back(m_rows.size());
+        m_rows.push_back(row);
+    }
+    // The row itself stays, so that the others keep their numbers.
+    void remove(i32 number)
+    {
+        m_order.erase(std::find(m_order.begin(), m_order.end(), number));
+    }
 };
 
 #define NO_PLAYER_SEAT (-1)
@@ -543,13 +583,33 @@ public:
     // Sorting and the size filter apply to one list at a time.
     //
     //     maps or saves     -> m_fileHeaders       -+
-    //                                              +-> SelectionHeaders
+    //                                              +-> m_shownRows
     //     saved random maps -> m_randomMapHeaders -+
     //
     // A newly generated map uses m_localHeader instead.
-    std::vector<GameSelectionHeadersStruct> m_fileHeaders;
-    std::vector<GameSelectionHeadersStruct> m_randomMapHeaders;
-    std::vector<GameSelectionHeadersStruct> SelectionHeaders;
+    HeaderList m_fileHeaders;
+    HeaderList m_randomMapHeaders;
+    // The rows on show, as numbers in m_shownList.
+    HeaderList* m_shownList;
+    std::vector<i32> m_shownRows;
+    // The list of maps may be long and the disk slow, so the window opens
+    // before its files are read (Platform/ReadAhead.h):
+    //
+    //     readMapsAhead    has the files read beside the game from the first
+    //                      main menu on
+    //     GetHeaders       has them read if they are not, or have changed
+    //     each idle turn   continueReading takes those that are ready, in the
+    //                      order of the folder, as the original read them
+    //     finishReading    shows the list
+    //
+    // Until then the window does nothing but wait, and carries out Back
+    // afterwards. The random numbers are so the original's.
+    bool m_isReading;
+    bool m_backWaits;
+    std::vector<platform::FoundFile> m_listedFiles;
+    i32 m_nextFile;
+    // The set-up that each map's own is based on.
+    SGameSetupOptions m_listSetup;
     // The selected row supplies the per-seat alignments.
     GameSelectionHeadersStruct* m_currentHeader;
     CNetPlayerHandler netPlayerHandler;
@@ -756,11 +816,28 @@ private:
     void change_to_file_directory();
 
 public:
-    std::vector<GameSelectionHeadersStruct>& get_header_list();
-    void GetHeaders(std::vector<GameSelectionHeadersStruct>& headers);
-    void setMapHeaders(
-        std::vector<GameSelectionHeadersStruct>* list);
+    u32 shownCount() const { return m_shownRows.size(); }
+    GameSelectionHeadersStruct& shown(i32 row) { return m_shownList->m_rows[m_shownRows[row]]; }
+    const GameSelectionHeadersStruct& shown(i32 row) const
+    {
+        return m_shownList->m_rows[m_shownRows[row]];
+    }
+    // Shows the files of the list that pass the size filter.
+    void showList(HeaderList& list);
+    void receiveList(HeaderList& list, i32 count);
+    HeaderList& get_header_list();
+    void GetHeaders(HeaderList& headers);
+    bool isKnown(const platform::FoundFile& file) const;
+    void readFile(HeaderList& headers, i32 number);
+    void continueReading();
+    void finishReading();
+    void stopReading();
+    bool waitForList(message& msg);
+    void setMapHeaders(HeaderList* list);
     i32 GetHeader(const char* dir, const char* cFilename,
+                  GameSelectionHeadersStruct* pHeader);
+    i32 GetHeader(const char* dir, const platform::FoundFile& file,
+                  const SGameSetupOptions& baseSetup, const std::string* beginning,
                   GameSelectionHeadersStruct* pHeader);
     void SetupScenarioOptions(bool randomMaps);
     void SetupAdvancedOptions();

@@ -29,9 +29,19 @@ bool take(Search& search, platform::FoundFile* found)
     const platform::files::Entry& entry = search.entries[search.next++];
     std::snprintf(found->name, sizeof(found->name), "%s", entry.name.c_str());
     found->time_write = static_cast<i32>(entry.modified);
+    found->changed = platform::files::fileTime(entry.modified);
+    found->hostPath = entry.hostPath;
+    found->written = entry.written;
+    found->size = static_cast<i64>(entry.size);
     return true;
 }
 
+}
+
+bool platform::isUnchanged(const FoundFile& before, const FoundFile& now)
+{
+    return before.hostPath == now.hostPath && before.written == now.written
+        && before.size == now.size;
 }
 
 void platform::currentFolder(char* buffer, std::size_t size)

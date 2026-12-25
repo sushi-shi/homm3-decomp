@@ -97,6 +97,17 @@ Files that only the other builds compile use C++17.
   saved games sent over the network, and a file's date.
 - [Folder.h](../include/Platform/Folder.h): the current folder, folder
   listings, deleting a file and the free disk space.
+  A listing gives each file's date and size, by which the lists of maps
+  and saved games keep the headers they have read until the program ends.
+- [ReadAhead.h](../include/Platform/ReadAhead.h): a thread that reads
+  those files, and takes the texts out of the maps, so that neither a slow
+  disk nor the scan of whole maps holds up the window for a new scenario.
+  They are read from the first main menu on. The window opens at once
+  even so, and its idle turns take the maps in the order of the
+  folder, as the original did, so that the random numbers are the same.
+  Until the last it shows the hourglass, and of the player's input only
+  Back counts. Linux, the Mac and the Switch have the thread, outside of a
+  replay. The others answer that they do not, and the game reads by itself.
 - [Video.h](../include/Platform/Video.h): Smacker and Bink clips, opened
   in an archive of `OpenFile.h`: RAD's calls and fields on Windows,
   FFmpeg on the port. The cut is Loki's `smackmgr_linux.cpp`, but below
@@ -199,6 +210,11 @@ section only has to remember its owner. Events, waits, `Sleep` and
 `_beginthreadex` are built on this; `rand` keeps one state per thread.
 On Linux and the Mac each task is a thread that waits for its turn
 ([Flow.cpp](../src/Platform/Desktop/Flow.cpp)); in the browser it is a fiber ([The browser](#how-the-program-runs-in-a-page)).
+
+One thread runs beside the game, that of
+[ReadAhead.h](../include/Platform/ReadAhead.h). It takes no turns, because
+it is there for the time a disk needs. So it works only on its own copy of a
+file's bytes, uses nothing that the game changes, and hands over what it has made when the game asks. It is not started under a replay.
 
 ### Idle
 
@@ -1340,6 +1356,11 @@ Windows path needs it; each keeps the Windows behaviour.
   code that has nothing to do with Windows are the C++ they stand for;
   [packed_words.h](../include/Game/packed_words.h) packs the two numbers
   of a reward.
+- `singleselectionwindow.cpp` and `newgame.cpp` show the lists of maps and
+  saved games by name first, and read the files afterwards
+  ([Folder.h](../include/Platform/Folder.h)); `maptext.cpp` can take a map's
+  texts from bytes that another thread has read. This is the same on Windows,
+  except for the thread.
 - `event_record.cpp` names a boat by its place in the pool and not by its
   address, which went stale when the pool grew. `game.cpp` takes no first
   element of an empty list and does not divide by a map's obelisks when it has
@@ -1384,6 +1405,7 @@ Windows path needs it; each keeps the Windows behaviour.
 | Shown parts of windows | marks, panels, bars, hints and buttons that keep an old picture ([optional fixes](optional-fixes.md#drawing)) | drawn or shown whole | faults of the original; pixels only |
 | Flags of the first hero in the briefing of a campaign that starts with a choice of heroes | reads the entry before the list, whatever is in memory there | takes the first choice | a read outside the list; it crashed the port |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
+| Lists of maps and saved games (every build) | reads every file, then shows the list; at most 5,000 names | the same with any number; on Linux, the Mac and the Switch the window for a new scenario opens before its maps are read, and does nothing but wait for them and remember Back | the window came late with many files |
 
 ## Assumptions about the processor
 

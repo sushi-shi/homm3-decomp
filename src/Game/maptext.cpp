@@ -450,15 +450,36 @@ bool isTextByte(u8 c)
     return c >= ' ' || c == '\n' || c == '\r' || c == '\t';
 }
 
-// Changes when the file does.
+std::string stampOf(const platform::FileTime& time)
+{
+    return std::string(reinterpret_cast<const char*>(&time), sizeof(time));
+}
+
+// FilesWereListed: the stamps by name, both in small letters.
+std::string g_listedFolder;
+std::map<std::string, std::string> g_listedStamps;
+
+bool isListed(const std::string& path)
+{
+    return !g_listedFolder.empty()
+        && lowerCase(path.substr(0, path.rfind('\\') + 1)) == g_listedFolder;
+}
+
+// Changes when the file does. Empty without a file.
 std::string stampOf(const std::string& path)
 {
+    if (isListed(path)) {
+        const u32 name = path.rfind('\\') + 1;
+        std::map<std::string, std::string>::const_iterator listed =
+            g_listedStamps.find(lowerCase(path.substr(name)));
+        return listed == g_listedStamps.end() ? std::string() : listed->second;
+    }
     std::string stamp;
     platform::FileHandle file = platform::openForReading(path.c_str());
     if (file != platform::noFile) {
         platform::FileTime time;
         platform::getFileTime(file, &time);
-        stamp.assign(reinterpret_cast<const char*>(&time), sizeof(time));
+        stamp = stampOf(time);
         platform::closeFile(file);
     }
     return stamp;
@@ -476,11 +497,14 @@ struct TMapFile {
     std::string why;
     bool plainLetters;          // no text has a byte above 0x7f
     i32 chosen;                 // by the player
+    const char* problem;        // with the section, for the log
 
-    TMapFile() : there(false), detected(0), plainLetters(true), chosen(0) {}
+    TMapFile() : there(false), detected(0), plainLetters(true), chosen(0), problem(NULL) {}
 
     void read(const TMapOfText& map);
-    void readSection(const std::string& name, std::string& plain);
+    void readData(const std::string& data, std::string* beginning);
+    void readSection(std::string& plain);
+    void swapData(TMapFile& other);
     void collect(const std::string& plain, std::vector<std::string>& foreign);
 };
 
@@ -488,23 +512,20 @@ struct TMapFile {
 // own behind a campaign's maps.
 //
 //     | map or nothing | .lang text | length  crc32  version  H3MTEXTS |
-void TMapFile::readSection(const std::string& name, std::string& plain)
+void TMapFile::readSection(std::string& plain)
 {
     const u32 footer = 20;
     if (plain.size() < footer || plain.compare(plain.size() - 8, 8, "H3MTEXTS") != 0)
         return;
     u32 at = plain.size() - footer;
     u32 length = numberAt(plain, at);
-    const char* problem = NULL;
     if (numberAt(plain, at + 8) != 1)
         problem = ": its texts have a format that this version of the game does not read";
     else if (length > at || crc32(0, reinterpret_cast<const Bytef*>(plain.data() + at - length),
                                   length) != numberAt(plain, at + 4))
         problem = ": its texts are damaged and are not used";
-    if (problem) {
-        platform::reportProblem(name.c_str(), (name + problem).c_str());
+    if (problem)
         return;
-    }
     section = plain.substr(at - length, length);
     plain.resize(at - length);
 }
@@ -539,37 +560,67 @@ void TMapFile::collect(const std::string& plain, std::vector<std::string>& forei
 const char* const kChoicesKey =
     "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0\\MapCodePages";
 
+// The first bytes that a header may take. A file whose header goes on beyond
+// them is opened for it.
+const u32 kBeginning = 0x8000;
+
+// All that depends on nothing but the file.
+void TMapFile::readData(const std::string& data, std::string* beginning)
+{
+    there = !data.empty();
+    std::vector<std::string> foreign;
+    u32 at = 0;
+    while (at < data.size()) {
+        const bool first = at == 0;
+        std::string plain;
+        bool good = nextStream(data, at, plain);
+        if (first && beginning)
+            *beginning = plain.substr(0, kBeginning);
+        if (at >= data.size())
+            readSection(plain);
+        collect(plain, foreign);
+        if (!good)
+            break;
+    }
+    plainLetters = foreign.empty();
+    detected = codepage::detect(foreign, why);
+}
+
+void TMapFile::swapData(TMapFile& other)
+{
+    std::swap(there, other.there);
+    section.swap(other.section);
+    originals.swap(other.originals);
+    std::swap(detected, other.detected);
+    why.swap(other.why);
+    std::swap(plainLetters, other.plainLetters);
+    std::swap(problem, other.problem);
+}
+
+// The rest, and the file itself when readData has not been given it.
 void TMapFile::read(const TMapOfText& map)
 {
     path = map.folder + "\\" + map.file;
     besidePath = path.substr(0, path.size() - map.file.size() + map.file.rfind('.')) + ".lang";
-    stamp = stampOf(path) + stampOf(besidePath);
+    const std::string besideStamp = stampOf(besidePath);
+    stamp = stampOf(path) + besideStamp;
     std::string data;
-    there = readWhole(path, data);
-    if (!there) {
+    const bool isRead = there;
+    if (!isRead && !readWhole(path, data)) {
         // The game's own campaigns lie in its archives.
         LODFile* resource = ResourceManager::PointToBitmapResource(map.file.c_str());
         if (resource) {
             data.resize(ResourceManager::GetBitmapResourceSize(map.file.c_str()));
             if (!data.empty())
                 ResourceManager::ReadFromResource(resource, &data[0], data.size());
-            there = true;
         }
     }
-    std::vector<std::string> foreign;
-    u32 at = 0;
-    while (at < data.size()) {
-        std::string plain;
-        bool good = nextStream(data, at, plain);
-        if (at >= data.size())
-            readSection(map.file, plain);
-        collect(plain, foreign);
-        if (!good)
-            break;
-    }
-    readWhole(besidePath, beside);
-    plainLetters = foreign.empty();
-    detected = codepage::detect(foreign, why);
+    if (!isRead)
+        readData(data, NULL);
+    if (problem)
+        platform::reportProblem(map.file.c_str(), (map.file + problem).c_str());
+    if (!besideStamp.empty())
+        readWhole(besidePath, beside);
 
     platform::Settings key;
     if (platform::openSettingsToRead(kChoicesKey, &key)) {
@@ -587,6 +638,8 @@ struct TShownMap {
     TMapOfText map;
     TMapFile file;
     i32 language;
+    // The g_mapsCheck at which its files were last known to be the same.
+    u32 check;
     // In the order in which they are asked: the selected language, English.
     std::vector<TCatalog> catalogs;
     std::vector<TCatalog> english;
@@ -609,6 +662,8 @@ typedef std::map<std::string, TShownMap*> TShownMaps;
 // What was shown stays, since the game holds pointers to it.
 TShownMaps g_shownMaps;
 std::vector<TShownMap*> g_earlierMaps;
+// Counts the calls of MapsMayHaveChanged.
+u32 g_mapsCheck = 0;
 
 // The translations that exist, by their originals, to find one of these on the
 // screen; for each language.
@@ -802,12 +857,27 @@ const char* TShownMap::convert(const std::string& original)
     return result.c_str();
 }
 
-TShownMap& shownMap(const TMapOfText& map)
+// read is the map's file where that is known already.
+void forgetIfChanged(TShownMap*& shown)
+{
+    shown->check = g_mapsCheck;
+    if (shown->file.stamp != stampOf(shown->file.path) + stampOf(shown->file.besidePath)) {
+        g_earlierMaps.push_back(shown);
+        shown = NULL;
+    }
+}
+
+TShownMap& shownMap(const TMapOfText& map, TMapFile* read = NULL)
 {
     std::string key = lowerCase(map.folder + "\\" + map.file) + "\n" + Code(Current());
     TShownMap*& shown = g_shownMaps[key];
+    if (shown && shown->check != g_mapsCheck)
+        forgetIfChanged(shown);
     if (!shown) {
         shown = new TShownMap;
+        shown->check = g_mapsCheck;
+        if (read)
+            shown->file.swapData(*read);
         shown->read(map);
     }
     return *shown;
@@ -1015,16 +1085,45 @@ void ChooseNextCodePage(const TMapOfText& map)
     }
 }
 
+// Looking for the files of all maps takes seconds on a slow card. Those of the
+// listed folder are known; another map's are looked for when it is asked for.
 void MapsMayHaveChanged()
 {
+    ++g_mapsCheck;
     for (TShownMaps::iterator i = g_shownMaps.begin(); i != g_shownMaps.end(); ++i) {
         TShownMap*& shown = i->second;
-        if (shown && shown->file.stamp
-                != stampOf(shown->file.path) + stampOf(shown->file.besidePath)) {
-            g_earlierMaps.push_back(shown);
-            shown = NULL;
-        }
+        if (shown && isListed(shown->file.path))
+            forgetIfChanged(shown);
     }
+}
+
+void FilesWereListed(const std::string& folder, const std::vector<platform::FoundFile>& files)
+{
+    g_listedStamps.clear();
+    g_listedFolder = files.empty() ? std::string() : lowerCase(folder) + "\\";
+    for (u32 i = 0; i < files.size(); ++i)
+        g_listedStamps[lowerCase(files[i].name)] = stampOf(files[i].changed);
+}
+
+TReadFile::TReadFile() : m_map(NULL)
+{
+}
+
+TReadFile::~TReadFile()
+{
+    delete m_map;
+}
+
+void TReadFile::readMap(const std::string& data)
+{
+    m_map = new TMapFile;
+    m_map->readData(data, &m_beginning);
+}
+
+void UseReadMap(const TMapOfText& from, TReadFile& read)
+{
+    if (read.m_map && read.m_map->there && !from.file.empty())
+        shownMap(from, read.m_map);
 }
 
 void WatchMapText(const char* text)

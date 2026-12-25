@@ -30,7 +30,7 @@ language\.cpp	(cut off in a field of .*|cut off: |: missing or damaged; the lang
 .*	(rb|wb|wb6|rb\+|wb\+|wb6\+|wb0\+)	how a file is opened
 (game|multiplayerwindow)\.cpp	(CGM|TGM|RMT|H3SVG|H3SVC)	file extensions and the marks saved games start with
 singleselectionwindow\.cpp	AUTOSAVE\.	the automatic saved game's file name, which is compared with the names on disk
-singleselectionwindow\.cpp	\*\.tut	a file pattern
+singleselectionwindow\.cpp	\*\.(tut|lang)	file patterns
 kb\.cpp	tutorial\.tut	a file
 lodfile\.cpp	LOD	the mark archives start with
 charset\.cpp	H3CS	the mark characters.bin starts with

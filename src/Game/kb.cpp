@@ -814,6 +814,9 @@ i32 oldmain()
 
     gpMouseManager->ShowPointer(false);
 
+    if (!g_lobbyLaunched)
+        readMapsAhead();
+
     i32 done = 0;
     while (!done) {
         // Cancelling setup returns here without testing done. The game-over
@@ -1001,6 +1004,7 @@ i32 oldmain()
         ResourceManager::Dispose(g_gameSelectBack);
         g_gameSelectBack = NULL;
         VideoClose();
+        endMapsAhead();
 
         if (!done) {
         runGame:

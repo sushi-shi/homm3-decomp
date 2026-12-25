@@ -8,12 +8,26 @@ namespace platform {
 
 namespace {
 
-void copyFound(const _finddata_t& from, FoundFile* to)
+// Windows' own search, whose dates are those that getFileTime gives.
+void copyFound(const WIN32_FIND_DATAA& from, FoundFile* to)
 {
-    strcpy(to->name, from.name);
-    to->time_write = static_cast<i32>(from.time_write);
+    // Both count from 1601, in units of 100 ns.
+    const i64 start1970 = static_cast<i64>(116444736) * 1000000000;
+    const i64 units = (static_cast<i64>(from.ftLastWriteTime.dwHighDateTime) << 32)
+        | from.ftLastWriteTime.dwLowDateTime;
+    strcpy(to->name, from.cFileName);
+    to->time_write = static_cast<i32>((units - start1970) / 10000000);
+    to->changed.low = from.ftLastWriteTime.dwLowDateTime;
+    to->changed.high = from.ftLastWriteTime.dwHighDateTime;
+    to->written = units;
+    to->size = (static_cast<i64>(from.nFileSizeHigh) << 32) | from.nFileSizeLow;
 }
 
+}
+
+bool PLATFORM_CALL isUnchanged(const FoundFile& before, const FoundFile& now)
+{
+    return before.written == now.written && before.size == now.size;
 }
 
 void PLATFORM_CALL currentFolder(char* buffer, size_t size)
@@ -28,17 +42,18 @@ bool PLATFORM_CALL changeFolder(const char* path)
 
 intptr_t PLATFORM_CALL findFirst(const char* pattern, FoundFile* found)
 {
-    _finddata_t data;
-    const intptr_t search = _findfirst(const_cast<char*>(pattern), &data);
-    if (search != -1)
-        copyFound(data, found);
-    return search;
+    WIN32_FIND_DATAA data;
+    const HANDLE search = FindFirstFileA(pattern, &data);
+    if (search == INVALID_HANDLE_VALUE)
+        return -1;
+    copyFound(data, found);
+    return reinterpret_cast<intptr_t>(search);
 }
 
 bool PLATFORM_CALL findNext(intptr_t search, FoundFile* found)
 {
-    _finddata_t data;
-    if (_findnext(search, &data) != 0)
+    WIN32_FIND_DATAA data;
+    if (!FindNextFileA(reinterpret_cast<HANDLE>(search), &data))
         return false;
     copyFound(data, found);
     return true;
@@ -46,7 +61,7 @@ bool PLATFORM_CALL findNext(intptr_t search, FoundFile* found)
 
 void PLATFORM_CALL closeFind(intptr_t search)
 {
-    _findclose(search);
+    FindClose(reinterpret_cast<HANDLE>(search));
 }
 
 bool PLATFORM_CALL fileExists(const char* path)
