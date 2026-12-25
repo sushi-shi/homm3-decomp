@@ -261,7 +261,7 @@ src/Game/resourcedisplay.cpp	e940a49133db9a98	110	128
 src/Game/sacrifice_window.cpp	7313161e66f7cfe1	100	128
 src/Game/scenarioinfo.cpp	5c2782e6be884b01	114	128
 src/Game/search.cpp	105604ba51e347cd	108	128
-src/Game/seerhut.cpp	9ee0cf9db327baae	93	128
+src/Game/seerhut.cpp	c35da83ee9cf0661	94	129
 src/Game/singleselectionpopups.cpp	22034a9b94c8dd63	89	128
 src/Game/singleselectionwindow.cpp	919618ccde5a6170	109	131
 src/Game/slider.cpp	a7628648118387cf	99	128

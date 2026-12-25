@@ -66,6 +66,9 @@ int type_quest::AI_cost(int player) const
     return 0;
 }
 
+// Retail bug: the map editor counts the deadline's days from 0, and turns
+// count from 1. A quest ends one day before the day its maker chose, and
+// a deadline on the first day is over before anybody can meet it.
 bool type_quest::deadline_expired() const
 {
     if (m_limit < 0)
@@ -644,6 +647,9 @@ void type_artifact_quest::complete_quest(hero* currentHero)
 
 // Show only the artifacts the hero still needs. A custom message
 // changes the text and leaves those same pictures in place.
+//
+// Retail bug: the reminders of the artifact, creature and resource quests
+// leave out the time limit that the other quests' reminders have.
 void type_artifact_quest::do_progress_dialog(const hero* currentHero)
 {
     std::vector<TArtifact> missingArtifacts;
@@ -1007,6 +1013,8 @@ void type_resource_quest::do_progress_dialog(const hero* currentHero)
     extended_dialog(text.c_str(), dialogResources);
 }
 
+// Retail bug: this shows the bare proposal. The player never learns that
+// a resource quest has a time limit.
 void type_resource_quest::do_proposal_dialog()
 {
     std::vector<type_dialog_resource> dialogResources;
