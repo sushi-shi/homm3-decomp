@@ -19,6 +19,7 @@ extern "C" {
 #include <cerrno>
 #include <cstring>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace platform::movie {
@@ -355,25 +356,25 @@ public:
 
     const Audio& audio() override
     {
-        if (m_audioDecoded)
-            return m_audio;
-        m_audioDecoded = true;
+        if (m_audio)
+            return *m_audio;
+        Audio& audio = m_audio.emplace();
         Stream stream;
         // Some movies have no sound; one that has it must decode.
         if (!stream.open(m_source, m_format, AVMEDIA_TYPE_AUDIO)) {
             if (stream.format && stream.index >= 0)
                 host::report("movie sound", "at offset %lld", static_cast<i64>(m_source.base));
-            return m_audio;
+            return audio;
         }
         Converter converter;
         std::vector<std::int16_t> samples;
         while (converter.next(stream, samples))
-            m_audio.samples.insert(m_audio.samples.end(), samples.begin(), samples.end());
+            audio.samples.insert(audio.samples.end(), samples.begin(), samples.end());
         if (converter.channels()) {
-            m_audio.rate = converter.rate();
-            m_audio.channels = converter.channels();
+            audio.rate = converter.rate();
+            audio.channels = converter.channels();
         }
-        return m_audio;
+        return audio;
     }
 
     audio::SoundPointer sound() override
@@ -422,8 +423,7 @@ private:
     std::unique_ptr<Stream> m_video;
     AVFrame* m_frame = nullptr;
     i32 m_decoded = -1;
-    Audio m_audio;
-    bool m_audioDecoded = false;
+    std::optional<Audio> m_audio;  // once decoded
 };
 
 // Smacker: "SMK2", width, height, frames, rate, flags. A positive rate is

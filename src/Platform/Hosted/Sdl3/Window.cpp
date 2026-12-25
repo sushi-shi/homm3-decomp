@@ -18,6 +18,8 @@
 #include <cstdlib>
 #include <deque>
 #include <memory>
+#include <optional>
+#include <utility>
 #include <vector>
 
 namespace platform::window {
@@ -234,59 +236,64 @@ bool g_rightDown = false;
 // Windows' double-click rule: a second press of the same button within
 // the double-click time and a 4x4 pixel square of the first.
 const std::uint32_t kDoubleClickTime = 500;
-struct LastPress {
-    bool valid = false;
-    bool right = false;
-    std::uint32_t time = 0;
-    i32 x = 0;
-    i32 y = 0;
-} g_lastPress;
+struct Press {
+    bool right;
+    std::uint32_t time;
+    i32 x;
+    i32 y;
+};
+// The press that the next one can double.
+std::optional<Press> g_lastPress;
 
-bool g_replaying = false;
-std::vector<ReplayAction> g_replay;
-std::size_t g_nextAction = 0;
+struct Replay {
+    std::vector<ReplayAction> actions;
+    std::size_t next = 0;
+};
+std::optional<Replay> g_replay;
 std::uint32_t g_replayStart = 0;
 std::string g_shotPrefix;
 
-// A recording: the host's input waits in g_pending and reaches the game
-// at the first message pump of the next millisecond of the game's clock,
-// where a replay of the recording gives it the same input. The file is
-// compressed when its name ends in .gz.
-bool g_recording = false;
-std::vector<ReplayAction> g_pending;
-bool g_pumped = false;
-std::uint32_t g_lastPump = 0;
-std::FILE* g_recordFile = nullptr;
-gzFile g_recordGz = nullptr;
-std::unique_ptr<Writer> g_recorder;
-std::uint32_t g_lastFlush = 0;
 const std::uint32_t kLeastAdvance = 4;
 const std::uint32_t kRecordShotInterval = 5000;
-std::uint32_t g_nextShot = kRecordShotInterval;
+
+// A recording: the host's input waits in pending and reaches the game at
+// the first message pump of the next millisecond of the game's clock,
+// where a replay of the recording gives it the same input. The file is
+// packed when its name ends in .gz. The writer's thread writes to it,
+// so it closes after the writer has gone.
+struct Recording {
+    std::FILE* plain = nullptr;
+    gzFile packed = nullptr;
+    std::vector<ReplayAction> pending;
+    std::optional<std::uint32_t> lastPump;
+    std::uint32_t lastFlush = 0;
+    std::uint32_t nextShot = kRecordShotInterval;
+    std::unique_ptr<Writer> writer;
+};
+std::optional<Recording> g_recording;
 
 // The writer's thread compresses and writes the lines.
 void writeRecording(const std::string& text)
 {
-    if (g_recordGz) {
-        gzwrite(g_recordGz, const_cast<char*>(text.data()), static_cast<u32>(text.size()));
-        gzflush(g_recordGz, Z_SYNC_FLUSH);
-    } else if (g_recordFile) {
-        std::fwrite(text.data(), 1, text.size(), g_recordFile);
-        std::fflush(g_recordFile);
+    if (g_recording->packed) {
+        gzwrite(g_recording->packed, const_cast<char*>(text.data()), static_cast<u32>(text.size()));
+        gzflush(g_recording->packed, Z_SYNC_FLUSH);
+    } else {
+        std::fwrite(text.data(), 1, text.size(), g_recording->plain);
+        std::fflush(g_recording->plain);
     }
 }
 
-void recordLine(const std::string& line)
+void recordLine(Recording& recording, const std::string& line)
 {
-    if (g_recorder)
-        g_recorder->add(line + "\n");
+    recording.writer->add(line + "\n");
 }
 
 // Leaves nothing unwritten, for the end of the program or a crash.
 void finishRecording()
 {
-    if (g_recorder)
-        g_recorder->finish();
+    if (g_recording && g_recording->writer)
+        g_recording->writer->finish();
 }
 
 u32 buttonFlags()
@@ -330,10 +337,10 @@ void mouseButton(bool right, bool down, i32 x, i32 y)
         return;
     }
     std::uint32_t now = host::ticks();
-    bool doubled = g_lastPress.valid && g_lastPress.right == right
-        && now - g_lastPress.time <= kDoubleClickTime
-        && std::abs(x - g_lastPress.x) <= 2 && std::abs(y - g_lastPress.y) <= 2;
-    g_lastPress = { !doubled, right, now, x, y };
+    bool doubled = g_lastPress && g_lastPress->right == right
+        && now - g_lastPress->time <= kDoubleClickTime
+        && std::abs(x - g_lastPress->x) <= 2 && std::abs(y - g_lastPress->y) <= 2;
+    g_lastPress = doubled ? std::nullopt : std::optional(Press { right, now, x, y });
     u32 id = right ? (doubled ? messageRightDoubleClick : messageRightDown)
                         : (doubled ? messageLeftDoubleClick : messageLeftDown);
     queue(id, buttonFlags(), pointParameter(x, y));
@@ -426,14 +433,14 @@ void apply(const ReplayAction& action)
 
 // A replay that is also recorded gives its actions as the host's input
 // (the recording test): they reach the game through the recording.
-void runReplay(std::uint32_t now)
+void runReplay(Replay& replay, std::uint32_t now)
 {
-    while (g_nextAction < g_replay.size() && g_replay[g_nextAction].time <= now) {
-        const ReplayAction& action = g_replay[g_nextAction++];
+    while (replay.next < replay.actions.size() && replay.actions[replay.next].time <= now) {
+        const ReplayAction& action = replay.actions[replay.next++];
         if (!g_recording)
             apply(action);
         else if (action.kind != ReplayAction::Kind::Date)
-            g_pending.push_back(action);
+            g_recording->pending.push_back(action);
     }
 }
 
@@ -441,53 +448,52 @@ void runReplay(std::uint32_t now)
 // a replay gives an action its time at the first pump at or after it,
 // and that is the same pump. pollMessage reads the clock once per pump
 // either way, so that both runs poll it the same.
-void runRecording(std::uint32_t now)
+void runRecording(Recording& recording, std::uint32_t now)
 {
-    if (g_pumped && now == g_lastPump)
+    if (recording.lastPump == now)
         return;
-    g_pumped = true;
-    g_lastPump = now;
+    recording.lastPump = now;
     bool flush = false;
     // With HOMM3_SCREENSHOT set, a recording also takes a screenshot every
     // few seconds, and its replay takes the same ones.
-    if (!g_shotPrefix.empty() && !g_replaying && now >= g_nextShot) {
+    if (!g_shotPrefix.empty() && !g_replay && now >= recording.nextShot) {
         char name[32];
         std::snprintf(name, sizeof(name), "rec-%08u", now);
         ReplayAction shot;
         shot.kind = ReplayAction::Kind::Shot;
         shot.name = name;
-        g_pending.insert(g_pending.begin(), shot);
-        g_nextShot = now + kRecordShotInterval;
+        recording.pending.insert(recording.pending.begin(), shot);
+        recording.nextShot = now + kRecordShotInterval;
     }
     // The time the game spent computing since the last step.
     if (std::uint32_t lag = host::clockLag(); lag >= kLeastAdvance) {
         ReplayAction advance;
         advance.kind = ReplayAction::Kind::Advance;
         advance.seconds = lag;
-        g_pending.insert(g_pending.begin(), advance);
+        recording.pending.insert(recording.pending.begin(), advance);
     }
-    for (ReplayAction& action : g_pending) {
+    for (ReplayAction& action : recording.pending) {
         action.time = now;
-        recordLine(formatAction(action));
+        recordLine(recording, formatAction(action));
         apply(action);
         flush = flush || (action.kind != ReplayAction::Kind::Move
                           && action.kind != ReplayAction::Kind::Advance);
     }
-    g_pending.clear();
-    if (flush || now - g_lastFlush >= 1000) {
+    recording.pending.clear();
+    if (flush || now - recording.lastFlush >= 1000) {
         // A replay that is recorded repeats its memory too, so it waits.
-        if (g_replaying)
-            g_recorder->finish();
+        if (g_replay)
+            recording.writer->finish();
         else
-            g_recorder->flush();
-        g_lastFlush = now;
+            recording.writer->flush();
+        recording.lastFlush = now;
     }
 }
 
 // The host's input: to the game at once, or through a recording.
 void hostInput(const ReplayAction& action)
 {
-    if (g_replaying)
+    if (g_replay)
         return;
     // Moves between two pumps are one, as Windows makes them: a mouse that
     // reports a thousand times a second must not leave the game a queue of
@@ -499,12 +505,13 @@ void hostInput(const ReplayAction& action)
         apply(action);
         return;
     }
-    if (action.kind == ReplayAction::Kind::Move && !g_pending.empty()
-        && g_pending.back().kind == ReplayAction::Kind::Move) {
-        g_pending.back() = action;
+    std::vector<ReplayAction>& pending = g_recording->pending;
+    if (action.kind == ReplayAction::Kind::Move && !pending.empty()
+        && pending.back().kind == ReplayAction::Kind::Move) {
+        pending.back() = action;
         return;
     }
-    g_pending.push_back(action);
+    pending.push_back(action);
 }
 
 ReplayAction hostAction(ReplayAction::Kind kind, i32 x = 0, i32 y = 0)
@@ -528,7 +535,7 @@ void hostEvents()
 {
     static bool closing = false;
     static std::uint64_t last = 0;
-    if (!g_replaying) {
+    if (!g_replay) {
         std::uint64_t now = SDL_GetTicksNS();
         if (now - last < kEventInterval)
             return;
@@ -652,38 +659,40 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
             host::log("HOMM3_INPUT_REPLAY: cannot read %s", replayPath.c_str());
             return false;
         }
-        if (!parseReplay(text, g_replay, error)) {
+        Replay replay;
+        if (!parseReplay(text, replay.actions, error)) {
             host::log("HOMM3_INPUT_REPLAY %s: %s", replayPath.c_str(), error.c_str());
             return false;
         }
-        for (const ReplayAction& action : g_replay) {
+        for (const ReplayAction& action : replay.actions) {
             if (action.kind == ReplayAction::Kind::Date)
                 host::setVirtualDate(action.seconds);
         }
-        g_replaying = true;
+        g_replay = std::move(replay);
         g_replayStart = host::ticks();
     }
     if (!recordPath.empty()) {
         bool compressed = recordPath.size() > 3
             && recordPath.compare(recordPath.size() - 3, 3, ".gz") == 0;
+        Recording& recording = g_recording.emplace();
         if (compressed)
-            g_recordGz = gzopen(recordPath.c_str(), "wb6");
+            recording.packed = gzopen(recordPath.c_str(), "wb6");
         else
-            g_recordFile = std::fopen(recordPath.c_str(), "w");
-        if (!g_recordGz && !g_recordFile) {
+            recording.plain = std::fopen(recordPath.c_str(), "w");
+        if (!recording.packed && !recording.plain) {
             host::log("HOMM3_INPUT_RECORD: cannot write %s", recordPath.c_str());
+            g_recording.reset();
             return false;
         }
-        g_recorder = std::make_unique<Writer>(writeRecording);
-        recordLine("# Heroes III input, recorded from the game's start (docs/porting.md)");
+        recording.writer = std::make_unique<Writer>(writeRecording);
+        recordLine(recording, "# Heroes III input, recorded from the game's start (docs/porting.md)");
         ReplayAction date;
         date.kind = ReplayAction::Kind::Date;
         date.seconds = host::virtualDate();
-        recordLine(formatAction(date));
-        g_recorder->flush();
+        recordLine(recording, formatAction(date));
+        recording.writer->flush();
         session::setRecordingFlush(finishRecording);
-        g_recording = true;
-        if (!g_replaying)
+        if (!g_replay)
             g_replayStart = host::ticks();
     }
     system::setSdlHints();
@@ -697,13 +706,14 @@ bool startup(const std::string& replayPath, const std::string& recordPath,
 
 void shutdown()
 {
-    g_recorder.reset();
-    if (g_recordGz)
-        gzclose(g_recordGz);
-    if (g_recordFile)
-        std::fclose(g_recordFile);
-    g_recordGz = nullptr;
-    g_recordFile = nullptr;
+    if (g_recording) {
+        g_recording->writer.reset();
+        if (g_recording->packed)
+            gzclose(g_recording->packed);
+        else
+            std::fclose(g_recording->plain);
+        g_recording.reset();
+    }
     if (g_texture)
         SDL_DestroyTexture(g_texture);
     if (g_renderer)
@@ -732,7 +742,7 @@ bool open(const char* title, bool fullscreen)
 {
     if (g_window)
         return true;
-    const bool fills = fullscreen && !g_replaying
+    const bool fills = fullscreen && !g_replay
         && system::kWindow.fullScreen == system::FullScreen::ByGame;
     const SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | system::kWindow.flags
         | (fills ? SDL_WINDOW_FULLSCREEN : 0);
@@ -760,7 +770,7 @@ bool open(const char* title, bool fullscreen)
 
 void setFullscreen(bool fullscreen)
 {
-    if (!g_window || g_replaying || system::kWindow.fullScreen != system::FullScreen::ByGame)
+    if (!g_window || g_replay || system::kWindow.fullScreen != system::FullScreen::ByGame)
         return;
     if (!SDL_SetWindowFullscreen(g_window, fullscreen))
         host::report("full screen", "%s: %s", fullscreen ? "on" : "off", SDL_GetError());
@@ -802,7 +812,7 @@ void present()
 {
     if (!g_dirty || !g_texture || host::currentTask() != host::kMainTask)
         return;
-    if (!g_replaying) {
+    if (!g_replay) {
         std::uint64_t now = SDL_GetTicksNS();
         if (now - g_lastPresent < kPresentInterval)
             return;
@@ -822,7 +832,7 @@ const std::uint64_t kStanding = 4000000;  // nanoseconds
 
 void presentStanding()
 {
-    if (g_dirty && !g_replaying && SDL_GetTicksNS() - g_changedAt >= kStanding)
+    if (g_dirty && !g_replay && SDL_GetTicksNS() - g_changedAt >= kStanding)
         present();
 }
 
@@ -864,12 +874,12 @@ bool pollMessage(Message& message)
 {
     if (g_messages.empty()) {
         hostEvents();
-        if (g_replaying || g_recording) {
+        if (g_replay || g_recording) {
             std::uint32_t now = host::ticks() - g_replayStart;
-            if (g_replaying)
-                runReplay(now);
+            if (g_replay)
+                runReplay(*g_replay, now);
             if (g_recording)
-                runRecording(now);
+                runRecording(*g_recording, now);
         }
     }
     if (g_messages.empty())

@@ -13,6 +13,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 
 namespace platform {
 namespace {
@@ -155,31 +156,28 @@ struct SmackerClip : Clip {
 // sound catches up, because the sound plays on by itself here.
 struct BinkClip : Clip {
     using Clip::Clip;
-    bool started = false;
-    std::uint64_t start = 0;
-    std::uint64_t decodedSince = 0;
+    struct Schedule {
+        std::uint64_t start;
+        std::uint64_t decodedSince = 0;
+    };
+    std::optional<Schedule> schedule;
 
-    void startAgain(std::uint64_t now)
-    {
-        started = true;
-        start = now;
-        decodedSince = 0;
-    }
+    void startAgain(std::uint64_t now) { schedule = Schedule { now }; }
     void decodeNext()
     {
         decode(frame - 1);
-        if (!started)
+        if (!schedule)
             startAgain(nowMicroseconds());
-        ++decodedSince;
+        ++schedule->decodedSince;
     }
     bool early()
     {
         std::uint64_t now = nowWaiting();
-        if (!started)
+        if (!schedule)
             startAgain(now);
         const movie::Info& info = movie->info();
-        std::uint64_t due = start
-            + decodedSince * 1000 * info.rateDenominator / info.rateNumerator * kMillisecond;
+        std::uint64_t due = schedule->start
+            + schedule->decodedSince * 1000 * info.rateDenominator / info.rateNumerator * kMillisecond;
         if (paused || now < due)
             return true;
         if (!sound && now - due > 2 * frameLength())

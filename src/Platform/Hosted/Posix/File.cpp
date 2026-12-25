@@ -15,6 +15,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -236,18 +237,18 @@ std::string spellForWriting(const Parsed& parsed, bool createFolders)
 
 // A session keeps a copy of each file of the player's folder that the
 // game finds there (Session.h).
-std::string spellForReading(const Parsed& parsed)
+std::optional<std::string> spellForReading(const Parsed& parsed)
 {
     std::string result;
     if (parsed.host)
-        return spellHost(parsed, result) ? result : "";
+        return spellHost(parsed, result) ? std::optional(result) : std::nullopt;
     if (spellIn(platform::host::userRoot(), parsed.components, result)) {
         platform::session::noteRead(result);
         return result;
     }
     if (spellIn(platform::host::dataRoot(), parsed.components, result))
         return result;
-    return "";
+    return std::nullopt;
 }
 
 std::string lowered(const std::string& text)
@@ -277,9 +278,18 @@ bool wildcard(const char* pattern, const char* name)
     return wildcard(pattern + 1, name + 1);
 }
 
-bool writes(const char* mode)
+// What a mode of fopen or gzopen does with the file:
+//
+//     r, rb          Read     finds a file in either root
+//     r+, rb+        Update   finds one too, and changes it
+//     w, a, wb6+     Create   makes one in the player's folder if need be
+enum class Access { Read, Update, Create };
+
+Access accessOf(const char* mode)
 {
-    return strpbrk(mode, "wa") != nullptr;
+    if (strpbrk(mode, "wa"))
+        return Access::Create;
+    return strchr(mode, '+') ? Access::Update : Access::Read;
 }
 
 void reportUnwritten(const std::string& file)
@@ -305,16 +315,16 @@ bool platform::files::changeFolder(const char* gamePath)
     if (parsed.host)
         return false;
     if (!parsed.components.empty()) {
-        std::string found = spellForReading(parsed);
+        const std::optional<std::string> found = spellForReading(parsed);
         bool directory = false;
-        if (found.empty() || !exists(found, &directory) || !directory)
+        if (!found || !exists(*found, &directory) || !directory)
             return false;
     }
     g_currentFolder = parsed.components;
     return true;
 }
 
-std::string platform::files::forReading(const char* gamePath)
+std::optional<std::string> platform::files::forReading(const char* gamePath)
 {
     return spellForReading(parse(gamePath));
 }
@@ -400,39 +410,35 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
 bool platform::resolvePath(const char* path, char* buffer, size_t size)
 {
     Parsed parsed = parse(path);
-    std::string result = spellForReading(parsed);
-    const bool found = !result.empty();
-    if (!found)
-        result = spellForWriting(parsed, false);
+    const std::optional<std::string> found = spellForReading(parsed);
+    const std::string result = found ? *found : spellForWriting(parsed, false);
     if (result.size() >= size)
         return false;
     result.copy(buffer, result.size());
     buffer[result.size()] = 0;
-    return found;
+    return found.has_value();
 }
 
-// Modes that write create or replace the file in the player's folder.
-// The installed game is never written: "r+" of one of its files opens
-// it for reading only, which is all the game does with them.
+// The installed game is never written: "r+" of one of its files opens it
+// for reading only, which is all the game does with them.
 FILE* platform::openFile(const char* path, const char* mode)
 {
-    std::string text(mode);
-    Parsed parsed = parse(path);
-    if (writes(mode)) {
-        std::string written = spellForWriting(parsed, true);
+    const Parsed parsed = parse(path);
+    const Access access = accessOf(mode);
+    if (access == Access::Create) {
+        const std::string written = spellForWriting(parsed, true);
         FILE* file = fopen(written.c_str(), mode);
         if (!file)
             reportUnwritten(written);
         return file;
     }
-    std::string found = spellForReading(parsed);
-    if (found.empty()) {
+    const std::optional<std::string> found = spellForReading(parsed);
+    if (!found) {
         errno = ENOENT;
         return nullptr;
     }
-    if (text.find('+') != std::string::npos && files::inInstalledGame(found))
-        return fopen(found.c_str(), text.find('b') != std::string::npos ? "rb" : "r");
-    return fopen(found.c_str(), mode);
+    const bool kept = access == Access::Update && files::inInstalledGame(*found);
+    return fopen(found->c_str(), kept ? "rb" : mode);
 }
 
 void platform::beforeLoading()
@@ -446,8 +452,10 @@ void platform::beforeLoading()
 gzFile platform::openGzFile(const char* path, const char* mode)
 {
     const Parsed parsed = parse(path);
-    if (!writes(mode))
-        return gzopen(spellForReading(parsed).c_str(), mode);
+    if (accessOf(mode) != Access::Create) {
+        const std::optional<std::string> found = spellForReading(parsed);
+        return found ? gzopen(found->c_str(), mode) : nullptr;
+    }
     const std::string written = spellForWriting(parsed, true);
     gzFile file = gzopen(written.c_str(), mode);
     if (!file)

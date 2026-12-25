@@ -48,8 +48,9 @@ struct Voice {
     bool paused = false;
 };
 
-bool g_tried = false;
-bool g_open = false;
+// The first open() decides whether the game has sound; close() ends it.
+enum class Output { NotOpened, Silent, Open };
+Output g_output = Output::NotOpened;
 SDL_AudioStream* g_device = nullptr;
 std::FILE* g_file = nullptr;
 std::uint32_t g_dataBytes = 0;
@@ -205,9 +206,9 @@ void forget(std::uint64_t at)
 
 bool open()
 {
-    if (g_tried)
-        return g_open;
-    g_tried = true;
+    if (g_output != Output::NotOpened)
+        return g_output == Output::Open;
+    g_output = Output::Silent;
     const char* render = std::getenv("HOMM3_AUDIO_RENDER");
     if (render && *render) {
         g_file = std::fopen(render, "wb");
@@ -232,7 +233,7 @@ bool open()
     }
     g_openedAt = host::ticks();
     g_rendered = 0;
-    g_open = true;
+    g_output = Output::Open;
     return true;
 }
 
@@ -248,14 +249,14 @@ void close()
     g_file = nullptr;
     g_voices.clear();
     g_playing.clear();
-    g_open = false;
+    g_output = Output::Silent;
 }
 
 VoiceId play(SoundPointer sound, i32 loops, float volume, std::size_t start)
 {
     // Without a device the game runs silent, which open logged; without a
     // sound its decoder reported why.
-    if (!g_open || !sound)
+    if (g_output != Output::Open || !sound)
         return 0;
     service();
     Voice voice;
@@ -342,7 +343,7 @@ std::size_t position(VoiceId id)
 
 void service()
 {
-    if (!g_open)
+    if (g_output != Output::Open)
         return;
     std::uint64_t target = now();
     if (g_device) {
