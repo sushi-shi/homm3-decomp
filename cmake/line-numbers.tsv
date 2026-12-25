@@ -59,7 +59,7 @@ include/Game/map_io.h	7ede5bb41303431c	116	128
 include/Game/mapcell.h	743ba49119d75eac	118	132
 include/Game/mousemgr.h	d353f8f2c37ffe00	118	128
 include/Game/multiplayerwindow.h	752ad925139d0cd6	118	128
-include/Game/netmsg.h	6f01ae0bc340ffd9	126	129
+include/Game/netmsg.h	9c82602b9e8dd735	126	129
 include/Game/overview.h	8a931eaca8a205a0	120	129
 include/Game/recruit.h	b0b28c952b6bc26f	118	128
 include/Game/remote.h	684140c14018efc1	107	128
@@ -217,7 +217,7 @@ src/Game/customcampaignwindow.cpp	87c8b6fe008c1d37	111	128
 src/Game/dialogbox.cpp	775943a5a1054d4f	107	128
 src/Game/diff.cpp	b5b375ba1f71fe22	105	128
 src/Game/dimensiondoorwindow.cpp	ae6c36e087c8968d	114	128
-src/Game/drawing.cpp	91024591ee9c95b6	120	128
+src/Game/drawing.cpp	bd0234056029b341	120	128
 src/Game/dxplay.cpp	f9a0b9ba44e50130	99	128
 src/Game/event_record.cpp	4b761b15f8262ba9	83	128
 src/Game/events.cpp	2810197fbe962f7c	107	132

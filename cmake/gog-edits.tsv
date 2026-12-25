@@ -7,8 +7,8 @@ bytes	0x1d0	8	a002000040000000	0000000000000000	Load Configuration directory ent
 bytes	0x208	4	12862300	fa852300	.text VirtualSize
 bytes	0x230	4	29390200	1c390200	.rdata VirtualSize
 bytes	0x280	4	3e840000	f8830000	.rsrc VirtualSize
-bytes	0x2d0	1	01	00	header bytes behind the load-configuration entry
-bytes	0x2e0	8	2c02690000000001	0000000000000000	header bytes behind the load-configuration entry
+bytes	0x2d0	1	01	00	ProcessAffinityMask of the load configuration at 0x2a0
+bytes	0x2e0	8	2c02690000000001	0000000000000000	header bytes behind the load configuration
 bytes	0xfd4	18	426f475f202a39302e30262121202059793e	000000000000000000000000000000000000	SafeDisc signature
 bytes	0xff4	12	010000003200000014000000	000000000000000000000000	SafeDisc version 1.50.020
 bytes	0xed9df	1	eb	75	EarlySetup: CD check jne made jmp
