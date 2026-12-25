@@ -750,6 +750,10 @@ OD_ADDRESS(0x4534c0, 0xde)
 DC_LOC(844, 20)
 void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero* casting_hero, bool increase)
 {
+    // Retail bug: this changes the values of the stacks but not their
+    // total. After a curse all stacks can die while some of the total is
+    // left. The side then counts as the winner of a calculated battle, yet
+    // has lost its whole army.
     long value;
     if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
         value = creatures[choice.target_hex].get_enchantment_value(choice, casting_hero, current_hero);
@@ -1325,6 +1329,9 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         }
         if (total < 1)
             total = 1;
+        // Retail bug: a played battle raises fewer of the upgraded creature
+        // if the basic one finds no slot. Here all of the raised undead are
+        // lost.
         destination.Add(skeleton, total);
     }
 }

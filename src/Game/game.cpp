@@ -3842,6 +3842,9 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                            tutorial_resources,
                            sizeof(player[i].resources));
             } else {
+                // Retail bug: the map can set how a computer player behaves
+                // (warrior, builder or explorer), but the choice is never
+                // read. It is always drawn at random.
                 player[i].personality = Random(0, hero::AI_PERSONALITY_HUMAN - 1);
                 memcpy(player[i].resources,
                        gInitResourcesComputer[sSetup.difficulty],
@@ -6840,6 +6843,10 @@ void game::NextPlayer()
     weekSave = false;
     do {
         while (++giCurPlayer < kNumPlayers) {
+            // Retail bug: the humans move first and then the computers, but
+            // no one records who has already moved today. If a color
+            // changes from a human to the computer when a game is loaded,
+            // it can get a second turn on that day.
             if (!playerDead[giCurPlayer]
                 && player[giCurPlayer].IsHuman() == last_was_human)
                 break;
@@ -8211,6 +8218,10 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
             else
                 HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
+            // Retail bug: after a restart the computer players draw new
+            // heroes, but this still holds the ones of the first game. A
+            // starting artifact then goes to the old hero, who may not be
+            // on the map at all.
             if (sSetup.startingHero[i] == eHeroNone)
                 sSetup.startingHero[i] = HeroID;
             heroAllocInfo[HeroID] = static_cast<signed char>(i);

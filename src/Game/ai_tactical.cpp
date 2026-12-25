@@ -451,6 +451,9 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
         if (!gpCombatManager->ValidHex(index))
             continue;
         neighbor = gpCombatManager->cell[index].get_army();
+        // Retail bug: the side comes from the stack whose turn it is, not
+        // from the attacker. When the computer thinks through the enemy's
+        // answer, friend and enemy are swapped here.
         if (!neighbor || neighbor->group == gpCombatManager->currControl)
             continue;
         if (neighbor == attacker)
@@ -458,6 +461,11 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
         if (checked & (1 << neighbor->index))
             continue;
         checked |= 1 << neighbor->index;
+        // Retail bug: this only asks whether the shooter is free to shoot
+        // now, not whether standing here would stop it. With the Bow of the
+        // Sharpshooter, or when the attacker is a hypnotized stack of the
+        // shooter's own side, it shoots on, but the computer still values
+        // the block.
         if (!neighbor->can_shoot(attacker))
             continue;
         hits = neighbor->get_total_hit_points(estimate.simulated);
@@ -491,6 +499,9 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
         return AI_ATTACK_THIS_TURN;
     }
     long turns = (cell->cost + speed - 1) / speed;
+    // Retail bug: this also delays a stack that would arrive by Teleport.
+    // Landing in quicksand or the moat does not stop its attack, and the
+    // marks may be left from the search for another stack.
     if (search_array->is_moat(cell->x))
         turns++;
     if (turns < AI_ATTACK_THIS_TURN)
@@ -1883,6 +1894,10 @@ long type_AI_spellcaster::get_cancel_value(army& current_army, bool bad_spells_o
                                  current_army.get_spell_level(spell),
                                  duration, duration);
         caster.check_resistance = false;
+        // Retail bug: ending Hypnotize links Unicorns and their neighbors
+        // anew, but current_army is only a temporary copy. The stacks
+        // beside it then point to the copy after it is gone, which can
+        // crash the game.
         current_army.CancelIndividualSpell(spell);
         if ((akSpellTraits[spell].m_karma < 0)
             == (current_army.group == our_group))
@@ -1954,6 +1969,8 @@ long type_AI_spellcaster::get_backlash_value(const army* our_army, type_enchant_
     // Dead in retail (never read; SoD 3.1 /Od 0x473ece, confirmed in Complete):
     // The copy is constructed and destroyed. The estimate uses the original.
     army current_army = *our_army;
+    // Retail bug: a Faerie Dragon reflects some spells by nature, so Magic
+    // Mirror adds less to it. The computer counts the full chance.
     long value = get_protection_value(
         our_army, eSchoolAll, MAX_SPELL_LEVEL, caster.duration,
         100 - caster.get_mastery_value() * 2);
@@ -2109,6 +2126,9 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
         return 0;
     total = 0;
     enemyRow = gpCombatManager->Armies[enemy_group];
+    // Retail bug: Hypnotize lasts as long as the hero's power allows, not
+    // one to three rounds by mastery. The computer rates it far too low for
+    // a strong hero.
     turns = durations[caster.mastery];
     turns = min(turns, estimate.rounds_left);
     if (enemy->Is(creatureDone))
@@ -2763,6 +2783,9 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
         return;
     }
     const TSpellTraits* traits = &akSpellTraits[choice.spell];
+    // Retail bug: Berserk is aimed at an area and has none of the flags
+    // below, so it is never considered. The computer never casts it,
+    // although there is a function that rates it.
     if (traits->m_flags
         & (SPELL_TARGET_ALWAYS_SINGLE | SPELL_TARGET_MASS_AT_ADVANCED
            | SPELL_TARGET_MASS_AT_EXPERT)) {
@@ -3106,9 +3129,9 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
             gpCombatManager->giNextAction = COMBAT_ACTION_CAST_SPELL;
             gpCombatManager->giNextActionExtra = best_choice.spell;
             gpCombatManager->giNextActionGridIndex = best_choice.target_hex;
-            // Retail bug: Magic Mirror never reflects a spell of the
-            // computer player. The game rolls for the mirror only when a
-            // player aims the spell.
+            // Retail bug: only a spell aimed with the mouse is tested
+            // against Magic Mirror. What the computer casts, also in auto
+            // combat, is never reflected, not even by Faerie Dragons.
             gpCombatManager->giNextActionGridIndex2 = best_choice.second_target_hex;
             return true;
         }

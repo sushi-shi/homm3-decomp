@@ -3153,6 +3153,9 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
                                     eCreatureNone, 0, 0);
     cell->monster_info.qty = amount;
 
+    // Retail bug: if both sides destroy each other, no one wins but the
+    // monsters still leave the map. When they were the goal of the map, it
+    // can no longer be won by defeating them.
     if (winner == COMBAT_WINNER_LEFT) {
         monsters_give_reward(current_hero, cell, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
@@ -5531,6 +5534,10 @@ int advManager::DoCombat(type_point point, hero* leftHero,
         hero* loser;
         int winning_player;
         target = gpGame->get_cell(point);
+        // Retail bug: a battle between computer players leaves before the
+        // quests are told who was defeated. The winner gets no credit for a
+        // quest to defeat them, and monsters that are gone can never be
+        // defeated again.
         if (AI_quick_combat(leftHero, rightHero, *rightArmyGroup, rightTown,
                             target))
             result = COMBAT_WINNER_LEFT;

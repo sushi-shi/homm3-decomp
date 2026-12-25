@@ -395,6 +395,8 @@ MAC_ADDRESS(0x13debc, 0x1e0)  // MAC_ABSTRACTION_FROM(tokens1:7356389b5c96,99.79
 DC_LOC(397, 43)
 static void buy_artifacts(hero* current_hero, town* current_town)
 {
+    // Retail bug: a Conflux can have Artifact Merchants too, but the
+    // computer never builds them here or buys from them.
     if (current_town->townType != eTownTower
         && current_town->townType != eTownDungeon)
         return;
@@ -690,6 +692,9 @@ static void mark_shipyards(playerData* player)
 
     for (i = 0; i < player->shipyards.size(); ++i) {
         shipyard = gpGame->get_cell(player->shipyards[i]);
+        // Retail bug: while a hero stands on the shipyard, the tile holds
+        // the hero's number instead of the place for the ship. The computer
+        // then plans with a wrong tile.
         if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
             continue;
 
@@ -1308,6 +1313,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
             return;
         // Retail bug: After learning the eighth skill, the AI can keep
         // choosing a zero-value offer and paying even when GiveSS fails.
+        // Nor does it ever weigh the price against the value of a skill.
         current_hero->GiveSS(bestSkill, 1);
         gpCurPlayer->resources[GOLD] -= UNIVERSITY_TUITION;
     } while (gpCurPlayer->resources[GOLD] >= UNIVERSITY_TUITION);
@@ -1836,6 +1842,9 @@ DC_LOC(1561, 43)
 long type_spellvalue::get_raw_spell_value(SpellID spell) const
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
+    // Retail bug: this takes the magic of the ground the hero stands on. On
+    // Magic Plains every school already counts as Expert, so learning one
+    // looks worthless and scrolls look too good until the hero steps off.
     TSkillMastery mastery = our_hero->get_spell_level(spell);
     long timesCastable;
     int cost = our_hero->GetManaCost(spell, NULL, MAGIC_TERRAIN_INVALID);
@@ -3360,6 +3369,8 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
             if (gpCurPlayer->resources[GOLD] >= SPELLBOOK_GOLD_COST)
                 value += 1000;
         } else {
+            // Retail bug: a Conflux with the Aurora Borealis teaches every
+            // spell, but only those of the Mage Guild are counted.
             for (int level = 0;
                  level < currentHero->SSLevel[eSecSkillWisdom]
                              + MAX_SPELL_LEVEL_WITHOUT_WISDOM

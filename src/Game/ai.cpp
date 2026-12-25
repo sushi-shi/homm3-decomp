@@ -211,6 +211,9 @@ bool combatManager::AICheckRetreat()
         && (combatTown->townType != eTownStronghold
             || !combatTown->HasBuilding(const_escape_tunnel, true)))
         return false;
+    // Retail bug: the hero's magic is not considered. With the catapult
+    // lost and the walls whole the computer gives up its army, even if
+    // Earthquake or damage spells could still win the siege.
     if (failed_siege())
         return true;
 
@@ -344,6 +347,9 @@ static long get_area_attack_value(const army& current_army, long hex, long our_g
     gpCombatManager->mark_area_effect(hex, 1, true, targets);
     for (i = targets.size(); i-- != 0; ) {
         target = targets[i];
+        // Retail bug: the cloud harms no neighbor that is not alive, but
+        // only the undead are left out here. The computer still counts
+        // golems, elementals and war machines as hit.
         if (current_army.Is(creatureUndead) && target->Is(creatureUndead)
                 && target->gridIndex != hex
                 && target->get_second_grid_index() != hex)
@@ -690,6 +696,9 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
     enemy_hit_points -= AI_get_attack_damage(*current_army, ourHits, *enemy, false, 0);
     if (enemy_hit_points <= 0)
         return 0;
+    // Retail bug: this always takes the side whose turn it is. When the
+    // computer thinks through the enemy's answer, it looks for helpers
+    // among its own stacks.
     friendly = Armies[currControl];
     for (i = 0; i < numArmies[currControl]; i++, friendly++) {
         if (friendly->armyType == eCreatureArrowTower)
@@ -788,6 +797,9 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
             if (!compareDanger || enemy_attacks == NULL
                     || (enemy_attacks[hex] >= bestDanger
                         && enemy_attacks[second_hex] >= bestDanger)) {
+                // Retail bug: only the rear hex is tested. In the tactics
+                // phase the front of a wide stack can end one hex beyond
+                // the line.
                 if (!InPlacementPhase
                         || !is_outside_placement_boundry(
                                 current_army->group, hex)) {
@@ -1146,6 +1158,9 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
         }
         if (j < numArmies[our_group]) {
             dangerous_enemies |= 1 << enemy->index;
+            // Retail bug: when the computer fights for a human player, it
+            // never sees the danger of standing next to a stack that
+            // strikes all around.
             if (enemy->Is(creatureMultiHeaded)
                     && gpGame->sSetup.difficulty >= GAME_DIFFICULTY_HARD
                     && !IsHuman[our_group])
@@ -1806,6 +1821,10 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
              || current_army->spellInfluence[eSpellBind])
             && gpSearchArray->get_hex(enemy->gridIndex)->cost > 0)
             continue;
+        // Retail bug: this asks where the enemy stands, not where the
+        // attacker would stand. An enemy on the lowered bridge can be hit
+        // from the gate without leaving the castle, but the defenders
+        // ignore it.
         if (staying_in_castle && !combatManager::InCastle(enemy->gridIndex)
                 && (!enemy->Is(creatureDoubleWide)
                     || !combatManager::InCastle(enemy->get_second_grid_index())))
@@ -1848,6 +1867,9 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         } else {
             change += chooser.get_hex_value();
         }
+        // Retail bug: a wide stack's danger is the worse of its two hexes,
+        // but it is compared with the rear hex alone. If only the front hex
+        // is dangerous, as in a Fire Wall, the target is dropped.
         if (change < 0
                 && (gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY || IsHuman[our_group])
                 && chooser.get_hex_value() < enemy_attacks[chooser.get_best_hex()])

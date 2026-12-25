@@ -2189,6 +2189,9 @@ MAC_ADDRESS(0x04e6f4, 0xdc)
 DC_LOC(2756, 14)
 long army::get_average_damage(const army& enemy, bool ranged_attack, long amount, bool limit_damage, long distance) const
 {
+    // Retail bug: Forgetfulness halves the shots of a stack, but this
+    // estimate still counts every shooter. The computer expects twice the
+    // damage.
     long baseDamage = static_cast<long>(amount * get_average_damage());
     army* target = const_cast<army*>(&enemy);
     long damage = adjust_damage(target, baseDamage, ranged_attack, true,
@@ -2268,8 +2271,13 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
     long attackDiff = get_attack_modifier(NULL, ranged) - lowest_attack;
     long defenseDiff = get_defense_modifier() - lowest_defense;
     double attack;
+    // Retail bug: the reduction is the part of the damage that still gets
+    // through, so it should divide. Armorer, Shield and Air Shield make a
+    // stack worth less to the computer instead of more.
     double defense = (defenseDiff * 0.05 + 1.0)
                      * ComputeDefenderDamageReduction(ranged);
+    // Retail bug: excluded is never used. A melee stack that already stands
+    // beside a shooter sees no gain in keeping it blocked.
     if (ranged && !can_shoot(NULL))
         ranged = false;
     attack = attackDiff * 0.05 + 1.0;
@@ -2304,6 +2312,9 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
         if (total == 0)
             result = 0.1;
         else
+            // Retail bug: once the side's regular troops are dead, sum is
+            // zero and its summoned stacks are worth nothing. The computer
+            // stops casting spells at the elementals that are left.
             result = sum * result / (sum + total);
     }
     return result;

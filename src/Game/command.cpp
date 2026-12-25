@@ -1311,9 +1311,9 @@ int combatManager::GetCommand(int newIndex)
                 return SELECT_SPECIAL_ATTACK_BROKEN;
             return SELECT_SPECIAL_ATTACK;
         }
-        // Retail bug: A First Aid Tent cannot fight, but it is offered a
-        // melee attack on an enemy next to it. DrawCreature then reads the
-        // attack frames without checking that the tent has any.
+        // Retail bug: a First Aid Tent cannot fight, but it is offered a strike
+        // at an enemy beside it. The tent has no pictures for an attack, so
+        // carrying it out can crash the game.
         if (currentArmy->ValidPath(newIndex, false)) {
             if (currentArmy->armyType == eCreatureBallista)
                 return SELECT_SPECIAL_ATTACK;
@@ -2438,6 +2438,10 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_ARMY_DEFENSE:
+        // Retail bug: a stack that defended last round, died before its
+        // turn and is raised while others wait is still marked as
+        // defending. Defend then does nothing and does not end the turn, so
+        // the computer orders it forever.
         if (!currentArmy->Is(creatureDone | creatureDefending)) {
             currentArmy->sMonInfo.attributes |= creatureDone;
             if (InPlacementPhase || currentArmy->Is(creatureSiegeWeapon))

@@ -606,6 +606,12 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             flying_required = true;
             dest.can_stop = 0;
         }
+        // Retail bug: for a hero who walks on water this only rules out
+        // ending the move here. The guard still attacks on the way, and the
+        // hero can be left on the water without a boat.
+        //
+        // Retail bug: boarding a boat or landing beside a guard starts no
+        // fight, but the computer counts one and may give up the crossing.
         if (!flying_required && !teleport_required
                 && search_type >= const_AI_search
                 && check_adjacent_monster(current_hero, dest, search_type)) {
@@ -695,6 +701,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 else
                     cost = TELEPORT_MOVE_COST;
             } else if (flight_level <= water_walk_level) {
+                // Retail bug: the levels are compared even if the hero
+                // knows only one of the two spells. A hero with only Water
+                // Walk but better Air Magic gets a route by Fly, and the
+                // computer casts it although it is not in the book.
                 if (!current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
                     dest.adjusted_cost += g_travelPenalty;
                 dest.water_walking = 1;

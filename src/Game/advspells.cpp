@@ -571,6 +571,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
         CompleteDraw(false);
     }
     if (draw_changes && !gpCurPlayer->IsLocalHuman()) {
+        // Retail bug: the option to hide the computer's moves is only asked
+        // for the place of departure. An arrival in sight is always shown.
         if ((gConfig.BlackoutComputer == 0
              && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                            giCurWatchPlayerBit))
