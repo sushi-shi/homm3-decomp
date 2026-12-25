@@ -25,6 +25,14 @@ branch can fix some of them with a build option.
 - **A seer who wants primary skills shows a negative number of days** when
   the quest has no deadline. (`do_progress_dialog`,
   [seerhut.cpp](../src/Game/seerhut.cpp))
+- **A quest ends one day before the day its maker chose.** The map editor
+  counts the days of a deadline from 0, the game counts turns from 1. A
+  deadline on the first day is over before anybody can meet it.
+  (`deadline_expired`, [seerhut.cpp](../src/Game/seerhut.cpp))
+- **A quest for resources never says that it has a deadline.** Quests for
+  artifacts and creatures say it once and leave it out when the hero comes
+  back. (`do_proposal_dialog`, `do_progress_dialog`,
+  [seerhut.cpp](../src/Game/seerhut.cpp))
 - **The tavern's Grail rumour only looks at one coordinate.** It says
   northwest, center or southeast, whichever corner the Grail is in.
   (`SetSpecialRumour`, [game.cpp](../src/Game/game.cpp))
