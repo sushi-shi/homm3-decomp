@@ -13,13 +13,13 @@ option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" 
 # the host's compiler and standard library, and its tests. Each has its own
 # library in src/Platform (docs/porting.md).
 set(HOMM3_PLATFORM "Windows" CACHE STRING "The system the game is built for")
-set_property(CACHE HOMM3_PLATFORM PROPERTY STRINGS Windows Linux Mac Web)
-if(HOMM3_PLATFORM MATCHES "^(Linux|Mac|Web)$")
+set_property(CACHE HOMM3_PLATFORM PROPERTY STRINGS Windows Linux Mac Web Switch)
+if(HOMM3_PLATFORM MATCHES "^(Linux|Mac|Web|Switch)$")
   project(Heroes3 LANGUAGES C CXX)
   include(cmake/posix.cmake)
   return()
 elseif(NOT HOMM3_PLATFORM STREQUAL "Windows")
-  message(FATAL_ERROR "HOMM3_PLATFORM is Windows, Linux, Mac or Web, not ${HOMM3_PLATFORM}")
+  message(FATAL_ERROR "HOMM3_PLATFORM is Windows, Linux, Mac, Web or Switch, not ${HOMM3_PLATFORM}")
 endif()
 
 if(HOMM3_CXX17)

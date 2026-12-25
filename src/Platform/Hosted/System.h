@@ -1,12 +1,12 @@
-// What Linux, the Mac and the browser each do in a way of their own. The
-// folders Linux, Mac and Web define all of this, and the build takes one of
+// What Linux, the Mac, the browser and the Switch each do in a way of their
+// own. The folders Linux, Mac, Web and Switch define all of this, and the build takes one of
 // them (docs/porting.md); no other file asks what it is compiled for.
 // Desktop holds what Linux and the Mac have in common.
 //
 //     the rest of the platform layer
 //                System.h
-//        +----------+-----------+
-//      Linux       Mac         Web
+//        +----------+-----------+----------+
+//      Linux       Mac         Web      Switch
 //        +-Desktop--+
 #ifndef HOMM3_PLATFORM_SYSTEM_H
 #define HOMM3_PLATFORM_SYSTEM_H

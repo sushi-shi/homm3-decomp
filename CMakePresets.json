@@ -49,6 +49,18 @@
       }
     },
     {
+      "name": "switch",
+      "displayName": "Nintendo Switch homebrew (AArch64), docs/switch.md",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/switch",
+      "cacheVariables": {
+        "HOMM3_PLATFORM": "Switch",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "HOMM3_FIX_MEMORY": "ON",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/switch.cmake"
+      }
+    },
+    {
       "name": "linux-asan",
       "displayName": "Linux i686 with AddressSanitizer and UndefinedBehaviorSanitizer",
       "inherits": "linux",
@@ -65,6 +77,7 @@
     { "name": "linux64", "configurePreset": "linux64" },
     { "name": "mac", "configurePreset": "mac" },
     { "name": "wasm", "configurePreset": "wasm" },
+    { "name": "switch", "configurePreset": "switch" },
     { "name": "linux-asan", "configurePreset": "linux-asan" }
   ],
   "testPresets": [
