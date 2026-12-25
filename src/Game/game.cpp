@@ -3775,6 +3775,10 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                 && sMapHeader.PlayerSlotAttributes[i].GenerateHero
                 && playerHeroFaces[i] != eHeroNone) {
                 THeroID HeroID = playerHeroFaces[i];
+                // Retail bug: load_map frees every hero again, so this
+                // reservation is lost. A computer player in an earlier slot
+                // can draw the same hero (CreateTownHeroes), and two
+                // players start with one hero between them.
                 heroAllocInfo[HeroID] = static_cast<signed char>(i);
                 if (gpGame->sSetup.startingHero[i] == eHeroNone)
                     gpGame->sSetup.startingHero[i] = HeroID;
