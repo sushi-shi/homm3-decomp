@@ -1345,8 +1345,8 @@ bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
 //    Modem                          MODEM  + [modem name] + [phone]
 //    Serial                         SERIAL + [port settings]
 //
-// Retail bug: TCP/IP and IPX never check how many slots remain after
-// copying the previous elements.
+// TCP/IP and IPX do not check how many slots remain after copying the
+// previous elements. The game never passes any, so ten are enough.
 //
 // Evidence: SoD initializes count after constructing the array at 0x50d5fa for
 // TCP/IP and before it at 0x50db08 for IPX. Moving the TCP/IP counter

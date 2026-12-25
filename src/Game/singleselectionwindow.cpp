@@ -4331,7 +4331,7 @@ void TSingleSelectionWindow::UpdateGameVars()
     }
 
     // Retail bug: the strict comparison admits an index equal to the size,
-    // such as the first map of an empty list.
+    // one past the last map. An empty list was already handled above.
     if (SelectionHeaders.size() < static_cast<unsigned int>(currentMap))
         return;
 
