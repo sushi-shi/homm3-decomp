@@ -4,6 +4,7 @@
 #include <string>
 #include <string.h>
 
+#include "gestures.h"
 #include "mousemgr.h"
 
 #include "bitmap16.h"
@@ -438,7 +439,8 @@ void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
     i32 x, y;
-    MouseCoords(x, y);
+    if (!PointerDrawnApart(x, y))
+        MouseCoords(x, y);
     CurrentX = x;
     CurrentY = y;
 }

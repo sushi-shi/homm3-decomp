@@ -207,6 +207,11 @@ void checkReplayFormat()
         "+1 key-down \"Left Shift\" U+0444\n"
         "+1 right-down 1 2\n"
         "+1 right-up 1 2\n"
+        "+1 scroll-start 3 4\n"
+        "+1 scroll -5 6\n"
+        "+1 scroll-end\n"
+        "+1 zoom 7 8 -1\n"
+        "+1 scale 7 8 1\n"
         "+0 screen 1064\n"
         "+1 move 725r 305\n"
         "+1 focus-lost\n"
@@ -220,7 +225,7 @@ void checkReplayFormat()
     std::vector<platform::ReplayAction> actions;
     std::string error;
     check(platform::parseReplay(script, actions, error), "the replay parses: " + error);
-    check(actions.size() == 19, "nineteen actions");
+    check(actions.size() == 24, "twenty-four actions");
     std::string written;
     for (const platform::ReplayAction& action : actions)
         written += platform::formatAction(action) + "\n";
@@ -229,6 +234,7 @@ void checkReplayFormat()
     bool same = again.size() == actions.size();
     for (std::size_t i = 0; same && i < actions.size(); ++i) {
         same = again[i].time == actions[i].time && again[i].kind == actions[i].kind
+            && again[i].steps == actions[i].steps
             && again[i].x == actions[i].x && again[i].fromRight == actions[i].fromRight && again[i].y == actions[i].y
             && again[i].name == actions[i].name && again[i].status == actions[i].status
             && again[i].seconds == actions[i].seconds && again[i].typed == actions[i].typed;

@@ -19,6 +19,7 @@
 #include "creaturetype.h"
 #include "game.h"
 #include "findpath.h"
+#include "gestures.h"
 #include "bitmap816.h"
 #include "netmsg.h"
 #include "remote.h"
@@ -1134,7 +1135,10 @@ i32 advManager::Main(message& msg)
                                      eventCell);
             break;
         }
-    } else {
+    }
+    // The original waited for a moment without messages. A pointer that a
+    // stick moves gives one for every picture, and the map stood still.
+    if (msg.id == MESSAGE_NONE || msg.id == MESSAGE_MOUSE_MOVE) {
         if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
             cursorFrameCount = 0;
             CompleteDraw(false);
@@ -1636,6 +1640,7 @@ void advManager::ProcessRadarSelect(const message& msg)
         (msg.mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
     i32 ry = static_cast<i32>(
         (msg.mouseY - advWindow->RadarWidget->y) / fRadarDivisor);
+    AlignMap();
     map_origin.x = rx - mapViewTileX();
     map_origin.y = ry - HERO_VIEW_TILE_Y;
 
@@ -4409,6 +4414,12 @@ void advManager::DrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     tiley = 0;
     tilew = ADV_TILE_SIZE;
     tileh = ADV_TILE_SIZE;
+#if HOMM3_SMOOTH_MAP
+    // The clip below takes the half even where the view's edge has taken it.
+    // A map that stops between squares would show the road end too early.
+    if (srcY == MAP_HEIGHT - 1)
+        tileh = ADV_TILE_SIZE / 2;
+#endif
 
     if (baseX < view.left) {
         tilex += -baseX + view.left;
@@ -4424,8 +4435,10 @@ void advManager::DrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
+#if !HOMM3_SMOOTH_MAP
     if (srcY == MAP_HEIGHT - 1)
         tileh -= ADV_TILE_SIZE / 2;
+#endif
     if (tilew <= 0 || tileh <= 0)
         return;
 
@@ -6774,6 +6787,11 @@ void advManager::SetTownContext(i32 townId, bool waitingPlayer, bool update)
     player->currTown = townId;
 
     town* curr = gpGame->GetTown(player->currTown);
+#if HOMM3_SMOOTH_MAP
+    if (update && !waitingPlayer)
+        GlideTo(curr->get_location());
+#endif
+    AlignMap();
     map_origin.x = curr->mapX - mapViewTileX();
     map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
     map_origin.z = curr->mapZ;
@@ -6821,6 +6839,11 @@ void advManager::SetHeroContext(THeroID heroId, i32 bInMove, bool waitingPlayer,
     if (!waitingPlayer && draw_changes)
         HideRoute(0, 0, 1);
     DeactivateCurrHero(waitingPlayer);
+#if HOMM3_SMOOTH_MAP
+    // While no hero is chosen: a chosen one is drawn in the middle of the view.
+    if (draw_changes && !bInMove && !waitingPlayer)
+        GlideTo(gpGame->GetHero(heroId)->get_location());
+#endif
 
     playerData* player = gpCurPlayer;
     if (waitingPlayer)
@@ -6859,6 +6882,7 @@ void advManager::SetHeroContext(THeroID heroId, i32 bInMove, bool waitingPlayer,
             bShowIt = 1;
         if (!waitingPlayer && draw_changes)
             cursorVisible = true;
+        AlignMap();
         map_origin.x = curr->mapX - mapViewTileX();
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
@@ -7497,6 +7521,18 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
     i32 scrollInc = akScrollSpeedInc[gConfig.WindowScrollSpeed];
     i32 newMapOriginX = map_origin.x;
     i32 newMapOriginY = map_origin.y;
+    if (ScrollsByPixel()) {
+        if (!bChangeMouse)
+            ScrollMapByKey(normalDirTable[iDir], scrollInc);
+        else if (ScrollMapAtEdge(normalDirTable[iDir], scrollInc))
+            gpMouseManager->SetPointer(iDir + ADV_SCROLL_POINTER,
+                                       mouseManager::ADVENTURE_SET);
+        else if (gpMouseManager->GetFrame() >= ADV_SCROLL_POINTER
+                 && gpMouseManager->GetFrame() <= ADV_SCROLL_NORTHWEST)
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER,
+                                       mouseManager::ADVENTURE_SET);
+        return;
+    }
     iLastScrollTime = GameTime::Get();
 
     if (iDir >= MAP_DIRECTION_NORTH && iDir < MAP_DIRECTION_COUNT) {
@@ -7509,6 +7545,11 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
         gpMouseManager->SetPointer(iDir + ADV_SCROLL_POINTER,
                                    mouseManager::ADVENTURE_SET);
 
+    MoveMapOrigin(newMapOriginX, newMapOriginY);
+}
+
+void advManager::MoveMapOrigin(i32 newMapOriginX, i32 newMapOriginY)
+{
     if (newMapOriginX < -mapViewTileX())
         newMapOriginX = -mapViewTileX();
     if (newMapOriginX > MAP_WIDTH - 1 - mapViewTileX())
@@ -7528,6 +7569,108 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
     }
 }
 
+// The view's first pixel on the map along one axis becomes the nearest square
+// and the way from there, as a walking hero moves the map:
+//
+//     view      |<- first pixel
+//     squares |----+----|----+----|
+//             |<-->| -offset, at most half a square either way
+static void splitPixels(i32 pixel, i32& square, i32& offset)
+{
+    const i32 half = ADV_TILE_SIZE / 2;
+    square = (pixel + half) >= 0 ? (pixel + half) / ADV_TILE_SIZE
+                                 : -((ADV_TILE_SIZE - 1 - (pixel + half)) / ADV_TILE_SIZE);
+    offset = square * ADV_TILE_SIZE - pixel;
+}
+
+bool advManager::ScrollByPixels(i32 dx, i32 dy)
+{
+    const i32 left = limit(-mapViewTileX() * ADV_TILE_SIZE,
+                           map_origin.x * ADV_TILE_SIZE - scrollX + dx,
+                           (MAP_WIDTH - 1 - mapViewTileX()) * ADV_TILE_SIZE);
+    const i32 top = limit(-HERO_VIEW_TILE_Y * ADV_TILE_SIZE,
+                          map_origin.y * ADV_TILE_SIZE - scrollY + dy,
+                          (MAP_HEIGHT - 1 - HERO_VIEW_TILE_Y) * ADV_TILE_SIZE);
+    i32 column;
+    i32 row;
+    i32 offsetX;
+    i32 offsetY;
+    splitPixels(left, column, offsetX);
+    splitPixels(top, row, offsetY);
+    const bool moved = column != map_origin.x || row != map_origin.y;
+    if (!moved && offsetX == scrollX && offsetY == scrollY)
+        return false;
+    // The selected hero is drawn in the middle of the view until it is put
+    // down on the map.
+    if (moved || !IsBetweenSquares())
+        DemobilizeCurrHero(false, false);
+    map_origin.x = column;
+    map_origin.y = row;
+    scrollX = offsetX;
+    scrollY = offsetY;
+    if (moved)
+        UpdateRadar(true, true, false, false, false);
+    CompleteDraw(false);
+    UpdateScreen();
+    return true;
+}
+
+#if HOMM3_SMOOTH_MAP
+// The way to a chosen hero or town: it starts and ends slowly, and a longer way
+// takes longer, but never so long that the player waits for it.
+//
+//     way  |        ___
+//          |      /
+//          |     /
+//          |___/
+//          +------------ time
+static const i32 kGlideShortest = 150;    // milliseconds
+static const i32 kGlidePerSquare = 20;
+static const i32 kGlideLongest = 450;
+static const i32 kGlidePicture = 8;
+
+void advManager::GlideTo(type_point point)
+{
+    if (status != STATUS_ACTIVE || !advWindow || !gpWindowManager->IsTopWindow(advWindow)
+        || !bShowIt || gbInReplay || gbInViewWorld || gbAllBlack || bHeroMoving
+        || !gpCurPlayer->IsLocalHuman() || point.z != map_origin.z)
+        return;
+    const i32 fromX = map_origin.x * ADV_TILE_SIZE - scrollX;
+    const i32 fromY = map_origin.y * ADV_TILE_SIZE - scrollY;
+    const i32 wayX = (point.x - mapViewTileX()) * ADV_TILE_SIZE - fromX;
+    const i32 wayY = (point.y - HERO_VIEW_TILE_Y) * ADV_TILE_SIZE - fromY;
+    if (!wayX && !wayY)
+        return;
+    const i32 squares = max(abs(wayX), abs(wayY)) / ADV_TILE_SIZE;
+    const i32 duration = min(kGlideShortest + kGlidePerSquare * squares, kGlideLongest);
+    const u32 start = GameTime::Get();
+    i32 elapsed;
+    do {
+        const u32 pictureTime = GameTime::Get();
+        elapsed = min(static_cast<i32>(pictureTime - start), duration);
+        const double part = static_cast<double>(elapsed) / duration;
+        const double done = part * part * (3 - 2 * part);
+        ScrollByPixels(fromX + static_cast<i32>(wayX * done) - (map_origin.x * ADV_TILE_SIZE - scrollX),
+                       fromY + static_cast<i32>(wayY * done) - (map_origin.y * ADV_TILE_SIZE - scrollY));
+        do {
+            Process1WindowsMessage();
+            PollSound();
+        } while (GameTime::ElapsedSince(pictureTime) < kGlidePicture);
+    } while (elapsed < duration);
+}
+
+bool advManager::GlidesFromLastTurn(type_point origin)
+{
+    // Another player at the same screen is not to see where this one looked.
+    i32 locals = 0;
+    for (i32 i = 0; i < kNumPlayers; i++) {
+        if (!gpGame->playerDead[i] && gpGame->player[i].IsLocalHuman())
+            locals++;
+    }
+    return locals == 1 && status == STATUS_ACTIVE && bShowIt && origin.z == map_origin.z;
+}
+#endif
+
 i32 advManager::ColumnAt(i32 x) const
 {
     // At most half a square is missing to 0, so that this divides none below.
@@ -7537,6 +7680,25 @@ i32 advManager::ColumnAt(i32 x) const
 i32 advManager::RowAt(i32 y) const
 {
     return (y - scrollY + ADV_TILE_SIZE) / ADV_TILE_SIZE - 1;
+}
+
+bool advManager::IsBetweenSquares() const
+{
+    return scrollX || scrollY;
+}
+
+void advManager::PlaceMap(type_point point, i32 x, i32 y)
+{
+    AlignMap();
+    // The caller shows the map again, which draws it there.
+    map_origin.x = limit(-mapViewTileX(), point.x - ColumnAt(x),
+                         MAP_WIDTH - 1 - mapViewTileX());
+    map_origin.y = limit(-HERO_VIEW_TILE_Y, point.y - RowAt(y),
+                         MAP_HEIGHT - 1 - HERO_VIEW_TILE_Y);
+    if (map_origin.z != point.z) {
+        map_origin.z = point.z;
+        advWindow->SetElevationToggleImage(map_origin.z);
+    }
 }
 
 bool advManager::MayFitScreen() const
@@ -7560,15 +7722,15 @@ bool advManager::InSpellRange(i32 column)
     return abs(column - mapViewTileX()) <= HERO_VIEW_TILE_X;
 }
 
-void advManager::CheckScreenScroll()
+EMapDirection advManager::PointerEdge()
 {
-    const u32 scrollIntervalMs = 70;
     i32 rx;
     i32 ry;
     EMapDirection direction = MAP_DIRECTION_NONE;
     gpMouseManager->MouseCoords(rx, ry);
 
-    if (rx >= -screenMargin() && rx < SCREEN_WIDTH + screenMargin() && ry >= 0
+    // A finger scrolls by moving, not by where it was.
+    if (!PointerIsFinger() && rx >= -screenMargin() && rx < SCREEN_WIDTH + screenMargin() && ry >= 0
         && ry < SCREEN_HEIGHT) {
         if (rx < hoverScrollLeft()) {
             if (ry < HOVER_SCROLL_MARGIN)
@@ -7590,8 +7752,23 @@ void advManager::CheckScreenScroll()
             direction = MAP_DIRECTION_SOUTH;
         }
     }
+    return direction;
+}
+
+void advManager::CheckScreenScroll()
+{
+    const u32 scrollIntervalMs = 70;
+    // Not against a stick or a finger that scrolls.
+    const EMapDirection direction = ScrollsByHand() ? MAP_DIRECTION_NONE : PointerEdge();
     if (direction != MAP_DIRECTION_NONE) {
         u32 curTime = GameTime::Get();
+        if (ScrollsByPixel()) {
+            // The map goes on from picture to picture once the pointer has
+            // been at the edge for a moment.
+            if (curTime - iLastScrollTime >= scrollIntervalMs)
+                ScreenScroll(direction, 1);
+            return;
+        }
         if (curTime - iLastScrollTime >= scrollIntervalMs) {
             iLastScrollTime += scrollIntervalMs;
             if (curTime - iLastScrollTime >= scrollIntervalMs)
@@ -7628,6 +7805,7 @@ i32 advManager::MouseInScrollZone()
 void advManager::SetInitialMapOrigin()
 {
     lastHoverX = lastHoverY = 0;
+    AlignMap();
 
     if (gpCurPlayer->IsLocalHuman() && gpGame->GetCurrTownId() != NO_TOWN_ID) {
         town* curr = gpGame->GetCurrTown();
@@ -8081,7 +8259,12 @@ void advManager::ViewPuzzle()
 void advManager::PuzzleDraw(i32 startX, i32 startY, i32 z, i32 ultX, i32 ultY)
 {
     gbDrawingPuzzle = 1;
+    const i32 mapX = scrollX;
+    const i32 mapY = scrollY;
+    AlignMap();
     CompleteDraw(startX, startY, z, false, false);
+    scrollX = mapX;
+    scrollY = mapY;
     gbDrawingPuzzle = 0;
     arrowTileset->DrawTile(
         0, 0, 0, ADV_TILE_SIZE, ADV_TILE_SIZE, gpWindowManager->screenBitmap,
