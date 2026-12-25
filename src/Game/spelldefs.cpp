@@ -167,6 +167,8 @@ TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects] = {
     { -1, "Hypnotiz.wav", eSpellEffectHypnotize,
         SPELL_FLAG_COMBAT | SPELL_FLAG_DURATION | SPELL_TARGET_ALWAYS_SINGLE
         | SPELL_FLAG_MIND | SPELL_FLAG_NOT_ON_SIEGE_WEAPON | SPELL_FLAG_AI_SUMMONING },
+    // Retail bug: Advanced Forgetfulness hits every enemy, as Expert does.
+    // Its description says that it hits the selected enemy only.
     { -1, "Forget.wav", eSpellEffectForgetfulness,
         SPELL_FLAG_COMBAT | SPELL_FLAG_DURATION | SPELL_TARGET_MASS_AT_ADVANCED
         | SPELL_FLAG_MIND | SPELL_FLAG_NOT_ON_SIEGE_WEAPON },
