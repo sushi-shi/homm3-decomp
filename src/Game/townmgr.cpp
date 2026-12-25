@@ -6360,6 +6360,9 @@ static bool DoTavern()
     g_tavernWin->BroadcastMessage(msg);
 
     msg.extra = reinterpret_cast<int>(gText);
+    // Retail bug: in a network game the tavern shows no rumour while
+    // another player moves. The price of a hero is missing too, because
+    // only this branch switches the message to setting text.
     if (gpCurPlayer->IsLocalHuman()) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;

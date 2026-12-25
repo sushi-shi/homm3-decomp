@@ -3892,6 +3892,9 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             }
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 gpCurPlayer->resources[GOLD] -= mapPrice;
+                // Retail bug: the opened map is neither recorded nor sent.
+                // A replay does not show it. An ally in a network game does
+                // not see it until the next saved game arrives.
                 gpGame->MakeTerrainVisible(
                     giCurPlayer,
                     gpGame->cartographerMask[cell->objectIndex]);
@@ -4029,6 +4032,10 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                     eyeCell = gpGame->worldMap.cell(x, y, zEye);
                     if (eyeCell->type == EYE_OF_MAGI
                         && eyeCell->is_trigger) {
+                        // Retail bug: this is not sent, unlike the
+                        // observatory's. An ally in a network game does not
+                        // see these places until the next saved game
+                        // arrives.
                         gpGame->SetVisibility(x, y, zEye, giCurPlayer,
                                               10, false);
                         if (human_player) {
@@ -5382,6 +5389,9 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
                          iFromWho, iWinner,
                          gbRetreatWin, gbSurrenderWin);
 
+    // Retail bug: the result of the battle is thrown away here. The town
+    // and the hero of the defender keep their army from before the battle
+    // until the next saved game arrives.
     if (leftArmyGroup)
         delete leftArmyGroup;
     if (rightArmyGroup)
@@ -5763,6 +5773,9 @@ combatFinished:
 
     bShowIt = bSaveShowIt;
     giCurPlayer = iSavePlayer;
+    // Retail bug: the attacker in a network game is human too. After the
+    // battle the defender waits without the waiting music, and the sounds
+    // of map objects stay on during the opponent's turn.
     if (!gpCurPlayer->IsHuman()) {
         if (!gbRemoteOn)
             gpGame->ShowComputerScreen();
@@ -5806,6 +5819,10 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     msg.m_leftGold = leftHero
         ? gpGame->player[leftHero->playerOwner].resources[GOLD] : 0;
     msg.m_rightOwner = right_player;
+    // Retail bug: without a defending hero this sends zero gold for the
+    // owner of the town, who then sees an empty treasury. The answer after
+    // an attack by a computer player also carries the zero. That one goes
+    // into the real game, so the gold is lost for good.
     msg.m_rightGold = rightHero
         ? gpGame->player[rightHero->playerOwner].resources[GOLD] : 0;
 

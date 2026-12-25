@@ -4296,8 +4296,11 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     //    [0] [1] [2] [3]   seven icons
     //      [4] [5] [6]
     //
-    // Measure the lower margin with the first row's caption height.
     // Leave another 50 pixels for buttons unless this is a popup.
+    //
+    // Retail bug: with two rows, the lower one is placed by the caption
+    // height of the upper one. Captions that are much taller in one row
+    // than in the other run into the icons or buttons below them.
     int iconY = dialog_info.height - 30 - label_height[0];
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         iconY -= 50;
@@ -4436,6 +4439,9 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
     // English editions start them at 256 by 128.
     dialog_info.width = 256;
     dialog_info.height = 128;
+    // Retail bug: the text field ends 30 pixels before the right edge but
+    // starts 20 from the left one, so the text sits 5 pixels left of the
+    // middle.
     dialog_info.text_widget_x = 20;
     dialog_info.text_widget_y = 30;
     dialog_info.iMBType = iMBType;

@@ -2398,6 +2398,8 @@ void t_campaign_movie::play()
                 }
             } else if (music && AIL_stream_status(MP3stream)
                                     != SMP_PLAYING) {
+                // Retail bug: at the lowest music volume the half is zero,
+                // so the film has no music.
                 gConfig.musicOn /= 2;
                 gpSoundManager->StartMP3(music);
                 mp3Started = 1;

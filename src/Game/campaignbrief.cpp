@@ -70,6 +70,8 @@ void TCampaignBrief::Select(int which)
         ResetMapAndDescription(which);
 
         if (!g_campaignBriefViewFromGame) {
+            // Retail bug: a click on the region already chosen also puts
+            // the difficulty back to the map's own.
             gpGame->sSetup = m_scenarios[which].m_gameSetup;
             gpGame->sMapHeader = m_scenarios[which];
         }
@@ -1008,6 +1010,8 @@ int TCampaignBrief::message_handler(message& msg)
                 gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
                 gpGame->sCampaign.show_prolog(*brief->m_campaign);
                 brief->DrawWindow(true);
+                // Retail bug: the campaign music is not started again.
+                // After the film this screen stays silent.
                 gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
                 break;
 

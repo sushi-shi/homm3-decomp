@@ -663,6 +663,9 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     if (bIsRemoteMove && !gbFollowPlayerMode)
         curr->restore_cell();
 
+    // Retail bug: the step is recorded before the tiles it opens. A replay
+    // walks the hero into the fog first and then stops to draw the opened
+    // tiles, so the hero moves in jerks.
     if (!became_boat)
         gpGame->record_move(curr, direction, trigger_point);
 
@@ -1013,8 +1016,8 @@ MAC_ADDRESS(0x0914d0, 0x84)
 DC_LOC(1186, 8)
 void advManager::OnBuildBoat(CMapChange* pMapChange)
 {
-    // The message carries the position and player only. Remote clients
-    // use the shipyard hull even when a spell created the boat.
+    // Retail bug: the message carries the position and player only. The
+    // other players see a shipyard boat even when a spell created it.
     CMCBuildBoat* change = static_cast<CMCBuildBoat*>(pMapChange);
     gpGame->CreateBoat(change->m_point.x, change->m_point.y, change->m_point.z,
                        change->m_playerPos, true, BOAT_TYPE_SHIPYARD);

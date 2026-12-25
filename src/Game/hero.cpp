@@ -1778,6 +1778,8 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     if (bGameLoaded)
         gpAdvManager->HideRoute(0, 0, 0);
 
+    // Retail bug: the turn replay does not know about the lost boat. Until
+    // the hero disappears, it shows the hero standing on the water.
     if (flags & HERO_FLAG_IN_BOAT) {
         gpGame->GetHeroBoat(id, true)->allocated = 0;
         flags &= ~HERO_FLAG_IN_BOAT;

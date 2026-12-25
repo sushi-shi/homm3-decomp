@@ -1890,6 +1890,9 @@ int game::get_new_boat_id()
 
     if (boatPool.size() < MAX_BUILT_BOATS) {
         boat newBoat;
+        // Retail bug: a growing list can move every boat in memory, but the
+        // turn replay keeps pointers to the boats. A later replay or save
+        // then uses freed memory.
         boatPool.push_back(newBoat);
         return boatPool.size() - 1;
     }
@@ -6573,6 +6576,8 @@ DC_LOC(7407, 28)
 void game::ClaimGenerator(int generatorId, int newPlayerOwner)
 {
     generator& current_generator = generatorPool[generatorId];
+    // Retail bug: the new owner is sent but not recorded. In a replay the
+    // dwelling has its new flag from the start.
     SendMapChange(&CMCClaimGenerator(generatorId, newPlayerOwner));
 
     current_generator.set_owner(newPlayerOwner);
@@ -6598,6 +6603,8 @@ void game::ClaimGarrison(int garrisonId, int newPlayerOwner)
     garrison& current_garrison = garrisonPool[garrisonId];
     type_point location(current_garrison.mapX, current_garrison.mapY,
                         current_garrison.mapZ);
+    // Retail bug: the new owner is sent but not recorded. In a replay the
+    // garrison has its new flag from the start.
     SendMapChange(&CMCClaimGarrison(garrisonId, newPlayerOwner));
 
     current_garrison.playerOwner = newPlayerOwner;
@@ -6645,6 +6652,8 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
         }
 
         cell->shipyard_info.owner = newPlayerOwner;
+        // Retail bug: the new owner is sent but not recorded. In a replay
+        // the shipyard has its new owner from the start.
         SendMapChange(&CMCClaimShipYard(location, newPlayerOwner));
     }
 
@@ -6758,6 +6767,8 @@ OD_ADDRESS(0x54d230, 0x27)
 DC_LOC(7589, 7)
 void game::TurnOnAIMusic()
 {
+    // Retail bug: only a new music track stops the sounds of map objects.
+    // With the music turned off they play on through the opponents' turns.
     StartAITheme();
     gpSoundManager->m_playSounds = 0;
 }
@@ -7672,6 +7683,9 @@ void game::PerMonth()
                     if (Random(1, g_monthMonsterSpawnRollMax) != 1)
                         continue;
 
+                    // Retail bug: the new monsters are not recorded. A
+                    // replay shows them from the start, before their month
+                    // begins.
                     InsertObject(x, y, z, RANDOM_MONSTER, giMonthTypeExtra, 0);
                     tempCell->monster_info.qty = 2 * GetRandomNumTroops(giMonthTypeExtra);
                     tempCell->monster_info.disposition =
@@ -8627,6 +8641,10 @@ void game::ProcessOnMapHeroes()
                 player[currHero->playerOwner].heroes[numHeroes] = currHero->id;
                 ++player[currHero->playerOwner].numHeroes;
                 currHero->obscure_cell();
+                // Retail bug: this view is not recorded. If the second
+                // player of a hot seat game watches the replay on the first
+                // day, the tiles that a neighbour's town sees as well go
+                // dark again.
                 SetVisibility(currHero->mapX, currHero->mapY, currHero->mapZ,
                               currHero->playerOwner, currHero->GetVisibility(), true);
             }
@@ -9378,6 +9396,8 @@ void game::DoNewTurn()
     if (!gpCurPlayer->IsLocalHuman())
         return;
 
+    // Retail bug: these messages appear before the bar at the bottom is
+    // updated. It still shows the date and the resources of the last turn.
     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
     sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.check_time_limit();
