@@ -929,8 +929,8 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
     SmackManager::g_playingSmackState.m_id = id;
     SmackManager::g_playingSmackState.m_smack2 = NULL;
 
-    // Retail bug: testing the address works only while the compiler shares
-    // one empty string among all the video descriptors and this test.
+    // The empty-name test compares addresses, not text. It works because
+    // all the video descriptors and this test share one empty string.
     if (SmackManager::SmackOptions[id].m_loopStem != "") {
         SmackManager::g_playingSmackState.m_smack2 = GetSmackFilePtr(SmackManager::SmackOptions[id].m_loopStem,
             trackMask, SMACKPRELOADALL);
