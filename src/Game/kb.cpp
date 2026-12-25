@@ -1096,6 +1096,9 @@ int oldmain()
                     campaignFilename);
                 int briefingChoice = gpGame->sCampaign.get_bonus_choice();
                 int currentMap = gpGame->sCampaign.get_scenario_id();
+                // Retail bug: a missing campaign file goes unnoticed here.
+                // The header then holds no scenarios and the next lookup
+                // crashes the game.
                 campaignHeader.open();
                 gpGame->sCampaign.start_scenario(briefingChoice);
                 // Chinese SoD 3.1 asks the header for the starting player
@@ -1239,6 +1242,9 @@ int oldmain()
                 if (giEndSequence != g_gameResultCampaignMapScored) {
                     t_campaign_header campaignHeader(
                         campaign.get_file_name().c_str());
+                    // Retail bug: a missing campaign file goes unnoticed
+                    // here too. The win is saved, then show_epilog crashes
+                    // the game.
                     campaignHeader.open();
                     // Complete reloads gpGame after opening the header at
                     // +0x1572. The epilogue keeps the original reference.

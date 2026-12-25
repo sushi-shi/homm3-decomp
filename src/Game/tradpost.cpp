@@ -2553,6 +2553,11 @@ void TSellArtifactWindow::Update(bool bUpdate)
         if (leftResource < kNumRoEArtifactSlots) {
             art = g_dealHero->get_artifact(TArtifactSlot(leftResource)).type;
         } else {
+            // Retail bug: the backpack can have gaps. Put one artifact into
+            // the third backpack slot and leave the first two empty: the
+            // count is 1, so the slot wraps to the empty first one and the
+            // name is read before the start of the table. The game can
+            // crash, here and when the mouse is over the slot.
             art = g_dealHero->get_backpack(
                 (leftResource + g_tradeBackpackScroll - kNumRoEArtifactSlots)
                 % g_dealHero->get_number_in_backpack(true)).type;
@@ -3755,6 +3760,10 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                             % g_dealHero->get_number_in_backpack(true));
                 }
                 bTradeMade = 1;
+                // Retail bug: the scroll position stays. With six artifacts,
+                // scroll one place and sell one. The five left are shown
+                // from the first slot, but a click on one of them offers and
+                // sells the next.
                 leftResource = rightResource = -1;
                 updateFlag = 1;
                 break;

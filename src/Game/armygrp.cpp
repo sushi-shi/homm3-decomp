@@ -310,6 +310,11 @@ int TSplitWindow::WindowHandler(message& msg)
 
             }
 
+            // Retail bug: a typed number ignores the two limits. Splitting a
+            // hero's only stack, you can type all of it away and the window
+            // shows 0 left, but OK keeps one. Where the other side must keep
+            // one, the slider lands one step too far, and the next arrow
+            // click moves two creatures.
             m_splitSlider->SetState(m_destinationTroops);
             updateArmy = 1;
             break;

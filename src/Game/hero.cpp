@@ -752,6 +752,9 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 
     obscure_cell();
 
+    // Retail bug: this sends the player whose turn it is, not the hero's
+    // owner. Move an ally's hero out of the garrison while you visit the
+    // ally's town, and the other machines show the hero as yours.
     SendMapChange(&CMCRecruitHero(id, point, giCurPlayer));
 }
 
@@ -4008,6 +4011,9 @@ void hero::UpdateStats()
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.extra = reinterpret_cast<int>(gText);
 
+    // Retail bug: the spell points text is not redrawn here. Put on or take
+    // off an artifact that gives Knowledge, and the hero screen keeps
+    // showing the old maximum.
     for (i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", gpHVHero->GetPrimarySkill(i));
         msg.codeY = i + THeroScreenWindow::PRIMARY_VALUE_FIRST_ID;

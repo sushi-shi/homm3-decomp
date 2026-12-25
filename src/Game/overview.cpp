@@ -1604,6 +1604,10 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 6:
                 index = codeY - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID;
+                // Retail bug: Dismiss is always offered here. You can
+                // dismiss the last creatures of a hero who visits the town,
+                // and the hero is left without an army. The hero list above
+                // and the garrison check for this.
                 gpGame->ViewArmy(
                     gpGame->GetHero(currTown->occupyingHero)->heroArmy,
                     index, NULL, currTown, VIEW_ARMY_X, VIEW_ARMY_Y,

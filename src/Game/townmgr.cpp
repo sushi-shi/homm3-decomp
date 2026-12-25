@@ -1145,6 +1145,10 @@ void townManager::SetupExtraStuff()
 {
     if (townCheat) {
         for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
+            // Retail bug: the cheat ignores the town's own limits. It builds
+            // a Shipyard without water and buildings the map forbids. A
+            // horde building comes before its dwelling, which then counts as
+            // built, and the town has none of those creatures for hire.
             if (!(currTown->HasBuilding(i, true))
                 && (gTownEligibleBuildMask[currTown->townType] & bitNumber[i]))
                 currTown->BuildBuilding(i, false, true);
@@ -1928,6 +1932,9 @@ void townManager::SetupTown(bool fade)
     NewStrips();
 
     loadedTownType = currTown->townType;
+    // Retail bug: divideStatus is not cleared here. Click Split for a stack
+    // and then another town: RedrawTownScreen below reads the stack through
+    // the empty srcStrip and the game crashes.
     destStrip = NULL;
     srcStrip = NULL;
     currStrip = NULL;
@@ -3201,6 +3208,10 @@ int TMageGuildWindow::WindowHandler(message& msg)
                 town* thisTown = gpTownManager->currTown;
                 level = slot / MAGE_GUILD_COLUMNS;
                 column = slot % MAGE_GUILD_COLUMNS;
+                // Retail bug: this comes before the test for an empty slot.
+                // With the Aurora Borealis, the empty places of the guild
+                // wall react too: they show this text under the mouse and
+                // open the message on a click.
                 if (thisTown->townType == eTownConflux
                     && thisTown->HasBuilding(HOLY_GRAIL_ID, true)) {
                     NormalDialog(
@@ -5161,6 +5172,11 @@ buildingPopup:
             }
             break;
         case KEYCODE_SPACE:
+            // Retail bug: nothing checks who owns the two heroes. Press
+            // Space while visiting an ally's town with a hero in its
+            // garrison: your hero goes into the garrison and leaves your
+            // list of heroes. When the hero comes out again, the hero
+            // belongs to the ally.
             if (currTown->occupyingHero != eHeroNone
                 && currTown->garrisonHero != eHeroNone)
                 DoCommand(TOWN_COMMAND_SWAP_HEROES, false, NULL);
@@ -6528,6 +6544,9 @@ void townManager::DoTownGate()
         currTown = gpGame->GetTown(gpWindowManager->dialogReturn);
         MoveHero(fromTown, currTown);
 
+        // Retail bug: g_activeTownSlot keeps the old town. The list on the
+        // right still marks the town the hero left, and a click on that town
+        // does nothing.
         ChangeTown(true);
 
         currTown->ApplySpecialBuildingEffect(

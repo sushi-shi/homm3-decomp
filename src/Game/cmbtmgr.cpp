@@ -1297,6 +1297,11 @@ void combatManager::InitNonVisualVars()
                     Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillAttack, 20);
                 break;
             case eTownFortress:
+                // Retail bug: the two bonuses are swapped against the town's
+                // own texts. The player reads "Glyphs of Fear, +2 defense"
+                // for the first building, but the garrison hero gets +2
+                // Attack from it. The second one, "Blood Obelisk, +2
+                // attack", gives +2 Defense.
                 if (combatTown->HasBuilding(const_blood_obelisk, true))
                     Heroes[COMBAT_DEFENDER]->AdjustPrimarySkill(ePriSkillAttack, 2);
                 if (combatTown->HasBuilding(const_glyphs_of_fear, true))

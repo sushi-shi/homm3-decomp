@@ -197,6 +197,10 @@ void HeroExtra::initialize(THeroID heroId)
     bCustomSecondarySkills = false;
     bCustomArmies = false;
     GroupFormation = 0;
+    // Retail bug: the artifacts of an earlier map stay in this record. A map
+    // with fewer backpack items, or without the fifth misc slot, replaces
+    // only the first entries. The hero then starts with the old items as
+    // well.
     bCustomArtifacts = false;
     m_hasCustomBiography = false;
     m_biography = std::string();
@@ -3450,6 +3454,9 @@ OD_ADDRESS(0x5430b0, 0x1cd)
 DC_LOC(3842, 109)
 int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
 {
+    // Retail bug: a new game turns the town building cheat off, but loading
+    // one does not. The next town screen in the loaded game then builds
+    // everything, without marking its player as a cheater.
     SetupOrigData();
     if (bIsOrigData)
         return 0;
@@ -3778,10 +3785,11 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                 && sMapHeader.PlayerSlotAttributes[i].GenerateHero
                 && playerHeroFaces[i] != eHeroNone) {
                 THeroID HeroID = playerHeroFaces[i];
-                // Retail bug: load_map frees every hero again, so this
-                // reservation is lost. A computer player in an earlier slot
-                // can draw the same hero (CreateTownHeroes), and two
-                // players start with one hero between them.
+                // Retail bug: load_map below fills this table again from the
+                // map header, so the hero you chose counts as free once more.
+                // A random hero of the map, or a computer player in an
+                // earlier slot (CreateTownHeroes), can then get the same
+                // hero, and both players have that hero in their lists.
                 heroAllocInfo[HeroID] = static_cast<signed char>(i);
                 if (gpGame->sSetup.startingHero[i] == eHeroNone)
                     gpGame->sSetup.startingHero[i] = HeroID;
@@ -5528,6 +5536,9 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
 
     case eVCDefeatMonster:
+        // Retail bug: the kind of monster is not saved. Load a game whose
+        // goal is to defeat a monster, and the goal's text names the monster
+        // left over from before or a wrong one.
         write_uchar(outfile, m_victoryCondition.MonsterX);
         write_uchar(outfile, m_victoryCondition.MonsterY);
         write_uchar(outfile, m_victoryCondition.MonsterZ);

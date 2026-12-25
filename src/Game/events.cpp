@@ -4758,6 +4758,9 @@ void advManager::EventSound(int eventID, int extraInfo)
     case TAVERN:
     case TRADING_POST:
     case WAR_MACHINE_FACTORY:
+        // Retail bug: the Freelancer's Guild is missing from this whole
+        // list. A visit to it is silent, while the other places to trade
+        // have a sound.
         sample_name = DATA_COMPGEN(0x00677790, storeSampleName, "Store.wav");
         break;
     case DRAGON_CITY:

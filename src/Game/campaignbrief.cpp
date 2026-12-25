@@ -99,6 +99,10 @@ void TCampaignBrief::Select(int which)
         }
         BroadcastMessage(msg);
 
+        // Retail bug: the bonus chosen for another region stays chosen, and
+        // Begin stays enabled. If this region has fewer bonuses, none of
+        // them is given. In a list of starting heroes or earlier maps, the
+        // game reads past the end.
         if (!m_campaign->get_scenario(which)->get_bonus_count()) {
             widget* ok = GetWidget(DIALOG_RETURN_OK);
             if (ok)
