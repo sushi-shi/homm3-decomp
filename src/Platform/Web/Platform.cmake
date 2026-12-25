@@ -21,6 +21,7 @@ set(HOMM3_PLATFORM_SOURCES
   Web/Page.cpp
   Web/System.cpp
   Web/Time.cpp
+  Web/ReadAhead.cpp
   Web/Writer.cpp)
 
 # C++ exceptions are caught through JavaScript, the kind of exception handling

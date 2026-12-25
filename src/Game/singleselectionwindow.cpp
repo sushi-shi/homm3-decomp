@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -33,6 +34,7 @@
 #include "csprite.h"
 #include "font.h"
 #include "gametypewindow.h"
+#include "gzfile.h"
 #include "global.h"
 #include "herotraits.h"
 #include "iconwdgt.h"
@@ -63,6 +65,7 @@
 #include "Platform/Thread.h"
 #include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
+#include "Platform/ReadAhead.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
 
@@ -311,6 +314,7 @@ i32 g_wasHuman[kNumPlayers] = {0};
 // UpdateGameVars restores this snapshot when the save dialog has no
 // current file. The campaign briefing borrows the same pointer.
 game* saveHeader = NULL;
+static const char g_savesFolder[] = "games";
 // The filename editor reduces the save list from eighteen rows to sixteen.
 static i32 g_scenarioListVisibleRows = 0;
 
@@ -996,8 +1000,9 @@ public:
     {
         // The players of a network game name a scenario by its place in the list,
         // which must not depend on their languages.
-        const char* sa = gbRemoteOn ? a.m_title : a.get_title();
-        const char* sb = gbRemoteOn ? b.m_title : b.get_title();
+        const bool asTheyAre = gbRemoteOn || m_byFileName;
+        const char* sa = asTheyAre ? a.m_title : a.get_title();
+        const char* sb = asTheyAre ? b.m_title : b.get_title();
         char nameA[256] = " ";
         char nameB[256] = " ";
 
@@ -1038,6 +1043,28 @@ public:
         return a.m_header.iVersion < b.m_header.iVersion;
     }
 };
+
+// Compares two files of a list by their numbers.
+template <class Compare>
+class f_number_order {
+    std::vector<GameSelectionHeadersStruct>* m_rows;
+    Compare m_compare;
+
+public:
+    f_number_order(std::vector<GameSelectionHeadersStruct>* rows, Compare compare)
+        : m_rows(rows), m_compare(compare)
+    {
+    }
+
+    bool operator()(i32 a, i32 b) { return m_compare((*m_rows)[a], (*m_rows)[b]); }
+};
+
+template <class Compare>
+void sortList(HeaderList& list, Compare compare)
+{
+    originalSort(list.m_order.begin(), list.m_order.end(),
+                 f_number_order<Compare>(&list.m_rows, compare));
+}
 }  // namespace
 
 static void SliderChatWindow(i32 state, heroWindow* parent_window)
@@ -1853,6 +1880,9 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     sortWhich = SORT_MAPS_BY_NAME;
     filterSize = 0;
     pNewPlayerUpdateMan = NULL;
+    m_shownList = &m_fileHeaders;
+    m_isReading = false;
+    m_backWaits = false;
     chatShowing = false;
     receivingMaps = false;
     saveGameEdit = NULL;
@@ -2300,7 +2330,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
         SetupNewGameMode();
     StopMouseThread();
 
-    if (SelectionHeaders.size() > 0 || saveGameMode)
+    if (shownCount() > 0 || saveGameMode)
         SetDifficultyHiLite();
     SetHumanSlot();
 
@@ -2332,7 +2362,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     if (saveGameMode) {
         SetFocus(ENTRY_SCENARIO_NAME_1_ID);
         saveGameEdit->SetAutoDraw(true);
-        if (SelectionHeaders.size() == 0)
+        if (shownCount() == 0)
             SetCurrentMap(-1, false);
         UpdateAllyEnemyFlags(false);
     }
@@ -2347,7 +2377,7 @@ const char* TSingleSelectionWindow::get_file_directory() const
     if (m_randomMapMode)
         return "random_maps";
     if (loadGameMode || saveGameMode)
-        return "games";
+        return g_savesFolder;
     return "maps";
 }
 
@@ -2774,7 +2804,7 @@ void TSingleSelectionWindow::UpdateMainWindow()
     ShowWidget(EXPERT_ID);
     ShowWidget(IMPOSSIBLE_ID);
     ShowWidget(BEGIN_ID);
-    if (SelectionHeaders.size() == 0 && loadGameMode)
+    if (shownCount() == 0 && loadGameMode)
         GetWidget(BEGIN_ID)->enable(false);
 }
 
@@ -2980,7 +3010,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 
     fileSlider->show();
     fileSlider->SetResolution(
-        SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
+        shownCount() - (g_scenarioListVisibleRows - 1));
     fileSlider->enable(IsHost());
     fileSlider->SetState(currentIndex);
 
@@ -3532,57 +3562,383 @@ i32 TSingleSelectionWindow::GetFileSpecNbr()
     return (loadGameMode || saveGameMode) + campaignMode;
 }
 
-void TSingleSelectionWindow::GetHeaders(
-    std::vector<GameSelectionHeadersStruct>& headers)
+namespace {
+struct PathLess {
+    bool operator()(const std::string& a, const std::string& b) const
+    {
+        return stricmp(a.c_str(), b.c_str()) < 0;
+    }
+};
+
+// The headers read since the program started, by game path. A header counts
+// only while its file is unchanged.
+template <class Header>
+class HeaderCache {
+    struct Entry {
+        platform::FoundFile file;
+        Header header;
+    };
+    typedef std::map<std::string, Entry, PathLess> Entries;
+    Entries m_entries;
+
+public:
+    // NULL for a file that has to be read.
+    const Header* find(const std::string& path, const platform::FoundFile& file) const
+    {
+        typename Entries::const_iterator entry = m_entries.find(path);
+        if (entry == m_entries.end() || !platform::isUnchanged(entry->second.file, file))
+            return NULL;
+        return &entry->second.header;
+    }
+    void keep(const std::string& path, const platform::FoundFile& file, const Header& header)
+    {
+        Entry& entry = m_entries[path];
+        entry.file = file;
+        entry.header = header;
+    }
+    void forget(const std::string& path) { m_entries.erase(path); }
+};
+
+HeaderCache<NewSMapHeader> g_mapHeaders;
+HeaderCache<t_save_game_header> g_savedHeaders;
+
+std::string pathIn(const char* folder, const char* name)
 {
-    // Retail bug: the scan has no bound check before indexing this array.
-    platform::FoundFile* mapNames = new platform::FoundFile[5000];
-    i32 count = 0;
-    intptr_t res;
-    change_to_file_directory();
-    res = platform::findFirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
+    return std::string(folder) + "\\" + name;
+}
+
+// What was read of a file ahead of its use.
+class TBeginningFile : public TAbstractFile {
+public:
+    TBeginningFile(const std::string& beginning)
+        : m_wantsMore(false), m_beginning(beginning), m_at(0)
+    {
+    }
+    virtual u32 read(void* data, u32 size)
+    {
+        const u32 left = m_beginning.size() - m_at;
+        if (size > left) {
+            m_wantsMore = true;
+            size = left;
+        }
+        memcpy(data, m_beginning.data() + m_at, size);
+        m_at += size;
+        return size;
+    }
+    virtual u32 write(const void*, u32) { return 0; }
+
+    // The file itself is to be read.
+    bool m_wantsMore;
+
+private:
+    const std::string& m_beginning;
+    u32 m_at;
+};
+
+bool readSavedHeader(const std::string& path, const platform::FoundFile& file,
+                     t_save_game_header& header)
+{
+    if (const t_save_game_header* known = g_savedHeaders.find(path, file)) {
+        header = *known;
+        return true;
+    }
+    try {
+        TGzFile infile(file, path.c_str());
+        if (header.load(&infile))
+            return false;
+    } catch (const TGzFile::TOpenFailure&) {
+        return false;
+    }
+    g_savedHeaders.keep(path, file, header);
+    return true;
+}
+
+bool readMapHeader(const std::string& path, const platform::FoundFile& file,
+                   const std::string* beginning, NewSMapHeader& header)
+{
+    // In a campaign the reader changes the header.
+    const bool keeps = !gbInCampaign;
+    if (keeps) {
+        if (const NewSMapHeader* known = g_mapHeaders.find(path, file)) {
+            header = *known;
+            return true;
+        }
+    }
+    if (beginning) {
+        TBeginningFile infile(*beginning);
+        NewSMapHeader read;
+        if (read.Read(&infile, 0) >= 0 && !infile.m_wantsMore) {
+            gpGame->setNormalVictory(read.m_victoryCondition);
+            header = read;
+            if (keeps)
+                g_mapHeaders.keep(path, file, header);
+            return true;
+        }
+    }
+    try {
+        TGzFile infile(file, path.c_str());
+        // A map that ends early is listed with what could be read of it.
+        const bool whole = header.Read(&infile, 0) >= 0;
+        // Read does this to the header of the game.
+        gpGame->setNormalVictory(header.m_victoryCondition);
+        if (keeps && whole)
+            g_mapHeaders.keep(path, file, header);
+    } catch (const TGzFile::TOpenFailure&) {
+        return false;
+    }
+    return true;
+}
+
+// A file of the list, read beside the game (Platform/ReadAhead.h).
+class TListedFile : public platform::FileWork {
+public:
+    virtual void run(const std::string& data) { m_file.readMap(data); }
+    static platform::FileWork* create() { return new TListedFile; }
+
+    language::TReadFile m_file;
+};
+
+// A list with no more new files than this is read before the window opens.
+const i32 LIST_READ_AT_ONCE = 8;
+const i32 LIST_TURN_MS = 30;
+// The flags of allies and enemies.
+const i32 FLAGS_X = 456;
+const i32 FLAGS_Y = 402;
+
+// The maps that are read ahead.
+std::vector<platform::FoundFile> g_mapsAhead;
+
+bool areReadAhead(const std::vector<platform::FoundFile>& maps)
+{
+    if (maps.empty() || maps.size() != g_mapsAhead.size())
+        return false;
+    for (i32 i = 0; i < maps.size(); ++i) {
+        if (!platform::isUnchanged(g_mapsAhead[i], maps[i]))
+            return false;
+    }
+    return true;
+}
+
+bool startMapsAhead(const std::vector<platform::FoundFile>& maps)
+{
+    if (!platform::startReadAhead(maps, TListedFile::create))
+        return false;
+    g_mapsAhead = maps;
+    return true;
+}
+}  // namespace
+
+void readMapsAhead()
+{
+    std::vector<platform::FoundFile> maps;
+    platform::FoundFile found;
+    platform::changeFolder("maps");
+    const intptr_t res = platform::findFirst(fileSpec[0], &found);
     if (res != -1) {
-        ++count;
-        while (platform::findNext(res, &mapNames[count]))
-            ++count;
+        do
+            maps.push_back(found);
+        while (platform::findNext(res, &found));
         platform::closeFind(res);
     }
     platform::changeFolder("..");
+    if (maps.size() <= LIST_READ_AT_ONCE || !startMapsAhead(maps))
+        return;
+    // The one asked for last is read first.
+    for (i32 i = maps.size() - 1; i >= 0; --i)
+        platform::readAhead(i);
+}
 
-    language::MapsMayHaveChanged();
-    headers.clear();
-    GameSelectionHeadersStruct mapHeader;
-    const char* pszDir = get_file_directory();
-    for (i32 x = 0; x < count; ++x) {
-        if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
-            if (!IsMultiPlayer()
-                    || mapHeader.m_header.maxNumHumanPlayers >= 2)
-                headers.push_back(mapHeader);
+void endMapsAhead()
+{
+    platform::endReadAhead();
+    g_mapsAhead.clear();
+}
+
+void forgetSavedGame(const char* filename)
+{
+    g_savedHeaders.forget(pathIn(g_savesFolder, filename));
+}
+
+// The original set up a new game for every file it listed, in which
+// hero::initialize draws two numbers for each hero. They are still drawn, so
+// that the game that follows gets the same random sequence.
+static void skipNewGameDraws()
+{
+    for (i32 i = 0; i < 2 * kNumHeroes; ++i)
+        platform::msvcRand();
+}
+
+void TSingleSelectionWindow::GetHeaders(HeaderList& headers)
+{
+    std::vector<platform::FoundFile> mapNames;
+    platform::FoundFile found;
+    intptr_t res;
+    change_to_file_directory();
+    res = platform::findFirst(fileSpec[GetFileSpecNbr()], &found);
+    if (res != -1) {
+        do
+            mapNames.push_back(found);
+        while (platform::findNext(res, &found));
+        platform::closeFind(res);
+    }
+    std::vector<platform::FoundFile> withTexts;
+    if (!loadGameMode && !saveGameMode && !mapNames.empty()) {
+        withTexts = mapNames;
+        res = platform::findFirst("*.lang", &found);
+        if (res != -1) {
+            do
+                withTexts.push_back(found);
+            while (platform::findNext(res, &found));
+            platform::closeFind(res);
         }
     }
-    delete[] mapNames;
+    platform::changeFolder("..");
+
+    language::FilesWereListed(get_file_directory(), withTexts);
+    language::MapsMayHaveChanged();
+    headers.clear();
+    // The list starts from a game without heroes or towns.
+    if (!saveGameMode && mapNames.size() > 0)
+        gpGame->SetupOrigData();
+    m_listedFiles.swap(mapNames);
+    m_nextFile = 0;
+    m_listSetup = gpGame->sSetup;
+
+    // Other players see the same list, so it is read at once for them. So are
+    // the few saved games and random maps.
+    if (!loadGameMode && !saveGameMode && !m_randomMapMode && !IsMultiPlayer()) {
+        std::vector<i32> unknown;
+        for (i32 x = 0; x < m_listedFiles.size(); ++x) {
+            if (!isKnown(m_listedFiles[x]))
+                unknown.push_back(x);
+        }
+        if (unknown.size() > LIST_READ_AT_ONCE
+                && (areReadAhead(m_listedFiles) || startMapsAhead(m_listedFiles))) {
+            // Those from the main menu on are there already or in work.
+            for (i32 i = unknown.size() - 1; i >= 0; --i)
+                platform::readAhead(unknown[i]);
+            i32 ready = 0;
+            for (i32 x = 0; x < m_listedFiles.size(); ++x)
+                ready += platform::isReadAhead(x);
+            m_isReading = true;
+            if (ready < m_listedFiles.size()) {
+                m_codePageButton->hide();
+                // As the original has it, without the shadow of the label beside it.
+                flagBack->Save(FLAGS_X, FLAGS_Y);
+                return;
+            }
+        }
+    }
+    for (; m_nextFile < m_listedFiles.size(); ++m_nextFile)
+        readFile(headers, m_nextFile);
     setMapHeaders(&headers);
+    stopReading();
+}
+
+// Whether listing the map takes no reading.
+bool TSingleSelectionWindow::isKnown(const platform::FoundFile& file) const
+{
+    return !gbInCampaign
+        && g_mapHeaders.find(pathIn(get_file_directory(), file.name), file) != NULL;
+}
+
+// Lists a file, or leaves out one that cannot be read.
+void TSingleSelectionWindow::readFile(HeaderList& headers, i32 number)
+{
+    // SetupOrigData has made the draws of the first file.
+    if (!saveGameMode && number > 0)
+        skipNewGameDraws();
+    TListedFile* ahead =
+        m_isReading ? static_cast<TListedFile*>(platform::takeRead(number)) : NULL;
+    GameSelectionHeadersStruct row;
+    if (GetHeader(get_file_directory(), m_listedFiles[number], m_listSetup,
+                  ahead ? &ahead->m_file.beginning() : NULL, &row) == 0
+            && (!IsMultiPlayer() || row.m_header.maxNumHumanPlayers >= 2)) {
+        if (ahead)
+            language::UseReadMap(row.get_map(), ahead->m_file);
+        headers.add(row);
+    }
+    delete ahead;
+}
+
+void TSingleSelectionWindow::continueReading()
+{
+    const u32 begun = GameTime::Get();
+    while (m_nextFile < m_listedFiles.size() && GameTime::ElapsedSince(begun) < LIST_TURN_MS) {
+        if (!platform::isReadAhead(m_nextFile) && !isKnown(m_listedFiles[m_nextFile]))
+            break;
+        readFile(m_fileHeaders, m_nextFile++);
+    }
+    if (m_nextFile == m_listedFiles.size())
+        finishReading();
+}
+
+// What SetupNewGameMode and the constructor do with a list that is there.
+void TSingleSelectionWindow::finishReading()
+{
+    setMapHeaders(&m_fileHeaders);
+    stopReading();
+    HighlightFile(g_mapFileName);
+    SetCurrentMap(currentMap, false);
+    if (shownCount() > 0)
+        SetDifficultyHiLite();
+    SetHumanSlot();
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    DrawWindow(false);
+    this->Update();
+}
+
+void TSingleSelectionWindow::stopReading()
+{
+    if (m_isReading)
+        endMapsAhead();
+    m_isReading = false;
+    m_listedFiles.clear();
+    // Files may come and go from now on.
+    language::FilesWereListed(std::string(), std::vector<platform::FoundFile>());
+}
+
+// While the list is read, of the player's input only Back counts, for when it
+// is there. True when there is nothing else to do with the message.
+bool TSingleSelectionWindow::waitForList(message& msg)
+{
+    if (!m_isReading)
+        return false;
+    if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_DESELECT && msg.codeY == BACK_ID)
+        m_backWaits = true;
+    if (gpMouseManager->GetFrame() != ADV_WAIT_POINTER)
+        gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+    continueReading();
+    msg.id = MESSAGE_NONE;
+    if (m_isReading)
+        return true;
+    if (!m_backWaits)
+        return true;
+    m_backWaits = false;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_DESELECT;
+    msg.codeY = BACK_ID;
+    return false;
 }
 
 // Never read.
 // HighlightFile overwrites the initial false value on both paths.
-void TSingleSelectionWindow::setMapHeaders(
-    std::vector<GameSelectionHeadersStruct>* list)
+void TSingleSelectionWindow::setMapHeaders(HeaderList* list)
 {
     bool b;
 
-    SelectionHeaders = *list;
+    showList(*list);
     currentMap = 0;
-    if (SelectionHeaders.size() == 0 && loadGameMode)
+    if (list->size() == 0 && loadGameMode)
         notifyNoSaved = true;
 
     sortDirection = false;
     sortWhich = SORT_MAPS_BY_SIZE;
     SortMaps(SORT_MAPS_BY_VERSION, false, false);
 
-    if (SelectionHeaders.size() > 0) {
+    if (shownCount() > 0) {
         fileSlider->SetResolution(
-            SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+            shownCount() - g_scenarioListVisibleRows + 1);
         b = false;
         if (saveGameMode || loadGameMode)
             b = HighlightFile(lastSaveName);
@@ -3593,7 +3949,7 @@ void TSingleSelectionWindow::setMapHeaders(
             BackupGameHeaders(gpGame, saveHeader);
         } else {
             SetCurrentMap(currentMap, false);
-            lastDiff = SelectionHeaders[currentMap].m_setup.difficulty;
+            lastDiff = shown(currentMap).m_setup.difficulty;
             UpdateGameVars();
         }
     }
@@ -3603,45 +3959,59 @@ void TSingleSelectionWindow::setMapHeaders(
 i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
                                       GameSelectionHeadersStruct* pHeader)
 {
-    i32 gameFileProblem = 0;
-
-    strcpy(gpGame->sSetup.m_path, dir);
-    strcpy(gpGame->sSetup.cFilename, cFilename);
-    gpGame->sSetup.bThisFileInitialized = 0;
-
+    platform::FoundFile file;
+    platform::changeFolder(dir);
+    const intptr_t search = platform::findFirst(cFilename, &file);
+    platform::changeFolder("..");
+    if (search == -1)
+        return 1;
+    platform::closeFind(search);
     if (!saveGameMode)
         gpGame->SetupOrigData();
+    return GetHeader(dir, file, gpGame->sSetup, NULL, pHeader);
+}
 
+// Leaves the running game as it is.
+i32 TSingleSelectionWindow::GetHeader(const char* dir, const platform::FoundFile& file,
+                                      const SGameSetupOptions& baseSetup,
+                                      const std::string* beginning,
+                                      GameSelectionHeadersStruct* pHeader)
+{
+    i32 gameFileProblem = 0;
+
+    const std::string path = pathIn(dir, file.name);
     if (loadGameMode || saveGameMode) {
-        if (pHeader->m_saved.load(NULL))
+        t_save_game_header saved;
+        if (!readSavedHeader(path, file, saved))
             return 1;
-        pHeader->m_header = pHeader->m_saved.get_map_header();
-        pHeader->m_setup = pHeader->m_saved.get_setup();
+        pHeader->m_saved = saved;
+        pHeader->m_header = saved.get_map_header();
+        pHeader->m_setup = saved.get_setup();
+        strcpy(pHeader->m_setup.cFilename, file.name);
+        memcpy(pHeader->m_heroAvailability, gpGame->heroAllocInfo,
+               sizeof(pHeader->m_heroAvailability));
     } else {
-        gpGame->initialize_new_game(1, 0, NULL, NULL);
-        if (!gpGame->sSetup.bThisFileInitialized)
+        NewSMapHeader header;
+        if (!readMapHeader(path, file, beginning, header))
             return 1;
-        pHeader->m_header = gpGame->sMapHeader;
-        pHeader->m_setup = gpGame->sSetup;
+        SGameSetupOptions setup = baseSetup;
+        if (!setUpPlayers(setup, header, GAME_DIFFICULTY_NORMAL))
+            return 1;
+        strcpy(setup.m_path, dir);
+        strcpy(setup.cFilename, file.name);
+        pHeader->m_header = header;
+        pHeader->m_setup = setup;
+        for (i32 heroId = 0; heroId < kNumHeroes; ++heroId)
+            pHeader->m_heroAvailability[heroId] = header.heroAvailability(heroId);
     }
 
-    memcpy(pHeader->m_heroAvailability, gpGame->heroAllocInfo,
-           sizeof(pHeader->m_heroAvailability));
     CharacterSet::copy(pHeader->m_title, pHeader->m_header.Name.original().c_str(),
                        sizeof(pHeader->m_title) - 1);
     CharacterSet::copy(pHeader->m_description,
                        pHeader->m_header.Description.original().c_str(),
                        sizeof(pHeader->m_description) - 1);
 
-    if (dir[0])
-        platform::changeFolder(dir);
-    platform::FileHandle hFile = platform::openForReading(cFilename);
-    if (hFile != platform::noFile) {
-        platform::getFileTime(hFile, &pHeader->m_fileTime);
-        platform::closeFile(hFile);
-    }
-    if (dir[0])
-        platform::changeFolder("..");
+    pHeader->m_fileTime = file.changed;
 
     if (loadGameMode || saveGameMode) {
         if (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_AB
@@ -3712,8 +4082,8 @@ void TSingleSelectionWindow::update_code_page()
 void TSingleSelectionWindow::next_code_page()
 {
     language::ChooseNextCodePage(get_current_map());
-    if (currentMap >= 0 && static_cast<u32>(currentMap) < SelectionHeaders.size())
-        m_descriptionWidget->set_text(SelectionHeaders[currentMap].get_description());
+    if (currentMap >= 0 && static_cast<u32>(currentMap) < shownCount())
+        m_descriptionWidget->set_text(shown(currentMap).get_description());
     update_code_page();
     DrawWindow(false);
     this->Update();
@@ -3723,7 +4093,7 @@ void TSingleSelectionWindow::next_code_page()
 // selected row again before copying both player tables.
 void TSingleSelectionWindow::UpdateGameVars()
 {
-    if (SelectionHeaders.size() == 0)
+    if (shownCount() == 0)
         return;
 
     if (m_randomMapSelected) {
@@ -3740,18 +4110,16 @@ void TSingleSelectionWindow::UpdateGameVars()
         return;
     }
 
-    // Retail bug: the strict comparison admits an index equal to the size,
-    // such as the first map of an empty list.
-    if (SelectionHeaders.size() < static_cast<u32>(currentMap))
+    if (shownCount() <= static_cast<u32>(currentMap))
         return;
 
-    update_game_vars(SelectionHeaders[currentMap]);
+    update_game_vars(shown(currentMap));
 
     if (campaignMode)
         gpGame->sSetup.turnDuration = TURN_DURATION_UNLIMITED;
 
     if (loadGameMode) {
-        GameSelectionHeadersStruct& loaded = SelectionHeaders[currentMap];
+        GameSelectionHeadersStruct& loaded = shown(currentMap);
         memcpy(gpGame->playerDead, loaded.m_saved.get_player_dead(),
                sizeof(loaded.m_saved.m_playerDead));
         memcpy(g_wasHuman, loaded.m_saved.get_was_human(),
@@ -3847,6 +4215,9 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
 {
     i32 i;
 
+    if (m_isReading)
+        stopReading();
+
     if (!loadGameMode && !saveGameMode && gbRemoteOn) {
         if (pDPlay)
             pDPlay->SetNetMsgHandler(NULL);
@@ -3901,16 +4272,16 @@ const char* TSingleSelectionWindow::GetFileName(i32 which)
     }
     if (loadGameMode != 0 || saveGameMode != 0) {
         const char* mapName;
-        if (SelectionHeaders.size() > 0
-                && SelectionHeaders.size() > static_cast<u32>(which))
-            mapName = SelectionHeaders[which].get_title();
+        if (shownCount() > 0
+                && shownCount() > static_cast<u32>(which))
+            mapName = shown(which).get_title();
         else
             mapName = (*GameText)[GENERAL_TEXT_EMPTY];
         if (strlen(mapName) == 0)
             mapName = (*GameText)[GENERAL_TEXT_UNNAMED];
         return mapName;
     }
-    return SelectionHeaders[which].m_setup.cFilename;
+    return shown(which).m_setup.cFilename;
 }
 
 const char* TSingleSelectionWindow::GetMapName(i32 which)
@@ -3920,11 +4291,11 @@ const char* TSingleSelectionWindow::GetMapName(i32 which)
     if (which == -1)
         return gpGame->sSetup.cFilename;
     if (loadGameMode || saveGameMode)
-        return SelectionHeaders[which].m_setup.cFilename;
+        return shown(which).m_setup.cFilename;
     const char* mapName;
     if (which >= 0
-            && SelectionHeaders.size() > static_cast<u32>(which))
-        mapName = SelectionHeaders[which].get_title();
+            && shownCount() > static_cast<u32>(which))
+        mapName = shown(which).get_title();
     else
         mapName = (*GameText)[GENERAL_TEXT_EMPTY];
     if (strlen(mapName) == 0)
@@ -3951,7 +4322,7 @@ void GetLCText(LossConditionStruct* lc, char* sText)
 
 void TSingleSelectionWindow::DrawBasicMapInfo()
 {
-    if (SelectionHeaders.size() == 0 && saveGameMode == 0)
+    if (shownCount() == 0 && saveGameMode == 0)
         return;
     NewSMapHeader* mp = &gpGame->sMapHeader;
     VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
@@ -3961,11 +4332,11 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
                                              : GetFileName(currentMap),
         gpWindowManager->screenBitmap,
         422, 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED);
-    if (currentMap != -1
+    if (currentMap >= 0 && currentMap < static_cast<i32>(shownCount())
             && (loadGameMode != 0 || saveGameMode != 0 || m_randomMapMode != 0)) {
         char tempText[100];
         platform::FileDate date =
-            platform::localFileDate(m_fileHeaders[currentMap].m_fileTime);
+            platform::localFileDate(shown(currentMap).m_fileTime);
         sprintf(tempText,
                 "%d/%d/%d - %d:%02d",
                 date.month, date.day, date.year, date.hour, date.minute);
@@ -4029,8 +4400,8 @@ i32 TSingleSelectionWindow::Update()
     DrawBasicMapInfo();
     if (inScenarioOptions) {
         i32 rows = g_scenarioListVisibleRows;
-        if (SelectionHeaders.size() < static_cast<u32>(g_scenarioListVisibleRows))
-            rows = SelectionHeaders.size();
+        if (shownCount() < static_cast<u32>(g_scenarioListVisibleRows))
+            rows = shownCount();
         smallFont->DrawBoundedString(
             (*GameText)[GENERAL_TEXT_MAP_SIZES], gpWindowManager->screenBitmap,
             25, 52, 132, 32, font::PRIMARY_HIGHLIGHT, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -4041,8 +4412,8 @@ i32 TSingleSelectionWindow::Update()
                 textColor = font::WHITE_HIGHLIGHT;
             else
                 textColor = font::WHITE;
-            if (SelectionHeaders.size() > static_cast<u32>(i + currentIndex)) {
-                mp = &SelectionHeaders[i + currentIndex].m_header;
+            if (shownCount() > static_cast<u32>(i + currentIndex)) {
+                mp = &shown(i + currentIndex).m_header;
                 vc = &mp->m_victoryCondition;
                 lc = &mp->m_lossCondition;
                 i32 frame;
@@ -4062,8 +4433,8 @@ i32 TSingleSelectionWindow::Update()
                     break;
                 }
                 if ((saveGameMode != 0 || loadGameMode != 0)
-                        && SelectionHeaders[i + currentIndex].m_saved.m_campaignGame != 0) {
-                    switch (SelectionHeaders[i + currentIndex].m_saved.m_campaign.iCurrentCampaign) {
+                        && shown(i + currentIndex).m_saved.m_campaignGame != 0) {
+                    switch (shown(i + currentIndex).m_saved.m_campaign.iCurrentCampaign) {
                     case CAMPAIGN_GOOD1:
                     case CAMPAIGN_GOOD2:
                     case CAMPAIGN_NEUTRAL1:
@@ -4095,7 +4466,7 @@ i32 TSingleSelectionWindow::Update()
                 sprintf(temp,
                         "%d/%d",
                         mp->numPlayers,
-                        SelectionHeaders[i + currentIndex].m_header.maxNumHumanPlayers);
+                        shown(i + currentIndex).m_header.maxNumHumanPlayers);
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap,
                     26, y, 30, 25, font::TColor(textColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -4259,7 +4630,7 @@ void TSingleSelectionWindow::SetHumanSlot()
                         mp->PlayerSlotAttributes[q].CanBeComputer = 1;
                     }
                 }
-                if (IsHost() && SelectionHeaders.size() > 0) {
+                if (IsHost() && shownCount() > 0) {
                     CNetPlayerHandlerPlayer* player;
                     player = GetThisPlayer();
                     if (player) {
@@ -4267,7 +4638,7 @@ void TSingleSelectionWindow::SetHumanSlot()
                         if (m_randomMapSelected)
                             header = &m_localHeader;
                         else
-                            header = &SelectionHeaders[currentMap];
+                            header = &shown(currentMap);
                         player->m_playerPos = x;
                         player->m_townType = header->m_setup.alignment[x];
                     }
@@ -4325,47 +4696,35 @@ void TSingleSelectionWindow::OnSortMaps(i32 how)
 void TSingleSelectionWindow::SortMaps(i32 how, bool sendSortMsg,
                                       bool bUpdate)
 {
-    i32 x;
-    std::vector<GameSelectionHeadersStruct>& src = get_header_list();
+    HeaderList& src = get_header_list();
     currentIndex = 0;
     currentMap = 0;
     switch (how) {
     case SORT_MAPS_BY_NAME:
-        originalSort(src.begin(), src.end(),
-                     f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
+        sortList(src, f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
         break;
     case SORT_MAPS_BY_PLAYERS:
-        originalSort(src.begin(), src.end(),
-                     f_number_compare(sortDirection));
+        sortList(src, f_number_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VERSION:
-        originalSort(src.begin(), src.end(),
-                     f_version_compare(sortDirection, saveGameMode || loadGameMode));
+        sortList(src, f_version_compare(sortDirection, saveGameMode || loadGameMode));
         break;
     case SORT_MAPS_BY_SIZE:
-        originalSort(src.begin(), src.end(),
-                     f_size_compare(sortDirection));
+        sortList(src, f_size_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VICTORY:
-        originalSort(src.begin(), src.end(),
-                     f_victory_compare(sortDirection));
+        sortList(src, f_victory_compare(sortDirection));
         break;
     case SORT_MAPS_BY_LOSS:
-        originalSort(src.begin(), src.end(),
-                     f_loss_compare(sortDirection));
+        sortList(src, f_loss_compare(sortDirection));
         break;
     }
-    SelectionHeaders.clear();
-    for (x = 0; x < src.size(); ++x) {
-        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
-            SelectionHeaders.push_back(src[x]);
-        }
-    }
+    showList(src);
     if (gbRemoteOn && IsHost() && sendSortMsg) {
         CSortMapsMsg msg(how, sortDirection);
         TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
-    if (SelectionHeaders.size() > 0)
+    if (shownCount() > 0)
         UpdateGameVars();
     fileSlider->SetState(currentIndex);
     if (bUpdate) {
@@ -4383,7 +4742,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
         return;
 
     if (!flagBack->IsSaved())
-        flagBack->Save(456, 402);
+        flagBack->Save(FLAGS_X, FLAGS_Y);
     else if (update)
         flagBack->Restore(false);
 
@@ -4421,14 +4780,18 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     if (update) {
         DrawWindow(false, ALLY_FLAG1_ID, ENEMY_FLAG8_ID);
         DrawWindow(false, ENEMY_TEXT_ID, ENEMY_TEXT_ID);
-        gpWindowManager->UpdateScreen(456, 402, 290, 25);
+        gpWindowManager->UpdateScreen(FLAGS_X, FLAGS_Y, 290, 25);
     }
 }
 
 void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
 {
-    if (map >= static_cast<i32>(SelectionHeaders.size()))
+    if (map >= static_cast<i32>(shownCount()))
         return;
+    // Page Up and Page Down keep the distance to the top row, which means
+    // nothing while no file is chosen.
+    if (map < -1)
+        map = -1;
     message msg;
     mapChanged = currentMap != map || saveGameMode;
     currentMap = map;
@@ -4436,7 +4799,7 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
         if (m_randomMapSelected)
             m_currentHeader = &m_localHeader;
         else
-            m_currentHeader = &SelectionHeaders[currentMap];
+            m_currentHeader = &shown(currentMap);
         if (saveGameMode) {
             strcpy(lastSaveName, m_currentHeader->m_setup.cFilename);
             strtok(lastSaveName,
@@ -4584,7 +4947,17 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
     }
 }
 
-std::vector<GameSelectionHeadersStruct>& TSingleSelectionWindow::get_header_list()
+void TSingleSelectionWindow::showList(HeaderList& list)
+{
+    m_shownList = &list;
+    m_shownRows.clear();
+    for (i32 place = 0; place < list.size(); ++place) {
+        if (filterSize == 0 || filterSize == list[place].m_header.Size)
+            m_shownRows.push_back(list.m_order[place]);
+    }
+}
+
+HeaderList& TSingleSelectionWindow::get_header_list()
 {
     if (m_randomMapMode)
         return m_randomMapHeaders;
@@ -4593,18 +4966,13 @@ std::vector<GameSelectionHeadersStruct>& TSingleSelectionWindow::get_header_list
 
 void TSingleSelectionWindow::SetFilter(i32 size)
 {
-    std::vector<GameSelectionHeadersStruct>& src = get_header_list();
+    HeaderList& src = get_header_list();
     filterSize = size;
     currentIndex = 0;
     currentMap = 0;
-    SelectionHeaders.clear();
-    for (i32 x = 0; x < src.size(); ++x) {
-        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
-            SelectionHeaders.push_back(src[x]);
-        }
-    }
-    if (SelectionHeaders.size() > 0) {
-        m_currentHeader = &SelectionHeaders[0];
+    showList(src);
+    if (shownCount() > 0) {
+        m_currentHeader = &shown(0);
         UpdateGameVars();
     }
     message msg;
@@ -4629,8 +4997,8 @@ void TSingleSelectionWindow::SetFilter(i32 size)
         break;
     }
     BroadcastMessage(msg);
-    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
-    SetCurrentMap(SelectionHeaders.size() > 0 ? 0 : -1, false);
+    fileSlider->SetResolution(shownCount() - (g_scenarioListVisibleRows - 1));
+    SetCurrentMap(shownCount() > 0 ? 0 : -1, false);
     DrawWindow(false);
     Update();
     if (gbRemoteOn != 0 && IsHost()) {
@@ -5267,14 +5635,14 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             textIndex = msg.codeY - SCENARIO_NAME_1_ID;
             SetCurrentMap(textIndex + currentIndex, true);
         } else {
-            if (r >= SelectionHeaders.size())
+            if (r >= shownCount())
                 break;
             if (GameTime::ElapsedSince(clickTime) < LIST_DOUBLE_CLICK_MS) {
                 bExitFlag = OnBeginGame();
                 break;
             }
             clickTime = GameTime::Get();
-            if (SelectionHeaders.size() > r && IsHost())
+            if (shownCount() > r && IsHost())
                 SetCurrentMap(r, true);
         }
         break;
@@ -5453,6 +5821,9 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
     bool bExitFlag = false;
     PollSound();
 
+    if (waitForList(msg))
+        return MESSAGE_DISPATCH_CONSUME;
+
     if (loadGameMode && notifyNoSaved) {
         notifyNoSaved = false;
         NormalDialog((*GameText)[GENERAL_TEXT_NO_SAVED_GAMES], NORMAL_DIALOG_DEFAULT);
@@ -5504,15 +5875,15 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
             case KEYCODE_DOWN:
                 if (!inScenarioOptions)
                     break;
-                if (currentMap < SelectionHeaders.size() - 1
+                if (currentMap + 1 < static_cast<i32>(shownCount())
                         && !saveGameMode) {
                     i32 newMap = currentMap + 1;
                     if (newMap > currentIndex + g_scenarioListVisibleRows - 1) {
                         ++currentIndex;
                         if (currentIndex
-                                > SelectionHeaders.size() - g_scenarioListVisibleRows)
+                                > shownCount() - g_scenarioListVisibleRows)
                             currentIndex =
-                                SelectionHeaders.size() - g_scenarioListVisibleRows;
+                                shownCount() - g_scenarioListVisibleRows;
                         fileSlider->SetState(currentIndex);
                     }
                     DrawWindow(false);
@@ -5539,10 +5910,10 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
                 if (inScenarioOptions) {
                     i32 currentMapOff = currentMap - currentIndex;
                     i32 nextIndex = currentIndex + g_scenarioListVisibleRows - 1;
-                    if (SelectionHeaders.size() <= static_cast<u32>(g_scenarioListVisibleRows))
+                    if (shownCount() <= static_cast<u32>(g_scenarioListVisibleRows))
                         break;
-                    if (nextIndex > SelectionHeaders.size() - g_scenarioListVisibleRows)
-                        nextIndex = SelectionHeaders.size() - g_scenarioListVisibleRows;
+                    if (nextIndex > shownCount() - g_scenarioListVisibleRows)
+                        nextIndex = shownCount() - g_scenarioListVisibleRows;
                     currentIndex = nextIndex;
                     fileSlider->SetState(currentIndex);
                     DrawWindow(false);
@@ -5968,7 +6339,6 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
                 m_randomMapHeaders[mapFileNameMsg->m_nbr] = mapHeader;
             else
                 m_fileHeaders[mapFileNameMsg->m_nbr] = mapHeader;
-            SelectionHeaders[mapFileNameMsg->m_nbr] = mapHeader;
         } else {
             CMapHeaderRequestMsg msg(mapFileNameMsg->m_randomMapList, mapFileNameMsg->m_nbr);
             TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
@@ -6194,13 +6564,22 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
     receivingMaps = true;
     i32 count = pMsg->m_numMaps;
     loadGameMode = pMsg->m_loadGameMode;
-    m_fileHeaders.clear();
-    m_fileHeaders.resize(count);
-    SelectionHeaders.clear();
-    SelectionHeaders.resize(count);
-    for (i32 i = 0; i < count; ++i)
-        m_fileHeaders[i].m_setup.bThisFileInitialized = 0;
+    receiveList(m_fileHeaders, count);
     return true;
+}
+
+// Makes room for the files the host is about to send, and shows them all.
+void TSingleSelectionWindow::receiveList(HeaderList& list, i32 count)
+{
+    GameSelectionHeadersStruct missing;
+    missing.m_setup.bThisFileInitialized = 0;
+    list.clear();
+    m_shownList = &list;
+    m_shownRows.clear();
+    for (i32 i = 0; i < count; ++i) {
+        list.add(missing);
+        m_shownRows.push_back(i);
+    }
 }
 
 void TSingleSelectionWindow::receive_map_list(CNetMsg* netMsg)
@@ -6210,12 +6589,7 @@ void TSingleSelectionWindow::receive_map_list(CNetMsg* netMsg)
     receivedMaps = false;
     receivingMaps = true;
     i32 count = msg->m_numMaps;
-    m_randomMapHeaders.clear();
-    m_randomMapHeaders.resize(count);
-    SelectionHeaders.clear();
-    SelectionHeaders.resize(count);
-    for (i32 i = 0; i < count; ++i)
-        m_randomMapHeaders[i].m_setup.bThisFileInitialized = 0;
+    receiveList(m_randomMapHeaders, count);
 }
 
 bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
@@ -6234,9 +6608,6 @@ bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
             return false;
         m_fileHeaders[pMsg.m_nbr] = pMsg.m_headerInfo;
     }
-    if (static_cast<u32>(pMsg.m_nbr)
-            < SelectionHeaders.size())
-        SelectionHeaders[pMsg.m_nbr] = pMsg.m_headerInfo;
     return true;
 }
 
@@ -6247,8 +6618,8 @@ bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
     receivingMaps = false;
     if (chatShowing)
         GetWidget(CHAT_TEXT_ID)->show();
-    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
-    if (SelectionHeaders.size() > 0)
+    fileSlider->SetResolution(shownCount() - (g_scenarioListVisibleRows - 1));
+    if (shownCount() > 0)
         UpdateGameVars();
     DrawWindow(false);
     this->Update();
@@ -6453,7 +6824,7 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     currentIndex = 0;
     durationIndex = gpGame->sSetup.turnDuration;
     SetCurrentMap(0, false);
-    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
+    fileSlider->SetResolution(shownCount() - (g_scenarioListVisibleRows - 1));
     for (i32 i = 0; i < kNumPlayers; ++i) {
         CNetPlayerHandlerPlayer* player = &netPlayerHandler.m_humanPlayers[i];
         if (player->IsHuman() && player->dpid != gsThisNetPlayerInfo.dpid)
@@ -6681,7 +7052,7 @@ bool TSingleSelectionWindow::OnBeginGame()
     if (w && (w->status & widget::WIDGET_DISABLED))
         return false;
 
-    if (SelectionHeaders.size() == 0 && !m_randomMapSelected) {
+    if (shownCount() == 0 && !m_randomMapSelected) {
         NormalDialog((*GameText)[GENERAL_TEXT_NO_MAPS_TO_PLAY], NORMAL_DIALOG_DEFAULT);
         return false;
     }
@@ -7056,9 +7427,9 @@ TTownType TSingleSelectionWindow::GetDisplayTown(i32 gamePos)
 TMapOfText TSingleSelectionWindow::get_current_map() const
 {
     if (m_randomMapSelected || currentMap < 0
-            || static_cast<u32>(currentMap) >= SelectionHeaders.size())
+            || static_cast<u32>(currentMap) >= shownCount())
         return language::RunningMap();
-    return SelectionHeaders[currentMap].get_map();
+    return shown(currentMap).get_map();
 }
 
 const char* TSingleSelectionWindow::GetHeroName(i32 gamePos)
@@ -7134,13 +7505,13 @@ void TSingleSelectionWindow::UpdateNames()
 bool TSingleSelectionWindow::HighlightFile(char* filename)
 {
     i32 len = strlen(filename);
-    for (i32 i = 0; i < SelectionHeaders.size(); ++i) {
-        if (strnicmp(filename, SelectionHeaders[i].m_setup.cFilename, len)
+    for (i32 i = 0; i < shownCount(); ++i) {
+        if (strnicmp(filename, shown(i).m_setup.cFilename, len)
                 == 0) {
             currentIndex = i;
             currentMap = i;
-            if (currentIndex + g_scenarioListVisibleRows > SelectionHeaders.size())
-                currentIndex = SelectionHeaders.size() - g_scenarioListVisibleRows;
+            if (currentIndex + g_scenarioListVisibleRows > shownCount())
+                currentIndex = shownCount() - g_scenarioListVisibleRows;
             if (currentIndex < 0)
                 currentIndex = 0;
             fileSlider->SetState(currentIndex);
@@ -7395,27 +7766,26 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
 
 void TSingleSelectionWindow::OnDeleteFile()
 {
-    if (SelectionHeaders.size() == 0 || (gbRemoteOn && !saveGameMode))
+    if (shownCount() == 0 || (gbRemoteOn && !saveGameMode))
         return;
     if (!loadGameMode && !saveGameMode)
         return;
-    char* fileName = SelectionHeaders[currentMap].m_setup.cFilename;
+    // A name typed for a new save has no row.
+    if (currentMap < 0)
+        return;
+    char* fileName = shown(currentMap).m_setup.cFilename;
     sprintf(gText, (*GameText)[GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT], fileName);
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
-    platform::changeFolder("games");
+    platform::changeFolder(g_savesFolder);
     platform::deleteFile(fileName);
+    forgetSavedGame(fileName);
     platform::changeFolder("..");
-    i32 i;
-    for (i = 0; i < m_fileHeaders.size(); ++i) {
-        if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)
-            break;
-    }
-    SelectionHeaders.erase(SelectionHeaders.begin() + currentMap);
-    m_fileHeaders.erase(m_fileHeaders.begin() + i);
-    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
-    if (SelectionHeaders.size() > 0) {
+    m_shownList->remove(m_shownRows[currentMap]);
+    m_shownRows.erase(m_shownRows.begin() + currentMap);
+    fileSlider->SetResolution(shownCount() - (g_scenarioListVisibleRows - 1));
+    if (shownCount() > 0) {
         SortMaps(SORT_MAPS_BY_VERSION, true, true);
         SetCurrentMap(0, true);
     } else {

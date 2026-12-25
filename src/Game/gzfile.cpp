@@ -11,6 +11,13 @@ TGzFile::TGzFile(const char* path, const char* mode)
         throw TOpenFailure();
 }
 
+TGzFile::TGzFile(const platform::FoundFile& found, const char* path)
+    : m_file(platform::openFoundGzFile(found, path))
+{
+    if (m_file == NULL)
+        throw TOpenFailure();
+}
+
 TGzFile::~TGzFile()
 {
     gzclose(m_file);

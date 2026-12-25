@@ -17,13 +17,14 @@
 #ifndef HOMM3_PLATFORM_FILES_H
 #define HOMM3_PLATFORM_FILES_H
 
+#include "fixed_ints.h"
+#include "Platform/OpenFile.h"
+
 #include <cstdint>
 #include <ctime>
 #include <optional>
 #include <string>
 #include <vector>
-
-#include "fixed_ints.h"
 
 namespace platform::files {
 
@@ -55,12 +56,17 @@ struct Entry {
     bool readOnly = false;
     std::uint64_t size = 0;
     std::time_t modified = 0;
+    // The file's own date, under a replay too.
+    std::time_t written = 0;
 };
 std::vector<Entry> list(const char* gamePattern);
 
 // The modification time to report for a file: its own, or under an input
 // replay the replay's fixed day.
 std::time_t modified(std::time_t onDisk);
+
+// The same moment as the game keeps it, in 100 ns units since 1601.
+FileTime fileTime(std::time_t seconds);
 
 // The host descriptor of a handle of Platform/OpenFile.h, or -1.
 i32 descriptor(void* file);

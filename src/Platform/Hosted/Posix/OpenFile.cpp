@@ -142,10 +142,16 @@ void platform::getFileTime(FileHandle file, FileTime* changed)
         host::report("file", "no date of descriptor %d: %s", files::descriptor(file), std::strerror(errno));
         return;
     }
-    u64 value = kUnitsPerSecond
-        * (static_cast<u64>(files::modified(status.st_mtime)) + kSeconds1601To1970);
-    changed->low = static_cast<std::uint32_t>(value);
-    changed->high = static_cast<std::uint32_t>(value >> 32);
+    *changed = files::fileTime(files::modified(status.st_mtime));
+}
+
+platform::FileTime platform::files::fileTime(std::time_t seconds)
+{
+    u64 value = kUnitsPerSecond * (static_cast<u64>(seconds) + kSeconds1601To1970);
+    FileTime time;
+    time.low = static_cast<std::uint32_t>(value);
+    time.high = static_cast<std::uint32_t>(value >> 32);
+    return time;
 }
 
 // A replay keeps to UTC, as its clock does.

@@ -42,6 +42,10 @@ void beforeExit(void (*function)());
 // Ends the program without what beforeExit was given.
 [[noreturn]] void endAtOnce(i32 status);
 
+// Called by the thread that reads ahead (Platform/ReadAhead.h), to leave the
+// game's thread its core.
+void placeReader();
+
 // Tells the player in a window of the system's.
 void showError(const char* caption, const char* text);
 

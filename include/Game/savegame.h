@@ -224,4 +224,9 @@ public:
     }
 };
 
+// The list of saved games keeps the headers it has read until the program
+// ends. A game about to be written must be forgotten: cards keep dates to two
+// seconds, so its date may not show the change.
+void forgetSavedGame(const char* filename);
+
 #endif
