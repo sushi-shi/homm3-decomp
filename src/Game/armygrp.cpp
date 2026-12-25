@@ -268,6 +268,11 @@ i32 TSplitWindow::WindowHandler(message& msg)
                 break;
             }
 
+            // Retail bug: a typed number ignores the two limits. Splitting a
+            // hero's only stack, you can type all of it away and the window
+            // shows 0 left, but OK keeps one. Where the other side must keep
+            // one, the slider lands one step too far, and the next arrow
+            // click moves two creatures.
             m_splitSlider->SetState(m_destinationTroops);
             updateArmy = 1;
             break;
@@ -923,6 +928,9 @@ i32 modify_spell_damage(i32 damage, SpellID spell, TCreatureType creature)
     case eCreatureStoneGolem:
         damage /= 2;
         break;
+    // Retail bug: the rest is rounded down, so a weak spell can do no
+    // damage at all to Gold and Diamond Golems. An ordinary attack does at
+    // least 1.
     case eCreatureGoldGolem:
         damage = damage * 15 / 100;
         break;

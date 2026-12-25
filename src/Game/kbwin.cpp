@@ -146,6 +146,9 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 if (gbForegroundApp) {
                     if (bWasInactive) {
                         g_musicWasPlaying = false;
+                        // Retail bug: this plays the last track even if the
+                        // game had stopped the music before the player
+                        // switched away. g_musicWasPlaying is not used.
                         gpSoundManager->ResumeStream();
                         gpSoundManager->ResumeSamples();
                         if (!gbRemoteOn)

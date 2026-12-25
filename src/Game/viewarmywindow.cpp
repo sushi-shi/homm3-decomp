@@ -180,6 +180,8 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
         ArmyType, morale, this_hero, this_town,
         NULL, NULL, MAGIC_TERRAIN_INVALID, hasAngelicAlliance);
 
+    // Retail bug: This luck is already cut to 3. When the bonuses add up to
+    // more, the description lists the difference as an extra penalty.
     create_luck_widget(group.GetArmyLuck(iarmy, this_hero, this_town, MAGIC_TERRAIN_INVALID, true));
     luck_help = group.get_luck_description(
         ArmyType, luck, this_hero, this_town,

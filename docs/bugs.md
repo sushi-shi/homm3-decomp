@@ -3,7 +3,7 @@
 [Source guide](README.md) | [Shadow of Death and Complete](versions.md) | [Dead code](dead-code/README.md)
 
 The source keeps the original game's mistakes and marks each one with a
-comment that starts `Retail bug:`. There are more than 300, so this page
+comment that starts `Retail bug:`. There are more than 500, so this page
 lists the ones you can notice while playing or making maps. To see the
 rest:
 
@@ -48,6 +48,36 @@ branch can fix some of them with a build option.
 - **"Defeat this monster" calls the whole middle of the map central**, even
   when the monster is at the top or bottom edge.
   ([newgame.cpp](../src/Game/newgame.cpp))
+- **Boots and the Admiral's Hat give endless movement.** Take the boots off
+  before you board a boat or land, put them on again after it, and you gain
+  points every time. (`HeroView`, [hero.cpp](../src/Game/hero.cpp))
+- **A whirlpool can put two enemies on one tile.** If an enemy hero stands
+  on the exit, there is no fight. (`do_event_whirlpool`,
+  [events.cpp](../src/Game/events.cpp))
+- **A dead hero can still get an event.** If a monster beside the event's
+  tile kills the hero, the event is given all the same. (`MoveHero`,
+  [cursor.cpp](../src/Game/cursor.cpp))
+- **The same weeks and tavern heroes can come back.** The puzzle map, a new
+  level and every fight start the random numbers again from a fixed value.
+  (`SRand`, [misc.cpp](../src/Game/misc.cpp))
+- **A flying hero can find no way at all,** not even to a near tile, when
+  the hero has many movement points. (`PushPoint`,
+  [findpath.cpp](../src/Game/findpath.cpp))
+- **A Refugee Camp can switch to Pikemen** until the next week, when
+  something beside it is added or removed. (`calc_cell_extra`,
+  [mapcell.cpp](../src/Game/mapcell.cpp))
+- **A guarded resource can start a fight without asking.** This happens when
+  its maker wrote no message for it. A guarded artifact asks first.
+  (`DoCustomResource`, [events.cpp](../src/Game/events.cpp))
+- **Two players can have the same hero.** The hero you chose can also be
+  drawn for a computer player or for a random hero of the map. (`start_map`,
+  [game.cpp](../src/Game/game.cpp))
+- **A hero can start with artifacts of an earlier map.** They stay in memory
+  when the next map gives the hero fewer. (`HeroExtra::initialize`,
+  [game.cpp](../src/Game/game.cpp))
+- **A new point of Knowledge shows the wrong picture.** The level-up window
+  has the one for spell points. (`TLevelUpWindow`,
+  [levelupwindow.cpp](../src/Game/levelupwindow.cpp))
 
 ## Towns and trading
 
@@ -68,6 +98,17 @@ branch can fix some of them with a build option.
 - **A Golem Factory or Elemental Conflux has the wrong icon** in the
   Kingdom Overview. A condition there assigns a value where it should
   compare one. (`TOverviewWindow`, [overview.cpp](../src/Game/overview.cpp))
+- **Space can give your hero away.** Press it in an ally's town that has a
+  hero in the garrison: your hero goes in and comes out as the ally's.
+  (`townManager::Main`, [townmgr.cpp](../src/Game/townmgr.cpp))
+- **Splitting a stack can crash the game.** Click Split and then another
+  town in the list. (`SetupTown`, [townmgr.cpp](../src/Game/townmgr.cpp))
+- **The Glyphs of Fear and the Blood Obelisk give each other's bonus.** The
+  Glyphs promise defense and give attack. (`InitNonVisualVars`,
+  [cmbtmgr.cpp](../src/Game/cmbtmgr.cpp))
+- **A hero can lose the last creatures** of the army in the Kingdom
+  Overview. While the hero visits a town, Dismiss is always offered there.
+  (`ProcessIconSelect`, [overview.cpp](../src/Game/overview.cpp))
 
 ## Combat
 
@@ -90,6 +131,24 @@ branch can fix some of them with a build option.
   [cmbtmgr.cpp](../src/Game/cmbtmgr.cpp))
 - **The help for a creature's speed label describes its health.**
   (`convertID2HelpID`, [viewarmywindow.cpp](../src/Game/viewarmywindow.cpp))
+- **Cyclopes never run out of rocks for walls.** Shots at a wall are not
+  counted. (`AttackWall`, [army.cpp](../src/Game/army.cpp))
+- **Creatures that shoot twice do so with one shot left.** (`range_attack`,
+  [army.cpp](../src/Game/army.cpp))
+- **Necromancy also raises summoned creatures and clones,** which were never
+  in the army. (`DoVictory`, [command.cpp](../src/Game/command.cpp))
+- **Roland's Swordsmen get no bonus,** only his Crusaders do.
+  (`g_heroSpecificAbilitiesImp`, [hero.cpp](../src/Game/hero.cpp))
+- **Arrow towers do more damage than they show.** The window says 2 to 3 for
+  each archer, but they deal 2 to 4. (`get_tower_string`,
+  [command.cpp](../src/Game/command.cpp))
+- **War machines make a surrender more expensive.** (`get_surrender_cost`,
+  [command.cpp](../src/Game/command.cpp))
+- **Advanced Forgetfulness hits every enemy.** Its description says one
+  stack. ([spelldefs.cpp](../src/Game/spelldefs.cpp))
+- **After 20 stacks nothing more can be summoned or cloned,** even if most
+  of them are dead. (`AbleToSummonElemental`,
+  [spells.cpp](../src/Game/spells.cpp))
 
 ## Computer players
 
@@ -113,6 +172,19 @@ branch can fix some of them with a build option.
 - **The teal and pink players move less.** On the two highest difficulties
   the other computer players get extra movement.
   (`GetMobility`, [hero.cpp](../src/Game/hero.cpp))
+- **Their spells ignore Magic Mirror** and Faerie Dragons. So do yours in
+  automatic combat. (`type_AI_spellcaster::cast_spell`,
+  [ai_tactical.cpp](../src/Game/ai_tactical.cpp))
+- **They never cast Berserk,** although the game can judge the spell for
+  them. (`consider_spell`, [ai_tactical.cpp](../src/Game/ai_tactical.cpp))
+- **Shield, Air Shield and Armorer make a stack look weaker to them,** not
+  stronger. (`get_unit_combat_value`, [army.cpp](../src/Game/army.cpp))
+- **The behavior a map sets for them is never used.** Warrior, builder or
+  explorer is drawn at random. (`start_map`,
+  [game.cpp](../src/Game/game.cpp))
+- **They get no credit for quests** to defeat a hero or monster if they win
+  against another computer player. (`DoCombat`,
+  [events.cpp](../src/Game/events.cpp))
 
 ## Network games
 
@@ -125,6 +197,9 @@ branch can fix some of them with a build option.
   [netmsg.h](../include/Game/netmsg.h))
 - **A team of three is listed as "A, & B, & C".** (`GetTeamNames`,
   [kb.cpp](../src/Game/kb.cpp))
+- **Your gold can be lost** when a computer player attacks a town of yours
+  that has no hero in it. (`SendHeroTownData`,
+  [events.cpp](../src/Game/events.cpp))
 
 ## Saved games
 
@@ -145,6 +220,11 @@ branch can fix some of them with a build option.
 - **Maps for Restoration of Erathia have no Fortress guards.** The
   generator meant to leave out Conflux and is off by one.
   (`readRmgTemplateZones`, [rmg.cpp](../src/Editor/rmg.cpp))
+- **Maps without water can still have some,** as cut-off patches or in the
+  bottom right corner. (`drawIrregularZoneBoundary`,
+  [rmg.cpp](../src/Editor/rmg.cpp))
+- **A prison can be empty** because its hero is one that a player started
+  with. (`pick_hero`, [rmg.cpp](../src/Editor/rmg.cpp))
 
 ## Map and campaign editors
 
@@ -157,3 +237,10 @@ branch can fix some of them with a build option.
 - **A "bring creatures" quest can ask for eight stacks**, one more than a
   hero can carry. (`setQuest`,
   [EditQuestDlg.cpp](../src/Editor/EditQuestDlg.cpp))
+- **Town events mix up the Elementals of a Conflux.** What you enter for
+  Water Elementals goes to the Air Elementals, and so on.
+  (`kElementalGenerator1Traits`,
+  [TownTypeTraits.cpp](../src/Editor/TownTypeTraits.cpp))
+- **The Cage of Warlords and the Blood Obelisk have each other's name.**
+  (`InitializeTownTypeTraitsTable`,
+  [TownTypeTraits.cpp](../src/Editor/TownTypeTraits.cpp))

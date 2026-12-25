@@ -574,6 +574,9 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         sprintf(buffer, "%d(%d)", normal_traits.defenseSkill, defense);
         m_defenseText->SetText(buffer);
 
+        // Retail bug: A Ballista's damage is shown without the hero's Attack
+        // skill, which multiplies the real damage and the figure in the
+        // creature window.
         if (info.sMonInfo.damageLowBound != info.sMonInfo.damageHighBound) {
             sprintf(buffer, "%d-%d", info.sMonInfo.damageLowBound,
                     info.sMonInfo.damageHighBound);

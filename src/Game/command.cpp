@@ -222,6 +222,9 @@ void combatManager::end_placement()
         turn_number = 0;
         if (!IsQuickCombat())
             mainWindow->EndPlacementPhase();
+        // Retail bug: This logs the next round before the first one has
+        // begun. A battle without a tactics phase starts without the
+        // message.
         ResetRound();
     }
 }
@@ -289,6 +292,10 @@ i32 combatManager::Main(message& msg)
             }
 
             case RS_COMBAT_END_PLACEMENT:
+                // Retail bug: The first turn may go to a catapult, but
+                // automate_catapult has already been tried in this pass. The
+                // computer then plays it as a shooter, and it can fire at a
+                // stack.
                 end_placement();
                 NextArmy(true);
                 break;
@@ -997,6 +1004,10 @@ void combatManager::ResetRound()
         if (obstacle.duration > 0) {
             obstacle.duration--;
             if (obstacle.duration == 0) {
+                // Retail bug: a Force Field or Fire Wall that a spell
+                // removed is still in the list and still counts down. When
+                // its time is up, the game releases its sprite again, which
+                // is NULL by now, and crashes.
                 RemoveObstacle(iter - Obstacles.begin());
                 if (obstacle.dispel_effect != eSpellEffectNone)
                     SpellEffect(obstacle.dispel_effect, obstacle.grid_index,
@@ -1197,6 +1208,9 @@ i32 combatManager::GetCommand(i32 newIndex)
                 return SELECT_SPECIAL_ATTACK_BROKEN;
             return SELECT_SPECIAL_ATTACK;
         }
+        // Retail bug: a First Aid Tent cannot fight, but it is offered a
+        // strike at an enemy beside it. The tent has no pictures for an
+        // attack, so carrying it out can crash the game.
         if (currentArmy->ValidPath(newIndex, false)) {
             if (currentArmy->armyType == eCreatureBallista)
                 return SELECT_SPECIAL_ATTACK;
@@ -1489,6 +1503,10 @@ void combatManager::DoVictory(i32 winningGroup)
                 survivingTroops += stack->numTroops;
             }
         }
+        // Retail bug: war machines, arrow towers, clones and summoned
+        // creatures count as survivors too. If all real stacks were raised
+        // only for this battle, a First Aid Tent is enough to leave the
+        // hero without an army.
         if (survivingTroops == 0 && lastAliveSlot != -1)
             Armies[side][lastAliveSlot].numTroops = 1;
     }
@@ -1507,6 +1525,9 @@ void combatManager::DoVictory(i32 winningGroup)
             bool anythingDied = false;
             for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
                 army* stack = &Armies[iLastAliveSideIndex][slot];
+                // Retail bug: Summoned elementals and clones count too, so
+                // necromancy raises troops from creatures that were never in
+                // the army.
                 if (stack->armyType != eCreatureNone) {
                     i32 killed = stack->origNumTroops - stack->numTroops;
                     if (killed > 0) {
@@ -1624,6 +1645,8 @@ i32 combatManager::get_surrender_cost()
 
     for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
         army* currentArmy = &Armies[currControl][slot];
+        // Retail bug: War machines are not skipped, so the price also covers
+        // half of what they cost.
         if (currentArmy->IsActive()
             && !currentArmy->Is(creatureSummoned)
             && currentArmy->numTroops
@@ -2010,6 +2033,9 @@ bool combatManager::process_move_then_attack(message& msg)
                 || current_army->armyType == eCreatureHarpyHag)
             && !current_army->Is(creatureDead)
             && !current_army->IsIncapacitated()) {
+        // Retail bug: Bind does not stop the return. A Harpy that a Dendroid
+        // has just bound flies home and stays rooted there, because the
+        // Dendroid no longer holds the binding and cannot release it.
         current_army->move_to(oldGridIndex, false);
     }
 
@@ -2113,6 +2139,8 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         CastSpell(static_cast<SpellID>(giNextActionExtra),
                   giNextActionGridIndex, eCasterHero, giNextActionGridIndex2, eMasteryNone, 3);
+        // Retail bug: a Blind that Magic Mirror sends back to the active
+        // stack does not end its turn. The blinded stack still acts.
         if (currentArmy->numTroops <= 0)
             iReturn = 1;
         ResetCycleTimers();
@@ -2158,6 +2186,9 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         currentArmy->cast_spell(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
+        // Retail bug: unlike a move or a shot, a creature's spell is not
+        // followed by a check for the end of the battle. The caster can
+        // still get good morale after it killed the last enemy.
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         iReturn = 1;
         ResetCycleTimers();
@@ -2203,6 +2234,10 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_ARMY_DEFENSE:
+        // Retail bug: a stack that defended last round, died before its
+        // turn and is raised while others wait is still marked as
+        // defending. Defend then does nothing and does not end the turn, so
+        // the computer orders it forever.
         if (!currentArmy->Is(creatureDone | creatureDefending)) {
             currentArmy->sMonInfo.attributes |= creatureDone;
             if (InPlacementPhase || currentArmy->Is(creatureSiegeWeapon))
@@ -2277,11 +2312,21 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     TestRaiseDoor();
     if (iReturn) {
+        // Retail bug: Bad morale is rolled here, before
+        // UpdateArmyLuckAndMorale has seen a new stack. Demons raised by a
+        // Pit Lord can freeze from the morale of whoever used that slot
+        // before.
         while (!NextArmy(true)) {
             ResetRound();
         }
     }
+    // Retail bug: When the turn does not end, as after a hero's spell,
+    // nobody clears the input queue. A key pressed during the animation acts
+    // once it is over.
     CheckChangeSelector();
+    // Retail bug: this comes after the next stack was chosen. When Sorrow
+    // or Mirth ends with the round, the first stack of the new round still
+    // rolls for bad morale with the old value.
     UpdateArmyLuckAndMorale();
     gbProcessingCombatAction = 0;
     ResetMouse();
@@ -2430,6 +2475,8 @@ std::string combatManager::get_tower_string(TWallSection wall, i32 archers,
     return format_string(
         (*GameText)[GENERAL_TEXT_COMBAT_TOWER_STATUS_FORMAT],
         akWallTraits[combatTown->townType][wall].name,
+        // Retail bug: Each archer deals 2 to 4, and the attack skill shown
+        // beside it has no effect.
         skill, archers * 2, archers * 3);
 }
 
