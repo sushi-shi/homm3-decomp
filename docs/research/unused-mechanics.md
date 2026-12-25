@@ -46,6 +46,12 @@ Complete) and the map and campaign editors.
   ([10](#10-a-neutral-town-on-the-map)).
 - **A second high score list, where a lower score is better**, is complete in
   the game's data ([11](#11-a-second-high-score-ranking)).
+- **The functions of SoD that nothing calls hold no new rule.** Those that look
+  like game mechanics come from Heroes II, which still uses them
+  ([13](#13-functions-nothing-calls)).
+- **Players already knew about many of the pictures and sounds**, but we found
+  nobody who mentions the tables and the code
+  ([14](#14-what-players-already-knew)).
 
 ## 1. The ninth town is still called "Forge" in two tables
 
@@ -100,7 +106,8 @@ line 421, 0x4eb060).
 
 **What it hints at.** The Rampart was to have a first-level shooter. High that
 it was started, since art, sound and table rows agree. The attack climax frame
-is still 0, so it was dropped before anyone tuned it. High.
+is still 0, so it was dropped before anyone tuned it. High. The idea came from
+Heroes II, where Centaurs do shoot.
 
 **Also there.** The Arch Devil has the same launch point and angles in
 `CRANIM.TXT`, and the plain Gremlin's `AGRMSHOT.WAV` ships although only the
@@ -126,7 +133,8 @@ the rest of the same kind of plan, or copied rows and files. Low.
 
 **What it hints at.** Some creatures were to die in another way in some cases.
 High that it was planned. What would have caused it is not recorded. A golem
-melting from fire or a strong spell is a guess. Low. Dull alternative: extra
+melting from fire or a strong spell is a guess. The remake VCMI plays it when a
+shot kills the stack, which is a guess too. Low. Dull alternative: extra
 art that was never asked for.
 
 ## 4. Special ability animations and sounds
@@ -277,8 +285,9 @@ in the same way (`AVC...`). The survey already found the texts of a tenth town,
 `BldgNeut.txt`.
 
 **What it hints at.** A tenth kind of town, belonging to no faction, was planned
-far enough to reserve its place on the map. Medium to high. Dull alternative: a
-stand-in for the random town, or for a town without an owner.
+far enough to reserve its place on the map. Medium. Dull alternative: a stand-in
+for the random town, as The Cutting Room Floor has it, or for a town without an
+owner.
 
 ## 11. A second high score ranking
 
@@ -299,13 +308,11 @@ small, such as days. Heroes II ranked its campaigns by days. Medium to high.
 | Yellow placeholder pictures for "Diplomat's Suit", "Mire of Neutrality" and "Ironfist of the Ogre" | `AVA0142.def` to `AVA0144.def`, `H3sprite.lod`, not in RoE | the three unused combination artifacts were to lie on the map | high |
 | Pictures "Art 3" and "Art 4" | `AVA0003.def`, `AVA0004.def` | artifacts 3 and 4 are the Catapult and the Ballista: war machines lying on the map | medium |
 | Recruit window backgrounds in three sizes | `RECQ160.PCX`, `RECQ320.PCX`, `RECQ480.PCX`; no program names them | one window each for one, two and three creatures, fitting the unused dwellings 18 and 19 | medium |
-| `armyGroup::DamageGroup(rate)`: every soldier of an army has the given chance to die, and one is spared | [armygrp.cpp](../../src/Game/armygrp.cpp) line 826, SoD 3.1 0x48b120; never called | an event that costs an army a share of its troops | medium |
-| `hero::GiveRandomArtifact`: a random treasure, minor or major artifact, or 1000 gold when none is left | [hero.cpp](../../src/Game/hero.cpp) line 4843, SoD 3.1 0x57c430; never called | a map reward; other code does this now | low |
 | Network messages for one dragged artifact, one backpack item and one creature stack | `RS_ARTIFACT_DROP`, `RS_BACKPACK_DROP`, `RS_MONSTER_DROP`, [netmsg.h](../../include/Game/netmsg.h) line 89; never sent | an online trade between two players, sent item by item | medium |
 | A music choice "none, CD, MIDI" | `MUSIC_TYPE_*`, [systemoptionswindow.h](../../include/Game/systemoptionswindow.h) line 45, with empty help rows | the music option of Heroes II | medium |
-| Multipliers for Logistics, Navigation (up to double) and Archery | [global.cpp](../../src/Game/global.cpp) line 138; never read | older skill rules; Navigation was a multiplier | high |
+| Multipliers for Logistics, Navigation (up to double) and Archery | [global.cpp](../../src/Game/global.cpp) line 138; never read | the rules of Heroes II, with the same numbers | high |
 | 51 heights of a moving wave | [spells.cpp](../../src/Game/spells.cpp) line 4307, 0x6422fc; only the Linux port reads it | a screen ripple effect | medium |
-| The skill of the tower archers is read, then ignored | [cmbtmgr.cpp](../../src/Game/cmbtmgr.cpp) line 2260 | tower damage was to depend on the attack skill | high |
+| The skill of the tower archers is read, then ignored | [cmbtmgr.cpp](../../src/Game/cmbtmgr.cpp) line 2260 | left from Heroes II, where the hero's attack skill and the target's defense count for towers | high |
 | The "Attributes" column, for reference only, calls Hell Hound and Cerberus flyers | `CRTRAITS.TXT`; no program checked treats them so | they flew at some point before release | medium |
 | "max is 3" for wall hit points, while all walls have 2 | `Walls.txt` row 1; the wall lists have room for more | tougher walls for some towns | medium |
 | A crypt picture in the style of the campaign stills | `CslReS5a.pcx`; no program names it | a campaign scene that was cut | medium |
@@ -317,7 +324,68 @@ small, such as days. Heroes II ranked its campaigns by days. Medium to high.
 | Sounds with Heroes II names | `ARMGEDN`, `COLDRAY`, `COLDRING`, `DRGNSLAY`, `MIRRORIM`, `LICHATK2`, `TELPTIN` and others in `Heroes3.snd` | carried over, not planned spells | high |
 | RoE's help table already has a "Custom Campaign" button | RoE `Help.txt`; the RoE game has no such button | custom campaigns were planned for the first game | medium |
 
-## 13. Looked at, nothing there
+## 13. Functions nothing calls
+
+SoD 3.1 was built without optimization, so it still contains the functions that
+nothing calls. Complete dropped them. Our source has them all: about 1,300, most
+of them tiny or made by the compiler, and 182 of more than 26 bytes. The
+[survey](dead-code.md#1-functions-nothing-calls) lists the notable ones. Do any
+hold a mechanic that was planned for Heroes III?
+
+**No.** The ones that look like game rules are left over from Heroes II, and
+there they are in use:
+
+| Function | What it does | What Heroes II uses it for |
+| --- | --- | --- |
+| `armyGroup::DamageGroup` | every soldier has the given chance to die; one of the first stack is spared | battles of the computer player, which are calculated and not fought: the winner loses that share of the army |
+| `playerData::BuildingsOwned` | counts a player's towns that have a building | the computer player values a dwelling 5% less for each one it already owns |
+| `hero::GiveRandomArtifact` | a random artifact, or 1000 gold when none is left | rewards after guarded places and from the Daemon Cave |
+| `combatManager::CombineGroups` | moves one army into another | a hero in a castle under attack adds the garrison to their own army |
+| `combatManager::DoLuck` | the rainbow | good luck ([7](#7-the-luck-rainbow-and-the-bad-luck-sound)) |
+| `army::Strength` | fight value of a stack | the computer player's choices in combat |
+| `army::GetBestDirection` | the best of the six directions to a target | walking and flying to an attack |
+| `game::GetSideDesc` | "You and your ally ..." | the description of a scenario with alliances |
+
+Heroes III replaced each of them with other code. Its computer player simulates
+a battle, for example, instead of rolling for each soldier.
+
+These have no counterpart in Heroes II, and hint at little:
+
+| Function | What it does | Hint | Confidence |
+| --- | --- | --- | --- |
+| `game::record_player_death` | records that a player is out, for the replay of the other players' turns | the replay was to show it | high |
+| `combatManager::DrawCreatureAlpha` | draws a creature see-through on the battlefield | an effect such as a ghost or a clone; none uses it | low |
+| `Bitmap16Bit::GrabAndBlur` | copies a part of the screen and blurs it | a blurred background, for example behind a window | low |
+| `CNetPlayerHandler::SetComputer` | gives a person's seat in a network game to the computer | a choice for the host before the game | medium |
+| `hero::reset_artifacts` | takes all artifacts but the spell book and the catapult | a hero who starts the next scenario of a campaign without them | low |
+
+The rest are helpers for drawing, files, windows, network and the random map
+generator.
+
+## 14. What players already knew
+
+Compared with the page [Unused Content](https://heroes.thelazy.net/index.php/Unused_content)
+of the Heroes 3 wiki, with search results from
+[The Cutting Room Floor](https://tcrf.net/Heroes_of_Might_and_Magic_III:_The_Restoration_of_Erathia/Unused_Graphics_&_Animations)
+and [The Heroes Round Table](https://www.celestialheavens.com/forum/topic/11233),
+and with VCMI's [list of animations](https://github.com/vcmi/vcmi/blob/develop/docs/modders/Animation_Format.md),
+in December 2026.
+
+**Known:** the throwing Centaurs, the special deaths, the special ability
+animations with their sounds, the Market of Time and its place on the two maps,
+the Stone Gaze eyes, bad luck and its sound, the Favorable Winds battlefield, the
+"Neutral Town" picture, the three combination artifacts, the placeholder war
+machines, the Fortress water wheel, the red obelisk, the Faerie Dragon's sound,
+the two victory conditions the editor lacks, and the artifacts that had a price in
+RoE.
+
+**Not found:** "Forge" as the heading of the ninth town in `Walls.txt` and
+`Rmg.txt`, the +600 movement of the Angel Wings and the Ring of the Wayfarer, the
+second high score table, and the functions in section 13. A search can miss a
+forum post, so "not found" does not mean that nobody noticed. The other finds
+were not looked up.
+
+## 15. Looked at, nothing there
 
 - **Videos.** All 180 videos in both archives are named by the game's tables.
 - **Hidden creature abilities.** The creature flags of RoE 1.0, the demo, AB 2.0
@@ -328,10 +396,6 @@ small, such as days. Heroes II ranked its campaigns by days. Medium to high.
 - **The cheat menu and the editors' menus and dialogs.** Nothing beyond what the
   survey lists. A quick read of the editors' menus and texts found no cut
   options.
-- **Uncalled functions in SoD 3.1.** The ones over 250 bytes were looked up.
-  They are drawing, file, sound and library helpers, or already in the survey.
-  Two have no name yet (0x491fc0 and 0x4db1c0). They lie among the picture
-  routines.
 - **Town hall backgrounds per town** (`TPTHBK..`). The same picture in several
   files.
 - **`Serial.txt`**, `CrGenerc.txt` and `objtmplt.txt`. Test and sample data.
