@@ -1900,7 +1900,8 @@ CSprite* ResourceManager::GetSprite(const char* name)
                         CroppedsfHdr.CroppedX, CroppedsfHdr.CroppedY);
                 } else {
                     // Retail bug: The compact frame uses an uninitialized
-                    // encoding from the cropped header.
+                    // encoding from the cropped header. No sprite in the
+                    // game's archives has compact frames.
                     frame = new CSpriteFrame(
                         sequences[sequenceIndex].fname[frameIndex],
                         sfHdr.Width, sfHdr.Height,
@@ -1996,10 +1997,9 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
     return lookup_bitmap_resource(name);
 }
 
-// The caller must first locate the file with PointToBitmapResource.
-//
-// Retail bug: This loop ignores the result of NEXT_ARCHIVE. A missing
-// name takes the search past the end of the archive list.
+// The caller must first locate the file with PointToBitmapResource, as both
+// callers do. The loop ignores the result of NEXT_ARCHIVE, so a missing name
+// would take the search past the end of the archive list.
 //
 // Evidence: Chinese SoD counts down without a test. Complete discards
 // the countdown but retains the row address at 0x55d086.

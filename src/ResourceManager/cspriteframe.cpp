@@ -1425,7 +1425,8 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
     const TOffset* aCellOffset;
 
     if (EncodingMethod == eEncodeGeneralRLE) {
-        // Retail bug: The source x argument is sw, as in DrawTile.
+        // Retail bug: The source x argument is sw, as in DrawTile. The
+        // game never draws a sprite with this encoding here.
         DrawCreature(sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip,
                      flagcolor);
         return;
@@ -1978,6 +1979,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 
     if (EncodingMethod == eEncodeGeneralRLE) {
         // Retail bug: The source x argument is sw, as in DrawAdvObjImpl.
+        // The game never draws a sprite with this encoding here.
         Draw(sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped, true);
         return;
     }

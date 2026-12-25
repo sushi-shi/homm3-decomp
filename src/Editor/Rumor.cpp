@@ -54,7 +54,9 @@ void TRumor::importText(istream* pIStream, EGameVersion version)
 namespace {
 
 // Retail bug: isspace receives each char sign-extended, so a byte from
-// 0x80 up passes a negative value outside the classification table.
+// 0x80 to 0xfe reads in front of the classification table. A name or text
+// made only of such characters can count as blank, and the import of the
+// text file is then refused.
 VA(0x004b495c, 0x49)  // after its first user
 inline bool isAllSpace(const string& text)
 {

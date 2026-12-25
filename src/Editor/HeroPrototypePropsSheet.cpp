@@ -52,8 +52,8 @@ THeroPrototypePropsSheet::THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& g
         throw TAllocationFailure();
     _m_pSpellsPage = std::auto_ptr<THeroPrototypePropsSpellsPage>(
         new THeroPrototypePropsSpellsPage(oldPrototype, &_m_prototype, _m_map.getVersion()));
-    // Retail bug: it tests the artifacts page again here, so a failed
-    // spells page allocation goes unnoticed.
+    // This tests the artifacts page again, not the spells page. It makes no
+    // difference: a failed allocation throws and never gets this far.
     if (!_m_pArtifactsPage.get())
         throw TAllocationFailure();
     AddPage(_m_pGeneralPage.get());
