@@ -2226,8 +2226,7 @@ MAC_ADDRESS(0x04e840, 0x118)
 DC_LOC(2790, 8)
 bool army::can_shoot(const army* excluded) const
 {
-    // Retail bug: A ballista never runs out. Its shots count down past zero
-    // and it keeps shooting.
+    // A ballista never runs out of shots, although they are still counted.
     if (armyType == eCreatureBallista
         || armyType == eCreatureArrowTower)
         return true;
