@@ -9,9 +9,12 @@ on ARM64 Linux: new game, load, walking, a battle, a month of computer turns
 and a random map. The full `ctest` suite has not been completed there, and
 `assets_sounds` fails with Debian's FFmpeg 7.1, which rounds IMA ADPCM with
 a multiplication; the port's decoder gives the format's exact samples for
-all 1,232 sounds, and the game does not use FFmpeg's for them. **It has not run on a console yet**, so the
-parts only the console has (the files of `src/Platform/Switch`, SDL's
-Switch drivers, speed) are untested.
+all 1,232 sounds, and the game does not use FFmpeg's for them. It has run on a
+console, where the speed of the freely scrolled map was measured: 60 frames a
+second, 1064 wide. **The controls have not been checked on a console since
+they became shared with the desktop's gamepads**, nor has every other part
+that only the console has (the files of `src/Platform/Switch`, SDL's Switch
+drivers).
 
 ## Build
 

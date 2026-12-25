@@ -967,7 +967,13 @@ public:
     // Whether the map may still stand where the player left it as their turn
     // begins, to glide from there.
     bool GlidesFromLastTurn(type_point origin);
+    bool SlideMap();
+    void DrawMapStrip(i32 left, i32 top, i32 right, i32 bottom);
+    void DrawChangedSquares(bool animated, bool cycled);
+    bool SquareChanges(i32 x, i32 y, bool animated, bool cycled);
+    void KeepMapPicture();
 #endif
+    void DrawSquares(i32 start_x, i32 start_y, i32 z, const RECT& squares);
     // The view's column and row at a place of the screen, also while the map
     // stands between squares; -1 for a square that is cut by the view's edge:
     //

@@ -58,7 +58,7 @@ void drawPicture()
         fill(80 + i * 20, 420, 20, 40, static_cast<u16>(i));
         fill(80 + i * 20, 460, 20, 40, static_cast<u16>(i << 11 | i << 6 | i));
     }
-    platform::window::markDirty();
+    platform::window::markDirty(platform::window::width() * platform::window::kHeight);
 }
 
 i32 g_moves = 0;

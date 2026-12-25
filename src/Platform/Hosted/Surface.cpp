@@ -39,7 +39,7 @@ struct SurfaceState {
     {
         if (!screen)
             return;
-        window::markDirty();
+        window::markDirty((part.right - part.left) * (part.bottom - part.top));
         trace::event("draw %d %d %d %d 0", static_cast<i32>(part.left),
                      static_cast<i32>(part.top), static_cast<i32>(part.right),
                      static_cast<i32>(part.bottom));

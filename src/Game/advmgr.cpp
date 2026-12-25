@@ -1045,6 +1045,10 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     return eventCell;
 }
 
+// When the map was last scrolled by pixels, and how long after it still goes on.
+static u32 g_scrolledAt = 0;
+const i32 kScrollGoesOn = 50;
+
 i32 advManager::Main(message& msg)
 {
     if (status == STATUS_SUSPENDED)
@@ -1140,7 +1144,10 @@ i32 advManager::Main(message& msg)
     // The original waited for a moment without messages. A pointer that a
     // stick moves gives one for every picture, and the map stood still.
     if (msg.id == MESSAGE_NONE || msg.id == MESSAGE_MOUSE_MOVE) {
-        if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
+        // A map that scrolls draws the animation in its next step. Drawn here
+        // too, it would be drawn twice for one picture.
+        if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])
+            && GameTime::ElapsedSince(g_scrolledAt) > kScrollGoesOn) {
             cursorFrameCount = 0;
             CompleteDraw(false);
             UpdateScreen(1, 0);
@@ -3435,6 +3442,30 @@ static const TTileView& tileView()
     return gbDrawingPuzzle ? fixedView : mapView;
 }
 
+#if HOMM3_SMOOTH_MAP
+// The strip that a map which slid along has to draw anew, in the pixels of a
+// square's place below; NULL for the whole view (SlideMap).
+static const RECT* g_mapStrip = NULL;
+
+// Leaves of a square's part what lies in the strip.
+static bool clipToStrip(i32& baseX, i32& baseY, i32& tilex, i32& tiley, i32& tilew, i32& tileh)
+{
+    if (!g_mapStrip)
+        return true;
+    const i32 left = max(0, static_cast<i32>(g_mapStrip->left) - baseX);
+    const i32 top = max(0, static_cast<i32>(g_mapStrip->top) - baseY);
+    baseX += left;
+    tilex += left;
+    baseY += top;
+    tiley += top;
+    tilew = min(tilew - left, static_cast<i32>(g_mapStrip->right) - baseX);
+    tileh = min(tileh - top, static_cast<i32>(g_mapStrip->bottom) - baseY);
+    return tilew > 0 && tileh > 0;
+}
+#else
+inline bool clipToStrip(i32&, i32&, i32&, i32&, i32&, i32&) { return true; }
+#endif
+
 i32 tileViewOrigin()
 {
     return tileView().origin;
@@ -3475,6 +3506,71 @@ void advManager::DrawAdventureMapGems(bool onPuzzle)
                       gpWindowManager->screenBitmap, right, 508, false, true);
 }
 
+// The map's layers, one over the other. squares are places of the view, the
+// last ones included.
+void advManager::DrawSquares(i32 start_x, i32 start_y, i32 z, const RECT& squares)
+{
+    i32 x;
+    i32 y;
+    for (y = squares.top; y <= squares.bottom; ++y) {
+        for (x = squares.left; x <= squares.right; ++x)
+            DrawGround(start_x + x, start_y + y, z, x, y);
+    }
+
+    if (!gbDrawingPuzzle) {
+        for (y = squares.top; y <= squares.bottom; ++y) {
+            for (x = squares.left; x <= squares.right; ++x)
+                DrawRiver(start_x + x, start_y + y, z, x, y);
+        }
+
+        for (y = squares.top; y <= squares.bottom; ++y) {
+            for (x = squares.left; x <= squares.right; ++x)
+                DrawRoad(start_x + x, start_y + y, z, x, y);
+        }
+
+        for (y = squares.top; y <= squares.bottom; ++y) {
+            for (x = squares.left; x <= squares.right; ++x)
+                DrawUnderlay(start_x + x, start_y + y, z, x, y);
+        }
+    }
+
+    for (y = squares.top; y <= squares.bottom; ++y) {
+        for (x = squares.left; x <= squares.right; ++x)
+            DrawAdvObjShadow(start_x + x, start_y + y, z, x, y);
+    }
+
+    if (bShowRoute && !gbDrawingPuzzle) {
+        for (y = squares.top; y <= squares.bottom; ++y) {
+            for (x = squares.left; x <= squares.right; ++x)
+                DrawArrowShadow(start_x + x, start_y + y, z, x, y);
+        }
+    }
+
+    for (y = squares.top; y <= squares.bottom; ++y) {
+        for (x = squares.left; x <= squares.right; ++x)
+            DrawAdvObj(start_x + x, start_y + y, z, x, y);
+    }
+
+    if (bShowRoute && !gbDrawingPuzzle) {
+        for (y = squares.top; y <= squares.bottom; ++y) {
+            for (x = squares.left; x <= squares.right; ++x)
+                DrawArrow(start_x + x, start_y + y, z, x, y);
+        }
+    }
+
+    if (gpCurPlayer->currHero == eHeroNone)
+        cursorVisible = false;
+    if (cursorVisible)
+        DrawCursorAlpha();
+
+    if (!gbDrawingPuzzle) {
+        for (y = squares.top; y <= squares.bottom; ++y) {
+            for (x = squares.left; x <= squares.right; ++x)
+                DrawShroud(start_x + x, start_y + y, z, x, y);
+        }
+    }
+}
+
 void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, bool bUpdateBottomView)
 {
     PollSound();
@@ -3497,69 +3593,15 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
     cursorDrawn = 0;
     HOMM3_CHECK_MAP_DRAWN();
 
-    i32 x;
-    i32 y;
     // Draw one extra tile on each edge for scrolling.
     i32 drawwidth = tileView().columns;
     i32 drawheight = ADV_TILE_ROWS;
 
-    for (y = -1; y <= drawheight; ++y) {
-        for (x = -1; x <= drawwidth; ++x)
-            DrawGround(start_x + x, start_y + y, z, x, y);
-    }
-
-    if (!gbDrawingPuzzle) {
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawRiver(start_x + x, start_y + y, z, x, y);
-        }
-
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawRoad(start_x + x, start_y + y, z, x, y);
-        }
-
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawUnderlay(start_x + x, start_y + y, z, x, y);
-        }
-    }
-
-    for (y = -1; y <= drawheight; ++y) {
-        for (x = -1; x <= drawwidth; ++x)
-            DrawAdvObjShadow(start_x + x, start_y + y, z, x, y);
-    }
-
-    if (bShowRoute && !gbDrawingPuzzle) {
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawArrowShadow(start_x + x, start_y + y, z, x, y);
-        }
-    }
-
-    for (y = -1; y <= drawheight; ++y) {
-        for (x = -1; x <= drawwidth; ++x)
-            DrawAdvObj(start_x + x, start_y + y, z, x, y);
-    }
-
-    if (bShowRoute && !gbDrawingPuzzle) {
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawArrow(start_x + x, start_y + y, z, x, y);
-        }
-    }
-
-    if (gpCurPlayer->currHero == eHeroNone)
-        cursorVisible = false;
-    if (cursorVisible)
-        DrawCursorAlpha();
-
-    if (!gbDrawingPuzzle) {
-        for (y = -1; y <= drawheight; ++y) {
-            for (x = -1; x <= drawwidth; ++x)
-                DrawShroud(start_x + x, start_y + y, z, x, y);
-        }
-    }
+    const RECT squares = { -1, -1, drawwidth, drawheight };
+    DrawSquares(start_x, start_y, z, squares);
+#if HOMM3_SMOOTH_MAP
+    KeepMapPicture();
+#endif
 
     DrawAdventureMapGems();
 
@@ -4052,7 +4094,7 @@ void advManager::DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT) {
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
     }
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     TDrawParts heroParts[HERO_BOAT_PARTS];
@@ -4256,7 +4298,7 @@ void advManager::DrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 dest
         tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     TDrawParts heroParts[HERO_BOAT_PARTS];
@@ -4380,7 +4422,7 @@ void advManager::DrawRiver(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     riverTileset[thisCell->RiverSet]->DrawTile(
@@ -4442,7 +4484,7 @@ void advManager::DrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
     if (srcY == MAP_HEIGHT - 1)
         tileh -= ADV_TILE_SIZE / 2;
 #endif
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     roadTileset[thisCell->RoadSet]->DrawTile(
@@ -4492,7 +4534,7 @@ void advManager::DrawArrowShadow(i32 srcX, i32 srcY, i32 z, i32 destX,
         tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     arrowTileset->DrawTileShadow(arrow - 1, tilex, tiley, tilew, tileh,
@@ -4539,7 +4581,7 @@ void advManager::DrawArrow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     arrowTileset->DrawTile(arrow - 1, tilex, tiley, tilew, tileh,
@@ -4581,7 +4623,7 @@ void advManager::DrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     if (gbAllBlack || !(GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)) {
@@ -4666,7 +4708,7 @@ void advManager::DrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     if (thisCell->ObjectCellList.size() > 0) {
@@ -4760,7 +4802,7 @@ void advManager::DrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         tilew = view.right - baseX;
     if (baseY + tileh > ADVENTURE_SCREEN_HEIGHT)
         tileh = ADVENTURE_SCREEN_HEIGHT - baseY;
-    if (tilew <= 0 || tileh <= 0)
+    if (tilew <= 0 || tileh <= 0 || !clipToStrip(baseX, baseY, tilex, tiley, tilew, tileh))
         return;
 
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT) {
@@ -7586,6 +7628,195 @@ static void splitPixels(i32 pixel, i32& square, i32& offset)
     offset = square * ADV_TILE_SIZE - pixel;
 }
 
+#if HOMM3_SMOOTH_MAP
+// The map as it was drawn last while it scrolls, without the gems and the chat
+// that stand still over it. It serves the next step for as long as nothing on
+// the map moved on.
+struct TMapPicture {
+    Bitmap16Bit* picture;
+    bool wanted;
+    bool holds;
+    i32 left;
+    i32 top;
+    i32 z;
+    i32 animation;
+    u32 colors;
+    // When the whole map was drawn.
+    u32 drawnAt;
+    i32 watcher;
+};
+static TMapPicture g_mapPicture;
+const i32 kWholeMapPeriod = 1000;
+
+static i32 mapPictureWidth() { return mapViewRight() - mapViewLeft(); }
+
+static void grabMapPicture(i32 left, i32 top)
+{
+    Bitmap16Bit*& picture = g_mapPicture.picture;
+    if (picture && picture->GetWidth() != mapPictureWidth()) {
+        delete picture;
+        picture = NULL;
+    }
+    if (!picture)
+        picture = new Bitmap16Bit(mapPictureWidth(), ADVENTURE_VIEW_HEIGHT);
+    picture->Grab(gpWindowManager->screenBitmap, mapViewLeft(), ADVENTURE_VIEW_TOP);
+    g_mapPicture.left = left;
+    g_mapPicture.top = top;
+}
+
+// Any other drawing of the whole map may show something new.
+void advManager::KeepMapPicture()
+{
+    g_mapPicture.holds = g_mapPicture.wanted && !cursorVisible && !gbDrawingPuzzle && !gbAllBlack;
+    if (!g_mapPicture.holds)
+        return;
+    grabMapPicture(map_origin.x * ADV_TILE_SIZE - scrollX, map_origin.y * ADV_TILE_SIZE - scrollY);
+    g_mapPicture.z = map_origin.z;
+    g_mapPicture.animation = animCtr;
+    g_mapPicture.colors = glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT];
+    g_mapPicture.drawnAt = GameTime::Get();
+    g_mapPicture.watcher = giCurWatchPlayerBit;
+}
+
+// Draws the strip of the view, which may be empty.
+void advManager::DrawMapStrip(i32 left, i32 top, i32 right, i32 bottom)
+{
+    if (left >= right || top >= bottom)
+        return;
+    const RECT strip = { left, top, right, bottom };
+    // The squares it touches, and the row above: roads lie half a square lower.
+    // The view starts at most two squares left of or above square 0.
+    const i32 x = mapViewOrigin() + scrollX - 2 * ADV_TILE_SIZE;
+    const i32 y = scrollY - 2 * ADV_TILE_SIZE;
+    const RECT squares = {
+        max(-1, (left - x) / ADV_TILE_SIZE - 2), max(-1, (top - y) / ADV_TILE_SIZE - 3),
+        min(mapViewColumns(), (right - 1 - x) / ADV_TILE_SIZE - 2),
+        min(static_cast<i32>(ADV_TILE_ROWS), (bottom - 1 - y) / ADV_TILE_SIZE - 2)
+    };
+    g_mapStrip = &strip;
+    DrawSquares(map_origin.x, map_origin.y, map_origin.z, squares);
+    g_mapStrip = NULL;
+}
+
+// Whether a square of the map looks different once the animation goes on, or
+// the colors of water, lava and rivers cycle (PollSound).
+bool advManager::SquareChanges(i32 x, i32 y, bool animated, bool cycled)
+{
+    if (x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT)
+        return false;
+    NewmapCell* cell = GetCell(x, y, map_origin.z);
+    if (cycled
+        && (cell->GroundSet == eTerrainWater || cell->GroundSet == eTerrainLava
+            || cell->RiverSet == eRiverClear || cell->RiverSet == eRiverMuddy
+            || cell->RiverSet == eRiverLava))
+        return true;
+    if (!animated)
+        return false;
+    for (i32 i = 0; i < cell->ObjectCellList.size(); ++i) {
+        const i32 object = cell->ObjectCellList[i].ObjectIndex;
+        if (object == monAttackObjIndex || map->Sprites[map->Objects[object].TypeID]->GetNumFrames() > 1)
+            return true;
+    }
+    TDrawParts parts[HERO_BOAT_PARTS];
+    return ScanForHeroOrBoat(x, y, map_origin.z, HERO, parts)
+        || ScanForHeroOrBoat(x, y, map_origin.z, BOAT, parts);
+}
+
+// Draws the squares that look different now, those of a row that touch at once:
+//
+//     . . # # # . . # .
+//         +---+     +
+//        a strip   a strip
+//
+// Each strip also looks at the squares around it, so when most of them changed,
+// as at sea, drawing all is faster.
+void advManager::DrawChangedSquares(bool animated, bool cycled)
+{
+    const i32 columns = mapViewColumns() + 2;
+    const i32 rows = ADV_TILE_ROWS + 2;
+    std::vector<u8> changes(columns * rows);
+    i32 count = 0;
+    for (i32 row = 0; row < rows; ++row)
+        for (i32 column = 0; column < columns; ++column)
+            count += changes[row * columns + column]
+                = SquareChanges(map_origin.x + column - 1, map_origin.y + row - 1, animated, cycled);
+    if (count * 5 > columns * rows * 3) {
+        const RECT all = { -1, -1, mapViewColumns(), ADV_TILE_ROWS };
+        DrawSquares(map_origin.x, map_origin.y, map_origin.z, all);
+        return;
+    }
+    const i32 x = mapViewOrigin() + scrollX - ADV_TILE_SIZE;
+    const i32 y = scrollY - ADV_TILE_SIZE;
+    for (i32 row = 0; row < rows; ++row) {
+        const i32 top = max(0, row * ADV_TILE_SIZE + y);
+        const i32 bottom = min(static_cast<i32>(ADVENTURE_VIEW_HEIGHT), (row + 1) * ADV_TILE_SIZE + y);
+        i32 first = 0;
+        for (i32 column = 0; column <= columns; ++column) {
+            if (column < columns && changes[row * columns + column])
+                continue;
+            DrawMapStrip(max(mapViewLeft(), first * ADV_TILE_SIZE + x), top,
+                         min(mapViewRight(), column * ADV_TILE_SIZE + x), bottom);
+            first = column + 1;
+        }
+    }
+}
+
+// A step of a scrolled map: most of it is the last picture in another place.
+// Water and moving objects change a few times a second, and their squares are
+// drawn again. False when the whole map has to be, which it is once a second
+// in any case.
+//
+//     last picture          moved by (dx, dy)
+//     +-----------+         +--------+--+
+//     |  . . . . .|         |. . . . |##|
+//     |  . . . . .|   -->   |. . . . |##|   # drawn anew
+//     |  . . . . .|         +--------+--+
+//     +-----------+         |###########|
+//                           +-----------+
+bool advManager::SlideMap()
+{
+    PollSound();
+    if (!g_mapPicture.holds || cursorVisible || !bShowIt || gbRemoteOn || gbAllBlack || DebugShowFPS
+        || g_mapPicture.z != map_origin.z || g_mapPicture.watcher != giCurWatchPlayerBit
+        || g_mapPicture.picture->GetWidth() != mapPictureWidth()
+        || GameTime::ElapsedSince(g_mapPicture.drawnAt) > kWholeMapPeriod)
+        return false;
+    const i32 mapLeft = map_origin.x * ADV_TILE_SIZE - scrollX;
+    const i32 mapTop = map_origin.y * ADV_TILE_SIZE - scrollY;
+    const i32 dx = mapLeft - g_mapPicture.left;
+    const i32 dy = mapTop - g_mapPicture.top;
+    const i32 width = mapPictureWidth() - abs(dx);
+    const i32 height = ADVENTURE_VIEW_HEIGHT - abs(dy);
+    if (width <= 0 || height <= 0)
+        return false;
+
+    gpMouseManager->Disable();
+    cursorDrawn = 0;
+    HOMM3_CHECK_MAP_DRAWN();
+    const i32 left = mapViewLeft();
+    const i32 right = mapViewRight();
+    g_mapPicture.picture->Draw(max(0, dx), max(0, dy), width, height, gpWindowManager->screenBitmap,
+                               left + max(0, -dx), ADVENTURE_VIEW_TOP + max(0, -dy), false);
+    DrawMapStrip(dx > 0 ? right - dx : left, 0, dx > 0 ? right : left - dx, ADVENTURE_VIEW_HEIGHT);
+    DrawMapStrip(left, dy > 0 ? ADVENTURE_VIEW_HEIGHT - dy : 0, right,
+                 dy > 0 ? static_cast<i32>(ADVENTURE_VIEW_HEIGHT) : -dy);
+    const bool animated = g_mapPicture.animation != animCtr;
+    const bool cycled = g_mapPicture.colors != glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT];
+    if (animated || cycled)
+        DrawChangedSquares(animated, cycled);
+    g_mapPicture.animation = animCtr;
+    g_mapPicture.colors = glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT];
+    grabMapPicture(mapLeft, mapTop);
+
+    DrawAdventureMapGems();
+    PollSound();
+    chatMan.UpdateWidget(advWindow->ChatTextWidget, true, 20);
+    advWindow->DrawChatText(false);
+    gpMouseManager->Enable();
+    return true;
+}
+#endif
+
 bool advManager::ScrollByPixels(i32 dx, i32 dy)
 {
     const i32 left = limit(-mapViewTileX() * ADV_TILE_SIZE,
@@ -7611,9 +7842,18 @@ bool advManager::ScrollByPixels(i32 dx, i32 dy)
     map_origin.y = row;
     scrollX = offsetX;
     scrollY = offsetY;
+    g_scrolledAt = GameTime::Get();
     if (moved)
         UpdateRadar(true, true, false, false, false);
+#if HOMM3_SMOOTH_MAP
+    if (!SlideMap()) {
+        g_mapPicture.wanted = true;
+        CompleteDraw(false);
+        g_mapPicture.wanted = false;
+    }
+#else
     CompleteDraw(false);
+#endif
     UpdateScreen();
     return true;
 }
