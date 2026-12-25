@@ -15,7 +15,7 @@ game indexes them.
 | What | Where | Status | Confidence |
 | --- | --- | --- | --- |
 | **Bad luck never happens.** "Bad luck descends on the %s" exists, the AI prices bad luck as halving damage, but the combat roll only ever fires for positive luck | GENRLTXT 45; `army::CheckLuck` (DC 0x0475ec, inlined); `AI_value_of_luck` 0x435960, `type_AI_spellcaster::get_fortune_value` 0x438490 | cut mechanic (text + AI model survive) | high |
-| **Market of Time** (object type 50): a name and an enum value, nothing else | ObjNames.txt 50; `MARKET_OF_TIME = 50` (adventureobjecttype.h, Dreamcast roster) | cut object | high |
+| **Market of Time** (object type 50): a name, an enum value and a picture, no behaviour | ObjNames.txt 50; `MARKET_OF_TIME = 50` (adventureobjecttype.h, Dreamcast roster) | cut object | high |
 | **Two- and three-creature dwellings** (Creature Generator 2/3, types 18/19): no templates; a map containing one pops a developer message box | `game::RandomizeEvents` 0x4c0cc0: "CREATURE_GENERATOR_2 found at X:.. Please replace it with the appropriate single generator." / "Invalid Generator" | cut object, debug leftover | high |
 | **Three placeholder artifacts** 141 Diplomat's Suit, 142 Mired in Neutrality, 143 Ironfist of the Ogre: description "This is a kick-ass artifact." | artraits.txt rows 141-143; `g_disabledArtifacts` 0x63b98c in `InitializeArtifactTraitsTable` 0x44cd50 | cut combination artifacts | high |
 | **Four empty creature slots** 122, 124, 126, 128 ("NOT USED (1)".."(4)", sprites `bad1`..`bad4`, level -1) between the Conflux upgraded elementals | CRTRAITS rows 122-128; `g_creatureTypeTraitsStorage` 0x6703b8 | placeholders | high (meaning: likely) |
@@ -102,7 +102,9 @@ game indexes them.
   it), no case in `advManager::DispatchEvent` (0x4a84f0, the visit switch),
   no randomizer, no text in any table, no Dreamcast function (`homm3
   dreamcast find Market` lists only marketplaces/black markets). The name is
-  all that survives. Heroes II has no object of this name, and nothing in this
+  all the code keeps. Its picture ships, and one stands on the map "Titans
+  Winter" ([more](../unused-mechanics.md#5-the-market-of-time-stands-on-a-shipped-map)).
+  Heroes II has no object of this name, and nothing in this
   code says what it did. Cut object, high
   confidence that nothing implements it.
 - **18/19 Creature Generator 2/3** (multi-creature dwellings): no templates.

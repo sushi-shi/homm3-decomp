@@ -324,6 +324,11 @@ void army::LoadResources()
                 sMonInfo.cSamplePrefix);
     armySample[DEFEND_SAMPLE] = ResourceManager::GetSample(gText);
 
+    // Retail bug: The Faerie Dragon is missing here. Its casting sound
+    // ships with the game but is never loaded, so it casts without it.
+    //
+    // Evidence: Both sound archives hold faershot; cast_spell plays
+    // SHOOT_SAMPLE for every caster.
     if (Is(creatureShootingArmy) || armyType == eCreatureCaliph
         || armyType == eCreatureOgreMage) {
         sprintf(gText, DATA_COMPGEN(0x00660a04, shotSampleFormat,

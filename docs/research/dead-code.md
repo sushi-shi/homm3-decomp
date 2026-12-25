@@ -26,15 +26,17 @@ developer leftover, **[bug]** wrong behaviour a player can meet.
   Misfortune lowers it, and the computer player even values it as "half
   damage", but the combat roll only exists for positive luck. The text "Bad
   luck descends on the %s" is never shown (section 3.1).
-- **[cut] A lightning-bolt luck animation.** `combatManager::DoLuck`, a
-  bolt from the top of the screen onto a stack, exists in the Dreamcast port
+- **[cut] A rainbow for good luck.** `combatManager::DoLuck`, an arc in all
+  colours from the edge of the screen to a stack, exists in the Dreamcast port
   and in SoD 3.1, but nothing calls it; good luck shows the "fortune"
   spell effect instead (section 1.1).
 - **[cut] Market of Time** (object 50), the **two- and three-creature
   dwellings** (objects 18/19), **three combination artifacts** (Diplomat's
   Suit, Mired in Neutrality, Ironfist of the Ogre, "This is a kick-ass
   artifact.") and **four creature slots** ("NOT USED (1)".."(4)") survive
-  only as names, data rows or a developer error message (section 3).
+  only as names, data rows, a few pictures or a developer error message
+  (section 3). The pictures are in
+  [unused and unfinished mechanics](unused-mechanics.md).
 - **[hidden] Two victory conditions the map editor cannot make**: "defeat
   every monster on the map" and "survive N days". They work, but only three
   Armageddon's Blade campaign scenarios use them, through hard-coded
@@ -116,7 +118,7 @@ full list.
 
 | Function | Where | What it would do | Notes, confidence |
 | --- | --- | --- | --- |
-| `combatManager::DoLuck(int group, int index)` | od:0x6a5fd0 (348 B), DC 0x1564c4 (spells.cpp:4765); not in our source | Draws a lightning bolt (`DoBolt`, the Lightning Bolt/Chain Lightning renderer) from the screen edge or top onto the stack's middle; the start point depends on the stack's facing and screen position, clamped to 0..799 | A luck visual. Complete's `army::CheckLuck` (army.cpp:2071) shows good luck with `SpellEffect(eSpellEffectFortune)` and "goodluck.82m" instead. Cut effect; high that it is unused, medium on the purpose (inferred from the name and the bolt). |
+| `combatManager::DoLuck(int group, int index)` | od:0x6a5fd0 (348 B), DC 0x1564c4 (spells.cpp:4765); in our source, never called | Draws a rainbow (`DoBolt`, the Lightning Bolt/Chain Lightning renderer, with all colours side by side) from the screen edge or top onto the stack's middle; the start point depends on the stack's facing and screen position, clamped to 0..799 | A luck visual. Complete's `army::CheckLuck` (army.cpp:2071) shows good luck with `SpellEffect(eSpellEffectFortune)` and "goodluck.82m" instead. Cut effect; high that it is unused, high on the purpose (the name, and Heroes II shows good luck as a rainbow). |
 | `hero::GiveRandomArtifact()` | od:0x57c430, DC 0xd3e40, hero.cpp:5262 | Gives a random treasure, minor or major artifact; if none is left, 1000 gold | A generic reward helper with no caller (Pandora's boxes, events and seer huts use their own code). Unused; high. |
 | `armyGroup::DamageGroup(float casualtyRate)` | od:0x48b120, DC 0x4ee08, armygrp.cpp:818 | Kills each creature of every stack with probability `casualtyRate`, sparing the last creature of the first stack unless the rate is >= 0.999 | An attrition mechanic with no user. What it was meant for is not evidenced. Unused; high. |
 | `combatManager::CombineGroups(src, dest)` | od:0x4b5ab0, DC 0x5f1d0, cmbtmgr.cpp:1466 | Merges one army into another: matching stacks first, then free slots | Unused; high. |
@@ -246,7 +248,10 @@ A map file edited by hand to condition 11 or 12 would work. High.
 - **Market of Time** (object 50): named in ObjNames.txt, but no
   Objects.txt template, no arm in the visit switch
   `advManager::DispatchEvent` (0x4a84f0; its index table at 0x4aa95c sends
-  50 to the default) and no code anywhere. High.
+  50 to the default) and no code anywhere. Its picture ships, and one stands
+  on the map "Titans Winter"
+  ([more](unused-mechanics.md#5-the-market-of-time-stands-on-a-shipped-map)).
+  High.
 - **Creature Generator 2 and 3** (objects 18, 19): no templates;
   `game::RandomizeEvents` (0x4c0cc0) would stop on one with a developer
   message box "CREATURE_GENERATOR_2 found at X:%03d - Y:%03d - Z:%03d Please
@@ -288,7 +293,7 @@ added it.)
 
 | Entry | Evidence | Status, confidence |
 | --- | --- | --- |
-| Artifacts 141 Diplomat's Suit, 142 Mired in Neutrality, 143 Ironfist of the Ogre | artraits.txt: description "This is a kick-ass artifact.", no cost; disabled by `g_disabledArtifacts` (0x63b98c) in `InitializeArtifactTraitsTable` (0x44cd50); skipped by every random path and editor list; in no combination recipe (`g_combinationArtifactTable` 0x6938d8 has the twelve real ones); no map sprite (Objects.txt artifacts stop at 140); artevent.txt still has pickup lines ("You trip over the Diplomat's Suit...") | three cut combination artifacts; high |
+| Artifacts 141 Diplomat's Suit, 142 Mired in Neutrality, 143 Ironfist of the Ogre | artraits.txt: description "This is a kick-ass artifact.", no cost; disabled by `g_disabledArtifacts` (0x63b98c) in `InitializeArtifactTraitsTable` (0x44cd50); skipped by every random path and editor list; in no combination recipe (`g_combinationArtifactTable` 0x6938d8 has the twelve real ones); no Objects.txt entry (its artifacts stop at 140), but yellow placeholder pictures ship (`AVA0142.def` to `AVA0144.def`); artevent.txt still has pickup lines ("You trip over the Diplomat's Suit...") | three cut combination artifacts; high |
 | Creatures 122, 124, 126, 128 "NOT USED (1)".."(4)" | zero stats, sprites `bad1`..`bad4`, level -1; every creature list filters level >= 0; no dwelling or town names them | placeholders, each just before a Conflux upgraded elemental (Ice, Magma, Storm, Energy). The base forms became the RoE neutral elementals 112-115, so these slots stayed empty: high on the data, likely on the reason |
 | Creature 149, Arrow Tower | no sprite or sound name; its CRTRAITS row is a copy of the Ammo Cart's ("Unlimited ammunition.") | built by the siege code, never recruited; trivia, medium |
 | The six AB neutrals (Azure, Crystal, Faerie, Rust Dragon, Enchanter, Sharpshooter) | `game::GetRandomMonster` (0x4c92c0) strikes 0x84..0x89 | never a random monster; they appear only where a map places them, from dwellings or banks; design, high |
@@ -340,8 +345,8 @@ added it.)
 - GENRLTXT rows with no reader found, all minor (medium: a computed index
   could reach one): 106 "%s surrenders, and gains safe passage for %d
   gold.", 236-241 alliance phrases, 465 "Bring %s to %s.", 504 "File
-  Corrupted", 528 "Unknown player left the game!", 672 "Do you wish to play
-  a saved game?".
+  Corrupted" (named once, in a branch that is never reached), 528 "Unknown
+  player left the game!", 672 "Do you wish to play a saved game?".
 - Serial.txt ("test", "test 2", "test 3") is loaded by nothing.
 
 Checked and working, so not listed above: Crystal Dragon crystals, Rogue

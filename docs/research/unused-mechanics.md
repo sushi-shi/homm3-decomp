@@ -84,13 +84,14 @@ name was found in the text tables, archives and programs checked.
   there, apart from the Arch Devil.
 - `CNTRSHOT.WAV`, a Centaur shooting sound, is in `Heroes3.snd`. The game loads
   a "shot" sound only for shooters, the Ballista, the Master Genie and the Ogre
-  Mage (`army::LoadResources`, [army.cpp](../../src/Game/army.cpp) line 326,
+  Mage (`army::LoadResources`, [army.cpp](../../src/Game/army.cpp) line 332,
   0x43d9f0). So it is never loaded.
 - The Centaur is not a shooter in the creature table
   ([creaturetype.cpp](../../src/Game/creaturetype.cpp) line 43), and `CRTRAITS.TXT`
   gives it no shots.
 
-All of it is already in RoE. There is no spear among the missile pictures.
+The pictures and the table rows are already in RoE. No RoE sound archive was at
+hand to check the sound. There is no spear among the missile pictures.
 
 One trace can still be glimpsed. The moving creature picture in the recruit and
 army windows picks a random animation, and each throwing pose has a 1% chance
@@ -132,8 +133,8 @@ art that was never asked for.
 
 **What is there.** Animation groups 17 to 19 are called `cs_special_*`. The game
 plays them in two cases only: a dragon's breath that also hits the hex behind
-the target ([army.cpp](../../src/Game/army.cpp) line 1777), and a creature that
-casts a spell (`army::cast_spell`, line 4550, 0x448260). Many creatures that do
+the target ([army.cpp](../../src/Game/army.cpp) line 1782), and a creature that
+casts a spell (`army::cast_spell`, line 4556, 0x448260). Many creatures that do
 neither still have finished frames of their own for it:
 
 | Creature | What the frames show | Own unused sound |
@@ -165,9 +166,10 @@ ability in the game.
 Not every group counts. The hydras and the Psychic and Magic Elemental reuse
 their attack frames, and the Beholders their shooting frames.
 
-**A bug found on the way.** The Faerie Dragon casts its spells in silence.
+**A bug found on the way.** The Faerie Dragon casts without its own sound.
 `FAERSHOT` ships in both sound archives, but `army::LoadResources` names only the
-Master Genie and the Ogre Mage as casters with a sound.
+Master Genie and the Ogre Mage as casters with a sound. The sound of the spell
+itself is still heard.
 
 ## 5. The Market of Time stands on a shipped map
 
@@ -228,7 +230,7 @@ flying.
   lucky stack. It uses the colour mode `BOLT_COLOR_SPECTRUM`: all colours next to
   each other, a rainbow. Nothing calls it. The game shows the Fortune effect.
 - `BADLUCK.WAV` (29,060 bytes) ships in `Heroes3.snd` beside `GOODLUCK.wav`. The
-  good one is played ([army.cpp](../../src/Game/army.cpp) line 2014). No program
+  good one is played ([army.cpp](../../src/Game/army.cpp) line 2019). No program
   names the bad one.
 
 **What it hints at.** Good luck was first shown as in Heroes II, with a rainbow.
@@ -238,7 +240,7 @@ Dull alternative for the sound: it came along with the other Heroes II sounds.
 
 ## 8. The Stone Gaze eyes
 
-**What is there.** `sp13_.def` (117x91, 20 frames, RoE and Complete) shows two
+**What is there.** `sp13_.def` (117x91, 19 frames, RoE and Complete) shows two
 yellow eyes that open and flash. The effects of the creature abilities are
 `sp01_` to `sp12_`, and their names run through the alphabet from Age to
 Regenerate ([spelldefs.cpp](../../src/Game/spelldefs.cpp) lines 228 to 318).
@@ -307,7 +309,7 @@ small, such as days. Heroes II ranked its campaigns by days. Medium to high.
 | The "Attributes" column, for reference only, calls Hell Hound and Cerberus flyers | `CRTRAITS.TXT`; no program checked treats them so | they flew at some point before release | medium |
 | "max is 3" for wall hit points, while all walls have 2 | `Walls.txt` row 1; the wall lists have room for more | tougher walls for some towns | medium |
 | A crypt picture in the style of the campaign stills | `CslReS5a.pcx`; no program names it | a campaign scene that was cut | medium |
-| Pictures for nearly every artifact and spell in the campaign bonus style | `BoArt000.pcx` to `BoArt126.pcx`, `Bo01SumA.pcx` and on, AB archive | any artifact or spell as a campaign start bonus | medium |
+| Pictures for nearly every artifact and spell in the campaign bonus style | `BoArt000.pcx` to `BoArt126.pcx`, `Bo01SumB.pcx` and on, AB archive | any artifact or spell as a campaign start bonus | medium |
 | A water wheel for the Fortress town screen, 34 frames | `TBFRWTRW.DEF` | a building that was dropped or redrawn | medium |
 | A mine lying on snow and its explosion | `SGTWMTA.def`, `SGTWMTB.def` | older art for the Tower's mines; the game uses the Land Mine art | high |
 | Older map pictures: a red-roofed manor, a red obelisk, a pagoda, older Fortress and Inferno towns, a second Angel dwelling | `AvXThrn.def`, `AvXOblR.def`, `AvArtif.def`, `AVCftrc0.def`, `AVCinfc0.def`, `AVG2ang0.def` | replaced art; the manor and the pagoda match no known object | low |
@@ -321,8 +323,8 @@ small, such as days. Heroes II ranked its campaigns by days. Medium to high.
 - **Hidden creature abilities.** The creature flags of RoE 1.0, the demo, AB 2.0
   and Complete were compared. No unreleased ability hides there.
 - **Missile pictures.** Every one is used, and there is no spear.
-- **Other "shooting" animations.** Angels, Wights and Wraiths have them too, but
-  they are copies of the melee attack.
+- **Other "shooting" animations.** Angels, Wights, Wraiths and Hydras have them
+  too, but every frame is a copy from the melee attack.
 - **The cheat menu and the editors' menus and dialogs.** Nothing beyond what the
   survey lists. A quick read of the editors' menus and texts found no cut
   options.
@@ -337,19 +339,3 @@ small, such as days. Heroes II ranked its campaigns by days. Medium to high.
 Not searched: the Dreamcast, Linux and Mac picture archives, the fields of the
 map format that the game reads and ignores, and the contents of the campaign
 files.
-
-## Corrections to the survey
-
-- **Market of Time.** The survey calls it "a name and an enum value, nothing
-  else". It has a finished picture and stands on a shipped map (section 5).
-- **Artifacts 141 to 143.** The survey says there is no map picture for them.
-  `Objects.txt` has no entry, but placeholder pictures ship (section 12).
-- **`DoLuck`.** The survey describes a lightning bolt, and says the function is
-  not in our source. It draws a rainbow, and it is now in the source (section 7).
-- **General text 504, "File Corrupted".** The survey lists it among the texts no
-  code names. One place does name it, in a branch that is never reached
-  ([singleselectionwindow.cpp](../../src/Game/singleselectionwindow.cpp)
-  line 4264).
-- **Bad luck.** The survey has the text and the computer player's valuation. The
-  sound ships as well (section 7).
-- **New bug for the list:** the Faerie Dragon casts without its sound (section 4).
