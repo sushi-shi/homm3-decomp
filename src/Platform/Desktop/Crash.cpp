@@ -68,7 +68,7 @@ void writeScreen(const char* path)
     i32 descriptor = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (descriptor < 0)
         return;
-    const i32 rowBytes = window::kWidth * 3;
+    const i32 rowBytes = window::width() * 3;
     const std::uint32_t imageBytes = rowBytes * window::kHeight;
     u8 header[54] = { 'B', 'M' };
     auto put32 = [&](i32 at, std::uint32_t value) {
@@ -78,16 +78,16 @@ void writeScreen(const char* path)
     put32(2, 54 + imageBytes);
     put32(10, 54);
     put32(14, 40);
-    put32(18, window::kWidth);
+    put32(18, window::width());
     put32(22, window::kHeight);
     header[26] = 1;
     header[28] = 24;
     put32(34, imageBytes);
     if (write(descriptor, header, sizeof(header)) == sizeof(header)) {
-        static u8 row[window::kWidth * 3];
+        static u8 row[(window::kGameWidth + 2 * window::kMostMargin) * 3];
         for (i32 y = window::kHeight - 1; y >= 0; --y) {
-            const std::uint16_t* line = pixels + y * window::kWidth;
-            for (i32 x = 0; x < window::kWidth; ++x) {
+            const std::uint16_t* line = pixels + y * window::width();
+            for (i32 x = 0; x < window::width(); ++x) {
                 i32 r = (line[x] >> 11) & 0x1f;
                 i32 g = (line[x] >> 5) & 0x3f;
                 i32 b = line[x] & 0x1f;
@@ -95,7 +95,7 @@ void writeScreen(const char* path)
                 row[x * 3 + 1] = static_cast<u8>((g << 2) | (g >> 4));
                 row[x * 3 + 2] = static_cast<u8>((r << 3) | (r >> 2));
             }
-            if (write(descriptor, row, sizeof(row)) != static_cast<ssize_t>(sizeof(row)))
+            if (write(descriptor, row, rowBytes) != static_cast<ssize_t>(rowBytes))
                 break;
         }
     }

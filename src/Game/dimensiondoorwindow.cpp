@@ -14,7 +14,7 @@
 
 TDimensionDoorWindow::TDimensionDoorWindow()
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-                BACKDROP)
+                BACKDROP | WIDE_MAP)
 {
     Widgets.reserve(NWIDGETS);
 
@@ -92,15 +92,15 @@ i32 TDimensionDoorWindow::WindowHandler(message& msg)
         // mouse comes back over the same tile, the pointer stays an arrow and
         // a click does nothing.
         if (gpAdvManager->InMapArea(mouseX, mouseY)) {
-            mouseX /= ADV_TILE_SIZE;
-            mouseY /= ADV_TILE_SIZE;
+            mouseX = gpAdvManager->ColumnAt(mouseX);
+            mouseY = gpAdvManager->RowAt(mouseY);
             if (gpAdvManager->lastHoverX != mouseX
                 || gpAdvManager->lastHoverY != mouseY) {
                 gpAdvManager->lastHoverX = mouseX;
                 gpAdvManager->lastHoverY = mouseY;
                 NewmapCell* cell = gpAdvManager->GetCell(
                     gpAdvManager->get_mouse_map_point());
-                if (cell->is_trigger || cell->IsBlocked) {
+                if (!advManager::InSpellRange(mouseX) || cell->is_trigger || cell->IsBlocked) {
                     gpWindowManager->dialogReturn = MAP_SPELL_TARGET_NONE;
                     gpMouseManager->SetPointer(ADV_ARROW_POINTER,
                         mouseManager::ADVENTURE_SET);
@@ -136,7 +136,7 @@ i32 TDimensionDoorWindow::ExitDialog(message& msg)
 
 TSkuttleBoatWindow::TSkuttleBoatWindow()
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-                BACKDROP)
+                BACKDROP | WIDE_MAP)
 {
     Widgets.reserve(NWIDGETS);
 
@@ -202,15 +202,15 @@ i32 TSkuttleBoatWindow::WindowHandler(message& msg)
         // Retail bug: as in Dimension Door, coming back over the same tile
         // leaves the arrow and a click does nothing.
         if (gpAdvManager->InMapArea(msg.mouseX, msg.mouseY)) {
-            mouseX /= ADV_TILE_SIZE;
-            mouseY /= ADV_TILE_SIZE;
+            mouseX = gpAdvManager->ColumnAt(mouseX);
+            mouseY = gpAdvManager->RowAt(mouseY);
             if (gpAdvManager->lastHoverX != mouseX
                 || gpAdvManager->lastHoverY != mouseY) {
                 gpAdvManager->lastHoverX = mouseX;
                 gpAdvManager->lastHoverY = mouseY;
                 NewmapCell* cell = gpAdvManager->GetCell(
                     gpAdvManager->get_mouse_map_point());
-                if (cell->type == BOAT && cell->is_trigger) {
+                if (advManager::InSpellRange(mouseX) && cell->type == BOAT && cell->is_trigger) {
                     gpWindowManager->dialogReturn = MAP_SPELL_TARGET_READY;
                     gpMouseManager->SetPointer(ADV_SKUTTLE_BOAT_POINTER,
                         mouseManager::ADVENTURE_SET);

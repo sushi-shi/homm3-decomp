@@ -223,6 +223,7 @@ void executive::MainLoop()
     gpInputManager->Flush();
     while (!done) {
         Process1WindowsMessage();
+        gpWindowManager->FitScreen();
         execMessage = gpInputManager->GetEvent();
         dispatch = 1;
         currentManager = headManager;

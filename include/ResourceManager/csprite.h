@@ -367,8 +367,8 @@ inline void CSprite::Draw(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw, i32 
                           Bitmap16Bit* dst, i32 dx, i32 dy, bool hflip,
                           bool tblit) const
 {
-    Draw(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-         dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip,
+    Draw(seqnum, framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+         dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip,
          tblit);
 }
 
@@ -376,8 +376,8 @@ inline void CSprite::DrawCreature(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 
                                   i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy,
                                   bool hflip, u16 outcolor) const
 {
-    DrawCreature(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                 dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip, outcolor);
+    DrawCreature(seqnum, framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                 dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip, outcolor);
 }
 
 inline void CSprite::DrawCreatureAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw,
@@ -385,23 +385,23 @@ inline void CSprite::DrawCreatureAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy,
     u16 outcolor) const
 {
     DrawCreatureAlpha(seqnum, framenum, sx, sy, sw, sh,
-        dst->GetMap(), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->CanvasMap(), dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(),
         dst->GetPitch(), hflip, outcolor);
 }
 
 inline void CSprite::DrawAdvObj(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                 Bitmap16Bit* dst, i32 dx, i32 dy, bool hflip) const
 {
-    DrawAdvObj(framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-               dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+    DrawAdvObj(framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+               dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
 }
 
 inline void CSprite::DrawAdvObjWithFlag(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                         Bitmap16Bit* dst, i32 dx, i32 dy,
                                         u16 outcolor, bool hflip) const
 {
-    DrawAdvObjWithFlag(framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                       dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), outcolor,
+    DrawAdvObjWithFlag(framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                       dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), outcolor,
                        hflip);
 }
 
@@ -409,8 +409,8 @@ inline void CSprite::DrawAdvObjWithFlagAlpha(i32 framenum, i32 sx, i32 sy,
     i32 sw, i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy,
     u16 outcolor, bool hflip) const
 {
-    DrawAdvObjWithFlagAlpha(framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                            dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+    DrawAdvObjWithFlagAlpha(framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                            dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(),
                             outcolor, hflip);
 }
 
@@ -418,77 +418,77 @@ inline void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 
                                       Bitmap16Bit* dst, i32 dx, i32 dy,
                                       bool hflip) const
 {
-    DrawAdvObjShadow(framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                     dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+    DrawAdvObjShadow(framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                     dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
 }
 
 inline void CSprite::DrawPointer(i32 framenum, Bitmap16Bit* dst, i32 dx, i32 dy,
                                  bool hflip) const
 {
-    DrawPointer(framenum, dst->GetMap(), dx, dy,
-                dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+    DrawPointer(framenum, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
 }
 
 inline void CSprite::DrawInterface(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                    Bitmap16Bit* dst, i32 dx, i32 dy,
                                    bool hflip) const
 {
-    DrawInterface(framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                  dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+    DrawInterface(framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                  dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
 }
 
 inline void CSprite::DrawTile(i32 tilenum, i32 sx, i32 sy, i32 sw, i32 sh,
                               Bitmap16Bit* dst, i32 dx, i32 dy, bool hflip,
                               bool vflip) const
 {
-    DrawTile(tilenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-             dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+    DrawTile(tilenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+             dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(),
              hflip, vflip);
 }
 
 inline void CSprite::DrawTile(i32 tilenum, Bitmap16Bit* dst, i32 dx, i32 dy,
                               bool hflip, bool vflip) const
 {
-    DrawTile(tilenum, dst->GetMap(), dx, dy, dst->GetPitch(), hflip, vflip);
+    DrawTile(tilenum, dst->CanvasMap(), dst->CanvasX(dx), dy, dst->GetPitch(), hflip, vflip);
 }
 
 inline void CSprite::DrawTileShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                     Bitmap16Bit* dst, i32 dx, i32 dy,
                                     bool hFlipped, bool vFlipped) const
 {
-    DrawTileShadow(framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                   dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hFlipped, vFlipped);
+    DrawTileShadow(framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                   dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hFlipped, vFlipped);
 }
 
 inline void CSprite::DrawShroudTile(i32 tilenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                     Bitmap16Bit* dst, i32 dx, i32 dy,
                                     bool hflip, bool vflip) const
 {
-    DrawShroudTile(tilenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                   dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip, vflip);
+    DrawShroudTile(tilenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                   dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip, vflip);
 }
 
 inline void CSprite::DrawHero(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                               Bitmap16Bit* dst, i32 dx, i32 dy, bool hflip) const
 {
-    DrawHero(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-             dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+    DrawHero(seqnum, framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+             dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
 }
 
 inline void CSprite::DrawHeroShadow(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw,
                                     i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy,
                                     bool hflip) const
 {
-    DrawHeroShadow(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                   dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+    DrawHeroShadow(seqnum, framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                   dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
 }
 
 inline void CSprite::DrawHeroAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy, i32 sw,
                                    i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy,
                                    bool hflip) const
 {
-    DrawHeroAlpha(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                  dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
+    DrawHeroAlpha(seqnum, framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                  dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), hflip);
 }
 
 // Combat heroes use the creature renderer with no outline.
@@ -496,8 +496,8 @@ inline void CSprite::DrawCombatHero(i32 seqnum, i32 framenum, i32 sx, i32 sy, i3
                                     i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy,
                                     bool hflip) const
 {
-    DrawCreature(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(), dx, dy,
-                 dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+    DrawCreature(seqnum, framenum, sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+                 dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(),
                  hflip, 0);
 }
 
@@ -505,8 +505,8 @@ inline void CSprite::DrawSpellEffect(i32 seqnum, i32 framenum, i32 sx, i32 sy, i
                                      i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy,
                                      bool hflip, bool alpha) const
 {
-    DrawSpellEffect(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(),
-                    dx, dy, dst->GetWidth(), dst->GetHeight(),
+    DrawSpellEffect(seqnum, framenum, sx, sy, sw, sh, dst->CanvasMap(),
+                    dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(),
                     dst->GetPitch(), hflip, alpha);
 }
 
@@ -514,7 +514,7 @@ inline void CSprite::DrawAdvObjWithFlagScaled50(i32 framenum, i32 sx, i32 sy, i3
     i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy, u16 outcolor) const
 {
     DrawAdvObjWithFlagScaled50(framenum, sx, sy, sw, sh,
-        dst->GetMap(), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->CanvasMap(), dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(),
         dst->GetPitch(), outcolor);
 }
 
@@ -522,7 +522,7 @@ inline void CSprite::DrawAdvObjShadowScaled50(i32 framenum, i32 sx, i32 sy, i32 
     i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy) const
 {
     DrawAdvObjShadowScaled50(framenum, sx, sy, sw, sh,
-        dst->GetMap(), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->CanvasMap(), dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(),
         dst->GetPitch());
 }
 
@@ -530,7 +530,7 @@ inline void CSprite::DrawTileScaled50(i32 framenum, i32 sx, i32 sy, i32 sw,
     i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy, bool hFlipped, bool vFlipped) const
 {
     DrawTileScaled50(framenum, sx, sy, sw, sh,
-        dst->GetMap(), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->CanvasMap(), dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(),
         dst->GetPitch(), hFlipped, vFlipped);
 }
 
@@ -538,7 +538,7 @@ inline void CSprite::DrawAdvObjWithFlagScaled25(i32 framenum, i32 sx, i32 sy, i3
     i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy, u16 outcolor) const
 {
     DrawAdvObjWithFlagScaled25(framenum, sx, sy, sw, sh,
-        dst->GetMap(), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->CanvasMap(), dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(),
         dst->GetPitch(), outcolor);
 }
 
@@ -546,7 +546,7 @@ inline void CSprite::DrawAdvObjShadowScaled25(i32 framenum, i32 sx, i32 sy, i32 
     i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy) const
 {
     DrawAdvObjShadowScaled25(framenum, sx, sy, sw, sh,
-        dst->GetMap(), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->CanvasMap(), dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(),
         dst->GetPitch());
 }
 
@@ -554,7 +554,7 @@ inline void CSprite::DrawTileScaled25(i32 framenum, i32 sx, i32 sy, i32 sw,
     i32 sh, Bitmap16Bit* dst, i32 dx, i32 dy, bool hFlipped, bool vFlipped) const
 {
     DrawTileScaled25(framenum, sx, sy, sw, sh,
-        dst->GetMap(), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->CanvasMap(), dst->CanvasX(dx), dy, dst->CanvasWidth(), dst->GetHeight(),
         dst->GetPitch(), hFlipped, vFlipped);
 }
 

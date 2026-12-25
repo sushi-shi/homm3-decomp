@@ -45,7 +45,8 @@ public:
         HELP_DAY
     };
 
-    TResourceDisplay(heroWindow* parent, bool is_small);
+    // The adventure map of a wide display has a bar as wide as the display.
+    TResourceDisplay(heroWindow* parent, bool is_small, bool is_wide = false);
     virtual ~TResourceDisplay();
 
 private:
@@ -60,6 +61,8 @@ private:
 public:
     void Update(bool draw, bool update);
     void Clear();
+    // Takes the widgets from the window, which stays, before the bar is deleted.
+    void LeaveWindow();
 };
 
 #endif

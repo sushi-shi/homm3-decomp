@@ -435,6 +435,7 @@ void VideoDrawRects()
             src.top = 0;
             src.right = platform::movieWidth(bnk);
             src.bottom = platform::movieHeight(bnk);
+            platform::offsetRect(&src, screenMargin(), 0);
             if (platform::unlockSurface(lpBackBuffer) != 0)
                 return;
             platform::blitSurface(lpFrontBuffer, dst, lpBackBuffer, src, platform::blitWait);

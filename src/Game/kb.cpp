@@ -235,7 +235,7 @@ void ShowProgressBar()
                         loadBar->GetHeight(),
                         gpWindowManager->screenBitmap, 0, 0, false);
         DrawProgressCount();
-        gpWindowManager->UpdateScreen();
+        gpWindowManager->UpdatePicture();
     }
 }
 
@@ -3766,7 +3766,8 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Even a box one pixel short of the edge is centered again.
     if (dialog_info.x == DIALOG_CENTER
-        || dialog_info.width + dialog_info.x >= SCREEN_WIDTH - 1)
+        || dialog_info.width + dialog_info.x
+            >= SCREEN_WIDTH + gpWindowManager->screenBitmap->GetMargin() - 1)
         dialog_info.x = (SCREEN_WIDTH - dialog_info.width) / 2;
     if (dialog_info.y == DIALOG_CENTER
         || dialog_info.height + dialog_info.y >= SCREEN_HEIGHT - 1)

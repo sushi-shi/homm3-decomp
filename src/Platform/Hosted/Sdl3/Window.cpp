@@ -223,7 +223,9 @@ std::uint32_t typedBy(const SDL_KeyboardEvent& event)
 SDL_Window* g_window = nullptr;
 SDL_Renderer* g_renderer = nullptr;
 SDL_Texture* g_texture = nullptr;
-std::vector<std::uint16_t> g_screen(kWidth * kHeight);
+i32 g_margin = 0;
+i32 g_wantedMargin = 0;
+std::vector<std::uint16_t> g_screen(kGameWidth * kHeight);
 bool g_dirty = true;
 std::uint64_t g_changedAt = 0;
 // The window lost its picture or changed its size, so that the same picture
@@ -234,7 +236,8 @@ bool g_sdlVideo = false;
 
 std::deque<Message> g_messages;
 bool g_down[256];
-i32 g_mouseX = kWidth / 2;
+// The pointer in client coordinates, like the messages and the replays.
+i32 g_mouseX = kGameWidth / 2;
 i32 g_mouseY = kHeight / 2;
 bool g_leftDown = false;
 bool g_rightDown = false;
@@ -402,6 +405,9 @@ void apply(const ReplayAction& action)
         keyEvent(scancode, down, down ? action.typed : 0);
         break;
     }
+    case ReplayAction::Kind::Screen:
+        g_wantedMargin = marginOfWidth(action.steps);
+        break;
     case ReplayAction::Kind::Shot: {
         std::string path = g_shotPrefix + action.name + ".bmp";
         if (g_shotPrefix.empty())
@@ -442,7 +448,12 @@ void apply(const ReplayAction& action)
 void runReplay(Replay& replay, std::uint32_t now)
 {
     while (replay.next < replay.actions.size() && replay.actions[replay.next].time <= now) {
-        const ReplayAction& action = replay.actions[replay.next++];
+        ReplayAction action = replay.actions[replay.next++];
+        // Where the script's right edge is now.
+        if (action.fromRight) {
+            action.x += margin();
+            action.fromRight = false;
+        }
         if (!g_recording)
             apply(action);
         else if (action.kind != ReplayAction::Kind::Date)
@@ -496,6 +507,18 @@ void runRecording(Recording& recording, std::uint32_t now)
     }
 }
 
+// What says the margin of every window; none for one that follows it.
+std::optional<i32> fixedMargin()
+{
+    if (const char* width = std::getenv("HOMM3_SCREEN_WIDTH"); width && *width)
+        return marginOfWidth(std::atoi(width));
+    if (g_replay)
+        return 0;
+    if (system::kWindow.shape == system::ScreenShape::Fixed)
+        return 0;
+    return std::nullopt;
+}
+
 // The host's input: to the game at once, or through a recording.
 void hostInput(const ReplayAction& action)
 {
@@ -520,13 +543,44 @@ void hostInput(const ReplayAction& action)
     pending.push_back(action);
 }
 
+// From a point of the screen.
 ReplayAction hostAction(ReplayAction::Kind kind, i32 x = 0, i32 y = 0)
 {
     ReplayAction action;
     action.kind = kind;
-    action.x = std::clamp(x, 0, kWidth - 1);
+    action.x = std::clamp(x, 0, width() - 1) - margin();
     action.y = std::clamp(y, 0, kHeight - 1);
     return action;
+}
+
+// A window on its way to the full screen, or under the player's mouse, has many
+// sizes. The one it rests at counts.
+const std::uint64_t kSizeRests = 200000000;  // nanoseconds
+
+void followWindow()
+{
+    static i32 seen = -1;
+    static i32 told = -1;
+    static std::uint64_t since = 0;
+    i32 w;
+    i32 h;
+    if (g_minimized || !g_renderer || fixedMargin() || !SDL_GetRenderOutputSize(g_renderer, &w, &h)
+        || w <= 0 || h <= 0)
+        return;
+    const i32 now = marginFor(w, h);
+    if (now != seen) {
+        seen = now;
+        since = SDL_GetTicksNS();
+    }
+    if (told < 0)
+        told = g_wantedMargin;
+    if (seen == told || SDL_GetTicksNS() - since < kSizeRests)
+        return;
+    told = seen;
+    ReplayAction action;
+    action.kind = ReplayAction::Kind::Screen;
+    action.steps = kGameWidth + 2 * seen;
+    hostInput(action);
 }
 
 // With a person at the controls the host's events are read at most once
@@ -547,7 +601,15 @@ void hostEvents()
             return;
         last = now;
     }
-    system::pollControls(g_mouseX, g_mouseY, hostInput);
+    if (!g_replay) {
+        // The controls count from the left edge of the picture, the game from
+        // the edge of its own 800 pixels.
+        system::pollControls(g_mouseX + margin(), g_mouseY, [](ReplayAction action) {
+            action.x -= margin();
+            hostInput(action);
+        });
+        followWindow();
+    }
     SDL_Event event;
     while (g_sdlVideo && SDL_PollEvent(&event)) {
         switch (event.type) {
@@ -738,6 +800,69 @@ void shutdown()
     g_sdlVideo = false;
 }
 
+i32 margin()
+{
+    return g_margin;
+}
+
+i32 width()
+{
+    return kGameWidth + 2 * g_margin;
+}
+
+// Four pixels are a whole number of words in the lines of a BMP too.
+i32 marginOfWidth(i32 width)
+{
+    return HOMM3_WIDE_SCREEN ? std::clamp((width - kGameWidth) / 4 * 2, 0, kMostMargin) : 0;
+}
+
+i32 marginFor(i32 windowWidth, i32 windowHeight)
+{
+    if (windowHeight <= 0)
+        return 0;
+    const i32 whole = static_cast<i32>(static_cast<i64>(kHeight) * windowWidth / windowHeight);
+    return marginOfWidth(whole);
+}
+
+bool marginWaits()
+{
+    return g_wantedMargin != g_margin;
+}
+
+namespace {
+
+// The texture as wide as the screen, in the middle of the window.
+bool showWidth()
+{
+    if (g_texture)
+        SDL_DestroyTexture(g_texture);
+    SDL_SetRenderLogicalPresentation(g_renderer, width(), kHeight,
+                                     SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
+                                  SDL_TEXTUREACCESS_STREAMING, width(), kHeight);
+    if (!g_texture) {
+        host::report("window", "SDL_CreateTexture: %s", SDL_GetError());
+        return false;
+    }
+    SDL_SetTextureScaleMode(g_texture, system::kWindow.scaling);
+    g_dirty = true;
+    g_exposed = true;
+    return true;
+}
+
+}
+
+void takeMargin()
+{
+    if (!marginWaits())
+        return;
+    g_margin = g_wantedMargin;
+    g_screen.assign(static_cast<std::size_t>(width()) * kHeight, 0);
+    if (g_renderer)
+        showWidth();
+    host::log("screen %dx%d", width(), kHeight);
+}
+
 std::uint16_t* screen()
 {
     return g_screen.data();
@@ -745,7 +870,7 @@ std::uint16_t* screen()
 
 i32 screenPitch()
 {
-    return kWidth * 2;
+    return width() * 2;
 }
 
 bool open(const char* title, bool fullscreen)
@@ -756,34 +881,52 @@ bool open(const char* title, bool fullscreen)
         && system::kWindow.fullScreen == system::FullScreen::ByGame;
     const SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | system::kWindow.flags
         | (fills ? SDL_WINDOW_FULLSCREEN : 0);
-    i32 width = kWidth;
-    i32 height = kHeight;
     SDL_Rect bounds;
-    if (system::kWindow.size == system::WindowSize::Display
-        && SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &bounds)) {
-        width = bounds.w;
-        height = bounds.h;
+    const bool known = SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &bounds);
+    const bool wholeDisplay = system::kWindow.size == system::WindowSize::Display && known;
+    if (const std::optional<i32> fixed = fixedMargin())
+        g_wantedMargin = *fixed;
+    else if (known && (fills || wholeDisplay))
+        g_wantedMargin = marginFor(bounds.w, bounds.h);
+    if (g_replay) {
+        for (const ReplayAction& action : g_replay->actions) {
+            if (action.kind == ReplayAction::Kind::Screen && action.time == 0)
+                g_wantedMargin = marginOfWidth(action.steps);
+        }
     }
-    if (!SDL_CreateWindowAndRenderer(title, width, height, flags, &g_window, &g_renderer)) {
+    if (!SDL_CreateWindowAndRenderer(title, wholeDisplay ? bounds.w : kGameWidth + 2 * g_wantedMargin,
+                                     wholeDisplay ? bounds.h : kHeight, flags, &g_window, &g_renderer)) {
         host::report("window", "SDL_CreateWindowAndRenderer: %s", SDL_GetError());
         return false;
     }
-    SDL_SetRenderLogicalPresentation(g_renderer, kWidth, kHeight,
-                                     SDL_LOGICAL_PRESENTATION_LETTERBOX);
-    host::log("window %s, renderer %s", fills ? "full screen" : "800x600",
+    // The game draws nothing before the display has its last shape. A Mac takes
+    // its time to fill the screen, and keeps the strip beside the camera:
+    //
+    //     display 1728 x 1117   ->  928
+    //     what the game gets    ->  956
+    if (fills) {
+        SDL_RenderClear(g_renderer);
+        SDL_RenderPresent(g_renderer);
+        SDL_SyncWindow(g_window);
+        i32 w;
+        i32 h;
+        if (!fixedMargin() && SDL_GetRenderOutputSize(g_renderer, &w, &h))
+            g_wantedMargin = marginFor(w, h);
+    }
+    takeMargin();
+    if (g_recording && !g_replay) {
+        ReplayAction action;
+        action.kind = ReplayAction::Kind::Screen;
+        action.steps = width();
+        recordLine(*g_recording, formatAction(action));
+    }
+    host::log("window %s, screen %dx%d, renderer %s",
+              fills ? "full screen" : "in a frame", width(), kHeight,
               SDL_GetRendererName(g_renderer));
     // A full-screen game keeps the pointer on its screen, as DirectDraw's
     // exclusive mode did; SDL lets it go while the window has no focus.
     SDL_SetWindowMouseGrab(g_window, fills);
-    g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
-                                  SDL_TEXTUREACCESS_STREAMING, kWidth, kHeight);
-    if (!g_texture) {
-        host::report("window", "SDL_CreateTexture: %s", SDL_GetError());
-        return false;
-    }
-    SDL_SetTextureScaleMode(g_texture, system::kWindow.scaling);
-    g_dirty = true;
-    return true;
+    return showWidth();
 }
 
 void setFullscreen(bool fullscreen)
@@ -929,7 +1072,7 @@ bool pollMessage(Message& message)
 
 void cursorPosition(i32& x, i32& y)
 {
-    x = g_mouseX;
+    x = g_mouseX + margin();
     y = g_mouseY;
 }
 
@@ -943,7 +1086,7 @@ bool saveScreen(const std::string& path)
     std::FILE* file = std::fopen(path.c_str(), "wb");
     if (!file)
         return false;
-    const i32 rowBytes = kWidth * 3;
+    const i32 rowBytes = width() * 3;
     const std::uint32_t imageBytes = rowBytes * kHeight;
     u8 header[54] = { 'B', 'M' };
     auto put32 = [&](i32 at, std::uint32_t value) {
@@ -953,7 +1096,7 @@ bool saveScreen(const std::string& path)
     put32(2, 54 + imageBytes);
     put32(10, 54);
     put32(14, 40);
-    put32(18, kWidth);
+    put32(18, width());
     put32(22, kHeight);
     header[26] = 1;
     header[28] = 24;
@@ -961,8 +1104,8 @@ bool saveScreen(const std::string& path)
     std::fwrite(header, 1, sizeof(header), file);
     std::vector<u8> row(rowBytes);
     for (i32 y = kHeight - 1; y >= 0; --y) {
-        const std::uint16_t* pixels = &g_screen[y * kWidth];
-        for (i32 x = 0; x < kWidth; ++x) {
+        const std::uint16_t* pixels = &g_screen[y * width()];
+        for (i32 x = 0; x < width(); ++x) {
             std::uint16_t pixel = pixels[x];
             i32 r = (pixel >> 11) & 0x1f;
             i32 g = (pixel >> 5) & 0x3f;

@@ -32,6 +32,7 @@
 #include "resourcemanager_archive.h"
 #include "autoarrayptr.h"
 #include "resourceptr.h"
+#include "screen.h"
 #include "videogamestate.h"
 #include "textresource.h"
 #include "Platform/File.h"
@@ -764,6 +765,88 @@ TGenericResource* ResourceManager::GetResource(const char* name)
     return loaded;
 }
 
+// The frame of the adventure map for a wide display, made from the game's
+// own pictures. At one or more plain places a picture is cut, and the
+// pixels before the cut are repeated:
+//
+//     +--------+=====|-----------+      +--------+=====|=====|-----------+
+//     | corner |plain| corner    |  ->  | corner |plain|plain| corner    |
+//     +--------+=====|-----------+      +--------+=====|=====|-----------+
+//                   cut                              added
+//
+// Its name tells the margin it was made for, as W132AdM.pcx, so that one of
+// another width is never taken from the cache for it.
+struct TWidePicture {
+    const char* format;
+    const char* original;
+    i32 cuts;
+    i32 firstCut;
+    i32 spacing;
+    // More is added as several pieces of at most this size.
+    i32 piece;
+};
+
+static const TWidePicture widePictures[] = {
+    { "W%03dAdM.pcx", "AdvMap.pcx", 1, 500, 0, 264 },
+    { "W%03dAdR.pcx", "AdRollvr.pcx", 1, 400, 0, 264 },
+    // Every resource gets a longer field, cut to the right of its number.
+    { "W%03dARB.pcx", "aresbar.pcx", 7, 78, 84, 38 }
+};
+
+static std::string wide_name(const TWidePicture& picture)
+{
+    char name[16];
+    sprintf(name, picture.format, static_cast<int>(screenMargin()));
+    return name;
+}
+
+std::string ResourceManager::ScreenWideName(const char* original)
+{
+    for (i32 i = 0; screenMargin() && i < sizeof(widePictures) / sizeof(widePictures[0]); ++i) {
+        if (stricmp(original, widePictures[i].original) == 0)
+            return wide_name(widePictures[i]);
+    }
+    return original;
+}
+
+static Bitmap816* widened_bitmap(const char* name)
+{
+    const i32 added = canvasWidth() - SCREEN_WIDTH;
+    const TWidePicture* wide = NULL;
+    for (i32 i = 0; i < sizeof(widePictures) / sizeof(widePictures[0]); ++i) {
+        if (stricmp(name, wide_name(widePictures[i]).c_str()) == 0)
+            wide = &widePictures[i];
+    }
+    if (!wide)
+        return NULL;
+    Bitmap816* original = ResourceManager::GetBitmap816(wide->original);
+    if (!original)
+        return NULL;
+
+    const i32 width = original->GetWidth();
+    const i32 height = original->GetHeight();
+    std::vector<u8> pixels;
+    pixels.reserve((width + added) * height);
+    for (i32 y = 0; y < height; ++y) {
+        const u8* row = original->GetMap(0, y);
+        i32 from = 0;
+        for (i32 cut = 0; cut < wide->cuts; ++cut) {
+            const i32 at = wide->firstCut + cut * wide->spacing;
+            const i32 repeat = added * (cut + 1) / wide->cuts - added * cut / wide->cuts;
+            pixels.insert(pixels.end(), row + from, row + at);
+            for (i32 left = repeat; left > 0; left -= wide->piece)
+                pixels.insert(pixels.end(), row + at - (left < wide->piece ? left : wide->piece), row + at);
+            from = at;
+        }
+        pixels.insert(pixels.end(), row + from, row + width);
+    }
+    Bitmap816* result = new Bitmap816(name, width + added, height, &pixels[0],
+                                      original->GetPalette(), 0);
+    result->SetPalette(original->GetPalette24());
+    ResourceManager::Dispose(original);
+    return result;
+}
+
 // An indexed picture in a LOD uses this layout, even with a .pcx name.
 //
 //     3 integers           DataSize bytes       256 triples
@@ -775,6 +858,14 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     Bitmap816* result = static_cast<Bitmap816*>(get_from_cache(name));
     if (result)
         return result;
+
+    if (screenMargin()) {
+        result = widened_bitmap(name);
+        if (result) {
+            add_to_cache(result);
+            return result;
+        }
+    }
 
     FILE* file = platform::openFile((LODPath + name).c_str(), "rb");
     if (file) {

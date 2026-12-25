@@ -60,6 +60,7 @@ const WindowKind kWindow = {
     SDL_SCALEMODE_PIXELART,
     FullScreen::ByPlayer,
     WindowSize::Game,
+    ScreenShape::Fixed,
     Showing::AtOnce,
     QuitRequests::Once,
 };

@@ -1,0 +1,78 @@
+# A week with the computer players on a screen of any width, saved at its end.
+# With the lines that start with "#~" (widths.cmake) the display changes its
+# shape on the map, in a window, while the others play, and at the menu.
+250000 shot 01-menu
+#~ +0 screen 1200
++200 click 640 75
++2000 click 640 75
++3000 click 480 553
++8000 shot 02-start
++200 click 407 380
+#~ +500 screen 800
++1000 shot 03-map
+# Day 1. A hero who can still move makes the game ask.
++1000 click 707r 372
++1000 click 356 346
+#~ +200 screen 932
++30000 shot 12-day-2
+# Day 2. A hero who can still move makes the game ask.
++1000 click 707r 372
+#~ +0 screen 1200
++1000 click 356 346
++30000 shot 13-day-3
+# Day 3. A hero who can still move makes the game ask.
++1000 click 707r 372
++1000 click 356 346
+#~ +200 screen 1064
++30000 shot 14-day-4
+# What the scouts say.
++1000 key Return
++20000 shot 14-day-4-read
+# Day 4. A hero who can still move makes the game ask.
++1000 click 707r 372
++1000 click 356 346
++30000 shot 15-day-5
+# Day 5. A hero who can still move makes the game ask.
++1000 click 707r 372
++1000 click 356 346
+#~ +200 screen 1400
++30000 shot 16-day-6
+# Day 6. A hero who can still move makes the game ask.
++1000 click 707r 372
++1000 click 356 346
+#~ +200 screen 1000
++30000 shot 17-day-7
+# Day 7. A hero who can still move makes the game ask.
++1000 click 707r 372
++1000 click 356 346
++30000 shot 18-day-8
+# The new week is announced.
++1000 key Return
++1000 shot 20-week-2
+# System Options, Save Game, named PORTTEST.
++500 click 725r 305
++1500 click 563 377
++3000 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key Backspace
++100 key P
++100 key O
++100 key R
++100 key T
++100 key T
++100 key E
++100 key S
++100 key T
++500 shot 21-save-name
++200 click 497 550
++3000 shot 22-saved
++10 exit 0

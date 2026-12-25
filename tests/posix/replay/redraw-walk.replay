@@ -33,7 +33,7 @@
 +500 click 430 265
 +1000 click 430 265
 +4000 shot 01-walked
-+0 move 799 300
++0 move 799r 300
 +1500 move 400 599
 +1500 move 0 300
 +3000 move 400 0
@@ -41,13 +41,13 @@
 +500 shot 02-scrolled
 +0 right-down 200 200
 +700 right-up 200 200
-+500 right-down 775 215
-+700 right-up 775 215
-+500 click 640 215
++500 right-down 775r 215
++700 right-up 775r 215
++500 click 640r 215
 +1500 shot 03-hero
 +0 key Escape
 +1000 key K
-+1500 click 767 520
++1500 click 767r 520
 +800 shot 04-kingdom
 +0 click 760 578
 +1000 key V
@@ -59,10 +59,10 @@
 +1000 key I
 +1500 key Escape
 +1500 key Z
-+1500 click 767 520
++1500 click 767r 520
 +800 key Escape
 +1500 key Z
-+1500 click 709 212
++1500 click 709r 212
 +800 right-down 700 450
 +700 right-up 700 450
 +500 shot 05-map

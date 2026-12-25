@@ -34,6 +34,7 @@ const platform::system::WindowKind platform::system::kWindow = {
     SDL_SCALEMODE_NEAREST,
     FullScreen::ByGame,
     WindowSize::Game,
+    ScreenShape::Window,
     Showing::AtOnce,
     QuitRequests::Once,
 };

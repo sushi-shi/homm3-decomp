@@ -43,6 +43,9 @@ TPalette16* GetPalette(const char* name);
 TPalette24* GetPalette24(const char* name);
 ::sample* GetSample(const char* name);
 Bitmap816* GetBitmap816(const char* name);
+// The name under which GetBitmap816 has a picture of the adventure map's frame
+// as wide as the screen. Without margins, the picture's own name.
+std::string ScreenWideName(const char* original);
 Bitmap24Bit* GetBitmap24(const char* name);
 Bitmap16Bit* GetBitmap16(const char* name);
 void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);

@@ -33,6 +33,8 @@ public:
     virtual i32 Main(message& msg);
     virtual void Draw() const;
     void SetupDisplayString(const char* cCore, u16 inCursorIndex);
+    // For a widget that moved to the left by half of what it grew.
+    void SetBackground(const char* back, i32 wider);
     Bitmap816* textBack;
     CTextEntrySave* saveBack;
     u16 cursorIndex; // insertion point in Text

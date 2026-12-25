@@ -20,6 +20,7 @@ public:
     void initialize(i32 x, i32 y, i32 w, i32 h, heroWindow* parent_window);
     void AddWidget(widget* newWidget, i32 newPriority);
     void RemoveWidget(widget* killWidget);
+    void MoveBy(i32 dx);
     void Draw(bool update, i32 iLowID, i32 iHighID);
     void SaveBackground();
     void RestoreBackground();

@@ -113,7 +113,7 @@ i32 MouseMessageHandler(platform::WindowHandle, u32 winMsg,
         e->id = MESSAGE_RIGHT_BUTTON_UP;
         platform::releasePointer();
     setPosition:
-        e->codeX = static_cast<i16>(lParam);
+        e->codeX = gpWindowManager->PointerX(static_cast<i16>(lParam));
         e->codeY = static_cast<i16>(lParam >> 16);
         e->mouseX = e->codeX;
         e->mouseY = e->codeY;
@@ -409,6 +409,7 @@ void inputManager::ForceMouseMove()
     e = &iBuffer[iTail];
     e->id = MESSAGE_MOUSE_MOVE;
     gpMouseManager->MouseCoords(e->codeX, e->codeY);
+    e->codeX = gpWindowManager->PointerX(e->codeX);
     e->mouseX = e->codeX;
     e->mouseY = e->codeY;
     e->qualifier = GetCurrQuals();

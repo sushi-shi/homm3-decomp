@@ -1,5 +1,7 @@
 #include "InputReplay.h"
 
+#include "Window.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
@@ -40,6 +42,16 @@ bool number(const std::string& word, i32& value)
     char* end = nullptr;
     value = std::strtol(word.c_str(), &end, 10);
     return *end == '\0';
+}
+
+// An x of the 800x600 screen; with an r after it, one that moves with the
+// screen's right edge.
+bool column(std::string word, i32& value, bool& right)
+{
+    right = !word.empty() && word.back() == 'r';
+    if (right)
+        word.pop_back();
+    return number(word, value);
 }
 
 }
@@ -83,7 +95,7 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
         auto point = [&](ReplayAction::Kind kind) {
             i32 x;
             i32 y;
-            if (parts.size() != 4 || !number(parts[2], x) || !number(parts[3], y))
+            if (parts.size() != 4 || !column(parts[2], x, action.fromRight) || !number(parts[3], y))
                 return fail("expected x and y");
             action.kind = kind;
             action.x = static_cast<i32>(x);
@@ -129,6 +141,16 @@ bool parseReplay(const std::string& text, std::vector<ReplayAction>& actions,
             ok = named(ReplayAction::Kind::KeyUp);
         else if (verb == "key")
             ok = named(ReplayAction::Kind::KeyDown) && named(ReplayAction::Kind::KeyUp);
+        else if (verb == "screen") {
+            i32 width = 0;
+            if (parts.size() != 3 || !number(parts[2], width) || width < window::kGameWidth
+                || width > window::kGameWidth + 2 * window::kMostMargin)
+                return fail("screen takes a width from 800 to 1400");
+            action.kind = ReplayAction::Kind::Screen;
+            action.steps = width;
+            actions.push_back(action);
+            ok = true;
+        }
         else if (verb == "shot")
             ok = named(ReplayAction::Kind::Shot);
         else if (verb == "close") {
@@ -187,7 +209,7 @@ std::string formatAction(const ReplayAction& action)
 {
     std::string line = std::to_string(action.time) + ' ';
     auto point = [&](const char* verb) {
-        return line + verb + ' ' + std::to_string(action.x) + ' ' + std::to_string(action.y);
+        return line + verb + ' ' + std::to_string(action.x) + (action.fromRight ? "r " : " ") + std::to_string(action.y);
     };
     auto named = [&](const char* verb) {
         bool quote = action.name.find_first_of(" \t") != std::string::npos;
@@ -213,6 +235,8 @@ std::string formatAction(const ReplayAction& action)
     }
     case ReplayAction::Kind::KeyUp:
         return named("key-up");
+    case ReplayAction::Kind::Screen:
+        return line + "screen " + std::to_string(action.steps);
     case ReplayAction::Kind::Shot:
         return named("shot");
     case ReplayAction::Kind::Close:

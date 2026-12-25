@@ -94,6 +94,23 @@ void postMessage(WindowHandle, u32 message)
     post(message);
 }
 
+#if HOMM3_WIDE_SCREEN
+i32 windowMargin()
+{
+    return window::margin();
+}
+
+bool windowMarginWaits()
+{
+    return window::marginWaits();
+}
+
+void takeWindowMargin()
+{
+    window::takeMargin();
+}
+#endif
+
 void postQuit()
 {
     post(messageQuit);
