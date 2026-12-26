@@ -1341,6 +1341,10 @@ bool GetIPAddress(char* sIPAddress)
 
     // Retail bug: a failed name lookup leaves host null here.
     hostent* host = gethostbyname(hostName);
+#if HOMM3_FIX_BUGS
+    if (host == NULL || host->h_addr_list[0] == NULL)
+        return false;
+#endif
     internetAddress = *reinterpret_cast<in_addr*>(host->h_addr_list[0]);
     strcpy(sIPAddress, inet_ntoa(internetAddress));
     closesocket(socketHandle);

@@ -32,8 +32,8 @@ The hall window searches the town's objects before calling `BuyBuild`. The purch
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DrawSelector`](../../src/Game/swapmgr.cpp#L1012) | Never read | SoD 3.1 | Stores slot coordinates and width. The drawing code uses their numeric values directly. |
-| [`GetOurHero`](../../src/Game/swapmgr.cpp#L2294) | Never called | SoD 3.1 | Returns our side of the swap. The trade messages need the other hero's owner. |
+| [`DrawSelector`](../../src/Game/swapmgr.cpp#L1020) | Never read | SoD 3.1 | Stores slot coordinates and width. The drawing code uses their numeric values directly. |
+| [`GetOurHero`](../../src/Game/swapmgr.cpp#L2307) | Never called | SoD 3.1 | Returns our side of the swap. The trade messages need the other hero's owner. |
 
 ## [src/Game/town.cpp](../../src/Game/town.cpp)
 
@@ -47,7 +47,7 @@ The hall window searches the town's objects before calling `BuyBuild`. The purch
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`multiWin`](../../src/Game/townmgr.cpp#L796) | Unused | Complete | Reserves a global window pointer. The manager uses its own member with the same name. |
-| [`DoCommand`](../../src/Game/townmgr.cpp#L4702) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
+| [`DoCommand`](../../src/Game/townmgr.cpp#L4705) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
 
 ## [src/Game/university_window.cpp](../../src/Game/university_window.cpp)
 

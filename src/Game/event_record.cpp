@@ -572,6 +572,10 @@ void type_record_hide_hero::replay(bool draw)
     if (giCurPlayer == m_prevOwner && !m_townGarrison) {
         gpAdvManager->cursorVisible = false;
         gpAdvManager->bCurHeroMobile = false;
+#if HOMM3_FIX_BUGS
+        if (gpCurPlayer->currHero == m_currentHero->id)
+            gpCurPlayer->currHero = eHeroNone;
+#endif
     }
     if (draw) {
         gpAdvManager->CompleteDraw(false);

@@ -17,19 +17,19 @@ The adventure window asks for more information than it displays. Some queries st
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`TAdvMenu`](../../src/Game/advmgr.cpp#L163) | Unused | Complete | Reserves a console menu pointer and two vertical limits. The adventure UI never uses them. |
-| [`advManager`](../../src/Game/advmgr.cpp#L507) | Redundant | SoD 3.1 | Clears radarIcons twice during construction. |
-| [`Open`](../../src/Game/advmgr.cpp#L647) | Redundant | SoD 3.1 | Temporarily selects the watched player, then restores the previous one before anything reads the new selection. |
-| [`DoAdvCommand`](../../src/Game/advmgr.cpp#L982) | Never read | SoD 3.1 | Looks up the town cell. Opening the town screen clears the result before use. |
-| [`LogHeroLocations`](../../src/Game/advmgr.cpp#L1154) | Debug only | SoD 3.1 | Limits the surface hero diagnostic to debug builds. |
-| [`LogHeroLocations`](../../src/Game/advmgr.cpp#L1157) | Never called | SoD 3.1 | Scans the surface for heroes and logs where it finds them. Even the debug path has no caller. |
-| [`SetRolloverText`](../../src/Game/advmgr.cpp#L2405) | Never read | SoD 3.1 | Asks for general Fountain of Fortune knowledge. Only this fountain's visit state determines the tooltip. |
-| [`ProcessWaitingHover`](../../src/Game/advmgr.cpp#L3064) | Unreachable | SoD 3.1 | The switch handles the hover first. The older fallback would open a local town or hero even without a current selection. |
-| [`USMsg`](../../src/Game/advmgr.cpp#L3394) | Never read | Complete | Constructs a message at startup that no handler reads. |
-| [`DrawAdvObj`](../../src/Game/advmgr.cpp#L3967) | Never read | SoD 3.1 | Initializes both scan results to false before the object scan assigns the values it needs. |
-| [`DrawAdvObjShadow`](../../src/Game/advmgr.cpp#L4172) | Never read | SoD 3.1 | Does the same before the shadow scan. |
-| [`QuickInfo`](../../src/Game/advmgr.cpp#L5447) | Never read | SoD 3.1 | Reads the general fountain information level, then uses the individual fountain's state. |
-| [`OverrideBottomView`](../../src/Game/advmgr.cpp#L6136) | Never read | SoD 3.1 | Copies the delay constants to locals that the view switch never consults. |
-| [`SetInitialMapOrigin`](../../src/Game/advmgr.cpp#L7495) | Unreachable | Complete | Tries to fall back to the current player after the earlier cases have already handled local humans. |
+| [`advManager`](../../src/Game/advmgr.cpp#L512) | Redundant | SoD 3.1 | Clears radarIcons twice during construction. |
+| [`Open`](../../src/Game/advmgr.cpp#L652) | Redundant | SoD 3.1 | Temporarily selects the watched player, then restores the previous one before anything reads the new selection. |
+| [`DoAdvCommand`](../../src/Game/advmgr.cpp#L987) | Never read | SoD 3.1 | Looks up the town cell. Opening the town screen clears the result before use. |
+| [`LogHeroLocations`](../../src/Game/advmgr.cpp#L1159) | Debug only | SoD 3.1 | Limits the surface hero diagnostic to debug builds. |
+| [`LogHeroLocations`](../../src/Game/advmgr.cpp#L1162) | Never called | SoD 3.1 | Scans the surface for heroes and logs where it finds them. Even the debug path has no caller. |
+| [`SetRolloverText`](../../src/Game/advmgr.cpp#L2410) | Never read | SoD 3.1 | Asks for general Fountain of Fortune knowledge. Only this fountain's visit state determines the tooltip. |
+| [`ProcessWaitingHover`](../../src/Game/advmgr.cpp#L3069) | Unreachable | SoD 3.1 | The switch handles the hover first. The older fallback would open a local town or hero even without a current selection. |
+| [`USMsg`](../../src/Game/advmgr.cpp#L3399) | Never read | Complete | Constructs a message at startup that no handler reads. |
+| [`DrawAdvObj`](../../src/Game/advmgr.cpp#L3972) | Never read | SoD 3.1 | Initializes both scan results to false before the object scan assigns the values it needs. |
+| [`DrawAdvObjShadow`](../../src/Game/advmgr.cpp#L4177) | Never read | SoD 3.1 | Does the same before the shadow scan. |
+| [`QuickInfo`](../../src/Game/advmgr.cpp#L5452) | Never read | SoD 3.1 | Reads the general fountain information level, then uses the individual fountain's state. |
+| [`OverrideBottomView`](../../src/Game/advmgr.cpp#L6141) | Never read | SoD 3.1 | Copies the delay constants to locals that the view switch never consults. |
+| [`SetInitialMapOrigin`](../../src/Game/advmgr.cpp#L7500) | Unreachable | Complete | Tries to fall back to the current player after the earlier cases have already handled local humans. |
 
 ## [src/Game/bottomviewsubwindow.cpp](../../src/Game/bottomviewsubwindow.cpp)
 

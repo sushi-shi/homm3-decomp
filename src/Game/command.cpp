@@ -1216,7 +1216,12 @@ i32 combatManager::GetCommand(i32 newIndex)
         // Retail bug: a First Aid Tent cannot fight, but it is offered a
         // strike at an enemy beside it. The tent has no pictures for an
         // attack, so carrying it out can crash the game.
+#if HOMM3_FIX_BUGS
+        if (currentArmy->armyType != eCreatureFirstAidTent
+            && currentArmy->ValidPath(newIndex, false)) {
+#else
         if (currentArmy->ValidPath(newIndex, false)) {
+#endif
             if (currentArmy->armyType == eCreatureBallista)
                 return SELECT_SPECIAL_ATTACK;
             else
@@ -2243,6 +2248,12 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         // turn and is raised while others wait is still marked as
         // defending. Defend then does nothing and does not end the turn, so
         // the computer orders it forever.
+#if HOMM3_FIX_BUGS
+        if (currentArmy->Is(creatureDefending) && !currentArmy->Is(creatureDone)) {
+            currentArmy->sMonInfo.defenseSkill -= currentArmy->DefendBonus;
+            currentArmy->sMonInfo.attributes &= ~creatureDefending;
+        }
+#endif
         if (!currentArmy->Is(creatureDone | creatureDefending)) {
             currentArmy->sMonInfo.attributes |= creatureDone;
             if (InPlacementPhase || currentArmy->Is(creatureSiegeWeapon))
@@ -2422,6 +2433,20 @@ void combatManager::SetCombatGrid(i32 bCombatShowEntireGrid,
     ResetMouse();
     WritePrefs();
 }
+
+#if HOMM3_FIX_BUGS
+bool combatManager::has_army_slot(i32 side) const
+{
+    for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+        const army& stack = Armies[side][slot];
+        if (stack.armyType == eCreatureNone
+            || (stack.numTroops == 0 && stack.Is(creatureDead)
+                && stack.Is(creatureSummoned)))
+            return true;
+    }
+    return false;
+}
+#endif
 
 // Fade the summoned stack into its updated bounding rectangle.
 //

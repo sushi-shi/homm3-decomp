@@ -323,6 +323,16 @@ public:
     hero();
 #ifdef HOMM3_HERO_RECORD
     hero& operator=(const THeroRecord& record);
+#elif HOMM3_FIX_BUGS
+    // A network message carries a hero without the biography. The receiver
+    // keeps its own.
+    void drop_biography() { std::string().swap(m_biography); }
+    void receive(const hero& record)
+    {
+        const std::string biography = m_biography;
+        *this = record;
+        m_biography = biography;
+    }
 #endif
     void initialize(THeroID index);
 
@@ -428,6 +438,9 @@ public:
     i32 get_last_backpack_index() const;
     bool is_in_patrol_radius(struct type_point point) const;
     void remove_backpack_artifact(i16 slot);
+#if HOMM3_FIX_BUGS
+    void close_backpack_gaps();
+#endif
     void rotate_backpack_left();
     void rotate_backpack_right();
     void ApplyBattleWinTemps();

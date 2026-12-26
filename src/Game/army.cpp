@@ -334,6 +334,9 @@ void army::LoadResources()
     // Retail bug: The Faerie Dragon is missing here. Its casting sound
     // ships with the game but is never loaded, so it casts without it.
     if (Is(creatureShootingArmy) || armyType == eCreatureCaliph
+#if HOMM3_FIX_BUGS
+        || armyType == eCreatureFaerieDragon
+#endif
         || armyType == eCreatureOgreMage) {
         sprintf(gText, "%sshot.82M",
                 sMonInfo.cSamplePrefix);

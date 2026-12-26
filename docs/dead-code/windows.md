@@ -30,10 +30,10 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | [`gbSkipIntro`](../../src/Game/kb.cpp#L144) | Unused | Complete | Keeps a spare skip-introduction switch at zero. |
 | [`gLowPage`](../../src/Game/kb.cpp#L165) | Unused | Complete | Keeps the low-memory page pointer and its acquisition flag clear. |
 | [`DoCampaignWindow`](../../src/Game/kb.cpp#L710) | Unreachable | Complete | Would translate the dialog result after the loop. The loop returns from inside instead. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1351) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
-| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1488) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
-| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1544) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
-| [`DoNormalDialog`](../../src/Game/kb.cpp#L3954) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1371) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
+| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1508) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
+| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1564) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
+| [`DoNormalDialog`](../../src/Game/kb.cpp#L3974) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
 
 ## [src/Game/kbwin.cpp](../../src/Game/kbwin.cpp)
 

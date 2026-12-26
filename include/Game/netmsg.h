@@ -739,6 +739,10 @@ public:
     {
         m_left = *left;
         m_right = *right;
+#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
+        m_left.drop_biography();
+        m_right.drop_biography();
+#endif
     }
 };
 

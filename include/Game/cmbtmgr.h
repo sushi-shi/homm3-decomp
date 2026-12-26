@@ -990,6 +990,10 @@ public:
     // Claim a free or expendable slot on one side.
     army* AddArmy(ECombatSide iSide, TCreatureType iMonType, i32 iMonQty, i32 iGridIndex,
                   i32 iSetAttributes, i32 bFizzleItIn);
+#if HOMM3_FIX_BUGS
+    // Tell whether AddArmy can find a slot.
+    bool has_army_slot(i32 side) const;
+#endif
     void ViewCastleBallista(i32 bIsQuickInfo);
     void markTowerForEffect(const army* tower);
     void demonic_resurrection(const army* caster, army* target);

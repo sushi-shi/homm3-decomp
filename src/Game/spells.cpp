@@ -203,8 +203,14 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     // Retail bug: a Faerie Dragon can get here without a hero, for example
     // in the garrison of a town. There is no hero to ask, and the game
     // crashes.
+#if HOMM3_FIX_BUGS
+    TSkillMastery mastery = eMasteryNone;
+    if (Heroes[currControl])
+        mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
+#else
     TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
                                                         m_magicTerrain);
+#endif
     switch (spellToCast) {
     case eSpellQuicksand:
         giNextAction = COMBAT_ACTION_CAST_SPELL;
@@ -2142,6 +2148,10 @@ army* combatManager::find_demonic_resurrection_target(i32 iArmyGroup, i32 target
 {
     if (!ValidHex(targetIndex))
         return NULL;
+#if HOMM3_FIX_BUGS
+    if (!has_army_slot(iArmyGroup))
+        return NULL;
+#endif
     const hexcell& tcell = cell[targetIndex];
     if ((tcell.attributes & hexcell::IS_BLOCKED) || tcell.HasArmy())
         return NULL;
