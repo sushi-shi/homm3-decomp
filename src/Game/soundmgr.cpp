@@ -194,8 +194,9 @@ static HDIGDRIVER openSound()
             AIL_set_preference(DIG_USE_WAVEOUT, 1);
         } else {
             g_soundSampleRate /= 2;
-            // Retail bug: tests for 8-bit output and stores 8 again.
-            // A failing 8-bit device retries forever.
+            // Retail bug: the game always asks for 16-bit output, so this
+            // test for 8 bits never succeeds. If every 16-bit rate fails,
+            // 8 bits are never tried and the game has no sound.
             if (g_soundSampleRate < 11025
                 && g_soundBitsPerSample == SOUND_BITS_PER_SAMPLE_8) {
                 g_soundSampleRate = 22050;
@@ -466,6 +467,8 @@ void soundManager::AdjustMusicVolumes()
     SetMusicVolume();
 }
 
+// AMBIENT_MUSIC_NONE is not a terrain track, so passing it changes nothing.
+// The music plays on while a game is sent or received.
 void soundManager::SwitchAmbientMusic(i32 newMusicFileId)
 {
     if (newMusicFileId >= AMBIENT_MUSIC_WATER
@@ -495,8 +498,8 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
     if (!m_samplesEnabled || !memSample->memVolume)
         return NULL;
 
-    // Retail bug: the no-steal check below uses the index one past the
-    // channel table, after that index has already selected a range.
+    // The no-steal check below tests for the index one past the channel
+    // table. No sound uses that index.
     range = &SCS[memSample->memCindex];
     EnterCriticalSection(&section_sound_call);
     for (slot = range->m_first; slot < range->m_end; slot++) {

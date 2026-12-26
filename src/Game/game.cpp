@@ -2652,7 +2652,7 @@ i32 game::Load(TAbstractFile* infile)
 i32 SGameSetupOptions::save(TAbstractFile* outfile)
 {
     // Retail bug: The second write repeats the colors in place of the
-    // handicaps. Loading leaves the handicap row unchanged.
+    // handicaps. After loading a game no player has a handicap any more.
     outfile->write(color, sizeof(color));
     outfile->write(color, sizeof(handicap));
     outfile->write(alignment, sizeof(alignment));
@@ -3013,9 +3013,10 @@ void game::SetupOrigData()
 
 i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad)
 {
-    // Retail bug: a new game turns the town building cheat off, but loading
-    // one does not. The next town screen in the loaded game then builds
-    // everything, without marking its player as a cheater.
+    // Retail bug: loading a game does not turn the town building cheat off,
+    // and neither does starting a new scenario. Only a restart, a campaign
+    // map and the tutorial do. The next town screen then builds everything,
+    // without marking its player as a cheater.
     SetupOrigData();
     if (bIsOrigData)
         return 0;
@@ -3724,6 +3725,8 @@ void game::randomize_university(NewmapCell* cell)
 
     i32 availableCount = availableSkills.count();
     for (i32 slot = 0; slot < UNIVERSITY_SKILL_COUNT; ++slot) {
+        // Retail bug: a map may leave fewer than four secondary skills
+        // allowed. The search then finds none and runs past the last skill.
         i32 choice = Random(0, availableCount - 1);
         for (i = 0; ; ) {
             for (; !availableSkills[i]; ++i)
@@ -4904,8 +4907,8 @@ i32 NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
 
     case eVCDefeatMonster:
         // Retail bug: the kind of monster is not saved. Load a game whose
-        // goal is to defeat a monster, and the goal's text names the monster
-        // left over from before or a wrong one.
+        // goal is to defeat a monster, and the goal's text names no monster
+        // or a wrong one.
         write_uchar(outfile, m_victoryCondition.MonsterX);
         write_uchar(outfile, m_victoryCondition.MonsterY);
         write_uchar(outfile, m_victoryCondition.MonsterZ);
@@ -6097,8 +6100,9 @@ void game::NextPlayer()
         while (++giCurPlayer < kNumPlayers) {
             // Retail bug: the humans move first and then the computers, but
             // no one records who has already moved today. If a color
-            // changes from a human to the computer when a game is loaded,
-            // it can get a second turn on that day.
+            // changes from a human to the computer, it can get a second turn
+            // on that day. This happens when a game is loaded or a player
+            // leaves a network game.
             if (!playerDead[giCurPlayer]
                 && player[giCurPlayer].IsHuman() == last_was_human)
                 break;
@@ -7902,6 +7906,8 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
                         CDestroyPlayerMsg destroyMsg(killDPID);
                         TransmitRemoteDataDPID(&destroyMsg,
                                                NET_BROADCAST_DPID, false, true);
+                        // Retail bug: the copy of the saved game is never
+                        // freed here.
                         return 0;
                     }
                     for (i32 i = 0; i < kNumPlayers; ++i) {

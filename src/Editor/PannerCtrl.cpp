@@ -167,8 +167,9 @@ void TPannerCtrl::_track(const CPoint& point)
             dx = point.x;
             ::SetCursor(g_panWestCursor);
         } else if (point.x >= _m_size.cx) {
-            // Retail bug: the east offset subtracts the bitmap's height,
-            // where the two-way case below subtracts its width.
+            // The east offset subtracts the bitmap's height, where the
+            // two-way case below subtracts its width. All three panner
+            // bitmaps are 28 by 28, so the result is the same.
             dx = point.x - _m_size.cy + 1;
             ::SetCursor(g_panEastCursor);
         } else {

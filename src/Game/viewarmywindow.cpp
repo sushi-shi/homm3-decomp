@@ -334,7 +334,8 @@ i32 TViewArmyWindow::convertID2HelpID(i32 id) const
     case HEALTH_REMAINING_ID:
         helpID = 7;
         break;
-    // Retail bug: The speed label shows remaining health help.
+    // This is the help for remaining health. It never shows, because the
+    // speed value covers the whole label and answers for it.
     case SPEED_LABEL_ID:
         helpID = 7;
         break;

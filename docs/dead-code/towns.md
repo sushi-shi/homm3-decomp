@@ -47,7 +47,7 @@ The hall window searches the town's objects before calling `BuyBuild`. The purch
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`multiWin`](../../src/Game/townmgr.cpp#L785) | Unused | Complete | Reserves a global window pointer. The manager uses its own member with the same name. |
-| [`DoCommand`](../../src/Game/townmgr.cpp#L4688) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
+| [`DoCommand`](../../src/Game/townmgr.cpp#L4691) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
 
 ## [src/Game/university_window.cpp](../../src/Game/university_window.cpp)
 

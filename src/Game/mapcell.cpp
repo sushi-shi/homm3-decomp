@@ -2573,9 +2573,10 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (owner >= 0 && owner < kNumPlayers
         && gpGame->sSetup.startingHero[owner] == eHeroNone)
 #else
-    // Retail bug: a generated prison has owner -1. This reads the four
-    // bytes before startingHero and writes the prisoner's ID there if
-    // the value is -1.
+    // Retail bug: a prison has owner -1. This reads the four bytes before
+    // startingHero and would write the prisoner's ID there if they were
+    // all 0xff. They hold other settings that are never all 0xff, so
+    // nothing is written.
     if (gpGame->sSetup.startingHero[owner] == eHeroNone)
 #endif
         gpGame->sSetup.startingHero[owner] = HeroID;

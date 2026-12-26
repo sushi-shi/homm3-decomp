@@ -1090,8 +1090,8 @@ CDPlayConnection* CDPlayLobby::CreateProviderConnection(const GUID& provider,
 //    Modem                          MODEM  + [modem name] + [phone]
 //    Serial                         SERIAL + [port settings]
 //
-// Retail bug: TCP/IP and IPX never check how many slots remain after
-// copying the previous elements.
+// TCP/IP and IPX do not check how many slots remain after copying the
+// previous elements. The game never passes any, so ten are enough.
 CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
     char* sIPAddress, const char* sName, CDPlayConnection* pConnAppend)
 {
