@@ -97,7 +97,7 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
 // Retail bug: isspace receives each char sign-extended, so a character
 // above 127 is looked up before the runtime's character table. A name or
 // rumor made of such characters can then count as blank: with the image's
-// data, for example, ê (0xea) reads as white space.
+// data, for example, an e with a circumflex (0xea) reads as white space.
 //
 // Evidence: 0x455d14 movsx, then the runtime's isspace (0x4e6b87) indexes
 // the table at [0x596584] by the negative value in the one-byte locale.

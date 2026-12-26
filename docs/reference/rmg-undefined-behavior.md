@@ -30,6 +30,8 @@ Hotfix maps differ from retail and are not oracle targets; each site is an
   `type_map_generator::make_map` constructs the generator on the stack.
 - Retail `0x540d6d` uses this integer to select the key-tent subtype.
   After placement, `0x540f68` disables the color and searches for the next one.
+- A left-over value from 0 to 7 is a color. With any other value no tent
+  matches, and the map gets no border guards and no tents.
 - Different caller frames produced different key-tent/guard colors in otherwise
   identical maps. This is an indeterminate integer read in the recovered C++.
 - The oracle enters both implementations through the same thunk and fills 64 KiB

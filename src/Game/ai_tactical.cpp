@@ -1313,8 +1313,9 @@ long type_AI_spellcaster::get_defense_skill_value(const army* our_army, long dur
     return get_defense_boost_value(our_army, enemy, duration, increase);
 }
 
-// Retail bug: The AI uses the chance of resisting Weakness when
-// evaluating Disease.
+// The resistance check names Weakness instead of Disease, but it never
+// runs. The AI only values Disease on a stack that already has it, and
+// then skips the check.
 //
 // Evidence: Complete and Chinese SoD 0x4722db pass spell 45. Chinese
 // SoD 0x4722b6 first converts the creature flag into a local caster type.
@@ -2127,8 +2128,9 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
     total = 0;
     enemyRow = gpCombatManager->Armies[enemy_group];
     // Retail bug: Hypnotize lasts as long as the hero's power allows, not
-    // one to three rounds by mastery. The computer rates it far too low for
-    // a strong hero.
+    // one to three rounds by mastery. The computer leaves out targets that
+    // the stack could reach only later. Below Advanced it gives no value to
+    // a stack that has already acted.
     turns = durations[caster.mastery];
     turns = min(turns, estimate.rounds_left);
     if (enemy->Is(creatureDone))
@@ -2784,8 +2786,8 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
     }
     const TSpellTraits* traits = &akSpellTraits[choice.spell];
     // Retail bug: Berserk is aimed at an area and has none of the flags
-    // below, so it is never considered. The computer never casts it,
-    // although there is a function that rates it.
+    // below, so it is never considered. On the battlefield the computer
+    // never casts it, although there is a function that rates it.
     if (traits->m_flags
         & (SPELL_TARGET_ALWAYS_SINGLE | SPELL_TARGET_MASS_AT_ADVANCED
            | SPELL_TARGET_MASS_AT_EXPERT)) {

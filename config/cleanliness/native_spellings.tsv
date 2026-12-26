@@ -8,3 +8,6 @@ game	src/Game/gzinflatebuf.cpp	reinterpret_casts	reinterpret_cast<Bytef*>(_m_pIn
 game	src/Game/gzinflatebuf.cpp	reinterpret_casts	reinterpret_cast<Bytef*>(_m_pOutBuf)	Loki h3maped's assert text `_m_zstream.next_out == reinterpret_cast< Bytef * >( _m_pOutBuf )` (include/Game/gzinflatebuf.h).
 game	src/ResourceManager/bitmap16.cpp	unnamed domain compares	assert(green_mask != 0x7e0)	Loki h3maped's assert text `green_mask != 0x7e0` in Bitmap16Bit::Remap.
 game	src/ResourceManager/bitmap16.cpp	unnamed domain compares	assert(green_mask == 0x7e0)	Loki h3maped's assert text `green_mask == 0x7e0` in Bitmap16Bit::Remap.
+game	src/Game/spelldefs.cpp	unnamed domain compares	assert(col == 11)	Loki h3maped's assert text `col == 11` in the spell table loader.
+game	src/Game/spelldefs.cpp	unnamed domain compares	assert(col == 12)	Loki h3maped's assert text `col == 12` in the spell table loader.
+game	src/Game/spelldefs.cpp	unnamed domain compares	assert(col == 16)	Loki h3maped's assert text `col == 16` in the spell table loader.

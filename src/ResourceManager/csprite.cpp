@@ -24,7 +24,8 @@ CSprite::CSprite()
 }
 
 // Retail bug: If GetNumSeqs returns zero, the destructor tests an
-// uninitialized validSeqMask pointer.
+// uninitialized validSeqMask pointer. No sprite in the game's archives
+// has a type without sequences.
 VA(0x0047b920, 0x118)
 DC_ADDRESS(0x0721dc, 0xa6)
 MAC_ADDRESS(0x08a37c, 0xd4)

@@ -107,6 +107,7 @@ TTextResource::~TTextResource()
 
 // Retail bug: Each string contributes just one byte to the estimate,
 // regardless of its length. The pointer storage also goes uncounted.
+// Nothing in the game asks for the estimate.
 VA(0x005bbe20, 0x1B)
 MAC_ADDRESS(0x1b0e18, 0xc)
 OD_ADDRESS(0x6cb640, 0x21)

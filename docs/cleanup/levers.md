@@ -33,21 +33,22 @@ also cover workarounds that have since been removed.
 | Source | Why this form remains |
 | --- | --- |
 | [`Adventure manager globals`](../../src/Game/advmgr.cpp#L195) | `g_advManagerUnreadFlag` and `g_advManagerUnreadOffset` are placeholders for two unread words. Their suffixes only place them in their `.bss` buckets. |
-| [`TCampaignBrief::AddBonusIcons`](../../src/Game/campaignbrief.cpp#L249) | `const` on the two snapshots and the help row adds the inline cost that expands the last `push_back`. The unoptimized SoD 3.1 build cannot show a local's `const`. |
+| [`TCampaignBrief::AddBonusIcons`](../../src/Game/campaignbrief.cpp#L255) | `const` on the two snapshots and the help row adds the inline cost that expands the last `push_back`. The unoptimized SoD 3.1 build cannot show a local's `const`. |
 | [`campaignwindow.cpp includes`](../../src/Game/campaignwindow.cpp#L10) | Nothing in the file uses `netmsg.h`. Read after `game.h`, it restores the order of the hero destructors ([link layout](../reference/link-layout.md#campaign-and-map-declarations-in-complete-2026-12-18)). |
 | [`Combat manager globals`](../../src/Game/cmbtmgr.cpp#L685) | `g_combatUnreadTime` is a placeholder that places an unread word in its `.bss` bucket. Nothing supports "Time". |
-| [`t_campaign_state::set_won`](../../src/Game/customcampaign.cpp#L2558) | Every single statement is braced, which changes two inline decisions. The rest of the file leaves single statements unbraced. |
+| [`t_campaign_state::set_won`](../../src/Game/customcampaign.cpp#L2573) | Every single statement is braced, which changes two inline decisions. The rest of the file leaves single statements unbraced. |
 | [`drawing.cpp includes`](../../src/Game/drawing.cpp#L18) | Nothing in the file uses `netmsg.h`. Read after `game.h`, it restores the number of the static guard of `old_hexes` in `UpdateMouseGrid`. |
 | [`Game globals`](../../src/Game/game.cpp#L82) | `g_gameUnreadValue` is a placeholder that places an unread word between the Snow and Rough masks. |
-| [`game::saveString`](../../src/Game/game.cpp#L2323) | The cleared size is multiplied by `sizeof(*outstr)`, which is 1. The product adds the inline cost that keeps the six calls; `loadString` clears `size + 1` bytes. |
-| [`game::Save`](../../src/Game/game.cpp#L3125) | Four save results are compared with `== false`. Dreamcast and Mac show only a test. |
-| [`game::RandomizeEvents`](../../src/Game/game.cpp#L4848) | A monster's troop count is tested through the raw 12-bit mask of `extraInfo` instead of `monster_info.qty`. |
-| [`game::load_map`](../../src/Game/game.cpp#L5072) | The hero and artifact loops count with `THeroID` and `TArtifact`. SoD 3.1 and Mac show only signed indices, and `int` counters change the vector cleanup calls. |
-| [`game::readMapHeroSetups`](../../src/Game/game.cpp#L5240) | The hero counter is a `THeroID`. SoD 3.1 and Mac show only a signed index. |
-| [`game::game`](../../src/Game/game.cpp#L10043) | Each `fill_n` range starts at `&array[0]` instead of the array. The subscripts keep `bitset<8>::flip` expanded. |
-| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2810) | Comparisons with `false`, `NULL` and `0` and a `const` local supply the inline cost of the release checks they replaced. Their spelling is not recovered. |
+| [`game::saveString`](../../src/Game/game.cpp#L2333) | The cleared size is multiplied by `sizeof(*outstr)`, which is 1. The product adds the inline cost that keeps the six calls; `loadString` clears `size + 1` bytes. |
+| [`game::Save`](../../src/Game/game.cpp#L3137) | Four save results are compared with `== false`. Dreamcast and Mac show only a test. |
+| [`game::RandomizeEvents`](../../src/Game/game.cpp#L4875) | A monster's troop count is tested through the raw 12-bit mask of `extraInfo` instead of `monster_info.qty`. |
+| [`game::load_map`](../../src/Game/game.cpp#L5103) | The hero and artifact loops count with `THeroID` and `TArtifact`. SoD 3.1 and Mac show only signed indices, and `int` counters change the vector cleanup calls. |
+| [`game::readMapHeroSetups`](../../src/Game/game.cpp#L5271) | The hero counter is a `THeroID`. SoD 3.1 and Mac show only a signed index. |
+| [`game::game`](../../src/Game/game.cpp#L10107) | Each `fill_n` range starts at `&array[0]` instead of the array. The subscripts keep `bitset<8>::flip` expanded. |
+| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2816) | Comparisons with `false`, `NULL` and `0` and a `const` local supply the inline cost of the release checks they replaced. Their spelling is not recovered. |
 | [`MainMenuHandler`](../../src/Game/mainmenu.cpp#L126) | The `hoverRef` reference lets the CD messages share a stack slot. The Chinese build compares the ID directly. |
 | [`TCSLock::TCSLock`](../../src/Game/mousemgr.cpp#L86) | An inferred assert keeps the constructor a call in `CheckUpdate`. A gap in the Dreamcast line table does not prove the check. |
+| [`ExtraInfoUnion::GetArtifactDefender`](../../include/Game/mapcell.h#L1008) | Five getters cast an enum bit field to its own type. CodeWarrior needs the casts and VC6 does not, but `H3_ENUM_BITFIELD`, which drops them for VC6, gives the other of two assemblies of `TCampaignBrief`'s constructor. That choice depends on a handle count. |
 | [`New game globals`](../../src/Game/newgame.cpp#L30) | `g_newGameUnreadType` is a placeholder that places an unread word between the Snow and Rough masks. The other four words have Heroes II's names. |
 | [`TSingleSelectionWindow constructor`](../../src/Game/singleselectionwindow.cpp#L2285) | Twenty direct `GetText` calls keep the addressing of the hero portrait load. The earlier game uses subscripts. |
 | [`spellbookwindow.cpp includes`](../../src/Game/spellbookwindow.cpp#L12) | Nothing in the file uses `netmsg.h`. Read after `game.h`, it restores the number of the static guard of `level_strings`. |
@@ -63,9 +64,9 @@ The generator's files compile into both the game and the map editor.
 | Source | Why this form remains |
 | --- | --- |
 | [`type_edge::getLeftNext`, `getLeftPrevious`](../../include/Editor/rmg.h#L729) | Two members that nothing calls place `TRiverOp::TAbstractMap`'s deleting destructor ahead of `place_obstacle` in the game's object. SoD 3.1 has no copy, and their names are invented. |
-| [`t_abstract_random_generator::obstacle_weight`](../../src/Editor/rmg.cpp#L4420) | The four off-map skips are braced and the other skips are not. Both images match only with the braces. |
-| [`type_random_map_generator::traceZoneBoundary`](../../src/Editor/rmg.cpp#L6223) | Two named inputs of `min` keep Complete's vector expansions. SoD 3.1 passes the values directly. |
-| [`type_random_map_generator::write_header`](../../src/Editor/rmg.cpp#L12380) | Braces round single statements let VC6 expand the range check at 0x54a81d. |
+| [`t_abstract_random_generator::obstacle_weight`](../../src/Editor/rmg.cpp#L4434) | The four off-map skips are braced and the other skips are not. Both images match only with the braces. |
+| [`type_random_map_generator::traceZoneBoundary`](../../src/Editor/rmg.cpp#L6256) | Two named inputs of `min` keep Complete's vector expansions. SoD 3.1 passes the values directly. |
+| [`type_random_map_generator::write_header`](../../src/Editor/rmg.cpp#L12465) | Braces round single statements let VC6 expand the range check at 0x54a81d. |
 | [`TTerrainPlacementOp::_TImpl::reset`](../../src/Editor/rmg_terrain.cpp#L1163) | Three asserts copied from the constructor supply inline cost. Loki shows them only in the constructor. |
 
 ### Map editor
@@ -77,9 +78,9 @@ The generator's files compile into both the game and the map editor.
 | [`TEditArtifactDlg::_isAllowed`](../../src/Editor/EditArtifactDlg.cpp#L106) | The scan iterator is a copy of a temporary. Constructed in place, the count takes another register. |
 | [`TGameMap::_TImpl::_TProperties::getPTimedEvents`](../../src/Editor/GameMap.cpp#L727) | The getter returns through a local, which keeps both `get()` calls before `resize`'s arguments in the map-file constructor. |
 | [`TGameMap::_TImpl::save`](../../src/Editor/GameMap.cpp#L2382) | A temporary lets VC6 reuse the 31 reserved map bytes for the artifact mask. The original scope is uncertain. |
-| [`TGameMap::_TImpl::_placeNewObject(TTown*)`](../../src/Editor/GameMap.cpp#L3190) | `_assignUniqueLinkID`'s loop is written in place through a const alias. Every other site calls the helper. |
-| [`TGameMap::_TImpl::_writeHeroSettings`](../../src/Editor/GameMap.cpp#L3744) | The change flags go through `writeValue`, which costs the inliner nothing, beside bytes written with the stream operator. |
-| [`TGameMap::_TImpl::_TProperties::_TProperties`](../../src/Editor/GameMap.cpp#L5481) | The prototype copy walks two pointers to a hoisted end, which adds the inline site that calls `bitset<28>::_Tidy`. |
+| [`TGameMap::_TImpl::_placeNewObject(TTown*)`](../../src/Editor/GameMap.cpp#L3192) | `_assignUniqueLinkID`'s loop is written in place through a const alias. Every other site calls the helper. |
+| [`TGameMap::_TImpl::_writeHeroSettings`](../../src/Editor/GameMap.cpp#L3746) | The change flags go through `writeValue`, which costs the inliner nothing, beside bytes written with the stream operator. |
+| [`TGameMap::_TImpl::_TProperties::_TProperties`](../../src/Editor/GameMap.cpp#L5483) | The prototype copy walks two pointers to a hoisted end, which adds the inline site that calls `bitset<28>::_Tidy`. |
 | [`THeroPrototype::setPrimarySkills`](../../src/Editor/Hero.cpp#L236) | The current skills are bound to a reference before the comparison. The other setters compare with the getter. |
 | [`initializeTraitsTable`](../../src/Editor/Hero.cpp#L325) | Default construction of `gameVersions` and a check of the hero class bound let VC6 inline the insertion result. |
 | [`THero::read`](../../src/Editor/Hero.cpp#L506) | Eleven custom flags are assigned inside their `if` conditions. Loki fits a separate store as well; only this form tests the byte still in AL. |

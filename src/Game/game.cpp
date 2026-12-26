@@ -2570,7 +2570,7 @@ VA(0x004bc0e0, 0x251)
 DC_ADDRESS(0x0bceb4, 0x4c)
 MAC_ADDRESS(0x0cf490, 0x260)
 OD_ADDRESS(0x53f330, 0xab)
-DC_LOC(1301, 9)
+DC_LOC(1301, 9)  // Game.h
 t_save_game_header::t_save_game_header()
 {
     memset(id, 0, sizeof(id));
@@ -2582,7 +2582,7 @@ VA(0x004bc350, 0x271)
 DC_ADDRESS(0x0bcf00, 0x6c)
 MAC_ADDRESS(0x0cf6f0, 0x330)
 OD_ADDRESS(0x53f410, 0x177)
-DC_LOC(1312, 11)
+DC_LOC(1312, 11)  // Game.h
 void t_save_game_header::reset()
 {
     if (gbInCampaign)
@@ -2622,10 +2622,12 @@ void t_save_game_header::reset()
 //   filename (351 bytes) <-------------+
 //      |
 //      +-> rating -> dead count -> dead flags -> human flags -> current player
+//
+// Evidence: Dreamcast calls this SavedGameHeader::Save.
 VA(0x004bc5d0, 0x17A)
 DC_ADDRESS(0x0bcf6c, 0x78)
 MAC_ADDRESS(0x0cfa20, 0x214)
-DC_LOC(1325, 17)
+DC_LOC(1325, 17)  // Game.h
 int t_save_game_header::save(TAbstractFile* outfile)
 {
     int count;
@@ -2672,7 +2674,7 @@ VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
 OD_ADDRESS(0x53f7e0, 0x52e)
-DC_LOC(1344, 22)
+DC_LOC(1344, 22)  // Game.h
 int t_save_game_header::load(TAbstractFile* infile)
 {
     std::string openedName;
@@ -3061,7 +3063,7 @@ DC_LOC(3257, 6)
 int SGameSetupOptions::save(TAbstractFile* outfile)
 {
     // Retail bug: The second write repeats the colors in place of the
-    // handicaps. Loading leaves the handicap row unchanged.
+    // handicaps. After loading a game no player has a handicap any more.
     outfile->write(color, sizeof(color));
     outfile->write(color, sizeof(handicap));
     outfile->write(alignment, sizeof(alignment));
@@ -3454,9 +3456,10 @@ OD_ADDRESS(0x5430b0, 0x1cd)
 DC_LOC(3842, 109)
 int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
 {
-    // Retail bug: a new game turns the town building cheat off, but loading
-    // one does not. The next town screen in the loaded game then builds
-    // everything, without marking its player as a cheater.
+    // Retail bug: loading a game does not turn the town building cheat off,
+    // and neither does starting a new scenario. Only a restart, a campaign
+    // map and the tutorial do. The next town screen then builds everything,
+    // without marking its player as a cheater.
     SetupOrigData();
     if (bIsOrigData)
         return 0;
@@ -3748,8 +3751,9 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
 // Reserve the players' chosen heroes before loading the map. Towns and
 // heroes must be in place before quests can resolve their targets.
 //
-// Evidence: SoD 0x543ff0 admits start_map with the open stream and campaign
-// context. Dreamcast and Android NewMap already take THeroID* here.
+// Evidence: Dreamcast calls this game::NewMap. SoD 0x543ff0 admits start_map
+// with the open stream and campaign context. Dreamcast and Android NewMap
+// already take THeroID* here.
 VA(0x004bfe70, 0x6A8)
 DC_ADDRESS(0x0aada4, 0xb2a)
 MAC_ADDRESS(0x0d5a9c, 0x8b4)
@@ -4267,6 +4271,8 @@ void game::randomize_university(NewmapCell* cell)
 
     int availableCount = availableSkills.count();
     for (long slot = 0; slot < UNIVERSITY_SKILL_COUNT; ++slot) {
+        // Retail bug: a map may leave fewer than four secondary skills
+        // allowed. The search then finds none and runs past the last skill.
         long choice = Random(0, availableCount - 1);
         for (i = 0; ; ) {
             for (; !availableSkills[i]; ++i)
@@ -5537,8 +5543,8 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
 
     case eVCDefeatMonster:
         // Retail bug: the kind of monster is not saved. Load a game whose
-        // goal is to defeat a monster, and the goal's text names the monster
-        // left over from before or a wrong one.
+        // goal is to defeat a monster, and the goal's text names no monster
+        // or a wrong one.
         write_uchar(outfile, m_victoryCondition.MonsterX);
         write_uchar(outfile, m_victoryCondition.MonsterY);
         write_uchar(outfile, m_victoryCondition.MonsterZ);
@@ -6871,8 +6877,9 @@ void game::NextPlayer()
         while (++giCurPlayer < kNumPlayers) {
             // Retail bug: the humans move first and then the computers, but
             // no one records who has already moved today. If a color
-            // changes from a human to the computer when a game is loaded,
-            // it can get a second turn on that day.
+            // changes from a human to the computer, it can get a second turn
+            // on that day. This happens when a game is loaded or a player
+            // leaves a network game.
             if (!playerDead[giCurPlayer]
                 && player[giCurPlayer].IsHuman() == last_was_human)
                 break;
@@ -8912,6 +8919,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                         gbPlayerDrop = true;
                         TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                NET_BROADCAST_DPID, false, true);
+                        // Retail bug: the copy of the saved game is never
+                        // freed here.
                         return 0;
                     }
                     for (int i = 0; i < kNumPlayers; ++i) {

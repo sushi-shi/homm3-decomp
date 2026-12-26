@@ -6,8 +6,9 @@
 
 #include "lodfile.h"
 
-// Retail bug: clear frees dataBuffer without clearing it. The next
-// successful pointAt after reopening can free the old buffer again.
+// clear frees dataBuffer but keeps the pointer. A read, clear, open and
+// pointAt in this order would free it twice. The game and the editors open
+// their archives once at the start and clear them once at the end.
 VA(0x004fa590, 0x77)
 DC_ADDRESS(0x0e908c, 0x34)
 MAC_ADDRESS(0x11b598, 0x5c)
@@ -502,8 +503,9 @@ bool LODFile::pointAt(const char* itemName)
 //   packed   fileptr -> [ csize bytes ] -> [ size bytes in memory ]
 //                                                ^ dataPos
 //
-// Retail bug: The caller must keep numBytes inside the current item.
-// A longer read can cross the file extent or overrun the unpacked buffer.
+// Retail bug: Nothing keeps numBytes inside the current item. A longer
+// read runs into the next item or past the end of the unpacked buffer. The
+// game's own archives never cause one. A damaged or edited archive can.
 VA(0x004fab20, 0x114)
 DC_ADDRESS(0x0e96e0, 0x188)
 MAC_ADDRESS(0x11bbf4, 0x174)

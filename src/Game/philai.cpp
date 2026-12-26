@@ -2907,8 +2907,8 @@ static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_p
     return value;
 }
 
-// Evidence: Dreamcast's MoraleIncreaseValue becomes a hero member.
-// The long return fits the SoD 3.1 jump table.
+// Evidence: Dreamcast calls this MoraleIncreaseValue. It becomes a hero
+// member. The long return fits the SoD 3.1 jump table.
 VA(0x00527cf0, 0x89)
 DC_ADDRESS(0x111b7c, 0xc6)
 MAC_ADDRESS(0x143fc8, 0xd8)
@@ -2949,8 +2949,9 @@ static int value_of_move_source(const hero* current_hero, long flag,
 // current luck with the room left under the cap. A hero already at +3
 // gets credit for a gain from zero.
 //
-// Evidence: Complete 0x527da4 and SoD 3.1 /Od 0x5e8d5d subtract luck
-// from three and pass that result as the first argument.
+// Evidence: Dreamcast calls this LuckIncreaseValue. Complete 0x527da4 and
+// SoD 3.1 /Od 0x5e8d5d subtract luck from three and pass that result as the
+// first argument.
 VA(0x00527d80, 0x90)
 DC_ADDRESS(0x111c78, 0xf0)
 MAC_ADDRESS(0x144104, 0xdc)

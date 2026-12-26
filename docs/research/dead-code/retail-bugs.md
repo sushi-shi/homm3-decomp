@@ -1,9 +1,74 @@
-<!-- Full working notes behind ../dead-code.md (lane DC, 2026-12-10). -->
+<!-- Working notes behind ../dead-code.md. -->
 
 # The `Retail bug:` comments: what a player would see
 
-Survey of all 81 `Retail bug` comments in `src/` and `include/` (worktree
-`research/dead-code` at 86c344c3a). Each one marks a place where our source
+## All notes, 26 December 2026
+
+Every note was read again with its function, the callers and whoever reads
+the value: 592 notes in `src/`, `include/` and `vendor/`.
+
+- 512 were right.
+- 59 described a real mistake but got a detail wrong or claimed too much.
+  Their text is corrected.
+- 21 described nothing wrong. They are plain comments now, see below.
+- 16 mistakes had no note. They have one now.
+
+[retail-bugs.tsv](../../reference/retail-bugs.tsv) lists the 587 mistakes with
+the reason for each verdict. A player can notice 392 of them, and only
+someone making maps or campaigns 21. The other 174 stay hidden: they need
+damaged files or unusual memory contents, or have no visible effect.
+
+| Where | A player | A map maker | Hidden |
+| --- | ---: | ---: | ---: |
+| Game | 353 | 0 | 112 |
+| Random map generator | 33 | 2 | 16 |
+| Map and campaign editors | 2 | 16 | 3 |
+| Pictures, fonts and archives | 4 | 3 | 43 |
+
+This was reading, not playing. The table marks a verdict `medium` where the
+code allows the mistake but its effect depends on the screen, a network game,
+the contents of memory or a rare order of events.
+
+### Not mistakes after all
+
+| Function | Why nothing goes wrong |
+| --- | --- |
+| `advManager::OnDeadHero` | The same pointer is stored twice. |
+| `advManager::VWDrawGround` | The code is never reached, and maps are square. |
+| `BinkManager::OpenBink`, `SmackManager::OpenSmacker` | They compare the address of an empty name. All empty names share one. |
+| `CAdvancedOption::Draw` | `Setup` replaces the unset bonus before any row is drawn. |
+| `CChatManager::SetMaxLines` | The only caller passes the number that is already stored. |
+| `CDPlayLobby::CreateTCPIPConnection` | No caller passes a previous address, so ten slots are enough. |
+| `LODFile::clear` | No archive is opened a second time. |
+| `oldmain`, the campaign file name | The copy of the string shares the text of the campaign's own. |
+| `ResourceManager::GetBitmapResourceSize` | Both callers look the file up first. |
+| `searchArray::TestPossibleDirections`, Water Walk | A tile crossed by Water Walk is no place to stop, so a later test skips it. |
+| `soundManager::MemorySample` | No sound uses the index the test asks for. |
+| `THeroPrototypePropsSheet` | A failed `new` throws and never gets to the test. |
+| `townManager::Main`, the building cheat | Nothing ever asks for a building this way. |
+| `TPannerCtrl::_track` | The bitmaps are as wide as they are high. |
+| `TViewArmyWindow::convertID2HelpID` | The speed value lies over its label and answers for it. |
+| `type_AI_spellcaster::get_disease_value` | The resistance check is always switched off. |
+| `type_random_map_generator::createSubterraneanGate` | The only caller skips water zones. |
+| `type_random_map_generator::remove_object` | The object is always in the list. |
+| `type_random_map_generator::write_header` | Only the three known map versions are asked for. |
+| `value_of_horde` | Both horde buildings always have an effect. |
+
+### Open questions
+
+- With Angel Wings or Boots of Levitation the route planner drops flying and
+  Water Walk where a route goes into the next day, although the artifacts
+  still work then. It can switch them on again at the next stop. Whether the
+  route shown is ever wrong was not worked out.
+- `dxplay.cpp`: whether DirectPlay sets the password flag by itself.
+- `ai_player.cpp`: whether leaving out Death Knights was meant.
+
+---
+
+# The first survey, 10 December 2026
+
+Survey of the 81 `Retail bug` comments that stood in `src/` and `include/` at
+86c344c3a. Points that the later reading disproved are marked. Each one marks a place where our source
 reproduces, on purpose, behaviour that retail has and that is wrong. Several
 comments describe one bug at two sites (save/load, two shadow cases, two
 draw delegations, the RMG mark comment in `rmg.h` and `rmg.cpp`), so there
@@ -90,16 +155,9 @@ reproductions.
   - Because the "used" marks don't follow the text shown, rumours repeat
     before the list is used up.
 
-### 1.5 The Speed label in the creature info window shows the wrong help
-- `TViewArmyWindow::convertID2HelpID`, `src/Game/viewarmywindow.cpp:450`,
-  VA 0x005f46c0. Confidence: high.
-- **Situation:** right-click a creature stack, or open its info popup, and
-  hover over or right-click the word "Speed".
-- **What happens:**
-  - `SPEED_LABEL_ID` maps to help row 7, which is "Hit points remaining"
-    (Help.txt, View Army block). The status bar and right-click text say
-    "Hit points remaining" instead of "Speed".
-  - The speed *value* widget maps correctly to row 8.
+### 1.5 Withdrawn: the Speed label in the creature info window
+- The label maps to the help of the health row, but the speed value has the
+  same rectangle and answers both the hover and the right click.
 
 ### 1.6 Enchanters choose their mass spell by looking only at the first stack
 - `enchanterSpellHasTarget` (Mac-retained helper, inlined) inside
@@ -318,10 +376,10 @@ choices. Confidence: high for the code, low for how noticeable they are.
     WinSock session leak.
   - If `gethostbyname` fails, it dereferences NULL and crashes on entering
     TCP/IP.
-- **Sound hang at startup.**
+- **No sound at startup.**
   - `soundmgr.cpp:231`, VA 0x005997d0 region. Confidence: low.
-  - The 8-bit downgrade sets the bit depth to 8 when it is already 8, so a
-    device that refuses 8-bit output loops forever.
+  - Corrected: the game always asks for 16 bits. If every 16-bit rate fails,
+    8 bits are never tried and there is no sound. Nothing loops.
   - Hardware-specific.
 
 ---
@@ -340,7 +398,8 @@ choices. Confidence: high for the code, low for how noticeable they are.
     (DC 0x07897c; h3maped 0xe2990 in config). Confidence: medium.
   - A partial 75% or 50% shadow run doesn't advance the output pointer. At
     1/4 zoom, shadows are shifted or smeared by a pixel at run ends.
-- **Panner scrolls east at the wrong rate.**
+- **Withdrawn: panner scrolls east at the wrong rate.** The bitmaps are
+  28 by 28, so width and height are the same.
   - `TPannerCtrl::_track`, `PannerCtrl.cpp:161`, h3maped VA 0x00493d50.
     Confidence: medium.
   - In the panner's horizontal-only mode, dragging past the east edge
@@ -349,8 +408,8 @@ choices. Confidence: high for the code, low for how noticeable they are.
 - **Blank-text checks with accented or Cyrillic characters.**
   - The editor's "is this text blank" checks pass `char` straight to
     `isspace`, so bytes 0x80..0xFF become negative indices into the CRT
-    classification table. Confidence: low. The result depends on the 256
-    bytes before `_ctype` in each editor image, which I did not inspect.
+    classification table. With the data in front of it, 0xea for example
+    counts as white space. 0xff reads the first entry and is right.
   - Places: map validation "map has no name/description"
     (`MapValidation.cpp:64`, in the 0x0047c767 body), and text import for
     rumours (`Rumor.cpp:55`, 0x004b495c), towns (`Town.cpp:318`), timed
@@ -405,7 +464,8 @@ harmless because maps are square.
 - The second zone's blank test reads the first zone's column (rmg.cpp:4092).
 - Empty monster list `size() - 1` (rmg.cpp:3405).
 - Empty road list (rmg.cpp:10270, 0x00548290).
-- Unknown map version falls off the end (rmg.h:2162).
+- Withdrawn: unknown map version falls off the end (rmg.h:2162). Only the
+  three known versions are passed.
 - `createGuard` rank reaching -1 (rmg.cpp:7046, 0x00540b20). Needs a
   creature without a monster prototype; the 100k-request oracle campaign
   never hit it.
@@ -418,7 +478,8 @@ harmless because maps are square.
 - `tryPlaceMine` (rmg.cpp:9134, 0x00545990) uses the last scanned
   prototype's entrance and width.
 - `createSubterraneanGate` (rmg.cpp:7621, 0x00542080) tests the source
-  zone's water twice and never the destination's.
+  zone's water twice and never the destination's. Withdrawn: the only
+  caller skips water zones.
 
 **Reachable only from an RoE-format random map:** in Complete this happens
 only in a network game with an RoE-version peer (`getCommonGameContext`).
@@ -438,8 +499,9 @@ only in a network game with an RoE-version peer (`getCommonGameContext`).
 - Overview row-3 backpack arrows (overview.cpp:245, 0x0051bd50): never
   removed or deleted. Stale arrow widgets may linger in the window.
 - `CChatManager::SetMaxLines` (remote.cpp:1014, 0x005540d0): new size never
-  stored. The only caller uses 20.
+  stored. Withdrawn: the only caller passes the size already stored.
 - `LODFile::clear` (lodfile.cpp:9, 0x004fa590): double delete on reopen.
+  Withdrawn: no archive is reopened.
 - `CSprite::CSprite` (csprite.cpp:30, 0x0047b920): frees an uninitialised
   pointer for a zero-sequence type.
 - `CDiffMaker::CountSameBytes` (diff.cpp:96): one-byte overread.
@@ -448,13 +510,13 @@ only in a network game with an RoE-version peer (`getCommonGameContext`).
 - Campaign editor `TFileContent` (CampaignDoc.cpp:57): `delete` vs
   `delete[]`.
 - `THeroPrototypePropsSheet` (HeroPrototypePropsSheet.cpp:53): tests the
-  wrong page after an allocation.
+  wrong page after an allocation. Withdrawn: a failed `new` throws.
 
 **Overruns needing out-of-range input:**
 - Registry network name read with 31 bytes into `char[21]` (misc.cpp:498).
   Needs a hand-edited registry.
 - Lobby name terminator at `cNetName[21]` (remote.cpp:1973): writes one byte
-  past the field.
+  past the field, into a variable that nothing reads.
 
 **Sprite loader and decoders (never triggered by shipped DEFs):**
 - Compact-header arm passes an unread encoding (resourcemanager.cpp:1910).

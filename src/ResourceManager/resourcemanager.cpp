@@ -317,10 +317,11 @@ VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveProfiles)
 }
 }
 
-// Evidence: The map editor keeps this comparison between the archive
-// table initializers and the cache initializer at 0x4dafb0.
 namespace ResourceManager {
 namespace {
+// Evidence: Dreamcast calls this ResourceManager::TCacheMapKey::operator<.
+// The map editor keeps this comparison between the archive table
+// initializers and the cache initializer at 0x4dafb0.
 DC_ADDRESS(0x122bf8, 0x1c)
 DC_LOC(126, 2)
 bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y)
@@ -1899,7 +1900,8 @@ CSprite* ResourceManager::GetSprite(const char* name)
                         CroppedsfHdr.CroppedX, CroppedsfHdr.CroppedY);
                 } else {
                     // Retail bug: The compact frame uses an uninitialized
-                    // encoding from the cropped header.
+                    // encoding from the cropped header. No sprite in the
+                    // game's archives has compact frames.
                     frame = new CSpriteFrame(
                         sequences[sequenceIndex].fname[frameIndex],
                         sfHdr.Width, sfHdr.Height,
@@ -1995,10 +1997,9 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
     return lookup_bitmap_resource(name);
 }
 
-// The caller must first locate the file with PointToBitmapResource.
-//
-// Retail bug: This loop ignores the result of NEXT_ARCHIVE. A missing
-// name takes the search past the end of the archive list.
+// The caller must first locate the file with PointToBitmapResource, as both
+// callers do. The loop ignores the result of NEXT_ARCHIVE, so a missing name
+// would take the search past the end of the archive list.
 //
 // Evidence: Chinese SoD counts down without a test. Complete discards
 // the countdown but retains the row address at 0x55d086.
@@ -2066,7 +2067,7 @@ bool ResourceManager::Report(const char* filename)
     for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
-        fprintf(file, "%13s: %13s 0x%08x %d\n", (const char*)position->first,
+        fprintf(file, "%13s: %13s 0x%08x %d\n", static_cast<const char*>(position->first),
                 value->get_Name(), value->get_resType(), value->GetReferenceCount());
     }
 

@@ -1005,6 +1005,11 @@ DC_ADDRESS(0x09c778, 0x8)
 DC_LOC(923, 2)
 inline bool ExtraInfoUnion::IsCustomized() const { return artifact_info.custom; }
 
+// FLAGGED FOR CLEANUP (accepted for 100%): CodeWarrior needs this cast and
+// the four in GetArtifactPrice, GetGardenResource, GetWagonResource and
+// get_windmill_resource. VC6 does not, but without them it compiles
+// TCampaignBrief's constructor differently. H3_ENUM_BITFIELD drops the
+// cast for VC6, so it does not fit here.
 DC_ADDRESS(0x09c780, 0xa)
 DC_LOC(928, 2)
 inline TCreatureType ExtraInfoUnion::GetArtifactDefender() const

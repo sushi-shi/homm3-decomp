@@ -1357,7 +1357,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     // Mac 0x9200..0x92bc sends each pair to the same movement arm.
     case KEYCODE_UP:
 #if defined(HOMM3_TARGET_MAC)
-    case 0x5b: // Keypad 8
+    case H3_NATIVE_KEY_CODE(KEYCODE_KP_8, 0x5b):
 #endif
         if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             ScreenScroll(MAP_DIRECTION_NORTH, 0);
@@ -1376,7 +1376,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_RIGHT:
 #if defined(HOMM3_TARGET_MAC)
-    case 0x58: // Keypad 6
+    case H3_NATIVE_KEY_CODE(KEYCODE_KP_6, 0x58):
 #endif
         if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             ScreenScroll(MAP_DIRECTION_EAST, 0);
@@ -1395,7 +1395,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_DOWN:
 #if defined(HOMM3_TARGET_MAC)
-    case 0x54: // Keypad 2
+    case H3_NATIVE_KEY_CODE(KEYCODE_KP_2, 0x54):
 #endif
         if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             ScreenScroll(MAP_DIRECTION_SOUTH, 0);
@@ -1414,7 +1414,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_LEFT:
 #if defined(HOMM3_TARGET_MAC)
-    case 0x56: // Keypad 4
+    case H3_NATIVE_KEY_CODE(KEYCODE_KP_4, 0x56):
 #endif
         if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             ScreenScroll(MAP_DIRECTION_WEST, 0);

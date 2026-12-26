@@ -3873,8 +3873,8 @@ bool combatManager::HexIsBlocked(int index) const
     if (fortificationLevel > eFortificationNone
             && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
         // Retail bug: only the state of the gate counts here. A Force Field
-        // in the gateway or in front of it does not stop the defenders, and
-        // stops nobody once the gate is down or destroyed.
+        // in front of the gate does not stop the defenders, and stops nobody
+        // once the gate is down or destroyed.
         if (iDoorStatus == DOOR_UP && !DoorCanBeLowered())
             return true;
     } else if (cell[index].attributes & hexcell::IS_BLOCKED)
@@ -3989,8 +3989,9 @@ bool combatManager::check_moat_damage(
 // If the original type will not fit, try its upgrade at two thirds of
 // the number, rounded up.
 //
-// Evidence: Dreamcast calls this RaiseSkeletons. RaiseUndead fits the
-// SoD 3.1 jump table and the expanded choice of creatures.
+// Evidence: Dreamcast calls this combatManager::RaiseSkeletons.
+// RaiseUndead fits the SoD 3.1 jump table and the expanded choice of
+// creatures.
 VA(0x00469f20, 0xBA)
 DC_ADDRESS(0x06359c, 0xac)
 MAC_ADDRESS(0x0766dc, 0x114)
