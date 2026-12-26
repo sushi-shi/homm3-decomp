@@ -1480,6 +1480,10 @@ static void DoMarket()
             break;
 
         case MARKET_WINDOW_SELL_ARTIFACT:
+#if HOMM3_FIX_BUGS
+            if (g_dealHero)
+                g_dealHero->close_backpack_gaps();
+#endif
             g_artifactMerchantWindow = new TSellArtifactWindow(tpX, tpY);
             if (g_artifactMerchantWindow == NULL)
                 MemError();

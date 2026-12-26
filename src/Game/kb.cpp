@@ -893,6 +893,19 @@ i32 oldmain()
         }
 
         case TMainMenu::RESTART_ID: {
+#if HOMM3_FIX_BUGS
+            if (gbInCampaign) {
+                const std::string filename = gpGame->sCampaign.get_file_name();
+                t_campaign_header header(filename.c_str());
+                if (!header.open()) {
+                    NormalDialog(
+                        format_string((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT],
+                                      filename.c_str()).c_str(),
+                        NORMAL_DIALOG_DEFAULT);
+                    goto mainMenu;
+                }
+            }
+#endif
             gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
             ShowProgressBar();
             IncProgressBar(true);
@@ -1066,11 +1079,18 @@ i32 oldmain()
                     // Retail bug: a missing campaign file goes unnoticed
                     // here too. The win is saved, then show_epilog crashes
                     // the game.
+#if HOMM3_FIX_BUGS
+                    const bool campaignOpen = campaignHeader.open();
+#else
                     campaignHeader.open();
+#endif
                     // The epilogue keeps the original reference.
                     gpGame->sCampaign.set_won(campaignHeader);
                     SaveGame(true);
-                    campaign.show_epilog(campaignHeader);
+#if HOMM3_FIX_BUGS
+                    if (campaignOpen)
+#endif
+                        campaign.show_epilog(campaignHeader);
                     if ((campaign.getCurrentCampaign() == CAMPAIGN_GOOD3
                          && campaign.campaign_won())
                         || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL

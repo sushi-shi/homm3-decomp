@@ -1716,14 +1716,31 @@ type_zone_def* type_map_def::find_zone(i32 zoneIndex)
 // Whether the template seats the players: enough human zones for the
 // humans, then enough human and computer zones for everyone.
 //
-// Retail bug: two starting zones for the same player count twice here
-// but occupy one position in make_map. If the scan runs out of positions,
-// it writes m_playerIndexMap[9]. The human scan also clears allSlots[8],
-// the low byte of the selected template index in the Windows game.
+// Retail bug: two starting zones for the same player, or for none, count
+// twice here but occupy one position in make_map, which can run out of
+// positions.
 bool type_map_def::hasPlayerSlots(i32 humanPlayers, i32 computerPlayers)
 {
     u32 slot;
     i32 playerSlots = 0;
+#if HOMM3_FIX_BUGS
+    // Count each player once, and no zone without a player.
+    bool counted[kNumPlayers];
+    memset(counted, 0, sizeof(counted));
+    const ERmgTemplateZoneKind kinds[2] = { RMG_TEMPLATE_HUMAN, RMG_TEMPLATE_COMPUTER };
+    for (i32 kind = 0; kind < 2; ++kind) {
+        for (slot = 0; slot < m_zones.size(); ++slot) {
+            const i32 player = m_zones[slot]->m_playerIndex;
+            if (m_zones[slot]->m_kind != kinds[kind] || player < 0 || counted[player])
+                continue;
+            counted[player] = true;
+            ++playerSlots;
+        }
+        if (playerSlots < humanPlayers)
+            return false;
+    }
+    return playerSlots >= humanPlayers + computerPlayers;
+#else
     for (slot = 0; slot < m_zones.size(); ++slot)
         if (m_zones[slot]->m_kind == RMG_TEMPLATE_HUMAN)
             ++playerSlots;
@@ -1733,6 +1750,7 @@ bool type_map_def::hasPlayerSlots(i32 humanPlayers, i32 computerPlayers)
         if (m_zones[slot]->m_kind == RMG_TEMPLATE_COMPUTER)
             ++playerSlots;
     return playerSlots >= humanPlayers + computerPlayers;
+#endif
 }
 
 // An object the generator places. It counts as a use of its prototype, so
@@ -8971,7 +8989,11 @@ void type_random_map_generator::createRoads()
     type_map_square* item;
     TRoadType roadType = static_cast<TRoadType>(rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
     // Retail bug: with no road target, size() - 1 wraps.
+#if HOMM3_FIX_BUGS
+    for (first = 0; first + 1 < m_roadTargets.size(); ++first)
+#else
     for (first = 0; first < m_roadTargets.size() - 1; ++first)
+#endif
     {
         source = m_roadTargets[first];
         item = m_map.get_square(source);
@@ -9021,6 +9043,9 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
     i32 direction;
     bool sourceIsSnow;
     TRiverType riverType;
+#if HOMM3_FIX_BUGS
+    bool reached = false;
+#endif
 
     openPositions.push_back(source);
     openCosts.push_back(0);
@@ -9064,6 +9089,9 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
             insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
 
             if (mapItem->is_water_source()) {
+#if HOMM3_FIX_BUGS
+                reached = true;
+#endif
                 openPositions.clear();
                 break;
             }
@@ -9071,8 +9099,13 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
     }
 
     // Retail bug: tests the last inspected tile, as in routeRiverBedTowardExit.
+#if HOMM3_FIX_BUGS
+    if (!reached)
+        return;
+#else
     if (!mapItem->is_water_source())
         return;
+#endif
 
     position = nextPosition;
     type_random_map levelMap(m_map.get_square(0, 0, position.m_z),
@@ -9108,12 +9141,17 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, i32
     type_map_square* item;
     type_2d_vector step;
     i32 i;
+#if HOMM3_FIX_BUGS
+    const i32 lastColumn = m_map.get_width() - 1;
+#else
+    const i32 lastColumn = m_map.get_width();
+#endif
 
     // Scan both coastal strips from bottom to top in the example above.
     point = position + g_rmgDirections[(direction + RMG_TURN_RIGHT) & TILE_DIRECTION_MASK];
     step = g_rmgDirections[(direction + RMG_TURN_LEFT) & TILE_DIRECTION_MASK];
     for (i = 0; i < 3; ++i) {
-        if (point.m_x < 0 || point.m_x > m_map.get_width()
+        if (point.m_x < 0 || point.m_x > lastColumn
             || point.m_y < 0 || point.m_y >= m_map.get_height())
             return;
         item = m_map.get_square(point);
@@ -9123,7 +9161,7 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, i32
     }
     point = position + g_rmgDirections[(direction + 1) & TILE_DIRECTION_MASK];
     for (i = 0; i < 3; ++i) {
-        if (point.m_x < 0 || point.m_x > m_map.get_width()
+        if (point.m_x < 0 || point.m_x > lastColumn
             || point.m_y < 0 || point.m_y >= m_map.get_height())
             return;
         item = m_map.get_square(point);
@@ -9136,7 +9174,7 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, i32
     step = g_rmgDirections[direction];
     point = position + step;
     for (i = 0; i < 4; ++i) {
-        if (point.m_x < 0 || point.m_x > m_map.get_width()
+        if (point.m_x < 0 || point.m_x > lastColumn
             || point.m_y < 0 || point.m_y >= m_map.get_height())
             return;
         item = m_map.get_square(point);
@@ -9216,6 +9254,9 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
     i32 index;
     bool sourceIsSnow;
     TRiverType riverType;
+#if HOMM3_FIX_BUGS
+    bool reached = false;
+#endif
 
     openPositions.push_back(source);
     openCosts.push_back(0);
@@ -9279,6 +9320,9 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
             insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
 
             if (mapItem->is_water_sink()) {
+#if HOMM3_FIX_BUGS
+                reached = true;
+#endif
                 openPositions.clear();
                 break;
             }
@@ -9286,8 +9330,13 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
     }
 
     // Retail bug: tests the last inspected tile, even an unreached one.
+#if HOMM3_FIX_BUGS
+    if (!reached)
+        return;
+#else
     if (!mapItem->is_water_sink())
         return;
+#endif
 
     position = nextPosition;
     mapItem->set_water_sink(true);
@@ -9473,18 +9522,24 @@ bool type_random_map_generator::make_map()
     m_templateName = m_templates[selected]->m_name;
     memset(humanSlots, 0, sizeof(humanSlots));
     memset(allSlots, 0, sizeof(allSlots));
-    // Retail bug: a starting zone without a player number has index -1 and
-    // writes in front of both arrays. The game's own templates 2SM2i(2) and
-    // 2SM0k have such zones.
+    // Retail bug: a starting zone without a player number has index -1. The
+    // game's own templates 2SM2i(2) and 2SM0k have such zones. The original
+    // writes in front of both arrays, which marks the last human position.
+    // Another compiler may keep the template's number there, so the position
+    // is marked by name.
     for (i = 0; i < m_templates[selected]->m_zones.size(); ++i) {
         slot = m_templates[selected]->m_zones[i];
-        if (slot->m_kind == RMG_TEMPLATE_HUMAN) {
-            humanSlots[slot->m_playerIndex] = 1;
-            allSlots[slot->m_playerIndex] = 1;
+        if (slot->m_kind != RMG_TEMPLATE_HUMAN && slot->m_kind != RMG_TEMPLATE_COMPUTER)
+            continue;
+        if (slot->m_playerIndex < 0) {
+#if !HOMM3_FIX_BUGS
+            humanSlots[kNumPlayers - 1] = 1;
+#endif
             continue;
         }
-        if (slot->m_kind == RMG_TEMPLATE_COMPUTER)
-            allSlots[slot->m_playerIndex] = 1;
+        if (slot->m_kind == RMG_TEMPLATE_HUMAN)
+            humanSlots[slot->m_playerIndex] = 1;
+        allSlots[slot->m_playerIndex] = 1;
     }
     j = 0;
     for (i = 0; i < static_cast<i32>(sizeof(m_playerIndexMap) / sizeof(m_playerIndexMap[0])); ++i)
@@ -9499,6 +9554,13 @@ bool type_random_map_generator::make_map()
     for (i = 0; i < m_humanPlayerCount; ++i) {
         while (j < kNumPlayers && !humanSlots[j])
             ++j;
+        if (j >= kNumPlayers) {
+            // Retail bug: there are more humans than positions. The original
+            // clears the byte behind allSlots, the template's number, and
+            // goes on with the first template.
+            selected = 0;
+            continue;
+        }
         allSlots[j] = 0;
         m_playerIndexMap[++j] = players[i];
     }
@@ -9506,7 +9568,8 @@ bool type_random_map_generator::make_map()
     while (i < m_humanPlayerCount + m_computerPlayerCount) {
         while (j < kNumPlayers && !allSlots[j])
             ++j;
-        m_playerIndexMap[++j] = players[i];
+        if (j < kNumPlayers)
+            m_playerIndexMap[++j] = players[i];
         ++i;
     }
     place_zones(*m_templates[selected]);
@@ -9603,10 +9666,10 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     write_long(outfile, mapName.length());
     outfile->write(mapName.c_str(), mapName.length());
 
-    // Retail bug: nothing bounds the description: a long template name, or
-    // eight human seats each with a chosen town, writes past these 500
-    // bytes on the stack (sprintf, then unbounded appends).
-    char description[500];
+    // Retail bug: nothing bounds the description, and the original has 500
+    // bytes for it. Eight human seats, each with a chosen town, need more.
+    // This many hold them with a template name of 400 letters.
+    char description[1000];
     sprintf(
         description,
         "Map created by the Random Map Generator.  Template was %s, " "Random seed was %d, size %i, levels %i, humans %i, " "computers %i, water %s, monsters %i",

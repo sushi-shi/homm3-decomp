@@ -6974,6 +6974,16 @@ TArtifact game::GetRandomArtifactId(i32 ArtifactClass)
         }
         if (curCount > 0)
             return GetRandomArtifactId(ArtifactClass);
+#if HOMM3_FIX_BUGS
+        if ((ArtifactClass & g_allRandomArtifactClasses) == g_allRandomArtifactClasses) {
+            // The map forbids them all. Draw from the forbidden ones.
+            for (i = 0; i < kNumArtifacts; ++i) {
+                if (!akArtifactTraits[i].m_disabled
+                    && (akArtifactTraits[i].m_class & ArtifactClass))
+                    artifactAllocInfo[i] = false;
+            }
+        }
+#endif
         return GetRandomArtifactId(g_allRandomArtifactClasses);
     }
 }
