@@ -286,12 +286,28 @@ bool isBuilding(const heroWindow& window, const widget* found)
     return isTown(window) && found && found->id >= 0 && found->id <= DWELLING_6_UPG_ID;
 }
 
-// The building at a place of the town's picture, -1 for none.
-i32 buildingAt(i32 x, i32 y)
+// A territory on the map of a campaign, whose scenario can be next.
+bool isTerritory(const heroWindow& window, const widget* found)
+{
+    return dynamic_cast<const TCampaignBrief*>(&window) && found && found->id >= TCampaignBrief::MAP_ENABLED_1_ID
+        && found->id <= TCampaignBrief::MAP_ENABLED_32_ID;
+}
+
+// Things of any shape, which their window finds by the pixel.
+bool isShape(const heroWindow& window, const widget* found)
+{
+    return isBuilding(window, found) || isTerritory(window, found);
+}
+
+// The building or territory at a place of the picture, -1 for none.
+i32 shapeAt(const heroWindow& window, i32 x, i32 y)
 {
     if (x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT)
         return -1;
-    return gpTownManager->townWindow->zBuffer[y * SCREEN_WIDTH + x] - 1;
+    const i32 place = y * SCREEN_WIDTH + x;
+    if (const TCampaignBrief* brief = dynamic_cast<const TCampaignBrief*>(&window))
+        return brief->zBuffer[place] - (brief->zBuffer[place] ? 0 : 1);
+    return gpTownManager->townWindow->zBuffer[place] - 1;
 }
 
 // What is to be seen of a building, which others partly hide:
@@ -311,20 +327,21 @@ struct Building {
 std::vector<Building> buildingsOf(heroWindow& window)
 {
     std::vector<Building> buildings;
-    if (!isTown(window))
+    if (!isTown(window) && !dynamic_cast<TCampaignBrief*>(&window))
         return buildings;
+    const i32 last = std::max<i32>(DWELLING_6_UPG_ID, TCampaignBrief::MAP_ENABLED_32_ID);
     struct Seen {
         i32 left = SCREEN_WIDTH, top = SCREEN_HEIGHT, right = -1, bottom = -1;
         i32 x = 0, y = 0;  // sums, below 480000 * 800
         i32 count = 0;
         i32 least = 0, bestX = -1, bestY = -1;
     };
-    std::vector<Seen> seen(DWELLING_6_UPG_ID + 1);
-    const auto each = [](const auto& act) {
+    std::vector<Seen> seen(last + 1);
+    const auto each = [&](const auto& act) {
         for (i32 y = 0; y < SCREEN_HEIGHT; ++y) {
             for (i32 x = 0; x < SCREEN_WIDTH; ++x) {
-                const i32 id = buildingAt(x, y);
-                if (id >= 0 && id <= DWELLING_6_UPG_ID)
+                const i32 id = shapeAt(window, x, y);
+                if (id >= 0 && id <= last)
                     act(id, x, y);
             }
         }
@@ -344,8 +361,8 @@ std::vector<Building> buildingsOf(heroWindow& window)
         const i32 wayX = x - s.x / s.count;
         const i32 wayY = y - s.y / s.count;
         // Not on the edge, where the next pixel is something else.
-        const bool inside = buildingAt(x - 2, y) == id && buildingAt(x + 2, y) == id
-            && buildingAt(x, y - 2) == id && buildingAt(x, y + 2) == id;
+        const bool inside = shapeAt(window, x - 2, y) == id && shapeAt(window, x + 2, y) == id
+            && shapeAt(window, x, y - 2) == id && shapeAt(window, x, y + 2) == id;
         const i32 way = wayX * wayX + wayY * wayY + (inside ? 0 : SCREEN_WIDTH * SCREEN_WIDTH);
         if (s.bestX < 0 || way < s.least) {
             s.least = way;
@@ -354,13 +371,16 @@ std::vector<Building> buildingsOf(heroWindow& window)
         }
     });
     for (const widget* at = window.headWidget; at; at = at->nextWidget) {
-        if (!isBuilding(window, at) || !usable(at) || seen[at->id].count == 0)
+        if (!isShape(window, at) || !usable(at) || seen[at->id].count == 0)
             continue;
         Seen& s = seen[at->id];
         buildings.push_back({ at, { s.left, s.top, s.right - s.left + 1, s.bottom - s.top + 1 },
                               s.bestX, s.bestY });
         s.count = 0;
     }
+    // A single territory is no choice.
+    if (!isTown(window) && buildings.size() < 2)
+        buildings.clear();
     return buildings;
 }
 
@@ -468,6 +488,14 @@ bool onlyInforms(const heroWindow& window, const widget* found)
     // Of a building that the hall offers the picture stands for the others.
     if (dynamic_cast<const THallWindow*>(&window))
         return !isOffer(window, found);
+    // The flags and the size of a scenario.
+    if (dynamic_cast<const TCampaignBrief*>(&window))
+        return true;
+    if (dynamic_cast<const TSingleSelectionWindow*>(&window))
+        return found->id == TSingleSelectionWindow::WHICHMAP_ID;
+    // The flag of a garrison's owner and the picture above.
+    if (dynamic_cast<const type_garrison_base_window*>(&window))
+        return true;
     // What grows each week, the hall and the fort beside the town's name.
     if (dynamic_cast<const TTownScreenWindow*>(&window))
         return found->id < TTownScreenWindow::TOWN_0_ID || found->id > TTownScreenWindow::TOWN_2_ID;
@@ -478,6 +506,13 @@ bool onlyInforms(const heroWindow& window, const widget* found)
             || (id >= OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID && id < OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID);
     }
     return false;
+}
+
+// The difficulty of a campaign's scenario, which has buttons of its own.
+bool isDifficulty(const heroWindow& window, const widget* found)
+{
+    return dynamic_cast<const TCampaignBrief*>(&window) && found->id >= TCampaignBrief::DIFFICULTY_EASY_ID
+        && found->id <= TCampaignBrief::DIFFICULTY_IMPOSSIBLE_ID;
 }
 
 // The pictures of the deal below a market: a click does nothing.
@@ -522,6 +557,7 @@ bool isPlace(const heroWindow& window, const widget* found)
                 && within(THeroScreenWindow::BACKPACK_SLOT_0_ID, THeroScreenWindow::BACKPACK_SLOT_4_ID));
     if (dynamic_cast<const TSwapWindow*>(&window))
         return within(kSwapRolloverLeftArmy0, kSwapRolloverRightArmy6)
+            || (!carriesArtifact() && within(kSwapRolloverHeroLeft, kSwapRolloverHeroRight))
             || (carriesArtifact()
                 && (within(kSwapRolloverLeftBackpack0, kSwapRolloverLeftBackpack4)
                     || within(kSwapRolloverRightBackpack0, kSwapRolloverRightBackpack4)));
@@ -543,7 +579,8 @@ bool isPlace(const heroWindow& window, const widget* found)
 // One rule for the things of every window; lists and choices add theirs.
 bool takesFocus(const heroWindow& window, const widget* found)
 {
-    if (!usable(found) || found->id == NO_WIDGET_ID || isEdge(window, found) || isDeal(window, found))
+    if (!usable(found) || found->id == NO_WIDGET_ID || isEdge(window, found) || isDeal(window, found)
+        || isDifficulty(window, found))
         return false;
     if (isPlace(window, found)) {
         const widget* clicked = clickedWidget(window, window.x + found->x + found->width / 2,
@@ -560,7 +597,9 @@ bool takesFocus(const heroWindow& window, const widget* found)
     if (dynamic_cast<const slider*>(found))
         return isLevelSlider(found);
     if (dynamic_cast<const textEntryWidget*>(found)) {
-        if (levelSliderOf(window))
+        // The chat of two heroes lies on the line of hints, which stays empty
+        // while the chat has the keys.
+        if (levelSliderOf(window) || dynamic_cast<const TSwapWindow*>(&window))
             return false;
     } else if (!dynamic_cast<const button*>(found) && !isCampaign(window, found)) {
         if (onlyInforms(window, found))
@@ -586,9 +625,47 @@ bool isTownPlace(const heroWindow& window, const widget* found)
             || found->id == Town::VISITING_PORTRAIT_SELECTOR_ID);
 }
 
+bool isDrawn(const widget* found)
+{
+    return found && (found->status & widget::WIDGET_DRAWN);
+}
+
+// The two armies of a garrison, of creatures that join, or of the skeleton
+// transformer. A frame lies on the picture of each place and is drawn when the
+// place is chosen.
+struct Slot {
+    const widget* picture;
+    const widget* frame;
+    bool isEmpty;
+};
+
+std::vector<Slot> slotsOf(heroWindow& window)
+{
+    std::vector<Slot> slots;
+    if (dynamic_cast<const type_garrison_base_window*>(&window)) {
+        const auto add = [&](i32 picture, i32 frame) {
+            const widget* seen = window.GetWidget(picture);
+            slots.push_back({ seen, window.GetWidget(frame), !isDrawn(seen) });
+        };
+        for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+            add(STRIP_TOP_ICON_ID + i, STRIP_TOP_SELECTOR_ID + i);
+            add(STRIP_BOTTOM_ICON_ID + i, STRIP_BOTTOM_SELECTOR_ID + i);
+        }
+    } else if (dynamic_cast<const type_skeleton_window*>(&window)) {
+        // The frame's number follows the picture's. The game leaves the right
+        // army's pictures drawn at first, but only a creature has a hint.
+        for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+            const widget* frame = isPlace(window, at) ? window.GetWidget(at->id + 1) : NULL;
+            if (frame && isPlace(window, frame) && frame->x == at->x && frame->y == at->y)
+                slots.push_back({ at, frame, !at->get_help_text() });
+        }
+    }
+    return slots;
+}
+
 // An empty place of an army is of use only while something is chosen that can
 // go there.
-bool isIdlePlace(const heroWindow& window, const widget* found)
+bool isIdlePlace(heroWindow& window, const widget* found)
 {
     typedef TTownScreenWindow Town;
     const strip* army = NULL;
@@ -617,6 +694,16 @@ bool isIdlePlace(const heroWindow& window, const widget* found)
         }
         return true;
     }
+    if (dynamic_cast<const TSwapWindow*>(&window))
+        // The buttons that split work while a creature is chosen.
+        return found->id >= kSwapRolloverLeftArmy0 && found->id <= kSwapRolloverRightArmy6 && !isDrawn(found)
+            && !usable(window.GetWidget(kSwapSplitLeft)) && !usable(window.GetWidget(kSwapSplitRight));
+    const std::vector<Slot> slots = slotsOf(window);
+    for (const Slot& slot : slots) {
+        if (slot.picture == found || slot.frame == found)
+            return slot.isEmpty
+                && std::none_of(slots.begin(), slots.end(), [](const Slot& other) { return isDrawn(other.frame); });
+    }
     return dynamic_cast<const THeroScreenWindow*>(&window) && found->id >= THeroScreenWindow::ARMY_SLOT_0_ID
         && found->id <= THeroScreenWindow::ARMY_SLOT_6_ID && !(found->status & widget::WIDGET_DRAWN)
         && giHeroScreenSrcIndex == THeroScreenWindow::HERO_SCREEN_NO_ARMY_SLOT;
@@ -627,7 +714,7 @@ std::vector<const widget*> focusItems(heroWindow& window, const Rows& rows, cons
     const bool isMessage = &window == GetCurrentNormalDialog();
     std::vector<const widget*> items = rows.items;
     for (const widget* at = window.headWidget; at; at = at->nextWidget) {
-        if (isBuilding(window, at) || isIdlePlace(window, at))
+        if (isShape(window, at) || isIdlePlace(window, at))
             continue;
         if (isTownPlace(window, at) ? usable(at)
                                     : takesFocus(window, at) && (!isMessage || dynamic_cast<const button*>(at)))
@@ -713,7 +800,7 @@ platform::FocusStep focusOn(heroWindow& window, const widget* item, bool click)
     step.y = window.y + item->y + item->height / 2;
     Focus& focus = focusOf(window);
     focus.item = item;
-    if (isBuilding(window, item)) {
+    if (isShape(window, item)) {
         for (const Building& building : buildingsOf(window)) {
             if (building.item != item)
                 continue;
@@ -728,7 +815,7 @@ platform::FocusStep focusOn(heroWindow& window, const widget* item, bool click)
 // The mouse is still on the focused thing.
 bool holdsMouse(const heroWindow& window, const widget* item, i32 x, i32 y)
 {
-    return isBuilding(window, item) ? buildingAt(x, y) == item->id
+    return isShape(window, item) ? shapeAt(window, x, y) == item->id
                                     : contains(item, x - window.x, y - window.y);
 }
 
@@ -884,8 +971,8 @@ platform::FocusStep focusFrom(i32 dx, i32 dy)
             return step;
         }
     }
-    // Left and right choose, from anywhere but the buttons.
-    if (dx && !dynamic_cast<const button*>(from)) {
+    // Left and right choose, from anywhere but the buttons and a map.
+    if (dx && !dynamic_cast<const button*>(from) && !isTerritory(*window, from)) {
         for (const Choice& choice : { freeChoice(*window), costlyChoice(*window) }) {
             if (choice.items.size() < 2)
                 continue;
@@ -1066,7 +1153,7 @@ platform::FocusFrame frameNow()
         return frame;
     frame.exists = true;
     frame.shown = !isMarked(*window, item);
-    Box box = isBuilding(*window, item) ? focusOf(*window).building
+    Box box = isShape(*window, item) ? focusOf(*window).building
                                         : boxOf({ volumesOf(*window), {} }, item);
     // The numbers of players before a row take no clicks but are part of it.
     if (rows.has(item)) {
