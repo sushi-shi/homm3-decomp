@@ -1511,6 +1511,10 @@ i32 type_AI_spellcaster::get_cancel_value(army& current_army, bool bad_spells_on
         else
             total -= (this->*valueOf)(&current_army, caster);
     }
+#if HOMM3_FIX_BUGS
+    // The callers pass a temporary copy. Unlink it from its neighbors.
+    current_army.remove_aura();
+#endif
     return total;
 }
 

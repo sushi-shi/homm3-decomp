@@ -1600,7 +1600,11 @@ TTownType type_AI_creature_swapper::normalizeAlignment(TTownType alignment) cons
         // Retail bug: neutral creatures have alignment -1, which the bitset
         // refuses with an exception. When a computer hero with the Angelic
         // Alliance weighs up a neutral stack, the game crashes.
+#if HOMM3_FIX_BUGS
+        if (alignment != eTownNeutral && alliedAlignments[alignment]) {
+#else
         if (alliedAlignments[alignment]) {
+#endif
             i32 firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
                  ++firstAlignment)
@@ -2205,9 +2209,17 @@ void AI_arrange_army(armyGroup& current_army)
     }
 }
 
+#if HOMM3_FIX_BUGS
+static i32 split_army(armyGroup& current_army, i16 index, i32 limit,
+#else
 static i32 split_army(armyGroup& current_army, i16 index, i16 limit,
+#endif
                       i16 open_slots)
 {
+#if HOMM3_FIX_BUGS
+    if (limit <= 0)
+        return 0;
+#endif
     i32 slot;
     i32 per;
     i32 value;

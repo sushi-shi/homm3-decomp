@@ -4271,6 +4271,22 @@ void hero::remove_artifact(TArtifactSlot slot)
         update_spell_list();
 }
 
+#if HOMM3_FIX_BUGS
+void hero::close_backpack_gaps()
+{
+    i32 filled = 0;
+    for (i32 slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
+        if (backpack[slot].type == eArtifactNone)
+            continue;
+        if (filled != slot) {
+            backpack[filled] = backpack[slot];
+            backpack[slot].type = eArtifactNone;
+        }
+        ++filled;
+    }
+}
+#endif
+
 void hero::remove_backpack_artifact(i16 slot)
 {
     if (backpack[slot].type == eArtifactNone)

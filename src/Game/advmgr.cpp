@@ -445,8 +445,13 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 void CAdvMgrNetMsgHandler::HandleTradeRequestMsg(CNetMsg* pNetMsg)
 {
     CTradeRequestMsg* pMsg = static_cast<CTradeRequestMsg*>(pNetMsg);
+#if HOMM3_FIX_BUGS && !defined(_CPPLIB_VER)
+    gpGame->heroPool[pMsg->m_left.id].receive(pMsg->m_left);
+    gpGame->heroPool[pMsg->m_right.id].receive(pMsg->m_right);
+#else
     gpGame->heroPool[pMsg->m_left.id] = pMsg->m_left;
     gpGame->heroPool[pMsg->m_right.id] = pMsg->m_right;
+#endif
     gpAdvManager->HeroSwap(&gpGame->heroPool[pMsg->m_left.id],
                            &gpGame->heroPool[pMsg->m_right.id]);
 }
