@@ -1,7 +1,7 @@
 # The builds other than Windows: zlib, the resource manager, the platform
 # layer and the game with the host's GCC or Clang and its C++ standard
 # library, and the tests in tests/posix. docs/porting.md describes the
-# layering. HOMM3_PLATFORM is Linux, Mac or Web; Web takes Emscripten's
+# layering. HOMM3_PLATFORM is Linux, Mac, Web or Switch; Web takes Emscripten's
 # toolchain, whose wasm32 is a 32-bit little-endian target too.
 include(CTest)
 
@@ -139,4 +139,6 @@ endfunction()
 add_subdirectory(src/Platform/Hosted Platform)
 add_subdirectory(src/ResourceManager ResourceManager)
 add_subdirectory(src/Game Game)
-add_subdirectory(tests/posix tests)
+if(NOT HOMM3_PLATFORM STREQUAL "Switch")
+  add_subdirectory(tests/posix tests)
+endif()

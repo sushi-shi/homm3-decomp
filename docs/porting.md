@@ -31,6 +31,7 @@ src/Platform/Hosted/         that interface everywhere else (C++17): the window,
 src/Platform/Linux/          that for Linux
 src/Platform/Mac/            that for the Mac, and what the application says about itself
 src/Platform/Web/            that for the browser: its turns, fibers, reads of the installed game
+src/Platform/Switch/         that for the Switch (switch.md)
 src/Platform/Desktop/        what Linux and the Mac have in common
 
 web/                         the browser build's page, its JavaScript library, a server and the test

@@ -1,0 +1,107 @@
+What devkitPro's Switch branch of SDL 3.4 still needs, against c329016c0.
+
+- Touch: SDL_SendTouch takes the kind of event since 3.2, and got false for
+  both down and up, so a tap without a move was lost. A finger that was
+  found again counted as missing: one that stayed down was lifted at the
+  next poll, and a second one put the first down again.
+- Window: SDL_SetWindowSize leaves the new size in window->pending. The old
+  one was used, so docking and undocking kept it.
+- Thread: the sound's thread asks for SDL_THREAD_PRIORITY_TIME_CRITICAL and
+  got the lowest priority, on the core of the game.
+
+diff --git a/src/thread/pthread/SDL_systhread.c b/src/thread/pthread/SDL_systhread.c
+index 1df1d55..c7e873a 100644
+--- a/src/thread/pthread/SDL_systhread.c
++++ b/src/thread/pthread/SDL_systhread.c
+@@ -194,7 +194,7 @@ bool SDL_SYS_SetThreadPriority(SDL_ThreadPriority priority)
+     return true;
+ #elif SDL_PLATFORM_SWITCH
+     Result res;
+-    if (priority == SDL_THREAD_PRIORITY_HIGH) {
++    if (priority >= SDL_THREAD_PRIORITY_HIGH) {
+         res = svcSetThreadPriority(CUR_THREAD_HANDLE, 0x2B);
+     } else {
+         // 0x3B = preemptive threading
+@@ -205,7 +205,7 @@ bool SDL_SYS_SetThreadPriority(SDL_ThreadPriority priority)
+         return SDL_SetError("SDL_SYS_SetThreadPriority: svcSetThreadPriority failed (%x)", res);
+     }
+ 
+-    return 0;
++    return true;
+ #else
+     struct sched_param sched;
+     int policy;
+diff --git a/src/video/switch/SDL_switchtouch.c b/src/video/switch/SDL_switchtouch.c
+index b4c6716..0d7aa7e 100644
+--- a/src/video/switch/SDL_switchtouch.c
++++ b/src/video/switch/SDL_switchtouch.c
+@@ -67,7 +67,7 @@ void SWITCH_PollTouch(Uint64 timestamp)
+ 
+                 for (j = 0; j < touchStateOld.count; j++) {
+                     if (touchStateOld.touches[j].finger_id == touchState.touches[i].finger_id) {
+-                        found = false;
++                        found = true;
+                         break;
+                     }
+                 }
+@@ -75,7 +75,7 @@ void SWITCH_PollTouch(Uint64 timestamp)
+                 if (!found) {
+                     SDL_SendTouch(timestamp, id,
+                                   (SDL_FingerID)touchState.touches[i].finger_id + 1,
+-                                  window, false,
++                                  window, SDL_EVENT_FINGER_DOWN,
+                                   (float)touchState.touches[i].x / rel_w,
+                                   (float)touchState.touches[i].y / rel_h, 1);
+                 }
+@@ -88,7 +88,7 @@ void SWITCH_PollTouch(Uint64 timestamp)
+ 
+             for (j = 0; j < touchState.count; j++) {
+                 if (touchState.touches[j].finger_id == touchStateOld.touches[i].finger_id) {
+-                    found = false;
++                    found = true;
+                     /* Finger moved */
+                     if (touchState.touches[j].x != touchStateOld.touches[i].x || touchState.touches[j].y != touchStateOld.touches[i].y) {
+                         SDL_SendTouchMotion(timestamp, id,
+@@ -106,7 +106,7 @@ void SWITCH_PollTouch(Uint64 timestamp)
+                 SDL_SendTouch(timestamp, id,
+                               (SDL_FingerID)touchStateOld.touches[i].finger_id + 1,
+                               window,
+-                              false,
++                              SDL_EVENT_FINGER_UP,
+                               (float)touchStateOld.touches[i].x / rel_w,
+                               (float)touchStateOld.touches[i].y / rel_h, 1);
+             }
+diff --git a/src/video/switch/SDL_switchvideo.c b/src/video/switch/SDL_switchvideo.c
+index 8742877..0ece2b4 100644
+--- a/src/video/switch/SDL_switchvideo.c
++++ b/src/video/switch/SDL_switchvideo.c
+@@ -23,6 +23,7 @@
+ 
+ #include "../../events/SDL_keyboard_c.h"
+ #include "../../events/SDL_mouse_c.h"
++#include "../../events/SDL_windowevents_c.h"
+ #include "../SDL_sysvideo.h"
+ 
+ #include "SDL_switchkeyboard.h"
+@@ -312,7 +313,7 @@ static bool SWITCH_SetWindowPosition(SDL_VideoDevice *_this, SDL_Window *window)
+ 
+ static void SWITCH_SetWindowSize(SDL_VideoDevice *_this, SDL_Window *window)
+ {
+-    u32 w = 0, h = 0;
++    const int w = window->pending.w, h = window->pending.h;
+     SDL_WindowData *data = (SDL_WindowData *)window->internal;
+     SDL_GLContext ctx = SDL_GL_GetCurrentContext();
+     NWindow *nWindow = nwindowGetDefault();
+@@ -321,10 +322,11 @@ static void SWITCH_SetWindowSize(SDL_VideoDevice *_this, SDL_Window *window)
+         if (data != NULL && data->egl_surface != EGL_NO_SURFACE) {
+             SDL_EGL_MakeCurrent(_this, NULL, NULL);
+             SDL_EGL_DestroySurface(_this, data->egl_surface);
+-            nwindowSetDimensions(nWindow, window->w, window->h);
++            nwindowSetDimensions(nWindow, w, h);
+             data->egl_surface = SDL_EGL_CreateSurface(_this, window, nWindow);
+             SDL_EGL_MakeCurrent(_this, data->egl_surface, ctx);
+         }
++        SDL_SendWindowEvent(window, SDL_EVENT_WINDOW_RESIZED, w, h);
+     }
+ }
+ 

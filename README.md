@@ -73,6 +73,7 @@ A map can carry its texts in several languages.
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` | Linux: `build/linux/Game/heroes3`, and its tests |
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html`, and its tests |
+| `tools/switch/build.sh` | [Nintendo Switch](docs/switch.md): `build/switch/Game/homm3.nro` |
 | `nix run .` | Windows, with Visual C++ 6.0: `build/src/Game/HEROES3.EXE` |
 | `nix run .#cxx17` | Windows, with Clang: `build/cxx17/src/Game/HEROES3.EXE` |
 
