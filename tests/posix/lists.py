@@ -17,6 +17,8 @@ import shutil
 import struct
 import subprocess
 import sys
+import threading
+import time
 import zlib
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -75,6 +77,14 @@ LOAD = ('+3000 click 640 180\n+2000 click 640 75\n+3000 shot saves\n+300 key Dow
         '+300 key Delete\n+1500 shot delete\n+300 key Return\n+2000 shot deleted\n'
         '+300 click 667 553\n+2000 click 640 75\n+3000 shot saves-again\n'
         '+200 click 500 550\n+8000 shot loaded\n+10 exit 0\n')
+
+
+# Files change while the program runs, so this one goes by the host's clock,
+# with pauses long enough for a slow one.
+OPEN = '+6000 click 640 75\n+4000 click 640 75\n+6000 shot %s-closed\n+200 click 505 90\n+3000 shot %s\n'
+TOP = '+300 click 382 125\n' * 4 + '+500 shot top\n'
+REOPENED = OPEN % ('before', 'before') + '+300 click 667 553\n+6000 shot changed\n' + OPEN % ('after', 'after') + TOP + '+1000 exit 0\n'
+FRESH = OPEN % ('after', 'after') + TOP + '+1000 exit 0\n'
 
 
 def text(value):
@@ -148,6 +158,12 @@ def write_maps(installed, own):
     own.joinpath('only.h3m').write_bytes(packed(map_header(67, 'Only the player has it', 36)))
 
 
+def rows(shot):
+    """The rows of the list alone: the picture behind the window is any of several."""
+    data = shot.read_bytes()[54:]
+    return [data[(599 - y) * 2400 + 3 * 25:][:3 * 350] for y in range(122, 572)]
+
+
 class Game:
     def __init__(self, program, data, work):
         self.program, self.work = program, pathlib.Path(work).resolve()
@@ -164,7 +180,7 @@ class Game:
                 self.played = next((file for file in part.iterdir()
                                     if file.name.lower() == PLAYED.lower()), None)
 
-    def play(self, name, replay):
+    def play(self, name, replay, real_clock=False, meanwhile=None):
         shots = self.work / name
         shots.mkdir()
         script = self.work / (name + '.replay')
@@ -172,14 +188,35 @@ class Game:
         environment = dict(os.environ, HOMM3_DATA=str(self.data), HOMM3_USER_DATA=str(self.user),
                            HOMM3_INPUT_REPLAY=str(script), HOMM3_SCREENSHOT=str(shots) + os.sep,
                            HOMM3_INPUT_RECORD='off', SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
+        if real_clock:
+            environment['HOMM3_REAL_CLOCK'] = '1'
+        if meanwhile:
+            threading.Thread(target=meanwhile, args=(shots,), daemon=True).start()
         with open(self.work / (name + '.txt'), 'wb') as output:
             status = subprocess.run([self.program], cwd=self.work, env=environment, stdout=output,
                                     stderr=output, timeout=600).returncode
         if status:
             sys.exit('%s ended with %d, see %s' % (name, status, output.name))
+        if real_clock:
+            return {shot.stem: rows(shot) for shot in shots.glob('*.bmp')}
         for shot in sorted(shots.glob('*.bmp')):
             # The pixels alone.
             self.found['%s/%s' % (name, shot.stem)] = hashlib.sha256(shot.read_bytes()[54:]).hexdigest()[:20]
+
+    def change_maps(self, shots):
+        """Once the list was shown: another map under the same name, one with
+        another date alone, a new one and one less."""
+        while not (shots / 'before.bmp').exists():
+            time.sleep(0.05)
+        time.sleep(1.5)
+        maps = self.data / 'Maps'
+        (maps / 'Map 04.h3m').write_bytes(packed(map_header(4, 'Another map now', 144)))
+        same = (maps / 'Map 08.h3m').stat()
+        (maps / 'Map 08.h3m').write_bytes(packed(map_header(8, 'TITLE 80', SIZES[0])))
+        os.utime(maps / 'Map 08.h3m', (same.st_atime, same.st_mtime + 60))
+        (maps / 'Added.h3m').write_bytes(packed(map_header(70, 'Added', 36)))
+        (maps / 'Map 12.h3m').unlink()
+        (maps / 'Map 16.lang').write_bytes(translation('TITLE 16', 'Translated 16'))
 
     def note_saves(self):
         """What the saved games hold, which includes all that was drawn by lot."""
@@ -212,6 +249,16 @@ def main():
     game.play('play', SKIP + PLAY)
     game.note_saves()
     game.play('load', SKIP + LOAD)
+    # The list as the folder is now, not as it was at the first look.
+    reopened = game.play('reopened', SKIP + REOPENED, real_clock=True, meanwhile=game.change_maps)
+    fresh = game.play('fresh', SKIP + FRESH, real_clock=True)
+    if any(shots[name] == shots[name + '-closed']
+           for shots, name in ((reopened, 'before'), (reopened, 'after'), (fresh, 'after'))):
+        print('the list did not open, see %s' % game.work)
+        return 1
+    if reopened['before'] == fresh['after'] or any(reopened[name] != fresh[name] for name in ('after', 'top')):
+        print('the list does not follow the changes of the folder, see %s' % (game.work / 'reopened'))
+        return 1
     if args.save:
         EXPECTED.write_text(''.join('%s %s\n' % item for item in game.found.items()))
         print('%d pictures and saved games noted' % len(game.found))

@@ -827,13 +827,13 @@ std::string keyOf(const TMapOfText& map)
 // The maps that bring no translation, by the keys of g_shownMaps.
 std::set<std::string> g_mapsWithoutTexts;
 
+// NoteMapStart, by the keys of g_shownMaps.
+std::map<std::string, bool> g_mapStarts;
+
 // Whether a map has no translation, as far as that shows without unpacking all
-// of it, which takes the most time of a long list. The map editor drops the
-// section of a map, and its files start with these bytes; map_catalog.py starts
-// a map with a section in another way.
+// of it, which takes the most time of a long list.
 bool bringsNoTexts(const TMapOfText& map)
 {
-    static const char start[] = { '\x1f', '\x8b', 8, 0, 0, 0, 0, 0, 0, 11 };
     std::string key = keyOf(map);
     // A map that was read whole since then knows better.
     TShownMaps::const_iterator shown = g_shownMaps.find(key);
@@ -843,16 +843,22 @@ bool bringsNoTexts(const TMapOfText& map)
         return true;
     if (!packPathOf(map).empty() || platform::fileExists(besidePathOf(map).c_str()))
         return false;
-    FILE* file = platform::openFile(pathOf(map).c_str(), "rb");
-    if (!file)
-        return false;
-    char bytes[sizeof(start)];
-    bool same = fread(bytes, 1, sizeof(bytes), file) == sizeof(bytes)
-        && memcmp(bytes, start, sizeof(start)) == 0;
-    fclose(file);
-    if (same)
+    std::map<std::string, bool>::const_iterator noted = g_mapStarts.find(key);
+    bool mayBring;
+    if (noted != g_mapStarts.end()) {
+        mayBring = noted->second;
+    } else {
+        FILE* file = platform::openFile(pathOf(map).c_str(), "rb");
+        if (!file)
+            return false;
+        char bytes[10];
+        u32 count = fread(bytes, 1, sizeof(bytes), file);
+        fclose(file);
+        mayBring = MayBringTexts(bytes, count);
+    }
+    if (!mayBring)
         g_mapsWithoutTexts.insert(key);
-    return same;
+    return !mayBring;
 }
 
 bool isAscii(const char* text)
@@ -1076,9 +1082,24 @@ void ChooseNextCodePage(const TMapOfText& map)
     }
 }
 
+// The map editor drops the section of a map, and its files start with these
+// bytes; map_catalog.py starts a map with a section in another way.
+bool MayBringTexts(const char* start, u32 count)
+{
+    static const char editor[] = { '\x1f', '\x8b', 8, 0, 0, 0, 0, 0, 0, 11 };
+    return count < sizeof(editor) || memcmp(start, editor, sizeof(editor)) != 0;
+}
+
+void NoteMapStart(const TMapOfText& map, bool mayBringTexts)
+{
+    if (!map.file.empty())
+        g_mapStarts[keyOf(map)] = mayBringTexts;
+}
+
 void MapsMayHaveChanged()
 {
     g_mapsWithoutTexts.clear();
+    g_mapStarts.clear();
     for (TShownMaps::iterator i = g_shownMaps.begin(); i != g_shownMaps.end(); ++i) {
         TShownMap*& shown = i->second;
         if (shown && shown->file.stamp

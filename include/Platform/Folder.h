@@ -16,6 +16,7 @@ struct FoundFile {
     char name[260];
     // Seconds since 1970.
     i32 time_write;
+    u32 size;
 };
 
 void PLATFORM_CALL currentFolder(char* buffer, size_t size);
@@ -30,8 +31,8 @@ void PLATFORM_CALL closeFind(intptr_t search);
 // While one of these exists, files are looked up in folders as they were when
 // the first name was looked for in each. A list of many files is read so: a
 // name that is not there as it is spelled costs a look through the whole
-// folder. Nothing may be created or deleted meanwhile, and there is only one at
-// a time.
+// folder. Nothing may be created or deleted meanwhile. One inside another
+// changes nothing.
 class RememberedFolders {
 public:
     RememberedFolders();

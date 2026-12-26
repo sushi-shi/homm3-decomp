@@ -90,6 +90,11 @@ std::string LettersOf(i32 codePage);
 // The files of the maps folder may have changed: read them again when asked.
 void MapsMayHaveChanged();
 
+// Whether a file that starts with these bytes may have translations in it, for a
+// list that has opened the map already. It counts until MapsMayHaveChanged.
+bool MayBringTexts(const char* start, u32 count);
+void NoteMapStart(const TMapOfText& map, bool mayBringTexts);
+
 // Reports a text on the screen that a translation of the map was made for.
 void WatchMapText(const char* text);
 

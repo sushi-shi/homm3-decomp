@@ -7,6 +7,7 @@
 #include "gamecontext.h"
 #include "savegame.h"
 #include "game.h"
+#include "gzfile.h"
 #include "map_io.h"
 #include "dxplay.h"
 #include "remote.h"
@@ -62,6 +63,7 @@
 #include "Platform/Random.h"
 #include "Platform/Thread.h"
 #include "Platform/Folder.h"
+#include "Platform/GzFile.h"
 #include "Platform/OpenFile.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
@@ -1808,6 +1810,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0), m_arrowButtons(LABEL_ARROW_WIDTH)
 {
     i32 i;
+    // Each picture is looked for as a file of its own first.
+    platform::RememberedFolders folders;
     StartMouseThread();
 
     campaignMode = (gpWindowManager->dialogReturn == TGameTypeWindow::CAMPAIGN_ID
@@ -3555,7 +3559,7 @@ void TSingleSelectionWindow::GetHeaders(
     GameSelectionHeadersStruct mapHeader;
     const char* pszDir = get_file_directory();
     for (i32 x = 0; x < count; ++x) {
-        if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
+        if (GetHeader(pszDir, mapNames[x].name, &mapHeader, &mapNames[x]) == 0) {
             if (!IsMultiPlayer()
                     || mapHeader.m_header.maxNumHumanPlayers >= 2)
                 headers.push_back(mapHeader);
@@ -3601,8 +3605,61 @@ void TSingleSelectionWindow::setMapHeaders(
     receivedMaps = true;
 }
 
+// The header of a listed map, for the next list in this run of the game. The
+// file is read again once its date or size is another.
+struct TKnownMap {
+    i32 timeWrite;
+    u32 size;
+    NewSMapHeader header;
+    FileTime changed;
+    bool mayBringTexts;
+};
+
+// By the folder and the name.
+static std::map<std::string, TKnownMap> g_knownMaps;
+
+// Sets the game up for a map of the list, as game::initialize_new_game does
+// from the file. A known map goes through the same, for the random numbers
+// that its towns take.
+static void initializeListedMap(const char* dir, const char* name,
+                                const platform::FoundFile* found, FileTime* changed)
+{
+    const std::string path = std::string(dir) + "\\" + name;
+    const TMapOfText map = language::MapOfFile(dir, name);
+    if (found) {
+        std::map<std::string, TKnownMap>::iterator known = g_knownMaps.find(path);
+        if (known != g_knownMaps.end() && known->second.timeWrite == found->time_write
+                && known->second.size == found->size) {
+            gpGame->initialize_new_game(1, 0, &known->second.header, NULL);
+            *changed = known->second.changed;
+            language::NoteMapStart(map, known->second.mayBringTexts);
+            return;
+        }
+    }
+    platform::FileStart start;
+    gzFile opened = platform::openGzFile(path.c_str(), &start);
+    if (!opened) {
+        gpGame->initialize_new_game(1, 0, NULL, NULL);
+        return;
+    }
+    TGzFile infile(opened);
+    gpGame->initialize_new_game(1, 0, NULL, &infile);
+    *changed = start.changed;
+    const bool mayBringTexts = language::MayBringTexts(start.bytes, start.count);
+    language::NoteMapStart(map, mayBringTexts);
+    if (found && gpGame->sSetup.bThisFileInitialized) {
+        TKnownMap& known = g_knownMaps[path];
+        known.timeWrite = found->time_write;
+        known.size = found->size;
+        known.header = gpGame->sMapHeader;
+        known.changed = start.changed;
+        known.mayBringTexts = mayBringTexts;
+    }
+}
+
 i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
-                                      GameSelectionHeadersStruct* pHeader)
+                                      GameSelectionHeadersStruct* pHeader,
+                                      const platform::FoundFile* found)
 {
     i32 gameFileProblem = 0;
 
@@ -3619,7 +3676,7 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
         pHeader->m_header = pHeader->m_saved.get_map_header();
         pHeader->m_setup = pHeader->m_saved.get_setup();
     } else {
-        gpGame->initialize_new_game(1, 0, NULL, NULL);
+        initializeListedMap(dir, cFilename, found, &pHeader->m_fileTime);
         if (!gpGame->sSetup.bThisFileInitialized)
             return 1;
         pHeader->m_header = gpGame->sMapHeader;
@@ -3634,17 +3691,17 @@ i32 TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
                        pHeader->m_header.Description.original().c_str(),
                        sizeof(pHeader->m_description) - 1);
 
-    if (dir[0])
-        platform::changeFolder(dir);
-    platform::FileHandle hFile = platform::openForReading(cFilename);
-    if (hFile != platform::noFile) {
-        platform::getFileTime(hFile, &pHeader->m_fileTime);
-        platform::closeFile(hFile);
-    }
-    if (dir[0])
-        platform::changeFolder("..");
-
     if (loadGameMode || saveGameMode) {
+        if (dir[0])
+            platform::changeFolder(dir);
+        platform::FileHandle hFile = platform::openForReading(cFilename);
+        if (hFile != platform::noFile) {
+            platform::getFileTime(hFile, &pHeader->m_fileTime);
+            platform::closeFile(hFile);
+        }
+        if (dir[0])
+            platform::changeFolder("..");
+
         if (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_AB
             && (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_ROE
                 || pHeader->m_saved.get_version() > SAVE_FORMAT_LAST_ROE)) {
