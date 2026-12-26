@@ -27,8 +27,8 @@ The game can load and replay a player's elimination from a save. The routine tha
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`type_record_hide_hero::replay`](../../src/Game/event_record.cpp#L561) | Redundant | Complete | Restores the cell under a hidden hero twice. The second call finds nothing left to restore. |
-| [`type_record_player_death`](../../src/Game/event_record.cpp#L678) | Never called | SoD 3.1 | Makes a replay record from a player ID. Only the unused recording path calls this constructor. Loading uses another one. |
-| [`record_player_death`](../../src/Game/event_record.cpp#L882) | Never called | SoD 3.1 | Appends a player elimination to the replay. Previously saved replays can still play such records. |
+| [`type_record_player_death`](../../src/Game/event_record.cpp#L682) | Never called | SoD 3.1 | Makes a replay record from a player ID. Only the unused recording path calls this constructor. Loading uses another one. |
+| [`record_player_death`](../../src/Game/event_record.cpp#L886) | Never called | SoD 3.1 | Appends a player elimination to the replay. Previously saved replays can still play such records. |
 
 ## [src/Game/game.cpp](../../src/Game/game.cpp)
 
@@ -46,10 +46,10 @@ The game can load and replay a player's elimination from a save. The routine tha
 | [`RandomizeArtifact`](../../src/Game/game.cpp#L3522) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
 | [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5170) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
 | [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5239) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
-| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7122) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
-| [`SetupTowns`](../../src/Game/game.cpp#L7563) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
-| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8509) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
-| [`TownIDToTownPos`](../../src/Game/game.cpp#L8519) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
+| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7132) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
+| [`SetupTowns`](../../src/Game/game.cpp#L7573) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
+| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8519) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
+| [`TownIDToTownPos`](../../src/Game/game.cpp#L8529) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
 
 ## [src/Game/global.cpp](../../src/Game/global.cpp)
 
@@ -70,10 +70,10 @@ The game can load and replay a player's elimination from a save. The routine tha
 | [`hero::GetStandSequence`](../../src/Game/hero.cpp#L1217) | Redundant | SoD 3.1 | Handles east and west exactly as the default standing animation. |
 | [`boat::GetStandSequence`](../../src/Game/hero.cpp#L1239) | Redundant | SoD 3.1 | Gives an east- or west-facing boat the same sequence as the default case. |
 | [`HeroScreenUpdate`](../../src/Game/hero.cpp#L1434) | Never read | SoD 3.1 | Declares a message for status updates. The active overload accepts the fields as arguments. |
-| [`remove_artifact`](../../src/Game/hero.cpp#L4285) | Never read | SoD 3.1 | Sets slot to a starting value which the search immediately overwrites. |
-| [`GiveRandomArtifact`](../../src/Game/hero.cpp#L4399) | Never called | SoD 3.1 | Draws from the first three artifact classes, with 1,000 gold as the fallback when the pool is empty. |
-| [`IsInIdentifyRange`](../../src/Game/hero.cpp#L5241) | Never read | SoD 3.1 | Makes room for minRange without using it to decide what the hero can identify. |
-| [`reset_artifacts`](../../src/Game/hero.cpp#L5381) | Never called | SoD 3.1 | Removes the hero's artifacts except the spellbook and catapult. |
+| [`remove_artifact`](../../src/Game/hero.cpp#L4301) | Never read | SoD 3.1 | Sets slot to a starting value which the search immediately overwrites. |
+| [`GiveRandomArtifact`](../../src/Game/hero.cpp#L4415) | Never called | SoD 3.1 | Draws from the first three artifact classes, with 1,000 gold as the fallback when the pool is empty. |
+| [`IsInIdentifyRange`](../../src/Game/hero.cpp#L5257) | Never read | SoD 3.1 | Makes room for minRange without using it to decide what the hero can identify. |
+| [`reset_artifacts`](../../src/Game/hero.cpp#L5397) | Never called | SoD 3.1 | Removes the hero's artifacts except the spellbook and catapult. |
 
 ## [src/Game/herodefs.cpp](../../src/Game/herodefs.cpp)
 
