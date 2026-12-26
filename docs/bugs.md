@@ -12,7 +12,8 @@ grep -rn "Retail bug:" src include
 ```
 
 The [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/blob/engine-complete-4.0/docs/optional-fixes.md)
-branch can fix some of them with a build option.
+branch can fix some of them with a build option. A second page lists
+[bugs of the original that are still unfixed](unfixed-bugs.md).
 
 ## Heroes and the adventure map
 
