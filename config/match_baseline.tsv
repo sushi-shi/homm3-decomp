@@ -130,7 +130,7 @@ advmgr	?OverrideBottomView@advManager@@QAEXW4EBottomViewType@1@H@Z	100.0000	100.
 advmgr	?PopupPlayerTurnInfo@@YIXXZ	100.0000	100.0000	100.0000	0x19c80	tokens1:c1c7ac448df1
 advmgr	?ProcessDeSelect@advManager@@QAEHABUmessage@@AA_NAAUtype_point@@AAPAVNewmapCell@@@Z	100.0000	100.0000	100.0000	0x9a70	tokens1:283ee5e62c10
 advmgr	?ProcessHover@advManager@@QAEHHH@Z	100.0000	100.0000	100.0000	0xe360	tokens1:840d1bd6e160
-advmgr	?ProcessKeyPress@advManager@@QAEHABUmessage@@AA_NAAUtype_point@@AAPAVNewmapCell@@@Z	100.0000	100.0000	100.0000	0x8c40	tokens1:97d16ba6ac0f
+advmgr	?ProcessKeyPress@advManager@@QAEHABUmessage@@AA_NAAUtype_point@@AAPAVNewmapCell@@@Z	100.0000	100.0000	100.0000	0x8c40	tokens1:5df8268aaeec
 advmgr	?ProcessMapSelect@advManager@@QAEXABUmessage@@AAUtype_point@@AAPAVNewmapCell@@@Z	100.0000	100.0000	100.0000	0xa5d0	tokens1:d5cdf7f66007
 advmgr	?ProcessRadarSelect@advManager@@QAEXABUmessage@@@Z	100.0000	100.0000	100.0000	0xa0c0	tokens1:64d2396a4d25
 advmgr	?ProcessSearch@advManager@@QAEHHHH@Z	100.0000	100.0000	100.0000	0xec90	tokens1:30a2cb714d3f
@@ -3861,7 +3861,7 @@ seerhut	?read@type_quest@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0
 seerhut	?read@type_resource_quest@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x171b80	tokens1:a0f65d5067ad
 seerhut	?read@type_skill_quest@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x16de60	tokens1:1a5bfb78e9be
 seerhut	?read_definition@TSeerHut@@QAEXPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0x174610	tokens1:b9a69cf10dd7
-seerhut	?read_definition@type_artifact_quest@@UAEXPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0x16fea0	tokens1:435999d9f829
+seerhut	?read_definition@type_artifact_quest@@UAEXPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0x16fea0	tokens1:ae713ca1a68a
 seerhut	?read_definition@type_be_hero_quest@@UAEXPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0x172230	tokens1:5ccb549521ec
 seerhut	?read_definition@type_creature_quest@@UAEXPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0x171070	tokens1:06d5c934205c
 seerhut	?read_definition@type_experience_quest@@UAEXPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0x16edf0	tokens1:af3b6bbc1e93

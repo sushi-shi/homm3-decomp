@@ -10,7 +10,7 @@ std internal references	2
 cpp extern decls	0
 .cpp-local views	11
 .cpp-local enums	55
-casts to enum types	132
+casts to enum types	138
 magic case labels	4
 unnamed domain compares	11
 view preprocessor artifacts	0

@@ -14,11 +14,15 @@ editor were above their limits. Every site was read.
 
 Changed in the source, without changing the compiled code:
 
-- Six casts of an enum to its own type in `mapcell.h` and `mapcell.cpp`. The
-  bit fields already have the enum type.
 - Two C-style casts, in `netmsg.cpp` and `resourcemanager.cpp`.
 - Four Mac keypad codes in `advmgr.cpp` now use `H3_NATIVE_KEY_CODE` with the
   name of the key, like the four diagonal keys beside them.
+
+Six casts in `mapcell.h` and `mapcell.cpp` turn an enum bit field into its own
+type. They look empty, but they stay: CodeWarrior reads such a field as a
+plain number and refuses to compile without the cast. Five of them also keep
+the constructor of `TCampaignBrief` exact and are a
+[flagged lever](levers.md).
 
 Admitted in `native_spellings.tsv`: three column checks of the spell table
 that the Loki map editor has as text.
@@ -28,7 +32,7 @@ New limits:
 | Count | Program | Before | Now | What the sites are |
 | --- | --- | ---: | ---: | --- |
 | `reinterpret_cast` | game | 222 | 263 | A window message carries text as a number (`msg.extra`). DirectPlay messages, packets and old map cells arrive as raw bytes. Pixel rows are a number of bytes apart. |
-| Casts to enum types | game | 48 | 132 | A number becomes an enum once: read from a file, unpacked from a map cell, drawn at random, or stepped in a loop. No cast goes from one enum to another. |
+| Casts to enum types | game | 48 | 138 | A number becomes an enum once: read from a file, unpacked from a map cell, drawn at random, or stepped in a loop. No cast goes from one enum to another. |
 | Casts to enum types | map editor | 0 | 5 | The map cell and the object placer return road, river and terrain types as numbers. |
 | Names inside `std` | game | 0 | 2 | `std::_cpp_max` and `std::_cpp_min`. The SoD game calls both by these names. They are imported once, in `includes.h`. |
 | Classes in a `.cpp` | game | 1 | 11 | Small records that one file uses: tables and noise values of the random map generator, a button rectangle, a sound still playing. |

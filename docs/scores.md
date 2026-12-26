@@ -22,13 +22,13 @@ update --write-readme` writes the figures.
 
 - Functions exact: 4,785 / 4,785 (100.0%)
 - The current build matches **4,830 / 4,830 tracked functions**. The module score above excludes 45 tracked bodies counted separately in the code inventory.
-- Linked executable: all 2,732,032 bytes match the original link (2026-12-25).
+- Linked executable: all 2,732,032 bytes match the original link (2026-12-26).
 
 <details><summary>Details</summary>
 
 Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4,785 exact (100.00%).
 
-**Raw link compared with the original build on 2026-12-25.** The table compares bytes at the same file offsets. LINK merges the import tables into `.rdata`. The virtual size of `.data` includes `.bss`. The [release edits](../config/retail/post-link-edits.tsv) record the changes between the original link and the shipped executable. Run `homm3 link` to link the current objects, then `homm3 link --post-link` to reproduce the released file.
+**Raw link compared with the original build on 2026-12-26.** The table compares bytes at the same file offsets. LINK merges the import tables into `.rdata`. The virtual size of `.data` includes `.bss`. The [release edits](../config/retail/post-link-edits.tsv) record the changes between the original link and the shipped executable. Run `homm3 link` to link the current objects, then `homm3 link --post-link` to reproduce the released file.
 
 | Segment    |       Identical bytes | Identical | Raw size (retail / ours) | Virtual size (retail / ours) |
 | :--------- | --------------------: | --------: | -----------------------: | ---------------------------: |

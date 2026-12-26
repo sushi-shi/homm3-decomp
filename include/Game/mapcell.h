@@ -1005,18 +1005,23 @@ DC_ADDRESS(0x09c778, 0x8)
 DC_LOC(923, 2)
 inline bool ExtraInfoUnion::IsCustomized() const { return artifact_info.custom; }
 
+// FLAGGED FOR CLEANUP (accepted for 100%): CodeWarrior needs this cast and
+// the four in GetArtifactPrice, GetGardenResource, GetWagonResource and
+// get_windmill_resource. VC6 does not, but without them it compiles
+// TCampaignBrief's constructor differently. H3_ENUM_BITFIELD drops the
+// cast for VC6, so it does not fit here.
 DC_ADDRESS(0x09c780, 0xa)
 DC_LOC(928, 2)
 inline TCreatureType ExtraInfoUnion::GetArtifactDefender() const
 {
-    return artifact_info.guard;
+    return static_cast<TCreatureType>(artifact_info.guard);
 }
 
 DC_ADDRESS(0x09c78c, 0xc)
 DC_LOC(933, 2)
 inline ArtifactPrices ExtraInfoUnion::GetArtifactPrice() const
 {
-    return artifact_info.price;
+    return static_cast<ArtifactPrices>(artifact_info.price);
 }
 
 DC_ADDRESS(0x09c798, 0xa)
@@ -1104,7 +1109,7 @@ DC_ADDRESS(0x09c84c, 0xc)
 DC_LOC(1023, 2)
 inline enum EGameResource ExtraInfoUnion::GetGardenResource() const
 {
-    return mystic_garden_info.resource;
+    return static_cast<EGameResource>(mystic_garden_info.resource);
 }
 
 DC_ADDRESS(0x0bc9b0, 0x54)
@@ -1276,7 +1281,7 @@ DC_ADDRESS(0x09c970, 0xc)
 DC_LOC(1161, 2)
 inline enum EGameResource ExtraInfoUnion::GetWagonResource() const
 {
-    return wagon_info.resource;
+    return static_cast<EGameResource>(wagon_info.resource);
 }
 
 DC_ADDRESS(0x09c97c, 0xa)
@@ -1350,7 +1355,7 @@ DC_ADDRESS(0x09c9e4, 0xc)
 DC_LOC(1235, 2)
 inline enum EGameResource ExtraInfoUnion::get_windmill_resource() const
 {
-    return wind_mill_info.resource;
+    return static_cast<EGameResource>(wind_mill_info.resource);
 }
 
 DC_ADDRESS(0x09c9f0, 0x24)
