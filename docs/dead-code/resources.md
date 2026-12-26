@@ -39,9 +39,9 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`openSound`](../../src/Game/soundmgr.cpp#L177) | Never read | SoD 3.1 | Fetches the Miles window handle before opening the audio driver. The local handle is unused. |
-| [`openSound`](../../src/Game/soundmgr.cpp#L208) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
-| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L551) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
-| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L675) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
+| [`openSound`](../../src/Game/soundmgr.cpp#L209) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
+| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L554) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
+| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L678) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
 
 ## [src/Game/wingraph.cpp](../../src/Game/wingraph.cpp)
 
@@ -73,16 +73,16 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L55) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
+| [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L56) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
 
 ## [src/ResourceManager/cspriteframe.cpp](../../src/ResourceManager/cspriteframe.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DrawAdvObjShadowImpl`](../../src/ResourceManager/cspriteframe.cpp#L1693) | Never read | SoD 3.1 | Takes a palette pointer. Drawing a shadow modifies the destination without looking up a sprite color. |
-| [`DrawTileShadow`](../../src/ResourceManager/cspriteframe.cpp#L2286) | Never read | SoD 3.1 | Keeps a palette pointer unused by the tile shadow. |
-| [`DrawAdvObjShadowScaled50`](../../src/ResourceManager/cspriteframe.cpp#L2946) | Never read | SoD 3.1 | Fetches the palette for a half-size shadow without reading its colors. |
-| [`DrawAdvObjShadowScaled25`](../../src/ResourceManager/cspriteframe.cpp#L3629) | Never read | SoD 3.1 | Fetches the palette for a quarter-size shadow without reading its colors. |
+| [`DrawAdvObjShadowImpl`](../../src/ResourceManager/cspriteframe.cpp#L1694) | Never read | SoD 3.1 | Takes a palette pointer. Drawing a shadow modifies the destination without looking up a sprite color. |
+| [`DrawTileShadow`](../../src/ResourceManager/cspriteframe.cpp#L2288) | Never read | SoD 3.1 | Keeps a palette pointer unused by the tile shadow. |
+| [`DrawAdvObjShadowScaled50`](../../src/ResourceManager/cspriteframe.cpp#L2948) | Never read | SoD 3.1 | Fetches the palette for a half-size shadow without reading its colors. |
+| [`DrawAdvObjShadowScaled25`](../../src/ResourceManager/cspriteframe.cpp#L3631) | Never read | SoD 3.1 | Fetches the palette for a quarter-size shadow without reading its colors. |
 
 ## [src/ResourceManager/font.cpp](../../src/ResourceManager/font.cpp)
 
@@ -94,9 +94,9 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L220) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
-| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L228) | Never read | SoD 3.1 | Clears two locals before looking up the item. The removal uses neither local. |
-| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L320) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
+| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L221) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
+| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L229) | Never read | SoD 3.1 | Clears two locals before looking up the item. The removal uses neither local. |
+| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L321) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
 
 ## [src/ResourceManager/resourcemanager.cpp](../../src/ResourceManager/resourcemanager.cpp)
 
@@ -104,7 +104,7 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 | --- | --- | --- | --- |
 | [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L698) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
 | [`ResourceManager::GetSprite`](../../src/ResourceManager/resourcemanager.cpp#L1440) | Never read | SoD 3.1 | Keeps default.def as a possible fallback name. The sprite lookup never reads this copy. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1621) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1622) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
 | [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1681) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
 | [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1701) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
 | [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1720) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
@@ -115,7 +115,7 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`TTextResource`](../../src/ResourceManager/textresource.cpp#L9) | Never called | SoD 3.1 | Constructs an empty text resource outside the cache. |
-| [`TSpreadsheetResource`](../../src/ResourceManager/textresource.cpp#L98) | Never called | SoD 3.1 | Constructs an empty table outside the cache. |
+| [`TSpreadsheetResource`](../../src/ResourceManager/textresource.cpp#L99) | Never called | SoD 3.1 | Constructs an empty table outside the cache. |
 
 ## [vendor/victor-4.11/cover.c](../../vendor/victor-4.11/cover.c)
 

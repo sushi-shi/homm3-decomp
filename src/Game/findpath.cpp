@@ -306,8 +306,9 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     }
 
     // Retail bug: the best point stands last, so a full queue drops the one
-    // to be searched next. A flying hero with many movement points can then
-    // find no way at all, not even to a near tile.
+    // to be searched next. On a large map a flying hero with very many
+    // movement points can then be sent on a detour, or find no way to a far
+    // tile.
     if (queue.size() >= g_searchQueueLimit)
         queue.pop_back();
 
@@ -541,9 +542,9 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             flying_required = true;
             dest.can_stop = 0;
         }
-        // Retail bug: for a hero who walks on water this only rules out
-        // ending the move here. The guard still attacks on the way, and the
-        // hero can be left on the water without a boat.
+        // A guard that the computer's hero cannot beat closes the tile. Only
+        // Fly or Dimension Door may pass over it, without a stop. Water Walk
+        // may not.
         //
         // Retail bug: boarding a boat or landing beside a guard starts no
         // fight, but the computer counts one and may give up the crossing.

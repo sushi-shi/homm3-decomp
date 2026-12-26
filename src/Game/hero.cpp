@@ -3749,8 +3749,8 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
     }
     // Retail bug: only the maximum follows a change of artifacts, not the
     // points left. The Admiral's Hat scales the points by this maximum, so
-    // whoever takes off boots before boarding or landing and puts them on
-    // again after it gains points every time.
+    // whoever takes off Boots of Speed before boarding and puts them on
+    // again before landing gains points every time.
     gpHVHero->maxMobility =
         gpHVHero->GetMobility();
     gpHVHero = NULL;
@@ -4644,9 +4644,9 @@ int hero::GetMysticismBonus() const
     return bonus;
 }
 
-// Retail bug: this radius is applied only when the hero moves. A hero who
-// is hired, learns Scouting or puts on a Speculum uncovers nothing until the
-// next step.
+// Retail bug: nothing applies this radius when it grows. A hero who is
+// hired, learns Scouting or puts on a Speculum uncovers nothing until the
+// next step, or until the next day if any town has a Cover of Darkness.
 int hero::GetVisibility() const
 {
     static const int SSScoutingRange[kNumMasteries + 1] = { 5, 6, 7, 8 };

@@ -606,7 +606,7 @@ type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
 {
     m_artifacts.push_back(artifact);
     m_textVariant = textVariant;
-    gpGame->reservedArtifactInfo[artifact] = 1;
+    gpGame->reservedArtifactInfo[artifact] = true;
     update();
 }
 
@@ -709,7 +709,7 @@ void type_artifact_quest::read_definition(TAbstractFile* file)
     for (int i = 0; i < count; i++) {
         artifact = TArtifact(read_short(file));
         m_artifacts.push_back(artifact);
-        gpGame->reservedArtifactInfo[artifact] = 1;
+        gpGame->reservedArtifactInfo[artifact] = true;
     }
     type_quest::read_definition(file);
 }
@@ -1498,7 +1498,8 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
         if (ManaBonus + current_hero->mana > REWARD_MANA_CAP)
             amount = REWARD_MANA_CAP - current_hero->mana;
         // Retail bug: a reward that would take the mana below zero adds the
-        // hero's mana instead of subtracting it, doubling it.
+        // hero's mana instead of subtracting it, doubling it. The map editor
+        // only allows 1 to 999, so this needs a map made with another tool.
         else if (ManaBonus + current_hero->mana < 0)
             amount = current_hero->mana;
         else

@@ -1051,6 +1051,8 @@ void game::Overview()
     overviewBank = new TResourceDisplay(overWin, true);
     overviewBank->Update(true, false);
 
+    // Retail bug: a player with more than 127 mines of one kind sees a
+    // negative number.
     signed char res[NUM_RESOURCES];
     memset(res, 0, sizeof(res));
 

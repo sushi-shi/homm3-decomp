@@ -402,7 +402,9 @@ static void ReadPrefsFromRegistry()
                 gConfig.cUniqueSystemID)), &cbData);
         gConfig.cUniqueSystemID[3] = 0;
         // Retail bug: the name field holds 21 bytes, but a longer registry
-        // value may fill 31 and overrun the fields after it.
+        // value may fill 31. The field is the last one in the settings, so
+        // the rest overwrites the variables that follow them in memory.
+        // The game never saves a name that long. It takes an edited registry.
         cbData = 31;
         RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(

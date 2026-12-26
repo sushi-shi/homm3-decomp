@@ -90,6 +90,7 @@ TTextResource::~TTextResource()
 
 // Retail bug: Each string contributes just one byte to the estimate,
 // regardless of its length. The pointer storage also goes uncounted.
+// Nothing in the game asks for the estimate.
 int TTextResource::get_memory_usage() const
 {
     return sizeof(*this) + Text.size();

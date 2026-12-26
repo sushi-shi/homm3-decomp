@@ -1007,8 +1007,8 @@ void army::range_attack(army* armyToAttack)
         bool multiple_targets = false;
         // Retail bug: nothing leaves out the Magogs themselves. With the
         // Bow of the Sharpshooter they can shoot a stack next to them and
-        // burn in their own fire. The target is hit last, by the few that
-        // are left.
+        // burn in their own fire. A target of one hex is hit last, only by
+        // the ones that are left.
         for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
             long hex = i == COMBAT_DIRECTION_COUNT
                            ? targetCellIndex
@@ -1625,6 +1625,9 @@ bool army::do_attack(army* armyToAttack, int direction)
     special = check_special_attack(armyToAttack);
     gpCombatManager->PowEffect(eSpellEffectNone, 0);
     if (!Is(creatureMultiHeaded)) {
+        // Retail bug: if a breath attack hits two stacks of the same
+        // creature, the message only gives the damage and losses of the
+        // first.
         if (behind && behind->armyType != armyToAttack->armyType)
             gpCombatManager->damage_message(
                 GetName(), numTroops,
@@ -2125,6 +2128,8 @@ float army::get_fire_shield_strength() const
 
 int army::ComputeBaseDamage(bool simulate_only) const
 {
+    // Retail bug: Forgetfulness should only make half the stack forget how to
+    // shoot. It also halves the damage when the stack fights hand to hand.
     const int adjusted_numTroops =
         spellInfluence[eSpellForgetfulness] > 0 && Is(creatureShootingArmy)
             ? max(numTroops / 2, 1)
@@ -3075,9 +3080,9 @@ void army::AttackWall(int iTargetGridIndex)
     gpCombatManager->TurnOffHighlighter(true);
     TWallTargetId wall;
     wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
-    // Retail bug: A shot at a wall never lowers numShots, and no caller asks
-    // whether any are left. Cyclopes that have run out can still batter the
-    // walls.
+    // Retail bug: A shot at a wall never lowers numShots, and the player's
+    // pointer does not ask whether any are left. Cyclopes that have run out
+    // can still batter the walls. Under computer control they stop.
     long level;
     hero* controller = get_controller();
     switch (armyType) {

@@ -802,7 +802,8 @@ static long value_of_silo(town* current_town, playerData* player)
 static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
-    // Retail bug: A null horde passes this test and is dereferenced.
+    // This test never rejects anything. The callers only pass the two horde
+    // buildings, and both always have an effect.
     if (horde < static_cast<type_horde_effect*>(0))
         return -1;
     if (prohibited[horde->creature])
@@ -1583,8 +1584,9 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
-        // Retail bug: Neutral creatures have alignment -1. If checked
-        // here, they index past the end of the bitset.
+        // Retail bug: neutral creatures have alignment -1, which the bitset
+        // refuses with an exception. When a computer hero with the Angelic
+        // Alliance weighs up a neutral stack, the game crashes.
         if (alliedAlignments[alignment]) {
             int firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
@@ -2269,7 +2271,8 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     }
 
     // Retail bug: Five times the strongest enemy stack's value is
-    // truncated to 16 bits when passed to split_army.
+    // truncated to 16 bits when passed to split_army. If that leaves
+    // exactly 0, split_army divides by it and the game crashes.
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         type = current_army.armies[slot];
         if (type != eCreatureNone
@@ -3024,8 +3027,9 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
             gpAdvManager->StopCursor(true);
             // Retail bug: the route does not count on Summon Boat when a
             // boat already lies beside the hero, and plans to build a ship.
-            // Here the hero casts the spell anyway, then plans the same
-            // route again until the mana is gone.
+            // Here the hero casts the spell anyway. If the boat lands off
+            // the route, the computer plans the same route again, until the
+            // mana is gone.
             if (current_hero->can_summon_boat()) {
                 // Retail bug: the spell picks any open water beside the
                 // hero, not the tile of the route. If a map event covers

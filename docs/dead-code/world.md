@@ -62,23 +62,23 @@ In particular, writing a replay record and replaying one are separate paths. Loa
 | [`GetHeroId`](../../src/Game/game.cpp#L1885) | Never called | SoD 3.1 | Finds a hero from coordinates without inspecting the visible map cell. |
 | [`GetGarrisonId`](../../src/Game/game.cpp#L1918) | Never called | SoD 3.1 | Finds a garrison by matching its entrance coordinates. |
 | [`GenerateStandardFileName`](../../src/Game/game.cpp#L1930) | Never called | SoD 3.1 | Converts the base of a dotted name to at most eight uppercase letters, digits or underscores and restores its extension. |
-| [`LoadGame`](../../src/Game/game.cpp#L3034) | Never read | SoD 3.1 | Saves the result of Load but reports success if the file opened, even when decoding failed. |
-| [`RandomizeArtifact`](../../src/Game/game.cpp#L3528) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
-| [`RandomizeEvents`](../../src/Game/game.cpp#L3965) | Unused | Other | Leaves monolith counters unused because the game assigns indices through separate lists for each color. |
-| [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5176) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
-| [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5245) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
-| [`NextPlayer`](../../src/Game/game.cpp#L6089) | Never read | SoD 3.1 | Counts surviving humans. Autosave no longer depends on that count. |
-| [`NextPlayer`](../../src/Game/game.cpp#L6109) | Never read | SoD 3.1 | Copies the week number. The solo prompt can appear at the change of day within the same week. |
-| [`PerWeek`](../../src/Game/game.cpp#L6628) | Never read | SoD 3.1 | Zeros iAlign before the weekly update. No subsequent calculation reads it. |
-| [`PerWeek`](../../src/Game/game.cpp#L6631) | Redundant | SoD 3.1 | Loads the same growth bonus again after selecting the week's name. |
-| [`GetRandomArtifactId`](../../src/Game/game.cpp#L6966) | Never read | SoD 3.1 | Counts every artifact in the class, including earlier draws. Availability depends only on the unallocated count. |
-| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7156) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
-| [`SetupTowns`](../../src/Game/game.cpp#L7591) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
-| [`ProcessOnMapTowns`](../../src/Game/game.cpp#L7659) | Never read | SoD 3.1 | Copies the town owner out of the map record. The local copy never affects setup. |
-| [`TransmitSaveGame`](../../src/Game/game.cpp#L7745) | Never read | SoD 3.1 | Saves terrain music and queue counters on the sending side. Only the receiver needs its old music to resume playback. |
-| [`TransmitSaveGame`](../../src/Game/game.cpp#L7835) | Never read | SoD 3.1 | Reserves a confirmation pointer separate from the message pointer the reply loop uses. |
-| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8539) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
-| [`TownIDToTownPos`](../../src/Game/game.cpp#L8549) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
+| [`LoadGame`](../../src/Game/game.cpp#L3035) | Never read | SoD 3.1 | Saves the result of Load but reports success if the file opened, even when decoding failed. |
+| [`RandomizeArtifact`](../../src/Game/game.cpp#L3529) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
+| [`RandomizeEvents`](../../src/Game/game.cpp#L3968) | Unused | Other | Leaves monolith counters unused because the game assigns indices through separate lists for each color. |
+| [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5179) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
+| [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5248) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
+| [`NextPlayer`](../../src/Game/game.cpp#L6092) | Never read | SoD 3.1 | Counts surviving humans. Autosave no longer depends on that count. |
+| [`NextPlayer`](../../src/Game/game.cpp#L6112) | Never read | SoD 3.1 | Copies the week number. The solo prompt can appear at the change of day within the same week. |
+| [`PerWeek`](../../src/Game/game.cpp#L6632) | Never read | SoD 3.1 | Zeros iAlign before the weekly update. No subsequent calculation reads it. |
+| [`PerWeek`](../../src/Game/game.cpp#L6635) | Redundant | SoD 3.1 | Loads the same growth bonus again after selecting the week's name. |
+| [`GetRandomArtifactId`](../../src/Game/game.cpp#L6970) | Never read | SoD 3.1 | Counts every artifact in the class, including earlier draws. Availability depends only on the unallocated count. |
+| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7160) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
+| [`SetupTowns`](../../src/Game/game.cpp#L7595) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
+| [`ProcessOnMapTowns`](../../src/Game/game.cpp#L7663) | Never read | SoD 3.1 | Copies the town owner out of the map record. The local copy never affects setup. |
+| [`TransmitSaveGame`](../../src/Game/game.cpp#L7749) | Never read | SoD 3.1 | Saves terrain music and queue counters on the sending side. Only the receiver needs its old music to resume playback. |
+| [`TransmitSaveGame`](../../src/Game/game.cpp#L7839) | Never read | SoD 3.1 | Reserves a confirmation pointer separate from the message pointer the reply loop uses. |
+| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8545) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
+| [`TownIDToTownPos`](../../src/Game/game.cpp#L8555) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
 
 ## [src/Game/global.cpp](../../src/Game/global.cpp)
 

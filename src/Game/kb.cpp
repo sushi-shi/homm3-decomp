@@ -922,9 +922,9 @@ int oldmain()
                 gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
 
             if (gbInCampaign) {
-                // Retail bug: the temporary string dies before the header
-                // constructor runs. Its c_str() can dangle when the copy
-                // does not share the campaign's buffer.
+                // The temporary string dies before the header constructor
+                // runs. The pointer stays valid because the copy shares the
+                // campaign's own buffer.
                 const char* campaignFilename =
                     gpGame->sCampaign.get_file_name().c_str();
                 t_campaign_header campaignHeader(

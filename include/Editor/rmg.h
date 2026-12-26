@@ -1549,7 +1549,8 @@ public:
     // Cycle through the available seer hut designs.
     int m_nextSeerHutPrototypeIndex;
     // Retail bug: The constructor leaves the first tent color
-    // uninitialized. After the first placement the generator uses
+    // uninitialized. If the left-over value is no color, the map gets
+    // no border guards. After the first placement the generator uses
     // the first remaining color.
     int m_nextKeyTentColor;
     int m_primaryTownZoneCount;

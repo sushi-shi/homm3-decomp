@@ -285,6 +285,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos);
         currY += fs.height;
+        // Retail bug: this skips the space or newline that ended the line. A
+        // word cut because it is wider than the box loses a letter instead.
         ++pos;
     }
 }
@@ -344,7 +346,8 @@ int font::LineLength(const char* str, int boxWidth) const
 }
 
 // Retail bug: A newline stops the inner loop without advancing idx,
-// so the outer loop repeats forever.
+// so the outer loop repeats forever. The game uses this only for
+// single lines, so none of its own texts gets here with a newline.
 int font::LineWidth(const char* text) const
 {
     int len = strlen(text);
@@ -482,7 +485,8 @@ void font::wrap_text(const char* str, int boxWidth,
             spaceCount = 0;
             spaceWidth = 0;
             // Retail bug: If a single character is wider than the box,
-            // this loop keeps appending empty lines.
+            // this loop keeps appending empty lines. The game's boxes are
+            // all wider than its widest character.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
                     charWidth = GetCharacterWidth(*p);

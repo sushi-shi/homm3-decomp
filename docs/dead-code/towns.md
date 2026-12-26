@@ -15,7 +15,7 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`SetupDynamicStuff`](../../src/Game/overview.cpp#L397) | Never read | SoD 3.1 | Reads the creature's base growth. The overview label uses the town's adjusted growth. |
-| [`UpdateArtifacts`](../../src/Game/overview.cpp#L1172) | Never called | SoD 3.1 | Redraws the nine equipped items in one row. The window now rebuilds all rows together. |
+| [`UpdateArtifacts`](../../src/Game/overview.cpp#L1174) | Never called | SoD 3.1 | Redraws the nine equipped items in one row. The window now rebuilds all rows together. |
 
 ## [src/Game/quicktownwindow.cpp](../../src/Game/quicktownwindow.cpp)
 
@@ -67,14 +67,14 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | [`g_townUnreadX`](../../src/Game/townmgr.cpp#L835) | Unused | Complete | Reserves four words of town state. Their purpose is unknown. |
 | [`g_townUnreadZeroFirst`](../../src/Game/townmgr.cpp#L842) | Unused | Complete | Keeps three zero values next to the town cheat flag. |
 | [`SetupTown`](../../src/Game/townmgr.cpp#L1711) | Unused | SoD 3.1 | Fetches the local player's record. The palette change needs only a player number. |
-| [`townManager::Main`](../../src/Game/townmgr.cpp#L4292) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
-| [`DoCommand`](../../src/Game/townmgr.cpp#L4833) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
-| [`BuyBuild`](../../src/Game/townmgr.cpp#L5208) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
-| [`DoTavern`](../../src/Game/townmgr.cpp#L5817) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
-| [`MoveHero`](../../src/Game/townmgr.cpp#L6007) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
-| [`SetupWell`](../../src/Game/townmgr.cpp#L6864) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7019) | Unused | SoD 3.1 | Constructs a message but never sends it. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7057) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
+| [`townManager::Main`](../../src/Game/townmgr.cpp#L4295) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
+| [`DoCommand`](../../src/Game/townmgr.cpp#L4836) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
+| [`BuyBuild`](../../src/Game/townmgr.cpp#L5211) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
+| [`DoTavern`](../../src/Game/townmgr.cpp#L5820) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
+| [`MoveHero`](../../src/Game/townmgr.cpp#L6010) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
+| [`SetupWell`](../../src/Game/townmgr.cpp#L6867) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7022) | Unused | SoD 3.1 | Constructs a message but never sends it. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7060) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
 
 ## [src/Game/tradpost.cpp](../../src/Game/tradpost.cpp)
 

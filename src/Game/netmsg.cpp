@@ -20,7 +20,7 @@ public:
     virtual unsigned int write(const void* data, unsigned int size);
 
     unsigned int get_size() const { return m_position; }
-    CNetMsg* get_net_message() const { return (CNetMsg*)m_buffer; }
+    CNetMsg* get_net_message() const { return reinterpret_cast<CNetMsg*>(m_buffer); }
 
     bool m_ownsBuffer;
     char* m_buffer;

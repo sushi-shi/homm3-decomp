@@ -51,7 +51,7 @@ The adventure window asks for more information than it displays. Some queries st
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`TeleportTo`](../../src/Game/advspells.cpp#L509) | Never read | Complete | Fetches the cell the hero left. The lookup runs even though the caller ignores the result. |
+| [`TeleportTo`](../../src/Game/advspells.cpp#L511) | Never read | Complete | Fetches the cell the hero left. The lookup runs even though the caller ignores the result. |
 
 ## [src/Game/bottomviewsubwindow.cpp](../../src/Game/bottomviewsubwindow.cpp)
 
@@ -66,32 +66,32 @@ The adventure window asks for more information than it displays. Some queries st
 | --- | --- | --- | --- |
 | [`DrawCursorAlpha`](../../src/Game/cursor.cpp#L214) | Never read | SoD 3.1 | Copies the cursor sequence before drawing. The draw calls never use the copy. |
 | [`MoveHero`](../../src/Game/cursor.cpp#L440) | Never read | SoD 3.1 | Fetches the starting cell and its terrain. Neither saved value affects the move. |
-| [`MoveHero`](../../src/Game/cursor.cpp#L482) | Never read | SoD 3.1 | Looks up the cell where the hero leaves the boat. The pointer goes unused. |
-| [`MoveHero`](../../src/Game/cursor.cpp#L513) | Redundant | SoD 3.1 | Sets sendMove to true. Nothing in the move clears it. |
-| [`CheckAdjacentMon`](../../src/Game/cursor.cpp#L731) | Never read | SoD 3.1 | Clears unusedZero and fetches the hero's cell a second time. Neither value decides whether to fight. |
-| [`OnRecruitHero`](../../src/Game/cursor.cpp#L953) | Never read | SoD 3.1 | Fetches a cell before looking up the hero. The notification needs only the hero. |
+| [`MoveHero`](../../src/Game/cursor.cpp#L484) | Never read | SoD 3.1 | Looks up the cell where the hero leaves the boat. The pointer goes unused. |
+| [`MoveHero`](../../src/Game/cursor.cpp#L515) | Redundant | SoD 3.1 | Sets sendMove to true. Nothing in the move clears it. |
+| [`CheckAdjacentMon`](../../src/Game/cursor.cpp#L734) | Never read | SoD 3.1 | Clears unusedZero and fetches the hero's cell a second time. Neither value decides whether to fight. |
+| [`OnRecruitHero`](../../src/Game/cursor.cpp#L957) | Never read | SoD 3.1 | Fetches a cell before looking up the hero. The notification needs only the hero. |
 
 ## [src/Game/events.cpp](../../src/Game/events.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`DoEventCreatureBank`](../../src/Game/events.cpp#L1052) | Never read | SoD 3.1 | Zeros a short before evaluating the encounter, then ignores it. |
-| [`DoEventMysticalGarden`](../../src/Game/events.cpp#L1833) | Never read | SoD 3.1 | Copies the cell's type before showing the resource reward. The dialog already knows which event it is. |
-| [`DoEventSurvivor`](../../src/Game/events.cpp#L2234) | Redundant | SoD 3.1 | Resets the artifact's spell to none after the constructor has already done so. |
-| [`DoEventStables`](../../src/Game/events.cpp#L2461) | Never read | SoD 3.1 | Stores constants for movement and upgrades. The actual rewards use neither local copy. |
-| [`DispatchEvent`](../../src/Game/events.cpp#L3323) | Never read | SoD 3.1 | Copies the hero's map level. The dispatch switch uses the cell type. |
-| [`CombatMonsterEvent`](../../src/Game/events.cpp#L4585) | Never read | SoD 3.1 | Weights the hero's army value by primary skills. The getters run, but this estimate has no consumer. |
-| [`DoCombat`](../../src/Game/events.cpp#L4950) | Unreachable | SoD 3.1 | Would test both heroes for defeat after a draw. Quick combat always picks a winning side. |
-| [`SendHeroTownData`](../../src/Game/events.cpp#L5195) | Never read | SoD 3.1 | Clears an integer after constructing the network message. Its value never goes into the packet. |
+| [`DoEventMysticalGarden`](../../src/Game/events.cpp#L1834) | Never read | SoD 3.1 | Copies the cell's type before showing the resource reward. The dialog already knows which event it is. |
+| [`DoEventSurvivor`](../../src/Game/events.cpp#L2235) | Redundant | SoD 3.1 | Resets the artifact's spell to none after the constructor has already done so. |
+| [`DoEventStables`](../../src/Game/events.cpp#L2462) | Never read | SoD 3.1 | Stores constants for movement and upgrades. The actual rewards use neither local copy. |
+| [`DispatchEvent`](../../src/Game/events.cpp#L3324) | Never read | SoD 3.1 | Copies the hero's map level. The dispatch switch uses the cell type. |
+| [`CombatMonsterEvent`](../../src/Game/events.cpp#L4586) | Never read | SoD 3.1 | Weights the hero's army value by primary skills. The getters run, but this estimate has no consumer. |
+| [`DoCombat`](../../src/Game/events.cpp#L4951) | Unreachable | SoD 3.1 | Would test both heroes for defeat after a draw. Quick combat always picks a winning side. |
+| [`SendHeroTownData`](../../src/Game/events.cpp#L5196) | Never read | SoD 3.1 | Clears an integer after constructing the network message. Its value never goes into the packet. |
 
 ## [src/Game/mapcell.cpp](../../src/Game/mapcell.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`update_shipyards`](../../src/Game/mapcell.cpp#L2015) | Never read | SoD 3.1 | Copies the terrain, then reads GroundSet again to test for water. |
-| [`read_string`](../../src/Game/mapcell.cpp#L2758) | Never called | SoD 3.1 | Reads a length-prefixed string and leaks the temporary buffer. The map readers use NewSMapHeader::readString. |
-| [`saveObjectType`](../../src/Game/mapcell.cpp#L3293) | Never read | SoD 3.1 | Initializes temporary text even though saveString writes the object name directly. |
-| [`StampObject`](../../src/Game/mapcell.cpp#L3683) | Never read | SoD 3.1 | Prepares an intersection flag and coordinates. The old object's height comes from the cell list. |
+| [`read_string`](../../src/Game/mapcell.cpp#L2759) | Never called | SoD 3.1 | Reads a length-prefixed string and leaks the temporary buffer. The map readers use NewSMapHeader::readString. |
+| [`saveObjectType`](../../src/Game/mapcell.cpp#L3294) | Never read | SoD 3.1 | Initializes temporary text even though saveString writes the object name directly. |
+| [`StampObject`](../../src/Game/mapcell.cpp#L3684) | Never read | SoD 3.1 | Prepares an intersection flag and coordinates. The old object's height comes from the cell list. |
 
 ## [src/Game/puzzlewindow.cpp](../../src/Game/puzzlewindow.cpp)
 

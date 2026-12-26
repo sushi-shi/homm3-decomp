@@ -1038,7 +1038,8 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
                 frame = 20 + ((srcX + 16) & 3);
             }
         } else if (srcY == MAP_HEIGHT) {
-            // Retail bug: The bottom border uses the map height for the x bound.
+            // The bottom border tests x against the map height. All maps are
+            // square, so this makes no difference.
             if (srcX >= 0 && srcX < MAP_HEIGHT) {
                 frame = 28 + ((srcX + 16) & 3);
             }
@@ -1255,7 +1256,9 @@ TViewWorldWindow::TViewWorldWindow()
         gpGame->GetLocalPlayerGamePos());
 
     // Retail bug: The constructor reads origin.z before init sets it. The
-    // Surface button can stay visible on a map without an underground.
+    // Surface button can stay visible on a map without an underground. A
+    // click on it brings up the Underground button, and that one draws a
+    // level that does not exist.
     if (origin.z == 1 || gpGame->worldMap.GetNumLevels() == 1)
         m_undergroundButton->hide();
     if (origin.z == 0)
@@ -1508,8 +1511,10 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     int rw = gpAdvManager->advWindow->RadarWidget->width;
     int rh = gpAdvManager->advWindow->RadarWidget->height;
 
-    // Retail bug: The upper limits assume two radar pixels per tile.
-    // Only a 72 by 72 map uses that scale.
+    // Retail bug: the upper limits assume two radar pixels per tile, as on
+    // a 72 by 72 map. Larger maps are limited again below. On a 36 by 36
+    // map at the closest zoom, dragging past the bottom of the radar shows
+    // the top of the map instead of the bottom.
     if (mrx < rx)
         mrx = rx;
     if (mrx >= rx + rw)

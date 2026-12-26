@@ -625,8 +625,8 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero
 {
     // Retail bug: this changes the values of the stacks but not their
     // total. After a curse all stacks can die while some of the total is
-    // left. The side then counts as the winner of a calculated battle, yet
-    // has lost its whole army.
+    // left. An attacker then wins the calculated battle although its whole
+    // army is lost. A beaten defending hero stays on the map without one.
     long value;
     if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
         value = creatures[choice.target_hex].get_enchantment_value(choice, casting_hero, current_hero);

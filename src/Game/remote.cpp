@@ -833,8 +833,9 @@ void CChatManager::ClearChat()
         msgArray[i].killTime = 0;
 }
 
-// Retail bug: the requested size is ignored. Both buffers keep the
-// capacity supplied to the constructor. The global chat uses 20 lines.
+// The requested size is not used. Both buffers take the size given to the
+// constructor, which is the only caller and passes the same number. The
+// global chat uses 20 lines.
 void CChatManager::SetMaxLines(int maxChatLines)
 {
     if (widgetText)
@@ -1600,8 +1601,8 @@ bool LobbyLaunchConnect()
             connection->lpPlayerName->lpszShortNameA, sizeof(gConfig.cNetName));
     delete connection;
     connection = NULL;
-    // Retail bug: the name field is char[21], so this terminator lands on
-    // the byte after it in gConfig.
+    // Retail bug: the name field is char[21] and ends gConfig, so this
+    // terminator lands on the variable after it. Nothing reads that one.
     gConfig.cNetName[sizeof(gConfig.cNetName)] = 0;
     logFile.Log("Username=[%s]",
                 gConfig.cNetName);

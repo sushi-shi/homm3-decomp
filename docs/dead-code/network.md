@@ -37,6 +37,6 @@ The DirectPlay wrappers include two different send paths and a matching receiver
 | [`KillOldChat`](../../src/Game/remote.cpp#L719) | Never read | SoD 3.1 | Saves the current tick. ElapsedSince reads the clock again. |
 | [`UpdateWidgetText`](../../src/Game/remote.cpp#L766) | Never read | SoD 3.1 | Sets a first-message index and a stop value. The display loop does not need those initial values. |
 | [`CChatManager::HasChat`](../../src/Game/remote.cpp#L820) | Never called | SoD 3.1 | Reports whether the chat buffer holds any lines. |
-| [`LobbyLaunchConnect`](../../src/Game/remote.cpp#L1565) | Never read | SoD 3.1 | Keeps an unused host flag and nulls a deleted connection pointer before it leaves scope. |
-| [`HandlePlayerDrop`](../../src/Game/remote.cpp#L1696) | Never read | SoD 3.1 | Copies the turn slot of the player who dropped without using it again. |
-| [`GetQueueSize`](../../src/Game/remote.cpp#L2418) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
+| [`LobbyLaunchConnect`](../../src/Game/remote.cpp#L1566) | Never read | SoD 3.1 | Keeps an unused host flag and nulls a deleted connection pointer before it leaves scope. |
+| [`HandlePlayerDrop`](../../src/Game/remote.cpp#L1697) | Never read | SoD 3.1 | Copies the turn slot of the player who dropped without using it again. |
+| [`GetQueueSize`](../../src/Game/remote.cpp#L2419) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
