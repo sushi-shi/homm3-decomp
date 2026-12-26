@@ -40,7 +40,7 @@ Start with [Getting started](../README.md#getting-started) and
 - [RMG rainbow tables](tooling/rmg-rainbow-tables.md): precomputed native RMG results for Rust checks without Wine
 - [Mac tooling implementation report and current phase](tooling/mac-matching-report.md)
 - [Mac matching tooling rollout and worker readiness](tooling/mac-matching-roadmap.md)
-- [Bugs of the original that are still unfixed](research/unfixed-bugs.md)
+- [Bugs of the original that are still unfixed](../scripts/homm3/clean/project/docs/unfixed-bugs.md)
 - [Dead code and hidden functions](research/dead-code.md), and [unused and unfinished mechanics](research/unused-mechanics.md) that hint at dropped plans
 - [Executable libraries](reference/executable-libraries.md)
 - [What Heroes III took from Heroes II](reference/heroes2-ancestry.md), with every shared function, class and table

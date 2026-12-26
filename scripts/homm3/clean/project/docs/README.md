@@ -9,6 +9,7 @@ reads the field.
 | Which assumptions change with bigger maps, more heroes or larger armies? | [Engine limits](engine-limits.md) |
 | Why does a free artifact still cost a random draw? | [Unused code and the paths that still run](dead-code/README.md) |
 | Which mistakes does the original game make? | [Bugs in the original game](bugs.md) |
+| Which of them are still unfixed? | [Bugs that are still unfixed](unfixed-bugs.md) |
 | What did the earlier game do differently? | [Shadow of Death and Complete](versions.md) |
 | Which code is older than Heroes III? | [What came from Heroes II](heroes2.md) |
 | How do I get the original executable, byte for byte? | [Building the original executable](exact-build.md) |
