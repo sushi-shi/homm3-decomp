@@ -130,6 +130,14 @@ add_test(NAME pictures
           --work "${CMAKE_CURRENT_BINARY_DIR}/feel" check ${fixes})
 set_tests_properties(pictures PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
 
+# The lists of scenarios and saved games on maps made by the test, against the
+# hashes of the pictures in lists.txt.
+add_test(NAME lists
+  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/lists.py"
+          "--program=$<TARGET_FILE:Heroes3>" "--data=${HOMM3_DATA}"
+          "--work=${CMAKE_CURRENT_BINARY_DIR}/lists")
+set_tests_properties(lists PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 600)
+
 # Every partial redraw against a complete one, through three fights, a walk,
 # a town and nine numbered battles, three of them sieges, and the menus in
 # English and in the packs of HOMM3_LANGUAGES.

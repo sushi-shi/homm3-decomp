@@ -18,6 +18,7 @@
 #include "../../src/Platform/Host.h"
 #include "../../src/Platform/InputReplay.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Platform/GzFile.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
@@ -448,6 +449,67 @@ void checkRussianName()
     std::filesystem::remove_all(folder);
 }
 
+// What the game reads under a name, or nothing without such a file.
+std::string readGameFile(const char* gamePath)
+{
+    char text[32] = "";
+    if (FILE* file = platform::openFile(gamePath, "rb")) {
+        const std::size_t size = fread(text, 1, sizeof(text) - 1, file);
+        fclose(file);
+        return std::string(text, size);
+    }
+    return "";
+}
+
+// Which file a name stands for: the player's before the installed one, the
+// same spelling before another case, and none when two others match.
+void checkFoundNames()
+{
+    char folder[] = "/tmp/homm3-found-XXXXXX";
+    check(mkdtemp(folder) != nullptr, "a folder for both roots");
+    const std::string data = std::string(folder) + "/installed";
+    const std::string user = std::string(folder) + "/player";
+    std::filesystem::create_directories(data + "/Maps");
+    std::filesystem::create_directories(user + "/maps");
+    setenv("HOMM3_DATA", data.c_str(), 1);
+    setenv("HOMM3_USER_DATA", user.c_str(), 1);
+    setenv("HOMM3_INPUT_RECORD", "off", 1);
+    setenv("SDL_VIDEODRIVER", "dummy", 1);
+    check(platform::host::startup(), "the host starts");
+    writeFile(data + "/Maps/One.h3m", "installed one");
+    writeFile(data + "/Maps/Two.h3m", "installed two");
+    writeFile(user + "/maps/TWO.H3M", "player's two");
+    writeFile(data + "/Maps/three.h3m", "three");
+    writeFile(data + "/Maps/THREE.h3m", "THREE");
+    const bool folds = std::filesystem::exists(data + "/Maps/Three.h3m");
+
+    const auto checkAll = [&](const char* how) {
+        const std::string when = std::string(" (") + how + ")";
+        const auto says = [&](const char* path, const char* text) {
+            check(readGameFile(path) == text, (std::string(path) + when).c_str());
+        };
+        says("maps\\One.h3m", "installed one");
+        says("MAPS\\oNE.H3M", "installed one");
+        says("maps\\two.h3m", "player's two");
+        says("maps\\none.h3m", "");
+        says("none\\one.h3m", "");
+        if (!folds) {
+            says("maps\\three.h3m", "three");
+            says("maps\\THREE.h3m", "THREE");
+            says("maps\\Three.h3m", "");
+        }
+        check(platform::changeFolder("maps"), "the folder of the maps");
+        says("ONE.h3m", "installed one");
+        says("..\\maps\\ONE.h3m", "installed one");
+        check(platform::changeFolder(".."), "and back");
+        check(!platform::changeFolder("none"), "no such folder");
+    };
+    checkAll("each looked for");
+
+    platform::host::shutdown();
+    std::filesystem::remove_all(folder);
+}
+
 i32 main()
 {
     checkRandom();
@@ -461,6 +523,7 @@ i32 main()
     checkPcx();
     checkInstalledGame();
     checkRussianName();
+    checkFoundNames();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;
