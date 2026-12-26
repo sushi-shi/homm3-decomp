@@ -1,0 +1,1012 @@
+// What the windows hold for a player without a mouse (Platform/Focus.h).
+#include "focus.h"
+
+#include "Platform/Focus.h"
+
+#include "adventuremapwindow.h"
+#include "adventureoptionswindow.h"
+#include "advmgr.h"
+#include "border.h"
+#include "button.h"
+#include "campaign.h"
+#include "campaignbrief.h"
+#include "campaignwindow.h"
+#include "cmbtmgr.h"
+#include "combatoptionswindow.h"
+#include "combatwindow.h"
+#include "customcampaignwindow.h"
+#include "dialogbox.h"
+#include "game.h"
+#include "gametypewindow.h"
+#include "hero.h"
+#include "hiscore.h"
+#include "iconwdgt.h"
+#include "kb.h"
+#include "kbwin.h"
+#include "levelupwindow.h"
+#include "mainmenu.h"
+#include "mousemgr.h"
+#include "recruit.h"
+#include "resourcedisplay.h"
+#include "sacrifice_window.h"
+#include "singleselectionwindow.h"
+#include "slider.h"
+#include "soundmgr.h"
+#include "strip.h"
+#include "swapmgr.h"
+#include "systemoptionswindow.h"
+#include "textntry.h"
+#include "textscroller.h"
+#include "textwdgt.h"
+#include "towngatewindow.h"
+#include "townmgr.h"
+#include "tradpost.h"
+#include "viewwrld.h"
+#include "window.h"
+#include "winmgr.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <typeinfo>
+#include <vector>
+
+// Defined in kb.cpp.
+TDialogBox* GetCurrentNormalDialog();
+extern i32 giNormalDialogMBType;
+
+namespace {
+
+// Larger ones are backgrounds. Buttons all count.
+const i32 kSmall = 200;
+
+// Texts, frames and pictures without a number only decorate.
+bool takesClicks(const widget* found)
+{
+    if (dynamic_cast<const button*>(found) || dynamic_cast<const slider*>(found)
+        || dynamic_cast<const textEntryWidget*>(found))
+        return true;
+    if (found->id == NO_WIDGET_ID || dynamic_cast<const type_text_scroller*>(found))
+        return false;
+    if (dynamic_cast<const textWidget*>(found) || dynamic_cast<const border*>(found))
+        return found->get_help_text() || found->get_rclick_text();
+    return true;
+}
+
+// The widget that gets a click, in the order of BroadcastMessage. Unlike
+// findWidgetPtr this sees those of a TSubWindow and a town's buildings,
+// which are no members of the window's vector.
+const widget* clickedWidget(const heroWindow& window, i32 x, i32 y)
+{
+    x -= window.x;
+    y -= window.y;
+    const i32 off = widget::WIDGET_DISABLED | widget::WIDGET_DIMMED | widget::WIDGET_DIMMED_NODRAW;
+    for (const widget* at = window.tailWidget; at; at = at->prevWidget) {
+        if ((at->status & widget::WIDGET_ACTIVE) && !(at->status & off) && !at->is_asleep()
+            && x >= at->x && y >= at->y && x < at->x + at->width && y < at->y + at->height)
+            return at;
+    }
+    return NULL;
+}
+
+bool usable(const widget* found)
+{
+    const i32 off = widget::WIDGET_DISABLED | widget::WIDGET_DIMMED | widget::WIDGET_DIMMED_NODRAW;
+    return found && (found->status & widget::WIDGET_ACTIVE) && !(found->status & off)
+        && !found->is_asleep();
+}
+
+// Things side by side of which the player chooses one.
+struct Choice {
+    std::vector<const widget*> items;
+    // The place of the chosen one in items, -1 for none.
+    i32 chosen = -1;
+};
+
+// Some windows draw a frame around what is chosen, and hide the others.
+void addFramed(Choice& choice, const widget* item, const widget* frame)
+{
+    if (!usable(item) || !frame)
+        return;
+    if (frame->status & widget::WIDGET_DRAWN)
+        choice.chosen = static_cast<i32>(choice.items.size());
+    choice.items.push_back(item);
+}
+
+// Choices that the window's OK only has to confirm.
+Choice freeChoice(heroWindow& window)
+{
+    Choice choice;
+    if (&window == GetCurrentNormalDialog()) {
+        if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE
+            || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL) {
+            for (i32 id : { DIALOG_RETURN_CHOICE_1, DIALOG_RETURN_CHOICE_2 })
+                addFramed(choice, window.GetWidget(id), window.GetWidget(id));
+        }
+    } else if (dynamic_cast<TLevelUpWindow*>(&window)) {
+        addFramed(choice, window.GetWidget(TLevelUpWindow::SKILLICON_1_ID),
+                  window.GetWidget(TLevelUpWindow::SKILLBORDER_1_ID));
+        addFramed(choice, window.GetWidget(TLevelUpWindow::SKILLICON_2_ID),
+                  window.GetWidget(TLevelUpWindow::SKILLBORDER_2_ID));
+    } else if (dynamic_cast<TCampaignBrief*>(&window)) {
+        for (i32 id = TCampaignBrief::FIRST_BONUS_BORDER_ID;
+             id <= TCampaignBrief::LAST_BONUS_BORDER_ID; ++id)
+            addFramed(choice, window.GetWidget(id), window.GetWidget(id));
+    }
+    return choice;
+}
+
+// Choices whose OK spends gold. One is chosen from the start, so a click on
+// it must not say OK.
+Choice costlyChoice(heroWindow& window)
+{
+    Choice choice;
+    if (dynamic_cast<TTavernWindow*>(&window)) {
+        for (i32 i = 0; i < 2; ++i) {
+            if (gpGame->GetLocalPlayer()->recruits[i] != eHeroNone)
+                addFramed(choice, window.GetWidget(TTavernWindow::RECRUIT_0_ID + i),
+                          window.GetWidget(TTavernWindow::RECRUIT_0_FRAME_ID + i));
+        }
+    } else if (const TRecruitWindow* recruit = dynamic_cast<TRecruitWindow*>(&window)) {
+        for (i32 i = 0; i < RECRUIT_SLOT_COUNT; ++i) {
+            const widget* creature = window.GetWidget(RECRUIT_CREATURE_0_ID + i);
+            if (!usable(creature))
+                continue;
+            if (i == recruit->m_recruitInfo->selectedPosition)
+                choice.chosen = static_cast<i32>(choice.items.size());
+            choice.items.push_back(creature);
+        }
+    }
+    // From left to right: four creatures stand in another order than their
+    // numbers.
+    const widget* chosen = choice.chosen < 0 ? NULL : choice.items[choice.chosen];
+    std::sort(choice.items.begin(), choice.items.end(),
+              [](const widget* a, const widget* b) { return a->x < b->x; });
+    for (std::size_t i = 0; i < choice.items.size(); ++i) {
+        if (choice.items[i] == chosen)
+            choice.chosen = static_cast<i32>(i);
+    }
+    return choice;
+}
+
+bool contains(const widget* found, i32 x, i32 y)
+{
+    return x >= found->x && y >= found->y && x < found->x + found->width
+        && y < found->y + found->height;
+}
+
+// The windows whose buttons are the lines of a menu.
+bool isMenu(const heroWindow& window)
+{
+    return dynamic_cast<const TMainMenu*>(&window) || dynamic_cast<const TGameTypeWindow*>(&window)
+        || dynamic_cast<const t_campaign_type_window*>(&window)
+        || dynamic_cast<const TAdventureOptionsWindow*>(&window);
+}
+
+// A list that takes the arrow keys. The chosen line may be out of sight.
+//
+//     line   0 .. first-1     above
+//            first            items[0]
+//            ...              items[i]
+//            .. lines-1       below
+struct Rows {
+    std::vector<const widget*> items;
+    i32 first = 0;
+    i32 lines = 0;
+    i32 chosen = -1;
+
+    bool has(const widget* item) const
+    {
+        return std::find(items.begin(), items.end(), item) != items.end();
+    }
+    const widget* chosenItem() const
+    {
+        const i32 place = chosen - first;
+        return chosen >= 0 && place >= 0 && place < static_cast<i32>(items.size()) ? items[place] : NULL;
+    }
+};
+
+Rows rowsOf(heroWindow& window)
+{
+    Rows rows;
+    const TSingleSelectionWindow* files = dynamic_cast<TSingleSelectionWindow*>(&window);
+    if (!files || !files->inScenarioOptions)
+        return rows;
+    rows.first = files->currentIndex;
+    rows.lines = static_cast<i32>(files->SelectionHeaders.size());
+    rows.chosen = files->currentMap;
+    for (i32 id = TSingleSelectionWindow::SCENARIO_NAME_1_ID;
+         id <= TSingleSelectionWindow::SCENARIO_NAME_18_ID; ++id) {
+        const widget* row = window.GetWidget(id);
+        if (usable(row) && rows.first + static_cast<i32>(rows.items.size()) < rows.lines)
+            rows.items.push_back(row);
+    }
+    return rows;
+}
+
+bool isLevelSlider(const widget* found)
+{
+    return dynamic_cast<const slider*>(found) && found->width > found->height;
+}
+
+// The slider beside which a number needs no focus of its own.
+const widget* levelSliderOf(const heroWindow& window)
+{
+    for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+        if (usable(at) && (at->status & widget::WIDGET_DRAWN) && isLevelSlider(at))
+            return at;
+    }
+    return NULL;
+}
+
+// The volumes of the options: ten pictures side by side, of which the game
+// draws the one that is set. All of them take clicks.
+//
+//     item    0  1  2  3  4 [5] 6  7  8  9
+std::vector<Choice> volumesOf(heroWindow& window)
+{
+    std::vector<i32> starts;
+    if (dynamic_cast<TSystemOptionsWindow*>(&window))
+        starts = { TSystemOptionsWindow::MUSIC_VOLUME_0_ID, TSystemOptionsWindow::EFFECTS_VOLUME_0_ID };
+    else if (dynamic_cast<TCombatOptionsWindow*>(&window))
+        starts = { TCombatOptionsWindow::MUSIC_VOLUME_0_ID, TCombatOptionsWindow::EFFECTS_VOLUME_0_ID };
+    std::vector<Choice> volumes;
+    for (i32 start : starts) {
+        Choice volume;
+        for (i32 id = start; id < start + VOLUME_STEPS; ++id)
+            addFramed(volume, window.GetWidget(id), window.GetWidget(id));
+        if (volume.chosen >= 0)
+            volumes.push_back(volume);
+    }
+    return volumes;
+}
+
+struct Box {
+    i32 x, y, width, height;
+};
+
+bool isTown(const heroWindow& window)
+{
+    return gpTownManager && &window == gpTownManager->townWindow;
+}
+
+bool isBuilding(const heroWindow& window, const widget* found)
+{
+    return isTown(window) && found && found->id >= 0 && found->id <= DWELLING_6_UPG_ID;
+}
+
+// The building at a place of the town's picture, -1 for none.
+i32 buildingAt(i32 x, i32 y)
+{
+    if (x < 0 || x >= SCREEN_WIDTH || y < 0 || y >= SCREEN_HEIGHT)
+        return -1;
+    return gpTownManager->townWindow->zBuffer[y * SCREEN_WIDTH + x] - 1;
+}
+
+// What is to be seen of a building, which others partly hide:
+//
+//     +---------+
+//     | ##      |   box     around the #
+//     | ####..  |   x, y    the # next to their middle
+//     | ######. |
+//     +---------+
+struct Building {
+    const widget* item = NULL;
+    Box box = { 0, 0, 0, 0 };
+    i32 x = 0;
+    i32 y = 0;
+};
+
+std::vector<Building> buildingsOf(heroWindow& window)
+{
+    std::vector<Building> buildings;
+    if (!isTown(window))
+        return buildings;
+    struct Seen {
+        i32 left = SCREEN_WIDTH, top = SCREEN_HEIGHT, right = -1, bottom = -1;
+        i32 x = 0, y = 0;  // sums, below 480000 * 800
+        i32 count = 0;
+        i32 least = 0, bestX = -1, bestY = -1;
+    };
+    std::vector<Seen> seen(DWELLING_6_UPG_ID + 1);
+    const auto each = [](const auto& act) {
+        for (i32 y = 0; y < SCREEN_HEIGHT; ++y) {
+            for (i32 x = 0; x < SCREEN_WIDTH; ++x) {
+                const i32 id = buildingAt(x, y);
+                if (id >= 0 && id <= DWELLING_6_UPG_ID)
+                    act(id, x, y);
+            }
+        }
+    };
+    each([&](i32 id, i32 x, i32 y) {
+        Seen& s = seen[id];
+        s.left = std::min(s.left, x);
+        s.right = std::max(s.right, x);
+        s.top = std::min(s.top, y);
+        s.bottom = std::max(s.bottom, y);
+        s.x += x;
+        s.y += y;
+        ++s.count;
+    });
+    each([&](i32 id, i32 x, i32 y) {
+        Seen& s = seen[id];
+        const i32 wayX = x - s.x / s.count;
+        const i32 wayY = y - s.y / s.count;
+        // Not on the edge, where the next pixel is something else.
+        const bool inside = buildingAt(x - 2, y) == id && buildingAt(x + 2, y) == id
+            && buildingAt(x, y - 2) == id && buildingAt(x, y + 2) == id;
+        const i32 way = wayX * wayX + wayY * wayY + (inside ? 0 : SCREEN_WIDTH * SCREEN_WIDTH);
+        if (s.bestX < 0 || way < s.least) {
+            s.least = way;
+            s.bestX = x;
+            s.bestY = y;
+        }
+    });
+    for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+        if (!isBuilding(window, at) || !usable(at) || seen[at->id].count == 0)
+            continue;
+        Seen& s = seen[at->id];
+        buildings.push_back({ at, { s.left, s.top, s.right - s.left + 1, s.bottom - s.top + 1 },
+                              s.bestX, s.bestY });
+        s.count = 0;
+    }
+    return buildings;
+}
+
+// Things that are not simply the size of their widget.
+struct Shapes {
+    std::vector<Choice> volumes;
+    std::vector<Building> buildings;
+};
+
+// Where a thing lies for the arrows. A volume is one thing, whatever it is set
+// to. A building counts by its middle, as they hide each other.
+Box boxOf(const Shapes& shapes, const widget* item)
+{
+    const i32 half = 12;
+    for (const Building& building : shapes.buildings) {
+        if (building.item == item)
+            return { building.x - half, building.y - half, 2 * half, 2 * half };
+    }
+    for (const Choice& volume : shapes.volumes) {
+        if (std::find(volume.items.begin(), volume.items.end(), item) != volume.items.end()) {
+            const widget* first = volume.items.front();
+            const widget* last = volume.items.back();
+            return { first->x, first->y, last->x + last->width - first->x, first->height };
+        }
+    }
+    return { item->x, item->y, item->width, item->height };
+}
+
+// The pieces of a dialog box's edge.
+bool isEdge(const heroWindow& window, const widget* found)
+{
+    const TDialogBox* box = dynamic_cast<const TDialogBox*>(&window);
+    return box && found->id >= box->beginID && found->id <= box->endID;
+}
+
+// The campaigns' pictures are plain pictures without a help text.
+bool isCampaign(const heroWindow& window, const widget* found)
+{
+    return dynamic_cast<const TCampaignWindow*>(&window) && found->id >= TCampaignWindow::CAMPAIGN1_ID
+        && found->id <= TCampaignWindow::CAMPAIGN_SOD_SECRET_ID;
+}
+
+// The pointer has an artifact, which any slot may get.
+bool carriesArtifact()
+{
+    return gpMouseManager->GetSet() == mouseManager::ARTIFACT_SET;
+}
+
+// The frame of a chosen creature lies over its picture, seen or not.
+bool coversPicture(const heroWindow& window, const widget* found)
+{
+    for (const widget* at = window.headWidget; at && at != found; at = at->nextWidget) {
+        if ((at->status & widget::WIDGET_DRAWN) && dynamic_cast<const iconWidget*>(at)
+            && at->x == found->x && at->y == found->y)
+            return true;
+    }
+    return false;
+}
+
+// Places that take clicks though nothing about their widget says so: pictures
+// without a help text, large panels, lines of text, and slots that are not
+// drawn while they are empty or not chosen.
+bool isPlace(const heroWindow& window, const widget* found)
+{
+    const auto within = [found](i32 first, i32 last) { return found->id >= first && found->id <= last; };
+
+    if (dynamic_cast<const TTradeResourceWindow*>(&window) || dynamic_cast<const TGiveResourceWindow*>(&window)
+        || dynamic_cast<const TBuyArtifactWindow*>(&window) || dynamic_cast<const TSellArtifactWindow*>(&window)
+        || dynamic_cast<const TSellCreatureWindow*>(&window))
+        return within(MARKET_SELL_WOOD_ID, MARKET_SELL_GOLD_ID) || within(MARKET_BUY_WOOD_ID, MARKET_BUY_GOLD_ID)
+            || within(GIVE_RECIPIENT_SLOT_0_ID, GIVE_RECIPIENT_SLOT_6_ID)
+            || within(MARKET_ARTIFACT_SLOT_00_ID, MARKET_ARTIFACT_SLOT_22_ID)
+            || within(MARKET_CREATURE_SLOT_0_ID, MARKET_CREATURE_SLOT_6_ID);
+    // The eighth dwelling, of a Portal of Summoning, takes no clicks.
+    if (dynamic_cast<const TCastleWindow*>(&window))
+        return within(TCastleWindow::ROW_FRAME_ID,
+                      TCastleWindow::ROW_FRAME_ID + TCastleWindow::ROW_SUMMONING_OFFSET - 1);
+    if (dynamic_cast<const type_garrison_base_window*>(&window))
+        return within(STRIP_TOP_SELECTOR_ID, STRIP_TOP_SELECTOR_ID + 6)
+            || within(STRIP_BOTTOM_SELECTOR_ID, STRIP_BOTTOM_SELECTOR_ID + 6)
+            || found->id == STRIP_BOTTOM_PORTRAIT_ID || found->id == STRIP_BOTTOM_OWNER_SELECTOR_ID;
+    if (dynamic_cast<const THeroScreenWindow*>(&window))
+        // Other heroes are not on show then (SetupHeroView).
+        return within(THeroScreenWindow::ARMY_SLOT_0_ID, THeroScreenWindow::ARMY_SLOT_6_ID)
+            || (!castleOpen
+                && within(THeroScreenWindow::HERO_LOCATOR_0_ID, THeroScreenWindow::HERO_LOCATOR_7_ID))
+            || (carriesArtifact()
+                && within(THeroScreenWindow::BACKPACK_SLOT_0_ID, THeroScreenWindow::BACKPACK_SLOT_4_ID));
+    if (dynamic_cast<const TSwapWindow*>(&window))
+        return within(kSwapRolloverLeftArmy0, kSwapRolloverRightArmy6)
+            || (carriesArtifact()
+                && (within(kSwapRolloverLeftBackpack0, kSwapRolloverLeftBackpack4)
+                    || within(kSwapRolloverRightBackpack0, kSwapRolloverRightBackpack4)));
+    // The slots of these two are of classes of their own.
+    const bool slot = dynamic_cast<const iconWidget*>(found) && typeid(*found) != typeid(iconWidget);
+    if (dynamic_cast<const type_skeleton_window*>(&window))
+        return slot;
+    if (dynamic_cast<const type_sacrifice_window*>(&window))
+        return slot && (carriesArtifact() || coversPicture(window, found));
+    if (dynamic_cast<const TTownGateWindow*>(&window))
+        return within(TTownGateWindow::TOWN_0_ID, TTownGateWindow::TOWN_8_ID);
+    // The count beside a name takes clicks too.
+    if (dynamic_cast<const t_custom_campaign_window*>(&window))
+        return within(t_custom_campaign_window::FIRST_NAME_ID,
+                      t_custom_campaign_window::FIRST_NAME_ID + t_custom_campaign_window::CAMPAIGN_LIST_ROWS - 1);
+    return false;
+}
+
+// One rule for the things of every window; lists and choices add theirs.
+bool takesFocus(const heroWindow& window, const widget* found)
+{
+    if (!usable(found) || found->id == NO_WIDGET_ID || isEdge(window, found))
+        return false;
+    if (isPlace(window, found)) {
+        const widget* clicked = clickedWidget(window, window.x + found->x + found->width / 2,
+                                              window.y + found->y + found->height / 2);
+        // The border around the hero on show lies over that portrait.
+        return clicked == found
+            || (clicked && clicked->id == THeroScreenWindow::ACTIVE_HERO_BORDER_ID
+                && dynamic_cast<const THeroScreenWindow*>(&window));
+    }
+    // A bare border is a place to click on a picture and is never drawn.
+    const bool place = typeid(*found) == typeid(border);
+    if (!place && !(found->status & widget::WIDGET_DRAWN))
+        return false;
+    if (dynamic_cast<const slider*>(found))
+        return isLevelSlider(found);
+    if (dynamic_cast<const textEntryWidget*>(found)) {
+        if (levelSliderOf(window))
+            return false;
+    } else if (!dynamic_cast<const button*>(found) && !isCampaign(window, found)) {
+        // The coins of a price; the creatures are a choice. The creatures
+        // beside the high scores.
+        if (dynamic_cast<const TRecruitWindow*>(&window) || dynamic_cast<const THighScoreWindow*>(&window))
+            return false;
+        if (dynamic_cast<const textWidget*>(found) || found->width > kSmall || found->height > kSmall
+            || (!place && !takesClicks(found)))
+            return false;
+    }
+    // Under something else it gets no click.
+    return clickedWidget(window, window.x + found->x + found->width / 2,
+                         window.y + found->y + found->height / 2) == found;
+}
+
+// A town's places for heroes and creatures: a click goes to a frame over the
+// picture, which is only drawn when the place is chosen.
+bool isTownPlace(const heroWindow& window, const widget* found)
+{
+    typedef TTownScreenWindow Town;
+    return isTown(window)
+        && ((found->id >= Town::TOWN_GARRISON_0_SELECTOR_ID && found->id <= Town::TOWN_GARRISON_6_SELECTOR_ID)
+            || (found->id >= Town::HERO_ARMY_0_SELECTOR_ID && found->id <= Town::HERO_ARMY_6_SELECTOR_ID)
+            || found->id == Town::GARRISON_PORTRAIT_SELECTOR_ID
+            || found->id == Town::VISITING_PORTRAIT_SELECTOR_ID);
+}
+
+// The icons of what the player owns below a town: a click does nothing.
+bool isResource(const heroWindow& window, const widget* found)
+{
+    return isTown(window) && found->id >= TResourceDisplay::WOOD_ICON_ID
+        && found->id <= TResourceDisplay::GOLD_ICON_ID;
+}
+
+std::vector<const widget*> focusItems(heroWindow& window, const Rows& rows, const Shapes& shapes)
+{
+    const bool isMessage = &window == GetCurrentNormalDialog();
+    std::vector<const widget*> items = rows.items;
+    for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+        if (isBuilding(window, at) || isResource(window, at))
+            continue;
+        if (isTownPlace(window, at) ? usable(at)
+                                    : takesFocus(window, at) && (!isMessage || dynamic_cast<const button*>(at)))
+            items.push_back(at);
+    }
+    for (const Building& building : shapes.buildings)
+        items.push_back(building.item);
+    for (const Choice& choice : { freeChoice(window), costlyChoice(window) }) {
+        for (const widget* item : choice.items) {
+            if (std::find(items.begin(), items.end(), item) == items.end())
+                items.push_back(item);
+        }
+    }
+    return items;
+}
+
+// The maps and the battlefield keep the pointer and the arrow keys.
+heroWindow* focusWindow()
+{
+    heroWindow* top = gpWindowManager ? gpWindowManager->GetTopWindow() : NULL;
+    if (!top || NoFocus::any() || (gpAdvManager && top == gpAdvManager->advWindow)
+        || (gpCombatManager && top == gpCombatManager->mainWindow)
+        || dynamic_cast<TViewWorldWindow*>(top))
+        return NULL;
+    return top;
+}
+
+// Every open window keeps its focus while another is on top of it.
+struct Focus {
+    const heroWindow* window;
+    const widget* item;
+    bool hadRows;
+    Box building;  // around the item when it is one, from the window's corner
+};
+std::vector<Focus> g_focuses;
+
+Focus& focusOf(const heroWindow& window)
+{
+    for (Focus& focus : g_focuses) {
+        if (focus.window == &window)
+            return focus;
+    }
+    g_focuses.push_back({ &window, NULL, false, { 0, 0, 0, 0 } });
+    return g_focuses.back();
+}
+
+// The field that has the window's keys, if one has.
+const widget* typedField(heroWindow& window)
+{
+    for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+        const textEntryWidget* field = dynamic_cast<const textEntryWidget*>(at);
+        if (field && field->focus && usable(field))
+            return field;
+    }
+    return NULL;
+}
+
+// The focused thing, or NULL when it is gone or has no use now. The game moves
+// it too: another row is chosen, or Return goes on to the next field.
+const widget* focused(heroWindow& window, const Rows& rows)
+{
+    const widget* item = focusOf(window).item;
+    if (rows.has(item) && rows.chosenItem())
+        return rows.chosenItem();
+    for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+        if (at != item)
+            continue;
+        if (!usable(at))
+            return NULL;
+        const widget* field = dynamic_cast<const textEntryWidget*>(at) ? typedField(window) : NULL;
+        return field && takesFocus(window, field) ? field : at;
+    }
+    return NULL;
+}
+
+platform::FocusStep focusOn(heroWindow& window, const widget* item, bool click)
+{
+    platform::FocusStep step;
+    step.taken = true;
+    // A field gets the keys with the focus.
+    step.click = click || (dynamic_cast<const textEntryWidget*>(item) && item != typedField(window));
+    step.x = window.x + item->x + item->width / 2;
+    step.y = window.y + item->y + item->height / 2;
+    Focus& focus = focusOf(window);
+    focus.item = item;
+    if (isBuilding(window, item)) {
+        for (const Building& building : buildingsOf(window)) {
+            if (building.item != item)
+                continue;
+            focus.building = building.box;
+            step.x = building.x;
+            step.y = building.y;
+        }
+    }
+    return step;
+}
+
+// The mouse is still on the focused thing.
+bool holdsMouse(const heroWindow& window, const widget* item, i32 x, i32 y)
+{
+    return isBuilding(window, item) ? buildingAt(x, y) == item->id
+                                    : contains(item, x - window.x, y - window.y);
+}
+
+// Where a window starts.
+const widget* firstFocus(heroWindow& window, const Rows& rows, const Shapes& shapes, i32 x, i32 y)
+{
+    if (!rows.items.empty())
+        return rows.chosenItem() ? rows.chosenItem() : rows.items[0];
+    for (const Choice& choice : { freeChoice(window), costlyChoice(window) }) {
+        if (choice.items.size() > 1)
+            return choice.items[choice.chosen < 0 ? 0 : choice.chosen];
+    }
+    // What is traded, recruited or gone to, from the upper left, before the
+    // buttons.
+    if (dynamic_cast<TTradeResourceWindow*>(&window) || dynamic_cast<TGiveResourceWindow*>(&window)
+        || dynamic_cast<TBuyArtifactWindow*>(&window) || dynamic_cast<TSellArtifactWindow*>(&window)
+        || dynamic_cast<TSellCreatureWindow*>(&window) || dynamic_cast<TCastleWindow*>(&window)
+        || dynamic_cast<TTownGateWindow*>(&window) || dynamic_cast<t_custom_campaign_window*>(&window)) {
+        const widget* corner = NULL;
+        for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+            if (isPlace(window, at) && takesFocus(window, at) && (!corner || at->x + at->y < corner->x + corner->y))
+                corner = at;
+        }
+        if (corner)
+            return corner;
+    }
+    if (const widget* level = levelSliderOf(window))
+        return level;
+    if (const widget* field = typedField(window); field && takesFocus(window, field))
+        return field;
+    if (dynamic_cast<TSingleSelectionWindow*>(&window)) {
+        const widget* begin = window.GetWidget(TSingleSelectionWindow::BEGIN_ID);
+        if (usable(begin))
+            return begin;
+    }
+
+    // The way out, not the button beside it that resets the scores.
+    if (dynamic_cast<THighScoreWindow*>(&window)) {
+        const widget* leave = window.GetWidget(DIALOG_RETURN_OK);
+        if (usable(leave))
+            return leave;
+    }
+
+    const std::vector<const widget*> items = focusItems(window, rows, shapes);
+    const bool menu = isMenu(window);
+    const bool isMessage = &window == GetCurrentNormalDialog();
+    const bool campaigns = dynamic_cast<TCampaignWindow*>(&window) != NULL;
+    const widget* best = NULL;
+    i32 least = 0;
+    for (const widget* item : items) {
+        if ((menu && !dynamic_cast<const button*>(item)) || (campaigns && !isCampaign(window, item)))
+            continue;
+        const Box box = boxOf(shapes, item);
+        const i32 left = window.x + box.x;
+        const i32 top = window.y + box.y;
+        // The top line of a menu, the first campaign, a message's left button, and elsewhere
+        // what is next to the pointer.
+        const i32 way = menu ? top
+            : campaigns ? top * SCREEN_WIDTH + left
+            : isMessage ? left
+                        : std::abs(left + box.width / 2 - x) + std::abs(top + box.height / 2 - y);
+        if (!best || way < least) {
+            best = item;
+            least = way;
+        }
+    }
+    return best;
+}
+
+// The next thing in a direction. The gap counts, and more so the way aside:
+//
+//     from ---gap---> +----+
+//       |             | to |
+//       +---aside---  +----+
+const widget* nextFocus(const std::vector<const widget*>& items, const widget* from, const Rows& rows,
+                        const Shapes& shapes, i32 dx, i32 dy)
+{
+    struct Span {
+        i32 low, high;
+        i32 middle() const { return (low + high) / 2; }
+    };
+    const auto along = [&](const widget* w) {
+        const Box box = boxOf(shapes, w);
+        return dy ? Span { box.y, box.y + box.height } : Span { box.x, box.x + box.width };
+    };
+    const auto across = [&](const widget* w) {
+        const Box box = boxOf(shapes, w);
+        return dy ? Span { box.x, box.x + box.width } : Span { box.y, box.y + box.height };
+    };
+    const widget* best = NULL;
+    i32 least = 0;
+    for (const widget* to : items) {
+        if (to == from || (rows.has(to) && rows.has(from)))
+            continue;
+        const i32 way = dx + dy;
+        const i32 ahead = way * (along(to).middle() - along(from).middle());
+        const i32 gap = std::max(0, way > 0 ? along(to).low - along(from).high
+                                            : along(from).low - along(to).high);
+        const i32 aside = std::max({ 0, across(to).low - across(from).high,
+                                     across(from).low - across(to).high });
+        if (ahead <= 2 || aside > 2 * ahead)
+            continue;
+        const i32 cost = gap * 10 + aside * 40 + 2 * std::abs(across(to).middle() - across(from).middle());
+        if (!best || cost < least) {
+            best = to;
+            least = cost;
+        }
+    }
+    return best;
+}
+
+platform::FocusStep focusFrom(i32 dx, i32 dy)
+{
+    heroWindow* window = focusWindow();
+    if (!window)
+        return {};
+    const Rows rows = rowsOf(*window);
+    const Shapes shapes = { volumesOf(*window), buildingsOf(*window) };
+    const std::vector<const widget*> items = focusItems(*window, rows, shapes);
+    const widget* from = focused(*window, rows);
+    if (!from) {
+        const widget* first = firstFocus(*window, rows, shapes, 0, 0);
+        return first ? focusOn(*window, first, false) : platform::FocusStep();
+    }
+
+    // Left and right set a volume, up to its ends.
+    bool setsLevel = isLevelSlider(from);
+    for (const Choice& volume : shapes.volumes) {
+        if (std::find(volume.items.begin(), volume.items.end(), from) == volume.items.end())
+            continue;
+        setsLevel = true;
+        if (dx) {
+            const i32 last = static_cast<i32>(volume.items.size()) - 1;
+            const i32 next = std::clamp(volume.chosen + dx, 0, last);
+            return focusOn(*window, volume.items[next], next != volume.chosen);
+        }
+    }
+
+    // On a slider left and right click its arrows. A list takes up and down
+    // as keys, up to its ends.
+    if (dx && isLevelSlider(from)) {
+        platform::FocusStep step = focusOn(*window, from, true);
+        // The arrow at that end, a square.
+        step.x += dx * (from->width - from->height) / 2;
+        return step;
+    }
+    if (dy && rows.has(from)) {
+        const i32 next = rows.chosen < 0 ? 0 : rows.chosen + dy;
+        if (next >= 0 && next < rows.lines) {
+            const i32 last = static_cast<i32>(rows.items.size()) - 1;
+            platform::FocusStep step
+                = focusOn(*window, rows.items[std::clamp(next - rows.first, 0, last)], false);
+            step.key = true;
+            return step;
+        }
+    }
+    // Left and right choose, from anywhere but the buttons.
+    if (dx && !dynamic_cast<const button*>(from)) {
+        for (const Choice& choice : { freeChoice(*window), costlyChoice(*window) }) {
+            if (choice.items.size() < 2)
+                continue;
+            const i32 last = static_cast<i32>(choice.items.size()) - 1;
+            // Of two, the first press chooses the one on its side; more are
+            // gone through from one end.
+            const bool first = (dx > 0) == (last > 1);
+            const i32 next = choice.chosen < 0 ? (first ? 0 : last)
+                                               : std::clamp(choice.chosen + dx, 0, last);
+            return focusOn(*window, choice.items[next], next != choice.chosen);
+        }
+    }
+
+    const widget* to = nextFocus(items, from, rows, shapes, dx, dy);
+    // Left and right never leave what they set. With nothing above or below
+    // it, up goes on to the left and down to the right:
+    //
+    //     [cancel] <--up-- [<|--#--|>] --down--> [ok]
+    if (!to && dy && setsLevel)
+        to = nextFocus(items, from, rows, shapes, dy, 0);
+    // At the edge the focus stays. The key would be one of the window's own,
+    // which shows another town or turns a page.
+    if (!to)
+        to = from;
+    // A list is entered at the line that is chosen.
+    if (rows.has(to) && !rows.has(from))
+        to = rows.chosenItem() ? rows.chosenItem() : rows.items[0];
+    return focusOn(*window, to, false);
+}
+
+// The things as they are read. Of a list, a volume or a choice only the chosen
+// one counts, as the arrows go through those.
+//
+//     [1] [2]   [3]
+//     [4]  [list]  [6]
+//          [ 5  ]
+std::vector<const widget*> readingOrder(heroWindow& window, const Rows& rows, const Shapes& shapes)
+{
+    std::vector<const widget*> items = focusItems(window, rows, shapes);
+    const auto keepOne = [&items](const std::vector<const widget*>& group, const widget* kept) {
+        items.erase(std::remove_if(items.begin(), items.end(), [&](const widget* item) {
+            return item != kept && std::find(group.begin(), group.end(), item) != group.end();
+        }), items.end());
+    };
+    if (!rows.items.empty())
+        keepOne(rows.items, rows.chosenItem() ? rows.chosenItem() : rows.items[0]);
+    std::vector<Choice> choices = shapes.volumes;
+    choices.push_back(freeChoice(window));
+    choices.push_back(costlyChoice(window));
+    for (const Choice& choice : choices) {
+        if (!choice.items.empty())
+            keepOne(choice.items, choice.items[choice.chosen < 0 ? 0 : choice.chosen]);
+    }
+    const auto middle = [&](const widget* item) {
+        const Box box = boxOf(shapes, item);
+        return box.y + box.height / 2;
+    };
+    std::stable_sort(items.begin(), items.end(),
+                     [&](const widget* a, const widget* b) { return middle(a) < middle(b); });
+    // Those within half a height of the first are on its line.
+    for (auto line = items.begin(); line != items.end();) {
+        const i32 end = middle(*line) + std::max(boxOf(shapes, *line).height / 2, 4);
+        const auto next = std::find_if(line, items.end(),
+                                       [&](const widget* item) { return middle(item) >= end; });
+        std::stable_sort(line, next, [&](const widget* a, const widget* b) {
+            return boxOf(shapes, a).x < boxOf(shapes, b).x;
+        });
+        line = next;
+    }
+    return items;
+}
+
+platform::FocusStep focusAfter(i32 way)
+{
+    heroWindow* window = focusWindow();
+    if (!window)
+        return {};
+    const Rows rows = rowsOf(*window);
+    const Shapes shapes = { volumesOf(*window), buildingsOf(*window) };
+    const std::vector<const widget*> items = readingOrder(*window, rows, shapes);
+    if (items.empty())
+        return {};
+    const i32 count = static_cast<i32>(items.size());
+    const auto at = std::find(items.begin(), items.end(), focused(*window, rows));
+    const i32 next = at == items.end() ? (way > 0 ? 0 : count - 1)
+                                       : (static_cast<i32>(at - items.begin()) + way + count) % count;
+    return focusOn(*window, items[next], false);
+}
+
+platform::FocusStep focusKept(i32 x, i32 y)
+{
+    heroWindow* window = focusWindow();
+    if (!window)
+        return {};
+    const Rows rows = rowsOf(*window);
+    const bool rowsCame = !rows.items.empty() && !focusOf(*window).hadRows;
+    focusOf(*window).hadRows = !rows.items.empty();
+    if (!rowsCame) {
+        if (const widget* item = focused(*window, rows)) {
+            focusOf(*window).item = item;
+            // Another window on top of this one had the mouse.
+            return holdsMouse(*window, item, x, y) ? platform::FocusStep()
+                                                   : focusOn(*window, item, false);
+        }
+    }
+    const Shapes shapes = { volumesOf(*window), buildingsOf(*window) };
+    const widget* first = firstFocus(*window, rows, shapes, x, y);
+    return first ? focusOn(*window, first, false) : platform::FocusStep();
+}
+
+platform::FocusPress pressNow()
+{
+    platform::FocusPress press;
+    heroWindow* window = focusWindow();
+    if (!window)
+        return press;
+    const Rows rows = rowsOf(*window);
+    const widget* item = focused(*window, rows);
+    if (!item)
+        return press;
+    press.taken = true;
+    // What is chosen already needs no click, only an OK. A click on a slider
+    // would set it.
+    const Choice choice = freeChoice(*window);
+    if ((choice.chosen >= 0 && choice.items[choice.chosen] == item) || isLevelSlider(item)
+        || item == typedField(*window)) {
+        press.key = "Return";
+    } else if (rows.chosenItem() == item) {
+        // Begin does not know Return, but where games are saved and loaded.
+        const TSingleSelectionWindow* files = dynamic_cast<TSingleSelectionWindow*>(window);
+        press.key = files->loadGameMode || files->saveGameMode ? "Return" : "B";
+    }
+    return press;
+}
+
+bool fieldTakesKey(platform::FieldKey key)
+{
+    heroWindow* window = focusWindow();
+    const widget* field = window ? typedField(*window) : NULL;
+    if (!field)
+        return false;
+    // The name of a saved game and the numbers of a divided army have no use
+    // for Tab. In the other windows it goes through the fields or to the chat.
+    if (key == platform::FieldKey::Tab)
+        return gbRemoteOn || !(dynamic_cast<TSingleSelectionWindow*>(window) || levelSliderOf(*window));
+    // The name can be typed while the list has the focus.
+    const Rows rows = rowsOf(*window);
+    const widget* item = focused(*window, rows);
+    return item == field || rows.has(item);
+}
+
+// What lights or gets a frame from the game needs no second one: the line of a
+// menu, a campaign and what is chosen. A building does so only once the mouse
+// has moved in the open town, and not in every setting.
+bool isMarked(heroWindow& window, const widget* item)
+{
+    if ((isMenu(window) && dynamic_cast<const button*>(item)) || isCampaign(window, item))
+        return true;
+    for (const Choice& choice : { freeChoice(window), costlyChoice(window) }) {
+        if (choice.chosen >= 0 && choice.items[choice.chosen] == item)
+            return true;
+    }
+    return false;
+}
+
+platform::FocusFrame frameNow()
+{
+    platform::FocusFrame frame;
+    heroWindow* window = focusWindow();
+    const widget* item = window ? focused(*window, rowsOf(*window)) : NULL;
+    if (!item)
+        return frame;
+    frame.exists = true;
+    frame.shown = !isMarked(*window, item);
+    const Box box = isBuilding(*window, item) ? focusOf(*window).building
+                                              : boxOf({ volumesOf(*window), {} }, item);
+    frame.x = window->x + box.x;
+    frame.y = window->y + box.y;
+    frame.width = box.width;
+    frame.height = box.height;
+    return frame;
+}
+
+}
+
+void OfferFocus(bool offer)
+{
+    platform::focusStep = offer ? focusFrom : nullptr;
+    platform::focusNext = offer ? focusAfter : nullptr;
+    platform::keepFocus = offer ? focusKept : nullptr;
+    platform::focusPress = offer ? pressNow : nullptr;
+    platform::fieldTakes = offer ? fieldTakesKey : nullptr;
+    platform::focusFrame = offer ? frameNow : nullptr;
+}
+
+void ForgetFocus(const heroWindow* window)
+{
+    platform::focusEnded = true;
+    g_focuses.erase(std::remove_if(g_focuses.begin(), g_focuses.end(),
+                                   [window](const Focus& focus) { return focus.window == window; }),
+                    g_focuses.end());
+}
+
+bool FocusLeads()
+{
+    return platform::focusLeads;
+}
+
+bool TellMenuPointer(const heroWindow* window, i32& told, message& msg)
+{
+    if (!platform::focusLeads || told >= 2 || !window
+        || !(isMenu(*window) || dynamic_cast<const TCampaignWindow*>(window)))
+        return false;
+    i32 x = -SCREEN_WIDTH;
+    i32 y = -SCREEN_HEIGHT;
+    if (told++ == 1)
+        gpMouseManager->MouseCoords(x, y);
+    msg = message();
+    msg.id = MESSAGE_MOUSE_MOVE;
+    msg.codeX = msg.mouseX = x;
+    msg.codeY = msg.mouseY = y;
+    return true;
+}
+
+bool PointerDrawnApart(i32& x, i32& y)
+{
+    if (!platform::drawnPointer.held)
+        return false;
+    // As MouseCoords has it.
+    x = platform::drawnPointer.x & ~1;
+    y = platform::drawnPointer.y;
+    return true;
+}

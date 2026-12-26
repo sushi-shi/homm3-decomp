@@ -59,6 +59,7 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
+#include "focus.h"
 #include "Platform/Random.h"
 #include "Platform/Thread.h"
 #include "Platform/Folder.h"
@@ -5484,6 +5485,9 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
 
     if (!bExitFlag && msg.id != MESSAGE_NONE) {
         if (msg.id == MESSAGE_KEY_DOWN) {
+            // Saving, the arrows do nothing, unless the list has the focus. A
+            // new name leaves no map chosen.
+            const bool toList = FocusLeads();
             switch (msg.codeX) {
             case KEYCODE_DELETE:
                 OnDeleteFile();
@@ -5491,7 +5495,7 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
             case KEYCODE_UP:
                 if (!inScenarioOptions)
                     break;
-                if (currentMap != 0 && !saveGameMode) {
+                if (toList ? currentMap > 0 : currentMap != 0 && !saveGameMode) {
                     i32 newMap = currentMap - 1;
                     if (newMap < currentIndex) {
                         currentIndex = newMap;
@@ -5504,8 +5508,8 @@ i32 TSingleSelectionWindow::WindowHandler(message& msg)
             case KEYCODE_DOWN:
                 if (!inScenarioOptions)
                     break;
-                if (currentMap < SelectionHeaders.size() - 1
-                        && !saveGameMode) {
+                if (toList ? currentMap + 1 < static_cast<i32>(SelectionHeaders.size())
+                           : currentMap < SelectionHeaders.size() - 1 && !saveGameMode) {
                     i32 newMap = currentMap + 1;
                     if (newMap > currentIndex + g_scenarioListVisibleRows - 1) {
                         ++currentIndex;

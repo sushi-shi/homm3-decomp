@@ -4,6 +4,7 @@
 
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "focus.h"
 #include "global.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -133,6 +134,7 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, i32 newPriority,
 {
     heroWindow* at = tailWindow;
 
+    ForgetFocus(newWindow);
     if (newWindow->type & heroWindow::BACKDROP)
         newPriority = 0;
     if (newPriority == APPEND_PRIORITY) {
@@ -177,6 +179,7 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 {
     if (!killWindow)
         return;
+    ForgetFocus(killWindow);
     killWindow->Close(true);
     if (killWindow == headWindow) {
         headWindow = killWindow->nextWindow;
@@ -233,10 +236,12 @@ i32 heroWindowManager::DoDialog(heroWindow* dialogWindow,
                     endFlag = 0;
                     message msg;
                     i32 result;
+                    i32 told = 0;
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
-                        msg = gpInputManager->GetEvent();
+                        if (!TellMenuPointer(dialogWindow, told, msg))
+                            msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->Main(msg);
                         if (dialogWindow

@@ -57,6 +57,8 @@ endif()
 add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
 # These builds always draw correctly, and can check their redraws.
 add_compile_definitions(HOMM3_FIX_DRAWING=1 HOMM3_REDRAW_CHECKS=1)
+# The windows can be used without a mouse (include/Platform/Focus.h).
+add_compile_definitions(HOMM3_WINDOW_FOCUS=1)
 
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
     "Installed Heroes III Complete, or its Data folder, for the resource tests; empty skips them")
