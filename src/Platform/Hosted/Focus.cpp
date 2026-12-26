@@ -330,27 +330,30 @@ bool hasFrame()
     return g_frame.shown;
 }
 
-// A line in the gold of the game's own frames, and a dark one around it. Both
-// are outside of the focused thing.
+// A soft light around the focused thing, strongest at its edge. The game marks
+// what is chosen with a thin line, which may be around another thing of the
+// window or around the same one, and shines through there.
 void drawFrame(std::vector<std::uint16_t>& picture)
 {
-    const std::uint16_t kColours[] = { 0xeeaf, 0x0000 };
-    for (i32 ring = 0; ring < 2; ++ring) {
-        const auto dot = [&](i32 x, i32 y) {
-            picture[std::clamp(y, 0, window::kHeight - 1) * window::kWidth
-                    + std::clamp(x, 0, window::kWidth - 1)] = kColours[ring];
-        };
-        const i32 x0 = g_frame.x - 1 - ring;
-        const i32 y0 = g_frame.y - 1 - ring;
-        const i32 x1 = g_frame.x + g_frame.width + ring;
-        const i32 y1 = g_frame.y + g_frame.height + ring;
-        for (i32 x = x0; x <= x1; ++x) {
-            dot(x, y0);
-            dot(x, y1);
-        }
-        for (i32 y = y0; y <= y1; ++y) {
-            dot(x0, y);
-            dot(x1, y);
+    const i32 kReach = 6;
+    // Of 32 parts, by the distance from the edge.
+    const i32 kStrength[kReach] = { 23, 18, 13, 8, 4, 2 };
+    const i32 kRed = 31, kGreen = 59, kBlue = 18;  // as 5, 6 and 5 bits
+    const i32 right = g_frame.x + g_frame.width;
+    const i32 bottom = g_frame.y + g_frame.height;
+    for (i32 y = std::max(g_frame.y - kReach, 0); y < std::min(bottom + kReach, window::kHeight); ++y) {
+        for (i32 x = std::max(g_frame.x - kReach, 0); x < std::min(right + kReach, window::kWidth); ++x) {
+            const i32 dx = std::max({ g_frame.x - x, x - right + 1, 0 });
+            const i32 dy = std::max({ g_frame.y - y, y - bottom + 1, 0 });
+            // Rounded at the corners.
+            const i32 distance = std::max(dx, dy) + std::min(dx, dy) / 2;
+            if (distance == 0 || distance > kReach)
+                continue;
+            const i32 light = kStrength[distance - 1];
+            const auto mix = [light](i32 from, i32 to) { return from + (to - from) * light / 32; };
+            std::uint16_t& dot = picture[y * window::kWidth + x];
+            dot = static_cast<std::uint16_t>(mix(dot >> 11, kRed) << 11 | mix(dot >> 5 & 63, kGreen) << 5
+                                             | mix(dot & 31, kBlue));
         }
     }
 }

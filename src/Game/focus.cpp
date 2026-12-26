@@ -6,6 +6,7 @@
 #include "adventuremapwindow.h"
 #include "adventureoptionswindow.h"
 #include "advmgr.h"
+#include "armygrp_split.h"
 #include "border.h"
 #include "button.h"
 #include "campaign.h"
@@ -13,6 +14,7 @@
 #include "campaignwindow.h"
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
+#include "combatresultswindow.h"
 #include "combatwindow.h"
 #include "customcampaignwindow.h"
 #include "dialogbox.h"
@@ -26,7 +28,9 @@
 #include "levelupwindow.h"
 #include "mainmenu.h"
 #include "mousemgr.h"
+#include "overview.h"
 #include "prefs.h"
+#include "puzzlewindow.h"
 #include "recruit.h"
 #include "resourcedisplay.h"
 #include "sacrifice_window.h"
@@ -42,6 +46,7 @@
 #include "towngatewindow.h"
 #include "townmgr.h"
 #include "tradpost.h"
+#include "viewarmywindow.h"
 #include "viewwrld.h"
 #include "window.h"
 #include "winmgr.h"
@@ -414,6 +419,63 @@ bool coversPicture(const heroWindow& window, const widget* found)
     return false;
 }
 
+bool isMarket(const heroWindow& window)
+{
+    return dynamic_cast<const TTradeResourceWindow*>(&window) || dynamic_cast<const TGiveResourceWindow*>(&window)
+        || dynamic_cast<const TBuyArtifactWindow*>(&window) || dynamic_cast<const TSellArtifactWindow*>(&window)
+        || dynamic_cast<const TSellCreatureWindow*>(&window);
+}
+
+// The bar of what the player owns, which many windows have.
+bool isResource(const heroWindow& window, const widget* found)
+{
+    if (!(dynamic_cast<const TTownScreenWindow*>(&window) || dynamic_cast<const TOverviewWindow*>(&window)
+          || dynamic_cast<const TCastleWindow*>(&window) || dynamic_cast<const THallWindow*>(&window)
+          || dynamic_cast<const TMageGuildWindow*>(&window)))
+        return false;
+    return found->id >= TResourceDisplay::WOOD_ICON_ID && found->id <= TResourceDisplay::GOLD_ICON_ID;
+}
+
+// Pictures of a window that only inform: a hint when the mouse is over them, a
+// text with the right button, and nothing for a click. Their buttons, and the
+// choices of some, do take the focus.
+bool onlyInforms(const heroWindow& window, const widget* found)
+{
+    if (dynamic_cast<const TTavernWindow*>(&window) || dynamic_cast<const TThievesGuildWindow*>(&window)
+        || dynamic_cast<const TBlacksmithWindow*>(&window) || dynamic_cast<const TShipWindow*>(&window)
+        || dynamic_cast<const TBuyBuildWindow*>(&window) || dynamic_cast<const TViewArmyWindow*>(&window)
+        || dynamic_cast<const TPuzzleWindow*>(&window) || dynamic_cast<const TSplitWindow*>(&window)
+        || dynamic_cast<const TCombatResultsWindow*>(&window) || dynamic_cast<const TLevelUpWindow*>(&window)
+        // The coins of a price. The creatures beside the high scores.
+        || dynamic_cast<const TRecruitWindow*>(&window) || dynamic_cast<const THighScoreWindow*>(&window))
+        return true;
+    if (isResource(window, found))
+        return true;
+    // What grows each week, the hall and the fort beside the town's name.
+    if (dynamic_cast<const TTownScreenWindow*>(&window))
+        return found->id < TTownScreenWindow::TOWN_0_ID || found->id > TTownScreenWindow::TOWN_2_ID;
+    // Mines and dwellings on the map, and what grows each week in a town.
+    if (dynamic_cast<const TOverviewWindow*>(&window)) {
+        const i32 id = (found->id - OVERVIEW_ROW_FIRST_ID) % OVERVIEW_ROW_STRIDE;
+        return found->id < OVERVIEW_ROW_FIRST_ID
+            || (id >= OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID && id < OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID);
+    }
+    return false;
+}
+
+// The pictures of the deal below a market: a click does nothing.
+bool isDeal(const heroWindow& window, const widget* found)
+{
+    if (!isMarket(window))
+        return false;
+    for (i32 id : { MARKET_OFFER_RESOURCE_ID, MARKET_OFFER_ARTIFACT_ID, MARKET_OFFER_CREATURE_ID,
+                    MARKET_RECEIVE_RESOURCE_ID, MARKET_RECEIVE_ARTIFACT_ID }) {
+        if (found->id == id)
+            return true;
+    }
+    return false;
+}
+
 // Places that take clicks though nothing about their widget says so: pictures
 // without a help text, large panels, lines of text, and slots that are not
 // drawn while they are empty or not chosen.
@@ -421,9 +483,7 @@ bool isPlace(const heroWindow& window, const widget* found)
 {
     const auto within = [found](i32 first, i32 last) { return found->id >= first && found->id <= last; };
 
-    if (dynamic_cast<const TTradeResourceWindow*>(&window) || dynamic_cast<const TGiveResourceWindow*>(&window)
-        || dynamic_cast<const TBuyArtifactWindow*>(&window) || dynamic_cast<const TSellArtifactWindow*>(&window)
-        || dynamic_cast<const TSellCreatureWindow*>(&window))
+    if (isMarket(window))
         return within(MARKET_SELL_WOOD_ID, MARKET_SELL_GOLD_ID) || within(MARKET_BUY_WOOD_ID, MARKET_BUY_GOLD_ID)
             || within(GIVE_RECIPIENT_SLOT_0_ID, GIVE_RECIPIENT_SLOT_6_ID)
             || within(MARKET_ARTIFACT_SLOT_00_ID, MARKET_ARTIFACT_SLOT_22_ID)
@@ -466,7 +526,7 @@ bool isPlace(const heroWindow& window, const widget* found)
 // One rule for the things of every window; lists and choices add theirs.
 bool takesFocus(const heroWindow& window, const widget* found)
 {
-    if (!usable(found) || found->id == NO_WIDGET_ID || isEdge(window, found))
+    if (!usable(found) || found->id == NO_WIDGET_ID || isEdge(window, found) || isDeal(window, found))
         return false;
     if (isPlace(window, found)) {
         const widget* clicked = clickedWidget(window, window.x + found->x + found->width / 2,
@@ -486,9 +546,7 @@ bool takesFocus(const heroWindow& window, const widget* found)
         if (levelSliderOf(window))
             return false;
     } else if (!dynamic_cast<const button*>(found) && !isCampaign(window, found)) {
-        // The coins of a price; the creatures are a choice. The creatures
-        // beside the high scores.
-        if (dynamic_cast<const TRecruitWindow*>(&window) || dynamic_cast<const THighScoreWindow*>(&window))
+        if (onlyInforms(window, found))
             return false;
         if (dynamic_cast<const textWidget*>(found) || found->width > kSmall || found->height > kSmall
             || (!place && !takesClicks(found)))
@@ -511,11 +569,40 @@ bool isTownPlace(const heroWindow& window, const widget* found)
             || found->id == Town::VISITING_PORTRAIT_SELECTOR_ID);
 }
 
-// The icons of what the player owns below a town: a click does nothing.
-bool isResource(const heroWindow& window, const widget* found)
+// An empty place of an army is of use only while something is chosen that can
+// go there.
+bool isIdlePlace(const heroWindow& window, const widget* found)
 {
-    return isTown(window) && found->id >= TResourceDisplay::WOOD_ICON_ID
-        && found->id <= TResourceDisplay::GOLD_ICON_ID;
+    typedef TTownScreenWindow Town;
+    const strip* army = NULL;
+    i32 first = 0;
+    if (isTown(window)) {
+        if (found->id >= Town::TOWN_GARRISON_0_SELECTOR_ID && found->id <= Town::TOWN_GARRISON_6_SELECTOR_ID) {
+            army = gpTownManager->garrisonStrip;
+            first = Town::TOWN_GARRISON_0_SELECTOR_ID;
+        } else if (found->id >= Town::HERO_ARMY_0_SELECTOR_ID && found->id <= Town::HERO_ARMY_6_SELECTOR_ID) {
+            army = gpTownManager->heroStrip;
+            first = Town::HERO_ARMY_0_SELECTOR_ID;
+        } else if (found->id == Town::GARRISON_PORTRAIT_SELECTOR_ID) {
+            if (gpTownManager->currTown->garrisonHero != eHeroNone)
+                return false;
+        } else if (found->id == Town::VISITING_PORTRAIT_SELECTOR_ID) {
+            if (gpTownManager->currTown->occupyingHero != eHeroNone)
+                return false;
+        } else {
+            return false;
+        }
+        if (army && army->m_group && army->m_group->armies[found->id - first] != eCreatureNone)
+            return false;
+        for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+            if (isTownPlace(window, at) && (at->status & widget::WIDGET_DRAWN))
+                return false;
+        }
+        return true;
+    }
+    return dynamic_cast<const THeroScreenWindow*>(&window) && found->id >= THeroScreenWindow::ARMY_SLOT_0_ID
+        && found->id <= THeroScreenWindow::ARMY_SLOT_6_ID && !(found->status & widget::WIDGET_DRAWN)
+        && giHeroScreenSrcIndex == THeroScreenWindow::HERO_SCREEN_NO_ARMY_SLOT;
 }
 
 std::vector<const widget*> focusItems(heroWindow& window, const Rows& rows, const Shapes& shapes)
@@ -523,7 +610,7 @@ std::vector<const widget*> focusItems(heroWindow& window, const Rows& rows, cons
     const bool isMessage = &window == GetCurrentNormalDialog();
     std::vector<const widget*> items = rows.items;
     for (const widget* at = window.headWidget; at; at = at->nextWidget) {
-        if (isBuilding(window, at) || isResource(window, at))
+        if (isBuilding(window, at) || isIdlePlace(window, at))
             continue;
         if (isTownPlace(window, at) ? usable(at)
                                     : takesFocus(window, at) && (!isMessage || dynamic_cast<const button*>(at)))
@@ -639,9 +726,7 @@ const widget* firstFocus(heroWindow& window, const Rows& rows, const Shapes& sha
     }
     // What is traded, recruited or gone to, from the upper left, before the
     // buttons.
-    if (dynamic_cast<TTradeResourceWindow*>(&window) || dynamic_cast<TGiveResourceWindow*>(&window)
-        || dynamic_cast<TBuyArtifactWindow*>(&window) || dynamic_cast<TSellArtifactWindow*>(&window)
-        || dynamic_cast<TSellCreatureWindow*>(&window) || dynamic_cast<TCastleWindow*>(&window)
+    if (isMarket(window) || dynamic_cast<TCastleWindow*>(&window)
         || dynamic_cast<TTownGateWindow*>(&window) || dynamic_cast<t_custom_campaign_window*>(&window)) {
         const widget* corner = NULL;
         for (const widget* at = window.headWidget; at; at = at->nextWidget) {
@@ -818,8 +903,8 @@ platform::FocusStep focusFrom(i32 dx, i32 dy)
     return focusOn(*window, to, false);
 }
 
-// The things as they are read. Of a list, a volume or a choice only the chosen
-// one counts, as the arrows go through those.
+// The things as they are read. Of a list or a volume only the chosen one
+// counts, as the arrows go through those.
 //
 //     [1] [2]   [3]
 //     [4]  [list]  [6]
@@ -834,12 +919,9 @@ std::vector<const widget*> readingOrder(heroWindow& window, const Rows& rows, co
     };
     if (!rows.items.empty())
         keepOne(rows.items, rows.chosenItem() ? rows.chosenItem() : rows.items[0]);
-    std::vector<Choice> choices = shapes.volumes;
-    choices.push_back(freeChoice(window));
-    choices.push_back(costlyChoice(window));
-    for (const Choice& choice : choices) {
-        if (!choice.items.empty())
-            keepOne(choice.items, choice.items[choice.chosen < 0 ? 0 : choice.chosen]);
+    for (const Choice& volume : shapes.volumes) {
+        if (!volume.items.empty())
+            keepOne(volume.items, volume.items[volume.chosen < 0 ? 0 : volume.chosen]);
     }
     const auto middle = [&](const widget* item) {
         const Box box = boxOf(shapes, item);
@@ -948,30 +1030,32 @@ bool fieldTakesKey(platform::FieldKey key)
 }
 
 // What lights or gets a frame from the game needs no second one: the line of a
-// menu, a campaign, a building with its outline and what is chosen.
+// menu, a campaign and a building with its outline. These follow the focus. The
+// frame of what is chosen does not, so that thing gets one too.
 bool isMarked(heroWindow& window, const widget* item)
 {
-    if ((isMenu(window) && dynamic_cast<const button*>(item)) || isCampaign(window, item)
-        || (isBuilding(window, item) && gConfig.TownOutlines))
-        return true;
-    for (const Choice& choice : { freeChoice(window), costlyChoice(window) }) {
-        if (choice.chosen >= 0 && choice.items[choice.chosen] == item)
-            return true;
-    }
-    return false;
+    return (isMenu(window) && dynamic_cast<const button*>(item)) || isCampaign(window, item)
+        || (isBuilding(window, item) && gConfig.TownOutlines);
 }
 
 platform::FocusFrame frameNow()
 {
     platform::FocusFrame frame;
     heroWindow* window = focusWindow();
-    const widget* item = window ? focused(*window, rowsOf(*window)) : NULL;
+    const Rows rows = window ? rowsOf(*window) : Rows();
+    const widget* item = window ? focused(*window, rows) : NULL;
     if (!item)
         return frame;
     frame.exists = true;
     frame.shown = !isMarked(*window, item);
-    const Box box = isBuilding(*window, item) ? focusOf(*window).building
-                                              : boxOf({ volumesOf(*window), {} }, item);
+    Box box = isBuilding(*window, item) ? focusOf(*window).building
+                                        : boxOf({ volumesOf(*window), {} }, item);
+    // The numbers of players before a row take no clicks but are part of it.
+    if (rows.has(item)) {
+        const i32 numbers = 32;
+        box.x -= numbers;
+        box.width += numbers;
+    }
     frame.x = window->x + box.x;
     frame.y = window->y + box.y;
     frame.width = box.width;

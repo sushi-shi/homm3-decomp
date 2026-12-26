@@ -284,11 +284,17 @@ differs from the original, except for the arrows in a choice.
 
 | Key | Does |
 | --- | --- |
-| Tab | gives the window a focus, with a gold frame around it; then goes on in reading order, and back with Shift |
+| Tab | gives the window a focus, with a soft light around it; then goes on in reading order, and back with Shift |
 | arrows | go to the next thing in that direction, choose a row of a list, set a slider or a volume |
 | Return, Space | press the focused thing; on a row that is chosen already they answer as OK does |
 
 Where a window offers a choice, such as a new skill, the arrows need no Tab.
+Tab stops at each of them without choosing, and Return chooses. The light
+looks unlike the thin frame that the game draws around what is chosen, since
+both can be in a window at once, on one thing or on two. The lines of the
+menus, the campaigns and the buildings light up by themselves.
+Pictures that only have a hint take no focus, nor does an empty place of an
+army unless something is chosen that can go there.
 The focus goes along into each window that opens. Other keys stay the
 game's, and so does everything on the adventure map, in View World and on the
 battlefield. The mouse ends it as soon as it moves or clicks. A text field
