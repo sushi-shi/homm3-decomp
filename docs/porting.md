@@ -1,7 +1,8 @@
 # Porting
 
 New World is moving the game from Win32 to other hosts: Linux, the
-browser (wasm32) and the Mac, maybe Android later. Each port must
+browser (wasm32), the Mac and the [Nintendo Switch](switch.md), maybe
+Android later. Each port must
 play the same game as Complete. That means the same random sequence,
 file formats, saved games and network messages. The Win32 builds (VC6
 and clang-cl) stay as they are.
@@ -31,12 +32,14 @@ src/Platform/Hosted/         that interface everywhere else (C++17): the window,
 src/Platform/Linux/          that for Linux
 src/Platform/Mac/            that for the Mac, and what the application says about itself
 src/Platform/Web/            that for the browser: its turns, fibers, reads of the installed game
+src/Platform/Switch/         that for the Switch, its controls and its folders
+src/Platform/Sdl2/           SDL3's calls through SDL2, for the Switch
 src/Platform/Desktop/        what Linux and the Mac have in common
 
 web/                         the browser build's page, its JavaScript library, a server and the test
 tests/posix/                 tests of these builds, and the gameplay replays
 tools/mac/build.sh           the Mac application with its libraries
-cmake/posix.cmake            the builds other than Windows (HOMM3_PLATFORM=Linux, Mac or Web)
+cmake/posix.cmake            the builds other than Windows (HOMM3_PLATFORM=Linux, Mac, Web or Switch)
 ```
 
 ### One library for each platform
@@ -51,15 +54,16 @@ runs:
       +-------------+-------------+
       |                         Hosted
       |                        System.h
-      |                 +---------+--------+
-   Windows            Linux      Mac      Web
+      |                 +---------+--------+--------+
+   Windows            Linux      Mac      Web    Switch
                         +-Desktop-+
 ```
 
 [System.h](../src/Platform/Hosted/System.h) lists the differences between Linux,
-the Mac and the browser: how the program waits, how the game's threads
-take turns, where the player's files and the installed game are, how a
-file name is spelled, the kind of window, and what a crash leaves behind.
+the Mac, the browser and the Switch: how the program starts and ends, how
+it waits, how the game's threads take turns, where the player's files and the installed game are, how a
+file name is spelled, how a file replaces another, the kind of window, the
+devices SDL does not know, and what a crash leaves behind.
 Each folder defines all of it, and its `Platform.cmake` holds what the
 build does differently: libraries, compiler options, and how the program
 is packed. A new platform is a new folder. A `#if` for a system belongs
@@ -96,6 +100,17 @@ Files that only the other builds compile use C++17.
   saved games sent over the network, and a file's date.
 - [Folder.h](../include/Platform/Folder.h): the current folder, folder
   listings, deleting a file and the free disk space.
+  A listing gives each file's date and size, by which the lists of maps
+  and saved games keep the headers they have read until the program ends.
+- [ReadAhead.h](../include/Platform/ReadAhead.h): a thread that reads
+  those files, and takes the texts out of the maps, so that neither a slow
+  disk nor the scan of whole maps holds up the window for a new scenario.
+  They are read from the first main menu on. The window opens at once
+  even so, and its idle turns take the maps in the order of the
+  folder, as the original did, so that the random numbers are the same.
+  Until the last it shows the hourglass, and of the player's input only
+  Back counts. Linux, the Mac and the Switch have the thread, outside of a
+  replay. The others answer that they do not, and the game reads by itself.
 - [Video.h](../include/Platform/Video.h): Smacker and Bink clips, opened
   in an archive of `OpenFile.h`: RAD's calls and fields on Windows,
   FFmpeg on the port. The cut is Loki's `smackmgr_linux.cpp`, but below
@@ -126,6 +141,13 @@ Files that only the other builds compile use C++17.
   the enclosure of Immersion's mice, which only Windows ever had.
 - [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
   in the player's layout ([Keyboards](#keyboards)).
+- [Pointer.h](../include/Platform/Pointer.h),
+  [Gestures.h](../include/Platform/Gestures.h) and
+  [ScreenKeyboard.h](../include/Platform/ScreenKeyboard.h): a gamepad, a
+  touch screen and a keyboard on the screen ([switch.md](switch.md)). Builds
+  that set `HOMM3_CONSOLE_INPUT` have them, as `posix.cmake` does. The game
+  uses them in `gestures.cpp`, `pointerspot.cpp` and `textntry.h`; without the
+  setting their functions do nothing.
 - [Program.h](../include/Platform/Program.h),
   [Report.h](../include/Platform/Report.h) and
   [Disc.h](../include/Platform/Disc.h): the program's version, the debug
@@ -198,6 +220,11 @@ section only has to remember its owner. Events, waits, `Sleep` and
 `_beginthreadex` are built on this; `rand` keeps one state per thread.
 On Linux and the Mac each task is a thread that waits for its turn
 ([Flow.cpp](../src/Platform/Desktop/Flow.cpp)); in the browser it is a fiber ([The browser](#how-the-program-runs-in-a-page)).
+
+One thread runs beside the game, that of
+[ReadAhead.h](../include/Platform/ReadAhead.h). It takes no turns, because
+it is there for the time a disk needs. So it works only on its own copy of a
+file's bytes, uses nothing that the game changes, and hands over what it has made when the game asks. It is not started under a replay.
 
 ### Idle
 
@@ -461,6 +488,75 @@ need no game data, on an Apple processor and under Rosetta as an Intel one
 pictures of the window drawn by [homm3_window](../tests/posix/window.cpp),
 not the program. The game's files cannot go there, so the gameplay tests
 run on Linux, in 64 bits.
+
+## The width of the screen
+
+The game's screen takes the shape of the window: 800 x 600 on a 4:3 display,
+about 960 x 600 on a 16:10 one, 1064 x 600 on a 16:9 one and 1400 x 600 at
+most, for 21:9. Nothing is stretched. A narrower window has bars.
+
+    x -margin    0                          800   800 + margin
+          +-------+---------------------------+-------+
+          |       |  every screen of 800x600  |       |
+          +-------+---------------------------+-------+
+          |<------------ the adventure map ---------->|
+
+- The adventure map and View World are as wide as the screen, with their panel
+  at the right edge. The outermost columns may be cut; the middle one is where
+  it always was. The frame, rollover strip and resource bar are widened from
+  the game's own pictures.
+- Towns, battles, the kingdom overview, the puzzle map and the menus keep
+  their size in the middle, between the dialog boxes' leather.
+- Smaller windows stand on the wide map.
+
+A window that changes its shape changes the screen too, once it has kept its
+size for a fifth of a second and the adventure map rests or a menu is there.
+In a town or a battle the old width stays until the map is back
+(`heroWindowManager::FitScreen`).
+
+The CMake option `HOMM3_WIDE_SCREEN` has it, `ON` by default; with `OFF` the
+screen is always the original's 800 x 600, as it is on Windows and in the
+browser. The environment variable `HOMM3_SCREEN_WIDTH` sets a width for one
+run, for the tests.
+
+The width is only what the player sees. The computer players, the path search
+and the random numbers know nothing of it. Dimension Door and Scuttle Boat
+reached any square on the original's screen; they still reach those 19
+columns, and no more on a wider one. The test `widths` plays a week at several
+widths and compares the saved games byte for byte.
+
+## Gamepads on Linux and the Mac
+
+A gamepad that SDL3 knows can be connected before or while the game runs.
+Xbox, PlayStation and Nintendo gamepads all do what the Switch's controls do
+([switch.md](switch.md#controls)):
+
+| Switch | Xbox | PlayStation |
+| --- | --- | --- |
+| A, B | A, B | Cross, Circle |
+| X, Y | Y, X | Triangle, Square |
+| L, R | LB, RB | L1, R1 |
+| ZL, ZR | LT, RT | L2, R2 |
+| Plus | Menu | Options |
+| Minus | View | Create, or Share |
+
+A touchpad works as a laptop's: one finger moves the pointer, a press clicks
+there, two fingers scroll the map, a list or a text, and two that spread or
+close in change the map's scale.
+
+While a gamepad is used, the pointer moves with every frame and a chosen row
+stays in view as its list scrolls. A mouse that moves brings the original's
+way back. Escape closes every window while a gamepad is connected.
+Recordings keep all this, and a replay does not read the devices.
+
+There is no keyboard on the screen, so the name of a saved game needs a real
+one. On Linux SDL reads a touchpad only with access to the gamepad's
+`/dev/hidraw`, which Steam's udev rules give. A build with `HOMM3_SDL2` has no gamepads.
+
+[Hosted/Controls.cpp](../src/Platform/Hosted/Controls.cpp) has what the
+controls do, and
+[Desktop/Gamepad.cpp](../src/Platform/Desktop/Gamepad.cpp) reads them. The
+test `gamepad` uses SDL's virtual ones.
 
 ## The browser
 
@@ -1339,6 +1435,21 @@ Windows path needs it; each keeps the Windows behaviour.
   code that has nothing to do with Windows are the C++ they stand for;
   [packed_words.h](../include/Game/packed_words.h) packs the two numbers
   of a reward.
+- `singleselectionwindow.cpp` and `newgame.cpp` show the lists of maps and
+  saved games by name first, and read the files afterwards
+  ([Folder.h](../include/Platform/Folder.h)); `maptext.cpp` can take a map's
+  texts from bytes that another thread has read. This is the same on Windows,
+  except for the thread.
+- `event_record.cpp` names a boat by its place in the pool and not by its
+  address, which went stale when the pool grew. `game.cpp` takes no first
+  element of an empty list and does not divide by a map's obelisks when it has
+  none. `town.cpp` spells out the row that the original found behind its table
+  of costs.
+- `TObjectType` (`objecttype.h`) has a member that is always zero where
+  pointers have 64 bits, because the map editor compares whole objects.
+- `screen.h` has the margins beside the 800 columns
+  ([The width of the screen](#the-width-of-the-screen)). They are 0 on Windows,
+  and every drawing is where it was.
 - `lodfile.cpp` calls `platform::beforeLoading` before it looks for an
   item, which is empty on Windows and shows the last drawing on the port.
 - `mapcell.cpp` draws as many random numbers as VC6's code does: `resize`
@@ -1376,6 +1487,12 @@ Windows path needs it; each keeps the Windows behaviour.
 | Shown parts of windows | marks, panels, bars, hints and buttons that keep an old picture ([optional fixes](optional-fixes.md#drawing)) | drawn or shown whole | faults of the original; pixels only |
 | Flags of the first hero in the briefing of a campaign that starts with a choice of heroes | reads the entry before the list, whatever is in memory there | takes the first choice | a read outside the list; it crashed the port |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
+| Lists of maps and saved games (every build) | reads every file, then shows the list; at most 5,000 names | the same with any number; on Linux, the Mac and the Switch the window for a new scenario opens before its maps are read, and does nothing but wait for them and remember Back | the window came late with many files |
+| Adventure map and world view under a finger, at the screen's edge and with Ctrl and the arrow keys | jumps from square to square; no touch | by squares too, and a finger moves them; with `HOMM3_SMOOTH_MAP`, off by default, by the pixel at the same pace, and they settle on a whole square; with `HOMM3_FREE_MAP_SCROLL`, off too, they stay where they stop | touch screens; smooth scrolling is easier to follow, and the game sees whole squares |
+| Map that comes to a chosen hero or town, and to the first hero of a turn | jumps there | the same; with `HOMM3_SMOOTH_MAP` it glides there in at most 0.45 s, except to the other level, and in a hot seat game it still jumps as a turn begins | the player sees where the place lies |
+| Heroes that walk, of the player and of others | two to four pictures for a square, 50 ms each | the same; with `HOMM3_SMOOTH_MAP` as many as the display shows, in the same time and with the same pictures of the legs | the map moves with the hero, so the jumps are those of the whole view |
+| Width of the adventure map and world view (not on Windows or in the browser) | 19 columns, 800 pixels | as wide as the display's shape, up to 1400 pixels ([The width of the screen](#the-width-of-the-screen)) | wide displays; the rules still use the 19 |
+| Memory errors with `HOMM3_FIX_MEMORY` (off, but for the `switch` preset) | reads and writes outside its data in a few places | stays inside | another memory layout would not survive them ([switch.md](switch.md#memory-errors-of-the-original)) |
 
 ## Assumptions about the processor
 

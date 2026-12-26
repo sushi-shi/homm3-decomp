@@ -1,0 +1,436 @@
+# The player folder that new-game.replay left, on the revealed map: a finger,
+# the pointer at the screen's edge and keys scroll the adventure map, and a
+# finger the world view in each of its scales. scrolling.py says where the
+# maps have to stand; between two parts nothing moves for 400 ms.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
+# New Game, Single Scenario, only the largest maps, and the list's fifth.
++3200 click 640 75
++2500 click 640 75
++3000 click 480 90
++2500 click 200 200
++800 click 480 553
++16000 key Return
++1500 key Tab
++40 key N
++40 key W
++40 key C
++40 key W
++40 key H
++40 key A
++40 key T
++40 key I
++40 key S
++40 key T
++40 key H
++40 key E
++40 key M
++40 key A
++40 key T
++40 key R
++40 key I
++40 key X
++200 key Return
++1500 move 300 300
+# a finger
++400 scroll-start 300 300
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll -5 -3
++16 scroll-end
+# the edge, for a second
++400 move 799r 300
++1000 move 300 300
+# the edge, only touched
++400 move 799r 300
++40 move 300 300
+# one key
++400 key-down "Left Ctrl"
++20 key-down Left
++40 key-up Left
+# a held key
++400 key-down Left
++500 key-down Left
++33 key-down Left
++33 key-down Left
++33 key-down Left
++33 key-down Left
++33 key-down Left
++33 key-down Left
++33 key-down Left
++20 key-up Left
++20 key-up "Left Ctrl"
+# a finger moves the map by less than a square; a key changes nothing
++400 scroll-start 300 300
++16 scroll -5 0
++16 scroll -5 0
++400 key "Left Shift"
++100 scroll-end
+# a stick moves the map to the west while the pointer is at the eastern edge
++400 scroll-start 300 300
++16 scroll 8 0
++0 move 799r 300
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++16 scroll 8 0
++0 move 300 300
++16 scroll 8 0
++16 scroll-end
+# both ends of the map
++400 scroll-start 300 300
++16 scroll 9000 9000
++16 scroll-end
++400 scroll-start 300 300
++16 scroll -9000 -9000
++16 scroll-end
++400 scroll-start 300 300
++16 scroll 900 900
++16 scroll-end
+# the world view
++400 key V
++1000 scroll-start 300 300
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll-end
++400 scroll-start 300 300
++16 scroll 9000 9000
++16 scroll-end
++400 scroll-start 300 300
++16 scroll -9000 -9000
++16 scroll-end
++400 scroll-start 300 300
++16 scroll 301 203
++16 scroll-end
++400 zoom 300 300 1
++600 scroll-start 300 300
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll-end
++400 scroll-start 300 300
++16 scroll 9000 9000
++16 scroll-end
++400 scroll-start 300 300
++16 scroll -9000 -9000
++16 scroll-end
++400 scroll-start 300 300
++16 scroll 301 203
++16 scroll-end
+# a button stops at the largest scale, where fingers would go on to the map
++400 scale 300 300 1
++400 zoom 300 300 -2
++600 scroll-start 300 300
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll -3 -2
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll 5 3
++16 scroll-end
++400 scroll-start 300 300
++16 scroll 9000 9000
++16 scroll-end
++400 scroll-start 300 300
++16 scroll -9000 -9000
++16 scroll-end
++400 scroll-start 300 300
++16 scroll 301 203
++16 scroll-end
++400 key Escape
++1000 shot scrolled
++10 exit 0

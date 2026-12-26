@@ -28,12 +28,18 @@ struct SurfaceState {
     }
     i32 pitch() const { return screen ? window::screenPitch() : width * 2; }
     // A change of the screen, all of it or the part given.
+    // The screen changes its width with the display.
+    void measure()
+    {
+        if (screen)
+            width = window::width();
+    }
     void changed() const { changed({ 0, 0, width, height }); }
     void changed(const RECT& part) const
     {
         if (!screen)
             return;
-        window::markDirty();
+        window::markDirty((part.right - part.left) * (part.bottom - part.top));
         trace::event("draw %d %d %d %d 0", static_cast<i32>(part.left),
                      static_cast<i32>(part.top), static_cast<i32>(part.right),
                      static_cast<i32>(part.bottom));
@@ -92,7 +98,7 @@ Surface openScreen(const ScreenSetup& setup, ColorMasks* masks)
     masks->blue = window::kBlueMask;
     Surface surface = new SurfaceState;
     surface->screen = true;
-    surface->width = window::kWidth;
+    surface->width = window::width();
     surface->height = window::kHeight;
     return surface;
 }
@@ -124,6 +130,7 @@ void setTransparentColor(Surface surface, u32 color)
 
 i32 lockSurface(Surface surface, SurfacePixels* pixels)
 {
+    surface->measure();
     pixels->width = surface->width;
     pixels->height = surface->height;
     pixels->pitch = surface->pitch();
@@ -142,6 +149,8 @@ i32 blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRe
 {
     if (flags & ~static_cast<u32>(blitWait | blitKeyed))
         host::report("blit", "flags 0x%x", flags);
+    to->measure();
+    from->measure();
     if (to->screen)
         window::presentStanding();
     if (toRect.right - toRect.left != fromRect.right - fromRect.left
@@ -170,6 +179,7 @@ i32 blitSurface(Surface to, const RECT& toRect, Surface from, const RECT& fromRe
 
 void fillSurface(Surface surface, u32 color)
 {
+    surface->measure();
     for (i32 y = 0; y < surface->height; ++y)
         std::fill_n(surface->row(y), surface->width, static_cast<std::uint16_t>(color));
     surface->changed();
@@ -177,6 +187,7 @@ void fillSurface(Surface surface, u32 color)
 
 void surfaceSize(Surface surface, i32* width, i32* height)
 {
+    surface->measure();
     *width = surface->width;
     *height = surface->height;
 }

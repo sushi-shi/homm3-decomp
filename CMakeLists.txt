@@ -4,6 +4,7 @@ option(HOMM3_CXX17 "Build Win32 with clang-cl in C++17 mode and the VC6 SDK" OFF
 option(HOMM3_WARNINGS_AS_ERRORS "Fail the build on compiler warnings" OFF)
 option(HOMM3_ASSERTIONS "Check engine assertions with the release runtime" OFF)
 option(HOMM3_FIX_BUGS "Apply the optional game and editor bug fixes" OFF)
+option(HOMM3_FIX_MEMORY "POSIX: fix the original's memory errors, without the other bug fixes" OFF)
 option(HOMM3_CHECK_GAME_DISC "Enable the physical CD checks and optional CD archives" OFF)
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
 option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" ON)
@@ -12,13 +13,13 @@ option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" 
 # the host's compiler and standard library, and its tests. Each has its own
 # library in src/Platform (docs/porting.md).
 set(HOMM3_PLATFORM "Windows" CACHE STRING "The system the game is built for")
-set_property(CACHE HOMM3_PLATFORM PROPERTY STRINGS Windows Linux Mac Web)
-if(HOMM3_PLATFORM MATCHES "^(Linux|Mac|Web)$")
+set_property(CACHE HOMM3_PLATFORM PROPERTY STRINGS Windows Linux Mac Web Switch)
+if(HOMM3_PLATFORM MATCHES "^(Linux|Mac|Web|Switch)$")
   project(Heroes3 LANGUAGES C CXX)
   include(cmake/posix.cmake)
   return()
 elseif(NOT HOMM3_PLATFORM STREQUAL "Windows")
-  message(FATAL_ERROR "HOMM3_PLATFORM is Windows, Linux, Mac or Web, not ${HOMM3_PLATFORM}")
+  message(FATAL_ERROR "HOMM3_PLATFORM is Windows, Linux, Mac, Web or Switch, not ${HOMM3_PLATFORM}")
 endif()
 
 if(HOMM3_CXX17)

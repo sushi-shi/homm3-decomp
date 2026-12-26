@@ -2746,28 +2746,28 @@ void combatManager::DrawBolt(SBolt* psBolt, i32 iDrawLength)
             switch (psBolt->m_color) {
             case BOLT_COLOR_WHITE: {
                 u8* rgb = g_boltWhiteSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                *gpWindowManager->screenBitmap->GetMap(x, y) =
                     static_cast<u16>(
                         RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_GREEN: {
                 u8* rgb = g_boltGreenSpanColors[fromEdge];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                *gpWindowManager->screenBitmap->GetMap(x, y) =
                     static_cast<u16>(
                         RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM: {
                 u8* rgb = g_boltSpectrumColors[k - spanFirst];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                *gpWindowManager->screenBitmap->GetMap(x, y) =
                     static_cast<u16>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM_REVERSED: {
                 u8* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                *gpWindowManager->screenBitmap->GetMap(x, y) =
                     static_cast<u16>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
@@ -2786,12 +2786,12 @@ void combatManager::DrawBolt(SBolt* psBolt, i32 iDrawLength)
                     color = RGBto16(200, 200, 255);
                 else
                     color = RGBto16(192, 192, 255);
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] = color;
+                *gpWindowManager->screenBitmap->GetMap(x, y) = color;
                 break;
             }
             default:
                 // Other colors are already packed as 16-bit pixels.
-                (gpWindowManager->screenBitmap->GetMap() + y * SCREEN_WIDTH)[x] =
+                *gpWindowManager->screenBitmap->GetMap(x, y) =
                     static_cast<u16>(psBolt->m_color);
                 break;
             }

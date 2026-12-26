@@ -2572,7 +2572,7 @@ i32 NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 owner, experience);
         }
     }
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
     if (owner >= 0 && owner < kNumPlayers
         && gpGame->sSetup.startingHero[owner] == eHeroNone)
 #else

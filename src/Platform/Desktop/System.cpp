@@ -1,14 +1,55 @@
 // What Linux and the Mac do alike.
+#include "../Hosted/Host.h"
 #include "../Hosted/System.h"
 
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <execinfo.h>
 #include <iterator>
 #include <thread>
 
 namespace platform::system {
+
+// The program needs nothing before the host starts.
+bool prepare()
+{
+    return true;
+}
+
+void beforeExit(void (*function)())
+{
+    std::atexit(function);
+}
+
+void endAtOnce(i32 status)
+{
+    std::_Exit(status);
+}
+
+// The system finds a core.
+void placeReader() {}
+
+void showError(const char* caption, const char* text)
+{
+    if (!SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, caption, text, nullptr))
+        host::report("notice", "cannot be shown: %s", SDL_GetError());
+}
+
+// One step, so there is nothing to finish.
+bool replaceFile(const std::string& finished, const std::string& name)
+{
+    return std::rename(finished.c_str(), name.c_str()) == 0;
+}
+
+void finishReplacing(const std::string&, const std::string&) {}
+
+bool editText(std::u32string&, i32)
+{
+    return false;
+}
 
 void sleepUntil(std::chrono::steady_clock::time_point moment)
 {

@@ -49,16 +49,62 @@ TTownType pick_alignment(i32 legal_alignments, bool getFirstAvail)
 // sentinel for a slot the computer takes.
 const i32 g_setupPlayerPosComputer = 10;
 
+bool setUpPlayers(SGameSetupOptions& setup, const NewSMapHeader& header, i32 difficulty)
+{
+    setup.bThisFileInitialized = 0;
+    setup.curSelectedPlayer = -1;
+    setup.initializationNumHumans =
+        static_cast<i8>(giNumHumanPlayers);
+
+    if (header.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+            && header.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && header.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
+        return false;
+
+    // Assign the fixed seats first. Pick one alignment per active slot
+    // in map order, including slots which will be computer controlled.
+    i32 humanCount = 0;
+    i32 slot;
+    for (slot = 0; slot < kNumPlayers; ++slot) {
+        const CMapHeaderData::TPlayerSlotAttributes& player = header.PlayerSlotAttributes[slot];
+        setup.color[slot] = static_cast<i8>(slot);
+        setup.playerPos[slot] = -1;
+        if (!player.CanBeHuman && !player.CanBeComputer) {
+            setup.handicap[slot] = -1;
+            setup.alignment[slot] = eTownNeutral;
+            setup.canFlipFromToComputer[slot] = -1;
+            continue;
+        }
+
+        setup.handicap[slot] = NEW_MAP_HANDICAP_NONE;
+        setup.alignment[slot] = pick_alignment(player.legal_alignments, false);
+        setup.canFlipFromToComputer[slot] = player.CanBeHuman && player.CanBeComputer;
+        if (!player.CanBeHuman)
+            setup.playerPos[slot] = g_setupPlayerPosComputer;
+        else if (!player.CanBeComputer)
+            setup.playerPos[slot] = static_cast<i8>(humanCount++);
+    }
+
+    // Human-only seats take priority over earlier flexible slots.
+    for (slot = 0; slot < kNumPlayers; ++slot) {
+        if (setup.canFlipFromToComputer[slot] != 1)
+            continue;
+        if (humanCount < giNumHumanPlayers)
+            setup.playerPos[slot] = static_cast<i8>(humanCount++);
+        else
+            setup.playerPos[slot] = g_setupPlayerPosComputer;
+    }
+
+    setup.difficulty = static_cast<i8>(difficulty);
+    setup.bThisFileInitialized = 1;
+    return true;
+}
+
 // Use a supplied header first, then an open stream, then the file
 // selected in the setup dialog.
 void game::initialize_new_game(i32 difficulty, i32 campaignMap,
                                NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile)
 {
-    sSetup.bThisFileInitialized = 0;
-    sSetup.curSelectedPlayer = -1;
-    sSetup.initializationNumHumans =
-        static_cast<i8>(giNumHumanPlayers);
-
     if (psMapHeaderDefault) {
         this->sMapHeader = *psMapHeaderDefault;
     } else if (infile) {
@@ -69,49 +115,8 @@ void game::initialize_new_game(i32 difficulty, i32 campaignMap,
 
     applyMapHeaderAvailability();
 
-    if (this->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
-            && this->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
-            && this->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
-        return;
-
-    SetMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
-
-    // Assign the fixed seats first. Pick one alignment per active slot
-    // in map order, including slots which will be computer controlled.
-    i32 humanCount = 0;
-    i32 slot;
-    for (slot = 0; slot < kNumPlayers; ++slot) {
-        const CMapHeaderData::TPlayerSlotAttributes& player = sMapHeader.PlayerSlotAttributes[slot];
-        sSetup.color[slot] = static_cast<i8>(slot);
-        sSetup.playerPos[slot] = -1;
-        if (!player.CanBeHuman && !player.CanBeComputer) {
-            sSetup.handicap[slot] = -1;
-            sSetup.alignment[slot] = eTownNeutral;
-            sSetup.canFlipFromToComputer[slot] = -1;
-            continue;
-        }
-
-        sSetup.handicap[slot] = NEW_MAP_HANDICAP_NONE;
-        sSetup.alignment[slot] = pick_alignment(player.legal_alignments, false);
-        sSetup.canFlipFromToComputer[slot] = player.CanBeHuman && player.CanBeComputer;
-        if (!player.CanBeHuman)
-            sSetup.playerPos[slot] = g_setupPlayerPosComputer;
-        else if (!player.CanBeComputer)
-            sSetup.playerPos[slot] = static_cast<i8>(humanCount++);
-    }
-
-    // Human-only seats take priority over earlier flexible slots.
-    for (slot = 0; slot < kNumPlayers; ++slot) {
-        if (sSetup.canFlipFromToComputer[slot] != 1)
-            continue;
-        if (humanCount < giNumHumanPlayers)
-            sSetup.playerPos[slot] = static_cast<i8>(humanCount++);
-        else
-            sSetup.playerPos[slot] = g_setupPlayerPosComputer;
-    }
-
-    sSetup.difficulty = static_cast<i8>(difficulty);
-    sSetup.bThisFileInitialized = 1;
+    if (setUpPlayers(sSetup, sMapHeader, difficulty))
+        SetMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
 }
 
 // Never called. The selection window already supplies the player names.

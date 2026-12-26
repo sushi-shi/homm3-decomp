@@ -15,6 +15,7 @@
 u32 Bitmap16Bit::green_mask;
 u32 Bitmap16Bit::blue_mask;
 u32 Bitmap16Bit::red_mask;
+bool Bitmap16Bit::marginsOpen = false;
 
 // The bias puts the rounded integer in the low 32 bits of the double.
 static i32 ftol(double d)
@@ -27,7 +28,7 @@ static i32 ftol(double d)
 // Windows owns a heap buffer.
 Bitmap16Bit::Bitmap16Bit(i32 w, i32 h)
     : resource(NULL, RType_null),
-      ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2)
+      ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2), Margin(0)
 {
     DataSize = ImageSize;
 
@@ -42,7 +43,7 @@ Bitmap16Bit::Bitmap16Bit(i32 w, i32 h)
 Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h)
     : resource(name, RType_bitmap16),
       ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2),
-      referenced(false)
+      referenced(false), Margin(0)
 {
     assert(w >= 0);
     assert(h >= 0);
@@ -57,7 +58,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h)
 Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h,
                          const u16* data, i32 size)
     : resource(name, RType_bitmap16),
-      ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2)
+      ImageSize(w * h * 2), Width(w), Height(h), Pitch(w * 2), Margin(0)
 {
     DataSize = size ? size : ImageSize;
     map = new u16[DataSize / 2];
@@ -68,7 +69,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, i32 w, i32 h,
 
 Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
     : resource(name, RType_bitmap16),
-      DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
+      DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL), Margin(0)
 {
     char fileName[_MAX_PATH + 1];
     strcpy(fileName, path);
@@ -173,6 +174,13 @@ void Bitmap16Bit::reference(i32 w, i32 h, i32 pitch, u16* data)
     DataSize = ImageSize;
     map = data;
     referenced = true;
+    Margin = 0;
+}
+
+void Bitmap16Bit::referenceScreen(i32 w, i32 h, i32 pitch, u16* data, i32 margin)
+{
+    reference(w - 2 * margin, h, pitch, data + margin);
+    Margin = margin;
 }
 
 // A borrowed buffer stays with its owner.
@@ -320,8 +328,8 @@ void Bitmap16Bit::Grab(const u16* src, i32 sx, i32 sy,
 // The final row advance can leave an unused pointer beyond the bitmap.
 void Bitmap16Bit::FillRect(i32 x, i32 y, i32 w, i32 h, u16 color)
 {
-    if (w > Width - x)
-        w = Width - x;
+    if (w > Width + GetMargin() - x)
+        w = Width + GetMargin() - x;
     if (h > Height - y)
         h = Height - y;
     if (!w || !h)
@@ -341,8 +349,8 @@ void Bitmap16Bit::FillRect(i32 x, i32 y, i32 w, i32 h, u16 color)
 void Bitmap16Bit::FrameRect(i32 x, i32 y, i32 w, i32 h,
                             u16 color)
 {
-    if (w > Width - x)
-        w = Width - x;
+    if (w > Width + GetMargin() - x)
+        w = Width + GetMargin() - x;
     if (h > Height - y)
         h = Height - y;
     if (!w || !h)
@@ -366,8 +374,8 @@ void Bitmap16Bit::FrameRect(i32 x, i32 y, i32 w, i32 h,
 // Halve the three channels together.
 void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h)
 {
-    if (w > Width - x)
-        w = Width - x;
+    if (w > Width + GetMargin() - x)
+        w = Width + GetMargin() - x;
     if (h > Height - y)
         h = Height - y;
 
@@ -399,8 +407,8 @@ void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h)
 void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
                          i32 sx, i32 sy)
 {
-    if (w > Width - x)
-        w = Width - x;
+    if (w > Width + GetMargin() - x)
+        w = Width + GetMargin() - x;
     if (h > Height - y)
         h = Height - y;
 
@@ -481,8 +489,8 @@ void Bitmap16Bit::Colorize(i32 x, i32 y, i32 width, i32 height,
 void Bitmap16Bit::Colorize(i32 x, i32 y, i32 w, i32 h, float hue,
                            float saturation)
 {
-    if (w > Width - x)
-        w = Width - x;
+    if (w > Width + GetMargin() - x)
+        w = Width + GetMargin() - x;
     if (h > Height - y)
         h = Height - y;
 
@@ -561,8 +569,8 @@ void Bitmap16Bit::Colorize(i32 x, i32 y, i32 w, i32 h, float hue,
 
 void Bitmap16Bit::Gray(i32 x, i32 y, i32 w, i32 h)
 {
-    if (w > Width - x)
-        w = Width - x;
+    if (w > Width + GetMargin() - x)
+        w = Width + GetMargin() - x;
     if (h > Height - y)
         h = Height - y;
     if (!w || !h)

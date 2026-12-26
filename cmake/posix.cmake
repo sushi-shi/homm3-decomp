@@ -1,8 +1,9 @@
 # The builds other than Windows: zlib, the resource manager, the platform
 # layer and the game with the host's GCC or Clang and its C++ standard
 # library, and the tests in tests/posix. docs/porting.md describes the
-# layering. HOMM3_PLATFORM is Linux, Mac or Web; Web takes Emscripten's
-# toolchain, whose wasm32 is a 32-bit little-endian target too.
+# layering. HOMM3_PLATFORM is Linux, Mac, Web or Switch; Web takes
+# Emscripten's toolchain, whose wasm32 is a 32-bit little-endian target
+# too, and Switch that of cmake/switch.cmake.
 include(CTest)
 
 if(HOMM3_CXX17)
@@ -54,9 +55,18 @@ if(HOMM3_32BIT AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
 endif()
 
 # Shared headers and libraries use the same setting as the Win32 builds.
-add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
+add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>
+  HOMM3_FIX_MEMORY=$<BOOL:${HOMM3_FIX_MEMORY}>)
 # These builds always draw correctly, and can check their redraws.
 add_compile_definitions(HOMM3_FIX_DRAWING=1 HOMM3_REDRAW_CHECKS=1)
+# A host may have a gamepad, a touch screen or a keyboard on its screen.
+add_compile_definitions(HOMM3_CONSOLE_INPUT=1)
+option(HOMM3_WIDE_SCREEN "The game's screen follows the display's shape, up to 1400 x 600; OFF keeps 800 x 600" ON)
+option(HOMM3_SMOOTH_MAP "The maps scroll and heroes walk by the pixel, and come to rest on squares; OFF moves in jumps, as the original" OFF)
+option(HOMM3_FREE_MAP_SCROLL "Scrolled maps stay where they stop, also between two squares; turns HOMM3_SMOOTH_MAP on" OFF)
+add_compile_definitions(HOMM3_WIDE_SCREEN=$<BOOL:${HOMM3_WIDE_SCREEN}>
+  HOMM3_SMOOTH_MAP=$<OR:$<BOOL:${HOMM3_SMOOTH_MAP}>,$<BOOL:${HOMM3_FREE_MAP_SCROLL}>>
+  HOMM3_FREE_MAP_SCROLL=$<BOOL:${HOMM3_FREE_MAP_SCROLL}>)
 
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
     "Installed Heroes III Complete, or its Data folder, for the resource tests; empty skips them")
@@ -64,12 +74,13 @@ set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
 # zlib comes first: a platform may have something to add to it.
 add_subdirectory(vendor/zlib-1.1.3 zlib)
 
-# What the build does differently on Linux, on the Mac and in a browser:
+# What the build does differently on Linux, on the Mac, in a browser and on
+# the Switch:
 # the libraries, the platform layer's own sources, and
 #   HOMM3_PLATFORM_CXX        options for all C++
 #   HOMM3_PLATFORM_GAME_CXX   options for the shared game sources
 #   HOMM3_PLATFORM_GAME_LINK  options for the programs made of them
-#   homm3_platform_program    makes the game a page or an application
+#   homm3_platform_program    makes the game a page, an application or an nro
 include("src/Platform/${HOMM3_PLATFORM}/Platform.cmake")
 
 # Shared game sources compiled for the host. The Win32 shim goes first
@@ -139,4 +150,7 @@ endfunction()
 add_subdirectory(src/Platform/Hosted Platform)
 add_subdirectory(src/ResourceManager ResourceManager)
 add_subdirectory(src/Game Game)
-add_subdirectory(tests/posix tests)
+# The console runs no tests; Linux tests the same code in 64 bits.
+if(NOT HOMM3_PLATFORM STREQUAL "Switch")
+  add_subdirectory(tests/posix tests)
+endif()

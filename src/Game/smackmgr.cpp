@@ -5,6 +5,7 @@
 #include <string>
 #include <string.h>
 
+#include "pointerspot.h"
 #include "smackmgr.h"
 
 #include "binkmanager.h"
@@ -435,6 +436,7 @@ void VideoDrawRects()
             src.top = 0;
             src.right = platform::movieWidth(bnk);
             src.bottom = platform::movieHeight(bnk);
+            platform::offsetRect(&src, screenMargin(), 0);
             if (platform::unlockSurface(lpBackBuffer) != 0)
                 return;
             platform::blitSurface(lpFrontBuffer, dst, lpBackBuffer, src, platform::blitWait);
@@ -892,6 +894,7 @@ void SetSmackFrame(i32 frame)
 // run, ignore attempts to skip the movie. F4 never skips a movie.
 static u8 playSmackerCore(i32 id, i32 x, i32 y, i32 w, i32 h)
 {
+    NoFocus film;
     message msg;
     bool aborted;
 

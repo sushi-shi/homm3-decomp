@@ -1055,7 +1055,7 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         i32 skeletonHitPoints = akCreatureTypeTraits[skeleton].hitPoints;
         i32 total = 0;
         for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
             if (deadArmy->armies[i] == eCreatureNone)
                 continue;
 #endif

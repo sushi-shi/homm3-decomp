@@ -8,6 +8,7 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "ai_player.h"
+#include "gestures.h"
 #include "artifact.h"
 #include "binkmanager.h"
 #include "bitmap16.h"
@@ -50,6 +51,7 @@
 #include "objnames.h"
 #include "palette.h"
 #include "philai.h"
+#include "pointerspot.h"
 #include "prefs.h"
 #include "remote.h"
 #include "netmsg.h"
@@ -235,7 +237,7 @@ void ShowProgressBar()
                         loadBar->GetHeight(),
                         gpWindowManager->screenBitmap, 0, 0, false);
         DrawProgressCount();
-        gpWindowManager->UpdateScreen();
+        gpWindowManager->UpdatePicture();
     }
 }
 
@@ -316,10 +318,14 @@ static void InitMainClasses()
     gpTownManager = new townManager;
     gpSearchArray = new searchArray;
     gpPhilAI = new philAI;
+    OfferPointerSpots(true);
+    OfferGestures(true);
 }
 
 static void DeleteMainClasses()
 {
+    OfferPointerSpots(false);
+    OfferGestures(false);
     if (gpPhilAI)
         delete gpPhilAI;
     gpPhilAI = NULL;
@@ -476,6 +482,7 @@ i32 EarlySetup()
 
 void CreditsWait()
 {
+    NoFocus film;
     const i32 speed = 2;
     const i32 panelX = 460;
     const i32 panelY = 10;
@@ -591,6 +598,7 @@ void ShowCredits()
 // Draw the named frame around the movie.
 void ShowBorderedMovie(i32 videoId, const char* frameName)
 {
+    NoFocus film;
     bool done = false;
     message msg;
     Bitmap16Bit* frame = ResourceManager::GetBitmap16(frameName);
@@ -626,6 +634,7 @@ void ShowBorderedMovie(i32 videoId, const char* frameName)
 
 void LostGame()
 {
+    NoFocus film;
     bool done = false;
     message msg;
     VideoOpen(VIDEO_ID_LOSE_GAME, 0, 0, 0, 0, 0, true, true);
@@ -814,6 +823,9 @@ i32 oldmain()
 
     gpMouseManager->ShowPointer(false);
 
+    if (!g_lobbyLaunched)
+        readMapsAhead();
+
     i32 done = 0;
     while (!done) {
         // Cancelling setup returns here without testing done. The game-over
@@ -1001,6 +1013,7 @@ i32 oldmain()
         ResourceManager::Dispose(g_gameSelectBack);
         g_gameSelectBack = NULL;
         VideoClose();
+        endMapsAhead();
 
         if (!done) {
         runGame:
@@ -2779,6 +2792,7 @@ void FileError(const char* cBuf)
 
 void CongratsWait(i32 mode, char* rank, i32 iBase, i32 iScore, i32 iDayz)
 {
+    NoFocus film;
     i32 i;
     i32 done = 0;
     char temp[100];
@@ -3762,7 +3776,8 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Even a box one pixel short of the edge is centered again.
     if (dialog_info.x == DIALOG_CENTER
-        || dialog_info.width + dialog_info.x >= SCREEN_WIDTH - 1)
+        || dialog_info.width + dialog_info.x
+            >= SCREEN_WIDTH + gpWindowManager->screenBitmap->GetMargin() - 1)
         dialog_info.x = (SCREEN_WIDTH - dialog_info.width) / 2;
     if (dialog_info.y == DIALOG_CENTER
         || dialog_info.height + dialog_info.y >= SCREEN_HEIGHT - 1)
@@ -4075,6 +4090,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             DIALOG_RETURN_OK,
             "iOkay.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+        LetEscapeClose(dialogButton);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);
         break;

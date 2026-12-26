@@ -9,6 +9,7 @@
 #include "csprite.h"
 #include "font.h"
 #include "inputmgr.h"
+#include "pointerspot.h"
 #include "resource.h"
 #include "widget.h"
 
@@ -100,6 +101,14 @@ inline void button::set_disabled_frame(i32 frame)
 inline void button::set_hotkey(i32 code)
 {
     hotKeyCodes.push_back(code);
+}
+
+// For a button that closes its window and has Return for a key. With a game
+// pad Escape is the button that leaves (pointerspot.h).
+inline void LetEscapeClose(button* close)
+{
+    if (EscapeCloses())
+        close->set_hotkey(KEYCODE_ESCAPE);
 }
 
 // Never called. Whether the argument was an index or a key code is

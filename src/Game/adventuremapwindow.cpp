@@ -41,8 +41,11 @@
 // The hero strip has a movement bar on the left and a mana bar on the right.
 // The town strip contains only the portraits.
 enum ELocatorLayout {
+    // The panel stands at the right of the right margin, which each x adds.
     HERO_STRIP_LEFT = 609,
     TOWN_STRIP_LEFT = 747,
+    BUTTONS_LEFT = 679,
+    BUTTONS_MIDDLE = BUTTONS_LEFT + 32,
     LOCATOR_TOP = 212,
     LOCATOR_ROW_HEIGHT = 32,
     LOCATOR_PORTRAIT_WIDTH = 48,
@@ -67,9 +70,9 @@ i32 TAdventureMapWindow::Open(i32 zOrder, bool update)
     i32 result = heroWindow::Open(zOrder, update);
     if (result == 0) {
         RECT area;
-        area.left = 0;
+        area.left = -screenMargin();
         area.top = 0;
-        area.right = SCREEN_WIDTH;
+        area.right = SCREEN_WIDTH + screenMargin();
         area.bottom = SCREEN_HEIGHT;
         try {
             m_immersion = new force_feedback::t_enclosure(area, 10000, 16, 10000, true, false);
@@ -287,7 +290,7 @@ public:
 };
 
 TAdventureMapWindow::TAdventureMapWindow()
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKDROP),
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKDROP | WIDE_MAP),
       topHero(0),
       topTown(0),
       m_immersion(NULL)
@@ -298,81 +301,81 @@ TAdventureMapWindow::TAdventureMapWindow()
     Widgets.reserve(NWIDGETS);
 
     Widgets.push_back(new border(
-        ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-        ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT, MAP_ID, widget::BORDER));
+        mapViewLeft(), ADVENTURE_VIEW_TOP,
+        mapViewWidth(), ADVENTURE_VIEW_HEIGHT, MAP_ID, widget::BORDER));
     MapWidget = Widgets.back();
     Widgets.push_back(new border(
-        ADVENTURE_RADAR_LEFT, ADVENTURE_RADAR_TOP,
+        ADVENTURE_RADAR_LEFT + screenMargin(), ADVENTURE_RADAR_TOP,
         ADVENTURE_RADAR_SIZE, ADVENTURE_RADAR_SIZE, RADAR_ID, widget::BORDER));
     RadarWidget = Widgets.back();
-    Widgets.push_back(new border(SELECTION_PANEL_LEFT, 389, 188, 182,
+    Widgets.push_back(new border((SELECTION_PANEL_LEFT + screenMargin()), 389, 188, 182,
                                  SELECTION_WINDOW_ID, widget::BORDER));
 
     button* newButton = new button(
-        679, 196, 32, 32, KINGDOM_OVERVIEW_ID,
+        (BUTTONS_LEFT + screenMargin()), 196, 32, 32, KINGDOM_OVERVIEW_ID,
         "iam002.def");
     newButton->set_hotkey(KEYCODE_K);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        711, 196, 32, 32, ELEVATION_TOGGLE_ID,
+        (BUTTONS_MIDDLE + screenMargin()), 196, 32, 32, ELEVATION_TOGGLE_ID,
         "iam010.def");
     newButton->set_hotkey(KEYCODE_U);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        679, 228, 32, 32, QUEST_LOG_ID,
+        (BUTTONS_LEFT + screenMargin()), 228, 32, 32, QUEST_LOG_ID,
         "iam004.def");
     newButton->set_hotkey(KEYCODE_Q);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        711, 228, 32, 32, SLEEP_ID,
+        (BUTTONS_MIDDLE + screenMargin()), 228, 32, 32, SLEEP_ID,
         "iam005.def");
     newButton->set_hotkey(KEYCODE_Z);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        679, 260, 32, 32, MOVE_ID,
+        (BUTTONS_LEFT + screenMargin()), 260, 32, 32, MOVE_ID,
         "iam006.def");
     newButton->set_hotkey(KEYCODE_M);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        711, 260, 32, 32, CAST_SPELL_ID,
+        (BUTTONS_MIDDLE + screenMargin()), 260, 32, 32, CAST_SPELL_ID,
         "iam007.def");
     newButton->set_hotkey(KEYCODE_C);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        679, 292, 32, 32, ADVENTURE_OPTIONS_ID,
+        (BUTTONS_LEFT + screenMargin()), 292, 32, 32, ADVENTURE_OPTIONS_ID,
         "iam008.def");
     newButton->set_hotkey(KEYCODE_A);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        711, 292, 32, 32, SYSTEM_OPTIONS_ID,
+        (BUTTONS_MIDDLE + screenMargin()), 292, 32, 32, SYSTEM_OPTIONS_ID,
         "iam009.def");
     newButton->set_hotkey(KEYCODE_O);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        679, 324, 64, 32, NEXT_HERO_ID,
+        (BUTTONS_LEFT + screenMargin()), 324, 64, 32, NEXT_HERO_ID,
         "iam000.def");
     newButton->set_hotkey(KEYCODE_H);
     Widgets.push_back(newButton);
 
     newButton = new button(
-        679, 356, 64, 32, END_TURN_ID,
+        (BUTTONS_LEFT + screenMargin()), 356, 64, 32, END_TURN_ID,
         "iam001.def");
     newButton->set_hotkey(KEYCODE_E);
     Widgets.push_back(newButton);
 
     Widgets.push_back(new button(
-        HERO_STRIP_LEFT, 196, HERO_STRIP_WIDTH, 16, HERO_UP_ID,
+        (HERO_STRIP_LEFT + screenMargin()), 196, HERO_STRIP_WIDTH, 16, HERO_UP_ID,
         "iam012.def"));
     Widgets.push_back(new button(
-        HERO_STRIP_LEFT, 372, HERO_STRIP_WIDTH, 16, HERO_DOWN_ID,
+        (HERO_STRIP_LEFT + screenMargin()), 372, HERO_STRIP_WIDTH, 16, HERO_DOWN_ID,
         "iam013.def"));
 
     // Portraits and selection markers share the same button positions.
@@ -387,7 +390,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     // This string lives through widget creation but stays empty.
     std::string unusedText;
 
-    buttonX = HERO_PORTRAIT_LEFT;
+    buttonX = (HERO_PORTRAIT_LEFT + screenMargin());
     buttonY = LOCATOR_TOP;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_PORTRAIT_WIDTH;
@@ -410,7 +413,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         buttonY += rowHeight;
     }
 
-    buttonX = HERO_STRIP_LEFT + 1;
+    buttonX = (HERO_STRIP_LEFT + screenMargin()) + 1;
     buttonY = LOCATOR_TOP + 1;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
@@ -424,7 +427,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         buttonY += rowHeight;
     }
 
-    buttonX = HERO_PORTRAIT_LEFT + LOCATOR_PORTRAIT_WIDTH + 1;
+    buttonX = (HERO_PORTRAIT_LEFT + screenMargin()) + LOCATOR_PORTRAIT_WIDTH + 1;
     buttonY = LOCATOR_TOP + 1;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
@@ -439,13 +442,13 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     Widgets.push_back(new button(
-        TOWN_STRIP_LEFT, 196, LOCATOR_PORTRAIT_WIDTH, 16, TOWN_UP_ID,
+        (TOWN_STRIP_LEFT + screenMargin()), 196, LOCATOR_PORTRAIT_WIDTH, 16, TOWN_UP_ID,
         "iam014.def"));
     Widgets.push_back(new button(
-        TOWN_STRIP_LEFT, 372, LOCATOR_PORTRAIT_WIDTH, 16, TOWN_DOWN_ID,
+        (TOWN_STRIP_LEFT + screenMargin()), 372, LOCATOR_PORTRAIT_WIDTH, 16, TOWN_DOWN_ID,
         "iam015.def"));
 
-    buttonX = TOWN_STRIP_LEFT;
+    buttonX = (TOWN_STRIP_LEFT + screenMargin());
     buttonY = LOCATOR_TOP;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_PORTRAIT_WIDTH;
@@ -460,24 +463,24 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     RolloverWidget = new bitmapBackedTextWidget(
-        ADVENTURE_VIEW_LEFT, 556, ADVENTURE_VIEW_WIDTH, 18, NULL,
+        mapViewLeft(), 556, mapViewWidth(), 18, NULL,
         "smalfont.fnt",
-        "AdRollvr.pcx",
+        ResourceManager::ScreenWideName("AdRollvr.pcx").c_str(),
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
     ChatTextWidget = new textWidget(
-        54, 100, 520, 440, NULL,
+        54 - screenMargin(), 100, 520 + 2 * screenMargin(), 440, NULL,
         "medfont.fnt",
         font::CHAT, CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED);
     Widgets.push_back(ChatTextWidget);
 
     chatEdit = new CAdventurMapChatEdit(
-        ADVENTURE_VIEW_LEFT, 556, ADVENTURE_VIEW_WIDTH, 18, CHAT_LINE_LIMIT,
+        mapViewLeft(), 556, mapViewWidth(), 18, CHAT_LINE_LIMIT,
         "",
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
-        "AdRollvr.pcx",
+        ResourceManager::ScreenWideName("AdRollvr.pcx").c_str(),
         0, CHAT_EDIT_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
     Widgets.push_back(chatEdit);
 
@@ -490,7 +493,32 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     bottom_view = NULL;
-    ResourceDisplay = new TResourceDisplay(this, false);
+    ResourceDisplay = new TResourceDisplay(this, false, true);
+}
+
+// The map and the strips under it grow on both sides, and the panel goes along
+// with the right edge.
+void TAdventureMapWindow::FitScreen(i32 wider)
+{
+    ResourceDisplay->LeaveWindow();
+    delete ResourceDisplay;
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
+        widget* const item = *it;
+        if (item == MapWidget || item == RolloverWidget || item == ChatTextWidget
+            || item == chatEdit) {
+            item->x -= wider;
+            item->width += 2 * wider;
+        } else {
+            item->x += wider;
+        }
+    }
+    const std::string strip = ResourceManager::ScreenWideName("AdRollvr.pcx");
+    RolloverWidget->SetBackground(strip.c_str());
+    chatEdit->SetBackground(strip.c_str(), 2 * wider);
+    if (bottom_view)
+        bottom_view->MoveBy(wider);
+    ResourceDisplay = new TResourceDisplay(this, false, true);
+    ResourceDisplay->Update(false, false);
 }
 
 TAdventureMapWindow::~TAdventureMapWindow()
@@ -629,7 +657,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         if (heroSlot >= 0 && topHero + heroSlot >= player->numHeroes)
             return false;
 
-        const i32 centerX = SELECTION_PANEL_LEFT - QUICK_VIEW_WIDTH / 2;
+        const i32 centerX = (SELECTION_PANEL_LEFT + screenMargin()) - QUICK_VIEW_WIDTH / 2;
         const i32 centerY = portrait->y + portrait->height / 2;
         if (heroSlot >= 0)
             gpAdvManager->HeroQuickView(player->heroes[topHero + heroSlot], centerX, centerY, false);
@@ -647,7 +675,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     i32 height;
     const char* text = gAdventureWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    i32 dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
+    i32 dialogX = advManager::ADVENTURE_SCREEN_WIDTH + screenMargin() - width - 16;
     i32 dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
     NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
     return true;
@@ -884,7 +912,7 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
         }
         if (update)
             gpWindowManager->UpdateScreen(
-                HERO_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+                (HERO_STRIP_LEFT + screenMargin()), LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
 #if HOMM3_FIX_DRAWING
                 HERO_STRIP_WIDTH, LOCATOR_ROW_HEIGHT);
 #else
@@ -921,7 +949,7 @@ void TAdventureMapWindow::UpdateTownLocator(i32 which, bool drawWinSect,
         }
         if (update)
             gpWindowManager->UpdateScreen(
-                TOWN_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+                (TOWN_STRIP_LEFT + screenMargin()), LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
     }
 }

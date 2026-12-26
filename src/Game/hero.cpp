@@ -53,6 +53,7 @@
 #include "winmgr.h"
 #include "messages.h"
 #include "owntext.h"
+#include "pointerspot.h"
 
 type_artifact holding_artifact;
 i32 stables_bonus;
@@ -2896,6 +2897,12 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
     }
 
     if (msg.id == MESSAGE_KEY_UP) {
+        // Other heroes are not on show then (SetupHeroView).
+        if (const i32 step = castleOpen ? 0 : HeroStep(msg.codeX)) {
+            const i32 index = g_selectedHeroIndex + step;
+            if (g_selectedHeroIndex >= 0 && index >= 0 && index < localPlayer->numHeroes)
+                ShowHero(index);
+        }
         switch (msg.codeX) {
         case KEYCODE_LEFT_SHIFT:
         case KEYCODE_RIGHT_SHIFT:
@@ -3129,14 +3136,8 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                     infowin.x = 0x1a4;
                     infowin.y = 0x172;
                     infowin.QuickWindowWait();
-                } else if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT
-                           && holding_artifact.type == eArtifactNone) {
-                    g_selectedHeroIndex =
-                        m_topHeroIndex + msg.codeY - HERO_LOCATOR_0_ID;
-                    gpHVHero =
-                        gpGame->GetHero(localPlayer->heroes[g_selectedHeroIndex]);
-                    SetupHeroView();
-                    DrawWindow(true);
+                } else {
+                    ShowHero(m_topHeroIndex + msg.codeY - HERO_LOCATOR_0_ID);
                 }
                 break;
 
@@ -3236,7 +3237,7 @@ THeroScreenWindow::THeroScreenWindow()
 {
     m_topHeroIndex = 0;
     Widgets.reserve(121);
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
     m_field64 = NULL;
 #else
     // Retail bug: reserve leaves the vector empty, so this reads before the first widget.
@@ -3676,6 +3677,17 @@ void THeroScreenWindow::UpdateHeroLocators()
                       widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     for (i32 locator = 0; locator < playerData::HERO_SLOT_COUNT; locator++)
         UpdateHeroLocator(locator);
+}
+
+// Not while a stack is chosen or an artifact is held: both are the shown hero's.
+void THeroScreenWindow::ShowHero(i32 index)
+{
+    if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT || holding_artifact.type != eArtifactNone)
+        return;
+    g_selectedHeroIndex = index;
+    gpHVHero = gpGame->GetHero(gpGame->GetLocalPlayer()->heroes[index]);
+    SetupHeroView();
+    DrawWindow(true);
 }
 
 void hero::UpdateStats()

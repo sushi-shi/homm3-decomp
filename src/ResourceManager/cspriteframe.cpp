@@ -1685,6 +1685,24 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
 // The adventure object and hero shadow passes darken existing pixels.
 // Code 1 keeps three quarters of each channel, code 4 keeps half.
 // Skip literal colors, which the foreground pass draws separately.
+// A run of shadow: half of each pixel, and a quarter more of it with quarter
+// set to its mask. Four pixels go at a time. The masks leave out the bits that
+// a shift brings in from the next color or pixel.
+static void darken(u16* pixels, u32 count, u16 half, u16 quarter)
+{
+    const u64 four = ((u64)1 << 48) + ((u64)1 << 32) + 65537;
+    const u64 halves = four * half;
+    const u64 quarters = four * quarter;
+    for (; count >= 4; count -= 4, pixels += 4) {
+        u64 colors;
+        memcpy(&colors, pixels, sizeof(colors));
+        colors = ((colors >> 1) & halves) + ((colors >> 2) & quarters);
+        memcpy(pixels, &colors, sizeof(colors));
+    }
+    for (; count > 0; --count, ++pixels)
+        *pixels = static_cast<u16>(((*pixels >> 1) & half) + ((*pixels >> 2) & quarter));
+}
+
 void CSpriteFrame::DrawAdvObjShadowImpl(i32 sx, i32 sy, i32 sw, i32 sh,
                                         u16* dst, i32 dx, i32 dy,
                                         i32 dw, i32 dh, i32 dpitch,
@@ -1747,23 +1765,14 @@ void CSpriteFrame::DrawAdvObjShadowImpl(i32 sx, i32 sy, i32 sw, i32 sh,
                     src += runLength;
                 } else {
                     switch (code) {
-                    case eRleControlShadow75: {
-                        u32 count = runLength;
-                        do {
-                            *out = ((*out >> 1) & div2mask)
-                                 + ((*out >> 2) & div4mask);
-                            ++out;
-                        } while (--count > 0);
+                    case eRleControlShadow75:
+                        darken(out, runLength, div2mask, div4mask);
+                        out += runLength;
                         break;
-                    }
-                    case eRleControlShadow50: {
-                        u32 count = runLength;
-                        do {
-                            *out = (*out >> 1) & div2mask;
-                            ++out;
-                        } while (--count > 0);
+                    case eRleControlShadow50:
+                        darken(out, runLength, div2mask, 0);
+                        out += runLength;
                         break;
-                    }
                     default:
                         out += runLength;
                         break;
@@ -1822,23 +1831,14 @@ void CSpriteFrame::DrawAdvObjShadowImpl(i32 sx, i32 sy, i32 sw, i32 sh,
                     src += runLength;
                 } else {
                     switch (code) {
-                    case eRleControlShadow75: {
-                        u32 count = runLength;
-                        do {
-                            --out;
-                            *out = ((*out >> 1) & div2mask)
-                                 + ((*out >> 2) & div4mask);
-                        } while (--count > 0);
+                    case eRleControlShadow75:
+                        out -= runLength;
+                        darken(out, runLength, div2mask, div4mask);
                         break;
-                    }
-                    case eRleControlShadow50: {
-                        u32 count = runLength;
-                        do {
-                            --out;
-                            *out = (*out >> 1) & div2mask;
-                        } while (--count > 0);
+                    case eRleControlShadow50:
+                        out -= runLength;
+                        darken(out, runLength, div2mask, 0);
                         break;
-                    }
                     default:
                         out -= runLength;
                         break;

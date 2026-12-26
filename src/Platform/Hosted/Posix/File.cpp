@@ -15,8 +15,10 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -369,7 +371,9 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             folders.push_back(spelled);
     }
 
-    std::vector<std::string> seen;
+    // By folded name, so that the player's file hides the installed one. NTFS
+    // lists a folder in the order of its upper-cased names.
+    std::map<std::string, Entry> byName;
     for (const std::string& folder : folders) {
         DIR* listing = opendir(folder.c_str());
         // The game lists folders that need not exist.
@@ -381,13 +385,12 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             if (!matches(pattern.c_str(), name.c_str()))
                 continue;
             std::string key = lowered(name);
-            if (std::find(seen.begin(), seen.end(), key) != seen.end())
+            if (byName.count(key))
                 continue;
             struct stat status;
             std::string path = join(folder, item->d_name);
             if (stat(path.c_str(), &status) != 0)
                 continue;
-            seen.push_back(key);
             platform::session::noteRead(path);
             Entry entry;
             entry.name = name;
@@ -396,14 +399,13 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
             entry.readOnly = inInstalledGame(path) || (status.st_mode & S_IWUSR) == 0;
             entry.size = static_cast<std::uint64_t>(status.st_size);
             entry.modified = platform::files::modified(status.st_mtime);
-            entries.push_back(entry);
+            entry.written = status.st_mtime;
+            byName.emplace(std::move(key), std::move(entry));
         }
         closedir(listing);
     }
-    // NTFS lists a folder in the order of its upper-cased names.
-    std::sort(entries.begin(), entries.end(), [](const Entry& left, const Entry& right) {
-        return lowered(left.name) < lowered(right.name);
-    });
+    for (auto& [key, entry] : byName)
+        entries.push_back(std::move(entry));
     return entries;
 }
 
@@ -437,8 +439,15 @@ FILE* platform::openFile(const char* path, const char* mode)
         errno = ENOENT;
         return nullptr;
     }
-    const bool kept = access == Access::Update && files::inInstalledGame(*found);
-    return fopen(found->c_str(), kept ? "rb" : mode);
+    const bool update = access == Access::Update;
+    if (update && files::inInstalledGame(*found))
+        return fopen(found->c_str(), "rb");
+    FILE* file = fopen(found->c_str(), mode);
+    // A program without a session, as a test is, may read a write-protected
+    // installation. Nothing writes to a file that it opens with "r+".
+    if (!file && update && (errno == EROFS || errno == EACCES))
+        file = fopen(found->c_str(), "rb");
+    return file;
 }
 
 void platform::beforeLoading()
@@ -461,6 +470,11 @@ gzFile platform::openGzFile(const char* path, const char* mode)
     if (!file)
         reportUnwritten(written);
     return file;
+}
+
+gzFile platform::openFoundGzFile(const FoundFile& found, const char*)
+{
+    return gzopen(found.hostPath.c_str(), "rb");
 }
 
 // Under a replay every file is as old as the replay's day, so that the

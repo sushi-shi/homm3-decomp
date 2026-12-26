@@ -3,8 +3,10 @@
 #define HOMM3_MAPTEXT_H
 
 #include <string>
+#include <vector>
 
 #include "fixed_ints.h"
+#include "Platform/Folder.h"
 
 // What a text of a map is: the last part of its code (docs/map-texts.md).
 enum EMapText {
@@ -89,6 +91,34 @@ std::string LettersOf(i32 codePage);
 
 // The files of the maps folder may have changed: read them again when asked.
 void MapsMayHaveChanged();
+// The files of a folder with their dates, among them all the .lang files, so
+// that none has to be looked for. Holds until it is called without any.
+void FilesWereListed(const std::string& folder, const std::vector<platform::FoundFile>& files);
+
+namespace maptext {
+struct TMapFile;
+}
+
+// What a file says, taken out of its bytes; that needs nothing else of the
+// game, so another thread can do it (Platform/ReadAhead.h).
+class TReadFile {
+public:
+    TReadFile();
+    ~TReadFile();
+    void readMap(const std::string& data);
+    // The first bytes, unpacked: enough for the header of a map.
+    const std::string& beginning() const { return m_beginning; }
+
+private:
+    TReadFile(const TReadFile&);
+    TReadFile& operator=(const TReadFile&);
+    friend void UseReadMap(const TMapOfText& from, TReadFile& read);
+
+    std::string m_beginning;
+    maptext::TMapFile* m_map;
+};
+// The map's file is not read again for its texts.
+void UseReadMap(const TMapOfText& from, TReadFile& read);
 
 // Reports a text on the screen that a translation of the map was made for.
 void WatchMapText(const char* text);

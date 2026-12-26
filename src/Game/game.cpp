@@ -1579,9 +1579,11 @@ i32 game::SetupPuzzlePieces(i32 whichPlayer, i32 countOnly)
 
     iPiecesRemoved = GetNumObelisks(whichPlayer);
     iExtraPieces = TPuzzleWindow::PUZZLE_PIECE_COUNT - numObelisks;
-    fPercentObelisksFound =
-        (static_cast<float>(GetNumObelisks(whichPlayer))) /
-        (static_cast<float>(numObelisks));
+    // Without obelisks the original divided zero by zero. The test below
+    // replaces the result.
+    fPercentObelisksFound = numObelisks
+        ? static_cast<float>(GetNumObelisks(whichPlayer)) / static_cast<float>(numObelisks)
+        : 0.0f;
     fPercentExtraPieces =
         (fPercentObelisksFound * fPercentObelisksFound + fPercentObelisksFound) / 2.0f;
     iPiecesRemoved = static_cast<i32>(
@@ -2112,6 +2114,17 @@ i32 game::LoadRumours(TAbstractFile* infile)
     return 1;
 }
 
+// The address to transfer a list from, also when the list is empty.
+template <class T>
+static T* first_element(std::vector<T>& elements)
+{
+#if defined(__cplusplus) && __cplusplus >= 201103L
+    return elements.data();
+#else
+    return &elements[0];
+#endif
+}
+
 // The file uses a signed byte for the black market count and a short
 // for the other raw vectors below. An empty list needs only its count.
 //
@@ -2128,7 +2141,7 @@ i32 game::SaveBlackMarkets(TAbstractFile* outfile)
     if (BlackMarkets.empty())
         return 0;
 #endif
-    count = outfile->write(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
+    count = outfile->write(first_element(BlackMarkets), black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
     return 0;
@@ -2148,7 +2161,7 @@ i32 game::LoadBlackMarkets(TAbstractFile* infile)
     if (BlackMarkets.empty())
         return 0;
 #endif
-    count = infile->read(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
+    count = infile->read(first_element(BlackMarkets), black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
     return 0;
@@ -2168,7 +2181,7 @@ bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
     if (dest_vector.empty())
         return true;
 #endif
-    if (infile->read(&dest_vector[0], count * sizeof(T)) < count * sizeof(T))
+    if (infile->read(first_element(dest_vector), count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
 }
@@ -2183,7 +2196,7 @@ bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
     if (src_vector.empty())
         return true;
 #endif
-    if (outfile->write(&src_vector[0], count * sizeof(T)) < count * sizeof(T))
+    if (outfile->write(first_element(src_vector), count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
 }
@@ -2328,32 +2341,9 @@ i32 t_save_game_header::save(TAbstractFile* outfile)
     return 0;
 }
 
-// The scenario browser can request the selected save by passing NULL.
-// An existing stream remains owned by the caller.
 i32 t_save_game_header::load(TAbstractFile* infile)
 {
-    std::string openedName;
-    bool inputWasProvided = infile != NULL;
-    std::auto_ptr<TGzFile> ownedInput;
     i32 count;
-
-    if (!inputWasProvided) {
-        openedName = gpGame->sSetup.cFilename;
-        platform::changeFolder("games");
-        try {
-            ownedInput = std::auto_ptr<TGzFile>(
-                new TGzFile(openedName.c_str(), "rb"));
-        }
-        // Retail bug: An open failure skips the return to the parent
-        // directory, leaving the game in the saves folder.
-        catch (const TGzFile::TOpenFailure&) {
-            return -1;
-        }
-        infile = ownedInput.get();
-        platform::changeFolder("..");
-        if (!infile)
-            return -1;
-    }
 
     count = infile->read(id, sizeof(id));
     if (count < sizeof(id))
@@ -2403,8 +2393,6 @@ i32 t_save_game_header::load(TAbstractFile* infile)
     m_currentPlayer = read_long(infile);
 
     m_mapFile = m_mapSetup.cFilename;
-    if (!inputWasProvided)
-        strcpy(m_mapSetup.cFilename, openedName.c_str());
     return 0;
 }
 
@@ -2985,6 +2973,8 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
             strcpy(gpGame->cGameFilename, filename);
     }
 
+    if (!xferFile)
+        forgetSavedGame(cBuf2);
     DEBUG_TRACE(("Saving file [%s]", cBuf));
     const char* compression =
         "wb6+";
@@ -3196,18 +3186,13 @@ void game::GiveTroopsToNeutralTowns()
     }
 }
 
-// Some campaign scenarios must be won by their special objective even
-// with all opponents gone. The location pass identifies the target hero,
-// town or monster and clears objectives that no longer apply.
-//
-// Retail bug: Defeat-hero passes a player number to IsHumanTeam. The
-// capture-town check converts the owner to a team first.
-void game::ValidateVictoryLossConditions(bool check_map_locations)
+// Whether defeating all enemies wins as well.
+void game::setNormalVictory(VictoryConditionStruct& condition) const
 {
     i32 i;
-    if (sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
-        || sMapHeader.m_victoryCondition.Type == eVCBuildHolyGrailStruct
-        || sMapHeader.m_victoryCondition.Type == eVCTransportArtifact) {
+    if (condition.Type == eVCAquireArtifact
+        || condition.Type == eVCBuildHolyGrailStruct
+        || condition.Type == eVCTransportArtifact) {
         i32 num_living_players = 0;
         for (i = 0; i < kNumPlayers; ++i) {
             if (!playerDead[i])
@@ -3217,7 +3202,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
         const i32 map = sCampaign.get_scenario_id();
         const i32 campaign = sCampaign.getCurrentCampaign();
         if (num_living_players == 1) {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = false;
+            condition.AllowNormalVictory = false;
         } else if (gbInCampaign
                    && ((campaign == CAMPAIGN_EVIL2 && map == GAME_SCENARIO_0)
                        || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
@@ -3243,14 +3228,25 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                            && (map == GAME_SCENARIO_2
                                || map == GAME_SCENARIO_3
                                || map == GAME_SCENARIO_4)))) {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = false;
+            condition.AllowNormalVictory = false;
         } else {
-            sMapHeader.m_victoryCondition.AllowNormalVictory = true;
+            condition.AllowNormalVictory = true;
         }
     }
 
-    if (sMapHeader.m_victoryCondition.Type == eVCDefeatHero)
-        sMapHeader.m_victoryCondition.AllowNormalVictory = true;
+    if (condition.Type == eVCDefeatHero)
+        condition.AllowNormalVictory = true;
+}
+
+// Some campaign scenarios must be won by their special objective even
+// with all opponents gone. The location pass identifies the target hero,
+// town or monster and clears objectives that no longer apply.
+//
+// Retail bug: Defeat-hero passes a player number to IsHumanTeam. The
+// capture-town check converts the owner to a team first.
+void game::ValidateVictoryLossConditions(bool check_map_locations)
+{
+    setNormalVictory(sMapHeader.m_victoryCondition);
 
     if (!check_map_locations)
         return;
@@ -5415,17 +5411,19 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
     return 0;
 }
 
+i8 NewSMapHeader::heroAvailability(i32 heroId) const
+{
+    return m_availableHeroes.test(heroId) ? hero::HERO_AVAILABILITY_FREE
+                                          : hero::HERO_AVAILABILITY_RESERVED;
+}
+
 // Set each hero's availability, then apply any per-player restrictions.
 // The lobby and the map loader both call this. The loader subsequently
 // rebuilds the artifact exclusions.
 void game::applyMapHeaderAvailability()
 {
-    for (i32 heroId = 0; heroId < kNumHeroes; ++heroId) {
-        if (sMapHeader.m_availableHeroes[heroId])
-            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_FREE;
-        else
-            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
-    }
+    for (i32 heroId = 0; heroId < kNumHeroes; ++heroId)
+        heroAllocInfo[heroId] = sMapHeader.heroAvailability(heroId);
 
     for (std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it =
              sMapHeader.m_heroPlayerSetups.begin();
@@ -8433,7 +8431,22 @@ void game::DoNewTurn()
     if (gpCurPlayer->IsLocalHuman())
         gpSoundManager->m_playSounds = 1;
     gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
+#if HOMM3_SMOOTH_MAP
+    const type_point lastOrigin = gpAdvManager->map_origin;
+    const i32 lastScrollX = gpAdvManager->scrollX;
+    const i32 lastScrollY = gpAdvManager->scrollY;
+#endif
     gpAdvManager->SetInitialMapOrigin();
+#if HOMM3_SMOOTH_MAP
+    // The map stays where it was until the first hero or town is chosen below.
+    if ((gpCurPlayer->NextHero() >= 0 || gpCurPlayer->numTowns > 0)
+        && gpAdvManager->GlidesFromLastTurn(lastOrigin)) {
+        gpAdvManager->DemobilizeCurrHero(false, false);
+        gpAdvManager->map_origin = lastOrigin;
+        gpAdvManager->scrollX = lastScrollX;
+        gpAdvManager->scrollY = lastScrollY;
+    }
+#endif
     gpAdvManager->RedrawAdvScreen(false);
     gpAdvManager->OverrideBottomView(
         advManager::BVTYPE_NEW_TURN, advManager::BOTTOM_VIEW_DEFAULT_TIME);

@@ -9,6 +9,7 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "pointerspot.h"
 #include "message.h"
 #include "resourcemanager.h"
 #include "window.h"
@@ -86,6 +87,15 @@ textEntryWidget::textEntryWidget(
     cursorIndex = static_cast<u16>(Text.length());
 }
 
+void textEntryWidget::SetBackground(const char* back, i32 wider)
+{
+    if (textBack)
+        ResourceManager::Dispose(textBack);
+    textBack = ResourceManager::GetBitmap816(back);
+    textX = static_cast<i16>(textX - wider / 2);
+    textWidth = static_cast<i16>(textWidth + wider);
+}
+
 textEntryWidget::~textEntryWidget()
 {
     if (textBack)
@@ -158,6 +168,14 @@ i32 textEntryWidget::OnKeyPress(message& msg)
 {
     if (!focus)
         return 0;
+    if (AsksForWholeText(msg)) {
+        if (!EditWholeText())
+            return MESSAGE_DISPATCH_CONSUME;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = WIDGET_SELECT;
+        msg.codeY = id;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
     if (IgnoreKey(msg))
         return 0;
 
@@ -333,6 +351,8 @@ i32 textEntryWidget::Main(message& msg)
                     if (parentWindow)
                         parentWindow->SetFocus(id);
                 }
+                // The parent reads the new text for the selection below.
+                EditWholeText();
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = WIDGET_SELECT;
                 msg.codeY = id;

@@ -232,8 +232,8 @@ void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
 void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, Bitmap16Bit* dst,
                      i32 dx, i32 dy, bool tblit) const
 {
-    Draw(sx, sy, sw, sh, dst->GetMap(), dx, dy,
-         dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), tblit);
+    Draw(sx, sy, sw, sh, dst->CanvasMap(), dst->CanvasX(dx), dy,
+         dst->CanvasWidth(), dst->GetHeight(), dst->GetPitch(), tblit);
 }
 
 void Bitmap816::zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,

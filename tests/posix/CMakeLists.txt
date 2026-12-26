@@ -34,7 +34,9 @@ homm3_posix_port(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
 
 # The delays between the player and the game, recording and not. They are
-# real time, so no other test runs beside them.
+# real time, so no other test runs beside them. This test and the next ask
+# SDL3 for more than the adapter over SDL2 has.
+if(NOT HOMM3_SDL2)
 add_executable(homm3_timing timing.cpp)
 target_link_libraries(homm3_timing PRIVATE Platform)
 homm3_posix_port(homm3_timing)
@@ -51,6 +53,33 @@ target_link_libraries(homm3_window PRIVATE Platform)
 homm3_posix_port(homm3_window)
 add_test(NAME window COMMAND homm3_window 0)
 set_tests_properties(window PROPERTIES ENVIRONMENT SDL_VIDEODRIVER=dummy)
+
+# Gamepads that SDL makes up.
+add_executable(homm3_gamepad_tests gamepad.cpp)
+target_link_libraries(homm3_gamepad_tests PRIVATE Platform)
+homm3_posix_port(homm3_gamepad_tests)
+add_test(NAME gamepad COMMAND homm3_gamepad_tests)
+endif()
+
+# The Switch's controls with devices of the test's own (switch/switch.h).
+# The macros are those of the console's build.
+add_executable(homm3_controls_tests controls.cpp
+  "${PROJECT_SOURCE_DIR}/src/Platform/Hosted/Controls.cpp"
+  "${PROJECT_SOURCE_DIR}/src/Platform/Switch/Controls.cpp")
+target_compile_options(homm3_controls_tests PRIVATE
+  -D__SWITCH__)
+target_include_directories(homm3_controls_tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/switch" "${PROJECT_SOURCE_DIR}/include")
+homm3_posix_port(homm3_controls_tests)
+add_test(NAME controls COMMAND homm3_controls_tests)
+
+# Whose saved games the Switch uses, with users of the test's own.
+add_executable(homm3_profile_tests profile.cpp
+  "${PROJECT_SOURCE_DIR}/src/Platform/Switch/Profile.cpp")
+target_include_directories(homm3_profile_tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/switch" "${PROJECT_SOURCE_DIR}/include")
+homm3_posix_port(homm3_profile_tests)
+add_test(NAME profile COMMAND homm3_profile_tests)
 
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)
@@ -118,8 +147,7 @@ set_tests_properties(gameplay PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIME
 
 # The scenes of the comparison with the original game (tests/feel), played
 # by the port alone: its pictures against the hashes of those that were the
-# original's, pixel for pixel.
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
+# original's, pixel for pixel. A replay has the original's 800 columns.
 set(fixes "")
 if(HOMM3_FIX_BUGS)
   set(fixes --fixes)
@@ -131,14 +159,33 @@ add_test(NAME pictures
 set_tests_properties(pictures PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1500)
 
 # Every partial redraw against a complete one, through three fights, a walk,
-# a town and nine numbered battles, three of them sieges, and the menus in
+# a town, the scrolling of both maps, nine numbered battles, three of them sieges, and the menus in
 # English and in the packs of HOMM3_LANGUAGES.
 add_test(NAME redraw
   COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
           "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/redraw"
-          "-DPACKS=${HOMM3_LANGUAGES}"
+          "-DPACKS=${HOMM3_LANGUAGES}" "-DPYTHON=${Python3_EXECUTABLE}"
+          "-DVIEW=608" "-DSCROLL=$<IF:$<BOOL:${HOMM3_FREE_MAP_SCROLL}>,free,$<IF:$<BOOL:${HOMM3_SMOOTH_MAP}>,smooth,squares>>"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/redraw.cmake")
 set_tests_properties(redraw PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 5000)
+
+if(HOMM3_WIDE_SCREEN)
+# The same on a screen whose outermost columns are cut.
+add_test(NAME redraw_wide
+  COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
+          "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/redraw_wide"
+          "-DPACKS=${HOMM3_LANGUAGES}" "-DPYTHON=${Python3_EXECUTABLE}"
+          "-DVIEW=808" "-DWIDTH=1000" "-DSCROLL=$<IF:$<BOOL:${HOMM3_FREE_MAP_SCROLL}>,free,$<IF:$<BOOL:${HOMM3_SMOOTH_MAP}>,smooth,squares>>"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/redraw.cmake")
+set_tests_properties(redraw_wide PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 5000)
+
+# The same saved games from a screen of any width.
+add_test(NAME widths
+  COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:Heroes3>" "-DDATA=${HOMM3_DATA}"
+          "-DREPLAYS=${CMAKE_CURRENT_SOURCE_DIR}/replay" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/widths"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/widths.cmake")
+set_tests_properties(widths PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
+endif()
 
 # The language switch with the packs of HOMM3_LANGUAGES, a folder of
 # packs made by tools/language_pack.py (docs/localization.md). Skipped

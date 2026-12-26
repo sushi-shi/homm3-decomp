@@ -56,6 +56,15 @@ void TSubWindow::RemoveWidget(widget* killWidget)
     ParentWindow->RemoveWidget(killWidget);
 }
 
+void TSubWindow::MoveBy(i32 dx)
+{
+    X += dx;
+    for (TWidgetVector::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            (*it)->x += dx;
+    }
+}
+
 void TSubWindow::Draw(bool update, i32 iLowID, i32 iHighID)
 {
     if (iLowID == heroWindow::MIN_WIDGET_ID)

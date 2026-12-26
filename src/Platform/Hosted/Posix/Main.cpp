@@ -1,6 +1,7 @@
 // The program's entry on POSIX hosts: the platform layer starts, then the
 // game's own AppMain runs as on Windows.
 #include "../Host.h"
+#include "../System.h"
 
 #include <cstdlib>
 #include <string>
@@ -10,9 +11,9 @@ i32 AppMain(void* program, const char* commandLine);
 
 i32 main(i32 argc, char** argv)
 {
-    if (!platform::host::startup())
+    if (!platform::system::prepare() || !platform::host::startup())
         return 1;
-    std::atexit(platform::host::shutdown);
+    platform::system::beforeExit(platform::host::shutdown);
     // The game reads its command line as Windows passes it: the arguments
     // after the program's name, separated by spaces.
     std::string commandLine;

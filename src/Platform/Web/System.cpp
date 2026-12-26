@@ -1,14 +1,56 @@
 // The browser. web/shell.html mounts the two folders and starts the program.
 #include "../Hosted/FileName.h"
+#include "../Hosted/Host.h"
 #include "../Hosted/System.h"
 
-#include <SDL3/SDL_hints.h>
+#include <SDL3/SDL.h>
 
 #include <emscripten.h>
 
+#include <cstdio>
+#include <cstdlib>
 #include <vector>
 
 namespace platform::system {
+
+// The program needs nothing before the host starts.
+bool prepare()
+{
+    return true;
+}
+
+void beforeExit(void (*function)())
+{
+    std::atexit(function);
+}
+
+void endAtOnce(i32 status)
+{
+    std::_Exit(status);
+}
+
+void showError(const char* caption, const char* text)
+{
+    if (!SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, caption, text, nullptr))
+        host::report("notice", "cannot be shown: %s", SDL_GetError());
+}
+
+// One step, so there is nothing to finish.
+bool replaceFile(const std::string& finished, const std::string& name)
+{
+    return std::rename(finished.c_str(), name.c_str()) == 0;
+}
+
+void finishReplacing(const std::string&, const std::string&) {}
+
+// SDL tells of every device.
+void startControls() {}
+void pollControls(i32, i32, const GiveInput&) {}
+
+bool editText(std::u32string&, i32)
+{
+    return false;
+}
 
 // The page sizes the canvas; SDL makes it that many device pixels. The page
 // scales the screen by any factor, and pixel art keeps the pixels sharp and
@@ -17,6 +59,10 @@ const WindowKind kWindow = {
     SDL_WINDOW_HIGH_PIXEL_DENSITY,
     SDL_SCALEMODE_PIXELART,
     FullScreen::ByPlayer,
+    WindowSize::Game,
+    ScreenShape::Fixed,
+    Showing::AtOnce,
+    QuitRequests::Once,
 };
 
 std::string playerFolder()

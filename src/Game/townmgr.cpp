@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "townmgr.h"
+#include "pointerspot.h"
 #include "townmgr_globals.h"
 
 #include "advmgr.h"
@@ -4598,7 +4599,7 @@ buildingPopup:
         SetCommandAndText(msg);
         return MESSAGE_DISPATCH_CONSUME;
     case MESSAGE_KEY_UP:
-        switch (msg.codeX) {
+        switch (TownKey(msg.codeX)) {
         case KEYCODE_UP:
             if (g_activeTownSlot > 0) {
                 townWindow->DoTownKnob(true);

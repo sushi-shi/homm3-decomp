@@ -132,6 +132,8 @@ public:
     force_feedback::t_enclosure* m_immersion;
     TAdventureMapWindow();
     ~TAdventureMapWindow();
+    // Each margin of the screen grew by that many pixels.
+    void FitScreen(i32 wider);
     virtual i32 Open(i32 zOrder, bool update);
     virtual void Close(bool update);
 

@@ -17,7 +17,9 @@
 //   - a window drawn again over its saved background, or over itself,
 //     changes nothing, so nothing see-through was drawn twice and no
 //     other drawing was left in it;
-//   - the adventure map and the town draw every pixel of theirs.
+//   - the adventure map and the town draw every pixel of theirs;
+//   - the world view, which moves its last picture when it is scrolled.
+// positions.txt lists where the two maps stood, in their pixels.
 // See-through drawing is watched all the time (drawprobe.h).
 // HOMM3_REDRAW_COMBATS=1-40 plays those battles of redrawcombats.cpp.
 

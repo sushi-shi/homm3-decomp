@@ -1643,8 +1643,20 @@ i32* town::get_build_cost_array(type_building_id building) const
 {
     if (building < SPECIAL_BUILDING_ID)
         return NeutralBuildingCosts[building];
-    if (building < DWELLING_0_ID)
-        return SpecialBuildingCosts[townType][building - SPECIAL_BUILDING_ID];
+    if (building < DWELLING_0_ID) {
+        // The computer player also asks for the Grail, one row past a town's
+        // nine. That is the next town's first row, and past the last town
+        // the original found the building masks that followed the table.
+        const i32 row = townType * TOWN_SPECIAL_BUILDING_COST_ROWS
+            + building - SPECIAL_BUILDING_ID;
+        if (row >= kNumTownTypes * TOWN_SPECIAL_BUILDING_COST_ROWS) {
+            static i32 masks[NUM_RESOURCES];
+            memcpy(masks, included_buildings[0], sizeof(masks));
+            return masks;
+        }
+        return SpecialBuildingCosts[row / TOWN_SPECIAL_BUILDING_COST_ROWS]
+                                   [row % TOWN_SPECIAL_BUILDING_COST_ROWS];
+    }
     return DwellingCosts[townType][building - DWELLING_0_ID];
 }
 

@@ -4,6 +4,8 @@
 #include <string>
 #include <string.h>
 
+#include "gestures.h"
+#include "pointerspot.h"
 #include "mousemgr.h"
 
 #include "bitmap16.h"
@@ -248,12 +250,12 @@ void mouseManager::Update(bool bForceIt)
     new_rect.top = ImageY;
     new_rect.right = ImageX + Sprite->GetWidth();
     new_rect.bottom = ImageY + Sprite->GetHeight();
-    if (new_rect.left < 0)
-        new_rect.left = 0;
+    if (new_rect.left < -screenMargin())
+        new_rect.left = -screenMargin();
     if (new_rect.top < 0)
         new_rect.top = 0;
-    if (new_rect.right > SCREEN_WIDTH)
-        new_rect.right = SCREEN_WIDTH;
+    if (new_rect.right > SCREEN_WIDTH + screenMargin())
+        new_rect.right = SCREEN_WIDTH + screenMargin();
     if (new_rect.bottom > SCREEN_HEIGHT)
         new_rect.bottom = SCREEN_HEIGHT;
 
@@ -438,7 +440,8 @@ void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
     i32 x, y;
-    MouseCoords(x, y);
+    if (!PointerDrawnApart(x, y))
+        MouseCoords(x, y);
     CurrentX = x;
     CurrentY = y;
 }
@@ -446,8 +449,8 @@ void mouseManager::GetPointerPosition()
 void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
-    // Poll movement every 33 ms and animate spell pointers every 100 ms.
-    const i32 kUpdatePeriod = 33;
+    // Poll movement every 33 ms (PointerPeriod) and animate spell pointers every 100 ms.
+    const i32 kUpdatePeriod = PointerPeriod();
     const i32 kAnimatePeriod = 100;
     static u32 update_time = GameTime::Get() + kUpdatePeriod;
     static u32 animate_time = GameTime::Get() + kAnimatePeriod;
@@ -457,7 +460,7 @@ void mouseManager::CheckUpdate()
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
         if (platform::onWindowThread(hwndApp)) {
-            if (CurrentX < 0 || CurrentX >= SCREEN_WIDTH
+            if (CurrentX < -screenMargin() || CurrentX >= SCREEN_WIDTH + screenMargin()
                 || CurrentY < 0 || CurrentY >= SCREEN_HEIGHT) {
                 if (!SystemPointerIsOn) {
                     ShowSystemCursor(true);

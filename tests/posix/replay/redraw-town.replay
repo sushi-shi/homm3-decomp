@@ -36,7 +36,7 @@
 +40 key T
 +200 key Return
 +800 move 300 440
-+500 click 775 215
++500 click 775r 215
 +500 key Return
 +3000 shot 01-town
 +250 move 60 120

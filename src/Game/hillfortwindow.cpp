@@ -223,7 +223,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_resourceIndex = -1;
         s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
         s.m_level = s.m_type == eCreatureNone ? 0 : akCreatureTypeTraits[s.m_type].level;
 #else
         // Retail bug: an empty slot reads the level from before the traits array.
@@ -232,7 +232,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         sprintf(s.m_countText, "%d", s.m_count);
         memset(s.m_cost, 0, sizeof s.m_cost);
 
-#if HOMM3_FIX_BUGS
+#if HOMM3_FIX_BUGS || HOMM3_FIX_MEMORY
         // is_base_creature_type also indexes the traits table.
         if (s.m_type != eCreatureNone && gpGame->is_base_creature_type(s.m_type)) {
 #else

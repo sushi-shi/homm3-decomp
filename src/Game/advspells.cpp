@@ -171,19 +171,19 @@ void advManager::SummonBoat(TSkillMastery level)
             // Fade out the old boat only if the player can see the tile.
             if (theBoat->mapZ == map_origin.z
                 && theBoat->mapX >= map_origin.x
-                && theBoat->mapX < map_origin.x + ADV_TILE_COLUMNS
+                && theBoat->mapX < map_origin.x + mapViewColumns()
                 && theBoat->mapY >= map_origin.y
                 && theBoat->mapY < map_origin.y + ADV_TILE_ROWS) {
                 SLimitData boat_limits(
-                    ADV_TILE_SIZE * (theBoat->mapX - map_origin.x)
+                    mapViewOrigin() + scrollX + ADV_TILE_SIZE * (theBoat->mapX - map_origin.x)
                         - ADV_TILE_SIZE,
-                    ADV_TILE_SIZE * (theBoat->mapY - map_origin.y)
+                    scrollY + ADV_TILE_SIZE * (theBoat->mapY - map_origin.y)
                         - ADV_TILE_SIZE,
-                    ADV_TILE_SIZE * (theBoat->mapX - map_origin.x)
+                    mapViewOrigin() + scrollX + ADV_TILE_SIZE * (theBoat->mapX - map_origin.x)
                         + HERO_BOAT_WIDTH,
-                    ADV_TILE_SIZE * (theBoat->mapY - map_origin.y)
+                    scrollY + ADV_TILE_SIZE * (theBoat->mapY - map_origin.y)
                         + HERO_BOAT_HEIGHT);
-                boat_limits.Clip(mapLimits);
+                boat_limits.Clip(mapLimits());
                 gpWindowManager->SaveFizzleSourceX(boat_limits);
                 CompleteDraw(false);
                 gpWindowManager->FizzleForwardX(boat_limits, USE_DEFAULT_FADE_TIME);
@@ -209,11 +209,11 @@ void advManager::SummonBoat(TSkillMastery level)
         }
 
         SLimitData boat_limits(
-            ADV_TILE_SIZE * (x - map_origin.x) - ADV_TILE_SIZE,
-            ADV_TILE_SIZE * (y - map_origin.y) - ADV_TILE_SIZE,
-            ADV_TILE_SIZE * (x - map_origin.x) + HERO_BOAT_WIDTH,
-            ADV_TILE_SIZE * (y - map_origin.y) + HERO_BOAT_HEIGHT);
-        boat_limits.Clip(mapLimits);
+            mapViewOrigin() + scrollX + ADV_TILE_SIZE * (x - map_origin.x) - ADV_TILE_SIZE,
+            scrollY + ADV_TILE_SIZE * (y - map_origin.y) - ADV_TILE_SIZE,
+            mapViewOrigin() + scrollX + ADV_TILE_SIZE * (x - map_origin.x) + HERO_BOAT_WIDTH,
+            scrollY + ADV_TILE_SIZE * (y - map_origin.y) + HERO_BOAT_HEIGHT);
+        boat_limits.Clip(mapLimits());
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boat_limits);
@@ -255,15 +255,15 @@ void advManager::SkuttleBoat(TSkillMastery level)
         theBoat.restore_cell();
 
         SLimitData boat_limits(
-            ADV_TILE_SIZE * (theBoat.mapX - map_origin.x)
+            mapViewOrigin() + scrollX + ADV_TILE_SIZE * (theBoat.mapX - map_origin.x)
                 - ADV_TILE_SIZE,
-            ADV_TILE_SIZE * (theBoat.mapY - map_origin.y)
+            scrollY + ADV_TILE_SIZE * (theBoat.mapY - map_origin.y)
                 - ADV_TILE_SIZE,
-            ADV_TILE_SIZE * (theBoat.mapX - map_origin.x)
+            mapViewOrigin() + scrollX + ADV_TILE_SIZE * (theBoat.mapX - map_origin.x)
                 + HERO_BOAT_WIDTH,
-            ADV_TILE_SIZE * (theBoat.mapY - map_origin.y)
+            scrollY + ADV_TILE_SIZE * (theBoat.mapY - map_origin.y)
                 + HERO_BOAT_HEIGHT);
-        boat_limits.Clip(mapLimits);
+        boat_limits.Clip(mapLimits());
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boat_limits);
@@ -554,7 +554,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
 
     if (!bIsRemoteMove) {
         if (bShowIt || gpCurPlayer->IsLocalHuman()) {
-            map_origin.x = destination.x - HERO_VIEW_TILE_X;
+            AlignMap();
+            map_origin.x = destination.x - mapViewTileX();
             map_origin.y = destination.y - HERO_VIEW_TILE_Y;
             map_origin.z = destination.z;
             advWindow->SetElevationToggleImage(map_origin.z);
@@ -573,14 +574,14 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            i32 fizzleWidth = ADVENTURE_VIEW_WIDTH;
+            i32 fizzleWidth = mapViewWidth();
             i32 fizzleHeight = ADVENTURE_VIEW_HEIGHT;
             gpWindowManager->SaveFizzleSourceX(
-                ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
+                mapViewLeft(), ADVENTURE_VIEW_TOP,
                 fizzleWidth, fizzleHeight);
             gpAdvManager->RedrawAdvScreen(false);
             gpWindowManager->FizzleForwardX(
-                ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
+                mapViewLeft(), ADVENTURE_VIEW_TOP,
                 fizzleWidth, fizzleHeight, USE_DEFAULT_FADE_TIME);
             if (teleport_sample.playSample != NULL)
                 WaitEndSample(teleport_sample);

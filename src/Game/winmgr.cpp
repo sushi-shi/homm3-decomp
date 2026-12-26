@@ -4,19 +4,25 @@
 
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "gestures.h"
 #include "global.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "pointerspot.h"
 #include "redrawcheck.h"
 #include "remote.h"
+#include "resourcemanager.h"
+#include "screen.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "widget.h"
 #include "window.h"
 #include "wingraph.h"
+#include "advmgr.h"
+#include "smackmgr.h"
 
 // The outermost dialog disables the menus until the last dialog closes.
 i32 iDialogNestCount = 0;
@@ -27,8 +33,17 @@ const SLimitData heroWindowManager::ScreenLimits(
 const SLimitData heroWindowManager::NullLimits(
     SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0, 0);
 
+// The whole surface behind the screen bitmap, margins included, from x = 0.
+static void referenceCanvas(Bitmap16Bit& canvas, Bitmap16Bit& screen)
+{
+    canvas.reference(canvasWidth(), SCREEN_HEIGHT, screen.GetPitch(),
+                     screen.GetMap() - screenMargin());
+}
+
 heroWindowManager::heroWindowManager()
 {
+    m_savedMargins = NULL;
+    m_shownMargins = NULL;
     status = STATUS_INACTIVE;
     activeWindow = NULL;
     lastActive = NULL;
@@ -51,9 +66,12 @@ i32 heroWindowManager::Open(i32 newPriority)
         MemError();
 
     // Draw directly into the locked back buffer.
-    screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
-                            InitWin.GetPitch(), InitWin.GetMap());
-    screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    screenBitmap->referenceScreen(canvasWidth(), InitWin.GetHeight(),
+                                  InitWin.GetPitch(), InitWin.GetMap() - screenMargin(),
+                                  screenMargin());
+    Bitmap16Bit canvas(0, 0);
+    referenceCanvas(canvas, *screenBitmap);
+    canvas.FillRect(0, 0, canvasWidth(), SCREEN_HEIGHT, 0);
 
     RECT tempRect;
     tempRect.left = 0;
@@ -88,6 +106,7 @@ void heroWindowManager::Close()
         delete screenBitmap;
     if (bmpFizzleSource)
         delete bmpFizzleSource;
+    ForgetShownMargins();
     status = STATUS_INACTIVE;
 }
 
@@ -133,6 +152,7 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, i32 newPriority,
 {
     heroWindow* at = tailWindow;
 
+    ForgetFocus(newWindow);
     if (newWindow->type & heroWindow::BACKDROP)
         newPriority = 0;
     if (newPriority == APPEND_PRIORITY) {
@@ -144,8 +164,25 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, i32 newPriority,
     if (newPriority != 0 && !headWindow)
         return;
 
-    if (newWindow->Open(newPriority, update))
+    // The window draws itself as it opens.
+    const bool marginsWereOpen = Bitmap16Bit::marginsOpen;
+    if (newWindow->type & heroWindow::WIDE_MAP) {
+        // A game that begins opens its map while the display still shows the
+        // picture of the loading, and fades that out.
+        if (screenMargin() && !marginsWereOpen) {
+            ForgetShownMargins();
+            m_shownMargins = CopyMargins();
+        }
+        Bitmap16Bit::marginsOpen = screenMargin() != 0;
+    } else if (newWindow->IsFullScreen()) {
+        CloseMargins();
+    }
+    if (newWindow->Open(newPriority, update)) {
+        Bitmap16Bit::marginsOpen = marginsWereOpen;
+        if (marginsWereOpen && m_savedMargins)
+            RestoreMargins();
         return;
+    }
 
     while (at && at->priority > newPriority)
         at = at->prevWindow;
@@ -171,12 +208,238 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, i32 newPriority,
     }
     activeWindow = lastActive;
     lastActive = newWindow;
+    OpenOrCloseMargins();
+}
+
+void heroWindowManager::CloseMargins()
+{
+    if (Bitmap16Bit::marginsOpen)
+        SaveMargins();
+    Bitmap16Bit::marginsOpen = false;
+    FrameMargins();
+}
+
+// The margins belong to the adventure map and to what stands on it. A
+// window that fills the game's screen above the map closes them.
+bool heroWindowManager::MarginsAreOpenWithout(const heroWindow* leaving, bool& mapInStack) const
+{
+    bool open = false;
+    mapInStack = false;
+    for (const heroWindow* w = headWindow; w; w = w->nextWindow) {
+        if (w == leaving)
+            continue;
+        if (w->type & heroWindow::WIDE_MAP) {
+            open = screenMargin() != 0;
+            mapInStack = true;
+        } else if (w->IsFullScreen()) {
+            open = false;
+        }
+    }
+    return open;
+}
+
+void heroWindowManager::OpenOrCloseMargins()
+{
+    bool mapInStack;
+    const bool open = MarginsAreOpenWithout(NULL, mapInStack);
+    const bool wereOpen = Bitmap16Bit::marginsOpen;
+    Bitmap16Bit::marginsOpen = open;
+    if (!open)
+        ForgetShownMargins();
+    // The map is gone, and what comes next may be a film or the picture of the
+    // loading, which open no window. The display keeps the map's margins until
+    // then, or fades them out:
+    //
+    //     display    map|map|map   (fades)   frame|film|frame
+    //     buffer     frame|map|frame         frame|film|frame
+    if (!open && wereOpen && !mapInStack) {
+        m_shownMargins = CopyMargins();
+        FrameMargins();
+    }
+    if (!m_savedMargins)
+        return;
+    if (open) {
+        RestoreMargins();
+    } else if (!mapInStack) {
+        delete m_savedMargins;
+        m_savedMargins = NULL;
+    }
+}
+
+i32 heroWindowManager::PointerX(i32 x) const
+{
+    if (!screenMargin() || Bitmap16Bit::marginsOpen)
+        return x;
+    return x < 0 ? 0 : x >= SCREEN_WIDTH ? SCREEN_WIDTH - 1 : x;
+}
+
+// The brown leather of the dialog boxes stands on both sides of a window
+// that fills the game's screen. The picture lies on it with a thin gold
+// edge and throws a shadow:
+//
+//     leather        shadow        edge | picture
+//     ...............::::::::######=====|
+//     40 pixels and more   ->  0
+void heroWindowManager::FrameMargins()
+{
+    if (!screenMargin())
+        return;
+    Bitmap816* leather = ResourceManager::GetBitmap816("DiBoxBck.pcx");
+    if (!leather)
+        return;
+    Bitmap16Bit canvas(0, 0);
+    referenceCanvas(canvas, *screenBitmap);
+    const i32 right = screenMargin() + SCREEN_WIDTH;
+    for (i32 y = 0; y < SCREEN_HEIGHT; y += leather->GetHeight()) {
+        leather->Draw(0, 0, screenMargin(), leather->GetHeight(), &canvas, 0, y, false);
+        leather->Draw(0, 0, screenMargin(), leather->GetHeight(), &canvas, right, y, false);
+    }
+    ResourceManager::Dispose(leather);
+
+    // From the picture outwards.
+    static const u8 edge[][3] = {
+        { 40, 24, 8 }, { 230, 200, 110 }, { 150, 110, 40 }, { 40, 24, 8 }
+    };
+    const i32 edgeWidth = sizeof(edge) / sizeof(edge[0]);
+    const i32 shadowWidth = 40;
+    const i32 darkest = 115;  // of 256
+    for (i32 distance = 0; distance < shadowWidth; ++distance) {
+        const i32 columns[2] = { screenMargin() - 1 - distance, right + distance };
+        const u32 light = darkest + (256 - darkest) * distance / shadowWidth;
+        for (i32 side = 0; side < 2; ++side) {
+            for (i32 y = 0; y < SCREEN_HEIGHT; ++y) {
+                u16* pixel = canvas.GetMap(columns[side], y);
+                if (distance < edgeWidth) {
+                    *pixel = static_cast<u16>(RGBto16(
+                        edge[distance][0], edge[distance][1], edge[distance][2]));
+                    continue;
+                }
+                const u32 color = *pixel;
+                *pixel = static_cast<u16>(
+                    (((color & Bitmap16Bit::red_mask) * light >> 8) & Bitmap16Bit::red_mask)
+                    | (((color & Bitmap16Bit::green_mask) * light >> 8) & Bitmap16Bit::green_mask)
+                    | (((color & Bitmap16Bit::blue_mask) * light >> 8) & Bitmap16Bit::blue_mask));
+            }
+        }
+    }
+}
+
+bool heroWindowManager::IsTopWindow(const heroWindow* window) const
+{
+    return window && window == tailWindow;
+}
+
+// The display has another shape. Everything on the screen has its place in
+// it, so the new margins wait for the adventure map to rest, or for a screen
+// without the map:
+//
+//     display   |  4:3  |        16:9
+//     game      |  map  |  town  |  map
+//     margins   |   0   |   0    |  132
+void heroWindowManager::FitScreen()
+{
+#if HOMM3_WIDE_SCREEN
+    // A click that still waits was meant for the screen as it is.
+    if (!platform::windowMarginWaits() || gpInputManager->iHead != gpInputManager->iTail || status != STATUS_ACTIVE || !screenBitmap
+        || isWaitingForFadeIn || VideoPlaying())
+        return;
+    bool mapInStack;
+    MarginsAreOpenWithout(NULL, mapInStack);
+    if (mapInStack && !gpAdvManager->MayFitScreen())
+        return;
+
+    const i32 marginBefore = screenMargin();
+    const i32 columnsBefore = mapViewExtraColumns();
+    Bitmap16Bit picture(SCREEN_WIDTH, SCREEN_HEIGHT);
+    picture.Grab(screenBitmap, 0, 0);
+    ForgetShownMargins();
+    delete m_savedMargins;
+    m_savedMargins = NULL;
+
+    gpMouseManager->Disable();
+    platform::takeWindowMargin();
+    FitBackBuffer();
+    picture.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, screenBitmap, 0, 0, false);
+    Bitmap16Bit::marginsOpen = mapInStack && screenMargin() != 0;
+    if (!Bitmap16Bit::marginsOpen)
+        FrameMargins();
+    gpMouseManager->Enable();
+    if (mapInStack)
+        gpAdvManager->FitScreen(screenMargin() - marginBefore,
+                                mapViewExtraColumns() - columnsBefore);
+    UpdateScreen();
+#endif
+}
+
+// Both margins, side by side.
+Bitmap16Bit* heroWindowManager::CopyMargins() const
+{
+    Bitmap16Bit* margins = new Bitmap16Bit(2 * screenMargin(), SCREEN_HEIGHT);
+    Bitmap16Bit canvas(0, 0);
+    referenceCanvas(canvas, *screenBitmap);
+    canvas.Draw(0, 0, screenMargin(), SCREEN_HEIGHT, margins, 0, 0, false);
+    canvas.Draw(screenMargin() + SCREEN_WIDTH, 0, screenMargin(), SCREEN_HEIGHT,
+                margins, screenMargin(), 0, false);
+    return margins;
+}
+
+void heroWindowManager::DrawMargins(const Bitmap16Bit& margins)
+{
+    Bitmap16Bit canvas(0, 0);
+    referenceCanvas(canvas, *screenBitmap);
+    margins.Draw(0, 0, screenMargin(), SCREEN_HEIGHT, &canvas, 0, 0, false);
+    margins.Draw(screenMargin(), 0, screenMargin(), SCREEN_HEIGHT,
+                 &canvas, screenMargin() + SCREEN_WIDTH, 0, false);
+}
+
+void heroWindowManager::SaveMargins()
+{
+    delete m_savedMargins;
+    m_savedMargins = CopyMargins();
+}
+
+// The window that closes is still to be seen until the game has drawn the
+// map. Its frame stays as long (UpdateScreen):
+//
+//     display    frame|window|frame   ...   map|map|map
+//     buffer     map  |window|map           map|map|map
+void heroWindowManager::RestoreMargins()
+{
+    ForgetShownMargins();
+    m_shownMargins = CopyMargins();
+    DrawMargins(*m_savedMargins);
+    delete m_savedMargins;
+    m_savedMargins = NULL;
+}
+
+void heroWindowManager::UpdatePicture()
+{
+    if (!m_shownMargins) {
+        UpdateScreen();
+        return;
+    }
+    if (isWaitingForFadeIn)
+        return;
+    gpMouseManager->Disable();
+    BlitToScreenWithPointer(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    gpMouseManager->Enable();
+}
+
+void heroWindowManager::ForgetShownMargins()
+{
+    delete m_shownMargins;
+    m_shownMargins = NULL;
 }
 
 void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 {
     if (!killWindow)
         return;
+    ForgetFocus(killWindow);
+    // One that puts back what it stood on shows that as it closes.
+    bool mapInStack;
+    if (m_savedMargins && MarginsAreOpenWithout(killWindow, mapInStack))
+        RestoreMargins();
     killWindow->Close(true);
     if (killWindow == headWindow) {
         headWindow = killWindow->nextWindow;
@@ -199,6 +462,7 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
         lastActive = tailWindow;
     else
         lastActive = activeWindow;
+    OpenOrCloseMargins();
 }
 
 // Each nested try restores one part of the dialog state on failure.
@@ -233,10 +497,12 @@ i32 heroWindowManager::DoDialog(heroWindow* dialogWindow,
                     endFlag = 0;
                     message msg;
                     i32 result;
+                    i32 told = 0;
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
-                        msg = gpInputManager->GetEvent();
+                        if (!CarryOutGesture(msg) && !TellMenuPointer(dialogWindow, told, msg))
+                            msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->Main(msg);
                         if (dialogWindow
@@ -319,7 +585,8 @@ i32 heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
-                        msg = gpInputManager->GetEvent();
+                        if (!CarryOutGesture(msg))
+                            msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->Main(msg);
                         if (dialogWindow
@@ -430,14 +697,27 @@ void heroWindowManager::UpdateScreen(i32 x, i32 y, i32 width, i32 height)
         return;
     gpMouseManager->Disable();
     PollSound();
-    if (x < 0)
-        x = 0;
+    // An update as wide as the game's screen shows the margins too.
+    if (x <= 0 && x + width >= SCREEN_WIDTH) {
+        x = -screenMargin();
+        width = canvasWidth();
+    }
+    if (x < -screenMargin())
+        x = -screenMargin();
     if (y < 0)
         y = 0;
-    if (x + width > SCREEN_WIDTH)
-        width = SCREEN_WIDTH - x;
+    if (x + width > SCREEN_WIDTH + screenMargin())
+        width = SCREEN_WIDTH + screenMargin() - x;
     if (y + height > SCREEN_HEIGHT)
         height = SCREEN_HEIGHT - y;
+    // The map is drawn again, and the margins come with it.
+    if (m_shownMargins && width >= SCREEN_WIDTH / 2 && height >= SCREEN_HEIGHT / 2) {
+        ForgetShownMargins();
+        x = -screenMargin();
+        y = 0;
+        width = canvasWidth();
+        height = SCREEN_HEIGHT;
+    }
     BlitToScreenWithPointer(x, y, width, height);
     gpMouseManager->Enable();
     PollSound();
@@ -489,16 +769,17 @@ void heroWindowManager::SaveFizzleSourceX(i32 startX, i32 startY, i32 width,
 {
     if (!bShowIt)
         return;
-    if (startX < 0) {
-        width += startX;
-        startX = 0;
+    const i32 margin = screenBitmap->GetMargin();
+    if (startX < -margin) {
+        width += startX + margin;
+        startX = -margin;
     }
     if (startY < 0) {
         height += startY;
         startY = 0;
     }
-    if (startX + width > SCREEN_WIDTH)
-        width = SCREEN_WIDTH - startX;
+    if (startX + width > SCREEN_WIDTH + margin)
+        width = SCREEN_WIDTH + margin - startX;
     if (startY + height > SCREEN_HEIGHT)
         height = SCREEN_HEIGHT - startY;
 
@@ -524,16 +805,17 @@ void heroWindowManager::FizzleForwardX(i32 startX, i32 startY, i32 width,
     i32 frame;
     if (!bShowIt)
         return;
-    if (startX < 0) {
-        width += startX;
-        startX = 0;
+    const i32 margin = screenBitmap->GetMargin();
+    if (startX < -margin) {
+        width += startX + margin;
+        startX = -margin;
     }
     if (startY < 0) {
         height += startY;
         startY = 0;
     }
-    if (startX + width > SCREEN_WIDTH)
-        width = SCREEN_WIDTH - startX;
+    if (startX + width > SCREEN_WIDTH + margin)
+        width = SCREEN_WIDTH + margin - startX;
     if (startY + height > SCREEN_HEIGHT)
         height = SCREEN_HEIGHT - startY;
 
@@ -627,16 +909,17 @@ void heroWindowManager::Flash(i32 startX, i32 startY, i32 width, i32 height,
     const i32 DEFAULT_FADE_TIME = 100;
     if (!bShowIt)
         return;
-    if (startX < 0) {
-        width += startX;
-        startX = 0;
+    const i32 margin = screenBitmap->GetMargin();
+    if (startX < -margin) {
+        width += startX + margin;
+        startX = -margin;
     }
     if (startY < 0) {
         height += startY;
         startY = 0;
     }
-    if (startX + width > SCREEN_WIDTH)
-        width = SCREEN_WIDTH - startX;
+    if (startX + width > SCREEN_WIDTH + margin)
+        width = SCREEN_WIDTH + margin - startX;
     if (startY + height > SCREEN_HEIGHT)
         height = SCREEN_HEIGHT - startY;
     if (width <= 0 || height <= 0)
@@ -783,8 +1066,15 @@ void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
     const u32 red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
     const u32 green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
     const u32 blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
-    Bitmap16Bit bmpFadeSource(SCREEN_WIDTH, SCREEN_HEIGHT);
-    bmpFadeSource.Grab(screenBitmap, 0, 0);
+    // What the display shows fades, and the buffer gets its own margins back.
+    Bitmap16Bit* const nextMargins = m_shownMargins ? CopyMargins() : NULL;
+    if (m_shownMargins)
+        DrawMargins(*m_shownMargins);
+    ForgetShownMargins();
+    Bitmap16Bit canvas(0, 0);
+    referenceCanvas(canvas, *screenBitmap);
+    Bitmap16Bit bmpFadeSource(canvasWidth(), SCREEN_HEIGHT);
+    bmpFadeSource.Grab(&canvas, 0, 0);
 
     gpMouseManager->Disable();
 
@@ -792,13 +1082,13 @@ void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
         u32 next_fade_time = GameTime::Get() + FADE_PERIOD;
         u32 time1 = GameTime::Get();
         u32* dst = reinterpret_cast<u32*>(
-            screenBitmap->GetMap());
+            canvas.GetMap());
         const u32* src = reinterpret_cast<const u32*>(
             bmpFadeSource.GetMap());
         for (i32 y = 0; y < SCREEN_HEIGHT; y++) {
             u32* pixelDst = dst;
             const u32* pixelSrc = src;
-            for (i32 x = 0; x < SCREEN_WIDTH / 2; x++) {
+            for (i32 x = 0; x < canvasWidth() / 2; x++) {
                 const u32 r = (*pixelSrc & red_mask_2) >> shift;
                 const u32 g = (*pixelSrc & green_mask_2) >> shift;
                 const u32 b = (*pixelSrc & blue_mask_2) >> shift;
@@ -808,11 +1098,11 @@ void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
                 pixelSrc++;
             }
             dst = reinterpret_cast<u32*>(
-                reinterpret_cast<u8*>(dst) + screenBitmap->GetPitch());
+                reinterpret_cast<u8*>(dst) + canvas.GetPitch());
             src = reinterpret_cast<const u32*>(
                 reinterpret_cast<const u8*>(src) + bmpFadeSource.GetPitch());
         }
-        BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
+        BlitToScreenWithPointer(-screenMargin(), 0, canvasWidth(),
                                 SCREEN_HEIGHT);
         u32 time2 = GameTime::Get();
         if (time2 - time1 > FADE_PERIOD)
@@ -820,13 +1110,24 @@ void heroWindowManager::FadeToBlack(i32 speed, bool expect_fadein)
         GameTime::DelayTil(next_fade_time);
     }
 
-    screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
-    BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
+    canvas.FillRect(0, 0, canvasWidth(), SCREEN_HEIGHT, 0);
+    BlitToScreenWithPointer(-screenMargin(), 0, canvasWidth(),
                             SCREEN_HEIGHT);
     if (expect_fadein) {
-        bmpFadeSource.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-                           screenBitmap, 0, 0, false);
+        bmpFadeSource.Draw(0, 0, canvasWidth(), SCREEN_HEIGHT,
+                           &canvas, 0, 0, false);
+    } else if (screenMargin()) {
+        // The next screen draws only its own 800 pixels. What stands beside
+        // it comes back with it.
+        const i32 right = screenMargin() + SCREEN_WIDTH;
+        bmpFadeSource.Draw(0, 0, screenMargin(), SCREEN_HEIGHT,
+                           &canvas, 0, 0, false);
+        bmpFadeSource.Draw(right, 0, screenMargin(), SCREEN_HEIGHT,
+                           &canvas, right, 0, false);
     }
+    if (nextMargins)
+        DrawMargins(*nextMargins);
+    delete nextMargins;
 }
 
 // Restore quarter and half brightness in turn, then copy the undimmed
@@ -838,20 +1139,23 @@ void heroWindowManager::FadeFromBlack(i32 speed)
     const u32 red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
     const u32 green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
     const u32 blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
-    Bitmap16Bit bmpFadeSource(SCREEN_WIDTH, SCREEN_HEIGHT);
-    bmpFadeSource.Grab(screenBitmap, 0, 0);
+    ForgetShownMargins();
+    Bitmap16Bit canvas(0, 0);
+    referenceCanvas(canvas, *screenBitmap);
+    Bitmap16Bit bmpFadeSource(canvasWidth(), SCREEN_HEIGHT);
+    bmpFadeSource.Grab(&canvas, 0, 0);
 
     for (i32 shift = FADE_STEPS - 1; shift > 0; shift--) {
         u32 next_fade_time = GameTime::Get() + FADE_PERIOD;
         u32 time1 = GameTime::Get();
         u32* dst = reinterpret_cast<u32*>(
-            screenBitmap->GetMap());
+            canvas.GetMap());
         const u32* src = reinterpret_cast<const u32*>(
             bmpFadeSource.GetMap());
         for (i32 y = 0; y < SCREEN_HEIGHT; y++) {
             u32* pixelDst = dst;
             const u32* pixelSrc = src;
-            for (i32 x = 0; x < SCREEN_WIDTH / 2; x++) {
+            for (i32 x = 0; x < canvasWidth() / 2; x++) {
                 const u32 r = (*pixelSrc & red_mask_2) >> shift;
                 const u32 g = (*pixelSrc & green_mask_2) >> shift;
                 const u32 b = (*pixelSrc & blue_mask_2) >> shift;
@@ -861,11 +1165,11 @@ void heroWindowManager::FadeFromBlack(i32 speed)
                 pixelSrc++;
             }
             dst = reinterpret_cast<u32*>(
-                reinterpret_cast<u8*>(dst) + screenBitmap->GetPitch());
+                reinterpret_cast<u8*>(dst) + canvas.GetPitch());
             src = reinterpret_cast<const u32*>(
                 reinterpret_cast<const u8*>(src) + bmpFadeSource.GetPitch());
         }
-        BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
+        BlitToScreenWithPointer(-screenMargin(), 0, canvasWidth(),
                                 SCREEN_HEIGHT);
         u32 time2 = GameTime::Get();
         if (time2 - time1 > FADE_PERIOD)
@@ -873,9 +1177,9 @@ void heroWindowManager::FadeFromBlack(i32 speed)
         GameTime::DelayTil(next_fade_time);
     }
 
-    bmpFadeSource.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-                  screenBitmap, 0, 0, false);
-    BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
+    bmpFadeSource.Draw(0, 0, canvasWidth(), SCREEN_HEIGHT,
+                  &canvas, 0, 0, false);
+    BlitToScreenWithPointer(-screenMargin(), 0, canvasWidth(),
                             SCREEN_HEIGHT);
 }
 

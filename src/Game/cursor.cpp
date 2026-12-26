@@ -20,6 +20,8 @@
 #include "winmgr.h"
 #include "Platform/Sound.h"
 
+#include <algorithm>
+
 enum ECursorMoveTuning {
     CURSOR_IRREGULAR_STEP_PIXELS = 10,
     CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS =
@@ -86,7 +88,7 @@ void advManager::DrawCursor(i32 CellX, i32 CellY)
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    i32 refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    i32 refX = (CellX + cursorDestX0()) * ADV_TILE_SIZE + tileViewOrigin();
     i32 refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
@@ -138,7 +140,7 @@ void advManager::DrawCursorShadow(i32 CellX, i32 CellY)
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    i32 refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    i32 refX = (CellX + cursorDestX0()) * ADV_TILE_SIZE + tileViewOrigin();
     i32 refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
@@ -162,6 +164,11 @@ void advManager::DrawCursorShadow(i32 CellX, i32 CellY)
     }
 }
 
+#if HOMM3_SMOOTH_MAP
+// A picture between two of the original's: the legs do not go on with it.
+static bool g_holdWalkFrame = false;
+#endif
+
 // The cursor covers three columns and two rows of the adventure view.
 // Clip the source at the map edges and move the destination origin by
 // the number of pixels removed at the top or left.
@@ -178,23 +185,23 @@ void advManager::DrawCursorAlpha()
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    i32 refX = CURSOR_DEST_X0 * ADV_TILE_SIZE;
+    i32 refX = cursorDestX0() * ADV_TILE_SIZE + tileViewOrigin();
     i32 refY = CURSOR_DEST_Y0 * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
     i32 clipx = 0;
     i32 clipy = 0;
     i32 rightClip = 0;
     i32 bottomClip = 0;
 
-    if (map_origin.x + CURSOR_DEST_X0 < 0) {
-        i32 shiftX = abs((map_origin.x + CURSOR_DEST_X0) * ADV_TILE_SIZE)
+    if (map_origin.x + cursorDestX0() < 0) {
+        i32 shiftX = abs((map_origin.x + cursorDestX0()) * ADV_TILE_SIZE)
                    + scrollX;
         clipx += shiftX;
         refX += shiftX;
     }
     // Retail bug: the right and bottom edges leave out the scroll offset, so
     // a see-through hero that moves there is cut off in the wrong place.
-    if (map_origin.x + CURSOR_DEST_X2 + 1 >= MAP_WIDTH)
-        rightClip += abs((MAP_WIDTH - (map_origin.x + CURSOR_DEST_X2 + 1))
+    if (map_origin.x + cursorDestX2() + 1 >= MAP_WIDTH)
+        rightClip += abs((MAP_WIDTH - (map_origin.x + cursorDestX2() + 1))
                          * ADV_TILE_SIZE);
 
     if (map_origin.y + CURSOR_DEST_Y0 < 0) {
@@ -238,6 +245,10 @@ void advManager::DrawCursorAlpha()
             curr->GetHflip());
     }
 
+#if HOMM3_SMOOTH_MAP
+    if (g_holdWalkFrame)
+        return;
+#endif
     if (bHeroMoving) {
         cursorFrameCount++;
         cursorFrameCount %= CURSOR_WALK_FRAMES;
@@ -308,7 +319,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
     StopCursor(true);
 
     if (bShowIt) {
-        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.x = curr->mapX - mapViewTileX();
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
     }
@@ -326,6 +337,76 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
     return end_move_hero(curr, destCell, bIsRemoteMove,
                        curr->mapX, curr->mapY, standEnd, bFoughtBattle);
 }
+
+#if HOMM3_SMOOTH_MAP
+// The least time between two pictures. A display that is waited for takes
+// longer and sets the pace itself.
+static const i32 kWalkPicture = 8;
+// The next square of a walk goes on from the last if it begins this soon.
+static const i32 kWalkGoesOn = 50;
+// When the last square was due to end.
+static u32 g_walkedTil = 0;
+
+// One square, in as many pictures as the display shows. It takes the time of
+// the original's steps, and each picture of the legs stays as long as there:
+//
+//     original   |---8 px, 50 ms---|---8 px, 50 ms---|
+//     here       |--|--|--|--|--|--|--|--|--|--|--|--|
+//     legs       |        1        |        2        |
+//
+// The next square counts from the time this one was due to end, so that a walk
+// neither stops between two squares nor becomes slower.
+void advManager::walk_smoothly(i32 xInc, i32 yInc, i32 steps, i32 stepDelay)
+{
+    const i32 duration = steps * stepDelay;
+    u32 start = GameTime::Get();
+    const i32 sinceLast = GameTime::ElapsedSince(g_walkedTil);
+    if (sinceLast > -kWalkPicture && sinceLast < kWalkGoesOn)
+        start = g_walkedTil;
+    g_walkedTil = start + duration;
+
+    i32 stepDrawn = -1;
+    i32 legs = cursorFrameCount;
+    i32 elapsed;
+    do {
+        const u32 pictureTime = GameTime::Get();
+        elapsed = std::max(0, static_cast<i32>(pictureTime - start));
+        // The end is nearer than the next picture.
+        if (duration - elapsed < kWalkPicture / 2)
+            elapsed = duration;
+        const i32 left = ADV_TILE_SIZE - ADV_TILE_SIZE * elapsed / duration;
+        scrollX = xInc * left;
+        scrollY = yInc * left;
+
+        // Every step of the original moves the legs once, also one that no
+        // picture was quick enough to show.
+        const i32 step = std::min(elapsed / stepDelay, steps - 1);
+        if (step > stepDrawn + 1)
+            cursorFrameCount = (cursorFrameCount + step - stepDrawn - 1) % CURSOR_WALK_FRAMES;
+        const i32 legsNext = cursorFrameCount;
+        if (step == stepDrawn) {
+            cursorFrameCount = legs;
+            g_holdWalkFrame = true;
+        } else {
+            legs = legsNext;
+        }
+        CompleteDraw(false);
+        if (g_holdWalkFrame) {
+            cursorFrameCount = legsNext;
+            g_holdWalkFrame = false;
+        }
+        stepDrawn = step;
+
+        gpWindowManager->UpdateScreen(
+            mapViewOrigin(), ADVENTURE_SCREEN_Y,
+            (mapViewColumns() * ADV_TILE_SIZE), ADVENTURE_SCREEN_HEIGHT);
+        do {
+            Process1WindowsMessage();
+            PollSound();
+        } while (GameTime::ElapsedSince(pictureTime) < kWalkPicture);
+    } while (elapsed < duration);
+}
+#endif
 
 // The hero moves to the destination first. The view then scrolls one
 // tile into place. At ten pixels per frame the middle step absorbs the
@@ -345,7 +426,7 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
         i32 speedIndex;
         speedIndex = gConfig.walkSpeed[gpCurPlayer->IsLocalHuman()];
 
-        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.x = curr->mapX - mapViewTileX();
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
         gbForceCompleteDraw = 1;
@@ -353,8 +434,8 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
         if (speedIndex == TSystemOptionsWindow::HERO_SPEED_JUMP) {
             CompleteDraw(false);
             gpWindowManager->UpdateScreen(
-                ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
-                ADVENTURE_SCREEN_WIDTH, ADVENTURE_SCREEN_HEIGHT);
+                mapViewOrigin(), ADVENTURE_SCREEN_Y,
+                (mapViewColumns() * ADV_TILE_SIZE), ADVENTURE_SCREEN_HEIGHT);
         } else {
             i32 walk_speed;
             i32 iScrollDelayValue;
@@ -368,6 +449,9 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
             scrollX = startVals[xInc + 1];
             scrollY = startVals[yInc + 1];
 
+#if HOMM3_SMOOTH_MAP
+            walk_smoothly(xInc, yInc, iterations, iScrollDelayValue);
+#else
             for (i32 i = 0; i < iterations; ++i) {
                 u32 next_frame_time;
                 next_frame_time = GameTime::Get() + iScrollDelayValue;
@@ -382,10 +466,11 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
 
                 CompleteDraw(false);
                 gpWindowManager->UpdateScreen(
-                    ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
-                    ADVENTURE_SCREEN_WIDTH, ADVENTURE_SCREEN_HEIGHT);
+                    mapViewOrigin(), ADVENTURE_SCREEN_Y,
+                    (mapViewColumns() * ADV_TILE_SIZE), ADVENTURE_SCREEN_HEIGHT);
                 GameTime::DelayTil(next_frame_time);
             }
+#endif
         }
     }
 

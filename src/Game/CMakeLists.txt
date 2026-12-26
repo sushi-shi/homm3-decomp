@@ -165,7 +165,7 @@ target_sources(Heroes3 PRIVATE
   winmgr.cpp)
 
 if(NOT HOMM3_PLATFORM STREQUAL "Windows")
-  target_sources(Heroes3 PRIVATE redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
+  target_sources(Heroes3 PRIVATE gestures.cpp pointerspot.cpp redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
   target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
   target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
   homm3_platform_program(Heroes3)

@@ -33,6 +33,8 @@ public:
     virtual i32 Main(message& msg);
     virtual void Draw() const;
     void SetupDisplayString(const char* cCore, u16 inCursorIndex);
+    // For a widget that moved to the left by half of what it grew.
+    void SetBackground(const char* back, i32 wider);
     Bitmap816* textBack;
     CTextEntrySave* saveBack;
     u16 cursorIndex; // insertion point in Text
@@ -49,6 +51,13 @@ public:
     i8 cursorFlashOn;
     bool focus;
     char GetCharPressed(message& msg);
+    // Let the player edit the text in the host's own keyboard, if it has
+    // one (Platform/ScreenKeyboard.h). True if the text changed.
+#if HOMM3_CONSOLE_INPUT
+    bool EditWholeText();
+#else
+    bool EditWholeText() { return false; }
+#endif
     virtual void OnSetFocus();
     virtual void OnKillFocus();
     virtual void SetText(const char* new_text);

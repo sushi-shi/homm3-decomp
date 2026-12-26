@@ -7,7 +7,8 @@
 //     homm3_assets loud|silent mix.wav from to
 //
 //   sounds    .snd archives: every WAVE file decodes to the samples
-//             FFmpeg gives for it, as many as its data holds, not silent
+//             FFmpeg gives for it, as many as its data holds, not silent;
+//             for an FFmpeg that rounds ADPCM otherwise, see checkAdpcm
 //   movies    .vid archives: every frame of every movie decodes, the
 //             picture is not black throughout, and its sound lasts as long
 //   music     mp3/: every file decodes to more than a second of sound
@@ -121,6 +122,85 @@ bool silent(const std::vector<std::int16_t>& samples)
     return true;
 }
 
+// The samples of an IMA ADPCM file (WAVE format 17), or nothing for another
+// format. A code of four bits, sign and d = 0..7, moves the sample by
+// about (2d + 1) / 8 of a step. The format adds up parts of the step,
+// each rounded down; FFmpeg since 7.1 multiplies first:
+//
+//     d = 3, step 7    format   7/8 + 7/4 + 7/2 = 0 + 1 + 3 = 4
+//                      FFmpeg   7 * 7 / 8                   = 6
+std::vector<std::int16_t> adpcmSamples(const std::vector<u8>& file, bool multiply)
+{
+    std::vector<i32> steps;
+    for (i32 step : { 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45,
+                      50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230,
+                      253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963,
+                      1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327,
+                      3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442,
+                      11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794,
+                      32767 })
+        steps.push_back(step);
+    std::vector<std::int16_t> samples;
+    std::size_t channels = 0;
+    std::size_t block = 0;
+    for (std::size_t at = 12; at + 8 <= file.size();) {
+        const u8* body = &file[at] + 8;
+        const std::size_t length = std::min<std::size_t>(little(&file[at + 4]), file.size() - at - 8);
+        if (memcmp(&file[at], "fmt ", 4) == 0 && length >= 16) {
+            if (body[0] != 17)
+                return samples;
+            channels = body[2];
+            block = body[12] | body[13] << 8;
+        } else if (memcmp(&file[at], "data", 4) == 0) {
+            const std::size_t word = 4 * channels;
+            for (std::size_t start = 0; word && start + word <= length; start += block) {
+                const std::size_t words = std::min(block, length - start) / word;
+                const std::size_t first = samples.size();
+                samples.resize(first + (1 + (words - 1) * 8) * channels);
+                for (std::size_t channel = 0; channel < channels; ++channel) {
+                    const u8* head = body + start + 4 * channel;
+                    i32 sample = static_cast<std::int16_t>(head[0] | head[1] << 8);
+                    i32 index = head[2];
+                    samples[first + channel] = static_cast<std::int16_t>(sample);
+                    for (std::size_t i = 0; i < (words - 1) * 8; ++i) {
+                        const i32 byte = head[word * (1 + i / 8) + i % 8 / 2];
+                        const i32 code = i % 2 ? byte >> 4 : byte & 15;
+                        const i32 d = code & 7;
+                        const i32 step = steps[static_cast<std::size_t>(index)];
+                        const i32 move = multiply ? (2 * d + 1) * step / 8
+                            : step / 8 + (d & 1) * (step / 4) + (d >> 1 & 1) * (step / 2)
+                                + (d >> 2) * step;
+                        sample = std::max(-32768, std::min(32767, code & 8 ? sample - move : sample + move));
+                        index = std::max(0, std::min(88, index + (d < 4 ? -1 : 2 * (d - 3))));
+                        samples[first + (1 + i) * channels + channel] = static_cast<std::int16_t>(sample);
+                    }
+                }
+            }
+            return samples;
+        }
+        at += 8 + length + (length & 1);
+    }
+    return samples;
+}
+
+i32 g_otherRounding = 0;
+
+// Whether two decoders that differ do so by FFmpeg's rounding alone: ours
+// gives the format's samples, and FFmpeg's are those of the same codes
+// multiplied first.
+bool checkAdpcm(const std::vector<u8>& file, const std::vector<std::int16_t>& ours,
+                const std::vector<std::int16_t>& ffmpeg)
+{
+    const std::vector<std::int16_t> multiplied = adpcmSamples(file, true);
+    const std::size_t shared = std::min(multiplied.size(), ffmpeg.size());
+    if (!shared || ours != adpcmSamples(file, false)
+        || !std::equal(multiplied.begin(), multiplied.begin() + static_cast<i32>(shared),
+                       ffmpeg.begin()))
+        return false;
+    ++g_otherRounding;
+    return true;
+}
+
 void checkSound(i32 file, const Member& member)
 {
     std::vector<u8> bytes(member.size);
@@ -154,7 +234,8 @@ void checkSound(i32 file, const Member& member)
     const std::size_t longer = std::max(sound->samples.size(), other->samples.size());
     check(longer - shared <= 2048, member.name, "its length differs from FFmpeg's");
     check(std::equal(sound->samples.begin(), sound->samples.begin() + static_cast<i32>(shared),
-                     other->samples.begin()),
+                     other->samples.begin())
+              || checkAdpcm(bytes, sound->samples, other->samples),
           member.name, "its samples differ from FFmpeg's");
 }
 
@@ -226,6 +307,9 @@ void checkMovie(i32 file, const Member& member)
 
 // The music as the game plays it, frame by frame, against the file decoded
 // whole; then from places within it, as when a track is taken up again.
+// The player rounds each sample to the nearest number. FFmpeg's converter,
+// which makes the whole file's, rounds otherwise in its code for ARM64, so
+// they may be one step apart.
 void checkMp3(const std::string& path, const std::string& name, const platform::audio::Sound& whole)
 {
     platform::audio::SoundPointer music = platform::audio::openMp3(path.c_str());
@@ -240,9 +324,12 @@ void checkMp3(const std::string& path, const std::string& name, const platform::
     std::unique_ptr<platform::audio::Reader> reader = music->encoded->reader();
     auto same = [&](std::size_t from, std::size_t until) {
         for (std::size_t frame = from; frame < std::min(until, frames); ++frame) {
-            if (memcmp(reader->frame(frame), &whole.samples[frame * channels], 2 * channels) != 0) {
-                printf("  %s: frame %zu of %zu\n", name.c_str(), frame, frames);
-                return false;
+            const std::int16_t* played = reader->frame(frame);
+            for (std::size_t channel = 0; channel < channels; ++channel) {
+                if (std::abs(played[channel] - whole.samples[frame * channels + channel]) > 1) {
+                    printf("  %s: frame %zu of %zu\n", name.c_str(), frame, frames);
+                    return false;
+                }
             }
         }
         return true;
@@ -410,6 +497,8 @@ i32 main(i32 argc, char** argv)
     check(g_checked > 0, what, "nothing was checked");
     if (g_silentMovies)
         printf("%d movies have no sound track\n", g_silentMovies);
+    if (g_otherRounding)
+        printf("%d sounds are the format's, which this FFmpeg rounds otherwise\n", g_otherRounding);
     printf("%s: %d checked, %d failures%s\n", what.c_str(), g_checked, g_failed,
            platform::host::reported() ? ", and the port made a report" : "");
     return g_failed || platform::host::reported() ? 1 : 0;

@@ -15,6 +15,7 @@
 #include "sskilltraits.h"
 #include "struct.h"
 #include "adventure_info.h"
+#include "screen.h"
 
 class TAdventureMapWindow;
 class BlackBoxData;
@@ -292,6 +293,9 @@ extern u8 giCurWatchPlayerBit;
 
 extern i32 gbDrawingPuzzle;
 
+// The screen x of the first column that CompleteDraw draws at the moment.
+i32 tileViewOrigin();
+
 // Force the map origin to (0, 0) and draw a full shroud.
 extern i32 gbAllBlack;
 
@@ -362,6 +366,28 @@ enum EAdventureViewBounds {
     ADVENTURE_VIEW_HEIGHT = ADVENTURE_VIEW_BOTTOM - ADVENTURE_VIEW_TOP
 };
 
+// The adventure map's own view. On a wide display (ResourceManager/screen.h)
+// it has more columns than the bounds above. Those stay what the puzzle map,
+// the computer players, the path search and Dimension Door use. The middle
+// column is always where it was, and the outermost ones may be cut:
+//
+//   screen x  -128 -124                                 732 736     932
+//               |---+------------------+-----------------+---+--------|
+//               |   |<---- 13 ----> middle <---- 13 ---->|    panel   |
+inline i32 mapViewExtraColumns()  // on each side
+{
+    const i32 shown = screenMargin() - ADVENTURE_VIEW_LEFT;
+    return shown <= 0 ? 0 : (shown + ADV_TILE_SIZE - 1) / ADV_TILE_SIZE;
+}
+inline i32 mapViewColumns() { return ADV_TILE_COLUMNS + 2 * mapViewExtraColumns(); }
+// The middle column, where the hero stands.
+inline i32 mapViewTileX() { return mapViewColumns() / 2; }
+// The left edge of the first column, part of which the frame covers.
+inline i32 mapViewOrigin() { return -mapViewExtraColumns() * ADV_TILE_SIZE; }
+inline i32 mapViewLeft() { return ADVENTURE_VIEW_LEFT - screenMargin(); }
+inline i32 mapViewRight() { return ADVENTURE_VIEW_RIGHT + screenMargin(); }
+inline i32 mapViewWidth() { return mapViewRight() - mapViewLeft(); }
+
 // Both map windows draw into the same square radar.
 enum EAdventureRadarBounds {
     ADVENTURE_RADAR_LEFT = 630,
@@ -383,7 +409,7 @@ enum EHeroMovePhase {
 class advManager HOMM3_FINAL : public baseManager {
 public:
     // The clip rectangle of the adventure map view.
-    static const SLimitData mapLimits;
+    static SLimitData mapLimits();
 
     // NONE and HOLD have no timeout. A resource message stays up for
     // five seconds, compared with three for most other messages.
@@ -406,16 +432,17 @@ public:
     };
     enum EHeroViewTile {
         HERO_VIEW_TILE_X = ADV_TILE_COLUMNS / 2,
+        // No column or row of the view, which begins at -1 (ColumnAt).
+        NO_HOVER = -2,
         HERO_VIEW_TILE_Y = ADV_TILE_ROWS / 2
     };
     // The moving hero occupies the middle tile of the lower row.
     enum ECursorDrawCell {
         CURSOR_DEST_Y0 = HERO_VIEW_TILE_Y - 1,
-        CURSOR_DEST_Y1 = HERO_VIEW_TILE_Y,
-        CURSOR_DEST_X0 = HERO_VIEW_TILE_X - 1,
-        CURSOR_DEST_X1 = HERO_VIEW_TILE_X,
-        CURSOR_DEST_X2 = HERO_VIEW_TILE_X + 1
+        CURSOR_DEST_Y1 = HERO_VIEW_TILE_Y
     };
+    static i32 cursorDestX0() { return mapViewTileX() - 1; }
+    static i32 cursorDestX2() { return mapViewTileX() + 1; }
     enum EObjectDrawLayer {
         OBJECT_DRAW_LAYER_HERO_FRONT = 1,
         OBJECT_DRAW_LAYER_HERO_BACK = 2,
@@ -423,9 +450,10 @@ public:
     };
     enum EHoverBounds {
         HOVER_SCROLL_MARGIN = 16,
-        HOVER_SCROLL_RIGHT = 784,
         HOVER_SCROLL_BOTTOM = 584
     };
+    static i32 hoverScrollLeft() { return HOVER_SCROLL_MARGIN - screenMargin(); }
+    static i32 hoverScrollRight() { return 784 + screenMargin(); }
     enum ECloudDrawFrame {
         CLOUD_DRAW_FRAME_1 = 1,
         CLOUD_DRAW_FRAME_3 = 3,
@@ -799,7 +827,7 @@ public:
     // The center tile is nine columns from the left and eight rows down.
     type_point get_map_center() const
     {
-        return type_point(map_origin.x + HERO_VIEW_TILE_X,
+        return type_point(map_origin.x + mapViewTileX(),
                           map_origin.y + HERO_VIEW_TILE_Y,
                           map_origin.z);
     }
@@ -858,7 +886,8 @@ public:
     void VWDrawBoatPartShadow(i32 part, TDrawParts& boatParts, i32 baseX,
                               i32 baseY, i32 tilex, i32 tiley, i32 tilew,
                               i32 tileh);
-    void DrawAdventureMapGems();
+    void DrawAdventureMapGems(bool onPuzzle = false);
+    i32 RadarLeft() const;
     i32 MoreTreesNear(type_point point);
     void PuzzleDraw(i32 startX, i32 startY, i32 z, i32 ultX, i32 ultY);
     void ViewPuzzle();
@@ -918,6 +947,48 @@ public:
     void ForceNewHover();
     void ScreenScroll(EMapDirection iDir, i32 bChangeMouse);
     void CheckScreenScroll();
+    // The way that a pointer at the edge of the screen scrolls.
+    EMapDirection PointerEdge();
+    // Whether the map rests, so that the screen may change its width.
+    bool MayFitScreen() const;
+    // Each margin grew by that many pixels, and the view by that many columns
+    // on each side. Draws the map again.
+    void FitScreen(i32 wider, i32 moreColumns);
+    // Dimension Door and Scuttle Boat reach what the original's 19 columns
+    // showed, however wide the display is. column is one of the view's.
+    static bool InSpellRange(i32 column);
+    // Shows the map so many pixels further east and south. False when it is at
+    // its end already.
+    bool ScrollByPixels(i32 dx, i32 dy);
+#if HOMM3_SMOOTH_MAP
+    // Moves the map until the square is in the middle, before a hero or a town
+    // there is chosen. Does nothing where the player does not look at the map.
+    void GlideTo(type_point point);
+    // Whether the map may still stand where the player left it as their turn
+    // begins, to glide from there.
+    bool GlidesFromLastTurn(type_point origin);
+    bool SlideMap();
+    void DrawMapStrip(i32 left, i32 top, i32 right, i32 bottom);
+    void DrawChangedSquares(bool animated, bool cycled);
+    bool SquareChanges(i32 x, i32 y, bool animated, bool cycled);
+    void KeepMapPicture();
+#endif
+    void DrawSquares(i32 start_x, i32 start_y, i32 z, const RECT& squares);
+    // The view's column and row at a place of the screen, also while the map
+    // stands between squares; -1 for a square that is cut by the view's edge:
+    //
+    //     view            |<- 0
+    //     squares    |----|--+-------+
+    //     column      -1        0
+    i32 ColumnAt(i32 x) const;
+    i32 RowAt(i32 y) const;
+    // For a view that was put on another square, which it then shows whole.
+    void AlignMap() { scrollX = scrollY = 0; }
+    bool IsBetweenSquares() const;
+    void MoveMapOrigin(i32 newMapOriginX, i32 newMapOriginY);
+    // Has the map stand so that point is at x and y of the screen when it is
+    // shown next.
+    void PlaceMap(type_point point, i32 x, i32 y);
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
     void LoadRemote(bool makeOrig);
@@ -934,8 +1005,10 @@ public:
     void DisableButtons();
     void EnableButtons();
     i32 MouseInScrollZone();
-    void VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
-                        i32 drawheight);
+    void VWDrawSquares(i32 startX, i32 startY, i32 z, i32 left, i32 top,
+                       i32 right, i32 bottom);
+    void VWDrawSigns(i32 startX, i32 startY, i32 z, i32 drawwidth,
+                     i32 drawheight);
     u16 GetRouteArray(i32 x, i32 y, i32 z);
 
 private:
@@ -954,6 +1027,9 @@ public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);
 
     void animate_move(class hero* curr, EMapDirection direction, i32 xInc, i32 yInc);
+#if HOMM3_SMOOTH_MAP
+    void walk_smoothly(i32 xInc, i32 yInc, i32 steps, i32 stepDelay);
+#endif
     i32 ValidMove(const class hero* currHero, EMapDirection direction, i32 bWithEvent,
                   bool normal_move_only);
     i32 ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);

@@ -86,6 +86,12 @@ public:
     {
         UpdateScreen(limits.iMinX, limits.iMinY, limits.Width(), limits.Height());
     }
+    // The pointer's x for a window. Beside a window that fills the game's
+    // screen the pointer holds to the edge.
+    i32 PointerX(i32 x) const;
+    bool IsTopWindow(const heroWindow* window) const;
+    // Takes the width of a display that changed its shape, when it may.
+    void FitScreen();
     void FadeScreen(i32 inOut, i32 speed, bool expect_fadein);
     void ScreenShot();
     void SaveFizzleSource(i32 startX, i32 startY, i32 width, i32 height);
@@ -121,13 +127,32 @@ public:
     void FadeFromBlack(i32 speed);
 
 private:
+    bool MarginsAreOpenWithout(const heroWindow* leaving, bool& mapInStack) const;
+    void OpenOrCloseMargins();
+    void FrameMargins();
+    Bitmap16Bit* CopyMargins() const;
+    void DrawMargins(const Bitmap16Bit& margins);
+    void SaveMargins();
+    void RestoreMargins();
+    void ForgetShownMargins();
     void BlitToScreenWithPointer(i32 x, i32 y, i32 w, i32 h);
     void BlitToScreen(i32 x, i32 y, i32 w, i32 h);
 
 public:
+    // For a full-screen window that is drawn and shown before it opens.
+    void CloseMargins();
+    // Shows a picture of the game's own screen. The frame that the display
+    // still shows beside it stays, though the buffer has the map's margins.
+    void UpdatePicture();
     heroWindow* GetTopWindow() const { return tailWindow; }
 
 private:
+    // The map beside a full-screen window that was opened on it.
+    Bitmap16Bit* m_savedMargins;
+    // The frame beside such a window while the display still shows it and the
+    // map is back in the drawing buffer. NULL when both have the same.
+    Bitmap16Bit* m_shownMargins;
+
     heroWindow* headWindow;
     heroWindow* tailWindow;
 
