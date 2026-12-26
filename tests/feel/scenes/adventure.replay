@@ -29,8 +29,9 @@
 +0 key Escape
 +1000 key Escape
 +1000 key Escape
-+1500 key Tab
-+40 key N
+# The overview is still open, as Escape does not close it. No Tab here: it would
+# give the port's window a focus, and the Return below another meaning.
++1540 key N
 +40 key W
 +40 key C
 +40 key W

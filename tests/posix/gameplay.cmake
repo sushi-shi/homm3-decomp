@@ -5,7 +5,7 @@
 # games. Each run gets a fresh player folder in WORK. Then the recording:
 # the new game's input given as the host's and recorded, and the
 # recording replayed, which must give the same screenshots, sound and
-# saved games again.
+# saved games again. The same for a game played with the keys alone.
 #
 #   cmake -DPROGRAM=heroes3 -DDATA=/path/to/Heroes3 -DREPLAYS=dir -DWORK=dir
 #         -DCOMPARE_SAVES=homm3_compare_saves -P gameplay.cmake
@@ -101,6 +101,18 @@ if(NOT EXISTS "${WORK}/record-2/user/Games/porttest.GM1")
   message(FATAL_ERROR "the replayed recording did not save porttest")
 endif()
 
+# The same with the keys alone: the focus moves again as it did while it was
+# recorded.
+set(RUN_ENV "HOMM3_INPUT_RECORD=${WORK}/recording-3.replay")
+run(keyboard-1 keyboard.replay)
+set(RUN_ENV "")
+run(keyboard-2 "${WORK}/recording-3.replay")
+same("${WORK}/keyboard-1/shots" "${WORK}/keyboard-2/shots" "recorded and replayed focus")
+same("${WORK}/keyboard-1/user" "${WORK}/keyboard-2/user" "recorded and replayed player folder of the focus")
+if(NOT EXISTS "${WORK}/keyboard-2/user/Games/NEWGAMEq.GM1")
+  message(FATAL_ERROR "the game was not saved with the keys alone")
+endif()
+
 # Effects are heard with the music off: a walk's hoofbeats, and nothing
 # before it but the map's own sounds; with both volumes off, nothing.
 foreach(volume 5 0)
@@ -124,7 +136,8 @@ endfunction()
 expect(loud walk-5 25100 27000)
 expect(silent walk-0 0 27900)
 
-foreach(name walk-5 walk-0 new-1 new-2 load-1 load-2 record-1 record-2)
+foreach(name walk-5 walk-0 new-1 new-2 load-1 load-2 record-1 record-2
+        keyboard-1 keyboard-2)
   file(SIZE "${WORK}/${name}/shots/mix.wav" bytes)
   if(bytes LESS 1000000)
     message(FATAL_ERROR "${name}: no sound was rendered")

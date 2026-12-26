@@ -126,6 +126,9 @@ Files that only the other builds compile use C++17.
   the enclosure of Immersion's mice, which only Windows ever had.
 - [Keyboard.h](../include/Platform/Keyboard.h): the character a key types
   in the player's layout ([Keyboards](#keyboards)).
+- [Focus.h](../include/Platform/Focus.h): the thing of a window that the
+  player reaches without a mouse
+  ([Windows without a mouse](#windows-without-a-mouse)).
 - [Program.h](../include/Platform/Program.h),
   [Report.h](../include/Platform/Report.h) and
   [Disc.h](../include/Platform/Disc.h): the program's version, the debug
@@ -273,6 +276,36 @@ release's scan code tables answer, as on Windows. Recordings keep it
 sends one `WM_CLOSE`, as on Windows (SDL also reports the last window's
 close as a quit), so the game asks once whether to quit when a game is
 in progress and otherwise quits.
+
+### Windows without a mouse
+
+Every window can be used with the keyboard. Until Tab is pressed nothing
+differs from the original.
+
+| Key | Does |
+| --- | --- |
+| Tab | gives the window a focus, with a gold frame around it; then goes on in reading order, and back with Shift |
+| arrows | go to the next thing in that direction, choose a row of a list, set a slider or a volume |
+| Return, Space | press the focused thing; on a row that is chosen already they answer as OK does |
+
+The focus goes along into each window that opens. Other keys stay the
+game's, and so does everything on the adventure map, in View World and on the
+battlefield. The mouse ends it as soon as it moves or clicks. A text field
+keeps the keys that type, and Tab where that goes to the next field or opens
+the chat. While the focus leads, an arrow is no shortcut: in a town it does not
+show the next town.
+
+[focus.cpp](../src/Game/focus.cpp) knows what the game's windows hold and what
+lies in a direction ([Platform/Focus.h](../include/Platform/Focus.h)).
+[Hosted/Focus.cpp](../src/Platform/Hosted/Focus.cpp) knows the keys. It sends
+the game's mouse to the focused thing, so that hints and clicks are a mouse's,
+and the pointer is still drawn where the player left it. Another device, such
+as a gamepad, would call its `start`, `step`, `press` and `release`. The keys
+turn into moves and clicks on their way to the game, so a recording holds the
+player's own keys, and a replay can press Tab too.
+
+`HOMM3_WINDOW_FOCUS` has this in the builds other than Windows; there
+[focus.h](../include/Game/focus.h) does nothing.
 
 ### Movies
 
@@ -704,14 +737,14 @@ write `out/01-menu.bmp`. `HOMM3_AUDIO_RENDER` writes the sound to a WAV
 file (above). The hooks work with `SDL_VIDEODRIVER=dummy` or
 `offscreen`, without a display.
 
-[tests/posix/replay](../tests/posix/replay) holds the two scripts of the
+[tests/posix/replay](../tests/posix/replay) holds the scripts of the
 `gameplay` test. `new-game.replay` starts from an empty player folder,
 so the intro plays to its end; it opens New Game, Single Scenario and
 begins the first scenario of the list (Arrogance), closes its opening
 message, ends the turn, saves on day 2 as `porttest` and quits through
 System Options. `load-game.replay` starts from the folder that left,
 skips the intro, and loads `porttest.GM1` from Load Game, Single
-Scenario. [gameplay.cmake](../tests/posix/gameplay.cmake) runs each
+Scenario. `keyboard.replay` plays with the keys alone. [gameplay.cmake](../tests/posix/gameplay.cmake) runs each
 twice, rendering the sound to a file, and compares the screenshots, the
 sound and the player folders byte for byte.
 
@@ -1361,6 +1394,10 @@ Windows path needs it; each keeps the Windows behaviour.
 - For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
   `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`), and the shim's
   `winsock.h` names `u_long`, which musl gives only on request.
+- `winmgr.cpp`, `kb.cpp`, `mousemgr.cpp`, `singleselectionwindow.cpp` and the
+  players of films tell the focus about windows and films, and ask it where
+  the pointer is drawn and whether the arrows are meant for a list of saved
+  games ([Windows without a mouse](#windows-without-a-mouse)).
 
 ## Divergences from the original
 

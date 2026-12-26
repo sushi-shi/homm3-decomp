@@ -1,0 +1,46 @@
+# The windows without a mouse (docs/porting.md, "Windows without a mouse"),
+# from a fresh player folder. Tab gives the main menu a focus.
+250000 key Tab
++300 shot 01-menu
+# New Game, Single Scenario, then up to Show Available Scenarios.
++200 key Return
++2000 key Return
++3000 key Up
++200 key Up
++200 key Up
++200 key Up
++200 key Space
+# The list of scenarios, with the first one of it chosen again.
++2500 key Down
++300 shot 02-list
++200 key Up
++200 key Tab
++200 shot 03-after-the-list
++200 key B
+# The scenario's opening message, and the town.
++8000 shot 04-message
++200 key Return
++1500 key T
++300 key Return
++3000 key Up
++200 key Up
++300 shot 05-town
++200 key Escape
+# System Options, then Save Game as NEWGAMEQ.
++1500 key O
++1500 shot 06-options
++200 key S
++3000 key Q
++300 shot 07-save-name
++200 key Return
++3000 key Return
+# The saved game is in the list, and has the focus.
++500 key O
++1500 key S
++3000 shot 08-saved-game
++200 key Escape
+# A mouse that moves ends it.
++1500 key O
++1500 move 500 300
++300 shot 09-mouse
++100 exit 0

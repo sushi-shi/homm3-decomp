@@ -5,6 +5,7 @@
 list(TRANSFORM HOMM3_PLATFORM_SOURCES PREPEND "${PROJECT_SOURCE_DIR}/src/Platform/")
 add_library(Platform STATIC
   Absent.cpp
+  Focus.cpp
   Random.cpp
   Host.cpp
   Notice.cpp
