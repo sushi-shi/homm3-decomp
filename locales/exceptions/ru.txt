@@ -1,0 +1,20 @@
+# Russian (Buka, 2003): what stays in English, and why. See common.txt for the form of
+# a line and for what every language leaves in English.
+
+# Text files.
+artraits\.txt:(143|144|145):(0|22)	same	artifacts the game never gives out; Buka left them alone
+
+# Messages of the program, which Buka left in English.
+quest\.place\.underground	same	Buka missed it: the place of a monster in a quest
+town\.view\.income	same	seen only with the cheat that shows all towns; Buka left it in English
+startup\.error\..*	same	Buka left the messages of a failed start in English
+video\.needs_65536_colors	same	a Windows setting, which the port does not need; Buka left it in English
+exit\.error\..*	same	Buka left the messages of a crash in English
+network\.error\..*	same	names of DirectPlay's errors that Buka left in English; the port has no network play
+network\.connection\..*	same	names of kinds of connection, which Buka left in English; the port has no network play
+resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
+directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
+map\.error\..*	same	a damaged map, named for its author; the release has it in English
+
+# Slips of the release.
+calli10r\.fnt:.*	glyph	the release's font of the world view has no quotes, dashes and dots of three; its 14 labels there use none

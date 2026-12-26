@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil2.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8aff9d1998f745cf"
+msgstr "国王万岁"
+
+msgctxt "campaign.description"
+msgid "fnv:b8801040cfc80d04"
+msgstr "对于迪雅王国来说，在埃拉西亚的战争意义重大。战争过程中，我们削弱了敌人的力量，却壮大了己方亡灵军团的实力。这支伟大的军队终将为我们占领整个埃拉西亚！"
+
+msgctxt "scenario.1.region"
+msgid "fnv:23128c66a62847a5"
+msgstr "把我们赶出埃拉西亚的格芬哈特国王已经死了。尼根和欧弗军队的入侵已为我们创造了相当有利的条件。现在我们已具备了入侵埃拉西亚的实力。不过，我们还需要一名谋士。你必须找到格芬哈特国王的陵墓。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:fee7d9586ef26280"
+msgstr "为了我们的民族，必须杀死那个把我们赶出埃拉西亚的人。尼根和欧弗的入侵帮了我们一个意想不到的大忙。现在埃拉西亚横尸遍野，对于巫师们来说，这是个收获的季节，战斗的季节。凯瑟琳王后是个可怕的对手，为了战胜埃拉西亚的残余军队，我们需要一个比她更具智慧的谋士。我们有一个计划，一个极具讽刺性的计划。当凯瑟琳准备与尼根和欧弗决一死战时，你潜入埃拉西亚，找到格芬哈特国王的陵墓。不过，你得小心，那里防备森严。找到陵墓之后，我们就能让死去的国王复活，加以利用。在格芬哈特国王的统领下，他以前的家园就将成为我们的天下。"
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:004febf1c93ed2f3"
+msgstr "格芬哈特国王复活了，但前国王维玛却遭遇不测。格芬哈特国王掌握了兵权，并且登上了王位。他对不死之师的驾御是我们从未见过的，这预示着我们的入侵将一切顺利。不过，我们的大臣已开始观察新国王，寻找他的弱点。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:9ff261fa78aaa5ff"
+msgstr "我们已经在埃拉西亚的边境找到一个好地方，在那里我们可以为军队征集足够的士兵，却不会被埃拉西亚的部队发现。组建军队，要快。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:757c0ee35741d11a"
+msgstr "在对埃拉西亚发动大规模的入侵之前，我们还需进一步充实队伍。埃拉西亚的民众正是我们的征募对象。侵入那里，复活死尸，招募我们所需的部队。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:cc3aaf73f3671fef"
+msgstr "有位骑士不愿加入我们对埃拉西亚的入侵行动。他认为，不加入这场战争，他的土地就不会遭到埃拉西亚人的反攻。我们该给他一个小小的教训。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:9493706d0d22c2d2"
+msgstr "一位名叫莫特的死亡骑士，拒绝服从格芬哈特国王的命令。对此我们要杀一儆百，以杜绝此类事件再度发生。莫特夹在他的部队当中，你得混入他的队伍，杀掉并取代他。在他死后，复活他的尸体，让他加入你的队伍。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:22025db5b6e62ab5"
+msgstr "格芬哈特国王已经决定开始发动进攻。从迪雅来的军队也将进入埃拉西亚。你此次攻击的目标由格芬哈特国王亲自制定。牢记，只准成功，不许失败。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:351b54b5a755471d"
+msgstr "埃拉西亚的军队就在我们面前，决一死战的时刻到了。格芬哈特国王曾训练过他们的将军，对他们的作战策略了如指掌。士气是此次战役成败的关键，但对不死之师而言，士气却无关紧要。一旦我们用他们的尸体来扩充我们的队伍，我们就会变得更强大，而他们的士气就会低落。这样我们就可以将他们一举歼灭，而格芬哈特国王就又能主宰埃拉西亚了。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:2b7fb162e175f207"
+msgstr "怪兽之心"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:6f6fe7f7c7b6252f"
+msgstr "胜利条件；你必须在三个月内带着禁锢之灵到斯通城堡。找到那个占卜人并实现他的愿望，之后你将可以带奖励到下一个场景。"
+
+msgctxt "scenario.1.town.18.23.0.name"
+msgid "fnv:073c9fdc16df5b6e"
+msgstr "斯通城堡"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:a379ff0d51d48229"
+msgstr "侦探告诉我们格芬哈特国王的墓穴位于斯通城堡，那个地方靠近埃拉西亚的北方边界，正与尼根和欧弗处于交战状态。将之找到并且打开坟墓之后，我们就能使国王的躯体复活。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:9b6d15ff72495966"
+msgstr "你还必须找到禁锢之灵，将之带往斯通城堡，我们需要它来进行国王复活的仪式。不过行动必须迅速，如果灵魂消散的话，国王的躯体将变得毫无价值。 "
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:6cc1858d2ea6a998"
+msgstr "狩猎季节"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a530c17221c301f2"
+msgstr "胜利条件：你必须在三个月内为军队配备总共2500个骷髅兵。地图上的某些守卫只会让带着特定宝物的英雄通过，但那件宝物将随你进入下一场景。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:4b0d038e8c044ab9"
+msgstr "我们必须在三个月内出其不意地进攻埃拉西亚。然而，我们的兵力还不足以进行大规模的出击。我们需要你利用埃拉西亚边界周围的生物，培养出足够的骷髅兵以保证我们发起战役。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7c7a2047c594fdab"
+msgstr "你必须迅速调动军队，在三个月之内出其不意地攻击埃拉西亚。在此期间你至少要为我们提供2500个骷髅兵。如果你做不到的话，我们就再也没有机会去对付埃拉西亚了。千万不能有误！"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:52e1715b1313dd38"
+msgstr "你收到上司的来信：“开局干得很漂亮，但是你只剩下三个星期去完成你的使命了。”"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:ef29662e7309edf0"
+msgstr "你收到上司的来信：“我相信你的工作又有了进展。记住：我们至少要2500个骷髅兵，现在离发起攻击只剩下二个星期了。”"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fef0505cd220ee9c"
+msgstr "你收到上司的来信：“还有一个星期我们就要在埃拉西亚发起攻击了。2500个骷髅兵是我们成败的关键。我相信你知道我们不允许失败。”"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:8be8cd013dcacda2"
+msgstr "你的一个参谋靠近说：“我们得知山德鲁和他的军队正被囚禁在此地。如果你能找到并解救他，他必定会在征途中帮助我们。”"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:12a950832e623a0b"
+msgstr "肉体的惩罚"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7009e1c6f51020b1"
+msgstr "胜利条件：你必须打败莫特骑士。地图上的某些守卫只会让带着特定宝物的英雄通过，但那件宝物将随你进入下一场景。"
+
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:1e116919b5200013"
+msgstr "莫特"
+
+msgctxt "scenario.3.player.1.hero.70.name"
+msgid "fnv:1e116919b5200013"
+msgstr "莫特"
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:5548e2c4a226321c"
+msgstr "漩涡是通往死洞的出入口，而带魔力项圈是钥匙。"
+
+msgctxt "scenario.3.object.63.66.0.hero.name"
+msgid "fnv:1e116919b5200013"
+msgstr "莫特"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:c7dde834ac83ad96"
+msgstr "你收到格芬哈特国王的一封信。信中说：“指挥官：莫特骑士虽然是我的一个将军，但是别指望他会执行我的命令，因为他不同意我们进攻埃拉西亚。庆幸的是我们的计划并不需要他。”"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:b1a199e271bd1646"
+msgstr "“尽管如此，我们仍然需要他的军队；我不能允许他不服从命令却不受惩罚。你的任务是找到并且杀掉他。然后召回他的鬼魂为你的军队效劳。做成这件事，你就可以取代他成为我的新将军。”"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:26c8964a7b064bf7"
+msgstr "凝视着这位拥有不死之身的国王的来信，你不禁倒抽一口凉气,赶紧写信回答“请放心！”"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:ab8ba68a78973ad6"
+msgstr "日日夜夜"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "胜利条件：你必须占领敌军所有的城镇和城堡，击败敌方所有的英雄。地图上的某些守卫只会让带着特定宝物的英雄通过。"
+
+msgctxt "scenario.4.object.56.79.0.artifact.message"
+msgid "fnv:de8a21113188298c"
+msgstr "预言家很久以前就预言你将会得到传说中的泰坦之剑，你希望得到它吗？"
+
+msgctxt "scenario.4.object.50.79.0.artifact.message"
+msgid "fnv:54f0b47604a47ccf"
+msgstr "预言家很久以前就预言你将会得到传说中的泰坦战甲，你希望得到它吗？"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:e88c879588c6b5ad"
+msgstr "你从格芬哈特国王那里接到命令：向埃拉西亚边界的三个要寨发起攻击。开始时不会遭到很强的抵抗，但是你一定要在他们的救兵到达之前迅速攻克这块地方。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:75dc36cac64fa554"
+msgstr "很显然，格芬哈特国王渴望重获埃拉西亚的王位，但是这次他会作为一个胜利者去夺回王位。即使在此地你也可以闻到戮杀的血腥味。现在就出发，时机终于来了。"

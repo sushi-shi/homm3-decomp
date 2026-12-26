@@ -78,6 +78,14 @@ void TSubWindow::SaveBackground()
     PollSound();
 }
 
+#if HOMM3_FIX_DRAWING
+void TSubWindow::ReplaceBackground(const Bitmap16Bit& screen)
+{
+    if (Background)
+        Background->Grab(&screen, X + ParentWindow->x, Y + ParentWindow->y);
+}
+#endif
+
 void TSubWindow::RestoreBackground()
 {
     if (!Background)

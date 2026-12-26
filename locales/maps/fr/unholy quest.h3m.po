@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unholy quest.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:ec37175cf71ad86e"
+msgstr "La Croisade Souterraine"
+
+msgctxt "map.description"
+msgid "fnv:4c2821779b6ca330"
+msgstr "Loin sous la surface de notre monde paisible se tapissent les plus effroyables monstres de la création. Ils s'apprêtent à surgir des profondeurs pour s'emparer du monde et s'en repaître. Partez sans attendre, et pourfendez-les avant qu'il ne soit trop tard."
+
+msgctxt "object.70.68.0.monster.message"
+msgid "fnv:f5e97d8f09f6271f"
+msgstr "Par Dieu, laissez-nous vous aider dans votre quête."
+
+msgctxt "object.72.70.0.monster.message"
+msgid "fnv:c2d7d0ec988d0f48"
+msgstr "Monsieur, nous sommes volontaires pour intégrer vos rangs."
+
+msgctxt "object.70.71.0.monster.message"
+msgid "fnv:6ad00a4f97624ace"
+msgstr "Nous sommes prêts à mourir pour la cause, emmenez-nous."
+
+msgctxt "object.69.74.0.monster.message"
+msgid "fnv:807c0eae71076220"
+msgstr "L'ennui nous accable, nous sommes prêts à vous servir."
+
+msgctxt "object.67.73.0.sign.text"
+msgid "fnv:e8aa793f7e888484"
+msgstr "\"Noma Flactis Xombuxer\". Attendez un peu... Est-ce que ça ne veux pas dire, \"Abîme des Démons du Feu?\""
+
+msgctxt "object.66.70.0.artifact.message"
+msgid "fnv:8530b41e754ea27c"
+msgstr "Un Diablotin monte la garde. Il s'adresse à vous en ces termes: \"Au large, poussière, je garde ce présent pour mon Seigneur et Maître. Il sera bientôt là et tout nous appartiendra!\""
+
+msgctxt "object.66.80.0.monster.message"
+msgid "fnv:b701847c19a5e843"
+msgstr "J'ai rassemblé mes affaires et j'attends un navire. Je veux tout oublier. Et que plus jamais personne ne me demande de retourner là-bas, dans le monde effroyable du dessous. Quelle folie! "
+
+msgctxt "object.71.76.0.monster.message"
+msgid "fnv:8607b6a0e7f702be"
+msgstr "Laissez moi en paix. Je suis un échappé des Enfers. Je me suis caché dans cette forêt.  Recherchez les restes de mes compagnons, ils ne trouveront sinon jamais le repos éternel."
+
+msgctxt "object.130.96.0.monster.message"
+msgid "fnv:4398d28c314bd2fa"
+msgstr "Nous vous attendions. Ici, la plupart vous soutiennent et veulent vous rejoindre, mais quelques-uns dans les Châteaux se terrent, terrorisés, préférant mourir de votre main plutôt que de retourner là-bas. Partons dès aujourd'hui et combattons cette ignominie!"
+
+msgctxt "object.130.110.0.sign.text"
+msgid "fnv:37c83133ce359ef1"
+msgstr "Mort-vivants, Passez Votre Chemin!"
+
+msgctxt "object.135.109.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Allez-vous en avec tous ces squelettes! Il vous faut une nouvelle armée pour vaincre les Enfers, et ici vous trouverez tout ce dont vous avez besoin. Faites-en bon usage, et punissez la Maline, Fiona. "
+
+msgctxt "object.132.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Allez-vous en avec tous ces squelettes! Il vous faut une nouvelle armée pour vaincre les Enfers, et ici vous trouverez tout ce dont vous avez besoin. Faites-en bon usage, et punissez la Maline, Fiona. "
+
+msgctxt "object.134.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Allez-vous en avec tous ces squelettes! Il vous faut une nouvelle armée pour vaincre les Enfers, et ici vous trouverez tout ce dont vous avez besoin. Faites-en bon usage, et punissez la Maline, Fiona. "
+
+msgctxt "object.136.135.0.monster.message"
+msgid "fnv:716865f880021059"
+msgstr "Nous nous sommes préparés longuement et sommes prêts à mourir pour notre idéal commun, mais l'idée de devoir s'allier à ceux qui ont combattu au côté de la Mort nous préoccupe fortement. Nous hésitons."
+
+msgctxt "object.60.125.0.monster.message"
+msgid "fnv:35beafee670fa26e"
+msgstr "Nous rejoindrons votre quête et combattrons Fiona à vos côtés si vous m'aidez à reprendre ce Château. "
+
+msgctxt "object.13.10.1.monster.message"
+msgid "fnv:e94c0635d6d8d6e9"
+msgstr "Nos vieux os fatigués ont été asservis depuis si longtemps. Votre armée n'a aucune chance ici-bas. Renvoyez-nous et cherchez de nouveaux alliés."
+
+msgctxt "object.1.23.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "ON DESCEND!"
+
+msgctxt "object.9.53.1.monster.message"
+msgid "fnv:f45d07ca35e3046c"
+msgstr "Venez vite! Nous nous sommes emparés d'une garnison et nombreux sont ceux qui attendent de vous rejoindre."
+
+msgctxt "object.24.134.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "ON DESCEND!"
+
+msgctxt "object.57.100.1.monster.message"
+msgid "fnv:f1e9c9f61a668dcb"
+msgstr "Suivez le Soufre!"
+
+msgctxt "object.93.133.1.monster.message"
+msgid "fnv:e1be227f50271742"
+msgstr "Pourquoi avoir recruté ces morts? Il fallait laisser leurs os reposer en paix. Battez-vous, puis suivez ce tunnel qui mène au Pays des Bienheureux. Vous devez être purifié. "
+
+msgctxt "object.67.106.1.sign.text"
+msgid "fnv:1f6b8a40b6b9b30c"
+msgstr "Ne faites pas confiance aux Squelettes"
+
+msgctxt "object.62.105.1.monster.message"
+msgid "fnv:96909753ac246735"
+msgstr "Nous vous avons aidé de notre mieux, mais il est temps pour vous de sortir d'ici. Du balai!"
+
+msgctxt "object.90.54.1.sign.text"
+msgid "fnv:a77eee285b19b3a9"
+msgstr "PRENEZ GARDE, JE VIS!"
+
+msgctxt "object.25.18.1.monster.message"
+msgid "fnv:782275513bbb3d79"
+msgstr "Vous nous avez trouvé. Nous nous étions cachés en espérant que nos éclaireurs vous trouveraient."
+
+msgctxt "object.79.67.1.sign.text"
+msgid "fnv:42817c996f9fe0af"
+msgstr "Raccourci, Par Ici!"
+
+msgctxt "object.67.90.1.monster.message"
+msgid "fnv:363b9a5e806a25af"
+msgstr "Honte à toi! Ne suis pas le Soufre! Suis plutôt les Gemmes si tu veux être sauvé!"

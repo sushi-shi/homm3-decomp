@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "勝利的關鍵"
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "有一場戰爭就要開始了，兩方軍隊目前只被一條重兵防禦的山路隔開而已。"
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "四百年來，位於你的王國和北方各國之間的邊境守衛一直能夠防止敵人侵入。然而如今你的占星術師相信北方各國已經蠢蠢欲動了，你應該要先下手為強，但是你仍需要先整頓出強大的軍隊才行。"
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "擴增你的軍隊，當你準備就緒時，命令你的邊境守衛退後。主動消滅敵軍威脅的時刻已經到了，不要再只是一味地阻擋與防禦了。"

@@ -1,0 +1,190 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: neutral1.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8c8797d26038e7b2"
+msgstr "Válečná kořist"
+
+msgctxt "campaign.description"
+msgid "fnv:7490b71634d13778"
+msgstr "V době nepokojů ti tví žoldáci mohou přinést velkou slávu. Na východě se Erathie brání zuřivému náporu Nighonu, čímž se objevuje možnost zabrat zem na západě. Země Erathie jsou naše."
+
+msgctxt "scenario.1.region"
+msgid "fnv:3f799f296f5306cd"
+msgstr "Král Tatalie Tralossk ti nabídl uzavření žoldácké smlouvy, která by mu měla zabezpečit pro jeho národ jednou provždy něco víc, než jen zemi plnou močálů a bažin. Chce využít roztržení Erathie a rozhodl se, že je právě vhodná doba pro rozšíření Tatalianských hranic."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:25ae2a62e083e599"
+msgstr "Milorde, jak jste správně předpokládal, smrt krále Griffiního Srdce poskytla příležitost pro uplatnění vašich žoldáckých schopností. Kontaktoval nás posel z Tatalie, v zájmu samotného krále Tralosska. Před dvaceti roky, sledujíc četné pohraniční šarvátky podél západního břehu Erathie, podepsala Tatalie smlouvu o zastavení nepřátelských akcí. Král Griffiní Srdce je však mrtvý a smlouva zemřela s ním. Tatalijská armáda nikdy neměla sklony k agresivní taktice. Jejich množství je nespočetné a pokud se jednou zmocní Erathie, už se jí nevzdají. Potřebují ale schopné vůdce, kteří by vedli jejich hrdiny při rozšiřování hranic země a shromažďování rostoucí populace."
+
+msgctxt "scenario.2.region"
+msgid "fnv:8e4107c4b5e14ef2"
+msgstr "Vévoda Winston Boragus, vůdce Krewlodu, ti nabídl uzavření žoldácké smlouvy, abys podnikl sérii nájezdů na území Erathie. Jejich cílem bude nashromáždění dostatečného množství zlata, které by umožnilo armádám Krewlodu zakoupení všeho, co je potřeba pro ... jiné věci."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:062aa382b50a18cc"
+msgstr "Tvoje vlohy upoutaly pozornost barbarských národů Krewlodu. Jejich šarvátky s vojsky Erathie na jejich východní hranici jsou legendární. Mají hodně zásluh na zakalení Erathianské armády. Jejich nedávný nájezd na hranici skončil vítězstvím a kupodivu získali hodně zajatců. Při výslechu zajatců se potvrdily jejich dohady. Bez krále Griffiního Srdce Erathie ztratila svoji duši. Tvým cílem bude drancování Erathianské země, kam až z Krewlodu dosáhneš. Po nashromáždění dostatečného množství surovin začnou rokování o válce. Do té doby potřebujeme tvoji nestrannou pomoc. Pokud budeš dopaden, Krewlod bude tvrdit, že jsi pouze horlivým vůdcem svého klanu jednajícím na vlastní pěst bez ohledu na zájmy celého státu."
+
+msgctxt "scenario.3.region"
+msgid "fnv:05483c0ef3704640"
+msgstr "Král Tralossk z Tatalie a vévoda Boragus z Krewlodu požadují tvoje služby. Oba národy si dělají nárok na poslední kousek země mezi jejich zeměmi. Ironii je, že ta země nemá skoro žádnou cenu. Musíš se rozhodnout, do koho služeb se dáš najmout. Volba je jen na tobě."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c540e7a838fa1b92"
+msgstr "Představitelé z Tatalie a Krewlodu vyhledali tvoje služby... znovu. Oba národy si dělají nárok na poslední kousek území mezi jejich zeměmi. V této oblasti ještě zůstalo několik Erathianských hradů. Nejsou nic víc, než znamení odporu. Většina zuřivých bitev se odehraje mezi Tatalii a Krewlodem. Ironii je, že ten kousek země nemá skoro žádnou cenu. Je to válečná hranice. Tatalie usiluje o další rozšíření její moci z nížin do hor. Krewlod chce zastavit postup Tatalie předtím, než dosáhne k jeho severní hranici. Nezáleží, na kterou stranu se přidáš, druhá tě stejně bude považovat za zrádce. Vybírej rozumně. Zvol si vítěznou stranu. Od toho závisí tvůj život."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:ea08900706ea7bbb"
+msgstr "Hranice"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:7742d38f0c3c9482"
+msgstr "Abys vyhrál, musíš obsadit všechny doly. Tví hrdinové v tomto scénáři mohou postoupit maximálně na 12. úroveň. Osm nejsilnějších budeš mít s sebou na začátku závěrečného scénáře tohoto tažení."
+
+msgctxt "scenario.1.object.48.25.0.sign.text"
+msgid "fnv:504446ff3dea4864"
+msgstr "Vítejte v Tatalii."
+
+msgctxt "scenario.1.object.49.28.0.sign.text"
+msgid "fnv:3f3452d8f499fd2e"
+msgstr "Vítejte v Erathii."
+
+msgctxt "scenario.1.object.27.24.0.sign.text"
+msgid "fnv:bec4af230a5ab9c3"
+msgstr " Šestý chrám Tatalie"
+
+msgctxt "scenario.1.object.9.28.0.sign.text"
+msgid "fnv:b2a58fb942691736"
+msgstr "Abdulova továrna na obléhací stroje. Pouze za hotové."
+
+msgctxt "scenario.1.object.60.11.0.sign.text"
+msgid "fnv:e2bb7bf3e29c8be1"
+msgstr "Vesnice Saurian - hosté nejsou vítáni!"
+
+msgctxt "scenario.1.object.32.8.0.monster.message"
+msgid "fnv:30fa5414a763402f"
+msgstr "Tito gnolové jsou hlídáním tohoto stanu znuděni a po krátkém jednání se rozhodnou jít s tebou."
+
+msgctxt "scenario.1.object.10.9.0.sign.text"
+msgid "fnv:7f721677b47ff7a3"
+msgstr "Královská jachta - pouze pro velvyslance!"
+
+msgctxt "scenario.1.object.42.19.0.event.message"
+msgid "fnv:a2a16b88c9696311"
+msgstr "Vedle cesty se ukázala malá skupina gnolů. Blíží se k tobě (v poklidu) a jejich vůdce ti čte oficiální prohlášení: \"Tato vojenská jednotka chce bojovat za větší slávu Tatalie. Zařaď ji do svého vojska. Podepsán král Tralossk.\""
+
+msgctxt "scenario.1.object.44.64.0.sign.text"
+msgid "fnv:8132de6365bf9edd"
+msgstr "Abdulovo výcvikové středisko obrany - všichni jsou vítáni!"
+
+msgctxt "scenario.1.object.57.71.0.event.message"
+msgid "fnv:0f6e39c1ae5344bd"
+msgstr "Tato silnice vede hluboko do Erathie, ale než se po ní vydáš, měl bys zabezpečit tuto oblast."
+
+msgctxt "scenario.1.object.31.47.0.sign.text"
+msgid "fnv:47d5951704cf3648"
+msgstr "Bludičky - nerušit!"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:540ac1cfc6b33c64"
+msgstr "První rozkazy od krále Tralosska jsou jednoduché: obsaď všechny doly v této oblasti. Pak budou mít armády Tatalie k dispozici potřebné zdroje surovin pro zorganizování válečného tažení proti Erathii."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:656e87d1ad84b605"
+msgstr "Mám pro tebe jednu dobrou, ale bohužel i jednu vysloveně špatnou zprávu. Dobrá zpráva je, že tři strážní hlídky v oblasti jsou z války na východě dost vyčerpané. Špatná zpráva je, že mohou povolat posily rychleji, než by se nám líbilo. Takže musíš jednat rychle."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:8632a03ed9bbc454"
+msgstr "Pochopitelně bys měl eliminovat odpor v oblasti, pak můžeme naši smlouvu ukončit, pokud se ti to bude hodit..."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:d10a48483c3e7a2f"
+msgstr "Honba za zlatem"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:3a30241b192c7579"
+msgstr "Abys vyhrál, musíš nashromáždit 200.000 zlatých. Postup tvých hrdinů bude limitován 12. úrovní, ale osm nejlepších postoupí do závěrečného scénáře tohoto tažení."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:11c007dccf6ec0ee"
+msgstr "Uplynulo hodně času od doby, kdy jste se na naší východní hranici utkali s jednotkami Erathie. Mnoho našich vojáků vděčí jejich bojovníkům za to, že se z nich stali lepší a vytrvalejší válečníci. Náš nedávný nájezd na jejich hranici skončil vítězstvím, ale také přinesl neočekávané množství vězňů."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:5df44a252d86205e"
+msgstr "Výslech těchto vězňů potvrdil naše dohady - bez svého krále ztratila Erathie svou duši. Naším cílem není začít válku, ale rychle vyplenit zemi, kam až budeme moci dosáhnout. Až budeme mít dostatečné zdroje, které potřebujeme... můžeme začít uvažovat o válce."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:779778cab7e32064"
+msgstr "Potom po tobě budeme chtít, abys napadl území Erathie až k naší bezprostřední východní hranici. Pokud bys byl lapen, prohlásíme, žes jenom příliš horlivý vůdce svého klanu, jednající na vlastní pěst."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:5cd95180e61313fb"
+msgstr "Budeš dobře placen, ale za ty peníze budeme požadovat dobrou práci. Vévoda určil, že Krewlod potřebuje alespoň 200.000 zlatých. Hodně štěstí."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:cf00e18fd595501a"
+msgstr "Chtíč "
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9d886f115f428c98"
+msgstr "Abys vyhrál, musíš obsadit všechna města a hrady a porazit všechny nepřátelské hrdiny. Ať již hraješ za jakoukoliv stranu, ta druhá tě bude navždy považovat za zrádce."
+
+msgctxt "scenario.3.object.46.66.0.sign.text"
+msgid "fnv:38b8d319d1f4f28c"
+msgstr "Jižní cesta"
+
+msgctxt "scenario.3.object.60.16.0.sign.text"
+msgid "fnv:a7a1358c04d32daa"
+msgstr "Severní cesta"
+
+msgctxt "scenario.3.object.96.43.0.sign.text"
+msgid "fnv:1b72f59484ee91e2"
+msgstr "Vilová čtvrť goblinů "
+
+msgctxt "scenario.3.object.87.57.0.sign.text"
+msgid "fnv:1ec33d737937ed15"
+msgstr "Ulice skřetů "
+
+msgctxt "scenario.3.object.43.66.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Z křoví najednou vyskočila tlupa banditů a zaútočila!"
+
+msgctxt "scenario.3.object.76.15.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Z křoví najednou vyskočila tlupa banditů a zaútočila!"
+
+msgctxt "scenario.3.object.50.14.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Z křoví najednou vyskočila tlupa banditů a zaútočila!"
+
+msgctxt "scenario.3.object.27.60.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Z křoví najednou vyskočila tlupa banditů a zaútočila!"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:f17dd08912b73556"
+msgstr "Dostal jsi zprávu od krále Tralosska - \"Jsem potěšen, že sis zvolil naši stranu. Tvé znalosti těch tupých barbarských bojovníků budou naší výhodou. Avšak vévoda Boragus nechal pravděpodobně na tvou hlavu vypsat odměnu, protože tě považuje za zrádce.\""
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0d4caa8eb3324ab9"
+msgstr "\"Tohle bude poslední boj. Přejeme si rozšíření našich hranic do hor Krewlodu, oni si naopak přejí nás zastavit. Síly Erathie budou s největší pravděpodobností polapeny uprostřed, ale s tím my prostě nemůžeme nic dělat. Ať už si to přejeme, nebo ne.\""
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:73e98e97c976d470"
+msgstr "\"Uspěj a celá Tatalie tě bude zbožňovat. Selži... nemusíme ti to snad opakovat znovu.\" Dopis je jednoduše označen šupinatými insigniemi tralosského rodu."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:93ede996bb72d18f"
+msgstr "Přijal jsi příkazy od jednoho z generálů vévody Boraga. \"Já sice nemám rád žádné žoldáky, ale tys byl poctěn, abys dokázal, že jsi hoden obdržet druhou smlouvu. Slyšel jsem, že se král Tralossk vzteká, protože ses nepřidal na jeho stranu. Proto přikázal, aby mu jeho generálové doručili tvou hlavu v koši!\"  "
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:4900b4e9dc2459d8"
+msgstr "\"Pro případ, že jsi to ještě nezaznamenal, toto je válka o hranice. Král Tralossk si vzal do hlavy, že by rád získal část našeho území. Ty jsi zde proto, abys ho zastavil. Jsi u vévody Boraga v oblibě, ale tvůj život nebude stát ani za plivnutí, jestli se Tatalijci objeví na prahu vévodova paláce.\""
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:78a51ecf64105820"
+msgstr "\"Nyní víš, na čem jsi. Zastav postup Tatalie, pak nelítostně vypráskej ještěrky daleko za jejich hranice. Nalož jim tak, aby už nikdy ani NEPOMYSLELY na to, že ještě někdy vylezou ze svých bažin na suchou zemi. Jo, a když už budeš v tom, zlikviduj ty otravné erathijské hlídky. Přeju příjemnou zábavu!\""

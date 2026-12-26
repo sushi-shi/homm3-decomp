@@ -1,0 +1,189 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unexpected inheritance.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:a3fc87f27860de0a"
+msgstr "Nieoczekiwany spadek"
+
+msgctxt "map.description"
+msgid "fnv:6a2765d767ab44b0"
+msgstr "Twój wspaniały, bogaty krewny (o którym nigdy dotąd nie słyszałeś) umarł i zostawił ci w spadku swój zamek i posiadłość. Najwyraźniej jednak on i najbliższy sąsiad nie darzyli się sympatią..."
+
+msgctxt "rumour.1"
+msgid "fnv:f7f840d55c52a655"
+msgstr "Jeśli znalazłeś jedno sanktuarium, to znaczy, że jesteś niedaleko baśniowego Xanadu."
+
+msgctxt "rumour.2"
+msgid "fnv:4d1b785b5b75869d"
+msgstr "Jeśli znalazłeś dwa sanktuaria, oznacza to, że minąłeś baśniowe Xanadu."
+
+msgctxt "rumour.3"
+msgid "fnv:771212e0bcf4f63a"
+msgstr "Grupa żaków z przewodnikiem o imieniu Donner zwiedza góry północnego zachodu."
+
+msgctxt "object.37.5.0.sign.text"
+msgid "fnv:9a0c8924ddad3d16"
+msgstr "Proszę nie karmić potworów!"
+
+msgctxt "object.71.36.0.sign.text"
+msgid "fnv:cfbc702ef42cd4a7"
+msgstr "Tutaj jest pełno wielkich i złych potworów. Wstęp na własną odpowiedzialność!"
+
+msgctxt "object.32.68.0.sign.text"
+msgid "fnv:7389249211407817"
+msgstr "Uwaga, znajdujecie się na obszarze klęski magicznej."
+
+msgctxt "object.0.36.0.sign.text"
+msgid "fnv:220c1e4a9e3c90cd"
+msgstr "Tu są głodne potwory. Nie zapomnij swojej księgi czarów."
+
+msgctxt "object.37.63.0.event.message"
+msgid "fnv:2af6d5f47714048a"
+msgstr "Twoja drużyna została napadnięta znienacka przez niechlujnie wyglądającą grupę potworów."
+
+msgctxt "object.34.10.0.event.message"
+msgid "fnv:2af6d5f47714048a"
+msgstr "Twoja drużyna została znienacka napadnięta przez niechlujnie wyglądającą grupę potworów."
+
+msgctxt "object.40.21.0.event.message"
+msgid "fnv:2f8abd3247442667"
+msgstr "Zasadzka! Z lasu wybiegli wojownicy o dziwnym wyglądzie i atakują!"
+
+msgctxt "object.63.34.0.event.message"
+msgid "fnv:2f8abd3247442667"
+msgstr "Zasadzka! Z lasu wybiegli wojownicy o dziwnym wyglądzie i atakują!"
+
+msgctxt "object.31.67.0.event.message"
+msgid "fnv:2980a8c8767e023a"
+msgstr "Zasadzka! Z lasu wybiegli wojownicy o dziwnym wyglądzie i atakują!"
+
+msgctxt "object.15.61.0.event.message"
+msgid "fnv:2980a8c8767e023a"
+msgstr "Zasadzka! Z lasu wybiegli wojownicy o dziwnym wyglądzie i atakują!"
+
+msgctxt "object.6.6.1.box.message"
+msgid "fnv:139384508ec3f7d2"
+msgstr "To ładna puszeczka w skłaniającej do refleksji pieczarze; strzeżona przez Bóg wie kogo. Znajdujące się w pobliżu szkielety stanowią doskonały dowód jakiegoś niebezpieczeństwa. Puszka jest jednak taka piękna, pewnie pełno w niej skarbów. Hmm..."
+
+#. same: the release has the same text
+msgctxt "town.41.39.1.name"
+msgid "fnv:11262ac00764b4ac"
+msgstr ""
+
+msgctxt "object.61.64.1.box.message"
+msgid "fnv:6192555eedb5d814"
+msgstr "Inkrustowana złotem puszka w skłaniającej do refleksji pieczarze; strzeżona przez Bóg wie kogo. Znajdujące się w pobliżu szkielety stanowią doskonały dowód jakiegoś niebezpieczeństwa. Puszka jest jednak taka piękna i emanuje magią. Hmm..."
+
+msgctxt "event.1.message"
+msgid "fnv:d38cefde8ded445d"
+msgstr "W twoim zamku zatrzymał się wędrowny bard. Opowiedział ci historię o Puszce Pandory, która podobno znajduje się gdzieś w okolicy. Podobno znajduje się w niej wielki skarb, ale jest on strzeżony przez potężnych strażników.  Podziękowałeś za tę opowieść i na pożegnanie hojnie go obdarowałeś."
+
+msgctxt "event.2.message"
+msgid "fnv:8e8cc164ad7eee59"
+msgstr "Tego ranka obejrzaleś swoją nową posiadłość. Dach trochę przecieka, przydałoby się wyremontować wieże, ale i tak to wszystko należy do ciebie. Na początek kazałeś kucharzowi przygotować obfite śniadanie. Zauważyłeś dziwne spojrzenia służby - może poprzedni władca nie jadał śniadań? Postanowiłeś, że będziesz musiał się dowiedzieć jak nazywał się twój odległy krewny i jak umarł. Stary prawnik, którego odziedziczyłeś razem z posiadłością chyba ci to powiedział, ale mruczy on tak niezrozumiale, że trudno cokolwiek w tego wyłowić."
+
+msgctxt "event.3.message"
+msgid "fnv:8cd72e9fc0cc9ced"
+msgstr "O świcie kazałeś powiesić kucharza i awansowałeś starego mruka - prawnika na swego osobistego próbowacza jedzenia. Ten zaszczyt chyba zbytnio go nie przeraził. Trochę jednak przeszkadza mu dwóch osobistych strażników, którymi go obdarzyłeś, tak na wszelki wypadek."
+
+msgctxt "event.4.message"
+msgid "fnv:f893ace40dd37441"
+msgstr "Gdy już kończyłeś śniadanie, pojawił się mrukliwy prawnik i zaczął coś mruczeć, że twój poprzednik, stary mruk ten-jak-mu-tam został otruty. Dzisiaj masz wydać wyrok na kucharza. Wyplułeś wszystko, co miałeś w ustach i niemal przewracając wiekowego prawnika popędziłeś do wychodka, żeby pozbyć się całego śniadania. Potem wróciłeś na swoje miejsce i kazałeś sobie opowiedzieć co dokładnie się stało. Ze zdziwieniem stwierdziłeś, że zaciśnięte na gardle starego prawnika ręce rozwiązały jego problem z wymową. Kiedy już udało ci się dojść do siebie po śniadaniu, przyszli twoi generałowie. Okazało się, że jeden oddział, który miał podobno zaginąć w podziemiach, zdołał zająć tam zamek."
+
+msgctxt "event.5.message"
+msgid "fnv:488ecf8447ad8974"
+msgstr "Tego ranka znalazłeś w bibliotece starą mapę. Siedziba twojego sąsiada leży po drugiej stronie pasma górskiego. Zgodnie z mapą góry są nie do przebycia dla zorganizowanej armii, ale niewielka grupa mogłaby je pokonać."
+
+msgctxt "event.6.message"
+msgid "fnv:70ce1cc6b7e65b1f"
+msgstr "Zeszłego wieczora wysłałeś trzech szpiegów, aby się dowiedzieli, co knuje wróg."
+
+msgctxt "event.7.message"
+msgid "fnv:1e1c3a42ee3b64a6"
+msgstr "Wielki kamienny blok spadł dziś z wieży zamkowej i prawie cię trafił. Może trzeba było wysłać szpiegów trochę wcześniej."
+
+msgctxt "event.8.message"
+msgid "fnv:ea1fce157285ba41"
+msgstr "Tego wieczora dostałeś pilną wiadomość od swoich szpiegów. Wrogi władca przekupił ogrodnika, żeby zrzucił na ciebie z wieży poluzowany głaz. Kazałeś go przesłuchać, ale okazało się, że zbiegł w nocy."
+
+msgctxt "event.9.message"
+msgid "fnv:e97a140bafcec816"
+msgstr "Zatrudniłeś kilku kamieniarzy. Mają naprawić mury."
+
+msgctxt "event.10.message"
+msgid "fnv:23d3388088233233"
+msgstr "Wcześnie rano zwołałeś swoich generałów na radę wojenną. Stwierdzili, że jedyna droga dla inwazji wiedzie podziemiami. Kazałeś im jak najszybciej przygotować ten szlak."
+
+msgctxt "event.11.message"
+msgid "fnv:408a055b17adcc79"
+msgstr "Szpiedzy wreszcie się na coś przydali. Przekonali bandytów, żeby ci napadli konwój dostaw wroga. Powiadomili ich, kiedy i gdzie go znajdą, a oni przeprowadzili atak. Przekazali ci nawet część zrabowanych zapasów!"
+
+msgctxt "event.12.message"
+msgid "fnv:109ca3825f1509f3"
+msgstr "Zeszłej nocy napadnięto na jeden z twoich magazynów. Twoi żołnierze są przekonani, że to nie była robota zwykłych bandytów."
+
+msgctxt "event.13.message"
+msgid "fnv:6336f28ca27d1b39"
+msgstr "Specjalny wysłannik szpiegów przekazał ci wiadomość, że udało im się w zamku twojego wroga dotrzeć do służącej, która szczerze nienawidzi swego pracodawcy. W zamian za bezpieczne miejsce do życia i niewielką sumkę pieniędzy jest ona gotowa ci pomóc. Zaśmiałeś się i zatarłeś z radością ręce. Teraz trzeba się tylko zastanowić jak najlepiej wykorzystać nowego agenta."
+
+msgctxt "event.14.message"
+msgid "fnv:d4e3164a67d18a6e"
+msgstr "Po starannym przemyśleniu sprawy doszedłeś do wniosku, że najlepszym i najbardziej pomysłowym planem będzie umieszczenie węża w nocniku twojego wroga. Wydałeś niezbędne rozkazy i przekazałeś trochę złota oraz klejnotów dla dziewczyny, która ma tego dokonać."
+
+msgctxt "event.15.message"
+msgid "fnv:247a8651dab6ca25"
+msgstr "Przy obiedzie zauważyłeś, że mrukliwy prawnik stracił ostatnio sporo na wadze.  Nie za bardzo wiedziałeś czy to dobrze, czy źle dla próbowacza jedzenia.  Wiedziony impulsem powiedziałeś mu, że po odniesieniu zwycięstwa w wojnie zwolnisz go z pełnienia tego obowiązku. Ku twojemu zmartwieniu posłał ci bardzo dziwnie spojrzenie."
+
+msgctxt "event.16.message"
+msgid "fnv:b7dc760428d6ac15"
+msgstr "Dzisiaj przybyła służąca Dorie, twoja nowa agentka. Kazałeś szambelanowi wypłacić jej ze szkatuły hojną zapłatę. Podczas rozmowy wywnioskowałeś, że dziewczyna uważa się za twojego. Po chwili zastanowienia kazałeś jej mieć oko na próbowacza jedzenia. Wyglądała na zachwyconą nowym rozkazem."
+
+msgctxt "event.17.message"
+msgid "fnv:fe2fcd280e8d29cd"
+msgstr "Szpiedzy donieśli ci o kolejny udanym napadzie \"bandytów\" na magazyn zaopatrzeniowy wroga. Znowu przypadła ci w udziale część łupów."
+
+msgctxt "event.18.message"
+msgid "fnv:22ddd27ced1ace9c"
+msgstr "Twój magazyn z zaopatrzeniem został zeszłej nocy znowu napadnięty. Zgadzasz się ze swoimi żołnierzami, że za napadem krył się wróg, nawet jeśli przeprowadzili go bandyci."
+
+msgctxt "event.19.message"
+msgid "fnv:c1f8be4aa2b7b214"
+msgstr "Wieczorem, już po kolacji zauważyłeś, że w twoim nocniku są skorpiony. Na szczęście spodziewałeś się czegoś takiego i używałeś go z dużą ostrożnością. Jednak wąż umieszczony pod poduszką prawie cię dopadł. Uratowało cię tylko to, że rzucił się na nią. W nocy strażnicy schwytali jednego z ludzi szambelana, jak usiłował przedostać się przez mury. Kazałeś wrzucić go do lochu razem ze skorpionami, poduszką i wężem."
+
+msgctxt "event.20.message"
+msgid "fnv:3a602c0289923b6a"
+msgstr "Wcześnie rano obudził cię zmieszany kapitan straży. Powiedział, że masz \"tajnego\" gościa. Z tajnym gościem spotkałeś się w jego komnacie. Okazało się, że to służąca Dorie, twoja agentka z krwi i kości. Powiedziała, że próbowacz jedzenia na pewno jest \"niedobry\", ale jak dotąć na \"niczym\" nie udało się go złapać. Według niej może przekazywać informacje w tawernie, ale nie mogła dostać się na tyle blisko niezauważona, aby to potwierdzić. Musi więc zatrudnić kilku chłopców stajennych, aby mieli oko na mruka (co za trafny przydomek), jeśli nie masz nic przeciwko. Wpadłeś w zachwyt. Nie miałeś pojęcia, że można mówić tak szybko szeptem. Dusząc w sobie śmiech, zezwoliłeś jej na wszystko, czego chciała, i wróciłeś do łóżka."
+
+msgctxt "event.21.message"
+msgid "fnv:08b1c19e5702d89c"
+msgstr "W czasie obiadu dostałeś pilną wiadomość od swoich szpiegów. Zgodnie z ich raportem istnieje duże ryzyko kolejnego zamachu na twoje życie. Po kilku sekundach zastanowienia stwierdzasz, że to świetny moment na przeprowadzenie niespodziewanej inspekcji strażników pilnujących magazynu. Przed wyjściem ostrzegłeś jeszcze kapitana straży, że najbliższe dni mogą przynieść kłopoty, niech więc ma się na baczności."
+
+msgctxt "event.22.message"
+msgid "fnv:2fe9bd46b1e6d053"
+msgstr "Niespodziewana inspekcja zakończyła się pełnym sukcesem. Strażnicy magazynu byli przygotowani i czujni. Chyba byli zaskoczeni, że postanowiłeś spędzić z nimi kilka dni. Gdy zobaczyli, że mieszkasz w koszarach razem ze strażnikami poprawiło się ich morale. Drugiej nocy na magazyn napadli bandyci. Było to chaotyczne starcie w ciemnościach, ale napastnicy zostali odparci. Twoja obecność sprawiła strażnikom wielką radość, chociaż przez całą walkę wymachiwałeś tylko bronią w kierunku niewyraźnych sylwetek, które nie miały mundrów straży. Raczej żadnego nie trafiłeś, co najwyżej zabiłeś jeden lub dwa krzaki. "
+
+msgctxt "event.23.message"
+msgid "fnv:0b18fef8ef807311"
+msgstr "Wieczorem wróciłeś do zamku. W czasie twojej nieobecności wiele się działo.  Twoje krzesło w wielkiej sali eksplodowało rankiem po twoim wyjeździe na niespodziewaną inspekcję. Zwykle spędzałeś w nim co rano trochę czasu słuchając sprawozdań i próśb różnych gryzipiórków. W odwecie przesłaleś swoim szpiegom polecenie zorganizowania kolejnego zamachu na wroga i to najlepiej takiego, który zakończy się wielkim \"BUM\"."
+
+msgctxt "event.24.message"
+msgid "fnv:51711ac9da108b69"
+msgstr "W środku nocy obudził cię głośny krzyk zza drzwi. Wyskoczyłeś z łóżka chwytając za miecz i pobiegłeś w ich stronę. Wtedy przebudziłeś się całkowicie i czym prędzej schowałeś się za komodą. Drzwi do pokoju zadrżały kilkakrotnie, aż wreszcie wypadły z zawiasów. Zamaskowani ludzie wpadli do twojej komnaty i zaczęli dźgać łóżko, rozdzierając na strzępy prześcieradła, poduszki i pierzyny. Kiedy oni byli zajęci zabijaniem łóżka, wydostałeś się po cichu z komnaty, przeszedłeś nad rannym strażnikiemu drzwi i pobiegłeś do najbliższej komnaty straży. Szybko zebrałeś oddział i zaatakowałeś zamachowców. O świcie wynik bitwy był następujący: jedno łóżko dla nich, siedmiu zamachowców dla ciebie."
+
+msgctxt "event.25.message"
+msgid "fnv:7ce8d15c608ef3d2"
+msgstr "Krótko przed świtem obudził cię kapitan straży. Służąca Dorie, szpieg, czekała z ważnymi informacjami w jego komnacie. Gdy tylko przybyłeś, Dorie zaczęła szeptem składać swój raport. Mruk, czyli próbowacz jedzenia i prawnik, \"był\" szpiegiem wroga.  To \"on\" odpowiadał za wszystkie \"zamachy\". Prowadził \"operację\" z tajnej kwatery zlokalizowanej w \"wychodku\" zamkowym. Słuchając aż usiadłeś z wrażenia. Co za kretyn mógł prowadzić operacje szpiegowskie z wychodka? Zastanowiłeś się nad tym przez chwilę, a potem kazałeś kapitanowi aresztować winnego,  "
+
+msgctxt "event.26.message"
+msgid "fnv:2a685a8a323c003e"
+msgstr "Próbowacz jedzenia opuszczał właśnie swoją komnatę, gdy nadszedłeś z kapitanem, strażnikami i dobrze zamaskowaną Dorie. Wystarczyło mu jedno spojrzenie na waszą grupę. Biegiem rzucił się do ucieczki, a wy ruszyliście w pościg. Dotarł do wychodka jako pierwszy, zatrzasnął i zaryglował stare, rozwalające się drzwi. Czterech strażników próbowało wyważyć drzwi, ale zamiast tego rozbili cały wychodek. Straciwszy swoje sanktuarium, mruk rzucił się na ciebie, chcąc cię udusić. Sprawny cios kapitana położył go na ziemię, a kopnięcie Dorie sprawiło, że wpadł do ścieku i utopił się, zanim komukolwiek udało się go wyłowić. Tak skończyła się opowieść o mruku. Jak on się właściwie nazywał?"
+
+msgctxt "event.27.message"
+msgid "fnv:589f5eec8a7d181c"
+msgstr ""
+"Dzień 84\n"
+"Zeszłej nocy zażenowany posłaniec zostawił ci wiadomość i uciekł. Okazało się, że to na tobie spoczywa odpowiedzialność za spisek, w wyniku którego kilku niezbyt bystrych ogrów napadło twojego wroga, kiedy spożywał posiłek w tawernie. Wskoczyli na jego stół krzycząc co sił w płucach \"BUM, BUM, BUM\". Zniszczyli ten stół i całą tawernę, ale twój wróg zdołał ujść z życiem przez okno. Wysyłasz swoim szpiegom uprzejmą wiadomość, aby więcej nie korzystali z pomocy ogrów. Lepiej niech polegają na bandytach."

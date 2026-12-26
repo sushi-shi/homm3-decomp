@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "南方群島"
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "有人說南方的這些群島是古人創建的，作為大日曆之用，你能將此地佔為己有嗎？ "
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "南方海域中的這些小島串連成奇異的版面配置，使人產生各種綺想，有人說那是古人設計來作為大日曆之用，有人則說是作為其他神奇的儀器。"
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "占星術師近幾週來對於此區域的起源爭議不休，他們說服你向鄰國開戰。很明顯地，只有獲勝的那個國家有權利主導歷史的寫法。"

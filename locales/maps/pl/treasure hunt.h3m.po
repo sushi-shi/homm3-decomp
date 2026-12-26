@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: treasure hunt.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:a450e1664eb4bb61"
+msgstr "Pogoń za skarbem"
+
+msgctxt "map.description"
+msgid "fnv:3623d97021b11d50"
+msgstr "Nie będzie trudno dowieść, że należy ci się korona. W imieniu swojego ojca zajmij wszystkie kopalnie w tym kraju, a zyskasz sobie taki mir w jego królestwie, że będzie mógł spokojnie abdykować. "
+
+msgctxt "event.1.message"
+msgid "fnv:d8e6ca9d805a12b9"
+msgstr "Dotarłeś wreszcie do celu. Na tej wyspie musisz udowodnić, że jesteś godzien korony i że słusznie należy ci się miejsce twojego ojca. Zadanie które ci wyznaczono wydaje się dość proste. Płyniesz na zamieszkaną przez potwory wyspę Glak i w imieniu swojego ojca zajmujesz wszystkie kopalnie. "
+
+msgctxt "event.2.message"
+msgid "fnv:3ae25ef20fe24bbe"
+msgstr "Myślałeś podróż może obfitować w problemy, ale dotarliście do celu bez przeszkód. Może nieprzyjaciel ma w rękawie jakiegoś asa. Śmiejesz się po cichu i zatykasz flagę swego ojca na brzegu sennej wysepki. To nie powinno potrwać dłużej niż tydzień."

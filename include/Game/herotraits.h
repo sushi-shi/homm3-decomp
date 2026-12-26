@@ -83,5 +83,7 @@ extern const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses];
 // Seven additional portrait rows follow the playable heroes.
 const u32 kNumHeroPortraits = 163;
 extern const THeroTraits (&akHeroTraits)[kNumHeroPortraits];
+// Hotraits.txt has two rows of headings.
+const i32 kFirstHeroTraitsRow = 2;
 
 #endif

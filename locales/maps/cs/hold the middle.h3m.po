@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hold the middle.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:06174a005fb5c07c"
+msgstr "Vlastnictví Centra"
+
+msgctxt "map.description"
+msgid "fnv:a332c05211364181"
+msgstr "Dostat se do Centra není příliš těžké. Dokážeš ho však udržet tak dlouho, abys ho povýšil na hlavní město?"
+
+msgctxt "event.1.message"
+msgid "fnv:9d6991684a5736f9"
+msgstr "Dokážeš dobýt a udržet si Centrum tak dlouho, abys ho povýšil na hlavní město? Tví tři protivníci se vsadili, že ne."
+
+msgctxt "event.2.message"
+msgid "fnv:4d7d433041ec77ef"
+msgstr "Zloději jednoho z tvých soků ti ukradli nějaké dřevo a kamení z tvých zásob."

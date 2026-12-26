@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: treasure hunt.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:a450e1664eb4bb61"
+msgstr "Honba za pokladem"
+
+msgctxt "map.description"
+msgid "fnv:3623d97021b11d50"
+msgstr "Zkouška, která má dokázat, zda jsi hoden být králem, bude snadná. Ve jménu svého otce obsaď všechny doly v této zemi a staneš se velkým vůdcem království. Potom ti otec bude moci v klidu odevzdat královské žezlo."
+
+msgctxt "event.1.message"
+msgid "fnv:d8e6ca9d805a12b9"
+msgstr "Konečně se naplní tvůj osud. Na tomto ostrově musíš složit zkoušku, kterou dokážeš, že jsi hoden stát se vůdcem a převzít po svém otci vládu v království. Úkol se zdá být jednoduchý. Poraž zrůdy, které zamořily tento ostrov, a obsaď všechny doly ve jménu svého otce."
+
+msgctxt "event.2.message"
+msgid "fnv:3ae25ef20fe24bbe"
+msgstr "Trochu ses obával, že by při plavbě mohlo dojít k nějakým nepříjemnostem, ale cesta proběhla v klidu. Když zabodáváš vlajku svého otce do země před sebou, spokojeně se usmíváš a díváš se na ospalý klid na ostrově. Jsi přesvědčený, že do týdne máš svoji práci hotovou."

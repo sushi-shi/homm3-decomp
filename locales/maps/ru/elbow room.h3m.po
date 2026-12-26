@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: elbow room.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:3abc945503ef5db3"
+msgstr "Простор "
+
+msgctxt "map.description"
+msgid "fnv:f3c7a7372ef59535"
+msgstr "Этот мир не настолько велик, чтобы хватило всем. "
+
+msgctxt "town.33.32.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "Как только Вы встали, разведчики донесли, что они достали продовольствия на неделю. "
+
+msgctxt "town.5.32.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "Как только Вы встали, разведчики донесли, что они достали продовольствия на неделю."
+
+msgctxt "town.33.5.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "Как только Вы встали, разведчики донесли, что они достали продовольствия на неделю."
+
+msgctxt "town.5.19.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "Как только Вы встали, разведчики донесли, что они достали продовольствия на неделю."
+
+msgctxt "town.19.6.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "Как только Вы встали, разведчики донесли, что они достали продовольствия на неделю."
+
+msgctxt "town.33.19.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "Как только Вы встали, разведчики донесли, что они достали продовольствия на неделю."
+
+msgctxt "town.20.32.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "Как только Вы встали, разведчики донесли, что они достали продовольствия на неделю."
+
+msgctxt "town.4.5.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "Как только Вы встали, разведчики донесли, что они достали продовольствия на неделю."
+
+msgctxt "event.1.message"
+msgid "fnv:7115501a8c3e727f"
+msgstr "Почти что каждый день вы вступаете в споры с соседями. После небольшого совещания со своими людьми, вы решаете, что устали спорить. Теперь они умрут. "

@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: peaceful ending.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3993aa79f4890d6b"
+msgstr "Friedliches Ende"
+
+msgctxt "map.description"
+msgid "fnv:e69c4ee79b136da5"
+msgstr "So lange man sich erinnern kann, war der Handel der Schlüssel zum Frieden. Alles ging gut, bis eine Nation den Handel mit den anderen Nationen einstellte - warum, weiß keiner. Es kam zum Krieg um die Ressourcen der Nationen und der dauert bis heute an. Es muss wieder Frieden herrschen. "
+
+msgctxt "event.1.message"
+msgid "fnv:54a34474ee809f26"
+msgstr ""
+"Die Jahre des Blutvergießens sind endgültig vorbei. Früher war Eroberung das Erste, was einem in den Sinn kam, wenn man etwas wollte. Es hat nie Jemand erkannt, das man auch handeln statt kämpfen könnte.\n"
+"Heute morgen meldeten Spione, dass die anderen Nationen wieder Altbewährtes im Sinn haben: Sie sammeln ihre Ressourcen für einen letzten großen Krieg. Soviel zu einem friedlichen Ende!"
+
+msgctxt "event.2.message"
+msgid "fnv:1044dd082aec76b6"
+msgstr "Der Handel war so friedlich! Ihr versteht immer noch nicht, warum sie jedes Mal Krieg führen müssen. Nachdem Ihr kurz darüber nachgedacht habt, was zu tun ist, kommt ihr zu dem Schluss, dass wenn Sie schon einmal einem Frieden zugestimmt haben, es vielleicht noch einmal tun werden. Nachdem Ihr den anderen Fürsten eine Nachricht geschrieben habt, ruft ihr nach Euren Boten."
+
+msgctxt "event.3.message"
+msgid "fnv:db8bea6b803534da"
+msgstr "Fürst Galan antwortete als erstes. In seiner Nachricht stand: \"Fürst Vitius, ich hoffe, es geht Euch gut. Ich habe nichts gegen Euch persönlich, aber ich benötige die Ressourcen Eures Landes. Der Handel ist einfach zu teuer für mich und mein Volk. Seid mir nicht böse, Fürst Galan.\" Nun, wenn Euch diese Nachricht ärgern sollte, dann hat sie ihr Ziel erreicht. Wenn Fürst Galan Krieg will, dann kann er Krieg haben."
+
+msgctxt "event.4.message"
+msgid "fnv:b24c59f809c16e09"
+msgstr "Die Nachrichten treffen zunehmend später ein. Leider könnt ihr nichts tun, um die Sache zu beschleunigen. Man muss den anderen Fürsten Zeit lassen. Allerdings habt Ihr nicht viel Hoffnung, dass es jemals Frieden geben wird."
+
+msgctxt "event.5.message"
+msgid "fnv:f8dc94ea85075bad"
+msgstr "Danach antwortete Fürst Dusan. Als Ihr seine Nachricht lest, spürt Ihr, wie der Ärger in Euch hochsteigt. Niemand kann es ungestraft wagen, so mit Euch zu reden! Nachdem Ihr den Brief verbrannt habt, setzt Ihr jeden einzelnen Eurer Soldaten in Bewegung. Diese Nachrichten sind nicht die, die Ihr hören wolltet."
+
+msgctxt "event.6.message"
+msgid "fnv:3594be4a70526ee1"
+msgstr "Das ist jetzt das zweite Mal, dass Ihr beleidigt werdet! Damit kommt Fürst Haloruk nicht durch!"
+
+msgctxt "event.7.message"
+msgid "fnv:9e27eb79503b1329"
+msgstr "Das ist ja unerhört! Erst werdet Ihr zweimal beleidigt und nun das! Der Kopf Eures Boten wurde in einem Korb auf einem umherirrenden Pferd gefunden. Und es war ausgerechnet der Bruder Eurer Frau! Ihr trauert nicht besonders um ihn, aber Eure Frau wird nicht begeistert sein. Es wird vermutlich am besten sein ihr eine Nachricht zu hinterlassen und ein paar Tage das Schloss zu verlasen. Vielleicht, aber nur vielleicht, könnt ihr Fürst Glorils Kopf zurückbringen und dann wird Euch Eure Frau vergeben - zumindest ein wenig."
+
+msgctxt "event.8.message"
+msgid "fnv:151d7b5d6f924da0"
+msgstr ""
+"Als letzter antwortete Fürst Ellian. Nun, zumindest hatte Euer Bote noch seinen Kopf. Eure Frau hätte Euch vermutlich mit Eurer eigenen Armee gejagt, wenn Sie herausgefunden hätte, dass Ihr auch ihren anderen Bruder als Boten ausgesandt habt.\n"
+"\n"
+"Ihr öffnet die Nachricht und beginnt zu lesen. Sie beginnt mit \"Vitius,\" und Euch fällt auf, dass er nicht das Wort \"Fürst\" in seiner Nachricht verwendet hat. Das ist kein gutes Zeichen. \"Ich beziehe mich auf Eure Nachricht, will mich aber kurz fassen. NEIN, es gibt keinen Frieden. Ihr werdet mir all Euer Land und Eure Ressourcen geben oder Ihr werdet sterben.\"\n"
+"\n"
+"Da dies der letzte Brief ist, sagt Ihr ein kurzes Gebet an den Kriegsgott und setzt dann alle Armeen in Bewegung. Bis jetzt habt Ihr auf alle Rücksicht genommen, immer in der Hoffnung, dass sie ihre Meinung ändern und sich doch noch auf einen Frieden einigen. Aber jetzt ist Euch klar, dass dem nicht so ist. Ihr werft Eurem Schloss einen letzten Blick zu und beginnt dann auf die anderen Fürsten zu zu marschieren, während Eure Gedanken von Tod und Vernichtung erfüllt sind."

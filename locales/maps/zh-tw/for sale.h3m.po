@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: for sale.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:29ee326160186b8b"
+msgstr "出售"
+
+msgctxt "map.description"
+msgid "fnv:69b02e660056fbfd"
+msgstr "一位有錢的領主在出售他美麗的王國，你要一面擊敗你的對手，一面籌款趕在他們之前買下這個王國，有個潛在的困難是你不能失去你自己的城鎮。"
+
+msgctxt "object.9.15.0.sign.text"
+msgid "fnv:2f6eca2434537542"
+msgstr "出售　屋主自售 50637 元黃金"
+
+msgctxt "object.11.15.0.guard.proposal"
+msgid "fnv:524dc241b95062dd"
+msgstr "這裡的守衛不會讓任何人通過，除非他們有足夠的錢可以購買這座城堡，只要你有 50637 元，他們就會讓你通過。"
+
+msgctxt "object.11.15.0.guard.progress"
+msgid "fnv:64b7ac766d6e7484"
+msgstr "既然你沒有帶 50637 元，守衛禁止你進入。"
+
+msgctxt "object.11.15.0.guard.completion"
+msgid "fnv:aa906a10177bec99"
+msgstr "恭喜！只要你支付 50637 元，這座精緻的城堡就屬於你，你想要買嗎？"
+
+msgctxt "object.14.13.0.sign.text"
+msgid "fnv:6e84042972c154e2"
+msgstr "出售　屋主自售 50637 元黃金"
+
+msgctxt "object.2.2.0.guard.proposal"
+msgid "fnv:6905c683c4d63a41"
+msgstr "這個盒子裡面的東西非常危險，守衛懷疑地盯著你，但是你已經達到第 9 級，他同意讓你通過。"
+
+msgctxt "object.2.2.0.guard.progress"
+msgid "fnv:f9c6c11a18a7e53c"
+msgstr "這裡的守衛不准許低於第 9 級的人通過。"
+
+msgctxt "object.2.2.0.guard.completion"
+msgid "fnv:45f2af62bb4c31dc"
+msgstr "守衛已經確認你已達到第 9 級了，你現在想要走近這個盒子嗎？"
+
+msgctxt "event.1.message"
+msgid "fnv:cb144e481e140880"
+msgstr "盜賊劫掠你的營地，帶走了 5037 元黃金，幸運的是他們沒有殺害任何人，但是損失了那筆錢對你的國庫確實是個打擊。"
+
+msgctxt "event.2.message"
+msgid "fnv:2059a60429e80e5e"
+msgstr "盜賊再次攻擊你的城鎮，一定有辦法可以阻止這些不法之徒的！"
+
+msgctxt "event.3.message"
+msgid "fnv:4e1e1ca19f3d3929"
+msgstr "一位有錢的領主出售他美麗的城堡，他計劃統治更大的領土，想要離開這個小地方，他要求的售價為 50637 元黃金，城堡建築完善，出售的消息傳至整個土地，第一位將正確款項交給領主的英雄將能購得這座城堡，值得注意的是你不能失去你自己的城鎮。"
+
+msgctxt "event.4.message"
+msgid "fnv:d55754f7d6824687"
+msgstr "傳言不斷地指出有一夥瘋狂的盜賊在這個地區出沒，不但竊取黃金，還殺害那些奮力抵抗不願給他們黃金的人，你命令你的部隊留心察看是否有任何可疑事物發生。"
+
+msgctxt "event.5.message"
+msgid "fnv:6ba8179f9a2b1fc4"
+msgstr "一位使者帶給你可怕的消息，有關盜賊的傳言完全屬實，他們昨晚襲擊並殺害了一整個軍隊，取走 15037 元黃金！當你為這些受害者默哀的片刻裡，一股寒氣爬上脊背。你派一位使者回家，交代他們招募更多備戰部隊，以便你隨時派遣，在這期間就讓他們日夜固守在王國四周，準備抵禦任何突然的攻擊。"

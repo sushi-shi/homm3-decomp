@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: titans winter.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:3ff72e2a10122688"
+msgstr "泰坦的末日"
+
+msgctxt "map.description"
+msgid "fnv:9e7c2724f8585ab1"
+msgstr "一陣可怕的地震把大地撕裂了，國家也分裂成了好幾個派系。是你統一整個王國的時刻了，讓它盡歸你統治！"
+
+msgctxt "object.71.11.0.box.message"
+msgid "fnv:3c758e0a82ffdc68"
+msgstr "打開盒子後你發現了一套令人驚嘆的護甲，你想要將之佔為己有，不過你的罪惡感驅使你在盒子裡留下一些金子，彌補這套護甲原先的主人。"

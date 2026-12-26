@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: judgement day.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f7fc5f0c0c2316f"
+msgstr "Судный день"
+
+msgctxt "map.description"
+msgid "fnv:418251e52dd0d4e6"
+msgstr "Согласно легенде, прославленный Карающий Меч лежит в одной из здешних пещер. Три Повелителя Подземелья поклялись отыскать его, ведь кому принадлежит Меч, тому принадлежит всё."
+
+msgctxt "object.1.16.0.artifact.message"
+msgid "fnv:de1e59b200de1b46"
+msgstr "На алтаре из чистого обсидиана лежит меч, выкованный из лучшей стали. Хотите ли вы взяться за его рукоять, сверкающую драгоценными камнями?"
+
+msgctxt "object.1.17.0.monster.message"
+msgid "fnv:8571ac441aef5470"
+msgstr "Этим стражам дана великая миссия охранять священный Карающий Меч. Уже много веков они стоят здесь, как часовые, оберегая Меч. Победите их, и меч станет вашим. "
+
+msgctxt "event.1.message"
+msgid "fnv:9c22ac397bd1f1c5"
+msgstr "Где-то в этих пещерах спрятан Карающий Меч. Три самых сильных Повелителя Подземелья объединили силы, чтобы как можно быстрее заполучить его. Тот, кому достанется Меч, будет владеть всем."
+
+msgctxt "event.2.message"
+msgid "fnv:e2e4b3e43e5980a9"
+msgstr "Ваш сборщик податей с гордостью сообщает, что поступили налоги, собранные за неделю."

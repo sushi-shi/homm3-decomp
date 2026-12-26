@@ -1,0 +1,273 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a viking we shall go.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f448a4a2df8b852"
+msgstr "Vikingové, vyrazíme!"
+
+msgctxt "map.description"
+msgid "fnv:13ff6f584c6f1ba0"
+msgstr ""
+"Místo: Evropa\n"
+"Doba: Temný věk\n"
+"Vikingové začali se svými nájezdy, zatímco králové Evropy využívají příležitost, aby zabrali země svých sousedů."
+
+msgctxt "rumour.1"
+msgid "fnv:3d8fe2ab019dd728"
+msgstr "V Severním moři na západ od Eire se nachází hřbitov ztroskotaných lodí."
+
+#. same: the release has the same text
+msgctxt "town.10.6.0.name"
+msgid "fnv:df46a695cd1b13a9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.86.34.0.name"
+msgid "fnv:187d4ec05e49bc0a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.22.126.0.name"
+msgid "fnv:36b7adf5a4f0c69d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.20.97.0.name"
+msgid "fnv:d15a0e282469b7d3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.25.37.0.name"
+msgid "fnv:600c51812bf2252b"
+msgstr ""
+
+msgctxt "town.10.114.0.name"
+msgid "fnv:a13f2d71441954f2"
+msgstr "Lisabon"
+
+#. same: the release has the same text
+msgctxt "town.25.111.0.name"
+msgid "fnv:11b7bbf33842fa38"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.107.129.0.name"
+msgid "fnv:fe8e736e3f91fd55"
+msgstr ""
+
+msgctxt "town.114.79.0.name"
+msgid "fnv:b928111edc4b2d05"
+msgstr "Benátky"
+
+#. same: the release has the same text
+msgctxt "town.129.11.0.name"
+msgid "fnv:641c501939c77a11"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.71.99.0.name"
+msgid "fnv:339a12c6b63c357c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.48.89.0.name"
+msgid "fnv:6fae5917d8aaef3f"
+msgstr ""
+
+msgctxt "town.114.54.0.name"
+msgid "fnv:924985461af8c14a"
+msgstr "Varšava"
+
+#. same: the release has the same text
+msgctxt "town.139.86.0.name"
+msgid "fnv:d4914b4f1e556bbe"
+msgstr ""
+
+msgctxt "town.93.60.0.name"
+msgid "fnv:867093d65b4dfd51"
+msgstr "Berlín"
+
+msgctxt "town.123.41.0.name"
+msgid "fnv:bc24fa6152c05b35"
+msgstr "Talin"
+
+#. same: the release has the same text
+msgctxt "town.80.53.0.name"
+msgid "fnv:4687b2b8634b176b"
+msgstr ""
+
+msgctxt "town.63.78.0.name"
+msgid "fnv:cbb57d0e13c03ee0"
+msgstr "Paříž "
+
+#. same: the release has the same text
+msgctxt "town.78.69.0.name"
+msgid "fnv:68a5aa31927ff470"
+msgstr ""
+
+msgctxt "town.89.82.0.name"
+msgid "fnv:1bedff04652ebc6e"
+msgstr "Curich"
+
+msgctxt "town.112.105.0.name"
+msgid "fnv:ca84192bef57ff34"
+msgstr " Řím"
+
+#. same: the release has the same text
+msgctxt "town.105.14.0.name"
+msgid "fnv:7f1ede3809c856c3"
+msgstr ""
+
+msgctxt "town.103.94.0.name"
+msgid "fnv:0bf9f900e5804b1d"
+msgstr "Milano"
+
+#. same: the release has the same text
+msgctxt "town.136.114.0.name"
+msgid "fnv:ca942474034d2406"
+msgstr ""
+
+msgctxt "town.91.107.0.name"
+msgid "fnv:bde4b39a38195182"
+msgstr "Monako"
+
+msgctxt "object.74.87.0.sign.text"
+msgid "fnv:780ec41582b73672"
+msgstr ""
+"Sever -- Paris\n"
+"Jih -- Nice\n"
+"Východ -- Curich"
+
+#. same: the release has the same text
+msgctxt "town.48.66.0.name"
+msgid "fnv:dd2d08ad6da4494e"
+msgstr ""
+
+msgctxt "town.137.27.0.name"
+msgid "fnv:a7725c4778eb9ea4"
+msgstr "Helsinky"
+
+msgctxt "town.100.42.0.name"
+msgid "fnv:71b1cc4742210a45"
+msgstr "Kodaň "
+
+#. same: the release has the same text
+msgctxt "town.37.34.0.name"
+msgid "fnv:1ac2ba8b087a835d"
+msgstr ""
+
+msgctxt "town.37.54.0.name"
+msgid "fnv:de223b0a1d1dfb3f"
+msgstr "Londýn"
+
+msgctxt "object.54.4.0.sign.text"
+msgid "fnv:514677689861adf4"
+msgstr "Gratuluji!  Vylodil ses za polárním kruhem."
+
+msgctxt "object.11.119.0.sign.text"
+msgid "fnv:8c631e3f2b303d47"
+msgstr "Vstupujete do Portugalska."
+
+msgctxt "object.34.101.0.sign.text"
+msgid "fnv:70f019d015810de8"
+msgstr ""
+"Sever -- Francie.\n"
+"Jih -- Španělsko a Portugalsko."
+
+msgctxt "object.75.74.0.sign.text"
+msgid "fnv:cb805fa7d8a00c57"
+msgstr ""
+"Západ -- Francie.\n"
+"Východ -- Německo."
+
+msgctxt "object.107.52.0.sign.text"
+msgid "fnv:adee662acc9a7a0e"
+msgstr ""
+"Vítejte v severním Rusku.\n"
+"Pozor na kozáky!"
+
+msgctxt "object.89.27.0.sign.text"
+msgid "fnv:c09362f5fb4f4edd"
+msgstr "Vítejte v Norsku, domově Vikingů!"
+
+msgctxt "object.33.56.0.sign.text"
+msgid "fnv:51fce5ee750ebef3"
+msgstr "Britské ostrovy"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:99cc0ac59fc6ddda"
+msgstr "Vítejte na zeleném ostrově Irska."
+
+msgctxt "town.131.67.0.name"
+msgid "fnv:70c087de3ae75326"
+msgstr "Kyjev"
+
+msgctxt "town.143.47.0.name"
+msgid "fnv:f5b30ced9bebff69"
+msgstr "Moskva"
+
+msgctxt "town.47.137.0.name"
+msgid "fnv:9485e91759f303a0"
+msgstr "Alžír"
+
+msgctxt "town.20.135.0.name"
+msgid "fnv:365f4039d49208f0"
+msgstr "Casablanka"
+
+msgctxt "event.1.message"
+msgid "fnv:897eb7cbe8b16c5d"
+msgstr "Jsi jarlem národu Vikingů. Celý tvůj národ začal loupit a dobývat svět. Teď máš v plánu zabrat země všech ostatních takzvaných králů. Ti, kteří se ti postaví, setkají se s tebou ve Valhalle. Sláva Odinovi, otci všech."
+
+msgctxt "event.2.message"
+msgid "fnv:848bc628e5270de2"
+msgstr ""
+"Docházejí k tobě zvěsti, že Vikingové opět začali se svými nájezdy. Teď máš vhodnou příležitost, abys zabral nějaké země pro Francii. Španělé na jihu stejně jako Angličané na severozápadě se tě určitě pokusí zastavit. Musíš být zvlášť opatrný i pokud jde o Itálii, která se nepřiklonila k papeži. Snad zabráním Itálie dokážeš Jeho eminenci, jak lehce je zranitelný a že by měl centrum křesťanství přesunout do Paříže. Hmm... zajímavá myšlenka.\n"
+"\n"
+"Ať žije Francie!"
+
+msgctxt "event.3.message"
+msgid "fnv:eeef8b41dff54a05"
+msgstr ""
+"Opět začaly nájezdy. Ti hroziví seveřané znovu přepadávají pobřeží Evropy, ale tentokrát nebudeme nečinně sedět a přihlížet jejich drancování. Vezmi své armády a rozdrť Vikingské nájezdníky.\n"
+"\n"
+"Francouzský velvyslanec nás informoval, že Francie nedovolí vstoupit anglickým armádám na svou půdu a pokud opustíme náš ostrov, vyhlásí nám válku. Dostanou, co chtějí! Tento dopis považuji za vyhlášení války a ať se Francie začne obávat budoucnosti. Španělé a Italové nejsou o nic lepší. Jistě také využijí příležitosti a zkusí získat nové země. Braň Anglii a její impérium. Bože, chraň královnu."
+
+msgctxt "event.4.message"
+msgid "fnv:608c98f3e118e9d8"
+msgstr "Papež se doslechl, že Vikingové začali se svými nájezdy podél pobřeží a postupují na území Ruska. Tito surovci musí být zastaveni. Nařídil proto, abys vedl novou křížovou výpravu a rozšířil slovo Boží všude tam, kde je to nezbytné. Nebude lehké je přesvědčit, ale papež na nás spoléhá. Bůh nás ochraňuj."
+
+msgctxt "event.5.message"
+msgid "fnv:8af498385017cf25"
+msgstr "Seveřané opět útočí a hrozí, že zaplaví svým pohanstvím celý svět. To se nesmí stát. Kdybys je zastavil a přitom zabral i nějaké území, jistě by si papež musel povšimnout, kdo tyto barbary přemohl. Zastav Vikingy a zaber si Francii jako odměnu za svoji práci. Jsme Španělé, nejsilnější národ na světě. My budeme vládnout."
+
+msgctxt "event.6.message"
+msgid "fnv:d3885d63ba5104fc"
+msgstr "Jeho eminence, papež, posílá své svaté požehnání tvé výpravě."
+
+msgctxt "event.7.message"
+msgid "fnv:1dc4c9457531c8f7"
+msgstr "Zuřivá bouře bičuje zemi a moře. Tvůj šaman říká, že je to znamení Thora, který nám chce pomáhat v našem dobývání. Musíme pokračovat a získat věčnou čest a slávu."
+
+msgctxt "event.8.message"
+msgid "fnv:64445eab9d9ec001"
+msgstr "Strašná bouře sužuje zemi a ničí naši úrodu. Vypukl hladomor a náklady na pohřbívání mrtvých dosahují astronomické částky. Snad je to trest Boží."
+
+msgctxt "event.9.message"
+msgid "fnv:5a8f2fde13a2ba3d"
+msgstr "Dnešek je černým dnem. Začal 13. den od doby, co seveřané podnikají své útoky proti milovanému křesťanství. Jeho eminence, papež, onemocněl a zdá se, že mu už nic nepomůže. To věští zlé časy."
+
+msgctxt "event.10.message"
+msgid "fnv:8e165192f40e5a60"
+msgstr "Uplynuly už dva dlouhé měsíce od doby, co Jeho eminence onemocněla. Neštovice, které pokryly jeho tělo, ho ničí a hrozí mu, že se brzy setká se stvořitelem. Nastal čas, kdy rada kardinalů musí zvolit jeho nástupce. Jakmile bude jeden vybrán, budou o tom všichni vyrozuměni."
+
+msgctxt "event.11.message"
+msgid "fnv:be8749ad1edfd277"
+msgstr "Slyšel jsem, že papež onemocněl a umírá. To určitě způsobí, že se naši odpůrci budou mezi sebou hašteřit dokonce víc než obvykle. Teď je čas udeřit. Pokud bychom byli schopni obsadit Řím, všichni křesťané se budou bát naši moci. Musíme vytrvat u pravdivého učení velkého Odina a jeho předků. Pokud uspějeme, Heimdal nás po naši smrti přivítá u Mostu s korbelem piva a množstvím mladých dívek."
+
+msgctxt "event.12.message"
+msgid "fnv:9554e693f1225da5"
+msgstr "Papežovi se přitížilo, nebo alespoň se to povídá. Bohužel, žijeme v temných časech."

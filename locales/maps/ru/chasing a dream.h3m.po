@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: chasing a dream.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:06c8c961617c50c2"
+msgstr "Воплощение снов"
+
+msgctxt "map.description"
+msgid "fnv:25d6c0ff9c7660e9"
+msgstr "Тебе и двум другим молодым, но подающих надежды героям, дан шанс получить землю и титул Лорда Границ. Чтобы завоевать этот титул, тебе надо уничтожить обоих соперников."
+
+msgctxt "event.1.message"
+msgid "fnv:16aff4d2b7e6c1da"
+msgstr "Ты мечтал о титуле Лорда, когда еще был ребенком. Теперь у тебя есть этот шанс, стать Лордом Границ. Чтобы заработать это звание, уничтожь своих врагов, этих двух молодых героев, которые тоже не прочь завоевать этот титул."

@@ -1,0 +1,74 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelea's champions.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:82fbd66f486c169f"
+msgstr "Czempioni Gelei"
+
+msgctxt "map.description"
+msgid "fnv:f5312c2682b4b9f3"
+msgstr "Napadła na ciebie armia z innego świata. Nadszedł czas, żeby im się zrewanżować. Problem leży jednak w tym, że ktoś inny z twojego świata pragnie zapanować nad wszystkim, włącznie z nim."
+
+msgctxt "object.56.26.0.event.message"
+msgid "fnv:0a7d7944d089a84a"
+msgstr "Klęcząc nad wodą, modlisz się i otrzymujesz błogosławieństwo duchów wody."
+
+msgctxt "object.62.71.0.event.message"
+msgid "fnv:7dea6b00ca6a8956"
+msgstr "Widać mały obóz, który strzeże zapewne samotnego obelisku widocznego na półwyspie na zachodzie."
+
+msgctxt "object.51.58.0.event.message"
+msgid "fnv:5840e8997d8f132e"
+msgstr "Nad wodą siedzi szlochająca kobieta. Opowiada ci o zagubionym dziecku i porywaczach, którzy je zabrali. Obiecujesz je pomścić, czując wzbierającą wściekłość na bezsensowną napaść na twój świat."
+
+msgctxt "object.51.10.0.event.message"
+msgid "fnv:2f670c9e255a9a5f"
+msgstr "Spokojne wody północnych mórz rozstępują się na moment, porywając starego człowieka. Bogowie!!! To był wierny wasal twego ojca. Najeźdźcy zgładzili najlepszego przyjaciela, jakiego kiedykolwiek miałeś.  "
+
+msgctxt "object.38.15.0.event.message"
+msgid "fnv:18b79518dcc38059"
+msgstr "Z kępy drzew, do której się zbliżasz, wyskakuje kilku uzbrojonych ludzi. Rzucają się na ciebie. \"WSTAWAJ I WALCZ!!!\" krzyczy jeden z nich."
+
+msgctxt "object.12.51.0.event.message"
+msgid "fnv:c5d6482eb0d83b46"
+msgstr "Maszerując na czele swej armii spostrzegasz dziwną istotę, która powłócząc nogami wędruje mniej więcej w tym samym kierunku.  Na pytanie, dokąd zmierza, mruczy coś o spotkaniu twarzą w twarz ze złem."
+
+msgctxt "object.22.25.0.event.message"
+msgid "fnv:b628c1b67911ad1f"
+msgstr "W bagnie spoczywa zatopiona do połowy stara królewska kareta. Przeszukujesz ją i znajdujesz w środku trochę złota i klejnotów. Widocznie rabusie, którzy na nią napadli, zapomnieli zabrać skarbów."
+
+msgctxt "object.28.58.0.event.message"
+msgid "fnv:269ac96c0955e3a2"
+msgstr "W skałach kryją się zbiry. Część z nich pragnie do ciebie dołączyć. Reszta za wszelką cenę próbuje cię złapać."
+
+msgctxt "object.10.37.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "Zatrzymujesz się, aby przeprowadzić musztrę - okazuje się, że było warto."
+
+msgctxt "object.53.52.0.event.message"
+msgid "fnv:592c73589b092071"
+msgstr "Zatrzymujesz się, aby przeprowadzić musztrę - okazuje się, że było warto."
+
+msgctxt "object.27.33.1.sign.text"
+msgid "fnv:dae4806114f0a3ed"
+msgstr "Statki Mondo . . . Wstęp tylko dla członków klubu!"
+
+msgctxt "object.25.38.1.bottle.text"
+msgid "fnv:9e51824ebaaafc90"
+msgstr "To jest wir prowadzący do innego świata."
+
+msgctxt "object.2.4.1.event.message"
+msgid "fnv:b2eb1788d1f0530b"
+msgstr "Gdy podchodzisz do wiru, przez który powinna prowadzić droga do innego świata, widzisz płynący na czubkach fal statek, na którym powiewa bandera z szyderczo uśmiechniętą czaszką i skrzyżowanymi mieczami."
+
+msgctxt "event.1.message"
+msgid "fnv:32512dbba778f64b"
+msgstr "Od wieków twoje królestwo było zdane na łaskę i kaprysy mieszkańców Shadoor, krainy wielce podobnej do twojej, ale wyznającej całkiem inne wartości. Jej mieszkańcy nie żywili do twoich ludzi niczego oprócz wzgardy. Nic dziwnego, że masz tego dość. W Gelei jest inny król, który tak samo jak ty pragnie pokonać Shadoor, ale jemu chodzi wyłącznie o podbój. Nie możesz ulec Shadoor, ale nie możesz też pozwolić, aby zwyciężył twój rywal. Dlatego musisz zawładnąć wszystkim, inaczej na resztę swoich dni staniesz się niewolnikiem. Niewolnikiem, którym nie chcesz już być."
+
+msgctxt "event.2.message"
+msgid "fnv:f1fb2f731dc6854a"
+msgstr "Chcąc pomóc twojej sprawie, ludzie ofiarowali, co tylko mogli."

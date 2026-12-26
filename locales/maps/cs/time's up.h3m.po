@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: time's up.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:d999b5807e795f7a"
+msgstr "Nastal čas"
+
+msgctxt "map.description"
+msgid "fnv:6566afe75d11fb69"
+msgstr "Před mnoha a mnoha lety stáli lidé na pokraji války. Teď se historie opakuje. Odstraň své nepřátele a převezmi kontrolu nad územím, aby na dlouhé věky patřilo tobě."

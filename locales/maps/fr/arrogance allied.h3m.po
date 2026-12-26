@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: arrogance allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:7311e2a67e2263c6"
+msgstr "Arrogance (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:e8f0ec21ca999a31"
+msgstr "Il y a quelques siècles, le monde vivait en paix. Quatre civilisations se côtoyaient harmonieusement et communiquaient librement les unes avec les autres. C'est alors que vous êtes arrivé au pouvoir et vous vous êtes rendu compte que tout serait beaucoup mieux si vous dominiez le monde entier."
+
+msgctxt "event.1.message"
+msgid "fnv:7744798b2e9db0e6"
+msgstr "Peu de temps après votre couronnement, vous vous êtes rendu compte qu'il serait bien mieux que vous et votre allié régniez sur le monde entier, pas seulement la moitié. Vous êtes plus intelligent, mieux équipé et régnez de manière plus juste que les trois autres qui gaspillent leur temps sur le trône."
+
+msgctxt "event.2.message"
+msgid "fnv:4c7cfa94f82e1793"
+msgstr "Tout comme n'importe quel bon souverain (et vous êtes de loin le meilleur au monde), vous envoyez des éclaireurs pour voir ce que vos ennemis essaient de faire. Il est toujours mieux de connaître ses ennemis, et vous faîtes toujours ce qu'il y a de mieux. Vos éclaireurs font très bien leur travail et sont bien meilleurs que tous les autres. Ceci sera une guerre rapide, et vous pourrez écraser vos ennemis assez rapidement."
+
+msgctxt "event.3.message"
+msgid "fnv:0f09a28e196c13b4"
+msgstr "Jusqu'à présent vous n'avez eu aucune nouvelle de vos éclaireurs, mais cela signifie probablement qu'ils sont en train de collecter des tas d'informations. Vraisemblablement ils reviendront d'ici quelques jours et vous fourniront une grande quantité d'informations, détaillant les mouvements de vos ennemis. Oui, c'est ça. Ils auront les plans exacts de ce que vos ennemis ont décidé de faire. Pour l'instant, vous ne ferez pas de prévisions à long terme."
+
+msgctxt "event.4.message"
+msgid "fnv:097e673d4d5a909b"
+msgstr "Il est malheureux que vous ayez eu à vous défaire de l'un de vos généraux. Il avait permis que plusieurs groupes de créatures errent dans la contrée et s'emparent d'une partie de vos terres. Ceci était simplement inacceptable. Comment pouvez-vous gérer le meilleur des royaumes et gouverner toute la population s'il y a des individus défectueux à votre service ? Ca ne peut pas marcher, il devait donc être renvoyé. Il sera bien plus heureux à travailler dans une étable de toute façon ; c'est exactement ce pour quoi il est fait."
+
+msgctxt "event.5.message"
+msgid "fnv:c4c1a4bb518af109"
+msgstr "Enfin, l'un de vos éclaireurs revient. Souhaitant le voir immédiatement, vous êtes très contrarié quand l'un de vos guérisseurs vous explique que l'homme n'est pas en état de voir quelqu'un. Apparemment il a rencontré des problèmes au retour et ne sera pas capable de parler pendant quelques temps. Ceci est des plus affligeant et ne devrait pas arriver dans votre royaume. Il pourrait être renvoyé s'il n'a pas une bonne raison pour cette défaillance pendant son service."
+
+msgctxt "event.6.message"
+msgid "fnv:2c303e81c8899837"
+msgstr "Les guérisseurs ont donné la permission à l'éclaireur de parler avec vous. Ils sont très réticents quant à le laisser parler pour un petit moment, et vous ne devez pas l'agité, sa condition restant très précaire. Sur un soupir exaspéré, vous entrez dans la pièce où il est soigné et réalisez qu'il faut le laisser dès que vous aurez vos informations. Apparemment il n'est pas digne de travailler pour vous. Il n'a plus de main droite, et presque plus de dents. Son corps est couvert de longues entailles et de contusions. Ca ne va pas du tout. En lui demandant ce qu'il a découvert, vous découvrez que la seule chose qu'il ait vraiment vu est le donjon, après sa capture. Prétendant être satisfait, vous partez rapidement, les docteurs vous poussant dehors."
+
+msgctxt "event.7.message"
+msgid "fnv:d94c255c758b5feb"
+msgstr "Cela devient ridicule. Un autre éclaireur est revenu, ou plus exactement sa tête est revenue... sur un plateau d'argent. Quelle absurdité, plus personne ne fait ce genre de chose aujourd'hui. Vous ordonnez qu'on se débarrasse de la tête, que les serviteurs nettoient le plateau et que le plateau soit rangé à l'office. Aucune raison de perdre un beau plateau. Il semble que vous n'obtiendrez aucune information. C'est très ennuyeux, et vous ordonnez que l'homme soit renvoyé avant que votre assistant ne vous annonce qu'il est mort."
+
+msgctxt "event.8.message"
+msgid "fnv:99ed7df076de9163"
+msgstr "Il semble que l'un de vos hommes est finalement capable de faire quelque chose de constructif. Il a trouvé un homme rôdant aux alentours des points de rencontre et découvrit rapidement un espion dans votre entourage. Vous vous souvenez avoir parlé à cet homme et réalisez qu'il a pu passer des informations vitales à l'un des autres rois. Vous ordonnez qu'il soit démembré et envoyez un membre ou deux à chacun des autres rois. "
+
+msgctxt "event.9.message"
+msgid "fnv:8b55f71354d719ea"
+msgstr "Votre homme a attrapé un autre espion, et celui-là est sûr de passer à la vierge de fer et autres tortures de l'exécuteur des hautes oeuvres. Le dernier espion a dû être démembré et disséminé parce qu'il ne voulait rien dire. Celui-là nous confessera toutes sortes d'informations. Vous êtes optimiste quant à votre situation.  "
+
+msgctxt "event.10.message"
+msgid "fnv:920c3b56a7ef2e29"
+msgstr "C'est complètement injuste. Votre trésorier a perdu beaucoup d'argent. Il a prétendu que vous aviez environ 5 000 pièces d'or de plus que vous n'avez réellement. Vous le renvoyez et lui donnez du désherbage à faire derrière le château. Cela lui apprendra à perdre tant d'argent. Une telle incompétence vous provoque de terribles maux de tête. Au moins la voluptueuse jeune femme sait comment faire disparaître vos douleurs et vos problèmes."
+
+msgctxt "event.11.message"
+msgid "fnv:bd28167ae476e9cc"
+msgstr "Ce petit problème va vous coûter cher pour les prochaines semaines, et votre réception  d'anniversaire ne sera plus vraiment une réception mais juste une petite fête banale. D'humeur boudeuse, vous ordonnez à l'une des servantes de soulager vos maux de tête, mais cela n'a aucun effet. Vous désiriez tant avoir un feu d'artifices, des danseuses, une parade d'animaux, des plats fins et du bon vin. Maintenant il n'est plus question de feu d'artifice et les animaux exotiques d'Inthar ne seront pas là à temps. Il est très grossier de traiter un roi comme ça. Particulièrement un roi aussi parfait que vous !"
+
+msgctxt "event.12.message"
+msgid "fnv:bf8a5cc3463ff4ed"
+msgstr "Toute cette histoire de guerre ne se déroule pas comme vous l'aviez prévu. Un dernier espion fut capturé après qu'il eut délivré des informations à son roi. Vous n'avez même pas eu le plaisir de le torturer car il se suicida ! Comme c'est grossier de sa part ! Vous décrétez qu'à partir de maintenant les espions n'ont pas le droit de se suicider parce que cela est très impoli vis à vis de ceux qui espèrent pouvoir les torturer. Il va vous falloir plusieurs jeune filles voluptueuses pour faire disparaître ce mal de tête royal. Avec un peu de chance, la guerre prendra fin et vous régnerez sur le monde entier. Tout le monde pourra voir alors quel Roi merveilleux vous êtes. "

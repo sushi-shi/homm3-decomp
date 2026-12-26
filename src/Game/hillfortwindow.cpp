@@ -213,7 +213,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
     bool upgrade_all_valid = false;
     bool all_upgraded = true;
-    ZeroMemory(totalCost, sizeof totalCost);
+    memset(totalCost, 0, sizeof totalCost);
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TUpgradeSlot& s = slot[i];
@@ -230,7 +230,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_level = akCreatureTypeTraits[s.m_type].level;
 #endif
         sprintf(s.m_countText, "%d", s.m_count);
-        ZeroMemory(s.m_cost, sizeof s.m_cost);
+        memset(s.m_cost, 0, sizeof s.m_cost);
 
 #if HOMM3_FIX_BUGS
         // is_base_creature_type also indexes the traits table.
@@ -461,7 +461,7 @@ void THillFortWindow::HandleClick(message& msg)
     case HERO_PORTRAIT_ID:
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->get_class_name());
+                gpGame->GetCurrHero()->get_name(), gpGame->GetCurrHero()->get_class_name());
         if (rightClick)
             NormalDialog(gText, NORMAL_DIALOG_POPUP);
         else
@@ -558,7 +558,7 @@ i32 THillFortWindow::HillFortWindowHandler(message& msg)
             case THillFortWindow::HERO_PORTRAIT_ID:
                 sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                        gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->get_class_name());
+                        gpGame->GetCurrHero()->get_name(), gpGame->GetCurrHero()->get_class_name());
                 msg.extra = reinterpret_cast<intptr_t>(gText);
                 break;
 

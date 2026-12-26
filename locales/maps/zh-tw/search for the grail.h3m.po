@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: search for the grail.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:81fd4b0adf71c394"
+msgstr "尋找聖杯"
+
+msgctxt "map.description"
+msgid "fnv:6b52f9cf19ee1b25"
+msgstr "聖杯就藏在此區域的某處，你奉命把它找出來。請小心，因為你的敵人的爪牙也正在尋找這件物品。"
+
+msgctxt "event.1.message"
+msgid "fnv:e2ec55977e64de78"
+msgstr "所有的搜尋工作都已經完成、所有的文字也都被研讀、所有的故事都被檢視過，你的顧問下結論指出聖杯就在此區域。找到聖杯，然後把它帶到你所控制的城市中。你絕對不能失敗！"

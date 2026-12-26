@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the five rings.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3903bf11b2ab5cd7"
+msgstr "Los cinco anillos"
+
+msgctxt "map.description"
+msgid "fnv:7a9dc16c56c89005"
+msgstr "Los cinco Señores Elementales han elegido nuestro mundo como hogar para transformar su imagen. Debes enfrentarte a ellos para detenerles."
+
+msgctxt "rumour.1"
+msgid "fnv:3d2db25bc1ba44d6"
+msgstr "Al sudeste de la Puerta entre los Mundos en el Anillo de Agua, se encuentra un antiguo tomo de inimaginable poder."
+
+msgctxt "rumour.2"
+msgid "fnv:9fb67bcbd167f714"
+msgstr "En mitad del Anillo de Fuego, al norte de la Puerta del Demonio, se encuentra un libro que recoge los secretos del fuego místico."
+
+msgctxt "rumour.3"
+msgid "fnv:cddcfaf77c91dfa6"
+msgstr "Al sur del molino que hay el norte del Anillo de Tierra, se encuentra un libro de hechizos bendecidos por el beso de Gaea."
+
+msgctxt "rumour.4"
+msgid "fnv:dfd06146414f4602"
+msgstr "Al oeste del Nido de Arpías del Anillo del Aire, sobre las montañas, se encuentra escondido un tomo que contiene la sabiduría de todos los aeromantes."
+
+msgctxt "object.35.29.0.event.message"
+msgid "fnv:fa3d2a40c4782877"
+msgstr "Encuentras un nido con huevos de Roc. Su precio en el mercado es elevado, así que intentas cogerlo. En ese momento, aparece su madre junto a algunos amigos."
+
+msgctxt "object.63.13.0.event.message"
+msgid "fnv:25721ce432d29ada"
+msgstr "Ocultos en la costa hay varios Elementales de agua. Parecen proteger algo."
+
+msgctxt "object.38.74.0.event.message"
+msgid "fnv:87172dfa1f63cfc7"
+msgstr "Ocultos en las colinas hay varios Elementales de Tierra.  Parecen proteger algo."
+
+msgctxt "object.23.43.0.event.message"
+msgid "fnv:d7e1e9470c87e2c0"
+msgstr "Descubres a varios Elementales de Aire.  Parecen proteger algo."
+
+msgctxt "object.54.56.0.event.message"
+msgid "fnv:7bf0b55961129ccf"
+msgstr "Ocultos tras unos árboles requemados hay varios Elementales de Fuego.  Parecen proteger algo."
+
+msgctxt "object.53.54.1.sign.text"
+msgid "fnv:85fa10e0efca5bbc"
+msgstr "Almacenes de los Señores Elementales. ¡Fuera!"
+
+msgctxt "object.64.42.1.event.message"
+msgid "fnv:c2f446898b7390ee"
+msgstr "Descubres una estatua medio enterrada. La tocas y notas una sensación extraña. De repente, tu mente se aclara."
+
+msgctxt "object.34.41.1.event.message"
+msgid "fnv:d526b00ce6a8ae17"
+msgstr "Al permanecer en mitad del conflujo, notas un remolino de energía mística que te hace recuperar fuerzas y amenaza con partirte en dos. A continuación se disipa tan rápido como apareció."
+
+msgctxt "object.24.47.1.event.message"
+msgid "fnv:a591cd2b79a9e20b"
+msgstr "Los huesos de un guerrero muerto se desmenuzan al tocarlos, revelando una capa que cosquillea en tus manos."
+
+msgctxt "object.75.57.1.event.message"
+msgid "fnv:21929d7d4864293b"
+msgstr "Un anciano yace hecho un ovillo. Le ayudas y le ofreces un poco de agua. Te agradece tu amabilidad y fallece. Al morir, te toca, y notas un cosquilleo."
+
+msgctxt "object.44.46.1.event.message"
+msgid "fnv:92fbd5275f1161de"
+msgstr "Ocultos entre los arbustos hay unos Monjes heridos. Les ayudas y te ofrecen unirse a ti."
+
+msgctxt "object.45.56.1.event.message"
+msgid "fnv:f0fbc95d42222684"
+msgstr "Un reflejo capta tu atención. Demasiado tarde te das cuenta de que no se trata de oro, sino de las armas de unos Ogros. "
+
+msgctxt "object.61.74.1.event.message"
+msgid "fnv:46db4bd4b38a03fc"
+msgstr "Una voz retumba.  \"Has profanado el santuario de los Señores Elementales. ¡Que la maldición caiga sobre vosotros!\""
+
+msgctxt "object.75.24.1.event.message"
+msgid "fnv:af15e9a6c36c55c0"
+msgstr "Al aproximarte a la cabaña Gnoll, caes en una emboscada."
+
+msgctxt "object.45.37.1.event.message"
+msgid "fnv:d8bf627fcf4c0c33"
+msgstr "Encuentras una espada cuidadosamente oculta. Parece estar cargada de energía."
+
+msgctxt "event.1.message"
+msgid "fnv:b4e83aa38327b5fe"
+msgstr "Te enfrentas a una dura prueba. Los cinco Señores Elementales han elegido nuestro mundo como hogar para transformar su imagen. Sólo atravesando los cinco Anillos de la Existencia (Agua, Fuego, Tierra, Aire y Vacío) podrás derrotarles."
+
+msgctxt "event.2.message"
+msgid "fnv:f85722112cf25636"
+msgstr "Un mago que consiguió huir del yugo de los Señores Elementales, logró esconder sus tomos mágicos en algún lugar de los anillos. Al estar escondidos, deben estar lejos del camino, pero merece la pena intentar localizarlos, ya que te ayudarán en tu misión."

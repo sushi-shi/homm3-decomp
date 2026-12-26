@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: heroes of might not magic allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:fbb8354fc56cf2b7"
+msgstr "Bohaterowie bez magii (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:66ad81367c112aff"
+msgstr "Zły czarownik umieścił całą magię tej krainy w fiolce smoczej krwi. Jedynym sposobem odzyskania magii jest zjednoczenie wszystkich miast w walce z tym niegodziwcem. Jednak każde miasto sądzi, że władałoby całym krajem lepiej od innych."
+
+msgctxt "object.40.37.0.monster.message"
+msgid "fnv:8e348c1a93d2c0ee"
+msgstr "\"Jeśli chcesz przejść, musisz najpierw się z nami zmierzyć!\""
+
+msgctxt "object.49.21.0.monster.message"
+msgid "fnv:5e78023a428f6bef"
+msgstr "Tylko jedna osoba może tędy przejść. Ty nią nie jesteś."
+
+msgctxt "object.32.43.0.monster.message"
+msgid "fnv:83041ce8fdc65ddf"
+msgstr "Nikt tędy nie przejdzie!"
+
+msgctxt "event.1.message"
+msgid "fnv:830a521479ac61ac"
+msgstr "Ta piękna kraina obfitowała niegdyś w czary i magię, harmonię i pokój. Było tak ledwo dwadzieścia lat temu, lecz od tamtego czasu wszystko się zmieniło. Gdy dobry król Vandaine opuścił ten świat, jego tron zajął zły czarownik imieniem Corthim i rządzi teraz królestwem żelazną ręką. Wszystkie miasta potajemnie szkolą jednak czarodziei w nadziei, że pokonają oni Corthima i przywrócą dawny porządek rzeczy."
+
+msgctxt "event.2.message"
+msgid "fnv:4bbaf1f7dbbe6bad"
+msgstr "Poborca podatkowy przyniósł nowiny o kolejnym morderczym podatku, nałożonym przez Corthima. Odtąd wszystkie miasta muszą płacić 2500 sztuk złota tygodniowo. To o połowę więcej niż poprzednio! W ataku wściekłości walisz pięściami w blat biurka i wywrzaskujesz kilka obelg. Wiesz, że jeśli nie zapłacisz Corthimowi, to on nie zabije cię, ale sprawi, że miasto będzie cierpieć przez całą wieczność."
+
+msgctxt "event.3.message"
+msgid "fnv:64723a904a89cf87"
+msgstr "Wiedz, że twoje hojne wpłaty posłużą powołaniu lepszych armii, lepiej wyszkolonych i wyposażonych."
+
+msgctxt "event.4.message"
+msgid "fnv:ce9a6f6f90d05f5a"
+msgstr ""
+"Sięgasz głęboko do sakwy i wyjmujesz drogocenny kamień, który w dzieciństwie dostałeś od dziadka, jednego z największych czarodziejów jacy narodzili się w tym kraju. Pamiętasz, jak dziadek ci powiedział: \"Mój chłopcze, jak długo magia będzie istnieć na świecie, ten kamień będzie przynosić ci spokój. Wystarczy, że weźmiesz go do ręki, a poprawi ci nastrój.\" Bierzesz kamień do ręki, ale spoczywa w niej niczym zwykły kamyczek. Nigdy przedtem tak nie było!\n"
+"Nagle pojawia się przed tobą mglista postać, w której natychmiast rozpoznajesz Corthima. Słysząc jego słowa czujesz, jak narasta w tobie gniew: \"Obserwowałem ciebie i innych. Macie dużą i sprytnie ukrytą armię czarodziei. Szkolicie ich, aby mnie pokonali, ale te wysiłki na nic się nie zdadzą - dziś zobaczycie, że zrobiłem coś nadzwyczajnego. Widzicie tę fiolkę?\" Corthim trzyma w ręku małe szklane naczynie. \"Teraz mieści ona w sobie całą magię tej krainy. Gdy wy powiększaliście swoją armię, ja odsączałem energię magiczną. Byliście głupi, sądząc, że można mnie pokonać magią - mnie, najpotężniejszego czarodzieja w tym królestwie!\" Gdy postać Corthima rozpływa się w chmurze dymu, myślisz sobie: \"Jedynym sposobem obalenia Corthima będzie zjednoczenie sił wszystkich miast i pokonanie go mieczem.\""
+
+msgctxt "event.5.message"
+msgid "fnv:95d5c8b0950fa8c5"
+msgstr "Wszyscy otrząsnęli się w końcu po utracie magii. Czarodzieje przenieśli się do opuszczonego miasta na południu i założyli klub szachowy. Dochodzą do ciebie wieści z innych miast, dotyczące zjednoczenia sił w celu obalenia Corthima, lecz nie są one pomyślne. Król Vandaine był jedynym dobrym monarchą, władającym tym królestwem. A skoro go już nie ma, wszyscy się obawiają, że każdy, kto zajmie jego miejsce, nie będzie lepszy od Corthima. Niektórzy postanowili walczyć dla Corthima, inni starają się go zdetronizować, a gdy każdy walczy z każdym, to jedynym, który na tym korzysta jest sam Corthim."
+
+msgctxt "event.6.message"
+msgid "fnv:513ce8aac8fefe2e"
+msgstr "Pojawia się twój doradca z pewnym planem. Proponuje, abyś wyszkolił jak najwięcej żołnierzy, pokonał wszystkie sąsiednie miasta i zyskał kontrolę nad ich surowcami i armiami. Gdy tego dokonasz, będziesz mógł wypowiedzieć wojnę Corthimowi. Czarownik z każdym dniem pomnaża swą potęgę, więc im szybciej będziesz działać, tym większe będą twoje szanse."

@@ -7,7 +7,7 @@ on:
   push:
     branches: [engine-complete-4.0, new-world]
   pull_request:
-    branches: [engine-complete-4.0, new-world]
+    branches: [engine-complete-4.0, new-world, "nw/**"]
 
 permissions:
   contents: read

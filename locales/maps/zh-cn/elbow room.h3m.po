@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: elbow room.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:3abc945503ef5db3"
+msgstr "拥挤的世界"
+
+msgctxt "map.description"
+msgid "fnv:f3c7a7372ef59535"
+msgstr "这片小小的土地上聚集了许多领主，你决定消灭他们，为自己争取生存空间。"
+
+msgctxt "town.33.32.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "你的士兵们带来了许多战利品。"
+
+msgctxt "town.5.32.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "你的士兵们带来了许多战利品。"
+
+msgctxt "town.33.5.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "你的士兵们带来了许多战利品。"
+
+msgctxt "town.5.19.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "你的士兵们带来了许多战利品。"
+
+msgctxt "town.19.6.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "你的士兵们带来了许多战利品。"
+
+msgctxt "town.33.19.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "你的士兵们带来了许多战利品。"
+
+msgctxt "town.20.32.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "你的士兵们带来了许多战利品。"
+
+msgctxt "town.4.5.0.event.1.message"
+msgid "fnv:357bb36aabeacefc"
+msgstr "你的士兵们带来了许多战利品。"
+
+msgctxt "event.1.message"
+msgid "fnv:7115501a8c3e727f"
+msgstr "这个世界太拥挤了，让那些弱者体会一下什么叫作适者生存吧。"

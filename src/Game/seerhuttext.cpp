@@ -71,6 +71,8 @@ bool InitializeSeerHutText()
                               i + kQuestGuardTextColumn);
     }
 
+    // A language switch reads the names again.
+    g_seerHutNames.clear();
     for (i = 50; i < sheet->GetNumberOfRows(); i++) {
         const char* name = sheet->GetRow(i)[0];
         if (name[0] && name[0] != ' ')

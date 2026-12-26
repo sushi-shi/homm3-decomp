@@ -86,7 +86,6 @@ public:
     {
         return RolloverWidget;
     }
-    bool IsNT();
 
 private:
     button* hotSeat;

@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: barbarian breakouta.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:402481c1caa2f547"
+msgstr "Invasione barbarica (Alleati)"
+
+msgctxt "map.description"
+msgid "fnv:8e84d690ff9f4c72"
+msgstr "Assemblate il vostro esercito prima che i barbari rompano l'isolamento e cerchino di sopraffarvi. Fate attenzione: sono più forti di quanto pensiate, pertanto potrebbe rendersi necessario un gioco di squadra."
+
+msgctxt "rumour.1"
+msgid "fnv:d259250b8f2f5994"
+msgstr "Potete inviare oro e altre risorse al vostro alleato... o addirittura a un nemico."
+
+#. same: the release has the same text
+msgctxt "town.28.11.0.name"
+msgid "fnv:0e301024792baec0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.26.1.name"
+msgid "fnv:195337bbe5f92c5e"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:c26d19c43ec91a43"
+msgstr "Dovete assemblare velocemente l'esercito. I barbari, malgrado isolati, stanno cercando di conquistare le vostre terre. Non attenderanno in eterno!"

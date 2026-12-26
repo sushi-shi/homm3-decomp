@@ -1,0 +1,40 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the challenge.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:4d46f7cdc9d63c05"
+msgstr "Le Défi"
+
+msgctxt "map.description"
+msgid "fnv:398b36be61f0857a"
+msgstr "Le roi est sur le point de mourir. Il ne lui reste que 6 mois à vivre et il n'a aucun héritier. En conséquence, il a lancé un défi aux jeunes seigneurs : quiconque bâtira un bâtiment du graal dans la capitale, Osha, sera le prochain roi. Etes-vous de l'étoffe des rois? "
+
+msgctxt "object.64.47.0.event.message"
+msgid "fnv:20e363541010b30e"
+msgstr "Une bande de gobelins s'approche et vous demande une \"offrande\" pour vous laisser passer. "
+
+msgctxt "object.45.14.0.sign.text"
+msgid "fnv:8737265935d25e53"
+msgstr ""
+"Ile de l'Or \n"
+
+msgctxt "object.59.28.0.event.message"
+msgid "fnv:6d517f948b62b75c"
+msgstr "Vous avez trouvé un trésor enterré."
+
+msgctxt "object.58.26.0.sign.text"
+msgid "fnv:3b9c953001e3f539"
+msgstr "Pas de trésor ici!"
+
+#. same: the release has the same text
+msgctxt "town.5.15.0.name"
+msgid "fnv:188a58c05e545764"
+msgstr ""
+
+msgctxt "object.41.7.0.event.message"
+msgid "fnv:9395fbc0fc9a11e4"
+msgstr "Alors que vous marchez dans le sable, vous trébuchez sur quelque chose. En y regardant de plus près, vous trouvez de l'or. Beaucoup d'or."

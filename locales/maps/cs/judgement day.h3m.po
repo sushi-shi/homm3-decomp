@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: judgement day.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f7fc5f0c0c2316f"
+msgstr "Soudný den"
+
+msgctxt "map.description"
+msgid "fnv:418251e52dd0d4e6"
+msgstr "Stará legenda vypráví, že proslulý Meč práva odpočívá někde v těchto slujích. Pátrají po něm tři rody Tyranů - neboť ten, kdo ho získá, ovládne všechny."
+
+msgctxt "object.1.16.0.artifact.message"
+msgid "fnv:de1e59b200de1b46"
+msgstr "Na oltáři z čistého obsidiánu leží meč kovaný z nejlepší oceli. Přeješ si uchopit jílec tohoto třpytivého klenotu?"
+
+msgctxt "object.1.17.0.monster.message"
+msgid "fnv:8571ac441aef5470"
+msgstr "Tito mocní hlídači jsou oddaní svému úkolu chránit Meč práva. Již po staletí stojí na stráži nad touto zbraní. Poraž je a meč bude tvůj!"
+
+msgctxt "event.1.message"
+msgid "fnv:9c22ac397bd1f1c5"
+msgstr "Někde v těchto slujích je ukrytý Meč práva. Tři nejmocnější tyrani z podzemních kobek se pokoušejí o jeho nalezení. Kdo získá meč, bude vládnout všem."
+
+msgctxt "event.2.message"
+msgid "fnv:e2e4b3e43e5980a9"
+msgstr "Tvůj výběrčí daní ti hrdě oznamuje, že dorazily týdenní daně."

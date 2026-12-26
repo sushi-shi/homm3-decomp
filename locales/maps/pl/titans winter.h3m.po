@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: titans winter.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:3ff72e2a10122688"
+msgstr "Zima tytanów"
+
+msgctxt "map.description"
+msgid "fnv:9e7c2724f8585ab1"
+msgstr "Straszliwe trzęsienie ziemi rozszczepiło kontynent. Powstało wiele małych państewek. Nadszedł czas ,aby zjednoczyć je pod TWOIM sztandarem! "
+
+msgctxt "object.71.11.0.box.message"
+msgid "fnv:3c758e0a82ffdc68"
+msgstr "W środku znajdujesz wspaniałą zbroję. Decydujesz się ją zatrzymać, ale sumienie zmusza cię, żeby pozostawić poprzedniemu właścicielowi trochę złota."

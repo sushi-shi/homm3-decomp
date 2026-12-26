@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: when dragons clash.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b5c8bcf483a9610"
+msgstr "Starcie smoków"
+
+msgctxt "map.description"
+msgid "fnv:96d44f22c8a6d916"
+msgstr "W wojnie pomiędzy Dobrem, a Złem ktoś w końcu musi wygrać. Zwycięstwo zależy jednak od tego, jak dobrze będziesz umiał wykorzystać zebrane zasoby."
+
+msgctxt "object.64.22.0.event.message"
+msgid "fnv:430993d11b1ce6f1"
+msgstr "Stary człowiek żyjący w lesie stwierdził, że nauczy cię kilku przydatnych rzeczy."
+
+msgctxt "town.60.66.1.event.1.message"
+msgid "fnv:86e88562272575eb"
+msgstr "Twój zastępca informuje cię o przybyciu posiłków."
+
+msgctxt "object.30.63.1.scroll.message"
+msgid "fnv:7a77636a14b36b74"
+msgstr "Stary człowiek cierpliwie czeka na odważnego wojownika.  Gdy cię dostrzega wręcza ci jakiś zwój i mówi \"Ten pergamin pomoże ci pokonać wrogów.\""
+
+msgctxt "event.1.message"
+msgid "fnv:a0b44518964d592a"
+msgstr "Te lalusie z góry wypowiedziały ci wojnę! Będą musieli zebrać sporo wojska. Upewnij się że TWOJA flaga powiewa na każdym z okolicznych siedlisk, a zwycięstwo będzie twoje!"
+
+msgctxt "event.2.message"
+msgid "fnv:6c46403bb6f41605"
+msgstr "Te ponuraki z dołu wypowiedziały ci wojnę! Będą musieli zebrać sporo wojska. Upewnij się że TWOJA flaga powiewa na każdym z okolicznych siedlisk i zwycięstwo będzie twoje!"

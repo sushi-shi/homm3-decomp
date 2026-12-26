@@ -1,9 +1,11 @@
 #include <zlib.h>
 
+#include "Platform/GzFile.h"
+
 #include "gzfile.h"
 
 TGzFile::TGzFile(const char* path, const char* mode)
-    : m_file(gzopen(path, mode))
+    : m_file(platform::openGzFile(path, mode))
 {
     if (m_file == NULL)
         throw TOpenFailure();

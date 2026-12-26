@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: chasing a dream.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:06c8c961617c50c2"
+msgstr "W pogoni za marzeniem"
+
+msgctxt "map.description"
+msgid "fnv:25d6c0ff9c7660e9"
+msgstr "Wraz z dwoma innymi młodymi bohaterami którzy dopiero rozpoczynają swoją karierę stajesz przed szansą zdobycia ziemi i tytułu lorda pogranicza w turnieju urządzanym przez wielkiego władcę. Aby zyskać ten tytuł, musisz pokonać obu przeciwników."
+
+msgctxt "event.1.message"
+msgid "fnv:16aff4d2b7e6c1da"
+msgstr "Od dziecka marzysz o zdobyciu tytułu lorda. Teraz w końcu otrzymałeś szansę zostania panem pogranicza, jednak aby zdobyć ten tytuł, musisz pokonać dwóch młodych, początkujących bohaterów, którzy również aspirują do tego zaszczytu."

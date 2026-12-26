@@ -1,0 +1,254 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelu.h3c\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6099f5c8d04293c7"
+msgstr "Elixier des Lebens"
+
+msgctxt "campaign.description"
+msgid "fnv:c9c7781fc244f43a"
+msgstr "Gelu hat viele Monate mit der Ausbildung verbracht, um ein Mitglied der Elite-Waldwächter Erathias zu werden.  Als Abschlussprüfung wurde ihm aufgetragen, ein Artefakt zusammenzusetzen, das als \"Elixier des Lebens\" bekannt ist. Er muss alle vier Artefaktteile vor den Totenbeschwörern finden."
+
+msgctxt "scenario.1.region"
+msgid "fnv:c5654281c54c928e"
+msgstr "Dieses Gebiet ist ein spezielles Trainingsgebiet und der Ort Eurer Schlussprüfung.  Viele haben den Test nicht bestanden, aber es gibt mehr, die ihn bestanden haben.  Viel Glück."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:296495efac51af2c"
+msgstr "Die Waldwächter sind Erathias Augen und Ohren. Wir gehen dorthin, wo wir am meisten gebraucht werden, und das sind meistens Orte, die für normale Truppen schwer zu erreichen sind. Wir sind die Schatten des Waldes, die alles sehen und lautlosen Tod bringen mit einem einzigen, unsichtbaren Pfeil. Du hast dich in deiner Ausbildung gut geschlagen, Gelu. Doch nun ist es Zeit für die letzte Prüfung in einem kleinen Tal in der Nähe von Gaia's Crest. Säubere die Umgebung von allen Gegnern und werde ein echter Waldwächter. Viel Glück."
+
+msgctxt "scenario.2.region"
+msgid "fnv:b099eb4d7aa5211b"
+msgstr "Banditen machen dieses Gebiet unsicher.  Nehmt die Hilfe der Diebesgilde in Anspruch, wann immer Ihr sie braucht, da sie aufschlussreiche Informationen haben kann."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:cfd031991ef3ead6"
+msgstr "Man munkelt, dass der Ring der Gesundheit, eines der wichtigsten Bestandteile des Elixiers des Lebens, in der Shantanna Region im Süden Avlees gesichtet wurde. Es bleibt wenig Zeit, denn ein Todesritter soll mit Banditen gesprochen haben, die diese Gegend schon lange terrorisieren. Wahrscheinlich will er mit ihnen den Ring als erster finden."
+
+msgctxt "scenario.3.region"
+msgid "fnv:be21260485cce836"
+msgstr "Die Drachenlords sind nicht dafür bekannt, besonders vernünftig zu sein, aber vielleicht könnt Ihr sie dazu überreden, sich ohne Blutvergießen von dem Ring zu trennen."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:085b9516785d7016"
+msgstr "Der Ring des Lebens, die zweite Komponente des Elixiers des Lebens, ist im Dagrond-Tal versteckt. Dort lebt eine Gruppe des mächtigen Elfenadels, welche die Hüter goldener Käfige und grüner Drachen sind. Diese Drachenfürsten haben immer loyal zu Avlee gestanden, doch wir fürchten, einer der Fürsten könnte durch die Totenbeschwörer bestochen worden sein. Wenn der Verräter diesen Ring vor euch bekommt, wird der Gegner zu mächtig, als dass Avlee widerstehen könnte."
+
+msgctxt "scenario.4.region"
+msgid "fnv:93f414381a63a46d"
+msgstr "Der Vampirlord Vokial verwendete das Blut des Lebens als Nahrungsersatz.  Nehmt Ihr es ihm ab, muss er sich dazu herablassen, seine Nahrung auf die althergebrachte Art und Weise zu sich zu nehmen.  Wenn Ihr es stehlt, wird ihm großer Schaden zugefügt und er wird in eine peinliche Situation gebracht werden."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:d911189ea6c29786"
+msgstr "Das letzte Artefakt, das für das Elixier des Lebens gebraucht wird, ist in den untoten Händen des Vampirlords Vokial. Man sagt, dass ihm das Blut des Lebens Kraft gibt, ohne auf abscheuliche Aderlässe angewiesen zu sein. Obwohl dieses Artefakt an seinem Aufenthaltsort Böses verhindert, brauchen wir es dringender als je zuvor. Findet einen Weg, ihm die Phiole des Bluts des Lebens zu stehlen. Aber denkt immer daran, dass nicht jede Aufgabe auf direktem Wege gelöst werden muss. Denkt an das, was ihr gelernt habt, und seid auf der Hut."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:8882846f3d863c32"
+msgstr "Ich habe das Elixier des Lebens zusammengetragen und Av-Lee vor der Bedrohung durch die Totenbeschwörer von Deyja bewahrt. Damit habe ich mir einen ehrenvollen Platz bei den Waldwächtern verdient. Ich freue mich, das Land, das ich so liebe, beschützen zu dürfen."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:67eef81c8cd4b935"
+msgstr "Die Abschlussprüfung"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e5b348d933976a22"
+msgstr "Schlagen Sie alle Feinde Gelus, um das Szenario zu gewinnen.  Wenn Gelu den Kampf allerdings verliert, ist das Szenario verloren.  Eure Helden können maximal Stufe 10 erreichen, aber Gelu und zwei andere Helden werden ihre Erfahrung, Fähigkeiten und Zauber mit in das nächste Szenario nehmen."
+
+msgctxt "scenario.1.object.34.4.0.monster.message"
+msgid "fnv:4ce59d151f19e118"
+msgstr "\"Ich bin einsatzbereit, Sir.  Wie lauten Eure Befehle?\""
+
+msgctxt "scenario.1.object.31.1.0.monster.message"
+msgid "fnv:104fc757886b7052"
+msgstr "\"Stehe zu Diensten.\""
+
+msgctxt "scenario.1.object.17.5.0.monster.message"
+msgid "fnv:f00454f3aec145ae"
+msgstr "Der dunkle und unheilvolle Pfad liegt in beunruhigender Stille vor Euch.  Plötzlich hört Ihr das Zischen Hunderter von Schlangen.  Bevor Ihr überhaupt Gelegenheit habt, Euch umzudrehen, gleiten zwei Dutzend Medusen hervor und greifen Euch an."
+
+msgctxt "scenario.1.object.16.16.0.box.message"
+msgid "fnv:1138da86bfe0bc72"
+msgstr "Das Kästchen vor Euch löst ein ungutes Gefühl in Euch aus.  Ein Glühen pulsiert darum herum und ein seltsamfarbiger Rauch dringt aus den Ritzen."
+
+msgctxt "scenario.1.object.20.13.0.event.message"
+msgid "fnv:2a208725dc6d7bb0"
+msgstr "Diese Stadt sieht aus, als wäre sie der perfekte Ort, von dem aus man operieren kann.  Nehmt sie und baut sie schnell aus.  Aber seid wachsam!  Eure Gegner könnten sich einschleichen und sie Euch in Eurer Abwesenheit abnehmen.  Stellt sicher, dass Ihr einige Truppen und wenn möglich einen Befehlshaber hier lasst, um die Stadt zu verteidigen."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:aff68658bce8fc6b"
+msgstr "Glückwunsch, Rekrut.  Ihr habt nur noch eine Prüfung zu bestehen, um Eure Ausbildung zu vervollständigen und in die erlauchten Ränge der Waldwächter aufzusteigen.  Ihr müsst dieses Tal in der Nähe von Gaias Crest einnehmen.  In diesem Gebiet befinden sich zahllose Monster, verschiedene Städte und einige Mitglieder der Waldwächter, die als potentielle Feinde agieren.  Dies ist ein vielbereistes Land. Von daher sollte die Navigation recht einfach sein.  Um diese Prüfung zu bestehen, müsst Ihr jeden in diesem Land besiegen - mit welchen Mitteln auch immer.  Viel Glück, Rekrut.  Möge das Licht auf Euch scheinen."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:eec18f0a750f0cd5"
+msgstr "Es sind 30 Tage vergangen, seit Ihr Eure Mission begonnen habt.  Es dauert zu lange.  Als Mitglied der Waldwächter müsst Ihr in der Lagesein, schnell zu reagieren, um Euren Feind zu treffen und ihn anzugreifen, wenn er noch schwach und verletzlich ist.  Je weniger er über Eure Aktivitäten in einem bestimmten Gebiet unterrichtet ist, desto weniger ist er auf unseren Angriff vorbereitet.  Beeilt Euch mit Euren Angriffen und macht dieses Gebiet sofort sicher.  Von Eurem schnellen Einsatz hängen Leben ab."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:fe65931affcf6838"
+msgstr "Rekrut, das wird langsam lächerlich!  Ein Gebiet dieser Größe hätte schon längst gesichert sein müssen.  Die Missionen der Waldwächter erfordern Schnelligkeit, heimliches Vorgehen und Effizienz.  Vielleicht sollten wir Euren Ausbildungsstand noch einmal neu beurteilen und Euch ins Trainingslager zurücksenden.  Nun beeilt Euch und sichert das Gebiet!"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:c3b2753cbb3ed33c"
+msgstr "Die Mitglieder der Waldwächter haben es mit vielen unterschiedlichen, unerwarteten und problematischen Situationen zu tun.  Es wird Zeiten geben, da laufen die Dinge nicht, wie es geplant wurde oder wie man es sich vorgestellt hat.  In einer solchen Zeit befinden wir uns momentan.  Einige Eurer Nachschubkarawanen wurden von Banditen überfallen und geplündert.  Kümmert Euch darum."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:402a43ed1ea725e2"
+msgstr "Halsabschneider"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:96e1a3de9fff4309"
+msgstr "Hindert eine Gruppe schurkischer AvLee-Lords daran, den Ring der Vitalität an einen Todesritterlord in Deyja zu verkaufen. Wenn Gelu den Kampf verliert, ist das Szenario verloren. Gelu erreicht maximal Stufe 15, wird aber seine Erfahrung, Fähigkeiten und Zauber mit in das nächste Szenario nehmen."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.30.31.0.name"
+msgid "fnv:737aa870fa1ad376"
+msgstr ""
+
+msgctxt "scenario.2.object.1.69.0.seer.proposal"
+msgid "fnv:c3993e1fc21576d8"
+msgstr "Mein Freund Phelan sagte mir, dass ich den Blassen namens Gelu erwarten soll.  Seid Ihr er?"
+
+msgctxt "scenario.2.object.1.69.0.seer.progress"
+msgid "fnv:bae80119e09eb64e"
+msgstr "Mir wurde gesagt, dass mich jemand namens Gelu aufsuchen würde.  Wenn Ihr ihm auf Euren Reisen begegnet, sagt ihm, wo er mich finden kann."
+
+msgctxt "scenario.2.object.64.2.0.seer.proposal"
+msgid "fnv:958a4c6e7742647d"
+msgstr "Bevor ich Euch verraten kann, wo sich der Ring befindet, müsst Ihr mir erst zeigen, dass Ihr es wert seid, ihn zu besitzen, indem Ihr mir das Abzeichen der Courage bringt.  Kehrt nicht ohne das Artefakt zurück."
+
+msgctxt "scenario.2.object.64.2.0.seer.progress"
+msgid "fnv:96c5bd27b9d9cf48"
+msgstr ""
+"Ihr habt das Abzeichen der Courage nicht gefunden?\n"
+"  Tsk, tsk.  Ich dachte, Ihr seid aus anderem Holz geschnitzt.  Geht zurück in die Wildnis und findet es.  Nur wenn Ihr es gefunden habt, werde ich Euch sagen, wo sich der Ring der Vitalität befindet."
+
+msgctxt "scenario.2.object.64.2.0.seer.completion"
+msgid "fnv:bcca9d0f1513dcf4"
+msgstr ""
+"Ihr habt Euren Wert bewiesen.  Dafür werde ich Euch sagen, wo sich der Ring der Vitalität befindet.\n"
+"\n"
+"Der Mann, der ihn hat, wohnt in einer kleinen Hütte westlich von hier.  Er hat den Ring versteckt und wird ihn nur demjenigen geben, den ich als würdig befinde.  Ich werde ihn von Eurem Besuch in Kenntnis setzen.  Nehmt diese Engelflügel, um Eure Reise zu beschleunigen.  Wenn Ihr dort ankommt, wird er Euch geben, wonach Ihr sucht."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:cb2a895e0a2f61c8"
+msgstr ""
+"Der Waldwächter wurde damit beauftragt, verschiedene Artefakte zusammenzutragen, die benötigt werden, um das Elixier des Lebens zu brauen.  Wenn dieser mächtige Trank in die Hände der Totenbeschwörer von Deyja fallen würde, würden diese die positive Magie des Tranks für ihre eigenen krankhaften Zwecke missbrauchen.\n"
+"\n"
+"Ihr, Gelu, wurdet auserwählt, einen Angriff in einem Gebiet anzuführen, das von gefährlichen Banditen kontrolliert wird.  Man glaubt, dass diese im Besitz des Rings der Vitalität sind oder zumindest wissen, wo er sich befindet und planen, ihn an die Totenbeschwörer zu verkaufen.  Ihr müsst sie davon abhalten und den Ring in Euren Besitz bringen.  Enttäuscht nicht unsere Erwartungen in Euch, da nicht nur Euer Leben auf dem Spiel steht.  Viel Glück."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a42ff4380ad0484e"
+msgstr "Eure Spione erzählen von einem Seher im Nordosten, der weiß, wo sich der Ring der Vitalität befindet.  Sucht ihn auf, bringt in Erfahrung, wo sich der Ring befindet und nehmt ihn an Euch.  Seid wachsam!  Die Totenbeschwörer suchen auch nach dem Ring."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3521103fd62a22df"
+msgstr "Die Kriegsherrn dieser Gegend sind Halsabschneider und Verrückte.  Sie überfallen Karawanen, plündern Siedlungen und schlachten ganze Garnisonen ab ohne einen Gedanken an die Konsequenzen zu verschwenden, die ihre Handlungen für ihr Heimatland haben.  Sie werden närrischerweise den Ring der Vitalität an die Totenbeschwörer verkaufen und ihre Landsmänner verraten, nur um Ihre Truhen mit Gold zu füllen.  Diesen Verrätern darf kein Handbreit nachgegeben werden und man darf keine Gnade walten lassen."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:065613a431397bb1"
+msgstr "Unsere Späher berichten, dass einer der Kriegsherren Kontakt zu den Totenbeschwörern aufgenommen hat und ein baldiges Treffen plant.  Zeit ist von größter Bedeutung.  Sollte der Ring in die Hände der Totenbeschwörer fallen, müsst Ihr ihn ihnen mit Gewalt entreißen.  Tut, was auch immer nötig ist, um den Ring vor den Totenbeschwörern in Sicherheit zu bringen.  Denkt dran, dass die beste Verteidigung eine starke Offensive ist: Säubert die Region von diesen Halsabschneidern, die sich hier aufhalten, bevor diese den Ring finden und stehlen.  Allerdings solltet Ihr nur dann in Deyja einfallen, wenn es unbedingt notwendig ist."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:1bc43b4c5a691359"
+msgstr "Der Seher im Nordosten ist ein alter weiser Mann namens Feredor.  Fragt um seinen Rat, aber seid gewarnt, dass er Euch den Ring nicht einfach so aushändigen wird.  Man sagt, dass derjenige, der den Ringe haben möchte, erst eine Prüfung bestehen muss.  Tut was immer er auch von Euch verlangt, da Ihr diesen Ring unbedingt in Euren Besitz bringen müsst."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:3529b90199a9835a"
+msgstr "Letzte Nacht wurde Euer Schlaf von schrecklichen Träumen zu nichte gemacht, von Visionen dunkler Ereignisse, die noch bevorstehen.  Ihr wurdet von den Bildern einer mit einer Robe bekleideten Figur heimgesucht, die ihre skeletthafte Hand über eine grasbewachsene Ebene bewegte und ein verwüstetes Land hinterließ, das von Legionen untoter Monster überrannt wurde.  Unheilvolles Gelächter hallte durch Euren Geist und Eure Seele.  Ihr erwachtet, verängstigt und zitternd, aber immer noch mit dem festen Plan, den Ring der Vitalität in Euren Besitz zu bekommen."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:5c42e682aeb97d35"
+msgstr "Seid gewarnt, diese Region war der Ort, an dem eine glorreiche Schlacht stattfand und ist nun geweihtes Land.  Entweiht es nicht."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:03064c474e177903"
+msgstr "Banditen haben Eure Versorgungskarawane angegriffen und haben wertvolle Rohstoffe gestohlen."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:61bc9aa7771e5c93"
+msgstr "Das Tal der Drachenlords"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7a1ada6533e8f413"
+msgstr "Das Tal ist das Land der Drachenlords. Sie müssen besiegt und der Ring des Lebens in Euren Besitz gebracht werden. Wenn Gelu den Kampf allerdings verliert, ist das Szenario verloren. Gelu erreicht maximal Stufe 20, wird aber seine Erfahrung, Fähigkeiten und Zauber in das nächste Szenario mitnehmen."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:26c65b61e9d80c6f"
+msgstr ""
+"Der Ring des Lebens, die zweite Komponente des Elixiers des Lebens, befindet sich irgendwo im Tal von Dagrond.  Der Ring ist in einem Tal versteckt, in dem die Drachenlords wohnen.  Die Drachenlords kümmern sich um die grünen und goldenen Drachen, die in ganz AvLee wohnen.  Allerdings ist einer der Drachenlords korrupt und ist Teil einer Verschwörung gegen AvLee.  Wir glauben, dass er mit Deyja unter einer Decke steckt und mit den Totenbeschwörern zusammenarbeitet.\n"
+"\n"
+"Er hat herausgefunden, dass sich der Ring hier befindet und versucht ihn jetzt in seinen Besitz zu bringen.  Ihr müsst sicher stellen, dass ihm das nicht gelingt.  Besorgt uns den Ring, so dass wir das Elixier des Lebens brauen können, bevor die Totenbeschwörer dieses mächtige Artefakt in ihre Klauen bekommen."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:9986bedea21198b7"
+msgstr "Es ist jetzt Gewissheit, dass dieser Drachenlord gegen AvLee und dessen Bevölkerung arbeitet.  Er hat sich mit den dunklen Mächten verbündet, solch krankhafte Wesen, die Euch glauben lassen werden, dass er ein herausragendes Mitglied des Adels von AvLee ist und kein hinterhältiger Mörder.  Die Fassade, die er der Welt zeigt, ist die eines respektierten Drachenlords, während er aber zugleich den Totenbeschwörern erlaubt, unser Volk zu dezimieren.  Wenn Ihr ihn und seine Anhänger zerstören würdet, so würdet Ihr AvLee einen großen Dienst erweisen, für den Ihr reich belohnt werden würdet und Euer Name würde jedem für die nächsten Generationen in Erinnerung bleiben."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:58e21b40582e68d8"
+msgstr "Gerüchten zufolge befindet sich der Ring des Lebens in der Nähe eines Sees, der aus reinen Flammen besteht."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:895b2ba86388a3bf"
+msgstr "Ihr habt exzellente Arbeit geleistet, Lord Falorel, die Ihren Fähigkeiten alle Ehre leisten.  Seit den Tagen der ersten Ausbildung habt Ihr ein solches Treiben hier nicht gesehen.  Obwohl Ihr befürchtet, dass uns dunkle Zeiten bevorstehen, denkt Ihr doch, dass Ihr an einem guten Zweck teil habt.  Das Elixier des Lebens wird viele Gebrechen AvLees heilen."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:6838d7c7d11f7665"
+msgstr "Der Geruch von Rauch, der Euch vom Morgenwind zugetragen wird, lässt Euch vermuten, dass sich der Flammensee südlich von hier befindet."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e74a3c70271b10a6"
+msgstr "Ein Dieb in der Nacht"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8585a1c001de4628"
+msgstr "Entwendet das Blut des Lebens aus den Händen des Vampirlords Vokial, um das Elixier des Lebens zu brauen. Wenn Gelu den Kampf verliert, ist das Szenario verloren. Gelu kann maximal Stufe 25 erreichen, wird aber seine Erfahrung, Fähigkeiten und Zauber in die nächste Kampagne mitnehmen."
+
+msgctxt "scenario.4.object.71.14.0.seer.proposal"
+msgid "fnv:03b9be91443b62d9"
+msgstr "\"Psst.  Hey.  Hier drüben.  Wir haben gehört, dass Ihr nach einer Phiole sucht, die sich im Besitz eines bestimmten Vampirlords befindet.  Wir von der Diebesgilde suchen auch gewisse Dinge.  Ihr erweist uns einen Gefallen und wir werden Euch einen Gefallen erweisen.  Wenn Ihr uns den Titanengladius und den Schild der Wache bringt, können wir die besagte Phiole für Euch aus der Gruft eines gewissen Vampirlords besorgen.  Kommen wir ins Geschäft?  Dachte ich mir.\""
+
+msgctxt "scenario.4.object.71.14.0.seer.progress"
+msgid "fnv:c064c92509ffcc9f"
+msgstr "\"Ihr habt noch nichts gefunden, richtig?  Nun, wenn Ihr die Phiole wirklich so dringend benötigt, dann fangt Ihr besser an, etwas gründlicher zu suchen, comprende?\""
+
+msgctxt "scenario.4.object.71.14.0.seer.completion"
+msgid "fnv:d1a8880597522fb5"
+msgstr "\"Na also!  Jetzt kommen wir ins Geschäft.  So, wir hatten eine Abmachung.  Gebt mir den Titanengladius und den Schild der Wache und mein Freund hier wird Euch das Blut des Lebens geben.  Kommen wir ins Geschäft?\""
+
+msgctxt "scenario.4.object.7.67.0.monster.message"
+msgid "fnv:a6ed76c110b59881"
+msgstr "Wie könnt Ihr es wagen, in mein Reich einzudringen, um uns zu bestehlen?  Nun werden wir uns an Euren verkohlten Überresten gütlich tun."
+
+msgctxt "scenario.4.object.67.69.0.monster.message"
+msgid "fnv:77601a4f5223b1ad"
+msgstr "Diebe!  Weckt meine Kinder, das Essen ist fertig!"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:1ce80c16b88fde9b"
+msgstr "Nun ist die Zeit gekommen, die letzte benötigte Komponente des Elixiers des Lebens zu beschaffen, das Blut des Lebens.  Seit langer Zeit befindet sich das Blut des Lebens in den Klauen des Vampirlords Vokial.  Er verwendet das Blut des Lebens als Ersatz dafür, sich von menschlichem Blut ernähren zu müssen.  Man sagt, dass er die althergebrachte Art und Weise sich zu ernähren widerlich und geschmacklos findet und er denkt, dass es unter seiner Würde ist, sich auf solche Art zu ernähren.  Wenn Ihr ihm dieses Artefakt abnehmt, wird zweierlei erreicht: Das Elixier kann gebraut werden und er gerät in eine peinliche Situation.  Es könnte ihn sogar umbringen, aber ich bezweifle, dass uns das Glück so hold sein wird."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:4c69608e9b9409dd"
+msgstr "Soweit habt Ihr gute Dienste geleistet, Gelu.  Ich, Lord Falorel, bin mit Euren Diensten sehr zufrieden und werde dies Euren Vorgesetzten der Waldwächter melden.  Diese Aufgabe, die wir in Zusammenarbeit mit Erathia erledigt haben, kam uns sehr zu Gute. Wir werden die Auswirkungen hoffentlich noch lange spüren und ich hoffe, dass dadurch die Wunden der Holzkriege geheilt werden können.  Ich möchte Eure Loyalität mir gegenüber mit einem kleinen Geschenk aus Gold belohnen.  Bitte nehmt dies an, als Zeichen aufrichtiger Dankbarkeit für Eure Bemühungen, AvLee zu retten und dessen Volk zu beschützen."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:1a1a1e67eb781e3a"
+msgstr "Vokial ist ein mächtiger Vampirlord, der gut geschützt ist.  Seid sehr vorsichtig, wenn Ihr in Deyja einmarschiert, um das Blut des Lebens zu entwenden, da er vor solchen Dieben wie Euch äußerst auf der Hut ist."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f7329e21e11472f0"
+msgstr "Es geht das Gerücht um, dass das Schwert eines Titanen bei den schwarzen Drachen gefunden werden kann, welche dieses Schwert bewachen und die in einem Tal südwestlich von hier leben."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:b50af6a90205b4d7"
+msgstr "Ein Reisender erzählt Geschichten über einen leuchtenden Schild, den er einmal irgendwo im Südosten gesehen hatte.  Er wollte den Schild an sich nehmen, aber ein roter Drache jagte ihn davon."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:0bd89051951a1f1d"
+msgstr "Seid argwöhnisch gegenüber der Diebesgilde, da sie verräterisch und gerissen ist.  Stellt sicher, dass Ihr das habt, was sie sucht. Gebt es nicht eher her, bevor ihr Euch im Gegenzug das Objekt angesehen habt, das Ihr verlangt."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:57224a3b535c8f1f"
+msgstr "Sobald Ihr das Blut des Lebens habt, kombiniert es mit dem Ring des Lebens und dem Ring der Vitalität, um das Elixier des Lebens zu brauen.  Ihr müsst alle drei Komponenten besitzen, um das Elixier herzustellen und alle drei müssen zusammenbleiben, um das Elixier stabil zu halten. Der Vorgang ist einfach.  Legt die Ringe in die Phiole und sprecht die Worte, die auf der Schriftrolle stehen, die Euch gegeben wurde, dreimal aus.  Sobald Ihr die Worte zum dritten Mal ausgesprochen habt, wird das Elixier entstehen.  Bringt es mir dann sofort."

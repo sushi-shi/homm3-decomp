@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: caught in the middle.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:376a53778e0da315"
+msgstr "左右为难(结盟)"
+
+msgctxt "map.description"
+msgid "fnv:2bb1513e29dd416a"
+msgstr "长久以来王国中实力最雄厚的两个领主一直是莫逆之交。但一天他们一时兴起，要比一比谁的领土更多，而且没有一个人愿意服输。于是争夺地盘的战争开始了。而你的封地就夹在他们两者之间。"
+
+msgctxt "object.14.10.0.seer.proposal"
+msgid "fnv:657450c1a46886c0"
+msgstr "在我回家必须通过的出口碑附近驻扎了一些怪物。你要是能把他们赶走，我就送给你40个人偶。"
+
+msgctxt "object.14.10.0.seer.progress"
+msgid "fnv:e86078af26d60b95"
+msgstr "对不起，你还没有把那些怪物消灭干净。"
+
+msgctxt "object.14.10.0.seer.completion"
+msgid "fnv:70f1aa4be0b46054"
+msgstr "好极了，怪物赶走了，这下我可以回家了。这些人偶归你了，祝你好运！"
+
+msgctxt "object.28.46.0.seer.proposal"
+msgid "fnv:196182bdde896558"
+msgstr "你好！我叫阿米尔。我的帽子被怪物抢走了，没有它我可不敢出海。真不知道这伙怪物上哪儿去了。要是你能帮我找回帽子，我一定会重重酬谢你的。"
+
+msgctxt "object.28.46.0.seer.completion"
+msgid "fnv:1539a6036a9bfdcb"
+msgstr "啊，这就是我的帽子。我愿出10000个金币把它赎回来，你愿不愿意？"
+
+#. same: the release has the same text
+msgctxt "town.36.38.1.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:2a0d33df7a45e93c"
+msgstr "这两个实力雄厚的领主本来关系不错，谁知说翻脸就翻脸。一个声称王国中他的领土最多，另一个则认为自己的地盘最大。于是饭桌上的一场无谓争吵升级为血肉横飞的战争。不幸的是你的封地就在他们之间，两者交火不可避免会波及你的领土。这次你只能自认倒霉了。"
+
+msgctxt "event.3.message"
+msgid "fnv:1c44ba5af942d2c8"
+msgstr "为了防备万一，你开始清理城堡里尘封以久的防御工事，把那些生锈的刀枪全部拿出来磨砺。你的手下还发现了你的祖父为备战而埋藏的一些资源储备。这片土地已经好久没有打仗了。"
+
+msgctxt "event.4.message"
+msgid "fnv:132b9a329bb028da"
+msgstr "很显然，奥瑞和尼亚两个领主将派兵穿越你的领土，展开一场殊死的拼杀。你知道奥瑞凶残暴虐，冷酷嗜血，实在不是好惹的。可对尼亚不怎么了解。看来得试探一下，如果能和她结盟就安全多了。"
+
+msgctxt "event.5.message"
+msgid "fnv:dc6e9eea90590fe7"
+msgstr "于是你决定发给尼亚一封信试探一下她的底细，信上写着：“尼亚领主，我知道你为了捍卫家族的荣誉，进行这场战争实在是迫不得已之举。因此我国愿与你永结和好，允许贵国军队穿越我们领土。但希望贵军切勿伤害沿途百姓，望见谅。”你把信寄出去后，希望能得到满意的答复。"
+
+msgctxt "event.6.message"
+msgid "fnv:43aa7c991245f25e"
+msgstr "还没有得到尼亚的回音。你知道双方的军队随时会在自己的领土上出现。和奥瑞已经没什么好说的了。他肯定会趁此机会扩张领土，根本没有讲和的可能。现在唯一的希望就是祝愿尼亚能够打败这个贪得无厌的家伙。"
+
+msgctxt "event.7.message"
+msgid "fnv:866281e90d945a87"
+msgstr "你终于收到了尼亚的回信，可惜读完后你觉得自己是个溺水者正失去最后一根救命稻草。“我无法答应你的要求。已有情报表明，你与奥瑞正在策划阴谋，欲图瓜分我们的领土。既然你已经和那个无赖成了盟友，又何必来找我们。很抱歉，本人一向恩怨分明，待兵临城下之日，必当揭露阁下之伪善面具。”你只得摇头叹息，这难道是天意吗？"
+
+msgctxt "event.8.message"
+msgid "fnv:0f546e85c25d3c46"
+msgstr "奥瑞开始向你发难了。他要求你提供后勤资源，如果不答应，就马上把你的城镇夷为平地。你被逼无奈，只得答应了他们的无理要求。虽然这次逃过一劫，但你知道苦日子还在后面。"
+
+msgctxt "event.9.message"
+msgid "fnv:f1c395e3ecc52dd4"
+msgstr "这片一度和平安详的土地如今战云密布，两支军队隆隆的铁蹄已经越来越近。百姓们人心惶惶，唯一能做的就是向神灵祈祷。你急得如同热锅上的蚂蚁，头发都快熬白了。但是现在又有什么办法呢？只能听天由命了。"
+
+msgctxt "event.10.message"
+msgid "fnv:c47c6ff88c5eeb68"
+msgstr "战争已经打了快一个月了，这两个家伙终于开始停战休整了。趁着这个短暂的喘息之机，你连忙命令部队加紧修筑防御工事。事态似乎开始有些好转，你的手下在一个旧营寨里找到一张地图，里面标出了一个宝藏的所在位置。奥瑞现在的胃口越来越大，自己的资源已经被他敲诈得差不多了。这下终于可以解救一下燃眉之急。"
+
+msgctxt "event.11.message"
+msgid "fnv:7a03bd20cf9e038b"
+msgstr "尼亚现在要和你结盟，你才不希罕呢！不久之后，你就可以趁机占领大片土地，甚至成为这场战争的最终赢家，成为王国里地盘最大的领主。这下其他领主都要臣服在你的脚下。至于奥瑞，算他识相跑得快，不然绝不轻饶他。"
+
+msgctxt "event.12.message"
+msgid "fnv:9746700eee1ad93f"
+msgstr "你的母亲写信来大发脾气，这时你才意识到今天是母亲节，自己还没有送什么礼物。你连忙收集大批珠宝，准备了一副厚礼，命人火速送去。得罪自己的母亲那可不妙！"
+
+msgctxt "event.13.message"
+msgid "fnv:14ece4724bd3fe37"
+msgstr "母亲对你的礼物很满意。你原来只希望她能用家常小饼来招待你，却没有料到来了一个带了几份文件的律师。他宣布你可爱的妈妈让你继承她的全部财产，并将在五年内以分期付款的方式交给你。你简直不能相信眼前发生的一切，哦，你的妈妈真是太伟大了！"
+
+msgctxt "event.14.message"
+msgid "fnv:cd8edfb7b1a348c4"
+msgstr "今天你收到了应继承的财产，这下你可以放手大干一场，结束这场累人的战争了。"

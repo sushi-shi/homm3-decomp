@@ -1,0 +1,118 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dragon orb.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:97028ab42f1ef0ff"
+msgstr "Il tesoro del serpente"
+
+msgctxt "map.description"
+msgid "fnv:4338b1700de75170"
+msgstr "I Capi Dragoni di questa regione supporteranno colui che troverà la Sfera della Permanenza o sconfiggerà gli altri capi. In entrambi i casi, voi diventerete il vero dominatore di questi territori. "
+
+msgctxt "rumour.1"
+msgid "fnv:a076ad92ceb85cb2"
+msgstr "Il Graal si trova da qualche parte nella Terra del Dragone."
+
+msgctxt "object.23.56.0.artifact.message"
+msgid "fnv:03e7b81c1c8d2137"
+msgstr "I Capi Dragoni sbucano dalla foresta e vi sfidano per il possesso della sfera. Li combattete?"
+
+msgctxt "object.64.22.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "I dragoni vi piombano addosso e vi sfidano per il cristallo. Volete combatterli?"
+
+msgctxt "object.63.22.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "I dragoni vi piombano addosso e vi sfidano per il cristallo. Volete combatterli?"
+
+msgctxt "object.64.23.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "I dragoni vi piombano addosso e vi sfidano per il cristallo. Volete combatterli?"
+
+msgctxt "object.63.23.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "I dragoni vi piombano addosso e vi sfidano per il cristallo. Volete combatterli?"
+
+msgctxt "object.67.20.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "I dragoni vi piombano addosso e vi sfidano per lo zolfo. Volete combatterli?"
+
+msgctxt "object.68.20.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "I dragoni vi piombano addosso e vi sfidano per lo zolfo. Volete combatterli?"
+
+msgctxt "object.68.21.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "I dragoni vi piombano addosso e vi sfidano per lo zolfo. Volete combatterli?"
+
+msgctxt "object.67.21.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "I dragoni vi piombano addosso e vi sfidano per lo zolfo. Volete combatterli?"
+
+msgctxt "object.69.17.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "I dragoni vi piombano addosso e vi sfidano per il mercurio. Volete combatterli?"
+
+msgctxt "object.70.17.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "I dragoni vi piombano addosso e vi sfidano per il mercurio. Volete combatterli?"
+
+msgctxt "object.69.18.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "I dragoni vi piombano addosso e vi sfidano per il mercurio. Volete combatterli?"
+
+msgctxt "object.70.18.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "I dragoni vi piombano addosso e vi sfidano per il mercurio. Volete combatterli?"
+
+msgctxt "object.69.13.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "I dragoni vi piombano addosso e vi sfidano per le gemme. Volete combatterli?"
+
+msgctxt "object.70.13.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "I dragoni vi piombano addosso e vi sfidano per le gemme. Volete combatterli?"
+
+msgctxt "object.69.14.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "I dragoni vi piombano addosso e vi sfidano per le gemme. Volete combatterli?"
+
+msgctxt "object.70.14.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "I dragoni vi piombano addosso e vi sfidano per le gemme. Volete combatterli?"
+
+msgctxt "object.8.24.0.artifact.message"
+msgid "fnv:e690f7e4fd9f74c7"
+msgstr "Passando attraverso il monolito, notate che sul piedistallo si trova la lingua di fuoco del dragone rosso: non è il vostro l'obiettivo, ma il manufatto vi tornerà utile sicuramente."
+
+msgctxt "object.41.62.0.artifact.message"
+msgid "fnv:ef281401ce1b25b5"
+msgstr "Passando attraverso il monolito, notate che sul piedistallo si trovano i sandali del santo: non è il vostro obiettivo, ma il manufatto vi tornerà sicuramente utile."
+
+msgctxt "object.47.43.0.box.message"
+msgid "fnv:3b871162aa04306f"
+msgstr "Questo strano vaso è decorato con incisioni di serpenti alati."
+
+msgctxt "object.51.52.0.box.message"
+msgid "fnv:e86a6a842b451e9e"
+msgstr "Pare che il vaso sia custodito da un piccolo gruppo di dragoni verdi."
+
+msgctxt "object.52.51.0.event.message"
+msgid "fnv:d613ffcb981db6bd"
+msgstr "Vi sono dei dragoni a sud-ovest."
+
+msgctxt "object.61.46.1.event.message"
+msgid "fnv:02b43bc8ac153616"
+msgstr "Questa caverna sotterranea pullula di dragoni."
+
+msgctxt "event.1.message"
+msgid "fnv:cfb25b8238a3deaa"
+msgstr "I Capi Dragoni vi inviano un messaggio, comunicandovi che la Sfera della Permanenza dovrebbe trovarsi da qualche parte a sud-ovest."
+
+msgctxt "event.2.message"
+msgid "fnv:6a50b1e6e37c085f"
+msgstr "I Capi Dragoni vi inviano un regalo."

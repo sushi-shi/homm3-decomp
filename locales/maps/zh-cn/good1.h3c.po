@@ -1,0 +1,270 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good1.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:56d9840e5cf2dbaa"
+msgstr "王后万岁"
+
+msgctxt "campaign.description"
+msgid "fnv:ec4e20b2ebb6f9e6"
+msgstr "在埃拉西亚登陆以后，我们证实了之前的传言并非空穴来风。自从我父亲死后，埃拉西亚已经饱受战火的蹂躏。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:3a2f461765f11274"
+msgstr "凯瑟琳女王已得到了布拉卡达的格温-马格奴斯国王的支持。其余的将军们都散布于此地区。请建立一个军事基地，集结当地的民兵力量，摸清尼根在此地的实力，并查出他们的行军路线。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:643a0dce26100f9d"
+msgstr "我们上了岸，来到一座毁坏的前哨。我们对这里一无所知，附近的村民差不多都跑光了，留下来的幸存者也说法各异。种种迹象表明，这里曾遭到尼根的侵略。迅速召集当地民众，对他们加以训练，消灭所遇到的任何敌人。我们必须做最坏的打算，可能要爆发战争了。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:739f4bd5da3c83f9"
+msgstr "散布于白翎城周围的关于天使的传说值得我们关注。如果这些传言是真的，那或许我们只有与天使结成同盟，才能保住这座城市。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:0e6f223294053995"
+msgstr "接近埃拉西亚首都斯坦德威克时，碰到一群农夫正在谈论一个叫白翎城的北方城镇，虽然它被重重包围，但还是顽强抵抗住了尼根的进攻。不知此事真假与否，但他们相信有“天使”守护着那座城镇。以前人们也曾在埃拉西亚发现过“天使”，在克里根横行时，有消息说许多长着翅膀的生灵消灭了大批的克里根军队。天使可能回来了，或者根本就没有离开过。不知白翎城还能支持多久，一旦它被攻陷，我们就将失去一个潜在的盟友。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "狮鹫崖，这个养育了埃拉西亚所有狮鹫的地方，如今已在尼根和克里根的联合控制之下。多年以前，狮鹫曾是建立埃拉西亚的功臣，如今，它们又成为了收复这片失地的决定性因素。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c6fbf336195a92ec"
+msgstr "每年都有许多狮鹫从各地飞到狮鹫崖栖息。格芬哈特国王的军队驯服了狮鹫，并将其用于战争。在这些勇猛无比的飞禽的帮助下，格芬哈特国王一统分裂的部落，建立了埃拉西亚王国。格芬哈特国王认为，对于埃拉西亚的每一场战役来说，当地的狮鹫都至关重要。为了收复斯坦德威克，我们需要狮鹫。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:576735d38750d779"
+msgstr "归来"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:01b072ca7c590678"
+msgstr "胜利条件：你必须找到并且攻占特莱尼斯城。你的英雄在这个场景中最多能升至第6级，但是你的四个最强的英雄可以陪你战斗至这场战役的最后一个场景。"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:b6d608e96feff94e"
+msgstr "在尼根地下领主入侵前，这个地方由一些埃拉西亚的最优秀的勇士守卫着，但是如今他们却失踪了。"
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:5aba134bc87f0350"
+msgstr "凯瑟琳王后真的已经回到埃拉西亚？"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:e0effae4ec2fe4d8"
+msgstr "我听说吉尔骑士被囚禁在秘汗西南方的监狱里。"
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:9f7e1aaa82e76ebb"
+msgstr "船的碎片绕着海洋的漩涡旋转。逃过劫难的船长觉得在严峻的考验中磨炼了自己，但是船员们却不会这样想。"
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:43902857714f3e77"
+msgstr "非常感谢你解放了我们的城市。"
+
+msgctxt "scenario.1.rumour.6"
+msgid "fnv:6dd498e67f04298a"
+msgstr "这里的许多城市仍然被尼根占领。"
+
+msgctxt "scenario.1.rumour.7"
+msgid "fnv:dee83f2f8cd7a393"
+msgstr "你打听到任何有关斯坦德威克的消息吗？"
+
+msgctxt "scenario.1.rumour.8"
+msgid "fnv:2dbc0108386fecb9"
+msgstr "斯坦德威克沦陷了吗？我们国家的国会被尼根占领了吗？"
+
+msgctxt "scenario.1.rumour.9"
+msgid "fnv:187c32faf327cb8a"
+msgstr "埃拉西亚的大半领土被尼根、克鲁罗德以及泰塔利亚占领，这是真的吗？"
+
+msgctxt "scenario.1.rumour.10"
+msgid "fnv:955438b888786f84"
+msgstr "我们已经看到地下的生物和恶魔。欧弗和尼根必定已经联手。"
+
+msgctxt "scenario.1.rumour.11"
+msgid "fnv:aaec21ffd4286b11"
+msgstr "恩洛斯可能还不知道，传言格芬哈特国王不是自然死亡的。"
+
+msgctxt "scenario.1.rumour.12"
+msgid "fnv:256b09686a52287f"
+msgstr "我听说格芬哈特国王因食物中毒而致死。"
+
+msgctxt "scenario.1.rumour.13"
+msgid "fnv:61ae00e2ec83fdaa"
+msgstr "卡里亚德北面的狮鹫塔楼是入侵的首要目标之一。"
+
+msgctxt "scenario.1.rumour.14"
+msgid "fnv:dd22ed74d560d3f2"
+msgstr "我有一个好友，他被派往卡里亚德北面的哨所当抢兵。我祈祷他能够逃过这场战争的劫难。"
+
+msgctxt "scenario.1.rumour.15"
+msgid "fnv:c53f962281a22948"
+msgstr "我听说在普林斯东北面的射手塔楼被来犯的洞穴人轻而易举地攻占了。"
+
+msgctxt "scenario.1.rumour.16"
+msgid "fnv:fb941ce0afe61400"
+msgstr "虽然我们没有从密汗的寺院得到什么消息，但是我们还是可以知道敌人的救兵已秘密出发。"
+
+msgctxt "scenario.1.rumour.17"
+msgid "fnv:df2e09cd47791471"
+msgstr "埃拉西亚的一些最好的剑士在特利亚西南面的兵营里受训。"
+
+msgctxt "scenario.1.rumour.18"
+msgid "fnv:6a954beae92d8abe"
+msgstr "秘汗的东面有一座很大的房屋，住着个巫师。有个当地的勇士告诉我，这位巫师了解布拉卡达西部山脉附近的军队调动。"
+
+msgctxt "scenario.1.rumour.19"
+msgid "fnv:fda59009fd8934e4"
+msgstr "布拉卡达的西部山脉是我们和布拉卡达的分界线。"
+
+msgctxt "scenario.1.rumour.20"
+msgid "fnv:a31030f1d2d9037a"
+msgstr "深夜，我们忽然发现被地下生物和恶魔包围了。它们应该是使用了“瞬间传送”术。"
+
+msgctxt "scenario.1.rumour.21"
+msgid "fnv:505885a323a988d4"
+msgstr "尼根在海对面，但是我们没有看到一艘船。"
+
+msgctxt "scenario.1.rumour.22"
+msgid "fnv:d338a47a4644853b"
+msgstr "秘汗的西面是一个了望台，恩洛斯的军队在那里接受培训。"
+
+msgctxt "scenario.1.town.10.54.0.name"
+msgid "fnv:89bd1c2c8164da06"
+msgstr "普林斯"
+
+msgctxt "scenario.1.town.68.56.0.name"
+msgid "fnv:7c631cf8a13df338"
+msgstr "卡里亚德"
+
+msgctxt "scenario.1.town.35.35.0.name"
+msgid "fnv:e8920df4ed759c87"
+msgstr "秘汗"
+
+msgctxt "scenario.1.town.60.8.0.name"
+msgid "fnv:00587838b9199ccd"
+msgstr "特利亚"
+
+msgctxt "scenario.1.object.26.41.0.sign.text"
+msgid "fnv:7856b69c45a4bff8"
+msgstr "普林斯：在西南方   秘汗：在东北方"
+
+msgctxt "scenario.1.object.41.23.0.sign.text"
+msgid "fnv:b7022cce3db74a8f"
+msgstr "特利亚：在东北方    秘汗：在西南方"
+
+msgctxt "scenario.1.object.48.35.0.sign.text"
+msgid "fnv:5bea74b36f0970a2"
+msgstr "秘汗：在西方    卡里亚德：沿山脉向东走，接着向南"
+
+msgctxt "scenario.1.object.18.35.0.event.message"
+msgid "fnv:18e44bca074361a4"
+msgstr "击退野兽人之后，了望塔被你的军队解放了。里面的枪兵渴望和你一起战斗。"
+
+msgctxt "scenario.1.town.35.35.1.name"
+msgid "fnv:a2ba524ff615a7b8"
+msgstr "特莱尼斯"
+
+msgctxt "scenario.1.town.35.35.1.event.1.message"
+msgid "fnv:7dc24cf374b235d6"
+msgstr "从沙漠来的商队带着每周的木材抵达了。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:81b73393029a6ea8"
+msgstr "恩洛斯的凯瑟琳王后来信：“将军，我们最初登陆的地方到处都是尼根的地下领主入侵的痕迹。” "
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:f5ea8b8af7181fab"
+msgstr "“这里的人民被尼根的军队统治已经30多天了。我们认为附近的普林斯, 秘汗城, 和特利亚城也被尼根或欧弗的军队所占领了。”"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:af53413c203ed660"
+msgstr "“其他的将军正在这儿全面调查以确定受侵害的程度。在这里你的任务很简单，建立一个基地，召集军队，再确认尼根的侵略范围和他们入侵的路线。”"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:8d271091fd4b9e4d"
+msgstr "“如果你们能保证主要军事基地的安全，我们就能够很快的把其他剩余的敌军赶出去。祝你好运。”"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:fcfbdc971740e483"
+msgstr "侦察员从秘汗返回并报告说“秘汗已被欧弗和尼根的军队占领”。"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:e63f529957b0345f"
+msgstr "你的一个副手走来并交给你一个卷轴，并且告诉你送卷轴来的侦察员身负重伤。你拉开卷轴读道：“普林斯被欧弗的军队占领了”。"
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:4dec30f0cbdd93b9"
+msgstr "一个侦察员浑身带伤地跑过来，跪着报告道：“将军，特利亚已被尼根怪物占领。” "
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:95ca00ad35284df4"
+msgstr "守护天使"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f69ea0fc241a44ff"
+msgstr "胜利条件：你必须攻占敌方所有的市镇和城堡并打败他们所有的英雄。你的英雄在这个场景中最多能升至第12级，但是你的八个最强的英雄可以陪你战斗至这场战役的最后一个场景。"
+
+msgctxt "scenario.2.town.19.18.0.name"
+msgid "fnv:6c059e95384736f4"
+msgstr "白翎城"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8d080a918ae438e3"
+msgstr "我们一定要赶在尼根和欧弗的军队之前到达白翎城。如果我们能够增援他们，天使就会同意来帮助我们收复埃拉西亚。在我们进军斯坦德威克之前，我们必须保证这里的安全。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:2d241d32cf7cb1cb"
+msgstr "侦探报告说在这里有一些山洞入口，我们也许会发现尼根或欧弗隐藏在地下的防御工事。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e1fa691546597582"
+msgstr "狮鹫崖"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:24c87a13a9ddb504"
+msgstr "胜利条件：你必须找到并占领所有七个狮鹫崖。"
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:fb5cb7d218b9b420"
+msgstr "我听说斯坦德威克已经遭到恶魔的攻击。"
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:06a57edca6123c63"
+msgstr "有很多难民逃往东方，其中大部分人转移到斯坦德威克的安全地带。"
+
+msgctxt "scenario.3.object.37.64.0.sign.text"
+msgid "fnv:b80fa6670255bb95"
+msgstr "通往狮鹫崖的老路"
+
+msgctxt "scenario.3.object.29.8.0.event.message"
+msgid "fnv:f1fe9b24523ec36d"
+msgstr "看来山石崩落堵住了通道。"
+
+msgctxt "scenario.3.object.46.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "一个士兵突然高呼：“有埋伏！”，而你几乎连举起武器的时间都没有。"
+
+msgctxt "scenario.3.object.25.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "一个士兵突然高呼：“有埋伏！”而你几乎连举起武器的时间都没有。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:14e39e6554192950"
+msgstr "和地下领主打仗会用到这些木材。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "狮鹫年复一年在狮鹫崖繁衍，埃拉西亚的狮鹫几乎都从那而来，但现在那个地方却在尼根和克里根的控制之下。在以往的年代，是狮鹫帮助我们的祖先建立了埃拉西亚，而现在又要靠它们来夺回埃拉西亚。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:19b3d2d072a9a08a"
+msgstr "尼根和克里根横行于此，我们一定要解救狮鹫。我们得到报告，斯坦德威克的国会正遭到包围，我们需要狮鹫的援助。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9f66a70db8c88939"
+msgstr "请去找寻北方的狮鹫崖，在我们加紧向斯坦德威克推进之前必须解救所有的狮鹫。"

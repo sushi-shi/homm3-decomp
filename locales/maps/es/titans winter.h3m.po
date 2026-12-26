@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: titans winter.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3ff72e2a10122688"
+msgstr "El invierno del Titán"
+
+msgctxt "map.description"
+msgid "fnv:9e7c2724f8585ab1"
+msgstr "Un terrible terremoto ha desgarrado la tierra. Han surgido diversas facciones, por lo que tendrás que reunir al Reino... bajo TU bandera. "
+
+msgctxt "object.71.11.0.box.message"
+msgid "fnv:3c758e0a82ffdc68"
+msgstr "Dentro de la caja hay una armadura. Decides quedártela y, como te remuerde la conciencia, dejas algo de dinero para su propietario. "

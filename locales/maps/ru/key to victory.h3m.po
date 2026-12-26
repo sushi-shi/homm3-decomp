@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "Ключ к победе"
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "Война разразилась между двумя силами, которые пока что разделены горной цепью."
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "Более 400 лет стражи границы не давали твоим соседям вторгнуться на твои земли. Но астрологи предсказывают ослабление границ и ты должен готовить мощную армию для отражения атаки."
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "Собери мощную армию и когда будешь готов, начинай вторжение."

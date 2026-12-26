@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: time's up.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:d999b5807e795f7a"
+msgstr "Пришло время"
+
+msgctxt "map.description"
+msgid "fnv:6566afe75d11fb69"
+msgstr "Многие годы люди этой земли были на краю войны. Теперь время пришло. Устраните ваших врагов и возьмите под свой контроль землю."

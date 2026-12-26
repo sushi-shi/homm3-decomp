@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: merchant princes allied.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:c98ebb00f1c013ac"
+msgstr "Vládce obchodu (S)"
+
+msgctxt "map.description"
+msgid "fnv:685a671150dafe19"
+msgstr "Rozdílné ceny surovin vyústily do války obchodníků. Peníze jsou doopravdy kořeny všeho zla."
+
+msgctxt "event.1.message"
+msgid "fnv:ecf6731b42d7bb42"
+msgstr "Spolu se svým spojencem už nemůžete vystát ječení ostatních obchodníků. Rozhodli jste se, že je umlčíte navždy. Odstraněním svých protivníků nejenom stabilizuješ ceny, ale také získáš tolik potřebný klid pro své uši. Svým rozhodnutím se necítíš vinen. Svého boha usmíříš zlatou mincí."
+
+msgctxt "event.2.message"
+msgid "fnv:3753077661ba8b09"
+msgstr "Dnes je den účtování. Všichni obchodníci musí zaplatit své poplatky na tržišti a daně svému cechu, jak je to zvykem. Tak to stojí i ve výnosu hlavního výběrčího daní."

@@ -20,32 +20,31 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`iLastBWOnScreenCheck`](../../src/Game/inputmgr.cpp#L17) | Unused | Complete | Reserves space for an on-screen check. There is no surviving use of the value. |
+| [`iLastBWOnScreenCheck`](../../src/Game/inputmgr.cpp#L21) | Unused | Complete | Reserves space for an on-screen check. There is no surviving use of the value. |
 
 ## [src/Game/kb.cpp](../../src/Game/kb.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`gbDoMemCheck`](../../src/Game/kb.cpp#L77) | Unused | Complete | Keeps a memory-check switch set to 1 without a reader. |
-| [`gbSkipIntro`](../../src/Game/kb.cpp#L138) | Unused | Complete | Keeps a spare skip-introduction switch at zero. |
-| [`gLowPage`](../../src/Game/kb.cpp#L159) | Unused | Complete | Keeps the low-memory page pointer and its acquisition flag clear. |
-| [`DoCampaignWindow`](../../src/Game/kb.cpp#L698) | Unreachable | Complete | Would translate the dialog result after the loop. The loop returns from inside instead. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1359) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
-| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1496) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
-| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1552) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
-| [`DoNormalDialog`](../../src/Game/kb.cpp#L3959) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
+| [`gbDoMemCheck`](../../src/Game/kb.cpp#L83) | Unused | Complete | Keeps a memory-check switch set to 1 without a reader. |
+| [`gbSkipIntro`](../../src/Game/kb.cpp#L144) | Unused | Complete | Keeps a spare skip-introduction switch at zero. |
+| [`gLowPage`](../../src/Game/kb.cpp#L165) | Unused | Complete | Keeps the low-memory page pointer and its acquisition flag clear. |
+| [`DoCampaignWindow`](../../src/Game/kb.cpp#L710) | Unreachable | Complete | Would translate the dialog result after the loop. The loop returns from inside instead. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1371) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
+| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1508) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
+| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1564) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
+| [`DoNormalDialog`](../../src/Game/kb.cpp#L3974) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
 
 ## [src/Game/kbwin.cpp](../../src/Game/kbwin.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`WinMain`](../../src/Game/kbwin.cpp#L33) | Debug only | SoD 3.1 | Enables the runtime's memory leak report at program exit. |
-| [`AppInit`](../../src/Game/kbwin.cpp#L80) | Debug only | SoD 3.1 | Adds the version and build time to the window title. |
-| [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L301) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
-| [`insideProcessMessage`](../../src/Game/kbwin.cpp#L402) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
-| [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L424) | Unused | Complete | Leaves a color cycling timestamp at zero. |
-| [`iTempX`](../../src/Game/kbwin.cpp#L434) | Unused | Complete | Reserves temporary x and y coordinates without using either one. |
-| [`g_musicWasPlaying`](../../src/Game/kbwin.cpp#L440) | Never read | Complete | Saves the music state when the game loses focus. Reactivation resumes the stream without testing the flag. |
+| [`AppInit`](../../src/Game/kbwin.cpp#L57) | Debug only | SoD 3.1 | Adds the version and build time to the window title. |
+| [`UpdateDfltMenu`](../../src/Game/kbwin.cpp#L243) | Never called | SoD 3.1 | Provides an empty hook for updating the default menu. |
+| [`insideProcessMessage`](../../src/Game/kbwin.cpp#L200) | Never read | Complete | Marks entry to and exit from the message pump. Nothing checks whether it is running. |
+| [`lLastCycleColorsTickCount`](../../src/Game/kbwin.cpp#L366) | Unused | Complete | Leaves a color cycling timestamp at zero. |
+| [`iTempX`](../../src/Game/kbwin.cpp#L372) | Unused | Complete | Reserves temporary x and y coordinates without using either one. |
+| [`g_musicWasPlaying`](../../src/Game/kbwin.cpp#L142) | Never read | Complete | Saves the music state when the game loses focus. Reactivation resumes the stream without testing the flag. |
 
 ## [src/Game/profile.cpp](../../src/Game/profile.cpp)
 
@@ -64,48 +63,50 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`_DEBUG`](../../src/Game/text.cpp#L267) | Debug only | SoD 3.1 | Includes the diagnostic headers needed to check the layout of text resources. |
-| [`CheckTextResource`](../../src/Game/text.cpp#L274) | Debug only | SoD 3.1 | Checks a text line against the expected heading to catch shifted sections. |
-| [`CheckSpreadsheetResource`](../../src/Game/text.cpp#L296) | Debug only | SoD 3.1 | Checks a spreadsheet cell against its expected heading. |
+| [`CheckTextResource`](../../src/Game/text.cpp#L275) | Debug only | SoD 3.1 | Checks a text line against the expected heading to catch shifted sections. |
+| [`CheckSpreadsheetResource`](../../src/Game/text.cpp#L297) | Debug only | SoD 3.1 | Checks a spreadsheet cell against its expected heading. |
 
 ## [src/Game/widget.cpp](../../src/Game/widget.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`_DEBUG`](../../src/Game/widget.cpp#L11) | Debug only | SoD 3.1 | Includes headers for reporting controls that extend beyond the display. |
-| [`widget::widget`](../../src/Game/widget.cpp#L18) | Debug only | SoD 3.1 | Reports controls that cross an edge of the 800 by 600 screen. |
-| [`widget::initialize`](../../src/Game/widget.cpp#L84) | Debug only | SoD 3.1 | Repeats the bounds check when a control is initialized. |
+| [`widget::widget`](../../src/Game/widget.cpp#L19) | Debug only | SoD 3.1 | Reports controls that cross an edge of the 800 by 600 screen. |
+| [`widget::initialize`](../../src/Game/widget.cpp#L85) | Debug only | SoD 3.1 | Repeats the bounds check when a control is initialized. |
 
 ## [src/Game/window.cpp](../../src/Game/window.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`heroWindow::MoveWindow`](../../src/Game/window.cpp#L320) | Never called | SoD 3.1 | Applies a relative offset and keeps the window on screen. |
-
-## [src/Game/winfile.cpp](../../src/Game/winfile.cpp)
-
-| Site | State | Evidence | What it does |
-| --- | --- | --- | --- |
-| [`File::Rename`](../../src/Game/winfile.cpp#L60) | Never called | Complete | Renames a file without overwriting an existing destination and reports errors. |
-| [`File::SetAttribute`](../../src/Game/winfile.cpp#L81) | Never called | Complete | Applies file attributes to a named file. |
-| [`CFindFile::GetFilename`](../../src/Game/winfile.cpp#L329) | Never called | SoD 3.1 | Returns the current search result's name or null when no search is active. |
-| [`CFindFile::IsDots`](../../src/Game/winfile.cpp#L358) | Never called | SoD 3.1 | Recognizes the current and parent directory entries. |
-| [`CFindFile::IsDirectory`](../../src/Game/winfile.cpp#L367) | Never called | SoD 3.1 | Tests for a directory, including both dot entries. |
+| [`heroWindow::MoveWindow`](../../src/Game/window.cpp#L363) | Never called | SoD 3.1 | Applies a relative offset and keeps the window on screen. |
 
 ## [src/Game/winmgr.cpp](../../src/Game/winmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`heroWindowManager::Flash`](../../src/Game/winmgr.cpp#L620) | Never called | SoD 3.1 | Alternates two images three times, finishing on the saved source. The default interval is 100 milliseconds. |
-| [`heroWindowManager::FadeBlit`](../../src/Game/winmgr.cpp#L663) | Never called | SoD 3.1 | Blends an indexed bitmap into a saved destination, skipping transparent pixels when requested. |
+| [`heroWindowManager::Flash`](../../src/Game/winmgr.cpp#L622) | Never called | SoD 3.1 | Alternates two images three times, finishing on the saved source. The default interval is 100 milliseconds. |
+| [`heroWindowManager::FadeBlit`](../../src/Game/winmgr.cpp#L665) | Never called | SoD 3.1 | Blends an indexed bitmap into a saved destination, skipping transparent pixels when requested. |
+
+## [src/Platform/Windows/WinMain.cpp](../../src/Platform/Windows/WinMain.cpp)
+
+| Site | State | Evidence | What it does |
+| --- | --- | --- | --- |
+| [`WinMain`](../../src/Platform/Windows/WinMain.cpp#L7) | Debug only | SoD 3.1 | Enables the runtime's memory leak report at program exit. |
+
+## [src/Platform/Windows/Window.cpp](../../src/Platform/Windows/Window.cpp)
+
+| Site | State | Evidence | What it does |
+| --- | --- | --- | --- |
+| [`repaint`](../../src/Platform/Windows/Window.cpp#L44) | Debug only | SoD 3.1 | Prints the rectangle that needs repainting to the debugger. |
 
 ## [include/Game/button.h](../../include/Game/button.h)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`button::remove_hotkey`](../../include/Game/button.h#L104) | Never called | SoD 3.1 | Erases a hotkey at a checked index. Whether the original parameter represented an index or a key code is uncertain. |
+| [`button::remove_hotkey`](../../include/Game/button.h#L105) | Never called | SoD 3.1 | Erases a hotkey at a checked index. Whether the original parameter represented an index or a key code is uncertain. |
 
 ## [include/Game/includes.h](../../include/Game/includes.h)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DEBUG_TRACE`](../../include/Game/includes.h#L24) | Debug only | SoD 3.1 | Calls DebugOut in debug builds. The release macro also drops evaluation of the arguments. |
+| [`DEBUG_TRACE`](../../include/Game/includes.h#L25) | Debug only | SoD 3.1 | Calls DebugOut in debug builds. The release macro also drops evaluation of the arguments. |

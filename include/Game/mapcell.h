@@ -13,6 +13,7 @@
 #include "armygrp.h"
 #include "artifact.h"
 #include "heroid.h"
+#include "maptext.h"
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -468,7 +469,7 @@ public:
 
 class TreasureData {
 public:
-    std::string Message;
+    MapText Message;
     bool HasCustomGuardians;
     armyGroup Guardians;
 
@@ -507,7 +508,7 @@ class TAbstractFile;
 
 class TTimedEvent {
 public:
-    std::string Message;
+    MapText Message;
     i32 ResQty[NUM_RESOURCES];
     u8 PlayerFlags;
     u8 m_applyToHuman;
@@ -709,7 +710,7 @@ public:
 
 class MonsterData {
 public:
-    std::string Message;
+    MapText Message;
     i32 ResQty[NUM_RESOURCES];
     TArtifact Artifact;
 

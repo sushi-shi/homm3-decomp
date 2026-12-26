@@ -5,15 +5,15 @@
 
 #include <string>
 
-#include <SMACK.H>
+#include "Platform/Video.h"
 
 #include "fixed_ints.h"
 
 namespace SmackManager {
 // Playback state for the main Smacker clip and its optional loop.
 struct SmackManagerStruct {
-    Smack* m_smack;               // video track handle
-    Smack* m_smack2;              // second (looping) clip handle
+    platform::SmackerMovie m_smack;               // video track handle
+    platform::SmackerMovie m_smack2;              // second (looping) clip handle
     i32 m_x;                      // blit origin on the screen bitmap
     i32 m_y;
     i32 m_w;                      // requested extent
@@ -58,21 +58,16 @@ struct SVideoDescriptor {
     bool m_fadeInSecondClip;
     // Fade out on abort, at the clip switch and at the natural end.
     bool m_fadeOut;
-    // Bink checks this row for BINKNOSKIP. Smacker reads row zero.
+    // Bink checks this row for binkNoSkip. Smacker reads row zero.
     bool m_noFrameSkip;
     // All 141 rows end in eight zero bytes. Neither decoder reads them.
     char m_unknown[8];
 
     bool hasLoop() const
     {
-#if HOMM3_FIX_BUGS
+        // The original compares the address with that of the pooled empty
+        // string, and equal strings need not share one.
         return m_loopStem[0] != '\0';
-#else
-        // Retail bug: both decoders recognize the pooled empty string by
-        // address. A separate empty string makes them open a second file.
-        const char* const noLoopStem = "";
-        return m_loopStem != noLoopStem;
-#endif
     }
 };
 namespace SmackManager {

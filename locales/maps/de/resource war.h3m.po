@@ -1,0 +1,42 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: resource war.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:857bdd40d4e878fb"
+msgstr "Rohstoffkrieg"
+
+msgctxt "map.description"
+msgid "fnv:1d5055a562a37b88"
+msgstr "Aufgrund einer Laune der Natur sind die Ressourcen dieses Landes in vielen verschiedenen Regionen konzentriert. Um ruinöse Kosten zu vermeiden, habt Ihr Euch mit einem anderen Fürsten verbündet, der hat, was Ihr braucht und umgekehrt. Diese Allianz hat Eure früheren Rohstofflieferanten verärgert."
+
+msgctxt "town.20.17.0.event.1.message"
+msgid "fnv:74d58322fa952c21"
+msgstr "Als Geste des guten Willens, baut Euer Verbündeter einen Marktplatz für Euch."
+
+msgctxt "town.40.35.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Als Geste des guten Willens, baut Euer Verbündeter einen Marktplatz für Euch."
+
+msgctxt "town.52.41.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Als Geste des guten Willens, baut Euer Verbündeter einen Marktplatz für Euch."
+
+msgctxt "town.63.51.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Als Geste des guten Willens, baut Euer Verbündeter einen Marktplatz für Euch."
+
+msgctxt "town.30.25.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Als Geste des guten Willens, baut Euer Verbündeter einen Marktplatz für Euch."
+
+msgctxt "town.44.25.1.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Als Geste des guten Willens, baut Euer Verbündeter einen Marktplatz für Euch."
+
+msgctxt "event.1.message"
+msgid "fnv:ca34586fdda9166d"
+msgstr "Nachdem Eure früheren Rohstofflieferanten von dem Abkommen zwischen Euch und einem angrenzenden Fürstentum erfahren haben, haben sie Euch den Krieg erklärt. Eure anderen Nachbarn, die Eure Allianz fürchten, haben ebenfalls zu den Waffen gerufen. Zum Glück sind nicht alle Eure Gegner verbündet, sondern haben die Gelegenheit genutzt, sich auch gegenseitig den Krieg zu erklären."

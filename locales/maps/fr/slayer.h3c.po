@@ -1,0 +1,377 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: slayer.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0f0ab001c7ebed44"
+msgstr "Pourfendeur de Dragon"
+
+msgctxt "campaign.description"
+msgid "fnv:745dac639bb6f93d"
+msgstr "Afin de prouver qu'il est un grand Pourfendeur de Dragon, Dracon doit affronter le dragon de cristal. Ensuite, il partira en quête du Dragon d'Azur, le plus puissant de tous, afin de l'ajouter à son tableau de chasse. Dans sa quête, il rencontrera également les Dragons Féeriques et Corrosifs."
+
+msgctxt "scenario.1.region"
+msgid "fnv:2e2ffa977d0f246e"
+msgstr "En quêtes du Dragon d'Azur, vous entendez parler de troubles au nord : des villages brûlés et des mines détruites. Sans la production des mines, les habitants ne réussiront jamais à se défendre contre l'invasion de Krewlod. Sachant que vous êtes destiné à devenir un Pourfendeur de Dragon, il est grand temps pour vous de vous rendre au nord en quête de quelque chose à même de vous aiguiser l'esprit."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:b6b5534b4f2f2c44"
+msgstr "Des dragons corrosifs se sont emparés des mines non loin de la cité d'Ochre. Ces monstres peu communs ont fait fuir les paysans et la région est en proie à la panique. En tant que Héros, mon rôle est de protéger ces gens. Cela me permettra par la même occasion de parfaire mes compétences. Si les dragons corrosifs abondent, le dragon d'azur ne peut être fort éloigné."
+
+msgctxt "scenario.2.region"
+msgid "fnv:3fad8d442a2d05de"
+msgstr "Vous avez entendu dire que les légendaires Dragons d'Azur avaient été aperçus à l'ouest. Vous vous mettez en route, mais ne trouvez que des Dragons Féeriques qui n'ont rien trouvé de mieux que de jouer des tours aux habitants. D'abord déçu, vous découvrez qu'ils sont plutôt nombreux et que, après tout, ils pourraient bien se révéler instructif de les affronter."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:70cd2e0cf578bf34"
+msgstr "Je n'ai jamais rencontré de dragon féerique. Peu d'informations ont été récoltées sur ces dragons que l'on dit farceurs. Tout ce que l'on sait d'eux se trouve dans les livres pour enfants. Certains disent qu'ils sont invisibles. D'autres affirment qu'ils sont capables de lancer des sorts. D'autres encore signalent qu'ils ne sont grands que de trois pieds. Les derniers qu'il s'agit des protecteurs des dragons d'azur. Je ne sais à quoi m'attendre, ni si mes compétences seront suffisantes. Néanmoins, plus j'en saurai à leur sujet, mieux je serai préparé à affronter les dragons d'azur."
+
+msgctxt "scenario.3.region"
+msgid "fnv:16bbdec9f5bb2765"
+msgstr "Enfin, vous avez trouvé les Dragons d'Azur. Il est temps d'affronter ces monstres chez eux. Les habitants accepteront certainement de se joindre à vous, mais l'accès est gardé par d'autres dragons. Eliminez les gardiens et vous pourrez les engager. Les Dragons d'Azur sont aussi puissants qu'insaisissables. Débusquez-les avant qu'ils ne changent de région. Vous pensez qu'ils partiront d'ici six mois. Faites attention aux dragons de tous types qui gardent les Azurs, arrêtant quiconque ne serait pas assez valeureux pour affronter un tel destin."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:8b0c3c5913665a4e"
+msgstr "J'ai découvert une nichée de puissants dragons d'azur. Mon destin va s'accomplir. J'ai appris que les dragons d'azur se reproduisent rapidement, et qu'ils commandent un entourage de dragons de toutes les races. La tâche est ardue, mais je suis déterminé à vaincre."
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:1ae8f4750f3999f9"
+msgstr "Ma victoire me laisse sur ma faim. Je ne comprends pas pourquoi. J'ai accompli le plus grand de mes rêves. A mes heures de solitude, je pensais qu'abattre cette bête me délivrerait. Je me trompais. Mon insatisfaction est de plus en plus grande. Je m'interroge sur mon avenir."
+
+msgctxt "scenario.4.region"
+msgid "fnv:04f1622acaad7535"
+msgstr "Vous êtes face à l'ultime épreuve qui fera de vous un Pourfendeur de Dragon. Vous devez passer le test en moins de six mois. Les Dragons de Cristal seront bien gardés et les chemins seront semés de nombreuses autres créations : des Golems, des Gargouilles et autres élémentaires tenteront de vous arrêter avant que vous ne parveniez aux Dragons de Cristal."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:a79a8dcd6a63a6e0"
+msgstr "Ma mère vient d'en terminer avec les préparatifs de mon ultime test. Le cristal le plus pur, extrait des grottes de Krewlod, a servi à créer un dragon golem. La création d'une telle créature est un exploit en lui-même. Et le détruire sera un exploit plus grand encore. Et cependant, il m'a été rapporté que le plus grand exploit que peut accomplir un Pourfendeur de Dragons, c'est d'éliminer un dragon d'azur, le plus puissant et le plus rare de tous les dragons."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d194bec0f786efb7"
+msgstr "Dragons Corrosifs"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:ed7b3946a6c1d99b"
+msgstr "Des dragons corrosifs ont envahi le pays, empêchant toute production minière. Emparez-vous de toutes les mines avant six mois, mais ne perdez pas le Pourfendeur de Dragons ou votre cause sera perdue. Dracon conservera ses caractéristiques pour le prochain scénario. Il est limité au niveau 24."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.100.44.0.name"
+msgid "fnv:fea2322c9c441ead"
+msgstr ""
+
+msgctxt "scenario.1.object.93.102.0.sign.text"
+msgid "fnv:3a97c15f00dc4c86"
+msgstr ""
+"Château Asenius------- Nord\n"
+"Château Talirindë------ Est"
+
+msgctxt "scenario.1.object.50.69.0.event.message"
+msgid "fnv:69f47fa83986bb32"
+msgstr "Camouflé au fond du moulin, vous découvrez ce qui semble être un livre très ancien."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.60.53.0.name"
+msgid "fnv:b22ce0633886bdc8"
+msgstr ""
+
+msgctxt "scenario.1.object.98.73.0.sign.text"
+msgid "fnv:fc5fc07f080e03f4"
+msgstr "Vallée de Cristal"
+
+msgctxt "scenario.1.town.22.93.0.name"
+msgid "fnv:cdcdcbbcd0cdb221"
+msgstr "Talirindë"
+
+msgctxt "scenario.1.object.16.46.0.event.message"
+msgid "fnv:196a9a745bba2907"
+msgstr "En vous approchant de l'entrée, vous remarquez que les lieux sont particulièrement calmes. Juste avant que vous n'entriez dans la grotte, deux dragons surgissent de nulle part et vous empêchent d'avancer. En vous retournant, vous vous rendez compte que vous êtes encerclé."
+
+msgctxt "scenario.1.object.64.53.0.monster.message"
+msgid "fnv:3f6a1222c77fc7c4"
+msgstr "Une journée entière fut nécessaire pour atteindre la scierie. Exactement comme les villageois vous en avaient averti. Le soleil était sur le point de se coucher lorsque vous avez aperçu les dragons. Après avoir pris une profonde inspiration, vous les attaquez."
+
+msgctxt "scenario.1.object.2.74.0.monster.message"
+msgid "fnv:aa737e553fc2d6e4"
+msgstr "En pénétrant dans la mine de cristal, vous entendez des hurlements capables de rendre un homme complètement fou. Vous avancez vers la lumière qui provient du fond de la mine et apercevez un dragon qui tient prisonnier un homme. Ce dernier tourne la tête vers vous et murmure : \"A l'aide...\""
+
+msgctxt "scenario.1.object.32.53.0.monster.message"
+msgid "fnv:064f363095035956"
+msgstr "Vous rencontrez un vieillard allongé au sol, un bandage autour du crâne et une fronde autour du cou. Il a l'air inconscient, voire mort. Fermant ces paupières, vous décidez qu'il est grand temps de mettre un terme à la barbarie des dragons."
+
+msgctxt "scenario.1.object.2.104.0.monster.message"
+msgid "fnv:91c1b7b3d5561637"
+msgstr "Le trajet à travers les sentiers de montagne fut long et fastidieux. Vous pouvez voir devant vous la mine de joyaux dont les dragons se sont emparés. Alors que vous sortez de la forêt, vous sentez une curieuse odeur de soufre. Vous vous retournez juste à temps pour voir les dragons attaquer. "
+
+msgctxt "scenario.1.object.82.34.0.monster.message"
+msgid "fnv:8f7450bb109b2c34"
+msgstr "L'odeur est pestilentielle. Les rayons du soleil continuent de chauffer le sang mêlé au soufre. Les dragons se sont régalés dans les environs. Il est temps d'en finir avec eux."
+
+msgctxt "scenario.1.object.23.57.0.monster.message"
+msgid "fnv:98f4c838c99ef416"
+msgstr "Alors que vous avancez dans les montagnes, vous apercevez une sorte d'éclat rouge orangé dans le ciel. En approchant de la mine d'or, vous sentez une légère brise vous caresser le visage alors que les dragons se posent à proximité. Vous souriez en pensant à l'opportunité de la chose. Ils vont souffrir..."
+
+msgctxt "scenario.1.object.100.106.0.monster.message"
+msgid "fnv:6d71b0091b669c2a"
+msgstr "En approchant de la mine, vous êtes submergé par une vague de mineurs qui s'enfuient à toutes jambes. Un rapide coup d'oeil vous permet d'apprécier les souffrances qu'ils ont endurées. Vous accélérez le pas, pour mettre plus rapidement terme à l'invasion..."
+
+msgctxt "scenario.1.object.16.47.0.event.message"
+msgid "fnv:202c4fc5bd90e365"
+msgstr "En vous approchant de la mine, vous remarquez que ses abords sont particulièrement calmes."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:74034d6c575fb9e0"
+msgstr "Le peuple de Bracada est parvenu à empêcher les habitants de Krewlod de lui chercher noise en contrôlant les mines. Maintenant que les dragons corrosifs se sont emparés de toutes les mines, Bracada n'a de quoi tenir que six mois. Le peuple a besoin de vous, mais vos compétences ne sont pas encore suffisamment aiguisées."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:829764a98390604d"
+msgstr "Après quelques verres, vous commencez à échanger des récits de combat avec vos troupes. L'un des récits vous a marqué, mais ayant trop bu, vous ne vous souvenez que de quelques bribes : \"...Collier de Constance... grandes richesses.\""
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:6729d1a302a1b476"
+msgstr "Décidant qu'être saoul tous les soirs n'était pas forcément une bonne chose, vous partez vous coucher tôt. Malheureusement, votre sommeil a été plus qu'agité. Vous vous souvenez particulièrement bien de l'un de vos rêves..."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:7a351becef2e4a6b"
+msgstr "Vous étiez en train de combattre un dragon bleu, tout simplement gigantesque. Mais ce qui vous a vraiment marqué, c'était cette sorte de couronne que vous portiez, la Couronne Croc de Dragon. Vous décidez de vous mettre à sa recherche sur-le-champ."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "Ici"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:ba6f9055e55fe4f1"
+msgstr "Dragons Féeriques"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:315d51ea7a1f5a53"
+msgstr "Vous avez six mois pour débusquer et éliminer les dragons féeriques qui ont envahi la zone. Si Dracon meurt, la quête est perdue. Dracon est limité au niveau 24. Il conservera ses caractéristiques pour le prochain scénario."
+
+msgctxt "scenario.2.object.14.12.0.event.message"
+msgid "fnv:3eeb851cd75042a8"
+msgstr "En vous approchant de la ville, vous remarquez qu'elle est abandonnée. Il se peut que vous puissiez lui rendre vie. Perdu dans vos pensées, vous ne vous apercevez pas que plusieurs dragons féeriques vous encerclent. "
+
+msgctxt "scenario.2.object.14.11.0.event.message"
+msgid "fnv:e92bcf2c46f6196b"
+msgstr "Après avoir battu les dragons féeriques, vous avez l'impression que votre vue est brouillée. Aussi brusquement qu'elle était apparue, l'illusion disparaît. La ville que vous pensiez abandonnée est en fait une cité tout à fait prospère."
+
+msgctxt "scenario.2.object.19.19.0.box.message"
+msgid "fnv:e0debc14743fa736"
+msgstr "Vous avez choisi..."
+
+msgctxt "scenario.2.object.19.18.0.box.message"
+msgid "fnv:e0debc14743fa736"
+msgstr "Vous avez choisi..."
+
+msgctxt "scenario.2.object.22.17.0.sign.text"
+msgid "fnv:c6bba397bd48cebb"
+msgstr "Une boîte vous apportera la richesse, l'autre..."
+
+msgctxt "scenario.2.object.45.59.0.box.message"
+msgid "fnv:b5662416eda92398"
+msgstr "En traversant la forêt, vous remarquez un coffre imposant qui vous empêche de pénétrer dans la clairière qui s'ouvre devant vos yeux. Vous rappelant votre dernière expérience lorsque vous avez ouvert un tel coffre, vous hésitez à ouvrir celui-ci."
+
+msgctxt "scenario.2.object.102.54.0.event.message"
+msgid "fnv:ecca52b4cc7dd439"
+msgstr "Après de longues heures de marche, vous approchez de l'Observatoire. Assis en bas de ce dernier, vous remarquez plusieurs Spadassins. En vous approchant, vous remarquez que les arbalétriers sont prêts à décocher leurs carreaux. Vous vous demandez bien pourquoi ils vous en voudraient..."
+
+msgctxt "scenario.2.object.104.55.0.event.message"
+msgid "fnv:4bb9f7f93e4566df"
+msgstr "Une fois à l'Observatoire, vous comprenez pourquoi ces hommes vous ont attaqué. Vous auriez dû vous douter qu'ils cherchaient à protéger quelque chose."
+
+msgctxt "scenario.2.object.93.1.0.box.message"
+msgid "fnv:70ced5001725065d"
+msgstr "Ouvrez avec précaution !"
+
+msgctxt "scenario.2.object.84.3.0.box.message"
+msgid "fnv:c52e386dc35cd501"
+msgstr "Aïe ! Ca doit faire mal."
+
+msgctxt "scenario.2.object.6.51.0.event.message"
+msgid "fnv:83431ad1978cb12b"
+msgstr "HE ! QU'EST-CE QUE VOUS FAITES ? CE N'EST PAS LA BONNE !"
+
+msgctxt "scenario.2.object.8.51.0.event.message"
+msgid "fnv:c81ce171d0a60d14"
+msgstr "HA, HA, HA... Ce n'est pas la bonne non plus !"
+
+msgctxt "scenario.2.object.11.53.0.event.message"
+msgid "fnv:b7d07ffbf056ce7c"
+msgstr ""
+"Une fois l'impression de désorientation propre aux téléporteurs estompée, vous commencez à avancer le long de la route. Vous rencontrez un lutin assis sur une très vieille souche.\n"
+"\"Rebonjour !\" vous salue le lutin, avec un sourire torve.\n"
+"\"Bonjour\", lui répondez-vous, ne comprenant pas pourquoi il ne vous en veut pas d'avoir essayé de lui tordre le cou. Votre incompréhension se transforme en inquiétude lorsque le lutin disparaît comme par enchantement, et que vous trouvez à sa place trois dragons féeriques. Comprenant que ce dragon se moque de vous depuis le départ, vous vous interrogez pour savoir lequel est le véritable dragon, et lesquels sont seulement des illusions.\n"
+
+msgctxt "scenario.2.object.10.51.0.event.message"
+msgid "fnv:4a225655fde1759a"
+msgstr "Alors que vous vous préparez à attaquer le dragon, vous entendez la voix du lutin : \"Etes-vous certain que ce soit le bon ?\""
+
+msgctxt "scenario.2.object.72.12.0.box.message"
+msgid "fnv:7fed454c1ae974d3"
+msgstr "Portés par le vent au milieu des arbres, vous entendez des rires. Vous effacez cette pensée de votre esprit... Il ne s'agit probablement que d'un tour de votre imagination."
+
+msgctxt "scenario.2.object.98.72.0.box.message"
+msgid "fnv:ecc81b77b8337210"
+msgstr ""
+"En traversant la forêt, vous découvrez une boîte. Ce n'est pas la première fois et vous décidez de ne pas l'ouvrir. Après avoir reculé de quelques pas, vous vous apercevez que la curiosité est un vilain défaut, mais qu'elle est plus forte que vous. Alors que vous allez ouvrir la boîte, un lutin saute dessus et vous en empêche. Ne comprenant pas ce qui se passe et n'ayant jamais vu de lutin, vous vous asseyez et l'observez. Après un long silence, il se décide à parler : \"Je suis Erik ! Qui donc êtes-vous ?\". En lui donnant votre nom, vous vous demandez ce que ce drôle de petit bonhomme a en tête. \"Je sais ce qui se passe par ici. J'ai donc cru bon de vous prévenir... N'ouvrez jamais, jamais, cette boîte.\" Alors que vous alliez lui en demander la raison, il disparaît dans un nuage de fumée. Vous voilà seul face à la boîte.\n"
+
+msgctxt "scenario.2.object.98.58.0.event.message"
+msgid "fnv:286cb1892fc80cc2"
+msgstr "Peu après que vous ayez quitté le château, vous rencontrez un homme allongé au sol, essayant de rejoindre le château. Etant une personne honorable, vous essayez de l'aider. Cela vous prend plus d'une heure pour le ramener chez lui. Alors que vous êtes sur le point de partir, le vieillard reprend conscience et vous explique la raison de ses maux : son groupe et lui-même ont été pris dans une embuscade le long de la route menant au grand arbre."
+
+msgctxt "scenario.2.object.98.73.0.event.message"
+msgid "fnv:0da0f08760ea7f6a"
+msgstr "Décidant de mettre autant de distance que possible entre vous et les dragons féeriques, vous courez le long du chemin. Tournant la tête, vous vous apercevez que vous n'avez pas 50 pas d'avance sur cette... cette chose. Regardant de nouveau devant vous, vous manquez de tomber à la renverse en voyant le lutin devant vos yeux. \"Je vous avais prévenu ! Ne vous l'avais-je pas dit ! De ne jamais, jamais, ouvrir cette boîte ? Et vous ne m'avez pas écouté ! La prochaine fois, vous m'écouterez !\" Et juste avant que vous ne puissiez lui poser la moindre question, il disparaît en vous laissant un trèfle à quatre feuilles."
+
+msgctxt "scenario.2.object.53.68.0.box.message"
+msgid "fnv:6c563fb126cb1a2d"
+msgstr ""
+"\"Bien. Recommençons\", vous dit le lutin en apparaissant à quelques pas de vous. Vous n'êtes désormais plus surpris de le voir apparaître et disparaître. Vous lui parlez donc comme s'il vous avait suivi depuis le début, \"Laissez-moi deviner... Ne surtout jamais ouvrir la boîte...\". \"Vous apprenez vite !\" et le lutin disparaît... Bien que tout cela vous semble étrange, vous décidez que vous allez devoir faire avec ce petit lutin. Après tout, votre quête est simplement d'éliminer les dragons féeriques.\n"
+
+msgctxt "scenario.2.object.53.67.0.event.message"
+msgid "fnv:d96968dbea085363"
+msgstr ""
+"Le lutin apparaît devant vous en secouant la tête et en riant. Sachant qu'il allait se manifester, vous étiez prêt et lui posez la question qui vous brûle les lèvres : \"Pourquoi riez-vous ?\". \"Vous n'écoutez vraiment jamais ce qu'on vous dit !\" Vous le contournez en vous disant que si vous ne l'écoutez pas, il vous laissera tranquille. Manque de chance, il vous suit et continue de vous faire la morale. Après des heures et des heures en sa compagnie, vous décidez qu'il en est assez et vous vous retournez violemment, tentant de lui arracher la tête... Mais à l'instant où vous alliez l'attraper, il disparaît. Il vous a tellement irrité que vous passez le reste de la journée à râler.\n"
+
+msgctxt "scenario.2.object.85.10.0.event.message"
+msgid "fnv:dcf8b88d4f96a301"
+msgstr "En approchant de la garnison, vous remarquez qu'il n'y a pas la moindre trace d'activité. Camouflé dans les broussailles à quelque distance de la garnison, vous vous demandez ce qui s'est produit. Au bout d'un certain temps, les portes de la garnison s'ouvrent et vous pouvez voir deux dragons féeriques en sortir avant de disparaître comme par enchantement. Vous auriez dû vous en douter. Vous avancez vers la garnison, bien décidé à en finir avec ces dragons. En vous approchant, vous vous demandez tout de même où diable ce satané lutin a-t-il bien pu passer. "
+
+msgctxt "scenario.2.object.88.7.0.event.message"
+msgid "fnv:c9a7f78d9f34bb0f"
+msgstr "Alors que vous approchez de la garnison, vous voyez une sorte d'éclair provenant de la petite colline en face de vous. Vous savez pertinemment qui s'y trouve et vous demandez simplement s'il n'y a pas un moyen de l'éviter. Evidemment, ce n'est pas le cas, et vous continuez d'avancer. En haut de la colline, le lutin vous salue avant de s'approcher. \"Je savais que vous ne m'écouteriez pas, donc je n'ai pas jugé utile de vous avertir que la garnison était tenue par les dragons.\" \"Merci beaucoup, j'avoue bien me passer de votre compagnie\" lui répondez-vous. \"Si vous le prenez comme ça, je ne vous dirai pas que l'un des dragons est parti chercher des renforts !\""
+
+msgctxt "scenario.2.object.84.44.0.box.message"
+msgid "fnv:3c0a4d43cb502515"
+msgstr "Alors que vous approchez de la boîte, vous entendez un murmure : \"Bonne chance avec celle-là...\" Probablement votre imagination..."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:d805db7089eabc5f"
+msgstr "On vous a averti que des dragons féeriques ont élu domicile aux frontières occidentales. Décidant qu'il vous fallait encore un peu d'entraînement avant d'affronter les dragons d'azur, vous décidez d'aider Bracada à se débarrasser de cette menace. Si vous ne les éliminez pas avant que six mois se soient écoulés, ils mettront toute la côte à feu et à sang."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7f3682ab705230e4"
+msgstr "Alors que vous avancez le long de la route, vous rencontrez une vieille femme qui affirme pouvoir lire l'avenir. Vous décidez de lui donner quelques pièces pour qu'elle lise dans les lignes de votre main."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:409d0a81006eabaa"
+msgstr "Ce qu'elle vous apprend est assez surprenant : \"le Collier de Béatitude vous sera fort utile...\" Vous la regardez partir en souriant, estimant qu'elle méritait largement les quelques pièces que vous lui aviez données."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:776d09af9507d580"
+msgstr "Il fut un temps où le Pendentif de Vie servait à protéger le pays du mal, mais il a été volé. On raconte que quiconque ramènerait le pendentif à son propriétaire se verrait largement récompensé."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:85edbe3946c88d68"
+msgstr "Dragons d'Azur"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:fc669dc1af051b71"
+msgstr "Eliminez les dragons d'azur avant que six mois soient écoulés pour entrer au panthéon. Une fois ces monstres vaincus, vous aurez fait vos preuves de Pourfendeur de Dragon. L'échec n'est pas une option."
+
+msgctxt "scenario.3.object.99.88.0.sign.text"
+msgid "fnv:cca93ec247fb8d8f"
+msgstr "Attention dans les Collines du Dragon."
+
+msgctxt "scenario.3.object.38.0.0.event.message"
+msgid "fnv:b4abc5e74e401aa0"
+msgstr "Alors que vous passez non loin des statues, vous vous rendez compte que plusieurs méduses s'étaient embusquées pour surprendre les voyageurs."
+
+msgctxt "scenario.3.object.84.81.0.event.message"
+msgid "fnv:ce41d758d199b399"
+msgstr "Vous fermez les yeux avant d'entamer une prière, réalisant que vous allez faire vos derniers pas sur une terre plate avant un long moment... peut-être même l'éternité..."
+
+msgctxt "scenario.3.object.23.71.0.event.message"
+msgid "fnv:fe00db5550e95b85"
+msgstr "Immédiatement après la bataille, vous vous asseyez pour vous reposer. \"Ca va être plus difficile que je l'imaginais\", pensez-vous en aparté."
+
+msgctxt "scenario.3.object.89.2.0.event.message"
+msgid "fnv:8baca4195b5b623f"
+msgstr "Le voyage a été long. Et il touche à sa fin. La seule chose qui reste entre vous et l'accomplissement de votre destin, c'est le dragon d'azur. Vous accélérez le pas, sûr de votre victoire."
+
+msgctxt "scenario.3.object.26.11.0.event.message"
+msgid "fnv:cac96a36a3156064"
+msgstr "Après plusieurs jours de marche dans la montagne, votre armée s'impatiente. Vos troupes ont maintes fois combattu, et plusieurs soldats sont morts. Le moral est resté bon jusqu'à aujourd'hui. Mais vos troupes commencent à avoir peur. La bataille à venir est peut-être trop pour elles. Après un peu de repos, ils acceptent de continuer. "
+
+msgctxt "scenario.3.object.41.33.0.event.message"
+msgid "fnv:2636ad2600e824f5"
+msgstr "Vous êtes parvenu jusqu'ici. Le moral est n'a pas été toujours très bon, mais il s'améliore. Le sol est jonché d'écailles bleues ensanglantées. \"S'il peut saigner, il peut mourir\", déclarez-vous. Votre armée acquiesce."
+
+msgctxt "scenario.3.object.87.32.0.event.message"
+msgid "fnv:ff4d1a2f6c26759b"
+msgstr "Vos troupes se sont réparties les écailles. Ils les portent autour de leur cou et sur leurs armures, comme un porte-bonheur. Tout le monde a peur, mais le fait de savoir que le monstre peut mourir leur a remonté le moral."
+
+msgctxt "scenario.3.object.104.4.0.monster.message"
+msgid "fnv:615b41e034edd1a5"
+msgstr "Nous sommes la garde d'élite de notre chef. Vous ne passerez pas. "
+
+msgctxt "scenario.3.object.11.32.0.sign.text"
+msgid "fnv:259bab2eb09bd317"
+msgstr "Continuez d'essayer, vous saurez quand vous serez parvenu à votre but."
+
+msgctxt "scenario.3.object.107.3.0.monster.message"
+msgid "fnv:09b28fedc73f64c0"
+msgstr "J'ai suivi vos progrès depuis le départ. Voyons ce que vous valez vraiment..."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:818f82b92a2b78d9"
+msgstr "Le moment est venu de faire vos dernières preuves. Rassemblant votre courage, vous vous lancez dans la quête ultime qui fera de vous le plus grand Pourfendeur de Dragon de tous les temps..."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:cfe2eafa5a922c19"
+msgstr "En approchant, vous remarquez que les villes qui sont au pied des montagnes sont peu évoluées. Elles n'ont pas la moindre guilde des mages. Vous allez devoir user parcimonieusement de votre magie, car vous n'avez aucun moyen de récupérer rapidement de la mana. "
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:0bcdf989afd7e705"
+msgstr "Dragons de Cristal"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:deaa84e6379bbf2b"
+msgstr "Pour réussir l'épreuve, vous devez éliminer le Dragon de Cristal. Si vous n'y parvenez en moins de deux mois, vous ne serez jamais un Pourfendeur de Dragon. Dracon conserve ses caractéristiques et ses troupes pour le prochain scénario, ainsi que l'Anneau de Diplomatie. Il est limité au niveau huit."
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.16.3.0.name"
+msgid "fnv:e72b69a4374bd5f3"
+msgstr ""
+
+msgctxt "scenario.4.object.65.57.0.event.message"
+msgid "fnv:f8dbf3872b856b3f"
+msgstr "Alors que vous vous rendez au Marché Noir, vous apercevez un camp. En vous approchant, vous remarquez que ses habitants n'ont rien d'amical. Réalisant un peu tard que vous n'êtes pas le bienvenu, vous vous apercevez que vous avez été encerclé. Ne souhaitant pas combattre, vous payez une rançon."
+
+msgctxt "scenario.4.object.7.48.0.sign.text"
+msgid "fnv:b0ee207faa335bea"
+msgstr "Les téléporteurs ne vous amènent pas tous à l'endroit désiré."
+
+msgctxt "scenario.4.object.57.11.0.event.message"
+msgid "fnv:6ed44be506266e16"
+msgstr "En vous approchant de la clairière, vous remarquez que vous avez le choix entre plusieurs routes. Ne sachant pas quelle route vous devez suivre, vous faites tourner une bouteille et suivez la direction indiquée par le goulot."
+
+msgctxt "scenario.4.object.6.15.0.event.message"
+msgid "fnv:eceb0b3bbc812a03"
+msgstr "Vous pouvez voir au sol plusieurs éclats de cristal rouge. Vous réalisez que les dragons de cristal ne doivent pas être fort aises que vous ayez ainsi éliminé leurs compagnons. Vous prenez confiance en vous. Cette quête n'est que votre destin après tout."
+
+msgctxt "scenario.4.object.59.61.0.event.message"
+msgid "fnv:6e081406a9219495"
+msgstr "Vous pouvez voir les dragons de cristal. Chargeant les monstres, vous souriez en pensant à la joie de votre mère lorsqu'elle apprendra votre réussite."
+
+msgctxt "scenario.4.object.25.5.0.event.message"
+msgid "fnv:eceb0b3bbc812a03"
+msgstr "Vous pouvez voir au sol plusieurs éclats de cristal rouge. Vous réalisez que les dragons de cristal ne doivent pas être fort aises que vous ayez ainsi éliminé leurs compagnons. Vous prenez confiance en vous. Cette quête n'est que votre destin après tout."
+
+msgctxt "scenario.4.object.11.5.0.sign.text"
+msgid "fnv:b8e46db06a238281"
+msgstr "L'envie est l'un des sept péchés capitaux."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:78fae9d658fd4e64"
+msgstr "Tandis que vous êtes assis près du feu, vous vous rappelez les mots de votre mère... \"Si tu es perdu, place une de tes mains sur le mur et longe-le jusqu'à ce que tu sois arrivé à ton but.\""
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:9fe54f412dcd695c"
+msgstr "Votre mère entraîne des Pourfendeurs de Dragon depuis déjà fort longtemps. Il est désormais temps qu'elle forme son propre fils. Votre mère sait que vous êtes intelligent et a décidé de vous donner une quête moins ordinaire qu'à l'habitude. Il y a maintenant une trentaine d'années, elle a participé au Festival de la Vie et ce qu'elle y a vécu lui a donné une idée de quête. A l'aide de cristaux, en s'inspirant de la méthode de fabrication des golems, elle a donné vie à des dragons de cristal. Elle les a ensuite lâchés dans une petite vallée. Votre seul avantage, c'est votre capacité à transformer des prêtres et des magiciens en enchanteurs. Vous disposez pour vous aider d'un petit village. Votre quête consiste à éliminer les dragons de cristal avec les troupes qui vous ont été affectées, afin de prouver à votre mère et à quiconque en douterait que vous êtes un véritable Pourfendeur de Dragon. La tâche est difficile, soyez prudent."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:8432d03a45830a7a"
+msgstr "Il vous est revenu à la mémoire une étrange histoire la nuit dernière. Ne pouvant dormir, vous avez décidé de faire quelques pas. En vous promenant sous les étoiles, un conseil de votre mère a resurgi des tréfonds de votre mémoire. L'Anneau de Diplomatie doit faciliter votre quête. "

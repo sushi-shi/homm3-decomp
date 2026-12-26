@@ -1,0 +1,214 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good2.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:2fc99789cea15b70"
+msgstr "解放"
+
+msgctxt "campaign.description"
+msgid "fnv:7fcf2d63f7acf360"
+msgstr "我们已经在埃拉西亚站稳了脚跟，但是，这片土地已经形如废墟。今天，我们将要解放斯坦德威克，明天，我们就会把侵略者永远逐出这片土地！"
+
+msgctxt "scenario.1.region"
+msgid "fnv:e1c5727d7b792941"
+msgstr "若要解放埃拉西亚，第一步就必须从尼根手中夺回首都斯坦德威克。要取得成功并非易事，地下领主的部队已经封锁了所有通向斯坦德威克地区的路。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:bbf08626c6a345be"
+msgstr "有消息说，尼根和欧弗的军队已经控制了斯坦德威克。所有通往斯坦德威克的道路都已被封锁，而他们的援军则通过地道进入。来自西面的部队将和我们在战场上会合。勿需多言，在解放斯坦德威克之前，我们将战斗不息。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:043c27220410855e"
+msgstr "凯瑟琳王后收到一封来自欧弗的最高统治者克里根三世的书信。信中说，他已抓到了凯瑟琳的丈夫，罗兰德-艾恩法斯特国王。要救他，就得拿出一百万黄金作为赎金。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:a378147272a2547a"
+msgstr "我是埃里的大使德雷尔，我为你带来了凯瑟琳王后的口信。在斯坦德威克解放之后，一个克里根的使者来到王宫，宣称他们已抓到了恩洛斯的罗兰德-艾恩法斯特国王，并且要100万黄金作为赎金。我们无法证实此事，但无论真假，凯瑟琳王后都不愿支付赎金。经审问得知，罗兰德被克兰-格里拉囚禁于欧弗。找到他们的行动基地，营救罗兰德。除了埃拉西亚的军队，我们还会从埃里派兵支援。事关重大，或许你能救出罗兰德，或许你会发现这只是个陷阱。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:f4dd2c8654401a06"
+msgstr "一位从布拉卡达来的使者带来了一封格温-马格奴斯国王的信。信中说，他愿协助我们从泰塔利亚和克鲁罗德军队手中夺回埃拉西亚的西部。我们收复失地的时刻已经来到了。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:84172233cbacd79b"
+msgstr "我是温斯坦-朗格，是来自格温-马格奴斯统治下的布拉卡达的大使。泰塔利亚与克鲁罗德的军队在埃拉西亚西部激战正酣。几个月下来，战争仍在升级。虽然我们的国王不想卷入另一场战争，他仍然派援军来协助你们。对于这场战役来说， 战术已不是关键，强大的军队才是胜利的保证。祝你好运。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:f203c3ba56479fa8"
+msgstr "我们已经知道了尼根和欧弗是如何入侵埃拉西亚的。他们在尼根海峡不断地挖掘，打通了矮人隧道。现在我们必须再次利用这条隧道，不过这次是把他们从这条隧道打回去，让他们永远离开埃拉西亚。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:ae03a51b46e37604"
+msgstr "我们已经知道埃拉西亚是怎样落入尼根和欧弗之手了。通过地下领主部队所挖掘的庞大地道网络，大量的军队在各地同时展开进攻。我们应该奖赏军队，他们成功地将敌人牵制于半个王国之内。但现在我们已经发现敌人从尼根向埃拉西亚输送部队的主要通道；它位于海底，将尼根的地下世界和埃拉西亚大陆连接起来。布拉卡达和埃里已派兵参战。我们得先把剩余的克里根和尼根的军队赶出大陆，然后从地下全面出击，把敌人赶回尼根的海岸。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:dcf1d2099be5e305"
+msgstr "解放斯坦德威克"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:cf166b53ef5f3980"
+msgstr "胜利条件：你必须解放斯坦德威克。找到占卜人并去完成他的要求，你就可以带着奖励进入下一个场景。"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:8e9bc96906773ad7"
+msgstr "可以想象，地下领主正通过地道给斯坦德威克补充军需。"
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:1c110dc4bc7cd1ff"
+msgstr "地下领主在斯坦德威克山谷的外侧有二个地下通道。"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:6a455b781db3c27b"
+msgstr "摩甘-肯达尔将军被囚禁在西北方的监狱里。"
+
+msgctxt "scenario.1.object.3.5.0.prison.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "摩甘-肯达尔"
+
+msgctxt "scenario.1.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr "斯坦德威克"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:bd8f4c0fee6cff6a"
+msgstr "情报表明尼根和欧弗的军队躲在斯坦德威克的山谷，他们一定是通过地道补充军需。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:b594efcc982806d4"
+msgstr "你要么找到敌方进入山谷的通道，要么找到翻越大山的路。如果我们能到达布拉卡达或埃里，就会得到当地的援助。勿需多言，只要斯坦德威克还未解放，我们就将战斗不息。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:85176f8d040dffd4"
+msgstr "从斯坦德威克的幸存者那儿传来消息说格芬哈特国王死后，埃拉西亚就由原先的皇室军事指挥官摩甘-肯达尔将军控制。"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:3d89a21278a60ce4"
+msgstr "根据目击者的报告，肯达尔在战斗中被俘，许多人都认为他被关押在西北部的监狱里。我们一定要营救他，因为他是个有才能的军事将领。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:8f3580515170c774"
+msgstr "与恶魔的交易"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:0d2dd79002799803"
+msgstr "胜利条件：你必须占领克里斯夫市。地图上的某些守卫只会让带着特定宝物的英雄通过，但那件宝物将随你进入下一场景。"
+
+msgctxt "scenario.2.player.3.hero.58.name"
+msgid "fnv:4ef8398e15db1af2"
+msgstr "首领"
+
+msgctxt "scenario.2.object.67.41.0.hero.name"
+msgid "fnv:4ef8398e15db1af2"
+msgstr "首领"
+
+msgctxt "scenario.2.object.14.24.0.event.message"
+msgid "fnv:18cc7b0c8bc16ae0"
+msgstr "一个士兵突然高呼：“有埋伏！”，而你几乎连举起武器的时间都没有。"
+
+msgctxt "scenario.2.object.17.29.0.event.message"
+msgid "fnv:18cc7b0c8bc16ae0"
+msgstr "一个士兵突然高呼：“有埋伏！”，而你几乎连举起武器的时间都没有。"
+
+msgctxt "scenario.2.town.68.40.0.name"
+msgid "fnv:1a9fdaaafa2179d5"
+msgstr "克里斯夫"
+
+msgctxt "scenario.2.object.3.32.0.sign.text"
+msgid "fnv:3144e6a6198ca535"
+msgstr "通格的客栈"
+
+msgctxt "scenario.2.object.8.21.0.sign.text"
+msgid "fnv:486bb21e6ca7f548"
+msgstr "阿姆尼斯村"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:49cb27dd51897cc4"
+msgstr "一封来自欧弗领导人的信函清楚的声明罗兰德国王已是他们的俘虏，赎金是一百万两黄金。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:10190dcb327ce443"
+msgstr "这个声明不知是真是假，但是通过对送信使者的全盘审讯，我们已经知道罗兰德国王被克兰-格里拉关押在欧弗。不管是真是假，王后不会屈服。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:b704b75cc1febd4c"
+msgstr "克兰-格里拉的主要要塞克里斯夫正好位于埃拉西亚边界的另一边。如果罗兰德国王确实关在那里，你必须攻占克里斯夫，如果罗兰德国王真被关押在那里，就把他救出来。但是敌人又不太可能把人质关在这么靠近前线的地方，王后敏锐的感到所有的一切可能是一个精心制作的圈套。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:c16999583cf10c93"
+msgstr "来自埃里的部队已经开来支援我们。祝你好运，天堂之光会保护你的。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:9f851e5ddb8503aa"
+msgstr "中立方"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:ee6b6f2036bde6ed"
+msgstr "胜利条件：你必须占领敌军所有的城镇和城堡，击败敌方所有的英雄。地图上的某些守卫只会让带着特定宝物的英雄通过，但那件宝物将随你进入下一场景。"
+
+msgctxt "scenario.3.object.11.55.0.monster.message"
+msgid "fnv:8788feebf9b842bc"
+msgstr "水元素看来不希望让你用他们的船舶。"
+
+msgctxt "scenario.3.object.27.69.0.monster.message"
+msgid "fnv:8788feebf9b842bc"
+msgstr "水元素看来不希望让你用他们的船舶。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:2fa5163091772ac1"
+msgstr "侦探报告说有很多难民沿着边界露宿，连续不断的战事迫使他们背井离乡移居于此。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:617c626b3f938a4d"
+msgstr "几个月来泰塔利亚、克鲁罗德及埃拉西亚已经相互交战，在边界来回拉锯。布拉卡达的术士一般不会参战，但埃拉西亚的混乱使他们决心来援助我们。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:05b7e5337dbc1b1c"
+msgstr "术士们已经在埃拉西亚、泰塔利亚和克鲁罗德接壤处的建立了一个据点。我们的部队也已经被派去加入他们。我们不仅要终止泰塔利亚和克鲁罗德之间的战争，还要重新确立埃拉西亚的边界。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:98e361c3b327838a"
+msgstr "赶快行动，消灭所有的对手。我们必须让邻国知道，任何侵犯埃拉西亚的行为都是极不明智的。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:c744f4d39bf03017"
+msgstr "地下通道"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "胜利条件：你必须占领敌军所有的城镇和城堡，击败敌方所有的英雄。地图上的某些守卫只会让带着特定宝物的英雄通过。"
+
+msgctxt "scenario.4.object.53.39.0.sign.text"
+msgid "fnv:eb7e9ae090e7f6f9"
+msgstr "巨人岛"
+
+msgctxt "scenario.4.object.0.25.0.artifact.message"
+msgid "fnv:acc3db452e8f00d2"
+msgstr "预言家很久以前就预言你将会得到传说中的守护神之盾，当盾牌出现你的眼前时，你希望得到它吗？"
+
+msgctxt "scenario.4.object.1.14.0.artifact.message"
+msgid "fnv:62aef130b5930ee8"
+msgstr "预言家很久以前就预言你会得到传说中的雷神之盔，当头盔出现你的眼前时，你希望得到它吗？"
+
+msgctxt "scenario.4.object.20.96.1.sign.text"
+msgid "fnv:5472b07038b8c457"
+msgstr "受诅咒的图书馆"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:d2a0b93fab914ee7"
+msgstr "地下领主非常聪明。当欧弗恶魔进攻到埃拉西亚边界时，尼根的部队挖通了到达斯坦德威克的地道，出人意料的发起全面攻击。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:c330e29770e66b20"
+msgstr "我们应该奖赏军队，他们成功地将敌人牵制于东部。但我们现在正在追击地下领主，你的任务就是把他们赶回尼根，并在那里建立我们的根据地。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:50ee0c2f48609129"
+msgstr "埃里和布拉卡达的军队会在最后的进攻中援助我们。我们要消灭地道内尼根或欧弗的所有部队，给地下领主一个永远不能忘记的教训。祝你好运！"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f15429f583f08d31"
+msgstr "你们可以依靠船只运送大部队去尼根，并发起进攻。不过你们必须小心，海峡充满了暗礁，但表面上却风平浪静。"

@@ -1,0 +1,219 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good2.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:2fc99789cea15b70"
+msgstr "Osvobození "
+
+msgctxt "campaign.description"
+msgid "fnv:7fcf2d63f7acf360"
+msgstr "Postupujeme dobře, ale naše země je zpustošená. Začneme osvobozením hlavního města Steadwicku a nepřestaneme, dokud nebudou všichni vetřelci z naší země pryč!"
+
+msgctxt "scenario.1.region"
+msgid "fnv:e1c5727d7b792941"
+msgstr "Prvním krokem v našem boji za volnost Erathie je osvobodit hlavní město Steadwick od nighonské nadvlády. Není to snadný úkol, protože Tyrani z podzemních kobek zablokovali horský průsmyk vedoucí do steadwického údolí."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:bbf08626c6a345be"
+msgstr "Naši špehové zjistili, že se vojska Nighonu a Eeofolu zabarikádovala uvnitř Steadwicku. Veškeré přístupové cesty do hlavního města jsou zablokovány. Jejich posily se dovnitř dostávají skrze tunely. Armády ze západu se s vámi setkají na bitevním poli ještě před zahájením bitvy. K tomu není co dodat. Neustaneme, dokud Steadwick nebude volný."
+
+msgctxt "scenario.2.region"
+msgid "fnv:043c27220410855e"
+msgstr "Do hradu dorazil dopis od lorda Lucifera Kreegana III., nejvyššího velitele Eeofolu, určený královně Catherine. Stojí v něm, že Kreegan drží ve svém zajetí královnina muže, Rolanda z Enrothu, a pouze jeden milion ve zlatě ho může udržet naživu."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:a378147272a2547a"
+msgstr "Ke královskému dvoru přišel vyslanec od Kreegana. Tvrdí, že zajali krále Rolanda z Enrothu, a žádají výkupné jeden milion ve zlatě. My si tohle tvrzení nemůžeme ověřit. Ať už je to pravda, nebo ne, královna Catherine není ochotna zaplatit. Po výslechu posla jsme zjistili, že Rolanda drží ve vězení klan Kreelahů někde uvnitř Eeofolu. Najděte základnu kreelahského klanu a zachraňte Rolanda. Kromě erathijské armády dostanete podporu také z AvLee. Berte tento úkol jako prvořadý. Můžete zachránit Rolanda, nebo se sami chytíte do pasti."
+
+msgctxt "scenario.3.region"
+msgid "fnv:f4dd2c8654401a06"
+msgstr "Velvyslanec z Bracady přináší zprávy od svého velitele. Gavin Magnus nabízí pomoc při znovuzískání západní Erathie, kterou plení tatalijské a krewlodské armády. Je čas ukázat sousedům, kde leží jejich hranice."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:84172233cbacd79b"
+msgstr "Jsem Winstan Langer, z rozhodnutí velkého vezíra Gavina Magnuse velvyslanec z Bracady. Vojska z Tatalie a Krewlodu bojují v západní Erathii. Bitva už trvá několik měsíců. Můj pán, i když vyčerpaný z jiných válek, vám pošle své posily, aby podpořil vaše vojenské úsilí. Vítězství v této válce nezávisí na skvělé taktice - vítězem se stane početnější armáda. Hodně štěstí."
+
+msgctxt "scenario.4.region"
+msgid "fnv:f203c3ba56479fa8"
+msgstr "Teď už víme, proč se Erathie pustila do boje s Nighonem a Eeofolem. Nepřátelé si doslova provrtali cesty pod zemí pod celou oblastí Nighonské úžiny. Podzemní chodby ústí v trpasličích tunelech podél erathijských břehů. Musíme je teď násilím přinutit použít tyto tunely znovu - tentokrát však k návratu, protože je navždy vyženeme ze zemí Erathie!"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:ae03a51b46e37604"
+msgstr "Teď už víme, proč se Erathie pustila do boje s Nighonem a Eeofolem. Skrze rozsáhlou síť podzemních tunelů, vykopaných armádami Tyranů, udeřil nepřítel současně na mnoha místech s obrovskými armádami. Důvěřujeme armádě, že zadrží nepřátelskou invazi na jejich polovině země. Odhalili jsme hlavní trasu pro přesun vojsk mezi Nighonem a Erathií - nachází se pod mořem a spojuje nighonské podzemí s erathijskou pevninou. Bracada a Avlee vyslaly svá vojska, aby se zapojila do boje. Nejdřív se musíme zbavit kreeganských a nighonských sil ze souše, pak je pronásledovat v podzemí a zahnat je zpět na pobřeží Nighonu."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:dcf1d2099be5e305"
+msgstr "Osvobození Steadwicku"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:cf166b53ef5f3980"
+msgstr "Abys vyhrál, musíš dobýt město Steadwick. Vyhledej věštce - splnění úkolu, který od něho dostaneš, ti umožní přenést si odměnu do příštího scénáře."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:8e9bc96906773ad7"
+msgstr "Je pravděpodobné, že Tyrani z podzemních kobek zásobují Steadwick skrz podzemní tunely."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:1c110dc4bc7cd1ff"
+msgstr "Tyrani z podzemních kobek mají vně Steadwického údolí dvě brány do podzemí."
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:6a455b781db3c27b"
+msgstr "Generál Morgan Kendal je držen v zajetí ve vězení na severozápadě."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.3.5.0.prison.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr ""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:bd8f4c0fee6cff6a"
+msgstr "První zprávy od našich špiónů naznačují, že se vojska Nighonu a Eeofolu zabarikádovala ve Steadwickém údolí. Přístup ze všech okolních zemí je zablokován, takže musí být zásobováni skrz podzemní tunely."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:b594efcc982806d4"
+msgstr "Budeš potřebovat najít jednu ze dvou cest, které jsou využívány ke vstupu do údolí, nebo najít stezku přes hory. Dobrá zpráva je, že nám z Bracady pošlou pomoc, jestliže jim pomůžeme dostat AvLee. K tomu není co dodat. My se nezastavíme, dokud Steadwick nebude osvobozen."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:85176f8d040dffd4"
+msgstr "Zprávy od lidí, kteří přežili obléhání Steadwicku, říkají, že král Gryfí srdce je po smrti. Vedení Erathie připadlo Morganu Kendalovi, generálovi hlavního vojenského velení Erathie."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:3d89a21278a60ce4"
+msgstr "Podle svědectví byl generál Kendal zajat a mnozí se domnívají, že je držen ve vězení na severozápadě. Bylo by moudré pokusit se o jeho osvobození, protože je to skvělý vojenský vůdce."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:8f3580515170c774"
+msgstr "Skoncování s ďáblem"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:0d2dd79002799803"
+msgstr "Abys vyhrál, musíš obsadit město Kleesive. Přes některé strážní věže se můžeš dostat, jen pokud tvůj hrdina nese artefakt z předešlého scénáře, ale artefakt za strážní věží si poneseš i do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.3.hero.58.name"
+msgid "fnv:4ef8398e15db1af2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.67.41.0.hero.name"
+msgid "fnv:4ef8398e15db1af2"
+msgstr ""
+
+msgctxt "scenario.2.object.14.24.0.event.message"
+msgid "fnv:18cc7b0c8bc16ae0"
+msgstr "Jeden z tvých vojáků křičí: \"Je to past!\" Máte právě akorát čas na tasení zbraní."
+
+msgctxt "scenario.2.object.17.29.0.event.message"
+msgid "fnv:18cc7b0c8bc16ae0"
+msgstr "Jeden z tvých vojáků křičí: \"Je to past!\" Máte právě akorát čas na tasení zbraní."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.68.40.0.name"
+msgid "fnv:1a9fdaaafa2179d5"
+msgstr ""
+
+msgctxt "scenario.2.object.3.32.0.sign.text"
+msgid "fnv:3144e6a6198ca535"
+msgstr "Torgova putyka"
+
+msgctxt "scenario.2.object.8.21.0.sign.text"
+msgid "fnv:486bb21e6ca7f548"
+msgstr "Vesnice amnestovaných"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:49cb27dd51897cc4"
+msgstr "V dopise od eeofolského vládce stojí, že král Roland - Železná pěst je zajatcem ďáblů a pouze výkupné ve výši jednoho milionu ve zlatě ho může udržet naživu."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:10190dcb327ce443"
+msgstr "Toto tvrzení nelze ověřit, ale důkladný výslech posla odhalil, že klan Kreelahů drží Rolanda někde na eeofolském území. Ať už je to pravda, či nikoli, královna nemíní na vydírání přistoupit."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:b704b75cc1febd4c"
+msgstr "Hlavní pevnost klanu Kreelahů, Kleesive, stojí na druhé straně erathijské hranice. Musíš dobýt Kleesive a osvobodit krále Rolanda, pokud tam opravdu je. Zdá se dost nepravděpodobné, že by drželi rukojmí tak blízko frontové linie. Tudíž je potřeba maximální obezřetnosti, aby to všechno nebyla jen chytře vymyšlená past."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:c16999583cf10c93"
+msgstr "Vojska z AvLee nás přišla podpořit. Hodně štěstí a ať nás ochraňuje nebeské světlo."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:9f851e5ddb8503aa"
+msgstr "Neutrální vztahy"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:ee6b6f2036bde6ed"
+msgstr "Abys vyhrál, musíš obsadit všechna nepřátelská města a porazit všechny nepřátelské hrdiny. Přes některé strážní věže se můžeš dostat, jen pokud tvůj hrdina nese artefakt z předešlého scénáře, ale artefakt za strážní věží si poneseš do dalšího scénáře."
+
+msgctxt "scenario.3.object.11.55.0.monster.message"
+msgid "fnv:8788feebf9b842bc"
+msgstr "Vodní elementálové jsou zásadně proti tomu, abys neoprávněně používal jejich loď."
+
+msgctxt "scenario.3.object.27.69.0.monster.message"
+msgid "fnv:8788feebf9b842bc"
+msgstr "Vodní elementálové jsou zásadně proti tomu, abys neoprávněně používal jejich loď."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:2fa5163091772ac1"
+msgstr "Jeden zvěd ti hlásí, že podél hranice je mnoho uprchlických táborů. Shromažďují se zde lidé, které vyhnala z domovů běsnící válka.  "
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:617c626b3f938a4d"
+msgstr "Před několika měsíci bojovaly Tatalie a Krewlod s Erathií i mezi sebou. Normálně by kouzelníci z Bracady nejraději zůstali mimo jakoukoliv válku, ale po posledním vývoji událostí v Erathii se rozhodli, že nám budou nápomocni."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:05b7e5337dbc1b1c"
+msgstr "Kouzelníci zřídili skromnou předsunutou hlídku na místě, kde se sbíhají hranice Erathie, Tatalie a Krewlodu. Naše vlastní vojenské síly byly do této oblasti vyslány, aby se k nim připojily. Mezi námi: měli bychom být schopni nejen ukončit boje mezi Tatalií a Krewlodem, ale také obnovit erathijskou hranici."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:98e361c3b327838a"
+msgstr "Zaútoč rychle a potlač veškerý odpor v této oblasti. Musíme dát našim sousedům lekci. Bylo od nich nemoudré uvažovat o tom, že by mohli využít oslabení Erathie."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:c744f4d39bf03017"
+msgstr "Tunely a troglodyti"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "Abys vyhrál, musíš zabrat všechny města a hrady nepřítele a porazit všechny jeho hrdiny. Přes některé strážní věže se můžeš dostat jen tehdy, pokud máš s sebou artefakt z předešlého scénáře, ale odměna je vskutku vysoká."
+
+msgctxt "scenario.4.object.53.39.0.sign.text"
+msgid "fnv:eb7e9ae090e7f6f9"
+msgstr "Ostrov kyklopů "
+
+msgctxt "scenario.4.object.0.25.0.artifact.message"
+msgid "fnv:acc3db452e8f00d2"
+msgstr "Před tebou leží legendární Štít strážce, o kterém ti kdysi dávno jeden věštec předpověděl, že ho jednou získáš. Přeješ si ho přivlastnit?"
+
+msgctxt "scenario.4.object.1.14.0.artifact.message"
+msgid "fnv:62aef130b5930ee8"
+msgstr "Před tebou leží legendární Hromová helmice, o které ti kdysi dávno jeden věštec předpověděl, že ji jednou získáš. Přeješ si ji přivlastnit?"
+
+msgctxt "scenario.4.object.20.96.1.sign.text"
+msgid "fnv:5472b07038b8c457"
+msgstr "Knihovna zatracení "
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:d2a0b93fab914ee7"
+msgstr "Tyrani z podzemních kobek jsou chytří. Zatímco proklatí ďáblové z Eeofolu napadli erathijské hranice, vojska Nighonu prokopala tunely téměř na celé rozloze Steadwicku, což jim umožňuje kdykoli podnikat překvapivé útoky skoro současně po celé krajině."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:c330e29770e66b20"
+msgstr "Měli bychom důvěřovat královskému vojenskému oddílu Erathie, který prozatím zadržel invazi na východní polovině země a teď začíná bez milosti vyhánět Tyrany z podzemních kobek. Vaším úkolem je pronásledovat je zpět za Nighonský průliv a založit opěrný bod v JEJICH domově."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:50ee0c2f48609129"
+msgstr "Vojska z AvLee a Bracady nám budou v tomto posledním tažení pomáhat. Žádná nighonská nebo eeofolská předsunutá hlídka v tunelech nesmí přežít. Musíme dát Tyranům z podzemních kobek lekci, na kterou nikdy nezapomenou. Hodně štěstí."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f15429f583f08d31"
+msgstr "Měl bys být schopen vyslat velkou armádu do Nighonu i přes moře a zaútočit na Tyrany taky seshora. Ale musíš být opatrný, jelikož průliv je plný útesů, které jsou rozsáhlé a zrádné."

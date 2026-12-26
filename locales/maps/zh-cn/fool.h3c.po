@@ -1,0 +1,704 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fool.h3c\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "campaign.name"
+msgid "fnv:54b56645ee65ee61"
+msgstr "勇往直前"
+
+msgctxt "campaign.description"
+msgid "fnv:8bf0cb579ba2679c"
+msgstr "克里斯丁爵士是个香水专家，标准的花花公子，他乘坐游轮四处旅游，但一次海难却彻底改变了他的生活。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:893cccc50da7e00d"
+msgstr "克里斯丁爵士在乘船旅游的时候遇到了风暴，风暴过后，船只迷失了方向，只能随波逐流。几天之后，他们终于登上了一座小岛，但船也被岸边的礁石给毁了。当地人对他们倒还算礼貌，他们许诺只要克里斯丁爵士为他们建造一个国会，他们就帮他把船修好。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:d4818a7556c0c9f2"
+msgstr "天哪！我简直是天下最不幸的人了，只不过乘船度个假，竟然会遇上风暴，最后漂到这么个小岛上。这儿的居民身上的臭味已经让我两天吃不下饭了。这鬼地方没有香水，也看不到一个美女，我真快要发疯了！"
+
+msgctxt "scenario.2.region"
+msgid "fnv:82c54bb8b5162e38"
+msgstr "克里斯丁爵士好不容易弄到了一条船，航行了几天后才发现那条船上几乎什么设备都没有，真是倒霉透顶。好不容易找到个小岛，却发现那儿是个海盗窝。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:227f9a62dd8568f0"
+msgstr "真是不敢相信，真是不敢相信！想尽办法得到了一艘船，满以为可以平平安安回家了，但只开了一两天，就发现船上几乎什么航海设备也没有，这回真是让奸商给坑了。好不容易发现个小岛，却原来是个海盗窝。完了，听说海盗从来不洗澡，我的鼻子又要受罪了。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:25d6abd460bd038b"
+msgstr "得知附近有埃拉西亚的堡垒之后，克里斯丁爵士溜出海盗窝，连夜赶了过去。堡垒附近的四个岛屿已经被海盗占领了，他们很快就会向堡垒大举进攻，现在唯一的机会就是等待四个月后凯瑟琳王后的到来。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:29ef79475febd9ab"
+msgstr "这么多天来，我终于打听到一个好消息：附近有个埃拉西亚的基地！这可真太妙了！到了晚上，我偷偷逃出海盗窝，连夜赶往这个基地，我以为过不了多久就能回到祖国了。不幸的是，我后来才知道那儿就是海盗们第二天进攻的目标。"
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:97b879f4e35986c3"
+msgstr "我终于时来运转了，现在正搭乘着凯瑟琳王后的旗舰向埃拉西亚进发。听说凯瑟琳的父亲去世了，她是赶回去参加葬礼的。不过，这跟我可没什么关系，我只听说埃拉西亚人杰地灵，是个渡假的好地方，看来我终于可以放松一下了。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:5dea383f97eb54bf"
+msgstr "当地人为了庆祝新建的城市而夜夜狂欢，他们压根就忘了对克里斯丁爵士的承诺。一次偶然的机会，他遇到了被他打败的北方领主。经过一番密谈，他们缔结了新的盟约。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:efedbf3bfbe889e9"
+msgstr "这帮过河拆桥的家伙，事成之后竟然翻脸不认人，只顾着彻夜狂欢，对我不理不睬。看来和这群势利小人说什么都没用了，我打算暂时离开这里，暗中培养自己的实力，先在当地站稳脚跟，然后为自己讨回公道。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:4013e57b27c3a5d3"
+msgstr "迷途羔羊"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:14c0b6de898b4843"
+msgstr "克里斯丁爵士要在半岛的东南面的城堡里建造出国会。克里斯丁爵士在这个场景中最多能升至第8级，他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.1.object.31.58.0.monster.message"
+msgid "fnv:3f49d177fce3556a"
+msgstr "你好大胆子，连我们都敢惹！"
+
+msgctxt "scenario.1.object.39.39.0.sign.text"
+msgid "fnv:702f7cba0c91b991"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.41.34.0.sign.text"
+msgid "fnv:cc4248de4b5b8de2"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.50.37.0.sign.text"
+msgid "fnv:326ac8235b9eca08"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.52.51.0.sign.text"
+msgid "fnv:d02585bf43630272"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.10.2.0.sign.text"
+msgid "fnv:53a427bafe648b5a"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.7.10.0.sign.text"
+msgid "fnv:847a95be44d85149"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.15.16.0.sign.text"
+msgid "fnv:847a8ebe44d84564"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.10.50.0.sign.text"
+msgid "fnv:d2bd1fe7bc98f237"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.24.62.0.sign.text"
+msgid "fnv:85ea8057e4ebb2e8"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.17.44.0.sign.text"
+msgid "fnv:78f17e59fc506324"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.64.51.0.sign.text"
+msgid "fnv:d02598bf436322bb"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.65.58.0.sign.text"
+msgid "fnv:12c467ff813ca32c"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.57.68.0.sign.text"
+msgid "fnv:20add4289a4b4b98"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.59.23.0.sign.text"
+msgid "fnv:10ccc724c48efda2"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.13.12.0.artifact.message"
+msgid "fnv:bc739366a120beb7"
+msgstr "你是个优秀的年轻人，这矿石车应该属于你，你想要吗？"
+
+msgctxt "scenario.1.object.13.58.0.sign.text"
+msgid "fnv:78f18559fc506f09"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.30.57.0.monster.message"
+msgid "fnv:0ea2f4b3c6012396"
+msgstr "知道我们的厉害吗？"
+
+msgctxt "scenario.1.object.36.46.0.guard.proposal"
+msgid "fnv:62a43df637b84295"
+msgstr "这儿的守卫只让等级达到七级的英雄通过。"
+
+msgctxt "scenario.1.object.36.46.0.guard.progress"
+msgid "fnv:fdb1e2a572c305af"
+msgstr "“你还没达到七级，我不见无名小卒。”"
+
+msgctxt "scenario.1.object.36.46.0.guard.completion"
+msgid "fnv:3deb90b600af78d7"
+msgstr "“噢，你已经达到了七级，可以通过了。”"
+
+msgctxt "scenario.1.object.13.47.0.sign.text"
+msgid "fnv:ed6ff90aae43f06b"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.23.59.0.event.message"
+msgid "fnv:5228c950e44ab6cf"
+msgstr "你为自己的粗暴态度感到抱歉，所以想回去找那个商人表示道歉。想不到竟然遇到一只怪兽！"
+
+msgctxt "scenario.1.object.24.59.0.event.message"
+msgid "fnv:59d0cae3e340f8e8"
+msgstr "你遇到一个商人，他卑微的向你推销商品，你不耐烦的打断了他，给了他几个金币然后走人。"
+
+msgctxt "scenario.1.object.39.30.0.event.message"
+msgid "fnv:645a5ce209e23e96"
+msgstr "一个酒鬼从酒馆里摇摇晃晃的走出来，向你嚷到：“嗨，老兄。快进去看看吧，你会高兴的。”"
+
+msgctxt "scenario.1.object.16.56.0.event.message"
+msgid "fnv:a9f5838fb6367bc6"
+msgstr "到底该往那儿走呢？真麻烦啊！"
+
+msgctxt "scenario.1.object.48.27.0.event.message"
+msgid "fnv:35eaecd10cf039a4"
+msgstr "你在路上遇到一个老妇人，她吃力的背着一个沉重的包裹，你告诉她你愿意帮忙。"
+
+msgctxt "scenario.1.object.54.56.0.event.message"
+msgid "fnv:497bb976e1fec367"
+msgstr "到底该往那儿走呢？真麻烦啊！"
+
+msgctxt "scenario.1.object.59.48.0.event.message"
+msgid "fnv:25dc01e3d3aa8878"
+msgstr "又是岔路，你真不知该怎么办才好！"
+
+msgctxt "scenario.1.object.57.55.0.box.message"
+msgid "fnv:b4ac420ab02f9784"
+msgstr "在你的前方又出现了神秘的盒子，不知这次又会发生什么奇怪的事情。"
+
+msgctxt "scenario.1.object.48.61.0.sign.text"
+msgid "fnv:12c47eff813cca41"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.53.37.0.event.message"
+msgid "fnv:c5c47a71819da470"
+msgstr "前方出现了强盗，看来这次又要大动干戈了。"
+
+msgctxt "scenario.1.object.32.55.0.event.message"
+msgid "fnv:3f01c954a0da4941"
+msgstr "你的眼前出现了一群大耳怪，它们齐声叫到：“顺着鹅卵石路走，你就能到达目的地。”你不免吃了一惊，但觉得很好笑。"
+
+msgctxt "scenario.1.object.44.36.0.event.message"
+msgid "fnv:6c120348552c0261"
+msgstr "你想找个当地的人问一下酒馆在哪儿，却发现有个人兴冲冲的向你走来：“老朋友，你不认得我了吗？”你仔细想了想，不记得见过这个人。“没关系，没关系，这儿有点钱，算我请你去喝杯酒。”他留下一些钱，然后告诉了你酒馆的位置。"
+
+msgctxt "scenario.1.object.65.31.0.sign.text"
+msgid "fnv:36c587e921ff269f"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.61.31.0.event.message"
+msgid "fnv:d309fa72e812d61c"
+msgstr "前方又出现了岔路，你决定用扔硬币的方式决定走哪条路。"
+
+msgctxt "scenario.1.object.48.19.0.event.message"
+msgid "fnv:67aec4d0c3352386"
+msgstr "你在路中央看到了一对农家夫妇，丈夫忙着赶马拉车，妻子颇有几分姿色，还对你抛着媚眼。你不想横生枝节，于是赶紧离开了那儿。"
+
+msgctxt "scenario.1.object.45.23.0.event.message"
+msgid "fnv:b4ca633737bf48f4"
+msgstr "你在一个隐秘的草堆里发现了一只奇怪的箱子，费了九牛二虎之力才把它打开。"
+
+msgctxt "scenario.1.object.33.56.0.event.message"
+msgid "fnv:21d18eb463cdcd28"
+msgstr "一群大耳怪王来到你的面前：“欢迎你，朋友。希望你在这儿过得愉快。”"
+
+msgctxt "scenario.1.object.23.20.0.event.message"
+msgid "fnv:0a5d4e5dd98a3811"
+msgstr "你对部下抱怨：“说什么沿着鹅卵石路走，这儿到处都是岔路，我根本弄不明白。”然后你决定沿着风吹的方向走。"
+
+msgctxt "scenario.1.object.23.17.0.event.message"
+msgid "fnv:ba3c3d36417766cd"
+msgstr "你的面前又是一条岔路，天呐！"
+
+msgctxt "scenario.1.object.23.14.0.event.message"
+msgid "fnv:2b7fe24df13be8cd"
+msgstr "为什么到处都是岔路呢？你快要发狂了。"
+
+msgctxt "scenario.1.object.21.11.0.event.message"
+msgid "fnv:2937baa12f4dc900"
+msgstr "为什么到处都是岔路呢？你觉得自己已经迷路了。"
+
+msgctxt "scenario.1.object.18.6.0.sign.text"
+msgid "fnv:f49d724efb91a300"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.49.34.0.event.message"
+msgid "fnv:c6922a0ab9e40d5e"
+msgstr "前方有块巨石挡住了路，你认为石头后面可能有什么古怪，于是派了个士兵上前查看。过了一会儿，他回来报告说：“石头后面又是一条岔路。”"
+
+msgctxt "scenario.1.object.55.66.0.event.message"
+msgid "fnv:90668a143b07393b"
+msgstr "你觉得自己快要哭了，这儿简直是个垃圾堆，这帮该死的家伙竟然让你来造国会。"
+
+msgctxt "scenario.1.object.27.33.0.event.message"
+msgid "fnv:b4a59f506eddad5d"
+msgstr "你的面前又是一条岔路，真是完蛋了。"
+
+msgctxt "scenario.1.object.20.38.0.sign.text"
+msgid "fnv:85ea6f57e4eb9605"
+msgstr "注意观察四周"
+
+msgctxt "scenario.1.object.30.55.0.event.message"
+msgid "fnv:a96129b7e84e2212"
+msgstr "你就知道这儿会有岔路，都习惯了。"
+
+msgctxt "scenario.1.object.36.54.0.monster.message"
+msgid "fnv:b474bb2dd3cbc47b"
+msgstr "你有女儿吗？"
+
+msgctxt "scenario.1.object.34.55.0.monster.message"
+msgid "fnv:3f4145607ecdc3f9"
+msgstr "快去据点城吧。"
+
+msgctxt "scenario.1.object.24.30.0.event.message"
+msgid "fnv:1bf28060bee0ced0"
+msgstr "你走的这条路看来很少有人走过。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:0e3bc4462695532d"
+msgstr "克里斯丁爵士乘坐的船遇上了飓风，被吹到了一个小岛上。岛上的居民还算和气，答应帮助他离开这里，但要求克里斯丁爵士为他们建造一个国会。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:cd635c673a002515"
+msgstr "当地的首领非常高兴的来见你：“离这儿不远有个荒废的小村庄，我们都不懂得该怎样去建设，你看来是个有学问的人，就帮我们这个忙，为我们建造一座大城市吧。与此同时，我们会帮你把破船修好，怎么样？”还能怎么样？你当然只有答应。“记住，沿着鹅卵石路走就能找到这个小村庄。”说完这句话，他就高高兴兴的离开了。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:e16a6ed7f2a8a1af"
+msgstr "昨天晚上，城市遭到了袭击，奇怪的是入侵者似乎对金银财宝不感兴趣，反而抢走了所有的木材，还留下一封信："
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:75c0f284b3c82594"
+msgstr "“我们是文明人，不是什么强盗，但我们这儿的牙签用完了，所以向你借点木头，这也情有可缘，文明人总得用牙签吧，不然成何体统？麻脸沃迪王子”"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:af369c50e46ab598"
+msgstr "海盗生涯"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:76237646ae2f9891"
+msgstr "克里斯丁爵士要占领敌人所有的城市，击败敌人所有的英雄。克里斯丁爵士在这个场景中最多能升至第24级，他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.2.object.24.69.0.event.message"
+msgid "fnv:e56f4fb739b598b9"
+msgstr "一群僵尸向你冲过来：“我们嗜血如命，见人就杀，怪自己运气不好吧。”"
+
+msgctxt "scenario.2.object.28.16.0.monster.message"
+msgid "fnv:e224566c920a8431"
+msgstr "快去据点城。"
+
+msgctxt "scenario.2.object.33.28.0.event.message"
+msgid "fnv:33977dbdddf5407f"
+msgstr "你遇到了一个精灵，他给了你一碗谷子。"
+
+msgctxt "scenario.2.object.26.87.0.event.message"
+msgid "fnv:01297baab7bb6c3e"
+msgstr "天气太热了，马鞍上几乎都可以煮鸡蛋了。你热得不行，决定喝口泉水，休息一阵子。"
+
+msgctxt "scenario.2.object.29.15.0.monster.message"
+msgid "fnv:ac71e9e2db6c87ab"
+msgstr "“你真是个不男不女的家伙。”"
+
+msgctxt "scenario.2.object.60.67.0.bottle.text"
+msgid "fnv:a3a9ea08875bfb76"
+msgstr "这封是求救信。"
+
+msgctxt "scenario.2.object.8.65.0.bottle.text"
+msgid "fnv:62de8ab8a1e165c4"
+msgstr "救救我！"
+
+msgctxt "scenario.2.object.82.4.0.bottle.text"
+msgid "fnv:c2770e3538874f42"
+msgstr "快来救命！"
+
+msgctxt "scenario.2.object.90.48.0.bottle.text"
+msgid "fnv:af8146c5f1d916a1"
+msgstr "我需要帮助！"
+
+msgctxt "scenario.2.object.5.96.0.bottle.text"
+msgid "fnv:893902c8c752d962"
+msgstr "这是瓶上等的酒。"
+
+msgctxt "scenario.2.object.24.10.0.bottle.text"
+msgid "fnv:f017307ae38db4d0"
+msgstr "致打开这封信的人：祝你好运。"
+
+msgctxt "scenario.2.object.27.18.0.monster.message"
+msgid "fnv:9da9371c9de4174a"
+msgstr "“快去据点城吧。”"
+
+msgctxt "scenario.2.object.13.12.0.event.message"
+msgid "fnv:1ec5b49d057271e0"
+msgstr "你看见城门口有几个守卫，就向他们出示了身份证明，他们很礼貌的让你进去。真奇怪，这个城倒也不小，就是没有酒馆。"
+
+msgctxt "scenario.2.object.88.83.0.event.message"
+msgid "fnv:368670ecb45c972c"
+msgstr "一个亡灵向你靠了过来，亲切的说：“我带你去参加亡灵大会吧，两年才举办一次，保证精彩。”"
+
+msgctxt "scenario.2.town.15.11.0.event.1.message"
+msgid "fnv:37873bc5d8d343f6"
+msgstr "海盗们建造了一个酒馆，以你的名字命名。"
+
+msgctxt "scenario.2.object.40.35.0.monster.message"
+msgid "fnv:75212618362e38a7"
+msgstr "一群法师拦住了你的去路，他们要求和你比试比试，不过不是用剑，而是下国际象棋。如果你赢了，就可以通过；如果输了，就把命留下。"
+
+msgctxt "scenario.2.object.35.83.0.event.message"
+msgid "fnv:a68bdbcf00d7f059"
+msgstr "你的部队突然遭到了魔法的袭击，在你们动弹不得的时候，出现了一群盗贼，他们抢去了许多财物。魔法解除后，你急忙进行清点，看看他们都抢了些什么。"
+
+msgctxt "scenario.2.object.35.84.0.sign.text"
+msgid "fnv:999eab81a2c71fde"
+msgstr "注意观察四周"
+
+msgctxt "scenario.2.object.19.14.0.event.message"
+msgid "fnv:e9551f433806d1ea"
+msgstr "你遇到了船长，这是个浑身臭气的食人魔，他笑着说：“你好，我现在要你去完成一个任务。看见那三个岛屿了吗，我们的敌人就在岛上。现在派你去把他们消灭，没问题吧。完成任务之后我会带你离开那些岛。”"
+
+msgctxt "scenario.2.object.23.16.0.event.message"
+msgid "fnv:cc56661a58a92012"
+msgstr "你遇到了一群大耳怪。“嘿，把这个拿着，这是你的身份证明，你要有它才能进城，它还可以在酒馆里当折价券使用。”你从它们手中接过了一枚勋章。"
+
+msgctxt "scenario.2.object.20.21.1.monster.message"
+msgid "fnv:d5a2a9001682da68"
+msgstr "“我们是烈火的使者！”"
+
+msgctxt "scenario.2.object.94.73.1.event.message"
+msgid "fnv:c4af931fc58b9743"
+msgstr "前方出现了一群独眼巨人，他们示意你停下来：“你的这支军队成立多久了？”“才没几天，先生们，我不知道你们在找谁的军队，但肯定与我无关。”“好吧，我们相信你。”独眼巨人们让开了路。"
+
+msgctxt "scenario.2.object.39.84.1.sign.text"
+msgid "fnv:50a4b92ea84afb4f"
+msgstr "这儿有黄金，是世界上最出色的洞穴人带来的。"
+
+msgctxt "scenario.2.object.40.13.1.guard.proposal"
+msgid "fnv:2093fef87196e48f"
+msgstr "这儿住着个术士，他告诉你除非他能得到禁魔球，不然谁也不让通过。他还说这件宝物附近有个传送点，可以直接回到这儿附近。"
+
+msgctxt "scenario.2.object.40.13.1.guard.progress"
+msgid "fnv:05c90cf3660c86a4"
+msgstr "看来你得为他去寻找禁魔球了。别忘了那个传送点。"
+
+msgctxt "scenario.2.object.37.13.1.sign.text"
+msgid "fnv:4d180fc754e0fff3"
+msgstr "你要的东西在东南面。只要能通过边境守卫那一关就万事大吉了。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:fc515e773460b23d"
+msgstr "克里斯丁爵士好不容易弄到了一条船，航行了几天后才发现那条船上几乎什么设备都没有，余下的日子就只能随波逐流了。过了许多天，就在他们快要绝望的时候，发现了一座小岛。虽然不能确定小岛上是否安全，但他们别无选择，只能先登陆再说。谁也没想到这儿竟然是海盗的大本营，不过他一贫如洗，海盗们对他没什么兴趣。但是如果他想在这儿住下来，就得加入海盗，而且为他们卖命，帮他们把附近的岛屿都攻下来。迫于无奈，克里斯丁爵士只能答应下来，不过他偷偷写了几封求助信放进漂流瓶里，希望哪个渔民能捡到。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:4eb4a456208cc6fc"
+msgstr "敌人在地下建立了许多堡垒，所以你一定要小心行事，可别冒冒失失的冲过去丢了小命。祝你好运。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:4081d15d7fbe6801"
+msgstr "祝贺你加入世界上最优秀的海盗组织，你会发现这是你迈向成功的第一步。为了维持组织的发展，请多多捐款，谢谢。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:3bcc3904093809b0"
+msgstr "你决定派人到附近的岛屿进行侦察，不过你认为军中的士兵难以担当这一重任，于是花钱请了几个雇佣兵。"
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:eb59acd9a8baa1e3"
+msgstr "你派出的探子只有两个活着回来，他们向你诉说了敌人的可怕，他们从没见过这么强大的军队，你手上的这一小股部队连敌人的零头也不到。你虽然暗自担心，但脸上不动声色，不过手下的士兵却全都给吓破了胆。"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:81e76d168ce6b106"
+msgstr "你在行军的途中遇到一个埃拉西亚来的信使：“我来为一个叫克里斯丁爵士的人送信，你知不知道这个人？”“别废话了，快说你带来了什么消息。”“你认识这个人？”“对，我知道他在哪儿，不过你先说说带来了什么消息吧。”“好吧。”信使拿出一封信念道：“我们已经得知尊敬的克里斯丁爵士遇到了海难，现在暂时加入了海盗，正等待机会重回故乡。”“太奇妙了，你们怎么知道的？”“嗯，一个渔民在海滩上捡到一个漂流瓶，里面有克里斯丁爵士的求援信。”“噢！这真是个奇迹！”“不过，据说克里斯丁爵士正为那些海盗铲除异己，一旦这些海盗统一了附近的岛屿，就会进攻附近的埃拉西亚堡垒。好啦，告诉我克里斯丁爵士在哪儿。”“别担心，把信给我吧，我帮你带给他。”“好吧，那么麻烦你啦。”“这儿不太安全，你还是尽快离开吧，这儿有些钱，你拿着。”你赏了他几个金币，他欢天喜地的回去了。你则静下心来思考对策。过了一会儿，你决定了今后的行动计划。为了不让海盗起疑心，你会为他们占领附近的岛屿，事成之后再逃到埃拉西亚的堡垒那儿去。如果他们来进攻堡垒，你就帮那儿的守军将海盗击退。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:4df52d320ade484c"
+msgstr "钢铁防线"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:bd1216b372ba7255"
+msgstr "克里斯丁爵士要帮助埃拉西亚的守军防御海盗的侵略，他必须率军抵抗四个月。"
+
+msgctxt "scenario.3.object.73.62.0.box.message"
+msgid "fnv:bc01c9b7aee2c3d8"
+msgstr "你命中注定是个倒霉蛋。"
+
+msgctxt "scenario.3.object.74.62.0.box.message"
+msgid "fnv:f3d51c0e8fecb666"
+msgstr "你的剑够锋利吗？"
+
+msgctxt "scenario.3.object.75.62.0.box.message"
+msgid "fnv:02f9bdd398a6dcd3"
+msgstr "你的运气不错嘛。"
+
+msgctxt "scenario.3.object.13.21.0.sign.text"
+msgid "fnv:27adc1e68bb7a4d0"
+msgstr "看什么看！"
+
+msgctxt "scenario.3.object.29.14.0.event.message"
+msgid "fnv:662029987b0768eb"
+msgstr "想得到财宝是要付出代价的。"
+
+msgctxt "scenario.3.object.102.34.0.sign.text"
+msgid "fnv:54a0da657013d59a"
+msgstr "我们过得很愉快。"
+
+msgctxt "scenario.3.object.85.9.0.sign.text"
+msgid "fnv:8558353a7d8c5525"
+msgstr "我们知道你要什么。我们有名单。"
+
+msgctxt "scenario.3.object.45.35.0.monster.message"
+msgid "fnv:aefaf595e8d1e4a7"
+msgstr "一群独眼巨人冲了过来：“小子，不懂江湖规矩吗？这是我们的地盘！”看来只有拔剑了。"
+
+msgctxt "scenario.3.object.91.33.0.sign.text"
+msgid "fnv:e108d70ec093c5aa"
+msgstr "欢迎来到丛林地带。"
+
+msgctxt "scenario.3.object.71.30.0.bottle.text"
+msgid "fnv:0374361c24a24a3d"
+msgstr "希望有人能收到这封信。"
+
+msgctxt "scenario.3.object.47.101.0.event.message"
+msgid "fnv:03f80d1582cab572"
+msgstr "做人要处处小心。"
+
+msgctxt "scenario.3.object.41.101.0.event.message"
+msgid "fnv:b3de15ad7776773a"
+msgstr "别去百慕大三角。"
+
+msgctxt "scenario.3.object.44.106.0.event.message"
+msgid "fnv:c48b9c7ef0cb4da7"
+msgstr "别去百慕大三角。"
+
+msgctxt "scenario.3.object.16.57.0.bottle.text"
+msgid "fnv:e450ef7ffd836ada"
+msgstr "希望我能发财。"
+
+msgctxt "scenario.3.object.67.28.0.event.message"
+msgid "fnv:4fe3f8f6f4afb68f"
+msgstr "这里的守卫交给你一把钥匙，应该是边上的房子的钥匙。"
+
+msgctxt "scenario.3.object.47.43.0.monster.message"
+msgid "fnv:3a11fca4f14df3ec"
+msgstr "“哈哈！”"
+
+msgctxt "scenario.3.object.74.66.0.sign.text"
+msgid "fnv:9775df66254cda0b"
+msgstr "任意选一个盒子吧，不过可别后悔啊。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:07336b2467fcd35b"
+msgstr "完成了海盗们交给你的任务之后，你连夜逃到了埃拉西亚的堡垒。多年以来，附近的四个岛屿成为了堡垒的天然屏障，所以这儿从未发生过战争。不幸的是这四个岛屿现在已经成为了海盗的囊中之物，看来他们很快就会进攻这个堡垒了。虽然海盗在人数上占压倒性的优势，但你听说凯瑟琳王后要回埃拉西亚参加她父亲的葬礼，四个月后她的舰队就会经过这儿，只要你能坚持到那时候，这场恶梦就能结束了。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:c2f106fe32348340"
+msgstr "凯瑟琳王后的舰队终于抵达了，你只觉得几个月来的晦气彻底消除了。海盗们望风而逃，而你现在终于可以放松一下，洗个热水澡，然后跟着凯瑟琳到埃拉西亚潇洒走一回了。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:a0ad79a3b06b087e"
+msgstr ""
+"克里斯丁爵士是这个岛屿的伟大拯救者，他的故事成为了岛上的传说。\n"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:2b1952f302f7dd08"
+msgstr "这个星期过得很太平，你只希望今后的三个多月也能这么轻轻松松。不过，你最近的运气实在不好，还是作最坏的打算吧。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:821c5879d811a126"
+msgstr "这些传送点真是让你伤透脑筋，你试着把它们砸坏，但用尽各种方法也没能成功。算了，还是放弃吧。"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:17e01adab280ebb3"
+msgstr "看来海盗们这次是玩真的了，他们从四面八方向你疯狂涌来。你还发现一些海盗远远的窥视你，做出一种奇怪的动作，等你赶过去的时候他们就逃走了。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:f20fd20210b9e46e"
+msgstr "你急于得知敌人的情报，于是问手下的参谋：“敌人都有些什么装备？”“报告阁下，他们浑身都是装备。”“数量呢？”“非常多。”“我要知道具体数量！”“好吧好吧，那就六个。”“六个？？？六个什么？”“就是六个，我也搞不清六个什么。阁下，你的问题可真多啊。”“你在说什么鬼话，告诉我具体数量！！”“好吧，阁下，我想应该不止六个。”“噢！！不！不！不！你中暑了吗？我说我要具体数量！！！”“嗯？什么数量？”“军队，军队的数量！”“阁下，恕我直言，你自己应该知道我军的具体数量才对。”“噢，我当然知道！”“那问我干嘛？”“我要知道敌人的数量！”“那为什么问我？不如直接去问他们。”“你这蠢驴，那我要你干嘛？！”“噢！等等！”“怎么了？”“对不起，阁下，现在已经到了休息时间，请十五分钟后再问我吧。”“#$@(@&^*&%?$”"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:c6b7d889c7be496c"
+msgstr "你在路上遇到了一个老妇人，你礼貌的向她打招呼：“你好，老奶奶。”她转身仔细看了你一会儿，然后说：“噢，你终于回来啦，我的小孙子，这么多年都没来看过我老人家，真不懂得孝顺。”然后她整整教训了你一个小时。你实在对她没有办法，只能找个士兵送她回家。"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:7b3f5afde1542b67"
+msgstr "一个年轻人来到你的营地表示愿意加入你，你问他想担当什么职位，他说你很快就会知道。第二天早上，你听见外面热闹非凡，于是走出营帐去看个究竟。只见所有的士兵都围着那个年轻人，看他表演各种杂技动作，一片欢声笑语，原来他是个杂技演员。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:7e4c0fdc60368762"
+msgstr "新的盟友"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:d0e70f6b242f8dbb"
+msgstr "克里斯丁爵士在西北方有一个盟友，他要和盟友紧密合作，击败所有的对手。克里斯丁爵士在这个场景中最多能升至第16级，他的经验值、魔法和技能可以随他进入下一个场景。"
+
+msgctxt "scenario.4.object.39.39.0.sign.text"
+msgid "fnv:702f7cba0c91b991"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.41.34.0.sign.text"
+msgid "fnv:cc4248de4b5b8de2"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.50.37.0.sign.text"
+msgid "fnv:a4a64843ca54e735"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.52.51.0.sign.text"
+msgid "fnv:d02585bf43630272"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.10.2.0.sign.text"
+msgid "fnv:53a427bafe648b5a"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.15.16.0.sign.text"
+msgid "fnv:847a8ebe44d84564"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.10.50.0.sign.text"
+msgid "fnv:d2bd1fe7bc98f237"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.17.44.0.sign.text"
+msgid "fnv:78f17e59fc506324"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.21.38.0.sign.text"
+msgid "fnv:85ea6f57e4eb9605"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.64.51.0.sign.text"
+msgid "fnv:d02598bf436322bb"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.65.58.0.sign.text"
+msgid "fnv:12c467ff813ca32c"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.57.68.0.sign.text"
+msgid "fnv:1f4cb884687a38e5"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.13.58.0.sign.text"
+msgid "fnv:20f99885227bbbcc"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.65.31.0.sign.text"
+msgid "fnv:36c587e921ff269f"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.18.6.0.sign.text"
+msgid "fnv:f49d724efb91a300"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.63.27.0.sign.text"
+msgid "fnv:dae0ac831f1f7387"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.24.63.0.sign.text"
+msgid "fnv:1da69852dd6a9c95"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.29.59.0.sign.text"
+msgid "fnv:ed6ff90aae43f06b"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.48.60.0.sign.text"
+msgid "fnv:0dbf55f3bd0ef3a4"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.7.10.0.sign.text"
+msgid "fnv:0ae5dabbc98cbd8c"
+msgstr "注意观察四周"
+
+msgctxt "scenario.4.object.64.16.0.event.message"
+msgid "fnv:4542ed2f3d305eb7"
+msgstr "你呆望着海滩，心理挂念着自己的故乡。忽然，你注意到海滩上有个包裹，你派人把它拿了过来，发现里面有张羊皮纸，你小心翼翼的将之打开。"
+
+msgctxt "scenario.4.object.38.16.0.event.message"
+msgid "fnv:c2832ef45ef36e9e"
+msgstr "你在树林里发现了一个箱子，里面竟然装着六瓶啤酒，你把它们赏赐给手下的士兵。"
+
+msgctxt "scenario.4.object.32.27.0.event.message"
+msgid "fnv:38e5495885c70651"
+msgstr "你率军穿过一片树林的时候，忽然迎面飞来一块石头，正中你的脑门。你足足昏迷了一个小时，醒来后手下告诉你石头上系着一封信：“你的一举一动都在我们的监视之下，别想玩什么花招。我们有了个新的国会，想找死尽管来。另外，出于好意，警告你当心飞石。”"
+
+msgctxt "scenario.4.object.27.49.0.event.message"
+msgid "fnv:15f853885e17c271"
+msgstr "你忽然停了下来，意识到附近有点异常。"
+
+msgctxt "scenario.4.object.32.55.0.event.message"
+msgid "fnv:886d4abbfd53f9f4"
+msgstr "你在城门附近听到两个女人在聊天。“你知道克里斯丁爵士吗？”“就是那个天天洗澡，天天用香水的奇怪男人吗？太无聊了，一点男人味都没有。”“对啊，还自以为很帅。”你觉得自己的心情糟透了。唉，这儿的女人真是没品味。"
+
+msgctxt "scenario.4.object.43.35.0.monster.message"
+msgid "fnv:5a83ad922dcef3d6"
+msgstr "“请允许我介绍自己，我叫达斯纳，希望能为您效劳。”"
+
+msgctxt "scenario.4.object.38.24.0.box.message"
+msgid "fnv:be7e13bfceff5c37"
+msgstr "你什么都甭想得到。"
+
+msgctxt "scenario.4.object.5.51.0.event.message"
+msgid "fnv:6374131278647a2f"
+msgstr "一个老人来到了你的面前：“噢，孩子，你母亲没有告诉过你真相吗？我其实是你真正的父亲。”说完这句话，他送了件礼物给你，然后离开了。你觉得真有点莫名其妙。"
+
+msgctxt "scenario.4.object.27.31.0.event.message"
+msgid "fnv:3e7b6b9cec2134fe"
+msgstr "一个年轻人站在路中央：“为你的安全着想，我劝你还是回去吧，附近太危险了。”你感谢他的好意，但还是继续前进。"
+
+msgctxt "scenario.4.object.48.63.0.event.message"
+msgid "fnv:d8bc121ddd761b78"
+msgstr "你笑着对部下说：“我的敌人现在一定忙着建造防御工事，不过连他们自己也不相信那些东西能挡住我这常胜将军吧。”"
+
+msgctxt "scenario.4.object.48.33.0.event.message"
+msgid "fnv:7e170a84a17ca0b2"
+msgstr "路上迎面跑来一个商人：“先生，你还是快逃吧，南方的领主们杀过来了！”就在此时，一支箭从远处飞来，插在你身边的大树上，箭上系着张字条：“准备受死吧！”"
+
+msgctxt "scenario.4.object.47.19.0.event.message"
+msgid "fnv:ceaec9ea3fd9df7f"
+msgstr "你被一群蜥蜴人袭击，双方立刻展开了一场血战。"
+
+msgctxt "scenario.4.object.30.22.0.monster.message"
+msgid "fnv:cba0680d3cf48c03"
+msgstr "“准备受死吧。”"
+
+msgctxt "scenario.4.object.29.10.0.event.message"
+msgid "fnv:03a962fb46cfbbaa"
+msgstr "你遇上了一个枯木战士，它正在烤火。你不由问道：“先生，难道你很冷吗？”“小子，别问奇怪的问题。告诉你，我在净化这污秽的肉体。”看到你似懂非懂，它就和你聊了起来，还请你吃果仁。作为回报，你送给它一瓶啤酒。"
+
+msgctxt "scenario.4.object.40.32.0.event.message"
+msgid "fnv:39ca4eaf368fc971"
+msgstr "你觉得有个盟友真不错，打起仗来少了许多顾虑。"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:9dc854e64bf2c95c"
+msgstr "当地人为了庆祝新建的城市而夜夜狂欢，他们压根就忘了对你的承诺。你虽然非常无奈，但却只能到酒馆里去借酒消愁。突然之间，后面有人用刀抵着你的脖子说：“不要出声，跟我走，不然一刀结果你。”无奈之下，你只能跟着他走。过了没多久，你们来到了一条小路上，迎接你们的是北方的领主。“很抱歉用这么粗暴的方式，但我也没什么别的办法请你来。听说这些忘恩负义的南方乡巴佬冷落了你，所以我决定不记前嫌，和你合作把他们赶出这里，事成之后再买条新船送给你，怎么样？”你想了一会儿，觉得这个提议不错。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:ebe488e7cf294b99"
+msgstr ""
+"这一路上你都在思考自己的行动方案，虽然你讨厌战争，但现在是箭在弓弦上，不得不发。\n"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:4890ecefff66b5b7"
+msgstr "你派出的间谍都回来了，个个筋疲力尽，一身汗臭：“阁下，我们带来了最新的情报，敌人正在建设他们的城堡，他们的军队也在快速行军。”你不由得冷哼一声，这算什么情报？能派什么用处？真是些吃白饭的家伙。"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:de94ef8c70637c19"
+msgstr "又是炎热的一天，你和部下实在热得不行，停下来稍作休息。忽然，迎面走来两个卖饮料的美丽姑娘，其中的一个向你眨了眨眼，走上前来送了几瓶啤酒给你，随后用纤细的指尖轻触你的嘴唇，接着又放到了自己的嘴唇上。你只觉得一种前所未有的感觉涌上心头，心中一阵激动。望着姑娘们渐渐远去的身影，你感到这一瞬间的感动丝毫不亚于一场轰轰烈烈的爱情。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:65b8c2581fd4ea88"
+msgstr "你派出了一些间谍去刺探敌人的情报，你要求他们五天之后赶回来。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:819711f0b10fb057"
+msgstr "你在路上看到一个美丽的女战士，想到以前曾经研究过一本叫作“如何勾引美丽的女战士”的书，你觉得现在是把理论用于实践的时候了。“美丽的女士，我们以前见过面吗？”女战士连看都没有看你一眼，仍然自顾自的赶路。你觉得这种方式可能太老土了，决定立即改过。“你像一股暖暖的春风，漾起了我心海里爱的波澜；你象一片轻柔的云彩，缚获住我多情的视线；你象那沾满露珠的花瓣，给我带来了一室芳香；你象那划过蓝天的哨鸽，给我带来了心灵的静远和追求。”可是那位女战士还是毫无反应，就好像你根本不存在。你实在忍不住了，决定使出终极绝招：“嘿，美女，在找帅哥吗？这不来了吗。一起去乐乐怎么样？”这次女战士总算有反应了，只见她怒目圆睁，冲上来给了你一巴掌，然后掉头就走。"

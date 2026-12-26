@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: islands and caves.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:36e7482dd4fb17fa"
+msgstr "Ostrovy a jeskyně "
+
+msgctxt "map.description"
+msgid "fnv:0e9d64f165b73e7e"
+msgstr "Stejně jako tři z tvých rivalů máš i ty malý ostrov. Před nedávnou dobou král zakázal používání lodí, aby vás tak udržel v klidu. Vy jste však nedávno objevili síť podzemních jeskyní spojujících všechny ostrovy. Vyburcuj své síly a znič své rivaly jednou provždy."
+
+msgctxt "event.1.message"
+msgid "fnv:2f74161904ed1662"
+msgstr "Před mnoha generacemi hrozilo nebezpečí, že čtyři vojenské frakce doženou celé království k úplně zkáze. Proto král poslal do vyhnanství čtyři vojenské vůdce na samostatné ostrovy a zakázal jim používání lodí ve snaze udržet je oddělené."
+
+msgctxt "event.2.message"
+msgid "fnv:21ba8ed0487e5e55"
+msgstr "Ale jednu maličkost si však král neuvědomil. A sice to, že ostrovy jsou navzájem propojeny podzemními tunely a jeskyněmi. Ty umožňují přístup pod zemí k většině ostrovů v této oblasti! Takže máš konečně příležitost dotáhnut do konce spor, který tví předkové začali před dávnými lety!"

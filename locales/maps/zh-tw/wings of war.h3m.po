@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: wings of war.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:d63391b6354adde6"
+msgstr "戰爭之翼"
+
+msgctxt "map.description"
+msgid "fnv:8982391ade3fb4bc"
+msgstr "獅鷲正狂亂地飛翔，看起來獅鷲王打算征服世界....你必須阻止他。"
+
+msgctxt "player.5.start.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "獅鷲王"
+
+msgctxt "rumour.1"
+msgid "fnv:367dc2dc02b125cd"
+msgstr "獅鷲王以前很英明也很善良，他的獅鷲曾是這塊大地上最偉大的守護者。"
+
+msgctxt "rumour.2"
+msgid "fnv:b174d5712f09188e"
+msgstr "城堡的僕人告訴我，獅鷲王數年前帶來了一位情婦，據說她是位女魔法師。"
+
+msgctxt "rumour.3"
+msgid "fnv:ba93ba61fa2cd028"
+msgstr "獅鷲開始大肆掠奪，有人懷疑那位國王可能是被迷惑或是囚禁了。"
+
+msgctxt "object.31.7.0.monster.message"
+msgid "fnv:e7d99c02f46b6954"
+msgstr "你看到獅鷲在他們的巢穴上翱翔，他們看到了你並俯衝下來。"
+
+msgctxt "town.68.36.0.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "獅鷲王"
+
+msgctxt "object.68.36.0.hero.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "獅鷲王"
+
+msgctxt "object.48.53.0.event.message"
+msgid "fnv:8cd0251bac31bc10"
+msgstr "這條狹長的區域是由數隻獅鷲看管，他們警告你不要靠近他們國王的家。"
+
+msgctxt "object.53.58.0.event.message"
+msgid "fnv:2cb37395f13d8d58"
+msgstr "當你轉個彎後，你看到了更多的獅鷲。他們很憤怒地發出嘶叫：「你竟敢侵犯我們的領土！」他們伸出了利爪，並向你俯衝而下。"
+
+msgctxt "event.1.message"
+msgid "fnv:d153eaf5b5c513ed"
+msgstr "獅鷲從天而降，襲擊了你的礦藏，在你攻擊他們之前，他們又迅速飛走。"

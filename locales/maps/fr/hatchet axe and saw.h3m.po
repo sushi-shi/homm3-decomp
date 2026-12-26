@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hatchet axe and saw.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:54cdc150770c98a4"
+msgstr "Hachette, Hache et Scie"
+
+msgctxt "map.description"
+msgid "fnv:34ff80a2cf155d21"
+msgstr "Les serviteurs du mal ont un très grand besoin de bois. Ils ont choisi les petits villages de Sylvaniens pour leurs travaux de bûcherons. Un groupe d'elfes a eu vent de leurs projets et s'est mis en route pour les arrêter. "
+
+msgctxt "object.51.17.0.guard.proposal"
+msgid "fnv:56e521f1db0c43da"
+msgstr "Personne ne passera sauf les plus valeureux des guerriers. Vous devez appartenir à l'élite, être au moins niveau 10 pour entrer dans ce domaine."
+
+msgctxt "object.20.45.0.event.message"
+msgid "fnv:3f5e5035c43445ad"
+msgstr "Les vents sont variables, comme les Sylvaniens. Vous devez être prudent, car beaucoup vous sont hostiles. Vous devez vous montrer digne de leur confiance si vous voulez les convaincre de servir sous vos ordres."
+
+msgctxt "object.24.22.0.guard.proposal"
+msgid "fnv:33e34089833c937e"
+msgstr "Personne ne passera sauf les plus valeureux des guerriers. Vous devez appartenir à l'élite, être au moins niveau 10 pour entrer dans ce domaine."
+
+msgctxt "event.1.message"
+msgid "fnv:ca97f89c65fd9b7e"
+msgstr ""
+"Tous les bois de vos terres sont pourris. Des troncs gisent ça et là, mais il ne reste rien d'utilisable. On vous demande de trouver d'autres sources de fourniture en bois. Vous en avez découvert une : les Sylvaniens.\n"
+"\n"
+"Le bois que fournit un Sylvanien vivant est plus souple et plus résistant que celui du chêne ou du châtaignier. Vous avez reçu l'ordre de localiser et de conquérir tous les villages de Sylvaniens le long de cette rivière. Soyez averti que les elfes sont leurs alliés et protecteurs. S'ils vous arrêtent, vos cités tomberont en ruine. "
+
+msgctxt "event.2.message"
+msgid "fnv:82c9300279716207"
+msgstr ""
+"Les serviteurs maléfiques d'Hadès se préparent à attaquer le monde depuis quelques temps déjà et ont utilisé toutes leurs ressources naturelles sans souci d'écologie. Maintenant ils arrivent en rupture de bois.\n"
+"\n"
+"Nos espions ont appris que les sombres alchimistes d'Hadès envisagent d'utiliser la chair souple et résistante des Sylvaniens. Vous devez lever des armées et marcher sur les seigneurs noirs afin de sauver les villages de Sylvaniens sur les rives de cette rivière. Bonne chance, et que la Lumière Céleste illumine vos pas."
+
+msgctxt "event.3.message"
+msgid "fnv:24ac8a28ba5ba2fd"
+msgstr "Un fléau ravage cette région. Les druides disent qu'une sorte de pourriture infeste les arbres. On découvrira peut-être bientôt un remède, à moins qu'on n'en découvre un dans les villes d'Hadès."
+
+msgctxt "event.4.message"
+msgid "fnv:da3f81feadef3359"
+msgstr "La pourriture qui affecte vos arbres s'est répandue dans cette région également. Il devient vital pour vous de capturer ces Sylvaniens."
+
+msgctxt "event.5.message"
+msgid "fnv:0edf7da9dc449aed"
+msgstr "La peste frappe de nouveau. Un nouveau stock de bois a pourri dans les silos. "

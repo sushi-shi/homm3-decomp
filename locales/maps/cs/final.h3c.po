@@ -1,0 +1,1360 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: final.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:7efb4675fc29668d"
+msgstr "Bezbožná aliance"
+
+msgctxt "campaign.description"
+msgid "fnv:1215ec1d37f94ace"
+msgstr " Čtyři hrdinové musí odhalit spiknutí na hranicích mezi AvLee a Deyjou a mezi Erathií a Deyjou. Tam někde musí najít artefakt Andělská aliance, vtrhnout do Deyji a zastavit Sandra, mocného licha, který plánuje dobýt svět."
+
+msgctxt "scenario.1.region"
+msgid "fnv:eee7d28b9653ffa7"
+msgstr "Sedláci v této oblasti jsou sklízeni jako pšenice, aby zvětšovali armády nemrtvých. Nepotřebuješ hledat odpověď na otázku, proč se to děje. Proč předstírat, že znáš cesty zla? Nemůžeš se však zbavit podezření, že za tím vším je něco mnohem většího."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:83caed1b67f8cef4"
+msgstr "Pracuje tu nějaký nekromant. Rolníci v celé zemi jsou proměňováni v chodící mrtvoly. Ale žádný šlechtic nebo vládce sem nepřišel, aby toto šílenství zastavil. Zůstává pouze na mně, abych se s touto hrozbou vypořádal!"
+
+msgctxt "scenario.2.region"
+msgid "fnv:2c15d10fbe43d4f7"
+msgstr "Město Hartferd zůstalo nezávislé, protože dva vládci této krajiny byli příliš zaneprázdněni bojem mezi sebou a upírali své chamtivé oči na nová území. Staré pověsti vypráví, že právě tady by se měla nacházet pověstná Socha legionáře. Život v Hartferdu se nyní pravděpodobně trochu zkomplikuje."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:4a27ce1b7a328122"
+msgstr "Při mé cestě za účelem návštěvy příbuzných v Erathii jsem procházel vesnicí, ze které byl ukraden posvátný artefakt, Hlava legionáře. Starosta by chtěl tento artefakt získat zpět, stejně jako jeho další části. Požádal mě, zda bych je nenalezl. Je to pro mě vhodný úkol. Při jeho plnění mohu prokázat své schopnosti a alespoň se trochu zabavím!"
+
+msgctxt "scenario.3.region"
+msgid "fnv:543b7dbe2918f04e"
+msgstr "Gelu byl povolán, aby vyšetřil smrt lorda Falorela. Hodně lidí věří, že byl otráven. Gelu však rychle zjistil, že Falorel už dlouho nepatřil mezi živé. Byl to upír zamaskovaný jako lord z AvLee!"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c12ee45ec5963a1e"
+msgstr "Dnes ráno jsem se doslechl, že lord Falorel zemřel. Pravděpodobně byl otráven. Brzy po jeho smrti se skrze celou AvLee převalila vlna hrůzy. Zjistilo se, že to ve skutečnosti byl upír, přestrojený za elfského vládce. Musím vypátrat, kdo ho otrávil a jak přišel k takovému vysokému postavení v AvLee."
+
+msgctxt "scenario.4.region"
+msgid "fnv:7b130042900517ad"
+msgstr "Zaměstnavatel Gem - pán pohraničí Fayette - byl na své tajné misi zabit nekromanty. Nekromanti, kteří nikdy nenechají padlé nepřátele na pokoji, ho pokořili ještě více tím, že z něj udělali rytíře smrti. Gem nemůže přijmout tuto urážku. Nemrtvé tělo lorda Fayetta musí zaniknout, aby jeho duše našla věčný klid."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:8c87833d532021e0"
+msgstr "Když jsem šla za lordem Fayettem, abych mu řekla, jak mě Sandro podvedl, dozvěděla jsem se, že zatímco jsem si hledala nějaké sluhy, on odjel na zvláštní tajnou misi do Deyji. Pátrala jsem po něm v křišťálové kouli a odhalila jsem hroznou věc. Byl zabit nějakým nekromantem a... a... oživen jako temný rytíř. Prokletí nekromanti! Teď mohu pro svého pána vykonat poslední službu. Osvobodím jeho duši a zničím nemrtvé tělo, které ji drží na tomto světě. Dlužím mu to."
+
+msgctxt "scenario.5.region"
+msgid "fnv:9a83a0ac67ae28c5"
+msgstr "Přítomnost nekromantů v Erathii je mnohem větší, než sis původně myslel. Je zřejmé, že tuto bitvu nemůžeš vyhrát samotný, a tak si hledáš pomoc. Tvá volba spojence byla zřejmá, ale najít Craga Hacka nebylo snadné. Ještě déle trvalo, než jsi ho přesvědčil, že tito \"sesílači kouzel\" musí být zastaveni. Nakonec Crag Hack podlehl neodolatelné touze rozbít pár nemrtvých lebek, aby se sám přesvědčil, jaká je skutečnost."
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:259be38b288d6efd"
+msgstr "My, dva barbaři, jsme byli velice potěšeni, že jsme se potkali v této daleké cizí zemi. Oba sledujeme stopu nekromantů. Jsem dost překvapen, že si jejich činnosti zatím nepovšimli vůdci Erathie. Crag se o mé vyšetřování nezajímal, ale jen do té doby, než jsem se zmínil o jeho slavné bitvě. To vždy upoutá zájem barbara, jako je on."
+
+msgctxt "scenario.6.region"
+msgid "fnv:a7c620da36c3444a"
+msgstr "Gelu a Gem byli pověřeni radou starších, aby pomstili vraždu lorda Fayetta a dalších obětí nekromantů. Za svým cílem musí skrze Deyju směrem k erathijské hranici a hradu nekromantů, odkud přišly zprávy o smrti lorda Fayetta."
+
+msgctxt "scenario.6.prologue"
+msgid "fnv:a758d88fe1fd5ccc"
+msgstr "Před několika dny rada starších z AvLee nařídila Gem a mně, abychom pomstili smrt lordů Falorela, Fayetta, dračích pánů a dalších obětí nekromantských nájezdů. Na hranicích jsme viděli tyto... hrůzostrašné scény. Lordi z Deyji musí být zničeni dřív, než všechny obyvatele AvLee zařadí jako nemrtvé do svých armád."
+
+msgctxt "scenario.7.region"
+msgid "fnv:c0421fd5b3e1e0e3"
+msgstr "Teď, když je Finneas na trůnu, je čas na další část tvého plán. Vojska AvLee, Erathie a Krewlodu podle očekávání přepadla území Deyji. Myslí si, že tě mají tam, kde chtějí oni. Ale všechno je právě opačně. Byl jsi to ty, kdo je sem přitáhl. Zrovna tam, kde je chceš mít. Opět jsi o krok blíže k ovládnutí celého světa."
+
+msgctxt "scenario.7.prologue"
+msgid "fnv:f946285c7969830b"
+msgstr " Čtyři velmi stateční, ale pošetilí hrdinové vstoupili do mého království. Vyhledali mě proto, aby mi svými spojenými armádami rozmluvili invazi do Erathie a AvLee. Vítám jejich dotěrnost, alespoň mohu do svých nemrtvých armád naverbovat mnohem více nemrtvých. Zničím tyto hrdiny. Zaplatí za svoji drzost svými dušemi."
+
+msgctxt "scenario.8.region"
+msgid "fnv:4bf8d5f463f06e1d"
+msgstr "Bitva přešla do druhé poloviny. Teď ty a Finneas musíte současně přepadnout AvLee a Erathii. Shromáždění vašich vojsk v jedné ze zemí by dalo té druhé velikou taktickou výhodu. Proto vaše vojska musíte rozdělit. Někteří nazývají armády AvLee \"Zdí zkázy\" a každý rovněž ví, že obránci Erathie velice neradi prohrávají. Nebude to snadný úkol."
+
+msgctxt "scenario.8.prologue"
+msgid "fnv:9a4abdfd77cacf59"
+msgstr "Vyhnat vojska AvLee, Erathie a Krewlodu z Deyji nebylo těžké, ale samotná invaze bude mnohem obtížnější. Musíme napadnout obě hranice současně a zahájit útok tak, aby nezůstala otevřena ani jedna z nich. Finneas opět projevil přání, abych celou operaci vedl já osobně. Jeho důvěra v mé schopnosti je dojemná, ale dokonce i král loutka se musí naučit rozkazovat, pokud se má stát účinným nástrojem někoho jiného."
+
+msgctxt "scenario.9.region"
+msgid "fnv:3164327d5ce5ed04"
+msgstr "Gem a Gelu hledají části \"Andělské aliance\" v oblasti, kde Erathie sousedí s AvLee. Tuto oblast ovládají dva vládcové, kteří jsou věrní Erathii. Bude je třeba \"přesvědčit\", aby se těchto mocných artefaktů zřekli."
+
+msgctxt "scenario.9.prologue"
+msgid "fnv:df46cbb8dc6876f0"
+msgstr "Znám tuto krajinu velice dobře. Vládci, kteří řídí tuto oblast, jsou věrní Erathii, ale jen pokud se jim to právě hodí. Musíme být opatrní, protože jsou to impozantní nepřátelé a jsou důkladně opevněni. Pokud se nám povede najít jednotlivé části Andělské aliance, budeme muset tyto vládce \"přesvědčit\", aby s námi spolupracovali."
+
+msgctxt "scenario.10.region"
+msgid "fnv:e17707a49b5a5b02"
+msgstr "\"Poutníci, byli jste varováni,\" stojí na mnoha ukazatelích, které směřují do této krajiny. Proto ji někteří dokonce nazývají \"Země byli jste varováni\". Tuto oblast mezi Erathií a Krewlodem ovládají tři barbarští bratři. Bratři drží pevně spolu a nemají rádi vetřelce. Byli jste varováni."
+
+msgctxt "scenario.10.prologue"
+msgid "fnv:de9b24f41345b99d"
+msgstr "Společně s Cragem musíme vyčistit napadenou hranici mezi Erathií a Krewlodem, kterou ovládli tři barbarští bratři. Každý z nich vlastní jeden z artefaktů, jež hledáme. Byli jsme varováni, že bratři si vzájemně pomáhají a napadají všechny neznámé hrdiny na jejich území. Bez boje se artefaktů nevzdají. A pro tento úkol jsme my, barbaři, jako stvořeni."
+
+msgctxt "scenario.11.region"
+msgid "fnv:9844d87ddd6db394"
+msgstr "Sandro použil svá vojska, aby vrazil klín mezi čtyři hrdiny a zabránil jim v sestavení Andělské aliance. Pokud by se jim povedlo zkompletovat tento mocný artefakt, Sandro by pravděpodobně utrpěl porážku a jeho dobyvačné plány by se zhroutily."
+
+msgctxt "scenario.11.prologue"
+msgid "fnv:0980653708c8e6a5"
+msgstr "Získali jsme jednotlivé díly Andělské aliance, ale Sandro, který se o tom dozvěděl, nám zablokoval cestu. Teď nás rozděluje převážná část jeho vojsk. Musíme se probít skrze nekromantské armády a opět se spojit. Až složíme dohromady Andělskou alianci, budeme schopni porazit Sandra. Pokud zklameme, Sandro ovládne celý Antagarich."
+
+msgctxt "scenario.12.region"
+msgid "fnv:a020f09db72614d1"
+msgstr "Sandro musí být poražen. Jen tak bude zajištěno, že už nikdy nevzroste jeho síla a on nebude moci znovu ohrožovat Antagarich.  Jedinou spolehlivou cestou je zničit artefakt, který mu dává jeho moc, a jeho jednotlivé kusy rozptýlit po celém světě."
+
+msgctxt "scenario.12.prologue"
+msgid "fnv:7e15458e6f6a043f"
+msgstr "Stojíme tváří v tvář nekromantům v jejich vlastním brlohu. Nastal čas odplaty, ale naše pomsta musí být rychlá. Sandro poslal pro nové posily do Deyji. Nemrtví jsou dost pomalí, takže nedorazí dřív než za čtyři měsíce. Pokud do té doby Sandra neporazíme, s novými posilami ovládne celý Antagarich. Při té myšlence mi běhá mráz po zádech. Neúspěch jednoduše nepřichází v úvahu."
+
+msgctxt "scenario.12.epilogue"
+msgid "fnv:2e565936c80c9b78"
+msgstr "Po zjištění, jakou hroznou moc mají tyto artefakty, jsme se rozhodli rozebrat je na jednotlivé části a ty rozptýlit po celém Antagarichu. Stejně tak jsme se rozhodli rozdělit my, abychom zapomněli na tuto historickou pohromu, kterou nelze slovy popsat."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:f674f25611676bd2"
+msgstr "Sklizeň "
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:fc8a67592161861d"
+msgstr "Abys vyhrál scénář, musí Yog porazit nekromanty, kteří zpustošili tuto část Erathie. Pokud Yog zemře v boji, scénář končí. Yog může postoupit na 30. úroveň, ale své zkušenosti a schopnosti si přenáší do dalšího scénáře."
+
+msgctxt "scenario.1.object.11.66.0.event.message"
+msgid "fnv:7650b809017f1bac"
+msgstr "Když ses přiblížil k městu, všiml sis, že lidé jsou v nějaké dobré náladě. Jsi zvědavý, co se děje, a tak ses zeptal jednoho z rolníků. On ti vysvětluje: \"Proč, pane? Je to proto, že jste nás přijel ochránit. A nejen proto. Ve městě, kde žije moje sestra, je jiný barbar, který taky bojuje proti nekromantům. To znamená, že by Erathie a Krewlod mohly uzavřít mír. Není to báječné?\" Přikývl jsi a pokračuješ ve své cestě. Nechceš zklamat naděje rolníka. Poznamenal sis však, že musíš kontaktovat toho druhého barbara, který má také problémy s nekromanty."
+
+msgctxt "scenario.1.object.22.17.0.event.message"
+msgid "fnv:358c14b2867bcb4a"
+msgstr "Stojíš na malém útesu a rozhlížíš se kolem. Vidíš, že kousek před tebou se cesta rozděluje. Za rozcestím pozoruješ umírající stromy, nesporný důkaz přítomnosti nekromantů. Není to dobré. Vyrazil jsi dál, abys zjistil více podrobností o nekromantském zamoření."
+
+#. missing: the release has another map here
+msgctxt "scenario.1.object.37.8.0.event.message"
+msgid "fnv:93c7d3c16ca688bc"
+msgstr ""
+
+msgctxt "scenario.1.object.34.28.0.event.message"
+msgid "fnv:b2a41bf03956c8ef"
+msgstr "Sleduješ cestu a náhle ses zarazil. Přímo před tebou je nekromantský hrad. Vyrostl tu z rozvalin erathijského města. Ještě je to dobře znatelné na jeho hradbách, které se drolí pod stínem nekropole. Zápach smrti je tak silný, že sis musel dát přes obličej šátek. Tvé rozhodnutí, že pomůžeš lidem této země, ještě zesílilo."
+
+msgctxt "scenario.1.object.32.58.0.event.message"
+msgid "fnv:0c86c644322f1896"
+msgstr "Rychle jsi zastavil svou armádu. Stojíš na začátku nekromantského území. Zavřel jsi oči a pevně sevřel pěsti - lomcuje tebou nenávist a hněv. Navzdory tvým nejlepším snahám porazit tato hanebná stvoření se ti nedaří postupovat dost rychle na to, abys zastavil neustále se zvětšující oblast jejich vlivu."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:bed43bf23bafbcd5"
+msgstr "Před několika dny jsi zaslechl zvěsti o tom, že nekromanti přepadli Erathii. Protože nemáš nic lepšího na práci, rozhodl ses, že si ověříš, nakolik jsou zvěsti pravdivé. Podle všeho se nekromanti z Deyji vydali s velkými armádami na pochod do Erathie. Nenávidíš všechny nemrtvé a nekromantskou černou magii. Chystáš se poskytnout své vrozené schopnosti a vyhnat je z Erathie."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fa0ac680c67442b5"
+msgstr "Získání legií "
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a84066415cfd29b5"
+msgstr "Pro vítězství v tomto scénáři musí Crag Hack najít všechny artefakty, které tvoří Sochu legií, a přinést je do města Hartferd. Pokud Crag Hack zemře v boji, scénář končí. Crag Hack může postoupit maximálně na 30. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.start.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.hero.6.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.hero.7.name"
+msgid "fnv:7609f1687bafcc12"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.3.start.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.3.hero.0.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.59.11.0.name"
+msgid "fnv:1ee4f99ae8fb4c57"
+msgstr ""
+
+msgctxt "scenario.2.town.59.11.0.event.1.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Obyvatelé Hartferdu budují své město, aby ti nějak pomohli."
+
+msgctxt "scenario.2.town.59.11.0.event.2.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Obyvatelé Hartferdu budují své město, aby ti nějak pomohli."
+
+msgctxt "scenario.2.town.59.11.0.event.3.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Obyvatelé Hartferdu budují své město, aby ti nějak pomohli."
+
+msgctxt "scenario.2.town.59.11.0.event.4.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Obyvatelé Hartferdu budují své město, aby ti nějak pomohli."
+
+msgctxt "scenario.2.town.59.11.0.event.5.message"
+msgid "fnv:80744801520ec35c"
+msgstr "Obyvatelé Hartferdu budují své město, aby ti nějak pomohli."
+
+msgctxt "scenario.2.object.61.25.0.monster.message"
+msgid "fnv:02db693835537952"
+msgstr "Stůj, nebo budeme bojovat! Nikdo nesmí pokračovat dál!"
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.36.67.0.hero.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.6.43.0.hero.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+msgctxt "scenario.2.object.44.18.0.monster.message"
+msgid "fnv:bdd4d9a7b5e65008"
+msgstr "Prosíme, nezabíjej nás! Pokud chceš, budeme ti sloužit. To slibujeme!"
+
+msgctxt "scenario.2.object.8.60.0.event.message"
+msgid "fnv:828ab9f2ff2aaa60"
+msgstr "Našel jsi starého Tyranellova lokaje, který byl propuštěn z rytířových služeb a teď sedí sklíčený na písku. Zeptal ses ho, co se mu stalo, a on ti řekl, že Sandro slíbil Tyranellovi za nalezení Hlavy legionáře a dalších artefaktů, které tvoří Sochu legií, bohatou odměnu. Tyranell teď čeká, až po něm úřady přestanou pátrat a on bude moci pokračovat ve svém hledání. Zaplatil jsi lokajovi za jeho informace pár zlatých a nechal jsi ho jít."
+
+msgctxt "scenario.2.object.68.2.0.guard.proposal"
+msgid "fnv:9746b2f3d9623015"
+msgstr "Za vstup do stanu, který ti umožní přístup na ostrov, požaduje hlídka 8000 zlatých."
+
+msgctxt "scenario.2.object.68.2.0.guard.completion"
+msgid "fnv:528ac9e5a28a0abc"
+msgstr "Hlídka vidí, že máš dost zlata na to, abys mohl vstoupit do stanu. Přeješ si zaplatit poplatek?"
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.11.58.0.hero.name"
+msgid "fnv:7609f1687bafcc12"
+msgstr ""
+
+msgctxt "scenario.2.object.30.42.1.guard.proposal"
+msgid "fnv:9692d0fd5a1310eb"
+msgstr "Místní stráž říká, že nechá projít pouze Craga Hacka."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6cc77904e9547f0c"
+msgstr ""
+"Celé dny a týdny jsi bezvýsledně pátral po tom zrádci Sandrovi. Nikdo neviděl čaroděje, kterého popisuješ. Někteří už to jméno sice slyšeli, ale když se je ptáš, kde ho najdeš, jen krčí rameny. Teď toho asi necháš a rozhodl ses, že navštívíš své příbuzné, kteří se odstěhovali z Krewlodu do Erathie.\n"
+"\n"
+"Když jsi projížděl městem Hartferd, jeho starosta, plešatý tlouštík jménem Timis, tě oslovil v místní putyce. Požádal tě, aby ses chvíli zdržel.\n"
+"\n"
+"\"Prosím, pomoz nám, pane... Cragu Hacku, pokud ti tak můžu říkat. Stalo se něco hrozného. Rytíř Tyranell nám ukradl náš artefakt Hlavu legionáře, který je majetkem města. Jediným důvodem, proč je Hartferd na mapě, byl právě tento artefakt. Je hrozně důležité, abychom ho dostali zpět. Povídá se také, že někde v okolí se nacházejí i ostatní artefakty ze Sochy legií. Nemohl bys je pro nás také najít? Pokud se všechny artefakty složí dohromady, Hartferd se stane skutečně nádherným městem. Nemůžeme ti nabídnout bohatou odměnu, ale stal by ses pro nás skutečným hrdinou a byl bys v našem městě vždy vítaný.\"\n"
+"\n"
+"Když ti tohle Timis vypráví, nemůžeš si pomoci a musíš myslet na to, že opět musíš najít pro někoho nějaké artefakty. Možná v tom má ruce také Sandro. Pravděpodobně bys mu stejně pomohl, ale teď by tě neudrželi ani dvěma tucty koní."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:365ceffcd3dd2366"
+msgstr "Když jsi vyrazil hledat ukradenou Hlavu legionáře a zároveň i další chybějící části sochy, tvůj zvěd ti oznámil, že v krajině jsou další dva rytířské rody. Členové obou rodů nejsou právě pohostinní a nemají rádi neznámé lidi."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3925996941e89bca"
+msgstr "Tvůj zvěd ti oznámil, že Tyranell (rytíř, který ukradl Hlavu legionáře) se ukrývá na nějakém ostrově na jihozápadě. Pokud jde o další artefakty, nachází se někde v podzemí v této oblasti."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:3e9db5666d74b5e0"
+msgstr "Hledání vraha"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9c9c6d2f53184bdb"
+msgstr "Abys vyhrál tento scénář, musíš porazit všechny nekromanty v této oblasti. Pokud Gelu zemře v boji, scénář končí. Gelu může postoupit na 30. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.4.4.0.name"
+msgid "fnv:029cec4efa1339e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.51.18.0.name"
+msgid "fnv:4cc85fd70695e7ea"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:3b5b92c7bf890f21"
+msgstr "Dnes ráno po příjezdu do Willoeglenu ses dozvěděl, že lord Falorel byl otráven. Prohlídkou jeho mrtvoly jsi zjistil zajímavou věc. Lord Falorel vůbec nebyl elf! Pouze jako elf vypadal, ale ve skutečnosti to byl upír! Něco je na celé věci velice podivné a ty musíš zjistit co! Nehledě na podvod, který se zde stal, musíš najít vraha a potrestat ho! Když pro nic jiného, tak alespoň kvůli AvLee."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:7d69dca5ae32ac23"
+msgstr "Doběhl rychlý posel se zprávou, že nekromantská vojska napadla město Soledare. Ulicemi se procházejí kostlivci a město je zcela v moci nekromantů. Musíš vyrazit na východ a osvobodit Soledare. I když si myslíš, že město bylo jistě z větší části zničeno, jistě najdeš cestu, jak vrátit do Soledare dřívější život."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:18a527ad64528880"
+msgstr "Doslechl ses, že nějaká druidka z daleké země má také potíže s nekromanty. Ptáš se, zda smrt lorda Falorela má něco společné s jejími potížemi."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:0418dce4f5d8ee81"
+msgstr "Tuto pohraniční oblast mezi AvLee a Deyjou rozdělují vody řeky Shandar, která je jednou z největších řek v Antagarichu. Shandar byla kdysi hlavní vodní cestou pro hobity, kteří se chtěli z Eeofolu dostat do AvLee. Teď je to obranná linie, jež je místem velmi častých srážek. Vody Shandaru tečou rychlým proudem, ale s dobrým lodivodem nepředstavují nebezpečí. Samotná řeka tvoří velice strategickou linii."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:e60e49ff9b659aeb"
+msgstr "Nekromanti shánějí vesničany do ohrad, kde je hromadně zabíjejí a pak je proměňují v nemrtvé, které okamžitě zařazují do svých armád. Detaily jsou tak příšerné, že se ti z nich zvedá žaludek. Naštěstí tě tvůj výcvik naučil víc než ovládnout své představy. Pobouřeně přísaháš pomstu za tyto ubohé duše."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:923f917e4655f6c1"
+msgstr "V krajině existuje rozsáhlá podzemní síť tunelů. Tunely vedou dokonce i pod řekou a umožňují přístup na nejrůznější místa. Pokud by se tunely použily správně, celá tato podzemní síť by dovolila podniknout dynamické a překvapivé útoky. Rozhodně je to zajímavá myšlenka, která si zaslouží pozornost. Je však potřeba urychleně provést průzkum tunelů, protože nepřítel bude pravděpodobně uvažovat stejně."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:f79c43e12c0e0784"
+msgstr "Tví zvědové ti ohlásili, že viděli kostlivce, který prováděl transformační rituál. Je to obzvlášť příšerná podívaná. Nekromanti tento rituál provádějí běžně, aby pomocí něho získali nové nemrtvé bojovníky. Další zpráva od zvědů mluví o dvou barbarech, kteří působí v Erathii. Kde se objeví, tam jsou problémy. Existuje však i druhá možnost, že se ženou za něčím mnohem větším. Tato myšlenka se ti vůbec nelíbí... ale nemůžeš se jí zbavit."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:2c7ed11c491eb084"
+msgstr "Při svém výslechu vězňů ses dozvěděl jméno vůdce: Sandro. Podle všeho byl tento Sandro sokem Vayarada a mohl být tím, kdo si objednal jeho otrávení."
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:78ea862c7ffba1ed"
+msgstr ""
+"Přišlo hlášení od tvých erathijských velitelů:\n"
+"\n"
+"\"Lid se zrovna dozvěděl o smrti lorda Falorela. Zpráva se rychle rozšířila po celé zemi a elfská šlechta se začíná bát a je hrozně podezíravá. Zjisti, kdo lorda Falorela zabil. Elfové z AvLee začali vyšetřování, zda neodhalí další zrádce. Dostali jsme několik zpráv o aktivitách nekromantů. Vyhledej druidku jménem Gem, která vede podobné vyšetřování jako ty.\"\n"
+"\n"
+"\"Neměj obavy! Cokoliv podnikneš v této záležitosti, všichni se musí podrobit tvým rozkazům. Král Griffiní Srdce chápe celou situaci a podpoří tvé nynější postavení.\""
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:b6ca8db4f428731a"
+msgstr "Tví věštci odhalili skutečnou totožnost lorda Falorela. Jeho pravé jméno bylo Vayarad a byl to upíří lord ze severozápadní oblasti Deyji. Byl nasazen do AvLee svými soukmenovci a měl připravovat nějaký převrat. Jeho armáda narůstala pomalu, ale jistě. Věštci se domnívají, že skutečný lord Falorel byl zabit a byl nahrazen tímto Vayaradem. Je velmi pravděpodobné, že Falorel byl změněn na nemrtvého a v současnosti slouží ve vojsku v Deyji."
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:124ed7504ba8ec8d"
+msgstr "Tato smrtící pole musí být uzavřena. Vládcové AvLee a tví nadřízení byli velmi sklíčení, když se z tvého hlášení dozvěděli o místních událostech. Dobytí měst v této oblasti výrazně zpomalí produkci kostlivců pro nekromanty. Tato zvěrstva musí okamžitě přestat. Jen tak tě přestanou obtěžovat noční hrůzy a tvůj spánek už nebude nic rušit."
+
+msgctxt "scenario.3.event.12.message"
+msgid "fnv:5e419f87d1b38f13"
+msgstr ""
+"Smrt lorda Falorela a odhalení, že to ve skutečnosti byl upír, vyvolaly otázky kolem tvých minulých činů. Byli lordi, kteří zaútočili na tuto krajinu skutečně loupežníci? A byl dračí pán skutečně spojencem nekromantů? Pravděpodobně se asi nikdy nedozvíš, jak to opravdu bylo, ale víš, že lord Falorel měl nepřátele, kteří ho nakonec dostali.\n"
+"\n"
+"Ve světle těchto událostí tě budou jistě pronásledovat výkřiky obětí, které byly neprávem zabity. Musí být provedeno smíření, které očistí tvoji duši. Je nezbytné, aby se o všech těchto událostech dozvěděli vůdci Erathie. Máš však obavy, že nebudou nijak nadšeni úlohou, kterou jsi v těchto událostech sehrál."
+
+msgctxt "scenario.3.event.13.message"
+msgid "fnv:f1deb281b4571112"
+msgstr "Dnes jsi dostal zprávu od druidky Gem. Chce se s tebou setkat hned poté, co dokončíš svůj úkol v zemi lorda Falorela. Chtěla by s tebou probrat poslední události, které se týkají nekromantů. Gem věří, že připravují velký útok na území AvLee. V tomto bodě s ní souhlasíš. Tvá odpověď je kladná: okamžitě po dokončení svého úkolu se s ní setkáš."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:1c7e127152bb1fcd"
+msgstr "Konečný mír"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8572db0c93b23fe0"
+msgstr "Abys vyhrál tento scénář, musíš porazit lorda Fayetta. Pokud Gem zemře v boji, scénář končí. Gem může postoupit na 30. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.4.hero.150.name"
+msgid "fnv:35fc2f9b0f30f414"
+msgstr ""
+
+msgctxt "scenario.4.object.9.29.1.hero.biography"
+msgid "fnv:106d839af110d724"
+msgstr "Neznámý nekromant proměnil lorda Fayetta v temného rytíře. Lord Fayette dostal rozkaz přepadnout AvLee."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:9a8a9442358209be"
+msgstr "Lord Fayette byl při své tajné misi v Deyje proměněn na temného rytíře. Podle všeho se tam tajně sešel s jedním z pohraničních lordů, ale stalo se něco neočekávaného. Rozhodla jsem se, že přinesu jeho duši věčný mír a zničím jeho nemrtvé tělo. Clancy se ke mně dobrovolně přidal. Proklouzneme hranicí do země nikoho, která leží mezi AvLee a Deyjou. Tam shromáždíme své armády a vyrazíme do Deyji."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:dd8f6f27d90c0229"
+msgstr "Objevili jsme dvě bašty. Každý z nás si vybere jednu z nich jako svou základnu. Pustíme se do výstavby hradů a shromažďování vojsk. Pak spojíme své armády a vyrazíme do Deyji. Od svých věštců vím, že temného rytíře bychom měli hledat někde v této části Deyji. Proklínám ho! Přísahám ti, lorde Fayette, že tvé duši přinesu vysvobození."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:d702dfebf61b79db"
+msgstr "Dostala jsem zprávu od nynější manželky lorda Fayetta. Napsala mi, že odhalila účel manželovy tajné mise. Podle všeho chtěl zjistit, co se stalo jeho sousedovi, lordu Falorelovi. Lorda Falorela našel mrtvého hraničář Gelu, který zjistil, že jeho mrtvola není lidská, ale upíří. Muselo se stát něco nečistého. Proč byl Falorel nahrazen upírem? Nebo byl skutečný Falorel zabit a proměněn v upíra? Nebo je za tím vším něco úplně jiného? A kdo zabil upíra? Hmm, a další otázka: proč chtěl deyjský pohraniční lord mluvit o těchto věcech s lordem Fayettem?"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:9cbd6af11982e898"
+msgstr "Dokonce i v Deyji je několik obyvatel, kteří nepatří mezi nemrtvé. Včera mí zvědové navázali kontakt s jedním z nich. Dozvěděli se od něho zajímavé zprávy: Nedávno byl zavražděn místní pohraniční lord a podle všeho byl zabit ve stejnou dobu jako lord Fayette. Je velice zajímavé, že místní lidé, s kterými mluvili mí zvědové, věří, že pohraničního lorda zabil jiný lord z Deyji."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:7fd97f8e39494f0e"
+msgstr "Je mi čím dál tím víc jasné, že smrt lorda Fayetta byla výsledkem nějakého většího spiknutí. Nejsem si jistá, zda byl zabit, protože byl pohraničním lordem, nebo proto, že věděl příliš moc o všem, co se stalo. Pokud nebyl deyjský pohraniční lord vládce, řekla bych, že smrt dvou sousedních pohraničních lordů z AvLee měla vyvolat paniku, během které mělo dojít k invazi do AvLee."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:5afe1ef2acc2beb4"
+msgstr "Vcelku by to dávalo smysl až na to, že byl zavražděn také deyjský pohraniční lord. Zdá se, jako by existovalo nějaké větší spiknutí než invaze, nebo došlo k nějakému nedorozumění. Rozhodla jsem se všechny své poznatky poslat Radě starších druidů a vyžádat si od nich informace, které mají o Radě starších v AvLee."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:9bf102587eea353f"
+msgstr "Minulý týden jsem poslala poselství Clancymu a ptala jsem se ho, co ví o Gelu. Dnes jsem od něho dostala odpověď. Je velice zajímavá. Gelu je Erathijec, který se nedávno stal členem nějaké elitní jednotky. Byl přidělen na pomoc lordu Falorelovi v nějaké erathijsko - avLeeské operaci, která se však kvůli smrti Falorela neuskutečnila."
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:861d71a4d86d2df1"
+msgstr "Poslala jsem poselství Gelu. Píšu mu, že si myslím, že vraždy Falorela a Fayetta mají hodně společného. Chci se s ním setkat, jakmile pomstím smrt lorda Fayetta. Ráda bych se dozvěděla všechno, co ví o událostech, které nás čekají."
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:ff337311583f483e"
+msgstr "Vyslechla jsem rozhovor svých bojovníků, kteří se bavili o mých očích. Bylo to zábavné. Myslí si, že modrá barva kolem mých očí je nějaký druh válečného pomalování. Asi by byli dost zklamaní, kdybych jim vysvětlila, že je to pouze druidská část mé bytosti. Proměna mého obličeje nastala během zasvěcovacího ceremoniálu, kdy jsem byla přijímána mezi druidy. Tohle pro mě udělala nějaká malá bytost. Stalo se to tehdy, když mývalové umývali moji potravu ve vodě. Gesto mývalů neberu jako velkolepý dar, ale považuji ho za cennou vzpomínku."
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:034dbec5a8119506"
+msgstr "Odhalená tajemství "
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:8a29d6de0bd57ada"
+msgstr "Abys vyhrál tento scénář, musí Yog a Crag Hack porazit všechny nekromanty. Pokud některý z nich zemře v boji, scénář končí. Yog a Crag Hack mohou postoupit na 33. úroveň, ale své zkušenosti, schopnosti a kouzla si přenášejí do dalšího scénáře."
+
+msgctxt "scenario.5.town.15.5.0.event.1.message"
+msgid "fnv:5174abeb418d4b50"
+msgstr "Dorazily nějaké věrné jednotky, aby ti pomohly vypráskat nekromanty!"
+
+msgctxt "scenario.5.town.56.5.0.event.1.message"
+msgid "fnv:758e9c8148bb13ff"
+msgstr "Dorazili noví rekruti a jsou připraveni bojovat pod tvým vedením."
+
+msgctxt "scenario.5.object.47.48.0.event.message"
+msgid "fnv:75cf929f82d10880"
+msgstr ""
+"Vyslal jsi dva zvědy, aby obhlídli městské hradby. Vrátil se pouze jeden z nich, ale přinesl víc než jen zprávy o opevnění města. Povedlo se mu vyslechnout zajímavý rozhovor.\n"
+"\n"
+"\"To je legrační. Finneas Vilmar bude vztekem nepříčetný, až se dozví o našich ztrátách. Naše rozkazy byly jednoduché: přijít sem a postavit armádu. Pěkně jsme to zpackali! Hodlám vzít ty barbarské hlavy a použít je jako těžítka na papíry... až je jednou dostanu,\" řekl nekromant.\n"
+"\n"
+" \"Ještě nevyhráli, neměj obavy,\" odpověděl jeden z bojovníků.\n"
+"\n"
+"\"NEMÁM OBAVY! Slyšíš? Nic na světě mě nevystraší!\"\n"
+"\n"
+"\"Ano, pane.\"\n"
+"\n"
+"\"Teď jdi a dones mi hlavy těch špinavých barbarů! IHNED!\" \n"
+"\n"
+"\"Tím jejich rozhovor skončil, pane.\" \n"
+"Po tomto zjištění ses rozhodl, že až tito nekromanti odejdou, mohl bys navštívit Finnease Vilmara."
+
+msgctxt "scenario.5.object.33.45.0.seer.proposal"
+msgid "fnv:e924f06b2e24acd2"
+msgstr "Přímo na sever odtud nějací starověcí behemoti ohrožují vesnici. Pokud jsi tak statečný a dokážeš je porazit, bohatě se ti odměním."
+
+msgctxt "scenario.5.object.55.0.0.monster.message"
+msgid "fnv:d7ade59c091ab080"
+msgstr "Trvalo nám roky, než jsme to zlato shromáždili! Nesmíš nám ho vzít!"
+
+msgctxt "scenario.5.object.56.0.0.resource.message"
+msgid "fnv:4f50dd816cd069f8"
+msgstr "Když utíráš zkrvavenou čepel svého meče, přemýšlíš, jak skvělou bitvu jsi právě vyhrál. Skřeti již zlato nebudou potřebovat, a tak ses rozhodl, že si ho vezmeš."
+
+msgctxt "scenario.5.object.47.2.0.event.message"
+msgid "fnv:844f8aef33a489c8"
+msgstr "Při pochodu tímto drsným terénem jsi narazil na muže ležícího na zemi s velkou ránou v boku. Když tě zahlédl, začal na tebe mávat. Než jsi stačil přistoupit blíž, ukazuje k východu a chraptivě šeptá: \"Moje zlato... ukradli... hodně skřetů... pospěš.\""
+
+msgctxt "scenario.5.object.27.21.0.event.message"
+msgid "fnv:6e44a470e4492e85"
+msgstr "Zrovna když slunce dostoupilo vrcholu, všiml sis, že se vedle silnice něco zatřpytilo. Chceš zjistit, o co jde, a tak jsi zastavil své oddíly a poslal jednoho ze svých bojovníků, ať se tam jde podívat. Za chvíli se vrátil goblin a nese nějaký meč a pergamenový svitek. Stačil jeden pohled na meč a vidíš, že nemá žádnou velkou hodnotu. Řekl jsi proto goblinovi, ať si ho nechá. Ale ten svitek je odlišný. Pomalu jsi ho rozvinul a vidíš, že se v něm píše o pohřbených pokladech, které jsou ukryty někde poblíž. V dolním rohu je dokonce načrtnutá malá mapa. Rozhlédl ses, abys se zorientoval v terénu, a zjistil jsi, že poklad se nachází v nedalekém údolí na jih od tohoto místa."
+
+msgctxt "scenario.5.object.27.27.0.event.message"
+msgid "fnv:da88f0a82e31bd12"
+msgstr "Po několika hodinách hledání jsi konečně našel místo, kde je podle mapy ukrytý poklad. Nechceš se namáhat sám, a tak jsi nařídil bojovníkům, ať se dají do kopání. Po několika minutách práce je poklad na světě."
+
+msgctxt "scenario.5.object.27.29.0.event.message"
+msgid "fnv:a02e05f8b25d66e9"
+msgstr "Ukázal jsi na místo, kde mají bojovníci začít kopat. Divíš se, proč někdo ukrýval takové množství zlata. Nevidíš žádný důvod, proč by sis zlato neměl vzít. Nařídil jsi naložit náklad zlata a vydáváš povel k dalšímu pochodu."
+
+msgctxt "scenario.5.object.28.31.0.event.message"
+msgid "fnv:c1ab6623b8759156"
+msgstr "Začínáš porovnávat terén s mapou. Najít poslední zakopaný poklad bude pěkně tvrdý oříšek. Konečně se ti povedlo objevit místo, které by mohlo být to správné. Nařídil jsi vykopat poslední díl ukrytého pokladu."
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "Pouze pro počítač :-)"
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:9889b2609b00df2a"
+msgstr "Chvíli mi trvalo, než jsem našel Craga Hacka a přesvědčil ho, aby se ke mně přidal. Teď je však nadšený a neustále mluví o nakopání nekromantských zadků. Zatímco jsme tábořili, vylíčil mi svůj příběh o tom, jak ho napálil čaroděj Sandro, který si vzal čtyři artefakty a bez zaplacení zdrhnul. Ještě jsem o tom čarodějovi neslyšel, ale budu mít oči otevřené, kdybych potkal někoho, kdo takovému popisu odpovídá."
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:fd8e9c16bba28199"
+msgstr "Když ses včera chystal ke spánku, zaslechl jsi něco slibného. Zdá se, že nejste s Cragem Hackem jediní, kdo bojuje proti nekromantům. Hraničář Gelu a druidka Gem bojují také proti nemrtvým, ale dělají to za hranicemi AvLee. Nemyslel sis, že nekromantské zamoření je tak velké. Rychle jsi vzal pero a pergamen a napsal jsi jim o vašem postavení. Okamžitě jsi vyslal posla s dopisem. Doufáš, že se s oběma v budoucnosti setkáš."
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:02eef2dca1f1c6f4"
+msgstr "Krátce potom, co jsme se spojili s Cragem Hackem, jsme dorazili do oblasti Erathie, která je zcela zamořená nemrtvými. Crag je krvežíznivý barbar a okamžitě chtěl jít pobít všechny nekromanty sám. Přesvědčit ho, abychom se usadili a postavili pořádnou armádu, bylo mnohem snadnější, než jsem si myslel. Vše, co bylo potřeba udělat, bylo utrousit, že s pořádnou armádou bude moci pozabíjet všechny nemrtvé v této oblasti během několika týdnů. Nakonec souhlasně přikývl. \"Ještěže jeho hlava není úplně prázdná,\" pomyslel sis, když Crag odcházel z místnosti."
+
+msgctxt "scenario.5.event.5.message"
+msgid "fnv:00981b3e1739a269"
+msgstr "Studuješ zprávu od zvědů a zjišťuješ, že nekromantská vojska jsou mnohem silnější, než sis původně myslel. Nejenže jsou všude kolem, ale mají převahu 3:1! Musím o tom okamžitě říct Cragu Hackovi!"
+
+msgctxt "scenario.5.event.6.message"
+msgid "fnv:f90e067e0efc459d"
+msgstr "Města v okolí jsou docela hezká. Postupujete však pomaleji, než bys chtěl. Z nějakého podivného důvodu však máš tušení, že se blíží potíže. Nehledě na pocity jsi vyslal zvědy, aby prozkoumali okolní krajinu. Doufáš, že přinesou o nepříteli nějaké rozumné poznatky."
+
+msgctxt "scenario.5.event.7.message"
+msgid "fnv:6f4ad116b894116a"
+msgstr "Při pomyšlení, že ses spojil s tím bláznivým barbarem, se musíš v duchu smát. Před chvílí jsi od Craga dostal odpověď. Říká: \"Žádný strach z těch smraďochů. Rozdrtíme je!\" Když nic jiného, alespoň byl stručný. Uvědomuješ si, že ten barbar je schopen vyrazit do boje, i když bude připravený jen napůl. Okamžitě vydáváš rozkazy na urychlení příprav."
+
+msgctxt "scenario.5.event.8.message"
+msgid "fnv:aaaff787487adebc"
+msgstr "Dobře, jsem skoro připraven. Myslím si, že je čas dohodnout schůzku s Cragem Hackem a projednat plán útoku. Poslal jsem pro rychlého posla a napsal jsem poselství, kde Craga žádám o setkání během několika týdnů."
+
+msgctxt "scenario.5.event.9.message"
+msgid "fnv:3e638877cb9cdd2a"
+msgstr "Dnes se ukázal Crag Hack. Byl celý žhavý do diskuse, jak rozdrtit nekromanty. Už v tom má bohatou praxi. Vysvětlil mi, jak pozabíjel spousty nekromantů kvůli nějakým artefaktům. Jak doufal, tyto artefakty mu měly přinést hromadu zlata, země a ženy. To se však nikdy nestalo, protože ho Sandro pěkně podvedl. Teď si v boji bude vybíjet svůj vztek. Vyložil jsem mu své plány a vysvětlil mu, že čím déle budeme vyčkávat, tím více nekromantů bude stát proti nám. Zdálo se, že s mými plány souhlasí, ale když odjížděl, nebyl jsem o tom příliš přesvědčen."
+
+msgctxt "scenario.5.event.10.message"
+msgid "fnv:253071dfdcbff797"
+msgstr "Zanedlouho přišel dopis, ve kterém stojí, že se Gem a Gelu chtějí setkat v Bragdenu. Pokud mě paměť neklame, je to v severozápadní části Deyji. \"Dobře,\" říkáš si v duchu, \"jakmile dokončíme svoji práci tady, vyrazíme tam také.\""
+
+msgctxt "scenario.6.map.name"
+msgid "fnv:3ae70f59a7198dbe"
+msgstr "Vykonavatelé pomsty"
+
+msgctxt "scenario.6.map.description"
+msgid "fnv:6b6e0f9343f263f5"
+msgstr "Abys vyhrál tento scénář, musíš dobýt hrad Crypthome. Pokud Gem nebo Gelu zemřou v boji, scénář končí. Gem a Gelu mohou postoupit maximálně na 33. úroveň, ale své zkušenosti, schopnosti a kouzla si přenášejí do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.38.67.0.name"
+msgid "fnv:1fc81dad4d61bfd4"
+msgstr ""
+
+msgctxt "scenario.6.object.35.71.0.sign.text"
+msgid "fnv:688076e0fb269729"
+msgstr "Do města Blagden"
+
+msgctxt "scenario.6.event.1.message"
+msgid "fnv:b43c6fd628776973"
+msgstr "Gelu: Po zjištění, že za smrtí lorda Falorela stojí Sandro, jsem pátral dál a objevil jsem, že dračí páni, které jsem zničil, nebyli loupežníci. Byli to skuteční pohraniční lordi AvLee. Cítím, že to budu muset osobně vysvětlit Radě starších AvLee a přijmout jejich rozsudek. Rada starších byla skeptická, ale po konzultaci se svými věštci řekli, že nejlepší satisfakcí bude má účast v trestném tažení proti Deyji. Tento rozsudek jsem potěšeně přijal a požádal jsem o dočasné uvolnění z Lesní hlídky."
+
+msgctxt "scenario.6.event.2.message"
+msgid "fnv:57502590dab70a47"
+msgstr "Gem: Dostala jsem panenku. Vypadá jako má sestra těsně předtím, než zemřela. Vím, že by byla nejšťastnější holčičkou na světě, kdyby měla takovou panenku, jako je tahle. Zemřela rukou kostlivců, kteří napadli mou vesnici. Jsem jediná, kdo ten útok přežil. Jsem POTĚŠENA, že mě Rada starších vybrala jako jednu z těch, kteří mají potrestat Deyju."
+
+msgctxt "scenario.6.event.3.message"
+msgid "fnv:2aed16a5004d7240"
+msgstr "Gem: Dnes jsem dostala dopis od Ethrica, ve kterém mi píše, že Sandro byl kdysi dávno jeho učněm. Pak utekl a stal se nekromantem. Ale ani další zprávy nejsou dobré. Ethric říká, že by Sandro mohl z artefaktů, které jsem pro něho získala, zhotovit velmi silný artefakt. Vzteky zuřím. Mí bojovníci se neodvažují ke mně ani přiblížit. Musím odeslat toto poselství Gelu a Radě starších."
+
+msgctxt "scenario.6.event.4.message"
+msgid "fnv:14a3fe7288883986"
+msgstr "Gelu: Dnes mi došla zpráva od Gem. Zjistila, že Sandro je nekromant. Gem je hrozně rozzlobená. Tvrdí, že by Sandro mohl z artefaktů, které pro něho získala, složit nějaký mocný artefakt. Zajímalo by mě, jestli s tím smrt avLeeských lordů nějak nesouvisí?"
+
+msgctxt "scenario.6.event.5.message"
+msgid "fnv:1822e11106088d05"
+msgstr "Gelu: Mí zvědové dnes potkali nějaké podivné Erathijce, kteří patří k domobraně města Clovergreen. Dokonce znají Gem. Zvědové se od nich dozvěděli zajímavé informace. Dva barbaři, Crag Hack a Yog, napadli Deyju z Erathie. Měl bych o tom informovat Gem a poslat zprávu erathijskému vrchnímu velení."
+
+msgctxt "scenario.6.event.6.message"
+msgid "fnv:3b448fa4dac2e303"
+msgstr "Gem: Dnes mi došla zpráva od Gelu. Píše mi o dvojici barbarů, kteří napadají Deyju z Porobených zemí. K mému překvapení mi o několik hodin později moji elfí zvědové přivedli nějaké orčí špehy, kteří pro mě měli poselství. Přicházejí od modrého barbara jménem Yog. Hmm, jednou jsem se s ním potkala v Enrothu. Spolu s ním je další barbar, Crag Hack, o kterém už jsem také hodně slyšela. Yog a Crag Hack jdou po nekromantech, a zvlášť po Sandrovi. Cože?! Crag také sbíral artefakty pro Sandra. A jejich sloučením rovněž vznikne mocný artefakt. Ethric měl pravdu!"
+
+msgctxt "scenario.6.event.7.message"
+msgid "fnv:3131478408ef4c63"
+msgstr "Oba barbaři jsou na Sandra rozlícení a rozhodli se přepadnout Deyju. Yog by však chtěl vědět, o co se tu ve skutečnosti jedná. To je dobré načasování pro společné tažení. My zaútočíme na Deyju za severu a oni uhodí ze západu. Když se Erathijci doslechli o Yogovi a Cragovi, málem z toho porodili koťata. Potřebovala bych si promluvit s Yogem. Kde je ta mapa? Hmm, společně s Gelu musíme nejdřív dobýt hrad Crypthome, abychom zabezpečili tuto oblast. Potom požádám Yoga a Craga, aby se setkali se mnou a Gelu na místě zvaném Blagden."
+
+msgctxt "scenario.7.map.name"
+msgid "fnv:0f581316189e3ad9"
+msgstr "Sandrův hněv"
+
+msgctxt "scenario.7.map.description"
+msgid "fnv:0feee24ce5386a94"
+msgstr "Abys vyhrál tento scénář, musíš rozdrtit všechny invazní armády. Pokud Sandro zemře v boji, scénář končí. Sandro může postoupit na 40. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do dalšího scénáře."
+
+msgctxt "scenario.7.object.25.6.0.event.message"
+msgid "fnv:fd96a7d68d7c264f"
+msgstr "Někdo ti řekl, že tahle cesta je příliš dobrá na to, aby byla ta pravá."
+
+msgctxt "scenario.7.event.1.message"
+msgid "fnv:e0cc75fdc240bab7"
+msgstr "Z Erathie přicházejí zprávy o hrdinských činech nějakých hraničářů u AvLee a několika barbarů. Likvidují všechny odpůrce Finnease Vilmara, který se chce dostat na trůn. Pokud to tak bude pokračovat, zanedlouho bude korunovace. Ty se však nyní musíš soustředit na zničení nepřátel, kteří tě napadli. Už jsi nasadil do nepřátelských armád špehy, aby zjistili o nepřátelích co nejvíc informací."
+
+msgctxt "scenario.7.event.2.message"
+msgid "fnv:653c7b42cb4f64c3"
+msgstr "Dostal jsi zprávu od svých špionů, ale není nijak potěšující. Dva nepřátelé jsou spojenci, ale mají problémy s morálkou svých armád. Posádky hradů tvoří bojovníci z AvLee, Erathie a Krewlodu. Měl bys tuto jejich slabinu využít. Se Zbrojí zatracence a Pláštěm nemrtvého krále ve svém vlastnictví bys je měl snadno porazit a zbavit své země vetřelců."
+
+msgctxt "scenario.7.event.3.message"
+msgid "fnv:9def6cce8f9c8e97"
+msgstr "Dozvěděl ses další zprávy, které tě rozesmály, když jsi je uslyšel. Crag Hack, ten hloupý barbar, jde po tobě a chce ti odervat úd po údu. Pořád by chtěl svoje zlato, titul a země. Je to k popukání. Neměl bys ho však podceňovat, vždyť nedávno zastavil nekromantské žně v zemích Erathie a dal dohromady Sochu legií. Umožnil tak Erathijcům podstatně rozmnožit jejich populaci, s kterou se budeš muset vypořádat. Pan Hack dostane odměnu, která mu náleží."
+
+msgctxt "scenario.7.event.4.message"
+msgid "fnv:af6b80de35ea9d43"
+msgstr "Proti tobě se postavil tvůj další starý 'přítel'. Druidka Gem se chopila zbraní a nese odpovědnost za poražení lorda Fayetta a jeho nemrtvé armády. Takové plýtvání silami! Dokázala porazit úplně celou armádu, kterou jsi mu dal, a zabít tvého oddaného temného rytíře. Skoro cítíš lítost - byl to takový milý chlapík. Nic se však neděje. Alespoň ti shromáždila jednotlivé artefakty na Plášť nemrtvého krále. A poslala dopis Ethricovi a upozornila ho na tebe. Bude z ní roztomilý lich."
+
+msgctxt "scenario.7.event.5.message"
+msgid "fnv:893970669c9593e0"
+msgstr "Brutální sílu Craga Hacka řídí nějaký nový člověk. Jmenuje se Yog. Jeden z tvých zvědů zjistil zajímavou věc (nebo sežral příliš bláznivých hub). Yogova kůže je úplně modrá a má rysy džina. Podle tvého zdroje byl kdysi čarodějem a nějakou chvíli dokonce vlastnil Andělskou alianci. Měl by ses míň starat o to, co dělal kdysi, a větší pozornost věnovat tomuto nově zmíněnému artefaktu. Několik nocí strávených v knihovně bude znamenitou volbou, jak strávit volný čas."
+
+msgctxt "scenario.7.event.6.message"
+msgid "fnv:d8a66c14d55d6118"
+msgstr "Tvůj informátor v táboře hraničářů ti poslal informace o tvém čtvrtém protivníkovi. Je to další velice zajímavá osoba - elf s bílou kůži a jmenuje se Gelu. Nejdřív sis myslel, že je to albín, ale jeho ohnivě rudé vlasy prozrazují, že je to míšenec elfů z Vori. Je členem erathijských speciálních jednotek, které operují v AvLee. Gelu vyšetřoval smrt lorda Falorela - upíra, který se úspěšně vydával za lorda z AvLee... dokud jsi nezjistil, že se stal až příliš mocným, a neotrávil jsi ho. Teď se budeš muset zbavit toho otravného hraničáře, který se trochu proslavil tím, že udržoval vojska AvLee v neustálé bojové pohotovosti."
+
+msgctxt "scenario.7.event.7.message"
+msgid "fnv:54708d12a9b3520c"
+msgstr "Noc strávená v knihovně se vyplatila. Zjistil jsi, co je vlastně ta Andělská aliance. Jde o mocný meč, který je vytvořen ze šesti artefaktů a umožňuje, aby bojovníci tří rozdílných měst měli pořád dobrou morálku. Nehledě na to, jaký hrdina ho nese. A co je zvlášť důležité, tví protivníci po tomto artefaktu zatím nepátrají. Pokud by se jim povedlo tento mocný artefakt získat, měli by skutečně šanci v boji proti tobě uspět."
+
+msgctxt "scenario.7.event.8.message"
+msgid "fnv:c1c4bdd939d5b67e"
+msgstr ""
+"Je čím dál jasnější, že budeš muset tyto nepřátele z Deyji vyhnat, ale nebudeš schopen chytit jejich vůdce. Budou muset ustoupit do lépe chráněných a dobře vytrénovaných táborů a měst za hranicemi Deyji.\n"
+"\n"
+"Na tom však nezáleží. Stejně si je podrobíš a budeš pokračovat do zbývající části Antagarichu. Brzy, velmi brzy, se staneš pánem tohoto světa."
+
+msgctxt "scenario.8.map.name"
+msgid "fnv:12d15f6f5b1e01de"
+msgstr "Invaze"
+
+msgctxt "scenario.8.map.description"
+msgid "fnv:3ad7505c693bd59d"
+msgstr "Pro vítězství tohoto scénáře musíš porazit hraničáře a barbary, kteří bojují proti Sandrovi a jeho nemrtvým vojskům. Pokud Sandro zemře v boji, scénář končí. Sandro může postoupit na 40. úroveň, ale své zkušenosti, schopnosti a kouzla si přenáší do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.14.5.0.name"
+msgid "fnv:e450c58e473368d3"
+msgstr ""
+
+msgctxt "scenario.8.town.14.5.0.event.1.message"
+msgid "fnv:21cc51e2f1c00e41"
+msgstr "Posily pro počítač."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.38.4.0.name"
+msgid "fnv:2fa96132c33798fb"
+msgstr ""
+
+msgctxt "scenario.8.town.38.4.0.event.1.message"
+msgid "fnv:d0fa2f221108ae15"
+msgstr "Posily pro počítač."
+
+msgctxt "scenario.8.town.38.4.0.event.2.message"
+msgid "fnv:092c6088dab480b8"
+msgstr "Suroviny pro počítač."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.67.3.0.name"
+msgid "fnv:28af47076f8cdbcc"
+msgstr ""
+
+msgctxt "scenario.8.town.67.3.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "Posily pro počítač."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.20.66.0.name"
+msgid "fnv:b1fabaaac913398d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.28.21.0.name"
+msgid "fnv:3b3ecfdb1b3f8d88"
+msgstr ""
+
+msgctxt "scenario.8.town.28.21.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "Posily pro počítač."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.71.15.0.name"
+msgid "fnv:786c3ff8b8f20f8e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.50.60.0.name"
+msgid "fnv:62c6f6af2ed07d32"
+msgstr ""
+
+msgctxt "scenario.8.town.50.60.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "Posily pro počítač."
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.34.55.0.name"
+msgid "fnv:68f8d616d9a37151"
+msgstr ""
+
+msgctxt "scenario.8.town.34.55.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "Posily pro počítač."
+
+msgctxt "scenario.8.object.5.3.0.event.message"
+msgid "fnv:b0f0a31a2b7e12ad"
+msgstr "Chtěl jsi převzít kontrolu na kamenolomem a nevšiml sis Lesní hlídky, která tě ze zálohy potichu obklíčila. Nemáš jinou volbu než se začít bránit."
+
+msgctxt "scenario.8.object.67.21.0.event.message"
+msgid "fnv:fc2f9c78da6f8741"
+msgstr "Před tebou leží město Silver Falls. Aby ses k němu dostal, musel jsi projít malou úžlabinou, která má však lepší obránce, než sis myslel. Lesní hlídka má oči pořád otevřené a než ses nadál, jsi obklíčen ze všech stran."
+
+msgctxt "scenario.8.object.13.18.0.event.message"
+msgid "fnv:ee961f6238ad5082"
+msgstr "Při pochodu touto oblastí jsi zaslechl podezřelý hluk. Příliš pozdě! Lesní hlídka již útočí!"
+
+msgctxt "scenario.8.object.27.2.0.event.message"
+msgid "fnv:915e2f1f2326918c"
+msgstr "Běžíš k mlýnu pro zlato a nevšiml sis elfů, kteří se tiše plíží za tvými zády. Nemáš kam uniknout. Obracíš se proto tváří k Lesní hlídce a boj začíná."
+
+msgctxt "scenario.8.object.12.56.0.event.message"
+msgid "fnv:d55824edb8b3036a"
+msgstr "V naději na získání síry ses prodral křovím a ocitl ses tváří v tvář Lesní hlídce. Nemáš kam utéci. Byl jsi napaden elitními bojovými jednotkami."
+
+msgctxt "scenario.8.object.32.57.0.event.message"
+msgid "fnv:0b35567a3de1f0a4"
+msgstr "Město Thestlemore brání několik elfů. Máš podezření, že je to past, v okolí však nevidíš nikoho jiného. Proto jsi naprosto překvapen, když se najednou vynoří další bojovníci a obklíčí tvé oddíly. Opět je vedou příslušníci Lesní hlídky!"
+
+msgctxt "scenario.8.object.3.8.0.event.message"
+msgid "fnv:a2e3b9f57e1401e3"
+msgstr "Těch několik členů Lesní hlídky pro tvou armádu nepředstavuje vůbec žádný problém. Před zahájením boje se však jednomu z bojovníků podařilo utéci a přivolat posily. Asi není dobrý nápad vracet se na toto místo, dokud celou skupinu úplně nezlikviduješ."
+
+msgctxt "scenario.8.object.62.5.0.event.message"
+msgid "fnv:524eb7209a257609"
+msgstr "Poté, co ses úspěšně dostal skrze posádku, jsi náhle obklíčen dalšími bojovníky. Zdá se, že toto malé město je domovem Lesní hlídky. Předstoupil před tebe jeden z elfů a křičí: \"Já jsem Caleb. Mě jen tak snadno neporazíš!\" S úšklebkem jsi vydal svým oddílům rozkaz k útoku, abys zbavil svět takových, jako je tento nafoukanec."
+
+msgctxt "scenario.8.object.56.65.0.event.message"
+msgid "fnv:10e000dc90d0cadb"
+msgstr "Chtěl jsi zajít do Laboratoře pro nějakou rtuť a podcenil jsi nepřátelskou aktivitu v této oblasti. Bohužel. Kdybys býval poslechl své zvědy, neocitl by ses pod palbou Lesní hlídky!"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.12.44.0.name"
+msgid "fnv:327d48460b59b8dd"
+msgstr ""
+
+msgctxt "scenario.8.event.1.message"
+msgid "fnv:0df1896b29b04312"
+msgstr "Zbavit se vojsk AvLee, Erathie a Krewlodu nebylo tak těžké, jak sis původně myslel. Úkol, který tě teď očekává, bude mnohem obtížnější. Budeš muset pořád útočit, ale nesmíš nechat otevřenou ani jednu hranici. Jinak ti hrozí okamžitý protiútok. Finneas si přál, aby sis celou operaci vzal na starost ty osobně. Jeho důvěra ve tvé schopnosti je dojemná, ale přijde čas, kdy se nebudeš muset účastnit osobně ani jedné bitvy."
+
+msgctxt "scenario.8.event.2.message"
+msgid "fnv:539a3d967ce19f65"
+msgstr "Finneas ti poslal zprávu; je napsaná podlézavým, ale současně panovačným tónem, jako by to byl on, kdo má pod kontrolou celou situaci. Před několika měsíci jsi odjel a on se najednou začíná předvádět! Nesmysly, které mu našeptávají dvorní rádcové, se musely nějak uchytit v jeho duté hlavě. Tento druh chování není vítaný, ani nebude tolerován. Naštěstí je vyžadována tvá přítomnost u dvora. Musíš proto okamžitě vyrazit, aby sis vyslechl jisté závazky. Teď Finneas zjistí, kdo je skutečně při moci."
+
+msgctxt "scenario.8.event.3.message"
+msgid "fnv:10f1f4697aff3d96"
+msgstr "Bylo pro tebe velice příjemné, když ses objevil u dvora a zachrastil Finneasovými kostmi. Byl viditelně zneklidněn, když tě spatřil, a okamžitě opustil dvůr, aby se dal dohromady. Zvěsti, jež k tobě docházejí, nejsou vůbec příjemné. Zašel jsi za Finneasem do jeho komnat a připomněl jsi mu, že jsi to byl ty, kdo mu pomohl na trůn, a ty bys ho mohl také z trůnu sesadit. Otisk tvého kostnatého prstu na jeho čele mu na to nedovolí jen tak zapomenout. (Šlo jen o malé kouzlo, které ses kdysi dávno naučil.) Finneas ti jen tak brzy cestu nezkříží."
+
+msgctxt "scenario.8.event.4.message"
+msgid "fnv:59b7f1ab2b0b58fd"
+msgstr "Zprávy od zvědů potvrdily tvé obavy. Barbar Yog podnítil své přátele, aby začali pátrat po Andělské alianci. Jakmile dostanou posily, vyrazí hledat jednotlivé artefakty. Máš podezření, že z AvLee může dorazit dostatečný počet bojovníků již během nejbližších 14 dnů. Král Griffiní Srdce se o to začal taky zajímat a odeslal své lidi, aby zjistili, co všechno je potřeba a proč erathijskou hranici brání barbaři. S tolika vojsky v pohybu budeš muset dobýt toto království co nejrychleji. Jestliže ti čtyři hrdinové úspěšně získají všechny artefakty pro Andělskou alianci, mohl bys prohrát."
+
+msgctxt "scenario.8.event.5.message"
+msgid "fnv:1f140cffc83d7654"
+msgstr "Dorazily posily pro AvLee a chystají se dělat problémy. Bylo by moudré zabezpečit tuto oblast co nejdříve. Pak můžeš zatlačit jejich linie zpět a udržet je v zálivu prostřednictvím menších armád. Protahovat tuto bitvu donekonečna by se ti mohlo vymstít."
+
+msgctxt "scenario.8.event.6.message"
+msgid "fnv:fd8d0338ea2d3239"
+msgstr "Pokud neudržíš s nepřáteli krok, nemůžeš vyhrát. Do hradů dorazily posily z Erathie. Příliš mnoho posil. Andělská aliance nebude potřebná."
+
+msgctxt "scenario.8.event.7.message"
+msgid "fnv:5d4ca6663a124b0a"
+msgstr "Přišla špatná zpráva v podobě krabice plné prachu a kostí. Zatímco jsi kontroloval území AvLee, tví zvědové narazili na elitní skupinu známou jako Lesní hlídka. Víš, že Gelu, poloviční elf z Vori, je také členem této skupiny. Teď však určitě vede jinou skupinu. Nejraději by ses zeptal: \"Tak kdo to udělal?\" Ale od svých zvědů, nebo od toho, co z nich zbylo, se mnoho nedozvíš."
+
+msgctxt "scenario.8.event.8.message"
+msgid "fnv:8ba11e29108bffba"
+msgstr "Caleb, kapitán Lesní hlídky, je velice schopný a zdatný elf. Kdybys ho zabil, útoky ze strany Lesní hlídky by možná přestaly. Bojovníci Lesní hlídky jsou každým týdnem statečnější a silnější, jako by zoufalství bylo jejich hnací silou. Pokud odstraníš vůdce, zbytek se rozprchne po celé krajině."
+
+msgctxt "scenario.8.event.9.message"
+msgid "fnv:40564d24760eb43c"
+msgstr "Máš podezření, že Caleb je někde poblíž avLeeského města Forestdale, které se nachází na severovýchod od tvých startovních měst. Pokud bys měl štěstí, mohl bys ho tam chytit. Povídá se, že má u sebe Luk ostrostřelce. Je to velice mocný artefakt, který by ti hodně pomohl, kdyby se ti jej podařilo získat."
+
+msgctxt "scenario.9.map.name"
+msgid "fnv:0945522d10c463da"
+msgstr "Snaž se, hledej"
+
+msgctxt "scenario.9.map.description"
+msgid "fnv:1b572a95d6c4c615"
+msgstr "Pro výhru tohoto scénáře musí Gem a Gelu najít Sandály svatého, Helmu nebeského osvícení a Blankytný náhrdelník blaženosti. Pokud některý z nich zemře v boji, končíš. Mohou postoupit maximálně na 37. úroveň, ale své zkušenosti, schopnosti a kouzla si přenášejí do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.47.7.0.name"
+msgid "fnv:8f8bfa828abbc1ef"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.22.8.0.name"
+msgid "fnv:7589f257a0ceefb6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.6.25.0.name"
+msgid "fnv:005ad7f1b198930d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.63.26.0.name"
+msgid "fnv:c912a9814daf1fb4"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.32.69.0.name"
+msgid "fnv:5ae4265be17bb324"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.44.65.0.name"
+msgid "fnv:9e15a760251462a0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.19.40.0.name"
+msgid "fnv:229a3dec45631c32"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.62.49.0.name"
+msgid "fnv:e36d7346050b8aa0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.46.41.0.name"
+msgid "fnv:352c0371b391bd31"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.9.60.0.name"
+msgid "fnv:baef5bbbb4b517fd"
+msgstr ""
+
+msgctxt "scenario.9.object.27.30.0.event.message"
+msgid "fnv:b581061b19851ab1"
+msgstr "Přiblížila se k tobě tlupa uprchlíků, kteří vypadají uboze a podvyživeně. Když jsi jim však chtěl podat ruku na znamení přátelství, zjistil jsi, že je to past."
+
+msgctxt "scenario.9.object.65.38.0.event.message"
+msgid "fnv:4880034b0efb5db1"
+msgstr "Na silnici leží zmlácený malý chlapec. V rukou drží malou krabici a s vypětím sil ti ji nabízí. Jakmile sis krabici vzal, chlapec vydechl naposledy. Otevřel jsi ji a uvnitř vidíš podivuhodný dar. Jak k němu kluk přišel, se už nikdy nedozvíš. Snad je to dar z nebes?"
+
+msgctxt "scenario.9.object.3.44.0.event.message"
+msgid "fnv:1e1e36c710535722"
+msgstr "U studny sedí podivná malá žena a něco si říká sama pro sebe. Na sobě má obyčejné šaty a ve vlasech má květiny. Opatrně ses k ní přiblížil. Jemně ses jí dotkl a žena začala hystericky křičet. Přitiskla si ruce k hrudi a pomalu ustupuje. Začal ses jí omlouvat, ale ona na tebe ukazuje rukou a křičí nesrozumitelnou výstrahu nebo kletbu. Po celém těle cítíš mrazení a třes. Celého tě opanoval pocit hrůzy."
+
+msgctxt "scenario.9.event.1.message"
+msgid "fnv:cae6ea80819698b4"
+msgstr "Po své nedávné porážce Gem a Gelu vědí, co musí udělat. Potřebují zbraň, která dokáže přemoci Sandrovy mocné artefakty. Díky informacím od barbara Yoga vědí, kde přibližně se nacházejí tři artefakty Andělské aliance. Tyto předměty jsou důležité pro zastavení Sandra a jeho poslušné loutky, krále Vilmara."
+
+msgctxt "scenario.9.event.2.message"
+msgid "fnv:bffd11b19a88198c"
+msgstr "Místní farmáři, které jsme potkali, nám řekli, kde se nacházejí Sandály svatého. Máme je hledat na jihu, nedaleko města Berrinton."
+
+msgctxt "scenario.9.event.3.message"
+msgid "fnv:e1e37e1e2d6b9a62"
+msgstr "Vrátil se Gemin zvěd a řekl, že objevil Blankytný náhrdelník blaženosti. Tvrdí, že se nachází na jihu poblíž města Jared's Hill. Město má silnou posádku, a tak by bylo nejlepší tajně se tam přiblížit a náhrdelník vzít. Možná by nám zlato doručené do správných rukou umožnilo proklouznout kolem jejich hlídek."
+
+msgctxt "scenario.9.event.4.message"
+msgid "fnv:f1410e6c8eba47cf"
+msgstr ""
+"Na druhé straně přítoku řeky Shandar leží erathijská oblast, která byla horkým místem během timberských válek. O ovládnutí této oblasti svedly obě strany mnoho bitev a často se stávalo, že jedna nebo druhá strana opouštěla tato místa zbitá a poražená. Teď mají tuto oblast pod kontrolou dva lordi, kteří tvrdí, že jsou oddaní Erathii. Gelu mi však o nich řekl něco jiného. Jsou na straně Erathie proto, že se jim to teď hodí, ale ve skutečnosti jsou věrní pouze sami sobě.\n"
+"\n"
+"Sandály svatého se nacházejí někde tady, ale o Helmě nebeského osvícení a Blankytném náhrdelníku blaženosti se mluví pouze v pověstech. Tito lidé nám zjevně nebudou chtít pomoci, ani se svých artefaktů nevzdají bez boje. Zase máme tu smůlu, že budeme muset prolít nevinnou krev, abychom zachránili životy nás všech a zastavili toho šílence Sandra. Ale takový je osud bláznů."
+
+msgctxt "scenario.9.event.5.message"
+msgid "fnv:b2189fc634b116b9"
+msgstr "I když nás pronásledují nekromantská vojska, měli bychom být schopni vyhnat je z našich zemí, pokud se nám podaří sestavit Andělskou alianci. Podle toho, jak pokračuje naše pátrání, budeme potřebovat ještě několik měsíců. Teď, když jsme se dozvěděli, kde se nacházejí Sandály svatého a Blankytný náhrdelník blaženosti, naše odvaha stoupá. Pokud síly nahoře budou s námi, nakonec zvítězíme."
+
+msgctxt "scenario.9.event.6.message"
+msgid "fnv:1b048374f29c24b1"
+msgstr ""
+"Crag ani Yog o sobě nedávají nic vědět. To způsobuje Gelu starosti. Chodí sem a tam a vzteká se nad nedostatečnými informacemi. Měli úspěch? Zklamali? Pokud nenašli artefakty, které hledali, co se stane s lidem AvLee nebo Erathie?\n"
+"\n"
+"Bledý válečník kolem sebe šíří atmosféru temných předtuch. Stojí před svými oddíly s pocitem strachu a nejistoty. Možná je to lest, do jaké kdysi padli Gem a Crag Hack. Všechno vypadalo tak jednoduše."
+
+msgctxt "scenario.9.event.7.message"
+msgid "fnv:b18f38ec10997102"
+msgstr ""
+"Ke Gem přiběhl posel a předává jí zprávu. V poselství od Rady starších stojí:\n"
+"\n"
+"\"Gem, musíš si pospíšit. Národ AvLee je hromadně vyvražďován jako stádo chovného dobytka. Ten, který se nazývá Sandro, teď mění naše padlé ve své přisluhovače. Ti, kteří se mu zdají vhodní, jsou dokonce proměňováni na ještě mocnější bojovníky. Z dosavadních poznatků cítíme, že jeho legie budou narůstat a během několika měsíců budou nepřemožitelné. Musíš s tím ihned skoncovat. Pospěš si ve svém hledání, nebo všichni zahyneme.\""
+
+msgctxt "scenario.9.event.8.message"
+msgid "fnv:a18f99acaa02dc09"
+msgstr "Věštěním ze své křišťálové koule se Gem naučila hodně věcí o přírodě a věcech kolem sebe. Jednou řekla Gelu, co zjistila o Sandrovi. Sandro používá Vilmara jako loutku, kterou z pozadí ovládá a kontroluje Deyju. To mu umožňuje zůstat u moci a nestat se případným terčem. Vskutku chytrý plán. Přesto podcenil intelekt těch, které podvedl. Nepočítal s mazaností Craga Hacka nebo bystrým myšlením Gem. Možná tomu jednoduše nevěnoval pozornost nebo věřil, že pokud bude vlastnit artefakty, nikdo jeho lest neobjeví. Kdo ví?"
+
+msgctxt "scenario.9.event.9.message"
+msgid "fnv:2f19e385fae234e1"
+msgstr "Studené šedivé mraky se rozprostřely nad celou zemí. Ohně války hoří jasnými plameny a pole a louky zahalují temné stíny. Zprávy o porážce západních oblastí AvLee dorazily až k našim hrdinům. Gelu, jako vždy s ocelovým pohledem, věří v blížící se vítězství. Gem, která je víc duchovně založená, vykonala několik malých obřadů za zemřelé a obětovala silám nahoře, aby pomohly padlým při jejich cestě na onen svět. Víc než kdy jindy je patrná potřeba výhody."
+
+msgctxt "scenario.9.event.10.message"
+msgid "fnv:3e8a960e72d4a4d7"
+msgstr "Dnes ráno seděl Gelu ve svém stanu a probíral se svým životem. Naučil se vést bitvy, podnikat tajné operace, špehovat a slídit, ale nic z toho ho nenaučilo, jak odstranit následky omylů. Jednoho dne přijde i pro něho Den spásy, ale dnešek to ještě není. Nejdřív musí splnit svou část úkolu, která povede k zničení Sandra a jeho armád nemrtvých. Zastavení tohoto šílence alespoň částečně napraví chyby, které udělal, a snad zmírní utrpení, jež způsobil zničením těch lordů z AvLee. Snad mu potom démoni spánku dovolí, aby konečně našel klid."
+
+msgctxt "scenario.10.map.name"
+msgid "fnv:493f56c84736a904"
+msgstr "Barbarští bratři"
+
+msgctxt "scenario.10.map.description"
+msgid "fnv:58f882bad52b3e9f"
+msgstr "Abys vyhrál, musí Crag Hack a Yog najít Meč práva, Zázračné brnění a Lví štít odvahy. Pokud některý z nich zemře v boji, končíš. Mohou postoupit na 37. úroveň, ale své zkušenosti, schopnosti a kouzla si přenášejí do dalšího scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.start.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.hero.106.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.hero.108.name"
+msgid "fnv:a1be828a2e935f08"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.start.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.hero.105.name"
+msgid "fnv:faf7130016bd73ed"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.hero.111.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.4.start.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.4.hero.103.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.11.11.0.hero.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.13.46.0.hero.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.50.15.0.hero.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+msgctxt "scenario.10.object.69.64.0.sign.text"
+msgid "fnv:2d1f304c16fd2891"
+msgstr "Krewlodsko - erathijská hraniční zóna. Nynější vrchní kontrolor - král Boragus z Krewlodu."
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.20.34.0.hero.name"
+msgid "fnv:faf7130016bd73ed"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.50.4.0.hero.name"
+msgid "fnv:a1be828a2e935f08"
+msgstr ""
+
+msgctxt "scenario.10.object.22.5.1.artifact.message"
+msgid "fnv:1733eaa29b77978c"
+msgstr "K souboji o meč tě vyzvalo několik krystalových draků. Přijmeš jejich výzvu?"
+
+msgctxt "scenario.10.object.5.50.1.artifact.message"
+msgid "fnv:4eaf760f4fe784aa"
+msgstr "Ze vzduchu se nad štít snesla skupina červených draků a vyzvala tě k souboji o štít. Budeš s nimi bojovat?"
+
+msgctxt "scenario.10.object.10.44.1.monster.message"
+msgid "fnv:01bbf7bceafa93c9"
+msgstr "Tito červení draci tu žijí ve stísněných podmínkách a rozhodli se, že si svou nespokojenost vybijí na tobě."
+
+msgctxt "scenario.10.object.50.25.1.artifact.message"
+msgid "fnv:de863de1dec48344"
+msgstr "Horda rozzlobených minotauřích králů tě vyzvala k souboji o Zázračné brnění. Přijmeš jejich výzvu?"
+
+msgctxt "scenario.10.town.54.54.1.event.1.message"
+msgid "fnv:8f89ab07e1c9827e"
+msgstr "Dorazily posily pro barbarské bratry."
+
+msgctxt "scenario.10.event.1.message"
+msgid "fnv:9596d80209a402b5"
+msgstr "Yog a Crag Hack objevili, že tři ze šesti artefaktů, o kterých si Yog myslel, že se jich navždy zbavil, koupili tři barbarští bratři, kteří žijí na malém území v Krewlodu. Bratři si myslí, že na artefakty mají právní nárok. Je však pro ně příliš nebezpečné, aby u nich tyto artefakty zůstaly. Zvlášť pokud by se jich zmocnil Sandro."
+
+msgctxt "scenario.10.event.2.message"
+msgid "fnv:6b7d774be71070f2"
+msgstr "Když Yog a Hack vstoupili do oblasti, kde žijí barbarští bratři, přišla hrozná záplava a oba hrdiny rozdělila. Chvíli na sebe řvali přes peřeje, ale pak se dohodli, že se setkají výš po proudu řeky. Pokud to vůbec bude možné. Věří však, že se řeka někde zúží, nebo dokonce skončí."
+
+msgctxt "scenario.10.event.3.message"
+msgid "fnv:96c05f3ab56b2e16"
+msgstr "Zvědové poslali zprávu, že barbarští bratři, kteří mají v držení artefakty, dostávají posily z jiných částí Krewlodu."
+
+msgctxt "scenario.11.map.name"
+msgid "fnv:0ae93fb50ca42f94"
+msgstr "Unie"
+
+msgctxt "scenario.11.map.description"
+msgid "fnv:ac65d503454b3537"
+msgstr "Pro výhru tohoto scénáře musíš porazit všechny nekromanty a vytvořit Andělskou alianci. Pokud některý z hlavních hrdinů zemře v boji, scénář končí. Hrdinové mohou postoupit na 40. úroveň, ale své zkušenosti, schopnosti a kouzla si přenášejí do příštího scénáře."
+
+msgctxt "scenario.11.object.2.105.0.monster.message"
+msgid "fnv:99f5865e82deee9f"
+msgstr "Toto je náš kamenolom a ty tu nejsi vítán! Jsme tu už dlouho a čekáme na dodávky, které nám umožní kamenolom znovu zprovoznit. Nemysli si, že tu budeš okounět a když kamenolom zprovozníme, tak nám ho sebereš! Připrav se na smrt, hlupáku!"
+
+msgctxt "scenario.11.object.38.13.0.monster.message"
+msgid "fnv:9de747944552a773"
+msgstr "Jsi víc než vítán, klidně si z této krystalové jeskyně cokoliv vezmi... pokud se ovšem smíme nakrmit z tvých vlastních žil!"
+
+msgctxt "scenario.11.object.33.102.0.monster.message"
+msgid "fnv:c35c47c29a865887"
+msgstr "Byli bychom víc než šťastní, kdybys pro nás pracoval v tomto zlatém dole. Můžeš tu být tak dlouho, dokud nám dovolíš pít tvou krev. Ne? Pak se připrav k boji!"
+
+msgctxt "scenario.11.object.13.15.0.monster.message"
+msgid "fnv:f9d9985ac8d05a01"
+msgstr "Dlouho jsme tu pracovali jako dřevorubci a tohle je naše pila! Nikdo nám ji nevezme!"
+
+msgctxt "scenario.11.object.29.13.0.monster.message"
+msgid "fnv:86d68509821464c4"
+msgstr "Jsme vdovy po mužích, kteří byli zabiti těmito pekelnými vynálezy. Nedovolíme ti, abys zabíjel další bojovníky a zvětšoval počet vdov a sirotků! Připrav se na smrt!"
+
+msgctxt "scenario.11.object.16.1.0.monster.message"
+msgid "fnv:6c9cb826477a8d50"
+msgstr "Shromáždili jsme tyto poklady a nikdo se k nim nesmí ani přiblížit! Ale jak vidíme, naše řeči tě neodradí. Nemáme jinou možnost než tě zničit!"
+
+msgctxt "scenario.11.object.7.66.0.monster.message"
+msgid "fnv:e9881b769cef9ec5"
+msgstr "Toto jsou naše poklady a k těm ptákům, kteří nám jdou na nervy, se nikdo nedostane. Myslíš, že nevíme, o čem mluvíme? Ve skutečnosti to víme zcela přesně. Pokud jsi nerozuměl, řekneme ti to jinak: bojuj, nebo zemři!"
+
+msgctxt "scenario.11.object.32.21.0.artifact.message"
+msgid "fnv:fea9549270f96f21"
+msgstr "Tato sekera kdysi visela ve Velké dvoraně, ale před několika lety byla ukradena. Jsi potěšen, že ji tam můžeš vrátit zpět."
+
+msgctxt "scenario.11.object.4.72.0.artifact.message"
+msgid "fnv:82de72b996472b1f"
+msgstr "Kdokoliv byl ten zlobr, nechal tu na zemi pěkný nepořádek. Měl by dostat pokutu za znečišťování, ale věc, kterou tu nechal, není žádné haraburdí."
+
+msgctxt "scenario.11.object.49.15.0.artifact.message"
+msgid "fnv:7f2c04481e2a6521"
+msgstr "Zdá se, že trpaslíky porazil někdo, kdo tu nechal tuhletu věc. Šramot v křoví ti odhalil, kdo je porazil. Přeješ si utéci, nebo pomstíš smrt trpaslíků?"
+
+msgctxt "scenario.11.object.37.101.0.artifact.message"
+msgid "fnv:0ed9f7dba9b80f25"
+msgstr "Zdá se, že nějaký zlobr tu něco zapomněl. Přece nenecháš takovou užitečnou věc ležet na zemi."
+
+msgctxt "scenario.11.object.45.88.0.artifact.message"
+msgid "fnv:047e698e86fa5159"
+msgstr "Zahlédl jsi nějaký měšec plný zlata! Jaký to šťastný den! Podařilo se ti najít jeden z artefaktů, o kterém mluvili bojovníci z Lesní hlídky. Možná se ti povede najít i ty ostatní."
+
+msgctxt "scenario.11.object.14.93.0.artifact.message"
+msgid "fnv:5973ed4a4a5140f1"
+msgstr "Někdo tu ztratil dokonalý pár dobrých bot. Možná jejich bývalý majitel musel utéci tak rychle, že je tu zapomněl. Určitě je tu nenecháš. Koneckonců, ještě by mohly padnout do rukou Sandrovi."
+
+msgctxt "scenario.11.object.54.29.0.artifact.message"
+msgid "fnv:ad44e373d30d81b9"
+msgstr "Tento artefakt pochází z živelné sféry ohně a je známo, že její ohniví obyvatelé nemají rádi, když jim někdo krade jejich majetek."
+
+msgctxt "scenario.11.object.106.56.0.artifact.message"
+msgid "fnv:c991062d71168671"
+msgstr "Koule naplaveného bahna bývá většinou pohřbena hluboko v zemi, kde je snadný přístup k živelné rovině země. Ale z nějakého důvodu se koule vynořila na povrch. Víš, že bude určitě dobře střežena."
+
+msgctxt "scenario.11.object.51.44.0.artifact.message"
+msgid "fnv:6af13f9e6d9adb66"
+msgstr "Zdá se, že se na tebe usmáli bohové vzduchu a přímo před tebe položili svůj nejcennější artefakt. Zbývá jediná otázka - jsi jej hoden?"
+
+msgctxt "scenario.11.object.14.72.0.artifact.message"
+msgid "fnv:10d2085ea3d6e930"
+msgstr "Mává na tebe mladý mág s hnědou bradkou. Poklonil se ti a okamžitě zmizel. Asi pronesl špatné kouzlo, protože tu po něm zbyl tento nádherný obojek. Je to jeho chyba, asi ještě neumí pořádně kouzlit. Sebral jsi obojek a jdeš si svou cestou."
+
+msgctxt "scenario.11.object.72.107.0.artifact.message"
+msgid "fnv:c85007fe9a6d00e9"
+msgstr "Tento artefakt pochází z proměnlivého království živlů; speciálně z živelné roviny vody. Je ti jasné, že tak cenný artefakt bude určitě střežen."
+
+#. same: the release has the same text
+msgctxt "scenario.11.town.58.28.0.name"
+msgid "fnv:ebb3393ff40344b4"
+msgstr ""
+
+msgctxt "scenario.11.object.89.8.0.event.message"
+msgid "fnv:0f1f997797eefc7b"
+msgstr "Při cestě těmito nádhernými loužemi tě přepadli vodní elementálové, kteří ochraňují tyto vody. Nemáš jinou možnost než se začít bránit."
+
+msgctxt "scenario.11.object.89.46.0.event.message"
+msgid "fnv:ed9a3365a3c971e6"
+msgstr "Při cestě touto skalnatou zemí sis uvědomil, že je to místo, které mají v oblibě zemští elementálové. Zatím jsi však žádného nepotkal a kolem sebe nic zajímavého nevidíš. Tedy kromě pyramidy přes tebou. Jak tak o tom všem přemýšlíš, je najednou celá tvá armáda obklíčena zemskými elementály, kteří začínají útočit!"
+
+msgctxt "scenario.11.object.105.87.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "Vypadá to, jako by celá okolní země hořela. Jako by zde našli zalíbení ohniví elementálové. Nervózně se rozhlížíš kolem, zda ti nehrozí útok, a sotva stihneš uhnout, když se před tebou skupina ohnivých elementálů objeví!"
+
+msgctxt "scenario.11.object.85.80.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "Vypadá to, jako by celá okolní země hořela. Jako by zde našli zalíbení ohniví elementálové. Nervózně se rozhlížíš kolem, zda ti nehrozí útok, a sotva stihneš uhnout, když se před tebou skupina ohnivých elementálů objeví!"
+
+msgctxt "scenario.11.object.88.77.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "Vypadá to, jako by celá okolní země hořela. Jako by zde našli zalíbení ohniví elementálové. Nervózně se rozhlížíš kolem, zda ti nehrozí útok, a sotva stihneš uhnout, když se před tebou skupina ohnivých elementálů objeví!"
+
+msgctxt "scenario.11.object.99.83.0.event.message"
+msgid "fnv:6fbb798826f58e46"
+msgstr "Po setkání s tolika ohnivými elementály bys měl být opatrnější a pokusit se vyhnout případným dalším přepadením. Naštěstí to nevypadá, že by se poblíž nějací ohniví elementálové potulovali."
+
+msgctxt "scenario.11.object.91.78.0.event.message"
+msgid "fnv:6fbb798826f58e46"
+msgstr "Po setkání s tolika ohnivými elementály bys měl být opatrnější a pokusit se vyhnout případným dalším přepadením. Naštěstí to nevypadá, že by se poblíž nějací ohniví elementálové potulovali."
+
+msgctxt "scenario.11.object.103.76.0.event.message"
+msgid "fnv:cc3909222b54cf5d"
+msgstr "Nedával jsi dostatečný pozor a byl jsi znovu napaden ohnivými elementály!"
+
+msgctxt "scenario.11.object.62.99.0.event.message"
+msgid "fnv:bd5fb980b2ea4f6e"
+msgstr "Tato oblast je určitě vyšší než ostatní okolí. Proto by bylo moudré dávat pozor na případné hlídky vzdušných elementálů."
+
+msgctxt "scenario.11.object.43.91.0.event.message"
+msgid "fnv:4502e856e02ce6a9"
+msgstr "Z mraků proti tobě vyrazili vzdušní elementálové. Zdá se, že nejsou sami, ale mají s sebou i své větší bratry, bouřkové elementály. Nemáš kam utéci. Dostal ses do pasti a jsi nucen s nimi bojovat!"
+
+msgctxt "scenario.11.object.44.5.0.event.message"
+msgid "fnv:af97b46b4d7b62d1"
+msgstr "Při pochodu tímto tichým údolím obdivuješ okolní scenérii. Je zde nádherně. Z nedalekého rybníka vytéká bublající potůček, pod stromy rostou překrásné květiny a pofukuje mírný vánek. Bohužel, v tomto nádherném údolí nejsi jen ty se svým vojskem - žijí zde nějací hnusní červi a zrovna se jich stovky spouštějí ze stromů na celou tvou armádu. Na jejich bolestivé kousance nemáte vůbec žádný lék, snad se zahojí časem. Kousance nejsou životu nebezpečné, ale tvé oddíly nebudou tak bojeschopné jako obyčejně."
+
+msgctxt "scenario.11.event.1.message"
+msgid "fnv:66ed8dcd9a66d9d3"
+msgstr "Naše dvě skupiny jsou rozdělené a zatím se k sobě nemůžeme dostat. Obě skupiny však musí upevnit své postavení, postavit armády a vyhnat nekromanty z Porobených zemí a AvLee. Celá oblast je zatím v držení nekromantů, ale měli bychom být schopni je zvládnout. Po celé oblasti jsou rozptýlena erathijská vojska, ale s Andělskou aliancí by neměl být problém získat jejich podporu."
+
+msgctxt "scenario.11.event.2.message"
+msgid "fnv:e164a77cc88e6cc5"
+msgstr "Poté, co všichni čtyři hrdinové odjeli pátrat po Andělské alianci, výzkum kombinovaných artefaktů pokračoval. Kouzelníci objevili roh zhotovený z drahých kovů, který se nazývá Roh hojnosti. Pokud dáš dohromady Nevyčerpatelnou ampuli rtuti, Věčně čadící prsten síry, Plášť tekutých krystalů a Nevyčerpatelný prsten drahokamů, získáš zmiňovaný Roh hojnosti. Pověsti vypravují, že všechny tyto artefakty, včetně několika měšců zlata, se nacházejí někde v této oblasti. Bezpochyby je budou chtít získat i Sandrova vojska."
+
+msgctxt "scenario.11.event.3.message"
+msgid "fnv:fb7e5b74248ae25c"
+msgstr "Stalo se neštěstí. Minulou noc navštívili hrad zloději, zabili stráže a ukradli tolik zlata, kolik unesli. Udělali ti tím pěkný škrt přes rozpočet."
+
+msgctxt "scenario.11.event.4.message"
+msgid "fnv:11bd64ad17f1af67"
+msgstr "Jedné temné noci se do tábora dobelhal nějaký chudák a padl na zem přímo před Gem. Gem okamžitě použila svou léčivou magii a muž jí začal vyprávět svůj příběh. Popsal jí místo, kde ďáblíci postavili svou zásobárnu, do které nanosili nakradené poklady. Poblíž zásobárny se nachází podivuhodná koule, která je umístěna na zlatém podstavci. Koule vypadá, jako by byla naplněná mraky, a kolem ní se skutečně po zemi válí nebesky modrá mračna. Muž také zahlédl magická stvoření, jež se vznášejí v kouli i kolem ní. Když tu kouli pozoroval, byl napaden nekromanty a musel utéci. Muž neví, zda se tam ta koule ještě nachází, nebo ji nekromanti vzali."
+
+msgctxt "scenario.11.event.5.message"
+msgid "fnv:4a5808fcd1d07258"
+msgstr "Vrátili se zvědové Lesní hlídky a každý z nich má pro tebe nějakou zajímavou informaci. Sandrova vojska se přesouvají směrem k tvému postavení a samotný Sandro stojí v čele velké armády. Někteří z jeho generálů u sebe mají některé artefakty z Rohu hojnosti, ale neměl by být problém jim je vzít. Další zvěd přinesl zvlášť zajímavou zprávu. V neúrodných zemích nekromantů je několik skalnatých a zlověstných oblastí. V některé z těchto oblastí se nachází koule na zlatém podstavci. Koule vypadá, jako by byla plná bláta nebo bahna, ale zvěd říká, že z ní vyzařuje velká moc. Pokud už nepadla do pazourů nekromantům, kteří se potulují poblíž, mohla by ti dost pomoci."
+
+msgctxt "scenario.11.event.6.message"
+msgid "fnv:900ab618202f0c64"
+msgstr "Crag vyšel ze svého stanu a hrozně nadává. Celý tábor zamořily blechy a vši. Normálně by si podobných věcí nevšímal, ale jeho bojovníci by mohli trpět na nějaké vedlejší účinky, pokud se o tuto havěť nepostará. Náklady na odvšivení všech behemotů, skřetů, vlčích jezdců a ostatních bojovníků se vyšplhaly do závratné výšky."
+
+msgctxt "scenario.11.event.7.message"
+msgid "fnv:37b72edd1dcf9384"
+msgstr "Přes tábor se převalila horda nájezdníků a všichni byli tak překvapeni, že se nedokázali ani pohnout. Nakonec byli rádi, že si mohli zachránit alespoň holé životy. Veškerá výbava je však pryč. Kováři potřebují větší množství kamení a zlata, aby se mohli pustit do výroby nových věcí."
+
+msgctxt "scenario.11.event.8.message"
+msgid "fnv:b4f4da0aa07e996f"
+msgstr "Poslední dobou tě pronásledovala smůla, a proto jsi povolal věštkyni, ať ti řekne, co tě ještě čeká. Chtěl bys, aby nahlédla do budoucnosti a podívala se, jestli ti nehrozí ještě nějaké větší katastrofy. Pokud bys měl štěstí, mohl by ses případným problémům vyhnout."
+
+msgctxt "scenario.11.event.9.message"
+msgid "fnv:d1a76e7c5eea51a0"
+msgstr "Byly spatřeny podivné věci. Země poblíž malého města Gourney vypadá, jako by hořela. Ale poblíž nic nehoří. Uprostřed toho ohně je nějaká nápadná koule, která připomíná pomeranč pokrytý červenými plameny. Někteří říkají, že viděli v plamenech tančit ohnivé elementály, ale nikdo to nemůže potvrdit s jistotou."
+
+msgctxt "scenario.11.event.10.message"
+msgid "fnv:ccad314698ee7391"
+msgstr "Behemot, jeden z Yogových zvědů, se vrátil z průzkumu celý špinavý a potrhaný, ale zároveň velmi šťastný a rozrušený. Křičí: \"Zabil jsem stovky těch kostnatých věcí dřív, než stihly utéct. Viděl jsem také hezkou kouli uprostřed louží na jihu, kde jsem byl. Je to hluboko v nekromantském území, přímo na východ z tohoto místa.\" Pyšně se kolem sebe rozhlédl, protože vidí, jak tato informace zaujala Yoga. Yog ho pochválil a pak ho poslal se najíst a vykoupat."
+
+msgctxt "scenario.11.event.11.message"
+msgid "fnv:8576162b9d6bcc4c"
+msgstr "Gelu obdržel nějakou zprávu. Rychle si ji přečetl a hrozně se rozčílil. Křičí vzteky a pěstmi hrozí proti stromům a skalám. Jeho pobočník se zvedl a dívá se do zprávy, co ho tak rozčílilo. Ve zprávě stojí: \"S lítostí ti musíme oznámit smutnou zprávu. Caleb, kapitán Lesní hlídky, padl v boji s nekromanty. Bylo potvrzeno, že byl zabit Sandrovými vojsky. Jsme proto nuceni odjet co nejdříve do Erathie. Jednou v budoucnosti budeš vyškolen na kapitána a povedeš Lesní hlídku. Blahopřejeme.\" Víš, že Caleb byl blízkým přítelem Gelu a ten ze svého povýšení nemá žádnou radost."
+
+msgctxt "scenario.11.event.12.message"
+msgid "fnv:c483afcf458ad719"
+msgstr "Nemáš zrovna své dny. Posel, který cestuje mezi jednotlivými hrady, aby zkoordinoval útoky, s sebou náhodou přinesl termity. Posel si jich vůbec nevšiml, protože u sebe žádné dřevo neměl. Ale hrady jsou teď termity doslova zaplavené a budeš potřebovat hodně dřeva na nutné opravy a zlata, abys zaplatil hubitele hmyzu. A protože je to žena, musíš přidat i několik pěkných drahokamů. Jinak by se mohla urazit a ty by ses termitů nikdy nezbavil."
+
+msgctxt "scenario.12.map.name"
+msgid "fnv:f8046b1996b89bfa"
+msgstr "Pád Sandra"
+
+msgctxt "scenario.12.map.description"
+msgid "fnv:a53a4bcf564ffcf4"
+msgstr "Abys vyhrál celou kampaň, musíš porazit Sandra a všechny jeho přisluhovače. Pokud bude některý z tvých hlavních hrdinů bude nebo svůj úkol nesplníš do čtyř měsíců, celé tažení končí."
+
+#. same: the release has the same text
+msgctxt "scenario.12.player.1.hero.70.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.12.object.67.33.0.hero.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+msgctxt "scenario.12.object.49.29.0.seer.proposal"
+msgid "fnv:ca6421d0f0c04206"
+msgstr "Jestliže tu máme vydržet a pokračovat ve špionáži, potřebujeme víc pěchoty, abychom mohli odolávat nepřátelům. Přiveď nám 50 hobgoblinů a my ti dáme Boty levitace. Budeš je potřebovat, aby ses dostal k Sandrovi."
+
+msgctxt "scenario.12.object.49.29.0.seer.progress"
+msgid "fnv:fc163a8efd018d51"
+msgstr "Boty dostaneš jen tehdy, když nám přivedeš 50 hobgoblinů."
+
+msgctxt "scenario.12.object.49.29.0.seer.completion"
+msgid "fnv:f6646d134f678914"
+msgstr "To je ono! Teď můžeme opět provádět průzkum v Deyje. Nech nám tady těch 50 hobgoblinů a my ti za ně dáme Boty levitace. Můžeš jít rovnou k hlídce u jeho hradu. Hlídači z věže by chtěli uprchnout, ale nemohou. S Botami levitace budou schopni utéci a ty budeš moci projít přímo do Sandrova hradu a zabít ho... nebo mu alespoň zasadit poslední ránu z milosti."
+
+msgctxt "scenario.12.object.6.2.0.artifact.message"
+msgid "fnv:8df1b2ffb89ccbb1"
+msgstr "Tato prastará kniha byla po staletí střežena. Teď tu leží nechráněná a nikým nehlídaná. Nebo ji někdo hlídá?"
+
+msgctxt "scenario.12.object.65.21.0.artifact.message"
+msgid "fnv:7a1b5e83c957e0de"
+msgstr "Tuto prastarou knihu již po staletí hlídají elementálové, kterým to nařídili jejich vládcové. Nedivím se, že je nekromanti ještě nebyli schopni porazit."
+
+msgctxt "scenario.12.object.47.42.0.monster.message"
+msgid "fnv:c631a866050c0805"
+msgstr "Tito golemové tu byli postaveni jako hlídka dvou prastarých knih magie, které byly ukradeny vládcům živlů. Aby ses dostal ke knihám, musíš porazit všech 200 hlídačů."
+
+msgctxt "scenario.12.object.59.50.0.seer.proposal"
+msgid "fnv:605be3520eb87108"
+msgstr "Naši bratři kdysi žili v těchto zemích jako nádherní draci. Teď jsou z nich odporné přízraky pod kontrolou bezvýznamného nekromanta. Pokud osvobodíš jejich duše, dáme ti klíč k velkému pokladu."
+
+msgctxt "scenario.12.object.59.50.0.seer.progress"
+msgid "fnv:f2f28b50f6553675"
+msgstr "Dokud nebudou duše našich bratrů svobodné, nejsme ochotni ti dát Elixír života."
+
+msgctxt "scenario.12.object.59.50.0.seer.completion"
+msgid "fnv:724635974667b5ba"
+msgstr "Mockrát ti za tvůj hrdinský čin děkujeme. Víme, že jejich porážka byla těžkým úkolem, dokonce i ve stavu, v jakém se nacházeli. Tady je Elixír života. Můžeš si ho ponechat, nebo ho vyměnit za něco jiného. V podzemí je několik obchodníků, kteří by ti za elixír mohli nabídnout něco užitečného. Vyhledej teleporty a snad se ti povede vyměnit elixír za něco, co pro tebe bude mít větší cenu."
+
+msgctxt "scenario.12.object.65.7.0.guard.proposal"
+msgid "fnv:22926538f0a061d1"
+msgstr "Nemůžeme opustit toto místo. Pokud bychom se dokázali přenést přes vodu, mohli bychom odejít. Naší jedinou nadějí jsou Boty levitace. S jejich pomocí bychom mohli překonat jezero a nemuseli bychom shánět loď. Boty by nám umožnily dostat se na druhou stranu jezera a zmizet na území Deyji."
+
+msgctxt "scenario.12.object.65.7.0.guard.progress"
+msgid "fnv:3ed8ace5c60cf509"
+msgstr "Bez Bot levitace nemůžeme odejít. A pokud neodejdeme, ty se dál nedostaneš."
+
+msgctxt "scenario.12.object.65.7.0.guard.completion"
+msgid "fnv:50e238940e5ae337"
+msgstr "Dej nám Boty levitace a my konečně odejdeme. Jinak se dál nedostaneš."
+
+msgctxt "scenario.12.object.13.50.1.seer.proposal"
+msgid "fnv:9e54adbf49615f17"
+msgstr "Zoufale potřebuji Elixír života. Má matka je těžce nemocná a pouze Elixír života by ji mohl vyléčit. Přísahal jsem, že se vzdám svého největšího pokladu, Luku ostrostřelce, ve prospěch toho, kdo mi přinese Elixír života."
+
+msgctxt "scenario.12.object.13.50.1.seer.progress"
+msgid "fnv:24ccaa7c9a88b6d5"
+msgstr "Jestli nemáš Elixír života, můj luk nezískáš."
+
+msgctxt "scenario.12.object.13.50.1.seer.completion"
+msgid "fnv:cf7d6c9eb664681b"
+msgstr "To je Elixír života! Kde jsi ho našel? Na tom nezáleží. Vyměníš ho za můj Luk ostrostřelce?"
+
+msgctxt "scenario.12.object.14.51.1.monster.message"
+msgid "fnv:7f7a7ec5199b1e36"
+msgstr "Nikomu nedovolíme projít. Věštec Jamison teď ošetřuje svou matku, která podporuje vzdušné a vodní elementály. Naše schopnosti ji však nezajímají. Za její drzost k ní nikoho nepustíme."
+
+msgctxt "scenario.12.object.21.23.1.seer.proposal"
+msgid "fnv:b1ca57c0752c0770"
+msgstr "Doslechl jsem se o starém artefaktu zvaném Elixír života. Výměnou za tento unikátní artefakt ti nabízím tuto starožitnost - Studnu kouzelníka. Vrať se s Elixírem a můžeme provést výměnu."
+
+msgctxt "scenario.12.object.21.23.1.seer.completion"
+msgid "fnv:ef3840a8db1ef2a6"
+msgstr "Perfektní, výstavní kus! Vyměníš ho za Studnu kouzelníka?"
+
+msgctxt "scenario.12.object.20.25.1.monster.message"
+msgid "fnv:e4d4c1651c5f73e6"
+msgstr "\"To je naše území!\" vřískají fénixové. \"Zemřeš!\""
+
+msgctxt "scenario.12.object.51.58.1.seer.proposal"
+msgid "fnv:b926ecf7371600e3"
+msgstr "Hledám Elixír života. Tento prsten kdysi patřil mému dědečkovi, mocnému mágovi. Má v sobě obrovskou sílu, a pokud mi přineseš Elixír života, z vděčnosti ti ho věnuji."
+
+msgctxt "scenario.12.object.51.58.1.seer.completion"
+msgid "fnv:681d78f1c1240212"
+msgstr "Pokud mi dáš Elixír života, dám ti za něj prsten mého dědečka - Prsten mága."
+
+msgctxt "scenario.12.object.52.58.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "Nikomu nedovolíme, aby znesvětil naši svatyni. Teď budeš zkapalněn, abys rozšířil naše louže!"
+
+msgctxt "scenario.12.object.49.25.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "Toto je naše království! Sem smrtelníci nesmí! Za chvilku se z tebe stane součást éteru!"
+
+msgctxt "scenario.12.object.53.22.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "Toto je naše království! Sem smrtelníci nesmí! Za chvilku se z tebe stane součást éteru!"
+
+msgctxt "scenario.12.object.46.31.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "Toto je naše království! Sem smrtelníci nesmí! Za chvilku se z tebe stane součást éteru!"
+
+msgctxt "scenario.12.object.42.30.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "Toto je naše království! Sem smrtelníci nesmí! Za chvilku se z tebe stane součást éteru!"
+
+msgctxt "scenario.12.object.44.23.1.monster.message"
+msgid "fnv:40f1bdb6bb5d920f"
+msgstr "Jsme zde na hlídce a nikoho nepustíme dál. Nemysli si, že tobě se to povede!"
+
+msgctxt "scenario.12.object.56.61.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "Nikomu nedovolíme, aby znesvětil naši svatyni. Teď budeš zkapalněn, abys rozšířil naše louže!"
+
+msgctxt "scenario.12.object.52.62.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "Nikomu nedovolíme, aby znesvětil naši svatyni. Teď budeš zkapalněn, abys rozšířil naše louže!"
+
+msgctxt "scenario.12.object.54.57.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "Nikomu nedovolíme, aby znesvětil naši svatyni. Teď budeš zkapalněn, abys rozšířil naše louže!"
+
+msgctxt "scenario.12.event.1.message"
+msgid "fnv:d487cf1bc7d53ba7"
+msgstr "Jsme hluboko v nekromantském území. Všechno zde umírá. V zemi, na kterou tak dlouho působí smrtící nekromantská magie, přežívá pouze několik stromů. Každý z nás začal ve svém městě přípravy pro závěrečný boj. Sandro je někde za pouští. Pověsti vypravují o smrtelných pastech a potulných tlupách záškodníků, na které si musíme dát všichni pozor. Dokonce i neohrožený Crag Hack."
+
+msgctxt "scenario.12.event.2.message"
+msgid "fnv:08ed553e752e4c1d"
+msgstr "Urychleně jsme obnovili provoz v pilách a kamenolomech. Pro čtyři naše hrady však tyto suroviny nebudou postačovat. Proto je nutné urychleně najít další zdroje surovin a získat peníze potřebné pro výstavbu našich měst. Každý z nás prozkoumává zemi a vyslal také své zvědy. Nekromanti mají lépe vybudovaná města a mají před námi náskok. Poslal jsem domů poselství a doufám, že brzy dorazí nějaké posily. Pokud vůbec nějaké dorazí."
+
+msgctxt "scenario.12.event.3.message"
+msgid "fnv:98ae4ffe816c732b"
+msgstr "Přišla zpráva o teleportech v podzemí. Podle ní se v podzemí se nachází několik jeskyň, které jsou plné pokladů, o jakých se ti nezdálo ani v nejdivočejších snech. Všechno, co musíš udělat, je projít přes jednoho ze Sandrových generálů a vejít do jednoho teleportu."
+
+msgctxt "scenario.12.event.4.message"
+msgid "fnv:e9eae9d153d5667c"
+msgstr "Elixír života je mocný artefakt. Gelu shromáždil jeho jednotlivé součásti pro lorda Falorela, který ho určitě sestavil, ale pak ho někde ukryl, aby ho nikdo nemohl použít proti němu. Pokud bychom tento artefakt našli, mohl by nám hodně pomoci. Mágové zjistili, že Elixír života se nachází někde v této krajině, ale nedokáží určit jeho přesnou polohu."
+
+msgctxt "scenario.12.event.5.message"
+msgid "fnv:2800cabdf66c4449"
+msgstr "Do tábora přišel nějaký tajemný poutník a žebrá o jídlo. Crag Hack však chce, aby si na jídlo a nocleh vydělal. Stařec se na velkého barbara pozorně zadíval a pak říká: \"Klíčem k Elixíru života jsou přízrační draci.\" Po těchto slovech začal jíst a po zbytek svého pobytu v táboře si Craga vůbec nevšímá, co barbara dost dráždí."
+
+msgctxt "scenario.12.event.6.message"
+msgid "fnv:5e43a485bfbb8a9e"
+msgstr "Jeden ze zvědů ti poslal zprávu o nějakých lidech v podzemních jeskyních, kteří už dlouho hledají Elixír života a mohli by ti za něj nabídnout nějaké jiné cenné artefakty."
+
+msgctxt "scenario.12.event.7.message"
+msgid "fnv:852b7fce671625aa"
+msgstr "Brzy ráno před východem slunce se ozvaly poplašné signály. Yog vyskočil ze svého lůžka se sekerou v ruce a utíkal směrem k místu, kde se něco dělo. Stejně však přišel pozdě. Když dorazil, loupežníci s velkou částí zásob již byli pryč. Zmizela kuřata, zlato, nějaké cennosti, zbraně a brnění. Yog okamžitě probudil správce zásob, aby zjistil, jak velké škody vznikly."
+
+msgctxt "scenario.12.event.8.message"
+msgid "fnv:fbd64ceb844da01c"
+msgstr "Nad pouští se zvedá velký sloup dýmu, jenž se vine jako ohyzdný černý had. Zvědové, kteří se zrovna vrátili z průzkumu, ti říkají, že nekromanti podplatili elementály, a ti jim dovolili zapálit ohně na jejich území. Teď všude hoří magické ohně. Bylo by moudré poslat tam ty hrdiny, kteří dokonale ovládají magii ohně. Po těchto slovech se všechny pohledy obrátily k Gem."
+
+msgctxt "scenario.12.event.9.message"
+msgid "fnv:59cf59b343f4f39c"
+msgstr "Do tábora přišla mladá věštkyně a prohlásila, že má pro Gelu důležitou zprávu. Když ji k němu zavedli, tak mu prozradila tuto informaci: \"V dalekém severním koutě pouště leží Kniha ohnivé magie. Z jejích stránek se dozvíš, jak porazit nepřítele. Měl bys knihu najít dřív, než se jí zmocní nekromanti. Za tuto zprávu požaduji 500 zlatých.\" Gelu věštkyni rád zaplatil."
+
+msgctxt "scenario.12.event.10.message"
+msgid "fnv:a66b6d3c50998ba0"
+msgstr "Do jednoho z tvých měst přišel starý muž s celou svou rodinou. Celou skupinu tvoří kolem 50 lidí. Stařec předstoupil před Craga Hacka a říká: \"Prosím, pane, pokud mi dáte dostatek zlata, abych mohl nakrmit svou rodinu, řeknu vám moc důležitou informaci.\" Crag souhlasil, zaplatil starci 500 zlatých a on mu říká: \"Jižně od Sandrova hradu se nachází Kniha vodní magie. Na jejích stránkách jsou mocná kouzla, která můžete využít i vy, pane, s vaší moudrostí.\""
+
+msgctxt "scenario.12.event.11.message"
+msgid "fnv:7b3eabdf9ba5917f"
+msgstr "Doslechl ses zprávy o kočovnících, kteří se rychle pohybují napříč pouští. Pokud bys tyto kočovníky najal, mohli by pomoci tvým armádám přejít rychleji přes poušť a dostat se do oblasti, kde se nachází Sandro. Stačí najít pruhované stany."
+
+msgctxt "scenario.12.event.12.message"
+msgid "fnv:153afdd914df64c2"
+msgstr "Od Lesní hlídky jsi dostal informace, které potřebuješ. Sandro se ukryl ve svém hradě, který je hlídán strážcem úkolu, a nemůže nikam utéci. Věž podle všeho obsadili nějací lidé, kteří se chtějí dostat z Deyji, ale k tomu potřebují Boty levitace. Pokud jim ty boty přineseš, budou moci odejít pryč a opustí strážní věž. Ty se tak budeš moci dostat do Sandrova hradu a zničit ho."
+
+msgctxt "scenario.12.event.13.message"
+msgid "fnv:054064a23e233768"
+msgstr "Jednomu z tvých lidí se podařilo získat Boty levitace, ale požaduje po tobě 50 hobgoblinů. Chce to z toho důvodu, aby se ujistil, že se boty nepokusí získat nějakou lstí nekromanti. Také potřebuje další bojovníky, aby mohl pokračovat ve své práci na hranicích s Deyjou. Boty budeš potřebovat, aby ses dostal k Sandrovi."
+
+msgctxt "scenario.12.event.14.message"
+msgid "fnv:7d6b4eb12e0a5c70"
+msgstr "Hradby tvého hradu tě obvykle bezpečně chrání před nemrtvými, kteří se přes ně nemohou dostat. Nějakou dobu vyčkávali vně hradeb a podnikali zoufalé pokusy, aby se přes hradby dostali. Pak náhle tví bojovníci začali umírat na mor. Nekromanti otrávili vodu svým hnijícím masem a ty musíš na vyléčení svých vojáků vynaložit hodně prostředků."
+
+msgctxt "scenario.12.event.15.message"
+msgid "fnv:0e03ad1d7d87df5a"
+msgstr "Zbývá ti poslední týden. Posily pro Sandra jsou již na cestě. Pokud si nepospíšíš, sevřou tě do kleští dvě velké armády. Máš poslední šanci."
+
+msgctxt "scenario.12.event.16.message"
+msgid "fnv:3c3ced8d676eaace"
+msgstr "Během dvou krátkých týdnů dostane Sandro posily, které tak netrpělivě očekává. Pak z tebe zbude pouze špatná vzpomínka. Nejlepším řešením je porazit všechny jeho armády, jinak bylo všechno tvé snažení bylo zbytečné."
+
+msgctxt "scenario.12.event.17.message"
+msgid "fnv:b0ac5d5befbda58b"
+msgstr "Nezbývá ti moc času. Měl by sis pospíšit. Posily pro Sandra se blíží a během tří týdnu budou zde. Tak neotálej! Pokud nesplníš svůj úkol, Sandro zvítězí."
+
+msgctxt "scenario.12.event.18.message"
+msgid "fnv:c6cea32cfb2b2d55"
+msgstr "Do příjezdu posil pro Sandra zbývá už jen jeden měsíc. Zvědové ti oznámili, že na horizontu zahlédli první oddíly. Ještě stále máš šanci, že svůj úkol splníš. Musíš však co nejdříve porazit Sandra a všechny jeho oblíbence. Neotálej však dlouho, čas utíká rychle a ty nesmíš zklamat."

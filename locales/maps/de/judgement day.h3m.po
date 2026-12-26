@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: judgement day.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f7fc5f0c0c2316f"
+msgstr "Tag der Entscheidung"
+
+msgctxt "map.description"
+msgid "fnv:418251e52dd0d4e6"
+msgstr "Die Legende besagt, daß das sagenumwobene Schwert des Urteils irgendwo hier in diesen Höhlen ruht. Drei Dungeon Overlords haben geschworen, es zu finden, denn der Besitzer des Schwerts besitzt alles."
+
+msgctxt "object.1.16.0.artifact.message"
+msgid "fnv:de1e59b200de1b46"
+msgstr "Auf einem Altar aus purem Obsidian liegt ein aus dem feinstem Stahl geschmiedetes Schwert. Wollt Ihr seinen mit schimmernden Juwelen besetzten Griff ergreifen?"
+
+msgctxt "object.1.17.0.monster.message"
+msgid "fnv:8571ac441aef5470"
+msgstr "Diese Wächter haben die große Aufgabe, daß heilige Schwert des Urteils zu bewachen. Seit Jahrhunderten standen diese Kämpfer Wache über die Klinge. Besiegt sie und das Schwert gehört Euch."
+
+msgctxt "event.1.message"
+msgid "fnv:9c22ac397bd1f1c5"
+msgstr "Irgendwo in diesen Höhlen ist das Schwert des Urteils versteckt. Drei der stärksten Dungeon Overlords haben sich versammelt, um die Waffe schnellstmöglich zu entdecken. Wer auch immer das Schwert kontrolliert, kontrolliert alle."
+
+msgctxt "event.2.message"
+msgid "fnv:e2e4b3e43e5980a9"
+msgstr "Euer Steuereintreiber verkündet voller Stolz, daß die wöchentlichen Steuerzahlungen angekommen sind."

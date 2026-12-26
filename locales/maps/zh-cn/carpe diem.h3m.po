@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: carpe diem.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:7f750a80ee96892f"
+msgstr "及时行乐"
+
+msgctxt "map.description"
+msgid "fnv:0f29ab35a16b48ab"
+msgstr "数年前这块土地遭到众神的唾弃。从此之后这里群龙无首，四分五裂。每个人都认为别人才是触怒神灵的罪魁祸首。你认为自己正是这里所需要的统治者。"
+
+msgctxt "object.66.0.1.scroll.message"
+msgid "fnv:c09e8c632fa77891"
+msgstr "正当你要拾取一本魔法书时发现身后站着一些戴着面具的神秘怪物，看来只要你碰到书稿，它们就会发动进攻。你是否仍要去拿书稿吗？"
+
+msgctxt "event.1.message"
+msgid "fnv:e39e54b4c4f5910e"
+msgstr "你一直坚信众神没有唾弃这里的人民，而是这里的人民背弃了众神。为了重获天神的青睐，你决定和自己的盟友一起不惜以武力的代价来迫使这里的人民信仰神灵。"
+
+msgctxt "event.2.message"
+msgid "fnv:8d1427879918efdb"
+msgstr "很快你就发现迫使这里的人民就范并非一件轻而易举的事。他们坚持不愿信仰什么神灵。你决定发动一场圣战，用鲜血来唤醒他们麻木的灵魂。"
+
+msgctxt "event.3.message"
+msgid "fnv:81b44afa4a4b9e3f"
+msgstr "战争所付出的代价相当昂贵，为了加紧行动，你消耗了相当一部分资源。"

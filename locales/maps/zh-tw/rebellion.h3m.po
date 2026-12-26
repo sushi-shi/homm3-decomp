@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rebellion.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a962ec02eb9ea49"
+msgstr "叛軍"
+
+msgctxt "map.description"
+msgid "fnv:799c4928ae0a66bf"
+msgstr "就在你希望他們為你作戰之時，你的農民叛變了。唯一能重獲和平的方法，就是找到聖杯。"
+
+msgctxt "town.38.35.0.name"
+msgid "fnv:cd27f5f77b2a78b0"
+msgstr "普利森東"
+
+msgctxt "town.38.35.0.event.1.message"
+msgid "fnv:33da340894e7bb54"
+msgstr "此城的居民對你缺乏領導力的表現感到不滿，你必須要耗費極大的時間和資源來安撫這些叛亂的人民。"
+
+msgctxt "object.58.48.0.event.message"
+msgid "fnv:25b37a3327234033"
+msgstr "這些淒涼荒地是強壯野蠻人的家鄉，沿路上滿佈著妄想征服此地區的人的遺骸，警惕那些企圖攻打他們的人不要輕舉妄動。"
+
+msgctxt "event.1.message"
+msgid "fnv:a3103a39efe071c8"
+msgstr "正當你與你的 2 個鄰國準備打仗時，3 個國家的人民都同時叛變，他們所求無他，只是希望有個和平、和諧、以及博愛的生活。這場動亂只有當整個大陸被統一時，才會停止。"
+
+msgctxt "event.2.message"
+msgid "fnv:f4fef8900e18586e"
+msgstr "普利山頓城正好位於3國交界之處，你相信統一整個大陸以及人民的方法不只是要控制該城，而且還要永遠把聖杯放在該城。"
+
+msgctxt "event.3.message"
+msgid "fnv:925c0abebaca72b9"
+msgstr "問題就在於你要比對手早發現聖杯，將聖杯找出來並且帶到普利山頓，3國的人民就會歌頌你的大名，並且信奉數代而不變。"

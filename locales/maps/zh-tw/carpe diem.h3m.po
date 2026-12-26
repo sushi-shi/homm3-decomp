@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: carpe diem.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:7f750a80ee96892f"
+msgstr "及時行樂"
+
+msgctxt "map.description"
+msgid "fnv:0f29ab35a16b48ab"
+msgstr "多年以前諸神已決定不再插手管人間的事情，現在整個世界已陷入完全的無政府狀態，每個人都將過錯推給其他人，因為諸神已經放棄他們了，坐在王宮裡，你決定你才是最適合起來統治的不二人選。"
+
+msgctxt "object.66.0.1.scroll.message"
+msgid "fnv:c09e8c632fa77891"
+msgstr "正當你彎下去想撿起一張破舊的羊皮紙，你聽到有東西在你身後移動，轉身注意到在樹叢裡有幾個神射手，不確定原因，但是你就是覺得如果你撿起那張羊皮紙，他們必會攻擊你，你想要撿這張羊皮紙嗎？"
+
+msgctxt "event.1.message"
+msgid "fnv:e39e54b4c4f5910e"
+msgstr "你深信諸神並沒有遺棄他們的子民，是這些人背棄了他們的神，要把諸神再找回來，你必須讓人們再度相信諸神，必要時不惜訴諸武力。 "
+
+msgctxt "event.2.message"
+msgid "fnv:8d1427879918efdb"
+msgstr "沒多久你就發現人們不如你預期那樣輕易信奉一位新的神祇，好，你告訴自己，如果他們想要的是一場戰爭，那麼他們馬上就會有場戰爭了！"
+
+msgctxt "event.3.message"
+msgid "fnv:81b44afa4a4b9e3f"
+msgstr "明白一場戰役所費不貲，你交出一些資源以加速戰爭的進行。"

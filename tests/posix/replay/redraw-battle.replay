@@ -1,0 +1,72 @@
+# The player folder that new-game.replay left: a fight on the road, fought
+# by hand and then by the computer. The pointer crosses the battlefield,
+# stacks turn, walk, fly, defend and wait, and the chat gets a line.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3200 click 640 180
++2000 click 640 75
++3200 click 208 158
++700 click 500 550
++20000 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key R
++40 key I
++40 key N
++40 key I
++40 key T
++40 key Y
++200 key Return
++800 move 300 440
++300 key Tab
++40 key N
++40 key W
++40 key C
++40 key T
++40 key H
++40 key E
++40 key R
++40 key E
++40 key I
++40 key S
++40 key N
++40 key O
++40 key S
++40 key P
++40 key O
++40 key O
++40 key N
++200 key Return
++800 move 300 440
++500 click 232 372
++1000 click 232 372
++4000 key Return
++5000 shot 01-battle
++100 move 300 200
++200 move 360 240
++200 move 420 280
++200 move 480 320
++200 move 540 360
++200 click 400 300
++3000 shot 02-moved
++0 key D
++2500 key W
++1500 click 460 200
++3000 right-down 100 200
++600 shot 03-creature
++0 right-up 100 200
++500 key Tab
++40 key H
++40 key I
++200 key Return
++1500 shot 04-chat
++0 key A
++40000 shot 05-results
++0 key Return
++2000 shot 06-map
++10 exit 0

@@ -1,0 +1,194 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: faeries.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:6811b94de658c219"
+msgstr "Elfy"
+
+msgctxt "map.description"
+msgid "fnv:557a84650bbc787e"
+msgstr "Elfy są słabe i potrzebują takiego przywódcy, jak ty. . . surowego i okrutnego. Zbierz swoje siły i ruszaj do boju."
+
+msgctxt "rumour.1"
+msgid "fnv:4237db60d35d0c40"
+msgstr "Elfa można przyrządzić tylko na jeden sposób. . . usmażyć na oleju, dodać cebulkę z rusztu i przyprawić pieprzem kajeńskim."
+
+msgctxt "rumour.2"
+msgid "fnv:e1a7c2b734d2de81"
+msgstr "Co wyjdzie ze skrzyżowania psa z elfem? Chihuahua!"
+
+msgctxt "rumour.3"
+msgid "fnv:208f0321d34bcde9"
+msgstr "Wiatr szepce, że gdzieś na mroźnej północy znajduje się kryjówka, w której schowano wielką ilość cennych przedmiotów."
+
+msgctxt "object.2.35.0.monster.message"
+msgid "fnv:e6bd054e10ee99b8"
+msgstr "\"Hej szefie. Gdzie mamy się zaciągnąć? Chcemy zabijać elfy, ale tylko pod twoim dowództwem \"."
+
+msgctxt "object.3.30.0.sign.text"
+msgid "fnv:99e6c67109ce7698"
+msgstr "Płonąca pustynia Sharrahana."
+
+msgctxt "object.62.26.0.event.message"
+msgid "fnv:1d789c75afb27ccd"
+msgstr "Zbliżając się do tej przeklętej krainy, słyszysz w zaroślach cichy śmiech.  Nagle na twarz spada ci futrzany deszcz, a setki i tysiące różowych króliczków z impetem przebiegają przez twoją armię, aby zniknąć tak samo nagle, jak się pojawiły."
+
+msgctxt "object.5.61.0.event.message"
+msgid "fnv:36fd702fb24bb5c5"
+msgstr "Na murach elfy przygotowują w kotłach coś, co wygląda na wrzący olej. Stwierdzasz jednak z obrzydzeniem, że to setki litrów syropu klonowego. Wylawszy na twoich ludzi kleistą substancję, elfy wysypują ze skrzyń pióra i opętańczo wrzeszczą."
+
+msgctxt "object.37.43.0.event.message"
+msgid "fnv:eb1c57a3426e469a"
+msgstr "Po przybyciu ze swoją armią pod mury zamku słyszysz odgłosy katapult. Ze zgrozą patrzysz, jak twoja armia zostaje zarzucona pomidorami, sałatą, kukurydzą, paszą dla krów, odchodami nietoperzy, zawartością nocników i innymi równie \"zabawnymi\" pociskami. Wyciągnąwszy sobie z ucha zdechłą rybę, słyszysz śmiech elfów."
+
+msgctxt "object.18.43.0.event.message"
+msgid "fnv:159b1e732ff97299"
+msgstr "Wśród drzew rosnących wzdłuż drogi dostrzegasz zasadzkę. Rozkazujesz łucznikom otworzyć ogień, aby naszpikować te ohydne elfy strzałami. Po bliższych oględzinach okazuje się, że są to po prostu wypchane słomą strachy na wróble. Do jednego z nich jest przypięta kartka. Jest na niej napis: \"Cha, cha!\""
+
+msgctxt "object.48.33.0.event.message"
+msgid "fnv:78768b2ad53ae6b7"
+msgstr "Gdy zbliżasz się drogą do zamku, na twoją armię napada kilkaset białych i różowych królików. Skacząc rzucają się na ciebie, a potem znikają w lesie tak nagle, jak się pojawiły."
+
+msgctxt "object.24.32.0.event.message"
+msgid "fnv:9b714cd42b0e85c8"
+msgstr "W co ty właśnie wdepnąłeś. . .? Mniejsza z tym. Lepiej nie wiedzieć."
+
+msgctxt "object.28.21.0.event.message"
+msgid "fnv:f7e6bbbf4cb2a045"
+msgstr "W śniegu leży kilka małych błyszczących przedmiotów."
+
+msgctxt "object.64.71.0.event.message"
+msgid "fnv:94a2eee34bf004d1"
+msgstr "W ukrytej u stóp góry chatce mieszka pustelnik. Proponuje, że powie ci coś o twoim życiu, jeśli tylko zostawisz go w spokoju."
+
+msgctxt "object.0.40.0.event.message"
+msgid "fnv:2b555385b11fd976"
+msgstr "Za krzakiem chowa się płochliwy elf. Bez namysłu bijesz go dla czystej przyjemności, a potem zmuszasz, żeby wyjawił, co wie. Coś tam mamrocze, ale wszystko trzeba wyciągać z niego siłą."
+
+msgctxt "object.27.56.0.event.message"
+msgid "fnv:23d657f06002289e"
+msgstr "Psik . . . Psik . . . Auuuu!!!!!     @$&%?!#%^@~ Elfy!"
+
+msgctxt "object.16.20.0.bottle.text"
+msgid "fnv:0866b9ede7eb55b5"
+msgstr "Znajdujesz duszka zamkniętego w butelce. Topisz go mrucząc z radości."
+
+msgctxt "object.42.63.0.event.message"
+msgid "fnv:6e84c2430014eade"
+msgstr "W zaroślach leży grupa elfich wojowników. Co za błąd."
+
+msgctxt "object.56.66.0.event.message"
+msgid "fnv:b27575b6fdd0f398"
+msgstr "Jacyś wojownicy elfów łowią ryby z brzegu stawu. Gdy się zbliżasz, podrywają się i atakują. Chyba bronią jakiegoś wózka."
+
+msgctxt "object.55.5.0.event.message"
+msgid "fnv:463b113a2e896735"
+msgstr "Wejście do tego miejsca cuchnie śmiercią. Co za wspaniała woń."
+
+msgctxt "object.24.39.0.event.message"
+msgid "fnv:3a99be9f5112356f"
+msgstr "Spotykasz pasterza i jego stado. Błaga cię, byś nie krzywdził jego owiec, ale lekceważąc jego prośby o litość, karmisz jego trzodą swoje wojska.  Nakarmiwszy swoich ludzi nabijasz pasterza na pal - ot tak na deser."
+
+msgctxt "object.34.56.0.event.message"
+msgid "fnv:62fa4b065b1122e2"
+msgstr "Na drodze leży bukiecik kwiatów, które spadły chyba z wózka. Depczesz go, aby zniszczyć te obrzydliwie piękne kwiaty, ale wtedy rozpylają one leciutką mgiełkę, która pokrywa twoją zbroję różowym nalotem. Z daleka słyszysz salwy śmiechu rozbawionych elfów."
+
+msgctxt "object.49.47.0.event.message"
+msgid "fnv:20d259adc24dc088"
+msgstr "Pojawia się mały pies bez sierści ubrany w kapelusz, mruczący z irytacją coś w jakimś obcym języku, którego nie rozumiesz. Celnym kopnięciem usuwasz z pola widzenia tego denerwującego czworonoga elfów."
+
+msgctxt "object.14.30.0.event.message"
+msgid "fnv:6077c918ee09ff97"
+msgstr "Na plaży dostrzegasz opalającego się starego elfa. Pozbawiasz go życia. . . tylko dlatego, że wszedł ci w drogę. Czyż zło nie jest zabawne?"
+
+msgctxt "object.38.14.0.event.message"
+msgid "fnv:5d432e9ffdb87fca"
+msgstr "W rozkopanym kopytami śniegu znajdujesz małą grupę zamarzniętych na kość chowańców. Po rozmrożeniu proponują, że się do ciebie przyłączą."
+
+msgctxt "object.7.21.0.monster.message"
+msgid "fnv:5d0e3ad32610a914"
+msgstr "Grupa centaurów bojowych podziwia swoje oblicza w migoczących kryształach. Nie spostrzegli w porę, że nadchodzisz. Mając u boku swe bestie uśmiechasz się szyderczo i kiwasz palcem na przywódcę. \"Chodź no, przystojniaczku.  Mam dla ciebie prezent\"."
+
+msgctxt "object.2.10.0.monster.message"
+msgid "fnv:8530c27803983dfe"
+msgstr "\"Boże, jak tu śmierdzi. Królowa rozkazała nam strzec tego miejsca za wszelką cenę. Odejdź!\""
+
+msgctxt "object.4.17.0.monster.message"
+msgid "fnv:c54eda14576243ac"
+msgstr "\"Czyż to jezioro nie jest piękne?\" mówi centaurka bojowa o powłóczystym spojrzeniu. \"To wstyd, że brudzisz je śmierdzącym pyłem wulkanicznym, ty łotrze!  Brać go, chłopcy!\""
+
+msgctxt "object.13.9.0.monster.message"
+msgid "fnv:64c3e668f92742ed"
+msgstr "\"Nikt tędy nie przejdzie\" - odważnie oświadcza przywódca centaurów. Jego przednie nogi są u dołu ozdobione elastycznymi paskami z jakiejś różowej tkaniny, a na szyi zwisa naszyjnik z kwiatów. Ma jaskrawą koszulę, też w kwiaty."
+
+msgctxt "object.10.4.0.monster.message"
+msgid "fnv:64cda1085dbda355"
+msgstr "\"Zostaliśmy wysłani, aby cię powstrzymać, złoczyńco\" - powiedział centaur oblizując się i wydając prowokacyjne odgłosy."
+
+msgctxt "object.52.34.1.event.message"
+msgid "fnv:cf7d1d5816eaf15a"
+msgstr "Podchodzi do ciebie stary człowiek z błaganiem o pomoc. Jego rodzina została porwana i wciągnięta do podziemi przez troglodytów. Śmiejesz mu się w twarz i odchodzisz, a on pada na kolana, łkając bezsilnie."
+
+msgctxt "object.11.10.1.event.message"
+msgid "fnv:e2372b7f657804fd"
+msgstr "Wilgoć i mrok lochów to przyjemne powitanie dla kogoś wracającego z obrzydliwego świata na powierzchni, gdzie świeci słońce. Nie możesz się doczekać, kiedy zaciśniesz dłonie na gardłach chichoczących elfów. Ach, jakież to nieludzkie."
+
+msgctxt "object.17.49.1.event.message"
+msgid "fnv:cfd50857f240dbec"
+msgstr "Wśród stalagmitów gnieździ się kilka skrzatów. Pokrzykując radośnie skaczą ci po głowie i tańczą w twoich spodniach. Po kilku sekundach wpadasz we wściekłość i kładziesz trupem całą grupę. Taka obraza nie może ujść płazem."
+
+msgctxt "object.26.34.1.event.message"
+msgid "fnv:045a68b581ef4b6a"
+msgstr "Nagle staje przed tobą oddział elfów pod wodzą wielkiego brata. \"Jesteśmy tu, aby cię powstrzymać. Zło nas mierzi i ty też. Giń, cuchnący pomiocie\"."
+
+msgctxt "event.1.message"
+msgid "fnv:f6f170bd89b4e465"
+msgstr "Odizolowana kraina elfów jest słaba i potrzebuje takiego przywódcy, jak ty. . . surowego i okrutnego. Ukryte za swoimi górami i lasami elfy kpią sobie z ciebie. Zbierz mroczną hordę i ruszaj na drugi koniec krainy. Rozdepcz swoim twardym butem te rozkoszne, czarodziejskie istotki! Niech żaden elf nie ujrzy więcej słońca!"
+
+msgctxt "event.2.message"
+msgid "fnv:a16bd7775d533a2b"
+msgstr "Królowa elfów przysłała ci wiadomość. Są w niej słowa \"Hiiia! Hiiia!\" i rysunek węglem przedstawiający wróżkę, która cię ogłupia."
+
+msgctxt "event.3.message"
+msgid "fnv:d8fbd9aedd219fe9"
+msgstr "Kilkoro elfich dzieciaków zakradło się do twojej cytadeli. Udało im się ukraść trochę jedzenia i drobne monety."
+
+msgctxt "event.4.message"
+msgid "fnv:109f83c85664ea6f"
+msgstr "Dostajesz paczkę, która wybucha ci w twarz i przykrywa ciebie oraz całą twoją salę tronową jaskrawym confetti."
+
+msgctxt "event.5.message"
+msgid "fnv:6c68b6f89d5a8b30"
+msgstr "Złapano krasnoluda zakradającego się do zamku. Twierdzi, że podczas szturmu na ich główne zamki czeka cię kilka niespodzianek."
+
+msgctxt "event.6.message"
+msgid "fnv:bcb6f15cb1f3948f"
+msgstr "Do miasta przybywa handlarz. Na jego wozie leży kilka wielkich skrzyń. Rozłożywszy stragan, otwiera skrzynie, a wtedy wysypują się z nich setki milutkich, biało-różowych króliczków. Zanim udało się je wyłapać poczyniły zadziwiająco wielkie szkody."
+
+msgctxt "event.7.message"
+msgid "fnv:8e0371ae3e42fc78"
+msgstr "Królowa elfów przysłała ci transparent z napisem \"Zło cuchnie!\""
+
+msgctxt "event.8.message"
+msgid "fnv:b80cff18179eec7d"
+msgstr "Zaczyna padać. . . tylko na ciebie!"
+
+msgctxt "event.9.message"
+msgid "fnv:efe390a2acde6fb0"
+msgstr "Wprawdzie przestało padać, ale gdziekolwiek nie pójdziesz, wszędzie wokół ciebie wirują płatki róż. Co za ohyda."
+
+msgctxt "event.10.message"
+msgid "fnv:1717fdbf54ff85d3"
+msgstr "Złośliwy duszek zrzuca ci na twarz zgniłego pomidora i próbuje ze śmiechem odlecieć. Chwytasz go mocno i ściskasz, a jego małe oczka wychodzą mu na wierzch. Z radosnym wyciem ruszasz w dalszą drogę."
+
+msgctxt "event.11.message"
+msgid "fnv:d8ddb30aefb62a43"
+msgstr "Tego ranka płatki róż przestają się pojawiać pod twoimi stopami. Co za ulga. Wreszcie możesz wrócić do swojego nudnego życia złoczyńcy.  "
+
+msgctxt "event.12.message"
+msgid "fnv:c585bcd9241c7a32"
+msgstr "Twój odpoczynek w sali tronowej przy kubku gorącej lawy zostaje zakłócony pojawieniem się czarownika, najpewniej ze sfery astralnej. Próbuje odmienić twoją duszę. Mrucząc proste zaklęcie ściągasz go z eteru, wyrywasz mu serce z piersi i powoli je zjadasz."

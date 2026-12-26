@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: wings of war.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:d63391b6354adde6"
+msgstr "На Крыльях Войны"
+
+msgctxt "map.description"
+msgid "fnv:8982391ade3fb4bc"
+msgstr "Грифоны стали совершенно безумными.  Кажется, что Король Грифонов хочет захватить мир... вам нужно остановить его."
+
+msgctxt "player.5.start.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "Король грифо"
+
+msgctxt "rumour.1"
+msgid "fnv:367dc2dc02b125cd"
+msgstr "Когда-то Король Грифонов был добр и мудр.  Его грифоны были защитой этих мест."
+
+msgctxt "rumour.2"
+msgid "fnv:b174d5712f09188e"
+msgstr "Слуги из замка сказали мне, что у Короля Грифонов несколько лет назад появилась любовница.  По слухам, она была колдуньей."
+
+msgctxt "rumour.3"
+msgid "fnv:ba93ba61fa2cd028"
+msgstr "Грифоны так быстро начали устраивать налёты, и некоторые подумали, что король околдован."
+
+msgctxt "object.31.7.0.monster.message"
+msgid "fnv:e7d99c02f46b6954"
+msgstr "Вы видите грифонов, летающих над своими домами.  Он внимательно следят за вами."
+
+msgctxt "town.68.36.0.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "Король Грифоно"
+
+msgctxt "object.68.36.0.hero.name"
+msgid "fnv:90266be4df2ff573"
+msgstr "Король грифо"
+
+msgctxt "object.48.53.0.event.message"
+msgid "fnv:8cd0251bac31bc10"
+msgstr "Эта узкая полоса земли охраняется грифонами.  Они предупреждают вас, не подходить к дому своего короля."
+
+msgctxt "object.53.58.0.event.message"
+msgid "fnv:2cb37395f13d8d58"
+msgstr "Пригнувшись, вы видите ещё больше грифонов.  Они гневно хрипят.  \"Как смеешь ты вторгаться в наши земли!\"  С вытянутыми когтями, они бросаются на вас."
+
+msgctxt "event.1.message"
+msgid "fnv:d153eaf5b5c513ed"
+msgstr "Грифоны спустились с неба и разграбили ваши хранилища минералов.  Они улетели, прежде чем вы смогли что-либо сделать."

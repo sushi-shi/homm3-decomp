@@ -1,6 +1,6 @@
-#include <direct.h>
 
 #include "multiplayerwindow.h"
+#include <winsock.h>
 
 #include "border.h"
 #include "button.h"
@@ -22,6 +22,9 @@
 #include "textresource.h"
 #include "videogamestate.h"
 #include "winmgr.h"
+#include "Platform/Clock.h"
+#include "Platform/Folder.h"
+#include "Platform/Notice.h"
 
 // The player name edit and the slider callback both use the active window.
 static TMultiPlayerWindow* g_multiplayerWindow;
@@ -146,10 +149,7 @@ public:
         if (!focus)
             return 0;
 
-        i16 shiftState = GetKeyState(VK_SHIFT);
-        bool shift = false;
-        if (HIWORD(shiftState))
-            shift = true;
+        bool shift = platform::isKeyDown(platform::keyShift);
 
         if ((shift && msg.codeX == KEYCODE_TAB)
             || msg.codeX == KEYCODE_UP) {
@@ -536,7 +536,7 @@ void DeleteTempSaveGame(const char* filename)
     char cBuf[450];
     if (!strnicmp(filename, "RMT", 3)) {
         sprintf(cBuf, "%s%s", ".\\DATA\\", filename);
-        DeleteFileA(cBuf);
+        platform::deleteFile(cBuf);
     }
 }
 
@@ -885,8 +885,8 @@ i32 TMultiPlayerWindow::OnWidgetDeselect(i32 id, bool& bExitFlag)
         break;
 
     case ONLINE_ID:
-        chdir("online");
-        ShellExecuteA(hwndApp, "open", "autorun.exe", NULL, NULL, SW_SHOWNORMAL);
+        platform::changeFolder("online");
+        platform::openProgram(hwndApp, "autorun.exe");
         ShutDown(NULL);
         break;
 
@@ -1075,14 +1075,14 @@ bool TMultiPlayerWindow::OnModemHost()
 
     iMPExtendedType = MP_EXTENDED_HOST;
     iMPBaseType = MP_BASE_NETWORK;
-    ShowCursor(1);
+    platform::showSystemPointer(true);
     if (!HostSession((*GameText)[GENERAL_TEXT_MODEM_SESSION], NULL)) {
-        ShowCursor(0);
+        platform::showSystemPointer(false);
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         RemoteCleanup();
         return false;
     }
-    ShowCursor(0);
+    platform::showSystemPointer(false);
     return true;
 }
 
@@ -1104,10 +1104,10 @@ bool TMultiPlayerWindow::OnDirectHost()
 
     iMPExtendedType = MP_EXTENDED_HOST;
     iMPBaseType = MP_BASE_NETWORK;
-    ShowCursor(1);
+    platform::showSystemPointer(true);
 
     if (!HostSession((*GameText)[GENERAL_TEXT_SERIAL_SESSION], NULL)) {
-        ShowCursor(0);
+        platform::showSystemPointer(false);
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog((*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR],
                          NORMAL_DIALOG_DEFAULT);
@@ -1116,7 +1116,7 @@ bool TMultiPlayerWindow::OnDirectHost()
         return false;
     }
 
-    ShowCursor(0);
+    platform::showSystemPointer(false);
     return true;
 }
 
@@ -1161,7 +1161,7 @@ bool TMultiPlayerWindow::OnModemJoin()
         return false;
     }
 
-    ShowCursor(1);
+    platform::showSystemPointer(true);
     pSessions->Destroy();
     for (i32 retry = 0; retry < 3; ++retry) {
         pDPlay->EnumSessions(
@@ -1176,16 +1176,16 @@ bool TMultiPlayerWindow::OnModemJoin()
     }
 
     if (!pSessions->GetCount()) {
-        ShowCursor(0);
+        platform::showSystemPointer(false);
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND],
                          NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
-    ShowCursor(0);
+    platform::showSystemPointer(false);
     CDPlaySession* session = pSessions->Get(0);
-    ::Sleep(1000);
+    platform::sleep(1000);
     if (!JoinSession(session, NULL)) {
         if (pDPlay->GetLastError() != DPERR_USERCANCEL)
             NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
@@ -1213,7 +1213,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
     }
 
     pSessions->Destroy();
-    ShowCursor(1);
+    platform::showSystemPointer(true);
     bool enumFailed = false;
     for (i32 retry = 0; retry < 2; ++retry) {
         enumFailed = !pDPlay->EnumSessions(
@@ -1228,11 +1228,11 @@ bool TMultiPlayerWindow::OnDirectJoin()
         if (pSessions->GetCount() > 0)
             break;
         if (!retry)
-            ::Sleep(500);
+            platform::sleep(500);
     }
 
     if (!pSessions->GetCount()) {
-        ShowCursor(0);
+        platform::showSystemPointer(false);
         NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_GAME_NOT_FOUND],
                      NORMAL_DIALOG_DEFAULT);
         RemoteCleanup();
@@ -1240,7 +1240,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
         return false;
     }
 
-    ShowCursor(0);
+    platform::showSystemPointer(false);
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
         NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
@@ -1491,17 +1491,6 @@ bool TMultiPlayerWindow::OnDirect()
     join->enable(true);
     Update();
     return true;
-}
-
-// Never called. Checks for Windows NT.
-bool TMultiPlayerWindow::IsNT()
-{
-    OSVERSIONINFOA vInfo;
-    vInfo.dwOSVersionInfoSize = sizeof(vInfo);
-    BOOL gotVersion = GetVersionExA(&vInfo);
-    if (gotVersion && vInfo.dwPlatformId == VER_PLATFORM_WIN32_NT)
-        return true;
-    return false;
 }
 
 template

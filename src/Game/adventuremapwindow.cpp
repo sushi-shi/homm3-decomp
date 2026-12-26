@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "struct.h"
+#include "drawfix.h"
 #include "textresource.h"
 #include "includes.h"
 #include "window.h"
@@ -229,6 +230,11 @@ static void CheckAdvCheatCode(std::string& chatString)
     }
 
     if (cheatUsed) {
+#if HOMM3_FIX_DRAWING
+        // The original draws the hero's new spell points and movement in
+        // memory only.
+        gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
+#endif
         chatString = (*GameText)[GENERAL_TEXT_CHEATER];
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
@@ -669,14 +675,14 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
         if (heroID != eHeroNone) {
             hero* mapHero = gpGame->GetHero(heroID);
             sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                    mapHero->name, mapHero->get_class_name());
+                    mapHero->get_name(), mapHero->get_class_name());
             rolloverText = gText;
         }
     } else if (hoverID >= TOWN_0_ID && hoverID <= TOWN_4_ID) {
         i32 townID = player->towns[topTown + hoverID - TOWN_0_ID];
         if (townID != NO_TOWN_ID) {
             const town* mapTown = gpGame->GetTown(townID);
-            sprintf(gText, "%s, %s", mapTown->cName.c_str(), mapTown->GetTypeName());
+            sprintf(gText, "%s, %s", mapTown->get_name(), mapTown->GetTypeName());
             rolloverText = gText;
         }
     } else if (hoverID < TResourceDisplay::WOOD_ID || hoverID > TResourceDisplay::GOLD_ICON_ID) {
@@ -879,7 +885,13 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
         if (update)
             gpWindowManager->UpdateScreen(
                 HERO_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+#if HOMM3_FIX_DRAWING
+                HERO_STRIP_WIDTH, LOCATOR_ROW_HEIGHT);
+#else
+                // Retail bug: the portrait's right edge and the bar of
+                // spell points stay as they were on the screen.
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
+#endif
     }
 }
 
@@ -1017,8 +1029,12 @@ bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
             ELEVATION_TOGGLE_ID, reinterpret_cast<intptr_t>(button_sprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
+#if HOMM3_FIX_DRAWING
+        DrawWindow(false, ELEVATION_TOGGLE_ID, ELEVATION_TOGGLE_ID);
+#else
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
             ELEVATION_TOGGLE_ID, 0);
+#endif
         WidgetSetStatus(ELEVATION_TOGGLE_ID, widget::WIDGET_UPDATE);
         return true;
     }
@@ -1040,7 +1056,14 @@ void TAdventureMapWindow::SetSleepImage(i32 image)
         BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->GetLocalPlayerGamePos());
+#if HOMM3_FIX_DRAWING
+        // The original's message draws every widget, the background last,
+        // over the hero's panel, the resources and the marked portrait.
+        // The next popup saves that picture and puts it on the screen.
+        DrawWindow(false, SLEEP_ID, SLEEP_ID);
+#else
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW, SLEEP_ID, 0);
+#endif
         WidgetSetStatus(SLEEP_ID, widget::WIDGET_UPDATE);
 
         button* sleepButton = static_cast<button*>(GetWidget(SLEEP_ID));

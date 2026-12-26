@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hatchet axe and saw.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:54cdc150770c98a4"
+msgstr "Topór, siekiera i piła"
+
+msgctxt "map.description"
+msgid "fnv:34ff80a2cf155d21"
+msgstr "Siły zła rozpaczliwie potrzebują drewna, wybrały więc do wycięcia szkółki drzewców. Grupa elfów dowiedziała się o tym planie i ma zamiar zapobiec nieszczęściu."
+
+msgctxt "object.51.17.0.guard.proposal"
+msgid "fnv:56e521f1db0c43da"
+msgstr "Nie przepuścimy nikogo z wyjątkiem najgodniejszych wojowników. Aby przejść, musisz należeć do elity będącej powyżej 10 poziomu doświadczenia."
+
+msgctxt "object.20.45.0.event.message"
+msgid "fnv:3f5e5035c43445ad"
+msgstr "Wiatr jest kapryśny, podobnie jak drzewce. Musisz uważać, gdyż wielu z nich żywi do ciebie wrogie uczucia. Musisz im dowieść, że jesteś godny tego, by zaszczycili cię przyłączeniem się do twojej sprawy."
+
+msgctxt "object.24.22.0.guard.proposal"
+msgid "fnv:33e34089833c937e"
+msgstr "Nie przepuścimy nikogo z wyjątkiem najgodniejszych wojowników. Aby przejść, musisz należeć do elity będącej powyżej 10 poziomu doświadczenia."
+
+msgctxt "event.1.message"
+msgid "fnv:ca97f89c65fd9b7e"
+msgstr "Całe drewno w twoim kraju zgniło. Tu i ówdzie leży trochę pni, jednak nie pozostało nic zdatnego do użytku. Nadeszło wezwanie do szukania nowych źródeł surowca, a takie źródło wkrótce się znalazło: drzewce. Drewno wytwarzane przez żywe drzewce jest znacznie bardziej sprężyste i wytrzymałe niż dębina czy klon. Nakazano ci odnaleźć i zdobyć wioski drzewców, w które obfituje dolina tej rzeki. Strzeż się, elfy są sprzymierzeńcami i zaprzysięgłymi obrońcami drzewców. Jeśli uda im się ciebie zatrzymać, to nasze miasta zupełnie się rozpadną."
+
+msgctxt "event.2.message"
+msgid "fnv:82c9300279716207"
+msgstr "Niegodziwcy z mrocznych i ognistych piekieł już od jakiegoś czasu mają zamiar zaatakować świat i marnotrawią wszystko, na czym położą swe łapska bez oglądania się na oszczędność. Teraz zaczyna im brakować drewna. Nasi szpiedzy dowiedzieli się, że posępni piekielni alchemicy planują zdobyć sprężyste i wytrzymałe ciała drzewców. Musisz zebrać armię i wyruszyć przeciwko mrocznym władcom atakującym ten rejon, aby ocalić okalające brzegi rzeki wioski drzewców. Powodzenia i niech przyświeca ci Światło Niebios."
+
+msgctxt "event.3.message"
+msgid "fnv:24ac8a28ba5ba2fd"
+msgstr "Zaraza drzewna spustoszyła okolicę. Druidzi donoszą, że drzewa zapadły na coś w rodzaju rdzy. Prace nad znalezieniem leku potrwają jeszcze przez jakiś czas, lecz może uda się go znaleźć w miastach Piekła."
+
+msgctxt "event.4.message"
+msgid "fnv:da3f81feadef3359"
+msgstr "Zgnilizna atakująca nasze drzewa dotarła i do tej okolicy. Coraz bardziej potrzebujemy drewna drzewców."
+
+msgctxt "event.5.message"
+msgid "fnv:0edf7da9dc449aed"
+msgstr "Znów pojawiła się zaraza. Jeszcze więcej drewna zgniło w magazynach."

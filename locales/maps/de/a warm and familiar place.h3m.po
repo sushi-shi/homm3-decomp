@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a warm and familiar place.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ddf9499a76f999c4"
+msgstr "Ein warmes Plätzchen"
+
+msgctxt "map.description"
+msgid "fnv:2c08b79d28babfbf"
+msgstr "Zwischen zwei unbedeutenden Fürsten der Hölle ist ein Streit um die Position des Königs der Dämonen entbrannt."
+
+msgctxt "object.8.4.0.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "Wir bewachen das Tor zwischen den Ebenen der Hölle. Hinter uns befindet sich der Fürst, gegen den Ihr um den Titel des Königs der Dämonen antretet. Seid gewarnt, er weiß sich zu wehren. Sich ihm entgegenzustellen, ist nicht ungefährlich."
+
+msgctxt "object.2.23.0.event.message"
+msgid "fnv:aa300742eb3e261d"
+msgstr "Ihr werdet das mulmige Gefühl nicht los, dass Euch jemand beobachtet. Ihr wisst nicht, wieso - aber das Gefühl lässt sich einfach nicht abschütteln."
+
+msgctxt "object.30.3.1.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "Wir bewachen das Tor zwischen den Ebenen der Hölle. Hinter uns befindet sich der Fürst, gegen den Ihr um den Titel des Königs der Dämonen antretet. Seid gewarnt, er weiß sich zu wehren. Sich ihm entgegenzustellen, ist nicht ungefährlich."
+
+msgctxt "object.32.18.1.event.message"
+msgid "fnv:366496d1c74cba80"
+msgstr "Es läuft Euch eiskalt den Rücken herunter. Ihr habt das Gefühl, beobachtet zu werden."
+
+msgctxt "event.1.message"
+msgid "fnv:99977409d1071871"
+msgstr ""
+"Ihr und Euer Gegner habt das Verlangen, einen leeren Platz in der Hierarchie der Armeen der Hölle auszufüllen. Es gibt keinen Anführer der dämonischen Horden. Ihr habt Euch entschlossen, diesen Platz einzunehmen und König der Dämonen zu werden.\n"
+"\n"
+"Um die Fürsten der Hölle um einen solchen Posten bitten zu können, müsst Ihr die Unterstützung derer haben, die ihr beherrschen wollt. Man wird Euch nicht ernst nehmen, wenn ihr nicht beweisen könnt, dass Ihr mindestens über eine halbe Legion Imps verfügt. 500 Imps sollten doch leicht zu versammeln sein, oder?"
+
+msgctxt "event.2.message"
+msgid "fnv:43bc5f45ad552e6f"
+msgstr "Die Götter der Hölle verlangen Tribut. Eine Zahlung ist Pflicht, sonst erleidet ihr grausame Qualen."

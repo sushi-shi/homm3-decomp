@@ -1,0 +1,21 @@
+# The first scenario of the list, Arrogance, as it begins.
+2000 click 640 75
++1500 click 640 75
++2500 click 480 560
++7000 key Return
++1500 key S
++3000 key Backspace
++50 key Backspace
++50 key Backspace
++50 key Backspace
++50 key Backspace
++50 key Backspace
++50 key Backspace
++50 key Backspace
++50 key S
++50 key T
++50 key A
++50 key R
++50 key T
++500 key Return
++3000 exit 0

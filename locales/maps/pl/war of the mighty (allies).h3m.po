@@ -1,0 +1,90 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: war of the mighty (allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:5fa53d7ddee3e826"
+msgstr "Wojna mocarzy (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:394c53e4b5233c62"
+msgstr "Krążą liczne plotki o tym, że w podziemiach czają się straszliwe potwory. Szpiedzy donoszą, że dwóch twoich sąsiadów usiłuje przeciągnąć je na swoją stronę, aby zająć twe ziemie. Sprzymierzyłeś się więc z innym sąsiadem. We dwójkę zamierzacie przypuścić atak zapobiegawczy i zniszczyć wrogów."
+
+msgctxt "object.54.57.0.seer.proposal"
+msgid "fnv:8cf544f10723a948"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Chyba obraziły się za jego pytania o ich praktyki religijne. Jeśli go uratujesz, dam ci w nagrodę 6000 sztuk złota."
+
+msgctxt "object.14.8.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Jeśli go uratujesz dam ci w nagrodę 6000 sztuk złota."
+
+msgctxt "object.135.11.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Jeśli go uratujesz dam ci w nagrodę 6000 sztuk złota."
+
+msgctxt "object.59.79.0.seer.proposal"
+msgid "fnv:b6387fdae28cb612"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Chyba obraziły się za jego pytanie, jak często płacą podatki swojemu królowi. Jeśli go uratujesz dam ci w nagrodę 6000 sztuk złota. "
+
+msgctxt "object.12.135.0.seer.proposal"
+msgid "fnv:bae22d570a2ad403"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Jeśli go uratujesz dam ci w nagrodę 6000 sztuk złota."
+
+msgctxt "object.84.92.0.seer.proposal"
+msgid "fnv:c8e4519619e6cc4b"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Chyba obraziły się za jego pytanie o cła zaporowe. Jeśli go uratujesz dam ci w nagrodę 6000 sztuk złota. "
+
+msgctxt "object.132.139.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Jeśli go uratujesz dam ci w nagrodę 6000 sztuk złota."
+
+msgctxt "object.94.58.0.seer.proposal"
+msgid "fnv:a4e25a12a5907883"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Chyba obraziły się za jego pytanie o zapach wydzielany przez ich stopy. Jeśli go uratujesz dam ci w nagrodę 6000 sztuk złota. "
+
+msgctxt "object.60.51.0.sign.text"
+msgid "fnv:920f852f89b937ad"
+msgstr "TYLKO dla karawan z drewnem, rtęcią i klejnotami. Pozostałym wstęp wzbroniony."
+
+msgctxt "object.49.60.0.sign.text"
+msgid "fnv:c5a18d08d4360557"
+msgstr "TYLKO dla karawan z rudą, siarką i kryształami. Pozostałym wstęp wzbroniony."
+
+msgctxt "object.49.89.0.sign.text"
+msgid "fnv:ae1affc5b61b35ba"
+msgstr "TYLKO dla karawan z drewnem, rtęcią i kryształami. Pozostałym wstęp wzbroniony."
+
+msgctxt "object.56.96.0.sign.text"
+msgid "fnv:19b876fba2cd9832"
+msgstr "TYLKO dla karawan z rudą, klejnotami i siarką. Pozostałym wstęp wzbroniony."
+
+msgctxt "object.86.94.0.sign.text"
+msgid "fnv:dcf9299e0693b95f"
+msgstr "TYLKO dla karawan z drewnem, klejnotami i siarką. Pozostałym wstęp wzbroniony."
+
+msgctxt "object.93.88.0.sign.text"
+msgid "fnv:843dbf0e2cc64dc9"
+msgstr "TYLKO dla karawan z rudą, kryształami i rtęcią. Pozostałym wstęp wzbroniony."
+
+msgctxt "object.89.50.0.sign.text"
+msgid "fnv:fb050910b160bad1"
+msgstr "TYLKO dla karawan z rudą, rtęcią i kryształami. Pozostałym wstęp wzbroniony."
+
+msgctxt "object.94.62.0.sign.text"
+msgid "fnv:dcf9299e0693b95f"
+msgstr "TYLKO dla karawan z drewnem, klejnotami i siarką. Pozostałym wstęp wzbroniony."
+
+msgctxt "object.71.66.0.guard.proposal"
+msgid "fnv:ea32f9ff849813e0"
+msgstr "Leżąca z tyłu stocznia jest jedyna w tej krainie. Strażnik patrzy z powątpiewaniem, ale zgadza się ciebie wpuścić, gdy osiągniesz 8 poziom doświadczenia."
+
+msgctxt "object.76.67.1.seer.proposal"
+msgid "fnv:bf068e56f35f7d0b"
+msgstr "Mój przyjaciel żak wpadł w pułapkę potworów. Chyba obraziły się za jego pytanie o przyrost naturalny ich populacji. Jeśli uratujesz go, dam ci w nagrodę 6000 sztuk złota."
+
+msgctxt "event.1.message"
+msgid "fnv:5e1dd2e3c1a57cff"
+msgstr "Szpiedzy donoszą, że dwóch spośród twoich sąsiadów zamierza zaciągnąć do swoich szeregów straszliwe potwory, aby łatwiej pozbawić ziemi ciebie i twojego sojusznika.  Musisz ich ubiec i czym prędzej zlikwidować."

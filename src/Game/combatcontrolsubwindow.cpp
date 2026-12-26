@@ -7,6 +7,7 @@
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
 #include "combatwindow.h"
+#include "drawfix.h"
 #include "game.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -412,8 +413,15 @@ void TCombatHeroSubWindow::UnShow()
         if (w)
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     }
-    RestoreBackground();
     m_shown = false;
+#if HOMM3_FIX_DRAWING
+    // The original puts back what it saved: stacks, shades and chat as they
+    // were when the panel appeared.
+    Bitmap16Bit scene(SCREEN_WIDTH, SCREEN_HEIGHT);
+    gpCombatManager->ComposeScene(&scene);
+    ReplaceBackground(scene);
+#endif
+    RestoreBackground();
 }
 
 // Each layout has its own spell icon origins and spacing. Both finish with
@@ -643,6 +651,13 @@ void TCombatCreatureSubWindow::UnShow()
         if (w)
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     }
-    RestoreBackground();
     m_shown = false;
+#if HOMM3_FIX_DRAWING
+    // The original puts back what it saved: stacks, shades and chat as they
+    // were when the panel appeared.
+    Bitmap16Bit scene(SCREEN_WIDTH, SCREEN_HEIGHT);
+    gpCombatManager->ComposeScene(&scene);
+    ReplaceBackground(scene);
+#endif
+    RestoreBackground();
 }

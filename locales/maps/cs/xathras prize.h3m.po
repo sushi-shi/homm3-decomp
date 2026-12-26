@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: xathras prize.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:8ca76be41f522da6"
+msgstr "Cena Xathrasu"
+
+msgctxt "map.description"
+msgid "fnv:3a888ce34d867245"
+msgstr "Legendární město Xathras pátrá po grálu. Kvůli rychlému nalezení grálu nabízí městská rada obrovskou odměnu každému, kdo jim grál přinese."
+
+msgctxt "object.61.92.0.bottle.text"
+msgid "fnv:38fee7a1b0e51e3c"
+msgstr "Vodní víry jsou nebezpečné! Pokud možno, vyhni se jim!"
+
+msgctxt "object.60.14.0.sign.text"
+msgid "fnv:a422189b1e124f4b"
+msgstr "Trevorův chráněný pirátský poklad... nevstupujte na soukromý pozemek!"
+
+#. same: the release has the same text
+msgctxt "town.7.105.1.name"
+msgid "fnv:447363c9b7ce4234"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.88.25.1.name"
+msgid "fnv:b8f7cc41dd4ef984"
+msgstr ""
+
+msgctxt "object.94.68.1.sign.text"
+msgid "fnv:b62951d2bc3eed58"
+msgstr "Hrobky našich neznámých - nedotýkejte se!"
+
+msgctxt "object.98.70.1.event.message"
+msgid "fnv:c043eaffd6df0c1d"
+msgstr "Ze sarkofágu vylétly duše mrtvých a útočí!"
+
+msgctxt "object.97.68.1.event.message"
+msgid "fnv:ca64c9f83d6d0ebd"
+msgstr "Objevily se duše mrtvých a útočí!"
+
+msgctxt "event.1.message"
+msgid "fnv:310cbbd2c6f516f2"
+msgstr "Dorazily zvěsti, že hrdinové Xathrasu se pokusí zabít každého hrdinu, který se objeví na jejich vlastním území, v naději, že najde grál jako první. Tím se chtějí vyhnout zaplacení odměny!"
+
+msgctxt "event.2.message"
+msgid "fnv:dceeee32fe4a536c"
+msgstr "Ach, není nic hezčího než peněžitá odměna za vítězství v soutěži. Až dodnes jsi vůbec netušil o existenci nějakého města Xathras. Ale teď držíš v rukou dopis podepsaný Xianem, nejvyšším vládcem Xathrasu, který nabízí odměnu JEDEN MILION ve zlatě tomu, kdo přinese do jejich města grál."
+
+msgctxt "event.3.message"
+msgid "fnv:c91166d16cf9754e"
+msgstr "U snídaně k tobě přišel jeden z rádců. Říká, že stejný dopis, jaký vidí na tvém stole, obdrželi i ostatní panovníci okolních zemí. Hnáni vidinou obrovské odměny již pravděpodobně shromažďují svoje družiny. Nebudeš jediný, kdo bude hledat grál!"

@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the five rings.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:3903bf11b2ab5cd7"
+msgstr "Die fünf Ringe"
+
+msgctxt "map.description"
+msgid "fnv:7a9dc16c56c89005"
+msgstr "Die fünf Lords der Elemente haben unsere Welt als neue Heimat auserwählt, um sie nach ihren Vorstellungen umzuformen. Ihr müßt jedem von ihnen einzeln gegenübertreten, um sie aufzuhalten."
+
+msgctxt "rumour.1"
+msgid "fnv:3d2db25bc1ba44d6"
+msgstr "Südöstlich des Weltentors liegt im Ring des Wassers ein Buch von unvorstellbarer, magischer Kraft."
+
+msgctxt "rumour.2"
+msgid "fnv:9fb67bcbd167f714"
+msgstr "In der Mitte des Rings des Feuers, im Norden vom Dämonentor, befindet sich ein Buch über die Geheimnisse der mystischen Flamme."
+
+msgctxt "rumour.3"
+msgid "fnv:cddcfaf77c91dfa6"
+msgstr "Südlich einer Windmühle, in den nördlichen Steppen des Rings der Erde, ist ein Zauberband mit Sprüchen vergraben, welches von Gaea mit einem Kuß gesegnet wurde."
+
+msgctxt "rumour.4"
+msgid "fnv:dfd06146414f4602"
+msgstr "Westlich des Harpyiennests, im Ring der Luft, auf der Spitze eines gewaltigen Berges, liegt ein Buch mit dem gesammelten Wissen der Luftbeschwörer dieser Welt."
+
+msgctxt "object.35.29.0.event.message"
+msgid "fnv:fa3d2a40c4782877"
+msgstr "Zwischen den Felsen sind mehrere Nester mit Roc Eiern.  Weil Ihr wißt, daß sie ein hübsches Sümmchen einbringen werden, versucht Ihr sie einzusammeln. Wie auch immer... Mama ist zurück und hat noch ein paar Freunde mitgebracht."
+
+msgctxt "object.63.13.0.event.message"
+msgid "fnv:25721ce432d29ada"
+msgstr "Mehrere Wasserwesen verstecken sich entlang der Küste. Sie scheinen etwas zu bewachen."
+
+msgctxt "object.38.74.0.event.message"
+msgid "fnv:87172dfa1f63cfc7"
+msgstr "In den Bergen lauern mehrere Erdwesen. Sie scheinen etwas zu bewachen."
+
+msgctxt "object.23.43.0.event.message"
+msgid "fnv:d7e1e9470c87e2c0"
+msgstr "Einige Luftwesen treiben sich an den Klippen herum. Sie scheinen etwas zu bewachen."
+
+msgctxt "object.54.56.0.event.message"
+msgid "fnv:7bf0b55961129ccf"
+msgstr "Mehrere Feuerwesen verbergen sich in den ausgebrannten Bäumen. Sie scheinen etwas zu bewachen."
+
+msgctxt "object.53.54.1.sign.text"
+msgid "fnv:85fa10e0efca5bbc"
+msgstr "Vorräte der Lords der Elemente. Kein Zutritt!"
+
+msgctxt "object.64.42.1.event.message"
+msgid "fnv:c2f446898b7390ee"
+msgstr "Halb im Boden vergraben entdeckt Ihr eine kleine Statue. Als Ihr sie berührt, habt Ihr dieses komische Gefühl. Auf einmal ist Euer Geist klarer."
+
+msgctxt "object.34.41.1.event.message"
+msgid "fnv:d526b00ce6a8ae17"
+msgstr "Als Ihr Euch in die Mitte stellt, entsteht ein Wirbelwind mystischer Energien, die Euch neue Kräfte geben und gleichzeitig auseinanderreißen. Dann verschwindet der Wirbelwind genauso schnell, wie er erschienen ist."
+
+msgctxt "object.24.47.1.event.message"
+msgid "fnv:a591cd2b79a9e20b"
+msgstr "Die Knochen eines vor langer Zeit gestorbenen Kriegers zerfallen bei Eurer Berührung und enthüllen einen Umhang, der in Euren Händen zu kribbeln scheint."
+
+msgctxt "object.75.57.1.event.message"
+msgid "fnv:21929d7d4864293b"
+msgstr "Ein alter Mann liegt kauernd zwischen den Bäumen, offensichtlich gebrochen und zerschmettert. Ihr helft ihm hoch und bietet ihm Wasser an. Er bedankt sich für Eure Freundlichkeit und seine letzten Kräfte schwinden. Im Moment des Todes berührt er Euch und Ihr fühlt ein leichtes Kribbeln."
+
+msgctxt "object.44.46.1.event.message"
+msgid "fnv:92fbd5275f1161de"
+msgstr "Mehrere verletzte Mönche verstecken sich im Unterholz. Ihr helft ihnen und sie bieten Euch ihre Dienste an."
+
+msgctxt "object.45.56.1.event.message"
+msgid "fnv:f0fbc95d42222684"
+msgstr "Etwas Leuchtendes fällt Euch ins Auge. Viel zu spät erkennt Ihr, daß das leuchtende Glitzern nicht das von Gold war, sondern das der Waffen einer Gruppe Oger! "
+
+msgctxt "object.61.74.1.event.message"
+msgid "fnv:46db4bd4b38a03fc"
+msgstr "Eine Stimme ertönt: \"Ihr habt das innere Heiligtum der Lords der Elemente entweiht! Die Syphilis möge Euch holen!\""
+
+msgctxt "object.75.24.1.event.message"
+msgid "fnv:af15e9a6c36c55c0"
+msgstr "Als Ihr Euch der Gnoll-Hütte nähert, lauert Euch ein Trupp auf."
+
+msgctxt "object.45.37.1.event.message"
+msgid "fnv:d8bf627fcf4c0c33"
+msgstr "Ihr seht ein sorgfältig verborgenes Kurzschwert. Es scheint mit Energie geladen zu sein."
+
+msgctxt "event.1.message"
+msgid "fnv:b4e83aa38327b5fe"
+msgstr "Eine Prüfung steht Euch bevor. Fünf Lords der Elemente haben unsere Welt als neue Heimat ausgesucht, um sie nach ihren Vorstellungen umzuformen. Nur wenn Ihr die fünf Element-Ringe der Existenz, Wasser, Feuer, Erde, Luft und Leere, durchschritten habt, seid Ihr fähig, diese Lords zu besiegen."
+
+msgctxt "event.2.message"
+msgid "fnv:f85722112cf25636"
+msgstr "Ein Magier, der den Lords der Elemente entkommen konnte, hat die mächtigen Bücher der Elementenmagie irgendwo in den Ringen versteckt. Da er versucht hat, sie zu verstecken, solltet Ihr vielleicht an Orten abseits des Weges danach suchen. Sie werden Euch von großem Nutzen sein, wenn Ihr sie findet."

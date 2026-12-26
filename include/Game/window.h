@@ -81,12 +81,14 @@ public:
     widget* GetWidget(i32 id);
     void SetFocus(i32 id);
     i32 GetFocus();
+    void ReplaceBackground();
 
 protected:
     static i32 HeroWindowHandler(message& msg);
 
 private:
     enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
+    void DarkenShadow() const;
     i32 SaveBackground();
     void RestoreBackground(bool update);
 
@@ -104,6 +106,9 @@ public:
     virtual void DrawWindow(bool update, i32 iLowID = MIN_WIDGET_ID,
                             i32 iHighID = MAX_WIDGET_ID);
     virtual void DoModal(bool fadeIn);
+    // Bring the area of these widgets from memory to the screen.
+    void ShowWidgets(i32 lowId, i32 highId) const;
+    void DrawReference();
 
 protected:
     void delete_widgets();

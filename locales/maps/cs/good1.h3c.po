@@ -1,0 +1,284 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good1.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:56d9840e5cf2dbaa"
+msgstr "Ať žije královna"
+
+msgctxt "campaign.description"
+msgid "fnv:ec4e20b2ebb6f9e6"
+msgstr "Když jsme se vylodili, naše dohady a pochyby se vyplnily. Země Erathie jsou po smrti mého otce rvány na kusy jejími sousedy."
+
+msgctxt "scenario.1.region"
+msgid "fnv:3a2f461765f11274"
+msgstr "Královna Catherine odjela získat vojenskou podporu od krále Gavina Magnuse z Bracady. Další generálové se prohánějí po krajině. Založ vojenskou základnu, shromáždi místní domobranu, zjisti rozsah Nighonské okupace a najdi místo, odkud podnikají nájezdy."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:643a0dce26100f9d"
+msgstr "Našim počátečním přistáním jsme dobyli a zničili předsunutou hlídku. Informace jsou skromné a nespolehlivé. Obyvatelé sousedních vesnic opouštějí svoje domovy. Ostatní přeživší vypravují historky, které si navzájem odporují. Vše nasvědčuje invazi z Nighonu. Shromáždi místní domobranu a urychleně ji vycvič. Znič každou nepřátelskou armádu, kterou potkáš. Počítáme s tím nejhorším. Počítáme s tím, že jsme ve válce."
+
+msgctxt "scenario.2.region"
+msgid "fnv:739f4bd5da3c83f9"
+msgstr "Zprávy od Andělů poblíž města Fair Feather si zaslouží naše prošetření. Jestli jsou ty pověsti pravdivé, pak musíme zajistit bezpečnost tohoto města a asi přesvědčit Anděly pro spojenectví s námi."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:0e6f223294053995"
+msgstr "Cestou směrem k hlavnímu městu Erathie, Steadwicku, jsme potkali sedláky mluvící o Fair Feather, městě na severu. I když je obléhané, zatím odolává Nighonskému vojsku. Zprávy nejsou zaručené, ale sedláci věří andělům, chránícím jejich město. Andělé se vyskytovali v Erathii již předtím. Během Kreeganova vpádu řídké zprávy vypravují o okřídlencích, masakrujících Kreeganova vojska. Zdá se, že nějací andělé se vrátili a už tu navždy zůstanou. Jak dlouho může Fair Feather odolávat Nighonským a Kreeganovým útokům, není známo. Jestliže Fair Feather padne, potenciální spojenci budou ztraceni."
+
+msgctxt "scenario.3.region"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "Krajina Gryfích útesů - chovné pozemky, z kterých pochází téměř veškerá populace Erathijských gryfů, jsou v současné době pod kontrolou armády složené z Nighonských a Kreeganských vojsk. Před několika generacemi byli gryfové klíčem k vybudování Erathie a dnes jsou klíčem k její znovuzískání."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c6fbf336195a92ec"
+msgstr "Každým rokem gryfové z celého okolního světa táhnou na Gryfí útesy. Armády krále Griffiního Srdce I. krotily gryfy a cvičily je pro válku. S těmito ohromnými šelmami král Griffiní Srdce sjednotil rozptýlené lidské kolonie a zformoval Erathii. Král Griffiní Srdce, obklopen svými ochočenými gryfy, hrál klíčovou roli v každé válce Erathie. Pro obranu Steadwicku nutně potřebujeme gryfy."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:576735d38750d779"
+msgstr "Návrat domů "
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:01b072ca7c590678"
+msgstr "Abys vyhrál, musíš najít a dobýt město Terraneus. Tvoji hrdinové mohou v tomto scénáři postoupit maximálně na 6. úroveň, ale tví 4 nejsilnější reci postupují bez bojovníků a artefaktů do dalšího scénáře."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:b6d608e96feff94e"
+msgstr "Před invazí nighonských Tyranů byla tato krajina chráněna několika erathijskými hrdiny. Nikdo však neví, kam se poděli."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:5aba134bc87f0350"
+msgstr "Je pravda, že se královna Catherine vrátila do Erathie?"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:e0effae4ec2fe4d8"
+msgstr "Slyšel jsem, že rytíř Gier je držen ve vězení severozápadně od Mirhamu."
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:9f7e1aaa82e76ebb"
+msgstr "Trosky z mnoha lodí krouží ve vírech oceánů. Kapitáni, kteří se z takového víru dostanou živí a zdraví, jsou považováni za hrdiny. Avšak většina posádky si myslí opak."
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:43902857714f3e77"
+msgstr "Mnohonásobné poděkování za záchranu našeho města."
+
+msgctxt "scenario.1.rumour.6"
+msgid "fnv:6dd498e67f04298a"
+msgstr "Mnoho měst v této zemi je pod nighonskou nadvládou."
+
+msgctxt "scenario.1.rumour.7"
+msgid "fnv:dee83f2f8cd7a393"
+msgstr "Chceš slyšet novinky ze Steadwicku?"
+
+msgctxt "scenario.1.rumour.8"
+msgid "fnv:2dbc0108386fecb9"
+msgstr "Padl Steadwick? Naše hlavní město je pod nighonskou nadvládou?"
+
+msgctxt "scenario.1.rumour.9"
+msgid "fnv:187c32faf327cb8a"
+msgstr "Je pravda, že víc než polovina Erathie podlehla Nighonu, Krewlodu a Tatalii?"
+
+msgctxt "scenario.1.rumour.10"
+msgid "fnv:955438b888786f84"
+msgstr "Viděli jsme obyvatele kobek démony. Eeofol musí být ve spojenectví s Nighonem."
+
+msgctxt "scenario.1.rumour.11"
+msgid "fnv:aaec21ffd4286b11"
+msgstr "Enroth se to nesmí dozvědět. Král Grifí srdce nezemřel přirozenou smrtí."
+
+msgctxt "scenario.1.rumour.12"
+msgid "fnv:256b09686a52287f"
+msgstr "Slyšel jsem, že král Griffiní Srdce zemřel po požití otráveného jídla."
+
+msgctxt "scenario.1.rumour.13"
+msgid "fnv:61ae00e2ec83fdaa"
+msgstr "Severně od Caryatidy je gryfí věž. Stala se jedním z prvních cílů invaze."
+
+msgctxt "scenario.1.rumour.14"
+msgid "fnv:dd22ed74d560d3f2"
+msgstr "Mám známého, který trénoval kopiníky ve strážnici severně od Caryatidy. Modlím se, aby přežil invazi."
+
+msgctxt "scenario.1.rumour.15"
+msgid "fnv:c53f962281a22948"
+msgstr "Slyšel jsem, že věž střelců severně od města Plinth je chráněna nejméně hordou troglodytů."
+
+msgctxt "scenario.1.rumour.16"
+msgid "fnv:fb941ce0afe61400"
+msgstr "I když jsme o klášteře severozápadně od Mirhamu nevěděli, doneslo se nám, že do jejich sídla byly nedávno poslány nepřátelské posily."
+
+msgctxt "scenario.1.rumour.17"
+msgid "fnv:df2e09cd47791471"
+msgstr "Nejlepší šermíři v Erathii jsou trénováni v kasárnách jihozápadně od Trailie."
+
+msgctxt "scenario.1.rumour.18"
+msgid "fnv:6a954beae92d8abe"
+msgstr "Na východ od Mirhamu bydlí ve velké chatrči kouzelník. Jeden z místních hrdinů mi řekl, že sleduje pohyb nepřátelských vojsk nad linii západních hor Bracady."
+
+msgctxt "scenario.1.rumour.19"
+msgid "fnv:fda59009fd8934e4"
+msgstr "Pokud jsi z Enrothu, měl bys vědět, že západní horské pásmo je hranicí mezi naší krajinou a národem Bracady."
+
+msgctxt "scenario.1.rumour.20"
+msgid "fnv:a31030f1d2d9037a"
+msgstr "Nedostali jsme žádnou výstrahu, přesto nás během noci obklíčili démoni z kobek. Někteří lidé věří, že sem jejich armády byly hromadně teleportovány."
+
+msgctxt "scenario.1.rumour.21"
+msgid "fnv:505885a323a988d4"
+msgstr "Nighon je za mořem, a my jsme žádné lodě neviděli."
+
+msgctxt "scenario.1.rumour.22"
+msgid "fnv:d338a47a4644853b"
+msgstr "Západně od Mirhamu je strážnice, kde verbují nováčky do erathijské armády"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.10.54.0.name"
+msgid "fnv:89bd1c2c8164da06"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.68.56.0.name"
+msgid "fnv:7c631cf8a13df338"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.35.35.0.name"
+msgid "fnv:e8920df4ed759c87"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.60.8.0.name"
+msgid "fnv:00587838b9199ccd"
+msgstr ""
+
+msgctxt "scenario.1.object.26.41.0.sign.text"
+msgid "fnv:7856b69c45a4bff8"
+msgstr ""
+"Plinth: Jihozápad.\n"
+"Mirham: Severovýchod."
+
+msgctxt "scenario.1.object.41.23.0.sign.text"
+msgid "fnv:b7022cce3db74a8f"
+msgstr ""
+"Trailia: Severovýchod.\n"
+"Mirham: Jihozápad."
+
+msgctxt "scenario.1.object.48.35.0.sign.text"
+msgid "fnv:5bea74b36f0970a2"
+msgstr ""
+"Mirham: Západ.\n"
+"Caryatid: Podél hor na východ, potom na jih."
+
+msgctxt "scenario.1.object.18.35.0.event.message"
+msgid "fnv:18e44bca074361a4"
+msgstr "Po porážce troglodytů osvobodili tví muži strážnici. Kopiníci, kteří zde přebývají, projevili přání bojovat po tvém boku."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.35.35.1.name"
+msgid "fnv:a2ba524ff615a7b8"
+msgstr ""
+
+msgctxt "scenario.1.town.35.35.1.event.1.message"
+msgid "fnv:7dc24cf374b235d6"
+msgstr "Karavana z povrchu přichází s tvou týdenní dodávkou dřeva."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:81b73393029a6ea8"
+msgstr "Zpráva od Catherine železné pěsti, královny Enrothu: \"Generále, všechny důkazy ukazují na vpád tyranů z nighonských kobek.\""
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:f5ea8b8af7181fab"
+msgstr "\"Tito lidé byli pod nighonskou vojenskou nadvládou posledních třicet dnů. Domníváme se, že kromě Plinthu jsou pod nighonskou nebo eeofolskou nadvládou i města Mirham a Trailia.\""
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:af53413c203ed660"
+msgstr "\"Další generálové se prohánějí krajinou a zvětšují rozlohu zabraného území. V této oblasti je tvůj úkol jednoduchý. Založit vojenskou základnu, shromáždit a urychleně vycvičit místní domobranu, určit rozsah nighonské okupace a zjistit, odkud podnikají nájezdy.\""
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:8d271091fd4b9e4d"
+msgstr "\"Pokud dokážete dobýt jejich hlavní základnu, my budeme moci rychle odstranit ostatní zbývající vojska. Hodně štěstí.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:fcfbdc971740e483"
+msgstr "Zvěd, který se vrátil z Mirhamu ke caryatidskému dvoru, podává zprávu:  \"Mirham je v držení eeofolských a nighonských vojsk.\""
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:e63f529957b0345f"
+msgstr "Jeden z tvých vojenských pobočníků k tobě přistoupil a podává ti svitek s poznámkou, že zvěd, který ho donesl, nemohl přijít osobně kvůli četným zraněním. Rozvinul jsi svitek a čteš: \"Plinth je okupován eeofolskými vojsky.\""
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:4dec30f0cbdd93b9"
+msgstr "Dorazil další zvěd, je ubožák celý pokrytý ranami od šípů a harpyjích drápů. Uvázal svého gryfa, pak přistoupil, poklekl a podal hlášení: \"Generále, Trailia je v moci nighonských zrůd.\""
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:95ca00ad35284df4"
+msgstr "Strážní andělé "
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f69ea0fc241a44ff"
+msgstr "Abys vyhrál, musíš dobýt všechna nepřátelská města a hrady a porazit všechny nepřátelské hrdiny. Tví hrdinové mohou postoupit maximálně na 12. úroveň a 8 nejlepších postupuje do závěrečného scénáře."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.19.18.0.name"
+msgid "fnv:6c059e95384736f4"
+msgstr ""
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8d080a918ae438e3"
+msgstr "Musíš dobýt město Fair Feather před nighonskými a eeofolskými vojsky. Na začátek jedna rada - měl bys být schopen přesvědčit anděly, aby ti pomohli znovu získat Erathii. Než vyrazíš ke Steadwicku, musíš tuto oblast zabezpečit."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:2d241d32cf7cb1cb"
+msgstr "Zvědové hlásí, že v této oblasti je několik vstupů do podzemních jeskyň. Takže je velmi pravděpodobné, že v podzemí nalezneš několik nighonských nebo eeofolských pevností."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e1fa691546597582"
+msgstr "Skála gryfů "
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:24c87a13a9ddb504"
+msgstr "Pro vítězství musíš obsadit všech 7 gryfích věží."
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:fb5cb7d218b9b420"
+msgstr "Slyšel jsem, že Steadwick byl napaden ďábly!"
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:06a57edca6123c63"
+msgstr "Bylo tam mnoho uprchlíků z východu. Většina z nich směřovala do bezpečí Steadwicku."
+
+msgctxt "scenario.3.object.37.64.0.sign.text"
+msgid "fnv:b80fa6670255bb95"
+msgstr "Stará gryfí cesta."
+
+msgctxt "scenario.3.object.29.8.0.event.message"
+msgid "fnv:f1fe9b24523ec36d"
+msgstr "Vypadá to, že tento průchod zatarasila lavina."
+
+msgctxt "scenario.3.object.46.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "Jeden z tvých vojáků náhle vykřikl: \"Past!\" Máš akorát tak čas tasit zbraň."
+
+msgctxt "scenario.3.object.25.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "Jeden z tvých vojáků náhle vykřikl: \"Past!\" Máš akorát tak čas tasit zbraň."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:14e39e6554192950"
+msgstr "Dřevo pro válečné cíle Tyranů z podzemních kobek."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "Krajina Gryfích útesů - chovné pozemky, z kterých pochází téměř veškerá populace erathijských gryfů, je v současné době pod kontrolou armády složené z nighonských a kreeganských vojsk. Před několika generacemi byli gryfové klíčem k vybudování Erathie a dnes jsou klíčem k jejímu znovuzískání."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:19b3d2d072a9a08a"
+msgstr "Nighonské a kreeganské ovládnutí této oblasti nelze brát na lehkou míru, ale musíš osvobodit gryfy, kteří byli donuceni sloužit nepříteli. Dostali jsme hlášení, že hlavní město Steadwick v obležení. Hrozí, že bude dobyto - budeme potřebovat pomoc gryfů."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9f66a70db8c88939"
+msgstr ""
+"Hledej gryfí věže na severu. Než se pohneš směrem k Steadwicku, musí být všechny v našich rukou.\n"
+"Hodně štěstí."

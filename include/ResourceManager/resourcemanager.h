@@ -1,6 +1,8 @@
 #ifndef HOMM3_RESOURCEMANAGER_H
 #define HOMM3_RESOURCEMANAGER_H
 
+#include <string>
+
 #include "fixed_ints.h"
 #include "resource.h"
 #include "sample.h"
@@ -54,6 +56,18 @@ inline void Dispose(resource* item)
     if (item)
         item->Dispose();
 }
+
+// Search the language archive at path before the game's archives, or no
+// language archive for NULL. Each cached resource that the previous or
+// the new archive holds is reloaded in place. False if path cannot be
+// opened; the selection then stays as it was.
+bool SelectLanguageArchive(const char* path);
+
+// A copy of a font of the language archive at path or, for NULL, of the
+// game's own archives, whatever language is selected. NULL if it is not there.
+font* LoadFontOf(const char* path, const char* name);
+// The same for the bytes of a text file. False if it is not there.
+bool ReadTextOf(const char* path, const char* name, std::string& data);
 
 LODFile* PointToSpriteResource(const char* name);
 LODFile* PointToBitmapResource(const char* name);

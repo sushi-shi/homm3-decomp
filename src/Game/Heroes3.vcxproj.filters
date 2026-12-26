@@ -69,6 +69,12 @@
     <ClCompile Include="..\ResourceManager\bitmap816.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\ResourceManager\charset.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ResourceManager\codepage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="border.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -234,16 +240,25 @@
     <ClCompile Include="kbwin.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="language.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="levelupwindow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\ResourceManager\lodfile.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\ResourceManager\messages.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="mainmenu.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="mapcell.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="maptext.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="misc.cpp">
@@ -271,6 +286,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="overview.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="owntext.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\ResourceManager\palette.cpp">
@@ -420,9 +438,6 @@
     <ClCompile Include="tradpost.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="u2dvers.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="university_window.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -445,6 +460,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="wingraph.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Platform\Windows\WinMain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="winmgr.cpp">
@@ -531,6 +549,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ResourceManager\charset.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\bitset_iterator.h">
@@ -752,7 +773,13 @@
     <ClInclude Include="..\..\include\Game\kbwin.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\packed_words.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\keycolor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\language.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\levelupwindow.h">
@@ -762,6 +789,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\lodfile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ResourceManager\messages.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\mainmenu.h">
@@ -1047,9 +1077,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\tradpost.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\u2dvers.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Editor\Uncopyable.h">

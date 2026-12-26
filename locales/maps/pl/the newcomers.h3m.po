@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the newcomers.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:c0937a6c9467fce1"
+msgstr "Nowi przybysze"
+
+msgctxt "map.description"
+msgid "fnv:298180a781c56de4"
+msgstr "Problemem ostatniego roku była gospodarka rabunkowa. Dwanaście miast zajmuje już wzgórza Magariańskie, które zawsze były za małe. Bogactwa tej ziemi są bardzo niewielkie. Te nowe miasta zajmują ziemię, która ci się prawnie należy. Musisz podjąć walkę i odebrać, co twoje."
+
+msgctxt "object.19.13.0.event.message"
+msgid "fnv:21d306ed0f322119"
+msgstr "Ostra i zimna bryza wieje ci w twarz. Mróz przenika ci płuca, gdy wdychasz zimne górskie powietrze. Słońce odbijające się od wyniosłych, pokrytych śniegiem szczytów niemal cię oślepia. Mrużysz oczy i rozglądasz się. Po smrodzie w powietrzu orientujesz się, że kopalnia jest blisko."
+
+msgctxt "object.14.16.0.event.message"
+msgid "fnv:0825af32a42a22c4"
+msgstr "Na końcu drogi leży hałda siarki. Wygląda, że jest niczyja, chociaż nie wydaje się być porzucona. Szukasz jakichkolwiek znaków obecności właścicieli. Na siarce są stare ślady stóp, które wyglądają, jakby miały już wiele dni. Przypominasz sobie, co mówił goniec o nieoznakowanych, ale strzeżonych kopalniach."
+
+msgctxt "object.2.19.0.event.message"
+msgid "fnv:d9e51ca5a8b044db"
+msgstr "Gdy wypatrujesz w dali w nowe miasto, twoje ręce zaciskają się szybko w pięści. Ta złowieszcza stęchlizna nie wróży nic dobrego, na razie przyniosła twojej ziemi tylko brud i zniszczenie. Twój koń wpatruje się w dym, rozdyma chrapy i pożywia się kępką dobrej trawy. Nadszedł czas, aby z tym skończyć. Raz na zawsze. "
+
+msgctxt "object.24.25.0.event.message"
+msgid "fnv:e604cd3c9ea4af51"
+msgstr "Zawsze miałeś się za ryzykanta i wreszcie się to opłaciło."
+
+msgctxt "object.33.21.0.event.message"
+msgid "fnv:4f3d0aae73e1fb46"
+msgstr "Pamiętasz, że jako dziecko przyjeżdżałeś tu każdej zimy ze swoim ojcem, aby bawić się w śniegu. Myślałeś wtedy, że będziesz tu przywoził własne dzieci, aby podtrzymać tradycję. Te plany już nigdy się nie ziszczą. Kopalnia zniszczyła miejsce, z którym wiąże się tyle cudownych wspomnień."
+
+msgctxt "event.1.message"
+msgid "fnv:35103ce6a623e66f"
+msgstr "Od lat ta ziemia była krynicą zysku dla wszystkich, którzy zamieszkiwali ten zakątek Antagarichu. Jednak w ciągu ostatniego roku rabunkowa gospodarka zmieniła diametralnie jej oblicze. Przestronna niegdyś ziemia, na której było sześć miast i mnóstwo wszystkiego, co potrzebne do szczęścia, stała się zatłoczoną do granic możliwości Mekką przemysłu wydobywczego. O skali prac może świadczyć szybkość z jaką wyczerpują się bogate złoża. Na niewielkim obszarze wzgórz Magariańskich tłoczy się teraz 12 miast. Jako jeden z pionierów tej ziemi, nie potrafisz żyć w takiej ciasnocie. Twoje stada nie mają się już gdzie paść. Płody jakie daje ta ziemia są znikome, ale zgodnie z prawem należy ona do ciebie. Jest spuścizną po twoich przodkach. Musisz oczyścić swoje włości z tych miast. "
+
+msgctxt "event.2.message"
+msgid "fnv:5636a4c5c7087db3"
+msgstr "Jaki piękny dzień. Lekka mgiełka unosi się nad łąkami otaczającymi miasto. Próbujesz zachłysnąć się głęboko czystym górskim powietrzem. Straszliwy odór wypełnia twoje nozdrza, a oczy zaczynają ci łzawić, zanim się orientujesz, że to nie jest lekka mgiełka, a mieszanina dymu, czadu i wyziewów palonej siarki. Widzisz, jak dym bucha z sąsiedniego miasta i zauważasz, że pokrywa całą łąkę, która otacza twoje miasto."
+
+msgctxt "event.3.message"
+msgid "fnv:b6eb57ce9d821eaf"
+msgstr "Przybył goniec z wiadomością, że rozwój nowych miast nabiera coraz większego tempa. Nic ich nie powstrzyma. Goniec wyraźnie utyka na lewą nogę. Zauważasz ślady krwi i czerwoną plamę w miejscu, gdzie stał. "
+
+msgctxt "event.4.message"
+msgid "fnv:e30f63d7c305cf94"
+msgstr "Załamuje się i opowiada ci o straszliwych bestiach zamieszkujących nowe miasta. \"Gdy szedłem tu, napadła mnie złowroga bestia z głęboko osadzonymi, ciemnymi oczami\". Płacze, trzymając głowę w dłoniach. Gdy zaczynasz opatrywać mu rany, opowiada ci plany przywódców nowych miast. Zamierzają wywołać wojnę, aby za wszelką cenę zająć tę ziemię."
+
+msgctxt "event.5.message"
+msgid "fnv:caa5fcdeee57a36b"
+msgstr "Mówi dalej, łkając: \"Nie przepuszczają NIKOGO przez granice swoich miast, jeśli nie stoczy walki. Miasta te są bardzo tajemnicze. Ich mieszkańcy nie zostawiają żadnego śladu swoich podróży. Sprawują kontrolę nad większością kopalni, ale większość z nich pozostaje nieoznaczona, choć są pilnie strzeżone. Wydaje się, że nie wysyłają żadnych oddziałów, ale mimo to jakoś prowadzą dalej działalność wydobywczą. "
+
+msgctxt "event.6.message"
+msgid "fnv:5aa8c83af3fc2fd2"
+msgstr "Nie chcą, aby ktokolwiek dowiedział się kim, a nawet - czym są.  Trzeba ich czym prędzej powstrzymać! Inaczej zagłodzą nas na śmierć lub pozabijają w walce. Radzę przygotować się do wojny\". Wyrażasz uznanie dla chłopaka, że przyniósł wszystkie informacje, których potrzebowałeś. Kończysz opatrywać jego poważnie zranioną nogę. Wstaje i jest nawet w stanie chodzić. Wysyłasz go do domu, aby dostarczył wieści załodze miasta. "
+
+msgctxt "event.7.message"
+msgid "fnv:86cf2902ae561a47"
+msgstr "Rozkazujesz gońcowi, aby pobiegł do miasta i przekazał, co sądzisz o budzącym cię codziennie odorze palonej siarki. Kończysz wiadomość stwierdzeniem, że jeśli nie przestaną cię truć, będziesz musiał podjąć bardziej drastyczne kroki."

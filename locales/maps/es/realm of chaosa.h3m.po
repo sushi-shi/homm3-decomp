@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: realm of chaosa.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:d2b3528920e83c6a"
+msgstr "El reino del Caos (Aliados)"
+
+msgctxt "map.description"
+msgid "fnv:1024416201dbf632"
+msgstr "El Bien quiere destruir al Mal, los neutrales quieren quedarse con todo y el Mal quiere destruir el mundo. Naturalmente, todo el mundo tiene un plan para llevar a cabo su misión."
+
+msgctxt "object.9.7.0.sign.text"
+msgid "fnv:97998c13a9cd20c2"
+msgstr "Bajo las llanuras heladas se encuentra el portal al mundo subterráneo. ¡Larga vida a las fuerzas de la luz!"
+
+msgctxt "object.48.3.0.monster.message"
+msgid "fnv:e363c68364b943d0"
+msgstr "Les ves jugar con un brillante collar y decides que lo quieres para ti."
+
+msgctxt "object.57.62.0.sign.text"
+msgid "fnv:bce5a97ebc351a50"
+msgstr "Por aquí, mejores tropas."
+
+msgctxt "object.46.34.1.sign.text"
+msgid "fnv:5abe3299fa88e129"
+msgstr "¡Prohibido el paso!"
+
+msgctxt "object.51.65.1.sign.text"
+msgid "fnv:b76e4f435a66b9a1"
+msgstr "Cuidado con los buenos."
+
+msgctxt "object.9.22.1.event.message"
+msgid "fnv:3b64b4e6027ca14f"
+msgstr "Este fue el escenario de una cruenta batalla. Un caballero de gran bondad luchó, y perdió, contra las fuerzas del mal. Con su último aliento, maldijo la oscuridad. Hoy en día, la maldición sigue vigente."
+
+msgctxt "object.23.39.1.event.message"
+msgid "fnv:97e2abc4f5d3dc4d"
+msgstr "Al entrar en esta zona, atraviesas la tierra que da su poder mágico a este vergel subterráneo. Esta es la fuente del poder de Shangri-La."
+
+msgctxt "object.18.43.1.sign.text"
+msgid "fnv:9d98ed38b606737c"
+msgstr "Prohibido verter escombros bajo multa de 500 piezas de oro."
+
+msgctxt "object.18.38.1.event.message"
+msgid "fnv:498c1a086eddecdb"
+msgstr "Un elfo, en un curioso uniforme azul, sale de los arbustos mientras limpiáis vuestras armas. Os mira severamente y dice \"Os hemos pedido que no arrojarais escombros. No es fácil mantener la zona en condiciones. Debéis pagar una multa de 500 piezas de oro\". No os queda más remedio que obedecer."
+
+msgctxt "object.23.43.1.sign.text"
+msgid "fnv:f930268da0e7ca66"
+msgstr "Bienvenido a Shangri-La."
+
+msgctxt "event.1.message"
+msgid "fnv:f7ca1282b62859a3"
+msgstr "Han llegado noticias de que los señores del Mal se han aliado contra vosotros. Para derrotarles, habéis formado una alianza."
+
+msgctxt "event.2.message"
+msgid "fnv:e17297c0cec78d4f"
+msgstr "Has encontrado un camarada que te ayudará a hacerte rico. Aprovecha la guerra entre el Bien y el Mal para conseguir todos los tesoros que puedas."
+
+msgctxt "event.3.message"
+msgid "fnv:a219376a41b99307"
+msgstr "Durante muchos años, has discutido con tus dos vecinos sobre la mejor forma de conquistar el mundo. Tras un par de desafortunados \"accidentes\", has conseguido ponerles de tu parte. Ha llegado la hora de conquistar el mundo."

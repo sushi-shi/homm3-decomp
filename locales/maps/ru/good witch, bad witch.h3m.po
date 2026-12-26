@@ -1,0 +1,210 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good witch, bad witch.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:aa13010a7b475f2d"
+msgstr "Добрая ведьма, злая ведьма"
+
+msgctxt "map.description"
+msgid "fnv:e210935a0a623518"
+msgstr "Гульчерия, самая злая ведьма востока, решила расширить свои границы, позвав для усиления магов c далекого юга. Как только подкрепление поспеет к ней, все будет потеряно. Будучи Глиндой, доброй ведьмой запада, останови ее, пока есть время.   "
+
+msgctxt "player.1.start.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "Глинда "
+
+msgctxt "player.1.hero.120.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "Глинда "
+
+msgctxt "player.2.start.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr "Гульчерия"
+
+msgctxt "player.2.hero.121.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr "Гульчерия"
+
+msgctxt "player.2.hero.123.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr "Кузен Дявола"
+
+msgctxt "town.107.73.0.name"
+msgid "fnv:ef31058adb652985"
+msgstr "Восточная ведь"
+
+msgctxt "town.107.73.0.event.1.message"
+msgid "fnv:dd703c8b40d6e8f3"
+msgstr "Некроманты вознаграждают злую ведьму."
+
+msgctxt "object.106.74.0.hero.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr "Гульчерия"
+
+msgctxt "object.106.74.0.hero.biography"
+msgid "fnv:f45e0848060d7f0c"
+msgstr "Гульчерия самая злая ведьма Востока, в ее планы входит захватить все пространство с помощью некромантов с юга. Только Глинда с ее знанием алхимии способна остановить ее."
+
+msgctxt "object.38.39.0.hero.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr "Глинда "
+
+msgctxt "object.36.39.0.sign.text"
+msgid "fnv:43c060c04478b9a3"
+msgstr "Серая кирпичная дорога."
+
+msgctxt "object.13.43.0.event.message"
+msgid "fnv:6de2ac19885f6438"
+msgstr "Увидев прекрасную поляну маков, ты зазевала и неожиданно впала в глубокий сон. Немного спустя ты проснулась, чувствуя странное ощущение, внезапно великое множество ростков опутали тебя со всех сторон."
+
+msgctxt "town.11.60.0.name"
+msgid "fnv:86e5c289b190b66e"
+msgstr "Город карликов"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:0f3e9dafe861ffac"
+msgstr "К югу от города карликов."
+
+msgctxt "object.72.15.0.event.message"
+msgid "fnv:b4bad156fda2950b"
+msgstr "Войска Гульчерии устроили тебе засаду."
+
+msgctxt "object.63.61.0.sign.text"
+msgid "fnv:7dd7bb9dcfbda055"
+msgstr "Каньон Гаргуль. Держись подальше!"
+
+msgctxt "object.62.61.0.event.message"
+msgid "fnv:e6193d3a6b5ba65c"
+msgstr "Гаргульи спустились с гор и атакуют!"
+
+msgctxt "object.0.32.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Големы заняли позицию между кристаллами и атакуют."
+
+msgctxt "object.3.33.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Големы заняли позицию между кристаллами и атакуют."
+
+msgctxt "object.3.31.0.sign.text"
+msgid "fnv:b466ec651b231823"
+msgstr "Поля с кристаллами. Оберегайся стражников!"
+
+msgctxt "object.2.71.0.monster.message"
+msgid "fnv:7d9b04d7650d0e61"
+msgstr "Эльфы охотно присоединяются к тебе в борьбе против ведьмы и отдали тебе свои запасы в награду."
+
+msgctxt "object.3.81.0.event.message"
+msgid "fnv:969601002b9897a1"
+msgstr "Орда монахов стоящая пред вратами требует ресурсов, что бы пройти в школу. Тебе лучше дать им то, что они хотят, иначе тебе придется очень туго."
+
+msgctxt "object.16.52.0.sign.text"
+msgid "fnv:76bbde67ec0f8289"
+msgstr "Отступление карликов"
+
+msgctxt "object.66.37.0.sign.text"
+msgid "fnv:f984c639a919def1"
+msgstr "Каньон Гарпий."
+
+msgctxt "object.87.48.0.box.message"
+msgid "fnv:b55e27235cc0a217"
+msgstr "Ты нашла несколько ржавых големов в сундуке. Если ты дашь им немного масла, они вернутся к жизни и присоединяться к тебе."
+
+msgctxt "object.11.32.0.event.message"
+msgid "fnv:3806ce639d00195d"
+msgstr "Ты обнаружила группу дрожащих Гноллов не далеко от дороги. После часа добросердечного разговора, они осмелели и решили присоединиться к тебе. "
+
+msgctxt "object.74.47.0.sign.text"
+msgid "fnv:dfdad37a48472964"
+msgstr "Заброшенное болото"
+
+msgctxt "object.107.65.0.artifact.message"
+msgid "fnv:3b1156b067353c8b"
+msgstr "При твоем приближении останки небольшой группы зеленых драконов налетели на тебя. Ты хочешь сразиться с ними?"
+
+msgctxt "object.102.63.0.sign.text"
+msgid "fnv:f0cc05b1982138ca"
+msgstr "Тайник Касаров. Держись подальше!"
+
+msgctxt "object.74.54.0.sign.text"
+msgid "fnv:1431efb433020658"
+msgstr "Берегись этого дьявольского леса!"
+
+msgctxt "object.25.22.0.monster.message"
+msgid "fnv:7e48c06d697d2eb6"
+msgstr "Рыцари дьявола с севера приветствуют тебя и потом нападают."
+
+msgctxt "object.26.64.0.sign.text"
+msgid "fnv:db4d5cded381a836"
+msgstr "Склады карликов."
+
+msgctxt "object.44.51.0.sign.text"
+msgid "fnv:c3013c2c861b02a1"
+msgstr "Запасной источник"
+
+msgctxt "object.5.63.0.sign.text"
+msgid "fnv:4e755aaa1db34cda"
+msgstr "Пруд карликов. Плавать запрещено!"
+
+msgctxt "town.39.38.0.name"
+msgid "fnv:29b14ac71272f84a"
+msgstr "Изумрудный гор"
+
+msgctxt "object.97.41.0.event.message"
+msgid "fnv:1a64d247cb2deaec"
+msgstr "Когда ты подошла поближе к могиле, ты заметила брошь с написанным на ней словом \"Глинда\"."
+
+msgctxt "object.40.9.0.monster.message"
+msgid "fnv:d03566ee87c3dd12"
+msgstr "Гаргульи с севера уставились на тебя, обозвав неприличными словами и показав оскорбительные жесты, они набросились на тебя."
+
+msgctxt "object.94.74.0.event.message"
+msgid "fnv:fc55368f68ccbadb"
+msgstr "Этот гарнизон построен для Гульчерии; возможно тебе надо просто уйти. "
+
+msgctxt "object.75.57.0.event.message"
+msgid "fnv:97cd02de957c34c8"
+msgstr "Ты нашла яблоко и сорвала его. \"Тебе понравится, если с тебя что-нибудь сорвут?\" пронзительно вскрикнуло дерево. Внезапно на тебя набросились окружающие деревья."
+
+msgctxt "object.92.36.0.hero.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr "Кузен Дявола"
+
+msgctxt "object.32.31.0.event.message"
+msgid "fnv:edbcef50828e9c99"
+msgstr "Нечисть, появилась из песка и атаковала тебя. Очевидно, злая ведьма приложила свою руку.  "
+
+msgctxt "object.96.78.0.guard.proposal"
+msgid "fnv:bff8d90c7b5759bd"
+msgstr "Усталый старый охранник сказал: \"Только с разгромом дьявольских Гаргулей на севере, дорога может стать свободной\". "
+
+msgctxt "object.96.78.0.guard.progress"
+msgid "fnv:bb48b922e5a8c961"
+msgstr "Усталый старый охранник, посмотрев на тебя, сказал: \"Я ничего не слышал о том, что северные Гаргули разгромлены, поэтому путь до сих пор закрыт\"."
+
+msgctxt "object.96.78.0.guard.completion"
+msgid "fnv:8c6037b54566c4c7"
+msgstr "Новость о том, что ты разгромила северных Гаргулей, быстро облетела землю. Хочешь ли ты пройти?"
+
+msgctxt "object.96.79.0.event.message"
+msgid "fnv:1617c850360dc0c7"
+msgstr "Ты натолкнулась на небольшой водоем с кристально чистой водой и несколькими вещами на берегу. Надев на себя одежду, ты определила, что возможно, когда-то, она принадлежала ведьме, и ты заметила небрежно написанную надпись на берегу водоема. Там было написано, \" Я тааааюююю...\" "
+
+msgctxt "object.97.77.0.event.message"
+msgid "fnv:15fbd8a231335374"
+msgstr "Гаргульи преданные Гульчерии вылезли из болота и напали на тебя."
+
+msgctxt "event.1.message"
+msgid "fnv:610ab7f772e23d24"
+msgstr "Как только ты отправился в поход, чтобы остановить Гульчерию, верный тебе пес из Ада Тото и небольшая группа его друзей присоединяются к тебе."
+
+msgctxt "event.2.message"
+msgid "fnv:7f6a494a642b343d"
+msgstr "Отдаленный голос прокудахтал: \"Я достану тебя, моя прелесть, и твоего Тото тоже\". Хохот постепенно исчез где-то далеко."
+
+msgctxt "event.3.message"
+msgid "fnv:f635803963216b67"
+msgstr "Группа карликов, которых сильно оскорбила Гульчерия, пожертвовали тебе 2000 слитков золота на то, чтобы ты уничтожила ее."

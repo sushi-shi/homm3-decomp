@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: reclamation allied.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:4d67f4b3f57988fb"
+msgstr "Rückforderung (Team)"
+
+msgctxt "map.description"
+msgid "fnv:d42ce531252199ed"
+msgstr "Vor langer Zeit wurden drei Nationen von Eindringlingen angegriffen und vom Land Ihrer Väter vertrieben. Die siegreiche Nation hat sich seitdem in kleinere Königreiche aufgeteilt. Jetzt sind die alten Völker zurück, ihre Heimat zurückzuerobern. Allerdings wollt Ihr nicht weggeben, was Euch gehört."
+
+#. same: the release has the same text
+msgctxt "town.16.38.0.name"
+msgid "fnv:a5263a848037063e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.10.57.0.name"
+msgid "fnv:4979a7cfcbb374b1"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.49.62.0.name"
+msgid "fnv:be8ece61fa3ccc41"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.136.47.0.name"
+msgid "fnv:9ec0d7011aeccb50"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.116.104.0.name"
+msgid "fnv:a7377b68a2079100"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.95.63.0.name"
+msgid "fnv:de23705ad1f1671f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.49.20.0.name"
+msgid "fnv:25027180a7f1ee66"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.128.38.0.name"
+msgid "fnv:752002714ec04e2c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.105.136.0.name"
+msgid "fnv:685836fe7e70755c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.23.18.0.name"
+msgid "fnv:fe720b70fbf31694"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.140.6.0.name"
+msgid "fnv:45f50be8362d8909"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.42.84.0.name"
+msgid "fnv:28e94ef6fac0f4a3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.62.46.0.name"
+msgid "fnv:795c3760cf86c590"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.91.79.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr ""
+
+msgctxt "object.84.29.0.sign.text"
+msgid "fnv:5e1918cc92069806"
+msgstr "Willkommen in Kanada!"
+
+#. same: the release has the same text
+msgctxt "town.120.73.0.name"
+msgid "fnv:a609d6d77736c149"
+msgstr ""
+
+msgctxt "object.23.77.0.sign.text"
+msgid "fnv:55c5f53297ae6f99"
+msgstr "Sie verlassen jetzt Kalifornien. Bitte verhalten Sie sich wieder normal."
+
+#. same: the release has the same text
+msgctxt "town.46.48.0.name"
+msgid "fnv:3642fc9d1abb8860"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.89.17.0.name"
+msgid "fnv:06aef3d3edaa116d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.68.133.0.name"
+msgid "fnv:d71f066efc4e5eba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.41.101.0.name"
+msgid "fnv:23a91e500ede283a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.55.98.0.name"
+msgid "fnv:ff9a0afefa88fbbb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.14.78.0.name"
+msgid "fnv:27d831e0cbb420d4"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b908a6cfc0ae14a0"
+msgstr ""
+"Vor langer, langer Zeit wurden drei Nationen von Eindringlingen angegriffen und vom Land Ihrer Väter vertrieben. Sie waren daraufhin gezwungen, auf den Inseln im Süden und den Eiswüsten im Norden zu leben. Die siegreiche Nation hat sich seitdem in kleinere Königreiche aufgeteilt, die unter der Führung von vier Hauptkönigen lose verbunden sind.\n"
+"\n"
+"Vor kurzem hat ein Vulkanausbruch das Land der Siedler vernichtet. Sie Siedler kehren nun zurück, um ihr Land zurückzuverlangen, das ihren Vätern vor langer Zeit gestohlen wurde. Allerdings geben die derzeitigen Bewohner keine Handbreit nach. Sie behaupten, nicht diejenigen gewesen zu sein, die das Land gestohlen haben, da all dies schon vor Tausenden von Jahren passiert ist. Da keine der beiden Seiten bereit war nachzugeben, ist es zum Krieg gekommen."

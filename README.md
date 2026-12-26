@@ -1,131 +1,124 @@
 # Heroes of Might and Magic III: New World
 
-This branch is for large refactors of Heroes III Complete 4.0 and for ports to
-other systems. The game must keep playing the same as the original.
+Heroes III Complete 4.0 for Linux, the Mac and the browser, built from the
+reconstructed C++ source. The game plays the same as the original and uses the
+same maps and saved games. You can switch between ten languages while playing.
+Network games do not work yet.
 
-The first port, to Linux and the browser, is in
-[pull request #328](https://github.com/sushi-shi/homm3-decomp/pull/328). Until
-it is merged, this branch builds the same Windows programs as the
-[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0).
+You need your own copy of Heroes III Complete, from GOG or Steam. The maps,
+graphics and sound come from there.
 
-You need your own copy of the game for the maps, graphics and sound.
+## Play on Linux
+
+With [Nix](https://nixos.org/download):
+
+```sh
+nix run .#play -- /path/to/Heroes3
+```
+
+The path is the installed game's folder, the one with `Data`, `Maps` and `MP3`.
+It is remembered, so the next time `nix run .#play` is enough.
+
+Saved games and settings are in `~/.local/share/homm3`. When something goes
+wrong, the newest folder in `~/.local/share/homm3/sessions` has a log, a
+recording of what you did and, after a crash, the last picture. Please attach it
+to your report. `nix run .#play -- --replay <that folder>` plays it again.
+
+If Nix says that `nix-command` or `flakes` is disabled, add
+`--extra-experimental-features 'nix-command flakes'` after `nix`.
+
+## Play on a Mac
+
+This version is new. It builds and passes its tests, but nobody has played it on
+a Mac yet.
+
+You need Apple's command line tools (`xcode-select --install`),
+[CMake](https://cmake.org) and [Ninja](https://ninja-build.org):
+
+```sh
+tools/mac/build.sh
+open "build/mac/Game/Heroes III.app"
+```
+
+The first start asks for the installed game's folder, the one with `Data`,
+`Maps` and `MP3`. You can copy it from a Windows computer. Saved games,
+settings and recorded sessions are in `~/Library/Application Support/homm3`.
+[More about the Mac version](docs/porting.md#the-mac)
+
+## Play in the browser
+
+```sh
+HOMM3_DATA=/path/to/Heroes3 nix run .#wasm
+nix develop .#wasm -c node web/serve.mjs build/wasm/Game
+```
+
+Then open `http://127.0.0.1:8080/heroes3.html` and choose the folder of your
+game. The page reads the files on your computer and uploads nothing.
+[More about the browser version](docs/porting.md#the-browser)
+
+## Languages
+
+Besides English, the game can switch to Czech, French, German, Italian, Polish,
+Russian, Spanish, and Simplified and Traditional Chinese in System Options. The
+translations come from the official releases, so you need a copy of the release
+in that language. [How to make a language pack](docs/localization.md#language-packs)
+
+A map can carry its texts in several languages.
+[How to translate a map](docs/map-texts.md#translate-a-map)
+
+## Build
+
+| Command | Result |
+| --- | --- |
+| `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` | Linux: `build/linux/Game/heroes3`, and its tests |
+| `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
+| `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html`, and its tests |
+| `nix run .` | Windows, with Visual C++ 6.0: `build/src/Game/HEROES3.EXE` |
+| `nix run .#cxx17` | Windows, with Clang: `build/cxx17/src/Game/HEROES3.EXE` |
+
+The two Windows commands also build the map editor and the campaign editor, as
+on the [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
+The editors are not ported to other systems.
+
+On Windows, you can also open [src/Heroes3.sln](src/Heroes3.sln) in
+[Visual Studio](docs/visual-studio.md) 2022 or newer.
+
+`-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
+The Linux, Mac and browser versions always correct its
+[drawing mistakes](docs/porting.md#drawing).
+
+### Build without Nix
+
+For Linux and the browser, see
+[Build and run on Linux](docs/porting.md#build-and-run-on-linux) and
+[in the browser](docs/porting.md#build-and-run-in-the-browser). For Windows,
+follow the
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build-without-nix).
 
 ## Reading the source
 
 | Folder | Contents |
 | --- | --- |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
+| [src/Platform](src/Platform) | Window, sound, movies and files on each platform: [Windows](src/Platform/Windows), Linux, the Mac and the browser |
 | [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
 | [src/CampaignEditor](src/CampaignEditor) | The campaign editor |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
 | [vendor](vendor) | Victor, zlib and SDK headers |
 
-- [Bugs in the original game](docs/bugs.md) and [the ones a build option fixes](docs/optional-fixes.md)
+- [How the port works](docs/porting.md)
+- [Bugs in the original game](docs/bugs.md)
 - [Dead code](docs/dead-code/README.md)
 - [What came from Heroes II](docs/heroes2.md)
 - [What changed since Shadow of Death](docs/versions.md)
 - [Limits on map size, heroes and armies](docs/engine-limits.md)
 - [File formats](docs/formats/README.md)
 
-## Build
-
-On Linux with [Nix](https://nixos.org/download):
-
-| Command | Compiler | Folder |
-| --- | --- | --- |
-| `nix run .` | Visual C++ 6.0 SP3 under Wine | `build` |
-| `nix run .#cxx17` | Clang 21 | `build/cxx17` |
-
-Both build the game. Add names for the editors, or the paths of your own
-executables to get the original icons and toolbar pictures. Without them the
-pictures are grey.
-
-```sh
-nix run .#cxx17 -- all
-nix run .#cxx17 -- h3maped h3ccmped
-nix run .#cxx17 -- /path/to/HEROES3.EXE /path/to/h3maped.exe
-```
-
-In the folder from the table, the game is `src/Game/HEROES3.EXE`, the map
-editor `src/Editor/h3maped.exe` and the campaign editor
-`src/CampaignEditor/h3ccmped.exe`.
-
-If Nix says that `nix-command` or `flakes` is disabled, add
-`--extra-experimental-features 'nix-command flakes'` after `nix`.
-
-## Run
-
-Rename the `HEROES3.EXE` in your game folder, copy the built one there and
-start it. On Linux, use `wine HEROES3.EXE`.
-
-The Clang build also needs `VCRUNTIME140.dll`. On Windows, install the x86
-Visual C++ Redistributable. On Linux, Wine has its own version. If an error
-inside the game crashes it there, install Microsoft's DLL in your Wine prefix
-and start the game with `WINEDLLOVERRIDES="vcruntime140=n,b"`.
-
-## Build without Nix
-
-You need CMake 3.20 or newer, Ninja, Python 3 and the
-[toolchain](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3),
-which is Visual C++ 6.0 SP3 with the DirectX 7 SDK. The editors also need
-`homm3-mfc42-sp3.tar.xz` from the same page.
-
-`nix develop` opens a shell that has all of this, with the two variables set.
-
-```sh
-export HOMM3_MSVC_DIR=/path/to/VC98
-export HOMM3_MSVC_OVERLAYS=/path/to/homm3-mfc42-sp3
-
-# Visual C++ 6.0. On Linux this needs Wine with 32-bit support.
-cmake -S . -B build -G Ninja
-cmake --build build --target Heroes3
-
-# Clang. This needs clang-cl, lld-link and the other LLVM 21 tools, but not Wine.
-cmake -S . -B build/cxx17 -G Ninja -DHOMM3_CXX17=ON
-cmake --build build/cxx17 --target Heroes3
-```
-
-On Windows, run the Visual C++ 6.0 commands in its own command prompt with the
-SDK on `INCLUDE` and `LIB`, and leave out the two variables.
-
-| Option | Meaning |
-| --- | --- |
-| `--target MapEditor`, `--target CampaignEditor` | Build an editor. Without `--target`, everything is built. |
-| `-DHOMM3_FIX_BUGS=ON` | Fix [these bugs](docs/optional-fixes.md). |
-| `-DHOMM3_CHECK_GAME_DISC=ON` | Ask for the CD, like the original. |
-| `-DHOMM3_ASSERTIONS=ON` | Turn on the original `assert` checks. The program stops when one fails. |
-| `-DHOMM3_WARNINGS_AS_ERRORS=ON` | Stop at compiler warnings. The Nix commands do this. |
-| `-DHOMM3_GAME_EXE=...`, `-DHOMM3_H3MAPED_EXE=...`, `-DHOMM3_H3CCMPED_EXE=...` | Take the icons and other pictures from your executables. |
-
-The Clang build uses the C++17 language with the standard library of
-Visual C++ 6.0, so newer library headers are not available.
-
-### Visual Studio
-
-Open [src/Heroes3.sln](src/Heroes3.sln) in Visual Studio 2022 or newer and
-choose Build > Build Solution. You need the workload "Desktop development with
-C++", MFC and Python 3. The programs are in `build\vs`.
-[Building with Visual Studio](docs/visual-studio.md) has the details and lists
-what differs from the original compiler.
-
-### Visual C++ 6.0
-
-Write the picture files first. A program without a path gets grey ones:
-
-```sh
-python3 tools/retail_inputs.py --game /path/to/HEROES3.EXE --h3maped --h3ccmped
-```
-
-Then open [src/Heroes3.dsw](src/Heroes3.dsw) and choose `Win32 Release`. The
-editors build only with CMake.
-
 ## Contributing
 
-Send ports and large refactors to this branch. Say which systems you tested and
-how you checked that the game still behaves the same. For example, after a
-change to the event loop, the same orders in a battle must give the same
-result.
+Send ports and large refactors to `new-world`. Say which systems you tested and
+how you checked that the game still behaves the same.
 
 | Branch | What to send there |
 | --- | --- |

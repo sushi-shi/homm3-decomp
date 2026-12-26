@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ready or not.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:635bca44ad74ea84"
+msgstr "一触即发"
+
+msgctxt "map.description"
+msgid "fnv:190e63631b7e0f57"
+msgstr "战争一触即发，你准备好了吗？"
+
+msgctxt "town.62.35.0.name"
+msgid "fnv:0c0f4371bdb3d7dc"
+msgstr "塞普斯"
+
+msgctxt "town.30.59.0.name"
+msgid "fnv:ecabff8fed5e654d"
+msgstr "费雷塔"
+
+msgctxt "town.32.13.0.name"
+msgid "fnv:04e2ada9c9062d3b"
+msgstr "渥得海尔"
+
+msgctxt "object.36.36.0.sign.text"
+msgid "fnv:fdae1af6f3e71c52"
+msgstr "北面 - 渥得海尔。东面 - 塞普斯。南面 - 费雷塔。"

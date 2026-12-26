@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven tunnels.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:a5bb06d49609c5a7"
+msgstr "Tunnels Nains"
+
+msgctxt "map.description"
+msgid "fnv:d90e916b96499bd0"
+msgstr "D'anciens tunnels creusés par les nains sont, depuis longtemps infestés de créatures de tous types. Des montagnes escarpées et des forêts denses vous séparent de votre but, mais rien ne doit vous empêcher de conquérir ces tunnels sans âge."

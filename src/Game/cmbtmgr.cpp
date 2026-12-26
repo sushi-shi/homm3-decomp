@@ -11,6 +11,7 @@
 #include "combatwindow.h"
 #include "creaturetype.h"
 #include "csprite.h"
+#include "drawfix.h"
 #include "drawing.h"
 #include "findpath.h"
 #include "forcefeedback.h"
@@ -27,6 +28,7 @@
 #include "monframeinfo.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "sample.h"
@@ -38,6 +40,7 @@
 #include "widget.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
 
 // One hex per grid row. The Fortress moat extends one more hex toward
 // the attackers, to the left of the usual moat.
@@ -655,10 +658,16 @@ const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = 
 // These clipping rectangles include their right and bottom edges.
 const SLimitData combatManager::CombatAreaLimits(
     0, 0, SCREEN_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
+#if HOMM3_FIX_DRAWING
+// The war machines' hexes lie outside the grid, and are shaded too.
+const SLimitData combatManager::GridAreaLimits(
+    0, 0, SCREEN_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
+#else
 const SLimitData combatManager::GridAreaLimits(
     COMBAT_GRID_LEFT, COMBAT_GRID_TOP,
     COMBAT_GRID_LEFT + COMBAT_GRID_VISIBLE_WIDTH - 1,
     COMBAT_GRID_TOP + COMBAT_GRID_HEIGHT - 1);
+#endif
 const SLimitData combatManager::DrawbridgeLimits(365, 211, 542, 380);
 const SLimitData combatManager::LeftHeroLimits(0, 16, 57, 127);
 const SLimitData combatManager::RightHeroLimits(
@@ -737,7 +746,7 @@ i32 combatManager::Open(i32 newPriority)
         gpWindowManager->FadeScreen(FADE_TO_BLACK, DEFAULT_FADE_SPEED, true);
     }
 
-    SaveScreenPreGrid = new Bitmap16Bit(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
+    SaveScreenPreGrid = new Bitmap16Bit(GridAreaLimits.Width(), GridAreaLimits.Height());
     SaveScreenPostGrid = new Bitmap16Bit(SCREEN_WIDTH, SCREEN_HEIGHT);
     combatMouseBackground = new Bitmap16Bit(
         COMBAT_MOUSE_HEX_COUNT * (COMBAT_HEX_WIDTH + 1), COMBAT_HEX_HEIGHT);
@@ -801,9 +810,9 @@ i32 combatManager::Open(i32 newPriority)
         mainWindow->DrawWindow(true);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get();
         KBChangeMenu(gCombatMenu);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
-        CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, false);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, false);
+        platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, false);
         gpWindowManager->UpdateScreen();
         gConfig.bCombatShowMouseHex = iSaveCombatShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;
@@ -1655,7 +1664,7 @@ bool combatManager::check_fear(army* selected)
     }
     if (!azureDragons)
         return false;
-    if (rand() % 10 > 0)
+    if (platform::msvcRand() % 10 > 0)
         return false;
 
     selected->sMonInfo.attributes |= creatureDone;
@@ -1821,13 +1830,13 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT],
                                 stack->GetName(),
-                                drained->name);
+                                drained->get_name());
                         else
                             result = format_string(
                                 (*GameText)[
                                     GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT],
                                 stack->GetName(),
-                                drained->name);
+                                drained->get_name());
                         if (mainWindow)
                             mainWindow->combat_message(result.c_str(), true,
                                                        false);
@@ -2767,6 +2776,7 @@ void combatManager::ShootBallisticMissile(i32 startX, i32 startY, i32 destX,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
         ++frame;
@@ -2851,15 +2861,22 @@ void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
             x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         ++frame;
         if (frame >= missile->GetNumFrames())
             frame = 0;
         GameTime::DelayTil(next_frame_time);
     }
 
+#if HOMM3_FIX_DRAWING
+    // Retail bug: a target nearer than half a step has no frame, and the
+    // original draws the memory of a background that it never saved.
+    if (nframes > 0)
+#endif
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
+    HOMM3_CHECK_COMBAT_SCREEN("missile");
     ResourceManager::Dispose(missile);
 }
 
@@ -2931,12 +2948,19 @@ void combatManager::ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
+        HOMM3_CHECK_COMBAT_BUFFER("missile");
         GameTime::DelayTil(next_frame_time);
     }
 
+#if HOMM3_FIX_DRAWING
+    // Retail bug: a target nearer than half a step has no frame, and the
+    // original draws the memory of a background that it never saved.
+    if (nframes > 0)
+#endif
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
+    HOMM3_CHECK_COMBAT_SCREEN("missile");
 }
 
 void combatManager::CombatSystemOptions()
@@ -3179,6 +3203,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, i32 bResetLimitCreatur
 
             DrawFrame(false, true, false, DEFAULT_FRAME_DELAY, true, true);
             gpWindowManager->UpdateScreen(Extent);
+            HOMM3_CHECK_COMBAT_SCREEN("PowEffect");
         }
     }
 
@@ -3297,7 +3322,7 @@ void combatManager::checkRebirth()
             resurrected = rolls / 5;
             rolls %= 5;
             while (rolls--) {
-                if (rand() % 5 == 0)
+                if (platform::msvcRand() % 5 == 0)
                     resurrected++;
             }
             if (!resurrected)

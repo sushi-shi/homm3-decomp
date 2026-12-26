@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: knee deep in the dead.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:38ee3728d5ca2136"
+msgstr "По колено в смерти"
+
+msgctxt "map.description"
+msgid "fnv:e006376265e92975"
+msgstr "Ты видишь мир сильно изменившимся.  Зомби повсюду.  Ты находишься буквально по колено в смерти."
+
+msgctxt "player.1.start.name"
+msgid "fnv:47e0f24c8bfcec58"
+msgstr "Кристиан"
+
+msgctxt "player.2.start.name"
+msgid "fnv:6c7d0dbfe34c04c5"
+msgstr "Некролорд"
+
+msgctxt "object.21.20.0.hero.name"
+msgid "fnv:47e0f24c8bfcec58"
+msgstr "Кристиан"
+
+msgctxt "town.4.5.0.name"
+msgid "fnv:4072311a196c0b71"
+msgstr "Факел"
+
+msgctxt "object.3.6.0.hero.name"
+msgid "fnv:6c7d0dbfe34c04c5"
+msgstr "Некролорд"
+
+msgctxt "object.34.13.0.event.message"
+msgid "fnv:f4cf5bd71460c23a"
+msgstr "Ты достиг мертвых краев, где правит Некролорд, но тебя не покидает мрачное предчувствие."
+
+msgctxt "object.24.19.0.sign.text"
+msgid "fnv:de7c11170acaaac5"
+msgstr "На запад - замок.  восток - поля."
+
+msgctxt "event.1.message"
+msgid "fnv:a1c2e8b117702df0"
+msgstr "Во время маневров, твоя армия стала лагерем и погрузилась в глубокий сон.  Но стоило тебе проснуться, как ты обнаружил, что окружен ордой зомби, многие из которых еще недавно были часовыми расставленными по периметру лагеря.  Ты растерян и вынужден бежать и искать дорогу домой."
+
+msgctxt "event.2.message"
+msgid "fnv:dd277f3fd1ed6299"
+msgstr "Теперь ты вспоминаешь старые легенды, гласящие что-то относительно полной луны в первый год цикла червя, Некролорд пришел и теперь поднимает мертвых из их могил, чтобы захватить земли живых.  И только ты можешь найти некролорда и убить его..."
+
+msgctxt "event.3.message"
+msgid "fnv:2d9defa8e8b30153"
+msgstr "Ты слышишь дьявольский смех в завывании ветра.  Слышал ли ты его на самом деле, или это всего лишь воображение?"
+
+msgctxt "event.4.message"
+msgid "fnv:ceb89cd0e660a948"
+msgstr "Караван из внешних земель достиг пределов вашего королевства.  Это весьма важный караван.  Ибо вы нуждаетесь в мощной поддержке и обеспечении перед грядущей битвой."

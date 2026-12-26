@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rebellion.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a962ec02eb9ea49"
+msgstr "La Révolte"
+
+msgctxt "map.description"
+msgid "fnv:799c4928ae0a66bf"
+msgstr "Les paysans se révoltent, très hostiles à l'idée d'une nouvelle guerre, alors que justement vous vous apprêtiez à recruter tambour battant dans leurs champs. Les ingrats! Il faut trouver le Graal pour rassembler ces âmes faibles."
+
+#. same: the release has the same text
+msgctxt "town.38.35.0.name"
+msgid "fnv:cd27f5f77b2a78b0"
+msgstr ""
+
+msgctxt "town.38.35.0.event.1.message"
+msgid "fnv:33da340894e7bb54"
+msgstr "La population de la ville semble considérer que vous manquez d'autorité et elle se révolte. Il vous en coûte du temps et des ressources pour ramener les choses au calme."
+
+msgctxt "object.58.48.0.event.message"
+msgid "fnv:25b37a3327234033"
+msgstr "Ces territoires désolés abritent les tanières de terribles Barbares. Les restes éparpillés de ceux qui se sont aventurés trop loin sont un avertissement sans équivoque. "
+
+msgctxt "event.1.message"
+msgid "fnv:a3103a39efe071c8"
+msgstr "Alors que vous et vos deux voisins êtes en pleins préparatifs d'une nouvelle et joyeuse guerre, dans les trois pays la révolte gronde. Le peuple en a assez, il n'aspire qu'à l'harmonie et la paix, et ne veut plus célébrer que l'amour. Un seul drapeau doit flotter sur une grande et nouvelle nation."
+
+msgctxt "event.2.message"
+msgid "fnv:f4fef8900e18586e"
+msgstr "La ville de Pleasanton s'est construite sur la frontière commune aux trois nations. Vous êtes intimement convaincu que pour fédérer les trois nations et unir les peuples, il ne faut pas simplement tenir la ville mais y conserver le Graal."
+
+msgctxt "event.3.message"
+msgid "fnv:925c0abebaca72b9"
+msgstr "Le tout est de le trouver en premier, et de le porter jusqu'à Pleasanton. Alors, une nouvelle ère commencera, qui verra trois pays désormais rassemblés sous une seule bannière et adorer un seul maître: Vous."

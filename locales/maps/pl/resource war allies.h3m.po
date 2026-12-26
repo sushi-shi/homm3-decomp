@@ -1,0 +1,42 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: resource war allies.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:19dcad8c6c5a2720"
+msgstr "Wojna o surowce (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:1d5055a562a37b88"
+msgstr "Zrządzeniem losu surowce w tej krainie są pogrupowane według obszarów występowania. Dla ograniczenia ogromnych kosztów gromadzenia minerałów zawarłeś przymierze z władcą, który ma to, czego ci brakuje, a nie ma tego, co masz ty. Sojusz ten zirytował oczywiście twoich dawnych dostawców."
+
+msgctxt "town.20.17.0.event.1.message"
+msgid "fnv:74d58322fa952c21"
+msgstr "W dowód dobrej woli twój sojusznik postanawia zafundować ci targowisko."
+
+msgctxt "town.40.35.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "W dowód dobrej woli twój sojusznik postanawia zafundować ci targowisko."
+
+msgctxt "town.52.41.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "W dowód dobrej woli twój sojusznik postanawia zafundować ci targowisko."
+
+msgctxt "town.63.51.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "W dowód dobrej woli twój sojusznik postanawia zafundować ci targowisko."
+
+msgctxt "town.30.25.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "W dowód dobrej woli twój sojusznik postanawia zafundować ci targowisko."
+
+msgctxt "town.44.25.1.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "W dowód dobrej woli twój sojusznik postanawia zafundować ci targowisko."
+
+msgctxt "event.1.message"
+msgid "fnv:ca34586fdda9166d"
+msgstr "Dowiedziawszy się o porozumieniu handlowym które zawarłeś z jednym ze swych sąsiadów twoi dawni dostawcy surowców wypowiadają ci wojnę. Pozostali sąsiedzi w obawie przed nowym przymierzem także chwytają za broń. Na szczęście nie wszyscy z nich sprzymierzyli się przeciwko tobie - większość skorzystała z okazji, aby bardziej radykalnie rozwiązać zadawnione waśnie między sobą."

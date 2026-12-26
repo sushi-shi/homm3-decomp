@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: buried treasure.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:8d16154bbfbfac25"
+msgstr "Vergrabener Schatz"
+
+msgctxt "map.description"
+msgid "fnv:af22ab096dad40bc"
+msgstr "Der Titanengladius wurde, nachdem er seit Jahrhunderten verschwunden war, endlich wiederentdeckt. Leider seit Ihr nicht die einzige Person mit dieser Information. Auch drei andere Anführer gelobten, ihn als erster zu erreichen!"
+
+msgctxt "object.9.58.1.artifact.message"
+msgid "fnv:eba1f98c0fec44b9"
+msgstr "Ihr langt nach dem Gladius und Zehn Schreckliche Titanen erscheinen aus dem Nichts, genau wie in der Geschichte! Wenn Ihr den Gladius wollt, müßt Ihr auf jeden Fall gegen sie kämpfen. Bleibt Ihr und kämpft?"
+
+msgctxt "event.1.message"
+msgid "fnv:b03ffdc5542d3b4f"
+msgstr "Obwohl Eure Weisen zahlreiche Schriftrollen und Texte studierten, kam der beste Hinweis überraschenderweise aus einer Kindergeschichte, 'Tim und der schreckliche Titan.'"
+
+msgctxt "event.2.message"
+msgid "fnv:ea5883b037091eeb"
+msgstr "Diese Geschichte besagt, daß die mächtigen Wolkentitanen ihre Schätze unterirdisch aufbewahren, damit sie nicht aus Versehen zur Erde fallen. Aber die Geschichte erwähnt auch unheimliche Monster und Fallen, die von den Titanen zum Schutz benutzt werden. Der Gladius MUSS im Untergrund sein!"

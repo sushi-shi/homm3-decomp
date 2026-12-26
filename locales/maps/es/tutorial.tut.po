@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tutorial.tut\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:82f2bac1dd489e79"
+msgstr "Tutorial"
+
+msgctxt "map.description"
+msgid "fnv:8285924185b4a465"
+msgstr "Este mapa enseñará a los recién llegados los rudimentos del juego, y a los jugadores más avezados, las novedades del mismo."
+
+#. same: the release has the same text
+msgctxt "town.5.5.0.name"
+msgid "fnv:b005a8c80751df58"
+msgstr ""
+
+msgctxt "object.8.33.0.event.message"
+msgid "fnv:9d2aca3f1f7f4839"
+msgstr "Ante ti se alza un temible Inferno. Hay una ciudadela, por lo que la ciudad cuenta, al menos, con defensas básicas. Menos mal que te paraste en la Fábrica de Máquinas de Asedio. De todas formas, para evitarte problemas, un grupo de Arcángeles te va a echar una mano."
+
+msgctxt "object.10.4.0.event.message"
+msgid "fnv:b9831560a690ccfc"
+msgstr "Este lugar es un poco siniestro. Es tierra maldita, y cada vez que vayas a combatir en este tipo de terreno, perderás cualquier bonificación activa de moral y suerte. Como ahora no nos conviene, sigue el camino al este, hacia la cascada."
+
+msgctxt "object.24.17.1.artifact.message"
+msgid "fnv:b3e4c1aa4efc874e"
+msgstr "Un grupo de Gnolls custodia el artefacto. ¿Quieres luchar contra ellos? (Di que sí, ganarás la batalla sin problemas)"
+
+msgctxt "object.23.19.1.sign.text"
+msgid "fnv:0c69bdf5a39aec27"
+msgstr "En los carteles podrás encontrar mensajes. Más adelante hay cuatro minas. Tómalas y continua hacia el sudoeste."
+
+msgctxt "event.1.message"
+msgid "fnv:3bb17b36adc0cb48"
+msgstr "Bienvenido al tutorial de Heroes of Might and Magic III. No importa si acabas de incorporarte o ya conoces los juegos anteriores, pulsa 'Aceptar' cuando estés listo."
+
+msgctxt "event.2.message"
+msgid "fnv:c690867417c2becb"
+msgstr "Te recomendamos que imprimas el tutorial. Está en la carpeta dónde instalaste el juego. Puedes verlo e imprimirlo seleccionándolo en el menú de Inicio de Windows."

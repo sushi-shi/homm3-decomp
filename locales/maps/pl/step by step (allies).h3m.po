@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: step by step (allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:9136947454318843"
+msgstr "Krok za krokiem (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:55b626d5efc1d0cb"
+msgstr "Ciężka zima rozdzieliła ziemie należące niegdyś do twojego królestwa. Teraz, gdy zima wreszcie się skończyła, nadszedł czas, aby krok za krokiem odzyskać swe ziemie."

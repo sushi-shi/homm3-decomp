@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: search for the grail.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:81fd4b0adf71c394"
+msgstr "Suche nach dem Gral"
+
+msgctxt "map.description"
+msgid "fnv:6b52f9cf19ee1b25"
+msgstr "Irgendwo in der Umgebung ist der Gral verloren gegangen. Ihr wurdet damit beauftragt, ihn zu lokalisieren und wiederzubringen. Aber paßt auf, denn die Schergen Eurer Feinde suchen ebenfalls danach."
+
+msgctxt "event.1.message"
+msgid "fnv:e2ec55977e64de78"
+msgstr "Alle Nachforschungen wurden erledigt, alle Texte studiert und alle Geschichten geprüft. Eure Ratgeber sind sich sicher, daß der Gral in DIESER Gegend zu finden ist. Findet ihn und bringt ihn zu einer Stadt, die ihr kontrolliert. Ihr dürft nicht versagen!"

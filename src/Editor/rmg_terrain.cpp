@@ -40,6 +40,7 @@
 #include "exceptions.h"
 #include "terrain_type.h"
 #include "TilePoint.h"
+#include "Platform/Random.h"
 
 namespace {
 // Mirroring these shapes covers all four corners. Id 1 is unused.
@@ -399,7 +400,7 @@ u32 TNormalTerrainTypeTraits::pickFullTile(u32 specialFrequency, u32 requestedTi
         if (m_ranges[eGS_full][1].m_numTiles > 0) {
             u32 chance = _m_specialPercent * specialFrequency
                        / TTerrainPlacementOp::s_kMaxSpecialTileFrequency;
-            if (static_cast<u32>(rand() % 100) < chance)
+            if (static_cast<u32>(platform::msvcRand() % 100) < chance)
                 pShapeProps = &m_ranges[eGS_full][1];
             else
                 pShapeProps = &m_ranges[eGS_full][0];
@@ -407,7 +408,7 @@ u32 TNormalTerrainTypeTraits::pickFullTile(u32 specialFrequency, u32 requestedTi
             pShapeProps = &m_ranges[eGS_full][0];
         }
         assert(pShapeProps->m_numTiles != 0);
-        tileNum = pShapeProps->m_firstFrame + rand() % pShapeProps->m_numTiles;
+        tileNum = pShapeProps->m_firstFrame + platform::msvcRand() % pShapeProps->m_numTiles;
     } else
         tileNum = requestedTileNum;
     return tileNum;
@@ -431,7 +432,7 @@ u32 TNormalTerrainTypeTraits::pickTransitionTile(
         || _getGroundShape(requestedTileNum) != groundShape) {
         const _TGroundShapeProps& shapeProps = m_ranges[groundShape][0];
         assert(shapeProps.m_numTiles != 0);
-        frame = shapeProps.m_firstFrame + rand() % shapeProps.m_numTiles;
+        frame = shapeProps.m_firstFrame + platform::msvcRand() % shapeProps.m_numTiles;
     } else
         frame = requestedTileNum;
     *pActualFlippedState = requestedFlip;
@@ -490,7 +491,7 @@ u32 TRockTraits::pickFullTile(u32, u32 requestedTileNum) const
         const _TTileSubsetProps& subsetProps =
             _s_kGroundShapeMap.getSubsetProps(eGS_full, TFlippedState(false, false));
         assert(subsetProps.m_numTiles > 0);
-        tileNum = subsetProps.m_firstFrame + rand() % subsetProps.m_numTiles;
+        tileNum = subsetProps.m_firstFrame + platform::msvcRand() % subsetProps.m_numTiles;
     } else
         tileNum = requestedTileNum;
     return tileNum;
@@ -516,7 +517,7 @@ u32 TRockTraits::pickTransitionTile(
         const _TTileSubsetProps& subsetProps =
             _s_kGroundShapeMap.getSubsetProps(groundShape, requestedFlip);
         assert(subsetProps.m_numTiles > 0);
-        tileNum = subsetProps.m_firstFrame + rand() % subsetProps.m_numTiles;
+        tileNum = subsetProps.m_firstFrame + platform::msvcRand() % subsetProps.m_numTiles;
     } else
         tileNum = requestedTileNum;
     *pActualFlippedState = TFlippedState(false, false);

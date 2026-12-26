@@ -1,0 +1,161 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: back for revenge - allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:914753a373afb918"
+msgstr "W poszukiwaniu zemsty (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:4cf5d9554cf8461d"
+msgstr "Plotka głosi, że tysiące lat temu ostatnie z behemotów uszły w góry, aby schronić się przed myśliwymi i łowcami futer. Teraz pojawiły się znowu, żądne zemsty. Wieśniacy zamieszkujący okolice gór potrzebują twojej pomocy w wybiciu tych pradawnych bestii."
+
+#. same: the release has the same text
+msgctxt "town.107.5.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.25.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.8.95.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.21.111.0.event.message"
+msgid "fnv:e50159c1d7a2c97c"
+msgstr "W przecince, niedaleko gildii najemników, trafiasz na szkielet. W kościstych palcach trzyma on księgę zaklęć. Widząc, że nie będzie mu już ona potrzebna, zabierasz ją, czując pewne wyrzuty sumienia. "
+
+#. same: the release has the same text
+msgctxt "town.140.24.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.111.139.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.76.140.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.99.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Doszły do nas wieści o twoich staraniach w walce ze starożytnymi potworami, chcemy dołączyć do twej armii."
+
+msgctxt "object.98.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Doszły do nas wieści o twoich staraniach w walce ze starożytnymi potworami, chcemy dołączyć do twej armii."
+
+msgctxt "object.97.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Doszły do nas wieści o twoich staraniach w walce ze starożytnymi potworami, chcemy dołączyć do twej armii."
+
+msgctxt "object.95.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "Doszły do nas wieści o twoich staraniach w walce ze starożytnymi potworami, chcemy dołączyć do twej armii."
+
+msgctxt "town.128.5.0.event.1.message"
+msgid "fnv:02d4c87bb84e9161"
+msgstr "Ludność tego miasta jest niezwykle zadowolona z twojego przywództwa. Mieszkańcy postanowili wspomóc cię w walce."
+
+#. same: the release has the same text
+msgctxt "town.128.5.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.113.38.0.event.1.message"
+msgid "fnv:83011409b82a5ce0"
+msgstr "Ludność tego miasta jest niezwykle zadowolona z faktu, że jesteś ich przywódcą. Mieszkańcy postanowili wspomóc cię w walce z pradawnymi bestiami."
+
+#. same: the release has the same text
+msgctxt "town.113.38.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.50.85.0.event.1.message"
+msgid "fnv:704448e3eb0fafa6"
+msgstr "Ludność tego miasta jest niezwykle zadowolona z faktu, że jesteś ich przywódcą. Mieszkańcy postanowili wspomóc cię w walce z pradawnymi bestiami."
+
+#. same: the release has the same text
+msgctxt "town.50.85.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.91.51.0.monster.message"
+msgid "fnv:bb3e8ad706fda076"
+msgstr "Gdy przygotowujesz swych ludzi do szarży na stado bestii, jeden z behemotów występuje naprzód. Wyraźnym i czystym głosem oznajmia: \"Zbyt długo już na nas polujecie. Od wieków twój lud zdziera z nas futra i nimi handluje. Położymy temu kres, dziś to wy będziecie UMIERAĆ.\" Z tymi słowy potwory ruszają do ataku."
+
+msgctxt "object.115.50.0.event.message"
+msgid "fnv:ed4c7db2757042e4"
+msgstr "Zatrzymujesz swoich ludzi niezbyt daleko od bramy, dając im nieco wytchnienia przed zbliżającą się bitwą. Gdy podnosisz do ust bukłak z winem, powietrze przed tobą zaczyna migotać. Twój miecz w mgnieniu oka wysuwa się z pochwy, tniesz obraz z zadziwiającą szybkością, ale po kilku cięciach zdajesz sobie sprawę, że ostrze nie czyni mu szkody. Widząc, że to tylko złudzenie, cierpliwie czekasz, aż obraz się rozwieje. Jednak nim zjawa zniknęła, usłyszałeś: \"Strzeż się. To nie jest miejsce dla żywych.\" Obraz znika równie raptownie, jak się pojawił."
+
+msgctxt "object.113.49.0.event.message"
+msgid "fnv:9a69cf3d5143cd50"
+msgstr ""
+"Szybko podrywasz swych żołnierzy i prowadzisz ich przez bramę. Bitwa skończyła się zwycięstwem, straty były na szczęście niewielkie. Właśnie w chwili, gdy mówisz swoim ludziom, że pora ruszać w dalszą drogę, powietrze przed tobą ponownie zaczyna migotać. Znów pojawia się ta sama czaszka i znów przemawia do ciebie. Wiedząc, że iluzje nie mogą ci zaszkodzić, cierpliwie czekasz, aż czaszka zniknie.\n"
+"\"Ostrzegałem was, lecz nie słuchaliście. Teraz za to zapłacicie!\" W następnej chwili spostrzegasz, że twój oddział jest otoczony przez upiorne smoki."
+
+msgctxt "object.124.7.0.event.message"
+msgid "fnv:9d087b690bb60802"
+msgstr "Stojąc na drodze, która jeszcze pięć minut temu była całkiem pusta, spoglądasz przed siebie i widzisz setki gremlinów schodzących z drzew i śpiewających jednym głosem: \"Nie zbliżaj się do naszego zamku.\""
+
+msgctxt "object.123.8.0.sign.text"
+msgid "fnv:ac692423b72bf5f3"
+msgstr "Rozdroże Gremlinów"
+
+msgctxt "object.104.120.0.sign.text"
+msgid "fnv:ce8f4881f6f36e22"
+msgstr "Witamy na Kryształowej Wyspie. Życzymy przyjemnego pobytu."
+
+msgctxt "object.86.55.0.event.message"
+msgid "fnv:bae0139979db9b8c"
+msgstr "Przedzierając się przez góry poświęcasz chwilę na to, by się rozejrzeć. Wokół walają się kości i... niedojedzone... kawałki. Jesteś coraz bliżej behemotów, to widać."
+
+msgctxt "object.99.56.0.event.message"
+msgid "fnv:7977bc1ab5948acc"
+msgstr "Zbliżywszy się do ostatniej z bram zatrzymujesz się wraz ze swą armią i przysłuchujesz się czemuś, co brzmi jak grzmot. Grzmot? Przy bezchmurnej pogodzie? To nie ma wiele sensu. Wiedząc, że teraz nie możesz już zawrócić, ustawiasz żołnierzy w szyku i ruszasz na spotkanie przeznaczeniu."
+
+msgctxt "object.92.52.0.event.message"
+msgid "fnv:202be1639633c224"
+msgstr "Wspinając się na grzbiet niewielkiego wzgórza słyszysz, jak grzmot staje się coraz głośniejszy. Nagle spływa na ciebie olśnienie. To nie grzmot słyszysz, lecz ryk wielu setek behemotów. Zdaje się, że sprawa może być nieco trudniejsza, niż przewidywałeś."
+
+#. same: the release has the same text
+msgctxt "town.23.51.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.98.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b5e92e035f39f882"
+msgstr "Tysiące lat temu polowano na behemoty dla ich skór. Futro behemota było i jest bardzo cenne - ludzie uwielbiali je do tego stopnia, że behemoty niemal doszczętnie wytępiono. Te, które przeżyły, uciekły w góry i więcej ich już nie widziano. Większość ludzi uważała nawet, że behemoty wymarły - aż do dnia, gdy potwory zaczęły terroryzować okolice gór. Wieśniacy potrzebują twojej pomocy, by pokonać prastare behemoty. Musisz jej udzielić w ciągu pięciu miesięcy, w przeciwnym razie behemoty całkowicie zniszczą wszystkie wioski w tym rejonie."
+
+msgctxt "event.2.message"
+msgid "fnv:760fc62fe1e5cc1e"
+msgstr "Twoi poborcy zebrali podatki i złożyli je w skarbcu."
+
+msgctxt "event.3.message"
+msgid "fnv:693c9618e46dbdc6"
+msgstr ""
+"Kilka chwil po wschodzie słońca nakazujesz zwijać obóz. Właśnie ruszacie w drogę, gdy daje się słyszeć tętent nadjeżdżającego konia. Jeździec przedziera się między drzewami i zatrzymuje gwałtownie tuż przed tobą, podając ci wiadomość. Złamawszy pieczęcie, czytasz: \"Zniszczone zostały dwa kolejne miasta. Musisz się pospieszyć i odnaleźć te behemoty, ponieważ rujnują nasz kraj. Nie dbam o to, jak tego dokonasz, ani z kim będziesz musiał się uporać, zanim je dostaniesz. Potwory są sprytniejsze, niż się nam wydawało: po każdym ich ataku na miasto nasi zwiadowcy podążają za nimi tylko po to, by w pewnym momencie znaleźć się w ślepym zaułku. Walczymy z wrogiem, którego nie można dopaść. Proszę, nie zwlekaj!\"\n"
+"Pośpiesznie skreślasz kilka słów w odpowiedzi i podajesz ją posłańcowi. Potem nakazujesz jednemu ze swych żołnierzy, by dał mu świeżego konia, i po chwili posłaniec znika na horyzoncie."
+
+msgctxt "event.4.message"
+msgid "fnv:b3ade23eb17efd32"
+msgstr "Do tej pory behemoty zdawały się czaić. Doszły cię jednak wieści, że ataki potworów nie tylko stają się coraz częstsze, ale na domiar złego behemoty schodzą z gór w nieprawdopodobnych ilościach. Nie wiedząc, czego życzy sobie król, postanawiasz wysłać do niego kilku posłańców, w nadziei, że będzie wiedział, co robić."
+
+msgctxt "event.5.message"
+msgid "fnv:951d77ff8c168cf3"
+msgstr "Teraz wszystko staje się jasne. Powodem, dla którego behemoty są w stanie zniknąć z oczu zwiadowców, jest to, że uciekają przez bramy graniczne, których twoi ludzie nie mogą przebyć. W końcu udało się do czegoś dojść. Nie chcąc pozostawiać króla w nieświadomości, czym prędzej piszesz do niego krótki list i wyprawiasz posłańca w drogę."

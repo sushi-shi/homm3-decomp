@@ -5,12 +5,15 @@
 #include "platform.h"
 
 #include "struct.h"
+#include "Platform/Instance.h"
+#include "Platform/Window.h"
 
 void AppExit();
 void Process1WindowsMessage();
-void KBChangeMenu(HMENU newMenu);
+void KBChangeMenu(platform::Menu newMenu);
 void SetNoDialogMenus(i32 bEnabled);
-LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+i32 AppCommand(platform::WindowHandle hwnd, u32 msg, platform::MessageWord wParam,
+               platform::MessageLong lParam);
 
 // The menu and the F1 and F4 shortcuts use the same commands.
 enum KbWinMenuCommand {
@@ -29,25 +32,23 @@ struct SMenuEnableStatus {
 // Four commands and a fallback row for everything else.
 enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 
-extern HWND hwndApp;
-extern HINSTANCE hInstApp;
+extern platform::WindowHandle hwndApp;
+extern platform::ProgramHandle hInstApp;
 extern bool insideProcessMessage;
-extern HMENU hmnuCurrent;
-extern HMENU hmnuApp;
+extern platform::Menu hmnuCurrent;
+extern platform::Menu hmnuApp;
 extern i32 gbNoDialogMenusOn;
 extern i32 gbRemoteOn;
-extern HMENU gDefaultMenu;
-extern HMENU gCombatMenu;
+extern platform::Menu gDefaultMenu;
+extern platform::Menu gCombatMenu;
 extern i32 gbCheatMenus;
 extern i32 gbInSetupDialog;
 
 extern char szAppName[];
 extern char szTitle[];
-extern HANDLE gEventHandle;
+extern platform::Instance gEventHandle;
 extern i32 giLimitPlayer;
 extern char gcCommandLine[61];
-extern LONG lTemp;
-extern RECT rcTemp;
 extern i32 gbClosingApp;
 extern bool bInShutDown;
 extern bool bWasInactive;

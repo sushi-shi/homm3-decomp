@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "好好干"
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "为了减少不同派别间的战争，皇帝选出一块小地方作为决斗的场所。你的城堡十分坚固，这样你可以集中力量来进攻主要的对手。祝你好运！"
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "决斗已经开始，只有其中的一个战死才能结束。根据在此决斗的规则，你可以得到足够的资源来发动战斗。"
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "你还要小心当地人会给你和你的对手带来麻烦！"

@@ -336,6 +336,7 @@ public:
     bool ScrollTo(i32 x, i32 y, bool draw, bool doscroll_x, bool doscroll_y);
     bool ScrollTo(i32 x, i32 y, i32 width, i32 height, bool draw,
                   bool doscroll_x, bool doscroll_y);
+    // The part of the battlefield that SaveScreenPreGrid keeps.
     static const SLimitData GridAreaLimits;
     static const SLimitData DrawbridgeLimits;
     static const SLimitData LeftHeroLimits;
@@ -767,7 +768,20 @@ public:
     void ResetLimitCreature();
     void SetupGridForArmy(const army* thisArmy);
     i32 UpdateGrid(i32 bPostGridIsClean, i32 bSetupGrid);
+    i32 UpdateGridMarks(i32 bPostGridIsClean, i32 bSetupGrid);
+    void ComposeBackground();
     void DrawBackground();
+    void DrawScene();
+    void ComposeScene(Bitmap16Bit* target);
+    bool IsObstacleShown(const TObstacle& obstacle) const;
+    void DescribePictures();
+    void IncludeChangedPictures();
+    void KeepShownPictures();
+    Bitmap16Bit* GetCanvas(i32& x, i32& y) const;
+    void CopyMouseHex(const hexcell& hex, bool save);
+    void UnshadeMouseGrid();
+    void ShadeMouseGrid();
+    void DrawReference(Bitmap16Bit* target, army* flier, i32 x, i32 y);
     void UpdateCombatArea();
     bool HandleCombatPlayerDrop(u32 dpid, message& msg);
     bool is_computer_action() const;

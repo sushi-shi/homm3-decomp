@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: judgement day.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:3f7fc5f0c0c2316f"
+msgstr "審判日"
+
+msgctxt "map.description"
+msgid "fnv:418251e52dd0d4e6"
+msgstr "傳說中的審判之劍就藏在這些洞穴裡的某處，3位地下城主發誓要找到它。控制這把劍的人，就能夠控制所有的人。"
+
+msgctxt "object.1.16.0.artifact.message"
+msgid "fnv:de1e59b200de1b46"
+msgstr "在純黑曜石製成的祭壇上有一把用最好的鋼所鑄造的劍，你想要握住它閃閃發亮的寶石把柄嗎？"
+
+msgctxt "object.1.17.0.monster.message"
+msgid "fnv:8571ac441aef5470"
+msgstr "這些看守者負起保護這把神聖的審判之劍的重責大任，他們站在這裡看守著這把劍已經好幾百年了。打敗他們之後，這把劍就是你的了。"
+
+msgctxt "event.1.message"
+msgid "fnv:9c22ac397bd1f1c5"
+msgstr "審判之劍就藏在這些洞穴裡，3 位最強大的地下城主已經聚集大軍，以最快的速度搜索這把劍。誰能夠控制這把劍，誰就能控制整個世界。"
+
+msgctxt "event.2.message"
+msgid "fnv:e2e4b3e43e5980a9"
+msgstr "你的收稅員很驕傲地宣佈，本週的稅收已經送來了。"

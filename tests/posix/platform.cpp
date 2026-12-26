@@ -1,0 +1,472 @@
+// Checks of the platform layer and the Win32 shim that need no game
+// data: the Microsoft random sequence, game path resolution and the
+// Microsoft runtime names.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <filesystem>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "../../src/Platform/Desktop/InstalledGame.h"
+#include "../../src/Platform/Hosted/FileName.h"
+#include "../../src/Platform/Hosted/Files.h"
+#include "../../src/Platform/Hosted/Host.h"
+#include "../../src/Platform/Hosted/InputReplay.h"
+#include "Platform/File.h"
+#include "Platform/GzFile.h"
+#include "Platform/Keyboard.h"
+#include "Platform/Random.h"
+#include "Platform/Win32Shim/msvcrt.h"
+#include "Platform/Surface.h"
+#include "pcx.h"
+
+namespace {
+
+i32 g_failures = 0;
+
+void check(bool passed, const std::string& what)
+{
+    if (!passed) {
+        fprintf(stderr, "FAIL: %s\n", what.c_str());
+        ++g_failures;
+    }
+}
+
+std::vector<i32> draws(i32 count)
+{
+    std::vector<i32> values;
+    for (i32 i = 0; i < count; ++i)
+        values.push_back(platform::msvcRand());
+    return values;
+}
+
+// The first values of the Microsoft runtime are widely published for
+// seeds 1 (also a new thread's state) and 0. The two single values
+// follow by hand from the formula: seed 0xffffffff is -1, so the state
+// becomes 2531011 - 214013 = 0x235ac6; seed 0x80000000 times an odd
+// multiplier stays 0x80000000, plus 0x269ec3 gives 0x80269ec3, whose
+// top bit the mask drops.
+void checkRandom()
+{
+    const std::vector<i32> seedOne = { 41, 18467, 6334, 26500, 19169, 15724, 11478, 29358, 26962, 24464 };
+    const std::vector<i32> seedZero = { 38, 7719, 21238, 2437, 8855, 11797, 8365, 32285, 10450, 30612 };
+
+    std::vector<i32> fresh;
+    std::thread([&fresh] { fresh = draws(10); }).join();
+    check(fresh == seedOne, "a new thread starts with seed 1");
+
+    platform::msvcSrand(0);
+    check(draws(10) == seedZero, "seed 0");
+    std::vector<i32> other;
+    std::thread([&other] { other = draws(1); }).join();
+    check(other == std::vector<i32>(1, 41), "a thread's seed leaves other threads alone");
+    platform::msvcSrand(1);
+    check(draws(10) == seedOne, "seed 1 restarts the default sequence");
+
+    platform::msvcSrand(0xffffffffu);
+    check(platform::msvcRand() == 0x23, "seed 0xffffffff wraps");
+    platform::msvcSrand(0x80000000u);
+    check(platform::msvcRand() == 0x26, "the mask drops bit 31");
+
+    platform::msvcSrand(12345);
+    bool inRange = true;
+    for (i32 i = 0; i < 100000; ++i) {
+        const i32 value = platform::msvcRand();
+        inRange = inRange && value >= 0 && value <= platform::MSVC_RAND_MAX;
+    }
+    check(inRange, "values stay within MSVC_RAND_MAX");
+}
+
+void writeFile(const std::string& path, const char* text)
+{
+    FILE* file = fopen(path.c_str(), "wb");
+    if (file) {
+        fputs(text, file);
+        fclose(file);
+    }
+}
+
+std::string resolved(const std::string& path, bool* found)
+{
+    char buffer[4096];
+    *found = platform::resolvePath(path.c_str(), buffer, sizeof(buffer));
+    return buffer;
+}
+
+//     root/Data/H3bitmap.lod
+//     root/twins/abc
+//     root/twins/ABC
+void checkPaths()
+{
+    char name[] = "/tmp/homm3-paths-XXXXXX";
+    check(mkdtemp(name) != nullptr, "a temporary directory");
+    const std::string root = name;
+    mkdir((root + "/Data").c_str(), 0700);
+    mkdir((root + "/twins").c_str(), 0700);
+    writeFile(root + "/Data/H3bitmap.lod", "LOD");
+    writeFile(root + "/twins/abc", "lower");
+    writeFile(root + "/twins/ABC", "upper");
+
+    // A Mac's volume usually takes DATA for Data by itself. Any spelling is
+    // the file's own there, and no two files differ only in case.
+    const bool anyCase = access((root + "/DATA").c_str(), F_OK) == 0;
+    auto same = [anyCase](const std::string& path, const std::string& expected) {
+        return anyCase ? strcasecmp(path.c_str(), expected.c_str()) == 0 : path == expected;
+    };
+    bool found = false;
+    check(same(resolved(root + "\\DATA\\h3bitmap.lod", &found), root + "/Data/H3bitmap.lod") && found,
+          "backslashes and letter case");
+    check(same(resolved(root + "//data/", &found), root + "/Data/") && found,
+          "a repeated separator and a trailing one");
+    check(same(resolved(root + "/DATA/Saved.gm1", &found), root + "/Data/Saved.gm1") && !found,
+          "a new name keeps its spelling");
+    check(resolved(root + "/missing/DATA", &found) == root + "/missing/DATA" && !found,
+          "nothing after a missing directory is matched");
+    check(resolved(root + "/twins/abc", &found) == root + "/twins/abc" && found,
+          "the exact spelling wins");
+    check(resolved(root + "/twins/Abc", &found) == root + "/twins/Abc" && found == anyCase,
+          "two spellings that differ only in case are ambiguous");
+    char small[8];
+    check(!platform::resolvePath((root + "/Data").c_str(), small, sizeof(small)),
+          "a result that does not fit");
+
+    FILE* file = platform::openFile((root + "\\data\\H3BITMAP.LOD").c_str(), "rb");
+    char text[4] = { 0 };
+    check(file && fread(text, 1, 3, file) == 3 && strcmp(text, "LOD") == 0,
+          "openFile reads through a game path");
+    if (file)
+        fclose(file);
+    file = platform::openFile((root + "\\DATA\\Saved.gm1").c_str(), "wb");
+    check(file != nullptr, "openFile creates a file in a resolved directory");
+    if (file)
+        fclose(file);
+    struct stat status;
+    check(stat((root + "/Data/Saved.gm1").c_str(), &status) == 0, "the new file is in Data");
+
+    // The modes of game::SaveGame, with a compression level in the middle.
+    for (const char* mode : { "wb6+", "wb0+" }) {
+        const std::string saved = root + "\\DATA\\Saved.gm1";
+        char game[] = "a saved game", loaded[sizeof(game)] = { 0 };
+        gzFile written = platform::openGzFile(saved.c_str(), mode);
+        check(written && gzwrite(written, game, sizeof(game)) == sizeof(game)
+                  && gzclose(written) == Z_OK,
+              "a saved game is written");
+        gzFile read = platform::openGzFile(saved.c_str(), "rb");
+        check(read && gzread(read, loaded, sizeof(loaded)) == sizeof(loaded)
+                  && gzclose(read) == Z_OK && strcmp(loaded, game) == 0,
+              "a saved game is read back");
+    }
+    check(!platform::openGzFile((root + "\\DATA\\none.gm1").c_str(), "rb"), "no such saved game");
+
+    std::filesystem::remove_all(root);
+}
+
+i32 sign(i32 value)
+{
+    return value < 0 ? -1 : value > 0 ? 1 : 0;
+}
+
+void checkRuntimeNames()
+{
+    check(_stricmp("h3bitmap.lod", "H3BITMAP.LOD") == 0, "stricmp ignores case");
+    check(sign(_stricmp("A_B", "AAB")) < 0, "stricmp sorts '_' before the letters, as a LOD directory");
+    check(_stricmp("abc", "ABE") == 'c' - 'e', "stricmp returns the difference of the folded bytes");
+    check(sign(stricmp("ab", "abc")) < 0 && sign(_strcmpi("abc", "ab")) > 0, "a prefix sorts first");
+    check(sign(_stricmp("\xe9", "\xc9")) > 0, "bytes above 0x7f are not folded");
+
+    char buffer[_MAX_PATH];
+    check(_fullpath(buffer, "/games/h3/./maps/..\\DATA\\", sizeof(buffer)) != nullptr
+              && strcmp(buffer, "/games/h3/DATA/") == 0,
+          "_fullpath removes . and .. and keeps the trailing separator");
+    check(_fullpath(buffer, ".\\DATA\\", sizeof(buffer)) != nullptr
+              && strcmp(buffer, "C:/HEROES3/DATA/") == 0,
+          "_fullpath starts a relative path at the game's current folder");
+    char small[4];
+    check(_fullpath(small, "/games/h3", sizeof(small)) == nullptr, "_fullpath of a result that does not fit");
+}
+
+}
+
+// A recording writes each action with formatAction; parseReplay must read
+// the same actions back.
+void checkReplayFormat()
+{
+    const char* script =
+        "# a comment\n"
+        "0 date 1766400000\n"
+        "250 move 10 20\n"
+        "+5 click 799 599\n"
+        "+0 key-down \"Left Shift\"\n"
+        "+1 key-up \"Left Shift\"\n"
+        "+1 key-down \"Left Shift\" U+0444\n"
+        "+1 right-down 1 2\n"
+        "+1 right-up 1 2\n"
+        "+1 focus-lost\n"
+        "+1 focus-gained\n"
+        "+1 minimize\n"
+        "+1 restore\n"
+        "+1 advance 25\n"
+        "+1 shot name\n"
+        "+1 close\n"
+        "+1 exit 3\n";
+    std::vector<platform::ReplayAction> actions;
+    std::string error;
+    check(platform::parseReplay(script, actions, error), "the replay parses: " + error);
+    check(actions.size() == 17, "seventeen actions");
+    std::string written;
+    for (const platform::ReplayAction& action : actions)
+        written += platform::formatAction(action) + "\n";
+    std::vector<platform::ReplayAction> again;
+    check(platform::parseReplay(written, again, error), "the written actions parse: " + error);
+    bool same = again.size() == actions.size();
+    for (std::size_t i = 0; same && i < actions.size(); ++i) {
+        same = again[i].time == actions[i].time && again[i].kind == actions[i].kind
+            && again[i].x == actions[i].x && again[i].y == actions[i].y
+            && again[i].name == actions[i].name && again[i].status == actions[i].status
+            && again[i].seconds == actions[i].seconds && again[i].typed == actions[i].typed;
+    }
+    check(same, "formatAction and parseReplay agree");
+    check(!actions.empty() && actions[0].seconds == 1766400000, "the date");
+    check(!platform::parseReplay("5 date 1\n", again, error), "a date belongs at time 0");
+}
+
+i32 encoded(u32 character, i32 codePage)
+{
+    char bytes[platform::kCharacterBytes];
+    i32 count = platform::encodeCharacter(character, codePage, bytes);
+    return count == 1 ? static_cast<u8>(bytes[0]) : -count;
+}
+
+void checkCodePages()
+{
+    check(encoded('a', 1250) == 'a', "ASCII is itself");
+    check(encoded(0x0105, 1250) == 0xb9, "a with ogonek in 1250");
+    check(encoded(0x0444, 1251) == 0xf4, "Cyrillic ef in 1251");
+    check(encoded(0x00e9, 1252) == 0xe9, "e acute in 1252");
+    check(encoded(0x20ac, 1252) == 0x80, "the euro sign in 1252");
+    check(encoded(0x0444, 1250) == 0, "1250 has no Cyrillic");
+    check(encoded(0, 1250) == 0, "no character");
+}
+
+bool isRect(const RECT& rect, i32 left, i32 top, i32 right, i32 bottom)
+{
+    return rect.left == left && rect.top == top && rect.right == right && rect.bottom == bottom;
+}
+
+// The game's names where the host's are UTF-8, and back.
+void checkUtf8Names()
+{
+    using platform::files::nameFromUtf8;
+    using platform::files::utf8Name;
+    const std::string russian = "\xcd\xce\xc2\xc0\xdf.GM1";
+    check(utf8Name(russian) == "\u00cd\u00ce\u00c2\u00c0\u00df.GM1", "a character for each byte");
+    check(utf8Name("\xcd\xce") != utf8Name("\xce\xcd"), "two names of one length");
+    check(utf8Name("Save1.GM1") == "Save1.GM1", "an ASCII name");
+    // A character of code page 936 whose two bytes are also UTF-8, for U+0123.
+    const std::string both = "\xc4\xa3";
+    check(nameFromUtf8("\u0123") == both && utf8Name(both) == "\u0123", "bytes that are UTF-8 too");
+    // The names of the player's files.
+    const std::string map = "\u041a\u0430\u0440\u0442\u0430.h3m";
+    check(utf8Name(nameFromUtf8(map)) == map, "a map with a Russian name");
+    check(nameFromUtf8("\u00e9.h3m") == "\xe9.h3m" && utf8Name("\xe9.h3m") == "\u00e9.h3m",
+          "a map with a French name");
+    for (i32 first = 1; first < 256; ++first) {
+        for (i32 second = 1; second < 256; ++second) {
+            const std::string name = { static_cast<char>(first), static_cast<char>(second), 'a' };
+            if (nameFromUtf8(utf8Name(name)) != name)
+                check(false, "every two bytes, there and back");
+        }
+    }
+}
+
+void checkRects()
+{
+    const RECT first = { 10, 10, 30, 30 };
+    const RECT second = { 20, 0, 50, 15 };
+    const RECT apart = { 30, 30, 40, 40 };
+    const RECT empty = { 5, 5, 5, 9 };
+    RECT result;
+    platform::intersectRect(&result, &first, &second);
+    check(isRect(result, 20, 10, 30, 15), "the common part");
+    platform::intersectRect(&result, &first, &apart);
+    check(isRect(result, 0, 0, 0, 0), "nothing in common is at the origin");
+    platform::unionRect(&result, &first, &second);
+    check(isRect(result, 10, 0, 50, 30), "the rectangle around both");
+    platform::unionRect(&result, &empty, &second);
+    check(isRect(result, 20, 0, 50, 15), "an empty rectangle adds nothing");
+    platform::unionRect(&result, &empty, &empty);
+    check(isRect(result, 0, 0, 0, 0), "nothing around nothing");
+}
+
+void checkSurfaces()
+{
+    platform::Surface from = platform::createSurface(4, 4);
+    platform::Surface to = platform::createSurface(8, 8);
+    platform::SurfacePixels source;
+    platform::SurfacePixels target;
+    platform::lockSurface(from, &source);
+    platform::lockSurface(to, &target);
+    check(target.width == 8 && target.height == 8 && target.pitch == 16, "the size and pitch");
+    platform::fillSurface(from, 7);
+    source.pixels[1] = 9;
+    platform::fillSurface(to, 1);
+    platform::setTransparentColor(from, 7);
+    const RECT whole = { 0, 0, 4, 4 };
+    const RECT corner = { 6, 6, 10, 10 };
+    platform::blitSurface(to, corner, from, whole, platform::blitWait);
+    check(target.pixels[6 * 8 + 6] == 7 && target.pixels[6 * 8 + 7] == 9
+              && target.pixels[7 * 8 + 7] == 7 && target.pixels[5 * 8 + 6] == 1,
+          "a copy over the edge is cut off there");
+    platform::fillSurface(to, 1);
+    platform::blitSurface(to, whole, from, whole, platform::blitWait | platform::blitKeyed);
+    check(target.pixels[0] == 1 && target.pixels[1] == 9 && target.pixels[2] == 1,
+          "the transparent color is left out");
+    const RECT doubled = { 0, 0, 8, 8 };
+    platform::blitSurface(to, doubled, from, whole, platform::blitWait);
+    check(target.pixels[1] == 7 && target.pixels[2] == 9 && target.pixels[3] == 9
+              && target.pixels[4] == 7 && target.pixels[8 + 2] == 9 && target.pixels[16 + 2] == 7,
+          "a scaled copy repeats pixels");
+    platform::releaseSurface(from);
+    platform::releaseSurface(to);
+}
+
+std::string writePcx(i32 width, i32 height, i32 planes, const std::string& rows,
+                     const std::string& palette)
+{
+    std::string text(128, '\0');
+    text[0] = 10;
+    text[1] = 5;
+    text[2] = 1;
+    text[3] = 8;
+    text[8] = static_cast<char>(width - 1);
+    text[10] = static_cast<char>(height - 1);
+    text[65] = static_cast<char>(planes);
+    text[66] = static_cast<char>(width + (width & 1));
+    char path[] = "/tmp/homm3-pcx-XXXXXX";
+    i32 file = mkstemp(path);
+    text += rows + palette;
+    check(file >= 0 && write(file, text.data(), text.size()) == static_cast<ssize_t>(text.size()),
+          "a picture to read");
+    close(file);
+    return path;
+}
+
+void checkPcx()
+{
+    // 3x2 in 256 colors: 5 5 5 (0) and 6 200 7 (0), the first a run and
+    // 200 as a run of one, as every value above 0xc0 has to be.
+    std::string palette(769, '\0');
+    palette[0] = 12;
+    palette[1 + 5 * 3] = 10;
+    palette[2 + 5 * 3] = 20;
+    palette[3 + 5 * 3] = 30;
+    std::string path = writePcx(3, 2, 1, std::string("\xc3\x05\x00\x06\xc1\xc8\x07\x00", 8), palette);
+    PcxData data;
+    imgdes image;
+    check(pcxinfo(path.c_str(), &data) == 0 && data.width == 3 && data.length == 2, "its size");
+    check(allocimage(&image, 3, 2, 8) == 0 && image.buffwidth == 4, "an image for it");
+    check(loadpcx(path.c_str(), &image) == 0 && flipimage(&image, &image) == 0, "it loads");
+    check(memcmp(image.ibuff, "\5\5\5", 3) == 0 && memcmp(image.ibuff + 4, "\6\xc8\7", 3) == 0,
+          "its rows from the top");
+    check(image.palette[5].rgbRed == 10 && image.palette[5].rgbGreen == 20
+              && image.palette[5].rgbBlue == 30, "its palette");
+    freeimage(&image);
+    unlink(path.c_str());
+
+    // 2x1 in RGB, a plane at a time; the last run crosses two planes.
+    path = writePcx(2, 1, 3, "\1\2\3\xc3\4", "");
+    check(allocimage(&image, 2, 1, 24) == 0 && loadpcx(path.c_str(), &image) == 0,
+          "a picture in RGB");
+    check(memcmp(image.ibuff, "\4\3\1\4\4\2", 6) == 0, "blue, green, red");
+    freeimage(&image);
+    unlink(path.c_str());
+}
+
+// The search for the installed game: what is missing is named, names
+// match in any case, and an earlier choice is used while it is good.
+void checkInstalledGame()
+{
+    using platform::desktop::findInstalledGame;
+    using platform::desktop::InstalledGame;
+    using platform::system::Ask;
+    auto problem = [](const std::string& folder) {
+        const auto found = InstalledGame::in(folder);
+        const auto* text = std::get_if<InstalledGame::Problem>(&found);
+        return text ? *text : "";
+    };
+    char folder[] = "/tmp/homm3-installed-XXXXXX";
+    check(mkdtemp(folder) != nullptr, "a folder for the installed game");
+    const std::string root = folder;
+    // The usual places are below HOME, and the player may have the game.
+    setenv("HOME", folder, 1);
+
+    const std::string game = root + "/Heroes III";
+    check(problem(game) == game + " is not a folder.", "no such folder");
+    check(!findInstalledGame(root + "/config", Ask::Nobody), "nothing is remembered yet");
+    std::filesystem::create_directories(game + "/DATA");
+    std::filesystem::create_directories(root + "/config");
+    for (const char* name : { "H3bitmap.lod", "H3SPRITE.LOD", "Heroes3.snd", "VIDEO.VID" })
+        writeFile(game + "/DATA/" + name, "");
+    check(problem(game) == game + " has no Data folder with these files of "
+          "Heroes III Complete: h3ab_bmp.lod.", "a game before Complete");
+    writeFile(root + "/config/installed-game", (game + "\n").c_str());
+    check(!findInstalledGame(root + "/config", Ask::Nobody), "a choice that is no longer good");
+    writeFile(game + "/DATA/H3ab_bmp.lod", "");
+    check(problem(game + "/DATA/").empty(), "an installed Complete, named by its Data folder");
+    const auto remembered = findInstalledGame(root + "/config", Ask::Nobody);
+    check(remembered && remembered->folder() == game, "the remembered folder");
+    std::filesystem::remove_all(root);
+}
+
+// A saved game with a Russian name is written, listed and read under the
+// same bytes, whatever the host does with them.
+void checkRussianName()
+{
+    char folder[] = "/tmp/homm3-names-XXXXXX";
+    check(mkdtemp(folder) != nullptr, "a player's folder");
+    setenv("HOMM3_DATA", folder, 1);
+    setenv("HOMM3_USER_DATA", folder, 1);
+    setenv("HOMM3_INPUT_RECORD", "off", 1);
+    setenv("SDL_VIDEODRIVER", "dummy", 1);
+    check(platform::host::startup(), "the host starts");
+    const char* name = "games\\\xcd\xce\xc2\xdb\xc9.GM1";
+    if (FILE* file = platform::openFile(name, "wb")) {
+        fputs("SAVE", file);
+        fclose(file);
+    }
+    const auto listed = platform::files::list("games\\*.GM1");
+    check(listed.size() == 1 && listed[0].name == "\xcd\xce\xc2\xdb\xc9.GM1",
+          "a saved game with a Russian name is listed");
+    FILE* file = platform::openFile(name, "rb");
+    check(file && fgetc(file) == 'S', "and read again");
+    if (file)
+        fclose(file);
+    platform::host::shutdown();
+    std::filesystem::remove_all(folder);
+}
+
+i32 main()
+{
+    checkRandom();
+    checkPaths();
+    checkRuntimeNames();
+    checkReplayFormat();
+    checkCodePages();
+    checkUtf8Names();
+    checkRects();
+    checkSurfaces();
+    checkPcx();
+    checkInstalledGame();
+    checkRussianName();
+    if (g_failures) {
+        fprintf(stderr, "%d checks failed\n", g_failures);
+        return 1;
+    }
+    printf("platform checks passed\n");
+    return 0;
+}

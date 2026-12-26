@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogsa.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:f7f8b5beec4c27aa"
+msgstr "沼泽地里的声音(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:5342f8004c89f7fa"
+msgstr "沼泽地的那一边春光明媚，消灭你的对手，穿过沼泽去索取你应得的财富吧。"
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "你打量着这个地方，突然意识到自己可能是几百年来第一个活着踏上这片土地的人。你感到身体在颤抖，一丝凉意爬上你的脊背。"
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "你一直与世无争，与附近的领主共同生活在这片土地上。而这片土地被不计其数的沼泽所包围。"
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "一天，发生了一件让人惊异的事，一个旅行者从沼泽地里走了出来，他告诉人们不但沼泽地里有大量财富，沼泽地的另一边还有一片美丽的土地！你渴望了解更多情况，便派遣侦探进入沼泽地，但是从来没有人能活着回来。"
+
+msgctxt "event.4.message"
+msgid "fnv:57cb6a66882dc081"
+msgstr "起先你认为侦探失踪了，但不久以后，一个想法出现在你的脑海：或许沼泽地那一边太美丽以至于侦探们不想回来。你把这个想法告诉你的邻居，他深表赞同。"
+
+msgctxt "event.5.message"
+msgid "fnv:db9561587bf737a3"
+msgstr "你决定与你的邻国结成联盟，一起去征服那片美丽富饶的土地。"

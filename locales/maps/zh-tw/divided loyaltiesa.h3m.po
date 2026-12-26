@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: divided loyaltiesa.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:e0f611d5a9657677"
+msgstr "分裂的忠誠(同盟國)"
+
+msgctxt "map.description"
+msgid "fnv:48f4d074d0cce5ef"
+msgstr "從前友善相待的地面居民已經對彼此宣戰了，連帶使地底下的領主也有同樣的舉動，彼此佔領敵人的城堡並且宣告勝利。"
+
+msgctxt "rumour.1"
+msgid "fnv:dc06c0f65ff55e5a"
+msgstr "同盟國的英雄可交易買賣怪物與物品。"
+
+msgctxt "object.17.66.0.sign.text"
+msgid "fnv:a13ca9a0d9624aa3"
+msgstr "半獸人村莊溫瑟爾，精靈莫入。"
+
+msgctxt "object.23.26.0.sign.text"
+msgid "fnv:492d19baa4061458"
+msgstr "歡迎光臨華麗的阿莎惡鬼別墅。"
+
+msgctxt "object.68.62.0.resource.message"
+msgid "fnv:db037eb892ae4199"
+msgstr "一群食人巨魔與食人巨魔法師圍繞著一堆金子打轉，你想要打敗他們取得這些黃金嗎？"
+
+msgctxt "object.6.23.0.resource.message"
+msgid "fnv:a08fd3705cd55c16"
+msgstr "一小隊矮人似乎看守著這些金子，你想要攻擊嗎？"
+
+msgctxt "object.51.26.1.sign.text"
+msgid "fnv:cdf1c8f19f7fa853"
+msgstr "穴居人在洗鴛鴦浴....請勿大聲喧嘩！"
+
+msgctxt "object.0.62.1.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "一群強盜從樹叢後方跳出來攻擊。"
+
+msgctxt "object.21.33.1.resource.message"
+msgid "fnv:ba37ccb8ecd83dee"
+msgstr "矮人看守著這些黃金，你要與他們搏鬥以取得黃金嗎？"
+
+msgctxt "object.23.38.1.sign.text"
+msgid "fnv:ec927e1750054a99"
+msgstr "歡迎光臨德威斯的矮人別墅。"
+
+msgctxt "object.39.20.1.event.message"
+msgid "fnv:bf48dff92785d9f3"
+msgstr "看起來相當憤怒的矮人從礦坑裡跳出攻擊你。"
+
+msgctxt "object.37.19.1.sign.text"
+msgid "fnv:0762fcde956859b8"
+msgstr "矮人金礦區，禁止進入。"
+
+msgctxt "event.1.message"
+msgid "fnv:03ffefd47aeaaee7"
+msgstr "發展你的軍隊並摧毀敵人，但是請小心，地下通道的接近表示敵人可能會偷偷潛入你的國土！"

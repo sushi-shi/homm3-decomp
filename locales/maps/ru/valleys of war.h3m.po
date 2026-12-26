@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: valleys of war.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:1b1b911bbb8a243e"
+msgstr "Долины Войны"
+
+msgctxt "map.description"
+msgid "fnv:c3913cb48516f908"
+msgstr "Вы и ваши люди прожили в этой маленькой долине много лет. Так как вы здесь уже очень долго, ваши люди начинают беспокоиться.  Итак, вы решили предпринять экспедицию из вашей долины в другой мир. Зная, что жизнь это далеко не всегда праздник, вы приготовились к  худшему. "
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:aeeffd2c1a933b6e"
+msgstr "Когда вы шли по берегу, вы повернулись налево и увидели призрак давно умершего отца.  Вскоре, он начинает исчезать. И, в момент когда он исчезает, Вы начинаете странно себя чувствовать. "

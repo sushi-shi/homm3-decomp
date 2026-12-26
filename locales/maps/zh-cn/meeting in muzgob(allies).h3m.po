@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: meeting in muzgob(allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:b8074871a9c35400"
+msgstr "乱世英雄(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:054ea6dd521ff5cd"
+msgstr "各地的领主都去参加在莫拉格召开的和平会议，但这次的会议没有带来和平，反而使领主们决裂了。"
+
+msgctxt "town.57.47.0.name"
+msgid "fnv:e2e87e6a99c6ba7d"
+msgstr "莫拉格"

@@ -82,13 +82,7 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\include\Game\byteorder.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="pcx.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\platform.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="victor.h">

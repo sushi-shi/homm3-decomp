@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: meeting in muzgob(allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:b8074871a9c35400"
+msgstr "Rendez-vous à Muzgob (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:054ea6dd521ff5cd"
+msgstr "Une fois par an, tous les chefs de file des royaumes se rencontrent dans la ville de Muzgob. Ce qui s'y décide est toujours resté un secret entre eux. A son retour, votre chef vous prend à part et vous glisse quelques mots simples : \"C'est la guerre!\""
+
+#. same: the release has the same text
+msgctxt "town.57.47.0.name"
+msgid "fnv:e2e87e6a99c6ba7d"
+msgstr ""

@@ -1,0 +1,44 @@
+# Spanish (Heroes Chronicles, 2000, and The Restoration of Erathia, 1999): what stays in English, and why. See common.txt for the form of
+# a line and for what every language leaves in English.
+
+# Names, which the release keeps.
+hotraits\.txt:\d+:0	same	names of heroes
+townname\.txt:\d+:0	same	names of towns
+seerhut\.txt:([5-9]\d):0	same	names of seers
+camphigh\.txt:\d+:1	same	names of heroes in the table of high scores
+camptext\.txt:\d+	same	names of lands and of parts of the campaign maps
+
+# Words that are the same in Spanish, or that the releases left alone.
+arraytxt\.txt:(10|18|143|218|222|263)	same	Normal, Neutral, Inferno and Lava are the Spanish words too
+artslots\.txt:(5|9|10|11|12|18):0	same	Torso and Misc are the Spanish words too
+crtraits\.txt:(36|46|53|54|55|56|73|93|104|105|112|116|121|131|170|176):[01]	same	creatures with the same name in Spanish
+genrltxt\.txt:(123|382|486)	same	exp and Def are the Spanish words too; Holding Area was left in English
+hctraits\.txt:(18|19):0	same	Planeswalker and Elementalist, the classes of the Conflux, left in English
+herospec\.txt:\d+:0	same	creatures with the same name in Spanish
+objnames\.txt:(56|116|167)	same	Oasis and Cactus are the Spanish words too
+skilllev\.txt:5	same	Exp is the Spanish word too
+sptraits\.txt:(26|30):[01]	same	Implosion and Inferno, the names of the spells
+terrname\.txt:7	same	Lava is the Spanish word too
+
+# What the releases do not have: the first game and the Chronicles come before
+# the expansions' campaigns.
+camptext\.txt:\d+	missing	names of the expansions' campaigns, of their lands and of parts of their maps
+bldgspec\.txt:97:[01]	missing	the Aurora Borealis, a building of the Conflux, which came with the first expansion
+credits\.txt:[12]	missing	Complete's list of makers and its copyright line
+genrltxt\.txt:(107|730)	missing	Complete asks for another disc; the port asks for none
+genrltxt\.txt:728	missing	the last button of a campaign, which came with the expansions
+tcommand\.txt:35	missing	a line of the town's list, which came with the expansions
+
+# Messages of the program. The program of the Chronicles is encrypted by its
+# copy protection, and the
+# Spanish program of the first game is the English one, byte for byte.
+[a-z_]+(\.[a-z0-9_]+)+(?<!\.txt)	missing	not in the text files, and in no program that can be read
+save\.default_name	same	a file name, left in English
+startup\.error\..*	same	the messages of a failed start, left in English
+exit\.error\..*	same	the messages of a crash, left in English
+network\..*	same	left in English; the port has no network play
+map\.error\..*	same	a damaged map, named for its author; the release has it in English
+town\.view\.income	same	seen only with the cheat that shows all towns; left in English
+
+# Screens without a word of the releases.
+38-campaigns	screen	the choice of campaigns came with the first expansion; its buttons stay English

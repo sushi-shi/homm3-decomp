@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ascension.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:10292829d2962df0"
+msgstr "即位"
+
+msgctxt "map.description"
+msgid "fnv:b65952e96006316f"
+msgstr "三个领主，三块领地。每一块领地都易守难攻。你打算扩张自己的地盘，永远免除邻邦的干扰吗？"
+
+msgctxt "object.13.42.0.sign.text"
+msgid "fnv:0f88d82377e17d60"
+msgstr "不许钓鱼"

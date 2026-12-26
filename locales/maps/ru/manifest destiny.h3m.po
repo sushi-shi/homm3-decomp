@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: manifest destiny.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:cf891bca644c976a"
+msgstr "Манифест Судьбы"
+
+msgctxt "map.description"
+msgid "fnv:c4aab63d3df017fc"
+msgstr "Будущее этих земель скрыто туманом. Только один должен быть здесь правителям, и настал час великого пришествия благородного короля. Надо показать остальным, кто здесь хозяин."
+
+msgctxt "event.1.message"
+msgid "fnv:2c94039873d38a2d"
+msgstr "Вы бросили перчатку противникам и теперь срочно укомплектовываете гарнизоны.  Время идти вперед, и следовать своей судьбе.  Тот кто контролирует ресурсы, контролирует всю землю.  Лишь только будь уверен, что этот человек ты!"

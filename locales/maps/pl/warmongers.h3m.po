@@ -1,0 +1,94 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warmongers.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:940d838ace927262"
+msgstr "Wojownicy"
+
+msgctxt "map.description"
+msgid "fnv:3b596dd52f2b6e4c"
+msgstr "Życie toczyło się głownie w pokoju, aż do czasu, kiedy trzech Lordów po drugiej stronie morza zdecydowało połączyć swoje siły i wypowiedzieć ci wojnę. Wzmocnij swoje budynki zanim zaatakują i uważaj na swoich sąsiadów. Któż może wiedzieć co planują..."
+
+msgctxt "rumour.1"
+msgid "fnv:6234402355de2398"
+msgstr "Uważaj! Bandyci często atakują bez ostrzeżenia."
+
+msgctxt "object.21.102.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Znajdujesz trochę zasobów."
+
+msgctxt "object.21.103.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Znajdujesz trochę zasobów."
+
+msgctxt "object.31.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Znajdujesz trochę zasobów."
+
+msgctxt "object.32.0.0.resource.message"
+msgid "fnv:66b299149abb988f"
+msgstr "Znajdujesz trochę zasobów."
+
+msgctxt "object.18.32.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Ta brama ma być zamknięta. Nikt nie może przejść bez przepustki."
+
+msgctxt "object.21.28.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Ta brama ma być zamknięta. Nikt nie może przejść bez przepustki."
+
+msgctxt "object.53.44.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Ta brama ma być zamknięta. Nikt nie może przejść bez przepustki."
+
+msgctxt "object.54.40.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Ta brama ma być zamknięta. Nikt nie może przejść bez przepustki."
+
+msgctxt "object.37.85.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Ta brama ma być zamknięta. Nikt nie może przejść bez przepustki."
+
+msgctxt "object.34.82.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Ta brama ma być zamknięta. Nikt nie może przejść bez przepustki."
+
+msgctxt "object.15.113.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Ta brama ma być zamknięta. Nikt nie może przejść bez przepustki."
+
+msgctxt "object.16.116.0.sign.text"
+msgid "fnv:ecc50acdda03e8de"
+msgstr "Ta brama ma być zamknięta. Nikt nie może przejść bez przepustki."
+
+msgctxt "object.82.125.0.event.message"
+msgid "fnv:ba4fbbe6f6b3395e"
+msgstr "Zza skał wyskakują bandyci!"
+
+msgctxt "object.47.3.0.event.message"
+msgid "fnv:2490fa46f79731af"
+msgstr "Spod śniegu wyskakują bandyci!"
+
+msgctxt "object.92.55.0.sign.text"
+msgid "fnv:a56d520b7131e792"
+msgstr "Witaj na wyspie Lighthouse, prosimy NIE zakopywać skarbów."
+
+msgctxt "object.90.58.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "Odnajdujesz zakopany skarb!"
+
+msgctxt "object.96.53.0.event.message"
+msgid "fnv:95792cd54e6790cc"
+msgstr "Odnajdujesz zakopany skarb!"
+
+msgctxt "object.59.51.0.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "Zza drzew wyskakują bandyci!"
+
+msgctxt "event.1.message"
+msgid "fnv:1e31cd549f6aa88d"
+msgstr "Po drugiej stronie morza trzech lordów połączyło swoje siły i wkrótce najadą na twoje ziemie. Bądź gotów, ale nie zapominaj o swoich sąsiadach."

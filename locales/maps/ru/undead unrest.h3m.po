@@ -1,0 +1,126 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: undead unrest.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:0bfab974d95a0995"
+msgstr "Беспорядки Умертвий"
+
+msgctxt "map.description"
+msgid "fnv:c07cebcfc05c1c0c"
+msgstr "Множество Умертвий из Замка Кошмаров нарушили покой и устраивают беспорядки из-за пропажи  \"Мантии Вампира\". Найдите плащ и прекратите беспорядки среди не мертвых."
+
+msgctxt "object.66.13.0.sign.text"
+msgid "fnv:ac062a2878f6fb60"
+msgstr "Монах отступил...тссс... Тише."
+
+msgctxt "object.6.5.0.sign.text"
+msgid "fnv:db0e36b0379bc034"
+msgstr "Области Гриффинов. "
+
+msgctxt "object.27.17.0.monster.message"
+msgid "fnv:854fbcd9f7de3f67"
+msgstr "Вы наткнётесь на большую группу Скелетов (каждый держит мешок), поддерживаемых в заливе наёмниками в лагере..."
+
+msgctxt "object.6.6.0.monster.message"
+msgid "fnv:6c940da052cd981f"
+msgstr "Кажется Зомби с жадностью смотрят на Гриффинов."
+
+msgctxt "object.66.14.0.monster.message"
+msgid "fnv:db3c65fd848ebd7b"
+msgstr "Кажется Зомби ожидают монахов, чтобы уклониться от молитв. "
+
+msgctxt "object.40.22.0.monster.message"
+msgid "fnv:18fd3902cb84c583"
+msgstr "Небольшая группа Личей (в одеждах раздувшихся от запасов) рассматривают флаг."
+
+msgctxt "object.39.30.0.monster.message"
+msgid "fnv:2639c98b8e595321"
+msgstr "Один из этих Вампиров кажется несёт хороший щит."
+
+msgctxt "object.44.14.0.monster.message"
+msgid "fnv:a34a24b69a095b06"
+msgstr "Охрана арены содержит Зомби (которые чего-то носят в мешках) в заливе."
+
+msgctxt "object.63.4.0.monster.message"
+msgid "fnv:0a4139477c2bdf0f"
+msgstr "Кажется Зомби бесполезно стучат в двери университета."
+
+msgctxt "object.44.28.0.monster.message"
+msgid "fnv:6628724d68175f48"
+msgstr "Орда скелетов похоже преследует Фей."
+
+msgctxt "object.40.56.0.monster.message"
+msgid "fnv:ad6d1cb4bee70040"
+msgstr "Зомби (у которых что-то в мешках) с жадностью смотрят на лошадей."
+
+msgctxt "object.9.4.0.monster.message"
+msgid "fnv:1c08ae769455cb1c"
+msgstr "Зомби кажется содержаться за воротами с 10 алебардистами."
+
+msgctxt "object.32.34.0.monster.message"
+msgid "fnv:f57d0adbbd81def4"
+msgstr "Зомби (несущие в мешках что-то) бесполезно колотят в дверь форта на холме."
+
+msgctxt "object.28.24.0.monster.message"
+msgid "fnv:e74cf8be08290b9b"
+msgstr "Маленькая группа Личей, столпилась у главной двери Библиотеки, вывеска на следующей двери гласит: \"Закрыто на обед, вернусь через час\"."
+
+msgctxt "town.36.6.0.name"
+msgid "fnv:6c3f420fea3a56b6"
+msgstr "Кошмар"
+
+msgctxt "town.36.6.0.event.1.message"
+msgid "fnv:041065cbfb17b00f"
+msgstr "Чёрные рыцари решают открыть магазин и помочь не мертвым."
+
+msgctxt "town.36.6.0.event.2.message"
+msgid "fnv:6745de987027e004"
+msgstr "Для создания не мертвых Замку кошмаров нужны дополнительные ресурсы."
+
+msgctxt "object.46.19.0.event.message"
+msgid "fnv:caec02355ac1d866"
+msgstr "Призрак дракона возникает из под земли и нападает."
+
+msgctxt "object.39.40.0.monster.message"
+msgid "fnv:854fbcd9f7de3f67"
+msgstr "Вы натыкаетесь на небольшую группу скелетов (каждый держит мешок), которых держат в заливе наёмники."
+
+msgctxt "object.31.58.1.monster.message"
+msgid "fnv:3e899ba8fa3dffda"
+msgstr "Вы замечаете, что один из Носферату одевает Мантию Вампира, перед началом битвы."
+
+msgctxt "object.44.14.1.artifact.message"
+msgid "fnv:73f8a73a6aaef9fd"
+msgstr "Зомби охраняют артефакт. Хотите сразиться за него?"
+
+msgctxt "object.21.20.1.artifact.message"
+msgid "fnv:9491533b89303471"
+msgstr "Скелеты выползли из под земли, чтобы защищать артефакт. Хотите сразиться за него?"
+
+msgctxt "object.34.17.1.artifact.message"
+msgid "fnv:917df010cb40bbbe"
+msgstr "Зомби выпрыгнув из под земли, встали на защиту артефакта. Хотите бороться с ними?"
+
+msgctxt "object.22.14.1.monster.message"
+msgid "fnv:f07cba1dab3ad208"
+msgstr "Вампиры (держащие золото в мешках) у правого входа в пещеру выглядят напугано."
+
+msgctxt "object.52.8.1.monster.message"
+msgid "fnv:8becb9e2122a2951"
+msgstr "Вампиры (держащие мешки с золотом) колеблются у левого входа в пещеру."
+
+msgctxt "object.45.1.1.artifact.message"
+msgid "fnv:7cab714035d29d01"
+msgstr "Скелеты выползли из под земли. Хотите сразиться с ними за артефакт?"
+
+msgctxt "event.1.message"
+msgid "fnv:717425c3ba00723b"
+msgstr "Лорд Замка Кошмаров заинтересован в нахождении Мантии вампира (но не для упразднения беспорядков умертвий). Если он найдёт плащ первым, то всё потеряно."
+
+msgctxt "event.2.message"
+msgid "fnv:956b532e64a18c6b"
+msgstr "Наставник из надёжных источников сообщает, что Носферату последний раз был замечен с  мантией, и поэтому он ушёл под землю на некоторое время (чтобы поскорее захватить Замок Кошмаров)"

@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: thousand islands.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:c51c7b3af7ca164b"
+msgstr "Tysiąc wysp "
+
+msgctxt "map.description"
+msgid "fnv:da7e7824bdf3224a"
+msgstr "Zły czarownik rzucił czar, przez który wybuchły wulkany na wyspach Norkko. Ludzie wpadli w panikę.  Nikt nie wie, kim jest ten zły czarownik. Wulkany niszczą całe miasta. Ktoś musi go znaleźć i zniszczyć."
+
+msgctxt "event.1.message"
+msgid "fnv:bca4ad6a27aaf793"
+msgstr ""
+"Przez wiele pokoleń wyspy Norkko były spokojnym miejscem, gościnnie witającym osadników. Wszystko co potrzebne do życia, było pod ręką. Każdy ciężko pracował, aby uczynić z tych wysp mały raj. Tak było do tej pory. Do chwili, gdy wybuchły wulkany na południowych wyspach i doszczętnie je zniszczyły. Zły czarownik postanowił zniszczyć wyspy jedną po drugiej, rzucając czar budzący ze snu wielkie wulkany. Nikt nie wie, kim jest, ani dlaczego to robi. Mieszkańcy Norkko wpadli w panikę i wysyłają swoje najsilniejsze armie w poszukiwaniu złoczyńcy. Ciebie wybrano na przedstawiciela twojej wyspy. Twój doradca mówi, że wulkany zniszczyły południowe wyspy i niewiele z nich zostało. Musisz koniecznie odnaleźć tego czarownika i go zniszczyć. Nikt nie wie, kim, albo czym jest. Wiadomo tylko, że nosi dwie rzeczy: Księgę Magii Ziemi i Księgę Magii Ognia. Tym czarownikiem może być każdy, nie więc ufaj nikomu. Ruszaj, aby uratować swój kraj!  \n"
+"\n"
+" "

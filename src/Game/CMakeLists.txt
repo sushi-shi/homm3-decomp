@@ -1,8 +1,16 @@
-homm3_executable(Heroes3 HEROES3.EXE game)
-homm3_cpp(Heroes3)
-target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/O2;/Oy-;/Gr>")
-if(NOT HOMM3_CXX17)
-  target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/Op>")
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
+  # The game for the host (docs/porting.md): the same units as the Win32
+  # program, the platform layer instead of the Windows libraries.
+  add_executable(Heroes3)
+  set_target_properties(Heroes3 PROPERTIES OUTPUT_NAME "heroes3")
+  homm3_posix_cpp(Heroes3)
+else()
+  homm3_executable(Heroes3 HEROES3.EXE game)
+  homm3_cpp(Heroes3)
+  target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/O2;/Oy-;/Gr>")
+  if(NOT HOMM3_CXX17)
+    target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/Op>")
+  endif()
 endif()
 
 target_sources(Heroes3 PRIVATE
@@ -24,6 +32,8 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/bitmap24.cpp
   bitmap8.cpp
   ../ResourceManager/bitmap816.cpp
+  ../ResourceManager/charset.cpp
+  ../ResourceManager/codepage.cpp
   border.cpp
   bottomviewsubwindow.cpp
   button.cpp
@@ -79,11 +89,14 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/gamecontext.cpp
   kb.cpp
   kbwin.cpp
+  language.cpp
   levelupwindow.cpp
   ../Editor/rmg_support.cpp
   ../ResourceManager/lodfile.cpp
+  ../ResourceManager/messages.cpp
   mainmenu.cpp
   mapcell.cpp
+  maptext.cpp
   misc.cpp
   monframeinfo.cpp
   mousemgr.cpp
@@ -92,6 +105,7 @@ target_sources(Heroes3 PRIVATE
   newgame.cpp
   ../Editor/objecttype.cpp
   overview.cpp
+  owntext.cpp
   ../ResourceManager/palette.cpp
   path.cpp
   philai.cpp
@@ -139,7 +153,6 @@ target_sources(Heroes3 PRIVATE
   towngatewindow.cpp
   townmgr.cpp
   tradpost.cpp
-  u2dvers.cpp
   university_window.cpp
   victorylossconditions.cpp
   viewarmywindow.cpp
@@ -151,7 +164,18 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
+if(NOT HOMM3_PLATFORM STREQUAL "Windows")
+  target_sources(Heroes3 PRIVATE redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
+  target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
+  target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
+  homm3_platform_program(Heroes3)
+  return()
+endif()
+
+target_sources(Heroes3 PRIVATE ../Platform/Windows/WinMain.cpp)
+
 target_link_libraries(Heroes3 PRIVATE
+  Platform
   version.lib
   winmm.lib
   mss32.lib

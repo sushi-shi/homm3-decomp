@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island king allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:d69fe04fb35cde48"
+msgstr "Król wysp (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:f04687a9fce9153e"
+msgstr "Król zmarł. Pozostawił siedmiu synów, a każdy z nich czuje się uprawniony do zajęcia jego miejsca. Walka o tron wkrótce traci wszelkie znamiona braterskiej rywalizacji - wszystkie frakcje organizują sobie poparcie i powołują pod broń żołnierzy. Jeśli sprawa sukcesji nie zostanie szybko rozstrzygnięt"
+
+msgctxt "object.35.96.0.guard.proposal"
+msgid "fnv:82c51f30df7d3ac3"
+msgstr "W tej kopalni złota jest bardzo niebezpiecznie. Strażnicy patrzą na ciebie z powątpiewaniem i w końcu zgadzają się ciebie przepuścić, kiedy osiągniesz jedenasty poziom doświadczenia."
+
+msgctxt "object.35.96.0.guard.progress"
+msgid "fnv:b4e258c11b4ead89"
+msgstr "Strażnicy po prostu nie przepuszczą nikogo o poziomie niższym od 11."
+
+msgctxt "event.1.message"
+msgid "fnv:e52b283d3b9b3b09"
+msgstr "Król tej krainy zmarł nagle i nie wyznaczył następcy. Pozostawił siedmiu synów w tym samym wieku, urodzonych przez różne żony ze swojego haremu. Każdy syn uważa, że to właśnie jemu należy się korona - między pretendentami do tronu nie ma zbyt wiele braterskiej miłości. Rywalizacja nabiera rozmachu, a wszyscy bracia zajęli się organizowaniem zwolenników i powoływaniem wojsk pod broń. Jeśli sprawa sukcesji nie zostanie szybko rozstrzygnięta, królestwo wkrótce się rozpadnie."

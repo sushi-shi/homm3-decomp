@@ -1,0 +1,240 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a viking we shall go allied.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:4a2ed1527432afef"
+msgstr "維京人，我們出發吧！(同盟國)"
+
+msgctxt "map.description"
+msgid "fnv:13ff6f584c6f1ba0"
+msgstr ""
+"地點：歐洲\n"
+"時間：黑暗時代，維京人已經開始他們的劫掠行動，同時歐洲各國國王也伺機彼此奪取鄰國的土地。"
+
+msgctxt "rumour.1"
+msgid "fnv:3d8fe2ab019dd728"
+msgstr "據說在愛爾蘭以西的北海裡，有一座死船之墓。"
+
+msgctxt "town.10.6.0.name"
+msgid "fnv:df46a695cd1b13a9"
+msgstr "雷克雅未克"
+
+msgctxt "town.86.34.0.name"
+msgid "fnv:187d4ec05e49bc0a"
+msgstr "奧斯陸"
+
+msgctxt "town.22.126.0.name"
+msgid "fnv:36b7adf5a4f0c69d"
+msgstr "古拉那達 "
+
+msgctxt "town.20.97.0.name"
+msgid "fnv:d15a0e282469b7d3"
+msgstr "聖地牙哥"
+
+msgctxt "town.25.37.0.name"
+msgid "fnv:600c51812bf2252b"
+msgstr "都柏林"
+
+msgctxt "town.10.114.0.name"
+msgid "fnv:a13f2d71441954f2"
+msgstr "里斯本"
+
+msgctxt "town.25.111.0.name"
+msgid "fnv:11b7bbf33842fa38"
+msgstr "馬德里"
+
+msgctxt "town.107.129.0.name"
+msgid "fnv:fe8e736e3f91fd55"
+msgstr "柏拉姆"
+
+msgctxt "town.114.79.0.name"
+msgid "fnv:b928111edc4b2d05"
+msgstr "威尼斯"
+
+msgctxt "town.129.11.0.name"
+msgid "fnv:641c501939c77a11"
+msgstr "布丹"
+
+msgctxt "town.71.99.0.name"
+msgid "fnv:339a12c6b63c357c"
+msgstr "尼斯"
+
+msgctxt "town.48.89.0.name"
+msgid "fnv:6fae5917d8aaef3f"
+msgstr "波爾多"
+
+msgctxt "town.114.54.0.name"
+msgid "fnv:924985461af8c14a"
+msgstr "華沙"
+
+msgctxt "town.139.86.0.name"
+msgid "fnv:d4914b4f1e556bbe"
+msgstr "塞拉耶佛"
+
+msgctxt "town.93.60.0.name"
+msgid "fnv:867093d65b4dfd51"
+msgstr "柏林"
+
+msgctxt "town.123.41.0.name"
+msgid "fnv:bc24fa6152c05b35"
+msgstr "塔林"
+
+msgctxt "town.80.53.0.name"
+msgid "fnv:4687b2b8634b176b"
+msgstr "漢堡"
+
+msgctxt "town.63.78.0.name"
+msgid "fnv:cbb57d0e13c03ee0"
+msgstr "巴黎"
+
+msgctxt "town.78.69.0.name"
+msgid "fnv:68a5aa31927ff470"
+msgstr "法蘭克福"
+
+msgctxt "town.89.82.0.name"
+msgid "fnv:1bedff04652ebc6e"
+msgstr "蘇黎世"
+
+msgctxt "town.112.105.0.name"
+msgid "fnv:ca84192bef57ff34"
+msgstr "羅馬"
+
+msgctxt "town.105.14.0.name"
+msgid "fnv:7f1ede3809c856c3"
+msgstr "斯德哥爾摩"
+
+msgctxt "town.103.94.0.name"
+msgid "fnv:0bf9f900e5804b1d"
+msgstr "熱那亞"
+
+msgctxt "town.136.114.0.name"
+msgid "fnv:ca942474034d2406"
+msgstr "塔連多"
+
+msgctxt "town.91.107.0.name"
+msgid "fnv:bde4b39a38195182"
+msgstr "摩納哥"
+
+msgctxt "object.74.87.0.sign.text"
+msgid "fnv:780ec41582b73672"
+msgstr "北邊往巴黎，南邊往尼斯，東邊往蘇黎世。"
+
+msgctxt "town.48.66.0.name"
+msgid "fnv:dd2d08ad6da4494e"
+msgstr "卡萊"
+
+msgctxt "town.137.27.0.name"
+msgid "fnv:a7725c4778eb9ea4"
+msgstr "赫爾辛基"
+
+msgctxt "town.100.42.0.name"
+msgid "fnv:71b1cc4742210a45"
+msgstr "哥本哈根"
+
+msgctxt "town.37.34.0.name"
+msgid "fnv:1ac2ba8b087a835d"
+msgstr "格拉斯哥"
+
+msgctxt "town.37.54.0.name"
+msgid "fnv:de223b0a1d1dfb3f"
+msgstr "倫敦"
+
+msgctxt "object.54.4.0.sign.text"
+msgid "fnv:514677689861adf4"
+msgstr "恭喜！你已經登陸北極圈。"
+
+msgctxt "object.11.119.0.sign.text"
+msgid "fnv:8c631e3f2b303d47"
+msgstr "現在前往葡萄牙。"
+
+msgctxt "object.34.101.0.sign.text"
+msgid "fnv:70f019d015810de8"
+msgstr "北邊往法國。南邊往西班牙與葡萄牙。"
+
+msgctxt "object.75.74.0.sign.text"
+msgid "fnv:cb805fa7d8a00c57"
+msgstr "西邊往法國。東邊往德國。"
+
+msgctxt "object.107.52.0.sign.text"
+msgid "fnv:adee662acc9a7a0e"
+msgstr "歡迎來到北俄羅斯，小心哥薩克騎兵！"
+
+msgctxt "object.89.27.0.sign.text"
+msgid "fnv:c09362f5fb4f4edd"
+msgstr "歡迎來到挪威，維京人的家鄉！"
+
+msgctxt "object.33.56.0.sign.text"
+msgid "fnv:51fce5ee750ebef3"
+msgstr "不列顛群島"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:99cc0ac59fc6ddda"
+msgstr "歡迎來到愛爾蘭的翡翠島。"
+
+msgctxt "town.131.67.0.name"
+msgid "fnv:70c087de3ae75326"
+msgstr "基輔"
+
+msgctxt "town.143.47.0.name"
+msgid "fnv:f5b30ced9bebff69"
+msgstr "莫斯科"
+
+msgctxt "town.47.137.0.name"
+msgid "fnv:9485e91759f303a0"
+msgstr "阿爾及耳"
+
+msgctxt "town.20.135.0.name"
+msgid "fnv:365f4039d49208f0"
+msgstr "北非"
+
+msgctxt "event.1.message"
+msgid "fnv:897eb7cbe8b16c5d"
+msgstr "你是維京國首領，事實證明你血液中所燃燒的掠奪慾望已不斷驅使你行動，現在你必須佔領土地，消滅其他所謂的國王，所有反對你的人都要提著項上人頭到烈士紀念堂報告。榮歸歐丁，全能的神。"
+
+msgctxt "event.2.message"
+msgid "fnv:848bc628e5270de2"
+msgstr "謠傳挪威人又再次蜂擁進入歐洲大地，現在正是你為法國掙取土地的絕佳時機，南方那些脾氣暴躁的西班牙人和西北方的英國人很可能會阻止你的行動，攻佔義大利時也要特別小心，不要驚動到教皇，或許藉由佔領義大利，我們可以讓教皇閣下明瞭他所處的地方是不易防守的，應該將基督教中心移到巴黎。嗯...這個點子很有趣，法國萬歲！"
+
+msgctxt "event.3.message"
+msgid "fnv:eeef8b41dff54a05"
+msgstr "教皇已得知挪威人開始襲擊沿海地區、並逼近俄羅斯的消息，必須要阻止這些野蠻人的行徑，教皇已經下詔發動一場聖戰，並指派你採取各種必要手段，將上帝的旨意傳達給那些野蠻人，要獲取他們的注意並非易事，但是他對你信心十足，上帝祝福你成功。"
+
+msgctxt "event.4.message"
+msgid "fnv:608c98f3e118e9d8"
+msgstr "挪威人已經進攻，並揚言要將她們異教的教義推廣至世界各地，我們絕不容許此事發生，只要你能夠遏止他們的行動，沿路佔領一些土地，我保證教皇必定不會在意我們是以何種手段阻止這些野蠻人的。盡你所能阻止維京人的進攻，但是也要奪取法國土地，因為我們忍受他們那種討厭的態度，已到極限了，我們西班牙是地球上最強盛的國家，我們應該要統治這個世界。"
+
+msgctxt "event.5.message"
+msgid "fnv:3572177a8086d89f"
+msgstr "又開始突襲了，那些可怕的挪威人又侵襲歐洲大陸沿岸，這次我們不應該坐視不管，讓這種掠奪行徑繼續下去。帶著你的軍隊擊毀那群維京掠奪者，俄羅斯已經提供援助，法國大臣則通知我們不准英國軍隊踏進他們的土地，一旦我們輕舉妄動，他們將向我們宣戰，事實上我已將這個通知視為是一種宣戰了，我們不該再漠視了，西班牙和義大利也都是虎視眈眈，他們絕對會趁機侵占土地，保衛英國和擴大帝國版圖，上帝保佑英國女皇。"
+
+msgctxt "event.6.message"
+msgid "fnv:d3885d63ba5104fc"
+msgstr "教皇閣下寄來他的祝福，感謝你對這場最榮耀的聖戰鼎力相助。"
+
+msgctxt "event.7.message"
+msgid "fnv:1dc4c9457531c8f7"
+msgstr "一場猛烈的暴風雨侵襲陸地與海洋，你的巫妖告訴你，這暗示著雷神托爾急於在這場征服之戰中助你一臂之力，奮力前進，完成這項光榮的神聖使命。"
+
+msgctxt "event.8.message"
+msgid "fnv:64445eab9d9ec001"
+msgstr "一場可怕的暴風雨橫掃陸地，毀壞所有的農作物，饑荒無法遏制地蔓延，清理屍體的費用龐大，或許上帝在懲罰我們。"
+
+msgctxt "event.9.message"
+msgid "fnv:5a8f2fde13a2ba3d"
+msgstr "挪威人開始進攻我們親愛的基督教國家至今已進入第13天了，而且這是最黑暗的一天，因為教皇閣下已經病倒了，似乎無人能救治他，這是不祥的徵兆。"
+
+msgctxt "event.10.message"
+msgid "fnv:8e165192f40e5a60"
+msgstr "教皇閣下進入發燒的昏睡狀態已經有兩個月了，他全身起了膿包，幾乎已吞噬了他，送他回到上帝身邊，樞機主教團必須要推出繼位人選，只要選定新教皇，你們都會收到通知。"
+
+msgctxt "event.11.message"
+msgid "fnv:be8749ad1edfd277"
+msgstr "我聽說教皇病危，這個消息將使敵軍的士氣更加動搖，現在正是進攻的大好時機，若是我們能夠攻下羅馬，基督徒將為我們的狂怒與威力所震懾，我們要忠於歐丁等諸神的教誨，假如我們能成功打場勝戰，將來我們死後，天界守衛者海姆達會準備猛烈的麥芽酒和眾多美女在虹橋上向我們致意，隆重歡迎我們。"
+
+msgctxt "event.12.message"
+msgid "fnv:9554e693f1225da5"
+msgstr "教皇的病情確實更加惡化，或許只是造謠者散播的謠言，我們無法確定，但是我們所生存的時代確定是個黑暗的年代。"

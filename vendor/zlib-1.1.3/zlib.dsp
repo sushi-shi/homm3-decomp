@@ -41,8 +41,8 @@ RSC=rc.exe
 # PROP Output_Dir "Release"
 # PROP Intermediate_Dir "Release"
 # PROP Target_Dir ""
-# ADD BASE CPP /nologo /Gr /ML /O2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\victor-4.11" /I "..\bink-0.5a\include" /I "..\ifc-2.0.3\include" /I "..\miles-5.0e\include" /I "..\smacker-3.2h\include" /I ".\." /D "_WINDOWS" /TC /c
-# ADD CPP /nologo /Gr /ML /O2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\victor-4.11" /I "..\bink-0.5a\include" /I "..\ifc-2.0.3\include" /I "..\miles-5.0e\include" /I "..\smacker-3.2h\include" /I ".\." /D "_WINDOWS" /TC /c
+# ADD BASE CPP /nologo /Gr /ML /O2 /I ".\." /D "_WINDOWS" /TC /c
+# ADD CPP /nologo /Gr /ML /O2 /I ".\." /D "_WINDOWS" /TC /c
 LIB32=link.exe -lib
 # ADD BASE LIB32 /nologo
 # ADD LIB32 /nologo

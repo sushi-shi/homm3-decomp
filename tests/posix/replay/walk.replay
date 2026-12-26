@@ -1,0 +1,18 @@
+# The player folder that new-game.replay left, with the music off: load
+# porttest and send the hero along the road. The first click shows the
+# way, the second starts the walk; its hoofbeats must be heard.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3200 click 640 180
++2000 click 640 75
++3200 click 208 158
++700 click 500 550
+# The adventure map, with nobody moving.
+23000 shot 01-still
++1000 click 430 265
++1000 shot 02-way
++0 click 430 265
++3000 shot 03-walked
++10 exit 0

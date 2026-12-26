@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ascension.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:10292829d2962df0"
+msgstr "飛昇"
+
+msgctxt "map.description"
+msgid "fnv:b65952e96006316f"
+msgstr "三位領主，三個地區，每個地區都是易守難攻，你有任何方法可以擴展你的疆域、永遠消除你那些麻煩的鄰居嗎？"
+
+msgctxt "object.13.42.0.sign.text"
+msgid "fnv:0f88d82377e17d60"
+msgstr "禁止釣魚"

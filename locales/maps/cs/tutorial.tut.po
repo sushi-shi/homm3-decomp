@@ -1,0 +1,47 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tutorial.tut\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:82f2bac1dd489e79"
+msgstr "Výuka"
+
+msgctxt "map.description"
+msgid "fnv:8285924185b4a465"
+msgstr "Tato mapa je speciálně vytvořena jako výuka pro začátečníky.  Pokročilejší hráči se zde mohou seznámit s novinkami ve hře."
+
+#. missing: the release has another map here
+msgctxt "town.5.5.0.name"
+msgid "fnv:b005a8c80751df58"
+msgstr ""
+
+msgctxt "object.8.33.0.event.message"
+msgid "fnv:9d2aca3f1f7f4839"
+msgstr ""
+"Nad tebou se tyčí obávané město Peklo. Přítomnost bašt signalizuje, že město má vybudované minimálně základní obranné hradby, takže by nebylo marné zastavit se nejdříve v továrně na bojové stroje. I když momentálně se nemusíš boje obávat, protože se ti rozhodlo pomoci několik andělů.\n"
+"Hodně štěstí!"
+
+msgctxt "object.10.4.0.event.message"
+msgid "fnv:b9831560a690ccfc"
+msgstr "Toto místo vzbuzuje hrůzu a je k tomu také dobrý důvod - je to prokletá země. Vždy, když budeš bojovat na tomto terénu, ztrácíš jak ty, tak i tvůj nepřítel veškeré bonusy na štěstí a morálku. Momentálně tam není nic zajímavého, tak bude lepší pokračovat po cestě na východ k vodopádu."
+
+msgctxt "object.24.17.1.artifact.message"
+msgid "fnv:b3e4c1aa4efc874e"
+msgstr "Hmm, jak ses přiblížil, tak vidíš několik gnolů, kteří hlídají tento artefakt. Chceš s nimi bojovat?  (Nápověda: Řekni ano, boj bys měl lehce vyhrát)"
+
+msgctxt "object.23.19.1.sign.text"
+msgid "fnv:0c69bdf5a39aec27"
+msgstr ""
+"Zprávy je možné umístit také na ukazatele.\n"
+"Kolem sebe vidíš čtyři různé doly. Obsaď je a pokračuj na jihozápad."
+
+msgctxt "event.1.message"
+msgid "fnv:3bb17b36adc0cb48"
+msgstr "Vítej ve výcvikovém prostoru Heroes of Might and Magic III!  Ať už jsi nováček ve světě Heroes nebo ostřílený veterán, jsi na správném místě.  Až budeš připraven, klikni na potvrzovací tlačítko."
+
+msgctxt "event.2.message"
+msgid "fnv:c690867417c2becb"
+msgstr "Pokud si myslíš, že ještě nejsi dostatečně připraven, zahraj si mapu Nauč se hrát, kterou najdeš v nabídce samostatných scénářů. Ta tě krok za krokem provede všemi možnostmi hry Heroes of Might and Magic III."

@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: deluge.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:6584ee7402ff5661"
+msgstr "Déluge"
+
+msgctxt "map.description"
+msgid "fnv:a21923f53d14d92a"
+msgstr "La pluie tombe depuis des mois. Les inondations ont emporté la plupart de vos terres et divisé votre royaume. Deux factions se dressent à présent pour réclamer ce qui était à vous. Ce soulèvement ne peut être toléré ! Vous devez reprendre le contrôle de vos terres. "
+
+msgctxt "event.1.message"
+msgid "fnv:96d3da54574646c1"
+msgstr "Il pleut sans arrêt depuis des mois. Les terres sont inondées, ce qui a conduit à la division de votre royaume. Les paysans ont vivement réagi et deux factions ont vu le jour en très peu de temps. Leurs intentions sont claires : faire leur votre royaume. Vous devez les en empêcher. "
+
+msgctxt "event.2.message"
+msgid "fnv:32ec3cdf1ae8af45"
+msgstr "La pluie a modifié le terrain façon conséquente autour de votre château. Vous êtes presque sûr que vos chantiers navals sont détruits ou, au moins, tous les bateaux qui étaient à quai. Vous devez trouver une façon d'aller combattre les autres factions. Ce soulèvement doit être jugulé avant de devenir incontrôlable."
+
+msgctxt "event.3.message"
+msgid "fnv:796f90e98736c080"
+msgstr "Après avoir cherché pendant une semaine à la façon d'aller combattre les autres, vous avez renoncé. Votre dernière chance est d'envoyer des éclaireurs. Vous en dépêchez plusieurs, puis vous vous détendez en attendant leur retour."
+
+msgctxt "event.4.message"
+msgid "fnv:26f15524072e707e"
+msgstr "Comme le voulait la chance, l'un de vos éclaireurs revient avec l'information dont vous aviez besoin. Il semble que l'inondation n'ait pas barré les passages souterrains. C'est la seule voie qui vous reste vers les autres factions, vous levez donc une armée et vous vous dirigez vers une des portes du monde souterrain."

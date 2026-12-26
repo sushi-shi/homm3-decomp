@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: search for the grail.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:81fd4b0adf71c394"
+msgstr "搜寻神器"
+
+msgctxt "map.description"
+msgid "fnv:6b52f9cf19ee1b25"
+msgstr "神器不知在何处，而你奉命要找到它。注意，你的对手也正蠢蠢欲动。"
+
+msgctxt "event.1.message"
+msgid "fnv:e2ec55977e64de78"
+msgstr "所有的调查都已经完成，所有的经文都已经研究过，所有的传说都已经验证，你的参谋断定神器一定在这附近。赶快去找吧，把它带到任何一个你控制的城市里去。不得有误！"

@@ -1,0 +1,178 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: overthrow thy neighbors.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:9276e88b7feed865"
+msgstr "推翻鄰國"
+
+msgctxt "map.description"
+msgid "fnv:9749cec6f2bb6c8b"
+msgstr "好的，壞的，以及過於擁擠的。"
+
+msgctxt "rumour.1"
+msgid "fnv:a96c11396c78947c"
+msgstr "在這座森林的北方有很多有用的神器。"
+
+msgctxt "rumour.2"
+msgid "fnv:9cfff58761453b49"
+msgstr "斥候報告說在較南方的沙漠中有一座被遺棄的城鎮，有人說它是由巨龍看守的。"
+
+msgctxt "object.8.35.0.sign.text"
+msgid "fnv:18175e3b87eb7b6c"
+msgstr "長頭髮的怪胎不需要申請。"
+
+msgctxt "object.71.71.0.resource.message"
+msgid "fnv:291ba0b7ec24c08f"
+msgstr "你私下懷疑這些資源是屬於某人的，你會不顧一切把它帶走嗎？"
+
+msgctxt "object.65.61.0.resource.message"
+msgid "fnv:291ba0b7ec24c08f"
+msgstr "你私下懷疑這些資源是屬於某人的，你會不顧一切把它帶走嗎？"
+
+msgctxt "object.69.1.0.bottle.text"
+msgid "fnv:a3782eb0b5d10b99"
+msgstr "在以前騎士都很勇敢、而廁所還未被發明的時代裡，人們會在路旁排便，然後心滿意足地走開。"
+
+msgctxt "town.6.21.0.event.1.message"
+msgid "fnv:524442ed00cfe3f9"
+msgstr "又是一個沙漠中的炎熱日子，到底是誰提議要在這個荒原中央蓋這座城堡呢？至少要花2天的旅程才能到海邊，大部分的資源都要步行一整天才能找到。線民告訴你，為了要搶奪牧師和附魔者大地之間的所有礦藏的控制權，爆發了一場戰役。"
+
+msgctxt "town.6.21.0.event.2.message"
+msgid "fnv:a096c708ceaaa50c"
+msgstr "你必須要馬上行動，若是你的王國失去了這個地方的礦坑控制權，就會發生你無法想像的事。你要開始為你的旅途準備，為任何即將面臨的戰役做計畫。"
+
+msgctxt "town.6.21.0.event.3.message"
+msgid "fnv:0077ca5bb93813c6"
+msgstr "你的城鎮已經完成了人口調查的工作，人口總數在過去幾年已經增加不少，事實上，人口之多已超過城鎮的負荷量。你徵求顧問的意見，結論是你需要開發另一個城鎮，現在你有幾個解決的方法。"
+
+msgctxt "town.6.21.0.event.4.message"
+msgid "fnv:0b765ea2f48a5466"
+msgstr "一、與正西方的牧師城堡中的修士結盟；二、與地獄的惡魔後代結盟；三、推翻他們並且奪取他們的城堡。你的顧問站在那裡，向你眨著眼睛。"
+
+msgctxt "town.6.21.0.event.5.message"
+msgid "fnv:dc7b13ae8cad3ef9"
+msgstr "「是的，」你告訴你自己：「『推翻』這個主意聽起來正是時候。」"
+
+msgctxt "town.6.21.0.event.6.message"
+msgid "fnv:e1d535d13e5e7829"
+msgstr "斥候說在較南方的沙漠中有一個被遺棄的城鎮，然而它是由巨龍看守著，打敗他們就可以永遠解決你的人口過剩問題。"
+
+msgctxt "town.56.25.0.event.1.message"
+msgid "fnv:49cfd5ea8abc4904"
+msgstr "在你的城堡裡，事情一直順利地進行著。你的影響力幾乎已經傳遍整個大陸，你是一個領導者，教導這塊土地上的人民和睦相處、安於現狀、不離開、不出走，恬淡安靜地生活著。"
+
+msgctxt "town.56.25.0.event.2.message"
+msgid "fnv:8185eebac1be66a6"
+msgstr "在你的王國裡一切都很美好，一切都很美麗。然而，地獄的邪惡領導者拒絕承認你的存在，更不管你的理想，這件事妨礙了你的烏托邦統治方式。"
+
+msgctxt "town.56.25.0.event.3.message"
+msgid "fnv:073b975f4d84da46"
+msgstr "所以你決定送個口信給地獄的領導者，請他考慮到階級制度，否則更進一步的行動將會發生。你派你的傳令員到他那裡，希望能達成某種程度的協議。"
+
+msgctxt "town.56.25.0.event.4.message"
+msgid "fnv:7f2df1ae85786744"
+msgstr "你的顧問通知你，國內的礦坑已經遭到敵軍佔領。那時你才瞭解，如果所有的礦坑都被奪走，你的王國一定會垮掉，你立刻開始盡你所能地針對許多礦坑向外宣告你的主權。"
+
+msgctxt "town.56.25.0.event.5.message"
+msgid "fnv:6151a6eeb94633f6"
+msgstr "敵軍的回應已經傳回王國中，那個可怕而邪惡的野獸把傳訊兵的頭送回來，他的頭上插著一支矛，帶著一塊沾滿血並且綁著一束頭髮的皮革，在這塊皮革上刻有兩個字，那就是「戰爭」。"
+
+msgctxt "town.56.25.0.event.6.message"
+msgid "fnv:ae1b463b17fd846b"
+msgstr "更可惡的是，他送來一位藝術家來捕捉這個傳訊兵的家人悲痛欲絕的模樣，將之畫成一幅可怕的畫後送回去給他的領導者。整座城鎮舉行一場持續三天的追悼會。"
+
+msgctxt "town.56.25.0.event.7.message"
+msgid "fnv:10ddf8cf7988edad"
+msgstr "整個城鎮的人決定聯手找出一個方法，解救那些陷於地獄的人。他們的結論是地獄幾乎是沒有希望的，你命令你的顧問送去一位牧師和一打玫瑰，希望能緩和可能存在的緊張局勢。"
+
+msgctxt "town.56.25.0.event.8.message"
+msgid "fnv:53a9c7ee4ef51101"
+msgstr "你的顧問告訴你，這位牧師從地獄逃走了，他用手抓著他的眼睛說，他看到了真正的邪惡。你自言自語：「他能夠撐這麼久，我也實在很驚訝了。」"
+
+msgctxt "object.40.11.0.sign.text"
+msgid "fnv:b3b17e8ee73dda1e"
+msgstr "永不知足的人總以為國外的月亮比較圓。"
+
+msgctxt "town.64.50.0.event.1.message"
+msgid "fnv:3c19c6e74f819578"
+msgstr "地獄裡的另一個陰沈的日子，你這位國王剛剛接到來自正西邊城鎮那些偽善者的威脅信，現在所有的敵人都威脅要推翻你。"
+
+msgctxt "town.64.50.0.event.2.message"
+msgid "fnv:7e53dde8f86056c1"
+msgstr "你看著這幾個星期送來的那一大疊厚厚的信，很快地，你決定燒了它們。你的僕人阻止你在桌子前燒這些信，說服你將它們丟到火坑裡燒掉。就在你要將信丟進火坑時，今天送來的那封信吸引住你的目光，所以你再讀了一遍。"
+
+msgctxt "town.64.50.0.event.3.message"
+msgid "fnv:706cd3e1247bb44d"
+msgstr "當你重讀這封信時，你瞭解到他們是很認真的，信上說他們已經出發前來燒毀你的城鎮了，信裡並沒有提到他們何時會抵達。但是，上面有提到：「在你料想不到的時候。」你很生氣地將這封信丟到火堆裡。"
+
+msgctxt "town.64.50.0.event.4.message"
+msgid "fnv:d629c3a2938a1422"
+msgstr "你告訴你的僕人，叫他們回送一些令這些人永生難忘的東西，然後你重整你的思緒準備作戰。你的一位顧問建議你，若是你能控制所有的礦坑，敵人就會在短時間內失去他們所有的資源，這個意見太好了。"
+
+msgctxt "town.64.50.0.event.5.message"
+msgid "fnv:61345e4ed1312afc"
+msgstr "你把敵人的傳訊兵的頭插在矛上作為回應，敵軍無法接受。你很幸運，這份禮物在旅程中完好無缺，對敵軍來說，很不幸地，他們少了一位傳訊兵。"
+
+msgctxt "town.64.50.0.event.6.message"
+msgid "fnv:6628026730e0b35b"
+msgstr "你開戰並非為了開發資源，而是為了殺戮，「毀掉你的鄰國！」你大聲喊著：「我們要將他們全部殺掉，佔領他們的城堡，然後我們要奪下所有的礦坑！」你停了一下再添一句：「誰要先來送死？」"
+
+msgctxt "town.64.50.0.event.7.message"
+msgid "fnv:9c0b93448ee7cc3c"
+msgstr "你送了一位藝術家去敵人那裡捕捉那個傳訊兵家人悲痛欲絕的模樣，他帶回來一幅美麗的畫，你將此畫掛在你的書房中。"
+
+msgctxt "town.64.50.0.event.8.message"
+msgid "fnv:196f4c6715e829ce"
+msgstr "敵軍對你的可惡行為感到厭惡，他們聚集起來祈禱，並認為你已經沒有救了，他們送給你一束玫瑰花以及一位牧師來幫你度過這個難關。"
+
+msgctxt "town.64.50.0.event.9.message"
+msgid "fnv:7c05ca91858f55e4"
+msgstr "牧師逃走了，他用手抓著他的眼睛，他認為他看到了真正的邪惡。你自言自語道：「如果我身上有甚麼贅肉的話，現在是除掉它的好時機了。」"
+
+msgctxt "object.63.51.0.sign.text"
+msgid "fnv:10ae22488aca35cb"
+msgstr "日安！"
+
+msgctxt "object.12.40.0.sign.text"
+msgid "fnv:5e679186c737adca"
+msgstr "不要閱讀此告示牌"
+
+msgctxt "object.28.23.0.bottle.text"
+msgid "fnv:26b2978e19b114d8"
+msgstr "我的希望浮在海上...."
+
+msgctxt "object.21.54.0.event.message"
+msgid "fnv:fe750e35de91e1df"
+msgstr "你不願相信你的斥候，不過他們說的是真的....有4隻巨龍在守護那座荒廢的城堡。如果你手上有殺手法術該有多好，且慢....前面地上那根卷軸是啥？"
+
+msgctxt "object.22.53.0.scroll.message"
+msgid "fnv:a56bb9a9a6d286ff"
+msgstr "真是好運！竟然是一根殺手法術卷軸！把它丟在這裡的人應該不會介意你借來用....你要把卷軸撿起來嗎？"
+
+msgctxt "object.12.54.1.event.message"
+msgid "fnv:b2cff0894c7a16ab"
+msgstr "你發現你自己身處一個不像曾有過生命存在的地方，你很快地環顧四週，一片沉靜。空氣中瀰漫著濃厚的霉味，當你看到滿地的骷髏時，你感到一陣反胃。」"
+
+msgctxt "object.13.56.1.sign.text"
+msgid "fnv:f71fb438d7a9eb12"
+msgstr "不要想活著離開...."
+
+msgctxt "object.12.57.1.monster.message"
+msgid "fnv:6c75ac187aafdbc4"
+msgstr "「我來到這裡應該已經幾個星期了，我以為我會死在這裡。這裡有三條路，而找到聖杯的線索是在其中一條路的盡頭。選擇正確，你就可以得到線索。如果選錯了....你所將承受的痛苦可是言語無法形容的。」"
+
+msgctxt "object.24.46.1.sign.text"
+msgid "fnv:baee4e50b3db4daa"
+msgstr "再往前走必定死於非命。"
+
+msgctxt "object.15.44.1.sign.text"
+msgid "fnv:6196a131c75c1efd"
+msgstr "希望全能的神能夠憐憫那些越過這塊告示牌的靈魂。"
+
+msgctxt "object.27.53.1.sign.text"
+msgid "fnv:cf0d39e98675ead0"
+msgstr "現在就回頭！"

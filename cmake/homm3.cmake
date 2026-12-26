@@ -41,27 +41,18 @@ function(homm3_image key)
     VERBATIM)
 endfunction()
 
-# The game and both editors share headers, including the import SDKs.
-# Preserve their search order. A few MFC files override it for RawStream.h.
+# The game and both editors share headers. Preserve their search order. A few
+# MFC files override it for RawStream.h. src/Platform/Windows alone uses the
+# headers of the sound, movie and force-feedback libraries.
 function(homm3_cpp target)
-  set(vendor "${PROJECT_SOURCE_DIR}/vendor")
-  if(HOMM3_CXX17)
-    set(bink "${HOMM3_SDK}/bink")
-  else()
-    set(bink "${vendor}/bink-0.5a/include")
-  endif()
   target_include_directories(${target} PRIVATE
     "${PROJECT_SOURCE_DIR}/include/Game"
     "${PROJECT_SOURCE_DIR}/include/ResourceManager"
     "${PROJECT_SOURCE_DIR}/include/Editor"
     "${PROJECT_SOURCE_DIR}/include"
-    "${vendor}/victor-4.11"
-    "${bink}"
-    "${vendor}/miles-5.0e/include"
-    "${vendor}/smacker-3.2h/include"
-    "${vendor}/zlib-1.1.3")
-  # Immersion's external SDK deliberately hides several overloads.
-  target_include_directories(${target} SYSTEM PRIVATE "${vendor}/ifc-2.0.3/include")
+    "${PROJECT_SOURCE_DIR}/src/Platform/Windows/include"
+    "${PROJECT_SOURCE_DIR}/vendor/victor-4.11"
+    "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
   target_compile_definitions(${target} PRIVATE _WINDOWS)
   if(NOT HOMM3_ASSERTIONS)
     target_compile_definitions(${target} PRIVATE NDEBUG)

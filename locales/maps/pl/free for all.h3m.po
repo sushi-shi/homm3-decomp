@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: free for all.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:102a4eb54f14dbb7"
+msgstr "Każdy na każdego"
+
+msgctxt "map.description"
+msgid "fnv:c0c8fcb0568bcc99"
+msgstr "Wystąp przeciwko swoim siedmiu sąsiadom! Być może będziesz musiał przekonać kilku z nich, żeby ci pomogli, przynajmniej do czasu kiedy zbierzesz silną armię. Doskonała mapa do gry wieloosobowej!"
+
+msgctxt "event.1.message"
+msgid "fnv:a66d28bf63169149"
+msgstr "Już od wielu pokoleń te ziemie są podzielone na 8 małych państewek, które nieustannie ze sobą walczą, zarówno z politycznych, jak i religijnych powodów."
+
+msgctxt "event.2.message"
+msgid "fnv:d72acb71b520815b"
+msgstr "Jak dotąd żadna z ośmiu frakcji uzyskała przewagi - jeżeli tylko któraś zebrała większe siły pozostali zaraz jednoczyli swoje siły."
+
+msgctxt "event.3.message"
+msgid "fnv:1ffb2d474d501447"
+msgstr "Dzisiaj wszystkie państewka posiadają równe siły i nie istnieją żadne sojusze. Czy uda ci się przekonać twoich sąsiadów, aby wystarczająco długo nie atakowali twoich ziem?  To ostatnia szansa na zjednoczenie wszystkie ziemie pod TWOIM panowaniem!"

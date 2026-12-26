@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "放手一搏"
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "為了要降低各國間的戰爭頻率，皇帝劃出一個小區域作為戰場，讓有糾紛的領主能在此化解歧見。你的城堡已開始全面擴建，以便你可以專心擊敗你的敵人。祝你好運！"
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "決鬥已經開始了，直到你們分出勝負時才會終止。有鑑於該地區戰鬥的習俗，你可以擁有足夠的補給品，以便順利進行戰爭。"
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "你也必須要小心，當地人會試圖阻撓你與你的對手打贏這場仗！"

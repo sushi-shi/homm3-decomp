@@ -121,22 +121,374 @@
       vc6 = build false;
       cxx17 = build true;
       app = package: { type = "app"; program = "${package}/bin/homm3-build"; };
+
+      # The build of docs/porting.md for 32-bit Linux, with the Clang
+      # of nixpkgs' i686 package set: the `linux` preset configured, built
+      # and tested in build/linux of this checkout. Clang is the compiler of
+      # the browser build too, and GCC has no switch for its warning on the
+      # game's narrow enum bit-fields. HOMM3_DATA names an installed game
+      # for the resource tests; without it they are skipped. Arguments go
+      # to the build step, for example -j4.
+      p32 = pkgs.pkgsi686Linux;
+      linuxTools = [ pkgs.cmake pkgs.ninja pkgs.pkg-config
+                     # tools/button_layers.py works on pictures.
+                     (pkgs.python3.withPackages (packages: [ packages.numpy ])) ];
+      # The game's window, input, sound and movies.
+      librariesOf = host: [ host.sdl3 host.ffmpeg-headless ];
+      linuxLibraries = librariesOf p32;
+      # nixpkgs' hardening without the overflow checks the game was built without.
+      linuxHardening = "bindnow format pic relro stackclashprotection strictoverflow";
+      linuxBuild = preset: host: pkgs.writeShellApplication {
+        name = "homm3-${preset}";
+        runtimeInputs = linuxTools ++ [ host.clang ];
+        text = ''
+          if [ ! -f CMakePresets.json ] || [ ! -d src/ResourceManager ]; then
+            echo "homm3-${preset}: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          export CC=${host.clang}/bin/clang CXX=${host.clang}/bin/clang++
+          # The game is built without overflow checks, as it was (cmake/posix.cmake).
+          export NIX_HARDENING_ENABLE="${linuxHardening}"
+          export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+          cmake --preset ${preset}
+          cmake --build --preset ${preset} "$@"
+          ctest --preset ${preset}
+        '';
+      };
+      linux = linuxBuild "linux" p32;
+      # The same for x86_64, in build/linux64. Its results must be those of
+      # the 32-bit build.
+      linux64 = linuxBuild "linux64" pkgs;
+
+      # --- The browser build (docs/porting.md) -------------------------------
+      #
+      # Emscripten keeps a cache of the system libraries it builds. A Nix
+      # build has no home for it; the app and the shell keep it in the
+      # checkout's build folder.
+      emscriptenHome = ''
+        export HOME="$TMPDIR"
+        export EM_CACHE="$TMPDIR/emscripten-cache"
+      '';
+
+      # SDL3 for the browser from nixpkgs' source, linked statically.
+      sdl3Web = pkgs.stdenvNoCC.mkDerivation {
+        pname = "sdl3-web";
+        inherit (pkgs.sdl3) version src;
+        nativeBuildInputs = [ pkgs.cmake pkgs.emscripten pkgs.ninja ];
+        configurePhase = ''
+          runHook preConfigure
+          ${emscriptenHome}emcmake cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$out" \
+            -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_INSTALL=ON \
+            -DSDL_TEST_LIBRARY=OFF -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+          runHook postConfigure
+        '';
+        buildPhase = ''
+          runHook preBuild
+          cmake --build build -j"$NIX_BUILD_CORES"
+          runHook postBuild
+        '';
+        installPhase = ''
+          runHook preInstall
+          cmake --install build
+          runHook postInstall
+        '';
+      };
+
+      # FFmpeg for the browser, from the source of the Linux build's FFmpeg,
+      # with only what the game plays: Smacker and Bink movies with their
+      # sound, and the MP3 music. Both MP3 decoders are kept so that the
+      # game gets the same one as on Linux, the first of the list.
+      ffmpegWeb = pkgs.stdenv.mkDerivation {
+        pname = "ffmpeg-web";
+        inherit (pkgs.ffmpeg-headless) version src;
+        nativeBuildInputs = [ pkgs.emscripten pkgs.gnumake pkgs.perl pkgs.pkg-config ];
+        configurePhase = ''
+          runHook preConfigure
+          ${emscriptenHome}./configure \
+            --prefix="$out" \
+            --cc=emcc --cxx=em++ --ar=emar --ranlib=emranlib \
+            --nm=${pkgs.emscripten.llvmEnv}/bin/llvm-nm \
+            --host-cc="$CC" \
+            --target-os=none --arch=wasm32 --enable-cross-compile \
+            --disable-everything --disable-programs --disable-doc --disable-debug \
+            --disable-network --disable-autodetect --disable-asm \
+            --disable-avdevice --disable-avfilter --disable-swscale \
+            --disable-pthreads --disable-w32threads --disable-os2threads \
+            --disable-iconv --disable-runtime-cpudetect \
+            --enable-static --disable-shared \
+            --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
+            --enable-demuxer=smacker,bink,mp3 \
+            --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3 \
+            --enable-parser=mpegaudio \
+            --enable-protocol=file \
+            --extra-cflags=-O2
+          runHook postConfigure
+        '';
+        enableParallelBuilding = true;
+        dontStrip = true;
+      };
+
+      # The browser build of docs/porting.md: the `wasm` preset configured
+      # through emcmake, built and tested in build/wasm of this checkout.
+      # The test plays the gameplay replays in a headless Chromium on the
+      # installed game that HOMM3_DATA names and, when the Linux build has
+      # run its gameplay test, compares the screenshots with that run's.
+      # Arguments go to the build step, for example -j4.
+      wasmTools = [ pkgs.cmake pkgs.ninja pkgs.emscripten pkgs.nodejs pkgs.python3 ];
+      wasmEnvironment = ''
+        export HOMM3_WEB_SDL3=${sdl3Web}
+        export HOMM3_WEB_FFMPEG=${ffmpegWeb}
+        export HOMM3_CHROMIUM="''${HOMM3_CHROMIUM:-${pkgs.chromium}/bin/chromium}"
+        export EM_CACHE="''${EM_CACHE:-$PWD/build/emscripten-cache}"
+      '';
+      wasm = pkgs.writeShellApplication {
+        name = "homm3-wasm";
+        runtimeInputs = wasmTools;
+        text = ''
+          if [ ! -f CMakePresets.json ] || [ ! -d src/ResourceManager ]; then
+            echo "homm3-wasm: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          ${wasmEnvironment}
+          if [ -z "''${HOMM3_WEB_REFERENCE:-}" ] && [ -d build/linux/tests/gameplay/new-1 ]; then
+            export HOMM3_WEB_REFERENCE="$PWD/build/linux/tests/gameplay"
+          fi
+          emcmake cmake --preset wasm
+          cmake --build --preset wasm "$@"
+          ctest --preset wasm
+        '';
+      };
+
+      # The sources of the Linux build.
+      linuxSource = builtins.path {
+        path = ./.;
+        name = "homm3-linux-source";
+        filter = path: type:
+          let relative = pkgs.lib.removePrefix (toString ./. + "/") (toString path); in
+          pkgs.lib.any (kept: relative == kept || pkgs.lib.hasPrefix (kept + "/") relative)
+            [ "CMakeLists.txt" "cmake" "include" "locales" "src" "tests" "tools" "vendor" ];
+      };
+
+      # The same build and its data-free tests in the Nix sandbox.
+      linuxCheck = p32.clangStdenv.mkDerivation {
+        pname = "homm3-linux-check";
+        version = "0";
+        src = linuxSource;
+        nativeBuildInputs = linuxTools;
+        buildInputs = linuxLibraries;
+        hardeningDisable = [ "fortify" "stackprotector" ];
+        cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
+        doCheck = true;
+        installPhase = ''
+          install -Dm755 tests/homm3_platform_tests "$out/bin/homm3_platform_tests"
+          install -Dm755 tests/homm3_resources "$out/bin/homm3_resources"
+        '';
+      };
+
+      # The game alone, built in the store. Its symbols stay, so that a
+      # crash report's backtrace names the game's functions.
+      heroes3 = p32.clangStdenv.mkDerivation {
+        pname = "heroes3";
+        version = "new-world";
+        src = linuxSource;
+        nativeBuildInputs = linuxTools;
+        buildInputs = linuxLibraries;
+        hardeningDisable = [ "fortify" "stackprotector" ];
+        cmakeBuildType = "RelWithDebInfo";
+        cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
+        ninjaFlags = [ "Heroes3" ];
+        dontStrip = true;
+        installPhase = ''
+          install -Dm755 Game/heroes3 "$out/bin/heroes3"
+        '';
+      };
+
+      # `nix run .#play`: the game in a window, on the installed game that
+      # the first argument, HOMM3_DATA or the last start named.
+      play = pkgs.writeShellApplication {
+        name = "homm3-play";
+        runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.gzip ];
+        text = ''
+          config="''${XDG_CONFIG_HOME:-$HOME/.config}/homm3"
+          remembered="$config/installed-game"
+          user="''${HOMM3_USER_DATA:-''${XDG_DATA_HOME:-$HOME/.local/share}/homm3}"
+
+          usage() {
+            cat <<EOF
+          Heroes of Might and Magic III Complete on Linux.
+
+            nix run .#play [-- /path/to/Heroes3]    play; the folder is remembered
+            nix run .#play -- --replay SESSION      watch a recorded session again
+            nix run .#play -- --replay SESSION --fast
+
+          The installed game is the folder with Data, Maps and MP3 of the GOG
+          or Steam release. Saved games, settings and the recorded sessions
+          are in $user.
+          EOF
+          }
+
+          # A file in the folder below, whatever the case of the names.
+          found() {
+            [ -n "$(find "$1" -mindepth 2 -maxdepth 2 -ipath "*/data/$2" -print -quit 2>/dev/null)" ]
+          }
+
+          # Why the folder is not an installed Complete, or nothing.
+          problem() {
+            if [ ! -d "$1" ]; then
+              echo "$1 is not a folder."
+              return
+            fi
+            local missing=""
+            for file in h3bitmap.lod h3sprite.lod heroes3.snd video.vid h3ab_bmp.lod; do
+              found "$1" "$file" || missing="$missing $file"
+            done
+            if [ -n "$missing" ]; then
+              echo "$1 has no Data folder with these files of Heroes III Complete:$missing"
+            fi
+          }
+
+          data=""
+          replay=""
+          fast=""
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -h|--help) usage; exit 0 ;;
+              --replay) replay="''${2:-}"; shift 2 || { usage >&2; exit 2; } ;;
+              --fast) fast=1; shift ;;
+              # A folder, or what looks like a path rather than the game's own
+              # switches such as /s0 (no sound) and /i0 (no intro).
+              *) if [ -z "$data" ] && { [ -d "$1" ] || [[ "$1" == */*/* || "$1" == .* ]]; }; then
+                   data="$1"; shift
+                 else
+                   break
+                 fi ;;
+            esac
+          done
+          from="the command line"
+          if [ -z "$data" ] && [ -n "''${HOMM3_DATA:-}" ]; then data="$HOMM3_DATA"; from="HOMM3_DATA"; fi
+          if [ -z "$data" ] && [ -f "$remembered" ]; then data="$(cat "$remembered")"; from="$remembered"; fi
+          if [ -z "$data" ]; then
+            for candidate in \
+                "$HOME/.local/share/Steam/steamapps/common/Heroes Of Might And Magic III" \
+                "$HOME/.steam/steam/steamapps/common/Heroes Of Might And Magic III" \
+                "$HOME/GOG Games/HoMM 3 Complete" \
+                "$HOME/Games/Heroes of Might and Magic 3 Complete"; do
+              if [ -z "$(problem "$candidate")" ]; then data="$candidate"; from="a search"; break; fi
+            done
+          fi
+          # HOMM3_DATA may name the Data folder itself.
+          case "''${data,,}" in */data|*/data/) data="$(dirname "$data")" ;; esac
+          if [ -z "$data" ]; then
+            echo "homm3-play: the installed game was not found." >&2
+            echo >&2
+            usage >&2
+            exit 2
+          fi
+          why="$(problem "$data")"
+          if [ -n "$why" ]; then
+            echo "homm3-play: $why (from $from)" >&2
+            echo >&2
+            usage >&2
+            exit 2
+          fi
+          data="$(cd "$data" && pwd)"
+          mkdir -p "$config"
+          printf '%s\n' "$data" > "$remembered"
+          export HOMM3_DATA="$data"
+
+          if [ -n "$replay" ]; then
+            if [ ! -f "$replay/input.replay.gz" ] || [ ! -d "$replay/start" ]; then
+              echo "homm3-play: $replay is not a session folder (input.replay.gz and start/)" >&2
+              exit 2
+            fi
+            scratch="$(mktemp -d "''${TMPDIR:-/tmp}/homm3-replay.XXXXXX")"
+            trap 'rm -rf "$scratch"' EXIT
+            cp -r "$replay/start/." "$scratch/"
+            echo "homm3-play: replaying $replay in $scratch"
+            HOMM3_USER_DATA="$scratch" HOMM3_INPUT_REPLAY="$replay/input.replay.gz" \
+              HOMM3_REPLAY_PACE="$([ -n "$fast" ] && echo 0 || echo 1)" \
+              ${heroes3}/bin/heroes3 "$@"
+            exit $?
+          fi
+          echo "homm3-play: $data; saves, settings and sessions in $user"
+          exec ${heroes3}/bin/heroes3 "$@"
+        '';
+      };
+
+      # The timing and picture comparison with the original game
+      # (tests/feel): our probe DLL for it, and the runner with Wine, a
+      # virtual display and Python.
+      feelProbe = pkgs.pkgsCross.mingw32.stdenv.mkDerivation {
+        name = "homm3-feel-probe";
+        src = ./tests/feel/probe;
+        makeFlags = [ "CC=i686-w64-mingw32-gcc" "PREFIX=$(out)" ];
+      };
+      feelPython = pkgs.python3.withPackages (python: [ python.numpy python.pillow python.xlib ]);
+      feelTools = [ feelPython wine pkgs.xorg-server ];
+      feelEnvironment = ''
+        export HOMM3_FEEL_PROBE=${feelProbe}/bin
+      '';
+      feel = pkgs.writeShellApplication {
+        name = "homm3-feel";
+        runtimeInputs = feelTools;
+        text = ''
+          if [ ! -f tests/feel/feel.py ]; then
+            echo "homm3-feel: run this in the root of the engine tree" >&2
+            exit 2
+          fi
+          ${feelEnvironment}
+          exec python3 -B tests/feel/feel.py "$@"
+        '';
+      };
     in {
       packages.${system} = {
         default = vc6;
-        inherit vc6 cxx17;
+        inherit vc6 cxx17 linux linux64 wasm heroes3 play feel;
+        feel-probe = feelProbe;
+        sdl3-web = sdl3Web;
+        ffmpeg-web = ffmpegWeb;
       };
 
       apps.${system} = {
         default = app vc6;
         vc6 = app vc6;
         cxx17 = app cxx17;
+        linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
+        linux64 = { type = "app"; program = "${linux64}/bin/homm3-linux64"; };
+        wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
+        play = { type = "app"; program = "${play}/bin/homm3-play"; };
+        feel = { type = "app"; program = "${feel}/bin/homm3-feel"; };
       };
 
-      devShells.${system}.default = pkgs.mkShell {
-        name = "homm3-engine";
-        packages = tools ++ llvmTools ++ [ wine ];
-        shellHook = sdk + wineEnv;
+      checks.${system}.linux = linuxCheck;
+
+      devShells.${system} = {
+        default = pkgs.mkShell {
+          name = "homm3-engine";
+          packages = tools ++ llvmTools ++ [ wine ];
+          shellHook = sdk + wineEnv;
+        };
+        # `cmake --preset linux` with the i686 Clang.
+        linux = (p32.mkShell.override { stdenv = p32.clangStdenv; }) {
+          name = "homm3-linux";
+          nativeBuildInputs = linuxTools;
+          buildInputs = linuxLibraries;
+          hardeningDisable = [ "fortify" "stackprotector" ];
+        };
+        # tests/feel by hand.
+        feel = pkgs.mkShell {
+          name = "homm3-feel";
+          packages = feelTools;
+          shellHook = feelEnvironment;
+        };
+        # `emcmake cmake --preset wasm`, with the browser for the test.
+        wasm = pkgs.mkShell {
+          name = "homm3-wasm";
+          packages = wasmTools ++ [ pkgs.chromium ];
+          shellHook = wasmEnvironment;
+        };
       };
     };
 }

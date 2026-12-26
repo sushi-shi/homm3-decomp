@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: sands of blood.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:70b213a85e90fcdd"
+msgstr "De Sable et de Sang"
+
+msgctxt "map.description"
+msgid "fnv:fe6bdb5108be4efe"
+msgstr "Votre pays est riche de deux choses : d'or et de sable. Les rumeurs abondent sur les richesses qui seraient enterrées sous vos pieds. A n'en pas douter, le premier seigneur qui pourra s'en emparer régnera sur les autres! "
+
+msgctxt "event.1.message"
+msgid "fnv:442cce8eeef07f26"
+msgstr "Vos espions vous rapportent que plusieurs de vos voisins plus ou moins amicaux se préparent à envahir vos terres pour s'emparer des richesses du sous-sol. Vous devez leur montrer que ces terres sont les vôtres et que les leurs vous appartiennent également!"

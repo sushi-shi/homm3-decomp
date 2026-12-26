@@ -2,6 +2,7 @@ homm3_image(h3ccmped PROGRAM h3ccmped.exe SIZE 1212416 SHA256 93e98214c1d21d3202
 homm3_image(game PROGRAM HEROES3.EXE SIZE 2732032 SHA256 057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274)
 homm3_image(h3maped PROGRAM h3maped.exe SIZE 2134016 SHA256 4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37)
 
+add_subdirectory(Platform/Windows Platform)
 add_subdirectory(ResourceManager)
 add_subdirectory(../vendor/victor-4.11 Victor)
 add_subdirectory(../vendor/zlib-1.1.3 zlib)

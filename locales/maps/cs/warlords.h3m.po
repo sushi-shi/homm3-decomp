@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "Warlordi!"
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "Kraj, v němž se slévají řeky Stín a Davos, obývá 8 warlordů, kteří mezi sebou neustále bojují o nadvládu. Ten, kdo z tohoto boje vyjde vítězně, bude ovládat celou oblast a kontrolovat obchod mezi čtyřmi národy."

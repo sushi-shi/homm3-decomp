@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ascension.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:10292829d2962df0"
+msgstr "L'ascesa"
+
+msgctxt "map.description"
+msgid "fnv:b65952e96006316f"
+msgstr "Tre Signori, tre regioni, ciascuna delle quali è facile da difendere e difficile da conquistare. Siete in grado di espandere i vostri confini e di eliminare una volta per tutte i vostri fastidiosi vicini?"
+
+msgctxt "object.13.42.0.sign.text"
+msgid "fnv:0f88d82377e17d60"
+msgstr "Divieto di pesca"

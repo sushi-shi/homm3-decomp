@@ -1,0 +1,190 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: neutral1.h3c\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8c8797d26038e7b2"
+msgstr "战争的破坏"
+
+msgctxt "campaign.description"
+msgid "fnv:7490b71634d13778"
+msgstr "现在正是战争期间，你的雇佣兵们可以大显身手了。目前尼根正从东面入侵埃拉西亚大陆，而王国的西部则无人防守，我们正可以乘虚而入！"
+
+msgctxt "scenario.1.region"
+msgid "fnv:3f799f296f5306cd"
+msgstr "你已和泰塔利亚的塔洛斯国王达成一项合作计划。塔洛斯国王已不再满足于他那到处是沼泽的国土，他已决定开始为扩大国家的版图而战。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:25ae2a62e083e599"
+msgstr "如你所料，格芬哈特国王的死给你带来了一显身手的大好机会。一名来自泰塔利亚的使者，代表塔洛斯国王和我们进行了联系。二十年前，埃拉西亚的西海岸冲突不断，泰塔利亚签订了和约才停止了这场战争。如今格芬哈特国王已死，那一纸和约也和国王一同逝去。泰塔利亚的军队十分强大，一旦占领埃拉西亚，就会永远霸占的。然而，他们缺乏进攻性的战术，需要一些将军来统帅他们的英雄，从而扩张领土，以容纳他们不断增长的人口。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:8e4107c4b5e14ef2"
+msgstr "克鲁罗德的首脑云斯顿-伯拉格已与你签订了一份合约。由你对埃拉西亚发动一系列的突然袭击，目的是抢得足够的黄金，用以购买克鲁罗德所需的物资。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:062aa382b50a18cc"
+msgstr "你的才能已经引起了克鲁罗德那个野蛮国家的注意。传闻他们在东部边境与埃拉西亚的军队经常发生冲突，很多人说是他们锻炼了埃拉西亚的士兵。最近，他们的一次突袭取得了成功，俘虏了许多士兵。经审讯，他们的怀疑得到了证实。没有了格芬哈特国王，埃拉西亚已如一盘散沙。你的任务就是协助克鲁罗德快速洗劫埃拉西亚。一旦他们找到所需要的资源，就会发动战争。在此之前，你得孤军奋战。如若被捕，克鲁罗德会宣称你是一个疯狂的小集团的头目，并不是以国家的名义在行动。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:05483c0ef3704640"
+msgstr "泰塔利亚的塔洛斯国王和克鲁罗德的伯拉格公爵都需要你的帮助。两国都对夹在其间的那片土地虎视眈眈。其实，这块土地并无多大价值。现在，由你自己来选择加入哪一边。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c540e7a838fa1b92"
+msgstr "泰塔利亚和克鲁罗德的使者又来寻求你的帮助。这两个国家都对夹在其间的那块埃拉西亚的土地虎视眈眈。该地区只剩下埃拉西亚的几座小城堡，没有什么抵抗力了，最激烈的战争将在泰塔利亚和克鲁罗德之间爆发。可笑的是，该地区并没有多大的价值。这是场边境争夺战，泰塔利亚试图从低地向丘陵一带扩张其领地，而克鲁罗德则想在泰塔利亚到达其北部边境之前遏制住泰塔利亚的扩张势头。无论你站在哪一边，另一方都将视你为叛徒。明智地选择，选择获胜的一方，这将决定你的命运。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:ea08900706ea7bbb"
+msgstr "边界"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:7742d38f0c3c9482"
+msgstr "胜利条件：你必须占领所有矿区。你的英雄在这个场景中最多能升至第12级，但是你的八个最强的英雄可以陪你战斗至这场战役的最后一个场景。"
+
+msgctxt "scenario.1.object.48.25.0.sign.text"
+msgid "fnv:504446ff3dea4864"
+msgstr "欢迎来泰塔利亚。"
+
+msgctxt "scenario.1.object.49.28.0.sign.text"
+msgid "fnv:3f3452d8f499fd2e"
+msgstr "欢迎来埃拉西亚。"
+
+msgctxt "scenario.1.object.27.24.0.sign.text"
+msgid "fnv:bec4af230a5ab9c3"
+msgstr "泰塔利亚的第六个神庙。"
+
+msgctxt "scenario.1.object.9.28.0.sign.text"
+msgid "fnv:b2a58fb942691736"
+msgstr "阿布多的兵工厂。不允许退款。"
+
+msgctxt "scenario.1.object.60.11.0.sign.text"
+msgid "fnv:e2bb7bf3e29c8be1"
+msgstr "索里安村 - 不欢迎游客。"
+
+msgctxt "scenario.1.object.32.8.0.monster.message"
+msgid "fnv:30fa5414a763402f"
+msgstr "这些狼人看来厌倦了守卫这个地方，商量一会儿后他们决定加入你们的队伍。"
+
+msgctxt "scenario.1.object.10.9.0.sign.text"
+msgid "fnv:7f721677b47ff7a3"
+msgstr "皇家游艇 - 只欢迎大人物！"
+
+msgctxt "scenario.1.object.42.19.0.event.message"
+msgid "fnv:a2a16b88c9696311"
+msgstr "一小队狼人顺路而来。当他们走到你跟前时，领队以友善的态度向你宣读一份官方的公文：“这些军队前来助战，请任意调动。签发者：塔洛斯国王。”"
+
+msgctxt "scenario.1.object.44.64.0.sign.text"
+msgid "fnv:8132de6365bf9edd"
+msgstr "阿布多的防御训练正在进行，欢迎所有的来宾。"
+
+msgctxt "scenario.1.object.57.71.0.event.message"
+msgid "fnv:0f6e39c1ae5344bd"
+msgstr "这条路的远处一直通往埃拉西亚 ，但在你动身去远方之前必须加强这里的防卫。"
+
+msgctxt "scenario.1.object.31.47.0.sign.text"
+msgid "fnv:47d5951704cf3648"
+msgstr "沼泽仙境，请勿擅自闯入。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:540ac1cfc6b33c64"
+msgstr "塔洛斯国王的第一个命令简洁明了：夺取所有的矿场，这样泰塔利亚军队就可以在大规模打击埃拉西亚的战役中得到必需的物资。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:656e87d1ad84b605"
+msgstr "现在又有好消息又有坏消息。好消息是埃拉西亚的三个前沿阵地因为东方的战斗而变得空虚；坏消息则是他们能赶在我们之前搬来救兵。因此，你们必须迅速行动。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:8632a03ed9bbc454"
+msgstr "当然，你应当先在那里镇压反对派，然后才可能有时间去完成约定。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:d10a48483c3e7a2f"
+msgstr "淘金热"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:3a30241b192c7579"
+msgstr "胜利条件：你必须筹集200,000个金币。你的英雄在这个场景中最多能升至第12级，但是你的八个最强的英雄可以陪你战斗至这场战役的最后一个场景。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:11c007dccf6ec0ee"
+msgstr "长期以来我们在东部边界经常和埃拉西亚的部队发生小规模冲突。许多人都认为他们的士兵在激烈的战斗中已经变得很强大。我们最近在边界的战斗中取得了胜利，但是也带来了过多的俘虏。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:5df44a252d86205e"
+msgstr "对这些俘虏的审问证实了我们的怀疑。失去了国王的埃拉西亚就失去了主心骨。我们的目的不是发动战争，而是在我们力所能及的范围内扩大地盘。不过一旦得到了所需的资源......我们会讨论一下是否开战。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:779778cab7e32064"
+msgstr "因此，我们会派你独自去侵略东边的埃拉西亚领土。如果你被捕，我们就宣称你只是一个狂热的好战派，而这并不是我国的主张。"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:5cd95180e61313fb"
+msgstr "你的报酬很可观，但是，为了钱你必须努力工作。公爵认为克鲁罗德至少需要200,000 个金币来作长远的建设。出发吧，会有好运的。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:cf00e18fd595501a"
+msgstr "贪婪的心"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9d886f115f428c98"
+msgstr "胜利条件：你必须攻占敌人所有的市镇和城堡，打败敌人所有的英雄。不管你选择哪一边，另外一方都将视你为叛徒。"
+
+msgctxt "scenario.3.object.46.66.0.sign.text"
+msgid "fnv:38b8d319d1f4f28c"
+msgstr "通往南方的路"
+
+msgctxt "scenario.3.object.60.16.0.sign.text"
+msgid "fnv:a7a1358c04d32daa"
+msgstr "通往北方的路"
+
+msgctxt "scenario.3.object.96.43.0.sign.text"
+msgid "fnv:1b72f59484ee91e2"
+msgstr "大耳怪的别墅"
+
+msgctxt "scenario.3.object.87.57.0.sign.text"
+msgid "fnv:1ec33d737937ed15"
+msgstr "半兽人的别墅"
+
+msgctxt "scenario.3.object.43.66.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "一群盗贼跳出矮树丛并发起攻击！"
+
+msgctxt "scenario.3.object.76.15.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "一群盗贼跳出矮树丛并发起攻击！"
+
+msgctxt "scenario.3.object.50.14.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "一群盗贼跳出矮树丛并发起攻击！"
+
+msgctxt "scenario.3.object.27.60.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "一群盗贼跳出矮树丛并发起攻击！"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:f17dd08912b73556"
+msgstr "你接到塔洛斯国王的一封信：“我很高兴你已经选择站在我们一边。虽然伯拉格爵士为了杀死你发出了高额的悬赏，但是同那些野蛮人战斗的经验是你的优势。”"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0d4caa8eb3324ab9"
+msgstr "“这是一场决定性的战斗。我们希望向克鲁罗德的山丘处扩展我们的疆土，当然他们想阻止我们。在战斗中有可能抓住一支埃拉西亚的部队，但是我们要做的事没有一件是容易的，着手去干吧。”"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:73e98e97c976d470"
+msgstr "“好好干，你一定会受到所有塔洛斯人的崇拜。如果失败了......,当然现在还不需要去讨论这个。”这封信盖有塔洛斯国王的印章。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:93ede996bb72d18f"
+msgstr "你接到伯拉格公爵手下一位将军的命令：“我并不喜欢雇佣兵，但你已经证明你是个杰出的人物，所以我将提供给你第二份合约。我听说塔洛斯因为你背叛了他，正悬赏要你的脑袋。”"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:4900b4e9dc2459d8"
+msgstr "“不管怎么说，你也许没有注意到这实际上是边界之争。塔洛斯一世国王已经看上了我们的一部分领土并且已经将之划进他的版图。你要阻止他。伯拉格公爵很欣赏你，但是如果你失败了，你的生命就再也没有价值了。”"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:78a51ecf64105820"
+msgstr "“现在，你的任务很明确。阻止泰塔利亚的进攻，然后赶走那些可怜的蜥蜴，把它们赶回边界的那一边，让它们再也别想回来。顺便也消灭那些麻烦的埃拉西亚前沿阵地吧。祝好运！   "

@@ -53,6 +53,35 @@ inline double min(double a, double b)
     return _cpp_min(a, b);
 }
 
+// VC6 ranks every integer to int conversion above integer to double, so
+// it gives any two integers to the int overloads. Other compilers find
+// those calls ambiguous; these templates make the same choice for them.
+#if !defined(_MSC_VER)
+template <class T> struct vc6_integer {};
+template <> struct vc6_integer<bool> { typedef i32 type; };
+template <> struct vc6_integer<char> { typedef i32 type; };
+template <> struct vc6_integer<i8> { typedef i32 type; };
+template <> struct vc6_integer<u8> { typedef i32 type; };
+template <> struct vc6_integer<i16> { typedef i32 type; };
+template <> struct vc6_integer<u16> { typedef i32 type; };
+template <> struct vc6_integer<i32> { typedef i32 type; };
+template <> struct vc6_integer<u32> { typedef i32 type; };
+template <> struct vc6_integer<i64> { typedef i32 type; };
+template <> struct vc6_integer<u64> { typedef i32 type; };
+
+template <class A, class B>
+inline typename vc6_integer<A>::type max(A a, B b, typename vc6_integer<B>::type* = 0)
+{
+    return max(static_cast<i32>(a), static_cast<i32>(b));
+}
+
+template <class A, class B>
+inline typename vc6_integer<A>::type min(A a, B b, typename vc6_integer<B>::type* = 0)
+{
+    return min(static_cast<i32>(a), static_cast<i32>(b));
+}
+#endif
+
 // The middle argument is the value being clamped. At either endpoint
 // an equal value keeps its own reference.
 template <class T>

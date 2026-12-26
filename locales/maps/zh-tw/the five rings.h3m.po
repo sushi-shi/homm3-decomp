@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the five rings.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:3903bf11b2ab5cd7"
+msgstr "五環"
+
+msgctxt "map.description"
+msgid "fnv:7a9dc16c56c89005"
+msgstr "五大元素之神決定選擇我們的世界來做為他們的新家，按照他們的形象改造，你必須一一阻止他們的野心。"
+
+msgctxt "rumour.1"
+msgid "fnv:3d2db25bc1ba44d6"
+msgstr "在水環世界之間的傳送門的東南方，有一本具有無窮魔力的書。"
+
+msgctxt "rumour.2"
+msgid "fnv:9fb67bcbd167f714"
+msgstr "在火環的中央、惡魔之門的北方，有一本書具有神奇的火燄。"
+
+msgctxt "rumour.3"
+msgid "fnv:cddcfaf77c91dfa6"
+msgstr "土環大草原北方的風車的南邊，藏著一本受到蓋亞之吻所祈福的魔法書。"
+
+msgctxt "rumour.4"
+msgid "fnv:dfd06146414f4602"
+msgstr "風環的人面鳥舍西側的高山山頂，有一本由風之法師的智慧所聚集而成的書。"
+
+msgctxt "object.35.29.0.event.message"
+msgid "fnv:fa3d2a40c4782877"
+msgstr "在岩石間有好幾處巨鷹蛋鳥巢，由於這些蛋值很多錢，因此你打算據為己有。不過....母巨鷹恰巧回來，而且還帶了一些朋友。"
+
+msgctxt "object.63.13.0.event.message"
+msgid "fnv:25721ce432d29ada"
+msgstr "在海邊有幾隻水元素，他們看起來好像在守衛著甚麼。"
+
+msgctxt "object.38.74.0.event.message"
+msgid "fnv:87172dfa1f63cfc7"
+msgstr "有幾隻土元素潛伏在山裡，他們看起來好像在守衛著甚麼。"
+
+msgctxt "object.23.43.0.event.message"
+msgid "fnv:d7e1e9470c87e2c0"
+msgstr "有幾隻風元素在峭壁前面徘徊，他們看起來好像在守衛著甚麼。"
+
+msgctxt "object.54.56.0.event.message"
+msgid "fnv:7bf0b55961129ccf"
+msgstr "有好幾隻火元素隱藏在燒毀的樹林裡，他們看起來好像在守衛著甚麼。"
+
+msgctxt "object.53.54.1.sign.text"
+msgid "fnv:85fa10e0efca5bbc"
+msgstr "元素大神的聚居地，小心！"
+
+msgctxt "object.64.42.1.event.message"
+msgid "fnv:c2f446898b7390ee"
+msgstr "地上埋著一座只露出半截身子的小雕像，碰觸它會帶給你一種奇怪的感覺，轉瞬間你覺得心靈十分清晰。"
+
+msgctxt "object.34.41.1.event.message"
+msgid "fnv:d526b00ce6a8ae17"
+msgstr "在合流正中央的是一陣魔法能量漩渦，它使你充滿了魔法能量，但也幾乎要把你撕裂開來。突然間這股能量就像它方才瞬間出現一樣，又突然消失了。"
+
+msgctxt "object.24.47.1.event.message"
+msgid "fnv:a591cd2b79a9e20b"
+msgstr "死亡多年的戰士的枯骨被你一碰就粉碎了，留下一件讓你的手有點刺痛的袍子。"
+
+msgctxt "object.75.57.1.event.message"
+msgid "fnv:21929d7d4864293b"
+msgstr "一位老人蜷縮在樹旁，顯然已經快撐不下去了。你扶起他，給了他一些水，他感謝你的好心之後就斷氣了。就在他死去的一瞬間他碰了你一下，你感到些許的刺痛。"
+
+msgctxt "object.44.46.1.event.message"
+msgid "fnv:92fbd5275f1161de"
+msgstr "樹林裡躲著一些受傷的僧侶，你救了他們，他們決定加入你的陣營。"
+
+msgctxt "object.45.56.1.event.message"
+msgid "fnv:f0fbc95d42222684"
+msgstr "有個發亮的東西吸引了你的注意力，不過當你發現那不是黃金、而是食人巨魔的武器時，已經太晚了！"
+
+msgctxt "object.61.74.1.event.message"
+msgid "fnv:46db4bd4b38a03fc"
+msgstr "一陣聲音突然爆出：「你已經侵犯了元素大神的聖殿！願你遭到天譴！」"
+
+msgctxt "object.75.24.1.event.message"
+msgid "fnv:af15e9a6c36c55c0"
+msgstr "當你靠近豺狼人的茅屋時，一整班的士兵對你展開伏擊。"
+
+msgctxt "object.45.37.1.event.message"
+msgid "fnv:d8bf627fcf4c0c33"
+msgstr "有把短劍被藏得很隱密，似乎具有能量。"
+
+msgctxt "event.1.message"
+msgid "fnv:b4e83aa38327b5fe"
+msgstr "你正面臨著一項重大的挑戰，五大元素之神決定選擇我們的世界來做為他們的新家，按照他們的形象改造。除非你能通過五大元素生存之環的考驗：水、火、土、風、以及虛無，才能擊敗這些陰險的巨神。"
+
+msgctxt "event.2.message"
+msgid "fnv:f85722112cf25636"
+msgstr "一位從元素大神手中逃脫的法師將一些元素魔法之書藏在環之世界，由於他試著將這些書藏起來，所以你可能要在此區域仔細找找。只要藏得妥當，這些書對你的任務就會帶來很大的幫助。"

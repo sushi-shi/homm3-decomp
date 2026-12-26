@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: pestilence lake.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:39aa1b1a9a1b764a"
+msgstr "归隐田园"
+
+msgctxt "map.description"
+msgid "fnv:0891a212b4630d20"
+msgstr "瘟疫之湖座落在群山环抱的一个隐秘山谷中。在这里你控制的领土独处一隅，不与其它国家接壤，地理位置极佳。但最近几个领主觊觎你的国土，纷纷越过边界，侵占你的土地，妄图把你赶出去。你于是下令部队抗击侵略者。"
+
+msgctxt "object.53.69.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"瘟疫之湖\n"
+"千万不要饮用这里的湖水。"
+
+msgctxt "object.67.54.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"瘟疫之湖\n"
+"千万不要饮用这里的湖水。"
+
+msgctxt "object.41.55.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"瘟疫之湖\n"
+"千万不要饮用这里的湖水。"
+
+msgctxt "object.48.44.0.sign.text"
+msgid "fnv:240b5df7a1e3702a"
+msgstr ""
+"瘟疫之湖\n"
+"千万不要饮用这里的湖水。"
+
+msgctxt "object.76.13.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "魔法圣地使你额外受益！"
+
+msgctxt "object.92.27.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "魔法圣地使你额外受益！"
+
+msgctxt "object.41.10.0.event.message"
+msgid "fnv:e2f949266387bd81"
+msgstr "魔法圣地使你额外受益！"
+
+msgctxt "event.1.message"
+msgid "fnv:97223a32614e1dfa"
+msgstr "你为了过与世隔绝的隐居生活，来到瘟疫之湖附近定居下来。几个月后，你发现有个领主也搬到这里，成了你的新邻居。你强忍心头怒火，对他不理不采。但上个星期，侦察兵报告这个地区又出现另一支部队，这两个领主正在边境调集人马，看来想攻占你的领土。既然他们要打仗，你一定会奉陪到底。索性把这些家伙都赶出去，使山谷重新恢复宁静。"

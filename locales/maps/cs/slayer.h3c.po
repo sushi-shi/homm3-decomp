@@ -1,0 +1,375 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: slayer.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0f0ab001c7ebed44"
+msgstr "Drakobijce"
+
+msgctxt "campaign.description"
+msgid "fnv:745dac639bb6f93d"
+msgstr "Aby Dracon dokázal sám sobě, že je schopným Drakobijcem, musí nejdřív porazit Krystalové draky. Potom musí najít a porazit nejhrozivější draky, jací kdy existovali - Azurové draky. Na své výpravě za dokonalostí bude muset najít a porazit také Pohádkové a Rezavé draky."
+
+msgctxt "scenario.1.region"
+msgid "fnv:2e2ffa977d0f246e"
+msgstr "Při pátrání po mocném Azurovém draku ses doslechl o nepokojích na severu. Vypálené vesnice a zničené doly jsou příčinou utrpení celé krajiny. Bez provozuschopných dolů bude mít krajina nedostatek surovin, aby se sama ubránila proti Krewlodským nájezdům. Obyvatelé krajiny vědí, že ses vydal na cestu Drakobijce. Je proto čas, aby ses pustil cestou na sever a hledal cesty, jak zvýšit svoje schopnosti."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:b6b5534b4f2f2c44"
+msgstr "Rezaví draci vyhledávají krmení v dolech poblíž města Ochre. Tyto neobvyklé šelmy vyhnaly místní obyvatelstvo a teď je jejich existence v nebezpečí. Měl bych jako správný hrdina něco pro tyto lidi udělat. Alespoň si zvýším svoje schopnosti. Kde se hojně vyskytují Rezaví draci, tam jistě budou nedaleko i Azuroví draci."
+
+msgctxt "scenario.2.region"
+msgid "fnv:3fad8d442a2d05de"
+msgstr "Zrovna ses doslechl, že na západě byli viděni pověstní a plaší Azuroví draci. Vydal ses po stopách, ale nalezl jsi jen rošťácké Pohádkové draky, kteří si dělají žerty z místních obyvatel. Nejdříve jsi zklamaný, ale brzy jsi zjistil, že několik těchto draků přemisťuje města, unáší dívky a obtěžuje okolí. To by mohla být pro tebe dostatečná výzva."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:70cd2e0cf578bf34"
+msgstr "Ještě nikdy jsem Pohádkové draky neviděl. O těch výtržnících se neví skoro nic. To, co je o nich známo, se nalézá spíše v pohádkových knihách, než v knihách kouzel. Někdo říká, že jsou neviditelní. Další tvrdí, že mohou kouzlit. Někteří dokonce povídají, že jsou vysocí pouze tři stopy. Tvrdí se ale i to, že jsou přisluhovači Azurových draků. Nevím, co od nich mám očekávat. Budou oříškem pro někoho s mými schopnostmi? Nicméně vím, že jejich poražení bude dobrou přípravou na Azurové draky."
+
+msgctxt "scenario.3.region"
+msgid "fnv:16bbdec9f5bb2765"
+msgstr "Konečně jsi vypátral Azurové draky. Je čas postavit se ohromným drakům v jejich domácím prostředí. Místní obyvatelé jsou ochotni tě podpořit, ale cesta k nim je hlídaná draky. Vyčisti cestu a získáš jejich podporu. Azuroví draci jsou možná mocní a plaší. Vystopuj je a zabij, než stihnou utéci na jiné území. Odhaduješ, že příštích šest měsíců by se neměli nikam pohnout. Dávej si pozor na ostatní draky, kteří hlídají Azurové. Nevšímej si těchto slabochů a nevšímej si jejich výzev."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:8b0c3c5913665a4e"
+msgstr "Našel jsem hnízdo mocných Azurových draků. Našel jsem také svůj osud. Azuroví draci nehnízdí dlouho a velí okolním drakům všech barev. Úkol není snadný, ale já jsem se rozhodl."
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:1ae8f4750f3999f9"
+msgstr "Nejsem nadšený svým vítězstvím. Sám nechápu proč. Naplnil jsem svůj velký sen. Ve svém nitru jsem cítil, že toto ohromné zvíře by mohlo být klíčem k dlouho hledané osobní spokojenosti. Zdá se, že to nebyla pravda. Moje nespokojenost vzrůstá a já jsem zvědavý, co bude dál."
+
+msgctxt "scenario.4.region"
+msgid "fnv:04f1622acaad7535"
+msgstr "Máš poslední příležitost stát se Drakobijcem. Zkoušku musíš splnit do dvou měsíců, jinak jsi neuspěl. Přístupová cesta ke Krystalovým drakům bude dobře hlídaná jinými bojovníky. Golemové, Chrliči a Elementálové se tě budou snažit zastavit dřív, než budeš moci zabít Krystalové draky."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:a79a8dcd6a63a6e0"
+msgstr "Moje matka dokončila přípravy pro moji závěrečnou zkoušku. Nejkvalitnější krystaly tajně odebrané z Krewlodských jeskyní byly použity pro vytvoření ohromných draků. Tato stvoření jsou výsledkem magické zručnosti. Jejich zničení ... vyžaduje zručnost ještě větší. Již jsem ale slyšel, že nejtěžším úkolem pro získání titulu Drakobijce bude zabití vzácného, ale o to strašnějšího Azurového draka."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d194bec0f786efb7"
+msgstr "Rezaví draci"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:ed7b3946a6c1d99b"
+msgstr "Oblast napadli rezaví draci a zcela znemožnili práci v dolech. Obsaď do šesti měsíců všechny doly, ale nesmíš ztratit Dracona, nebo tvůj úkol skončí. Dracon si do dalšího scénáře přenáší schopnosti, kouzla a zkušenosti. V tomto scénáři lze postoupit maximálně na 24. úroveň."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.100.44.0.name"
+msgid "fnv:fea2322c9c441ead"
+msgstr ""
+
+msgctxt "scenario.1.object.93.102.0.sign.text"
+msgid "fnv:3a97c15f00dc4c86"
+msgstr ""
+"Hrad Asenius------- Sever\n"
+"Hrad Talirinde------ Východ"
+
+msgctxt "scenario.1.object.50.69.0.event.message"
+msgid "fnv:69f47fa83986bb32"
+msgstr "Za vodním mlýnem na opuštěném místě je ukryta nějaká velice stará kniha."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.60.53.0.name"
+msgid "fnv:b22ce0633886bdc8"
+msgstr ""
+
+msgctxt "scenario.1.object.98.73.0.sign.text"
+msgid "fnv:fc5fc07f080e03f4"
+msgstr "Krystalové údolí "
+
+msgctxt "scenario.1.town.22.93.0.name"
+msgid "fnv:cdcdcbbcd0cdb221"
+msgstr "Talirinde"
+
+msgctxt "scenario.1.object.16.46.0.event.message"
+msgid "fnv:196a9a745bba2907"
+msgstr "U vstupu do dolu si najednou uvědomíš, že kolem panuje podezřelý klid. Náhle se před tebou z ničeho nic objeví dva draci a zabrání ti ve vstupu do dolu. Otočíš se zpět a připadáš si jako na bojišti - jsi obklíčen draky."
+
+msgctxt "scenario.1.object.64.53.0.monster.message"
+msgid "fnv:3f6a1222c77fc7c4"
+msgstr "Zabralo ti celý den, než ses dostal na pilu. Slunce se právě sklánělo k obzoru, když jsi vypátral draky, kteří připravili lidi z nedaleké vesnice o práci. Zhluboka ses nadechl a vyrážíš draky zabít."
+
+msgctxt "scenario.1.object.2.74.0.monster.message"
+msgid "fnv:aa737e553fc2d6e4"
+msgstr "Po vstupu do krystalové jeskyně slyšíš děsivé výkřiky, z kterých by se normální smrtelník zbláznil. Pohneš se směrem k slabému světlu, jež vidíš hluboko v jeskyni, a za chvíli spatříš draky, kteří drží člověka. Ten k tobě otočil hlavu a slabě zašeptal: \"Pomoz mi\"."
+
+msgctxt "scenario.1.object.32.53.0.monster.message"
+msgid "fnv:064f363095035956"
+msgstr "Na zemi vidíš ležet starce. Má ovázanou hlavu a kolem krku smyčku. Vypadá, že je v bezvědomí, pokud již dokonce není mrtvý. Zavřeš své oči a potřeseš hlavou. Rozhodneš se zbavit zemi draků, kteří to udělali."
+
+msgctxt "scenario.1.object.2.104.0.monster.message"
+msgid "fnv:91c1b7b3d5561637"
+msgstr "Byla to dlouhá cesta skrz hory a lesy. Na sever od tebe je jezírko drahokamů, ale draci tvrdí, že patří jim. Zrovna se chystáš protáhnout přes křoví, když na rameni ucítíš plivanec kyseliny. Otočíš se právě včas, abys zahlédl, že na tebe útočí draci."
+
+msgctxt "scenario.1.object.82.34.0.monster.message"
+msgid "fnv:8f7450bb109b2c34"
+msgstr "Obklopuje tě nesnesitelný smrad. Slunce stěží proráží okolní sirné výpary. Náhle spatříš i několik draků. Rozhodneš se je zlikvidovat."
+
+msgctxt "scenario.1.object.23.57.0.monster.message"
+msgid "fnv:98f4c838c99ef416"
+msgstr "Při cestě přes hory vidíš na nepříliš vzdálené obloze sluneční kotouč jako načervenalý pomeranč. Jak se blížíš k zlatému dolu, ucítíš nepatrný vánek. Uvidíš několik draků a usměješ se nad přesným načasováním příchodu. \"Tentokrát to mají draci spočítané,\" usměješ se sám pro sebe."
+
+msgctxt "scenario.1.object.100.106.0.monster.message"
+msgid "fnv:6d71b0091b669c2a"
+msgstr "Jak se blížíš k jezírku, málem tě smete lavina zlatokopů. Všimneš si, jak jsou nešťastní, a nepotřebuješ, aby ti vyprávěli, co se stalo. Rychle se rozhodneš zabít draky, kteří jim přinesli pouze trápení."
+
+msgctxt "scenario.1.object.16.47.0.event.message"
+msgid "fnv:202c4fc5bd90e365"
+msgstr "Blížíš se k dolu a uvědomuješ si, že se z něho neozývá obvyklý pracovní ruch."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:74034d6c575fb9e0"
+msgstr "Národ Bracady nedovolil lidem Krewlodu, aby převzali kontrolu nad jejich doly. Teď však všechny doly obsadili rezaví draci a do šesti měsíců se vyčerpají všechny suroviny. Lidé potřebují tvou pomoc. Ty sám by sis mohl při plnění tohoto úkolu vylepšit své schopnosti."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:829764a98390604d"
+msgstr "Po několika skleničkách medoviny začínají tví bojovníci vyprávět válečné historky. Jeden příběh tě zvlášť zaujal. Bohužel, po takovém množství alkoholu si z něj pamatuješ jediné. V hlavě ti pořád straší slova: \"Obojek zaklínání... velké bohatství.\""
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:6729d1a302a1b476"
+msgstr "Nejsi zvyklý opíjet se každou noc, a tak sis šel brzy lehnout. Jenže noc nebyla klidná. Několikrát se ti zdál sen. Kupodivu si ho i pamatuješ."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:7a351becef2e4a6b"
+msgstr "Ve snu jsi viděl sám sebe bojovat s modrým drakem, který byl děsivě ohromný. Ty sám jsi měl na hlavě korunu - víš, že to byla legendární Koruna z dračích zubů. Uvědomil sis, co máš udělat, a začínáš po koruně pátrat."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "Prosím"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:ba6f9055e55fe4f1"
+msgstr "Pohádkoví draci"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:315d51ea7a1f5a53"
+msgstr "Během 6 měsíců musíš vypátrat a zlikvidovat všechny pohádkové draky v této oblasti. Pokud Dracon zemře, vše bude ztraceno. Dracon může postoupit maximálně na 24. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+msgctxt "scenario.2.object.14.12.0.event.message"
+msgid "fnv:3eeb851cd75042a8"
+msgstr "Když ses přiblížil k městu, zjistils, že je opuštěné. Možná bys ho trochu dokázal povznést. Jsi tak zaujatý touto myšlenkou, že sis ani nevšiml, kdy tě obklíčili pohádkoví draci."
+
+msgctxt "scenario.2.object.14.11.0.event.message"
+msgid "fnv:e92bcf2c46f6196b"
+msgstr "Po zabití pohádkových draků se rozhlížíš kolem a všímáš si lépe svého okolí. Stejně rychle, jako to začalo, přelud zmizel. Podíváš se znovu a všimneš si, že město není vůbec opuštěné, jak se zdálo před chvílí. Je to skutečně dobře prosperující město."
+
+msgctxt "scenario.2.object.19.19.0.box.message"
+msgid "fnv:e0debc14743fa736"
+msgstr "Vybral sis sám..."
+
+msgctxt "scenario.2.object.19.18.0.box.message"
+msgid "fnv:e0debc14743fa736"
+msgstr "Vybral sis sám..."
+
+msgctxt "scenario.2.object.22.17.0.sign.text"
+msgid "fnv:c6bba397bd48cebb"
+msgstr "Jedna skříňka ti dá bohatství a druhá...?"
+
+msgctxt "scenario.2.object.45.59.0.box.message"
+msgid "fnv:b5662416eda92398"
+msgstr "Při chůzi lesem jsi před sebou najednou spatřil velkou skříňku. Váháš, protože se až příliš dobře pamatuješ na to, co se stalo při otevření podobné skříňky minule. Chvíli se rozhoduješ, zda ji máš otevřít, či nikoli."
+
+msgctxt "scenario.2.object.102.54.0.event.message"
+msgid "fnv:ecca52b4cc7dd439"
+msgstr "Po dlouhých hodinách cesty jsi konečně dorazil k rozhledně. Na chvíli si sedneš, aby sis odpočinul, a najednou zahlédneš nějaké šermíře. Ale nejsou to jen šermíři. Všimneš si, že na tebe míří i lučištníci. Jejich vůdce zrovna dává povel k útoku. Divíš se, proč tě asi napadli."
+
+msgctxt "scenario.2.object.104.55.0.event.message"
+msgid "fnv:4bb9f7f93e4566df"
+msgstr "Když ses přiblížil k základně rozhledny, došlo ti, proč na tebe ti muži útočili. Nejraději by sis nafackoval. Přece ti mohlo dojít, že určitě něco hlídají."
+
+msgctxt "scenario.2.object.93.1.0.box.message"
+msgid "fnv:70ced5001725065d"
+msgstr "Otevírej opatrně!"
+
+msgctxt "scenario.2.object.84.3.0.box.message"
+msgid "fnv:c52e386dc35cd501"
+msgstr "Auu! To asi bude bolet!"
+
+msgctxt "scenario.2.object.6.51.0.event.message"
+msgid "fnv:83431ad1978cb12b"
+msgstr "HEJ!  CO TO DĚLÁŠ? TO NEJSOU TI PRAVÍ!"
+
+msgctxt "scenario.2.object.8.51.0.event.message"
+msgid "fnv:c81ce171d0a60d14"
+msgstr "HA, HA, HA. To opět nejsou ti praví!"
+
+msgctxt "scenario.2.object.11.53.0.event.message"
+msgid "fnv:b7d07ffbf056ce7c"
+msgstr ""
+"Po cestě monolitem se ti ještě trochu motá hlava. Když se ti svět ustálí, všimneš si skřítka, který sedí na něčem, co vypadá jako velmi starý pařez.\n"
+"\"Ahoj, rád tě znova vidím,\" říká skřítek s úšklebkem v obličeji.\n"
+"\"Ahoj.\" Říkáš s údivem. Ten skřítek je snad skutečně blázen, nebo chce, abys mu zakroutil krkem holýma rukama. Najednou skřítek zmizí a na místě, kde seděl, se objeví tři skupiny pohádkových draků. Uvědomíš si, že si s tebou pokaždé pohrávali draci. Zvědavě je pozoruješ a přemýšlíš, který z nich může být ten skutečný."
+
+msgctxt "scenario.2.object.10.51.0.event.message"
+msgid "fnv:4a225655fde1759a"
+msgstr "Když se chystáš zaútočit na draky, zdá se ti, že slyšíš skřítkův hlas. \"Jsi doopravdy přesvědčený, že jsou to ti praví...?\""
+
+msgctxt "scenario.2.object.72.12.0.box.message"
+msgid "fnv:7fed454c1ae974d3"
+msgstr "Ve větru slyšíš smích, který se ozývá zpoza stromů. Nakonec jen zakroutíš hlavou. Asi máš bujnou fantazii."
+
+msgctxt "scenario.2.object.98.72.0.box.message"
+msgid "fnv:ecc81b77b8337210"
+msgstr "Při cestě lesem jsi narazil na podivnou skříňku. Už jsi podobné viděl, a tak se rozhodneš, že ji nebudeš otvírat. Uděláš pár kroků, ale zvědavost tě nakonec přemůže. Vrátíš se zpět a natáhneš ruku, abys skříňku otevřel. Najednou z lesa vyskočí skřítek a sedne si na víko a nechce tě nechat ji otevřít. Ne, opravdu tomu nerozumíš. Opravdového skřítka jsi ještě v životě neviděl. Teď jeden sedí přímo před tebou, takže si ho můžeš prostudovat. Po dlouhé chvíli ticha najednou skřítek povídá: \"Jsem Erik. A ty jsi kdo?\" Zatímco mu povídáš něco o sobě, divíš se, jak skřítek najednou zpozorněl. \"Vím, co tu pohledáváš. Právě proto jsem ti chtěl dát jednu radu... za žádných okolností neotvírej tuto skříňku,\" říká skřítek a klepe prstem na víko. Hned se ho ptáš, proč bys neměl skříňku otevírat. Skřítek však najednou zmizel v obláčku kouře. Zůstal jsi tu pouze ty a skříňka."
+
+msgctxt "scenario.2.object.98.58.0.event.message"
+msgid "fnv:286cb1892fc80cc2"
+msgstr "Jen jsi opustil hrad, vidíš na zemi ležet nějakého muže, který ti brání v cestě. Vypadá jako zámožný člověk, a tak se rozhodneš, že mu pomůžeš. Vždyť tě to zdrží maximálně hodinu, když ho dopravíš do jeho domu. Jakmile se ujistíš, že je doma v bezpečí, rozhodneš se vyrazit dál. Už saháš na kliku dveří, když se stařec probere z bezvědomí a vypravuje ti důvod svého zranění. Dozvíš se, že muž i jeho lidé, kteří jsou teď jistě mrtví, byli přepadeni na cestě k velké rozhledně."
+
+msgctxt "scenario.2.object.98.73.0.event.message"
+msgid "fnv:0da0f08760ea7f6a"
+msgstr "Chceš co nejvíce zvětšit vzdálenost mezi sebou a pohádkovými draky, a tak sis trochu pospíšil. Ohlédneš se, jaký jsi získal náskok, a co... co... co to? Vidíš, že jsi asi o 50 kroků dál. Pohlédneš před sebe a téměř si sedneš překvapením na zadek. Přímo před tebou se objevil skřítek. \"Já jsem tě přece varoval. Tak pojď. Co jsem to říkal? Opakuj po mně: 'Za žádných okolností neotvírat skříňku'. Asi jsi mě neposlouchal, co? Hehehe, tak příště radši poslechni.\" Skřítek se rozesmál. Znovu, než jsi mu stihl položit nějakou otázku, skřítek zmizel. Zůstal po něm jen zelený čtyřlístek."
+
+msgctxt "scenario.2.object.53.68.0.box.message"
+msgid "fnv:6c563fb126cb1a2d"
+msgstr ""
+"\"Tak dobře. Zkus to znova.\" Slyšíš opět skřítka, který se má k odchodu. Jeho přítomnost tě však už vůbec nepřekvapuje. Mluvíš s ním, jako byste spolu mluvili před chvílí. \"Nech mě hádat. 'Neotvírej tu skříňku.'\"\n"
+"\"Hej, chytil ses rychle,\" řekl skřítek a opět zmizel. Zakroutíš hlavou, jak je tohle možné. Váháš, zda máš skřítka poslechnout. Tvým úkolem je přece zabít pohádkové draky!"
+
+msgctxt "scenario.2.object.53.67.0.event.message"
+msgid "fnv:d96968dbea085363"
+msgstr "Skřítek se směje, až se mu třese jeho mohutná brada. Ptáš se ho, co je mu tady k smíchu. \"To děláš úmyslně, že nevěnuješ pozornost každému?\" ptá se skřítek a znovu se rozesměje. Nechceš ho dál poslouchat, a tak vykročíš dál. Myslíš si, že pokud si ho nebudeš všímat, skřítek odejde. K tvému zděšení však i nadále zůstává. Drží se tě jako klíště a dává ti přednášku o tom, že bys ho měl vyslechnout. Po dlouhých hodinách poslouchání toho šaška máš všeho dost. Začínáš být z těch keců unavený, tak se otočíš a chceš mu zakroutit krkem. Ale v okamžiku, kdy ses ho dotkl, skřítek zmizel. Jsi tak rozzlobený, že začínáš mluvit sám se sebou, a pokračuješ v hledání pohádkových draků."
+
+msgctxt "scenario.2.object.85.10.0.event.message"
+msgid "fnv:dcf8b88d4f96a301"
+msgstr "V posádce nepozoruješ žádnou činnost. Zalezl jsi do křoví a připlížil se blíž, abys zjistil, co se děje. Najednou vidíš, jak se otevřela brána, ven vyšli dva pohádkoví draci a zmizeli ve vzduchu. Tak to sis mohl myslet. Rychle jsi vykročil směrem k posádce a myslíš si, že je čas zbavit zemi pohádkových draků jednou provždy. Pak se najednou zastavíš a v duchu se začneš skřítkovi omlouvat."
+
+msgctxt "scenario.2.object.88.7.0.event.message"
+msgid "fnv:c9a7f78d9f34bb0f"
+msgstr "Když ses dostal za posádku, vidíš nad malým kopcem před sebou blikat světlo. Víš, kdo tam asi je. Říkáš si, zda kolem vrchu neexistuje ještě jiná cesta. Nakonec dojdeš k závěru, že ne, a pokračuješ dál. Na vrcholu kopce zahlédneš skřítka, který na tebe mává. Dojde k tobě a zastaví se několik stop přímo před tebou. \"Počítal jsem s tím, že mě poslechneš. Chtěl jsem tě varovat před pohádkovými draky v posádce,\" říká skřítek. \"Mockrát ti děkuju. Bez tebe tam bylo příjemně,\" ztrácíš se skřítkem trpělivost. \"Než mi něco řekneš, chtěl bych ti oznámit, že pohádkoví draci, kteří uletěli, se vrátí s posilami,\" řekl skřítek a zmizel, jako by tu vůbec nebyl."
+
+msgctxt "scenario.2.object.84.44.0.box.message"
+msgid "fnv:3c0a4d43cb502515"
+msgstr "Když ses přiblížil ke skříňce, uslyšel jsi v levém uchu šepot. \"Hodně štěstí s touto...\" Pomyslel sis, že to byl jen vítr, a rozhodl ses skříňku otevřít."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:d805db7089eabc5f"
+msgstr "Tvou pozornost upoutala zpráva, že kdesi na západě se skrývají pohádkoví draci. Cítíš, že by ses mohl trochu procvičit, než se vydáš na azurové draky, a tak se rozhodneš zbavit lid Bracady této hrozby. Pokud je do šesti měsíců nevyhubíš, zničí draci všechny vesnice podél celého pobřeží."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7f3682ab705230e4"
+msgstr "Při svém putování jsi potkal starou věštkyni, která ti řekla, že ti může předpovědět budoucnost. Jelikož nejsi žádný ničema, rozhodl ses starou dámu za čtení z dlaně odměnit."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:409d0a81006eabaa"
+msgstr "To, co ti stará dáma řekla, je docela překvapující. \"V blízké budoucnosti ti pomůže Blankytný náhrdelník blaženosti.\" Podáš dámě nějaké peníze za její věštbu a vidíš, že když odchází, spokojeně se usmívá."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:776d09af9507d580"
+msgstr "Kdysi byl Přívěsek života používán na udržení zla v zálivu. Nedávno však byl ukraden. Pověsti praví, že kdo ho vrátí zpět, získá velké bohatství."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:85edbe3946c88d68"
+msgstr "Azuroví draci"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:fc669dc1af051b71"
+msgstr "Jestli chceš získat věčnou slávu, musíš během šesti měsíců vyhledat obrovské azurové draky. Jakmile se ti podaří je zabít, staneš se obdivovaným drakobijcem. Nezdar znamená smrt Dracona a věčný cejch pošetilého dítěte."
+
+msgctxt "scenario.3.object.99.88.0.sign.text"
+msgid "fnv:cca93ec247fb8d8f"
+msgstr "Pozor na draky z hor."
+
+msgctxt "scenario.3.object.38.0.0.event.message"
+msgid "fnv:b4abc5e74e401aa0"
+msgstr "Minul jsi zásobárnu medúz a za ní sis všiml nějakých medúz, které podřimují ve svém úkrytu. Čekají, až kolem půjde nějaký neopatrný cizinec."
+
+msgctxt "scenario.3.object.84.81.0.event.message"
+msgid "fnv:ce41d758d199b399"
+msgstr "Zavřel jsi oči a pomodlil ses k svému bohu. Uvědomuješ si, že by to mohly být tvé poslední kroky v této krajině..."
+
+msgctxt "scenario.3.object.23.71.0.event.message"
+msgid "fnv:fe00db5550e95b85"
+msgstr "Okamžitě po bitvě jsi nařídil menší odpočinek. \"Je to skutečně těžší, než jsem původně myslel,\" říkáš si sám pro sebe."
+
+msgctxt "scenario.3.object.89.2.0.event.message"
+msgid "fnv:8baca4195b5b623f"
+msgstr "Cesta byla daleká, teď se však blíží ke konci. Mezi tebou a tvým osudem stojí pouze azuroví draci. Usměješ se sám pro sebe a pobídneš svého koně. Jdeš pro konečné vítězství, na které jsi čekal tak dlouho."
+
+msgctxt "scenario.3.object.26.11.0.event.message"
+msgid "fnv:cac96a36a3156064"
+msgstr "Po několikadenním výstupu do hor začínají být tvé oddíly nespokojené. Mají za sebou hodně těžkých bitev a mnoho bojovníků již v této zemi nalezlo smrt. Až do dnešního dne byla morálka tvých mužů na dobré úrovni, ale teď začíná upadat. Další bitvu, která vás čeká, by nemuseli zvládnout. Nařizuješ proto krátký odpočinek, po kterém se tví lidé cítí mnohem lépe."
+
+msgctxt "scenario.3.object.41.33.0.event.message"
+msgid "fnv:2636ad2600e824f5"
+msgstr "Se svou armádou jste urazili dlouhou cestu. Morálka není nejlepší, ale tvé oddíly získaly novou sebedůvěru. Na zemi je několik zakrvavených modrých kůží s velkými šupinami. \"Jestli to krvácí, může to i zemřít,\" pomyslel sis. Když pozoruješ své vojáky, vidíš, že uvažují stejně."
+
+msgctxt "scenario.3.object.87.32.0.event.message"
+msgid "fnv:ff4d1a2f6c26759b"
+msgstr "Tví bojovníci si mezi sebou rozdělili šupiny z dračích kůží, které jste nedávno našli. Zhotovili si z nich jakési brnění, které je bude lépe chránit v boji. Každý má sice v koutku duše obavy, ale potom, co jsi jim řekl, že neexistuje nic, co by se nedalo zabít, začala jejich odvaha narůstat."
+
+msgctxt "scenario.3.object.104.4.0.monster.message"
+msgid "fnv:615b41e034edd1a5"
+msgstr "Jsme poslední hlídkou před naším vůdcem. Nikdy se přes nás nedostaneš."
+
+msgctxt "scenario.3.object.11.32.0.sign.text"
+msgid "fnv:259bab2eb09bd317"
+msgstr "Vydrž, za chvíli zjistíš, kam se dostaneš."
+
+msgctxt "scenario.3.object.107.3.0.monster.message"
+msgid "fnv:09b28fedc73f64c0"
+msgstr "Už nějakou dobu sleduji tvůj postup. Tak ukaž, co je v tobě doopravdy..."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:818f82b92a2b78d9"
+msgstr "\"Teď je ten správný čas,\" říkáš sám pro sebe a chystáš se na dlouhou výpravu. Čekal jsi na tento okamžik dost dlouho. Sebral jsi všechnu odvahu a nechal nastoupit své oddíly. Vyrazíte, abyste se postavili tváří v tvář nejhrozivějšímu ze všech draků... azurovému drakovi."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:cfe2eafa5a922c19"
+msgstr "Už sis stačil všimnout, že města na úpatí hor jsou velice primitivní. Vůbec v nich nejsou věže kouzel. Uvědomíš si, že musíš používat svou magickou sílu velice uvážlivě a zbytečně s ní neplýtvat. Nemáš jinou možnost, protože si nemáš kde doplnit magickou energii."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:0bcdf989afd7e705"
+msgstr "Krystaloví draci"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:deaa84e6379bbf2b"
+msgstr "Abys prošel zkouškou, musíš zabít krystalové draky. Pokud draky nezabiješ do dvou měsíců, nemůžeš se stát drakobijcem. Dracon si do dalšího scénáře kromě Prstenu diplomata přenáší i své schopnosti, kouzla, zkušenosti a oddíly bojovníků, již mu zůstanou. Jeho postup je omezen na osmou úroveň."
+
+msgctxt "scenario.4.town.16.3.0.name"
+msgid "fnv:e72b69a4374bd5f3"
+msgstr "Draconův tábor"
+
+msgctxt "scenario.4.object.65.57.0.event.message"
+msgid "fnv:f8dbf3872b856b3f"
+msgstr "Při své cestě na černý trh jsi narazil na nějaký tábor. Když ses přiblížil, tak sis uvědomil, že lidé v táboře nejsou příliš přátelští. Příliš pozdě ti dojde, že tu nejsi vítán. Najednou zjišťuješ, že jsi obklíčen. Nechceš bojovat, a tak jim radši dáváš všechno, co máš u sebe."
+
+msgctxt "scenario.4.object.7.48.0.sign.text"
+msgid "fnv:b0ee207faa335bea"
+msgstr "Ne všechny monolity vedou k místu, které hledáš."
+
+msgctxt "scenario.4.object.57.11.0.event.message"
+msgid "fnv:6ed44be506266e16"
+msgstr "V malém údolíčku před tebou se nachází několik monolitů. Teď se musíš rozhodnout, kterou cestou se vydáš. Nakonec roztočíš láhev a rozhodneš se, že se vydáš tou cestou, na kterou láhev ukáže."
+
+msgctxt "scenario.4.object.6.15.0.event.message"
+msgid "fnv:eceb0b3bbc812a03"
+msgstr "Přímo před sebou vidíš na zemi malé popraskané úlomky červených krystalů. Na první pohled poznáváš, že jsou z krystalových draků. Draci určitě nebudou potěšeni tím, že tě jejich oblíbenci nezastavili. Máš dobrý pocit a tvá sebedůvěra roste. \"Jsem připraven,\" říkáš si sám pro sebe."
+
+msgctxt "scenario.4.object.59.61.0.event.message"
+msgid "fnv:6e081406a9219495"
+msgstr "Přímo před sebou vidíš krystalové draky. Pomyslíš si, že matka z tebe bude mít jistě radost, a vrháš se do boje."
+
+msgctxt "scenario.4.object.25.5.0.event.message"
+msgid "fnv:eceb0b3bbc812a03"
+msgstr "Přímo před sebou vidíš na zemi malé popraskané úlomky červených krystalů. Na první pohled poznáváš, že jsou z krystalových draků. Draci určitě nebudou potěšeni tím, že tě jejich oblíbenci nezastavili. Máš dobrý pocit a tvá sebedůvěra roste. \"Jsem připraven,\" říkáš si sám pro sebe."
+
+msgctxt "scenario.4.object.11.5.0.sign.text"
+msgid "fnv:b8e46db06a238281"
+msgstr "Chtíč je jedním ze sedmi smrtelných hříchů."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:78fae9d658fd4e64"
+msgstr "Když sis sedl k rannímu ohni, vzpomněl sis na slova své matky: \"Pokud bys zabloudil, polož pravou nebo levou ruku na zeď a sleduj ji, dokud se nedostaneš do cíle.\""
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:9fe54f412dcd695c"
+msgstr "Tvá matka trénuje drakobijce už tak dlouho, že si ani ona sama nepamatuje, kolik jich vycvičila. Nastal čas, aby vycvičila svého jediného syna. Tvá matka ví, jak jsi bystrý, a tak ti nemůže zadat jen tak nějaký obyčejný úkol. Asi před 30 nebo více roky byla však hostem na Slavnostech života a jejich průběh ji nyní inspiroval. Vzala do ruky červený krystal a vytvořila krystalové draky. Pak je vypustila v jednom malém údolí. Tvou jedinou výhodou je schopnost vytrénovat z mnichů a mágů mnohem lepší kouzelníky. Zřídil sis stanoviště v malé vesničce. Tvým úkolem je zabít krystalové draky s oddíly, které ti byly svěřeny. Tak dokážeš své matce i ostatním, že jsi připraven stát se drakobijcem. Úkol je to náročný, tak buď opatrný."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:8432d03a45830a7a"
+msgstr "Včera večer jsi nemohl usnout, a tak ses šel projít. Na procházce sis vzpomněl na poslední radu, kterou ti dala matka. Řekla, že Prsten diplomata ti odhalí budoucnost."

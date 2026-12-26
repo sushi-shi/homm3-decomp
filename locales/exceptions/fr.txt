@@ -1,0 +1,43 @@
+# French (Shadow of Death 3.1): what stays in English, and why. See common.txt for the form of
+# a line and for what every language leaves in English.
+
+# Names, which the release keeps.
+hotraits\.txt:\d+:0	same	names of heroes
+townname\.txt:\d+:0	same	names of towns
+seerhut\.txt:([5-9]\d):0	same	names of seers
+camphigh\.txt:\d+:1	same	names of heroes in the table of high scores
+camptext\.txt:\d+	same	names of lands and of parts of the campaign maps
+genrltxt\.txt:(746|747|763)	same	titles of the editions
+help\.txt:535:[01]	same	titles of the editions
+
+# Words that are the same in French, or that the release left alone.
+arraytxt\.txt:(143|145|146|186|227|255)	same	Normal, Expert, Impossible, Horde, Conflux and Village are the French words too
+bldgneut\.txt:7:0	same	Fort is the French word too
+bldgspec\.txt:97:0	same	Aurora Borealis, left in English
+campbttn\.txt:(51|52)	same	placeholders the game never shows
+crtraits\.txt:(12|13|42|46|49|55|56|73|76|78|87|89|97|98|110|111|114|121|147|176|184):[01]	same	creatures with the same name in French, or left in English
+genrltxt\.txt:(76|381|618)	same	Score, Att and Mine are the French words too
+help\.txt:(269|316|553|560|596|604|625):0	same	Modem, Date, Maximum and OK are the French words too
+herospec\.txt:\d+:0	same	creatures and skills with the same name in French
+objnames\.txt:\d+	same	Mine, Oasis, Prison, Temple, Cactus, Canyon and Stalagmite are the French words too
+plcolors\.txt:4	same	orange is the French word too
+randsign\.txt:6	same	Danger is the French word too
+sptraits\.txt:(26|34|48|73|8[1-9]|90|91):[01]	same	Implosion, Armageddon, Sacrifice and Clone are the French words too; the creatures' abilities were left in English
+sstraits\.txt:(7|26):0	same	Navigation and Intelligence are the French words too
+tcommand\.txt:28	same	Fort is the French word too
+turndur\.txt:\d+	same	Minutes is the French word too
+
+# Messages of the program, which the release left in English.
+combat\.(creature\.ready_to_cast\.(one|many)|luck\.always)	same	left in English
+kingdom\.(golems|elementals)	same	left in English
+save\.default_name	same	a file name, left in English
+quest\.place\.underground	same	left in English
+town\.view\.income	same	seen only with the cheat that shows all towns; left in English
+network\..*	same	left in English; the port has no network play
+random_map\.color\.orange	same	orange is the French word too
+resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
+directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
+map\.error\..*	same	a damaged map, named for its author; the release has it in English
+
+# Slips of the release.
+sptraits\.txt:22:31	braces	a second opening brace is the release's own slip; it changes nothing on the screen

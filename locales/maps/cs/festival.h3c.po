@@ -1,0 +1,409 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: festival.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:d25781a60491afd4"
+msgstr "Slavnosti života"
+
+msgctxt "campaign.description"
+msgid "fnv:abd629bd85ef1123"
+msgstr "Každých třicet let mají mladíci v Krewlodu příležitost získat titul vůdce klanu a bojovat o trůn. Stačí porazit behemota zvaného Ostrý dráp, vyčistit oblast od divokých šelem na třicet let, porazit ostatní soky a nakonec vyzvat na souboj samotného krále!"
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f3ad20742fb9c11"
+msgstr "S úspěchem získáváš jednu hodnost za druhou a dokazuješ své přednosti a schopnosti jako válečník a vůdce. Teď jsi vyzval krále Boraga na souboj o samotný trůn Krewlodu. Pokud dokážeš porazit mocného Boraga, dokážeš, že se ti v bojových schopnostech nevyrovná nikdo v celém Krewlodu. Jednoho čeká smrt. Vítěze čeká vláda."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:c55d38192f643e8c"
+msgstr "Mnozí si krále Boraga váží. Mnozí tvrdí, že je jedním z největších vladařů Krewlodu, jaký kdy vládl. Neznám krále osobně a jeho vzdělanost mi neimponuje. Pokud si král získá moji úctu, získá ji pouze tak, že se mi postaví jako důstojný soupeř."
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:fccc96562efb9b73"
+msgstr "Prolil jsem krev svých nepřátel a zasedl jsem na trůn Krewlodu. Teď začíná má vláda. Jsem králem."
+
+msgctxt "scenario.2.region"
+msgid "fnv:8dc7feec62a773ca"
+msgstr "Skvělá práce mladíku! V následující zkoušce budeš soutěžit se třemi ostatními o právo vyzvat krále na souboj. Poraz je i jejich pobočníky, abys potvrdil, že jsi nejlepší. Budeš bojovat sám proti třem. Hodně štěstí!"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:1b4a8b6addb6708c"
+msgstr "Při Slavnostech života můžeš zemřít dvojím způsobem. První možnost - padneš rukou svých nepřátel nebo druhá - zahyneš vlastní rukou, pokud bys byl zajat. Já budu ke svým protivníkům milosrdný. Nebudu brát žádné zajatce."
+
+msgctxt "scenario.3.region"
+msgid "fnv:0dd0cadb39259b23"
+msgstr "Tato oblast je schválně udržována jako divočina a je zpřístupněna pouze jednou za třicet let při Slavnostech života. Každému uchazeči je vyhrazená určitá část území, kterou musí vyčistit, a tři spojenci, jimž velí, aby dokázal své vůdcovské schopnosti. Aby uchazeč dokázal, že je opravdu schopným, musí vyčistit celou přidělenou oblast od potulných bojovníků. Po splnění tohoto úkolu může podstoupit další test."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:a5792fbab106d765"
+msgstr "Povedlo se mi zkrotit velkou šelmu. Teď musím zkrotit všechny šelmy v oblasti. Čím více krve proliji, tím více poroste má síla a krvežíznivost. Jednou usednu na trůn Krewlodu. Žádný člověk ani zvíře mi v cestě stát nebude."
+
+msgctxt "scenario.4.region"
+msgid "fnv:2e762c64b94d616a"
+msgstr "Nadešel čas, abys vyzval na souboj dosavadního vůdce. Stejně jako ostatní mladíci musíš podstoupit tři zkoušky. První je jednoduchá - zabít prastarého behemota. Po tři generace odolává všem pokusům o zabití, čímž si vysloužil jméno Ostrý dráp. Teď budeš mít příležitost ty. Chceš-li pokračovat, splň tento jednoduchý úkol."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:257bd0a83ddf320b"
+msgstr "Po boku svého otce jsem již kdysi behemota zabil, ale nikdy to nebyl letitý behemot. Abych mohl bojovat o trůn, musím zabít jednu z těch hrůzu nahánějících bestií. S chutí se do toho pustím. Až nějakého dostanu, budu vědět, jak ty bestie ovládnout. Potom je mohu využít ve svém krvavém postupu na trůn."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:4498badc336cbb4f"
+msgstr "Boj o trůn"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:33a09507ddd78544"
+msgstr "Máš pouhé 3 měsíce na sesazení stávajícího krále. Kilgor při tomto boji nesmí padnout. Nesmíš zklamat! Pamatuj, že bojuješ o trůn Krewlodu."
+
+msgctxt "scenario.1.player.2.start.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "Vévoda Borag"
+
+msgctxt "scenario.1.player.2.hero.154.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "Vévoda Borag"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:2b34c986b740ab31"
+msgstr "V královském hradě existuje zadní vchod, který je však dobře hlídán."
+
+msgctxt "scenario.1.object.63.10.0.hero.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "Vévoda Borag"
+
+msgctxt "scenario.1.object.63.10.0.hero.biography"
+msgid "fnv:015b086fdeae9e3f"
+msgstr "Vévoda Winston Boragus získal svou slávu, když zabil náčelníka (a jeho hlídku) v jeho vesnici. Díky své brutalitě a inteligenci zanedlouho sjednotil několik dalších kmenů. Jak jeho moc rostla, bez problémů zvítězil ve Slavnostech života před třiceti roky. Jelikož má Boragus nadání pro velení zlobrům, má proti tobě určitou výhodu."
+
+msgctxt "scenario.1.object.66.5.0.guard.proposal"
+msgid "fnv:2a6347a79e00747c"
+msgstr "Strážce ti sděluje, že jeho oblíbené místo rybolovu zabrali vodní elementálové. Nechá projít bránou první osobu, která elementály zničí."
+
+msgctxt "scenario.1.object.1.26.0.monster.message"
+msgid "fnv:8ca03305ca725f65"
+msgstr "Se smíchem ukazuješ svým bojovníkům na rolníky, kteří chtějí bránit svůj skromný majetek."
+
+msgctxt "scenario.1.object.63.10.0.event.message"
+msgid "fnv:aaa3b88204f388ae"
+msgstr "Speciální bonus pro krále Krewlodu."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:c1e1f02558c9791f"
+msgstr "Všichni tví odpůrci mimo vévody Boraga jsou ti v patách. Začíná poslední zkouška Slavnosti života. Začíná boj o trůn Krewlodu. Poražení Boraga bude znamenat zrod Kilgora Mocného. Krále, který získal vládu vlastním mečem. Nesmíš zklamat."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:63a525fc7a55a8d7"
+msgstr "Máš pouhé 3 měsíce, abys porazil vévodu Winstona Boraga. Jinak automaticky prohraješ. (Boragus je ještě pořád vůdcem.) Pospěš si, čas je také tvým nepřítelem!"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:825a2fca02dd8d31"
+msgstr "Vévoda Boragus ti poslal zprávu. \"Zvítězí silnější válečník, mladíku. Budu se snažit, abych tě příliš nepokořil. Pokud to dřív neudělají mí tři přátelé.\""
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:e855883fc8ed73e7"
+msgstr "Další zpráva od vévody Boraga. \"Pro někoho jako ty není zbabělost až tak špatnou vlastností. Existuje ale stále i druhá možnost - sebevražda.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:5a8470abe4837e93"
+msgstr "Posíláš odpověď Boragovi. Píšeš v ní, ať se moc nevytahuje a že jsi zvědav, zda je vůbec schopen dostát svým výhružkám. Doufáš, že ho to na chvíli umlčí."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:f09a164712dfd847"
+msgstr "Zatím jsi nedostal žádnou další zprávu. To je dobře. Alespoň se můžeš v klidu připravit na sesazení toho blázna."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:a5b6e791a46bc003"
+msgstr "Kmenová válka"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:fc5ec3582bfc8588"
+msgstr "O právo ucházet se o trůn bojují i další 3 kmeny. Musíš je všechny porazit, ale Kilgor ani žádný z jeho 3 spolubojovníků nesmí zahynout. Všichni mohou postoupit maximálně na 30. úroveň a do závěrečného scénáře si Kilgor a jeho 3 přátelé přenášejí své zkušenosti, schopnosti a kouzla."
+
+msgctxt "scenario.2.rumour.1"
+msgid "fnv:e77e5bbf7fc09d10"
+msgstr "Uprostřed krajiny čeká na prvního nálezce cenný artefakt."
+
+msgctxt "scenario.2.rumour.2"
+msgid "fnv:6cef9786b420ef62"
+msgstr "Někde v této krajině se nachází město, které je hlídáno draky."
+
+msgctxt "scenario.2.town.96.59.0.name"
+msgid "fnv:5671eae2799c4b29"
+msgstr "Kmen Kilgor"
+
+msgctxt "scenario.2.town.59.98.0.name"
+msgid "fnv:ef3f171674dc7da2"
+msgstr "Kmen Vilmit"
+
+msgctxt "scenario.2.town.58.13.0.name"
+msgid "fnv:a840cbd010370b29"
+msgstr "Kmen Telez"
+
+msgctxt "scenario.2.town.11.56.0.name"
+msgid "fnv:1904fa5379ee5754"
+msgstr "Kmen Degab"
+
+msgctxt "scenario.2.object.10.105.0.artifact.message"
+msgid "fnv:d491434797a5e1b1"
+msgstr "Knihu hlídají příslušníci kmene Degab. Chceš s nimi o knihu bojovat?"
+
+msgctxt "scenario.2.object.92.54.0.seer.proposal"
+msgid "fnv:eedfa458c78937dc"
+msgstr "Když jsi vstoupil do chatrče, uviděls prastarého mága, jak čte knihu. Poté, co jsi vešel, mág přestal číst a ptá se: \"Jsi zde kvůli válce?\" Za chvíli zaskřehotá: \"Dobře, jeden z nebezpečných bláznů mi ukradl jednu mou knihu. Nech mě přemýšlet... ó, ano... Knihu ohnivé magie. Pokud mi ji přineseš zpět, dám ti celý vrh mláďat behemotů, které chovám už celé roky.\" Opět se na chvíli odmlčí a pak pokračuje. \"Dobře, tak co tu ještě pohledáváš? Běž a najdi mi mou knihu!\""
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8e7ce10c3b955d8d"
+msgstr "Začala tvá třetí zkouška. Proti tobě stojí tři bojem zocelení soupeři, kteří už podobnými zkouškami prošli. Pokud je dokážeš porazit, dokážeš, že jsi dost statečný na to, abys vyzval samotného krále!"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:9dd5d57d10631a98"
+msgstr "Poselství od kmenu Telez: \"Vzdej se, jinak tě rozšlápneme jako hromádku orčího trusu\"."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:532eccbad6988666"
+msgstr "Kmen Degab ti poslal zprávu: \"Pokud se nám okamžitě vzdáš, zaručíme ti rychlou a bezbolestnou smrt. Jinak tě čeká osud, který si nedovedeš představit ani s nejlepší fantazií\"."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:f387d23eca114e5d"
+msgstr "Kmen Vilmit posílá zprávu: \"<Ugh>...rozdrtíme tě jako brouka, kterým taky jsi...<Ugh>\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:85bd246ac7fc97a9"
+msgstr "Výcvik v divočině "
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:008f7782438ca5db"
+msgstr "Abys dokázal své schopnosti, musíš zabít všechny potulné bojovníky v oblasti. Máš na to jen 4 měsíce. Pokud Kilgor nebo některý z jeho pobočníků zemře, okamžitě končíš. Všichni hrdinové mohou postoupit maximálně na 20. úroveň."
+
+msgctxt "scenario.3.object.8.55.0.artifact.message"
+msgid "fnv:b3aa2fc56a46bfd4"
+msgstr "Zachránil jsi obyvatele bažin před dračími vážkami. Odvděčili se ti touto sekyrou."
+
+msgctxt "scenario.3.object.52.61.0.artifact.message"
+msgid "fnv:2cbbe80f19b760f0"
+msgstr "V doupěti gryfů jsi nalezl několik vajec a jednu sekyru."
+
+msgctxt "scenario.3.object.71.52.0.artifact.message"
+msgid "fnv:12f5119ada2d4480"
+msgstr "V jeskyni jsi objevil starého barbara a podělil ses s ním o jídlo. Výměnou za tvé pohostinství ti barbar věnoval starý, ale docela kvalitně udělaný štít."
+
+msgctxt "scenario.3.object.36.38.0.artifact.message"
+msgid "fnv:fcb49485e90c7937"
+msgstr "Ze země jsi sebral nějaké staré kukátko."
+
+msgctxt "scenario.3.object.68.4.0.artifact.message"
+msgid "fnv:d09dcc86ee31e88a"
+msgstr "Muž celý v černém ti podal nějaký amulet, uklonil se a zmizel."
+
+msgctxt "scenario.3.object.69.4.0.artifact.message"
+msgid "fnv:f581fdff7ced88d1"
+msgstr "Zdá se, že tu nějaký upír zapomněl svůj plášť."
+
+msgctxt "scenario.3.object.9.60.0.sign.text"
+msgid "fnv:b906803fa4fb19fe"
+msgstr "Nekrmte dračí vážky."
+
+msgctxt "scenario.3.object.5.6.0.sign.text"
+msgid "fnv:ae41820405b7156d"
+msgstr "Používání živých stromů na táboráky je zakázáno!"
+
+msgctxt "scenario.3.object.54.5.0.sign.text"
+msgid "fnv:767474efc39ae666"
+msgstr "Pozor na psy!"
+
+msgctxt "scenario.3.object.13.26.0.sign.text"
+msgid "fnv:a7f77c9d856888cc"
+msgstr "Oblast kyklopů. Mějte pořád jedno oko otevřené."
+
+msgctxt "scenario.3.object.19.50.0.sign.text"
+msgid "fnv:cb6250f4de2e63b3"
+msgstr ""
+"Mantikory a škorpikory\n"
+"Pozor na žihadla!\n"
+"Nejlepším odpuzujícím prostředkem je brnění."
+
+msgctxt "scenario.3.object.48.54.0.sign.text"
+msgid "fnv:d770a11b50747945"
+msgstr ""
+"Oblast behemotů.\n"
+"Pokud jsi ještě na nohou, tak asi proto, že zatím nezaútočili."
+
+msgctxt "scenario.3.object.57.63.0.sign.text"
+msgid "fnv:bb9bc741e245f72a"
+msgstr ""
+"Oblast gryfů.\n"
+"Pozor! Je známo, že žerou koně."
+
+msgctxt "scenario.3.object.30.65.0.sign.text"
+msgid "fnv:914c61732b152802"
+msgstr "Kmen skřetů \"Kismit\". Vetřelci nejsou vítáni."
+
+msgctxt "scenario.3.object.32.10.0.sign.text"
+msgid "fnv:d59e5973b773b405"
+msgstr "Vlčí jezdci z Trethu tě vítají ve tvém nejhorším snu."
+
+msgctxt "scenario.3.object.33.38.0.sign.text"
+msgid "fnv:702b328bc0f9d822"
+msgstr "Nacházíš se na území kmene goblinů. Jejich heslem je: \"Barbary si dáváme k snídani\"."
+
+msgctxt "scenario.3.object.67.16.0.sign.text"
+msgid "fnv:767474efc39ae666"
+msgstr "Pozor na psy!"
+
+msgctxt "scenario.3.object.37.23.0.sign.text"
+msgid "fnv:88558c3d3e8fbb8f"
+msgstr "Kmen zlobrů \"Plith\" tě vítá."
+
+msgctxt "scenario.3.object.41.38.0.artifact.message"
+msgid "fnv:b7c9b07e17396293"
+msgstr "Nějaký starý vysloužilec ti věnoval jednu ze svých sekyr."
+
+msgctxt "scenario.3.object.67.3.0.artifact.message"
+msgid "fnv:b526be810570994f"
+msgstr "U bot je přiložený lístek s textem: \"Mrtví nemluví\"."
+
+msgctxt "scenario.3.object.28.25.0.resource.message"
+msgid "fnv:ca3e23541b74c848"
+msgstr "Nalezl jsi nezvykle velký kus krystalu."
+
+msgctxt "scenario.3.object.33.37.1.sign.text"
+msgid "fnv:6225ce06d321636e"
+msgstr "Pozor! Pohled žen může být smrtící."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:4a31bdb18db85d09"
+msgstr ""
+"Abys dokázal své skvělé vůdcovské schopnosti, dostal jsi pod své velení tři pobočníky.\n"
+"Veď je moudře a oni ti pomůžou s tvým úkolem.\n"
+"Na vyčistění celé oblasti od všech potulných bojovníků máš 4 měsíce, tak zbytečně neplýtvej drahocenným časem. Dobrý lov a hodně štěstí!"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:a0f48061c3057bc3"
+msgstr "Zvědové ti oznamují, že se zde nachází několik oblastí, ve kterých je vždy určitý druh bojovníků: od gryfů přes vlčí jezdce a mnoho a mnoho dalších. Zvědové si ale myslí, že podle chování těchto bojovníků se nikdo z nich nebude chtít přidat do tvé armády. Všichni bojovníci jsou doopravdy \"divocí\"."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e21220fa1d603f89"
+msgstr ""
+"Zvědové ti hlásí, že tví tři pobočníci jsou uzavřeni ve svých oblastech a hraniční stráže jim neumožňují opustit jejich území.\n"
+"Je pouze na tobě, abys jim zajistil volný průchod."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:2b23255a3d6c57ea"
+msgstr "Ostrý dráp"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:9e1c247bfa3c95e2"
+msgstr "Dostal jsi za úkol zabít behemota nazvaného Ostrý dráp. Vyzkoušej své síly a zabij ho do 3 měsíců, jinak ztratíš šanci stát se králem. Pokud z boje zbaběle utečeš nebo budeš zabit, tvé šance také klesnou na nulu. Kilgor může postoupit maximálně na 12. úroveň."
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.start.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.hero.149.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+msgctxt "scenario.4.rumour.1"
+msgid "fnv:12ef042b0ea1e21f"
+msgstr "Povídá se, že v behemotově jeskyni přebývají duše jeho obětí."
+
+msgctxt "scenario.4.rumour.2"
+msgid "fnv:e2e437ed9f0af9dc"
+msgstr "Pověst praví, že Ostrý dráp žije v podzemí a používá draky jako hlídací psy."
+
+msgctxt "scenario.4.rumour.3"
+msgid "fnv:bcbd3c4882c80888"
+msgstr "Říká se, že Ostrý dráp občas vychází ven i se svou rodinou (víc než deset behemotů) a že někdy používá černé draky jako domácí mazlíčky."
+
+msgctxt "scenario.4.object.7.2.0.artifact.message"
+msgid "fnv:642fc7644567ab37"
+msgstr "Zachránil jsi před skřety námořníka, a ten ti z vděčnosti dal kukátko."
+
+msgctxt "scenario.4.object.20.48.0.sign.text"
+msgid "fnv:16ea92d6be4251d7"
+msgstr "Neber, co ti nepatří! Tato loď je majetkem Yoga. Dotkni se jí a zemřeš!"
+
+msgctxt "scenario.4.object.36.68.0.monster.message"
+msgid "fnv:729bace0be573911"
+msgstr "Stráž je odhodlaná bránit svou soukromou školu."
+
+msgctxt "scenario.4.object.27.21.0.monster.message"
+msgid "fnv:9324e6c62efee864"
+msgstr "Tito zlobři se tváří přátelsky a chtěli by se k tobě připojit."
+
+msgctxt "scenario.4.object.34.2.0.artifact.message"
+msgid "fnv:f302a40fd1411f1e"
+msgstr "Starý lučištník ti věnoval jeden ze svých luků."
+
+msgctxt "scenario.4.object.36.11.0.monster.message"
+msgid "fnv:375a5d2a97f9028b"
+msgstr "Zlobří odpadlíci se rozhodli, že bude pro ně lepší s tebou nebojovat."
+
+msgctxt "scenario.4.object.43.20.0.event.message"
+msgid "fnv:c70fe87a28a884f0"
+msgstr "Přepadení!"
+
+msgctxt "scenario.4.object.33.6.0.event.message"
+msgid "fnv:c70fe87a28a884f0"
+msgstr "Přepadení!"
+
+msgctxt "scenario.4.object.30.42.0.event.message"
+msgid "fnv:4d7b18f70b150bfb"
+msgstr "Z otvoru ve skále náhle vyšla velká skupina hobgoblinů a chtějí do tvé armády."
+
+msgctxt "scenario.4.object.57.3.0.event.message"
+msgid "fnv:c5413ca7906e5993"
+msgstr "Z nebe se snesli černí draci a ptají se tě, zda se k tobě mohou přidat. Již dlouho starého behemota nenávidí (od dob, co mu jeden čas museli sloužit)."
+
+msgctxt "scenario.4.object.44.33.0.event.message"
+msgid "fnv:96bbf87ebb1f6e9a"
+msgstr "Z lesíka vyšla velká skupina vlčích nájezdníků a chce se k tobě přidat."
+
+msgctxt "scenario.4.object.4.5.0.event.message"
+msgid "fnv:bc8a311223f3366c"
+msgstr "Zvědové ti oznamují, že nedaleko směrem na jih se nachází tvrz (stačí sledovat cestu), která by ti mohla dobře posloužit jako základna."
+
+msgctxt "scenario.4.object.44.4.0.monster.message"
+msgid "fnv:9332830763bb7e34"
+msgstr "Gorgony si zrovna hasí žízeň. Najednou tě zpozorovaly a rozhodly se, že pro ně budeš vítaným zpestřením jídelníčku."
+
+msgctxt "scenario.4.object.54.15.0.sign.text"
+msgid "fnv:a4c2a397dde6c52b"
+msgstr "Vzpomeňte si na Gor - ala Statečného, který je pohřben na tomto místě. Bojoval s Ostrým drápem, a bohužel neuspěl."
+
+msgctxt "scenario.4.object.20.5.0.event.message"
+msgid "fnv:c203d2dd518a9b1c"
+msgstr "Vidíš rodinu zlobřích mágů, která střeží tři různé artefakty. Vyzývají tě, abys jim zkusil artefakty vzít."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.2.3.0.hero.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+msgctxt "scenario.4.object.68.3.0.event.message"
+msgid "fnv:5a68e66044e04687"
+msgstr "Z hlubin podzemí se line hrozný zápach Ostrého drápa (mnohem horší, než s jakým ses kdy u behemotů setkal). Slyšíš také zvuky mnoha jiných behemotů. Asi to bude jeho rodina (podle pověstí dost početná), která s ním obývá tuto sluj. Na tom však nezáleží, stejně všichni zahynou tvým mečem. Po zádech ti proběhne neznatelné zamrazení a vydáváš se dolů..."
+
+msgctxt "scenario.4.object.64.4.1.event.message"
+msgid "fnv:cb2cd993e32fbde2"
+msgstr "Hladové duše obětí letitých behemotů se probouzejí a útočí na tebe."
+
+msgctxt "scenario.4.object.62.5.1.monster.message"
+msgid "fnv:e3b01ccad1295c0a"
+msgstr "Ostrý dráp se svou rodinou útočí..."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:05d0263ef0c2acad"
+msgstr "Zvědové ti oznamují, že objevili tři cesty vedoucí přes hory. Jedna je střežená kyklopy, druhá rochy a poslední cestu hlídají zlobři. Mořské ostrovy neprozkoumali, ale mezi lidmi se povídá něco o vodním víru."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:dc87eab876e7858b"
+msgstr "První zkouška začíná. Ostrý dráp sužuje tuto oblast již mnoho let, ale nyní se jeho vláda blíží ke konci. Tvým úkolem je porazit ho dřív, než vyprší tvůj limit, jinak budeš ze Slavnosti života vyřazen. Ty si však věříš a počítáš s tím, že vítězství už máš v kapse."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:5a278678a11cd625"
+msgstr "Krajinou se rozléhá divoký řev Ostrého drápa. Zní to, jako by rval maso od kosti."

@@ -30,6 +30,7 @@ public:
     virtual void save(TAbstractFile* file);
     virtual std::string get_rollover_text() const;
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
 };
 
 // The four signed bytes are attack, defense, power and knowledge,
@@ -55,6 +56,7 @@ public:
     virtual void save(TAbstractFile* file);
     virtual std::string get_rollover_text() const;
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
 };
 
 class type_defeat_hero_quest : public type_quest {
@@ -76,6 +78,7 @@ public:
     virtual std::string get_rollover_text() const;
     virtual std::string get_goal_text() const;
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
 };
 
 class type_monster_quest : public type_quest {
@@ -98,6 +101,7 @@ public:
     virtual std::string get_rollover_text() const;
     virtual std::string get_goal_text() const;
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
 };
 
 // The hero must hand in all the listed artifacts together.
@@ -118,6 +122,7 @@ public:
     virtual void save(TAbstractFile* file);
     virtual std::string get_rollover_text() const;
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
     virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
 
@@ -144,6 +149,7 @@ public:
     virtual void save(TAbstractFile* file);
     virtual std::string get_rollover_text() const;
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
     virtual void read(TAbstractFile* file, i32 version);
     virtual void read_definition(TAbstractFile* file);
 };
@@ -167,6 +173,7 @@ public:
     virtual void save(TAbstractFile* file);
     virtual std::string get_rollover_text() const;
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
 };
 
 class type_be_hero_quest : public type_quest {
@@ -185,6 +192,7 @@ public:
     virtual std::string get_rollover_text() const;
     virtual std::string get_goal_text() const;
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
 };
 
 class type_belong_to_player_quest : public type_quest {
@@ -203,6 +211,7 @@ public:
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
     virtual void update();
+    virtual std::string fill(const std::string& format) const;
 };
 
 bool InitializeSeerHutText();

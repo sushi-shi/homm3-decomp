@@ -14,7 +14,6 @@
 //     | offset   x numframes --+
 //     + frame data
 //
-// GetSprite replaces both pointer fields with arrays read from the file.
 struct SpriteDefHeader {
     EResourceType type;
     i32 width;
@@ -26,6 +25,14 @@ struct SpriteDefHeader {
 typedef resource::TResourceName SpriteFrameName;
 
 struct SpriteDataHeader {
+    i32 seqnumber;
+    i32 numframes;
+    // Two addresses in the program that wrote the file. Nothing reads them.
+    u32 unused[2];
+};
+
+// A sequence in memory, with the arrays that follow its header in the file.
+struct SpriteSequence {
     i32 seqnumber;
     i32 numframes;
     SpriteFrameName* fname;

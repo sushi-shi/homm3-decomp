@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: merchant princes.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:f0aa63a3055a26c7"
+msgstr "Princes marchants"
+
+msgctxt "map.description"
+msgid "fnv:685a671150dafe19"
+msgstr "Un désaccord sur le prix des ressources a abouti à une guerre entre les marchands. L'argent serait-il vraiment la racine du mal ?"
+
+msgctxt "event.1.message"
+msgid "fnv:e79696d60eb84294"
+msgstr "Vous ne pouvez plus supporter les jérémiades incessantes de vos confrères marchands et vous commencez à ressentir le besoin de les faire taire. Eliminer la concurrence permettra non seulement de stabiliser les prix, mais également offrira un repos bien mérité à vos oreilles délicates. Vous ne ressentez aucune culpabilité à prendre cette décision, après tout votre déesse n'est-elle pas la toute puissante pièce d'or."
+
+msgctxt "event.2.message"
+msgid "fnv:3753077661ba8b09"
+msgstr "Aujourd'hui est le jour de la taxe. Tous les marchands doivent payer leur juste part d'impôt à la guilde, comme la tradition l'exige. Ainsi l'annonce le Percepteur Général des Impôts."

@@ -16,5 +16,6 @@ reads the field.
 | How do I build with a current Visual Studio, and what differs from the old compiler? | [Visual Studio](visual-studio.md) |
 | Which integer type should new code use, and how do I merge code with the old ones? | [Integer types](integer-types.md) |
 | Where does a map, save, sprite or sound start in a file? | [File formats, with 7-bit ASCII diagrams](formats/README.md) |
+| What runs outside Windows so far, and how is it layered? | [Porting](porting.md) |
 
 The [project README](../README.md) covers building and running the game.

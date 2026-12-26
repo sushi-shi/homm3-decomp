@@ -9,7 +9,6 @@
 #include <stdlib.h>
 #include <string>
 #include <vector>
-#include <yvals.h>
 
 #include "terrain.h"
 

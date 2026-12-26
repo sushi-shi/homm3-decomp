@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "La Croix Du Sud"
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "Une légende assure que cette chaîne d'îles des mers du sud émergea soudain par un jour sans nul autre pareil. Les Anciens créèrent là ce qu'on prétend être un gigantesque calendrier. Celui qui pourra s'en rendre maître contrôlera le Temps."
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "L'étrange agencement de ces îles des mers du sud a fait naître les spéculations les plus fantaisistes. Parmi toutes les histoires qui circulent, la plus sérieuse paraît être cette légende de Calendrier des Anciens. "
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "La bataille des prophéties entre les astrologues est en train de mener tout droit à une guerre. Vos voisins ont changé de ton et cela ne vous convient pas. Sans compter que l'ultime nation écrira l'Histoire sur le Calendrier de sa gloire."

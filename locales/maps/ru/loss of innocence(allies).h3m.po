@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: loss of innocence(allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:f8cc2adc2279b8e6"
+msgstr "Потеря невинности (С)"
+
+msgctxt "map.description"
+msgid "fnv:9eeec4effe77cb79"
+msgstr "Многие годы отдельные страны жили в мире. Но сейчас два сильных лорда, объединившись силами, планируют убить каждого, кто встанет на их пути. Другие лорды тоже объединились. Вы и ваш союзник должны остановить их от любых посягательств на эти земли."
+
+msgctxt "object.9.104.0.event.message"
+msgid "fnv:a14e8618ef092f55"
+msgstr "Вы наткнулись на место... похоже, что здесь когда-то была библиотека. Оглядевшись, ваш взгляд падает на книгу, которая была оставлена."
+
+msgctxt "object.62.102.0.event.message"
+msgid "fnv:a8c132d127ae670c"
+msgstr "Вы наткнулись на пустырь и заметили, что на земле что-то блестит. Присмотревшись, Вы находите кольцо с изображением драконов. Вы подбираете его."
+
+msgctxt "event.1.message"
+msgid "fnv:d2bfa45fd83bf517"
+msgstr "Это началось. Другие лорды решили начать завоевание земель, чтобы править миром. Вы единственные, кто стоит на их пути. Вы должны остановить этих жестоких лордов. Не дайте им убивать невинных. "

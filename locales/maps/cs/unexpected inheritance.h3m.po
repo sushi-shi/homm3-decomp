@@ -1,0 +1,198 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unexpected inheritance.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:a3fc87f27860de0a"
+msgstr "Neočekávané dědictví "
+
+msgctxt "map.description"
+msgid "fnv:6a2765d767ab44b0"
+msgstr "Zemřel tvůj bohatý příbuzný, o kterém jsi nikdy neslyšel, a odkázal ti svůj hrad a veškerý majetek. Podle všeho si však na všechno dělá nárok nejbližší soused."
+
+msgctxt "rumour.1"
+msgid "fnv:f7f840d55c52a655"
+msgstr "Pokud nalezneš svatyni, věz, že jsi poblíž legendárního města Xanadu."
+
+msgctxt "rumour.2"
+msgid "fnv:4d1b785b5b75869d"
+msgstr "Pokud nalezneš druhou svatyni, věz, že jsi minul legendární město Xanadu."
+
+msgctxt "rumour.3"
+msgid "fnv:771212e0bcf4f63a"
+msgstr "Skupina učenců pod vedením průvodce Donnera prozkoumává severozápadní hory."
+
+msgctxt "object.37.5.0.sign.text"
+msgid "fnv:9a0c8924ddad3d16"
+msgstr "Prosím, nekrmte bojovníky!"
+
+msgctxt "object.71.36.0.sign.text"
+msgid "fnv:cfbc702ef42cd4a7"
+msgstr ""
+"Dole na vás čekají nebezpeční bojovníci!\n"
+"Vstup na vlastní nebezpečí!"
+
+msgctxt "object.32.68.0.sign.text"
+msgid "fnv:7389249211407817"
+msgstr ""
+"Výstraha!!!\n"
+"Vstupujete na prokleté území!"
+
+msgctxt "object.0.36.0.sign.text"
+msgid "fnv:220c1e4a9e3c90cd"
+msgstr "Dole vás očekávají hladová monstra. Nezapomeňte na svou knihu kouzel!"
+
+msgctxt "object.37.63.0.event.message"
+msgid "fnv:2af6d5f47714048a"
+msgstr "Tvé oddíly byly napadeny ze zálohy skupinou hrozivě vypadajících bojovníků."
+
+msgctxt "object.34.10.0.event.message"
+msgid "fnv:2af6d5f47714048a"
+msgstr "Tvé oddíly byly napadeny ze zálohy skupinou hrozivě vypadajících bojovníků."
+
+msgctxt "object.40.21.0.event.message"
+msgid "fnv:2f8abd3247442667"
+msgstr "Přepadení! Z lesa vyskočili divocí bojovníci a útočí!"
+
+msgctxt "object.63.34.0.event.message"
+msgid "fnv:2f8abd3247442667"
+msgstr "Přepadení! Z lesa vyskočili divocí bojovníci a útočí!"
+
+msgctxt "object.31.67.0.event.message"
+msgid "fnv:2980a8c8767e023a"
+msgstr "Přepadení! Z lesa vyskočili divocí bojovníci a útočí!"
+
+msgctxt "object.15.61.0.event.message"
+msgid "fnv:2980a8c8767e023a"
+msgstr "Přepadení! Z blízkého lesa vyskočili divocí bojovníci a útočí!"
+
+msgctxt "object.6.6.1.box.message"
+msgid "fnv:139384508ec3f7d2"
+msgstr "Pěkná skříňka v tak pochmurné jeskyni... Kdo ví, čím je hlídaná. Poblíž ležící kostry tě varují před možným nebezpečím. Ale skříňka vypadá opravdu zajímavě. Co s tím..."
+
+#. same: the release has the same text
+msgctxt "town.41.39.1.name"
+msgid "fnv:11262ac00764b4ac"
+msgstr ""
+
+msgctxt "object.61.64.1.box.message"
+msgid "fnv:6192555eedb5d814"
+msgstr "Zlatem zdobená skříňka v tak pochmurné jeskyni... Kdo ví, čím je hlídaná. Poblíž ležící kostry tě varují před možným nebezpečím. Ale skříňka vypadá opravdu zajímavě. Co s tím..."
+
+msgctxt "event.1.message"
+msgid "fnv:d38cefde8ded445d"
+msgstr "Potulný pěvec zastavil u tvého hradu a povyprávěl příběh o Pandořině skříňce, která se podle pověsti nachází v těchto končinách. Skříňka prý obsahuje mnoho pokladů, a proto je hlídaná silnými strážemi. Poděkoval jsi mu za jeho příběh a když odjížděl, dal jsi mu štědrý dar."
+
+msgctxt "event.2.message"
+msgid "fnv:8e8cc164ad7eee59"
+msgstr "Dnes ráno sis prohlédl svůj nový majetek. Ve střeše je sice několik děr a hradní věže potřebují novou omítku, ale hrad je tvůj. Ihned jsi nařídil kuchaři, aby ti připravil bohatou snídani. Po tomto příkazu jsi zpozoroval udivené pohledy služebníků. Snad starý pán hradu nesnídal? Nařídil jsi okamžitě zjistit, jak starý pan hradu zemřel. Právník, kterého jsi také zdědil, ti něco říkal, ale huhňal tak, že jsi mu nerozuměl ani slovo."
+
+msgctxt "event.3.message"
+msgid "fnv:8cd72e9fc0cc9ced"
+msgstr "Za svítání jsi nechal pověsit kuchaře a povyšuješ mumlajícího právníka do funkce svého osobního ochutnávače jídla. Ten se nezdá být svou novou funkcí nadšen. Posmutněl ještě víc, když jsi mu přidělil dva osobní strážce, aby se nikam nezatoulal ani neztratil."
+
+msgctxt "event.4.message"
+msgid "fnv:f893ace40dd37441"
+msgstr ""
+"Po celou dobu snídaně právník opět něco mumlá. Snaží se ti něco říct o smrti starého pána hradu. Nakonec jsi z toho mumlání pochopil, že starý pán hradu byl otráven. Předpokládáš, že o tom ví i kuchař, co ti připravoval snídani. Okamžitě jsi vyplivl sousto a stěží potlačuješ nucení ke zvracení. Vyhodil jsi zbytek snídaně a řekl jsi právníkovi, ať tě seznámí se všemi detaily, o kterých ví. Najednou sis uvědomil, že právníka držíš oběma rukama pod krkem - a jaký div, jeho mumlání zmizelo jako mávnutím kouzelného proutku.\n"
+"\n"
+"Když ses konečně uklidnil, navštívili tě tví generálové. Řekli ti, že hlídka, kterou vyslali na průzkum, objevila velké hradní podzemí. Poté se však v podzemním labyrintu ztratila."
+
+msgctxt "event.5.message"
+msgid "fnv:488ecf8447ad8974"
+msgstr "Dnes ráno jsi našel v hradní knihovně starou mapu. Tvůj soused se nalézá na druhé straně horského masívu. Podle mapy se přes hory s velkou armádou nedostaneš. To však neplatí pro jednotlivce a malé ozbrojené skupinky."
+
+msgctxt "event.6.message"
+msgid "fnv:70ce1cc6b7e65b1f"
+msgstr "Minulou noc jsi vyslal tři zvědy, aby zjistili rozložení nepřátelských jednotek."
+
+msgctxt "event.7.message"
+msgid "fnv:1e1c3a42ee3b64a6"
+msgstr "Dnes spadl z věže hradu velký kus kamene a měl jsi obrovské štěstí, že tě netrefil. Možná jsi měl poslat ty zvědy už dříve."
+
+msgctxt "event.8.message"
+msgid "fnv:ea1fce157285ba41"
+msgstr "Dnes odpoledne jsi dostal naléhavou zprávu od svých zvědů. Oznamují ti, že nepřátelský lord podplatil tvého zahradníka, aby na tebe shodil viklající se kámen z cimbuří. Nařídil jsi strážím, aby předvedly všechny tvé zahradníky. Za chvíli ti stráže oznámily, že jeden z tvých zahradníků minulou noc zmizel."
+
+msgctxt "event.9.message"
+msgid "fnv:e97a140bafcec816"
+msgstr "Dnes jsi najal pár zedníků. Nařídil jsi jim opravit celou omítku a volné kameny na cimbuří na hradní věži."
+
+msgctxt "event.10.message"
+msgid "fnv:23d3388088233233"
+msgstr "Brzo ráno se konala válečná rada s tvými generály. Tvoji generálové tě informují, že jediná cesta, která se hodí pro invazi k nepříteli, vede podzemím. Řekls jim, aby vykonali invazi co nejdříve."
+
+msgctxt "event.11.message"
+msgid "fnv:408a055b17adcc79"
+msgstr "Tvoji zvědové jsou konečně užiteční. S několika bandity vyjednali přepad zásobovacích oddílů nepřítele. Zvědově jim poskytli informace o zásobovacích oddílech a na oplátku bandité vykonali špinavou práci. Dokonce jsi obdržel podíl z ukořistěných surovin!"
+
+msgctxt "event.12.message"
+msgid "fnv:109ca3825f1509f3"
+msgstr "Včera večer byl přepaden jeden z tvých skladů surovin. Tví bojovníci tě přesvědčují, že to byli jistě lupiči."
+
+msgctxt "event.13.message"
+msgid "fnv:6336f28ca27d1b39"
+msgstr "Zvláštní posel od tvých zvědů ti oznamuje, že zvědové nasadili v nepřátelském hradu pokojskou, která místního lorda nenávidí. Pro jistotu ji vyplatili i menší obnos, aby ochotněji spolupracovala. Mneš si spokojeně ruce a hlasitě se směješ. Musíš si promyslet, jak tuto novinku využiješ v budoucnosti."
+
+msgctxt "event.14.message"
+msgid "fnv:d4e3164a67d18a6e"
+msgstr "Po chvíli přemýšlení ses rozhodl, že by bylo nejlepší, kdyby pokojská vpustila do ložnice nenáviděného lorda jedovatého hada. Poté může utéci do bezpečí tvého hradu. Okamžitě jsi poslal potřebné pokyny pro své zvědy. Přiložil jsi i zlato a drahokamy pro pokojskou."
+
+msgctxt "event.15.message"
+msgid "fnv:247a8651dab6ca25"
+msgstr "Po večeři sis všiml svého právníka. Zdá se ti, že nějak zhubl. Začínáš pochybovat, zda se hodí pro místo tvého osobního ochutnávače jídla. Řekl jsi mu, že pokud vyhraješ válku se sousedem, zbavíš ho jeho dosavadní funkce. Podíval se na tebe nepřítomným pohledem a neříká nic."
+
+msgctxt "event.16.message"
+msgid "fnv:b7dc760428d6ac15"
+msgstr "Na hrad dorazila pokojská, kterou najali tví zvědové. Nařídil jsi komorníkovi, aby ji vyplatil její odměnu. Pokojská si teď připadá, jako by byla jedním z tvých zvědů. Dostal jsi nápad, a tak jsi ji oznámil, že bude dohlížet na tvého ochutnávače, právníka. Pokojská je novým úkolem nadšená."
+
+msgctxt "event.17.message"
+msgid "fnv:fe2fcd280e8d29cd"
+msgstr "Zvědově ti oznámili další úspěšný nájezd lupičů na nepřátelské skladiště surovin. Tvůj podíl dorazil dnes ráno."
+
+msgctxt "event.18.message"
+msgid "fnv:22ddd27ced1ace9c"
+msgstr "Včera večer byly opět přepadený tvé sklady. Souhlasíš se svými bojovníky, že za tím stojí určitě nepřítel nebo lupiči."
+
+msgctxt "event.19.message"
+msgid "fnv:c1f8be4aa2b7b214"
+msgstr ""
+"Po večeři ses odebral do své ložnice a našel jsi v ní několik štírů. Naštěstí nenecháváš nic náhodě a raději jsi na všechno připravený. Had pod polštářem tě však málem dostal. To už situace začala být vážná. \n"
+"Po chvíli ti hlídky oznámily, že chytily komorníka, který se snažil proklouznout z hradu pod rouškou tmy. Nechal jsi ho uvrhnout do žaláře. Pak jsi za ním do kobky hodil štíry, polštář i hada."
+
+msgctxt "event.20.message"
+msgid "fnv:3a602c0289923b6a"
+msgstr "Brzy ráno tě vzbudil zmatený kapitán stráže. Říká, že v předpokoji tě čeká \"tajemný\" host. Šel jsi tedy svého \"tajemného\" hosta přivítat. V předpokoji stála Dorie, tvůj nejnovější agent. Řekla ti, že se jí nelíbí tvůj ochutnávač jídel. Zatím však nebyla schopna ho přichytit při něčem nekalém. Chtěla zjistit o právníkovi nějaké informace v putyce, ale nemohla se k němu dostat nepozorovaně tak blízko, aby zaslechla, o čem se tam s někým baví. Proto by chtěla dostat k ruce ještě nějakého mladíka, aby mohla právníka lépe sledovat. Samozřejmě, pokud budeš souhlasit. Ty jen žasneš. Nevěděl jsi, že je možné šeptat, ale přitom mluvit tak přesvědčivě. Vybuchl jsi smíchy. Dal jsi ji, co po tobě chtěla a šel sis ještě lehnout."
+
+msgctxt "event.21.message"
+msgid "fnv:08b1c19e5702d89c"
+msgstr "V čase oběda k tobě dorazila naléhavá zpráva od zvědů. Zvědové si myslí, že ve vzduchu je další pokus o atentát na tebe. Po několika vteřinách přemýšlení ses rozhodl, že je vhodný čas na náhlou inspekci stráží v skladišti surovin. Než jsi však vyrazil, varuješ kapitána stráže, že v následujících dnech by mohly vzniknout nějaké problémy. Proto by měl držet své lidí v ostražitosti."
+
+msgctxt "event.22.message"
+msgid "fnv:2fe9bd46b1e6d053"
+msgstr "Náhlá kontrola měla ohromný úspěch. Skladištní stráže vypadají ostražitě a dobře trénované. Zdají se být překvapení, když jsi jim oznámil, že několik následujících dní strávíš s nimi. Zdá se, že morálka se zlepšila, hlavně když tvé oddíly viděly, že se nestraníš řadových bojovníků. Druhou noc došlo k přepadu. Byla tma, všude vládl zmatek a během boje se lupičům podařilo utéci. Stráže jsou velmi potěšené tvou přítomnosti. Tvrdí, že jsi dělal mnohem víc, než jenom se oháněl zbraní, i když nejsi členem stráže. Ty si však nemyslíš, že jsi nějakého lupiče zasáhl. Spíše se ti povedlo \"zabít\" jeden nebo dva keře."
+
+msgctxt "event.23.message"
+msgid "fnv:0b18fef8ef807311"
+msgstr "Odpoledne ses vrátil do hradu. Panuje tam nějaký rozruch. Dozvěděl ses, že když jsi odešel na náhlou kontrolu, tvoje židle ve Velké hale explodovala. Obvykle v ní trávíš chvíli každé ráno, když nasloucháš prosbám a zprávám od různých byrokratů. Poslal jsi zvědům zprávu, ať vykonají nějaký odvetný atentát na tvého nepřítele. Nejlépe způsobem, který udělá velké \"BUM\"."
+
+msgctxt "event.24.message"
+msgid "fnv:51711ac9da108b69"
+msgstr "Kolem půlnoci jsi byl probuzen hlasitým křikem zpoza dveří. Vyskočil jsi z postele, vzal svůj meč a běžel ke dveřím. Pak ses opravdu probudil, schovaný za svým prádelníkem. Náhle se dveře do místnosti několikrát zachvěly a poté se rozletěly na tisíce kousků. Do místnosti vtrhli maskovaní lidé a rozsekali postel, prostěradla, polštáře, přikrývky a roztrhali záclony nad postelí na kusy. Zatímco ničili postel, ty jsi po špičkách odešel z místnosti, minul jsi zraněnou stráž u dveří a běžel k nejbližší strážníci. Odtud jsi vyhnal stráž a společně jste zaútočili na vrahy. Před rozedněním byl stav zápasu jedna postel pro nepřítele a sedm vrahů pro tebe."
+
+msgctxt "event.25.message"
+msgid "fnv:7ce8d15c608ef3d2"
+msgstr "Krátce před svítáním tě probudil kapitán stráže. Dorie, tvá pokojská, má pro tebe nové informace. Jakmile jsi k ní přišel, Dorie ti šeptem podává hlášení. Právník, tvůj ochutnávač, \"byl\" nepřátelským špiónem. Byl \"jedním\" z odpovědných za všechny atentáty. Všechny tyto operace řídil ze své tajné centrály v hradní kůlně. Po vyslechnutí těchto zpráv sis musel sednout. Který idiot mohl za svoji špionážní centrálu zvolit kůlnu? Rozmýšlel ses pouze chvilku. Pak jsi nařídil kapitánovi stráže, aby vzal pár mužů a zatkl toho prolhaného právníka."
+
+msgctxt "event.26.message"
+msgid "fnv:2a685a8a323c003e"
+msgstr "Tvůj ochutnávač byl právě na odchodu, když jste se objevili v jeho dveřích - ty, kapitán stráží, stráž a Dorie zahalena v plášti. Jeden pohled na vaší skupinu právníkovi zcela stačil. Vyrazil ven a v jeho patách vaše skupina. Právník vběhl do kůlny, zabouchl a zamkl za sebou vetché dveře. Čtyři příslušníci stráže se pokusili dveře vyrazit, ale povedlo se jim zbořit celou kůlnu. Právník se rychle vzpamatoval, skočil na tebe a začal tě rdousit. Kapitán stráže ho okamžitě srazil k zemi a Dorie ho tak nakopla, že právník sletěl po hlavě do septiku. Než jste stačili cokoliv udělat, právník vypustil svou hříšnou duši. Tak \"hrdinsky\" zakončil svůj bídný život."
+
+msgctxt "event.27.message"
+msgid "fnv:589f5eec8a7d181c"
+msgstr ""
+"Den 84\n"
+"Minulou noc ti nějaký roztržitý posel zanechal zprávu a poté utekl. Podle zprávy neseš odpovědnost za to, že několik opilých zlobrů zaútočilo na tvého nepřítele, když obědval v putyce. Zlobři přiběhli k jeho stolu a z plných plic řvali: \"BUM, BUM, BUM\". Pak zdemolovali celou putyku, ale tvému nepříteli se přece jen povedlo uniknout oknem. Okamžitě jsi poslal svým zvědům zprávu, ať příště nenajímají žádné zlobry. Přikázal jsi jim, ať se radši spolehnou na lupiče."

@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rediscovery.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:66ade041a5bd3bf2"
+msgstr "Znovuobjevení "
+
+msgctxt "map.description"
+msgid "fnv:249e50f7273c486c"
+msgstr "Od poslední války neexistuje s nikým žádné spojení. Vládci se rozhodli, že lidem by trochu samoty neuškodilo. Po několikaměsíčním odloučení od okolního světa začínáte už ze samoty pomalu blbnout. Přišel čas izolaci zrušit."
+
+msgctxt "event.1.message"
+msgid "fnv:61da9476e475c659"
+msgstr "Několik měsíců jsi žil se svými lidmi izolovaně za hradbami svého hradu. Nikdo nevyšel ven, ani nevstoupil dovnitř. Pán tohoto města to nařídil kvůli tomu, že lidé se příliš často dostávali do konfliktu s jinými vládci. Teď po dlouhém odloučení od okolního světa máte všichni pocit, že se zblázníte. Je nejvyšší čas opět vyjít do skutečného světa a pokud dojde k válce... tak budiž."

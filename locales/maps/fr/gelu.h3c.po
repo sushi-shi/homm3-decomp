@@ -1,0 +1,243 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelu.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6099f5c8d04293c7"
+msgstr "Elixir de Vie"
+
+msgctxt "campaign.description"
+msgid "fnv:c9c7781fc244f43a"
+msgstr "Gelu a passé de nombreux mois d'entraînement à devenir un membre de la garde forestière d'Erathia. Pour son test final, il doit assembler un objet magique connu sous le nom de Elixir de Vie. Il doit trouver les quatre composants de l'objet magique qu'il devra arracher aux mains des nécromanciens."
+
+msgctxt "scenario.1.region"
+msgid "fnv:c5654281c54c928e"
+msgstr "Cette zone qui est une zone spéciale d'entraînement, est le lieu de votre examen final. Beaucoup ont échoué à ce test, mais plus ont réussi. Bonne chance."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:296495efac51af2c"
+msgstr "La garde forestière est les yeux et les oreilles d'Erathia. Nous allons là où l'on a le plus besoin de nous et c'est généralement des lieux difficiles pour rencontrer des forces de combat traditionnelles. Nous sommes les ombres de la forêt qui voient tout et dispensent une mort silencieuse d'une seule flèche. Vous avez été très bon durant votre entraînement, Gelu, mais le temps du test final est venu. Une petite vallée près de Gaia's Crest sera le lieu de cette épreuve. Nettoyez la région de tous les ennemis pour gagner votre place dans les rangs de le garde forestière. Bonne chance. "
+
+msgctxt "scenario.2.region"
+msgid "fnv:b099eb4d7aa5211b"
+msgstr "Des bandits infestent cette région. Partout où cela est possible, faîtes appel à la guilde des voleurs, cela peut s'assurer très instructif. "
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:cfd031991ef3ead6"
+msgstr "La rumeur court que l'Anneau de Santé, l'un des composants essentiels de l'Elixir de vie, a été localisé dans la région de Shantanna dans le sud de Avlee. Le temps est le facteur essentiel, puisqu'un chevalier de la Mort a été vu en train de parler aux bandits qui terrorisent cette région depuis longtemps et nous pensons qu'il les a engagés pour trouver l'Anneau en premier."
+
+msgctxt "scenario.3.region"
+msgid "fnv:be21260485cce836"
+msgstr "Les seigneurs dragon ne sont pas connus pour être raisonnables, mais peut être que vous les persuaderez de se séparer de l'Anneau sans effusion de sang."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:085b9516785d7016"
+msgstr "L'Anneau de Vie, le second composants de l'Elixir de Vie, est caché dans la vallée de Dragond. Là vit un groupe de puissants nobles elfes qui sont les gardiens de plusieurs falaises dentelées où vivent des dragons verts et or. Ces seigneurs dragon ont toujours été loyaux à Avlee, mais nous craignons que l'un de ces seigneurs ait été corrompu par les nécromanciens. Si le seigneur dragon renégat obtient l'Anneau avant vous, il deviendra un ennemi trop puissant pour que les forces de Avlee puissent soutenir une attaque."
+
+msgctxt "scenario.4.region"
+msgid "fnv:93f414381a63a46d"
+msgstr "Le nécromancien vampire Lord Vokial avait l'habitude d'utiliser la Fiole de Vie pour se nourrir. Prenez-la et il sera forcé de subir la vexation de devoir se nourrir à l'ancienne manière. La lui voler lui causera un grand embarra et un grand tort."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:d911189ea6c29786"
+msgstr "Le dernier objet magique nécessaire pour construire l'Elixir de Vie est entre les mains de Lord Vokial, le vampire. Il est dit que la Fiole de Vie lui permet de se sustenter sans avoir recours à des moyens aussi désagréables que la saignée. Bien que l'on puisse dire que, par l'utilisation qui en est actuellement faite, cet objet magique empêche le mal, notre besoin de la Fiole est plus important. Vous devez trouver un moyen de voler la Fiole à ce vampire. Mais gardez à l'esprit que toutes les tâches ne nécessitent pas une stratégie frontale. Utilisez votre entraînement avec sagesse et restez rusé. "
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:8882846f3d863c32"
+msgstr "J'ai fini de construire l'Elixir de Vie et sauvé Avlee de la menace des nécromanciens de Deyja, gagnant pour ma part une position honorable au sein des gardes forestier. J'attends avec impatience d'accomplir ma mission de protection fidèle de ce magnifique pays que j'aime tant."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:67eef81c8cd4b935"
+msgstr "Test final"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e5b348d933976a22"
+msgstr "Pour gagner ce scénario il vous faut vaincre tous les ennemis de Gelu. Toutefois, si Gelu est vaincu, le scénario est perdu. Vos héros sont limités au niveau 10, mais Gelu et deux autres héros passeront au scénario suivant avec leur expérience, leurs compétences et sorts. "
+
+msgctxt "scenario.1.object.34.4.0.monster.message"
+msgid "fnv:4ce59d151f19e118"
+msgstr "\"Prêt et aux ordres, seigneur. Quels sont vos ordres ?\""
+
+msgctxt "scenario.1.object.31.1.0.monster.message"
+msgid "fnv:104fc757886b7052"
+msgstr "\"A vos ordres.\""
+
+msgctxt "scenario.1.object.17.5.0.monster.message"
+msgid "fnv:f00454f3aec145ae"
+msgstr "La piste sombre et menaçante est d'un silence inquiétant. Soudain vous entendez le chuintement de centaines de serpents. Avant même d'avoir eu une chance de repartir, plus de deux douzaines de Méduses glissent jusqu'à vous et attaquent."
+
+msgctxt "scenario.1.object.16.16.0.box.message"
+msgid "fnv:1138da86bfe0bc72"
+msgstr "Vous ressentez une sensation surnaturelle en provenance de la boite devant vous. Une lueur pulse alentour et un drôle de brouillard coloré sort désormais de ses fentes."
+
+msgctxt "scenario.1.object.20.13.0.event.message"
+msgid "fnv:2a208725dc6d7bb0"
+msgstr "Cette ville semble le lieu parfait comme base d'opérations. Prenez-la d'assaut et fortifiez-la rapidement. Mais soyez prudent ! Vos adversaires peuvent y dormir et vous la reprendre dès que vous aurez le dos tourné. Assurez-vous d'y laisser quelques troupes et si possible un lieutenant pour défendre la ville contre les attaques."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:aff68658bce8fc6b"
+msgstr "Félicitations, cadet. Il ne vous reste plus qu'un test pour achever votre entraînement et rejoindre les illustres rangs des gardes forestiers. Vous devez conquérir la région de la vallée près de Gaia's Crest. Cette région est remplie de monstres, de plusieurs ville et de quelques membres de la garde forestière qui jouent le rôle des ennemis potentiels. C'est un pays très fréquenté, donc la navigation devrait être assez facile. Pour passer cette épreuve, vous devez vaincre tout le monde dans la zone par quelques moyens que ce soit. Bonne chance cadet. Puisse la Lumière guider vos pas."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:eec18f0a750f0cd5"
+msgstr "Cela fait 30 jours que vous avez commencé votre mission. Vous prenez trop de temps. En tant que membre de la garde forestière, vous devez être capable de bouger rapidement pour frapper votre ennemi, l'attaquant pendant qu'il est encore faible et vulnérable. Moins il est au courant de votre activité dans la région, moins vite il sera préparé à vos assauts. Accélérez vos attaques et assujettissez immédiatement cette région. Des vies dépendent de la vitesse de votre déploiement."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:fe65931affcf6838"
+msgstr "Cadet, cela devient ridicule ! Une région de cette taille devrait être nettoyée maintenant.  La missions des gardes forestiers requière de la vitesse, de la discrétion et de l'efficacité. Peut être devrions nous réévaluer vos progrès et vous renvoyer à l'entraînement. Maintenant dépêchez-vous et assujettissez cette zone ! "
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:c3b2753cbb3ed33c"
+msgstr "Les commandos de la garde forestière doivent se débrouiller avec une large variété de situations inattendues et pénibles. Parfois viennent des temps où les choses ne se déroulent pas comme prévues ou envisagées. Nous sommes dans une de ces époques. Plusieurs de vos convois d'approvisionnement ont été attaqués par des pillards et leur contenu dérobé. Faîtes face à cette situation."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:402a43ed1ea725e2"
+msgstr "Assassins"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:96e1a3de9fff4309"
+msgstr "Pour gagner, il faut empêcher un groupe de bandits de vendre l'Anneau de Vitalité à un chevalier de la Mort. Si Gelu est vaincu ou perd l'un des objets magiques, le scénario est perdu. Gelu est limité au niveau 15 mais passera au scénario suivant avec son expérience, ses compétences et ses sorts."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.30.31.0.name"
+msgid "fnv:737aa870fa1ad376"
+msgstr ""
+
+msgctxt "scenario.2.object.1.69.0.seer.proposal"
+msgid "fnv:c3993e1fc21576d8"
+msgstr "Mon ami Phelan m'a dit d'attendre le pâlichon nommé Gelu. Est-ce vous ? "
+
+msgctxt "scenario.2.object.1.69.0.seer.progress"
+msgid "fnv:bae80119e09eb64e"
+msgstr "On m'a dit d'attendre celui que l'on appel Gelu. Si vous le voyez dans votre voyage, faîtes lui savoir où trouver ma maison."
+
+msgctxt "scenario.2.object.64.2.0.seer.proposal"
+msgid "fnv:958a4c6e7742647d"
+msgstr "Avant que je puisse vous dire où se trouve l'Anneau, vous devez me prouver votre valeur en me rapportant la Médaille du Courage. Ne revenez pas sans cet objet magique. "
+
+msgctxt "scenario.2.object.64.2.0.seer.progress"
+msgid "fnv:96c5bd27b9d9cf48"
+msgstr "Vous n'avez pas trouvé la Médaille du Courage ? Tss, tss. Je pensais que vous étiez fait d'un métal plus solide que cela. Retournez dans le désert et trouvez-le. Seulement alors je vous dirai où vous pourrez trouver l'Anneau de Vitalité."
+
+msgctxt "scenario.2.object.64.2.0.seer.completion"
+msgid "fnv:bcca9d0f1513dcf4"
+msgstr "Vous avez prouvé votre valeur. Pour cela, je vous révèle la localisation de l'Anneau de Vitalité. L'homme qui le détient vit dans une petite hutte au sud-ouest d'ici. Il a caché l'Anneau et ne le donnera qu'à ceux à que j'en juge digne. Je vais l'avertir de votre prochaine arrivée. Prenez ces Ailes d'Ange pour aller plus vite. Lorsque vous arriverez, il vous donnera ce que vous recherchez."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:cb2a895e0a2f61c8"
+msgstr "La garde forestière a été assigné à la récupération de plusieurs objets magiques nécessaires pour confectionner l'Elixir de Vie. Que cette puissante potion tombe entre les mains des nécromanciens de Deyja et ils pervertiront sa magie bienfaisante au profit de leurs desseins contre nature. Vous, Gelu, avez été choisi pour mener un raid dans la région contrôlé par de vicieuses brutes sanguinaires. On pense qu'ils ont l'Anneau de Vitalité ou qu'au moins ils savent où il se trouve et ont projeté de le vendre aux nécromanciens. Vous devez les stopper et acquérir l'Anneau par vous-même. Ne nous faîtes pas défaut, des vies autres que les votre sont en jeu. Bonne chance. "
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a42ff4380ad0484e"
+msgstr "Vos espions parlent d'un prophète dans le nord-est qui connaît la localisation de l'Anneau de Vitalité. Cherchez-le, découvrez la localisation de l'Anneau et récupérez-le. Soyez prudent ! Les nécromanciens sont également à la recherche de l'Anneau."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3521103fd62a22df"
+msgstr "Les seigneurs de la guerre dans ces régions sont des assassins et des fous. Ils dépouillent des caravanes, rasent des villages et massacrent des garnisons sans se soucier des conséquences pour leur pays. Ils veulent de manière totalement inconsciente vendre l'Anneau de Vitalité aux nécromanciens et trahir les habitants de leur pays simplement pour remplir leurs coffres d'or. Ces traîtres ne méritent aucun quartier ni aucune merci."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:065613a431397bb1"
+msgstr "Nos éclaireurs nous rapportent que l'un des seigneurs de la guerre a pris contact avec les nécromanciens et projette une rencontre très prochainement. Chaque seconde compte. Que l'Anneau tombe entre les mains des nécromanciens et vous devrez leur arracher par la force. Souvenez-vous que la meilleure défense est une attaque forte : nettoyer la région des assassins qui y habitent avant qu'ils s'organisent et volent l'Anneau pour eux-mêmes. Toutefois, n'attaquez Deyja que si cela est absolument nécessaire."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:1bc43b4c5a691359"
+msgstr "Le prophète du nord-est est un vieil homme sage nommé Feredor. Suivez son conseil, mais soyez averti qu'il ne vous donnera pas l'Anneau immédiatement. Il fait passer un test à ceux qui cherchent l'anneau. Accomplissez toutes les tâches qu'il vous demandera si vous voulez obtenir cet Anneau."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:3529b90199a9835a"
+msgstr "La nuit dernière votre sommeil a été troublé par de terribles cauchemars, des visions des sombres événements à venir. Vous avez été hanté par l'image d'un personnage encapuchonné, promenant sa main squelette au-dessus d'une plaine verdoyante, vivant derrière une campagne désolée parcourue par des légions de morts-vivants. Un rire sinistre sonne en écho dans votre esprit et votre âme. Vous vous réveillez, effrayé et tremblant mais toujours résolu à obtenir l'Anneau de Vitalité."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:5c42e682aeb97d35"
+msgstr "Soyez averti que cette région est le lieu d'une glorieuse bataille et qu'il s'agit maintenant d'une terre sacrée. Ne la souillez pas."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:03064c474e177903"
+msgstr "Les bandits ont attaqué vos convois de ravitaillement et pris des ressources précieuses."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:61bc9aa7771e5c93"
+msgstr "La vallée des seigneurs dragon"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7a1ada6533e8f413"
+msgstr "La vallée des seigneurs dragon. Pour gagner, vous devez les vaincre et localiser l'Anneau de Vie. Si Gelu est vaincu ou perd l'un des objets magiques, le scénario est perdu. Gelu est limité au niveau 20 mais il passera au scénario suivant avec son expérience, ses compétences et ses sorts."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:26c65b61e9d80c6f"
+msgstr "Quelque part dans la vallée des dragons se trouve l'Anneau de Vie, le second composant nécessaire pour l'Elixir de Vie. L'Anneau a été localisé dans une vallée où vivent les seigneurs dragons. Les seigneurs dragons s'occupent des dragons verts et or qui vivent partout dans Avlee. Toutefois, un des seigneurs dragons de cette région est corrompu et conspire maintenant contre Avlee. Nous pensons qu'il est allié avec Deyja et travaille avec les nécromanciens. Il a découvert que l'Anneau est ici et il compte le réclamer pour lui. Vous devez vous assurer qu'il ne le fera pas. Récupérez l'Anneau pour nous afin que nous puissions créer l'Elixir de Vie avant que les nécromanciens ne mettent leurs griffes sur ce puissant objet magique."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:9986bedea21198b7"
+msgstr "Nous savons maintenant avec certitude que ce seigneur dragon oeuvre contre Avlee et son peuple. Il est de mèche avec les puissances des ténèbres, des entités si vicieuses qu'elles pourraient vous faire croire qu'il est un membre honorable de la noblesse de Avlee plutôt qu'un traître et un meurtrier. La façade qu'il présente au monde est celle d'un très respecté seigneur dragon, pendant qu'il permet aux nécromanciens de secrètement faucher notre peuple. Le détruire ainsi que ses servants sera un grand service rendu à Avlee, l'un de ceux pour lesquels ils pourront vous récompenser généreusement et se souvenir de votre nom pour les générations à venir."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:58e21b40582e68d8"
+msgstr "La rumeur dit que l'Anneau de Vie se trouve près d'un lac de flammes pures."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:895b2ba86388a3bf"
+msgstr "Votre travail pour Lord Falorel a été excellent pour aiguiser vos compétences. Depuis vos premiers entraînements à l'académie de la garde forestière vous n'avez jamais eu autant d'action. Bien que vous ayez peur que les temps sombres pointent à l'horizon, vous sentez que vous participez à une noble cause. L'Elixir de vie aidera à guérir de nombreux maux qui affligent Avlee. "
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:6838d7c7d11f7665"
+msgstr "L'odeur de la fumée dans le vent matinal vous laisse à croire que ce lac de feu que vous recherchez est au sud."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e74a3c70271b10a6"
+msgstr "Un voleur dans la nuit"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8585a1c001de4628"
+msgstr "Pour gagner, volez la Fiole de Vie au vampire Lord Vokial pour créer l'Elixir de Vie. Toutefois, si Gelu est vaincu en combat ou perd l'un des objets magiques, le scénario est perdu. Gelu est limité au niveau 25 mais il passera au scénario suivant avec son expérience, ses compétences et ses sorts."
+
+msgctxt "scenario.4.object.71.14.0.seer.proposal"
+msgid "fnv:03b9be91443b62d9"
+msgstr "\"Psst. Hé. Par ici. Nous avons entendu que vous étiez à la recherche d'une Fiole en possession d'un Lord vampire particulier. Nous autres de la guilde des voleurs sommes également à la recherche des quelques menues choses. Nous vous faisons une faveur et en retour vous nous en accordez une également. Si vous nous apportez le Glaive des Titans et le Bouclier Sentinelle, nous pouvons obtenir la Fiole qui se trouve dans la demeure de ce lors vampire particulier. Sommes-nous d'accord ? Je le pense.\""
+
+msgctxt "scenario.4.object.71.14.0.seer.progress"
+msgid "fnv:c064c92509ffcc9f"
+msgstr "\"Pas encore trouvé, hein ? Bien, si vous voulez cette Fiole, vous avez intérêt à quitter ces lieux et à commencer à chercher un peu plus fort, compris ?\""
+
+msgctxt "scenario.4.object.71.14.0.seer.completion"
+msgid "fnv:d1a8880597522fb5"
+msgstr "\"Parfait ! Maintenant parlons marchandise. Ainsi, nous avons un marché. Mettez la main sur le Glaive des Titans et le Bouclier Sentinelle et mes amis ici vous donneront la Fiole de Vie. Sommes-nous d'accord ?\""
+
+msgctxt "scenario.4.object.7.67.0.monster.message"
+msgid "fnv:a6ed76c110b59881"
+msgstr "Comment osez-vous pénétrer dans mon domaine pour nous voler ! Maintenant nous allons festoyer sur vos restes carbonisés."
+
+msgctxt "scenario.4.object.67.69.0.monster.message"
+msgid "fnv:77601a4f5223b1ad"
+msgstr "Voleurs ! Réveillez-vous mes enfants, le dîner et servis ! "
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:1ce80c16b88fde9b"
+msgstr "Il est maintenant temps d'obtenir le dernier composant de l'Elixir de Vie, la Fiole de Vie. Depuis longtemps la Fiole de Vie est entre les mains décaties de Lord Vokial, le vampire. Il utilise la Fiole pour se nourrir en sang humain. On dit qu'il trouve l'ancienne façon de se nourrir dégoûtante, grossière et indigne de lui. Lui voler l'objet magique aura deux effets : finir l'Elixir et lui causer un grand tort et un grand inconfort. Cela pourrait même le tuer, mais je doute que nous soyons aussi chanceux."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:4c69608e9b9409dd"
+msgstr "Vous m'avez bien servi jusqu'ici, Gelu. Moi, Lord Falorel, je suis satisfait de vos services et doit en faire rapport à vos supérieurs de la garde forestière. Cette alliance avec Erathia nous a bien servi et peut être permettra de soigner les blessures reçues durant la Guerre du Bois. Je dois récompenser votre loyauté envers moi avec un peu d'or. S'il vous plaît acceptez ceci avec mes remerciements pour vos efforts pour sauver Avlee et protéger son peuple."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:1a1a1e67eb781e3a"
+msgstr "Vokial est un puissant seigneur vampire et sera bien défendu. Prenez grand garde lorsque vous envahirez Deyja pour voler la Fiole puisqu'il sera prudent vis à vis de voleur comme vous."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f7329e21e11472f0"
+msgstr "La rumeur dit que le Glaive des Titans peut être trouvé dans une vallée du sud-ouest, gardé par des dragons noirs."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:b50af6a90205b4d7"
+msgstr "Un itinérant raconte un conte sur bouclier miroitant qu'il a vu une fois quelque part dans le sud-est. Il aurait bien pris le bouclier, mais un dragon rouge la chassé. "
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:0bd89051951a1f1d"
+msgstr "Méfiez-vous de la guilde des voleurs puisqu'ils sont traîtres et sournois. Assurez-vous que vous avez ce qu'ils recherchent et assurez-vous de voir les objets que vous cherchez avant de leur donner ce qu'ils désirent."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:57224a3b535c8f1f"
+msgstr "Une fois que vous avez la Fiole de Vie, combinez-la avec l'Anneau de Vie et l'Anneau de Vitalité pour créer l'Elixir de Vie. Vous devez avoir les trois pour fabriquer l'Elixir de Vie et les trois doivent être garder ensemble pour que l'Elixir continu à exister. Le processus est simple. Placez les Anneaux à l'intérieur de la Fiole et chanter trois fois les mots inscrit sur le parchemin qui vous a été donné. Une fois que vous avez chanté la troisième, l'Elixir existera. Alors apportez-le-moi immédiatement."

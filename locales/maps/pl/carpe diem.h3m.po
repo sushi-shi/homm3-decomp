@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: carpe diem.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:7f750a80ee96892f"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:0f29ab35a16b48ab"
+msgstr "Bogowie zdecydowali, że nie chcą mieć już nic wspólnego z tym światem. Teraz panuje w nim całkowita anarchia. Wszyscy obwiniają się wzajemnie o przyczynienie się do odejścia bogów. Zasiadając na swym tronie, dochodzisz do wniosku, że jesteś jedynym człowiekiem nadającym się do rządzenia."
+
+msgctxt "object.66.0.1.scroll.message"
+msgid "fnv:c09e8c632fa77891"
+msgstr "Gdy schylasz się, aby podnieść stary zwój, słyszysz za sobą jakiś szelest. Odwróciwszy się widzisz w koronach drzew kilku kuszników. Ogarnia cię pochodzące nie wiadomo skąd przeczucie, że jeśli podniesiesz zwój, oni zaatakują. Czy chcesz zabrać zwój?"
+
+msgctxt "event.1.message"
+msgid "fnv:e39e54b4c4f5910e"
+msgstr "W twoim przekonaniu nie tyle bogowie opuścili ludzi, co ludzie porzucili bogów. Dla sprowadzenia bogów z powrotem musisz sprawić, aby ludzie na powrót w nich uwierzyli. Jeśli trzeba - siłą."
+
+msgctxt "event.2.message"
+msgid "fnv:8d1427879918efdb"
+msgstr "Trochę za długo trwało nim zdałeś sobie sprawę, że ludzie nie pokłonią się nowemu bogu tak prędko, jak byś sobie tego życzył. Dobrze - mówisz sobie - jeśli chcą wojny, będą ją mieli!"
+
+msgctxt "event.3.message"
+msgid "fnv:81b44afa4a4b9e3f"
+msgstr "Wiedząc, że prowadzenie wojny jest kosztowne, przesyłasz trochę surowców dla przyspieszenia operacji."

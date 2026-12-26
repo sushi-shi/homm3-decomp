@@ -42,6 +42,7 @@
 #include "quickherowindow.h"
 #include "remote.h"
 #include "netmsg.h"
+#include "charset.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
@@ -50,6 +51,8 @@
 #include "town.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "messages.h"
+#include "owntext.h"
 
 type_artifact holding_artifact;
 i32 stables_bonus;
@@ -554,6 +557,7 @@ void type_obscuring_object::initialize()
     type = NOTHING;
     was_trigger = false;
     extra_info = 0;
+    obscured_location = type_point(0, 0, 0);
 }
 
 bool type_obscuring_object::load(TAbstractFile* infile)
@@ -866,7 +870,7 @@ i32 hero::save(TAbstractFile* outfile)
     write_char(outfile, m_sex);
     write_char(outfile, m_hasCustomBiography);
 
-    write_string32(outfile, m_biography);
+    write_string32(outfile, m_biography.original());
 
     write_char(outfile, playerOwner);
     write_char(outfile, patrolRadius);
@@ -980,7 +984,7 @@ void hero::initialize(THeroID index)
     playerOwner = NO_PLAYER;
     facing = MAP_DIRECTION_EAST;
 
-    strncpy(name, akHeroTraits[index].m_name, sizeof(name));
+    CharacterSet::copy(name, akHeroTraits[index].m_name, sizeof(name) - 1);
     name[sizeof(name) - 1] = 0;
     hero_class = akHeroTraits[index].m_class;
     numSSs = 0;
@@ -1009,6 +1013,8 @@ void hero::initialize(THeroID index)
         heroArmy.armies[i] = eCreatureNone;
     targetY = NO_HERO_TARGET;
     targetX = NO_HERO_TARGET;
+    targetZ = 0;
+    target_distance = 0;
     Level = 1;
 
     mana = static_cast<i16>(GetMaxMana());
@@ -1021,7 +1027,7 @@ void hero::initialize(THeroID index)
     dWalkSpellsCast = 0;
     identifyLevel = eMasteryInvalid;
     m_hasCustomBiography = false;
-    m_biography = "";
+    m_biography = MapText();
     IsSleeping = 0;
     formation = PlacementFormation;
     flags = 0;
@@ -1065,7 +1071,7 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     if (setup->bCustomName) {
-        strncpy(name, setup->Name, sizeof(name));
+        CharacterSet::copy(name, setup->Name, sizeof(name) - 1);
         name[sizeof(name) - 1] = 0;
     }
     if (setup->bCustomPortraitNumber)
@@ -1156,12 +1162,25 @@ const char* hero::get_class_name() const
     return akHeroClassTraits[hero_class].m_name;
 }
 
+bool hero::has_default_name() const
+{
+    const language::TTable table = { "hotraits.txt", 0 };
+    const i32 row = id + kFirstHeroTraitsRow;
+    return id >= 0 && id < kNumHeroes
+        && language::RowOf(name, table, row, row, kMaxHeroNameLength) >= 0;
+}
+
+const char* hero::get_name() const
+{
+    return language::HeroName(name, id, language::RunningMap());
+}
+
 // A custom biography takes precedence. Built-in campaigns recognize
 // General Kendal by portrait. A renamed hero displays the new name.
 const char* hero::get_biography() const
 {
     if (m_hasCustomBiography)
-        return m_biography.c_str();
+        return m_biography.shown(MAP_TEXT_BIOGRAPHY);
 
     if (gbInCampaign) {
         i32 campaign = gpGame->sCampaign.getCurrentCampaign();
@@ -1170,9 +1189,9 @@ const char* hero::get_biography() const
             return gHeroBio[GENERAL_KENDAL_PORTRAIT];
     }
 
-    if (strcmp(name, akHeroTraits[id].m_name) == 0)
+    if (has_default_name())
         return gHeroBio[id];
-    return name;
+    return get_name();
 }
 
 bool hero::belongs_to_human() const
@@ -1793,7 +1812,7 @@ void hero::CheckLevel()
         Level++;
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
-                name);
+                get_name());
         SRand(iLevelSeed * 156823 + static_cast<u32>(Level) * 214013
               + 154079);
 
@@ -2184,7 +2203,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
     case PORTRAIT_ID:
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                gpHVHero->name, gpHVHero->get_class_name());
+                gpHVHero->get_name(), gpHVHero->get_class_name());
         break;
 
     case MORALE_ID:
@@ -2322,7 +2341,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
 
     case DISMISS_ID:
         sprintf(gText, cHeroScreen[HERO_TEXT_DISMISS_FORMAT],
-                gpHVHero->name, gpHVHero->get_class_name());
+                gpHVHero->get_name(), gpHVHero->get_class_name());
         break;
 
     case EXIT_ID:
@@ -2993,7 +3012,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
             case MANA_ICON_ID:
                 if (holding_artifact.type == eArtifactNone) {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
-                            gpHVHero->name, gpHVHero->mana,
+                            gpHVHero->get_name(), gpHVHero->mana,
                             gpHVHero->GetMaxMana());
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
@@ -3764,13 +3783,13 @@ void THeroScreenWindow::SetupHeroView()
     msg.extra = gpGame->GetLocalPlayerGamePos();
     BroadcastMessage(msg);
 
-    strcpy(gText, gpHVHero->name);
+    strcpy(gText, gpHVHero->get_name());
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = HERO_NAME_ID;
     msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
 
-    sprintf(gText,
+    language::FormatText(gText,
             (*GameText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             gpHVHero->Level, gpHVHero->get_class_name());
     msg.codeY = HERO_LEVEL_CLASS_ID;
@@ -4445,7 +4464,7 @@ i32 hero::GiveExperience(i32 howMuch, i32 bCheckLevel,
             if (show_cap_window
                 && gpGame->IsLocalHuman(playerOwner)) {
                 std::string message =
-                    format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
+                    format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], get_name());
                 NormalDialog(message.c_str(), NORMAL_DIALOG_DEFAULT,
                              DIALOG_CENTER, DIALOG_CENTER, RES_EXPERIENCE, 0);
             }

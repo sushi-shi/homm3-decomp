@@ -229,11 +229,9 @@ bool InitializeArtifactTraitsTable()
                     id + kFirstArtifactRow, kDescriptionColumn)) + 2;
         }
 
-        static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
-        if (pAutoStringBuffer.get() == NULL)
-            return false;
-
-        char* destination = pAutoStringBuffer.get();
+        // The text lives as long as the game. A language switch loads
+        // it again into a new buffer; tables may still point at the old.
+        char* destination = new char[stringBytes];
         for (id = 0; id < kNumArtifacts; ++id) {
             const TSpreadsheetResource::TStringVector& resource =
                 traitsSheet->GetRow(id + kFirstArtifactRow);
@@ -330,11 +328,9 @@ bool InitializeArtifactTraitsTable()
         for (slot = 0; slot < kNumArtifactSlots; ++slot)
             stringBytes += strlen(slotsSheet->GetSpreadsheet(slot, 0)) + 1;
 
-        static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
-        if (pAutoStringBuffer.get() == NULL)
-            return false;
-
-        char* destination = pAutoStringBuffer.get();
+        // The text lives as long as the game. A language switch loads
+        // it again into a new buffer; tables may still point at the old.
+        char* destination = new char[stringBytes];
         for (slot = 0; slot < kNumArtifactSlots; ++slot) {
             const char* source = slotsSheet->GetSpreadsheet(slot, 0);
             i32 length = strlen(source) + 1;
@@ -350,4 +346,35 @@ bool InitializeArtifactTraitsTable()
         }
     }
     return true;
+}
+
+// A language switch loads the artifact and slot names again. Every number stays
+// the English table's.
+void RefreshArtifactTraitsText()
+{
+    TArtifactTraits* rules =
+        new TArtifactTraits[kNumArtifacts];
+    TArtifactSlotTraits* slotRules =
+        new TArtifactSlotTraits[kNumArtifactSlots];
+    i32 i;
+    for (i = 0; i < kNumArtifacts; i++)
+        rules[i] = aArtifactTraitsImp[i];
+    for (i = 0; i < kNumArtifactSlots; i++)
+        slotRules[i] = aArtifactSlotTraitsImp[i];
+    bool loaded = InitializeArtifactTraitsTable();
+    for (i = 0; i < kNumArtifacts; i++) {
+        if (loaded) {
+            rules[i].m_name = aArtifactTraitsImp[i].m_name;
+            rules[i].m_description = aArtifactTraitsImp[i].m_description;
+        }
+        aArtifactTraitsImp[i] = rules[i];
+    }
+    delete[] rules;
+    for (i = 0; i < kNumArtifactSlots; i++) {
+        if (loaded) {
+            slotRules[i].m_name = aArtifactSlotTraitsImp[i].m_name;
+        }
+        aArtifactSlotTraitsImp[i] = slotRules[i];
+    }
+    delete[] slotRules;
 }

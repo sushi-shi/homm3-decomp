@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: wings of war.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:d63391b6354adde6"
+msgstr "Flügel des Krieges"
+
+msgctxt "map.description"
+msgid "fnv:8982391ade3fb4bc"
+msgstr "Greifen verwüsten das Land. Anscheinend plant der Greifenkönig, die Welt zu erobern... Ihr müßt seine Pläne durchkreuzen!"
+
+#. same: the release has the same text
+msgctxt "player.5.start.name"
+msgid "fnv:90266be4df2ff573"
+msgstr ""
+
+msgctxt "rumour.1"
+msgid "fnv:367dc2dc02b125cd"
+msgstr "Der Greifenkönig war einst weise und gütig. Seine Greifen gehörten früher zum wichtigsten Schutz des Landes."
+
+msgctxt "rumour.2"
+msgid "fnv:b174d5712f09188e"
+msgstr "Die Schloßdiener haben mir erzählt, daß der Greifenkönig vor einigen Jahren eine Geliebte hatte. Die Leute sagen, daß sie eine Zaubererin war."
+
+msgctxt "rumour.3"
+msgid "fnv:ba93ba61fa2cd028"
+msgstr "Die Greifen haben ihre Überfälle so plötzlich begonnen, daß man sich fragen könnte, ob der König verhext oder vergiftet wurde."
+
+msgctxt "object.31.7.0.monster.message"
+msgid "fnv:e7d99c02f46b6954"
+msgstr "Ihr seht Greifen in der Ferne aufsteigen. Sie spionieren Euch aus und fliegen wieder herab."
+
+#. same: the release has the same text
+msgctxt "town.68.36.0.name"
+msgid "fnv:90266be4df2ff573"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.68.36.0.hero.name"
+msgid "fnv:90266be4df2ff573"
+msgstr ""
+
+msgctxt "object.48.53.0.event.message"
+msgid "fnv:8cd0251bac31bc10"
+msgstr "Der schmale Streifen Land wird von mehreren Greifen beschützt. Sie warnen Euch davor, sich dem Sitz ihres Königs zu nähern."
+
+msgctxt "object.53.58.0.event.message"
+msgid "fnv:2cb37395f13d8d58"
+msgstr "Als Ihr um eine Biegung kommt, seht Ihr noch mehr Greifen. Sie kreischen voller Empörung. \"Wie könnt Ihr es wagen, in unsere Länder einzudringen!\" Mit ausgefahrenen Krallen stürzen sie sich auf Euch."
+
+msgctxt "event.1.message"
+msgid "fnv:d153eaf5b5c513ed"
+msgstr "Greifen stoßen aus dem Himmel herab und überfallen Eure Mineralien-Lager. Sie fliegen davon, bevor Ihr sie angreifen könnt."

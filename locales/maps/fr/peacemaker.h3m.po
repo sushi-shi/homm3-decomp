@@ -1,0 +1,63 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: peacemaker.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:e278c091404ab46f"
+msgstr "La Forteresse des Elfes"
+
+msgctxt "map.description"
+msgid "fnv:abc53ea288fb4cc7"
+msgstr "La ville Elfe de Sharath menace d'ouvrir les hostilités suite au sixième incident de frontière survenu en moins d'un mois. La seule façon de régler définitivement la question est de vous emparer de Sharath."
+
+msgctxt "rumour.1"
+msgid "fnv:ff8aa5a808ac4d20"
+msgstr "Dans les Iles se trouverait le moyen d'enfoncer les défenses des Elfes."
+
+msgctxt "rumour.2"
+msgid "fnv:2bb4b96d6e7d6bfd"
+msgstr "La forêt abrite des Orques qui se joindront peut-être à vous contre les Elfes.."
+
+#. same: the release has the same text
+msgctxt "town.36.37.0.name"
+msgid "fnv:ca9f252fdc3bd6a8"
+msgstr ""
+
+msgctxt "object.8.27.0.bottle.text"
+msgid "fnv:1517097c17a4516e"
+msgstr "Les Iles sont la clef de tout."
+
+msgctxt "object.69.57.0.bottle.text"
+msgid "fnv:60951944a87f8a4e"
+msgstr "Les Iles sont la clef de tout."
+
+msgctxt "object.24.45.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Les Orques se joindraient volontiers à votre guerre contre les Elfes."
+
+msgctxt "object.42.25.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Les Orques se joindraient volontiers à votre guerre contre les Elfes."
+
+msgctxt "object.49.35.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Les Orques se joindraient volontiers à votre guerre contre les Elfes."
+
+msgctxt "event.1.message"
+msgid "fnv:e1633dee5a0ef736"
+msgstr "Les Elfes envoient des renforts. Tous les renseignements concordent: vous ne disposez que de quatre mois avant l'arrivée des hordes d'elfes enragés qui marchent vers Sharath. La ville doit tomber avant!"
+
+msgctxt "event.2.message"
+msgid "fnv:62028d2d4fb8c853"
+msgstr "Vous avez fait parvenir un message aux autres Seigneurs, tâchant de les rallier à votre guerre contre Sharath. Vous attendez leur réponse avec impatience. "
+
+msgctxt "event.3.message"
+msgid "fnv:04c29d7de9d7e0a9"
+msgstr "Les réponses des Seigneurs vous sont enfin parvenues. Diplomatiquement, c'est un échec. Les rapports de force entre eux empêchent toute alliance, et ils sont tous persuadés de pouvoir vaincre n'importe quel adversaire. Vous êtes seul, comme toujours. "
+
+msgctxt "event.4.message"
+msgid "fnv:1278c416568ae05b"
+msgstr "De riches mécènes à l'âme généreuse vous font parvenir de l'or."

@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: goblins in the pantry.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:fd252c7c8c21e8b3"
+msgstr "任人宰割"
+
+msgctxt "map.description"
+msgid "fnv:4d38f1a47f11507c"
+msgstr "要完全控制这片土地，就必须说服这个大耳怪部落为你效劳。对这片土地垂涎三尺的并非你一人，你一定要抢在对手前面收服这个部落。"
+
+msgctxt "object.42.19.0.monster.message"
+msgid "fnv:ef9d244b98de52bd"
+msgstr "我们一向只敬佩强者。要让我们投降，就必须打败我们所有人。"
+
+msgctxt "object.28.19.0.monster.message"
+msgid "fnv:fa14b38dd467c6ec"
+msgstr "我们是天生的战士，绝不会投降，快来决一死战吧？"
+
+msgctxt "event.1.message"
+msgid "fnv:bd89be90ac828cbd"
+msgstr "这个地区有许多大耳怪部落。它们命中注定要丧命在你的刀剑之下，只有一个部落能够幸免。你必须说服这唯一的大耳怪部落投靠你的部队。然而事情并非如此简单，还有三个野蛮人领主正虎视眈眈，欲图收编这个部落，从而控制这片土地。"

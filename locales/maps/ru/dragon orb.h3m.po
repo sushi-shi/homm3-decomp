@@ -1,0 +1,118 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dragon orb.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:97028ab42f1ef0ff"
+msgstr "Сфера Дракона"
+
+msgctxt "map.description"
+msgid "fnv:4338b1700de75170"
+msgstr "Повелители Драконов этой местности окажут поддержку тому правителю, который отыщет Сферу Постоянства или победит всех других властителей в округе. Выполнив любое из этих условий, вы станете подлинным властелином этой земли."
+
+msgctxt "rumour.1"
+msgid "fnv:a076ad92ceb85cb2"
+msgstr "Грааль находится где-то во владениях Дракона."
+
+msgctxt "object.23.56.0.artifact.message"
+msgid "fnv:03e7b81c1c8d2137"
+msgstr "Из леса появляются Золотые Драконы и вызывают вас на бой за обладание Шаром. Принимаете ли вы вызов?"
+
+msgctxt "object.64.22.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание Шаром. Принимаете ли вы вызов?"
+
+msgctxt "object.63.22.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание Шаром. Принимаете ли вы вызов?"
+
+msgctxt "object.64.23.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание Шаром. Принимаете ли вы вызов?"
+
+msgctxt "object.63.23.0.resource.message"
+msgid "fnv:5396798675ad495d"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание Шаром. Принимаете ли вы вызов?"
+
+msgctxt "object.67.20.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание запасами серы. Принимаете ли вы вызов?"
+
+msgctxt "object.68.20.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание запасами серы. Принимаете ли вы вызов?"
+
+msgctxt "object.68.21.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание запасами серы. Принимаете ли вы вызов?"
+
+msgctxt "object.67.21.0.resource.message"
+msgid "fnv:68d2078fb0c5fb7c"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание запасами серы. Принимаете ли вы вызов?"
+
+msgctxt "object.69.17.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание запасами ртути. Сразитесь ли вы с ними?"
+
+msgctxt "object.70.17.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание запасами ртути. Сразитесь ли вы с ними?"
+
+msgctxt "object.69.18.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание запасами ртути. Сразитесь ли вы с ними?"
+
+msgctxt "object.70.18.0.resource.message"
+msgid "fnv:6aa6828e949e441a"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание запасами ртути. Сразитесь ли вы с ними?"
+
+msgctxt "object.69.13.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание драгоценными камнями. Сразитесь ли вы с ними?"
+
+msgctxt "object.70.13.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание драгоценными камнями. Сразитесь ли вы с ними?"
+
+msgctxt "object.69.14.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание драгоценными камнями. Сразитесь ли вы с ними?"
+
+msgctxt "object.70.14.0.resource.message"
+msgid "fnv:ebbc20b3d91cd753"
+msgstr "С небес спускаются Драконы и вызывают вас на бой за обладание драгоценными камнями. Сразитесь ли вы с ними?"
+
+msgctxt "object.8.24.0.artifact.message"
+msgid "fnv:e690f7e4fd9f74c7"
+msgstr "Проходя мимо Монолита вы заметили Огненный язык красного дракона. Это предмет вам определенно пригодится!"
+
+msgctxt "object.41.62.0.artifact.message"
+msgid "fnv:ef281401ce1b25b5"
+msgstr "Проходя мимо Монолита вы заметили Сандалии святого. Они определенно пригодится вам!"
+
+msgctxt "object.47.43.0.box.message"
+msgid "fnv:3b871162aa04306f"
+msgstr "Эта странная изысканная шкатулка украшена резьбой, изображающей переплетённых крылатых змей."
+
+msgctxt "object.51.52.0.box.message"
+msgid "fnv:e86a6a842b451e9e"
+msgstr "Судя по всему, эту шкатулку охраняет небольшой отряд Зелёных Драконов."
+
+msgctxt "object.52.51.0.event.message"
+msgid "fnv:d613ffcb981db6bd"
+msgstr "На юго-западе вы видите драконов."
+
+msgctxt "object.61.46.1.event.message"
+msgid "fnv:02b43bc8ac153616"
+msgstr "Из этой подземной пещеры исходит запах драконов."
+
+msgctxt "event.1.message"
+msgid "fnv:cfb25b8238a3deaa"
+msgstr "Повелители Драконов шлют вам сообщение, в котором говорится, что Сфера Постоянства, вероятно, находится где-то на юго-западе."
+
+msgctxt "event.2.message"
+msgid "fnv:6a50b1e6e37c085f"
+msgstr "Повелители Драконов шлют вам подарок."

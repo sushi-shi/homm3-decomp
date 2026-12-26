@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: barbarian breakouta.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:402481c1caa2f547"
+msgstr "野蛮人的攻击(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:8e84d690ff9f4c72"
+msgstr "在野蛮人联合起来攻打你之前部署好你自己的军队。注意，他们比你想象的更凶残，因此一切行动都要谨慎。"
+
+msgctxt "rumour.1"
+msgid "fnv:d259250b8f2f5994"
+msgstr "你能为你的盟军甚至敌人运送黄金以及其他资源。"
+
+msgctxt "town.28.11.0.name"
+msgid "fnv:0e301024792baec0"
+msgstr "斯特姆戛斯"
+
+msgctxt "town.16.26.1.name"
+msgid "fnv:195337bbe5f92c5e"
+msgstr "斯特姆格斯"
+
+msgctxt "event.1.message"
+msgid "fnv:c26d19c43ec91a43"
+msgstr "你必须赶快部署军队。野蛮人虽然长久分裂，但看来他们会索要你的领土，而且似乎等不及了。"

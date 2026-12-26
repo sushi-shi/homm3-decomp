@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: barbarian breakout.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:7b6d0444388c9f2a"
+msgstr "野蠻人突破包圍"
+
+msgctxt "map.description"
+msgid "fnv:8e84d690ff9f4c72"
+msgstr "在野蠻人突破包圍試圖進攻你之前，擴增你的軍隊。小心，他們比你想像中強大，因此有些團隊工作可能要照順序來安排。"
+
+#. same: the release has the same text
+msgctxt "town.28.11.0.name"
+msgid "fnv:0e301024792baec0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.26.1.name"
+msgid "fnv:195337bbe5f92c5e"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:c26d19c43ec91a43"
+msgstr "你必須快點擴增你的軍隊，野蠻人雖然被隔離，但是他們想要將你的土地佔為己有，他們不會永遠等下去的！"

@@ -26,6 +26,7 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "messages.h"
 
 static i32 g_divideMode;
 static swapManager* g_swapManager = NULL;
@@ -49,7 +50,7 @@ public:
     {
         m_leftHero = *left;
         m_rightHero = *right;
-#if HOMM3_FIX_BUGS && !defined(_CPPLIB_VER)
+#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
         m_leftHero.drop_biography();
         m_rightHero.drop_biography();
 #endif
@@ -919,8 +920,8 @@ i32 swapManager::Open(i32 newPriority)
             reinterpret_cast<intptr_t>(
                 akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
 
-        sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
-                m_heroes[hero]->name, m_heroes[hero]->Level,
+        language::FormatText(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
+                m_heroes[hero]->get_name(), m_heroes[hero]->Level,
                 m_heroes[hero]->get_class_name());
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = kSwapLeftHeroName + hero;
@@ -1747,7 +1748,7 @@ i32 swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone)
                     {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
-                                m_heroes[0]->name, m_heroes[0]->mana,
+                                m_heroes[0]->get_name(), m_heroes[0]->mana,
                                 m_heroes[0]->GetMaxMana());
                         NormalDialog(
                             gText,
@@ -1807,7 +1808,7 @@ i32 swapManager::Main(message& msg)
                     if (holding_artifact.type == eArtifactNone)
                     {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
-                                m_heroes[1]->name, m_heroes[1]->mana,
+                                m_heroes[1]->get_name(), m_heroes[1]->mana,
                                 m_heroes[1]->GetMaxMana());
                         NormalDialog(
                             gText,
@@ -1936,7 +1937,7 @@ void swapManager::SetRolloverText(i32 codeY)
 
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                m_heroes[codeY - kSwapRolloverHeroLeft]->name,
+                m_heroes[codeY - kSwapRolloverHeroLeft]->get_name(),
                 m_heroes[codeY - kSwapRolloverHeroLeft]->get_class_name());
         break;
 
@@ -2199,7 +2200,7 @@ void swapManager::OnChatUpdate()
 void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
 {
     CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(pNetMsg);
-#if HOMM3_FIX_BUGS && !defined(_CPPLIB_VER)
+#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
     gpGame->heroPool[update->m_leftHero.id].receive(update->m_leftHero);
     gpGame->heroPool[update->m_rightHero.id].receive(update->m_rightHero);
 #else

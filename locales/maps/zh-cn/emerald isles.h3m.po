@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: emerald isles.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:e3582a72fd4bc423"
+msgstr "翡翠岛"
+
+msgctxt "map.description"
+msgid "fnv:6ac627688990a9cb"
+msgstr "翡翠岛位于一条主航道上，许多领主都试图控制那个地方。你已经被选中去“说服”其他人放弃他们的要求。"
+
+msgctxt "object.6.19.0.event.message"
+msgid "fnv:bdf4611839dafbbf"
+msgstr "你遇到了一个正遭到强盗攻击的商贩。你的手下打退了强盗，于是那个商人酬谢你的帮助。"
+
+msgctxt "object.19.62.0.event.message"
+msgid "fnv:ec0f38f7d962d34c"
+msgstr "树丛中隐藏着一个盗贼的藏宝处。"
+
+msgctxt "object.16.18.0.bottle.text"
+msgid "fnv:19719bcef062ac73"
+msgstr "在月光强烈的刺激下，连叹息或呻吟都来不及......"
+
+msgctxt "object.28.20.0.event.message"
+msgid "fnv:e8f9f266c31ef3b3"
+msgstr "海盗埋藏的宝藏被海潮冲了出来。"
+
+msgctxt "object.23.35.0.bottle.text"
+msgid "fnv:d9176cf45419b228"
+msgstr "每个人都转过痛苦苍白的脸，他们用眼神来诅咒我。"
+
+msgctxt "object.34.60.0.bottle.text"
+msgid "fnv:d114a4ebb6094df3"
+msgstr "随着砰砰巨响，一个又一个的尸体堆到了一起。"
+
+msgctxt "object.27.50.0.bottle.text"
+msgid "fnv:56e31790beb31aea"
+msgstr "二百个还活着的人和我都没有听到任何叹息和呻吟声。"
+
+msgctxt "object.57.29.0.bottle.text"
+msgid "fnv:9c03f94fb036da13"
+msgstr "一天又一天。一天又一天我们坚持不说不动。我们就象船漂在海上一样无能为力。"
+
+msgctxt "object.69.40.0.bottle.text"
+msgid "fnv:15e7c9fdafefe1f6"
+msgstr "水，到处是水，所有的船都变小了。水，到处是水，但却没有一点儿水可以喝。"
+
+msgctxt "object.46.35.0.event.message"
+msgid "fnv:961730d920379729"
+msgstr "一个虚无飘渺的声音向你发出诅咒。"
+
+msgctxt "object.43.13.0.event.message"
+msgid "fnv:2ca85aff86ce4b67"
+msgstr "一个小金矿出现在岩石底下，但它在第一批金子运走后就废弃了。"
+
+msgctxt "event.1.message"
+msgid "fnv:19a9022a9b1844e2"
+msgstr "由于所处位置的特殊，翡翠岛是来自世界各地贸易航线的枢纽。谁控制那些航线，谁就会拥有连做梦也想不到那么多的财富。"
+
+msgctxt "event.2.message"
+msgid "fnv:9380a023339a6deb"
+msgstr "哦，今天的商船一路顺风，一艘补给船已经靠岸。"
+
+msgctxt "event.3.message"
+msgid "fnv:aaade2de7e4195cb"
+msgstr "你的领主派你这位最优秀的统帅去夺取这条贸易航线。你应当尽量发挥外交手腕，但必要时也不要吝惜武力。成功之后，你将一辈子享受荣华富贵。"

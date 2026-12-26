@@ -136,8 +136,6 @@ static const TAdventureObjectType g_approachFromAnyDirectionIds[] = {
 // all names into one buffer before releasing the text resource.
 void InitializeAdvObjectTypeTraitsTable()
 {
-    static TAutoArrayPtr<char> pAutoNameBuf;
-
     TAdvObjectTypeTraits* row = aAdvObjectTypeTraitsImp;
     i32 i;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++, row++) {
@@ -184,11 +182,9 @@ void InitializeAdvObjectTypeTraitsTable()
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line)
         total += strlen(pTextResource->GetText(line)) + 1;
 
-    pAutoNameBuf = TAutoArrayPtr<char>(new char[total]);
-    if (pAutoNameBuf.get() == NULL)
-        throw TAllocationFailure();
-
-    char* next = pAutoNameBuf.get();
+    // The names live as long as the game. A language switch copies them
+    // again into a new buffer; tables may still point at the old.
+    char* next = new char[total];
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line) {
         const char* text = pTextResource->GetText(line);
         u32 size = strlen(text) + 1;
@@ -196,4 +192,21 @@ void InitializeAdvObjectTypeTraitsTable()
         aAdvObjectTypeTraitsImp[line].m_name = next;
         next += size;
     }
+}
+
+// A language switch loads the object names again. The other traits
+// stay as they are.
+void RefreshAdvObjectTypeNames()
+{
+    TAdvObjectTypeTraits* rules =
+        new TAdvObjectTypeTraits[ADVENTURE_OBJECT_TRAIT_COUNT];
+    i32 i;
+    for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++)
+        rules[i] = aAdvObjectTypeTraitsImp[i];
+    InitializeAdvObjectTypeTraitsTable();
+    for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++) {
+        rules[i].m_name = aAdvObjectTypeTraitsImp[i].m_name;
+        aAdvObjectTypeTraitsImp[i] = rules[i];
+    }
+    delete[] rules;
 }

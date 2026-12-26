@@ -1,0 +1,45 @@
+# Point at each button of the main menu, of the game types and of the
+# campaigns, and away from it: a button that is lit draws beyond its
+# neighbours' rows, in some languages beyond the English buttons too.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++500 move 640 60
++500 move 200 400
++500 move 640 185
++500 move 200 400
++500 move 640 305
++500 move 200 400
++500 move 640 415
++500 move 200 400
++500 move 640 520
++500 move 200 400
++200 shot 1-main
++200 click 640 76
++2000 move 200 400
++500 move 640 60
++500 move 200 400
++500 move 640 185
++500 move 200 400
++500 move 640 305
++500 move 200 400
++500 move 640 415
++500 move 200 400
++500 move 640 520
++500 move 200 400
++200 shot 2-type
++200 click 640 296
++3000 move 200 400
++500 move 640 60
++500 move 300 590
++500 move 640 185
++500 move 300 590
++500 move 640 305
++500 move 300 590
++500 move 640 415
++500 move 300 590
++500 move 640 520
++500 move 300 590
++500 shot 3-campaign
++10 exit 0

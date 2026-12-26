@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: peaceful ending.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:3993aa79f4890d6b"
+msgstr "Dosažení míru"
+
+msgctxt "map.description"
+msgid "fnv:e69c4ee79b136da5"
+msgstr "Pokud si každý pamatuje, obchod byl klíčem k míru. Všechno se dařilo, dokud jeden z národů nepřestal obchodovat s ostatními. Nikdo neví, proč se to stalo tak najednou. Vypukla válka kvůli tolik potřebným surovinám a zuří až do dneška. Za každou cenu musí být opět nastolený mír. "
+
+msgctxt "event.1.message"
+msgid "fnv:54a34474ee809f26"
+msgstr ""
+"Roky krveprolití musí konečně skončit. Podle některých jsou výboje proti ostatním tou nejdůležitější věcí. Nikoho ale nenapadlo, že by místo bojů mohl s ostatními v klidu obchodovat.\n"
+"Dnes ráno ti zvědové oznámili, že všechny národy chtějí něco jiného. Všichni však shromažďují suroviny, aby se válka konečně ukončila. Všichni touží po dosažení míru!"
+
+msgctxt "event.2.message"
+msgid "fnv:1044dd082aec76b6"
+msgstr "Tak pokojně se kdysi obchodovalo! Vůbec tě nenapadá, proč muselo dojít k té hrozné válce. Po krátkém přemýšlení tě napadlo, co bys měl udělat. Došel jsi k závěru, že pokud už jednou kdysi byli všichni spokojení s mírovým životem, možná, a na to také spoléháš, možná by chtěli opět žít v míru. Zavolal sis několik poslů a vyslal je k okolním vládcům s mírovým poselstvím."
+
+msgctxt "event.3.message"
+msgid "fnv:db8bea6b803534da"
+msgstr "Jako první ti odpověděl lord Galan. Píše ti: \"Lorde Vitiusi, doufám, že toto poselství k tobě dorazí v pořádku. Skutečně proti tobě nemám nic osobního, ale nutně potřebuji suroviny, které se nacházejí na tvém území. Pro mě a mé lidi je obchodovaní příliš nevýhodné. Neměj mi to za zlé. --Lord Galan\". Pokud tě mohlo něco naštvat, tak to bylo zrovna toto poselství. Pokud lord Galant chce válku, tak ji bude mít."
+
+msgctxt "event.4.message"
+msgid "fnv:b24c59f809c16e09"
+msgstr "Zprávy se čím dál víc opožďují. Bohužel nemůžeš s tím nic dělat. Kdo ví, zda ostatní lordi vůbec odpověděli. Stejně přestáváš pomalu věřit, že by některý z nich byl pro mír."
+
+msgctxt "event.5.message"
+msgid "fnv:f8dc94ea85075bad"
+msgstr "Jako druhá přišla zpráva od lorda Dusana. Když sis ji přečetl, tvůj hněv jenom vzrostl. Ještě nikdo s tebou takovýmto způsobem nejednal! Hodil jsi zprávu do ohně a nařídil jsi shromáždit své oddíly. Za takovýto dopis si lord Dusan zaslouží jediné - válku!"
+
+msgctxt "event.6.message"
+msgid "fnv:3594be4a70526ee1"
+msgstr "To snad není možné! To, co ti napsal ve svém poselství lord Haloruk, se nedá ani zopakovat! Tak to si pěkně vypije!"
+
+msgctxt "event.7.message"
+msgid "fnv:9e27eb79503b1329"
+msgstr "To je urážka! Jak si to lord Gloril vůbec dovolil! Z jeho země se vrátil pouze kůň a na svém hřbetě přinesl koš s hlavou tvého posla. A ten posel byl tvým švagrem! Tvá manželka bude jeho smrtí velmi zarmoucená. Nejlepší asi bude říct ji, co se stalo, a pak na několik dnů opustit hrad. Možná, pokud bys přinesl hlavu lorda Glorila, tvá manželka by ti mohla odpustit."
+
+msgctxt "event.8.message"
+msgid "fnv:151d7b5d6f924da0"
+msgstr ""
+"Jako poslední odpověděl lord Ellian. Alespoň že se posel vrátil s hlavou na krku. Jinak by se tvá manželka postavila proti tobě, kdyby zjistila, že jejího dalšího bratra jsi také vyslal s poselstvím!\n"
+"\n"
+"Otevřel jsi zprávu a čteš: \"Vitiusi,\" začíná zpráva a ty sis všiml, že se ani nenamáhal použít titul \"Lorde\". Asi to nebude zpráva, jakou jsi očekával. \"Reaguji na tvoje poselství. Budu však stručný. NE!!! Žádný mír nebude! Radši mi dobrovolně vydej své země a své bohatství, nebo jinak tě čeká smrt.\"\n"
+"\n"
+"Tak to byla poslední kapka! Skromně jsi pronesl modlitbu k bohu války a nařídil jsi své armádě, ať se připraví na pochod. Do dneška ses choval ke všem mírně a doufal jsi, že se všechno dá vyřešit mírovou cestou. Teď ale vidíš, že tudy cesta nevede. Vydal jsi poslední pokyny posádce, která zůstane bránit tvůj hrad, a se svou armádou se vydáváš na pochod, abys zničil všechny, kteří nechtějí žít v míru."

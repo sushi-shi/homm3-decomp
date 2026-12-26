@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: last chance allies.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:7cd35b87e7598190"
+msgstr "Ostatnia szansa (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:642efab47923cc36"
+msgstr "Twój zmęczony ciągłymi utarczkami pomiędzy wasalami tej krainy król postanowił, że będzie tu władać tylko jeden lord. Niezależnie od tego kto będzie wybierał tych, którzy się nie nadają, krew na pewno popłynie."
+
+msgctxt "object.2.13.0.monster.message"
+msgid "fnv:a50cb4070fb9e401"
+msgstr "Tych surowców strzegą oddziały pozostające na żołdzie jednego z twoich wrogów. Śmieją się z ciebie i czynią nieprzystojne gesty. Cóż za brak kultury!"
+
+msgctxt "object.3.16.0.monster.message"
+msgid "fnv:429d32e2fe76f3e0"
+msgstr "Tej kopalni strzegą oddziały przekupione przez lorda Godeharda. Będą próbować zabić każdego, kto się zbliży."
+
+msgctxt "object.6.23.0.monster.message"
+msgid "fnv:b629f1979e69d134"
+msgstr "Tej kopalni strzegą oddziały wierne lordowi Tarletonowi. Odmawiają wszystkim wstępu."
+
+msgctxt "object.10.12.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "Tych surowców strzegą zdrajcy wierni jednemu z twych wrogów. Wyzywają cię na pojedynek. Śmiejesz się im w twa... to znaczy, w pysk!"
+
+msgctxt "object.34.4.0.monster.message"
+msgid "fnv:5d48d843f3d0891a"
+msgstr "Tego stawu strzegą oddziały przekupione przez lorda Godeharda. Szydzą z ciebie i czynią nieprzyzwoite uwagi pod adresem twojej siostry."
+
+msgctxt "object.25.25.0.monster.message"
+msgid "fnv:a50cb4070fb9e401"
+msgstr "Tych surowców strzegą oddziały pozostające na żołdzie jednego z twoich wrogów. Śmieją się z ciebie i czynią nieprzystojne gesty. Cóż za brak kultury!"
+
+msgctxt "object.12.24.0.monster.message"
+msgid "fnv:1f74a5fbb5bf9cc8"
+msgstr "Kilku pachołków lorda Bardene'a usiłuje wciągnąć cię w zasadzkę."
+
+msgctxt "object.19.32.0.monster.message"
+msgid "fnv:a1cebef88540c762"
+msgstr "Tej kopalni strzegą oddziały wierne lordowi Ristonowi. Odmawiają wszystkim wstępu."
+
+msgctxt "object.31.35.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "Tych surowców strzegą zdrajcy wierni jednemu z twych wrogów. Wyzywają cię na pojedynek. Śmiejesz się im w twa... to znaczy, w pysk!"
+
+msgctxt "object.30.10.0.monster.message"
+msgid "fnv:226f9fffe5f48ec2"
+msgstr "Tego laboratorium strzegą oddziały wierne lordowi Ristonowi. Wzbraniają wstępu komukolwiek."
+
+msgctxt "object.22.18.1.monster.message"
+msgid "fnv:43b6d85adc8d0fea"
+msgstr "Tego stawu strzegą oddziały wierne lordowi Tarletonowi. Blokują dostęp do klejnotów."
+
+msgctxt "object.12.7.1.monster.message"
+msgid "fnv:5fada729a27df766"
+msgstr "Tego laboratorium strzegą oddziały wierne lordowi Bardene'owi. Szydzą z ciebie i czynią nieprzyzwoite uwagi pod adresem twojej matki."
+
+msgctxt "event.1.message"
+msgid "fnv:68ca7fb927dc491a"
+msgstr "Dziś zjawił się w twoim zamku nadworny kat z królewską wiadomością. Król jest rozgniewany ciągłymi potyczkami twojego sojuszu z wrogami. Sądzi, że przez ustawiczne walki żaden z czwórki władców pogranicza nie jest w stanie należycie chronić granic królestwa. Król ogłosił swoje postanowienie: \"Jeśli po dwóch miesiącach rejon ten będzie kontrolować więcej niż jedno przymierze, król każe stracić wszystkich żyjących lordów i wyznaczy następcę ze swego dworu.\" Jego Wysokość życzy tobie i twojemu sojusznikowi powodzenia w nadchodzącej kampanii."
+
+msgctxt "event.2.message"
+msgid "fnv:f33e5438cb0f9752"
+msgstr "Po wysłuchaniu królewskiej wiadomości zapraszasz kata na obiad. Zapewniasz go, że za dwa miesiące będziesz mógł powitać króla jako członek jedynego sojuszu władców pogranicza w tym rejonie. W trakcie obiadu nakazujesz swemu generałowi, by zwołał wojska, i wysyłasz odpowiednią wiadomość do swego sojusznika. Po deserze opuszczasz zamek na czele armii."
+
+msgctxt "event.3.message"
+msgid "fnv:e0a158fae604b0bc"
+msgstr "Tylko ostrzeżenie wiernego doradcy przed ponurymi konsekwencjami nieprzemyślanych decyzji powstrzymuje cię przed ścięciem królewskiego kata. Poza tym, w końcu to właśnie on dostarczył ci to, na co czekałeś: wymówkę usprawiedliwiającą zaatakowanie głupców z wrogiego przymierza. W przeszłości wraz ze swym sojusznikiem musiałeś ograniczać ataki do zwykłych najazdów. Teraz nic cię już nie powstrzyma."
+
+msgctxt "event.4.message"
+msgid "fnv:495d3709f5561f4e"
+msgstr "Lordowie Bardene i Godehard, których ziemie graniczą z twoimi, to sprzymierzeni ze sobą twoi wrogowie. Lord Tarleton jest twoim sojusznikiem. Bardene używa barw niebieskich, Godehard - zielonych, a Tarleton - brązowych."
+
+msgctxt "event.5.message"
+msgid "fnv:d1efca78dcff3501"
+msgstr "Lordowie Riston i Tarleton, których ziemie graniczą z twoimi, to sprzymierzeni ze sobą twoi wrogowie. Lord Godehard jest twoim sojusznikiem. Riston używa barw czerwonych, Tarleton - brązowych, a Godehard - zielonych."
+
+msgctxt "event.6.message"
+msgid "fnv:9ae77ba3161a15d2"
+msgstr "Lordowie Bardene i Godehard, których ziemie graniczą z twoimi, to sprzymierzeni ze sobą twoi wrogowie. Lord Riston jest twoim sojusznikiem. Bardene używa barw niebieskich, Godehard - zielonych, a Riston - czerwonych. "
+
+msgctxt "event.7.message"
+msgid "fnv:56b5afc4367bf6bc"
+msgstr "Lordowie Riston i Tarleton, których ziemie graniczą z twoimi, to sprzymierzeni ze sobą twoi wrogowie. Lord Bardene jest twoim sojusznikiem. Riston używa barw czerwonych, Tarleton - brązowych, a Bardene - niebieskich. "
+
+msgctxt "event.8.message"
+msgid "fnv:59a22a1e5920722f"
+msgstr "Jeden z wysuniętych posterunków przesyła ci zaskakujące wiadomości. Oddział twojego wroga przebrany w sojusznicze barwy niemalże zajął jedną z twoich kopalni kilka dni temu. Zabraniasz strażnikom wpuszczać do kopalni kogokolwiek dopóki nie minie termin wyznaczony przez króla. Nawet ciebie."
+
+msgctxt "event.9.message"
+msgid "fnv:dca7fa87fc79dd37"
+msgstr "Trzy dni temu twoje fajtłapy zawiodły cię. Spaprali zajęcie jednej z kopalni Tarletona. Nakazałeś dowódcy, aby przebrał się w mundur sił Ristona i przedstawił ludziom Tarletona jako zmiana warty. Głupek jednakże poddał się - na szczęście go usiekli. Niewątpliwie twoi wrogowie spróbują wykorzystać tę sztuczkę przeciwko tobie, nakazujesz więc wszystkim strażnikom kopalni, aby strzelali do każdego, kto się zbliży przed upływem wyznaczonych dwóch miesięcy."
+
+msgctxt "event.10.message"
+msgid "fnv:232e69da075c3cfd"
+msgstr "Jeden z twoich najbardziej irytujących doradców przez cały dzień przypomina ci, że termin wyznaczony przez króla jest odległy tylko o miesiąc. Podczas kolacji nakazujesz go ściąć. To miłe odprężenie po dniu pełnym napięć związanych z dowodzeniem."
+
+msgctxt "event.11.message"
+msgid "fnv:3f7199b900ec7768"
+msgstr "Dzisiejszego ranka podczas codziennej narady wojennej przypominasz swoim dowódcom, że termin wyznaczony przez króla upływa za miesiąc. Mówisz im, że jesteś pewny wyniku wojny i nie poskąpisz grosza by wynagrodzić ich wysiłki. Dowódcy wiwatują."
+
+msgctxt "event.12.message"
+msgid "fnv:9d8a7a435b0aa501"
+msgstr "Po krótkim wahaniu wynajmujesz kilku podejrzanych typów, aby obrabowali skarbiec twoich wrogów. Może jest to cios poniżej pasa, ale nie ma czasu na uprzejmości."
+
+msgctxt "event.13.message"
+msgid "fnv:aeff92848b9c86c9"
+msgstr "Dziś ktoś włamał się do twojego skarbca. Jesteś zaskoczony, że twoi wrogowie posunęli się aż do tego. Nie są takimi durniami, za jakich ich uważałeś. Lepiej by dla nich było, żebyś nie dostał ich w swoje ręce!"

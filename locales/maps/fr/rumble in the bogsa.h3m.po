@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogsa.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:f7f8b5beec4c27aa"
+msgstr "Les Marais du Destin (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:5342f8004c89f7fa"
+msgstr "C’est le cas classique de l’herbe qui est plus verte de l'autre côté, vous et votre allié devez d’abord vous débarrasser du voisin du marécage pestilentiel:  Traversez le marécage pour réclamer les richesses qui vous attendent au-delà."
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "Vous regardez autour de vous en réalisant que ce paysage fantastique n'a pas été caressé par un autre regard humain que le votre depuis une éternité. Tant de beauté emplit votre coeur d'une ivresse inconnue. Vous avez un peu peur aussi."
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "Vous avez toujours vécu en sage, coexistant paisiblement avec vos voisins. Rien de signifiant dans les environs, sinon le grand marécage inexploré qui borde cette région côtière."
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "Un jour, pourtant, un voyageur vient, sortant indemne de là où personne n'avait jamais osé s'aventurer. Il narre les richesses extraordinaires qu'on trouve au-delà, dans un pays des merveilles. Les éclaireurs que vous envoyez aussitôt ne reviennent jamais."
+
+msgctxt "event.4.message"
+msgid "fnv:57cb6a66882dc081"
+msgstr "Tout d’abord, vous avez pensé que les éclaireurs étaient perdus, c’est alors qu’une pensée vous est venue. Et si la terre située de l’autre côté des marécages était SI fantastique que les éclaireurs ont refusé de la quitter? Vous confiez votre idée à votre voisin, qu’il partage immédiatement."
+
+msgctxt "event.5.message"
+msgid "fnv:db9561587bf737a3"
+msgstr "Avant de réaliser totalement ce qui se passe, vous consentez à faire alliance avec votre voisin pour mettre la main sur ces terres fantastiques et vous les partager."

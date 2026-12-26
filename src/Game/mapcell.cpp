@@ -24,6 +24,9 @@
 #include "newgame.h"
 #include "resourcemanager.h"
 #include "smackmgr.h"
+#include "Platform/Notice.h"
+#include "Platform/Rect.h"
+#include "messages.h"
 
 void ExtraInfoUnion::SetCellVisited(i16 player)
 {
@@ -3268,10 +3271,10 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
     tempObjectType.Type = static_cast<TAdventureObjectType>(int_buffer);
     if (error) {
         sprintf(gText,
-                "Could not load mask file for %s! - Type: %s",
+                language::Tr("map.error.mask_missing"),
                 tempObjectType.ImageName.c_str(),
                 gQuickViewText[tempObjectType.Type]);
-        MessageBoxA(hwndApp, gText, "Error!", 0);
+        platform::showNotice(hwndApp, gText, language::Tr("map.error.title"), platform::noticePlain);
     }
 
     tempObjectType.Type = static_cast<TAdventureObjectType>(
@@ -3530,7 +3533,9 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
     DECODE_LITTLE_ENDIAN_LONG(int_buffer);
 
     numObjects = int_buffer;
-    Objects.resize(numObjects);
+    // One object is made and copied, as VC6's resize does by itself: an
+    // object's constructor draws a random number.
+    Objects.resize(numObjects, CObject());
     for (x = 0; x < Objects.size(); ++x) {
         i32 v;
 
@@ -3541,13 +3546,11 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
         for (v = 0; v < InvalidPlacementList.size(); ++v) {
             if (Objects[x].TypeID == InvalidPlacementList[v]) {
                 sprintf(gText,
-                        "Invalid Object Referenced!\n\n" "x: %d y: %d z: %d - Type: %s",
+                        language::Tr("map.error.invalid_object"),
                         Objects[x].x, Objects[x].y, Objects[x].z,
                         gQuickViewText[
                             ObjectTypes[Objects[x].TypeID].Type]);
-                MessageBoxA(hwndApp, gText,
-                            "Error!",
-                            0);
+                platform::showNotice(hwndApp, gText, language::Tr("map.error.title"), platform::noticePlain);
             }
         }
 
@@ -3634,7 +3637,7 @@ i32 NewfullMap::loadMapObjects(TAbstractFile* infile)
     if (count < sizeof(int_buffer))
         return -1;
 
-    Objects.resize(int_buffer);
+    Objects.resize(int_buffer, CObject());
     for (x = 0; x < Objects.size(); ++x) {
         count = loadObject(infile, Objects[x]);
         if (count < 0)
@@ -3723,7 +3726,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
             mapObjRect.bottom = mapObj->y + 1;
 
             RECT intersection;
-            IntersectRect(&intersection, &thisObjRect, &mapObjRect);
+            platform::intersectRect(&intersection, &thisObjRect, &mapObjRect);
             if (intersection.left < 0)
                 intersection.left = 0;
             if (intersection.top < 0)

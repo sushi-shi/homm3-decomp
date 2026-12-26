@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: adventures of jared haret.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:0aa35ba65fd7ca73"
+msgstr "胜利逃亡"
+
+msgctxt "map.description"
+msgid "fnv:bdf7366ba4008de4"
+msgstr "加瑞德-哈特是个著名的探险英雄，他现在被困一个地下迷宫里。不知道这次他能否象以前一样化险为夷，安然脱离险境。"
+
+msgctxt "player.1.start.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr "加瑞德-哈特"
+
+msgctxt "player.1.hero.2.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr "加瑞德-哈特"
+
+msgctxt "player.2.hero.80.name"
+msgid "fnv:17c069115cd937be"
+msgstr "罗泽伦"
+
+msgctxt "player.3.start.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr "泽尼斯"
+
+msgctxt "player.3.hero.33.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr "泽尼斯"
+
+msgctxt "player.3.hero.44.name"
+msgid "fnv:fdb59cbd6a24dc1f"
+msgstr "图姆拉克"
+
+msgctxt "object.21.10.0.event.message"
+msgid "fnv:e3480dc6847e6649"
+msgstr "经过长久的跋涉，你终于见到了阳光。整个队伍都不禁欢呼起来。可是旅途并未就此结束。在没有到家以前，谁知道还会发生什么事呢！"
+
+msgctxt "object.8.4.0.monster.message"
+msgid "fnv:8e2495b0a0b5dc21"
+msgstr "术士叫喊，“图姆拉克命令此地禁止任何人通行，见到你们务必全部消灭。”"
+
+msgctxt "object.5.18.0.hero.name"
+msgid "fnv:092d59a5aa7a3589"
+msgstr "泽尼斯"
+
+msgctxt "object.5.18.0.hero.biography"
+msgid "fnv:b41373d3e0e9b88e"
+msgstr "泽尼斯是图姆拉克手下的将领，是其最为忠诚的走狗。 "
+
+msgctxt "object.5.7.0.event.message"
+msgid "fnv:ed81ddab99d504cb"
+msgstr "一小队神射手和剑士挤在一堆篝火旁取暖。他们原来是你手下的部队，如今成了衣衫褴褛的散兵游勇。当他们重新加入你的部队后，你发誓要为他们讨回公道。"
+
+msgctxt "object.27.24.0.event.message"
+msgid "fnv:2c69159e8070bb73"
+msgstr "这些天使喜欢独往独来，从不和人类打交道。也许你可以凭借自己高超的口才说服他们加入你的部队。"
+
+msgctxt "object.25.9.0.event.message"
+msgid "fnv:65bd8394df42908e"
+msgstr "大事不好了！船木工报告说领国的术士图姆拉克已经占领了你的城堡。看来好容易逃离地下迷宫，又得恶战一场了！"
+
+msgctxt "object.7.32.0.hero.biography"
+msgid "fnv:0574f6b9760fa88e"
+msgstr "约瑟芬是图姆拉克手下的将领，也是他的忠实走狗。 "
+
+msgctxt "object.31.25.0.sign.text"
+msgid "fnv:7932e678984ed9eb"
+msgstr "欢迎来到哈尔-图姆拉克城堡。这里不允许任何哈特家的人入内。"
+
+msgctxt "object.31.27.0.event.message"
+msgid "fnv:cd728e4856b9ea98"
+msgstr "在行军途中忽然从树林中冲出一帮土匪。你认出他们以前都是哈特家族忠心耿耿的部下。“我们在这里已经躲藏很久了。每天都盼望着有朝一日您能回来带领我们夺回城堡，赶走图姆拉克。”说着他们加入了你的部队。"
+
+msgctxt "town.35.23.0.name"
+msgid "fnv:2621909e24aa4bef"
+msgstr "哈特城堡"
+
+msgctxt "town.11.29.0.name"
+msgid "fnv:96d56542ac04b851"
+msgstr "图姆拉克城堡"
+
+msgctxt "object.34.24.0.hero.name"
+msgid "fnv:fdb59cbd6a24dc1f"
+msgstr "图姆拉克"
+
+msgctxt "object.7.33.1.hero.name"
+msgid "fnv:0d47b64d56c2e25d"
+msgstr "加瑞德-哈特"
+
+msgctxt "object.7.31.1.monster.message"
+msgid "fnv:7df9ae7edb671530"
+msgstr "洞穴人为了保卫它们的宝藏蜂拥而出。"
+
+msgctxt "object.19.32.1.event.message"
+msgid "fnv:c5c48e25e9493e50"
+msgstr "一队失散很久的神箭手非常高兴加入你的部队。"
+
+msgctxt "object.25.7.1.event.message"
+msgid "fnv:877f69b665da6cde"
+msgstr "这里的塌方封锁了通往左面的通道。希望里面没什么重要的东西。"
+
+msgctxt "object.16.13.1.artifact.message"
+msgid "fnv:8152d3d6795994f0"
+msgstr "这些胫甲很破旧了，看来已经有许多人用过了。 "
+
+msgctxt "object.16.14.1.artifact.message"
+msgid "fnv:a675b1c0cac47d32"
+msgstr "在一具腐朽的精灵尸体旁边放着一张远古神弓。你把它拿起来，并作祈祷让这具尸体安息。"
+
+msgctxt "object.25.19.1.event.message"
+msgid "fnv:e7725f0f637b1b4c"
+msgstr "被牛头怪抓获的一群神箭手和十字军决定加入你的部队。"
+
+msgctxt "object.25.26.1.artifact.message"
+msgid "fnv:de19d3d17a784ad7"
+msgstr "根据手套上的爪印判断，牛头怪曾经想戴过这些手套，可惜怎么也戴不上去。"
+
+msgctxt "object.26.25.1.event.message"
+msgid "fnv:a4a49e7b3d77d6dd"
+msgstr "被牛头怪抓获的一群神箭手和十字军加入了你的部队。"
+
+msgctxt "object.15.13.1.artifact.message"
+msgid "fnv:b40e9ec35e99adfb"
+msgstr "这顶闪闪发亮的头盔看起来很不错。"
+
+msgctxt "object.16.19.1.event.message"
+msgid "fnv:1dbf9666d96068b5"
+msgstr "被牛头怪抓获的一队僧侣加入你的部队。"
+
+msgctxt "object.29.11.1.hero.name"
+msgid "fnv:17c069115cd937be"
+msgstr "罗泽伦"
+
+msgctxt "object.30.3.1.event.message"
+msgid "fnv:07109a678c625ff1"
+msgstr "一队失散已久的剑士看到你的到来，拼命挥手致意。"
+
+msgctxt "event.1.message"
+msgid "fnv:722a45ac3ed7653f"
+msgstr "你不慎和部队走散了，身上带的财宝也丢了大半。更糟糕的是，地图也莫名其妙地找不着了。不过加瑞德-哈特可不是这么容易被困难压倒的。你决定作最后一次努力，不成功便成仁。"

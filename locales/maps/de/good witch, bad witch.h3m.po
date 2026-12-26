@@ -1,0 +1,219 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good witch, bad witch.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:aa13010a7b475f2d"
+msgstr "Gute Hexe, böse Hexe"
+
+msgctxt "map.description"
+msgid "fnv:e210935a0a623518"
+msgstr "Gulcheria, die böse Hexe aus dem Osten, hat beschlossen ihre Grenzen zu erweitern und dazu die Hexenmeister aus dem fernen Süden um Hilfe gebeten. Wenn diese Verstärkung eintrifft, ist alles verloren. Ihr seid Glinda, die gute Hexe aus dem Westen, und müsst sie aufhalten, bevor die Zeit abläuft."
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.1.hero.120.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.start.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.121.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.123.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.107.73.0.name"
+msgid "fnv:ef31058adb652985"
+msgstr ""
+
+msgctxt "town.107.73.0.event.1.message"
+msgid "fnv:dd703c8b40d6e8f3"
+msgstr "Die Totenbeschwörer geben der bösen Hexe einen Bonus."
+
+#. same: the release has the same text
+msgctxt "object.106.74.0.hero.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+msgctxt "object.106.74.0.hero.biography"
+msgid "fnv:f45e0848060d7f0c"
+msgstr "Gulcheria ist die böse Hexe aus dem Osten und plant, mit Hilfe der Totenbeschwörer aus dem Süden alles an sich zu reißen. Glinda, ihre Erzfeindin, ist die einzige, die sie aufhalten kann."
+
+#. same: the release has the same text
+msgctxt "object.38.39.0.hero.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+msgctxt "object.36.39.0.sign.text"
+msgid "fnv:43c060c04478b9a3"
+msgstr "Graue Pflasterstraße"
+
+msgctxt "object.13.43.0.event.message"
+msgid "fnv:6de2ac19885f6438"
+msgstr "Ihr bewundert die hübschen Mohnblumen, gähnt und schlaft plötzlich ein. Kurze Zeit später erwacht Ihr und fühlt Euch eigenartig. Plötzlich stürzen Dutzende von Imps von allen Seiten auf Euch zu."
+
+msgctxt "town.11.60.0.name"
+msgid "fnv:86e5c289b190b66e"
+msgstr "Munchkin-Stadt"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:0f3e9dafe861ffac"
+msgstr "Südlich von Munchkin-Stadt."
+
+msgctxt "object.72.15.0.event.message"
+msgid "fnv:b4bad156fda2950b"
+msgstr "Gulcherias Truppen greifen Euch an!"
+
+msgctxt "object.63.61.0.sign.text"
+msgid "fnv:7dd7bb9dcfbda055"
+msgstr "Wasserspeier-Schlucht. Bleibt weg!"
+
+msgctxt "object.62.61.0.event.message"
+msgid "fnv:e6193d3a6b5ba65c"
+msgstr "Wasserspeier fliegen von den Wipfeln herab und greifen Euch an!"
+
+msgctxt "object.0.32.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Golems kommen aus den Kristallen hervor und greifen an."
+
+msgctxt "object.3.33.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Golems kommen aus den Kristallen hervor und greifen an."
+
+msgctxt "object.3.31.0.sign.text"
+msgid "fnv:b466ec651b231823"
+msgstr "Kristallfelder. Vorsicht vor den Wachen!"
+
+msgctxt "object.2.71.0.monster.message"
+msgid "fnv:7d9b04d7650d0e61"
+msgstr "Die Elfen helfen Euch freiwillig im Kampf gegen die böse Hexe und überlassen Euch die Ressourcen als Bonus."
+
+msgctxt "object.3.81.0.event.message"
+msgid "fnv:969601002b9897a1"
+msgstr "Eine Gruppe Mönche steht vor dem Tor steht und verlangt Ressourcen, bevor Ihr in die Schule gehen könnt. Ihr gebt Ihnen lieber, was sie verlangen, ansonsten wird es schlimme Konsequenzen nach sich ziehen, sehr schlimme."
+
+msgctxt "object.16.52.0.sign.text"
+msgid "fnv:76bbde67ec0f8289"
+msgstr "Munchkin-Zuflucht."
+
+msgctxt "object.66.37.0.sign.text"
+msgid "fnv:f984c639a919def1"
+msgstr "Harpyien-Schlucht"
+
+msgctxt "object.87.48.0.box.message"
+msgid "fnv:b55e27235cc0a217"
+msgstr "Ihr findet einige verrostete Golems in einer Kiste. Nachdem Ihr ihnen etwas Öl gegeben habt, werden sie lebendig und helfen Euch."
+
+msgctxt "object.11.32.0.event.message"
+msgid "fnv:3806ce639d00195d"
+msgstr "Ihr stoßt am Rande der Straße auf eine Gruppe zusammengekauerter Gnolle. Nachdem Ihr ihnen eine Stunde lang gut zugeredet habt, nehmen sie all ihren Mut zusammen und schließen sich Euch an."
+
+msgctxt "object.74.47.0.sign.text"
+msgid "fnv:dfdad37a48472964"
+msgstr "Der Forlorn-Sumpf."
+
+msgctxt "object.107.65.0.artifact.message"
+msgid "fnv:3b1156b067353c8b"
+msgstr "Als Ihr Euch dem Relikt nähert, fliegt eine kleine Gruppe grüner Drachen auf Euch zu und fordert Euch zum Kampf heraus. Möchtet Ihr mit ihnen kämpfen?"
+
+msgctxt "object.102.63.0.sign.text"
+msgid "fnv:f0cc05b1982138ca"
+msgstr "Casaras Versteck. Bleibt weg!"
+
+msgctxt "object.74.54.0.sign.text"
+msgid "fnv:1431efb433020658"
+msgstr "Hütet Euch vor dem Bösen Wald!"
+
+msgctxt "object.25.22.0.monster.message"
+msgid "fnv:7e48c06d697d2eb6"
+msgstr "Die bösen Ritter des Nordens salutieren und greifen dann an."
+
+msgctxt "object.26.64.0.sign.text"
+msgid "fnv:db4d5cded381a836"
+msgstr "Munchkin-Läden."
+
+msgctxt "object.44.51.0.sign.text"
+msgid "fnv:c3013c2c861b02a1"
+msgstr "Notgroschen."
+
+msgctxt "object.5.63.0.sign.text"
+msgid "fnv:4e755aaa1db34cda"
+msgstr "Munchkin-See. Schwimmen verboten!"
+
+msgctxt "town.39.38.0.name"
+msgid "fnv:29b14ac71272f84a"
+msgstr "Smaragdstadt"
+
+msgctxt "object.97.41.0.event.message"
+msgid "fnv:1a64d247cb2deaec"
+msgstr "Als Ihr Euch der Gruft nähert, seht Ihr eine Platte mit der Inschrift \"Glinda\"."
+
+msgctxt "object.40.9.0.monster.message"
+msgid "fnv:d03566ee87c3dd12"
+msgstr "Die bösen Wasserspeier des Nordens starren Euch an, rufen Euch Beleidigungen zu und machen obszöne Handzeichen, bevor sie angreifen."
+
+msgctxt "object.94.74.0.event.message"
+msgid "fnv:fc55368f68ccbadb"
+msgstr "Diese Garnison wurde gebaut, um Gulcheria dahinter einzusperren. Leider wird sie Euch wohl auch von ihr fernhalten."
+
+msgctxt "object.75.57.0.event.message"
+msgid "fnv:97cd02de957c34c8"
+msgstr "Ihr seht einen Apfel, der an einem Baum hängt und pflückt ihn. \"Was würdet Ihr sagen, wenn ich von Euch eine Frucht pflücken würde?\" schreit Euch der Baum zu. Plötzlich greifen er und andere in der Nähe befindliche Bäume an."
+
+#. same: the release has the same text
+msgctxt "object.92.36.0.hero.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr ""
+
+msgctxt "object.32.31.0.event.message"
+msgid "fnv:edbcef50828e9c99"
+msgstr "Untote erheben sich aus dem Sand und greifen an. Offensichtlich ist die böse Hexe dafür verantwortlich."
+
+msgctxt "object.96.78.0.guard.proposal"
+msgid "fnv:bff8d90c7b5759bd"
+msgstr "Ein müder alter Wächter sagt: \"Nur durch den Sieg über die bösen Wasserspeier des Nordens könnt Ihr ungehindert passieren.\""
+
+msgctxt "object.96.78.0.guard.progress"
+msgid "fnv:bb48b922e5a8c961"
+msgstr "Die müde alte Wache schaut Euch an und sagt: \"Ich habe noch nichts davon gehört, dass die Wasserspeier des Nordens besiegt sind. Von daher dürft Ihr nicht passieren.\""
+
+msgctxt "object.96.78.0.guard.completion"
+msgid "fnv:8c6037b54566c4c7"
+msgstr "Die Neuigkeiten, dass Ihr die bösen Wasserspeier des Nordens bezwungen habt, haben sich schnell herumgesprochen. Möchtet Ihr passieren, oh mutige Hexe?"
+
+msgctxt "object.96.79.0.event.message"
+msgid "fnv:1617c850360dc0c7"
+msgstr "Ihr kommt zu einem kleinen Teich mit kristallklarem Wasser, an dem einige Kleidungsstücke verstreut sind. Nachdem Ihr die Kleidungsstücke untersucht habt, kommt Ihr zu dem Schluss, dass sie wohl mal einer Hexe gehört haben. Allerdings ist es Euch ein Rätsel, warum sie ihre Kleidung hier liegen gelassen hat. Als Ihr gerade gehen wollt, seht Ihr eine Nachricht, die in der Nähe des Wassers in den Schlamm geschrieben wurde. Da stand: \"Ich zerfließeeee...\""
+
+msgctxt "object.97.77.0.event.message"
+msgid "fnv:15fbd8a231335374"
+msgstr "Wasserspeier, die Gulchera gegenüber loyal sind, schießen kochend aus dem Sumpf hervor und greifen an."
+
+msgctxt "event.1.message"
+msgid "fnv:610ab7f772e23d24"
+msgstr "Als Ihr Euch auf den Weg macht, Gulcheria zu stoppen, kommen Euer treuer Höllenhund Toto und ein paar seiner Freunde auf Euch zugerannt, um Euch zu begleiten."
+
+msgctxt "event.2.message"
+msgid "fnv:7f6a494a642b343d"
+msgstr "Eine Stimme aus dem Nichts sagt: \"Ich krieg Euch schon noch, meine Hübschen, und Euren Höllenhund Toto auch!\" Das Lachen entfernt sich. "
+
+msgctxt "event.3.message"
+msgid "fnv:f635803963216b67"
+msgstr "Eine Gruppe Zwergenmunchkins, die von Gulcheria beleidigt wurden, stiften dem Fond \"Schlagt die böse Hexe\" 2000 Goldstücke."

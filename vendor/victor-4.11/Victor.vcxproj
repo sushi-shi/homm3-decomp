@@ -32,7 +32,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;.;..\bink-0.5a\include;..\ifc-2.0.3\include;..\miles-5.0e\include;..\smacker-3.2h\include;..\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_WINDOWS;NO_STRICT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
@@ -73,9 +73,7 @@
     <ClCompile Include="wtavg.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\include\Game\byteorder.h" />
     <ClInclude Include="pcx.h" />
-    <ClInclude Include="..\..\include\Game\platform.h" />
     <ClInclude Include="victor.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

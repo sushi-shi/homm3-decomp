@@ -1,0 +1,1334 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: final.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:7efb4675fc29668d"
+msgstr "邪惡的同盟"
+
+msgctxt "campaign.description"
+msgid "fnv:1215ec1d37f94ace"
+msgstr "四個英雄必須要揭發在艾弗利─戴賈邊境和伊拉西亞─戴賈邊境策劃的陰謀，他們必須從那裡找到天使同盟，進攻戴賈，阻止山德羅這個企圖征服全世界的法力高強的死亡法師。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:eee7d28b9653ffa7"
+msgstr "就如同麥田一樣，此區的農民都被收割去壯大不死生物的行列，你沒有必要問自己為何不死生物會做這種事，為何你要假裝明瞭邪惡的行徑呢？然而，你無法不懷疑可能有某種更陰險的事情正在進行著。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:83caed1b67f8cef4"
+msgstr "有一位降巫師在此處施法，整片土地上的農民都被變成行屍走肉，但是沒有一個貴族或領主前來遏止這件事，我會承擔這個任務，去消滅這個大壞蛋！"
+
+msgctxt "scenario.2.region"
+msgid "fnv:2c15d10fbe43d4f7"
+msgstr "哈特佛德鎮一直維持獨立，因為這個地區的兩個領主都太忙於攻堅對方，以致於沒有機會將他們貪婪的雙眼移向新的領地。最近的謠言指出軍團雕像就座落於附近地區，所以，在哈特佛德的生活可能會變得更為複雜了。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:4a27ce1b7a328122"
+msgstr "在我去拜訪住在伊拉西亞的親戚途中，我來到了擁有這個神聖神器的村落，軍團之首被偷走了，鎮長想要把軍團之首和這個雕像的其他部位收集回來，如果我能夠找到他們的話。這正是我振作精神所需的任務，有點樂趣了！"
+
+msgctxt "scenario.3.region"
+msgid "fnv:543b7dbe2918f04e"
+msgstr "季魯被傳喚來調查法洛勒領主的死因，很多人相信他應該是被毒死的，但是季魯很快就發現法洛勒領主從來就沒有活過，因為他根本就是一個化妝成艾弗利領主的吸血鬼！"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c12ee45ec5963a1e"
+msgstr "今天早上我獲知法洛勒領主死亡的消息，很顯然他是中毒身亡的，不久後所得到的消息更令全艾弗利的人震驚，事實上他是一個吸血鬼，假扮成精靈戰神，我必須要找出是誰毒死他的，還有他是如何在艾弗利升到如此高的位階。"
+
+msgctxt "scenario.4.region"
+msgid "fnv:7b130042900517ad"
+msgstr "艾弗利邊境的領主法葉特領主是珍姆的雇主，已經在一次秘密任務中遭到降巫師的殺害，降巫師對戰敗的敵人，從不會就此罷休，他們已經將法葉特領主召喚成死亡騎士，進一步羞辱他。珍姆無法接受這個污辱，法葉特領主的不死肉體必須要被摧毀，以便讓他能獲得最後的安息。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:8c87833d532021e0"
+msgstr "當我要去告訴法葉特領主有關山德羅欺騙我的事，卻得知他在我搜尋戰利品尚未回來時，就已經前往戴賈執行一項任務。所以，我用水晶球為法葉特領主卜算吉凶，卻發現他的任務出了可怕的狀況，他已經遭到降巫師的殺害，而且還...還...被復活成一位死亡騎士了！全部的降巫師都該死！我能夠為主人做的只剩最後一件事，那就是將他唯一束縛在這個世界的不死肉體摧毀掉，讓他得到最後的安息，我虧欠他那麼多。"
+
+msgctxt "scenario.5.region"
+msgid "fnv:9a83a0ac67ae28c5"
+msgstr "降巫師在伊拉西亞的勢力比你先前所預期的要壯大許多，顯然你無法隻身贏得這場戰役，所以你尋求協助，你要選擇的同盟對象很明顯，但是克雷海克不容易找到，要說服他這些「施法者」必須受到遏止，要花費更多時間，最後是克雷海克想要擊毀不死生物的強烈慾望說服了他。"
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:259be38b288d6efd"
+msgstr "我們兩個野蠻人很高興能夠在這個陌生人的地方找到彼此，我們兩個都是跟隨降巫師的足跡來的，但是令我驚訝的是他們的行徑似乎還沒有獲得伊拉西亞領導人的注意。克雷本來並不想進一步探詢我所關心的事，直到我提到他光榮的戰役才引起他的興趣，這一招用在像他那種野蠻人身上非常管用。"
+
+msgctxt "scenario.6.region"
+msgid "fnv:a7c620da36c3444a"
+msgstr "長老議會命令季魯和珍姆為法葉特領主與其他無數慘遭降巫師毒手的受難者復仇，他們的目標是經由戴賈前往伊拉西亞邊境和降巫師城堡，在那裡一定可以找到有關法葉特領主被謀害的線索。"
+
+msgctxt "scenario.6.prologue"
+msgid "fnv:a758d88fe1fd5ccc"
+msgstr "幾天前艾弗利的長老議會命令珍姆和我為法洛勒領主、法葉特領主、龍主和所有其他死於降巫師手中的受害者復仇，我們在邊境遇到了這樣...這樣恐怖的景象，必須在所有艾弗利的人都被變成不死軍團之前，除掉戴賈的領主。"
+
+msgctxt "scenario.7.region"
+msgid "fnv:c0421fd5b3e1e0e3"
+msgstr "有芬尼亞斯在位，現在該是你執行計劃第二步驟的時候了，艾弗利、伊拉西亞和克魯洛德的軍隊全都攻進戴賈的領土裡了，想想看他們會如何將你團團圍住，但是，恰好相反才對，不是嗎？是你把他們引到這裡來領死的，現在你統治全世界的目標又更加接近了。"
+
+msgctxt "scenario.7.prologue"
+msgid "fnv:f946285c7969830b"
+msgstr "四個有勇無謀的英雄已經進入我的領域了，他們企圖統合軍隊來嚇阻我侵略伊拉西亞和艾弗利，然而，我非常歡迎他們的入侵，因為我的不死軍團可以招募到更多士兵了，我應該將這些英雄收割起來，他們將要用他們永不得安寧的靈魂為他們的傲慢付出代價。"
+
+msgctxt "scenario.8.region"
+msgid "fnv:4bf8d5f463f06e1d"
+msgstr "戰事已經結束一半了，現在你和芬尼亞斯必須同時入侵艾弗利和伊拉西亞，把你的火力集中攻擊某個國家會讓其他國家在戰術上取得優勢。因此，你的軍隊必須分開進攻，有人稱艾弗利的軍隊為「破壞牆」，而每個人都知道伊拉西亞的守軍只怕超強無敵的軍隊，要想輕取他們可能不太容易。"
+
+msgctxt "scenario.8.prologue"
+msgid "fnv:9a4abdfd77cacf59"
+msgstr "要將艾弗利、伊拉西亞和克魯洛德的軍隊從戴賈剷除是容易的，但是進攻本身可能就困難多了，要發動攻擊而不讓任何一個邊境敞開著，我們必須同時攻擊兩個邊境。又來了，芬尼亞斯再次希望我能夠自己處理這個行動，他如此信任我的能力，我當然很感動，但是，即使是個傀儡國王有時候也要學習如何統率軍隊，如果他要成為個有用的工具的話。"
+
+msgctxt "scenario.9.region"
+msgid "fnv:3164327d5ce5ed04"
+msgstr "珍姆和季魯正在伊拉西亞和艾弗利邊境的地區尋找部分的「天使同盟」，兩個戰神統治這個地區，他們對伊拉西亞的忠誠度不高，所以，他們必須要接受「說服」，讓出這些有力的神器。"
+
+msgctxt "scenario.9.prologue"
+msgid "fnv:df46cbb8dc6876f0"
+msgstr "我很清楚這個區域，掌控此區的這些領主只有在對他們有利時，才會效忠伊拉西亞。我們必須要謹慎些，因為他們是難以對付的敵手，而且有堅強的防禦陣容。但是如果我們能找出天使同盟的位置，我們可能需要「說服」這些領主協助我們。"
+
+msgctxt "scenario.10.region"
+msgid "fnv:e17707a49b5a5b02"
+msgstr "「警告旅人」的字樣出現在很多通往此區的標誌上面，乃至於許多人甚至稱這個地區為「警告之地」。三位野蠻人兄弟統治介於伊拉西亞與克魯洛德之間廣受爭奪的邊境地帶，他們彼此互不信任，更何況外來者，你們要小心。"
+
+msgctxt "scenario.10.prologue"
+msgid "fnv:de9b24f41345b99d"
+msgstr "克雷和我蒐遍伊拉西亞和克魯洛德之間的這塊爭奪之地，三位野蠻人兄弟分別擁有我們所要找尋的神器，然而，有人曾警告我們這三個兄弟彼此間幾乎互不信任，更何況外來者，沒有來場戰鬥，他們是不會放棄他們的神器，因為那就是我們野蠻人最擅長的。"
+
+msgctxt "scenario.11.region"
+msgid "fnv:9844d87ddd6db394"
+msgstr "山德羅運用他的力量在這四位英雄之間挑撥，以便阻止他們興建天使同盟。假如這個威力強大的神器建造完畢，山德羅的失敗就指日可待了，而他的征服計劃也將告破滅。"
+
+msgctxt "scenario.11.prologue"
+msgid "fnv:0980653708c8e6a5"
+msgstr "我們已經收集到天使同盟的片斷，但是山德羅知道我們努力已有結果時，企圖封住我們的去路。他龐大的軍隊現在已經將我們彼此隔開了，我們必須衝破這個降巫師的軍隊，在某一點上聚合，一旦我們將天使同盟的片斷連結起來，我們就能夠擊敗山德羅。假如我們失敗了，他將統治整個安塔葛律齊。"
+
+msgctxt "scenario.12.region"
+msgid "fnv:a020f09db72614d1"
+msgstr "山德羅必須要被徹底擊倒，以確定他不會再次取得權力威脅安塔葛律齊，唯一確定的方法是毀壞那個提供他力量的神器，將其碎片散落在世界各地。"
+
+msgctxt "scenario.12.prologue"
+msgid "fnv:7e15458e6f6a043f"
+msgstr "我們在這個降巫師的巢穴裡與他正面相對了，算總帳的時間到了，但是我們的復仇行動要快速執行，山德羅已經向戴賈那邊徵調援兵了，雖然不死生物行動緩慢，但是他們在四個月內還是會到達此地。假如我們沒有在那之前擊倒山德羅，他一定會統治整個安塔葛律齊，想到這點我就全身顫抖，失敗自然不是我們所要選擇的。"
+
+msgctxt "scenario.12.epilogue"
+msgid "fnv:2e565936c80c9b78"
+msgstr "了解這些神器有多麼腐化人心之後，我們決定將它們劈裂成較不具威力的組件，分別散落到安塔葛律齊各地。至於我們，我們也決定分開，把這段從未被紀錄下來的不幸歷史遠遠拋在後方。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:f674f25611676bd2"
+msgstr "收割"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:fc8a67592161861d"
+msgstr "你必須擊敗那群在伊拉西亞的這個地區造成大災害的降巫師，才能贏得這個場景的勝利。但是如果尤格在戰鬥中失敗了，便輸掉了整個場景。尤格最多只能升到第 30 級，但是他可以把他的經驗點數、技能、以及法術帶到他的下一個場景。"
+
+msgctxt "scenario.1.object.11.66.0.event.message"
+msgid "fnv:7650b809017f1bac"
+msgstr "當你接近城鎮時，你發現鎮民都歡欣鼓舞，心裡覺得很納悶，為什麼他們在高興什麼呢？於是你向住在此地的一位農民探詢，他解釋：「先生你問為什麼呀！那是因為你來此拯救我們了，不僅如此，我姊姊的城鎮那邊也有另外一位野蠻人要幫他們去對付降巫師，這表示伊拉西亞和克魯洛德可能正在議和，對吧？」你點了點頭走開了，實在不想粉碎他的希望，但是你確實將此事記在腦海中，應該去查看一下那個也和降巫師有過節的野蠻人。"
+
+msgctxt "scenario.1.object.22.17.0.event.message"
+msgid "fnv:358c14b2867bcb4a"
+msgstr "站在一處小峭壁上往外望，你看到道路裂開了，裂縫後方有幾株腐朽的樹木，這就是降巫師出沒的證據。這不是件好事，你開始從一個較優勢的角度調查這些腐敗的景象。"
+
+msgctxt "scenario.1.object.37.8.0.event.message"
+msgid "fnv:93c7d3c16ca688bc"
+msgstr "覺得馬匹需要休息一下，你騎到路邊，命令暫停幾分鐘，就在你喝水的時候，你把四周的景象印在腦海中，看看這些邪惡的降巫師對這塊美麗的土地做了什麼，無論是誰幹的，他們都要付出代價，要付出昂貴的代價。"
+
+msgctxt "scenario.1.object.34.28.0.event.message"
+msgid "fnv:b2a41bf03956c8ef"
+msgstr "沿著道路往下走，你突然走到一座降巫師的城堡，它就座落在一個舊的伊拉西亞城鎮的廢墟上，還能看到一些斷垣殘壁，崩塌在冥城的陰影下，死屍的惡臭味讓你反胃，也更強化你要幫助這些人的決心。"
+
+msgctxt "scenario.1.object.32.58.0.event.message"
+msgid "fnv:0c86c644322f1896"
+msgstr "你很快地命令你的部隊停住腳步，當你站在降巫師最近佔領的地區邊緣，你閉上雙眼握緊拳頭，滿腔的憤怒和怨恨湧上來，儘管你盡最大的努力起兵擊敗這些可惡的傢伙，但是你的腳步還是不夠快，無法遏止他們染指範圍的擴張速度。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:bed43bf23bafbcd5"
+msgstr "幾天前你聽到一個有關降巫師入侵伊拉西亞的謠言，既然你沒有其他更有趣的事情可以做，就去查看這些謠言的真實性。顯然戴賈的降巫師已經將大批軍隊移師到伊拉西亞，由於你極度討厭不死生物和降巫師的黑魔法，你將提供你的領導能力，把他們趕出伊拉西亞。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fa0ac680c67442b5"
+msgstr "收集軍團雕像"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a84066415cfd29b5"
+msgstr "克雷海克必須找到所有的軍團雕像片斷，將它們交回哈特佛德鎮，才能贏得這個場景的勝利。但是如果克雷海克在戰鬥中失敗了，便輸掉了整個場景。克雷海克最多只能升到第 30 級，但是可以把他的經驗點數、技能、以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.start.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.hero.6.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.2.hero.7.name"
+msgid "fnv:7609f1687bafcc12"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.3.start.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.3.hero.0.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.59.11.0.name"
+msgid "fnv:1ee4f99ae8fb4c57"
+msgstr ""
+
+msgctxt "scenario.2.town.59.11.0.event.1.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特佛德鎮的居民正在擴建他們的城鎮，以便助你一臂之力。"
+
+msgctxt "scenario.2.town.59.11.0.event.2.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特佛德鎮的居民正在擴建他們的城鎮，以便助你一臂之力。"
+
+msgctxt "scenario.2.town.59.11.0.event.3.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特佛德鎮的居民正在擴建他們的城鎮，以便助你一臂之力。"
+
+msgctxt "scenario.2.town.59.11.0.event.4.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特佛德鎮的居民正在擴建他們的城鎮，以便助你一臂之力。"
+
+msgctxt "scenario.2.town.59.11.0.event.5.message"
+msgid "fnv:80744801520ec35c"
+msgstr "哈特佛德鎮的居民正在擴建他們的城鎮，以便助你一臂之力。"
+
+msgctxt "scenario.2.object.61.25.0.monster.message"
+msgid "fnv:02db693835537952"
+msgstr "戰鬥應該要停止了！不准任何人通過！"
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.36.67.0.hero.name"
+msgid "fnv:1a27e6cb0593ef9b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.6.43.0.hero.name"
+msgid "fnv:c8af654fdfb160d9"
+msgstr ""
+
+msgctxt "scenario.2.object.44.18.0.monster.message"
+msgid "fnv:bdd4d9a7b5e65008"
+msgstr "請不要傷害我們！我們會照你的話去做，我們保證！"
+
+msgctxt "scenario.2.object.8.60.0.event.message"
+msgid "fnv:828ab9f2ff2aaa60"
+msgstr "你發現一位泰拉內爾的老侍從，被這位騎士解僱了，頹喪地坐在沙地上。你跟他打聽消息，他告訴你山德羅付一筆豐厚的酬金，要泰拉內爾找到軍團之首和軍團雕像的其他片斷。泰拉內爾現在正等著將所找到的東西呈交上去，以便繼續其他的找尋工作。感謝他提供的消息，你給這個侍從一些黃金，送他上路。"
+
+msgctxt "scenario.2.object.68.2.0.guard.proposal"
+msgid "fnv:9746b2f3d9623015"
+msgstr "要通過前方的帳棚（提供你島嶼的入口），守衛向你索費8000黃金。"
+
+msgctxt "scenario.2.object.68.2.0.guard.completion"
+msgid "fnv:528ac9e5a28a0abc"
+msgstr "守衛看到你有錢可以同過島嶼入口帳棚，你想要付這筆通行費嗎？"
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.11.58.0.hero.name"
+msgid "fnv:7609f1687bafcc12"
+msgstr ""
+
+msgctxt "scenario.2.object.30.42.1.guard.proposal"
+msgid "fnv:9692d0fd5a1310eb"
+msgstr "這裡的守衛說他們收到命令，只讓克雷海克通過。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6cc77904e9547f0c"
+msgstr "在山德羅背叛後，已經花了數個星期在找他了，可是都徒勞無功。似乎沒有人看到你所描述的這個巫師，有些人從別處聽過這個名字，但是當被問及他的身分和下落時，他們只會聳聳肩表示不知道。現在你已經放棄了，決定先去拜訪從克魯洛德搬到伊拉西亞的親戚。　　當你通過一個名叫哈特佛德的城鎮，此鎮鎮長提米斯是個禿頭的胖子，在你停留的旅館裡他走過來跟你攀談，「先生，請您幫幫我們...克雷海克，如果我可以這樣稱呼你的話。一件十分嚴重的事情發生在我們鎮上，一個名叫泰拉內爾的騎士偷走了我們鎮上的神器軍團之首，哈特佛德之所以能夠標示在地圖上面，唯一的理由就是我們擁有這個神器，因此，我們務必要將它找回來。另外，聽說軍團雕像的其他片斷也在附近出現，或許你也可以幫我們找到它們？一旦整個神器組合起來，哈特佛德就會變成一個傳奇城市了。我們無法提供你很多酬勞，但是你將成為一位真正的英雄受到頌揚，並永遠受到此地人民的歡迎。」　　當提米斯在說話的時候，你不禁想起曾經也為某人找尋過神器，或許山德羅可能在這件事情也有插一腳，不管怎樣，你可能也會幫忙他，只是現在他們用兩打的馬匹都不能阻礙你了。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:365ceffcd3dd2366"
+msgstr "當你開始出發去找尋被竊走的軍團之首和其他片斷時，一位斥候騎馬上前告訴你，在此地區裡還有兩個其他騎士團，兩隊人馬都在觀望著，沒有一邊對外來者是友善的。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3925996941e89bca"
+msgstr "斥候回報有謠言指出泰拉內爾（就是那個盜取軍團之首的騎士）躲在西南方的島嶼上。至於其他雕像片斷，沒有很多進展，只知道他們可能在這區某處的地底下。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:3e9db5666d74b5e0"
+msgstr "找尋兇手"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9c9c6d2f53184bdb"
+msgstr "擊敗此區內的所有降巫師，才能贏得這個場景的勝利。但是如果季魯在戰鬥中失敗了，便輸掉了整個場景。季魯最多只能升到第 30 級，但是可以把他的經驗點數、技能、以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.4.4.0.name"
+msgid "fnv:029cec4efa1339e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.51.18.0.name"
+msgid "fnv:4cc85fd70695e7ea"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:3b5b92c7bf890f21"
+msgstr "今天早上抵達威洛葛蘭時，你發現法洛勒領主已經中毒身亡了，然而，檢查屍體後才發現法洛勒領主根本就不是精靈！看樣子他只是冒充成精靈而已，事實上，他是一個吸血鬼！某些古怪的事情正在發生，你必須要查明真相！儘管這場偽裝現在已經結束了，但是你還是必須為艾弗利查出並處置這個兇手。"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:7d69dca5ae32ac23"
+msgstr "一位信差抵達此地，帶來消息指出降巫師的軍隊已經橫行到索戴爾鎮了，骷髏兵行走在大街上，這個城鎮已經完全棄守了。趕快到東邊去解放索戴爾鎮，雖然它大部分已經遭到摧毀，你會發現方法可以使它恢復原貌的。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:18a527ad64528880"
+msgstr "謠傳有一位來自遠方的德魯依教徒自己與降巫師有紛爭，你不禁懷疑法洛勒領主的死亡是否與她的麻煩有關。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:0418dce4f5d8ee81"
+msgstr "山德河的河水分開了艾弗利和戴賈之間的邊境地帶，為安塔葛律齊最大的河流之一，山德河曾經是從伊歐佛的半身人村到艾弗利西邊城市之間的主要船運路線。現在它是防禦森嚴的邊境，一個隨時處於警戒、時常發生衝突的地方。雖然山德河有很多急流，但是還是可以安全地航行，讓它成為一個戰略要點。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:e60e49ff9b659aeb"
+msgstr "將村民聚集成群後，降巫師可以輕易地將他們整群地屠殺並召喚成不死兵團，細節過程恐怖到會令你反胃，並威嚇你心生退意。很幸運地，你所受的訓練精良到讓你能夠揮去這樣可怕的景象，反而激起你的憤怒，並誓言為這些可憐的靈魂復仇。"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:923f917e4655f6c1"
+msgstr "在這個地區有一個廣闊的地下隧道網路，這些隧道通到河床底下，能夠通往很多地方，如果使用得當，這個隧道系統可以允許一些機動攻擊和突然襲擊的行動，這個主意絕對值得研究，因為敵軍一定是緊密地看守著他們的海岸。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:f79c43e12c0e0784"
+msgstr "你的斥候回報，他們看過骷髏變形的過程，真是恐怖到了極點，龐大軍隊的需要量一定讓這些降巫師急瘋了。他們又回報，有兩個野蠻人在伊拉西亞作戰，引起騷亂，其他的可能是他們正在醞釀什麼大事，你心裡一點也不想接受那個想法...然而它卻一直存在著。"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:2c7ed11c491eb084"
+msgstr "你質問一些帶到你面前的囚犯之後，得到一個名字：山德羅，顯然這個山德羅曾是法亞拉的勁敵，或許就是他下令毒死法亞拉的。"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:78ea862c7ffba1ed"
+msgstr "一封來自伊拉西亞指揮官的報導送達此地：「既然法洛勒領主身亡的消息已經全民皆知了，謠言傳播快速，精靈貴族們都很擔心和懷疑，你要趕快找出兇手的身分，精靈那邊也會自行調查，看艾弗利是否已進一步的棄守，我們也已經收到更多降巫師活動的消息了。找尋一位叫做珍姆的德魯依教徒，她也在調查類似的事件。　　「關於你在這個大騙子的命令下所從事的行動，不用怕！葛萊風哈特國王了解這個情況，也支持你目前的職位。」"
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:b6ca8db4f428731a"
+msgstr "你的占卜者發現法洛勒領主的真正名字是法亞拉，他是來自戴賈西北方的吸血鬼領主，在艾弗利播下自己的種，為戴賈的成功襲擊準備。雖然他的軍隊擴充的速度緩慢，但是卻在逐漸成長中。他們也相信真正的法洛勒領主早已遭到殺害，由這個法亞拉取代，有極大的可能是法洛勒領主被變成不死生物，現在正服務於戴賈的軍隊中。"
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:124ed7504ba8ec8d"
+msgstr "這些殺戮的行為必須要停止，艾弗利的領主和你在伊拉西亞的長官對於你報告中所提及在此發生的事件深感憂心，若能攻克此區域中的這些城鎮，將能大大地緩和降巫師骷髏兵的生產速度，這些殘暴的行為必須要立刻停止，只有到那時才能讓這些夢魘從你的睡夢中消除。"
+
+msgctxt "scenario.3.event.12.message"
+msgid "fnv:5e419f87d1b38f13"
+msgstr "法洛勒領主的瘁死和發現他的真實身分是個吸血鬼，讓你不禁質疑所有你過去替他執行的行動，那些領主真的是襲擊此區的盜匪嗎？而且，那個龍王真的和降巫師聯盟嗎？或許你將永遠無法得知這個騙子到底在搞什麼鬼？但是你知道他有敵人，而且他們這回也抓到他了。　　鑒於這些事情，那些遭到你不義殺害的死者的慘叫聲不斷縈繞著你，你必須要做點事贖罪以淨化你的靈魂，現在最迫切的就是讓伊拉西亞的領導者知道這些事情的始末，你怕他們會對你在其中所扮演的角色感到不悅。"
+
+msgctxt "scenario.3.event.13.message"
+msgid "fnv:f1deb281b4571112"
+msgstr "今天收到一封信，是一位叫做珍姆的德魯依教徒寄來的，當你在法洛勒領主境地內辦完你的任務之後，她想要和你見面，進一步深入調查降巫師的最新行動，她相信他們正在醞釀攻進艾弗利領土的內陸，你也完全贊同她的看法。你給她一個正面的回應：一旦你完成此地的工作後，你將與她見面。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:1c7e127152bb1fcd"
+msgstr "最後的安息"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8572db0c93b23fe0"
+msgstr "你必須殺死法葉特領主，才能贏得這個場景的勝利。但是如果珍姆在戰鬥中失敗了，便輸掉了整個場景。珍姆最多只能升到第 30 級，但是可以把她的經驗點數、技能、以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.4.hero.150.name"
+msgid "fnv:35fc2f9b0f30f414"
+msgstr ""
+
+msgctxt "scenario.4.object.9.29.1.hero.biography"
+msgid "fnv:106d839af110d724"
+msgstr "一個知名的降巫師將法葉特領主召喚成死亡騎士，法葉特領主已經接到命令要進攻艾弗利了。"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:9a8a9442358209be"
+msgstr "法葉特領主潛入戴賈執行一項秘密任務時，被變成死亡騎士，顯然地，他那時是要偷偷會見一位戴賈邊境領主，但是後來出差錯了。我決定毀掉他的不死肉體，讓他的靈魂獲得最後的安息，克蘭西自願協助我，我們溜過邊境進入艾弗利和戴賈之間一塊沒有人煙的地方，我們將在此建立我們的軍隊，慢慢逼近戴賈內地。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:dd8f6f27d90c0229"
+msgstr "我們找到兩座壁壘城堡，克蘭西和我各自以其中一個為基地，建立我們的軍隊和城堡，然後聯合我們的軍隊一起進攻戴賈。我以水晶球卜算得知我們所尋找的死亡騎士就在戴賈的這個地區，他們這群王八蛋！法葉特領主，我們一定會讓你得到最後的安息，我保證。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:d702dfebf61b79db"
+msgstr "我今天收到一封信，是法葉特領主的遺孀寄來的，她說她早已發現她丈夫的秘密任務目的何在，看來他試著要找出他鄰居法洛勒領主中毒的真相。一位名叫季魯的游俠發現法洛勒領主已經身亡，但是查看屍體後卻發現那是一個吸血鬼，事情的真相還不明朗，難道法洛勒早就被一個吸血鬼取代了嗎？真正的法洛勒遭到捕捉而被變成吸血鬼嗎？或者有其他事情發生了？又是誰殺掉這個吸血鬼的呢？嗯，還有一個問題：為什麼會有一位戴賈邊境領主願意與法葉特領主談論此事呢？"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:9cbd6af11982e898"
+msgstr "甚至在戴賈境內都還有一些居民並非不死生物，我的斥候昨天就與他們其中某些人接觸過，他們提供一些有趣的消息。當地的戴賈邊境領主最近遭到暗殺，看樣子他和法葉特領主是同一天被謀殺的，有趣的是斥候所詢問的這些人，紛紛相信是另一個戴賈領主刺殺這位邊境領主的。"
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:7fd97f8e39494f0e"
+msgstr "對我來說，事情已逐漸明顯指出法葉特領主的死亡是一個較大陰謀的結果，我不太確定他被殺害是因為他是邊境領主，或者是因為他對事情的始末了解太多。假如這個戴賈邊境領主沒有遭到殺害，我會說那是一個企圖利用兩位艾弗利邊境領主身亡導致混亂，便於進攻艾弗利的計劃。"
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:5afe1ef2acc2beb4"
+msgstr "要不是他們對面的戴賈邊境領主也遭到殺害，這樣的推測是蠻有道理的，如今背後似乎還有比進攻艾弗利更大的陰謀，或者在此地不只一件事情發生。我決定將我所知道的消息呈報給德魯依教徒最高教會，請他們再向艾弗利的長老議會提報此事。"
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:9bf102587eea353f"
+msgstr "我上個星期寄給克蘭西一封信，詢問他有關季魯的事，今天收到他的回信，有趣的是季魯是伊拉西亞人，最近成為某個精良單位的成員，他那時受命協助法洛勒領主參與伊拉西亞和艾弗利的某項合作行動，因為法洛勒領主的身亡，這個行動從未進行過。"
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:861d71a4d86d2df1"
+msgstr "我寄了一封信給季魯，告訴他我認為法洛勒領主和法葉特領主的死亡彼此相關，在我讓法葉特領主得到最後的安息之後，請他與我見面，我想要知道他對整個事件的發生有什麼了解。"
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:ff337311583f483e"
+msgstr "我無意間聽到我軍隊中有人在談論我的眼睛，實在太有趣了，看樣子他們以為我眼睛四周的藍色圖樣是一種戰爭彩妝，我想如果我告訴他們那只是身為德魯依教徒的部分特色，他們一定會大失所望的。我是在一場典禮上將臉變成這樣的，我們在典禮中向幫助我們的小生物表達致敬，我要致敬的是浣熊，牠們我在水裡幫我洗淨食物，這些浣熊友善的動作或許不是一個什麼偉大的禮物，但是我很珍惜這段回憶。"
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:034dbec5a8119506"
+msgstr "秘密揭發"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:8a29d6de0bd57ada"
+msgstr "你和克雷海克必須擊敗降巫師們，才能贏得本場景的勝利。不過如果你的任何一位英雄在作戰中被擊敗，便算失敗。尤格和克雷海克最多可以升到 33 級，不過他們可以將經驗點數、技能以及魔法帶到下一個場景。"
+
+msgctxt "scenario.5.town.15.5.0.event.1.message"
+msgid "fnv:5174abeb418d4b50"
+msgstr "終於有些忠誠的部隊抵達了，他們願意幫助你掃除這些降巫師！"
+
+msgctxt "scenario.5.town.56.5.0.event.1.message"
+msgid "fnv:758e9c8148bb13ff"
+msgstr "新兵已經報到了，他們願意為你而戰。"
+
+msgctxt "scenario.5.object.47.48.0.event.message"
+msgid "fnv:75cf929f82d10880"
+msgstr ""
+"你派出兩位斥候前往探查那個城鎮的防禦工事，最後只有一位斥候回來，不過我們得到的資訊不只防禦工事方面。他記下了一段很有趣的對話。\n"
+"\n"
+"「這真是荒謬了，如果芬尼亞斯威爾瑪知道我們戰敗，一定會氣瘋掉。我們收到的命令很簡單：過來這裡並且建立一支軍隊。我們怎麼只能做這些事？！我還要把那個混蛋野蠻人的頭給砍下來，以後當紙鎮用....只要我抓到他，我一定這樣處置他。」某位降巫師說。\n"
+"\n"
+"「他們還沒有獲勝，不要害怕，」士兵回答道。\n"
+"\n"
+"「我才不是害怕！你倒底聽懂了沒？我天不怕地不怕！」\n"
+"\n"
+"「是的，長官。」\n"
+"\n"
+"「現在去把那個骯髒的野蠻人的頭給我提回來！現在就去！」 \n"
+"\n"
+"「以上就是他們談話的內容，長官。」 \n"
+"你記下了這段對話，決定當這些降巫師被解決後，你要親自拜訪一下這位芬尼亞斯威爾瑪。"
+
+msgctxt "scenario.5.object.33.45.0.seer.proposal"
+msgid "fnv:e924f06b2e24acd2"
+msgstr "上古巨獸正大肆破壞北邊的一個村莊，如果你能夠勇敢將之擊退，我會重重獎賞你的。"
+
+msgctxt "scenario.5.object.55.0.0.monster.message"
+msgid "fnv:d7ade59c091ab080"
+msgstr "我們收集這些黃金已經好幾年了！我們不會讓你拿走的！"
+
+msgctxt "scenario.5.object.56.0.0.resource.message"
+msgid "fnv:4f50dd816cd069f8"
+msgstr "你把劍上的血擦乾淨後，仔細思考何為一場好的戰爭。嗯，因為那些半獸人不再需要這些黃金，所以你決定把它給拿走。"
+
+msgctxt "scenario.5.object.47.2.0.event.message"
+msgid "fnv:844f8aef33a489c8"
+msgstr "你越過這裡的岐嶇地形後，你看到一個倒在路邊，身體側面有一道很大的傷口。當他看到你後，他招手請你過去。在你靠過去之前，他指著東邊然後用嘶啞的嗓音低聲道：「我的黃金....被搶....很多半獸人....快點。」"
+
+msgctxt "scenario.5.object.27.21.0.event.message"
+msgid "fnv:6e44a470e4492e85"
+msgstr "正當太陽升到天空正中央時，你注意到路旁有一道閃光。你不知道那是甚麼，你命令大軍停下來，然後派員前往調員。那隻小惡鬼幾分鐘後回來，帶回一把劍和一張羊皮紙。有人看了看那把劍，說它並不值甚麼錢，因此你叫那隻小惡鬼自己留著。不過那張羊皮紙就不同了，打開羊皮紙後，你發現其中寫到這附近的一個寶藏的位置，在這張紙條的下方，你看到一個小地圖。在確定了你的方位後，你注意到寶藏就在離這裡不遠的南方一座山谷中。"
+
+msgctxt "scenario.5.object.27.27.0.event.message"
+msgid "fnv:da88f0a82e31bd12"
+msgstr "經過幾個小時的搜尋後，你終於找到地圖上標示埋藏寶藏的地點。你不想自己做這苦差事，所以命令你的士兵來幫你做，幾分鐘之後你就發現大寶藏了。"
+
+msgctxt "scenario.5.object.27.29.0.event.message"
+msgid "fnv:a02e05f8b25d66e9"
+msgstr "命令你的士兵到你所指定的地方開始挖掘後，你心想怎麼會有人想把這麼多的黃金埋在地下。你想不出任何不拿走這些黃金的理由，所以你將所有黃金放到袋子裡，然後命令你的軍隊繼續前進。"
+
+msgctxt "scenario.5.object.28.31.0.event.message"
+msgid "fnv:c1ab6623b8759156"
+msgstr "你看了看四週，然後再看一看地圖，這真是最難找到的一個地方了。你確定這裡就是藏寶的地點後，你命令你的士兵開始挖掘寶藏。"
+
+#. same: the release has the same text
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr ""
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:9889b2609b00df2a"
+msgstr "我花了一點時間才找到克雷海克，並且說服他加入我的陣營，現在他非常想迎頭痛擊那些降巫師。當我們紮營時，他告訴我一個故事，他說有個叫山德羅的巫師騙他去找出四個神器，但是卻分文未付就跑了。我從來沒聽過這個巫師，不過我會注意看看是否有他所描述的這個人。"
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:fd8e9c16bba28199"
+msgstr "昨晚當你睡覺時，有個令人振奮的消息傳來。你和克雷海克似乎不是唯一與這些降巫師作戰的人，有一位名叫季魯的遊俠和一位名叫珍姆的德魯依教徒也在與不死生物大戰，不過他們是在艾弗利的邊界一帶作戰。你不知道降巫師的勢力已經拓展如此之遠了，你飛快地振筆疾書，解釋你們目前的狀況，然後把信件寄給他們，希望他們能答應在日後和你會面。"
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:02eef2dca1f1c6f4"
+msgstr "就在你和克雷海克結盟後不久，你經過了一個完全被不死生物所佔領的伊拉西亞區域。克雷海克作為一個好戰的野蠻人，他想要衝鋒陷陣，親自解決所有的降巫師。說服他留下來並且建立一支大軍，要比想像中的簡單些，因為你只要跟他說，如果他先建立好軍隊，就可以在區區一星期內送所有的不死生物上西天。最後他終於點頭了，當他離開你的房間時，你心想好在他的腦袋裡不是只有裝漿糊。"
+
+msgctxt "scenario.5.event.5.message"
+msgid "fnv:00981b3e1739a269"
+msgstr "看了斥候的報告後，你知道降巫師的軍隊要比你原先所想的要強大許多。不只是因為他們從四面八方而來，而是因為他們的兵力是我們的三倍！我必須趕快讓克雷海克知道此事！"
+
+msgctxt "scenario.5.event.6.message"
+msgid "fnv:f90e067e0efc459d"
+msgstr "城市進展得還不錯。速度比你所想的還慢，你有點擔心你會遇到大麻煩。你不喜歡這種感覺，因此派出一些斥候查看附近的區域。希望他們能夠帶回一些敵方的情報。"
+
+msgctxt "scenario.5.event.7.message"
+msgid "fnv:6f4ad116b894116a"
+msgstr "你大聲嘲笑自己，你開始想，當初找這個....這個....這個野蠻人一起結盟真的是瘋了。克雷的回信剛到，他寫道：「我們建設，我們摧毀，不要怕那些有屍臭的傢伙。」這封信真是白爛，你知道這個笨野蠻人可能會在準備不週的情況下衝上戰場，因此下令加速準備戰事。"
+
+msgctxt "scenario.5.event.8.message"
+msgid "fnv:aaaff787487adebc"
+msgstr "嗯，我快要準備好了，我想是該和克雷海克碰面商討進攻計劃的時候了。你派出一位使者，帶著你的親筆信，要求他和你在接下來的幾個星期時間內儘快碰個面。"
+
+msgctxt "scenario.5.event.9.message"
+msgid "fnv:3e638877cb9cdd2a"
+msgstr "克雷海克今天出現了，他非常急著想要討論如何摧毀那些降巫師。他之前已經有過實戰經驗了，他解釋他如何為了某些神器而殺死大批的降巫師。這些神器原本可以為他帶來大量的黃金、土地、以及女人，結果山德羅從頭到尾都是在騙他。現在他只想殺人洩恨，我告訴他我的計劃，我跟他說只要他等得愈久，他要殺的降巫師就愈多。他看起來是同意了這個計劃，不過他離開後我還是很擔心。"
+
+msgctxt "scenario.5.event.10.message"
+msgid "fnv:253071dfdcbff797"
+msgstr "不久前一位使者前來，通知我珍姆和季魯希望能在布雷登碰面，這是位於戴賈的西北方。「嗯，」你心想：「只要我們完成這裡的任務，就會馬上趕過去。」"
+
+msgctxt "scenario.6.map.name"
+msgid "fnv:3ae70f59a7198dbe"
+msgstr "復仇代理人"
+
+msgctxt "scenario.6.map.description"
+msgid "fnv:6b6e0f9343f263f5"
+msgstr "你必須佔領克里合姆城，才能贏得這個場景的勝利。但是如果珍姆或季魯在戰鬥中失敗了，便輸掉了整個場景。你的英雄最多只能升到第 33 級，但是可以把他們的經驗點數、技能、以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.38.67.0.name"
+msgid "fnv:1fc81dad4d61bfd4"
+msgstr ""
+
+msgctxt "scenario.6.object.35.71.0.sign.text"
+msgid "fnv:688076e0fb269729"
+msgstr "通往布雷登"
+
+msgctxt "scenario.6.event.1.message"
+msgid "fnv:b43c6fd628776973"
+msgstr "季魯：獲知山德羅是法葉特領主謀殺計劃背後的主使者後，我做了更多調查，發現我所殺害的那些龍王並非盜匪，他們是真正的艾弗利邊境領主，我覺得我有必要親自向艾弗利長老議會解釋，不管他們對我的錯誤下什麼裁決，我都要接受。議會的委員本來很懷疑我的說辭，在徵詢神諭之後，他們表示我最好帶罪立功，參加討伐戴賈的戰役。我深感榮耀，樂意接受他們的判決，於是向森林守衛隊暫時請假。"
+
+msgctxt "scenario.6.event.2.message"
+msgid "fnv:57502590dab70a47"
+msgstr "珍姆：這個洋娃娃勾起我的傷心事，它看起來就像我妹妹死前所擁有的那個娃娃一樣，我記得曾一度認為她是世界上最幸運的女孩，能擁有那樣的洋娃娃，之後，成群的骷髏兵殺進我們村落，將所有的人都殺死了，我是唯一的生還者，我非常高興長老議會選擇我成為懲處戴賈的一員。"
+
+msgctxt "scenario.6.event.3.message"
+msgid "fnv:2aed16a5004d7240"
+msgstr "珍姆：我今天收到艾斯利克的信，艾斯利克說山德羅曾經在他手下當了好幾十年的學徒，山德羅後來逃走了，變成一個降巫師！還有更不好的消息，艾斯利克說山德羅可能正在試著利用我幫他收集到的神器，建造一個威力強大的神器，我聽了氣憤不已，忍不住放聲尖叫，我的部隊有一小時都不敢靠近我。我必須將這些消息告訴季魯和長老議會。"
+
+msgctxt "scenario.6.event.4.message"
+msgid "fnv:14a3fe7288883986"
+msgstr "季魯：我今天收到珍姆的信，她已經發現山德羅是一個降巫師，她的口氣聽起來很憤怒，她說山德羅可能已經用她幫他收集到的所有神器，製造出一項威力超強的神器。我懷疑這兩個艾弗利領主遭到謀害是否是因為他們發現了這個計劃？"
+
+msgctxt "scenario.6.event.5.message"
+msgid "fnv:1822e11106088d05"
+msgstr "季魯：我的斥候今天遇到一些伊拉西亞的非正規兵，他們是來自綠目蓿鎮的民兵中的一支，他們認識珍姆，也提供我們許多有趣的消息。兩位名叫克雷海克和尤格的野蠻人正從伊拉西亞進攻戴賈，我應該告訴珍姆這件事，並給伊拉西亞上級指揮部送話。"
+
+msgctxt "scenario.6.event.6.message"
+msgid "fnv:3b448fa4dac2e303"
+msgstr "珍姆：今天我收到季魯的信，談到有兩位野蠻人正從競爭之地進攻戴賈。令我吃驚的是，一小時之後，我的一些精靈斥候護送著數個半獸人間諜送給我一個訊息，那是來自於一位名叫尤格的藍色野蠻人英雄，嗯，我曾在安洛斯見過他一次面，他現在與另一位叫做克雷海克的野蠻人一起作戰，我也聽過克雷海克。尤格和克雷海克對降巫師感到很苦惱，尤其是山德羅，什麼？！克雷曾替山德羅收集神器，這些神器確實可以結合成一項威力強大的神器！艾斯利克是對的！"
+
+msgctxt "scenario.6.event.7.message"
+msgid "fnv:3131478408ef4c63"
+msgstr "為了表達他們對山德羅的不悅，這兩位野蠻人決定要進攻戴賈，但是尤格想先弄清楚到底發生了什麼事。這是我們還擊的好時機，我們從北方襲擊戴賈，他們兩個從西方進攻。當伊拉西亞人聽到尤格和克雷時，他們一定會著急。我想要與尤格交談，地圖在哪裡？嗯，季魯和我需要先取下克里合姆城來保住戴賈的這個地區，但是之後我會請尤格和克雷在布雷登這個地方與我和季魯見面。"
+
+msgctxt "scenario.7.map.name"
+msgid "fnv:0f581316189e3ad9"
+msgstr "山德羅的狂怒"
+
+msgctxt "scenario.7.map.description"
+msgid "fnv:0feee24ce5386a94"
+msgstr "徹底摧毀所有進攻的軍隊，才能贏得這個場景的勝利。但是如果山德羅在戰鬥中失敗了，便輸掉了整個場景。山德羅最多只能升到第 40 級，但是可以把他的經驗點數、技能、以及法術帶到下一個場景。"
+
+msgctxt "scenario.7.object.25.6.0.event.message"
+msgid "fnv:fd96a7d68d7c264f"
+msgstr "事情只要太完美，就不可能是真的。"
+
+msgctxt "scenario.7.event.1.message"
+msgid "fnv:e0cc75fdc240bab7"
+msgstr "一些艾弗利游俠和伊拉西亞野蠻人的英雄行動摧毀了反對芬尼亞斯威爾瑪登上王位的人馬，藉著這個幸運的機會，他很快就登基了，你現在要開始進行掃蕩那些入侵者的工作了，間諜已經滲入敵方軍隊中蒐集情報。"
+
+msgctxt "scenario.7.event.2.message"
+msgid "fnv:653c7b42cb4f64c3"
+msgstr "你的間諜已經送回情報了，而且並非是好消息，敵方兩隊人馬已經結盟，但是他們可能正面臨士氣問題。艾弗利、伊拉西亞和克魯洛德的軍隊都駐紮在那些城堡中，讓你能夠很從容地利用這個致命的缺點，你有詛咒護甲和不死國王之袍，一定能夠輕而易舉地突襲他們，將這些入侵者趕出你的國土。"
+
+msgctxt "scenario.7.event.3.message"
+msgid "fnv:9def6cce8f9c8e97"
+msgstr "許多情報又偷偷傳送出來，當你聽到這些消息後幾乎都要大笑出來。克雷海克這個沒有腦筋的野蠻人橫衝直撞地正朝著你前進，希望將你撕成碎片，他仍然想要他的黃金、頭銜和土地，這幾乎是可笑的，幾乎。只是克雷海克從來不是個可以低估的人物，他最近的行動讓在伊拉西亞的收割工作停擺，而且他把軍團雕像組合起來，讓伊拉西亞的人口成長高漲，使你難以對付，海克先生將得到他應有的報酬，蒙你的好意。"
+
+msgctxt "scenario.7.event.4.message"
+msgid "fnv:af6b80de35ea9d43"
+msgstr "你的另一個老朋友現在也與你作對了，珍姆這個德魯依女教徒已經拿起武器，負責消滅法葉特領主和他的不死軍團。事情變成這樣實在太浪費！她能夠擊潰你派給法葉特領主的整個兵團，而且還屠殺這樣一個完美的死亡騎士，這太可惜了，他看起來是個不錯的傢伙。沒有關係，她曾替你收集組合不死國王之袍的組件，但是，她卻寄了一封信給艾斯利克，向他透露你的下落。總之，她將會成為一個可愛的死亡法師。"
+
+msgctxt "scenario.7.event.5.message"
+msgid "fnv:893970669c9593e0"
+msgstr "一個新人物在指揮克雷海克的勇猛軍隊，他的名字叫尤格，要不是你的間諜發現一個真正有趣的人物，就是這個人吃了太多的蘑菇，尤格全身泛藍，有著龐大神燈精靈的特徵。根據你得到的情報，他曾經是個巫師，曾多次提及天使同盟，你可以不在乎他過去的行為，但是，你卻在乎他所提到的那個新的神器，接下來有好幾天你得埋首在圖書館內查資料了。"
+
+msgctxt "scenario.7.event.6.message"
+msgid "fnv:d8a66c14d55d6118"
+msgstr "你在游俠兵營中的情報來源回報了，是有關你的第四個敵手的資料，這個人是另一個有趣的人物，一個名叫季魯的白精靈。一開始你以為他可能是個白子，但是他那頭火紅的頭髮說明了他是個佛利和精靈的混血兒。這個游俠屬於伊拉西亞在艾弗利行動的特殊部隊中的一支，他負責調查法洛勒領主的謀殺案，那個吸血鬼成功地假扮一位艾弗利領主...直到你怕他變得太強而毒死他。現在你要好好照顧這個麻煩的游俠，他曾經讓艾弗利的軍隊忙得團團轉，幫了你一個小忙。"
+
+msgctxt "scenario.7.event.7.message"
+msgid "fnv:54708d12a9b3520c"
+msgstr "花了數個晚上在圖書館查資料，總算有了成果，你查到了天使同盟的資料，這是一把威力強大的劍，由六片組件製成，可以讓三個反抗的城鎮不管那個英雄負責領軍，都不會發生士氣降低的情況。非常重要的是這些英雄都沒有去尋找這個神器，若他們找到它，他們一定就有擊敗你的勝算了。"
+
+msgctxt "scenario.7.event.8.message"
+msgid "fnv:c1c4bdd939d5b67e"
+msgstr "事情逐漸清楚地指出，你會把這些敵人趕出戴賈，但是卻無法抓到他們的頭目，他們會退回到位於戴賈邊境外面那些武裝更強、訓練更精良的軍營和城鎮。  沒有關係，你將會攻克他們，繼續征服安塔葛律齊剩餘的地方，很快，很快地，你將成為這個世界的主人。"
+
+msgctxt "scenario.8.map.name"
+msgid "fnv:12d15f6f5b1e01de"
+msgstr "入侵"
+
+msgctxt "scenario.8.map.description"
+msgid "fnv:3ad7505c693bd59d"
+msgstr "擊敗與山德羅的不死大軍作對的遊俠和野蠻人，便可贏得本場景的勝利。不過如果山德羅在作戰中被擊敗，就算失敗。山德羅最多可以升到第 40 級，不過他可以將他的經驗點數、技能以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.14.5.0.name"
+msgid "fnv:e450c58e473368d3"
+msgstr ""
+
+msgctxt "scenario.8.town.14.5.0.event.1.message"
+msgid "fnv:21cc51e2f1c00e41"
+msgstr "這是電腦的一些生物。"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.38.4.0.name"
+msgid "fnv:2fa96132c33798fb"
+msgstr ""
+
+msgctxt "scenario.8.town.38.4.0.event.1.message"
+msgid "fnv:d0fa2f221108ae15"
+msgstr "這是電腦的一些生物。"
+
+msgctxt "scenario.8.town.38.4.0.event.2.message"
+msgid "fnv:092c6088dab480b8"
+msgstr "有一些資源"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.67.3.0.name"
+msgid "fnv:28af47076f8cdbcc"
+msgstr ""
+
+msgctxt "scenario.8.town.67.3.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "這是電腦的一些生物。"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.20.66.0.name"
+msgid "fnv:b1fabaaac913398d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.28.21.0.name"
+msgid "fnv:3b3ecfdb1b3f8d88"
+msgstr ""
+
+msgctxt "scenario.8.town.28.21.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "這是電腦的一些生物。"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.71.15.0.name"
+msgid "fnv:786c3ff8b8f20f8e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.50.60.0.name"
+msgid "fnv:62c6f6af2ed07d32"
+msgstr ""
+
+msgctxt "scenario.8.town.50.60.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "這是電腦的一些生物。"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.34.55.0.name"
+msgid "fnv:68f8d616d9a37151"
+msgstr ""
+
+msgctxt "scenario.8.town.34.55.0.event.1.message"
+msgid "fnv:94314f5a8229036c"
+msgstr "這是電腦的一些生物。"
+
+msgctxt "scenario.8.object.5.3.0.event.message"
+msgid "fnv:b0f0a31a2b7e12ad"
+msgstr "你一心急著想要佔領那座礦坑，未能發現有一群森林守衛悄悄接近並對你展開奇襲。你別無選擇，只得自衛。"
+
+msgctxt "scenario.8.object.67.21.0.event.message"
+msgid "fnv:fc2f9c78da6f8741"
+msgstr "銀瀑布鎮就在眼前了，當你通過石頭通道時，很明顯這座城鎮的防禦要比你想像中的好。森林守衛在此地巡邏，然後從各個方向冒出來對你展開奇襲。"
+
+msgctxt "scenario.8.object.13.18.0.event.message"
+msgid "fnv:ee961f6238ad5082"
+msgstr "當你在此區域移動大軍時，一陣細微的聲音引起你的注意，結果還是太晚了！森林守衛對你展開奇襲！"
+
+msgctxt "scenario.8.object.27.2.0.event.message"
+msgid "fnv:915e2f1f2326918c"
+msgstr "你急著衝到磨坊去拿黃金，結果沒有注意到有一群精靈從後面靜悄悄地接近。你無法逃脫，只好轉過身來迎戰。"
+
+msgctxt "scenario.8.object.12.56.0.event.message"
+msgid "fnv:d55824edb8b3036a"
+msgstr "你希望能得到更多的硫磺，所以深入叢林，結果一群森林守衛擋在你面前。你無處可逃，只好正面迎擊這群菁英部隊。"
+
+msgctxt "scenario.8.object.32.57.0.event.message"
+msgid "fnv:0b35567a3de1f0a4"
+msgstr "只有幾位精靈在防衛塞斯特摩，你懷疑這是個陷阱。你無法在視野範圍內看到其他敵人，因此當他們從四面八方冒出來並包圍你的部隊時你大吃一驚。你又是面對一群森林守衛！"
+
+msgctxt "scenario.8.object.3.8.0.event.message"
+msgid "fnv:a2e3b9f57e1401e3"
+msgstr "這裡的少數森林守衛完全不是你的對手，在與你交戰之前，其中一位守衛就繞跑去搬救兵了。如果解決了這一群敵人之後還要面對更大的一群敵人，可能不是件好事。"
+
+msgctxt "scenario.8.object.62.5.0.event.message"
+msgid "fnv:524eb7209a257609"
+msgstr "成功攻進碉堡後，你發現自己陷入更多的敵軍包圍中。看起來這裡是森林守衛的家。其中一位精靈走上前來大喊：「我就是凱勒柏，你永遠無法擊敗我！」你露出邪笑，指揮大軍向前推進，試圖終結他的生命。"
+
+msgctxt "scenario.8.object.56.65.0.event.message"
+msgid "fnv:10e000dc90d0cadb"
+msgstr "找尋在鍊金術師的實驗室中所製造出來的水銀，你忘了檢查是否有敵人在附近。不幸的是，你應該聽從斥候的建議，因為森林守衛正在對你展開攻擊！"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.12.44.0.name"
+msgid "fnv:327d48460b59b8dd"
+msgstr ""
+
+msgctxt "scenario.8.event.1.message"
+msgid "fnv:0df1896b29b04312"
+msgstr "除掉戴賈境內的艾弗利、伊拉西亞以及克魯洛德軍隊比你想像中的要容易，你的新使命則難得多了。你想要發動不只單一邊境的戰爭，因此兩個邊界都必須要展開攻擊。芬尼亞斯想要你幫他追求他個人的目標，他對你的能力的信心非常感人，不過總有一天你將不是為了某人而發動戰爭。"
+
+msgctxt "scenario.8.event.2.message"
+msgid "fnv:539a3d967ce19f65"
+msgstr "芬尼亞斯送了一道訊息給你，他的口氣強求不休到令人不悅，好像他才是控制大局的人。你才不過離開幾個月，他就以為整齣戲的主角都是他了！朝廷裡那些智障領主對他的耳語很顯然影響了他那空洞的腦袋，此種行為真是令人不快，也不被允許。幸運的是，你必須要在朝廷現身，所以你得趕緊前往履行義務。應該要有人告訴芬尼亞斯，誰才是真正掌握權力的人。"
+
+msgctxt "scenario.8.event.3.message"
+msgid "fnv:10f1f4697aff3d96"
+msgstr "能夠出現在朝廷中並且教訓芬尼亞斯真是件快樂的事，他看到你之後顯然非常不安，因此早早解散晨會回房休息。城堡中的傳言都不是很好，你在芬尼亞斯的私人房間中提醒他，是你把他拱上王座的，所以你也同樣可以把他給攆下來。你用已變成枯骨的手指在他的胸前刻上一個永遠不會消失的咒符，這是一道你多年前就學會的法術。芬尼亞斯以後永遠不敢背叛你了。"
+
+msgctxt "scenario.8.event.4.message"
+msgid "fnv:59b7f1ab2b0b58fd"
+msgstr "間諜已經確定你最擔心的事，野蠻人尤格正和他的同夥尋找天使同盟。只要他們的援軍一到，他們就會開始尋找必要的組件。從現在開始的兩個星期時間，艾弗利是最有可能提供他們援軍的國家。葛萊風哈特非常擔心，而且已經派人去瞭解他們需要多少部隊，以及為何野蠻人會幫伊拉西亞人保護邊界。這麼多的部隊都在移動，你必須儘快征服這個國家。倘若這四個英雄成功取得天使同盟的所有組件，你就有可能會輸掉這場戰爭。"
+
+msgctxt "scenario.8.event.5.message"
+msgid "fnv:1f140cffc83d7654"
+msgstr "艾弗利的軍隊已經抵達，這會是個大問題。我們最好趕快蕩平此區域，這樣子便可迫使敵人將防線後撤，在他們數量還少時給予重創。讓戰事拖延不是一個好現象。"
+
+msgctxt "scenario.8.event.6.message"
+msgid "fnv:fd8d0338ea2d3239"
+msgstr "如果繼續下去的話你可能無法獲勝，伊拉西亞的軍隊已經抵達了，而且已經進入城堡中。敵人的援軍實在太多了，連天使同盟都派不上用場了。"
+
+msgctxt "scenario.8.event.7.message"
+msgid "fnv:5d4ca6663a124b0a"
+msgstr "非常不好的消息傳來了，你的斥候在調察艾弗利領地時撞進了一群名為森林守衛的菁英部隊的防區。你知道半佛利精靈季魯是這個組織的成員之一，不過你確定他們另有一位領導者。至於是誰則還不知道，而且你也不知道該向誰打聽。"
+
+msgctxt "scenario.8.event.8.message"
+msgid "fnv:8ba11e29108bffba"
+msgstr "森林守衛的隊長是凱勒柏，他是一位戰技傑出的精靈。倘若你能夠殺了他，這群四處偷襲的部隊可能就會因群龍無首而鳥獸散。他們的實力每星期都在增長，好像絕望就是他們的原動力一樣。擒賊先擒王。"
+
+msgctxt "scenario.8.event.9.message"
+msgid "fnv:40564d24760eb43c"
+msgstr "你懷疑凱勒柏是在佛列斯特戴爾附近，這是一個位於你的主城堡東北方的一個艾弗利城鎮，運氣好的話你便能在此處逮到他。據說他身上有狙擊手之弓，如果你能獲得這把弓，一定能大有幫助。"
+
+msgctxt "scenario.9.map.name"
+msgid "fnv:0945522d10c463da"
+msgstr "奮鬥、尋找"
+
+msgctxt "scenario.9.map.description"
+msgid "fnv:1b572a95d6c4c615"
+msgstr "珍姆和季魯必須要找到聖者草鞋、天啟頭盔和天堂項鍊，才能贏得這個場景的勝利。但是如果兩個英雄其中一位在戰鬥中失敗了，便輸掉整個場景。他們最多只能升到第 37 級，但是可以把他們的經驗點數、技能、以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.47.7.0.name"
+msgid "fnv:8f8bfa828abbc1ef"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.22.8.0.name"
+msgid "fnv:7589f257a0ceefb6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.6.25.0.name"
+msgid "fnv:005ad7f1b198930d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.63.26.0.name"
+msgid "fnv:c912a9814daf1fb4"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.32.69.0.name"
+msgid "fnv:5ae4265be17bb324"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.44.65.0.name"
+msgid "fnv:9e15a760251462a0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.19.40.0.name"
+msgid "fnv:229a3dec45631c32"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.62.49.0.name"
+msgid "fnv:e36d7346050b8aa0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.46.41.0.name"
+msgid "fnv:352c0371b391bd31"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.9.town.9.60.0.name"
+msgid "fnv:baef5bbbb4b517fd"
+msgstr ""
+
+msgctxt "scenario.9.object.27.30.0.event.message"
+msgid "fnv:b581061b19851ab1"
+msgstr "一群難民接近你，他們看起來形容憔悴營養不良，當你走過去伸手表示友善時，你才了解到這是個圈套。"
+
+msgctxt "scenario.9.object.65.38.0.event.message"
+msgid "fnv:4880034b0efb5db1"
+msgstr "一個小男孩躺在路上，全身傷痕纍纍，他手中握著一個小盒子，當你經過時，他將盒子獻給你，不久便過世了。你打開盒子，看到裡面有個令人意想不到的禮物，這個東西是如何落在這些戰神的手裡，你永遠不解，或許這是上天賜給你的禮物？"
+
+msgctxt "scenario.9.object.3.44.0.event.message"
+msgid "fnv:1e1e36c710535722"
+msgstr "一個奇怪的小婦人坐在水井旁邊自言自語的嘟嚷著，她穿著粗糙的寬鬆直筒連身裙，頭髮上別著花朵。你小心地接近她，只要輕輕一碰，她就歇斯底里地尖叫，雙手緊抓胸前往後退。當你企圖跟她道歉時，她用手指指著你，大聲高喊著聽不清楚的警告或詛咒，你覺得全身發麻顫慄不已，一股令人作噁的恐懼感向你襲來。"
+
+msgctxt "scenario.9.event.1.message"
+msgid "fnv:cae6ea80819698b4"
+msgstr "連日來的挫敗之後，珍姆和季魯明白他們需要做什麼了，他們需要一個武器，可以擊敗山德羅的結合神器的武器。感謝野蠻人尤格提供他們資訊，他們現在知道天使同盟三個組件大概的下落，這些組件是阻止狂人山德羅和他的傀儡威爾瑪國王的關鍵所在。"
+
+msgctxt "scenario.9.event.2.message"
+msgid "fnv:bffd11b19a88198c"
+msgstr "一些當地的農民經過你部隊，表示他們曾看過聖者草鞋，他們告訴你草鞋就在靠近貝林頓鎮南方的地方。"
+
+msgctxt "scenario.9.event.3.message"
+msgid "fnv:e1e37e1e2d6b9a62"
+msgstr "一位斥候向珍姆回報，他在南方的傑瑞德丘陵鎮附近發現天堂項鍊，但是項鍊被嚴密地看守著，因此，盜取或許是最好的方法，或許挑對人用黃金賄賂一下，能讓我們溜過守衛站。"
+
+msgctxt "scenario.9.event.4.message"
+msgid "fnv:f1410e6c8eba47cf"
+msgstr "越過山德河的一個小支流有一處伊拉西亞的區域，是木材戰爭時期最主要的危險地區，在那個時期裡，這個地區戰事連連，雙方人馬為了此地的統治權交戰了好幾回，留下來的就是如今殘破不堪的一塊地方。這些日子裡這裡是由兩位表明效忠伊拉西亞的戰神所統治的，但是季魯告訴我這只是名義上的效忠而已，他們會歸順於伊拉西亞旄下，是因為在這個時機這樣做對他們有利，但是事實上他們只效忠他們自己。　　確知聖者草鞋就在這裡，但是天啟頭盔和天堂項鍊只是謠傳出現於此地。　　這兩個人不會有興趣協助我們的，沒有打一場戰，他們是不會輕易交出神器的。很可恥的是，為了拯救我們自己的生命及阻止那個瘋狂的山德羅，我們必須要傷害這些可能是無辜的人，但是那就是這些傻蛋的命運。"
+
+msgctxt "scenario.9.event.5.message"
+msgid "fnv:b2189fc634b116b9"
+msgstr "雖然降巫師的軍隊逼著我們節節敗退，但是只要我們完成組合天使同盟之後，我們一定可以將他們從我們的土地上趕走。在未來幾個月裡我們不但要繼續尋找神器，並且必須要深思熟慮。聽到已經有聖者草鞋和天堂項鍊的蹤跡，我們的情緒十分高昂。如果能取得前述的神器，我們應該會戰勝的。"
+
+msgctxt "scenario.9.event.6.message"
+msgid "fnv:1b048374f29c24b1"
+msgstr "克雷或尤格的音訊全無，季魯感到非常憂慮，他來回地踱步，因為缺乏情報而煩惱著，他們到底成功了嗎？還是失敗了呢？假如他們沒有找到這些神器，艾弗利和伊拉西亞的人民還會有什麼災難呢？　　一股不祥的預感掃過他蒼白的臉龐，他帶著恐懼和不確定感環視著他的軍隊，或許這是個詐術，就像先前吸引珍姆和克雷海克的那些騙術，一切似乎太輕易了。"
+
+msgctxt "scenario.9.event.7.message"
+msgid "fnv:b18f38ec10997102"
+msgstr "一個信差來到珍姆前面，遞給她一封信，這封來自長老議會的信上寫著：「珍姆，你們必須要加快腳步，因為艾弗利的人民正成群地遭到屠殺，就像一群群的牛隻被宰殺一樣。那個叫做山德羅的人現在正將我們死去的人民召喚成他的爪牙，合他們意的還會變成他們強大的軍隊，從所有的報導來看，我們覺得他的軍團在短短幾個月內將擴充到無法超越的數量。你們必須要立刻將這一切結束，趕快尋找神器，如果沒有那個神器，我們即將滅亡。」"
+
+msgctxt "scenario.9.event.8.message"
+msgid "fnv:a18f99acaa02dc09"
+msgstr "用碗裡的水晶球卜算，珍姆時常能確定地掌握住發生在她周圍的事情，她曾告訴季魯她就是用這個方法獲悉山德羅的計劃，知道他利用威爾瑪作為傀儡，以便從背後掌控戴賈，這讓他可以握有控制權，但又不會成為攻擊目標，這真是個聰明的計劃。然而，他卻低估了那些被他欺騙的英雄的智慧，他並沒有考慮到克雷海克的狡猾熟練和珍姆的聰明伶俐，或許他就是不在乎，寧願相信他能在他的詭計被揭發前獲得那些神器，誰知道？"
+
+msgctxt "scenario.9.event.9.message"
+msgid "fnv:2f19e385fae234e1"
+msgstr "今天有一道陰冷灰暗的雲霧降落在這塊土地上，當陰暗的黑影掃過田野和草地時，戰爭的烽火漫天延燒開來。艾弗利西邊地區戰敗的消息已經傳到季魯和珍姆耳中，季魯保持以往的堅毅眼神，重整他邁向勝利的鐵手腕方法。珍姆則採取較心靈方面的方法，選擇為那些死者舉行許多小型的祭靈儀式，祈求上天協助這些淪落者順利度過死亡的旅程。現在情況比從前更多了，顯然我們是需要有個權宜之策。"
+
+msgctxt "scenario.9.event.10.message"
+msgid "fnv:3e8a960e72d4a4d7"
+msgstr "那天早上季魯坐在他的帳棚裡，細細思索著他的人生。他曾學過戰鬥的方法、盜取東西和暗中監視的技巧，但是沒有一樣訓練使他有心理準備，得以接受因他犯錯所帶來的結果。贖罪的日子總有一天會到來，但是不是今天，現在，他先必須克盡本分努力消滅山德羅和他的不死兵團，制止那個狂人的殘忍行動，至少在某種程度上，也能平衡他深感愧疚的心靈，以及彌補因他殺死艾弗利領主所引起的傷害，或許到那時，他才能擺脫夢魘的縈繞，安心睡覺。"
+
+msgctxt "scenario.10.map.name"
+msgid "fnv:493f56c84736a904"
+msgstr "野蠻人兄弟"
+
+msgctxt "scenario.10.map.description"
+msgid "fnv:58f882bad52b3e9f"
+msgstr "克雷海克和尤格必須找到審判之劍、神奇護甲和勇氣獅盾，才能贏得這個場景的勝利。但是如果兩位英雄其中一位在戰鬥中失敗了，便輸掉了整個場景。他們最多只能升到第 37 級，但是可以把他們的經驗點數、技能、以及法術帶到下一個場景。"
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.start.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.hero.106.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.2.hero.108.name"
+msgid "fnv:a1be828a2e935f08"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.start.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.hero.105.name"
+msgid "fnv:faf7130016bd73ed"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.3.hero.111.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.4.start.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.player.4.hero.103.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.11.11.0.hero.name"
+msgid "fnv:87ece227ddb801b7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.13.46.0.hero.name"
+msgid "fnv:0884e4e9e42e424a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.50.15.0.hero.name"
+msgid "fnv:4e99c661bb01d22e"
+msgstr ""
+
+msgctxt "scenario.10.object.69.64.0.sign.text"
+msgid "fnv:2d1f304c16fd2891"
+msgstr "克魯洛德─伊拉西亞邊境地帶。目前的統治者─克魯洛德的包拉格斯國王。"
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.20.34.0.hero.name"
+msgid "fnv:faf7130016bd73ed"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.10.object.50.4.0.hero.name"
+msgid "fnv:a1be828a2e935f08"
+msgstr ""
+
+msgctxt "scenario.10.object.22.5.1.artifact.message"
+msgid "fnv:1733eaa29b77978c"
+msgstr ""
+"一些水晶龍為了審判之劍向你挑戰，你要與他們作戰嗎？\n"
+
+msgctxt "scenario.10.object.5.50.1.artifact.message"
+msgid "fnv:4eaf760f4fe784aa"
+msgstr "一小群紅龍從屋頂飛下來，為了勇氣獅盾向你挑戰，你要與他們作戰嗎？"
+
+msgctxt "scenario.10.object.10.44.1.monster.message"
+msgid "fnv:01bbf7bceafa93c9"
+msgstr "這些紅龍住在這裡看起來有些束縛的，決定將他們的不順心發洩在你身上。"
+
+msgctxt "scenario.10.object.50.25.1.artifact.message"
+msgid "fnv:de863de1dec48344"
+msgstr "一群生氣的牛魔王為了神奇護甲向你挑戰，你要與他們作戰嗎？"
+
+msgctxt "scenario.10.town.54.54.1.event.1.message"
+msgid "fnv:8f89ab07e1c9827e"
+msgstr "援兵抵達野蠻人兄弟的住處。"
+
+msgctxt "scenario.10.event.1.message"
+msgid "fnv:9596d80209a402b5"
+msgstr "尤格和克雷海克發現尤格以為永遠擺脫的六個神器，其中三個又出現了，它們是由住在克魯洛德爭議地區的三位野蠻人兄弟買走的，這三個兄弟可能認為他們對這些神器有法定權力，但是擁有這三個神器對他們而言實在太危險了，尤其讓山德羅知道的話。"
+
+msgctxt "scenario.10.event.2.message"
+msgid "fnv:6b7d774be71070f2"
+msgstr "當尤格與海克進入這三個野蠻人居住的地區，一道突如其來的洪水衝過來，把這兩位英雄分開，他們隔著湍急的水流喊話，約定在河水上游會合，如果可能的話，他們相信河道總會在某處變窄或到達盡頭的。"
+
+msgctxt "scenario.10.event.3.message"
+msgid "fnv:96c05f3ab56b2e16"
+msgstr "斥候回報這些兄弟從克魯洛德其他地方調來援兵，幫他們保護神器，攻佔他們這裡的城堡並不代表他們完全被擊潰了。"
+
+msgctxt "scenario.11.map.name"
+msgid "fnv:0ae93fb50ca42f94"
+msgstr "聯盟"
+
+msgctxt "scenario.11.map.description"
+msgid "fnv:ac65d503454b3537"
+msgstr "擊敗本區域內所有的降巫師並且製造出天使同盟，便能贏得本場景的勝利。不過如果珍姆、季魯、克雷海克、或是尤格中的任何一人在作戰中被擊敗，便算失敗。以上四位英雄最多可以升到第 40 級，不過他們可以將經驗點數、技能以及法術帶到下一個場景。"
+
+msgctxt "scenario.11.object.2.105.0.monster.message"
+msgid "fnv:99f5865e82deee9f"
+msgstr "這是我們的礦坑，我們不歡迎你來開採！我們在這裡已經很久了，等補給運來後我們就要復工了。別以為你可以在這裡閒晃然後開採這裡的礦！準備領死吧，腦滿腸肥的豬！"
+
+msgctxt "scenario.11.object.38.13.0.monster.message"
+msgid "fnv:9de747944552a773"
+msgstr "我們不歡迎你來開採水晶....但是我們歡迎你讓我們開採你的血肉！"
+
+msgctxt "scenario.11.object.33.102.0.monster.message"
+msgid "fnv:c35c47c29a865887"
+msgstr "我們很樂意讓你開採這裡的黃金，只要你讓我們喝你的血就行了。不要？那我想我們得打一仗了！"
+
+msgctxt "scenario.11.object.13.15.0.monster.message"
+msgid "fnv:f9d9985ac8d05a01"
+msgstr "我們在此處砍伐木材已經數百年了，而且這是我們的伐木場！沒有人能夠從我們手中把它奪走！"
+
+msgctxt "scenario.11.object.29.13.0.monster.message"
+msgid "fnv:86d68509821464c4"
+msgstr "我們的丈夫都是被你們這些邪惡的人給殺死的，我們不會讓你們製造出更多的寡婦和孤兒的！準備領死吧！"
+
+msgctxt "scenario.11.object.16.1.0.monster.message"
+msgid "fnv:6c9cb826477a8d50"
+msgstr "是我們收集了這些寶藏，你不能進來！既然你已經違反了規定，我們別無選擇，只能摧毀你了！"
+
+msgctxt "scenario.11.object.7.66.0.monster.message"
+msgid "fnv:e9881b769cef9ec5"
+msgstr "這是我們的寶藏，我們不喜歡有人來打攪！現在的情況是，既然被你發現我們有這些寶藏，你就準備領死吧！"
+
+msgctxt "scenario.11.object.32.21.0.artifact.message"
+msgid "fnv:fea9549270f96f21"
+msgstr "這把斧頭本來高掛在大會堂中，不過幾年前被偷了，你很高興能把它找回來。"
+
+msgctxt "scenario.11.object.4.72.0.artifact.message"
+msgid "fnv:82de72b996472b1f"
+msgstr "不管那隻食人巨魔是誰，他把他所有的東西都留在這裡了。你最好找他回來處理一下，不過他留下來的東西也未必都是垃圾。"
+
+msgctxt "scenario.11.object.49.15.0.artifact.message"
+msgid "fnv:7f2c04481e2a6521"
+msgstr "看起來原來駐守在此地的矮人們已經被擊敗了，你聽到樹叢裡有沙沙聲，結果發現了擊敗矮人的元兇，你要逃跑還是為那些死去的矮人報仇？"
+
+msgctxt "scenario.11.object.37.101.0.artifact.message"
+msgid "fnv:0ed9f7dba9b80f25"
+msgstr "看起來有隻食人巨魔把這東西留在此處，讓這麼好的東西棄置此處變成垃圾是很可恥的一件事。"
+
+msgctxt "scenario.11.object.45.88.0.artifact.message"
+msgid "fnv:047e698e86fa5159"
+msgstr "這裡有個裝滿黃金的小皮包！今天真是好運，你找到了那些森林守衛所談論的神器，也許你可以找到他們所說的其它東西。"
+
+msgctxt "scenario.11.object.14.93.0.artifact.message"
+msgid "fnv:5973ed4a4a5140f1"
+msgstr "一雙很棒的靴子被留在此處，也許這雙靴子的主人跑得實在太快，結果腳就跑出靴子之外了。嗯，你可不能把這東西留給別人，以免山德羅拿到這雙靴子。"
+
+msgctxt "scenario.11.object.54.29.0.artifact.message"
+msgid "fnv:ad44e373d30d81b9"
+msgstr "這個神器是來自於火元素界，而且你很明白這些「火辣」的傢伙們一點都不喜歡他們的寶物被別人偷走。"
+
+msgctxt "scenario.11.object.106.56.0.artifact.message"
+msgid "fnv:c991062d71168671"
+msgstr "一般來說淤泥之球都是被深埋在土裡的，這樣子才能靠近土元素界。不過因為某種原因，這顆球竟然冒出了地面，你知道它的附近一定有守衛。"
+
+msgctxt "scenario.11.object.51.44.0.artifact.message"
+msgid "fnv:6af13f9e6d9adb66"
+msgstr "看起來風之神正對著你唯笑，還放了一個珍貴的神器在你必經的路上。唯一的問題是，這個東西有價值嗎？"
+
+msgctxt "scenario.11.object.14.72.0.artifact.message"
+msgid "fnv:10d2085ea3d6e930"
+msgstr "一位有著棕色鬍子的年輕法師對著你招手、鞠躬、然後突然間就消失了。他一定是施錯法術了，因為他遺忘了他的護肩。嗯，施錯法術是他自己的錯，於是你把護肩撿起來穿在自己的身上。"
+
+msgctxt "scenario.11.object.72.107.0.artifact.message"
+msgid "fnv:c85007fe9a6d00e9"
+msgstr "這個神器是來自於元素異界，尤其是水元素界。此神器太有名了，不可能無人看管。"
+
+#. same: the release has the same text
+msgctxt "scenario.11.town.58.28.0.name"
+msgid "fnv:ebb3393ff40344b4"
+msgstr ""
+
+msgctxt "scenario.11.object.89.8.0.event.message"
+msgid "fnv:0f1f997797eefc7b"
+msgstr "當你在這些美麗的水池旁行走時，你被守衛此處的水元素伏擊了。你別無選擇，只得自衛。"
+
+msgctxt "scenario.11.object.89.46.0.event.message"
+msgid "fnv:ed9a3365a3c971e6"
+msgstr "當你在這個不毛之地行走時，你知道你裡是土元素最喜歡棲息的地方，不會有其它的元素出現在此處。土元素在此平靜的生活，尤其是在前面的金字塔附近。正當你想著這些事時，一群土元素把你的部隊包圍，並對你展開攻擊！"
+
+msgctxt "scenario.11.object.105.87.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "整塊土地好像都在燃燒，看起來火元素特別喜歡這個區域。你緊張地四處提防可能的伏擊，差點就被一群跳起來的火元素打到！"
+
+msgctxt "scenario.11.object.85.80.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "整塊土地好像都在燃燒，看起來火元素特別喜歡這個區域。你緊張地四處提防可能的伏擊，差點就被一群跳起來的火元素打到！"
+
+msgctxt "scenario.11.object.88.77.0.event.message"
+msgid "fnv:4e8901d3abbe7dff"
+msgstr "整塊土地好像都在燃燒，看起來火元素特別喜歡這個區域。你緊張地四處提防可能的伏擊，差點就被一群跳起來的火元素打到！"
+
+msgctxt "scenario.11.object.99.83.0.event.message"
+msgid "fnv:6fbb798826f58e46"
+msgstr "由於此處的火元素甚多，也許你應該更提防點，以免再度中伏。幸運的是，他們似乎不在附近。"
+
+msgctxt "scenario.11.object.91.78.0.event.message"
+msgid "fnv:6fbb798826f58e46"
+msgstr "由於此處的火元素甚多，也許你應該更提防點，以免再度中伏。幸運的是，他們似乎不在附近。"
+
+msgctxt "scenario.11.object.103.76.0.event.message"
+msgid "fnv:cc3909222b54cf5d"
+msgstr "我們的戒備不夠森嚴，被火元素攻擊了！"
+
+msgctxt "scenario.11.object.62.99.0.event.message"
+msgid "fnv:bd5fb980b2ea4f6e"
+msgstr "這裡的地勢肯定比其它地方高，你得小心在此處巡邏的風元素。"
+
+msgctxt "scenario.11.object.43.91.0.event.message"
+msgid "fnv:4502e856e02ce6a9"
+msgstr "其中的一朵雲竟然向你衝下來，那是風元素，而且它們好像還帶了它們的老大哥暴風元素來！你無處可躲，落入圈套，只得接戰了！"
+
+msgctxt "scenario.11.object.44.5.0.event.message"
+msgid "fnv:af97b46b4d7b62d1"
+msgstr "經過這個空曠的山谷時，你被壯麗的景色所震懾。真是太美了，小橋流水遠山等美景都映在眼前。豔麗的花朵被綠葉點綴著，一股溫暖的微風拂過。很不幸的是，你並不是唯一在這個小山谷中的人：有些寄生蟲也在此區域，並且對你造成威脅。由於只有時間才能治療這種傷害，所以你和你的部隊的表現會比平常時候差。"
+
+msgctxt "scenario.11.event.1.message"
+msgid "fnv:66ed8dcd9a66d9d3"
+msgstr "我們在小灣中走散了，兩支部隊必須各自穩固橋頭堡，然後把降巫師趕出競爭之地和艾弗利。降巫師在本區域內有個堡壘，不過我們應該還是能夠將它逐出。本區域內散佈了一些伊拉西亞部隊，藉由天使同盟，我們的部隊應該能夠毫無歧異地一起合作。"
+
+msgctxt "scenario.11.event.2.message"
+msgid "fnv:e164a77cc88e6cc5"
+msgstr "在你們四人出發前往找尋天使同盟後，研究組合式神器的計劃就繼續進行著。巫師們發現了一個用珍貴金屬所製成的號角─豐饒羊角，如果你把永恒水銀瓶、永恒硫磺戒指、永恒水晶袍以及永恒寶石戒指湊在一起，就可以製造出豐饒羊角。據說這些東西和一些黃金不斷在此區域中流通，難怪山德羅的軍隊也在尋找這些東西。"
+
+msgctxt "scenario.11.event.3.message"
+msgid "fnv:fb7e5b74248ae25c"
+msgstr "我們遇到災難了，昨晚盜賊侵入城堡中，把警衛殺光，然後把他們所能帶的所有東西都帶走了。這使得你的建設時程又往後延了。"
+
+msgctxt "scenario.11.event.4.message"
+msgid "fnv:11bd64ad17f1af67"
+msgstr "有一晚一個可憐的人跌跌撞撞進入營區，然後在珍姆面前虛脫地倒下。她馬上施展她的治療法術，那個人便訴說出他的故事。他描述有個小鬼專門貯存牠們所偷來的東西的地方，那裡有個神奇的球體。這個球體會自己旋轉，座落在一個純金的台子上，而且似乎是浮在地面上。他看到由虛無中產生的類似雲霧的生物在球體旁漂浮，他被降巫師趕出來後，目前無法確定那個球體是不是還在該處，或是已經被降巫師給拿走了。"
+
+msgctxt "scenario.11.event.5.message"
+msgid "fnv:4a5808fcd1d07258"
+msgstr "森林守衛斥候回來了，他們每個人都報告了一些有趣的消息。山德羅已經朝著你的位置前進了，而且他率領的是一支大軍。其中有些將領身上有豐饒羊角的組件，不過他們應該都很容易對付。其中最後回來的一名斥候帶來最有趣的一則訊息，在降巫師所統領的不毛之地中，有一個岐嶇而令人不安的地方，這個地方有一個座落在純金的台子上的球體。那個球體看起來是由爛泥巴做成的，但是這名斥候說它具有無比的法力，它可能已經落入山德羅的手中了，因為他就在該處附近。"
+
+msgctxt "scenario.11.event.6.message"
+msgid "fnv:900ab618202f0c64"
+msgstr "克雷海克走出營帳大聲咒罵，整個營區都受到跳蚤和寄生蟲的危害。通常他不會計較這種事，但是由於部隊已經深受其害，所以如果不趕快處理的話，事情就大條了。跳棗對巨獸、半獸人、狼、騎士、以及絕大多數的具有毛皮的生物都會造成嚴重的傷害。"
+
+msgctxt "scenario.11.event.7.message"
+msgid "fnv:37b72edd1dcf9384"
+msgstr "一群劫掠者衝入營區，嚇到所有人。大家差一點未能逃過一劫，雖然部隊本身未受傷害，但是所有的裝備都需要更換了。鐵匠需要更多的鐵礦來製造金屬，你也得準備點黃金支付他們的酬勞。"
+
+msgctxt "scenario.11.event.8.message"
+msgid "fnv:b4f4da0aa07e996f"
+msgstr "你知道最近你的運氣其差無比，因此你找了一個預言者，看看是否還會有大災禍發生。她會一直觀察未來，看看是否有可能發生別的災禍。只要一丁點的運氣和一點點的努力，就能避免未來的問題了。"
+
+msgctxt "scenario.11.event.9.message"
+msgid "fnv:d1a76e7c5eea51a0"
+msgstr "奇怪的事發生了，小鎮哥尼附近的地面似乎著火了，但是那邊並沒有任何東西在燃燒。有些人看到正中央有個炫麗的圓球，它那滾熱的表面散發出繽紛的橘紅色火光。也有人說有火元素的火燄中跳舞，不過沒有人能夠確定真正的原因。"
+
+msgctxt "scenario.11.event.10.message"
+msgid "fnv:ccad314698ee7391"
+msgstr "尤格的一名巨獸斥候回來了，雖然全身破爛骯髒但是卻顯得十分高興和興奮。他叫嚷著說：「我殺了上百隻的骷髏兵，然後才被他們擊退，在此之前我儘量衝殺到南邊，結果就在一個泥塘中間看到一顆漂亮的球。那裡位於東方，深入降巫師的領地。」牠得意地挺起牠的胸部喘著氣，因為牠看到尤格露出十分興奮的表情，牠知道牠提供了十分重要的訊息。巨獸馬上被饗以一頓熱水澡和大餐。"
+
+msgctxt "scenario.11.event.11.message"
+msgid "fnv:8576162b9d6bcc4c"
+msgstr "有一個給季魯的訊息，他很快地讀完，然後便是一陣狂怒，嘴裡唸唸有辭，然後用拳頭重擊大樹和巨石。他的副將把信撿起來看，上面寫道：「我們很難過地通知你，森林守衛隊長凱勒柏在上一次與降巫師的衝突戰中陣亡了。我們確定他是被山德羅的軍隊所殺的，我們要求你儘快回到伊拉西亞。等你到了之後，我們會訓練你正式接掌隊長的職務並且統領森林守衛。恭喜。」你如果知道季魯和凱勒柏的交情有多深，你就會知道這次的升官一點都不令他高興。"
+
+msgctxt "scenario.11.event.12.message"
+msgid "fnv:c483afcf458ad719"
+msgstr "這個星期你真夠到倒霉，一個行走於各個城堡的使者在試著協調作戰之時，意外地把白蟻帶進城。由於他沒有攜帶任何的木質物品，所以他也沒有注意到。不過現在城堡內倒處都是蟻蹤了，你要花很多木材重建被白蟻啃食的部份，還要花一筆大錢雇人除蟲。最主要的還是除蟲人的妻子，如果你不用金銀珠寶讓她高興的話，除蟲人就不願意來，而你所有的防禦工事都將毀於一旦。"
+
+msgctxt "scenario.12.map.name"
+msgid "fnv:f8046b1996b89bfa"
+msgstr "山德羅的滅亡"
+
+msgctxt "scenario.12.map.description"
+msgid "fnv:a53a4bcf564ffcf4"
+msgstr "擊敗山德羅和他的所有爪牙，便可贏得本戰役的勝利。不過如果你的四位英雄中的任何一位在作戰中被擊敗，或是你無法在四個月內擊敗山德羅，便算失敗。"
+
+#. same: the release has the same text
+msgctxt "scenario.12.player.1.hero.70.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.12.object.67.33.0.hero.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+msgctxt "scenario.12.object.49.29.0.seer.proposal"
+msgid "fnv:ca6421d0f0c04206"
+msgstr "我們固守在此處，希望能維持間諜的情報線，我們需要更多的砲灰來吸引他們的注意。把50隻大惡鬼帶來給我，我就會給你漂浮之靴，這項神器會幫你逮到山德羅。"
+
+msgctxt "scenario.12.object.49.29.0.seer.progress"
+msgid "fnv:fc163a8efd018d51"
+msgstr "你得把50隻大惡鬼帶來給我，我才會把靴子給你。"
+
+msgctxt "scenario.12.object.49.29.0.seer.completion"
+msgid "fnv:f6646d134f678914"
+msgstr "太好了！現在我們到戴賈去進行進一步的偵察了，把50隻大惡鬼給我們，我就會給你漂浮之靴。你從這裡可以走到高塔外的守衛那裡，他們想要離開但是沒有交通工具。把漂浮之靴給他們，他們就能夠離開，你也能通過大門殺死山德羅...或是至少狠狠給他一記重拳。"
+
+msgctxt "scenario.12.object.6.2.0.artifact.message"
+msgid "fnv:8df1b2ffb89ccbb1"
+msgstr "這些上古寶典在這裡被看管了數百年之久，不過現在看起來是毫無守衛的，是嗎？"
+
+msgctxt "scenario.12.object.65.21.0.artifact.message"
+msgid "fnv:7a1b5e83c957e0de"
+msgstr "這些守衛是數百年前水元素王所製造出來的，由於有它們的存在，難怪那些降巫師對這裡莫可奈何。"
+
+msgctxt "scenario.12.object.47.42.0.monster.message"
+msgid "fnv:c631a866050c0805"
+msgstr "這些石人是數百年前被製造出來，用來看管從元素王那裡所盜取的兩本火系魔法書。你必須要擊敗所有的200隻守衛，才能拿到這些價值連城的書。"
+
+msgctxt "scenario.12.object.59.50.0.seer.proposal"
+msgid "fnv:605be3520eb87108"
+msgstr "我們的子孫本來是這塊大陸上的美麗的巨龍，現在他們在一位由凡人所變成的降巫師的控制下，變成了一群可怕的鬼龍。如果你讓他們那可憐的靈魂得到安息，我會給你稀世珍寶。"
+
+msgctxt "scenario.12.object.59.50.0.seer.progress"
+msgid "fnv:f2f28b50f6553675"
+msgstr "在他們的靈魂到到安息之前，我不會把生命靈藥給你的。"
+
+msgctxt "scenario.12.object.59.50.0.seer.completion"
+msgid "fnv:724635974667b5ba"
+msgstr "感謝你英雄的奉獻，我知道要面對他們是很困難的事，雖然他們比較弱。這是生命靈藥，你可以留著，也可以用它來交換其它的神器。有些人會願意用別的東西跟你交換，而換來的東西也許對你更有用。找出傳送門，也許你會找到更有用的東西。"
+
+msgctxt "scenario.12.object.65.7.0.guard.proposal"
+msgid "fnv:22926538f0a061d1"
+msgstr "我們不能離開此處，除非我們能飛，否則我們是無法離開的。漂浮之靴是我們唯一的希望，因為我們必須飛越一個大湖，我們不能使用這裡的船，所以被困在此處。有了這雙靴子，我們就能自行飛越大湖，回到戴賈領土。"
+
+msgctxt "scenario.12.object.65.7.0.guard.progress"
+msgid "fnv:3ed8ace5c60cf509"
+msgstr "沒有漂浮之靴，我們就不能離開，你也不能通過。"
+
+msgctxt "scenario.12.object.65.7.0.guard.completion"
+msgid "fnv:50e238940e5ae337"
+msgstr "把漂浮之靴給我們，我們就會讓你通過，不然我們就繼續維持這膠著狀態吧。"
+
+msgctxt "scenario.12.object.13.50.1.seer.proposal"
+msgid "fnv:9e54adbf49615f17"
+msgstr "我迫切需要生命靈藥，我母親的生命正逐漸消逝，只有生命靈藥才能救她一命。我已經發誓若有人能幫我找到生命靈藥，我願意用我所珍藏的最寶貴的神器狙擊手之弓跟他交換。"
+
+msgctxt "scenario.12.object.13.50.1.seer.progress"
+msgid "fnv:24ccaa7c9a88b6d5"
+msgstr "除非你把生命靈藥帶來，否則我不會把我的弓給你的。"
+
+msgctxt "scenario.12.object.13.50.1.seer.completion"
+msgid "fnv:cf7d6c9eb664681b"
+msgstr "那是生命靈藥！你在哪裡找到的？不管了，你願意用它和我交換狙擊手之弓嗎？"
+
+msgctxt "scenario.12.object.14.51.1.monster.message"
+msgid "fnv:7f7a7ec5199b1e36"
+msgstr "我們不會讓任何人通過的，預言者傑米森正試著拯救他的母親，她並不感謝我們的法力，反而轉而支持風系和水系魔法。基於她的傲慢，我們不讓任何人通過。"
+
+msgctxt "scenario.12.object.21.23.1.seer.proposal"
+msgid "fnv:b1ca57c0752c0770"
+msgstr "我聽說有一種上古神器叫做生命靈藥，我願意用這個古老的垃圾─巫師之井，和你交換那個稀有的神器。把生命靈藥帶過來，我就會和你交換。"
+
+msgctxt "scenario.12.object.21.23.1.seer.completion"
+msgid "fnv:ef3840a8db1ef2a6"
+msgstr "完美的樣品！你要用它來交換巫師之井嗎？"
+
+msgctxt "scenario.12.object.20.25.1.monster.message"
+msgid "fnv:e4d4c1651c5f73e6"
+msgstr "「這是我們的地盤！」鳳凰尖叫道。「死吧！」"
+
+msgctxt "scenario.12.object.51.58.1.seer.proposal"
+msgid "fnv:b926ecf7371600e3"
+msgstr "我要找生命靈藥。這個戒指本來是我祖父的，他是一位法力高強的魔法師。這裡面充滿了法力，你願意用它來和你交換生命靈藥。"
+
+msgctxt "scenario.12.object.51.58.1.seer.completion"
+msgid "fnv:681d78f1c1240212"
+msgstr "我會用我祖父的法師之戒和你交換生命靈藥。"
+
+msgctxt "scenario.12.object.52.58.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "我們不會讓任何人打攪我們的聖地，你們會被融解，然後成為我們池塘中的一份子！"
+
+msgctxt "scenario.12.object.49.25.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "這是我們的地方！凡人是不准進入的！準備成為我們警告別人用的標示牌吧！"
+
+msgctxt "scenario.12.object.53.22.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "這是我們的地方！凡人是不准進入的！準備成為我們警告別人用的標示牌吧！"
+
+msgctxt "scenario.12.object.46.31.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "這是我們的地方！凡人是不准進入的！準備成為我們警告別人用的標示牌吧！"
+
+msgctxt "scenario.12.object.42.30.1.monster.message"
+msgid "fnv:f91d2aa74bc26d1c"
+msgstr "這是我們的地方！凡人是不准進入的！準備成為我們警告別人用的標示牌吧！"
+
+msgctxt "scenario.12.object.44.23.1.monster.message"
+msgid "fnv:40f1bdb6bb5d920f"
+msgstr "我們是守衛者，你不准進入此地，不要以為你能很容易解決我們！"
+
+msgctxt "scenario.12.object.56.61.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "我們不會讓任何人打攪我們的聖地，你們會被融解，然後成為我們池塘中的一份子！"
+
+msgctxt "scenario.12.object.52.62.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "我們不會讓任何人打攪我們的聖地，你們會被融解，然後成為我們池塘中的一份子！"
+
+msgctxt "scenario.12.object.54.57.1.monster.message"
+msgid "fnv:0b5e09726748d337"
+msgstr "我們不會讓任何人打攪我們的聖地，你們會被融解，然後成為我們池塘中的一份子！"
+
+msgctxt "scenario.12.event.1.message"
+msgid "fnv:d487cf1bc7d53ba7"
+msgstr "我們已經深入降巫師的領地了，這裡大部份的生物都已經死了，很久以前一位降巫師在此處施展過死亡法術，只剩下幾顆樹還茍延殘喘著。我們每個人都率領一個城鎮，準備發動最後的攻擊。山德羅就在沙漠的另一邊，據說致命的陷阱和四處燒殺擄掠的掠奪者倒處都是，讓我們所有人的都十分提防─包括向來天不怕地不怕的克雷海克。"
+
+msgctxt "scenario.12.event.2.message"
+msgid "fnv:08ed553e752e4c1d"
+msgstr "我們很快就讓鋸木廠和礦坑重新開始運作，在只有四座城堡的情況下，我們的資源會有點吃緊。我們絕對需要馬上尋找其它可讓城鎮開始運作的資源和黃金，我們快速穿越這塊大陸，並送出斥候。我傳訊息回家鄉，希望能得到一些援軍，不過我不知道會不會有。"
+
+msgctxt "scenario.12.event.3.message"
+msgid "fnv:98ae4ffe816c732b"
+msgstr "據報我們發現了一個通往地底的傳送門，有人說地底有些洞穴藏有你完全無法想像的財寶。你只要擊敗山德羅的一位將領，就能夠使用那道傳送門了。"
+
+msgctxt "scenario.12.event.4.message"
+msgid "fnv:e9eae9d153d5667c"
+msgstr "最近研究出來的一種神器是生命靈藥，季魯已經幫法洛勒領主收齊了此種神器的所有組件，不過顯然這位領主並沒有使用它，反而是把那些組件藏起來，以免有人用來對付他。如果能夠找到這個神器，也許就能發揮功用，魔法師們跟蹤線索來到這個區域，不過還不知道該神器的確實位置。"
+
+msgctxt "scenario.12.event.5.message"
+msgid "fnv:2800cabdf66c4449"
+msgstr "一個神秘的流浪漢進入我們的營區乞求食物，克雷海克賞給這位神秘客一些食物和住宿的地方，那位老人仔細端詳這位壯碩的野蠻人，然後說道：「鬼龍是取得生命靈藥之鑰。」他說完這句話後，就埋頭繼續吃東西，整夜都不理克雷了，讓他十分惱怒。"
+
+msgctxt "scenario.12.event.6.message"
+msgid "fnv:5e43a485bfbb8a9e"
+msgstr "一位斥候報告說地底洞穴中的某些人在尋找生命靈藥，你最好過去看看是否能得到些甚麼。"
+
+msgctxt "scenario.12.event.7.message"
+msgid "fnv:852b7fce671625aa"
+msgstr "清晨前，就在陽光照在火石板前，一陣警鐘大作。熱愛戰爭的尤格跳下床，手持戰斧衝出營帳，然後往騷動的方向跑去。不過很明顯一切都太遲了，一群土匪劫走了一些補給品、家禽、黃金、珠寶、武器、以及護甲。可憐的帳房在睡夢中被搖醒，開始統計所有的損失。"
+
+msgctxt "scenario.12.event.8.message"
+msgid "fnv:fbd64ceb844da01c"
+msgstr "沙漠的另一端升起了一團大煙霧，像是一條可怕的黑色巨蛇，前往調查的人帶回來十分有趣的消息。降巫師已經將元素生物給收買了，他們利用元素生物在地面上不用燃燒任何東西就升起巨大的火燄，藉以研究火系魔法。看樣子得派一位施法者去處理這位降巫師了，所有人的目光都落在珍姆身上。"
+
+msgctxt "scenario.12.event.9.message"
+msgid "fnv:59cf59b343f4f39c"
+msgstr "一位年輕的占卜女人進入營地，宣稱她有重要的資訊要告訴季魯。季魯接見她時，她說：「在沙漠的最北方藏有火系魔法書，你可以在裡面找到能擊敗你的敵人的所有法術，你最好先找到這項神器再去面對你的敵人。以上這些資訊我只收你500黃金。」季魯把黃金給了那女人，珍姆一直在猜想這女人的真正年齡。"
+
+msgctxt "scenario.12.event.10.message"
+msgid "fnv:a66b6d3c50998ba0"
+msgstr "一位老人和他的家人蹣跚地走進城鎮內，一行大約50人求見克雷海克，老人走上前來說：「大爺，求求你，我希望用一些有用的資訊交換我全家的溫飽，我會把這些資訊告訴你。」克雷海克答應給他們500黃金，他就說出他所知道的事。「偉大的水系魔法書是在山德羅的城堡南邊，那本寶典裡面有強大的法術，可以讓任何夠聰明的人使用。」"
+
+msgctxt "scenario.12.event.11.message"
+msgid "fnv:7b3eabdf9ba5917f"
+msgstr "你打聽到有一群游牧民族正快速通過沙漠中，也許你可以雇用這批人幫助你的部隊快速穿越沙漠，進入山德羅的領土。你必須找到一個帆布上有條紋的營帳。"
+
+msgctxt "scenario.12.event.12.message"
+msgid "fnv:153afdd914df64c2"
+msgstr "森林守衛回報了你所需要的資訊，山德羅目前被困在一個高塔中，而且守軍尚未撤離。看樣子這些人是想離開戴賈，但是他們需要漂浮之靴才能做到。如果你能幫他們找到這雙靴子，他們也許就會讓你進入高塔，你就能在山德羅的城堡中擊敗他。"
+
+msgctxt "scenario.12.event.13.message"
+msgid "fnv:054064a23e233768"
+msgstr "你的一位密探身上有漂浮之靴，不過你得帶給他50隻的大惡鬼，以證明你不是降巫師派來的間諜。他還需要一支軍隊繼續他在戴賈邊界的工作，你得到他的小屋去才有機會擊敗山德羅。"
+
+msgctxt "scenario.12.event.14.message"
+msgid "fnv:7d6b4eb12e0a5c70"
+msgstr "你的城堡的厚牆提供了安全，不死生物大軍無法突破，他們在外面包圍了很長的一段時間，再三嘗試進入城內。有一天你的士兵開始感染虐疾，原來是降巫師用腐肉污染了你的水源，現在你得要用很大的代價治療這些病痛了。"
+
+msgctxt "scenario.12.event.15.message"
+msgid "fnv:0e03ad1d7d87df5a"
+msgstr "再過一週你就沒有時間了，山德羅所需要的大軍已經開拔了。如果你再不快點，你就會在兩支大軍中間被逮到。你務必要成功。"
+
+msgctxt "scenario.12.event.16.message"
+msgid "fnv:3c3ced8d676eaace"
+msgstr "再過短短的兩個星期時間，山德羅就會得到他所需要的所有援軍了，到時你除了痛苦的回憶之外將甚麼都不會剩下。你最好趕快擊敗他所有的部隊，不然就準備滅亡吧。"
+
+msgctxt "scenario.12.event.17.message"
+msgid "fnv:b0ac5d5befbda58b"
+msgstr "剩下的時間不多了，你可千萬不要浪費。我們發現山德羅的部隊靠近了，在三星期之內他們一定會抵達此處。要趕快，如果你無法在短時間內完成任務，山德羅就會獲勝。"
+
+msgctxt "scenario.12.event.18.message"
+msgid "fnv:c6cea32cfb2b2d55"
+msgstr "距離山德羅的大軍開抵此處只剩一個月的時間了，斥候已經在地平線的另一端看到他們的蹤跡了。如果他們的速度比想像中的慢，也許你可得到多一天的時間，不過如果你不趕快擊敗山德羅和他的爪牙，你的陣營就會失敗，而你所有的時間和苦心都會變成白費。"

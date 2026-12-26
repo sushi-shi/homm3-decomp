@@ -1,0 +1,74 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tovar's fortress (allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:a9a36482de3bf0d8"
+msgstr "Крепость Товара (С)"
+
+msgctxt "map.description"
+msgid "fnv:2c88d3d091526dd0"
+msgstr "Товар - пират, Товар - грабитель, и теперь Товар мертв. Пошел слух, что позорный Товар мертв и его сокровища в его крепости доступны для захвата. Местные лорды хотят этого, но кто будет первым?"
+
+msgctxt "player.5.start.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr "Товар"
+
+msgctxt "player.5.hero.7.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr "Товар"
+
+msgctxt "object.48.46.0.event.message"
+msgid "fnv:2b7780ddd6955927"
+msgstr "Похоже, что Товар не очень хорошо хранил свои сокровища!"
+
+msgctxt "object.49.37.0.event.message"
+msgid "fnv:c07176d1323b390b"
+msgstr "Прислуга Товара нападает!"
+
+msgctxt "object.45.32.0.event.message"
+msgid "fnv:2b7780ddd6955927"
+msgstr "Похоже, что Товар не очень хорошо хранил свои сокровища!"
+
+msgctxt "object.48.39.0.hero.name"
+msgid "fnv:ffbb21e3d0d83dc5"
+msgstr "Товар"
+
+msgctxt "object.48.39.0.hero.biography"
+msgid "fnv:e99a44c0dc28e4bb"
+msgstr "Пират Логейн- бич девяти морей.  Его любимое выражение:  \"Меня не беспокоят ваши руки, ноги или деньги, я все равно возьму все\". Надо сказать, что он стал одним из самых богатых пиратов в этой части мира.  "
+
+msgctxt "object.63.39.0.event.message"
+msgid "fnv:138a53b24cc3a6ef"
+msgstr "Пьяный пират подвалил к вам и говорит:  \"То что Вы здесь, означает, что Товар побежден, я сваливаю\".  С этими словами парень убирается прочь.  На рассвете, так, чтобы никто не видел, Вы грабите тело . "
+
+msgctxt "town.65.38.0.name"
+msgid "fnv:0275074323d11d14"
+msgstr "Крепость Товар"
+
+msgctxt "town.26.15.1.event.1.message"
+msgid "fnv:5d62c27b40e5485b"
+msgstr "Это премия ресурсов от подземных лордов."
+
+msgctxt "event.1.message"
+msgid "fnv:252858adc9355a88"
+msgstr "Схватка за то, чтобы первым добраться до сокровищ Товара, припрятанных в замке, началась.  Имейте в виду, что два повелителя подземелmz (прежде союзничавших с Товаром) участвуют в драке, так что осматривайте землю тщательно."
+
+msgctxt "event.2.message"
+msgid "fnv:217b8f3b3f7ddee6"
+msgstr "Инвесторы вкладывают деньги в надежде на часть пирога Товара."
+
+msgctxt "event.3.message"
+msgid "fnv:20e57d976ce47372"
+msgstr "Разведчики сообщают, что Повелители Темниц забаррикадировались в пещерах, поэтому никакая армия не сможет войти туда,  нельзя использовать заклинания, поэтому невозможно добраться до их замков(но они-то знают как выбраться).  Разведчики также доложили слухи, что Товар не мертв, а только скрывается."
+
+msgctxt "event.4.message"
+msgid "fnv:b323fee36a9fe331"
+msgstr "Подземные лорда получают премию, потому что их работа сложна."
+
+msgctxt "event.5.message"
+msgid "fnv:9767af4359605157"
+msgstr "Основываясь на донесениях разведчиков, советник предлагает забыть о них, чтобы прикончить подземных лордов (как и любых других лордов) и попробовать пробраться к крепости Товара, где ждут сокровища.  "

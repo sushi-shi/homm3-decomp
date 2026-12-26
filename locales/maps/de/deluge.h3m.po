@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: deluge.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:6584ee7402ff5661"
+msgstr "Überschwemmung"
+
+msgctxt "map.description"
+msgid "fnv:a21923f53d14d92a"
+msgstr "Seit Monaten schon regnet es. Das viele Wasser hat einen Großteil Eures Landes weggewaschen und Euer Königreich geteilt. Nun haben sich zwei Fraktionen dazu entschlossen, das, was einst Euch gehörte, zu übernehmen. Dieser Aufstand wird nicht toleriert! Erlangt die Kontrolle über Euer Land zurück."
+
+msgctxt "event.1.message"
+msgid "fnv:96d3da54574646c1"
+msgstr "Seit Monaten schon regnet es ununterbrochen. Der Regen hat die Ländereien überflutet, wodurch Euer Königreich gespalten wurde. Die Bauern haben sehr schnell darauf reagiert und in kurzer Zeit sind zwei andere Fraktionen daraus hervorgegangen. Sie haben sich ein einfaches Ziel gesetzt: Sie wollen Euer Königreich. Ihr müsst diese Gruppierungen davon abhalten."
+
+msgctxt "event.2.message"
+msgid "fnv:32ec3cdf1ae8af45"
+msgstr "Durch den vielen Regen haben sich die Ländereien, die sich um Eure Burg befinden, drastisch verändert. Ihr seid Euch recht sicher, dass der Regen auch Eure Werften und die meisten, wenn nicht alle, Eure Schiffe an den Docks zerstört hat. Ihr müsst einen Weg finden, zu diesen anderen Gruppen zu gelangen. Dieser Aufstand muss gestoppt werden, bevor er außer Kontrolle gerät."
+
+msgctxt "event.3.message"
+msgid "fnv:796f90e98736c080"
+msgstr "Nach einer Woche, in der Ihr vergeblich nach einem Weg gesucht habt, um zu den anderen zu gelangen, habt Ihr aufgegeben. Eure letzte Chance sind die Späher. Nachdem Ihr die Späher auf den Weg schickt, lehnt Ihr Euch zurück, entspannt Euch und wartet auf ihre Rückkehr."
+
+msgctxt "event.4.message"
+msgid "fnv:26f15524072e707e"
+msgstr "Wie der Zufall so will, kam einer Eurer Späher mit genau der Information zurück, die Ihr suchtet. Scheinbar haben die Wassermassen die unterirdischen Gänge nicht überflutet. Da dies der einzige Weg ist, um zu den anderen Fraktionen zu gelangen, ruft Ihr Eure Armee zusammen und begebt Euch zu dem unterirdischen Tor."

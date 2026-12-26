@@ -1,3 +1,4 @@
+#include <string.h>
 #include "objnames.h"
 #include "includes.h"
 
@@ -700,7 +701,7 @@ void advManager::VWDrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 de
     // Retail bug: a shadow only darkens what is already in the buffer. The
     // buffer is empty here and empty pixels are not copied to the screen,
     // so View World never shows the shadows of objects.
-    ZeroMemory(memoryBuffer->GetMap(),
+    memset(memoryBuffer->GetMap(), 0,
                memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     for (i32 numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
@@ -890,7 +891,7 @@ void advManager::VWDrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
         }
         if (!lookup) {
             i32 starFrame = ((srcX * 85 ^ srcY * 85) / 64) & 3;
-            ZeroMemory(memoryBuffer->GetMap(),
+            memset(memoryBuffer->GetMap(), 0,
                    memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             starTileset->DrawShroudTile(
                 starFrame, tilex, tiley, tilew, tileh, memoryBuffer,
@@ -916,7 +917,7 @@ void advManager::VWDrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 
     if (!gbDrawingPuzzle) {
         if (drawShroud) {
-            ZeroMemory(memoryBuffer->GetMap(),
+            memset(memoryBuffer->GetMap(), 0,
                    memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             cloudIcons->DrawShroudTile(
                 lookup - 1, tilex, tiley, tilew, tileh, memoryBuffer, 0, 0,

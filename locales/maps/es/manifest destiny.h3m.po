@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: manifest destiny.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:cf891bca644c976a"
+msgstr "Destino manifiesto"
+
+msgctxt "map.description"
+msgid "fnv:c4aab63d3df017fc"
+msgstr "La población de las tierras cercanas ha aumentado considerablemente, pero sólo un reino es el adecuado para gobernar la zona. Es momento de demostrar ante el mundo quién debe encargarse de esa tarea."
+
+msgctxt "event.1.message"
+msgid "fnv:2c94039873d38a2d"
+msgstr "Has lanzado el desafío. Tus guarniciones están cubiertas. Es el momento de cumplir con tu destino. Quien controle los recursos, controlará la tierra. Asegúrate de ser tú."

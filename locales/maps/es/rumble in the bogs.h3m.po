@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogs.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:d2d6beffa408f75d"
+msgstr "Combate en el barro"
+
+msgctxt "map.description"
+msgid "fnv:7cd079eee715ec64"
+msgstr "Un típico caso de envidia. Líbrate primero de tu pesado vecino y después atraviesa la ciénaga para reclamar las riquezas que te esperan al otro lado."
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "Al observar este lugar, te das cuenta que eres el primer ser vivo que lo pisa en varios siglos. Un escalofrío de terror recorre tu espalda."
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "Siempre has llevado una vida pacífica, sin problemas con tu vecino, en una región costera cuyo mayor aliciente era estar rodeada por una oscura ciénaga."
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "Un día, ante la sorpresa de todos, un viajero surgió de la ciénaga, contando historias sobre las riquezas que había al otro lado. Lleno de curiosidad, enviaste a unos exploradores, pero nunca regresaron."
+
+msgctxt "event.4.message"
+msgid "fnv:5fe2803324e8a1b8"
+msgstr "Primero pensaste que los exploradores se perdieron, pero más tarde se te ocurrió que quizás hubieran encontrado algo tan increíble que no quisieron volver. Lo discutes con tu vecino, que acaba de decidir  explorar esas tierras sin tu ayuda."
+
+msgctxt "event.5.message"
+msgid "fnv:2c879bf28bedb4a2"
+msgstr "Te das cuenta que la pacífica vida que llevabas con tu vecino acaba de terminar. Dale una lección de humildad y reclama para ti la tierra que hay más allá de la ciénaga."

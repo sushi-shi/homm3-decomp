@@ -12,13 +12,19 @@
 #include "soundmgr.h"
 #include "terrain.h"
 #include "textntry.h"
+#include "redrawcheck.h"
 #include "winmgr.h"
+#include "charset.h"
+#include "language.h"
+#include "Platform/Keyboard.h"
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
 i32 iLastBWOnScreenCheck;
 
-i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
+// Bits 16 to 23 of lParam are the key's scan code.
+i32 KeyboardMessageHandler(platform::WindowHandle, u32 winMsg,
+    platform::MessageWord wParam, platform::MessageLong lParam)
 {
     message* e;
 
@@ -29,15 +35,17 @@ i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
     switch (winMsg) {
-    case WM_KEYDOWN:
+    case platform::messageKeyDown:
         e->id = MESSAGE_KEY_DOWN;
-        e->codeX = HIWORD(lParam) & 0xff;
+        e->codeX = (lParam >> 16) & 0xff;
         break;
-    case WM_KEYUP:
+    case platform::messageKeyUp:
         e->id = MESSAGE_KEY_UP;
-        e->codeX = HIWORD(lParam) & 0xff;
+        e->codeX = (lParam >> 16) & 0xff;
         break;
     }
+    // The character waits here until AsciiConvert takes it.
+    e->extra = winMsg == platform::messageKeyDown ? platform::typedCharacter(wParam) : 0;
     if (e->id != MESSAGE_NONE) {
         e->qualifier = gpInputManager->GetCurrQuals();
         gpInputManager->iTail++;
@@ -54,16 +62,18 @@ i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
                 chatting = true;
             if (!chatting) {
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
-                    AppCommand(hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
+                    AppCommand(hwndApp, platform::messageCommand, KBWIN_MENU_HELP, 0);
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F4)
-                    AppCommand(hwndApp, WM_COMMAND, KBWIN_MENU_FULLSCREEN, 0);
+                    AppCommand(hwndApp, platform::messageCommand, KBWIN_MENU_FULLSCREEN, 0);
             }
         }
     }
     return e->id == MESSAGE_NONE;
 }
 
-i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
+// The low half of lParam is the pointer's x and the high half its y.
+i32 MouseMessageHandler(platform::WindowHandle, u32 winMsg,
+    platform::MessageWord, platform::MessageLong lParam)
 {
     message* e;
     i32 result;
@@ -78,33 +88,33 @@ i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam)
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
     switch (winMsg) {
-    case WM_MOUSEMOVE:
+    case platform::messagePointerMove:
         e->id = MESSAGE_MOUSE_MOVE;
         goto setPosition;
-    case WM_LBUTTONDBLCLK:
+    case platform::messageLeftDoubleClick:
         e->id = MESSAGE_LEFT_BUTTON_DOWN;
         goto setPosition;
-    case WM_LBUTTONDOWN:
+    case platform::messageLeftDown:
         e->id = MESSAGE_LEFT_BUTTON_DOWN;
-        SetCapture(hwndApp);
+        platform::capturePointer(hwndApp);
         goto setPosition;
-    case WM_RBUTTONDOWN:
+    case platform::messageRightDown:
         e->id = MESSAGE_RIGHT_BUTTON_DOWN;
-        SetCapture(hwndApp);
+        platform::capturePointer(hwndApp);
         goto setPosition;
-    case WM_RBUTTONDBLCLK:
+    case platform::messageRightDoubleClick:
         e->id = MESSAGE_RIGHT_BUTTON_DOWN;
         goto setPosition;
-    case WM_LBUTTONUP:
+    case platform::messageLeftUp:
         e->id = MESSAGE_LEFT_BUTTON_UP;
-        ReleaseCapture();
+        platform::releasePointer();
         goto setPosition;
-    case WM_RBUTTONUP:
+    case platform::messageRightUp:
         e->id = MESSAGE_RIGHT_BUTTON_UP;
-        ReleaseCapture();
+        platform::releasePointer();
     setPosition:
-        e->codeX = static_cast<i16>(LOWORD(lParam));
-        e->codeY = static_cast<i16>(HIWORD(lParam));
+        e->codeX = static_cast<i16>(lParam);
+        e->codeY = static_cast<i16>(lParam >> 16);
         e->mouseX = e->codeX;
         e->mouseY = e->codeY;
     }
@@ -180,6 +190,7 @@ message inputManager::GetEvent()
     if (status != STATUS_ACTIVE || iHead == iTail) {
         localEvent.id = MESSAGE_NONE;
         localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;
+        HOMM3_CHECK_IDLE();
     } else {
         localEvent = iBuffer[iHead];
         iHead++;
@@ -211,11 +222,11 @@ message inputManager::PeekEvent()
 i32 inputManager::GetCurrQuals()
 {
     i32 quals = 0;
-    if (GetKeyState(VK_CONTROL) & 0x8000)
+    if (platform::isKeyDown(platform::keyControl))
         quals |= MESSAGE_MODIFIER_CONTROL;
-    if (GetKeyState(VK_MENU) & 0x8000)
+    if (platform::isKeyDown(platform::keyAlt))
         quals |= MESSAGE_MODIFIER_ALT;
-    if (GetKeyState(VK_SHIFT) & 0x8000)
+    if (platform::isKeyDown(platform::keyShift))
         quals |= MESSAGE_MODIFIER_SHIFT;
     return quals;
 }
@@ -227,9 +238,26 @@ void inputManager::SetKeyCodeType(i32 newType)
     Flush();
 }
 
-// Windows translates scan codes here.
 void inputManager::AsciiConvert(message& msg)
 {
+    // What the player's own layout types comes first. The scan code tables
+    // answer when it types nothing the language can write.
+    char typed[platform::kCharacterBytes];
+    i32 count = platform::encodeCharacter(msg.extra, language::CodePage(), typed);
+    msg.extra = 0;
+    if (count == 1) {
+        msg.codeX = static_cast<u8>(typed[0]);
+        return;
+    }
+    // Text entry takes both bytes with GetWideCharacter.
+    if (count == 2) {
+        msg.codeX = static_cast<u8>(typed[0]);
+        msg.extra = msg.codeX << 8 | static_cast<u8>(typed[1]);
+        return;
+    }
+    // A language pack brings its release's keyboard (docs/localization.md).
+    if (language::TypedKey(msg.codeX, msg.qualifier))
+        return;
     if ((msg.codeX >= KEYCODE_F1 && msg.codeX <= KEYCODE_F10)
         || msg.codeX == KEYCODE_F11 || msg.codeX == KEYCODE_F12)
         msg.codeX = scanCodeTable[msg.codeX];
@@ -261,6 +289,18 @@ void inputManager::AsciiConvert(message& msg)
         case '/': msg.codeX = '?'; break;
         }
     }
+}
+
+// The two bytes of the character that AsciiConvert left in the message, if
+// the player typed a double-byte one.
+bool inputManager::GetWideCharacter(const message& msg, char* bytes) const
+{
+    if (CharacterSet::selected() && CharacterSet::isWide(msg.extra)) {
+        bytes[0] = static_cast<char>(msg.extra >> 8);
+        bytes[1] = static_cast<char>(msg.extra);
+        return true;
+    }
+    return false;
 }
 
 // The slots are fixed PC scan codes.

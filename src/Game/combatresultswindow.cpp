@@ -53,7 +53,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     if (attacker) {
         Widgets.push_back(new textWidget(
-            89, 37, 115, 20, attacker->name, "smalfont.fnt", font::WHITE,
+            89, 37, 115, 20, attacker->get_name(), "smalfont.fnt", font::WHITE,
             ATTACKER_NAME_ID, font::LEFT_JUSTIFIED));
         Widgets.push_back(new bitmapBorder(
             21, 38, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, ATTACKER_PORTRAIT_ID,
@@ -98,7 +98,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     if (defender) {
         Widgets.push_back(new textWidget(
-            266, 37, 115, 20, defender->name, "smalfont.fnt", font::WHITE,
+            266, 37, 115, 20, defender->get_name(), "smalfont.fnt", font::WHITE,
             DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new bitmapBorder(
             392, 38, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, DEFENDER_PORTRAIT_ID,
@@ -163,7 +163,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         if (my_hero) {
             char cTemp[150];
             sprintf(cTemp, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
-                my_hero->name, experience);
+                my_hero->get_name(), experience);
             strcat(gText, cTemp);
         }
         if (is_siege && my_hero == defender) {
@@ -175,11 +175,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
     } else if (my_hero) {
         if (gbSurrenderWin)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], my_hero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], my_hero->get_name());
         else if (gbRetreatWin)
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], my_hero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], my_hero->get_name());
         else
-            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], my_hero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], my_hero->get_name());
         if (is_siege && my_hero == defender) {
             videoId = VIDEO_ID_LOSE_CASTLE;
             combatMusic = COMBAT_MUSIC_LOSE_CASTLE;

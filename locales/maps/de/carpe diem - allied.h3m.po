@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: carpe diem - allied.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:7b6386d1aa10d1d4"
+msgstr "Carpe Diem (Team)"
+
+msgctxt "map.description"
+msgid "fnv:c6f479f7892e71cf"
+msgstr "Vor ein paar Jahren beschlossen die Götter, sich von der Welt abzuwenden. Nun herrscht totale Anarchie. Jeder gibt dem anderen die Schuld dafür, dass die Götter sie verlassen haben. Während Ihr im Thronsaal sitzt, beschließen Ihr und Eure Alliierten, dass Ihr allein zum Regieren geschaffen seid."
+
+msgctxt "object.66.0.1.scroll.message"
+msgid "fnv:c09e8c632fa77891"
+msgstr "Gerade, als Ihr Euch bückt, um das Pergament aufzuheben, hört Ihr hinter Euch ein Geräusch. Ihr dreht Euch um und bemerkt einige Meisterschützen in den Bäumen. Ihr wisst nicht genau, warum, aber Ihr habt das Gefühl, dass sie angreifen werden, sobald Ihr das Pergament aufhebt. Möchtet Ihr das Pergament aufheben?"
+
+msgctxt "event.1.message"
+msgid "fnv:27f14ee6097a1198"
+msgstr "Ihr glaubt, dass die Götter nicht ihr Volk verlassen haben, sondern das Volk die Götter. Um die Götter zurückzuholen, müsst Ihr und Eure Alliierten das Volk dazu bringen, wieder an die Götter zu glauben, notfalls mit Gewalt. "
+
+msgctxt "event.2.message"
+msgid "fnv:8d1427879918efdb"
+msgstr "Es hat nicht lange gedauert, bis Ihr bemerkt habt, dass sich die Leute nicht so ohne Weiteres vor einem neuen Gott verneigen werden. Nun gut, sagt Ihr Euch, wenn sie Krieg wollen, können sie Krieg haben!"
+
+msgctxt "event.3.message"
+msgid "fnv:81b44afa4a4b9e3f"
+msgstr "Wissend, dass ein Krieg teuer ist, gebt Ihr ein paar Ressourcen her, um die Sache ein wenig zu beschleunigen."

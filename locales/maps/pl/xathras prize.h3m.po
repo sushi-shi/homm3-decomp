@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: xathras prize.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:8ca76be41f522da6"
+msgstr "Nagroda Xathras"
+
+msgctxt "map.description"
+msgid "fnv:3a888ce34d867245"
+msgstr "Miasto Xathras poszukuje Graala. Aby przyspieszyć ten proces, Rada Miasta oferuje bajeczną nagrodę temu, kto go im dostarczy."
+
+msgctxt "object.61.92.0.bottle.text"
+msgid "fnv:38fee7a1b0e51e3c"
+msgstr "Wiry są niebezpieczne, unikaj ich!"
+
+msgctxt "object.60.14.0.sign.text"
+msgid "fnv:a422189b1e124f4b"
+msgstr "Skarb Trevora... Przejścia NIE ma!"
+
+#. same: the release has the same text
+msgctxt "town.7.105.1.name"
+msgid "fnv:447363c9b7ce4234"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.88.25.1.name"
+msgid "fnv:b8f7cc41dd4ef984"
+msgstr ""
+
+msgctxt "object.94.68.1.sign.text"
+msgid "fnv:b62951d2bc3eed58"
+msgstr "Grób Nieznanego Żołnierza - Nie Dotykać!"
+
+msgctxt "object.98.70.1.event.message"
+msgid "fnv:c043eaffd6df0c1d"
+msgstr "Z sarkofagu powstają duchy zmarłych i atakują cię!"
+
+msgctxt "object.97.68.1.event.message"
+msgid "fnv:ca64c9f83d6d0ebd"
+msgstr "Z sarkofagu powstają duchy zmarłych i atakują cię!"
+
+msgctxt "event.1.message"
+msgid "fnv:310cbbd2c6f516f2"
+msgstr "Pojawiła się plotka, że przywódcy Xanthras będą próbowali zamordować każdego bohatera, który pojawi się w okolicy w nadziei odnalezienia Graala. Wygląda na to, że nie są zbyt skorzy do wypłacenia obiecanej nagrody."
+
+msgctxt "event.2.message"
+msgid "fnv:dceeee32fe4a536c"
+msgstr "Ach, nic tak nie poprawia krążenia jak wysoka nagroda w gotówce. Aż do dzisiaj nie byliśmy nawet pewni czy miasto Xanthras w ogóle istnieje, ale masz w swoich rękach list podpisany przez Xiana, Władcę Xanthras, oferującego nagrodę JEDNEGO MILIONA sztuk złota temu, kto przyniesie Graala do jego miast"
+
+msgctxt "event.3.message"
+msgid "fnv:c91166d16cf9754e"
+msgstr "Kiedy zasiadasz do śniadania, doradca przynosi wiadomość. Najwyraźniej list, który otrzymałeś, został również wysłany do każdego królestwa na Kontynencie oferując nagrodę tej samej wysokości, w związku z czym inni przywódcy pewnie też mobilizują swoje wojska na tę szczególną okazję. Każdy chce znale"

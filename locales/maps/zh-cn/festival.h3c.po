@@ -1,0 +1,394 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: festival.h3c\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "campaign.name"
+msgid "fnv:d25781a60491afd4"
+msgstr "王位之战"
+
+msgctxt "campaign.description"
+msgid "fnv:abd629bd85ef1123"
+msgstr "每隔三十年，克鲁罗德的年轻人都有机会争夺至高无上的王位。作为克鲁罗德最年轻有为的英雄，你意识到这将是你证明实力的舞台，是建功立业的大好时机。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f3ad20742fb9c11"
+msgstr "你以自己的实力证明了你是年青一辈中最有潜力的一个，现在你获得了向现在的统治者伯拉格公爵挑战的资格，听说他是个老谋深算的战略高手。现在就看你的了，这是个胜者为王，败者为寇的世界。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:c55d38192f643e8c"
+msgstr "听说很多人都认为伯拉格公爵是最有威望的领主，认为他当国王才是实至名归。真可笑，这种不学无术的纨绔子弟有些什么能耐？他要真有本事，就该和我真刀真枪地大战一场！"
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:fccc96562efb9b73"
+msgstr "我终于得到了本就该属于我的克鲁罗德王位，从今天起，我就是国王。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:8dc7feec62a773ca"
+msgstr "年轻人，你的表现非常不错，现在你要和其他三个领主较量一番，获得挑战伯拉格公爵的资格。祝你好运！"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:1b4a8b6addb6708c"
+msgstr "在这场王位争夺战中，只有心狠手辣才有机会成功。我从来不接受投降，在我面前，战败者只有死路一条！"
+
+msgctxt "scenario.3.region"
+msgid "fnv:0dd0cadb39259b23"
+msgstr "这片土地上到处都是凶恶的怪兽，当地的人民一直希望有个英雄能率军将它们消灭。现在是考验你的时候了，只要你能完成这个任务，就能得到当地人民的拥戴。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:a5792fbab106d765"
+msgstr "我终于驯服了上古巨兽，现在有信心击败任何对手。所有胆敢阻挠我的人都将被撕成碎片，成为我这新宠物的晚餐。哈哈！克鲁罗德的王位非我莫属！"
+
+msgctxt "scenario.4.region"
+msgid "fnv:2e762c64b94d616a"
+msgstr "为了得到争夺王位的资格，你必须通过三个考验。其中第一个就是杀死作恶多端的上古巨兽“钢爪”。"
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:257bd0a83ddf320b"
+msgstr "为了得到争夺王位的资格，我必须杀死一头上古巨兽。我杀死的比蒙巨兽已经数不胜数了，但还从来没有遇到过上古巨兽。不过我一点都不担心，反而非常兴奋，因为只要打败这种怪兽，就可以让它们为我效劳。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:4498badc336cbb4f"
+msgstr "胜者为王"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:33a09507ddd78544"
+msgstr "科尔格必须在三个月内打败伯拉格公爵，成为无可争议的国王。"
+
+msgctxt "scenario.1.player.2.start.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "伯拉格公爵"
+
+msgctxt "scenario.1.player.2.hero.154.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "伯拉格公爵"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:2b34c986b740ab31"
+msgstr "据说有秘道可以通往伯拉格公爵的城堡，但那儿有重兵把守。"
+
+msgctxt "scenario.1.object.63.10.0.hero.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "伯拉格公爵"
+
+msgctxt "scenario.1.object.63.10.0.hero.biography"
+msgid "fnv:015b086fdeae9e3f"
+msgstr "伯拉格公爵年青的时候杀死了他们氏族的首领取而代之，在以后的几年中不断壮大自己的实力，最后赢得了三十年前那场王位争夺战的胜利。伯拉格公爵最擅长指挥食人魔作战。"
+
+msgctxt "scenario.1.object.66.5.0.guard.proposal"
+msgid "fnv:2a6347a79e00747c"
+msgstr "“如果你能杀死水元素，我们就让你通过。”"
+
+msgctxt "scenario.1.object.1.26.0.monster.message"
+msgid "fnv:8ca03305ca725f65"
+msgstr "眼前出现了一大群农民。"
+
+msgctxt "scenario.1.object.63.10.0.event.message"
+msgid "fnv:aaa3b88204f388ae"
+msgstr "这是为克鲁罗德的国王准备的。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:c1e1f02558c9791f"
+msgstr "离王位只有一步之遥了，只要打败伯拉格公爵，你就能成为无可争议的国王。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:63a525fc7a55a8d7"
+msgstr "胜者为王，败者为寇，你如果不能在三个月内打败伯拉格公爵成为国王，就只能一辈子当小角色了。"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:825a2fca02dd8d31"
+msgstr "伯拉格公爵给你来了封信：“无名小卒，我等着你来送死！”"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:e855883fc8ed73e7"
+msgstr "伯拉格公爵又来信了：“臭小子，如果你自行了断，我就赏你个全尸。”"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:5a8470abe4837e93"
+msgstr "你给伯拉格公爵回了封信：“老东西，你可要撑着别死，等我来干掉你。”"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:f09a164712dfd847"
+msgstr "伯拉格公爵没有再来信，看来他也知道该省点力气了。"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:a5b6e791a46bc003"
+msgstr "唯我独尊"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:fc5ec3582bfc8588"
+msgstr "有三个对手和你一起争夺王位，对于这些碍事的家伙当然得赶尽杀绝。与此同时，别忘了科尔格和三位将领的安全。科尔格和他们三个都能达到30级并且进入下一个场景。"
+
+msgctxt "scenario.2.rumour.1"
+msgid "fnv:e77e5bbf7fc09d10"
+msgstr "这片区域的中心地带有件宝物，先到先得。"
+
+msgctxt "scenario.2.rumour.2"
+msgid "fnv:6cef9786b420ef62"
+msgstr "据说附近有一座地下城，周围有巨龙把守。"
+
+msgctxt "scenario.2.town.96.59.0.name"
+msgid "fnv:5671eae2799c4b29"
+msgstr "科尔格城"
+
+msgctxt "scenario.2.town.59.98.0.name"
+msgid "fnv:ef3f171674dc7da2"
+msgstr "法尔密特城"
+
+msgctxt "scenario.2.town.58.13.0.name"
+msgid "fnv:a840cbd010370b29"
+msgstr "泰拉斯城"
+
+msgctxt "scenario.2.town.11.56.0.name"
+msgid "fnv:1904fa5379ee5754"
+msgstr "德加波城"
+
+msgctxt "scenario.2.object.10.105.0.artifact.message"
+msgid "fnv:d491434797a5e1b1"
+msgstr "德加波城的士兵守护着这本书，你想和他们战斗，把书抢过来吗？"
+
+msgctxt "scenario.2.object.92.54.0.seer.proposal"
+msgid "fnv:eedfa458c78937dc"
+msgstr "你遇到一位老者，他对你说：“那些该死的小贼，竟然把我的火系魔法书给偷走了。如果你能帮我把它找回来，我愿意把我训练多年的一群比蒙送给你。”"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8e7ce10c3b955d8d"
+msgstr "你的对手意识到了你的强大，于是联合起来向你宣战，不过你可不在乎，一帮小杂碎而已。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:9dd5d57d10631a98"
+msgstr "你收到了敌人的信：“快滚开吧，你这白痴，想早点投胎吗？”"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:532eccbad6988666"
+msgstr "你收到了敌人的信：“臭小子，快投降吧，我们可以饶你不死。”"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:f387d23eca114e5d"
+msgstr "你收到了敌人的信：“想争王位？就凭你？”"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:85bd246ac7fc97a9"
+msgstr "狩猎"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:008f7782438ca5db"
+msgstr "为了让这儿的人民安居乐业，科尔格必须在四个月内占领野外所有的生物巢穴，同时要保证不能让科尔格和他的任何一个将领死亡。所有的英雄最多能升至第20级。"
+
+msgctxt "scenario.3.object.8.55.0.artifact.message"
+msgid "fnv:b3aa2fc56a46bfd4"
+msgstr "你救了一个平民，他把斧子送给你作为谢礼。"
+
+msgctxt "scenario.3.object.52.61.0.artifact.message"
+msgid "fnv:2cbbe80f19b760f0"
+msgstr "你发现一个狮鹫巢，里面有几个蛋，还有把斧子。"
+
+msgctxt "scenario.3.object.71.52.0.artifact.message"
+msgid "fnv:12f5119ada2d4480"
+msgstr "你慷慨的招待了一个野蛮人战士，他走的时候送给你这面矮人王盾。"
+
+msgctxt "scenario.3.object.36.38.0.artifact.message"
+msgid "fnv:fcb49485e90c7937"
+msgstr "你在沙地上发现一个窥镜。"
+
+msgctxt "scenario.3.object.68.4.0.artifact.message"
+msgid "fnv:d09dcc86ee31e88a"
+msgstr "一个古怪的人走到你的面前，送给你一个护身符。"
+
+msgctxt "scenario.3.object.69.4.0.artifact.message"
+msgid "fnv:f581fdff7ced88d1"
+msgstr "看来是哪个粗心的吸血鬼把它掉在这儿了。"
+
+msgctxt "scenario.3.object.9.60.0.sign.text"
+msgid "fnv:b906803fa4fb19fe"
+msgstr "当心龙蝇！"
+
+msgctxt "scenario.3.object.5.6.0.sign.text"
+msgid "fnv:ae41820405b7156d"
+msgstr "世界上有种木头是活的。"
+
+msgctxt "scenario.3.object.54.5.0.sign.text"
+msgid "fnv:767474efc39ae666"
+msgstr "请当心狗。"
+
+msgctxt "scenario.3.object.13.26.0.sign.text"
+msgid "fnv:a7f77c9d856888cc"
+msgstr "附近有独眼巨人。"
+
+msgctxt "scenario.3.object.19.50.0.sign.text"
+msgid "fnv:cb6250f4de2e63b3"
+msgstr "穿件厚点的铠甲，附近有蝎狮。"
+
+msgctxt "scenario.3.object.48.54.0.sign.text"
+msgid "fnv:d770a11b50747945"
+msgstr "当心比蒙巨兽。"
+
+msgctxt "scenario.3.object.57.63.0.sign.text"
+msgid "fnv:bb9bc741e245f72a"
+msgstr "当心狮鹫，它们连匹马都能一口吞。"
+
+msgctxt "scenario.3.object.30.65.0.sign.text"
+msgid "fnv:914c61732b152802"
+msgstr "我们半兽人不欢迎访客。"
+
+msgctxt "scenario.3.object.32.10.0.sign.text"
+msgid "fnv:d59e5973b773b405"
+msgstr "恶狼骑士欢迎你来送死。"
+
+msgctxt "scenario.3.object.33.38.0.sign.text"
+msgid "fnv:702b328bc0f9d822"
+msgstr "附近住着大耳怪，它们专爱吃人。"
+
+msgctxt "scenario.3.object.67.16.0.sign.text"
+msgid "fnv:767474efc39ae666"
+msgstr "请当心狗。"
+
+msgctxt "scenario.3.object.37.23.0.sign.text"
+msgid "fnv:88558c3d3e8fbb8f"
+msgstr "食人魔欢迎你。"
+
+msgctxt "scenario.3.object.41.38.0.artifact.message"
+msgid "fnv:b7c9b07e17396293"
+msgstr "一个年老的战士决定把他的斧子送给你。"
+
+msgctxt "scenario.3.object.67.3.0.artifact.message"
+msgid "fnv:b526be810570994f"
+msgstr "一双阴森森的靴子。"
+
+msgctxt "scenario.3.object.28.25.0.resource.message"
+msgid "fnv:ca3e23541b74c848"
+msgstr "这儿的水晶可真多啊。"
+
+msgctxt "scenario.3.object.33.37.1.sign.text"
+msgid "fnv:6225ce06d321636e"
+msgstr "恶毒的女人看你一眼就能让你变成石头。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:4a31bdb18db85d09"
+msgstr "你招募了三个将领，他们是这次行动的中坚力量，千万要保证他们的安全。你只有四个月来完成任务，所以别浪费时间啦，现在就出发，尽情狩猎吧！"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:a0f48061c3057bc3"
+msgstr "探子报告说附近有许多怪物，它们非常野蛮，看来不太可能会加入你。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e21220fa1d603f89"
+msgstr "你的将领们被边境岗哨拦住了，你决定为他们寻找通过岗哨的口令。"
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:2b23255a3d6c57ea"
+msgstr "钢爪"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:9e1c247bfa3c95e2"
+msgstr "科尔格必须在三个月内杀死上古巨兽“钢爪”以得到争夺王位的资格。科尔格在这个场景中最多能升至第12级。"
+
+msgctxt "scenario.4.player.1.start.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr "科尔格"
+
+msgctxt "scenario.4.player.1.hero.149.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr "科尔格"
+
+msgctxt "scenario.4.rumour.1"
+msgid "fnv:12ef042b0ea1e21f"
+msgstr "据说被“钢爪”杀死的人的灵魂都聚集在它的巢穴附近。"
+
+msgctxt "scenario.4.rumour.2"
+msgid "fnv:e2e437ed9f0af9dc"
+msgstr "据说“钢爪”的巢穴在地底下，洞口有巨龙在守卫。"
+
+msgctxt "scenario.4.rumour.3"
+msgid "fnv:bcbd3c4882c80888"
+msgstr "据说“钢爪”手下有一群喽罗，而且它还驯服了黑龙作为宠物。"
+
+msgctxt "scenario.4.object.7.2.0.artifact.message"
+msgid "fnv:642fc7644567ab37"
+msgstr "你从食人魔那里救出了一个水手，他送给你一个窥镜作为报答。"
+
+msgctxt "scenario.4.object.20.48.0.sign.text"
+msgid "fnv:16ea92d6be4251d7"
+msgstr "别碰这艘船，不然让你吃不了兜着走。"
+
+msgctxt "scenario.4.object.36.68.0.monster.message"
+msgid "fnv:729bace0be573911"
+msgstr "有一群剑士守卫在这里。"
+
+msgctxt "scenario.4.object.27.21.0.monster.message"
+msgid "fnv:9324e6c62efee864"
+msgstr "这些食人魔对你非常友善。"
+
+msgctxt "scenario.4.object.34.2.0.artifact.message"
+msgid "fnv:f302a40fd1411f1e"
+msgstr "一个年老的弓箭手把他的弓送给了你。"
+
+msgctxt "scenario.4.object.36.11.0.monster.message"
+msgid "fnv:375a5d2a97f9028b"
+msgstr "这些食人魔不想与你为敌。"
+
+msgctxt "scenario.4.object.43.20.0.event.message"
+msgid "fnv:c70fe87a28a884f0"
+msgstr "有埋伏！"
+
+msgctxt "scenario.4.object.33.6.0.event.message"
+msgid "fnv:c70fe87a28a884f0"
+msgstr "有埋伏！"
+
+msgctxt "scenario.4.object.30.42.0.event.message"
+msgid "fnv:4d7b18f70b150bfb"
+msgstr "一大群大耳怪王想要加入你的军队。"
+
+msgctxt "scenario.4.object.57.3.0.event.message"
+msgid "fnv:c5413ca7906e5993"
+msgstr "一群黑龙向你表示它们不堪“钢爪”的欺压，决定加入你的军队共同讨伐它。"
+
+msgctxt "scenario.4.object.44.33.0.event.message"
+msgid "fnv:96bbf87ebb1f6e9a"
+msgstr "一大群恶狼斗士想要加入你的军队。"
+
+msgctxt "scenario.4.object.4.5.0.event.message"
+msgid "fnv:bc8a311223f3366c"
+msgstr "探子报告说南面有个城堡，正好可以用来当基地。"
+
+msgctxt "scenario.4.object.44.4.0.monster.message"
+msgid "fnv:9332830763bb7e34"
+msgstr "一群野牛正在聚餐，看到你以后，觉得它们还可以再加道菜。"
+
+msgctxt "scenario.4.object.54.15.0.sign.text"
+msgid "fnv:a4c2a397dde6c52b"
+msgstr "大英雄格尔就埋葬在这儿，他是在和“钢爪”的决斗中被杀死的。"
+
+msgctxt "scenario.4.object.20.5.0.event.message"
+msgid "fnv:c203d2dd518a9b1c"
+msgstr "一群食人魔王在这里守护着三件宝物，它们向你挑衅，你一怒之下拔剑向它们冲去。"
+
+msgctxt "scenario.4.object.2.3.0.hero.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr "科尔格"
+
+msgctxt "scenario.4.object.68.3.0.event.message"
+msgid "fnv:5a68e66044e04687"
+msgstr "你闻到了一股比蒙巨兽独有的腥臭味，看来“钢爪”应该就在地洞里。据说它有许多手下，但你毫不畏惧，今天就是它的死期！"
+
+msgctxt "scenario.4.object.64.4.1.event.message"
+msgid "fnv:cb2cd993e32fbde2"
+msgstr "被“钢爪”杀死的人的亡魂向你发动了攻击。"
+
+msgctxt "scenario.4.object.62.5.1.monster.message"
+msgid "fnv:e3b01ccad1295c0a"
+msgstr "“钢爪”率领手下向你猛冲过来。"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:05d0263ef0c2acad"
+msgstr "探子报告说通过大山的路有三条，分别由独眼巨人、大雕和食人魔把守。"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:dc87eab876e7858b"
+msgstr "为了得到争夺王位的资格，你必须在三个月内杀死上古巨兽“钢爪”。这头怪兽无恶不作，现在也该恶贯满盈了。"
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:5a278678a11cd625"
+msgstr "“钢爪”在这里横行霸道，无恶不作。"

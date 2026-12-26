@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: xathras prize.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:8ca76be41f522da6"
+msgstr "El premio de Xathras"
+
+msgctxt "map.description"
+msgid "fnv:3a888ce34d867245"
+msgstr "La fabulosa Mazmorra de Xathras busca el Grial. Para acelerar la búsqueda, han ofrecido una sustanciosa recompensa a quien lo encuentre."
+
+msgctxt "object.61.92.0.bottle.text"
+msgid "fnv:38fee7a1b0e51e3c"
+msgstr "Los remolinos no son seguros. Evítalos si puedes."
+
+msgctxt "object.60.14.0.sign.text"
+msgid "fnv:a422189b1e124f4b"
+msgstr "Tesoro pirata de Trevor. Prohibido el paso."
+
+#. same: the release has the same text
+msgctxt "town.7.105.1.name"
+msgid "fnv:447363c9b7ce4234"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.88.25.1.name"
+msgid "fnv:b8f7cc41dd4ef984"
+msgstr ""
+
+msgctxt "object.94.68.1.sign.text"
+msgid "fnv:b62951d2bc3eed58"
+msgstr "Tumba de nuestros desconocidos ¡No tocar!"
+
+msgctxt "object.98.70.1.event.message"
+msgid "fnv:c043eaffd6df0c1d"
+msgstr "Los fantasmas del pasado se alzan y atacan."
+
+msgctxt "object.97.68.1.event.message"
+msgid "fnv:ca64c9f83d6d0ebd"
+msgstr "Los fantasmas de los muertos se alzan y atacan."
+
+msgctxt "event.1.message"
+msgid "fnv:310cbbd2c6f516f2"
+msgstr "Se dice que los señores de Xathras matarán a todos los héroes que se acerquen. Si han encontrado el Grial, se ahorrarán la recompensa."
+
+msgctxt "event.2.message"
+msgid "fnv:dceeee32fe4a536c"
+msgstr "No hay nada como una buena recompensa para que la gente se ponga en marcha. Hasta el día de hoy no habías oído hablar de la existencia de Xathras: Has recibido una carta firmada por Xian, señor de Xathras, ofreciéndote una recompensa de UN MILLON de piezas de oro por llevar el Grial a su ciudad."
+
+msgctxt "event.3.message"
+msgid "fnv:c91166d16cf9754e"
+msgstr "Un mensajero aparece justo cuando te disponías a desayunar. Parece que la carta que recibiste ha sido enviada a todos los reinos, con la misma recompensa. ¡No vas a estar solo en la búsqueda!"

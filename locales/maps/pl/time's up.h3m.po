@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: time's up.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:d999b5807e795f7a"
+msgstr "Nadszedł czas"
+
+msgctxt "map.description"
+msgid "fnv:6566afe75d11fb69"
+msgstr "Przez lata mieszkańcy tej krainy żyli na krawędzi wojny. W końcu nadszedł czas walki. Pozbądź się wrogów i przejmij władzę nad ziemią, która ci się należy."

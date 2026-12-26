@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island king.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:760f241b79232923"
+msgstr "Roi insulaire"
+
+msgctxt "map.description"
+msgid "fnv:f04687a9fce9153e"
+msgstr "Le roi est mort. Il laisse sept fils et chacun pense être le digne héritier du trône. La rivalité entre eux finit par éclater en guerre ouverte, lorsque chacun a réuni ses alliés et partisans sous sa bannière. Le royaume risque d'éclater si la succession n'est pas rapidement réglée."
+
+msgctxt "object.35.96.0.guard.proposal"
+msgid "fnv:82c51f30df7d3ac3"
+msgstr "Cette mine d'or renferme un danger certain. Les gardes vous regardent d'un air torve, mais acceptent de vous laisser entrer lorsque vous aurez atteint le niveau 11."
+
+msgctxt "object.35.96.0.guard.progress"
+msgid "fnv:b4e258c11b4ead89"
+msgstr "Les gardes ne laisseront pas entrer ceux qui sont en dessous du niveau 11."
+
+msgctxt "event.1.message"
+msgid "fnv:e52b283d3b9b3b09"
+msgstr "Le roi est mort trop vite, sans avoir désigné d'héritier. Il laisse sept fils du même âge, nés chacun d'une femme de son harem. Tous pensent avoir droit à ce trône et aucun amour fraternel ne les unit. Leur rivalité a dégénéré en guerre ouverte lorsque chacun a réuni ses alliés et partisans sous sa bannière. Le royaume risque d'éclater si la succession n'est pas rapidement réglée."

@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: one bad day - allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:ab1e3070b919d887"
+msgstr "Mauvaise Journée (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:b75920cc36c51747"
+msgstr "La guerre a été un fléau pour cette terre, mais après des années, elle allait arriver à son terme grâce à deux mariages. Tout allait bien jusqu'à ce que les futurs époux, qui n'étaient pas d'accord avec cet arrangement, s'enfuient. Maintenant, leurs parents se battent, et pour de bon cette fois !"
+
+msgctxt "object.11.13.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Entrée Interdite"
+
+msgctxt "object.15.62.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Entrée Interdite"
+
+msgctxt "object.48.47.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Entrée Interdite"
+
+msgctxt "object.70.8.0.sign.text"
+msgid "fnv:36f4c79cad590993"
+msgstr "Entrée Interdite"
+
+msgctxt "town.28.19.0.event.1.message"
+msgid "fnv:136ac07d1a93460c"
+msgstr "Percevoir des impôts vous a toujours rendu heureux."
+
+msgctxt "object.53.6.0.seer.proposal"
+msgid "fnv:4f41f35046c5ace4"
+msgstr "Bienvenue, voyageur. Je suis Autena et j'ai appris que vous me cherchiez. Je vous aiderai dans votre quête du Pouvoir du Père des Dragons, mais vous devez d'abord prouver votre valeur. Une Arène dirigée par mon frère est assiégée par des Rocs. Il n'avait que de jeunes écuyers dans l'Arène quand ils ont été attaqués et personne n'a cherché à les libérer. Faites-le et je vous donnerai la Couronne Croc de Dragon."
+
+msgctxt "object.53.6.0.seer.progress"
+msgid "fnv:aaff93a52788bd17"
+msgstr "Je suis désolée mais mon frère est toujours pris au piège dans l'Arène. Je ne vous donnerai la Couronne Croc de Dragon que lorsque que vous aurez vaincu les Rocs."
+
+msgctxt "object.53.6.0.seer.completion"
+msgid "fnv:97d8cdc35a50c862"
+msgstr "Je savais que vous étiez digne d'obtenir le Pouvoir du Père des Dragons. Prenez la Couronne Croc de Dragon et poursuivez votre voyage. J'ai entendu dire qu'un élément se trouve au sud, dans les terres de lave. C'est un endroit peu accueillant, au sud de la Tombe du Guerrier."
+
+msgctxt "object.32.56.0.event.message"
+msgid "fnv:6c0e9da1274201cc"
+msgstr "J'ai attendu depuis des lustres quelqu'un qui me défie, mais je suis trop fatigué à présent. Prenez le Bouclier Dragon. On dit que c'est un élément du Pouvoir du Père des Dragons. Bonne chance pour la suite de votre quête."
+
+msgctxt "object.72.42.0.seer.proposal"
+msgid "fnv:d1618cae7c00938d"
+msgstr "Salutations, mon ami. Mes jours d'aventurier sont finis depuis longtemps. Il y a une mine, pas très loin d'ici, dont j'aimerai obtenir les pierres précieuses. Avec mes rhumatismes, j'ai du mal à les extraire, alors, si vous me les récupérez, je vous donnerai le tabard Dragon en échange."
+
+msgctxt "object.72.42.0.seer.progress"
+msgid "fnv:c7cc93d43c94860c"
+msgstr "Oh la la ! Ce n'est pas assez ! Je veux 50 pierres précieuses. Je ne pourrai jamais survivre à moins."
+
+msgctxt "object.72.42.0.seer.completion"
+msgid "fnv:01bfaf072c2c1d1c"
+msgstr "Excellent, maintenant, j'ai assez de pierres précieuses pour mes vieux jours. Donnez-moi les 50 gemmes et vous aurez le Tabard Dragon. Pour votre information, c'est un élément du Pouvoir du Père des Dragons. Sans lui, vous ne pourriez pas rassembler le pouvoir de cet objet magique. Prêt pour l'échange ?"
+
+msgctxt "object.19.45.0.seer.proposal"
+msgid "fnv:75fd9c0207de23f2"
+msgstr "Bienvenue, voyageur. Je suis Liladone, et mon équipe s'est singulièrement amenuisé. Sans personne pour me servir, je ne suis rien. Faites-moi une faveur en recrutant 40 Rogues pour moi. Ils ne vivent pas très loin d'ici, mais je n'ai pas 'argent pour les payer. Si vous réussissez, nous parlerons du Collier Croc de Dragon dont on m'a dit qu'il semblait vous intéresser."
+
+msgctxt "object.19.45.0.seer.progress"
+msgid "fnv:d4322917ef29116b"
+msgstr "Désolé, mon gars, mais si vous ne m'amenez pas les 40 Rogues, je n'aborderai même pas le sujet."
+
+msgctxt "object.19.45.0.seer.completion"
+msgid "fnv:ebc8a42e1aebc759"
+msgstr "Eh bien, puisque vous les avez amenés, je n'essaierai pas d'obtenir autre chose de vous. Laissez-les chez moi et je vous donnerai le Collier Croc de Dragon. Qu'en dites-vous ?"
+
+msgctxt "object.14.25.0.seer.proposal"
+msgid "fnv:8af03b6fdde8d3d2"
+msgstr "J'ai toujours voulu avoir une conversation avec quelqu'un de plus expérimenté que moi. Si vous avez atteint le niveau 10, nous parlerons et échangerons des informations. Pas assez ? Bon. Je vous donnerai cet anneau. C'est l'Oeil du Dragon Calme."
+
+msgctxt "object.14.25.0.seer.progress"
+msgid "fnv:85c559f82bdda5ff"
+msgstr "Quoi !  Encore vous ! Revenez quand vous serez au niveau 10, je vous l'ai déjà dit !"
+
+msgctxt "object.14.25.0.seer.completion"
+msgid "fnv:f958a4517d184425"
+msgstr "Magnifique ! Asseyons-nous et bavardons pour voir ce que nous pouvons échanger. Voulez-vous vous asseoir ? Je vous donnerai l'Oeil du Dragon Calme."
+
+msgctxt "object.21.19.0.artifact.message"
+msgid "fnv:cb1d1af5a6c60a22"
+msgstr "Nous sommes les Dragons Rouges qui protégeons les reliques de nos ancêtres. Notre souffle de feu vous carbonisera si vous cherchez à les prendre. Courrez, pauvres mortels, ou affrontez une mort brûlante."
+
+msgctxt "object.50.31.0.event.message"
+msgid "fnv:9ddcef099e1c1dff"
+msgstr "Après de longues heures de recherche, vous avez trouvé les Jambières Dragon. Vous vous attendez à une attaque mais rien ne vient. Vous mettez les Jambières et poursuivez votre route."
+
+msgctxt "object.65.35.0.event.message"
+msgid "fnv:aca79e2e38dfef2e"
+msgstr "Vous voyez une écaille d'armure sur le côté de la route. Vous vous baissez pour la prendre, mais des dragons verts se jettent sur vous. Avant que vous n'ayez le temps de fuir, un de vos mages comprend la vérité et vous affrontez ces horreurs."
+
+msgctxt "event.1.message"
+msgid "fnv:4c2a0ce844bdb307"
+msgstr "La guerre a été un fléau pour cette terre pendant longtemps, mais après des années et des années de combat, elle allait arriver à son terme grâce à deux mariages. Tout se passait selon le plan prévu, du moins le plan des parents, jusqu'à ce que les enfants disparaissent à la veille des noces. Les parents se renvoient la responsabilité de cette fugue et se sont de nouveau déclarés la guerre. "
+
+msgctxt "event.2.message"
+msgid "fnv:986a050206e81c9f"
+msgstr "Votre fille Asrae s'est enfuie et c'est la faute de Torilane, bien sûr, car son fils est un bouffon que votre petite princesse ne pouvait supporter d'épouser. Ce porc a du la blesser lorsqu'ils se sont vus pour la première fois hier soir. Vous avez juré d'obtenir réparation de cette offense."
+
+msgctxt "event.3.message"
+msgid "fnv:3fb7d37472375e62"
+msgstr "Votre fille Altaldil s'est enfuie, et c'est la faute d'Aguk, bien sûr, car son fils est un bouffon que votre petite princesse ne pouvait supporter d'épouser. Ce porc a du la blesser lorsqu'ils se sont vus pour la première fois hier soir. Vous avez juré d'obtenir réparation de cette offense."
+
+msgctxt "event.4.message"
+msgid "fnv:93bbacb44c11159a"
+msgstr "Votre fils Cothim s'est enfui, et c'est manifestement par la faute de Manirapius, dont la fille est la plus laide créature que vous ayez vue de votre vie. Elle a dû faire une collection des traits les plus laids qui puissent exister. Pas étonnant que votre fils se soit enfui en courant, c'est ce que vous avez failli faire en la voyant vous aussi ! Maintenant, il vous faut le protéger en donnant une leçon à Manirapius. "
+
+msgctxt "event.5.message"
+msgid "fnv:b285feaeb89cb977"
+msgstr "Votre fils Boruk s'est enfui, et c'est manifestement par la faute de Bralak, dont la fille est la plus laide créature que vous ayez vue de votre vie. Elle a dû faire une collection des traits les plus laids qui puissent exister. Pas étonnant que votre fils se soit enfui en courant, c'est ce que vous avez failli faire en la voyant vous aussi ! Maintenant, il vous faut le protéger en donnant une leçon à Bralak. "
+
+msgctxt "event.6.message"
+msgid "fnv:200353a06acd1ffd"
+msgstr "Des rumeurs circulent au sujet d'une force nommée le Pouvoir du Père des Dragons. Vous n'en avez jamais entendu parler, mais ça pourrait vous être utile pour conduire votre vengeance. Vos savants étudient ce nom, car vous ne savez même pas ce dont il s'agit."
+
+msgctxt "event.7.message"
+msgid "fnv:ae0521a5d6d10be0"
+msgstr "Les savants ont de bonnes nouvelles. Le Mandat du Prime Dragon est un ensemble d'objets magiques connu pour ses performances. Il augmente les capacités de celui qui le porte et l'immunise contre les sorts jusqu'au niveau 4. Il vous le faut ! Vous envoyez vos éclaireurs à la recherche des différents éléments."
+
+msgctxt "event.8.message"
+msgid "fnv:6e055032587cdf22"
+msgstr "Les éclaireurs sont de retour et vous savez où sont les quatre éléments du Pouvoir du Père des Dragons. La Couronne Croc de Dragon est dans la hutte d'une vieille femme pleine de sagesse du nom d'Autena. Le Collier Croc de Dragon est chez Liladone. Gwyad détient l'Oeil du Dragon Calme et Igata le Tabard Dragon. Les autres sont répartis dans différents endroits, qui ne vous sont pas encore connus."
+
+msgctxt "event.9.message"
+msgid "fnv:2f2f2f3f4e5695ae"
+msgstr "On a découvert la localisation de la Jambière Dragon. Si vous vous rendez sur la terre de lave brûlante et vous tenez devant l'Idole de Chance, vous la trouverez. C'est ce que dit la légende."
+
+msgctxt "event.10.message"
+msgid "fnv:66f1062524af0e1d"
+msgstr "Entre les Prairies et la neige, vers l'Est, l'Armure Dragon est cachée. La rumeur dit que l'Armure est gardée par des dragons verts, à moins qu'ils ne soient qu'une illusion. Vous vous dites qu'il serait peu réaliste de compter sur une illusion et décidez d'envoyer des unités lourdement armées pour prendre l'armure."
+
+msgctxt "event.11.message"
+msgid "fnv:db3b12a86689e532"
+msgstr "Au pays de la bonne fortune et des trèfles à quatre feuilles se trouve la lame Ardente, vieil objet magique tirée de la Langue du Vieux Dragon Rouge. Vous devrez utiliser les monolithes pour y aller, puis vous préparer au combat. Les dragons rouges sont connus pour défendre âprement leur héritage."
+
+msgctxt "event.12.message"
+msgid "fnv:f05fa330893d8a68"
+msgstr "Si l'on en croit la légende, la Tombe du Guerrier, qui se trouve au grand sud, sur la terre de lave durcie, est l'endroit où se trouve le Bouclier Dragon. Voyagez le long de la côte vers le sud et vous le trouverez. Personne ne l'a encore trouvé car il n'y a aucune raison de se rendre dans un tel lieu."
+
+msgctxt "event.13.message"
+msgid "fnv:af39401f6c964e1d"
+msgstr "Les autres seigneurs vous rendent responsable de ce qui s'est passé avec leurs enfants. Ces idiots ne comprennent rien, et vous avez des ennuis avec votre propre progéniture. Vous devriez être à la tête de tout le domaine. Les autres ne sont même pas capables de se prendre en charge tout seuls."
+
+msgctxt "event.14.message"
+msgid "fnv:7f8cd4a405de0998"
+msgstr "Votre fille est apparue aujourd'hui au bras d'un jeune homme. Elle a épousé ce ruffian et elle est enceinte. Il ne l'aime pas, sinon il ne vous aurait pas affirmé qu'ils préféraient être pauvres que séparés! Ne sachant que faire, vous les cachez dans le château en espérant que nul ne s'apercevra de cette honte."
+
+msgctxt "event.15.message"
+msgid "fnv:c65ca5a6789a0e05"
+msgstr "Votre fils est apparu aujourd'hui, une jeune femme à son bras. Il a épousé une paysanne, et elle est enceinte ! Elle ne l'aime pas, sinon elle ne vous aurait pas affirmé qu'ils préféraient être pauvres que séparés ! Ne sachant que faire, vous les cachez dans le château en espérant que nul ne s'apercevra de cette honte."

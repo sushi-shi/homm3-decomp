@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogs.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:d2d6beffa408f75d"
+msgstr "Les Marais du Destin"
+
+msgctxt "map.description"
+msgid "fnv:7cd079eee715ec64"
+msgstr "L'herbe est toujours un peu plus verte ailleurs. Et l'avidité des humains est sans fin. Regardez votre voisin. Il mérite d'être puni. Les immenses richesses qui se trouvent de l'autre côté du grand marécage vous reviennent de droit.  "
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "Vous regardez autour de vous en réalisant que ce paysage fantastique n'a pas été caressé par un autre regard humain que le votre depuis une éternité. Tant de beauté emplit votre coeur d'une ivresse inconnue. Vous avez un peu peur aussi."
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "Vous avez toujours vécu en sage, coexistant paisiblement avec vos voisins. Rien de signifiant dans les environs, sinon le grand marécage inexploré qui borde cette région côtière."
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "Un jour, pourtant, un voyageur vient, sortant indemne de là où personne n'avait jamais osé s'aventurer. Il narre les richesses extraordinaires qu'on trouve au-delà, dans un pays des merveilles. Les éclaireurs que vous envoyez aussitôt ne reviennent jamais."
+
+msgctxt "event.4.message"
+msgid "fnv:5fe2803324e8a1b8"
+msgstr "Vous pensez d'abord qu'ils se sont perdus, jusqu'à ce que l'idée vous vienne que l'endroit où ils sont parvenus est peut-être tellement extraordinaire qu'ils ont oublié leur mission. Vous proposez une équipée à votre voisin, mais il préfère jouer sa carte de son côté."
+
+msgctxt "event.5.message"
+msgid "fnv:2c879bf28bedb4a2"
+msgstr "L'appât du gain a corrompu son âme, et de toute évidence votre coexistence pacifique s'achève. C'est à votre grand regret que vous devez vous débarrasser de lui, mais au moins vous savez quoi faire d'autant de richesses."

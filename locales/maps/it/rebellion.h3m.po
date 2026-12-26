@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rebellion.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a962ec02eb9ea49"
+msgstr "Ribellione"
+
+msgctxt "map.description"
+msgid "fnv:799c4928ae0a66bf"
+msgstr "I contadini sono in rivolta proprio quando voi avete bisogno di loro per combattere una guerra. L'unica speranza per riportare la pace è quella di trovare il Graal."
+
+#. same: the release has the same text
+msgctxt "town.38.35.0.name"
+msgid "fnv:cd27f5f77b2a78b0"
+msgstr ""
+
+msgctxt "town.38.35.0.event.1.message"
+msgid "fnv:33da340894e7bb54"
+msgstr "La popolazione della città è insoddisfatta della debolezza del vostro comando. Dovrete spendere una quantità considerevole di tempo e di risorse per portare la calma fra i cittadini in rivolta."
+
+msgctxt "object.58.48.0.event.message"
+msgid "fnv:25b37a3327234033"
+msgstr "Queste lande desolate sono la patria di orde barbariche. Coloro che sono rimasti hanno tentato di conquistare il regno e ora si trovano davanti al passo, per avvertire i viaggiatori del problema."
+
+msgctxt "event.1.message"
+msgid "fnv:a3103a39efe071c8"
+msgstr "Voi e i vostri due vicini vi preparate alla guerra e la popolazione di tutte e tre le nazioni inizia a ribellarsi, non desiderando altro che la pace, l'armonia e l'amore. Con tutta probabilità, queste rivolte continueranno fino a che la regione non sarà unita sotto un unico vessillo."
+
+msgctxt "event.2.message"
+msgid "fnv:f4fef8900e18586e"
+msgstr "La città di Pleasantville si trova al confine di tutte e tre le nazioni, al punto da convincervi che l'unico modo per unire i territori, e la gente, non consiste solamente nel conquistare la città e la sua gente, ma anche di portare qui il Graal, una volta per tutte."
+
+msgctxt "event.3.message"
+msgid "fnv:925c0abebaca72b9"
+msgstr "Il problema, naturalmente, è di trovare il Graal prima dei vostri avversari. In seguito, dovrete portarlo a Pleasantville e i popoli delle tre nazioni celebreranno il vostro nome nel futuro a venire."

@@ -1,0 +1,404 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: yog.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0dd32c90fcaebba2"
+msgstr "Naissance d'un Barbare"
+
+msgctxt "campaign.description"
+msgid "fnv:8889369f1ed13a08"
+msgstr "Yog a étudié à l'académie de magie de Bracada pour devenir magicien, mais son héritage barbare le pousse à suivre la voie du guerrier. Yog accepte l'offre du duc Winston Boragus de le rejoindre à Krewlod. Malheureusement, les magiciens de Bracada vont utiliser tous leurs pouvoirs pour l'empêcher de "
+
+msgctxt "scenario.1.region"
+msgid "fnv:92939ff0cffd0780"
+msgstr "Vous n'avez jamais été vraiment bon en magie. Même si votre sang de génie vous a beaucoup aidé. Mais en plus, la vie était belle jusqu'à il y a quelques mois lorsque l'amour de votre vie, Vidomina, est devenu trop présomptueux. Sa magie l'a corrompue et l'a transformée en nécromancienne. Depuis lors, votre mépris de la magie n'a cessé de croître. Vous avez maintenant pris la décision de quitter la vie de magicien et de devenir ce que vous avez toujours rêvé d'être... un Barbare."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:6d7610942aaf8941"
+msgstr "Toute ma vie j'ai étudié la magie avec les magiciens de Bracada pour faire plaisir à ma mère, un génie. Mais c'est le sang de mon barbare de père qui coule dans mes veines et je sens que mes mains sont faîtes pour porter un sabre plutôt qu'un bâton. Le destin semble allez en ce sens, puisque j'ai reçu une invitation du duc Winston Boragus de Krewlod pour rejoindre son armée. Le temps est venu pour moi de quitter cet endroit, mais je sais que mes maîtres ne le permettront pas sans combattre."
+
+msgctxt "scenario.2.region"
+msgid "fnv:fe1c45779f55d8be"
+msgstr "Peu après la conquête de la ville de Groa, un messager est arrivé de Ulgak, la capitale de Krewold. A votre plus grande surprise, il est envoyé par le duc en personne. Au fur et à mesure que vous lisez la lettre vous découvrez que les Barbares de Krewold sont très intéressés par vos compétences."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:dcccd23173379c12"
+msgstr "Après m'être enfui de Bracada, j'ai été attaqué par nombre d'armées de Krewold. Je ne comprends pas la raison de cela, puisque j'ai été invité ici par le duc lui-même ! Je dois aller jusqu'à la capitale pour découvrir pourquoi Winston Boragus et l'ensemble de ses troupes se sont retournés contre moi."
+
+msgctxt "scenario.3.region"
+msgid "fnv:2b3bd46de132bf56"
+msgstr "Vous quittez le rendez-vous avec Boragus de très bonne humeur. Voulant vous affirmer, vous vous précipitez à Tatalia pour apporter les deux premières pièces de l'Alliance Angélique. Au début vous pensiez que ce serait une tâche facile : aller jusqu'à la ville et donner les deux premières pièces de l'Alliance Angélique à Alendora. Après quelques jours de voyage dans les territoires frontaliers, vous découvrez que les habitants de Tatalia ne vont pas vous faciliter la tâche."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:e5668e61883bfff6"
+msgstr "Lorsque j'ai rencontré Winston Boragus, il a admis avoir dressé les armées de Krewold contre moi afin de tester si je méritais de les rejoindre. Au début j'étais en colère contre cette supercherie, jusqu'à ce que le duc ne précise que c'était moi qui voulait être un combattant. Le Barbare qui est en moi acquiesça. Boragus avait conçu un test pour voir si j'étais vraiment près à quitter les magiciens de Bracada. Je dois m'emparer de l'épée de l'Alliance Angélique, la briser et éparpiller les morceaux dans Tatalia, Erathia et Bracada."
+
+msgctxt "scenario.4.region"
+msgid "fnv:1788158ce3384aba"
+msgstr "Vous n'êtes pas resté longtemps à Tatalia et avez été rapidement envoyé sur la route Erathia à la recherche de Falor et Terwen. Avec un peu de chance, les habitants de Erathia seront un peu moins hostiles que ceux de Tatalia."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:8f9fb4e3d77fb091"
+msgstr "J'ai abandonné la première pièce de l'épée, bien que j'aie du lutter contre toute mon éducation de magicien pour cela. Maintenant je dois trouver la hutte d'un voyant nommé Falor et lui donner deux pièces supplémentaires : le Collier de Béatitude et le Bouclier Coeur de Lion. Cela ne va pas être une simple promenade, puisque les habitants d'Erathia ne vont pas apprécier que des troupes nombreuses traversent leur pays."
+
+msgctxt "scenario.5.region"
+msgid "fnv:1128c4032551c556"
+msgstr "La dernière partie de votre journée vous a ramené à Bracada. Vous réalisé que Aine va probablement vous attendre. Malgré cela, vous décidez que vous n'avez pas vraiment le choix, donc vous levez le camp pour chercher Beleg et Orruk."
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:fce0d1b20ba4999d"
+msgstr "Le dernier des tests de Winston Boragus me ramènera à Bracada, ma patrie abandonnée. Je dois trouver un couple nommé Beleg et Orruk et leur donner les deux plus puissantes pièces de l'Alliance Angélique : l'Epée de Justice et le Heaume de l'Illumination. Cela devrait être la partie la plus facile, maintenant je suis certain que je suis prêt à quitter les voies de la magie. Le plus dur sera de me frayer un chemin à travers les armées de Bracada, qui ne sont pas disposées à lâcher prise."
+
+msgctxt "scenario.5.epilogue"
+msgid "fnv:6a4035d0a42c1d6f"
+msgstr "J'ai passé tous les tests du duc, prouvant que j'avais abandonné la magie à tout jamais. Le duc m'a accepté dans ses hordes barbares ! Ma mère serait sans nul doute très déçue par moi, mais maintenant, ma nouvelle famille de Krewlod me souhaite la bienvenue en levant les chopes et me promettant de nombreuses aventures à venir ! "
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:e0c6133cfa95c57e"
+msgstr "En fuite"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:dba559191cb3ad01"
+msgstr "Pour gagner ce scénario échappez-vous de Bracada et prenez la ville de Groa. Toutefois, si Yog est vaincu ou ne réussi pas à prendre Groa en 5 mois, le scénario sera perdu. Yog est limité au niveau 9 mais il passera au scénario suivant avec son expérience, ses compétences et ses sorts."
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.2.hero.45.name"
+msgid "fnv:cb6a8e1a175795f2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.70.13.0.name"
+msgid "fnv:e3ef39e949176f91"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.5.50.0.name"
+msgid "fnv:751e000de2b6f483"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.70.4.0.name"
+msgid "fnv:25da977e4545fe18"
+msgstr ""
+
+msgctxt "scenario.1.object.57.8.0.monster.message"
+msgid "fnv:beeea2e1943a419c"
+msgstr "\"Nous avons vécu dans cette vallée en paix et retiré du monde pendant des années. Aujourd'hui vous venez avec une armée en espérant nous vaincre. Nous ne tolérerons pas une telle agression !\" Avant que vous n'ayez pu convaincre les Béhémoths Royaux de vos intentions pacifiques, ils attaquent."
+
+msgctxt "scenario.1.object.58.7.0.event.message"
+msgid "fnv:93eb9a7571356615"
+msgstr "Note 7 : Cette bataille aurait pu être évitée. Tout ce que je souhaitais c'était rester ici le temps que les recherches à mon encontre se calment un peu, il n'était pas besoin de faire couler le sang. Les habitants de la ville ont dû être très effrayés pour envoyer tant de Béhémoths Royaux. Bon, si une armée arrivait près de ma ville je suppose que je serais alarmé, mais les défenses de la ville sont maintenant diminuées avec le départ de la plupart des Béhémoths Royaux. Lorsque mes troupes seront reposées j'établirai un plan d'attaque contre la ville de Groa, parce que qui sait ce qu'ils risquent de lâcher contre moi si je leur laisse une autre chance de prendre l'initiative."
+
+msgctxt "scenario.1.object.8.24.0.event.message"
+msgid "fnv:5815274966604bb1"
+msgstr "Note 4 : Je fais bivouaquer mon armée avant de commencer la bataille pour traverser la frontière. Mon éclaireur m'a rapporté que le poste douanier est très fortement gardé. Bien que mes troupes aient l'air craintives, je pense qu'elles vont se serrez les coudes. Alors...lorsque nous traversons la frontière leur moral, j'espère, s'améliorera."
+
+msgctxt "scenario.1.object.6.22.0.event.message"
+msgid "fnv:f59ac92937b8a36f"
+msgstr "Note 4 (suite) : La bataille fût féroce. Je ne pensais pas perdre autant de troupes. Je devrai être plus prudent la prochaine fois. Mais pour l'heure c'est fait. J'ai réussi à traverser la frontière. J'espère simplement que l'université ne se prépare pas à traverser également la frontière, si ce n'est pas déjà fait. Cette région est peu fréquentée et cela prendra vraisemblablement beaucoup de temps avant que le duc de Krewlod ne réalise que Aine a envahi son territoire."
+
+msgctxt "scenario.1.object.32.7.0.event.message"
+msgid "fnv:31751d483b52ddde"
+msgstr "Note 5 : Mon éclaireur m'a conseillé de me diriger vers le sud parce qu'une armée de notre taille ne peut pas passer à travers les montagnes. Une marche vers le sud de deux à quatre jours me permettra d'atteindre l'entrée de la vallée menant à la ville de Groa."
+
+msgctxt "scenario.1.object.48.20.0.event.message"
+msgid "fnv:7ed9d4f0e61ca76f"
+msgstr "Note 6 : C'est à peu près fini. La carte de l'éclaireur indique qu'il s'agit de l'entrée de la vallée de Groa. Je dois rassembler mes généraux et passer les portes de ma nouvelle demeure. "
+
+msgctxt "scenario.1.object.56.9.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Les gardes disent qu'ils ont ordre de ne laisser passer que Yog."
+
+msgctxt "scenario.1.object.56.9.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Les gardes ne laisseront passer que Yog."
+
+msgctxt "scenario.1.object.56.9.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Enfin, voici Yog. Voulez-vous passer ? "
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.72.14.0.hero.name"
+msgid "fnv:cb6a8e1a175795f2"
+msgstr ""
+
+msgctxt "scenario.1.object.72.14.0.hero.biography"
+msgid "fnv:4e627b8934cf3b8c"
+msgstr "Yog a étudié de nombreuses années avec les magiciens de Bracada, mais il préférait passer son temps au maniement des armes plutôt qu'à étudier la magie."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:c1430f78580c4d22"
+msgstr "Né fils d'un chef barbare et d'une génie enchanteresse, vous avez toujours trouvé votre esprit en décalage avec votre coeur. Votre mère vous a enrôlé dans l'université de magie lorsque vous étiez jeune, mais plus vous avez essayé de satisfaire son souhait en tentant de devenir un magicien, plus vous avez trouvé la vie à l'université atrocement ennuyeuse. Par plein de côtés vous ressemblez plus à votre père, passant votre temps à jouer de l'épée plutôt que d'étudier dans les livres de magie. A la plus grande consternation de vos maîtres, vos études souffrent de l'amélioration de vos techniques de combat. Toutefois, plus l'université a tenté de vous discipliner, plus vous en êtes venu à détester la magie et à souhaiter une vie aventureuse. Une telle vie avait toujours semblé hors de votre porté jusqu'à la semaine dernière lorsque vous avez reçu une invitation de Winston Boragus, le duc de Krewlod, à rejoindre ses forces armées. Votre réputation de sabreur a atteint les régions voisines de Krewlod et le duc, qui a désespérément besoin d'étoffer ses armées, était en train de chercher activement des recrues étrangères. Vous avez vu cette opportunité comme le signe vous indiquant que vous devez maintenant quitter les voies de la magie. Connaissant la jalousie avec laquelle l'université garde ses secrets, vous êtes certain qu'ils vont fermer les frontières et vous donner la chasse. Intrépide, vous envoyez un de vos partenaires d'entraînement pour trouver une ville où vous pourrez construire des troupes pour vous aider à vous frayer un chemin vers Krewlod. La nuit dernière, votre ami vous envoi un message à propos d'une ville non loin de Calarnen. Tout ce que vous avez à faire, c'est de suivre la route du sud et vous serez en sécurité d'ici quelques jours."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:08c0159f2a9b36f6"
+msgstr "Note 1 : Je suis en route depuis quatre jours maintenant, et il n'y a toujours aucun signe de la ville dont m'a parlé mon ami. De plus je dois me dépêcher puisque j'ai appris que l'université avait levé une armée, commandée par l'un de leurs meilleurs mages, une magicienne appelée Aine, afin de me donner la chasse. Ma seule chance est de trouver cette ville pour l'instant insaisissable. Ainsi je pourrai semer Aine et lever ma propre armée pour passer la frontière."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:d5d309edb64afb90"
+msgstr "Note 2 : Nous sommes arrivés à Padon il n'y a pas très longtemps. Jusque là tout se déroule bien, bien que les armées prennent plus longtemps à construire que je ne le souhaiterais. Cependant, je ne pense pas que le poste douanier retiendra les forces de Aine beaucoup plus longtemps. Il n'y a aucun doute qu'elle va trouver un moyen de passer. Ce matin j'ai envoyé un éclaireur à travers la frontière jusqu'à Krewlod pour trouver une ville isolée, où je pourrai rester jusqu'à ce que Aine se fatigue de me rechercher. Plus vite je partirai de Bracada, mieux je me porterai."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:921098cf6c9093af"
+msgstr "Note 3 : Tard, la nuit dernière, mon éclaireur est revenu avec de bonne nouvelle. Une ville nommée Groa se situe à l'est de la frontière de Krewlod. Il m'a également averti que la frontière est fortement gardée. Bien que l'éclaireur n'ait pu identifier toutes les troupes de la garnison, il a vu des signes de la présence de Titans, Reines Nagas et Archimages. Je dois être bien préparé avant de pouvoir donner l'assaut à cette garnison."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:3ae97af0ac6fcd10"
+msgstr "Vous découvrez un ancien texte magique sur l'art noir de la nécromancie. Ce n'est pas la première fois que vous voyez un tel livre. Lorsque vous étiez à l'université de magie, vous êtes tombé amoureux d'une autre étudiante, nommée Vidomina. Ce doit être vrai que les opposés s'attirent parce que, contrairement à vous, elle était studieuse et la parfaite érudite. Comme elle aimait étudier la magie ! C'était sa vie, ou l'aurait été, si cela ne l'avait pas corrompue. Vidomina passait son temps à explorer les bibliothèques à la recherche de livres d'arcanes magiques et en fin de compte elle trouva un manuscrit comme celui actuellement en votre possession. Contre l'avis de ses maîtres, elle étudia le livre, mais ces glyphes maléfiques la transformèrent en nécromancienne. Elle habite maintenant à Deyja, où elle vivra le reste de ses jours. Vous ne perdez pas de temps à vendre ce livre maudit pour de l'or et des ressources."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:095b7c90b990575d"
+msgstr "La Rencontre"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:43918ace3093ac18"
+msgstr "Amenez Yog à Ulgak, la capitale de Krewlod, pour offrir ses services au Duc Winston Boragus et gagnez le scénario. Toutefois, si Yog est vaincu en combat, le scénario est perdu. Yog est limité au niveau 15 mais il passera au scénario suivant avec son expérience, ses compétences et ses sorts."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.16.16.0.name"
+msgid "fnv:d3bb46a342f5e649"
+msgstr ""
+
+msgctxt "scenario.2.object.18.13.0.event.message"
+msgid "fnv:3ac810dcd79b4e25"
+msgstr "Note 11 : Je pensais que de me trouver si prêt de la capitale attirerait l'attention de Winston Boragus. Bien, je ne vais pas simplement rester assis là pendant qu'il prépare une attaque. Je vais faire payer ce barbare pour m'avoir duper ! "
+
+msgctxt "scenario.2.object.7.25.1.event.message"
+msgid "fnv:e585e8470c13f1b2"
+msgstr "Note 10 : J'ai essayé de passer la garnison, mais les barbares se sont groupés très serré. J'ai à nouveau envisagé de trouver un passage à travers les montagnes, mais mon armée est trop grande pour survivre à la dureté d'un tel périple. Heureusement j'ai repéré des grottes menant à des tunnels souterrains. C'est peut être que ma chance à tourné puisque ces grottes ne semblent pas gardées."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6d066917a36aac3e"
+msgstr "Aine a abandonné la poursuite plus tôt que vous ne l'espériez. Ne voulant pas commencer une guerre entre Bracada et Krewlod, elle s'est repliée rapidement après que vous ayez franchi la frontière. En passant du côté tranquille de la frontière, vous avez décidé de vous reposer pendant deux semaines avant de commencer votre périple vers Ulgak, la capitale de Krewlod, pour offrir vos services au duc Winston Boragus."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:dc4f78167a108030"
+msgstr "Note 8 : Mes éclaireurs m'ont rapporté qu'il y a plusieurs routes menant à Ulgak, mais que d'importantes garnisons les gardent toutes. Krewlod doit s'attendre à une menace majeure si toutes ses forces sont en alerte ! Je dois atteindre la capitale rapidement pour offrir mes services."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:17f47da3c858771c"
+msgstr "Note 9 : Mes éclaireurs m'ont rapporté des nouvelles très déstabilisantes. Krewlod prépare ses troupes à venir combattre mes armées et moi. J'ai été trompé ! Le Duc Winston Boragus m'a attiré ici avec son invitation à le rejoindre et maintenant je me retrouve entouré par des forces hostiles. Je ne sais pas pourquoi je suis la cible d'un tel stratagème, mais j'ai l'intention de le découvrir. Je vais me frayer un chemin jusqu'à Winston Boragus à la force de mon épée et trancher sa gorge de traître !"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e406a419c4a717e7"
+msgstr "Un début difficile"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:d55b74f5fadefbcd"
+msgstr "Apportez les Sandales sacrées et l'Armure Miraculeuse à Alendora pour gagner. Si Yog est vaincu en combat ou perd l'uns des composants de l'Alliance Angélique, le scénario est perdu. Yog est limité au niveau 18 mais il passera au scénario suivant avec son expérience, ses compétences et ses sorts."
+
+msgctxt "scenario.3.object.12.68.0.seer.proposal"
+msgid "fnv:ae058f9e1d87a844"
+msgstr "Je cherche le Globe des Vents, le Globe des Pierres, le Globe des Flammes et le Globe des Flots. Si vous me les rapportez tous les quatre, je vous donnerais le Globe d'Inhibition. Vous aurez besoin du Globe d'Inhibition pour obtenir l'Epée Flamboyante et j'ai entendu que vous la cherchiez pour terminer une mission. "
+
+msgctxt "scenario.3.object.12.68.0.seer.completion"
+msgid "fnv:a2981eb7809ba2b1"
+msgstr "C'est magnifique de faire des affaires avec vous. Donnez-moi les quatre Globes et je vous donnerai le Globe d'Inhibition. Maintenant ne le perdez pas ou vous ne pourrez pas obtenir l'Epée Flamboyante et terminer votre mission."
+
+msgctxt "scenario.3.object.43.61.0.seer.proposal"
+msgid "fnv:c4919f0871273759"
+msgstr "J'ai besoin du Globe d'Inhibition, si vous me le donnez, je vous donnerais l'Epée Flamboyante. Je sais que vous avez besoin de l'Epée afin d'ouvrir la Porte Gordienne qui garde l'entrée des souterrains. "
+
+msgctxt "scenario.3.object.43.61.0.seer.completion"
+msgid "fnv:361da9d420d1b9ed"
+msgstr "Excellent ! Donnez-moi le Globe et je vous donnerai l'Epée Flamboyante ainsi vous pourrez ouvrir la Porte Gordienne qui garde l'entrée des souterrains. Souvenez-vous, si vous perdez l'Epée Flamboyante vous ne pourrez aller sous la surface et terminer votre mission."
+
+msgctxt "scenario.3.object.10.36.0.artifact.message"
+msgid "fnv:30b5a2ed63e21e9c"
+msgstr "Vous avez trouvé le Globe des Flammes. Si vous perdez ce Globe vous ne pourrez pas accomplir votre quête."
+
+msgctxt "scenario.3.object.9.36.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Les gardes d'ici disent qu'ils ont pour ordre de ne laisser passer que Yog."
+
+msgctxt "scenario.3.object.9.36.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Les gardes d'ici ne laisseront passer que Yog."
+
+msgctxt "scenario.3.object.9.36.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Enfin, voici Yog. Voulez-vous passer ? "
+
+msgctxt "scenario.3.object.8.31.0.artifact.message"
+msgid "fnv:7c07ecfddc145f23"
+msgstr "Vous avez trouvé le Globe des Pierres. Si vous perdez ce Globe vous ne pourrez pas accomplir votre quête."
+
+msgctxt "scenario.3.object.3.31.0.artifact.message"
+msgid "fnv:674caad9f69d1c9a"
+msgstr "Vous avez trouvé le Globe des Flots. Si vous perdez ce Globe vous ne pourrez pas accomplir votre quête."
+
+msgctxt "scenario.3.object.1.27.0.artifact.message"
+msgid "fnv:b4436c48cd2e54b0"
+msgstr "Vous avez trouvé le Globe des Vents. Si vous perdez ce Globe vous ne pourrez pas accomplir votre quête."
+
+msgctxt "scenario.3.object.9.31.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Les gardes d'ici disent qu'ils ont pour ordre de ne laisser passer que Yog."
+
+msgctxt "scenario.3.object.9.31.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Les gardes d'ici ne laisseront passer que Yog."
+
+msgctxt "scenario.3.object.9.31.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Enfin, voici Yog. Voulez-vous passer ? "
+
+msgctxt "scenario.3.object.2.27.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Les gardes d'ici disent qu'ils ont pour ordre de ne laisser passer que Yog."
+
+msgctxt "scenario.3.object.2.27.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Les gardes d'ici ne laisseront passer que Yog."
+
+msgctxt "scenario.3.object.2.27.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Enfin, voici Yog. Voulez-vous passer ? "
+
+msgctxt "scenario.3.object.2.31.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Les gardes d'ici disent qu'ils ont pour ordre de ne laisser passer que Yog."
+
+msgctxt "scenario.3.object.2.31.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Les gardes d'ici ne laisseront passer que Yog."
+
+msgctxt "scenario.3.object.2.31.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Enfin, voici Yog. Voulez-vous passer ? "
+
+msgctxt "scenario.3.object.37.27.1.seer.proposal"
+msgid "fnv:5c72f39c9ea4e4c5"
+msgstr "Ah ! Vous voilà enfin. Je vous attendais. Je suis Alendora. Winston Boragus m'avait avertie de votre prochaine venue. Je suis également prévenue que vous avez l'Armure Miraculeuse et les Sandales Sacrées à me donner. "
+
+msgctxt "scenario.3.object.37.27.1.seer.completion"
+msgid "fnv:9775010fdf996a82"
+msgstr "Voici le Pendentif du Courage. Faites-le parvenir à Winston Boragus et il saura que vous avez accompli la première partie de votre quête.  "
+
+msgctxt "scenario.3.object.35.27.1.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Les gardes d'ici disent qu'ils ont pour ordre de ne laisser passer que Yog."
+
+msgctxt "scenario.3.object.35.27.1.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Les gardes d'ici ne laisseront passer que Yog."
+
+msgctxt "scenario.3.object.35.27.1.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Enfin, voici Yog. Voulez-vous passer ? "
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:cfe55c4be1e9d1c0"
+msgstr "Après quelques jours de voyage dans Tatalia, vous découvrez que les habitants vous considèrent comme indésirable sur leur territoire. Comme cela va probablement prendre du temps pour trouver Alendora, vous renforcez votre armée à l'intérieur d'une petite vallée avant de commencer les recherches."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:82f42ee0d6926225"
+msgstr "Note 12 : J'ai envoyé mes éclaireurs hier pour fouiller la campagne pendant que je fouillais la ville, mais nous n'avons trouvé aucune trace de Alendora."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:66b7513964764f2e"
+msgstr "Note 13 : Tous mes éclaireurs sauf un sont rentrés me rapportant qu'ils n'avaient pu localiser Alendora. Heureusement le dernier éclaireur était en retard parce qu'il avait eu plus de chance."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:4f5d52e7668adfc6"
+msgstr "Note 14 : Juste lorsque je commençais à avoir peur que mon dernier éclaireur ait été tué, il est revenu m'informer qu'il avait retrouvé Alendora. Malheureusement, l'homme était si épuisé de son voyage, qu'il n'a réussi qu'à marmonner quelque chose à propos d'une grotte avant s'écrouler. Je lui ai ordonné de prendre un peu de repos et de venir me faire rapport demain à la première heure. "
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:15df6cd877cef746"
+msgstr "Note 15 : L'éclaireur qui avait localisé Alendora c'est présenté à moi après avoir pris un juste repos. Son rapport plus que détaillé donnait la localisation précise de la grotte, au Nord de la route principale."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e010a5046c57e7fb"
+msgstr "Falor et Terwen"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:ba4554dfa5ba7891"
+msgstr "Pour gagner Yog doit donner le Collier de Béatitude et le Bouclier Coeur de Lion à Falor et Terwen. Si Yog est vaincu en combat ou perd l'un des objets magiques, le scénario est perdu. Yog est limité au niveau 21 mais il passera au scénario suivant avec son expérience, ses compétences et ses sorts."
+
+msgctxt "scenario.4.object.27.35.0.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Les gardes d'ici disent qu'ils ont pour ordre de ne laisser passer que Yog."
+
+msgctxt "scenario.4.object.27.35.0.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Les gardes d'ici ne laisseront passer que Yog."
+
+msgctxt "scenario.4.object.27.35.0.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Enfin, voici Yog. Voulez-vous passer ? "
+
+msgctxt "scenario.4.object.26.18.1.seer.proposal"
+msgid "fnv:d6a201329cfb926d"
+msgstr "\"Bonjour. Je suis Falor et voici Terwen. Le duc Winston Boragus nous a informé que vous alliez certainement venir ici. Vous allez nous donner le Collier de Béatitude et le Bouclier Coeur de Lion, je pense.\""
+
+msgctxt "scenario.4.object.26.18.1.seer.completion"
+msgid "fnv:9ec37233cf08227e"
+msgstr "Bon, ne restez pas là sans rien faire ! Donnez-nous le Bouclier et le Collier et reprenez votre route ! Oh, attendez ! Prenez ceci et donnez-le au duc, ainsi il saura que vous êtes venu nous voir et que vous avez fait ce que vous deviez faire. Au moment où vous atteignez la porte Falor vous rattrape et s'excuse pour le comportement grossier de Terwen. \"S'il vous plaît, excusez Terwen. Il est parfois de mauvaise humeur. Bonne chance pour le reste de votre quête.\" Simultanément, Falor vous serre la main. Vous êtes maintenant sur la voie pour chercher Beleg et Orruk afin d'accomplir votre quête. "
+
+msgctxt "scenario.4.object.18.8.1.event.message"
+msgid "fnv:69a3932eb7d5ddf9"
+msgstr "Note 17 : Cela fait un moment depuis la dernière fois que j'ai écris dans mon journal, mais j'ai été très occupé. Les armés d'Erathia m'ont attaqué plus tôt que je ne pensais. C'est comme si ma chance avait passé un tour, très dur. J'ai trouvé une grotte au milieu du lac. C'était une bonne chose parce que Falor et Terwen sont tous les deux ici, en dessous, quelque part."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:681e22f508fb447f"
+msgstr "Avant de quitter Tatalia vous envoyez un messager apporter le Pendentif du Courage à Winston Boragus afin qu'il sache que vous avez accompli avec succès la première partie de votre quête. Après avoir renvoyer le messager, vous vous mettez en marche vers Erathia pour accomplir la seconde partie. Vous êtes maintenant à Erathia depuis plusieurs jours, mais vous avez été en mesure de localiser Falor et Terwen. Le meilleur indice que vous ayez sur leur localisation est un vague souvenir d'un paysan qu'ils habitent quelque part sous terre. "
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:48aa26ef1a0d3fe3"
+msgstr "Note 16 : Fortifier ma position n'était pas difficile, les montagnes faisant une barrière efficace. Toutefois, mes éclaireurs sont revenus avec des informations qui laissent à penser que le reste de ma quête ne sera pas facile. Afin de pouvoir accéder au repère souterrain de Falor et Terwen, je dois me rendre à la tente du maître des clefs qui se situe très profond dans le territoire ennemi."
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:2ceee39ce0526d72"
+msgstr "Retour à Bracada"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:d1b5d7a48944b8c0"
+msgstr "Pour gagner, Yog doit donner le Heaume de l'Illumination et l'Epée de Justice à Beleg et Orruk. Si Yog est vaincu en combat ou perd l'un des objets magiques, le scénario est perdu. Yog est limité au niveau 25 mais il passera au scénario suivant avec son expérience, ses compétences et ses sorts."
+
+msgctxt "scenario.5.object.35.35.0.seer.proposal"
+msgid "fnv:1883897305d33ccb"
+msgstr "Enfin. Je suis Orruk. J'ai eu peur que quelque chose vous soit arrivé. Avez-vous l'Epée de Justice pour moi ?"
+
+msgctxt "scenario.5.object.35.35.0.seer.completion"
+msgid "fnv:6f0076647501668d"
+msgstr "Excellent ! Prenez cet objet magique à Winston Boragus comme preuve que vous avez bien accompli votre quête. "
+
+msgctxt "scenario.5.object.35.31.0.seer.proposal"
+msgid "fnv:b4aae5bd6fe50416"
+msgstr "Je suis Beleg. On m'a averti de votre venue. Avez-vous le Heaume de l'Illumination comme promis ? "
+
+msgctxt "scenario.5.object.35.31.0.seer.completion"
+msgid "fnv:d245991152ad93f2"
+msgstr "Bien joué. Maintenant apportez l'Epée de Justice à la demeure de Orruk. En échange, il vous donnera le Pendentif du Courage à remettre au Duc. Bonne chance et adieu. "
+
+msgctxt "scenario.5.object.12.17.1.guard.proposal"
+msgid "fnv:bedf573325048e58"
+msgstr "Les gardes d'ici disent qu'ils ont pour ordre de ne laisser passer que Yog."
+
+msgctxt "scenario.5.object.12.17.1.guard.progress"
+msgid "fnv:d950bf17a236c87b"
+msgstr "Les gardes d'ici ne laisseront passer que Yog."
+
+msgctxt "scenario.5.object.12.17.1.guard.completion"
+msgid "fnv:8d761a090e71585c"
+msgstr "Enfin, voici Yog. Voulez-vous passer ? "
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:e56cdc8180d86f58"
+msgstr "Vous dépêchez un messager immédiatement à Winston Boragus, l'informant que vous avez trouvé Falor et Terwen et leur avez donné le Collier de Béatitude et le Bouclier Coeur de Lion. Le messager revient bientôt avec des instructions très spécifiques du duc : entrer à Bracada et apporter le Heaume de l'Illumination à Beleg l'Epée de Justice à Orruk, puis rapporter à la capitale une preuve de chaque livraison. Vous réalisez que Aine attend probablement de pouvoir vous capturer lorsque vous reviendrez à Bracada. Vous devez donc être très prudent."
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:44bbfd46d158b6da"
+msgstr "Note 18 : J'ai envoyé mes éclaireurs dans Bracada espérant qu'ils découvriraient où Aine se trouve et ce qu'elle projette. Pendant que j'attends leurs retours, je peux construire mon armée."
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:0977445e55d91815"
+msgstr "Note 19: Mes éclaireurs sont revenus il y a quelques heures sans informations sur Aine. Elle savait apparemment que je la recherchais et a utilisé la magie pour ne pas être détectée. La seule chose intéressante que mes éclaireurs m'ont rapportée est que toute la ville de Bracada se prépare à la guerre. Je ne veux pas passer plus de temps que nécessaire dans mon ancien pays, je vais donc envoyer mes éclaireurs à la recherche de Beleg et de Orruk."
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:aa7ae4969219efc8"
+msgstr "Note 20 : Mes éclaireurs ont trouvé Beleg et Orruk : ils se cachent au sud de la ville. Je suis chanceux de les avoir localisés aussi rapidement. Plus vite je sortirais des griffes de Aine, mieux ce sera."

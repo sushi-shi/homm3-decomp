@@ -1,0 +1,128 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: undead unrest.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:0bfab974d95a0995"
+msgstr "Nepokoje nemrtvých"
+
+msgctxt "map.description"
+msgid "fnv:c07cebcfc05c1c0c"
+msgstr "Z hradu Noční můra uteklo množství nemrtvých a všichni se shromažďují kolem Upíří kutny. Najdi Upíří kutnu a nepokoje nemrtvých ustanou."
+
+msgctxt "object.66.13.0.sign.text"
+msgid "fnv:ac062a2878f6fb60"
+msgstr ""
+"Toto území patří mnichům.\n"
+"Chovejte se tiše!"
+
+msgctxt "object.6.5.0.sign.text"
+msgid "fnv:db0e36b0379bc034"
+msgstr "Gryfí oblast."
+
+msgctxt "object.27.17.0.monster.message"
+msgid "fnv:854fbcd9f7de3f67"
+msgstr "Potkal jsi velkou skupinu kostlivců, kteří zrovna vycházejí z tábora žoldáků. Každý z nich si nese nějaký pytel. Co tam asi nakradli?"
+
+msgctxt "object.6.6.0.monster.message"
+msgid "fnv:6c940da052cd981f"
+msgstr "Zombie strnule pozorují obydlí gryfů. Zdá se, že na ně dostaly chuť."
+
+msgctxt "object.66.14.0.monster.message"
+msgid "fnv:db3c65fd848ebd7b"
+msgstr "Zombie tu vyčkávají, až mnichům skončí bohoslužby."
+
+msgctxt "object.40.22.0.monster.message"
+msgid "fnv:18fd3902cb84c583"
+msgstr "Malá skupina lichů (s narvanými taškami) soustředěně pozoruje vlajku. Co je na ní tak zajímavého?"
+
+msgctxt "object.39.30.0.monster.message"
+msgid "fnv:2639c98b8e595321"
+msgstr "Jeden z upírů drží ve svých pařátech pěkný štít. Komu ho ukradl?"
+
+msgctxt "object.44.14.0.monster.message"
+msgid "fnv:a34a24b69a095b06"
+msgstr "U vchodu do arény hlídá velká skupina hladových zombií."
+
+msgctxt "object.63.4.0.monster.message"
+msgid "fnv:0a4139477c2bdf0f"
+msgstr "Zombie marně tlučou na dveře univerzity. Nikdo jim neotvírá."
+
+msgctxt "object.44.28.0.monster.message"
+msgid "fnv:6628724d68175f48"
+msgstr "Horda kostlivců honí skřítky. Přece to tak nenecháš?"
+
+msgctxt "object.40.56.0.monster.message"
+msgid "fnv:ad6d1cb4bee70040"
+msgstr "Zombie s naditými batohy sledují hladovým pohledem koně ve stájích."
+
+msgctxt "object.9.4.0.monster.message"
+msgid "fnv:1c08ae769455cb1c"
+msgstr "Před bránou školy stojí zombie a kolem nich se válí zbytky asi deseti kopiníků."
+
+msgctxt "object.32.34.0.monster.message"
+msgid "fnv:f57d0adbbd81def4"
+msgstr "Zombie zuřivě tlučou na dveře pevnosti, ale bez valného účinku."
+
+msgctxt "object.28.24.0.monster.message"
+msgid "fnv:e74cf8be08290b9b"
+msgstr "Kolem knihovny se potuluje skupina lichů. Zvědavě studují cedulku na dveřích, na které stojí: \"Jsem na obědě, vrátím se za chvíli.\""
+
+msgctxt "town.36.6.0.name"
+msgid "fnv:6c3f420fea3a56b6"
+msgstr "Noční můra"
+
+msgctxt "town.36.6.0.event.1.message"
+msgid "fnv:041065cbfb17b00f"
+msgstr "Bonus pro počítač."
+
+msgctxt "town.36.6.0.event.2.message"
+msgid "fnv:6745de987027e004"
+msgstr "Bonus pro počítač."
+
+msgctxt "object.46.19.0.event.message"
+msgid "fnv:caec02355ac1d866"
+msgstr "Ze země se najednou vynořil přízračný drak a zaútočil!"
+
+msgctxt "object.39.40.0.monster.message"
+msgid "fnv:854fbcd9f7de3f67"
+msgstr "Potkal jsi velkou skupinu kostlivců, kteří zrovna vycházejí z tábora žoldáků. Každý z nich si nese nějaký pytel. Co tam asi nakradli?"
+
+msgctxt "object.31.58.1.monster.message"
+msgid "fnv:3e899ba8fa3dffda"
+msgstr "Napadl jsi upíry a všiml sis, že jejich vůdce Nosferatu má u sebe Upíří kutnu."
+
+msgctxt "object.44.14.1.artifact.message"
+msgid "fnv:73f8a73a6aaef9fd"
+msgstr "Blíží se k tobě zombie, které hlídaly tento artefakt. Chceš s nimi o artefakt bojovat?"
+
+msgctxt "object.21.20.1.artifact.message"
+msgid "fnv:9491533b89303471"
+msgstr "Najednou se kolem tebe uzavírá kruh kostlivců. Chceš je porazit a artefakt si vzít?"
+
+msgctxt "object.34.17.1.artifact.message"
+msgid "fnv:917df010cb40bbbe"
+msgstr "Blíží se k tobě zombie, které hlídaly tento artefakt. Chceš s nimi o artefakt bojovat?"
+
+msgctxt "object.22.14.1.monster.message"
+msgid "fnv:f07cba1dab3ad208"
+msgstr "Upíři, kteří nesou vaky se zlatem, váhají, kterou cestou se mají pustit."
+
+msgctxt "object.52.8.1.monster.message"
+msgid "fnv:8becb9e2122a2951"
+msgstr "Upíři, kteří nesou vaky se zlatem, váhají, kterou cestou se mají pustit."
+
+msgctxt "object.45.1.1.artifact.message"
+msgid "fnv:7cab714035d29d01"
+msgstr "Najednou se kolem tebe uzavírá kruh kostlivců. Chceš je porazit a artefakt si vzít?"
+
+msgctxt "event.1.message"
+msgid "fnv:717425c3ba00723b"
+msgstr "Vládce hradu Noční můra naznačil něco o zmizení Upíří kutny (o nepokojích nemrtvých neřekl ani slovo). Pokud však nalezne Upíří kutnu dřív než ty, všechno bude ztraceno a nemrtví ovládnou krajinu."
+
+msgctxt "event.2.message"
+msgid "fnv:956b532e64a18c6b"
+msgstr "Podle informací ze spolehlivého zdroje byl s kutnou viděn Nosferatu a zcela jistě za chvíli zmizí v podzemí, aby unikl z dosahu hradu Noční můra."

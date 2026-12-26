@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: irrational hostility.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:6623485ced3f6b51"
+msgstr "Absurdní nepřátelství "
+
+msgctxt "map.description"
+msgid "fnv:e7ffe99da0570c2e"
+msgstr "Dlouhé roky zde vládl mír. Nepřítomnost válek oslabila tvojí armádu a způsobila, že morálka v celé zemi upadla. Je čas, abys to napravil. Tak vzhůru do práce!"
+
+msgctxt "object.15.11.0.sign.text"
+msgid "fnv:f7206ea127bf5a4c"
+msgstr ""
+"\"Údolí jednorožců\"\n"
+"- jižním směrem.\n"
+"Vstup na vlastní nebezpečí!"
+
+msgctxt "object.35.32.0.sign.text"
+msgid "fnv:f37a07f292380a14"
+msgstr ""
+"\"Údolí jednorožců\"\n"
+"- severním směrem.\n"
+"Vstup na vlastní nebezpečí!"

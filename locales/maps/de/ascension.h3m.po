@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ascension.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:10292829d2962df0"
+msgstr "Himmelfahrt"
+
+msgctxt "map.description"
+msgid "fnv:b65952e96006316f"
+msgstr "Drei Lords, drei Regionen.  Jede Region ist zwar einfach zu halten, aber schwer zu erobern. Seit Ihr Manns genug, Eure Grenzen auszudehnen und Eure lästigen Nachbarn loszuwerden?"
+
+msgctxt "object.13.42.0.sign.text"
+msgid "fnv:0f88d82377e17d60"
+msgstr "Angeln verboten!"

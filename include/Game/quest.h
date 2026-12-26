@@ -10,6 +10,7 @@
 #include <string>
 
 #include "heroid.h"
+#include "maptext.h"
 #include "questtype.h"
 
 class hero;
@@ -22,9 +23,9 @@ public:
     // A hut and a guard use different sets of default text. The
     // constructor chooses one of three variants from the selected set.
     bool m_seerHut;
-    std::string m_proposalText;
-    std::string m_progressText;
-    std::string m_completionText;
+    MapText m_proposalText;
+    MapText m_progressText;
+    MapText m_completionText;
 
     i32 m_textVariant;
     // Last turn on which the quest can be completed. A negative
@@ -91,9 +92,16 @@ protected:
     std::string get_proposal_text() const;
 
 public:
-    std::string get_completion_text() const { return m_completionText; }
+    std::string get_completion_text() const { return shown_text(MAP_TEXT_COMPLETION); }
 
 protected:
+    // One of the formats of seerhut.txt with what this quest asks for.
+    virtual std::string fill(const std::string& format) const = 0;
+    // The proposal, progress or completion on the screen: the author's, or
+    // the default in the selected language, although the saved game holds it in
+    // that of the game's start.
+    std::string shown_text(EMapText kind) const;
+
     // Suffix giving the number of days left to finish the quest.
     std::string get_deadline_text() const;
 };

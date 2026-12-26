@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: search for the grail.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:81fd4b0adf71c394"
+msgstr "Hledání Grálu"
+
+msgctxt "map.description"
+msgid "fnv:6b52f9cf19ee1b25"
+msgstr "Někde v této oblasti je ztracený Grál. Byl jsi pověřen jeho nalezením. Ale pozor - přisluhovači tvých nepřátel po něm pátrají taky."
+
+msgctxt "event.1.message"
+msgid "fnv:e2ec55977e64de78"
+msgstr "Všechny výzkumy byly dokončeny, všechny texty prostudované, všechny příběhy vyslechnuty a tví učenci prohlásili, že Grál se musí nacházet někde v TÉTO oblasti. Najdi ho a přines ho do kteréhokoliv vlastního města. Nesmíš zklamat!"

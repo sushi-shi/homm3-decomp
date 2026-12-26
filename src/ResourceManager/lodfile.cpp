@@ -3,6 +3,7 @@
 #include <string>
 
 #include "lodfile.h"
+#include "Platform/File.h"
 
 // clear frees dataBuffer but keeps the pointer. A read, clear, open and
 // pointAt in this order would free it twice. The game and the editors open
@@ -14,6 +15,11 @@ void LODFile::clear()
     subindex.clear();
     fclose(fileptr);
     delete[] dataBuffer;
+    // The game opened each archive once. A language archive is opened
+    // again after this, and pointAt frees the buffer it finds.
+    dataBuffer = NULL;
+    dataBufferSize = 0;
+    dataItemIndex = -1;
     opened = 0;
 }
 
@@ -42,7 +48,7 @@ i32 LODFile::create(const char* filename)
 
     LODHeader newHeader;
     strcpy(LODFileName, filename);
-    fileptr = fopen(LODFileName, "wb+");
+    fileptr = platform::openFile(LODFileName, "wb+");
     if (!fileptr)
         return 3;
 
@@ -61,6 +67,7 @@ FILE* LODFile::getDataPtr(const char* item_name)
 {
     if (!opened)
         return NULL;
+    platform::beforeLoading();
     Find(0, numEntries, item_name);
     if (matchindex >= 0) {
         fseek(fileptr, subindex[matchindex].offset, SEEK_SET);
@@ -282,10 +289,10 @@ i32 LODFile::open(const char* filename, i32 flags)
         clear();
 
     if (flags & 1)
-        fileptr = fopen(filename,
+        fileptr = platform::openFile(filename,
             "rb");
     else
-        fileptr = fopen(filename,
+        fileptr = platform::openFile(filename,
             "rb+");
     if (!fileptr)
         return 1;
@@ -323,7 +330,7 @@ i32 LODFile::pack()
         return 1;
 
     LODHeader newHeader;
-    packedFile = fopen("packed.lod", "wb+");
+    packedFile = platform::openFile("packed.lod", "wb+");
     if (!packedFile)
         return 1;
 

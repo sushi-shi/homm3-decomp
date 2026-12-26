@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for the town.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:4f5fc0c0b7b4a065"
+msgstr "比武招亲"
+
+msgctxt "map.description"
+msgid "fnv:cf8bd629b294c8dd"
+msgstr "美丽可爱的公主洛丽尔已经到了谈婚论嫁的年纪，可她父亲正为她的婚事发愁。为了女儿下半辈子的幸福，他决定举行一次比武招亲大会，从中物色自己的乘龙快婿。此次比武的胜利条件是：谁能第一个占领雷森弗尔城堡，就将赢得公主的芳心。"

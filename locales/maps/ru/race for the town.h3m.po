@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for the town.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:4f5fc0c0b7b4a065"
+msgstr "Водопады Ритена"
+
+msgctxt "map.description"
+msgid "fnv:cf8bd629b294c8dd"
+msgstr "Принцесса Лорен уже вполне зрелая женщина, но ее отец никак не может подобрать ей жениха.  Что бы быть уверенным в том, что ее будущий муж будет достоин своей жены, король объявил соревнование.  Тот, кто первым захватит Водопады Ритена, получит Лорен в жены."

@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: warlords.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:8403defc11b5e2be"
+msgstr "群雄逐鹿"
+
+msgctxt "map.description"
+msgid "fnv:9c53088ec48194f1"
+msgstr "思丁河和戴菲斯河的交汇处共有八位领主，为了控制这块地方，他们连年混战。战争的胜利者将统治这个地方并可以控制四方的贸易。"

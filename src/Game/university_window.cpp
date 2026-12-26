@@ -1,4 +1,5 @@
 #include "text.h"
+#include "Platform/Rect.h"
 
 #include <stdio.h>
 #include "platform.h"

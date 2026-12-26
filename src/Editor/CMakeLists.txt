@@ -183,6 +183,7 @@ target_link_libraries(MapEditor PRIVATE
   nafxcw.lib
   version.lib
   Victor
-  zlib
-  ResourceManager)
+  ResourceManager
+  Platform
+  zlib)
 homm3_resources(MapEditor h3maped MapEditor.rc)

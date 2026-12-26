@@ -1,0 +1,157 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: back for revenge - allied.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:914753a373afb918"
+msgstr "回來復仇(同盟國)"
+
+msgctxt "map.description"
+msgid "fnv:4cf5d9554cf8461d"
+msgstr "謠傳數千年前最後一批巨獸為了躲避獵人與陷阱的捕獵，逃進深山裡，如今這些巨獸回來復仇了，山頭附近的村莊需要你協助他們殺掉這些古老的野獸。"
+
+#. same: the release has the same text
+msgctxt "town.107.5.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.16.25.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.8.95.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.21.111.0.event.message"
+msgid "fnv:e50159c1d7a2c97c"
+msgstr "你在離傭兵工會不遠的空地上發現一具骷髏，在骷髏骨瘦如材的手裡看到一本魔法書，你知道這具枯骨不會再使用這本書了，便將書拿走，只是心裡還是有些罪惡感。 "
+
+#. same: the release has the same text
+msgctxt "town.140.24.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.111.139.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.76.140.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.99.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "我們聽說你努力想擊敗這些古老的巨獸，我們決定加入你的陣營。"
+
+msgctxt "object.98.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "我們聽說你努力想擊敗這些古老的巨獸，我們決定加入你的陣營。"
+
+msgctxt "object.97.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "我們聽說你努力想擊敗這些古老的巨獸，我們決定加入你的陣營。"
+
+msgctxt "object.95.54.0.event.message"
+msgid "fnv:4be8b882e1ab5290"
+msgstr "我們聽說你努力想擊敗這些古老的巨獸，我們決定加入你的陣營。"
+
+msgctxt "town.128.5.0.event.1.message"
+msgid "fnv:02d4c87bb84e9161"
+msgstr "這座城鎮的居民對你的領導力感到非常滿意，所以決定協助你完成任務。"
+
+#. same: the release has the same text
+msgctxt "town.128.5.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.113.38.0.event.1.message"
+msgid "fnv:83011409b82a5ce0"
+msgstr "這座城鎮的居民很樂意由你來領軍，決定協助你擊敗那些古老的巨獸。"
+
+#. same: the release has the same text
+msgctxt "town.113.38.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "town.50.85.0.event.1.message"
+msgid "fnv:704448e3eb0fafa6"
+msgstr "這座城鎮的居民很樂意由你來領軍，決定協助你擊敗那些古老的巨獸。"
+
+#. same: the release has the same text
+msgctxt "town.50.85.0.event.2.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.91.51.0.monster.message"
+msgid "fnv:bb3e8ad706fda076"
+msgstr "當你命令手下準備衝向前面那一大群巨獸時，一隻巨獸走到前面，用清朗響亮的聲音說：「我們忍受你們的捕獵已經夠久了，好幾個世紀以來，你們任意取走我們的獸皮販售，現在那個時代已經結束了，今天你們就納命來吧！」說完後，牠們就向前衝來了。"
+
+msgctxt "object.115.50.0.event.message"
+msgid "fnv:ed4c7db2757042e4"
+msgstr "你把軍隊停留在你前面離城門不遠的地方，讓他們能夠稍作休息，養精蓄銳以迎接下一場戰役，正當你把皮酒袋拿到嘴邊時，你前面的空氣開始閃爍，你立刻拔劍，用驚人的速度砍向那個人影，只是你的劍卻從那個人影身上直接穿過，你才明白這只是一個幻影，你耐心地等待這個人影離去，但是就在它要離開之前，它說話了：「警告你，這裡不是活人該來的地方。」就如它突然出現一樣，這個人影瞬間消失了。"
+
+msgctxt "object.113.49.0.event.message"
+msgid "fnv:9a69cf3d5143cd50"
+msgstr "你很快地將你的部隊移出城門，戰役進行得很順利，很幸運地，沒有多少傷亡，就在你叫你的部隊要往外移時，前面的空氣又開始閃爍了，又是同一個骷髏頭，知道那只是幻影，不會傷害你，你耐心地等它消失，然而它又說話了：「我已經警告過你，但是你們不聽，現在你們要付出代價了！」接下來發生的事就是你們突然遭到一群鬼龍包圍了。"
+
+msgctxt "object.124.7.0.event.message"
+msgid "fnv:9d087b690bb60802"
+msgstr "站在一條五分鐘錢才清乾淨的道路上，你往前看到數百個的小精靈從樹叢裡出來，齊聲高喊：「不要靠近我們的城堡！」"
+
+msgctxt "object.123.8.0.sign.text"
+msgid "fnv:ac692423b72bf5f3"
+msgstr "小精靈十字路口"
+
+msgctxt "object.104.120.0.sign.text"
+msgid "fnv:ce8f4881f6f36e22"
+msgstr "歡迎光臨水晶島，請盡情享受。"
+
+msgctxt "object.86.55.0.event.message"
+msgid "fnv:bae0139979db9b8c"
+msgstr "當你在山裡健行時，你駐足片刻觀察一下週遭環境，結果發現四周不是枯骨就是被人啃食了一半...的東西...到處都是，你已經靠近巨獸群了，你能夠感受那股殺氣了。"
+
+msgctxt "object.99.56.0.event.message"
+msgid "fnv:7977bc1ab5948acc"
+msgstr "當你接近最後一道門時，你和部隊停下來聽到如雷的巨響，打雷嗎？在這樣晴朗的天氣裡嗎？這完全不合常理，知道你現在無法回頭了，你決定檢閱召集你的部隊，勇往直前接受你們的命運。"
+
+msgctxt "object.92.52.0.event.message"
+msgid "fnv:202be1639633c224"
+msgstr "當你抵達一座丘陵的頂端時，你聽到雷聲越來越大，巨響突然向你們襲擊而來，原來不是雷聲，而是數百隻巨獸的狂吼聲，情況可能比你預期的棘手些。"
+
+#. same: the release has the same text
+msgctxt "town.23.51.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.98.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b5e92e035f39f882"
+msgstr "數千年前人們為了巨獸的獸皮而獵殺巨獸，至今這些獸皮仍然價值斐然，人們如此喜愛巨獸皮，以致於牠們幾近絕種，僅存的一批巨獸就逃往深山裡，從此沒有人再見過牠們。大多數的人確實相信巨獸已經絕種了，一直到有天牠們大舉危害山林附近的村莊，人們才開始感到害怕。這些村民需要你協助他們擊退這些古老巨獸，任務必須在五個月內完成，否則這些巨獸將會完全摧毀這個地區的所有村落。"
+
+msgctxt "event.2.message"
+msgid "fnv:760fc62fe1e5cc1e"
+msgstr "你的收稅員已經收好稅，並已將錢繳入你的國庫裡。"
+
+msgctxt "event.3.message"
+msgid "fnv:693c9618e46dbdc6"
+msgstr "天剛破曉你們就開始拔營，就在你們啟程不久，你聽到有馬蹄聲靠近，一位騎士從樹叢中竄出，將馬停在你正前方，交給你一封信，信裡這樣寫道：「有兩個城鎮已經被摧毀了，你必須趕快找出那些巨獸，因為牠們正在大肆破壞這塊土地，我不管你如何進行或是你派誰去把牠們揪出來。切記！牠們實際上比外表聰明許多，每次他們攻擊一個城鎮，我們就派斥候跟蹤牠們，最後都沒有結果，我們是在與一群我們無法掌握的敵人作戰，請你加緊腳步！」你很快地寫了回信交給這位使者，命令一位士兵給他一些新鮮的補給品，他便離去了。"
+
+msgctxt "event.4.message"
+msgid "fnv:b3ade23eb17efd32"
+msgstr "到目前為止這些巨獸仍然一直隱藏在山裡，謠傳這些巨獸的攻擊不僅越來越頻繁，下山的巨獸總數也很驚人，不清楚國王想要什麼，你決定派一些使者過去，希望他已經想好要採取什麼行動。"
+
+msgctxt "event.5.message"
+msgid "fnv:951d77ff8c168cf3"
+msgstr "事情已經水落石出了，巨獸可以在你的斥候面前突然消失，主要是因為牠們能夠穿透邊境城門，可是你的屬下無法穿過，你終於有些著落了，不想讓國王等候太久，你馬上寫信告訴他你所發現的事，派使者將信送去給國王。"

@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: barbarian breakouta.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:402481c1caa2f547"
+msgstr "Набег варваров (С)"
+
+msgctxt "map.description"
+msgid "fnv:8e84d690ff9f4c72"
+msgstr "Ставьте вашу армию под ружье, не ждите, пока варвары перейдут границу резервации и обрушатся на вас. Будьте начеку: их терпение лопнет скорее, чем вы думаете. Нужно что-то делать!"
+
+msgctxt "rumour.1"
+msgid "fnv:d259250b8f2f5994"
+msgstr "Вы можете послать ресурсы союзнику, или ... продлить агонию врага."
+
+msgctxt "town.28.11.0.name"
+msgid "fnv:0e301024792baec0"
+msgstr "Стремгас"
+
+msgctxt "town.16.26.1.name"
+msgid "fnv:195337bbe5f92c5e"
+msgstr "Стремгес"
+
+msgctxt "event.1.message"
+msgid "fnv:c26d19c43ec91a43"
+msgstr "Необходимо срочно привести войска в боевую готовность. Варвары, загнанные в резервацию, думают лишь о том, как отвоевать у вас свои земли. Им надоело ждать!"

@@ -1,18 +1,17 @@
 #ifndef HOMM3_BINKMANAGER_H
 #define HOMM3_BINKMANAGER_H
 
-#include <bink.h>
-
 #include "fixed_ints.h"
+#include "Platform/Video.h"
 
-extern BINKSUMMARY BinkSummary;
+extern platform::MovieSummary BinkSummary;
 
 namespace BinkManager {
 // Campaign previews save and restore both video handles, the target
 // bitmap and the playback state.
     struct BinkManagerStruct {
-        HBINK bink;
-        HBINK bink2;
+        platform::BinkMovie bink;
+        platform::BinkMovie bink2;
         u16* screen;
         i32 pitch;              // byte stride
         i32 height;
@@ -30,7 +29,7 @@ namespace BinkManager {
     extern bool needsUpdate;
     extern u8 PlayingBink;
 
-    HBINK GetBinkFilePtr(const char* filename, i32 binkOptions);
+    platform::BinkMovie GetBinkFilePtr(const char* filename, i32 binkOptions);
     void SetPixelFormat(u32 redMask,
                         u32 greenMask,
                         u32 blueMask);

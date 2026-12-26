@@ -1,0 +1,326 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the mandate of heaven.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:0476fbd277fe4198"
+msgstr "Błogosławieństwo niebios"
+
+msgctxt "map.description"
+msgid "fnv:5a9bcf2d51a2d815"
+msgstr "Diabły zaatakowały! Musisz przywrócić Błogosławieństwo Niebios upadającej dynastii Ironfist."
+
+msgctxt "player.3.start.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "Królowa"
+
+#. same: the release has the same text
+msgctxt "town.74.68.0.name"
+msgid "fnv:92eb4ede5760604b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.116.50.0.name"
+msgid "fnv:bb99f787ffce837b"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.124.105.0.name"
+msgid "fnv:0840d601608e78ea"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.112.94.0.name"
+msgid "fnv:bb8de05824f593fd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.139.72.0.name"
+msgid "fnv:04e601aea907834c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.37.44.0.name"
+msgid "fnv:eea8971114fd09a6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.66.90.0.name"
+msgid "fnv:056751b67ae26af4"
+msgstr ""
+
+msgctxt "object.49.94.0.event.message"
+msgid "fnv:4618c7d10400a708"
+msgstr "Wchodzisz do niewielkiej kapliczki, skąd bije ciepło i ukojenie. Nagle niebo otwiera się i bogowie zsyłają na ciebie światło. Witaj w Kaplicy Bogów."
+
+#. same: the release has the same text
+msgctxt "town.82.43.0.name"
+msgid "fnv:04f23c13e8ffdcba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.46.76.0.event.message"
+msgid "fnv:6fa3c35d90903dcf"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.120.88.0.event.message"
+msgid "fnv:b209503190a45502"
+msgstr ""
+
+msgctxt "object.17.77.0.sign.text"
+msgid "fnv:72104c68d7a3e119"
+msgstr "Witaj w Dragonsand"
+
+#. same: the release has the same text
+msgctxt "object.141.63.0.event.message"
+msgid "fnv:2c8eb5e6a720b253"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.110.18.0.event.message"
+msgid "fnv:9c93f6245450df6f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.19.90.0.event.message"
+msgid "fnv:14552b3b7d779fed"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.28.24.0.event.message"
+msgid "fnv:7eb63d52673f654d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.77.28.0.name"
+msgid "fnv:41adb408d64cee1a"
+msgstr ""
+
+msgctxt "town.7.16.0.name"
+msgid "fnv:009dfef6643345d2"
+msgstr "Mrowisko"
+
+msgctxt "object.7.33.0.sign.text"
+msgid "fnv:18fb30cca232e038"
+msgstr "Wschód - Sweetwater"
+
+#. same: the release has the same text
+msgctxt "object.17.36.0.event.message"
+msgid "fnv:f1e46330e7ab37b0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.62.66.0.sign.text"
+msgid "fnv:376724f09c558686"
+msgstr ""
+
+msgctxt "object.81.52.0.sign.text"
+msgid "fnv:f65b688acb1ba913"
+msgstr "Mroczna gildia"
+
+#. same: the release has the same text
+msgctxt "object.115.110.0.sign.text"
+msgid "fnv:9dc253c7d7bca41d"
+msgstr ""
+
+msgctxt "object.89.31.0.sign.text"
+msgid "fnv:bbbccd02db37581b"
+msgstr "Twierdza lorda"
+
+msgctxt "object.127.34.0.sign.text"
+msgid "fnv:f393c85d13026eb9"
+msgstr "Podziemia zamku Alamos"
+
+msgctxt "object.109.43.0.sign.text"
+msgid "fnv:ce5cc30a8259ccb1"
+msgstr "Zamek Silverhelm"
+
+msgctxt "object.91.116.0.sign.text"
+msgid "fnv:013d7b2933d06c52"
+msgstr "Włości Corlagon"
+
+msgctxt "object.99.107.0.sign.text"
+msgid "fnv:7aaf1b10b972b69d"
+msgstr "Kopalnie żelaza Snerglas"
+
+msgctxt "object.105.108.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "Świątynia Baa"
+
+msgctxt "object.115.118.0.sign.text"
+msgid "fnv:383baca050cf5809"
+msgstr "Smocze jaskinie"
+
+msgctxt "object.31.87.0.sign.text"
+msgid "fnv:120d55ffb7fc2ff4"
+msgstr "Grobowiec Varna"
+
+msgctxt "object.34.108.0.sign.text"
+msgid "fnv:c7cde754c0e21437"
+msgstr "Pustynna oaza Abdula"
+
+msgctxt "object.5.137.0.sign.text"
+msgid "fnv:e99e86e4f7978165"
+msgstr "Wielka świątynia Baa"
+
+msgctxt "object.12.126.0.sign.text"
+msgid "fnv:c37eae0851b04be0"
+msgstr "Witaj na wyspie pustelnika"
+
+msgctxt "object.51.68.0.sign.text"
+msgid "fnv:c1d110bc2c5e41be"
+msgstr "Świątynia węża"
+
+msgctxt "object.32.55.0.sign.text"
+msgid "fnv:67d15336fb96a837"
+msgstr "Podziemia zamku Kriegspire"
+
+msgctxt "object.50.48.0.sign.text"
+msgid "fnv:1e1366f055264d08"
+msgstr "Największa świątynia Baa"
+
+msgctxt "object.8.67.0.sign.text"
+msgid "fnv:9a5ebd5a5ee000c9"
+msgstr "Witaj w Edenbrook"
+
+msgctxt "object.22.67.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Świątynia Baa"
+
+msgctxt "object.45.22.0.sign.text"
+msgid "fnv:2b181d9aef729249"
+msgstr "Laboratorium Agara"
+
+msgctxt "object.57.75.0.sign.text"
+msgid "fnv:b5c7ff2fa504d622"
+msgstr "Grobowice Ethrica Szalonego"
+
+msgctxt "object.68.81.0.sign.text"
+msgid "fnv:600439629c091758"
+msgstr "Smocza baszta"
+
+#. same: the release has the same text
+msgctxt "object.57.80.0.event.message"
+msgid "fnv:63d7f05245b5a54a"
+msgstr ""
+
+msgctxt "object.107.60.0.sign.text"
+msgid "fnv:3be93430d017d67f"
+msgstr "Świątynia Tsantsa"
+
+msgctxt "object.100.78.0.sign.text"
+msgid "fnv:b94b098fc8ec7108"
+msgstr "Świątynia Słońca"
+
+msgctxt "object.111.73.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Świątynia Baa"
+
+msgctxt "object.92.84.0.sign.text"
+msgid "fnv:b6063aa08a73e26c"
+msgstr "Świątynia Pięści"
+
+msgctxt "object.116.104.0.sign.text"
+msgid "fnv:ed1e3a8c2882dbf1"
+msgstr "Opuszczona świątynia "
+
+msgctxt "object.101.102.0.sign.text"
+msgid "fnv:fd4d687a664ae48e"
+msgstr "Kryjówka mrocznej gildii"
+
+msgctxt "object.102.89.0.sign.text"
+msgid "fnv:8815cc6fcfa971ff"
+msgstr "Hall władców ognia"
+
+msgctxt "object.81.111.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "Świątynia Baa"
+
+msgctxt "object.90.95.0.sign.text"
+msgid "fnv:215cb72e3ac81127"
+msgstr "Jaskinie Snerglea"
+
+#. same: the release has the same text
+msgctxt "object.16.67.0.event.message"
+msgid "fnv:762a8b4fe583d5f4"
+msgstr ""
+
+msgctxt "object.91.47.0.sign.text"
+msgid "fnv:015fcde9a6e0dcb8"
+msgstr "Monolit"
+
+msgctxt "object.36.33.0.sign.text"
+msgid "fnv:bb1f39307ea25eb1"
+msgstr "Leże smoczych jeźdźców"
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:4adcb5977d6bb6cd"
+msgstr "Witaj w White Cap"
+
+#. same: the release has the same text
+msgctxt "town.138.32.0.name"
+msgid "fnv:aeb696be1d86cab4"
+msgstr ""
+
+msgctxt "object.66.94.0.sign.text"
+msgid "fnv:f4d9b65ed2cc7ed5"
+msgstr "Podziemia zamku Darkmoor"
+
+#. same: the release has the same text
+msgctxt "object.96.87.0.sign.text"
+msgid "fnv:1c21cb94c1a5bc6b"
+msgstr ""
+
+msgctxt "object.37.70.0.sign.text"
+msgid "fnv:f3ef048c132359df"
+msgstr "Wilcze leże"
+
+#. same: the release has the same text
+msgctxt "object.95.114.0.event.message"
+msgid "fnv:0bf97e0074c18c79"
+msgstr ""
+
+msgctxt "object.95.116.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "Świątynia Baa"
+
+#. same: the release has the same text
+msgctxt "town.34.68.0.name"
+msgid "fnv:19cf2206501667b7"
+msgstr ""
+
+msgctxt "object.5.21.0.hero.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "Królowa"
+
+#. same: the release has the same text
+msgctxt "object.122.54.0.event.message"
+msgid "fnv:34d328479e901b86"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.104.89.0.event.message"
+msgid "fnv:17b6632ffd804c2a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "object.79.26.0.event.message"
+msgid "fnv:a8fdf4f6789ce4b3"
+msgstr ""
+
+msgctxt "object.137.79.0.sign.text"
+msgid "fnv:30b26bdc76cd1fc7"
+msgstr "Posterunek Silverhelmów"
+
+#. same: the release has the same text
+msgctxt "object.55.94.1.sign.text"
+msgid "fnv:ca88026e581b7968"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:d545a9a042238dad"
+msgstr "Diabły najechały Enroth, Król Roland zaginął. Stary Falgar wyszkolił cię w wybranej dziedzinie i obarczył obowiązkiem pokonania Diabłów oraz odzyskania Błogosławieństwa Niebios dynastii Ironfist."

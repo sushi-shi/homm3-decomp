@@ -7,6 +7,7 @@
 #include "bitmap16.h"
 
 #include "bitmap816.h"
+#include "drawprobe.h"
 #include "hsv.h"
 #include "pcx.h"
 
@@ -69,7 +70,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
     : resource(name, RType_bitmap16),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    char fileName[MAX_PATH + 1];
+    char fileName[_MAX_PATH + 1];
     strcpy(fileName, path);
     strcat(fileName, name);
     importPCXFile(fileName);
@@ -372,6 +373,7 @@ void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h)
 
     if (!w || !h)
         return;
+    HOMM3_PROBE_DIMMING(PROBE_SHADOW, 0, this, x, y, w, h);
 
     u32 shift_mask =
         (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
@@ -404,6 +406,7 @@ void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
 
     if (!w || !h)
         return;
+    HOMM3_PROBE_DIMMING(PROBE_SHADOW, mask, this, x, y, w, h);
 
     u32 shift_mask =
         (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))

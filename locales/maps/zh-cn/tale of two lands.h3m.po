@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: tale of two lands.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:385b50fc17958a42"
+msgstr "野心之战"
+
+msgctxt "map.description"
+msgid "fnv:9c1ca5c017982549"
+msgstr "整个世界被分为两个大陆，你要做的就是将它们统一在你的意志之下。"
+
+msgctxt "object.20.14.0.sign.text"
+msgid "fnv:3a82c0af45b3c0e7"
+msgstr "最北面"
+
+msgctxt "object.104.19.0.sign.text"
+msgid "fnv:8c5379c58cda7fe6"
+msgstr "最北面"
+
+msgctxt "object.102.124.0.sign.text"
+msgid "fnv:6f4cc671757b9a08"
+msgstr "最南面"
+
+msgctxt "object.35.115.0.sign.text"
+msgid "fnv:b767663349cdd43b"
+msgstr "最南面"
+
+msgctxt "object.34.78.0.sign.text"
+msgid "fnv:3bbf936dad4d080c"
+msgstr "知识的殿堂"
+
+msgctxt "object.95.64.0.sign.text"
+msgid "fnv:b58fd1e512cdb27c"
+msgstr "知识的殿堂"
+
+msgctxt "object.34.67.1.guard.proposal"
+msgid "fnv:f15de5c30b753e77"
+msgstr "卫兵说道：“只有经验值够多的英雄才能通过。”"
+
+msgctxt "object.40.57.1.guard.proposal"
+msgid "fnv:53372deccfc9907b"
+msgstr "卫兵说道：“只有力量与知识足够高的英雄才能通过。”"
+
+msgctxt "object.51.57.1.guard.proposal"
+msgid "fnv:739dd20dfec9f1e4"
+msgstr "卫兵说道：“只有攻击力与防御力足够高的英雄才能通过。”"
+
+msgctxt "object.116.71.1.guard.proposal"
+msgid "fnv:739e2b1d9cfea0dd"
+msgstr "卫兵说道：“只有等级足够高的英雄才能通过。”"
+
+msgctxt "object.109.87.1.guard.proposal"
+msgid "fnv:4faf245186e4368c"
+msgstr "卫兵说道：“只有经验值够多的英雄才能通过。”"
+
+msgctxt "event.1.message"
+msgid "fnv:a15cc16f00540fac"
+msgstr "你能实现自己的野心吗？所有的人都拭目以待。"
+
+msgctxt "event.2.message"
+msgid "fnv:ed1af46c6df8d8d6"
+msgstr "为了进行战争，你提高了税率，这样就得到了许多资源。"
+
+msgctxt "event.3.message"
+msgid "fnv:1b299a7ddbaaf4d6"
+msgstr "每月的最后一天是休息日，在这天没有人会工作，所以你没钱可收，也找不到人来建设城堡。"

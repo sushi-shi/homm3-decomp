@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: manifest destiny.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:cf891bca644c976a"
+msgstr "天命"
+
+msgctxt "map.description"
+msgid "fnv:c4aab63d3df017fc"
+msgstr "鄰近的土地都已經愈來愈擁擠，只有一個王國適合統治其他的人，是到了該讓其他的貴族知道，你才是這塊土地中命定的統治者的時候了。"
+
+msgctxt "event.1.message"
+msgid "fnv:2c94039873d38a2d"
+msgstr "你已經提出挑戰，並且也配置了你的駐紮守軍，現在已到了該出去履行天命的時候了。誰能控制資源，誰就能夠統治這個國家，但請確保這個人就是你！"

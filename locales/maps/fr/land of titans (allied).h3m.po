@@ -1,0 +1,102 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: land of titans (allied).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:b6beb8b91463fd45"
+msgstr "La Terre des Titans (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:43c61701268278e6"
+msgstr "Le Roi Titan a lancé un défi : si vous le battez en moins de 5 mois, vous dirigerez sa terre. Serez-vous capable de le vaincre en si peu de temps, ou serez-vous balayé comme tous les autres?"
+
+msgctxt "rumour.1"
+msgid "fnv:7f896cb84a154d4b"
+msgstr "Tous les éléments de Légion sont cachées en territoire Titan."
+
+msgctxt "rumour.2"
+msgid "fnv:2c40db1a8f63ea30"
+msgstr "Le Roi Titan passe le plus clair de son temps dans son château."
+
+msgctxt "object.65.44.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Ici, la Terre des Titans, accès réservé aux personnes autorisées. Dans le cas contraire, préparez-vous à mourir."
+
+msgctxt "object.37.86.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "Des Titans loyaux envers leur Roi vous attaquent."
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:14efbd2c02bf11bc"
+msgstr "Des Titans loyaux envers leur Roi vous ont tendu une embuscade."
+
+msgctxt "object.53.101.0.seer.proposal"
+msgid "fnv:463dcb6f4dd5d9ce"
+msgstr "Un vieux Titan, assis sur une chaise antique, vous dit : \"Je recherche l'ensemble des éléments de légion depuis quelques années déjà. Je me fais vieux, et si vous les trouvez pour moi, je vous donnerai le Heaume de l'Illumination\"."
+
+#. same: the release has the same text
+msgctxt "town.17.93.0.name"
+msgid "fnv:bb9a2155b015e96c"
+msgstr ""
+
+msgctxt "object.63.45.0.event.message"
+msgid "fnv:72b4ab24f2d69b08"
+msgstr "Vous voyez au sol une empreinte géante souillée de sang."
+
+msgctxt "object.15.95.0.sign.text"
+msgid "fnv:f11ed6806721497b"
+msgstr ""
+"Château d'hiver du Roi Tyfus.\n"
+"Revenez l'an prochain, il n'est pas ici.\n"
+"Merci de votre compréhension."
+
+msgctxt "object.18.40.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Ici, la Terre des Titans, accès réservé aux personnes autorisées. Dans le cas contraire, préparez-vous à mourir."
+
+msgctxt "object.65.75.0.sign.text"
+msgid "fnv:1677ecb69c1e72d5"
+msgstr "Ici, la Terre des Titans, accès réservé aux personnes autorisées. Dans le cas contraire, préparez-vous à mourir."
+
+msgctxt "object.2.76.0.seer.proposal"
+msgid "fnv:281d733313b446cc"
+msgstr "Un vieux titan vous accueille. Il s'enfonce dans un fauteuil et vous annonce : \"le glaive des titans qui appartient à ma famille depuis des générations a été volé. Si vous le retrouvez pour nous, nous vous aiderons dans votre quête pour abattre ce roi qui refuse de nous aider. Nous retrouverions bien le glaive nous-mêmes, mais le roi nous a refusé le droit de quitter cette hutte. Aidez-nous\"."
+
+msgctxt "object.2.76.0.seer.completion"
+msgid "fnv:841df2ad5912806d"
+msgstr "Nous vous remercions d'avoir retrouvé notre héritage. Comme promis, nous vous aiderons à vaincre ce roi injuste."
+
+msgctxt "object.21.82.1.monster.message"
+msgid "fnv:221de5cdde4e6662"
+msgstr "Le roi et sa suite attaquent!"
+
+msgctxt "object.19.92.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "Des Titans et leurs consorts gardent cet objet magique. Voulez-vous les combattre?"
+
+msgctxt "object.22.85.1.artifact.message"
+msgid "fnv:a701ee6eb8c6b536"
+msgstr "Des Titans et leurs consorts gardent cet objet magique. Voulez-vous les combattre?"
+
+msgctxt "object.12.101.1.sign.text"
+msgid "fnv:4e5fef2d07f1e793"
+msgstr "Bienvenue dans la demeure du Roi Tyfus... Préparez-vous à mourir."
+
+msgctxt "event.1.message"
+msgid "fnv:2ba0687bc4bb2c6a"
+msgstr "Le Roi Titan a lancé un défi à tous les braves : celui qui parviendra à le vaincre en moins de 5 mois sera le nouveau roi. Mais vos conseillers estiment qu'il est préférable de régler son compte à votre voisin avant d'entreprendre votre véritable quête. "
+
+msgctxt "event.2.message"
+msgid "fnv:93e10a032e378d0a"
+msgstr "Après considération, vous et votre partenaire décidez de séparer les terres après la mort du Roi des Titans."
+
+msgctxt "event.3.message"
+msgid "fnv:05fead752dd93f77"
+msgstr "Vos éclaireurs signalent la présence d'une entrée de souterrain au nord-est de la Terre des Titans, qui pourrait vous permettre d'y accéder."
+
+msgctxt "event.4.message"
+msgid "fnv:8120fd54c4d0e3a4"
+msgstr "Les éclaireurs confirment que le passage mène à un tunnel amenant à une autre terre, où se trouve la tente de quête dont vous avez besoin pour accéder à la Terre des Titans. Vos conseillers suggèrent que vous vous y rendiez dès que possible. Cinq mois seront vite écoulés."

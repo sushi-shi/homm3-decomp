@@ -54,6 +54,13 @@ The pictures are written once. Delete `build\vs\retail` to write them again.
 
 [Heroes3.props](../src/Heroes3.props) holds the settings of all projects.
 
+The project `Platform` ([src/Platform/Windows](../src/Platform/Windows)) has
+every call to Windows, DirectDraw and the sound, movie and mouse libraries. The
+game and the editors link it. It is the only project with the headers of those
+libraries on its include path, and it compiles for `__cdecl`, which its
+functions name with `PLATFORM_CALL`, because the game itself is compiled for
+`__fastcall`.
+
 **Floating point.** Visual C++ 6.0 computes on the x87 with 53 bits. The
 projects use `/arch:IA32 /fp:precise`, which does the same. A test program
 compared the two for 21 kinds of expression, most of them with 3000 random

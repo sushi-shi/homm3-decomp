@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: vial of life.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:1e2fa1cb3c2f687c"
+msgstr "生命之瓶"
+
+msgctxt "map.description"
+msgid "fnv:c9916c15089d375b"
+msgstr "克雷国王得了一种怪病，这种病只有用活力圣瓶才能治愈。请找到这个圣瓶，治好国王的病。"
+
+msgctxt "rumour.1"
+msgid "fnv:809674233786d070"
+msgstr "是吸血鬼把这个玻璃瓶藏起来了。"
+
+msgctxt "rumour.2"
+msgid "fnv:62e5e4cf1bfdda49"
+msgstr "这些小岛由一些巨石连接。"
+
+msgctxt "rumour.3"
+msgid "fnv:94b55c24f38ab159"
+msgstr "莱森巨龙守卫着活力圣瓶，它绝不会饶恕企图偷盗圣瓶的人。"
+
+msgctxt "town.15.24.0.name"
+msgid "fnv:aab56d214f7e6797"
+msgstr "克拉姆"
+
+msgctxt "town.90.45.0.name"
+msgid "fnv:aac36e214f8aa6a6"
+msgstr "克里恩"
+
+msgctxt "object.89.95.0.sign.text"
+msgid "fnv:2d93a55a0b5abefe"
+msgstr "避难之岛，欢迎到来！"
+
+msgctxt "object.5.93.0.sign.text"
+msgid "fnv:215ea41614862816"
+msgstr "避难之岛2，欢迎到来！"
+
+msgctxt "object.56.26.0.sign.text"
+msgid "fnv:146de77e5b815df3"
+msgstr "当前的居民---费纳火神---333 年内不出租。"
+
+msgctxt "town.59.16.0.name"
+msgid "fnv:aab56e214f7e694a"
+msgstr "克雷"
+
+msgctxt "event.1.message"
+msgid "fnv:d2ce203d6b9ac366"
+msgstr "克雷国王需要活力圣瓶里的生命血液来治愈疾病。只要第一个找到它并将之交给国王，你就能获得胜利。"

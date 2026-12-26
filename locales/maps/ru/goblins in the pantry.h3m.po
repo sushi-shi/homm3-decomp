@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: goblins in the pantry.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:fd252c7c8c21e8b3"
+msgstr "Гоблины в кладовой"
+
+msgctxt "map.description"
+msgid "fnv:4d38f1a47f11507c"
+msgstr "Деревня гоблинов - это ключ для контроля над этим регионом. Ты должен склонить их на свою сторону до того, как это сделают твои противники."
+
+msgctxt "object.42.19.0.monster.message"
+msgid "fnv:ef9d244b98de52bd"
+msgstr "Мы преклоняемся только перед силой. Победи нас, и тогда мы присоединимся к тебе."
+
+msgctxt "object.28.19.0.monster.message"
+msgid "fnv:fa14b38dd467c6ec"
+msgstr "Мы готовы сражаться. Ты собираешься сразится с нами, или убежишь как трус?"
+
+msgctxt "event.1.message"
+msgid "fnv:bd89be90ac828cbd"
+msgstr "В этой стране обитает великое множество племен гоблинов. Все племена в регионе охраняются только одним гарнизоном, расположенным на краю, у входа Торжества Жизни. Ты должен убедить это племя перейти на твою сторону. Проблема состоит в том, что еще три Варвара пытаются сделать то же самое."

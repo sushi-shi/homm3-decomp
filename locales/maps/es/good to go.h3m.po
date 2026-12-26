@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "El duelo"
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "Para evitar las frecuentes guerras entre las distintas naciones, el Emperador ha reservado una pequeña región donde las naciones en disputa podrán dirimir sus diferencias. Empiezas con un castillo completamente equipado, para que te puedas concentrar en destruir a tu oponente. ¡Buena suerte!"
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "El duelo acaba de comenzar, y no terminará hasta que sólo quede uno de los dos contrincantes. Como parte del ritual de combate, tienes el número suficiente de recursos para enfrentarte a la guerra."
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "Ten cuidado, los nativos tratarán de impedir tu victoria."

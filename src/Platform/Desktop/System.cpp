@@ -1,0 +1,47 @@
+// What Linux and the Mac do alike.
+#include "../Hosted/System.h"
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <execinfo.h>
+#include <iterator>
+#include <thread>
+
+namespace platform::system {
+
+void sleepUntil(std::chrono::steady_clock::time_point moment)
+{
+    std::this_thread::sleep_until(moment);
+}
+
+// The system runs beside the program.
+void giveTurn() {}
+
+void setSdlHints()
+{
+    // About 12 ms a block: a sound starts with what is seen.
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "512");
+}
+
+audio::SoundPointer movieSound(movie::Movie& movie)
+{
+    return movie.sound();
+}
+
+void writeBacktrace(std::FILE* file)
+{
+    void* calls[16];
+    std::fflush(file);
+    backtrace_symbols_fd(calls, backtrace(calls, 16), fileno(file));
+}
+
+void callers(void** addresses, i32 count)
+{
+    // The first two are this function and its caller.
+    void* calls[18];
+    const i32 found = backtrace(calls, static_cast<i32>(std::size(calls)));
+    std::copy_n(calls + 2, std::clamp(found - 2, 0, count), addresses);
+}
+
+}

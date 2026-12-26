@@ -22,12 +22,16 @@ enum EMapCoordinate { NO_MAP_COORDINATE = 0xff };
 struct type_point {
 public:
     i16 x : 10;
+    // No coordinate uses these bits. Saved games hold whole points, so they
+    // are clear.
+    i16 m_unusedX : 6;
     i16 y : 10;
     i16 z : 4;
+    i16 m_unusedZ : 2;
 
-    type_point() {}
+    type_point() : x(0), m_unusedX(0), y(0), z(0), m_unusedZ(0) {}
 
-    type_point(i16 new_x, i16 new_y, i16 new_z)
+    type_point(i16 new_x, i16 new_y, i16 new_z) : m_unusedX(0), m_unusedZ(0)
     {
         x = new_x;
         y = new_y;

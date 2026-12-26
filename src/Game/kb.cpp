@@ -70,6 +70,12 @@
 #include "townmgr.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "Platform/Clock.h"
+#include "Platform/Notice.h"
+#include "Platform/Random.h"
+#include "Platform/Sound.h"
+#include "language.h"
+#include "packed_words.h"
 
 TDialogBox* GetCurrentNormalDialog();
 
@@ -355,7 +361,7 @@ static void DeleteMainClasses()
 // The Windows startup path shows the error before exiting.
 static void EarlyShutdown(const char* cTitle, const char* cBody)
 {
-    MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
+    platform::showNotice(hwndApp, cBody, cTitle, platform::noticeError);
     exit(0);
 }
 
@@ -384,14 +390,14 @@ static void SetupCDRom()
 
     case CD_ROM_GAME_DIRECTORY_MISSING:
         EarlyShutdown(
-            "Startup error",
+            language::Tr("startup.error.title"),
             (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
         exit(0);
         // fall through
 
     case CD_ROM_DATA_FILES_MISSING:
         EarlyShutdown(
-            "Startup error",
+            language::Tr("startup.error.title"),
             (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
         exit(0);
     }
@@ -418,25 +424,27 @@ i32 EarlySetup()
         gConfig.wc.bFullScreen = 1;
         WritePrefs();
     }
+    language::ReadSettings();
     ResourceManager::SetPath(
         ".\\DATA\\");
     if (!ResourceManager::Open(true, true, &openResult)) {
         if (openResult == ResourceManager::openErrorRequiredArchive)
-            ShutDown("Files from Heroes III are missing.   " "Please reinstall Heroes III.");
+            ShutDown(language::Tr("startup.error.files_missing"));
         else
-            ShutDown("Unable to initialize resources - possible disk problem.");
+            ShutDown(language::Tr("startup.error.resources"));
     }
     if (!LoadGameData())
-        ShutDown("Initialization failed!");
+        ShutDown(language::Tr("startup.error.failed"));
     gpGame->worldMap.read_base_types();
     AI_initialize();
+    language::Startup();
     if (!InterpretCommandLine())
         return 1;
     iCDRomErr = SetupCDDrive();
     if (!LoadAnimHeaders())
-        ShutDown("Unable to initialize resources - possible disk problem.");
+        ShutDown(language::Tr("startup.error.resources"));
     if (!LoadSoundHeaders())
-        ShutDown("Unable to initialize resources - possible disk problem.");
+        ShutDown(language::Tr("startup.error.resources"));
     if (iCDRomErr == CD_ROM_READY) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
@@ -486,6 +494,10 @@ void CreditsWait()
     background = new Bitmap16Bit(panelWidth, panelHeight);
     if (!background)
         MemError();
+    // Retail bug: the copy below skips pixels of value 1, and the main menu's
+    // picture has one behind the credits. The original left there what the
+    // new bitmap's memory held.
+    background->FillRect(0, 0, background->GetWidth(), background->GetHeight(), 1);
     gpWindowManager->screenBitmap->Draw(
         panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
         gpWindowManager->screenBitmap->GetHeight(), background->GetMap(),
@@ -619,7 +631,7 @@ void LostGame()
     VideoOpen(VIDEO_ID_LOSE_GAME, 0, 0, 0, 0, 0, true, true);
     gpSoundManager->StartMP3("UltimateLose", MILES_PLAY_ONCE);
     for (i32 i = 0; i < 3; i++) {
-        Sleep(500);
+        platform::sleep(500);
         gpSoundManager->service_sounds();
     }
     gpInputManager->Flush();
@@ -648,9 +660,9 @@ void LostGame()
     i32 status;
     do {
         gpSoundManager->service_sounds();
-        Sleep(100);
-        status = AIL_stream_status(MP3stream);
-    } while (MP3stream && !done && status == SMP_PLAYING);
+        platform::sleep(100);
+        status = platform::musicStatus(MP3stream);
+    } while (MP3stream && !done && status == platform::soundPlaying);
 }
 
 // oldmain formats the completed game's turn count here.
@@ -707,7 +719,7 @@ i32 oldmain()
     i32 command = NO_GAME_COMMAND;
 
     if (gpExec->InitSystem())
-        ShutDown("Initialization failed!");
+        ShutDown(language::Tr("startup.error.failed"));
 
     KBChangeMenu(gDefaultMenu);
 
@@ -798,7 +810,7 @@ i32 oldmain()
     }
 
     if (gpHighScoreManager->Open(-1))
-        ShutDown("Initialization failed!");
+        ShutDown(language::Tr("startup.error.failed"));
 
     gpMouseManager->ShowPointer(false);
 
@@ -1383,8 +1395,8 @@ static i32 DoSinglePlayerWindow()
                     gpGame->sSetup.cFilename,
                     gpGame->sMapHeader.iVersion,
                     MAP_FORMAT_SHADOW_OF_DEATH);
-            MessageBoxA(hwndApp, message, "DoSingleSelectionWindow",
-                        MB_OK);
+            platform::showNotice(hwndApp, message, "DoSingleSelectionWindow",
+                                 platform::noticePlain);
         }
 #endif
         strcpy(gMapName, gpGame->sSetup.cFilename);
@@ -1622,7 +1634,7 @@ i32 ExitNormalDialog(message& msg)
         break;
     case NORMAL_DIALOG_CHOOSE:
     case NORMAL_DIALOG_CHOOSE_OPTIONAL:
-        if (rand() % 2 == 0)
+        if (platform::msvcRand() % 2 == 0)
             gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_1;
         else
             gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_2;
@@ -1719,8 +1731,8 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
             // The low word identifies the artifact. Scrolls carry their
             // spell in the high word.
             type_artifact artifact(eArtifactNone);
-            artifact.type = static_cast<TArtifact>(LOWORD(m_qualifier));
-            artifact.spell = SpellID(HIWORD(m_qualifier));
+            artifact.type = static_cast<TArtifact>(lowWord(m_qualifier));
+            artifact.spell = SpellID(highWord(m_qualifier));
 
             if (artifact.type == eArtifactSpellScroll)
                 NormalDialog(artifact.get_description().c_str(),
@@ -2273,7 +2285,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                 bGameWon = 1;
                 hero* defeatedHero = gpGame->GetHero(VictoryCondition.HeroID);
                 sprintf(gText, (*GameText)[GENERAL_TEXT_LOCAL_DEFEAT_HERO_VICTORY_FORMAT],
-                        defeatedHero->name);
+                        defeatedHero->get_name());
                 if (!remoteCheck)
                     SendPlayerWon();
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
@@ -2295,10 +2307,10 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                 VictoryCondition.TownZ));
             if (bGameWon) {
                 sprintf(gText, (*GameText)[GENERAL_TEXT_LOCAL_CAPTURE_TOWN_VICTORY_FORMAT],
-                        thisTown->cName.c_str());
+                        thisTown->get_name());
             } else {
                 sprintf(gText, (*GameText)[GENERAL_TEXT_ENEMY_CAPTURE_TOWN_VICTORY_FORMAT],
-                        thisTown->cName.c_str());
+                        thisTown->get_name());
             }
             if (!remoteCheck)
                 SendPlayerWon();
@@ -2345,7 +2357,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         if (VictoryCondition.GameWon) {
             bGameWon = 1;
             NormalDialog(
-                "You have defeated all of the monsters plaguing this land!",
+                language::Tr("ending.monsters_defeated"),
                 NORMAL_DIALOG_DEFAULT);
         }
         break;
@@ -2354,7 +2366,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         if (VictoryCondition.GameWon) {
             bGameWon = 1;
             NormalDialog(
-                "You have managed to survive!",
+                language::Tr("ending.survived"),
                 NORMAL_DIALOG_DEFAULT);
         }
         break;
@@ -2490,7 +2502,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                     gpGame->GetTownId(LossCondition.TownX,
                                       LossCondition.TownY,
                                       LossCondition.TownZ));
-                sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT], lostTown->cName.c_str());
+                sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT], lostTown->get_name());
                 if (remoteCheck != false) {
                     gbGameOver = 1;
                 } else {
@@ -2507,13 +2519,13 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 bGameLost = 1;
                 if (localPos == LossCondition.playerLoser) {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT],
-                            gpGame->GetHero(LossCondition.HeroID)->name);
+                            gpGame->GetHero(LossCondition.HeroID)->get_name());
                 } else {
                     const char* loserName =
                         gpGame->GetPlayerName(LossCondition.playerLoser);
                     if (loserName != NULL)
                         sprintf(gText, (*GameText)[GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT], loserName,
-                                gpGame->GetHero(LossCondition.HeroID)->name);
+                                gpGame->GetHero(LossCondition.HeroID)->get_name());
                 }
                 if (remoteCheck != false) {
                     gbGameOver = 1;
@@ -2640,7 +2652,7 @@ static void InitVars()
     // The play handle is copied from the resource pointer just cleared.
     NULL_SAMPLE2.resSample = NULL;
     NULL_SAMPLE2.playSample =
-        reinterpret_cast<HSAMPLE>(NULL_SAMPLE2.resSample);
+        reinterpret_cast<platform::Sample>(NULL_SAMPLE2.resSample);
     gGameCommand = NO_GAME_COMMAND;
     gPalette = NULL;
     gpGame->viewFrame = 0;
@@ -2651,13 +2663,11 @@ static void InitVars()
     for (i32 i = 0; i < GLOBAL_TIMER_COUNT; i++)
         glTimers[i] = 0;
     if (gbCheatMenus) {
-        gDefaultMenu = LoadMenu(hInstApp,
-                                MAKEINTRESOURCE(MENU_ADVENTURE_CHEATS));
-        gCombatMenu = LoadMenu(hInstApp,
-                               MAKEINTRESOURCE(MENU_COMBAT_CHEATS));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE_CHEATS);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT_CHEATS);
     } else {
-        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(MENU_ADVENTURE));
-        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(MENU_COMBAT));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT);
     }
     InitializeCampaignMapTraitsTable();
 }
@@ -2735,9 +2745,9 @@ void ShutDown(const char* cInExitMessage)
     if (cInExitMessage) {
         if (gpWindowManager && gpWindowManager->screenBitmap)
             SetFullScreenStatus(0);
-        MessageBox(hwndApp, cInExitMessage,
-                   "Unexpected Program Termination",
-                   MB_ICONHAND);
+        platform::showNotice(hwndApp, cInExitMessage,
+                             language::Tr("exit.error.title"),
+                             platform::noticeError);
     }
 
     AI_shut_down();
@@ -2764,7 +2774,7 @@ void ShutDown(const char* cInExitMessage)
     DeleteSoundHeaders();
 
     if (gEventHandle) {
-        CloseHandle(gEventHandle);
+        platform::releaseInstance(gEventHandle);
         gEventHandle = NULL;
     }
     if (mapExtra) {
@@ -2774,7 +2784,7 @@ void ShutDown(const char* cInExitMessage)
     DeleteMainClasses();
     ResourceManager::Close();
     AppExit();
-    timeEndPeriod(1);
+    platform::endFineClock();
     __inside__ = false;
     exit(0);
 }
@@ -2928,7 +2938,7 @@ static void ShowCongrats(i32 hsType)
         dayz = gpGame->get_current_turn();
         rating = static_cast<i32>(
             100.0f * diffPercent[gpGame->sSetup.difficulty]);
-        land_name = gpGame->sMapHeader.Name.c_str();
+        land_name = gpGame->sMapHeader.Name.original();
     } else {
         score = gpGame->sCampaign.get_score();
         base_score = score;
@@ -2962,7 +2972,7 @@ void MemError()
         return;
     __inside__ = true;
     sprintf(gText,
-        "\n%s\n\nHeroes III encountered an error\n\n",
+        language::Tr("exit.error.message"),
         (*GameText)[GENERAL_TEXT_OUT_OF_MEMORY]);
     ShutDown(gText);
     __inside__ = false;
@@ -3112,7 +3122,7 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
 
     switch (idItem) {
     case APP_MENU_EXIT:
-        PostMessageA(hwndApp, WM_CLOSE, 0, 0);
+        platform::postMessage(hwndApp, platform::messageClose);
         break;
 
     case APP_MENU_FORCE_VICTORY:
@@ -3132,9 +3142,9 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
             gpGame->sCampaign.set_cheated(true);
         gpAdvManager->DebugViewAll = !gpAdvManager->DebugViewAll;
         if (gpAdvManager->DebugViewAll)
-            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, false);
         break;
 
     case APP_MENU_CHEAT_REVEAL: {
@@ -3181,9 +3191,9 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugNoSpellLimit = !gpCombatManager->DebugNoSpellLimit;
         if (gpCombatManager->DebugNoSpellLimit)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, false);
         break;
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
@@ -3202,9 +3212,9 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugShowHiddenObjects = !gpCombatManager->DebugShowHiddenObjects;
         if (gpCombatManager->DebugShowHiddenObjects)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, false);
         gpCombatManager->DrawFrame();
         break;
 
@@ -3214,9 +3224,9 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
             gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugShowBlockedHexes = !gpCombatManager->DebugShowBlockedHexes;
         if (gpCombatManager->DebugShowBlockedHexes)
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_CHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, true);
         else
-            CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
+            platform::checkMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, false);
         gpCombatManager->bBackgroundDrawn = 0;
         gpCombatManager->DrawFrame();
         break;
@@ -3331,11 +3341,11 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
 void CleanUpMenus()
 {
     if (hmnuApp) {
-        SetMenu(hwndApp, NULL);
+        platform::setMenu(hwndApp, NULL);
         if (gDefaultMenu)
-            DestroyMenu(gDefaultMenu);
+            platform::destroyMenu(gDefaultMenu);
         if (gCombatMenu)
-            DestroyMenu(gCombatMenu);
+            platform::destroyMenu(gCombatMenu);
     }
     hmnuApp = NULL;
 }
@@ -3523,8 +3533,8 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
         m_spriteFrameIndex = m_resource - RES_PRIMARY_SKILL_ATTACK;
         if (m_qualifier == 0)
             m_text = "";
-        else if (HIWORD(m_qualifier)
-                 == HIWORD(hero::PRIMARY_STAT_RESOURCE_QUANTITY))
+        else if (highWord(m_qualifier)
+                 == highWord(hero::PRIMARY_STAT_RESOURCE_QUANTITY))
             m_text = format_string(
                 "%d %s",
                 static_cast<u16>(m_qualifier),
@@ -3536,8 +3546,8 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
         break;
 
     case RES_MONSTER: {
-        const TCreatureType creature = TCreatureType(LOWORD(m_qualifier));
-        u32 count = HIWORD(m_qualifier);
+        const TCreatureType creature = TCreatureType(lowWord(m_qualifier));
+        u32 count = highWord(m_qualifier);
         m_spriteFrameIndex = creature + CREATURE_PORTRAIT_FIRST_FRAME;
         if (count != 0) {
             m_text = format_string(
@@ -3623,6 +3633,11 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
 
     i32 wordWidth;
     const char* current = m_text.c_str();
+    // A double-byte language breaks inside what spaces delimit.
+    if (CharacterSet::selected()) {
+        m_textWidth = max(m_textWidth, smallFont->longest_word_length(current) + 2);
+        current = "";
+    }
     while (*current) {
         while (*current == ' ')
             ++current;

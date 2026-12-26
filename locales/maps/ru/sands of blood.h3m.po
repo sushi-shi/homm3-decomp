@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: sands of blood.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:70b213a85e90fcdd"
+msgstr "Пески Крови"
+
+msgctxt "map.description"
+msgid "fnv:fe6bdb5108be4efe"
+msgstr "Ваша земля имеет множество песка и даже золота. Ходят слухи, что она так же изобилует драгоценными камнями, скрытыми под землёй. И, конечно же, первый кто доберётся до подземных богатств, будет доминировать над своими соседями."
+
+msgctxt "event.1.message"
+msgid "fnv:442cce8eeef07f26"
+msgstr "Ваши шпионы докладывают, что враждебно настроенные соседи планируют захватить подземные богатства и занять ваши территории. Вы должны опередить их."

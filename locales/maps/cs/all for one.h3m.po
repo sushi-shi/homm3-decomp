@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: all for one.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:488c42a2ff8d06f3"
+msgstr "Všichni za jednoho"
+
+msgctxt "map.description"
+msgid "fnv:70d32764dc2cee29"
+msgstr "Tři dlouholetí přátelé se stanou nepřáteli poté, když po smrti krále každý z nich zdědí část království. Musíš svým bývalým přátelům ukázat, jak se vládne ... válkou."
+
+msgctxt "object.17.41.0.bottle.text"
+msgid "fnv:821f2a9bc679a649"
+msgstr "Najdi Grál! Je to tvoje jediná naděje!"
+
+msgctxt "object.20.30.0.event.message"
+msgid "fnv:f361abe13c87e588"
+msgstr ""
+"Přistoupil k tobě nějaký stařík a říká:\n"
+"\"Je pravděpodobné, že čarodějnice Verdish má Boty odolnosti, ale je zavřená ve vězení!\""
+
+msgctxt "object.12.15.1.monster.message"
+msgid "fnv:491c47b7d0e13093"
+msgstr "Zlatíčko moje... hehehe."
+
+msgctxt "object.34.57.1.monster.message"
+msgid "fnv:d0bf719130d73379"
+msgstr "Jsi jenom můj, hehe..."
+
+#. same: the release has the same text
+msgctxt "object.50.53.1.box.message"
+msgid "fnv:5f0e286923cbdd1b"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:7c79ac5e62e2fd73"
+msgstr "Ty a tví dva nejlepší přátele jste byli v mladí nerozlučnou trojici, která vždy držela pohromadě. Později jste všichni tři vstoupili do služeb krále a jako jedné trojici vám byly přidělovány různé úkoly. Vaše trojka se proslavila tím, že všechny úkoly zvládla na výtečnou."
+
+msgctxt "event.2.message"
+msgid "fnv:bb0b2bcfdbfca7e9"
+msgstr "Smrt krále znamenala zlom ve vašem přátelství. Každý z vás zdědil část království.  Avšak pokud se mělo rozhodnout o nějaké věci týkající se celého království, každý z vás měl na věc jiný názor a každý to chtěl udělat po svém."
+
+msgctxt "event.3.message"
+msgid "fnv:be2b4b5639f1be71"
+msgstr "Včera jste přestali mezi sebou mluvit úplně. Rozhodl ses, že jediným dorozumívacím prostředkem s tvými dvěmi \"přáteli\", kterému určitě porozumí - bude válka."

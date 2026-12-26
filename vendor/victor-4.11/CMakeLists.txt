@@ -1,6 +1,6 @@
 add_library(Victor STATIC)
 set_target_properties(Victor PROPERTIES OUTPUT_NAME "victor" PREFIX "")
-target_include_directories(Victor PRIVATE "${PROJECT_SOURCE_DIR}/include/Game" "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(Victor PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(Victor PRIVATE _WINDOWS NO_STRICT)
 target_compile_options(Victor PRIVATE /O2 /Gd /Oy-)
 if(HOMM3_CXX17)

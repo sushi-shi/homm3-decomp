@@ -1,0 +1,75 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: middletown.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:d14dca9757ff9a74"
+msgstr "中央鎮"
+
+msgctxt "map.description"
+msgid "fnv:b9b9a8b35fef1a24"
+msgstr "卡帕沙的領土一直是動盪不安的，但是它真正需要的是一座位於中心位置的城市，它可以結束所有的混亂。你必須奪取中間的城市，或是擊敗所有其他的玩者，才能獲得遊戲的勝利。"
+
+msgctxt "town.80.37.0.event.1.message"
+msgid "fnv:8adb53ab1f741771"
+msgstr "電腦加權"
+
+msgctxt "object.55.53.0.sign.text"
+msgid "fnv:64e6db68642348ce"
+msgstr "歡迎光臨卡帕沙的中央鎮！（小心你的頭，本鎮還在興建中）。"
+
+msgctxt "object.61.98.0.event.message"
+msgid "fnv:92f8b7ea38bfe357"
+msgstr "大門的守衛會要求過路費。"
+
+msgctxt "object.26.80.0.event.message"
+msgid "fnv:3ab12fea242cf0e3"
+msgstr "一大群海盜從樹後面跳出來，最靠近的那個大聲喊叫：「他們想要帶走我們的燈塔伙伴....啊....」。在他們展開攻擊時，你注意到附近埋有一些海盜的寶藏。"
+
+msgctxt "object.80.17.0.box.message"
+msgid "fnv:f4afc13665899de3"
+msgstr "一大群石翼魔似乎正在享受海盜們的遺骸。"
+
+msgctxt "object.86.16.0.event.message"
+msgid "fnv:a00ecdefae0370e3"
+msgstr "小鬼從地面上跳出來並對你展開攻擊！"
+
+msgctxt "object.66.27.0.sign.text"
+msgid "fnv:6785643afe90a2e4"
+msgstr "卡帕沙戰爭學校....帶學生證來可以打折。"
+
+msgctxt "object.25.50.0.sign.text"
+msgid "fnv:6e834aef072ca514"
+msgstr "卡帕沙大學，獎學金是以任務為單位給予的。"
+
+msgctxt "object.3.80.0.sign.text"
+msgid "fnv:fa35e0281e77670d"
+msgstr "卡帕沙一世的墳墓，請勿打擾！"
+
+#. same: the release has the same text
+msgctxt "town.56.51.0.name"
+msgid "fnv:d14dca9757ff9a74"
+msgstr ""
+
+msgctxt "object.58.95.0.sign.text"
+msgid "fnv:bd444a9518f33762"
+msgstr "歡迎光臨卡帕沙體育場，卡帕沙凱特皮勒斯的家。"
+
+msgctxt "object.76.53.1.sign.text"
+msgid "fnv:86ecfe7808611fca"
+msgstr "卡帕沙礦坑─東邊，需要戴施工帽。"
+
+msgctxt "object.21.54.1.sign.text"
+msgid "fnv:ac16620b016cd7e0"
+msgstr "卡帕沙礦坑─西邊，需要戴施工帽。"
+
+msgctxt "object.47.57.1.artifact.message"
+msgid "fnv:f05133e8a576378d"
+msgstr "一群雙足龍似乎在附近築巢，你想要趁機偷襲他們，拿走神器嗎？"
+
+msgctxt "event.1.message"
+msgid "fnv:7284b82232c8f5ba"
+msgstr "卡帕沙需要一位強人來統治它，勝利將屬於第一位佔領中央鎮的領導者。"

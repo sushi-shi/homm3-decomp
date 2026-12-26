@@ -11,6 +11,7 @@
 #include "button.h"
 #include "creaturegenerator.h"
 #include "creaturetype.h"
+#include "drawfix.h"
 #include "exec.h"
 #include "game.h"
 #include "herospec.h"
@@ -32,6 +33,7 @@
 #include "textwdgt.h"
 #include "window.h"
 #include "winmgr.h"
+#include "language.h"
 
 enum EOverviewView {
     OVERVIEW_HEROES,
@@ -185,7 +187,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 (iconWidgetDynamic + row * g_rowSlots)[curIcon], APPEND_PRIORITY);
             curIcon++;
 
-            strcpy(gText, currTown->cName.c_str());
+            strcpy(gText, currTown->get_name());
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                 96, row * g_rowHeight + 32, 132, 19, gText, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 3, font::LEFT_JUSTIFIED);
@@ -499,7 +501,7 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
 
             // This label gets offset 186. The click and hover cases for
             // the hero's name still test 104.
-            strcpy(gText, currHero->name);
+            strcpy(gText, currHero->get_name());
             (textWidgetDynamic + row * g_rowSlots)[iCurText] = new textWidget(
                 97, row * g_rowHeight + 31, 185, 20, gText, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 186, font::LEFT_JUSTIFIED);
@@ -823,7 +825,14 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
     }
 
     if (bUpdate) {
+#if HOMM3_FIX_DRAWING
+        // The headings and rows leave single pixels open, where the
+        // previous page would stay: 22,136 between two rows and 722,24
+        // under the headings. Draw the wood behind them too.
+        overWin->DrawWindow(false);
+#else
         overWin->DrawWindow(false, 110, g_lastRowWidgetId);
+#endif
         gpWindowManager->UpdateScreen();
     }
 }
@@ -903,7 +912,11 @@ void game::SetupNewOverviewType(i32 iWhichType, bool bUpdate)
 
     SetupDynamicStuff(0, 0);
     if (bUpdate)
+#if HOMM3_FIX_DRAWING
+        overWin->DrawWindow(bUpdate);
+#else
         overWin->DrawWindow(bUpdate, 100, g_lastRowWidgetId);
+#endif
 }
 
 // The column reuses each icon and count label as the list scrolls.
@@ -1387,7 +1400,7 @@ i32 game::ProcessIconSelect(i32 codeY, bool bRightMouse)
             }
 
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->name,
+                sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT], currHero->get_name(),
                         currHero->mana, currHero->GetMaxMana());
                 NormalDialog(
                     gText,
@@ -1902,7 +1915,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                        currHero->name, currHero->get_class_name());
+                        currHero->get_name(), currHero->get_class_name());
                 break;
 
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID:
@@ -2042,7 +2055,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
                     currHero = gpGame->GetHero(currTown->occupyingHero);
                     sprintf(gText,
                             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                            currHero->name,
+                            currHero->get_name(),
                             currHero->get_class_name());
                 }
                 break;
@@ -2052,7 +2065,7 @@ void TOverviewWindow::DoRollover(i32 codeY)
                     currHero = gpGame->GetHero(currTown->garrisonHero);
                     sprintf(gText,
                             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                            currHero->name,
+                            currHero->get_name(),
                             currHero->get_class_name());
                 }
                 break;
@@ -2253,10 +2266,10 @@ void TOverviewWindow::DoRollover(i32 codeY)
                             [LIGHTHOUSE_ID - SPECIAL_BUILDING_ID]);
                         break;
                     case OVERVIEW_ELEMENTAL_CONFLUX_FRAME:
-                        strcpy(gText, "Elementals");
+                        strcpy(gText, language::Tr("kingdom.elementals"));
                         break;
                     case OVERVIEW_GOLEM_FACTORY_FRAME:
-                        strcpy(gText, "Golems");
+                        strcpy(gText, language::Tr("kingdom.golems"));
                         break;
                     case OVERVIEW_GARRISON_FRAME:
                     case OVERVIEW_ANTI_MAGIC_GARRISON_FRAME:

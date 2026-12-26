@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Heroes of Might and Magic III</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: #111;
+      color: #ddd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font: 16px sans-serif;
+      overflow: hidden;
+    }
+    /* The largest 4:3 box that fits the page. SDL reads this size, sizes
+       the canvas to it in device pixels and scales the game's 800x600
+       screen into it pixel by pixel (docs/porting.md). */
+    #canvas {
+      display: none;
+      width: min(100vw, calc(100vh * 4 / 3));
+      height: min(calc(100vw * 3 / 4), 100vh);
+      background: #000;
+      outline: none;
+      image-rendering: pixelated;
+    }
+    body.running #canvas { display: block; }
+    body.running #panel { display: none; }
+    #panel { max-width: 40rem; padding: 1rem; text-align: center; }
+    #panel h1 { font-size: 1.4rem; font-weight: normal; }
+    #panel p { line-height: 1.4; }
+    button { font: inherit; margin: .4rem; padding: .6rem 1.2rem; cursor: pointer; }
+    button[hidden] { display: none; }
+    #problem { color: #f88; white-space: pre-wrap; text-align: left; }
+    #loading {
+      position: fixed; right: .5rem; bottom: .5rem; padding: .2rem .5rem;
+      background: rgba(0, 0, 0, .7); font-size: 13px; display: none;
+    }
+    input[type=file] { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="panel">
+    <h1>Heroes of Might and Magic III</h1>
+    <p id="status">Loading the program…</p>
+    <p id="languages"></p>
+    <p id="problem"></p>
+    <button id="start" hidden>Start</button>
+    <button id="choose" hidden>Choose your Heroes III folder…</button>
+    <button id="add" hidden>Add language packs…</button>
+    <button id="again" hidden onclick="location.reload()">Start again</button>
+    <input id="picker" type="file" webkitdirectory>
+    <input id="pack-picker" type="file" webkitdirectory>
+  </div>
+  <div id="loading"></div>
+  <script>
+    'use strict';
+    // The page of the browser build (docs/porting.md). The installed game
+    // comes from the player's own copy: a folder the player chooses, which
+    // stays on the player's disk, or the files that
+    // tools/package_web_data.py put next to this page. The player's folder
+    // (saved games, settings) lives in the browser's IndexedDB.
+    const ui = {
+      status: document.getElementById('status'),
+      problem: document.getElementById('problem'),
+      start: document.getElementById('start'),
+      choose: document.getElementById('choose'),
+      again: document.getElementById('again'),
+      add: document.getElementById('add'),
+      languages: document.getElementById('languages'),
+      picker: document.getElementById('picker'),
+      packPicker: document.getElementById('pack-picker'),
+      loading: document.getElementById('loading'),
+      canvas: document.getElementById('canvas'),
+    };
+    const query = new URLSearchParams(location.search);
+
+    // What a test driver reads (web/test/browser-test.mjs).
+    const homm3 = window.homm3 = { state: 'loading', status: null, output: [], languages: [] };
+
+    // The top folders of an installation the game reads, in any case.
+    const kFolders = ['data', 'maps', 'mp3', 'games', 'random_maps', 'languages'];
+    // Without these the game cannot start.
+    const kRequired = ['Data/H3bitmap.lod', 'Data/H3sprite.lod', 'Data/Heroes3.snd'];
+
+    function setStatus(text) { ui.status.textContent = text; }
+    function fail(text) {
+      homm3.state = 'failed';
+      document.body.classList.remove('running');
+      ui.problem.textContent = text;
+      ui.start.hidden = ui.add.hidden = true;
+    }
+    function output(text) {
+      homm3.output.push(text);
+      if (homm3.output.length > 200) homm3.output.shift();
+    }
+
+    // --- The installed game ---------------------------------------------
+
+    // Keeps the files under the game's top folders, with paths relative
+    // to the installation, and reports what is missing.
+    function installation(entries) {
+      const files = entries.filter((file) => {
+        const top = file.path.split('/')[0].toLowerCase();
+        return kFolders.includes(top) && file.path.includes('/');
+      }).map((file) => (/^languages\//i.test(file.path)
+        ? { ...file, path: file.path.replace(/^languages/i, 'languages') } : file));
+      const names = new Set(files.map((file) => file.path.toLowerCase()));
+      const missing = kRequired.filter((path) => !names.has(path.toLowerCase()));
+      return { files, missing };
+    }
+
+    function fromFile(path, file) {
+      return {
+        path, size: file.size, mtime: file.lastModified,
+        read: (offset, length) => file.slice(offset, offset + length).arrayBuffer(),
+      };
+    }
+
+    // The files that tools/package_web_data.py put in data/, read with
+    // range requests.
+    async function fromServer() {
+      const response = await fetch('data/index.json', { cache: 'no-cache' });
+      if (!response.ok) return null;
+      const index = await response.json();
+      return index.files.map((entry) => {
+        const url = 'data/' + entry.path.split('/').map(encodeURIComponent).join('/');
+        return {
+          path: entry.path, size: entry.size, mtime: entry.mtime,
+          async read(offset, length) {
+            const reply = await fetch(url, { headers: { Range: `bytes=${offset}-${offset + length - 1}` } });
+            if (reply.status === 206) return reply.arrayBuffer();
+            if (reply.ok && offset === 0 && length === entry.size) return reply.arrayBuffer();
+            throw new Error(`${url}: the server answered ${reply.status} to a range request`);
+          },
+        };
+      });
+    }
+
+    // --- Language packs ---------------------------------------------------
+    //
+    // A pack is a folder with a pack.ini (docs/localization.md). The game
+    // looks for packs in the languages folder of the installation. The page
+    // puts those of another folder there that the player adds:
+    //
+    //     chosen folder    packs/        ru/          game/
+    //                       +- ru/        +- pack.ini  +- languages/
+    //                       +- cs/        +- maps/         +- ru/
+    //     in the game      /game/languages/ru/pack.ini, lang.lod, maps/...
+    //
+    // Before the player selects a language, the game reads the pack.ini files
+    // and compares names with the messages of each pack, 50 KB at most.
+
+    // A pack of an older format has a language.ini; the game says so.
+    const kPackFile = /^(pack|language)\.ini$/i;
+
+    // The packs among the files of a folder with this name, as
+    // { language: files }.
+    function packsIn(entries, folder) {
+      const packs = {};
+      for (const { path } of entries) {
+        const parts = path.split('/');
+        if (!kPackFile.test(parts.pop())) continue;
+        const inside = parts.length ? parts.join('/') + '/' : '';
+        const language = parts.length ? parts[parts.length - 1] : folder;
+        packs[language] = entries.filter((file) => file.path.startsWith(inside))
+          .map((file) => ({ ...file, path: `languages/${language}/${file.path.slice(inside.length)}` }));
+      }
+      return packs;
+    }
+
+    // The files of the packs in a folder and in its folders, two deep.
+    async function fromPackDirectory(handle) {
+      const files = [];
+      async function walk(directory, prefix, depth, inPack) {
+        const entries = [];
+        for await (const [name, entry] of directory.entries()) entries.push([name, entry]);
+        const pack = inPack || entries.some(([name, entry]) => entry.kind === 'file' && kPackFile.test(name));
+        for (const [name, entry] of entries) {
+          if (entry.kind === 'directory') {
+            if (pack || depth < 2) await walk(entry, `${prefix}${name}/`, depth + 1, pack);
+          } else if (pack) {
+            files.push(fromFile(prefix + name, await entry.getFile()));
+          }
+        }
+      }
+      await walk(handle, '', 0, false);
+      return files;
+    }
+
+    let packs = {};                 // those the player added
+    let rememberedPacks = null;     // the folder of the last visit, not read yet
+
+    function languagesOf(files) {
+      return files.map((file) => file.path.split('/'))
+        .filter((parts) => parts[0] === 'languages' && parts.length === 3 && kPackFile.test(parts[2]))
+        .map((parts) => parts[1]);
+    }
+
+    function showLanguages() {
+      const all = new Set([...languagesOf(source || []), ...Object.keys(packs)]);
+      homm3.languages = Array.from(all).sort();
+      const names = homm3.languages.concat(rememberedPacks ? `the folder ${rememberedPacks.name}` : []);
+      ui.languages.textContent = names.length
+        ? `Language packs: ${names.join(', ')}. System Options in the game selects one.` : '';
+    }
+
+    function usePacks(entries, folder) {
+      const found = packsIn(entries, folder);
+      if (!Object.keys(found).length) {
+        ui.problem.textContent = `The folder ${folder} has no language packs. ` +
+          'Choose the folder that holds them; each pack is a folder with a pack.ini.';
+        return false;
+      }
+      ui.problem.textContent = '';
+      packs = found;
+      rememberedPacks = null;
+      showLanguages();
+      return true;
+    }
+
+    async function choosePacks() {
+      if (!window.showDirectoryPicker) {
+        ui.packPicker.click();
+        return;
+      }
+      let handle;
+      try {
+        handle = await showDirectoryPicker({ id: 'homm3-languages', mode: 'read' });
+      } catch (error) {
+        return;  // the player closed the picker
+      }
+      const entries = await fromPackDirectory(handle);
+      const found = Object.keys(packsIn(entries, handle.name)).length > 0;
+      const problem = found ? await remember('languages', handle) : '';
+      if (usePacks(entries, handle.name)) ui.problem.textContent = problem;
+    }
+
+    // A folder the player chose with the File System Access API.
+    async function fromDirectory(handle) {
+      const files = [];
+      async function walk(directory, prefix, depth) {
+        for await (const [name, entry] of directory.entries()) {
+          const path = prefix + name;
+          if (entry.kind === 'file') {
+            if (depth > 0) files.push(fromFile(path, await entry.getFile()));
+          } else if (depth > 0 || kFolders.includes(name.toLowerCase())) {
+            await walk(entry, path + '/', depth + 1);
+          }
+        }
+      }
+      await walk(handle, '', 0);
+      return files;
+    }
+
+    // A folder the player chose with <input webkitdirectory>: the paths
+    // start with the folder's own name.
+    const folderName = (list) => (list.length ? list[0].webkitRelativePath.split('/')[0] : '');
+    function fromFileList(list) {
+      return Array.from(list, (file) => {
+        const path = file.webkitRelativePath.split('/').slice(1).join('/');
+        return fromFile(path, file);
+      });
+    }
+
+    // The chosen folders, 'game' and 'languages', are remembered (Chromium),
+    // so that the next visit only asks for permission to read them again.
+    const handles = {
+      open() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open('homm3-installation', 1);
+          request.onupgradeneeded = () => request.result.createObjectStore('handles');
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      },
+      async get(name) {
+        const db = await handles.open();
+        return new Promise((resolve) => {
+          const request = db.transaction('handles').objectStore('handles').get(name);
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => resolve(null);
+        });
+      },
+      async set(name, handle) {
+        const db = await handles.open();
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction('handles', 'readwrite');
+          transaction.oncomplete = () => resolve();
+          transaction.onabort = () => reject(transaction.error);
+          transaction.objectStore('handles').put(handle, name);
+        });
+      },
+    };
+
+    // Returns what to tell the player when the browser does not keep the
+    // folder. Ask before showing it as taken: a player who leaves the page
+    // then finds it again.
+    async function remember(name, handle) {
+      try {
+        await handles.set(name, handle);
+        return '';
+      } catch (error) {
+        console.error(error);
+        return `The browser could not remember the folder ${handle.name}. ` +
+          'It works now, but has to be chosen again at the next visit.';
+      }
+    }
+
+    // --- The program ------------------------------------------------------
+
+    let source = null;      // the installed game's files, once chosen
+    let started = false;
+
+    function start() {
+      if (started || !source) return;
+      started = true;
+      homm3.state = 'running';
+      Module.FS.mkdir('/game');
+      // An added pack takes the place of the installation's of that language.
+      const kept = source.filter((file) => !(file.path.split('/')[0] === 'languages'
+        && Object.hasOwn(packs, file.path.split('/')[1])));
+      Module.FS.mount(Module.H3DATA, { files: kept.concat(...Object.values(packs)) }, '/game');
+      document.body.classList.add('running');
+      ui.canvas.focus();
+      watchData();
+      Module.callMain([]);
+    }
+
+    // A note in the corner while the game waits for its data. A timer,
+    // not animation frames, which would make the browser draw the page
+    // sixty times a second while the game is idle.
+    function watchData() {
+      let shown = false;
+      const timer = setInterval(() => {
+        const waiting = Module.H3DATA.waits > 0;
+        if (waiting !== shown) {
+          ui.loading.style.display = waiting ? 'block' : 'none';
+          shown = waiting;
+        }
+        if (waiting) {
+          ui.loading.textContent = `Reading the game's files… ${(Module.H3DATA.fetched / 1048576).toFixed(0)} MB`;
+        }
+        if (homm3.state !== 'running') clearInterval(timer);
+      }, 250);
+    }
+
+    async function use(entries, where) {
+      const found = installation(entries);
+      if (found.missing.length) {
+        ui.problem.textContent = `${where} is not a Heroes III installation: ` +
+          `${found.missing.join(', ')} ${found.missing.length > 1 ? 'are' : 'is'} missing. ` +
+          'Choose the folder that holds Data, Maps and MP3.';
+        return false;
+      }
+      ui.problem.textContent = '';
+      source = found.files;
+      showLanguages();
+      return true;
+    }
+
+    // Reads the packs' folder of the last visit, on the player's click.
+    // Returns whether the game can start.
+    async function readRememberedPacks() {
+      if (!rememberedPacks) return true;
+      let answer;
+      try {
+        answer = await rememberedPacks.requestPermission({ mode: 'read' });
+      } catch (error) {
+        // The question about the game's folder used the click up.
+        setStatus('Press Start once more to read the language packs too.');
+        return false;
+      }
+      const folder = rememberedPacks;
+      rememberedPacks = null;
+      const entries = answer === 'granted' ? await fromPackDirectory(folder).catch(() => null) : null;
+      if (entries && usePacks(entries, folder.name)) return true;
+      ui.problem.textContent = `The language packs in ${folder.name} cannot be read. ` +
+        'Press Start to play without them, or add them again.';
+      showLanguages();
+      return false;
+    }
+
+    async function startAll() {
+      if (await readRememberedPacks()) start();
+    }
+
+    async function chooseFolder() {
+      if (window.showDirectoryPicker) {
+        let handle;
+        try {
+          handle = await showDirectoryPicker({ id: 'homm3', mode: 'read' });
+        } catch (error) {
+          return;  // the player closed the picker
+        }
+        setStatus('Reading the folder…');
+        if (await use(await fromDirectory(handle), `The folder ${handle.name}`)) {
+          ui.problem.textContent = await remember('game', handle);
+          offer(startAll);
+          await startAll();
+        } else {
+          setStatus('');
+        }
+      } else {
+        ui.picker.click();
+      }
+    }
+
+    ui.picker.addEventListener('change', async () => {
+      if (await use(fromFileList(ui.picker.files), 'That folder')) start();
+    });
+    ui.choose.addEventListener('click', chooseFolder);
+    ui.packPicker.addEventListener('change',
+      () => usePacks(fromFileList(ui.packPicker.files), folderName(ui.packPicker.files)));
+    ui.add.addEventListener('click', choosePacks);
+
+    function offer(action) {
+      ui.start.hidden = false;
+      ui.start.onclick = action;
+    }
+
+    async function offerStart() {
+      homm3.state = 'ready';
+      ui.choose.hidden = ui.add.hidden = false;
+      const known = (name) => (window.showDirectoryPicker ? handles.get(name).catch(() => null) : null);
+      rememberedPacks = await known('languages');
+      showLanguages();
+      // Packaged data next to the page needs only the click that lets the
+      // page play sound.
+      const served = await fromServer().catch(() => null);
+      if (served && await use(served, 'The packaged data')) {
+        setStatus('The game is ready.');
+        offer(startAll);
+        if (query.has('replay')) start();
+        return;
+      }
+      const remembered = await known('game');
+      if (remembered) {
+        setStatus(`Your Heroes III folder: ${remembered.name}`);
+        offer(async () => {
+          if (!source) {
+            if (await remembered.requestPermission({ mode: 'read' }) !== 'granted') return;
+            setStatus('Reading the folder…');
+            if (!await use(await fromDirectory(remembered), `The folder ${remembered.name}`)) return;
+            setStatus('The game is ready.');
+          }
+          await startAll();
+        });
+        return;
+      }
+      setStatus('The game runs from your own copy of Heroes III Complete. ' +
+        'Choose the folder it is installed in; its files stay on your computer.');
+    }
+
+    // A test run (web/test/browser-test.mjs): ?replay=URL plays that input
+    // replay with the game's virtual clock, writes the screenshots and the
+    // sound to /shots and starts by itself on packaged data, or as soon as
+    // a folder is chosen.
+    async function testSetUp(module) {
+      // For the browser test: the log of what the player sees and hears,
+      // and forced stalls of the game (src/Platform/Hosted/Trace.h).
+      if (query.has('feel')) {
+        module.ENV.HOMM3_FEEL_LOG = '/feel.log';
+        module.ENV.HOMM3_FEEL_STALLS = query.get('feel');
+      }
+      if (!query.has('replay')) return;
+      module.addRunDependency('replay');
+      const text = await (await fetch(query.get('replay'), { cache: 'no-cache' })).text();
+      module.FS.mkdirTree('/test');
+      module.FS.mkdirTree('/shots');
+      module.FS.writeFile('/test/input.replay', text);
+      module.ENV.HOMM3_INPUT_REPLAY = '/test/input.replay';
+      module.ENV.HOMM3_SCREENSHOT = '/shots/';
+      module.ENV.HOMM3_AUDIO_RENDER = '/shots/mix.wav';
+      // ?realclock plays it on the host's clock, to watch or measure the game.
+      if (query.has('realclock')) module.ENV.HOMM3_REAL_CLOCK = '1';
+      module.removeRunDependency('replay');
+    }
+
+    var Module = {
+      canvas: ui.canvas,
+      print: (text) => { console.log(text); output(text); },
+      printErr: (text) => { console.error(text); output(text); },
+      preRun: [(module) => {
+        // A page has no folder to hand over, and runs on the host's clock.
+        module.ENV.HOMM3_INPUT_RECORD = 'off';
+        // The player's folder, read back from IndexedDB before the game
+        // starts and written to it whenever the game closes a file there.
+        module.FS.mkdirTree('/user');
+        module.FS.mount(module.IDBFS, { autoPersist: true }, '/user');
+        module.addRunDependency('user');
+        module.FS.syncfs(true, (error) => {
+          if (error) console.error('the player folder:', error);
+          module.removeRunDependency('user');
+        });
+        testSetUp(module).catch((error) => fail(`The replay: ${error}`));
+      }],
+      onRuntimeInitialized() {
+        offerStart().catch((error) => fail(String(error)));
+      },
+      // The game has ended: its folder is written out before the page says so.
+      homm3Exited(status) {
+        if (homm3.status !== null) return;
+        homm3.status = status;
+        Module.FS.syncfs(false, () => {
+          homm3.state = 'exited';
+          document.body.classList.remove('running');
+          setStatus(`The game has ended${status ? ` (status ${status})` : ''}.`);
+          ui.start.hidden = ui.choose.hidden = ui.add.hidden = true;
+          ui.again.hidden = false;
+        });
+      },
+      onAbort(what) {
+        fail(`The program stopped: ${what}\n\n${homm3.output.slice(-20).join('\n')}`);
+      },
+    };
+    addEventListener('pagehide', () => {
+      if (homm3.state === 'running') Module.FS.syncfs(false, () => {});
+    });
+    if (typeof WebAssembly !== 'object') fail('This browser cannot run WebAssembly.');
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

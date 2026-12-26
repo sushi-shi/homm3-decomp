@@ -1,0 +1,61 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: knee deep in the dead.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:38ee3728d5ca2136"
+msgstr "Nel regno dei morti"
+
+msgctxt "map.description"
+msgid "fnv:e006376265e92975"
+msgstr "Vi risvegliate in un mondo completamente diverso. Ovunque vi sono degli zombi. Pare vi troviate nel regno dei morti."
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:47e0f24c8bfcec58"
+msgstr ""
+
+msgctxt "player.2.start.name"
+msgid "fnv:6c7d0dbfe34c04c5"
+msgstr "Negromante"
+
+#. same: the release has the same text
+msgctxt "object.21.20.0.hero.name"
+msgid "fnv:47e0f24c8bfcec58"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.4.5.0.name"
+msgid "fnv:4072311a196c0b71"
+msgstr ""
+
+msgctxt "object.3.6.0.hero.name"
+msgid "fnv:6c7d0dbfe34c04c5"
+msgstr "Negromante"
+
+msgctxt "object.34.13.0.event.message"
+msgid "fnv:f4cf5bd71460c23a"
+msgstr "Avvicinandovi alle gelide regioni del Signore dei Morti, ricevete uno strano presagio."
+
+msgctxt "object.24.19.0.sign.text"
+msgid "fnv:de7c11170acaaac5"
+msgstr "Castello a ovest. Campi a est."
+
+msgctxt "event.1.message"
+msgid "fnv:a1c2e8b117702df0"
+msgstr "Durante le manovre, il vostro esercito cade in un sonno profondo. Al risveglio, vi trovate circondato da un incredibile numero di zombi, la maggior parte dei quali assomiglia alle vostre sentinelle di perimetro. Disorientato, dovete scappare e ritrovare la vostra casa."
+
+msgctxt "event.2.message"
+msgid "fnv:dd277f3fd1ed6299"
+msgstr "Sembra che siate diventato la vittima di una leggenda secondo la quale, il primo anno del settimo ciclo della morte, con la luna piena arriverà il Signore dei Morti, resuscitando i defunti dalle tombe per conquistare la terra dei vivi. Se solo poteste trovare il Signore dei Morti e ucciderlo..."
+
+msgctxt "event.3.message"
+msgid "fnv:2d9defa8e8b30153"
+msgstr "Sentite una ripugnante risata malvagia trasportata dal vento. L'avete sentita veramente o era solo frutto della vostra immaginazione?"
+
+msgctxt "event.4.message"
+msgid "fnv:ceb89cd0e660a948"
+msgstr "Sentite una ripugnante risata malvagia trasportata dal vento. L'avete sentita veramente o era solo frutto della vostra immaginazione?"

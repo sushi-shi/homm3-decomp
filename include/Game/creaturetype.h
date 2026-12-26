@@ -75,5 +75,7 @@ inline TCreatureType GetBaseCreature(TTownType townType, i32 baseCreatureNbr)
 }
 
 bool InitializeCreatureTypeTraitsTable();
+// Take the names of the selected language; keep the numbers.
+void RefreshCreatureTypeTraitsText();
 
 #endif

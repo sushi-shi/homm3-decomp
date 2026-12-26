@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: knight of darkness.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:601d6f72f339cc58"
+msgstr "El Caballero de la Oscuridad"
+
+msgctxt "map.description"
+msgid "fnv:15f8a12c84839d24"
+msgstr "Un despiadado Nigromante gobierna esta región. La Reina te ha encargado que le destruyas."
+
+msgctxt "event.1.message"
+msgid "fnv:883e2561139fbb94"
+msgstr "Un despiadado Nigromante aterroriza esta región. La Reina te ha pedido que acabes con él. Es muy poderoso, así que deberás elegir tus fuerzas cuidadosamente.  "

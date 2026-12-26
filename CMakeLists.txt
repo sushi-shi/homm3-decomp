@@ -8,6 +8,19 @@ option(HOMM3_CHECK_GAME_DISC "Enable the physical CD checks and optional CD arch
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
 option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" ON)
 
+# Windows builds the game and both editors. The others build the game with
+# the host's compiler and standard library, and its tests. Each has its own
+# library in src/Platform (docs/porting.md).
+set(HOMM3_PLATFORM "Windows" CACHE STRING "The system the game is built for")
+set_property(CACHE HOMM3_PLATFORM PROPERTY STRINGS Windows Linux Mac Web)
+if(HOMM3_PLATFORM MATCHES "^(Linux|Mac|Web)$")
+  project(Heroes3 LANGUAGES C CXX)
+  include(cmake/posix.cmake)
+  return()
+elseif(NOT HOMM3_PLATFORM STREQUAL "Windows")
+  message(FATAL_ERROR "HOMM3_PLATFORM is Windows, Linux, Mac or Web, not ${HOMM3_PLATFORM}")
+endif()
+
 if(HOMM3_CXX17)
   set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/cmake/clang-cl.cmake")
 elseif(NOT CMAKE_TOOLCHAIN_FILE AND NOT CMAKE_HOST_WIN32)

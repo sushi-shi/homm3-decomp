@@ -1,0 +1,60 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: king of pain.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:cb0f6802c617c521"
+msgstr "Król bólu"
+
+msgctxt "map.description"
+msgid "fnv:a00f7b791736868c"
+msgstr "Król Arule oszalał i likwiduje swoich wasali jednego po drugim. Chce unicestwić wszystkich, wierząc, że noszą znamię zła. Należy go powstrzymać i osadzić na tronie nowego monarchę. Tylko kogo?"
+
+msgctxt "event.1.message"
+msgid "fnv:eb49cc56ce00773e"
+msgstr "Król zupełnie oszalał i wypowiedział wojnę wszystkim swoim wasalom. Twierdzi że wszyscy spiskujecie przeciw niemu i że was ukarze. Postanowiłeś zebrać armię, usunąć szaleńca i samemu zasiąść na tronie - problem w tym, że pozostali wasale mogą także wpaść na podobny pomysł. Jedynym rozwiązaniem jest pokonanie wszystkich, którzy mogliby stanąć ci na drodze; prawo niebios mówi, że tylko silni powinni królować, a ty niewątpliwie jesteś silny."
+
+msgctxt "event.2.message"
+msgid "fnv:0a8bb9370e0b707b"
+msgstr "Jesteś królem, władcą całej tej krainy, lecz twoi bezbarwni, podli i niezdarni wasale wciąż spiskują przeciw tobie. Ohydny wąż zdrady kala twoje ukochane królestwo - nie można tego puścić płazem! Dla dobra państwa zdrajców należy unicestwić. Prawo niebios oddaje ich życie w twoje ręce i tylko ty decydujesz, co z nim zrobić."
+
+msgctxt "event.3.message"
+msgid "fnv:36c410ea3eb39e5d"
+msgstr "W zamkowych komnatach zjawia się twój rządca, przynosząc ci smutne nowiny. Kilku lordów z pobliskich zamków otwarcie odrzuciło twoje żądania. Pewnie trawi ich Mroczny Szał, czego się zresztą obawiałeś. Gdy jednak dzielisz się swymi obawami z rządcą, on spogląda na ciebie ze współczuciem i niedowierzaniem, co dowodzi, że musi również być zarażony. Każesz więc przywiązać go do pala i pozostawić w pełnym słońcu, aby oczyścić jego ciało z Mrocznego Szału, który zagraża twojemu ukochanemu królestwu."
+
+msgctxt "event.4.message"
+msgid "fnv:6f29aff27ba96d7c"
+msgstr "Dochodzą cię wieści, że król skazuje na męczarnie posłańców, którzy przynoszą mu wiadomości o buncie. Jego szaleństwo jest znacznie groźniejsze niż przypuszczałeś. Teraz bardziej niż kiedykolwiek musisz wzmocnić wysiłki w dążeniu do tronu - szalony król z wszelką pewnością doprowadzi królestwo Arule do upadku, jeśli pozwoli mu się na kontynuowanie rządów."
+
+msgctxt "event.5.message"
+msgid "fnv:ed92b7364c994d95"
+msgstr "Twój pomarańczowy sąsiad zawiódł twoje zaufanie. Zebrał wojska w obronie przed królem, tak jak i ty, lecz potem sprzymierzył się z chłopstwem! Wyparcie się systemu feudalnego, który od tak wielu pokoleń dobrze funkcjonował w Arule, nie może pozostać bez kary. Zdrada jest zdradą - proste i jasne. Trzeba powstrzymać pomarańczowych!!!"
+
+msgctxt "event.6.message"
+msgid "fnv:a10b1712ce2936a4"
+msgstr "Błękitny książę z północy postanowił w czasie wielkiej wojny przejąć władzę od naszego szalonego króla. To jednak przedstawiciel starego porządku, wyznawca starych zasad, a sytuacja dojrzała do zmian. Od wielu lat usiłujesz pomagać ludziom, wzbogacać ich życie i czynić je wygodniejszym. Dziś nadeszła pora, aby powstać przeciwko feudalnemu uciskowi i stworzyć nowy porządek, w którym prości ludzie też będą mieli coś do powiedzenia. Prawo niebios mówi, że tylko silni powinni rządzić, a ty masz zamiar udowodnić, że to prawda, ponieważ według ciebie prawdziwa siła spoczywa w sercach zwykłych ludzi. Zebrawszy swych doradców i najbardziej zaufanych sojuszników spośród chłopstwa wyruszasz, by bronić prawdy i honoru, i uwolnić ten kraj od ignorancji, nietolerancji i arogancji. Tylko bogowie wiedzą, czy się wam powiedzie."
+
+msgctxt "event.7.message"
+msgid "fnv:a9665ce0f49e8b95"
+msgstr "Król wysyła poborcę, aby zebrał daniny od wszystkich, którzy powinni je płacić. Wysyła także pismo do wszystkich naznaczonych \"piętnem Mrocznego Szaleństwa\", w którym to piśmie omawia metody, jakimi powinni oni oczyścić swe dusze. Metody te niestety prowadzą bez wyjątku do zniszczenia ciał. Według ciebie to trochę zbyt radykalne - odsyłasz królewskiego posłańca z pustymi rękami."
+
+msgctxt "event.8.message"
+msgid "fnv:7af6eec427665f45"
+msgstr "Skalani odesłali twoich poborców z pustymi rękami. Taka obraza wymaga stosownej odpowiedzi! Nakazujesz armii, aby wyruszyła i zniszczyła coś, co skalani bardzo cenią."
+
+msgctxt "event.9.message"
+msgid "fnv:73030ad03da7acb1"
+msgstr ""
+"Sądzą, że jesteś wariatem; cóż, to przecież ich ogarnęło Mroczne Szaleństwo. To oni zebrali armie i wyruszyli przeciwko swemu suzerenowi i to oni zapłacą za bunt własnym życiem. Jedynym sposobem na ich ocalenie jest teraz uwolnienie ich dusz poprzez oczyszczenie ciał. Twój naczelny oprawca jest gotów i aż się pali do tego szlachetnego zadania.\n"
+"Aby wszyscy wiedzieli, kto nosi piętno nieczystości, wydajesz dekret pozbawiający ziemi diuka Steadfasta i hrabiego Aronwarda. Nie będą mieli innego wyboru, jak tylko porzucić ziemskie dobra i poddać się oczyszczającej procedurze."
+
+msgctxt "event.10.message"
+msgid "fnv:7fedf19c7ebfb14b"
+msgstr "Dochodzi do ciebie wieść, że król odebrał ci ziemie i nakazał natychmiastowy powrót do stolicy w celu poddania się \"oczyszczeniu\". Zbyt długo nikt nie reagował na majaki tego szaleńca! Drzesz dekret, ucinasz nos posłańcowi i wysyłasz królewskiego sługusa za powrotem do twojego byłego króla - jako oznakę niezadowolenia z jego rządów."
+
+msgctxt "event.11.message"
+msgid "fnv:c7260f6ae0055d31"
+msgstr "Zatem król ogłosił cię banitą i pozbawił cię włości. Twój ród władał tymi ziemiami od niezliczonych pokoleń i nie ma mowy żeby jakiś papierek podpisany przez szaleńca miał to zmienić. Pora, aby lud powstał i sam zaczął rządzić. Niech surmy zagrają dla niego! Niech rewolucja poprowadzi cię serce ku przeznaczeniu - ocalenia ocalenia wszystkich mieszkańców Arule."

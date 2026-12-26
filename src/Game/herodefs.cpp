@@ -215,15 +215,14 @@ bool InitializeHeroTraitsTable()
     if (!resource)
         return false;
 
-    if (resource->GetNumberOfRows() < kNumHeroes + 2) {
+    if (resource->GetNumberOfRows() < kNumHeroes + kFirstHeroTraitsRow) {
         ResourceManager::Dispose(resource);
         return false;
     }
 
     i32 i;
-    i32 row = 0;
+    i32 row = kFirstHeroTraitsRow;
     i32 id = 0;
-    row += 2;
     for (i = 0; i < kNumHeroes; ++i) {
         InitializeHeroTraits(id, resource->GetRow(row));
         ++id;
@@ -238,7 +237,7 @@ bool InitializeHeroTraitsTable()
 // Headers for the probability checks.
 #ifdef _DEBUG
 #include <stdio.h>
-#include <windows.h>
+#include "Platform/Notice.h"
 #endif
 
 bool InitializeHeroClassTraitsTable()
@@ -276,7 +275,7 @@ bool InitializeHeroClassTraitsTable()
                     "The numbers under 'Probability of gaining a skill (levels 2 - 9)' should add up\n"
                     "to 100 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumHeroClasses; ++i) {
@@ -289,7 +288,7 @@ bool InitializeHeroClassTraitsTable()
                     "The numbers under 'Probability of gaining a skill (levels 10+)' should add up\n"
                     "to 100 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumHeroClasses; ++i) {
@@ -302,7 +301,7 @@ bool InitializeHeroClassTraitsTable()
                     "The numbers under 'Probability of gaining a secondary skill' should add up\n"
                     "to 112 for the %s, but they add up to %d.",
                     g_heroClassTraits[i].m_name, total);
-            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
     for (i = 0; i < kNumTownTypes; ++i) {
@@ -315,7 +314,7 @@ bool InitializeHeroClassTraitsTable()
                     "The column under 'Selection Probability' should add up\n"
                     "to 100 for town type %d, but they add up to %d.",
                     i, total);
-            MessageBoxA(NULL, message, "hctraits.txt", MB_TOPMOST);
+            platform::showNotice(NULL, message, "hctraits.txt", platform::noticeTopmost);
         }
     }
 #endif
@@ -442,4 +441,61 @@ static void InitializeSSkillTraits(i32 id, const TSpreadsheetResource::TStringVe
         traits.m_levelDescriptions[level] =
             aDescAutoStrs[id][level].get();
     }
+}
+
+// A language switch loads the hero names again. Every number stays
+// the English table's.
+void RefreshHeroTraitsText()
+{
+    THeroTraits* rules =
+        new THeroTraits[kNumHeroPortraits];
+    i32 i;
+    for (i = 0; i < kNumHeroPortraits; i++)
+        rules[i] = g_heroTraitsStorage[i];
+    bool loaded = InitializeHeroTraitsTable();
+    for (i = 0; i < kNumHeroPortraits; i++) {
+        if (loaded)
+            rules[i].m_name = g_heroTraitsStorage[i].m_name;
+        g_heroTraitsStorage[i] = rules[i];
+    }
+    delete[] rules;
+}
+
+// A language switch loads the class names again. Every number stays
+// the English table's.
+void RefreshHeroClassTraitsText()
+{
+    THeroClassTraits* rules =
+        new THeroClassTraits[kNumHeroClasses];
+    i32 i;
+    for (i = 0; i < kNumHeroClasses; i++)
+        rules[i] = g_heroClassTraits[i];
+    bool loaded = InitializeHeroClassTraitsTable();
+    for (i = 0; i < kNumHeroClasses; i++) {
+        if (loaded)
+            rules[i].m_name = g_heroClassTraits[i].m_name;
+        g_heroClassTraits[i] = rules[i];
+    }
+    delete[] rules;
+}
+
+// A language switch loads the skill names and descriptions again. Every number stays
+// the English table's.
+void RefreshSSkillTraitsText()
+{
+    TSSkillTraits* rules =
+        new TSSkillTraits[kNumSecSkills];
+    i32 i;
+    for (i = 0; i < kNumSecSkills; i++)
+        rules[i] = aSecSkillTable[i];
+    bool loaded = InitializeSSkillTraitsTable();
+    for (i = 0; i < kNumSecSkills; i++) {
+        if (loaded) {
+            rules[i].m_name = aSecSkillTable[i].m_name;
+            for (i32 j = 0; j < kNumMasteries; j++)
+                rules[i].m_levelDescriptions[j] = aSecSkillTable[i].m_levelDescriptions[j];
+        }
+        aSecSkillTable[i] = rules[i];
+    }
+    delete[] rules;
 }

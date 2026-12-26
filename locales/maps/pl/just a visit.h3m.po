@@ -1,0 +1,137 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: just a visit.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:b5548d6765e9e75f"
+msgstr "Zwykła wizyta"
+
+msgctxt "map.description"
+msgid "fnv:20eba278f619de24"
+msgstr "Cesarz, wielki odludek, ogłosił niedawno że odwiedzi jednego z czterech wielkich panów swojego imperium. Taka wizyta wiązała się zwykle z wyborem następcy panującego, więc czterej lordowie natychmiast rozpętali wojnę, aby udowodnić, kto jest dość potężny do władania całym krajem."
+
+#. same: the release has the same text
+msgctxt "town.6.9.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.21.35.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.16.59.0.monster.message"
+msgid "fnv:fcac5ebf4041fb7c"
+msgstr "Lord Ranaine umieścił nas tu, abyśmy radzili sobie z intruzami takimi jak ty! Gotuj się na śmierć, łobuzie. Nikt nie zajmie tej ziemi!"
+
+msgctxt "object.11.22.0.monster.message"
+msgid "fnv:fcac5ebf4041fb7c"
+msgstr "Lord Ranaine umieścił nas tu, abyśmy radzili sobie z intruzami takimi jak ty! Gotuj się na śmierć, łobuzie. Nikt nie zajmie tej ziemi!"
+
+#. same: the release has the same text
+msgctxt "town.8.67.0.event.1.message"
+msgid "fnv:af63dc4c8601ec8c"
+msgstr ""
+
+msgctxt "object.31.33.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Moncien przesyła ci pozdrowienia. Wyraża też nadzieję, że twoja śmierć będzie lekka, choć w żadnym wypadku nie będzie ona honorowa, gdyż drań taki jak ty nie może przecież wiedzieć czym jest honor. Giń, szczurze!\""
+
+msgctxt "object.43.21.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Ranaine byłby ci wdzięczny, gdybyś się teraz poddał. Nie chcesz? Chyba życie ci niemiłe. Miejmy nadzieję, że w następnym wcieleniu bogowie będą mieli dla ciebie więcej litości niż w obecnym.\""
+
+msgctxt "object.17.17.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Lenwin życzy ci szybkiej śmierci, aby jak najszybciej mógł się koronować na cesarza. Nie zmuszaj nas do długiego czekania na to wydarzenie - chcemy wrócić do domu i ofiarować nasze usługi nowemu monarsze.\""
+
+msgctxt "object.67.21.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Ranaine byłby ci wdzięczny, gdybyś się teraz poddał. Nie chcesz? Chyba życie ci niemiłe. Miejmy nadzieję, że w następnym wcieleniu bogowie będą mieli dla ciebie więcej litości niż w obecnym.\""
+
+msgctxt "object.50.36.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Moncien przesyła ci pozdrowienia. Wyraża też nadzieję, że twoja śmierć będzie lekka, choć w żadnym wypadku nie będzie ona honorowa, gdyż drań taki jak ty nie może przecież wiedzieć czym jest honor. Giń, szczurze!\""
+
+msgctxt "object.63.16.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Lenwin życzy ci szybkiej śmierci, aby jak najszybciej mógł się koronować na cesarza. Nie zmuszaj nas do długiego czekania na to wydarzenie - chcemy wrócić do domu i ofiarować nasze usługi nowemu monarsze.\""
+
+msgctxt "object.34.71.0.event.message"
+msgid "fnv:b7bc398833bfb7d4"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Ranaine byłby ci wdzięczny, gdybyś się teraz poddał. Nie chcesz? Chyba życie ci niemiłe. Miejmy nadzieję, że w następnym wcieleniu bogowie będą mieli dla ciebie więcej litości niż w obecnym.\""
+
+msgctxt "object.37.55.0.event.message"
+msgid "fnv:783d4cf1db04c3b4"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Lenwin życzy ci szybkiej śmierci, aby jak najszybciej mógł się koronować na cesarza. Nie zmuszaj nas do długiego czekania na to wydarzenie - chcemy wrócić do domu i ofiarować nasze usługi nowemu monarsze.\""
+
+msgctxt "object.66.52.0.event.message"
+msgid "fnv:be9cdd7813cf52c2"
+msgstr "Zupełnie znikąd pojawia się kilku ludzi gotowych na wszystko. \"Lord Moncien przesyła ci pozdrowienia. Wyraża też nadzieję, że twoja śmierć będzie lekka, choć w żadnym wypadku nie będzie ona honorowa, gdyż drań taki jak ty nie może przecież wiedzieć czym jest honor. Giń, szczurze!\""
+
+msgctxt "event.1.message"
+msgid "fnv:c6fc9d07228ce808"
+msgstr "Niedawno temu cesarz ogłosił swój zamiar złożenia wizyty jednemu z lordów imperium. Czterech najpotężniejszych władców królestwa wpadło w wielkie podniecenie wiedząc, że oznacza to niechybnie, że nie mający dziedzica cesarz-samotnik pragnie wybrać następcę. Chcąc udowodnić, że jest wystarczająco potężny aby władać krajem, każdy z nich natychmiast wypowiedział pozostałym wojnę. Musisz pokonać pozostałych władców, aby cesarz tobie właśnie złożył wizytę."
+
+msgctxt "event.2.message"
+msgid "fnv:283d6fb65349e6f8"
+msgstr "Wyruszasz na wojnę pod błękitnym sztandarem z nadzieją na pokonanie wrogów i zdobycie tronu. To oczywiste, że jesteś najlepszym kandydatem z całej czwórki - przetrwałeś w najgorszym z klimatów, a twoje ziemie rozkwitają, chociaż nie należą do najżyźniejszych w królestwie. Nie masz żadnych wątpliwości, że bez trudu pobijesz pozostałą trójkę."
+
+msgctxt "event.3.message"
+msgid "fnv:f6c2d3bd6dcf7f43"
+msgstr "Prowincja, którą władasz, jest największa w kraju. Dysponujesz obfitością surowców, więc ufasz, że zdołasz szybko powołać pod broń wielką armię, zmiażdżyć słabszych władców i pokazać cesarzowi, co jesteś wart."
+
+msgctxt "event.4.message"
+msgid "fnv:f8ac7113eb8e33ea"
+msgstr "Warunki życia są tu trudne, co czyni twoich wojowników silniejszymi i odporniejszymi. Tak zahartowani żołnierze z łatwością przetoczą się po słabeuszach z krain o łagodniejszym klimacie - zajmiesz zamki wroga, jeden czy dwa przerabiając na domki letniskowe, aby spędzać w nich rodzinne wakacje."
+
+msgctxt "event.5.message"
+msgid "fnv:6c16a1dd134d682b"
+msgstr "Docierają do ciebie pierwsze wieści z frontu. Lord Moncien rozwinął pomarańczowy sztandar, co dowodzi, że nie jest dość męski jak na cesarza. Fioletowy sztandar lorda Lenwina to barwa zdecydowanie zbyt arogancka jak na kogoś, kto nigdy nie zasiądzie na tronie. Lord Ranaine wybrał kolor czerwony - być może chce poinformować świat o swej krwiożerczości. Oto człowiek godny szacunku! Strategiczne zdolności wszystkich trzech pozostawia wiele do życzenia - nie bardzo nawet wiedzą, w którą stronę wysłać wojska. Wciągnięcie ich w pułapkę i zdobycie ich zamków nie powinno być trudne."
+
+msgctxt "event.6.message"
+msgid "fnv:3ecc68915de30fd0"
+msgstr "Docierają do ciebie wieści z linii frontu. Lord Ellant wzniósł błękitny sztandar, udowadniając ponad wszelką wątpliwość, że zbyt długo siedział już na tej swojej lodowej górze, którą zwie domem. Fioletowy sztandar Lenwina to barwa zdecydowanie zbyt arogancka jak na kogoś, kto nigdy nie zasiądzie na tronie. Lord Ranaine wybrał kolor czerwony - być może chce poinformować świat o swej krwiożerczości. Oto człowiek godny szacunku! Strategiczne zdolności wszystkich trzech pozostawia wiele do życzenia - nie bardzo nawet wiedzą, w którą stronę wysłać wojska. Wciągnięcie ich w pułapkę i zdobycie ich zamków nie powinno być trudne."
+
+msgctxt "event.7.message"
+msgid "fnv:71bce00250bd9a0b"
+msgstr "Docierają do ciebie wieści z linii frontu. Lord Ellant wzniósł błękitny sztandar, udowadniając ponad wszelką wątpliwość, że już zbyt długo siedział na tej swojej lodowej górze, którą zwie domem. Lord Moncien rozwinął pomarańczowy sztandar, co tylko potwierdza, że nie jest dość męski jak na cesarza. Czy też dlatego zdecydował się na pomarańcz, że nie mógł znaleźć żadnej żółtej szmaty? Lord Ranaine wybrał kolor czerwony - być może chce poinformować świat o swej krwiożerczości. Oto człowiek godzien szacunku! Strategiczne zdolności wszystkich trzech pozostawia wiele do życzenia - nie bardzo nawet wiedzą, w którą stronę wysłać wojska. Wciągnięcie ich w pułapkę i zdobycie ich zamków nie powinno być trudne."
+
+msgctxt "event.8.message"
+msgid "fnv:9330ab94384ce963"
+msgstr "W twoim zamku złapano szpiega lorda Lenwina. Natychmiast skierowałeś go na tortury, jednak przez nadgorliwość oprawcy szpieg umarł, zanim zdążył powiedzieć cokolwiek interesującego. Chcąc mimo to wykorzystać fakt schwytania szpiega odsyłasz jego poćwiartowane ciało lordowi Lenwinowi. Po powrocie posłaniec opowiada, że gdy lord Lenwin otworzył paczkę, zatoczył się aż od szoku, a jego żona krzyknęła: \"Mój brat!\" Jesteś teraz pewien, że lord Lenwin zrozumie, jak bardzo zależy ci na koronie."
+
+msgctxt "event.9.message"
+msgid "fnv:512e6cec883b861a"
+msgstr "W twoim zamku złapano szpiega lorda Lenwina. Natychmiast skierowałeś go na tortury, jednak przez nadgorliwość oprawcy szpieg umarł, zanim zdążył powiedzieć cokolwiek interesującego. Chcąc mimo to wykorzystać fakt schwytania szpiega odsyłasz jego poćwiartowane ciało lordowi Lenwinowi. Po powrocie posłaniec opowiada, że lord Lenwin po otworzeniu paczki padł na kolana i krzyknął: \"Mój brat!\" Jesteś teraz pewien, że lord Lenwin zrozumie, jak bardzo zależy ci na koronie."
+
+msgctxt "event.10.message"
+msgid "fnv:c0178b7ee4c78eb4"
+msgstr "W ciągu zaledwie dwóch dni tracisz dwóch braci i szwagra. Lord Ellant pochwycił zarówno Ranaine'a jak i Monciena, zamęczył ich na śmierć, poćwiartował i odesłał do twego zamku. Postanawiasz pomścić ich śmierć, żywcem obdzierając twoich wrogów ze skóry, a resztę składając w ofierze bogom wojny. Pokornie modlisz się o dobry los, a bogowie obdarzają cię łaską, ponieważ otrzymujesz prezent."
+
+msgctxt "event.11.message"
+msgid "fnv:5bad2989e30bd495"
+msgstr "Otrzymałeś dziś wielką paczkę od matki. Podejrzewając podstęp umieszczasz paczkę na polanie i otwierasz z daleka. Paczka wybucha, gdy tylko powietrze dostaje się do środka - oczywistym celem tej magicznej esplozji było odebranie ci życia. Cóż, ta próba była niezdarna. Twoja matka zmarła kilka lat temu - cały incydent przypomina ci, że czas już najwyższy złożyć świeże kwiaty na jej grobie."
+
+msgctxt "event.12.message"
+msgid "fnv:01d775937cb5918a"
+msgstr "Aby pomścić krewnych, wysyłasz rywalom bomby pocztowe. Przy odrobinie szczęścia wszyscy trzej przeniosą się na tamten świat i wojna skończy się błyskawicznie. W końcu chodzi o nominację na następcę cesarza - chcesz dorwać się do tronu jak najszybciej. Zadowolony z tak zaplanowanej zemsty odwiedzasz groby swych bliskich i modlisz się o bolesną śmierć dla wrogów."
+
+msgctxt "event.13.message"
+msgid "fnv:b63b785f0d9d5ae9"
+msgstr "Dziś nadeszła paczka od twojej matki. Mniam, to może oznaczać tylko jedno - ciasteczka! I może jeszcze ciepłe skarpety - za zdobycie tej przeklętej krainy pokrytej przez okrągły rok dwoma metrami śniegu i lodu. Chcąc jak najszybciej otworzyć paczkę, jeden z twoich uczniów skacze ku niej niecierpliwie i w zamieszaniu wypycha ją za okno. W czasie swobodnego spadku ruchem jednostajnie przyspieszonym pudełko otwiera się i wybucha. Zdaje się, że przeoczyłeś w tym roku Dzień Matki, co wyprowadziło mamuśkę z równowagi! A może lord Lenwin zdenerwował się tym, że zabiłeś mu krewnego?"
+
+msgctxt "event.14.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Cesarz wkrótce się tu zjawi - musisz doprowadzić całą okolicę do porządku. Może wreszcie ogłosi datę twojej koronacji! Będziesz potrzebować jadła, wina, łatwych dziewek i różnych innych imprezowych zapasów. Służba przygotowuje się gorączkowo do nadchodzącej imprezy, organizując rozrywki, kucharzy i inne podobne sprawy; sprowadzasz nawet krawca z dalekiej krainy, aby uszył ci godny strój na powitanie cesarza. Wszystko musi być doskonałe, a co za tym idzie - także bardzo drogie."
+
+msgctxt "event.15.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Cesarz wkrótce się tu zjawi - musisz doprowadzić całą okolicę do porządku. Może wreszcie ogłosi datę twojej koronacji! Będziesz potrzebować jadła, wina, łatwych dziewek i różnych innych imprezowych zapasów. Służba przygotowuje się gorączkowo do nadchodzącej imprezy, organizując rozrywki, kucharzy i inne podobne sprawy; sprowadzasz nawet krawca z dalekiej krainy, aby uszył ci godny strój na powitanie cesarza. Wszystko musi być doskonałe, a co za tym idzie - także bardzo drogie."
+
+msgctxt "event.16.message"
+msgid "fnv:693392b2fe072651"
+msgstr "Cesarz wkrótce się tu zjawi - musisz doprowadzić całą okolicę do porządku. Może wreszcie ogłosi datę twojej koronacji! Będziesz potrzebować jadła, wina, łatwych dziewek i różnych innych imprezowych zapasów. Służba przygotowuje się gorączkowo do nadchodzącej imprezy, organizując rozrywki, kucharzy i inne podobne sprawy; sprowadzasz nawet krawca z dalekiej krainy, aby uszył ci godny strój na powitanie cesarza. Wszystko musi być doskonałe, a co za tym idzie - także bardzo drogie."

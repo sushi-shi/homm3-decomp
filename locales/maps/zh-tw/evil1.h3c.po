@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil1.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:89385c3f4af4e00e"
+msgstr "地下城與惡魔"
+
+msgctxt "campaign.description"
+msgid "fnv:70406b946bd67752"
+msgstr "伊拉西亞的歷史不曾記載過史戴德維克的陷落，現在我們要開始一個偉大的戰役，改變這個事實。我們不能再讓伊拉西亞危及我們的宗教與經濟生活。我們具有奇襲的要素，我們也能很快地獲得勝利！"
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f8ea99b4498a097"
+msgstr "在伊拉西亞有機會請求艾弗利的精靈幫忙之前，我們已決定先打擊艾弗利兵力的核心─金龍后，消滅掉精靈族最強大的助手，如此他們將無法提供伊拉西亞任何協助。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:ecf3e7b2afe428b0"
+msgstr "大量的精靈居住在伊拉西亞南邊的海岸，在這個地區土生土長的綠龍和金龍提高了他們的軍事力量。在我們征服這個地區，讓我們的部隊得以繞道到史戴德維克之前，我們必須先消滅這些巨龍。我們來自伊歐佛的克里剛盟軍要求參與這個榮譽的任務，這些克里剛人都是驍勇善戰的武士，他們會喜歡這場屠殺的。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:f7efb823d3071791"
+msgstr "我們的軍隊會利用地底隧道埋伏在通往伊拉西亞首都的路程中，為了維持突襲的戰績，你必須攻擊所有能找到的伊拉西亞基地。在這個區域中運用龐大的隧道網路達成這個目標。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:6353a18752d1f47a"
+msgstr "根據情報，有一艦隊的安洛斯戰船已經在伊拉西亞南方海岸登陸，我們不曉得是誰指揮這些艦隊，以及他們的數量。從伊歐佛所獲得的消息來源，我們確定羅蘭艾倫費斯特不可能領揮這個艦隊，無論如何，我們的計劃維持不變，我們開始最後一波的地底進攻，並鞏固我們在南方沿岸的陣地。之後，我們即可從奈恩運送更多的援兵，我們已經鑿好通往這個地區的最後那幾條隧道，你會擁有戰術上的優勢。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:f242f71dd389c0c2"
+msgstr "攻擊伊拉西亞首都史戴德維克，這並不容易，因為首都很容易也很好防衛，更糟糕的是凱薩琳皇后所帶領的軍隊已經在回程途中了，我們必須在她到達之前攻佔史戴德維克！"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:af1a5cbc2e7c7ed3"
+msgstr "凱薩琳艾倫費斯特已經獲得布拉卡達和艾弗利的幫助，她知道我們正接近史戴德維克，我們必須在她回防之前佔領史戴德維克。一旦我們擁有伊拉西亞的首都，即使是凱薩琳艾倫費斯特也無法從我們手中取回該城。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:88eaa9436d227ff1"
+msgstr "惡魔的計劃"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e16a8d3b41b5c549"
+msgstr "你必須要找到並殺死金龍后，才能獲得勝。你的英雄在本場景最多只能昇到第 12 級，但你的最強的8個英雄可以被帶到本戰役的最後一個場景中。"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:5dab45b17f7b9580"
+msgstr "西南方有一個人可以帶你到龍谷。"
+
+msgctxt "scenario.1.object.61.54.0.event.message"
+msgid "fnv:c9167d2b49acbbcc"
+msgstr "你的斥候報告說此地區的資源十分豐富，南部有一位巫妖對此區域很熟悉，而且應該會幫助我們。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:6a95239e4afef652"
+msgstr "我們的地下生物做得很好，他們在伊拉西亞邊境興起了一座火山，並且讓火山爆發，摧毀了一個人煙稀少的森林中的碉堡。當地下城主藉由地下通道前往伊拉西亞的國會廳之時，你必須攻擊他們的盟軍，也就是艾弗利的精靈。"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:331ddb12b025cb5a"
+msgstr "金龍后是艾弗利的堅強盟友，你必須找到她的巢穴，並且送她上西天，此舉將可重創那些精靈，使他們不再威脅我們摧毀伊拉西亞的計劃。去吧，使我們得到榮耀！"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:c05fdc0c3647d22b"
+msgstr "破土而出"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ecd4cb873924cbbe"
+msgstr "你必須要佔領所有敵方城鎮和城堡，並且擊敗所有敵方英雄，才能獲得勝利。你的英雄在本場景最多只能昇到第 12 級，但你的最強的8個英雄可以被帶到本戰役的最後一個場景中。"
+
+msgctxt "scenario.2.object.45.32.0.event.message"
+msgid "fnv:bef2f34c83b0c670"
+msgstr "雲裡面冒出一股聲音：「異教徒！你已經冒犯了聖地，必須要受到懲罰！」你瞭解到讓頭腦被自己的貪慾而不是任務所驅使，並不是一件好事。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:36ab774f37649bb5"
+msgstr "當我們挖掘隧道到此區域時，我們發現了一個長久以來一直被遺忘的一個小殖民地。如果你可以說服他們加入你的陣營，他們就可以提供我們額外的兵員，以鞏固地面上的城鎮。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:0dc1eb63f66fa81c"
+msgstr "我們在一個孤立的小島上安排了一位間諜監視這個區域的城鎮，找到他，他會把他所知的都告訴你。"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:dc1a2143a1bc61bd"
+msgstr "一位顧問走過來說：「我們接到線報說安洛斯的戰船已經在伊拉西亞的南岸靠岸了，我們到現在還無法得知這批軍隊的指揮官是誰，也不知道他們的規模。不過從伊歐佛得到的消息指出，這支艦隊不可能是由羅蘭艾倫費斯特所率領。」"
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:40e1f45017731633"
+msgstr "一位顧問走過來說：「消息不太好，南邊伊拉西亞人的軍隊是由凱薩琳艾倫費斯特所率領，她就是伊拉西亞國王葛萊風哈特的女兒。她率領著一支大軍，而且沿著海岸建造了一個灘頭堡。我們必須要快一點，不然她很快就會抵達史戴德維克了。」"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a48ddcb994f7981d"
+msgstr "史戴德維克的陷落"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7645d2fd1842857f"
+msgstr "你必須要在 3 個月之內攻下史戴德維克，才能獲得勝利。"
+
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "凱達爾將軍"
+
+msgctxt "scenario.3.player.1.hero.4.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "凱達爾將軍"
+
+msgctxt "scenario.3.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr "史戴德維克"
+
+msgctxt "scenario.3.object.35.44.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "凱達爾將軍"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:de923ee2119c347b"
+msgstr "你的任務到目前為止都很順利，你已經使整個東伊拉西亞化成一片焦土，現在伊拉西亞的首都史戴德維克就在你的眼前了。你必須儘快打下這個城市！"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:ba0cacac1e22af20"
+msgstr "不只是布拉卡達和艾弗利派兵增援伊拉西亞，消息還指出凱薩琳艾倫費斯特也率領著一支大君由南方進逼。我們必須在她抵達之前控制住首都和城內的守軍。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:663d19f46d21ea5c"
+msgstr "我們剛收到一份有關凱薩琳女王的情報，奈恩和伊歐佛的部隊正試圖減緩她進軍史戴德維克的速度，不過我懷疑他們能撐得了這兩三個月。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:d693908b0fee3869"
+msgstr "我們得到一份來自於南方的情報，凱薩琳女王的軍隊已經被擔擱了，這樣子你至少可以有兩個月的時間前往那座首都城市，不過我軍也承受了重大的損失。不要讓他們白白犧牲了。"
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:c8f6c844e9e300f7"
+msgstr "你得到一份來自於南方的情報，我軍不斷地投入軍力到凱薩琳女王必經的路途上，不過她還是能一直持續往北前進。你現在最多只有三到四個星期的時間來拿下首都了。"
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:5370098d73260140"
+msgstr "凱薩琳女王的軍隊持續前進中─大約兩個星期就會抵達此地了。如果你再不快一點，我們就沒辦法在她抵達之前拿下首都並加以固守了。"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:4c8755cfd08efe7a"
+msgstr "你的斥候報告說凱薩琳女王的軍隊在距離此地7天的路上，如果她比你早抵達首都，我們就全盤皆輸了。"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:597710205665761f"
+msgstr "今天早上，凱薩琳女王的大軍已經抵達了伊拉西亞的首都史戴德維克。我們只能選擇撤軍，你非常徹底的失敗了。"

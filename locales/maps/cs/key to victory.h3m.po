@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "Klíč k vítězství "
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "Válka je na obzoru. Dvě mocnosti od sebe odděluje jen dobře střežený horský průsmyk."
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "Už po 400 let strážní věže mezi tvým královstvím a zeměmi na severu brání nepříteli, aby tě napadl. Ale teď se tví astrologové domnívají, že severní země jsou dostatečně oslabené. Nyní se ti naskýtá šance k jejich napadení. Budeš však k tomu potřebovat dostatečně silnou armádu."
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "Dej dohromady silnou armádu a jakmile budeš připravený, otevři strážní věže. Je čas, abys odstranil potencionální hrozbu invaze ze severu."

@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the mandate of heaven.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:0476fbd277fe4198"
+msgstr "天堂之令"
+
+msgctxt "map.description"
+msgid "fnv:5a9bcf2d51a2d815"
+msgstr "恶魔入侵了，为了挽救摇摇欲坠的艾恩法斯特王朝，你一定要赢得天堂之令。"
+
+msgctxt "player.3.start.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "女王"
+
+msgctxt "town.74.68.0.name"
+msgid "fnv:92eb4ede5760604b"
+msgstr "自由天堂"
+
+msgctxt "town.116.50.0.name"
+msgid "fnv:bb99f787ffce837b"
+msgstr "银湾镇"
+
+msgctxt "town.124.105.0.name"
+msgid "fnv:0840d601608e78ea"
+msgstr "新索匹格镇"
+
+msgctxt "town.112.94.0.name"
+msgid "fnv:bb8de05824f593fd"
+msgstr "铁拳城堡"
+
+msgctxt "town.139.72.0.name"
+msgid "fnv:04e601aea907834c"
+msgstr "浓雾镇"
+
+msgctxt "town.37.44.0.name"
+msgid "fnv:eea8971114fd09a6"
+msgstr "克里格斯城堡"
+
+msgctxt "town.66.90.0.name"
+msgid "fnv:056751b67ae26af4"
+msgstr "黑摩尔城堡"
+
+msgctxt "object.49.94.0.event.message"
+msgid "fnv:4618c7d10400a708"
+msgstr "你进入一个庙宇，里面使人感到温暖和宽心。突然天空开裂，神的光芒照射到你的身上。欢迎你来到众神之殿。"
+
+msgctxt "town.82.43.0.name"
+msgid "fnv:04f23c13e8ffdcba"
+msgstr "斯通城堡"
+
+msgctxt "object.46.76.0.event.message"
+msgid "fnv:6fa3c35d90903dcf"
+msgstr "六号尖塔: erbthieaeuu_o'd"
+
+msgctxt "object.120.88.0.event.message"
+msgid "fnv:b209503190a45502"
+msgstr "一号尖塔: ltotecthothesaip"
+
+msgctxt "object.17.77.0.sign.text"
+msgid "fnv:72104c68d7a3e119"
+msgstr "欢迎你到飞龙沙漠来"
+
+msgctxt "object.141.63.0.event.message"
+msgid "fnv:2c8eb5e6a720b253"
+msgstr "二号尖塔: nhrrh_aherheatvdi"
+
+msgctxt "object.110.18.0.event.message"
+msgid "fnv:9c93f6245450df6f"
+msgstr "十一号尖塔: d_re_e_Hpfotyhz_"
+
+msgctxt "object.19.90.0.event.message"
+msgid "fnv:14552b3b7d779fed"
+msgstr "十三号尖塔: oon_htfdorstusl_"
+
+msgctxt "object.28.24.0.event.message"
+msgid "fnv:7eb63d52673f654d"
+msgstr "十号尖塔: nnaifnt_ieif_tu_"
+
+msgctxt "town.77.28.0.name"
+msgid "fnv:41adb408d64cee1a"
+msgstr "斯壮姆嘉德城"
+
+msgctxt "town.7.16.0.name"
+msgid "fnv:009dfef6643345d2"
+msgstr "蜂房"
+
+msgctxt "object.7.33.0.sign.text"
+msgid "fnv:18fb30cca232e038"
+msgstr "东方是甜水镇"
+
+msgctxt "object.17.36.0.event.message"
+msgid "fnv:f1e46330e7ab37b0"
+msgstr "七号尖塔: _ay,enis_nn_ans."
+
+msgctxt "object.62.66.0.sign.text"
+msgid "fnv:376724f09c558686"
+msgstr "洛克汉姆"
+
+msgctxt "object.81.52.0.sign.text"
+msgid "fnv:f65b688acb1ba913"
+msgstr "阴影教"
+
+msgctxt "object.115.110.0.sign.text"
+msgid "fnv:9dc253c7d7bca41d"
+msgstr "大耳怪前哨"
+
+msgctxt "object.89.31.0.sign.text"
+msgid "fnv:bbbccd02db37581b"
+msgstr "军阀堡垒"
+
+msgctxt "object.127.34.0.sign.text"
+msgid "fnv:f393c85d13026eb9"
+msgstr "阿拉莫斯城堡的地牢"
+
+msgctxt "object.109.43.0.sign.text"
+msgid "fnv:ce5cc30a8259ccb1"
+msgstr "银舵堡垒"
+
+msgctxt "object.91.116.0.sign.text"
+msgid "fnv:013d7b2933d06c52"
+msgstr "考勒根的豪宅"
+
+msgctxt "object.99.107.0.sign.text"
+msgid "fnv:7aaf1b10b972b69d"
+msgstr "斯纳格的铁矿"
+
+msgctxt "object.105.108.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "羊鸣庙"
+
+msgctxt "object.115.118.0.sign.text"
+msgid "fnv:383baca050cf5809"
+msgstr "龙骑兵岩洞"
+
+msgctxt "object.31.87.0.sign.text"
+msgid "fnv:120d55ffb7fc2ff4"
+msgstr "维兰坟墓"
+
+msgctxt "object.34.108.0.sign.text"
+msgid "fnv:c7cde754c0e21437"
+msgstr "阿卜杜沙漠胜地"
+
+msgctxt "object.5.137.0.sign.text"
+msgid "fnv:e99e86e4f7978165"
+msgstr "超级羊鸣庙"
+
+msgctxt "object.12.126.0.sign.text"
+msgid "fnv:c37eae0851b04be0"
+msgstr "欢迎来到隐士岛"
+
+msgctxt "object.51.68.0.sign.text"
+msgid "fnv:c1d110bc2c5e41be"
+msgstr "巨蛇庙"
+
+msgctxt "object.32.55.0.sign.text"
+msgid "fnv:67d15336fb96a837"
+msgstr "克里格斯城堡的地牢"
+
+msgctxt "object.50.48.0.sign.text"
+msgid "fnv:1e1366f055264d08"
+msgstr "顶级羊鸣庙"
+
+msgctxt "object.8.67.0.sign.text"
+msgid "fnv:9a5ebd5a5ee000c9"
+msgstr "欢迎你到埃登布鲁克来"
+
+msgctxt "object.22.67.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "羊鸣庙"
+
+msgctxt "object.45.22.0.sign.text"
+msgid "fnv:2b181d9aef729249"
+msgstr "阿加的实验室"
+
+msgctxt "object.57.75.0.sign.text"
+msgid "fnv:b5c7ff2fa504d622"
+msgstr "疯子埃斯里克的坟墓"
+
+msgctxt "object.68.81.0.sign.text"
+msgid "fnv:600439629c091758"
+msgstr "龙骑兵堡垒"
+
+msgctxt "object.57.80.0.event.message"
+msgid "fnv:63d7f05245b5a54a"
+msgstr "四号尖塔: t_haat_It_enIc"
+
+msgctxt "object.107.60.0.sign.text"
+msgid "fnv:3be93430d017d67f"
+msgstr "海神庙"
+
+msgctxt "object.100.78.0.sign.text"
+msgid "fnv:b94b098fc8ec7108"
+msgstr "太阳庙"
+
+msgctxt "object.111.73.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "羊鸣庙"
+
+msgctxt "object.92.84.0.sign.text"
+msgid "fnv:b6063aa08a73e26c"
+msgstr "神拳庙"
+
+msgctxt "object.116.104.0.sign.text"
+msgid "fnv:ed1e3a8c2882dbf1"
+msgstr "废庙"
+
+msgctxt "object.101.102.0.sign.text"
+msgid "fnv:fd4d687a664ae48e"
+msgstr "阴影教隐蔽所"
+
+msgctxt "object.102.89.0.sign.text"
+msgid "fnv:8815cc6fcfa971ff"
+msgstr "烈火爵士的大厅"
+
+msgctxt "object.81.111.0.sign.text"
+msgid "fnv:64fcf7d63618dbe9"
+msgstr "羊鸣庙"
+
+msgctxt "object.90.95.0.sign.text"
+msgid "fnv:215cb72e3ac81127"
+msgstr "斯纳格的岩洞"
+
+msgctxt "object.16.67.0.event.message"
+msgid "fnv:762a8b4fe583d5f4"
+msgstr "八号尖塔: lg_____gtS_cln;__"
+
+msgctxt "object.91.47.0.sign.text"
+msgid "fnv:015fcde9a6e0dcb8"
+msgstr "独立碑"
+
+msgctxt "object.36.33.0.sign.text"
+msgid "fnv:bb1f39307ea25eb1"
+msgstr "驯龙者洞穴"
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:4adcb5977d6bb6cd"
+msgstr "欢迎来到白帽镇"
+
+msgctxt "town.138.32.0.name"
+msgid "fnv:aeb696be1d86cab4"
+msgstr "阿拉莫斯城堡"
+
+msgctxt "object.66.94.0.sign.text"
+msgid "fnv:f4d9b65ed2cc7ed5"
+msgstr "黑摩尔城堡的地牢"
+
+msgctxt "object.96.87.0.sign.text"
+msgid "fnv:1c21cb94c1a5bc6b"
+msgstr "哈里本"
+
+msgctxt "object.37.70.0.sign.text"
+msgid "fnv:f3ef048c132359df"
+msgstr "狼穴"
+
+msgctxt "object.95.114.0.event.message"
+msgid "fnv:0bf97e0074c18c79"
+msgstr "三号尖塔: _etecpe_ersoede"
+
+msgctxt "object.95.116.0.sign.text"
+msgid "fnv:feb0f5a3e9e7caca"
+msgstr "羊鸣庙"
+
+msgctxt "town.34.68.0.name"
+msgid "fnv:19cf2206501667b7"
+msgstr "布莱克郡"
+
+msgctxt "object.5.21.0.hero.name"
+msgid "fnv:eab6d5f634577d66"
+msgstr "女王"
+
+msgctxt "object.122.54.0.event.message"
+msgid "fnv:34d328479e901b86"
+msgstr "十二号尖塔: _t_staoi_on_oiz_"
+
+#. same: the release has the same text
+msgctxt "object.104.89.0.event.message"
+msgid "fnv:17b6632ffd804c2a"
+msgstr ""
+
+msgctxt "object.79.26.0.event.message"
+msgid "fnv:a8fdf4f6789ce4b3"
+msgstr "九号尖塔: aoflo'h.hbtid_p_"
+
+msgctxt "object.137.79.0.sign.text"
+msgid "fnv:30b26bdc76cd1fc7"
+msgstr "银舵前哨"
+
+msgctxt "object.55.94.1.sign.text"
+msgid "fnv:ca88026e581b7968"
+msgstr "长牙巨龙"
+
+msgctxt "event.1.message"
+msgid "fnv:d545a9a042238dad"
+msgstr "恶魔入侵恩洛斯的同时，罗兰德国王却失踪了。老法拉格骑士对你进行了训练并委派你去击败恶魔，同时要将天堂之令带回艾恩法斯特王国。"

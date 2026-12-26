@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: when dragons clash.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b5c8bcf483a9610"
+msgstr "龙族的纷争"
+
+msgctxt "map.description"
+msgid "fnv:96d44f22c8a6d916"
+msgstr "在正义与邪恶的斗争中，总会有一方取胜，胜利取决于你控制这里的人民的能力。"
+
+msgctxt "object.64.22.0.event.message"
+msgid "fnv:430993d11b1ce6f1"
+msgstr "有个老人居住在森林里，他决定教你两手。"
+
+msgctxt "town.60.66.1.event.1.message"
+msgid "fnv:86e88562272575eb"
+msgstr "你的副手告诉你援兵已经抵达，沿途传来你节节胜利的消息。"
+
+msgctxt "object.30.63.1.scroll.message"
+msgid "fnv:7a77636a14b36b74"
+msgstr "有个老人一直在等待着真正的英雄到来。看到你时，他交给你一份卷轴并且对你说：“这个可以帮助你取得胜利。”"
+
+msgctxt "event.1.message"
+msgid "fnv:a0b44518964d592a"
+msgstr "一帮愚蠢的家伙竟然决定向你开战！目前他们还在集结军队。将你的战旗插遍地面的所有角落吧，胜利必定在你这一边。"
+
+msgctxt "event.2.message"
+msgid "fnv:6c46403bb6f41605"
+msgstr "邪恶以前一直隐藏在地底，但是现在他们已经公然向你宣战。将你的战旗插遍敌人所有的城池，彻底消灭他们。"

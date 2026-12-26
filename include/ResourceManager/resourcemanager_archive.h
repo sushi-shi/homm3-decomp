@@ -4,6 +4,7 @@
 
 #include "fixed_ints.h"
 #include "platform.h"
+#include "Platform/OpenFile.h"
 
 struct SoundHeaderStruct {
     char filename[40];
@@ -19,8 +20,8 @@ extern SoundHeaderStruct* g_discSoundHeaders;
 extern i32 numSound;
 extern i32 numSoundCD;
 extern i32 g_discSoundEntryCount;
-extern HANDLE SoundFile;
-extern HANDLE SoundFileCD;
-extern HANDLE g_discSoundFile;
+extern platform::FileHandle SoundFile;
+extern platform::FileHandle SoundFileCD;
+extern platform::FileHandle g_discSoundFile;
 
 #endif

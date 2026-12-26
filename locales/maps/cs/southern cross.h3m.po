@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "Jižní kříž "
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "Povídá se, že tento řetěz ostrovů v jižním moři stvořili pradávní jako gigantický kalendář. Dokážeš si podmanit tento region?"
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "Tvar tohoto neznámého souostroví v jižním moři přivedl mnoho učenců k domněnce, že bylo vytvořené pradávnými jako gigantický kalendář nebo nějaký jiný podivný plán."
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "Spory mezi astrology o pravém původu krajiny se v poslední době staly tak vášnivé, že tě nakonec přesvědčili, abys vyhlásil válku svým sousedům. Podle všeho poslední národ, který přežije, dostane možnost vytvářet historii podle svých představ."

@@ -1,0 +1,91 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good3.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:a82716e5aed2f536"
+msgstr "Hommage au Père"
+
+msgctxt "campaign.description"
+msgid "fnv:b15b31eaceaf6a92"
+msgstr "L'étape finale dans la reconquête d'Erathia consiste à renvoyer les Nécromanciens de Deyja dans leur contrée stérile. Avec le corps ressuscité du Roi Gryphonheart à leur tête, ceci s'avère un formidable défi."
+
+msgctxt "scenario.1.region"
+msgid "fnv:631e8a924966fc6e"
+msgstr "Un Nécromancien tente de rejoindre un avant-poste d'Erathia avec une preuve permettant d'identifier l'assassin du Roi Gryphonheart. Il est pour l'instant en sécurité, mais des Non-morts loyaux envers leur nouveau roi lui bloquent la route. Vous devez l'escorter pendant la dernière partie de son voyage."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:3b6f8ec2e145e8e4"
+msgstr "Steadwick est libérée et mes soupçons ont été confirmées. Mon père ne s’est pas éteint de mort naturelle, il a été empoisonné. Mais l’enquête menée avant-guerre par le général Morgan Kendal n’a pu aboutir. Aujourd’hui j’apprends que les Nécromanciens l'ont ramené à la vie car ils avaient besoin d'un fin stratège pour diriger leurs armées. Mon père a tué le roi Vilmar et a pris la tête de leurs armées et de leur nation. Hélas, ils ne contrôlent plus le monstre qu’ils ont créé et sollicitent notre aide. En gage de bonne foi, ils envoient un messager qui me révèlera le nom de l’assassin de mon père. Trouvez ce héros et amenez-le moi, sain et sauf. "
+
+msgctxt "scenario.2.region"
+msgid "fnv:a4b0c678ef850f15"
+msgstr "Vous prenez le contrôle des armées alliées d'Erathia, d'AvLee et de Bracada, ainsi que des quelques Nécromanciens ayant choisi de s'élever contre le Roi Gryphonheart. Les mort-vivants sont nombreux, mais vous vaincrez !"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:46103c715b8bffe3"
+msgstr "Je suis lasse de guerroyer, tout comme les Nécromanciens. Nous avons décidé d'unir nos forces afin de détruire le roi Gryphonheart. Je n'aurais jamais cru combattre un jour à leurs côtés. Pourtant nous oeuvrons même à leur fournir des armes. Grâce à eux et au soutien de Bracada et d’Avlee, nous devrions parvenir à chasser les mort-vivants d’Erathia. "
+
+msgctxt "scenario.3.region"
+msgid "fnv:5e9626d278c26eda"
+msgstr "C'est la bataille finale. Notre présence a déjà commencé à rendre vie à la terre, mais nous devons détruire la dernière forteresse de la mort dans laquelle le Roi Gryphonheart s'est replié. Il est grand temps pour les morts de retourner dans leur tombe."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:b9171381c1249f09"
+msgstr "Mon père et ses armées de mort-vivants sont retranchés dans sa nécropole. Il dispose encore de forces imposantes et la bataille sera rude. Je serai présente mais vous assurerez le commandement. Je n'ai qu'une exigence : Lord Haart doit rester en vie. Les renseignements livrés par les Nécromanciens ont été confirmés : il nous a trahi. Adepte de la nécromancie, il a servi les desseins de vengeance du roi Vilmar. Lord Haart avait ses entrées à la cour de Steadwick et pouvait donc verser du poison dans la nourriture du roi Gryphonheart. Je lui réserve un sort particulier. "
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:8c082f2c611709e0"
+msgstr "Protection Rapprochée"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:99d8b49c98ee5d8f"
+msgstr "Le Nécromancien Nimbus doit atteindre la ville de Highcastle avec la Médaille de Dignité. A la fin de ce scénario, vous conserverez Nimbus et vos 7 meilleurs héros pour le scénario suivant de la campagne."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.7.31.0.name"
+msgid "fnv:9c94eb8c5c9496a1"
+msgstr ""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:f8bfe66155dfd284"
+msgstr "Le Nécromancien Nimbus détient la preuve qui désigne les coupables de l'assassinat du Roi Griffonheart. Il est impératif qu'il parvienne sain et sauf jusqu'à notre avant-poste ou la vérité sera perdue à jamais. Protégez-le et amenez-le à destination!"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:0c39dbb1b7d4c4b5"
+msgstr "Un Front Uni"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ca9ffb88e6b8fd75"
+msgstr "Vous devez vaincre tous les héros ennemis et vous emparer de toutes les villes adverses. A la fin du scénario, vous conservez vos 6 meilleurs Héros pour le scénario final où ils rencontreront Lord Haart et La Reine Catherine."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:1de186eea88829fb"
+msgstr "Dans l'histoire d'Erathia, jamais quatre nations n'avaient combattu rassemblées sous une même bannière. Aujourd'hui, nous marchons sur ces hordes de mort-vivants et d'autres luttent à nos côtés. Qu'il en soit ainsi, la victoire ne doit pas nous échapper."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a50599a20701dac9"
+msgstr "Pour l'emporter, vous devez absolument vous assurer le contrôle de toute la région. Tous nos espoirs reposent sur vous. Bonne chance."
+
+#. same: the release has the same text
+msgctxt "scenario.3.map.name"
+msgid "fnv:46634ef926226c90"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.map.description"
+msgid "fnv:03bd430abe58491d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.54.23.0.name"
+msgid "fnv:073c9fdc16df5b6e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:021d45dd7f82a432"
+msgstr ""
