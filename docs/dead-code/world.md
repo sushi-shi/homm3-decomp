@@ -43,13 +43,13 @@ The game can load and replay a player's elimination from a save. The routine tha
 | [`GetStartingHeroId`](../../src/Game/game.cpp#L1759) | Redundant | SoD 3.1 | Repeats a campaign player test whose result has no effect after scenario setup. |
 | [`GetGarrisonId`](../../src/Game/game.cpp#L1942) | Never called | SoD 3.1 | Finds a garrison by matching its entrance coordinates. |
 | [`GenerateStandardFileName`](../../src/Game/game.cpp#L1954) | Never called | SoD 3.1 | Converts the base of a dotted name to at most eight uppercase letters, digits or underscores and restores its extension. |
-| [`RandomizeArtifact`](../../src/Game/game.cpp#L3570) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
-| [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5217) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
-| [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5286) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
-| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7180) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
-| [`SetupTowns`](../../src/Game/game.cpp#L7621) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
-| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8563) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
-| [`TownIDToTownPos`](../../src/Game/game.cpp#L8573) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
+| [`RandomizeArtifact`](../../src/Game/game.cpp#L3571) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
+| [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5220) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
+| [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5289) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
+| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7184) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
+| [`SetupTowns`](../../src/Game/game.cpp#L7625) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
+| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8569) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
+| [`TownIDToTownPos`](../../src/Game/game.cpp#L8579) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
 
 ## [src/Game/global.cpp](../../src/Game/global.cpp)
 

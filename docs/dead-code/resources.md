@@ -14,14 +14,14 @@
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L473) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
-| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L605) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
+| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L475) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
+| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L607) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
 
 ## [src/ResourceManager/csprite.cpp](../../src/ResourceManager/csprite.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L54) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
+| [`CSprite::clear`](../../src/ResourceManager/csprite.cpp#L55) | Never called | SoD 3.1 | Releases storage and resets the pointers while leaving the sequence count unchanged. |
 
 ## [src/ResourceManager/font.cpp](../../src/ResourceManager/font.cpp)
 
@@ -33,15 +33,15 @@
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L225) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
-| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L321) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
+| [`LODFile::deleteItem`](../../src/ResourceManager/lodfile.cpp#L226) | Never called | SoD 3.1 | Removes a directory entry and clears the final slot. The payload remains in the archive. |
+| [`LODFile::pack`](../../src/ResourceManager/lodfile.cpp#L322) | Never called | SoD 3.1 | Copies stored bytes to packed.lod, then removes empty or nameless entries from the new directory. |
 
 ## [src/ResourceManager/resourcemanager.cpp](../../src/ResourceManager/resourcemanager.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`ResourceManager::GetResource`](../../src/ResourceManager/resourcemanager.cpp#L702) | Never called | SoD 3.1 | Loads generic data by checking the cache, loose files and bitmap archives in turn. It is the only client of TGenericResource. |
-| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1660) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
+| [`GetBackdrop24`](../../src/ResourceManager/resourcemanager.cpp#L1661) | Never called | SoD 3.1 | Draws a 24-bit background even though its error message calls the image an 8-bit bitmap. |
 | [`ResourceManager::Report`](../../src/ResourceManager/resourcemanager.cpp#L1727) | Never called | Complete | Writes one line per cache entry with its key, resource name, type and reference count. |
 | [`GetReferenceCount`](../../src/ResourceManager/resourcemanager.cpp#L1747) | Never called | SoD 3.1 | Exposes the count for the unused cache report. Reference counting itself is live. |
 | [`resource::Dispose`](../../src/ResourceManager/resourcemanager.cpp#L1766) | Debug only | SoD 3.1 | Reports a resource missing from the cache. |
@@ -52,7 +52,7 @@
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`TTextResource`](../../src/ResourceManager/textresource.cpp#L7) | Never called | SoD 3.1 | Constructs an empty text resource outside the cache. |
-| [`TSpreadsheetResource`](../../src/ResourceManager/textresource.cpp#L96) | Never called | SoD 3.1 | Constructs an empty table outside the cache. |
+| [`TSpreadsheetResource`](../../src/ResourceManager/textresource.cpp#L97) | Never called | SoD 3.1 | Constructs an empty table outside the cache. |
 
 ## [src/Platform/Windows/Surface.cpp](../../src/Platform/Windows/Surface.cpp)
 

@@ -444,8 +444,10 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
         // Retail bug: only the spells count here, not Angel Wings or Boots of
-        // Levitation. Over an obstacle or water the cost can come out too
-        // high. The hero then loses the points left and hangs there.
+        // Levitation. The cost comes out too high on cursed ground with slow
+        // terrain. It also does over an obstacle or water, if a weaker spell
+        // of the same kind is active. The hero then loses the points left
+        // and can hang there.
         nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
             curr->flightLevel, curr->waterWalkLevel,
@@ -584,8 +586,9 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
         curr->restore_cell();
 
     // Retail bug: the step is recorded before the tiles it opens. A replay
-    // walks the hero into the fog first and then stops to draw the opened
-    // tiles, so the hero moves in jerks.
+    // walks the hero of an ally into the fog first and then stops to draw
+    // the opened tiles, so the hero moves in jerks. An enemy's hero opens
+    // no tiles for the viewer.
     if (!became_boat)
         gpGame->record_move(curr, direction, trigger_point);
 
@@ -908,7 +911,8 @@ void advManager::OnEraseObject(CMapChange* pMapChange)
     UpdateScreen();
 }
 
-// Retail bug: the hero lookup result is stored twice in the same pointer.
+// The hero lookup result is stored twice in the same pointer. The second
+// store changes nothing.
 void advManager::OnDeadHero(CMapChange* pMapChange)
 {
     CMCDeadHero* change = static_cast<CMCDeadHero*>(pMapChange);

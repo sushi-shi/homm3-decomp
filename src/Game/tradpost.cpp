@@ -2281,10 +2281,10 @@ void TSellArtifactWindow::Update(bool bUpdate)
             art = g_dealHero->get_artifact(TArtifactSlot(leftResource)).type;
         } else {
             // Retail bug: the backpack can have gaps. Put one artifact into
-            // the third backpack slot and leave the first two empty: the
-            // count is 1, so the slot wraps to the empty first one and the
-            // name is read before the start of the table. The game can
-            // crash, here and when the mouse is over the slot.
+            // the third backpack slot and leave the first two empty.
+            // SetRolloverText does the same, so the game crashes as soon as
+            // the mouse is over the artifact. With artifacts in the first
+            // and third slot, choosing the third names and sells the first.
             art = g_dealHero->get_backpack(
                 (leftResource + g_tradeBackpackScroll - kNumRoEArtifactSlots)
                 % g_dealHero->get_number_in_backpack(true)).type;

@@ -907,7 +907,8 @@ i32 font::LineLength(const char* str, i32 boxWidth) const
 }
 
 // Retail bug: A newline stops the inner loop without advancing idx,
-// so the outer loop repeats forever.
+// so the outer loop repeats forever. The game uses this only for
+// single lines, so none of its own texts gets here with a newline.
 i32 font::LineWidth(const char* text) const
 {
     TTextCells cells;
@@ -1040,7 +1041,8 @@ void font::wrap_text(const char* str, i32 boxWidth,
             spaceCount = 0;
             spaceWidth = 0;
             // Retail bug: If a single character is wider than the box,
-            // this loop keeps appending empty lines.
+            // this loop keeps appending empty lines. The game's boxes are
+            // all wider than its widest character.
             while (wordWidth > boxWidth) {
                 while (p != wordEnd) {
                     charWidth = wrappedWidth(cells[p]);

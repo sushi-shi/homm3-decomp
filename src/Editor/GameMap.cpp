@@ -2372,6 +2372,8 @@ struct TFirstOccurenceLess {
 };
 
 // A character that is not white space.
+//
+// Retail bug: isspace receives the char sign-extended, as in Rumor.cpp.
 struct TIsNotSpace {
     bool operator()(char c) const { return !isspace(c); }
 };

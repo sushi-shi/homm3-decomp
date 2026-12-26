@@ -396,6 +396,8 @@ void soundManager::AdjustMusicVolumes()
     SetMusicVolume();
 }
 
+// AMBIENT_MUSIC_NONE is not a terrain track, so passing it changes nothing.
+// The music plays on while a game is sent or received.
 void soundManager::SwitchAmbientMusic(i32 newMusicFileId)
 {
     if (newMusicFileId >= AMBIENT_MUSIC_WATER
@@ -425,8 +427,8 @@ platform::Sample soundManager::MemorySample(sample* sPtr)
     if (!m_samplesEnabled || !memSample->memVolume)
         return NULL;
 
-    // Retail bug: the no-steal check below uses the index one past the
-    // channel table, after that index has already selected a range.
+    // The no-steal check below tests for the index one past the channel
+    // table. No sound uses that index.
     range = &SCS[memSample->memCindex];
     platform::enterCriticalSection(&section_sound_call);
     for (slot = range->m_first; slot < range->m_end; slot++) {

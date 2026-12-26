@@ -829,8 +829,9 @@ void CChatManager::ClearChat()
         msgArray[i].killTime = 0;
 }
 
-// Retail bug: the requested size is ignored. Both buffers keep the
-// capacity supplied to the constructor. The global chat uses 20 lines.
+// The requested size is not used. Both buffers take the size given to the
+// constructor, which is the only caller and passes the same number. The
+// global chat uses 20 lines.
 void CChatManager::SetMaxLines(i32 maxChatLines)
 {
     if (widgetText)

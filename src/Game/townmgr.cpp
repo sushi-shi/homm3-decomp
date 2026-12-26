@@ -3341,7 +3341,9 @@ i32 type_garrison_base_window::WindowHandler(message& msg)
 }
 
 // Retail bug: with an empty army the title reads one slot past both
-// arrays. The mine guard dialog uses a fixed title and skips the scan.
+// arrays. Only a damaged map gets here with one, through a Seer's Hut whose
+// reward names no creature. The mine guard dialog uses a fixed title and
+// skips the scan.
 type_monster_join_window::type_monster_join_window(hero* inHero,
                                                    armyGroup& monsters,
                                                    bool leaveGuards)
@@ -3991,9 +3993,10 @@ i32 townManager::Main(message& msg)
         rightClick = 1;
     else
         rightClick = 0;
-    // Retail bug: the building cheat shifts a 32-bit integer before
-    // widening it to the eligibility mask. On x86 IDs 32 through 43
-    // therefore test the bits for IDs 0 through 11.
+    // Nothing in the game asks for a building this way, so this block never
+    // runs. It would shift a 32-bit integer before widening it to the
+    // eligibility mask, and on x86 IDs 32 through 43 would test the bits for
+    // IDs 0 through 11.
     if (giDebugBuildingToBuild != -1) {
         i32 build = giDebugBuildingToBuild;
         giDebugBuildingToBuild = -1;

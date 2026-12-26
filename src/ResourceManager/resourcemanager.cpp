@@ -1599,7 +1599,8 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
                         CroppedsfHdr.CroppedX, CroppedsfHdr.CroppedY);
                 } else {
                     // Retail bug: The compact frame uses an uninitialized
-                    // encoding from the cropped header.
+                    // encoding from the cropped header. No sprite in the
+                    // game's archives has compact frames.
                     frame = new CSpriteFrame(
                         frameName,
                         sfHdr.Width, sfHdr.Height,
@@ -1681,10 +1682,9 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
     return lookup_bitmap_resource(name);
 }
 
-// The caller must first locate the file with PointToBitmapResource.
-//
-// Retail bug: This loop ignores the result of NEXT_ARCHIVE. A missing
-// name takes the search past the end of the archive list.
+// The caller must first locate the file with PointToBitmapResource, as both
+// callers do. The loop ignores the result of NEXT_ARCHIVE, so a missing name
+// would take the search past the end of the archive list.
 i32 ResourceManager::GetBitmapResourceSize(const char* name)
 {
     if (g_languageArchiveOpen) {
@@ -1736,7 +1736,7 @@ bool ResourceManager::Report(const char* filename)
     for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
-        fprintf(file, "%13s: %13s 0x%08x %d\n", (const char*)position->first,
+        fprintf(file, "%13s: %13s 0x%08x %d\n", static_cast<const char*>(position->first),
                 value->get_Name(), value->get_resType(), value->GetReferenceCount());
     }
 

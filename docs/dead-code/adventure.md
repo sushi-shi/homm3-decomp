@@ -41,13 +41,13 @@ The adventure window asks for more information than it displays. Some queries st
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DoEventSurvivor`](../../src/Game/events.cpp#L2225) | Redundant | SoD 3.1 | Resets the artifact's spell to none after the constructor has already done so. |
+| [`DoEventSurvivor`](../../src/Game/events.cpp#L2226) | Redundant | SoD 3.1 | Resets the artifact's spell to none after the constructor has already done so. |
 
 ## [src/Game/mapcell.cpp](../../src/Game/mapcell.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`read_string`](../../src/Game/mapcell.cpp#L2769) | Never called | SoD 3.1 | Reads a length-prefixed string and leaks the temporary buffer. The map readers use NewSMapHeader::readString. |
+| [`read_string`](../../src/Game/mapcell.cpp#L2770) | Never called | SoD 3.1 | Reads a length-prefixed string and leaks the temporary buffer. The map readers use NewSMapHeader::readString. |
 
 ## [src/Game/puzzlewindow.cpp](../../src/Game/puzzlewindow.cpp)
 

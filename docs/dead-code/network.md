@@ -27,4 +27,4 @@ The DirectPlay wrappers include two different send paths and a matching receiver
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`CChatManager::HasChat`](../../src/Game/remote.cpp#L816) | Never called | SoD 3.1 | Reports whether the chat buffer holds any lines. |
-| [`GetQueueSize`](../../src/Game/remote.cpp#L2432) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
+| [`GetQueueSize`](../../src/Game/remote.cpp#L2433) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
