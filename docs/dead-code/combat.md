@@ -10,8 +10,8 @@ The ballista's target picker receives the attack skill but uses average damage t
 | --- | --- | --- | --- |
 | [`ChooseBallistaTarget`](../../src/Game/ai.cpp#L25) | Never read | Complete | Receives the attack skill. Both targeting passes estimate the hits from average damage instead. |
 | [`choose_shooter_target`](../../src/Game/ai.cpp#L317) | Unused | Complete | Reserves an empty target list. Each aim point gets its own list in get_area_attack_value. |
-| [`DoCompAI`](../../src/Game/ai.cpp#L1841) | Never read | Complete | Receives a side in whichGroup. The combat manager already knows the active stack and side. |
-| [`DoCompAI`](../../src/Game/ai.cpp#L1844) | Never read | SoD 3.1 | Sets a starting action, then assigns one on every path before acting. |
+| [`DoCompAI`](../../src/Game/ai.cpp#L1842) | Never read | Complete | Receives a side in whichGroup. The combat manager already knows the active stack and side. |
+| [`DoCompAI`](../../src/Game/ai.cpp#L1845) | Never read | SoD 3.1 | Sets a starting action, then assigns one on every path before acting. |
 
 ## [src/Game/ai_combat.cpp](../../src/Game/ai_combat.cpp)
 
@@ -24,27 +24,27 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2022) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
-| [`mark_destinations`](../../src/Game/ai_player.cpp#L2431) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
-| [`build_path`](../../src/Game/ai_player.cpp#L3056) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
-| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3170) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
-| [`get_full_value`](../../src/Game/ai_player.cpp#L4753) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
+| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2024) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
+| [`mark_destinations`](../../src/Game/ai_player.cpp#L2434) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
+| [`build_path`](../../src/Game/ai_player.cpp#L3060) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
+| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3174) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
+| [`get_full_value`](../../src/Game/ai_player.cpp#L4757) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
 
 ## [src/Game/ai_tactical.cpp](../../src/Game/ai_tactical.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`get_prayer_value`](../../src/Game/ai_tactical.cpp#L1061) | Never read | SoD 3.1 | Starts a local estimate at zero before the defense calculation replaces it. |
-| [`get_backlash_value`](../../src/Game/ai_tactical.cpp#L1555) | Never read | Complete | Makes and destroys a whole stack copy. The estimate uses the original stack. |
+| [`get_prayer_value`](../../src/Game/ai_tactical.cpp#L1062) | Never read | SoD 3.1 | Starts a local estimate at zero before the defense calculation replaces it. |
+| [`get_backlash_value`](../../src/Game/ai_tactical.cpp#L1556) | Never read | Complete | Makes and destroys a whole stack copy. The estimate uses the original stack. |
 
 ## [src/Game/army.cpp](../../src/Game/army.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`do_post_attack`](../../src/Game/army.cpp#L1321) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
-| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L1871) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
-| [`Strength`](../../src/Game/army.cpp#L2450) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
-| [`can_cast_resurrect`](../../src/Game/army.cpp#L3641) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
+| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L1874) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
+| [`Strength`](../../src/Game/army.cpp#L2455) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
+| [`can_cast_resurrect`](../../src/Game/army.cpp#L3646) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
 
 ## [src/Game/armygrp.cpp](../../src/Game/armygrp.cpp)
 
@@ -71,8 +71,8 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`valid_move_adjacent (hex)`](../../src/Game/findpath.cpp#L666) | Never called | SoD 3.1 | Checks the six neighbors for a legal move. Only the unused enemy overload calls this one. |
-| [`valid_move_adjacent (enemy)`](../../src/Game/findpath.cpp#L688) | Never called | SoD 3.1 | Tries both occupied hexes of a wide enemy when looking for somewhere to stand next to it. |
+| [`valid_move_adjacent (hex)`](../../src/Game/findpath.cpp#L667) | Never called | SoD 3.1 | Checks the six neighbors for a legal move. Only the unused enemy overload calls this one. |
+| [`valid_move_adjacent (enemy)`](../../src/Game/findpath.cpp#L689) | Never called | SoD 3.1 | Tries both occupied hexes of a wide enemy when looking for somewhere to stand next to it. |
 
 ## [src/Game/path.cpp](../../src/Game/path.cpp)
 
@@ -98,10 +98,10 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CastSpell`](../../src/Game/spells.cpp#L1451) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
-| [`MirrorImage`](../../src/Game/spells.cpp#L3349) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
-| [`DoLuck`](../../src/Game/spells.cpp#L3496) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
-| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3920) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
+| [`CastSpell`](../../src/Game/spells.cpp#L1453) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
+| [`MirrorImage`](../../src/Game/spells.cpp#L3351) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
+| [`DoLuck`](../../src/Game/spells.cpp#L3499) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
+| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3925) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
 
 ## [include/Game/creaturetype.h](../../include/Game/creaturetype.h)
 

@@ -860,6 +860,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         const TObstacleInfo* shape = &WallObstacleInfo[4];
         i32 hex = targetIndex;
         for (i32 i = SPELL_WALL_BASE_ROW; i < n_hexes; ++i) {
+            // Retail bug: the flames rise on the target hex every time, not
+            // on the hex of the wall that is placed next.
             SpellEffect(traits->m_effect, hex, DEFAULT_FRAME_DELAY, true);
 
             TObstacle new_wall = {
@@ -3404,7 +3406,8 @@ void combatManager::MirrorImage(i32 targetIndex, i32 level)
                     // A two-hex stack with no room around it is found as
                     // the place for its own copy. No copy appears. The
                     // original is taken for it and vanishes when the spell
-                    // ends.
+                    // ends. If only the hex behind the stack is free, the
+                    // copy appears there, half on top of the original.
                     if (source->CanFit(hex, 0, NULL))
                         goto found;
                 }
@@ -3576,8 +3579,9 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 
     i32 raised = caster->get_resurrection_size(target);
     i32 origPosition = target->origPos;
-    // Retail bug: if the side already has 20 stacks, AddArmy returns NULL
-    // and the game crashes on the next line.
+    // Retail bug: if the side already has 20 stacks and none of them is a
+    // dead summoned one, AddArmy returns NULL and the game crashes on the
+    // next line.
     target = AddArmy(caster->get_controlling_side(),
                      eCreatureSingleHornedDemon, raised,
                      target->gridIndex, 0, 1);
@@ -3661,7 +3665,8 @@ void combatManager::Resurrect(army* target_army, i32 hit_points_resurrected,
                 // Retail bug: if the death animation is as long as the
                 // spell effect or longer, the else branch is never reached.
                 // The stack then keeps the first pose of its death until
-                // the next action.
+                // the next action. The game's own death animations are all
+                // shorter than the effect, so this takes changed ones.
                 if (i < deathFrames) {
                     target_army->currFrameIndex = deathFrames - i - 1;
                 } else {

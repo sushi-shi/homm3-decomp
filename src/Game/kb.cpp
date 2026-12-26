@@ -914,9 +914,9 @@ i32 oldmain()
             if (gbInCampaign) {
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
     && !HOMM3_FIX_BUGS
-                // Retail bug: the temporary string dies before the header
-                // constructor runs. Its c_str() can dangle when the copy
-                // does not share the campaign's buffer.
+                // The temporary string dies before the header constructor
+                // runs. The pointer stays valid because the copy shares the
+                // campaign's own buffer.
                 const char* campaignFilename =
                     gpGame->sCampaign.get_file_name().c_str();
                 t_campaign_header campaignHeader(

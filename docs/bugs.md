@@ -19,9 +19,6 @@ branch can fix some of them with a build option.
 - **Every Castle lighthouse helps every hero at sea**, enemies included.
   The mines of that name only help their owner. (`GetMobility`,
   [hero.cpp](../src/Game/hero.cpp))
-- **A Seer's Hut can double your spell points** when its reward should
-  take away more than the hero has. (`GiveReward`,
-  [seerhut.cpp](../src/Game/seerhut.cpp))
 - **A seer who wants primary skills shows a negative number of days** when
   the quest has no deadline. (`do_progress_dialog`,
   [seerhut.cpp](../src/Game/seerhut.cpp))
@@ -48,9 +45,9 @@ branch can fix some of them with a build option.
 - **"Defeat this monster" calls the whole middle of the map central**, even
   when the monster is at the top or bottom edge.
   ([newgame.cpp](../src/Game/newgame.cpp))
-- **Boots and the Admiral's Hat give endless movement.** Take the boots off
-  before you board a boat or land, put them on again after it, and you gain
-  points every time. (`HeroView`, [hero.cpp](../src/Game/hero.cpp))
+- **Boots and the Admiral's Hat give endless movement.** Take the Boots of
+  Speed off before you board a boat, put them on again before you land, and
+  you gain points every time. (`HeroView`, [hero.cpp](../src/Game/hero.cpp))
 - **A whirlpool can put two enemies on one tile.** If an enemy hero stands
   on the exit, there is no fight. (`do_event_whirlpool`,
   [events.cpp](../src/Game/events.cpp))
@@ -60,8 +57,8 @@ branch can fix some of them with a build option.
 - **The same weeks and tavern heroes can come back.** The puzzle map, a new
   level and every fight start the random numbers again from a fixed value.
   (`SRand`, [misc.cpp](../src/Game/misc.cpp))
-- **A flying hero can find no way at all,** not even to a near tile, when
-  the hero has many movement points. (`PushPoint`,
+- **A flying hero can take a detour,** or find no way to a far tile, on a
+  large map when the hero has very many movement points. (`PushPoint`,
   [findpath.cpp](../src/Game/findpath.cpp))
 - **A Refugee Camp can switch to Pikemen** until the next week, when
   something beside it is added or removed. (`calc_cell_extra`,
@@ -113,8 +110,14 @@ branch can fix some of them with a build option.
 ## Combat
 
 - **The damage preview ignores Basic Forgetfulness.** Half the shooters
-  fire, but the preview counts all of them. (`get_estimated_damage`,
-  [drawing.cpp](../src/Game/drawing.cpp))
+  fire, but the preview counts all of them, unless the stack is blessed or
+  cursed. (`get_estimated_damage`, [drawing.cpp](../src/Game/drawing.cpp))
+- **Forgetfulness also weakens hand-to-hand attacks.** Only half of a
+  shooting stack strikes, although the spell is about shooting.
+  (`ComputeBaseDamage`, [army.cpp](../src/Game/army.cpp))
+- **A Mirror Image can stand half on top of its original,** if only the hex
+  behind a two-hex stack is free. (`MirrorImage`,
+  [spells.cpp](../src/Game/spells.cpp))
 - **A stronger Slayer over a weaker one adds no strength.** The stack keeps
   the bonus of the first cast. (`SetSpellInfluence`,
   [army.cpp](../src/Game/army.cpp))
@@ -129,10 +132,9 @@ branch can fix some of them with a build option.
 - **Shooting straight up plays the animation for shooting down**, and the
   other way round. (`GetMissileStartingPosition`,
   [cmbtmgr.cpp](../src/Game/cmbtmgr.cpp))
-- **The help for a creature's speed label describes its health.**
-  (`convertID2HelpID`, [viewarmywindow.cpp](../src/Game/viewarmywindow.cpp))
-- **Cyclopes never run out of rocks for walls.** Shots at a wall are not
-  counted. (`AttackWall`, [army.cpp](../src/Game/army.cpp))
+- **Your Cyclopes never run out of rocks for walls.** Shots at a wall are
+  not counted. Under computer control they stop when they have no shots
+  left. (`AttackWall`, [army.cpp](../src/Game/army.cpp))
 - **Creatures that shoot twice do so with one shot left.** (`range_attack`,
   [army.cpp](../src/Game/army.cpp))
 - **Necromancy also raises summoned creatures and clones,** which were never
@@ -177,15 +179,19 @@ branch can fix some of them with a build option.
 - **Their spells ignore Magic Mirror** and Faerie Dragons. So do yours in
   automatic combat. (`type_AI_spellcaster::cast_spell`,
   [ai_tactical.cpp](../src/Game/ai_tactical.cpp))
-- **They never cast Berserk,** although the game can judge the spell for
-  them. (`consider_spell`, [ai_tactical.cpp](../src/Game/ai_tactical.cpp))
+- **They never cast Berserk on the battlefield,** although the game can judge
+  the spell for them. (`consider_spell`,
+  [ai_tactical.cpp](../src/Game/ai_tactical.cpp))
+- **The Angelic Alliance can crash the game in their hands.** It happens when
+  a computer hero with it looks at neutral creatures to take into the army.
+  (`normalizeAlignment`, [ai_player.cpp](../src/Game/ai_player.cpp))
 - **Shield, Air Shield and Armorer make a stack look weaker to them,** not
   stronger. (`get_unit_combat_value`, [army.cpp](../src/Game/army.cpp))
 - **The behavior a map sets for them is never used.** Warrior, builder or
   explorer is drawn at random. (`start_map`,
   [game.cpp](../src/Game/game.cpp))
-- **They get no credit for quests** to defeat a hero or monster if they win
-  against another computer player. (`DoCombat`,
+- **They get no credit for quests** to defeat a hero or monster, unless they
+  win against a human player. (`DoCombat`,
   [events.cpp](../src/Game/events.cpp))
 
 ## Network games
@@ -208,12 +214,14 @@ branch can fix some of them with a build option.
 - **A full disk goes unnoticed.** The game reports that it saved, even when
   writing the file failed. (`SaveGame`, [game.cpp](../src/Game/game.cpp))
 - **Player handicaps are never saved.** The colors are written twice
-  instead. (`SGameSetupOptions::save`, [game.cpp](../src/Game/game.cpp))
+  instead, and after loading nobody has a handicap.
+  (`SGameSetupOptions::save`, [game.cpp](../src/Game/game.cpp))
 
 ## Random maps
 
 - **The same seed can give different maps.** The color of the first border
-  guard is never set, so it depends on what was in memory. (the
+  guard is never set, so it depends on what was in memory. If that is not a
+  color, the map has no border guards at all. (the
   constructor of `type_random_map_generator`,
   [rmg.cpp](../src/Editor/rmg.cpp))
 - **The map description names the wrong towns.** It uses the player's

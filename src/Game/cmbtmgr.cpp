@@ -3448,8 +3448,8 @@ bool combatManager::HexIsBlocked(i32 index) const
     if (fortificationLevel > eFortificationNone
             && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
         // Retail bug: only the state of the gate counts here. A Force Field
-        // in the gateway or in front of it does not stop the defenders, and
-        // stops nobody once the gate is down or destroyed.
+        // in front of the gate does not stop the defenders, and stops nobody
+        // once the gate is down or destroyed.
         if (iDoorStatus == DOOR_UP && !DoorCanBeLowered())
             return true;
     } else if (cell[index].attributes & hexcell::IS_BLOCKED)

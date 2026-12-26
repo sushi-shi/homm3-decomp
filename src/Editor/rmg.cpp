@@ -741,9 +741,11 @@ void type_map_square::clear()
 // Retail bug: the search result is tested as a pointer, not against end().
 // When the cell does not hold the object, find returns end(), which is not
 // null, and erase(end()) shifts the elements from one past the end until it
-// meets the end again, writing through memory beyond the vector. The
-// pointer is null only while the vector has never had storage. The test
-// below says the same and also works where an iterator is not a pointer.
+// meets the end again, writing through memory beyond the vector. This needs
+// an objects.txt whose artifacts differ in footprint. In the game's own file
+// they are all alike. The pointer is null only while the vector has never
+// had storage. The test below says the same and also works where an iterator
+// is not a pointer.
 void type_map_square::remove(type_object* object)
 {
     std::vector<type_object*>::iterator entry = std::find(m_objects.begin(), m_objects.end(), object);
@@ -1490,9 +1492,9 @@ type_map_zone::type_map_zone(type_zone_def* newSlot)
 //
 // Retail bug: the scan was meant to stop at the row's eTownNeutral end (and
 // at Conflux without the expansion), but its test asks for an entry that is
-// both, which none is. Every row counts four entries, and a neutral zone on
-// sand, grass, snow, swamp, rough or lava may draw the neutral end or the
-// row's zero fill, Castle, as its creature town.
+// both, which none is. Every row counts four entries. A neutral zone on any
+// terrain may draw the neutral end, and on all but dirt and subterranean
+// ground also the row's zero fill, Castle, as its creature town.
 void type_map_zone::choose_dwelling_type(bool expanded)
 {
     if (m_alignment != eTownNeutral) {
@@ -3630,8 +3632,10 @@ inline void type_random_map_generator::set_hero_available(THeroID hero)
 //
 // Retail bug: the next keymaster's tent colour is never set. type_map_
 // generator::make_map builds the generator on its stack, so the first
-// border guard takes its colour from whatever that memory held, and the
-// same seed can give different colours.
+// border guard takes its colour from whatever that memory held. A left-over
+// value from 0 to 7 is a colour, and the same seed can give different ones.
+// With any other value no tent matches, and the map gets no border guards
+// and no tents at all.
 type_random_map_generator::type_random_map_generator(
     const type_map_generator& request, type_progress_bar* progress)
     : t_abstract_random_generator(request.m_width, request.m_height, request.m_levels,
@@ -3710,7 +3714,8 @@ static void readRmgTemplateZones(
     for (row = firstRow; row < endRow; ++row) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
         // Retail bug: the test lets a row of exactly three fields through,
-        // and the zone number is then read one past the row's end.
+        // and the zone number is then read one past the row's end. The
+        // game's own rmg.txt has no such row.
         if (values.size() < RMG_TEMPLATE_COLUMN_ZONE_INDEX
             || !isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]))
             continue;
@@ -3841,6 +3846,7 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
         // Retail bug: the second zone's blank test reads the first zone's
         // column again, so a second zone given as spaces is not skipped
         // here: it reads as zone 0, which find_zone then rarely finds.
+        // The game's own rmg.txt has no such row.
         if (!fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE][0]
             || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
             continue;
@@ -3902,7 +3908,8 @@ void type_random_map_generator::loadTemplates()
     while (row < sheet->GetNumberOfRows()) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
         // Retail bug: a row that ends at the minimum size passes this test
-        // and the maximum size is read one past the row's end.
+        // and the maximum size is read one past the row's end. The game's
+        // own rmg.txt has no such row.
         if (values.size() < RMG_TEMPLATE_COLUMN_MAXIMUM_SIZE)
         {
             ++row;
@@ -4485,8 +4492,9 @@ void type_random_map_generator::place_zones(const type_map_def& mapTemplate)
 // Retail bug: nothing keeps the line from crossing itself, another line or
 // the middle of a zone, or from running through a third zone. Ground it
 // cuts off is not reached when the zone is filled: it belongs to no zone
-// and stays water, even on a map without water. A piece that leaves the map
-// is pressed onto its edge, a strip of the zone one cell wide.
+// and stays water (rock underground), even on a map without water. A piece
+// that leaves the map is pressed onto its edge, a strip of the zone one cell
+// wide.
 void type_random_map_generator::drawIrregularZoneBoundary(
     type_2d_point from, type_2d_point to, i32 zoneIndex, i32 level, i32 roughness)
 {
@@ -4704,8 +4712,8 @@ void type_random_map_generator::traceZoneBoundary(
             // Retail bug: when an edge leaves on one side of the map and
             // the next comes back on the opposite side in the same row (or
             // column), the walk ends at once. The border is drawn straight
-            // across the map, and the part beyond it stays water without a
-            // zone.
+            // across the map, and the part beyond it stays water (rock
+            // underground) without a zone.
             while (from.m_x != to.m_x && from.m_y != to.m_y) {
                 if (from.m_x == bounds.m_minimumX && from.m_y != bounds.m_minimumY)
                     corner = type_2d_point(bounds.m_minimumX, bounds.m_minimumY);
@@ -5778,7 +5786,8 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                         // Retail bug: this finds only the first of several
                         // connections between the two zones. If it is guarded
                         // the whole border is walled, and a wide one after it
-                        // gets just a narrow path.
+                        // gets only the usual crossings through the wall. No
+                        // template of the game joins two zones in both ways.
                         connection = zone->get_definition()->find_connection(otherZone);
                         if (!connection || position.m_z == RMG_UNDERGROUND_LEVEL)
                             found = true;
@@ -6164,7 +6173,9 @@ void type_random_map_generator::openConnectionPath(
 // Retail bug: the count of eligible creatures does not ask for a loaded
 // prototype, the draw does. If some eligible creature has no prototype, a
 // high draw runs past the last one, and creature -1 indexes the prototype
-// table out of bounds.
+// table out of bounds. In the game's own objects.txt only creatures 122,
+// 124, 126 and 128 have none. Their AI value is 0, so they are never
+// eligible.
 type_object* type_random_map_generator::make_monster(i32 value, type_map_zone* zone)
 {
     type_zone_def* templateZone;
@@ -6255,7 +6266,7 @@ void type_random_map_generator::make_monster(i32 value, type_3d_point position)
 // Retail bug: without a border guard prototype of the colour it returns 0,
 // itself a colour, having placed nothing; the callers then take the
 // crossing as guarded, mark its cells for colour 0 and leave out the
-// monster guard.
+// monster guard. The game's own objects.txt has a guard of every colour.
 i32 type_random_map_generator::placeBorderGuard(
     type_3d_point position, i32 count, type_map_zone* zone)
 {
@@ -6438,6 +6449,9 @@ bool type_random_map_generator::createGroundConnection(
                 guardValue = 0;
             }
         }
+        // Retail bug: a border guard on one crossing clears the guard value
+        // for all that follow. If no border guard fits at a later crossing,
+        // it stays open.
         if (guardValue > 0) {
             if (!(rand() & 1))
                 make_monster(guardValue, position);
@@ -6683,8 +6697,8 @@ bool type_random_map_generator::createSubterraneanGate(
     i32 destinationZone = destination->get_definition()->m_zoneIndex;
     if (source->get_center().m_z == destination->get_center().m_z)
         return false;
-    // Retail bug: the source zone's terrain is tested twice; a water
-    // destination is not rejected.
+    // The source zone's terrain is tested twice and the destination's never.
+    // The only caller, connectZones, has already skipped a water destination.
     if (source->get_terrain() == eTerrainWater || source->get_terrain() == eTerrainWater)
         return false;
 
@@ -8010,9 +8024,10 @@ bool type_random_map_generator::place_mine(type_object* object,
 //   r r G r r         r cells that may get a pile of the resource
 //
 // Retail bug: the entrance and the pile row use the trigger and width of
-// the last prototype the scan looked at, not of the mine drawn; with mine
-// prototypes of different shapes the guard and path can miss the mine's
-// entrance.
+// the last prototype the scan looked at, not of the mine drawn. That is a
+// sulfur mine three cells wide, so below a wider mine the row ends one or
+// two cells short on the left. The entrance lies in the same cell of every
+// mine in the game's objects.txt. With others the guard and path can miss it.
 bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
     i32 resource, bool startingMine, i32 spacing)
 {
@@ -8820,6 +8835,9 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                 subtype = object->get_link()->m_prototype->getExtra();
                 for (i = 0; i < m_monolithsTwoWay.size(); ++i) {
                     if (m_monolithsTwoWay[i]->get_link()->m_prototype->getExtra() == subtype) {
+                        // Retail bug: this is the bottom right cell. Four
+                        // of the eight two-way kinds have their entrance
+                        // one cell to the left of it.
                         nextPosition = m_monolithsTwoWay[i]->get_location();
                         nextCost = positionCost + RMG_ROAD_MONOLITH_COST;
                         mapItem = m_map.get_square(nextPosition);
@@ -9455,6 +9473,9 @@ bool type_random_map_generator::make_map()
     m_templateName = m_templates[selected]->m_name;
     memset(humanSlots, 0, sizeof(humanSlots));
     memset(allSlots, 0, sizeof(allSlots));
+    // Retail bug: a starting zone without a player number has index -1 and
+    // writes in front of both arrays. The game's own templates 2SM2i(2) and
+    // 2SM0k have such zones.
     for (i = 0; i < m_templates[selected]->m_zones.size(); ++i) {
         slot = m_templates[selected]->m_zones[i];
         if (slot->m_kind == RMG_TEMPLATE_HUMAN) {
@@ -9555,8 +9576,8 @@ bool type_random_map_generator::make_map()
 // teams.
 void type_random_map_generator::write_header(TAbstractFile* outfile)
 {
-    // Retail bug: a map version other than the three leaves the format
-    // number unset, and the file starts with whatever the stack held.
+    // A map version other than the three would leave the format number
+    // unset. The game and the editor only ask for these three.
     EMapFormatVersion version;
     switch (m_mapVersion) {
     case RMG_MAP_RESTORATION_OF_ERATHIA:
@@ -9714,7 +9735,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     m_computerPlayerCount = 0;
     // Retail bug: a seat with both flags counts only as human but enters
     // both team draws. When teams are assigned, the computer draw can run
-    // out of places and take rand() % 0.
+    // out of places and take rand() % 0. This needs a template that gives
+    // one player a human and a computer zone. The game has none.
 
     for (index = 0; index < kNumPlayers; ++index) {
         write_char(outfile, canBeHuman[index]);
@@ -10280,9 +10302,9 @@ bool type_random_map_generator::placeKeyTentGuard(type_object* object, i32 maxVa
 // off every cell of its footprint, and, for a border guard, its colour is
 // free again. The object is not deleted; the caller keeps it.
 //
-// Retail bug: the search in the generator's list is tested against null, as
-// type_map_square::remove's is, so an object the list does not hold sends
-// end() to erase, which writes past the vector.
+// The search in the generator's list is tested against null and not against
+// end(), as in type_map_square::remove. Here it does no harm, because the
+// object passed is always in the list.
 void type_random_map_generator::remove_object(type_object* object)
 {
     TObjectType* prototype;

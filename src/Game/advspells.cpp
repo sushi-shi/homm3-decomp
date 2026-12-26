@@ -60,7 +60,9 @@ void advManager::CheckCastSpell()
         }
 
         // Retail bug: after a spell that does not move the hero, the
-        // pointer stays an arrow until the mouse reaches another tile.
+        // pointer is not worked out again. It stays as it was until the
+        // mouse moves. After Scuttle Boat it keeps the spell's pointer
+        // until the mouse reaches another tile.
         UpdBottomView(true, true, true);
     }
 }
