@@ -53,7 +53,7 @@ use the same setting because fixes can change game state and AI decisions.
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
-| Removed obstacles | [Remove](../src/Game/cmbtmgr.cpp) a Force Field or Fire Wall with a spell and wait until its time is up. | Releases its picture twice and crashes. | Stops the countdown when the obstacle goes. |
+| Removed obstacles | [Remove](../src/Game/cmbtmgr.cpp) a Force Field or Fire Wall with a spell and cast a new one on the same hexes. | The old one still counts down. When its time is up, the new one lets everyone through. | Stops the countdown when the obstacle goes. |
 | Pit Lords | Let a side have 20 stacks, none of them a dead summoned one, and [raise Demons](../src/Game/spells.cpp). | Crashes. | Refuses, as with a corpse that cannot be raised. |
 | Faerie Dragons without a hero | Press F with a Faerie Dragon in a garrison without a hero ([InitiateSpell](../src/Game/spells.cpp)). | Asks a hero who is not there and crashes. | Checks the targets as without any magic skill, like the rest of the spell. |
 | Faerie Dragon sound | Let a Faerie Dragon [cast its spell](../src/Game/army.cpp). | Never loads the sound that belongs to it. | Plays it. |
@@ -103,7 +103,9 @@ or sent to a peer.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Missing campaign file | [Restart a scenario](../src/Game/kb.cpp), or win one, after its campaign file was removed. | Crashes. | A restart shows an error and returns to the main menu. A win skips the epilogue. |
-| Rivers | Generate a map where a river [reaches neither a lake nor the sea](../src/Editor/rmg.cpp). | Can follow a tile it never reached off the map and crash. | Leaves the river out. All other maps stay the same. |
+| Rivers | Generate a map where a river [reaches neither a lake nor the sea](../src/Editor/rmg.cpp). | Can follow a tile it never reached off the map and crash. | Leaves the river out. |
+| River mouths | Generate a map with [water at its east edge](../src/Editor/rmg.cpp). | Looks one tile past the edge, at the start of the next row. | Stops at the edge. |
+| Starting zones | Choose a number of players for which a template has [too few starting zones with an owner](../src/Editor/rmg.cpp), such as 2SM2i(2) with four. | Counts zones without an owner too. A player can get no town, or the first template is used. | Counts each owner once and picks another template. |
 | Roads | Generate a map without any place for a [road](../src/Editor/rmg.cpp) to go. | Reads targets from an empty list. | Draws no roads. |
 
 ## Saved games
