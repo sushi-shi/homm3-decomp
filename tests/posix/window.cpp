@@ -291,6 +291,13 @@ void checkFocus(const std::string& folder)
     check(shown(folder) == plain, "without a frame");
     expect(press(SDL_SCANCODE_RIGHT), "K39 k39 ", "and an arrow is the game's key again");
 
+    platform::arrowsLead = [] { return true; };
+    expect(press(SDL_SCANCODE_RETURN), "K13 k13 ", "in a choice Return is still the game's key");
+    g_place = 0;
+    expect(press(SDL_SCANCODE_RIGHT), "m m ", "but an arrow gives it the focus and moves on");
+    check(platform::focusLeads && mouseAt(300, 50), "to the next of the choice");
+    expect(moveMouse(420, 300), "m ", "the mouse leads again");
+    platform::arrowsLead = nullptr;
     platform::focusStep = nullptr;
     platform::focusNext = nullptr;
     platform::keepFocus = nullptr;

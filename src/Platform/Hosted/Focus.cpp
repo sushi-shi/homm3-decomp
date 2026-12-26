@@ -177,7 +177,7 @@ void keep(const Give& give)
 //     Return, Space     press it
 //
 // Until Tab the keys are the game's, and so they are again after the mouse has
-// moved.
+// moved. Where a window offers a choice an arrow does what Tab does, too.
 namespace {
 
 // The key that pressed the focused thing and is still down.
@@ -229,7 +229,9 @@ bool takesKeyDown(const std::string& name, bool repeats, const Give& give)
         const i32 way = window::keyDown(keyShift) ? -1 : 1;
         return waits(repeats) || stepInOrder(way, give);
     }
-    if (!focusLeads)
+    const bool isArrow = std::any_of(std::begin(kArrows), std::end(kArrows),
+                                     [&name](const Arrow& arrow) { return name == arrow.name; });
+    if (!focusLeads && !(isArrow && arrowsLead && arrowsLead() && start(give)))
         return false;
     const bool types = fieldTakes && fieldTakes(FieldKey::Text);
     for (const Arrow& arrow : kArrows) {

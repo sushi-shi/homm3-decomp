@@ -26,6 +26,7 @@
 #include "levelupwindow.h"
 #include "mainmenu.h"
 #include "mousemgr.h"
+#include "prefs.h"
 #include "recruit.h"
 #include "resourcedisplay.h"
 #include "sacrifice_window.h"
@@ -100,6 +101,11 @@ struct Choice {
     std::vector<const widget*> items;
     // The place of the chosen one in items, -1 for none.
     i32 chosen = -1;
+
+    bool has(const widget* item) const
+    {
+        return std::find(items.begin(), items.end(), item) != items.end();
+    }
 };
 
 // Some windows draw a frame around what is chosen, and hide the others.
@@ -804,6 +810,11 @@ platform::FocusStep focusFrom(i32 dx, i32 dy)
     // A list is entered at the line that is chosen.
     if (rows.has(to) && !rows.has(from))
         to = rows.chosenItem() ? rows.chosenItem() : rows.items[0];
+    // And so is a choice.
+    for (const Choice& choice : { freeChoice(*window), costlyChoice(*window) }) {
+        if (choice.chosen >= 0 && choice.has(to) && !choice.has(from))
+            to = choice.items[choice.chosen];
+    }
     return focusOn(*window, to, false);
 }
 
@@ -887,6 +898,14 @@ platform::FocusStep focusKept(i32 x, i32 y)
     return first ? focusOn(*window, first, false) : platform::FocusStep();
 }
 
+// Not where creatures are recruited: the arrows are its slider's.
+bool offersChoice()
+{
+    heroWindow* window = focusWindow();
+    return window && (freeChoice(*window).items.size() > 1
+                      || (dynamic_cast<TTavernWindow*>(window) && costlyChoice(*window).items.size() > 1));
+}
+
 platform::FocusPress pressNow()
 {
     platform::FocusPress press;
@@ -929,11 +948,11 @@ bool fieldTakesKey(platform::FieldKey key)
 }
 
 // What lights or gets a frame from the game needs no second one: the line of a
-// menu, a campaign and what is chosen. A building does so only once the mouse
-// has moved in the open town, and not in every setting.
+// menu, a campaign, a building with its outline and what is chosen.
 bool isMarked(heroWindow& window, const widget* item)
 {
-    if ((isMenu(window) && dynamic_cast<const button*>(item)) || isCampaign(window, item))
+    if ((isMenu(window) && dynamic_cast<const button*>(item)) || isCampaign(window, item)
+        || (isBuilding(window, item) && gConfig.TownOutlines))
         return true;
     for (const Choice& choice : { freeChoice(window), costlyChoice(window) }) {
         if (choice.chosen >= 0 && choice.items[choice.chosen] == item)
@@ -970,6 +989,7 @@ void OfferFocus(bool offer)
     platform::focusPress = offer ? pressNow : nullptr;
     platform::fieldTakes = offer ? fieldTakesKey : nullptr;
     platform::focusFrame = offer ? frameNow : nullptr;
+    platform::arrowsLead = offer ? offersChoice : nullptr;
 }
 
 void ForgetFocus(const heroWindow* window)
@@ -987,8 +1007,11 @@ bool FocusLeads()
 
 bool TellMenuPointer(const heroWindow* window, i32& told, message& msg)
 {
+    // A town takes the outline away with each press, and with what it opens.
+    if (window && isTown(*window) && msg.id != MESSAGE_NONE && msg.id != MESSAGE_MOUSE_MOVE)
+        told = 0;
     if (!platform::focusLeads || told >= 2 || !window
-        || !(isMenu(*window) || dynamic_cast<const TCampaignWindow*>(window)))
+        || !(isMenu(*window) || isTown(*window) || dynamic_cast<const TCampaignWindow*>(window)))
         return false;
     i32 x = -SCREEN_WIDTH;
     i32 y = -SCREEN_HEIGHT;

@@ -32,10 +32,12 @@ private:
 // The focus leads, not the mouse.
 bool FocusLeads();
 
-// A menu lights the line under the pointer when the pointer moves. It keeps
-// the last one from the time before, and the moves made while it opened are
-// flushed. So its dialog starts with two moves: away, and to where the mouse
-// is. told counts them from 0; false when msg is not one of them.
+// A menu lights the line under the pointer when the pointer moves, and a town
+// outlines the building. A menu keeps the last one from the time before, and
+// the moves made while they opened are flushed. So their loop starts with two
+// moves: away, and to where the mouse is. A town gets them after each press
+// too. told counts them from 0, and msg holds the last message; false when no
+// move is due.
 bool TellMenuPointer(const heroWindow* window, i32& told, message& msg);
 
 // Where the pointer is drawn while the mouse is at the focus; false when it is

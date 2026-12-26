@@ -3,6 +3,7 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "basemgr.h"
+#include "focus.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -221,9 +222,11 @@ void executive::MainLoop()
     if (!headManager)
         return;
     gpInputManager->Flush();
+    i32 told = 0;
     while (!done) {
         Process1WindowsMessage();
-        execMessage = gpInputManager->GetEvent();
+        if (!TellMenuPointer(gpWindowManager->GetTopWindow(), told, execMessage))
+            execMessage = gpInputManager->GetEvent();
         dispatch = 1;
         currentManager = headManager;
         if (!currentManager)

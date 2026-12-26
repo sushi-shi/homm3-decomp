@@ -57,6 +57,10 @@ inline FocusPress (*focusPress)() = nullptr;
 enum class FieldKey { Tab, Text };
 inline bool (*fieldTakes)(FieldKey key) = nullptr;
 
+// The window has a choice that its own keys do not make: an arrow gives it the
+// focus, as Tab does, and makes the choice at once.
+inline bool (*arrowsLead)() = nullptr;
+
 struct FocusFrame {
     // False where no window has a focus, so that the mouse belongs to the
     // drawn pointer.
