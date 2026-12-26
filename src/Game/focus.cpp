@@ -12,6 +12,7 @@
 #include "campaign.h"
 #include "campaignbrief.h"
 #include "campaignwindow.h"
+#include "castle.h"
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
 #include "combatresultswindow.h"
@@ -436,6 +437,19 @@ bool isResource(const heroWindow& window, const widget* found)
     return found->id >= TResourceDisplay::WOOD_ICON_ID && found->id <= TResourceDisplay::GOLD_ICON_ID;
 }
 
+// A building that the hall offers. Its mark lies on the picture:
+//
+//     +---------------+
+//     |  picture    x |
+//     +---------------+
+//     |     name      |
+//     +---------------+
+bool isOffer(const heroWindow& window, const widget* found)
+{
+    return dynamic_cast<const THallWindow*>(&window) && found->id >= CASTLE_BUILD_ICON_FIRST_ID
+        && found->id < CASTLE_BUILD_ICON_FIRST_ID + CASTLE_HALL_SLOT_COUNT;
+}
+
 // Pictures of a window that only inform: a hint when the mouse is over them, a
 // text with the right button, and nothing for a click. Their buttons, and the
 // choices of some, do take the focus.
@@ -451,6 +465,9 @@ bool onlyInforms(const heroWindow& window, const widget* found)
         return true;
     if (isResource(window, found))
         return true;
+    // Of a building that the hall offers the picture stands for the others.
+    if (dynamic_cast<const THallWindow*>(&window))
+        return !isOffer(window, found);
     // What grows each week, the hall and the fort beside the town's name.
     if (dynamic_cast<const TTownScreenWindow*>(&window))
         return found->id < TTownScreenWindow::TOWN_0_ID || found->id > TTownScreenWindow::TOWN_2_ID;
@@ -724,13 +741,14 @@ const widget* firstFocus(heroWindow& window, const Rows& rows, const Shapes& sha
         if (choice.items.size() > 1)
             return choice.items[choice.chosen < 0 ? 0 : choice.chosen];
     }
-    // What is traded, recruited or gone to, from the upper left, before the
+    // What is traded, recruited, built or gone to, from the upper left, before the
     // buttons.
-    if (isMarket(window) || dynamic_cast<TCastleWindow*>(&window)
+    if (isMarket(window) || dynamic_cast<TCastleWindow*>(&window) || dynamic_cast<THallWindow*>(&window)
         || dynamic_cast<TTownGateWindow*>(&window) || dynamic_cast<t_custom_campaign_window*>(&window)) {
         const widget* corner = NULL;
         for (const widget* at = window.headWidget; at; at = at->nextWidget) {
-            if (isPlace(window, at) && takesFocus(window, at) && (!corner || at->x + at->y < corner->x + corner->y))
+            if ((isPlace(window, at) || isOffer(window, at)) && takesFocus(window, at)
+                && (!corner || at->x + at->y < corner->x + corner->y))
                 corner = at;
         }
         if (corner)
@@ -1055,6 +1073,11 @@ platform::FocusFrame frameNow()
         const i32 numbers = 32;
         box.x -= numbers;
         box.width += numbers;
+    }
+    if (isOffer(*window, item)) {
+        if (const widget* name = window->GetWidget(item->id - CASTLE_BUILD_ICON_FIRST_ID
+                                                   + CASTLE_BUILD_FRAME_FIRST_ID))
+            box.height = name->y + name->height - box.y;
     }
     frame.x = window->x + box.x;
     frame.y = window->y + box.y;
