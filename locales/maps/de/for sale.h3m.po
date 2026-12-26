@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: for sale.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:29ee326160186b8b"
+msgstr "Zu verkaufen"
+
+msgctxt "map.description"
+msgid "fnv:69b02e660056fbfd"
+msgstr "Ein reicher Lord hat sein wunderschönes Königreich zum Verkauf ausgeschrieben. Während Ihr versucht Eure Gegner abzuschütteln, müsst Ihr das Geld für den Kauf zusammenbringen, bevor sie es schaffen. Es gibt aber einen Haken: Ihr dürft Eure Heimatstadt nicht verlieren."
+
+msgctxt "object.9.15.0.sign.text"
+msgid "fnv:2f6eca2434537542"
+msgstr ""
+"Vom Besitzer\n"
+"für 50.637 Goldstücke\n"
+"zu verkaufen"
+
+msgctxt "object.11.15.0.guard.proposal"
+msgid "fnv:524dc241b95062dd"
+msgstr "Die Wachen werden niemanden passieren lassen, es sei denn, er hat genügend Gold, um die Burg zu kaufen. Sie werden Euch für 50.637 Goldstücke passieren lassen."
+
+msgctxt "object.11.15.0.guard.progress"
+msgid "fnv:64b7ac766d6e7484"
+msgstr "Da Ihr keine 50.637 Goldstücke gebracht habt, dürft Ihr nicht passieren."
+
+msgctxt "object.11.15.0.guard.completion"
+msgid "fnv:aa906a10177bec99"
+msgstr "Herzlichen Glückwunsch! Diese wunderbare Burg gehört Euch, wenn Ihr 50.637 Goldstücke zahlt. Möchtet Ihr sie kaufen?"
+
+msgctxt "object.14.13.0.sign.text"
+msgid "fnv:6e84042972c154e2"
+msgstr ""
+"Vom Besitzer\n"
+"für 50.637 Goldstücke\n"
+"zu verkaufen"
+
+msgctxt "object.2.2.0.guard.proposal"
+msgid "fnv:6905c683c4d63a41"
+msgstr "Der Inhalt dieser Kiste ist sehr gefährlich. Die Wachen betrachten Euch misstrauisch, aber willigen ein Euch passieren zu lassen, wenn Ihr Erfahrungsstufe 9 erreicht habt."
+
+msgctxt "object.2.2.0.guard.progress"
+msgid "fnv:f9c6c11a18a7e53c"
+msgstr "Die Wachen gestatten niemandem, dessen Erfahrungsstufe unter 9 liegt, zu passieren."
+
+msgctxt "object.2.2.0.guard.completion"
+msgid "fnv:45f2af62bb4c31dc"
+msgstr "Die Wachen bestätigen, dass Ihr tatsächlich Stufe 9 erreicht habt. Möchtet Ihr jetzt zur Kiste gehen?"
+
+msgctxt "event.1.message"
+msgid "fnv:cb144e481e140880"
+msgstr "Die Diebe plünderten Euer Lager und stahlen 5037 Goldstücke. Glücklicherweise haben sie Niemanden getötet. Aber der Verlust des Goldes hat Euren Staatsschatz ziemlich geschmälert."
+
+msgctxt "event.2.message"
+msgid "fnv:2059a60429e80e5e"
+msgstr "Die Diebe haben Eure Stadt erneut überfallen. Es muss einen Weg geben, diese Verbrecher aufzuhalten!"
+
+msgctxt "event.3.message"
+msgid "fnv:4e1e1ca19f3d3929"
+msgstr "Ein reicher Lord hat seine wunderschöne Burg zum Verkauf ausgeschrieben. Er möchte größere Ländereien regieren und von daher möchte er raus aus diesem kleinen Ort. Er möchte 50.637 Goldstücke dafür haben. Die Burg ist vollständig ausgebaut. Diese Neuigkeit geht im gesamten Land um: Der erste Held, der dem Lord das Gold bringt, bekommt die Burg. Es gibt aber einen Haken: Ihr dürft Eure Heimatstadt nicht verlieren."
+
+msgctxt "event.4.message"
+msgid "fnv:d55754f7d6824687"
+msgstr "Gerüchten zufolge durchstreift eine Bande verrückter Diebe das Land, stehlen Gold und töten diejenigen, die ihr Gold nicht freiwillig herausgeben. Ihr gebt Euren Truppen den Befehl, nach allem Ungewöhnlichen die Augen offen zu halten."
+
+msgctxt "event.5.message"
+msgid "fnv:6ba8179f9a2b1fc4"
+msgstr "Ein Bote bringt Euch schreckliche Neuigkeiten. Das Gerücht über die Banditen hat sich bewahrheitet. Sie haben letzte Nacht eine gesamte Armee angegriffen und getötet und haben dabei 15.037 Goldstücke gestohlen! Ein kalter Schauer läuft Euch über den Rücken, während Ihr eine Gedenkminute für die Verstorbenen einlegt. Ihr sendet eine Nachricht nach Hause, Euch mehr kampfwillige Truppen zur Verfügung zu stellen. In der Zwischenzeit sollen sie im gesamten Königreich Tag und Nacht Wache stehen und auf jeden Überraschungsangriff vorbereitet sein."

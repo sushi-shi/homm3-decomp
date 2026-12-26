@@ -1,0 +1,86 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good3.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:a82716e5aed2f536"
+msgstr "天父之歌"
+
+msgctxt "campaign.description"
+msgid "fnv:b15b31eaceaf6a92"
+msgstr "收復伊拉西亞的最後一個任務就是將戴賈的死亡法師趕回他們的死亡國度去，復活了的葛萊風哈特國王是他們的領袖，所以此項任務非常的艱鉅。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:631e8a924966fc6e"
+msgstr "一個降巫師企圖帶著證據到伊拉西亞的前哨站說明殺害葛萊風哈特國王的真正兇手，他目前很安全，但是他的去路已經被新國王的不死效忠者封鎖，你必須在最後的那段旅程中護送他。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:3b6f8ec2e145e8e4"
+msgstr "解放史戴德維克之後，我的恐懼立即獲得確認，我的父親並非自然死亡，他是被毒死的，由摩根凱達爾將軍在戰前所主導的調查並沒有找到任何嫌疑犯。現在我知道那些正尋找一位能與我匹敵的戰術家的降巫師，已經使我的父親葛萊風哈特復活。威爾瑪國王被殺之後，他將指揮他們的軍隊並得到王座，現在他們來到我們這裡，他們無法阻止那個他們所創造的惡魔。為了表達他們的誠意，他們派遣一位傳令兵親自通知我，他會告訴我誰殺了我的父親。請找到這位英雄，把他安全地送到我這裡。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:a4b0c678ef850f15"
+msgstr "你指揮伊拉西亞、艾弗利和布拉卡達的聯軍，加上那些選擇和你一起對抗葛萊風哈特國王的降巫師。那些不死生物很強大，但是你必須戰勝他們！"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:46103c715b8bffe3"
+msgstr "我已經厭倦了這場戰爭，這些降巫師也有同感，我們已經同意一起合作除掉葛萊風哈特國王。我從沒有想過我會和降巫師一起打仗，但是今天我們為我們的軍隊鍛造武器，有他們的協助，和布拉卡達與艾弗利軍隊一起奮戰，我們應該能夠將這些不死生物從伊拉西亞驅除。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:5e9626d278c26eda"
+msgstr "這是最後一場戰役了，我們的出現已經使這塊土地的生命復甦，但是我們必須摧毀葛萊風哈特國王所躲藏的最後一座死者之城，是到了該把那些死者趕回他們墳墓的時刻了。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:b9171381c1249f09"
+msgstr "我父親的不死軍隊所停留的地方是他的居住地冥城，他最後的不死軍團是很重要的。我將加入這場困難的戰役，但是你要指揮整個戰場，還有一個命令你必須沒有異議地遵循─必須留下哈特領主的活口，他是我們的叛徒。我們已經確認降巫師所提供的消息無誤，哈特領主是威爾瑪國王巫術祭儀中的一個部份，當哈特領主接近史戴德維克時，在葛萊風哈特國王食物中下毒就變成一件很容易的差事，按照威爾瑪國王的命令行動，他可以為降巫師在伊拉西亞被放逐這件事報仇。對於哈特領主，我有特別的計劃。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:8c082f2c611709e0"
+msgstr "安全通道"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:99d8b49c98ee5d8f"
+msgstr "降巫師寧布斯必須要帶著政治家勳章抵達海凱索城，才能獲得勝利。在本場景結束時，寧布斯和你的最強的7個英雄可以被帶到本戰役的下一個場景中。"
+
+msgctxt "scenario.1.town.7.31.0.name"
+msgid "fnv:9c94eb8c5c9496a1"
+msgstr "海凱索"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:f8bfe66155dfd284"
+msgstr "降巫師寧布斯身上帶有葛萊風哈特國王命案兇手的線索，他必須要能夠安全抵達我們的前哨站，否則我們將永遠無法得知此事的真相。把他的去路打通，讓他進入我們的城堡！"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:0c39dbb1b7d4c4b5"
+msgstr "聯合陣線"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ca9ffb88e6b8fd75"
+msgstr "你必須要佔領所有敵方城鎮和城堡，並且擊敗所有敵方英雄，才能獲得勝利。在本場景結束時，你的最強的6個英雄可以被帶到本戰役的最後一個場景中，他們會見到哈特領主和凱薩琳女王。"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:1de186eea88829fb"
+msgstr "伊拉西亞從未出現過四個國家為同一目的而戰的情況，現在我們正朝著不死軍團敵人前進，但我們卻也有一個不死的盟友。這真是太弔詭了，不過這是唯一可以擊敗戴賈的方法。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a50599a20701dac9"
+msgstr "你必須要徹底控制此區域，才能夠贏得勝利。祝你好運，我們都靠你了。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:46634ef926226c90"
+msgstr "為國王與國家而戰"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:03bd430abe58491d"
+msgstr "你必須要佔領所有敵方城鎮和城堡，並且擊敗所有敵方英雄，而且不能損失凱薩琳女王和哈特領主，才能獲得勝利。這是最後的大決戰了....祝你好運！"
+
+msgctxt "scenario.3.town.54.23.0.name"
+msgid "fnv:073c9fdc16df5b6e"
+msgstr "史東凱索"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:021d45dd7f82a432"
+msgstr "葛萊風哈特國王的陵墓就在這座城市中，另一個城則是他重奪王位之處，兩者都是此次作戰的目標。你必須佔領這兩座城，不然我們永遠都無法將他驅離王位。"

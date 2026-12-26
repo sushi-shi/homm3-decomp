@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: key to victory.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ef6f00068a17abab"
+msgstr "Schlüssel zum Sieg"
+
+msgctxt "map.description"
+msgid "fnv:b009c2d0e5676925"
+msgstr "Ein Krieg steht bevor und die zwei Streitkräfte werden nur von einem schwerbewachten Gebirgspaß getrennt."
+
+msgctxt "event.1.message"
+msgid "fnv:e24e52f97162e90d"
+msgstr "Seit 400 Jahren haben die Grenzposten zwischen Eurem Königreich und den Ländern im Norden Eure Feinde an einer Invasion gehindert. Nun jedoch glauben Eure Astrologen, daß die nördlichen Länder schwach genug für eine Invasion von Euch sind. Trotzdem werdet Ihr dafür eine starke Armee brauchen."
+
+msgctxt "event.2.message"
+msgid "fnv:20caab8321338c6a"
+msgstr "Baut Eure Armee auf und, wenn Ihr bereit seid, befehlt Euren Grenzposten sich zurückzuziehen.  Es ist an der Zeit, die Gefahr einer Invasion zu eliminieren, anstatt sie nur abzuwehren."

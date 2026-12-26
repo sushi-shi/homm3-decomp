@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good to go.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:8c1befe38a9b5de9"
+msgstr "Dobro vítězí "
+
+msgctxt "map.description"
+msgid "fnv:30cbcad24952558d"
+msgstr "Aby zamezil nesčetným válkám mezi rozličnými národy, vyčlenil císař malý kousek své země, kde si válčící lordi mohou vyřizovat účty. Začínáš s kompletně vystavěnými městy, takže se můžeš soustředit pouze na boj se svými soupeři. Hodně štěstí!"
+
+msgctxt "event.1.message"
+msgid "fnv:362eac17985c209b"
+msgstr "Souboj začal a skončí, až zůstane pouze jeden. Jako součást obřadného rituálu v tomto kraji jsi obdržel dostatečné množství surovin k vedení války."
+
+msgctxt "event.2.message"
+msgid "fnv:9a29667a5d2bf192"
+msgstr "Dávej si také pozor, protože místní domorodci se budou snažit zabránit jak tobě, tak tvému soupeři ve vítězství!"

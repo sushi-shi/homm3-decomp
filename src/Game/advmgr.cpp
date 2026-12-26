@@ -22,6 +22,7 @@
 #include "bitmap816.h"
 #include "netmsg.h"
 #include "remote.h"
+#include "redrawcheck.h"
 #include "seerhut.h"
 #include "townmgr.h"
 #include "philai.h"
@@ -35,6 +36,7 @@
 #include "campaignbrief.h"
 #include "creature_bank.h"
 #include "creaturegenerator.h"
+#include "drawfix.h"
 #include "exec.h"
 #include "global.h"
 #include "herospec.h"
@@ -63,6 +65,8 @@
 #include "window.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "messages.h"
+#include "Platform/Clock.h"
 
 // SaveGame appends .CGM or .GM followed by the number of human players.
 char suffix[8];
@@ -272,7 +276,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         if (gpCurPlayer->IsHuman()) {
             chatMan.SystemMsg(
                 (*GameText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
-                gpCurPlayer->cName);
+                gpCurPlayer->get_shown_name());
             g_playerTurn = giCurPlayer;
         }
         break;
@@ -395,7 +399,7 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
     if (gpGame->player[pMsg->m_greedyGuy].IsHuman()) {
         msg = format_string(
             (*GameText)[GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
-            gpGame->player[pMsg->m_greedyGuy].cName,
+            gpGame->player[pMsg->m_greedyGuy].get_shown_name(),
             gResourceNames[pMsg->m_resource]);
     } else {
         msg = format_string(
@@ -420,7 +424,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
     if (gpGame->player[pMsg->m_niceGuy].IsHuman()) {
         msg = format_string(
             (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
-            gpGame->player[pMsg->m_niceGuy].cName);
+            gpGame->player[pMsg->m_niceGuy].get_shown_name());
     } else {
         msg = format_string(
             (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
@@ -445,7 +449,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 void CAdvMgrNetMsgHandler::HandleTradeRequestMsg(CNetMsg* pNetMsg)
 {
     CTradeRequestMsg* pMsg = static_cast<CTradeRequestMsg*>(pNetMsg);
-#if HOMM3_FIX_BUGS && !defined(_CPPLIB_VER)
+#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
     gpGame->heroPool[pMsg->m_left.id].receive(pMsg->m_left);
     gpGame->heroPool[pMsg->m_right.id].receive(pMsg->m_right);
 #else
@@ -678,13 +682,11 @@ i32 advManager::Open(i32 newPriority)
     // The Chinese debug build keeps the menus selected by InitVars.
 #ifndef _DEBUG
     if (gpGame->IsMultiplayer()) {
-        gDefaultMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(MENU_ADVENTURE));
-        gCombatMenu = LoadMenuA(hInstApp, MAKEINTRESOURCE(MENU_COMBAT));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT);
     } else if (gbCheatMenus != 0) {
-        gDefaultMenu = LoadMenuA(hInstApp,
-                                 MAKEINTRESOURCE(MENU_ADVENTURE_CHEATS));
-        gCombatMenu = LoadMenuA(hInstApp,
-                                MAKEINTRESOURCE(MENU_COMBAT_CHEATS));
+        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE_CHEATS);
+        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT_CHEATS);
     }
 #endif
     KBChangeMenu(gDefaultMenu);
@@ -1825,7 +1827,7 @@ void set_town_help(char* buffer, const NewmapCell* cell)
 {
     town* current_town = gpGame->GetTown(cell->extraInfo);
     sprintf(buffer, "%s, %s",
-        current_town->cName.c_str(),
+        current_town->get_name(),
         townManager::GetTownTypeName(TTownType(cell->objectIndex)));
 }
 
@@ -1834,7 +1836,7 @@ void set_hero_help(char* buffer, const NewmapCell* cell)
     hero* current_hero = gpGame->GetHero(cell->GetHeroId());
     sprintf(buffer,
             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-            current_hero->name, current_hero->get_class_name());
+            current_hero->get_name(), current_hero->get_class_name());
 }
 
 void set_pyramid_help(
@@ -3450,6 +3452,7 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
 
     gpMouseManager->Disable();
     cursorDrawn = 0;
+    HOMM3_CHECK_MAP_DRAWN();
 
     i32 x;
     i32 y;
@@ -6391,11 +6394,11 @@ void advManager::TownQuickView(i32 townId, i32 x, i32 y,
         playerData& enemy_player = gpGame->player[thisTown->playerOwner];
         type_building_id building;
 
-        msg = thisTown->cName;
+        msg = thisTown->get_name();
         msg += "\n\n";
         if (thisTown->garrisonHero >= 0) {
             const hero* this_hero = gpGame->GetHero(thisTown->garrisonHero);
-            msg += this_hero->name;
+            msg += this_hero->get_name();
             first = false;
         }
 
@@ -6433,7 +6436,7 @@ void advManager::TownQuickView(i32 townId, i32 x, i32 y,
                 "%i %s", enemy_player.resources[i], gResourceNames[i]);
         }
 
-        msg += "\n\nIncome:\n";
+        msg += language::Tr("town.view.income");
         first = true;
         gpGame->calculate_production();
         for (i = 0; i < NUM_RESOURCES; i++) {
@@ -7533,11 +7536,11 @@ void advManager::SetInitialMapOrigin()
 
 void PopupPlayerTurnInfo()
 {
-    if (IsIconic(hwndApp))
-        ShowWindow(hwndApp, SW_RESTORE);
+    if (platform::isMinimized(hwndApp))
+        platform::restoreWindow(hwndApp);
 
     gpSoundManager->StopMP3();
-    SetForegroundWindow(hwndApp);
+    platform::raiseWindow(hwndApp);
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
 
@@ -7561,10 +7564,10 @@ void PopupPlayerTurnInfo()
                                 gpGame->GetLocalPlayerGamePos());
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
                 break;
-            if (IsIconic(hwndApp))
-                ShowWindow(hwndApp, SW_RESTORE);
-            SetForegroundWindow(hwndApp);
-            Sleep(500);
+            if (platform::isMinimized(hwndApp))
+                platform::restoreWindow(hwndApp);
+            platform::raiseWindow(hwndApp);
+            platform::sleep(500);
             // Replay the notification after a timed-out dialog.
             sample2 = LoadPlaySample("SysMsg.wav");
             if (g_turnDuration.IsExpired())
@@ -7583,6 +7586,10 @@ void advManager::StartLocalPlayerTurn()
     if (gpCurPlayer->IsLocalHuman()) {
         if (gbGoSolo) {
             gbGoSolo = false;
+#if HOMM3_FIX_DRAWING
+            // The last step of a computer's hero is drawn, but not shown yet.
+            gpWindowManager->UpdateScreen();
+#endif
             NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                                 NORMAL_DIALOG_YESNO, 2000);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
@@ -7989,10 +7996,15 @@ bool advManager::DoSystemOptions()
     bool bSaveMobile = bCurHeroMobile;
     DemobilizeCurrHero();
 
+    bool languageChanged;
     {
         TSystemOptionsWindow system_options_window;
         system_options_window.DoModal();
+        languageChanged = system_options_window.LanguageChanged();
     }
+    // The window restored the screen it covered. Draw it in the new language.
+    if (languageChanged)
+        RedrawAdvScreen();
 
     switch (gpWindowManager->dialogReturn) {
     case TMainMenu::RESTART_ID:

@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: merchant princes.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:f0aa63a3055a26c7"
+msgstr "Prinz unter Händlern "
+
+msgctxt "map.description"
+msgid "fnv:685a671150dafe19"
+msgstr "Ein Streit um die Preise für Ressourcen resultiert in einem Krieg der Händlerklasse. Geld ist vielleicht wirklich die Wurzel allen Übels."
+
+msgctxt "event.1.message"
+msgid "fnv:e79696d60eb84294"
+msgstr "Ihr könnt das ständige Jammern der anderen Händler nicht mehr ertragen und verspürt das dringende Bedürfnis, sie irgendwie zum Schweigen zu bringen. Wenn Ihr die Konkurrenz ausschaltet, werden sich nicht nur die Preise stabilisieren, sondern Eure zarten Ohren können sich endlich von dem ewigen Gezänk erholen. Ihr fühlt Euch deswegen nicht schuldbewusst, da Euer Gott der allmächtige Gott Mammon ist."
+
+msgctxt "event.2.message"
+msgid "fnv:3753077661ba8b09"
+msgstr "Heute ist der Tag der Abrechnung. Jeder Händler muss der Gilde seinen fairen Anteil an Ware und Gold angeben, so will es die Tradition. So zumindest sagt es der General der Steuereintreiber."

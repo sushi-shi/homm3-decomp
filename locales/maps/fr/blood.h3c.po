@@ -1,0 +1,567 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: blood.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:2a982467ca684008"
+msgstr "Sang de Dragon"
+
+msgctxt "campaign.description"
+msgid "fnv:a0e0d77662557c95"
+msgstr "Mutare, ambitieuse dame de Nighon, souhaite prendre la place qu'elle mérite parmi les siens. A Nighon, personne n'hérite de ses terres : il faut les prendre à ceux qui sont trop faibles pour les garder. Les forts sont faits pour régner, les faibles pour orner de leurs os les tunnels de Nighon."
+
+msgctxt "scenario.1.region"
+msgid "fnv:eef69438029a88f8"
+msgstr "Ordwald, votre voisin, est le plus vieux seigneur de Nighon. L'âge commence à toucher l'esprit du mage de guerre, mais il doit encore être à même d'en remontrer aux jeunes. Contrairement aux autres, vous avez patiemment attendu le déclin de Ordwald avant d'agir. La semaine dernière, il a glissé ; il est temps pour vous de l'aider à tomber."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:cc13dfb2a4e10d44"
+msgstr "Ordwald. Je trouve ce nom déplaisant. Ce vieil homme possède ces terres fertiles à Nighon depuis trop longtemps. Il a perdu son temps et n'a rien fait pour mériter sa réputation. Je suis resté dans son ombre trop longtemps. Ses terres seront miennes."
+
+msgctxt "scenario.2.region"
+msgid "fnv:5e01aeb5d0f7ea17"
+msgstr ""
+"Il semble qu'Ordwald n'ait pas défendu lui-même ses terres parce qu'il était en quête de la légendaire Fiole de Sang de Dragon. Malheureusement, Caomham et Preuet ont aussi entendu parler de la Fiole. Ils vont certainement vous suivre dans les Cavernes Profondes. Vous devez vous en débarrasser rapidement.\n"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:787ae80d66cfba5d"
+msgstr ""
+"Ordwald est absent. Pas étonnant que ses terres soient si simples à conquérir. Il semble qu'il ait passé sa vie et la fortune son père à rechercher la légendaire Fiole de Sang de Dragon. On dit qu'elle contient le sang du père de tous les dragons et que celui qui la boit est transformé en dragon intelligent. Ordwald n'est pas aussi stupide que je le pensais. Mais il reste vieux. Je les trouverai, lui et la fiole, mais je dois d'abord me débarrasser des jeunes seigneurs qui tentent de profiter de la chute de l'empire d'Ordwald.\n"
+
+msgctxt "scenario.3.region"
+msgid "fnv:3f27367dc71aba1f"
+msgstr "Qui boit la Fiole de Sang de Dragon se transforme en Dragon Intelligent. Vous DEVEZ arriver à la trouver avant Ordwald et défaire les gardiens. Rien d'autre n'a d'importance. Rien !"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:172e289d36cf116b"
+msgstr "J'ai trouvé Ordwald. Il approche de la fiole, mais son manque d'imagination et sa lenteur d'esprit me permettront d'arriver plus vite que lui. Avant de l'éliminer, autant me concentrer sur la fiole. Celle-ci sera certainement gardée... peut-être même par des dragons."
+
+msgctxt "scenario.4.region"
+msgid "fnv:74ee377bd18fe7f4"
+msgstr "Ordwald a menti à trois puissants seigneurs de Nighon. Il leur a dit que votre sang les transformerait également en dragon. Maintenant, tous les quatre vous bloquent la voie vers la surface. Ils veulent vous tuer pour boire votre sang. Vous préféreriez goûter au leur."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:e52aac1bdfc46cde"
+msgstr "J'ai réussi. Maintenant, Ordwald et ses sbires me cherchent pour me tuer et boire mon sang. Ils pensent certainement qu'il les transformera comme la fiole m'a transformé. Ils ne boiront pas mon sang... et le leur coulera dans ma gorge !"
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:11a6cd277b8bcc75"
+msgstr "Ordwald est mort. Ses sbires sont morts. Leurs terres sont à moi. Bientôt, tout Nighon m'appartiendra."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:addac84fe4f87418"
+msgstr "Culling le Faible"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:d975ff32575828bc"
+msgstr "Ecrasez vos ennemis, mais attention de ne pas perdre Mutare. Mutare sera limitée au niveau dix mais elle sera transférée dans le prochain scénario. Procurez-vous l'Amulette de Mana dans la Cabane du Sorcier et emmenez-la dans le prochain scénario où elle vous donnera droit à un bonus."
+
+msgctxt "scenario.1.town.18.33.0.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Des recrues supplémentaires sont arrivées aujourd'hui."
+
+msgctxt "scenario.1.town.62.57.0.name"
+msgid "fnv:1a5eaf348542f5b8"
+msgstr "Trouprofond"
+
+msgctxt "scenario.1.town.62.57.0.event.1.message"
+msgid "fnv:24e4881d86a9016d"
+msgstr "Des recrues supplémentaires sont arrivées au Château de Trouprofond aujourd'hui."
+
+msgctxt "scenario.1.town.60.30.0.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Des recrues supplémentaires sont arrivées ici aujourd'hui."
+
+msgctxt "scenario.1.object.70.53.0.seer.proposal"
+msgid "fnv:ddc20af170b5c442"
+msgstr "Je dois faire une expérience personnelle pour laquelle il me faut 13 morceaux de souffre, 7 cristaux et 13 pierres précieuses. Si vous ou vos serviteurs me fournissez ces ingrédients, je vous donnerai un objet magique. Je sais que cet objet sera utile, dans un an ou plus ou bien au Château Sans Quartier. Apportez-moi les ingrédients nécessaires et l'objet magique sera à vous."
+
+msgctxt "scenario.1.town.24.57.1.name"
+msgid "fnv:9577394c1dffc38e"
+msgstr "Harpy Rock"
+
+msgctxt "scenario.1.town.24.57.1.event.1.message"
+msgid "fnv:38dba1dadb6fff5b"
+msgstr "Des recrues supplémentaires sont arrivées au Château de Harpy Rock aujourd'hui."
+
+msgctxt "scenario.1.town.54.19.1.name"
+msgid "fnv:f2ec6a9be4e889aa"
+msgstr "Bois Mort"
+
+msgctxt "scenario.1.town.54.19.1.event.1.message"
+msgid "fnv:e9187b14693a2bd7"
+msgstr "Des recrues supplémentaires sont arrivées au Château de Bois Mort aujourd'hui."
+
+msgctxt "scenario.1.town.21.18.1.event.1.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Aide pour Ordwald"
+
+msgctxt "scenario.1.town.21.18.1.event.2.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Aide pour Ordwald"
+
+msgctxt "scenario.1.town.21.18.1.event.3.message"
+msgid "fnv:ebf865c511ea532e"
+msgstr "Aide pour Ordwald"
+
+msgctxt "scenario.1.town.54.57.1.name"
+msgid "fnv:346dccd294dedf9d"
+msgstr "Baiser de Mort"
+
+msgctxt "scenario.1.town.54.57.1.event.1.message"
+msgid "fnv:02a731f47e09cec0"
+msgstr "Des recrues supplémentaires sont arrivées au Château du Baiser de Mort."
+
+msgctxt "scenario.1.town.59.38.1.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Des recrues supplémentaires sont arrivées ici aujourd'hui."
+
+msgctxt "scenario.1.object.37.38.1.monster.message"
+msgid "fnv:9e7489fa64f09257"
+msgstr "Vous voyez un repaire de Dragons Rouges devant vous. Voulez-vous attaquer ?"
+
+msgctxt "scenario.1.town.37.57.1.event.1.message"
+msgid "fnv:5af584a84bcf4aa5"
+msgstr "Des recrues supplémentaires sont arrivées ici aujourd'hui."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:f5d979ee754af5dc"
+msgstr "Mes espions ont apporté des nouvelles ; deux jeunes seigneurs avides ont lancé des attaques proches et simultanées sur Ordwald. C'est surprenant, mais ils s'en sortent bien. Il y a un an, il aurait facilement repoussé les attaques de ces jeunes seigneurs. S'ils réussissent aussi bien, c'est qu'Ordwald a dû perdre de sa compétence."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:5ea310d46025d93d"
+msgstr "Le moment est venu de se débarrasser de ces jeunes seigneurs débutants et de prendre les terres de ce vieux sorcier. Le drapeau d'Ordwald est bleu, alors que ceux des seigneurs sont vert et brun. Il est temps de faire place à mon drapeau rouge. Il est temps d'arracher ces terres à ces faibles."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:98ae010068c9bdce"
+msgstr "Journal de Guerre : Aujourd'hui mes éclaireurs m'ont appris qu'un petit groupe de Dragons Rouges sauvages ont construit un repaire qui bloque la route formant l'accès le plus direct aux terres que possède encore Ordwald."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:089b704fcf946448"
+msgstr "Journal de Guerre : Mon groupe d'éclaireurs de l'ouest m'a informé que l'étendard vert du seigneur Caoham flotte au-dessus du Château de Pierre de Harpie. Ce château appartenait à Ordwald dans le temps."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:5d32ddde32751d08"
+msgstr "Journal de Guerre : Ce soir un éclaireur à bout de souffle m'a annoncé que les troupes du seigneur Preuet se sont emparées d'un château d'Ordwald, le château du Bois Mort. Celui-ci est situé au nord du village du Baiser de Mort."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:966aedb66186a242"
+msgstr "Journal de Guerre : Mes éclaireurs disent qu'il y a au moins trois châteaux. Le plus proche s'appelle Trouprofond ; ils ne connaissent pas les noms des deux autres, ni où ils sont situés exactement. Le chef des éclaireurs affirme qu'il y a une sorte de réseau de téléportation en surface."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:7a87abfc21b687a4"
+msgstr "Journal de Guerre : Aujourd'hui, j'ai reçu un mot d'un sage des environs du Château de Trouprofond, qui souhaite s'entretenir avec moi. Il semble avoir besoin d'aide concernant un problème personnel. En paiement, il est prêt à me donner quelque chose qui me sera bientôt utile. J'ai décidé de lui rendre visite ou de lui envoyer un chargé de mission dès que nous en aurons le temps. Les Sages, dans le passé, ont toujours été énigmatiques mais utiles."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:c79aad2b6d474c3b"
+msgstr "Journal de guerre : J'ai reçu un message du général Miah aujourd'hui. Les seigneurs voisins, dont les terres sont voisines de celles que je possédaient, ont fini par remarquer que j'avais envahi les terres d'Ordwald. Le général Miah dit qu'ils s'interrogent pour voir si ils peuvent me voler mes terres pendant que je suis occupé ici. Je connais ces seigneurs. S'ils perçoivent ne serait-ce qu'un signe de faiblesse, ils accourront et traverseront les frontières. D'un autre côté, ces seigneurs voisins n'ont aucun grief personnel contre moi. Des garnisons fortes et une armée puissante sous le commandement d'un général aussi compétent que Miah, sont des garanties pour résister à l'invasion. Je ne veux perdre aucune de mes terres. Je vais envoyer à Miah les recrues les plus novices que nous avons ici, pour renforcer les garnisons des châteaux."
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:1c69102c10b42a82"
+msgstr "Journal de Guerre : Aujourd'hui, un groupe d'éclaireurs a signalé que quatre des villes d'Ordwald se sont rebellées et se déclarent maintenant neutres. Les garnisons étaient si peu nombreuses que les habitants de ces villes ont réussi à chasser le restant des effectifs. Ordwald est connu pour sa sévérité envers ses sujets. Je me demande où sont passées les troupes qui gardaient ces villes."
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:f4947eb2a1933e8a"
+msgstr "Journal de Guerre : On n'a pas encore localisé Ordwald. Quelles que soient ses faiblesses, c'est un sorcier puissant et si toutes les troupes manquantes sont à ses côtés, il doit avoir une armée redoutable. J'ai donné l'ordre au chef des éclaireurs de le retrouver. Je ne veux pas qu'Ordwald lance une attaque surprise contre moi ou contre l'une de mes villes."
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:eb2abaa40972f56d"
+msgstr "Journal de guerre : C'est étrange, toujours aucun signe d'Ordwald. Le chef des éclaireurs n'a toujours pas réussi à le localiser et il est mal à l'aise lorsque je le regarde. Le sot ne sait pas que son travail m'est trop précieux pour que je fasse un exemple en le punissant. Je commence à me demander si l'un des jeunes seigneurs n'aurait pas eu la chance de réussir à assassiner Ordwald."
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:9606d30d7bebfcb4"
+msgstr "Journal de Guerre : J'ai reçu un message de Miah aujourd'hui. Les seigneurs qui vivent près de mes terres ont cessé de tester l'efficacité de mes défenses. Le Général Miah signale à présent que des gens sur les terres des seigneurs Caoham et Preuet protestent. Si l'un d'entre eux a été assez sot pour renoncer à un système de défense adéquat, c'est maintenant qu'ils vont en payer le prix. Le général Miah pense qu'il peut se séparer de quelques recrues expérimentées si j'en ai besoin maintenant. Je lui ai demandé de m'envoyer ces troupes supplémentaires."
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:1664375a9c5e6025"
+msgstr "Journal de Guerre : Les recrues supplémentaires sont arrivées aujourd'hui. J'en ai envoyé le même nombre dans tous mes nouveaux châteaux."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:12a0942554311af5"
+msgstr "Sauver les Maraudeurs"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f75f54c28c5a2833"
+msgstr "Annihilez vos opposants, sans oublier de protéger l'héroïne Mutare. Sa perte entraînerait votre fin immédiate. Mutare sera limitée au niveau 18 mais elle conservera le Bouclier du Dragon et pourra l'utiliser dans le prochain scénario."
+
+msgctxt "scenario.2.town.92.87.0.name"
+msgid "fnv:b5c5d093c1142fd4"
+msgstr "Lac Sombre"
+
+msgctxt "scenario.2.town.12.92.0.name"
+msgid "fnv:cb325605fa5f5642"
+msgstr "Pierre Humide"
+
+msgctxt "scenario.2.town.72.13.0.name"
+msgid "fnv:00043365f4642915"
+msgstr "Araignée Rouge"
+
+msgctxt "scenario.2.town.21.61.0.name"
+msgid "fnv:fb89c6285042a1ba"
+msgstr "Point Gruen"
+
+msgctxt "scenario.2.town.99.12.0.name"
+msgid "fnv:139d03cb17bbd7da"
+msgstr "Caverne Fétide"
+
+msgctxt "scenario.2.town.62.53.0.name"
+msgid "fnv:cfae88861bdfa78e"
+msgstr "Sans Quartier"
+
+msgctxt "scenario.2.object.100.100.0.sign.text"
+msgid "fnv:05850e9d85ca7135"
+msgstr "Vers Lac Sombre"
+
+msgctxt "scenario.2.object.104.107.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Vers la Surface"
+
+msgctxt "scenario.2.object.105.1.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Vers la Surface"
+
+msgctxt "scenario.2.object.0.100.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Vers la Surface"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:6e1c66c381494529"
+msgstr "La Fiole du Sang de Dragon me donnera la force dont j'ai besoin pour prendre ma place parmi les puissants seigneurs de Nighon. Pour avoir la Fiole il me faut vaincre soit les gardiens de la Fiole, soit Orwald, ou même les deux. Il me faut également empêcher les seigneurs Caoham et Preuet de me suivre et de m'attaquer en traître dès que j'aurais pris la Fiole. Finalement, je répugne à donner quoi que ce soit qui m'appartienne. Il serait très fâcheux que l'on me prenne des terres en mon absence alors que je suis parti à la recherche de la Fiole. Mes armées devraient suffire pour garder les anciennes terres de Rauric et d'Ordwald, surtout si je laisse tous mes instruments de magie à mes généraux, mise à part l'Amulette de Mana."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:9374ba1ad4d65a4d"
+msgstr "Le général Miah va rassembler les derniers résistants demeurant sur les anciennes terres d'Ordwald pour ensuite reconstruire les défenses du château ainsi que les garnisons locales. Le général Sengana assumera le commandement de mes gardes, châteaux et garnisons. Lorsque l'existence de la Fiole du Sang de Dragon s'ébruitera, les terres frontalières seront envahies par les seigneurs de Nighon partis à sa recherche. Tandis que Miah et Sengala ralentiront les autres seigneurs de Nighon, je prendrai une petite armée, j'établirai un camp de base près de l'accès des souterrains et mènerai Caoham et Preuet hors de cette région pour qu'ils ne puissent pas me suivre. Pendant ce temps mes éclaireurs localiseront Ordwald. Une fois Caoham et Preuet vaincus, je suivrai Ordwald jusqu'à la Fiole et m'en emparerai."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:f084df57474f130f"
+msgstr "Journal de Guerre : J'ai conservé l'Amulette de Mana, une babiole sans valeur à mes yeux, parce que le Prophète près du Château du Trouprofond semblait affirmer qu'elle me serait bientôt utile. J'espère pour lui qu'il dit vrai. Si cette Amulette s'avère vite inutile, je le ferai pendre."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:7fb42bbe1cae198e"
+msgstr "Journal de Guerre : Mes éclaireurs ont découvert un autre donjon appelé Sans Quartier, au nord-ouest du Lac Sombre. Nous sommes toujours sans signe des troupes des seigneurs Caoham et Prouet."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fe39dab9955c0cc4"
+msgstr "Journal de Guerre: Mes éclaireurs ont trouvé la base du seigneur Prouet. Ses troupes brandissent un étendard brun, et Prouet aurait apparemment pris un château à l'ouest de celui de Pierre Humide. Ce château doit lui servir de base pour lancer ses opérations."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:287450c4865333a1"
+msgstr "Journal de Guerre : Il y a quelques jours, des éclaireurs ont repéré l'étendard vert des troupes du Seigneur Caoham dans un château du nom de Caverne Fétide. Ce dernier se trouve à quelques jours au nord-ouest du Lac Sombre."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:cfe0669578df2e76"
+msgstr "Journal de Guerre: Aujourd'hui mon chef des éclaireurs m'a parlé d'un étrange Garde Frontière qui ne laisse passer personne sans l'Amulette de Mana. Les éclaireurs affirment que le Garde Frontière se trouve près de la Barrière Souterraine, à proximité du Château Sans Quartier. Finalement, je n'aurai pas besoin de pendre le Sorcier."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:2d644727fc683b58"
+msgstr "Journal de Guerre : J'ai dû tuer un éclaireur aujourd'hui. Il se plaignait de combattre à un contre deux. Je l'ai entendu parler et me suis approché par derrière. J'étais dans une forme éblouissante et j'ai réussi une coupe franche de la tête qui est retombée toute droite. J'ai ensuite expliqué que deux contre un voulait dire un butin deux fois plus important. Ce qui a remonté le moral des troupes."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:6822ecf3ca7f4794"
+msgstr "Journal de Guerre : Il sera beaucoup plus difficile d'éliminer Caoham et Preuet s'ils ont eu l'intelligence de s'allier. Je ne pense pas qu'il l'aient fait. Chacun espère probablement que l'autre s'est battu contre moi et que nous sommes tous deux suffisamment affaiblis pour que sa victoire, sur nous deux, soit plus facile. Cela devrait me laisser l'initiative. S'ils ne sont pas alliés, je pourrai me battre successivement contre l'un et l'autre et non contre les deux en même temps."
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:aae49d87920c8925"
+msgstr "Journal de Guerre : Mes éclaireurs ont repéré quelques unes des troupes d'Ordwald dans les souterrains. Grâce aux questions posées, je sais qu'il ignore où se trouve exactement la Fiole du Sang de Dragon. Mais je ne peux cependant le laisser s'aventurer trop loin devant moi. Il faut que j'en finisse ici et que j'avance."
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:6decbac4db280b39"
+msgstr "Journal de Guerre : J'ai reçu des nouvelles du Général Miah aujourd'hui. Le bruit court de par les terres frontalières de Nighon qu'Ordwald, Caoham, Preuet et moi-même sommes à la recherche de la Fiole, mais personne ne sait où nous nous trouvons. Le général Miah s'est soustrait aux nombreuses questions et demandes auxquelles les seigneurs des frontières voulaient le soumettre. Il affirme que ces derniers ne cherchent pas à s'emparer des terres mais simplement à recueillir des informations."
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:09211e1d0aa52b42"
+msgstr "Journal de Guerre : Le Général Miah signale que les seigneurs des frontières ont changé de tactique. Ils ont envahi la région avec leurs éclaireurs. Le général en a attrapé des douzaines, mais il pense que ce n'est plus qu'une question de temps avant qu'ils ne trouvent la base de mes opérations. Les terres de Caoham et Preuet semblent être envahies. J'enverrai peut-être mes condoléances."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:732272fafd47744c"
+msgstr "Le Sang du Dragon"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:726e0d005a47fee8"
+msgstr "Trouvez la Fiole de Sang de Dragon avant Ordwald ou résignez-vous à perdre la course. De plus, si vous perdez Mutare, l'héroïne, vous serez instantanément  défait. Mutare et deux de ses meilleurs héros seront transférés dans le scénario suivant, sans limitation de niveau."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.24.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:b5464c24d18c2bc3"
+msgstr "Il y a, paraît-il, quelque part dans les Cavernes Profondes une nouvelle espèce de Dragon portant le nom de Dragon Corrosif. Ce dragon est sensé être encore plus puissant que le Dragon Noir."
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:4577f7f5ed3685eb"
+msgstr "On raconte qu'une étrange sorte de Dragon garde un fabuleux trésor dans les Cavernes Profondes. Ce Dragon serait fait de cristal. "
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.33.25.0.hero.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.3.object.33.25.0.hero.biography"
+msgid "fnv:a85728f1669ec5ba"
+msgstr "Son père lui a donné un nom de guerrier, mais Ordwald à délaissé les arts de la guerre au profit de la magie. C'est un sorcier âgé, mais puissant, vivant sur une terre où les seigneurs meurent jeunes."
+
+msgctxt "scenario.3.object.88.50.1.event.message"
+msgid "fnv:6365b51bca41e479"
+msgstr "A son retour, un groupe d'éclaireurs a signalé qu'Ordwald et ses armées se trouvent près d'ici. D'après le rapport, le camp de base principal se trouve au niveau de la Barrière Souterraine. La Fiole de Sang de Dragon doit être de l'autre côté de la barrière. "
+
+msgctxt "scenario.3.object.18.22.1.guard.proposal"
+msgid "fnv:875272608ec0d616"
+msgstr "Les Chevaliers à Ceinture Blanche d'Erathia gardent cette tour. Ils ne laisseront entrer que l'un des leurs. Pour devenir membre de leur ordre, il faut vaincre les Dragons Fantômes dans la région souterraine du nord-ouest."
+
+msgctxt "scenario.3.object.18.22.1.guard.progress"
+msgid "fnv:e8935beac7829ba3"
+msgstr "Les Chevaliers à Ceinture Blanche ne vous laissent toujours pas passer, vous avez donc échoué face aux dragons du nord-ouest des souterrains."
+
+msgctxt "scenario.3.object.18.22.1.guard.completion"
+msgid "fnv:275711bf111e7b8e"
+msgstr "L'annonce de votre victoire face aux Dragons Fantômes du nord-ouest des souterrains a circulé rapidement. Voulez-vous devenir le nouveau Chevalier à la Ceinture Blanche ?"
+
+msgctxt "scenario.3.object.29.13.1.guard.proposal"
+msgid "fnv:9607903b3b1f942c"
+msgstr "Les Chevaliers à la Ceinture Verte d'Erathia gardent cette tour. Ils ne laisseront passer que l'un des leurs. Afin de devenir membre de leur ordre, il vous faut tout d'abord vaincre les Dragons Verts du nord-ouest des souterrains."
+
+msgctxt "scenario.3.object.29.13.1.guard.progress"
+msgid "fnv:788c77db60998a4d"
+msgstr "Les Chevaliers à la Ceinture Verte ne veulent toujours pas vous laisser passer, vous avez donc échoué face aux Dragons Verts du nord-ouest des souterrains. "
+
+msgctxt "scenario.3.object.29.13.1.guard.completion"
+msgid "fnv:40d5318f3fb6b086"
+msgstr "L'annonce de votre victoire contre les Dragons Verts du nord-ouest des souterrains a circulé rapidement. Voulez-vous devenir le nouveau Chevalier à la Ceinture Verte ?"
+
+msgctxt "scenario.3.object.36.15.1.guard.proposal"
+msgid "fnv:c6e0497e49b7baf6"
+msgstr "Les Chevaliers à la Ceinture d'Or d'Erathia gardent cette tour. Ils ne laisseront passer que l'un des leurs. Afin de devenir membre de leur ordre, il vous faut vaincre les Dragons D'Or du nord-ouest des souterrains."
+
+msgctxt "scenario.3.object.36.15.1.guard.progress"
+msgid "fnv:ee65a57ce3892cdb"
+msgstr "Les Chevaliers à la Ceinture d'Or ne veulent toujours pas vous laisser passer, vous avez donc échoué face aux Dragons d'Or du nord-ouest des souterrains. "
+
+msgctxt "scenario.3.object.36.15.1.guard.completion"
+msgid "fnv:447e1b261cacb135"
+msgstr "L'annonce de votre victoire face aux Dragons d'Or du nord-ouest des souterrains a circulé rapidement. Voulez-vous devenir le nouveau Chevalier à la Ceinture d'Or ?"
+
+msgctxt "scenario.3.object.26.30.1.guard.proposal"
+msgid "fnv:c3cb444fa1685f90"
+msgstr "Les Chevaliers à la Ceinture Rouge d'Erathia gardent cette tour. Ils ne laisseront passer que l'un des leurs. Afin de devenir membre de leur ordre, vous devez tout d'abord vaincre les Dragons Rouges du nord-est des souterrains."
+
+msgctxt "scenario.3.object.26.30.1.guard.progress"
+msgid "fnv:aa3eee645917da4d"
+msgstr "Les Chevaliers à la Ceinture Rouge ne veulent toujours pas vous laisser passer, vous avez donc échoué face aux Dragons Rouges du nord-est des souterrains."
+
+msgctxt "scenario.3.object.26.30.1.guard.completion"
+msgid "fnv:654fe305605b901a"
+msgstr "L'annonce de votre victoire face aux Dragons Rouges a circulé rapidement. Voulez-vous devenir le nouveau Chevalier à la Ceinture Rouge ? "
+
+msgctxt "scenario.3.object.32.32.1.guard.proposal"
+msgid "fnv:bf691651d45d9a99"
+msgstr "Les Chevaliers à la Ceinture Noire d'Erathia gardent cette tour. Ils ne laisseront passer que l'un des leurs. Pour devenir membre de leur ordre il vous faudra tout d'abord vaincre les Dragons Noirs du nord des souterrains."
+
+msgctxt "scenario.3.object.32.32.1.guard.progress"
+msgid "fnv:aa929f5d602d1ed8"
+msgstr "Les Chevaliers à la Ceinture Noire ne veulent toujours pas vous laisser passer, vous avez donc échoué face aux Dragons Noirs du nord des souterrains."
+
+msgctxt "scenario.3.object.32.32.1.guard.completion"
+msgid "fnv:61f16db8209097f3"
+msgstr "L'annonce de votre victoire contre les Dragons Noirs du nord des souterrains a circulé rapidement. Voulez-vous devenir le nouveau Chevalier à la Ceinture Noire ?"
+
+msgctxt "scenario.3.object.40.22.1.guard.proposal"
+msgid "fnv:d23dc407efb6a33a"
+msgstr "De mauvais esprits gardent cette tour. Ils ne vous laisseront passer que si vous vainquez les Dragons Fées de la région souterraine du nord-ouest."
+
+msgctxt "scenario.3.object.40.22.1.guard.progress"
+msgid "fnv:16a5d5f0091a2804"
+msgstr "Vous ne pourrez pas passer tant que vous n'aurez pas vaincu les Dragons Féeriques du nord-ouest des souterrains."
+
+msgctxt "scenario.3.object.40.22.1.guard.completion"
+msgid "fnv:ce68f80e489099b7"
+msgstr "Un marché est un marché. Voulez-vous passer ?"
+
+msgctxt "scenario.3.object.41.31.1.guard.proposal"
+msgid "fnv:28157b5546fc5314"
+msgstr "Des monstres aux yeux rougeâtres gardent cette tour. Ils ne vous laisseront passer que si vous vainquez les Dragons Corrosifs du nord des souterrains."
+
+msgctxt "scenario.3.object.41.31.1.guard.progress"
+msgid "fnv:735afb5f13667070"
+msgstr "Vous ne pouvez pas passer. Allez vaincre les Dragons Corrosifs du nord des souterrains."
+
+msgctxt "scenario.3.object.41.31.1.guard.completion"
+msgid "fnv:8f75e33a472106b5"
+msgstr "L'annonce de votre victoire sur les Dragons Corrosifs a circulé rapidement. Souhaitez-vous passer maintenant ?"
+
+msgctxt "scenario.3.object.8.22.1.box.message"
+msgid "fnv:0b4a2071178fcc08"
+msgstr "Les cavernes, ici, semblent s'être formées autour d'une boîte ancienne et ornementée."
+
+msgctxt "scenario.3.object.7.21.1.guard.proposal"
+msgid "fnv:137d0647cbeee714"
+msgstr "Les esprits de chevaliers légendaires gardent cette tour. Ils ne laisseront passer que celui qui s'en montrera digne. Pour en être digne, vous devrez tout d'abord vaincre les Dragons de Cristal du nord des souterrains."
+
+msgctxt "scenario.3.object.7.21.1.guard.progress"
+msgid "fnv:3f8ca058aa5e7b9d"
+msgstr "Vous n'avez pas encore fait preuve de votre valeur. Allez vaincre les Dragons de Cristal du nord des souterrains. Ce n'est qu'alors que vous pourrez passer."
+
+msgctxt "scenario.3.object.7.21.1.guard.completion"
+msgid "fnv:5f45bb24ee5b1b9d"
+msgstr "Nous avons entendu le bruit de la défaite des Dragons de Cristal. Esprit ami, voulez-vous passer ?"
+
+msgctxt "scenario.3.object.5.6.1.event.message"
+msgid "fnv:0433092bc89763f5"
+msgstr "Journal de Guerre : Quelques éclaireurs m'ont appris qu'ils ont découvert d'étranges sortes de dragons. Il faudra que je voie si je peux en recruter quelques uns lorsque cette campagne aura pris fin. "
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:4e0cdcc4839a8147"
+msgstr "J'ai toujours pensé qu'un jour je serai un puissant noble. Prendre les terres de Rauric ne représente que la première étape. Je ne pensais pas que cela serait possible avant l'âge de 26 ou 27 ans. La Fiole a changé tous mes calculs. Quiconque se transformera en Dragon, pourra accéder aux rangs de la noblesse de Nighon."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:6dd0b1f762a8ce20"
+msgstr "Le général Miah prendra le commandement des troupes dans mon domaine le plus ancien (et nouveaux châteaux) près du point d'accès aux Souterrains. Il saura empêcher les seigneurs de me suivre, en les attaquant, en tuant leurs éclaireurs, en dressant de fausses pistes et en écrasant les seigneurs trop téméraires. En attendant, je partirai avec une petite troupe et dresserai un camp dans les Souterrains, là où mes éclaireurs ont aperçu les troupes d'Ordwald. Une petite armée devrait pouvoir s'y faufiler sans être vue."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:0219968a9f879931"
+msgstr "Journal de Guerre : Aujourd'hui, quelques uns de nos éclaireurs m'ont appris que les troupes d'Ordwald ont assiégé un château à l'ouest. Ils ont hissé un drapeau bleu. Les éclaireurs disent qu'il y a quatre passages menant au château, chacun gardé par des monstres terribles. Ils ne pensent pas que nous ayons été repérés pour le moment."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:e73ad543df18e6f5"
+msgstr "Journal de Guerre : Je pense que les troupes d'Ordwald près d'ici sont soit un détachement soit une troupe en faction. Dès que je les aurais éliminés, Ordwald saura que je me trouve dans les Cavernes Profondes. Je ne suis ici que pour avoir la Fiole, mais je ne pense pas qu'Ordwald me laissera venir la prendre sans opposer de résistance."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:ad537f4ad608e5c1"
+msgstr "Journal de Guerre : Aujourd'hui, mes éclaireurs m'ont rapporté que plus loin à l'ouest, après le château ennemi et le garde frontière, se trouve une rivière souterraine. Il semble qu'on ne puisse sortir de ces souterrains qu'en passant par la rivière. Le chef des éclaireurs est persuadé que les armées d'Ordwald sont passées par là il y a environ 6 ou 8 mois."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:e6017cb50e192408"
+msgstr "Journal de Guerre : J'ai parlé au gardien du château l'autre jour. Après lui avoir remis quelques pièces d'or et l'avoir titillé avec mon épée, il m'a raconté une histoire intéressante. Il y aurait certaines rumeurs sur l'existence d'une nouvelle espèce de dragon appelé dragon \" féerique \". Celui-ci aurait l'âme d'un farfadet"
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:d2b6e82eb4801b51"
+msgstr "et le pouvoir d'un dragon normal. Cela m'a fasciné. J'adore mes Dragons Rouges et Noirs et je m'entends bien aussi avec ceux qui sont Verts et Or (dommage qu'ils vivent sur les Terres Lumineuses). Je me demande si mes talents me seraient également utiles avec ces Dragons Fées ?"
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:491fc6466826323d"
+msgstr "Journal de Guerre : Certaines ressources semblent rares dans cette partie des Souterrains. Je n'ai réussi à localiser aucune mine de cristal ou de joyaux. Je n'ai pas vu non plus de mines de soufre, mais les donjons possèdent au moins des réserves dans leurs silos. Je déteste avoir à faire à des marchands. Je les tuerais bien tous, mais avec qui ferais-je alors du commerce ?"
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:8aac88ec39caa538"
+msgstr "Journal de Guerre : J'ai pensé aux plaines magiques où poussent les arbres et toutes les autres choses de ces Terres Lumineuses. Je me demande s'il serait possible de reloger quelques Dragons Verts ou Or sur ces terres. Cela serait une sorte de consolation pour ces terres à l'horrible couleur verte. Les plantes devraient être marrons et non vertes."
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:d57d2e4d0383afc2"
+msgstr "Journal de Guerre : Je me demande si le Père de tous les Dragons aurait pu, un jour, vivre dans ces Souterrains. Voilà qui serait une noble quête - trouver le Père des Dragons. Il est possible qu'il soit toujours vivant, peut-être endormi depuis des siècles. Ce serait peut-être un projet pour mes vieux jours."
+
+msgctxt "scenario.3.event.11.message"
+msgid "fnv:647755ae07b1fa32"
+msgstr "Journal de Guerre : Les bons commandants doivent tout prévoir. Ainsi, quoi qu'il arrive, vous êtes sûr de gagner ou du moins de survivre à la défaite. Rauric n'avait pas compris cela. C'est la raison pour laquelle je l'ai tué si facilement et que je lui ai pris ses terres. Si Ordwald trouve la Fiole en premier, je serais peut-être contraint à m'enfuir de Nighon."
+
+msgctxt "scenario.3.event.12.message"
+msgid "fnv:b93274bb6345fa1f"
+msgstr "Journal de Guerre : Miah a envoyé un message annonçant que trois puissants Seigneurs de Nighon se dirigent vers les frontières. Ils auraient entendu parler de la Fiole. Il me sera impossible de vaincre si je me retrouve coincé entre Ordwald et eux, à moins que je ne possède la Fiole. Cependant, il leur faudra du temps pour venir jusqu'ici et me trouver."
+
+msgctxt "scenario.3.event.13.message"
+msgid "fnv:f2081fc9a6028a50"
+msgstr "Journal de Guerre : Mes éclaireurs ont découvert aujourd'hui une prison le long de la rivière. Un sorcier appelé Alamar y est emprisonné. Il est prêt à soutenir quiconque le délivrera. Il dit également qu'il donnera les revenus de son Escarcelle de Prospérité à son sauveur."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:63210bb275f7ab90"
+msgstr "Assoiffé de Sang"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:2a3d06cc9eddfe6c"
+msgstr "Vous devrez une fois encore écraser vos ennemis avant qu'ils ne vous écrasent. Si Mutare meurt, tout sera perdu. Ce sera une rude bataille même si vous êtes épaulé pas vos deux meilleurs équipiers."
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.2.start.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.2.hero.24.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.4.object.107.2.0.sign.text"
+msgid "fnv:834c4dd04571c23f"
+msgstr "Vers la Surface"
+
+msgctxt "scenario.4.object.5.107.0.sign.text"
+msgid "fnv:0ad0693958f0913b"
+msgstr "Vers la Surface"
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.36.87.0.hero.name"
+msgid "fnv:abdf87f02ff92e9c"
+msgstr ""
+
+msgctxt "scenario.4.town.57.52.1.name"
+msgid "fnv:1bc77bbe5dd61f4e"
+msgstr "Bat Claw"
+
+msgctxt "scenario.4.object.72.58.1.event.message"
+msgid "fnv:9b6f630597fbc76f"
+msgstr "Les Renforts venant de vos terres sont arrivés des Souterrains."
+
+msgctxt "scenario.4.object.62.58.1.sign.text"
+msgid "fnv:6069434c152fb129"
+msgstr "Vers les Souterrains"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:a9721dfdb3473bef"
+msgstr ""
+"Ma victoire sur les seigneurs qui nous bloquent l'accès à la surface, et aux terres frontalières, sera la preuve de mon courage aux yeux des autres seigneurs de Nighon.\n"
+"\n"
+"Vous vous réjouissez à l'idée des batailles à venir. Vous vous arrêtez pour admirer vos magnifiques griffes toutes neuves, puis vous criez à vos messagers de requérir les deux héros les plus valeureux. Il est temps de montrer, à ceux qui en doutent encore, que vous êtes digne de rejoindre les rangs des puissants nobles de Nighon.\n"
+"\n"
+"Ils veulent donc boire mon sang, c'est cela ? C'est moi qui boirai le leur !"
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:470b9b07e48f6917"
+msgstr "Journal de Guerre : Les événements se déroulent comme prévu. J'ai établi une base dans des tunnels situés juste sous mes ennemis et je crois qu'ils n'en savent rien. Les habitants disent qu'il existe deux autres châteaux dans les environs. Je prévois de les prendre d'assaut rapidement et ensuite de lancer une attaque surprise en passant par les souterrains."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:ca952e8111776f41"
+msgstr "Journal de Guerre : Aujourd'hui le chef éclaireur m'a annoncé que ses hommes ont découvert un autre château resté neutre, dans les souterrains au nord-ouest de mon premier château. Ils continuent à chercher d'autres châteaux."
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:da9b256854016137"
+msgstr "Journal de Guerre : Mes éclaireurs ont repéré un autre château demeuré neutre, situé au sud-ouest de mon premier château."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:aaee84cba7d1dfc9"
+msgstr "Journal de Guerre : Un message venant du Général Miah est arrivé aujourd'hui. Il a appris de source sûre qu'au moins deux des seigneurs me bloquant l'accès à Nighon se sont alliés. Je n'en serais pas étonné. Les seigneurs que je combats actuellement sont loin d'être sots. Je les vaincrai de toute façon. Ce sera juste plus difficile, mais la victoire n'en sera que plus savoureuse."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:e3313df851796f38"
+msgstr "Journal de Guerre : Il va me falloir dénoncer les mensonges d'Ordwald. Si les gens croient vraiment qu'en buvant mon sang, ils vont se transformer en dragons doués d'intelligence, les seigneurs du monde entier vont essayer de me tuer. Les mensonges les meilleurs sont ceux que les gens veulent coire."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:75ab1b2f8294b704"
+msgstr "Journal de Guerre : Il y a quelques temps, des éclaireurs ont découvert une terre de dragons au nord-ouest près d'une entrée souterraine. Il y a quelques jours, ils ont trouvé une autre terre de dragons derrière une barrière souterraine se trouvant au sud-ouest. Ce serait à un jour ou deux environ à l'est de la barrière."
+
+msgctxt "scenario.4.event.8.message"
+msgid "fnv:a4cc2615015f3814"
+msgstr "Journal de Guerre : J'ai envoyé un messager au général Miah aujourd'hui pour que le bruit se répande, jusqu'aux terres frontalières, que boire mon sang rend simplement les gens malades. Il doit faire circuler la rumeur selon laquelle j'aurais fait boire de mon sang à certains de mes héros et qu'ils auraient été malades pendant une semaine ou deux. La rumeur s'étendra des terres frontières au reste de Nighon. Et avec de la chance, je ne serai plus une cible."
+
+msgctxt "scenario.4.event.9.message"
+msgid "fnv:876facdf552269dd"
+msgstr "Journal de Guerre : J'ai envoyé un messager chez le sage des environs du Château de Trouprofond aujourd'hui. Je lui ai demandé d'apporter la preuve du fait que c'est en buvant le sang du Père Dragon, et non le mien, que l'on peut se transformer en dragon doué d'intelligence. Je lui ai offert une grande quantité d'or, il a donc intérêt à me fournir cette preuve."
+
+msgctxt "scenario.4.event.10.message"
+msgid "fnv:f26517ce1a4cda58"
+msgstr "Journal de Guerre : Le sage m'a renvoyé un message disant qu'il accepte d'effectuer la recherche. Malheureusement, il exige davantage d'or pour effectuer ses recherches. Soit, il l'aura ! Mais s'il me demande quoi que ce soit d'autre, je ferai de lui mon souper ! Mes autres terres pourront me procurer de l'or, je payerai ce que je dois."
+
+msgctxt "scenario.4.event.11.message"
+msgid "fnv:4f923e008ba56cc8"
+msgstr "Journal de Guerre : Mon chef éclaireur m'a signalé que la barrière souterraine près du Château de Bat Claw mène à un endroit enchanteur où se trouvent un farfadet et une mine d'or."
+
+msgctxt "scenario.4.event.12.message"
+msgid "fnv:d0eeeaf39f32e0d5"
+msgstr "Journal de Guerre : Mon chef éclaireur m'a apporté de bonnes et de mauvaises nouvelles aujourd'hui. La bonne nouvelle est que l'un de mes groupes armés venu des Souterrains est dans les environs et va me soutenir. La mauvaise est qu'ils ne pourront pas venir jusqu'ici tant qu'il y aura des monstres sur la route menant aux Souterrains. Heureusement la route se termine près du Château de Bat Claw."

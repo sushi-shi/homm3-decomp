@@ -1,0 +1,280 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gelu.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6099f5c8d04293c7"
+msgstr "Eliksir życia"
+
+msgctxt "campaign.description"
+msgid "fnv:c9c7781fc244f43a"
+msgstr "Gelu trenował wiele miesięcy, by zostać członkiem elitarnego oddziału Erathii, Leśnej Straży. Jego ostatnim sprawdzianem jest stworzenie artefaktu, zwanego Eliksirem Życia. Musi więc szybko odnaleźć cztery elementy składające się na ten magiczny przedmiot, aby uchronić je przed nekromantami."
+
+msgctxt "scenario.1.region"
+msgid "fnv:c5654281c54c928e"
+msgstr "To specjalny obszar treningowy, na którym odbędzie się twój końcowy egzamin. Wielu nie przeszło tego sprawdzianu, choć większość go zdała. Powodzenia."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:296495efac51af2c"
+msgstr ""
+"Leśna Straż to oczy i uszy Erathii. Idziemy zawsze tam, gdzie najbardziej\n"
+"nas potrzebują, a są to zwykle miejsca, w które trudno dotrzeć zwykłym\n"
+"oddziałom bojowym. Jesteśmy duchami lasu, które widzą wszystko\n"
+"i niosą cichą śmierć jednym, niedostrzegalnym strzałem. Dobrze\n"
+"spisywałeś się podczas treningu, Gelu. Teraz przyszedł czas na \n"
+"ostateczny sprawdzian. Odbędzie się w małej kotlince obok \n"
+"Gaia's Crest. Oczyść ten rejon z wrogów, aby umocnić swą pozycję \n"
+"w szeregach Leśnej Straży. Powodzenia."
+
+msgctxt "scenario.2.region"
+msgid "fnv:b099eb4d7aa5211b"
+msgstr "Ten rejon jest zajęty przez bandytów. Jeśli to tylko możliwe, korzystaj z pomocy gildii złodziei, gdyż mają oni wiele użytecznych informacji."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:cfd031991ef3ead6"
+msgstr ""
+"Plotki głoszą, że Pierścień Żywotności, najważniejszy składnik\n"
+"Eliksiru Życia, znajduje się w rejonie Shantanna na południu AvLee.\n"
+"W tej misji kluczową rolę gra czas: widziano jak Rycerz Śmierci\n"
+"spotkał się z bandytami, którzy od dawna terroryzują ten rejon.\n"
+"Sądzimy, że wynajął ich, by ubiegli nas w poszukiwaniach."
+
+msgctxt "scenario.3.region"
+msgid "fnv:be21260485cce836"
+msgstr "Smoczy Panowie znani są z braku rozsądku, ale może uda ci się ich nakłonić do oddania pierścienia bez rozlewu krwi."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:085b9516785d7016"
+msgstr ""
+"Pierścień Życia, drugi składnik eliksiru, jest ukryty w dolinie Dagrond.\n"
+"Mieszka tam elfickiej szlachty, dysponująca wielką władzą. Są owi \n"
+"elfowie opiekunami kilku stad złotych i zielonych smoków.\n"
+"Ci Smoczy Panowie zawsze byli lojalni wobec AvLee, lecz obawiamy\n"
+"się, że jeden z nich został przekupiony przez nekromantów. Jeśli ten\n"
+"zdrajca dostanie pierścień przed tobą, stanie się zbyt potężnym\n"
+"przeciwnikiem."
+
+msgctxt "scenario.4.region"
+msgid "fnv:93f414381a63a46d"
+msgstr "Wampir, lord Vokial, używa Fiolki Żywej Krwi, by sycić swój głód. Odbierz mu ją, a będzie musiał cierpieć niewygody dawnego sposobu zdobywania pożywienia. Kradnąc tę Fiolkę, wyrządzisz mu wielką szkodę i przysporzysz kłopotów."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:d911189ea6c29786"
+msgstr ""
+"Ostatni artefakt potrzebny do stworzenia Eliksiru Życia znajduje się\n"
+"w zmartwiałych rękach Władcy Wampirów Vokiala. \n"
+"Mówi się, że Fiolka Żywej Krwi pozwala mu wyżywić się bez\n"
+"konieczności uciekania się do bardziej drastycznych sposobów \n"
+"pozyskiwania świeżej krwi. Można by rzec, że ten artefakt utrzymuje \n"
+"zło na wodzy, ale mimo to - musimy go zdobyć. Musisz odebrać fiolkę\n"
+"wampirowi. I pamiętaj, że nie każde zadanie należy wykonywać przy \n"
+"użyciu bezpośrednich środków. Mądrze wykorzystaj to, czego \n"
+"nauczyłeś się w czasie treningu. Bądź czujny."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:8882846f3d863c32"
+msgstr "Stworzyłem Eliksir Życia i ocaliłem AvLee przed nekromantami z Deyji, zasługując tym sobie na wysoką pozycję w Leśnej Straży. Mam nadzieję, że również w przyszłości będę miał zaszczyt bronić tej przepięknej krainy, którą tak bardzo pokochałem."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:67eef81c8cd4b935"
+msgstr "Egzamin"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e5b348d933976a22"
+msgstr "Pokonaj wszystkich wrogów Gelu. Jeśli Gelu zostanie pokonany w czasie walki, przegrasz. Twoi bohaterowie nie mogą awansować powyżej 10 poziomu, ale Gelu i dwóch najlepszych bohaterów zabiorą swoje doświadczenie, umiejętności i zaklęcia do następnego scenariusza."
+
+msgctxt "scenario.1.object.34.4.0.monster.message"
+msgid "fnv:4ce59d151f19e118"
+msgstr "\"Melduję się. Czekam na rozkazy.\""
+
+msgctxt "scenario.1.object.31.1.0.monster.message"
+msgid "fnv:104fc757886b7052"
+msgstr "\"Według rozkazu.\""
+
+msgctxt "scenario.1.object.17.5.0.monster.message"
+msgid "fnv:f00454f3aec145ae"
+msgstr "Ciemny i budzący podejrzenia szlak jest dziwnie spokojny i cichy. Nagle słyszysz syk tysiąca węży. Zanim zdążyłeś się obrócić, wyrosły przed tobą dwa tuziny meduz i ruszyły do ataku. "
+
+msgctxt "scenario.1.object.16.16.0.box.message"
+msgid "fnv:1138da86bfe0bc72"
+msgstr "Stojąca przed tobą skrzynka budzi dziwny niepokój. Nagle światło wokół niej zaczyna pulsować, a ze szczelin wydobywa się dziwnej barwy mgła. "
+
+msgctxt "scenario.1.object.20.13.0.event.message"
+msgid "fnv:2a208725dc6d7bb0"
+msgstr "To miasto może być świetną bazą wypadową dla dalszych operacji. Przejmij je i szybko rozbuduj. Ale zachowaj ostrożność! Przeciwnicy mogą się tu podkraść pod twoją nieobecność i odbić miasto. Zostaw kilka oddziałów na straży, najlepiej pod dowództwem jakiegoś sierżanta, aby miasto nie było bezbronne w razie ataku."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:aff68658bce8fc6b"
+msgstr "Gratulacje, kadecie. Przed tobą ostatni test. Jeśli go zaliczysz, dołączysz do szeregów osławionej Leśnej Straży. Musisz podbić nizinny region Gaia's Crest. Zamieszkuje go wiele potworów, jest kilka miast oraz kilka oddziałów Leśnej Straży pozorujących wrogów. To często odwiedzana prowincja, więc nie powinieneś mieć problemu z odnalezieniem drogi. Aby zaliczyć ten test, musisz pokonać wszystkich wrogów wszelkimi dostępnymi środkami. Powodzenia, kadecie. I niech Światło opromienia twoją drogę."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:eec18f0a750f0cd5"
+msgstr "Minęło 30 dni od rozpoczęcia misji. Działasz zbyt wolno. Jako członek Leśnej Straży musisz szybciej przemieszczać swoje oddziały, by atakować nieprzyjaciela, gdy jest słaby i nieprzygotowany. Im mniej wie o naszych działaniach na danym obszarze, tym mniej prawdopodobne, że przygotuje się na atak. Pospiesz się. Zaatakuj i zabezpiecz ten rejon. Od sprawnego przeprowadzenia ataku może zależeć twoje życie."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:fe65931affcf6838"
+msgstr "Kadecie, to staje się farsą! Tej wielkości rejon powinien być do tej pory oczyszczony z wrogów. Misje Leśnej Straży wymagają szybkości, niezawodności i nieuchwytności. Chyba przeceniliśmy twoje zdolności i należy cofnąć cię do treningu podstawowego. Pospiesz się i oczyść ten obszar!"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:c3b2753cbb3ed33c"
+msgstr "Zwiadowcy z Leśnej Straży muszą radzić sobie w wielu nieoczekiwanych sytuacjach. Przyjdzie czas, gdy coś pójdzie nie tak lub nie da się wcześniej zaplanować. Oto właśnie jedna z takich sytuacji. Kilka wozów dostawczych dostało się w ręce rabusiów, a ich zawartość znikła. Musisz sobie z tym jakoś poradzić."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:402a43ed1ea725e2"
+msgstr "Bandyci"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:96e1a3de9fff4309"
+msgstr "Powstrzymaj grupę zbuntowanych lordów AvLee przed sprzedaniem Pierścienia Żywotności Rycerzom Śmierci z Deyji. Pamiętaj, że Gelu nie może przegrać żadnej bitwy. Gelu nie może awansować powyżej 15 poziomu, a jego doświadczenie, umiejętności i zaklęcia przejdą do następnego scenariusza."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.30.31.0.name"
+msgid "fnv:737aa870fa1ad376"
+msgstr ""
+
+msgctxt "scenario.2.object.1.69.0.seer.proposal"
+msgid "fnv:c3993e1fc21576d8"
+msgstr "Mój przyjaciel, Phelan, powiedział mi, że mogę spodziewać się odwiedzin bladolicego gościa o imieniu Gelu. Czy to ty? "
+
+msgctxt "scenario.2.object.1.69.0.seer.progress"
+msgid "fnv:bae80119e09eb64e"
+msgstr "Powiedziano mi, że mam czekać na Gelu. Jeśli zdarzy ci się spotkać go w czasie wędrówki, powiedz mu, gdzie mnie szukać."
+
+msgctxt "scenario.2.object.64.2.0.seer.proposal"
+msgid "fnv:958a4c6e7742647d"
+msgstr "Zanim powiem ci, gdzie jest pierścień, musisz udowodnić, że jesteś go wart, przynosząc mi Order Męstwa. Nie wracaj bez tego artefaktu."
+
+msgctxt "scenario.2.object.64.2.0.seer.progress"
+msgid "fnv:96c5bd27b9d9cf48"
+msgstr "Nie znalazłeś Orderu Męstwa? Tsk, tsk. Sądziłem, żeś z twardszej ulepiony gliny.  Idź i szukaj.  To jedyny sposób, by poznać miejsce, w którym ukryto pierścień."
+
+msgctxt "scenario.2.object.64.2.0.seer.completion"
+msgid "fnv:bcca9d0f1513dcf4"
+msgstr "Udowodniłeś swoją wartość. Pokażę ci, gdzie znajduje się Pierścień Żywotności.   Człowiek, który go posiada, mieszka w chacie na południowy zachód stąd. Ukrywa pierścień i odda go tylko temu, kogo ja uznam za wartego tego zaszczytu. Powiadomię go o twoim przybyciu. Weź te Skrzydła Anioła. Pozwolą ci szybciej do niego dotrzeć. Na miejscu dostaniesz to, czego szukasz. "
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:cb2a895e0a2f61c8"
+msgstr ""
+"Leśnej Straży powierzono zadanie odzyskania kilku artefaktów niezbędnych do stworzenia Eliksiru Życia. Jeśli ta magiczna mikstura dostanie się w ręce nekromantów z Deyji, wykorzystają jej potężną moc dla swych niecnych celów. \n"
+"\n"
+"Gelu został mianowany dowódcą ekspedycji, która ma wyruszyć na teren tych odszczepieńców. Mówi się, że mają Pierścień Żywotności, a przynajmniej wiedzą, gdzie się znajduje i planują sprzedać go nekromantom. Musisz ich powstrzymać i przejąć pierścień. Nie zawiedź nas, pamiętaj, że nie chodzi tylko o twoje życie. Powodzenia."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:a42ff4380ad0484e"
+msgstr "Szpiedzy donoszą o jasnowidzu z północnego wschodu, który zna ponoć miejsce ukrycia Pierścienia Żywotności. Odszukaj jasnowidza, zlokalizuj pierścień i odzyskaj go. Bądź ostrożny! Nekromanci też poszukują pierścienia."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:3521103fd62a22df"
+msgstr "Władcy tych terenów to bandyci i szaleńcy. Napadają na karawany, wyrzynają wsie i garnizony nie zastanawiając się, czym może się to skończyć dla ich ojczyzny. Z głupoty są w stanie sprzedać Pierścień Żywotności nekromantom i zdradzić swych rodaków tylko po to, by wypełnić kufry złotem. Takim zdrajcom nie można ufać. Nie można też okazywać im litości."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:065613a431397bb1"
+msgstr "Zwiadowcy donoszą, że jeden z miejscowych zabijaków skontaktował się z nekromantami i ma zamiar wkrótce się z nimi spotkać. Nie ma czasu do stracenia. Jeśli pierścień wpadnie w ręce nekromantów, będziesz musiał wydrzeć im go siłą. Za wszelką cenę zadbaj, by pierścień znalazł się w bezpiecznym miejscu. Pamiętaj, że najlepszą obroną jest atak: oczyść rejon z zamieszkujących go bandytów, nim się zorganizują i spróbują przejąć artefakt. W ostateczności, możesz najechać Deyję."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:1bc43b4c5a691359"
+msgstr "Jasnowidz z północnego wschodu to mądry starzec o imieniu Feredor. Udaj się do niego, ale pamiętaj, że nie da ci od razu pierścienia. Mówi się, że poddaje poszukiwaczy artefaktu specjalnemu testowi. Wypełnij każde zadanie, które ci zleci - musisz mieć ten pierścień!"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:3529b90199a9835a"
+msgstr "Ostatniej nocy dręczyły cię potworne koszmary, wizje nadciągających potworności. Nawiedzały cię spowite w szczątki szat postaci, wyciągające kościste szpony w kierunku zielonych łąk, pozostawiające za sobą spopielone pogorzelisko pełne żywych trupów. Upiorny śmiech odbił się echem w twej głowie i duszy. Obudziłeś się przerażony i roztrzęsiony, lecz wciąż zdecydowany odzyskać Pierścień Żywotności."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:5c42e682aeb97d35"
+msgstr "Ostrożnie, ten region - niegdyś miejsce chwalebnej bitwy - jest obecnie świętą ziemią. Uważaj, by jej nie zbezcześcić."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:03064c474e177903"
+msgstr "Bandyci napadli na twoje wozy aprowizacyjne i przejęli wartościowe zasoby."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:61bc9aa7771e5c93"
+msgstr "Dolina Smoczych Panów"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7a1ada6533e8f413"
+msgstr "Ta dolina należy do smoczych panów. Trzeba ich pokonać i zdobyć Pierścień Życia. Jeśli Gelu zostanie pokonany w walce, przegrasz. Gelu nie może awansować powyżej 20 poziomu, ale zabierze doświadczenie, umiejętności i zaklęcia do następnego scenariusza."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:26c65b61e9d80c6f"
+msgstr ""
+"Gdzieś w dolinie Dagrond ukryty jest Pierścień Życia, drugi składnik potrzebny do stworzenia eliksiru życia. Doliną tą władają Smoczy Panowie. Opiekują się oni zielonymi i złotymi smokami żyjącymi w AvLee. Niestety, jeden z nich został przekupiony i knuje przeciw AvLee. Jesteśmy przekonani, że działa w porozumieniu z nekromantami z Deyji. \n"
+"Dowiedział się, że pierścień ukryty jest w dolinie i zapewne zechce go przejąć. Musisz temu zapobiec. Zdobądź pierścień, abyśmy zdążyli stworzyć Eliksir Życia nim nekromanci zagarną dla siebie ten potężny artefakt. "
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:9986bedea21198b7"
+msgstr "Wiemy już z całą pewnością, że Smoczy Pan działa na szkodę AvLee i jego mieszkańców. Zjednoczył się z siłami zła, istotami tak pokrętnymi, że mogą cię przekonać, iż zdrajca jest szlachetnym mieszkańcem AvLee, a nie groźnym mordercą. Smoczy Pan sprawia wrażenie szacownego elfickiego lorda, ale po kryjomu pozwala nekromantom pozyskiwać ludność AvLee do ich ohydnej armii. Niszcząc jego samego i tych, którzy idą za nim, oddasz AvLee wielką przysługę. Czyn ten zostanie sowicie wynagrodzony i na zawsze zapisze twoje imię we wdzięcznej pamięci narodu elfów."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:58e21b40582e68d8"
+msgstr "Krążą pogłoski, że Pierścień Życia można znaleźć w pobliżu jeziora płomieni. "
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:895b2ba86388a3bf"
+msgstr "To wprost wymarzone zadanie, by doskonalić twoje umiejętności. Od opuszczenia Akademii Rekrutów Leśnej Straży nie brałeś udziału w tak szybkiej akcji. Chociaż martwią cię czarne chmury zbierające się nad horyzontem, czujesz, że uczestniczysz w czymś... ważnym. Eliksir Życia może uleczyć wiele bolączek AvLee. "
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:6838d7c7d11f7665"
+msgstr "Zapach dymu niesiony przez poranny wiatr podpowiada ci, że jezioro ognia, którego szukasz, znajduje się gdzieś na południe stąd."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:e74a3c70271b10a6"
+msgstr "Nocna kradzież"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:8585a1c001de4628"
+msgstr "Aby wygrać kampanię, musisz wykraść wampirzemu lordowi, Vokialowi, jego Fiolkę Żywej Krwi, przy czym Gelu nie może zostać pokonany w bitwie. Gelu nie może awansować powyżej 25 poziomu, ale swoje doświadczenie, zaklęcia i umiejętności będzie mógł wykorzystać w następnej kampanii. "
+
+msgctxt "scenario.4.object.71.14.0.seer.proposal"
+msgid "fnv:03b9be91443b62d9"
+msgstr "\"Pst. Hej. Tutaj. Słyszeliśmy, że poszukujesz fiolki, którą ma pewien wampirzy lord. My, gildia złodziei, też szukamy paru rzeczy. Wyświadcz nam przysługę, a odpłacimy ci tym samym. Jeśli przyniesiesz nam Gladius Tytanów i Tarczę Strażnika Niebios, możemy wykraść rzeczoną fiolkę z domu wampira. Umowa stoi? Tak myślałem.\""
+
+msgctxt "scenario.4.object.71.14.0.seer.progress"
+msgid "fnv:c064c92509ffcc9f"
+msgstr "\"Jeszcze nie znalazłeś, hę? Jeśli naprawdę zależy ci na tej fiolce, zawróć i poszukaj trochę dokładniej, kapewu?\""
+
+msgctxt "scenario.4.object.71.14.0.seer.completion"
+msgid "fnv:d1a8880597522fb5"
+msgstr "\"W porządku! Teraz możemy pohandlować. Sprawa wygląda tak: ty dajesz nam Gladius Tytanów i Tarczę Strażnika Niebios, a mój towarzysz przekaże ci Fiolkę Żywej Krwi. Umowa stoi?\""
+
+msgctxt "scenario.4.object.7.67.0.monster.message"
+msgid "fnv:a6ed76c110b59881"
+msgstr "Jak śmiesz nachodzić moje królestwo, i próbować mnie okraść!? Urządzimy sobie ucztę na twoich szczątkach."
+
+msgctxt "scenario.4.object.67.69.0.monster.message"
+msgid "fnv:77601a4f5223b1ad"
+msgstr "Złodzieje! Budźcie się moje dzieci, przyszedł obiadek!"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:1ce80c16b88fde9b"
+msgstr "Przyszedł czas, by zdobyć ostatni składnik eliksiru życia: Fiolkę Żywej Krwi. Od długiego czasu znajduje się ona w posiadaniu lorda wampirów, Vokiala. Pozwala mu bezkrwawo zaspokajać jego nieposkromiony, wampirzy apetyt. Mówi się, że uznał zwykły sposób pożywiania się wampirów za obrzydliwy, prymitywny i poniżej jego godności. Odebranie mu tego artefaktu załatwi za jednym zamachem dwie sprawy: pozwoli nam stworzyć eliksir, a Vokialowi przysporzy paru zmartwień i problemów. Może nawet doprowadzi go do śmierci głodowej, choć na to ostatnie nie należy raczej liczyć."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:4c69608e9b9409dd"
+msgstr "Jak dotąd służyłeś mi wiernie, Gelu. Ja, lord Falorel, jestem wielce rad z twoich usług i nie omieszkam poinformować o tym twych zwierzchników z Leśnej Straży. Współpraca z Erathią dobrze służy naszym wspólnym interesom i być może, podążając tą drogą, naprawimy szkody wyrządzone podczas Drewnianej Wojny. Chcę wynagrodzić twoją lojalność. Przyjmij proszę to złoto jako wyraz wdzięczności za twój wkład w ratowanie AvLee i jego mieszkańców."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:1a1a1e67eb781e3a"
+msgstr "Vokial jest potężnym lordem wampirów i będzie silnie strzeżony. Na teren Deyji wkraczaj ostrożnie, gdyż Vokial dobrze pilnuje się przed złodziejami. "
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:f7329e21e11472f0"
+msgstr "Chodzą słuchy, że Miecz Tytanów, pilnowany przez czarne smoki, jest gdzieś na południowym zachodzie doliny."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:b50af6a90205b4d7"
+msgstr "Przypadkowo napotkany wędrowiec opowiedział ci o błyszczącej tarczy, którą widział na południowym wschodzie. Wziąłby ją, gdyby nie napadły go rozwścieczone czerwone smoki."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:0bd89051951a1f1d"
+msgstr "Uważaj na gildię złodziei - jej członkowie są groźni i podstępni. Dobrze sprawdź, czy masz to, czego szukają. A zanim dokonasz wymiany, każ pokazać sobie to, co mają ci dać."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:57224a3b535c8f1f"
+msgstr ""
+"Gdy już zdobędziesz Fiolkę Żywej Krwi, połącz ją z Pierścieniem Życia i Pierścieniem Żywotności, a uzyskasz Eliksir Życia. Musisz mieć wszystkie trzy elementy, aby stworzyć eliksir i nie możesz ich rozdzielać, aby eliksir nie stracił stabilności. \n"
+"\n"
+"Procedura jest prosta. Umieść pierścienie w fiolce i trzykrotnie wypowiedz słowa wypisane na zwoju, który dostałeś. Gdy wypowiesz je po raz trzeci, pojawi się eliksir. Przynieś go do mnie natychmiast."

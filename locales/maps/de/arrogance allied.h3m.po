@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: arrogance allied.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:7311e2a67e2263c6"
+msgstr "Arroganz (Team)"
+
+msgctxt "map.description"
+msgid "fnv:e8f0ec21ca999a31"
+msgstr "Einst, vor einigen Jahrhunderten, gab es nur Frieden auf der Welt. Vier Kulturen lebten in Harmonie und führten einen regen Austausch. Dann kamt Ihr an die Macht und Euch wurde klar, dass es besser wäre, wenn Ihr die gesamte Welt übernehmen würdet."
+
+msgctxt "event.1.message"
+msgid "fnv:7744798b2e9db0e6"
+msgstr "Nachdem Ihr vor Kurzem den Thron bestiegen habt, wurde Euch klar, dass es viel besser wäre, wenn Ihr und Euer Verbündeter die gesamte Welt und nicht nur die Hälfte regieren würdet. Ihr seid klüger, besser ausgerüstet und herrscht gerechter als die beiden anderen, die ihre Zeit auf dem Thron nur vergeuden."
+
+msgctxt "event.2.message"
+msgid "fnv:4c7cfa94f82e1793"
+msgstr "Wie jeder guter Herrscher (und Ihr seid bei weitem der beste der Welt), schickt Ihr Eure Späher aus, um herauszufinden, was Eure Gegner tun. Es ist immer das Beste, den Feind genau zu kennen und Ihr macht immer das, was am Besten ist. Eure Späher sind exzellent und bei weitem besser als alle anderen Späher auf dieser Welt. Es wird ein kurzer Krieg werden und Ihr werdet nicht lange brauchen, Eure Feinde zu besiegen."
+
+msgctxt "event.3.message"
+msgid "fnv:0f09a28e196c13b4"
+msgstr "Bis jetzt habt Ihr noch nichts von Euren Spähern gehört, aber das heißt vermutlich nur, dass sie Unmengen von Informationen sammeln. Vermutlich werden sie in den nächsten Tagen zurückkehren und Euch mit unzähligen Informationen über die Pläne Eurer Gegner versorgen. Ja, genau so wird es sein. Sie werden genaue Skizzen davon mitbringen, was Eure Feinde planen. Bis dahin werdet Ihr nicht allzu weit vorplanen."
+
+msgctxt "event.4.message"
+msgid "fnv:097e673d4d5a909b"
+msgstr "Leider musstet Ihr einen Eurer Generäle entlassen. Er ließ es zu, dass einige Kreaturen auf Eurer Territorium gelangten und das Land besetzten. Das ist einfach unakzeptabel. Wie sollt Ihr das beste Königreich führen und über die Welt herrschen, wenn solche dummen Individuen für Euch arbeiten? Das geht einfach nicht und so wurde er aus seinem Posten entfernt. Er wird beim Scheuneputzen viel glücklicher sein, dafür ist er wie gemacht."
+
+msgctxt "event.5.message"
+msgid "fnv:c4c1a4bb518af109"
+msgstr "Endlich ist einer Eurer Späher zurückgekehrt. Ihr erwartet, dass er sofort vor Euch tritt, erfahrt aber zu Eurem großen Unwillen, dass der Mann im Moment nicht in dem Zustand ist, einen Bericht abzugeben. Offensichtlich gab es auf dem Rückweg Schwierigkeiten und er wird für einige Zeit nicht reden können. Das ist sehr beunruhigend und sollte in Eurem Königreich nicht vorkommen. Falls es nicht einen guten Grund für die Vernachlässigung seiner Pflichten gibt, werdet Ihr hin wohl entlassen müssen."
+
+msgctxt "event.6.message"
+msgid "fnv:2c303e81c8899837"
+msgstr "Die Ärzte haben die Erlaubnis gegeben, dass der Späher mit Euch sprechen kann. Sie betonen deutlich, dass Ihr ihn nur kurz sehen könnt und dass Ihr ihn nicht aufregen dürft, da sein Zustand immer noch kritisch ist. Mit einem ergebenen Seufzer, betretet Ihr den Raum und erkennt sofort, dass er entlassen werden muss, sobald er diese Nachricht verkraften kann. Er ist es offensichtlich nicht wert, für Euch zu arbeiten. Ihm fehlt seine rechte Hand und die meisten seiner Zähne. Er ist von langen Schnitten bedeckt und mit Quetschungen übersäht. So geht das einfach nicht. Nachdem Ihr ihn fragt, was er herausgefunden hat, erfahrt Ihr, dass das einzige, was er gesehen hat, der Kerker war, in den man ihn nach seiner Gefangennahme warf. Vorgebend zufrieden zu sein, verlasst Ihr, von den Ärzten bedrängt, den Raum."
+
+msgctxt "event.7.message"
+msgid "fnv:d94c255c758b5feb"
+msgstr "Das wird langsam lächerlich. Es ist ein weiterer Späher zurückgekehrt oder um genauer zu sein, sein Kopf kam zurück... auf einem silbernen Tablett. Wie absurd! So was ist heute einfach nicht mehr üblich. Ihr befehlt, den Kopf wegzuwerfen und lasst das silberne Tablett reinigen und in die Küche bringen. Es hat keinen Sinn ein schönes Tablett wegzuwerfen. Es sieht so aus, als würdet Ihr keine Informationen bekommen. Die ist allerhöchst beunruhigend und Ihr befehlt den Mann feuern zu lassen. Allerdings erinnert Euch Euer Berater daran, dass der Mann bereits tot ist."
+
+msgctxt "event.8.message"
+msgid "fnv:99ed7df076de9163"
+msgstr "Es scheint, als wenn wenigstens einer Eurer Männer etwas konstruktives zustande bringt. Er fand einen Mann, der bei den Beratungszimmern herumlungerte und entdeckte, dass es sich um einen Spion handelt. Er redet mit dem Kerl und bald wird Euch klar, dass er vermutlich wichtige Informationen an die anderen Könige übermittelt hat. Ihr lasst ihn töten und schickt jedem König einen Teil seines Körpers. Damit sollten alle Möglichkeiten abgedeckt sein. Mit etwas Glück (und Ihr seid sicher, Glück zu haben), wird er Euch wichtige Informationen verraten."
+
+msgctxt "event.9.message"
+msgid "fnv:8b55f71354d719ea"
+msgstr "Euer Mann hat einen weiteren Spion gefangen und dieser wird mit Sicherheit auf der Streckbank und anderen Folgeräten Eures Kerkermeisters landen. Der Letzte musste einfach getötet werden, da er ohnehin nichts gesagt hätte. Aber dieser wird sicherlich alles preisgeben, was er weiß. Ihr steht der ganzen Sache sehr positiv gegenüber."
+
+msgctxt "event.10.message"
+msgid "fnv:920c3b56a7ef2e29"
+msgstr "Das ist vollkommen ungerecht! Eurer Schatzmeister hat eine große Menge Geld verloren. Er hat behauptet, Ihr hättet 5000 Goldstücke weniger als Ihr eigentlich haben müsstet. Ihr entlasst ihn und schickt ihn, die Rosenbeete hinter dem Schloss zu jäten. Das wird ihm eine Lehre sein. Eine solche Inkompetenz bereitet Euch Kopfschmerzen. Wenigstens ist die ansehnliche, junge Frau sehr gut darin, Kopfschmerzen und Sorgen zu vertreiben."
+
+msgctxt "event.11.message"
+msgid "fnv:bd28167ae476e9cc"
+msgstr "Dieser Rückschlag wird Euch einige Wochen beschäftigen und Eure Geburtstagsfeierlichkeiten werden nun nur noch eine einfache Feier. Übellaunig, lasst Ihr ein junges Mädchen kommen, das Eure Kopfschmerzen lindern soll, aber auch das funktioniert nicht. Ihr habt Euch so auf das Feuerwerk, die Tänzerinnen, die Tierparade und all das gute Essen und Trinken gefreut. Das Feuerwerk ist jetzt abgesagt und die exotischen Tiere aus Inthar werden nicht mehr rechtzeitig eintreffen. Es ist sehr unhöflich, einen König so zu behandeln. Besonders, wenn es ein so perfekter König wie Ihr ist."
+
+msgctxt "event.12.message"
+msgid "fnv:bf8a5cc3463ff4ed"
+msgstr "Dieser gesamte Krieg läuft einfach nicht so, wie Ihr es Euch vorgestellt habt. Auch der letzte Spion wurde inzwischen gefunden - nachdem er auch die allerletzten Informationen an seinen König übermittelt hatte. Und dann wird Euch auch noch das Vergnügen vorenthalten, ihn zu foltern, weil er Selbstmord begeht. Wie unhöflich von diesem Mann! Ihr verordnet, dass es von jetzt an Spionen nicht mehr gestattet ist, Selbstmord zu begehen, da es unhöflich denen gegenüber ist, die sich darauf freuen, die Spione zu foltern. Es wird einige junge Mädchen erfordern, diese königlich großen Kopfschmerzen zu lindern. Mit etwas Glück ist der Krieg bald vorbei und dann werdet Ihr der Herrscher der Welt sein. Dann kann jeder sehen, was für ein wundervoller König Ihr seid."

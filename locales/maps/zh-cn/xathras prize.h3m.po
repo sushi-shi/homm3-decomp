@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: xathras prize.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:8ca76be41f522da6"
+msgstr "泽沙思的悬赏"
+
+msgctxt "map.description"
+msgid "fnv:3a888ce34d867245"
+msgstr "传说中的泽沙思城正在到处搜寻神器。为了加快寻找的速度，泽沙思议会巨额悬赏找到神器的人。"
+
+msgctxt "object.61.92.0.bottle.text"
+msgid "fnv:38fee7a1b0e51e3c"
+msgstr "漩涡很危险，可能的话避开它！"
+
+msgctxt "object.60.14.0.sign.text"
+msgid "fnv:a422189b1e124f4b"
+msgstr "戴夫的海盗财宝，不要去动它的脑筋！"
+
+msgctxt "town.7.105.1.name"
+msgid "fnv:447363c9b7ce4234"
+msgstr "泽沙思"
+
+msgctxt "town.88.25.1.name"
+msgid "fnv:b8f7cc41dd4ef984"
+msgstr "沙塔克斯"
+
+msgctxt "object.94.68.1.sign.text"
+msgid "fnv:b62951d2bc3eed58"
+msgstr "不知名的宝藏，清勿挖掘！"
+
+msgctxt "object.98.70.1.event.message"
+msgid "fnv:c043eaffd6df0c1d"
+msgstr "石棺中的幽灵站立起来并向你发起攻击！"
+
+msgctxt "object.97.68.1.event.message"
+msgid "fnv:ca64c9f83d6d0ebd"
+msgstr "幽灵站立起来并向你发起攻击！"
+
+msgctxt "event.1.message"
+msgid "fnv:310cbbd2c6f516f2"
+msgstr "有谣言说泽沙思的领导人会杀死带着神器来领赏的英雄，以此省下巨额悬赏金。"
+
+msgctxt "event.2.message"
+msgid "fnv:dceeee32fe4a536c"
+msgstr "哦，那可不是一件好事情，巨额悬赏带来的只是流血战争。到今天为止，你甚至都不知道泽沙思那个城市是否存在，但是你手头有一封泽沙思的希尼国王署名的信，信中提到了谁带来神器谁就能得到一百万金币的悬赏。"
+
+msgctxt "event.3.message"
+msgid "fnv:c91166d16cf9754e"
+msgstr "当你坐下来吃早饭时，你的一个参谋带来了消息。很显然你收到的信同样也送给了其他的国王，并提供同样的悬赏。其他的国王与你一样立刻动员军队去干这件事。"

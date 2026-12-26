@@ -1,4 +1,5 @@
 #include "includes.h"
+#include "Platform/Rect.h"
 
 #include <stdio.h>
 #include <string>
@@ -50,7 +51,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
         akHeroTraits[thisHero->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
 
     Widgets.push_back(new textWidget(
-        75, 13, 107, 17, thisHero->name, "smalfont.fnt", font::WHITE,
+        75, 13, 107, 17, thisHero->get_name(), "smalfont.fnt", font::WHITE,
         NAME_ID, font::LEFT_JUSTIFIED));
 
     if (view_level >= ViewAll) {

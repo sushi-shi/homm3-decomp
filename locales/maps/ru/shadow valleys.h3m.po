@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: shadow valleys.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:52583e773442b0ad"
+msgstr "Долины Теней"
+
+msgctxt "map.description"
+msgid "fnv:53a8f07b2e7355d9"
+msgstr "Ваша долина слишком мала для ваших амбициозных запросов.  К счастью, захват земель ваших соседей расширит ваши владения подходящим образом.  Уничтожив всех соперников в долине, вы сможете договориться с лицемером в горах."
+
+msgctxt "object.22.31.0.sign.text"
+msgid "fnv:260d2301eb1a4570"
+msgstr "Священная земля"
+
+msgctxt "object.23.31.0.event.message"
+msgid "fnv:c46505b577b552ff"
+msgstr "Духи земли помогут вам... за определённую цену."
+
+msgctxt "object.48.41.0.sign.text"
+msgid "fnv:cf2a5ba47f5d3c7e"
+msgstr "Земля потерянных душ"
+
+msgctxt "object.47.41.0.event.message"
+msgid "fnv:cf8894fb714ea546"
+msgstr "Духи проклятых помогут вам... за определённую цену."
+
+msgctxt "object.57.7.0.sign.text"
+msgid "fnv:d17518af01560518"
+msgstr "Кипящая земля"
+
+msgctxt "object.58.7.0.event.message"
+msgid "fnv:6b53719714cce454"
+msgstr "Духи огня помогут вам... за маленькую услугу"
+
+msgctxt "object.19.71.0.sign.text"
+msgid "fnv:130e612bc05b1310"
+msgstr "Затопленная местность"
+
+msgctxt "object.18.71.0.event.message"
+msgid "fnv:15135cb16a067968"
+msgstr "Духи затопленной земли помогут вам... за маленькую услугу."
+
+msgctxt "event.1.message"
+msgid "fnv:0257c36f7e7fdfa7"
+msgstr "Ваши шпионы докладывают вам, что соседи объединяются против вас.  К счастью для вас, их заговор всё ещё не спланирован.  К несчастью для них, ваши армии уже рвутся в бой."

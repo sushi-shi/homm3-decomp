@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: king of pain.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:cb0f6802c617c521"
+msgstr "Roi de la Souffrance"
+
+msgctxt "map.description"
+msgid "fnv:a00f7b791736868c"
+msgstr "Le Roi d'Arule est devenu fou et il élimine ses vassaux les uns après les autres. Il a décidé de les anéantir tous, car il croit l'un d'entre eux envoûté par les forces du Mal. Il faut l'arrêter et placer un autre Roi sur le trône, mais qui ? "
+
+msgctxt "event.1.message"
+msgid "fnv:eb49cc56ce00773e"
+msgstr "Le Roi est devenu complètement fou et a défié tous ses vassaux. Il hurle que vous voulez le détruire mais qu'il vous anéantira le premier. Vous avez décidé de lever une armée pour vous défendre, de déposer le Roi et de monter sur le trône. Le seul problème, c'est que les autres vassaux ont eu la même idée. Une seule solution : vaincre tous ceux que vous rencontrerez sur votre route. Le Droit Divin dit que seuls les Forts régneront et vous vous sentez fort."
+
+msgctxt "event.2.message"
+msgid "fnv:0a8bb9370e0b707b"
+msgstr "Vous êtes le Roi, vous régnez sur votre domaine, mais ces seigneurs insipides et incompétents que sont vos vassaux complotent contre vous. Cette traîtrise ne peut rester impunie. Pour le bien du royaume, ils doivent être détruits. Le Droit Divin place leurs vies dans vos mains et seulement les vôtres, pour faire votre seule volonté."
+
+msgctxt "event.3.message"
+msgid "fnv:36c410ea3eb39e5d"
+msgstr "Votre régent entre dans votre chambre pour vous annoncer de graves nouvelles. Plusieurs des seigneurs autour de votre château se révoltent contre vos ordres. Comme vous le craigniez, ils doivent être atteints de la Folie Noire. Lorsque vous exprimez vos craintes à votre régent, il vous regarde avec pitié. Vous le pensez atteint lui aussi et ordonnez de l'attacher au soleil pour nettoyer son corps de la Folie Noire qui menace de détruire votre royaume. "
+
+msgctxt "event.4.message"
+msgid "fnv:6f29aff27ba96d7c"
+msgstr "On vous rapporte que le Roi fait torturer ses messagers lorsqu'ils lui rapportent des nouvelles de votre soulèvement. Il est plus atteint que vous ne l'imaginiez. Vous devez redoubler d'efforts pour prendre le pouvoir. Si le Roi fou continue de diriger Arule, il conduira cette terre à sa ruine."
+
+msgctxt "event.5.message"
+msgid "fnv:ed92b7364c994d95"
+msgstr "Votre voisin, qui porte bannière Orange, a trahi votre confiance. Il a lui aussi pris les armes contre le Roi. Il s'allie aux paysans. Cette trahison du système féodal qui a régi Arule depuis tant de générations ne peut rester impunie. Le parti Orange doit être arrêté !"
+
+msgctxt "event.6.message"
+msgid "fnv:a10b1712ce2936a4"
+msgstr ""
+"Le Duc du Nord, qui arbore la Bannière Bleue, a décidé de profiter de ces temps de confusion pour prendre le pouvoir au Roi, frappé de folie. Mais il représente lui aussi le pouvoir du temps passé, les méthodes anciennes. Le temps est venu de changer tout ça.\n"
+"\n"
+"Depuis des années, vous avez lutté pour aider le peuple, pour leur donner un peu plus de richesse et de confort. Il est temps de se révolter contre l'oppression du système féodal et de créer un nouveau mode de vie qui donnera la parole à tous.\n"
+"\n"
+"Le Droit Divin prétend que le pouvoir appartient aux forts, et vous allez prouver que c'est vrai. Vous croyez à la force du peuple. Rassemblant vos conseillers et vos alliés, vous les envoyez en mission, une mission de vérité et d'honneur, pour sauver cette terre de l'ignorance, de l'intolérance et de l'orgueil. Votre succès est entre les mains des dieux."
+
+msgctxt "event.7.message"
+msgid "fnv:a9665ce0f49e8b95"
+msgstr "Le Roi envoie un fonctionnaire percevoir les impôts qui lui sont dus. Il envoie aussi un message à ceux qui sont porteurs de la \" couleur de la Folie Noire \", un message qui décrit par quelles méthodes il lavera votre âme. Ces méthodes impliquent toutes des souffrances pour votre corps et vous les jugez un tantinet expéditives. Vous renvoyez le messager les mains vides."
+
+msgctxt "event.8.message"
+msgid "fnv:7af6eec427665f45"
+msgstr "Les porteurs de la Folie Noire ont renvoyé votre percepteur les mains vides. Ceci exige une réponse. Vous ordonnez à vos forces de les envahir et de leur ôter quelque chose qui leur est cher."
+
+msgctxt "event.9.message"
+msgid "fnv:73030ad03da7acb1"
+msgstr ""
+"Ils vous croient fou ? Ce sont eux qui sont atteints de Folie Noire ! Ils ont pris les armes contre leur souverain et ils le paieront de leurs vies. La seule façon de les guérir est de délivrer leurs âmes après avoir purifié leurs corps. Votre bourreau est prêt à accomplir cette noble tâche. \n"
+"\n"
+"Afin que chacun sache qui porte la marque du péché, vous proclamez un décret dépossédant le Duc de Steadfast et le Comte d'Aronward de leurs terres. Ils n'auront pas d'autres choix que de vous remettre leurs possessions et de se soumettre à la procédure de purification."
+
+msgctxt "event.10.message"
+msgid "fnv:7fedf19c7ebfb14b"
+msgstr "On vous rapporte que le Roi a émis un décret vous dépossédant de vos terres et vous convoquant à la capitale pour y être \" purifié \". Cette folie s'est exercée depuis trop longtemps. Vous déchirez le décret, vous coupez le nez du messager et vous le renvoyez ainsi à celui qui était votre Roi en guise de déclaration de guerre."
+
+msgctxt "event.11.message"
+msgid "fnv:c7260f6ae0055d31"
+msgstr "Ainsi, le Roi vous a déclaré hors-la-loi et vous a pris vos terres ? Cette terre appartient à votre famille depuis des générations et ce n'est pas le décret émis par un fou qui va vous en priver ! Il est temps pour le peuple de se soulever et de prendre en main son destin. Frappez pour le peuple ! Que la révolution guide votre destin ! Ce destin vous sauvera et sauvera Arule."

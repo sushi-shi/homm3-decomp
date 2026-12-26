@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven tunnels.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:a5bb06d49609c5a7"
+msgstr "Tunele krasnoludów"
+
+msgctxt "map.description"
+msgid "fnv:d90e916b96499bd0"
+msgstr "W starożytnych tunelach wydrążonych przez krasnoludy od dawna mieszkają najróżniejsze stwory. Strome góry i gęste lasy oddzielają cię od wrogów i sojuszników, ale te prastare tunele mogą ci bardzo ułatwić podbijanie świata."

@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: noahs ark.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:91abc8d97e6c7b19"
+msgstr "L'Arca di Noè"
+
+msgctxt "map.description"
+msgid "fnv:c22d0ebc3bb77a76"
+msgstr "Sta sopraggiungendo il diluvio universale e solo salvando una coppia di ciascuna specie potrete sperare di sopravvivere."
+
+msgctxt "rumour.1"
+msgid "fnv:828c78bd9953cbe5"
+msgstr "Alcune folte schiere di mostri si uniranno a qualsiasi eroe che li vorrà con sé."
+
+msgctxt "rumour.2"
+msgid "fnv:92b593378e04ffee"
+msgstr "I passaggi sotterranei portano alle dimore delle creature, ma fate attenzione: mostri in abbondanza!"
+
+msgctxt "object.83.66.0.event.message"
+msgid "fnv:0dee6d6884e69b16"
+msgstr "In fondo a questo sentiero si staglia una piccola radura pullulante di orchi. Sembrano annoiati: che vogliano unirsi a voi?"
+
+msgctxt "object.30.88.0.event.message"
+msgid "fnv:67b46eceb2f9051e"
+msgstr "I draghi alati in questa zona sembrano deboli e impreparati a un combattimento. Forse, dando loro del cibo come nutrimento si uniranno al vostro esercito..."
+
+msgctxt "object.77.26.0.event.message"
+msgid "fnv:43f0c06fa61380f2"
+msgstr "I lupi predoni sembrano perduti, pronti per una guida. Che desiderino sottostare a un forte comandante? "
+
+msgctxt "object.47.22.0.event.message"
+msgid "fnv:06ce0d3300631090"
+msgstr "I lupi predoni sembrano perduti, pronti per una guida. Che desiderino sottostare a un forte comandante? "
+
+msgctxt "object.21.35.0.event.message"
+msgid "fnv:6860b21a433bd83e"
+msgstr "Pare che i monaci vogliano unirsi alla vostra causa. Forse dovreste parlare con loro."
+
+msgctxt "object.56.83.0.sign.text"
+msgid "fnv:4dda5494cdcc6344"
+msgstr "Gilda d'oro. Non toccate! Cosa siete, un ladro? "
+
+msgctxt "object.8.24.1.event.message"
+msgid "fnv:af6fea6c227e1255"
+msgstr "Le meduse vi guardano con diffidenza, ma forse si potrebbe scendere a un compromesso."
+
+msgctxt "object.4.65.1.event.message"
+msgid "fnv:53dcc45b617db9a3"
+msgstr "I vampiri sembrano pieni, come se avessero bevuto di recente. Forse, se parlate con loro, essi potrebbero decidere di unirsi alla vostra causa."
+
+msgctxt "object.102.100.1.event.message"
+msgid "fnv:1479508c8dbe6112"
+msgstr "Queste idre sono incatenate al pavimento: liberandole, forse si uniranno alla vostra causa."
+
+msgctxt "object.24.12.1.event.message"
+msgid "fnv:7f3bf08f6ba85112"
+msgstr "Questi gnoll sembrano piuttosto dei ladri. Forse si uniranno a voi per cercare delle ricchezze."
+
+msgctxt "object.5.102.1.event.message"
+msgid "fnv:6beae5d6df5842ca"
+msgstr "I folletti sembrano pronti a giocare, non a combattere."
+
+msgctxt "object.102.52.1.event.message"
+msgid "fnv:5cb0299bae587848"
+msgstr "Sembra che questi gnomi abbiano estratto tutto l'oro nella zona. Forse si uniranno a voi per spartirsi il bottino."
+
+msgctxt "object.51.99.1.event.message"
+msgid "fnv:c8e772763068deb0"
+msgstr "Pare che i segugi in questa caverna abbiano più voglia di giocare di qualsiasi altra creatura."
+
+msgctxt "object.95.93.1.sign.text"
+msgid "fnv:bab228dcd6fd4573"
+msgstr "Scheletri da battaglia, fate attenzione!"
+
+msgctxt "event.1.message"
+msgid "fnv:7882922fde27a4a4"
+msgstr "Gli esploratori affermano che i passaggi sotterranei siano collegati anche alle aree che dobbiamo raggiungere: forse, potrebbero essere utilizzati per conquistare più in fretta le dimore delle creature."

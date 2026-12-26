@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: neutral1.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8c8797d26038e7b2"
+msgstr "Wojenne łupy"
+
+msgctxt "campaign.description"
+msgid "fnv:7490b71634d13778"
+msgstr "W czasie wojny twój sprytny najemnik ma okazję zbić spory majątek. Biorąc pod uwagę, że Erathia pada na wschodzie pod naciskiem Nighonu, na zachodzie pojawia się interesująca okazja do przeprowadzenia małej grabieży. Prowincje Erathii, aż proszą się, by po nie sięgnąć."
+
+msgctxt "scenario.1.region"
+msgid "fnv:3f799f296f5306cd"
+msgstr ""
+"Król Tatalii, Tralossk, pragnie skorzystać z twych usług. Tralosska chciałby, aby jego kraj przestał składać się głównie z bagien i moczarów, a nękana przez wrogów Erathia wydaje się być łatwym łupem. \n"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:25ae2a62e083e599"
+msgstr "Tak jak przewidziałeś milordzie, śmierć króla Gryphonhearta daje nam wiele okazji do wykorzystania twych talentów najemnika. Skontaktował się z nami posłaniec z Tatalii, w imieniu króla Tralosska. Dwadzieścia lat temu, po nieustannych potyczkach na zachodnich wybrzeżach Erathii, Tatalia podpisała pakt o nieagresji. Teraz król Gryphonheart nie żyje, a wraz z nim umarła umowa. Tatalończycy chętnie rozszerzyliby granice swojego państwa. Co prawda nigdy nie byli zbyt dobrymi strategami, lecz ich wojska są dobrze wyszkolone. Potrzebują jedynie dowódców, którzy poprowadziliby ich armie i zapewnili im przestrzeń życiową."
+
+msgctxt "scenario.2.region"
+msgid "fnv:8e4107c4b5e14ef2"
+msgstr ""
+"Diuk Winston Boragus, przywódca Krewlod, zaproponował ci kontrakt najemnika, który przewiduje serię wypadów na terytorium Erathii. Ich celem jest zdobycie złota, które pozwoli krewlodzkiej armii przygotować się... do innych zadań.  \n"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:062aa382b50a18cc"
+msgstr "Wieści o twoich zdolnościach dotarły do barbarzyńskiego kraju Krewlod. Starcia jego mieszkańców z wojskami Erathii są już legendarne. Wielu mówi, że to właśnie dzięki nim żołnierze Erathii są tak twardzi w walce. Ostatnia napaść barbarzyńców na przygraniczne fortece odniosła niespodziewany sukces i wzięto wyjątkowo dużo jeńców. Po bliższym zbadaniu przyczyn tego niezwykłego zwycięstwa nasze podejrzenia okazały się słuszne. Bez swego króla wojska Erathii straciły chęć do walki. Twoim zadaniem jest szybkie splądrowanie przygranicznych terenów  i zebranie jak największej ilości bogactw. Kiedy już zbierzemy wystarczające siły... pomyślimy o oficjalnym wypowiedzeniu wojny. Jeżeli jednak dostaniesz się do niewoli, Krewlod oficjalnie uzna cię za fanatycznego przywódcę klanu, który działał wbrew interesom własnego kraju."
+
+msgctxt "scenario.3.region"
+msgid "fnv:05483c0ef3704640"
+msgstr ""
+"Zarówno król Tralossk z Tatalii, jak i diuk Boragus z Krewlod, pragną skorzystać z twoich usług. Oba państwa chcą przejąć dzielący je wąski pasek lądu. Jak na ironię, wartość tego terenu jest żadna. Musisz zdecydować, komu będziesz służyć. Wybór należy do ciebie. \n"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c540e7a838fa1b92"
+msgstr "Przedstawiciele Tatalii i Krewlodu pragną ponownie skorzystać z twoich usług. Oba kraje chcą zdobyć ostatni kawałek Erathii leżący pomiędzy ich ziemiami. Na wymienionym terenie znajduje się także kilka ostatnich zamków należących do lordów Erathii. Nie musisz się ich jednak obawiać, prawdziwa armia Erathii jest już tylko wspomnieniem. Znacznie poważniejsze walki czekają cię z siłami Tatalii lub Krewlodu. Co zabawniejsze, ziemie na których toczy się konflikt nie mają praktycznie żadnej wartości. Czeka cię więc zaciekła wojna graniczn. Siły Tatalii będą próbowały pokonać armie Krewlodu, które zdążyły się już ufortyfikować. Bez względu na to, u czyjego boku staniesz, zostaniesz okrzyknięty zdrajcą przez drugą stronę, zastanów się więc dobrze kogo wesprzeć... to decyzja, od której zależy twoje życie."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:ea08900706ea7bbb"
+msgstr "Przygranicze"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:7742d38f0c3c9482"
+msgstr "Aby odnieść zwycięstwo, musisz zatknąć flagi na wszystkich kopalniach. W tym scenariuszu, twoi bohaterowie będą mogli osiągnąć najwyżej dwunasty poziom doświadczenia, ale ośmiu najsilniejszych będzie mogło przejść do ostatniej misji tej kampanii."
+
+msgctxt "scenario.1.object.48.25.0.sign.text"
+msgid "fnv:504446ff3dea4864"
+msgstr "Witamy w Tatalii."
+
+msgctxt "scenario.1.object.49.28.0.sign.text"
+msgid "fnv:3f3452d8f499fd2e"
+msgstr "Witamy w Erathii."
+
+msgctxt "scenario.1.object.27.24.0.sign.text"
+msgid "fnv:bec4af230a5ab9c3"
+msgstr "Szósta Świątynia Erathii"
+
+msgctxt "scenario.1.object.9.28.0.sign.text"
+msgid "fnv:b2a58fb942691736"
+msgstr "Fabryka Maszyn Oblęzniczych Abdula. Nie udzielamy kredytów."
+
+msgctxt "scenario.1.object.60.11.0.sign.text"
+msgid "fnv:e2bb7bf3e29c8be1"
+msgstr "Wieś Saurian - Serdecznie NIE witamy."
+
+msgctxt "scenario.1.object.32.8.0.monster.message"
+msgid "fnv:30fa5414a763402f"
+msgstr "Gnolle wydają się być znudzone staniem na straży i po krótkiej dyskusji dołączają do twoich sił."
+
+msgctxt "scenario.1.object.10.9.0.sign.text"
+msgid "fnv:7f721677b47ff7a3"
+msgstr "Królewski Jacht - Tylko Ambasadorowie!"
+
+msgctxt "scenario.1.object.42.19.0.event.message"
+msgid "fnv:a2a16b88c9696311"
+msgstr "Na horyzoncie pojawia się grupa gnolli. Kiedy się do nich zbliżasz ich dowódca wręcza ci zalakowany list: \"Te wojska są wysłanymi ci posiłkami. Dysponuj nimi ku chwale Tatalii. Podpisano, Król Tralossk.\""
+
+msgctxt "scenario.1.object.44.64.0.sign.text"
+msgid "fnv:8132de6365bf9edd"
+msgstr "Szkoła Walki Abdula - Witamy Serdecznie"
+
+msgctxt "scenario.1.object.57.71.0.event.message"
+msgid "fnv:0f6e39c1ae5344bd"
+msgstr "Ta droga prowadzi głębiej na ziemie Erathii, może należy jednak najpierw zabezpieczyć okolicę zanim udasz się dalej?"
+
+msgctxt "scenario.1.object.31.47.0.sign.text"
+msgid "fnv:47d5951704cf3648"
+msgstr "Bagienne Rusałki - Nie przeszkadzać!"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:540ac1cfc6b33c64"
+msgstr "Twoje pierwsze zadanie otrzymane od króla Tralosska wydaje się być dosyć proste: zawładnij wszystkimi kopalniami w okolicy w celu zaopatrzenia wojsk Tatalii w surowce niezbędne w dalszej walce przeciwko Erathii."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:656e87d1ad84b605"
+msgstr "Mam dobrą i złą wiadomość. Ucieszysz się, ponieważ trzy erathiańskie posterunki w tym rejonie są praktycznie opustoszałe z powodu wojny na wschodzie. Zła wiadomość jest taka: wrogowie są w stanie zebrać posiłki dużo szybciej od nas, dlatego też radzę działać szybko. "
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:8632a03ed9bbc454"
+msgstr "Oczywiście, najpierw należy wyeliminować wszelki opór w okolicy, później możesz z przyjemnością i bez pośpiechu wypełnić swoje zobowiazania..."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:d10a48483c3e7a2f"
+msgstr "Gorączka Złota"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:3a30241b192c7579"
+msgstr "Chcesz zwyciężyć? Zbierz 200,000 sztuk złota. W tym scenariuszu, twoi bohaterowie będą mogli osiągnąć najwyżej dwunasty poziom doświadczenia, ale ośmiu najsilniejszych będzie mogło przejść do ostatniej misji tej kampanii. "
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:11c007dccf6ec0ee"
+msgstr "Czyżby dawno nie było potyczki z erathiańskim wojskiem na naszej wschodniej granicy? Mówi się, że to dzięki nam te żółtodzioby stały się prawdziwymi wojownikami. Ostatni najazd przyniósł zwycięstwo, ale również niespotykanie dużą liczbę jeńców."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:5df44a252d86205e"
+msgstr "Przesłuchania więźniów potwierdziły nasze podejrzenia - bez Króla Rolanda Erathia straciła swojego ducha. Naszym celem nie jest wszczynanie wojny, ale szybkie splądrowanie królestwa, które stoi przed nami otworem. Kiedy będziemy mieć potrzebne surowce.... pomyślimy może o wojnie."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:779778cab7e32064"
+msgstr "Do tego czasu, żądamy twojego bezwarunkowego udziału w najeździe na terytorium Erathii, na wschód od naszych granic. Jeśli jednak zostaniesz schwytany, będziemy utrzymywać iż jesteś jedynie nadgorliwym przywódcą klanu, działającym poza interesem ogółu narodu."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:5cd95180e61313fb"
+msgstr "Wynagrodzimy cię sowicie, ale będziesz musiał naprawdę na to zapracować. Diuk szacuje, iż Krewlod będzie potrzebowało przynajmniej 200,000 sztuk złota na sfinansowanie swoich dalszych przedsięwzięć. Ruszaj więc i powodzenia."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:cf00e18fd595501a"
+msgstr "Chciwość"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:9d886f115f428c98"
+msgstr "W tej kampanii zwycięstwo osiągniesz zdobywając wszystkie miasta i zamki wroga, oraz pokonując wszystkich wrogich bohaterów. Niezależnie od tego po której stronie się opowiesz, przeciwnik uzna cię za zdrajcę."
+
+msgctxt "scenario.3.object.46.66.0.sign.text"
+msgid "fnv:38b8d319d1f4f28c"
+msgstr "Droga południowa"
+
+msgctxt "scenario.3.object.60.16.0.sign.text"
+msgid "fnv:a7a1358c04d32daa"
+msgstr "Droga północna"
+
+msgctxt "scenario.3.object.96.43.0.sign.text"
+msgid "fnv:1b72f59484ee91e2"
+msgstr "Wieś goblinów"
+
+msgctxt "scenario.3.object.87.57.0.sign.text"
+msgid "fnv:1ec33d737937ed15"
+msgstr "Wieś orków"
+
+msgctxt "scenario.3.object.43.66.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Z krzaków niespodziewanie wyskakują bandyci i atakują cię!"
+
+msgctxt "scenario.3.object.76.15.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Z krzaków niespodziewanie wyskakują bandyci i atakują cię!"
+
+msgctxt "scenario.3.object.50.14.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Z krzaków niespodziewanie wyskakują bandyci i atakują cię!"
+
+msgctxt "scenario.3.object.27.60.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr "Z krzaków niespodziewanie wyskakują bandyci i atakują cię!"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:f17dd08912b73556"
+msgstr "Wiadomość od króla Tralosska. \"Cieszę się, że stajesz po naszej stronie. Twoje doświadczenie w walkach z barbarzyńcami da ci pewną przewagę. Niestety musisz pamiętać, że diuk Boragus wyznaczył cenę za twoją głowę zdrajcy.\""
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0d4caa8eb3324ab9"
+msgstr "\"Ta bitwa może się okazać ostatnią. Zamierzamy poszerzyć nasze granice aż do wzgórz Krewlodu, gdzie będą chcieli powstrzymać nas barbarzyńcy. Prawdopodobnie między nami znajdzie się mały oddział wojsk Erathii, ale nie powinien być dla ciebie przeszkodą.\""
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:73e98e97c976d470"
+msgstr "\"Spraw się dobrze a staniesz się idolem Tatalii. Jeśli przegrasz... no cóż, o tym nie musimy mówić.\" List jest sygnowany pieczęcią Tralosska."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:93ede996bb72d18f"
+msgstr "Otrzymujesz wiadomość od jednego z generałów diuka Boragusa: \"Nigdy nie lubiłem najemników, ale udowodniłeś, że warto zaoferować ci następny kontrakt. Podobno stary Tralossk był tak wściekły, że udało ci się go pokonać, iż rozkazał dostarczyć sobie twoją głowę w koszu!\""
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:4900b4e9dc2459d8"
+msgstr "\"Tralosskowi przyszło do głowy uszczknąć kawałek naszego terytorium. TWOIM zadaniem jest jego powstrzymanie. Co prawda diuk Boragus cię lubi, ale twoje życie nie będzie warte złamanego grosza, jeśli Tatalańczycy pokażą się u bram pałacu diuka...\""
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:78a51ecf64105820"
+msgstr "\"Twoje zadania są jasne. Zatrzymaj marsz tataliańskich wojsk, następnie pogoń te nędzne gady jak najdalej od naszej granicy, żeby nigdy więcej nie przeszło im przez myśl postawienie nogi na naszej ziemi. Przy okazji pozbądź się erathiańskich posterunków. Dobrej zabawy!\""

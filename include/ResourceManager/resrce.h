@@ -37,6 +37,17 @@ enum EResourceType {
 
 // Resource names fit an 8.3 filename and its terminator. Dispose drops
 // a reference and handles removal from the cache.
+// Exchange two values. A language switch exchanges the contents of two
+// copies of a resource, so that every holder of the cached one sees the
+// other language.
+template <class T>
+inline void swap_resource_value(T& first, T& second)
+{
+    T value = first;
+    first = second;
+    second = value;
+}
+
 class resource {
 public:
     typedef char TResourceName[13];

@@ -1,10 +1,10 @@
-#include <direct.h>
-#include <fcntl.h>
-#include <io.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "Platform/Disc.h"
+#include "Platform/File.h"
 
 #include "misc.h"
 
@@ -17,6 +17,12 @@
 #include "systemoptionswindow.h"
 #include "terrain.h"
 #include "wingraph.h"
+#include "Platform/Clock.h"
+#include "Platform/Random.h"
+#include "Platform/Settings.h"
+#include "Platform/Folder.h"
+#include "Platform/OpenFile.h"
+#include "language.h"
 
 static void ReadPrefsFromRegistry();
 void SetDefaultSystemOptions();
@@ -42,7 +48,7 @@ i32 Random(i32 min, i32 max)
         return max;
     if (max < min)
         return min;
-    i32 result = rand() % (max - min + 1) + min;
+    i32 result = platform::msvcRand() % (max - min + 1) + min;
     return result;
 }
 
@@ -151,7 +157,7 @@ void CheckConfigFile()
         GenerateUniqueSystemID();
 }
 
-// Registry names shared by the Windows preference reader and writer.
+// Setting names shared by the preference reader and writer.
 static const char* const g_prefRegKey =
     "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0";
 static const char* const g_prefWalkSpeed =
@@ -235,8 +241,6 @@ static const char* const g_prefShowIntro =
 
 void SetGameDefaults()
 {
-    LONG result;
-
     SetDefaultSystemOptions();
     SetDefaultCombatOptions();
     gConfig.lastMusicVolume = gConfig.musicOn = 5;
@@ -248,22 +252,18 @@ void SetGameDefaults()
     gConfig.wc.winY = 10;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
-    strcpy(gConfig.cNetName, "Player");
+    strcpy(gConfig.cNetName, language::Tr("player.default_name"));
     GenerateUniqueSystemID();
     gConfig.bFirstInstall = 0;
 
-    _getcwd(gcRegAppPath, sizeof(gcRegAppPath));
+    platform::currentFolder(gcRegAppPath, sizeof(gcRegAppPath));
     strcat(gcRegAppPath,
         "\\");
 
-    HKEY key = NULL;
-    result = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
-        KEY_ALL_ACCESS, &key);
-    if (result == ERROR_SUCCESS) {
-        RegSetValueExA(key, g_prefAppPath, 0, REG_SZ,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                gcRegAppPath)), strlen(gcRegAppPath));
-        RegCloseKey(key);
+    platform::Settings key = NULL;
+    if (platform::openSettings(g_prefRegKey, &key)) {
+        platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
+        platform::closeSettings(key);
     }
 }
 
@@ -296,15 +296,14 @@ void SetDefaultCombatOptions()
 }
 
 // Save the default value when the setting does not exist.
-static DWORD readRegistryDword(HKEY key, const char* name, DWORD defaultValue)
+static u32 readRegistryDword(platform::Settings key, const char* name,
+                             u32 defaultValue)
 {
-    DWORD value;
-    DWORD size = sizeof(value);
-    if (RegQueryValueExA(key, name, NULL, NULL,
-            static_cast<BYTE*>(static_cast<void*>(&value)), &size) != ERROR_SUCCESS) {
+    u32 value;
+    u32 size = sizeof(value);
+    if (!platform::readSetting(key, name, &value, &size)) {
         value = defaultValue;
-        RegSetValueExA(key, name, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(&value)), sizeof(value));
+        platform::writeNumber(key, name, &value);
     }
     return value;
 }
@@ -314,172 +313,86 @@ static DWORD readRegistryDword(HKEY key, const char* name, DWORD defaultValue)
 // settings, reusing cbData for values of the same size.
 static void ReadPrefsFromRegistry()
 {
-    LONG result;
-    DWORD type;
-    HKEY key;
-    DWORD cbData;
+    platform::Settings key;
+    u32 cbData;
     char appPath[260];
 
-    result = RegCreateKeyA(HKEY_LOCAL_MACHINE, g_prefRegKey, &key);
-    if (result == ERROR_SUCCESS) {
+    if (platform::createSettings(g_prefRegKey, &key)) {
         giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
 
         cbData = 4;
-        if (RegQueryValueExA(key, g_prefMusicVolume, NULL, &type,
-                static_cast<BYTE*>(static_cast<void*>(
-                    &gConfig.musicOn)), &cbData)
-                != ERROR_SUCCESS) {
+        if (!platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData)) {
             memset(&gConfig, 0, sizeof(gConfig));
             SetGameDefaults();
-            RegCloseKey(key);
+            platform::closeSettings(key);
             WritePrefs();
             return;
         }
 
-        RegQueryValueExA(key, g_prefMusicVolume, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.musicOn)), &cbData);
-        RegQueryValueExA(key, g_prefSoundVolume, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.soundOn)), &cbData);
-        RegQueryValueExA(key, g_prefLastMusicVolume, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.lastMusicVolume)), &cbData);
-        RegQueryValueExA(key, g_prefLastSoundVolume, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.lastSoundVolume)), &cbData);
-        RegQueryValueExA(key, g_prefWalkSpeed, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.walkSpeed[1])), &cbData);
-        RegQueryValueExA(key, g_prefComputerWalkSpeed, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.walkSpeed[0])), &cbData);
-        RegQueryValueExA(key, g_prefShowRoute, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.ShowRoute)), &cbData);
-        RegQueryValueExA(key, g_prefMoveReminder, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.MoveReminder)), &cbData);
-        RegQueryValueExA(key, g_prefQuickCombat, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.QuickCombat)), &cbData);
-        RegQueryValueExA(key, g_prefVideoSubtitles, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.VideoSubtitles)), &cbData);
-        RegQueryValueExA(key, g_prefTownOutlines, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.TownOutlines)), &cbData);
-        RegQueryValueExA(key, g_prefAnimateSpellBook, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AnimateSpellBook)), &cbData);
-        RegQueryValueExA(key, g_prefWindowScrollSpeed, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.WindowScrollSpeed)), &cbData);
-        RegQueryValueExA(key, g_prefBlackoutComputer, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.BlackoutComputer)), &cbData);
-        RegQueryValueExA(key, g_prefFirstTime, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gbFirstTimeThrough)), &cbData);
-        RegQueryValueExA(key, g_prefTestDecomp, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &giTestDecomp)), &cbData);
-        RegQueryValueExA(key, g_prefTestRead, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &giTestRead)), &cbData);
-        RegQueryValueExA(key, g_prefTestBlit, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &giTestBlit)), &cbData);
-        RegQueryValueExA(key, g_prefBinkVideo, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.PreferBink)), &cbData);
+        platform::readSetting(key, g_prefMusicVolume, &gConfig.musicOn, &cbData);
+        platform::readSetting(key, g_prefSoundVolume, &gConfig.soundOn, &cbData);
+        platform::readSetting(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume, &cbData);
+        platform::readSetting(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume, &cbData);
+        platform::readSetting(key, g_prefWalkSpeed, &gConfig.walkSpeed[1], &cbData);
+        platform::readSetting(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[0], &cbData);
+        platform::readSetting(key, g_prefShowRoute, &gConfig.ShowRoute, &cbData);
+        platform::readSetting(key, g_prefMoveReminder, &gConfig.MoveReminder, &cbData);
+        platform::readSetting(key, g_prefQuickCombat, &gConfig.QuickCombat, &cbData);
+        platform::readSetting(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles, &cbData);
+        platform::readSetting(key, g_prefTownOutlines, &gConfig.TownOutlines, &cbData);
+        platform::readSetting(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook, &cbData);
+        platform::readSetting(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed, &cbData);
+        platform::readSetting(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer, &cbData);
+        platform::readSetting(key, g_prefFirstTime, &gbFirstTimeThrough, &cbData);
+        platform::readSetting(key, g_prefTestDecomp, &giTestDecomp, &cbData);
+        platform::readSetting(key, g_prefTestRead, &giTestRead, &cbData);
+        platform::readSetting(key, g_prefTestBlit, &giTestBlit, &cbData);
+        platform::readSetting(key, g_prefBinkVideo, &gConfig.PreferBink, &cbData);
 
         cbData = 4;
-        RegQueryValueExA(key, g_prefUniqueSystemId, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                gConfig.cUniqueSystemID)), &cbData);
+        platform::readSetting(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, &cbData);
         gConfig.cUniqueSystemID[3] = 0;
         // Retail bug: the game accepted up to 31 bytes from the registry
         // even though player names have room for only 20 characters.
         cbData = kNetworkNameReadBytes;
-        RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                gConfig.cNetName)), &cbData);
+        platform::readSetting(key, g_prefNetworkDefaultName, gConfig.cNetName, &cbData);
 #if HOMM3_FIX_BUGS
         gConfig.cNetName[kMaxPlayerNameLength] = '\0';
 #else
         gConfig.cNetName[kNetworkNameReadBytes] = '\0';
 #endif
         cbData = 4;
-        RegQueryValueExA(key, g_prefAutosave, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoSave)), &cbData);
-        RegQueryValueExA(key, g_prefShowCombatGrid, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.bCombatShowEntireGrid)), &cbData);
-        RegQueryValueExA(key, g_prefShowCombatMouseHex, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.bCombatShowMouseHex)), &cbData);
-        RegQueryValueExA(key, g_prefCombatShadeLevel, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.iCombatGridLevel)), &cbData);
-        RegQueryValueExA(key, g_prefCombatArmyInfoLevel, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.iCombatViewArmy)), &cbData);
-        RegQueryValueExA(key, g_prefCombatAutoCreatures, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoCreatures)), &cbData);
-        RegQueryValueExA(key, g_prefCombatAutoSpells, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoSpells)), &cbData);
-        RegQueryValueExA(key, g_prefCombatCatapult, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoCatapult)), &cbData);
-        RegQueryValueExA(key, g_prefCombatBallista, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoBallista)), &cbData);
-        RegQueryValueExA(key, g_prefCombatFirstAidTent, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.AutoFirstAidTent)), &cbData);
-        RegQueryValueExA(key, g_prefCombatSpeed, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.iCombatSpeed)), &cbData);
-        RegQueryValueExA(key, g_prefMainGameShowMenu, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.bShowMenu)), &cbData);
-        RegQueryValueExA(key, g_prefMainGameX, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.winX)), &cbData);
-        RegQueryValueExA(key, g_prefMainGameY, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.winY)), &cbData);
-        RegQueryValueExA(key, g_prefMainGameFullScreen, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.bFullScreen)), &cbData);
+        platform::readSetting(key, g_prefAutosave, &gConfig.AutoSave, &cbData);
+        platform::readSetting(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid, &cbData);
+        platform::readSetting(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex, &cbData);
+        platform::readSetting(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel, &cbData);
+        platform::readSetting(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy, &cbData);
+        platform::readSetting(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures, &cbData);
+        platform::readSetting(key, g_prefCombatAutoSpells, &gConfig.AutoSpells, &cbData);
+        platform::readSetting(key, g_prefCombatCatapult, &gConfig.AutoCatapult, &cbData);
+        platform::readSetting(key, g_prefCombatBallista, &gConfig.AutoBallista, &cbData);
+        platform::readSetting(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent, &cbData);
+        platform::readSetting(key, g_prefCombatSpeed, &gConfig.iCombatSpeed, &cbData);
+        platform::readSetting(key, g_prefMainGameShowMenu, &gConfig.wc.bShowMenu, &cbData);
+        platform::readSetting(key, g_prefMainGameX, &gConfig.wc.winX, &cbData);
+        platform::readSetting(key, g_prefMainGameY, &gConfig.wc.winY, &cbData);
+        platform::readSetting(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen, &cbData);
 
         // The game reads at most 350 bytes into the 351-byte path buffer.
         cbData = sizeof(gcRegAppPath) - 1;
-        _getcwd(appPath, sizeof(appPath));
+        platform::currentFolder(appPath, sizeof(appPath));
         strcat(appPath, "\\");
-        if (RegQueryValueExA(key, g_prefAppPath, NULL, &type,
-                static_cast<BYTE*>(static_cast<void*>(gcRegAppPath)),
-                &cbData)
-                != ERROR_SUCCESS ||
+        if (!platform::readSetting(key, g_prefAppPath, gcRegAppPath, &cbData) ||
                 stricmp(gcRegAppPath, appPath) != 0) {
             strcpy(gcRegAppPath, appPath);
-            RegSetValueExA(key, g_prefAppPath, 0, REG_SZ,
-                static_cast<const BYTE*>(static_cast<const void*>(
-                    gcRegAppPath)),
-                strlen(gcRegAppPath));
+            platform::writeText(key, g_prefAppPath, gcRegAppPath, strlen(gcRegAppPath));
         }
 
         cbData = sizeof(gcRegCDRomPath);
-        if (RegQueryValueExA(key, g_prefCdDrive, NULL, &type,
-                static_cast<BYTE*>(static_cast<void*>(gcRegCDRomPath)),
-                &cbData) != ERROR_SUCCESS)
+        if (!platform::readSetting(key, g_prefCdDrive, gcRegCDRomPath, &cbData))
             strcpy(gcRegCDRomPath,
                 "");
-        RegCloseKey(key);
+        platform::closeSettings(key);
 
         if (gConfig.wc.winX > GetDesktopWidth() - SCREEN_WIDTH)
             gConfig.wc.winX = GetDesktopWidth() - SCREEN_WIDTH;
@@ -512,119 +425,45 @@ void ReadPrefs()
 
 void WritePrefsToRegistry()
 {
-    LONG result;
-    HKEY key = NULL;
-    result = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0, KEY_ALL_ACCESS, &key);
-    if (result == ERROR_SUCCESS) {
-        RegSetValueExA(key, g_prefMusicVolume, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.musicOn)), 4);
-        RegSetValueExA(key, g_prefSoundVolume, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.soundOn)), 4);
-        RegSetValueExA(key, g_prefLastMusicVolume, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.lastMusicVolume)), 4);
-        RegSetValueExA(key, g_prefLastSoundVolume, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.lastSoundVolume)), 4);
-        RegSetValueExA(key, g_prefWalkSpeed, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.walkSpeed[1])), 4);
-        RegSetValueExA(key, g_prefComputerWalkSpeed, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.walkSpeed[0])), 4);
-        RegSetValueExA(key, g_prefShowRoute, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.ShowRoute)), 4);
-        RegSetValueExA(key, g_prefMoveReminder, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.MoveReminder)), 4);
-        RegSetValueExA(key, g_prefQuickCombat, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.QuickCombat)), 4);
-        RegSetValueExA(key, g_prefVideoSubtitles, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.VideoSubtitles)), 4);
-        RegSetValueExA(key, g_prefTownOutlines, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.TownOutlines)), 4);
-        RegSetValueExA(key, g_prefAnimateSpellBook, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AnimateSpellBook)), 4);
-        RegSetValueExA(key, g_prefWindowScrollSpeed, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.WindowScrollSpeed)), 4);
-        RegSetValueExA(key, g_prefBinkVideo, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.PreferBink)), 4);
-        RegSetValueExA(key, g_prefBlackoutComputer, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.BlackoutComputer)), 4);
-        RegSetValueExA(key, g_prefFirstTime, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gbFirstTimeThrough)), 4);
-        RegSetValueExA(key, g_prefTestDecomp, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &giTestDecomp)), 4);
-        RegSetValueExA(key, g_prefTestRead, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &giTestRead)), 4);
-        RegSetValueExA(key, g_prefTestBlit, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &giTestBlit)), 4);
-        RegSetValueExA(key, g_prefUniqueSystemId, 0, REG_SZ,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                gConfig.cUniqueSystemID)), sizeof(gConfig.cUniqueSystemID));
-        RegSetValueExA(key, g_prefNetworkDefaultName, 0, REG_SZ,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                gConfig.cNetName)), kNetworkNameBytes);
-        RegSetValueExA(key, g_prefAutosave, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoSave)), 4);
-        RegSetValueExA(key, g_prefShowCombatGrid, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.bCombatShowEntireGrid)), 4);
-        RegSetValueExA(key, g_prefShowCombatMouseHex, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.bCombatShowMouseHex)), 4);
-        RegSetValueExA(key, g_prefCombatShadeLevel, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.iCombatGridLevel)), 4);
-        RegSetValueExA(key, g_prefCombatArmyInfoLevel, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.iCombatViewArmy)), 4);
-        RegSetValueExA(key, g_prefCombatAutoCreatures, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoCreatures)), 4);
-        RegSetValueExA(key, g_prefCombatAutoSpells, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoSpells)), 4);
-        RegSetValueExA(key, g_prefCombatCatapult, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoCatapult)), 4);
-        RegSetValueExA(key, g_prefCombatBallista, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoBallista)), 4);
-        RegSetValueExA(key, g_prefCombatFirstAidTent, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.AutoFirstAidTent)), 4);
-        RegSetValueExA(key, g_prefCombatSpeed, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.iCombatSpeed)), 4);
-        RegSetValueExA(key, g_prefMainGameShowMenu, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.bShowMenu)), 4);
-        RegSetValueExA(key, g_prefMainGameX, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.winX)), 4);
-        RegSetValueExA(key, g_prefMainGameY, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.winY)), 4);
-        RegSetValueExA(key, g_prefMainGameFullScreen, 0, REG_DWORD,
-            static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.bFullScreen)), 4);
-        RegCloseKey(key);
+    platform::Settings key = NULL;
+    if (platform::openSettings(g_prefRegKey, &key)) {
+        platform::writeNumber(key, g_prefMusicVolume, &gConfig.musicOn);
+        platform::writeNumber(key, g_prefSoundVolume, &gConfig.soundOn);
+        platform::writeNumber(key, g_prefLastMusicVolume, &gConfig.lastMusicVolume);
+        platform::writeNumber(key, g_prefLastSoundVolume, &gConfig.lastSoundVolume);
+        platform::writeNumber(key, g_prefWalkSpeed, &gConfig.walkSpeed[1]);
+        platform::writeNumber(key, g_prefComputerWalkSpeed, &gConfig.walkSpeed[0]);
+        platform::writeNumber(key, g_prefShowRoute, &gConfig.ShowRoute);
+        platform::writeNumber(key, g_prefMoveReminder, &gConfig.MoveReminder);
+        platform::writeNumber(key, g_prefQuickCombat, &gConfig.QuickCombat);
+        platform::writeNumber(key, g_prefVideoSubtitles, &gConfig.VideoSubtitles);
+        platform::writeNumber(key, g_prefTownOutlines, &gConfig.TownOutlines);
+        platform::writeNumber(key, g_prefAnimateSpellBook, &gConfig.AnimateSpellBook);
+        platform::writeNumber(key, g_prefWindowScrollSpeed, &gConfig.WindowScrollSpeed);
+        platform::writeNumber(key, g_prefBinkVideo, &gConfig.PreferBink);
+        platform::writeNumber(key, g_prefBlackoutComputer, &gConfig.BlackoutComputer);
+        platform::writeNumber(key, g_prefFirstTime, &gbFirstTimeThrough);
+        platform::writeNumber(key, g_prefTestDecomp, &giTestDecomp);
+        platform::writeNumber(key, g_prefTestRead, &giTestRead);
+        platform::writeNumber(key, g_prefTestBlit, &giTestBlit);
+        platform::writeText(key, g_prefUniqueSystemId, gConfig.cUniqueSystemID, sizeof(gConfig.cUniqueSystemID));
+        platform::writeText(key, g_prefNetworkDefaultName, gConfig.cNetName, kNetworkNameBytes);
+        platform::writeNumber(key, g_prefAutosave, &gConfig.AutoSave);
+        platform::writeNumber(key, g_prefShowCombatGrid, &gConfig.bCombatShowEntireGrid);
+        platform::writeNumber(key, g_prefShowCombatMouseHex, &gConfig.bCombatShowMouseHex);
+        platform::writeNumber(key, g_prefCombatShadeLevel, &gConfig.iCombatGridLevel);
+        platform::writeNumber(key, g_prefCombatArmyInfoLevel, &gConfig.iCombatViewArmy);
+        platform::writeNumber(key, g_prefCombatAutoCreatures, &gConfig.AutoCreatures);
+        platform::writeNumber(key, g_prefCombatAutoSpells, &gConfig.AutoSpells);
+        platform::writeNumber(key, g_prefCombatCatapult, &gConfig.AutoCatapult);
+        platform::writeNumber(key, g_prefCombatBallista, &gConfig.AutoBallista);
+        platform::writeNumber(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent);
+        platform::writeNumber(key, g_prefCombatSpeed, &gConfig.iCombatSpeed);
+        platform::writeNumber(key, g_prefMainGameShowMenu, &gConfig.wc.bShowMenu);
+        platform::writeNumber(key, g_prefMainGameX, &gConfig.wc.winX);
+        platform::writeNumber(key, g_prefMainGameY, &gConfig.wc.winY);
+        platform::writeNumber(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen);
+        platform::closeSettings(key);
     }
 }
 
@@ -634,89 +473,52 @@ void WritePrefs()
 }
 
 #if HOMM3_CHECK_GAME_DISC
-static char g_driveRoot[] = "A:\\";
+const i32 DRIVE_COUNT = 26;
 
-// Drive numbers start at zero for A.
-static i32 IsCDDrive(i32 drive)
+// Whether the video archive is on the selected drive.
+static bool IsGameDisc()
 {
-    g_driveRoot[0] = static_cast<char>(drive + 'A');
-    return GetDriveTypeA(g_driveRoot) == DRIVE_CDROM;
+    const i32 file = platform::openDescriptor(get_video_file_name().c_str());
+    if (file == -1)
+        return false;
+    platform::closeDescriptor(file);
+    return true;
 }
 
 // Try the registered drive first, then scan CD-ROM drives from C onward
 // twice with a three-second pause. Save the first drive with the archive.
 static i32 FindGameDisc()
 {
-    i32 file;
-    char numDrives;
-
-    DWORD drives = 0;
-    i32 drive;
-    drives = GetLogicalDrives();
     if (strlen(gcRegCDRomPath) > 0) {
         g_archiveDriveLetter = gcRegCDRomPath[0];
-        drive = toupper(g_archiveDriveLetter) - 'A';
-        if ((drives & (1 << drive)) && IsCDDrive(drive)) {
-            file = open(get_video_file_name().c_str(), _O_BINARY);
-            if (file != -1) {
-                close(file);
-                return CD_ROM_READY;
-            }
-        }
+        if (platform::isDiscDrive(toupper(g_archiveDriveLetter) - 'A') && IsGameDisc())
+            return CD_ROM_READY;
     }
 
-    char cdDrives[26] = { 0 };
-    i32 count = 0;
-    MCIERROR mciResult;
-    i32 attempt;
-    char result[256];
-    char command[256];
-    for (drive = 2; drive < 26; drive++) {
-        if ((drives & (1 << drive)) && IsCDDrive(drive))
-            cdDrives[count++] = static_cast<char>(drive);
+    i32 cdDrives[DRIVE_COUNT];
+    i32 numDrives = 0;
+    for (i32 candidate = 2; candidate < DRIVE_COUNT; candidate++) {
+        if (platform::isDiscDrive(candidate))
+            cdDrives[numDrives++] = candidate;
     }
 
-    numDrives = static_cast<char>(count);
-    for (attempt = 0; attempt < 2; attempt++) {
-        for (drive = 0; drive < numDrives; drive++) {
-            wsprintfA(command, "open %c: type cdaudio alias CD", cdDrives[drive] + 'A');
-            mciResult = mciSendStringA(command, result, 255, NULL);
-            if (!mciResult) {
-                wsprintfA(command, "info CD UPC wait");
-                mciResult = mciSendStringA(command, result, 255, NULL);
-                wsprintfA(command, "info CD identity wait");
-                mciResult = mciSendStringA(command, result, 255, NULL);
-                wsprintfA(command, "close CD");
-                mciResult = mciSendStringA(command, result, 255, NULL);
-            }
+    for (i32 attempt = 0; attempt < 2; attempt++) {
+        for (i32 drive = 0; drive < numDrives; drive++) {
+            platform::readDiscIdentity(cdDrives[drive]);
             g_archiveDriveLetter = static_cast<char>(cdDrives[drive] + 'A');
-            file = open(get_video_file_name().c_str(), _O_BINARY);
-            if (file == -1)
+            if (!IsGameDisc())
                 continue;
-            i32 position = _lseek(file, 0, SEEK_END);
-            if (position != -1) {
-                position = _lseek(file, -100, SEEK_CUR);
-                if (position != -1)
-                    position = read(file, result, 100);
-            }
-            close(file);
-            LONG status;
-            HKEY key = NULL;
-            status = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
-                KEY_WRITE, &key);
-            if (status == ERROR_SUCCESS) {
-                gcRegCDRomPath[0] = static_cast<char>(cdDrives[drive] + 'A');
+            platform::Settings key = NULL;
+            if (platform::openSettings(g_prefRegKey, &key)) {
+                gcRegCDRomPath[0] = g_archiveDriveLetter;
                 gcRegCDRomPath[1] = ':';
                 gcRegCDRomPath[2] = '\0';
-                attempt = RegSetValueExA(key, g_prefCdDrive, 0, REG_SZ,
-                    static_cast<const BYTE*>(static_cast<const void*>(
-                        gcRegCDRomPath)),
-                    strlen(gcRegCDRomPath));
-                RegCloseKey(key);
+                platform::writeText(key, g_prefCdDrive, gcRegCDRomPath, strlen(gcRegCDRomPath));
+                platform::closeSettings(key);
             }
             return CD_ROM_READY;
         }
-        Sleep(3000);
+        platform::sleep(3000);
     }
     return CD_ROM_DISC_MISSING;
 }
@@ -726,15 +528,15 @@ i32 SetupCDDrive()
 {
     i32 file;
     strcpy(gText, "DATA\\H3BITMAP.LOD");
-    file = open(gText, _O_BINARY);
+    file = platform::openDescriptor(gText);
     if (file == -1) {
-        if (_chdir(gcRegAppPath) == -1)
+        if (!platform::changeFolder(gcRegAppPath))
             return CD_ROM_GAME_DIRECTORY_MISSING;
-        file = open(gText, _O_BINARY);
+        file = platform::openDescriptor(gText);
         if (file == -1)
             return CD_ROM_DATA_FILES_MISSING;
     }
-    close(file);
+    platform::closeDescriptor(file);
 
 #if HOMM3_CHECK_GAME_DISC
     return FindGameDisc();
@@ -745,7 +547,7 @@ i32 SetupCDDrive()
 
 i32 FileSize(char* filename)
 {
-    FILE* stream = fopen(filename, "r+b");
+    FILE* stream = platform::openFile(filename, "r+b");
     if (!stream) {
         if (!stream)
             FileError(filename);
@@ -767,7 +569,7 @@ static i32 iLastSeed = 0x08156a03;
 void SRand(i32 iSeed)
 {
     iLastSeed = iSeed;
-    srand(iSeed);
+    platform::msvcSrand(iSeed);
 }
 
 i32 SRandom(i32 iLower, i32 iUpper)
@@ -776,7 +578,7 @@ i32 SRandom(i32 iLower, i32 iUpper)
         return iUpper;
     if (iUpper < iLower)
         return iLower;
-    i32 value = rand();
+    i32 value = platform::msvcRand();
     i32 result = value % (iUpper - iLower + 1) + iLower;
     return result;
 }
@@ -787,7 +589,7 @@ std::string format_string(const char* format, ...)
     static char buffer[512];
     va_list marker;
     va_start(marker, format);
-    vsprintf(buffer, format, marker);
+    language::FormatTextList(buffer, format, marker);
     va_end(marker);
     return std::string(buffer);
 }
@@ -830,14 +632,14 @@ void TPickANumber::MarkOut(i32 number)
 
 u32 get_available_disk_space()
 {
-    DWORD sectorsPerCluster = 0;
-    DWORD bytesPerSector = 0;
-    DWORD numberOfFreeClusters = 0;
-    DWORD totalNumberOfClusters = 0;
+    u32 sectorsPerCluster = 0;
+    u32 bytesPerSector = 0;
+    u32 numberOfFreeClusters = 0;
+    u32 totalNumberOfClusters = 0;
     u32 space = 0;
 
-    BOOL ok = GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,
-                                &numberOfFreeClusters, &totalNumberOfClusters);
+    bool ok = platform::diskSpace(&sectorsPerCluster, &bytesPerSector,
+                                  &numberOfFreeClusters, &totalNumberOfClusters);
     if (!ok)
         return 0;
     // Retail bug: the 32-bit product wraps once 4 GiB or more is free.

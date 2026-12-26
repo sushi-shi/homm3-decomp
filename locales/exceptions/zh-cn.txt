@@ -1,0 +1,18 @@
+# Simplified Chinese (Heroes Chronicles, 2001, and Shadow of Death 3.1, 2000): what stays in English, and
+# why. See common.txt for the form of a line and for what every language
+# leaves in English.
+
+# Text files.
+camptext\.txt:\d+	same	names of the parts of the campaign maps, left in English
+
+# Messages of the program, which the release left in English.
+combat\.creature\.ready_to_cast\.(one|many)	same	left in English
+save\.default_name	same	a file name, left in English
+town\.view\.income	same	seen only with the cheat that shows all towns; left in English
+network\.error\..*	same	left in English; the port has no network play
+resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
+directdraw\.error\..*	same	Windows' display driver, which the port does not use; the release has it in English
+map\.error\..*	same	a damaged map, named for its author; the release has it in English
+
+# Slips of the releases.
+advevent\.txt:125	braces	a closing brace too many is the release's own slip; it changes nothing on the screen

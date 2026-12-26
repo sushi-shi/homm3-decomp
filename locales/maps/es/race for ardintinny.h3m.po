@@ -1,0 +1,168 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for ardintinny.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:be12e64411bd2e09"
+msgstr "Destino: Ardintinny"
+
+msgctxt "map.description"
+msgid "fnv:f26e00149b1c2bb3"
+msgstr "Otros cuatro lores y tú codiciáis la Bahía del Medallón, una ruta comercial muy rentable. Debes hacerte con el control de Ardintinny antes de que pasen seis meses o lo consigan tus enemigos. Sólo así, la Bahía del Medallón será tuya."
+
+msgctxt "rumour.1"
+msgid "fnv:46297e27e146d74d"
+msgstr "Hay dos puertas hacia el Mundo Subterráneo."
+
+msgctxt "rumour.2"
+msgid "fnv:74bbe92d995473a0"
+msgstr "El camino  a Ardintinny pasa por una isla a la que sólo se puede llegar con un monolito."
+
+msgctxt "object.33.42.0.sign.text"
+msgid "fnv:521bcbc61c690a0a"
+msgstr "Fin del camino"
+
+msgctxt "object.50.28.0.event.message"
+msgid "fnv:25501f5bb633fb59"
+msgstr "Al dar calor a una anciana medio muerta de frío, recibes su bendición: buena suerte en tu próxima batalla."
+
+#. same: the release has the same text
+msgctxt "town.54.23.0.name"
+msgid "fnv:cfd365bd874d50e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.66.0.name"
+msgid "fnv:d8d5e4a4c05772fc"
+msgstr ""
+
+msgctxt "object.100.61.0.sign.text"
+msgid "fnv:6b2f0998d725c406"
+msgstr "Cuidado con los sucesos cercanos."
+
+msgctxt "object.100.60.0.event.message"
+msgid "fnv:3fd308582d30887d"
+msgstr "Los soldados, lejos de su hogar, añoran a sus familias."
+
+msgctxt "object.100.62.0.event.message"
+msgid "fnv:f17577719f5292a2"
+msgstr "Un grupo de bandidos surge de ninguna parte y te roba el oro y las gemas."
+
+msgctxt "object.101.61.0.event.message"
+msgid "fnv:cb4bdec6d01f6132"
+msgstr "Has perdido tu pata de conejo de la suerte."
+
+msgctxt "object.99.62.0.event.message"
+msgid "fnv:6d1c58b3af6b6e3b"
+msgstr "Al atravesar un viejo cementerio, tus tropas se desmoralizan."
+
+#. same: the release has the same text
+msgctxt "town.115.124.0.name"
+msgid "fnv:b17872df247d94d3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.27.113.0.name"
+msgid "fnv:d4d79e20c18fb691"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.26.63.0.name"
+msgid "fnv:18662143d9552a47"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.86.41.0.name"
+msgid "fnv:93a51158a03e3339"
+msgstr ""
+
+msgctxt "object.13.34.0.bottle.text"
+msgid "fnv:b87a96758e2fc534"
+msgstr "¡Cuidado con las rocas!"
+
+msgctxt "object.72.110.0.artifact.message"
+msgid "fnv:2289912d4a5279de"
+msgstr "Un maravilloso orbe se alza ante ti. Su poder es inmenso. Desgraciadamente, está protegido por cinco Arcángeles, que lo utilizan como balón. ¿Quieres luchar contra ellos para conseguirlo?"
+
+msgctxt "object.87.22.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Tu maestro siempre dijo \"Antes de adentrarse en lo desconocido, debes prepararte para las más duras batallas.\" Tus experiencias te han demostrado que el anciano estaba en lo cierto. Quizá deberías comprobar tus tropas."
+
+msgctxt "object.104.49.0.event.message"
+msgid "fnv:d11b5be91e6a30a4"
+msgstr "Tu maestro siempre dijo \"Es mejor viajar preparado.\" Tenía la mala costumbre de acertar con sus dichos. Quizá deberías comprobar tus tropas."
+
+msgctxt "object.94.115.0.event.message"
+msgid "fnv:a52824962f65f08e"
+msgstr "Tu maestro siempre insistió en la necesidad de viajar con un grupo de tropas bien preparado, para no perder ninguna batalla por fatal de previsión. A lo mejor debieras seguir sus consejos."
+
+msgctxt "object.43.110.0.event.message"
+msgid "fnv:c17f0e2626344a4e"
+msgstr "Durante toda su vida, tu padre decía \"Viaja preparado para lo peor.\" Vivió muchos años, porque siempre siguió sus propios consejos. A lo mejor deberías hacerle caso."
+
+msgctxt "object.60.97.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Tu maestro siempre dijo \"Antes de adentrarse en lo desconocido, debes prepararte para las más duras batallas.\" Tus experiencias te han demostrado que el anciano estaba en lo cierto. Quizá deberías comprobar tus tropas."
+
+msgctxt "object.93.128.1.event.message"
+msgid "fnv:9cd92c8e0f593d4b"
+msgstr "Las tropas echan de menos el exterior. Empiezan a perder las esperanzas de volver a ver la luz del sol."
+
+msgctxt "object.92.128.1.event.message"
+msgid "fnv:cd79262b95f5c467"
+msgstr "Las tropas añoran la luz del día. Empiezan a perder las esperanzas."
+
+msgctxt "event.1.message"
+msgid "fnv:3e932976a1621503"
+msgstr "Los habitantes de Ardintinny se han sublevado y han ahorcado a Lord Thormis. Con los ingresos que les proporciona la Bahía del Medallón, se han proclamado estado independiente. El Rey Magdor ha decretado que quién se haga con la ciudad, podrá controlar la bahía. "
+
+msgctxt "event.2.message"
+msgid "fnv:a6b6cd48285d1f22"
+msgstr "Los otros cuatro lores y tú lucháis por llegar a Ardintinny. Según tus espías, la ciudad está rodeada por cadenas montañosas y frondosos bosques."
+
+msgctxt "event.3.message"
+msgid "fnv:66c1417f664413fc"
+msgstr "Tu consejero te sugiere que explores las tierras cercanas. Algunos alzamientos han provocado un descenso de la producción de recursos. Deberías enviar a alguien que se asegurara de que los campesinos trabajan. De paso, quizás encuentres algún sitio donde reclutar soldados."
+
+msgctxt "event.4.message"
+msgid "fnv:7a7349ab827a8f9b"
+msgstr "Los informes hablan de la aparición de algunas peligrosas criaturas. Mientras estabas en el palacio, se han trasladado al área... ¡qué desconsiderados!"
+
+msgctxt "event.5.message"
+msgid "fnv:3d7a1c598e6bc46e"
+msgstr "Envías unos exploradores para averiguar más cosas sobre los monolitos. Siempre es útil saber si necesitas una virgen, un becerro o algo así para utilizarlo. Debes invertir tus recursos en esta operación."
+
+msgctxt "event.6.message"
+msgid "fnv:7b4090a63e2ea32a"
+msgstr "Dado que hay alguna posibilidad de descubrir un tesoro en el mar, envías una serie de barcos. Te imaginas que vuelven con las bodegas repletas de oro. Inmediatamente, mandas construir seis nuevas embarcaciones."
+
+msgctxt "event.7.message"
+msgid "fnv:3cd723a86e4551db"
+msgstr "Un barco llega a puerto, en mal estado. Los vientos y el clima les empujaron a los arrecifes. Cuentan algo sobre un remolino que les llevó directamente a la Bahía del Medallón, pero no encontraron lugar para echar anclas."
+
+msgctxt "event.8.message"
+msgid "fnv:5214fe7e753539b3"
+msgstr "Los exploradores no han vuelto aún. No deberían tardar tanto en volver de los monolitos. Sólo tenían que ver la forma de activarlos ¿Dónde pueden estar?"
+
+msgctxt "event.9.message"
+msgid "fnv:5e5da60ed4392eb0"
+msgstr "Los exploradores deben estar a punto de regresar..."
+
+msgctxt "event.10.message"
+msgid "fnv:85d220ba0d9d300b"
+msgstr "Otro de tus desafortunados barcos ha regresado a puerto. Está repleto de cristal. Consiguió sortear a duras penas los arrecifes y volver a casa. Encontraron una isla al noroeste donde el cristal abunda. No se quedaron a hablar con sus habitantes."
+
+msgctxt "event.11.message"
+msgid "fnv:4fd5f32b5a0a71f9"
+msgstr "La falta de noticias de tus exploradores te quita el sueño."
+
+msgctxt "event.12.message"
+msgid "fnv:267b8693730ce2b5"
+msgstr "Un explorador ha conseguido regresar. Ha perdido todas sus tropas y gran parte del dinero. \"Hemos viajado a otros reinos, pero no hemos conseguido llegar a Ardintinny. Ha sido una suerte que pudiéramos volver a casa.\" Estas no son las noticias que esperabas."
+
+msgctxt "event.13.message"
+msgid "fnv:84eaffd752b6b772"
+msgstr "Otro explorador, supones que el último, ha conseguido regresar. ¡Consiguió llegar a Ardintinny! Sólo la suerte nos permitirá llegar a la isla que llega hasta Ardintinny. Además, el camino es largo y traicionero."

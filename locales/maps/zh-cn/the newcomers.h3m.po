@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the newcomers.h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:c0937a6c9467fce1"
+msgstr "寸土必争"
+
+msgctxt "map.description"
+msgid "fnv:298180a781c56de4"
+msgstr "这片大陆上的国家实在太多了，现在显得拥挤不堪，你并不是想侵略，只是希望多一点生存空间。"
+
+msgctxt "object.19.13.0.event.message"
+msgid "fnv:21d306ed0f322119"
+msgstr "这儿真是风景如画，看得你都不想离开了。"
+
+msgctxt "object.14.16.0.event.message"
+msgid "fnv:0825af32a42a22c4"
+msgstr "你发现一个硫磺矿，但附近似乎有些异常。 "
+
+msgctxt "object.2.19.0.event.message"
+msgid "fnv:d9e51ca5a8b044db"
+msgstr "你发现那群可怕的怪物已经焚毁了这美丽的城市，你恨得咬牙切齿，发誓一定要它们血债血偿。"
+
+msgctxt "object.24.25.0.event.message"
+msgid "fnv:e604cd3c9ea4af51"
+msgstr "只要注意观察，总会有回报。"
+
+msgctxt "object.33.21.0.event.message"
+msgid "fnv:4f3d0aae73e1fb46"
+msgstr "你还记得小时候父亲带你来这儿玩过，想不到现在已经成了这个模样。"
+
+msgctxt "event.1.message"
+msgid "fnv:35103ce6a623e66f"
+msgstr "在过去的许多年里，这片大陆从未受到过战火的摧残，所以人们安居乐业，生活幸福美满，但是，随之而来的却是毫无节制的生育。现在附近一共有六个国家，矛盾日益激化，你决定为自己的人民争取更多的生存空间。"
+
+msgctxt "event.2.message"
+msgid "fnv:5636a4c5c7087db3"
+msgstr "今天早上，你一起床就发现四周烟雾弥漫，出去一看，竟然是邻近的城镇在燃烧，看来战争已经开始了。"
+
+msgctxt "event.3.message"
+msgid "fnv:b6eb57ce9d821eaf"
+msgstr "根据各地送来的情报，现在大陆上已经打得不可开交了。"
+
+msgctxt "event.4.message"
+msgid "fnv:e30f63d7c305cf94"
+msgstr "据说有一些恐怖的怪物正在某处聚集，准备乘此时机混水摸鱼。"
+
+msgctxt "event.5.message"
+msgid "fnv:caa5fcdeee57a36b"
+msgstr "这些怪物见人就杀，所以你还没有得到它们的具体情报。"
+
+msgctxt "event.6.message"
+msgid "fnv:5aa8c83af3fc2fd2"
+msgstr "这些怪物躲藏的地方非常隐秘，不仔细搜查是找不到的。"
+
+msgctxt "event.7.message"
+msgid "fnv:86cf2902ae561a47"
+msgstr "你对附近另一个国家发了封战书，最好他们看过之后自动投降。"

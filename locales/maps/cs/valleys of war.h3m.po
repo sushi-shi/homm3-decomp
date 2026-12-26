@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: valleys of war.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:1b1b911bbb8a243e"
+msgstr " Údolí války"
+
+msgctxt "map.description"
+msgid "fnv:c3913cb48516f908"
+msgstr "Ty i tví lidé žijete již dlouho ve svém malém údolí. Jste tu už tak dlouho, že tví lidé začínají být nepokojní. Proto ses rozhodl, že podniknete výpravu do okolního světa. Víš, že život tam venku není snadný, a tak se připravujete na nejhorší."
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:aeeffd2c1a933b6e"
+msgstr "Kráčíš po pláži a najednou jsi zahlédl ducha svého dávno mrtvého otce. Po chvilce zjevení zmizelo. V momentě, kdy se duch ztratil, pocítil jsi mrazení v zádech."

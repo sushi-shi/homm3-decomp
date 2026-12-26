@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rise of the phoenix allied.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:b105c44ab5cb06a6"
+msgstr "Der Phoenix erwacht (Team)"
+
+msgctxt "map.description"
+msgid "fnv:5d05884f82079349"
+msgstr "Der Erste Phönix ist in dieser Region wieder auferstanden und unterbrach damit einen schon lange währenden Krieg zwischen zwei verschiedenen Gruppen von Lords. Es wäre ruhmreich, den Phönix zu schlagen. Die andere Seite würde dann mit Sicherheit den Kampf beenden und sich vor den Siegern verneigen."
+
+msgctxt "object.48.58.0.event.message"
+msgid "fnv:60d44fd1296e4fdf"
+msgstr "Feuerelemente springen aus der Lava und greifen an!"
+
+msgctxt "object.50.58.0.monster.message"
+msgid "fnv:4cec50958d8bb935"
+msgstr "Scheinbar hat sich der Erste Phönix stark vermehrt und sie greifen alle sofort an."
+
+msgctxt "event.1.message"
+msgid "fnv:dba7ca4091f12302"
+msgstr "Die Jagd nach dem Phönix geht los! Seid der Erste, der ihn schlägt und erlangt so das Recht, das Gebiet zu regieren! (Oder Ihr könnt es auf die langweilige Tour machen und die andere, gegen Euch verbündete Seite schlagen. Die Wahl liegt bei Euch.)"
+
+msgctxt "event.2.message"
+msgid "fnv:08d27429f3bf536a"
+msgstr "Überall feiern die Leute das, was man nun \"Die große Phönixjagd\" nennt und spenden Gold, um Euch bei Eurer Jagd zu unterstützen."
+
+msgctxt "event.3.message"
+msgid "fnv:b9cca41a825305ff"
+msgstr "Mit all der Phönixhysterie, sind die Verkaufszahlen der neuen PhönixMon-Figuren und anderer Spielsachen zu diesem Thema extrem angestiegen!"
+
+msgctxt "event.4.message"
+msgid "fnv:efbb941dad394e2e"
+msgstr "Feuerelemente, eifersüchtig ob der ganzen Aufmerksamkeit, die ihr Cousin der Phönix erhält, brechen in Eure Geschäfte ein und zerstören die PhönixMon-Figuren  und einige Eurer Ressourcen."
+
+msgctxt "event.5.message"
+msgid "fnv:8ab628557ea53449"
+msgstr "Verärgert über die Unannehmlichkeiten, welche die Feuerelemente anrichten, heuert Ihr einige Wasserelemente an, um es ihnen zu zeigen. Hoffentlich wird es sie so sehr beschäftigen, dass Ihr dem Phönix nachstellen könnt."
+
+msgctxt "event.6.message"
+msgid "fnv:fa1f4a93a3725ff2"
+msgstr "Rauch und Dampf sind über dem Schlachtfeld zu sehen. Es macht den Anschein, als wären die Elemente wirklich sehr beschäftigt. Hoffentlich werdet Ihr von ihnen nie wieder etwas hören."

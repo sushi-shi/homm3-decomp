@@ -1,0 +1,55 @@
+# Where the Simplified Chinese Shadow of Death 3.1 (July 2000) has the
+# messages of the program. It is an unoptimized build, so its code does not
+# lie as Complete's does and tools/compiled_strings.py cannot pair them. The
+# reconstruction of that program (branch decomp-sod-chs-3.1) has each string
+# at its use, marked with the address of the same string in the English
+# Complete program. The words themselves are read from the player's program.
+#
+# code<TAB>address in Heroes3.exe<TAB>file of the reconstruction
+combat.luck.always	007b0cbc	armygrp.cpp
+combat.acid_breath	007cd054	spells.cpp
+kingdom.golems	007c7e24	overview.cpp
+kingdom.elementals	007c7e2c	overview.cpp
+quest.place.underground	007ca608	seerhut.cpp
+campaign.select.title	007bf8c4	customcampaignwindow.cpp
+ending.monsters_defeated	007c6cf4	kb.cpp
+ending.survived	007c6cd8	kb.cpp
+startup.already_running	007c6d8c	kbwin.cpp
+startup.error.title	007c6bac	kb.cpp
+startup.error.failed	007c6a6c	kb.cpp
+startup.error.resources	007c6a7c	kb.cpp
+startup.error.files_missing	007c6aa4	kb.cpp
+exit.error.title	007c6d2c	kb.cpp
+exit.error.message	007c6d5c	kb.cpp
+network.connection.ipx	007c91d4	remote.cpp
+network.connection.modem	007c91c8	remote.cpp
+network.connection.serial	007c91bc	remote.cpp
+random_map.name	007c8bec	rmg.cpp
+random_map.description	007c8b5c	rmg.cpp
+random_map.edition.original	007c8b4c	rmg.cpp
+random_map.edition.first_expansion	007c8b38	rmg.cpp
+random_map.edition.second_expansion	007c8b24	rmg.cpp
+random_map.player_is_human	007c8b14	rmg.cpp
+random_map.town_choice	007c8b08	rmg.cpp
+random_map.water.none	007c8428	rmg.cpp
+random_map.water.normal	007c8420	rmg.cpp
+random_map.water.islands	007c8418	rmg.cpp
+random_map.color.red	007c8410	rmg.cpp
+random_map.color.blue	007c8408	rmg.cpp
+random_map.color.tan	007c8400	rmg.cpp
+random_map.color.green	007c83f8	rmg.cpp
+random_map.color.orange	007c83f0	rmg.cpp
+random_map.color.purple	007c83e8	rmg.cpp
+random_map.color.teal	007c83e0	rmg.cpp
+random_map.color.pink	007c83d8	rmg.cpp
+random_map.town.castle	007c83d0	rmg.cpp
+random_map.town.rampart	007c83c8	rmg.cpp
+random_map.town.tower	007c83c0	rmg.cpp
+random_map.town.inferno	007c83b8	rmg.cpp
+random_map.town.necropolis	007c83b0	rmg.cpp
+random_map.town.dungeon	007c83a8	rmg.cpp
+random_map.town.stronghold	007c83a0	rmg.cpp
+random_map.town.fortress	007c8398	rmg.cpp
+random_map.town.conflux	007c8390	rmg.cpp
+video.needs_65536_colors	007c6e00	kbwin.cpp
+network.connection.tcp_ip	007c91e0	remote.cpp

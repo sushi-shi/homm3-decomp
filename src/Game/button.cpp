@@ -5,6 +5,7 @@
 #include "global.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "language.h"
 #include "message.h"
 #include "mousemgr.h"
 #include "palette.h"
@@ -42,6 +43,14 @@ button::button(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, i32 normal
     endDialog = end;
     hotKeyCodes.push_back(hotkey);
     buttonIcon = ResourceManager::GetSprite(image);
+    // A language's button of another size lies elsewhere.
+    i32 left, top, wide, high;
+    if (language::PlaceOf(image, left, top, wide, high)) {
+        this->x = left;
+        this->y = top;
+        width = wide;
+        height = high;
+    }
 }
 
 button::~button()
@@ -306,22 +315,33 @@ void button::on_sleep(bool goToSleep)
     widget::on_sleep(goToSleep);
 }
 
-textButton::textButton() : button()
+textButton::textButton() : button(), m_arrowButtons(NULL)
 {
 }
 
-textButton::textButton(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, const char* text_, const char* font_name, i32 normal, i32 selected, bool end, i32 hotkey, i32 style, font::TColor new_color)
-    : button()
+textButton::textButton(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, const char* text_, const char* font_name, i32 normal, i32 selected, bool end, i32 hotkey, i32 style, font::TColor new_color, TArrowButtons* arrowButtons)
+    : button(), m_arrowButtons(arrowButtons)
 {
     initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
     Text = text_;
     Font = ResourceManager::GetFont(font_name);
     textColor = new_color;
+    if (arrowButtons)
+        arrowButtons->add(this);
 }
 
 textButton::~textButton()
 {
     ResourceManager::Dispose(Font);
+}
+
+// Each label starts at the size that the ones before it need.
+font& TArrowButtons::size(font& wanted) const
+{
+    font* size = &wanted;
+    for (i32 i = 0; i < m_buttons.size(); ++i)
+        size = &m_buttons[i]->sizeWithin(*size, m_arrow);
+    return *size;
 }
 
 void textButton::Draw() const
@@ -330,7 +350,8 @@ void textButton::Draw() const
         return;
     button::Draw();
     bool dimmed = (status & WIDGET_DIMMED) || (status & WIDGET_DISABLED);
-    Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+    font& size = m_arrowButtons ? m_arrowButtons->size(*Font) : *Font;
+    size.DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
         (status & WIDGET_SELECTED) ? parentWindow->x + x + 1 : parentWindow->x + x,
         (status & WIDGET_SELECTED) ? parentWindow->y + y : parentWindow->y + y - 1,
         width, height,

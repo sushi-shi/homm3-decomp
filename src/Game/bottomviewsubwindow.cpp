@@ -1,4 +1,5 @@
 #include "game.h"
+#include "Platform/Rect.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -199,7 +200,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         3, 2, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
         TQuickHeroWindow::PORTRAIT_ID,
         akHeroTraits[who->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(66, 2, 107, 17, who->name,
+    Widgets.push_back(new textWidget(66, 2, 107, 17, who->get_name(),
         "smalfont.fnt", font::WHITE, TQuickHeroWindow::NAME_ID, font::LEFT_JUSTIFIED));
 
     i32 id = TQuickHeroWindow::ATTACK_ID;
@@ -285,7 +286,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         3, 2, TOWN_PORTRAIT_WIDTH, TOWN_PORTRAIT_HEIGHT,
         TQuickTownWindow::PORTRAIT_ID, "itpt.def",
         which->GetPortraitFrame(false)));
-    Widgets.push_back(new textWidget(66, 1, 107, 16, which->cName.c_str(),
+    Widgets.push_back(new textWidget(66, 1, 107, 16, which->get_name(),
         "smalfont.fnt", font::WHITE, TQuickTownWindow::NAME_ID, font::LEFT_JUSTIFIED));
 
     i32 level = HALL_FRAME_VILLAGE;
@@ -496,7 +497,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
             (*GameText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
             NO_WIDGET_ID, font::CENTER_JUSTIFIED));
         Widgets.push_back(new textWidget(0, 123, 176, 31,
-            gpCurPlayer->cName, "medfont.fnt", font::PRIMARY,
+            gpCurPlayer->get_shown_name(), "medfont.fnt", font::PRIMARY,
             NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     }
 

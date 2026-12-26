@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: valleys of war.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:1b1b911bbb8a243e"
+msgstr "Les Vallées de la Guerre"
+
+msgctxt "map.description"
+msgid "fnv:c3913cb48516f908"
+msgstr "Vous et les vôtres avez vécu trop longtemps dans cette petite vallée. Vous commencez à vouloir vous étendre. Vous décidez de lancer une expédition pour découvrir le monde qui vous entoure. La curiosité est un vilain défaut paraît-il..."
+
+msgctxt "object.7.71.0.event.message"
+msgid "fnv:aeeffd2c1a933b6e"
+msgstr "Alors que vous marchez le long de la plage, vous vous tournez sur la gauche à temps pour voir apparaître le fantôme de votre défunt père. Il disparaît peu après, et vous vous sentez étrangement mal..."

@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unholy quest.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:ec37175cf71ad86e"
+msgstr "La missione sacrilega"
+
+msgctxt "map.description"
+msgid "fnv:4c2821779b6ca330"
+msgstr "Nelle profondità della terra si trovano mostri con aspetti mai visti. Si dice che si stiano preparando a uscire dalle caverne per invadere la superficie. Andate e distruggete i loro malefici eserciti prima che diventino troppo potenti: il mondo conta solo su di voi!"
+
+msgctxt "object.70.68.0.monster.message"
+msgid "fnv:f5e97d8f09f6271f"
+msgstr "Lasciateci venire con voi."
+
+msgctxt "object.72.70.0.monster.message"
+msgid "fnv:c2d7d0ec988d0f48"
+msgstr "Ci uniamo di nostra spontanea volontà al vostro esercito."
+
+msgctxt "object.70.71.0.monster.message"
+msgid "fnv:6ad00a4f97624ace"
+msgstr "Siamo pronti a combattere al vostro fianco."
+
+msgctxt "object.69.74.0.monster.message"
+msgid "fnv:807c0eae71076220"
+msgstr "Non avendo altro da fare, siamo costretti a unirci a voi."
+
+msgctxt "object.67.73.0.sign.text"
+msgid "fnv:e8aa793f7e888484"
+msgstr "\"Noma Flactis Xombuxer\". Un momento... non è che significa: \"Casa dei Demoni del Fuoco?\""
+
+msgctxt "object.66.70.0.artifact.message"
+msgid "fnv:8530b41e754ea27c"
+msgstr "C'è di guardia un folletto. Egli vi dice: \"State lontani, questo oggetto è per il mio Signore. Presto, egli verrà qui e tutto quanto sarà nostro\"."
+
+msgctxt "object.66.80.0.monster.message"
+msgid "fnv:b701847c19a5e843"
+msgstr "Ho raccolto le mie cose e, ora, attendo una nave. Non andrò ancora sottoterra: dovrete passare sul mio cadavere, ma io non parteciperò mai a una missione così folle!!"
+
+msgctxt "object.71.76.0.monster.message"
+msgid "fnv:8607b6a0e7f702be"
+msgstr "Lasciatemi stare. Sono appena scappato dalle caverne e mi sono nascosto in questa foresta. L'unico aiuto là sotto sono i resti dei vivi: cercate le loro ossa, stanno ancora combattendo per liberare la loro anima."
+
+msgctxt "object.130.96.0.monster.message"
+msgid "fnv:4398d28c314bd2fa"
+msgstr "Benvenuto, abbiamo atteso il vostro arrivo. La maggior parte di noi desidera unirsi alla vostra causa, ma nel castello si trovano alcuni che hanno una tale paura che preferirebbero farsi uccidere piuttosto che tornare di sotto. Partiamo, dunque, e prendiamo il necessario per liberare il mondo."
+
+msgctxt "object.130.110.0.sign.text"
+msgid "fnv:37c83133ce359ef1"
+msgstr "I non-morti non sono benvenuti"
+
+msgctxt "object.135.109.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Andatevene con queste ossa! Avete bisogno di un nuovo esercito per combattere sottoterra e siete venuto nel posto giusto. Fate buon uso di tutto quanto e andate a distruggere il malvagio Fiona."
+
+msgctxt "object.132.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Andatevene con queste ossa! Avete bisogno di un nuovo esercito per combattere sottoterra e siete venuto nel posto giusto. Fate buon uso di tutto quanto e andate a distruggere il malvagio Fiona."
+
+msgctxt "object.134.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "Andatevene con queste ossa! Avete bisogno di un nuovo esercito per combattere sottoterra e siete venuto nel posto giusto. Fate buon uso di tutto quanto e andate a distruggere il malvagio Fiona."
+
+msgctxt "object.136.135.0.monster.message"
+msgid "fnv:716865f880021059"
+msgstr "A lungo ci siamo addestrati per questa missione, ma tuttora non siamo ancora sicuri di poterci alleare a creature che hanno combattuto a lungo a fianco dei morti. Fateci pensare."
+
+msgctxt "object.60.125.0.monster.message"
+msgid "fnv:35beafee670fa26e"
+msgstr "Combatteremo al vostro fianco per liberare il mondo sotterraneo da Fiona, a patto che voi e il vostro esercito ci aiuterete a riconquistare questo castello."
+
+msgctxt "object.13.10.1.monster.message"
+msgid "fnv:e94c0635d6d8d6e9"
+msgstr "Oh, le nostre stanche ossa sono state trattate da schiave per trooooppo tempo. Il vostro esercito non ha alcuna possibilità là sotto. Liberateci e fateci combattere al vostro fianco. È l'unica via di scampo."
+
+msgctxt "object.1.23.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "ABBASSATEVI!"
+
+msgctxt "object.9.53.1.monster.message"
+msgid "fnv:f45d07ca35e3046c"
+msgstr "Presto! Abbiamo preso una delle guarnigioni e molti aspettano di unirsi a voi."
+
+msgctxt "object.24.134.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "ABBASSATEVI!"
+
+msgctxt "object.57.100.1.monster.message"
+msgid "fnv:f1e9c9f61a668dcb"
+msgstr "Seguite lo zolfo."
+
+msgctxt "object.93.133.1.monster.message"
+msgid "fnv:e1be227f50271742"
+msgstr "Perché avete richiesto l'aiuto dei morti? Si dovrebbero lasciare stare tutte queste ossa. Combattete, quindi seguite questo tunnel, che porta alla Terra della Benedizione. Dovete venire purificati! "
+
+msgctxt "object.67.106.1.sign.text"
+msgid "fnv:1f6b8a40b6b9b30c"
+msgstr "Non fidatevi degli scheletri"
+
+msgctxt "object.62.105.1.monster.message"
+msgid "fnv:96909753ac246735"
+msgstr "Vi abbiamo aiutato in tutti i modi possibili, ma dovete stare lontani da qui. ANDATEVENE!"
+
+msgctxt "object.90.54.1.sign.text"
+msgid "fnv:a77eee285b19b3a9"
+msgstr "ATTENTI, SONO VIVO!"
+
+msgctxt "object.25.18.1.monster.message"
+msgid "fnv:782275513bbb3d79"
+msgstr "Bene, ci avete trovato. Ci siamo nascosti in quest'angolo con la speranza che i nostri esploratori vi avrebbero scovato."
+
+msgctxt "object.79.67.1.sign.text"
+msgid "fnv:42817c996f9fe0af"
+msgstr "Scorciatoia, per di qui!"
+
+msgctxt "object.67.90.1.monster.message"
+msgid "fnv:363b9a5e806a25af"
+msgstr "Vergognatevi! Non seguite lo zolfo, bensì le gemme, così da raggiungere la salvezza!"

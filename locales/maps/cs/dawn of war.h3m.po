@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dawn of war.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:1e3564d98c45cf92"
+msgstr "Počátek války"
+
+msgctxt "map.description"
+msgid "fnv:19af86446706d0f0"
+msgstr "Povídá se, že barbaři jsou připraveni na blížící se válku. Zdá se, že dnešek je tím dnem, na který čekali. Zaútočili na první města a válka začala zuřit po celé zemi. Je na tobě, abys dokázal ovládnout všechny."
+
+msgctxt "object.0.1.0.event.message"
+msgid "fnv:df4347f2adcac92c"
+msgstr "Když ses prodíral hustým křovím, našel jsi napůl pohřbenou kostru. Pomyslel sis, že nebožtík by si zasloužil lepší místo odpočinku, a tak jsi nařídil kostru vykopat a pořádně pohřbít. Asi po třech hodinách je práce ukončena. Když zasypáváš hrob, všimneš si, že v hlíně se něco zalesklo. Vyhrabals to a očistil. Ke svému úžasu jsi zjistil, že jsi našel nádherný meč."
+
+msgctxt "event.1.message"
+msgid "fnv:b4312416d6b05e61"
+msgstr "Barbaři jsou připraveni na blížící se válku. Před několika dny začalo jejich tažení k ovládnutí tohoto světa. Když to zjistili ostatní vládci, chystají si zbraně a připravují své armády. Měl bys teď všem dokázat, že dokážeš ovládnout celou zemi."

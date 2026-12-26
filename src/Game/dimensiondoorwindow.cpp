@@ -173,12 +173,12 @@ i32 TSkuttleBoatWindow::WindowHandler(message& msg)
     i32 mouseX = msg.mouseX;
     i32 mouseY = msg.mouseY;
 
-    BOOL exitFlag = FALSE;
+    bool exitFlag = false;
     switch (msg.id) {
     case MESSAGE_KEY_DOWN:
         if (msg.codeX == KEYCODE_ESCAPE) {
             gpWindowManager->dialogReturn = MAP_SPELL_TARGET_NONE;
-            exitFlag = TRUE;
+            exitFlag = true;
         }
         break;
 
@@ -187,13 +187,13 @@ i32 TSkuttleBoatWindow::WindowHandler(message& msg)
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.codeY == MAP_ID) {
                 gpWindowManager->dialogReturn = MAP_SPELL_TARGET_NONE;
-                exitFlag = TRUE;
+                exitFlag = true;
             }
             break;
         case widget::WIDGET_SELECT:
             if (msg.codeY == MAP_ID
                 && gpWindowManager->dialogReturn == MAP_SPELL_TARGET_READY)
-                exitFlag = TRUE;
+                exitFlag = true;
             break;
         }
         break;

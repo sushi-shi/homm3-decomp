@@ -74,6 +74,26 @@ public:
     void Encode(TEncodingMethod method);
     virtual ~CSpriteFrame();
     void clear();
+    // Whether the frame, found in the cache by its name, is this picture.
+    bool IsImage(i32 method, i32 width, i32 height, i32 croppedWidth, i32 croppedHeight,
+                 i32 croppedX, i32 croppedY, const TPixel* data, i32 size) const;
+
+    // Exchange pixels with the same frame of another copy of its sprite,
+    // as a language switch does.
+    void swap_content(CSpriteFrame& other)
+    {
+        swap_resource_value(DataSize, other.DataSize);
+        swap_resource_value(ImageSize, other.ImageSize);
+        swap_resource_value(EncodingMethod, other.EncodingMethod);
+        swap_resource_value(Width, other.Width);
+        swap_resource_value(Height, other.Height);
+        swap_resource_value(CroppedWidth, other.CroppedWidth);
+        swap_resource_value(CroppedHeight, other.CroppedHeight);
+        swap_resource_value(CroppedX, other.CroppedX);
+        swap_resource_value(CroppedY, other.CroppedY);
+        swap_resource_value(Pitch, other.Pitch);
+        swap_resource_value(map, other.map);
+    }
 
     virtual i32 get_memory_usage() const;
     void Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,

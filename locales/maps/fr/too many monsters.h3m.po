@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: too many monsters.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:a7186f2f6259399b"
+msgstr "Trop de Monstres"
+
+msgctxt "map.description"
+msgid "fnv:fe705b35262018a6"
+msgstr "Des monstres attaquent toutes les villes du royaume, et le roi a offert une récompense à celui qui pourra forcer chaque créature à se rallier à sa bannière, ce qui obligerait  les monstres à respecter la loi."
+
+msgctxt "event.1.message"
+msgid "fnv:0f1f07de182b05c4"
+msgstr "Des monstres sont en train de prendre le contrôle de cette région. Leur nombre dépasse celui des habitants, et ils attaquent nos villes pour trouver des endroits où s'installer. Le Roi offre un million de pièces d'or au seigneur qui sera capable de ranger sous sa bannière toutes les créatures habitant ces lieux pour forcer les monstres à respecter la loi. Trois autres seigneurs sont en lice mais vous êtes certain d'être celui qui sauvera le royaume. "

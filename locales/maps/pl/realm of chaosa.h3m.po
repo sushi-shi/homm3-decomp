@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: realm of chaosa.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:d2b3528920e83c6a"
+msgstr "Królestwo Chaosu (sojusz)"
+
+msgctxt "map.description"
+msgid "fnv:1024416201dbf632"
+msgstr "Dobro chce zniszczyć Zło, neutralne królestwa chcą wszystkiego dla siebie, a Zło chce zniszczyć świat!  Każdy oczywiście ma swój własny plan..."
+
+msgctxt "object.9.7.0.sign.text"
+msgid "fnv:97998c13a9cd20c2"
+msgstr "Za lodową krainą znajduje się wejście do podziemnego świata. Niech żyją siły jasności!"
+
+msgctxt "object.48.3.0.monster.message"
+msgid "fnv:e363c68364b943d0"
+msgstr "Widzisz jak bawią się błyszczącym naszyjnikiem i dochodzisz do wniosku, że chcesz go mieć."
+
+msgctxt "object.57.62.0.sign.text"
+msgid "fnv:bce5a97ebc351a50"
+msgstr "Tędy po lepsze wojsko."
+
+msgctxt "object.46.34.1.sign.text"
+msgid "fnv:5abe3299fa88e129"
+msgstr "Teren prywatny. Wejście oznacza pewną śmierć!"
+
+msgctxt "object.51.65.1.sign.text"
+msgid "fnv:b76e4f435a66b9a1"
+msgstr "Uwaga kieszonkowcy."
+
+msgctxt "object.9.22.1.event.message"
+msgid "fnv:3b64b4e6027ca14f"
+msgstr "Rozegrała się tutaj wielka bitwa. Potężny rycerz walczył tu przeciwko siłom Zła i został pokonany. Umierając przeklął ciemność. Skutki tego przekleństwa są odczuwalne po dziś dzień."
+
+msgctxt "object.23.39.1.event.message"
+msgid "fnv:97e2abc4f5d3dc4d"
+msgstr "Odkrywsz krainę która dostarcza mocy zielonemu światu podziemi. Oto źródło potęgi Shangri-La."
+
+msgctxt "object.18.43.1.sign.text"
+msgid "fnv:9d98ed38b606737c"
+msgstr "500 złotych monet kary za śmiecenie na terenie Shangri-La."
+
+msgctxt "object.18.38.1.event.message"
+msgid "fnv:498c1a086eddecdb"
+msgstr "Właśnie zdecydowanym ruchem strząsasz z miecza wnętrzności wrogów, gdy z zarośli wyskakuje podejrzanie wyglądający Elf.  Krzywiąc się oznajmia, \"Ostrzegaliśmy, nie wolno śmiecić w Shangri-La! To cię będzie kosztować 500 złotych monet.\" Nie oponując ze wstydu, uiszczasz karę."
+
+msgctxt "object.23.43.1.sign.text"
+msgid "fnv:f930268da0e7ca66"
+msgstr "Witamy w Shangri-La."
+
+msgctxt "event.1.message"
+msgid "fnv:f7ca1282b62859a3"
+msgstr "Każdy z twoich sąsiadów ma swoje własne plany dotyczące pokonania zła na świecie. Różnica zdań jest tak duża że zanim zabierzesz się za zło, musisz pokonać swoich sąsiadów!"
+
+msgctxt "event.2.message"
+msgid "fnv:e17297c0cec78d4f"
+msgstr "Już miałeś nadzieję, że udało ci się znaleźć sprzymierzeńca, ale okazało się że on tez chce zdobyć wszystko dla siebie. Trzeba dać mu porządną lekcję!"
+
+msgctxt "event.3.message"
+msgid "fnv:a219376a41b99307"
+msgstr "Przez wiele lat ty i twoi sąsiedzi dyskutowaliście na ciekawy temat 'Jak podbić świat'. Ponieważ nie udało się wam uzgodnić wspólnego planu zdecydowałeś, że trzeba się ich po prostu pozbyć."

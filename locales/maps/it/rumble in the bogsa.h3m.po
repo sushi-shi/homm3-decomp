@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogsa.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:f7f8b5beec4c27aa"
+msgstr "Lotta nelle paludi (Alleati)"
+
+msgctxt "map.description"
+msgid "fnv:5342f8004c89f7fa"
+msgstr "Un classico caso del motto \"l'erba del vicino è sempre più verde\". Assieme ai vostri alleati, dovete prima sistemare i vostri fastidiosi vicini, indi attraversare una palude e fare guerra ai vostri nemici, con lo scopo di impadronirvi delle immense ricchezze che si trovano nella regione."
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "Guardando questo posto, vi rendete conto che siete probabilmente le prime creature a mettere piede qui nel corso dei secoli. Un brivido nella schiena vi dà una strana sensazione."
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "Avete sempre condotto una vita pacifica, coesistendo tranquillamente con i vostri vicini in una modesta zona costiera del mondo, la cui caratteristica più interessante era quella di confinare con una desolata palude."
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "Un giorno, con grande sorpresa di tutti, un viaggiatore sbucò dalla palude, narrando non solo di ricchezze all'interno della stessa, ma anche di una terra fantastica dall'altra parte! Ansioso di saperne di più a riguardo, inviaste degli esploratori nella palude, ma essi non fecero mai più ritorno."
+
+msgctxt "event.4.message"
+msgid "fnv:57cb6a66882dc081"
+msgstr "All'inizio pensavate che gli esploratori si fossero persi, ma in seguito vi venne una simpatica idea: che le terre al di là della palude fossero così incredibili da indurli a rimanervi? Immediatamente, ne parlaste al vostro vicino ed egli è d'accordo con voi."
+
+msgctxt "event.5.message"
+msgid "fnv:db9561587bf737a3"
+msgstr "Prima ancora che vi rendiate conto di cosa stia succedendo, vi trovate all'interno di un'alleanza per conquistare quelle fantastiche terre e spartirvele con il vostro vicino."

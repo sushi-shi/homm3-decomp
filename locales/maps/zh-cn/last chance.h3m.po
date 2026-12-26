@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: last chance.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:83f0de2d8d39432b"
+msgstr "殊死一搏"
+
+msgctxt "map.description"
+msgid "fnv:2be5ed4c6640cf7b"
+msgstr "至高无上的国王早就看不惯各个领主在这个地方自相残杀。他决定只让其中一个领主全权管理这个地区。这个决定竟然引起了更加惨烈的血战，谁都想成为这里唯一的统治者。"
+
+msgctxt "object.2.13.0.monster.message"
+msgid "fnv:fb5a36b6526e5ba1"
+msgstr "一群怪兽负责守卫这些资源。他们傲慢无礼，丑态百出，真该好好教训一下它们！"
+
+msgctxt "object.3.16.0.monster.message"
+msgid "fnv:429d32e2fe76f3e0"
+msgstr "这些怪兽是格哈德雇佣的卫兵。它们会杀死靠近这个矿藏的所有人。"
+
+msgctxt "object.6.23.0.monster.message"
+msgid "fnv:b629f1979e69d134"
+msgstr "这些怪兽是塔勒顿手下的卫兵。它们不准任何人靠近这个矿藏。"
+
+msgctxt "object.10.12.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "一队卫兵负责守卫这些资源。他们竟公然向你挑战。你决定给他们点颜色看看！"
+
+msgctxt "object.34.4.0.monster.message"
+msgid "fnv:5d48d843f3d0891a"
+msgstr "这些怪物是格哈德雇佣的卫兵，负责守卫这个地方。"
+
+msgctxt "object.25.25.0.monster.message"
+msgid "fnv:fb5a36b6526e5ba1"
+msgstr "一队卫兵负责守卫这些资源。他们竟公然向你挑战。你决定给他们点颜色看看！"
+
+msgctxt "object.12.24.0.monster.message"
+msgid "fnv:1f74a5fbb5bf9cc8"
+msgstr "巴德尼的部队要在半路上伏击你。"
+
+msgctxt "object.19.32.0.monster.message"
+msgid "fnv:a1cebef88540c762"
+msgstr "这些怪兽是瑞斯腾手下的卫兵。它们不准任何人靠近这个矿藏。"
+
+msgctxt "object.31.35.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "一队卫兵负责守卫这些资源。他们竟公然向你挑战。你决定给他们点颜色看看！"
+
+msgctxt "object.30.10.0.monster.message"
+msgid "fnv:226f9fffe5f48ec2"
+msgstr "这些怪兽是瑞斯腾手下的卫兵。它们不准任何人通过这里。"
+
+msgctxt "object.22.18.1.monster.message"
+msgid "fnv:43b6d85adc8d0fea"
+msgstr "这些怪兽是塔勒顿手下的卫兵。它们不准任何人进入这个地方。"
+
+msgctxt "object.12.7.1.monster.message"
+msgid "fnv:5fada729a27df766"
+msgstr "这些怪兽是巴德尼雇佣的卫兵。它们不准任何人进入这个地方。"
+
+msgctxt "event.1.message"
+msgid "fnv:2bf94bc58a2a7714"
+msgstr "今天你收到国王的消息。他很不满意你和其它领主在这个地方自相残杀，挑起连年的战乱。如此下去，只会削弱各自的兵力，一旦有外敌来犯，岂不是一场灾难。于是他下令，要是两个月后还没有一个领主能够统一这个地区，他就要在宫廷里任命一个大臣来全权管理这个地区，并且处死这里所有的领主。国王陛下还预祝你能完成统一大业。"
+
+msgctxt "event.2.message"
+msgid "fnv:261a84ead210f419"
+msgstr "收到国王的来信后，你盛情招待了国王的信使。你向他保证，两个月后将只有自己一个领主能够去迎接国王的驾临。饭后，你马上召集人马，踏上了统一天下的征途。"
+
+msgctxt "event.3.message"
+msgid "fnv:cbdf01d92fdef57a"
+msgstr "有了国王的命令，你终于可以大展拳脚了。其实那些白痴领主根本不是你的对手，以前和他们交手，还心存顾忌，这次他们可要倒大霉了。"
+
+msgctxt "event.4.message"
+msgid "fnv:f183b74a9b1b9fa1"
+msgstr "领主巴德尼和格哈德的领地与你接壤，穿越他们的领地才能到达塔勒顿的地盘。巴德尼的战旗是蓝色，格哈德是绿色，塔勒顿是褐色。"
+
+msgctxt "event.5.message"
+msgid "fnv:548ca37d64ba77b8"
+msgstr "领主瑞斯腾和塔勒顿的领地与你接壤，穿越他们的领地才能到达格哈德的地盘。瑞斯腾的战旗是红色，格哈德是绿色，塔勒顿是褐色。"
+
+msgctxt "event.6.message"
+msgid "fnv:dc8f0c2166d66cd1"
+msgstr "领主巴德尼和格哈德的领地与你接壤，穿越他们的领地才能到达瑞斯腾的地盘。巴德尼的战旗是蓝色，格哈德是绿色，瑞斯腾是红色。"
+
+msgctxt "event.7.message"
+msgid "fnv:adef1154c02e0983"
+msgstr "领主瑞斯腾和塔勒顿的领地与你接壤，穿越他们的领地才能到达巴德尼的地盘。瑞斯腾的战旗是红色，格哈德是绿色，巴德尼是蓝色。"
+
+msgctxt "event.8.message"
+msgid "fnv:d35deefef4620023"
+msgstr "今天巡逻部队报告说前些天有一队敌军竟然装扮成自己的军队发动突袭，占领了一处重要的矿藏资源。你立刻下令各处矿藏加紧守卫，在国王到来以前不准任何人进入，即使你也不例外。"
+
+msgctxt "event.9.message"
+msgid "fnv:64b3873e87f2f8dd"
+msgstr "今天你因为手下的无能大发雷霆。为了攻占塔勒顿的一处矿藏资源，你命令手下装扮成他们军队的模样企图偷偷潜入那个地方。可惜他们竟被人察觉，一个都没逃回来。说不定对手也会用同样的方法来对付你。你命令各个矿藏严加守卫，在国王驾临前不准任何人进入。"
+
+msgctxt "event.10.message"
+msgid "fnv:232e69da075c3cfd"
+msgstr "你手下一个谋士再次提醒你离国王的限期只有一个月了。你再也受不了他的多嘴多舌，把他的头砍了下来。事后你的心情好了许多，紧张的神经似乎得到了放松。"
+
+msgctxt "event.11.message"
+msgid "fnv:3f7199b900ec7768"
+msgstr "在今天早上的军事会议上部下们提醒你离国王的限期只有一个月了。你告诉他们自己已经成竹在胸，等到战争胜利后会大大犒赏他们。诸位将领不禁兴高采烈，士气大振。"
+
+msgctxt "event.12.message"
+msgid "fnv:9d8a7a435b0aa501"
+msgstr "你考虑再三，决定借助邪恶势力的部队击败你的对手。虽然这样做花费巨大，而且名声也不大好听。但限期已近，顾不了这么多了。"
+
+msgctxt "event.13.message"
+msgid "fnv:aeff92848b9c86c9"
+msgstr "今天竟有人胆敢进攻你的宝藏。敌人行动迅捷，火力强大，全无以往萎靡不振的模样。不过只要你亲自出手，他们的死期就快到了。"

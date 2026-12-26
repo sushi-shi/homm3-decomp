@@ -4,6 +4,8 @@
 
 #include "town.h"
 
+#include "owntext.h"
+
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "castle.h"
@@ -23,6 +25,8 @@
 #include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
+#include "Platform/Random.h"
+#include "packed_words.h"
 
 // The weekly growth each horde building adds, in base and upgrade
 // pairs; initialize_hordes fills in each upgrade entry and both dwelling
@@ -298,10 +302,10 @@ i32 town::load(TAbstractFile* infile, i32 saveVersion)
         nameLength = read_ushort(infile);
         infile->read(gText, nameLength);
         gText[nameLength] = 0;
-        cName = gText;
+        cName = std::string(gText);
     } else {
         infile->read(gText, g_townNameFixedLength);
-        cName = gText;
+        cName = std::string(gText);
     }
 
     count = infile->read(population, sizeof(population));
@@ -420,8 +424,8 @@ i32 town::save(TAbstractFile* outfile)
     if (count < sizeof(char_buffer))
         return -1;
 
-    write_ushort(outfile, cName.length());
-    outfile->write(cName.c_str(), cName.length());
+    write_ushort(outfile, cName.original().length());
+    outfile->write(cName.original().c_str(), cName.original().length());
 
     count = outfile->write(population, sizeof(population));
     if (count < sizeof(population))
@@ -510,7 +514,7 @@ void town::SetSummoningGenerator()
 
     if (creatureCount == 0)
         return;
-    creatureCount = rand() % creatureCount;
+    creatureCount = platform::msvcRand() % creatureCount;
     for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i) {
         if (thisGenerator.type[i] != eCreatureNone
             && creatureCount-- == 0)
@@ -623,6 +627,11 @@ town::town()
     builtThisTurn = 0;
     ManaVortexFull = true;
     summoningType = eCreatureNone;
+    // A saved game holds these also for a town that has no use for them.
+    summoningPopulation = 0;
+    threatening_heroes = 0;
+    bIsGrouped = 0;
+    std::fill_n(&townSpells[0][0], sizeof(townSpells) / sizeof(townSpells[0][0]), eSpellNone);
 }
 
 void town::initialize_hordes()
@@ -1286,7 +1295,7 @@ static void show_building_rewards(const town* this_town,
         msg += GetBuildingName(this_town->GetTownType(), rewards[i].qualifier);
     }
     msg = format_string((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
-                         this_town->cName.c_str(), msg.c_str());
+                         this_town->get_name(), msg.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
         extended_dialog(msg.c_str(), rewards);
@@ -1302,8 +1311,8 @@ static void show_creature_rewards(const town* this_town,
     i32 count;
     std::string msg;
     for (i = 0; i < rewards.size(); i++) {
-        count = HIWORD(rewards[i].qualifier);
-        const TCreatureType creature = TCreatureType(LOWORD(rewards[i].qualifier));
+        count = highWord(rewards[i].qualifier);
+        const TCreatureType creature = TCreatureType(lowWord(rewards[i].qualifier));
         if (i > 0) {
             if (i == rewards.size() - 1)
                 msg += (*GameText)[GENERAL_TEXT_LIST_AND];
@@ -1313,9 +1322,9 @@ static void show_creature_rewards(const town* this_town,
         }
         msg += GetArmyName(creature, count);
     }
-    count = HIWORD(rewards[0].qualifier);
+    count = highWord(rewards[0].qualifier);
     msg = format_string((*GameText)[GENERAL_TEXT_EVENT_CREATURES_FORMAT],
-                         count, msg.c_str(), this_town->cName.c_str());
+                         count, msg.c_str(), this_town->get_name());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
         extended_dialog(msg.c_str(), rewards);
@@ -1368,14 +1377,14 @@ void town::give_event_reward(const TTownEvent& thisEvent)
                 population[i + kNumCreatureTypesPerTown] +=
                     thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
-                reward.qualifier = MAKELONG(
+                reward.qualifier = packWords(
                     gDwellingType[townType][i + kNumCreatureTypesPerTown],
                     thisEvent.generatorBonuses[i]);
                 rewards.push_back(reward);
             } else if (HasBuilding(DWELLING_0_ID + i, true)) {
                 population[i] += thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
-                reward.qualifier = MAKELONG(gDwellingType[townType][i],
+                reward.qualifier = packWords(gDwellingType[townType][i],
                                             thisEvent.generatorBonuses[i]);
                 rewards.push_back(reward);
             }
@@ -1723,6 +1732,17 @@ void town::PlaceInMap(THeroID hero_id, i32 player_id, bool reset_flags)
 TTerrainType town::GetNativeTerrain() const
 {
     return townManager::GetNativeTerrain(GetTownType());
+}
+
+const char* town::get_name() const
+{
+    const type_point place(mapX, mapY, mapZ);
+    const char* original = cName.original().c_str();
+    const char* translated = language::Translated(original, MAP_TEXT_TOWN_NAME, place);
+    const char* own = language::TownName(translated ? translated : original, GetTownType());
+    if (own)
+        return own;
+    return translated ? translated : cName.shown(MAP_TEXT_TOWN_NAME, place);
 }
 
 const char* town::GetTypeName() const

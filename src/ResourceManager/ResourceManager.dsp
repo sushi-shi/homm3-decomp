@@ -41,8 +41,8 @@ RSC=rc.exe
 # PROP Output_Dir "Release"
 # PROP Intermediate_Dir "Release"
 # PROP Target_Dir ""
-# ADD BASE CPP /nologo /MT /GR /GX /O2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /YX /c
-# ADD CPP /nologo /MT /GR /GX /O2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /YX /c
+# ADD BASE CPP /nologo /MT /GR /GX /O2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\Platform\Windows\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /YX /c
+# ADD CPP /nologo /MT /GR /GX /O2 /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\Platform\Windows\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /YX /c
 LIB32=link.exe -lib
 # ADD BASE LIB32 /nologo
 # ADD LIB32 /nologo /out:"Release\Libraries.lib"
@@ -63,6 +63,14 @@ SOURCE=.\bitmap24.cpp
 # Begin Source File
 
 SOURCE=.\bitmap816.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\charset.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\codepage.cpp
 # End Source File
 # Begin Source File
 
@@ -92,6 +100,10 @@ SOURCE=.\genericresource.cpp
 
 SOURCE=.\lodfile.cpp
 # ADD CPP /Gr
+# End Source File
+# Begin Source File
+
+SOURCE=.\messages.cpp
 # End Source File
 # Begin Source File
 
@@ -139,6 +151,10 @@ SOURCE=..\..\include\ResourceManager\bitmap816.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\ResourceManager\charset.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\byteorder.h
 # End Source File
 # Begin Source File
@@ -176,6 +192,10 @@ SOURCE=..\..\include\ResourceManager\hsv.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\lodfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\messages.h
 # End Source File
 # Begin Source File
 

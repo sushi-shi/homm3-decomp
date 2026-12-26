@@ -451,7 +451,7 @@ void type_sacrifice_window::create_creature_widgets(
 
     buffer = format_string(
         (*GameText)[GENERAL_TEXT_HERO_CREATURES_FORMAT],
-        current_hero->name);
+        current_hero->get_name());
 
     currentTextWidget = new textWidget(
         28, 21, 256, 18, buffer.c_str(), "smalfont.fnt",

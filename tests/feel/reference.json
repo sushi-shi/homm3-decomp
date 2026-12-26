@@ -1,0 +1,250 @@
+{
+ "date": "2026-12-23",
+ "load": [
+  18.18115234375,
+  45.51318359375
+ ],
+ "original": {
+  "footsteps' end to the last step's picture": {
+   "count": 3,
+   "longest": -0.008,
+   "median": -0.009,
+   "p5": -0.01,
+   "p95": -0.008,
+   "p99": -0.008
+  },
+  "game's clock, ms lost per minute": {
+   "count": 3,
+   "longest": 0.17085813018914162,
+   "median": 0.03249510067940857,
+   "p5": -0.049471549968825135,
+   "p95": 0.17085813018914162,
+   "p99": 0.17085813018914162
+  },
+  "key C, spell book to picture": {
+   "count": 9,
+   "longest": 82.818,
+   "median": 74.487,
+   "p5": 66.689,
+   "p95": 82.818,
+   "p99": 82.818
+  },
+  "key O, options to picture": {
+   "count": 9,
+   "longest": 415.586,
+   "median": 74.007,
+   "p5": 70.772,
+   "p95": 415.586,
+   "p99": 415.586
+  },
+  "map button, press to picture": {
+   "count": 12,
+   "longest": 9.707,
+   "median": 1.559,
+   "p5": 1.124,
+   "p95": 9.707,
+   "p99": 9.707
+  },
+  "map button, press to sound started": {
+   "count": 12,
+   "longest": 8.592,
+   "median": 0.421,
+   "p5": 0.347,
+   "p95": 8.592,
+   "p99": 8.592
+  },
+  "map button, release to picture": {
+   "count": 12,
+   "longest": 10.445,
+   "median": 0.6295,
+   "p5": 0.47,
+   "p95": 10.445,
+   "p99": 10.445
+  },
+  "menu button, press to picture": {
+   "count": 24,
+   "longest": 31.211,
+   "median": 1.7429999999999999,
+   "p5": 1.367,
+   "p95": 6.262,
+   "p99": 31.211
+  },
+  "menu button, press to sound heard": {
+   "count": 24,
+   "longest": 190.338,
+   "median": 137.68400000000003,
+   "p5": 94.268,
+   "p95": 187.58,
+   "p99": 190.338
+  },
+  "menu button, press to sound started": {
+   "count": 24,
+   "longest": 28.117,
+   "median": 0.5005,
+   "p5": 0.357,
+   "p95": 2.53,
+   "p99": 28.117
+  },
+  "menu button, release to picture": {
+   "count": 24,
+   "longest": 28.837,
+   "median": 0.6859999999999999,
+   "p5": 0.484,
+   "p95": 3.985,
+   "p99": 28.837
+  },
+  "not seen: town button, press to picture": {
+   "count": 6,
+   "longest": 0,
+   "median": 0.0,
+   "p5": 0,
+   "p95": 0,
+   "p99": 0
+  },
+  "not seen: town button, press to sound started": {
+   "count": 6,
+   "longest": 0,
+   "median": 0.0,
+   "p5": 0,
+   "p95": 0,
+   "p99": 0
+  },
+  "others' turn, longest still picture": {
+   "count": 3,
+   "longest": 3389.409,
+   "median": 3356.293,
+   "p5": 3338.862,
+   "p95": 3389.409,
+   "p99": 3389.409
+  },
+  "picture interval, fighting": {
+   "count": 1367,
+   "longest": 129.588,
+   "median": 66.992,
+   "p5": 57.989,
+   "p95": 100.086,
+   "p99": 101.248
+  },
+  "picture interval, scrolling": {
+   "count": 745,
+   "longest": 72.903,
+   "median": 56.445,
+   "p5": 3.464,
+   "p95": 70.078,
+   "p99": 71.021
+  },
+  "picture interval, walking": {
+   "count": 46,
+   "longest": 182.859,
+   "median": 46.998999999999995,
+   "p5": 3.575,
+   "p95": 74.629,
+   "p99": 182.859
+  },
+  "pointer in a town to picture": {
+   "count": 48,
+   "longest": 31.934,
+   "median": 16.2315,
+   "p5": 0.758,
+   "p95": 31.036,
+   "p99": 31.934
+  },
+  "pointer in the menu to picture": {
+   "count": 36,
+   "longest": 30.912,
+   "median": 13.887,
+   "p5": 1.425,
+   "p95": 27.708,
+   "p99": 30.912
+  },
+  "pointer on the map to picture": {
+   "count": 48,
+   "longest": 117.025,
+   "median": 17.3335,
+   "p5": 1.245,
+   "p95": 32.698,
+   "p99": 117.025
+  },
+  "right-click popup to picture": {
+   "count": 18,
+   "longest": 13.976,
+   "median": 1.1535000000000002,
+   "p5": 0.818,
+   "p95": 13.976,
+   "p99": 13.976
+  },
+  "sound started to heard": {
+   "count": 59,
+   "longest": 189.858,
+   "median": 140.061,
+   "p5": 93.776,
+   "p95": 185.004,
+   "p99": 189.858
+  },
+  "sound to its picture, fighting": {
+   "count": 21,
+   "longest": 1.411,
+   "median": -0.024,
+   "p5": -1.196,
+   "p95": 1.164,
+   "p99": 1.411
+  },
+  "sound to its picture, walking": {
+   "count": 3,
+   "longest": 1.844,
+   "median": 1.176,
+   "p5": 1.112,
+   "p95": 1.844,
+   "p99": 1.844
+  },
+  "spell book's page turn, start to end": {
+   "count": 3,
+   "longest": 606.762,
+   "median": 603.647,
+   "p5": 603.194,
+   "p95": 606.762,
+   "p99": 606.762
+  },
+  "town button, press to picture": {
+   "count": 6,
+   "longest": 6.013,
+   "median": 1.9875,
+   "p5": 1.652,
+   "p95": 6.013,
+   "p99": 6.013
+  },
+  "town button, press to sound started": {
+   "count": 6,
+   "longest": 4.905,
+   "median": 1.085,
+   "p5": 0.53,
+   "p95": 4.905,
+   "p99": 4.905
+  },
+  "town button, release to picture": {
+   "count": 12,
+   "longest": 14.455,
+   "median": 1.682,
+   "p5": 0.377,
+   "p95": 14.455,
+   "p99": 14.455
+  },
+  "town opens to picture": {
+   "count": 12,
+   "longest": 197.464,
+   "median": 29.8125,
+   "p5": 7.04,
+   "p95": 197.464,
+   "p99": 197.464
+  },
+  "walk's sound, start to end": {
+   "count": 3,
+   "longest": 467.139,
+   "median": 454.419,
+   "p5": 453.335,
+   "p95": 467.139,
+   "p99": 467.139
+  }
+ },
+ "rounds": 3
+}

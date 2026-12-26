@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dead and buried.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:3a3374c5a35614cb"
+msgstr "Умершие и погребённые"
+
+msgctxt "map.description"
+msgid "fnv:47758c853738028e"
+msgstr "С кем сразишься сначала - с мертвецом или погребённым?"

@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: darwin's prize.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:1168fc10691c6f2c"
+msgstr "Nagroda Darwina"
+
+msgctxt "map.description"
+msgid "fnv:316ef70787a1a276"
+msgstr "Czterech władców walczy o panowanie nad tą ziemią. Przetrwa tylko najsilniejszy. Zniszcz rywali, zanim oni zrobią to z tobą. Będziesz walczyć z co najmniej jednym, a zapewne nawet z dwoma innymi władcami. Nie daj się zatem zaskoczyć."
+
+#. same: the release has the same text
+msgctxt "town.5.4.0.name"
+msgid "fnv:509dd40b53de9c83"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.4.47.0.name"
+msgid "fnv:ffbc1dae02b3f3ca"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.69.50.0.name"
+msgid "fnv:fbb607fe28bf1598"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.47.66.0.name"
+msgid "fnv:e0b151199227559d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.57.6.0.name"
+msgid "fnv:0e16e1c294a495c8"
+msgstr ""

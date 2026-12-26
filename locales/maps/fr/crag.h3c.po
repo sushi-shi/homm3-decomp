@@ -1,0 +1,410 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: crag.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:6cd5b26462e69134"
+msgstr "Tranche et Taille"
+
+msgctxt "campaign.description"
+msgid "fnv:52bacfa0c1273ff0"
+msgstr "Crag Hack, nouvellement arrivé en Erathia et à la recherche d'aventure, rencontre un jeune magicien nommé Sandro, qui l'engage pour retrouver les quatre morceaux de l'Armure des Damnés afin qu'il puisse détruire cette chose maudite. Une grande récompense est offerte pour ce service."
+
+msgctxt "scenario.1.region"
+msgid "fnv:8e213c631cbb6b38"
+msgstr "Cette région relativement rocheuse d'Avauntnell est la patrie de plus d'un groupe de Barbares depuis plus d'un siècle (probablement parce qu'elle est proche de Krewlod). Des immigrants d'Erathia ont tenté de nombreuses fois de s'installer ici, mais la plupart ont échoué à cause de l'environnement difficile et des raids barbares, mais on peut y trouver une ou deux villes."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:3324b3892bc9aead"
+msgstr "Après m'avoir vu mater un groupe de gobelins lors d'une rixe de bar, un Magicien nommé Sandro m'invita à sa table. Il veut me payer pour que je lui retrouve quelque chose appelé le Casque Noir. Je vais certainement avoir à broyer la tête de quelqu'un pour le récupérer. On va bien s'amuser !"
+
+msgctxt "scenario.2.region"
+msgid "fnv:24f1369562e3fc03"
+msgstr "Cette région d'Avauntnell fut jadis la patrie des tribus errantes de Barbares, mais récemment les prairies luxuriantes et les forêts ( et quelques marécages) ont attiré les populations. Ces populations, devant se défendre contre les raids barbares occasionnels et les attaques de bandits, ont commencé à former leur milice à l'image de celle d'Erathia. Tout personne étrangère à Erathia pénètrant dans cette région doit être sur ses gardes."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:469bdfff70166cb6"
+msgstr "Je suis revenu à la Taverne pour donner à Sandro cet horrible Casque qu'il voulait. Maintenant il veut que je lui retrouve une espèce d'épée appartenant à un Chevalier de la Mort. Cette boîte de conserve ambulante se cache dans un marécage, je vais donc devoir me traîner sur des kilomètres de fange avant de réussir à lui arracher l'épée des ses mains froides et mortes !"
+
+msgctxt "scenario.3.region"
+msgid "fnv:67286044fe52dc40"
+msgstr "Un petit groupe de Nécromanciens appelé \" La Main d'Ebène \" vit dans cette région d'Avauntnell. Erathia n'a jamais vraiment eu à faire à eux, car c'est un endroit marécageux reculé, et cela ne vaut pas vraiment la peine de monter une campagne contre eux. Il paraît qu'ils vénèrent l'une des races de mort-vivants comme des dieux et qu'ils les gardent enfermés pour les adorer jour et nuit."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:bdf247d19715c9b4"
+msgstr "J'ai apporté à Sandro cet épée maudite, et maintenant il veux que je combatte encore ces Nécromanciens moisis pour récupérer une espèce d'armure faite d'os. Bah ! Ce sera leurs os que je briserai!"
+
+msgctxt "scenario.4.region"
+msgid "fnv:37de42b121091ba7"
+msgstr "Un autre groupe de Nécromanciens vit dans cette région d'Avauntnell à côté d'un petit groupe d'anciens militaires erathiens corrompus par les Nécromanciens pour que ces derniers ne soient pas dérangés. Les Nécromanciens, appelé la \" Main de la Mort \", ont été relativement discrets, et Erathia ne s'est pas encore rendu compte que certains de ses soldats ont été corrompus, ils sont donc ignorés depuis ces vingt dernières années."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:7a50a8553affb8d5"
+msgstr "Maintenant que je lui ai donné l'Epée du Chevalier de la Mort, Sandro veut que je combatte d'autres Nécromanciens pour un bouclier. Encore des Morts-vivants puants à combattre ! Ce n'est pas aussi drôle que je l'avais pensé. Grrr ! Au moins c'est la dernière chose que je dois trouver pour ce piètre magicien avant de toucher ma récompense."
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:58c56b11521ea617"
+msgstr "J'ai été trompé ! Ce voleur de Magicien est parti avec les objets magiques et ne m'a pas donné mon or ! Quand j'aurai retrouvé Sandro, je lui arracherai les bras et les lui enfoncerai au fond de sa gorge de voleur ! Ahhhhhhhhhhhhh !"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:d2be6c5b13fc4acd"
+msgstr "Briser des crânes"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:c7f190b2f6edfd06"
+msgstr "Crag Hack doit se saisir du premier objet magique dont Sandro a besoin, le Casque Noir, porté par Barshon le Barbare. Cependant si Crag Hack est vaincu, le scénario est perdu. Crag Hack est limité au niveau 10 mais garde son expérience, ses compétences et ses sorts pour le prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.1.start.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.1.hero.97.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.start.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.player.3.hero.101.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.53.12.0.guard.proposal"
+msgid "fnv:6901741358f69c09"
+msgstr "Une petite horde de gardes barbares vous laisseront passer seulement si vous annihilez les Trolls qui dévastent la région. Certains barbares pensent qu'ils pourraient se cacher sous terre."
+
+msgctxt "scenario.1.object.53.12.0.guard.progress"
+msgid "fnv:8881da81bf78d7f6"
+msgstr "La horde de barbares ne vous laissera pas passer, car vous n'avez pas encore vaincu les Trolls de la région centrale souterraine."
+
+msgctxt "scenario.1.object.53.12.0.guard.completion"
+msgid "fnv:8c358b026fa71e60"
+msgstr "La nouvelle de votre conquête des Trolls vivant dans la région centrale souterraine se répand rapidement. Voulez-vous passer, oh honorable barbare ?"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.55.28.0.name"
+msgid "fnv:73c115978436d097"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.69.4.0.hero.name"
+msgid "fnv:5be2fc031a937a64"
+msgstr ""
+
+msgctxt "scenario.1.object.27.33.0.monster.message"
+msgid "fnv:d82558abe66c27b9"
+msgstr "\"Vous partez. Le chef Troll en bas veut voir personne.\""
+
+msgctxt "scenario.1.object.54.12.0.event.message"
+msgid "fnv:d1abef93c2f6e490"
+msgstr "Un message arrive provenant de Barshon : \"je sais que vous voulez me prendre le Casque Noir, mais je ne l'abandonnerai pas sans me battre. C'est un héritage familial ancestral. Si vous le voulez, vous devrez l'arracher de mes mains froides et inertes. \" En déchirant le parchemin, vous vous souvenez que Sandro avait dit que Barshon avait trouvé le Casque. Vous haussez les épaules. Barshon est un menteur. Il est temps de lui couper sa langue fourchue !"
+
+msgctxt "scenario.1.object.34.49.0.guard.proposal"
+msgid "fnv:f9feb61beab1539d"
+msgstr "Un vieux magicien prétend que sa Hutte peut vous montrer la localisation de Barshon. Il vous laissera passer pour 2000 pièces d'or."
+
+msgctxt "scenario.1.object.34.49.0.guard.progress"
+msgid "fnv:e8f10da8f7de974e"
+msgstr "Puisque vous n'avez pas apporté 2000 pièces d'or, le magicien cupide ne vous laissera pas entrer dans sa Hutte."
+
+msgctxt "scenario.1.object.34.49.0.guard.completion"
+msgid "fnv:697658ea83975cd3"
+msgstr "Le vieux magicien fixe la lourde bourse attachée à votre ceinture. Il accepte de vous laisser entrer pour 2000 pièces d'or. Voulez-vous payer cette somme ?"
+
+msgctxt "scenario.1.object.54.29.0.sign.text"
+msgid "fnv:e10cb94579356508"
+msgstr "La Cité de Timintal. Seuls les citoyens érathiens peuvent entrer."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.50.66.0.hero.name"
+msgid "fnv:482282a85f2b0cfd"
+msgstr ""
+
+msgctxt "scenario.1.object.50.66.0.event.message"
+msgid "fnv:c1e57a1cdc44ac1f"
+msgstr "Un jeune cavalier barbare crie : \"Moi, Gurnis le Barbare, exige que vous n'avanciez pas plus loin sur ces terres. Repartez maintenant ou mourrez ! \""
+
+msgctxt "scenario.1.object.35.28.1.monster.message"
+msgid "fnv:dfde9b8d26a303fc"
+msgstr "Les trolls hurlent : \"Sortez de votre maison!\""
+
+msgctxt "scenario.1.object.27.33.1.event.message"
+msgid "fnv:1f33f1f9052d0619"
+msgstr "Des os jonchent le sol de ce qui est apparemment un repère de troll."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:52a48830985a2abe"
+msgstr "\"Vous semblez être l'homme idéal pour une série de tâches que je dois entreprendre, Monsieur Hack \", déclare Sandro, un homme aux cheveux huileux, au regard fuyant, assis en face de vous au fond de la taverne Wingtail. Il détaille d'un air approbateur votre musculature, massive même d'après les standards barbares. \" C'est CRAG Hack \", répliquez-vous en grondant. Ces Magiciens ! Ils croient être si intelligents. Ils ne peuvent même pas retenir un nom correctement ! \" Je cherche quatre objets que possèdent des hommes démoniaques. Individuellement, ces objets sont sans valeur, de simples pièces d'armement. Mais assemblés, elles forment une grande arme, une arme dont j'ai désespérément besoin. \" Vous crachez un os de poulet vers le chétif utilisateur de magie. \" Pourquoi vous aiderai-je ? \" Sandro fronça les sourcils.\" Non seulement je vous donnerai cinq cent mille pièces d'or et un petit terrain quand vous m'apporterez ces quatre objets, mais une fois qu'ils seront assemblés, je serai en mesure de détruire l'Armure des Damnés, un objet magique d'une puissante indicible et démoniaque. ALORS êtes-vous intéressé ? \" Vous vous grattez la tête tout en réfléchissant. Détruire quelque chose, particulièrement un objet magique maléfique, concorde avec le code éthique du Barbare. \" Savez-vous où sont ces quatre objets magiques ? \" \" Oui, je le sais. Ici. \" Sandro vous tend une petite carte. \" C'est la région où vit Barshon le Barbare. C'est un homme démoniaque qui a déterré le premier objet que je cherche. On le nomme le Casque Noir. Mais je vous préviens, n'écoutez pas ce qu'il dit. Bien que, comme vous, ce soit un Barbare, il n'a pas d'honneur et ment comme il respire. De plus, il y a d'autres barbares mercenaires à proximité qui essaieront de vous arrêter. C'est une affaire très dangereuse, effectivement, mais accepterez-vous mon offre ? \" Vous vous levez soudainement, attrapez votre hache, et la plantez dans la table, à quelques centimètres des mains jointes de Sandro. \" Je le ferai ! Mais si tu me trahis, Magicien, je t'écorcherai vif. \""
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:a8c4626354e3f113"
+msgstr "Alors que vous arrivez dans la région d'Avautnell, vous décidez tout d'abord d'établir une forteresse. La manière la plus rapide de faire cela est de s'emparer de celle d'un des Barbares des environs. Puis, il s'agit simplement de trouver ce Barshon et de lui prendre le Casque."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:55eaf3ee8ea92a1e"
+msgstr "Des éclaireurs vous informent que Barshon s'est allié avec les Barbares mercenaires de la région. De même, un village érathien a été localisé au nord-est."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:fad0fb7fdee0ccd3"
+msgstr "La Brebis Galeuse"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:42d1a149af510683"
+msgstr "Emparez-vous de la Lame Noire détenue par Marzeth pour gagner le scénario. Cependant, si Crag Hack est vaincu, le scénario est perdu. Crag Hack est limité au niveau 15 mais gardera son expérience, ses compétences et ses sorts au prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.1.hero.65.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr ""
+
+msgctxt "scenario.2.town.39.44.0.name"
+msgid "fnv:45f4825f4cb898dc"
+msgstr "Deuxième Epée "
+
+msgctxt "scenario.2.town.57.58.0.name"
+msgid "fnv:b6ac386a80f53d97"
+msgstr "Troisième Epée"
+
+msgctxt "scenario.2.object.15.68.0.event.message"
+msgid "fnv:784a569051bbf4a3"
+msgstr "Les hommes-lézard surgissent du marécage et attaquent!"
+
+msgctxt "scenario.2.object.5.69.0.sign.text"
+msgid "fnv:385df0541adb5f50"
+msgstr "L'entrée de l'excavation est interdite sous peine de mort. Signé Marzeth"
+
+msgctxt "scenario.2.object.64.9.0.event.message"
+msgid "fnv:1f430b27b7f33956"
+msgstr "Le Chef de la Forteresse et son clan s'avancent pour vous accueillir. En donnant l'accolade à votre camarade Barbare, vous remarquez que son regard est vide. Bien qu'il ne fasse que des éloges de Sandro, vous vous demandez comment ce chétif magicien a bien pu persuader ce vigoureux Barbare de vous assister."
+
+msgctxt "scenario.2.object.19.19.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "Ces terres appartiennent aux Chevaliers de l'Epée. Si vous n'avez pas la permission d'être ici, PARTEZ !"
+
+msgctxt "scenario.2.object.49.36.0.sign.text"
+msgid "fnv:b50cf6a9626bb00b"
+msgstr "Ces terres appartiennent aux Chevaliers de l'Epée. Si vous n'avez pas la permission d'être ici, PARTEZ !"
+
+msgctxt "scenario.2.object.15.19.0.event.message"
+msgid "fnv:00b69027d8c956a2"
+msgstr "Des combattants surgissent du sous-bois et vous fixent avec méfiance. \" Avez-vous la permission d'être ici ? \" demande leur commandant. Vous lui montrez votre hache et annoncez, \" CECI est ma permission ! \" Là-dessus le commandant ordonne à ces guerriers de vous attaquer."
+
+msgctxt "scenario.2.object.46.39.0.event.message"
+msgid "fnv:f3312eff2ba8d973"
+msgstr "Des guerriers surgissent du sous-bois et vous fixent avec méfiance. \" Avez-vous la permission d'être ici ? \" demande leur leader. \" Permission ? \" Vous éclatez de rire. \" Je n'ai pas besoin de satanée permission ! \" Là-dessus, le commandant ordonne à ses guerriers de charger."
+
+msgctxt "scenario.2.town.13.32.0.name"
+msgid "fnv:afc766dce3328b70"
+msgstr "Première Epée"
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.11.61.1.hero.name"
+msgid "fnv:53eac27fe61c3c4e"
+msgstr ""
+
+msgctxt "scenario.2.object.11.61.1.hero.biography"
+msgid "fnv:a6b5612786e6509a"
+msgstr "Marzeth était jadis un Chevalier de l'Epée qui reçut un épée maudite en héritage et devint ainsi un Chevalier de la Mort. Rien mise à part la mort ne peut effacer cette malédiction."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:3e61b0cd0fbf11ef"
+msgstr "\"Ah, vous m'avez apporté le Casque Noir, Monsieur Hack,\" s'exclame Sandro assis au fond de la Taverne Wingtail. \" C'est CRAG Hack, je vous ai dit. Et savez-vous ce que Barthon m'a dit ? Que ce Casque était à lui, qu'il lui appartenait ainsi qu'à sa famille. \" \" Voyez, je ne vous avais pas prévenu qu'il vous mentirait pour protéger une simple possession ? Et il ose s'appeler un Barbare ! Ce couard n'a aucun honneur. J'espère que sa mort fut des plus douloureuse. \" Vous n'aviez jamais entendu un magicien parlez si cruellement. Vous froncez les sourcils alors que Sandro continue. \" Le second objet dont j'ai besoin est la Lame Noire. Elle provient de la tombe d'un héros renommé et fut volée par un Chevalier de la Mort, Marzeth. Je prie pour qu'il ne vous soit pas trop difficile de l'atteindre. Marzeth vit dans une région marécageuse, très différente des monts rocheux prisés par les Barbares. Pour aggraver le tout, Marzeth a des alliés dans la région qui essaieront de le protéger. \" Vous vous levez et saisissez votre hache. \" Ne craignez rien ! Je hacherai menu une armée d'hommes-lézard sur des lieues de boue pour venger un guerrier dont la tombe a été profanée. \" \" Une chose encore avant que vous ne partiez. J'ai aussi des alliés dans cette région. Je connais le leader de l'une des ville barbare de la région. Il a accepté de vous la laisser pour l'utiliser comme forteresse. \" Pour la première fois vous regardez Sandro avec respect. Ce magicien a gagné la confiance d'un Barbare, le chef d'une forteresse, rien de moins ! \" Alors je ne perdrai pas plus de temps, Sandro. Je pars pour trouver une Epée qui ira avec votre Casque, \" déclarez-vous en vous dirigeant vers la porte."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:cab2f0f569beda41"
+msgstr "Les éclaireurs vous informent qu'il y a trois Châteaux dans la région, et la rumeur dit que Marzeth est sous la protection de l'un d'eux dont l'ordre est appelé Les Chevaliers de l'Epée. Etrange. Pourquoi des chevaliers humains protégeraient un Chevalier de la Mort ? Vous hochez la tête. Penser fait trop mal."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:067f3bc6f24a34e7"
+msgstr "Les éclaireurs vous rapportent une autre rumeur. Marzeth fut un Chevalier de l'Epée qui reçut en héritage la Lame Noire, mais l'épée maudite corrompit son âme jusqu'à ce qu'il devienne un Chevalier de la Mort. Cela expliquerait pourquoi des humains le protègent, mais cela contredit l'histoire de Sandro selon laquelle Marzeth aurait volé l'épée dans la tombe d'un guerrier. Au mieux la rumeur n'est qu'à moitié vraie."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e577b2bff2d077c1"
+msgstr "La Main sur le Plastron"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:8af5f9cdfe385db5"
+msgstr "Pour gagner le scénario, Crag Hack doit s'emparer du Plastron Macabre détenu par une Liche qui hante le Marécage de Ferris. Cependant, si Crag est vaincu, le scénario est perdu. Crag est limité au 20ème niveau mais gardera son expérience, ses compétences et ses sorts pour le prochain scénario."
+
+msgctxt "scenario.3.town.55.56.0.event.1.message"
+msgid "fnv:becbc8b1fe31d481"
+msgstr "Ceci est de l'argent donné par des suivants fanatiques"
+
+msgctxt "scenario.3.town.11.13.0.event.1.message"
+msgid "fnv:d45f1dc6d1c3a47d"
+msgstr "Une grande tribu de gobelins envoie ses guerriers comme tribut à leurs frères Barbares pour les avoir aidés à se défendre contre les attaques des tribus mercenaires Ogres."
+
+msgctxt "scenario.3.object.5.29.0.sign.text"
+msgid "fnv:b6978423f858ce45"
+msgstr ""
+"Mine d'or : Nord \n"
+"\n"
+"Tente : Sud"
+
+msgctxt "scenario.3.object.9.22.0.sign.text"
+msgid "fnv:26f57f03d394ffad"
+msgstr ""
+"Bleu clair : soleil couchant\n"
+"\n"
+"Bleu foncé : soleil levant"
+
+msgctxt "scenario.3.object.5.5.0.resource.message"
+msgid "fnv:994d09c792ace348"
+msgstr "Vous trouvez une riche veine d'or sur le flanc de la montagne"
+
+msgctxt "scenario.3.object.27.59.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "Les Momies persiflent : \"Personne ne violera nos tombes.\""
+
+msgctxt "scenario.3.object.15.61.0.monster.message"
+msgid "fnv:2395acfaee547a44"
+msgstr "Les Momies persiflent : \"Personne ne violera nos tombes.\""
+
+msgctxt "scenario.3.object.53.61.0.event.message"
+msgid "fnv:5d66edc8b79bf0c3"
+msgstr "On dirait que les Nécromanciens de la Main d'Ebène sont barricadés dans leur château principal ! Vous vous occuperez peut-être d'eux plus tard. En attendant vous pouvez continuez votre quête du Plastron Macabre."
+
+msgctxt "scenario.3.object.69.68.0.monster.message"
+msgid "fnv:f7b39c056be6b6da"
+msgstr "Alors que les Liches vous attaquent, vous remarquez que l'une d'elle porte une armure semblant être faite de côtes humaines."
+
+msgctxt "scenario.3.object.59.35.0.sign.text"
+msgid "fnv:a943cf9b134eb491"
+msgstr "Au Sud du Marécage Ferris, faites attention : c'est un territoire de la Main d'Ebène. Ils n'aiment pas les intrus."
+
+msgctxt "scenario.3.object.18.64.0.sign.text"
+msgid "fnv:bef6584523e78393"
+msgstr "A l'Est du Marécage Ferris, faites attention : c'est un territoire de la Main d'Ebène. Ils n'aiment pas les intrus."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:23f7e563604ae445"
+msgstr "\"Splendide! Je vois que vous avez réussi une fois encore, Monsieur Hack!\" déclare Sandro de retour dans la Taverne Wingtail. \" CRAG Hack \" répondez-vous dans un grognement. \" Ce sale Chevalier de la Mort, Marzeth, est maintenant un Chevalier mort \". \" Maintenant le troisième objet dont j'ai besoin est le Plastron Macabre qui est détenu par un groupe de Nécromanciens quelque part vers le petit marécage appelé Ferris \". Il vous tend une petite carte. \" Il avait été mis en sûreté pour moi dans un Sanctuaire, mais les Nécromanciens, sachant que c'était important pour mes recherches, ont brûlé le Sanctuaire et volé le Plastron Macabre. Ils feront tout leur possible pour vous empêcher de le prendre. \" \" Combattre des Morts-Vivants ? Je n'aime pas leur odeur. Ils puent. \" Vous froncez les sourcils en regardant la carte. Sandro sort un sac et l'ouvre à moitié, révélant de l'or et des gemmes. \" Pensez à la récompense que j'ai promis et les êtres malfaisants que vous aurez éliminés d'Enroth une fois que vous m'aurez apporté les quatre objets. \" Vous réfléchissez un peu, puis lentement vous hochez la tête. Après tout, ces Nécromanciens ont brûlé le seul endroit où un héros pouvait être en sécurité. Il faut leur faire payer le mal qu'ils ont fait. Cependant, combattre pour ce magicien n'est pas aussi drôle que vous l'aviez espéré. Sandro vous fait trop penser."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:eace8fbf9c1e662a"
+msgstr "Alors que vous découvrez la région marquée sur la carte de Sandro, votre première pensée est d'établir une forteresse. Le magicien n'a apparemment aucun ami Barbare aux alentours désireux de vous prêter son logis, mais heureusement vos éclaireurs vous indiquent une Forteresse habitée tout près d'ici..."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e881ecce69a35e9d"
+msgstr "Vous ordonnez à un éclaireur d'apporter un message aux Nécromanciens : \"Abandonnez le Plastron Macabre ou Crag Hack vous réduira en miettes tout aussi sûrement que vous avez réduit le sanctuaire en cendres.\" Le messager s'éloigne en courant et disparaît rapidement dans le sous-bois."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:26afe1f27eb56423"
+msgstr "Votre messager revient meurtri, ensanglanté et mutilé, mais toujours vivant...enfin presque. Boitillant jusqu'à vous, il vous tend une note : \" Nous ne savons rien concernant un Sanctuaire, Monsieur Hack, mais nous savons ceci : vous êtes déjà mort. Vous ne le savez pas encore vous-même.\" Vous froissez le papier et grommeler que votre prénom est Crag. Au moment où vous remettez la note chiffonnée dans la main du messager, sa main tombe au sol. Il a été transformé en zombie ! D'un rapide coup de hache, vous lui tranché la tête. Satanés Nécromanciens ! Vous les haïssez tous! "
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:f274a3b3134f7eb2"
+msgstr "Le Pilleur de tombe"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:f74dde079162304a"
+msgstr "Récupérez l'Ecu des Ténèbres détenu par \" La Main de la Mort \", un culte nécromancien, pour gagner la campagne. Cependant, si Crag Hack est vaincu, le scénario est perdu. Crag Hack est limité au 25ème niveau mais il garde son expérience, ses compétences et ses sorts pour la prochaine campagne."
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.hero.67.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+msgctxt "scenario.4.object.55.62.0.guard.proposal"
+msgid "fnv:0516a57b1686a869"
+msgstr "Une silhouette squelettique en robe noire déclare : \"Charnath a essayé de piller ce cimetière avant vous. Il se cache maintenant, et si vous le vainquez, je vous laisserai passer. \""
+
+msgctxt "scenario.4.object.55.62.0.guard.progress"
+msgid "fnv:e5f8455600aebff4"
+msgstr "La silhouette squelettique sait que Charnath n'est pas mort et ne vous laissera pas passer."
+
+msgctxt "scenario.4.object.55.62.0.guard.completion"
+msgid "fnv:7fdff70c1d1c9c96"
+msgstr "Maintenant que vous avez vaincu Charnath, ses péchés et les vôtres sont absous. Voulez-vous passer ?"
+
+msgctxt "scenario.4.town.12.10.0.event.1.message"
+msgid "fnv:6b7aa332f541326c"
+msgstr "Une agressive campagne de recrutement menée par le capitaine et ses mercenaires donne de bons résultats."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.69.70.0.hero.name"
+msgid "fnv:22d5b739aa258b04"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.35.15.0.prison.name"
+msgid "fnv:2f280ccd5811f80a"
+msgstr ""
+
+msgctxt "scenario.4.object.35.15.0.prison.biography"
+msgid "fnv:09b3df47cd3c4399"
+msgstr "Slash était un vieil ami alcoolique de Crag Hack en Enroth. Il vint à Erathia pour se cacher de la milice qui voulait l'interroger sur une dispute l'opposant à des paysans. Une fois en Erathia il fut prestement arrêté pour avoir triché aux cartes."
+
+msgctxt "scenario.4.object.23.25.0.event.message"
+msgid "fnv:d3814b04b9a849bf"
+msgstr "A ce qu'il semble, cette ville a été envahie par des morts-vivants. Les éclaireurs vous conseillent la prudence avant d'entrer et beaucoup de troupes en renfort."
+
+msgctxt "scenario.4.object.56.62.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "Les âmes des damnés qui sont enterrés ici se lèvent et attaquent!"
+
+msgctxt "scenario.4.object.50.62.0.event.message"
+msgid "fnv:01243dcf804a630e"
+msgstr "\"Prenez garde!\" s'écrie l'un des charpentiers, visiblement ébranlé. \" j'ai vu des morts-vivants surgirent de nulle part sur l'île. \" Vous lui donné quelques pièces et le remerciez pour son conseil."
+
+msgctxt "scenario.4.object.33.15.0.sign.text"
+msgid "fnv:798345168a12af9b"
+msgstr "Prison d'Enroth.#520. Occupant actuel : Slash."
+
+msgctxt "scenario.4.object.54.58.0.sign.text"
+msgid "fnv:41d33268c82269ae"
+msgstr "La mort peut se tapir et attendre, et la mort peut voler, mais au fil des siècles même la mort peut mourir. Bienvenu au cimetière de la Tête de Mort."
+
+msgctxt "scenario.4.object.34.16.0.monster.message"
+msgid "fnv:d3e89b1bc9b39c36"
+msgstr "On dirait que ces vampires ont tué les gardes et qu'ils vont maintenant s'en prendre au prisonnier."
+
+msgctxt "scenario.4.object.19.25.0.event.message"
+msgid "fnv:1ffe23e52448306d"
+msgstr "La route vers l'Est disparaît sous les ordures et les os."
+
+msgctxt "scenario.4.object.51.55.0.event.message"
+msgid "fnv:89dcfed0656a7e1c"
+msgstr "Les âmes des damnés qui sont enterrés ici se lèvent et attaquent!"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:0ff322edb5ab0d54"
+msgstr ""
+"\"Vous avez le Plastron Macabre! Excellent travail, Monsieur Hack \" déclare Sandro de retour à la taverne Wingtail.\n"
+"\n"
+"\" CRAG Hack \", vous corrigez le magicien d'un air las.\n"
+"\n"
+"\" Alors, pour le dernier objet dont j'ai besoin \" Sandro ouvre une carte et pointe une région. \" Pour cette dernière mission, j'ai engagé d'anciens militaires d'Erathia, maintenant des mercenaires, pour vous assister. Ils ont un château qui sera votre base d'opération. Vous aurez besoin de leur aide car ce dernier objet, l'Ecu des Ténèbres, est entre les mains d'un culte de nécromanciens appelé la Main de la Mort. Ils ont pris l'écu à un tueur de vampire qui avait finalement rencontrer son égal quand il défia ces Liches. \"\n"
+"\n"
+"Vous vous exclamez :\" Encore des Morts-Vivants ! \"\n"
+"\" Pensez à la récompense à la fin de cette mission et ramenez-moi l'Ecu. Non seulement vous deviendrez un homme riche mais une fois encore vous rendrez un grand service à Erathia, \" Sandro réitère. \" Et une dernière chose. A l'instar de ceux que vous avez combattus, les Nécromanciens vous mentiront. Ne les écoutez pas. \"\n"
+"\n"
+"En sortant de la taverne, vous pensez à tous les mensonges que vous avez entendus lors des missions de Sandro. Vous devriez peut-être empocher votre récompense AVANT de livrer le dernier objet magique."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:664e966c6ee55c78"
+msgstr ""
+"Alors que vous approchez le château que Sandro vous a indiqué, son capitaine vient vous accueillir. \" Bonjour ! Sandro nous a prévenu de votre arrivée et nous coopèrerons entièrement. \"\n"
+"\n"
+"\" Bien. Dites-moi ce que vous savez de cette mission. Nous partons bientôt et je veux savoir ce qui m'attend. \"\n"
+"Le capitaine mercenaire approuve et vous dit ce qu'il sait sur les Nécromanciens du Sud. \" La Main de la Mort \", tel est le nom du culte, est resté discret jusqu'à maintenant. Cependant, rapidement après que Sandro ait engagé le capitaine, les Nécromanciens devinrent nerveux et commencèrent à envoyer des morts-vivants au nord."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:c1cbf85540ad203c"
+msgstr "Un message arrive provenant de la Main de la Mort : \" Nous savons que vous êtes envoyé par l'une de nos connaissances et ce que vous cherchez. Prenez garde car l'Ecu des Ténèbres est notre relique. Il fait parti de notre cimetière depuis de nombreuses années. Nous nous sommes mobilisés pour vous arrêter et nous le ferons à n'importe quel prix. \" Encore des mensonges, pensez-vous en déchirant le parchemin, le doute s'installant cependant. Et si Sandro était celui qui mentait ?"
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:7b03d91799e732ab"
+msgstr "Sandro envoie de l'argent pour vous aider dans vos recherches."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:6822d1b9e8382adb"
+msgstr "Les éclaireurs rapportent que la Main de la Mort a barricadée l'accès de ses châteaux. Cette lâcheté ne vous trouble aucunement, cependant vous estimez plus important de récupérer d'abord l'Ecu des Ténèbres que d'attaquer les châteaux des Nécromancien."

@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: serpents treasure.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:3b5e2060e94dd7d7"
+msgstr "蛇島的寶藏"
+
+msgctxt "map.description"
+msgid "fnv:b77e605885fe89ff"
+msgstr "數百年以前巨龍統治著這個國度，他們能夠再度稱霸嗎？ (當然是借助於你)"
+
+msgctxt "object.123.60.0.sign.text"
+msgid "fnv:b45e1b05efa2e5ff"
+msgstr "囚犯：牧師里恩。  罪狀：做太多好事。  刑期：無期"
+
+msgctxt "object.125.61.0.monster.message"
+msgid "fnv:150b4970544d1e3e"
+msgstr "監獄的警犬對你展開攻擊！"
+
+msgctxt "object.56.133.0.box.message"
+msgid "fnv:9d33e4d5f4dfccbf"
+msgstr "你找到一位正被雙足龍殘害的老人並且將他救出，他從茅屋中拿出東西做為報答你的獎賞。"
+
+msgctxt "object.137.17.0.event.message"
+msgid "fnv:5452f67f820de247"
+msgstr "土元素和火元素突然從地方冒出，並且對你展開攻擊。"
+
+msgctxt "event.1.message"
+msgid "fnv:281d7ed3ec92bbed"
+msgstr "此區域前任巨龍王的傳訊兵告訴你，如果你能夠讓 25 隻黑龍加入你的陣營，他就會幫助你擊敗你的敵人。你同意了，不過當傳訊兵迅速飛馳離開後，你心中懷疑當所有的龍王都被擊敗時，誰會統一世界？"
+
+msgctxt "event.2.message"
+msgid "fnv:2f570f954786867d"
+msgstr "巨龍王給你 1000 元黃金來協助你的 (或他們自己的) 事業。"

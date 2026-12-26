@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: merchant princes.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:f0aa63a3055a26c7"
+msgstr "紅頂商人"
+
+msgctxt "map.description"
+msgid "fnv:685a671150dafe19"
+msgstr "資源的價格戰導致了商人階級的戰爭，金錢果然是萬惡的淵藪。"
+
+msgctxt "event.1.message"
+msgid "fnv:e79696d60eb84294"
+msgstr "你已經完全沒辦法跟你的商人同夥們再辯下去了，你覺得有必要讓他們永遠閉嘴。除掉其他競爭者不但能使價格趨於穩定，也可以讓你那對因吵架而長久飽受折磨的雙耳好好休息一下。你一點都不會為自己的決定而感到有罪惡感，因為你的上帝就是全能的黃金。"
+
+msgctxt "event.2.message"
+msgid "fnv:3753077661ba8b09"
+msgstr "今天是計算日，所有的商人都必須把一部份的商品和金錢交給商人工會，這是傳統。這是稅務總管說的。"

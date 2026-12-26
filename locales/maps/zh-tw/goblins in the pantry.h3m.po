@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: goblins in the pantry.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:fd252c7c8c21e8b3"
+msgstr "惡鬼村"
+
+msgctxt "map.description"
+msgid "fnv:4d38f1a47f11507c"
+msgstr "一座惡鬼村落是控制這個地區的鎖鑰，你必須在對手行動之前說服這些惡鬼投向你的陣營。"
+
+msgctxt "object.42.19.0.monster.message"
+msgid "fnv:ef9d244b98de52bd"
+msgstr "只有強壯的人才值得我們臣服，打敗我們，我們就會加入你，但是你必須擊敗我們全部的人。"
+
+msgctxt "object.28.19.0.monster.message"
+msgid "fnv:fa14b38dd467c6ec"
+msgstr "我們是來作戰的，你是準備應戰還是害怕地逃走呢？"
+
+msgctxt "event.1.message"
+msgid "fnv:bd89be90ac828cbd"
+msgstr "這塊土地上有很多惡鬼部落，此區內除了一個部落之外，其他所有部落都會為了即將來臨的生命節選擇支持你，你必須說服最後這個部落加入你的陣營，問題是還有三個野蠻人領主也有同樣的計劃。"

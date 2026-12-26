@@ -1,0 +1,37 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: the great race.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:09817ef2f591d326"
+msgstr "La Grande Course"
+
+msgctxt "map.description"
+msgid "fnv:50ef21cbdbf7ea9d"
+msgstr "Le mariage d'un seigneur avec la princesse qu'il aime a été annulé par le père de la jeune fille, effrayé par la prophétie d'un seigneur noir, lui aussi candidat au mariage. Le père a enfermé sa fille dans une tour et une course contre la montre s'engage pour son amoureux, qui veut la délivrer."
+
+msgctxt "rumour.1"
+msgid "fnv:e8154ae4bd9dec65"
+msgstr "Pour conquérir la ville en son nom, le héros doit se rendre à toutes les Huttes des Oracles. "
+
+msgctxt "object.26.46.0.guard.proposal"
+msgid "fnv:c52f975b9eca6497"
+msgstr "Les gardes perçoivent une dîme sur les voyageurs. Il vous laisseront passer pour 25 000 pièces d'or."
+
+msgctxt "event.1.message"
+msgid "fnv:aa4cadca7f3393c2"
+msgstr ""
+"Un noble seigneur était promis à une belle princesse qu'il aimait tendrement. Mais un seigneur noir qui voulait lui aussi épouser la princesse cherchait à empêcher ce mariage. Il raconta au père de la jeune fille une horrible (mais fausse)prophétie. Si le mariage avait lieu comme prévu, raconta le seigneur noir, la princesse donnerait le jour à un enfant qui deviendrait un puissant Mage de Guerre et renverserait tous les royaumes de ce monde.\n"
+"\n"
+"Ce plan fonctionna trop bien. Le père, horrifié, enferma la princesse au sommet d'une tour imprenable, décrétant qu'elle resterait seule et sans enfants jusqu'à la fin de ses jours. En dépit des plaintes et des supplications du noble seigneur comme du seigneur noir, cette décision resta irrévocable, tant la prophétie l'avait effrayé.\n"
+"\n"
+"Maintenant, le noble seigneur et son adversaire sont décidés à délivrer la jeune fille de la tyrannie de son père, entraîné dans l'erreur par ses bonnes intentions. La quête du noble seigneur est doublement difficile, car le seigneur noir s'est allié à un puissant sorcier de la ville voisine. Ce sorcier, en échange du royaume du père de la jeune fille, a lancé un sort qui la forcera à aimer le seigneur noir.\n"
+"\n"
+"Maintenant une course contre la montre a commencé pour capturer la ville du roi et sauver (ou ensorceler) sa fille."
+
+msgctxt "event.2.message"
+msgid "fnv:260e58835992fd6c"
+msgstr "Un messager donne un message de vos conseillers. \" Monseigneur, nous avons reçu des nouvelles des Huttes des Oracles dispersées sur cette terre. Pour sauver l'amour de votre vie, vous devez mener à bien une mission pour chacun des Oracles que vous rencontrerez. \""

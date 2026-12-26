@@ -1,0 +1,17 @@
+# The player folder that new-game.replay left: its saves and settings.
+# The intro plays again, and a click now skips each movie.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3000 shot 01-menu
+# Load Game, Single Scenario: the saved games of the player's folder.
++200 click 640 180
++2000 click 640 75
++3000 shot 02-saves
+# The second row is porttest.GM1.
++200 click 208 158
++500 shot 03-selected
++200 click 500 550
++8000 shot 04-loaded
++10 exit 0

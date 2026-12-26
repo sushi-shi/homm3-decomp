@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: chasing a dream.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:06c8c961617c50c2"
+msgstr "出人头地"
+
+msgctxt "map.description"
+msgid "fnv:25d6c0ff9c7660e9"
+msgstr "为了夺取封地，获得贵族头衔，你与两个新近崛起的青年英雄展开了激烈的竞争。为了取得最终的胜利，你必须彻底击败这两个竞争对手。"
+
+msgctxt "event.1.message"
+msgid "fnv:16aff4d2b7e6c1da"
+msgstr "从孩童时代起你就梦想成为一个贵族。而现在这个机会就在你的眼前。要实现这个梦想，你必须击败这两个强劲的竞争对手。"

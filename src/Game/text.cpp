@@ -269,6 +269,7 @@ const char* mapDirectionText(EMapThird column, EMapThird row)
 #ifdef _DEBUG
 #include <strstream>
 #include "kbwin.h"
+#include "Platform/Notice.h"
 #endif
 
 // Debug only. Compare the line with the expected section heading.
@@ -287,7 +288,7 @@ static void CheckTextResource(const TTextResource& text, i32 line,
                 << ":" << std::endl;
         message << "Expecting: \"" << expected << "\"," << std::endl;
         message << "Found: \"" << found << "\"" << std::ends;
-        MessageBoxA(hwndApp, message.str(), "CheckTextResource", MB_OK);
+        platform::showNotice(hwndApp, message.str(), "CheckTextResource", platform::noticePlain);
         message.freeze(false);
     }
 #endif
@@ -310,7 +311,7 @@ static void CheckSpreadsheetResource(const TSpreadsheetResource& spreadsheet,
                 << ", Column " << column << ":" << std::endl;
         message << "Expecting: \"" << expected << "\"," << std::endl;
         message << "Found: \"" << found << "\"" << std::ends;
-        MessageBoxA(hwndApp, message.str(), "CheckSpreadsheetResource", MB_OK);
+        platform::showNotice(hwndApp, message.str(), "CheckSpreadsheetResource", platform::noticePlain);
         message.freeze(false);
     }
 #endif
@@ -356,35 +357,40 @@ bool InitializeCampaignRegionNames()
     return true;
 }
 
+// CampHigh.txt stores the standard scores in rows 1..11 and
+// the campaign scores in rows 13..23.
+static void BindHighScoreDefaults()
+{
+    i32 i;
+    for (i = 0; i < SCORE_ROWS; i++) {
+        gHighScoreStandardDefault[i][0] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 1));
+        gHighScoreStandardDefault[i][1] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 2));
+        gHighScoreStandardDefault[i][2] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 3));
+        gHighScoreStandardDefault[i][3] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_STANDARD_ROW, 4));
+    }
+    for (i = 0; i < SCORE_ROWS; i++) {
+        gHighScoreCampaignDefault[i][0] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 1));
+        gHighScoreCampaignDefault[i][1] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 2));
+        gHighScoreCampaignDefault[i][2] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 3));
+        gHighScoreCampaignDefault[i][3] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + HIGH_SCORE_CAMPAIGN_ROW, 4));
+    }
+}
+
 bool InitializeHighScoreDefaults()
 {
     HighScoreDefaults = ResourceManager::GetSpreadsheet(
         "CampHigh.txt");
     if (!HighScoreDefaults)
         return false;
-    // CampHigh.txt stores the standard scores in rows 1..11 and
-    // the campaign scores in rows 13..23.
-    i32 i;
-    for (i = 0; i < SCORE_ROWS; i++) {
-        gHighScoreStandardDefault[i][0] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 1));
-        gHighScoreStandardDefault[i][1] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 2));
-        gHighScoreStandardDefault[i][2] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 3));
-        gHighScoreStandardDefault[i][3] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 4));
-    }
-    for (i = 0; i < SCORE_ROWS; i++) {
-        gHighScoreCampaignDefault[i][0] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 1));
-        gHighScoreCampaignDefault[i][1] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 2));
-        gHighScoreCampaignDefault[i][2] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 3));
-        gHighScoreCampaignDefault[i][3] =
-            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 4));
-    }
+    BindHighScoreDefaults();
     gpHighScoreManager->ResetHighScores();
     return true;
 }
@@ -1114,4 +1120,40 @@ bool InitializeArrayText()
     CheckTextResource(*ArrayText, i,
         "Insert all data before this line. Do not alter or delete this line.");
     return true;
+}
+
+// A language switch has given the cached text resources the new language.
+// Point the tables at their rows again. The high score defaults are not
+// put into the score lists again: those belong to the player.
+void RebindText()
+{
+    InitializeGeneralText();
+    InitializeCustomCampaignText();
+    InitializeMineEventText();
+    InitializeCampaignRegionNames();
+    if (HighScoreDefaults)
+        BindHighScoreDefaults();
+    InitializeTerrainNames();
+    InitializeAdvObjNames();
+    InitializeResourceNames();
+    InitializeMineNames();
+    InitializePlayerColors();
+    InitializePrimaryStatNames();
+    InitializeSecondarySkillLevelNames();
+    InitializeNeutralBuildingText();
+    InitializeSpecialBuildingText();
+    InitializeDwellingText();
+    InitializeTownNameText();
+    InitializeHeroBioText();
+    InitializeCastleText();
+    InitializeTavernText();
+    InitializeHallText();
+    InitializeTownText();
+    InitializeOverviewText();
+    InitializeHeroText();
+    InitializeCampaignDialogText();
+    InitializeCreditsText();
+    InitializeBorderGuardColorsText();
+    InitializeHelpText();
+    InitializeArrayText();
 }

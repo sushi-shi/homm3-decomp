@@ -38,7 +38,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         thisTown->GetPortraitFrame(false)));
 
     Widgets.push_back(new textWidget(
-        75, 12, 107, 16, thisTown->cName.c_str(), "smalfont.fnt",
+        75, 12, 107, 16, thisTown->get_name(), "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED));
 
     i32 level;

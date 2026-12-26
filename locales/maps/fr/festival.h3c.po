@@ -1,0 +1,397 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: festival.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:d25781a60491afd4"
+msgstr "La fête de la vie"
+
+msgctxt "campaign.description"
+msgid "fnv:abd629bd85ef1123"
+msgstr "Tous les trente ans, les jeunes seigneurs de Krewlod ont l'opportunité de remplacer leurs aînés et de postuler pour le trône. Affrontez le béhémoth royal Razor Claw, débarrassez-vous des monstres d'une région abandonnée et des autres seigneurs avant d'affronter le roi lui-même !"
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f3ad20742fb9c11"
+msgstr "Vous avez rapidement gravi les échelons du pouvoir, prouvant votre valeur et votre savoir-faire en tant que chef de guerre. Aujourd'hui, vous allez affronter le Roi Boragus pour lui prendre le trône de Krewlod. Si vous pouvez vaincre Boragus, personne n'osera contester vos droits sur Krewlod. Ce sera un combat à mort. Le vainqueur régnera."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:c55d38192f643e8c"
+msgstr "Beaucoup respectent le Roi Boragus. Beaucoup pensent qu'il s'agit du plus grand roi qui ait jamais régné sur Krewlod. Je ne connais pas le roi personnellement, et ces accomplissements ne m'impressionnent pas. S'il veut gagner mon respect, il devra se pencher sur ma tombe."
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:fccc96562efb9b73"
+msgstr "Je me suis baigné dans le sang de mes ennemis et je me suis assis sur le trône de Krewlod. Mon règne commence : je suis le ROI."
+
+msgctxt "scenario.2.region"
+msgid "fnv:8dc7feec62a773ca"
+msgstr "Excellent travail, mon garçon ! Maintenant, vous allez devoir sortir vainqueur d'un combat à quatre pour gagner le droit d'affronter le roi. Eliminez-les, ainsi que leurs lieutenants, et la victoire sera vôtre. Vos trois alliés sur la mission précédente vous accompagneront une fois encore. Bonne chance !"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:1b4a8b6addb6708c"
+msgstr "Au cours de la Fête de la Vie, ceux qui échouent meurent des mains de leurs ennemis ou se suicident pour échapper à la honte de la capture. J'aurai pitié de mes concurrents. Je ne prendrai aucun prisonnier."
+
+msgctxt "scenario.3.region"
+msgid "fnv:0dd0cadb39259b23"
+msgstr "Cette zone est gardée à l'état sauvage et n'est nettoyée que tous les trente ans pendant la Fête de la Vie. Chaque concurrent se voit affecté une partie de ces terres. Il doit prouver sa valeur en tuant tous les monstres qui s'y trouvent, aidé par trois alliés. Une fois cette formalité accomplie, vous pourrez passer à la suite des tests."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:a5792fbab106d765"
+msgstr "J'ai dompté la bête. Maintenant, je dois dompter les monstres de ce pays. Au fil du carnage, ma soif de sang et ma puissance grandissent. Je m'assiérai sur le trône de Krewlod. Ni homme ni bête ne sauraient m'en empêcher."
+
+msgctxt "scenario.4.region"
+msgid "fnv:2e762c64b94d616a"
+msgstr "Le temps est venu d'affronter les anciens. Comme tous les jeunes espoirs de la tribu, vous devez passer trois épreuves. Le premier est simple : vous devez tuer un béhémoth royal. Depuis trois générations, Razor Claw le béhémoth royal refuse de se laisser tuer. Aujourd'hui, c'est à vous d'essayer."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:257bd0a83ddf320b"
+msgstr "Aux côtés de mon père, j'ai combattu des béhémoths, mais jamais un béhémoth royal. Pour espérer prendre le trône, je dois abattre l'une des ces bêtes monstrueuses. Je me réjouis de cette rencontre. Lorsque j'aurai vaincu celui-ci, je saurai comment les dominer. Alors, j'userai de leur force pour monter sur le trône."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:4498badc336cbb4f"
+msgstr "Pour le Trône"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:33a09507ddd78544"
+msgstr "Vous avez trois mois pour détrôner le roi tout en gardant Kilgor en vie. N'échouez pas, c'est pour le trône de Krewlod."
+
+msgctxt "scenario.1.player.2.start.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "Duc Boragus"
+
+msgctxt "scenario.1.player.2.hero.154.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "Duc Boragus"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:2b34c986b740ab31"
+msgstr "Il y a aussi une porte à l'arrière du château du roi, mais elle est très bien gardée."
+
+msgctxt "scenario.1.object.63.10.0.hero.name"
+msgid "fnv:56d6daa3bd0703d1"
+msgstr "Duc Boragus"
+
+msgctxt "scenario.1.object.63.10.0.hero.biography"
+msgid "fnv:015b086fdeae9e3f"
+msgstr "Le Duc Winston Boragus devint célèbre en tuant d'un seul coup le Chef de son village ainsi que ses gardes. Il a rapidement unifié les autres tribus grâce à sa brutalité et son esprit vif. Il y a trente ans, peu de temps après avoir pris le pouvoir, il a aisément gagné la Fête de la Vie. Le Duc Boragus est doué pour diriger les ogres pendant les batailles, il obtient donc un bonus. "
+
+msgctxt "scenario.1.object.66.5.0.guard.proposal"
+msgid "fnv:2a6347a79e00747c"
+msgstr "Le garde, qui se trouve au poste, remarque que son point d'eau préféré pour la pêche a été envahi par un groupe d'Elémentaires de la Terre. Il ouvrira la barrière à la première personne qui le débarrassera de ces Elémentaires."
+
+msgctxt "scenario.1.object.1.26.0.monster.message"
+msgid "fnv:8ca03305ca725f65"
+msgstr "Vous riez et montrez du doigt le groupe de paysans qui gardent précieusement leurs maigres gains."
+
+msgctxt "scenario.1.object.63.10.0.event.message"
+msgid "fnv:aaa3b88204f388ae"
+msgstr "Voilà un bonus spécial pour le Roi de Krewlod."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:c1e1f02558c9791f"
+msgstr "Tous vos adversaires, excepté le Duc Boragus, sont morts. L'enjeu de la dernière épreuve de la Fête de la Vie est le trône de Krewlod. La défaite du Duc Boragus annoncera le règne de Kilgor le Vaillant, devenu roi par sa propre épée. Perdre serait inacceptable."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:63a525fc7a55a8d7"
+msgstr "Vous n'avez que trois mois pour vaincre le Duc sinon il gagnera par défaut (il est à la tête de Krewlod comme vous le savez). Dépêchez-vous car le temps est aussi un ennemi !"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:825a2fca02dd8d31"
+msgstr "Le Duc Boragus envoie un message \"Que le guerrier le plus valeureux gagne, mon jeune ami. Je tâcherai de ne pas trop vous humilier, si mes trois camarades ne le font pas avant moi.\""
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:e855883fc8ed73e7"
+msgstr "Le Duc Boragus envoie un autre message: \"Votre lâcheté ne m'étonne pas, vous pouvez toujours recourir au suicide.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:5a8470abe4837e93"
+msgstr "Vous renvoyez au Duc un message plutôt sec pour lui dire quoi faire de ses menaces, en espérant que cela le calmera."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:f09a164712dfd847"
+msgstr "C'est bien, vous ne recevez plus de messages. Vous pouvez vous concentrer à présent sur la manière dont vous vaincrez cet idiot."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:a5b6e791a46bc003"
+msgstr "Guerre des Clans"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:fc5ec3582bfc8588"
+msgstr "Trois autres clans se battent également pour que leurs candidats aient le droit d'être roi. Vainquez-les tous sans perde Kilgor ni ses trois alliés. Seuls Kilgor et ses trois fidèles compagnons seront transférés dans la prochaine et dernière mission. Les niveaux sont limités à trente."
+
+msgctxt "scenario.2.rumour.1"
+msgid "fnv:e77e5bbf7fc09d10"
+msgstr "Un objet précieux attend le premier qui atteindra le milieu."
+
+msgctxt "scenario.2.rumour.2"
+msgid "fnv:6cef9786b420ef62"
+msgstr "Il paraît qu'une ville avec un donjon, gardée par de nombreux dragons, se trouverait dans la région."
+
+msgctxt "scenario.2.town.96.59.0.name"
+msgid "fnv:5671eae2799c4b29"
+msgstr "Maison Kilgor"
+
+msgctxt "scenario.2.town.59.98.0.name"
+msgid "fnv:ef3f171674dc7da2"
+msgstr "Maison Vilmit"
+
+msgctxt "scenario.2.town.58.13.0.name"
+msgid "fnv:a840cbd010370b29"
+msgstr "Maison Telez"
+
+msgctxt "scenario.2.town.11.56.0.name"
+msgid "fnv:1904fa5379ee5754"
+msgstr "Maison Degab"
+
+msgctxt "scenario.2.object.10.105.0.artifact.message"
+msgid "fnv:d491434797a5e1b1"
+msgstr "Les soldats de la Maison Degab avancent pour protéger le livre. Souhaitez-vous les combattre ?"
+
+msgctxt "scenario.2.object.92.54.0.seer.proposal"
+msgid "fnv:eedfa458c78937dc"
+msgstr "Lorsque vous pénétrez dans la hutte, un vieux mage lève la tête de son livre pour vous regarder. \"Vous êtes là pour le concours de guerre ?\" Il glousse un moment. \"Eh bien, un pauvre idiot a volé l'un de mes livres, laissez-moi réfléchir...oh oui le Traité du Feu. Si vous me le rapportez je vous donnerai une couvée de Béhémoths que j'élève depuis des années.\"  Il s'arrête pour vous examiner un instant. \" Et bien, qu'attendez-vous... Allez chercher mon livre !"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8e7ce10c3b955d8d"
+msgstr "C'est le début de la troisième épreuve. Vos trois opposants, qui ont surmonté les mêmes épreuves que vous, sont donc puissants et entraînés à se battre. Si vous réussissez à les battre, vous serez digne de vous mesurer au roi en personne !"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:9dd5d57d10631a98"
+msgstr "Un message est arrivé de la maison Telez : \"Abandonnez maintenant, avant que nous vous écrasions comme le tas d'excréments d'orque que vous êtes.\""
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:532eccbad6988666"
+msgstr "La maison Degab vous envoie un message : \"Rendez-vous maintenant et nous vous accorderons une mort rapide et sans douleur en vous attachant sur la Fourmilière Obscure. Sinon vous serez destiné à une fourmilière normale.\""
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:f387d23eca114e5d"
+msgstr "La maison Vilmit envoie un message: \"<Hm>...Nous vous écrasons comme l'insecte que vous êtes...<Hm>\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:85bd246ac7fc97a9"
+msgstr "Dompter les Sauvages"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:008f7782438ca5db"
+msgstr "Vous avez quatre mois pour vaincre toutes les créatures de cette région et prouver aux habitants que vous êtes capable de protéger leurs terres. Vous aurez perdu si Kilgor ou l'un de ses lieutenants est tué. Les niveaux seront limités à vingt."
+
+msgctxt "scenario.3.object.8.55.0.artifact.message"
+msgid "fnv:b3aa2fc56a46bfd4"
+msgstr "Vous sauvez un habitant des marais de quelques Guêpes Dragons et en remerciement il vous donne une de ses haches qui lui reste."
+
+msgctxt "scenario.3.object.52.61.0.artifact.message"
+msgid "fnv:2cbbe80f19b760f0"
+msgstr "Vous trouvez un petit repaire de Griffons contenant une hache et quelques oeufs."
+
+msgctxt "scenario.3.object.71.52.0.artifact.message"
+msgid "fnv:12f5119ada2d4480"
+msgstr "Vous découvrez un vieux barbare dans une cave et partagez avec lui de la nourriture et des histoires. En échange de votre hospitalité, il vous donne son vieux (mais excellent) bouclier."
+
+msgctxt "scenario.3.object.36.38.0.artifact.message"
+msgid "fnv:fcb49485e90c7937"
+msgstr "Une vieille lunette est à moitié enterrée dans le sable."
+
+msgctxt "scenario.3.object.68.4.0.artifact.message"
+msgid "fnv:d09dcc86ee31e88a"
+msgstr "Un homme étrange, vêtu de noir, vous lance une amulette, salue et disparaît."
+
+msgctxt "scenario.3.object.69.4.0.artifact.message"
+msgid "fnv:f581fdff7ced88d1"
+msgstr "On dirait qu'un vampire insouciant l'a laissé traîner derrière lui."
+
+msgctxt "scenario.3.object.9.60.0.sign.text"
+msgid "fnv:b906803fa4fb19fe"
+msgstr "Ne donnez pas à manger aux Guêpes Dragons."
+
+msgctxt "scenario.3.object.5.6.0.sign.text"
+msgid "fnv:ae41820405b7156d"
+msgstr "Il est interdit d'utiliser du bois \"vivant\" pour faire des feux de camps."
+
+msgctxt "scenario.3.object.54.5.0.sign.text"
+msgid "fnv:767474efc39ae666"
+msgstr "Attention au Chien."
+
+msgctxt "scenario.3.object.13.26.0.sign.text"
+msgid "fnv:a7f77c9d856888cc"
+msgstr "Zone des Cyclopes...gardez toujours un oeil ouvert."
+
+msgctxt "scenario.3.object.19.50.0.sign.text"
+msgid "fnv:cb6250f4de2e63b3"
+msgstr "Présence de Manticores et de Scorpicores, attention aux piqures ! Les armures sont toujours de bons insecticides."
+
+msgctxt "scenario.3.object.48.54.0.sign.text"
+msgid "fnv:d770a11b50747945"
+msgstr "Zone des Béhémoths, si vous restez parfaitement immobiles, ils ne vous attaqueront peut-être pas."
+
+msgctxt "scenario.3.object.57.63.0.sign.text"
+msgid "fnv:bb9bc741e245f72a"
+msgstr "Zone des Griffons, attention, on sait qu'ils mangent les chevaux."
+
+msgctxt "scenario.3.object.30.65.0.sign.text"
+msgid "fnv:914c61732b152802"
+msgstr "Tribu des Orques Kismit, les intrus ne sont ni bienvenus ni même tolérés."
+
+msgctxt "scenario.3.object.32.10.0.sign.text"
+msgid "fnv:d59e5973b773b405"
+msgstr "Les Chevaucheurs de Loups de Threth vous accueillent pour votre malheur."
+
+msgctxt "scenario.3.object.33.38.0.sign.text"
+msgid "fnv:702b328bc0f9d822"
+msgstr "Vous êtes sur le territoire appartenant à la Tribu des Gobelins appelée Utopie. Leur credo est : \"Nous mangeons les Barbares au petit déjeuner.\""
+
+msgctxt "scenario.3.object.67.16.0.sign.text"
+msgid "fnv:767474efc39ae666"
+msgstr "Attention au Chien."
+
+msgctxt "scenario.3.object.37.23.0.sign.text"
+msgid "fnv:88558c3d3e8fbb8f"
+msgstr "La Tribu des Ogres \"Plith\" vous souhaite la bienvenue."
+
+msgctxt "scenario.3.object.41.38.0.artifact.message"
+msgid "fnv:b7c9b07e17396293"
+msgstr "Un vieux guerrier décide de vous donner l'une de ses haches de rechange."
+
+msgctxt "scenario.3.object.67.3.0.artifact.message"
+msgid "fnv:b526be810570994f"
+msgstr "On peut lire un mot sur les bottes:  \"Les hommes morts ne racontent pas d'histoires\"."
+
+msgctxt "scenario.3.object.28.25.0.resource.message"
+msgid "fnv:ca3e23541b74c848"
+msgstr "La veine de cristal que vous trouvez semble particulièrement riche."
+
+msgctxt "scenario.3.object.33.37.1.sign.text"
+msgid "fnv:6225ce06d321636e"
+msgstr "Attention ! Le regard d'une femme peut être mortel."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:4a31bdb18db85d09"
+msgstr "Pour montrer vos qualités de chef, trois lieutenants sont placés sous vos ordres. Utilisez-les habilement car eux seuls peuvent vous permettre de nettoyer cette région. On vous a accordé quatre mois pour accomplir cette mission alors ne perdez pas de temps ! Bonne chasse et bonne chance !"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:a0f48061c3057bc3"
+msgstr "Les éclaireurs signalent que l'on peut trouver des créatures dans de nombreuses régions : des Griffons aux Chevaucheurs de loups et bien d'autres encore. Les éclaireurs semblent croire qu'apparemment aucune de ces créatures ne serait prêtes à rallier votre armée. Elles ont tous l'air vraiment sauvages.\""
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:e21220fa1d603f89"
+msgstr "Les éclaireurs signalent que les trois lieutenants semblent être retenus prisonniers dans leur région par un garde frontière qui attend l'ordre de les laisser passer. C'est à vous d'obtenir cet ordre."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:2b23255a3d6c57ea"
+msgstr "Griffes Tranchantes"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:9e1c247bfa3c95e2"
+msgstr "Votre tâche consiste à tuer Griffes Tranchantes. Montrez de quoi vous êtes capable et tuez le Béhémoth royal en moins de trois mois ou vous aurez perdu votre chance de devenir roi. Si vous perdez Kilgor, il perdra aussi sa chance de devenir roi. Kilgor est limité au niveau douze."
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.start.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.player.1.hero.149.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+msgctxt "scenario.4.rumour.1"
+msgid "fnv:12ef042b0ea1e21f"
+msgstr "On dit que les esprits des anciennes victimes de Griffes Tranchantes errent toujours dans son antre."
+
+msgctxt "scenario.4.rumour.2"
+msgid "fnv:e2e437ed9f0af9dc"
+msgstr "Une rumeur court selon laquelle l'antre de Griffes Tranchantes serait gardé par des dragons qui lui servent de chiens de garde."
+
+msgctxt "scenario.4.rumour.3"
+msgid "fnv:bcbd3c4882c80888"
+msgstr "On raconte que Griffes Tranchantes se promène parfois avec sa famille (une douzaine de Béhémoths), et qu'il a parfois des Dragons Noirs comme animaux de compagnie."
+
+msgctxt "scenario.4.object.7.2.0.artifact.message"
+msgid "fnv:642fc7644567ab37"
+msgstr "Vous sauvez un vieux marin des orques, en remerciement il vous offre sa lunette."
+
+msgctxt "scenario.4.object.20.48.0.sign.text"
+msgid "fnv:16ea92d6be4251d7"
+msgstr "Ne vous servez pas des bateaux...ils appartiennent à Yog.  Touchez-y et vous mourrez !"
+
+msgctxt "scenario.4.object.36.68.0.monster.message"
+msgid "fnv:729bace0be573911"
+msgstr "Les gardes avancent pour protéger leur école."
+
+msgctxt "scenario.4.object.27.21.0.monster.message"
+msgid "fnv:9324e6c62efee864"
+msgstr "Vous rencontrez un groupe d'Ogres qui sont amis avec votre tribu."
+
+msgctxt "scenario.4.object.34.2.0.artifact.message"
+msgid "fnv:f302a40fd1411f1e"
+msgstr "Un vieil archer vous donne l'un de ses arcs de rechange."
+
+msgctxt "scenario.4.object.36.11.0.monster.message"
+msgid "fnv:375a5d2a97f9028b"
+msgstr "Quelques ogres renégats décident qu'il serait dans leur intérêt de ne pas vous combattre."
+
+msgctxt "scenario.4.object.43.20.0.event.message"
+msgid "fnv:c70fe87a28a884f0"
+msgstr "Embuscade !"
+
+msgctxt "scenario.4.object.33.6.0.event.message"
+msgid "fnv:c70fe87a28a884f0"
+msgstr "Embuscade !"
+
+msgctxt "scenario.4.object.30.42.0.event.message"
+msgid "fnv:4d7b18f70b150bfb"
+msgstr "Un groupe important d'amicaux Hobgoblins surgissent soudain des montagnes et se joignent à vous."
+
+msgctxt "scenario.4.object.57.3.0.event.message"
+msgid "fnv:c5413ca7906e5993"
+msgstr "Les Dragons Noirs descendent en piqué et demandent si ils peuvent se joindre à votre croisade et se battre contre leur ennemi de longue date, le détesté Griffes Tranchantes (ils étaient autrefois ses animaux de compagnie)."
+
+msgctxt "scenario.4.object.44.33.0.event.message"
+msgid "fnv:96bbf87ebb1f6e9a"
+msgstr "Un groupe important de Pillards amis surgissent soudain des arbres. "
+
+msgctxt "scenario.4.object.4.5.0.event.message"
+msgid "fnv:bc8a311223f3366c"
+msgstr "Les éclaireurs signalent l'existence d'un bastion à proximité au sud (il n'y a qu'à suivre la route), qui ferait une excellente base pour les opérations."
+
+msgctxt "scenario.4.object.44.4.0.monster.message"
+msgid "fnv:9332830763bb7e34"
+msgstr "Les Gorgones semblent être en train de boire. Elles lèvent la tête et décident qu'un bon en-cas serait appréciable."
+
+msgctxt "scenario.4.object.54.15.0.sign.text"
+msgid "fnv:a4c2a397dde6c52b"
+msgstr "Souvenez-vous de Gor-al l'Intrépide enterré à cet endroit, il a combattu Griffes Tranchantes mais il a été vaincu."
+
+msgctxt "scenario.4.object.20.5.0.event.message"
+msgid "fnv:c203d2dd518a9b1c"
+msgstr "Il semble qu'une famille d'Ogres Mages gardent ici trois objets différents. Ils vous défient d'essayer de les prendre."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.2.3.0.hero.name"
+msgid "fnv:cf64eb65d37b9a85"
+msgstr ""
+
+msgctxt "scenario.4.object.68.3.0.event.message"
+msgid "fnv:5a68e66044e04687"
+msgstr "Les effluves nauséabondes (pires que celles d'un Béhémoth ordinaire) émanant de Griffes Tranchantes montent des profondeurs. Vous pouvez également entendre d'autres Béhémoths en dessous, peut-être sa famille (qui serait assez nombreuse selon la rumeur) qui a décidé de le rejoindre dans sa cave. Cela n'a pas d'importance, ils périront tous sous votre lame. Vous n'en êtes pas conscient mais un frisson parcourt votre dos tandis que vous vous rapprochez de l'entrée."
+
+msgctxt "scenario.4.object.64.4.1.event.message"
+msgid "fnv:cb2cd993e32fbde2"
+msgstr "Les esprits en colère des victimes, anéanties dans le passé par les Béhémoths, se soulèvent et vous attaquent."
+
+msgctxt "scenario.4.object.62.5.1.monster.message"
+msgid "fnv:e3b01ccad1295c0a"
+msgstr "Griffes Tranchantes et sa famille vous attaquent !"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:05d0263ef0c2acad"
+msgstr "Des éclaireurs signalent avoir trouvé trois chemins derrière les montagnes, l'un gardé par des Cyclopes, l'autre par des Rocks et le dernier par des Ogres. Ils ne sont pas allés voir la mer intérieure, mais on parle beaucoup d'un tourbillon."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:dc87eab876e7858b"
+msgstr "Voici le début de la première épreuve. Griffes Tranchantes a terrorisé tout le monde sur ce territoire depuis des générations, son règne touche bientôt à sa fin. Cela sera un défi de l'atteindre à temps et que vous soyez éliminé de la Fête de la Vie. Mais vous avez confiance en votre victoire contre ce monstre."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:5a278678a11cd625"
+msgstr "Le rugissement vicieux de Griffes Tranchantes déchire la campagne, c'est comme si on arrachait de la chair des os."

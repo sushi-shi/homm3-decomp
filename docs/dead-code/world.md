@@ -8,7 +8,7 @@ The game can load and replay a player's elimination from a save. The routine tha
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`message_handler`](../../src/Game/campaignbrief.cpp#L770) | Unreachable | Complete | Only conquered and enabled regions write to the hit map. Their help IDs range from 0 to 31, so the fallback for IDs of 100 or more never runs. |
+| [`message_handler`](../../src/Game/campaignbrief.cpp#L774) | Unreachable | Complete | Only conquered and enabled regions write to the hit map. Their help IDs range from 0 to 31, so the fallback for IDs of 100 or more never runs. |
 
 ## [src/Game/campaignmovie.cpp](../../src/Game/campaignmovie.cpp)
 
@@ -20,36 +20,36 @@ The game can load and replay a player's elimination from a save. The routine tha
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`t_campaign_state::read`](../../src/Game/customcampaign.cpp#L2541) | Unreachable | SoD 3.1 | Would clear the secret campaign flag for older saves. Versions before 28 already returned. |
+| [`t_campaign_state::read`](../../src/Game/customcampaign.cpp#L2546) | Unreachable | SoD 3.1 | Would clear the secret campaign flag for older saves. Versions before 28 already returned. |
 
 ## [src/Game/event_record.cpp](../../src/Game/event_record.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`type_record_hide_hero::replay`](../../src/Game/event_record.cpp#L561) | Redundant | Complete | Restores the cell under a hidden hero twice. The second call finds nothing left to restore. |
-| [`type_record_player_death`](../../src/Game/event_record.cpp#L682) | Never called | SoD 3.1 | Makes a replay record from a player ID. Only the unused recording path calls this constructor. Loading uses another one. |
-| [`record_player_death`](../../src/Game/event_record.cpp#L886) | Never called | SoD 3.1 | Appends a player elimination to the replay. Previously saved replays can still play such records. |
+| [`type_record_hide_hero::replay`](../../src/Game/event_record.cpp#L562) | Redundant | Complete | Restores the cell under a hidden hero twice. The second call finds nothing left to restore. |
+| [`type_record_player_death`](../../src/Game/event_record.cpp#L683) | Never called | SoD 3.1 | Makes a replay record from a player ID. Only the unused recording path calls this constructor. Loading uses another one. |
+| [`record_player_death`](../../src/Game/event_record.cpp#L887) | Never called | SoD 3.1 | Appends a player elimination to the replay. Previously saved replays can still play such records. |
 
 ## [src/Game/game.cpp](../../src/Game/game.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DebugOut`](../../src/Game/game.cpp#L134) | Never called | Complete | Sends a formatted diagnostic and its newline separately to the debugger. Release builds drop the calls. |
-| [`generator`](../../src/Game/game.cpp#L189) | Redundant | SoD 3.1 | Sets playerOwner to -1 a second time in the constructor body. |
-| [`playerData::GetNetInfo`](../../src/Game/game.cpp#L981) | Never called | SoD 3.1 | Copies the player's name and DirectPlay ID back to a lobby record. |
-| [`playerData::BuildingsOwned`](../../src/Game/game.cpp#L1414) | Never called | SoD 3.1 | Counts a specified building in the player's towns. A mage guild must match the requested level exactly. |
-| [`Scan`](../../src/Game/game.cpp#L1657) | Never called | SoD 3.1 | Finds the first free slot in a range of signed bytes. |
-| [`RandomScan`](../../src/Game/game.cpp#L1668) | Never called | SoD 3.1 | Tests slots in random order without replacement until it finds a free one. |
-| [`GetStartingHeroId`](../../src/Game/game.cpp#L1732) | Redundant | SoD 3.1 | Repeats a campaign player test whose result has no effect after scenario setup. |
-| [`GetGarrisonId`](../../src/Game/game.cpp#L1915) | Never called | SoD 3.1 | Finds a garrison by matching its entrance coordinates. |
-| [`GenerateStandardFileName`](../../src/Game/game.cpp#L1927) | Never called | SoD 3.1 | Converts the base of a dotted name to at most eight uppercase letters, digits or underscores and restores its extension. |
-| [`RandomizeArtifact`](../../src/Game/game.cpp#L3522) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
-| [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5170) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
-| [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5239) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
-| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7132) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
-| [`SetupTowns`](../../src/Game/game.cpp#L7573) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
-| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8519) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
-| [`TownIDToTownPos`](../../src/Game/game.cpp#L8529) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
+| [`DebugOut`](../../src/Game/game.cpp#L139) | Never called | Complete | Sends a formatted diagnostic and its newline separately to the debugger. Release builds drop the calls. |
+| [`generator`](../../src/Game/game.cpp#L194) | Redundant | SoD 3.1 | Sets playerOwner to -1 a second time in the constructor body. |
+| [`playerData::GetNetInfo`](../../src/Game/game.cpp#L988) | Never called | SoD 3.1 | Copies the player's name and DirectPlay ID back to a lobby record. |
+| [`playerData::BuildingsOwned`](../../src/Game/game.cpp#L1421) | Never called | SoD 3.1 | Counts a specified building in the player's towns. A mage guild must match the requested level exactly. |
+| [`Scan`](../../src/Game/game.cpp#L1684) | Never called | SoD 3.1 | Finds the first free slot in a range of signed bytes. |
+| [`RandomScan`](../../src/Game/game.cpp#L1695) | Never called | SoD 3.1 | Tests slots in random order without replacement until it finds a free one. |
+| [`GetStartingHeroId`](../../src/Game/game.cpp#L1759) | Redundant | SoD 3.1 | Repeats a campaign player test whose result has no effect after scenario setup. |
+| [`GetGarrisonId`](../../src/Game/game.cpp#L1942) | Never called | SoD 3.1 | Finds a garrison by matching its entrance coordinates. |
+| [`GenerateStandardFileName`](../../src/Game/game.cpp#L1954) | Never called | SoD 3.1 | Converts the base of a dotted name to at most eight uppercase letters, digits or underscores and restores its extension. |
+| [`RandomizeArtifact`](../../src/Game/game.cpp#L3571) | Unreachable | Complete | Rolls for a price, then forces the artifact to be free. Ordinary random placement cannot select a skill test, seller or guard. |
+| [`TPlayerSlotAttributes::read`](../../src/Game/game.cpp#L5220) | Unused | Other | Declares a temporary hero identity. The loop writes into the resized list directly. |
+| [`NewSMapHeader::Read`](../../src/Game/game.cpp#L5289) | Unused | SoD 3.1 | Creates a spare string. Each player-slot reader has its own storage. |
+| [`HoleSpriteFilenames`](../../src/Game/game.cpp#L7194) | Never read | Complete | Lists digging graphics in terrain order. Water and rock lack a digging sprite. |
+| [`SetupTowns`](../../src/Game/game.cpp#L7635) | Never called | SoD 3.1 | Has an empty body. Town processing occurs elsewhere. |
+| [`HeroIDToHeroPos`](../../src/Game/game.cpp#L8579) | Never called | SoD 3.1 | Converts a hero ID to a slot in a player's hero list, or returns -1. |
+| [`TownIDToTownPos`](../../src/Game/game.cpp#L8589) | Never called | SoD 3.1 | Converts a town ID to a slot in a player's town list, or returns -1. |
 
 ## [src/Game/global.cpp](../../src/Game/global.cpp)
 
@@ -64,23 +64,23 @@ The game can load and replay a player's elimination from a save. The routine tha
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`GetSpecificAbilityText`](../../src/Game/hero.cpp#L431) | Never called | SoD 3.1 | Returns the long specialty text. The hero screen reads the same member directly. |
-| [`get_obscured_mine`](../../src/Game/hero.cpp#L532) | Never called | SoD 3.1 | Returns the mine under a hero standing at its entrance. |
-| [`loadUnversioned`](../../src/Game/hero.cpp#L694) | Never called | SoD 3.1 | Reads an older hero layout in member order without the map ID, biography or locked-slot counts. |
-| [`hero::GetStandSequence`](../../src/Game/hero.cpp#L1217) | Redundant | SoD 3.1 | Handles east and west exactly as the default standing animation. |
-| [`boat::GetStandSequence`](../../src/Game/hero.cpp#L1239) | Redundant | SoD 3.1 | Gives an east- or west-facing boat the same sequence as the default case. |
-| [`HeroScreenUpdate`](../../src/Game/hero.cpp#L1434) | Never read | SoD 3.1 | Declares a message for status updates. The active overload accepts the fields as arguments. |
-| [`remove_artifact`](../../src/Game/hero.cpp#L4301) | Never read | SoD 3.1 | Sets slot to a starting value which the search immediately overwrites. |
-| [`GiveRandomArtifact`](../../src/Game/hero.cpp#L4415) | Never called | SoD 3.1 | Draws from the first three artifact classes, with 1,000 gold as the fallback when the pool is empty. |
-| [`IsInIdentifyRange`](../../src/Game/hero.cpp#L5257) | Never read | SoD 3.1 | Makes room for minRange without using it to decide what the hero can identify. |
-| [`reset_artifacts`](../../src/Game/hero.cpp#L5397) | Never called | SoD 3.1 | Removes the hero's artifacts except the spellbook and catapult. |
+| [`GetSpecificAbilityText`](../../src/Game/hero.cpp#L434) | Never called | SoD 3.1 | Returns the long specialty text. The hero screen reads the same member directly. |
+| [`get_obscured_mine`](../../src/Game/hero.cpp#L535) | Never called | SoD 3.1 | Returns the mine under a hero standing at its entrance. |
+| [`loadUnversioned`](../../src/Game/hero.cpp#L698) | Never called | SoD 3.1 | Reads an older hero layout in member order without the map ID, biography or locked-slot counts. |
+| [`hero::GetStandSequence`](../../src/Game/hero.cpp#L1238) | Redundant | SoD 3.1 | Handles east and west exactly as the default standing animation. |
+| [`boat::GetStandSequence`](../../src/Game/hero.cpp#L1260) | Redundant | SoD 3.1 | Gives an east- or west-facing boat the same sequence as the default case. |
+| [`HeroScreenUpdate`](../../src/Game/hero.cpp#L1455) | Never read | SoD 3.1 | Declares a message for status updates. The active overload accepts the fields as arguments. |
+| [`remove_artifact`](../../src/Game/hero.cpp#L4322) | Never read | SoD 3.1 | Sets slot to a starting value which the search immediately overwrites. |
+| [`GiveRandomArtifact`](../../src/Game/hero.cpp#L4436) | Never called | SoD 3.1 | Draws from the first three artifact classes, with 1,000 gold as the fallback when the pool is empty. |
+| [`IsInIdentifyRange`](../../src/Game/hero.cpp#L5278) | Never read | SoD 3.1 | Makes room for minRange without using it to decide what the hero can identify. |
+| [`reset_artifacts`](../../src/Game/hero.cpp#L5418) | Never called | SoD 3.1 | Removes the hero's artifacts except the spellbook and catapult. |
 
 ## [src/Game/herodefs.cpp](../../src/Game/herodefs.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`_DEBUG`](../../src/Game/herodefs.cpp#L237) | Debug only | SoD 3.1 | Includes the diagnostic headers needed by the hero probability checks. |
-| [`InitializeHeroClassTraitsTable`](../../src/Game/herodefs.cpp#L266) | Debug only | SoD 3.1 | Checks three probability rows per class and one hero selection column per town. |
+| [`_DEBUG`](../../src/Game/herodefs.cpp#L236) | Debug only | SoD 3.1 | Includes the diagnostic headers needed by the hero probability checks. |
+| [`InitializeHeroClassTraitsTable`](../../src/Game/herodefs.cpp#L265) | Debug only | SoD 3.1 | Checks three probability rows per class and one hero selection column per town. |
 
 ## [src/Game/hillfortwindow.cpp](../../src/Game/hillfortwindow.cpp)
 
@@ -112,22 +112,22 @@ The game can load and replay a player's elimination from a save. The routine tha
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`create_random_map_widgets`](../../src/Game/singleselectionwindow.cpp#L2348) | Debug only | SoD 3.1 | Creates a button to generate a map immediately with the current options. |
-| [`setup_random_map`](../../src/Game/singleselectionwindow.cpp#L2771) | Debug only | SoD 3.1 | Reveals that button when the random map panel opens. |
-| [`SetupScenarioOptions`](../../src/Game/singleselectionwindow.cpp#L2924) | Unused | SoD 3.1 | Constructs a message for an update routine that now takes no arguments. |
-| [`turn_off_random_map`](../../src/Game/singleselectionwindow.cpp#L3240) | Debug only | SoD 3.1 | Hides the immediate generation button when the panel closes. |
-| [`setMapHeaders`](../../src/Game/singleselectionwindow.cpp#L3542) | Never read | SoD 3.1 | Starts a flag at false, then replaces it with the result of HighlightFile on both paths. |
-| [`GetHeader`](../../src/Game/singleselectionwindow.cpp#L3630) | Unreachable | SoD 3.1 | Would show a corrupt-file title. No path sets the problem flag guarding that branch. |
-| [`OnDurationSlider`](../../src/Game/singleselectionwindow.cpp#L6235) | Unused | SoD 3.1 | Constructs a message even though the redraw no longer takes one. |
+| [`create_random_map_widgets`](../../src/Game/singleselectionwindow.cpp#L2372) | Debug only | SoD 3.1 | Creates a button to generate a map immediately with the current options. |
+| [`setup_random_map`](../../src/Game/singleselectionwindow.cpp#L2795) | Debug only | SoD 3.1 | Reveals that button when the random map panel opens. |
+| [`SetupScenarioOptions`](../../src/Game/singleselectionwindow.cpp#L2948) | Unused | SoD 3.1 | Constructs a message for an update routine that now takes no arguments. |
+| [`turn_off_random_map`](../../src/Game/singleselectionwindow.cpp#L3264) | Debug only | SoD 3.1 | Hides the immediate generation button when the panel closes. |
+| [`setMapHeaders`](../../src/Game/singleselectionwindow.cpp#L3567) | Never read | SoD 3.1 | Starts a flag at false, then replaces it with the result of HighlightFile on both paths. |
+| [`GetHeader`](../../src/Game/singleselectionwindow.cpp#L3654) | Unreachable | SoD 3.1 | Would show a corrupt-file title. No path sets the problem flag guarding that branch. |
+| [`OnDurationSlider`](../../src/Game/singleselectionwindow.cpp#L6292) | Unused | SoD 3.1 | Constructs a message even though the redraw no longer takes one. |
 
 ## [include/Game/campaignbrief.h](../../include/Game/campaignbrief.h)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`RolloverWidget`](../../include/Game/campaignbrief.h#L181) | Unused | Complete | Reserves a pointer for briefing help. The window neither reads nor sets it. |
+| [`RolloverWidget`](../../include/Game/campaignbrief.h#L182) | Unused | Complete | Reserves a pointer for briefing help. The window neither reads nor sets it. |
 
 ## [include/Game/savegame.h](../../include/Game/savegame.h)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`addCrossoverHeroPool`](../../include/Game/savegame.h#L171) | Never called | Complete | Appends an empty hero list in this reconstruction. The active set_won path creates the hero and artifact pools directly. |
+| [`addCrossoverHeroPool`](../../include/Game/savegame.h#L172) | Never called | Complete | Appends an empty hero list in this reconstruction. The active set_won path creates the hero and artifact pools directly. |

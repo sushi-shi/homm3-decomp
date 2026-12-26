@@ -793,6 +793,16 @@ public:
 
     const char* operator[](i32 i) const { return GetText(i); }
 
+    // Exchange rows with another copy of the same file, as a language
+    // switch does. Holders of this object then read the other text.
+    void swap_content(TTextResource& other)
+    {
+        Text.swap(other.Text);
+        char* data = Data;
+        Data = other.Data;
+        other.Data = data;
+    }
+
 private:
     TTextVector Text;
     char* Data;
@@ -829,6 +839,19 @@ public:
     {
         assert((r >= 0) && (r < Spreadsheet.size()));
         return *Spreadsheet[r];
+    }
+
+    // Exchange cells with another copy of the same file, as a language
+    // switch does. Holders of this object then read the other cells.
+    void swap_content(TSpreadsheetResource& other)
+    {
+        Spreadsheet.swap(other.Spreadsheet);
+        char* data = Data;
+        Data = other.Data;
+        other.Data = data;
+        i32 size = m_dataSize;
+        m_dataSize = other.m_dataSize;
+        other.m_dataSize = size;
     }
 
 private:

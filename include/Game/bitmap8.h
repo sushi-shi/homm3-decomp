@@ -27,7 +27,6 @@ public:
 
     void import(i32 w, i32 h, u8* data, const TPalette24& p24,
                 i32 csize);
-    i32 exportPCXFile(const char* filename);
     void clear();
 
     i32 GetDataSize() const { return DataSize; }

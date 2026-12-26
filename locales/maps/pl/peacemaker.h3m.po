@@ -1,0 +1,63 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: peacemaker.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:e278c091404ab46f"
+msgstr "Problemy z elfami"
+
+msgctxt "map.description"
+msgid "fnv:abc53ea288fb4cc7"
+msgstr "W wyniku eskalacji sporów granicznych elfickie miasto Sharath wypowiedziało wojnę okoliczym Lordom. Żeby zakończyć ten spór musisz je zająć."
+
+msgctxt "rumour.1"
+msgid "fnv:ff8aa5a808ac4d20"
+msgstr "Kluczem do pokonania elfów są wyspy."
+
+msgctxt "rumour.2"
+msgid "fnv:2bb4b96d6e7d6bfd"
+msgstr "W lesie są Orki, które chętnie się do ciebie przyłączą, żeby walczyć przeciwko Elfom."
+
+#. same: the release has the same text
+msgctxt "town.36.37.0.name"
+msgid "fnv:ca9f252fdc3bd6a8"
+msgstr ""
+
+msgctxt "object.8.27.0.bottle.text"
+msgid "fnv:1517097c17a4516e"
+msgstr "Kluczem do pokonania elfów są wyspy."
+
+msgctxt "object.69.57.0.bottle.text"
+msgid "fnv:60951944a87f8a4e"
+msgstr "Kluczem do pokonania elfów są wyspy."
+
+msgctxt "object.24.45.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Orkowie chętnie dołączą do twojej armii."
+
+msgctxt "object.42.25.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Orkowie chętnie dołączą do twojej armii."
+
+msgctxt "object.49.35.0.monster.message"
+msgid "fnv:2ffa6ee6a48cb85a"
+msgstr "Orkowie chętnie dołączą do twojej armii."
+
+msgctxt "event.1.message"
+msgid "fnv:e1633dee5a0ef736"
+msgstr "Elfy posłały po posiłki. Według twojej oceny upłyną cztery miesiące zanim horda wściekłych leśnych elfów przybędzie i wzmocni siły Sharath. Do tego czasu miasto musi być twoje."
+
+msgctxt "event.2.message"
+msgid "fnv:62028d2d4fb8c853"
+msgstr "Wysłasz innym Lordom wiadomość, że rozsądek nakazuje zebrać siły i pokonać Sharath oraz że z niecierpliwością oczekujesz odpowiedzi."
+
+msgctxt "event.3.message"
+msgid "fnv:04c29d7de9d7e0a9"
+msgstr "Odpowiedź Lordów jest mniej niż entuzjastyczna, wszyscy uważają, że równie dobrze mogą walczyć przeciwko sobie, jak przeciwko Elfom. No cóż, jesteś zdany tylko na własne siły."
+
+msgctxt "event.4.message"
+msgid "fnv:1278c416568ae05b"
+msgstr "Bogaty wujek zza morza przysłał ci złoto, aby pomóc twojej sprawie."

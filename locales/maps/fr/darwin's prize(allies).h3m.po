@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: darwin's prize(allies).h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:d0e36b9315221089"
+msgstr "Le Prix Darwin (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:6307dac77ce0c508"
+msgstr "Deux seigneurs tiennent la côte et l'accès à l'océan et à ses richesses. Les deux autres seigneurs, mécontents de ce fait, se sont alliés contre les deux premiers pour imposer leur droits face à la cupidité de ces seigneurs côtiers. Quoi de plus efficace pour repousser une alliance, qu'une autre all"
+
+#. same: the release has the same text
+msgctxt "town.5.4.0.name"
+msgid "fnv:509dd40b53de9c83"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.4.47.0.name"
+msgid "fnv:ffbc1dae02b3f3ca"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.69.50.0.name"
+msgid "fnv:fbb607fe28bf1598"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.47.66.0.name"
+msgid "fnv:e0b151199227559d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.57.6.0.name"
+msgid "fnv:0e16e1c294a495c8"
+msgstr ""

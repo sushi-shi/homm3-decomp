@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: divided loyaltiesa.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:e0f611d5a9657677"
+msgstr "La Discorde (Alliés)"
+
+msgctxt "map.description"
+msgid "fnv:48f4d074d0cce5ef"
+msgstr "Les habitants de la surface se sont tout à coup déclarés la guerre les uns aux autres, ce qui a conduit les seigneurs souterrains à en faire autant. Pour clamer victoire, vous devez prendre tous les châteaux ennemis."
+
+msgctxt "rumour.1"
+msgid "fnv:dc06c0f65ff55e5a"
+msgstr "Les héros alliés peuvent échanger des monstres et des articles."
+
+msgctxt "object.17.66.0.sign.text"
+msgid "fnv:a13ca9a0d9624aa3"
+msgstr "Wensal - Village Orque - Elfes! Passez Votre Chemin!"
+
+msgctxt "object.23.26.0.sign.text"
+msgid "fnv:492d19baa4061458"
+msgstr "Bienvenue à la magnifique Villa Gobelin d'Atha."
+
+msgctxt "object.68.62.0.resource.message"
+msgid "fnv:db037eb892ae4199"
+msgstr "Un groupe d'Ogres est en train de fabriquer de l'or sous la direction d'un Ogre Mage. Voulez-vous les combattre pour cet or?"
+
+msgctxt "object.6.23.0.resource.message"
+msgid "fnv:a08fd3705cd55c16"
+msgstr "Une petite armée de Nains est affectée à la garde de cet or. Voulez-vous attaquer?"
+
+msgctxt "object.51.26.1.sign.text"
+msgid "fnv:cdf1c8f19f7fa853"
+msgstr "Bains de Reproduction pour Troglodytes - Silence SVP!"
+
+msgctxt "object.0.62.1.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "Des bandits sautent des arbres et vous attaquent."
+
+msgctxt "object.21.33.1.resource.message"
+msgid "fnv:ba37ccb8ecd83dee"
+msgstr "Les Nains ont la garde de cet or. Voulez-vous les affronter pour vous en emparer?"
+
+msgctxt "object.23.38.1.sign.text"
+msgid "fnv:ec927e1750054a99"
+msgstr "Bienvenue à la Villa Naine de Dwith. "
+
+msgctxt "object.39.20.1.event.message"
+msgid "fnv:bf48dff92785d9f3"
+msgstr "Des Nains qui ont l'air plutôt en colère surgissent de la mine et vous attaquent."
+
+msgctxt "object.37.19.1.sign.text"
+msgid "fnv:0762fcde956859b8"
+msgstr "Mine d'Or des Nains - Entrée Interdite."
+
+msgctxt "event.1.message"
+msgid "fnv:03ffefd47aeaaee7"
+msgstr "Organisez vos forces puis anéantissez vos adversaires, mais prudence, la proximité des Portes Souterraines permet à l'ennemi de surgir sans prévenir."

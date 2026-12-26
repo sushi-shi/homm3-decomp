@@ -1,0 +1,277 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good1.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:56d9840e5cf2dbaa"
+msgstr "Longue Vie à la Reine"
+
+msgctxt "campaign.description"
+msgid "fnv:ec4e20b2ebb6f9e6"
+msgstr "Notre arrivée a confirmé nos rumeurs et nos peurs. Avec la mort de mon père, les terres d'Erathia sont farouchement divisées par leurs voisins."
+
+msgctxt "scenario.1.region"
+msgid "fnv:3a2f461765f11274"
+msgstr "La Reine Catherine est partie afin de porter assistance au Roi Gavin Magnus de Bracada. D'autres généraux sévissent dans la région. Etablissez une base d'opérations, ralliez une milice locale, déterminez l'étendue de l'occupation des Nighon et découvrez leur itinéraire d'invasion."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:643a0dce26100f9d"
+msgstr "Lorsque nous avons accosté, nous ne découvrîmes que ruines et désolation. Nous ignorons encore ce qui est à l'origine de ce chaos. Les survivants ont déserté les villages voisins et les quelques témoignages que nous avons recueilli sont contradictoires. Il semblerait pourtant que ce lieu ait subi une invasion de Nighons. Formez une milice au plus vite et détruisez les troupes ennemies qui croiseront votre route. Présumez toujours du pire. Nous sommes en guerre. "
+
+msgctxt "scenario.2.region"
+msgid "fnv:739f4bd5da3c83f9"
+msgstr "Des Anges ont été signalés près de la ville de Fair Feather. Si les rumeurs s'avèrent fondées, nous devons assurer la sécurité de cette ville et peut-être convaincre les Anges de rallier notre cause."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:0e6f223294053995"
+msgstr "Alors que nous nous hâtions vers Steadwick, la capitale d’Erathia, nous avons croisé des paysans qui nous ont parlé de Fair Feather. Pourtant encerclée, cette cité des territoires du nord est parvenue à repousser l’attaque des Nighons. Selon ces fermiers, des anges veilleraient sur la ville. Cette information n’a pas été confirmée, mais semblables créatures ont déjà été aperçues en Erathia. De nombreux récits parlent de créatures ailées qui auraient massacré des armées entières lors de l'invasion des Kreegans. Les anges seraient de retour... peut-être ne sont-ils jamais partis? Nul ne sait combien de temps Fair Feather pourra résister aux assauts des Nighons et des Kreegans. Si la cité tombe entre leurs mains, c’est un allié potentiel qui disparaît. "
+
+msgctxt "scenario.3.region"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "La région de Griffin Cliff, le lieu de nidification où se rassemblent pratiquement tous les Griffons d'Erathia, est actuellement occupée par les forces alliées des Nighon et des Kreegan. Il y a de nombreuses générations de cela, les Griffons ont permis l'édification d'Erathia. Peut-être permettront-ils aujourd'hui de la reprendre."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c6fbf336195a92ec"
+msgstr "Chaque année, des griffons venus du monde entier migrent vers Gryphoncliff, la Falaise des Griffons. Les armées du roi Gryphonheart Ier les apprivoisèrent puis les dressèrent au combat. Le roi parvint alors à mettre un terme aux rivalités entre les clans humains et fonda Erathia. Il était convaincu qu'aucun conflit en Erathia ne saurait se régler sans le soutien de ces nobles animaux. Aujourd'hui encore, pour protéger Steadwick, nous avons besoin des griffons. "
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:576735d38750d779"
+msgstr "Retour au Foyer"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:01b072ca7c590678"
+msgstr "Vous devez localiser la ville de Terraneus et vous en emparer. Dans ce scénario, vos héros ne peuvent pas dépasser le niveau 6, mais les 4 meilleurs seront toujours à vos côtés pour le prochain scénario de la campagne."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:b6d608e96feff94e"
+msgstr "Avant l'invasion des Seigneurs de Guerre Nighons, cette région était sous la protection des meilleurs héros d'Erathia. Nul ne sait ce qu'ils sont devenus."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:5aba134bc87f0350"
+msgstr "Est-il exact que la Reine Catherine soit de retour en Erathia?"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:e0effae4ec2fe4d8"
+msgstr "Le Chevalier Gier serait retenu prisonnier au nord-ouest de Mirham."
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:9f7e1aaa82e76ebb"
+msgstr "Les débris de nombreux navires flottent autour de terribles tourbillons. Les Capitaines qui ont survécu à pareille épreuve considèrent qu'elle les a rendu plus forts. Les équipages ont parfois un avis divergent."
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:43902857714f3e77"
+msgstr "Vous avez sauvé la ville. Soyez assuré de notre éternelle gratitude."
+
+msgctxt "scenario.1.rumour.6"
+msgid "fnv:6dd498e67f04298a"
+msgstr "De nombreuses villes des environs sont toujours occupées par les Nighons."
+
+msgctxt "scenario.1.rumour.7"
+msgid "fnv:dee83f2f8cd7a393"
+msgstr "Des nouvelles de Steadwick?"
+
+msgctxt "scenario.1.rumour.8"
+msgid "fnv:2dbc0108386fecb9"
+msgstr "Steadwick est-elle tombée? Notre Capitale est-elle aux mains des Nighons?"
+
+msgctxt "scenario.1.rumour.9"
+msgid "fnv:187c32faf327cb8a"
+msgstr "Plus de la moitié d'Erathia serait déjà tombée aux mains de Nighon, de Krewlod et de Tatalia? Est-ce exact?"
+
+msgctxt "scenario.1.rumour.10"
+msgid "fnv:955438b888786f84"
+msgstr "Nous avons vu des créatures provenant de Donjons et de villes d'Hadès. Eeofol et Nighon semblent avoir conclu une alliance."
+
+msgctxt "scenario.1.rumour.11"
+msgid "fnv:aaec21ffd4286b11"
+msgstr "Enroth l'ignore peut-être mais la mort du Roi Gryphonheart n'était pas naturelle."
+
+msgctxt "scenario.1.rumour.12"
+msgid "fnv:256b09686a52287f"
+msgstr "Le Roi Gryphonheart aurait été empoisonné."
+
+msgctxt "scenario.1.rumour.13"
+msgid "fnv:61ae00e2ec83fdaa"
+msgstr "Il existe une Tour des Griffons au nord de Caryatid. Elle fut l'une des premières cibles de l'invasion."
+
+msgctxt "scenario.1.rumour.14"
+msgid "fnv:dd22ed74d560d3f2"
+msgstr "Un de mes cousins suivait la formation de Lancier dans la Salle des Gardes au nord de Caryatid. J'espère qu'il a survécu."
+
+msgctxt "scenario.1.rumour.15"
+msgid "fnv:c53f962281a22948"
+msgstr "La Tour des Archers au nord-est de Plinth a été rapidement submergée par une horde de Troglodytes."
+
+msgctxt "scenario.1.rumour.16"
+msgid "fnv:fb941ce0afe61400"
+msgstr "Nous n'avons aucune nouvelle du Monastère au nord-ouest de Mirham, mais l'ennemi y a récemment envoyé des renforts."
+
+msgctxt "scenario.1.rumour.17"
+msgid "fnv:df2e09cd47791471"
+msgstr "Les Casernes situées au sud-Ouest de Trailia forment des Spadassins qui sont parmi les meilleurs d'Erathia."
+
+msgctxt "scenario.1.rumour.18"
+msgid "fnv:6a954beae92d8abe"
+msgstr "A l'est de Mirham, un Mage vit seul dans une grande cabane. Il surveillerait attentivement les mouvements de troupes vers les montagnes de Bracada, à l'ouest."
+
+msgctxt "scenario.1.rumour.19"
+msgid "fnv:fda59009fd8934e4"
+msgstr "Originaire d'Enroth, vous devez connaître la chaîne de montagnes à l'ouest qui sépare notre pays de Bracada."
+
+msgctxt "scenario.1.rumour.20"
+msgid "fnv:a31030f1d2d9037a"
+msgstr "L'effet de surprise a été total. Dans la nuit, nous avons soudain été encerclés par des Créatures des Donjons et des villes d'Hadès. Ils pourraient avoir été téléportés."
+
+msgctxt "scenario.1.rumour.21"
+msgid "fnv:505885a323a988d4"
+msgstr "Les Nighons ont traversé l'océan, mais aucun navire n'a été signalé."
+
+msgctxt "scenario.1.rumour.22"
+msgid "fnv:d338a47a4644853b"
+msgstr "A l'ouest de Mirham, une Salle des Gardes assure la formation initiale des nouvelles recrues d'Erathia."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.10.54.0.name"
+msgid "fnv:89bd1c2c8164da06"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.68.56.0.name"
+msgid "fnv:7c631cf8a13df338"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.35.35.0.name"
+msgid "fnv:e8920df4ed759c87"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.60.8.0.name"
+msgid "fnv:00587838b9199ccd"
+msgstr ""
+
+msgctxt "scenario.1.object.26.41.0.sign.text"
+msgid "fnv:7856b69c45a4bff8"
+msgstr "Plinth: Sud-ouest.   Mirham: Nord-est."
+
+msgctxt "scenario.1.object.41.23.0.sign.text"
+msgid "fnv:b7022cce3db74a8f"
+msgstr "Trailia: Nord-est.  Mirham: Sud-ouest."
+
+msgctxt "scenario.1.object.48.35.0.sign.text"
+msgid "fnv:5bea74b36f0970a2"
+msgstr "Mirham: Ouest.  Caryatid: longez les montagnes vers l'est, puis allez vers le sud."
+
+msgctxt "scenario.1.object.18.35.0.event.message"
+msgid "fnv:18e44bca074361a4"
+msgstr "Vos soldats ont vaincu les Troglodytes et libéré la Salle des Gardes. Les Lanciers survivants se sont ralliés à vous."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.35.35.1.name"
+msgid "fnv:a2ba524ff615a7b8"
+msgstr ""
+
+msgctxt "scenario.1.town.35.35.1.event.1.message"
+msgid "fnv:7dc24cf374b235d6"
+msgstr "Une caravane en provenance de la surface apporte votre réserve de bois pour la semaine."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:81b73393029a6ea8"
+msgstr "Un message de Catherine Ironfist, Reine d'Enroth: \"Général, nous avons débarqué et les premiers indices sont formels: il s'agit d'une invasion de Seigneurs de Guerre Nighons.\""
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:f5ea8b8af7181fab"
+msgstr "\"La population subit le joug militaire de Nighon depuis trente jours. On peut supposer qu'il en va de même pour les villes voisines de Plinth, Mirham, et Trailia.\""
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:af53413c203ed660"
+msgstr "\"D'autres généraux exploreront la région afin de prendre la mesure de l'invasion. Votre mission consiste à établir une base d'opérations, à rassembler une milice locale, à évaluer l'importance de l'occupation ennemie et à découvrir quel chemin les envahisseurs ont emprunté.\""
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:8d271091fd4b9e4d"
+msgstr "\"Si vous parvenez à vous emparer de leur principale base d'opérations, nous devrions venir assez facilement à bout du reste de leurs forces. Bonne chance.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:fcfbdc971740e483"
+msgstr "Un éclaireur qui revient de Mirham pénètre dans Caryatid et annonce: \"Mirham est occupée par les troupes d'Eeofol et de Nighon.\""
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:e63f529957b0345f"
+msgstr "Un de vos aides de camp vous remet un parchemin et vous signale que l'éclaireur qui l'a apporté est gravement blessé. Vous déroulez le parchemin et lisez: \"Plinth est occupée par les troupes d'Eeofol\"."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:4dec30f0cbdd93b9"
+msgstr "Suivi de son Griffon, un éclaireur s'avance. Le corps transpercé de flèches et le visage lacéré par les Harpies, il s'agenouille et murmure: \"Général, Trailia est aux mains des Nighons.\""
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:95ca00ad35284df4"
+msgstr "Les Anges Gardiens"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f69ea0fc241a44ff"
+msgstr "Vous devez terrasser tous les héros ennemis et vous emparer de l'ensemble des villes. Dans ce scénario, vos héros ne peuvent pas dépasser le niveau 12 mais les 8 meilleurs vous accompagneront jusqu'au scénario final de la campagne."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.19.18.0.name"
+msgid "fnv:6c059e95384736f4"
+msgstr ""
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8d080a918ae438e3"
+msgstr "Nous devons atteindre Fair Feather avant les troupes d'Eeofol et de Nighon. Si nous leur apportons notre soutien, les Anges pourraient se joindre à nous pour reconquérir Erathia. Avant de marcher sur Steadwick, nous devons assurer un contrôle total de cette région."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:2d241d32cf7cb1cb"
+msgstr "Des éclaireurs signalent plusieurs grottes dans les environs. Il est fort probable que Nighon et Eofol disposent de places-fortes souterraines."
+
+#. same: the release has the same text
+msgctxt "scenario.3.map.name"
+msgid "fnv:e1fa691546597582"
+msgstr ""
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:24c87a13a9ddb504"
+msgstr "Pour gagner, trouvez les 7 Tours des Griffons et emparez-vous d'elles."
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:fb5cb7d218b9b420"
+msgstr "Une rumeur fait état d'une attaque de Steadwick par les Diables!"
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:06a57edca6123c63"
+msgstr "De nombreux réfugiés fuient l'est, et viennent se placer sous la protection des murs de Steadwick."
+
+msgctxt "scenario.3.object.37.64.0.sign.text"
+msgid "fnv:b80fa6670255bb95"
+msgstr "La Route du Vieux Griffon."
+
+msgctxt "scenario.3.object.29.8.0.event.message"
+msgid "fnv:f1fe9b24523ec36d"
+msgstr "On dirait bien qu'une avalanche a bloqué ce col."
+
+msgctxt "scenario.3.object.46.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "Un de vos soldats s'écrie: \"C'est une embuscade\". Vous avez juste le temps de dégainer."
+
+msgctxt "scenario.3.object.25.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "Un de vos soldats s'écrie: \"C'est une embuscade\". Vous avez juste le temps de dégainer."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:14e39e6554192950"
+msgstr "Trouvez la Tour des Griffons au nord. Ils doivent tous être libérés avant que nous puissions reprendre notre marche sur Steadwick. Bonne chance."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "Du bois pour l'effort de guerre des Seigneurs du Donjon."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:19b3d2d072a9a08a"
+msgstr "La région de Griffin Cliff, terre d'élection des Griffons pour leur reproduction, est actuellement sous le joug combiné des forces de Nighon et Kreegan. Erathia s'est construite grâce aux Griffons, elle ne sera pas reconquise sans eux."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9f66a70db8c88939"
+msgstr "La mainmise ennemie sur la région est puissante, mais il faut tout faire pour libérer les Griffons qu'ils ont soumis. Steadwick est assiégée, et si elle tombe, nous aurons besoin des Griffons."

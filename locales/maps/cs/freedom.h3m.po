@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: freedom.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:2dfe527ea3103571"
+msgstr "Svoboda"
+
+msgctxt "map.description"
+msgid "fnv:ae9793191c3d805b"
+msgstr "Po dlouhé roky byli obyvatelé této země závislí jeden na druhém. Ty ses rozhodl, že je čas vyhlásit svobodu a stát se nezávislým národem. Bohužel, tví sousedé si myslí to samé."

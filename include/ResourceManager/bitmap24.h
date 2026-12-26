@@ -19,6 +19,16 @@ public:
     virtual ~Bitmap24Bit();
     virtual i32 get_memory_usage() const;
 
+    // Exchange pixels with another copy, as a language switch does.
+    void swap_content(Bitmap24Bit& other)
+    {
+        swap_resource_value(DataSize, other.DataSize);
+        swap_resource_value(ImageSize, other.ImageSize);
+        swap_resource_value(Width, other.Width);
+        swap_resource_value(Height, other.Height);
+        swap_resource_value(map, other.map);
+    }
+
     Bitmap24Bit();
     Bitmap24Bit(const char* name, i32 w, i32 h,
                 const u8* data, i32 size);

@@ -1,0 +1,42 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: resource war.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:857bdd40d4e878fb"
+msgstr "Válka o suroviny"
+
+msgctxt "map.description"
+msgid "fnv:1d5055a562a37b88"
+msgstr "Díky šťastné náhodě jsou přírodní suroviny koncentrované v mnoha různých oblastech. Shromáždi si dostatečné zásoby surovin, postav svoji armádu a ovládni celý tento svět."
+
+msgctxt "town.20.17.0.event.1.message"
+msgid "fnv:74d58322fa952c21"
+msgstr "Jako gesto dobré vůle ti tví poddaní postavili tržnici."
+
+msgctxt "town.40.35.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Jako gesto dobré vůle ti tví poddaní postavili tržnici."
+
+msgctxt "town.52.41.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Jako gesto dobré vůle ti tví poddaní postavili tržnici."
+
+msgctxt "town.63.51.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Jako gesto dobré vůle ti tví poddaní postavili tržnici."
+
+msgctxt "town.30.25.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Jako gesto dobré vůle ti tví poddaní postavili tržnici."
+
+msgctxt "town.44.25.1.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "Jako gesto dobré vůle ti tví poddaní postavili tržnici."
+
+msgctxt "event.1.message"
+msgid "fnv:ca34586fdda9166d"
+msgstr "Tvůj hlavní dodavatel surovin se rozhodl, že tě přestane zásobovat, a vyhlásil ti válku. Tví sousedi se chopili zbraní také. Naštěstí je nenapadlo uzavřít spojeneckou smlouvu a bojují i mezi sebou navzájem."

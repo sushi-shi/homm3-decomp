@@ -1,0 +1,270 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good1.h3c\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:56d9840e5cf2dbaa"
+msgstr "女王萬歲"
+
+msgctxt "campaign.description"
+msgid "fnv:ec4e20b2ebb6f9e6"
+msgstr "我們的登陸證實了先前的傳言和恐懼，我的父王駕崩後，伊拉西亞的土地已經被鄰國瓜分。"
+
+msgctxt "scenario.1.region"
+msgid "fnv:3a2f461765f11274"
+msgstr "凱薩琳皇后已經啟程到布拉卡達請求蓋文馬格努斯提供軍事支援，其他的將軍正穿越這個區域，建立作戰基地、重整地方部隊、察看奈恩佔領區的範圍、並且決定他們進攻的路線。"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:643a0dce26100f9d"
+msgstr "我們的首次登陸已經佔領了一個荒廢的前哨站，資訊很少，而且也不可靠。鄰近的居民都逃離他們的村落，留下來的生還者所說的故事都互相矛盾，一些蛛絲螞跡顯示出是奈恩的入侵。你要重整當地的義勇軍'訓練他們、摧毀所有你遇到的敵軍，要做最壞的打算，假設我們已在戰爭中。"
+
+msgctxt "scenario.2.region"
+msgid "fnv:739f4bd5da3c83f9"
+msgstr "有關天使即將抵達該費爾菲瑟城的消息值得我們進一步的確認，假如這個傳言是真的，我們必須確保該城的安全，或許就能說服天使加入我們的陣營。"
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:0e6f223294053995"
+msgstr "在奮力前往伊拉西亞位於史戴德維克的國會廳途中，我們遇到一些農民談論費爾菲瑟這個位於北方的城市。他們雖然被包圍，但是卻能抵抗奈恩軍隊的入侵，消息雖然無法確認，但是這些農民相信天使在看顧著這個城市，從前在伊拉西亞曾有人發現天使。在克里剛軍隊侵襲期間，傳言指出有帶翅的生物殺退大量的克里剛軍隊，可能這些天使已經回來了，或者他們根本就沒有離開過。沒有人知道費爾菲瑟城對奈恩和克里剛襲擊的抵抗可以維持多久，假如費爾菲瑟淪陷了，就會失去重要的聯盟。"
+
+msgctxt "scenario.3.region"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "此區域為獅鷲山，全伊拉西亞幾乎所有的獅鷲每年都會來到這裡繁衍下一代，此區域現在在奈恩和克里剛人的掌控之下。許多年以前，獅鷲是建設伊拉西亞之鑰，現在他們則是光復此區域之鑰。"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c6fbf336195a92ec"
+msgstr "世界各地的獅鷲每年都會遷移到獅鷲山，葛萊風哈特一世國王的軍隊馴服這些獅鷲並訓練他們作戰。藉由這些巨大的怪獸，葛萊風哈特國王統一不同的人類殖民地，建立了伊拉西亞。葛萊風哈特國王覺得在這塊土地上土生土長的獅鷲是所有伊拉西亞戰爭的關鍵，為了保衛史戴德維克，我們需要獅鷲。"
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:576735d38750d779"
+msgstr "返鄉"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:01b072ca7c590678"
+msgstr "你必須要找到並且佔領泰拉紐斯城，才能獲得勝利。你的英雄在本場景最多只能昇到第6級，但你的最強的4個英雄可以被帶到本戰役的下一個場景中。"
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:b6d608e96feff94e"
+msgstr "在奈恩人的地下城主進犯之前，此區域是由伊拉西亞最好的英雄所守護，沒有人知道他們去了哪裡。"
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:5aba134bc87f0350"
+msgstr "凱薩琳女王真的回到伊拉西亞了嗎？"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:e0effae4ec2fe4d8"
+msgstr "我聽說騎士吉爾在密爾罕的西北方被俘。"
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:9f7e1aaa82e76ebb"
+msgstr "海洋的漩渦旁有許多船隻的殘骸，劫後餘生的船長認為自己變得比以前更為堅強，不過船員心中所想的則是另外一回事。"
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:43902857714f3e77"
+msgstr "非常感謝你救了我們的城市。"
+
+msgctxt "scenario.1.rumour.6"
+msgid "fnv:6dd498e67f04298a"
+msgstr "此區域的許多城市仍在奈恩人的控制之下。"
+
+msgctxt "scenario.1.rumour.7"
+msgid "fnv:dee83f2f8cd7a393"
+msgstr "你有從史戴德維克城德到任何消息嗎？"
+
+msgctxt "scenario.1.rumour.8"
+msgid "fnv:2dbc0108386fecb9"
+msgstr "史戴德維克陷落了嗎？我們的國會廳已經被奈恩人佔領了嗎？"
+
+msgctxt "scenario.1.rumour.9"
+msgid "fnv:187c32faf327cb8a"
+msgstr "伊拉西亞一半以上的國土真的都陷入奈恩人、克魯洛德人、以及塔塔利亞人手中了嗎？"
+
+msgctxt "scenario.1.rumour.10"
+msgid "fnv:955438b888786f84"
+msgstr "我們看到了地下城人以及魔王，伊歐佛一定已經和奈恩人結盟了。"
+
+msgctxt "scenario.1.rumour.11"
+msgid "fnv:aaec21ffd4286b11"
+msgstr "安洛斯可能已經聽說了，葛萊風哈特國王並不是自然死亡的。"
+
+msgctxt "scenario.1.rumour.12"
+msgid "fnv:256b09686a52287f"
+msgstr "我聽說葛萊風哈特國王是被人在食物裡下毒給毒死的。"
+
+msgctxt "scenario.1.rumour.13"
+msgid "fnv:61ae00e2ec83fdaa"
+msgstr "凱利亞提德北方有一座獅鷲塔，那是我們要攻擊的第一座目標。"
+
+msgctxt "scenario.1.rumour.14"
+msgid "fnv:dd22ed74d560d3f2"
+msgstr "我有一個親戚在凱利亞提德北方的衛兵室受矛兵訓練，我希望他能安全渡過此次的攻擊行動。"
+
+msgctxt "scenario.1.rumour.15"
+msgid "fnv:c53f962281a22948"
+msgstr "我聽說普林斯東北方的弓箭手塔被一大群的穴居人輕易地佔領了。"
+
+msgctxt "scenario.1.rumour.16"
+msgid "fnv:fb941ce0afe61400"
+msgstr "我們還沒有得到密爾罕西北方的修道院的消息，不過我聽說敵人已增派援軍前往該區域。"
+
+msgctxt "scenario.1.rumour.17"
+msgid "fnv:df2e09cd47791471"
+msgstr "伊拉西亞最強的一些劍士是在特萊利亞西南方的兵營受訓的。"
+
+msgctxt "scenario.1.rumour.18"
+msgid "fnv:6a954beae92d8abe"
+msgstr "密爾罕東邊有一間大茅屋，裡面住著一位法師，當地的一位英雄告訴我說他經常監視著布拉卡達西部山區的部隊行動。"
+
+msgctxt "scenario.1.rumour.19"
+msgid "fnv:fda59009fd8934e4"
+msgstr "你從安洛斯來，就該知道西部的廣闊山脈是此區域和布拉卡達的邊界。"
+
+msgctxt "scenario.1.rumour.20"
+msgid "fnv:a31030f1d2d9037a"
+msgstr "事前並沒有預警，就在當晚，我們發現自己被地下城人和魔王團團圍住，有些人認為他們是用「集體傳送」的方式出現的。"
+
+msgctxt "scenario.1.rumour.21"
+msgid "fnv:505885a323a988d4"
+msgstr "奈恩人正在渡海，不過我們還沒有看到任何的船隻。"
+
+msgctxt "scenario.1.rumour.22"
+msgid "fnv:d338a47a4644853b"
+msgstr "密爾罕的西部有一間衛兵室，伊拉西亞人新徵召的士兵都是到該處接受初期的訓練。"
+
+msgctxt "scenario.1.town.10.54.0.name"
+msgid "fnv:89bd1c2c8164da06"
+msgstr "普林斯"
+
+msgctxt "scenario.1.town.68.56.0.name"
+msgid "fnv:7c631cf8a13df338"
+msgstr "凱利亞提德"
+
+msgctxt "scenario.1.town.35.35.0.name"
+msgid "fnv:e8920df4ed759c87"
+msgstr "密爾罕"
+
+msgctxt "scenario.1.town.60.8.0.name"
+msgid "fnv:00587838b9199ccd"
+msgstr "特萊利亞"
+
+msgctxt "scenario.1.object.26.41.0.sign.text"
+msgid "fnv:7856b69c45a4bff8"
+msgstr "普林斯：西南方。   密爾罕：東北方。"
+
+msgctxt "scenario.1.object.41.23.0.sign.text"
+msgid "fnv:b7022cce3db74a8f"
+msgstr "特萊利亞：東北方。   密爾罕：西南方。"
+
+msgctxt "scenario.1.object.48.35.0.sign.text"
+msgid "fnv:5bea74b36f0970a2"
+msgstr "密爾罕：西方。   凱利亞提德：沿著東邊的山走，然後向南轉。"
+
+msgctxt "scenario.1.object.18.35.0.event.message"
+msgid "fnv:18e44bca074361a4"
+msgstr "擊敗了穴居人後，你的士兵收復了衛兵室。裡面有一群急欲參加你的陣營的矛兵。"
+
+msgctxt "scenario.1.town.35.35.1.name"
+msgid "fnv:a2ba524ff615a7b8"
+msgstr "泰拉紐斯"
+
+msgctxt "scenario.1.town.35.35.1.event.1.message"
+msgid "fnv:7dc24cf374b235d6"
+msgstr "地表的一個商隊每星期會來一次，提供木材補給。"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:81b73393029a6ea8"
+msgstr "來自安洛斯女王凱薩琳艾倫費斯特的訊息：「將軍，我們的初期登陸顯示出奈恩的地下城主侵略的跡象。」"
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:f5ea8b8af7181fab"
+msgstr "「這些人民已經被奈恩軍隊控制了30天，我們猜想鄰近的普林斯鎮、密爾罕、以及特萊利亞也都被奈恩或是伊歐佛所佔領了。」"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:af53413c203ed660"
+msgstr "「其他的將領已經湧向該區域，以阻止進一步的領土侵犯行為。在這個區域中，你的目的很簡單，建立一個作戰基地、重整當地的義勇軍、評估奈恩佔領區的範圍、以及找出他們最終的進攻路線。」"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:8d271091fd4b9e4d"
+msgstr "「如果你能夠固守住作戰基地，我們就能夠將剩下的敵軍清勦乾淨。祝你好運。」"
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:fcfbdc971740e483"
+msgstr "一位由密爾罕歸來的斥候進入凱利亞提德的中庭，他報告說：「密爾罕已經陷入伊歐佛與奈恩軍隊的手中。」"
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:e63f529957b0345f"
+msgstr "你的一位助手上前交給你一個卷軸，並且提到說將此卷軸送來的斥候滿身是傷。你打開並閱讀這個卷軸，上面寫道：「普林斯已經被伊歐佛人給佔領了。」"
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:4dec30f0cbdd93b9"
+msgstr "一位斥候滿身都是被人面鳥攻擊過的傷痕，騎著一隻獅鷲飛了回來，他向你屈膝稟報：「將軍，特萊利亞已經被強大的奈恩怪物佔領了。」"
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:95ca00ad35284df4"
+msgstr "守護天使"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f69ea0fc241a44ff"
+msgstr "你必須要佔領所有敵方城鎮和城堡，並且擊敗所有敵方英雄，才能獲得勝利。你的英雄在本場景最多只能昇到第12級，但你的最強的8個英雄可以被帶到本戰役的最後一個場景中。"
+
+msgctxt "scenario.2.town.19.18.0.name"
+msgid "fnv:6c059e95384736f4"
+msgstr "費爾菲瑟"
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8d080a918ae438e3"
+msgstr "我們必須要在奈恩和伊歐佛軍隊抵達之前趕到費爾菲瑟。如果我們能及時伸出援手，那麼我們就能說服天使幫助我們奪回伊拉西亞。我們必須在前往史戴德維克之前，將此區域固守下來。"
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:2d241d32cf7cb1cb"
+msgstr "斥候報告說此區域有好幾個洞穴，我們應該可以在地底下找到一些奈恩和伊歐佛人的防禦工事。"
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e1fa691546597582"
+msgstr "獅鷲山"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:24c87a13a9ddb504"
+msgstr "你必須找到並佔領所有的7個獅鷲塔，才能獲得勝利。"
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:fb5cb7d218b9b420"
+msgstr "我聽說史戴德維克被魔王攻擊了！"
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:06a57edca6123c63"
+msgstr "有許多難民往東邊逃走，許多人逃到比較安全的史戴德維克城。"
+
+msgctxt "scenario.3.object.37.64.0.sign.text"
+msgid "fnv:b80fa6670255bb95"
+msgstr "老獅鷲路"
+
+msgctxt "scenario.3.object.29.8.0.event.message"
+msgid "fnv:f1fe9b24523ec36d"
+msgstr "看來有場雪崩把路堵住了。"
+
+msgctxt "scenario.3.object.46.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "你的一位士兵突然大叫「有埋伏！」，你剛好來得及拔出你的武器。"
+
+msgctxt "scenario.3.object.25.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "你的一位士兵突然大叫「有埋伏！」，你剛好來得及拔出你的武器。"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:14e39e6554192950"
+msgstr "地下城主作戰所需要的木材"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "此區域為獅鷲山，全伊拉西亞幾乎所有的獅鷲每年都會來到這裡繁衍下一代，此區域現在在奈恩和克里剛人的掌控之下。許多年以前，獅鷲是建設伊拉西亞之鑰，現在他們則是光復此區域之鑰。"
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:19b3d2d072a9a08a"
+msgstr "奈恩和克里剛人在此地的勢力是很重要的，不過我們必須先解放那些被迫幫助他們的獅鷲。我們得到線報說國會廳城市史戴德維克已經被包圍了，如果它失陷了，我們就必須得到獅鷲的幫助。"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9f66a70db8c88939"
+msgstr "找出北方的獅鷲塔，我們必須在前往史戴德維克之前光復所有的獅鷲塔。祝你好運。"

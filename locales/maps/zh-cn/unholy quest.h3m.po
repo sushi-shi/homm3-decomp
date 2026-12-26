@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unholy quest.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ec37175cf71ad86e"
+msgstr "可怕的远征"
+
+msgctxt "map.description"
+msgid "fnv:4c2821779b6ca330"
+msgstr "在地下深处藏匿着许多闻所未闻的怪物。据说他们正准备从地下杀出来，占据地面世界。必须在他们壮大之前将之铲除。你是我们唯一的希望。"
+
+msgctxt "object.70.68.0.monster.message"
+msgid "fnv:f5e97d8f09f6271f"
+msgstr "让我们参加你们的远征军。"
+
+msgctxt "object.72.70.0.monster.message"
+msgid "fnv:c2d7d0ec988d0f48"
+msgstr "我们愿意参加你们的军队。"
+
+msgctxt "object.70.71.0.monster.message"
+msgid "fnv:6ad00a4f97624ace"
+msgstr "我们准备站在你们一边。"
+
+msgctxt "object.69.74.0.monster.message"
+msgid "fnv:807c0eae71076220"
+msgstr "没有更好的办法了，只能加入你们的队伍。"
+
+msgctxt "object.67.73.0.sign.text"
+msgid "fnv:e8aa793f7e888484"
+msgstr "\"Noma Flactis Xombuxer\"，等一下......这岂不是代表“火魔鬼之穴？”"
+
+msgctxt "object.66.70.0.artifact.message"
+msgid "fnv:8530b41e754ea27c"
+msgstr "一个小怪物在此守卫。他说：“滚开，这是我要献给首领的礼品。他一会儿就会来接收。”"
+
+msgctxt "object.66.80.0.monster.message"
+msgid "fnv:b701847c19a5e843"
+msgstr "我已经收拾了行李，在这儿等着开船。我再也不去地底下了。你要么就杀死我，不然我就算游泳也要离开，反正我不会加入如此疯狂的远征。"
+
+msgctxt "object.71.76.0.monster.message"
+msgid "fnv:8607b6a0e7f702be"
+msgstr "请别骚扰我。我刚刚从地底逃出来，跑进这片森林里藏着。在地底下唯一可以帮助你的是尸体----请找到那些尸体，因为他们仍在寻求灵魂的解脱。"
+
+msgctxt "object.130.96.0.monster.message"
+msgid "fnv:4398d28c314bd2fa"
+msgstr "欢迎你来到这里。大部份人都愿意跟随你一起去战斗，但是一部分胆小的人宁可死在你剑下也不肯回到地底去。让我们出发吧，我们将竭尽所能去拯救世界。"
+
+msgctxt "object.130.110.0.sign.text"
+msgid "fnv:37c83133ce359ef1"
+msgstr "此处不欢迎亡灵"
+
+msgctxt "object.135.109.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "看看你的军队成什么样子！你需要一支强大的军队去和地下的恶魔作战，你来对地方了。这里有许多好东西可以帮助你扫除妖魔。"
+
+msgctxt "object.132.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "看看你的军队成什么样子！你需要一支强大的军队去和地下的恶魔作战，你来对地方了。这里有许多好东西可以帮助你扫除妖魔。"
+
+msgctxt "object.134.110.0.monster.message"
+msgid "fnv:42b95e1ecacbe261"
+msgstr "看看你的军队成什么样子！你需要一支强大的军队去和地下的恶魔作战，你来对地方了。这里有许多好东西可以帮助你扫除妖魔。"
+
+msgctxt "object.136.135.0.monster.message"
+msgid "fnv:716865f880021059"
+msgstr "我们已经艰苦训练了很久，但不知是否应该加入你的队伍，让我们再想一想。"
+
+msgctxt "object.60.125.0.monster.message"
+msgid "fnv:35beafee670fa26e"
+msgstr "如果你的军队帮助我们夺回城堡，我们就会加入你。"
+
+msgctxt "object.13.10.1.monster.message"
+msgid "fnv:e94c0635d6d8d6e9"
+msgstr "哦，骷髅们已经受了很久的奴役。让它们自由吧，它们会是新生力量。"
+
+msgctxt "object.1.23.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "下来！"
+
+msgctxt "object.9.53.1.monster.message"
+msgid "fnv:f45d07ca35e3046c"
+msgstr "快来！我们已经攻下了一个要塞，许多人要加入你的队伍。"
+
+msgctxt "object.24.134.1.sign.text"
+msgid "fnv:a1e5fdd940ece2c6"
+msgstr "传下去！"
+
+msgctxt "object.57.100.1.monster.message"
+msgid "fnv:f1e9c9f61a668dcb"
+msgstr "沿着硫磺走！"
+
+msgctxt "object.93.133.1.monster.message"
+msgid "fnv:e1be227f50271742"
+msgstr "你为什么要利用死者？你不应该碰这些尸体。你要打赢我们才能通过地道，抵达幸福之地。"
+
+msgctxt "object.67.106.1.sign.text"
+msgid "fnv:1f6b8a40b6b9b30c"
+msgstr "小心，我还没死呢！"
+
+msgctxt "object.62.105.1.monster.message"
+msgid "fnv:96909753ac246735"
+msgstr "太好了，你终于找到了我们。我们一直躲在这里，等着探子找到你！"
+
+msgctxt "object.90.54.1.sign.text"
+msgid "fnv:a77eee285b19b3a9"
+msgstr "小心，我还活着！"
+
+msgctxt "object.25.18.1.monster.message"
+msgid "fnv:782275513bbb3d79"
+msgstr "很好，你找到了我们。我们躲藏在角落里指望侦探会找到你。"
+
+msgctxt "object.79.67.1.sign.text"
+msgid "fnv:42817c996f9fe0af"
+msgstr "这条路最近！"
+
+msgctxt "object.67.90.1.monster.message"
+msgid "fnv:363b9a5e806a25af"
+msgstr "你真令人失望！不要沿着硫磺走，要沿着宝石走！"

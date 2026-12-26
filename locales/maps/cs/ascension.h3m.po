@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ascension.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:10292829d2962df0"
+msgstr "Vzestup"
+
+msgctxt "map.description"
+msgid "fnv:b65952e96006316f"
+msgstr "Tři vládcové, tři regiony. Každý region se snadno brání, avšak špatně dobývá. Máš vše potřebné k tomu, abys mohl zvětšit své území a zbavit se navždy svých otravných sousedů?"
+
+msgctxt "object.13.42.0.sign.text"
+msgid "fnv:0f88d82377e17d60"
+msgstr "Zákaz rybaření!"

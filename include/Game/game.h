@@ -18,6 +18,7 @@
 #include "hero.h"
 #include "DC_precompiledheaders.h"
 #include "mapcell.h"
+#include "maptext.h"
 #include "savegame.h"
 #include "secondaryskill.h"
 #include "smackmgr.h"
@@ -37,6 +38,7 @@ const i32 PYRAMID_SPELL_LEVEL = 5;
 
 // Rows in RANDTVRN.TXT and matching flags in the save.
 const i32 RANDOM_TAVERN_RUMOUR_COUNT = 256;
+extern const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 // Windows saves starting with version 32 contain all eight monolith pools.
 // Earlier saves carry the three original variants.
@@ -125,7 +127,7 @@ struct HeroExtra {
     type_point location;
     char PatrolRadius;  // A negative radius disables patrolling.
     bool m_hasCustomBiography;
-    std::string m_biography;
+    MapText m_biography;
     // -1 keeps the default sex for this hero.
     i32 m_sex;
     bool m_customSpells;
@@ -251,7 +253,11 @@ public:
     i32 FindTown(i32 id) const;
     i32 BuildingsOwned(TTownType townType, i32 buildingId, i32 mageLevel);
     bool IsLocalHuman() const;
-    char* GetName();
+    const char* GetName();
+    // The name on the screen, in the selected language where the game gave it.
+    const char* get_shown_name() const;
+    bool has_typed_name() const;
+    bool has_color_name() const;
     void SetName(char* cNewName);
     void AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo);
     void GetNetInfo(CNetPlayerInfo* pNetPlayerInfo);
@@ -350,8 +356,8 @@ public:
 
 class NewSMapHeader : public CMapHeaderData {
 public:
-    std::string Name;
-    std::string Description;
+    MapText Name;
+    MapText Description;
     std::bitset<kNumHeroes> m_availableHeroes;
     i32 Get(const char* directory, const char* filename, i32 campaignMap);
     i32 Read(TAbstractFile* infile, i32 campaignMap);
@@ -359,6 +365,7 @@ public:
     i32 Load(TAbstractFile* infile, i32 saveVersion);
     // Map strings carry a four-byte length. Saved strings use two bytes.
     static i32 readString(TAbstractFile* infile, std::string& s);
+    static i32 readString(TAbstractFile* infile, MapText& text);
     i32 readVictoryCondition(char type, TAbstractFile* infile);
     i32 readLossCondition(char type, TAbstractFile* infile);
     i32 saveVictoryCondition(char type, TAbstractFile* outfile);
@@ -406,7 +413,7 @@ struct TownExtra {
     char bCustomArmies;
     armyGroup townArmy;
     char bCustomName;
-    std::string cName;
+    MapText cName;
     TTownType townType;
     char bIsGrouped;
     // The first mask forbids spells in the guild. The second requires them.
@@ -554,6 +561,12 @@ public:
     i32 save(TAbstractFile* outfile);
     i32 load(TAbstractFile* infile);
     void setup();
+    TMapOfText get_map() const;
+
+private:
+    // The scenario's file. The list of saved games puts the save's own name into
+    // m_mapSetup.
+    std::string m_mapFile;
 };
 
 // UpdateGameVars uses both tables to restore the player slots.
@@ -574,7 +587,7 @@ public:
 
 struct Sign {
     u8 hasText;
-    std::string signText;
+    MapText signText;
 
     Sign() : hasText(0) {}
 };
@@ -627,7 +640,7 @@ public:
     game();
     ~game();
     struct TRumour {
-        std::string RumourText;
+        MapText RumourText;
         u8 Unavailable;
     };
     // No Windows use is known.
@@ -772,7 +785,7 @@ public:
                               bool bUpdate);
     i32 ProcessIconSelect(i32 codeY, bool bRightMouse);
     bool IsLocalHuman(i32 gamePos) const;
-    char* GetPlayerName(i32 gamePos);
+    const char* GetPlayerName(i32 gamePos);
     playerData* GetLocalPlayer();
     i32 GetLocalPlayerGamePos() const;
     i32 GetGamePosFromDPID(u32 dpid) const;
@@ -784,7 +797,9 @@ public:
     // Human players may have a preselected hero in this optional array.
     void CreateTownHeroes(THeroID* startingHeroIds);
     static i32 saveString(TAbstractFile* outfile, std::string& s);
+    static i32 saveString(TAbstractFile* outfile, const MapText& text);
     static i32 loadString(TAbstractFile* infile, std::string& s);
+    static i32 loadString(TAbstractFile* infile, MapText& text);
 
 private:
     i32 LoadRumours(TAbstractFile* infile);
@@ -848,7 +863,7 @@ public:
     void ShowHeroesLogo();
     void SetMapSize(i32 width, i32 height);
     void CheckForTimeEvent();
-    void GiveTimeEventReward(const TTimedEvent& thisEvent);
+    void GiveTimeEventReward(const TTimedEvent& thisEvent, const char* message);
     void CheckForTownEvent();
     void GiveTownEventReward(const TTownEvent& thisEvent);
     bool IsHuman(i32 gamePos) const;
@@ -1126,7 +1141,7 @@ public:
 
     const char* GetTownName(i32 iTownId) const
     {
-        return GetTown(iTownId)->cName.c_str();
+        return GetTown(iTownId)->get_name();
     }
 
     mine* GetMine(i32 which) { return &minePool[which]; }
@@ -1319,7 +1334,10 @@ private:
 inline void TCheatCode::encode(const char* _code)
 {
     i32 i;
-    for (i = 0; i < min(static_cast<i32>(strlen(_code)), sizeof code - 1); i++) {
+    i32 length = strlen(_code);
+    if (length > static_cast<i32>(sizeof code - 1))
+        length = sizeof code - 1;
+    for (i = 0; i < length; i++) {
         if (isalpha(_code[i]))
             code[i] = b[tolower(_code[i]) - 'a'];
         else

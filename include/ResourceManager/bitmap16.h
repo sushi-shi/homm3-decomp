@@ -39,6 +39,19 @@ private:
 
 public:
     virtual i32 get_memory_usage() const;
+
+    // Exchange pixels with another copy, as a language switch does.
+    void swap_content(Bitmap16Bit& other)
+    {
+        swap_resource_value(DataSize, other.DataSize);
+        swap_resource_value(ImageSize, other.ImageSize);
+        swap_resource_value(Width, other.Width);
+        swap_resource_value(Height, other.Height);
+        swap_resource_value(Pitch, other.Pitch);
+        swap_resource_value(map, other.map);
+        swap_resource_value(referenced, other.referenced);
+    }
+
     Bitmap16Bit(i32 w, i32 h);
     Bitmap16Bit(const char* name, i32 w, i32 h);
     Bitmap16Bit(const char* name, i32 w, i32 h,

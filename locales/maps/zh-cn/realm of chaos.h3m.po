@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: realm of chaos.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:d367ee8dbf53ed9d"
+msgstr "混乱的国土"
+
+msgctxt "map.description"
+msgid "fnv:0d59b8a8a1914f6b"
+msgstr "正义者想消灭邪恶, 中立者只为他们自己着想，而邪恶之人想要霸占整个世界！看来每一方都会坚持自己的作法......"
+
+msgctxt "object.9.7.0.sign.text"
+msgid "fnv:97998c13a9cd20c2"
+msgstr "在冰冻的土地下有通往地下世界的入口。光之力量万岁！"
+
+msgctxt "object.48.3.0.monster.message"
+msgid "fnv:e363c68364b943d0"
+msgstr "你看见他们正在玩一根闪闪发亮的项链，便决定要得到它。"
+
+msgctxt "object.57.62.0.sign.text"
+msgid "fnv:bce5a97ebc351a50"
+msgstr "更强的军队由此通过。"
+
+msgctxt "object.46.34.1.sign.text"
+msgid "fnv:5abe3299fa88e129"
+msgstr "入侵者格杀勿论！"
+
+msgctxt "object.51.65.1.sign.text"
+msgid "fnv:b76e4f435a66b9a1"
+msgstr "警惕那些讨厌的不切实际的社会改革家。"
+
+msgctxt "object.9.22.1.event.message"
+msgid "fnv:3b64b4e6027ca14f"
+msgstr "这块地方发生过大规模的战斗。一个正义的骑士最后败给了邪恶势力。奄奄一息的他诅咒着黑暗。直到今天诅咒的影响仍然强大。"
+
+msgctxt "object.23.39.1.event.message"
+msgid "fnv:97e2abc4f5d3dc4d"
+msgstr "当你进入这块地方时，你发现了为这片绿色地下世界提供能量的地方。这是香格里拉(世外桃源)的力量源泉。"
+
+msgctxt "object.18.43.1.sign.text"
+msgid "fnv:9d98ed38b606737c"
+msgstr "在香格里拉乱丢垃圾将处以500金币的罚款。"
+
+msgctxt "object.18.38.1.event.message"
+msgid "fnv:498c1a086eddecdb"
+msgstr "正当你取出武器擦拭时，一个身穿奇怪蓝制服的蓝精灵从矮树丛里跳出来，他皱着眉头严厉地说，“警告你，在香格里拉不准乱丢垃圾。使得这个地方保持美丽整洁是一件十分辛苦的事。现在要罚你500个金币。”你羞愧地把罚金交给他。"
+
+msgctxt "object.23.43.1.sign.text"
+msgid "fnv:f930268da0e7ca66"
+msgstr "欢迎来到香格里拉。"
+
+msgctxt "event.1.message"
+msgid "fnv:85598f0eaa7ac655"
+msgstr "你和邻国在打击邪恶势力的计划上产生了分歧。分歧是如此之大，以至于要通过战争来决定领导权。先给他们一个教训，接下来再去铲除邪恶吧。"
+
+msgctxt "event.2.message"
+msgid "fnv:d10738d95e2e7b71"
+msgstr "你以为找到了一个同志，而他却将你的财富占为己有。给他一个教训，并在当地肆意掠夺吧。"
+
+msgctxt "event.3.message"
+msgid "fnv:5874cf2a100f0b85"
+msgstr "多年来你和两个可恶的邻国为如何征服世界而争论不休。你意识到你们之间不可能达成共识，你决定消灭他们，接着再去征服世界。"

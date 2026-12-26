@@ -4,6 +4,7 @@
 #include <vector>
 #include "fixed_ints.h"
 #include "platform.h"
+#include "Platform/Rect.h"
 
 #include "struct.h"
 #include "armygrp.h"

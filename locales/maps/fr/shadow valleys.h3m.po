@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: shadow valleys.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:52583e773442b0ad"
+msgstr "Vallée des Ombres"
+
+msgctxt "map.description"
+msgid "fnv:53a8f07b2e7355d9"
+msgstr "Votre vallée est trop étroite pour un seigneur de votre stature, avec vos ambitions. Heureusement, vous pourrez vous agrandir en vous emparant des terres de vos voisins. Après avoir détruit les autres seigneurs, vous pourrez traiter avec les gentils de la montagne. "
+
+msgctxt "object.22.31.0.sign.text"
+msgid "fnv:260d2301eb1a4570"
+msgstr "Terre Sacrée"
+
+msgctxt "object.23.31.0.event.message"
+msgid "fnv:c46505b577b552ff"
+msgstr "Les Esprits de l'Air vous aident... moyennant finances."
+
+msgctxt "object.48.41.0.sign.text"
+msgid "fnv:cf2a5ba47f5d3c7e"
+msgstr "Terre des Ames Perdues"
+
+msgctxt "object.47.41.0.event.message"
+msgid "fnv:cf8894fb714ea546"
+msgstr "Les esprits des damnés vous aident... moyennant finances."
+
+msgctxt "object.57.7.0.sign.text"
+msgid "fnv:d17518af01560518"
+msgstr "Terre Bouillante"
+
+msgctxt "object.58.7.0.event.message"
+msgid "fnv:6b53719714cce454"
+msgstr "Les esprits de la chaleur vous aident... moyennant finances."
+
+msgctxt "object.19.71.0.sign.text"
+msgid "fnv:130e612bc05b1310"
+msgstr "Terre noyée"
+
+msgctxt "object.18.71.0.event.message"
+msgid "fnv:15135cb16a067968"
+msgstr "Les esprits des noyés vous aident... moyennant finances."
+
+msgctxt "event.1.message"
+msgid "fnv:0257c36f7e7fdfa7"
+msgstr "Vos espions vous rapportent que vos voisins complotent contre vous. Heureusement, ils en sont encore à préparer leurs plans, alors que vos armées à vous sont déjà en marche !"

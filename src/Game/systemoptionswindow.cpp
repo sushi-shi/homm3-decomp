@@ -1,5 +1,9 @@
 #include "systemoptionswindow.h"
 
+#include <string.h>
+
+#include "adventuremapwindow.h"
+#include "advmgr.h"
 #include "border.h"
 #include "button.h"
 #include "cmbtmgr.h"
@@ -7,6 +11,7 @@
 #include "game.h"
 #include "iconwdgt.h"
 #include "kb.h"
+#include "language.h"
 #include "mainmenu.h"
 #include "message.h"
 #include "misc.h"
@@ -16,10 +21,28 @@
 #include "sample.h"
 #include "soundmgr.h"
 #include "terrain.h"
+#include "text.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+
+// When this window opens, the adventure screen's status line shows a copy
+// of one of the adventure window's help texts, the hint of the button that
+// opened it. Find which, so that it can be shown in another language.
+static i32 shownAdventureHelp()
+{
+    if (!gpAdvManager || !gpAdvManager->advWindow
+            || !gpAdvManager->advWindow->RolloverWidget)
+        return -1;
+    const char* shown = gpAdvManager->advWindow->RolloverWidget->GetText();
+    for (i32 i = 0; i <= TAdventureMapWindow::HELP_ROLLOVER; i++) {
+        const char* text = gAdventureWindowHelp[i].Rollover;
+        if (text && strcmp(shown, text) == 0)
+            return i;
+    }
+    return -1;
+}
 
 // The options menu applies changes as the player makes them. DoModal
 // writes the preferences when the window closes and sends any change
@@ -27,7 +50,9 @@
 TSystemOptionsWindow::TSystemOptionsWindow()
     : CAdvPopup(159, 56, 481, 487,
                 SAVEBACK | DROP_SHADOW),
-      bPrefsChanged(false)
+      bPrefsChanged(false),
+      m_adventureHelp(shownAdventureHelp()),
+      m_languageChanged(false)
 {
     quickCombatSave = gConfig.QuickCombat;
     Widgets.reserve(NWIDGETS);
@@ -113,53 +138,67 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         246, 215, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
         ANIMATE_SPELLBOOK_ID, "sysopchk.def"));
 
-    Widgets.push_back(new textWidget(
-        26, 19, 432, 28, (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS], "bigfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 56, 193, 20, (*GameText)[GENERAL_TEXT_HERO_SPEED], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 122, 193, 20, (*GameText)[GENERAL_TEXT_ENEMY_SPEED], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 188, 193, 20, (*GameText)[GENERAL_TEXT_MAP_SCROLL_SPEED], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 254, 193, 20, (*GameText)[GENERAL_TEXT_VIDEO_QUALITY], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 339, 193, 20, (*GameText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        26, 406, 193, 20, (*GameText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
-        font::HEADING, NO_WIDGET_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 19, 432, 28, GENERAL_TEXT_SYSTEM_OPTIONS, "bigfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 56, 193, 20, GENERAL_TEXT_HERO_SPEED, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 122, 193, 20, GENERAL_TEXT_ENEMY_SPEED, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 188, 193, 20, GENERAL_TEXT_MAP_SCROLL_SPEED, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 254, 193, 20, GENERAL_TEXT_VIDEO_QUALITY, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 339, 193, 20, GENERAL_TEXT_MUSIC_VOLUME, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        26, 406, 193, 20, GENERAL_TEXT_EFFECTS_VOLUME, "medfont.fnt",
+        font::HEADING, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    Widgets.push_back(new textWidget(
-        282, 55, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_MOVE_PATH], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 87, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_HERO_REMINDER], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 119, 182, 24, (*GameText)[GENERAL_TEXT_QUICK_COMBAT], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 151, 182, 24, (*GameText)[GENERAL_TEXT_VIDEO_SUBTITLES], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 183, 182, 24, (*GameText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
-    Widgets.push_back(new textWidget(
-        282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
-        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 55, 182, 24, GENERAL_TEXT_SHOW_MOVE_PATH, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 87, 182, 24, GENERAL_TEXT_SHOW_HERO_REMINDER, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 119, 182, 24, GENERAL_TEXT_QUICK_COMBAT, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 151, 182, 24, GENERAL_TEXT_VIDEO_SUBTITLES, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 183, 182, 24, GENERAL_TEXT_TOWN_BUILDING_OUTLINES, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+    Widgets.push_back(label(
+        282, 215, 182, 24, GENERAL_TEXT_SPELL_BOOK_ANIMATION, "medfont.fnt",
+        font::PRIMARY, font::VERT_CENTER_JUSTIFIED));
+
+    // The port's language switch, below the check boxes: the name of the
+    // selected language on a plain leather button, between the arrows of
+    // the scenario's advanced options.
+    //
+    //   < [ English ] >
+    //
+    // The left arrow selects the previous language, the right arrow and
+    // the button the next one.
+    m_languageButton = NULL;
+    if (language::Count() > 1) {
+        m_languageButton = new textButton(
+            301, 245, 108, 16, LANGUAGE_ID, "ovbutn3.def",
+            language::Name(language::Current()), "smalfont.fnt",
+            0, 1, false, 0, widget::BUTTON, font::PRIMARY);
+        Widgets.push_back(m_languageButton);
+        Widgets.push_back(new button(
+            284, 241, 11, 24, PREVIOUS_LANGUAGE_ID, "adoplfa.def"));
+        Widgets.push_back(new button(
+            415, 241, 11, 24, NEXT_LANGUAGE_ID, "adoprta.def"));
+    }
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -244,6 +283,55 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     UpdateSystemOptions(true);
+}
+
+// A text label of the window, kept to show another language.
+textWidget* TSystemOptionsWindow::label(i32 x, i32 y, i32 width, i32 height,
+                                        i32 text, const char* fontName,
+                                        font::TColor color, u32 justify)
+{
+    textWidget* result = new textWidget(
+        x, y, width, height, (*GameText)[text], fontName,
+        color, NO_WIDGET_ID, justify);
+    m_labels.push_back(std::make_pair(result, text));
+    return result;
+}
+
+// The language switch has reloaded the pictures in place. Draw the
+// adventure screen around the window again, with its status line in the
+// new language, then give the labels their new text and draw the window.
+void TSystemOptionsWindow::ShowLanguage()
+{
+    if (gpAdvManager && gpAdvManager->advWindow) {
+        // The status line still has its text in the language before. A text
+        // about something on the map returns when the pointer moves there.
+        textWidget* rollover = gpAdvManager->advWindow->RolloverWidget;
+        const char* help = m_adventureHelp >= 0
+            ? gAdventureWindowHelp[m_adventureHelp].Rollover : "";
+        if (rollover)
+            rollover->SetText(help);
+        // The adventure window sleeps while this window is open, and a
+        // sleeping widget takes no message, not even to draw itself.
+        gpAdvManager->advWindow->Sleep(false);
+        gpAdvManager->RedrawAdvScreen(false);
+        gpAdvManager->advWindow->Sleep(true);
+        // The redraw paints the line's background over the text.
+        if (rollover) {
+            rollover->SetText(help);
+            rollover->Draw();
+        }
+    }
+    // The switch loaded the background again, in the file's own colors.
+    GetWidget(BACKGROUND_ID)->send_message(widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
+                                           gpGame->GetLocalPlayerGamePos());
+    for (std::vector<std::pair<textWidget*, i32> >::iterator it = m_labels.begin();
+         it != m_labels.end(); ++it)
+        it->first->SetText((*GameText)[it->second]);
+    if (m_languageButton)
+        m_languageButton->SetText(language::Name(language::Current()));
+    ReplaceBackground();
+    DrawWindow(false);
+    gpWindowManager->UpdateScreen();
 }
 
 TSystemOptionsWindow::~TSystemOptionsWindow()
@@ -350,6 +438,19 @@ i32 TSystemOptionsWindow::WindowHandler(message& msg)
                      || msg.codeY == DIALOG_RETURN_OK)
                 exitFlag = true;
 
+            else if (msg.codeY == LANGUAGE_ID
+                     || msg.codeY == PREVIOUS_LANGUAGE_ID
+                     || msg.codeY == NEXT_LANGUAGE_ID)
+            {
+                i32 step = msg.codeY == PREVIOUS_LANGUAGE_ID
+                    ? language::Count() - 1 : 1;
+                if (language::Select((language::Current() + step) % language::Count()))
+                {
+                    m_languageChanged = true;
+                    ShowLanguage();
+                }
+            }
+
             else
             {
                 bool prefsChanged = false;
@@ -412,9 +513,9 @@ i32 TSystemOptionsWindow::WindowHandler(message& msg)
                 {
                     gConfig.walkSpeed[0] = msg.codeY - AI_SPEED_BASE_ID;
                     if (gConfig.walkSpeed[0] != AI_SPEED_BLACKOUT_VALUE)
-                        gConfig.BlackoutComputer = FALSE;
+                        gConfig.BlackoutComputer = 0;
                     else
-                        gConfig.BlackoutComputer = TRUE;
+                        gConfig.BlackoutComputer = 1;
                     for (i = AI_SPEED_CANTER_ID; i <= AI_SPEED_NONE_ID; ++i)
                         GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
                                                   widget::WIDGET_DIMMED);

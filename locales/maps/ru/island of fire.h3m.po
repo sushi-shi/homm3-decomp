@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "Остров Огня"
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "Дьявол Мемфис и его орды обосновались на юго-западных островах. Уничтожь его, пока его тень не поглотила регион."
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "Несколько Ангелов живут в соседнем каньоне. Быть может, они помогут уничтожить зло? "
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "Ой, что это, боже... это след дьявола в траве, что ж, видно часть монстров уже побывала здесь."
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "Старый человек обращается к вам, он говорит что голоден.  Вы не можете не помочь, и даете старику еды, в благодарность расчувствовавшийся старик сообщает вам о том, что в ближайшем каньоне есть ангелы, которые могут захотеть помочь вам в вашем деле."
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "Орда Мемфиса затмила горизонт готовясь к атаке.  Больше нет жалости, Мемфис должен умереть, ибо только так можно спасти свой дом от тьмы!"
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "\"Воздаяния мертвым\""
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "Ангелы решаются выступить в поход на вашей стороне и уничтожить зло."
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "Повсюду следы дьявола.  Похоже они уже обследовали это побережье."
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "Разведчики эльфов узнали дату наступления сил зла; это произойдет через четыре месяца. Останови Мемфиса, пока не поздно!"
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "Тень дьявола рядом. У тебя не так уж много времени, чтобы остановить дьявольскую заразу, расползающуюся по миру от Мемфиса."

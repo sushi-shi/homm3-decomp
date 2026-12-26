@@ -1,15 +1,13 @@
 #ifndef HOMM3_FORCEFEEDBACK_H
 #define HOMM3_FORCEFEEDBACK_H
 
-#include <memory>
 #include <stdexcept>
 #include <string>
 #include "fixed_ints.h"
-#include "platform.h"
+#include "Platform/ForceFeedback.h"
 
 namespace force_feedback {
-bool initialize(HINSTANCE instance, HWND hwnd);
-void on_window_moved();
+void initialize(platform::ProgramHandle instance, platform::WindowHandle hwnd);
 bool start_effect(const char* effectName, i32 count);
 
 // The adventure window owns this handle and catches its creation failure.
@@ -24,17 +22,14 @@ public:
     t_enclosure(const RECT& rect, i32 wallStiffness, u32 wallWidth,
                 u32 wallSaturation, bool innerWalls, bool outerWalls);
     ~t_enclosure();
-    RECT get_boundary() const;
     bool start();
     void stop();
-    bool move(const RECT& rect);
-    bool change_parameters(const RECT& rect, i32 wallStiffness,
-                           u32 wallWidth, u32 wallSaturation,
-                           bool innerWalls, bool outerWalls);
 
 private:
-    class t_impl;
-    std::auto_ptr<t_impl> m_impl;
+    t_enclosure(const t_enclosure&);
+    t_enclosure& operator=(const t_enclosure&);
+
+    platform::Enclosure m_enclosure;
 };
 }  // namespace force_feedback
 

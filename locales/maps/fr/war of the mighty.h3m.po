@@ -1,0 +1,90 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: war of the mighty.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b08d0e1ad950139"
+msgstr "La Guerre des Puissants"
+
+msgctxt "map.description"
+msgid "fnv:8225a4a7b6595863"
+msgstr "Des rumeurs abondent parlant de monstres régnant sur les souterrains. Vos espions vous ont dit que vos voisins tentent de les recruter pour conquérir vos terres. Vous n'avez d'autre choix que de prendre les leurs et de nettoyer les souterrains. Votre territoire est vaste et il le sera plus encore."
+
+msgctxt "object.54.57.0.seer.proposal"
+msgid "fnv:8cf544f10723a948"
+msgstr "Un érudit de mes amis a été pris au piège par un groupe de monstres. Apparemment, ils se seraient offensés de ses questions sur leurs pratiques religieuses. Si vous le sauvez, je vous récompenserai de 6000 PO."
+
+msgctxt "object.14.8.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Un de mes amis érudit a été pris en otage par des monstres. Si vous le sauvez, je vous récompenserai de 6000 PO."
+
+msgctxt "object.135.11.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Un de mes amis érudit a été pris en otage par des monstres. Si vous le sauvez, je vous récompenserai de 6000 PO."
+
+msgctxt "object.59.79.0.seer.proposal"
+msgid "fnv:b6387fdae28cb612"
+msgstr "Un érudit de mes amis a été pris au piège par un groupe de monstres. Apparemment, ils se seraient offensés de ses questions sur leurs pratiques religieuses. Si vous le sauvez, je vous récompenserai de 6000 PO."
+
+msgctxt "object.12.135.0.seer.proposal"
+msgid "fnv:bae22d570a2ad403"
+msgstr "Un de mes amis érudit a été pris en otage par des monstres. Si vous le sauvez, je vous récompenserai de 6000 PO."
+
+msgctxt "object.84.92.0.seer.proposal"
+msgid "fnv:c8e4519619e6cc4b"
+msgstr "Un érudit de mes amis a été pris au piège par un groupe de monstres. Apparemment, ils se seraient offensés de ses questions sur leurs méthodes de reproduction. Si vous le sauvez, je vous récompenserai de 6000 PO."
+
+msgctxt "object.132.139.0.seer.proposal"
+msgid "fnv:53d8c9275e7f2101"
+msgstr "Un de mes amis érudit a été pris en otage par des monstres. Si vous le sauvez, je vous récompenserai de 6000 PO."
+
+msgctxt "object.94.58.0.seer.proposal"
+msgid "fnv:a4e25a12a5907883"
+msgstr "Un érudit de mes amis a été pris au piège par un groupe de monstres. Apparemment, ils se seraient offensés de ses questions sur leurs pieds sales. Si vous le sauvez, je vous récompenserai de 6000 PO."
+
+msgctxt "object.60.51.0.sign.text"
+msgid "fnv:920f852f89b937ad"
+msgstr "Caravanes de Bois, de Mercure & de Joyaux UNIQUEMENT. Interdiction de passer"
+
+msgctxt "object.49.60.0.sign.text"
+msgid "fnv:c5a18d08d4360557"
+msgstr "Caravanes de Pierre, de Soufre & de Cristal UNIQUEMENT. Interdiction de passer"
+
+msgctxt "object.49.89.0.sign.text"
+msgid "fnv:ae1affc5b61b35ba"
+msgstr "Caravanes de Bois, de Mercure & de Cristal UNIQUEMENT. Interdiction de passer"
+
+msgctxt "object.56.96.0.sign.text"
+msgid "fnv:19b876fba2cd9832"
+msgstr "Caravanes de Pierre, de Soufre & de Joyaux UNIQUEMENT. Interdiction de passer"
+
+msgctxt "object.86.94.0.sign.text"
+msgid "fnv:dcf9299e0693b95f"
+msgstr "Caravanes de Bois, de Soufre & de Joyaux UNIQUEMENT. Interdiction de passer"
+
+msgctxt "object.93.88.0.sign.text"
+msgid "fnv:843dbf0e2cc64dc9"
+msgstr "Caravane de Pierre, Mercure & Cristal UNIQUEMENT. Interdiction de passer"
+
+msgctxt "object.89.50.0.sign.text"
+msgid "fnv:fb050910b160bad1"
+msgstr "Caravane de Pierre, Mercure & Cristal UNIQUEMENT. Interdiction de passer"
+
+msgctxt "object.94.62.0.sign.text"
+msgid "fnv:dcf9299e0693b95f"
+msgstr "Caravanes de Bois, de Mercure & de Soufre UNIQUEMENT. Interdiction de passer"
+
+msgctxt "object.71.66.0.guard.proposal"
+msgid "fnv:ea32f9ff849813e0"
+msgstr "Le chantier naval que vous apercevez est le seul du pays. Les gardes vous regardent d'un air douteux, mais accepte de vous laisser passer lorsque vous serez niveau 8. "
+
+msgctxt "object.76.67.1.seer.proposal"
+msgid "fnv:bf068e56f35f7d0b"
+msgstr "Un érudit de mes amis a été pris au piège par un groupe de monstres. Apparemment, ils se seraient offensés de ses questions sur leurs pratiques religieuses. Si vous le sauvez, je vous récompenserai de 8000 PO."
+
+msgctxt "event.1.message"
+msgid "fnv:f52759ce1950be1a"
+msgstr "Vos espions vous informent : vos voisins tentent d'enrôler dans leurs armées les horribles monstres des souterrains pour dérober vos terres. Recrutez les monstres vous-même et montrez à vos ennemis qui vous êtes."

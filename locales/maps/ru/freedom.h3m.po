@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: freedom.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:2dfe527ea3103571"
+msgstr "Свобода"
+
+msgctxt "map.description"
+msgid "fnv:ae9793191c3d805b"
+msgstr "Многие годы люди этой земли зависели друг от друга. Наконец, вы решили, что пришло время объявить о свободе нации. К сожалению, ваши соседи думают так же."

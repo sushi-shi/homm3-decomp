@@ -1,0 +1,23 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: thousand islands (allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+#. missing: the release does not have it
+msgctxt "map.name"
+msgid "fnv:1ff04a41ecf82d96"
+msgstr ""
+
+#. variant: from thousand islands.h3m
+msgctxt "map.description"
+msgid "fnv:da7e7824bdf3224a"
+msgstr "Zlý čaroděj seslal kouzlo, které způsobilo výbuch sopky v oblasti souostroví Norkko. Lidé jsou zděšení, výbuch sopky zničil hodně měst. Nikdo neví, kdo je tím zlým čarodějem. Ale někdo ho musí najít a zlikvidovat."
+
+#. variant: from thousand islands.h3m
+msgctxt "event.1.message"
+msgid "fnv:bca4ad6a27aaf793"
+msgstr ""
+"Po mnoho generací bylo souostroví Norkko pokojné a přátelské místo. Vše, co bylo potřeba, bylo po ruce a všichni společnou prací vytvořili na souostroví malý ráj. Nečekaný výbuch sopky v jižní části souostroví zničil několik ostrovů. Zlý čaroděj se rozhodl zničit ostrovy jeden po druhém pomocí kouzla, které vyvolává ohromnou sopku.\n"
+"Nikdo neví, kdo je tímto čarodějem, ani nikdo nezná jeho skutečný motiv pro tento čin. Obyvatelé Norkko jsou zděšení a posílají svoji nejlepší armádu, aby našla a zlikvidovala toho zlomyslného čaroděje.  Byl jsi vybrán jako představitel svého domovského ostrova. Tvůj poradce ti oznámil, že sopka zasáhla jižní část souostroví a už tam toho moc nezbylo. Musíš nalézt toho zlého čaroděje a porazit ho. Nikdo neví, kdo nebo co to je. Je o něm známá pouze jediná informace - čaroděj má u sebe dva mocné artefakty: Knihu zemské magie a Knihu ohnivé magie. Tento čaroděj může být kdokoli, takže nejbezpečnější je nevěřit nikomu. Tak se vydej na cestu a zachraň naše země!"

@@ -1,0 +1,276 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good1.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:56d9840e5cf2dbaa"
+msgstr "Niech żyje królowa"
+
+msgctxt "campaign.description"
+msgid "fnv:ec4e20b2ebb6f9e6"
+msgstr "Lądowanie potwierdziło wszystkie plotki, a zarazem nasze najgorsze obawy. Po śmierci mojego ojca chciwi sąsiedzi podzielili między siebie ziemie Erathii."
+
+msgctxt "scenario.1.region"
+msgid "fnv:3a2f461765f11274"
+msgstr "Królowa Katarzyna udała się do Brakady, do króla Gavina Magnusa, by prosić go o wsparcie. Pozostali dowódcy operują w różnych częściach kraju. Załóż bazę, zbierz miejscowe siły, określ zasięg nighońskich sił okupacyjnych i znajdź trasę, którą dociera do nich wsparcie."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:643a0dce26100f9d"
+msgstr "Moje wojska rozbiły obóz u podnóża zniszczonego zamku. Informacje które posiadamy są niepewne i bardzo skromne. Okoliczni chłopi pouciekali ze swoich wiosek, a większość informacji uzyskanych od odnalezionych niedobitków zamkowego garnizonu przeczy sama sobie. Odnalezione przeze mnie dowody wskazywałyby na inwazję sił Nighonu. Zbierz ilu się da ludzi i postaraj się szybko ich wyszkolić. Zniszcz wszystkie napotkane siły wroga. Spodziewaj się najgorszego. Musimy założyć, że nasze królestwo znajduje się w stanie wojny."
+
+msgctxt "scenario.2.region"
+msgid "fnv:739f4bd5da3c83f9"
+msgstr "Raporty mówiące o Aniołach w pobliżu miasta Fair Feather zasługują na dokładne zbadanie. Jeśli pogłoski są prawdziwe, musimy zapewnić bezpieczeństwo miastu, a może nawet przekonać Anioły, by stanęły po naszej stronie."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:0e6f223294053995"
+msgstr "Przemieszczając się w kierunku stolicy napotkaliśmy grupę wieśniaków mówiących o Fair Feather, mieście leżącym na północy. Pomimo przewagi wroga oparło się podobno inwazji sił Nighańskich. Pogłoski te nie są sprawdzone, ale wieśniacy twierdzą, że 'anioły' roztoczyły opiekę nad miastem.  Anioły były już wcześniej widywane w Erathii. Podczas najazdu Kreegan niektóre raporty mówiły o skrzydlatych stworzeniach, które w pojedynkę niszczyły duże oddziały sił wroga. No cóż, albo anioły powróciły albo... nigdy nas nie opuściły. Nie wiemy jak długo Fair Feather będzie w stanie opierać się naszym wrogom, ale jeżeli miasto upadnie, stracimy potencjalnego sprzymierzeńca..."
+
+msgctxt "scenario.3.region"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "Klify Gryfów, miejsce corocznych spotkań godowych niemal wszystkich erathiańskich gryfów, znalazły się obecnie pod kontrolą połączonych sił Nighonu i Kreegan. Wiele lat temu gryfy pomogły przy powstaniu Erathii, teraz zaś powinny zostać podstawą sił, które ją wyzwolą."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c6fbf336195a92ec"
+msgstr "Każdego roku gryfy z całego świata migrują na Klify Gryfów. Armia króla Gryphonhearta jako pierwsza ujarzmiła te potwory i wytrenowała je do udziału w bitwach. Dowodząc tymi wielkimi bestiami, król Gryphonheart połączył rozrzucone kolonie ludzkie i stworzył królestwo Erathii. Król wiedział, że gryfy są kluczem do wygrania każdej bitwy. Są nam niezbędne, aby zabezpieczyć okolice Steadwick."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:576735d38750d779"
+msgstr "Powrót do Domu"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:01b072ca7c590678"
+msgstr "Aby wygrać, musisz zlokalizować i zająć miasteczko Terraneus. W tym scenariuszu twoi bohaterowie będą mogli osiągnąć najwyżej szósty poziom doświadczenia ale czterech najlepszych z nich przejdzie z tobą do następnej misji tej kampanii.  "
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:b6d608e96feff94e"
+msgstr "Przed inwazją Nighonu region ten był chroniony przez kilku najświetniejszych bohaterów Erathii. Teraz nikt niestety nie wie, gdzie się oni podziali."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:5aba134bc87f0350"
+msgstr "Czy to prawda, że Królowa Katarzyna powróciła do Erathii?"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:e0effae4ec2fe4d8"
+msgstr "Doszły mnie słuchy, że rycerz Gier jest więziony gdzieś na północnym zachodzie od Mirham."
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:9f7e1aaa82e76ebb"
+msgstr "W wirach oceanu unoszą się szczątki wielu statków. Niektórzy kapitanowie, którym udało się przetrwać piekło wirów, uważają się za wystarczająco silnych, aby pokonać je znowu. Jednak załoga może być przeciwnego zdania."
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:43902857714f3e77"
+msgstr "Dziękujemy za uratowanie naszego miasta!"
+
+msgctxt "scenario.1.rumour.6"
+msgid "fnv:6dd498e67f04298a"
+msgstr "Wiele okolicznych miast jest ciągle pod okupacją Nighonu."
+
+msgctxt "scenario.1.rumour.7"
+msgid "fnv:dee83f2f8cd7a393"
+msgstr "Znasz może jakieś wieści ze Steadwick?"
+
+msgctxt "scenario.1.rumour.8"
+msgid "fnv:2dbc0108386fecb9"
+msgstr "Steadwick zostało zdobyte? Nasza stolica jest we władaniu Nighonu?"
+
+msgctxt "scenario.1.rumour.9"
+msgid "fnv:187c32faf327cb8a"
+msgstr "Czy to prawda, że ponad połowa Erathii została podbita przez Nighon, Krewlod i Tatalię?"
+
+msgctxt "scenario.1.rumour.10"
+msgid "fnv:955438b888786f84"
+msgstr "Widzieliśmy mieszkańców podziemi i diabły. Eeofol musi być w sojuszu z Nighonem."
+
+msgctxt "scenario.1.rumour.11"
+msgid "fnv:aaec21ffd4286b11"
+msgstr "Król Gryphonheart nie zmarł z przyczyn naturalnych."
+
+msgctxt "scenario.1.rumour.12"
+msgid "fnv:256b09686a52287f"
+msgstr "Słyszałem, że król Gryphonheart zmarł z powodu trucizny dodanej do posiłku."
+
+msgctxt "scenario.1.rumour.13"
+msgid "fnv:61ae00e2ec83fdaa"
+msgstr "Na północ od Caryatid znajduje się Wieża Gryfów. Była ona jednym z pierwszych celów inwazji."
+
+msgctxt "scenario.1.rumour.14"
+msgid "fnv:dd22ed74d560d3f2"
+msgstr "Mam kuzyna, który szkolił sie na pikiniera w strażnicy na północ od Caryatid. Modlę się,żeby przeżył inwazję."
+
+msgctxt "scenario.1.rumour.15"
+msgid "fnv:c53f962281a22948"
+msgstr "Doszły mnie słuchy, że wieża łucznicza na północnym wschodzie od Plinth wpadła w ręce hordy troglodytów."
+
+msgctxt "scenario.1.rumour.16"
+msgid "fnv:fb941ce0afe61400"
+msgstr "Chociaż nie mamy żadnych wieści z klasztoru leżącego na północnym zachodzie od Mirham, wiadomo, że nieprzyjaciel wysłał tam swoje posiłki."
+
+msgctxt "scenario.1.rumour.17"
+msgid "fnv:df2e09cd47791471"
+msgstr "Najlepsi zbrojni Erathii trenują w koszarach leżących na południowym zachodzie od Trailii."
+
+msgctxt "scenario.1.rumour.18"
+msgid "fnv:6a954beae92d8abe"
+msgstr "Na wschód od Mirham, w dużej chacie mieszka magik. Jeden z lokalnych bohaterów kazał mi zwracać baczną uwagę na ruchy wojsk po zachodniej stronie gór Brakady."
+
+msgctxt "scenario.1.rumour.19"
+msgid "fnv:fda59009fd8934e4"
+msgstr "Skoro pochodzisz z Enroth, to wiesz zapewne, że zachodni łańcuch górski jest granicą oddzielajacą nasze tereny od Brakady."
+
+msgctxt "scenario.1.rumour.20"
+msgid "fnv:a31030f1d2d9037a"
+msgstr "Nie było żadnego ostrzeżenia. Nagle, nocą, okazało się, że jesteśmy otoczeni przez mieszkańców podziemi i diabły. Niektórzy wierzą, że wojska te dostały się tu poprzez teleportację."
+
+msgctxt "scenario.1.rumour.21"
+msgid "fnv:505885a323a988d4"
+msgstr "Nighon znajduje się po drugiej stronie oceanu, ale nikt nie widział żadnych łodzi."
+
+msgctxt "scenario.1.rumour.22"
+msgid "fnv:d338a47a4644853b"
+msgstr "W zachodniej części Mirham znajdują się koszary gdzie nowi rekruci erathiańskiej armii odbywają pierwsze szkolenia. "
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.10.54.0.name"
+msgid "fnv:89bd1c2c8164da06"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.68.56.0.name"
+msgid "fnv:7c631cf8a13df338"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.35.35.0.name"
+msgid "fnv:e8920df4ed759c87"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.60.8.0.name"
+msgid "fnv:00587838b9199ccd"
+msgstr ""
+
+msgctxt "scenario.1.object.26.41.0.sign.text"
+msgid "fnv:7856b69c45a4bff8"
+msgstr "Plinth: południowy zachód. Mirham: północny wschód."
+
+msgctxt "scenario.1.object.41.23.0.sign.text"
+msgid "fnv:b7022cce3db74a8f"
+msgstr "Trailia: północny wschód. Mirham: południowy zachód."
+
+msgctxt "scenario.1.object.48.35.0.sign.text"
+msgid "fnv:5bea74b36f0970a2"
+msgstr "Mirham: wschód. Cariatyd: wzdłuż gór na wschód, później na południe."
+
+msgctxt "scenario.1.object.18.35.0.event.message"
+msgid "fnv:18e44bca074361a4"
+msgstr "Udaje ci się pokonac troglodytów. Broniący wieży pikinierzy chętnie staną po twojej stronie."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.35.35.1.name"
+msgid "fnv:a2ba524ff615a7b8"
+msgstr ""
+
+msgctxt "scenario.1.town.35.35.1.event.1.message"
+msgid "fnv:7dc24cf374b235d6"
+msgstr "Z powierzchni przybywa karawana z twoimi cotygodniowymi dostawami drewna."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:81b73393029a6ea8"
+msgstr "Wiadomość od Katarzyny Ironfist, Królowej Enroth: \"Generale, nasz pierwszy desant zdobył dowody wskazujące na inwazję z Nighonu.\""
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:f5ea8b8af7181fab"
+msgstr "\"Przez ostatnie trzydzieści dni ci ludzie znajdowali się pod okupacją wojsk z Nighonu. Przypuszczamy, że sąsiednie miasta, Plinth, Mirham i Trailia są również pod okupacją Nighonu lub Eeofol.\""
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:af53413c203ed660"
+msgstr "\"Nasi generałowie wysyłają swoje wojska w głąb tego regionu, aby ograniczyć ruchy wroga na naszym terytorium. W chwili obecnej twój cel jest prosty. Załóż bazę, zbierz siły lokalnej milicji, ogranicz zasięg okupacji Nighonu i znajdź drogi ich inwazji.\""
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:8d271091fd4b9e4d"
+msgstr "\"Jeśli uda ci się opanować główną bazę wroga, będziemy w stanie szybko wyeliminować pozostałe oddziały. Powodzenia.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:fcfbdc971740e483"
+msgstr "Twój zwiadowca powracający z Mirham oznajmia: \"Mirham jest pod okupacją oddziałów z Eeofolu i Nighonu.\""
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:e63f529957b0345f"
+msgstr "Jeden z twoich pomocników zbliża się i wręcza ci zwój papieru, wspominając, że zwiadowca, który właśnie go dostarczył, jest w ciężkim stanie z powodu licznych ran. Rozwijasz zwój i czytasz: \"Plinth jest okupowany przez oddziały Eefolu.\""
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:4dec30f0cbdd93b9"
+msgstr "Pojawia się zwiadowca. Na jego ciele widać wiele ran od strzał i szponów harpii. Żołnierz klęka przed tobą i mówi: \"Genarale, Trailia wpadła w brutalne ręce potworów z Nighonu.\""
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:95ca00ad35284df4"
+msgstr "Anioły"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:f69ea0fc241a44ff"
+msgstr "Zajmij wszystkie miasta wroga i pokonaj jego armie. Twoi bohaterowie będą mogli osiągnąć najwyżej dwunasty poziom doświadczenia, ale ośmiu najsilniejszych przejdzie do końcowego scenariusza tej kampanii."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.19.18.0.name"
+msgid "fnv:6c059e95384736f4"
+msgstr ""
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:8d080a918ae438e3"
+msgstr "Musimy dotrzeć do Fair Feather przed siłami Nighonu i Eeofolu. Jeśli zaproponujemy im nasze wsparcie, powinniśmy zdołać przekonać Anioły, aby pomogły nam w walce o Erathię. Musimy zabezpieczyć okoliczne tereny, zanim ruszymy dalej na Steadwick."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:2d241d32cf7cb1cb"
+msgstr "Zwiadowcy donoszą, że w okolicy znajduje się kilka wejść do jaskiń. Możliwe, że pod ziemią znajdziemy fortyfikacje Nighonu i Eeofolu."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:e1fa691546597582"
+msgstr "Gryfie Klify"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:24c87a13a9ddb504"
+msgstr "Aby wygrać, musisz zlokalizować i oflagować wszystkie 7 wież gryfów."
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:fb5cb7d218b9b420"
+msgstr "Doszły mnie słuchy, że Steadwick zostało zaatakowane przez diabły!"
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:06a57edca6123c63"
+msgstr "Mamy wielu uchodźców ze wschodu. Większość z nich kieruje się w stronę bezpiecznego Steadwick."
+
+msgctxt "scenario.3.object.37.64.0.sign.text"
+msgid "fnv:b80fa6670255bb95"
+msgstr "Stara droga gryfów"
+
+msgctxt "scenario.3.object.29.8.0.event.message"
+msgid "fnv:f1fe9b24523ec36d"
+msgstr "Wygląda na to, że lawina zablokowała przejście."
+
+msgctxt "scenario.3.object.46.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "Jeden z twoich żołnierzy krzyczy nagle: \"Zasadzka!\". Masz dokładnie tyle czasu, ile potrzeba na wyjęcie broni."
+
+msgctxt "scenario.3.object.25.23.0.event.message"
+msgid "fnv:8faedcf005a5f454"
+msgstr "Jeden z twoich żołnierzy krzyczy nagle: \"Zasadzka!\". Masz dokładnie tyle czasu, ile potrzeba na wyjęcie broni."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:14e39e6554192950"
+msgstr "Drewno na wojenne potrzeby."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0ff1daf5b29e25eb"
+msgstr "Klify Gryfów, miejsce corocznych spotkań godowych niemal wszystkich erathiańskich gryfów, znalazły się obecnie pod kontrolą połączonych sił Nighonu i Kreegan. Wiele lat temu gryfy pomogły przy powstaniu Erathii, teraz zaś powinny zostać podstawą sił, które ją wyzwolą."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:19b3d2d072a9a08a"
+msgstr "W tym rejonie ulokowane są znaczące siły Nighonu i Kreegan, ale musimy uwolnić gryfy, które są obecnie zmuszane do służenia wrogowi. Otrzymaliśmy raporty, że nasza stolica, Steadwick, jest oblężona. Jeśli upadnie, pomoc gryfów będzie nam potrzebna jak nigdy dotąd."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9f66a70db8c88939"
+msgstr "Szukaj wież gryfów na północy. Musimy zdobyć je wszystkie zanim podążymy w kierunku Steadwick. Powodzenia."

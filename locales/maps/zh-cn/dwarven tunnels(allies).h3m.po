@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven tunnels(allies).h3m\n"
+"X-Origin: the Simplified Chinese Armageddon's Blade\n"
+
+msgctxt "map.name"
+msgid "fnv:e20ab6d826eb204c"
+msgstr "秘密隧道(可以结盟)"
+
+msgctxt "map.description"
+msgid "fnv:1f10ddef6f7f18f6"
+msgstr "你发现自己的领地附近有许多秘密的地下隧道，看来这是消灭对手的天赐良机。"

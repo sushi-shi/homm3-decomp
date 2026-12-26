@@ -1,0 +1,1608 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: ab.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:3784d4ce4c61ddd1"
+msgstr "Meč zkázy"
+
+msgctxt "campaign.description"
+msgid "fnv:6f562c397ae09528"
+msgstr "Královna Catherine, její manžel král Roland a Gelu, který je válečníkem v elitní erathijské Lesní hlídce, musí vzájemně spolupracovat na porážce šíleného krále Lucifera z Eeofolu, který má v plánu vytvořit Meč zkázy. S jeho pomocí by pak mohl proměnit celý svět v peklo."
+
+msgctxt "scenario.1.region"
+msgid "fnv:2126d90ad70fbf3d"
+msgstr "Vojenské jednotky Eeofolu dorazily k hranicím Erathie. Královna Catherine se rozhodla sama čelit přílivu nájezdníků, kteří chtějí ovládnout hranice země. Mají v plánu se tam zakopat a vyčkat na příjezd nových posil. Catherine nesmí zemřít, jinak se jim jejich plán zdaří."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:e6ec2981fb4969d0"
+msgstr "Podcenili jsme sílu a odhodlání protivníka. Během války za obnovu Erathie byli Kreeganovci v menšině. Teď však bojují s takovou vervou, s jakou jsem se ani já, ani Roland dosud nesetkali. Stáhla jsem převážnou část svých sil zpět za hranice Erathie. Mezi námi a Kreeganovci leží Údolí močálů. To je jeden z nejhezčích krajů Erathie. Z hlediska taktiky je přímo ideální. Jestliže se mi podaří udržet toto údolí, mohu udržet hranici neporušenou. Pak se rozhodnu, jak zničit démonického krále Lucifera a zmařit jeho temné plány."
+
+msgctxt "scenario.2.region"
+msgid "fnv:5ffcea6cd2b28d2c"
+msgstr "Největším hrdinou v celém Eeofolu je Xeron zvaný 'Strašný'. Zrovna nedávno se pokusil o naplnění vize krále Lucifera. Ale vždy, když se mu podařilo získat jeden z artefaktů, které jsou potřebné k sestrojení Meče zkázy, přijel hrdina z bájného Soutoku živlů a artefakt mu vzal. Teď se všechny artefakty nacházejí v AvLee pod ochranou hrdinů ze Soutoku. Nadešel čas jít si artefakty vyzvednout."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:decd7975a22a9fdd"
+msgstr "Poslání, které mi svěřil král osobně, je posvátné. Vypátral jsem zemi, kde se nacházejí artefakty, po kterých touží můj král. Pokaždé, když jsem získal jeden z artefaktů, přišel tajemný hrdina, který mi artefakt vzal. Sledoval jsem tyto hrdiny celé měsíce. Teď jsem je zatlačil do kouta. Jsem připraven vzít si artefakty, nebo jejich životy... nebo obojí."
+
+msgctxt "scenario.3.region"
+msgid "fnv:6293424c946b28f2"
+msgstr "Gelu, půlelf z Vori a vůdce erathijských elitních jednotek známých jako 'Lesní hlídka', dostal rozkaz vést podél hranic AvLee a Eeofolu partyzánskou válku. V této oblasti se hojně vyskytují malé posádky a předsunuté strážní hlídky. To jsou hlavní důvody, proč Gelu povede svoje partyzánské oddíly."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:3fd74405240f3aa2"
+msgstr ""
+"Poslové mi přinesli zprávy, že královna Catherine a Roland Železná pěst ustupují k erathijské hranici. AvLee se tváří, jako by vůbec žádná válka nebyla, ale místním hrdinům v jejich odjezdu do války nebrání. Podle rozkazu královny vedeme válku způsobem 'udeř a uteč' podél hranice AvLee. Naším jediným spojencem bude místní domobrana, která taky nenávidí Kreeganovce.\n"
+"Pokud bychom byli zajati, Erathie a AvLee se budou od našich akcí distancovat. Jinak... tento úkol se od předchozích v ničem neliší."
+
+msgctxt "scenario.4.region"
+msgid "fnv:9287a2027eb9d54b"
+msgstr "Xeron musí najít hlavního kováře Khazandara. Je to jediný člověk, který má všechny potřebné znalosti a schopnosti k vykování Meče zkázy. Je životně důležité \"přesvědčit\" Khazandara, aby tento velmi důležitý úkol splnil. Xeronovo poslání budou znesnadňovat hrdinové z několika Soutoků. On však musí svůj úkol splnit a Meč zkázy přinést do hlavního města."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:c6a65bbbfaeb3167"
+msgstr "Můj král čeká na zhotovení Meče zkázy. S touto legendární zbraní promění svět v peklo. Mám všechny artefakty potřebné k vyrobení meče, ale samotný meč může vykovat pouze hlavní kovář Khazandar. Tajemní hrdinové se opět pokusí překazit mé poslání. Je ironií, že obsadili všechny cesty vedoucí ke kováři, ale nezabili ho, jak bych předpokládal. To jen dokazuje jejich změkčilou povahu. Na mé cestě mě však nezastaví."
+
+msgctxt "scenario.5.region"
+msgid "fnv:a3091d689ad5f636"
+msgstr "Král Roland a generál Morgan Kendal jsou na západním břehu Velkého jezera. Jejich úkolem je přepravit smíšené armády Erathie a Soutoku do vnitrozemí Kreeganovců. Musí se dostat přes jezero, překročit hory a připravit se k pochodu na sever. Tam už je připravena armáda Catheriny. Tímto manévrem se jim povede dostat ďábly do kleští mezi dvě armády."
+
+msgctxt "scenario.5.prologue"
+msgid "fnv:640ee342bd7c8483"
+msgstr "Hrdinové ze Soutoku nám řekli, že bohové živlů je poslali k nám. Společnými silami by se nám mohlo podařit zničit Lucifera Kreegana a odvrátit jeho hrozbu. Catherine těmto novým spojencům věří. Já mám určité pochybnosti. Nemáme však na výběr. Přece jen to je podpora našich válkou vyčerpaných a oslabených sil. Pokud jsou tito hrdinové živlů našimi spojenci, nejlépe dokážou svou připravenost v nastávající bitvě... pod mým velením."
+
+msgctxt "scenario.6.region"
+msgid "fnv:bb49048a9bf2e1d4"
+msgstr "Gelu se svou armádou musí odříznout únikové cesty armádám Eeofolu, aby nikdo nebyl schopen utéci. Král Roland a generál Kendal vyrazili směrem na Kreeganovce a tlačí je proti němu spolu s armádou královny Catheriny. Pro zajištění porážky krále Lucifera nesmí nikdo z Kreeganovců uniknout."
+
+msgctxt "scenario.6.prologue"
+msgid "fnv:2890a5547cebb03b"
+msgstr "Při mé činnosti jsou zprávy velice vzácné a nikdy se jim nedá plně věřit. Teď mi bylo řečeno, že jsme se spojili se Soutokem živlů. Spolupracujeme také s královnou Catherine v její válce proti králi Luciferu Kreeganovi. Mám rozkaz vyrazit hlouběji do Eeofolu do týla hlavních kreeganských sil, které Catherine zadržuje na hranicích. Tam mám odříznout všechny možné únikové cesty. Modlím se, aby to nebyla past."
+
+msgctxt "scenario.7.region"
+msgid "fnv:f61335c38d4ebb31"
+msgstr "Catherine ztratila podporu v Erathii. Lidé jsou unaveni válkou a nikdo ji nechce následovat. Pro zajištění vítězství se Catherine vzdala trůnu a přidala se k Rolandovi s armádou Soutoku hluboko ve vnitrozemí Eeofolu. Generál Kendal odjel z důvodu volby nového vládce Erathie. Tajně však vyslal Gelu, svého dobrého přítele, i s jeho Lesní hlídkou na pomoc dřívější královně."
+
+msgctxt "scenario.7.prologue"
+msgid "fnv:7d02cb6c0089e964"
+msgstr "S porážkou většiny kreeganovských sil vzrostla vyčerpanost erathijských knížat a odmítají nám další podporu. Nechtějí tomu rozumět. Tohle je kritický okamžik. Aby válka mohla pokračovat, vzdala jsem se trůnu Erathie. Já, Roland a armády Soutoku budeme pokračovat v tlaku na hlavní město Eeofolu. Mezi námi a démonickým králem stojí hrdina Xeron. Bylo nám řečeno, že vládne Mečem zkázy. Pro bezpečí Erathie a celého světa musíme uspět."
+
+msgctxt "scenario.8.region"
+msgid "fnv:045607bbb35b0c36"
+msgstr "Zbytkům věrných Kreeganovců dochází dech. Král Lucifer vzkázal pro pomoc Tyranům z Nighonu. Odhaduje se, že do 60 dnů by mohli dorazit a posílit armádu krále Kreegana. Když armáda Catherine získala Meč zkázy, došlo k velkému obratu. Je ironií, že Lucifer padne zbraní, kterou vytvořil a jíž měl v úmyslu zničit svět. Pokud to bude nutné, je Catherine odhodlaná přinést Meč zkázy do pekla osobně."
+
+msgctxt "scenario.8.prologue"
+msgid "fnv:749c693cc4d0396f"
+msgstr "Meč zkázy již není nadále hrozbou. Král Lucifer však zatím sedí na trůnu Eeofolu. Pouze jeho nejvěrnější se shromáždili, aby bránili svého krále a jeho již ztracenou věc. Erathijští zvědové nám oznámili, že démonický král požádal o pomoc Tyrany z Nighonu. To však není potvrzeno. Pokud je to pravda, nesmíme připustit, aby pomoc dorazila k Luciferovi. Musíme jej svrhnout z trůnu. Času je zoufale málo, ale Meč zkázy je v našich rukou. Je čas, abychom přinesli zkázu do srdce samotného pekla."
+
+msgctxt "scenario.8.epilogue"
+msgid "fnv:4c75cd22cef65ebc"
+msgstr "Lucifer Kreegan je mrtev. Těch málo zbývajících rodů se ukrylo. Téměř všechny z toho mála Soutoků zmizely. Jsem si však jistá, že se objeví znovu ... pokud to bude nutné. Pokud jde o mně samou a Rolanda, brzy se odebereme do Enrothu a konečně opět uvidím svého syna. Pokud jde o Gelu, nechala jsem Meč zkázy v jeho rukou. Po našem vítězství on a jeho partyzánská armáda zmizeli v erathijských lesích. Nevím, zda chce Meč zkázy zničit, nebo si ho ponechat pro sebe sama. Jsem si jistá, že se všechno dozvíme v pravý čas."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:3195fa8ba6ff2af2"
+msgstr "Catherinin výpad"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:2995d0efc21a1a0e"
+msgstr "Catherine musí porazit všechny nepřátele, jinak bude Erathie zaplavena pekelnými bojovníky. Pokud Catherine zemře, vše bude ztraceno a ďáblové z Eeofolu lehce zvítězí. Catherine může postoupit maximálně na 18. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.65.60.0.name"
+msgid "fnv:42098afc79524d9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.62.37.0.name"
+msgid "fnv:8a8d7b8f074012a0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.38.24.0.name"
+msgid "fnv:26a78b2edd20c867"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.38.50.0.name"
+msgid "fnv:3975a846fc793159"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.14.57.0.name"
+msgid "fnv:f73c515501dd220d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.66.13.0.name"
+msgid "fnv:391512c1823ab225"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.6.39.0.name"
+msgid "fnv:35b2f0d6be12f598"
+msgstr ""
+
+msgctxt "scenario.1.town.6.39.0.event.1.message"
+msgid "fnv:92f6e92abb57f758"
+msgstr "Dorazily následující posily."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.11.15.0.name"
+msgid "fnv:93a3d3e0104d06c5"
+msgstr ""
+
+msgctxt "scenario.1.object.25.4.0.monster.message"
+msgid "fnv:6c24ac88fcb49610"
+msgstr "\"My, skřítci, jsme byli pověřeni, abychom udrželi posvátnost tohoto Soutoku. Pokud si troufáte, pojďte blíž. Toto je posvátné údolí a nikdo jej nesmí narušit. Pokud zjistíme, že jste toho hodni, snad vás necháme vstoupit.\""
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.35.67.0.name"
+msgid "fnv:98b104d32a0420a9"
+msgstr ""
+
+msgctxt "scenario.1.object.41.67.0.monster.message"
+msgid "fnv:af70b57de188e25b"
+msgstr ""
+"Svahy okolních hor se najednou začaly sesouvat a z té masy půdy se zformovalo několik desítek velkých bojovníků.\n"
+"Díváš se do jejich bezokých očních důlků a začínáš být poněkud nervózní. Musíš však chránit své lidi."
+
+msgctxt "scenario.1.object.24.69.0.monster.message"
+msgid "fnv:f75fbe986582e272"
+msgstr "Před tebou stojí oddíl lidí z živých plamenů. Upírají na tebe své strnulé pohledy. Nic neříkají, ale rovnou útočí. Zdá se, že chránili něco, nebo nějaké místo."
+
+msgctxt "scenario.1.object.33.68.0.event.message"
+msgid "fnv:41cedfa25dd386c9"
+msgstr "Před tebou stojí město, jehož architektura ti je neznámá. Zaoblené střechy, vysoké věže, zevnitř se ozývají neznámé zvuky. A všechno dohromady tvoří nějaký cizokrajný celek bytí, který nedokáží vysvětlit ani tví učenci. Dobře si pamatuješ, že když jsi tudy šla posledně, žádné město tu nestálo. Kde se tu tak najednou mohlo objevit? Kdo ho postavil? Tyto a další otázky se ti vynořují v mysli. Všichni doufáte, že všechny tyto hledané odpovědi najdete uvnitř tajemného města. Ty v koutku duše doufáš, že vám nepřinesou větší pohromy, než jaké již postihly Erathii. Jinak by všechny vaše snahy mohly přijít vniveč."
+
+msgctxt "scenario.1.object.36.5.0.event.message"
+msgid "fnv:11eadf46a945d948"
+msgstr "Proti temné obloze se vyzývavě zvedají vysoké věže města. Když ses přiblížila k hradní bráně, přemohl tě pocit naděje a zvědavosti. Zrovna v této chvíli také dorazil posel od tvé výzvědné skupiny, aby ti oznámil, že zvědové narazili na bojovníky, jaké zatím v Erathii nikdo neviděl. Stojí přímo za zdí a jsou připraveni k boji. Na cizince se zdají být ostražití a kupodivu jsou připraveni na válku. Vědí snad o něčem, o čem ty nemáš tušení? Je jenom jedna cesta, jak to zjistit. Pokud to neřeknou dobrovolně, budeš je muset přinutit."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.38.4.0.name"
+msgid "fnv:797c2fd8089f92d4"
+msgstr ""
+
+msgctxt "scenario.1.object.23.40.0.monster.message"
+msgid "fnv:b144686552632718"
+msgstr "\"Nikoho nesmíme pustit dál. Připrav se na boj. Zničíme tě!\""
+
+msgctxt "scenario.1.object.56.7.0.event.message"
+msgid "fnv:2a4a78930e4c5bd6"
+msgstr "Za touto bránou leží hrozná země Eeofolu. Země děsivých vulkanických trhlin a úžasných potoků lávy, již hlídají démoni všech druhů a forem. Kdysi byla tato země také úrodná a zelená a žil v ní mírumilovný národ malých lidí, hobitů. Tak tomu bylo až do Noci padajících hvězd, kdy přišli Kreeganovci. Teď už tu zbylo jen pár malých vesniček. Démoni rozehnali původní obyvatele na všechny strany a udělali z nich zahořklé lidi, kterým zůstala jen naděje, ale žádné místo, které by mohli nazývat domovem."
+
+msgctxt "scenario.1.object.51.38.0.event.message"
+msgid "fnv:5c7ced2a2882fd6a"
+msgstr "Eeofol, země démonů a ďáblů. Říká se, ze Kreeganovce ztrestali bohové za hříchy spáchané lidmi, kteří zbloudili na cestě spravedlnosti. Noc padajících hvězd mnozí považují za nějaký druh osudového znamení zkázy a zoufalství. Kdysi úrodná půda Eeofolu je teď černá a spálená. Řeky lávy nahradily jiskřivou průzračnou vodu a tam, kde kdysi tekly bublající potůčky, dnes bublají roztavené skály. Vskutku skličující pohled. Ty však musíš vytrvat. Král Lucifer musí být zastaven. Jinak celý Antagarich čeká stejný osud jako domovinu hobitů."
+
+msgctxt "scenario.1.object.54.57.0.event.message"
+msgid "fnv:03d1dfba056d91ab"
+msgstr "Zčernalé zdi hraniční brány, která kdysi chránila tyto země před hrůzami zvenku, teď nesou znaky kreeganských klanů z Eeofolu. Z oblastí za branou proniká odporný zápach. Prosakuje vaším oděvem a proniká vám do všech pórů kůže. Škodlivé výpary z eofolských vulkánů zamořují zemi a ničí lesy. Takovýto osud hrozí všem zemím Erathie, pokud by se splnily plány šíleného krále Lucifera. Vidíš, jaký osud čeká všechny, pokud ty zklameš. Toto zjištění tě pouze utvrdilo ve tvém rozhodnutí - zničit Lucifera."
+
+msgctxt "scenario.1.object.64.14.0.event.message"
+msgid "fnv:2185f84ea8e6aea7"
+msgstr "Toto je město Darqtane, pojmenované podle temného boha, na kterého již lid této země dávno zapomněl. Jeho duch žije ve zdech tohoto památníku, který byl vystaven jeho zvrácené duši. Darqtane byl bohem mučení a bolesti. Výkřiky týraných kreeganských obětí zní zevnitř jako modlitby za jeho větší slávu."
+
+msgctxt "scenario.1.object.18.40.0.monster.message"
+msgid "fnv:2533d4b907aacdd0"
+msgstr ""
+"\"Vítejte, Vaše Výsosti,\" ušklíbli se ďáblové. \"Král Lucifer vám posílá své pozdravení. Hrajete pouze malou roli v jeho postupu na trůn. Chtěl také, abychom vám vzdali poctu... nad vaším studeným hrobem, do kterého se za chvíli dostanete, protože vraždíte jeho příbuzné.\"\n"
+"Pak skupina ďáblů okamžitě zaútočila."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:0d225fc5f805998c"
+msgstr ""
+"Po počáteční invazi Eeofolu ses vydala k elitním silám Kreeganovců, které jsou známé pod jménem Pěst bezbožné moci. Tyto bitvami zocelené regimenty tě tlačily přes celou hranici a teď hrozí, že tě zatlačí hlouběji do vnitrozemí Erathie. Nyní se nacházíš zde, na území napadených zemí, které leží uprostřed mezi Erathií a Eeofolem. Máš v plánu se zde udržet, dokud nedorazí posily, ve které Erathie doufá.\n"
+"\n"
+"Pokud bys zklamala nebo byla poražena, Erathii navěky pohltí prázdnota, zoufalství a věčná temnota. Snad bude požehnání Chrámu světla ochraňovat tebe i všechny pod tvým velením."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:cdf24b7a81b1d9a9"
+msgstr ""
+"K tvému táboru přiběhl posel se zprávou. Hluboce se uklonil, přinesl ti svitek od generála Morgana Kendala. Svýma roztřesenýma rukama rozbalil pergamen a podává ti ho. Všimneš si, jak se mu na čele perlí kapičky potu. Asi nenese dobrou zprávu.\n"
+"\n"
+"\"Má královno. Musím vám s politováním oznámit, že armády Eeofolu pronikly našimi východními hranicemi. Zklamal jsem, ale přísahám vám na hrob svého milovaného otce, že se stáhnu zpět a budu bránit Steadwick před napadením těchto nečistých sil.\"\n"
+"--Morgan"
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:96dc5ce3674da58a"
+msgstr ""
+"Z koně seskočil posel a spěchá s naléhavou zprávou ke své královně. Bereš poselství od usmívajícího se posla a rozvineš ho. Poselství je rozmazané od vody, ale čitelné. Jeho čtení ti přinese tolik potřebné vzpružení. Konečně dorazila i dobrá zpráva.\n"
+"\n"
+"\"Moje drahá Catherine, shromáždil jsem velkou armádu mimo Steadwick. Zanedlouho k vám dorazím, jen co upevníme naše postavení na východní frontě. Mám v plánu sejít se s Kendalovou armádou poblíž Killian's Wake a zničit vojska, která mu dělají starosti.\n"
+"\n"
+"Až bude tento úkol splněn a kreeganovské tlupy rozprášeny, přivedu ti svou armádu na pomoc. Musíš vydržet, lásko moje. Osud Erathie závisí na tom, zda udržíte krajinu pod svou kontrolou. Znovu tě uvidím. To ti přísahám.\"\n"
+"-- Tvůj milující manžel, Roland"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:8aa6ccfe3c73da68"
+msgstr "Začaly lijáky. Déšť má nějakou podivnou vůni a zdá se, jako by rozežíral ocel zbraní a brnění. Tví dvorní alchymisté dělají, co je v jejich silách, aby ochránili oddíly před tímto kyselým deštěm. Jejich síly však na takovýto neznámý útok nepostačují. Bude tě stát hodně prostředků, abys napravila škody."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:a3c35b47bd4707cf"
+msgstr "Hlavní alchymista ti oznamuje, že našli způsob, jak shromažďovat dešťovou vodu a extrahovat z ní nějaké cenné suroviny. Povedlo se jim z temné dešťové vody získat malé množství síry."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:675e15cde8a1a4c3"
+msgstr ""
+"Do tvého stanu dorazil ušpiněný a zpustle vypadající posel. Je raněn, ale odstrkává od sebe důstojníka, který má zrovna službu a snaží se mu pomoci. Posel ti přináší zprávu. Okamžitě ti s vážnou tváří říká, že poselství je velice důležité.\n"
+"\n"
+"\"Má drahá ženo. Musím ti s lítostí oznámit, že jsme se na naší cestě za armádami generála Kendala setkali s ohromným odporem. Přisluhovači Eeofolu jsou skutečně hroziví. Mnohem víc, než jsme předpokládali.\n"
+"\n"
+"Z mé armády již padlo několik stovek věrných bojovníků a začínám mít obavy, že než válka skončí, bude obětí mnohem více. Nejsem schopen ti teď sdělit, kdy asi k vám dorazíme. Musíte proto vydržet déle, než jsem si původně myslel. \n"
+"\n"
+"Hrozně mi chybíš. Vím, že jednou se k tobě dostanu za jakoukoliv cenu. Nic mě od tebe neoddělí. Snad se jednoho dne vrátíme společně do Erathie k našemu milovanému synovi, Nikolajovi.\"\n"
+"--Roland\n"
+"\n"
+"Zmačkala jsi zprávu a vešla do svého stanu. Z očí ti vyhrkly horké slzy."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:8b1af46b235b3a34"
+msgstr "Během prvního dne Slavnosti života přinesly hrůzostrašné mraky obrovskou průtrž mračen. Když jsi vyšla ven na prohlídku své armády, skrz mraky proniklo oslnivé světlo a rozlilo se kolem tebe. Sluneční paprsky uklidňují tvou nepokojnou duši. Snad ti konečně budou bohové příznivě nakloněni."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:b899c185e994693b"
+msgstr "Do tvého základního tábora dorazil ustrašený posel se zprávou. Rychle zprávu otevíráš, začínáš číst a tvůj ušlechtilý obličej se zkřivil hrůzou. Ve zprávě stojí, že král Roland byl raněn. Zasažena žalem odcházíš ve spěchu do svého stanu."
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:50f190f5bf2c942e"
+msgstr ""
+" Čím více se snažíš najít způsob, jak se pomstít stoupencům krále Lucifera, tím více roste tvůj hněv. Hrozí ti, že tě temný stín, který pokrývá tvou duši, zcela pohltí. Svitne ti však malá jiskřička naděje, když dorazí vyčerpaný, ale usmívající se posel.\n"
+"\n"
+"\"Moje drahá Catherine. Je mi skutečně líto, že jsem nenapsal dříve, ale slyšel jsem, že jsi dostala zprávu o mém zranění. Ujišťuji tě, že se ani v nejmenším nemusíš obávat. Zranění není vážné. Nechtěl jsem tě tím obtěžovat. \n"
+"\n"
+"Byl jsem zraněn, když jsme se konečně setkali s armádami generála Kendala. Zbývalo nám už jen projít skrze poslední horský průsmyk a tehdy nás napadla armáda démonů a pekelných psů. Stál jsem v čele útoku a tehdy jsem utržil pár menších zranění. Toho, kdo mi je způsobil, jsem okamžitě zabil. Doufám, že ty jsi v pořádku.\"\n"
+"--Roland"
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:38b825e307e82daa"
+msgstr ""
+"Včera večer někdy kolem hodiny vlka pronikl do tvého tábora vrah vyzbrojený démonickými magickými artefakty. Jak míjel tvůj pootevřený stan, někdo ho zpozoroval a mladý šermíř Ketai ho zajal.\n"
+"\n"
+"Poté tě k tvému zármutku probudili k jeho výslechu. Svým ocelovým pohledem sleduješ vrahův výslech. Výslech byl krátký. Pak ses otočila k svým rádcům.\n"
+"\n"
+"\"Dejte ho setnout a rozčtvrtit. Poté jeho zbytky vystavte pro výstrahu ostatním.\""
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:8f40a66271469325"
+msgstr ""
+"Nechala jsi nastoupit své vojáky. Jejich morálka upadá a jsou vyčerpaní z neustálých bojů a pochodů. Sedíš obkročmo na svém koni, hrdá a urozená. Vyjela jsi na malou vyvýšeninu. Zarazila jsi do země prapor Erathie a začínáš mluvit.\n"
+"\n"
+"\"Uplynulo již sto dvanáct dní od doby, co přisluhovači krále Lucifera napadli naši zemi. Doposud jim statečně odoláváme, ale opravdová zkouška naší odvahy a hrdinství teprve nastane. Král Roland a generál Kendal již bojují, aby ochránili východní hranici, a my bráníme tuto oblast před kreeganovskými vojsky. I když proti nám stojí silnější nepřítel. S opovržením čelíme v tomto boji příšerným a divokým válečníkům, kteří ovládají mocnou magii. \n"
+"\n"
+"Vedete si statečně, moji válečníci. A já věřím, že budete takhle pokračovat i v nadcházejících bojích. Nebude to snadné, ale slibuji vám, že vyhrajeme tuto válku, protože jsme z Erathie. Již jsme dokázali porazit vojska složená z válečníků Deyji, Eeofolu a Nighonu. Tohle je pouze třetina triumvirátu. Bojujte, mí válečníci! Nejen osud Erathie, ale osud celého Antagarichu závisí na našem vítězství.\"\n"
+"\n"
+"Sedíš vzpřímeně a jsi hrdá, když se rozlehne ohromný bojový pokřik tvé armády. Usmíváš se a víš, že následující boj, i když bude obtížný, skončí vaším vítězstvím. Jsi o tom pevně přesvědčená."
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:a572ee4ffbf757f0"
+msgstr ""
+"Válka se táhne již čtvrtý měsíc a lidé z ní začínají být unavení. Občas dorazí nějaká zpráva ze Steadwicku, ale v poslední době jsou přestávky mezi zprávami pořád delší. Dokonce již dlouhé týdny nepřišla žádná zpráva ani od Rolanda.\n"
+"\n"
+"Nechceš dávat najevo slabost, a tak vypravuješ posla, aby zjistil nějaké zprávy o armádě tvého manžela. Tvůj zájem o jeho bezpečnost a potřeba posílit vyčerpané síly tvé armády tě přinutily jednat. Nařídila jsi poslovi, aby zprávu doručil osobně do Rolandových rukou."
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:8a97cc67fb1c2b12"
+msgstr ""
+"Konečně dorazil jezdec a podává ti svitek. Je to stejný muž, kterého jsi vyslala k Rolandovi. Hluboce se poklonil, až mu helma sklouzla na stranu. Po namáhavé cestě je celý zaprášený, a tak vděčně přijímá měch s vodou a zhluboka pije. Chladná voda ho viditelně osvěžila.\n"
+"\n"
+"\"Král Roland je zaneprázdněn bitvou s kreeganovskými vojsky a není schopen teď přivést nějaké posily. Nějaké oddíly snad dorazí za několik týdnů, až se situace trochu zklidní. Král velice lituje, že nemůže bojovat po vašem boku.\"\n"
+"\n"
+"Posíláš posla pryč a vracíš se do svého stanu."
+
+msgctxt "scenario.1.event.14.message"
+msgid "fnv:d2db2fd26c8f8d68"
+msgstr ""
+"Přichází posel a podává ti nějaký svitek. Zasalutuje a odchází. Rychle otvíráš zprávu a tvůj obličej se rozzáří, když vidíš, co stojí uvnitř. Jakmile dočteš, sroluješ svitek, strčíš ho do vaku a jdeš napsat odpověď pro svého manžela. V dopise stálo:\n"
+"\n"
+"\"Má drahá Catherine, naskytla se možnost, abych ti poslal menší oddíl bojovníků ze své armády. Nedostali již dlouho svůj žold, takže jim něco vyplať, až dorazí. Bojovníci by měli dorazit na tvou základnu zrovna ve chvíli, kdy čteš tyto řádky. Drž se světla, lásko moje.\"\n"
+"-- Roland"
+
+msgctxt "scenario.1.event.15.message"
+msgid "fnv:a9ad46dbe391e254"
+msgstr ""
+"Do tvého tábora se vřítil jezdec a nese zprávu, na které je pečeť generála Morgana Kendala. Přijala jsi svitek od jezdce, rozlomila pečeť, rozvinula pergamen a prohlížíš si zprávu.\n"
+"\n"
+"\"Prosím o odpuštění, má královno, ale jsem nucen sdělit vám závažnou zprávu. Nedávno jsem se stal svědkem nepochopitelné události. Ze vzduchu se ve volné krajině objevilo město podivné architektury. Mělo střechy, které vypadaly jako tulipánové cibulky vyrobené z bronzu, všude stany jasných barev a jeho zdi byly hlídané živly všech druhů. Od tohoto prvního objevu jsem viděl po krajině ještě několik podobných měst. Neznám původ těchto měst, ani nevím, zda to nejsou nepřátelé. Snad bychom je mohli přemluvit, aby nám jejich obyvatelé pomohli v našem boji; do té doby se před nimi budeme muset mít na pozoru. Nedůvěřuji nikomu, kdo zůstal tak dlouho neutrálním.\"\n"
+"--Morgan"
+
+msgctxt "scenario.1.event.16.message"
+msgid "fnv:bc1dea4265e45e08"
+msgstr ""
+"Vojska Eeofolu dokázala, že jsou vskutku mocná. K vítězství v této válce jsou zapotřebí odvážné plány a chytrá taktika. Zavolala sis svého nejrychlejšího posla. Pro plány, které se ti rodí v hlavě, budeš potřebovat odlišný druh bojovníků.\n"
+"\n"
+"Po dlouhé generace byla Lesní hlídka očima i ušima Erathie. Snad bychom je mohli použít pro jiný účel. Rychle si zapisuješ pár poznámek na pergamen. Rozhodla ses poslat pro Gelu, kapitána Lesní hlídky, aby pro tebe vykonal zvláštní úkol."
+
+msgctxt "scenario.1.event.17.message"
+msgid "fnv:2805ab21e986cafd"
+msgstr "Od doby, kdys opustila Enroth, byly všechny tvé dny naplněny jen bojem, hrůzou, žalem a triumfy. Ale nikdy jsi nezapomněla na to, co má pro tebe největší cenu. Na svého syna Nikolaje. Proud tvých myšlenek se teď točí kolem něho. Děláš si o něj starosti - už je příliš dlouho v Enrothu sám. Tys byla povolána domů, do Erathie, Roland byl zajat v Noci padajících hvězd. Víš pouze to, že se o Nikolaje stará Wilbur Humphrey, Rolandem určený regent. Postrádáš svého syna a máš velikou touhu vrátit se k němu domů. Snad až skončí tahle válka a v tvé rodné zemi bude konečně nastolen mír, budeš se moci vrátit k svému synovi, který ti tolik chybí."
+
+msgctxt "scenario.1.event.18.message"
+msgid "fnv:6bdd0d02b38077b6"
+msgstr ""
+"Kráčíš polem a namáháš si mozek přemýšlením, když se snažíš najít smysl této šílené války, ve které ses ocitla. Co přivedlo Lucifera k tomuto hroznému šílenství? Co tím chce získat? Nebude lehké zjistit odpovědi na tyto otázky.\n"
+"\n"
+"Když tak o tom všem přemýšlíš, zastaví tě plachý mnich a tichým hlasem tě pozdraví. Prudce se otočíš za zvukem, tvé rudé vlasy ti lemují tvůj obličej takovým způsobem, že se chudák mnich ještě více polekal. Třesoucím se hlasem ti oznamuje, že před malou chvíli přinesl rychlý posel velký kus krystalu s instrukcemi, které ti chce ukázat. Tví mágové se obávali, aby to nebyla past, a tak nejdřív poselství pozorně prozkoumali. Když nakonec zjistili, že jejich královně nic nehrozí, předali ti poselství.\n"
+"\n"
+"Když ses přiblížila, v krystalu se objevil démonický obličej, který je zarostlý a rohatý. S odporným úšklebkem začíná obličej mluvit.\n"
+"\n"
+"\"Ach, slavná Catherine Gryfí srdce, nebo bych měl spíše říci Železná pěsti? To se mi zdá pro tebe vhodnější jméno. Pokud to ještě nevíš, tak já jsem Lucifer Kreegan, král Eeofolu a posel zkázy. \n"
+"\n"
+"Doufám, že tvá snaha zlikvidovat mě vyjde naprázdno. Už jsem ti to dokázal tím, že jsem odrazil tvůj vpád a zatlačil tě zpět téměř do tvého hlavního města. Nemůžeš vyhrát v boji proti mým armádám a mé tajné zbrani. Brzy uvidím konec tvého drahocenného Antagarichu, Enrothu a všeho, co mám pod svou kontrolou. Připrav se na zapomnění, Catherine, královno Erathie. Nastane již zanedlouho.\"\n"
+"\n"
+"Poté se obraz rozplynul a tys zůstala sama s pronesenou hrozbou. Prohodila jsi něco o šílenci a jdeš naplánovat poradu a připravit se na nastávající bitvy."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:4eda116e484b51a5"
+msgstr "Hledání armageddonu"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:9ca92294f924817c"
+msgstr "Xeron musí najít a získat artefakty Meč pekelného ohně, Krunýř pekelné síry a Štít zatracence. Pokud Xeron zahyne, naděje Eeofolu zahynou společně s ním. Xeron může postoupit maximálně na 12. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.66.21.0.name"
+msgid "fnv:402c56be47de640c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.28.63.0.name"
+msgid "fnv:cb376e4e85f86e51"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.66.64.0.name"
+msgid "fnv:ef484e2c2c8cf0fa"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.29.6.0.name"
+msgid "fnv:3636f02946e90ced"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.30.35.0.name"
+msgid "fnv:d98482972c915c09"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.5.44.0.name"
+msgid "fnv:5e88edbdc3958709"
+msgstr ""
+
+msgctxt "scenario.2.object.11.25.0.artifact.message"
+msgid "fnv:c832ca4f8c38504c"
+msgstr ""
+"Na slunci se tajemným oranžovým světlem leskne náprsní krunýř. Když jsi přistoupil blíž, všiml sis plamenů tančících v kovu pod jeho povrchem.\n"
+"Pekelné plameny tě nepříjemně pálí do očí. Hned poznáváš, že je to ona věc, kterou již dlouho hledáš - Krunýř pekelné síry."
+
+msgctxt "scenario.2.object.1.56.0.artifact.message"
+msgid "fnv:bbe0df9580cf864b"
+msgstr ""
+"Okolní země se leskne magickou energií. Všiml sis tajemného štítu, který hoří pekelným ohněm.\n"
+"Magické červené a černé plameny olizují jeho povrch a vypalují tak jeho zlověstný obrys do země."
+
+msgctxt "scenario.2.object.1.7.0.artifact.message"
+msgid "fnv:c5709936d0559ab6"
+msgstr ""
+"Před tebou na malém oltáři leží meč, jehož čepel je vykována v plamenech samotného pekla.\n"
+"Meč tě volá a ty ho ukládáš i s jeho touhou po velikém krveprolití do svého batohu."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.6.4.0.name"
+msgid "fnv:c82745eb8ffcb688"
+msgstr ""
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:0bf9e432e1e2d912"
+msgstr ""
+"\"Můj věrný Xerone, byl jsi pověřen závažným úkolem. Musíš najít všechny artefakty, potřebné k zhotovení Meče zkázy. Tvé minulé neúspěchy nejsou důležité. Pro tento úkol se totiž nejlépe hodíš ty. Mé vize mi to tak napovídají,\" říká mírně, ale důrazně Luciferova tvář.\n"
+"\n"
+"\"Tři hrdinové živlů, které jsi doslova \"zatlačil do kouta\", byli vypátráni a zdá se, že jsou prozatím zkroceni. Ačkoli se ti posmívali, že již dávno shromáždili všechny artefakty, které hledáš, musíš se teď zcela soustředit na svůj úkol. Nedopusť, aby nám takové věci jako tvá pýcha stály v cestě. Xenofex byl blázen, a proto si dovolil být domýšlivý a pyšný. To ho nakonec dovedlo do záhuby.\"\n"
+"\n"
+"\"Dostal jsi Pouta války, která zajistí, že nám erathijští hrdinové neuniknou. Znova je zatlač do kouta a najdi artefakty, které potřebujeme. Nepřátele pak ztrestej dle svého soudu, aby nám už nikdy nepřekáželi v naší cestě.\"\n"
+"\n"
+"\"Byl jsi vybrán kvůli své oddanosti a vytrvalosti. Nezklamej mě. Budu tvůj postup sledovat.\" Poté se obraz rozplynul a ty jsi zůstal sám se svými nápady a plány. Přísaháš při všech temných silách, že nezklameš. Prohra znamená smrt; úspěch je tvým životním cílem."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:4a5e92acd01b4d2e"
+msgstr ""
+"Se zvukem \"baf\" se objevil v oblaku sirných výparů posel Xex, kterého jsi vyslal najít jednoho mudrce. Xex drží v drápech maličkého človíčka s temnými rysy a hustým knírem. Človíček se oprašuje, jako by chtěl ze svého oděvu vykartáčovat puch démonické teleportace.\n"
+"\n"
+"\"Jsi ten, člověče, kterého hledám?\"\n"
+"\n"
+"Sleen vypadá docela nervózně, ale hluboce se nadechne a odpovídá: \"Jsem to já, znalec Sleen, mistr mudrc a tajemný historik.\"\n"
+"\n"
+"\"Řekni mi vše, co víš o třech hrdinech Soutoku, kteří mi unikají po mnoho týdnů. Buď o nich budu vědět vše, co víš ty, nebo ti vytrhnu srdce z hrudi a dám si ho k svačině.\"\n"
+"\n"
+"Sleen hluboce polkl a odpovídá: \"Jsou to Fiur z Ohnivého panství, Ciele z nekonečného oceánu a Erdamon z panství Země. Fiur hlídá Štít zatracence, Ciele Meč pekelného ohně a Erdamon Krunýř pekelné síry. Když se tyto tři artefakty správně složí, může z nich být zbraň nesmírné síly. Nejlépe ji vystihuje její jméno - Meč zkázy.\n"
+"\n"
+"\"Výborně, človíčku. Můžeš žít ještě několik hodin. A nyní mi řekni, kde mohu nalézt tyto hrdiny?\" Začínáš si klepat špičkami prstů o sebe.\n"
+"\n"
+"\"Fiura byste mohli najít na jihozápadě. Polohu ostatních neznám, Vaše Bezbožnosti,\" kňourá Sleen. \"Ale bylo by mi potěšením a velkou ctí, kdybyste mi je dovolil najít.\"\n"
+"\n"
+"\"Tak dobře, mudrci. Ale jestliže mi nepřineseš zprávy do týdne, pošlu Xexe, aby mi přinesl tvé srdce k večeři. Nyní JDI!\"\n"
+"\n"
+"Poté ho Xex drapl a s \"bafnutím\" ho vyprovodil pryč. Popadne tě smích. Strašný ďábelský smích. Nechal sis zavolat své kapitány. Fiur je ve tvých drápech a už z nich neunikne."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:201145e5a0facc7f"
+msgstr ""
+"Včera večer jsi kráčel temnou nocí a zvažoval možnosti svých armád. Najednou jsi po své levici uslyšel hluk. Pomalu ses tím směrem otočil, abys uviděl původce hluku. Ke svému potěšení jsi zpozoroval malého elfa, lezoucího na strom s dalekohledem a toulcem plným šípů. Zašklebil ses sám pro sebe a teleportoval se k elfovi. Elf se skoro udusil od zápachu síry. Ďábelsky ses na elfího špeha usmál, popadl jsi ho a odvlekl k výslechu.\n"
+"\n"
+"Výslech byl pro elfa dlouhý a krutý, ale bohužel - nepromluvil. Jak se zdá, Erathijci cvičí svoji Lesní stráž dobře. Vůdce těchto bojovníků musí být nalezen a předveden k výslechu."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:0f96bfa47465df11"
+msgstr "Tví přívrženci ti oznámili, že několik klíčových zásobovacích oddílů bylo přepadeno, jejich obsahy ukořistěny a samotné vozy byly zničeny. Naneštěstí banditi utekli dřív, než tví posluhovači stihli nějakého zajmout. Tenhle útok tě vyšel draze."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:d8d14f21240a3ad2"
+msgstr ""
+"Zástěna tvého stanu odletěla pryč a dovnitř k tvým nohám dopadla lidská postava. Obličej se ti zkroutil v děsivém úšklebku a v omluvě pouze krčíš rameny na člověka, který je otrhaný a pohmožděný.\n"
+"\n"
+"\"Dobrý den, Sleene. Co tě přivádí k mým dveřím v tomto chmurném dni?\"\n"
+"\n"
+"Sleen se překulil na záda a zkouší zaostřit pohled, který je poněkud zakalen vlivem zranění, způsobených tvými poněkud horlivými strážci.\n"
+"\n"
+"\"Přinesl jsem vám zprávu o dvou vámi hledaných hrdinech Soutoku, Vaše Eminence. Ciele jsem našel poblíž města Phaedral, které je velmi dobře chráněné. Erdamona jsem našel jihovýchodně od tohoto města, nedaleko od Ciele,\" namáhavě ze sebe dostává Sleen. Jeho oči hledají východ, kterým by se od tebe, temného pána, dostal po skončení hlášení. \n"
+"\n"
+"\"Velmi dobře, človíčku. Můžeš se vrátit k svému malému ubohému životu. Ušetřím tě, jak jsem řekl. Teď jdi! Odejdi dřív, než si to rozmyslím a dám si tě jako malou svačinu. XEXI! Odveď toho ubohého červa odtud. Vem ho někam... kde se mu nebude líbit.\"\n"
+"\n"
+"Poté velký ďábel Xex uchopil Sleena do svých pazourů a se známým \"baf\" oba zmizeli. Za chvilku se Xex vrátil a říká ti, že Sleena zanechal uprostřed bitvy mezi armádami arcimágů a skupinou purpurových draků s motýlími křídly. Pokýval jsi spokojeně hlavou. Taky by ses na takovém místě necítil příjemně. Z toho se asi Sleen se zdravou kůží nedostane."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:319f431f57ed7f13"
+msgstr "Z celé země se hrnou zprávy od tvých zvědů. Partyzáni napadají dokonce i malé tábory a několik odvážlivců vtrhlo i do měst. Jejich počty nejsou velké, ale jsou vcelku silní. Před jejich stylem \"Udeř a uteč\" je těžké se ochránit, ale přesto se snažíš přesvědčit své přisluhovače, že tyto partyzánské nájezdy je opravdu možné zastavit."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:0da2a2bb6e1e3a19"
+msgstr "Jeden z tvých zvědů ti podává zprávu o velkém množství zlata a surovin, ležících na severu."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:aa6e2415d086709f"
+msgstr ""
+"\"Král Lucifer si přeje vědět, co děláš pro získání artefaktů, potřebných k sestavení toho, o němž král neustále sní již po dlouhé týdny - Meče zkázy,\" slyšíš hluboký hlas v kusu červeného krystalu, který je umístěn v Síni řeči. Tvoje srdce ti vyskočilo do krku.\n"
+"\n"
+"\"Už znám polohu třech hrdinů, které jsi hledal, můj mistře.\"\n"
+"\n"
+"\"Svými výmluvami tyto hrdiny neporazíš, Xerone.\"\n"
+"\n"
+"\"Brzo je budu mít ve své moci. Nemusíš se obávat. Ujišťuji tě, že nezklamu.\"\n"
+"\n"
+"\"Vidím, že se snažíš, Xerone. Nechci ani pomýšlet na to, co by se stalo, kdybys neuspěl.\" Potom se hlas pomalu vytratil do tmy a rudý kámen je opět tichý a matný."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:fc5340c08bc5fc1a"
+msgstr ""
+"Mladý satan kráčí do středu tábora a neurvale si uvolňuje cestu k tobě. Potom spěšně zasalutuje a informuje tě o tom, že královna Catherine a proklaté Soutoky živlů dospěly k závěru, že by se měly spojit proti silnému Eeofolu.\n"
+"\n"
+"\"Toto spojenectví mě nezajímá. Když sestrojím Meč zkázy, nic mi nebude stát v cestě. Všichni mí nepřátelé se utopí v jezerech vlastní krve. Na jejich hrobech budou tančit pekelné plameny.\" "
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a8e5b65f1870b291"
+msgstr "Lesní stíny"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:981f01ec9f4b78f7"
+msgstr "Gelu musí porazit všechny nepřátele v této oblasti, nejlepší taktikou je partyzánská válka. Gelu je jediný vůdce tohoto scénáře, bez něj je vše ztraceno. Gelu může postoupit maximálně na 12. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:744c2e2e50a81404"
+msgstr "Gelu je nalezencem, jejž našli členové oddílu \"Dráp\", který bojoval pod vedením Catherine Gryphonheart. Teď je Gelu generálem erathijské armády."
+
+msgctxt "scenario.3.rumour.2"
+msgid "fnv:e5d849c247611197"
+msgstr "Velitel Lesní hlídky je míšenec člověka a elfa z Vori."
+
+msgctxt "scenario.3.rumour.3"
+msgid "fnv:7658676f73f2c044"
+msgstr "Ohnivě rudé vlasy, jaké má Gelu, nejsou u elfů z Vori běžné."
+
+msgctxt "scenario.3.rumour.4"
+msgid "fnv:9673f81036a1717c"
+msgstr "Generál Morgan Kendal kdysi sloužil v oddílu \"Dráp\"."
+
+msgctxt "scenario.3.rumour.5"
+msgid "fnv:a1f0a771df97fa99"
+msgstr "Královna Catherine kdysi stála v čele oddílu \"Dráp\"."
+
+msgctxt "scenario.3.rumour.6"
+msgid "fnv:b9fddecc7da2c485"
+msgstr "Oddíl \"Dráp\" je elitní jednotkou erathijské armády."
+
+msgctxt "scenario.3.rumour.7"
+msgid "fnv:621c1369f1c1958f"
+msgstr "Gelu má vrozené schopnosti pro lukostřelbu."
+
+msgctxt "scenario.3.rumour.8"
+msgid "fnv:857dd5b57115d712"
+msgstr "Lesní hlídka je očima a ušima Erathie. Její největší zbraní je utajenost."
+
+msgctxt "scenario.3.rumour.9"
+msgid "fnv:717b776759e78366"
+msgstr "Diasamere je velkým městem, které je vhodné pro práci i život."
+
+msgctxt "scenario.3.rumour.10"
+msgid "fnv:0457ffc294798ccd"
+msgstr "Ve městě Diasamere lze získat dostatek informací o kreeganovských démonech."
+
+msgctxt "scenario.3.rumour.11"
+msgid "fnv:fb1e887287a98f62"
+msgstr "Kreeganští démoni se poprvé objevili během Noci padajících hvězd."
+
+msgctxt "scenario.3.rumour.12"
+msgid "fnv:b1ba8fc642896abd"
+msgstr "Gelu se stal proslulým generálem erathijské armády."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.10.17.0.name"
+msgid "fnv:469e64200304e6af"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.67.27.0.name"
+msgid "fnv:f715166e80e86c12"
+msgstr ""
+
+msgctxt "scenario.3.town.67.27.0.event.1.message"
+msgid "fnv:462f3441cdd8b083"
+msgstr "Dorazilo několik nových rekrutů."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.35.52.0.name"
+msgid "fnv:60a9a13a2e163c2e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.12.63.0.name"
+msgid "fnv:eb8d0b0a770fef8f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.58.62.0.name"
+msgid "fnv:797fbf3d567d4b68"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.27.37.0.name"
+msgid "fnv:9e8193b9ca420642"
+msgstr ""
+
+msgctxt "scenario.3.object.26.2.0.scroll.message"
+msgid "fnv:3c9eeb2ce4afb5df"
+msgstr "Na okraji kamenolomu, kde se půda začíná propadat, leží nějaké pouzdro. Otevřel jsi ho a před tvýma očima se objevily magické runy zapsané na starém pergamenu. Naštěstí víš, jak máš tyto runy přečíst."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.35.5.0.name"
+msgid "fnv:b29a6e0d9de0ea0d"
+msgstr ""
+
+msgctxt "scenario.3.object.29.3.0.monster.message"
+msgid "fnv:a6993a5669194448"
+msgstr "Poblíž kamenolomu stojí skupina usmívajících se skřítků a rozhlíží se, co by měli dělat. Jak ses přiblížil, rozzářily se jim oči a skřítci přiběhli k tobě. Zdá se, že jsou ochotní jít bojovat proti zlu, které zamořuje zemi."
+
+msgctxt "scenario.3.object.33.6.0.event.message"
+msgid "fnv:b57a9984714bebca"
+msgstr "Co je to za zvláštnost? Podobnou stavbu jsem nikdy neviděl ani v Erathii, v AvLee ani nikde jinde. Snad podobná města existují v Bracadě. Ale co by město z Bracady dělalo tak daleko od své mateřské země? A kde se tu vzalo, když před několika měsíci tu ještě nic nebylo? Snad najdu odpovědi na všechny tyto otázky uvnitř města."
+
+msgctxt "scenario.3.object.32.15.0.monster.message"
+msgid "fnv:2c92b4a30df95d98"
+msgstr "\"Našli jsme tyto rukavice. Myslíme, že se ti možná budou hodit.\""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:40f916fe7fff9339"
+msgstr ""
+"Gelu, dnes ráno jsi obdržel zprávu, že tvé speciální schopnosti jsou potřebné k zvláštnímu plánu. Zatímco Catherine s erathijskou armádou drží vojska Eeofolu uzavřená na západní hranici, ty máš rozkaz proklouznout skrze AvLee s malým partyzánským oddílem a napadat nepřítele ze zálohy.\n"
+"\n"
+"Měl bys také naverbovat nové bojovníky z řad místních obyvatel. A nakonec máš založit svojí základnu ve městě Diasamere u hranice mezi AvLee a Eeofolem. Místní elfové se nabídli, že ti budou v nadcházejícím boji pomáhat. V oblasti se nachází několik malých posádek a předsunutých hlídek. Dá se tam najít i mnoho žoldáků, kteří bojovali v předešlých válkách. Mnozí z nich jsou věrní AvLee, ale najdou se i takoví, kteří dávají přednost neutralitě. Než aby se k tobě připojili, budou s tebou radši bojovat.\n"
+"\n"
+"Přesun, utajení a chytrá taktika jsou hlavní faktory, které ti pomohou vyhrát tuto stínovou válku. Pouze hrubou silou nepřítele neporazíš. Na to je příliš silný. Hodně štěstí!"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:df1321b994fa2878"
+msgstr "Bojovníci, které jsi vyslal na přepad nepřátelských zásobovacích oddílů, se vrátili v pořádku i s bohatou kořistí."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:c6007564fed583e0"
+msgstr ""
+"Zrovna jsi minul nějakou louži, když jsi najednou uslyšel tichý něžný hlas, jak volá tvé jméno. Je to hlas nějaké ženy, nebo to alespoň tak zní. Poklekl jsi vedle louže a zíráš na její hladinu. Ke svému překvapení jsi v louži uviděl obličej nádherné ženy. Žena na tebe mává a šeptá tvé jméno. Jemný vánek čeří hladinu louže a vytváří na ženině obličeji malé vlnky.\n"
+"\n"
+"\"Jsem Ciele Waverider. Představuji živel vody a jsem jednou z mnohých, kteří byli povoláni chránit tento svět před zlem, jež by ho chtělo ovládnout. Toto poselství je určeno tobě, Gelu, protože tvá cesta osudu je podobná té naší. Dej si pozor na vládce temna. Pokouší se udělat strašnou zbraň nezměrné síly.\"\n"
+"\n"
+"V tom momentě zavanul silný poryv větru a zčeřil celou hladinu. Obraz Ciele se ztratil. Tato výstraha od neznámé ženy tě zmátla. Vyskočil jsi na koně a pokračuješ za svým posláním. Předpokládáš, že na rozluštění tohoto poselství asi budeš muset chvíli počkat. Čas nakonec všechno vysvětlí."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:4769a52187886d28"
+msgstr ""
+"Kolem tvého tábora projížděla karavana kočovných cikánů a několik bojovníků si od nich nechalo číst z ruky. Je válka a pravděpodobnost smrti je vysoká. Proto jsi souhlasil s tím, aby se tví lidé trochu rozptýlili. Rozhodl ses, že s nimi půjdeš k cikánům také.\n"
+"\n"
+"Cikánka, která si říkala věštkyně Nayestra, předpovídala osud tvým mužům jednomu po druhém. Někomu dobrý, jinému horší. Pak přišla řada  na tebe. Cikánka se zadívala na tvou bledou tvář, černé oči a ohnivě rudé vlasy a překvapeně se stáhla zpět. Tvůj zevnějšek a tvá přítomnost na tomto místě ji polekaly. Nakonec se zachovala jako profesionál. Vyzvala tě, aby ses posadil, vzala tvou ruku a začala studovat čáry ve tvé dlani. To, co viděla, pro ni bylo nepochopitelné. Tvá čára života je nejistá, ale tvůj osud je jasný. Budeš velice známým, jedním z nejdůležitějších, ale celé je to nějaké zastřené temnotou. Něco ve tvé budoucnosti ji donutilo na chvíli přestat. Ve tvé budoucnosti uviděla velké zlo. Není si však jistá, zda to budou nějaké vnější síly, které ovlivní tvůj osud, nebo něco zevnitř. Ví však, že jsi spojením dvou odlišných kultur. Tvůj původ i to, kam tvůj osud spěje, je pro cikánku velkým tajemstvím. Zatím se s něčím takovým ještě nesetkala.\n"
+"Nayestra mluví ještě dlouho a ty pozorně nasloucháš každému jejímu slovu.\n"
+"\n"
+"Než jsi opustil její stan, vtiskl jsi jí do ruky několik drahokamů a pár zlatých. Hluboce ses jí poklonil, jako by to byla vzácná osobnost. Cikánka se začala ohrazovat, že obyčejně za své služby bere jen pár stříbrných. Ty jsi však hrdina, přinejmenším její."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:95ea2d0f2c9e6984"
+msgstr ""
+"Brzy ráno přitáhla dvojice tvých bojovníků do tábora raněného muže. Ten skoro nejeví známky života. Okamžitě se přihnali ranhojiči, a když jsi tam dorazil, zrovna se pouštějí do práce.\n"
+"\n"
+"Když sis prohlédl raněného, zjistil jsi, že je to člen oddílu \"Dráp\". Jak se dostal tak daleko na sever? Nerozumíš tomu, ale skutečnost, že je zde, nelze popřít. Klekneš si vedle muže, ten na chvíli procitne, chytne tě za okraj pláště a slabým hlasem pronese výstrahu.\n"
+"\n"
+"\"Je tam jeden, pane, ďábel jménem Xeron... hledá Meč zkázy... můj oddíl sem poslal... generál Kendal... na pomoc... jsem jediný, který přežil... Xeron je skoro u cíle... chystá se použít... zničit... všechno a všechny.\"\n"
+"\n"
+"S posledními slovy vypustil muž duši. Tělo ochablo a poslední mužova slova uvíznou v tvé hlavě. Co je Meč zkázy a kdo je Xeron, o kterém jsi již tolikrát slyšel? Musíš najít odpovědi na všechny tyto otázky. A musíš je najít co nejrychleji. Erathii moc času nezbývá."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:a63e12ba6a4c5550"
+msgstr ""
+"Probudil tě podivný pocit vzadu na krku. Jako bys cítil varování před nebezpečím. Bleskově reaguješ; sáhl jsi po noži rychleji, než by stačilo zaregistrovat lidské oko. Otočil ses a vidíš malou postavu, která se objevila přímo ze země. Postava má rysy podobné lidským a je asi dvě stopy vysoká.\n"
+"\n"
+"Postava se hluboce uklonila a představila se jako Erdamon. Tvrdí, že má poselství pro samotného Gelu. Zmateně přikyvuješ, že ty jsi Gelu, ale i nadále zůstáváš ve střehu.\n"
+"\n"
+"\"Tak ty jsi Gelu? Teší mě, že tě poznávám. Jsem Erdamon Earthshaper. Představuji živel země a jsem jedním z mnohých, kteří byli povoláni chránit tento svět před zlem, jež by ho chtělo ovládnout. Ciele mi řekla, že jsi s ní mluvil. Mám pravdu, žes už potkal vládce temna? Výtečně.\n"
+"\n"
+"Vládce temna má mnoho jmen a hodně přívrženců. Nejhorší ze všech je Xeron, který vzešel z člověka a démona. Dej si na něho pozor. Ovládá temná umění právě tak dobře jako své příbuzné ďábly.\" Poté postava opět splynula se zemí, jako by tu nikdy nebyla. Pomyslel sis, že to všechno byl jen sen. Lehl sis zpět na lůžko a přemýšlíš, co ti vlastně Erdamon tím vším chtěl říct."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:56d845fcdf734ac7"
+msgstr ""
+"Pozdě večer, když jsi seděl u táboráku s několika svými rádci, se plameny ohně najednou rozestoupily, jako když rozkvete podivný květ. Pak se opět spojily dohromady a získaly tvar lidské postavy. Oči této postavy září jasným zeleným světlem.\n"
+"\n"
+"\"Přišel jsem si promluvit s napůl lidským válečníkem, známým jako Gelu. Ten bojovník má obsidiánově černé oči, alabastrově bílou kůži a vlasy barvy plamenů. Já jsem Fiur Flamewalker. Jsem zrozen z plamenů a přicházím chránit svět před těmi, kteří by ho chtěli zničit. Vlny temnoty se valí skrze tento svět a každým dnem nabírají na síle. Už je veřejným tajemstvím, že Xeron, ten služebník vládce temna, zatím ještě hledá potřebné artefakty, aby vytvořil zbraň nepředstavitelné síly, Meč zkázy. Mojí přátelé ze Soutoku, Ciele a Erdamon, ukryli tyto artefakty v jedné vzdálené zemi. Bohužel, Xeron nás již objevil. Je velice mocný, ale pokusíme se ho zastavit. Mám však obavy, že nebudeme moci zabránit vytvoření hrozné zbraně. Můžeme však zařídit, aby ten, kdo bude vládnout Mečem zkázy, nebyl nepřemožitelným.\"\n"
+"\n"
+"Po těchto slovech z plamenů vznikl velký ohnivý fénix, který svým dechem na okamžik zaplašil temnotu. Pak se plameny zhroutily zpět do ohniště a opět je tu pouze obyčejný táborák, jako by se nic zvláštního nebylo stalo."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:88fbe3b9e2a5699d"
+msgstr "Stvořitel utrpení "
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:4a590f1d88fa8451"
+msgstr "Xeron musí najít hlavního kováře Khazandara a přinutit ho, aby vytvořil Meč zkázy. Pokud Xeron zahyne, je vše ztraceno. Xeron může postoupit maximálně na 24. úroveň."
+
+msgctxt "scenario.4.rumour.1"
+msgid "fnv:b217d63d1125687e"
+msgstr "Xeron se narodil ze spojení erathijského rytíře a démonky."
+
+msgctxt "scenario.4.rumour.2"
+msgid "fnv:9d3c9552ea815f98"
+msgstr "Xeronův otec byl sveden démonkou, ale ne proto, aby byl zabit. Spíše propadl temným silám a nikdy se nevrátil k původnímu životu."
+
+msgctxt "scenario.4.rumour.3"
+msgid "fnv:47618de1eda1b1e7"
+msgstr "Khazandar byl kdysi čarodějem v Bracadě."
+
+msgctxt "scenario.4.rumour.4"
+msgid "fnv:167ca3d7bfd62de4"
+msgstr "Khazandar byl čarodějem, který byl vyhnán z Bracady, protože se nechával příliš často najímat na nejrůznější nelegální úkoly."
+
+msgctxt "scenario.4.rumour.5"
+msgid "fnv:9315bd9511ad8120"
+msgstr "Khazandar byl kdysi čarodějem, ale svá studia nikdy nedokončil."
+
+msgctxt "scenario.4.rumour.6"
+msgid "fnv:be95fee486952a42"
+msgstr " Říká se, že Khazandar byl kdysi učněm u kováře Galena, který vykoval mocný meč pro lorda Haarta."
+
+msgctxt "scenario.4.rumour.7"
+msgid "fnv:df7777d1c836ba2f"
+msgstr "Slyšel jsem, že Khazandar kdysi žil v Tarachově zálivu a byl pověřen zhotovením posvátného kladiva pro velekněze z chrámu boha Baa."
+
+msgctxt "scenario.4.rumour.8"
+msgid "fnv:280467777267ad51"
+msgstr "Tarachův záliv je přístavní město v Bracadě, o němž se říká, že je domovem pro lidi, kteří se vyhýbají zákonům. Není to pěkné místo."
+
+msgctxt "scenario.4.rumour.9"
+msgid "fnv:1dadd15ce2b68007"
+msgstr "Xex je Xeronovým přítelem z dětství. Je již dlouho jeho věrným stoupencem."
+
+msgctxt "scenario.4.rumour.10"
+msgid "fnv:f071ac72f6957bf2"
+msgstr "Kreeganovci uctívají temné bohy, jako Ereba - boha temnoty a zkázy."
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.99.79.0.name"
+msgid "fnv:4072311a196c0b71"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.58.67.0.name"
+msgid "fnv:8ab5d424f21ffc0a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.101.48.0.name"
+msgid "fnv:78a4bda65c8730e6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.75.13.0.name"
+msgid "fnv:5d51686695cbdfba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.22.94.0.name"
+msgid "fnv:6398474336d28aef"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.23.62.0.name"
+msgid "fnv:17d21c1bfcf4ff99"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.15.9.0.name"
+msgid "fnv:e22a2dcaaa343f18"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.50.96.0.name"
+msgid "fnv:9ebcfae294b995b5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.67.43.0.name"
+msgid "fnv:d836d68f2135d82c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.town.104.16.0.name"
+msgid "fnv:61fe315d563c72ea"
+msgstr ""
+
+msgctxt "scenario.4.object.34.62.0.event.message"
+msgid "fnv:29be6572a2291d38"
+msgstr "Před sebou vidíš vchod do podzemních tunelů. Sleenovy informace byly pravdivé."
+
+msgctxt "scenario.4.object.28.50.1.seer.proposal"
+msgid "fnv:f7104c6282c6d298"
+msgstr ""
+"Když ses přiblížil k chatě věštce, slyšíš zevnitř nějaké pískání. Melodie je smutná, nápěv rozzlobený, naplněný hořkostí a hněvem. Celkově však melodie zní zajímavě. Přišel jsi ke dveřím a kopancem je otevřel. V houpací židli sedí klidný stařec s dlouhou bílou bradou a kouří dýmku. Jeho oči se bez mrknutí dívají kamsi do neznáma. Odkašlal sis, abys upoutal jeho pozornost.\n"
+"\n"
+"\"Hej! Co chceš?\" ptá se stařec podrážděně. \"Mluv rychle, jsem velice zaneprázdněn.\"\n"
+"\n"
+"\"Urazil jsem dlouhou cestu, starče. Slyšel jsem, že ti říkají Khazandar, hlavní kovář. Prý jsi jediný, který může zhotovit Meč zkázy. Přinesl jsem legendární artefakty, které jsou potřebné pro tento rituál. Teď je řada na tobě, abys mi zhotovil meč.\"\n"
+"\n"
+"Stařec tě pozoruje, potahuje z dýmky a pečlivě vybírá slova: \"Takže tys konečně dorazil a požaduješ po mně, abych zhotovil svůj poslední legendární výrobek. Ano, jsem Khazandar a udělám pro tebe ten meč. Mám však několik podmínek. První - chci všechny potřebné artefakty. Druhá - budeš mi muset zaplatit... dobře zaplatit. Počítám tak 30.000 zlatých. Až to dostanu, můžeš odevzdat artefakty mému učni a já se pustím do výroby meče.\""
+
+msgctxt "scenario.4.object.28.50.1.seer.progress"
+msgid "fnv:0a5987c27128dea7"
+msgstr "Khazandar se na tebe upřeně dívá, odkašlal si a plivl ti k nohám nazelenalý plivanec. \"Až dostanu svých 30.000 zlatých, udělám ti meč. Ne dříve. Táhni!\""
+
+msgctxt "scenario.4.object.28.50.1.seer.completion"
+msgid "fnv:e5ee9b22b59f8865"
+msgstr "\"Konečně! Tak mi dej těch 30.000 zlatých! Mimochodem, než odtud vyrazíš, vezmi tento artefakt a dej ho mému učni. On už bude vědět, co s ním má dělat. Musím jen dokončit nějakou práci a pak se hned pustím do tvého Meče zkázy.\""
+
+msgctxt "scenario.4.object.45.63.1.event.message"
+msgid "fnv:6b55fbb7d1305eb2"
+msgstr "Vzduch v jeskyni je vlhký a je cítit draky. Asi to nebyl nejlepší nápad - pustit se touto cestou."
+
+msgctxt "scenario.4.object.58.67.1.event.message"
+msgid "fnv:2a46c6e22b942a51"
+msgstr "Vzduch je nabitý statickou elektřinou. Všude kolem se objevují namodralé výboje a několika tvým bojovníkům vstávají vlasy hrůzou. Opravdu to není příjemný pocit."
+
+msgctxt "scenario.4.object.62.68.1.event.message"
+msgid "fnv:53f6f8b89e357f2b"
+msgstr ""
+"Z hloubi jeskyně vycházejí závany horka. Možná se tam vpředu nachází jezero horké vody.\n"
+"Alespoň by ses v něm mohl vykoupat a chvilku relaxovat. Z dlouhé výpravy tě už bolí všechny svaly. I když s tvým štěstím v to moc nevěříš."
+
+msgctxt "scenario.4.object.44.72.1.event.message"
+msgid "fnv:f750d5252188c1a4"
+msgstr "Vzduch je dusný a je cítit plísní. Mozek ti vysílá nějaké varovné signály. Škoda že Sleen nemohl zjistit přesnou polohu té prokleté chatrče. Zdálo se ti to, nebo jsi skutečně slyšel praskot plamenů?"
+
+msgctxt "scenario.4.object.54.53.1.event.message"
+msgid "fnv:88c3083560a168d2"
+msgstr "Ozvěna z hloubi jeskyně k tvým uším přináší zvuky, jaké jsi nikdy neslyšel. Je to jakási směs nářků a praskání. Nemáš ponětí, co tyto zvuky vydává. Taky to však může být pouze zvukový klam... ale nemusí."
+
+msgctxt "scenario.4.object.22.67.1.seer.proposal"
+msgid "fnv:50e37e43681b3b64"
+msgstr ""
+"\"Můj mistr mě informoval, že dorazíš. Řekl mi, že tu na tebe mám počkat a převzít od tebe artefakty, které mi přineseš.\n"
+"Máš s sebou Meč pekelného ohně, Krunýř pekelné síry a Štít zatracence? Ó ano! Ještě jsem si vzpomněl na jednu věc. Mistr se také zmínil o Sféře neměnnosti.\n"
+"Máš všechny tyto potřebné artefakty?"
+
+msgctxt "scenario.4.object.22.67.1.seer.progress"
+msgid "fnv:a94b7945bad67930"
+msgstr "\"Pokud mi nepřineseš všechny potřebné artefakty, můj mistr pro tebe nemůže vyrobit Meč zkázy. Musíme to udělat důkladně. Je to velice choulostivá práce. Pokud něco bude chybět, bude meč nepoužitelný."
+
+msgctxt "scenario.4.object.22.67.1.seer.completion"
+msgid "fnv:d92e7e1e430c16e2"
+msgstr ""
+"Khazandar a jeho učeň vešli dovnitř a brzy jsi uslyšel zvuky prováděných kouzel, nárazy kladiva o ocel a občas se ozvala i nadávka, když se někdo z nich trefil do ruky. Za nějaký čas vyšel starý Khazandar ven a přinesl ti meč zabalený v silné látce.\n"
+"\n"
+"Rozbalil látku a tvé srdce se rozbušilo, když jsi uviděl tu dokonalou zbraň. Meč vypadá podivně. Nikdy jsi nic podobného neviděl. Jílec je tvarován do podoby orla a čepel má zcela neznámý tvar. Meč již na první pohled nese neomylné znaky své výjimečnosti.\n"
+"\n"
+"\"Zde je tvůj meč. Děkuji ti za tvou odměnu. Ted mě ale nech na pokoji.\""
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:410a4116f5051f68"
+msgstr ""
+"\"Sleen nám konečně prozradil jméno člověka, kterého budeš muset najít. Hlavní kovář a alchymista Khazandar je jediným člověkem v Antagarichu, který má znalosti potřebné pro vytvoření Meče zkázy. Najdi ho, Xerone. Najdi ho a přinuť ho vytvořit Meč zkázy. Pokud bude odporovat, přinuť ho jakýmikoliv prostředky. Měl jsem vizi, že se to stane skutečností. A ty to pro mne uděláš.\n"
+"\n"
+"Podle slov Sleena se Khazandar nachází někde v této oblasti. Chrání ho několik hrdinů z toho zlořečeného Soutoku. Znič je! Způsob jim utrpení za to, že stojí v cestě našim plánům. Jsme příliš blízko vítězství, než abychom se zabývali touto chátrou. Uspěj a tvá odměna bude královská. Pokud mne však zklameš, obleču si tvoji kůži jako plášť a tvé oči budou zdobit mé prsteny.\"\n"
+"\n"
+"Obraz v červeném krystalu se ztratil. Nechal sis předvolat Sleena. Xex, tvůj věrný sluha, se svým \"baf\" zmizel a za malou chvíli se vrátil i s tím slizkým člověkem.\n"
+"\n"
+"\"Tak Sleene, mám pro tebe úkol. Zjisti, kde přesně se nachází kovář. Jinou možnost nemáš.\""
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:d90888bca649419c"
+msgstr ""
+"Teleportoval se k tobě Xex a nese ti zprávu. Klekl si před svým pánem a podává hlášení.\n"
+"\n"
+"\"Můj mistře, musím tě s velkou lítosti informovat, že nepřítel opět začal se svými útoky na naše zásobovací oddíly. Ztratili jsme tři karavany, ale na jednom z vozů, které se nám podařilo zachránit, jsme našli stopy, že to byli ti proklatí bojovníci bledého válečníka s rudými vlasy.\"\n"
+"\n"
+"\"Vstaň, Xexi, můj věrný druhu. Dostaneš jeden úkol. Jdi vyhledat Sleena a zjisti od něho jméno toho bledého válečníka. Chci vědět jeho jméno. Možná bych měl vědět, koho vlastně zabiji.\""
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:4c18e710f8e0557a"
+msgstr ""
+"Vklopýtal Sleen, zezadu postrkovaný Xexem. Zadíval ses na malého muže a očekáváš pouze ty nejlepší zprávy. Sleen se viditelně potí a v žilách mu proudí místo krve strach. Pořád má asi v paměti tvou hrozbu, že pokud zklame, sníš jeho srdce.\n"
+"\n"
+"\"Přináším vám zprávu, Vaše Eminence,\" oznamuje s obavami Sleen. \"Hlavní kovář Khazandar je držen v obyčejné chatrči někde v tunelech, které vykopali Tyrani z Nighonu při své nedávné invazi do Erathie. Bude ho lehké najít, protože bude jistě dobře hlídán.\"\n"
+"\n"
+"\"Blahopřeji ti, Sleene. Nezklamal jsi mé naděje, pokud jde o tvé schopnosti a uplatnění. Nakonec tě asi nebudu muset sníst. Ale být tebou, nedělal bych si dlouhodobé plány.\""
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:cb35fec7912f6ca6"
+msgstr ""
+"Na tvé ranní zasedání se vřítil démon, rychlý posel. Rozzuřen jeho obtěžováním jsi ho chytil pod krkem a zvedl ze země. Svým smrdutým dechem jsi na něj vyštěkl, jak se opovažuje vyrušovat v této chvíli.\n"
+"\n"
+"\"Můj mistře, přicházím, abych ti předal poselství od tvých špionů z okupovaných zemí. Mluví o setkání mezi vládci ze Soutoku a královnou Catherine. Říkají také, že mezi jejich armádami došlo k dohodě. Teď jsou z nich spojenci!\" stačil ze sebe dostat démon chvilku předtím, než jsi mu rozdrtil krk.\n"
+"\n"
+"Hodil jsi jeho mrtvolu na zem a křičíš vztekem.\n"
+"\n"
+"\"Přiveďte mi Sleena! Chci vědět, proč tato informace unikla jeho pozornosti. Chci vědět, proč je královna Catherine pořád naživu! Chci vědět, proč jsem obklopen takovými neschopnými tupci!\n"
+"XEXI! Okamžitě vyhoď tento nepoužitelný pytel gryfího trusu ven, ať ho nevidím. Potřebuji v klidu přemýšlet.\""
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:891c11be28c4c7af"
+msgstr ""
+"Ozvalo se známé \"baf\" a před tebou klečí Xex. Ještě jednou sis prohlédl taktickou mapu. Po chvíli ses otočil a položil Xexovi ruku na rameno.\n"
+"\n"
+"\"Co se děje, můj věrný příteli? Opět špatné novinky? Udělej si pohodlí, když se mnou mluvíš.\"\n"
+"\n"
+"\"Přináším vážnou zprávu, můj mistře. Naší zvědové mě informovali, že na Kreelah táhne samotná Catherine i se svou armádou. Naše severní hranice byly prolomeny a nevydržely její nápor. Nedokázaly zadržet Catherine na území Erathie. Domnívám se, že král Roland poslal Catherine posily a on samotný vyrazil do Eeofolu. Můj pane, bojím se, že bychom mohli být poraženi.\"\n"
+"\n"
+"\"NIKDY!\"\n"
+"\n"
+"Udeřil jsi ho do tváře, až odletěl na druhý konec místnosti.\n"
+"\n"
+"\"Nemohu uvěřit, že by mě porazili. Již déle nebudu tolerovat nezdary. Chci je všechny zničit. Všechny je pozabíjet. Nikoho nenechat naživu. JDI!!!\"\n"
+"\n"
+"Xex urychleně utekl z tvé blízkosti a tys na mapě před sebou rozpoutal zuřivou bitvu. Po chvíli mapa i se všemi značkami letí napříč stanem, jako když vítr foukne do pampelišky.\n"
+"\n"
+"\"Znám tuto Catherine Železnou pěst. Přísahám jí pomstu. Přísahám při bohu temnoty Erebovi, že jí zaživa stáhnu kůži z jejích drobných kostí. Všichni budete trpět za tuto drzost!\""
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:eb6a984ebdcb6e85"
+msgstr ""
+"Předstoupil před tebe zdrceně vypadající Xex. Asi nese závažnou zprávu. Poklekl před tebou, jak to má ve zvyku. Pokynul jsi mu, ať vstane a podá ti hlášení.\n"
+"\n"
+"\"Můj mistře. Musím ti s lítostí oznámit, že tvá matka padla v bitvě. Byl to ten bledý válečník, s kterým máme takové problémy. Tvá matka bojovala statečně. Již předtím zažila boj s bojovníky, které vedl tento bledý válečník. Je mi to opravdu líto, můj pane,\" říká Xex.\n"
+"\n"
+"\"Nech mě o samotě.\"\n"
+"\n"
+"Když jsi osaměl, padl jsi na kolena a rozvzlykal ses. Ale brzy tvé vzlyky přešly v smích. Nebyl to však skutečný smích, ale smích šílence. O chvilku později se stanem rozlehly nadávky a zvuky ničení."
+
+msgctxt "scenario.4.event.7.message"
+msgid "fnv:acd94dcf74c4ed1f"
+msgstr ""
+"Často tě sužují děsivé sny.\n"
+"Navštěvují tě mrtvé duše, které tě varují. Současný průběh bojových akcí tě vede do záhuby. Vysmíváš se duším a tvé vidiny se ještě zhoršují. Ty se však nepřestáváš vysmívat jejich pokusům uniknout úkolům, kterými jsi je pověřil. Čeká tě asi horší osud než duše, které tě navštěvují ve tvém spánku."
+
+msgctxt "scenario.5.map.name"
+msgid "fnv:ac385e59434c9d32"
+msgstr "Návrat krále"
+
+msgctxt "scenario.5.map.description"
+msgid "fnv:db464ecc30781493"
+msgstr "Roland musí porazit armádu démonů, která táboří na druhé straně Velkého jezera. Pokud Roland zemře, všichni vojáci se rozprchnou a bitva bude ztracena. Roland může postoupit maximálně na 24. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+#. same: the release has the same text
+msgctxt "scenario.5.player.2.hero.144.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+msgctxt "scenario.5.rumour.1"
+msgid "fnv:1865d7e70eabad82"
+msgstr "Na ostrově uprostřed Velikého jezera se nachází černý trh, kde zloději prodávají nakradené artefakty."
+
+msgctxt "scenario.5.rumour.2"
+msgid "fnv:d4f1a39ceafe704a"
+msgstr "Na nějakém ostrově ve Falerském moři se nachází skoro nevyčerpatelný poklad pirátů z Regny."
+
+msgctxt "scenario.5.rumour.3"
+msgid "fnv:d48668e52e444794"
+msgstr "Velké jezero kdysi sloužilo jako úkryt pirátů z Regny, kteří utekli před loďstvem Erathie. Možná se tam ještě nachází nějaká loď, která by mohla pokračovat v přepadávaní."
+
+msgctxt "scenario.5.rumour.4"
+msgid "fnv:708ce92873a02b51"
+msgstr "Na Velkém jezeře zatlačil admirál Magnus Bonn do kouta hroznou pirátku Pirouette. V ohromné bitvě byla nakonec poražena a od té doby je na jezeře klid."
+
+msgctxt "scenario.5.rumour.5"
+msgid "fnv:b7c3ba23a9677649"
+msgstr "Nedávno jsem viděl nějaké hobity, kteří se chystali k boji."
+
+msgctxt "scenario.5.rumour.6"
+msgid "fnv:97357da3c78d9080"
+msgstr "Původní vlasti hobitů je Eeofol. Tam žili spokojeně, dokud v Noci padajících hvězd nepřišli ďáblové."
+
+msgctxt "scenario.5.rumour.7"
+msgid "fnv:4b87f56d25d5f89f"
+msgstr "Minulý týden byl zničen zásobovací oddíl Kreeganovců. Našla se jediná stopa. Na jednom z vozů bylo vyřezáno: \"Zde byli Tavinovi partyzáni.\""
+
+msgctxt "scenario.5.rumour.8"
+msgid "fnv:9b670ac59c8e6430"
+msgstr "Kreeganovskému generálovi Xeronovi pomáhá někdo s velkými znalostmi. Slyšel jsem, že ten dotyčný se kdysi s někým pohádal kvůli místu soudce."
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.67.7.0.name"
+msgid "fnv:7d6649932e0f04fd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.60.29.0.name"
+msgid "fnv:9bcfd32776d38022"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.68.67.0.name"
+msgid "fnv:4954b80598f6cff7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.10.33.0.name"
+msgid "fnv:d7c9a972c585d2df"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.36.44.0.name"
+msgid "fnv:706da5949eb61ab0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.39.4.0.name"
+msgid "fnv:c6c63cca1da9ee82"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.56.53.0.name"
+msgid "fnv:65edae4b65df3b3f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.24.4.0.name"
+msgid "fnv:5730bb6b75592832"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.5.7.0.name"
+msgid "fnv:9c94eb8c5c9496a1"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.7.68.0.name"
+msgid "fnv:3686c97b669e32e9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.town.20.44.0.name"
+msgid "fnv:456486d1856daf35"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.5.object.5.8.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr ""
+
+msgctxt "scenario.5.object.17.56.0.event.message"
+msgid "fnv:5e640bfa4c1106c9"
+msgstr "Tato malá zátoka je ve skutečnosti místem odpočinku mocných aquamancerů. Když jsi je vyrušil z odpočinku, poslali na tebe své osobní stráže."
+
+msgctxt "scenario.5.event.1.message"
+msgid "fnv:bcc541d78a6d564f"
+msgstr ""
+"Ty, král Enrothu, stojíš na břehu Velkého jezera a pozoruješ situaci. Tvá armáda, která stojí na západním břehu, má velice dobrý výhled na východní země Eeofolu, nad nimiž se vznáší dým. Společně s vojskem generála Kendala jste dorazili na místo velkého setkání.\n"
+"\n"
+"Tady jste se setkali se svými novými spojenci ze Soutoku živlů. Nyní společnými silami odříznete zásobovací cesty Kreeganovců a zatlačíte eofolskou armádu z erathijsko-eeofolské hranice přímo před vojska Catherine a Gelu. Pokud se tento plán povede, Kreeganovci z Eeofolu budou nuceni vést obrannou válku.\n"
+"\n"
+"Musíš udržet toto spojenectví, protože Erathie je čím dál oslabenější. Dokonce i samotná Catherine naléhá, aby se tento spor vyřešil co nejrychleji. Nikdo si přitom doopravdy neuvědomuje, jaké závažné následky by měl případný nezdar akce. Pokud bychom neuspěli při porážce krále Lucifera a jeho šíleného tažení hrůzy a zkázy, jeho hněv nepadne pouze na Erathii, ale odnese to celý Antagarich. Dokonce i tvůj milovaný Enroth by zachvátily plameny tohoto šíleného démonického krále.\n"
+"\n"
+"Zachvěješ se při těchto temných myšlenkách, které tě napadají. Upravil sis plášť a vydal ses k svým důstojníkům. Osedlal jsi svého mocného hřebce a vydáváš povel na pochod. Válka je od toho, aby se bojovalo. Vyhraje však pouze jedna strana."
+
+msgctxt "scenario.5.event.2.message"
+msgid "fnv:f4a312834e0161db"
+msgstr ""
+"Včera večer dorazil do tvého tábora posel s dopisem od Catherine. Těšil ses na ten dopis jako malé dítě. Navíc jsi z dopisu ucítil zvláštní vůni, ve které poznáváš Catherinin oblíbený parfém. Vždy jsi miloval, když se s ním navoněla.\n"
+"\n"
+"\"Můj drahý Rolande. Bohužel ti musím napsat špatnou zprávu. Mí zvědové zjistili, že kreeganovskému hrdinovi, Xeronovi, se povedlo udělat to, z čeho jsme měli největší obavy. Xeron získal Meč zkázy. Dej si pozor. Slyšela jsem, že vyšle na vaše postavení velkou armádu. Vrať se mi v pořádku a vyřiď mé pozdravy generálu Kendalovi. Vím, že budete úspěšní, a věřím vám oběma.\"\n"
+"--Catherine"
+
+msgctxt "scenario.5.event.3.message"
+msgid "fnv:b5ee6029399ecd97"
+msgstr "Včera pozdě v noci dorazila od zvědů zpráva, že objevili nějaký nepřístupný ostrov ve východním Falerském moři. Třpyt zlata je vidět už z pobřeží. Možná že je to poklad obávaných pirátů z Regny. Problémem však je, že z moře je ostrov nepřístupný. Musí existovat nějaká jiná cesta - tunelem nebo monolitem."
+
+msgctxt "scenario.5.event.4.message"
+msgid "fnv:0cf9987a7c520c17"
+msgstr ""
+"Když si generál Kendal připravoval rozkazy pro své oddíly na další den, navštívil ho nějaký farmář. Oznámil generálovi, že je rozhořčen tím, jak mu proklatí ďáblové kradou jeho dobytek.\n"
+"\n"
+"Generál Kendal, známý diplomat, ujistil farmáře, že osobně dohlédne, aby farmář svůj dobytek dostal zpátky, a zloděje potrestá. Farmář spokojeně odešel. Spoléhá, že generál Kendal své sliby dodrží."
+
+msgctxt "scenario.5.event.5.message"
+msgid "fnv:24b8d51f708b9428"
+msgstr ""
+"Zrovna když jsi dosnídal, dorazil do tábora mladý kentauří posel. Přinesl zprávu od Gelu. Poděkoval jsi mu a posel odcválal zpět k svému veliteli. Otevřel jsi dopis a začínáš ho číst.\n"
+"\n"
+"\"Můj pane a manželi mé královny. Vyslal jsem Hrisleagha s touto zprávou, abych tě informoval o našem postavení. Naše partyzánské akce pokračují s dobrými výsledky. Nepříteli způsobujeme svými útoky značné ztráty. Překvapuje ho naše vytrvalost, ale již jsem přišel o dost bojovníků. Začal jsem proto využívat i bojovníky našich nových spojenců. Jak se zdá, tento způsob je velice efektivní. Spojenci bojují dobře a statečně. Měli byste jim také věřit. Jsou divocí, ale čestní.\n"
+"Bůh štěstí ať tě ochraňuje, můj pane. Ať nad tebou svítí Světlo.\"\n"
+"--Gelu, kapitán Lesní hlídky."
+
+msgctxt "scenario.5.event.6.message"
+msgid "fnv:28479397b5e2f9d4"
+msgstr ""
+"Během spánku víří v tvé hlavě obrazy a zvuky; z tvé duše, která volá po potřebném klidu, se zrodily děsivé obrazy. Byl jsi vězněn skoro sedm let a muka, jež jsi musel snášet, byla nepředstavitelná. Teď si těch sedm let hrůz vybírá svou daň.\n"
+"\n"
+"Sen je pokaždé stejný. Jsi zavřený v kobce, která má zdi z nějakého vlhkého šedivého kamene. Ven vedou pouze obyčejné dveře. Jsi připoutaný řetězem k posteli a po tvém těle leze množství štěnic. Jsi nucen naslouchat kvílení mučených duší, které tě doprovázejí na tvé pouti do pekla. S každým ohavným zvukem biče, který rve z těl obětí kusy masa, se ozve zároveň i řev ubohé oběti. Zápasíš, aby ses zbavil těchto děsivých nočních můr, ale místo toho se dočkáš dalších, ještě hrozivějších.\n"
+"\n"
+"Zvuky utrpení neustávají. Pak se dveře tvé cely otevřou a dovnitř vstoupí několik groteskních postav. Odvážou tě z řetězu a vlečou tvé bezvládné tělo na nádvoří. Tam tě připoutají ke kládám a začnou ti pomalu stahovat kůži z těla. Zoufale se snažíš nevykřiknout, ale hrozná bolest tě přemůže. Zatímco tě stahují zaživa z kůže, tvůj pohled zachytí démonické vládce, kteří se vysmívají tvé nemohoucnosti. Skřípeš zuby v hrozných bolestech a snažíš se udržet slzy, které se ti tlačí do očí.\n"
+"\n"
+"Když se démoni dostatečně pobaví, nechávají tě odnést zpět do tvé cely. Tam jsou ti ošetřeny rány, ale bolest nepolevuje. Tvé zmučené tělo se bolestí nemůže ani pohnout. Zvedáš hlavu ze studené kamenné podlahy a skrze oteklé oči vidíš obličej svého zvráceného bratra, který se ti vysmívá. Archibaldovo zjevení na tebe ukazuje prstem a chladně se ti posmívá. Ještě nikdy ses necítil tak bezmocný. Od svého vyhoštění během nástupnických válek ses necítil tak osamělý.\n"
+"\n"
+"Chceš zemřít, jednoduše přestat existovat, ale démoni opět přicházejí a nesou tě k novému mučení. Když po tobě natáhnou své pařáty, nejradši by ses zavrtal hlouběji do postele. Tato noční můra tě nenavštívila poprvé, ale je to poprvé po mnoha týdnech. Musíš najít cestu, jak se toho vnitřního prokletí zbavit. Jak se zbavit těchto nočních můr jednou a provždy."
+
+msgctxt "scenario.5.event.7.message"
+msgid "fnv:b0688062dae39431"
+msgstr ""
+"Stojíš na malém pahorku, odkud máš výhled na Velké jezero. Do očí se ti derou slzy. Dnes má tvůj syn Nikolaj 16. narozeniny, a ty jsi tady, v hrozné válce, daleko od svého milovaného syna. Bolest a žal ti tlačí do očí ještě více slz. Po těch nočních můrách ještě navíc tato bolest. Život je nespravedlivý.\n"
+"\n"
+"Jsi daleko od domova, tvůj syn dospívá a ty zatím tady bojuješ s démony. Doufáš, že to všechno brzy skončí. Už máš války plné zuby."
+
+msgctxt "scenario.6.map.name"
+msgid "fnv:19fd96448cdcdd3d"
+msgstr "Kudla v zádech"
+
+msgctxt "scenario.6.map.description"
+msgid "fnv:3d4feed20959c521"
+msgstr "Gelu musí porazit armádu Eeofolu a zablokovat jí veškeré ústupové cesty. Pokud Gelu zemře, vše je ztraceno. Gelu může postoupit maximálně na 24. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+msgctxt "scenario.6.rumour.1"
+msgid "fnv:76c19c3de5cd3787"
+msgstr "Oddíly, které si říkají Tavinovi partyzáni, začaly přepadat kreeganské obchodní karavany a kasárna poblíž Kreelahu."
+
+msgctxt "scenario.6.rumour.2"
+msgid "fnv:6cd3f2846396e837"
+msgstr "Poblíž Moortanisu se našlo několik mrtvých těl hobitů padlých v boji."
+
+msgctxt "scenario.6.rumour.3"
+msgid "fnv:615aabaa222c7b6a"
+msgstr "Synové Ereba, nejsilnější jednotky krále Lucifera, jsou připraveni vyrazit na pochod."
+
+msgctxt "scenario.6.rumour.4"
+msgid "fnv:ee0efa3319dc4ea0"
+msgstr "Xeron, pravá ruka krále Lucifera, získal Meč zkázy. Nebo tak nějak se to povídá."
+
+msgctxt "scenario.6.rumour.5"
+msgid "fnv:cc346c2e0715a005"
+msgstr "Král Lucifer se nechystá opustit Kreelah. Pravděpodobně připravuje nějaký velký plán."
+
+msgctxt "scenario.6.rumour.6"
+msgid "fnv:784e2f8ba5447737"
+msgstr "Král Lucifer chce zničit celý svět."
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.8.7.0.name"
+msgid "fnv:25795d8ceecbcf2b"
+msgstr ""
+
+msgctxt "scenario.6.object.38.2.0.monster.message"
+msgid "fnv:63b90fe1b3d0a96e"
+msgstr "\"Budeš sežrán velkými Syny Ereba. Ale nejdříve tě ochutnáme my!\""
+
+msgctxt "scenario.6.object.2.13.0.monster.message"
+msgid "fnv:a50088b0fb1fae2d"
+msgstr "\"Synové Ereba brzy dorazí. Pokud nám ublížíš, pěkně ti to spočítají!\""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.68.64.0.name"
+msgid "fnv:fb119339f535ad13"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.60.12.0.name"
+msgid "fnv:01f932196ee9fddb"
+msgstr ""
+
+msgctxt "scenario.6.object.39.12.0.monster.message"
+msgid "fnv:c170ff7af6e0040d"
+msgstr "\"My, menší Synové Ereba, ti nedovolíme projít. Zůstaň stát a připrav se na smrt. Nebo stáhni ocas a utíkej pryč. Nebudeme to opakovat dvakrát!\""
+
+msgctxt "scenario.6.object.38.9.0.monster.message"
+msgid "fnv:631ac4d8d74e0ad2"
+msgstr "\"Až uvidíš velké Syny Ereba, zemřeš hrůzou. Těš se na setkání s nimi!\""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.35.35.0.name"
+msgid "fnv:b7a5bd141fc076ca"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.10.23.0.name"
+msgid "fnv:2dc97c0b0ff33ba6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.32.5.0.name"
+msgid "fnv:67d9f63d44f97564"
+msgstr ""
+
+msgctxt "scenario.6.object.2.1.0.monster.message"
+msgid "fnv:66cc6742a6269402"
+msgstr "\"Nemáme tě rádi! Zemři!\""
+
+msgctxt "scenario.6.object.10.36.0.monster.message"
+msgid "fnv:b0b1c62ecbe1ed69"
+msgstr "\"Patříme také k Synům Ereba. Připrav se na smrt!\""
+
+#. same: the release has the same text
+msgctxt "scenario.6.town.17.59.0.name"
+msgid "fnv:44a19acee08cf072"
+msgstr ""
+
+msgctxt "scenario.6.object.13.19.0.monster.message"
+msgid "fnv:3fdb9dc33ec1a847"
+msgstr "\"Třes se a zoufej si! Synové Ereba budou hodovat na tvém těle!\""
+
+msgctxt "scenario.6.object.25.10.0.monster.message"
+msgid "fnv:41b1f35aa173eb2d"
+msgstr "\"Ohryžeme tvé kosti!\" vykřikl vůdce. \"KOSTI! KOSTI!\" opakují jako ozvěna ostatní bojovníci, kteří se schovávají za svým vůdcem. Vskutku stateční válečníci."
+
+msgctxt "scenario.6.object.20.18.0.monster.message"
+msgid "fnv:5638d55c9bcc6a3f"
+msgstr "\"Již víckrát nespatříš světlo dne. Synové Ereba se již vydali na cestu.\""
+
+msgctxt "scenario.6.object.9.2.0.monster.message"
+msgid "fnv:d68161bc414bd014"
+msgstr "\"Zůstaň stát! Pokud nás neuposlechneš, naše očistné plameny tě zničí!\""
+
+#. missing: the release has another map here
+msgctxt "scenario.6.object.14.3.0.monster.message"
+msgid "fnv:ac76dde6ddcb26c3"
+msgstr ""
+
+msgctxt "scenario.6.object.21.1.0.monster.message"
+msgid "fnv:8949b05c01228cb8"
+msgstr "\"Tvé vnitřnosti budou zdobit naše doupě. Radši uteč, dokud můžeš. To je tvoje jediná záchrana.\""
+
+msgctxt "scenario.6.object.66.65.0.event.message"
+msgid "fnv:c8a843187582cd65"
+msgstr ""
+"Když ses přiblížil se svými oddíly k městu Jagos, uviděl jsi zvláštní věc. Na cimbuří visí množství ukřižovaných mužů. Zvlášť jeden z nich vyniká nad ostatními. Má dlouhé šedé vlasy, plnovous, knírek a dokonce i po smrti z jeho těla vyzařuje podivná aura. Vypadá to, že tu našel svůj předčasný konec hlavní kovář Khazandar. A podle výrazu jeho obličeje to nebyl zrovna nejšťastnější konec. Musel být tvrdě pokořen a nakonec byl vystaven na posměch všem ostatním.\n"
+"\n"
+"Od města démonů se na míle táhne pronikavý zápach krve. Někdo by měl konečně toto hrozné šílenství zastavit. \"Ti, kteří následují zlo a Lucifera, zaplatí za všechny nepravosti svými životy,\" říkáš si v duchu."
+
+msgctxt "scenario.6.object.43.17.0.event.message"
+msgid "fnv:0495a331e20b7f14"
+msgstr ""
+"Před tebou leží místo, jež vypadá jako bojiště pokryté hromadou mrtvých, kteří padli na obou stranách. Krev mrtvých démonů naplňuje ranní vzduch zápachem zla, zatímco těla jejich protivníků potvrzují pověsti, že hobiti chtějí zpět dobýt svou zemi.\n"
+"\n"
+"Je ti líto stovek mrtvých hobitů a opouštíš tuto hroznou scénu. Tví bojovníci jsou také zhrozeni. Jejich koně nejsou tak rychlí jako tvůj, a tak se musí brodit krví na bojišti mnohem déle. Hodně z nich to nevydrželo a zradil je žaludek. K zápachu mrtvých těl tak přidávají další pronikavou \"vůni\"."
+
+msgctxt "scenario.6.object.9.29.0.event.message"
+msgid "fnv:462bc6d6cf0139dd"
+msgstr ""
+"Vypadá to, že tudy chce uprchnout skupina démonů. Vyslali několik bojovníků napřed.\n"
+"Vzhledem k síle tvé armády je to pro ně sebevražedná mise."
+
+msgctxt "scenario.6.event.1.message"
+msgid "fnv:6584565527a6bc35"
+msgstr ""
+"Včera večer jsi dostal následující zprávu.\n"
+"\n"
+"\"Gelu, se svými partyzánskými útoky jsi úspěšný, ale přišel čas probít se do hlavního města Eeofolu, Kreelahu, abychom tuto válku navždy ukončili. Zatímco já se svým manželem zaútočíme z jihu, ty musíš projít skrz AvLee a odříznout démonům jakoukoliv únikovou cestu. Nepřeji si projíždět eeofolským venkovem, abych hledala krále Lucifera. Nesmíme mu dovolit používat Meč zkázy. Ani teď, ani nikdy jindy! Nezklamej mě, můj věrný Gelu. Ve hře je příliš mnoho.\""
+
+msgctxt "scenario.6.event.2.message"
+msgid "fnv:b81d984db3014df7"
+msgstr ""
+"Zvládnout příliv uprchlíků, z kterých mnozí vypadají jako nepřátelé, není lehkým úkolem a tento není žádnou výjimkou. Tví bojovníci pročesávají venkov, aby našli ty, kteří utekli ze své vlasti v pokušení, že se jim snad povede ošidit osud. Máš příkaz, abys zaútočil na Kreeganovce ze severu. To také uděláš.\n"
+"\n"
+"Abys svůj úkol splnil co nejlépe, vytvořil jsi několik týmů lidí, které mají za úkol hlídat řeky a jezera a hledat tam možné cíle. Od jednoho z těchto týmů jsi dostal vzkaz, že zajali velice důležitého \"uprchlíka\". Je to Sleen, bývalý kandidát na soudce. Okamžitě jsi nařídil, aby ho přivedli k výslechu.\n"
+"\n"
+"Po několika hodinách výslechu to nakonec Sleen vzdal a ty jsi získal tuto informaci: Xeron opravdu vlastní Meč zkázy a hodlá ho brzy použít. Sleen se také zmínil o nějakém hlavním kováři, který byl \"přesvědčen\", aby tuto hroznou zbraň vytvořil. I přes veškerý nátlak Sleen odmítl říci jméno kováře. Usuzuješ, že to prozatím není důležité. Hlavní je však fakt, že legendární Meč zkázy existuje a celému světu hrozí nebezpečí. Máš před sebou obtížný úkol - najít a zničit nebezpečnou zbraň.\n"
+"\n"
+"Sleen bude v řetězech odveden do Steadwicku a za své zločiny se bude zodpovídat před soudem."
+
+msgctxt "scenario.6.event.3.message"
+msgid "fnv:6840555240b0cfd6"
+msgstr ""
+"Tato zpráva ti byla dodána podivným poslem - mrtvým mužem přibitým ke kmenu stromu. Když ti ji jeden z bojovníků přinesl, pomyslel sis, že způsob, jakým se zpráva k tobě dostala, je vskutku podivný. Začal jsi zprávu číst.\n"
+"\n"
+"\"Pro vraha Gelu - tohle je první a jediná výstraha, kterou dostaneš. Oznamuji ti, že tě čeká smrt a s tebou každého, koho máš rád. Stejně jako jsi to udělal ty mně. Toto poselství je pomsta za mou matku, ty zrůdo.\"\n"
+"-- Xeron, vůdce Synů Ereba a držitel Meče zkázy.\n"
+"\n"
+"Zmateně vzpomínáš, koho že jsi to v poslední době zabil, ale vůbec si nemůžeš vzpomenout na to, že by mezi nimi byla nějaká žena. Víš pouze o jedné démonce, kterou jsi porazil asi před dvěma týdny. Je však těžké pomyslet na to, že by taková zrůda mohla být někomu matkou. Pamatuješ si pouze to, jak ti chtěla vysát duši."
+
+msgctxt "scenario.6.event.4.message"
+msgid "fnv:dbee6014a1a4e273"
+msgstr ""
+"Kieran, jeden z tvých nejlepších zvědů, ti oznámil, ze včera byl jeho tým na hlídce poblíž Moortanisu. Tam byli svědky toho, jak se skupina démonů pokoušela dostat tajně do AvLee, ale než jim v tom tví zvědové mohli zabránit, démoni byli napadeni hordou malých bojovníků, kteří bojovali praky a krátkými meči. I když svým počtem malí bojovníci strašné démony příliš nepřevyšovali, démoni proti nim neměli ani nejmenší šanci. Několik malých bojovníků sice padlo, ale ne tolik, aby to znamenalo jejich přílišné oslabení.\n"
+"\n"
+"Když byli všichni démoni zabiti, malí bojovníci okamžitě zmizeli v dobře ukrytých tunelech. Kieran i jeho lidé byli ohromeni rychlostí a zuřivostí jejich zničujícího útoku. Pak se šli podívat na místo bitvy. Zjistili, že tito malí bojovníci byli skutečně hobiti. Dosud se obecně věřilo, že většina hobitů, kteří žili v Eeofolu, byla zabita. Ale jak je vidět, opak je pravdou. Zajímavý poznatek."
+
+msgctxt "scenario.6.event.5.message"
+msgid "fnv:5ad2fd4f64faf4ad"
+msgstr ""
+"Posel na gryfu doručil zprávu od krále Enrothu. Rychle jsi dopis otevřel. Musels ho přečíst dvakrát, aby ses ujistil, že ho chápeš, a pak jsi ho zničil. V dopise sis přečetl:\n"
+"\n"
+"\"Gelu, tímto dopisem tě chci informovat, že jsem se dal i se svou armádou do pohybu. Generál Kendal se vydal do Steadwicku, aby tam vyřešil nějaké politické problémy. Odvádíš skvělou práci, Gelu. Útoky tvých partyzánských jednotek se staly postrachem všech nepřátel. Pokračuj ve výtečné práci.\n"
+"Ať tě osvítí Světlo.\n"
+"--Roland"
+
+msgctxt "scenario.6.event.6.message"
+msgid "fnv:102fb6df8043dc39"
+msgstr ""
+"Jezdec na gryfovi ti donesl zprávu od královny Catherine. Jezdec má zřejmě naspěch, a proto ti dopis předal, aniž by sestoupil z veliké okřídlené šelmy. Po otevření zprávy s pečetí čteš s rostoucím rozhořčením a nevěříš svým očím.\n"
+"\n"
+"\"Gelu, můj věrný služebníku. Posílám ti tento dopis, abych tě informovala o tom, že pro erathijskou šlechtu je stále obtížnější financovat naše armády v této válce. Odmítají mě déle podporovat penězi a surovinami. Vojáků je stále méně a přicházejí pozdě. Dokonce se nechali slyšet, že se rozmyslí, jestli nemají s nepřítelem vyjednávat. Ti krátkozrací blázni nechápou obtížnou situaci, před kterou stojíme. Doporučuji ti naše nově nalezené spojence. Než skončí tato válka, budeme je potřebovat. Mám plán, jak se s tou podlou šlechtou vypořádat, ale zatím nenastal ten pravý čas. \n"
+"\n"
+"Hodně štěstí. Všichni na tebe spoléháme.\"\n"
+" -- Catherine"
+
+msgctxt "scenario.6.event.7.message"
+msgid "fnv:665e20dc5f61b3c5"
+msgstr "Všude se mluví o Synech Ereba. Jsi zvědavý, co se za tím skrývá. Zavolal sis proto rychlého posla a posíláš ho za soudcem Fairweatherem se zprávou. Víš, že soudce je nejmoudřejším člověkem v celém Antagarichu, proto se ho v dopise ptáš na mnoho otázek týkajících se nejrůznějších věcí a událostí. Tvým hlavním úkolem je zadržet démonické hordy, které by chtěly uniknout. Ale je dobré poznat svého nepřítele a jeho zranitelná místa."
+
+msgctxt "scenario.6.event.8.message"
+msgid "fnv:9b5d1a7628355a8e"
+msgstr ""
+"Brzy ráno se vrátil posel, kterého jsi vyslal k soudci Fairweatherovi. Je unavený, slabý a vyčerpaný nedostatkem spánku, ale hlavně se vrátil v pořádku. Vytáhl dopis, který měl ukrytý hluboko ve své torně, a pak se zhroutil. Z dopisu, který přinesl posel, se dozvídáš následující:\n"
+"\n"
+"\"Gelu z Lesní hlídky, odpovídám na tvé otázky a můžu ti ve stručnosti říci asi toto. Bezbožný řád Synů Ereba je něco jako klášterní řád démonů a kacířů, kteří mají jedinou touhu - plnit přání a příkazy svého pána, krále Lucifera.\n"
+"\n"
+"Všichni jsou dobře trénovaní a ostřílení veteráni. Nejhorším z nich je Xeron, který se začíná odchylovat od jejich řádu. Podle toho, co jsem se byl schopen dozvědět, je Xeron jejich současným vůdcem; na tento post byl vybrán samotným králem Luciferem.\n"
+"\n"
+"I když jsem je už několikrát sám zahlédl, nebyl jsem schopen je spočítat. Navíc nikdy nebojují čestně a pokaždé se snaží svého protivníka obelstít. Nevěř jim, ani kdyby se ti vzdávali. Ať tě provází štěstí\".\n"
+"--soudce Fairweather, mudrc a znalec"
+
+msgctxt "scenario.6.event.9.message"
+msgid "fnv:def3d5db2ee0b383"
+msgstr "Tví zvědové ti oznámili, že několik hobitích partyzánů opět svedlo pár vítězných bitev a napadlo zásobovací konvoje na jih od Kreeganovců. Hobiti však neudrží démonické hordy navždy. A Synové Ereba se začínají shromaždovat. Pokud si pospíšíš, můžeš pomoci malým partyzánům získat zpět jejich zemi. Hobiti jsou však velice plaší, a tak od nich neočekávej, že tě budou vítat s otevřenou náručí."
+
+msgctxt "scenario.6.event.10.message"
+msgid "fnv:8f3fb8fd098ff2ea"
+msgstr ""
+"Včera, když se začalo šeřit, dorazil do tábora malý chlapec a hledal bledého válečníka, kterého nazývají Zhouba ďáblů. Zakopl a padl k tvým nohám. Tehdy sis všiml, že je jeho oblečení roztrhané a on sám je pohublý a vyčerpaný. Chlapec se bázlivě zadíval do tvé tváře a najednou upadl do bezvědomí.\n"
+"\n"
+"O několik hodin později přišel k sobě a řekl ti, že byl kdysi učněm u hlavního kováře, Khazandara. Pak ses dozvěděl příběh o jeho práci v kovárně, již navštěvovali tajemní lidé, kteří vypadali jako fantastická stvoření. Všichni tiše rozmlouvali s Khazandarem a pak většina z nich zmizela v oblaku modrého kouře. \n"
+"\n"
+"Před několika týdny si Khazandar hocha zavolal, aby mu jako jeden z jeho nejlepších učedníků pomohl při vytvoření vskutku výjimečné věci. Na rozdíl od předchozích návštěv tentokrát byli u Khazandara lidé, jaké hoch předtím ještě neviděl. Řekl, že spíše než lidé to byli děsiví démoni.\n"
+"\n"
+"Vysoký, hrozivě vypadající ďábel si učedníka dobíral po mnoho dní. Když se svým mistrem dokončili to, co byli přinuceni vytvořit, ďábel, kterého jeho poskoci nazývali jménem Xeron, přikázal svým nohsledům, aby je vzali do Jagosu a popravili. Hoch řekl, že Khazandara ďáblové odvedli neznámo kam a jeho nechali zavřeného v cele, aby tam zemřel. Po několika dlouhých dnech se mu podařilo utéci a dorazit sem. Doslechl se totiž o bledém válečníkovi, který se rozhodl porazit démony. Přišel tě varovat před zbraní, kterou sám pomáhal vytvořit. Před zbraní nazývanou Meč zkázy."
+
+msgctxt "scenario.7.map.name"
+msgid "fnv:4be58b09635c1791"
+msgstr "Zabít hrdinu"
+
+msgctxt "scenario.7.map.description"
+msgid "fnv:0ca3d7300cb66dbd"
+msgstr "Catherine, Roland a Gelu musí společnými silami porazit ďábelského Xerona. Pokud někdo z nich zahyne, mise bude ztracena. Catherine, Roland a Gelu mohou postoupit maximálně na 36. úroveň a do dalšího scénáře si přenášejí své zkušenosti, schopnosti a kouzla."
+
+msgctxt "scenario.7.rumour.1"
+msgid "fnv:3dc067992e9fd6e5"
+msgstr "Zvědové hobitů pronikli do hradu."
+
+msgctxt "scenario.7.rumour.2"
+msgid "fnv:37262b6e78fa8b36"
+msgstr "Xeron zajal několik hobitů a udělal z nich své otroky. Jsou to však ve skutečnosti nasazení zvědové."
+
+msgctxt "scenario.7.rumour.3"
+msgid "fnv:5ec9bfe7972968c9"
+msgstr "Gelu zabil Xeronovou matku a teď se mu chce Xeron pomstít."
+
+msgctxt "scenario.7.rumour.4"
+msgid "fnv:fc2783d7dc1b0a6b"
+msgstr "Xeronova matka svedla erathijského rytíře, který se pak dal na cestu zla. Jeho duše navždy propadla peklu."
+
+msgctxt "scenario.7.rumour.5"
+msgid "fnv:aea59516bad1fe00"
+msgstr "Xeron má Meč zkázy pořád u sebe. Dokonce s ním chodí i spát."
+
+msgctxt "scenario.7.rumour.6"
+msgid "fnv:2f1efb72630ab02d"
+msgstr "Meč zkázy ti umožní sesílat kouzlo armageddon."
+
+msgctxt "scenario.7.rumour.7"
+msgid "fnv:b2b1addaa8eecdfb"
+msgstr " Říká se, že ten, kdo ovládá Meč zkázy, je imunní vůči kouzlu armageddon."
+
+msgctxt "scenario.7.rumour.8"
+msgid "fnv:82a8f6b4a9ef4f8c"
+msgstr "Kdo ovládá Meč zkázy, stane se skoro nepřemožitelným."
+
+msgctxt "scenario.7.rumour.9"
+msgid "fnv:da98b4d3219aa010"
+msgstr "Tavinovi partyzáni podnikají tajné útoky proti nepříteli."
+
+msgctxt "scenario.7.rumour.10"
+msgid "fnv:d8ad890c0c6d2ad5"
+msgstr "Meč zkázy je zrozen z chaosu, vytvarován magií a svázán v oceli."
+
+msgctxt "scenario.7.rumour.11"
+msgid "fnv:b3beee8ae087323f"
+msgstr "Meč zkázy se živí dušemi mrtvých."
+
+msgctxt "scenario.7.rumour.12"
+msgid "fnv:8832c3408f9bc044"
+msgstr "Meč zkázy byl vytvořen ze čtyř živlů smíšených s krví démonů."
+
+msgctxt "scenario.7.rumour.13"
+msgid "fnv:8f3b14ac1284595f"
+msgstr "Xeron krmí Meč zkázy semeny chaosu. To prospívá nepokojům a svárům."
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.35.35.0.name"
+msgid "fnv:58966cf795b96006"
+msgstr ""
+
+msgctxt "scenario.7.town.35.35.0.event.1.message"
+msgid "fnv:a4a4faac8630e2df"
+msgstr "Prosím."
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.35.57.0.name"
+msgid "fnv:ddd2ff87afc53ae0"
+msgstr ""
+
+msgctxt "scenario.7.town.35.57.0.event.1.message"
+msgid "fnv:34dc02d860d2cc0b"
+msgstr "Prosím."
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.8.65.0.name"
+msgid "fnv:88539af66f9e7334"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.15.46.0.name"
+msgid "fnv:4b6cf361a7d1f5c3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.27.12.0.name"
+msgid "fnv:c491f8aa7921cbc8"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.63.43.0.name"
+msgid "fnv:b68f6bf9f584339d"
+msgstr ""
+
+msgctxt "scenario.7.town.63.43.0.event.1.message"
+msgid "fnv:49533a19cd9c702c"
+msgstr "Prosím."
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.62.9.0.name"
+msgid "fnv:092a8c28f7426260"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.7.town.19.67.0.name"
+msgid "fnv:a7b46b46801bc9ff"
+msgstr ""
+
+msgctxt "scenario.7.object.33.38.0.artifact.message"
+msgid "fnv:8cb331c1bc768020"
+msgstr "Jsem tu pro Xerona. Jsem velký Meč zkázy."
+
+msgctxt "scenario.7.object.59.10.0.monster.message"
+msgid "fnv:d75b895f206317f3"
+msgstr "\"Vyzbrojeni a připraveni, pane. Co poroučíš?\""
+
+msgctxt "scenario.7.object.61.10.0.monster.message"
+msgid "fnv:d75b895f206317f3"
+msgstr "\"Vyzbrojeni a připraveni, pane. Co poroučíš?\""
+
+msgctxt "scenario.7.event.1.message"
+msgid "fnv:226fe31628c2b8af"
+msgstr ""
+"Příspěvky na válku během posledních několika měsíců erathijskou šlechtu značně vyčerpaly. Ve válce bylo ztraceno mnoho zlata a životů a určitě i drahocenné výrobky. Bohužel, pokud mají proroci pravdu, výdaje budou ještě stoupat. Pokud má nepřítel opravdu Meč zkázy, král Lucifer musí být zastaven, aby nedokončil svoji šílenou vizi. Musí být zastaven tady a teď.\n"
+"\n"
+"Lidé z Erathie považují tuto válku za ukončenou, a proto tě odmítají déle financovat. Plna zoufalství ses rozhodla jmenovat generála Morgana Kendala regentem Erathie. Jeho prvotním úkolem je nalézt nového krále pro království, které je zásluhou tvého otce tak velké. Rozhodla ses, že se navždy vzdáš erathijského trůnu a spojíš se se Soutokem živlů, abys zničila toho šíleného krále a jeho démonické hordy jednou provždy.\n"
+"Se slzami v očích jsi předala vládu nad královstvím, kde ses narodila, generálovi Kendalovi a sama jdeš vstříc svému osudu. Když vyhrajete tuto válku, spolu s Rolandem se vrátíte zpět do Enrothu ke svému synovi Nikolajovi. Erathii nic nebrání, aby byla samostatným královstvím bez vlivu Enrothu. Osud Erathie už nezáleží na Enrothu. Musíš vyhrát válku, zachránit svět a nemusíš si už dělat hlavu nad špatným rozhodnutím, které bys mohla udělat."
+
+msgctxt "scenario.7.event.2.message"
+msgid "fnv:9e78dea2fb749885"
+msgstr ""
+"Následující dny jsou vyplněny pochodem drsným terénem a nocemi bez spánku. Roland a tvá vojska kráčeli napříč ohněm zpustošenou krajinou Eeofolu cestou do hlavního města Kreelahu. Brzy se rozšířily zprávy o vaší přítomnosti a narazili jste na ohromný odpor nepřátel. Ačkoli boje byly nezvykle brutální, tvá taktická zručnost a Rolandova houževnatost slavily úspěchy. Zahnali jste nepřátele zpátky skoro k jejich hlavnímu městu. Nyní, když jste ovládli většinu Eeofolu, se hrady Soutoku objevily všude.\n"
+"\n"
+"Skutečné problémy nastaly až tehdy, když k tobě dorazila zpráva, že Xeron, skvělý eeofolský generál, sem dorazil se svou elitní královskou jednotkou, Syny Ereba. Ještě horší zprávou je to, že Xeron vlastní legendární meč nesmírné síly. Zdá se, že se naplnily tvé největší obavy. Meč zkázy se nejenže stal skutečností, ale je dokonce na bitevním poli.\n"
+"\n"
+"Xeron musí padnout a Meč zkázy musíme získat. Tento plán nám musí vyjít. Až bude Xeron poražen, zbytek bude pouhé vojenské cvičení."
+
+msgctxt "scenario.7.event.3.message"
+msgid "fnv:3716efa80263b8a4"
+msgstr ""
+"Ve tvém táboře se objevil posel ze severu. Na své uniformě má označení Lesní hlídky a v ruce nese svitek.\n"
+"\n"
+"Poděkuješ mu, převezmeš si svitek, otevřeš ho a pečlivě pročítáš jeho obsah. Po krátkém přečtení se otočíš k poslovi a řekneš mu, ať o této zprávě informuje krále Rolanda. Posel odchází, aby informoval krále Rolanda o tom, že na základě žádosti generála Kendala přišel také Gelu. Erathie ještě podporuje tvé tažení, ale ne tak jako v minulosti. Je dobrý pocit vědět, že vyhrajete snadněji díky tomu, že přijel Gelu se svými vojáky. Stejně tě v koutku tvé mysli trápí to, že Xerona nebude lehké porazit. Nastal rozhodující okamžik. Teď nemůžete couvnout. Meč zkázy musí být odebrán z hrozných rukou, které ho ovládají. Není jiné východisko."
+
+msgctxt "scenario.7.event.4.message"
+msgid "fnv:26b6afb3ad1b86ed"
+msgstr ""
+"Temná postava proklouzla do místnosti, kde sedíš se svými poradci. Tento chomáč něčeho se začíná formovat v humanoida z čistého větru. Jeho hlas znějící jako praskající blesk a dunivý hrom se rozlehl po celé místnosti. Získal si pozornost každého z vás.\n"
+"\n"
+"\"Mluvím jménem všech vládců z velikého Soutoku. Přišel jsem k vám, abych vás varoval. Použití Meče zkázy by mohlo roztrhnout svět vedví. Musíte získat Meč zkázy dřív, než nás všechny zničí. Už si nesmíme s Xeronem zahrávat. Je mazaný a zrádný. Mějte se na pozoru před jeho mocí a sílou.\"\n"
+"\n"
+"Výstraha byla pronesena; živel se rozptýlil a vrátil se ke svým mistrům. Všichni přítomní sedí jako sochy, neschopní komentovat dnešní hrůznou výzvu. Odkašleš si a obracíš jejich pozornost na sebe.\n"
+"\n"
+"\"Moji přátelé a krajané, teď jsme mohli vidět, že tito vládcové Soutoku se snaží pracovat v náš prospěch a prospěch světa jako celku. Musíme dbát této výstrahy a získat Meč zkázy pro nás. Jen tak můžeme ovládnout tuto hrůznou zbraň, kterou zatím vládne náš nepřítel. Pokud dokážeme najít a porazit Xerona, můžeme zkrotit tuto strašlivou zbraň, než Xeron získá příležitost využít její obrovské síly. Teď se ale vraťte do práce a pracujte na tom, jak bychom mohli zastavit tohoto šílence.\""
+
+msgctxt "scenario.7.event.5.message"
+msgid "fnv:18fee46d00d45a0f"
+msgstr "Do tábora přijel zásobovací vůz s poznámkou, že je to dar od přítele. Po přečtení poznámky ti po tváři přeběhl úsměv a tvé myšlenky zaletěly do Steadwicku ke starému příteli Kendalovi."
+
+msgctxt "scenario.7.event.6.message"
+msgid "fnv:2cd92dd5f81cc189"
+msgstr ""
+"Roland oslovil svá vojska z provizorního lešení, které nechal postavit speciálně pro tento účel. Je nutné trochu pozvednout upadající morálku a zmírnit napětí z bojů v posledních dnech. Nebyla hlášena žádná větší zranění. Roland potřebuje něco udělat, proto nechal nastoupit své oddíly.\n"
+"\n"
+"\"Po mnoho dlouhých měsíců jsme postupovali vpřed, plahočili jsme se holými vylidněnými kraji této proklaté země. Teď přišel opět čas, abychom se znovu připravili k boji. Nepřítele máme na dohled a přichází naše příležitost, abychom se konečně zbavili těch prokletých zrůd. Jak jistě všichni víte, po mnoho let jsem byl vězněm těchto bestií. Dobře vím, o čem mluvím, když vám říkám, že nemůžeme dovolit, aby tyto bestie zůstaly v našem světě jen o chvilku déle! Musíme je odstranit z Antagarichu jako nechutný nežit, kterým jsou! Sám bych to ale nedokázal. Potřebuji k tomu vás, mí bojovníci!  Vaši sílu a odvahu. Musíme zaútočit na Kreelah a poslat všechny tyto zrůdy jednou a provždy do pekla! Nesmí zde zůstat ani jedna z nich.\"\n"
+"\n"
+"Táborem se rozléhá mocný bojový pokřik. Po sestoupení z lešení je Roland viditelně otřesen. Konečně uvolnil svůj hněv, který svíral jeho srdce a temným mrakem zakrýval jeho jiskřivé oči a soužil jeho duši. Dlouhé roky věznění jím vážně otřásly a pouze celkové vítězství může do jeho nitra vrátit opět mír a klid. Kreeganovci musí zaplatit za všechno, co mu provedli."
+
+msgctxt "scenario.7.event.7.message"
+msgid "fnv:6362e61ed98b434c"
+msgstr ""
+"V doručené zprávě stojí: \"Má královno, máš hosta. Prohlašuje, že je ze Soutoku.\"\n"
+"\n"
+"Pokynula jsi sluhovi, aby uvedl návštěvníka, který čeká na přijetí. Za okamžik se sluha vrátil a vede vysokého štíhlého muže, oblečeného v dlouhém rouchu. Hostův obličej však ukrývá blankytně modrá kapuce. Tmavě modré roucho hosta je pokryto stříbrnými runami, které vrhají jasné záblesky. To odvádí tvoji pozornost od jeho skryté tváře, z které jsou vidět pouze tmavé vousy a silná dolní čelist. Mluví hlubokým, sotva slyšitelným  hlasem s nepatrným cizím přízvukem.\n"
+"\n"
+"\"Pozdravuji tě, Catherine z Enrothu. Jsem Tamar Wanderer. Jsem poutníkem, hledačem znalostí a ochráncem drahocenných životů. Jsem také vládcem vzdušných elementálů. Přišel jsem za tebou, Catherine, abych tě obeznámil s vizí, kterou jsem měl. Viděl jsem pravděpodobnou budoucnost. Budoucnost světla a stínu. Zrovna jsi minula křižovatku, Catherine. A zvolila sis cestu světla. Existují však jiní, kteří milují a hluboce věří v něco jiného. Prošli stejnou křižovatkou jako ty. Zvolili si také svoji cestu, ale odlišnou od tvé. Ještě není pozdě. Můžeš je zastavit a přinutit je, aby se pustili tou správnou cestou, cestou k slunci. Vybírej moudře, Catherine. Pokud nepomůžeš těm, které miluješ a jimž věříš, čeká tě v životě hodně smutku.\"\n"
+"\n"
+"Najednou zamračenou oblohu prořízne tak jasný blesk, že málem přijdeš o zrak. Po chvíli, když se tvé oči opět rozkoukají, je Tamar Wanderer pryč. Výstraha tohoto vládce živlů ti vrtá hlavou a donutila tě k přemýšlení. Měl na mysli Rolanda? Je možné, aby ho přemohla bolest a utrpení? Snad by sis s ním měla o této válce promluvit a zklidnit jeho rozbouřenou mysl. Máš strach, aby ho zcela neovládla pomsta, která tak dlouho spaluje jeho mysl. Pak by pro něho nebyla žádná záchrana.\n"
+"\n"
+"Okamžitě proto posíláš Rolandovi dopis. Když posel vyrazil, tvá duše se alespoň trochu zklidnila a jdeš se trochu prospat, i když to nebude zrovna zdravý spánek."
+
+msgctxt "scenario.7.event.8.message"
+msgid "fnv:e60df05ad2f44572"
+msgstr ""
+"K Rolandovi dorazilo hlášení. Vypravuje o zvěrstvech, které páchají Kreeganovci. Je plné příběhů o nahých a zbitých otrocích, lidech naražených na kůly jen z pouhé zábavy, lidech používaných pro rituály temné magie a dokonce jako krmení pro zrůdné obludy.\n"
+"\n"
+"Při čtení hlášení začínají Rolandovi v hrudi hořet plameny pomsty. Ty zrůdy dělají hrozné věci. Jeho mysl opět zaplavují vzpomínky na mučení. Přinášejí s sebou zápach a zvuky zajetí. Začíná se mu vařit krev a pomalu trhá hlášení na drobné kousíčky. Když ho hněv celého ovládl, začíná křičet: \"Všechny je zabiji!!! Nikam se přede mnou neukryjí, nikam přede mnou neutečou! Nikdo z nich neunikne mému hněvu. Znám toho krále Lucifera i jeho nohsledy. Všechny je utopím v jejich vlastní krvi. Všem se jim pomstím!\"\n"
+"Hodil roztrhaný pergamen na zem a v zlosti si začíná připravovat zbraně a brnění pro další bitvu."
+
+msgctxt "scenario.7.event.9.message"
+msgid "fnv:c2bac0296a609038"
+msgstr ""
+"Brzy ráno Rolanda probudil posel, který mu přináší dopis. Vůně, která se line z dopisu, mu okamžitě napovídá, že je to psaní od Catherine. Jistě dobře ví, že tuto vůni miluje, protože mu jí připomíná. Roland okamžitě rozlomil pečeť a začíná číst.\n"
+"\n"
+"\"Rolande, můj nejdražší manželi. Nedávno jsem měla návštěvu, která mi přinesla varování. Varování mluví o křižovatce, na kterou každý z nás jednou dorazí. Já jsem onou křižovatkou prošla nedávno a zvolila jsem si svou cestu. Varování dále mluví také o někom, koho miluji a komu skutečně věřím a kdo se na křižovatce pustil cestou, která je odlišná od té mojí. Mám strach, že to varování mluví o tobě a tvém nedávném uvěznění. Doufám, že ses nevydal cestou stínu, ale že sis zvolil cestu světla. Prosím, odepiš mi, ať mám jistotu, že tě pomsta zcela neovládla. Nechci zůstat na své cestě samotná.\n"
+"Miluji tě, můj Rolande. A budu tě milovat navždy, nehledě na to, jak se rozhodneš. Nevěřím, že by ses vydal cestou stínu dobrovolně bez boje. Pořád se můžeš vrátit a pustit se tou správnou cestou. Pokud tě však ovládla pomsta a nenávist, vzpomeň si na mne, že ti chci pomoci. Dej na sebe pozor, má lásko. Jednou, až se opět setkáme, budeme moci vzpomínat, jak jsme společně porazili Xerona a jeho Syny Ereba.\"\n"
+"\n"
+"Roland opět sroloval pergamen a vrátil se do svého stanu. Jeho oči zalily slzy a začíná tušit, že jeho manželka má pravdu."
+
+msgctxt "scenario.8.map.name"
+msgid "fnv:95a9eab72f52bafa"
+msgstr "Okraj zapomnění "
+
+msgctxt "scenario.8.map.description"
+msgid "fnv:6ed155a0425d69fb"
+msgstr "Máš 60 dní na to, aby Gelu přinesl Meč zkázy do hlavního města Eeofolu. Musí to stihnout dříve, než králi Luciferovi přijedou na pomoc Tyrani z podzemních kobek. Catherine, Roland a Gelu nesmí zahynout."
+
+#. missing: the release has another map here
+msgctxt "scenario.8.town.37.36.0.name"
+msgid "fnv:0156f172842f240f"
+msgstr ""
+
+msgctxt "scenario.8.town.37.36.0.event.1.message"
+msgid "fnv:fe28024eccffef85"
+msgstr "Tady máš, frajere! A nakopej jim zadek!"
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.11.61.0.name"
+msgid "fnv:34149d9f9a18fa1c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.65.48.0.name"
+msgid "fnv:1ce4d8ac5f5417a7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.39.67.0.name"
+msgid "fnv:de15f7f4b09f6266"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.4.14.0.name"
+msgid "fnv:6f6061dc493cd9d2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.61.8.0.name"
+msgid "fnv:c1598ec7624d4505"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.8.town.23.6.0.name"
+msgid "fnv:377962d5671b3bd3"
+msgstr ""
+
+msgctxt "scenario.8.object.8.7.0.monster.message"
+msgid "fnv:c957210ea4001cfc"
+msgstr "\"Jsme členové Tavinových partyzánských oddílů a byli jsme informováni, že ti máme pomáhat. Tavin je velmi potěšen, že nám chceš pomoci opět dobýt naši vlast.\""
+
+msgctxt "scenario.8.event.1.message"
+msgid "fnv:4997f1303d40e1ca"
+msgstr ""
+"Xeron byl poražen, ale než jsi ho stihl dorazit, zmizel v teleportu. Naštěstí máme Meč zkázy a teď to můžeme všechno ukončit. Poslední z Kreeganovců se stáhli do hlavního města Kreelahu, kde si vybudovali základnu. I když je nás víc, jsou ještě dost silní, a tak ještě nějaký den potrvá, než je zničíme úplně.\n"
+"\n"
+"Naši zvědové objevili krále Lucifera, který v zoufalství vyslal posly k Tyranům a čarodějům z Nighonu. Žádá je o pomoc. Nemůžeme zjistit, zda s pomocí souhlasili nebo ne. Ale musíme počítat s nejhorším. I kdyby Luciferovi poslali posily, bude jim trvat asi 60 dní, než se dostanou do tohoto údolí. Musíme si pospíšit. Do té doby musíme Lucifera porazit.\n"
+"\n"
+"V cestě nám stojí zbývající členové Synů Ereba. Samotný Xeron byl pravděpodobně vybrán, aby dohlížel na jejich krále. Oni zaujmou obranné pozice a shromáždí co nejvíce oddílů. Ať Světlo požehná tento slib. Budoucnost celého Antagarichu závisí na našem úspěchu. Hodně štěstí nám všem."
+
+msgctxt "scenario.8.event.2.message"
+msgid "fnv:5326035077b745bb"
+msgstr ""
+"Chvíli po časné snídani ohlásil posel královně Catherine, že stráž zajala jakéhosi čarodějského učně, který byl podle všeho na cestě do Kreelahu. Hlídka u něj našla dopis určený králi Luciferovi.\n"
+"\n"
+"Po přečtení dopisu se potvrdily tvé největší obavy - vládcové z Nighonu se opravdu znovu spojili s ďábly z Eeofolu. Podzemními tunely sem cestuje obrovská armáda až z Nighonu. Předpokládá se, že dorazí asi za 50 dnů.\n"
+"\n"
+"Catherine ta zpráva vyděsila tak, že úplně zbledla, ale před svými lidmi nedala nic znát. V těchto nejnebezpečnějších okamžicích války musí být statečná. Jakýkoliv náznak slabosti by mohl oslabit její šanci na úspěch. Teď není důležitý pouze čas, ale musíme zdolat všechny překážky, které nám stojí v cestě."
+
+msgctxt "scenario.8.event.3.message"
+msgid "fnv:af1689a17693491f"
+msgstr ""
+"Minulý večer, když Gelu spal na svém kavalci, zdál se mu divný sen. Spatřil slavné bitvy a sebe samého naplněného obrovskou vnitřní silou, která se v něm probudila. Viděl také, jak byl generálem Kendalem ustanoven novým králem Erathie. Později, když vyřešil spory v Antagarichu, byl jmenován vůdcem celého kontinentu. Konečně uviděl celý Antagarich žít v míru, zatímco v pozadí stála nádherná žena se smaragdovýma očima, s hedvábnou kůží a s vlasy barvy oceli. Byla opojná, svěží a tajemná. V každém okamžiku budoucnosti, kterou viděl, nacházela se i tato žena a on z její přítomnosti čerpal klid a sílu.\n"
+"\n"
+"Poslední věcí, kterou viděl před probuzením, byl řemeslně vykovaný meč. Okamžitě pochopil, že meč je klíčem k tomu, o čem se mu zdálo. Vzpomněl si, že tento meč bude jeho a pomůže mu k vytvoření vysněné budoucnosti. Ten meč vypadal úplně stejně tajemně jako Meč zkázy."
+
+msgctxt "scenario.8.event.4.message"
+msgid "fnv:87e74f2a126bb324"
+msgstr ""
+"V nejtemnějších hodinách před svítáním probudil Catherine něžný vánek, vanoucí přes její tělo. Byl něžný jako Roland, příjemný a milující. Otočila se, aby se podívala na svého milujícího muže Rolanda, co tu vlastně dělá. Místo něho však spatřila postavu v blankytném rouchu, zdobeném stříbrnými runami. Postava stála tiše, bez jediného slova.\n"
+"\n"
+"\"Zdravím tě, Tamare. Co tady děláš? Ohledně jakých vizí jsi mne sem přišel varovat?\" zeptala se Catherine, poněkud zklamaná, že to není Roland, kterého očekávala.\n"
+"\n"
+"\"Přišel jsem tě poučit, královno z Enrothu,\" říká Tamar tichým a jemným hlasem. \"Bledý válečník, nazývaný též Zhouba ďáblů, o kterém jsem ti jednou povídal, ti může znamenitě pomoci ve tvém snažení. Jedině on je klíčem k vítězství. Musíš mu předat Meč zkázy a poslat ho do Kreelahu, aby čelil králi Luciferovi. Musí naplnit svůj osud a nikdo mu v tom nesmí bránit. Jestliže selže, nastane chaos. Vody oceánů se začnou vařit, podzemí spolykají celá města a všichni zahyneme děsivou smrtí. Nemyslím si, že bys chtěla, aby nastala ta druhá možnost. Mám pravdu?\"\n"
+"\n"
+"Catherine mlčky hleděla na stín postavy vládce živlů, který byl celý zahalen v rubáši, a povzdechla si. \"Ano, samozřejmě, jako vždy.\"\n"
+"\n"
+"\"Přesně jak jsem předpokládal. Teď, královno Catherine, odpočívej. Čekají tě náročné dny plné starostí, ale i naplněné slavnými vítězstvími. Budeš mít nad nepřítelem převahu. Důvěřuj svému srdci a osvoboď svou mysl od zbytečných starostí. Srdce je jediná věc, kterou prokletí ďáblové nemohou zničit, i kdyby se snažili sebevíc. Hodně štěstí. Budu se modlit za úspěch tvůj i úspěch všech pod tvým velením. Udělám vše, co bude v mých silách.\" Po těchto slovech se Tamarova postava rozplynula, jako by to byl pouhý sen. Poněkud zmatená a vyčerpaná Catherine padla zpět na lůžko. Gelu je tím, kdo má nést Meč zkázy a zabít samotného krále Lucifera. Provedení tohoto úkolu však bude jistě těžší, než by kdokoliv očekával."
+
+msgctxt "scenario.8.event.5.message"
+msgid "fnv:3677e511f73e1593"
+msgstr "Od vůdců Catherininy armády dnes dorazila zpráva o osudu Sleena. Sleen byl odsouzen soudcem Johannesem Bonnem, kterého jmenoval generál Kendal. Soudce ho odsoudil k doživotnímu vězení. Po celou dobu bude tvrdě pracovat a bude vězněn na samotce. Bude mít dost času na to, aby přemýšlel, kde udělal chybu a jak se měl chovat."
+
+msgctxt "scenario.8.event.6.message"
+msgid "fnv:f30f3d0235878e99"
+msgstr ""
+"Brzy ráno se zde zastavila legie hobitů patřících k Tavinovým partyzánům, aby oznámila Gelu, že jejich lidé tvrdě udeřili na nepřítele. Zabili Xeronova lokaje při plnění úkolu, který mu zadal jeho pán. Arciďábel Xex je navždy mrtev.\n"
+"\n"
+"Gelu s úsměvem svolal své oddíly a sdělil jim dobrou zprávu. Když ovace konečně utichly, řekl Gelu svým bojovníkům, že by měli co nejdříve zabrat Kreelah. Jeho muži přijali jeho rozkazy velmi sebejistě.\n"
+"Teď už je nic nezastaví."
+
+msgctxt "scenario.8.event.7.message"
+msgid "fnv:9c7f5e85e962590e"
+msgstr ""
+"Včerejší večer se Roland, zmáčený potem, uložil ke spánku. Jeho mysl bojovala s vidinami pomsty a zloby. Když usnul, v rozrušení se mu zdály podivné sny. Sny o místech a lidech dávno zapomenutých. Ve snu je viděl jasně, jako kdyby se to všechno přihodilo teprve nedávno.\n"
+"\n"
+"Sny postupně nabývaly na síle a každý následující byl mnohem intenzivnější než předchozí. Některé sny přišly jako přízraky, jiné jako výstražné zjevení. Všechny ale naznačovaly jednu věc - že se dal na cestu temnoty.\n"
+"\n"
+"Jeden z nejmocnějších snů byl o návštěvě nějakého dlouhovlasého starého muže se scvrklými rysy a drsnýma rukama. Mluvil skřípavým hlasem mrtvého.\n"
+"\n"
+"\"Králi Rolande, přišel jsem ti povyprávět příběh. Příběh o pomstě, utrpení, bolesti a prohře. Byl jsem kdysi váženým mágem v Bracadě, a dokonce i arcimágem. Byl jsem ale odsouzen, abych se stal níže postaveným alchymistou kvůli tomu, že jsem se na svých cestách stal obyčejným žoldákem. V tomto povolání se mi dařilo. Mé schopnosti kováře a alchymisty byly nepřekonatelné, a proto mě někteří nazývali hrdinou. Dělal jsem zbraně pro krále a kněze, pány i lotry. Kdokoliv si mohl zlatem koupit mé služby. Služebníci světla i temna. Nedělal jsem mezi nimi žádné rozdíly. Ale potom přišel Xeron s jeho děsivou prosbou. Uspokojil můj hlad po zlatě a touhu pomstít se těm, kteří se mne snažili ponižovat. Zlatem mě obloudil a zneužil mě pro své vlastní plány. Zaslepila mě touha po zlatě. Neuvědomil jsem si, že je stejný jako všichni ostatní. A snad ještě mnohem horší. Za svou chybu jsem zaplatil životem a svou nesmrtelnou duší.\n"
+"\n"
+"Teď stojím před tebou, Rolande, abych ti ukázal, že také sklouzáváš na cestu zla. Cestu, která tě bude odvádět od milující ženy a syna. Vrať se zpátky, dokud ještě můžeš, a všechno ti bude odpuštěno. Pokud ale budeš mé výstrahy ignorovat, navěky budeš takovým jako tvůj bratr, Archibald. Tvá nevinnost se může ztratit, ale nedovol svému laskavému humoru a šlechetnosti, aby tě také opustily.\"\n"
+"\n"
+"Obraz se ztratil a místo něj se objevil obraz Rolandova otce, starého krále. Za ty dlouhé roky si na jeho podobu skoro nepamatoval. Uteklo hodně času od doby, kdy Rolandův otec odešel. Teď mu to připomnělo urážky a bolest, jež musel otec snášet od svého bratra. Vzpomněl si také na strýcovu sílu, která se projevila během nástupnických válek. Tehdy se v něm Rolandův otec hrozně zklamal. Král Železná pěst zatřásl hlavou a odešel zpět do stínů smrti.\n"
+"\n"
+"Roland se náhle probudil. Šátral kolem sebe rukama a volal jméno svého otce. Pak si uvědomil, že to všechno byl pouze sen, a uložil se opět ke spánku. Snažil se znova usnout, ale pořád se mu vracel obraz jeho otce, jak se otáčí zády k svému oblíbenému synovi. V tomto okamžiku si Roland uvědomil, co se mu snažil sdělit Khazandarův duch a dopis od Catherine. Ihned se ustrojil a běžel hledat kněze, který by mu pomohl. Pokud sešel z cesty dobra, je nejvyšší čas se na ni vrátit."

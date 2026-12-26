@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dungeon keeper.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:0e7828f5aa70f311"
+msgstr "Vládce podzemí "
+
+msgctxt "map.description"
+msgid "fnv:9b8e72067910e4e6"
+msgstr "Jsi nejvyšším vládcem podzemí. Ovládáš všechno, co je temné a zákeřné. Tvůj velký učitel určil, že je čas, aby tvoje ďábelské zlo proniklo do zemí na povrchu a zničilo ty šťastné blázny obývající Pleasantville."
+
+#. same: the release has the same text
+msgctxt "town.19.18.0.name"
+msgid "fnv:cc07f175170b46e7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.17.15.1.name"
+msgid "fnv:2d3a610203acd6aa"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b1a668ce7c409166"
+msgstr "Přijal jsi poselství od velkého učitele. Malou vesnici na povrchu nad tebou necháváš už dost dlouho na pokoji. Je čas vyrazit na povrch a ukázat všem, co je to zlo. Dej si však pozor na hrdiny, kteří se potulují po krajině. Jsou mocní a budou tě chtít zničit."
+
+msgctxt "event.2.message"
+msgid "fnv:aabc987bf88b3b94"
+msgstr "Zdá se, že na povrchu probíhá nějaká oslava. Slyšíš zvuky veselí a tance. Rámus je tak hlučný, že tě to vytočí a udeříš sluhu tak silně, až mu zlámeš tři žebra. Hned se cítíš lépe."
+
+msgctxt "event.3.message"
+msgid "fnv:6af23d7e5158962e"
+msgstr "Dnes je neobyčejný den; máš narozeniny. Služebnictvo ti přineslo biče, pouta a devítiocasou kočku, aby sis užil trochu radosti s elfy, které jsi včera chytil pro tuto příležitost. Krvavé cáry kůže z těla prvního elfa ti udělaly radost. Křik bičovaných v tobě probouzí chuť žít a začínáš se těšit na ostatní elfy, kteří se dostanou na řadu během dne."
+
+msgctxt "event.4.message"
+msgid "fnv:c3615fabb4763ecb"
+msgstr "Cítíš se poněkud starý, protože sis dnes ráno našel na hlavě šedivý vlas. Náhle se rozhodneš zjistit, zda ještě stačíš na tři šelmy pouze holýma rukama. Nejdříve jsi zlámal vaz první šelmě, pak jsi rozsekal druhou a vykuchal třetí. Paráda! Síla tě ještě neopouští."
+
+msgctxt "event.5.message"
+msgid "fnv:b15ff3dbdd7417f3"
+msgstr "Zdá se, že tví oblíbenci bojují mezi sebou. Železem okovanou rukavicí jsi praštil medúzu, nakopl troglodyty do zadku a pěkných pár jsi vrazil očím zla. Tvůj hněv odešel, ale všichni ostatní jsou v bezvědomí. Pokoj se vrátil do tvé země."
+
+msgctxt "event.6.message"
+msgid "fnv:753e72f9fb69277b"
+msgstr "Ti páchnoucí elfové tě zase pokoušejí. Vysadili smradlavé rostliny. Hrůza! Zápach z hnusných kytek se šíří po celém podzemí. Jak to jen mohli udělat. Pomstychtivě jsi povolal své minotaury, ať jdou setnout hlavy všem těm jelimánkům a ať je nabodnou na kůly."

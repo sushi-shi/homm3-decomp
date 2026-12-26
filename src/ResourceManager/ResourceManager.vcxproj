@@ -35,7 +35,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.11;..\..\vendor\bink-0.5a\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\Platform\Windows\include;..\..\vendor\victor-4.11;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <Optimization>MaxSpeed</Optimization>
       <ExceptionHandling>Sync</ExceptionHandling>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
@@ -48,6 +48,8 @@
     <ClCompile Include="bitmap16.cpp" />
     <ClCompile Include="bitmap24.cpp" />
     <ClCompile Include="bitmap816.cpp" />
+    <ClCompile Include="charset.cpp" />
+    <ClCompile Include="codepage.cpp" />
     <ClCompile Include="csequence.cpp" />
     <ClCompile Include="csprite.cpp" />
     <ClCompile Include="cspriteframe.cpp" />
@@ -57,6 +59,7 @@
     <ClCompile Include="lodfile.cpp">
       <CallingConvention Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">FastCall</CallingConvention>
     </ClCompile>
+    <ClCompile Include="messages.cpp" />
     <ClCompile Include="palette.cpp" />
     <ClCompile Include="resource.cpp" />
     <ClCompile Include="resourcemanager.cpp" />
@@ -69,6 +72,7 @@
     <ClInclude Include="..\..\include\ResourceManager\bitmap16.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap24.h" />
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h" />
+    <ClInclude Include="..\..\include\ResourceManager\charset.h" />
     <ClInclude Include="..\..\include\Game\byteorder.h" />
     <ClInclude Include="..\..\include\ResourceManager\csequence.h" />
     <ClInclude Include="..\..\include\ResourceManager\csprite.h" />
@@ -79,6 +83,7 @@
     <ClInclude Include="..\..\include\ResourceManager\genericresource.h" />
     <ClInclude Include="..\..\include\ResourceManager\hsv.h" />
     <ClInclude Include="..\..\include\ResourceManager\lodfile.h" />
+    <ClInclude Include="..\..\include\ResourceManager\messages.h" />
     <ClInclude Include="..\..\include\ResourceManager\palette.h" />
     <ClInclude Include="..\..\include\Game\platform.h" />
     <ClInclude Include="..\..\include\ResourceManager\resource.h" />
@@ -95,6 +100,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\vendor\zlib-1.1.3\zlib.vcxproj">
       <Project>{e4b1a0d6-e294-52f5-ac23-f79f00caff97}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Platform\Windows\Platform.vcxproj">
+      <Project>{2991fa9c-2de3-59a2-b9d8-882f8a3d564c}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

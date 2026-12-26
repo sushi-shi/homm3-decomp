@@ -8,10 +8,10 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`ChooseBallistaTarget`](../../src/Game/ai.cpp#L25) | Never read | Complete | Receives the attack skill. Both targeting passes estimate the hits from average damage instead. |
-| [`choose_shooter_target`](../../src/Game/ai.cpp#L317) | Unused | Complete | Reserves an empty target list. Each aim point gets its own list in get_area_attack_value. |
-| [`DoCompAI`](../../src/Game/ai.cpp#L1842) | Never read | Complete | Receives a side in whichGroup. The combat manager already knows the active stack and side. |
-| [`DoCompAI`](../../src/Game/ai.cpp#L1845) | Never read | SoD 3.1 | Sets a starting action, then assigns one on every path before acting. |
+| [`ChooseBallistaTarget`](../../src/Game/ai.cpp#L26) | Never read | Complete | Receives the attack skill. Both targeting passes estimate the hits from average damage instead. |
+| [`choose_shooter_target`](../../src/Game/ai.cpp#L318) | Unused | Complete | Reserves an empty target list. Each aim point gets its own list in get_area_attack_value. |
+| [`DoCompAI`](../../src/Game/ai.cpp#L1851) | Never read | Complete | Receives a side in whichGroup. The combat manager already knows the active stack and side. |
+| [`DoCompAI`](../../src/Game/ai.cpp#L1854) | Never read | SoD 3.1 | Sets a starting action, then assigns one on every path before acting. |
 
 ## [src/Game/ai_combat.cpp](../../src/Game/ai_combat.cpp)
 
@@ -24,11 +24,11 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2028) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
-| [`mark_destinations`](../../src/Game/ai_player.cpp#L2446) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
-| [`build_path`](../../src/Game/ai_player.cpp#L3072) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
-| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3186) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
-| [`get_full_value`](../../src/Game/ai_player.cpp#L4769) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
+| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2029) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
+| [`mark_destinations`](../../src/Game/ai_player.cpp#L2447) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
+| [`build_path`](../../src/Game/ai_player.cpp#L3076) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
+| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3190) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
+| [`get_full_value`](../../src/Game/ai_player.cpp#L4773) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
 
 ## [src/Game/ai_tactical.cpp](../../src/Game/ai_tactical.cpp)
 
@@ -41,31 +41,31 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`do_post_attack`](../../src/Game/army.cpp#L1324) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
-| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L1877) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
-| [`Strength`](../../src/Game/army.cpp#L2458) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
-| [`can_cast_resurrect`](../../src/Game/army.cpp#L3649) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
+| [`do_post_attack`](../../src/Game/army.cpp#L1361) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
+| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L1914) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
+| [`Strength`](../../src/Game/army.cpp#L2495) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
+| [`can_cast_resurrect`](../../src/Game/army.cpp#L3782) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
 
 ## [src/Game/armygrp.cpp](../../src/Game/armygrp.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`GetHomogeneityMoraleAdjust`](../../src/Game/armygrp.cpp#L626) | Never called | SoD 3.1 | Returns two minus the number of alignments. GetMorale also accounts for the Angelic Alliance. |
-| [`DamageGroup`](../../src/Game/armygrp.cpp#L703) | Never called | SoD 3.1 | Rolls casualties troop by troop. Below 99.9 percent it spares the last unit in the first stack. |
+| [`GetHomogeneityMoraleAdjust`](../../src/Game/armygrp.cpp#L627) | Never called | SoD 3.1 | Returns two minus the number of alignments. GetMorale also accounts for the Angelic Alliance. |
+| [`DamageGroup`](../../src/Game/armygrp.cpp#L704) | Never called | SoD 3.1 | Rolls casualties troop by troop. Below 99.9 percent it spares the last unit in the first stack. |
 
 ## [src/Game/cmbtmgr.cpp](../../src/Game/cmbtmgr.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`leftCell`](../../src/Game/cmbtmgr.cpp#L75) | Never read | Complete | Lists the first visible hex of each battlefield row, starting with 1, 18 and 35. |
-| [`giSeed`](../../src/Game/cmbtmgr.cpp#L114) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
-| [`InitNonVisualVars`](../../src/Game/cmbtmgr.cpp#L1252) | Redundant | SoD 3.1 | Clears the selected stack pointer again before using it. |
+| [`leftCell`](../../src/Game/cmbtmgr.cpp#L78) | Never read | Complete | Lists the first visible hex of each battlefield row, starting with 1, 18 and 35. |
+| [`giSeed`](../../src/Game/cmbtmgr.cpp#L117) | Never read | Complete | Stores the incoming seed. The obstacle generator takes its seed from adventure map coordinates. |
+| [`InitNonVisualVars`](../../src/Game/cmbtmgr.cpp#L1261) | Redundant | SoD 3.1 | Clears the selected stack pointer again before using it. |
 
 ## [src/Game/command.cpp](../../src/Game/command.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`show_looted_artifacts`](../../src/Game/command.cpp#L1456) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
+| [`show_looted_artifacts`](../../src/Game/command.cpp#L1462) | Never read | Complete | Constructs and destroys an empty message string alongside the reward list. |
 
 ## [src/Game/findpath.cpp](../../src/Game/findpath.cpp)
 
@@ -86,7 +86,7 @@ The ballista's target picker receives the attack skill but uses average damage t
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`CheckDoMain`](../../src/Game/philai.cpp#L78) | Redundant | SoD 3.1 | Changes visibility settings and restores them before any draw can observe the change. |
-| [`value_of_idol`](../../src/Game/philai.cpp#L2130) | Unreachable | SoD 3.1 | Would value a distant idol at morale plus half luck. Trips longer than the remaining movement have already returned zero. |
+| [`value_of_idol`](../../src/Game/philai.cpp#L2133) | Unreachable | SoD 3.1 | Would value a distant idol at morale plus half luck. Trips longer than the remaining movement have already returned zero. |
 
 ## [src/Game/spellbookwindow.cpp](../../src/Game/spellbookwindow.cpp)
 
@@ -98,13 +98,13 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CastSpell`](../../src/Game/spells.cpp#L1459) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
-| [`MirrorImage`](../../src/Game/spells.cpp#L3361) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
-| [`DoLuck`](../../src/Game/spells.cpp#L3509) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
-| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3935) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
+| [`CastSpell`](../../src/Game/spells.cpp#L1464) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
+| [`MirrorImage`](../../src/Game/spells.cpp#L3368) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
+| [`DoLuck`](../../src/Game/spells.cpp#L3518) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
+| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3957) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
 
 ## [include/Game/creaturetype.h](../../include/Game/creaturetype.h)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`GetBaseCreature`](../../include/Game/creaturetype.h#L66) | Never called | Other | Reads one of seven base creatures from a dwelling row, returning zero outside that range. The popup indexes the table directly. |
+| [`GetBaseCreature`](../../include/Game/creaturetype.h#L67) | Never called | Other | Reads one of seven base creatures from a dwelling row, returning zero outside that range. The popup indexes the table directly. |

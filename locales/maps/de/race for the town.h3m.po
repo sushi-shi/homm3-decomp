@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for the town.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:4f5fc0c0b7b4a065"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:cf8bd629b294c8dd"
+msgstr "Die holde Maid Lorel ist nun im richtigen Alter, aber ihr Vater findet nicht den passenden Gemahl für sie. Um sicherzugehen, dass ihr Ehemann für sie sorgen kann, veranstaltet er einen Wettbewerb. Der erste, der die Stadt Rithen Falls einnimmt, darf um Lorels Hand anhalten."

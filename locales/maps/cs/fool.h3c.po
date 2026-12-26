@@ -1,0 +1,827 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fool.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:54b56645ee65ee61"
+msgstr "Nevyzpytatelnost osudu"
+
+msgctxt "campaign.description"
+msgid "fnv:8bf0cb579ba2679c"
+msgstr "Následuj sira Christiana, ctižádostivého alchymistu vůní, který vyrazil na tříhodinovou cestu a ocitl se v nebezpečí života."
+
+msgctxt "scenario.1.region"
+msgid "fnv:893cccc50da7e00d"
+msgstr "Sir Christian se vydal na tříhodinovou vyhlídkovou plavbu. Sotva však jeho loď odrazila od břehu, zastihla ji náhlá bouře. Když se moře uklidnilo, kapitán ani posádka neměli nejmenší tušení, kde by se mohli nacházet. Skoro týden pluli pod zataženou oblohou, takže nebyli schopni zaměřit polohu lodě. Konečně se před lodí objevil malý skalnatý ostrov. Při pokusu o zakotvení však loď najela na velkou podmořskou skálu, což znemožnilo další plavbu. Zvědaví domorodci, kteří přišli sira Christiana pozdravit, vypadají mírumilovně. Slibují, že mu pomohou dostat se z ostrova, pokud jim vystaví hlavní měs"
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:d4818a7556c0c9f2"
+msgstr "Vše, co jsem chtěl, byl krátký oddech. Stačil jeden hurikán a ocitl jsem se na tomto ostrově se špinavými, páchnoucími domorodci. Snad měl můj otec pravdu, když jsem mu řekl o svém snu, že jsem se stal alchymistou vůní. Snad mi můj vojenský výcvik pomůže se dostat z tohoto pustého písečného vězení."
+
+msgctxt "scenario.2.region"
+msgid "fnv:82c54bb8b5162e38"
+msgstr "Konečně se sir Christian vydal na cestu domů. Jeden z členů posádky však odhalil, že loď nemá vůbec žádné navigační vybavení. Místo plavby schopné lodi získali malý člun pro krátké výpravy. Po mnoha dnech a nocích na moři přistáli u dalšího malého ostrova... plného pirátů."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:227f9a62dd8568f0"
+msgstr "Nevím, jestli je to spravedlnost, špatný vtip nebo přímo nevychovanost, ale upozorňoval jsem své přátele, aby 'nezapomněli' na navigační přístroje. Po mnoha dnech a nocích jsme k našemu štěstí dorazili k jinému malému ostrovu... plnému pirátů. Podle všeho však alchymii vůní příliš nechápou."
+
+msgctxt "scenario.3.region"
+msgid "fnv:25d6abd460bd038b"
+msgstr ""
+"Sir Christian skončil svoji cestu a utekl z ostrova. Ukradl skutečnou plachetnici a odplul na vojenský ostrov královny Catherine, aby ho chránil.\n"
+"Okolní čtyři ostrovy, které kdysi chránily hlavní ostrov, jsou dnes zamořeny piráty z Regny. Královna Catherine má v plánu navštívit tento ostrov za čtyři měsíce."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:29ef79475febd9ab"
+msgstr "Kdyby ses mě zeptal, komu náleží moje oddanost, ve vší poctivosti bych ti odpověděl: \"Komukoliv, kdo mne dostane domů.\" Takže když jsem se zrovna učil na ostrově poblíž erathijské předsunuté hlídky, naplánoval jsem si útěk. Opustil jsem ty špinavé piráty uprostřed noci a následující ráno jsem už byl na ostrově u erathijské předsunuté hlídky. Z toho, že se tento ostrov stane příštím cílem pirátů, si těžkou hlavu nedělám."
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:97b879f4e35986c3"
+msgstr "Jaké štěstí. Povedlo se mi chytit loď, která vezla na palubě královnu Catherine. Loď směřuje do Erathie na pohřeb královnina otce. Již jsem říkal, že venkov v Erathii je docela krásný. Konečně můžu zapomenout na všechny tyhle bojové akce. Myslím, že bych měl za vším udělat tečku. Už se nemohu dočkat."
+
+msgctxt "scenario.4.region"
+msgid "fnv:5dea383f97eb54bf"
+msgstr "Domorodci jsou nadšeni úspěchem sira Christiana a zcela zapomněli na dohodu, že mu pomohou opustit ostrov. Dny a dny nekonečných oslav se protáhly na týdny nekonečných večírků na rozloučení. Sir Christian je už strašně rozzlobený. Zatímco domorodci slaví, sir Christian se vydal do hostince za vůdci městečka a byl zbit. Vůdcové se shodli na tom, že další pobyt sira Christiana na tomto místě je nežádoucí. Plácli si. Sir Christian rád získá zpět jejich země a oni mu rádi pomohou v odjezdu."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:efedbf3bfbe889e9"
+msgstr "Přísahám... tito domorodci umí pouze dvě věci: začít válku a pořádat večírky. Kupodivu mají na mém opuštění této země stejný zájem jako já sám. Mají pouze jednu podmínku. Musím zcivilizovat země, které jsem jim zabral. Fuj. To je ale smrad."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:4013e57b27c3a5d3"
+msgstr "Ztracený na moři"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:14c0b6de898b4843"
+msgstr "Sir Christian musí město, které se nachází v jihovýchodní části ostrova, povýšit na hlavní město. Pokud při tomto úkolu zahyne, vše bude ztraceno. Christian může postoupit na 8. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+msgctxt "scenario.1.object.31.58.0.monster.message"
+msgid "fnv:3f49d177fce3556a"
+msgstr "Vymáčkni mi nežit a já vymáčknu tvůj."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.39.39.0.sign.text"
+msgid "fnv:702f7cba0c91b991"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.41.34.0.sign.text"
+msgid "fnv:cc4248de4b5b8de2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.50.37.0.sign.text"
+msgid "fnv:326ac8235b9eca08"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.52.51.0.sign.text"
+msgid "fnv:d02585bf43630272"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.10.2.0.sign.text"
+msgid "fnv:53a427bafe648b5a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.7.10.0.sign.text"
+msgid "fnv:847a95be44d85149"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.15.16.0.sign.text"
+msgid "fnv:847a8ebe44d84564"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.10.50.0.sign.text"
+msgid "fnv:d2bd1fe7bc98f237"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.24.62.0.sign.text"
+msgid "fnv:85ea8057e4ebb2e8"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.17.44.0.sign.text"
+msgid "fnv:78f17e59fc506324"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.64.51.0.sign.text"
+msgid "fnv:d02598bf436322bb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.65.58.0.sign.text"
+msgid "fnv:12c467ff813ca32c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.57.68.0.sign.text"
+msgid "fnv:20add4289a4b4b98"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.59.23.0.sign.text"
+msgid "fnv:10ccc724c48efda2"
+msgstr ""
+
+msgctxt "scenario.1.object.13.12.0.artifact.message"
+msgid "fnv:bc739366a120beb7"
+msgstr "I když tu nikdo není, měl bys dokázat, že jsi hoden toho, abys vlastnil Nevyčerpatelný vůz kamene. Přeješ si ho vzít?"
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.13.58.0.sign.text"
+msgid "fnv:78f18559fc506f09"
+msgstr ""
+
+msgctxt "scenario.1.object.30.57.0.monster.message"
+msgid "fnv:0ea2f4b3c6012396"
+msgstr "Ty asi nejsi zdejší, co?\""
+
+msgctxt "scenario.1.object.36.46.0.guard.proposal"
+msgid "fnv:62a43df637b84295"
+msgstr "Máš ještě mléko na bradě. Stráž se na tebe dívá dost pochybovačně, ale souhlasí, že tě pustí dál, až dosáhneš 7. úrovně."
+
+msgctxt "scenario.1.object.36.46.0.guard.progress"
+msgid "fnv:fdb1e2a572c305af"
+msgstr "\"Zatím nejsi na 7. úrovni. Pustím tě dál, až dosáhneš 7. úrovně.\""
+
+msgctxt "scenario.1.object.36.46.0.guard.completion"
+msgid "fnv:3deb90b600af78d7"
+msgstr "Stráž bere na vědomí, že jsi již dosáhl 7. úrovně. Přeješ si projít?"
+
+msgctxt "scenario.1.object.13.47.0.sign.text"
+msgid "fnv:ed6ff90aae43f06b"
+msgstr "Pozor na Oblast 51."
+
+msgctxt "scenario.1.object.23.59.0.event.message"
+msgid "fnv:5228c950e44ab6cf"
+msgstr "Cítíš se trapně, že ses zachoval tak podle k ubohému obchodníkovi. Tvoje lepší já tě nakonec přesvědčí a vracíš se zpět, aby ses mu omluvil. Na místě, kde stál obchodník, však najdeš pouze děsivou obludu."
+
+msgctxt "scenario.1.object.24.59.0.event.message"
+msgid "fnv:59d0cae3e340f8e8"
+msgstr "Potkal jsi uctivého obchodníka, chudák nejspíš dnes ještě neuzavřel žádný obchod. Bledý a zoufale vyhlížející muž před tebe přináší svoje nejlepší zboží. \"S tímto nalezneš největší poklady! Mapa tě dovede k Tržišti času.\" Díváš se na zmačkaný cár papíru a směješ se. Hodíš ubožákovi několik drobných mincí a říkáš: \"Tržišti času? To místo bylo zničeno už v dobách válek za obnovu Erathie. Pokud ti někdo tvrdil něco jiného, tak tě obelhal.\" Odcházíš spokojen se svou odpovědí."
+
+msgctxt "scenario.1.object.39.30.0.event.message"
+msgid "fnv:645a5ce209e23e96"
+msgstr "Od putyky se směrem k tobě potácí opilec a chraptivým hlasem na tebe řve. Stěží se ovládáš, aby ses nerozesmál. Pozorně však nasloucháš mužovým slovům. \"Mus... síš jít do put... škyt ...putyky. Jsou tam božští zp... zp.. zpěváci!\" Mohutně si říhnul a pokračuje. \"Říkají si Na...na.. nahnilí mmm... mm.. melouni.\""
+
+msgctxt "scenario.1.object.16.56.0.event.message"
+msgid "fnv:a9f5838fb6367bc6"
+msgstr "Další vidlička! Začínáš být podrážděný a z těch vidliček ti jde hlava kolem. Od teď ponecháš všechna rozhodnutí na svých rádcích. Nakonec je to jejich práce."
+
+msgctxt "scenario.1.object.48.27.0.event.message"
+msgid "fnv:35eaecd10cf039a4"
+msgstr "Potkal jsi unavenou selku, která vleče ohromné, těžce vypadající pytle. Ptáš se jí, zda nepotřebuje pomoc. \"Chceš mi pomoci jen proto, že jsem žena!\" vyštěkne selka. \"Ach to ne, ne,\" odpovídáš. \"Chtěl jsem vám pomoci kvůli vašemu věku.\""
+
+msgctxt "scenario.1.object.54.56.0.event.message"
+msgid "fnv:497bb976e1fec367"
+msgstr "Další vidlička na cestě! Zíváš nudou a divíš se, co si máš s tolika vidličkami počít. Tvůj batoh je už plný a dost těžký. Kam se teď pustit? Jít na druhou stranu? Dobře. Možná tam bude něco jiného."
+
+msgctxt "scenario.1.object.59.48.0.event.message"
+msgid "fnv:25dc01e3d3aa8878"
+msgstr "Dvě! Další dvě vidličky! Kdo ti ty vidličky podstrkává pod nos. Hodil jsi vidličku na salát i vidličku na hlavní jídlo do batohu a pokračuješ dál."
+
+msgctxt "scenario.1.object.57.55.0.box.message"
+msgid "fnv:b4ac420ab02f9784"
+msgstr "Po špičkách přistupuješ ke skříňce, která leží na cestě mezi stromy. Máš poněkud obavy, protože posledně - po otevření podobné skříňky - ses probudil za nevěstincem nahý a s potetovaným zadkem. Opatrně skříňku otvíráš."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.48.61.0.sign.text"
+msgid "fnv:12c47eff813cca41"
+msgstr ""
+
+msgctxt "scenario.1.object.53.37.0.event.message"
+msgid "fnv:c5c47a71819da470"
+msgstr "Na rozcestí tě náhle zastaví dlouhovlasá trolí hlídka a požaduje po tobě za vstup na rozcestí 147 zlatých. Nevíš, proč bys jim měl platit, a tak saháš po meči. Když najednou zpoza stromů přicházejí..."
+
+msgctxt "scenario.1.object.32.55.0.event.message"
+msgid "fnv:3f01c954a0da4941"
+msgstr "Zastavila tě tlupa zarostlých goblinů. Postavili se do rovné řady a začali zpívat: \"Sleduj dlážděnou cestu, sleduj dlážděnou cestu. Sleduj, sleduj, sleduj, sleduj, sleduj dlážděnou cestu. Sleduj dlážděnou, sleduj dlážděnou, sleduj dlážděnou cestu.\" Začínáš mít pocit, že ses nalokal mořské vody.\""
+
+msgctxt "scenario.1.object.44.36.0.event.message"
+msgid "fnv:6c120348552c0261"
+msgstr "Zastavil ses na rozcestí a prvního bojovníka, kterého vidíš, se ptáš, kudy se dostaneš do nejbližší putyky. Pozorně si ho zatím prohlížíš. Vypadá nějak divně, ale hned tu myšlenku pouštíš z hlavy. Bojovník ostrým hlasem odpovídá: \"Asi máš silné nervy, když se sem vracíš i potom, co tě odtud odtáhli. Blbec holt zůstane navždy blbcem.\" \"To jako já?\" Hrozivě k tobě vykročil. Náhle tě objal kolem ramen s výkřikem: \"Jak se máš, starý příteli? Už jsem tě neviděl celou věčnost. Pamatuješ si na mě?\" Nemáš ani ponětí, kdo by to mohl být, ale rozhodl ses pokračovat ve hře, a tak mu přikyvuješ. Bojovník ti ukázal cestu k putyce a ještě ti dal několik zlaťáků na skleničku něčeho dobrého. \"Vezmi si to, příteli. Dej si velké světlé pivo, co si dáváme u nás v New Worldu. Smím se k tobě přidat?\" (Pozn. korektorky: bych to vaše \"pivo\" chtěla vidět :-)"
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.65.31.0.sign.text"
+msgid "fnv:36c587e921ff269f"
+msgstr ""
+
+msgctxt "scenario.1.object.61.31.0.event.message"
+msgid "fnv:d309fa72e812d61c"
+msgstr "Ať bůh ztrestá toho šílence, který stavěl tyto cesty. Začínáš mít opět chmurnou náladu a nevíš, kudy se máš pustit. Vytáhl jsi zlaťák a voláš na své bojovníky: \"Sledujte pozorně minci! Pokud padne hlava, jdeme tudy. Orel značí druhou stranu.\" Vyhodil jsi minci do vzduchu. \"OREL!\" řvou bojovníci."
+
+msgctxt "scenario.1.object.48.19.0.event.message"
+msgid "fnv:67aec4d0c3352386"
+msgstr "Vedle cesty postává vedle vetchého vozu, který je tažen jednookým, zčásti chromým koněm, rodina otrhaných rolníků. Vydáš se k nim a nabízíš jim svou pomoc. Ale podsaditý plešatý muž je příliš zaneprázdněn tím, jak zkouší uklidnit své čtyři děti. Vůbec si tě nevšímá. Mužova žena na tebe svůdně mrká. Zrudnul jsi v obličeji. Utíkáš, ať jsi od nich co nejdříve pryč."
+
+msgctxt "scenario.1.object.45.23.0.event.message"
+msgid "fnv:b4ca633737bf48f4"
+msgstr "V hlubokém lese zakopneš o ukrytou, mechem porostlou truhlu. Asi ji odkryly deště v předešlých dnech. Po mnoha hodinách nejrůznějších marných pokusů o otevření truhly jste to vzdali. Tvůj nejtlustší bojovník nabídl svou pomoc: jak si na truhlu dřepnul, okamžitě se rozletěla na kusy."
+
+msgctxt "scenario.1.object.33.56.0.event.message"
+msgid "fnv:21d18eb463cdcd28"
+msgstr "Obklopilo tě několik hobgoblinů. Náhle se rozezněla píseň. \"Představuje se ti cech Válečných kladiv, cech Válečných kladiv, cech Válečných kladiv a ve jménu cechu Válečných kladiv... vítáme tě v zemi Truncheon.\""
+
+msgctxt "scenario.1.object.23.20.0.event.message"
+msgid "fnv:0a5d4e5dd98a3811"
+msgstr "Začínáš si stěžovat svým bojovníkům. \"Jak můžeme sledovat dlážděnou cestu, na které je tolik vidliček? A kdo měl ten nápad, že cestující dostane vidličku na KAŽDÉM ROZCESTÍ!\" Naslinil jsi prst a zkoumáš, odkud vane vítr. Pak se rozhodneš, že vyrazíte tím směrem."
+
+msgctxt "scenario.1.object.23.17.0.event.message"
+msgid "fnv:ba3c3d36417766cd"
+msgstr "Ušli jste další kus cesty. Na zemi leží opět vidlička. Sehneš se a hodíš ji k ostatním do batohu. Začínáš skřípat zuby. Rádcové tě utěšují, že máš alespoň postaráno o vánoční dárky."
+
+msgctxt "scenario.1.object.23.14.0.event.message"
+msgid "fnv:2b7fe24df13be8cd"
+msgstr "Delší dobu již cestujete po rovné cestě. Teď nemáš ani ponětí, kudy se pustit. Všechny tyto odbočky silnic tě přivedou do blázince. Začneš se smát a potom plakat a znovu se směješ, protože jsi plakal a znovu pláčeš, protože ses smál..."
+
+msgctxt "scenario.1.object.21.11.0.event.message"
+msgid "fnv:2937baa12f4dc900"
+msgstr "Zhluboka sis vzdychl a koušeš se do rtů. Tupě zíráš na cestu, která se opět rozdvojuje. Dáš přednost pile, nebo se pustíš druhou cestou? Doufáš, že někde narazíš na putyku. Máš chuť na pořádnou sklenici piva."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.18.6.0.sign.text"
+msgid "fnv:f49d724efb91a300"
+msgstr ""
+
+msgctxt "scenario.1.object.49.34.0.event.message"
+msgid "fnv:c6922a0ab9e40d5e"
+msgstr ""
+"Ohromný balvan ti zatarasil cestu. Poslal jsi jednoho ze svých mužů, aby zjistil, co je na druhé straně. \"Pane!\" křičí. \"Nemáte ani tušení... Další vidlička!\" Začneš si prohlížet balvan a vidíš, že jsou na něm nějaké nápisy. Zapátráš ve své hlavě a čteš: \"Sežrán Cragem Hackem.\" \"Nejlepší cesta k mužskému srdci je otevřít jeho hrudník.\"\n"
+"\"Zde spala Catherine Gryphonheart\" \"S. W. M. hledá S. W. F. pro F. U. N. A. S. A. P.\" \"Byl jsem zde - Kilgor.\""
+
+msgctxt "scenario.1.object.55.66.0.event.message"
+msgid "fnv:90668a143b07393b"
+msgstr "Propukl jsi v pláč. Tví vojáci se ti posmívají. Stojíš před hromadou rozvalin, z které máš postavit hlavní město."
+
+msgctxt "scenario.1.object.27.33.0.event.message"
+msgid "fnv:b4a59f506eddad5d"
+msgstr "Lesem jsi došel k dalšímu rozcestí. Cesty vypadají skoro stejně, ale cesta vlevo se zdá být více travnatá. Snad se po ní bude cestovat lépe. Podíval ses na obě cesty a pak ses rozhodl."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.20.38.0.sign.text"
+msgid "fnv:85ea6f57e4eb9605"
+msgstr ""
+
+msgctxt "scenario.1.object.30.55.0.event.message"
+msgid "fnv:a96129b7e84e2212"
+msgstr "A sakra. Rozcestí! Co teď dělat? Po dlouhých hodinách vášnivých debat a konzultací se svými několika učenými rádci jsi slíbil, že na rozcestí necháš pohřbít svého milovaného otce."
+
+msgctxt "scenario.1.object.36.54.0.monster.message"
+msgid "fnv:b474bb2dd3cbc47b"
+msgstr "Nemáš dceru?"
+
+msgctxt "scenario.1.object.34.55.0.monster.message"
+msgid "fnv:3f4145607ecdc3f9"
+msgstr "Jdi do města, hošánku."
+
+msgctxt "scenario.1.object.24.30.0.event.message"
+msgid "fnv:1bf28060bee0ced0"
+msgstr "Vydal ses touhle cestou a teď zjišťuješ, proč byla více zarostlá trávou - tudy se dál nedostaneš."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:0e3bc4462695532d"
+msgstr "Když se sir Christian vydal na tříhodinovou výletní plavbu, jeho loď zastihla náhlá letní bouře. Když se moře utišilo, kapitán ani jeho posádka nevěděli, kam se vůbec v bouřce dostali. Téměř celý týden pluli pod zataženou oblohou, takže nemohli určit svou polohu podle hvězd. Konečně objevili malý skalnatý ostrov. Během pokusu o přistání však loď najela na velkou skálu. Naštěstí nikdo nebyl zraněn a všichni se šťastně dostali na břeh. Domorodci vypadají přátelsky. Při setkání se sirem Christianem souhlasili s tím, že mu pomůžou opustit ostrov, pokud jejich město přestaví na hlavní město."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:cd635c673a002515"
+msgstr "Navštívil tě náčelník domorodců. Veselý stařík se zdá být vzrušený a říká: \"Naše modlitby byly vyslyšeny! Jsi jediný, kdo nám může pomoci. Na východě leží zbytky našeho města, které jsou dobře hlídané. Chceme se zbavit nájezdníků ze severu, kteří nám toto město zabrali. Ale to bychom je museli porazit, což nám způsobuje bolení hlavy. Pro tebe by to však mělo být hračkou.\" Tupě na něj zíráš. On pokračuje: \"Pokud bys byl tak laskavý a povýšil toto město na hlavní město, ochotně ti opravíme loď, abys mohl pokračovat ve své cestě. Sleduj dlážděnou cestu a dostaneš se do města.\" Poděkoval jsi mu za jeho šlechetnost a souhlasil jsi jeho návrhem."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:e16a6ed7f2a8a1af"
+msgstr "Obdržel jsi hroznou zprávu. Domorodý posel ti doručil toto poselství: \"Sire, včera večer bylo naše město vypleněno. Zloději nám odnesli všechno dřevo, ale naštěstí si nevšimli truhly se zlatem, která byla hned vedle. Nalezli jsme stopy, které ukazují, kdo to asi udělal. Jeden z obyvatel města nalezl i zprávu, ve které stojí:"
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:75c0f284b3c82594"
+msgstr "\"V této zemi je hrozný nedostatek stavebního dříví. Proto nikomu nedůvěřuj. Vrátíme se pro další, když to budete nejméně čekat. S pozdravem váš lesní princ Jiskrná Tvář.\""
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:af369c50e46ab598"
+msgstr "Všude jsou piráti"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:76237646ae2f9891"
+msgstr "Sira Christiana čeká obtížný úkol - musí obsadit všechny nepřátelské hrady a města na ostrovech a porazit všechny nepřátelské hrdiny. Během bojů nesmí zemřít. Christian může postoupit maximálně na 24. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+msgctxt "scenario.2.object.24.69.0.event.message"
+msgid "fnv:e56f4fb739b598b9"
+msgstr "Zastavila tě skupina příšerných a opilých zombií. \"Dávej si bacha. Potřebujeme posily.\" \"Posily?\" ptáš se. \"Chceme ovládnout dvanáct zemí.\" \"Dám si pozor,\" odpovídáš opatrně. \"Stejně zemřeš!\" vykřikly a vrhly se na tebe."
+
+msgctxt "scenario.2.object.28.16.0.monster.message"
+msgid "fnv:e224566c920a8431"
+msgstr "Pojď do tvrze."
+
+msgctxt "scenario.2.object.33.28.0.event.message"
+msgid "fnv:33977dbdddf5407f"
+msgstr "Odskočil sis ulevit a našel jsi skřítka. Očekával jsi, že od něho dostaneš hrnec zlata, ale skřítek ti dal místo toho mísu mouky."
+
+msgctxt "scenario.2.object.26.87.0.event.message"
+msgid "fnv:01297baab7bb6c3e"
+msgstr "Je strašně horko. Na sedle svého koně bys klidně mohl smažit vejce. Nařídil jsi proto krátký odpočinek, aby se tvé oddíly občerstvily."
+
+msgctxt "scenario.2.object.29.15.0.monster.message"
+msgid "fnv:ac71e9e2db6c87ab"
+msgstr "\"Vypadáš jako moje sestra!\""
+
+msgctxt "scenario.2.object.60.67.0.bottle.text"
+msgid "fnv:a3a9ea08875bfb76"
+msgstr "Vysílám SOS..."
+
+msgctxt "scenario.2.object.8.65.0.bottle.text"
+msgid "fnv:62de8ab8a1e165c4"
+msgstr "Pomoz mi, Rhondo!"
+
+msgctxt "scenario.2.object.82.4.0.bottle.text"
+msgid "fnv:c2770e3538874f42"
+msgstr "Pomoc! Pomozte mi někdo!"
+
+msgctxt "scenario.2.object.90.48.0.bottle.text"
+msgid "fnv:af8146c5f1d916a1"
+msgstr "Mohu očekávat pomoc od svých přátel?"
+
+msgctxt "scenario.2.object.5.96.0.bottle.text"
+msgid "fnv:893902c8c752d962"
+msgstr "Láhev dobrého piva z pivovaru New Worldu."
+
+msgctxt "scenario.2.object.24.10.0.bottle.text"
+msgid "fnv:f017307ae38db4d0"
+msgstr "Pro toho, kdo dešifruje toto poselství: 'Zeleně nemocná hračka. A usmějí se na tebe nebesa.'"
+
+msgctxt "scenario.2.object.27.18.0.monster.message"
+msgid "fnv:9da9371c9de4174a"
+msgstr "\"Jdi do tvrze a dostaneš skutečnou armádu!\""
+
+msgctxt "scenario.2.object.13.12.0.event.message"
+msgid "fnv:1ec5b49d057271e0"
+msgstr "Jak ti řekli goblini, stráž u městské brány po tobě chce ID odznak. Vysoký chlapík vytáhl svůj ID odznak. \"Já nosím svůj odznak s hrdostí. Taky bys ho neměl schovávat.\" Usmál ses a bereš si svůj odznak zpět. Začínáš se rozhlížet po městě a zjišťuješ, že nevidíš žádný vývěsný štít putyky. Plné město pirátů a žádná hospoda? Nerozumíš tomu. Začínáš mít z jednání s Alanovými piráty obavy. To nevypadá dobře."
+
+msgctxt "scenario.2.object.88.83.0.event.message"
+msgid "fnv:368670ecb45c972c"
+msgstr "Zastavil tě nějaký nemrtvý a zve tě na výroční schůzku nemrtvých. \"Pojď!\" horlivě tě přesvědčuje. \"Pojď se mnou na Leper-con. Budeš mým hostem.\" Oběma rukama ti tak horlivě potřásal rukou, až mu ruce upadly u samých ramen. Začal se hlasitě smát a omlouvat se. Začal se ti zvedat žaludek, ale všiml sis, že upadlé paže jsou studené a velmi těžké. Zvedl jsi je a začal je zvědavě prohlížet. \"Klidně se na to podívej,\" říká ti nemrtvý a stále se směje."
+
+msgctxt "scenario.2.town.15.11.0.event.1.message"
+msgid "fnv:37873bc5d8d343f6"
+msgstr "Piráti přitáhli starý vagón a udělali z něj putyku, která nese tvoje jméno. (Jak jinak.) Začínáš mít podezření, že Alanův plán se z nějakého důvodu rozpadá."
+
+msgctxt "scenario.2.object.40.35.0.monster.message"
+msgid "fnv:75212618362e38a7"
+msgstr "Do cesty se ti postavila skupina mágů, kteří odmítají kohokoliv pustit dál. Zdá se, že se budeš muset uchýlit k násilí, ale postupuješ obezřetně, protože vypadají silnější než tvá armáda. Jeden z mágů tě vyzval na partii šachů. Pokud vyhraje, všichni zemřete. Pokud vyhraješ ty, mágové vám dovolí projít. V této hře jsi velice slabý, a proto radši rovnou tasíš meč."
+
+msgctxt "scenario.2.object.35.83.0.event.message"
+msgid "fnv:a68bdbcf00d7f059"
+msgstr "Náhle tebe i tvou skvělou armádu zaplavilo oslepující světlo. Nikdo však neví, odkud se bere. Světlo je tak silné, že tví bojovníci začali upadat do bezvědomí. Uprostřed blikajícího světla se náhle objevila horda Kreeganovců a rychle začali sbírat vaše věci. Všechno trvá několik okamžiků a vetřelci zmizeli tak rychle, jak se objevili. Tví bojovníci také procitli. Začínáte zkoumat, co všechno vám pobrali."
+
+msgctxt "scenario.2.object.35.84.0.sign.text"
+msgid "fnv:999eab81a2c71fde"
+msgstr "Oblast 51"
+
+msgctxt "scenario.2.object.19.14.0.event.message"
+msgid "fnv:e9551f433806d1ea"
+msgstr "Zastavil tě kapitán, starý páchnoucí zlobr. Vážným hlasem se představil a dává ti úkol. \"Ahoj, tam kamarád. Oni mě nazývat Hrozný vepř. Dovolit mi jít s ty!\" Tvrdě tě poplácal po zádech. \"Čas není moc. Když já mít pravdu a oni nejsou víc, ty být... ne, to já říct potom. Jo, tohle být tvůj. Vidět tři ostrovy kolem? Tam být náš nepřítel. Ty udělat porazit je a vzít jejich ostrov. Sledovat můj pomocník, Hogfling, on očekávat vy na palubě, až vy odejít na vaši cesta domů!\" Poděkoval jsi mu a myslíš si: \"Hogfling. Co to je za divné jméno?\""
+
+msgctxt "scenario.2.object.23.16.0.event.message"
+msgid "fnv:cc56661a58a92012"
+msgstr "Potkal jsi skřety hlídající přístup k městu. Náhle jsi však obklopen gobliny, kteří po tobě hází velké papírové koule. Vůbec to nechápeš. \"To se stanu spojencem pirátů?\" ptáš se. \"Samozřejmě. A vezmi si tohle,\" říká jeden goblin. Podává ti identifikační odznak. \"Musíš to ukázat při vstupu do města. Musíme být opatrní. Nikdy nevíme, kdo se kolem motá. Na tento ID odznak dostaneš slevu na veškeré nápoje v městské hospodě!\" Poté, cos zaprodal svoji duši pirátům z Regny, vyrazíš do města, aby ses připravil na svůj úkol."
+
+msgctxt "scenario.2.object.20.21.1.monster.message"
+msgid "fnv:d5a2a9001682da68"
+msgstr "\"Přistup blíže a zapálím vozík!\""
+
+msgctxt "scenario.2.object.94.73.1.event.message"
+msgid "fnv:c4af931fc58b9743"
+msgstr "Na cestě k putyce tě zastavilo několik kyklopů - válečných veteránů. Začali se dívat na tvoje vojáky. \"Jak dlouho velíš těmto vojákům?\" ptá se jeden z kyklopů. \"Jenom chvíli, pane. Tohle určitě nejsou ti vojáci, které hledáte. Radši si odpočiňte.\" \"Tak jdi dál,\" řekl ti vůdce kyklopů."
+
+msgctxt "scenario.2.object.39.84.1.sign.text"
+msgid "fnv:50a4b92ea84afb4f"
+msgstr "Tady je zlato. Je nové a kvalitní. Přinesli ho troglodyti. Nejsladší páchnoucí troglodyti na světě."
+
+msgctxt "scenario.2.object.40.13.1.guard.proposal"
+msgid "fnv:2093fef87196e48f"
+msgstr "Tuto věž vlastní mocný čaroděj. Odmítá tě pustit dál, dokud mu nepřineseš Blokující kouli. Poblíž artefaktu nalezneš i teleporty. Ty tě dopraví zpět do blízkého okolí."
+
+msgctxt "scenario.2.object.40.13.1.guard.progress"
+msgid "fnv:05c90cf3660c86a4"
+msgstr " Čaroděj je neoblomný. Bez Blokující koule nikdo neprojde. Nezapomeň na teleporty."
+
+msgctxt "scenario.2.object.37.13.1.sign.text"
+msgid "fnv:4d180fc754e0fff3"
+msgstr "Potřebuješ něco, co najdeš na jihovýchodě. Až se dostaneš za bránu, máš po starostech."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:fc515e773460b23d"
+msgstr "Vypadalo to, že se sir Christian konečně může vrátit domů. Pak ale jeden muž z posádky zjistil, že loď nemá žádné navigační vybavení. Místo aby dostali plavby schopnou loď, získali loďku, která se hodí jen pro kratší plavby. Posádka se začala divit, na jaký druh loďky se sir Christian spoléhá. Za jasných nocí by se daly k orientaci využít hvězdy. Ale pořád není jasné, jakým směrem plují. Po několika dnech smradlavého puchu a nepříjemného pálení slunce posádka spatřila malý ostrov, nad kterým vlála purpurová vlajka. Chatrná lodička sice vydržela větší část cesty, ale teď začala nabírat mořskou vodu. Sir Christian se rozhodl radši přistát na ostrově, než se jeho loďka zcela potopí. Na pobřeží se setkali s náčelníkem vesnice a dozvěděli se, že se dostali k světově proslulým pirátům z Regny, kteří se zabývají pašováním kořisti mezi Erathií a Enrothem. Sir Christian jim vysvětlil, kdo je a do jaké situace se dostal. Náčelník vesnice se mu zavázal pomocí pod jednou podmínkou - sir Christian musí přísahat věrnost a oddanost pirátům a musí držet v tajnosti jejich činnost, jinak prý dostane \"pohodlnou židli\". Po chvíli přemýšlení se sir Christian rozhodl, že stejně nemá žádnou jinou možnost, a přidal se k pirátům. Už jenom z důvodu, že mu slovo \"pohodlná židle\" znělo nějak podezřele a zbytečně se na to nechtěl vyptávat. Piráti pomohou Christianovi, pokud splní jeden malý úkol. Christian souhlasil, ale na své cestě hází do moře plno flašek se zprávami. Doufá, že se nějaká dostane až do Enrothu a že záchranná loď bude vyslána vzápětí."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:4eb4a456208cc6fc"
+msgstr "Pozor na ohnivé louže v podzemí. Nepřítel v podzemí obsadil také silný hrad. Musíš ho obsadit stejně jako ostatní nepřátelské hrady. Ale dávej si na svých cestách pozor. Dávej si pozor na R.O.U.S! Pamatuj si, že nemáme moc času. Hodně štěstí. Kapitán"
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:4081d15d7fbe6801"
+msgstr "Blahopřeji k tvému vstupu do Unie regnanských pirátů. Je dobře mít tě mezi námi. Jsi mezi pirátskými profesionály. Musíš ale platit příspěvky svým pirátským bratrům. Tvůj šlechetný dar pomůže naleznout lék pro mrzáky a pomůže také tisícům D.D.P. (Děti dospělých pirátů), aby získaly ten nejlepší výcvik pro jejich budoucí povolání. Ještě jednou díky za podporu."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:3bcc3904093809b0"
+msgstr "Tvůj poradce ti naznačil, že bys měl vyslat nějaké zvědy k ostatním ostrovům, abys zjistil něco o svých nepřátelích. Naštěstí pro tebe tento týden agentura Najmi-zvěda vyhlásila akci Dva-za-cenu-jednoho. Najal sis čtyři zvědy. Pohlédneš do tváří svých vojáků a vidíš skličující a beznadějné výrazy v jejich obličejích. \"Jste kopa opilých bláznů! Všechny jsem vás měl najmout jako trapné šašky,\" říkáš si v duchu."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:eb59acd9a8baa1e3"
+msgstr "Z výzvědné mise se vrátila pouze polovina zvědů. Jsou hrozně zbití a zkrvavení, že se sotva vlečou. Ostatní byli zajati a zjistili na vlastní kůži, co je to \"pohodlná židle\". Zvědové ti oznamují, že nepřátelé jsou mnohem silnější a je jich mnohem víc, než se předpokládalo. Jejich artilerie by nás snadno dokázala rozstřílet na cucky. Pochválil jsi zvědy za statečnost. Tvé oddíly stojí stranou a jen zírají s otevřenými ústy. Už je nemůžeš ani vidět - všechny je posíláš okamžitě pod studenou sprchu!"
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:81e76d168ce6b106"
+msgstr "Potkal jsi posla. Sedí na skále a odpočívá. Seskočil jsi z koně a přisedl k němu. Posel ti řekl, že přichází až z Erathie. Překvapením jsi skoro sletěl ze skály, na které jsi seděl. Muž tě udiveně pozoruje a pak se rozesměje.  \"Z Erathie?\" ptáš se pro jistotu ještě jednou. \"Ano,\" říká posel. \"Nesu hroznou zprávu pro sira Christiana. Neznáš ho náhodou?\" \"Pokračuj!\" přerušil jsi posla. \"Mohl bys mi říct, kde ho najdu?\" ptá se posel. \"Snad mohu. A co je v tom poselství?\" \"To ti mohu klidně říct.\" Posel vytáhl listinu ze svého vaku a rozvinul ji. Poselství je tak dlouhé, že když ho drží v rukou, druhý konec listiny se válí po zemi. \"Je poněkud... hmm... dlouhé,\" povídá váhavě posel. \"Stojí tady: Do Erathie se dostala zpráva, že když sir Christian vyrazil na zábavnou plavbu, dostal se i s posádkou do nějakých potíží. Aby se vyhnul smrti, spojil se sir Christian s piráty z Regny a doufá, že mu pomohou dostat se domů. Je to zatím správně?\" ptá se posel. Jsi zvědavý, jak se Erathie dozvěděla všechny tyhle podrobnosti. On odpovídá: \"Rybářské čluny vylovily několik zpráv v láhvích, na kterých bylo poselství. A to bylo podepsané samotným sirem Christianem.\" \"ZÁZRAK!\" křičíš radostí. Posel pokračuje. \"Teď přijde ta nepříjemná část. Piráti využívají sira Christiana k vyvražďování ostatních pirátských skupin. Tak získávají pod svou kontrolu jedno město za druhým a mohou shromažďovat suroviny, aby se připravili na válku proti královnině vojenské základně. Tak víš, kde najdu sira Christiana?\" \"Pokud chceš, já mu to poselství doručím osobně. Dej mi tu listinu. Dám ti za to nějaké zlato a jídlo. Tady je to pro tebe příliš nebezpečné.Postarám se, abys byl za svoji odvahu odměněn. Děkuji ti. Teď běž, odkud jsi přišel. A s nikým nemluv. A prosím... dávej na sebe pozor.\" Posel ti předal listinu, potřásl ti rukou a odběhl pryč. Sedl sis na skálu a přemýšlíš nad zprávami, které jsi zrovna slyšel. Máš současně radost i vztek. Jsi šťastný, že o tobě ví Erathie, a zároveň rozzlobený, že jsi byl takhle podle zneužit proti své vlasti. Začneš nahlas přemýšlet: \"Musím dokončit svůj úkol, ale tak, abych na sebe zbytečně nepřitahoval pozornost. Pak opustím toto místo a vyrazím chránit královninu vojenskou základnu. A nakonec se zadarmo dostanu domů... pokud přežiji.\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:4df52d320ade484c"
+msgstr "Pospěš si a čekej"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:bd1216b372ba7255"
+msgstr "K výhře tohoto scénáře stačí splnit jen 1 podmínku - sir Christian musí zůstat naživu po 4 měsíce. Během této doby bude čelit nepřetržitým útokům pirátů, kteří se proti němu spojili. Pokud sir Christian zemře, hra končí."
+
+msgctxt "scenario.3.object.73.62.0.box.message"
+msgid "fnv:bc01c9b7aee2c3d8"
+msgstr "Ve své zbrklosti jsi zvolil špatně."
+
+msgctxt "scenario.3.object.74.62.0.box.message"
+msgid "fnv:f3d51c0e8fecb666"
+msgstr "Okrádám takové, jako jsi ty. Chystej si svůj meč."
+
+msgctxt "scenario.3.object.75.62.0.box.message"
+msgid "fnv:02f9bdd398a6dcd3"
+msgstr "Zvolil jsi moudře. Přijmi mé požehnání."
+
+msgctxt "scenario.3.object.13.21.0.sign.text"
+msgid "fnv:27adc1e68bb7a4d0"
+msgstr "Krakatoa"
+
+msgctxt "scenario.3.object.29.14.0.event.message"
+msgid "fnv:662029987b0768eb"
+msgstr "Zde nezabiješ - pouze vyměníš drahocenné životy za potřebné poklady."
+
+msgctxt "scenario.3.object.102.34.0.sign.text"
+msgid "fnv:54a0da657013d59a"
+msgstr "Dostali jsme vzrušující hru!"
+
+msgctxt "scenario.3.object.85.9.0.sign.text"
+msgid "fnv:8558353a7d8c5525"
+msgstr ""
+"Dostali jsme všechno, co chceš,\n"
+"víme všechna jména."
+
+msgctxt "scenario.3.object.45.35.0.monster.message"
+msgid "fnv:aefaf595e8d1e4a7"
+msgstr "Je nádherný den, jako stvořený pro procházku po pláži. Několik kyklopů ti však brání v cestě. \"To je naše pláž,\" zabručel jeden z nich. Ty se jen usmíváš. \"Co vidíš jedním okem? Myslíš, že mě zastavíš? Uhni z cesty, tupče!\" Vytasil jsi svůj meč."
+
+msgctxt "scenario.3.object.91.33.0.sign.text"
+msgid "fnv:e108d70ec093c5aa"
+msgstr "Vítej v džungli"
+
+msgctxt "scenario.3.object.71.30.0.bottle.text"
+msgid "fnv:0374361c24a24a3d"
+msgstr "Doufám, že někdo vyloví mé poselství v láhvi."
+
+msgctxt "scenario.3.object.47.101.0.event.message"
+msgid "fnv:03f80d1582cab572"
+msgstr ""
+"Pozor!\n"
+"Ztracené předpeklí."
+
+#. missing: the release has another map here
+msgctxt "scenario.3.object.41.101.0.event.message"
+msgid "fnv:b3de15ad7776773a"
+msgstr ""
+
+msgctxt "scenario.3.object.44.106.0.event.message"
+msgid "fnv:c48b9c7ef0cb4da7"
+msgstr "Pozor na ďábelský trojúhelník"
+
+msgctxt "scenario.3.object.16.57.0.bottle.text"
+msgid "fnv:e450ef7ffd836ada"
+msgstr "Pomoz mi myslet. Jsem trochu jiný."
+
+msgctxt "scenario.3.object.67.28.0.event.message"
+msgid "fnv:4fe3f8f6f4afb68f"
+msgstr "U tržiště sis povšiml kůlny. Dojdeš k ní a vidíš, že je zamčená. Jdeš na tržnici a chceš po majiteli klíč. Majitel se ohnul přes pult a dívá se na tebe opileckýma očičkama. Klíč, jak vidíš, leží na polici. Majitel jej potěžkal a říká: \"Tohle je klíč od kůlny. NEZTRAŤ HO!\""
+
+msgctxt "scenario.3.object.47.43.0.monster.message"
+msgid "fnv:3a11fca4f14df3ec"
+msgstr "\"Hej, hej!\""
+
+msgctxt "scenario.3.object.74.66.0.sign.text"
+msgid "fnv:9775df66254cda0b"
+msgstr "Vyber si jednu skříňku. Kteroukoliv. Která se ti nejvíc líbí. Dvě skříňky obsahují trest, bolest a bídu. Třetí je plná... Nakonec uvidíš sám."
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:07336b2467fcd35b"
+msgstr "Pokud by se tě někdo zeptal, komu bys v tuto chvíli slíbil věrnost, odpověděl bys: \"Komukoliv, kdo mě dostane domů.\" Když ses učil poblíž erathijské pohraniční pevnosti, zjistil jsi, jak naplánovat útěk. Po splnění svého úkolu jsi uprostřed noci opustil špinavé piráty a následující ráno jsi dorazil k erathijské pohraniční pevnosti. Nestaráš se o to, že tato pohraniční pevnost bude terčem příštího útoku tvých dřívějších pirátských spojenců. Čtyři okolní ostrovy, které obklopují ostrov s pohraniční pevností královny Catherine, kdysi dobře chránily hlavní ostrov. Teď jsou okolní ostrovy v rukou pirátů, kteří se chystají obsadit i poslední ostrov. Královna Catherine chce navštívit tento ostrov za čtyři měsíce. Musíš si udržet piráty od těla, dokud nedorazí posily od královny Catherine."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:c2f106fe32348340"
+msgstr "Na obzoru se objevila loď královny Catherine. Regnanští piráti ji zpozorovali také a hned se chystají k odplutí. Vědí, že teď by už proti královskému vojsku neměli žádnou šanci. Takovou dobrou zprávu jsi již dlouho neslyšel. Už se nemůžeš dočkat horké koupele a výletu po moři."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:a0ad79a3b06b087e"
+msgstr ""
+"Z Agoura Hills k nám vítr sci-fi příběh nese\n"
+"Tak poslouchejte a sedněte si zpět\n"
+"Všichni se teď přeneseme\n"
+"Na palubu lodě Nový svět\n"
+"\n"
+"Velký Mike nám byl mocným tátou\n"
+"Ryan nás blbnul a s ním pět dalších\n"
+"Měli jsme s nimi trpělivost svatou\n"
+"V pěti nekonečných měsících (v pěti nekonečných měsících)\n"
+"\n"
+"Hromový potlesk!!!\n"
+"\n"
+"Slyšíme našich fandů smích\n"
+"Hrad Forge nám neprošel\n"
+"A bez návrhů odvážných\n"
+"Datadisk by nikdy nevyšel (datadisk by nikdy nevyšel)\n"
+"\n"
+"Datadisk se začal nakládat\n"
+"Všichni nám s tím píchli\n"
+"Srpnová vedra dala nám zabrat\n"
+"Ale fanoušci konečně ztichli\n"
+"\n"
+"Teď už můžem oslavovat\n"
+"Nikdo z nás neschází\n"
+"A vy jste si mohli zahrát\n"
+"Tenhleten  Meč zkázy!\n"
+"\n"
+"Učinkovali:\n"
+"\n"
+"Profesor..................................Greg Fulton\n"
+"Mr. Howell................................David Botan\n"
+"Mrs. Howell (a.k.a. Lovey)........Walter Johnson\n"
+"Ginger.......................................Marcus Pregent\n"
+"Mary Ann..................................Jennifer Bullard\n"
+"Skipper.....................................Michael Wolf\n"
+"Gilligan......................................Ryan Den"
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:2b1952f302f7dd08"
+msgstr "Tento týden byl v pohodě. Doufáš, že tě piráti nechají na pokoji, ale štěstí ti příliš nepřeje. Konec konců, tvůj tříhodinový výlet se změnil v neustálou bitvu o holý život. Rád bys věděl, jakou cenu má tvůj život. Nějaký alchymista by ti možná řekl, že 38 měďáků. Za to by sis mohl pořídit tak laciné pivo, kus sýra a bochník chleba. Zapudil jsi chmurné myšlenky a doufáš, že pro královnu Catherine máš větší cenu. Mnohem větší."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:821c5879d811a126"
+msgstr "Vypadá to, že někdo vymyslel ty hloupé teleporty kvůli tomu, aby ti znepříjemnil život. Po několika neúspěšných pokusech je zničit přemýšlíš, co bys nimi měl udělat. Vlčí nájezdníci je zkoušeli rozkousat, ale pouze je oslintali. Zlobři je zkusili rozmlátit svými kyji, ale povedlo se jim uštípnout akorát kus skály. Alespoň ti přibylo nějaké kamení. Ostatní bojovníci se radši nepokusili o nic."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:17e01adab280ebb3"
+msgstr ""
+"Zdá se, že piráti to myslí vážně. Zatím nic nepodnikají. Několik jsi jich zahlédl, ale zatím to vypadá, že jen slídí kolem.\n"
+"Když si všimli, že je sleduješ, propadli panice. Zůstali stát a začali si ukazováky a palci ve tvaru \"L\" ukazovat na hlavu. Pak se ušklíbli a utekli. Předpokládáš, že je to druh nějakého místního pozdravu. Tvá vojska se to brzy naučila a zdraví je stejným způsobem. Když je pozdravíte tímto gestem, piráti z toho mají velkou radost. Pustil jsi to z hlavy a život běží v starých kolejích."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:f20fd20210b9e46e"
+msgstr ""
+"Objevení nepřátel je velice závažnou událostí. Zkoušíš o tom přesvědčit gobliny.\n"
+"\"Potřebujeme vědět, jak je na tom nepřítel,\" říkáš.\n"
+"\"Už na tom pracujeme. Hodně zubů, ostré drápy. Hodně zbraní.\" Odpovídá jeden z goblinů.\n"
+"\"Dobře, ale kolik?\" trpělivě se vyptáváš dál.\n"
+"\"Hodně, pane,\" odpovídá s vážnou tváří.\n"
+"\"Potřebuji vědět číslo,\" snažíš se ho přesvědčit.\n"
+"\"Dobře. Jako třeba šest?\" ptá se goblin.\n"
+"\"Co šest?\"\n"
+"\"Nevím, pane. Ty jsi chtěl nějaké číslo.\"\n"
+"\"Chci vědět počet nepřátel.\"\n"
+"\"Dobrá, tak přes šest.\"\n"
+"\"Ne, ne, ne! Potřebuji přesný počet!\"\n"
+"\"Čeho?\"\n"
+"\"Oddílů.\"\n"
+"\"Pane, vy nevíte, kolik oddílů máte?\"\n"
+"\"Samozřejmě že vím\"\n"
+"\"Tak proč se na to ptáte mě, pane?\"\n"
+"\"Chci vědět počet nepřátelských oddílů.\"\n"
+"\"Tak se jich zeptejte, pane.\"\n"
+"\"To právě chci, abys zjistil. Ty pitomý inteligente!\"\n"
+"\"Uuummmm... Ne.\"\n"
+"\"Co?\"\n"
+"\"Pane, dávám si pauzu na kafe. Měl jste mi to říct před deseti minutami.\"\n"
+"Všichni goblini odešli a nechali tě stát s otevřenou pusou. Stojíš tam jak opařený. Pak se bezmocně rozpláčeš."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:c6b7d889c7be496c"
+msgstr "Potkal jsi starou ženu a slušně jsi ji pozdravil: \"Dobrý den, babičko.\"  Ona se zastavila, těžce se opírajíc o hůlku. Zašilhala na tebe a říká: \"Chlapče? Kdes byl? Proč jsi nenapsal nebo neposlal posla? Dokonce ani potom, co jsem ti minulou zimu upletla vlněné ponožky.\" Začíná přednášku a plísní tě, že ji zanedbáváš. Radši rezignuješ a pokoušíš se jí vysvětlit, že nejsi její vnuk, protože s každou její výčitkou se ti snese na hlavu její hůl. Asi po hodině se konečně unavila a žádá tě, abys ji doprovodil domů. Zaplatil jsi jednomu bojovníkovi 50 zlatých, ať ji radši doprovodí on."
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:7b3f5afde1542b67"
+msgstr ""
+"Jednu noc se ve tvém táboře záhadně objeví asi 12letý kluk. Říká, že se připravuje na to, aby zastával důležité místo u královského dvora. Odmítá sdělit bližší podrobnosti, ale ty se domníváš, že se pravděpodobně chce stát členem osobní ochranky.\n"
+"Uprostřed noci tě probudil štěkot. Vztekle vyskočíš z postele a rovnou do vlněné pokrývky namazané medem. Uvědomíš si, že vesničané na ostrově používají medem namazané pokrývky na chytání hmyzu. Vymotáš se z pokrývky, klopýtneš a znovu upadneš. Hromada sena se zdá být velmi měkká, ale jak jsi ulepený od medu, seno se ti lepí po celém těle. V hrůze začneš křičet a vyběhneš ze stanu. Tam zrovna kuchařka čistí velký hrnec. Rozeběhla se k tobě, křičí a mává rukama jako velký růžový pták walla walla. O několik minut později se probereš s velkou boulí na hlavě. Prohledáš tábor a zjistíš, na jaké místo u dvora se ten povedený kluk připravuje - bude z něho dvorní šašek."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:7e4c0fdc60368762"
+msgstr "Konec vyjednávání "
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:d0e70f6b242f8dbb"
+msgstr "Sir Christian musí porazit všechny nepřátele, během bojů nesmí zemřít. K tomuto úkolu se mu povedlo získat jednoho spojence, který má malý hrad v severozápadní části ostrova. Christian může postoupit na 16. úroveň a do dalšího scénáře si přenáší své zkušenosti, schopnosti a kouzla."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.39.39.0.sign.text"
+msgid "fnv:702f7cba0c91b991"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.41.34.0.sign.text"
+msgid "fnv:cc4248de4b5b8de2"
+msgstr ""
+
+msgctxt "scenario.4.object.50.37.0.sign.text"
+msgid "fnv:a4a64843ca54e735"
+msgstr "Venice III - byl jsem tady."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.52.51.0.sign.text"
+msgid "fnv:d02585bf43630272"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.10.2.0.sign.text"
+msgid "fnv:53a427bafe648b5a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.15.16.0.sign.text"
+msgid "fnv:847a8ebe44d84564"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.10.50.0.sign.text"
+msgid "fnv:d2bd1fe7bc98f237"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.17.44.0.sign.text"
+msgid "fnv:78f17e59fc506324"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.21.38.0.sign.text"
+msgid "fnv:85ea6f57e4eb9605"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.64.51.0.sign.text"
+msgid "fnv:d02598bf436322bb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.65.58.0.sign.text"
+msgid "fnv:12c467ff813ca32c"
+msgstr ""
+
+msgctxt "scenario.4.object.57.68.0.sign.text"
+msgid "fnv:1f4cb884687a38e5"
+msgstr "Malibu III - byl jsem tady."
+
+msgctxt "scenario.4.object.13.58.0.sign.text"
+msgid "fnv:20f99885227bbbcc"
+msgstr "Zuma IV - byl jsem tady."
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.65.31.0.sign.text"
+msgid "fnv:36c587e921ff269f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.4.object.18.6.0.sign.text"
+msgid "fnv:f49d724efb91a300"
+msgstr ""
+
+msgctxt "scenario.4.object.63.27.0.sign.text"
+msgid "fnv:dae0ac831f1f7387"
+msgstr "Waikiki II - byl jsem tady."
+
+msgctxt "scenario.4.object.24.63.0.sign.text"
+msgid "fnv:1da69852dd6a9c95"
+msgstr "Zuma V - byl jsem tady."
+
+msgctxt "scenario.4.object.29.59.0.sign.text"
+msgid "fnv:ed6ff90aae43f06b"
+msgstr "Pozor na oblast 51."
+
+msgctxt "scenario.4.object.48.60.0.sign.text"
+msgid "fnv:0dbf55f3bd0ef3a4"
+msgstr "Malibu II - byl jsem tady."
+
+msgctxt "scenario.4.object.7.10.0.sign.text"
+msgid "fnv:0ae5dabbc98cbd8c"
+msgstr "Muscle Beach II - byl jsem tady."
+
+msgctxt "scenario.4.object.64.16.0.event.message"
+msgid "fnv:4542ed2f3d305eb7"
+msgstr "Díváš se na moře a sníš s otevřenýma očima o domově. Náhle ti padne zrak na zem. Sehneš se a zvedneš malý balíček, zabalený ve špinavém kusu pergamenu. Všimneš si provázku, u kterého je nápis \"zde táhnout\", a tak to uděláš. Opatrně jsi balíček rozbalil."
+
+msgctxt "scenario.4.object.38.16.0.event.message"
+msgid "fnv:c2832ef45ef36e9e"
+msgstr "Při cestě lesem tvůj kůň zakopl o malou dřevěnou skříňku. Slezl jsi z koně a zvedl jsi skříňku, aby ses podíval, co je uvnitř. Po mnoha pokusech se ti ji nakonec povedlo otevřít a uvnitř jsi našel šest láhví piva."
+
+msgctxt "scenario.4.object.32.27.0.event.message"
+msgid "fnv:38e5495885c70651"
+msgstr "Z křoví u cesty se najednou ozve šramot. Spolu se svými oddíly jsi padl k zemi. Kolem je však ticho, a tak se začínáš opatrně rozhlížet. Náhle přiletí kámen a praští tě rovnou do kebule. Upadl jsi do bezvědomí. Po několika hodinách se konečně probereš. Tví bojovníci ti ukazují lístek, do kterého byl kámen zabalený. Stojí tam: \"Hlídáme každý tvůj pohyb. Tvůj i tvé malé armády. Máme nádherné hlavní město a můžeme v něm žít šťastně, alespoň po nějakou dobu. Pokud se budeš cítit v ohrožení, můžeš nás tam navštívit. P.S. Dávej si pozor na létající kameny.\""
+
+msgctxt "scenario.4.object.27.49.0.event.message"
+msgid "fnv:15f853885e17c271"
+msgstr "Náhle se zastavíš. \"Všechno v pořádku, pane?\" ptá se tě jeden z rádců. \"Nemáte tušení, do čeho jsem právě šlápl,\" odpovídáš."
+
+msgctxt "scenario.4.object.32.55.0.event.message"
+msgid "fnv:886d4abbfd53f9f4"
+msgstr "Přiblížil ses k městské bráně a zaslechl jsi, jak dvě dívky klevetí. \"Již si někdy viděla sira Christiana? Je to takový snílek!\" Jedna z nich říká: Jsi blázen? On se dokonce myje! To není normální! Není jako my ostatní.\" Druhá na to: \"Je to surovec. Zvíře v lidském těle. Je mimořádně odpudivý. Tobě se snad líbí?\" \"Ano, máš pravdu,\" říká se smíchem první dívka. Rozesmály se a odcházejí pryč. Dáváš dohromady své rozbité ego a pokračuješ dál."
+
+msgctxt "scenario.4.object.43.35.0.monster.message"
+msgid "fnv:5a83ad922dcef3d6"
+msgstr "Prosím dovolte mi, abych se vám představil. Jmenuji se Dushnar. Rád bych pochválil vaši dokonalost a projevil vám vděk za postavení hradu v naší domovině. Můj krajan mi o vás všechno řekl. Stydím se za svoji vlast a prosím vás o odpuštění. Přál bych si připojit se se svým vojskem k vaší armádě.\""
+
+msgctxt "scenario.4.object.38.24.0.box.message"
+msgid "fnv:be7e13bfceff5c37"
+msgstr "NEDOSTANEŠ NIC! ZEMŘEŠ! DOBRÝ DEN, PANE!"
+
+msgctxt "scenario.4.object.5.51.0.event.message"
+msgid "fnv:6374131278647a2f"
+msgstr "Přistoupil k tobě vetchý stařík s hůlkou. Zastavil jsi a zdravíš starého gentlemana. Podíval se na tebe s nenávistí a říká: \"Matka ti to asi nikdy neřekla. Určitě ti nikdy neřekla pravdu o tvém otci! Já jsem tvým otcem!\" Šokovaný se nevěřícně díváš na staříka. \"Že nemám sestru dvojče?\" ptáš se ho. Pro změnu teď zírá on a říká: \"Vezmi si tohle.\" Podá ti něco ze svého pláště a rozplyne se.\""
+
+msgctxt "scenario.4.object.27.31.0.event.message"
+msgid "fnv:3e7b6b9cec2134fe"
+msgstr "Zastavil tě mladý rytíř. \"STÁT!\" zvolal. \"Tudy nesmíš. Rozumíš? Pokud budeš pokračovat dál touhle cestou,\" ukazuje rukou, \"čeká tě hrozný konec. A jestli půjdeš tamtudy,\" ukazuje další cestu, \"nikdy nedorazíš tam, kam chceš! Nebuď blázen a vrať se okamžitě zpět! JDI! JDI!\" Vysmál ses rytíři a pokračuješ dál. Než odejdeš, hodíš mu pár zlaťáků. Bereš to jen jako dramatický výstup, který si tu rytíř nacvičoval do Shakespearova dramatu."
+
+msgctxt "scenario.4.object.48.63.0.event.message"
+msgid "fnv:d8bc121ddd761b78"
+msgstr "\"Ooohhh, to je něco,\" směješ se. \"To ale trvalo, než postavili nějakou posádku. Pochopitelně že ji nemohli postavit, zatímco jsem stavěl hrad.\" Zakroutil jsi hlavou a pokračuješ: \"Pamatuji si, jak to tu vypadalo předtím. Soudě podle jejich konání to jsou blázni. Nebo nepovažují za důležité, aby postavili pořádnou stráž.\" Cítíš se spokojený sám se sebou. Náhle tě něco bodne do zad. \"Nemám v úmyslu rušit tvé úvahy, pane, ale můžeme pokračovat dál?\" ptá se jeden z tvých mužů. \"Mám mladou ženu a vychlazené pivo čeká.\""
+
+msgctxt "scenario.4.object.48.33.0.event.message"
+msgid "fnv:7e170a84a17ca0b2"
+msgstr "Přistoupil k tobě ustrašený obchodník. \"Utíkejte, pane! Zachraňte si život!  Od jihu se blíží domorodci. Musíte se rychle dostat na svou základnu a připravit se na válku! Vemte si to!\" Podává ti zelený čtyřlístek. \"Přinese vám štěs...\" Odněkud přiletěl šíp a zabodl se do stromu mezi tebou a obchodníkem. Na stromě je šípem připíchnutý lístek, na kterém stojí: \"BOJ SE! HODNĚ SE BOJ!\""
+
+msgctxt "scenario.4.object.47.19.0.event.message"
+msgid "fnv:ceaec9ea3fd9df7f"
+msgstr "\"Stát!\" Obklopila tě skupina ještěrčích bojovníků. Jeden z nich promluvil: \"Udělej nám laskavost a obejdi toto místo.\" Na chvíli se odmlčí a pak řekne. \"Jinak to budu tvoje poslední kroky ve tvém ubohém životě.\""
+
+msgctxt "scenario.4.object.30.22.0.monster.message"
+msgid "fnv:cba0680d3cf48c03"
+msgstr "\"Zabil jsi mého bratra. Připrav se na smrt!\""
+
+msgctxt "scenario.4.object.29.10.0.event.message"
+msgid "fnv:03a962fb46cfbbaa"
+msgstr "Nemůžeš uvěřit vlastním očím. Stojí tam stromový strážce a přikládá na obrovský oheň z kupy klestí. \"Je vám zima, pane, huh...?\" ptáš se ho. \"Ne, není mi zima, ty nepatrný červe! Zničil jsem všechny své soky!\" říká stromový strážce. Náhle se k tobě otočí. \"Byl jsi už někdy ženatý?\" \"Noo... ve skutečnosti, nebyl,\" odpovídáš. \"Tak to bys potom nerozuměl věcem kolem tchýně.\" Strom se otočil a začal opět házet klestí na oheň. Pak tě pozval na pražené oříšky a ty jsi přispěl pár láhvemi piva."
+
+msgctxt "scenario.4.object.40.32.0.event.message"
+msgid "fnv:39ca4eaf368fc971"
+msgstr "Po setkání se svými novými spojenci jsi znova našel důvěru v sebe sama. Dopil jsi poslední láhev piva a vydáváš se na cestu do nového domova - mimo tvůj skutečný domov. Z něho budeš ničit vše, co jsi právě postavil pro své staré 'spojence'."
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:9dc854e64bf2c95c"
+msgstr "Domorodci byli tak nadšeni úspěchem sira Christiana, že úplně zapomněli na slib, že mu pomůžou. Dny a noci oslav se protáhly na týdny nekonečných večírků. Když jim sir Christian připomněl vzájemnou dohodu, jen se smáli a řekli mu, aby jim políbil místo, kde záda ztrácejí své slušné jméno. Sir Christian opustil oslavy a vydal se do putyky zapít svůj stesk po domově. Když seděl u baru a koukal do sklenice piva, ucítil náhle na krku nůž. \"Pomalu se otoč.\" Poslechl a uviděl tvář poraženého vůdce ze severního města. Začal přemýšlet tak rychle, nakolik mu to jeho alkoholem zatemněný mozek dovoloval. \"Můžeme si promluvit?\" zeptal se. Vůdce a jeho bojovníci si sedli kolem sira Christiana a on jim vysvětlil svou situaci. Nejdříve ho podezírali, že má něco za lubem, ale pak se shodli, že sir Christian představuje pro tento ostrov příliš velké nebezpečí. Po dlouhém a vášnivém jednání, které bylo zalito množstvím piva, se nakonec dohodli. Pokud sir Christian zničí ty hnusné domorodce na jihu, pomůžou mu opustit ostrov. Aby se však sir Christian zabezpečil před zradou, prosadil, aby byla smlouva podepsána krví vůdce a jeho vlastní."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:ebe488e7cf294b99"
+msgstr ""
+"Při cestě k novým společníkům třídíš své myšlenky, hlavně co se týká strategie. Jen tak budeš moci splnit svůj úkol. Alespoň se ti na téhle cestě zahojí všechny rány a modřiny, které jsi získal v předchozích bojích (a to nemluvíš o bolení hlavy z množství vypitých láhví silného piva značky Redwood Pale Ale). Sáhl jsi do batohu a vytáhl jednu láhev. Na etiketě čteš:\n"
+"REDWOOD PALE ALE.\n"
+"Najednou tvůj kůň zakopl a tys z něj sletěl do křoví. Před očima ti proběhl celý tvůj dosavadní život a ty přísaháš na hrob svého dědečka, že už nikdy nebudeš pít."
+
+msgctxt "scenario.4.event.3.message"
+msgid "fnv:4890ecefff66b5b7"
+msgstr "Tví stateční zvědové se vrátili! Do nosu tě však praštil strašně odporný zápach. Čím více se zvědové přibližují, tím více zápach sílí. Když vidíš jejich rozcuchané vlasy a otrhané šaty, začínáš pochybovat o spolehlivosti zvědů. Jeden z nich začíná mluvit: \"Pane. My, tví stateční zvědové, jsme se vrátili...\" Mohutné říhnutí přeruší jeho řeč. Zvěd se zapotácel a začal se šťourat v uchu. \"Smrdíte, jako byste vyšli z prasečího chlívku.\" Říkáš jim. \"Pane. Jistě znáte naše spojence, pane,\" říká zvěd ztěžklým jazykem a opět si mohutně krkne. Začal mluvit další zvěd. \"Mnoo... Nepřátelé staví svá města a nooo... shromažďují silnou armádu. Hyk!\" \"Tak pokračujte,\" říkáš \"a řekněte mi něco, co ještě nevím! Vy ožralá prasata!\"  Zvědové padli na zem a řvou smíchy, když odcházíš pryč a vztekle si mumláš: \"Příště radši najmu někoho z agentury Najmi-zvěda.\""
+
+msgctxt "scenario.4.event.4.message"
+msgid "fnv:de94ef8c70637c19"
+msgstr "Další k zbláznění horký den. Horké slunce z vás vysává všechny síly. Zastavil ses, sedl na zem a odpočíváš. Náhle se k tobě přiblíží dvě nádherné a skromně oblečené ženy a podávají ti 12 láhví piva značky Genuine Draft Ale. Rychle jednu láhev otvíráš. Pak sis začal prohlížet ženy. Jedna z nich na tebe mrkla, pohladila tě rukou po rtech a pak se dotkla svých rtů. Vyskočil jsi ze země a utíkáš pryč. Ještě nikdy ses nebavil s tak krásnými ženami. Ruce ti zvlhly a zažíváš dosud nepoznaný pocit. \"To musí být láska!\" zakřičel jsi. Otevřel jsi další láhev a náhle začal od severu foukat čerstvý větřík. Přináší úlevu z toho horka. Začínáš pomalu pít. Vítr zesílil a přináší s sebou vločky sněhu. \"Tak to už je příliš.\" Pokřikuješ opět: \"Jsem zamilovaný! Nebo je to příliš silné pivo!\" Vydáváš se zpět k svým oddílům."
+
+msgctxt "scenario.4.event.5.message"
+msgid "fnv:65b8c2581fd4ea88"
+msgstr "Tví rádcové ti naznačují, že bys měl vyslat zvědy, aby zjistili o nepříteli nějaké informace. Připadá ti to jako dobrý nápad, a tak jsi určil ze svých bojovníků čtyři \"dobrovolníky\", aby zjistili o nepříteli co nejvíce informací. Nařídil jsi jim, ať se vrátí do pěti dnů."
+
+msgctxt "scenario.4.event.6.message"
+msgid "fnv:819711f0b10fb057"
+msgstr ""
+"Zahlédl jsi mladou bojovnici, která je otočena zády k tobě. Zdá se, že si opravuje své brnění. Když jsi zahlédl její krásnou tvář, zoufale se snažíš najít způsob, jak si ji zapamatovat. Od doby, co jsi minulý týden četl v putyce příručku \"Jak sbalit hezkou válečnici\", se cítíš trochu jistější. Pomalu se k ní blížíš a zkoušíš jednu z \"nikdy neselhávajících rad\" z knihy.\n"
+"\"Nepotkali jsme se náhodou vloni ve městě Psychus?\"\n"
+"Dívka neodpovídá. Možná že tě neslyšela. Vítr v korunách stromů je dost hlučný. Nikdy jsi toto místo neměl rád. Přemýšlíš o další větě, kterou jistě dobudeš její srdce. Přistupuješ blíž, abys měl jistotu, že tě uslyší, a říkáš.\n"
+"\"Každou sekundu, každé hodiny, v každém dnu, jako je tento, mě tisíce nožů bodá do srdce. Toužím po tobě bez ustání;  tak silně, že je můj smutek nekonečný. Pohled do tvých blankytných očí mě přivádí k šílenství. Toužím po tvém objetí, jako ztracené dítě ve tmě touží po matčině náručí.\"\n"
+"Znovu nic. Jako bys nic neřekl. Poklepal jsi jí na rameno. Bojovnice náhle vyskočila s nožem v ruce.\n"
+"\"Mohu vám pomoci?\" ptá se.\n"
+"\"Zdravím vás, slečno. Jmenuji se sir...\"\n"
+"\"Co?\" přeruší tě.\n"
+"\"Jmenuji se...\"\n"
+"\"Co? Neslyším vás,\" říká dívka hlasitěji než předtím.\n"
+"Ty křičíš: \"JMENUJI SE SIR...\"\n"
+"\"Vydržte chvíli!\" opět tě přeruší. Sahá si do uší a něco z nich vytahuje.\n"
+"\"Promiňte. Nosím tyto ucpávky proti nebezpečnému hmyzu, aby mi nic nevlezlo do uší. Co jste to říkal?\n"
+"Stojíš před ní a jen zíráš na tu nádheru. V hlavě se ti honí tisíce myšlenek, jak si zoufale zkoušíš vzpomenout na nějakou dobrou radu z knihy.\n"
+"\"Jak mám proboha chodit s mužem, který neumí ani ceknout?\"\n"
+"Sklopila ruku s nožem a usmála se na tebe. Zrudnul jsi až ke kořínkům vlasů a nevíš, co si počít. V zoufalém pokusu udržet konverzaci zkoušíš ještě jednou.\n"
+"\"Uh... Chcete něco přeříznout?\"\n"
+"\"Sprosťáku! Jedno vím jistě. Nechci mít nic společného s tvými zvrácenými představami!\" Vrazila ti pořádnou facku, vyskočila na koně a odjela."

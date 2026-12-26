@@ -4,7 +4,8 @@
 
 [Header](#header) / [Players](#player-slots) / [Objectives](#victory-and-loss) /
 [Hero defaults](#before-the-terrain) / [Terrain](#terrain) /
-[Templates](#templates-and-placement) / [Events](#timed-events-and-end-of-map)
+[Templates](#templates-and-placement) / [Events](#timed-events-and-end-of-map) /
+[Translations](#translations)
 
 The game lists `.h3m` scenarios and `.tut` tutorials separately in
 [scenario selection](../../src/Game/singleselectionwindow.cpp). Both
@@ -289,3 +290,21 @@ record. The map reader ends after the events. Compare the last writes in
 [the editor](../../src/Editor/GameMap.cpp) and
 [the generator](../../src/Editor/rmg.cpp) before treating a missing
 trailer as truncation.
+
+## Translations
+
+This port reads one more section, after the trailer in the same gzip stream. It
+names the map's own language and holds its texts in others. The original game
+and editor stop before it, and the editor's next save leaves it out.
+
+```text
+   end of the map's data
+   catalog       UTF-8 text, one line for each translation
+   size:u32      of the catalog
+   check:u32     CRC-32 of the catalog
+   version:u32   1
+   "H3MTEXTS"    the last eight bytes of the stream
+```
+
+The catalog's lines, the code of each text and how the game chooses among several
+translations are in [the texts of maps](../map-texts.md).

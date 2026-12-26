@@ -3,18 +3,16 @@
 #include "text.h"
 #include "bitset_iterator.h"
 #include "map_io.h"
+#include "language.h"
+#include "owntext.h"
 #include <algorithm>
 #include <ctype.h>
-#include <direct.h>
-#include <io.h>
-#include <fcntl.h>
 #include <functional>
 #include <math.h>
 #include <memory>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
 
 #include "gamecontext.h"
 #include "includes.h"
@@ -24,6 +22,7 @@
 #include "victorylossconditions.h"
 #include "customcampaign.h"
 #include "difficulty.h"
+#include "drawfix.h"
 #include "game.h"
 
 #include "adventuremapwindow.h"
@@ -52,6 +51,7 @@
 #include "remote.h"
 #include "netmsg.h"
 #include "resourcedisplay.h"
+#include "charset.h"
 #include "resourcemanager.h"
 #include "savegame.h"
 #include "soundmgr.h"
@@ -61,6 +61,10 @@
 #include "viewarmywindow.h"
 #include "winfile.h"
 #include "winmgr.h"
+#include "Platform/Notice.h"
+#include "Platform/Random.h"
+#include "Platform/Folder.h"
+#include "Platform/OpenFile.h"
 
 // Four-creature dwellings use one row each for elementals and golems.
 TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
@@ -142,8 +146,8 @@ void DebugOut(char* format, ...)
     va_start(args, format);
     vsprintf(buffer, format, args);
     va_end(args);
-    OutputDebugString(buffer);
-    OutputDebugString("\n");
+    platform::debugOutput(buffer);
+    platform::debugOutput("\n");
 }
 
 bool InitializeRandomTavernText()
@@ -177,7 +181,7 @@ void HeroExtra::initialize(THeroID heroId)
     // well.
     bCustomArtifacts = false;
     m_hasCustomBiography = false;
-    m_biography = std::string();
+    m_biography = MapText();
     m_sex = MAP_HERO_DEFAULT_SEX;
     m_customSpells = false;
     m_customPrimarySkills = false;
@@ -900,6 +904,8 @@ void playerData::Init()
     puzzle_guess.y = -1;
     puzzle_guess.z = -1;
 
+    // A saved game holds the resources of absent players too.
+    memset(resources, 0, sizeof(resources));
     memset(&ai, 0, sizeof(ai));
     i32 hc;
     for (hc = 0; hc < HERO_SLOT_COUNT; ++hc)
@@ -969,7 +975,7 @@ bool playerData::add_garrison_hero(town* our_town)
 // The final byte of cName is left untouched.
 void playerData::SetName(char* cNewName)
 {
-    strncpy(cName, cNewName, kMaxPlayerNameLength);
+    CharacterSet::copy(cName, cNewName, kMaxPlayerNameLength);
 }
 
 void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
@@ -1500,16 +1506,36 @@ bool playerData::IsHuman() const
 }
 
 // Replace the default human or computer name with the player's color.
-// Capitalization changes the stored name too.
-char* playerData::GetName()
+// Capitalization changes the stored name too. The default name of another
+// language, which the settings can hold, is shown as the color and kept.
+const char* playerData::GetName()
 {
     if ((!IsHuman() && stricmp(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
-        (IsHuman() && !stricmp(cName, "Player"))) {
+        (IsHuman() && !stricmp(cName, language::Tr("player.default_name")))) {
         strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);
-    return cName;
+    return has_typed_name() ? cName : language::ColorName(color);
+}
+
+// The name that is typed on this computer is kept in its settings, so one who
+// is called Rosa stays that under the pink flag.
+bool playerData::has_color_name() const
+{
+    return language::IsColorName(cName, color)
+        && !(IsHuman() && stricmp(cName, gConfig.cNetName) == 0);
+}
+
+bool playerData::has_typed_name() const
+{
+    return !has_color_name() && !language::IsDefaultPlayerName(cName, IsHuman());
+}
+
+const char* playerData::get_shown_name() const
+{
+    return has_color_name() ? language::ColorName(color)
+                            : language::PlayerName(cName, IsHuman());
 }
 
 void playerData::guess_grail_location(i32 player_id)
@@ -1776,7 +1802,7 @@ THeroID game::GetNewHeroId(i32 playerPos, THeroClass excluded,
     i32 aligned_count;
     i32 choice;
 
-    ZeroMemory(counts, sizeof(counts));
+    memset(counts, 0, sizeof(counts));
 
     // Retail bug: A negative player gives alignment -1. The mask checks
     // below handle player -1, but this earlier lookup reads the First Aid
@@ -2002,6 +2028,20 @@ i32 game::saveString(TAbstractFile* outfile, std::string& s)
     }
 
     return size;
+}
+
+i32 game::loadString(TAbstractFile* infile, MapText& text)
+{
+    std::string original;
+    i32 size = loadString(infile, original);
+    text = original;
+    return size;
+}
+
+i32 game::saveString(TAbstractFile* outfile, const MapText& text)
+{
+    std::string original = text.original();
+    return saveString(outfile, original);
 }
 
 i32 game::SaveRumours(TAbstractFile* outfile)
@@ -2259,8 +2299,9 @@ i32 t_save_game_header::save(TAbstractFile* outfile)
     write_long(outfile, version);
     write_long(outfile, m_gameType);
 
-    // Retail bug: the 32 reserved bytes are written uninitialised, and so
-    // is the file-name buffer's tail below.
+    // The original writes what the memory held here and behind the file name
+    // below.
+    memset(compatibilityBuffer, 0, sizeof(compatibilityBuffer));
     count = outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer));
     if (count < sizeof(compatibilityBuffer))
         return -1;
@@ -2274,6 +2315,7 @@ i32 t_save_game_header::save(TAbstractFile* outfile)
     if (m_campaignGame)
         m_campaign.write(outfile);
 
+    memset(fileNameBuffer, 0, sizeof(fileNameBuffer));
     strcpy(fileNameBuffer, m_fileName.c_str());
     outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
 
@@ -2297,7 +2339,7 @@ i32 t_save_game_header::load(TAbstractFile* infile)
 
     if (!inputWasProvided) {
         openedName = gpGame->sSetup.cFilename;
-        chdir("games");
+        platform::changeFolder("games");
         try {
             ownedInput = std::auto_ptr<TGzFile>(
                 new TGzFile(openedName.c_str(), "rb"));
@@ -2308,7 +2350,7 @@ i32 t_save_game_header::load(TAbstractFile* infile)
             return -1;
         }
         infile = ownedInput.get();
-        chdir("..");
+        platform::changeFolder("..");
         if (!infile)
             return -1;
     }
@@ -2360,9 +2402,16 @@ i32 t_save_game_header::load(TAbstractFile* infile)
     infile->read(m_wasHuman, sizeof(m_wasHuman));
     m_currentPlayer = read_long(infile);
 
+    m_mapFile = m_mapSetup.cFilename;
     if (!inputWasProvided)
         strcpy(m_mapSetup.cFilename, openedName.c_str());
     return 0;
+}
+
+TMapOfText t_save_game_header::get_map() const
+{
+    return m_campaignGame ? language::MapOfCampaign(m_campaign)
+                          : language::MapOfFile(m_mapSetup.m_path, m_mapFile.c_str());
 }
 
 // Apply the saved header before reading the rest of the world.
@@ -2990,8 +3039,7 @@ void game::SetupOrigData()
     week = 1;
     day = 1;
 
-    for (i = 0; i < kNumPlayers; ++i)
-        cUniqueSystemID[i][0] = 0;
+    memset(cUniqueSystemID, 0, sizeof(cUniqueSystemID));
 
     numObelisks = 0;
     gpAdvManager->bCurHeroMobile = false;
@@ -4071,20 +4119,20 @@ void game::RandomizeEvents()
                 case CREATURE_GENERATOR_2:
                     {
                         sprintf(gText,
-                                "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator.",
+                                language::Tr("map.error.generator_2"),
                                 x, y, z);
-                        MessageBox(hwndApp, gText,
-                            "Invalid Generator", MB_OK);
+                        platform::showNotice(hwndApp, gText,
+                            language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
 
                 case CREATURE_GENERATOR_3:
                     {
                         sprintf(gText,
-                                "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator.",
+                                language::Tr("map.error.generator_3"),
                                 x, y, z);
-                        MessageBox(hwndApp, gText,
-                            "Invalid Generator", MB_OK);
+                        platform::showNotice(hwndApp, gText,
+                            language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
 
@@ -4625,8 +4673,8 @@ bool game::load_map(TAbstractFile& mapFile)
             }
             if (!headerRecord->m_name.empty()) {
                 setupRecord->bCustomName = true;
-                strncpy(setupRecord->Name, headerRecord->m_name.c_str(),
-                        sizeof(setupRecord->Name));
+                CharacterSet::copy(setupRecord->Name, headerRecord->m_name.c_str(),
+                                   sizeof(setupRecord->Name) - 1);
                 setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
             }
         }
@@ -5190,8 +5238,8 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
     char enum_buffer;
     i32 x;
 
-    Name.erase();
-    Description.erase();
+    Name = "";
+    Description = "";
 
     count = infile->read(&iVersion, sizeof(iVersion));
     if (count < sizeof(iVersion))
@@ -5200,7 +5248,7 @@ i32 NewSMapHeader::Read(TAbstractFile* infile, i32 campaignMap)
     if (iVersion != game::MapVersion
         && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        Name.assign((*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
+        Name = (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL];
         return -1;
     }
 
@@ -5775,6 +5823,14 @@ i32 NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
     return size;
 }
 
+i32 NewSMapHeader::readString(TAbstractFile* infile, MapText& text)
+{
+    std::string original;
+    i32 size = readString(infile, original);
+    text = original;
+    return size;
+}
+
 // A local capture removes dwelling bonuses for both owners, transfers
 // the town, then recomputes the bonuses. A remote update stops after
 // changing the owner.
@@ -6132,6 +6188,10 @@ void game::NextPlayer()
         i32 save = gbRemoteOn;
         gbRemoteOn = 1;
         gbGoSolo = false;
+#if HOMM3_FIX_DRAWING
+        // The last step of a computer's hero is drawn, but not shown yet.
+        gpWindowManager->UpdateScreen();
+#endif
         NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                             NORMAL_DIALOG_YESNO, 2000);
         gbRemoteOn = save;
@@ -6644,7 +6704,7 @@ void game::PerWeek()
                 ++count;
             }
 
-            count = rand() % count;
+            count = platform::msvcRand() % count;
             if (iGameType == GAME_TYPE_ROE)
                 creature = kNumRoECreatureTypes;
             else
@@ -7794,15 +7854,15 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
     DEBUG_TRACE(("Transmit Start: [%s]", cFileName));
 
     i32 iFileSize = ::FileSize(cFileName);
-    i32 handle = open(cFileName, _O_BINARY);
+    i32 handle = platform::openDescriptor(cFileName);
     if (handle == -1) {
         FileError(cFileName);
         return 0;
     }
 
     u8* data = new u8[iFileSize];
-    read(handle, data, iFileSize);
-    close(handle);
+    platform::readDescriptor(handle, data, iFileSize);
+    platform::closeDescriptor(handle);
     i32 iFullGameCRC = calc_crc_long(data, iFileSize);
     DEBUG_TRACE(("Transmitting file size [%d], crc=[%d]", iFileSize,
                  iFullGameCRC));
@@ -8332,13 +8392,11 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
             "%s%s",
             ".\\DATA\\",
             gConfig.cCurRemoteReceive);
-    i32 handle = open(cFileName,
-                       _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
-                       _S_IWRITE);
+    i32 handle = platform::createDescriptor(cFileName);
     if (handle == -1)
         FileError(cFileName);
-    write(handle, data, iFileSize);
-    close(handle);
+    platform::writeDescriptor(handle, data, iFileSize);
+    platform::closeDescriptor(handle);
 
     delete[] blockReceived;
     delete[] data;
@@ -8640,7 +8698,7 @@ void game::SetMapRumour()
             ++numValidRumours;
         if (numValidRumours == rumourIndex) {
             MapRumours[x].Unavailable = 1;
-            strcpy(cCurRumour, MapRumours[x].RumourText.c_str());
+            strcpy(cCurRumour, MapRumours[x].RumourText.original().c_str());
             return;
         }
     }
@@ -8736,7 +8794,8 @@ void game::SetupNewRumour()
         SetSpecialRumour();
 }
 
-void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
+// message is the event's own, in the player's language.
+void game::GiveTimeEventReward(const TTimedEvent& thisEvent, const char* message)
 {
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
@@ -8770,7 +8829,7 @@ void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
         // Retail bug: an event without a text or resources still shows an
         // empty window, for example one that only adds creatures to a town.
-        extended_dialog(thisEvent.Message.c_str(), rewards);
+        extended_dialog(message, rewards);
 
         if (gbInCampaign) {
             // Each local reward on day 36 of the first Dragon's Blood
@@ -8798,7 +8857,8 @@ void game::GiveTownEventReward(const TTownEvent& thisEvent)
 {
     town* thisTown = GetTown(thisEvent.TownNum);
     if (giCurPlayer == thisTown->playerOwner) {
-        GiveTimeEventReward(thisEvent);
+        GiveTimeEventReward(thisEvent, thisEvent.Message.shown(
+            MAP_TEXT_TOWN_EVENT, type_point(thisTown->mapX, thisTown->mapY, thisTown->mapZ)));
         thisTown->give_event_reward(thisEvent);
     }
 }
@@ -8815,11 +8875,11 @@ void game::CheckForTimeEvent()
                  : thisEvent.ApplyToComputer)
             && (thisEvent.PlayerFlags & giCurPlayerBit)) {
             if (thisEvent.FirstTime == iDay) {
-                GiveTimeEventReward(thisEvent);
+                GiveTimeEventReward(thisEvent, thisEvent.Message.shown(MAP_TEXT_EVENT));
             } else if (thisEvent.Interval && iDay > thisEvent.FirstTime
                        && (iDay - thisEvent.FirstTime) % thisEvent.Interval
                            == 0) {
-                GiveTimeEventReward(thisEvent);
+                GiveTimeEventReward(thisEvent, thisEvent.Message.shown(MAP_TEXT_EVENT));
             }
         }
     }
@@ -9046,7 +9106,7 @@ type_point game::get_puzzle_origin() const
     return result;
 }
 
-char* game::GetPlayerName(i32 gamePos)
+const char* game::GetPlayerName(i32 gamePos)
 {
     if (gamePos >= kNumPlayers || gamePos < 0)
         gamePos = 0;

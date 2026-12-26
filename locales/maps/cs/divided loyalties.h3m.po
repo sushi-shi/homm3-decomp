@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: divided loyalties.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:201e9d75aafb709a"
+msgstr "Rozpolcená oddanost"
+
+msgctxt "map.description"
+msgid "fnv:baf24894402b5513"
+msgstr "Kdysi přátelští obyvatelé povrchu si navzájem vyhlásili válku. Jejich příklad následovali i vládci podzemí. Zaber proto všechna nepřátelská města a prohlaš se za vítěze!"
+
+msgctxt "object.17.66.0.sign.text"
+msgid "fnv:a13ca9a0d9624aa3"
+msgstr ""
+"Wensal, vesnice skřetů.\n"
+"Elfům vstup zakázán!"
+
+msgctxt "object.23.26.0.sign.text"
+msgid "fnv:492d19baa4061458"
+msgstr "Vítejte v Atha - malebné vesničce goblinů."
+
+msgctxt "object.68.62.0.resource.message"
+msgid "fnv:db037eb892ae4199"
+msgstr "Nejsi sám, kdo má o toto zlato zájem. Už se o něj pere skupina zlobrů a zlobích mágů. Chceš je porazit a zlato si vzít?"
+
+msgctxt "object.6.23.0.resource.message"
+msgid "fnv:a08fd3705cd55c16"
+msgstr "Vypadá to, že tuto hromadu zlata hlídá menší armáda trpaslíků. Budeš s nimi o zlato bojovat?"
+
+msgctxt "object.51.26.1.sign.text"
+msgid "fnv:cdf1c8f19f7fa853"
+msgstr "Troglodyti jsou zrovna v lázni... Nehlučte, prosím!"
+
+msgctxt "object.0.62.1.event.message"
+msgid "fnv:e6ec56d7fbb639a1"
+msgstr "Z křoví vyskočila tlupa banditů a hned zaútočila."
+
+msgctxt "object.21.33.1.resource.message"
+msgid "fnv:ba37ccb8ecd83dee"
+msgstr "Zlato hlídají trpaslíci. Budeš s nimi o zlato bojovat?"
+
+msgctxt "object.23.38.1.sign.text"
+msgid "fnv:ec927e1750054a99"
+msgstr "Vítejte v Dwith - vilové čtvrti trpaslíků."
+
+msgctxt "object.39.20.1.event.message"
+msgid "fnv:bf48dff92785d9f3"
+msgstr "Z dolu vylezli poněkud rozzlobení trpaslíci a hned zaútočili."
+
+msgctxt "object.37.19.1.sign.text"
+msgid "fnv:0762fcde956859b8"
+msgstr ""
+"Trpasličí zlatý důl.\n"
+"Vstup zakázán."
+
+msgctxt "event.1.message"
+msgid "fnv:03ffefd47aeaaee7"
+msgstr "Vybuduj silnou armádu a rozdrť své nepřátele. Buď ale opatrný - blízkost brány do podzemí hrozí nebezpečím, že tudy může kdykoliv přijít nepřítel."

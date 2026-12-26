@@ -159,8 +159,10 @@ alone. Before revision 28 the loader replaces the directory with
 `maps` after reading all 100 bytes. The last 398 bytes starting with
 the game filename always follow the optional campaign state.
 
-The writer leaves the 32 reserved header bytes and unused filename
-tail uninitialized. Files for the same position can differ there.
+The original leaves the 32 reserved header bytes, the unused filename
+tail and some fields of towns, heroes, boats and absent players
+uninitialized. Files for the same position can differ there. The games built
+from this source [set them](../porting.md#what-a-save-held-from-uninitialized-memory).
 The campaign flag determines whether to read the next block.
 
 ## Campaign state

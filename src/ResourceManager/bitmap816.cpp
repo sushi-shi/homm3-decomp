@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <string.h>
 
 #include "bitmap816.h"
@@ -43,7 +44,7 @@ Bitmap816::Bitmap816(const char* name, const char* path,
     : resource(name, RType_bitmap),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    char fileName[MAX_PATH + 1];
+    char fileName[_MAX_PATH + 1];
 
     strcpy(fileName, path);
     strcat(fileName, name);

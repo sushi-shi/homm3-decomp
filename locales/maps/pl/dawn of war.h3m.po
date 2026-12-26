@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dawn of war.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:1e3564d98c45cf92"
+msgstr "Wybuch wojny"
+
+msgctxt "map.description"
+msgid "fnv:19af86446706d0f0"
+msgstr "Już od dość dawna krążyły plotki, że barbarzyńcy szykują się do wojny. Wygląda na to, że dzień na który czekali, właśnie nadszedł. Przypuścili atak na miasta, wojna szybko ogarnia całe terytorium. Tylko ty możesz nad tym zapanować.  "
+
+msgctxt "object.0.1.0.event.message"
+msgid "fnv:df4347f2adcac92c"
+msgstr "Wędrując przez las, natknąłeś się na częściowo zakopany szkielet. Pomyślawszy sobie, że nie jest godne miejsce spoczynku, decydujesz się więc wykopać szkielet i urządzić mu porządny pogrzeb. Kopanie dołu i wyjęcie szkieletu zajęło około trzech godzin. Zasypując dół dostrzegasz nagle błysk, gdy promień słońca pada na metalowy przedmiot zagrzebany się w ziemi. Po oczyszczeniu okazuje się, że jest to wspaniały miecz.  "
+
+msgctxt "event.1.message"
+msgid "fnv:b4312416d6b05e61"
+msgstr "Barbarzyńcy od pewnego czasu przygotowują się do wojny.  Kilka dni temu przystąpili do kampanii mającej na celu zniszczenie wszystkich przeciwników. Widząć zagrożenie pozostali władcy tych ziem stanęli do broni. Musisz nad nimi wszystkimi zapanować. "

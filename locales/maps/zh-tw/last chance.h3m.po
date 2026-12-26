@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: last chance.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:83f0de2d8d39432b"
+msgstr "最後的機會"
+
+msgctxt "map.description"
+msgid "fnv:2be5ed4c6640cf7b"
+msgstr "你的國王對境內諸位領主間的不斷紛爭已經感到厭煩了，他覺得如果只剩下一位領主，事情就好辦得多了。無論獲勝的一方是國王或是領主，一場血戰是絕對免不了的了。"
+
+msgctxt "object.2.13.0.monster.message"
+msgid "fnv:fb5a36b6526e5ba1"
+msgstr "你的敵人雇用了一些生物看管這些資源，他們對你狂笑並做出不雅動作。真是一群沒有文化的野獸！"
+
+msgctxt "object.3.16.0.monster.message"
+msgid "fnv:429d32e2fe76f3e0"
+msgstr "喬德哈領主賄賂了一些生物看管此礦坑，他們會殺死任何膽敢靠近的人。"
+
+msgctxt "object.6.23.0.monster.message"
+msgid "fnv:b629f1979e69d134"
+msgstr "一群對塔里頓領土效忠的怪物看管此礦坑，他們不准任何人通過。"
+
+msgctxt "object.10.12.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "一群對你的敵人效忠的叛徒們看管著這些資源，他們決定跟你單挑。你對著他們狂笑！"
+
+msgctxt "object.34.4.0.monster.message"
+msgid "fnv:5d48d843f3d0891a"
+msgstr "喬德哈領主賄賂了一些生物看管此寶石池，他們輕蔑地看著你並且問候你的母親和姐姐。"
+
+msgctxt "object.25.25.0.monster.message"
+msgid "fnv:fb5a36b6526e5ba1"
+msgstr "你的敵人雇用了一些生物看管這些資源，他們對你狂笑並做出不雅動作。真是一群沒有文化的野獸！"
+
+msgctxt "object.12.24.0.monster.message"
+msgid "fnv:1f74a5fbb5bf9cc8"
+msgstr "巴爾丁領土的一些土霸們埋伏在此地準備洗劫你。"
+
+msgctxt "object.19.32.0.monster.message"
+msgid "fnv:a1cebef88540c762"
+msgstr "一群對李斯頓領土效忠的怪物看管此礦坑，他們不准任何人通過。"
+
+msgctxt "object.31.35.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "一群對你的敵人效忠的叛徒們看管著這些資源，他們決定跟你單挑。你對著他們狂笑！"
+
+msgctxt "object.30.10.0.monster.message"
+msgid "fnv:226f9fffe5f48ec2"
+msgstr "一群對李斯頓領主效忠的怪物看管著此實驗室，他們不准任何人通過。"
+
+msgctxt "object.22.18.1.monster.message"
+msgid "fnv:43b6d85adc8d0fea"
+msgstr "一群對塔里頓領主效忠的怪物看管此寶石池，他們不讓任何人開採寶石。"
+
+msgctxt "object.12.7.1.monster.message"
+msgid "fnv:5fada729a27df766"
+msgstr "巴爾丁領主賄賂了一些生物看管此實驗室，他們輕蔑地看著你並且問候你的母親和姐姐。"
+
+msgctxt "event.1.message"
+msgid "fnv:2bf94bc58a2a7714"
+msgstr "皇家劊子手在今日抵達並帶來一道訊息，國王對你和你的鄰近領主的不斷紛爭感到十分生氣。他認為在長久的衝突下，你和其他三位領主根本無法提供你領地內的國界安全。國王昭示了他的解決方案，如果此地在兩個月後仍有超過一位領主存在，他便會處決掉所有的領主，然後由他所指定的一位繼承人接收整個區域。國王陛下希望你在往後的戰役中會得到好運。"
+
+msgctxt "event.2.message"
+msgid "fnv:261a84ead210f419"
+msgstr "在聽到你的國王的訊息後，你邀請皇家劊子手一起吃飯。你向國王的使者表達強烈意願說你想成為兩個月後唯一的邊境領主，在晚宴中，你命令你屬下的將軍召集部隊。吃完點心後，你便和你的部隊騎馬出發了。"
+
+msgctxt "event.3.message"
+msgid "fnv:cbdf01d92fdef57a"
+msgstr "當你想殺死國王的劊子手時，只有你的參謀提出建言，警告你此舉的嚴重後果。現在，你終於有理由徹底摧毀鄰國那些笨蛋領主了，在此之前你本來只是進行劫掠，現在你可毫無限制了。"
+
+msgctxt "event.4.message"
+msgid "fnv:f183b74a9b1b9fa1"
+msgstr "巴爾丁領主和喬德哈領主已在你的邊境屯兵了，要前往塔里頓領主的領地你必須通過他們的領地。巴爾丁是使用藍色的旗幟，喬德哈是綠色，塔里頓則是褐色。"
+
+msgctxt "event.5.message"
+msgid "fnv:548ca37d64ba77b8"
+msgstr "李斯頓領主和塔里頓領主已在你的邊境屯兵了，要前往喬德哈領主的領地你必須通過他們的領地。李斯頓是使用紅色的旗幟，塔里頓是褐色，喬德哈則是綠色。"
+
+msgctxt "event.6.message"
+msgid "fnv:dc8f0c2166d66cd1"
+msgstr "巴爾丁領主和喬德哈領主已在你的邊境屯兵了，要前往李斯頓領主的領地你必須通過他們的領地。巴爾丁是使用藍色的旗幟，喬德哈是綠色，李斯頓則是紅色。"
+
+msgctxt "event.7.message"
+msgid "fnv:adef1154c02e0983"
+msgstr "李斯頓領主和塔里頓領主已在你的邊境屯兵了，要前往巴爾丁領主的領地你必須通過他們的領地。李斯頓是使用紅色的旗幟，塔里頓是褐色，巴爾丁則是藍色。"
+
+msgctxt "event.8.message"
+msgid "fnv:d35deefef4620023"
+msgstr "你的邊境守衛帶來了令人意想不到的消息，你的某位敵人喬裝成你，幾天前差點奪下你的一座礦坑。你嚴令你的守衛在國王的期限來到之前，禁止任何人靠近。沒有任何人，你強調，即使是你。"
+
+msgctxt "event.9.message"
+msgid "fnv:64b3873e87f2f8dd"
+msgstr "你的部下三天前壞了大事，他們無法攻下塔里頓的一座礦坑。你命令他們其中一人裝扮成塔里頓領土的模樣，然後用你的部隊幹掉塔里頓的士兵。結果那個白癡竟然陣前逃亡，幸運的是他馬上就被宰了。毫無疑問地，你的敵人會用你的招數來對付你。你下令你的礦坑守衛在兩個月期限來臨前，殺死任何接近的人。"
+
+msgctxt "event.10.message"
+msgid "fnv:232e69da075c3cfd"
+msgstr "你的一位很聒噪的參謀一直提醒你說，國王的期限只剩一個月了。你在吃飯時下令把他在你面前處死了，在你飽受壓力時，這倒是個不錯的一個紓解心情的方式。"
+
+msgctxt "event.11.message"
+msgid "fnv:3f7199b900ec7768"
+msgstr "今天早上在你的每日戰爭匯報中，你提醒你的軍官國王的期限只剩一個月了。你告訴他們你對戰爭的狀況感到放心，並且答應他們若事成必有重賞。他們非常高興。"
+
+msgctxt "event.12.message"
+msgid "fnv:9d8a7a435b0aa501"
+msgstr "在經過一些考慮後，你決定雇用一些邪惡的生物去劫掠敵人的國庫，這種手段固然不太入流，不過時間已經少到沒空去講究水準了。"
+
+msgctxt "event.13.message"
+msgid "fnv:aeff92848b9c86c9"
+msgstr "今天有些傢伙衝入你的國庫中，你很訝異你的敵人竟會如此做，他們竟然沒有你想像中的笨。當你逮到他們時，他們應該會希望自己不是活著被逮的！"

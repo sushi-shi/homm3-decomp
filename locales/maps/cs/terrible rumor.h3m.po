@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: terrible rumor.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:867817e0d649b7d2"
+msgstr "Hrozná zpráva"
+
+msgctxt "map.description"
+msgid "fnv:5ef053e81323ccd9"
+msgstr "V zemi se povídá, že dva lordi Shiretonu, kteří se sami nazývají \"Hlídači\", kují pikle s hroznými obyvateli podsvětí proti králi. Pokud je to pravda, musíš se odvážit vstoupit do podzemí, zničit Hlídače a tak odstranit stále hrozící nebezpečí z podsvětí."
+
+msgctxt "event.1.message"
+msgid "fnv:caa6a9c3f8e7e57c"
+msgstr ""
+"Krátce po tvém pasování na rytíře tvůj vládce, král Milner III, tě poslal s poselstvím do Shiretonu. Jak víš, Shireton je nejnebezpečnější krajinou v království. Je to země strážců před hrůzami z podsvětí a jediné místo, kde se nacházejí brány do podzemí, které slouží jako most mezi dvěmi světy.\n"
+"\n"
+"Pověsti o bezbožném spojenectví, odporných skutcích a temných záměrech se dostaly až ke králi. Povídá se, že dva lordi Shiretonu, kteří si sami říkají \"Hlídači\", kují pikle s obyvateli podsvětí proti králi. Musíš tam jít a zjistit, co je na tom pravdy. Pokud se to potvrdí, musíš se odvážit vstoupit do podzemí, zničit Hlídače, a tak odstranit stále hrozící nebezpečí z podsvětí."

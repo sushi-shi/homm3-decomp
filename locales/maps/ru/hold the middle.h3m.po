@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hold the middle.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:06174a005fb5c07c"
+msgstr "Удержать Середину"
+
+msgctxt "map.description"
+msgid "fnv:a332c05211364181"
+msgstr "Город средних размеров несложно захватить, но сможете ли вы удержать его, пока не построите Капитолий?"
+
+msgctxt "event.1.message"
+msgid "fnv:9d6991684a5736f9"
+msgstr "Сможете ли вы развивать и удерживать город средних размеров до тех пор, пока не построите Капитолий? Ваши три противника заключили пари, что вы не сможете этого сделать."
+
+msgctxt "event.2.message"
+msgid "fnv:4d7d433041ec77ef"
+msgstr "Воры одного из ваших конкурентов крадут у вас древесину и руду из ваших запасов."

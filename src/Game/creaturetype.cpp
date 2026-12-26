@@ -596,3 +596,24 @@ static void InitializeCreatureTypeTraits(i32 id,
     strcpy(special_ability_strings[id].get(), resource[23]);
     traits.special_ability = special_ability_strings[id].get();
 }
+
+// A language switch loads the names and the ability texts again. Every number stays
+// the English table's.
+void RefreshCreatureTypeTraitsText()
+{
+    TCreatureTypeTraits* rules =
+        new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
+    i32 i;
+    for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; i++)
+        rules[i] = g_creatureTypeTraitsStorage[i];
+    bool loaded = InitializeCreatureTypeTraitsTable();
+    for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; i++) {
+        if (loaded) {
+            rules[i].m_name = g_creatureTypeTraitsStorage[i].m_name;
+            rules[i].m_plural_name = g_creatureTypeTraitsStorage[i].m_plural_name;
+            rules[i].special_ability = g_creatureTypeTraitsStorage[i].special_ability;
+        }
+        g_creatureTypeTraitsStorage[i] = rules[i];
+    }
+    delete[] rules;
+}

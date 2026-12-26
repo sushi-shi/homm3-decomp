@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "Cruz del Sur"
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "Se dice que los antiguos crearon estas islas para utilizarlas como calendario. ¿Podrás reclamar la región?"
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "La disposición de estas islas ha llevado a pensar que se utilizaban para marcar el paso de las estaciones o para algún otro remoto fin."
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "Las discusiones entre los astrólogos de la región se han calentado tanto que te han llegado a convencer de emprender una guerra contra los vecinos. El ganador podrá reescribir la historia como le plazca."

@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: free for all.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:102a4eb54f14dbb7"
+msgstr "自由混戰"
+
+msgctxt "map.description"
+msgid "fnv:c0c8fcb0568bcc99"
+msgstr "在這場大規模的自由混戰中，你要對抗 7 個鄰國。但是你必須說服其他人幫助你，至少在你強到可以獨立作戰之前都是必要的。此場景最適合可互相陷害的多人連線遊戲！"
+
+msgctxt "event.1.message"
+msgid "fnv:a66d28bf63169149"
+msgstr "數世代以來，這塊土地一直是分裂的，各種不同宗教和政治信仰導致了這個一度是全世界最強大的國家分裂成8個敵對派系。"
+
+msgctxt "event.2.message"
+msgid "fnv:d72acb71b520815b"
+msgstr "從來沒有任何一個派系能夠獲得控制權─只要有任何派系表現得較強時，其他派系就會想辦法一起對抗他，而每一個派系卻都想找機會奪權。"
+
+msgctxt "event.3.message"
+msgid "fnv:1ffb2d474d501447"
+msgstr "如今所有 8 個派系都已實力相當，而且目前沒有任何合作關係存在。你能夠說服你的鄰國不要攻擊你，讓你有足夠的時間增強你的軍隊嗎？這是你的最佳機會，可以讓這塊土地在一個統治者之下重新統一，而這個統治者就是....你！"

@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: monk's retreat.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:29e97a21a88a4493"
+msgstr "僧侶的撤退"
+
+msgctxt "map.description"
+msgid "fnv:28ba5da0c1b7ad60"
+msgstr "原本統治這裡多年的僧侶終於被趕他們自己的故鄉，身為這塊重獲自由的大陸上的領主之一，你感覺將這塊土地上的所有人民統一是你的職責。"
+
+msgctxt "object.31.78.0.sign.text"
+msgid "fnv:fe361913d07a2b20"
+msgstr "現在進入─目蓿谷"
+
+msgctxt "object.56.31.0.sign.text"
+msgid "fnv:6a3fe8c4c4fb794e"
+msgstr "現在進入─迷霧谷"
+
+msgctxt "object.64.59.0.sign.text"
+msgid "fnv:942c5cb7caec388d"
+msgstr "現在進入─黏土谷"
+
+msgctxt "object.62.60.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "僧侶由城垛內惡狠狠地看著你。"
+
+msgctxt "object.29.79.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "僧侶由城垛內惡狠狠地看著你。"
+
+msgctxt "object.59.32.0.event.message"
+msgid "fnv:9f870afb10bad071"
+msgstr "僧侶由城垛內惡狠狠地看著你。"
+
+msgctxt "object.52.31.1.sign.text"
+msgid "fnv:3dc78c6aab080648"
+msgstr "活人不能在這些牆後待超過一小時。"
+
+msgctxt "object.38.79.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "我們不會讓你打攪這些已逝者的！"
+
+msgctxt "object.71.62.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "我們不會讓你打攪這些已逝者的！"
+
+msgctxt "object.50.33.1.monster.message"
+msgid "fnv:828f37375853a26c"
+msgstr "我們不會讓你打攪這些已逝者的！"
+
+msgctxt "object.74.61.1.sign.text"
+msgid "fnv:c4b19ab408a053e3"
+msgstr "走路小聲一點，這些已逝者不希望自己受到打攪。"
+
+msgctxt "object.40.77.1.sign.text"
+msgid "fnv:9e7456df263a3f9d"
+msgstr "讓這些已逝者享有安寧吧，未經許可不得擅入。"
+
+msgctxt "event.1.message"
+msgid "fnv:1f832fe9261119c1"
+msgstr "當你開始征服此區域時，你聽到一個傳言說原本住在此地的僧侶還被擋在他們的家鄉。如果你能進入這些區域並且把那些僧侶多年來所劫掠的所有黃金和神器搬走，對你與其他領主的戰爭一定很有幫助。"
+
+msgctxt "event.2.message"
+msgid "fnv:6d0d89aee301f939"
+msgstr "斥候報告說那些僧侶正在看管地下墓穴，這也解釋了為何他們會棄守此區域。不過這也讓你更加好奇，倒底地底下的資源和神器有多豐富，竟然讓這群貪婪的神棍放棄原來盤據的地盤。"
+
+msgctxt "event.3.message"
+msgid "fnv:e4f6d2775303e468"
+msgstr "你聽到一個路過的商人說，目蓿谷一帶有極豐富的礦藏，不過因為那裡有群僧侶在盤據，所以他無法親自過去看。"
+
+msgctxt "event.4.message"
+msgid "fnv:de87b25599b8886f"
+msgstr "有些冒險者告訴你有關迷霧谷和那些濃密的雲霧間所埋藏的豐富神器的事。很不幸的事當地有群僧侶在看守，看來是個不小的麻煩。"
+
+msgctxt "event.5.message"
+msgid "fnv:a81ef84e230d3625"
+msgstr "你在黏土谷所在的一個小島上發現了一本書，這本書詳述了該島的動植物以及所蘊藏的礦苗。不幸的是，與其它重要的山谷相同的是，這裡有許多僧侶重兵看守著。  "

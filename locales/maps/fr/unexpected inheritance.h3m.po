@@ -1,0 +1,192 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: unexpected inheritance.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:a3fc87f27860de0a"
+msgstr "Héritage Inattendu"
+
+msgctxt "map.description"
+msgid "fnv:6a2765d767ab44b0"
+msgstr "Un très, très, très lointain parent (dont vous n'aviez d'ailleurs jamais entendu parler) est récemment décédé et vous a laissé en héritage son château et ses terres. Apparemment, votre parent et son plus proche voisin ne s'entendaient pas le mieux du monde..."
+
+msgctxt "rumour.1"
+msgid "fnv:f7f840d55c52a655"
+msgstr "Si vous avez trouvé un sanctuaire, vous n'êtes pas loin de la fabuleuse Xanadu."
+
+msgctxt "rumour.2"
+msgid "fnv:4d1b785b5b75869d"
+msgstr "Si vous avez trouvé deux sanctuaires, vous avez dépassé la fabuleuse Xanadu."
+
+msgctxt "rumour.3"
+msgid "fnv:771212e0bcf4f63a"
+msgstr "Un groupe d'Erudits explorent les montagnes du nord-ouest avec un certain Donner."
+
+msgctxt "object.37.5.0.sign.text"
+msgid "fnv:9a0c8924ddad3d16"
+msgstr "NE NOURRISSEZ PAS LES MONSTRES!"
+
+msgctxt "object.71.36.0.sign.text"
+msgid "fnv:cfbc702ef42cd4a7"
+msgstr "Grand Méchant Monstre. Entrez à vos propres risques!"
+
+msgctxt "object.32.68.0.sign.text"
+msgid "fnv:7389249211407817"
+msgstr "Attention, Centre d'Expériences Magiques."
+
+msgctxt "object.0.36.0.sign.text"
+msgid "fnv:220c1e4a9e3c90cd"
+msgstr "Monstres Affamés. N'oubliez pas votre livre de sorts."
+
+msgctxt "object.37.63.0.event.message"
+msgid "fnv:2af6d5f47714048a"
+msgstr "Vos troupes sont tombées dans une embuscade tendue par des monstres."
+
+msgctxt "object.34.10.0.event.message"
+msgid "fnv:2af6d5f47714048a"
+msgstr "Vos troupes sont tombées dans une embuscade tendue par des monstres."
+
+msgctxt "object.40.21.0.event.message"
+msgid "fnv:2f8abd3247442667"
+msgstr "Embuscade! D'étranges troupes sortent des bois et vous attaquent!"
+
+msgctxt "object.63.34.0.event.message"
+msgid "fnv:2f8abd3247442667"
+msgstr "Embuscade! D'étranges troupes sortent des bois et vous attaquent!"
+
+msgctxt "object.31.67.0.event.message"
+msgid "fnv:2980a8c8767e023a"
+msgstr "Embuscade! D'étranges troupes sortent des bois et vous attaquent!"
+
+msgctxt "object.15.61.0.event.message"
+msgid "fnv:2980a8c8767e023a"
+msgstr "Embuscade! D'étranges troupes sortent des bois et vous attaquent!"
+
+msgctxt "object.6.6.1.box.message"
+msgid "fnv:139384508ec3f7d2"
+msgstr "Une jolie boîte dans une grotte terrifiante, gardée par on ne sait quoi. Les squelettes qui jonchent le sol vous laisse pressentir le danger. Une bien jolie boîte tout de même..."
+
+#. same: the release has the same text
+msgctxt "town.41.39.1.name"
+msgid "fnv:11262ac00764b4ac"
+msgstr ""
+
+msgctxt "object.61.64.1.box.message"
+msgid "fnv:6192555eedb5d814"
+msgstr "Une jolie boîte couverte d'or dans une grotte terrifiante, gardée par on ne sait quoi. Les squelettes qui jonchent le sol vous laisse pressentir le danger. Une bien jolie boîte tout de même... On dirait qu'elle est magique... Hum"
+
+msgctxt "event.1.message"
+msgid "fnv:d38cefde8ded445d"
+msgstr "Un barde errant s'arrête dans votre château et vous raconte l'histoire de la Boîte de Pandore, que la rumeur veut située dans le secteur. On dit que la boîte contient un trésor fabuleux et qu'elle est gardée par des puissants gardiens. Vous le remerciez pour l'histoire et le récompenser comme il se doit lors de son départ le jour suivant."
+
+msgctxt "event.2.message"
+msgid "fnv:8e8cc164ad7eee59"
+msgstr "Ce matin, vous avez admiré vos nouvelles terres. Bien entendu, la toiture fuit quelque peu et les tours ont besoin d'être ravalées, mais au moins le château vous appartient. Pour bien commencer la journée, vous donnez l'ordre au cuisinier de vous préparer un bon steak. Vous remarquez que vos serviteurs vous lancent un étrange regard en entendant cette requête. Peut-être l'ancien seigneur ne prenait-il pas de petit déjeuner? Vous décidez d'en apprendre plus sur votre lointain parent, à commencer par son nom et par apprendre comment il est décédé. Le notaire qui vous a signifié votre héritage vous avait déjà dit tout ça (enfin, il vous semble), mais il marmonnait tellement que vous n'avez compris qu'un mot sur dix."
+
+msgctxt "event.3.message"
+msgid "fnv:8cd72e9fc0cc9ced"
+msgstr "Le soir même, après avoir pendu le cuisinier et promu Tousse-marmonne-marmonne au poste envié de goûteur, vous affectez à sa garde personnelle deux soldats. Il ne semble pas ravi de la promotion et goûte peu l'honneur que vous lui faites de le protéger."
+
+msgctxt "event.4.message"
+msgid "fnv:f893ace40dd37441"
+msgstr ""
+"Pendant la plus longue partie du petit déjeuner, le notaire, Tousse-marmonne-marmonne, vous a appris que votre prédécesseur, le vieux Trucmuche, était mort empoisonné. Vous êtes supposé prononcer la condamnation du cuisinier dès aujourd'hui. Vous recrachez immédiatement la bouchée que vous mâchonniez et manquez d'être coupable de notairicide. Après une rapide visite aux dépendances, au cours duquel vous vous débarrassez des restes du petit déjeuner déjà englouti, vous conseillez calmement à Tousse-marmonne-marmonne de vous en dire plus sur la mort de Trucmuche. Vous remarquez que l'étreinte de vos doigts autour du cou de Tousse-marmonne-marmone semble avoir guéri le notaire de son insupportable marmonnement.\n"
+"\n"
+"Peu après le petit déjeuner, une fois calmé, vous demandez à vos capitaines de vous rejoindre. Ils vous annoncent qu'une de vos patrouilles, que l'on pensait disparue dans les labyrinthes souterrains, s'est emparée d'un château qui s'y trouvait."
+
+msgctxt "event.5.message"
+msgid "fnv:488ecf8447ad8974"
+msgstr "Ce matin, vous avez découvert une ancienne carte dans la bibliothèque. Votre voisin se trouve de l'autre côté d'un massif montagneux. A en croire la carte, le massif n'est traversable que par de petits groupes, et non par des armées en campagne."
+
+msgctxt "event.6.message"
+msgid "fnv:70ce1cc6b7e65b1f"
+msgstr "La nuit dernière, vous avez envoyé trois espions découvrir ce que prépare l'ennemi."
+
+msgctxt "event.7.message"
+msgid "fnv:1e1c3a42ee3b64a6"
+msgstr "Un imposant bloc de pierre s'est détaché d'une tour ce matin, vous manquant de peu. Il aurait sans doute été judicieux d'envoyer vos espions un peu plus tôt."
+
+msgctxt "event.8.message"
+msgid "fnv:ea1fce157285ba41"
+msgstr "Un message urgent arrive de vos espions. Le seigneur ennemi a engagé un jardinier pour qu'il renverse un créneau sur votre tête. Vous donnez l'ordre aux gardes d'interroger les jardiniers. Ils vous signalent la disparition de l'un d'entre eux."
+
+msgctxt "event.9.message"
+msgid "fnv:e97a140bafcec816"
+msgstr "Vous avez engagé quelques maçons. Ils ont pour mission de ravaler les tours et de s'assurer qu'aucune pierre ne puisse tomber sans crier gare."
+
+msgctxt "event.10.message"
+msgid "fnv:23d3388088233233"
+msgstr "Vous avez tenu ce matin même un conseil de guerre avec vos capitaines. Ils pensent que la seule voie d'approche est souterraine. L'ordre fut donc donné de préparer le terrain le plus rapidement possible."
+
+msgctxt "event.11.message"
+msgid "fnv:408a055b17adcc79"
+msgstr "Vous espions se sont enfin révélé utiles. Ils ont passé un marché avec des bandits pour qu'ils s'attaquent aux lignes de communications ennemies. Non seulement les bandits ont tenu leur part du marché, mais ils vous ont même envoyé votre part des fournitures dérobées."
+
+msgctxt "event.12.message"
+msgid "fnv:109ca3825f1509f3"
+msgstr "Un de vos dépôts de ravitaillement a été attaqué la nuit dernière. Vos troupes sont convaincues que les bandits ne sont pas à l'origine de l'attaque."
+
+msgctxt "event.13.message"
+msgid "fnv:6336f28ca27d1b39"
+msgstr "Un messager vous amène des nouvelles de vos espions. Il semblerait qu'une des femmes de chambre du seigneur ennemi soit prête à le trahir. En échange d'un endroit paisible et d'une petite somme, elle accepterait de vous aider. Vous riez et vous frottez les mains de plaisir. Vous allez devoir réfléchir au meilleur moyen d'user de ce nouvel agent."
+
+msgctxt "event.14.message"
+msgid "fnv:d4e3164a67d18a6e"
+msgstr "Après avoir mûrement réfléchi, vous décidez que le meilleur moyen, et le plus poétique, d'user de la femme de chambre consiste à lui donner l'ordre de placer un serpent venimeux dans le pot de chambre de votre ennemi. Une fois le serpent en place, elle n'aura qu'à rejoindre votre château. Vous envoyez les ordres ainsi que quelques présents en or et joyaux pour la femme de chambre."
+
+msgctxt "event.15.message"
+msgid "fnv:247a8651dab6ca25"
+msgstr "Après le dîner, vous remarquez que le notaire, Tousse-marmonne-marmonne, semble avoir perdu beaucoup de poids. Vous essayez de savoir si cela est une bonne ou une mauvaise chose pour un goûteur. Vous lui annoncez qu'il n'aurait plus à être goûteur une fois la guerre terminée. Il vous lance un étrange et inquiétant coup d'oeil."
+
+msgctxt "event.16.message"
+msgid "fnv:b7dc760428d6ac15"
+msgstr "Votre agent, Dorie, est arrivée. Vous donnez l'ordre à votre chambellan de l'intégrer à votre service, avec des émoluments généreux. Elle semble avoir pris plaisir à jouer aux espions. Vous lui confiez une nouvelle tâche : surveiller votre goûteur. Elle semble ravie de sa nouvelle fonction."
+
+msgctxt "event.17.message"
+msgid "fnv:fe2fcd280e8d29cd"
+msgstr "Vos espions vous rapportent un autre raid de bandits contre les dépôts ennemies. Votre part arrive aujourd'hui."
+
+msgctxt "event.18.message"
+msgid "fnv:22ddd27ced1ace9c"
+msgstr "Votre dépôt de ravitaillement a encore été la cible d'un raid. Vous pensez comme vos hommes que l'ennemi est derrière ce raid, quand bien même ce soit des bandits qui l'ait mené."
+
+msgctxt "event.19.message"
+msgid "fnv:c1f8be4aa2b7b214"
+msgstr "Après le dîner, vous découvrez plusieurs scorpions dans votre pot de chambre. Fort heureusement, vous vous attendiez à une telle surprise. En revanche, vous avez failli vous laisser surprendre par le serpent caché sous l'oreiller. Par chance, le serpent semble avoir pensé que l'oreiller était plus dangereux que vous. Vos gardes ont attrapé un des clercs du chambellan qui tentait de s'enfuir un peu plus tard dans la nuit. Vous le faites enfermer aux oubliettes avant d'y jeter les scorpions, le serpent et l'oreiller."
+
+msgctxt "event.20.message"
+msgid "fnv:3a602c0289923b6a"
+msgstr "Ce matin, votre capitaine de la garde vient vous réveiller un peu amusé. Il vous annonce qu'un visiteur \"secret\" vous attend dans ses quartiers. Le fameux visiteur n'est autre que Dorie, votre femme de chambre-espionne. Elle vous indique qu'elle pense que le goûteur s'apprête à vous jouer un drôle de tour, mais qu'elle n'est pas parvenue à le prendre en flagrant délit. Elle pense qu'il doit envoyer des messages par des agents dans la taverne, mais elle ne pouvait s'approcher sans risquer de se faire démasquer. Elle doit recruter deux ou trois larrons pour mieux surveiller Tousse-marmonne-marmonne. Vous êtes ébahi. Vous n'auriez jamais cru qu'il était possible de murmurer aussi vite. Retenant un rire, vous lui donnez votre accord et retournez vous coucher."
+
+msgctxt "event.21.message"
+msgid "fnv:08b1c19e5702d89c"
+msgstr "Un message urgent arrive de vos espions à l'heure du déjeuner. Ils pensent qu'un nouvel attentat contre votre vie est imminent. Après quelques secondes de réflexion, vous décidez que faire une inspection surprises au dépôt de ravitaillement serait une excellente idée. Avant de quitter le château, vous prévenez le chambellan de faire doubler la garde jusqu'à votre retour. "
+
+msgctxt "event.22.message"
+msgid "fnv:2fe9bd46b1e6d053"
+msgstr "L'inspection surprise s'est révélée payante. Les gardes semblaient alertes et bien entraînés. Ils eurent l'air surpris lorsque vous annoncèrent que vous alliez rester parmi eux durant quelques jours. Le moral s'améliora quand ils s'aperçurent que vous alliez dormir dans les mêmes baraquements qu'eux. La seconde nuit, les bandits lancèrent un raid. La situation fut confuse, mais les gardes, transcendés par votre présence, les repoussèrent vaillament. Pour votre part, vous avez bien donné des coups d'épée à des ombres qui semblaient ne pas porter un uniforme de garde, mais vous ne pensez pas avoir éliminé le moindre bandit. Vous avez cependant certainement un ou deux buissons à votre actif."
+
+msgctxt "event.23.message"
+msgid "fnv:0b18fef8ef807311"
+msgstr "Vous êtes rentré au château dans l'après-midi. Il semblerait que votre absence n'ait pas été de tout repos pour la ville. Votre trône a tout simplement explosé le lendemain de votre départ. Vous donnez l'ordre qu'une tentative d'assassinat soit effectuée en représailles, si possible une qui fasse \"boum\"!"
+
+msgctxt "event.24.message"
+msgid "fnv:51711ac9da108b69"
+msgstr "Vous êtes réveillé au milieu de la nuit par un hurlement. Vous sautez du lit, attrapez votre épée et courez à la porte. Mais, en commençant à vous réveiller, vous décidez qu'il est bien plus sage d'aller vous cacher derrière un placard. La porte résonne sous les coups de bélier avant de s'effondrer. Des hommes masqués pénètrent en trombe dans la pièce et commencent à s'acharner sur le lit à coups d'épée. Tandis qu'ils s'affairent, vous en profitez pour sortir sur la pointe des pieds et rejoindre la salle des gardes avant de lancer la contre-attaque. A la fin de la soirée, les scores sont les suivants : invités, un lit; domicile, sept assassins."
+
+msgctxt "event.25.message"
+msgid "fnv:7ce8d15c608ef3d2"
+msgstr "Peu avant l'aube, le capitaine de la garde vient vous réveiller. Dorie, la femme de chambre, a des informations pour vous. A peine êtes-vous arrivé que Dorie se lance dans son rapport. Tousse-marmonne-marmonne, votre goûteur et notaire, \"est\" le chef des espions ennemis. Il est responsable de toutes les tentatives ourdies contre vous et tient ses réunions dans les dépendances du château. Vous vous effondrez sur une chaise : quel idiot! Faire des dépendances un quartier général, quelle drôle d'idée! Vous appelez les gardes et leur donner l'ordre d'appréhender Tousse-marmonne-marmonne."
+
+msgctxt "event.26.message"
+msgid "fnv:2a685a8a323c003e"
+msgstr "Le goûteur venait de quitter ses quartiers lorsque vous êtes arrivé avec le capitaine de la garde, vos troupes et une Dorie camouflée sous un épais manteau. Il jeta un coup d'oeil dans votre direction avant de fuir à toutes jambes vers son quartier général. Il parvint à s'enfermer dans les dépendances juste avant que vous n'y arriviez. Les gardes commencèrent à donner des coups de butoir dans la porte, mais parvinrent surtout à faire tomber toute la cabane. Son sanctuaire en morceaux, Tousse-marmonne-marmonne se jeta sur vous en essayant de vous étrangler. Le capitaine le décrocha juste à temps pour que Dorie lui assène un coup de gourdin. Le malheureux s'effondra dans le trou des dépendances et s'y noya avant que quiconque puisse l'aider. Ainsi se termina la saga de Tousse-marmonne-marmonne. Comment s'appelait-il déjà?"
+
+msgctxt "event.27.message"
+msgid "fnv:589f5eec8a7d181c"
+msgstr ""
+"Jour 84\n"
+"Un messager embarrassé vous a laissé une note avant de fuir. Il semble que vous soyez à l'origine d'une attaque d'ogres un peu retardés contre votre adversaire tandis qu'il se restaurait dans une taverne. Ils ont couru jusqu'à sa table en hurlant \"Boum, boum, boum!\" avant de détruire la table et la taverne qui l'entourait. Votre ennemi, lui, est parvenu à s'enfuir en sautant par une fenêtre. Vous envoyez une note polie à vos espions, leur recommandant de ne plus jamais employer d'ogres... seulement des bandits."

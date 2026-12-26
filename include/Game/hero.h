@@ -14,6 +14,7 @@
 #include "csprite.h"
 #include "heroid.h"
 #include "herospec.h"
+#include "maptext.h"
 #include "primaryskill.h"
 #include "spellschool.h"
 
@@ -21,7 +22,9 @@
 #include "herotraits.h"
 
 class NewmapCell;
-#ifdef _CPPLIB_VER
+// The std::string of any other library than Visual C++ 6.0's has another size.
+#if defined(_CPPLIB_VER) || !defined(_MSC_VER)
+#define HOMM3_HERO_RECORD
 struct THeroRecord;
 #endif
 
@@ -102,7 +105,13 @@ public:
     THeroID occupying_hero;
     u8 occupied;
 
-    boat() : allocated(0) {}
+    // Asking whether a boat can be built already adds one, which a saved game
+    // then holds (game::get_new_boat_id).
+    boat() : allocated(0), id(0), type(0), facing(MAP_DIRECTION_NORTH), playerOwner(-1),
+             occupying_hero(eHeroNone), occupied(0)
+    {
+        initialize();
+    }
 
     bool GetHflip() { return facing > MAP_DIRECTION_SOUTH; }
     hero_seqid GetStandSequence();
@@ -309,10 +318,10 @@ public:
     TSex m_sex;
 
     bool m_hasCustomBiography;
-    std::string m_biography;
+    MapText m_biography;
 
     hero();
-#ifdef _CPPLIB_VER
+#ifdef HOMM3_HERO_RECORD
     hero& operator=(const THeroRecord& record);
 #elif HOMM3_FIX_BUGS
     // A network message carries a hero without the biography. The receiver
@@ -456,6 +465,9 @@ public:
                       bool bCheckEnd = true);
     void UseSpell(i32 cost);
     void hire(i32 iPlayer, type_point point);
+    // The name on the screen. The field name holds the map's bytes.
+    const char* get_name() const;
+    bool has_default_name() const;
     const char* get_class_name() const;
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);
@@ -775,14 +787,20 @@ inline bool hero::SpellIsAvailable(i32 spell) const
 //   +------+----+--------+-----------+--------+
 //   | head | id | middle | biography |  tail  |
 //   +------+----+--------+-----------+--------+
-#ifdef _CPPLIB_VER
+#ifdef HOMM3_HERO_RECORD
+// A hero has private members, so C++ leaves offsetof to the compiler. All of
+// ours give the member's place.
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#endif
 struct THeroRecord {
     enum { BIOGRAPHY_SIZE = 16 };
     u8 m_head[offsetof(hero, id)];
     THeroID id;
     u8 m_middle[offsetof(hero, m_biography) - offsetof(hero, id) - sizeof(THeroID)];
     u8 m_biography[BIOGRAPHY_SIZE];
-    u8 m_tail[sizeof(hero) - offsetof(hero, m_biography) - sizeof(std::string)];
+    u8 m_tail[sizeof(hero) - offsetof(hero, m_biography) - sizeof(MapText)];
 
     THeroRecord& operator=(const hero& source)
     {
@@ -801,6 +819,9 @@ inline hero& hero::operator=(const THeroRecord& record)
     memcpy(bytes + sizeof(hero) - sizeof(record.m_tail), record.m_tail, sizeof(record.m_tail));
     return *this;
 }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 #else
 typedef hero THeroRecord;
 #endif

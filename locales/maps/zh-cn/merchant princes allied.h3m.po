@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: merchant princes allied.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:c98ebb00f1c013ac"
+msgstr "尔虞我诈(结盟)"
+
+msgctxt "map.description"
+msgid "fnv:685a671150dafe19"
+msgstr "在贸易活动中由于商品价格产生矛盾竟引发了一场血腥的战争。看来金钱真的是万恶之源啊！"
+
+msgctxt "event.1.message"
+msgid "fnv:ecf6731b42d7bb42"
+msgstr "你和你的盟友已经懒得再和那些吝啬的商人讨价还价了，必须使他们在这个世界上永远消失。这样一来不但商品的价格可以自己说了算，耳根也可以清净许多，再也没有人来烦你了。你对自己的决定并无任何负疚感，因为你信奉的神灵就是那无所不能的金钱。"
+
+msgctxt "event.2.message"
+msgid "fnv:3753077661ba8b09"
+msgstr "今天是清算的日子，所有的商人都必须向商人行会交纳一定数额的货物和金钱。自古以来大家一直是这样做的，谁都不能破了这个规矩。"

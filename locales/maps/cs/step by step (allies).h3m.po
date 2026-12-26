@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: step by step (allies).h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:9136947454318843"
+msgstr "Krok za krokem (S)"
+
+msgctxt "map.description"
+msgid "fnv:55b626d5efc1d0cb"
+msgstr "Drsná zima rozdělila to, co kdysi bylo tvým královstvím. Teď zima skončila a je čas království opět sjednotit. Hezky krok za krokem."

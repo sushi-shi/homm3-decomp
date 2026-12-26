@@ -1,0 +1,453 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: sandro.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:0d99ab0ea64a1445"
+msgstr "L'aube du Nécromancien"
+
+msgctxt "campaign.description"
+msgid "fnv:8b209125f130cf66"
+msgstr "Sandro doit combattre son vieux maître et bien d'autres adversaires qui veulent récupérer les reliques qu'il transporte. Une fois arrivé à Deyja, il trouvera des alliés et prendra rapidement la tête de Deyja."
+
+msgctxt "scenario.1.region"
+msgid "fnv:406b18421ea09375"
+msgstr "Ethric est un vieux Mage de guerre rusé. Il a répandu la nouvelle que Sandro et les précieuses reliques étaient proches, auprès des seigneurs de la région. Certains de ces seigneurs veulent ces reliques pour leur usage personnel et d'autres pour les détruire. Sandro doit défaire tous ces adversaires pour parvenir à Deyja."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:be462ddeb7b4c517"
+msgstr "Il semble qu'Ethric, mon vieux maître, a finalement retrouvé ma trace. Il n'a guère apprécié que je devienne Nécromancien et veut effacer cette tâche sur ses états de service. Ethric n'est pas stupide. Il a répandu la nouvelle de ma position auprès de tous ceux qui pourraient vouloir m'arrêter. Peu importe. Je battrai ces idiots, écraserai mon maître et continuerai vers Deyja, où on saura apprécier mes talents."
+
+msgctxt "scenario.2.region"
+msgid "fnv:1f1dfb4b0e6647c3"
+msgstr "Sandro fait à présent face à Ethric et à un de ses alliés. Il doit battre le vieux Mage de guerre avant de continuer vers Deyja."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d678d285081fa128"
+msgstr "Ethric n'abandonne pas, mais j'ai trouvé un allié. Vidomina est une jeune Magicienne désireuse de devenir Nécromancienne. Dans l'immédiat elle peut s'avérer utile, mais nous nous séparerons lorsque nous aurons supplanté Ethric et atteint Deyja."
+
+msgctxt "scenario.3.region"
+msgid "fnv:573140623e55443a"
+msgstr "Sandro et Finneas Vilmar vont évincer Lord Alarice avant qu'il ne puisse avertir les autres des désobéissances de Finneas aux ordres du vieux roi de Deyja. Une fois achevée cette tâche triviale, ils pourront s'occuper d'éliminer d'autres seigneurs gênants de la cour de Deyja."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:8aa9a7504b013546"
+msgstr "En voyageant vers Deyja, j'ai rencontré Finneas Vilmar, un Nécromancien ambitieux mais un peu farfelu. Il a des possessions par ici et il tente d'accroître son pouvoir. Avec mes dons de persuasion, il devrait rapidement accéder à la position qu'il guigne. Bien sûr, je serai son éminence grise et lui mon homme de paille."
+
+msgctxt "scenario.4.region"
+msgid "fnv:548b1cae30be14d1"
+msgstr "Tout ce que Finneas ou Sandro ont à faire est d'évincer le Duc de cette zone. Une fois éliminé ce gêneur, ils ne seront plus qu'à un pas du trône. Le nouveau roi n'est pas encore bien assuré sur son trône et sera aisément renversé. Avec un peu de chance, il aura un accident dans un futur proche. "
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:89cffb155fdae1c3"
+msgstr "Bientôt le Duc Alarice sera mort. L'attaque que vous avez planifiée s'annonce bien. Finneas n'approuve pas votre stratégie, mais la sienne est à coup sûr le chemin de l'échec. Il souffre de l'illusion qu'il est un tacticien hors pair. Bientôt il comprendra que, sans vous, il ne peut pas survivre. "
+
+msgctxt "scenario.4.epilogue"
+msgid "fnv:661e5ad68017a7b3"
+msgstr "Notre plan est couronné de succès. Nous montons vers les sommets ! Le roi est impressionné par l'étonnante démonstration de force et les compétences de Finneas. Bientôt le roi comprendra tous les aspects de mon grand rêve. Mais il sera trop tard pour lui."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:ff5bb7742c2896c8"
+msgstr "Cible"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:980abb5472c4fb5a"
+msgstr "Battez tous les ennemis de Sandro pour remporter ce scénario. Cependant, si Sandro est vaincu au combat, le scénario est perdu. Sandro est limité au niveau 5 mais gardera son expérience, ses compétences et ses sorts dans les scénarios suivants."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.8.29.0.name"
+msgid "fnv:1fff8f0aad959cb3"
+msgstr ""
+
+msgctxt "scenario.1.object.15.27.0.event.message"
+msgid "fnv:1040a2d41c914cf5"
+msgstr ""
+"Cet endroit a l'air familier. Vous avez le souvenir vague d'avoir emmenée ici une jeune femme il y a des années, et... vos souvenirs sont interrompus par l'approche d'un de vos espions. \"Monseigneur, Lord Jabarkas sait que vous êtes dans la contrée et a pour objectif de vous tuer. Il n'a pas oublié que vous avez capturé et violé sa fille. Il a recruté une grande armée dans un bastion du nord-est et a l'intention de vous attaquer prochainement.\"\n"
+"\n"
+"\"A-t-il mentionné les reliques ?\" demandez-vous.\n"
+"\n"
+"\"Non, Monseigneur.\" \n"
+"\"Bon travail. Vous pouvez disposer.\""
+
+msgctxt "scenario.1.object.40.46.0.event.message"
+msgid "fnv:232c4a03b8976bf0"
+msgstr ""
+"Vos espions disent avoir surpris la conversation suivante entre Lord Ufretin et l'un de ses chefs de guerre :\n"
+"\n"
+"\"Oui, Monseigneur. Le message d'Ethric a été reçu ce matin. Sandro est proche et détient les reliques. Nous avons répondu à Ethric que nous retrouverions les reliques et les donnerions à Jeddite. Devons-nous nous préparer à attaquer l'armée de Sandro, Monseigneur ?\"\n"
+"\n"
+"\"Oui, nous le devrions, et vite. Ce Sandro est rusé. Il pourrait être plus proche que nous ne le pensons. Il est réputé pour attaquer aussi silencieusement et soudainement qu'un spectre. Préparez vos troupes !\"\n"
+"\n"
+"Les discours voyagent vite dans la région, pensez-vous in-petto. Ratée, l'attaque surprise !"
+
+msgctxt "scenario.1.object.49.63.0.event.message"
+msgid "fnv:c7e63a9cd1957a26"
+msgstr "La prochaine ville est maintenant en vue. Jeddite est devenu un seigneur puissant et un chef de guerre redoutable. Vous avez appris qu'il était un homme de parole et qu'il n'a jamais fui un champ de bataille. Vous vous demandez si se battre contre un ancien camarade affectera sa stratégie. Après tout, les deux camps ont l'avantage de savoir exactement comment l'autre se comportera au combat."
+
+msgctxt "scenario.1.object.17.19.0.event.message"
+msgid "fnv:1de48bc4f97fb1c1"
+msgstr ""
+"Un bruissement provient d'un buisson le long de la route. Vous sautez à bas de votre cheval, l'épée en main, pour identifier le danger potentiel. Vous fouillez un moment dans les fourrés et soudain vous ramenez une créature rougeâtre d'à peu près la taille d'un homme. Le Servant des abîmes retombe au sol et s'époussette.\n"
+"\n"
+"\"Qui es-tu et pourquoi nous espionnes-tu ?\" demandez-vous.\n"
+"\n"
+"Le Servant des abîmes vous regarde et minaude. \"Je suis Shalongrarg. Je suis ici sur les ordres de mon frère du nord-est.\"\n"
+"\n"
+"\"Et qui es ton frère pour ordonner ainsi que tu m'espionnes ?\n"
+" Mon frère est le Grand Lord Jared,\" déclare fièrement le Servant des abîmes.\n"
+"\"Je ne doute pas que vous ayez entendu parler de lui. Ses conquêtes sont légendaires. Tous tremblent à son nom.\"\n"
+"\n"
+"Le sourire arrogant du Servant des abîmes s'évanouit lorsque vous éclatez de rire. \"Jared ? Oui, je le connais. J'ai entendu dire qu'il est un brigand à la petite semaine, à la tête d'une bande de voleurs dépenaillés, spécialiste des petits coups minables. Des conquêtes légendaires ? Ses raids lamentables sont comme le bourdonnement d'un moucheron qui vaut à peine l'effort d'être chassé. Et toi, Shalongrarg, tu as le culot de vouloir m'intimider avec une réputation aussi piteuse ? Dis-moi, invertébré à poil ras, que veut ce seigneur au petit pied au Grand Sandro ?\"\n"
+"\n"
+"\"Je... j'ai reçu l'ordre de ne rien dire.\" Shalongrarg bafouille, les mots lui manquent. Personne jusqu'alors n'avait osé parlé de son frère en ces termes. \n"
+"\"Révèle-moi les plans de ton frère ou je t'écartèlerai avec une délicatesse mêlée d'un rien de cruauté.\"\n"
+"\n"
+"Le Servant des abîmes s'effondre et fixe le sol en silence. Vous attrapez ses cornes et vous le forcez à vous regarder dans les yeux. \"Tu cherchais Sandro et à présent tu l'as trouvé. Maintenant dis-moi pourquoi la limace qui te sert de frère s'intéresse à moi ! \" Les yeux de Shalongrarg sont exorbités et ses oreilles se mettent à saigner sous la pression de votre poigne. Vous approchez son visage du vôtre : \"Je vais écraser ton crâne comme un oeuf si tu ne réponds pas à mes questions !\" Vous relâchez brusquement l'infortuné démon et il dégouline jusqu'au sol. Vous levez la jambe et vous placez votre pied sur son crâne.\n"
+"\n"
+"\"Attendez, attendez !\" pleurniche le Servant des abîmes. \"Je vais tout vous dire. Quand mon frère a appris que vous déteniez les reliques, il a ordonné à ses troupes de s'en emparer par tous les moyens. J'ai été envoyé pour me renseigner sur le nombre de vos hommes et sur vos déplacements.\"\n"
+"\n"
+"Vous reprenez Shalongrarg par la tête et à nouveau vous fixez ses yeux terrifiés. \"Ainsi, ton frère veut me défier. Peut-être certains de tes congénères ont du courage, après tout. Peut-être ne sont-ils pas tous, à ton instar, des brebis pour abattoir.\" Avec une rapide torsion de votre poignet, vous désossez le cou de Shalongrarg et il se disloque au sol. Soudain, vous entendez un bruit sourd dans les fourrés qui vous entourent. Une grande armée vous attaque."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:7fefa9c986de7b8d"
+msgstr ""
+"Enfin ! Vous avez trouvé la Cape du Roi des Morts et l'Armure des Damnés ! Vos plans de conquête de Deyja peuvent finalement prendre forme ! Ethric, votre vieux maître, est devenu furieux lorsqu'il a appris que vous étiez devenu un Nécromancien. Quand il aura vent de vos plans fondés sur ses deux reliques, il en fera une jaunisse !\n"
+"\n"
+"Vous avez également appris qu'Ethric a répandu la nouvelle de vos visées auprès de ceux qui ont perdu ces deux précieuses reliques et de ceux qui ont des raisons personnelles de mépriser les Nécromanciens. Votre voyage vers Deyja pourrait rencontrer quelques difficultés initiales, alors vous envoyez des éclaireurs pour éviter les embuscades."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:1230013dea5c0620"
+msgstr ""
+"Vous venez de recevoir une lettre menaçante des Barbares de l'ouest :\n"
+"\n"
+"\"Sandro,\n"
+"\n"
+"Mon nom est Jeddite. Peut-être vous souvenez-vous de moi, si votre esprit morbide n'est pas trop embrumé. Nous avons étudié de concert sous Ethric. En devenant Nécromancien, vous m'avez plongé dans la honte, car c'est moi qui vous ai présenté à Ethric. J'aurais dû l'écouter. Depuis le début, il a douté de votre capacité à supporter avec sagesse le poids des connaissances magiques.\n"
+"\n"
+"Ethric m'a parlé des deux reliques qui sont à présent en votre possession. J'ai contracté une alliance avec le bastion du nord, ils sont à présent à mes côtés dans ma lutte contre vous. Je reprendrai les reliques sur votre corps en putréfaction et je les rendrai à Ethric.\"\n"
+"\n"
+"Vous vous souvenez fort bien de ce Jeddite. Il n'était pas seulement l'un des meilleurs apprentis d'Ethric, mais encore votre meilleur ami. Et il se sent coupable de vous avoir présenté à Ethric. Vous allez devoir trouver un moyen d'utiliser cette faiblesse contre lui."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:217f33e8fada5e89"
+msgstr ""
+"Vos conseillers vous rappellent qu'une semaine s'est presque écoulée depuis que vous avez reçu cette lettre menaçante de votre vieil ami. Ils suggèrent que vous y répondiez vite si vous voulez utiliser votre connaissance du personnage à votre avantage. Vous demandez un messager :\n"
+"\n"
+"\"apporte ce message à Jeddite : j'ai reçu votre lettre d'avertissement. Suis-je censé m'enfuir et me cacher, terrifié par votre désir de m'arrêter ? Non, votre menace ne fait qu'asseoir ma détermination. J'emporterai ces reliques à Deyja, et je les y utiliserai pour prendre possession de la ville. Vous et votre pitoyable petite bande, vous ne pourrez rien contre moi ! Si vous restez sur mon chemin, je tuerai chacune des âmes placées sous votre commandement et je convertirai à ma cause cette nouvelle armée de morts-vivants. A propos, merci de m'avoir révélé les pouvoirs de la magie. Sans votre aide, je ne serais jamais parvenu à une telle gloire.\"\n"
+"\n"
+"Le messager inscrit rapidement votre message sur un parchemin et se met en route. Vous vous dites en secret que ce message était peut-être un peu trop optimiste. Mais vous espérez qu'en donnant à votre ennemi un aperçu du monstre qu'il a contribué à créer, vous saperez son moral."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:d660ce5c1c07c3ef"
+msgstr ""
+"Vous n'avez pas pour habitude d'envoyer un message dévoilant avec arrogance vos intentions à l'ennemi. Vous préférez la manipulation hypocrite ou l'attaque surprise à la chevalerie de la guerre courtoise. Cependant, vous payez grassement vos conseillers pour qu'ils vous révèlent les faiblesses de vos ennemis et telle est leur réponse : \"Envoyez un message à toutes les villes de cette zone en annonçant que vous détenez les reliques. Puis expliquez avec des détails cruels à quel point vous deviendrez puissant lorsque vous les utiliserez. Dites-leur que s'ils vous refusent le passage, vous userez des reliques au combat et vous étendrez le manteau de la mort sur leur contrée.\"\n"
+"\n"
+"Vous pensez en effet que cet avertissement ébranlera pour le moins la confiance de l'ennemi et le conduira à des palabres sans issue pendant que vous continuerez votre voyage vers Deyja. Si le message ne parvient pas à libérer la voie, vous pourrez toujours retourner à des méthodes plus sinistres de persuasion : celles que vous aimez. Après plusieurs brouillons et bien des gobelets de vin, vous mettez enfin le point final au message qui sera envoyé à l'aube prochaine."
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:4bc159ef914eacee"
+msgstr "A présent, tous les imbéciles qui se trouvent sur le chemin de Deyja savent que vous transportez les reliques, mais vous n'avez reçu aucune réponse officielle à votre message. Cela peut vouloir dire plusieurs choses : ils sont silencieusement en train de préparer une attaque surprise, ils ne considèrent pas que votre menace soit sérieuse, ou ils sont un peuple faible et aisément terrifié. Vous penchez pour cette dernière explication et vous vous demandez à quoi pensait Ethric lorsqu'il a gagné ces gens à sa cause."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:9636a3caebf0583e"
+msgstr ""
+"Un espion revient avec la nouvelle de conflits internes au sein des rangs ennemis. Votre vieil ami Jeddite et ses alliés veulent saisir les reliques et les rapporter rapidement à Ethric. Cependant, deux autres alliés, des villes du nord et du nord-est, veulent conserver les reliques. Selon vos conseillers, Lord Jabarkas, le chef de ces deux villes, est le jeune frère naturel d'Ethric et souffre d'un complexe d'infériorité. Il semble que Jabarkas ait toujours été jaloux du prestige de son frère aîné et vous supposez qu'il cherche à gagner un plus grand respect de ses pairs grâce aux reliques.\n"
+"\n"
+"Vous vous autorisez un sourire sinistre. Vous avez du goût pour la guerre des nerfs. Avec un peu de chance, vos ennemis pourraient fort s'entre-tuer et vous pourriez vous rendre à Deyja comme une ombre qui glisse la nuit."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:2ae95e016ef29018"
+msgstr ""
+"Vos espions vous envoient un message : \n"
+"\n"
+"\"Mon souverain,\n"
+"\n"
+"Quelque difficile que notre progression puisse être aujourd'hui, il ne faut pas espérer qu'elle s'améliore rapidement. Nous avons appris qu'un désert entoure nos avant-postes. Ce désert grouille de créatures hostiles qui gardent les mines, les tavernes et tout ce dont ils peuvent revendiquer la propriété. Nos ennemis sont nombreux et commandés par de grands héros. Vous devez voyager avec prudence et vous préparer à combattre à tout moment.\""
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:8e5d36f84fbfbe66"
+msgstr ""
+"\"Mauvaises nouvelles, Monseigneur !\" Un soldat se précipite fébrilement vers vous et vous annonce que quelqu'un s'est introduit dans vos quartiers, a déchiré vos linges, et a tranché à l'épée votre lit en deux parties égales. Une note a été retrouvée : \"Sandro, que la mort vous frappe ainsi que ceux qui vous suivent. Je récupérerai ces reliques que vous avez volées.\" La note était anonyme.\n"
+"\n"
+"\"Monseigneur, je suis désolé de devoir dire que l'intrus, qui qu'il soit, a pu repartir sans être aperçu,\" continue le soldat. \"Et il y a pire, Monseigneur. L'intrus s'est saisi de votre or caché, il n'a rien laissé. Mille excuses, Monseigneur.\"\n"
+"\n"
+"Avec un grognement, vous levez votre épée et la laissez retomber sur la tête du soldat. Vous auriez pu être assassiné dans votre lit la nuit dernière. Vos troupes ont besoin de perfectionnement dans l'art de se protéger contre les attaques sournoises."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:d7ef73341f974cd3"
+msgstr "Maître"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:542157052b5412a7"
+msgstr "Battez Ethric et ses alliés pour gagner ce scénario. Cependant, si Sandro est vaincu au combat, le scénario est perdu. Sandro est limité au niveau 10 mais gardera son expérience, ses compétences et ses sorts dans le scénario suivant."
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.1.start.name"
+msgid "fnv:01cadda7d33d80b6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.1.hero.43.name"
+msgid "fnv:01cadda7d33d80b6"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.5.start.name"
+msgid "fnv:dead9720e2d2836e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.player.5.hero.89.name"
+msgid "fnv:dead9720e2d2836e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.27.31.0.hero.name"
+msgid "fnv:01cadda7d33d80b6"
+msgstr ""
+
+msgctxt "scenario.2.object.27.31.0.hero.biography"
+msgid "fnv:42e4c926d30d4144"
+msgstr "Vidomina aurait dû mourir depuis longtemps. Sa façon négligente et erratique de se comporter l'a placée dans des situations dont il est miraculeux qu'elle ait réchappé. Son plus grand secret est qu'elle rêve de devenir Nécromancienne."
+
+msgctxt "scenario.2.object.12.29.0.event.message"
+msgid "fnv:b33477a4fa59e963"
+msgstr "De longues branches épaisses s'enroulent autour de votre corps et vous jettent au sol. Vous êtes attaqué par des soldats sylvaniens."
+
+msgctxt "scenario.2.object.24.10.0.event.message"
+msgid "fnv:fa5ff567cb4963d1"
+msgstr "Une scierie en activité se découvre à vous. De nombreuses Grandes Liches montent la garde. Vous n'aviez jamais imaginé que vous pourriez avoir à vous battre contre les vôtres."
+
+msgctxt "scenario.2.object.22.18.0.event.message"
+msgid "fnv:f699a3058d770396"
+msgstr "Les arbres qui vous entourent s'animent. Vous êtes attaqué !"
+
+msgctxt "scenario.2.object.19.19.0.event.message"
+msgid "fnv:53619a1a08811f0b"
+msgstr "Vos espions rapportent que ces gardes frontière à l'étendard noir défendent tous les monolithes de la contrée. Maudites soient les manigances d'Ethric ! Ses avertissements ont apparemment permis à ces gens de bâtir un véritable réseau de défenses. Vous ordonnez à vos espions de retourner dans la nature à la recherche de la tente du Maître des clés."
+
+msgctxt "scenario.2.object.9.25.0.event.message"
+msgid "fnv:b2ae586564a3c413"
+msgstr "Les Pégases d'Argent ne semblent pas très heureux de vous voir. Vous approchez de la carrière et ils se jettent sur vous."
+
+#. same: the release has the same text
+msgctxt "scenario.2.object.16.9.0.hero.name"
+msgid "fnv:dead9720e2d2836e"
+msgstr ""
+
+msgctxt "scenario.2.object.29.22.0.event.message"
+msgid "fnv:0914511fb4fee545"
+msgstr "Ce doit être du soufre sacré !"
+
+msgctxt "scenario.2.object.7.15.0.event.message"
+msgid "fnv:1f5f2ccb68320172"
+msgstr "Vous voyez des créatures de feu sortir de la lave et s'approcher de vous. Vous dégainez promptement votre épée."
+
+msgctxt "scenario.2.object.3.22.1.event.message"
+msgid "fnv:f32adc00091dfc05"
+msgstr "Les tunnels nains couvrent de vastes zones. Lorsque vous regardez dans le conduit de la mine, vous voyez qu'elle grouille de centaines de Nains. Le regard qu'ils vous retournent n'est pas vraiment bienveillant."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:29524e42e88ee7ed"
+msgstr "Pendant votre voyage vers Deyja, vous rencontrez une jeune magicienne nommée Vidomina qui désire devenir Nécromancienne. Vous acceptez de prendre l'inflexible jeune femme comme apprentie : elle vous a démontré son talent naturel pour la nécromancie en tuant et en rappelant momentanément à la vie de petits animaux. Son entraînement se passe bien, et vous apprenez rapidement à lui faire confiance. Vous lui expliquez le sens de votre quête, vous décrivez les reliques que vous possédez et vous lui dites pourquoi Ethric veut votre tête. Elle comprend rapidement la situation et commence à suggérer d'attaquer Ethric. Le battre sera difficile, mais avec cette brillante jeune élève, vos chances augmentent considérablement."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:97f16e73fc9fc220"
+msgstr ""
+"Vidomina continue de démontrer un grand talent et la vocation de la nécromancie. Ayant passé la journée à débattre avec vos conseillers, vous n'avez rien pu lui enseigner aujourd'hui, mais le soir vous allez jeter un coup d'oeil à ses exercices. Vous écoutez ses invocations sous la lune et vous réalisez qu'elle est plutôt belle femme. Soudain, ses yeux rencontrent les vôtres et elle sourit chaleureusement. Vous vous détournez, un peu gêné de cette faiblesse temporaire : les Nécromanciens ne sont pas censés éprouver de tels sentiments !\n"
+"\n"
+"Vidomina s'avance et pose sa main sur votre épaule. \"Bonsoir, Maître. Quelle joie de vous voir. Vous m'avez manqué, aujourd'hui.\"\n"
+"\n"
+"Vous écartez sa main. \"Votre première leçon de ce soir : ne soyez pas si familière avec moi. Les Nécromanciens ont un commerce permanent avec la mort et il est prudent de rester distant avec les gens qui vous entourent, même votre mentor.\"\n"
+"\n"
+"\"Oui, Maître,\" réplique timidement Vidomina.\n"
+"\n"
+"\"Maintenant votre deuxième leçon : ne faites pas trop confiance aux autres, surtout aux vivants. Toute la journée mes conseillers m'ont donné des informations sur cette contrée que nous traversons, mais je crains de m'être trop reposé sur eux. J'ai besoin que vous vous mettiez en route et que vous me rapportiez vos propres impressions sur notre situation. Découvrez ce qu'est la puissance de nos ennemis, combien comptent leurs régiments, et quelle magie ils utilisent. Les quatre dernières villes que nous avons rencontrées ont été faciles à prendre, mais je ne veux pas céder à la tentation de me surestimer. Je veux un regard neuf pour découvrir ce qui nous attend. Allez, à présent !\"\n"
+"\n"
+"En regardant Vidomina chevaucher vers sa première expédition solitaire, vous ne parvenez pas à savoir si vous ressentez du soulagement ou de l'appréhension."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:56f9dad4587a2e94"
+msgstr ""
+"\"Je vous dis qu'il est amoureux,\" chuchote un guerrier squelette à ses camardes camarades. \"Vous n'avez pas vu comment il la regarde ? Quand elle est partie, il avait presque la larme à l'oeil.\"\n"
+"\n"
+"\"Silence, imbécile,\" prévient un zombie. \"Des rumeurs de ce genre peuvent te coûter la vie.\"\n"
+"\n"
+"\"Ha ! Je n'ai pas peur de Sandro,\" nargue le squelette. \"Après tout il est tellement mordu, je me demande s'il est encore capable de nous mener à...\"\n"
+"\n"
+"Un éclair inopiné canarde la camarde et ventile les os du squelette façon puzzle. \"Il n'y aura plus de discussion de ce genre ! Retournez à vos postes,\" grogne Sandro aux soldats survivants. Ils se précipitent dans toutes les directions.\n"
+"\n"
+"En maudissant vos faiblesses humaines, vous vous gourmandez. Si vous ne parvenez pas à mieux contrôler vos émotions, vos armées perdront confiance dans votre autorité."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:c8dca99840192041"
+msgstr "Un message de Vidomina vous parvient : \"Maître, il y a deux Remparts dans cette région. Ethric leur a envoyé un message pour leur exposer le danger terrifiant que représentent les deux reliques que vous possédez. Malheureusement, les Nains peuplent l'une de ces villes, et lorsqu'ils ont appris que l'une des reliques provenaient de leur peuple, ils ont accepté de rejoindre Ethric dans son combat contre vous. Faites attention lorsque vous passerez dans cette zone. Signé : Vidomina.\""
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:5f8fa5a3e9ba2554"
+msgstr "L'un de vos espions demande à vous parler : \"Monseigneur, après avoir étudié nos adversaires nains pendant une semaine, nous avons beaucoup appris. Quand la relique a été volée, chaque tribu naine a pensé qu'une autre l'avait volée et elle se sont combattues sans relâche depuis lors. Cependant, quand la lettre d'Ethric est arrivée, elles ont allié leurs forces pour la première fois. Vous devez vous préparer à une grande bataille.\""
+
+#. same: the release has the same text
+msgctxt "scenario.3.map.name"
+msgid "fnv:2384db919713da44"
+msgstr ""
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:3133b5745a6c4379"
+msgstr "Battez tous les ennemis de Sandro et de Finneas pour remporter le scénario. Cependant, si Sandro ou Finneas sont vaincus au combat, le scénario est perdu. Sandro et Finneas sont limités au niveau 20 mais garderont leur expérience, leurs compétences et leurs sorts au prochain scénario."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.hero.76.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:1f544d033bf99773"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.65.name"
+msgid "fnv:1f544d033bf99773"
+msgstr ""
+
+msgctxt "scenario.3.object.69.63.0.bottle.text"
+msgid "fnv:a5496baa059dbcc9"
+msgstr "Que faites-vous dans l'eau ?"
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.18.57.0.hero.name"
+msgid "fnv:1f544d033bf99773"
+msgstr ""
+
+msgctxt "scenario.3.object.5.28.0.event.message"
+msgid "fnv:5db84fc73a6e6a48"
+msgstr ""
+"Vous êtes accueilli par un buisson de pointes de lance effilées dirigées vers votre visage. Un Nain résolu passe au milieu de ses troupes et s'approche. \"Qui va là ?\" demande-t-il. Avant qu'il ne puisse voir votre visage, vos os se recouvrent de chair par illusion.\n"
+"\n"
+"\"Personne d'important,\" répondez-vous doucement. \"Pourquoi empêcher mon passage ? Nous ne vous voulons pas de mal.\"\n"
+"\n"
+"\"Nous recherchons un criminel du nom de Sandro.\n"
+"\n"
+" Un criminel ? Quel crime a-t-il commis ?\n"
+"\n"
+" Il a assassiné nos frères et nous crions vengeance. Ils se sont élevés contre le mal qu'il a créé ! Mais ils ont succombé sous son épée puissante,\" répond le Nain.\n"
+"\n"
+"\"Vous avez l'air bien préparés. Qu'est-ce qui vous fait croire que Sandro est proche ?\n"
+"\n"
+" Nous avons reçu un avertissement de Lord Alarice. Il est Nécromancien également, mais lui aussi cherche la chute de Sandro. Nous laisserons ses armées s'épuiser puis nous les battrons et nous reprendrons les reliques en possession des Nécromanciens.\n"
+"\n"
+" Ma foi, je vous souhaite bonne chance. Je pense que vous allez en avoir besoin. A propos, savez-vous qui je suis ?\n"
+"\n"
+" Vous ? Je ne crois pas que nous nous soyons déjà vus avant.\n"
+"\n"
+" Alors permettez-moi de me présenter. Mon nom est Sandro, et je prends un grand plaisir à débarrasser le monde des Nains stupides et arrogants dans votre genre.\" Vous faites signe à votre armée. \"A l'attaque !\""
+
+msgctxt "scenario.3.object.51.37.0.event.message"
+msgid "fnv:7afec7ad1b59decf"
+msgstr "Vos espions vous informent qu'il y a trois tribus de Nains dans cette région. Aucune n'est alliée à Alarice, mais toutes sont bien informées par lui. Deux sont là pour venger la mort de proches. Apparemment, ces Nains que vous avez éliminés sur le chemin avaient des grands frères ou des cousins qui veulent vous désosser dans les règles du lard. Comme les autres, ils rejoindront bientôt les membres de votre armée de morts-vivants."
+
+msgctxt "scenario.3.object.56.27.0.event.message"
+msgid "fnv:c8c9ed411ff8a53c"
+msgstr ""
+"Un bataillon de squelettes bloquent votre chemin, refusant de vous laisser passer. Vous en attrapez un par le sternum et vous secouez tout son corps en grognant : \"Dites-moi ce que vous défendez ainsi !\n"
+"\n"
+" Nous... Nous avons reçu l'ordre d'empêcher tout intrus de pénétrer dans les territoires de Lord Alarice.\"\n"
+"\n"
+"Vous entrechoquez ses os et il décide qu'aucun lord ne vaut cette danse macabre. Ce squelette vous dit tout. \"Alarice projette de se débarrasser de vous et de garder pour lui les reliques. Tout ce qu'il a pu dire d'autre à propos de ces objets est un tissus de mensonge.\"\n"
+"\n"
+"En empilant le squelette sur le sol, vous vous préparez à démembrer tout le bataillon."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.65.53.0.hero.name"
+msgid "fnv:088a6256d0d8bdc5"
+msgstr ""
+
+msgctxt "scenario.3.object.65.53.0.hero.biography"
+msgid "fnv:d8fb76951d5a5e28"
+msgstr "Quoique la soif de pouvoir fasse de Finneas Vilmar un Nécromancien potentiellement invincible, il manque des aptitudes nécessaires en politique et en stratégie. Il a rejoint Sandro pour pouvoir monter en grade à la force de ses compétences."
+
+msgctxt "scenario.3.object.61.7.1.event.message"
+msgid "fnv:41f4fac231db0606"
+msgstr ""
+"\"Halte !\" hurle une voix sortie de nulle part.\n"
+"\n"
+"\"Pourquoi nous arrêter ?\" criez-vous en retour.\n"
+"\n"
+"\"Nous vous l'avons déjà dit, Lord Alarice, nous ne nous joindrons pas à vous !\n"
+"\n"
+" Je ne suis pas Lord Alarice,\" expliquez-vous.\n"
+"\n"
+"\"Oh,\" fait la voix, soulagée. Un Nain apparaît au sommet d'un bâtiment devant vous. \"Bienvenue. Je suis Taruzdandu. Grâce à Dieu vous n'êtes pas Lord Alarice. Cet homme est exaspérant !\n"
+"\n"
+" Oh ? Pourquoi dites-vous cela ?\n"
+"\n"
+" Il n'abandonne jamais,\" soupire le Nain. \"Il veut que nous lui fournissions de l'or pour financer je ne sais quelle expédition. Mais le fait est que nous nous moquons éperdument de la politique, nous voulons juste travailler en paix dans nos mines.\n"
+"\n"
+" Oh, vraiment ? De quelle mine parlez-vous ?\n"
+"\n"
+" Il y a une bonne mine d'or pas très loin, qui est plus riche qu'aucune autre. Nous ne pouvons nous y rendre tant qu'il continue à organiser des raids dans la région, à la recherche de ressources. Apparemment, le dénommé Sandro cherche aussi à nous prendre notre or, Alarice n'est pas le seul.\" Le Nain vous dévisage attentivement. \"Dites, vous n'êtes pas ledit Sandro, n'est-ce pas ? J'ai entendu bien des calomnies sur vous. Les gens disent que vous tuez tout le monde pour bâtir une armée plus grande.\n"
+"\n"
+" J'aimerais avoir des serviteurs aussi intelligents dans mon armée. C'est vrai, je suis Sandro, et pour moi vous n'êtes que des recrues qui ne le savent pas encore.\"\n"
+"\n"
+"Ayant dit, vous avancez et vous essayez de prendre la ville."
+
+msgctxt "scenario.3.object.47.33.1.event.message"
+msgid "fnv:ae6135e5196dfc8f"
+msgstr "Sorti de nulle part, un contingent d'Elfes sylvains attaque !"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:ea455d5cdd57978b"
+msgstr "Finneas Vilmar est un dissident qui veut du pouvoir. Avec un tel appétit de puissance mais une tête si peu faite pour la stratégie et la politique, il s'en est vite remis à vous. Il est un parfait candidat homme de paille, il ne le sait pas encore, voilà tout. Vous décidez de le rendre dépendant de vous et vous lui donnez du grade."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:04c97e8048511966"
+msgstr "Des rapports confirment que deux troupes d'Avlee ont creusé des tunnels pour tenter de lancer une attaque surprise. Malheureusement pour eux, vous serez prêt à repousser leur tentative et ils renaîtront au sein de votre armée de morts-vivants."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:c38ced3184e28633"
+msgstr "Le Duc Alarice n'apprécie pas que vous et Finneas Vilmar paradiez dans Deyja avec une armée complète. Sans compter que vous possédez deux puissantes reliques que le Duc aimerait bien posséder. Des rapports affirment que le Duc Alarice a averti les seigneurs proches d'Avlee que votre puissante armée approchait. Ils se préparent à la guerre. "
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:80b24a4bbd8772b3"
+msgstr "Duc Alarice"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:9e86bf3590893b1e"
+msgstr "Battez le Duc Alarice et ses alliés pour remporter la campagne. Cependant, si Sandro ou Finneas sont vaincus au combat, le scénario est perdu. Sandro et Finneas sont limités au niveau 25 mais ils garderont leur expérience, leurs compétences et leurs sorts pour la prochaine campagne."
+
+msgctxt "scenario.4.player.2.hero.75.name"
+msgid "fnv:80b24a4bbd8772b3"
+msgstr "Duc Alarice"
+
+msgctxt "scenario.4.object.27.23.0.monster.message"
+msgid "fnv:9dd2e29603ae20b1"
+msgstr "Vous n'avez pas le droit de passer ici."
+
+msgctxt "scenario.4.object.61.38.0.guard.proposal"
+msgid "fnv:6ae919499d391fcf"
+msgstr "Cette ville est très dangereuse. Les gardes vous regardent dubitativement mais accepteront de vous laisser passer lorsque vous aurez atteint le niveau 25."
+
+msgctxt "scenario.4.object.61.38.0.guard.completion"
+msgid "fnv:78edaa65e423b07a"
+msgstr "Les gardes reconnaissent que vous avez effectivement atteint le niveau 25. Voulez-vous pénétrer maintenant dans la ville ?"
+
+msgctxt "scenario.4.object.12.8.0.hero.name"
+msgid "fnv:80b24a4bbd8772b3"
+msgstr "Duc Alarice"
+
+msgctxt "scenario.4.object.67.9.0.monster.message"
+msgid "fnv:ec8bd82abf221aa3"
+msgstr "Nos connaissances sont accumulées ici et nous ne les partagerons avec personne !"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:54d10a95aa5cf2a9"
+msgstr "Bientôt le Duc Alarice sera parmi les morts. L'attaque que vous avez planifiée s'annonce bien. Finneas n'approuve pas votre stratégie, mais la sienne est à coup sûr le chemin de l'échec. Il souffre de l'illusion qu'il est un tacticien hors pair. Bientôt il comprendra que, sans vous, il ne peut pas survivre. "

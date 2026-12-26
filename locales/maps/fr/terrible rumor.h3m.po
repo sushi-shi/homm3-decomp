@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: terrible rumor.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:867817e0d649b7d2"
+msgstr "Une Terrible Rumeur "
+
+msgctxt "map.description"
+msgid "fnv:5ef053e81323ccd9"
+msgstr "La rumeur dit que les deux seigneurs de Shireton, ceux que l'on appelle les Gardiens, se sont alliés aux habitants du Monde Souterrain contre le Roi. Si cela est vrai, il vous faut détruire les Gardiens et vous engager au plus profond du Monde Souterrain pour anéantir cette menace permanente."
+
+msgctxt "event.1.message"
+msgid "fnv:caa6a9c3f8e7e57c"
+msgstr ""
+"Peu après vous avoir nommé Enquêteur de Cour, le Roi Milner III vous a envoyé dans la province de Shireton, la plus dangereuse du Royaume. C'est la terre qui sert de sentinelle et monte la garde pour protéger le royaume des terreurs du Monde Souterrain, le seul domaine où se trouvent les portes vers les régions inférieures, qui sont les seules passerelles entre les deux mondes.\n"
+"\n"
+"La rumeur d'une union contre nature, lourde de graves conséquences, est parvenue au Roi. Les deux seigneurs de Shireton, que l'on appelle les Gardiens, se seraient alliés aux habitants du Monde Souterrain contre le Roi. Vous devez vous rendre sur place et vérifier cette rumeur. Si cela est vrai, il vous faut détruire les Gardiens et vous engager au plus profond du Monde Souterrain pour anéantir cette menace permanente."

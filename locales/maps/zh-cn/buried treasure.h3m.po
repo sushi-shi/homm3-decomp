@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: buried treasure.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:8d16154bbfbfac25"
+msgstr "藏宝"
+
+msgctxt "map.description"
+msgid "fnv:af22ab096dad40bc"
+msgstr "消失数百年之后，泰坦之剑又被发现。你不是唯一知道这个消息的人，还有三个领主也发誓要得到它。"
+
+msgctxt "object.9.58.1.artifact.message"
+msgid "fnv:eba1f98c0fec44b9"
+msgstr "你向泰坦之剑伸出手，但正如故事中所描述的，十个可怕的泰坦出现在薄云间。你很清楚如果要得到短剑就必须去和泰坦战斗。你想战斗吗？"
+
+msgctxt "event.1.message"
+msgid "fnv:b03ffdc5542d3b4f"
+msgstr "你的参谋通过对许多卷轴的研究，惊奇的发现最重要的线索竟来自于一个童话----“泰姆和可怕的泰坦巨人”。"
+
+msgctxt "event.2.message"
+msgid "fnv:ea5883b037091eeb"
+msgstr "这个故事讲的是泰坦巨人在地下埋藏了很多珍贵的东西，以防止它们失落到人间。故事还说到泰坦巨人利用妖怪和陷阱来守护那些宝物。短剑肯定还在地下埋着！"

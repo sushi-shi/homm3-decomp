@@ -7,7 +7,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include "platform.h"
+#include "Platform/Rgb.h"
 
 // SetPixelFormat supplies the masks for packing display colors.
 u32 TPalette16::green_mask;

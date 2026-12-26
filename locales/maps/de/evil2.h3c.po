@@ -1,0 +1,168 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil2.h3c\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+#. same: the release has the same text
+msgctxt "campaign.name"
+msgid "fnv:8aff9d1998f745cf"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "campaign.description"
+msgid "fnv:b8801040cfc80d04"
+msgstr ""
+
+msgctxt "scenario.1.region"
+msgid "fnv:23128c66a62847a5"
+msgstr "König Greifenherz, der Mann, der uns aus Erathia verbannte, ist tot. Die Invasion von Nighon und Eeofol hat uns das Geschenk seines Todes gemacht. Endlich können wir unsere Armeen aufbauen und selbst in Erathia einmarschieren. Doch zuerst brauchen wir einen Strategen. Ihr müßt das Grab von König Greifenherz finden."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:fee7d9586ef26280"
+msgstr "Es war das Ziel unserer Nation, den Mann zu töten, der uns aus Erathia verbannt hat. Allerdings hat die Invasion durch Nighon und Eeofol uns einen unerwarteten Gefallen getan. In Erathia stapeln sich die Leichen. Für einen Totenbeschwörer ist das die Zeit der Ernte. Und die Zeit für einen Krieg. Königin Catherine ist ein schwieriger Feind. Um Erathias übriges Militär zu schlagen, brauchen wir einen besseren Taktiker, als sie einer ist. Wir haben einen Plan... einen lustigen Plan. Während Catherine die letzte Etappe ihres Krieges gegen Nighon und Eefol organisiert, werdet Ihr Euch in Eratia einschleichen und König Greifenherz’ Grab suchen. Seid wachsam. Die Gegend ist von versprengten Erathianischen Einheiten besetzt. Habt Ihr das Grab gefunden , werden wir den toten König zum Leben erwecken und ihn zu unserer Schachfigur machen. Wenn König Greifenherz unsere Armeen befehligt, wird seine frühere Heimat unser Reich der Toten werden."
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:004febf1c93ed2f3"
+msgstr "Während der Auferstehung König Greifenherz von den Toten hatte der frühere König Vilmar einen unglücklichen Unfall. König Greifenherz hat nun das Kommando über das Militär... und sitzt wieder auf dem Thron. Seine Macht über die Toten ist jenseits jeglicher Vorstellungskraft. Die Zukunft für unsere Invasion sieht gut aus. Trotzdem suchen unsere Lords bei ihrem neuen König nach einem Zeichen der Schwäche."
+
+msgctxt "scenario.2.region"
+msgid "fnv:9ff261fa78aaa5ff"
+msgstr "Wir haben eine perfekte Gegend entlang der Grenze Erathias gefunden, in der wir genug Kreaturen für unsere Armeen rekrutieren können, ohne die Aufmerksamkeit des Erathianischen Militärs zu erregen. Baut eine Armee auf, aber beeilt Euch - wir brauchen diese Truppen so schnell wie möglich."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:757c0ee35741d11a"
+msgstr "Bevor wir mit der Großinvasion Erathias beginnen, müssen wir neue Truppen mobilisieren. Erathias Bevölkerung liefert uns genug Rekruten. Durchstreift die umliegende Gegend und erweckt die benötigten Soldaten zum Leben."
+
+msgctxt "scenario.3.region"
+msgid "fnv:cc3aaf73f3671fef"
+msgstr "Ein abtrünniger Todesritter will nicht an dem Ruhm, den unser Einmarsch in Erathia bedeutet, teilhaben. Er glaubt, daß seine Länder bei einem Gegenschlag der Erathianer verschont werden würden, wenn er dem Kampf fernbliebe. Es ist an der Zeit, ihm in Punkto Gehorsam eine kleine Lektion zu erteilen."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:9493706d0d22c2d2"
+msgstr "Ein Todesritter namens Mot widersetzt sich König Greifenherz Befehlen. Ein Exempel muß statuiert werden, damit andere über den Verrat nachdenken. Mot wird von seiner Armee abgeschirmt. Infiltriert seine Truppen, tötet ihn und übernehmt das Kommando. Wenn er tot ist, erweckt seine Leiche zum Leben und benutzt ihn als Soldaten."
+
+msgctxt "scenario.4.region"
+msgid "fnv:22025db5b6e62ab5"
+msgstr "Es ist so weit. Der Lich König Greifenherz hat diesen Moment zum Angriff gewählt. Truppen aus ganz Deyja werden nach Erathia strömen und es überrennen. König Greifenherz selbst hat den Ort Eures Angriff ausgesucht. Denkt daran, Ihr habt geschworen, nicht zu versagen."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:351b54b5a755471d"
+msgstr "Vor uns liegt die Armee Erathias. Wir sollten jetzt zuschlagen. König Greifenherz hat ihre Generäle ausgebildet und kennt deshalb ihre Strategien. Die Moral wird diese Schlacht entscheiden. Zwar beeinflußt die Moral keine Untoten, aber wenn wir erst unsere Reihen mit ihren Toten auffüllen, wird unsere Horde wachsen und ihre Moral schwanken. Dann werden wir über sie herfallen. Bald wird König Greifenherz wieder Herrscher von Erathia sein."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:2b7fb162e175f207"
+msgstr "Eines Greifen Herz"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:6f6fe7f7c7b6252f"
+msgstr "Um zu gewinnen, müßt Ihr den 'Geist der Unterdrückung' innerhalb von drei Monaten zur Stadt Stonecastle bringen. Sucht den Seher auf - erfüllt des Sehers Aufgabe und Ihr dürft die Belohnung mit in das nächste Szenario nehmen."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.18.23.0.name"
+msgid "fnv:073c9fdc16df5b6e"
+msgstr ""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:a379ff0d51d48229"
+msgstr "Unsere Spione erzählen uns, daß sich das Grab König Greifenherz' in der Stadt Stonecastle befindet, nahe der nördlichen Grenze Erathias, und zwar an einer Stelle, die bisher vom Krieg verschont geblieben ist. Findet diesen Ort und nehmt ihn ein, damit wir den König zum Leben erwecken können."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:9b6d15ff72495966"
+msgstr "Ihr müßt ebenso den 'Geist der Unterdrückung' ausfindig machen und ihn nach Stonecastle bringen, da er zu den Gegenständen gehört, die wir für das Ritual benötigen, um den Körper des Königs auferstehen zu lassen. Ihr müßt schnell handeln, denn hat die Seele den Körper erst verlassen, ist er nutzlos."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:6cc1858d2ea6a998"
+msgstr "Zeit der Ernte"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a530c17221c301f2"
+msgstr "Um zu gewinnen, müßt Ihr in drei Monaten insgesamt 2500 Skelette in Euren Armeen haben. Einige Grenzposten können nur passiert werden, wenn Ihr einen Suchgegenstand aus einem vorherigen Szenario bei Euch tragt."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:4b0d038e8c044ab9"
+msgstr "Ein Überraschungsangriff auf Erathia kann uns nur noch in drei Monaten gelingen. Unsere Truppen sind jedoch nicht groß genug für einen Total-Angriff. Wir brauchen Euch, um die Geschöpfe entlang der Erathianischen Grenze zu rekrutieren, und um genügend Untote für unsere Kampagne zu sammeln."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7c7a2047c594fdab"
+msgstr "Auch hier müßt ihr schnell handeln. Wir brauchen das Überraschungsmoment für den Angriff auf Erathia. Deshalb dürfen wir nicht länger als drei Monate warten. In dieser Zeit müßt Ihr uns mit mindestens 2500 Skeletten versorgen. Ihr dürft nicht zögern, sonst haben wir keine Chance gegen Erathia."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:52e1715b1313dd38"
+msgstr "Ihr erhaltet einen Brief von Euren Befehlshabern. \"Euer anfänglicher Fortschritt ist gut, aber Euch bleiben nur noch drei Wochen, die Aufgabe zu erfüllen.\""
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:ef29662e7309edf0"
+msgstr "Ihr bekommt einen Brief von Euren Befehlshabern. \"Ich vertraue Euren Fortschritten. Vergeßt nicht, daß wir mindestens 2500 Skelette benötigen und es sind nur noch zwei Wochen bis zu unserem Angriff.\""
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fef0505cd220ee9c"
+msgstr "Ein Brief von Euren Befehlshabern erreicht Euch. \"Heute in einer Woche starten wir den Angriff auf Erathia. Eure 2500 Skelette sind der Schlüssel zu unserem Erfolg. Ich hoffe, Ihr wißt, daß ein Mißlingen nicht akzeptiert werden kann.\""
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:8be8cd013dcacda2"
+msgstr "Einer Eurer Berater tritt an Euch heran. \"Wir haben gerade erfahren, daß Sandro und seine Armee in dieser Gegend gefangen gehalten werden. Wenn Ihr ihn finden und befreien könnt, wird er uns sicher in unserer Aufgabe unterstützen.\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:12a950832e623a0b"
+msgstr "Prügelstrafe"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7009e1c6f51020b1"
+msgstr "Um zu gewinnen, müßt Ihr den Todesritter Mot besiegen.  Einige Grenzposten können nur passiert werden, wenn Ihr einen Suchgegenstand aus einem vorherigen Szenario bei Euch tragt."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.hero.70.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:5548e2c4a226321c"
+msgstr "Der Strudel ist das Tor zu den Höhlen der Toten, aber das Zauberhalsband ist der Schlüssel dazu."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.63.66.0.hero.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:c7dde834ac83ad96"
+msgstr "Ihr erhaltet einen Brief vom Lich König Greifenherz. \"Anführer! Es scheint, als ob einer meiner Generäle, ein Todesritter namens Mot, meinen Befehlen nicht mehr folgen möchte. Er glaubt, wir sollten Erathia nicht angreifen. Das ist kein Problem, da wir ihn für unsere Pläne nicht mehr benötigen.\""
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:b1a199e271bd1646"
+msgstr "\"Wir brauchen jedoch seine Soldaten und außerdem darf ich seinen Ungehorsam nicht ungestraft lassen. Eure Aufgabe ist es, Mot zu finden und zu beseitigen. Dann wird er wieder auferweckt und als Untertan in unserer Armee dienen. Seid Ihr erfolgreich, werdet Ihr ihn als mein neuer General ersetzen.\""
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:26c8964a7b064bf7"
+msgstr "Allein der Anblick der Unterschrift des untoten Königs jagt Euch einen Schauer über den Rücken. Ihr schreibt eine kurze Antwort nieder, die besagt \"So wird es geschehen.\" Mot darf Euch nicht besiegen."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:ab8ba68a78973ad6"
+msgstr "Tag und Nacht"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "Um zu gewinnen, müßt Ihr alle feindlichen Städte und  Helden besiegen. Einige Grenzposten können nur passiert werden, wenn Ihr einen Suchgegenstand aus einem vorherigen Szenario bei Euch tragt. Die Belohnung wird beträchtlich sein."
+
+msgctxt "scenario.4.object.56.79.0.artifact.message"
+msgid "fnv:de8a21113188298c"
+msgstr "Vor Euch liegt das sagenumwobene Titanengladius, dessen Besitz Euch der Seher vor langer Zeit vorausgesagt hatte. Wollt Ihr es in Euren Besitz bringen?"
+
+msgctxt "scenario.4.object.50.79.0.artifact.message"
+msgid "fnv:54f0b47604a47ccf"
+msgstr "Vor Euch liegt der sagenumwobene Titanenharnisch, dessen Besitz Euch der Seher vor langer Zeit vorausgesagt hatte. Wollt Ihr ihn in Euren Besitz bringen?"
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:e88c879588c6b5ad"
+msgstr "Ihr habt Eure Befehle von König Greifenherz persönlich erhalten. Ihr werdet Euren Angriff von drei Festungen entlang der Erathianischen Grenze aus starten. Eigentlich sollte es zu Beginn kaum Widerstand geben, aber Ihr müßt das Gebiet sichern, bevor gegnerische Verstärkung mobilisiert werden kann."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:75dc36cac64fa554"
+msgstr "Es ist offensichtlich, daß König Greifenherz zurück auf den Thron Erathias möchte, aber diesmal will er es als Eroberer schaffen. Ihr könnt die Toten, die darauf warten in seiner Armee zu dienen, schon von hier aus riechen. Geht nun, es ist soweit."

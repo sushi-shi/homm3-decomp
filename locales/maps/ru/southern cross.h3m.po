@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: southern cross.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:fe809a9abecfc1e9"
+msgstr "Южный Крест"
+
+msgctxt "map.description"
+msgid "fnv:efb658d17cec0712"
+msgstr "Некоторые говорят, что эта цепочка островов была создана древними, как гигантский календарь. Можете ли вы провозгласить эту местность своей?"
+
+msgctxt "event.1.message"
+msgid "fnv:c65225f7e4c1b0b2"
+msgstr "Местоположение этих странных островов в южных морях привело к великому числу домыслов об этих происхождении."
+
+msgctxt "event.2.message"
+msgid "fnv:dacdb0e594ef3825"
+msgstr "Разговоры между астрологами об этой местности стали ещё более активными с тех пор, как вы начали воевать с соседями. Очевидно, что именно последняя выжившая нация будет писать историю."

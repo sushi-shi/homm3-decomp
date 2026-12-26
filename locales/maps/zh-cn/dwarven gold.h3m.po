@@ -1,0 +1,106 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dwarven gold.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:039310b4da43746a"
+msgstr "矮人宝藏"
+
+msgctxt "map.description"
+msgid "fnv:51ad5074a99a34b9"
+msgstr "伊维斯-辛泽(赫赫有名的淘金者)这次真是鸿运高照，竟发现了一条价值75000个金币的黄金矿脉。这个消息传开后这个地区立刻掀起一股淘金热。诸侯们纷纷出马，组建探险队伍四处挖掘。第一个获得75000个金币的领主即可获胜。"
+
+msgctxt "rumour.1"
+msgid "fnv:6a3948a344ad3707"
+msgstr "听说那里有一条价值50000个金币的黄金矿脉。"
+
+msgctxt "rumour.2"
+msgid "fnv:30b132412d329bb0"
+msgstr "矮人们有一个庞大的地下宝藏，据说其价值超过150000个金币。"
+
+msgctxt "object.22.18.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "当矮人向你攻击时，你发现他们的行囊中带了大量黄金。"
+
+msgctxt "object.28.13.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "当矮人向你攻击时，你发现他们的行囊中带了大量黄金。"
+
+msgctxt "object.8.2.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "当矮人向你攻击时，你发现他们的行囊中带了大量黄金。"
+
+msgctxt "object.9.16.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "当矮人向你攻击时，你发现他们的行囊中带了大量黄金。"
+
+msgctxt "object.18.21.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "当矮人向你攻击时，你发现他们的行囊中带了大量黄金。"
+
+msgctxt "object.32.3.0.monster.message"
+msgid "fnv:a963a3730c2c0b2e"
+msgstr "当矮人向你攻击时，你发现他们的行囊中带了大量黄金。"
+
+msgctxt "object.28.33.1.event.message"
+msgid "fnv:e8a49ba8bf4a202c"
+msgstr "销蚀黄金的粘土从地底涌出，吞没了你不少黄金。"
+
+msgctxt "object.13.16.1.sign.text"
+msgid "fnv:caa24fa068251fbf"
+msgstr "这里是矮人宝藏，快滚出去！"
+
+msgctxt "object.16.35.1.resource.message"
+msgid "fnv:da91a81ab5c682ec"
+msgstr "这个金矿中有大批邪眼守卫，你还要前进吗？"
+
+msgctxt "object.11.34.1.event.message"
+msgid "fnv:3b7fd3740990b37a"
+msgstr "矿井中一次意外的塌方使你的部队乱作一团，很多人被埋在乱石中。你必须雇佣一些经验丰富的矮人矿工把战士们设法救出来。正当你忙得焦头烂额的时候，销蚀黄金的粘土又吞没了你不少黄金。"
+
+msgctxt "object.29.5.1.event.message"
+msgid "fnv:69311942aee50f8b"
+msgstr "销蚀黄金的粘土从地底涌出，吞没了你不少黄金。"
+
+msgctxt "object.14.7.1.event.message"
+msgid "fnv:75f4be6980d2d406"
+msgstr "在通道尽头的岩石上，黄金发出耀眼的光芒。"
+
+msgctxt "object.34.33.1.resource.message"
+msgid "fnv:03ac44172e7e768e"
+msgstr "正当你向矿脉冲去时，突然一群矮人拦住了去路，他们就是这里的守护者。那条矿脉看起来蕴藏丰富，你是否要和这些矮人交战呢？"
+
+msgctxt "object.3.14.1.event.message"
+msgid "fnv:a1b0af9384df2100"
+msgstr "更多的矮人蜂拥而上，向你发动猛烈的进攻。"
+
+msgctxt "object.4.19.1.event.message"
+msgid "fnv:a1b0af9384df2100"
+msgstr "更多的矮人蜂拥而上，向你发动猛烈的进攻。"
+
+msgctxt "object.8.9.1.resource.message"
+msgid "fnv:020c84fabd46d312"
+msgstr "正当你向矿脉冲去时，突然一群矮人拦住了去路，他们就是这里的守护者。那条矿脉看起来蕴藏丰富，你是否要和这些矮人交战呢？"
+
+msgctxt "object.10.16.1.monster.message"
+msgid "fnv:51060dab4fdf20ef"
+msgstr "大批的矮人战士潮水般向你涌来，为了守护宝藏，他们将与你决一死战。"
+
+msgctxt "object.34.6.1.resource.message"
+msgid "fnv:020c84fabd46d312"
+msgstr "正当你向矿脉冲去时，突然一群矮人拦住了去路，他们就是这里的守护者。那条矿脉看起来蕴藏丰富，你是否要和这些矮人交战呢？"
+
+msgctxt "event.1.message"
+msgid "fnv:f3a90ba0b080f587"
+msgstr "淘金热已经把这里的人弄得神魂颠倒。这个地方确实挖掘出好几个金矿。但侦察兵报告，矮人们会不顾一切地保卫他们的金矿，千万不要轻视这些可怕的对手。"
+
+msgctxt "event.2.message"
+msgid "fnv:551d02edbae82d8a"
+msgstr "淘金者如潮水般涌到这片土地上。要把他们打发回家，使自己能够独享自己领土上的金矿，你可得大大破费一番，用黄金来拖住他们的脚步。"
+
+msgctxt "event.3.message"
+msgid "fnv:113e96c0b6880a4b"
+msgstr "销蚀黄金的粘土让你受了不小的损失。这种可恶的粘土，真不是东西。你决定与时间赛跑，日夜开工，争取多挖出一点黄金。"

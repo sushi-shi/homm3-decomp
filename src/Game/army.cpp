@@ -3,6 +3,7 @@
 #include "includes.h"
 
 #include <algorithm>
+#include <assert.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,6 +13,8 @@
 
 #include "armygrp.h"
 #include "resourcemanager.h"
+#include "bitmap816.h"
+#include "drawfix.h"
 #include "sample.h"
 #include "soundmgr.h"
 #include "spelleffect_flags.h"
@@ -34,10 +37,14 @@
 #include "palette.h"
 #include "path.h"
 #include "prefs.h"
+#include "redrawcheck.h"
 #include "textresource.h"
 #include "town.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "Platform/Random.h"
+#include "Platform/Sound.h"
+#include "language.h"
 
 i32 giWalkingFrom = combatManager::INVALID_HEX_INDEX;
 i32 giWalkingFrom2 = combatManager::INVALID_HEX_INDEX;
@@ -608,12 +615,32 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
         i32 numboxY = y + yoff;
         if (gpCombatManager->DrawObject(
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
+#if HOMM3_FIX_DRAWING
+            // Finish the box in a bitmap of its own. Neither the text nor
+            // the coloring clips itself, so on the screen they would reach
+            // over the bounds of the frame.
+            static Bitmap16Bit box(NUMBOX_WIDTH, NUMBOX_HEIGHT);
+            i32 canvasX = numboxX;
+            i32 canvasY = numboxY;
+            Bitmap16Bit* const canvas = gpCombatManager->GetCanvas(canvasX, canvasY);
+            box.Grab(canvas, canvasX, canvasY);
+            gpCombatManager->NumberWindow->Draw(
+                0, 0, gpCombatManager->NumberWindow->GetWidth(),
+                gpCombatManager->NumberWindow->GetHeight(), &box, 0, 0, true);
+            Bitmap16Bit* const target = &box;
+            const i32 boxX = 0;
+            const i32 boxY = 0;
+#else
+            Bitmap16Bit* const target = gpWindowManager->screenBitmap;
+            const i32 boxX = numboxX;
+            const i32 boxY = numboxY;
+#endif
             if (numSpellInfluences == 0) {
-                gpWindowManager->screenBitmap->Colorize(
-                    numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
+                target->Colorize(
+                    boxX + 1, boxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
             } else {
-                gpWindowManager->screenBitmap->Colorize(
-                    numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9,
+                target->Colorize(
+                    boxX + 1, boxY + 1, NUMBOX_WIDTH - 2, 9,
                     static_cast<float>(ComputeKarma() * 0.1667f + 0.1667f),
                     0.8f);
             }
@@ -624,8 +651,11 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
                         ? numTroopsToShowOverride
                         : numTroops);
             tinyFont->DrawBoundedString(
-                text, gpWindowManager->screenBitmap, numboxX,
-                numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED);
+                text, target, boxX,
+                boxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED);
+#if HOMM3_FIX_DRAWING
+            box.Draw(0, 0, NUMBOX_WIDTH, NUMBOX_HEIGHT, canvas, canvasX, canvasY, false);
+#endif
         }
     }
 
@@ -943,10 +973,17 @@ void army::animate_missile(army* armyToAttack)
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
             gpWindowManager->UpdateScreen(update_area);
+            HOMM3_CHECK_COMBAT_BUFFER("missile");
             GameTime::DelayTil(next_frame_time);
         }
+#if HOMM3_FIX_DRAWING
+        // Retail bug: a target nearer than half a step has no frame, and the
+        // original draws the memory of a background that it never saved.
+        if (nframes > 0)
+#endif
         saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
         gpWindowManager->UpdateScreen(x, y, width, height);
+        HOMM3_CHECK_COMBAT_SCREEN("missile");
     }
 }
 
@@ -3200,7 +3237,7 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
     gpCombatManager->ResetLimitCreature();
     gpCombatManager->MarkCreatureEffect(group, index);
     gpCombatManager->ComputeMaxExtent();
-    HSAMPLE shoot_sample =
+    platform::Sample shoot_sample =
         gpSoundManager->MemorySample(armySample[SHOOT_SAMPLE]);
 
     const i32 numFrames = sMonFrameInfo.iAttackFrames > 0
@@ -3217,7 +3254,7 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
     currFrameIndex = 0;
     gpCombatManager->ShootBallisticMissile(startX, startY, destX, destY,
                                            missileIcon);
-    HSAMPLE hit_sample = gpSoundManager->MemorySample(sample2b);
+    platform::Sample hit_sample = gpSoundManager->MemorySample(sample2b);
 
     CSprite* explosion = ResourceManager::GetSprite(
         levelsDestroyed == 0
@@ -3234,8 +3271,9 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
         if (frame == combatManager::WALL_EXPLOSION_HIT_FRAME
             && levelsDestroyed != 0)
             gpCombatManager->DamageWall(wall, levelsDestroyed);
+        // The original leaves the last picture of the blast below the next.
         gpCombatManager->DrawFrame(false, false, true,
-            combatManager::DEFAULT_FRAME_DELAY, false, true);
+            combatManager::DEFAULT_FRAME_DELAY, HOMM3_FIX_DRAWING != 0, true);
         explosion->Draw(0, frame, 0, 0,
                         gpCombatManager->Extent.Width(),
                         gpCombatManager->Extent.Height(),
@@ -3404,7 +3442,85 @@ void army::Turn(bool play_animation)
         PlayAnimation(cs_wait, 1, 0);
 }
 
+#if HOMM3_FIX_DRAWING
+// Add what the stack covers in its present frame to the bounds.
+void army::IncludeExtent()
+{
+    gpCombatManager->SaveBiggestExtent = true;
+    gpCombatManager->ComputeExtentOnly = 1;
+    DrawToBuffer(gpCombatManager->cell[gridIndex].refX,
+                 gpCombatManager->cell[gridIndex].refY, 0);
+    gpCombatManager->ComputeExtentOnly = 0;
+    gpCombatManager->SaveBiggestExtent = false;
+}
+
+// Everything DrawToBuffer's picture of the stack depends on.
+void army::DescribePicture(i32* state, i32 size) const
+{
+    i32 at = 0;
+    state[at++] = 1;
+    state[at++] = armyType;
+    state[at++] = currFrameType;
+    state[at++] = currFrameIndex;
+    state[at++] = gridIndex;
+    state[at++] = facing;
+    state[at++] = xSpecialMod;
+    state[at++] = ySpecialMod;
+    state[at++] = walkDirection;
+    // Its place among the stacks of the same row.
+    state[at++] = iDrawPriority;
+    i32 color = 0;
+    if (gpCombatManager->highlighterOn != 0
+        && gridIndex == gpCombatManager->highlighterIndex)
+        color = 0x70;
+    if (gpCombatManager->m_selectorArmy == this)
+        color = 0x60;
+    if (is_area_effect_target)
+        color = 0x70;
+    state[at++] = color ? gGamePalette->Palette[color] | 0x10000 : 0;
+    // The palette's change, by cause and strength.
+    i32 coloring = 0;
+    if (Is(creatureRedColoring))
+        coloring = 1;
+    else if (Is(creatureGreyColoring))
+        coloring = 2;
+    else if (spellInfluence[eSpellStoneGaze] > 0)
+        coloring = 3;
+    else if (Is(creatureClone))
+        coloring = 4;
+    state[at++] = coloring;
+    state[at++] = coloring == 1 || coloring == 2
+                      ? static_cast<i32>(PaletteEffect * 1000.0f) : 0;
+    // The number box: shown, its place beside a taken hex, what it says.
+    if (!Is(creatureDead) && !Is(creatureSiegeWeapon) && !IsMoving
+        && (currFrameType == cs_wait || currFrameType == cs_fidget)) {
+        const i32 ahead = Is(creatureDoubleWide) ? 2 : 1;
+        const hexcell& front = gpCombatManager->cell[
+            gridIndex + (facing == FACING_LEFT ? -ahead : ahead)];
+        const bool taken = (front.HasArmy() && !front.get_army()->IsMoving)
+                           || (front.attributes & hexcell::IS_BLOCKED);
+        state[at++] = taken ? 2 : 1;
+        state[at++] = numTroopsToShowOverride != NO_TROOP_COUNT_OVERRIDE
+                          ? numTroopsToShowOverride : numTroops;
+        state[at++] = numSpellInfluences == 0 ? 100 : ComputeKarma();
+    } else {
+        at += 3;
+    }
+    if (bShowPowEffect) {
+        state[at++] = gpCombatManager->gCurLoadedSpellEffect + 1;
+        state[at++] = gpCombatManager->gCurSpellEffectFrame;
+    }
+    assert(at <= size);
+}
+#endif
+
 // Save a clean background without the moving stack.
+//
+// The original keeps this picture, with the other stacks in it, in place
+// of the background until the next full frame, and PlayAnimation draws
+// those stacks over it again: their shadows darken twice. With the fix
+// the background stays as it is and Fly, which needs the picture, makes
+// its own.
 void army::SetupAnimation()
 {
     if (gpCombatManager->IsQuickCombat())
@@ -3419,13 +3535,22 @@ void army::SetupAnimation()
     LetsPretendImNotHere = true;
     gpCombatManager->DrawFrame(false);
     LetsPretendImNotHere = false;
+#if !HOMM3_FIX_DRAWING
     gpWindowManager->screenBitmap->Draw(
         0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
         gpCombatManager->SaveScreenPostGrid, 0, 0, false);
     gpCombatManager->bBackgroundDrawn = 0;
+#endif
 }
 
 // Restore the previous frame, then redraw the union of the old and new bounds.
+//
+//     +-------+                the original restores the old bounds
+//     | old   |                alone and draws in both. In the new part
+//     |   +---+---+            the other stacks' shadows then blend over
+//     +---+---+   |            what the last frames left there. The fix
+//         |  new  |            restores the union.
+//         +-------+
 void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
 {
     if (gpCombatManager->IsQuickCombat())
@@ -3447,12 +3572,14 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
     for (currFrameIndex = start_frame;
          currFrameIndex < start_frame + nframes; currFrameIndex++) {
         SLimitData TtlExtent = bounds;
+#if !HOMM3_FIX_DRAWING
         gpCombatManager->SaveScreenPostGrid->Draw(
             TtlExtent.iMinX, TtlExtent.iMinY,
             TtlExtent.Width(),
             TtlExtent.Height(),
             gpWindowManager->screenBitmap,
             TtlExtent.iMinX, TtlExtent.iMinY, false);
+#endif
 
         gpCombatManager->Extent = heroWindowManager::NullLimits;
         gpCombatManager->SaveBiggestExtent = true;
@@ -3469,7 +3596,12 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
         gpCombatManager->Extent = TtlExtent;
 
         gpCombatManager->LimitToExtent = 1;
+#if HOMM3_FIX_DRAWING
+        gpCombatManager->DrawFrame(false, false, false, 0, true);
+        TtlExtent = gpCombatManager->Extent;
+#else
         gpCombatManager->DrawFrame(false, false, false, 0, false);
+#endif
         gpCombatManager->LimitToExtent = 0;
         // Retail bug: The timer is not restarted for a new animation. After
         // a long wait, as for a sound to end, it is overdue and the second
@@ -3479,6 +3611,7 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT], period);
         gpWindowManager->UpdateScreen(TtlExtent);
+        HOMM3_CHECK_COMBAT_SCREEN("PlayAnimation");
     }
 
     if (nframes > 0)
@@ -3684,7 +3817,7 @@ void army::set_dragon_spell()
         total += *++p;
         ++p;
     }
-    total = rand() % total;
+    total = platform::msvcRand() % total;
     p = g_faerieDragonSpells;
     while (*p >= 0) {
         total -= p[1];
@@ -3699,9 +3832,9 @@ void army::set_dragon_spell()
         && gpCombatManager->IsHuman[get_controlling_side()]) {
         const char* fmt;
         if (numTroops == 1)
-            fmt = "The %s readies %s (press F to cast)";
+            fmt = language::Tr("combat.creature.ready_to_cast.one");
         else
-            fmt = "The %s ready %s (press F to cast)";
+            fmt = language::Tr("combat.creature.ready_to_cast.many");
         gpCombatManager->mainWindow->combat_message(
             format_string(fmt, GetName(),
                           akSpellTraits[m_faerieDragonSpell].m_name)
@@ -3958,7 +4091,7 @@ bool army::cast_enchanter_spell()
     if (total == 0)
         return false;
 
-    total = rand() % total;
+    total = platform::msvcRand() % total;
     p = g_enchanterSpells;
     while (*p >= 0) {
         spell = *p;
@@ -4099,6 +4232,12 @@ void army::cast_spell(i32 hex)
     // Retail bug: With an empty Extent the first frame of the turn back is
     // drawn over the last casting frame.
     gpCombatManager->Extent = heroWindowManager::NullLimits;
+#if HOMM3_FIX_DRAWING
+    // The turn below replaces the casting picture. The original leaves the
+    // part of it that the turn does not cover.
+    if (!gpCombatManager->IsQuickCombat())
+        IncludeExtent();
+#endif
     // Retail bug: a Faerie Dragon that dies from its own spell is still
     // turned back. The turn ends in the standing pose, so the body gets up.
     if (saved_facing != facing

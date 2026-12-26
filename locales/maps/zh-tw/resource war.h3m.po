@@ -1,0 +1,42 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: resource war.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:857bdd40d4e878fb"
+msgstr "資源戰爭"
+
+msgctxt "map.description"
+msgid "fnv:1d5055a562a37b88"
+msgstr "大自然很巧妙地在這個區域中聚集了相當可觀的資源，為了減少購買 資源的龐大費用，你和另一位各取所需的領主結盟共同開發此區域的資源，這使得你原先的資源提供者非常惱火。"
+
+msgctxt "town.20.17.0.event.1.message"
+msgid "fnv:74d58322fa952c21"
+msgstr "為了向你示好，你的同盟為你建造了一座市場。"
+
+msgctxt "town.40.35.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "為了向你示好，你的同盟為你建造了一座市場。"
+
+msgctxt "town.52.41.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "為了向你示好，你的同盟為你建造了一座市場。"
+
+msgctxt "town.63.51.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "為了向你示好，你的同盟為你建造了一座市場。"
+
+msgctxt "town.30.25.0.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "為了向你示好，你的同盟為你建造了一座市場。"
+
+msgctxt "town.44.25.1.event.1.message"
+msgid "fnv:c59af49b0befd6c1"
+msgstr "為了向你示好，你的同盟為你建造了一座市場。"
+
+msgctxt "event.1.message"
+msgid "fnv:ca34586fdda9166d"
+msgstr "你原先的資源提供者得知你和鄰國的領主結盟開採資源後，決定對你宣戰。你的鄰國相當懼怕你的新聯盟，因此也決定結盟對抗你。幸運的是，並非所有的敵人都已結盟，他們還是會互相宣戰。"

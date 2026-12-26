@@ -26,6 +26,10 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "messages.h"
+#include "Platform/Clock.h"
+#include "Platform/Notice.h"
+#include "Platform/Settings.h"
 
 // GameMode holds the selected network protocol. The lobby can launch
 // the game before a local player has joined a session.
@@ -64,15 +68,15 @@ void DPSD(i32 iDPErr, const char* cFile, i32 iLine)
     char cTemp[200];
     if (!pDPlay)
         strcpy(cTemp,
-               "Initialization failed!");
+               language::Tr("startup.error.failed"));
     else
         pDPlay->GetErrorDesc(pDPlay->GetLastError(), cTemp);
 
-    MessageBeep(0);
-    MessageBeep(0);
-    MessageBeep(0);
+    platform::beep();
+    platform::beep();
+    platform::beep();
     sprintf(gText,
-            "DirectPlay Error:\n\n'%s'\n\n  File:'%s'\n Line# %d",
+            language::Tr("network.error.message"),
             cTemp, cFile, iLine);
     ShutDown(gText);
     __inside__ = false;
@@ -1047,7 +1051,7 @@ void SendChat(const char* cChat, i32 toWho)
 
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         playerData* recipient = &gpGame->player[toWho];
-        const char* recipientName = recipient->cName;
+        const char* recipientName = recipient->get_shown_name();
         if (!recipient->IsHuman())
             recipientName = "???";
 
@@ -1398,19 +1402,19 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
             char emptyAddress[] = "";
             connection = pDPlay->CreateTCPIPConnection(
                 IpAddressOrPhoneNbr ? IpAddressOrPhoneNbr : emptyAddress,
-                "TCP/IP Connection", NULL);
+                language::Tr("network.connection.tcp_ip"), NULL);
             break;
         }
         case MP_IPX:
-            connection = pDPlay->CreateIPXConnection("IPX Connection", NULL);
+            connection = pDPlay->CreateIPXConnection(language::Tr("network.connection.ipx"), NULL);
             break;
         case MP_MODEM:
             connection = pDPlay->CreateModemConnection(
-                "Modem Connection", IpAddressOrPhoneNbr, NULL);
+                language::Tr("network.connection.modem"), IpAddressOrPhoneNbr, NULL);
             break;
         case MP_SERIAL:
             connection = pDPlay->CreateSerialConnection(
-                "Serial Connection",
+                language::Tr("network.connection.serial"),
                 comportInfo);
             break;
         case MP_SINGLE:
@@ -1445,7 +1449,7 @@ static const char cEXECUTABLE_NAME[] = "Heroes3.exe";
 
 bool TestIfLobbyLaunched()
 {
-    HKEY myKey;
+    platform::Settings myKey;
     const char* appNameStart;
     char szAppName[256];
     char szFile[256];
@@ -1459,10 +1463,8 @@ bool TestIfLobbyLaunched()
     if (!pDPlay)
         return false;
 
-    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, cDPLAY_REGISTRY_KEY, 0, KEY_READ,
-                     &myKey)
-        == ERROR_SUCCESS) {
-        RegCloseKey(myKey);
+    if (platform::openSettingsToRead(cDPLAY_REGISTRY_KEY, &myKey)) {
+        platform::closeSettings(myKey);
     } else {
         appNameStart = strrchr(cDPLAY_REGISTRY_KEY, '\\') + 1;
         strcpy(szAppName, appNameStart);
@@ -1516,7 +1518,7 @@ bool HandleMPlayerLaunch()
                     break;
                 }
             }
-            Sleep(1000);
+            platform::sleep(1000);
         }
         sessions.Destroy(true);
 
@@ -1690,7 +1692,7 @@ void HandlePlayerDrop(u32 dpid)
                 dpid);
     chatMan.PlayerDropMsg(
                   (*GameText)[GENERAL_TEXT_PLAYER_DROPPED_FORMAT],
-                  gpGame->player[playerPos].cName);
+                  gpGame->player[playerPos].get_shown_name());
     UpdateCurrentPlayers();
 
     if (g_playerTurn == playerPos

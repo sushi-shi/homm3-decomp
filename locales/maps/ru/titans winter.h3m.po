@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: titans winter.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:3ff72e2a10122688"
+msgstr "Зима титана"
+
+msgctxt "map.description"
+msgid "fnv:9e7c2724f8585ab1"
+msgstr "Ужасное землетрясение случилось в стране. Это вызвало раскол населения на враждующие группы. Пришла пора вам объединить королевство, на этот раз под своим знаменем! "
+
+msgctxt "object.71.11.0.box.message"
+msgid "fnv:3c758e0a82ffdc68"
+msgstr "Открыв шкатулку, вы видите в ней восхитительные доспехи. Вы решаете взять их себе, но вас мучает совесть, и вы оставляете прежнему неудачливому владельцу немного золота. "

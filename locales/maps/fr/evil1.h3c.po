@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil1.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:89385c3f4af4e00e"
+msgstr "Donjons et Démons"
+
+msgctxt "campaign.description"
+msgid "fnv:70406b946bd67752"
+msgstr "L'histoire d'Erathia n'a jamais tenu compte de la défaite de Steadwick. Aujourd'hui, nous commençons une glorieuse campagne pour changer tout cela. Plus jamais, nous ne permettrons à Erathia de nuire à notre culture religieuse et économique. Nous avons l'élément de surprise et bientôt la victoire!"
+
+msgctxt "scenario.1.region"
+msgid "fnv:4f8ea99b4498a097"
+msgstr "Avant qu'Erathia n'ait une chance d'appeler à l'aide les elfes d'AvLee, nous avons décidé de frapper le coeur de la force d'AvLee : la Reine Dragon d'Or. En éliminant le plus puissant allié des elfes, ils seront incapables d'aider Erathia."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:ecf3e7b2afe428b0"
+msgstr "La côte sud-est d’Erathia abrite une large population d’elfes. Elle est aussi la terre natale des dragons verts et des dragons d’or, qui renforcent considérablement leur puissance militaire. Si nous voulons conquérir cette province et marcher sur Steadwick, nous devons les détruire. Nos alliés, les Kreegans d’Eeofol, souhaitent s’acquitter de cette mission. Ces féroces guerriers se réjouissent à l’avance des combats à venir."
+
+msgctxt "scenario.2.region"
+msgid "fnv:f7efb823d3071791"
+msgstr "Nos forces couvriront la majeure partie du trajet les séparant de la capitale d'Erathia en traversant des tunnels souterrains. Afin de conserver l'élément de surprise, vous devrez attaquer toutes les installations d'Erathia que vous croiserez. Utilisez le vaste réseau de cavernes de cette région pour atteindre votre but."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:6353a18752d1f47a"
+msgstr "Une flotte de guerre Enrothienne a débarqué au sud d’Erathia. Nos sources sont formelles, il est impossible que Roland Ironsfist commande ces navires. Notre plan demeure pourtant inchangé : nous lançons la dernière phase de notre invasion souterraine et renforçons nos positions le long de la côte sud-est. Ensuite, nous pourrons amener des renforts de Nighon. Nos tunnels sont prêts et vous aurez donc un avantage tactique."
+
+msgctxt "scenario.3.region"
+msgid "fnv:f242f71dd389c0c2"
+msgstr "Attaquez la capitale d'Erathia, Steadwick. La lutte sera rude, car la capitale est bien défendue. Pour corser les choses, les forces de la Reine Catherine sont en route. Nous devons capturer Steadwick avant son arrivée!"
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:af1a5cbc2e7c7ed3"
+msgstr "Catherine Ironfist s’est assurée l’aide de Bracada et de Avlee. Elle sait que nous approchons de Steadwick. Nous devons nous emparer de la cité avant son arrivée. Dès que la capitale d’Erathia sera entre nos mains, Catherine elle-même ne saurait nous l’arracher. "
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:88eaa9436d227ff1"
+msgstr "Un Plan Diabolique"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:e16a8d3b41b5c549"
+msgstr "Vous devez trouver la Reine du Dragon d'Or et l'éliminer. Sur ce scénario, vos héros ne peuvent pas dépasser le niveau 12 mais les 8 meilleurs seront à votre disposition pour le scénario final de la campagne."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:5dab45b17f7b9580"
+msgstr "Quelque part au sud-ouest, un homme connaît le chemin de la Vallée des Dragons."
+
+msgctxt "scenario.1.object.61.54.0.event.message"
+msgid "fnv:c9167d2b49acbbcc"
+msgstr "Selon vos éclaireurs, la région regorge de ressources. Au sud, ils ont également repéré un Shaman, qui connaît bien les environs et qui serait susceptible de nous aider."
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:6a95239e4afef652"
+msgstr "Vos hommes n'ont pas perdu leur temps, un fort et un volcan s'élèvent désormais au coeur d'une forêt sauvage, non loin des frontières d'Erathia. Alors que les Seigneurs de Guerre du Donjon poursuivent leur progression souterraine vers la capitale, attaquez donc leurs alliés, les Elfes d'Avlee."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:331ddb12b025cb5a"
+msgstr "La Reine du Dragon d'Or constitue un allié de poids pour Avlee. Trouvez son repaire et faites-la disparaître, les Elfes seront alors suffisamment affaiblis pour ne plus entraver votre ambitieux projet de détruire Erathia. "
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:c05fdc0c3647d22b"
+msgstr "Sous la Terre"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:ecd4cb873924cbbe"
+msgstr "Vous devez vaincre tous les héros ennemis et vous emparer de l'ensemble des villes. Sur ce scénario, vos héros sont limités au niveau 12 mais les 8 meilleurs seront à votre disposition pour le scénario final de la campagne."
+
+msgctxt "scenario.2.object.45.32.0.event.message"
+msgid "fnv:bef2f34c83b0c670"
+msgstr "Une voix tonne dans le ciel: \"Infidèles! Vous avez profané un lieu sacré et vous allez en subir les conséquences!\" Emportés par votre cupidité, vous en avez oublié votre mission et vous ne tarderez pas à le regretter."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:36ab774f37649bb5"
+msgstr "Au cours de notre exploration des souterrains, nous avons découvert une colonie isolée, oubliée depuis longtemps. Si nous pouvions les \"convaincre\" de se rallier à notre cause, ces troupes pourraient nous aider à nous assurer du contrôle des villes situées en surface."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:0dc1eb63f66fa81c"
+msgstr "Un de nos espions, qui vit sur une petite île perdue, a recueilli de précieux renseignements sur les villes des environs. Trouvez-le et il se fera un plaisir de vous livrer ces informations."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:dc1a2143a1bc61bd"
+msgstr "Un conseiller s'avance. \"Monsieur, on nous signale que des vaisseaux de guerre en provenance d'Enroth ont accosté sur la côte sud d'Erathia. Nous ignorons encore leur nombre, mais selon nos informateurs de Eeofol, il semblerait que Roland Ironfist ne soit pas à leur tête\"."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:40e1f45017731633"
+msgstr "Un conseiller s'avance. \"Les nouvelles sont alarmantes, Monsieur. Une puissante armée Enrothienne a débarqué dans le sud avec, à sa tête, Catherine Ironfist, fille de feu le Roi Gryphonheart d'Erathia. Hâtons-nous ou elle pourrait atteindre Steadwick avant nous\". "
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a48ddcb994f7981d"
+msgstr "La Prise de Steadwick  "
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7645d2fd1842857f"
+msgstr "Vous avez trois mois pour vous emparer de la ville de Steadwick."
+
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "Gen Kendal"
+
+msgctxt "scenario.3.player.1.hero.4.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "Gen Kendal"
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.36.42.0.name"
+msgid "fnv:a66e73a5b8830592"
+msgstr ""
+
+msgctxt "scenario.3.object.35.44.0.hero.name"
+msgid "fnv:ce0ce57598190318"
+msgstr "Gen Kendal"
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:de923ee2119c347b"
+msgstr "Félicitations. La partie orientale d'Erathia est réduite en cendres et Steadwick, la capitale, n'est plus hors d'atteinte. Emparez-vous de la ville au plus vite!"
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:ba0cacac1e22af20"
+msgstr "Bracada et Avlee ont envoyé des renforts et la Reine Catherine Ironfist serait à la tête d'une puissante armée qui remonte par le sud. Nous devons prendre le contrôle de la capitale et de ses garnisons avant qu'elle ne l'atteigne."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:663d19f46d21ea5c"
+msgstr "Aux dernières nouvelles, les forces d'Eeofol et de Nighon tenteraient d'entraver l'avancée de l'armée de la Reine Catherine. Leurs efforts devraient permettre, tout au plus, de retarder son arrivée dans la capitale de deux ou trois mois."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:d693908b0fee3869"
+msgstr "Dans le sud, la progression de l'armée de Catherine a été freinée mais au prix de très lourdes pertes. Nous disposons de deux mois supplémentaires pour atteindre la capitale. Faites en sorte de ne pas mener vainement ces braves au sacrifice."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:c8f6c844e9e300f7"
+msgstr "Un rapport nous parvient du sud. Nos forces continuent à entraver la marche de l'armée de Catherine, mais ce n'est qu'un répit. Au mieux, vous ne disposez que de trois ou quatre semaines avant qu'elle n'atteigne la capitale."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:5370098d73260140"
+msgstr "L'armée de Catherine avance à grands pas. Dans deux semaines, elle sera à Steadwick. Hâtez-vous ou le temps vous manquera pour vous emparer de la capitale."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:4c8755cfd08efe7a"
+msgstr "D'après les rapports de vos éclaireurs, l'armée de la Reine Catherine serait à sept jours de marche au sud-ouest de la capitale. Si elle atteint la cité avant vous, tout est perdu."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:597710205665761f"
+msgstr "Ce matin à l'aube, une puissante armée menée par la Reine Catherine Ironfist est arrivée aux portes de Steadwick. Nous n'avons d'autre choix que de battre en retraite. Vous avez échoué... lamentablement."

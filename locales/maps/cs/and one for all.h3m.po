@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: and one for all.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:c164316e73ac205a"
+msgstr "A jeden za všechny"
+
+msgctxt "map.description"
+msgid "fnv:fdb06f6e59d52650"
+msgstr "Jsou tu čtyři králové, čtyři země a jedno povstání ve všech zemích. Získáš to, co kdysi bylo tvoje?"
+
+msgctxt "object.33.34.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "Azurový průsmyk: Zde sídlí draci!"
+
+msgctxt "object.34.37.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "Azurový průsmyk: Zde sídlí draci!"
+
+msgctxt "object.36.36.0.monster.message"
+msgid "fnv:4ca1a9441865ed22"
+msgstr "Tvoje naděje, že se proplížíš Azurovým průsmykem bez boje, jsou zmařené. Z mraků se vynořil ne jeden, ale hned dva draci - partnerský pár, který se střemhlav vrhá na tvoji družinu."
+
+msgctxt "object.37.33.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "Azurový průsmyk: Zde sídlí draci!"
+
+msgctxt "object.38.36.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "Azurový průsmyk: Zde sídlí draci!"
+
+msgctxt "object.65.52.0.event.message"
+msgid "fnv:c098e5fad7dc50f8"
+msgstr "Na břehu jsi našel láhev se zprávou, kterou tu asi vyvrhlo moře. Otevřel jsi láhev a čteš zprávu uvnitř. \"Nemohu uvěřit tomu, co se stalo. Má tříhodinová vyhlídková plavba se změnila na hrozný sen. Ztroskotali jsme na nějakém nezmapovaném ostrově uprostřed prázdnoty. Místní barbaři se na první pohled zdáli docela přívětiví, ale jakmile jsme splnili to, co po nás chtěli, odmítli splnit svou část smlouvy. A nejenom to. Z nějakého neznámého důvodu mě začali považovat za nějakého Alchymistu vůní, nebo nějaký podobný nesmysl. Pro lásku bohů, zachraňte mě někdo! -Sir Christian\""
+
+msgctxt "event.1.message"
+msgid "fnv:235ae02391e3d465"
+msgstr "V místě, které nazýváš domovem, je terén přirozeně rozdělen na čtyři skoro stejné části, ve kterých vznikla čtyři království. Po generace vládl tvůj rod na svém území v míru stejně jako zbylé tři rody. Vždy ses divil, proč své země tyto rodiny nespojí pod jedním trůnem."
+
+msgctxt "event.2.message"
+msgid "fnv:3930c03934999072"
+msgstr "Nedávné události ti daly šanci tyto vize uskutečnit. Tví dřívější věrní se spojili se svými bratry z ostatních zemí. Usilují o vyhlášení své nezávislosti na vládnoucích rodech všech zemí! Uvědomuješ si, že musíš rychle znovu získat svoje bývalé državy, ale jak? Když budou zbylé rodiny bojovat proti sobě o moc, mohl bys také zabrat ty jejich!"
+
+msgctxt "event.3.message"
+msgid "fnv:37eefa79efb86308"
+msgstr "Situace se vyvíjí hůř, než sis původně myslel. Tvoji zvědové zjistili, že rod, který sídlí západně od Azurového průsmyku, má vlastní plány k podrobení celého království. Musíš jednat rychle nebo se nakonec staneš JEJICH sluhou!"
+
+msgctxt "event.4.message"
+msgid "fnv:60117b4d16cae82e"
+msgstr "Situace se vyvíjí hůř, než sis původně myslel. Tvoji zvědové zjistili, že rod, který sídlí východně od Azurového průsmyku, má vlastní plány k podrobení celého království. Musíš jednat rychle nebo se nakonec staneš JEJICH sluhou!"
+
+msgctxt "event.5.message"
+msgid "fnv:9835bd10dd8a1e42"
+msgstr "Situace se vyvíjí hůř, než sis původně myslel. Tvoji zvědové zjistili, že rod, který sídlí jižně od Azurového průsmyku, má vlastní plány k podrobení celého království. Musíš jednat rychle nebo se nakonec staneš JEJICH sluhou!"
+
+msgctxt "event.6.message"
+msgid "fnv:aa43fada84b02644"
+msgstr "Situace se vyvíjí hůř, než sis původně myslel. Tvoji zvědové zjistili, že rod, který sídlí severně od Azurového průsmyku, má vlastní plány k podrobení celého království. Musíš jednat rychle nebo se nakonec staneš JEJICH sluhou!"

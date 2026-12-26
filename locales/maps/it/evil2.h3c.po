@@ -1,0 +1,167 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: evil2.h3c\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8aff9d1998f745cf"
+msgstr "Lunga vita al Re"
+
+#. wording: the English of the release's edition differs in a word
+msgctxt "campaign.description"
+msgid "fnv:b8801040cfc80d04"
+msgstr "La guerra nell'Erathia è l'evento più bello che poteva verificarsi per la nazione di Deyja: un conflitto su larga scala come questo rappresenta una splendida occasione per incrementare il nostro esercito di non-morti. Oggi terremo il banchetto propiziatorio e domani conquisteremo l'Erathia. "
+
+msgctxt "scenario.1.region"
+msgid "fnv:23128c66a62847a5"
+msgstr "Re Cuor di Grifone, l'uomo che ci ha scacciati dall'Erathia, è morto. Se non altro, l'invasione di Nighon e di Eeofol ci ha portato in dono la sua fine. In questo modo potremo costruirci da soli gli eserciti per conquistare l'Erathia. Come prima cosa, dobbiamo procurarci un grande stratega; per questo, la vostra missione è quella di scovare dove re Cuor di Grifone è stato sepolto."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:fee7d9586ef26280"
+msgstr "L’obiettivo della nostra nazione era quello di uccidere l’uomo che ci esiliò dall’Erathia. In ogni caso, la successiva invasione di Nighon e di Eeofol è stata una sorpresa inaspettata. L’Erathia è ora ricoperta di corpi senza vita: per i negromanti, questa è stagione di raccolto. È tempo di guerra. La Regina Caterina è un avversario formidabile: per sconfiggere i resti dell’esercito dell’Erathia, abbiamo bisogno di uno stratega a lei superiore. Abbiamo un piano, la cui ironia vi farà sorridere. Mentre Caterina organizza le ultime fasi della guerra contro Nighon ed Eeofol, voi entrerete di soppiatto nei suoi territori e troverete la tomba di Re Cuor di Grifone. Fate attenzione: la regione è occupata qua e là da unità erathiane. Dopo aver trovato il cimitero, resusciteremo il Re e lo trasformeremo in una nostra pedina: con lui al comando del nostro esercito, la sua terra natia diventerà il regno dei morti."
+
+msgctxt "scenario.1.epilogue"
+msgid "fnv:004febf1c93ed2f3"
+msgstr "Durante il processo di resurrezione di Re Cuor di Grifone, Re Vilmar ha avuto uno sfortunato incidente. Il nostro nuovo condottiero ha preso il comando dell’esercito… e del regno. Il suo controllo sui morti va al di là di tutte le nostre aspettative. Nonostante ciò sia di buon auspicio per la nostra invasione, gli altri condottieri cercano un segno di debolezza nel loro nuovo sovrano."
+
+msgctxt "scenario.2.region"
+msgid "fnv:9ff261fa78aaa5ff"
+msgstr "Abbiamo individuato ai confini dell'Erathia un'area perfetta per raggruppare, senza attirare l'attenzione del nostro nemico, le creature necessarie ai nostri eserciti. Costruite una potente armata; in fretta, però, perché ne abbiamo bisogno immediatamente."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:757c0ee35741d11a"
+msgstr "Prima di iniziare l’invasione dell’Erathia su larga scala, dobbiamo rinforzare il nostro esercito. Il popolo erathiano ci fornirà le reclute di cui abbiamo bisogno. Invadete la regione e risuscitate le unità necessarie."
+
+msgctxt "scenario.3.region"
+msgid "fnv:cc3aaf73f3671fef"
+msgstr "Uno schifoso cavaliere della morte ha deciso di non prendere parte alla nostra gloriosa invasione dell'Erathia. Crede che tenendosi fuori dalla battaglia, le sue terre saranno risparmiate da un'eventuale controffensiva. È ora di dargli una piccola lezione di obbedienza."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:9493706d0d22c2d2"
+msgstr "Un Cavaliere della Morte di nome Mot si rifiuta di obbedire agli ordini di Re Cuor di Grifone. È necessaria un’azione esemplare, cosicché gli altri non agiscano più contro la nostra volontà. Mot si è isolato con il suo esercito: infiltratevi nelle sue truppe, uccidetelo e assumete il comando delle sue unità. Dopo averlo eliminato, resuscitate il suo corpo e inseritelo nei vostri ranghi."
+
+msgctxt "scenario.4.region"
+msgid "fnv:22025db5b6e62ab5"
+msgstr "È giunta l'ora. Il cadavere di re Cuor di Grifone ha iniziato l'attacco. Le forze provenienti da Devja si riverseranno nell'Erathia e li sopraffaranno. Lo stesso re ha anche stabilito gli obiettivi di vostra competenza. Voi avete giurato di non fallire."
+
+msgctxt "scenario.4.prologue"
+msgid "fnv:351b54b5a755471d"
+msgstr "L’esercito dell’Erathia è davanti a noi. È giunto il tempo dell’attacco risolutivo. Re Cuor di Grifone ha addestrato i suoi generali e conosce le tattiche del nemico: il morale sarà il fattore decisivo della battaglia, benché i morti ne siano privi. Quando riusciremo a riempire le nostre file con i corpi resuscitati, la nostra orda si ingrosserà e il morale del nemico peggiorerà, dopodiché potremo annientarlo. Presto Re Cuor di Grifone regnerà di nuovo su tutta l’Erathia."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:2b7fb162e175f207"
+msgstr "Re Cuor di Grifone"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:6f6fe7f7c7b6252f"
+msgstr "Per vincere, dovete portare lo Spirito dell'Oppressione nella città di Stonecastle entro tre mesi. Cercate il Profeta: completando la missione, potrete portare i premi nello scenario successivo."
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.18.23.0.name"
+msgid "fnv:073c9fdc16df5b6e"
+msgstr ""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:a379ff0d51d48229"
+msgstr "Le nostre spie ci hanno detto che la tomba di re Cuor di Grifone si trova nella città di Stonecastle, vicino al confine settentrionale dell'Erathia, in un luogo non sconvolto dalla guerra con Nighon ed Eeofol. Trovate il posto e occupatelo, cosicché potremo resuscitare il corpo del re."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:9b6d15ff72495966"
+msgstr "Dovete altresì cercare lo Spirito dell'Oppressione e portarlo a Stonecastle, poiché esso è uno degli elementi di cui abbiamo bisogno per effettuare il rituale di resurrezione del corpo del re. Tuttavia, dovete fare in fretta: il corpo non sarà di alcuna utilità se il suo spirito lo abbandona."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:6cc1858d2ea6a998"
+msgstr "Stagione di raccolto"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:a530c17221c301f2"
+msgstr "Per vincere, dovete accumulre entro tre mesi un totale di 2.500 scheletri. Alcune guardie di confine possono essere oltrepassate solo se un eroe porta con sé un manufatto da uno scenario precedente, ma quello al di là delle guardie potrà essere usato nella missione successiva."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:4b0d038e8c044ab9"
+msgstr "Per cogliere di sorpresa l'Erathia, dobbiamo attaccarla questo mese. Le nostre truppe non sono però forti a sufficienza per un attacco su larga scala. Abbiamo bisogno di voi per \"reclutare volontari\" lungo il confine erathiano, in modo da disporre di un numero sufficiente di non-morti."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:7c7a2047c594fdab"
+msgstr "Come in precedenza, dovete agire velocemente. Il fattore sorpresa è fondamentale, pertanto non possiamo perdere più di tre mesi. Entro questo termine, dovrete fornirci almeno 2.500 scheletri. Se fallirete, non avremo più alcuna possibilità contro l'Erathia. Ripeto: non fallite."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:52e1715b1313dd38"
+msgstr "Ricevete una lettera dai vostri superiori. \"I vostri progressi iniziali sono buoni, ma avete solo altre 3 settimane per completare l'opera.\""
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:ef29662e7309edf0"
+msgstr "Ricevete una lettera dai vostri superiori. \"Sono sicuro che state compiendo dei progressi. Ricordatevi, abbiamo bisogno di almeno 2.500 scheletri e voi avete a disposizione solo 2 settimane prima del nostro l'attacco.\""
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:fef0505cd220ee9c"
+msgstr "Ricevete una lettera dai vostri superiori. \"Tra una settimana, lanceremo il nostro attacco contro l'Erathia. I vostri 2.500 scheletri sono la chiave per il nostro successo. Sono sicuro che siete a conoscenza del fatto che il fallimento non è un'opzione considerata.\""
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:8be8cd013dcacda2"
+msgstr "Uno dei vostri consiglieri si avvicina. \"Abbiamo appena appreso che Sandro e il suo esercito sono tenuti prigionieri in quest'area. Se riuscirete a trovarlo e a liberarlo, ci darà una mano nell'impresa.\""
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:12a950832e623a0b"
+msgstr "Punizione fisica"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:7009e1c6f51020b1"
+msgstr "Per vincere, dovete sconfiggere Mot, un Cavaliere della Morte. Alcune guardie di confine possono essere oltrepassate solo se un eroe porta con sé un manufatto da uno scenario precedente, ma quello al di là delle guardie potrà essere usato nella missione successiva."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.1.start.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+#. missing: the release has no such text
+msgctxt "scenario.3.player.1.hero.70.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:5548e2c4a226321c"
+msgstr "Il vortice rappresenta il passaggio verso le Caverne dei Morti, ma il Collare della Congiura è la chiave di tutto."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.63.66.0.hero.name"
+msgid "fnv:1e116919b5200013"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:c7dde834ac83ad96"
+msgstr "Ricevete una lettera dal defunto re Cuor di Grifone. \"Comandante: sembra che uno dei miei generali, un Cavaliere della Morte di nome Mot, non voglia seguire i miei ordini e ritenga che non dovremmo attaccare l'Erathia. Non abbiamo bisogno di lui per i nostri piani.\""
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:b1a199e271bd1646"
+msgstr "\"Abbiamo comunque bisogno del suo esercito, ma non posso lasciare impunita la sua disobbedienza. Il vostro compito è di trovare Mot e annientarlo. In seguito, sarà resuscitato e reso servo del vostro esercito. Portate a termine la missione e lo sostituirete come mio generale.\""
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:26c8964a7b064bf7"
+msgstr "La sola vista del segno del Re non-morto vi fa scorrere un brivido lungo la schiena. Scrivete velocemente una risposta, un semplice: \"Sarà fatto\". Non dovete lasciare che Mot vi sconfigga."
+
+msgctxt "scenario.4.map.name"
+msgid "fnv:ab8ba68a78973ad6"
+msgstr "Dal giorno alla notte"
+
+msgctxt "scenario.4.map.description"
+msgid "fnv:e4c69c370be5b95f"
+msgstr "Per vincere, dovete catturare tutte le città e i castelli nemici, sconfiggendo gli eroi ostili. Alcune guardie di confine possono essere oltrepassate solamente se un eroe porta un manufatto da uno scenario precedente, ma la ricompensa sarà generosa."
+
+msgctxt "scenario.4.object.56.79.0.artifact.message"
+msgid "fnv:de8a21113188298c"
+msgstr "Davanti a voi si trova il favoloso Gladio del Titano, che molto tempo fa il Profeta predisse sarebbe finito in vostro possesso. Volete impadronirvene? "
+
+msgctxt "scenario.4.object.50.79.0.artifact.message"
+msgid "fnv:54f0b47604a47ccf"
+msgstr "Davanti a voi si trova la favolosa Corazza del Titano, che molto tempo fa il Profeta predisse sarebbe finita in vostro possesso. Volete impadronirvene? "
+
+msgctxt "scenario.4.event.1.message"
+msgid "fnv:e88c879588c6b5ad"
+msgstr "Avete ricevuto gli ordini direttamente da re Cuor di Grifone. Lancerete l'attacco dalle tre fortezze lungo il confine erathiano. All'inizio, la resistenza dovrebbe essere debole, ma dovete conquistare velocemente l'area prima che arrivino i loro rinforzi."
+
+msgctxt "scenario.4.event.2.message"
+msgid "fnv:75dc36cac64fa554"
+msgstr " È chiaro che re Cuor di Grifone desidera ritornare sul trono dell'Erathia, ma questa volta vuole farlo da conquistatore. Godetevi il profumo delle vite in attesa di essere falcidiate. Andate, ora, il tempo è giunto. "

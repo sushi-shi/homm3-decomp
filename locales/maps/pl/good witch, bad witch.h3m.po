@@ -1,0 +1,219 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: good witch, bad witch.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:aa13010a7b475f2d"
+msgstr "Dobra wiedźma, zła wiedźma"
+
+msgctxt "map.description"
+msgid "fnv:e210935a0a623518"
+msgstr "Gulcheria, zła czarownica ze wschodu, postanowiła poszerzyć swoje terytorium. W tym celu wezwała na pomoc czarowników z dalekiego południa. Jeśli przybędą, wszystko będzie stracone. Jako Glinda, dobra czarownica z zachodu, musisz powstrzymać rywalkę, zanim będzie za późno."
+
+#. same: the release has the same text
+msgctxt "player.1.start.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.1.hero.120.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.start.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.121.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "player.2.hero.123.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.107.73.0.name"
+msgid "fnv:ef31058adb652985"
+msgstr ""
+
+msgctxt "town.107.73.0.event.1.message"
+msgid "fnv:dd703c8b40d6e8f3"
+msgstr "Nekromanci dają premię złej czarownicy."
+
+#. same: the release has the same text
+msgctxt "object.106.74.0.hero.name"
+msgid "fnv:aa2b21dbc89b816d"
+msgstr ""
+
+msgctxt "object.106.74.0.hero.biography"
+msgid "fnv:f45e0848060d7f0c"
+msgstr "Gulcheria jest złą czarownicą ze wschodu, planującą przejęcie władzy nad światem z pomocą nekromantów z południa. Tylko Glinda, jej arcywróg, może ją powstrzymać."
+
+#. same: the release has the same text
+msgctxt "object.38.39.0.hero.name"
+msgid "fnv:43d4219c82c5bdba"
+msgstr ""
+
+msgctxt "object.36.39.0.sign.text"
+msgid "fnv:43c060c04478b9a3"
+msgstr "Droga brukowana szarą cegłą"
+
+msgctxt "object.13.43.0.event.message"
+msgid "fnv:6de2ac19885f6438"
+msgstr "Gapisz się na wspaniałe maki, a potem ziewasz i nagle zasypiasz. Budzisz się wkrótce w dziwnym nastroju, a ze wszystkich stron atakują cię dziesiątki chochlików."
+
+msgctxt "town.11.60.0.name"
+msgid "fnv:86e5c289b190b66e"
+msgstr "Miasto Munchki"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:0f3e9dafe861ffac"
+msgstr "Na południe - do miasta Munchkinów."
+
+msgctxt "object.72.15.0.event.message"
+msgid "fnv:b4bad156fda2950b"
+msgstr "Wojska Gulcherii atakują cię z zasadzki!"
+
+msgctxt "object.63.61.0.sign.text"
+msgid "fnv:7dd7bb9dcfbda055"
+msgstr "Kanion gargulców. Nie wchodzić!"
+
+msgctxt "object.62.61.0.event.message"
+msgid "fnv:e6193d3a6b5ba65c"
+msgstr "Gargulce z łopotem skrzydeł opadają z gór i atakują!"
+
+msgctxt "object.0.32.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Spomiędzy kryształów wychodzą golemy i atakują."
+
+msgctxt "object.3.33.0.resource.message"
+msgid "fnv:6cc553d3c412d6b6"
+msgstr "Spomiędzy kryształów wychodzą golemy i atakują."
+
+msgctxt "object.3.31.0.sign.text"
+msgid "fnv:b466ec651b231823"
+msgstr "Pola Kryształowe. Uwaga na strażników!"
+
+msgctxt "object.2.71.0.monster.message"
+msgid "fnv:7d9b04d7650d0e61"
+msgstr "Elfy chętnie przyłączają się do walki ze złą czarownicą i wręczają ci surowce jako premię."
+
+msgctxt "object.3.81.0.event.message"
+msgid "fnv:969601002b9897a1"
+msgstr "Przed bramą stoi gromada mnichów, domagając się surowców w zamian za wejście do szkoły. Lepiej daj im, czego chcą, bo może być niedobrze. Bardzo niedobrze."
+
+msgctxt "object.16.52.0.sign.text"
+msgid "fnv:76bbde67ec0f8289"
+msgstr "Zakątek Munchkinów."
+
+msgctxt "object.66.37.0.sign.text"
+msgid "fnv:f984c639a919def1"
+msgstr "Kanion harpii."
+
+msgctxt "object.87.48.0.box.message"
+msgid "fnv:b55e27235cc0a217"
+msgstr "Znajdujesz w puszce kilku zardzewiałych golemów. Wystarcza trochę oliwy, a golemy ożywają i przyłączają się do ciebie!"
+
+msgctxt "object.11.32.0.event.message"
+msgid "fnv:3806ce639d00195d"
+msgstr "Trafiasz na grupę gnolli, czołgających się w przydrożnym rowie. Po wielogodzinnych, serdecznych namowach podejmują męską decyzję i przyłączają się do ciebie."
+
+msgctxt "object.74.47.0.sign.text"
+msgid "fnv:dfdad37a48472964"
+msgstr "Opuszczone bagnisko."
+
+msgctxt "object.107.65.0.artifact.message"
+msgid "fnv:3b1156b067353c8b"
+msgstr "Gdy zbliżasz się do relikwii, pojawia się grupka zielonych smoków i wyzywa cię na pojedynek. Czy chcesz z nimi walczyć?"
+
+msgctxt "object.102.63.0.sign.text"
+msgid "fnv:f0cc05b1982138ca"
+msgstr "Kryjówka Casary. Won!"
+
+msgctxt "object.74.54.0.sign.text"
+msgid "fnv:1431efb433020658"
+msgstr "Strzeż się złego lasu!"
+
+msgctxt "object.25.22.0.monster.message"
+msgid "fnv:7e48c06d697d2eb6"
+msgstr "Źli rycerze z północy pozdrawiają cię, a potem atakują."
+
+msgctxt "object.26.64.0.sign.text"
+msgid "fnv:db4d5cded381a836"
+msgstr "Magazyny Munchkinów."
+
+msgctxt "object.44.51.0.sign.text"
+msgid "fnv:c3013c2c861b02a1"
+msgstr "Fundusz awaryjny."
+
+msgctxt "object.5.63.0.sign.text"
+msgid "fnv:4e755aaa1db34cda"
+msgstr "Staw Munchkinów. Kąpiel surowo wzbroniona!"
+
+msgctxt "town.39.38.0.name"
+msgid "fnv:29b14ac71272f84a"
+msgstr "Szmaragdowy Gr"
+
+msgctxt "object.97.41.0.event.message"
+msgid "fnv:1a64d247cb2deaec"
+msgstr "Zbliżywszy się do grobowca, zauważasz przymocowaną do niego plakietkę z imieniem \"Glinda\"."
+
+msgctxt "object.40.9.0.monster.message"
+msgid "fnv:d03566ee87c3dd12"
+msgstr "Złe gargulce z północy obrzucają cię złymi spojrzeniami i nieprzystojnymi wyrazami, pokazują nieprzyzwoite gesty i wreszcie atakują."
+
+msgctxt "object.94.74.0.event.message"
+msgid "fnv:fc55368f68ccbadb"
+msgstr "Ten garnizon zbudowano w celu zatrzymania Gulcherii; niestety, zapewne poradzi sobie i z tobą."
+
+msgctxt "object.75.57.0.event.message"
+msgid "fnv:97cd02de957c34c8"
+msgstr "Zrywasz wiszące na drzewie jabłko. \"Jakżebym chciało zerwać z ciebie jakiś owoc!\" wrzeszczy drzewo. Nagle atakuje cię cały zagajnik!"
+
+#. same: the release has the same text
+msgctxt "object.92.36.0.hero.name"
+msgid "fnv:2a7b963a5d0a5464"
+msgstr ""
+
+msgctxt "object.32.31.0.event.message"
+msgid "fnv:edbcef50828e9c99"
+msgstr "Z piasku powstają nieumarli i rzucają się na ciebie. To oczywiście robota złej czarownicy."
+
+msgctxt "object.96.78.0.guard.proposal"
+msgid "fnv:bff8d90c7b5759bd"
+msgstr "Stary, zmęczony strażnik mówi: \"Przepuszczę tylko tego, kto złe gargulce z północy pokonać raczy\"."
+
+msgctxt "object.96.78.0.guard.progress"
+msgid "fnv:bb48b922e5a8c961"
+msgstr "Stary, zmęczony strażnik mówi: \"Nie doszły mię słuchy o wybiciu gargulców z północy, przeto przepuścić cię nie mogę\"."
+
+msgctxt "object.96.78.0.guard.completion"
+msgid "fnv:8c6037b54566c4c7"
+msgstr "Wieści o pokonaniu przez ciebie złych gargulców rozchodzą się szybko. Czy chcesz przejść, o mężna czarownico?"
+
+msgctxt "object.96.79.0.event.message"
+msgid "fnv:1617c850360dc0c7"
+msgstr "Natrafiasz na sadzawkę z krystalicznie czystą wodą; na brzegu leży jakiś strój. Przyjrzawszy mu się dokładnie ustalasz, że prawdopodobnie należał niegdyś do jakiejś czarownicy, choć czemu pozostawiła go tu, pozostaje tajemnicą. Już masz odchodzić, gdy zauważasz słowa wyskrobane w mule na brzegu. Napis brzmi: \"Rozpuszczam sss...\""
+
+msgctxt "object.97.77.0.event.message"
+msgid "fnv:15fbd8a231335374"
+msgstr "Z głębi bagna wyłaniają się wierne Gulcherii gargulce i atakują cię."
+
+msgctxt "event.1.message"
+msgid "fnv:610ab7f772e23d24"
+msgstr "Gdy wyruszasz w podróż, której celem jest powstrzymanie Gulcherii, dołącza do ciebie twój wierny piekielny ogar imieniem Toto oraz małe stadko jego pobratymców."
+
+msgctxt "event.2.message"
+msgid "fnv:7f6a494a642b343d"
+msgstr "Dochodzący z powietrza głos woła: \"Dostanę was, moje śliczności, włącznie z tym ogarkiem Toto!\" Śmiech zamiera w dali."
+
+msgctxt "event.3.message"
+msgid "fnv:f635803963216b67"
+msgstr "Grupa zelżonych przez Gulcherię karłów Munchkinów wpłaca 2000 sztuk złota na fundację pod wezwaniem \"Stłuc gębę podłej czarownicy\"."

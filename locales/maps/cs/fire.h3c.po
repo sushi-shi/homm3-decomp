@@ -1,0 +1,1259 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fire.h3c\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:5a0b1034b5cb9769"
+msgstr "Hra s ohněm"
+
+msgctxt "campaign.description"
+msgid "fnv:9984bbbb918372aa"
+msgstr "Ohnivá čarodějnice Adrienne odhalila mrtvého rytíře, který zabíjí místní obyvatele a doplňuje si tak svou armádu nemrtvých. Zachraň tuto zemi a odstraň zlo z jejího povrchu. Tvým cílem je úplné vyhlazení nemrtvých."
+
+msgctxt "scenario.1.region"
+msgid "fnv:36924c1b7f9c05c8"
+msgstr "Kdosi vyvražďuje místní rolníky a dělá z nich poslušné nemrtvé. Vypadá to, jako by sklízel lidi pro vytvoření gigantické armády nemyslících bytostí. Účel této armády zatím nikdo nezná. Někdo však musí na erathijsko-tatalijské hranici nastolit pořádek. A ten někdo jsi ty."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:94bc50ea3b1b8d8d"
+msgstr "Cestou z Erathie do mé vlasti v Tatalii jsem prošla již několik měst. Zatím jsem nepotkala ani živou duši. Všude se táhne zápach nemrtvých. Mám obavy, že si v této oblasti nějaký nekromant doplňuje svou armádu. 'Kdo...' nevím. 'Proč...' jsem zatím nezjistila."
+
+msgctxt "scenario.2.region"
+msgid "fnv:830cbee40edb0bc7"
+msgstr "Tak to bylo potvrzeno. Lord Haart vstal z mrtvých a teď postupuje napříč Tatalií. Shromažďuje gigantickou armádu nemrtvých, jakou ještě nikdo nespatřil. Nechává za sebou smrt a zkázu, je tedy snadné sledovat jeho stopu. Obnovení země, kterou zničil, je věcí všech ostatních. Zbav místní obyvatele nadvlády nemrtvých a oni tě podpoří ve tvém úkolu."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:d366b32211c02ecb"
+msgstr "Po skončení války za obnovení Erathie byl nekromantský kult lorda Haarta rozpuštěn a všichni jeho členové někam zmizeli. Teď moc kultu opět sílí a nekromanti oživili svého vůdce. Lord Haart se teď prohání Tatalií jako rytíř smrti. Pokud mám pokračovat v pronásledování nemrtvého bojovníka, budu potřebovat pomoc. Doufám, že mí krajané budou moudří a nebudou se vyhýbat hrdinovi, který miluje magii ohně."
+
+msgctxt "scenario.3.region"
+msgid "fnv:9f5de567df372783"
+msgstr "Nadešel čas postavit se tváří v tvář rytíři smrti - lordu Haartovi. Seber své armády a znič zrádného přisluhovače ďábla. Jeho věrní stoupenci mu pomáhají prosekávat napříč celou Tatalií až k oceánu cestu, která je široká několik mil."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:e0b0a606c0d6ec56"
+msgstr "Nevím, co si mrtví pamatují z dob svého života. Pokud měl lord Haart vzpomínky na Tatalii, jistě je už ztratil. Zvědové mi ohlašují, že se rytíř smrti pustil podél pobřeží na severozápad. Teď ho mám v pasti. Morálka mé armády je bohužel nízká - mí lidé jen s velkým sebezapřením následují ohnivou čarodějnici. Nemají mě rádi dokonce víc než nemrtvé."
+
+msgctxt "scenario.3.epilogue"
+msgid "fnv:c9c87cb274bf5e51"
+msgstr "Zítra, až se probudím, skončí tato noční můra pro mě i pro lid Tatalie. Nevím, zda jsem pohřbila hrdinu nebo ničemu. Na svých cestách jsem slyšela hodně příběhů o hrdinství lorda Haarta, ale i o jeho posledním pádu. Teď, když odcházím na odpočinek, jsem zvědavá, jaké historky budou vyprávět moji krajané o mně. Zda mě nazvou ohnivou čarodějnicí v krajině země a vody... nebo hrdinkou."
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:92c40f9d3d606942"
+msgstr "Rolnická městečka"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:3bb8b955f3c96837"
+msgstr "Postav si základnu a pak se pusť do osvobozování měst na druhé straně hranice. Pobij všechny nemrtvé v okolí a znič nekromanty, kteří to všechno způsobili. Adrienne a její 3 nejlepší hrdinové mohou postoupit maximálně na 12. úroveň, ale všichni 4 postupují do dalšího scénáře."
+
+msgctxt "scenario.1.rumour.1"
+msgid "fnv:6a4e0d22980bd822"
+msgstr "Sir Michael je na severovýchodě a je vězněn Nočními lovci."
+
+msgctxt "scenario.1.rumour.2"
+msgid "fnv:bc2200ec04abe2eb"
+msgstr "Slavnosti života v Krewlodu by měly být přejmenovány na Slavnosti krveprolití a krve!"
+
+msgctxt "scenario.1.rumour.3"
+msgid "fnv:a39440e6b6e8cc20"
+msgstr "Nemrtví hlídají všechny průchody mezi Erathií a Tatalií."
+
+msgctxt "scenario.1.rumour.4"
+msgid "fnv:98356abf6b501d16"
+msgstr "Někteří nemrtví hlídají velké poklady."
+
+msgctxt "scenario.1.rumour.5"
+msgid "fnv:9ca2c0b44102eb47"
+msgstr " Čarodějnice Adrienne ovládá magii ohně!"
+
+#. same: the release has the same text
+msgctxt "scenario.1.town.64.62.0.name"
+msgid "fnv:55f9d45c62b04c05"
+msgstr ""
+
+msgctxt "scenario.1.object.37.70.0.seer.proposal"
+msgid "fnv:5ab6ba2c1b384942"
+msgstr "Tvé zkušenosti jsou politováníhodné. Až se tvoje útočná síla zvýší desetkrát, než jakou jsi měla coby nováček, přijď znova. Pak možná nastane čas naučit tě skutečné taktice velkého válečníka."
+
+msgctxt "scenario.1.object.60.67.0.monster.message"
+msgid "fnv:e6720be469b78180"
+msgstr "V řadách těchto bojovníků vidíš i místní rolníky, kteří tu předtím žili. Jejich duše nejsou schopné uniknout tomuto peklu, a tak musí vést takovýto posmrtný život. Vztekle začínáš tyto duše osvobozovat. Existuje pouze jediný způsob a ty víš jaký."
+
+msgctxt "scenario.1.object.7.2.0.monster.message"
+msgid "fnv:3b698c6b11dba159"
+msgstr "V klíčníkově stanu jsi možná získala povolení ke vstupu, ale zapomněla ses zeptat na povolení také nás. Povolení se zamítá!"
+
+msgctxt "scenario.1.object.58.10.0.monster.message"
+msgid "fnv:f4c948aba6b25b2c"
+msgstr "A hele! Rekruti!"
+
+msgctxt "scenario.1.object.14.6.0.event.message"
+msgid "fnv:05c97dcf3ea2d1d5"
+msgstr "Vpředu před tebou leží nehlídaný poklad. Pospícháš pro tolik potřebné suroviny a nevšimneš si očí, které tě sledují z křoví. Jakmile jsou všechny tvé oddíly v nejužším místě rokliny, past sklapne!"
+
+msgctxt "scenario.1.object.12.71.0.monster.message"
+msgid "fnv:0900db12e5caf6d3"
+msgstr "Jsme rádi, že se naše oddíly potkaly. Vítej."
+
+msgctxt "scenario.1.object.55.9.0.sign.text"
+msgid "fnv:a27b14320c44bbb0"
+msgstr "Pozor na Noční Lovce!"
+
+msgctxt "scenario.1.object.56.8.0.monster.message"
+msgid "fnv:e74a98bbd8992d3d"
+msgstr "\"A podívejme, kohopak tady máme! Skupina lidí, kteří se chtějí stát naší večeři. Mmmm, mmmm dobře. Už si olizujeme prsty. Zabijte je! Bude polévka!\""
+
+msgctxt "scenario.1.object.58.3.0.monster.message"
+msgid "fnv:0ef394414fbc4414"
+msgstr "Koukněte! Jídlo!"
+
+msgctxt "scenario.1.object.52.3.0.monster.message"
+msgid "fnv:e8ac3f6e0bd19851"
+msgstr "\"Podívej se: před chvílí jsem zrovna povídal svým lidem, že hlídání tohoto místa je velice zajímavé. Tvé jednotky by nám mohly naši hlídku trochu zpříjemnit!\""
+
+msgctxt "scenario.1.object.69.6.0.monster.message"
+msgid "fnv:87bc49134aefcc34"
+msgstr "\"Ale, ale, ale! Co se to objevilo před námi? Tak ty si myslíš, že nás dostaneš? My však tvoje přesvědčení nesdílíme.\""
+
+msgctxt "scenario.1.object.71.7.0.monster.message"
+msgid "fnv:357737d9cf2eae0e"
+msgstr "Takže Erathijci si nepřejí zaplatit? Tak dobře. Budou se nám hodit jako lehké občerstvení. Ostatní budou naší potravou, až zemřou. Pak budou konečně všichni vědět, že křížit cesty Nočním lovcům se nevyplácí."
+
+msgctxt "scenario.1.object.71.8.0.event.message"
+msgid "fnv:6ac287d07d33593e"
+msgstr "Blížíš se k vězení a vidíš skupinu Erathijců, kteří volají o pomoc. Zavoláš na sira Michaela, aby předstoupil. Ukazuješ mu dopis - po jeho přečtení před tebou poklekl. \"Za sebe a své lidi ti slibuji věrnost.\" Jsi s tím spokojená, a tak je jdeš osvobodit."
+
+#. same: the release has the same text
+msgctxt "scenario.1.object.70.9.0.prison.name"
+msgid "fnv:26ac2c9d1dd56660"
+msgstr ""
+
+msgctxt "scenario.1.object.47.24.0.event.message"
+msgid "fnv:831b2e64521b7949"
+msgstr "Zápach smrti naplnil tvoje plíce a ve vzduchu cítíš pachuť rozkladu. Hrozní nemrtví si podmaňují zemi a vytvářejí pustiny, ve kterých nemůže nikdo přežít. Po krátkém odpočinku se svou armádou pokračuješ za svým cílem. Morálka ve tvé armádě vzrůstá."
+
+msgctxt "scenario.1.object.17.71.0.event.message"
+msgid "fnv:a282092c98a92b62"
+msgstr "Vidíš před sebou táborák, u kterého chlastají loupežníci a hrají si se svojí kořistí. Šramot po tvé levici tě varuje, že se tam někdo ukrývá. Zjistíš, že je to chudá šlechtická rodina, která má strach, abyste jim neublížili. Uklidníš je, že od vás se nemusí ničeho obávat. Potom vyrazíte na loupežníky."
+
+msgctxt "scenario.1.object.41.41.0.event.message"
+msgid "fnv:b631afc45154ce73"
+msgstr "Potkala jsi mladé děvče. Jeho oděv je roztrhaný a děvče je hladové. Přinášíš mu potravu a vodu, kterou okamžitě vypije. Její příběh je velice zajímavý. Povedlo se jí zjistit, kolik členů má posádka před tebou. Trvalo jí to několik dnů, protože se musela neustále schovávat před zvědy. Při jejím posledním počítání tam bylo pět mužů na velkých černých koních. Deset jich mělo zářivé hole a dále tam bylo dvacet jiných, kteří sají krev. Pak tam ještě viděla třicet pět otrhaných žen, které měly žhnoucí oči a vznášely se ve vzduchu, padesát pomalu se pohybujících hnijících mrtvol a stovku kostlivců v rozbitých brněních. Když děvče dopoví svůj příběh, začne nekontrolovatelně vzlykat. Má dost těch hrůz, které by dítě nikdy nemělo ani spatřit."
+
+msgctxt "scenario.1.object.71.4.0.event.message"
+msgid "fnv:80b7f8de6a50cbf9"
+msgstr "V malém údolíčku před tebou se odehrála velká bitva. Těla, zbraně a zbytky koní jsou rozesety jako hrůzná připomínka války a mezi stromy ještě doznívá ozvěna křiku mučených a zabíjených. Vyšleš rychlé zvědy, kteří ti ohlásili upíry. Ti se momentálně krmí na tělech lidí, kteří ještě přežili. Poslední zbytky armády slouží těmto příšerám jako potrava. Pak zaslechneš povědomý hlas. Sir Michael žije."
+
+msgctxt "scenario.1.object.28.28.0.seer.proposal"
+msgid "fnv:1f7f77a348def1ba"
+msgstr "Velice rád tě naučím kouzlo kulový blesk, ale nejdřív mi musíš přinést přísady pro jedno jiné kouzlo. Pokud mi ty suroviny přineseš, sdělím ti tajemství kulového blesku."
+
+msgctxt "scenario.1.object.55.29.0.event.message"
+msgid "fnv:568a0f43be85dfa6"
+msgstr "Na skále je krví napsána zpráva: \"Pokud máš skupinu A+, B- nebo AB+ nejsi pro nás k jídlu. Odejdi a nevyrušuj nás. Ti ostatní si mohou v naší krystalové jeskyni zdřímnout.\""
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:e150190a4b2f9e6b"
+msgstr "Po vstupu do této krajiny nedaleko hranic s Tatalií jsi už skoro doma. Čas strávený studiem u knězů ze Steadwicku byl velice užitečný a prospěšný. Byla jsi však příliš dlouho pryč z milovaných bažin a už se těšíš na svůj domov. Ohnivá čarodějnice, jak ti teď říkají, nemůže být dlouho pryč ze své země. A není příliš vítána v jiných zemích. Lid Tatalie má z ohnivé magie strach a z lidí, kteří ji používají, také. Snažíš se svoji sílu ovládat, ale nikdy se jí nevzdáš. To by ses radši vzdala svého života."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:0f9c9e9abc19cbca"
+msgstr ""
+"V křoví se ozve šramot a ty se chystáš k boji. V Erathii jsou obezřetná i zvířata. Tohle však není zvíře, ale rolníci. V obličejích mají zaschlou krev a jsou vyhublí jako přízraky. Hrůzou se nemůžou ani pohnout z místa. Stěží jsou schopni dostat ze sebe pár slov o hrůzách, které mají za sebou. Nabídneš jim alespoň vodu a jeden, který nemá daleko do bezvědomí, ti zmatenými slovy vypráví jejich příběh.\n"
+"\n"
+" \"Já-já zrovna jsem pracoval na poli a moje žena i s dětmi sbíraly v lese lesní plody.\" Na chvíli ustane a zavře oči, jako by chtěl potlačit ty hrozné vzpomínky. \"Po-potom nás obklopily příšery a kvílely tak, jak to nikdo z nás ještě neslyšel. Ztuhlý hrůzou jsem mohl jen sledovat, jak tyto příšerné věci letí směrem k mé ženě a dětem.\" Chvíli vzlyká, neschopný vydat ze sebe další slova. \"Potom jsem utíkal a utíkal a utíkal... Bez ohlížení utíkal. Mortimer mě našel dva dny po té hrůze. Teď je však mrtvý nebo je jedním z nemrtvých. Chodí, ale nevidí a neslyší, že jsme kdysi byli přátelé. Zabil svého vlastního syna!\" Muž se s konečnou platností zhroutí a rozpláče se jako dítě. Bylo to horší, mnohem horší. Slova ostatních jen potvrzují tvé nejhorší předtuchy."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:195a3638e6c07b7a"
+msgstr "Někdo zabíjí rolníky, aby postavil armádu nemrtvých."
+
+msgctxt "scenario.1.event.4.message"
+msgid "fnv:65e9093ce8c4a29d"
+msgstr "Okamžitě jsi k vládcům Tatalie a na východ k vládci Erathie vyslala rychlé posly. V první zprávě stojí: \"Erathie byla napadena cizími neznámými bojovníky. Jsou neobyčejně silní. Měli bychom se připravit na možnost, že Erathie nebude schopná vlny útočníků zadržet.\""
+
+msgctxt "scenario.1.event.5.message"
+msgid "fnv:9368d6eb79d99362"
+msgstr "Před odesláním poselství vládě Erathie si ho ještě jednou pročítáš. \"Jsem Adrienne, čarodějnice z Tatalie. Uvědomuji si, že jsme spolu ještě před časem válčili, ale teď musí naše země začít spolupracovat. Nedávno, na cestě domů ze Steadwicku, jsem potkala skupinu rolníků z Brastletonu. Ti potvrdili, že nemrtví zamořují zemi. Tato odporná nemrtvá stvoření útočí na Erathii. Jsem zatím jediná, kdo zareagoval na prosby rolníků. Tato nová hrozba mi dělá starosti, a proto bych uvítala nějakou pomoc.\" Spokojena s tím, že poselství dostatečně vyjadřuje naléhavost situace, ho necháváš doručit. Doufáš, že Erathie vezme tvoji prosbu o pomoc pro Tatalii vážně. Modlíš se, ať tě štěstí neopustí, a začínáš se věnovat dalším neodkladným záležitostem."
+
+msgctxt "scenario.1.event.6.message"
+msgid "fnv:2b0cff664205b924"
+msgstr "Z poslů, které jsi vyslala do Tatalie, se vrátil pouze jeden. Potvrzuje tvé nejhorší obavy. Nemrtví zamořili území podél celé hranice a vnitrozemí Tatalie. Neexistuje možnost, jak v nejbližší době doručit poselství k vládcům Tatalie. Musíš se s tímto problémem vypořádat bez pomoci milované vlasti."
+
+msgctxt "scenario.1.event.7.message"
+msgid "fnv:570764ec4d7bb06d"
+msgstr "Vrátil se posel z rytířského hradu. Nenese žádné oficiální poselství, ale zprávy, které má, nejsou nejlepší. Od rytířů ti přinesl tuto zprávu: \"Erathie ti nemůže poskytnout žádnou pomoc. Sami jsme napadeni ohyzdnými příšerami, které jsou silné a dobře vyzbrojené. Všichni naši rytíři a kněží byli povoláni bránit Erathii před útokem těchto démonických bestií. Hodně štěstí.\" Jsou to sice čestná slova, ale tobě příliš nepomůžou. Když nic jiného, můžeš alespoň naverbovat nějaké Erathijce ve svém okolí."
+
+msgctxt "scenario.1.event.8.message"
+msgid "fnv:ec433c5a1410c0cd"
+msgstr "Po několika dnech dorazila i oficiální odpověď. \"S lítostí vám oznamujeme, že vám v této těžké době nejsme schopni poskytnout požadovanou pomoc. Kvůli nové strašné hrozbě nemáme nazbyt ani rytíře, ani kněze. Protože na erathijsko-tatalijské hranici vládne hrozný chaos, byli bychom vám vděčni, kdyby vaši lidé byli schopni tuto nepříjemnost odstranit. Můžeme vám pouze doporučit jednoho rytíře, kterého byste si mohli najmout. Rytíře však drží skupina, která si říká 'Noční lovci'. Pokud se vám povede ho osvobodit, ukažte mu tento dopis a on se vám nabídne do vašich služeb.\" Sotva potlačuješ vztek, který v tobě narůstá. Zmačkala jsi dopis a strčila ho do kapsy. Náhle se vzpamatuješ a necháváš nastoupit svoji armádu. O špatných zprávách radši neříkáš ani slovo. Instinkt ti říká, že je to víc než pouhá nepříjemnost, ale blázni nikdy neuposlechnou."
+
+msgctxt "scenario.1.event.9.message"
+msgid "fnv:c05ae71331c1a0fe"
+msgstr "Minulou noc jsi narazila na několik hromad hnijících těl. I když se ani nepohnuly, byla sis jistá, že je to past. Než abys zbytečně riskovala, zvolila jsi jiné řešení. Uvolnila jsi naplno magickou sílu ohně a hromady těl jsi spálila. Když to tví lidé uviděli, propadli panice. Odstoupili stranou a po celou dobu, co jsi pálila zombie, stáli opodál. Celou noc se ti pak vyhýbali, protože měli strach z ohnivé magie. Ráno stoupal k nebi černý kouř. Hnala ses podívat, proč hoří les, a zůstala jsi stát v úžasu. Lidé stáli rozzlobení kolem pohřebních hranic. Tam, kde byla spálena těla mrtvých. Podle všeho se rozhodli smířit se s ohněm a teď to dokazovali. Pokud by těla nebyla zcela zničena, brzy by se vrátila opět mezi nemrtvé. Tohle je nejlepší cesta, jak je zničit."
+
+msgctxt "scenario.1.event.10.message"
+msgid "fnv:2b3053ab7b348ca7"
+msgstr "Před několika dny jsi zahlédla jejich vůdce, temného rytíře na černém válečném koni. Jeho věrní stoupenci plní každé jeho přání a rozkaz. Vydal se na cestu do vnitrozemí Tatalie. Víš, že to není pro tvou vlast dobrá předzvěst. Nemáš moc času. Musíš tuto hrozbu zničit!"
+
+msgctxt "scenario.1.event.11.message"
+msgid "fnv:794aa37b18499c47"
+msgstr ""
+"Tvůj nejbližší přítel a rádce, Baltron, vstoupil do tvého stanu. \"Adrienne, neexistuje možnost, že by nám Erathie poskytla pomoc, o kterou jsi je v dopise žádala. Ještě se nestihli vzpamatovat z války a pravděpodobně jsou také napadeni. Proč se tím trápíš?\"\n"
+"\n"
+" \"Dobře, musela jsem to zkusit.\" Neznatelně se usměješ. \"Musím přece zkusit všechny možnosti a nenechat nic náhodě. Pokud neuspějeme, nikdo nemůže říct, že jsme nějakou možnost opomenuli. Co kdyby neodmítli? Musím brát do úvahy i tuto možnost. Ty nejsi válečník. Já potřebuji bojové oddíly a další válečníky nebo kouzelníky. Cením si tvé pomoci, ale jednoduše potřebujeme větší posily. Víš sám, že to nebude snadný boj.\" Na tvé tváři se usadí obvyklý ustaraný výraz."
+
+msgctxt "scenario.1.event.12.message"
+msgid "fnv:5dfdaee4caef1e6b"
+msgstr ""
+"\"Moje drahá čarodějnice,\" to znamená, že se Baltron chystá na přednášku typu 'já jsem ti to říkal'. \"Já jsem tě varoval před žebráním o pomoc z Erathie. Tatalijci jsou stejně nedosažitelní. Jsem skutečně překvapen, že si našli čas na napsání poselství.\"\n"
+"Rozzlobeně ho přerušíš. \"Ticho! Já jsem ta, kdo tu rozhoduje. A přestaň s tím tvým 'já jsem ti to říkal'. Dobře jsem věděla, jakou odpověď můžu očekávat. Nyní mám krytá záda a můžeme začít s vypalováním moru nemrtvých z této země.\" Aniž by sis to uvědomovala, z tvých rukou začala proudit mocná energie a pramínky ohně se kolem nich kroutí jako hadi, připravení každou chvíli zaútočit. Všimneš si hrůzy v jeho očích a jdeš radši pryč. Cestou Baltrona proklínáš, že tě takhle rozzlobil."
+
+msgctxt "scenario.1.event.13.message"
+msgid "fnv:ca4ddc6e64deb09c"
+msgstr ""
+"Baltron se přiřítil do tvého stanu a probudil tě z hlubokého spánku. \"Adrienne! Lidé mají potíže! Pospěš si! Naházíš na sebe oblečení a ospale klopýtáš do tábora. Tatalijci a Erathijci se hádají. Celý tábor zachvátily vnitřní roztržky! \"Okamžitě s tím přestaňte!\" Tvůj mocný hlas se rozléhá táborem, ale nikdo ho neposlouchá. Znovu na ně křičíš, ale začínáš si uvědomovat, že jediné, co tím získáš, bude bolení v krku. Hněv vyvolal v tvém nitru sílu ohně.\n"
+"Plameny vyšlehly vysoko k nočnímu nebi a lidé se okamžitě přestávají prát. Necháváš svůj vztek pomalu vychladnout. Všichni si od tebe udržují bezpečnou vzdálenost. Pomalu procházíš táborem a hledáš provokatéry. Je lehké je najít. Jsou to dva horkokrevní jezdci, kteří už byli dvakrát potrestáni za to, že dráždili mocné gorgony - zkoušeli na nich jezdit.\n"
+"Teď tu jeden z těch dvou leží mrtvý. Asi už ví, proč se většina lidí nedívá mocným gorgonám do očí. Upírá svůj vyhaslý pohled na zbylého jezdce, který tam stojí jako pařez.\n"
+"\n"
+"Se stisknutými zuby proneseš tato slova: \"Tady - se - již - nebude - BOJOVAT!\" Všichni nadskočí, když své poslední slovo zdůrazníš malým ohnivým výbojem z jedné ruky. Jezdec asi bude potřebovat vyměnit kalhoty. Vracíš se zpět do svého stanu. Baltron převzal velení. Oddílům opět vynadal a pak nařídil ošetřit raněné a pohřbít mrtvého."
+
+msgctxt "scenario.1.event.14.message"
+msgid "fnv:a3c436a0abdc508f"
+msgstr "Byl to dlouhý a únavný den. Cestovaní po známém území, které bylo proměněno na hromady hnijících mrtvol, má na všechny negativní vliv. Těžce si povzdechneš a odebereš se na několikahodinový odpočinek do svého stanu. Všimneš si, že vchod do stanu je pootevřený, a tak vstupuješ velice obezřetně. Zajímalo by tě, zda nemrtví znají pojem 'vrah'. Pokud ano, dnes odpověď na tuto otázku nenajdeš. Vnitřek stanu je doslova vystlán květinami a vzduch je naplněn sladkou nebeskou vůní. Zhluboka dýcháš a uvědomuješ si, že něco takového by neudělal ani Baltron, ani tvé oddíly. Náhlý smích, který se ozve zvenku, ti napoví, čí je to práce. Děti, které jste nedávno zachránili, tě chtěly takto potěšit uprostřed válečných hrůz. S úsměvem je zaženeš na jejich lůžka. Tuto noc spíš po dlouhé době dobře a zdá se ti o tvém dětství."
+
+msgctxt "scenario.1.event.15.message"
+msgid "fnv:3fcfe989940cada6"
+msgstr "Je čas promluvit s vládci Tatalie a upozornit je na novou hrozbu, která zaplavuje Erathii. Zatím se neví, kdo za tím vším stojí, ale máš tušení, že je to mnohem větší, než odhadují vládci Erathie. Tatalie musí být varována a potřebuje v této těžké době i podporu Erathie. Zaplašíš myšlenky na válku a začneš se opět těšit na cestu domů."
+
+#. missing: the release has another map here
+msgctxt "scenario.1.event.16.message"
+msgid "fnv:bbcfd58d716c4860"
+msgstr ""
+
+msgctxt "scenario.1.event.17.message"
+msgid "fnv:568e0a3a91fb1a39"
+msgstr "Tento cizí temný rytíř se zdá být silnější než ostatní. Nevíš, kdo to je, ani proč ho tvoje blízkost neudivuje. Víš, že by mohlo být na škodu, kdybys o svém protivníkovi nic nevěděla. Proto vysíláš do Tatalie a Erathie zvědy, ať o něm něco zjistí."
+
+msgctxt "scenario.1.event.18.message"
+msgid "fnv:db8817eb989a2be5"
+msgstr "Z Tatalie došla odpověď. O temném rytíři nevědí nic. Mají své vlastní problémy a tobě vzkazují, aby ses starala o těch pár nekromantů, kteří byli viděni v údolí. Protože přinejmenším polovina napadené země patří Erathii, víš, že od Tatalie se velké pomoci nedočkáš."
+
+msgctxt "scenario.1.event.19.message"
+msgid "fnv:536586f4a0d59e72"
+msgstr "Z Erathie přijel posel. Pro vedení války potřebují peníze. Byli tak zaměstnáni vlastními problémy, že si neuvědomili, co se děje na hranicích. Posel říká, že pokud se nevrátí s penězi, bude muset říci erathijské armádě, že se zde nachází tatalijská čarodějnice. A to by pro tebe bylo špatné. Skřípeš zuby, ale dáváš mu požadované peníze i suroviny."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:a2cc197a2e5d81ab"
+msgstr "Pochod nemrtvých"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:75193a1d884db4f3"
+msgstr "Během 7 měsíců obsaď všechna obydlí bojovníků, ale pozor - každé obydlí je silně chráněno hordou nemrtvých. Pokud zahyne Adrienne, vše je ztraceno. Všichni hrdinové mohou postoupit na 32. úroveň, ale 6 nejlepších hrdinů postoupí do dalšího scénáře."
+
+msgctxt "scenario.2.rumour.1"
+msgid "fnv:ccd059dda4b03e92"
+msgstr "Mocné bytosti pocházejí z jiných světů."
+
+msgctxt "scenario.2.rumour.2"
+msgid "fnv:b0195a65482c78bf"
+msgstr "V Soutocích žijí mocní bojovníci, kteří nám mohou pomoci!"
+
+msgctxt "scenario.2.rumour.3"
+msgid "fnv:bfadaebdea35303d"
+msgstr "Adrienne je ohnivá čarodějnice."
+
+msgctxt "scenario.2.rumour.4"
+msgid "fnv:3687b39691b9f08d"
+msgstr "Adrienne se učí od démonů!"
+
+msgctxt "scenario.2.rumour.5"
+msgid "fnv:97b79e307096b880"
+msgstr "Na severu se nachází velký poklad."
+
+msgctxt "scenario.2.rumour.6"
+msgid "fnv:532430e8cf907383"
+msgstr "Abys vybudoval Pevnost, potřebuješ mnohem více dřeva, než ostatních surovin."
+
+msgctxt "scenario.2.rumour.7"
+msgid "fnv:8940e6c08783611e"
+msgstr "Pošetilý voják z Enrothu se jednou vydal na tříhodinovou výletní plavbu."
+
+msgctxt "scenario.2.rumour.8"
+msgid "fnv:3ee217c1d870869a"
+msgstr "Někde se nachází Azurový drak - pozor na něj! Je velice silný!"
+
+msgctxt "scenario.2.rumour.9"
+msgid "fnv:f69af84ac45a568d"
+msgstr "Mladík chce porazit Azurové draky."
+
+msgctxt "scenario.2.rumour.10"
+msgid "fnv:190d861191e67adf"
+msgstr "Tyran z Nighonu se chce stát králem."
+
+msgctxt "scenario.2.rumour.11"
+msgid "fnv:49385b539e730157"
+msgstr "Ampulka dračí krve pochází přímo od Dračího otce - otce všech draků."
+
+msgctxt "scenario.2.rumour.12"
+msgid "fnv:52919f8a740fe7a0"
+msgstr "Pokud vypiješ Ampulku dračí krve, změníš se v draka."
+
+msgctxt "scenario.2.rumour.13"
+msgid "fnv:68bbf891b91c7773"
+msgstr "Pokud tě počůrá Pohádkový drak, celý zrudneš."
+
+msgctxt "scenario.2.rumour.14"
+msgid "fnv:7985faf9363dbf9f"
+msgstr "Pouze Enrothian se může snažit stát alchymistou vůní."
+
+#. same: the release has the same text
+msgctxt "scenario.2.town.63.103.0.name"
+msgid "fnv:6427888d8362cfa6"
+msgstr ""
+
+msgctxt "scenario.2.town.63.103.0.event.1.message"
+msgid "fnv:dfa5bb5a87575294"
+msgstr "Připraveni k boji!"
+
+msgctxt "scenario.2.town.63.103.0.event.2.message"
+msgid "fnv:ea98c61cea6d39fd"
+msgstr "Od hranic přišli další bojovníci. A brzy dorazí další."
+
+msgctxt "scenario.2.town.63.103.0.event.3.message"
+msgid "fnv:9a879e7eab43aa81"
+msgstr "Tohle jsou zbytky posil."
+
+msgctxt "scenario.2.object.107.37.0.seer.proposal"
+msgid "fnv:cec6170172ebb497"
+msgstr "Narazil jsi na tábor Gnolů nájezdníků, kteří mají s sebou hornickou výbavu. Když tě uviděli, vyskočili a ženou se k tobě. Jeden z nich předstoupil a ptá se: \"Nemohla bys zlikvidovat Vodní elementály, které zabrali náš důl? Pokud to uděláš, přidáme se k tobě.\""
+
+msgctxt "scenario.2.object.7.107.0.monster.message"
+msgid "fnv:f2b9f21a872a4c70"
+msgstr ""
+"Pomoc! Prosíme, pomoz nám! Před několika týdny tudy projel nějaký Temný rytíř, který za sebou nechává jen smrt a zkázu. Naštěstí bažiny špatně hoří a dokáží se rychle vzpamatovat.\n"
+"Temný rytíř však pokračuje v cestě napříč Tatalii a zapaluje zemi. Rádi se k tobě přidáme, abychom ti pomohli zničit toto zlo."
+
+msgctxt "scenario.2.object.25.103.0.monster.message"
+msgid "fnv:4898319d3c697b16"
+msgstr "\"Stát! Pouze věrní Tatalii mohou projít.\" Velitel předstoupil a všiml si, že neseš Tatalianský prapor. \"Výtečně! Konečně hrdina. Vezmi nás do své armády, ať také můžeme pronásledovat nemrtvé, kteří terorizují naši zemi.\""
+
+msgctxt "scenario.2.object.67.18.0.monster.message"
+msgid "fnv:acda75f1a57042b0"
+msgstr "Tato skupina draků kdysi vlastnila obrovské bohatství, jaké ještě nikdo neviděl. Teď po smrti se z nich stali duchové, kteří hlídají tento důl. Skoro cítíš lítost nad ubohými dušemi, chycenými v pasti. Alespoň vidíš, jak málo toho každému zbude po jeho smrti."
+
+msgctxt "scenario.2.object.8.88.0.seer.proposal"
+msgid "fnv:0dc9d4ee784eed87"
+msgstr "Dokaž mi, že si zasloužíš naučit se nové kouzlo. Dones mi Erb udatnosti a já tě za to naučím kouzlo Protiútok."
+
+msgctxt "scenario.2.object.10.74.0.seer.proposal"
+msgid "fnv:bbc7d4955b76a440"
+msgstr "Zlý čaroděj mě nechce naučit tajemství Posvátného umění. Nakonec mě vyhnal a k vstupu do mého údolí postavil hlídku. Znič, prosím, ty Golemy a já ti za to věnuji Erb udatnosti."
+
+msgctxt "scenario.2.object.5.53.0.event.message"
+msgid "fnv:9eba01e69cf8394d"
+msgstr "Vítá tě učitel a říká: \"Děkuji ti za to, že se můžu opět vrátit do školy. Vstup dovnitř a já tě za to naučím něco nového.\""
+
+msgctxt "scenario.2.object.41.103.0.seer.proposal"
+msgid "fnv:28bf147757a0a823"
+msgstr "Věděl jsem, že se brzy objevíš, Adrienne. Naučím tě to, po čem tolik toužíš - mocné kouzlo Ohně. Ale nejdřív mi musíš dokázat, že si to doopravdy zasloužíš. Na severu terorizují místní obyvatele davy Ohnivých živlů. Poraz je a vrať se zpět ke mně."
+
+msgctxt "scenario.2.object.41.65.0.seer.proposal"
+msgid "fnv:ccd7adfd42f0e8ad"
+msgstr "Vidím, že k mým dveřím přišla samotná velká Ohnivá čarodějnice. To je pro mne pocta. Musím jít navštívit svoji rodinu na západě, ale potřebuji vidět, jaká nebezpečí mně tam očekávají. Potřebuji Kukátko, ať vím, do čeho jdu. Pokud mi ho přineseš, naučím tě něco, co se ti jistě bude hodit."
+
+msgctxt "scenario.2.object.70.43.0.seer.proposal"
+msgid "fnv:e1541fb62475c676"
+msgstr "Vstoupila jsi dovnitř a vidíš, jak se věštec v předtuše ušklíbne. \"Zdá se, že potřebuji něco, co bys mi mohla dát a ty potřebuješ něco, co mám pro změnu já. Dám ti Kukátko, pokud mi dáš 50 krystalů. Na co je potřebuji tě nemusí vůbec zajímat! Radši dělej!"
+
+msgctxt "scenario.2.object.30.18.0.seer.proposal"
+msgid "fnv:4019de42ee305a4a"
+msgstr "Je čas, aby se naši lidé dohodli s Vodními elementály, kdo bude obývat naše země. Pokus se s nimi uzavřít mír. Pak mi přiveď 30 těchto bojovníků a já tě za to naučím kouzlo Městská brána."
+
+msgctxt "scenario.2.object.104.65.0.event.message"
+msgid "fnv:f65fe57e09fc0073"
+msgstr "Podle stop je vidět, že tudy uprchlo hodně obyvatel Tatalie pod zem, když jejich vlast byla napadená nemrtvými. Bohužel, jsou tu i jiné stopy, které nasvědčují, že nemrtví se do podzemí pustili také."
+
+msgctxt "scenario.2.object.8.28.0.event.message"
+msgid "fnv:0efdc7b4ea294af8"
+msgstr "Tudy prchalo hodně obyvatel Tatalie do podzemí. Teď je musíš osvobodit, protože nemrtví za nimi pokračovali i pod zem. Jak se pouštíš do tmy, tvé oddíly se semkly pevně k sobě. Zatím nikdo neví, co vás dole očekává."
+
+msgctxt "scenario.2.object.71.23.0.event.message"
+msgid "fnv:fb443cb028f6c67d"
+msgstr "Tudy prchalo hodně Tataliancu do podzemí. Musíš je teď osvobodit, protože nemrtví je následovali i tam."
+
+msgctxt "scenario.2.object.24.97.0.monster.message"
+msgid "fnv:d50e5129357c4544"
+msgstr "Osvobodili jste také Greenville na východě? Přistup k městu je hlídaný posádkou plnou nemrtvých, ale obyvatelé města se rádi přidají k jejich osvoboditeli. Vezmi nás sebou, ukážeme ti cestu k městu."
+
+msgctxt "scenario.2.object.43.0.0.resource.message"
+msgid "fnv:758d2db108cca375"
+msgstr "Zrovna v momentu, kdy se tvé oddíly chystají zlato naložit, pozorně se ještě jednou porozhlédnou po okolí, zda vás někdo nesleduje. V bažinách nehrozí nebezpečí pouze od nemrtvých."
+
+msgctxt "scenario.2.object.39.25.0.event.message"
+msgid "fnv:238cdb49d925b155"
+msgstr "Před sebou vidíš nějaké Tataliance, kteří se už sotva drží nějakých trosek. Vytáhneš je na palubu a oni říkají: \"Děkujeme ti za naši záchranu! Už hodně dnů uplynulo od doby, co ztroskotala naše loď. Nikdo nás nebyl schopen zachránit. Jsme ti doopravdy vděční a nabízíme ti svoje služby.\""
+
+msgctxt "scenario.2.object.37.105.0.event.message"
+msgid "fnv:a0b00e923fa8294c"
+msgstr ""
+"Tato posádka kdysi dávno bývala pod Tatalianským velením.\n"
+"Teď je z ní cítit zápach smrti a rozkladu. I když už dost dlouhou dobu ničíš všechny nemrtvé, kde na ně narazíš, stejně si asi nikdy nezvykneš na tento hrozný zápach."
+
+msgctxt "scenario.2.object.86.28.0.event.message"
+msgid "fnv:49c5cecd632b3d28"
+msgstr "Tohle je vstup k jednomu z největších měst v oblasti. Předtím se město chlubilo veškerým komfortem současné civilizace a to zlákalo stovky obyvatel, aby v něm žili a pracovali. Nyní je jeho výstavba přerušena, protože město podlehlo přesile nemrtvých."
+
+msgctxt "scenario.2.object.9.101.0.event.message"
+msgid "fnv:e0a7e243e2783c85"
+msgstr "Není to tak dlouho, co zde stálo pěkné malé městečko, kde si poutník mohl odpočinout v útulné putyce. Teď však z města moc nezůstalo. Těch několik málo obyvatel je okamžitě zabíjeno, jakmile vyjdou ze svých obydlí, aby zvětšili hroznou armádu hnijící v jejich městě."
+
+msgctxt "scenario.2.object.31.72.0.event.message"
+msgid "fnv:bc6bee804402db94"
+msgstr "Pomalu se blížíš k napůl zničenému městu Basdar a v řadách tvých oddílů se začíná šířit tichý hovor. Bojovníci se obávají o osudy svých bližních. Bojí se, zda se s nimi ještě někdy setkají. Tohleto není nejlepší pro morálku tvé armády. Budeš s tím muset něco udělat. Potřebuješ nějakou dobrou zprávu, která by tvé oddíly povzbudila. Jinak morálka zcela upadne a ještě kvůli tomu můžeš ztratit nějakou bitvu."
+
+msgctxt "scenario.2.object.41.47.0.event.message"
+msgid "fnv:f8487b0010bb717c"
+msgstr "Tato malá rybářská vesnička zcela zanikla. Zůstalo z ní pouze několik rozptýlených obydlí. Nemrtví zcela přerušili život v oblasti a zpustošili zemi. Lidé prchají a celou krajinu ovládl strach. Je nejvyšší čas osvobodit Tatalii."
+
+msgctxt "scenario.2.object.6.7.0.event.message"
+msgid "fnv:55a73c227caa6f45"
+msgstr "Aby ses dostal k surovinám, musíš nejdřív získat souhlas rady starších. Jdi je navštívit do jejich stanu a obdržíš od nich povolení, na základě kterého budeš vpuštěn za bránu. Surovinami za bránou budeš moci zaplatit žold svým oddílům v nadcházejících bitvách."
+
+msgctxt "scenario.2.object.44.0.0.event.message"
+msgid "fnv:1c996dbd77b66b8c"
+msgstr "Tato oblast je tichá a pokojná a v dohledu není ani stopy po nemrtvých. Ale stejně každý šramot v okolí se ti zdá podezřelý. Při každém pohybu při nakládání hromady zlata mají tví bojovníci oči otevřené, aby je nenadálý útok nepřátel nepřekvapil. Až bude zlato bezpečně vyzvednuté, všichni si budete moci s úlevou oddechnout."
+
+msgctxt "scenario.2.object.26.25.0.event.message"
+msgid "fnv:ae44361bd8ac3e7b"
+msgstr "Tvé oddíly dorazily až sem a z předešlých bitev jsou dost vyčerpané. Ty se však rozhodneš, že odpočívat budete až po osvobození města, které vidíte před sebou. Oddíly se vzchopí, ať je boj co nejdřív za nimi, když tu najednou - přepadení! Rychle se stavíte do bojových pozic a začínáte bojovat."
+
+msgctxt "scenario.2.object.6.67.0.event.message"
+msgid "fnv:e690729f3f3a231a"
+msgstr "Dnes vane jižní vítr a přináší zápach rozkládajících se těl a hnijícího hnusu. Před vámi stojí bývalá Tatalianská posádka. Dnes jsou její zdi samý sliz a všude se válejí výkaly nemrtvých. Když vydáš povel k útoku, z posádky se rozlehne vzdálené kvílení."
+
+msgctxt "scenario.2.object.12.90.0.event.message"
+msgid "fnv:897fa02f23311b3f"
+msgstr "Na cestě leží rozbitá dětská panenka. Zastavíš se, abys ji zvedla, a některým bojovníkům při tomto pohledu vytrysknou slzy z očí. Myslí na své děti ztracené v této válce. Na své cestě jste už viděli hodně nevinných dětí proměněných v nemrtvé zrůdy, které netečně stály v řadách s ostatními nemrtvými. Hrůza ze zabití chodících mrtvol je o to větší, pokud musíte zabít zrůdu, která byla dítětem."
+
+msgctxt "scenario.2.object.74.99.0.event.message"
+msgid "fnv:321a90c8d970a897"
+msgstr "U fontány si hrají nějaké otrhané děti. Jejich veselý smích tě hřeje u srdce. Dírami v jejich šatech vidíš dlouhé červené jizvy. Navzdory možné smrti se děti zdají být šťastné. Nařídíš sirotky pořádně nakrmit a pak je zavoláš k sobě. Kluk, asi dvanáctiletý, se pomalu přibližuje. \"Děkuji ti, paní, za tvoji pozornost. Vezmi si tuto medaili. Nám dodávala odvahu. Jsem si ale jistý, že ji v budoucnosti budeš potřebovat více, než my.\""
+
+msgctxt "scenario.2.object.58.106.0.event.message"
+msgid "fnv:fc0fbe0731ff74cb"
+msgstr "S úlevou se tvoje oddíly přemisťují k městu Scarlum. Město má pověst, že je odolné a připravené na všechno. Víš, že nemrtví zatím neměli čas, aby si město podmanili. Z tohoto města pochází houževnatí Pánové šelem. Scarlum nazývají svým domovem i hrdinové z Války za obnovení. Obyvatelé města toho nemají moc, ale jsou pyšní na to, co dokázali a nestarají se o zbytečné věci, které by je rozptylovaly. Radši dávají přednost statečným srdcím a silným tělům. Jistě se hodně obyvatel města přidá i do tvé armády."
+
+msgctxt "scenario.2.object.93.105.0.event.message"
+msgid "fnv:3166229774ce862f"
+msgstr "Blížíš se ke škole a jsi ráda, že její dveře jsou pořád otevřené. Zde můžeš zvýšit své schopnosti, abys dokázala lépe bojovat proti hordám nemrtvých. Nějakým způsobem se na toto místo nemrtví nedostali, takže učitelé v této škole nebyli odvedeni do armády nemrtvých."
+
+msgctxt "scenario.2.object.80.77.0.event.message"
+msgid "fnv:c7d492d4221a69b3"
+msgstr "Zahlédneš jasné vody Velkého jezera a zatoužíš po dnech klidu a míru. Otočíš se a vidíš, že se k tobě blíží dítě, příliš chytré na svůj věk. \"Pro ty, kteří vstoupí do mnou chráněné zátoky a mají čisté srdce, mám odměnu.\" Dítě zmizelo, ale zanechalo tu dárek."
+
+msgctxt "scenario.2.object.97.46.0.event.message"
+msgid "fnv:8108cf65644c3ffe"
+msgstr "Podle zápachu cítíš, že tudy procházeli nemrtví. Všechny stopy nepřirozených hrůz jsou ale odstraněné, jako by tu nikdo předtím nebyl. Kdo ví, možná tudy doopravdy jen procházeli. Pokud ano, je to jen dobré pro všechny v této oblasti. Strach z napadení pominul. Uplaval po řece jako včerejší smetí. Všichni si s úlevou oddechnete a pokračujete opatrně podél řeky. Pro tentokrát jste měli štěstí."
+
+msgctxt "scenario.2.object.41.36.0.event.message"
+msgid "fnv:989aee74bbe23a98"
+msgstr "V hustém porostu jsou stovky vylekaných Gnolů. Dokud tvé oddíly drtily nepřítele, netroufli si vyjít. Když viděli, že hrozba pominula, radostně pozdravili a ukazují ti zásoby, které před časem ukryli. Okamžitě je zařazuješ do své armády."
+
+msgctxt "scenario.2.object.20.106.0.monster.message"
+msgid "fnv:9575ede52ffc809b"
+msgstr ""
+"Pomoc! Prosíme, pomoz nám! Před několika týdny tudy projel nějaký Temný rytíř, který za sebou nechává jen smrt a zkázu. Naštěstí bažiny špatně hoří a dokáží se rychle vzpamatovat.\n"
+"Temný rytíř však pokračuje v cestě napříč Tatalii a zapaluje zemi. Rádi se k tobě přidáme, abychom ti pomohli zničit toto zlo."
+
+msgctxt "scenario.2.object.13.101.0.monster.message"
+msgid "fnv:4898319d3c697b16"
+msgstr "\"Stát! Pouze věrní Tatalii mohou projít.\" Velitel předstoupil a všiml si, že neseš Tatalianský prapor. \"Výtečně! Konečně hrdina. Vezmi nás do své armády, ať také můžeme pronásledovat nemrtvé, kteří terorizují naši zemi.\""
+
+msgctxt "scenario.2.object.39.101.0.event.message"
+msgid "fnv:41e6e4d9a5bceb82"
+msgstr "Přistoupil k tobě nějaký rolník a varuje tě: \"Dej si pozor na jednocestné monolity. Nekromanti je používají k tomu, aby se sem rychle dostali a potlačili každou vzpouru. Pokud nebudeš obezřetný, zaútočí, když to budeš nejméně očekávat."
+
+msgctxt "scenario.2.object.29.67.1.event.message"
+msgid "fnv:7aca2e90fbf89f31"
+msgstr "Podél řeky jste se dostali do míst, kde půda pomalu přechází ve skalnaté podloží, na kterém nemůže přežít žádné rostlinstvo. Všude je cítit hrozný zápach, protože zde nefouká žádný vítr, který by tento hnilobný pach mohl rozehnat. Musíte zde najít a vysvobodit zajaté Tataliance."
+
+msgctxt "scenario.2.object.25.81.1.event.message"
+msgid "fnv:ae0ad1598fe7fc44"
+msgstr "Touto cestou prchaly před hordami nemrtvých hydry. Teď je hlídají jedni z nejmocnějších bojovníků - Přízrační draci. Stojí u jejich obydlí a zabíjejí nově narozené hydry. Je to však nerovný boj, který hydry nemohou vyhrát, pokud jim někdo nepomůže."
+
+msgctxt "scenario.2.object.15.88.1.event.message"
+msgid "fnv:80bf0526d7bf9c1d"
+msgstr "Zdá se, že nemrtvým je úplně jedno, koho zabíjí. Hlavně chtějí posílit svoje řady. Vodní elementálové se staly obětmi stejné taktiky, jakou je sužovaná celá Tatalie. Pokud se ti povede zničit nemrtvé, kteří přepadají obydlí elementálů, jistě se Vodní elementálové s radostí přidají do tvé armády."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:542849368b01fd75"
+msgstr "Po vyčištění Erathiansko-Tatalianské hranice od nemrtvých hord pokračuješ v likvidaci dalších ve vnitrozemí Tatalie. Srdce ti svírá strach z toho, co vidíš kolem sebe. Není těžké sledovat Temného rytíře. Jak je vidět, své oddíly ovládá bezchybně. Doutnající ruiny dokazují, že tudy prošel docela nedávno. Teď se země začíná zotavovat, ale chvíli ještě potrvá, než se bujné bažiny zcela zahojí. Ze země začínají rašit první nové výhonky. Některé oblasti se již začínají zelenat, ale zatím je ještě hodně míst úplně holých. Tvůj nadporučík se tě zeptal, nad čím se usmíváš. \"Je dost obtížné zapálit tyto bažiny, protože množství vody rychle uhasí plameny. Plameny zničily hlavně velké plochy lesa a hor. Ale země se hojí rychleji, než bych to očekávala. Pouze cizinci nemohou rozumět, jak rychle se naše bažinatá země vzpamatuje.\" Tvůj úsměv se pomalu změní na grimasu, když zahlédneš rozkládající se těla."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:44b73dbcb23a0734"
+msgstr "Začínáš se rozhlížet kolem a hledáš místo, kde bys založila základnu. Zvědové ti oznamují, že vhodné město se nachází směrem na východ, ale cesta k němu je blokovaná nemrtvými. Vyslala jsi zvědy pátrat po nepříteli a odhadnout jeho sílu. Zbývající oddíly se vydávají na pochod, aby zabrali město a vyčistili ho od nemrtvých."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:d5aad72771c0f1b0"
+msgstr "Zvědové se začínají vracet. Zprávy, které přinášejí, nejsou dobré. První ti oznámil, že nemusel chodit daleko a hned narazil na nemrtvé. Zdá se, že Temného rytíře napadla geniální myšlenka. Jeho vojska odešla střežit obydlí všech obyvatel Tatalie. Když se na začátku týdne zrodí noví bojovníci, kteří jsou připraveni bojovat za Tatalii, nemrtví zaútočí. Byla použitá mocná magie, aby nemrtví zůstali na místě. Jejich množství způsobuje, že okamžitě oživují padlé Tataliance. Tak nepřátele získají nové spojence. S touto taktikou se budou armády Temného rytíře zvětšovat každý týden a brzo se můžou stát neporazitelné. Další zvědové ohlásili, že tato taktika je hojně využívána po celé zemi. Musím zničit nemrtvé v této zemi, a tak ji zbavit jejich kostnatého sevření."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:f5465c573f9ecac7"
+msgstr "Posledních pár zvědů přineslo více novinek. Žádné však nejsou dobré. Prchající Tatalianci opustili tuto oblast a ukryli se v hlubokém podzemí. Nemrtví je slepě následovali tak, jak to měli přikázáno. Hluboko pod zemí se nachází několik obydlí mocných obyvatel Tatalie. I před těmito obydlími hlídají nemrtví, zabíjejí nové obyvatele a proměňují je tak v další silné nemrtvé. Opravdu to nejsou potěšující novinky. Odvrátíš hlavu, aby oddíly neviděly tvůj ustaraný pohled. Zanedlouho bude velká armáda nemrtvých připravená vyrazit z podzemí. Podle posledních zvěstí jim to nebude trvat příliš dlouho."
+
+msgctxt "scenario.2.event.5.message"
+msgid "fnv:f106356b589535ae"
+msgstr "Možná, že ne všichni nemrtví jsou dost chytří, ale několik Temných rytířů nebo Lichů dostalo dobrý nápad. Protože Tatalianci potřebují pro stavbu svých měst nutně dřevo a kamení, tak tyto suroviny hlídají nejsilnější bojovníci. Slabší bojovníci hlídají méně potřebné doly. Zda se, že tito nemrtví jsou ještě větší bídáci, než sis doteď myslela."
+
+msgctxt "scenario.2.event.6.message"
+msgid "fnv:d08e056792727fa2"
+msgstr "Doslechla ses zvěsti o Bazilišcích vězněných na jednom z Velkých jezer. Pokoušeli se uniknout před hordami nemrtvých, ale jejich loď byla napadena Vodními elementály, na kterých území loď omylem zavítala. Pokud stálo štěstí při nich, mohli by být ještě naživu."
+
+msgctxt "scenario.2.event.7.message"
+msgid "fnv:4aefca4f8f3cc00c"
+msgstr "\"Má paní, máme potíže. Přišla nám na pomoc jedna cizí čarodějnice. Byla potěšena, že našla někoho, kdo již tvrdě pracuje na tom, aby Tatalii zbavil moru nemrtvých. Ale jen do té doby, dokud se nedozvěděla o vás, Adrienne. Vaše používání ohnivé magie způsobilo, že odešla pryč. Šla za náčelníky, aby jim oznámila váš přestupek. Její strach z vaší magie může zapříčinit neúspěch našich snah.\" Rádcův obličej je velice vážný. Byl to vždy dobrý rádce - čestný a upřímný. Očekáváš špatnou zprávu. \"Pokud snad ta čarodějnice vyrazila k náčelníkům, bude to trvat ještě několik týdnů. Pak bude muset čekat, až rada starších projedná její případ. S příchodem Slavnosti života v Krewlodu bude rada starších vyčkávat, kdo se stane novým králem, jestli se jim vůbec někdo stane. Do doby, než bude ustanoven vládce Krewlodu, musí někdo přece chránit naše hranice.\" Na chvíli se odmlčí a pak pokračuje. \"Teprve až se vyřeší tyto problémy, mohou se náčelníci věnovat jiným věcem. Pokud bychom do té doby neuspěli, budou z toho obviňovat vás, i když to nebude vaše chyba. Pokud nebudou Tatalianci v přímém ohrožení života, kvůli vašemu používání Ohnivé magie se vám budou vyhýbat.\" Rádce si odplivl na zem, znechucený postojem vlastních lidí k ohnivé magii. Vždyť jenom s její pomoci se lze navždy a účinně zbavit nemrtvých. A tím osvobodit místní obyvatelstvo. Lidé mají vůbec krátkou paměť. \"Do té doby bychom měli vyčistit tuto oblast a tím také, doufám, odvrátit skutečnou hrozbu.\" \"Souhlasím, můj příteli. Moje moc je současně i břemenem, které mne tíží. Každý máme nějaké své trápení.\" Říkáš mu a dopředu znáš jeho odpověď. \"Je to blbost, vždyť to sama víte,\" odpovídá. \"Teď bychom si měli vyhrnout rukávy a pustit se do práce.\" Souhlasně mu přikývneš."
+
+msgctxt "scenario.2.event.8.message"
+msgid "fnv:8ee6e84815e01067"
+msgstr "Vrátil se jeden z tvých zvědů. Lord Haart definitivně opustil toto území. Tady zanechal pouze své dva nohsledy, aby drželi zemi pod kontrolou. Abys osvobodila všechny Tataliance, budeš je muset porazit oba. Jeden z nich je daleko odtud na severozápadě a druhý ne až tak daleko na východě. Zanedlouho dají jistě najevo svoji přítomnost."
+
+msgctxt "scenario.2.event.9.message"
+msgid "fnv:aa3bc3b619453925"
+msgstr "Aby ses dozvěděla nejnovější informace, vyšleš zvěda ke Krewlodské hranici. Mohl by zjistit, jak pokračují Slavnosti života. Ten, kdo je vyhraje, se stane králem. A Tatalie alespoň bude vědět, jak se má k novému králi chovat, aby odvedla jeho pozornost jinam. Nejlepším řešením by zatím bylo osvobodit další oblast."
+
+msgctxt "scenario.2.event.10.message"
+msgid "fnv:d9aefd3fa2d9aaa9"
+msgstr "Do tábora dorazily zvěsti o obrovském pokladu na severovýchodě. Nachází se tam hodně potřebných surovin i jiného bohatství. Příliš tomu nevěříš a myslíš si, že zvěsti přehánějí. Až tam dorazíš, určitě si to ověříš."
+
+msgctxt "scenario.2.event.11.message"
+msgid "fnv:52f7f8f5e4b3c629"
+msgstr "Pověsti byly potvrzeny. Na dalekém severu se skutečně nachází poklad. Ovšem cesta k němu vede přes nekromanty. Taky budeš muset nejdřív navštívit Klíčníkův stan. Vlastně ne jeden, ale hned dva. Podle toho lze předpokládat, že existují také dvě oblasti s poklady. Samozřejmě jsou dobře hlídané. To však nic nemění na tom, že k pokladu budeš potřebovat heslo z Klíčníkova stanu."
+
+msgctxt "scenario.2.event.12.message"
+msgid "fnv:3e2347d364ee8e4a"
+msgstr "Hordy nemrtvých pod povrchem narůstají. Každý týden se rozšiřují o počty nových bojovníků v obydlích, které nemrtví hlídají. Je tam i několik obydlí Hyder, ale Draci, kteří je hlídají, nemůžou z nich udělat více nemrtvých, než kolik je jich samých. Alespoň, že tato zpráva je zčásti dobrá."
+
+msgctxt "scenario.2.event.13.message"
+msgid "fnv:5d60dc681390d8b8"
+msgstr "Je to potvrzeno. Novým králem Krewlodu je Kilgor, který úspěšně prošel všemi čtyřmi zkouškami. Nevíš nic o tom mladém barbarovi, ale jistě to bude skvělý válečník. Na tom však teď nezáleží. Zanedlouho náčelníci obrátí svoji pozornost na tebe a na tvoji činnost v tomto kraji. Budeš potřebovat trochu rozptýlení."
+
+msgctxt "scenario.2.event.14.message"
+msgid "fnv:73d7c5a7418f3725"
+msgstr "Dnes je strašný den. Máš narozeniny. Na rozdíl od jiných, nemůžeš je oslavovat se svoji rodinou. Nemáš tu ani své krajany, kteří by oslavovali s tebou. Nepozorovaně odejdeš do lesa, abys byla sama a rozhlížíš se kolem. Den klidu by byl hezký, ale musí ti stačit těch pár hodin v časném ránu."
+
+msgctxt "scenario.2.event.15.message"
+msgid "fnv:cf4449b8d89837c5"
+msgstr ""
+"\"Promiňte\". Opatrně k tobě přistoupil jeden z tvých velitelů. Dobře ví o tvé špatné náladě v posledních dnech. \"Chápeme, že před několika dny jste měla narozeniny. Donesl jsem vám malý dárek.\" Zvědavě jsi rozbalila svinutou listinu. Stojí tam;\n"
+"\n"
+"Velitelko:\n"
+"\n"
+"Situace je vážná. Jsme zaplaveni nemrtvými. V krajině jsou všechny vesnice obsazeny. Je nás málo, co do počtu a nepřátelská armáda má několikanásobnou převahu. Bylo potvrzeno, že lord Haart byl vzkříšen a stojí v čele svých stoupenců. Pálí zemi bažin, dokud všechno není zničeno. Pomoz nám, nebo jinak bude Tatalie zničená.\n"
+"Tiva\n"
+"\n"
+"Miluješ narozeninové dárky."
+
+msgctxt "scenario.2.event.16.message"
+msgid "fnv:f73cced444e1c176"
+msgstr "Proti osvobozujícímu rozsudku nemohli náčelníci nic namítat. Pokud je lord Haart skutečně volný, pak je jeho zničení důležitější, než nějaká čarodějnice, která používá ohnivou magii. Náčelníci jsou teď mimo hru - alespoň prozatím."
+
+msgctxt "scenario.2.event.17.message"
+msgid "fnv:30b871f24c4b7d30"
+msgstr ""
+"Náčelníci odpověděli:\n"
+"\n"
+"Tivo,\n"
+"\n"
+"ohodnotili jsme současnou situaci a rozhodli jsme následovně. S konečnou platností bylo potvrzeno, že za ničení Tatalie je odpovědný lord Haart a jeho stoupenci. Ohnivá čarodějnice není vinná. Od nynějška jakákoliv netaktnost vůči její osobě bude pokutovaná. Pošleme posily, jakmile to bude možné. Pokračuj ve znamenité práci.\n"
+"Náčelníci.\n"
+"\n"
+"Hlasitě se tomu směješ. Jakákoliv jiná odpověď by měla strašné následky."
+
+msgctxt "scenario.2.event.18.message"
+msgid "fnv:294df3450d973657"
+msgstr "Náčelníci dostali svému slibu a poslali posily. Nějaké oddíly se již shromažďují ve městě Scarlum. Nejsou to žádní nováčci, ale ostřílení bojovníci a otrlí vojáci připraveni na boj."
+
+msgctxt "scenario.2.event.19.message"
+msgid "fnv:11562f5477af05e6"
+msgstr "Pronikají k tobě zvěsti, že učenci znají mocná kouzla, ale jsou dobře hlídaní. Zdá se, že učenci nechtějí, aby je rušili kdejací zbabělci. Pouze ti, kteří dokážou porazit Diamantové golemy, hlídající přístup k učencům, se mohou naučit mocná kouzla, která mají všichni učenci."
+
+msgctxt "scenario.3.map.name"
+msgid "fnv:a7b6232de65aefef"
+msgstr "Hořící Tatalie"
+
+msgctxt "scenario.3.map.description"
+msgid "fnv:b59c0ecdeaeba267"
+msgstr "Znič Lorda Haarta a všechny jeho stoupence. Osvoboď Tatalii od smrtícího sevření ďábelských proklatců. Pokud Adrienne zemře, prohraješ svůj boj proti hrůzu vzbuzujícím nemrtvým. Splň úkoly v chatách věštců a získáš Knihy ohnivé a zemské magie - pomohou ti porazit Lorda Haarta."
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.start.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.68.name"
+msgid "fnv:4b7cdfe436d58f2d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.75.name"
+msgid "fnv:417eee697cb04fe7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.2.hero.76.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.start.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.67.name"
+msgid "fnv:9cad93ceab943410"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.69.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.70.name"
+msgid "fnv:9a2801f2b735fb49"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.5.hero.78.name"
+msgid "fnv:81673c2ba04349ab"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.start.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.66.name"
+msgid "fnv:80fcaebd1f3dcb3c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.71.name"
+msgid "fnv:c9f761fd1a31423e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.72.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.6.hero.79.name"
+msgid "fnv:f7ea29fedb63c409"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.start.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.64.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.65.name"
+msgid "fnv:0ac75d16184114fb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.73.name"
+msgid "fnv:0e7599492f935f1e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.player.7.hero.74.name"
+msgid "fnv:bbd2fafc76830a13"
+msgstr ""
+
+msgctxt "scenario.3.rumour.1"
+msgid "fnv:0e8182455bb3f9b1"
+msgstr "Vodní elementálové využívají chaosu a napadají naše země!"
+
+msgctxt "scenario.3.town.70.39.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Bojovníci pro počítač."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.53.91.0.name"
+msgid "fnv:ed710dcf285b590c"
+msgstr ""
+
+msgctxt "scenario.3.town.89.5.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Bojovníci pro počítač."
+
+msgctxt "scenario.3.town.19.128.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Bojovníci pro počítač."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.141.22.0.name"
+msgid "fnv:be118c48a7440d34"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.73.125.0.name"
+msgid "fnv:48521c2183ad495c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.100.136.0.name"
+msgid "fnv:004bb2502223c0eb"
+msgstr ""
+
+msgctxt "scenario.3.town.100.136.0.event.1.message"
+msgid "fnv:8b1d38db032232b2"
+msgstr "Do města Rakops dorazili bojovníci."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.137.120.0.name"
+msgid "fnv:56acb97314dc7486"
+msgstr ""
+
+msgctxt "scenario.3.town.137.120.0.event.1.message"
+msgid "fnv:f47b1d8761fd2579"
+msgstr "Do města Sehithwa dorazili bojovníci."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.129.94.0.name"
+msgid "fnv:ea4b55a177d51872"
+msgstr ""
+
+msgctxt "scenario.3.town.129.94.0.event.1.message"
+msgid "fnv:b84d483bd937bacb"
+msgstr "Do města Aseranton dorazili bojovníci."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.117.72.0.name"
+msgid "fnv:ddb410b4e34bc99f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.107.6.0.name"
+msgid "fnv:db1c21e3730d05ec"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.18.5.0.name"
+msgid "fnv:eec748768ee6a9db"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.6.31.0.name"
+msgid "fnv:2aa508a755456d1c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.121.47.0.name"
+msgid "fnv:0a9f6ae46a3f27ad"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.17.83.0.name"
+msgid "fnv:b1952fc8f6c05c24"
+msgstr ""
+
+msgctxt "scenario.3.object.4.32.0.monster.message"
+msgid "fnv:3fa9429aa8e5cdd3"
+msgstr "Uvnitř tvrze jsou rolníci, kteří touží po jediném. Vrátit se do svých domovů a začít nový život. V tom jim však brání skupina lichů, kteří nemají ani nejmenší náladu k vyjednávání. Bude je potřeba přesvědčit jiným způsobem."
+
+msgctxt "scenario.3.object.132.142.0.sign.text"
+msgid "fnv:8e2151c5a37e8b56"
+msgstr ""
+"<------- K oceánu\n"
+"\n"
+
+msgctxt "scenario.3.object.127.119.0.guard.proposal"
+msgid "fnv:b3cf49025321ff69"
+msgstr "Byli jsme přinuceni žít tady. Z našeho domova poblíž Fontány mládí nás vyhnali kostění draci. Dokud draci nebudou zničeni, nemůžeme za tuto bránu pustit nikoho."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.42.103.0.name"
+msgid "fnv:22c6a3a2f9361a83"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.29.67.0.name"
+msgid "fnv:5a002213cbac10c7"
+msgstr ""
+
+msgctxt "scenario.3.object.124.70.0.event.message"
+msgid "fnv:c2a564306f5b7207"
+msgstr "Před sebou vidíš hromady surovin. Po porážce nemrtvých v posádce jste už neočekávali přepadení, avšak tvé oddíly za všech stran obklíčili vodní elementálové a chrání svoji nashromážděnou kořist."
+
+msgctxt "scenario.3.town.142.57.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Bojovníci pro počítač."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.43.39.0.name"
+msgid "fnv:33ef2aa3410a89df"
+msgstr ""
+
+msgctxt "scenario.3.object.68.113.0.seer.proposal"
+msgid "fnv:dc31d73a3a132dfe"
+msgstr "Hledám způsob, jak se nejlépe zbavit nemrtvých. Přiveď mi 200 kostlivců vojáků a já tě naučím vše, co o nich vím."
+
+msgctxt "scenario.3.object.68.113.0.seer.completion"
+msgid "fnv:632f5c77e395f1e0"
+msgstr "Konečně! 200 kostlivců vojáků, kteří nám pomohou v naší snaze. Dej mi je a já ti dám 20.000 bodů zkušeností."
+
+msgctxt "scenario.3.object.75.89.0.seer.proposal"
+msgid "fnv:420e31a4d1abff2b"
+msgstr "Slyšel jsem, že potřebuješ pomoc. Ale já také něco potřebuji. Abych mohl opustit svůj domov, potřebuji se dobře chránit. Jsem za to ochoten vzdát se jiné ochrany - Knihy zemské magie. Dones mi Zázračné brnění a já ti za něj dám mocnou knihu."
+
+msgctxt "scenario.3.object.85.76.0.seer.proposal"
+msgid "fnv:f883ca9eef750338"
+msgstr "Abych dopsal svoji Knihu ohnivé magie, potřebuji Meč pekelného ohně. Dones mi ho a já ti za to půjčím knihu, abys mohla dokončit svůj úkol."
+
+msgctxt "scenario.3.object.116.86.0.seer.proposal"
+msgid "fnv:2dfb69b78ab42628"
+msgstr "Obrátily se na tebe hadí vážky. Duchové zabrali náš domov! Pokud je porazíš, rády se k tobě přidáme. Najdeš je, pokud se za posádkou pustíš na jih a na východ."
+
+msgctxt "scenario.3.object.116.86.0.seer.completion"
+msgid "fnv:6424657c5e755fd4"
+msgstr "Výborně! Naše samičky a mláďata se mohou vrátit domů. Bojovníci rádi půjdou s tebou."
+
+msgctxt "scenario.3.object.96.59.0.seer.proposal"
+msgid "fnv:7c16babbcd846c75"
+msgstr "Pokud mě přesvědčíš o svých kvalitách, dám ti nějaké peníze pro válečné účely. Dosáhni 32. úrovně a dám ti 10,000 zlatých. Do té doby mě neobtěžuj!"
+
+msgctxt "scenario.3.object.96.59.0.seer.completion"
+msgid "fnv:8305babdbe9a0597"
+msgstr "Myslím, že jsem ti něco slíbil. Doopravdy jsi už na 32. úrovni. Tak pojď, pojď. Zde je zlato, o kterém jsem mluvil."
+
+msgctxt "scenario.3.object.111.41.0.seer.proposal"
+msgid "fnv:05a3e77b0bd7a8e1"
+msgstr "Mohu ti pomoci získat Meč pekelného ohně. Musíš mi však přinést 20 kusů dřeva a kamení, po 10 rtuti, síry, drahokamů a krystalů. K tomu ještě 5,000 zlatých. Za to ti vyrobím zbraň, kterou žádáš."
+
+msgctxt "scenario.3.object.111.41.0.seer.completion"
+msgid "fnv:5c0c3bf4ee7b4a46"
+msgstr "Výtečně! Dej mi potřebné suroviny a já ti za to vyrobím Meč pekelného ohně."
+
+msgctxt "scenario.3.object.84.24.0.seer.proposal"
+msgid "fnv:a0c2de449d86a7d0"
+msgstr "Qenay je strašlivý nekromant. Otravuje tuto zemi, zabíjí vše, na co narazí. Kdysi to byl můj milovaný manžel, ale byl zabit a přetvořen na tu hroznou příšeru. Pokud osvobodíš jeho duši, naučím tě za to kouzlo letu."
+
+msgctxt "scenario.3.object.84.24.0.seer.completion"
+msgid "fnv:e4997df82a4c886c"
+msgstr "Qenay konečně odpočívá v pokoji. Děkuji ti za osvobození jeho duše. Jsem ráda, že se konečně zbavil toho nekromantského prokletí. Prostuduj si tento svitek a budeš vědět, jak používat kouzlo let."
+
+msgctxt "scenario.3.object.114.59.0.seer.proposal"
+msgid "fnv:f4bf40246ad02a47"
+msgstr "Photima zradila svůj národ a spojila se s nekromanty. Chci její smrt. Pokud odešleš její duši do pekla, kam již dávno patří, dám ti za to 20 jednotek rtuti."
+
+msgctxt "scenario.3.object.114.59.0.seer.completion"
+msgid "fnv:02ad0db2ef63f688"
+msgstr "Myslel jsem, že se tohoto dne nedočkám. Ale Photima je konečně mrtvá. Můžeš si vzít svou rtuť."
+
+msgctxt "scenario.3.object.143.137.0.monster.message"
+msgid "fnv:40ca072554f83b4d"
+msgstr "Byli jsme informováni o tvém příjezdu do této oblasti. Víme, že pronásleduješ lorda Haarta a jeho stoupence. Nedávno tudy projeli, ale my jsme zůstali pro jistotu tady. Chceme ti pomoci s očistou naší země."
+
+msgctxt "scenario.3.object.137.135.0.monster.message"
+msgid "fnv:6f5950b9367cf7e9"
+msgstr "Naši bratři nám řekli o tvém příjezdu. Jsme velice potěšeni, že tě vidíme. Válka si již vybrala mezi námi své oběti a v boji s temným rytířem jsme ztratili všechny naše vůdce. Dovol nám bojovat po tvém boku proti moru nemrtvých."
+
+msgctxt "scenario.3.object.143.130.0.monster.message"
+msgid "fnv:d78344ae94f2230f"
+msgstr "V okolí se nachází více obydlí, kde najdeš nějaké dobrovolníky. Stačí jen jít a najít je."
+
+msgctxt "scenario.3.object.133.128.0.monster.message"
+msgid "fnv:2407a1b99612df9e"
+msgstr "Jsme připraveni přidat se k tobě. Další čekají uvnitř. Vejdi a naverbuj je."
+
+msgctxt "scenario.3.object.124.127.0.monster.message"
+msgid "fnv:25e27e4845fedd46"
+msgstr "Výtečně! Doufali jsme, že tudy budeš projíždět. Chtěli bychom se k tobě přidat. Nechceme již déle vyčkávat, ale chceme také bojovat proti moru nemrtvých, který zaplavuje naše země."
+
+msgctxt "scenario.3.object.119.125.0.monster.message"
+msgid "fnv:ac1cc0101241fe41"
+msgstr "Už jsme o tobě slyšeli a rádi bychom bojovali ve tvé armádě. Naší jedinou touhou je očistit naši vlast od zla a vrátit jí dřívější slávu a krásu."
+
+msgctxt "scenario.3.object.111.122.0.monster.message"
+msgid "fnv:bf3b49192c993ed7"
+msgstr "Musíme ti něco říct. Na sever odtud naši lidé zatím odolávají nemrtvým, ale dlouho to bez pomoci nevydrží. Pospěš jim na pomoc, jinak budou poraženi. Pokud nás přijmeš do své armády, tak jsme připraveni k boji."
+
+msgctxt "scenario.3.object.133.105.0.monster.message"
+msgid "fnv:fbe88726af4cb4d4"
+msgstr "Naštěstí nás nemrtví považovali za málo důležité, a tak nás nechali na pokoji. Rádi bychom se k tobě přidali a bojovali proti nepřátelům Tatalie."
+
+msgctxt "scenario.3.object.141.97.0.monster.message"
+msgid "fnv:ce01700b2bd5b6eb"
+msgstr "Haló tam! Slyšeli jsme o tvém příchodu a chtěli bychom se k tobě připojit. Nezapomeň se zastavit také na severu pro naše kamarády. I oni chtějí bojovat za vyčištění Tatalie od nemrtvých."
+
+msgctxt "scenario.3.object.142.92.0.monster.message"
+msgid "fnv:75862829a60bbe51"
+msgstr "Naši přátelé z jihu ti jistě řekli, že chceme také bojovat. Naši zvědové zjistili, že na sever od nás jsou nějací ďáblíci. Podle všeho uprchli z domova, když je lidé vyhnali z Erathie, a teď se usadili zde. Měli bychom je zlikvidovat, než se jich sem nastěhuje víc!"
+
+msgctxt "scenario.3.object.118.92.0.event.message"
+msgid "fnv:b6306fe52a0001e6"
+msgstr "Na zemi sedí stařec a vyřezává ze dřeva nějakou hračku. Podíval se na tebe a říká: \"Je dobře, že nemrtví občas plní rozkazy do posledního písmene. Tady posádce jeden lich řekl 'Nikdo nesmí projít' a oddíly v posádce nenechaly projít ani vlastní druhy! Jsou to velice neinteligentní stvoření.\""
+
+msgctxt "scenario.3.object.119.98.0.monster.message"
+msgid "fnv:f2a34f5e6c7ed58a"
+msgstr "Je nám potěšením vidět v těchto končinách nějakého hrdinu. Nezapomeň vzít naše bratry, kteří jsou na severozápadě. Pak bychom měli osvobodit chudáky hadí vážky."
+
+msgctxt "scenario.3.object.111.95.0.monster.message"
+msgid "fnv:a1ee7edc7861c5bb"
+msgstr "Dovolíš nám přidat se do tvé armády? Taky chceme pomáhat při osvobozování Tatalie."
+
+msgctxt "scenario.3.object.135.111.0.monster.message"
+msgid "fnv:9df691a9cb3ef98a"
+msgstr "Prosíme! Zkoušeli jsme osvobodit hadí vážky, ale sami to nedokážeme. Vezmi nás do své armády a spolu to jistě zvládneme!"
+
+msgctxt "scenario.3.object.137.141.0.event.message"
+msgid "fnv:fa766fa98809a98e"
+msgstr "Znovu jsi v patách lordu Haartovi a jeho nemrtvým stoupencům. Skrze hory vidíš prosvítat oblasti porostlé zelení. Se svými úžasnými regeneračními schopnostmi bažin se Tatalie brzy vzpamatuje z rozsáhlých požárů. Víš ale, že pokud lorda Haarta a jeho stoupence nezničíš, nakonec by se jim jejich plány mohly podařit - promění nádherné bažiny v neúrodnou mrtvou zemi. A i bažiny potřebují nějaký čas klidu, aby se mohly znovu obnovit."
+
+msgctxt "scenario.3.object.113.137.0.event.message"
+msgid "fnv:8241cf55a86b7fb6"
+msgstr "Lord Haart nebyl schopen zničit všechny tatalijské posádky v této malé oblasti. Proto se jeho stoupenci vrátili do svých nových domovů, aby nabrali posily a pak se sem vrátili dokončit, co začali. Brzy však Tatalii dojdou suroviny a obrana začne slábnout."
+
+msgctxt "scenario.3.object.45.110.0.event.message"
+msgid "fnv:6760ca409cc18e47"
+msgstr "V některých oblastech si obyvatelé Tatalie ještě stále drží lorda Haarta a jeho stoupence od těla. Ale časté boje je oslabují a když se jejich padlí druhové promění nemrtvé, a povstanou proti nim, jen málokdo nepropadne beznaději."
+
+msgctxt "scenario.3.object.120.81.0.monster.message"
+msgid "fnv:5e75422a37cb1ef3"
+msgstr "Tak vy byste chtěli ukrást naši rtuť? Nikdo neobstojí před naší magií. Připravte se na smrt, pošetilí živí tvorové."
+
+msgctxt "scenario.3.object.98.73.0.monster.message"
+msgid "fnv:c66092103b5ba1ed"
+msgstr "Myslíš si, že tohle údolí neubráníme? První pohled může klamat. Pokud se ti povede nás porazit, jsou tu i jiní hlídači, kteří si s vámi poradí."
+
+msgctxt "scenario.3.object.3.62.0.monster.message"
+msgid "fnv:72e1bbede0e5f2c7"
+msgstr ""
+"Tito přízrační draci hlídají přístup ke svému starému doupěti.\n"
+"I když byli zabiti před mnoha lety, stále jsou to nebezpeční protivníci. Je načase, aby je někdo zničil a podíval se, jaké poklady již po staletí střeží."
+
+msgctxt "scenario.3.object.55.96.0.monster.message"
+msgid "fnv:31c6769c37a8be69"
+msgstr "Nějaký alchymista opustil toto místo a nechal tu své bojovníky, aby hlídali přístup k jeho laboratoři. Ti určitě nikoho k laboratoři bez boje nepustí. Abys ji mohl zabrat pro sebe, musíš nejdřív zničit tyto nemyslící bytosti."
+
+msgctxt "scenario.3.object.46.84.0.monster.message"
+msgid "fnv:23cbd7f871e90e60"
+msgstr "Proti tobě se postavila skupina velkých bazilišků a prohlašují, že toto je jejich území. V boji přemohli zdejší obyvatele a získali kontrolu nad sirnou dunou. Tvrdí, že ti dokážou, že v jednotě je síla."
+
+msgctxt "scenario.3.object.45.84.0.event.message"
+msgid "fnv:e43e714a4f5bcd59"
+msgstr "Po vstupu na území velkých bazilišků vidíš, jak se k tobě blíží několik desítek těchto stvoření. Již z dálky signalizují, že se vzdávají. \"Nepřejeme si jít proti Tatalii, byli jsme k tomu donuceni. Prosíme, dovol nám přidat se k tobě a bojovat po tvém boku.\""
+
+msgctxt "scenario.3.object.36.81.0.event.message"
+msgid "fnv:011d09c93afe335a"
+msgstr "Ve vzduchu se náhle objevilo několik vzdušných vírů. Dobře víš, co dokážou monzuny v této oblasti. Proto se otočíš, abyste se dostali dál od břehu pod ochranu lesa. Ale není kam pokračovat. Ze vzdušných vírů se stali vzdušní elementálové, odhodlaní k boji!"
+
+msgctxt "scenario.3.object.23.56.0.monster.message"
+msgid "fnv:3aa59f05f02d33db"
+msgstr "Abychom přežili, potřebujeme drahokamy z tohoto jezírka. Pokud bychom ti je nechali, zemřeme. Proto tě nemůžeme k jezírku pustit. Nechápeme, proč nás nenecháš na pokoji. Ale pokud na tom trváš, budeme tě muset rozdrtit."
+
+msgctxt "scenario.3.object.139.47.0.monster.message"
+msgid "fnv:75b045bc5e56aafb"
+msgstr "Po mnoho let jsme museli poslouchat jiné. Ale to už skončilo! Konečně jsme si založili domov a budeme ho bránit. Žádný pán šelem ani čarodějnice nám nebudou rozkazovat. Radši zemřeme, ale zotročit se nedáme!"
+
+msgctxt "scenario.3.object.131.1.0.resource.message"
+msgid "fnv:cfcbfc040d5b5ec0"
+msgstr "Na cestě leží velká kupa dřeva a vedle ní těla dřevorubců. Všichni zemřeli, když se snažili přispět svou prací Tatalii. Nařídíš posbírat dřevo a přitom objevíte vrahy mrtvých dřevorubců..."
+
+msgctxt "scenario.3.object.111.38.0.event.message"
+msgid "fnv:cb80caa6c4b3036b"
+msgstr "Zdejší oblast je škůdci přímo zamořená. Ze všech stran jsou slyšet smrtelné výkřiky místních obyvatel. Cizí nepřirozené zvuky nemrtvých, kteří pronásledují své oběti, přehlušují tiché zvuky divokých zvířat, jež ještě v této oblasti přežívají."
+
+msgctxt "scenario.3.object.114.38.0.event.message"
+msgid "fnv:b59958d29993580a"
+msgstr "Za ohybem cesty je vidět nedalekou posádku. Povětří naplňuje zápach smrti a rozkladu. Málem se ti z toho zvedl žaludek. Kam oko dohlédne, houpou se nedávno pověšení obyvatelé bez nejmenších známek života. Hnijící kusy masa, které z nich odpadávají na zem, jsou plné červů a obsypané mouchami."
+
+msgctxt "scenario.3.object.115.39.0.event.message"
+msgid "fnv:4d25a718b2d72a1d"
+msgstr "Zpoza stromů se plazí hnijící mrtvoly. Oddíly se strachem nemůžou ani pohnout. Uvědomíš si, že je to past, a vydáš rozkaz, aby si oddíly probily cestu na volné prostranství. Za chvíli je kolem vás tolik nemrtvých, že se nemáte kam pohnout. Zcela obklíčení nemáte jinou možnost než se nemrtvým postavit v lítém boji."
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.58.78.0.hero.name"
+msgid "fnv:aed94696e18b7f5c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.69.40.0.hero.name"
+msgid "fnv:4b7cdfe436d58f2d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.73.41.0.hero.name"
+msgid "fnv:417eee697cb04fe7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.49.137.0.hero.name"
+msgid "fnv:54202c40c835578f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.17.129.0.hero.name"
+msgid "fnv:0e7599492f935f1e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.53.138.0.hero.name"
+msgid "fnv:0ac75d16184114fb"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.16.131.0.hero.name"
+msgid "fnv:bbd2fafc76830a13"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.51.17.0.hero.name"
+msgid "fnv:2d212a2fd3e87818"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.55.19.0.hero.name"
+msgid "fnv:c9f761fd1a31423e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.86.7.0.hero.name"
+msgid "fnv:80fcaebd1f3dcb3c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.87.10.0.hero.name"
+msgid "fnv:f7ea29fedb63c409"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.143.59.0.hero.name"
+msgid "fnv:53d5e374d0f7e6cc"
+msgstr ""
+
+msgctxt "scenario.3.object.55.121.0.event.message"
+msgid "fnv:f60959cf7264067b"
+msgstr "Na cimbuří posádky vidíš rozvěšené zbytky těl tvých lidí. Všude kolem se povalují hnijící zbytky dalších mrtvých bojovníků. To je důvodem, proč tvá včerejší večeře leží za chvíli na zemi u tvých nohou. Tvým bojovníkům ten pohled také na morálce nepřidal."
+
+msgctxt "scenario.3.object.34.120.0.event.message"
+msgid "fnv:00b870c05b4d84c2"
+msgstr "Hnijící zbytky těl a rozkládající se mrtvoly se staly nedílnou součástí každodenního života Tatalie. Dobře si uvědomuješ, že pokud neuspěješ, lord Haart postaví takovou armádu, kterou nebude moci nikdo zastavit. To je dostatečným důvodem, abyste pokračovali v cestě."
+
+msgctxt "scenario.3.object.93.138.0.monster.message"
+msgid "fnv:fc1f3acd101d0652"
+msgstr "Znamenité! Dorazilo nám jídlo. Jsme ti vděční za dodávku přímo pod nos. Vyřiďte naše pozdravy svému šéfovi."
+
+msgctxt "scenario.3.object.140.109.0.event.message"
+msgid "fnv:20d41a198b9f84bf"
+msgstr "Před sebou vidíš vstup do jeskyně, která vede k zemím pod povrchem. Určitě tam budou také nemrtví, kteří terorizují tamní obyvatele. Nějaké pověsti vypravují o podzemních městech. Máš možnost zjistit, co je na tom pravdy."
+
+msgctxt "scenario.3.object.130.95.0.event.message"
+msgid "fnv:5c5d5848c5ad10b1"
+msgstr "Město, které bylo kdysi chloubou této oblasti, je teď pouze dýmající hromadou ruin. Nějací lidé snad ještě přežívají v lesích. Aby se mohli vrátit zpět, musíš nejdřív zničit nemrtvá stvoření."
+
+msgctxt "scenario.3.object.134.80.0.event.message"
+msgid "fnv:53f677f2cb25c766"
+msgstr "Sledovat stopy zkázy nemrtvých není příliš těžké. Všichni by byli radši, kdyby tomu tak nebylo. Taková zkáza může ochromit Tatalii na dlouhou dobu. Puká ti srdce, když vidíš ohořelá a zmrzačená těla obyvatel bažin a roztrhané končetiny obyvatel Tatalie."
+
+msgctxt "scenario.3.object.122.57.0.event.message"
+msgid "fnv:8e6b11a25c5d940a"
+msgstr ""
+"Tudy se jistě dostaly nemrtvé bestie do podzemí. Cesta k podzemní bráně je pořádně ušlapaná.\n"
+"Jistě vynaložily veškeré úsilí, aby jim neunikla ani jedna část země.\n"
+"Je hrozné, jak strašlivě důkladní jsou tito temní rytíři a nekromanti."
+
+msgctxt "scenario.3.object.129.57.0.event.message"
+msgid "fnv:0b89c2575becc412"
+msgstr ""
+"Tohle malé území je zatím nedotčeno nemrtvými.\n"
+"Nedovedeš si vysvětlit, jak mohli toto místečko minout. Na druhou stranu je však dobře, že tu nezanechali stovky nemrtvých stvoření. Vyrážíš kupředu, abyste to řádně prozkoumali."
+
+msgctxt "scenario.3.object.129.54.0.event.message"
+msgid "fnv:750949b379f964c3"
+msgstr "Po pár krocích jste najednou obklopeni přinejmenším stovkou hrůzných služebníků temna. Okamžitě vydáváš potřebné rozkazy a připravujete se na zničení bezbožných nemrtvých."
+
+msgctxt "scenario.3.object.131.22.0.event.message"
+msgid "fnv:4a878da6df934755"
+msgstr "V hustém podrostu se ukrývá nějaký mladík. Jak vás zahlédne, směle vystoupí ven. Směje se a dělá si žerty z tvých bojovníků. Něco se ti na něm nezdá, a tak ho nenápadně sleduješ. Chová se přátelsky až do večeře a pak odejde pryč. Po čase však zjistíš, že neodešel s prázdnou."
+
+msgctxt "scenario.3.object.9.22.0.event.message"
+msgid "fnv:bad1ab81421fc625"
+msgstr "Prozkoumání tohoto malého ostrova dá trochu práce. Uprostřed bujných bažin se drží nemrtví a i zkušení válečníci mají co dělat, aby je porazili. Pokaždé však naleznou odvahu a postupně očisťují zemi. Na takovéto bojovníky je pyšný každý velitel. A morálka oddílů stoupá."
+
+msgctxt "scenario.3.object.122.11.0.event.message"
+msgid "fnv:9cbb1019adce6360"
+msgstr "Uprostřed plovoucích trosek zahlédneš pod hladinou temné vody kovový záblesk. Pošleš tam jednoho bojovníka a ten ti za chvíli přinese nějaký předmět. Zdá se, že se na tebe usmálo štěstí."
+
+msgctxt "scenario.3.object.107.8.0.event.message"
+msgid "fnv:09d7480ea629c2e2"
+msgstr "Prohledáváš křoví a najednou cosi zahlédneš. Někteří z tvých bojovníku také něco objevili. Nebylo by špatné, kdyby toho bylo víc."
+
+msgctxt "scenario.3.object.22.51.0.event.message"
+msgid "fnv:ee3ba891a27a1510"
+msgstr "Tato malá oblast se zdá být nedotčená nemrtvými a zkázou. Nedaleko bublá fontána a kolem cvrlikají ptáci. Na chvíli ti v duši zavládne pokoj. Možná že se štěstí konečně začíná přiklánět na tvou stranu."
+
+msgctxt "scenario.3.object.127.130.0.monster.message"
+msgid "fnv:9886c04cefc47c4c"
+msgstr "Rádi tě vidíme. Zdálo se nám, že uběhly celé věky, než jsme se dočkali tvého příchodu. Pevně věříme, že nás neodmítneš a dovolíš nám vstoupit do tvé armády."
+
+msgctxt "scenario.3.object.99.73.0.event.message"
+msgid "fnv:a8fd658e135101ce"
+msgstr "Najednou se ze vzduchu a ze země začínají vynořovat kostry draků, kteří jsou již dávno mrtví. Vyjí a křičí tak hrozně, že si tví bojovníci v obavách, aby nepřišli o sluch, zakrývají uši. Příliš to však nepomáhá, a tak na nic nečekáš a radši rovnou vydáváš povel k útoku."
+
+msgctxt "scenario.3.town.52.15.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Bojovníci pro počítač."
+
+msgctxt "scenario.3.town.56.74.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Bojovníci pro počítač."
+
+msgctxt "scenario.3.town.53.136.0.event.1.message"
+msgid "fnv:90f987ae33199e44"
+msgstr "Bojovníci pro počítač."
+
+msgctxt "scenario.3.object.71.91.0.monster.message"
+msgid "fnv:1103fd0635daee4c"
+msgstr "Nikdo nás neporazí! Nejsme bábovky jako gnolové nebo ještěrčí muži, které dokáže odfouknout silnější vítr. Jsme velké, silné a odolné - a máme mocné brnění!"
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.140.60.0.hero.name"
+msgid "fnv:81673c2ba04349ab"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.28.50.1.name"
+msgid "fnv:54919246cdc52c9a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.62.134.1.name"
+msgid "fnv:39169ed0a503e7cd"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.27.15.1.name"
+msgid "fnv:39d1ecf4f8104049"
+msgstr ""
+
+msgctxt "scenario.3.object.127.100.1.resource.message"
+msgid "fnv:2d7158361bbfea02"
+msgstr "Tuším, že o výuku bude dobře postaráno."
+
+msgctxt "scenario.3.object.119.99.1.monster.message"
+msgid "fnv:9d12705f146b3813"
+msgstr "Jsme hlídači podzemí. Dál nesmí nikdo!"
+
+msgctxt "scenario.3.object.123.101.1.resource.message"
+msgid "fnv:c5de97187a03313f"
+msgstr "Už se nedivím, proč tam byla ta hlídka!"
+
+msgctxt "scenario.3.object.120.104.1.resource.message"
+msgid "fnv:6060139e23a64d21"
+msgstr "To pokryje dost potřebných nákladů."
+
+msgctxt "scenario.3.object.123.104.1.resource.message"
+msgid "fnv:f4a827f053ad91e7"
+msgstr "Konečně dostatečné množství kamení!"
+
+msgctxt "scenario.3.object.119.104.1.resource.message"
+msgid "fnv:92361fed60f0b1db"
+msgstr "Hej, konečně můžeme postavit gnolům dům, který chtěli."
+
+msgctxt "scenario.3.object.122.104.1.resource.message"
+msgid "fnv:85e3586b7d53684d"
+msgstr "S takovou hromadou síry se již dá něco podniknout!"
+
+msgctxt "scenario.3.object.120.102.1.resource.message"
+msgid "fnv:92b58b1682ee934a"
+msgstr "Tak tohle byl asi důvod, proč oblast byla tak silně střežena. Je tu hromada rtuti."
+
+msgctxt "scenario.3.object.101.3.1.artifact.message"
+msgid "fnv:056e820465d82d5e"
+msgstr ""
+"Myslíš si, že nám to jen tak sebereš? Jdi pryč! Jestli ihned neodejdeš, polámeme ti všechny kosti v těle a vypijeme tvou krev!\n"
+"V duchu se sám sebe ptáš: \"Budu bojovat, nebo zbaběle uteču?\""
+
+msgctxt "scenario.3.object.80.51.1.monster.message"
+msgid "fnv:01c79d05f4ac559c"
+msgstr "Ukradli nám naše domovy, ale naše zlato nedostane nikdo!"
+
+msgctxt "scenario.3.object.56.59.1.monster.message"
+msgid "fnv:22a15403b419a82a"
+msgstr "Nesmíš vyrušovat klíčníka v jeho stanu. Dovnitř smí jen skuteční hrdinové. Dokaž nám, že si vstup do stanu zasloužíš. A to tím, že nás porazíš v boji!"
+
+msgctxt "scenario.3.object.59.68.1.monster.message"
+msgid "fnv:4cac173f97821379"
+msgstr "Jsme poslední, kteří tu zbyli na hlídce. Svým ohnivým dechem očistíme tuto zemi od nevěřících. Připrav se na setkání se stvořitelem, bláznivý smrtelníku."
+
+#. same: the release has the same text
+msgctxt "scenario.3.town.8.90.1.name"
+msgid "fnv:73b29c94d5e87c28"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.123.9.1.hero.name"
+msgid "fnv:9a2801f2b735fb49"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.125.11.1.hero.name"
+msgid "fnv:9cad93ceab943410"
+msgstr ""
+
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:67d785293d43549a"
+msgstr "Už celé dny na svých cestách sleduješ oblak kouře. Konečně po několika dnech požárů kouřová clona slábne a nyní vidíš tu zkázu. Tady lord Haart vypálil širokou cestu skrz Tatalii a rozmnožil armádu nemrtvých o ty, kteří zahynuli v plamenech."
+
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:aeeb80db40551472"
+msgstr "Posluhovači lorda Haarta se rozdělili a šli třemi cestami. Podle Haartova vzoru si vypalují široké cesty skrz kdysi bujné bažiny. Třebaže požáry tu zuřily pouze před týdnem, bažiny se již začínají vzpamatovávat."
+
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:0aa547e07ea3c658"
+msgstr "Vrátil se posel, který říká, že pár měst by se mělo být schopno ubránit. Ale nevydrží se bránit věčně. Nemrtví stoupenci lorda Haarta doslova \"rozkuchali\" jejich vojska. Naléhavě tě žádají o pomoc, než je nepřátelé promění v nemrtvé. Ta města se nacházejí jižně od moře."
+
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:9d88221aaa34edc8"
+msgstr "Při tvém průchodu podrostem slyšíš pláč nějakého stvoření. Tvoji lidé vytahují zbraně a ty se chystáš seslat nějaké kouzlo. Pěšáci odstraňují trochu podrostu. Po jeho odstranění našli na malém výběžku skály ubrečené gnolí dítě. Pomalu se k němu přiblížíš. Je zmlácené a pohmožděné, jeho obličej a oblečení jsou umazané od popela. Jakmile zjistilo, že mu nechceš ublížit, začíná žvatlat: \"Na sever odtud je město, které se jmenuje Terisan. Bránili jsme se nemrtvým několik měsíců, ale rychle nám ubývají zásoby. Moc tě prosím, abys nám pomohla zničit tuto hrozbu. Prosím, nechci aby moje rodina zemřela. Slibuji ti, že se k tobě přidá hodně našich bojovníků, pokud nám pomůžeš. Jsem jediný, kdo přežil výpravu mimo naše město. Prosím, naléhavě tě potřebujeme.\" Musíš něco rychle udělat, jinak toto město padne a jeho obyvatelé budou coby nemrtví stát proti tobě."
+
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:142ce9678587062e"
+msgstr "Přišla zpráva ze severu - od obyvatel městečka Thanel Falls. Ještě pořád odolávají útokům, ale neví, na jak dlouho jim vystačí zásoby. Pokud bys jim nějaké poslala, byli by schopni odolávat déle. Víš, že když jim nějaké suroviny pošleš, alespoň nepřijdeš o další země."
+
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:a8e6240feeafb539"
+msgstr "Posíláš posly do měst, kam jsi ještě nedorazila. Ve zprávě stojí: \"Prosím, braňte města, jak nejdéle to dokážete. Děláme, co je v našich silách, a postupujeme tak rychle, jak je to jen v bažinách možné. Pokud nám bude přát štěstí, dorazíme brzy.\" Doufáš, že budou schopni vydržet ten nápor nemrtvých."
+
+msgctxt "scenario.3.event.7.message"
+msgid "fnv:cc73e8df35ef8ea5"
+msgstr ""
+"Do tábora dorazil udýchaný a vyčerpaný posel a s radostí se rozeběhl k Adrienne. Ta si od něho vzala zprávu, rychle si ji přečetla a po tváři se jí rozlil spokojený úsměv.\n"
+"Náčelníci si začali konečně všímat, co se děje v severní Tatalii. Teď už vědí, jakou má pro ně Adrienne cenu - alespoň prozatím. Brzy dorazí posily."
+
+msgctxt "scenario.3.event.8.message"
+msgid "fnv:9e67269ad5c118e2"
+msgstr "Skrze močály přijeli do tábora čtyři jezdci. Ke každému koni jsou přivázáni další dva a všichni koně jsou plně naloženi. Jezdci seskočili a začali skládat náklad. Zjistíš, že jde o potřebné suroviny. Jeden z jezdců říká: \"Přijmi naše pozdravení, Adrienne. Přinesli jsme ti dárek od našich náčelníků. Nemohou ti ještě poslat posily, ale přispívají alespoň takhle. Posily dorazí, jakmile to bude možné.\""
+
+msgctxt "scenario.3.event.9.message"
+msgid "fnv:1b64c09bc3f572a1"
+msgstr "Do tábora dorazily dva kryté vozy. Každý z nich je tažen dvěma páry koní, kteří jsou zbroceni potem a vyplašeni z cesty skrz nepřátelské linie. Po odhrnutí plachty s radostí zjišťuješ, že vozy přivezly tolik potřebné dřevo a kamení."
+
+msgctxt "scenario.3.event.10.message"
+msgid "fnv:62ef46fd1e6153e5"
+msgstr "Konečně! Do tvých jednotlivých táborů dorazily posily. Do své armády teď můžeš naverbovat tolik bojovníků, kolik potřebuješ, a ostatní zatím nechat odpočívat. Jednotky jsou významnou posilou tvé armády."

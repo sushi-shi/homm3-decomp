@@ -4,6 +4,7 @@
 #include "fixed_ints.h"
 #include "basemgr.h"
 #include "platform.h"
+#include "Platform/Window.h"
 #include "message.h"
 
 // KeyboardMessageHandler copies the low byte of the Windows scan code
@@ -114,6 +115,7 @@ public:
     i32 extendFlag;
     void MakeScanCodeTable();
     void AsciiConvert(message& msg);
+    bool GetWideCharacter(const message& msg, char* bytes) const;
     i32 currWidgetID;
     heroWindow* prevDialog;
 
@@ -134,7 +136,9 @@ public:
 extern inputManager* gpInputManager;
 
 // AppWndProc forwards keyboard and mouse events to these handlers.
-i32 KeyboardMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam);
-i32 MouseMessageHandler(HWND hwnd, UINT winMsg, WPARAM wParam, LPARAM lParam);
+i32 KeyboardMessageHandler(platform::WindowHandle hwnd, u32 winMsg,
+    platform::MessageWord wParam, platform::MessageLong lParam);
+i32 MouseMessageHandler(platform::WindowHandle hwnd, u32 winMsg,
+    platform::MessageWord wParam, platform::MessageLong lParam);
 
 #endif

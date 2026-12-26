@@ -1,0 +1,194 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: kingdom for sale.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:50705ca2b38cf5d4"
+msgstr "Королевство для продажи"
+
+msgctxt "map.description"
+msgid "fnv:877d0f238201bff8"
+msgstr "Островное королевство Света предлагает близлежащим лордам землю... за определённую цену. Сможете  ли Вы скупить всё поставленное на торги (и в конечном итоге вышвырнуть всех остальных соревнующихся)?  "
+
+msgctxt "rumour.1"
+msgid "fnv:b641e7b572c431f8"
+msgstr "Лучший гарнизон присоединился к более богатым сословиям."
+
+msgctxt "town.58.90.0.name"
+msgid "fnv:945ebb9703b3aafc"
+msgstr "Сэндстронг"
+
+msgctxt "town.74.40.0.name"
+msgid "fnv:f5ee922bbfb73169"
+msgstr "Крайган Хэк"
+
+msgctxt "town.72.68.0.name"
+msgid "fnv:822668c314fa2a4b"
+msgstr "Индиовар"
+
+msgctxt "town.49.37.0.name"
+msgid "fnv:4dbd64a642d8c7eb"
+msgstr "Камден"
+
+msgctxt "town.37.69.0.name"
+msgid "fnv:3cd8a15f14f24d01"
+msgstr "Грейгмур"
+
+msgctxt "town.41.81.0.name"
+msgid "fnv:7e319aa995c5e343"
+msgstr "Западный Вепст"
+
+msgctxt "town.54.77.0.name"
+msgid "fnv:b4f5dd94c08f090d"
+msgstr "Восточный Вепс"
+
+msgctxt "town.11.96.0.name"
+msgid "fnv:7175539dc63179da"
+msgstr "Форген"
+
+msgctxt "town.34.94.0.name"
+msgid "fnv:81bc21d7dc1cc9be"
+msgstr "Южный Бендер"
+
+msgctxt "town.101.97.0.name"
+msgid "fnv:5c18de3661ea3b03"
+msgstr "Воровской Каме"
+
+msgctxt "town.76.101.0.name"
+msgid "fnv:e517105c95623f3f"
+msgstr "Сэйдж Пост"
+
+msgctxt "object.47.38.0.guard.proposal"
+msgid "fnv:0cec3f389ae9e860"
+msgstr "За 4000 Вы можете получить земли Камден."
+
+msgctxt "object.35.70.0.guard.proposal"
+msgid "fnv:c5c5f5f784515401"
+msgstr "За 6000 золота Вы можете получить земли Грейгмур."
+
+msgctxt "object.39.82.0.guard.proposal"
+msgid "fnv:579a166c88d8970e"
+msgstr "За 6000 золота Вы можете получить земли Западный Вепстер ."
+
+msgctxt "object.72.41.0.guard.proposal"
+msgid "fnv:3e4f357c00018069"
+msgstr "За 5000 золота Вы можете получить Крайган Хэк."
+
+msgctxt "object.52.78.0.guard.proposal"
+msgid "fnv:db46252032a1cf0c"
+msgstr "За 6000 золота Вы можете получить земли Восточный Вепстер."
+
+msgctxt "object.56.91.0.guard.proposal"
+msgid "fnv:a3faab7d1030314c"
+msgstr "За 6000 золота Вы можете получить Сэндстронг."
+
+msgctxt "object.54.23.0.guard.proposal"
+msgid "fnv:3b98c8a20cfffc6a"
+msgstr "За 5000 золота Вы можете получить земли Вулканам."
+
+msgctxt "town.53.51.0.name"
+msgid "fnv:93bbaed1f0dd473f"
+msgstr "Новый Ворде"
+
+msgctxt "object.51.52.0.guard.proposal"
+msgid "fnv:4e13f248d1e414a9"
+msgstr "За 10000 Вы можете получить земли Новый Ворде."
+
+msgctxt "object.9.97.0.guard.proposal"
+msgid "fnv:40282c415995d80a"
+msgstr "За 10000 золота Вы можете получить земли Форген."
+
+msgctxt "object.32.95.0.guard.proposal"
+msgid "fnv:7f4d676b7e3e6325"
+msgstr "За 10000 золота Вы можете получить земли Южный Бендер."
+
+msgctxt "town.98.5.0.name"
+msgid "fnv:1d4fd016e2c8e244"
+msgstr "Красноворт"
+
+msgctxt "object.96.6.0.guard.proposal"
+msgid "fnv:674b82d027d4daf5"
+msgstr "За 8000 золота Вы можете получить земли Красноворт."
+
+msgctxt "object.48.39.0.sign.text"
+msgid "fnv:293287ddcbd39f1b"
+msgstr "Добро пожаловать в имение Камден."
+
+msgctxt "object.55.24.0.sign.text"
+msgid "fnv:1415c883b02011f2"
+msgstr "Добро пожаловать в имение Вулканам."
+
+msgctxt "town.56.22.0.name"
+msgid "fnv:e66651cf2a039264"
+msgstr "Вулканам"
+
+msgctxt "object.95.7.0.sign.text"
+msgid "fnv:157a6eda4836fc96"
+msgstr "Добро пожаловать в имение Красноворт."
+
+msgctxt "object.57.92.0.sign.text"
+msgid "fnv:0bee9372e1fff225"
+msgstr "Добро пожаловать в имение Сэндстронг."
+
+msgctxt "object.53.79.0.sign.text"
+msgid "fnv:f993d1218a56e3bb"
+msgstr "Добро пожаловать в имение Восточный Вепстер."
+
+msgctxt "object.40.83.0.sign.text"
+msgid "fnv:30c82301f48fec7f"
+msgstr "Добро пожаловать в имение Западный Вепстер."
+
+msgctxt "object.36.71.0.sign.text"
+msgid "fnv:3bf0b7dc5e59864e"
+msgstr "Добро пожаловать в имение Грэйгмур."
+
+msgctxt "object.33.96.0.sign.text"
+msgid "fnv:c10a8988ac836376"
+msgstr "Добро пожаловать в имение Южный Бендер."
+
+msgctxt "object.10.98.0.sign.text"
+msgid "fnv:7f0d66e8a0f4d910"
+msgstr "Добро пожаловать в имение Форген."
+
+msgctxt "object.73.42.0.sign.text"
+msgid "fnv:62537d89835b6843"
+msgstr "Добро пожаловать в имение Крайган Хэк."
+
+msgctxt "object.71.70.0.sign.text"
+msgid "fnv:f566cbc9b47b9b63"
+msgstr "Добро пожаловать в имение Индиовар."
+
+msgctxt "object.52.53.0.sign.text"
+msgid "fnv:abcd0269e18ebb67"
+msgstr "Добро пожаловать в имение Новый Ворде."
+
+msgctxt "object.99.98.0.guard.proposal"
+msgid "fnv:898743099fc28c02"
+msgstr "За 10000 Вы можете получить земли Воровской Камень."
+
+msgctxt "object.74.102.0.guard.proposal"
+msgid "fnv:039530aef9429c3e"
+msgstr "10000 Вы можете получить земли  Сэйдж Пост."
+
+msgctxt "object.101.98.0.sign.text"
+msgid "fnv:7d2b1295ef5db4a1"
+msgstr "Добро пожаловать в имение Воровской Камень, наслаждайтесь вашим пребыванием."
+
+msgctxt "object.76.102.0.sign.text"
+msgid "fnv:8435d27938940571"
+msgstr "Добро пожаловать в имение Сэйдж Пост, наслаждайтесь вашим пребыванием."
+
+msgctxt "event.1.message"
+msgid "fnv:36610b486cb13ccd"
+msgstr "Агент по недвижимости приостановил покупки и сообщает вам возможности, открывающиеся на островах Света, если Вы достаточно храбры (и богаты), чтобы занять их. Он также сообщает Вам, что был у других лордов в этой области и сообщил им то же самое."
+
+msgctxt "event.2.message"
+msgid "fnv:04a597145b98e3f6"
+msgstr "Местные банки дают вам ссуду в 1000 золота, заинтересовавшись в землях которые Вы могли бы получить."
+
+msgctxt "event.3.message"
+msgid "fnv:1abdd83565763a13"
+msgstr "Местные банки возьмут 500 от процентов по ссуде."

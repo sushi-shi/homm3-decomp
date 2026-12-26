@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: too many monsters.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:a7186f2f6259399b"
+msgstr "怪物太多"
+
+msgctxt "map.description"
+msgid "fnv:fe705b35262018a6"
+msgstr "怪物正攻擊王國裡的每一個城鎮，所以國王下令獎賞任何一個能攻佔所有怪物聚居所的領主，這樣子便能使怪物甘心接受統治。"
+
+msgctxt "event.1.message"
+msgid "fnv:0f1f07de182b05c4"
+msgstr "怪物正在接收本區域，他們的數量已經多到超過一般的水平，現在他們正在不斷攻打我們的城市以做為新的棲息地。國王已經懸賞一百萬元，給第一個佔領所有怪物聚居地的領主，讓怪物接受他的統治。有其他三個領主也在爭奪這個獎賞，不過你深信最後的勝利者一定是你。"

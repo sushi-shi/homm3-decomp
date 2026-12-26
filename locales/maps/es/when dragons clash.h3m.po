@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: when dragons clash.h3m\n"
+"X-Origin: the Spanish Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:5b5c8bcf483a9610"
+msgstr "Lucha de Dragones"
+
+msgctxt "map.description"
+msgid "fnv:96d44f22c8a6d916"
+msgstr "En la guerra del Bien contra el Mal solo habrá un vencedor: quien controle a las criaturas de su tierra."
+
+msgctxt "object.64.22.0.event.message"
+msgid "fnv:430993d11b1ce6f1"
+msgstr "Un anciano decide enseñarte un par de cosas."
+
+msgctxt "town.60.66.1.event.1.message"
+msgid "fnv:86e88562272575eb"
+msgstr "Tu hombre de confianza te informa que ya han llegado los refuerzos, junto con una felicitación por tus progresos."
+
+msgctxt "object.30.63.1.scroll.message"
+msgid "fnv:7a77636a14b36b74"
+msgstr "Un anciano espera pacientemente a un guerrero. Al verte, te entrega un pergamino, afirmando que te ayudará en tus batallas."
+
+msgctxt "event.1.message"
+msgid "fnv:a0b44518964d592a"
+msgstr "Los santurrones de la superficie han osado declararte la guerra. Para ello, necesitan un ejército. Asegúrate de que sea tu bandera la que ondee en cada vivienda y la victoria será tuya."
+
+msgctxt "event.2.message"
+msgid "fnv:6c46403bb6f41605"
+msgstr "Siempre sospechaste que el Mal acechaba bajo la superficie de la tierra. Ahora te han declarado la guerra. Que tu bandera ondee en todas las viviendas, privando así de soldados al enemigo."

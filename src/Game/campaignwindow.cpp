@@ -15,6 +15,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "Platform/Video.h"
 
 // Each box gives the CampaignSmacks index of a 200 x 116 preview.
 // The table follows save order. Here are the three pages on screen,
@@ -69,7 +70,7 @@ void TCampaignWindow::openPreview(i32 campaignIndex)
     VideoOpen(preview->m_video, preview->m_x, preview->m_y, PREVIEW_WIDTH,
               PREVIEW_HEIGHT, 1, false, true);
     BinkManager::playingBINK.paused = 0;
-    BinkPause(BinkManager::playingBINK.bink, 0);
+    platform::pauseMovie(BinkManager::playingBINK.bink, false);
     preview->m_binkState = BinkManager::playingBINK;
     BinkManager::playingBINK.bink = NULL;
 
@@ -279,7 +280,7 @@ i32 TCampaignWindow::CampaignWindowHandler(message& msg)
                 gpGame->sCampaign.selectCampaign(
                     campaign, campaignMapNames[campaign]);
                 BinkManager::playingBINK.paused = 1;
-                BinkPause(BinkManager::playingBINK.bink, 1);
+                platform::pauseMovie(BinkManager::playingBINK.bink, true);
                 exitFlag = true;
                 break;
             }
@@ -332,13 +333,13 @@ i32 TCampaignWindow::CampaignWindowHandler(message& msg)
                         + TCampaignWindow::CAMP1_TEXT_ID)->show();
                 BinkManager::playingBINK = preview->m_binkState;
                 BinkManager::playingBINK.paused = 0;
-                BinkPause(BinkManager::playingBINK.bink, 0);
+                platform::pauseMovie(BinkManager::playingBINK.bink, false);
                 BinkManager::RestartBink();
                 break;
             }
             default:
                 BinkManager::playingBINK.paused = 1;
-                BinkPause(BinkManager::playingBINK.bink, 1);
+                platform::pauseMovie(BinkManager::playingBINK.bink, true);
                 g_campaignWindow->HideText();
                 break;
             }

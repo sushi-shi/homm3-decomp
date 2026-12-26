@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dragon pass.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:28f92c7b0bbd11f1"
+msgstr "Przełęcz smoka "
+
+msgctxt "map.description"
+msgid "fnv:fdc0394551f738a5"
+msgstr "Przełęcz smoka d pokoleń jest przyczyną konfliktów ze względu na bogactwo występujących w jej rejonie surowców. Kiedy do niej dotrzesz czym prędzej splądruj co sie da i przygotuj się do pokonania rywali."
+
+msgctxt "town.10.34.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Inwestorzy, chcaąc pozbyć się smoków z przełęczy i zwiększyć wydobycie surowców, przeznaczyli na ten cel dodatkowe oddziały i pieniądze."
+
+msgctxt "town.40.65.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Inwestorzy, chcaąc pozbyć się smoków z przełęczy i zwiększyć wydobycie surowców, przeznaczyli na ten cel dodatkowe oddziały i pieniądze."
+
+msgctxt "town.66.42.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Inwestorzy, chcaąc pozbyć się smoków z przełęczy i zwiększyć wydobycie surowców, przeznaczyli na ten cel dodatkowe oddziały i pieniądze."
+
+msgctxt "town.37.8.0.event.1.message"
+msgid "fnv:f08487feafb13239"
+msgstr "Inwestorzy, chcaąc pozbyć się smoków z przełęczy i zwiększyć wydobycie surowców, przeznaczyli na ten cel dodatkowe oddziały i pieniądze."
+
+msgctxt "object.18.48.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Witajcie na przełęczy smoka."
+
+msgctxt "object.49.21.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Witajcie na przełęczy smoka."
+
+msgctxt "object.54.29.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Witajcie na przełęczy smoka."
+
+msgctxt "object.24.60.0.sign.text"
+msgid "fnv:c11ae0e8ec19e276"
+msgstr "Witajcie na przełęczy smoka."
+
+msgctxt "event.1.message"
+msgid "fnv:70d278a85ca3255e"
+msgstr "Gdy wyruszasz w celu wykonania swojego głównego zadania (musisz dostać się na przełęcz smoka i ją splądrować), okazuje się, że w okolicy wydostało się na wolność kilka czerwonych smoków. Stanęły na straży namiotu ze wskazówkami, których potrzebujesz, aby dostać się na przełęcz... Hmm... nic nie przychodzi łatwo.  Jeśli chcesz dostać te wskazówki, będziesz musiał odnaleźć czerwone smoki i je zabić."
+
+msgctxt "event.2.message"
+msgid "fnv:85c06b39a76e0f28"
+msgstr "Kilku handlarzy, którzy zeszli z przełęczy, mówi że smoki znowu zaczęły się mnożyć. Trzeba to sprawdzić.Wydobycie nie będzie już tak łatwe, jak przedtem."

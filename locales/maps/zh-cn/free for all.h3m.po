@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: free for all.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:102a4eb54f14dbb7"
+msgstr "混战"
+
+msgctxt "map.description"
+msgid "fnv:c0c8fcb0568bcc99"
+msgstr "你和你的七个邻邦正处于一场大混战，但是在你还未足够强大时，你需要让其他各方帮助你。玩好一场鹬蚌相争，渔翁得利的游戏吧！"
+
+msgctxt "event.1.message"
+msgid "fnv:a66d28bf63169149"
+msgstr "国家分裂了好几个世代。不同的宗教、政治信仰已经使得这个曾经是世界上最伟大的国家分裂为八个互相敌对的派别。"
+
+msgctxt "event.2.message"
+msgid "fnv:d72acb71b520815b"
+msgstr "虽然每一派看起来都经常有机会来壮大自己，但是至今却没有一个派别能够获得控制权----因为只要一派显得强大了，其他的就会联合起来反对他。"
+
+msgctxt "event.3.message"
+msgid "fnv:1ffb2d474d501447"
+msgstr "今天，八个派别的力量相差无几，没有一个联盟能长期存在。你能够说服你的邻国在足够长的时间里不要攻打你让你建立起自己的力量吗？现在你有一个极佳的机会使国家重新归于一个人的统制之下......那就是你！"

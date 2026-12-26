@@ -144,7 +144,7 @@ public:
         }
         if (m_startingHero) {
             tinyFont->DrawBoundedString(
-                m_startingHero->name, gpWindowManager->screenBitmap,
+                m_startingHero->get_name(), gpWindowManager->screenBitmap,
                 windowX + 237, windowY + m_rowIndex * 50 + 156,
                 71, 16, font::WHITE,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -280,10 +280,10 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
 
     Widgets.push_back(new textWidget(
-        419, 39, 324, 30, mapHeader.Name.c_str(),
+        419, 39, 324, 30, mapHeader.Name.shown(MAP_TEXT_NAME),
         "bigfont.fnt", font::HEADING_HIGHLIGHT, 100, font::LEFT_JUSTIFIED));
     Widgets.push_back(new type_text_scroller(
-        mapHeader.Description.c_str(), 419, 149, 319, 115,
+        mapHeader.Description.shown(MAP_TEXT_DESCRIPTION), 419, 149, 319, 115,
         "smalfont.fnt", font::WHITE, slider::BLUE));
 
     Widgets.push_back(new textWidget(
@@ -402,7 +402,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
             startingHero = gpGame->GetHero(startingHeroId);
         row = new CAdvancedOption(
             TownPix, i + CAdvancedOption::FIRST_ID);
-        row->Setup(rowPosition, gpGame->player[i].cName,
+        row->Setup(rowPosition, gpGame->player[i].get_shown_name(),
             HandiText[gpGame->sSetup.handicap[i]], HumanCPU[playerType],
             Panels[i], Flags[i], gpGame->sSetup.alignment[i],
             bonusSprite, startingHero, gpGame->sSetup.startingBonus[i]);
@@ -576,7 +576,7 @@ bool CScenarioInfoDlg::ProcessRightSelect(i32 id)
                     playerPosition + CAdvancedOption::FIRST_ID));
             hero* startingHero = gpGame->GetHero(heroId);
             CHeroDlg dlg(false);
-            dlg.CreateWin(row->m_heroPortrait, startingHero->name,
+            dlg.CreateWin(row->m_heroPortrait, startingHero->get_name(),
                           heroSpecificAbility, heroId,
                           startingHero->GetSpecificAbilityTextShort(),
                           startingHero->get_class_name());

@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: islands and caves.h3m\n"
+"X-Origin: the Italian Restoration of Erathia (1999)\n"
+
+msgctxt "map.name"
+msgid "fnv:36e7482dd4fb17fa"
+msgstr "Isole e caverne"
+
+msgctxt "map.description"
+msgid "fnv:0e9d64f165b73e7e"
+msgstr "Possedete un'isola, alla pari di tre dei vostri rivali. Tempo fa, il Re proibì l'uso delle navi per tenervi fuori dai guai, ma di recente avete scoperto una rete di caverne che connette tutte le isole. Ammassate le vostre unità e distruggete i rivali una volta per tutte! "
+
+msgctxt "event.1.message"
+msgid "fnv:2f74161904ed1662"
+msgstr "Molte generazioni addietro, quattro fazioni in guerra stavano per gettare nel caos l'intero regno. Il Re esiliò i quattro capi e i loro seguaci in un arcipelago, proibendo l'utilizzo di navi al fine di impedire scontri tra le fazioni e le loro discendenze."
+
+msgctxt "event.2.message"
+msgid "fnv:21ba8ed0487e5e55"
+msgstr "In ogni caso, il Re non si accorse che le isole erano collegate da una serie di caverne e tunnel sotterranei! Ora avete l'opportunità di concludere l'opera che i vostri antenati avevano iniziato molto tempo fa! "

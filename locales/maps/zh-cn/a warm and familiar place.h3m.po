@@ -1,0 +1,41 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a warm and familiar place.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:ddf9499a76f999c4"
+msgstr "竞争上岗"
+
+msgctxt "map.description"
+msgid "fnv:2c08b79d28babfbf"
+msgstr "两个地狱领主为了成为怪物的领袖，展开一场激烈的竞争。"
+
+msgctxt "object.8.4.0.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "我们是守卫地狱通道的卫兵。通过这里你就可以遇到与你一起争夺怪物领袖位置的另一个领主。他这人诡计多端，你可要小心啊！"
+
+msgctxt "object.2.23.0.event.message"
+msgid "fnv:aa300742eb3e261d"
+msgstr "你忽然产生一种被人跟踪的奇观感觉。虽然所过之处空无一人，但这种感觉始终萦绕在心头。"
+
+msgctxt "object.30.3.1.monster.message"
+msgid "fnv:f1723cded6c8cdea"
+msgstr "我们是守卫地狱通道的卫兵。通过这里你就可以遇到与你一起争夺怪物领袖位置的另一个领主。他这人诡计多端，你可要小心啊！"
+
+msgctxt "object.32.18.1.event.message"
+msgid "fnv:366496d1c74cba80"
+msgstr "你的背后掠过一丝凉意，好象有一种被人跟踪的感觉。"
+
+msgctxt "event.1.message"
+msgid "fnv:99977409d1071871"
+msgstr ""
+"你和另一个领主有幸成为地狱军团中怪物部队首领的候选人。\n"
+"\n"
+"要获得这个职位，就必须得到怪物们的支持。然而如果你手中连半个军团的小怪物也没有，它们根本不会把你当回事儿。要知道，500个怪物可不是说有就有的！"
+
+msgctxt "event.2.message"
+msgid "fnv:43bc5f45ad552e6f"
+msgstr "地狱之神需要你的贡品，要是不给会让你吃不了兜着走。"

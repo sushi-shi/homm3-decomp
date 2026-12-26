@@ -581,6 +581,9 @@
     <ClInclude Include="..\..\include\ResourceManager\bitmap816.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\ResourceManager\charset.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\bitset_iterator.h">
       <Filter>Header Files</Filter>
     </ClInclude>

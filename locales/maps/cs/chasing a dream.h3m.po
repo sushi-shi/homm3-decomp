@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: chasing a dream.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:06c8c961617c50c2"
+msgstr "Lov snu"
+
+msgctxt "map.description"
+msgid "fnv:25d6c0ff9c7660e9"
+msgstr "Ty a další dva hrdinové jste dostali šanci, abyste získali zemi a titul pohraničního lorda. Stačí zabrat zemi ovládanou mocným vládcem. Abys však tento titul získal, musíš porazit své dva odpůrce."
+
+msgctxt "event.1.message"
+msgid "fnv:16aff4d2b7e6c1da"
+msgstr "Již v dětství jsi snil o tom, že jednou budeš lordem. Teď máš konečně šanci, aby ses stal pohraničním lordem. Aby sis titul zasloužil, musíš porazit další dva začínající hrdiny, kteří usilují o totéž."

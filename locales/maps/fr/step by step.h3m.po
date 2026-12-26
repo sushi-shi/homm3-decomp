@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: step by step.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:36494e700fe1e5c6"
+msgstr "Pas à pas"
+
+msgctxt "map.description"
+msgid "fnv:55b626d5efc1d0cb"
+msgstr "Un hiver rigoureux a divisé ce qui fut votre royaume. Aujourd'hui, l'hiver est terminé et il est temps de réunifier vos terres, pas à pas."

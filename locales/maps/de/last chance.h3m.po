@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: last chance.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:83f0de2d8d39432b"
+msgstr "Letzte Gelegenheit"
+
+msgctxt "map.description"
+msgid "fnv:2be5ed4c6640cf7b"
+msgstr "Euer König, dem der andauernde Streit und Kampf der Lords in Eurer Region ein Dorn im Auge ist, hat beschlossen, dass nur ein Lord die Kontrolle über diese Gegend führen sollte. Ganz egal, ob der König oder die Lords selber denjenigen wählen werden - es wird mit Sicherheit Blut fließen."
+
+msgctxt "object.2.13.0.monster.message"
+msgid "fnv:fb5a36b6526e5ba1"
+msgstr "Verräter, die von einem Eurer Feinde bezahlt werden, bewachen diese Ressourcen. Sie lachen und machen obszöne Handzeichen. Wie unkultiviert!"
+
+msgctxt "object.3.16.0.monster.message"
+msgid "fnv:429d32e2fe76f3e0"
+msgstr "Kreaturen, die von Lord Godehard bezahlt werden, bewachen diese Mine. Sie versuchen jeden zu töten, der sich nähert."
+
+msgctxt "object.6.23.0.monster.message"
+msgid "fnv:b629f1979e69d134"
+msgstr "Kreaturen, die Lord Tarleton gegenüber loyal sind, bewachen diese Mine. Sie weigern sich, auch nur irgend jemanden passieren zu lassen."
+
+msgctxt "object.10.12.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "Verräter, die einem Eurer Feinde gegenüber loyal sind, bewachen diese Ressourcen. Sie fordern Euch zu einem Zweikampf heraus. Ihr lacht sie aus!"
+
+msgctxt "object.34.4.0.monster.message"
+msgid "fnv:5d48d843f3d0891a"
+msgstr "Kreaturen, die von Lord Godehard bezahlt werden, bewachen diesen Teich. Sie höhnen und machen verächtliche Kommentare über Eure Schwester."
+
+msgctxt "object.25.25.0.monster.message"
+msgid "fnv:fb5a36b6526e5ba1"
+msgstr "Verräter, die von einem Eurer Feinde bezahlt werden, bewachen diese Ressourcen. Sie lachen und machen obszöne Handzeichen. Wie unkultiviert!"
+
+msgctxt "object.12.24.0.monster.message"
+msgid "fnv:1f74a5fbb5bf9cc8"
+msgstr "Einige von Lord Bardenes Schlägern versuchen, Euch in einen Hinterhalt zu locken."
+
+msgctxt "object.19.32.0.monster.message"
+msgid "fnv:a1cebef88540c762"
+msgstr "Kreaturen, die Lord Riston gegenüber loyal sind, bewachen diese Mine. Sie weigern sich, auch nur irgend jemanden passieren zu lassen."
+
+msgctxt "object.31.35.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "Verräter, die einem Eurer Feinde gegenüber loyal sind, bewachen diese Ressourcen. Sie fordern Euch zu einem Zweikampf heraus. Ihr lacht sie aus!"
+
+msgctxt "object.30.10.0.monster.message"
+msgid "fnv:226f9fffe5f48ec2"
+msgstr "Kreaturen, die Lord Riston gegenüber loyal sind, bewachen dieses Labor. Sie lassen niemanden passieren."
+
+msgctxt "object.22.18.1.monster.message"
+msgid "fnv:43b6d85adc8d0fea"
+msgstr "Kreaturen, die Lord Tarleton gegenüber loyal sind, bewachen diesen Teich. Sie lassen Niemanden an die Prachtstücke heran."
+
+msgctxt "object.12.7.1.monster.message"
+msgid "fnv:5fada729a27df766"
+msgstr "Kreaturen, die von Lord Bardene bezahlt werden, bewachen dieses Labor. Sie höhnen und machen verächtliche Kommentare über Eure Mutter."
+
+msgctxt "event.1.message"
+msgid "fnv:2bf94bc58a2a7714"
+msgstr "Der königliche Vollstrecker überbrachte heute eine Nachricht vom König. Der König ist über die konstanten Streitereien zwischen Euch und Euren Nachbarn sehr verärgert. Er denkt, dass Ihr und die anderen Grenzlords durch die andauernden Kämpfe nicht in der Lage seid, diesen Teil der Grenze des Königreichs zu schützen. Der König hat ein Dekret erlassen. Wenn in zwei Monaten mehr als ein Lord über die Kontrolle in diesem Gebiet verfügt, wird er alle Lords hinrichten lassen und aus seinem Hofstab einen Nachfolger ernennen. Seine Majestät wünscht Euch im bevorstehenden Feldzug viel Glück."
+
+msgctxt "event.2.message"
+msgid "fnv:261a84ead210f419"
+msgstr "Nachdem Ihr die Nachricht Eurer Majestät vernommen habt, ladet Ihr den Vollstrecker zum Essen ein. Ihr versichert dem Boten des Königs, dass Ihr alles in Eurer Macht stehende tun werdet, damit Ihr es sein werdet, der den König in zwei Monaten begrüßen wird. Während des Essens befehlt Ihr Eurem General, Eure Truppen bereit zu machen und nach dem Nachtisch reitet Ihr mit Euren Truppen hinaus."
+
+msgctxt "event.3.message"
+msgid "fnv:cbdf01d92fdef57a"
+msgstr "Nur die Warnung Eures Ratgebers, dass voreilige Entschlüsse schwerwiegende Nachwirkungen haben können, hält Euch davon ab, den königlichen Vollstrecker zu töten. Dies und die Tatsache, dass Ihr nun die Entschuldigung habt, die Ihr schon die ganze Zeit suchtet, um Eure vertrottelten Nachbarn zu töten. Bisher habt Ihr Eure Angriffe noch auf simple Überfälle beschränkt. Nun gibt es aber keine Beschränkungen mehr."
+
+msgctxt "event.4.message"
+msgid "fnv:f183b74a9b1b9fa1"
+msgstr "Lord Bardenes und Lord Godehards Ländereien grenzen an Eure Ländereien an. Um zu Lord Tarleton zu gelangen, müsst Ihr durch ihre Länder hindurch. Bardene reitet unter einem blauen Banner, Godehards unter einem grünen und Tarletons Banner ist braun."
+
+msgctxt "event.5.message"
+msgid "fnv:548ca37d64ba77b8"
+msgstr "Lord Ristons und Lord Tarletons Ländereien grenzen an Eure Ländereien an. Um zu Lord Godehard zu gelangen, müsst Ihr durch ihre Länder hindurch. Riston reitet unter einem roten Banner, Tarletons unter einem braunen und Godehards Banner ist grün."
+
+msgctxt "event.6.message"
+msgid "fnv:dc8f0c2166d66cd1"
+msgstr "Lord Bardenes und Lord Godehards Ländereien grenzen an Eure Ländereien an. Um zu Lord Riston zu gelangen, müsst Ihr durch ihre Länder hindurch. Bardene reitet unter einem blauen Banner, Godehards unter einem grünen und Ristons Banner ist rot."
+
+msgctxt "event.7.message"
+msgid "fnv:adef1154c02e0983"
+msgstr "Lord Ristons und Lord Tarletons Ländereien grenzen an Eure Ländereien an. Um zu Lord Bardene zu gelangen, müsst Ihr durch ihre Länder hindurch. Riston reitet unter einem roten Banner, Tarletons unter einem braunen und Bardenes Banner ist blau."
+
+msgctxt "event.8.message"
+msgid "fnv:d35deefef4620023"
+msgstr "Heute erreichten Euch unerwartete Neuigkeiten von Euren Außenposten. Vor ein paar Tagen hat einer Eurer Feinde, der in seiner Verkleidung so aussah wie Ihr, beinahe eine Eurer Minen in seine Gewalt gebracht. Zornig gebt Ihr den Befehl, niemanden sich nähern zu lassen, bis die Frist des Königs abgelaufen ist. Niemanden, betont Ihr, noch nicht einmal Euch selbst."
+
+msgctxt "event.9.message"
+msgid "fnv:64b3873e87f2f8dd"
+msgstr "Eure Lakaien haben Euch vor drei Tagen im Stich gelassen. Sie haben bei der Eroberung einer von Tarletons Minen gepfuscht. Ihr habt einem Eurer Leute befohlen, sich als Tarleton zu verkleiden und habt Tarletons Männer durch Eure Leute ersetzt. Allerdings hat sich der Trottel verraten. Zum Glück wurde er getötet. Es steht außer Zweifel, dass Eure Feinde diesen Trick jetzt auch gegen Euch versuchen werden. Ihr befehlt all Euren in den Minen arbeitenden Wachen, bis nach Ablauf der zwei Monate jeden zu töten, der sich den Minen nähert."
+
+msgctxt "event.10.message"
+msgid "fnv:232e69da075c3cfd"
+msgstr "Einer Eurer lästigen Berater erinnert Euch ständig daran, dass die Frist des Königs schon in einem Monat abläuft. Ihr lasst ihn noch während Eures Essens hinrichten. Es ist eine angenehme Zerstreuung vom Stress des Kommandierens."
+
+msgctxt "event.11.message"
+msgid "fnv:3f7199b900ec7768"
+msgstr "Heute morgen, während Eures täglichen Kriegsrats, habt Ihr Eure Offiziere daran erinnert, dass die Frist des Königs schon in einem Monat abläuft. Ihr sagtet ihnen, dass Ihr Euch eines positiven Ausgangs des Krieges sicher seid und versprecht ihnen, sie für ihre Bemühungen zu belohnen. Sie jubelten."
+
+msgctxt "event.12.message"
+msgid "fnv:9d8a7a435b0aa501"
+msgstr "Nach anfänglichem Zögern heuert Ihr gewissenlose Typen an, um die Schätze Eurer Feinde zu rauben. Eine hinterlistige Taktik, aber Euch bleibt keine Zeit für Nettigkeiten."
+
+msgctxt "event.13.message"
+msgid "fnv:aeff92848b9c86c9"
+msgstr "Jemand ist heute in Eure Schatzkammer eingebrochen. Ihr seid wirklich überrascht, dass Eure Feinde das tun würden. Sie sind nicht so dumm, wie Ihr dachtet. Sie sollten hoffen schon tot zu sein, wenn Ihr sie zu fassen bekommt!"

@@ -1,0 +1,414 @@
+// Temporary: the DirectPlay 6 interface of dxplay.cpp, for compiling it.
+// The port has no network transport: CoCreateInstance reports that no
+// DirectPlay is installed, so the game never receives an object of
+// these types (docs/porting.md).
+#ifndef HOMM3_PLATFORM_WIN32SHIM_DPLAY_H
+#define HOMM3_PLATFORM_WIN32SHIM_DPLAY_H
+
+#include <objbase.h>
+
+typedef DWORD DPID, *LPDPID;
+#define DPID_SYSMSG 0
+#define DPID_ALLPLAYERS 0
+#define _FACDP 0x877
+#define MAKE_DPHRESULT(code) MAKE_HRESULT(1, _FACDP, code)
+#define DPENUMSESSIONS_ASYNC 0x00000010
+#define DPENUMSESSIONS_PASSWORDREQUIRED 0x00000040
+#define DPENUMGROUPS_STAGINGAREA 0x00000800
+#define DPENUMPLAYERS_SERVERPLAYER 0x00000100
+#define DPCONNECTION_DIRECTPLAY 0x00000001
+#define DPCONNECTION_DIRECTPLAYLOBBY 0x00000002
+#define DPENUMPLAYERS_SESSION 0x00000080
+#define DPENUMSESSIONS_ALL 0x00000002
+#define DPERR_ACCESSDENIED MAKE_DPHRESULT( 10 )
+#define DPERR_ACTIVEPLAYERS MAKE_DPHRESULT( 20 )
+#define DPERR_ALREADYINITIALIZED MAKE_DPHRESULT( 5 )
+#define DPERR_ALREADYREGISTERED MAKE_DPHRESULT( 1090 )
+#define DPERR_APPNOTSTARTED MAKE_DPHRESULT( 1020 )
+#define DPERR_AUTHENTICATIONFAILED MAKE_DPHRESULT( 2000 )
+#define DPERR_BUFFERTOOLARGE MAKE_DPHRESULT( 1000 )
+#define DPERR_BUFFERTOOSMALL MAKE_DPHRESULT( 30 )
+#define DPERR_BUSY MAKE_DPHRESULT( 270 )
+#define DPERR_CANNOTCREATESERVER MAKE_DPHRESULT( 290 )
+#define DPERR_CANTADDPLAYER MAKE_DPHRESULT( 40 )
+#define DPERR_CANTCREATEGROUP MAKE_DPHRESULT( 50 )
+#define DPERR_CANTCREATEPLAYER MAKE_DPHRESULT( 60 )
+#define DPERR_CANTCREATEPROCESS MAKE_DPHRESULT( 1010 )
+#define DPERR_CANTCREATESESSION MAKE_DPHRESULT( 70 )
+#define DPERR_CANTLOADCAPI MAKE_DPHRESULT( 2060 )
+#define DPERR_CANTLOADSECURITYPACKAGE MAKE_DPHRESULT( 2040 )
+#define DPERR_CANTLOADSSPI MAKE_DPHRESULT( 2010 )
+#define DPERR_CAPSNOTAVAILABLEYET MAKE_DPHRESULT( 80 )
+#define DPERR_CONNECTING MAKE_DPHRESULT( 350 )
+#define DPERR_ENCRYPTIONFAILED MAKE_DPHRESULT( 2020 )
+#define DPERR_ENCRYPTIONNOTSUPPORTED MAKE_DPHRESULT( 2050 )
+#define DPERR_EXCEPTION MAKE_DPHRESULT( 90 )
+#define DPERR_GENERIC E_FAIL
+#define DPERR_INVALIDFLAGS MAKE_DPHRESULT( 120 )
+#define DPERR_INVALIDGROUP MAKE_DPHRESULT( 155 )
+#define DPERR_INVALIDINTERFACE MAKE_DPHRESULT( 1030 )
+#define DPERR_INVALIDOBJECT MAKE_DPHRESULT( 130 )
+#define DPERR_INVALIDPARAM E_INVALIDARG
+#define DPERR_INVALIDPARAMS DPERR_INVALIDPARAM
+#define DPERR_INVALIDPASSWORD MAKE_DPHRESULT( 340 )
+#define DPERR_INVALIDPLAYER MAKE_DPHRESULT( 150 )
+#define DPERR_LOGONDENIED MAKE_DPHRESULT( 2080 )
+#define DPERR_NOCAPS MAKE_DPHRESULT( 160 )
+#define DPERR_NOCONNECTION MAKE_DPHRESULT( 170 )
+#define DPERR_NOINTERFACE E_NOINTERFACE
+#define DPERR_NOMEMORY E_OUTOFMEMORY
+#define DPERR_NOMESSAGES MAKE_DPHRESULT( 190 )
+#define DPERR_NONAMESERVERFOUND MAKE_DPHRESULT( 200 )
+#define DPERR_NONEWPLAYERS MAKE_DPHRESULT( 330 )
+#define DPERR_NOPLAYERS MAKE_DPHRESULT( 210 )
+#define DPERR_NOSERVICEPROVIDER MAKE_DPHRESULT( 1040 )
+#define DPERR_NOSESSIONS MAKE_DPHRESULT( 220 )
+#define DPERR_NOTLOBBIED MAKE_DPHRESULT( 1070 )
+#define DPERR_NOTLOGGEDIN MAKE_DPHRESULT( 2070 )
+#define DPERR_NOTREGISTERED MAKE_DPHRESULT( 1100 )
+#define DPERR_PENDING E_PENDING
+#define DPERR_PLAYERLOST MAKE_DPHRESULT( 300 )
+#define DPERR_SENDTOOBIG MAKE_DPHRESULT( 230 )
+#define DPERR_SERVICEPROVIDERLOADED MAKE_DPHRESULT( 1080 )
+#define DPERR_SESSIONLOST MAKE_DPHRESULT( 310 )
+#define DPERR_SIGNFAILED MAKE_DPHRESULT( 2030 )
+#define DPERR_TIMEOUT MAKE_DPHRESULT( 240 )
+#define DPERR_UNAVAILABLE MAKE_DPHRESULT( 250 )
+#define DPERR_UNINITIALIZED MAKE_DPHRESULT( 320 )
+#define DPERR_UNKNOWNAPPLICATION MAKE_DPHRESULT( 1050 )
+#define DPERR_UNSUPPORTED E_NOTIMPL
+#define DPERR_USERCANCEL MAKE_DPHRESULT( 280 ) 
+#define DPESC_TIMEDOUT 0x00000001
+#define DPGETCAPS_GUARANTEED 0x00000001 
+#define DPGROUP_STAGINGAREA DPENUMGROUPS_STAGINGAREA
+#define DPMESSAGEQUEUE_RECEIVE 0x00000002
+#define DPMESSAGEQUEUE_SEND 0x00000001
+#define DPOPEN_CREATE 0x00000002
+#define DPOPEN_JOIN 0x00000001
+#define DPPLAYER_SERVERPLAYER DPENUMPLAYERS_SERVERPLAYER
+#define DPPLAYERTYPE_PLAYER 0x00000001
+#define DPRECEIVE_ALL 0x00000001
+#define DPSEND_GUARANTEED 0x00000001
+#define DPSESSION_DIRECTPLAYPROTOCOL 0x00002000
+#define DPSESSION_JOINDISABLED 0x00000020
+#define DPSESSION_KEEPALIVE 0x00000040
+#define DPSESSION_MIGRATEHOST 0x00000004
+#define DPSESSION_NEWPLAYERSDISABLED 0x00000001 
+#define DPSESSION_PASSWORDREQUIRED 0x00000400
+#define DPSYS_ADDGROUPTOGROUP 0x0105 
+#define DPSYS_ADDPLAYERTOGROUP 0x0007 
+#define DPSYS_CHAT 0x0109
+#define DPSYS_CREATEPLAYERORGROUP 0x0003 
+#define DPSYS_DELETEGROUPFROMGROUP 0x0106
+#define DPSYS_DELETEPLAYERFROMGROUP 0x0021 
+#define DPSYS_DESTROYPLAYERORGROUP 0x0005 
+#define DPSYS_HOST 0x0101
+#define DPSYS_SECUREMESSAGE 0x0107
+#define DPSYS_SESSIONLOST 0x0031
+#define DPSYS_SETPLAYERORGROUPDATA 0x0102
+#define DPSYS_SETPLAYERORGROUPNAME 0x0103
+#define DPSYS_SETSESSIONDESC 0x0104
+#define DPSYS_STARTSESSION 0x0108
+
+typedef struct {
+    DWORD dwSize;
+    DWORD dwFlags;
+    DWORD dwMaxBufferSize;
+    DWORD dwMaxQueueSize;
+    DWORD dwMaxPlayers;
+    DWORD dwHundredBaud;
+    DWORD dwLatency;
+    DWORD dwMaxLocalPlayers;
+    DWORD dwHeaderLength;
+    DWORD dwTimeout;
+} DPCAPS, *LPDPCAPS;
+typedef struct {
+    DWORD   dwSize;
+    DWORD   dwFlags;
+    GUID    guidInstance;
+    GUID    guidApplication;
+    DWORD   dwMaxPlayers;
+    DWORD   dwCurrentPlayers;
+    union
+    {
+        LPWSTR  lpszSessionName;
+        LPSTR   lpszSessionNameA;
+    };
+    union
+    {
+        LPWSTR  lpszPassword;
+        LPSTR   lpszPasswordA;
+    };
+    DWORD_PTR   dwReserved1;
+    DWORD_PTR   dwReserved2;
+    DWORD_PTR   dwUser1;
+    DWORD_PTR   dwUser2;
+    DWORD_PTR   dwUser3;
+    DWORD_PTR   dwUser4;
+} DPSESSIONDESC2, *LPDPSESSIONDESC2;
+typedef struct {
+    DWORD   dwSize;
+    DWORD   dwFlags;
+    union
+    {
+        LPWSTR  lpszShortName;
+        LPSTR   lpszShortNameA;
+    };
+    union
+    {
+        LPWSTR  lpszLongName;
+        LPSTR   lpszLongNameA;
+    };
+} DPNAME, *LPDPNAME;
+typedef struct {
+    DWORD dwSize;
+    DWORD dwFlags;
+    union
+    {
+        LPWSTR  lpszUsername;
+        LPSTR   lpszUsernameA;
+    };
+    union
+    {
+        LPWSTR  lpszPassword;
+        LPSTR   lpszPasswordA;
+    };
+    union
+    {
+        LPWSTR  lpszDomain;
+        LPSTR   lpszDomainA;
+    };
+} DPCREDENTIALS, *LPDPCREDENTIALS;
+typedef const DPCREDENTIALS *LPCDPCREDENTIALS;
+typedef struct {
+    DWORD dwSize;
+    DWORD dwFlags;
+    union
+    {
+        LPWSTR  lpszSSPIProvider;
+        LPSTR   lpszSSPIProviderA;
+    };
+    union
+    {
+        LPWSTR lpszCAPIProvider;
+        LPSTR  lpszCAPIProviderA;
+    };
+    DWORD dwCAPIProviderType;
+    DWORD dwEncryptionAlgorithm;
+} DPSECURITYDESC, *LPDPSECURITYDESC;
+typedef const DPSECURITYDESC *LPCDPSECURITYDESC;
+typedef struct {
+    DWORD dwSize;
+    DWORD dwFlags;
+    union
+    {
+        LPWSTR  lpszAccountID;
+        LPSTR   lpszAccountIDA;
+    };
+} DPACCOUNTDESC, *LPDPACCOUNTDESC;
+typedef struct {
+    DWORD               dwSize;
+    DWORD               dwFlags;
+    LPDPSESSIONDESC2    lpSessionDesc;
+    LPDPNAME            lpPlayerName;
+    GUID                guidSP;
+    LPVOID              lpAddress;
+    DWORD               dwAddressSize;
+} DPLCONNECTION, *LPDPLCONNECTION;
+typedef const DPSESSIONDESC2* LPCDPSESSIONDESC2;
+typedef const DPNAME* LPCDPNAME;
+typedef const DPCREDENTIALS* LPCDPCREDENTIALS;
+typedef const DPSECURITYDESC* LPCDPSECURITYDESC;
+typedef const DPLCONNECTION *LPCDPLCONNECTION;
+typedef struct {
+    DWORD               dwSize;
+    DWORD               dwFlags;
+    union
+    {
+        LPWSTR  lpszMessage;
+        LPSTR   lpszMessageA;
+    };
+} DPCHAT, * LPDPCHAT;
+typedef BOOL ( * LPDPENUMSESSIONSCALLBACK2)(
+    LPCDPSESSIONDESC2   lpThisSD,
+    LPDWORD             lpdwTimeOut,
+    DWORD               dwFlags,
+    LPVOID              lpContext );
+#define DPESC_TIMEDOUT          0x00000001
+typedef BOOL ( *LPDPENUMPLAYERSCALLBACK2)(
+    DPID            dpId,
+    DWORD           dwPlayerType,
+    LPCDPNAME       lpName,
+    DWORD           dwFlags,
+    LPVOID          lpContext );
+typedef BOOL ( * LPDPENUMDPCALLBACK)(
+    LPGUID      lpguidSP,
+    LPWSTR      lpSPName,
+    DWORD       dwMajorVersion,
+    DWORD       dwMinorVersion,
+    LPVOID      lpContext);
+typedef BOOL ( * LPDPENUMDPCALLBACKA)(
+    LPGUID      lpguidSP,
+    LPSTR       lpSPName,
+    DWORD       dwMajorVersion,
+    DWORD       dwMinorVersion,
+    LPVOID      lpContext);
+typedef BOOL ( * LPDPENUMCONNECTIONSCALLBACK)(
+    LPCGUID     lpguidSP,
+	LPVOID		lpConnection,
+	DWORD		dwConnectionSize,
+    LPCDPNAME   lpName,
+	DWORD 		dwFlags,
+	LPVOID 		lpContext);
+typedef struct {
+    DWORD       dwType;
+} DPMSG_GENERIC, *LPDPMSG_GENERIC;
+typedef struct {
+    DWORD       dwType;
+    DWORD       dwPlayerType;
+    DPID        dpId;
+    DWORD       dwCurrentPlayers;
+    LPVOID      lpData;
+    DWORD       dwDataSize;
+    DPNAME      dpnName;
+    DPID	    dpIdParent;
+	DWORD		dwFlags;
+} DPMSG_CREATEPLAYERORGROUP, *LPDPMSG_CREATEPLAYERORGROUP;
+typedef struct {
+    DWORD       dwType;
+    DWORD       dwPlayerType;
+    DPID        dpId;
+    LPVOID      lpLocalData;
+    DWORD       dwLocalDataSize;
+    LPVOID      lpRemoteData;
+    DWORD       dwRemoteDataSize;
+    DPNAME      dpnName;
+    DPID	    dpIdParent;
+	DWORD		dwFlags;
+} DPMSG_DESTROYPLAYERORGROUP, *LPDPMSG_DESTROYPLAYERORGROUP;
+typedef struct {
+    DWORD       dwType;
+    DPID        dpIdGroup;
+    DPID        dpIdPlayer;
+} DPMSG_ADDPLAYERTOGROUP, *LPDPMSG_ADDPLAYERTOGROUP;
+typedef DPMSG_ADDPLAYERTOGROUP          DPMSG_DELETEPLAYERFROMGROUP;
+typedef DPMSG_DELETEPLAYERFROMGROUP     *LPDPMSG_DELETEPLAYERFROMGROUP;
+typedef struct {
+    DWORD       dwType;
+    DPID        dpIdParentGroup;
+    DPID        dpIdGroup;
+} DPMSG_ADDGROUPTOGROUP, *LPDPMSG_ADDGROUPTOGROUP;
+typedef DPMSG_ADDGROUPTOGROUP          DPMSG_DELETEGROUPFROMGROUP;
+typedef DPMSG_DELETEGROUPFROMGROUP     *LPDPMSG_DELETEGROUPFROMGROUP;
+typedef struct {
+    DWORD       dwType;
+    DWORD       dwPlayerType;
+    DPID        dpId;
+    LPVOID      lpData;
+    DWORD       dwDataSize;
+} DPMSG_SETPLAYERORGROUPDATA, *LPDPMSG_SETPLAYERORGROUPDATA;
+typedef struct {
+    DWORD       dwType;
+    DWORD       dwPlayerType;
+    DPID        dpId;
+    DPNAME      dpnName;
+} DPMSG_SETPLAYERORGROUPNAME, *LPDPMSG_SETPLAYERORGROUPNAME;
+typedef struct {
+    DWORD           dwType;
+    DPSESSIONDESC2  dpDesc;
+} DPMSG_SETSESSIONDESC, *LPDPMSG_SETSESSIONDESC;
+typedef DPMSG_GENERIC       DPMSG_HOST;
+typedef DPMSG_HOST          *LPDPMSG_HOST;
+typedef DPMSG_GENERIC       DPMSG_SESSIONLOST;
+typedef DPMSG_SESSIONLOST   *LPDPMSG_SESSIONLOST;
+typedef struct {
+    DWORD		dwType;
+    DWORD		dwFlags;
+    DPID        dpIdFrom;
+    LPVOID		lpData;
+    DWORD		dwDataSize;
+} DPMSG_SECUREMESSAGE, *LPDPMSG_SECUREMESSAGE;
+typedef struct {
+    DWORD              dwType;
+    LPDPLCONNECTION    lpConn;
+} DPMSG_STARTSESSION, *LPDPMSG_STARTSESSION;
+typedef struct {
+    DWORD              	dwType;
+    DWORD              	dwFlags;
+    DPID               	idFromPlayer;
+    DPID               	idToPlayer;
+    DPID               	idToGroup;
+	LPDPCHAT 			lpChat;
+} DPMSG_CHAT, *LPDPMSG_CHAT;
+
+extern "C" {
+extern const GUID IID_IDirectPlay4A;
+extern const GUID CLSID_DirectPlay;
+extern const GUID DPSPGUID_IPX;
+extern const GUID DPSPGUID_TCPIP;
+extern const GUID DPSPGUID_SERIAL;
+extern const GUID DPSPGUID_MODEM;
+}
+
+typedef struct IDirectPlay2* LPDIRECTPLAY2;
+
+#undef INTERFACE
+#define INTERFACE IDirectPlay4
+DECLARE_INTERFACE_(IDirectPlay4, IUnknown)
+{
+    STDMETHOD(AddPlayerToGroup) (THIS_ DPID, DPID) PURE;
+    STDMETHOD(Close) (THIS) PURE;
+    STDMETHOD(CreateGroup) (THIS_ LPDPID,LPDPNAME,LPVOID,DWORD,DWORD) PURE;
+    STDMETHOD(CreatePlayer) (THIS_ LPDPID,LPDPNAME,HANDLE,LPVOID,DWORD,DWORD) PURE;
+    STDMETHOD(DeletePlayerFromGroup)(THIS_ DPID,DPID) PURE;
+    STDMETHOD(DestroyGroup) (THIS_ DPID) PURE;
+    STDMETHOD(DestroyPlayer) (THIS_ DPID) PURE;
+    STDMETHOD(EnumGroupPlayers) (THIS_ DPID,LPGUID,LPDPENUMPLAYERSCALLBACK2,LPVOID,DWORD) PURE;
+    STDMETHOD(EnumGroups) (THIS_ LPGUID,LPDPENUMPLAYERSCALLBACK2,LPVOID,DWORD) PURE;
+    STDMETHOD(EnumPlayers) (THIS_ LPGUID,LPDPENUMPLAYERSCALLBACK2,LPVOID,DWORD) PURE;
+    STDMETHOD(EnumSessions) (THIS_ LPDPSESSIONDESC2,DWORD,LPDPENUMSESSIONSCALLBACK2,LPVOID,DWORD) PURE;
+    STDMETHOD(GetCaps) (THIS_ LPDPCAPS,DWORD) PURE;
+    STDMETHOD(GetGroupData) (THIS_ DPID,LPVOID,LPDWORD,DWORD) PURE;
+    STDMETHOD(GetGroupName) (THIS_ DPID,LPVOID,LPDWORD) PURE;
+    STDMETHOD(GetMessageCount) (THIS_ DPID, LPDWORD) PURE;
+    STDMETHOD(GetPlayerAddress) (THIS_ DPID,LPVOID,LPDWORD) PURE;
+    STDMETHOD(GetPlayerCaps) (THIS_ DPID,LPDPCAPS,DWORD) PURE;
+    STDMETHOD(GetPlayerData) (THIS_ DPID,LPVOID,LPDWORD,DWORD) PURE;
+    STDMETHOD(GetPlayerName) (THIS_ DPID,LPVOID,LPDWORD) PURE;
+    STDMETHOD(GetSessionDesc) (THIS_ LPVOID,LPDWORD) PURE;
+    STDMETHOD(Initialize) (THIS_ LPGUID) PURE;
+    STDMETHOD(Open) (THIS_ LPDPSESSIONDESC2,DWORD) PURE;
+    STDMETHOD(Receive) (THIS_ LPDPID,LPDPID,DWORD,LPVOID,LPDWORD) PURE;
+    STDMETHOD(Send) (THIS_ DPID, DPID, DWORD, LPVOID, DWORD) PURE;
+    STDMETHOD(SetGroupData) (THIS_ DPID,LPVOID,DWORD,DWORD) PURE;
+    STDMETHOD(SetGroupName) (THIS_ DPID,LPDPNAME,DWORD) PURE;
+    STDMETHOD(SetPlayerData) (THIS_ DPID,LPVOID,DWORD,DWORD) PURE;
+    STDMETHOD(SetPlayerName) (THIS_ DPID,LPDPNAME,DWORD) PURE;
+    STDMETHOD(SetSessionDesc) (THIS_ LPDPSESSIONDESC2,DWORD) PURE;
+    STDMETHOD(AddGroupToGroup) (THIS_ DPID, DPID) PURE;
+    STDMETHOD(CreateGroupInGroup) (THIS_ DPID,LPDPID,LPDPNAME,LPVOID,DWORD,DWORD) PURE;
+    STDMETHOD(DeleteGroupFromGroup) (THIS_ DPID,DPID) PURE; 
+    STDMETHOD(EnumConnections) (THIS_ LPCGUID,LPDPENUMCONNECTIONSCALLBACK,LPVOID,DWORD) PURE;
+    STDMETHOD(EnumGroupsInGroup) (THIS_ DPID,LPGUID,LPDPENUMPLAYERSCALLBACK2,LPVOID,DWORD) PURE;
+    STDMETHOD(GetGroupConnectionSettings)(THIS_ DWORD, DPID, LPVOID, LPDWORD) PURE;
+    STDMETHOD(InitializeConnection) (THIS_ LPVOID,DWORD) PURE;
+    STDMETHOD(SecureOpen) (THIS_ LPCDPSESSIONDESC2,DWORD,LPCDPSECURITYDESC,LPCDPCREDENTIALS) PURE;
+    STDMETHOD(SendChatMessage) (THIS_ DPID,DPID,DWORD,LPDPCHAT) PURE;
+    STDMETHOD(SetGroupConnectionSettings)(THIS_ DWORD,DPID,LPDPLCONNECTION) PURE;
+    STDMETHOD(StartSession) (THIS_ DWORD,DPID) PURE;
+    STDMETHOD(GetGroupFlags) (THIS_ DPID,LPDWORD) PURE;
+    STDMETHOD(GetGroupParent) (THIS_ DPID,LPDPID) PURE;
+    STDMETHOD(GetPlayerAccount) (THIS_ DPID, DWORD, LPVOID, LPDWORD) PURE;
+    STDMETHOD(GetPlayerFlags) (THIS_ DPID,LPDWORD) PURE;
+    STDMETHOD(GetGroupOwner) (THIS_ DPID, LPDPID) PURE;
+    STDMETHOD(SetGroupOwner) (THIS_ DPID, DPID) PURE;
+    STDMETHOD(SendEx) (THIS_ DPID, DPID, DWORD, LPVOID, DWORD, DWORD, DWORD, LPVOID, DWORD_PTR *) PURE;
+    STDMETHOD(GetMessageQueue) (THIS_ DPID, DPID, DWORD, LPDWORD, LPDWORD) PURE;
+    STDMETHOD(CancelMessage) (THIS_ DWORD, DWORD) PURE;
+    STDMETHOD(CancelPriority) (THIS_ DWORD, DWORD, DWORD) PURE;
+};
+typedef IDirectPlay4 IDirectPlay4A;
+typedef IDirectPlay4* LPDIRECTPLAY4A;
+typedef IDirectPlay4* LPDIRECTPLAY4;
+
+#endif

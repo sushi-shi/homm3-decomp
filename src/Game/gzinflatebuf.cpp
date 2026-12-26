@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <assert.h>
 #include <stdexcept>
+#include <string.h>
 #include <string>
 
 #include "gzinflatebuf.h"
@@ -58,7 +59,7 @@ TGzDeflateBuf::TGzDeflateBuf(std::streambuf* pDestBuf, i32 level, i32 strategy)
     _m_pOutBuf = _m_pInBuf + GZ_WINDOW_SIZE;
 
     setg(NULL, NULL, NULL);
-    setp(_m_pInBuf, _m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
+    setp(_m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
 
     _m_zstream.next_in = reinterpret_cast<Bytef*>(_m_pInBuf);
     _m_zstream.avail_in = 0;
@@ -138,7 +139,7 @@ i32 TGzDeflateBuf::sync()
 
     if (_m_pDestBuf->pubsync() == -1)
         return -1;
-    setp(_m_pInBuf, _m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
+    setp(_m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
     return 0;
 }
 
@@ -163,7 +164,7 @@ i32 TGzDeflateBuf::overflow(i32 c)
             _m_zstream.avail_out = GZ_WINDOW_SIZE;
         }
 
-        setp(_m_pInBuf, _m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
+        setp(_m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
         *_m_pInBuf = traits_type::to_char_type(c);
         pbump(1);
     }
@@ -240,7 +241,7 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
     setg(_m_pOutBuf,
          _m_pOutBuf,
          _m_pOutBuf);
-    setp(NULL, NULL, NULL);
+    setp(NULL, NULL);
     _m_zstream.next_in = reinterpret_cast<Bytef*>(_m_pInBuf);
     _m_zstream.avail_in = 0;
     _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);

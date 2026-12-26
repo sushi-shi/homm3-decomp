@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: last chance allies.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:7cd35b87e7598190"
+msgstr "Poslední šance (S)"
+
+msgctxt "map.description"
+msgid "fnv:642efab47923cc36"
+msgstr "Král znuděný věčnými hádkami mezi vládci v krajině se rozhodl, že veškerou pravomoc svěří pouze jednomu z nich. Nechal však vládce, ať se sami rozhodnou, který z nich to bude. Než však dojde k dohodě, určitě poteče krev."
+
+msgctxt "object.2.13.0.monster.message"
+msgid "fnv:a50cb4070fb9e401"
+msgstr "Jeden z tvých nepřátel si najal k těmto surovinám hlídku. Hlídka se ti posmívá a ukazuje na tebe sprostá gesta. Takoví sprosťáci!"
+
+msgctxt "object.3.16.0.monster.message"
+msgid "fnv:429d32e2fe76f3e0"
+msgstr "Tento důl hlídají bojovníci, které si najal zelený vládce. Kdo se přiblíží, toho okamžitě napadnou."
+
+msgctxt "object.6.23.0.monster.message"
+msgid "fnv:b629f1979e69d134"
+msgstr "Tento důl hlídají bojovníci, které si najal hnědý vládce. Kohokoliv jiného odmítají k dolu pustit."
+
+msgctxt "object.10.12.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "Tyto suroviny hlídají bojovníci, které si najal zelený vládce. Hlídka je drzá a vyzývá tě k zápasu. Vysmál ses ji!"
+
+msgctxt "object.34.4.0.monster.message"
+msgid "fnv:5d48d843f3d0891a"
+msgstr "Tento důl hlídají bojovníci, které si najal zelený vládce. Vysmívají se ti a mají drzé poznámky o tvé sestře. To si nenecháš líbit."
+
+msgctxt "object.25.25.0.monster.message"
+msgid "fnv:a50cb4070fb9e401"
+msgstr "Jeden z tvých nepřátel si najal k těmto surovinám hlídku. Hlídka se ti posmívá a ukazuje na tebe sprostá gesta. Takoví sprosťáci!"
+
+msgctxt "object.12.24.0.monster.message"
+msgid "fnv:1f74a5fbb5bf9cc8"
+msgstr "Napadli tě rváči, které sem poslal modrý vládce."
+
+msgctxt "object.19.32.0.monster.message"
+msgid "fnv:a1cebef88540c762"
+msgstr "Tento důl hlídají bojovníci, které si najal červený vládce. Dobrovolně tě k němu nepustí."
+
+msgctxt "object.31.35.0.monster.message"
+msgid "fnv:8f7b5efd45d8a425"
+msgstr "Jeden z tvých nepřátel si najal k těmto surovinám hlídku. Hlídka je drzá a vyzývá tě k zápasu. Vysmál ses ji!"
+
+msgctxt "object.30.10.0.monster.message"
+msgid "fnv:226f9fffe5f48ec2"
+msgstr "Laboratoř hlídají bojovníci, které si najal červený vládce. Jsou velmi nepřátelští a hned se vrhají do boje."
+
+msgctxt "object.22.18.1.monster.message"
+msgid "fnv:43b6d85adc8d0fea"
+msgstr "Jezírko drahokamů hlídají bojovníci, které si najal hnědý vládce."
+
+msgctxt "object.12.7.1.monster.message"
+msgid "fnv:5fada729a27df766"
+msgstr "Laboratoř hlídají bojovníci, které si najal modrý vládce. Vysmívají se ti a mají drzé poznámky o tvé matce. To si nenecháš líbit."
+
+msgctxt "event.1.message"
+msgid "fnv:68ca7fb927dc491a"
+msgstr "Dnes přišel s poselstvím od tvého krále královský exekutor. Král je rozzloben neustálými nájezdy mezi tebou a tvými sousedy. Domnívá se, že kvůli nepřetržitým bojům nedokážete nikdo pořádně ochraňovat hranice. Proto král učinil následující rozhodnutí. Pokud do dvou měsíců v této oblasti zůstane víc než jeden vládce, bude povolán i se zbývajícími ke dvoru a král na jejich místa určí nové nástupce. Jeho veličenstvo ti přeje hodně štěstí v nadcházejícím tažení."
+
+msgctxt "event.2.message"
+msgid "fnv:f33e5438cb0f9752"
+msgstr "Po vyslechnutí královského poselství jsi pozval exekutora na oběd. Během oběda jsi královského exekutora ujistil, že po dvou měsících hodláš pozdravit krále jako jediný pohraniční vládce této oblasti. U večeře jsi nařídil svým generálům, ať začnou shromažďovat armádu a po moučníku ses osobně postavil do čela armády a vyrážíte proti nepřátelům."
+
+msgctxt "event.3.message"
+msgid "fnv:e0a158fae604b0bc"
+msgstr "Pouze varování tvých rádců před hrozivými následky zabránilo tomu, abys zavraždil královského exekutora. Tento fakt a skutečnost, že se konečně můžeš bez omluvy zbavit svých hloupých sousedů. Do dneška jsi své útoky omezoval na prosté nájezdy. Ale teď jim předvedeš svoji skutečnou sílu."
+
+msgctxt "event.4.message"
+msgid "fnv:495d3709f5561f4e"
+msgstr "Tvá země sousedí se dvěma dalšími vládci. Se zeměmi modrého a zeleného vládce, kteří jsou tvými nepřáteli a mezi sebou mají uzavřené spojenectví. Tvým spojencem je hnědý vládce."
+
+msgctxt "event.5.message"
+msgid "fnv:d1efca78dcff3501"
+msgstr "Tvá země sousedí se dvěma dalšími vládci. Se zeměmi červeného a hnědého vládce, kteří jsou tvými nepřáteli a mezi sebou mají uzavřené spojenectví. Tvým spojencem je zelený vládce."
+
+msgctxt "event.6.message"
+msgid "fnv:9ae77ba3161a15d2"
+msgstr "Tvá země sousedí se dvěma dalšími vládci. Se zeměmi modrého a zeleného vládce, kteří jsou tvými nepřáteli a mezi sebou mají uzavřené spojenectví. Tvým spojencem je červený vládce."
+
+msgctxt "event.7.message"
+msgid "fnv:56b5afc4367bf6bc"
+msgstr "Tvá země sousedí se dvěma dalšími vládci. Se zeměmi červeného a hnědého vládce, kteří jsou tvými nepřáteli a mezi sebou mají uzavřené spojenectví. Tvým spojencem je modrý vládce."
+
+msgctxt "event.8.message"
+msgid "fnv:59a22a1e5920722f"
+msgstr "Dnes došla neočekávaná zpráva od tvé předsunuté hlídky. Jeden z tvých nepřátel se přestrojil za tebe a před několika dny skoro zabral jeden z tvých dolů. Okamžitě jsi jim poslal zprávu, aby až do konce královy lhůty k dolu nikoho nepustili. NIKOHO, zdůraznil jsi, ani tebe samotného."
+
+msgctxt "event.9.message"
+msgid "fnv:dca7fa87fc79dd37"
+msgstr "Před třemi dny tě vyrušil tvůj lokaj. Nepřátelé zabrali jeden z tvých dolů. Nařídil jsi proto, ať se jeden z tvých bojovníku přestrojí za hnědého vládce a jde odvolat hnědou hlídku u dolu. Pak ať důl opět zaberou pro tebe. Napadlo tě však, že nepřátelé by proti tobě mohli použít stejnou lest. Nařídil jsi proto všem hlídkám u svých dolů zabít každého, kdo se přiblíží, dokud lhůta určená králem nevyprší."
+
+msgctxt "event.10.message"
+msgid "fnv:232e69da075c3cfd"
+msgstr "Jeden z tvých otravných rádců ti připomněl, že z královské lhůty už uplynul jeden měsíc. Nechal jsi ho popravit ještě dřív, než ses pustil do večeře. Alespoň nějaká příjemná událost během dneška."
+
+msgctxt "event.11.message"
+msgid "fnv:3f7199b900ec7768"
+msgstr "Dnes ráno během válečné porady jsi připomněl svým velitelům, že z královské lhůty uplynul už jeden měsíc. Řekl jsi jim, že důvěřuješ jejich vojenským schopnostem a slíbil jsi jim bohatou odměnu, pokud svůj úkol úspěšně dokončí. Viděl jsi, že je to moc potěšilo."
+
+msgctxt "event.12.message"
+msgid "fnv:9d8a7a435b0aa501"
+msgstr "Po krátkém váhání jsi najal nějaké zločince, aby přepadli pokladnice tvých nepřátel. Je to poněkud netaktní, ale teď není čas na žádné ohledy."
+
+msgctxt "event.13.message"
+msgid "fnv:aeff92848b9c86c9"
+msgstr "Dnes ti někdo vybral pokladnici. Jsi překvapen takovou drzostí nepřátel. Nejsou tak hloupí, jak sis myslel. Ať si nemyslí, že až se k nim dostaneš, tak s nimi budeš zacházet jako v rukavičkách!"

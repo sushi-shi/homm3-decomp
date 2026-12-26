@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: noahs ark.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:91abc8d97e6c7b19"
+msgstr "Archa Noemova"
+
+msgctxt "map.description"
+msgid "fnv:c22d0ebc3bb77a76"
+msgstr "Klíčem k vládě nad Elehabarskou zemí jsou obydlí na pobřeží. Vyhraješ tehdy, když zabereš všechna obydlí, nebo když porazíš všechny své nepřátele."
+
+msgctxt "rumour.1"
+msgid "fnv:828c78bd9953cbe5"
+msgstr "Některé velké skupiny bojovníků tě budou ochotně následovat, pokud jim to dovolíš."
+
+msgctxt "rumour.2"
+msgid "fnv:92b593378e04ffee"
+msgstr "Obydlí bojovníků jsou propojena podzemními tunely, ale pozor - oplývají množstvím potulných bojovníků!"
+
+msgctxt "object.83.66.0.event.message"
+msgid "fnv:0dee6d6884e69b16"
+msgstr "Na nevelké pasece postávají zlobři. Zdají se nějací zaražení. Dívají se znuděně, takže možná půjdou s tebou do nových dobrodružství."
+
+msgctxt "object.30.88.0.event.message"
+msgid "fnv:67b46eceb2f9051e"
+msgstr "Okřídlení ještěři vypadají nějací pohublí a nevypadá to, že by měli náladu na boj. Možná, když je nakrmíš, ochotně půjdou s tebou."
+
+msgctxt "object.77.26.0.event.message"
+msgid "fnv:43f0c06fa61380f2"
+msgstr "Zdá se, že vlčí jezdci čekají pouze na schopného vůdce. Třeba se přidají k tobě..."
+
+msgctxt "object.47.22.0.event.message"
+msgid "fnv:06ce0d3300631090"
+msgstr "Mágové poblíž věže si tě prohlížejí spíš se zájmem, než nepřátelsky..."
+
+msgctxt "object.21.35.0.event.message"
+msgid "fnv:6860b21a433bd83e"
+msgstr "Mniši vypadají na to, že by byli ochotni se k tobě přidat. Měl bys je zkusit oslovit."
+
+msgctxt "object.56.83.0.sign.text"
+msgid "fnv:4dda5494cdcc6344"
+msgstr "Zlatý cech. Nedotýkejte se, snad nejste zloději?"
+
+msgctxt "object.8.24.1.event.message"
+msgid "fnv:af6fea6c227e1255"
+msgstr "Medúzy tě ostražitě pozorují. Ale vypadají, že by byly ochotné vyjednávat."
+
+msgctxt "object.4.65.1.event.message"
+msgid "fnv:53dcc45b617db9a3"
+msgstr "Upíři vypadají nasyceně, jako by se nedávno dobře nakrmili. Snad je přemluvíš, aby se k tobě přidali."
+
+msgctxt "object.102.100.1.event.message"
+msgid "fnv:1479508c8dbe6112"
+msgstr "Tyto hydry jsou připoutány k zemi. Pokud je osvobodíš, přidají se k tobě."
+
+msgctxt "object.24.12.1.event.message"
+msgid "fnv:7f3bf08f6ba85112"
+msgstr "Tito gnolové vypadají jako lupiči. Snad tě budou následovat při pátrání po bohatství."
+
+msgctxt "object.5.102.1.event.message"
+msgid "fnv:6beae5d6df5842ca"
+msgstr "Malí ďáblíci vypadají, že jsou připraveni ke hře, ne k boji."
+
+msgctxt "object.102.52.1.event.message"
+msgid "fnv:5cb0299bae587848"
+msgstr "Vypadá to, že tito trpaslíci vytěžili v této oblasti již všechno zlato. Možná se k tobě přidají, aby získali podíl z vojenské kořisti."
+
+msgctxt "object.51.99.1.event.message"
+msgid "fnv:c8e772763068deb0"
+msgstr "Psi v této jeskyni se dívají víc hravě než nepřátelsky."
+
+msgctxt "object.95.93.1.sign.text"
+msgid "fnv:bab228dcd6fd4573"
+msgstr "Pozor! Bitevní pole kostlivců!"
+
+msgctxt "event.1.message"
+msgid "fnv:7882922fde27a4a4"
+msgstr "Zvědové ti hlásí, že podzemní tunely také propojují oblasti, do kterých se potřebuješ dostat. Snad by se daly použít k obsazení obydlí bojovníků."

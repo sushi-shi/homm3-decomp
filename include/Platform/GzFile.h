@@ -1,0 +1,15 @@
+#ifndef HOMM3_PLATFORM_GZFILE_H
+#define HOMM3_PLATFORM_GZFILE_H
+
+#include <zlib.h>
+
+#include "PlatformTypes.h"
+
+// zlib's gzopen of a game path (File.h): saved games, maps and campaigns.
+namespace platform {
+
+gzFile PLATFORM_CALL openGzFile(const char* path, const char* mode);
+
+}
+
+#endif

@@ -1,0 +1,62 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: and one for all.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:c164316e73ac205a"
+msgstr "一统江山"
+
+msgctxt "map.description"
+msgid "fnv:fdb06f6e59d52650"
+msgstr "四国分裂，英雄辈出。谁能完成一统江山的惊世霸业，快来一试身手吧！"
+
+msgctxt "object.33.34.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "天蓝通道：外面的地方危机四伏！"
+
+msgctxt "object.34.37.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "天蓝通道：外面的地方危机四伏！"
+
+msgctxt "object.36.36.0.monster.message"
+msgid "fnv:4ca1a9441865ed22"
+msgstr "你想偷越天蓝通道的计划破灭了。在途中你看到两条龙正气势汹汹地向你冲过来。"
+
+msgctxt "object.37.33.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "天蓝通道：外面的地方危机四伏！"
+
+msgctxt "object.38.36.0.sign.text"
+msgid "fnv:497e9ea9ddbaeb21"
+msgstr "天蓝通道：外面的地方危机四伏！"
+
+msgctxt "object.65.52.0.event.message"
+msgid "fnv:c098e5fad7dc50f8"
+msgstr "你在岸边找到一个被潮水冲上岸的瓶子。打开瓶子，你读到这样一条消息。“我真不敢相信眼前发生的一切。我们的船队遭到暴风雨的席卷，队伍损失大半。其余的幸存者被冲到一个不知名的小岛上。那里我们碰到一个蛮族部落。起初他们态度友善。但他们做生意特别斤斤计较，不断讨价还价，令我大失所望。而且他们不知道怎么回事，竟认为我是个臭名昭著的炼金术士。不过我得感谢上帝，毕竟还留着一条命！”"
+
+msgctxt "event.1.message"
+msgid "fnv:235ae02391e3d465"
+msgstr "在你所居住的这片大陆上，天然地形把这块土地分成四个大小相等的国家。千百年来你的家族和其他国家和平相处，同舟共济。然而，你要统一大陆的雄心壮志并未泯灭。"
+
+msgctxt "event.2.message"
+msgid "fnv:3930c03934999072"
+msgstr "近来所发生的事件正是你实现霸业的绝佳借口。原先忠于你的一部分臣民受到其他国家的劝说，纷纷宣布独立。这种行为是绝对不能饶恕的，你决定立即发兵夺回属于自己的土地。当然，这还远远不够。既然大军士气正旺，何不一鼓作气，把别国的领土也趁机抢回来呢？"
+
+msgctxt "event.3.message"
+msgid "fnv:37eefa79efb86308"
+msgstr "局势比预料糟糕得多。密探报告天蓝通道对面的西方国家正准备吞并整个大陆。你必须早做准备，以免被人打个措手不及。"
+
+msgctxt "event.4.message"
+msgid "fnv:60117b4d16cae82e"
+msgstr "局势比预料糟糕得多。密探报告天蓝通道对面的东方国家正准备吞并整个大陆。你必须早做准备，以免被人打个措手不及。"
+
+msgctxt "event.5.message"
+msgid "fnv:9835bd10dd8a1e42"
+msgstr "局势比预料糟糕得多。密探报告天蓝通道对面的南方国家正准备吞并整个大陆。你必须早做准备，以免被人打个措手不及。"
+
+msgctxt "event.6.message"
+msgid "fnv:aa43fada84b02644"
+msgstr "局势比预料糟糕得多。密探报告天蓝通道对面的北方国家正准备吞并整个大陆。你必须早做准备，以免被人打个措手不及。"

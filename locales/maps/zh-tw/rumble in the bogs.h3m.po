@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rumble in the bogs.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:d2d6beffa408f75d"
+msgstr "沼澤之謎"
+
+msgctxt "map.description"
+msgid "fnv:7cd079eee715ec64"
+msgstr "這是一個外國月亮比我們圓的典型例子。你必須先擊潰你的鄰國，然後跨越沼澤，宣佈那塊富庶的土地歸你所有。"
+
+msgctxt "object.42.37.0.event.message"
+msgid "fnv:539b6ba513f1db74"
+msgstr "環顧四週後，你瞭解到你可能是第一個活著踏上此地的生物，你被湧上背脊的一股寒意刺得直打哆唆。"
+
+msgctxt "event.2.message"
+msgid "fnv:6cf46b4968d4e04e"
+msgstr "你一直過著平和的生活，與你的鄰國和平共處地分享一個平靜的海岸區域，其中最獨特的地方是邊界有一座深沉陰鬱的沼澤地。"
+
+msgctxt "event.3.message"
+msgid "fnv:d95d646fa70b848f"
+msgstr "有一天，出乎許多人意料之外的，一位旅人從沼澤中出現，他述說著一個驚人的故事，沼澤中不但有大量的財富，在沼澤的另一端還有個更令人驚嘆的世界！你急於想知道更多的詳情，於是派遣斥候進入沼澤，但是沒有人回來過。"
+
+msgctxt "event.4.message"
+msgid "fnv:5fe2803324e8a1b8"
+msgstr "起初你猜想可能是斥候自己迷路了，但是有個想法突然出現在你心中。難道是沼澤另一端的世界太過令人驚嘆，使得那些斥候流連忘返了？你和你的鄰國討論這個想法，不過他已經決定他要獨享這個遠方的世界！"
+
+msgctxt "event.5.message"
+msgid "fnv:2c879bf28bedb4a2"
+msgstr "你突然瞭解到你和你的鄰國和平共處的日子已經結束了，就給你的鄰國一點教訓，教他謙讓的美德，然後前去沼澤另一端的神奇大地宣告你的主權！"

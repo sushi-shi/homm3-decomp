@@ -1,0 +1,273 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: a viking we shall go allied.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "map.name"
+msgid "fnv:4a2ed1527432afef"
+msgstr "En avant mes Vikings ! (A)"
+
+msgctxt "map.description"
+msgid "fnv:13ff6f584c6f1ba0"
+msgstr ""
+"Le lieu : l'Europe\n"
+"L'époque : Les Ages Sombres\n"
+"Les Vikings ont commencé leurs expéditions pendant que les royautés européennes saisissaient toutes les opportunités de voler des terres à leurs voisins."
+
+msgctxt "rumour.1"
+msgid "fnv:3d8fe2ab019dd728"
+msgstr "Dans la Mer du Nord, à l'ouest de l'Irlande où gît, dit-on, un cimetière marin. "
+
+#. same: the release has the same text
+msgctxt "town.10.6.0.name"
+msgid "fnv:df46a695cd1b13a9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.86.34.0.name"
+msgid "fnv:187d4ec05e49bc0a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.22.126.0.name"
+msgid "fnv:36b7adf5a4f0c69d"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.20.97.0.name"
+msgid "fnv:d15a0e282469b7d3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.25.37.0.name"
+msgid "fnv:600c51812bf2252b"
+msgstr ""
+
+msgctxt "town.10.114.0.name"
+msgid "fnv:a13f2d71441954f2"
+msgstr "Lisbonne"
+
+#. same: the release has the same text
+msgctxt "town.25.111.0.name"
+msgid "fnv:11b7bbf33842fa38"
+msgstr ""
+
+msgctxt "town.107.129.0.name"
+msgid "fnv:fe8e736e3f91fd55"
+msgstr "Palerme"
+
+msgctxt "town.114.79.0.name"
+msgid "fnv:b928111edc4b2d05"
+msgstr "Venise"
+
+#. same: the release has the same text
+msgctxt "town.129.11.0.name"
+msgid "fnv:641c501939c77a11"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.71.99.0.name"
+msgid "fnv:339a12c6b63c357c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.48.89.0.name"
+msgid "fnv:6fae5917d8aaef3f"
+msgstr ""
+
+msgctxt "town.114.54.0.name"
+msgid "fnv:924985461af8c14a"
+msgstr "Varsovie"
+
+#. same: the release has the same text
+msgctxt "town.139.86.0.name"
+msgid "fnv:d4914b4f1e556bbe"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.93.60.0.name"
+msgid "fnv:867093d65b4dfd51"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.123.41.0.name"
+msgid "fnv:bc24fa6152c05b35"
+msgstr ""
+
+msgctxt "town.80.53.0.name"
+msgid "fnv:4687b2b8634b176b"
+msgstr "Hambourg"
+
+#. same: the release has the same text
+msgctxt "town.63.78.0.name"
+msgid "fnv:cbb57d0e13c03ee0"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.78.69.0.name"
+msgid "fnv:68a5aa31927ff470"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.89.82.0.name"
+msgid "fnv:1bedff04652ebc6e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.112.105.0.name"
+msgid "fnv:ca84192bef57ff34"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.105.14.0.name"
+msgid "fnv:7f1ede3809c856c3"
+msgstr ""
+
+msgctxt "town.103.94.0.name"
+msgid "fnv:0bf9f900e5804b1d"
+msgstr "Gênes"
+
+msgctxt "town.136.114.0.name"
+msgid "fnv:ca942474034d2406"
+msgstr "Tarente"
+
+#. same: the release has the same text
+msgctxt "town.91.107.0.name"
+msgid "fnv:bde4b39a38195182"
+msgstr ""
+
+msgctxt "object.74.87.0.sign.text"
+msgid "fnv:780ec41582b73672"
+msgstr ""
+"Au nord vers Paris\n"
+"Au sud vers Nice\n"
+"A l'est vers Zurich"
+
+#. same: the release has the same text
+msgctxt "town.48.66.0.name"
+msgid "fnv:dd2d08ad6da4494e"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.137.27.0.name"
+msgid "fnv:a7725c4778eb9ea4"
+msgstr ""
+
+msgctxt "town.100.42.0.name"
+msgid "fnv:71b1cc4742210a45"
+msgstr "Copenhague"
+
+#. same: the release has the same text
+msgctxt "town.37.34.0.name"
+msgid "fnv:1ac2ba8b087a835d"
+msgstr ""
+
+msgctxt "town.37.54.0.name"
+msgid "fnv:de223b0a1d1dfb3f"
+msgstr "Londres"
+
+msgctxt "object.54.4.0.sign.text"
+msgid "fnv:514677689861adf4"
+msgstr "Félicitations ! Vous êtes arrivé au pôle arctique !"
+
+msgctxt "object.11.119.0.sign.text"
+msgid "fnv:8c631e3f2b303d47"
+msgstr "Vous entrez au Portugal."
+
+msgctxt "object.34.101.0.sign.text"
+msgid "fnv:70f019d015810de8"
+msgstr "Au nord vers la France. Au sud vers l'Espagne et le Portugal."
+
+msgctxt "object.75.74.0.sign.text"
+msgid "fnv:cb805fa7d8a00c57"
+msgstr "A l'ouest vers la France. A l'est vers l'Allemagne."
+
+msgctxt "object.107.52.0.sign.text"
+msgid "fnv:adee662acc9a7a0e"
+msgstr "Bienvenue en Russie du nord. Attention aux cosaques !"
+
+msgctxt "object.89.27.0.sign.text"
+msgid "fnv:c09362f5fb4f4edd"
+msgstr "Bienvenue en Norvège, terre des Vikings !"
+
+msgctxt "object.33.56.0.sign.text"
+msgid "fnv:51fce5ee750ebef3"
+msgstr "Les Iles britanniques"
+
+msgctxt "object.19.40.0.sign.text"
+msgid "fnv:99cc0ac59fc6ddda"
+msgstr "Bienvenue dans l'île verte de l'Irlande."
+
+#. same: the release has the same text
+msgctxt "town.131.67.0.name"
+msgid "fnv:70c087de3ae75326"
+msgstr ""
+
+msgctxt "town.143.47.0.name"
+msgid "fnv:f5b30ced9bebff69"
+msgstr "Moscou"
+
+msgctxt "town.47.137.0.name"
+msgid "fnv:9485e91759f303a0"
+msgstr "Alger"
+
+#. same: the release has the same text
+msgctxt "town.20.135.0.name"
+msgid "fnv:365f4039d49208f0"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:897eb7cbe8b16c5d"
+msgstr "Vous êtes le Jarl des Vikings. Vous êtes submergé par un violent désir de piller et de massacrer. A présent, vous devez mettre la contrée à sac et détruire tous les roitelets locaux. Ceux qui s'opposent à vous ne vous verront plus avant le Walhalla. Gloire à Odin, le Vieux Père. "
+
+msgctxt "event.2.message"
+msgid "fnv:848bc628e5270de2"
+msgstr ""
+"Des rumeurs affirment que les nordiques sont de nouveau apparus sur nos côtes. Voilà l'occasion de saisir des terres pour le royaume franc. Ces irritants Espagnols au sud et les Anglois au nord-ouest vont très certainement essayer de vous arrêter. Nous devrons surtout être prudents en prenant des terres en Italie, afin de ne pas irriter le Pape. Peut-être, en nous introduisant dans les terres latines, pourrons-nous montrer sa faiblesse à Sa Sainteté et déplacer le centre de la chrétienté à Paris. Hum... Une idée à creuser...\n"
+"\n"
+"Vive la France !"
+
+msgctxt "event.3.message"
+msgid "fnv:eeef8b41dff54a05"
+msgstr "Le Pape a appris que des hommes du Nord ont lancé des expéditions le long des côtes continentales et en direction de la Russie. Ces sauvages doivent être arrêtés, et Sa Sainteté a décrété une croisade afin d'étendre jusqu'à eux la parole de Dieu, par Tous les moyens. Capter leur attention ne sera pas facile, mais il a confiance en vous. Dieu le veut ! "
+
+msgctxt "event.4.message"
+msgid "fnv:608c98f3e118e9d8"
+msgstr "Le Nord attaque et menace de répandre l'horreur sur le monde. On ne peut laisser faire ça ! Si vous parveniez à les battre, en saisissant quelques terres au passage, je pense que le Pape réussirait à oublier les moyens employés. Arrêtez les barbares si vous le pouvez, et raflez aussi quelques terres aux Francs pour leur apprendre l'humilité. Nous sommes Ibères, la plus puissante nation du monde. Nous dominerons. "
+
+msgctxt "event.5.message"
+msgid "fnv:3572177a8086d89f"
+msgstr ""
+"Les expéditions du nord ont repris. Ces maudits barbares ravagent les côtes de l'Europe et cette fois nous ne laisserons pas faire sans bouger. Prenez vos armées et écrasez les soldats vikings. Les Russes nous ont déjà offert leur aide.\n"
+"\n"
+"Le plénipotentiaire franc nous a informés qu'aucun Grand-breton ne serait autorisé à mettre le pied sur terre française et que la guerre nous serait déclarée si nous quittions les îles. Je considère cela comme une déclaration de guerre, et cela nous convient. Les Espagnols et les Italiens ne valent pas mieux, et ils en profiteront sûrement pour usurper des terres. Défendons l'Angleterre et son empire. Honni soit qui mal y pense ! "
+
+msgctxt "event.6.message"
+msgid "fnv:d3885d63ba5104fc"
+msgstr "Sa Sainteté le pape bénit ceux qui participeront à la Croisade sacrée."
+
+msgctxt "event.7.message"
+msgid "fnv:1dc4c9457531c8f7"
+msgstr "Une tempête déchaînée balaie les terres et l'océan, et votre sorcier vous affirme que c'est la voix de Thor, ardemment désireux de soutenir votre expansion. Allez de l'avant et gagnez de la gloire et de l'honneur. "
+
+msgctxt "event.8.message"
+msgid "fnv:64445eab9d9ec001"
+msgstr "Une terrible tempête ravage les terres et détruit les moissons partout. La famine guette et les morts sont en nombre affolant. Peut-être est-ce là la punition de Dieu. "
+
+msgctxt "event.9.message"
+msgid "fnv:5a8f2fde13a2ba3d"
+msgstr "12 jours se sont écoulés depuis l'invasion nordique sur nos terres chrétiennes bien-aimées, et ce 13ème jour est bien sombre. Sa Sainteté le pape est tombé malade et rien ne semble capable de le sauver. La chance nous fuit. "
+
+msgctxt "event.10.message"
+msgid "fnv:8e165192f40e5a60"
+msgstr "Depuis deux mois, Sa Sainteté lutte contre la fièvre. La tuberculose le ravage et menace de le renvoyer auprès de Dieu. Le Concile s'est réuni pour choisir un successeur. Vous serez tous informés dès qu'un choix aura été fait. "
+
+msgctxt "event.11.message"
+msgid "fnv:be8749ad1edfd277"
+msgstr "Il paraît que le pape est tombé malade et se meurt. Cela va stimuler nos ennemis à se chamailler plus encore qu'à l'ordinaire. Il est de temps de frapper. Si nous parvenons à mettre Rome à sac, les Chrétiens craindront notre colère et notre puissance. Nous devons rester fidèles aux enseignements d'Odin et de son envoyé. Peut-être, si nous sommes victorieux, Heimdal nous accueillera-t-il au Pont après notre mort, avec de l'hydromel, une salutation et de nombreuses jeunes femmes. "
+
+msgctxt "event.12.message"
+msgid "fnv:9554e693f1225da5"
+msgstr "L'état du Pape s'est aggravé, s'il faut en croire les rumeurs. Nous vivons une époque bien sombre. "

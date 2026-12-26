@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: for sale.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:29ee326160186b8b"
+msgstr "Na sprzedaż"
+
+msgctxt "map.description"
+msgid "fnv:69b02e660056fbfd"
+msgstr "Bogaty władca wystawił na sprzedaż całe swoje królestwo. W trakcie walki z rywalami musisz zgromadzić odpowiednią kwotę, aby wykupić tę ziemię przed nimi. Jest tylko jeden haczyk: nie możesz utracić swojego ojczystego miasta."
+
+msgctxt "object.9.15.0.sign.text"
+msgid "fnv:2f6eca2434537542"
+msgstr ""
+"Na sprzedaż.\n"
+"Cena\n"
+"50637 sztuk złota"
+
+msgctxt "object.11.15.0.guard.proposal"
+msgid "fnv:524dc241b95062dd"
+msgstr "Strażnicy nie przepuszczą nikogo, kto nie ma wystarczającej ilości złota, by kupić zamek. Pozwolą ci przejść za 50637 sztuk złota."
+
+msgctxt "object.11.15.0.guard.progress"
+msgid "fnv:64b7ac766d6e7484"
+msgstr "Ponieważ nie masz 50637 sztuk złota, strażnicy zabraniają ci przejść."
+
+msgctxt "object.11.15.0.guard.completion"
+msgid "fnv:aa906a10177bec99"
+msgstr "Gratulacje! Ten wspaniały zamek może należeć do ciebie za jedyne 50637 sztuk złota.  Czy chcesz go kupić?"
+
+msgctxt "object.14.13.0.sign.text"
+msgid "fnv:6e84042972c154e2"
+msgstr ""
+"Na sprzedaż.\n"
+"Cena\n"
+"50637 sztuk złota"
+
+msgctxt "object.2.2.0.guard.proposal"
+msgid "fnv:6905c683c4d63a41"
+msgstr "Zawartość tej puszki jest niezwykle niebezpieczna. Straże lustrują cię z powątpiewaniem, wreszcie zgadzają się cię przepuścić, gdy osiągniesz 9 poziom doświadczenia."
+
+msgctxt "object.2.2.0.guard.progress"
+msgid "fnv:f9c6c11a18a7e53c"
+msgstr "Tutejsi strażnicy po prostu nie przepuszczają nikogo poniżej 9 poziomu doświadczenia."
+
+msgctxt "object.2.2.0.guard.completion"
+msgid "fnv:45f2af62bb4c31dc"
+msgstr "Straże potwierdzają, iż rzeczywiście jesteś na 9 poziomie. Czy chcesz teraz przejść?"
+
+msgctxt "event.1.message"
+msgid "fnv:cb144e481e140880"
+msgstr "Złodzieje splądrowali twój obóz i uszli z 5037 sztukami złota. Na szczęście nikogo nie zabili. Jednak strata złota to poważny uszczerbek dla twojego skarbca."
+
+msgctxt "event.2.message"
+msgid "fnv:2059a60429e80e5e"
+msgstr "Złodzieje znów zaatakowali twoje miasto. Musi być jakiś sposób na powstrzymanie tych bandytów!"
+
+msgctxt "event.3.message"
+msgid "fnv:4e1e1ca19f3d3929"
+msgstr "Bogaty władca wystawił na sprzedaż swoje królestwo. Planuje panowanie nad większymi krajami i chce pozbyć się tego małego państewka. Żąda za nie 50637 sztuk złota. Zamek jest ukończony. Wieść o ofercie rozchodzi się po całej okolicy: pierwszy bohater, który przyniesie władcy odpowiednią sumę złota, otrzyma zamek. Jest tylko jeden haczyk: nie możesz utracić swego ojczystego miasta."
+
+msgctxt "event.4.message"
+msgid "fnv:d55754f7d6824687"
+msgstr "Pojawia się coraz więcej plotek o szalonej bandzie złodziei, którzy nękają cały region, kradnąc złoto i zabijając tych, którzy nie chcą go oddać. Nakazujesz swym żołnierzom, by mieli oko na wszystkie podejrzane wydarzenia."
+
+msgctxt "event.5.message"
+msgid "fnv:6ba8179f9a2b1fc4"
+msgstr "Posłaniec przynosi okropne wieści. Plotki o bandzie złodziei są prawdą. Zeszłej nocy zaatakowali i wybili całą armię, zdobywając 15037 sztuk złota! Zimny dreszcz przebiega ci po plecach, gdy minutą ciszy czcisz pamięć poległych. Wysyłasz do domu wiadomość, by przygotowali więcej gotowych do walki oddziałów, które mógłbyś zwerbować. W międzyczasie niech stoją na straży w całym królestwie, dniem i nocą, gotowi na niespodziewany atak."

@@ -4,6 +4,7 @@
 #define HOMM3_TIMER_H
 
 #include "fixed_ints.h"
+#include "Platform/Clock.h"
 
 class CTimer
 {
@@ -37,7 +38,7 @@ private:
 inline void CTimer::start()
 {
     if (enabled) {
-        startTime = timeGetTime();
+        startTime = platform::milliseconds();
         _IsRunning = true;
     }
 }
@@ -45,7 +46,7 @@ inline void CTimer::start()
 inline void CTimer::stop()
 {
     if (_IsRunning && enabled) {
-        stopTime = timeGetTime();
+        stopTime = platform::milliseconds();
         _IsRunning = false;
         if (stopTime > startTime)
             elapsedTime = stopTime - startTime;
@@ -58,7 +59,7 @@ inline void CTimer::stop()
 inline const i32 CTimer::elapsed() const
 {
     if (_IsRunning && enabled)
-        return timeGetTime() - startTime;
+        return platform::milliseconds() - startTime;
     return elapsedTime;
 }
 

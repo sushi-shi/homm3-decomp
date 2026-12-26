@@ -1,0 +1,30 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: deluge.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:6584ee7402ff5661"
+msgstr "洪水"
+
+msgctxt "map.description"
+msgid "fnv:a21923f53d14d92a"
+msgstr "雨已經下了好幾個月了，大量雨水沖刷著你大部分的土地，分割了你的王國，現在已有兩個派系起來反抗，企圖奪取原來屬於你的土地，這場叛亂真是令人無法忍受！你必須再次奪回你的統治權。"
+
+msgctxt "event.1.message"
+msgid "fnv:96d3da54574646c1"
+msgstr "過去幾個月來，雨不斷地下著，雨水已經氾濫到所有的土地上，致使你的王國開始分裂，農民很快就起義，兩個其他的派系也在短時間內叛變，他們的目的很簡單，就是將你的王國變成他們的，你必須阻止這些派系造反成功。"
+
+msgctxt "event.2.message"
+msgid "fnv:32ec3cdf1ae8af45"
+msgstr "由於大雨不停，氾濫的洪水已經徹底改變你城堡四周的地形，你非常確定雨水將破壞你的船塢，碼頭上停泊的船隻若沒有全部損毀，大部分也都不保了。你要另找一條道路前往其他派系，必須在這場叛亂嚴重到無法控制之前，趕快加以制止。"
+
+msgctxt "event.3.message"
+msgid "fnv:796f90e98736c080"
+msgstr "搜尋了一個星期都無法找一條通往其他派系的路，你已經放棄了，你最後的機會就是斥候，在派遣斥候上路後，你坐下來休息，等候他們回來。"
+
+msgctxt "event.4.message"
+msgid "fnv:26f15524072e707e"
+msgstr "非常幸運，你的一位斥候帶回了你正需要的資訊，洪水顯然沒有堵住地下通道，那是通往其他派系的唯一途徑，你趕緊集合你的軍隊，前往地下通道。"

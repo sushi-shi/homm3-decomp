@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hold the middle.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:06174a005fb5c07c"
+msgstr "Utrzymać środek"
+
+msgctxt "map.description"
+msgid "fnv:a332c05211364181"
+msgstr "Do centralnego miasta nie jest trudno się dostać, ale czy utrzymasz je na tyle długo, aby wybudować tam kapitol?"
+
+msgctxt "event.1.message"
+msgid "fnv:9d6991684a5736f9"
+msgstr "Czy jesteś w stanie dotrzeć do środkowego miasta i utrzymać je na tyle długo, aby wybudować kapitol?  Masz trzech rywali, którzy zrobią wszystko, byleby tylko do tego nie dopuścić."
+
+msgctxt "event.2.message"
+msgid "fnv:4d7d433041ec77ef"
+msgstr "Wysłani przez jednego z twoich rywali złodzieje kradną drewno i rudę."

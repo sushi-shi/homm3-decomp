@@ -136,7 +136,7 @@ void advManager::SummonBoat(TSkillMastery level)
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT],
-                    who->name);
+                    who->get_name());
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         return;
@@ -227,7 +227,7 @@ void advManager::SummonBoat(TSkillMastery level)
     } else if (gpGame->IsLocalHuman(who->playerOwner)) {
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT],
-                who->name);
+                who->get_name());
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
     }
 
@@ -281,7 +281,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_SCUTTLE_BOAT_FAILED_FORMAT],
-                    who->name);
+                    who->get_name());
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
     }
@@ -308,7 +308,7 @@ void advManager::DimensionDoor(TSkillMastery level)
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT],
-                    who->name);
+                    who->get_name());
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         return;

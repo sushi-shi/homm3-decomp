@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "configurePresets": [
+    {
+      "name": "linux",
+      "displayName": "Linux i686",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux",
+      "cacheVariables": {
+        "HOMM3_PLATFORM": "Linux",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "HOMM3_WARNINGS_AS_ERRORS": "ON",
+        "HOMM3_DATA": "$env{HOMM3_DATA}"
+      }
+    },
+    {
+      "name": "linux64",
+      "displayName": "Linux x86_64",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/build/linux64"
+    },
+    {
+      "name": "mac",
+      "displayName": "Mac application, configured through tools/mac/build.sh",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/mac",
+      "cacheVariables": {
+        "HOMM3_PLATFORM": "Mac",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "11.0",
+        "HOMM3_WARNINGS_AS_ERRORS": "ON",
+        "HOMM3_DATA": "$env{HOMM3_DATA}"
+      }
+    },
+    {
+      "name": "wasm",
+      "displayName": "Browser (wasm32), configured through emcmake",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/wasm",
+      "cacheVariables": {
+        "HOMM3_PLATFORM": "Web",
+        "CMAKE_BUILD_TYPE": "Release",
+        "HOMM3_WARNINGS_AS_ERRORS": "ON",
+        "HOMM3_DATA": "$env{HOMM3_DATA}",
+        "HOMM3_WEB_SDL3": "$env{HOMM3_WEB_SDL3}",
+        "HOMM3_WEB_FFMPEG": "$env{HOMM3_WEB_FFMPEG}",
+        "HOMM3_CHROMIUM": "$env{HOMM3_CHROMIUM}",
+        "HOMM3_WEB_REFERENCE": "$env{HOMM3_WEB_REFERENCE}"
+      }
+    },
+    {
+      "name": "linux-asan",
+      "displayName": "Linux i686 with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/build/linux-asan",
+      "cacheVariables": {
+        "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-sanitize=alignment -fsanitize-recover=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize=alignment -fsanitize-recover=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "linux", "configurePreset": "linux" },
+    { "name": "linux64", "configurePreset": "linux64" },
+    { "name": "mac", "configurePreset": "mac" },
+    { "name": "wasm", "configurePreset": "wasm" },
+    { "name": "linux-asan", "configurePreset": "linux-asan" }
+  ],
+  "testPresets": [
+    { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } },
+    { "name": "linux64", "configurePreset": "linux64", "output": { "outputOnFailure": true } },
+    { "name": "mac", "configurePreset": "mac", "output": { "outputOnFailure": true } },
+    { "name": "wasm", "configurePreset": "wasm", "output": { "outputOnFailure": true, "verbosity": "verbose" } },
+    {
+      "name": "linux-asan",
+      "configurePreset": "linux-asan",
+      "output": { "outputOnFailure": true },
+      "environment": {
+        "ASAN_OPTIONS": "halt_on_error=0:detect_leaks=0",
+        "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=0"
+      }
+    }
+  ]
+}

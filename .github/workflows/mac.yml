@@ -1,0 +1,79 @@
+# Builds the game for both kinds of Mac on GitHub's and runs the tests that
+# need no file of the original game. Only logs and pictures of the window
+# are kept, never the program.
+name: Mac
+
+on:
+  push:
+    branches: [new-world]
+  pull_request:
+    branches: [new-world, 'nw/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Tools
+        run: |
+          pip install --quiet numpy
+          command -v ninja || brew install --quiet ninja
+          sw_vers; uname -m; clang --version | head -1; cmake --version | head -1
+          mkdir -p logs
+      - uses: actions/cache/restore@v4
+        with:
+          path: build/mac-libraries/arm64-x86_64
+          key: mac-libraries-${{ hashFiles('tools/mac/build.sh') }}
+      - name: Build
+        run: |
+          set -o pipefail
+          tools/mac/build.sh --universal -- -k 0 2>&1 | tee logs/build.log
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('build/mac-libraries/arm64-x86_64/versions') != ''
+        with:
+          path: build/mac-libraries/arm64-x86_64
+          key: mac-libraries-${{ hashFiles('tools/mac/build.sh') }}
+      - name: The application stands alone
+        run: |
+          app="build/mac/Game/Heroes III.app"
+          codesign --verify --strict --verbose=2 "$app"
+          plutil -lint "$app/Contents/Info.plist"
+          lipo -archs "$app/Contents/MacOS/Heroes III" | tee logs/architectures.txt
+          grep -q arm64 logs/architectures.txt && grep -q x86_64 logs/architectures.txt
+          otool -L "$app/Contents/MacOS/Heroes III" | tee logs/libraries.txt
+          ! grep -E '^\s' logs/libraries.txt | grep -vE '^\s+(/usr/lib/|/System/Library/)'
+      - name: Tests on this processor
+        run: ctest --preset mac --output-log logs/tests.log
+      - name: Tests as an Intel Mac
+        run: |
+          /usr/bin/arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+          for test in homm3_platform_tests homm3_text_tests; do
+            /usr/bin/arch -x86_64 "build/mac/tests/$test"
+          done
+          SDL_VIDEODRIVER=dummy /usr/bin/arch -x86_64 build/mac/tests/homm3_window 0
+      - name: Pictures of the window
+        run: |
+          build/mac/tests/homm3_window 8 > logs/window.txt 2>&1 & sleep 5
+          screencapture -x logs/window.png; wait $! || true; cat logs/window.txt
+          build/mac/tests/homm3_window 8 full > logs/full-screen.txt 2>&1 & sleep 6
+          screencapture -x logs/full-screen.png; wait $! || true; cat logs/full-screen.txt
+          # Without the installed game the application asks for its folder,
+          # and SDL makes a gentler signal wait for the answer.
+          "build/mac/Game/Heroes III.app/Contents/MacOS/Heroes III" > logs/first-start.txt 2>&1 & sleep 5
+          screencapture -x logs/first-start.png; kill -9 $!; wait $! || true; cat logs/first-start.txt
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: logs

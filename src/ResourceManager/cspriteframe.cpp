@@ -4,6 +4,7 @@
 #pragma hdrstop
 
 #include "csprite.h"
+#include "drawfix.h"
 #include "pcx.h"
 
 // Static mask storage, set by SetPixelFormat before sprite drawing.
@@ -87,6 +88,18 @@ CSpriteFrame::~CSpriteFrame()
 {
     if (map)
         delete[] map;
+}
+
+bool CSpriteFrame::IsImage(i32 method, i32 width, i32 height, i32 croppedWidth,
+                           i32 croppedHeight, i32 croppedX, i32 croppedY,
+                           const TPixel* data, i32 size) const
+{
+    // The cache holds resources of every kind.
+    return get_resType() == RType_sprite
+        && EncodingMethod == method && Width == width && Height == height
+        && CroppedWidth == croppedWidth && CroppedHeight == croppedHeight
+        && CroppedX == croppedX && CroppedY == croppedY
+        && DataSize == size && memcmp(map, data, size) == 0;
 }
 
 // Windows owns the byte array.
@@ -1334,7 +1347,7 @@ void CSpriteFrame::DrawAdvObjImpl(i32 sx, i32 sy, i32 sw, i32 sh,
     if (EncodingMethod == eEncodeGeneralRLE) {
         // Retail bug: The source x argument is sw, as in DrawTile. The
         // game never draws a sprite with this encoding here.
-        DrawCreature(sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip,
+        DrawCreature(HOMM3_FIX_DRAWING ? sx : sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip,
                      flagcolor);
         return;
     }
@@ -1871,7 +1884,7 @@ void CSpriteFrame::DrawTile(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
     if (EncodingMethod == eEncodeGeneralRLE) {
         // Retail bug: The source x argument is sw, as in DrawAdvObjImpl.
         // The game never draws a sprite with this encoding here.
-        Draw(sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped, true);
+        Draw(HOMM3_FIX_DRAWING ? sx : sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped, true);
         return;
     }
     if (EncodingMethod == eEncodeAdvObjRLE) {
@@ -3570,7 +3583,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
                             *out++ = flagcolor;
                             // Retail bug: Advancing by two here makes
                             // long flag runs too wide.
-                            count -= 2;
+                            count -= HOMM3_FIX_DRAWING ? 4 : 2;
                         }
                         if (count > 0) {
                             *out++ = flagcolor;
@@ -3682,6 +3695,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
                         *out = ((*out >> 1) & div2mask)
                              + ((*out >> 2) & div4mask);
                         // Retail bug: Missing out++ after a partial run.
+                        if (HOMM3_FIX_DRAWING)
+                            out++;
                         skip = 4 - count;
                     }
                     else {
@@ -3699,6 +3714,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
                     if (count > 0) {
                         *out = (*out >> 1) & div2mask;
                         // Retail bug: Missing out++ after a partial run.
+                        if (HOMM3_FIX_DRAWING)
+                            out++;
                         skip = 4 - count;
                     }
                     else {

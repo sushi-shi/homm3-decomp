@@ -1,23 +1,20 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
-#include "platform.h"
-#include <bink.h>
-#include <dsound.h>
-#include <Mss.h>
-
 #include "fixed_ints.h"
 #include "basemgr.h"
 #include "kbwin.h"
 #include "sample.h"
 #include "terrain_type.h"
+#include "Platform/Thread.h"
+#include "Platform/Sound.h"
 
 void PollSound();
 
 // The resource supplies the sample bytes. Miles supplies a playback handle.
 struct SAMPLE2 {
     sample* resSample;
-    HSAMPLE playSample;
+    platform::Sample playSample;
 };
 
 // Returned when loading or playing a sample fails.
@@ -46,12 +43,6 @@ void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait = -1);
 void launch_sample(const char* sample_name, i32 max_time = -1,
                    i32 channel = SOUND_CHANNEL_EFFECTS);
 
-// Open can retry with a different sample width if the driver fails.
-enum ESoundBitsPerSample {
-    SOUND_BITS_PER_SAMPLE_8 = 8,
-    SOUND_BITS_PER_SAMPLE_16 = 16
-};
-
 // ConvertVolume scales music and effects with separate settings.
 enum EVolumeType {
     VOLUME_TYPE_SOUND = 100,
@@ -77,37 +68,37 @@ public:
     };
 
     i32 m_mssHandle;
-    HDIGDRIVER ds;
+    platform::SoundDevice ds;
     i32 m_samplesEnabled;
-    HSAMPLE m_sampleHandles[SAMPLE_HANDLE_CAPACITY];
+    platform::Sample m_sampleHandles[SAMPLE_HANDLE_CAPACITY];
     i32 m_sampleNum;
     i8 m_currentTerrainMusic;
     i32 m_playSounds;
     i32 bChangeSounds;
     u8 MP3Playing;
-    CRITICAL_SECTION section_sound_call;
-    CRITICAL_SECTION section_MP3_change;
-    CRITICAL_SECTION section_MP3_name_change;
+    platform::CriticalSection section_sound_call;
+    platform::CriticalSection section_MP3_change;
+    platform::CriticalSection section_MP3_name_change;
 
     soundManager();
 
     ~soundManager()
     {
-        DeleteCriticalSection(&section_sound_call);
-        DeleteCriticalSection(&section_MP3_change);
-        DeleteCriticalSection(&section_MP3_name_change);
+        platform::deleteCriticalSection(&section_sound_call);
+        platform::deleteCriticalSection(&section_MP3_change);
+        platform::deleteCriticalSection(&section_MP3_name_change);
     }
     virtual i32 Open(i32 newPriority);
     virtual void Close();
     virtual i32 Main(message& msg);
     void AllocateSampleHandles();
-    HSAMPLE MemorySample(sample* sPtr);
-    i32 DigitalReport(HSAMPLE inSample, i16 operation);
+    platform::Sample MemorySample(sample* sPtr);
+    i32 DigitalReport(platform::Sample inSample, i16 operation);
     void SwitchAmbientMusic(i32 newMusicFileId);
     void StopAllSamples(i32 bStopMusicToo);
-    void StopSample(HSAMPLE inSample);
-    void WaitSample(HSAMPLE sample, i32 time = -1);
-    void ModifySample(HSAMPLE inSample, i16 sFunction, i32 value);
+    void StopSample(platform::Sample inSample);
+    void WaitSample(platform::Sample sample, i32 time = -1);
+    void ModifySample(platform::Sample inSample, i16 sFunction, i32 value);
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     i32 MusicPlaying();
@@ -130,7 +121,7 @@ extern i32 gbNoSound;
 // Open skips digital driver initialization when set.
 extern i32 gbDontTryDigital;
 
-extern HSTREAM MP3stream;
+extern platform::Music MP3stream;
 
 // Only Water through Underground index ambientFile. Rock has ID 0
 // and leaves the current track playing.

@@ -1,0 +1,168 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: race for ardintinny.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:be12e64411bd2e09"
+msgstr "Wyscig o Ardintinny"
+
+msgctxt "map.description"
+msgid "fnv:f26e00149b1c2bb3"
+msgstr "Ty i czterech innych Lordów ostrzycie sobie zęby na Zatokę Medalionu, przez którą biegnie bardzo dochodowy szlak handlowy. Musisz przejąć Ardintinny - miasto leżące nad zatoką - zanim zrobią to twoi przeciwnicy, ale nie później niż przed upływem sześciu miesięcy."
+
+msgctxt "rumour.1"
+msgid "fnv:46297e27e146d74d"
+msgstr "Istnieją dwie bramy do podziemnego świata."
+
+msgctxt "rumour.2"
+msgid "fnv:74bbe92d995473a0"
+msgstr "Jedyną drogą do Ardintinny jest wyspa, na którą można dotrzeć tylko z pomocą Monolitu."
+
+msgctxt "object.33.42.0.sign.text"
+msgid "fnv:521bcbc61c690a0a"
+msgstr "Koniec Drogi"
+
+msgctxt "object.50.28.0.event.message"
+msgid "fnv:25501f5bb633fb59"
+msgstr "Ogrzewasz przemarzniętą staruszkę. Błogosławi cię i życzy ci wiele szczęścia w następnej bitwie."
+
+#. same: the release has the same text
+msgctxt "town.54.23.0.name"
+msgid "fnv:cfd365bd874d50e3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.109.66.0.name"
+msgid "fnv:d8d5e4a4c05772fc"
+msgstr ""
+
+msgctxt "object.100.61.0.sign.text"
+msgid "fnv:6b2f0998d725c406"
+msgstr "Uważaj na wypadki w okolicy."
+
+msgctxt "object.100.60.0.event.message"
+msgid "fnv:3fd308582d30887d"
+msgstr "Olbrzymia odległość od domu sprawia, że twoi żołnierze tęsknią za rodzinami."
+
+msgctxt "object.100.62.0.event.message"
+msgid "fnv:f17577719f5292a2"
+msgstr "Grupa bandytów okrada cię ze złota i klejnotów!"
+
+msgctxt "object.101.61.0.event.message"
+msgid "fnv:cb4bdec6d01f6132"
+msgstr "Zgubiłeś swój ulubiony talizman, Zajęczą Łapkę!"
+
+msgctxt "object.99.62.0.event.message"
+msgid "fnv:6d1c58b3af6b6e3b"
+msgstr "Podróżujesz po starym cmentarzysku. Morale twoich wojsk spada."
+
+#. same: the release has the same text
+msgctxt "town.115.124.0.name"
+msgid "fnv:b17872df247d94d3"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.27.113.0.name"
+msgid "fnv:d4d79e20c18fb691"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.26.63.0.name"
+msgid "fnv:18662143d9552a47"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.86.41.0.name"
+msgid "fnv:93a51158a03e3339"
+msgstr ""
+
+msgctxt "object.13.34.0.bottle.text"
+msgid "fnv:b87a96758e2fc534"
+msgstr "Uwaga na rafy!"
+
+msgctxt "object.72.110.0.artifact.message"
+msgid "fnv:2289912d4a5279de"
+msgstr "Widzisz wspaniałą kulę magiczną. Czujesz wypełniająca ją moc. Niestety strzeże jej 5 Archaniołów, którzy grają nią w piłkę. Chcesz je zaatakować?"
+
+msgctxt "object.87.22.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Twój nauczyciel zawsze powtarzał, \"Zanim zapuścisz się na nieznane tereny, lepiej przygotuj się do nieoczekiwanej bitwy.\" Z doświadczenia wiesz iż miał rację. Może lepiej zrobić przegląd armii, tak na wszelki wypadek."
+
+msgctxt "object.104.49.0.event.message"
+msgid "fnv:d11b5be91e6a30a4"
+msgstr "Twój nauczyciel zawsze powtarzał, \"Zanim zapuścisz się na nieznane tereny, lepiej przygotuj się do nieoczekiwanej bitwy.\" Z doświadczenia wiesz iż miał rację. Może lepiej zrobić przegląd armii, tak na wszelki wypadek."
+
+msgctxt "object.94.115.0.event.message"
+msgid "fnv:a52824962f65f08e"
+msgstr "Twój nauczyciel zawsze powtarzał, \"Najlepiej podróżować w towarzystwie dużej armii. Nie ma sensu wygrywać bitew jeżeli przegra się wojnę.\" Może lepiej zrobić jednak przegląd armii, tak na wszelki wypadek."
+
+msgctxt "object.43.110.0.event.message"
+msgid "fnv:c17f0e2626344a4e"
+msgstr "Twój ojciec zawsze powtarzał: \"Nie łaź nigdzie bez przygotowania.\" Żył długo i szczęśliwie, głównie chyba dlatego, że sam stosował się do tej zasady. Może czas wziąć sobie do serca radę tego starego pierdziela."
+
+msgctxt "object.60.97.0.event.message"
+msgid "fnv:f63de267bca93bce"
+msgstr "Twój nauczyciel zawsze powtarzał, \"Zanim zapuścisz się na nieznane tereny, lepiej przygotuj się do nieoczekiwanej bitwy.\" Z doświadczenia wiesz iż miał rację. Może lepiej zrobić przegląd armii, tak na wszelki wypadek."
+
+msgctxt "object.93.128.1.event.message"
+msgid "fnv:9cd92c8e0f593d4b"
+msgstr "Twoje wojska tęsknią za świeżym powietrzem i słońcem. Wszyscy powoli tracą nadzieję, że ujrzą jeszcze kiedyś powierzchnię."
+
+msgctxt "object.92.128.1.event.message"
+msgid "fnv:cd79262b95f5c467"
+msgstr "Twoje wojska tracą nadzieję na szczęśliwe zakończenie tej wyprawy."
+
+msgctxt "event.1.message"
+msgid "fnv:3e932976a1621503"
+msgstr "W Ardintinnach wybuchła rewolta, mieszkańcy powiesili Lorda Thormisa. Teraz ludność kontrolując bogactwo płynące przez Zatokę Medalionu ogłosiła niepodległość. Król Magdor ogłosił, że Lord, który odbije miasto, przejmie kontrolę nad Zatoką Medalionu."
+
+msgctxt "event.2.message"
+msgid "fnv:a6b6cd48285d1f22"
+msgstr "Ty i czterej inni lordowie walczycie o to, kto pierwszy dotrze do Ardintinny. Według twoich szpiegów Ardintinny otaczają dwa rozległe łańcuchy górskie porośnięte gęstym lasem."
+
+msgctxt "event.3.message"
+msgid "fnv:66c1417f664413fc"
+msgstr "Twój doradca sugeruje, że powinieneś szybko zająć się swoimi ziemiami. Ostatnie powstania i kłopoty utrudniły pracę w kopalniach. Powinieneś wysłać kogoś, kto zmusi chłopów do ciężkiej pracy. Trzeba również zbadać, czy istnieją miejsca, gdzie mógłbyś zwerbować więcej wojska na swoją wycieczkę do Ard"
+
+msgctxt "event.4.message"
+msgid "fnv:7a7349ab827a8f9b"
+msgstr "Zwiadowcy powrócili z doniesieniami o niepokojących wydarzeniach! Kiedy nie było cię w pałacu niektóre stworzenia stały się bardzo zuchwałe i wkroczyły na twój teren. To bardzo niegrzecznie z ich strony!"
+
+msgctxt "event.5.message"
+msgid "fnv:3d7a1c598e6bc46e"
+msgstr "Szybko wysyłasz szpiegów, aby dowiedzieli się czegoś więcej o monolitach. Zawsze dobrze wiedzieć wcześniej, czy potrzebujesz dziewicy, cielca, czy może czegoś innego, aby zyskać dostęp do ich mocy. Musisz sprzedać trochę zapasów, aby było cię stać na tę niewielką operację."
+
+msgctxt "event.6.message"
+msgid "fnv:7b4090a63e2ea32a"
+msgstr "Odkrywając, że istnieje możliwość odnalezienia skarbu na pełnym morzu, wysyłasz flotę statków na badania wzdłuż twojego wybrzeża. Po twojej głowie \"pływają\" wizje statków wyładowanych po brzegi złotem. Natychmiast każesz wybudować sześć nowych okrętów."
+
+msgctxt "event.7.message"
+msgid "fnv:3cd723a86e4551db"
+msgstr "Do portu zawija jeden poważnie uszkodzony statek. Natknęli się na silne wiatry i straszną pogodę, która rzuciło całą flotę na skały. Złożyli raport o dziwnym wirze, który zniósł ich do Zatoki Medalionu. Niestety, nie ma tam absolutnie żadnego miejsca, gdzie można by było przybić do brzegu."
+
+msgctxt "event.8.message"
+msgid "fnv:5214fe7e753539b3"
+msgstr "Twoi zwiadowcy jeszcze nie wrócili, choć droga od monolitów nie powinna zająć im tak dużo czasu. Wszystko, co mieli zrobić, to ocenić, czego należy użyć, aby przenieść wojska przez monolity. Gdzie mogli się podziać?"
+
+msgctxt "event.9.message"
+msgid "fnv:5e5da60ed4392eb0"
+msgstr "Lada dzień powinni wrócić zwiadowcy..."
+
+msgctxt "event.10.message"
+msgid "fnv:85d220ba0d9d300b"
+msgstr "Jeszcze jeden z twoich pechowych okrętów wrócił do portu. Ten jest załadowany drogocennymi kryształami. Jakoś pokonał rafy i powrócił do domu. Na północnym zachodzie znalazł niewielką wyspę obfitującą w kryształy."
+
+msgctxt "event.11.message"
+msgid "fnv:4fd5f32b5a0a71f9"
+msgstr "Ze strony zwiadowców cisza, i nawet echo nie odpowiada. Z tego powodu nie możesz spokojnie spać w nocy."
+
+msgctxt "event.12.message"
+msgid "fnv:267b8693730ce2b5"
+msgstr "Jeden zwiadowca trafił wreszcie do domu. Niestety, stracił większość swoich ludzi i wszystkie pieniądze. \"Podróżowaliśmy po różnych królestwach, ale nigdy nie dotarliśmy do Ardintinny. Jak widzisz, tylko głupie szczęście pozwoliło nam wrócić do domu\". Nie na taką wiadomość czekałeś."
+
+msgctxt "event.13.message"
+msgid "fnv:84eaffd752b6b772"
+msgstr "Po długim czasie do domu wrócił jeszcze jeden zwiadowca, zakładasz, że to już ostatni. Udało mu się dotrzeć do Ardintinny! Z odrobiną szczęścia i tylko dzięki niemu, można dotrzeć na centralną wyspę, która prowadzi do Ardintinny. Lepiej jednak przygotuj się dobrze do drogi, bo jest ona silnie strzeż"

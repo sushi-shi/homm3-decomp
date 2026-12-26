@@ -1,0 +1,206 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: neutral1.h3c\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (French)\n"
+
+msgctxt "campaign.name"
+msgid "fnv:8c8797d26038e7b2"
+msgstr "Malheur au Vaincu"
+
+msgctxt "campaign.description"
+msgid "fnv:7490b71634d13778"
+msgstr "En temps de crise, votre démarche de mercenaire vous aide grandement. Avec l'éffondrement d'Erathia sous l'impact de l'attaque Nighon à l'est, une opportunité s'ouvre pour l'obtention de nouvelles terres à l'ouest. Les terres d'Erathia sont à nous!"
+
+msgctxt "scenario.1.region"
+msgid "fnv:3f799f296f5306cd"
+msgstr "Le Roi Tralossk de Tatalia vous propose un contrat de mercenaire. Il désire que sa nation soit constituée d'autre chose que de marécages. Profitant des événements qui ont récemment perturbés Erathia, il a décidé qu'il était grand temps d'étendre les frontières de Tatalia."
+
+msgctxt "scenario.1.prologue"
+msgid "fnv:25ae2a62e083e599"
+msgstr "Vous aviez vu juste, noble seigneur. La mort du roi Gryphonheart devrait vous permettre d'exprimer pleinement vos talents de mercenaire. Un émissaire du roi Tralossk est arrivé de Tatalia. Les escarmouches étaient autrefois fréquentes le long de la frontière occidentale d'Erathia, mais voilà vingt ans qu'un cessez-le-feu a été conclu. Le roi Gryphonheart n’est plus et l’entente a disparu avec lui. Les armées de Tatalia n'ont jamais fait preuve de grands talents offensifs ; en revanche, si elles parvenaient, par leur nombre, à conquérir Erathia, elles sauraient sans aucun doute tenir ces positions. La population de Tatalia ne cesse de croître, elle a donc cruellement besoin d'étendre ses territoires et il lui faut donc des généraux capables de mener ses héros vers la victoire. "
+
+msgctxt "scenario.2.region"
+msgid "fnv:8e4107c4b5e14ef2"
+msgstr "Le Duc Winston Boragus, dirigeant de Krewlod, vous a offert un contrat de mercenaire qui nécessitera que vous accomplissiez un certain nombre de raids dans les territoires d'Erathia. L'objectif est de réussir à amasser suffisamment d'or pour permettre aux armées de Krewlod d'acheter ce dont elles auront besoin pour... faire d'autres choses."
+
+msgctxt "scenario.2.prologue"
+msgid "fnv:062aa382b50a18cc"
+msgstr "Vos grandes qualités ont attiré l’attention des barbares de Krewlod. Leurs affrontements avec les forces Erathiennes le long de la frontière orientale sont devenus légendaires. Beaucoup estiment d'ailleurs que ces escarmouches ont permis aux soldats d'Erathia de s'aguerrir. Récemment, un de ces accrochages s'est pourtant conclu par une large victoire et la capture de nombreux prisonniers. Ils ont ainsi confirmé nos soupçons : le roi Gryphonheart a emporté l'âme d'Erathia dans sa tombe. Votre mission consiste à vous emparer rapidement des territoires limitrophes. Dès que les barbares de Krewlod disposeront des ressources nécessaires, la guerre pourra être envisagée. Pour l'instant, vous devrez agir seul. Si vous veniez à être capturé, Krewlod nierait toute implication. "
+
+msgctxt "scenario.3.region"
+msgid "fnv:05483c0ef3704640"
+msgstr "Le Roi Tralossk de Tatalia et le Duc Boragus de Krewlod ont tous les deux fait appel à vos services. Les deux nations ont l'intention de réclamer la dernière bande de terre qui sépare leurs pays. Ironiquement, cette terre n'a pas une très grande valeur. Vous allez devoir choisir votre camp. Et personne ne pourra faire ce choix pour vous."
+
+msgctxt "scenario.3.prologue"
+msgid "fnv:c540e7a838fa1b92"
+msgstr "Des émissaires de Tatalia et de Krewlod se disputent vos services une fois de plus. Chacun revendique la bande de terre Erathienne qui sépare leurs deux contrées. Il reste peu de châteaux dans les environs et la résistance d’Erathia n’est de nos jours rien plus que symbolique. Les affrontements les plus féroces auront donc lieu entre Tatalia et Krewlod. Ironie de l'histoire, ces terres n’ont quasiment aucune valeur, l'enjeu est purement frontalier. Tatalia cherche à s’étendre jusqu'aux collines et Krewlod veut les empêcher d'atteindre sa frontière septentrionale. Quelle que soit votre décision, le Camp adverse vous considèrera comme un traître. Faites le bon choix, soyez du côté des vainqueurs. Votre vie est en jeu. "
+
+msgctxt "scenario.1.map.name"
+msgid "fnv:ea08900706ea7bbb"
+msgstr "Les Régions Frontalières"
+
+msgctxt "scenario.1.map.description"
+msgid "fnv:7742d38f0c3c9482"
+msgstr "Vous devez prendre le contrôle de toutes les mines. Sur ce scénario, vos Héros ne peuvent pas dépasser le niveau 12, mais les 8 meilleurs seront à votre disposition pour le scénario final de la campagne."
+
+msgctxt "scenario.1.object.48.25.0.sign.text"
+msgid "fnv:504446ff3dea4864"
+msgstr "Bienvenue à Tatalia."
+
+msgctxt "scenario.1.object.49.28.0.sign.text"
+msgid "fnv:3f3452d8f499fd2e"
+msgstr "Bienvenue en Erathia."
+
+msgctxt "scenario.1.object.27.24.0.sign.text"
+msgid "fnv:bec4af230a5ab9c3"
+msgstr "Sixième Temple de Tatalia"
+
+msgctxt "scenario.1.object.9.28.0.sign.text"
+msgid "fnv:b2a58fb942691736"
+msgstr "Chez Abdul - Engins de Siège. Articles ni repris ni échangés."
+
+msgctxt "scenario.1.object.60.11.0.sign.text"
+msgid "fnv:e2bb7bf3e29c8be1"
+msgstr "Village Saurien - Visiteurs Indésirables"
+
+msgctxt "scenario.1.object.32.8.0.monster.message"
+msgid "fnv:30fa5414a763402f"
+msgstr "Ces Gnolls en ont assez de monter la garde devant cette tente. Aussi, après concertation, ils décident de rejoindre votre armée."
+
+msgctxt "scenario.1.object.10.9.0.sign.text"
+msgid "fnv:7f721677b47ff7a3"
+msgstr "Vaisseau Royal - Réservé aux Ambassadeurs"
+
+msgctxt "scenario.1.object.42.19.0.event.message"
+msgid "fnv:a2a16b88c9696311"
+msgstr "Un groupe de Gnolls apparaît. Ils s'avancent tranquillement et leur chef vous remet une missive officielle: \" Ces soldats serviront vaillamment Tatalia, ordonnez et ils obéiront. Signé: Roi Tralossk.\""
+
+msgctxt "scenario.1.object.44.64.0.sign.text"
+msgid "fnv:8132de6365bf9edd"
+msgstr "Abdul - Centre d'Entraînement au Combat   Soyez les Bienvenus"
+
+msgctxt "scenario.1.object.57.71.0.event.message"
+msgid "fnv:0f6e39c1ae5344bd"
+msgstr "Cette route s'enfonce jusqu'au coeur d'Erathia, mais il serait avisé de vous assurer d'abord du contrôle total de cette région avant de vous aventurer plus loin."
+
+msgctxt "scenario.1.object.31.47.0.sign.text"
+msgid "fnv:47d5951704cf3648"
+msgstr "Marais des Fées - Ne Pas Déranger"
+
+msgctxt "scenario.1.event.1.message"
+msgid "fnv:540ac1cfc6b33c64"
+msgstr "La mission première que vous à confié le Roi Tralossk est simple: emparez-vous de toutes les mines de la région afin d'assurer aux armées de Tatalia les ressources nécessaires à une attaque d'envergure contre Erathia."
+
+msgctxt "scenario.1.event.2.message"
+msgid "fnv:656e87d1ad84b605"
+msgstr "Les nouvelles sont hélas mitigées. Les avant-postes Erathiens sont quasiment déserts en raison du conflit qui fait rage à l'est ; en revanche, ils sont en mesure d'acheminer des renforts avec une extrême rapidité. Ne perdez donc pas de temps."
+
+msgctxt "scenario.1.event.3.message"
+msgid "fnv:8632a03ed9bbc454"
+msgstr "Si vous parvenez à éliminer toute opposition dans la région, vous serez ensuite en mesure d'accomplir aisément votre mission..."
+
+msgctxt "scenario.2.map.name"
+msgid "fnv:d10a48483c3e7a2f"
+msgstr "La Ruée Vers l'Or"
+
+msgctxt "scenario.2.map.description"
+msgid "fnv:3a30241b192c7579"
+msgstr "Vous devez accumuler un trésor de 200 000 pièces d'or. Sur ce scénario, vos Héros ne peuvent pas dépasser le niveau 12, mais les 8 meilleurs seront à votre disposition pour le scénario final de la campagne."
+
+msgctxt "scenario.2.event.1.message"
+msgid "fnv:11c007dccf6ec0ee"
+msgstr "Leurs escarmouches avec les forces Erathiennes sur la frontière orientale sont devenues légendaires. D'aucuns estiment qu'elles ont permis aux soldats d'Erathia de s'aguerrir. Pourtant, un de ces accrochages s'est récemment soldé par une large victoire et la capture de nombreux prisonniers."
+
+msgctxt "scenario.2.event.2.message"
+msgid "fnv:5df44a252d86205e"
+msgstr "Ils ont ainsi confirmé nos soupçons: le roi Gryphonheart a emporté l'âme d'Erathia dans sa tombe. Votre mission consiste à vous emparer rapidement des territoires limitrophes. Dès que les barbares de Krewlod disposeront des ressources nécessaires, la guerre pourra être envisagée."
+
+msgctxt "scenario.2.event.3.message"
+msgid "fnv:779778cab7e32064"
+msgstr "Pour l'instant, vous devrez agir seul. Si vous veniez à être capturé, Krewlod nierait toute implication."
+
+msgctxt "scenario.2.event.4.message"
+msgid "fnv:5cd95180e61313fb"
+msgstr "Nous savons nous montrer généreux, alors montrez-vous ambitieux. Le Duc estime qu'il faut 200.000 Or à Krewlod pour financer une entreprise d'envergure. Bonne chance."
+
+#. same: the release has the same text
+msgctxt "scenario.3.map.name"
+msgid "fnv:cf00e18fd595501a"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.map.description"
+msgid "fnv:9d886f115f428c98"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.46.66.0.sign.text"
+msgid "fnv:38b8d319d1f4f28c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.60.16.0.sign.text"
+msgid "fnv:a7a1358c04d32daa"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.96.43.0.sign.text"
+msgid "fnv:1b72f59484ee91e2"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.87.57.0.sign.text"
+msgid "fnv:1ec33d737937ed15"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.43.66.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.76.15.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.50.14.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.object.27.60.0.event.message"
+msgid "fnv:563cc96021644a9c"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.1.message"
+msgid "fnv:f17dd08912b73556"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.2.message"
+msgid "fnv:0d4caa8eb3324ab9"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.3.message"
+msgid "fnv:73e98e97c976d470"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.4.message"
+msgid "fnv:93ede996bb72d18f"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.5.message"
+msgid "fnv:4900b4e9dc2459d8"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "scenario.3.event.6.message"
+msgid "fnv:78a51ecf64105820"
+msgstr ""

@@ -28,5 +28,7 @@ struct TAdvObjectTypeTraits {
 extern const TAdvObjectTypeTraits* akAdvObjectTypeTraits;
 
 void InitializeAdvObjectTypeTraitsTable();
+// Take the names of the selected language; keep the other traits.
+void RefreshAdvObjectTypeNames();
 
 #endif

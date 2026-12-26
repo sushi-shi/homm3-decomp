@@ -1,0 +1,82 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: gorlam's tentacle swampland.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:669c309116b19204"
+msgstr "荒原苍茫"
+
+msgctxt "map.description"
+msgid "fnv:edd13988742ce9da"
+msgstr "这片无尽的沼泽死气沉沉，土地贫瘠，几乎没什么资源。作为新近迁徙到这个地方的两个领主之一，你必须不惜一切保住这里仅存的一点资源，否则将无立足之地。"
+
+msgctxt "rumour.1"
+msgid "fnv:9aae3125c9ba18fd"
+msgstr "据说在这个沼泽地里呆过的居民曾经把一些资源埋藏起来。"
+
+msgctxt "rumour.2"
+msgid "fnv:65bf86b55703018e"
+msgstr "据说曾经在蜥蜴人大战中大显神威的一件神器就被埋在这片沼泽中的某个地方。"
+
+msgctxt "object.21.41.0.monster.message"
+msgid "fnv:62e49a371d97d847"
+msgstr "这些猎犬身后好象有一堆硫磺。"
+
+msgctxt "object.45.25.0.monster.message"
+msgid "fnv:a1dc98d13e62c068"
+msgstr "鹰身女妖的老巢原来是用金子做的。"
+
+msgctxt "object.20.8.0.event.message"
+msgid "fnv:00f3fb78521a0ad6"
+msgstr "看来过去那些居民把一部分资源都埋在一个浅坑里了。你很容易就能找到！"
+
+msgctxt "object.39.46.0.event.message"
+msgid "fnv:a7f421307cdacb2d"
+msgstr "海盗们突然一拥而上，抢走你的一部分黄金，然后立刻消失在茫茫的大海上。"
+
+msgctxt "object.2.29.0.event.message"
+msgid "fnv:021ad4a441dd0f93"
+msgstr "你发现沙堆里半掩半埋着一双靴子。"
+
+msgctxt "object.61.15.0.event.message"
+msgid "fnv:7143fa3b01b227ae"
+msgstr "你发现在一块松软的泥地下埋着一些资源。"
+
+msgctxt "object.25.55.0.event.message"
+msgid "fnv:ab171ffb9e082f14"
+msgstr "在狼人骷髅附近的沙堆里，你挖出一副曾经是蜥蜴人大战中酋长使用的连枷。"
+
+msgctxt "object.31.29.0.event.message"
+msgid "fnv:8b8227eb256072dc"
+msgstr "你在岩石的下面发现一些有价值的东西。"
+
+msgctxt "object.30.29.0.monster.message"
+msgid "fnv:f053710f050d31d0"
+msgstr "当吸血鬼向你攻击时，你意识到它们是在保卫一些有价值的东西。但你这时候什么也看不到。"
+
+msgctxt "object.34.20.0.monster.message"
+msgid "fnv:dfcd326ea9ec116f"
+msgstr "其中一个天使警告你，“我们是光明力量守护地下城之门的卫兵。任何人不准通过。”"
+
+msgctxt "event.1.message"
+msgid "fnv:33d44b96c03f76e7"
+msgstr "当你在四周巡视时，意外找到一些木材和矿石。"
+
+msgctxt "event.2.message"
+msgid "fnv:c6291e9a0a7c2e6c"
+msgstr "如果你不能在三个月内保住这里的资源，就会被这里的人民赶出城堡。"
+
+msgctxt "event.3.message"
+msgid "fnv:c71748e9965ffcb4"
+msgstr "你在地上捡到一张类似魔法手稿的纸片。仔细一看，原来是推销这块沼泽地的广告。这种骗人的东西，自己就是因为上了别人的当才来到这个鬼地方。你气愤地把它撕成碎片。"
+
+msgctxt "event.4.message"
+msgid "fnv:7f37139923f6d38a"
+msgstr "你的债主们要你保证他们能够得到足够的回报。你只得照办。"
+
+msgctxt "event.5.message"
+msgid "fnv:5e3a5555b3ebe318"
+msgstr "你妻子的父母到你的城堡来度假，可没过几天就仓皇逃走了。这时你才闻到了城堡中所弥漫的垃圾腐烂的臭味。"

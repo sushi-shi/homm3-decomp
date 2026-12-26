@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Language: zh-tw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: island of fire.h3m\n"
+"X-Origin: the Traditional Chinese Shadow of Death 3.2 (April 2001)\n"
+
+msgctxt "map.name"
+msgid "fnv:6b6f4e4d1fc5aa9b"
+msgstr "火之島"
+
+msgctxt "map.description"
+msgid "fnv:6dfce6eeb04ca5aa"
+msgstr "魔王曼佛斯和他的狐群狗黨已經定居在東南方的島嶼上，請在他的勢力腐蝕整個區域之前消滅他。"
+
+msgctxt "rumour.1"
+msgid "fnv:67b04a5e4fc378af"
+msgstr "有些天使住在附近的峽谷裡，他們也許會幫助你對抗這些魔王？"
+
+msgctxt "object.39.64.0.event.message"
+msgid "fnv:6b649a6f9d083fba"
+msgstr "嗯喔....魔王經過了草原，看樣子有些猛獸已經使他改道了。"
+
+msgctxt "object.0.27.0.event.message"
+msgid "fnv:f6a0d7b52a36f4f1"
+msgstr "有位老人蹣跚地走向你，他說他肚子餓，你給他一些食物之後，他告訴你在這個峽谷裡有天使，你或許可以尋求他們的協助。"
+
+msgctxt "object.63.42.0.monster.message"
+msgid "fnv:b0675b5ae9317ccd"
+msgstr "曼佛斯和他的狐群狗黨擋住了你的軍隊並對你展開攻擊，就是現在，打敗曼佛斯，這塊土地就得救了！"
+
+msgctxt "object.66.22.0.sign.text"
+msgid "fnv:fb6eedc419e03373"
+msgstr "「尊敬死者」"
+
+msgctxt "object.5.25.0.monster.message"
+msgid "fnv:dd6afc7a6d4fc30b"
+msgstr "天使已經決定要幫助你對抗魔王了。"
+
+msgctxt "object.36.27.0.event.message"
+msgid "fnv:929a95c1d7c4124f"
+msgstr "魔王在此區域附近出沒，看起來它們正在沿海地區搜索。"
+
+msgctxt "event.1.message"
+msgid "fnv:3816d193798b7fdf"
+msgstr "精靈斥候告訴你，魔王要花大約4個月的時間才會積聚足夠的軍隊橫掃此區域。你必須要儘快除掉曼佛斯，阻止這件事發生。"
+
+msgctxt "event.2.message"
+msgid "fnv:1f3cd4fb1e13d915"
+msgstr "魔王的影子不知不覺地靠近了，你沒有多少時間可以除掉曼佛斯、拯救這塊土地了。"

@@ -4,9 +4,6 @@
 #include "text.h"
 
 #include <algorithm>
-#ifdef _WIN32
-#include <direct.h>
-#endif
 #include <string.h>
 #include <strstream>
 
@@ -56,6 +53,9 @@ public:
 #include "textresource.h"
 #include "town.h"
 #include "winmgr.h"
+#include "Platform/File.h"
+#include "Platform/Folder.h"
+#include "Platform/Sound.h"
 
 // The event building index is remapped before this lookup.
 const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
@@ -842,7 +842,7 @@ std::string t_crossover_options::get_right_click_text(t_campaign_header& campaig
     campaign.get_map_header(scenario, mapHeader);
     return format_string(
         (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT],
-        mapHeader.Name.c_str());
+        mapHeader.Name.shown(MAP_TEXT_NAME, campaign.get_map(scenario)));
 }
 
 // A negative selection uses the first player's slot.
@@ -924,9 +924,10 @@ std::string t_start_hero_options::get_right_click_text(t_campaign_header& campai
 
 i32 t_start_hero_options::get_start_position(i32 which) const
 {
-    // Retail bug: the briefing asks with -1 before a hero is chosen. This
-    // then reads memory before the list, so the ally and enemy flags can be
-    // wrong or the game can crash. The crossover list above checks for this.
+    // A briefing opens without a choice. The original then reads the player
+    // in front of the list for its flags, whatever is there.
+    if (which < 0)
+        which = 0;
     return m_choices[which].m_player;
 }
 
@@ -1703,10 +1704,12 @@ bool t_campaign_header::open()
     // Retail bug: the game records the current directory but always
     // changes to ".." afterward, even if entering "maps" failed.
     char currentDirectory[200];
-    getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("maps");
-    fileBuf->open(m_fileName.c_str(), std::ios::in | std::ios::binary);
-    chdir("..");
+    platform::currentFolder(currentDirectory, sizeof(currentDirectory));
+    platform::changeFolder("maps");
+    char hostPath[_MAX_PATH];
+    if (platform::resolvePath(m_fileName.c_str(), hostPath, sizeof(hostPath)))
+        fileBuf->open(hostPath, std::ios::in | std::ios::binary);
+    platform::changeFolder("..");
     if (fileBuf->is_open()) {
         m_stream = fileBuf;
     } else {
@@ -1737,7 +1740,7 @@ bool t_campaign_header::open()
         }
         m_regionMap = read_uchar(&streamFile);
         m_campaignName = read_string32(&streamFile);
-        if (m_campaignName.length() == 0)
+        if (m_campaignName.empty())
             m_campaignName = (*GameText)[GENERAL_TEXT_UNNAMED];
         m_campaignDesc = read_string32(&streamFile);
         m_variableDifficulty = read_char(&streamFile) != 0;
@@ -1797,7 +1800,7 @@ void t_campaign_header::compute_scenario_flags(bool* available)
     }
 }
 
-void t_scenario::show_movie(bool epilogue)
+void t_scenario::show_movie(bool epilogue, const TMapOfText& map)
 {
     t_campaign_movie* text;
     if (epilogue)
@@ -1806,12 +1809,13 @@ void t_scenario::show_movie(bool epilogue)
         text = m_prologue;
     if (text == NULL)
         return;
-    text->play();
+    text->play(text->m_subtitles.shown(
+        epilogue ? MAP_TEXT_EPILOGUE : MAP_TEXT_PROLOGUE, map));
 }
 
 // Wait for the movie, narration and subtitles to finish. Either mouse
 // button or any key except F4 skips the rest.
-void t_campaign_movie::play()
+void t_campaign_movie::play(const char* subtitles)
 {
     if (m_video < 0)
         return;
@@ -1849,7 +1853,7 @@ void t_campaign_movie::play()
     const i32 STRIP_HEIGHT = 82;
     const i32 STRIP_X = 96;
     const i32 STRIP_Y = 510;
-    i32 textHeight = bigFont->LineLength(m_subtitles.c_str(), STRIP_WIDTH)
+    i32 textHeight = bigFont->LineLength(subtitles, STRIP_WIDTH)
                       * bigFont->fs.height;
     Bitmap16Bit* strip = NULL;
     i32 scrollY = 0;
@@ -1876,7 +1880,7 @@ void t_campaign_movie::play()
     gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH,
                                             SCREEN_HEIGHT, 0);
 
-    if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {
+    if (*subtitles && (gConfig.VideoSubtitles || !speechName)) {
         if (textHeight < STRIP_HEIGHT)
             textHeight = STRIP_HEIGHT;
         strip = new Bitmap16Bit(STRIP_WIDTH,
@@ -1884,7 +1888,7 @@ void t_campaign_movie::play()
         if (!strip)
             MemError();
         strip->FillRect(0, 0, strip->GetWidth(), strip->GetHeight(), 0);
-        bigFont->DrawBoundedString(m_subtitles.c_str(), strip, 0, 0,
+        bigFont->DrawBoundedString(subtitles, strip, 0, 0,
                                      strip->GetWidth(), strip->GetHeight(),
                                      font::TColor(g_campaignSubtitleColor), font::CENTER_JUSTIFIED);
     }
@@ -1984,8 +1988,8 @@ void t_campaign_movie::play()
                     if (speechDone)
                         speechEnd = GameTime::Get();
                 }
-            } else if (music && AIL_stream_status(MP3stream)
-                                    != SMP_PLAYING) {
+            } else if (music && platform::musicStatus(MP3stream)
+                                    != platform::soundPlaying) {
                 // Retail bug: at the lowest music volume the half is zero,
                 // so the film has no music.
                 gConfig.musicOn /= 2;
@@ -2039,7 +2043,7 @@ void t_campaign_header::show_movie(i32 which, bool epilogue)
 {
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
     t_scenario* scenario = m_scenarios[which];
-    scenario->show_movie(epilogue);
+    scenario->show_movie(epilogue, get_map(which));
 }
 
 void t_campaign_header::start_scenario(

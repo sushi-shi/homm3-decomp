@@ -12,6 +12,9 @@
 #include "armygrp.h"
 #include "bitmap16.h"
 #include "cmbtmgr.h"
+#include "drawfix.h"
+#include "drawprobe.h"
+#include "redrawcheck.h"
 #include "combatwindow.h"
 #include "creaturetype.h"
 #include "csprite.h"
@@ -35,6 +38,8 @@
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"
+#include "language.h"
+#include "Platform/Sound.h"
 
 static i32 handle_sacrifice_beneficiary(message& msg);
 static i32 HandleCastSacrifice(message& msg);
@@ -71,7 +76,7 @@ SpellID combatManager::ViewSpells() const
             && Heroes[i]->IsWieldingArtifact(eArtifactOrbOfInhibition)) {
             NormalDialog(
                 format_string(
-                    (*GameText)[GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT], Heroes[i]->name,
+                    (*GameText)[GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT], Heroes[i]->get_name(),
                     akArtifactTraits[eArtifactOrbOfInhibition].m_name)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT);
@@ -107,7 +112,7 @@ SpellID combatManager::ViewSpells() const
                 std::string msg = format_string(
                     (*GameText)[GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT],
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
-                    Heroes[currControl]->name);
+                    Heroes[currControl]->get_name());
                 NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
                 return eSpellNone;
             }
@@ -425,7 +430,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
             giNextActionExtra = spellToCast;
         } else {
             sprintf(gText, (*GameText)[GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT],
-                    Heroes[currControl]->name,
+                    Heroes[currControl]->get_name(),
                     GetArmyName(SummonedElemental[currControl]),
                     Heroes[currControl]->IsMale()
                         ? (*GameText)[GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN]
@@ -614,7 +619,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
     i32 mana_cost = 0;
     if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
-            sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->name);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->get_name());
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             return;
         }
@@ -750,7 +755,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             if (hex < 0)
                 break;
 
-            HSAMPLE place_sample;
+            platform::Sample place_sample;
             if (!IsQuickCombat())
                 place_sample = gpSoundManager->MemorySample(sample2b);
 
@@ -803,7 +808,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             if (hex < 0)
                 break;
 
-            HSAMPLE place_sample;
+            platform::Sample place_sample;
             if (!IsQuickCombat())
                 place_sample = gpSoundManager->MemorySample(sample2b);
 
@@ -1462,7 +1467,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT],
                     previous_skill - target->sMonInfo.defenseSkill);
             mainWindow->combat_message(
-                format_string("Acid breath reduces the defense of the %s by %i",
+                format_string(language::Tr("combat.acid_breath"),
                               target->GetName(),
                               previous_skill - target->sMonInfo.defenseSkill)
                     .c_str(),
@@ -2548,6 +2553,7 @@ void combatManager::Armageddon(i32 level, i32 power)
                 }
             }
             UpdateCombatArea();
+            HOMM3_CHECK_BUFFER("Armageddon");
         }
     }
 
@@ -3008,6 +3014,7 @@ void combatManager::DoBolt(i32 bHandleResets, i32 iSourceX, i32 iSourceY,
             iDelayTil = GameTime::NextFrameTime(iDelayTil, iDelay);
             gpWindowManager->UpdateScreen(updTLX, updTLY,
                 updBRX - updTLX + 1, iUpdBRY - updTLY + 1);
+            HOMM3_CHECK_COMBAT_BUFFER("DoBolt");
 
             for (i = 0; i < iMaxBolt; i++)
                 if (!bolts[i].m_atDestination)
@@ -3449,6 +3456,8 @@ found:
     for (i32 frame = 0; frame < 16; frame++) {
         mirror->xSpecialMod = dx * (16 - frame) / 16;
         mirror->ySpecialMod = dy * (16 - frame) / 16;
+        // The image leaves its original's place, shadow over shadow.
+        HOMM3_PROBE_PAUSE(frame == 0);
         DrawFrame(true, true, false, BASE_COMBAT_ANIMATION_PERIOD, true, true);
     }
     mirror->xSpecialMod = 0;
@@ -3498,7 +3507,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     if (!IsQuickCombat()) {
         mainWindow->combat_message(
             format_string((*GameText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
-                          Heroes[currControl]->name, count,
+                          Heroes[currControl]->get_name(), count,
                           GetArmyName(iMonType, count))
                 .c_str(),
             true, false);
@@ -3897,7 +3906,13 @@ void combatManager::Earthquake(i32 level)
         launch_sample("WallHit.82m");
         for (i32 frame = 0; frame < blast->GetNumFrames(); frame++) {
             u32 iDelayTil = GameTime::Get() + FRAME_PERIOD;
+#if HOMM3_FIX_DRAWING
+            // The original draws each frame over the one before: the
+            // blasts pile up and every shadow grows darker.
+            DrawFrame(false, false, false, 0, true);
+#else
             DrawFrame(false, false, true, 0, false);
+#endif
             for (i = 0; i < kNumWallTargets; i++) {
                 if (damage[i] == 0)
                     continue;
@@ -3918,8 +3933,15 @@ void combatManager::Earthquake(i32 level)
                             gpWindowManager->screenBitmap,
                             destX - blast->GetWidth() / 2, destY - blast->GetHeight() / 2,
                             false, true);
+#if !HOMM3_FIX_DRAWING
                 gpWindowManager->UpdateScreen(Extent);
+#endif
             }
+#if HOMM3_FIX_DRAWING
+            // A wall that falls changes outside its blast too.
+            UpdateCombatArea();
+            HOMM3_CHECK_BUFFER("Earthquake");
+#endif
             GameTime::DelayTil(iDelayTil);
         }
         ResourceManager::Dispose(blast);
@@ -4281,11 +4303,11 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, i32 spell
     default:
         if (targetName)
             result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT],
-                                    Heroes[currControl]->name, spellName,
+                                    Heroes[currControl]->get_name(), spellName,
                                     targetName);
         else
             result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
-                                    Heroes[currControl]->name, spellName);
+                                    Heroes[currControl]->get_name(), spellName);
         break;
     }
     mainWindow->combat_message(result.c_str(), true, false);

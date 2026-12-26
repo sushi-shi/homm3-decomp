@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "advmgr_popup.h"
+#include "button.h"
 #include "difficulty.h"
 #include "game.h"
 #include "heroid.h"
@@ -39,6 +40,9 @@ enum EStartingBonusFrame {
 const i32 MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
 #define MAP_SIZE_ICON_WIDTH 29
 #define MAP_SIZE_ICON_HEIGHT 23
+
+// The arrow of gspbutt.def ends in its 14th column; a label starts two later.
+const i32 LABEL_ARROW_WIDTH = 16;
 
 // Scenario selection, scenario info and the campaign briefing share
 // the five difficulty buttons from gspbut3.def through gspbut7.def.
@@ -107,6 +111,13 @@ public:
 
     bool read(TAbstractFile* infile);
     bool write(TAbstractFile* outfile);
+
+    // The scenario, also of a saved game.
+    TMapOfText get_map() const;
+    // In the player's language. m_title and m_description hold the map's bytes
+    // or, in place of these, why the file cannot be played.
+    const char* get_title() const;
+    const char* get_description() const;
 };
 
 #define NO_PLAYER_SEAT (-1)
@@ -477,7 +488,8 @@ public:
         ENEMY_TEXT_ID = 386,
         FLAG_RCLICK_ID = 387,
         SAVE_GAME_STRIP = 388,
-        SSW_CHAT_SLIDER_BACKGROUND = 389
+        SSW_CHAT_SLIDER_BACKGROUND = 389,
+        SSW_CODE_PAGE = 390
     };
     enum { NWIDGETS = 111 };
 
@@ -614,6 +626,9 @@ public:
 
     // Chat replaces the selected map description.
     type_text_scroller* m_descriptionWidget;
+    // The letters of a scenario that does not name its language.
+    textButton* m_codePageButton;
+    TArrowButtons m_arrowButtons;
 
     TSingleSelectionWindow(i32 gameMode);
     virtual ~TSingleSelectionWindow();
@@ -635,6 +650,8 @@ protected:
 public:
     virtual i32 ExitDialog(message& msg);
     i32 Update();
+    // The scenario whose header the game holds.
+    TMapOfText get_current_map() const;
     const char* GetMapName(i32 which);
     const char* GetFileName(i32 which);
     void DrawBasicMapInfo();
@@ -652,6 +669,8 @@ public:
     void SetHumanSlot();
     bool HandleNetMsg(CNetMsg* pNetMsg, bool& cancel);
     void OnSortMaps(i32 how);
+    void update_code_page();
+    void next_code_page();
     bool OnBeginGame();
     void OnPlayerPosClick(i32 pos);
     i32 GetThisPlayerGamePos();
@@ -767,6 +786,8 @@ private:
 // SaveGame uses an empty filename to detect cancellation. A committed
 // save sets bFreshSave and uses suffix for the game or campaign extension.
 extern char saved_game_filename[];
+// The name the save dialog proposes: the last save, or the release's default.
+extern char lastSaveName[260];
 extern char suffix[];
 extern i32 bFreshSave;
 

@@ -21,8 +21,11 @@ HEADER = "fixed_ints.h"
 FOLDERS = ("include", "src", "tests")
 SUFFIXES = (".h", ".cpp", ".c", ".inl")
 
-# clang_vc6.cpp supplies names that the compiler and the C library fix.
-SKIPPED = {HEADER, "clang_vc6.cpp"}
+# clang_vc6.cpp and three headers of the port supply names that the compiler
+# and the C library fix.
+SKIPPED = {HEADER, "clang_vc6.cpp", "winsock.h", "zlib_byte.h", "zlib_errno.h"}
+# The probe is a DLL of its own that sees only the Windows headers.
+SKIPPED_FOLDERS = ("tests/feel",)
 
 # The words of each type in sorted order. Plain `char` holds text and stays,
 # and so does `long double`.
@@ -258,7 +261,7 @@ def convert(source: str, header: bool) -> str:
 
 
 def convert_bytes(path: str, data: bytes) -> bytes:
-    if Path(path).name in SKIPPED:
+    if Path(path).name in SKIPPED or Path(path).as_posix().startswith(SKIPPED_FOLDERS):
         return data
     return convert(data.decode("latin-1"), path.endswith(".h")).encode("latin-1")
 

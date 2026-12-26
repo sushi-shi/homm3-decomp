@@ -136,9 +136,12 @@ void TCampaignBrief::ResetMapAndDescription(i32 which)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MAP_NAME_ID;
-    msg.extra = reinterpret_cast<intptr_t>(m_scenarios[which].Name.c_str());
+    TMapOfText map = m_campaign->get_map(which);
+    msg.extra = reinterpret_cast<intptr_t>(
+        m_scenarios[which].Name.shown(MAP_TEXT_NAME, map));
     BroadcastMessage(msg);
-    m_scroller->set_text(m_scenarios[which].Description.c_str());
+    m_scroller->set_text(
+        m_scenarios[which].Description.shown(MAP_TEXT_DESCRIPTION, map));
 }
 
 void TCampaignBrief::ClearSelected()
@@ -524,7 +527,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     "CBCANCB.DEF",
                     button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
 
-    if (m_campaign->get_name().length() > 0) {
+    if (!m_campaign->m_campaignName.empty()) {
         Widgets.push_back(new textWidget(
                         481, 22, 246, 32, m_campaign->get_name().c_str(),
                         "bigfont.fnt",
@@ -534,7 +537,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     481, 63, 270, 108, (*GameText)[GENERAL_TEXT_CAMPAIGN_DESCRIPTION],
                     "smalfont.fnt",
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID, font::LEFT_JUSTIFIED));
-    if (m_campaign->get_description().length() > 0) {
+    if (!m_campaign->m_campaignDesc.empty()) {
         Widgets.push_back(new textWidget(
                         481, 86, 277, 120,
                         m_campaign->get_description().c_str(),
@@ -544,9 +547,10 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     SetupCurrentTerritory();
 
+    TMapOfText map = m_campaign->get_map(m_selectedScenario);
     Widgets.push_back(new textWidget(
                     481, 213, 281 - (bViewFromGame ? 64 : 0), 32,
-                    m_scenarios[m_selectedScenario].Name.c_str(),
+                    m_scenarios[m_selectedScenario].Name.shown(MAP_TEXT_NAME, map),
                     "bigfont.fnt",
                     font::HEADING_HIGHLIGHT, MAP_NAME_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
@@ -554,7 +558,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     "smalfont.fnt",
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID, font::LEFT_JUSTIFIED));
     m_scroller = new type_text_scroller(
-        m_scenarios[m_selectedScenario].Description.c_str(),
+        m_scenarios[m_selectedScenario].Description.shown(MAP_TEXT_DESCRIPTION, map),
         481, 278, 277, 108,
         "smalfont.fnt",
         font::WHITE, slider::BLUE);
@@ -764,7 +768,7 @@ i32 TCampaignBrief::message_handler(message& msg)
                     if (helpID < 100) {
                         std::string text;
                         text = brief->m_campaign->get_scenario(helpID)
-                                ->get_right_click_text();
+                                ->get_right_click_text(brief->m_campaign->get_map(helpID));
                         NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP);
                     } else
                         // Unreachable. Only conquered and enabled regions
@@ -940,7 +944,7 @@ i32 TCampaignBrief::message_handler(message& msg)
 }
 
 // Retail bug: the header is never deleted, so each call leaks one
-// t_campaign_header.
+// t_campaign_header. The score list keeps the name that the file has.
 std::string get_campaign_name()
 {
 #if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
@@ -955,5 +959,5 @@ std::string get_campaign_name()
 #endif
 
     header->open();
-    return header->get_name();
+    return header->m_campaignName.original();
 }

@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Language: zh-cn\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: hatchet axe and saw.h3m\n"
+"X-Origin: the Simplified Chinese Shadow of Death 3.1 (July 2000)\n"
+
+msgctxt "map.name"
+msgid "fnv:54cdc150770c98a4"
+msgstr "逐“木”之战"
+
+msgctxt "map.description"
+msgid "fnv:34ff80a2cf155d21"
+msgstr "邪恶势力急需大批木料，他们把目标锁定在一个个枯木族的村落中。一群正义的精灵事先得到消息，决定挫败这些暴徒的阴谋。"
+
+msgctxt "object.51.17.0.guard.proposal"
+msgid "fnv:56e521f1db0c43da"
+msgstr "等级未达到10级的菜鸟不得进入该区域。"
+
+msgctxt "object.20.45.0.event.message"
+msgid "fnv:3f5e5035c43445ad"
+msgstr "枯木族历来性格多变，喜怒无常，而且对陌生人大多怀有敌意，你千万要小心。但只要你能证明自己是真正的英雄，他们一定会投靠你的部队。"
+
+msgctxt "object.24.22.0.guard.proposal"
+msgid "fnv:33e34089833c937e"
+msgstr "等级未达到10级的菜鸟不得进入该区域。"
+
+msgctxt "event.1.message"
+msgid "fnv:ca97f89c65fd9b7e"
+msgstr ""
+"你的领地中所有的木料都已经腐朽不堪了。烂木头丢得遍地都是，就是找不出一块有用的。如今的当务之急就是找到获取木材的新渠道，现在看来就得在枯木族身上打主意了。\n"
+"\n"
+"一个鲜活的枯木战士身上的木材质量比普通的橡木或枫木都强得多。星罗棋布在这条大河流域内的所有枯木族村落都将成为你的猎物。不过要小心，精灵族是枯木族的忠实盟友和守护人，要是输给他们，我们的城堡就惨了！"
+
+msgctxt "event.2.message"
+msgid "fnv:82c9300279716207"
+msgstr ""
+"如今那些地狱中的邪恶势力又开始蠢蠢欲动了。大手大脚，挥霍无度是他们这群笨蛋的天性。这次他们的木材就快要消耗殆尽了。\n"
+"\n"
+"我们的侦察兵报告那些邪恶的暗黑魔法师们竟丧心病狂地要把枯木族成员的身体作为获取木材的来源。你必须立刻出兵，把这些来自地狱的妖魔鬼怪赶出这片流域，以免这里所有无辜的枯木族村落遭受他们的荼毒。光明之神会保佑你的，祝你们好运！"
+
+msgctxt "event.3.message"
+msgid "fnv:24ac8a28ba5ba2fd"
+msgstr "这个地区的所有树木都染上了一种奇怪的枯萎症，大夫们对此均束手无策。眼下立刻找到药到病除的妙方显然不太可能，也许解药会在地下城的某个城堡里。"
+
+msgctxt "event.4.message"
+msgid "fnv:da3f81feadef3359"
+msgstr "看来地狱中流行的枯萎症已经蔓延到这个地区了。现在只有尽快洗劫所有的枯木族村落才能解决这次木材危机。"
+
+msgctxt "event.5.message"
+msgid "fnv:0edf7da9dc449aed"
+msgstr "枯萎症再次爆发，物资仓库中大量木材已经腐烂。"

@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: dungeon keeper.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Polish)\n"
+
+msgctxt "map.name"
+msgid "fnv:0e7828f5aa70f311"
+msgstr "Strażnik lochu"
+
+msgctxt "map.description"
+msgid "fnv:9b8e72067910e4e6"
+msgstr "Jesteś złym władcą lochu sprawującym władzę nad wszystkim, co mroczne i posępne.  Twój Pan uznał, że nadszedł czas, abyś zaszczepił zło ziemiom leżącym nad tobą i zniszczył tych głupców mieszkających w szczęśliwym Przyjemnogrodzie."
+
+#. same: the release has the same text
+msgctxt "town.19.18.0.name"
+msgid "fnv:cc07f175170b46e7"
+msgstr ""
+
+#. same: the release has the same text
+msgctxt "town.17.15.1.name"
+msgid "fnv:2d3a610203acd6aa"
+msgstr ""
+
+msgctxt "event.1.message"
+msgid "fnv:b1a668ce7c409166"
+msgstr "Dostałeś wieści od swojego Pana. Miasteczko leżące nad tobą już za długo cieszy się szczęściem. Strzeż się tylko bohaterów włóczących się po kraju. Są potężni i na pewno będą próbowali cię zlikwidować."
+
+msgctxt "event.2.message"
+msgid "fnv:aabc987bf88b3b94"
+msgstr "Tam chyba odbywa się jakaś uroczystość. Słyszysz, jak się bawią i tańczą. Kanonada jest tak ogłuszająca, że z wściekłości rzucasz się z pięściami na swojego sługę i łamiesz mu trzy żebra. Od razu ci lepiej."
+
+msgctxt "event.3.message"
+msgid "fnv:6af23d7e5158962e"
+msgstr "Dziś jest dzień wyjątkowy: masz urodziny. Twoi słudzy wychodzą więc ze skóry, abyś mógł sobie poużywać na kilku elfach schwytanych wczoraj specjalnie na tę okazję. Przepełniony radością obdzierasz pierwszego elfa żywcem ze skóry i poświęcasz resztę dnia na słuchanie wrzasków pozostałych."
+
+msgctxt "event.4.message"
+msgid "fnv:c3615fabb4763ecb"
+msgstr "Czujesz się dziś trochę staro - znalazłeś na głowie siwy włos, więc od razu decydujesz się sprawdzić, czy dasz jeszcze radę pokonać gołymi rękami trzy wielkie bestie. Połamawszy pierwszej kości, rozdzierasz drugą na strzępy, a trzeciej urywasz członki. No tak. Ma się trochę krzepy."
+
+msgctxt "event.5.message"
+msgid "fnv:b15ff3dbdd7417f3"
+msgstr "Wygląda na to, że twoi podwładni walczą między sobą. Założywszy na dłoń rękawicę z żelaznymi kolcami wymierzasz policzki meduzom, kopiesz troglodytów w ogon i wydłubujesz złe oczy. Wyładowawszy agresję, gdy cała reszta leży nieprzytomna, rozglądasz się, jak na twoje ziemie wracają spokojne męczarnie."
+
+msgctxt "event.6.message"
+msgid "fnv:753e72f9fb69277b"
+msgstr "Te śmierdzące elfy są na tyle bezczelne, że u wejścia do twojego lochu posadziły cuchnące, wstrętne i ohydne kwiaty. Jak mogli być tak okrutni?  W odwecie wysłałeś minotaury, aby rozprawiły się z tymi ciotami i ponabijały je na piki."

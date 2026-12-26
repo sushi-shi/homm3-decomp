@@ -1,0 +1,40 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: rebellion.h3m\n"
+"X-Origin: the German Shadow of Death (2000)\n"
+
+#. same: the release has the same text
+msgctxt "map.name"
+msgid "fnv:3a962ec02eb9ea49"
+msgstr ""
+
+msgctxt "map.description"
+msgid "fnv:799c4928ae0a66bf"
+msgstr "Die Bauern rebellieren, gerade als Ihr sie für einen Krieg braucht. Die einzige Hoffnung auf Frieden ist der Gral. Ihr müßt ihn finden."
+
+#. same: the release has the same text
+msgctxt "town.38.35.0.name"
+msgid "fnv:cd27f5f77b2a78b0"
+msgstr ""
+
+msgctxt "town.38.35.0.event.1.message"
+msgid "fnv:33da340894e7bb54"
+msgstr "Die Einwohner der Stadt sind mit Eurer unfähigen Führung unzufrieden. Ihr müßt viel Zeit und Ressourcen damit verschwenden, die aufständigen Bürger zu beruhigen."
+
+msgctxt "object.58.48.0.event.message"
+msgid "fnv:25b37a3327234033"
+msgstr "Dieses trostlose Ödland ist die Heimat der zähen Barbaren. Die Überreste derer, die versuchten, dieses Königreich zu erobern, liegen am Gebirgspaß als Warnung für alle wagemutigen Abenteurer."
+
+msgctxt "event.1.message"
+msgid "fnv:a3103a39efe071c8"
+msgstr "Als Ihr und Eure zwei Nachbarn auf Krieg vorbereitet seid, beginnen die Menschen aller drei Nationen zu rebellieren, da sie sich ein Leben voller Frieden, Harmonie und Liebe wünschen. Diese Aufstände werden sich bestimmt fortsetzen, bis das Land unter einer Flagge vereinigt ist."
+
+msgctxt "event.2.message"
+msgid "fnv:f4fef8900e18586e"
+msgstr "Die Stadt Pleasanton liegt im Drei-Länder-Eck. Ihr seid überzeugt, daß der einzige Weg, das Land und die Menschen zu vereinigen, darin besteht, die Stadt nicht nur zu kontrollieren, sondern auch dem Gral dort eine dauerhafte Heimat zu schaffen."
+
+msgctxt "event.3.message"
+msgid "fnv:925c0abebaca72b9"
+msgstr "Das Problem ist natürlich, den Gral vor Euren Gegnern zu finden. Findet den Gral und bringt ihn als erster nach Pleasanton. Dann werden die Menschen aller drei Nationen noch Generationen später Euren Namen feiern."

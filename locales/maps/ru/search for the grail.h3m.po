@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: search for the grail.h3m\n"
+"X-Origin: the GOG Heroes of Might and Magic 3 Complete installer (Russian)\n"
+
+msgctxt "map.name"
+msgid "fnv:81fd4b0adf71c394"
+msgstr "Поиски Грааля"
+
+msgctxt "map.description"
+msgid "fnv:6b52f9cf19ee1b25"
+msgstr "Где-то в потерянных землях находится Грааль. Вас послали найти его. Будьте осторожны, так как ваши враги тоже ищут его."
+
+msgctxt "event.1.message"
+msgid "fnv:e2ec55977e64de78"
+msgstr "Все поиски закончены, все книги изучены, все сведения проверены, и ваши советники заключают, что Грааль может быть найден в ЭТОЙ местности.  Найдите его, и принесите вашему городу.  У вас нет права на ошибку!"

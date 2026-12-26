@@ -6,6 +6,7 @@ static i32 MainMenuHandler(message& msg);
 #include "mainmenu.h"
 
 #include "button.h"
+#include "drawfix.h"
 #include "dxplay.h"
 #include "exec.h"
 #include "gametypewindow.h"
@@ -205,7 +206,12 @@ static i32 MainMenuHandler(message& msg)
     if (VideoNeedsUpdate() || updatePlease) {
         MainMenu->DrawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
+#if HOMM3_FIX_DRAWING
+        // The buttons of a language can be larger than the English ones.
+        MainMenu->ShowWidgets(TMainMenu::NEW_GAME_ID, TMainMenu::QUIT_ID);
+#else
         gpWindowManager->UpdateScreen(520, 4, 250, 567);
+#endif
         VideoDrawRects();
     }
 

@@ -1,0 +1,26 @@
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Map: fort noxis.h3m\n"
+"X-Origin: the Czech Complete (2007)\n"
+
+msgctxt "map.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr "Pevnost Noxis"
+
+msgctxt "map.description"
+msgid "fnv:f31614312e54959e"
+msgstr "Pevnost Noxis, tvůj hlavní zdroj příjmů, je v obležení! Ubraň ji dostatečně dlouho, dokud do ní nepřivedeš posily (a tím hrozbu odstraníš). Pokud Noxis ztratíš, prohraješ."
+
+msgctxt "town.19.18.1.name"
+msgid "fnv:36f10520b0ac5c11"
+msgstr "Pevnost Noxis"
+
+msgctxt "town.6.5.1.event.1.message"
+msgid "fnv:4fdba3aab0daaca9"
+msgstr "Obyvatelé doufají, že jejich dar využiješ moudře."
+
+msgctxt "event.1.message"
+msgid "fnv:a11a9d4fd0dca009"
+msgstr "Musíš ubránit pevnost Noxis, než dorazí posily. Tvůj rádce ti radí, abys jednoho hrdinu nechal poblíž města Noxis do doby, než mu přijdou na pomoc další posily. Hodně štěstí!"
