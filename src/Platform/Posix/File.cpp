@@ -15,6 +15,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -57,36 +58,67 @@ std::string join(const std::string& directory, const std::string& name)
     return directory + "/" + name;
 }
 
+std::string lowered(const std::string& text)
+{
+    std::string result = text;
+    for (char& value : result)
+        value = foldAscii(value);
+    return result;
+}
+
+// The names in each folder gone through since rememberFolders(true), by their
+// lower-case spelling. Nothing while folders are not remembered.
+using Names = std::multimap<std::string, std::string>;
+std::optional<std::map<std::string, Names>> g_remembered;
+
+template <class Use>
+void eachName(const std::string& directory, Use use)
+{
+    DIR* listing = opendir(directory.empty() ? "." : directory.c_str());
+    if (!listing)
+        return;
+    while (const dirent* item = readdir(listing))
+        use(item->d_name);
+    closedir(listing);
+}
+
+// The entries of directory that are spelled like name, the case aside.
+std::vector<std::string> entriesLike(const std::string& directory, const std::string& name)
+{
+    std::vector<std::string> entries;
+    if (!g_remembered) {
+        eachName(directory, [&](const char* entry) {
+            if (equalIgnoringAsciiCase(name, entry))
+                entries.push_back(entry);
+        });
+        return entries;
+    }
+    const auto [folder, isNew] = g_remembered->try_emplace(directory);
+    Names& names = folder->second;
+    if (isNew)
+        eachName(directory, [&](const char* entry) { names.emplace(lowered(entry), entry); });
+    const auto [first, last] = names.equal_range(lowered(name));
+    for (auto at = first; at != last; ++at)
+        entries.push_back(at->second);
+    return entries;
+}
+
 enum class Match { Found, Missing, Ambiguous };
 
 // Names the entry that directory lists under name. The exact spelling
 // wins; otherwise exactly one entry may differ in case.
 Match listedEntry(const std::string& directory, const std::string& name, std::string& entry)
 {
-    DIR* listing = opendir(directory.empty() ? "." : directory.c_str());
-    if (!listing)
-        return Match::Missing;
-    i32 matches = 0;
-    bool exact = false;
-    std::string match;
-    while (const dirent* item = readdir(listing)) {
-        if (name == item->d_name)
-            exact = true;
-        else if (equalIgnoringAsciiCase(name, item->d_name)) {
-            match = item->d_name;
-            ++matches;
-        }
-    }
-    closedir(listing);
-    if (exact) {
+    const std::vector<std::string> entries = entriesLike(directory, name);
+    if (std::find(entries.begin(), entries.end(), name) != entries.end()) {
         entry = name;
         return Match::Found;
     }
-    if (matches > 1)
-        return Match::Ambiguous;
-    if (matches == 0)
+    if (entries.empty())
         return Match::Missing;
-    entry = match;
+    if (entries.size() > 1)
+        return Match::Ambiguous;
+    entry = entries.front();
     return Match::Found;
 }
 
@@ -276,14 +308,6 @@ std::optional<std::string> spellForReading(const Parsed& parsed)
     return std::nullopt;
 }
 
-std::string lowered(const std::string& text)
-{
-    std::string result = text;
-    for (char& value : result)
-        value = foldAscii(value);
-    return result;
-}
-
 bool wildcard(const char* pattern, const char* name)
 {
     if (*pattern == '\0')
@@ -325,6 +349,14 @@ void reportUnwritten(const std::string& file)
 }
 
 const char platform::files::kGameFolder[] = "C:\\HEROES3";
+
+void platform::files::rememberFolders(bool remember)
+{
+    if (remember)
+        g_remembered.emplace();
+    else
+        g_remembered.reset();
+}
 
 std::string platform::files::currentFolder()
 {

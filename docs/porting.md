@@ -163,7 +163,11 @@ installed game   $HOMM3_DATA/Games/save1.gm1          read when the first is abs
 
 Each component matches its directory entry without regard to ASCII
 case; an exact spelling wins, and a component that differs only in case
-in two entries is missing. A new file in the player's folder takes the
+in two entries is missing. A name that is not there as it is spelled so
+costs a look through the whole folder. The lists of scenarios and saved
+games ask for many of those, such as a `.lang` file for every map, and
+have each folder read once meanwhile (`RememberedFolders` in
+[Folder.h](../include/Platform/Folder.h)). A new file in the player's folder takes the
 spelling of the installed folder it mirrors (`Games`). The game's
 current folder is the port's own: `chdir` and `_getcwd` change and report
 it, as `C:\HEROES3` and its subfolders, while the process's working
@@ -399,6 +403,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
 | `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, and a walk heard with the music off (Testing) |
+| `lists` | the lists of scenarios and saved games on maps that the test makes, sorted by every column, filtered, saved into, deleted from and loaded from: the pictures and saved games of [lists.txt](../tests/posix/lists.txt) |
 | `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
 | `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |

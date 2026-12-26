@@ -34,6 +34,9 @@ extern const char kGameFolder[];
 std::string currentFolder();
 bool changeFolder(const char* gamePath);
 
+// RememberedFolders of Platform/Folder.h begins or ends.
+void rememberFolders(bool remember);
+
 // The host path of an existing file or folder, or nothing if neither root
 // has one.
 std::optional<std::string> forReading(const char* gamePath);

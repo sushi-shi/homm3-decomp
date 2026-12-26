@@ -3535,6 +3535,7 @@ i32 TSingleSelectionWindow::GetFileSpecNbr()
 void TSingleSelectionWindow::GetHeaders(
     std::vector<GameSelectionHeadersStruct>& headers)
 {
+    platform::RememberedFolders folders;
     // Retail bug: the scan has no bound check before indexing this array.
     platform::FoundFile* mapNames = new platform::FoundFile[5000];
     i32 count = 0;

@@ -27,6 +27,21 @@ intptr_t PLATFORM_CALL findFirst(const char* pattern, FoundFile* found);
 bool PLATFORM_CALL findNext(intptr_t search, FoundFile* found);
 void PLATFORM_CALL closeFind(intptr_t search);
 
+// While one of these exists, files are looked up in folders as they were when
+// the first name was looked for in each. A list of many files is read so: a
+// name that is not there as it is spelled costs a look through the whole
+// folder. Nothing may be created or deleted meanwhile, and there is only one at
+// a time.
+class RememberedFolders {
+public:
+    RememberedFolders();
+    ~RememberedFolders();
+
+private:
+    RememberedFolders(const RememberedFolders&);
+    RememberedFolders& operator=(const RememberedFolders&);
+};
+
 bool PLATFORM_CALL fileExists(const char* path);
 bool PLATFORM_CALL deleteFile(const char* path);
 

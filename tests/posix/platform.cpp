@@ -505,6 +505,17 @@ void checkFoundNames()
         check(!platform::changeFolder("none"), "no such folder");
     };
     checkAll("each looked for");
+    {
+        platform::RememberedFolders folders;
+        checkAll("folders remembered");
+        checkAll("folders known");
+    }
+    writeFile(data + "/Maps/None.h3m", "a new one");
+    check(readGameFile("maps\\none.h3m") == "a new one", "a file that came after the folders were remembered");
+    {
+        platform::RememberedFolders folders;
+        check(readGameFile("maps\\none.h3m") == "a new one", "and in the folders remembered next");
+    }
 
     platform::host::shutdown();
     std::filesystem::remove_all(folder);

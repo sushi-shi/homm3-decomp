@@ -71,6 +71,16 @@ void platform::closeFind(intptr_t search)
     delete reinterpret_cast<Search*>(search);
 }
 
+platform::RememberedFolders::RememberedFolders()
+{
+    files::rememberFolders(true);
+}
+
+platform::RememberedFolders::~RememberedFolders()
+{
+    files::rememberFolders(false);
+}
+
 bool platform::fileExists(const char* path)
 {
     return files::forReading(path).has_value();
