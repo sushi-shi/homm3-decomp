@@ -8971,7 +8971,11 @@ void type_random_map_generator::createRoads()
     type_map_square* item;
     TRoadType roadType = static_cast<TRoadType>(rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
     // Retail bug: with no road target, size() - 1 wraps.
+#if HOMM3_FIX_BUGS
+    for (first = 0; first + 1 < m_roadTargets.size(); ++first)
+#else
     for (first = 0; first < m_roadTargets.size() - 1; ++first)
+#endif
     {
         source = m_roadTargets[first];
         item = m_map.get_square(source);
@@ -9021,6 +9025,9 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
     i32 direction;
     bool sourceIsSnow;
     TRiverType riverType;
+#if HOMM3_FIX_BUGS
+    bool reached = false;
+#endif
 
     openPositions.push_back(source);
     openCosts.push_back(0);
@@ -9064,6 +9071,9 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
             insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
 
             if (mapItem->is_water_source()) {
+#if HOMM3_FIX_BUGS
+                reached = true;
+#endif
                 openPositions.clear();
                 break;
             }
@@ -9071,8 +9081,13 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
     }
 
     // Retail bug: tests the last inspected tile, as in routeRiverBedTowardExit.
+#if HOMM3_FIX_BUGS
+    if (!reached)
+        return;
+#else
     if (!mapItem->is_water_source())
         return;
+#endif
 
     position = nextPosition;
     type_random_map levelMap(m_map.get_square(0, 0, position.m_z),
@@ -9216,6 +9231,9 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
     i32 index;
     bool sourceIsSnow;
     TRiverType riverType;
+#if HOMM3_FIX_BUGS
+    bool reached = false;
+#endif
 
     openPositions.push_back(source);
     openCosts.push_back(0);
@@ -9279,6 +9297,9 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
             insertRmgWorkItem(openPositions, openCosts, nextPosition, nextCost);
 
             if (mapItem->is_water_sink()) {
+#if HOMM3_FIX_BUGS
+                reached = true;
+#endif
                 openPositions.clear();
                 break;
             }
@@ -9286,8 +9307,13 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
     }
 
     // Retail bug: tests the last inspected tile, even an unreached one.
+#if HOMM3_FIX_BUGS
+    if (!reached)
+        return;
+#else
     if (!mapItem->is_water_sink())
         return;
+#endif
 
     position = nextPosition;
     mapItem->set_water_sink(true);

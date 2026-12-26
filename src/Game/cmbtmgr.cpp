@@ -2430,6 +2430,10 @@ void combatManager::RemoveObstacle(i32 index)
     anchor.obstacleIndex = -1;
     ResourceManager::Dispose(obstacle->sprite);
     obstacle->sprite = NULL;
+#if HOMM3_FIX_BUGS
+    // The entry stays in the list. Stop its countdown (ResetRound).
+    obstacle->duration = 0;
+#endif
 }
 
 void combatManager::InitializeArchers()
