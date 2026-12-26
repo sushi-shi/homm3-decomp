@@ -28,6 +28,7 @@
 #include "platform.h"
 #include "Platform/CodePages.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Platform/OpenFile.h"
 #include "Platform/Report.h"
 #include "Platform/Settings.h"
@@ -539,10 +540,26 @@ void TMapFile::collect(const std::string& plain, std::vector<std::string>& forei
 const char* const kChoicesKey =
     "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0\\MapCodePages";
 
+std::string pathOf(const TMapOfText& map)
+{
+    return map.folder + "\\" + map.file;
+}
+
+// NAME.lang
+std::string besidePathOf(const TMapOfText& map)
+{
+    return map.folder + "\\" + map.file.substr(0, map.file.rfind('.')) + ".lang";
+}
+
+std::string packPathOf(const TMapOfText& map)
+{
+    return PackFile("maps\\" + lowerCase(map.file) + ".lang");
+}
+
 void TMapFile::read(const TMapOfText& map)
 {
-    path = map.folder + "\\" + map.file;
-    besidePath = path.substr(0, path.size() - map.file.size() + map.file.rfind('.')) + ".lang";
+    path = pathOf(map);
+    besidePath = besidePathOf(map);
     stamp = stampOf(path) + stampOf(besidePath);
     std::string data;
     there = readWhole(path, data);
@@ -736,7 +753,7 @@ void TShownMap::read(const TMapOfText& of)
     file.read(map);
     add(map.file, file.section, false);
     add(file.besidePath, file.beside, false);
-    std::string packed = PackFile("maps\\" + lowerCase(map.file) + ".lang");
+    std::string packed = packPathOf(map);
     std::string data;
     if (!packed.empty())
         readWhole(packed, data);
@@ -802,10 +819,53 @@ const char* TShownMap::convert(const std::string& original)
     return result.c_str();
 }
 
+std::string keyOf(const TMapOfText& map)
+{
+    return lowerCase(pathOf(map)) + "\n" + Code(Current());
+}
+
+// The maps that bring no translation, by the keys of g_shownMaps.
+std::set<std::string> g_mapsWithoutTexts;
+
+// Whether a map has no translation, as far as that shows without unpacking all
+// of it, which takes the most time of a long list. The map editor drops the
+// section of a map, and its files start with these bytes; map_catalog.py starts
+// a map with a section in another way.
+bool bringsNoTexts(const TMapOfText& map)
+{
+    static const char start[] = { '\x1f', '\x8b', 8, 0, 0, 0, 0, 0, 0, 11 };
+    std::string key = keyOf(map);
+    // A map that was read whole since then knows better.
+    TShownMaps::const_iterator shown = g_shownMaps.find(key);
+    if (shown != g_shownMaps.end() && shown->second)
+        return false;
+    if (g_mapsWithoutTexts.count(key))
+        return true;
+    if (!packPathOf(map).empty() || platform::fileExists(besidePathOf(map).c_str()))
+        return false;
+    FILE* file = platform::openFile(pathOf(map).c_str(), "rb");
+    if (!file)
+        return false;
+    char bytes[sizeof(start)];
+    bool same = fread(bytes, 1, sizeof(bytes), file) == sizeof(bytes)
+        && memcmp(bytes, start, sizeof(start)) == 0;
+    fclose(file);
+    if (same)
+        g_mapsWithoutTexts.insert(key);
+    return same;
+}
+
+bool isAscii(const char* text)
+{
+    for (; *text; ++text)
+        if (*text & 0x80)
+            return false;
+    return true;
+}
+
 TShownMap& shownMap(const TMapOfText& map)
 {
-    std::string key = lowerCase(map.folder + "\\" + map.file) + "\n" + Code(Current());
-    TShownMap*& shown = g_shownMaps[key];
+    TShownMap*& shown = g_shownMaps[keyOf(map)];
     if (!shown) {
         shown = new TShownMap;
         shown->read(map);
@@ -845,6 +905,10 @@ const char* translatedAt(const char* original, EMapText kind, const TMapOfText& 
     TMark mark = markOf(original, strlen(original));
     if (map.file.empty())
         return shownOfAnyMap(mark, original, kind);
+    // The lists ask for these of every map.
+    if ((kind == MAP_TEXT_NAME || kind == MAP_TEXT_DESCRIPTION) && !map.scenario
+            && isAscii(original) && bringsNoTexts(map))
+        return NULL;
     TShownMap& shown = shownMap(map);
     // A game keeps 60 bytes of a scenario's name and 300 of its description.
     u32 length = strlen(original);
@@ -871,7 +935,7 @@ const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
         translated = RandomMapText(original);
     if (translated)
         return translated;
-    if (!original || !*original || map.file.empty())
+    if (!original || map.file.empty() || isAscii(original))
         return original;
     TShownMap& shown = shownMap(map);
     // What the game wrote itself, such as the name of a town that has none in
@@ -880,10 +944,7 @@ const char* shownAt(const char* original, EMapText kind, const TMapOfText& map,
             || (shown.file.there
                 && !shown.file.originals.count(markOf(original, strlen(original)))))
         return original;
-    for (const char* at = original; *at; ++at)
-        if (*at & 0x80)
-            return shown.convert(original);
-    return original;
+    return shown.convert(original);
 }
 
 }
@@ -1017,6 +1078,7 @@ void ChooseNextCodePage(const TMapOfText& map)
 
 void MapsMayHaveChanged()
 {
+    g_mapsWithoutTexts.clear();
     for (TShownMaps::iterator i = g_shownMaps.begin(); i != g_shownMaps.end(); ++i) {
         TShownMap*& shown = i->second;
         if (shown && shown->file.stamp

@@ -82,6 +82,27 @@ void eachName(const std::string& directory, Use use)
     closedir(listing);
 }
 
+// The remembered names of directory, which are read the first time.
+const Names& namesIn(const std::string& directory)
+{
+    const auto [folder, isNew] = g_remembered->try_emplace(directory);
+    Names& names = folder->second;
+    if (isNew)
+        eachName(directory, [&](const char* entry) { names.emplace(lowered(entry), entry); });
+    return names;
+}
+
+// Whether the remembered names of directory answer for name without a question
+// to the host. A host can take two spellings of an accented letter for one
+// name, and may not list a folder that it opens files in. No folder lists the
+// drives of Windows, and "C:" alone is the current folder of that drive.
+bool answersFor(const std::string& directory, const std::string& name)
+{
+    return g_remembered && !directory.empty() && directory.back() != ':'
+        && !namesIn(directory).empty()
+        && std::none_of(name.begin(), name.end(), [](char value) { return value & 0x80; });
+}
+
 // The entries of directory that are spelled like name, the case aside.
 std::vector<std::string> entriesLike(const std::string& directory, const std::string& name)
 {
@@ -93,11 +114,7 @@ std::vector<std::string> entriesLike(const std::string& directory, const std::st
         });
         return entries;
     }
-    const auto [folder, isNew] = g_remembered->try_emplace(directory);
-    Names& names = folder->second;
-    if (isNew)
-        eachName(directory, [&](const char* entry) { names.emplace(lowered(entry), entry); });
-    const auto [first, last] = names.equal_range(lowered(name));
+    const auto [first, last] = namesIn(directory).equal_range(lowered(name));
     for (auto at = first; at != last; ++at)
         entries.push_back(at->second);
     return entries;
@@ -123,10 +140,10 @@ Match listedEntry(const std::string& directory, const std::string& name, std::st
 }
 
 // Names the entry of directory that is spelled like name. A name that
-// opens as it is needs no listing.
+// opens as it is needs no listing, and a remembered folder no question.
 Match findEntry(const std::string& directory, const std::string& name, std::string& entry)
 {
-    if (exists(join(directory, name))) {
+    if (!answersFor(directory, name) && exists(join(directory, name))) {
         entry = name;
         return Match::Found;
     }

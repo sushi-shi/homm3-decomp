@@ -175,10 +175,12 @@ def split(plain):
     return plain[:start], text
 
 
-def packed(plain):
-    """A gzip member with nothing of this computer or day in it."""
+def packed(plain, marked=False):
+    """A gzip member with nothing of this computer or day in it. It starts as
+    the map editor's, or marked, with an unknown system in the last byte: the
+    game's lists read a map with texts whole, and of the editor's the header."""
     stream = zlib.compressobj(9, zlib.DEFLATED, -15)
-    return (b'\x1f\x8b\x08\0\0\0\0\0\0\x0b' + stream.compress(plain) + stream.flush()
+    return (b'\x1f\x8b\x08\0\0\0\0\0\0' + (b'\xff' if marked else b'\x0b') + stream.compress(plain) + stream.flush()
             + struct.pack('<2I', zlib.crc32(plain), len(plain) & 0xffffffff))
 
 
@@ -218,7 +220,7 @@ def with_catalog(data, catalog):
     if map_text.read(data).kind == 'campaign':
         return data + packed(section)
     plain, rest = map_text.inflated(data)
-    return packed(plain + section) + rest
+    return packed(plain + section, marked=True) + rest
 
 
 # --- .po files ------------------------------------------------------------

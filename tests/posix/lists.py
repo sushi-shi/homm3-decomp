@@ -97,8 +97,15 @@ def map_header(number, title, size, playable=True, version=ROE):
     return out + bytes(1) + b'\xff' * 16 + bytes(400)
 
 
-def packed(plain):
-    return gzip.compress(plain, mtime=0)
+def packed(plain, start=b'\x1f\x8b\x08\0\0\0\0\0\0\x0b'):
+    """As the map editor packs a map, or with another start."""
+    return start + gzip.compress(plain, mtime=0)[10:]
+
+
+def with_texts(plain, text):
+    """As map_catalog.py puts texts into a map."""
+    section = text + map_catalog.FOOTER.pack(len(text), zlib.crc32(text), map_catalog.FORMAT, map_catalog.MAGIC)
+    return map_catalog.packed(plain + section, marked=True)
 
 
 def translation(title, translated):
@@ -124,6 +131,10 @@ def write_maps(installed, own):
     installed.joinpath('outdated.h3m').write_bytes(packed(map_header(63, 'Outdated', 72, version=99)))
     installed.joinpath('unnamed.h3m').write_bytes(packed(map_header(64, '', 72)))
     installed.joinpath('letters.h3m').write_bytes(packed(map_header(65, 'Caf\xe9 \xfcber', 72)))
+    installed.joinpath('repacked.h3m').write_bytes(
+        packed(map_header(68, 'Packed by another program', 108), start=b'\x1f\x8b\x08\0\1\2\3\4\2\x03'))
+    installed.joinpath('texts.h3m').write_bytes(
+        with_texts(map_header(69, 'With texts inside', 108), translation('With texts inside', 'A text from inside')))
     installed.joinpath('cut.h3m').write_bytes(packed(map_header(66, 'Cut off', 72)[:60]))
     installed.joinpath('noise.h3m').write_bytes(b'This is no map. ' * 40)
     installed.joinpath('empty.h3m').write_bytes(b'')
