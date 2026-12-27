@@ -495,6 +495,40 @@ new owner undoes. `editor_dialogs_towns_edits` shows it. Three things differ:
   panel, which has the same size.
 - The message that no hero is left comes without a beep.
 
+## The map's specifications
+
+`EditorDialogsSpecs` ([DialogsSpecs.cmake](../src/Editor/DialogsSpecs.cmake))
+has the sheet behind Tools|Map Specifications, `TMapSpecsSheet`, with its eleven
+pages, the 16 panels of the special victory and loss conditions, and the dialog of
+a rumor, `TEditRumorDlg`. The sheet gets the map and how often special tiles
+appear, `TMapDoc::getSpecialTileFrequency()`. `run()` changes the map when OK is
+pressed.
+
+After Cancel the map is as it was, but `wasModified()` can be true. The
+original's command goes by that alone, so it marks the map as changed.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_specs_unchanged` | OK leaves the 160 maps and the 113 of the campaigns as they were, after a look at every page, player and panel, and OK in every rumor, every timed event and the definition of a hero. There is one exception, Lord Haart. |
+| `editor_dialogs_specs_rewritten` | One thing is changed on each page that has something to change, for every player, rumor and event. That changes as many bytes of the map, and changed back it has its own bytes. |
+| `editor_dialogs_specs_edits` | A scripted player changes everything on each page and sets each of the eleven victory and three loss conditions, once with Cancel and once with OK. Each map is then loaded from its file. |
+| `editor_dialogs_specs_captions` | Every text fits, for all these maps. |
+
+`homm3_editor_dialogs_specs pictures FOLDER` writes a picture of each page and
+panel.
+
+**Lord Haart.** In 218 of the 224 maps for the two expansions, OK makes him
+available once the heroes' page was in front. The other six have him on the map.
+This and four more [errors of the original](bugs.md#map-and-campaign-editors) are
+kept, and `editor_dialogs_specs_edits` shows them. Two things differ:
+
+- OK can delete the underground and give the map a main town or a condition in
+  it. The original then read freed memory when it saved the map. Here they go
+  with the underground.
+- A map of another program can have a condition that the lists do not offer. The
+  original stopped responding. Here the panel shows nothing for it. OK keeps it,
+  or removes it if its town, hero or monster is not on the map.
+
 ## Settings
 
 The options stay where the game keeps its own, in `registry.reg` of the

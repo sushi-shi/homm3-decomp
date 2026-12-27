@@ -10,12 +10,13 @@
 #include <vector>
 
 #include "fixed_ints.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/Player.h"
 #include "Editor/resource.h"
 
-class TMapSpecsPlayerSpecsPage : public CPropertyPage {
+class TMapSpecsPlayerSpecsPage : public dialogs::Page {
 public:
     // The sheet, told when its OK button may be pressed.
     class TParentSheet {
@@ -25,49 +26,38 @@ public:
     };
 
     TMapSpecsPlayerSpecsPage(TParentSheet* pParentSheet, const TGameMap& oldMap, TGameMap& newMap);
-    virtual ~TMapSpecsPlayerSpecsPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_PLAYER_SPECS };
-    CButton _m_customizeCheck;
-    CButton _m_randomTownCheck;
-    CButton _m_hasMainTownCheck;
-    CComboBox _m_behaviorCombo;
-    CStatic _m_behaviorStatic;
-    CButton _m_computerPlayableCheck;
-    CButton _m_humanPlayableCheck;
-    CComboBox _m_mainTownCombo;
-    CButton _m_generateHeroCheck;
-    CComboBox _m_playerCombo;
+    dialogs::Button& _m_customizeCheck = get<dialogs::Button>(IDC_CUSTOMIZE_CHECK);
+    dialogs::Button& _m_randomTownCheck = get<dialogs::Button>(IDC_RANDOM_TOWN_CHECK);
+    dialogs::Button& _m_hasMainTownCheck = get<dialogs::Button>(IDC_HAS_MAIN_TOWN_CHECK);
+    dialogs::Combo& _m_behaviorCombo = get<dialogs::Combo>(IDC_BEHAVIOR_COMBO);
+    dialogs::Text& _m_behaviorStatic = get<dialogs::Text>(IDC_BEHAVIOR_STATIC);
+    dialogs::Button& _m_computerPlayableCheck = get<dialogs::Button>(IDC_COMPUTER_PLAYABLE_CHECK);
+    dialogs::Button& _m_humanPlayableCheck = get<dialogs::Button>(IDC_HUMAN_PLAYABLE_CHECK);
+    dialogs::Combo& _m_mainTownCombo = get<dialogs::Combo>(IDC_MAIN_TOWN_COMBO);
+    dialogs::Button& _m_generateHeroCheck = get<dialogs::Button>(IDC_GENERATE_HERO_CHECK);
+    dialogs::Combo& _m_playerCombo = get<dialogs::Combo>(IDC_PLAYER_COMBO);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnSelChangePlayerCombo();
-    afx_msg void OnGenerateHeroCheck();
-    afx_msg void OnHumanPlayableCheck();
-    afx_msg void OnComputerPlayableCheck();
-    afx_msg void OnHasMainTownCheck();
-    afx_msg void OnSelChangeMainTownCombo();
-    afx_msg void OnCustomizeCheck();
-    afx_msg void OnRandomTownCheck();
-    afx_msg void OnCastleCheck();
-    afx_msg void OnRampartCheck();
-    afx_msg void OnTowerCheck();
-    afx_msg void OnInfernoCheck();
-    afx_msg void OnNecropolisCheck();
-    afx_msg void OnDungeonCheck();
-    afx_msg void OnStrongholdCheck();
-    afx_msg void OnFortressCheck();
-    afx_msg void OnConfluxCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnSelChangePlayerCombo();
+    void OnGenerateHeroCheck();
+    void OnHumanPlayableCheck();
+    void OnComputerPlayableCheck();
+    void OnHasMainTownCheck();
+    void OnSelChangeMainTownCombo();
+    void OnCustomizeCheck();
+    void OnRandomTownCheck();
 
 private:
     void _setPlayerInfo();
     void _retrievePlayerInfo();
+    dialogs::Button& _townTypeCheck(u32 townType);
     void _onTownTypeCheck(u32 townType);
     void _enableCustomTownTypes(bool bCustom);
 
@@ -86,7 +76,6 @@ private:
     TPlayerInfo::TTownTypes _m_defaultTownTypes;
     TPlayerInfo::TTownTypes _m_townTypes;
     u32 _m_numTownTypes;
-    CButton _m_aTownTypeChecks[kNumTownTypes];
 };
 
 #endif

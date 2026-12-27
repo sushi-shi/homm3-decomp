@@ -5,39 +5,36 @@
 
 #include <vector>
 
+#include "Dialogs/Dialog.h"
 #include "Editor/GameMap.h"
 #include "Editor/resource.h"
 
-class TMapSpecsRumorsPage : public CPropertyPage {
+class TMapSpecsRumorsPage : public dialogs::Page {
 public:
     enum { s_kMaxNumRumors = 30 };
 
     TMapSpecsRumorsPage(const TGameMap& oldMap, TGameMap& newMap);
-    virtual ~TMapSpecsRumorsPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_RUMORS };
-    CButton _m_addButton;
-    CButton _m_editButton;
-    CButton _m_removeAllButton;
-    CButton _m_removeButton;
-    CListBox _m_rumorsList;
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_RUMORS_ADD_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_RUMORS_EDIT_BUTTON);
+    dialogs::Button& _m_removeAllButton = get<dialogs::Button>(IDC_RUMORS_REMOVE_ALL_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_RUMORS_REMOVE_BUTTON);
+    dialogs::List& _m_rumorsList = get<dialogs::List>(IDC_RUMORS_LIST);
 
-    virtual void OnOK();
-    virtual BOOL OnInitDialog();
+    void onOK() override;
+    void onInit() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnAddRumorButton();
-    afx_msg void OnEditRumorButton();
-    afx_msg void OnRemoveRumorButton();
-    afx_msg void OnRemoveAllRumorButton();
-    afx_msg void OnSelChangeRumorListbox();
-    afx_msg void OnSelCancelRumorListbox();
-    afx_msg void OnDblclkRumorListbox();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    DECLARE_MESSAGE_MAP()
+    void OnAddRumorButton();
+    void OnEditRumorButton();
+    void OnRemoveRumorButton();
+    void OnRemoveAllRumorButton();
+    void OnSelChangeRumorListbox();
+    void OnDblclkRumorListbox();
+    bool OnVKeyToItem(dialogs::KeyPress press);
 
 private:
     const TGameMap& _m_oldMap;

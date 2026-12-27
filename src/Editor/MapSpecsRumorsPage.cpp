@@ -1,104 +1,86 @@
 // The rumors page of the map specifications sheet. A map holds at most 30
 // rumors; the Delete key removes the selected one. The list is sorted by
 // name, and each item's data is its rumor's index in the page's rumors.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include "Editor/EditRumorDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapSpecsRumorsPage.h"
 
 TMapSpecsRumorsPage::TMapSpecsRumorsPage(const TGameMap& oldMap, TGameMap& newMap)
-    : CPropertyPage(TMapSpecsRumorsPage::IDD),
+    : Page(TMapSpecsRumorsPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
       _m_bModified(false)
 {
-    m_psp.pszTitle = m_strCaption = kRumorsPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
+    setText(kRumorsPageCaptionStr);
+    onClick(IDC_RUMORS_ADD_BUTTON, &TMapSpecsRumorsPage::OnAddRumorButton);
+    onClick(IDC_RUMORS_EDIT_BUTTON, &TMapSpecsRumorsPage::OnEditRumorButton);
+    onClick(IDC_RUMORS_REMOVE_BUTTON, &TMapSpecsRumorsPage::OnRemoveRumorButton);
+    onClick(IDC_RUMORS_REMOVE_ALL_BUTTON, &TMapSpecsRumorsPage::OnRemoveAllRumorButton);
+    onSelect(IDC_RUMORS_LIST, &TMapSpecsRumorsPage::OnSelChangeRumorListbox);
+    onDoubleClick(IDC_RUMORS_LIST, &TMapSpecsRumorsPage::OnDblclkRumorListbox);
+    onKey(IDC_RUMORS_LIST, &TMapSpecsRumorsPage::OnVKeyToItem);
 }
 
-TMapSpecsRumorsPage::~TMapSpecsRumorsPage()
+void TMapSpecsRumorsPage::onOK()
 {
-}
-
-void TMapSpecsRumorsPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_RUMORS_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_RUMORS_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_RUMORS_REMOVE_ALL_BUTTON, _m_removeAllButton);
-    DDX_Control(pDX, IDC_RUMORS_REMOVE_BUTTON, _m_removeButton);
-    DDX_Control(pDX, IDC_RUMORS_LIST, _m_rumorsList);
-}
-
-BEGIN_MESSAGE_MAP(TMapSpecsRumorsPage, CPropertyPage)
-    ON_BN_CLICKED(IDC_RUMORS_ADD_BUTTON, OnAddRumorButton)
-    ON_BN_CLICKED(IDC_RUMORS_EDIT_BUTTON, OnEditRumorButton)
-    ON_BN_CLICKED(IDC_RUMORS_REMOVE_BUTTON, OnRemoveRumorButton)
-    ON_BN_CLICKED(IDC_RUMORS_REMOVE_ALL_BUTTON, OnRemoveAllRumorButton)
-    ON_LBN_SELCHANGE(IDC_RUMORS_LIST, OnSelChangeRumorListbox)
-    ON_LBN_SELCANCEL(IDC_RUMORS_LIST, OnSelCancelRumorListbox)
-    ON_LBN_DBLCLK(IDC_RUMORS_LIST, OnDblclkRumorListbox)
-    ON_WM_VKEYTOITEM()
-END_MESSAGE_MAP()
-
-void TMapSpecsRumorsPage::OnOK()
-{
-    CPropertyPage::OnOK();
+    Page::onOK();
     _m_newMap.setRumors(_m_rumors);
     _m_bModified = _m_bModified || _m_newMap.getRumors() != _m_oldMap.getRumors();
 }
 
-BOOL TMapSpecsRumorsPage::OnInitDialog()
+void TMapSpecsRumorsPage::onInit()
 {
-    GetDlgItem(IDC_RUMORS_STATIC)->SetWindowText(SMapSpecsRumorsPageText::kRumorsStaticStr);
-    GetDlgItem(IDC_RUMORS_ADD_BUTTON)->SetWindowText(SMapSpecsRumorsPageText::kAddButtonStr);
-    GetDlgItem(IDC_RUMORS_EDIT_BUTTON)->SetWindowText(SMapSpecsRumorsPageText::kEditButtonStr);
-    GetDlgItem(IDC_RUMORS_REMOVE_BUTTON)->SetWindowText(SMapSpecsRumorsPageText::kRemoveButtonStr);
-    GetDlgItem(IDC_RUMORS_REMOVE_ALL_BUTTON)->SetWindowText(SMapSpecsRumorsPageText::kRemoveAllButtonStr);
+    control(IDC_RUMORS_STATIC).setText(SMapSpecsRumorsPageText::kRumorsStaticStr);
+    control(IDC_RUMORS_ADD_BUTTON).setText(SMapSpecsRumorsPageText::kAddButtonStr);
+    control(IDC_RUMORS_EDIT_BUTTON).setText(SMapSpecsRumorsPageText::kEditButtonStr);
+    control(IDC_RUMORS_REMOVE_BUTTON).setText(SMapSpecsRumorsPageText::kRemoveButtonStr);
+    control(IDC_RUMORS_REMOVE_ALL_BUTTON).setText(SMapSpecsRumorsPageText::kRemoveAllButtonStr);
     _m_bModified = false;
     _m_rumors = _m_newMap.getRumors();
-    CPropertyPage::OnInitDialog();
+    Page::onInit();
     for (u32 i = 0; i < _m_rumors.size(); i++) {
-        i32 index = _m_rumorsList.AddString(_m_rumors[i].getName().c_str());
-        _m_rumorsList.SetItemData(index, i);
+        i32 index = _m_rumorsList.add(_m_rumors[i].getName());
+        _m_rumorsList.setItemData(index, i);
     }
-    _m_rumorsList.SetCurSel(-1);
-    _m_addButton.EnableWindow(_m_rumorsList.GetCount() < s_kMaxNumRumors);
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
-    _m_removeAllButton.EnableWindow(_m_rumorsList.GetCount() > 0);
-    return TRUE;
+    _m_rumorsList.select(-1);
+    _m_addButton.enable(_m_rumorsList.count() < s_kMaxNumRumors);
+    _m_editButton.enable(false);
+    _m_removeButton.enable(false);
+    _m_removeAllButton.enable(_m_rumorsList.count() > 0);
 }
 
+// List the new rumor and select it.
+// Retail bug: the Edit and Remove buttons do not hear of this selection. If
+// they were off they stay off until the player clicks on a rumor.
 void TMapSpecsRumorsPage::OnAddRumorButton()
 {
-    TEditRumorDlg dlg(this, TRumor());
-    if (dlg.DoModal() == IDOK) {
+    TEditRumorDlg dlg{ TRumor() };
+    if (dlg.run() == IDOK) {
         u32 newRumorNum = _m_rumors.size();
         _m_rumors.push_back(dlg.getRumor());
-        i32 index = _m_rumorsList.AddString(_m_rumors.back().getName().c_str());
-        _m_rumorsList.SetItemData(index, newRumorNum);
-        _m_rumorsList.SetCurSel(index);
-        if (_m_rumorsList.GetCount() >= s_kMaxNumRumors)
-            _m_addButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(TRUE);
+        i32 index = _m_rumorsList.add(_m_rumors.back().getName());
+        _m_rumorsList.setItemData(index, newRumorNum);
+        _m_rumorsList.select(index);
+        if (_m_rumorsList.count() >= s_kMaxNumRumors)
+            _m_addButton.enable(false);
+        _m_removeAllButton.enable();
     }
 }
 
 // Edit the selected rumor and list it again under its new name.
 void TMapSpecsRumorsPage::OnEditRumorButton()
 {
-    i32 curSel = _m_rumorsList.GetCurSel();
-    u32 rumorNum = _m_rumorsList.GetItemData(curSel);
-    TEditRumorDlg dlg(this, _m_rumors[rumorNum]);
-    if (dlg.DoModal() == IDOK) {
+    i32 curSel = _m_rumorsList.selected();
+    u32 rumorNum = _m_rumorsList.itemData(curSel);
+    TEditRumorDlg dlg(_m_rumors[rumorNum]);
+    if (dlg.run() == IDOK) {
         _m_rumors[rumorNum] = dlg.getRumor();
-        _m_rumorsList.DeleteString(curSel);
-        i32 index = _m_rumorsList.AddString(_m_rumors[rumorNum].getName().c_str());
-        _m_rumorsList.SetItemData(index, rumorNum);
-        _m_rumorsList.SetCurSel(index);
+        _m_rumorsList.removeItem(curSel);
+        i32 index = _m_rumorsList.add(_m_rumors[rumorNum].getName());
+        _m_rumorsList.setItemData(index, rumorNum);
+        _m_rumorsList.select(index);
     }
 }
 
@@ -107,26 +89,26 @@ void TMapSpecsRumorsPage::OnEditRumorButton()
 // rumor leaves only the add button enabled.
 void TMapSpecsRumorsPage::OnRemoveRumorButton()
 {
-    i32 curSel = _m_rumorsList.GetCurSel();
-    u32 rumorNum = _m_rumorsList.GetItemData(curSel);
+    i32 curSel = _m_rumorsList.selected();
+    u32 rumorNum = _m_rumorsList.itemData(curSel);
     _m_rumors.erase(_m_rumors.begin() + rumorNum);
-    _m_rumorsList.DeleteString(curSel);
-    i32 count = _m_rumorsList.GetCount();
+    _m_rumorsList.removeItem(curSel);
+    i32 count = _m_rumorsList.count();
     if (count > 0) {
         if (count < s_kMaxNumRumors)
-            _m_addButton.EnableWindow(TRUE);
+            _m_addButton.enable();
         for (i32 i = 0; i < count; i++) {
-            u32 itemRumorNum = _m_rumorsList.GetItemData(i);
+            u32 itemRumorNum = _m_rumorsList.itemData(i);
             if (itemRumorNum > rumorNum)
-                _m_rumorsList.SetItemData(i, itemRumorNum - 1);
+                _m_rumorsList.setItemData(i, itemRumorNum - 1);
         }
-        _m_rumorsList.SetCurSel(curSel < count ? curSel : count - 1);
+        _m_rumorsList.select(curSel < count ? curSel : count - 1);
     } else {
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(FALSE);
-        GotoDlgCtrl(&_m_addButton);
+        _m_addButton.enable();
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
+        _m_removeAllButton.enable(false);
+        _m_addButton.focus();
     }
 }
 
@@ -134,22 +116,16 @@ void TMapSpecsRumorsPage::OnRemoveRumorButton()
 // first).
 void TMapSpecsRumorsPage::OnRemoveAllRumorButton()
 {
-    if (_m_rumorsList.GetCurSel() == LB_ERR)
-        _m_rumorsList.SetCurSel(0);
-    for (i32 count = _m_rumorsList.GetCount(); count > 0; count--)
+    if (_m_rumorsList.selected() == -1)
+        _m_rumorsList.select(0);
+    for (i32 count = _m_rumorsList.count(); count > 0; count--)
         OnRemoveRumorButton();
 }
 
 void TMapSpecsRumorsPage::OnSelChangeRumorListbox()
 {
-    _m_editButton.EnableWindow(TRUE);
-    _m_removeButton.EnableWindow(TRUE);
-}
-
-void TMapSpecsRumorsPage::OnSelCancelRumorListbox()
-{
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
+    _m_editButton.enable();
+    _m_removeButton.enable();
 }
 
 void TMapSpecsRumorsPage::OnDblclkRumorListbox()
@@ -157,12 +133,11 @@ void TMapSpecsRumorsPage::OnDblclkRumorListbox()
     OnEditRumorButton();
 }
 
-// Delete removes the selected rumor; -2 tells the list the key was handled.
-int TMapSpecsRumorsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
+// Delete removes the selected rumor; true tells the list the key was handled.
+bool TMapSpecsRumorsPage::OnVKeyToItem(dialogs::KeyPress press)
 {
-    if (nKey == VK_DELETE && _m_rumorsList.GetCurSel() != LB_ERR) {
-        OnRemoveRumorButton();
-        return -2;
-    }
-    return CPropertyPage::OnVKeyToItem(nKey, pListBox, nIndex);
+    if (press.key != dialogs::Key::Delete || _m_rumorsList.selected() == -1)
+        return false;
+    OnRemoveRumorButton();
+    return true;
 }
