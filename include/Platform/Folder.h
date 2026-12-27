@@ -30,6 +30,10 @@ void PLATFORM_CALL closeFind(intptr_t search);
 bool PLATFORM_CALL fileExists(const char* path);
 bool PLATFORM_CALL deleteFile(const char* path);
 
+// The new file, one of the player's, takes the place and the name of the
+// old one, which may be missing. False with errno set if it cannot.
+bool PLATFORM_CALL replaceFile(const char* newPath, const char* path);
+
 // The current drive; its free bytes are the product of the first three.
 bool PLATFORM_CALL diskSpace(u32* sectorsPerCluster, u32* bytesPerSector,
                              u32* freeClusters, u32* totalClusters);

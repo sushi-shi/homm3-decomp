@@ -8,8 +8,10 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <optional>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include <sys/statvfs.h>
@@ -93,6 +95,20 @@ bool platform::deleteFile(const char* path)
         return false;
     }
     return true;
+}
+
+// Not rename, which replaces no file on Windows.
+bool platform::replaceFile(const char* newPath, const char* path)
+{
+    const std::string from = files::forWriting(newPath);
+    const std::string to = files::forWriting(path);
+    std::error_code error;
+    std::filesystem::rename(from, to, error);
+    if (error) {
+        host::report("file", "cannot replace %s: %s", to.c_str(), error.message().c_str());
+        errno = error.default_error_condition().value();
+    }
+    return !error;
 }
 
 // The space for the player's folder, in clusters of 32 KB as FAT had them.
