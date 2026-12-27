@@ -1,6 +1,5 @@
 #include "dialogs_towns.h"
 
-#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -67,7 +66,7 @@ bool EditContext::onEditProperties(TTown*, TGameMap* map, bool secondLayer, u32 
 
 bool EditContext::onEditProperties(TFlaggableObject* object, TGameMap*, bool, u32)
 {
-    // An abandoned mine from a map before Armageddon's Blade has no properties.
+    // The window's rule. An abandoned mine is an object of its own.
     if ((object->getType() == MINE || object->getType() == ABANDONED_MINE)
         && object->getExtra() >= kNumGameResourceTypes)
         return false;
@@ -332,7 +331,6 @@ void unchanged()
     printCounts(counts);
     std::printf("%6d timed events of towns, %d without a name\n", walk.events(), walk.heldOff());
 }
-
 
 // --- Every object changed and changed back ---------------------------------------
 

@@ -2,7 +2,6 @@
 // once with Cancel, after which the map must be the same, and once with OK.
 #include "dialogs_towns.h"
 
-#include <algorithm>
 #include <cstdio>
 
 #include "retailobjecttype.h"
@@ -87,7 +86,6 @@ public:
     }
 
     TGameMap& map() { return *m_map; }
-    const TMapObjectRef& ref() const { return m_ref; }
     template <class T>
     const T& object() const
     {
