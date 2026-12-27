@@ -16,6 +16,40 @@ It is still a 32-bit Windows program. For other systems, see
 
 You need your own copy of the game for the maps, graphics and sound.
 
+## Branches
+
+```text
+decomp-complete-4.0 - - + - -> decomp-sod-chs-3.1
+    |                   :
+    | export            + - -> decomp-loki-1.0
+    v
+source-complete-4.0
+    |
+    | merge
+    v
+engine-complete-4.0 (you are here)
+    |
+    | merge
+    v
+new-world
+```
+
+An **export** generates the whole branch from the one above it, so nobody edits
+it by hand. A **merge** brings the new commits over. A dashed arrow shows where a
+branch began; nothing is carried along it any more.
+
+| Branch | Contents |
+| --- | --- |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
+| `engine-complete-4.0` | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
+| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
+| [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
+
+A change starts on the branch that owns it and follows the solid arrows from there.
+[How changes move between branches](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/ripple.md)
+
 ## Reading the source
 
 | Folder | Contents |
@@ -36,6 +70,13 @@ You need your own copy of the game for the maps, graphics and sound.
 - [File formats](docs/formats/README.md)
 
 ## Build
+
+A plain clone of the repository has the source branch, so name this one:
+
+```sh
+git clone --branch engine-complete-4.0 https://github.com/sushi-shi/homm3-decomp
+cd homm3-decomp
+```
 
 On Linux with [Nix](https://nixos.org/download):
 
@@ -135,10 +176,11 @@ becomes an enum must keep the numbers used in maps and saved games, and a
 rewritten combat loop must draw the same random numbers in the same order.
 
 Put a bug fix inside `#if HOMM3_FIX_BUGS` and add it to
-[the list](docs/optional-fixes.md).
+[the list](docs/optional-fixes.md). [AGENTS.md](AGENTS.md) has the rules. Open
+the pull request against this branch (`gh pr create --base engine-complete-4.0`).
 
 | Branch | What to send there |
 | --- | --- |
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Mistakes in the reconstruction. They reach this branch from there. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | Nothing. It is generated from the first branch. |
-| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and ports to other systems |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |

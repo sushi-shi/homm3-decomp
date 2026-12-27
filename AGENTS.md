@@ -26,11 +26,15 @@ English Complete 4.0 release. Machine code may change.
 
 ## Where changes go
 
-Base compatible engine PRs on `engine-complete-4.0`. Correct a mistake in
-the reconstruction on `decomp-complete-4.0` first. The generated
-`source-complete-4.0` is the byte-exact reference.
+Base compatible engine PRs on `engine-complete-4.0`
+(`gh pr create --base engine-complete-4.0`), and clone it by name
+(`git clone --branch engine-complete-4.0`). GitHub's default branch is the
+generated `source-complete-4.0`, which is the byte-exact reference. `Fixes #N`
+closes no issue from here: close it by hand when the change is merged. Correct
+a mistake in the reconstruction on `decomp-complete-4.0` first. Large refactors
+and work on the platforms go to `new-world`.
 
 The [publication commands](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/ripple.md)
-run from a matching checkout. Merge source into engine and engine into
-`new-world`. Adapt incoming fixes to the hand-edited code. Never regenerate
-this branch.
+run from a checkout of `decomp-complete-4.0`. They merge source into engine and
+engine into `new-world`. Each branch keeps its own `README.md` and `AGENTS.md`.
+Adapt incoming fixes to the hand-edited code. Never regenerate this branch.
