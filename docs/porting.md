@@ -129,6 +129,8 @@ Files that only the other builds compile use C++17.
 - [Focus.h](../include/Platform/Focus.h): the thing of a window that the
   player reaches without a mouse
   ([Windows without a mouse](#windows-without-a-mouse)).
+- [Gamepad.h](../include/Platform/Gamepad.h): what a gamepad needs to know of
+  the screen ([Gamepads](#gamepads)).
 - [Program.h](../include/Platform/Program.h),
   [Report.h](../include/Platform/Report.h) and
   [Disc.h](../include/Platform/Disc.h): the program's version, the debug
@@ -313,14 +315,54 @@ pointer Return is the game's, which ends the placement of the tactics skill.
 lies in a direction ([Platform/Focus.h](../include/Platform/Focus.h)).
 [Hosted/Focus.cpp](../src/Platform/Hosted/Focus.cpp) knows the keys. It sends
 the game's mouse to the focused thing, so that hints and clicks are a mouse's,
-and the pointer is still drawn where the player left it. Another device, such
-as a gamepad, would call its `start`, `step`, `press` and `release`. The keys
+and the pointer is still drawn where the player left it. The keys
 turn into moves and clicks on their way to the game, so a recording holds the
 player's own keys, and a replay can press Tab too.
 
 `HOMM3_WINDOW_FOCUS` has this in the builds other than Windows and in
 [Visual Studio's](visual-studio.md#the-keyboard). In the Visual C++ 6.0 and Clang
 builds for Windows [focus.h](../include/Game/focus.h) does nothing.
+
+### Gamepads
+
+A gamepad plays the whole game, but for typing. The names are those of the
+Xbox gamepad; on Nintendo's the button at the right is A too.
+
+| Button | Does |
+| --- | --- |
+| left stick | moves the pointer, which slows down at things to click |
+| right stick | scrolls the map, a list or a text, turns the pages of the spell book; on an enemy in battle, chooses the side to attack from |
+| cross | moves the focus of a window, goes from hex to hex in battle, moves the hero on the map |
+| A | clicks, or presses what has the focus |
+| B | goes back: closes or cancels a window |
+| X | the spell book; in View World, underground and back |
+| Y | on the map, the kingdom overview; held, ends the turn. Deletes the chosen saved game |
+| LB, RB | the next hero and the next town; held, they open the chosen one. In a town or a hero's window the one before and the next one. In battle wait and defend. In View World the scale |
+| LT | the right button: hold it for the description |
+| RT | on the map, the hero goes on; elsewhere the left button at the pointer |
+| Menu | the options, on the map and in battle; the puzzle map in View World; elsewhere Return |
+| View | View World, and back |
+| left stick pressed | on the map, the hero visits the place it stands on once more; elsewhere Backspace |
+| right stick pressed | Tab |
+| touchpad | works as a laptop's: one finger points, a press clicks, two fingers scroll or change the scale |
+
+The mouse and the keys work beside it, and the one used last leads.
+
+```text
+SDL3 --> Gamepad.cpp --> Controls.cpp --> Focus.cpp --> the game's mouse and keys
+         the devices     the table        the focus
+                         above |
+                               +-- asks src/Game/gamepad.cpp what is on the screen
+```
+
+[Controls.h](../src/Platform/Hosted/Controls.h) has the table in full. A
+recording holds what the gamepad gave, not its buttons, so it replays without
+one. Where a list or the map scrolls, the game does that between two messages,
+never in the middle of a move.
+
+On Windows [GamepadInput.cpp](../src/Platform/Windows/GamepadInput.cpp) reads
+the gamepads between Windows' messages, and what they do goes the way of the
+[keyboard's focus](visual-studio.md#the-keyboard).
 
 ### Movies
 
@@ -738,6 +780,9 @@ lists of saved games repeat.
 +10 close                    asks the window to close
 +10 exit 0                   ends the program with that status
 +10 focus-lost               focus-gained, minimize and restore likewise
++0 gamepad leads             a gamepad is used; rests: the mouse is; none: gone
++10 focus-start              its cross gives a window's first thing the focus
++10 scroll 300 200 0 -1      its stick scrolls what is there, right and down
 +0 advance 25                the clock steps on: time spent computing
 0 date 1766400000            the time of day when the clock starts
 ```

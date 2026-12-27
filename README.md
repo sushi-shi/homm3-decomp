@@ -56,6 +56,13 @@ Then open `http://127.0.0.1:8080/heroes3.html` and choose the folder of your
 game. The page reads the files on your computer and uploads nothing.
 [More about the browser version](docs/porting.md#the-browser)
 
+## Gamepad
+
+Connect one at any time. The left stick moves the pointer, A clicks and B goes
+back. On Windows this needs the build of Visual Studio and
+[SDL3.dll](docs/visual-studio.md#gamepads).
+[What each button does](docs/porting.md#gamepads)
+
 ## Languages
 
 Besides English, the game can switch to Czech, French, German, Italian, Polish,

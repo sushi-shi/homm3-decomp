@@ -58,6 +58,13 @@ as on the other platforms. The Visual C++ 6.0 build does not have this.
 Windows' messages, and [FocusGlow.cpp](../src/Platform/Windows/FocusGlow.cpp)
 draws the light on DirectDraw's screen.
 
+## Gamepads
+
+The game can be played with a [gamepad](porting.md#gamepads) when SDL3 is there.
+Put `SDL3.dll` beside `HEROES3.EXE`: the 32-bit one, from
+`SDL3-<version>-win32-x86.zip` of [SDL's releases](https://github.com/libsdl-org/SDL/releases).
+The build needs no part of SDL. Without the file only the gamepad is missing.
+
 ## What differs from the Visual C++ 6.0 build
 
 [Heroes3.props](../src/Heroes3.props) holds the settings of all projects.

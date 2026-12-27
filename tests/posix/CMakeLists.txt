@@ -52,6 +52,17 @@ homm3_posix_port(homm3_window)
 add_test(NAME window COMMAND homm3_window 0)
 set_tests_properties(window PROPERTIES ENVIRONMENT SDL_VIDEODRIVER=dummy)
 
+# Gamepads, with SDL's virtual ones, and what the Windows build declares of
+# SDL itself.
+add_executable(homm3_gamepad_tests gamepad.cpp)
+target_link_libraries(homm3_gamepad_tests PRIVATE Platform)
+homm3_posix_port(homm3_gamepad_tests)
+add_test(NAME gamepad COMMAND homm3_gamepad_tests)
+set_tests_properties(gamepad PROPERTIES RUN_SERIAL TRUE)
+add_executable(homm3_sdl_numbers sdl_numbers.cpp)
+target_link_libraries(homm3_sdl_numbers PRIVATE Platform)
+homm3_posix_port(homm3_sdl_numbers)
+
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)
 homm3_posix_cpp(homm3_text_tests)
