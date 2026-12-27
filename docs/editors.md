@@ -172,6 +172,13 @@ files, `editrcmd.txt` and `CmpEdCmd.txt`, a row for each command
 
 ### Other languages
 
+Both editors take every text for the code page 1252, that of Western Europe.
+The originals took the one of the player's Windows. So the texts of a Russian,
+Polish or Czech map show wrong letters here, and the right ones cannot be typed.
+What is not edited stays as it is in the file. The name of a file with such
+letters shows question marks. A campaign keeps the name of such a map in that
+form, and "Refresh Scenario Maps" does not find it.
+
 The [language packs](localization.md) leave out what only the editors read, so
 the editors are English in every language. To translate them:
 
