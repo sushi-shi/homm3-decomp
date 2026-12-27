@@ -2,8 +2,9 @@
 
 [Format index](README.md) | [Saved games](saves.md) | [Replays](replay.md)
 
-These layouts begin at the message the game gives to DirectPlay.
-Transport and session framing belong to DirectPlay. Offsets and raw
+These layouts begin at the message the game gives to
+[the network interface](../../include/Platform/Network.h). The original
+gave them to DirectPlay, which framed them in its own way. Offsets and raw
 class sizes here are for the 32-bit Windows build.
 
 ## Game message

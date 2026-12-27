@@ -99,9 +99,8 @@ SC and RC can be opened as [saved games](saves.md).
 the receiver builds RC from the baseline.
 
 The `game.log` name belongs to [CLogFile](../../include/Game/remote.h).
-Its release logging method is empty. The lobby's `Heroes3.icd` is an
-[application registration name](../../src/Game/remote.cpp), and
-`Heroes3.hlp` is handed to [Windows Help](../../src/Game/kbwin.cpp).
+Its release logging method is empty. `Heroes3.hlp` is handed to
+[Windows Help](../../src/Game/kbwin.cpp).
 
 ## Editor profiles
 

@@ -21,13 +21,13 @@ Windows programs, built by VC6 or clang-cl (`-DHOMM3_EDITORS=ON`,
 
 ```text
 include/Platform/            the interface that the game, the resource manager and the editors call
-include/Platform/Win32Shim/  DirectPlay and Windows Sockets, not implemented, and the Microsoft runtime's names
+include/Platform/Win32Shim/  the Microsoft runtime's names
 
 src/Platform/                that interface for the game (C++17): the window, clock, files, sound and movies
   Sdl3/                      the window, screen, input and sound output through SDL3
   Ffmpeg/                    Smacker, Bink and MP3 through FFmpeg
   Posix/                     files and the program's entry
-  Win32Shim/                 the answers of the two network libraries, and the runtime's functions
+  Win32Shim/                 the runtime's functions
   System.h                   what Windows, Linux, the Mac and the browser each do in a way of their own
   Windows/                   that for Windows, and the few POSIX names MinGW-w64 lacks
   Linux/                     that for Linux
@@ -133,8 +133,13 @@ compiles use C++17.
   program's own, and the debug build's reports.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
   registry values in the original and `registry.reg` in the player's
-  folder here, in REGEDIT4 text: `misc.cpp`'s preferences,
-  `language.cpp`'s language and `remote.cpp`'s DirectPlay registration.
+  folder here, in REGEDIT4 text: `misc.cpp`'s preferences and
+  `language.cpp`'s language.
+- [Network.h](../include/Platform/Network.h): games with other computers:
+  a connection of the kinds the game's screen offers, the sessions on it,
+  hosting, joining and leaving one, its players, and what they send. The
+  original called DirectPlay and Windows Sockets. No transport is written
+  yet ([Network.cpp](../src/Platform/Network.cpp)), so no connection opens.
 - [Thread.h](../include/Platform/Thread.h): the game's threads and what
   they share: `startThread` and `endThread` (the C runtime's
   `_beginthread` and `_endthread`) for the sound helpers nobody waits
@@ -398,7 +403,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state; path resolution; the `stricmp` and `_fullpath` shims |
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
-| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, and a walk heard with the music off (Testing) |
+| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, a walk heard with the music off, and the network screens, which say that no connection opens and go on (Testing) |
 | `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
 | `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
@@ -795,7 +800,7 @@ These calls do nothing on purpose:
 | `MessageBeep` | the system's beep beside a message the game also shows |
 | `timeBeginPeriod`, `SetDisplayMode`, `Restore`, `SetClipper` | the clock is always fine, the display mode is never changed, surfaces are never lost, copies are always clipped |
 | `CreateEvent` with a name | it finds a second copy of the game, which the port allows |
-| the DirectPlay classes at start | a machine without them; the network screens then say that no connection is available, and the log says so too |
+| `openConnection` of [Network.h](../include/Platform/Network.h) | no transport is written yet; the network screens show the game's own notice that the connection failed, and the log says why |
 | `GetFileVersionInfo`, `GetVolumeInformation` | the version of an `.exe` and the label of a CD; the port has neither |
 | force feedback | no such device |
 
@@ -1315,24 +1320,20 @@ read in both ports, and the other direct readers of `timeGetTime` and
 `Sleep` (`CTimer`, the sound helpers) read it too.
 
 The window, its messages and the pump, the pointer and keys, and drawing
-followed, and with them `windows.h` itself.
+followed, and with them `windows.h` itself. The network was the last. The
+game's wrapper of DirectPlay (`dxplay.cpp`) is gone, and `remote.cpp` and
+the multiplayer window call [Network.h](../include/Platform/Network.h).
+The game's messages and their bytes are unchanged. Gone with DirectPlay are
+the start from an online lobby and its entry in the registry, the start
+from Mplayer.com, and DirectPlay's own windows for a modem and a cable.
 
 | Use | Where | On the port |
 | --- | --- | --- |
-| DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | `stricmp`, `strrev`, `_fullpath`, `__min`, `__int64` and other runtime names | throughout | `msvcrt.h`, `msvcrt.cpp` |
 
-Why these are still here:
-
-- Network play has no transport on the port. `dxplay.cpp` is written on
-  DirectPlay's objects, and an interface cut before there is a second
-  transport to put under it would be a guess; Loki made that cut at
-  `skNet`, in `sk_linux.cpp`. Until then the two headers and the types
-  they need (`objbase.h`) only let the code compile and fail as on a
-  Windows machine without a network.
-- The runtime names are the C library that the game was written with, not
-  Windows calls. They keep the Microsoft behaviour where the host's
-  differs, and cost nothing where they are.
+These names are the C library that the game was written with, not
+Windows calls. They keep the Microsoft behaviour where the host's
+differs, and cost nothing where they are.
 
 `min` and `max` are those of `includes.h` in every file. It adds templates
 for compilers other than VC6, which ranks every integer to `int`
@@ -1402,8 +1403,7 @@ Windows path needs it; each keeps the Windows behaviour.
 - `THeroRecord` (`hero.h`), the hero of two network messages, also has the
   original's 1170 bytes with the string of the host's library.
 - For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
-  `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`), and the shim's
-  `winsock.h` names `u_long`, which musl gives only on request.
+  `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`).
 
 ## Divergences from the original
 
@@ -1442,8 +1442,8 @@ Windows path needs it; each keeps the Windows behaviour.
 
 ## Next steps
 
-1. Network play: a transport for the port, and the interface between it
-   and `dxplay.cpp`.
+1. Network play: a transport behind
+   [Network.h](../include/Platform/Network.h).
 2. Follow the sanitizer build's open differences (Testing), and add the
    scenes that the comparison with the original still lacks (Testing).
 3. Languages: Chinese and its double-byte text

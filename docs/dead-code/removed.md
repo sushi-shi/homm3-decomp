@@ -26,6 +26,10 @@ still has all of it, in the files named here.
 | `File::GetLastError`, `UpdateError` | `winfile.cpp` | Never called | Complete | Kept the text of the last error. Only the three functions above wrote it, and nothing read it. |
 | `CFindFile` | `winfile.cpp` | Never called | SoD 3.1 | Searched a folder. `GetFilename` returned the current name, `IsDots` recognized the current and parent directory, and `IsDirectory` tested for any directory. `GetLength` was one byte short for every 4 GiB. |
 | `TMultiPlayerWindow::IsNT` | `multiplayerwindow.cpp` | Never called | SoD 3.1 | Tested whether Windows belongs to the NT family. |
+| `SendStandardLobbyMsg`, `SendLobbyMsg`, `ReceiveLobbyMsg` | `dxplay.cpp` | Never called | SoD 3.1 | Sent and received messages of a DirectPlay lobby. |
+| `HandleMPlayerLaunch` | `remote.cpp` | Unreachable | Complete | Hosted or joined a TCP/IP session of Mplayer.com. No start of the game set `gbMPlayer`. |
+| `GetQueueSize` | `remote.cpp` | Never called | SoD 3.1 | Asked how many messages and bytes still waited to be sent to a player. |
+| `ReadTCPAddressArgument` | `kb.cpp` | Never called | SoD 3.1 | Copied a token of the command line into the address of the TCP/IP host. |
 | `TFileVersionInfo` | `u2dvers.cpp` | Never called | Complete | Read the version resource of a program. Its header declares twelve getters and only the one for the product version has a body. The library reads that version itself (Program.cpp). |
 | `DDBlitToFront`, `DDBlitFromFront` | `wingraph.cpp` | Debug only | SoD 3.1 | Traced a changed display mode. The trace of a lost surface [stays](resources.md). |
 | `DDRestoreSurfaces` | `wingraph.cpp` | Debug only | SoD 3.1 | Printed the name of each lost surface. The library restores all surfaces and does not know their names in the game. |

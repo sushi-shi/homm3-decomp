@@ -36,7 +36,7 @@ The game can load and replay a player's elimination from a save. The routine tha
 | --- | --- | --- | --- |
 | [`DebugOut`](../../src/Game/game.cpp#L138) | Never called | Complete | Sends a formatted diagnostic and its newline separately to the debugger. Release builds drop the calls. |
 | [`generator`](../../src/Game/game.cpp#L193) | Redundant | SoD 3.1 | Sets playerOwner to -1 a second time in the constructor body. |
-| [`playerData::GetNetInfo`](../../src/Game/game.cpp#L987) | Never called | SoD 3.1 | Copies the player's name and DirectPlay ID back to a lobby record. |
+| [`playerData::GetNetInfo`](../../src/Game/game.cpp#L987) | Never called | SoD 3.1 | Copies the player's name and network ID back to a lobby record. |
 | [`playerData::BuildingsOwned`](../../src/Game/game.cpp#L1420) | Never called | SoD 3.1 | Counts a specified building in the player's towns. A mage guild must match the requested level exactly. |
 | [`Scan`](../../src/Game/game.cpp#L1683) | Never called | SoD 3.1 | Finds the first free slot in a range of signed bytes. |
 | [`RandomScan`](../../src/Game/game.cpp#L1694) | Never called | SoD 3.1 | Tests slots in random order without replacement until it finds a free one. |

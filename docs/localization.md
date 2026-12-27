@@ -10,14 +10,14 @@ languages, are in [the texts of maps](map-texts.md).
 
 | Language | Releases, the preferred one first | Code page | Pack from them |
 | --- | --- | --- | --- |
-| Czech | the 2007 Complete | 1250 | 48 text resources, 8 fonts, 125 pictures, 27 messages |
-| German | Shadow of Death 3.1 (2000), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 47 text resources, 1 font, 88 pictures, 29 messages, its keyboard |
+| Czech | the 2007 Complete | 1250 | 48 text resources, 8 fonts, 125 pictures, 26 messages |
+| German | Shadow of Death 3.1 (2000), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 47 text resources, 1 font, 88 pictures, 27 messages, its keyboard |
 | Spanish | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 48 text resources, 1 font, 59 pictures, 19 messages |
-| French | Shadow of Death 3.1 (GOG 28740), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 49 text resources, 1 font, 111 pictures, 39 messages, its keyboard |
-| Italian | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 49 text resources, 1 font, 51 pictures, 28 messages |
-| Polish | CD Projekt's 2004 Złota Edycja, SoD 3.2 (GOG 28740) | 1250 | 50 text resources, 9 fonts, 118 pictures, 33 messages |
-| Russian | Buka's 2003 Complete, "Полное собрание" (GOG 28740) | 1251 | 50 text resources, 9 fonts, 124 pictures, 65 messages, its keyboard |
-| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 120 pictures, 48 messages |
+| French | Shadow of Death 3.1 (GOG 28740), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 49 text resources, 1 font, 111 pictures, 37 messages, its keyboard |
+| Italian | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 49 text resources, 1 font, 51 pictures, 26 messages |
+| Polish | CD Projekt's 2004 Złota Edycja, SoD 3.2 (GOG 28740) | 1250 | 50 text resources, 9 fonts, 118 pictures, 31 messages |
+| Russian | Buka's 2003 Complete, "Полное собрание" (GOG 28740) | 1251 | 50 text resources, 9 fonts, 124 pictures, 38 messages, its keyboard |
+| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 120 pictures, 42 messages |
 | Traditional Chinese | Shadow of Death 3.2 (April 2001, disc) | 950 | 50 text resources, 13,474 glyphs in 4 sizes, 79 pictures, 23 messages |
 
 [tools/releases.py](../tools/releases.py) holds this list for the tool. The
@@ -358,7 +358,7 @@ game a typed "Red" of the red player is shown as the color.
 
 A source names a message by its code, `language::Tr("combat.luck.always")`.
 [locales/messages.def](../locales/messages.def) holds each code with its
-English text, the only copy, byte for byte the original's: 120 messages. A
+English text, the only copy, byte for byte the original's: 53 messages. A
 code that no source defines, an unused one and a second one of the same name
 fail the `messages` test, and so does **any other string literal with words**
 in the game's sources that [locales/not_translated.txt](../locales/not_translated.txt)
