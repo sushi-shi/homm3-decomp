@@ -1680,6 +1680,17 @@ void TMapView::OnInitialUpdate()
 // document drops (past 32 undo steps, or redo steps cut off by a new edit)
 // leaves its mask history in memory until the tool is left or the map is
 // closed.
+//
+// Retail bug: undoing the deletion of the underground gives the map its
+// second level back, but not the mask. The deletion took it from the mask,
+// and only the obstacle tool restores an older mask. A look underground then
+// reads past the mask's levels: the view stays empty, and painting obstacles
+// there crashes the editor.
+//
+//     levels        map                 mask
+//     start         surface, under      surface, under
+//     deletion      surface             surface
+//     undo          surface, under      surface
 void TMapView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
 {
     if (_m_pMapFrameWnd == NULL)
@@ -1939,6 +1950,10 @@ void TMapView::OnUpdateToolsEraseFill(CCmdUI* pCmdUI)
 // up for undo, commit the copy, give the obstacle mask a second layer or
 // take it away to match the map, and leave the underground if the map
 // lost it.
+//
+// Retail bug: DoModal's result is not looked at. The page of the heroes counts
+// as modified as soon as a hero's properties were changed, so after Cancel the
+// unchanged map still gets an undo step and the question whether to save it.
 void TMapView::OnToolsMapSpecifications()
 {
     TGameMap* pMap = getPDocument()->getPMap();
@@ -2844,6 +2859,9 @@ void TMapView::OnUpdateToolsObstaclesAreaFill(CCmdUI* pCmdUI)
 // random map generator's decoration pass, at the map's version, over each
 // layer with painted tiles, replacing the objects that lie wholly in the
 // area, then clear the mask and repaint the map.
+//
+// Retail bug: the document does not count as modified. A map that was just
+// opened or saved closes without the question whether to save the obstacles.
 void TMapView::OnToolsObstaclesPlace()
 {
     if (_m_pObstacleMask.get() == NULL)

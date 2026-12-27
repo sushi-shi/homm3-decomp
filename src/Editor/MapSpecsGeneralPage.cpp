@@ -177,6 +177,12 @@ BOOL TMapSpecsGeneralPage::OnInitDialog()
 
 // Write the page into the map being edited. A new underground level covers
 // the whole map with rock, its special tiles at the sheet's frequency.
+//
+// Retail bug: the underground is deleted before the pages behind this one
+// store what they copied from the map when they were opened. A player who had
+// everything underground stays a player. A main town, or a town, hero or
+// monster of a victory or loss condition, is still named, and saving the map
+// reads the object after it was freed.
 void TMapSpecsGeneralPage::OnOK()
 {
     CPropertyPage::OnOK();

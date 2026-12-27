@@ -321,6 +321,10 @@ void TTownPropsGeneralPage::OnCustomizeCheck()
 // Give the town its new owner. An owner that cannot have the visiting hero
 // (none, or one with the most heroes) removes the hero once the user agrees;
 // otherwise the old owner is selected again.
+//
+// Retail bug: the map that the sheet edits is changed at once. If the old owner
+// is chosen again and OK confirms another change, that player has lost the main
+// town all the same, and the map what TGameMap's setTownOwner takes from it.
 void TTownPropsGeneralPage::OnSelChangePlayerCombo()
 {
     TPlayer newOwner = TPlayer(_m_playerCombo.GetItemData(_m_playerCombo.GetCurSel()));

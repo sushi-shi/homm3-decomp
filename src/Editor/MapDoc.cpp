@@ -960,9 +960,12 @@ TMapDoc::~TMapDoc()
 }
 
 // A document offers once. Otherwise the new map is a random map when one
-// was asked for and could be made, else an empty map of all water, with
-// all rock underground. The painting operations' updates are held back
-// while the map is made.
+// was asked for and could be made, else an empty map of all water, with all
+// rock underground. The painting operations' updates are held back while
+// the map is made.
+//
+// Retail bug: the map does not count as modified. Closing it asks nothing
+// and deletes the autosave file, the only one that has the map.
 BOOL TMapDoc::OnNewDocument()
 {
     if (_m_bOfferAutosave) {
