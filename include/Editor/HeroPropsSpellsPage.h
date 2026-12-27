@@ -1,5 +1,5 @@
 // The spells page of the hero property sheets: a customize check over a
-// TSpellsDlg child that shows the custom spells, or the hero's default
+// TSpellsDlg panel that shows the custom spells, or the hero's default
 // ones while uncustomized. Before Armageddon's Blade a map keeps no custom
 // spells.
 #ifndef HOMM3_EDITOR_HEROPROPSSPELLSPAGE_H

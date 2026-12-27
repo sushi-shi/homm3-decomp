@@ -1,5 +1,5 @@
 // The secondary skills page of the hero property sheets: a customize check
-// over a TSecondarySkillsDlg child that shows the custom skills, or the
+// over a TSecondarySkillsDlg panel that shows the custom skills, or the
 // hero's default ones while uncustomized.
 #ifndef HOMM3_EDITOR_HEROPROPSSECSKILLSPAGE_H
 #define HOMM3_EDITOR_HEROPROPSSECSKILLSPAGE_H

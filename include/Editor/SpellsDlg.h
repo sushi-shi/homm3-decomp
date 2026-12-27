@@ -1,6 +1,5 @@
-// The spell check list, a panel of the hero spells page. Before
-// Shadow of Death a hero keeps a single spell: checking one clears the
-// other.
+// The spell check list, a panel of the hero spells page. Before Shadow of
+// Death a hero keeps a single spell: checking one clears the other.
 #ifndef HOMM3_EDITOR_SPELLSDLG_H
 #define HOMM3_EDITOR_SPELLSDLG_H
 

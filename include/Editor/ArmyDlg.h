@@ -1,9 +1,9 @@
-// The seven creature stack editor, a panel of the property pages
-// that edit an army. Each slot is a creature type combo (none, then the map
-// version's creatures and, where allowed, the random ones) and a quantity
-// edit with its spin. The editor works on a copy of the caller's army and
-// tells its client when the number of occupied stacks changes; a dialog
-// made without a client is its own and ignores it.
+// The seven creature stack editor, a panel of the property pages that edit an
+// army. Each slot is a creature type combo (none, then the map version's
+// creatures and, where allowed, the random ones) and a quantity edit with its
+// spin. The editor works on a copy of the caller's army and tells its client
+// when the number of occupied stacks changes; a dialog made without a client
+// is its own and ignores it.
 #ifndef HOMM3_EDITOR_ARMYDLG_H
 #define HOMM3_EDITOR_ARMYDLG_H
 
