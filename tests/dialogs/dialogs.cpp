@@ -654,6 +654,9 @@ void checkControls()
         experience.setItemData(experience.add("2000"), 7);
         checkEqual(experience.itemWith(7), 1, "the place of the item with a number");
         checkEqual(experience.itemWith(8), -1, "which none can have");
+        check(experience.selectedData(8) == 8, "a number that is not offered stays while nothing is chosen");
+        choose(dialog, IDC_EXPERIENCE_COMBO, 1);
+        check(experience.selectedData(8) == 7, "and goes with a choice");
     }
 }
 
