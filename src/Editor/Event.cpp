@@ -1,7 +1,6 @@
 // The map event: a Pandora's box that fires for the players it allows and
 // may cancel itself after a visit. Before map version 6 an event carried its
 // own message, resources and one artifact.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 

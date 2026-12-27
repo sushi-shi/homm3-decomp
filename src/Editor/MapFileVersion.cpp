@@ -1,5 +1,4 @@
 // The map file's format version per edition.
-#include "Editor/stdafx.h"
 
 #include "gameversion.h"
 #include "mapformat.h"

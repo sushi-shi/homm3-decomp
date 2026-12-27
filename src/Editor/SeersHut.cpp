@@ -3,7 +3,6 @@
 // quests. The map format writes a reward as its kind (0 for none, then
 // 1..10) and its terms; maps before version 15 kept a single artifact in
 // place of the quest, and edition 0 still writes one.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 

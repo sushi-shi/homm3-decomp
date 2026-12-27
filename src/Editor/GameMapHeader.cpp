@@ -1,7 +1,6 @@
 // The map editor's reader and writer of the map file's header; the campaign
 // editor has a reader of its own (src/CampaignEditor/GameMapHeader.cpp,
 // whose comment has the field layout by format version).
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <algorithm>

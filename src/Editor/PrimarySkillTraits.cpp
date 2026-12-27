@@ -1,5 +1,4 @@
 // The primary skill names, filled from priskill.txt.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <string.h>
