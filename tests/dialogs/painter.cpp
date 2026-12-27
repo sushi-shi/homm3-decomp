@@ -105,7 +105,7 @@ public:
         bindText(IDC_RUMOR_TEXT_EDIT, m_text);
     }
 
-    std::string m_text = "one\r\ntwo";
+    std::string m_text = "one \x98\r\ntwo"; // the code page 1251 has no 0x98
     i32 m_answer = 0;
 
 private:
@@ -127,14 +127,14 @@ void checkTexts(WindowPainter& window)
     });
     hand.then([&] {
         check(text.hasFocus(), "the Tab key leaves an edit");
-        checkEqual(text.text(), "one\r\ntwo", "a text nobody edits stays as it is");
+        checkEqual(text.text(), "one \x98\r\ntwo", "a text nobody edits stays as it is");
         hand.key(SDLK_END, SDL_KMOD_LCTRL);
     });
     // This edit takes a new line only with Ctrl.
     hand.then([&] { hand.key(SDLK_RETURN, SDL_KMOD_LCTRL); });
     hand.then([&] { hand.text("three"); });
     hand.then([&] {
-        checkEqual(text.text(), "one\r\ntwo\r\nthree", "and one that is keeps its line ends");
+        checkEqual(text.text(), "one \x98\r\ntwo\r\nthree", "and one that is keeps its line ends and its other bytes");
         hand.click(dialog.control(IDOK));
     });
     hand.then([&] {
