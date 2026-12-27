@@ -3,12 +3,10 @@
 // their cells, the objects placed on them, the map's books on heroes,
 // towns, players and capped object types, the conditions, the map file and
 // the text export.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>
-#include <ctype.h>
 #include <stdlib.h>
 #include <algorithm>
 #include <istream>
@@ -20,6 +18,7 @@
 
 #include "artifact.h"
 #include "herotraits.h"
+#include "Platform/Random.h"
 #include "Editor/Array.h"
 #include "Editor/BitsetIterator.h"
 #include "Editor/BlackBox.h"
@@ -36,6 +35,7 @@
 #include "Editor/QuestGuard.h"
 #include "Editor/QuestLocation.h"
 #include "Editor/RawStream.h"
+#include "Editor/StringUtil.h"
 #include "Editor/RawStreamWriteValue.h"
 #include "Editor/SeersHut.h"
 #include "TilePoint.h"
@@ -2362,13 +2362,6 @@ struct TFirstOccurenceLess {
         return pLhs->getFirstOccurence() < pRhs->getFirstOccurence();
     }
 };
-
-// A character that is not white space.
-//
-// Retail bug: isspace receives the char sign-extended, as in Rumor.cpp.
-struct TIsNotSpace {
-    bool operator()(char c) const { return !isspace(c); }
-};
 }
 
 // Reads back the text exportText writes: every section header, field and
@@ -2466,7 +2459,7 @@ void TGameMap::_TImpl::importText(istream* pIStream)
                     if (line.size() > THeroPrototype::s_kMaxNameLen)
                         line.erase(THeroPrototype::s_kMaxNameLen);
                     replace(line.begin(), line.end(), '\t', ' ');
-                    if (find_if(line.begin(), line.end(), TIsNotSpace()) == line.end())
+                    if (_isspace(line))
                         throw TImportTextFailure();
                     editedPrototype.setName(line);
                 }
@@ -3534,7 +3527,7 @@ THeroID TGameMap::_TImpl::_pickRandomHero(THeroClass heroClass) const
     if (candidates.size() == 0)
         result = eHeroNone;
     else
-        result = candidates[rand() % candidates.size()];
+        result = candidates[platform::msvcRand() % candidates.size()];
     return result;
 }
 

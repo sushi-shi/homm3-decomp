@@ -2,12 +2,10 @@
 // and the town with its binary form and map text. A town is linkable in
 // maps from version 15, may name obligatory spells from Armageddon's Blade
 // on and keeps Shadow of Death's alignment (map version 28).
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>
-#include <ctype.h>
 #include <stdio.h>
 #include <algorithm>
 #include <functional>
@@ -19,6 +17,7 @@
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
+#include "Editor/StringUtil.h"
 #include "mapformat.h"
 #include "Editor/Town.h"
 
@@ -215,8 +214,7 @@ TTown::~TTown()
 
 void TTown::setName(const std::string& newName)
 {
-    assert(!_m_bCustomName || std::find_if(newName.begin(), newName.end(), std::not1(std::ptr_fun(::isspace)))
-                                  != newName.end());
+    assert(!_m_bCustomName || !_isspace(newName));
     assert(newName.size() <= s_kMaxNameLen);
     assert(newName.find('\n') == std::string::npos);
     assert(newName.find('\t') == std::string::npos);
@@ -281,8 +279,7 @@ void TTown::importText(std::istream* pIStream, EGameVersion version)
         if (line.size() > s_kMaxNameLen)
             line.erase(s_kMaxNameLen);
         replace(line.begin(), line.end(), '\t', ' ');
-        // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
-        if (_m_bCustomName && find_if(line.begin(), line.end(), not1(ptr_fun(isspace))) == line.end())
+        if (_m_bCustomName && _isspace(line))
             throw TImportTextFailure();
         setName(line);
     }

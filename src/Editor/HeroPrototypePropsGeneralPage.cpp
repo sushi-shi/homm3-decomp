@@ -72,22 +72,6 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
 
 #include "terrain.h"
 
-// Whether the text is empty or only white space.
-//
-// Retail bug: isspace receives each char sign-extended, so a character
-// above 127 is looked up before the runtime's character table. A name or
-// rumor made of such characters can then count as blank: with the image's
-// data, for example, an e with a circumflex (0xea) reads as white space.
-bool _isspace(const CString& text)
-{
-    u32 i = text.GetLength();
-    while (i > 0) {
-        if (!isspace(text.GetAt(--i)))
-            return false;
-    }
-    return true;
-}
-
 // Render every hero's large portrait once into a 16-bit DIB section.
 THeroPrototypePropsGeneralPage::THeroPrototypePropsGeneralPage(TParentSheet* pParentSheet, THeroID heroID,
                                                                THeroPrototype* pNewPrototype,

@@ -16,9 +16,22 @@
 #include "Editor/ArtifactsDlg.h"
 #include "Editor/EditArtifactDlg.h"
 #include "Editor/MapEditorText.h"
-#include "Editor/StringUtil.h"
 
 namespace {
+// Lends a CString buffer to the list and releases it when the operation
+// finishes.
+class TStringBuffer {
+public:
+    TStringBuffer(CString& string, i32 minLength) : _m_string(string), _m_pBuffer(string.GetBuffer(minLength)) {}
+    ~TStringBuffer() { _m_string.ReleaseBuffer(); }
+
+    operator LPTSTR() const { return _m_pBuffer; }
+
+private:
+    CString& _m_string;
+    LPTSTR _m_pBuffer;
+};
+
 // The slots the list shows: the worn ones but the catapult and the
 // spellbook, which the check stands for.
 const TArtifactSlot akListedSlots[] = {

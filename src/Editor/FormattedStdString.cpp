@@ -5,10 +5,12 @@
 
 #include "Editor/FormattedStdString.h"
 
-// Prints into a 4 KB static buffer and assigns the text.
+// Print twice: once for the length, once into the string itself.
 void TFormattedStdString::_formatV(const char* format, va_list args)
 {
-    static char buffer[4096];
-    vsprintf(buffer, format, args);
-    assign(buffer);
+    va_list measuredArgs;
+    va_copy(measuredArgs, args);
+    resize(vsnprintf(NULL, 0, format, measuredArgs));
+    va_end(measuredArgs);
+    vsnprintf(&(*this)[0], size() + 1, format, args);
 }

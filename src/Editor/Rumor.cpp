@@ -1,21 +1,15 @@
 // A map rumor: its name and text, the map text's entry and the map file's
 // record. A text keeps at most 300 characters.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
-#include <ctype.h>
 #include <algorithm>
-#include <functional>
 #include <istream>
 #include <ostream>
 
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
-
-namespace {
-inline bool isAllSpace(const string& text);
-}  // namespace
+#include "Editor/StringUtil.h"
 
 void TRumor::setNameAndText(const string& newName, const string& newText)
 {
@@ -40,21 +34,10 @@ void TRumor::importText(istream* pIStream, EGameVersion version)
     if (line.size() > s_kMaxTextLen)
         line.erase(s_kMaxTextLen);
     string text = line;
-    if (isAllSpace(name) || isAllSpace(text))
+    if (_isspace(name) || _isspace(text))
         throw TImportTextFailure();
     setNameAndText(name, text);
 }
-
-namespace {
-// Retail bug: isspace receives each char sign-extended, so a byte from
-// 0x80 to 0xfe reads in front of the classification table. A name or text
-// made only of such characters can count as blank, and the import of the
-// text file is then refused.
-inline bool isAllSpace(const string& text)
-{
-    return find_if(text.begin(), text.end(), not1(ptr_fun(isspace))) == text.end();
-}
-}  // namespace
 
 void TRumor::exportText(ostream* pOStream, EGameVersion version) const
 {
