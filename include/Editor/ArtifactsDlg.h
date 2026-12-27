@@ -1,10 +1,9 @@
-// The artifacts list of the hero and hero prototype
-// artifacts pages: a panel in the place of the page's frame listing
-// the worn and carried artifacts by name and location, with the spellbook
-// check and the add, edit, remove and remove-all buttons. It keeps the
-// slots no artifact takes and, per slot class, the slots the worn
-// combination artifacts' other components need, which the artifact editor
-// checks.
+// The artifacts list of the hero and hero prototype artifacts pages: a panel
+// in the place of the page's frame listing the worn and carried artifacts by
+// name and location, with the spellbook check and the add, edit, remove and
+// remove-all buttons. It keeps the slots no artifact takes and, per slot
+// class, the slots the worn combination artifacts' other components need,
+// which the artifact editor checks.
 #ifndef HOMM3_EDITOR_ARTIFACTSDLG_H
 #define HOMM3_EDITOR_ARTIFACTSDLG_H
 

@@ -1,5 +1,5 @@
 // The primary skills page of the hero property sheets: a customize check
-// over a TPrimarySkillsDlg child that shows the custom skills, or the
+// over a TPrimarySkillsDlg panel that shows the custom skills, or the
 // hero's default ones while uncustomized. Before Shadow of Death a map
 // keeps no custom primary skills.
 #ifndef HOMM3_EDITOR_HEROPROPSPRISKILLSPAGE_H

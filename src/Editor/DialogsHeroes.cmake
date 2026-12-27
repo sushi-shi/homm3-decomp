@@ -34,3 +34,4 @@ add_library(EditorDialogsHeroes STATIC
   src/Editor/SpellsDlg.cpp)
 homm3_game_cpp(EditorDialogsHeroes)
 target_link_libraries(EditorDialogsHeroes PUBLIC DialogTables PRIVATE EditorModel ResourceManager)
+include(tests/editor/dialogs_heroes.cmake)

@@ -1,5 +1,5 @@
 // The artifacts page of the hero property sheets: a customize check over a
-// TArtifactsDlg child holding the hero's worn and carried artifacts.
+// TArtifactsDlg panel holding the hero's worn and carried artifacts.
 #ifndef HOMM3_EDITOR_HEROPROPSARTIFACTSPAGE_H
 #define HOMM3_EDITOR_HEROPROPSARTIFACTSPAGE_H
 

@@ -257,7 +257,8 @@ Run them with `ctest -R editor_campaign`. All need `HOMM3_DATA`.
 ## The map editor's model
 
 See also [map files](formats/maps.md) and [text exports](formats/editor-text.md). The map
-editor's windows and dialogs are still the MFC sources, which nothing compiles.
+editor's windows, and the dialogs without a section below, are still the MFC sources,
+which nothing compiles.
 
 The library `EditorModel` ([Model.cmake](../src/Editor/Model.cmake)) is
 built with the game on every system. It has the map with its objects, texts
@@ -341,6 +342,38 @@ Run them with `ctest -R editor_map`. All but the first need `HOMM3_DATA`.
 The notes and the text exports have not been compared with those of the
 original program.
 
+## The dialogs of heroes, armies, skills and spells
+
+The library `EditorDialogsHeroes` ([DialogsHeroes.cmake](../src/Editor/DialogsHeroes.cmake))
+has these dialogs over the [dialog library](dialogs.md), with the original's
+classes and rules. The dialogs of towns, monsters, events and quests use the
+panels and the pickers too.
+
+| For | Class | Opened with |
+| --- | --- | --- |
+| A hero of the game's, on the map or visiting a town | `TNonRandomHeroPropsSheet` | the map, the level and the object; whether other owners are offered, which a town's visitor has not |
+| A random hero | `TRandomHeroPropsSheet` | the same |
+| A prisoner | `TPrisonPropsSheet` | the map, the level and the object |
+| A hero placeholder | `THeroPlaceholderPropsDlg` | the same |
+| A hero's definition in the map's specifications | `THeroPrototypePropsSheet` | the map and the hero |
+| Panels in a page | `TArmyDlg`, `TArtifactsDlg`, `TPrimarySkillsDlg`, `TSecondarySkillsDlg`, `TSpellsDlg` | the page; `TArmyDlg` is made first and put into the page with `create` |
+| Pickers | `TSelectHeroClassDlg`, `TSelectArtifactDlg`, `TEditArtifactDlg`, `TEditCreatureStackDlg` | what they offer |
+
+`run()` of the first five changes the map when OK is pressed and something
+is different; `wasModified()` says so.
+
+`ctest -R editor_dialogs_heroes` runs the tests, all with `HOMM3_DATA`:
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_heroes_maps` | OK changes nothing: 755 heroes, prisoners and visiting heroes, 204 placeholders and 1,734 definitions of heroes in the 160 maps and the 113 maps of the campaigns are opened, with every page and every artifact's editor, and each map is saved as before. No dialog corrects a value of a shipped map. The scenarios have no placeholder, only the campaigns do. |
+| `editor_dialogs_heroes_edits` | Every kind of field is changed on a small map, in the three versions of a map where they differ. With Cancel the map stays the same, with OK it has what was entered. |
+| `editor_dialogs_heroes_captions` | The captions fit, with heroes of the installed maps. `homm3_editor_dialogs_heroes pictures FOLDER` writes a picture of each page. |
+
+Three [errors of the original](bugs.md#map-and-campaign-editors) are kept, and
+`editor_dialogs_heroes_edits` shows them: the custom spells that are lost, the OK
+button that lets an empty army through, and another hero's experience.
+
 ## The dialogs of towns, dwellings and small objects
 
 `EditorDialogsTowns` ([DialogsTowns.cmake](../src/Editor/DialogsTowns.cmake))
@@ -348,6 +381,18 @@ has the properties of towns with their timed events, random dwellings, mines
 and all else that a player can flag, garrisons, abandoned mines, the Grail,
 shrines, signs and bottles, witch huts and scholars. The sheet of a map's own
 timed events is there too, because a town's event has the same pages.
+
+| For | Class | Opened with |
+| --- | --- | --- |
+| A town | `TTownPropsSheet` | the map, the level and the object |
+| A random dwelling; one of a fixed level | `TRandomGeneratorPropsDlg`, `TRandomlyAlignedGeneratorPropsDlg` | the same |
+| A random dwelling of a fixed town | `TRandomlyLeveledGeneratorPropsDlg` | the object |
+| A garrison, a witch hut | `TGarrisonPropsDlg`, `TWitchHutPropsDlg` | the object and the map's version |
+| The others | `TFlaggablePropsDlg`, `TAbandonedMinePropsDlg`, `THolyGrailPropsDlg`, `TShrinePropsDlg`, `TSignPropsDlg`, `TScholarPropsDlg` | the object |
+| A timed event of the map | `TEditTimedEventSheet` | the players on the map, its version and the event; `getEvent()` has the result |
+
+`run()` changes the map or the object when OK is pressed, and `wasModified()`
+says whether something is different.
 
 | Test | What it checks |
 | --- | --- |

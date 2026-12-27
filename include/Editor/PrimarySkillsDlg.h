@@ -1,6 +1,6 @@
-// The four primary skill edits, a panel of the hero primary skills
-// page; each skill runs 0..s_kMaxSkill. Disabling the dialog disables its
-// edits and spins.
+// The four primary skill edits, a panel of the hero primary skills page; each
+// skill runs 0..s_kMaxSkill. Disabling the dialog disables its edits and
+// spins.
 #ifndef HOMM3_EDITOR_PRIMARYSKILLSDLG_H
 #define HOMM3_EDITOR_PRIMARYSKILLSDLG_H
 

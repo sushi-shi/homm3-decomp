@@ -1,10 +1,9 @@
-// The artifact editor of the hero artifacts page:
-// picks where the artifact goes, the backpack (unless full) or an unused
-// slot of the map version, and an artifact allowed there. A combination
-// artifact needs a free slot of each of its components' slot classes
-// beyond those its other worn components already take. The list passes the
-// unused slots as a slot mask and the slot classes' counts of the hero's
-// worn combination parts.
+// The artifact editor of the hero artifacts page: picks where the artifact
+// goes, the backpack (unless full) or an unused slot of the map version, and
+// an artifact allowed there. A combination artifact needs a free slot of
+// each of its components' slot classes beyond those its other worn components
+// already take. The list passes the unused slots as a slot mask and the slot
+// classes' counts of the hero's worn combination parts.
 #ifndef HOMM3_EDITOR_EDITARTIFACTDLG_H
 #define HOMM3_EDITOR_EDITARTIFACTDLG_H
 

@@ -1,6 +1,6 @@
-// The eight secondary skill slots, a panel of the hero secondary
-// skills page. Each slot is a skill combo (none, then the skills no other
-// slot holds) and a mastery combo, which a slot without a skill disables.
+// The eight secondary skill slots, a panel of the hero secondary skills page.
+// Each slot is a skill combo (none, then the skills no other slot holds) and
+// a mastery combo, which a slot without a skill disables.
 #ifndef HOMM3_EDITOR_SECONDARYSKILLSDLG_H
 #define HOMM3_EDITOR_SECONDARYSKILLSDLG_H
 

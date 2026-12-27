@@ -1,8 +1,8 @@
-// The artifacts list of the hero and hero prototype
-// artifacts pages. Each item's data packs the artifact into the low word
-// and its location into the high word: a slot, or the backpack. Placing a
-// combination artifact counts, per slot class, the slots its other
-// components need; the artifact editor keeps them free.
+// The artifacts list of the hero and hero prototype artifacts pages. Each
+// item's data packs the artifact into the low word and its location into the
+// high word: a slot, or the backpack. Placing a combination artifact counts,
+// per slot class, the slots its other components need; the artifact editor
+// keeps them free.
 #include "Editor/common.h"
 
 #include <algorithm>
@@ -41,8 +41,8 @@ const char* getLocationName(TArtifactSlot slot)
     return slot < TArtifactsDlg::s_kBackpackSlot ? akArtifactSlotTraits[slot].m_name : kBackpackStr;
 }
 
-// Whether a text comes before another without regard to case, or after it
-// (1), or neither (0).
+// -1 if a text comes before another without regard to case, 1 if it comes
+// after it.
 i32 compareTexts(const char* left, const char* right)
 {
     const i32 codePage = dialogs::Desktop::current().codePage();

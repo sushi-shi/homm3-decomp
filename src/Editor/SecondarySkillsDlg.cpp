@@ -1,7 +1,6 @@
-// The eight secondary skill slots. Choosing a
-// skill in a slot takes it out of the other slots' combos and gives the
-// slot basic mastery; clearing it puts the old skill back in order and
-// clears the mastery.
+// The eight secondary skill slots. Choosing a skill in a slot takes it out
+// of the other slots' combos and gives the slot basic mastery; clearing it
+// puts the old skill back in order and clears the mastery.
 #include "Editor/common.h"
 
 #include <algorithm>

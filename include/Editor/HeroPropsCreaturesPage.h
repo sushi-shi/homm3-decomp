@@ -1,5 +1,5 @@
 // The creatures page of the hero property sheets: a customize check over a
-// TArmyDlg child, whose client the page is, and the army's formation. A
+// TArmyDlg panel, whose client the page is, and the army's formation. A
 // customized army needs a creature: the page holds the sheet's OK off
 // while it has none.
 #ifndef HOMM3_EDITOR_HEROPROPSCREATURESPAGE_H
