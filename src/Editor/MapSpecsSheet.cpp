@@ -72,6 +72,12 @@ bool TMapSpecsSheet::wasModified() const
 i32 TMapSpecsSheet::run()
 {
     i32 result = Sheet::run();
+#if HOMM3_FIX_BUGS
+    // The underground goes after every page has stored its settings, so the
+    // map clears the players, teams and conditions that were in it.
+    if (result == IDOK && _m_newMap.isTwoLayer() && !_m_generalPage.isTwoLevel())
+        _m_newMap.removeSecondLayer();
+#endif
     if (result == IDOK && wasModified())
         *_m_pMap = _m_newMap;
     return result;

@@ -562,6 +562,14 @@ void TQuestLocationPropsDlg::onInit()
         _m_aMessage[i].m_bBlank = false;
     }
     Dialog::onInit();
+#if HOMM3_FIX_BUGS
+    for (i = 0; i < TQuestLocation::s_kNumMessages; i++) {
+        if (_m_aMessage[i].m_bCustomized && _isspace(_m_aMessage[i].m_text)) {
+            _m_aMessage[i].m_bBlank = true;
+            _addBlankMessage();
+        }
+    }
+#endif
     _m_questEdit.setText(TGetQuestDescFunc(_m_pNewMap)(_m_pQuest.get()));
     _m_monthEdit.setLimit(TDigits<_s_kMaxDeadlineMonths>::getDigits());
     _m_monthSpin.setRange(1, _s_kMaxDeadlineMonths);

@@ -63,6 +63,9 @@ void TMapSpecsRumorsPage::OnAddRumorButton()
         i32 index = _m_rumorsList.add(_m_rumors.back().getName());
         _m_rumorsList.setItemData(index, newRumorNum);
         _m_rumorsList.select(index);
+#if HOMM3_FIX_BUGS
+        OnSelChangeRumorListbox();
+#endif
         if (_m_rumorsList.count() >= s_kMaxNumRumors)
             _m_addButton.enable(false);
         _m_removeAllButton.enable();

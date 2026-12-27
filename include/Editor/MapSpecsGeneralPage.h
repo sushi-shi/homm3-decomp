@@ -16,6 +16,9 @@ public:
     TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, i32 specialTileFrequency);
 
     bool wasModified() const { return _m_bModified; }
+#if HOMM3_FIX_BUGS
+    bool isTwoLevel() const { return _m_bTwoLevel != 0; }
+#endif
 
     enum { IDD = IDD_MAP_SPECS_GENERAL };
     dialogs::Button& _m_roeRadio = get<dialogs::Button>(IDC_VERSION_ROE_RADIO);

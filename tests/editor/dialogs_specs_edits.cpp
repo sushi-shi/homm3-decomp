@@ -24,6 +24,7 @@
 using namespace dialogs;
 using map_test::check;
 using map_test::checkSame;
+using map_test::kFixesBugs;
 using map_test::unpackedBytes;
 
 namespace specs_test {
@@ -287,8 +288,8 @@ void undergroundDeleted(Script& script)
     check(!map.getPVictoryCondition() && !map.getPLossCondition(), "the conditions went with it");
     subject.checkFile();
 
-    // The original does the same: a player who has nothing any more stays, if
-    // the players' page was in front.
+    // In the original a player who has nothing any more stays, if the players'
+    // page was in front.
     for (const bool looksAtPlayers : { false, true }) {
         Subject lost(script, "a map with a player who is only in the underground", [](const TGameMap& other) {
             return playersAbove(other) < playersOn(other);
@@ -305,7 +306,7 @@ void undergroundDeleted(Script& script)
         i32 present = 0;
         for (i32 player = 0; player < kNumPlayers; ++player)
             present += lost.map().getPlayers()[player].getBPresent();
-        check(present == (looksAtPlayers ? all : left), "the players after the underground");
+        check(present == (looksAtPlayers && !kFixesBugs ? all : left), "the players after the underground");
     }
 }
 
@@ -372,9 +373,13 @@ void players(Script& script)
         check(isChecked(page, IDC_HUMAN_PLAYABLE_CHECK), "the first player takes the place of the last human");
         press(page, IDC_HUMAN_PLAYABLE_CHECK);
         check(isChecked(page, IDC_HUMAN_PLAYABLE_CHECK), "and stays one");
-        // The original does the same: the gray box resets the behaviour.
+        // In the original the gray box resets the behaviour.
+        choose(page, IDC_BEHAVIOR_COMBO, 2);
+        const intptr_t behaviour = chosen(page, IDC_BEHAVIOR_COMBO);
+        check(behaviour != 0, "a behaviour that is not random");
         press(page, IDC_COMPUTER_PLAYABLE_CHECK);
-        check(page.get<Button>(IDC_COMPUTER_PLAYABLE_CHECK).check() == 2 && chosen(page, IDC_BEHAVIOR_COMBO) == 0,
+        check(page.get<Button>(IDC_COMPUTER_PLAYABLE_CHECK).check() == 2
+                  && chosen(page, IDC_BEHAVIOR_COMBO) == (kFixesBugs ? behaviour : 0),
               "a click on the gray box");
         press(sheet, IDOK);
     });
@@ -526,8 +531,9 @@ void rumors(Script& script)
         check(!isUsable(page, IDC_RUMORS_EDIT_BUTTON) && !isUsable(page, IDC_RUMORS_REMOVE_BUTTON), "no rumor is selected");
         addRumor(script, page, "!Aardvark");
         check(list.selected() == 0 && list.itemText(0) == "!Aardvark", "the list is in the order of the alphabet");
-        // The original does the same.
-        check(!isUsable(page, IDC_RUMORS_EDIT_BUTTON), "the new rumor cannot be edited yet");
+        // In the original it cannot be edited or removed yet.
+        check(isUsable(page, IDC_RUMORS_EDIT_BUTTON) == kFixesBugs && isUsable(page, IDC_RUMORS_REMOVE_BUTTON) == kFixesBugs,
+              "the buttons for the new rumor");
         choose(page, IDC_RUMORS_LIST, 0);
         script.then([](Dialog& front) {
             check(textOf(front, IDC_RUMOR_TEXT_EDIT) == "!Aardvark\r\nis near", "the text of the new rumor");
@@ -974,7 +980,8 @@ void heroes(Script& script)
         script.then([](Dialog& front) { press(front, IDCANCEL); });
         page.get<CheckList>(IDC_HERO_LIST).doubleClick();
     };
-    // The original does the same: the window hears of a change, and the map has none.
+    // The original does the same. Its window hears of a change, and the map has none
+    // (map_window_properties.cpp).
     check(subject.confirm([&rename](Dialog& sheet) {
               rename(sheet);
               press(sheet, IDCANCEL);
@@ -988,8 +995,8 @@ void heroes(Script& script)
     check(map.getHeroPrototype(free).getName() == "Roald" && map.getDisabledHeroes()[free] && !map.getDisabledHeroes()[onMap],
           "the hero has another name and is not available");
 
-    // The original does the same: the page makes the heroes available whom the
-    // version of the map does not have.
+    // In the original the page makes the heroes available whom the version of the
+    // map does not have.
     for (const bool looksAtHeroes : { false, true }) {
         Subject old(script, "a map of the first game", [](const TGameMap& oldMap) {
             return oldMap.getVersion() == GAME_VERSION_ROE;
@@ -1004,8 +1011,9 @@ void heroes(Script& script)
             press(turnTo(sheet, IDD_MAP_SPECS_GENERAL), IDC_VERSION_AB_RADIO);
             press(sheet, IDOK);
         });
-        check(old.map().getDisabledHeroes()[eHeroLordHaart] == !looksAtHeroes
-                  && old.map().getDisabledHeroes()[eHeroCatherine] == !looksAtHeroes,
+        const bool stayDisabled = !looksAtHeroes || kFixesBugs;
+        check(old.map().getDisabledHeroes()[eHeroLordHaart] == stayDisabled
+                  && old.map().getDisabledHeroes()[eHeroCatherine] == stayDisabled,
               "Lord Haart and the heroes of the campaigns");
     }
 }

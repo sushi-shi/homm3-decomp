@@ -51,6 +51,9 @@ THeroPropsGeneralPage::THeroPropsGeneralPage(i32 nIDTemplate, const TGameMap& ol
 // An uncustomized experience shows the hero identity's default.
 void THeroPropsGeneralPage::_setDefaultExperience(THeroID heroID)
 {
+#if HOMM3_FIX_BUGS
+    _m_shownHeroID = heroID;
+#endif
     if (!_m_bCustomExperience)
         _m_experienceCombo.setText(std::to_string(_m_newMap.getHeroPrototype(heroID).getExperience()));
 }
@@ -89,6 +92,9 @@ void THeroPropsGeneralPage::onInit()
     _m_bModified = false;
     _m_bCustomExperience = _m_pNewHero->getBCustomExperience();
     _m_experience = _m_bCustomExperience ? _m_pNewHero->getExperience() : 0;
+#if HOMM3_FIX_BUGS
+    _m_shownHeroID = _m_pNewHero->hasHeroID() ? _m_pNewHero->getHeroID() : eHeroNone;
+#endif
     Page::onInit();
     for (const i32* pExperience = g_levelExperience;
          pExperience < g_levelExperience + sizeof(g_levelExperience) / sizeof(g_levelExperience[0]);
@@ -156,8 +162,13 @@ void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
             _m_bCustomExperience = true;
         }
     } else if (_m_bCustomExperience) {
+#if HOMM3_FIX_BUGS
+        _m_experienceCombo.setText(std::to_string(
+            _m_shownHeroID != eHeroNone ? _m_newMap.getHeroPrototype(_m_shownHeroID).getExperience() : 0));
+#else
         _m_experienceCombo.setText(std::to_string(
             _m_pNewHero->hasHeroID() ? _m_newMap.getHeroPrototype(_m_pNewHero->getHeroID()).getExperience() : 0));
+#endif
         _m_experienceCombo.enable(false);
         _m_experience = 0;
         _m_bCustomExperience = false;
@@ -385,6 +396,10 @@ void TIdentifiedHeroPropsGeneralPage::onInit()
         _m_maleRadio.enable(false);
         _m_femaleRadio.enable(false);
     }
+#if HOMM3_FIX_BUGS
+    if (bCustomName && _m_bNameIsSpace)
+        _m_pParentSheet->onDisableOK();
+#endif
 }
 
 // Write the page into the hero: a new identity through the map, the custom

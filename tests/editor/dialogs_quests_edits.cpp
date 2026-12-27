@@ -65,7 +65,7 @@ public:
             for (u32 x = 0; x < map.getWidth(); ++x)
                 map.getPLayer(false)->getPCell(x, y)->setTerrainType(eTerrainGrass);
         hut = place(paletteType(SEER), ePlayerNone);
-        place(THero::s_akClassTraits[eClassKnight].m_objType, TPlayer(0));
+        knight = place(THero::s_akClassTraits[eClassKnight].m_objType, TPlayer(0));
         const TMapObjectRef town = place(paletteType(TOWN), TPlayer(1));
         const std::auto_ptr<TGameObject> visitor =
             map.createObject(THero::s_akClassTraits[eClassWizard].m_objType, TPlayer(1));
@@ -120,6 +120,7 @@ public:
 
     TGameMap map;
     TMapObjectRef hut;
+    TMapObjectRef knight;
     TMapObjectRef guard;
 
 private:
@@ -819,20 +820,34 @@ void eighthCreature(Site& site)
     check(quest.getCreatures().size() == kNumArmyStacks + 1, "the quest is for eight creatures");
 }
 
-// A blank text holds OK off only once it is changed.
+// In the original a blank text holds OK off only once it is changed.
 void blankText(Site& site)
 {
     site.object<TQuestGuard>(site.guard).setMessage(0, " ");
     const bool changed = site.play(site.guard, [](Dialog& front, Script&) {
         check(isChecked(front, IDC_CUSTOMIZE_MESSAGE_CHECK) && textOf(front, IDC_MESSAGE_EDIT) == " ",
               "the blank text");
-        press(front, IDOK);
+        check(isUsable(front, IDOK) == !map_test::kFixesBugs, "OK for the blank text of the map");
+        press(front, map_test::kFixesBugs ? IDCANCEL : IDOK);
     });
-    check(!changed, "OK accepts the blank text of the map");
+    check(!changed, "the blank text of the map stays");
     site.look(site.guard, [](Dialog& front, Script&) {
         type(front, IDC_MESSAGE_EDIT, "  ");
         check(!isUsable(front, IDOK), "another blank text holds OK off");
+        type(front, IDC_MESSAGE_EDIT, "A text");
+        check(isUsable(front, IDOK), "a text lets it go");
     });
+}
+
+// In the original a new owner for a hero clears the quests to defeat this hero.
+void newOwner(Site& site)
+{
+    const auto hero = [&site]() -> const THero& { return dynamic_cast<const THero&>(*site.map.getPObject(site.knight)); };
+    site.map.setQuest(site.guard, std::auto_ptr<TQuest>(new TQuestDefeatHero(hero().getLinkID())));
+    site.map.setHeroOwner(site.knight.getBSecondLayer(), site.knight.getObjectID(), TPlayer(3));
+    check(hero().getOwner() == TPlayer(3), "the hero's new owner");
+    check((locationAt(site.map, site.guard).getPQuest() != nullptr) == map_test::kFixesBugs,
+          "the quest to defeat a hero with a new owner");
 }
 
 // Another program can give a hut what the lists do not offer. It stays until
@@ -917,6 +932,7 @@ void edits()
     eighthCreature(site);
     blankText(site);
     strangeValues(site);
+    newOwner(site);
 
     Site expansion(GAME_VERSION_AB);
     offeredQuests(expansion, { IDC_NONE_RADIO, IDC_EXPERIENCE_LEVEL_RADIO, IDC_PRIMARY_SKILL_LEVEL_RADIO,

@@ -370,6 +370,11 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
 // click still sets the behaviour to random.
 void TMapSpecsPlayerSpecsPage::OnComputerPlayableCheck()
 {
+#if HOMM3_FIX_BUGS
+    // The check stays gray whatever the click.
+    if (_m_computerPlayableCheck.check() == 2)
+        return;
+#endif
     if (!_m_computerPlayableCheck.check()) {
         if (!_m_humanPlayableCheck.check()) {
             _m_humanPlayableCheck.setCheck(1);

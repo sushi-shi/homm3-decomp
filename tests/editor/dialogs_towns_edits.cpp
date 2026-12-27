@@ -580,9 +580,10 @@ void townOwner(Script& script)
         choose(page, IDC_PLAYER_COMBO, placeOf(page, IDC_PLAYER_COMBO, owner));
         press(turnTo(front, kGarrison), IDC_GROUPED_RADIO);
     });
-    check(!main.map().getPlayers()[owner].getBHasMainTown(), "with another change the main town is lost");
+    check(main.map().getPlayers()[owner].getBHasMainTown() == map_test::kFixesBugs,
+          "with another change the original loses the main town");
     main.confirm([](Dialog& front) {
-        check(isUsable(turnTo(front, kGeneral), IDC_ADD_HERO_BUTTON), "and a hero can visit it");
+        check(isUsable(turnTo(front, kGeneral), IDC_ADD_HERO_BUTTON) != map_test::kFixesBugs, "and a hero can visit it");
         press(front, IDCANCEL);
     });
 
@@ -597,8 +598,10 @@ void townOwner(Script& script)
     Subject random(script, "a random town with dwellings", anyWith<TTown>([&linked](const TGameMap& map, const TTown& object) {
         return object.getType() == RANDOM_TOWN && object.getOwner() == TPlayer(0) && linked(map, object) > 0;
     }));
+    const i32 dwellings = linked(random.map(), random.object<TTown>());
     random.change([](Dialog& front) { choose(turnTo(front, kGeneral), IDC_PLAYER_COMBO, 0); });
-    check(linked(random.map(), random.object<TTown>()) == 0, "a new owner unlinks the dwellings of a random town");
+    check(linked(random.map(), random.object<TTown>()) == (map_test::kFixesBugs ? dwellings : 0),
+          "in the original a new owner unlinks the dwellings of a random town");
 }
 
 void townAlignment(Script& script)

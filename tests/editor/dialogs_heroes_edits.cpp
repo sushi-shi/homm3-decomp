@@ -27,6 +27,7 @@ namespace {
 
 using namespace dialogs;
 using map_test::check;
+using map_test::kFixesBugs;
 using map_test::unpackedBytes;
 
 i32 g_checked = 0;
@@ -801,6 +802,8 @@ void combineArtifacts()
 
 // --- What the original gets wrong -------------------------------------------------------
 
+// A build with the fixes gets all of it right but the custom spells.
+
 void showRetailBugs()
 {
     Script script;
@@ -814,10 +817,11 @@ void showRetailBugs()
     THeroPrototypePropsSheet sheet(map, hired);
     script.then([](Dialog& front) {
         Page& page = turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_GENERAL);
-        expect(front.control(IDOK).isEnabled(), "retail bug: OK for a hero whom nobody can hire");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: OK for a hero whom nobody can hire");
         press(page, IDC_EVENT_PLAYER1_CHECK);
+        expect(front.control(IDOK).isEnabled(), "OK for a hero whom one player can hire");
         press(page, IDC_EVENT_PLAYER1_CHECK);
-        expect(front.control(IDOK).isEnabled(), "retail bug: and again");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: and again");
         press(front, IDCANCEL);
     });
     sheet.run();
@@ -833,10 +837,11 @@ void showRetailBugs()
     script.then([](Dialog& front) {
         Page& creatures = turnToPage(front, IDD_HERO_PROPS_CREATURES);
         Dialog& army = creatures.get<Dialog>(IDD_ARMY);
-        expect(front.control(IDOK).isEnabled(), "retail bug: OK for a custom army without creatures");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: OK for a custom army without creatures");
         chooseWith(army, IDC_TYPE_COMBO1, eCreaturePikeman);
+        expect(front.control(IDOK).isEnabled(), "OK for an army with a creature");
         chooseWith(army, IDC_TYPE_COMBO1, eCreatureNone);
-        expect(front.control(IDOK).isEnabled(), "retail bug: and again");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: and again");
 
         Page& spells = turnToPage(front, IDD_HERO_PROPS_SPELLS);
         press(spells, IDC_CUSTOM_SPELLS_CHECK);
@@ -852,10 +857,25 @@ void showRetailBugs()
         checkEqual(textOf(general, IDC_EXPERIENCE_COMBO), "0", "the experience of another hero");
         press(general, IDC_CUSTOMIZE_EXPERIENCE_CHECK);
         press(general, IDC_CUSTOMIZE_EXPERIENCE_CHECK);
-        checkEqual(textOf(general, IDC_EXPERIENCE_COMBO), "777", "retail bug: that of the hero before");
+        checkEqual(textOf(general, IDC_EXPERIENCE_COMBO), kFixesBugs ? "0" : "777", "retail bug: that of the hero before");
         press(front, IDCANCEL);
     });
     heroSheet.run();
+
+    hero.setBCustomArmy(false);
+    hero.setBCustomName(true);
+    hero.setName(" ");
+    TNonRandomHeroPropsSheet nameSheet(&map, false, id, true);
+    script.then([](Dialog& front) {
+        Page& general = turnToPage(front, IDD_HERO_PROPS_GENERAL);
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: OK for a blank custom name");
+        type(general, IDC_NAME_EDIT, "Roald");
+        expect(front.control(IDOK).isEnabled(), "OK for a name");
+        type(general, IDC_NAME_EDIT, " ");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: and again");
+        press(front, IDCANCEL);
+    });
+    nameSheet.run();
 }
 
 }

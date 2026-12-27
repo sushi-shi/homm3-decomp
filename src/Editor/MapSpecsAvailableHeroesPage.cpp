@@ -57,10 +57,19 @@ void TMapSpecsAvailableHeroesPage::onInit()
 void TMapSpecsAvailableHeroesPage::onOK()
 {
     Page::onOK();
+#if HOMM3_FIX_BUGS
+    std::bitset<kNumHeroes> disabledHeroes = _m_newMap.getDisabledHeroes();
+#else
     std::bitset<kNumHeroes> disabledHeroes;
+#endif
     i32 count = _m_heroList.count();
     for (i32 i = 0; i < count; i++) {
         THeroID heroID = THeroID(_m_heroList.itemData(i));
+#if HOMM3_FIX_BUGS
+        // The general page may just have raised the version of the map.
+        if (!THero::s_akTraits[heroID].m_gameVersions.test(_m_newMap.getVersion()))
+            continue;
+#endif
         disabledHeroes[heroID] = !_m_heroList.check(i);
     }
     _m_newMap.setDisabledHeroes(disabledHeroes);

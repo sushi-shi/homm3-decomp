@@ -209,8 +209,14 @@ bool TMapView::onEditProperties(TGameResource* pObj, TGameMap* pMap, bool, u32)
 void TMapView::OnToolsMapSpecifications()
 {
     TGameMap map(*_getPMap());
-    if (!runDialog(TMapSpecsSheet(&map, TMapDoc::getSpecialTileFrequency())))
+    TMapSpecsSheet sheet(&map, TMapDoc::getSpecialTileFrequency());
+#if HOMM3_FIX_BUGS
+    if (sheet.run() != IDOK || !sheet.wasModified())
         return;
+#else
+    if (!runDialog(sheet))
+        return;
+#endif
     _m_pDocument->backupMap();
     *_getPMap() = map;
     _m_pDocument->SetModifiedFlag(true);

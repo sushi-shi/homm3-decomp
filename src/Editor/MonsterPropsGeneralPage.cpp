@@ -103,6 +103,10 @@ void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
     i32 value = 0;
     sscanf(_m_quantityEdit.text().c_str(), "%d", &value);
     if (value == 0) {
+#if HOMM3_FIX_BUGS
+        // The other fields keep what was typed.
+        takeValues();
+#endif
         _m_quantityChoice = 0;
         showValues();
         _m_quantityEdit.setText("");

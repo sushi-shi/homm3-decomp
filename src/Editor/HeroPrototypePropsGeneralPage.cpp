@@ -183,6 +183,11 @@ void THeroPrototypePropsGeneralPage::onInit()
         } else
             _m_aPlayerCheck[player]->enable(false);
     }
+#if HOMM3_FIX_BUGS
+    // On a map without players there is nobody to check.
+    if (_m_numAvailable == 0 && _m_playersPresent.any())
+        _m_pParentSheet->onDisableOK();
+#endif
 }
 
 void THeroPrototypePropsGeneralPage::onOK()

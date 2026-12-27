@@ -231,9 +231,12 @@ private:
 // What OK changes by itself, once the heroes' page was in front: a hero whom
 // the edition of the map does not have is no longer disabled
 // (TMapSpecsAvailableHeroesPage::onOK). In the maps of the expansions this is
-// Lord Haart; those of the first game do not save the others.
+// Lord Haart; those of the first game do not save the others. A build with the
+// fixes leaves them alone.
 TGameMap withoutMissingHeroes(const TGameMap& map)
 {
+    if (map_test::kFixesBugs)
+        return map;
     std::bitset<kNumHeroes> disabledHeroes = map.getDisabledHeroes();
     for (i32 hero = 0; hero < kNumHeroes; ++hero)
         if (!THero::s_akTraits[hero].m_gameVersions[map.getVersion()])
@@ -442,7 +445,7 @@ void rewritten()
 
 // A player whose towns and heroes went with the underground, and who stays
 // (TMapSpecsPlayerSpecsPage::onOK). When the map is loaded again nobody can play
-// that colour.
+// that colour. A build with the fixes has none.
 bool hasLostPlayer(const TGameMap& map)
 {
     for (i32 player = 0; player < kNumPlayers; ++player)
@@ -476,7 +479,7 @@ void reshaped()
         deleted += wasTwoLayer;
         const std::string saved = unpackedBytes(map);
         const std::auto_ptr<TGameMap> loaded = map_test::load({ name, packMap(map) });
-        if (hasLostPlayer(map))
+        if (!map_test::kFixesBugs && hasLostPlayer(map))
             ++lost;
         else
             checkSame(saved, unpackedBytes(withoutMissingHeroes(*loaded)), name + " in another shape");
