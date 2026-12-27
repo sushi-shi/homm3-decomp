@@ -24,3 +24,4 @@ add_library(EditorDialogsEvents STATIC
   src/Editor/TreasurePropsGuardiansPage.cpp)
 homm3_game_cpp(EditorDialogsEvents)
 target_link_libraries(EditorDialogsEvents PUBLIC EditorDialogsHeroes PRIVATE EditorDialogsTowns EditorModel ResourceManager)
+include(tests/editor/dialogs_events.cmake)
