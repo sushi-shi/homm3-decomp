@@ -5,8 +5,48 @@ Software's Linux port (`h3maped` 1.0, Restoration of Erathia), built with GCC
 2.95.2 and SGI STL 3.2. Every function and every data byte matches, and the
 linked file is byte-identical to the original. The editor shares its engine
 source with the Windows game on `decomp-complete-4.0`; this branch keeps only
-the editor and that shared engine. Supply your own executable and toolchain
-packages.
+the editor and that shared engine.
+
+**To play the game on Windows, Linux, the Mac or in the browser, use
+[`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world). To read or build the source of Complete, use
+[`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0).**
+
+You need your own copy of the original program and of the toolchain packages.
+The repository contains neither.
+
+## Branches
+
+```text
+decomp-complete-4.0 - - + - -> decomp-sod-chs-3.1
+    |                   :
+    | export            + - -> decomp-loki-1.0 (you are here)
+    v
+source-complete-4.0
+    |
+    | merge
+    v
+engine-complete-4.0
+    |
+    | merge
+    v
+new-world
+```
+
+An **export** generates the whole branch from the one above it, so nobody edits
+it by hand. A **merge** brings the new commits over. A dashed arrow shows where a
+branch began; nothing is carried along it any more.
+
+| Branch | Contents |
+| --- | --- |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
+| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
+| `decomp-loki-1.0` | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
+
+A fix that also applies to the Windows game is made there separately.
+[How changes move between branches](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/ripple.md)
 
 ## Match status
 
@@ -25,29 +65,6 @@ _CUR / MAX / HIST: 7,432 / 7,432 / 7,432 exact &middot; 100.00% / 100.00% / 100.
 
 <!-- loki-match-score:end -->
 
-## Branches
-
-This branch is **Loki 1.0 (Linux editor)** below. [Decomp](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) is the main line with the evidence and matching tools; [Source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) is for reading, building and modifying the game.
-
-```text
-              decomp ----+---- SoD 3.1 (Chinese)
-                 |       +---- Loki 1.0 (Linux editor)
-                 v
-              source
-                 |
-     +-------+---+---+-------+
-     |       |       |       |
-     v       v       v       v
-    ERA*   HotA*    HD*    port*
-                             |
-                         +---+---+
-                         |       |
-                         v       v
-                        ERA*   HotA*
-```
-
-\* Planned directions.
-
 ## Pinned executable
 
 Supply your own copy; its size and SHA-256 hash are pinned in
@@ -57,13 +74,15 @@ Supply your own copy; its size and SHA-256 hash are pinned in
 
 ## Quickstart
 
-With Nix flakes enabled, run from the repository root. `homm3 loki init`
-stages the image and the pinned GCC 2.95.2 toolchain, whose packages and
+With Nix flakes enabled, clone this branch and run from its root. `homm3 loki
+init` stages the image and the pinned GCC 2.95.2 toolchain, whose packages and
 hashes are listed in [config/loki/toolchain.toml](config/loki/toolchain.toml);
 `homm3 loki build` compiles, delinks and compares every unit. The 2000-era
 binaries run unmodified, without Wine.
 
 ```sh
+git clone --branch decomp-loki-1.0 https://github.com/sushi-shi/homm3-decomp
+cd homm3-decomp
 nix develop .#build
 homm3 loki init --exe /path/to/h3maped --debs DIR --sgi-stl DIR \
   --binutils DIR --gcc DIR --gtk DIR

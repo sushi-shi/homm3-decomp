@@ -70,7 +70,7 @@ accounting passes. Inspect evidence and compiler differences as needed to solve
 the current function; do not turn the diagnostic commands below into a checklist.
 Keep canonical helpers and natural C++ throughout the matching loop.
 Workers use separate worktrees and return their commits for integration; the
-coordinator regenerates the combined README and pushes to the default branch.
+coordinator regenerates the combined README and pushes to `decomp-loki-1.0`.
 Create one with `homm3 worktree new PATH -b BRANCH --from REF`: it links the
 toolchain, stages the executables and Mac SDK, adopts receipt-matching
 objects and delinks the new tree's own claims, so `homm3 build --fast`
