@@ -7,6 +7,10 @@ endif()
 
 add_library(EditorDialogsQuests STATIC
   src/Editor/EditQuestDlg.cpp
-  src/Editor/EditRewardDlg.cpp)
+  src/Editor/EditRewardDlg.cpp
+  src/Editor/QuestGuardPropsDlg.cpp
+  src/Editor/QuestLocationPropsDlg.cpp
+  src/Editor/SeersHutPropsDlg.cpp)
 homm3_game_cpp(EditorDialogsQuests)
 target_link_libraries(EditorDialogsQuests PUBLIC EditorDialogsHeroes PRIVATE EditorModel ResourceManager)
+include(tests/editor/dialogs_quests.cmake)
