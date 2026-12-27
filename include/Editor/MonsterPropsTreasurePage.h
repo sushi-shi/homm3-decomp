@@ -6,15 +6,15 @@
 #include "fixed_ints.h"
 #include "artifact_type.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/GameResource.h"
 #include "Editor/resource.h"
 
 class TMonster;
 
-class TMonsterPropsTreasurePage : public CPropertyPage {
+class TMonsterPropsTreasurePage : public dialogs::Page {
 public:
     TMonsterPropsTreasurePage(TMonster* pMonster, EGameVersion mapVersion);
-    virtual ~TMonsterPropsTreasurePage();
 
     bool wasModified() const { return _m_bModified; }
     u32 getResourceQuantity(TGameResourceType type) const
@@ -24,21 +24,17 @@ public:
     TArtifact getArtifact() const { return _m_artifact; }
 
     enum { IDD = IDD_MONSTER_PROPS_TREASURE };
-    CComboBox _m_artifactCombo;
+    dialogs::Combo& _m_artifactCombo = get<dialogs::Combo>(IDC_ARTIFACT_COMBO);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     // One resource: its quantity, edit and spin.
     struct _TResourceControls {
         u32 m_quantity;
-        CEdit m_quantityEdit;
-        CSpinButtonCtrl m_quantitySpin;
+        dialogs::Edit* m_pQuantityEdit;
+        dialogs::Spin* m_pQuantitySpin;
     };
 
     bool _areResourceQuantitiesModified() const;

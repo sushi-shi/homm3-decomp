@@ -565,6 +565,44 @@ kept, and `editor_dialogs_specs_edits` shows them. Two things differ:
   original stopped responding. Here the panel shows nothing for it. OK keeps it,
   or removes it if its town, hero or monster is not on the map.
 
+## The dialogs of events, boxes, monsters and treasure
+
+`EditorDialogsEvents` ([DialogsEvents.cmake](../src/Editor/DialogsEvents.cmake))
+has the properties of events, Pandora's boxes, monsters, artifacts, spell
+scrolls and resources.
+
+| For | Class | Opened with |
+| --- | --- | --- |
+| An event | `TEventPropsSheet` | the object, the players on the map and the map's version |
+| A Pandora's box | `TBlackBoxPropsSheet` | the object and the map's version |
+| A monster, also a random one | `TMonsterPropsSheet` | the same |
+| An artifact, also a random one | `TArtifactPropsSheet` | the same |
+| A spell scroll | `TSpellScrollPropsSheet` | the same |
+| A resource, also a random one | `TResourcePropsSheet` | the same |
+
+`run()` changes the object when OK is pressed, and `wasModified()` says
+whether something is different. All but the monster's sheet have the page of
+guardians, `TTreasurePropsGuardiansPage`. An event is a box that opens by
+itself, so both have the page of contents, `TBlackBoxPropsContentsPage`, with
+a panel for each of ten categories.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_events_unchanged` | OK leaves the 160 maps and the 113 of the campaigns as they were, after a look at every page, every category and the dialog of every skill, artifact, spell and stack in the contents: 821 events, 75 boxes, 20,975 monsters, 5,652 artifacts, 128 scrolls and 41,942 resources. No value of a shipped map is corrected. |
+| `editor_dialogs_events_rewritten` | Something is changed on every page of all these objects. The saved map is the one that the model makes with the same changes, and changed back it has the map's own bytes. |
+| `editor_dialogs_events_edits` | A scripted player changes each kind of field, once with Cancel and once with OK. |
+| `editor_dialogs_events_captions` | Every text in these dialogs fits, for all these objects. |
+
+`homm3_editor_dialogs_events pictures FOLDER` writes a picture of each page
+and dialog with what a map has in it.
+
+An [error of the original](bugs.md#map-and-campaign-editors) is kept, and
+`editor_dialogs_events_edits` shows it: the quantity 0 undoes the page's other
+changes. One thing differs. Another program can put a value into a map that the
+dialogs do not offer, such as a morale of 5 or a spell book that a monster
+guards. The dialog then shows no choice, and OK keeps the value. The original
+stopped responding or read beyond its table.
+
 ## Settings
 
 The options stay where the game keeps its own, in `registry.reg` of the

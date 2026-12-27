@@ -1,11 +1,9 @@
 // The contents page of the black box and event property sheets. Each
-// category's dialog edits a copy of the box's contents; the list dialogs
+// category's panel edits a copy of the box's contents; the list panels
 // add, edit and remove entries (Delete removes the selected one) and keep
 // their add buttons enabled while there is room. A new entry goes before
 // the selected one, or last when none is selected.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <stdio.h>
 
@@ -23,70 +21,66 @@
 
 namespace {
 // The experience a box gives.
-class TExperienceBonusDlg : public CDialog {
+class TExperienceBonusDlg : public dialogs::Dialog {
 public:
-    TExperienceBonusDlg(const TBlackBox* pBlackBox);
+    explicit TExperienceBonusDlg(const TBlackBox* pBlackBox);
 
     i32 getExperienceBonus() const { return _m_experienceBonus; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_EXPERIENCE_BONUS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TBlackBox* _m_pBlackBox;
-    CEdit _m_experienceBonusEdit;
-    CSpinButtonCtrl _m_experienceBonusSpin;
+    dialogs::Edit& _m_experienceBonusEdit = get<dialogs::Edit>(IDC_EXPERIENCE_BONUS_EDIT);
+    dialogs::Spin& _m_experienceBonusSpin = get<dialogs::Spin>(IDC_EXPERIENCE_BONUS_SPIN);
     i32 _m_experienceBonus;
     bool _m_bModified;
 };
 
 // The mana a box gives or takes.
-class TManaBonusDlg : public CDialog {
+class TManaBonusDlg : public dialogs::Dialog {
 public:
-    TManaBonusDlg(const TBlackBox* pBlackBox);
+    explicit TManaBonusDlg(const TBlackBox* pBlackBox);
 
     i32 getManaBonus() const { return _m_manaBonus; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MANA_BONUS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     const TBlackBox* _m_pBlackBox;
-    CEdit _m_manaBonusEdit;
-    CSpinButtonCtrl _m_manaBonusSpin;
+    dialogs::Edit& _m_manaBonusEdit = get<dialogs::Edit>(IDC_MANA_BONUS_EDIT);
+    dialogs::Spin& _m_manaBonusSpin = get<dialogs::Spin>(IDC_MANA_BONUS_SPIN);
     i32 _m_take;
     i32 _m_manaBonus;
     bool _m_bModified;
 };
 
 // The morale a box gives or takes: one radio per bonus.
-class TMoraleBonusDlg : public CDialog {
+class TMoraleBonusDlg : public dialogs::Dialog {
 public:
-    TMoraleBonusDlg(const TBlackBox* pBlackBox)
-        : CDialog(TMoraleBonusDlg::IDD), _m_pBlackBox(pBlackBox), _m_bModified(false) {}
+    explicit TMoraleBonusDlg(const TBlackBox* pBlackBox);
 
     i32 getMoraleBonus() const { return _m_moraleBonus; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MORALE_BONUS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     static const i32 _s_kaBonus[TBlackBox::TContents::s_kMaxMoraleBonus - TBlackBox::TContents::s_kMinMoraleBonus + 1];
@@ -98,21 +92,19 @@ private:
 };
 
 // The luck a box gives or takes: one radio per bonus.
-class TLuckBonusDlg : public CDialog {
+class TLuckBonusDlg : public dialogs::Dialog {
 public:
-    TLuckBonusDlg(const TBlackBox* pBlackBox)
-        : CDialog(TLuckBonusDlg::IDD), _m_pBlackBox(pBlackBox), _m_bModified(false) {}
+    explicit TLuckBonusDlg(const TBlackBox* pBlackBox);
 
     i32 getLuckBonus() const { return _m_luckBonus; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_LUCK_BONUS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     static const i32 _s_kaBonus[TBlackBox::TContents::s_kMaxLuckBonus - TBlackBox::TContents::s_kMinLuckBonus + 1];
@@ -125,52 +117,47 @@ private:
 
 // The resources a box gives or takes: the resource quantities dialog in
 // place of a frame control.
-class TResourcesDlg : public CDialog {
+class TResourcesDlg : public dialogs::Dialog {
 public:
-    TResourcesDlg(const TBlackBox* pBlackBox);
-    virtual ~TResourcesDlg();
+    explicit TResourcesDlg(const TBlackBox* pBlackBox);
 
     const TResourceQuantities& getResourceQuantities() const
     {
-        return _m_pResourceQuantitiesDlg->getResourceQuantities();
+        return _m_resourceQuantitiesDlg.getResourceQuantities();
     }
-    bool wasModified() const { return _m_pResourceQuantitiesDlg->wasModified(); }
+    bool wasModified() const { return _m_resourceQuantitiesDlg.wasModified(); }
 
     enum { IDD = IDD_RESOURCES_CONTENTS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual BOOL OnInitDialog();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnDestroy();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
 
 private:
-    TResourceQuantitiesDlg* _m_pResourceQuantitiesDlg;
+    TResourceQuantitiesDlg _m_resourceQuantitiesDlg;
 };
 
 // The primary skill bonuses a box gives.
-class TPrimarySkillBonusesDlg : public CDialog {
+class TPrimarySkillBonusesDlg : public dialogs::Dialog {
 public:
-    TPrimarySkillBonusesDlg(const TBlackBox* pBlackBox);
+    explicit TPrimarySkillBonusesDlg(const TBlackBox* pBlackBox);
 
     const TPrimarySkillBonuses& getPrimarySkillBonuses() const { return _m_primarySkillBonuses; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_PRIMARY_SKILL_BONUSES };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     // One skill's edit and spin.
     struct _TSkillControls {
-        CEdit m_edit;
-        CSpinButtonCtrl m_spin;
+        dialogs::Edit* m_pEdit;
+        dialogs::Spin* m_pSpin;
     };
 
     const TBlackBox* _m_pBlackBox;
@@ -180,55 +167,48 @@ private:
 };
 
 // A secondary skill and its mastery, the skill among the available ones.
-class TEditSecondarySkillDlg : public CDialog {
+class TEditSecondarySkillDlg : public dialogs::Dialog {
 public:
     // A new skill: the first available one, basic.
-    TEditSecondarySkillDlg(CWnd* pParent, const std::bitset<kNumSecSkills>& abAvailableSkill);
-    TEditSecondarySkillDlg(CWnd* pParent, const std::bitset<kNumSecSkills>& abAvailableSkill,
-                           const TSecondarySkillRecord& record);
+    explicit TEditSecondarySkillDlg(const std::bitset<kNumSecSkills>& abAvailableSkill);
+    TEditSecondarySkillDlg(const std::bitset<kNumSecSkills>& abAvailableSkill, const TSecondarySkillRecord& record);
 
     const TSecondarySkillRecord& getRecord() const { return _m_record; }
 
     enum { IDD = IDD_EDIT_SECONDARY_SKILL };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     TSecondarySkillRecord _m_record;
     std::bitset<kNumSecSkills> _m_abAvailableSkill;
-    CComboBox _m_typeCombo;
+    dialogs::Combo& _m_typeCombo = get<dialogs::Combo>(IDC_TYPE_COMBO);
     i32 _m_masteryIndex;
 };
 
 // The secondary skills a box gives, at most s_kMaxSecSkills.
-class TSecondarySkillsDlg : public CDialog {
+class TSecondarySkillsDlg : public dialogs::Dialog {
 public:
-    TSecondarySkillsDlg(const TBlackBox* pBlackBox);
+    explicit TSecondarySkillsDlg(const TBlackBox* pBlackBox);
 
     const std::vector<TSecondarySkillRecord>& getSecondarySkills() const { return _m_aSecondarySkill; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_SECONDARY_SKILLS_CONTENTS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnAddButton();
-    afx_msg void OnEditButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnRemoveAllButton();
-    afx_msg void OnSelChangeList();
-    afx_msg void OnSelCancelList();
-    afx_msg void OnDblclkList();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnAddButton();
+    void OnEditButton();
+    void OnRemoveButton();
+    void OnRemoveAllButton();
+    void OnSelChangeList();
+    void OnDblclkList();
+    bool OnListKey(dialogs::KeyPress press);
 
 private:
     std::bitset<kNumSecSkills> _getAvailableSkills() const;
@@ -236,15 +216,15 @@ private:
     const TBlackBox* _m_pBlackBox;
     bool _m_bModified;
     std::vector<TSecondarySkillRecord> _m_aSecondarySkill;
-    CListBox _m_list;
-    CButton _m_addButton;
-    CButton _m_editButton;
-    CButton _m_removeButton;
-    CButton _m_removeAllButton;
+    dialogs::List& _m_list = get<dialogs::List>(IDC_SEC_SKILLS_LIST);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_SEC_SKILLS_ADD_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_SEC_SKILLS_EDIT_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_SEC_SKILLS_REMOVE_BUTTON);
+    dialogs::Button& _m_removeAllButton = get<dialogs::Button>(IDC_SEC_SKILLS_REMOVE_ALL_BUTTON);
 };
 
 // The artifacts a box gives, at most s_kMaxArtifacts.
-class TArtifactsDlg : public CDialog {
+class TArtifactsDlg : public dialogs::Dialog {
 public:
     TArtifactsDlg(const TBlackBox* pBlackBox, EGameVersion mapVersion);
 
@@ -253,98 +233,88 @@ public:
 
     enum { IDD = IDD_ARTIFACTS_CONTENTS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnAddButton();
-    afx_msg void OnEditButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnRemoveAllButton();
-    afx_msg void OnSelChangeList();
-    afx_msg void OnSelCancelList();
-    afx_msg void OnDblclkList();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnAddButton();
+    void OnEditButton();
+    void OnRemoveButton();
+    void OnRemoveAllButton();
+    void OnSelChangeList();
+    void OnDblclkList();
+    bool OnListKey(dialogs::KeyPress press);
 
 private:
     const TBlackBox* _m_pBlackBox;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
     std::vector<TArtifact> _m_aArtifact;
-    CListBox _m_list;
-    CButton _m_addButton;
-    CButton _m_editButton;
-    CButton _m_removeButton;
-    CButton _m_removeAllButton;
+    dialogs::List& _m_list = get<dialogs::List>(IDC_ARTIFACT_LIST);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_ARTIFACTS_ADD_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_ARTIFACTS_EDIT_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_ARTIFACTS_REMOVE_BUTTON);
+    dialogs::Button& _m_removeAllButton = get<dialogs::Button>(IDC_ARTIFACTS_REMOVE_ALL_BUTTON);
 };
 
 // Picks a spell among the available ones.
-class TSelectSpellDlg : public CDialog {
+class TSelectSpellDlg : public dialogs::Dialog {
 public:
-    TSelectSpellDlg(CWnd* pParent, const std::bitset<kNumSpells>& abAvailableSpell, SpellID spell);
+    TSelectSpellDlg(const std::bitset<kNumSpells>& abAvailableSpell, SpellID spell);
 
     SpellID getSpell() const { return _m_spell; }
 
     enum { IDD = IDD_SELECT_SPELL };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnSelChangeList();
-    afx_msg void OnSelCancelList();
-    afx_msg void OnDblclkList();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnSelChangeList();
+    void OnDblclkList();
 
 private:
     SpellID _m_spell;
     std::bitset<kNumSpells> _m_abAvailableSpell;
-    CButton _m_okButton;
-    CListBox _m_list;
+    dialogs::Button& _m_okButton = get<dialogs::Button>(IDOK);
+    dialogs::List& _m_list = get<dialogs::List>(IDC_SPELL_LIST);
 };
 
 // The spells a box gives, each at most once.
-class TSpellsDlg : public CDialog {
+class TSpellsDlg : public dialogs::Dialog {
 public:
-    TSpellsDlg(const TBlackBox* pBlackBox);
+    explicit TSpellsDlg(const TBlackBox* pBlackBox);
 
     const std::vector<SpellID>& getSpells() const { return _m_aSpell; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_SPELLS_CONTENTS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnAddButton();
-    afx_msg void OnEditButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnRemoveAllButton();
-    afx_msg void OnSelChangeList();
-    afx_msg void OnSelCancelList();
-    afx_msg void OnDblclkList();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnAddButton();
+    void OnEditButton();
+    void OnRemoveButton();
+    void OnRemoveAllButton();
+    void OnSelChangeList();
+    void OnDblclkList();
+    bool OnListKey(dialogs::KeyPress press);
 
 private:
     const TBlackBox* _m_pBlackBox;
     bool _m_bModified;
     std::vector<SpellID> _m_aSpell;
     std::bitset<kNumSpells> _m_abAvailableSpell;
-    CListBox _m_list;
-    CButton _m_addButton;
-    CButton _m_editButton;
-    CButton _m_removeButton;
-    CButton _m_removeAllButton;
+    dialogs::List& _m_list = get<dialogs::List>(IDC_SPELL_LIST);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_SPELLS_ADD_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_SPELLS_EDIT_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_SPELLS_REMOVE_BUTTON);
+    dialogs::Button& _m_removeAllButton = get<dialogs::Button>(IDC_SPELLS_REMOVE_ALL_BUTTON);
 };
 
 // The creatures a box gives, at most s_kMaxCreatureStacks stacks.
-class TCreaturesDlg : public CDialog {
+class TCreaturesDlg : public dialogs::Dialog {
 public:
     TCreaturesDlg(const TBlackBox* pBlackBox, EGameVersion mapVersion);
 
@@ -353,35 +323,62 @@ public:
 
     enum { IDD = IDD_CREATURES_CONTENTS };
 
-    virtual void OnOK();
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnAddButton();
-    afx_msg void OnEditButton();
-    afx_msg void OnRemoveButton();
-    afx_msg void OnRemoveAllButton();
-    afx_msg void OnSelChangeList();
-    afx_msg void OnSelCancelList();
-    afx_msg void OnDblclkList();
-    afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnAddButton();
+    void OnEditButton();
+    void OnRemoveButton();
+    void OnRemoveAllButton();
+    void OnSelChangeList();
+    void OnDblclkList();
+    bool OnListKey(dialogs::KeyPress press);
 
 private:
     const TBlackBox* _m_pBlackBox;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
     std::vector<TCreatureStack> _m_aCreatureStack;
-    CListBox _m_list;
-    CButton _m_addButton;
-    CButton _m_editButton;
-    CButton _m_removeButton;
-    CButton _m_removeAllButton;
+    dialogs::List& _m_list = get<dialogs::List>(IDC_CREATURES_LIST);
+    dialogs::Button& _m_addButton = get<dialogs::Button>(IDC_CREATURES_ADD_BUTTON);
+    dialogs::Button& _m_editButton = get<dialogs::Button>(IDC_CREATURES_EDIT_BUTTON);
+    dialogs::Button& _m_removeButton = get<dialogs::Button>(IDC_CREATURES_REMOVE_BUTTON);
+    dialogs::Button& _m_removeAllButton = get<dialogs::Button>(IDC_CREATURES_REMOVE_ALL_BUTTON);
 };
+
+// The item data of a row that shows a skill and its mastery, or a creature
+// and its quantity:
+//
+//      31            16 15             0
+//     +----------------+----------------+
+//     | mastery or     | skill or       |
+//     | quantity       | creature       |
+//     +----------------+----------------+
+intptr_t rowData(u32 type, u32 amount)
+{
+    return type | amount << 16;
 }
 
-// The page's dialogs, allocated together.
+u32 typeOf(intptr_t data)
+{
+    return data & 0xffff;
+}
+
+u32 amountOf(intptr_t data)
+{
+    return data >> 16 & 0xffff;
+}
+
+// The highest experience that the arrows reach; more can be typed.
+const i32 kMaxSpinExperience = 0x7fff;
+
+// The tab stop of the second column in the lists of skills and creatures, in
+// dialog units.
+const i32 kSecondColumnTabStop = 171;
+}
+
+// The page's panels, allocated together.
 struct TBlackBoxPropsContentsPage::_TDialogs {
     _TDialogs(const TBlackBox* pBlackBox, EGameVersion mapVersion);
 
@@ -398,80 +395,62 @@ struct TBlackBoxPropsContentsPage::_TDialogs {
 };
 
 TExperienceBonusDlg::TExperienceBonusDlg(const TBlackBox* pBlackBox)
-    : CDialog(TExperienceBonusDlg::IDD),
+    : Dialog(TExperienceBonusDlg::IDD),
       _m_pBlackBox(pBlackBox),
+      _m_experienceBonus(0),
       _m_bModified(false)
 {
 }
 
-void TExperienceBonusDlg::DoDataExchange(CDataExchange* pDX)
+void TExperienceBonusDlg::onInit()
 {
-    DDX_Control(pDX, IDC_EXPERIENCE_BONUS_EDIT, _m_experienceBonusEdit);
-    DDX_Control(pDX, IDC_EXPERIENCE_BONUS_SPIN, _m_experienceBonusSpin);
-}
-
-BOOL TExperienceBonusDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_EXPERIENCE_BONUS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kExperienceBonusStaticStr);
+    control(IDC_EXPERIENCE_BONUS_STATIC).setText(SBlackBoxPropsContentsPageText::kExperienceBonusStaticStr);
     _m_bModified = false;
     _m_experienceBonus = _m_pBlackBox->getContents().getExperienceBonus();
-    CDialog::OnInitDialog();
-    _m_experienceBonusEdit.LimitText(TDigits<TBlackBox::TContents::s_kMaxExperienceBonus>::getDigits());
-    _m_experienceBonusSpin.SetRange(0, UD_MAXVAL);
-    CString text;
-    text.Format("%d", _m_experienceBonus);
-    _m_experienceBonusEdit.SetWindowText(text);
-    return TRUE;
+    Dialog::onInit();
+    _m_experienceBonusEdit.setLimit(TDigits<TBlackBox::TContents::s_kMaxExperienceBonus>::getDigits());
+    _m_experienceBonusSpin.setRange(0, kMaxSpinExperience);
+    _m_experienceBonusEdit.setText(to_string(_m_experienceBonus));
 }
 
-void TExperienceBonusDlg::OnOK()
+// An empty edit leaves the bonus as it was.
+void TExperienceBonusDlg::onOK()
 {
-    CDialog::OnOK();
-    CString text;
-    _m_experienceBonusEdit.GetWindowText(text);
-    sscanf(text, "%d", &_m_experienceBonus);
+    Dialog::onOK();
+    sscanf(_m_experienceBonusEdit.text().c_str(), "%d", &_m_experienceBonus);
     _m_bModified = _m_bModified || _m_experienceBonus != _m_pBlackBox->getContents().getExperienceBonus();
 }
 
 TManaBonusDlg::TManaBonusDlg(const TBlackBox* pBlackBox)
-    : CDialog(TManaBonusDlg::IDD),
+    : Dialog(TManaBonusDlg::IDD),
       _m_pBlackBox(pBlackBox),
+      _m_take(0),
+      _m_manaBonus(0),
       _m_bModified(false)
 {
-}
-
-void TManaBonusDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_MANA_BONUS_EDIT, _m_manaBonusEdit);
-    DDX_Control(pDX, IDC_MANA_BONUS_SPIN, _m_manaBonusSpin);
-    DDX_Radio(pDX, IDC_GIVE_MANA_RADIO, _m_take);
+    bindRadio(IDC_GIVE_MANA_RADIO, _m_take);
 }
 
 // The give and take radios hold the bonus's sign, the edit its amount.
-BOOL TManaBonusDlg::OnInitDialog()
+void TManaBonusDlg::onInit()
 {
-    GetDlgItem(IDC_MANA_BONUS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kManaBonusStaticStr);
-    GetDlgItem(IDC_GIVE_MANA_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kGiveRadioStr);
-    GetDlgItem(IDC_TAKE_MANA_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kTakeRadioStr);
+    control(IDC_MANA_BONUS_STATIC).setText(SBlackBoxPropsContentsPageText::kManaBonusStaticStr);
+    control(IDC_GIVE_MANA_RADIO).setText(SBlackBoxPropsContentsPageText::kGiveRadioStr);
+    control(IDC_TAKE_MANA_RADIO).setText(SBlackBoxPropsContentsPageText::kTakeRadioStr);
     _m_bModified = false;
     _m_manaBonus = _m_pBlackBox->getContents().getManaBonus();
     _m_take = _m_manaBonus < 0;
-    CDialog::OnInitDialog();
-    _m_manaBonusEdit.LimitText(TDigits<TBlackBox::TContents::s_kMaxManaBonus>::getDigits());
-    _m_manaBonusSpin.SetRange(0, TBlackBox::TContents::s_kMaxManaBonus);
-    CString text;
-    text.Format("%d", _m_manaBonus < 0 ? -_m_manaBonus : _m_manaBonus);
-    _m_manaBonusEdit.SetWindowText(text);
-    return TRUE;
+    Dialog::onInit();
+    _m_manaBonusEdit.setLimit(TDigits<TBlackBox::TContents::s_kMaxManaBonus>::getDigits());
+    _m_manaBonusSpin.setRange(0, TBlackBox::TContents::s_kMaxManaBonus);
+    _m_manaBonusEdit.setText(to_string(_m_manaBonus < 0 ? -_m_manaBonus : _m_manaBonus));
 }
 
-void TManaBonusDlg::OnOK()
+void TManaBonusDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_manaBonus = 0;
-    CString text;
-    _m_manaBonusEdit.GetWindowText(text);
-    sscanf(text, "%d", &_m_manaBonus);
+    sscanf(_m_manaBonusEdit.text().c_str(), "%d", &_m_manaBonus);
     if (_m_take)
         _m_manaBonus = -_m_manaBonus;
     _m_bModified = _m_bModified || _m_manaBonus != _m_pBlackBox->getContents().getManaBonus();
@@ -481,120 +460,100 @@ void TManaBonusDlg::OnOK()
 // to -3.
 const i32 TMoraleBonusDlg::_s_kaBonus[] = { 0, 1, 2, 3, -1, -2, -3 };
 
-void TMoraleBonusDlg::DoDataExchange(CDataExchange* pDX)
+TMoraleBonusDlg::TMoraleBonusDlg(const TBlackBox* pBlackBox)
+    : Dialog(TMoraleBonusDlg::IDD),
+      _m_pBlackBox(pBlackBox),
+      _m_bonusIndex(-1),
+      _m_moraleBonus(0),
+      _m_bModified(false)
 {
-    DDX_Radio(pDX, IDC_NONE_RADIO, _m_bonusIndex);
+    bindRadio(IDC_NONE_RADIO, _m_bonusIndex);
 }
 
-BOOL TMoraleBonusDlg::OnInitDialog()
+void TMoraleBonusDlg::onInit()
 {
-    GetDlgItem(IDC_MORALE_BONUS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kMoraleBonusStaticStr);
-    GetDlgItem(IDC_NONE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kNoneRadioStr);
-    GetDlgItem(IDC_PLUS_ONE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kPlusOneRadioStr);
-    GetDlgItem(IDC_PLUS_TWO_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kPlusTwoRadioStr);
-    GetDlgItem(IDC_PLUS_THREE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kPlusThreeRadioStr);
-    GetDlgItem(IDC_MINUS_ONE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kMinusOneRadioStr);
-    GetDlgItem(IDC_MINUS_TWO_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kMinusTwoRadioStr);
-    GetDlgItem(IDC_MINUS_THREE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kMinusThreeRadioStr);
+    control(IDC_MORALE_BONUS_STATIC).setText(SBlackBoxPropsContentsPageText::kMoraleBonusStaticStr);
+    control(IDC_NONE_RADIO).setText(SBlackBoxPropsContentsPageText::kNoneRadioStr);
+    control(IDC_PLUS_ONE_RADIO).setText(SBlackBoxPropsContentsPageText::kPlusOneRadioStr);
+    control(IDC_PLUS_TWO_RADIO).setText(SBlackBoxPropsContentsPageText::kPlusTwoRadioStr);
+    control(IDC_PLUS_THREE_RADIO).setText(SBlackBoxPropsContentsPageText::kPlusThreeRadioStr);
+    control(IDC_MINUS_ONE_RADIO).setText(SBlackBoxPropsContentsPageText::kMinusOneRadioStr);
+    control(IDC_MINUS_TWO_RADIO).setText(SBlackBoxPropsContentsPageText::kMinusTwoRadioStr);
+    control(IDC_MINUS_THREE_RADIO).setText(SBlackBoxPropsContentsPageText::kMinusThreeRadioStr);
     _m_bModified = false;
     _m_moraleBonus = _m_pBlackBox->getContents().getMoraleBonus();
-    _m_bonusIndex = std::find(_s_kaBonus, _s_kaBonus + sizeof(_s_kaBonus) / sizeof(_s_kaBonus[0]), _m_moraleBonus)
-                    - _s_kaBonus;
-    CDialog::OnInitDialog();
-    return TRUE;
+    _m_bonusIndex = std::find(std::begin(_s_kaBonus), std::end(_s_kaBonus), _m_moraleBonus) - _s_kaBonus;
+    Dialog::onInit();
 }
 
-void TMoraleBonusDlg::OnOK()
+// A bonus without a radio, which only another program gives a box, stays.
+void TMoraleBonusDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_moraleBonus = _s_kaBonus[_m_bonusIndex];
+    Dialog::onOK();
+    if (_m_bonusIndex != -1)
+        _m_moraleBonus = _s_kaBonus[_m_bonusIndex];
     _m_bModified = _m_bModified || _m_moraleBonus != _m_pBlackBox->getContents().getMoraleBonus();
 }
 
 // The bonus of each radio, as for morale.
 const i32 TLuckBonusDlg::_s_kaBonus[] = { 0, 1, 2, 3, -1, -2, -3 };
 
-void TLuckBonusDlg::DoDataExchange(CDataExchange* pDX)
+TLuckBonusDlg::TLuckBonusDlg(const TBlackBox* pBlackBox)
+    : Dialog(TLuckBonusDlg::IDD),
+      _m_pBlackBox(pBlackBox),
+      _m_bonusIndex(-1),
+      _m_luckBonus(0),
+      _m_bModified(false)
 {
-    DDX_Radio(pDX, IDC_NONE_RADIO, _m_bonusIndex);
+    bindRadio(IDC_NONE_RADIO, _m_bonusIndex);
 }
 
-BOOL TLuckBonusDlg::OnInitDialog()
+void TLuckBonusDlg::onInit()
 {
-    GetDlgItem(IDC_LUCK_BONUS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kLuckBonusStaticStr);
-    GetDlgItem(IDC_NONE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kNoneRadioStr);
-    GetDlgItem(IDC_PLUS_ONE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kPlusOneRadioStr);
-    GetDlgItem(IDC_PLUS_TWO_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kPlusTwoRadioStr);
-    GetDlgItem(IDC_PLUS_THREE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kPlusThreeRadioStr);
-    GetDlgItem(IDC_MINUS_ONE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kMinusOneRadioStr);
-    GetDlgItem(IDC_MINUS_TWO_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kMinusTwoRadioStr);
-    GetDlgItem(IDC_MINUS_THREE_RADIO)->SetWindowText(SBlackBoxPropsContentsPageText::kMinusThreeRadioStr);
+    control(IDC_LUCK_BONUS_STATIC).setText(SBlackBoxPropsContentsPageText::kLuckBonusStaticStr);
+    control(IDC_NONE_RADIO).setText(SBlackBoxPropsContentsPageText::kNoneRadioStr);
+    control(IDC_PLUS_ONE_RADIO).setText(SBlackBoxPropsContentsPageText::kPlusOneRadioStr);
+    control(IDC_PLUS_TWO_RADIO).setText(SBlackBoxPropsContentsPageText::kPlusTwoRadioStr);
+    control(IDC_PLUS_THREE_RADIO).setText(SBlackBoxPropsContentsPageText::kPlusThreeRadioStr);
+    control(IDC_MINUS_ONE_RADIO).setText(SBlackBoxPropsContentsPageText::kMinusOneRadioStr);
+    control(IDC_MINUS_TWO_RADIO).setText(SBlackBoxPropsContentsPageText::kMinusTwoRadioStr);
+    control(IDC_MINUS_THREE_RADIO).setText(SBlackBoxPropsContentsPageText::kMinusThreeRadioStr);
     _m_bModified = false;
     _m_luckBonus = _m_pBlackBox->getContents().getLuckBonus();
-    _m_bonusIndex = std::find(_s_kaBonus, _s_kaBonus + sizeof(_s_kaBonus) / sizeof(_s_kaBonus[0]), _m_luckBonus)
-                    - _s_kaBonus;
-    CDialog::OnInitDialog();
-    return TRUE;
+    _m_bonusIndex = std::find(std::begin(_s_kaBonus), std::end(_s_kaBonus), _m_luckBonus) - _s_kaBonus;
+    Dialog::onInit();
 }
 
-void TLuckBonusDlg::OnOK()
+// A bonus without a radio stays, as for morale.
+void TLuckBonusDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_luckBonus = _s_kaBonus[_m_bonusIndex];
+    Dialog::onOK();
+    if (_m_bonusIndex != -1)
+        _m_luckBonus = _s_kaBonus[_m_bonusIndex];
     _m_bModified = _m_bModified || _m_luckBonus != _m_pBlackBox->getContents().getLuckBonus();
 }
 
-BEGIN_MESSAGE_MAP(TResourcesDlg, CDialog)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
 TResourcesDlg::TResourcesDlg(const TBlackBox* pBlackBox)
-    : CDialog(TResourcesDlg::IDD),
-      _m_pResourceQuantitiesDlg(NULL)
+    : Dialog(TResourcesDlg::IDD),
+      _m_resourceQuantitiesDlg(pBlackBox->getContents().getResourceQuantities())
 {
-    _m_pResourceQuantitiesDlg = new TResourceQuantitiesDlg(pBlackBox->getContents().getResourceQuantities());
-    if (!_m_pResourceQuantitiesDlg)
-        throw TAllocationFailure();
-}
-
-TResourcesDlg::~TResourcesDlg()
-{
-    delete _m_pResourceQuantitiesDlg;
-}
-
-int TResourcesDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1
-        || !_m_pResourceQuantitiesDlg->Create(TResourceQuantitiesDlg::IDD, this))
-        return -1;
-    return 0;
-}
-
-void TResourcesDlg::OnDestroy()
-{
-    _m_pResourceQuantitiesDlg->DestroyWindow();
-    CDialog::OnDestroy();
 }
 
 // Move the resource quantities dialog to the frame control's place, behind
-// it in the tab order, and destroy the frame.
-BOOL TResourcesDlg::OnInitDialog()
+// it in the tab order, and remove the frame.
+void TResourcesDlg::onInit()
 {
-    CDialog::OnInitDialog();
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pResourceQuantitiesDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-    pFrame->DestroyWindow();
-    return TRUE;
+    _m_resourceQuantitiesDlg.create(*this);
+    Dialog::onInit();
+    dialogs::Control& frame = control(IDC_FRAME);
+    _m_resourceQuantitiesDlg.placeAt(frame);
+    frame.remove();
 }
 
-void TResourcesDlg::OnOK()
+void TResourcesDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_pResourceQuantitiesDlg->OnOK();
+    Dialog::onOK();
+    _m_resourceQuantitiesDlg.onOK();
 }
 
 // Each primary skill's edit and spin.
@@ -606,73 +565,60 @@ static const i32 g_rewardSkillControlIds[kNumPrimarySkills][2] = {
 };
 
 TPrimarySkillBonusesDlg::TPrimarySkillBonusesDlg(const TBlackBox* pBlackBox)
-    : CDialog(TPrimarySkillBonusesDlg::IDD),
+    : Dialog(TPrimarySkillBonusesDlg::IDD),
       _m_pBlackBox(pBlackBox),
       _m_bModified(false)
 {
-}
-
-void TPrimarySkillBonusesDlg::DoDataExchange(CDataExchange* pDX)
-{
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
-        DDX_Control(pDX, g_rewardSkillControlIds[skill][0], _m_aSkillControls[skill].m_edit);
-        DDX_Control(pDX, g_rewardSkillControlIds[skill][1], _m_aSkillControls[skill].m_spin);
+        _m_aSkillControls[skill].m_pEdit = &get<dialogs::Edit>(g_rewardSkillControlIds[skill][0]);
+        _m_aSkillControls[skill].m_pSpin = &get<dialogs::Spin>(g_rewardSkillControlIds[skill][1]);
     }
 }
 
-BOOL TPrimarySkillBonusesDlg::OnInitDialog()
+void TPrimarySkillBonusesDlg::onInit()
 {
-    GetDlgItem(IDC_ATTACK_BONUS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kAttackSkillStaticStr);
-    GetDlgItem(IDC_DEFENSE_BONUS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kDefenseSkillStaticStr);
-    GetDlgItem(IDC_SPELL_POWER_BONUS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kSpellPowerStaticStr);
-    GetDlgItem(IDC_KNOWLEDGE_BONUS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kKnowledgeStaticStr);
+    control(IDC_ATTACK_BONUS_STATIC).setText(SBlackBoxPropsContentsPageText::kAttackSkillStaticStr);
+    control(IDC_DEFENSE_BONUS_STATIC).setText(SBlackBoxPropsContentsPageText::kDefenseSkillStaticStr);
+    control(IDC_SPELL_POWER_BONUS_STATIC).setText(SBlackBoxPropsContentsPageText::kSpellPowerStaticStr);
+    control(IDC_KNOWLEDGE_BONUS_STATIC).setText(SBlackBoxPropsContentsPageText::kKnowledgeStaticStr);
     _m_bModified = false;
     _m_primarySkillBonuses = _m_pBlackBox->getContents().getPrimarySkillBonuses();
-    CDialog::OnInitDialog();
+    Dialog::onInit();
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
-        _m_aSkillControls[skill].m_edit.LimitText(TDigits<TPrimarySkillBonuses::s_kMax>::getDigits());
-        CString text;
-        text.Format("%d", _m_primarySkillBonuses.get(TPrimarySkill(skill)));
-        _m_aSkillControls[skill].m_edit.SetWindowText(text);
-        _m_aSkillControls[skill].m_spin.SetRange(0, TPrimarySkillBonuses::s_kMax);
+        _m_aSkillControls[skill].m_pEdit->setLimit(TDigits<TPrimarySkillBonuses::s_kMax>::getDigits());
+        _m_aSkillControls[skill].m_pEdit->setText(to_string(_m_primarySkillBonuses.get(TPrimarySkill(skill))));
+        _m_aSkillControls[skill].m_pSpin->setRange(0, TPrimarySkillBonuses::s_kMax);
     }
-    return TRUE;
 }
 
-void TPrimarySkillBonusesDlg::OnOK()
+void TPrimarySkillBonusesDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         i32 bonus = 0;
-        CString text;
-        _m_aSkillControls[skill].m_edit.GetWindowText(text);
-        sscanf(text, "%d", &bonus);
+        sscanf(_m_aSkillControls[skill].m_pEdit->text().c_str(), "%d", &bonus);
         _m_primarySkillBonuses.set(TPrimarySkill(skill), bonus);
     }
     _m_bModified = _m_bModified || _m_primarySkillBonuses != _m_pBlackBox->getContents().getPrimarySkillBonuses();
 }
 
-BEGIN_MESSAGE_MAP(TEditSecondarySkillDlg, CDialog)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
 static TSecondarySkillRecord getFirstAvailableSkill(const std::bitset<kNumSecSkills>& abAvailableSkill);
 
-TEditSecondarySkillDlg::TEditSecondarySkillDlg(CWnd* pParent, const std::bitset<kNumSecSkills>& abAvailableSkill)
-    : CDialog(TEditSecondarySkillDlg::IDD, pParent),
-      _m_record(getFirstAvailableSkill(abAvailableSkill)),
-      _m_abAvailableSkill(abAvailableSkill)
+TEditSecondarySkillDlg::TEditSecondarySkillDlg(const std::bitset<kNumSecSkills>& abAvailableSkill)
+    : TEditSecondarySkillDlg(abAvailableSkill, getFirstAvailableSkill(abAvailableSkill))
 {
 }
 
 // An existing skill, which stays available to itself.
-TEditSecondarySkillDlg::TEditSecondarySkillDlg(CWnd* pParent, const std::bitset<kNumSecSkills>& abAvailableSkill,
+TEditSecondarySkillDlg::TEditSecondarySkillDlg(const std::bitset<kNumSecSkills>& abAvailableSkill,
                                                const TSecondarySkillRecord& record)
-    : CDialog(TEditSecondarySkillDlg::IDD, pParent),
+    : Dialog(TEditSecondarySkillDlg::IDD),
       _m_record(record),
-      _m_abAvailableSkill(abAvailableSkill)
+      _m_abAvailableSkill(abAvailableSkill),
+      _m_masteryIndex(0)
 {
     _m_abAvailableSkill[record.getType()] = true;
+    bindRadio(IDC_BASIC_RADIO, _m_masteryIndex);
 }
 
 // The first available skill at basic mastery. Some skill must be available.
@@ -684,75 +630,54 @@ static TSecondarySkillRecord getFirstAvailableSkill(const std::bitset<kNumSecSki
     return TSecondarySkillRecord(TSecondarySkill(skill), eMasteryBasic);
 }
 
-void TEditSecondarySkillDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_TYPE_COMBO, _m_typeCombo);
-    DDX_Radio(pDX, IDC_BASIC_RADIO, _m_masteryIndex);
-}
-
-int TEditSecondarySkillDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(kEditSecondarySkillCaptionStr);
-    return 0;
-}
-
 // The type combo lists the available skills; the mastery radios run from
 // basic to expert.
-BOOL TEditSecondarySkillDlg::OnInitDialog()
+void TEditSecondarySkillDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_TYPE_STATIC)->SetWindowText(SEditSecondarySkillDlgText::kTypeStaticStr);
-    GetDlgItem(IDC_MASTERY_STATIC)->SetWindowText(SEditSecondarySkillDlgText::kMasteryStaticStr);
-    GetDlgItem(IDC_BASIC_RADIO)->SetWindowText(SEditSecondarySkillDlgText::kBasicRadioStr);
-    GetDlgItem(IDC_ADVANCED_RADIO)->SetWindowText(SEditSecondarySkillDlgText::kAdvancedRadioStr);
-    GetDlgItem(IDC_EXPERT_RADIO)->SetWindowText(SEditSecondarySkillDlgText::kExpertRadioStr);
+    setText(kEditSecondarySkillCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(ID_HELP).setText(kHelpStr);
+    control(IDC_TYPE_STATIC).setText(SEditSecondarySkillDlgText::kTypeStaticStr);
+    control(IDC_MASTERY_STATIC).setText(SEditSecondarySkillDlgText::kMasteryStaticStr);
+    control(IDC_BASIC_RADIO).setText(SEditSecondarySkillDlgText::kBasicRadioStr);
+    control(IDC_ADVANCED_RADIO).setText(SEditSecondarySkillDlgText::kAdvancedRadioStr);
+    control(IDC_EXPERT_RADIO).setText(SEditSecondarySkillDlgText::kExpertRadioStr);
     _m_masteryIndex = _m_record.getMastery() - eMasteryBasic;
-    CDialog::OnInitDialog();
+    Dialog::onInit();
     for (u32 skill = 0; skill < kNumSecSkills; skill++) {
         if (_m_abAvailableSkill[skill])
-            _m_typeCombo.SetItemData(_m_typeCombo.AddString(THero::s_akSecondarySkillTraits[skill].m_name), skill);
+            _m_typeCombo.setItemData(_m_typeCombo.add(THero::s_akSecondarySkillTraits[skill].m_name), skill);
     }
-    i32 index = 0;
-    while (_m_typeCombo.GetItemData(index) != _m_record.getType())
-        index++;
-    _m_typeCombo.SetCurSel(index);
-    return TRUE;
+    _m_typeCombo.select(_m_typeCombo.itemWith(_m_record.getType()));
 }
 
-void TEditSecondarySkillDlg::OnOK()
+void TEditSecondarySkillDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_record = TSecondarySkillRecord(TSecondarySkill(_m_typeCombo.GetItemData(_m_typeCombo.GetCurSel())),
+    Dialog::onOK();
+    _m_record = TSecondarySkillRecord(TSecondarySkill(_m_typeCombo.itemData(_m_typeCombo.selected())),
                                       TSkillMastery(_m_masteryIndex + eMasteryBasic));
 }
 
-BEGIN_MESSAGE_MAP(TSecondarySkillsDlg, CDialog)
-    ON_BN_CLICKED(IDC_SEC_SKILLS_ADD_BUTTON, OnAddButton)
-    ON_BN_CLICKED(IDC_SEC_SKILLS_EDIT_BUTTON, OnEditButton)
-    ON_BN_CLICKED(IDC_SEC_SKILLS_REMOVE_BUTTON, OnRemoveButton)
-    ON_BN_CLICKED(IDC_SEC_SKILLS_REMOVE_ALL_BUTTON, OnRemoveAllButton)
-    ON_LBN_SELCHANGE(IDC_SEC_SKILLS_LIST, OnSelChangeList)
-    ON_LBN_SELCANCEL(IDC_SEC_SKILLS_LIST, OnSelCancelList)
-    ON_LBN_DBLCLK(IDC_SEC_SKILLS_LIST, OnDblclkList)
-    ON_WM_VKEYTOITEM()
-END_MESSAGE_MAP()
-
 // A list row: the skill's name, a tab, then its mastery.
-static CString getSecondarySkillText(TSecondarySkill skill, TSkillMastery mastery)
+static string getSecondarySkillText(TSecondarySkill skill, TSkillMastery mastery)
 {
-    return CString(THero::s_akSecondarySkillTraits[skill].m_name) + "\t"
+    return string(THero::s_akSecondarySkillTraits[skill].m_name) + "\t"
            + THero::s_akSkillMasteryTraits[mastery - eMasteryBasic].m_name;
 }
 
 TSecondarySkillsDlg::TSecondarySkillsDlg(const TBlackBox* pBlackBox)
-    : CDialog(TSecondarySkillsDlg::IDD),
+    : Dialog(TSecondarySkillsDlg::IDD),
       _m_pBlackBox(pBlackBox),
       _m_bModified(false)
 {
+    onClick(IDC_SEC_SKILLS_ADD_BUTTON, &TSecondarySkillsDlg::OnAddButton);
+    onClick(IDC_SEC_SKILLS_EDIT_BUTTON, &TSecondarySkillsDlg::OnEditButton);
+    onClick(IDC_SEC_SKILLS_REMOVE_BUTTON, &TSecondarySkillsDlg::OnRemoveButton);
+    onClick(IDC_SEC_SKILLS_REMOVE_ALL_BUTTON, &TSecondarySkillsDlg::OnRemoveAllButton);
+    onSelect(IDC_SEC_SKILLS_LIST, &TSecondarySkillsDlg::OnSelChangeList);
+    onDoubleClick(IDC_SEC_SKILLS_LIST, &TSecondarySkillsDlg::OnDblclkList);
+    onKey(IDC_SEC_SKILLS_LIST, &TSecondarySkillsDlg::OnListKey);
 }
 
 // The skills not in the list yet.
@@ -760,95 +685,75 @@ std::bitset<kNumSecSkills> TSecondarySkillsDlg::_getAvailableSkills() const
 {
     std::bitset<kNumSecSkills> abAvailableSkill;
     abAvailableSkill.set();
-    i32 count = _m_list.GetCount();
+    i32 count = _m_list.count();
     for (i32 index = 0; index < count; index++)
-        abAvailableSkill.set(LOWORD(_m_list.GetItemData(index)), false);
+        abAvailableSkill.set(typeOf(_m_list.itemData(index)), false);
     return abAvailableSkill;
 }
 
-void TSecondarySkillsDlg::DoDataExchange(CDataExchange* pDX)
+// List the box's skills.
+void TSecondarySkillsDlg::onInit()
 {
-    DDX_Control(pDX, IDC_SEC_SKILLS_LIST, _m_list);
-    DDX_Control(pDX, IDC_SEC_SKILLS_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_SEC_SKILLS_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_SEC_SKILLS_REMOVE_BUTTON, _m_removeButton);
-    DDX_Control(pDX, IDC_SEC_SKILLS_REMOVE_ALL_BUTTON, _m_removeAllButton);
-}
-
-// List the box's skills. Each row's item data holds the skill in its low
-// word and the mastery in its high word.
-BOOL TSecondarySkillsDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_SECONDARY_SKILL_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kSecondarySkillStaticStr);
-    GetDlgItem(IDC_MASTERY_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kMasteryStaticStr);
-    GetDlgItem(IDC_SEC_SKILLS_ADD_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kAddButtonStr);
-    GetDlgItem(IDC_SEC_SKILLS_EDIT_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kEditButtonStr);
-    GetDlgItem(IDC_SEC_SKILLS_REMOVE_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kRemoveButtonStr);
-    GetDlgItem(IDC_SEC_SKILLS_REMOVE_ALL_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kRemoveAllButtonStr);
+    control(IDC_SECONDARY_SKILL_STATIC).setText(SBlackBoxPropsContentsPageText::kSecondarySkillStaticStr);
+    control(IDC_MASTERY_STATIC).setText(SBlackBoxPropsContentsPageText::kMasteryStaticStr);
+    control(IDC_SEC_SKILLS_ADD_BUTTON).setText(SBlackBoxPropsContentsPageText::kAddButtonStr);
+    control(IDC_SEC_SKILLS_EDIT_BUTTON).setText(SBlackBoxPropsContentsPageText::kEditButtonStr);
+    control(IDC_SEC_SKILLS_REMOVE_BUTTON).setText(SBlackBoxPropsContentsPageText::kRemoveButtonStr);
+    control(IDC_SEC_SKILLS_REMOVE_ALL_BUTTON).setText(SBlackBoxPropsContentsPageText::kRemoveAllButtonStr);
     _m_bModified = false;
     _m_aSecondarySkill = _m_pBlackBox->getContents().getSecondarySkills();
-    CDialog::OnInitDialog();
-    // The mastery column's tab stop, in dialog units.
-    i32 tabStop = 171;
-    _m_list.SetTabStops(1, &tabStop);
-    for (std::vector<TSecondarySkillRecord>::const_iterator it = _m_aSecondarySkill.begin();
-         it != _m_aSecondarySkill.end(); ++it) {
-        i32 index = _m_list.AddString(getSecondarySkillText(it->getType(), it->getMastery()));
-        _m_list.SetItemData(index, MAKELONG(it->getType(), it->getMastery()));
+    Dialog::onInit();
+    _m_list.setTabStops({ kSecondColumnTabStop });
+    for (const TSecondarySkillRecord& record : _m_aSecondarySkill) {
+        i32 index = _m_list.add(getSecondarySkillText(record.getType(), record.getMastery()));
+        _m_list.setItemData(index, rowData(record.getType(), record.getMastery()));
     }
-    _m_list.SetCurSel(-1);
-    _m_addButton.EnableWindow(_m_list.GetCount() < TBlackBox::TContents::s_kMaxSecSkills);
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
-    _m_removeAllButton.EnableWindow(_m_list.GetCount() > 0);
-    return TRUE;
+    _m_list.select(-1);
+    _m_addButton.enable(_m_list.count() < TBlackBox::TContents::s_kMaxSecSkills);
+    _m_editButton.enable(false);
+    _m_removeButton.enable(false);
+    _m_removeAllButton.enable(_m_list.count() > 0);
 }
 
-void TSecondarySkillsDlg::OnOK()
+void TSecondarySkillsDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_aSecondarySkill.clear();
-    i32 count = _m_list.GetCount();
+    i32 count = _m_list.count();
     _m_aSecondarySkill.reserve(count);
     for (i32 index = 0; index < count; index++) {
-        DWORD data = _m_list.GetItemData(index);
-        _m_aSecondarySkill.push_back(TSecondarySkillRecord(TSecondarySkill(LOWORD(data)), TSkillMastery(HIWORD(data))));
+        intptr_t data = _m_list.itemData(index);
+        _m_aSecondarySkill.push_back(TSecondarySkillRecord(TSecondarySkill(typeOf(data)), TSkillMastery(amountOf(data))));
     }
     _m_bModified = _m_bModified || _m_aSecondarySkill != _m_pBlackBox->getContents().getSecondarySkills();
 }
 
 void TSecondarySkillsDlg::OnAddButton()
 {
-    TEditSecondarySkillDlg dlg(this, _getAvailableSkills());
-    if (dlg.DoModal() == IDOK) {
-        CString text = getSecondarySkillText(dlg.getRecord().getType(), dlg.getRecord().getMastery());
-        i32 index = _m_list.GetCurSel();
-        i32 newIndex;
-        if (index == LB_ERR)
-            newIndex = _m_list.AddString(text);
-        else {
-            _m_list.InsertString(index, text);
-            newIndex = index;
-        }
-        _m_list.SetItemData(newIndex, MAKELONG(dlg.getRecord().getType(), dlg.getRecord().getMastery()));
-        if (_m_list.GetCount() >= TBlackBox::TContents::s_kMaxSecSkills)
-            _m_addButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(TRUE);
+    TEditSecondarySkillDlg dlg(_getAvailableSkills());
+    if (dlg.run() == IDOK) {
+        string text = getSecondarySkillText(dlg.getRecord().getType(), dlg.getRecord().getMastery());
+        i32 index = _m_list.selected();
+        i32 newIndex = index == -1 ? _m_list.add(text) : _m_list.insert(index, text);
+        _m_list.setItemData(newIndex, rowData(dlg.getRecord().getType(), dlg.getRecord().getMastery()));
+        if (_m_list.count() >= TBlackBox::TContents::s_kMaxSecSkills)
+            _m_addButton.enable(false);
+        _m_removeAllButton.enable();
     }
 }
 
 void TSecondarySkillsDlg::OnEditButton()
 {
-    i32 index = _m_list.GetCurSel();
-    DWORD data = _m_list.GetItemData(index);
-    TSecondarySkillRecord record(TSecondarySkill(LOWORD(data)), TSkillMastery(HIWORD(data)));
-    TEditSecondarySkillDlg dlg(this, _getAvailableSkills(), record);
-    if (dlg.DoModal() == IDOK
+    i32 index = _m_list.selected();
+    intptr_t data = _m_list.itemData(index);
+    TSecondarySkillRecord record(TSecondarySkill(typeOf(data)), TSkillMastery(amountOf(data)));
+    TEditSecondarySkillDlg dlg(_getAvailableSkills(), record);
+    if (dlg.run() == IDOK
         && (dlg.getRecord().getType() != record.getType() || dlg.getRecord().getMastery() != record.getMastery())) {
-        _m_list.DeleteString(index);
-        _m_list.InsertString(index, getSecondarySkillText(dlg.getRecord().getType(), dlg.getRecord().getMastery()));
-        _m_list.SetItemData(index, MAKELONG(dlg.getRecord().getType(), dlg.getRecord().getMastery()));
-        _m_list.SetCurSel(index);
+        _m_list.removeItem(index);
+        _m_list.insert(index, getSecondarySkillText(dlg.getRecord().getType(), dlg.getRecord().getMastery()));
+        _m_list.setItemData(index, rowData(dlg.getRecord().getType(), dlg.getRecord().getMastery()));
+        _m_list.select(index);
     }
 }
 
@@ -856,19 +761,19 @@ void TSecondarySkillsDlg::OnEditButton()
 // the new last one. An emptied list leaves only Add enabled, and focused.
 void TSecondarySkillsDlg::OnRemoveButton()
 {
-    i32 index = _m_list.GetCurSel();
-    _m_list.DeleteString(index);
-    i32 count = _m_list.GetCount();
+    i32 index = _m_list.selected();
+    _m_list.removeItem(index);
+    i32 count = _m_list.count();
     if (count > 0) {
         if (count < TBlackBox::TContents::s_kMaxSecSkills)
-            _m_addButton.EnableWindow(TRUE);
-        _m_list.SetCurSel(index < count ? index : count - 1);
+            _m_addButton.enable();
+        _m_list.select(index < count ? index : count - 1);
     } else {
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(FALSE);
-        GotoDlgCtrl(&_m_addButton);
+        _m_addButton.enable();
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
+        _m_removeAllButton.enable(false);
+        _m_addButton.focus();
     }
 }
 
@@ -876,102 +781,79 @@ void TSecondarySkillsDlg::OnRemoveButton()
 // first.
 void TSecondarySkillsDlg::OnRemoveAllButton()
 {
-    i32 count = _m_list.GetCount();
-    if (_m_list.GetCurSel() == LB_ERR)
-        _m_list.SetCurSel(0);
+    i32 count = _m_list.count();
+    if (_m_list.selected() == -1)
+        _m_list.select(0);
     for (; count > 0; count--)
         OnRemoveButton();
 }
 
 void TSecondarySkillsDlg::OnSelChangeList()
 {
-    _m_editButton.EnableWindow(TRUE);
-    _m_removeButton.EnableWindow(TRUE);
-}
-
-void TSecondarySkillsDlg::OnSelCancelList()
-{
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
+    _m_editButton.enable();
+    _m_removeButton.enable();
 }
 
 void TSecondarySkillsDlg::OnDblclkList()
 {
-    if (_m_list.GetCurSel() != LB_ERR)
+    if (_m_list.selected() != -1)
         OnEditButton();
 }
 
-// Delete removes the selected entry; -2 tells the list the key is handled.
-int TSecondarySkillsDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
+// Delete removes the selected entry.
+bool TSecondarySkillsDlg::OnListKey(dialogs::KeyPress press)
 {
-    if (nKey == VK_DELETE && _m_list.GetCurSel() != LB_ERR) {
-        OnRemoveButton();
-        return -2;
-    }
-    return CDialog::OnVKeyToItem(nKey, pListBox, nIndex);
+    if (press.key != dialogs::Key::Delete || _m_list.selected() == -1)
+        return false;
+    OnRemoveButton();
+    return true;
 }
 
-BEGIN_MESSAGE_MAP(TArtifactsDlg, CDialog)
-    ON_BN_CLICKED(IDC_ARTIFACTS_ADD_BUTTON, OnAddButton)
-    ON_BN_CLICKED(IDC_ARTIFACTS_EDIT_BUTTON, OnEditButton)
-    ON_BN_CLICKED(IDC_ARTIFACTS_REMOVE_BUTTON, OnRemoveButton)
-    ON_BN_CLICKED(IDC_ARTIFACTS_REMOVE_ALL_BUTTON, OnRemoveAllButton)
-    ON_LBN_SELCHANGE(IDC_ARTIFACT_LIST, OnSelChangeList)
-    ON_LBN_SELCANCEL(IDC_ARTIFACT_LIST, OnSelCancelList)
-    ON_LBN_DBLCLK(IDC_ARTIFACT_LIST, OnDblclkList)
-    ON_WM_VKEYTOITEM()
-END_MESSAGE_MAP()
-
 TArtifactsDlg::TArtifactsDlg(const TBlackBox* pBlackBox, EGameVersion mapVersion)
-    : CDialog(TArtifactsDlg::IDD),
+    : Dialog(TArtifactsDlg::IDD),
       _m_pBlackBox(pBlackBox),
       _m_mapVersion(mapVersion),
       _m_bModified(false)
 {
-}
-
-void TArtifactsDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_ARTIFACT_LIST, _m_list);
-    DDX_Control(pDX, IDC_ARTIFACTS_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_ARTIFACTS_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_ARTIFACTS_REMOVE_BUTTON, _m_removeButton);
-    DDX_Control(pDX, IDC_ARTIFACTS_REMOVE_ALL_BUTTON, _m_removeAllButton);
+    onClick(IDC_ARTIFACTS_ADD_BUTTON, &TArtifactsDlg::OnAddButton);
+    onClick(IDC_ARTIFACTS_EDIT_BUTTON, &TArtifactsDlg::OnEditButton);
+    onClick(IDC_ARTIFACTS_REMOVE_BUTTON, &TArtifactsDlg::OnRemoveButton);
+    onClick(IDC_ARTIFACTS_REMOVE_ALL_BUTTON, &TArtifactsDlg::OnRemoveAllButton);
+    onSelect(IDC_ARTIFACT_LIST, &TArtifactsDlg::OnSelChangeList);
+    onDoubleClick(IDC_ARTIFACT_LIST, &TArtifactsDlg::OnDblclkList);
+    onKey(IDC_ARTIFACT_LIST, &TArtifactsDlg::OnListKey);
 }
 
 // List the box's artifacts in two columns, each row's item data its
 // artifact.
-BOOL TArtifactsDlg::OnInitDialog()
+void TArtifactsDlg::onInit()
 {
-    GetDlgItem(IDC_ARTIFACTS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kArtifactsStaticStr);
-    GetDlgItem(IDC_ARTIFACTS_ADD_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kAddButtonStr);
-    GetDlgItem(IDC_ARTIFACTS_EDIT_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kEditButtonStr);
-    GetDlgItem(IDC_ARTIFACTS_REMOVE_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kRemoveButtonStr);
-    GetDlgItem(IDC_ARTIFACTS_REMOVE_ALL_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kRemoveAllButtonStr);
+    control(IDC_ARTIFACTS_STATIC).setText(SBlackBoxPropsContentsPageText::kArtifactsStaticStr);
+    control(IDC_ARTIFACTS_ADD_BUTTON).setText(SBlackBoxPropsContentsPageText::kAddButtonStr);
+    control(IDC_ARTIFACTS_EDIT_BUTTON).setText(SBlackBoxPropsContentsPageText::kEditButtonStr);
+    control(IDC_ARTIFACTS_REMOVE_BUTTON).setText(SBlackBoxPropsContentsPageText::kRemoveButtonStr);
+    control(IDC_ARTIFACTS_REMOVE_ALL_BUTTON).setText(SBlackBoxPropsContentsPageText::kRemoveAllButtonStr);
     _m_bModified = false;
     _m_aArtifact = _m_pBlackBox->getContents().getArtifacts();
-    CDialog::OnInitDialog();
-    CRect rect;
-    _m_list.GetClientRect(&rect);
-    _m_list.SetColumnWidth(rect.Width() / 2);
-    for (std::vector<TArtifact>::const_iterator it = _m_aArtifact.begin(); it != _m_aArtifact.end(); ++it)
-        _m_list.SetItemData(_m_list.AddString(akArtifactTraits[*it].m_name), *it);
-    _m_list.SetCurSel(-1);
-    _m_addButton.EnableWindow(_m_list.GetCount() < TBlackBox::TContents::s_kMaxArtifacts);
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
-    _m_removeAllButton.EnableWindow(_m_list.GetCount() > 0);
-    return TRUE;
+    Dialog::onInit();
+    _m_list.setColumnWidth(_m_list.innerWidth() / 2);
+    for (TArtifact artifact : _m_aArtifact)
+        _m_list.setItemData(_m_list.add(akArtifactTraits[artifact].m_name), artifact);
+    _m_list.select(-1);
+    _m_addButton.enable(_m_list.count() < TBlackBox::TContents::s_kMaxArtifacts);
+    _m_editButton.enable(false);
+    _m_removeButton.enable(false);
+    _m_removeAllButton.enable(_m_list.count() > 0);
 }
 
-void TArtifactsDlg::OnOK()
+void TArtifactsDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_aArtifact.clear();
-    i32 count = _m_list.GetCount();
+    i32 count = _m_list.count();
     _m_aArtifact.reserve(count);
     for (i32 index = 0; index < count; index++) {
-        TArtifact artifact = TArtifact(_m_list.GetItemData(index));
+        TArtifact artifact = TArtifact(_m_list.itemData(index));
         _m_aArtifact.push_back(artifact);
     }
     _m_bModified = _m_bModified || _m_aArtifact != _m_pBlackBox->getContents().getArtifacts();
@@ -979,207 +861,156 @@ void TArtifactsDlg::OnOK()
 
 void TArtifactsDlg::OnAddButton()
 {
-    TSelectArtifactDlg dlg(this, _m_mapVersion, eArtifactNone);
-    if (dlg.DoModal() == IDOK) {
+    TSelectArtifactDlg dlg(_m_mapVersion, eArtifactNone);
+    if (dlg.run() == IDOK) {
         TArtifact artifact = TArtifact(dlg.getArtifact());
-        i32 index = _m_list.GetCurSel();
-        i32 newIndex;
-        if (index == LB_ERR)
-            newIndex = _m_list.AddString(akArtifactTraits[artifact].m_name);
-        else {
-            _m_list.InsertString(index, akArtifactTraits[artifact].m_name);
-            newIndex = index;
-        }
-        _m_list.SetItemData(newIndex, artifact);
-        if (_m_list.GetCount() >= TBlackBox::TContents::s_kMaxArtifacts)
-            _m_addButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(TRUE);
+        i32 index = _m_list.selected();
+        i32 newIndex = index == -1 ? _m_list.add(akArtifactTraits[artifact].m_name)
+                                   : _m_list.insert(index, akArtifactTraits[artifact].m_name);
+        _m_list.setItemData(newIndex, artifact);
+        if (_m_list.count() >= TBlackBox::TContents::s_kMaxArtifacts)
+            _m_addButton.enable(false);
+        _m_removeAllButton.enable();
     }
 }
 
 void TArtifactsDlg::OnEditButton()
 {
-    i32 index = _m_list.GetCurSel();
-    TArtifact artifact = TArtifact(_m_list.GetItemData(_m_list.GetCurSel()));
-    TSelectArtifactDlg dlg(this, _m_mapVersion, artifact);
-    if (dlg.DoModal() == IDOK && dlg.getArtifact() != artifact) {
+    i32 index = _m_list.selected();
+    TArtifact artifact = TArtifact(_m_list.itemData(index));
+    TSelectArtifactDlg dlg(_m_mapVersion, artifact);
+    if (dlg.run() == IDOK && dlg.getArtifact() != artifact) {
         artifact = TArtifact(dlg.getArtifact());
-        _m_list.DeleteString(index);
-        _m_list.InsertString(index, akArtifactTraits[artifact].m_name);
-        _m_list.SetItemData(index, artifact);
-        _m_list.SetCurSel(index);
+        _m_list.removeItem(index);
+        _m_list.insert(index, akArtifactTraits[artifact].m_name);
+        _m_list.setItemData(index, artifact);
+        _m_list.select(index);
     }
 }
 
 void TArtifactsDlg::OnRemoveButton()
 {
-    i32 index = _m_list.GetCurSel();
-    _m_list.DeleteString(index);
-    i32 count = _m_list.GetCount();
+    i32 index = _m_list.selected();
+    _m_list.removeItem(index);
+    i32 count = _m_list.count();
     if (count > 0) {
         if (count < TBlackBox::TContents::s_kMaxArtifacts)
-            _m_addButton.EnableWindow(TRUE);
-        _m_list.SetCurSel(index < count ? index : count - 1);
+            _m_addButton.enable();
+        _m_list.select(index < count ? index : count - 1);
     } else {
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(FALSE);
-        GotoDlgCtrl(&_m_addButton);
+        _m_addButton.enable();
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
+        _m_removeAllButton.enable(false);
+        _m_addButton.focus();
     }
 }
 
 void TArtifactsDlg::OnRemoveAllButton()
 {
-    i32 count = _m_list.GetCount();
-    if (_m_list.GetCurSel() == LB_ERR)
-        _m_list.SetCurSel(0);
+    i32 count = _m_list.count();
+    if (_m_list.selected() == -1)
+        _m_list.select(0);
     for (; count > 0; count--)
         OnRemoveButton();
 }
 
 void TArtifactsDlg::OnSelChangeList()
 {
-    _m_editButton.EnableWindow(TRUE);
-    _m_removeButton.EnableWindow(TRUE);
-}
-
-void TArtifactsDlg::OnSelCancelList()
-{
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
+    _m_editButton.enable();
+    _m_removeButton.enable();
 }
 
 void TArtifactsDlg::OnDblclkList()
 {
-    if (_m_list.GetCurSel() != LB_ERR)
+    if (_m_list.selected() != -1)
         OnEditButton();
 }
 
-int TArtifactsDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
+bool TArtifactsDlg::OnListKey(dialogs::KeyPress press)
 {
-    if (nKey == VK_DELETE && _m_list.GetCurSel() != LB_ERR) {
-        OnRemoveButton();
-        return -2;
-    }
-    return CDialog::OnVKeyToItem(nKey, pListBox, nIndex);
+    if (press.key != dialogs::Key::Delete || _m_list.selected() == -1)
+        return false;
+    OnRemoveButton();
+    return true;
 }
 
-BEGIN_MESSAGE_MAP(TSelectSpellDlg, CDialog)
-    ON_WM_CREATE()
-    ON_LBN_SELCHANGE(IDC_SPELL_LIST, OnSelChangeList)
-    ON_LBN_SELCANCEL(IDC_SPELL_LIST, OnSelCancelList)
-    ON_LBN_DBLCLK(IDC_SPELL_LIST, OnDblclkList)
-END_MESSAGE_MAP()
-
 // The spell being changed, if any, stays available to itself.
-TSelectSpellDlg::TSelectSpellDlg(CWnd* pParent, const std::bitset<kNumSpells>& abAvailableSpell, SpellID spell)
-    : CDialog(TSelectSpellDlg::IDD, pParent),
+TSelectSpellDlg::TSelectSpellDlg(const std::bitset<kNumSpells>& abAvailableSpell, SpellID spell)
+    : Dialog(TSelectSpellDlg::IDD),
       _m_spell(spell),
       _m_abAvailableSpell(abAvailableSpell)
 {
     if (_m_spell != eSpellNone)
         _m_abAvailableSpell.set(_m_spell, true);
-}
-
-void TSelectSpellDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDOK, _m_okButton);
-    DDX_Control(pDX, IDC_SPELL_LIST, _m_list);
-}
-
-int TSelectSpellDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(kSelectSpellCaptionStr);
-    return 0;
+    onSelect(IDC_SPELL_LIST, &TSelectSpellDlg::OnSelChangeList);
+    onDoubleClick(IDC_SPELL_LIST, &TSelectSpellDlg::OnDblclkList);
 }
 
 // List the available spells, never one disabled by default or one of no
 // school, and select the current spell. With none selected OK is disabled.
-BOOL TSelectSpellDlg::OnInitDialog()
+void TSelectSpellDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    CDialog::OnInitDialog();
+    setText(kSelectSpellCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(ID_HELP).setText(kHelpStr);
+    Dialog::onInit();
     for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school
             && _m_abAvailableSpell[spell])
-            _m_list.SetItemData(_m_list.AddString(akSpellTraits[spell].m_name), spell);
+            _m_list.setItemData(_m_list.add(akSpellTraits[spell].m_name), spell);
     }
-    if (_m_spell != eSpellNone) {
-        i32 index = 0;
-        while (_m_list.GetItemData(index) != _m_spell)
-            index++;
-        _m_list.SetCurSel(index);
-        _m_list.SetTopIndex(index);
+    i32 index = _m_list.itemWith(_m_spell);
+    if (index != -1) {
+        _m_list.select(index);
+        _m_list.setTop(index);
     } else {
-        _m_okButton.EnableWindow(FALSE);
+        _m_okButton.enable(false);
     }
-    return TRUE;
 }
 
-void TSelectSpellDlg::OnOK()
+void TSelectSpellDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_spell = SpellID(_m_list.GetItemData(_m_list.GetCurSel()));
+    Dialog::onOK();
+    _m_spell = SpellID(_m_list.itemData(_m_list.selected()));
 }
 
 void TSelectSpellDlg::OnSelChangeList()
 {
-    _m_okButton.EnableWindow(TRUE);
-}
-
-void TSelectSpellDlg::OnSelCancelList()
-{
-    _m_okButton.EnableWindow(FALSE);
+    _m_okButton.enable();
 }
 
 void TSelectSpellDlg::OnDblclkList()
 {
-    if (_m_list.GetCurSel() != LB_ERR)
-        OnOK();
+    if (_m_list.selected() != -1)
+        onOK();
 }
 
-BEGIN_MESSAGE_MAP(TSpellsDlg, CDialog)
-    ON_BN_CLICKED(IDC_SPELLS_ADD_BUTTON, OnAddButton)
-    ON_BN_CLICKED(IDC_SPELLS_EDIT_BUTTON, OnEditButton)
-    ON_BN_CLICKED(IDC_SPELLS_REMOVE_BUTTON, OnRemoveButton)
-    ON_BN_CLICKED(IDC_SPELLS_REMOVE_ALL_BUTTON, OnRemoveAllButton)
-    ON_LBN_SELCHANGE(IDC_SPELL_LIST, OnSelChangeList)
-    ON_LBN_SELCANCEL(IDC_SPELL_LIST, OnSelCancelList)
-    ON_LBN_DBLCLK(IDC_SPELL_LIST, OnDblclkList)
-    ON_WM_VKEYTOITEM()
-END_MESSAGE_MAP()
-
 TSpellsDlg::TSpellsDlg(const TBlackBox* pBlackBox)
-    : CDialog(TSpellsDlg::IDD),
+    : Dialog(TSpellsDlg::IDD),
       _m_pBlackBox(pBlackBox),
       _m_bModified(false)
 {
-}
-
-void TSpellsDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_SPELL_LIST, _m_list);
-    DDX_Control(pDX, IDC_SPELLS_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_SPELLS_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_SPELLS_REMOVE_BUTTON, _m_removeButton);
-    DDX_Control(pDX, IDC_SPELLS_REMOVE_ALL_BUTTON, _m_removeAllButton);
+    onClick(IDC_SPELLS_ADD_BUTTON, &TSpellsDlg::OnAddButton);
+    onClick(IDC_SPELLS_EDIT_BUTTON, &TSpellsDlg::OnEditButton);
+    onClick(IDC_SPELLS_REMOVE_BUTTON, &TSpellsDlg::OnRemoveButton);
+    onClick(IDC_SPELLS_REMOVE_ALL_BUTTON, &TSpellsDlg::OnRemoveAllButton);
+    onSelect(IDC_SPELL_LIST, &TSpellsDlg::OnSelChangeList);
+    onDoubleClick(IDC_SPELL_LIST, &TSpellsDlg::OnDblclkList);
+    onKey(IDC_SPELL_LIST, &TSpellsDlg::OnListKey);
 }
 
 // List the box's spells in two columns. A spell is available while it is
 // not in the list; one disabled by default or of no school never is, and
 // Add stays enabled while any spell is available.
-BOOL TSpellsDlg::OnInitDialog()
+void TSpellsDlg::onInit()
 {
-    GetDlgItem(IDC_CONTENTS_SPELLS_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kSpellsStaticStr);
-    GetDlgItem(IDC_SPELLS_ADD_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kAddButtonStr);
-    GetDlgItem(IDC_SPELLS_EDIT_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kEditButtonStr);
-    GetDlgItem(IDC_SPELLS_REMOVE_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kRemoveButtonStr);
-    GetDlgItem(IDC_SPELLS_REMOVE_ALL_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kRemoveAllButtonStr);
+    control(IDC_CONTENTS_SPELLS_STATIC).setText(SBlackBoxPropsContentsPageText::kSpellsStaticStr);
+    control(IDC_SPELLS_ADD_BUTTON).setText(SBlackBoxPropsContentsPageText::kAddButtonStr);
+    control(IDC_SPELLS_EDIT_BUTTON).setText(SBlackBoxPropsContentsPageText::kEditButtonStr);
+    control(IDC_SPELLS_REMOVE_BUTTON).setText(SBlackBoxPropsContentsPageText::kRemoveButtonStr);
+    control(IDC_SPELLS_REMOVE_ALL_BUTTON).setText(SBlackBoxPropsContentsPageText::kRemoveAllButtonStr);
     _m_bModified = false;
     _m_aSpell = _m_pBlackBox->getContents().getSpells();
     _m_abAvailableSpell.set();
@@ -1187,30 +1018,27 @@ BOOL TSpellsDlg::OnInitDialog()
         if ((akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) || akSpellTraits[spell].m_school == const_invalid_school)
             _m_abAvailableSpell.set(spell, false);
     }
-    CDialog::OnInitDialog();
-    CRect rect;
-    _m_list.GetClientRect(&rect);
-    _m_list.SetColumnWidth(rect.Width() / 2);
-    for (std::vector<SpellID>::const_iterator it = _m_aSpell.begin(); it != _m_aSpell.end(); ++it) {
-        _m_abAvailableSpell[*it] = false;
-        _m_list.SetItemData(_m_list.AddString(akSpellTraits[*it].m_name), *it);
+    Dialog::onInit();
+    _m_list.setColumnWidth(_m_list.innerWidth() / 2);
+    for (SpellID spell : _m_aSpell) {
+        _m_abAvailableSpell[spell] = false;
+        _m_list.setItemData(_m_list.add(akSpellTraits[spell].m_name), spell);
     }
-    _m_list.SetCurSel(-1);
-    _m_addButton.EnableWindow(_m_abAvailableSpell.any());
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
-    _m_removeAllButton.EnableWindow(_m_list.GetCount() > 0);
-    return TRUE;
+    _m_list.select(-1);
+    _m_addButton.enable(_m_abAvailableSpell.any());
+    _m_editButton.enable(false);
+    _m_removeButton.enable(false);
+    _m_removeAllButton.enable(_m_list.count() > 0);
 }
 
-void TSpellsDlg::OnOK()
+void TSpellsDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_aSpell.clear();
-    i32 count = _m_list.GetCount();
+    i32 count = _m_list.count();
     _m_aSpell.reserve(count);
     for (i32 index = 0; index < count; index++) {
-        SpellID spell = SpellID(_m_list.GetItemData(index));
+        SpellID spell = SpellID(_m_list.itemData(index));
         _m_aSpell.push_back(spell);
     }
     _m_bModified = _m_bModified || _m_aSpell != _m_pBlackBox->getContents().getSpells();
@@ -1218,171 +1046,139 @@ void TSpellsDlg::OnOK()
 
 void TSpellsDlg::OnAddButton()
 {
-    TSelectSpellDlg dlg(this, _m_abAvailableSpell, eSpellNone);
-    if (dlg.DoModal() == IDOK) {
+    TSelectSpellDlg dlg(_m_abAvailableSpell, eSpellNone);
+    if (dlg.run() == IDOK) {
         SpellID spell = dlg.getSpell();
         _m_abAvailableSpell.set(spell, false);
-        i32 index = _m_list.GetCurSel();
-        i32 newIndex;
-        if (index == LB_ERR)
-            newIndex = _m_list.AddString(akSpellTraits[spell].m_name);
-        else {
-            _m_list.InsertString(index, akSpellTraits[spell].m_name);
-            newIndex = index;
-        }
-        _m_list.SetItemData(newIndex, spell);
+        i32 index = _m_list.selected();
+        i32 newIndex = index == -1 ? _m_list.add(akSpellTraits[spell].m_name)
+                                   : _m_list.insert(index, akSpellTraits[spell].m_name);
+        _m_list.setItemData(newIndex, spell);
         if (!_m_abAvailableSpell.any())
-            _m_addButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(TRUE);
+            _m_addButton.enable(false);
+        _m_removeAllButton.enable();
     }
 }
 
 void TSpellsDlg::OnEditButton()
 {
-    i32 index = _m_list.GetCurSel();
-    SpellID spell = SpellID(_m_list.GetItemData(_m_list.GetCurSel()));
-    TSelectSpellDlg dlg(this, _m_abAvailableSpell, spell);
-    if (dlg.DoModal() == IDOK && dlg.getSpell() != spell) {
+    i32 index = _m_list.selected();
+    SpellID spell = SpellID(_m_list.itemData(index));
+    TSelectSpellDlg dlg(_m_abAvailableSpell, spell);
+    if (dlg.run() == IDOK && dlg.getSpell() != spell) {
         SpellID newSpell = dlg.getSpell();
-        _m_list.DeleteString(index);
+        _m_list.removeItem(index);
         _m_abAvailableSpell.set(spell, true);
         _m_abAvailableSpell.set(newSpell, false);
-        _m_list.InsertString(index, akSpellTraits[newSpell].m_name);
-        _m_list.SetItemData(index, newSpell);
-        _m_list.SetCurSel(index);
+        _m_list.insert(index, akSpellTraits[newSpell].m_name);
+        _m_list.setItemData(index, newSpell);
+        _m_list.select(index);
     }
 }
 
 void TSpellsDlg::OnRemoveButton()
 {
-    i32 index = _m_list.GetCurSel();
-    SpellID spell = SpellID(_m_list.GetItemData(index));
-    _m_list.DeleteString(index);
+    i32 index = _m_list.selected();
+    SpellID spell = SpellID(_m_list.itemData(index));
+    _m_list.removeItem(index);
     _m_abAvailableSpell.set(spell, true);
-    i32 count = _m_list.GetCount();
+    i32 count = _m_list.count();
     if (count > 0) {
-        _m_list.SetCurSel(index < count ? index : count - 1);
+        _m_list.select(index < count ? index : count - 1);
         if (_m_abAvailableSpell.any())
-            _m_addButton.EnableWindow(TRUE);
+            _m_addButton.enable();
     } else {
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(FALSE);
-        GotoDlgCtrl(&_m_addButton);
+        _m_addButton.enable();
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
+        _m_removeAllButton.enable(false);
+        _m_addButton.focus();
     }
 }
 
 void TSpellsDlg::OnRemoveAllButton()
 {
-    i32 count = _m_list.GetCount();
-    if (_m_list.GetCurSel() == LB_ERR)
-        _m_list.SetCurSel(0);
+    i32 count = _m_list.count();
+    if (_m_list.selected() == -1)
+        _m_list.select(0);
     for (; count > 0; count--)
         OnRemoveButton();
 }
 
 void TSpellsDlg::OnSelChangeList()
 {
-    _m_editButton.EnableWindow(TRUE);
-    _m_removeButton.EnableWindow(TRUE);
-}
-
-void TSpellsDlg::OnSelCancelList()
-{
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
+    _m_editButton.enable();
+    _m_removeButton.enable();
 }
 
 void TSpellsDlg::OnDblclkList()
 {
-    if (_m_list.GetCurSel() != LB_ERR)
+    if (_m_list.selected() != -1)
         OnEditButton();
 }
 
-int TSpellsDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
+bool TSpellsDlg::OnListKey(dialogs::KeyPress press)
 {
-    if (nKey == VK_DELETE && _m_list.GetCurSel() != LB_ERR) {
-        OnRemoveButton();
-        return -2;
-    }
-    return CDialog::OnVKeyToItem(nKey, pListBox, nIndex);
+    if (press.key != dialogs::Key::Delete || _m_list.selected() == -1)
+        return false;
+    OnRemoveButton();
+    return true;
 }
 
-BEGIN_MESSAGE_MAP(TCreaturesDlg, CDialog)
-    ON_BN_CLICKED(IDC_CREATURES_ADD_BUTTON, OnAddButton)
-    ON_BN_CLICKED(IDC_CREATURES_EDIT_BUTTON, OnEditButton)
-    ON_BN_CLICKED(IDC_CREATURES_REMOVE_BUTTON, OnRemoveButton)
-    ON_BN_CLICKED(IDC_CREATURES_REMOVE_ALL_BUTTON, OnRemoveAllButton)
-    ON_LBN_SELCHANGE(IDC_CREATURES_LIST, OnSelChangeList)
-    ON_LBN_SELCANCEL(IDC_CREATURES_LIST, OnSelCancelList)
-    ON_LBN_DBLCLK(IDC_CREATURES_LIST, OnDblclkList)
-    ON_WM_VKEYTOITEM()
-END_MESSAGE_MAP()
-
 // A list row: the creature's name, a tab, then the quantity.
-static CString getCreatureStackText(TCreatureType creature, u32 quantity)
+static string getCreatureStackText(TCreatureType creature, u32 quantity)
 {
-    CString quantityText;
-    quantityText.Format("%d", quantity);
-    return CString(akCreatureTypeTraits[creature].m_name) + "\t" + quantityText;
+    return string(akCreatureTypeTraits[creature].m_name) + "\t" + to_string(quantity);
 }
 
 TCreaturesDlg::TCreaturesDlg(const TBlackBox* pBlackBox, EGameVersion mapVersion)
-    : CDialog(TCreaturesDlg::IDD),
+    : Dialog(TCreaturesDlg::IDD),
       _m_pBlackBox(pBlackBox),
       _m_mapVersion(mapVersion),
       _m_bModified(false)
 {
+    onClick(IDC_CREATURES_ADD_BUTTON, &TCreaturesDlg::OnAddButton);
+    onClick(IDC_CREATURES_EDIT_BUTTON, &TCreaturesDlg::OnEditButton);
+    onClick(IDC_CREATURES_REMOVE_BUTTON, &TCreaturesDlg::OnRemoveButton);
+    onClick(IDC_CREATURES_REMOVE_ALL_BUTTON, &TCreaturesDlg::OnRemoveAllButton);
+    onSelect(IDC_CREATURES_LIST, &TCreaturesDlg::OnSelChangeList);
+    onDoubleClick(IDC_CREATURES_LIST, &TCreaturesDlg::OnDblclkList);
+    onKey(IDC_CREATURES_LIST, &TCreaturesDlg::OnListKey);
 }
 
-void TCreaturesDlg::DoDataExchange(CDataExchange* pDX)
+// List the box's stacks.
+void TCreaturesDlg::onInit()
 {
-    DDX_Control(pDX, IDC_CREATURES_LIST, _m_list);
-    DDX_Control(pDX, IDC_CREATURES_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_CREATURES_EDIT_BUTTON, _m_editButton);
-    DDX_Control(pDX, IDC_CREATURES_REMOVE_BUTTON, _m_removeButton);
-    DDX_Control(pDX, IDC_CREATURES_REMOVE_ALL_BUTTON, _m_removeAllButton);
-}
-
-// List the box's stacks. Each row's item data holds the creature in its
-// low word and the quantity in its high word.
-BOOL TCreaturesDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_CREATURE_TYPE_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kCreatureTypeStaticStr);
-    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kQuantityStaticStr);
-    GetDlgItem(IDC_CREATURES_ADD_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kAddButtonStr);
-    GetDlgItem(IDC_CREATURES_EDIT_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kEditButtonStr);
-    GetDlgItem(IDC_CREATURES_REMOVE_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kRemoveButtonStr);
-    GetDlgItem(IDC_CREATURES_REMOVE_ALL_BUTTON)->SetWindowText(SBlackBoxPropsContentsPageText::kRemoveAllButtonStr);
+    control(IDC_CREATURE_TYPE_STATIC).setText(SBlackBoxPropsContentsPageText::kCreatureTypeStaticStr);
+    control(IDC_QUANTITY_STATIC).setText(SBlackBoxPropsContentsPageText::kQuantityStaticStr);
+    control(IDC_CREATURES_ADD_BUTTON).setText(SBlackBoxPropsContentsPageText::kAddButtonStr);
+    control(IDC_CREATURES_EDIT_BUTTON).setText(SBlackBoxPropsContentsPageText::kEditButtonStr);
+    control(IDC_CREATURES_REMOVE_BUTTON).setText(SBlackBoxPropsContentsPageText::kRemoveButtonStr);
+    control(IDC_CREATURES_REMOVE_ALL_BUTTON).setText(SBlackBoxPropsContentsPageText::kRemoveAllButtonStr);
     _m_bModified = false;
     _m_aCreatureStack = _m_pBlackBox->getContents().getCreatureStacks();
-    CDialog::OnInitDialog();
-    // The quantity column's tab stop, in dialog units.
-    i32 tabStop = 171;
-    _m_list.SetTabStops(1, &tabStop);
-    for (std::vector<TCreatureStack>::const_iterator it = _m_aCreatureStack.begin(); it != _m_aCreatureStack.end();
-         ++it) {
-        i32 index = _m_list.AddString(getCreatureStackText(it->getCreatureType(), it->getQuantity()));
-        _m_list.SetItemData(index, MAKELONG(it->getCreatureType(), it->getQuantity()));
+    Dialog::onInit();
+    _m_list.setTabStops({ kSecondColumnTabStop });
+    for (const TCreatureStack& stack : _m_aCreatureStack) {
+        i32 index = _m_list.add(getCreatureStackText(stack.getCreatureType(), stack.getQuantity()));
+        _m_list.setItemData(index, rowData(stack.getCreatureType(), stack.getQuantity()));
     }
-    _m_list.SetCurSel(-1);
-    _m_addButton.EnableWindow(_m_list.GetCount() < TBlackBox::TContents::s_kMaxCreatureStacks);
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
-    _m_removeAllButton.EnableWindow(_m_list.GetCount() > 0);
-    return TRUE;
+    _m_list.select(-1);
+    _m_addButton.enable(_m_list.count() < TBlackBox::TContents::s_kMaxCreatureStacks);
+    _m_editButton.enable(false);
+    _m_removeButton.enable(false);
+    _m_removeAllButton.enable(_m_list.count() > 0);
 }
 
-void TCreaturesDlg::OnOK()
+void TCreaturesDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_aCreatureStack.clear();
-    i32 count = _m_list.GetCount();
+    i32 count = _m_list.count();
     _m_aCreatureStack.reserve(count);
     for (i32 index = 0; index < count; index++) {
-        DWORD data = _m_list.GetItemData(index);
-        _m_aCreatureStack.push_back(TCreatureStack(TCreatureType(LOWORD(data)), HIWORD(data)));
+        intptr_t data = _m_list.itemData(index);
+        _m_aCreatureStack.push_back(TCreatureStack(TCreatureType(typeOf(data)), amountOf(data)));
     }
     _m_bModified = _m_bModified || _m_aCreatureStack != _m_pBlackBox->getContents().getCreatureStacks();
 }
@@ -1390,117 +1186,99 @@ void TCreaturesDlg::OnOK()
 // Any creature may be added, in any number of stacks up to the limit.
 void TCreaturesDlg::OnAddButton()
 {
-    TEditCreatureStackDlg dlg(this, _m_mapVersion, ~std::bitset<kNumCreatureTypes>(0));
-    if (dlg.DoModal() == IDOK) {
-        i32 index = _m_list.GetCurSel();
-        i32 newIndex;
-        if (index == LB_ERR)
-            newIndex = _m_list.AddString(
-                getCreatureStackText(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
-        else {
-            _m_list.InsertString(index,
-                                 getCreatureStackText(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
-            newIndex = index;
-        }
-        _m_list.SetItemData(newIndex, MAKELONG(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
-        if (_m_list.GetCount() >= TBlackBox::TContents::s_kMaxCreatureStacks)
-            _m_addButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(TRUE);
+    TEditCreatureStackDlg dlg(_m_mapVersion, ~std::bitset<kNumCreatureTypes>(0));
+    if (dlg.run() == IDOK) {
+        string text = getCreatureStackText(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity());
+        i32 index = _m_list.selected();
+        i32 newIndex = index == -1 ? _m_list.add(text) : _m_list.insert(index, text);
+        _m_list.setItemData(newIndex, rowData(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
+        if (_m_list.count() >= TBlackBox::TContents::s_kMaxCreatureStacks)
+            _m_addButton.enable(false);
+        _m_removeAllButton.enable();
     }
 }
 
 void TCreaturesDlg::OnEditButton()
 {
-    i32 index = _m_list.GetCurSel();
-    DWORD data = _m_list.GetItemData(index);
-    TCreatureStack stack(TCreatureType(LOWORD(data)), HIWORD(data));
-    TEditCreatureStackDlg dlg(this, stack, _m_mapVersion, ~std::bitset<kNumCreatureTypes>(0));
-    if (dlg.DoModal() == IDOK
+    i32 index = _m_list.selected();
+    intptr_t data = _m_list.itemData(index);
+    TCreatureStack stack(TCreatureType(typeOf(data)), amountOf(data));
+    TEditCreatureStackDlg dlg(stack, _m_mapVersion, ~std::bitset<kNumCreatureTypes>(0));
+    if (dlg.run() == IDOK
         && (dlg.getStack().getCreatureType() != stack.getCreatureType()
             || dlg.getStack().getQuantity() != stack.getQuantity())) {
-        _m_list.DeleteString(index);
-        _m_list.InsertString(index, getCreatureStackText(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
-        _m_list.SetItemData(index, MAKELONG(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
-        _m_list.SetCurSel(index);
+        _m_list.removeItem(index);
+        _m_list.insert(index, getCreatureStackText(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
+        _m_list.setItemData(index, rowData(dlg.getStack().getCreatureType(), dlg.getStack().getQuantity()));
+        _m_list.select(index);
     }
 }
 
 void TCreaturesDlg::OnRemoveButton()
 {
-    i32 index = _m_list.GetCurSel();
-    _m_list.DeleteString(index);
-    i32 count = _m_list.GetCount();
+    i32 index = _m_list.selected();
+    _m_list.removeItem(index);
+    i32 count = _m_list.count();
     if (count > 0) {
         if (count < TBlackBox::TContents::s_kMaxCreatureStacks)
-            _m_addButton.EnableWindow(TRUE);
-        _m_list.SetCurSel(index < count ? index : count - 1);
+            _m_addButton.enable();
+        _m_list.select(index < count ? index : count - 1);
     } else {
-        _m_addButton.EnableWindow(TRUE);
-        _m_editButton.EnableWindow(FALSE);
-        _m_removeButton.EnableWindow(FALSE);
-        _m_removeAllButton.EnableWindow(FALSE);
-        GotoDlgCtrl(&_m_addButton);
+        _m_addButton.enable();
+        _m_editButton.enable(false);
+        _m_removeButton.enable(false);
+        _m_removeAllButton.enable(false);
+        _m_addButton.focus();
     }
 }
 
 void TCreaturesDlg::OnRemoveAllButton()
 {
-    i32 count = _m_list.GetCount();
-    if (_m_list.GetCurSel() == LB_ERR)
-        _m_list.SetCurSel(0);
+    i32 count = _m_list.count();
+    if (_m_list.selected() == -1)
+        _m_list.select(0);
     for (; count > 0; count--)
         OnRemoveButton();
 }
 
 void TCreaturesDlg::OnSelChangeList()
 {
-    _m_editButton.EnableWindow(TRUE);
-    _m_removeButton.EnableWindow(TRUE);
-}
-
-void TCreaturesDlg::OnSelCancelList()
-{
-    _m_editButton.EnableWindow(FALSE);
-    _m_removeButton.EnableWindow(FALSE);
+    _m_editButton.enable();
+    _m_removeButton.enable();
 }
 
 void TCreaturesDlg::OnDblclkList()
 {
-    if (_m_list.GetCurSel() != LB_ERR)
+    if (_m_list.selected() != -1)
         OnEditButton();
 }
 
-int TCreaturesDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
+bool TCreaturesDlg::OnListKey(dialogs::KeyPress press)
 {
-    if (nKey == VK_DELETE && _m_list.GetCurSel() != LB_ERR) {
-        OnRemoveButton();
-        return -2;
-    }
-    return CDialog::OnVKeyToItem(nKey, pListBox, nIndex);
+    if (press.key != dialogs::Key::Delete || _m_list.selected() == -1)
+        return false;
+    OnRemoveButton();
+    return true;
 }
 
-// The category dialogs, in the combo's order.
-TBlackBoxPropsContentsPage::TBlackBoxPropsContentsPage(const TBlackBox* pBlackBox, EGameVersion mapVersion,
-                                                       UINT nIDHelp)
-    : CPropertyPage(TBlackBoxPropsContentsPage::IDD),
-      _m_pDialogs(NULL)
+// The category panels, in the combo's order.
+TBlackBoxPropsContentsPage::TBlackBoxPropsContentsPage(const TBlackBox* pBlackBox, EGameVersion mapVersion)
+    : Page(TBlackBoxPropsContentsPage::IDD),
+      _m_category(0),
+      _m_pDialogs(std::make_unique<_TDialogs>(pBlackBox, mapVersion)),
+      _m_apCategoryDlg{ &_m_pDialogs->m_experienceBonusDlg,
+                        &_m_pDialogs->m_manaBonusDlg,
+                        &_m_pDialogs->m_moraleBonusDlg,
+                        &_m_pDialogs->m_luckBonusDlg,
+                        &_m_pDialogs->m_resourcesDlg,
+                        &_m_pDialogs->m_primarySkillBonusesDlg,
+                        &_m_pDialogs->m_secondarySkillsDlg,
+                        &_m_pDialogs->m_artifactsDlg,
+                        &_m_pDialogs->m_spellsDlg,
+                        &_m_pDialogs->m_creaturesDlg }
 {
-    m_psp.pszTitle = m_strCaption = kContentsPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-    m_nIDHelp = nIDHelp;
-    _m_pDialogs = new _TDialogs(pBlackBox, mapVersion);
-    if (!_m_pDialogs)
-        throw TAllocationFailure();
-    _m_apCategoryDlg[0] = &_m_pDialogs->m_experienceBonusDlg;
-    _m_apCategoryDlg[1] = &_m_pDialogs->m_manaBonusDlg;
-    _m_apCategoryDlg[2] = &_m_pDialogs->m_moraleBonusDlg;
-    _m_apCategoryDlg[3] = &_m_pDialogs->m_luckBonusDlg;
-    _m_apCategoryDlg[4] = &_m_pDialogs->m_resourcesDlg;
-    _m_apCategoryDlg[5] = &_m_pDialogs->m_primarySkillBonusesDlg;
-    _m_apCategoryDlg[6] = &_m_pDialogs->m_secondarySkillsDlg;
-    _m_apCategoryDlg[7] = &_m_pDialogs->m_artifactsDlg;
-    _m_apCategoryDlg[8] = &_m_pDialogs->m_spellsDlg;
-    _m_apCategoryDlg[9] = &_m_pDialogs->m_creaturesDlg;
+    setText(kContentsPageCaptionStr);
+    onSelect(IDC_CATEGORY_COMBO, &TBlackBoxPropsContentsPage::OnSelChangeCategoryCombo);
 }
 
 TBlackBoxPropsContentsPage::_TDialogs::_TDialogs(const TBlackBox* pBlackBox, EGameVersion mapVersion)
@@ -1517,10 +1295,7 @@ TBlackBoxPropsContentsPage::_TDialogs::_TDialogs(const TBlackBox* pBlackBox, EGa
 {
 }
 
-TBlackBoxPropsContentsPage::~TBlackBoxPropsContentsPage()
-{
-    delete _m_pDialogs;
-}
+TBlackBoxPropsContentsPage::~TBlackBoxPropsContentsPage() = default;
 
 i32 TBlackBoxPropsContentsPage::getExperienceBonus() const
 {
@@ -1581,93 +1356,43 @@ bool TBlackBoxPropsContentsPage::wasModified() const
            || _m_pDialogs->m_spellsDlg.wasModified() || _m_pDialogs->m_creaturesDlg.wasModified();
 }
 
-void TBlackBoxPropsContentsPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_CATEGORY_COMBO, _m_categoryCombo);
-}
+inline string getCategoryName(u32 category);
 
-BEGIN_MESSAGE_MAP(TBlackBoxPropsContentsPage, CPropertyPage)
-    ON_CBN_SELCHANGE(IDC_CATEGORY_COMBO, OnSelChangeCategoryCombo)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-END_MESSAGE_MAP()
-
-int TBlackBoxPropsContentsPage::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CPropertyPage::OnCreate(lpCreateStruct) == -1
-        || !_m_pDialogs->m_experienceBonusDlg.Create(TExperienceBonusDlg::IDD, this)
-        || !_m_pDialogs->m_manaBonusDlg.Create(TManaBonusDlg::IDD, this)
-        || !_m_pDialogs->m_moraleBonusDlg.Create(TMoraleBonusDlg::IDD, this)
-        || !_m_pDialogs->m_luckBonusDlg.Create(TLuckBonusDlg::IDD, this)
-        || !_m_pDialogs->m_resourcesDlg.Create(TResourcesDlg::IDD, this)
-        || !_m_pDialogs->m_primarySkillBonusesDlg.Create(TPrimarySkillBonusesDlg::IDD, this)
-        || !_m_pDialogs->m_secondarySkillsDlg.Create(TSecondarySkillsDlg::IDD, this)
-        || !_m_pDialogs->m_artifactsDlg.Create(TArtifactsDlg::IDD, this)
-        || !_m_pDialogs->m_spellsDlg.Create(TSpellsDlg::IDD, this)
-        || !_m_pDialogs->m_creaturesDlg.Create(TCreaturesDlg::IDD, this))
-        return -1;
-    return 0;
-}
-
-void TBlackBoxPropsContentsPage::OnDestroy()
-{
-    _m_pDialogs->m_creaturesDlg.DestroyWindow();
-    _m_pDialogs->m_spellsDlg.DestroyWindow();
-    _m_pDialogs->m_artifactsDlg.DestroyWindow();
-    _m_pDialogs->m_secondarySkillsDlg.DestroyWindow();
-    _m_pDialogs->m_primarySkillBonusesDlg.DestroyWindow();
-    _m_pDialogs->m_resourcesDlg.DestroyWindow();
-    _m_pDialogs->m_luckBonusDlg.DestroyWindow();
-    _m_pDialogs->m_moraleBonusDlg.DestroyWindow();
-    _m_pDialogs->m_manaBonusDlg.DestroyWindow();
-    _m_pDialogs->m_experienceBonusDlg.DestroyWindow();
-    CPropertyPage::OnDestroy();
-}
-
-inline CString getCategoryName(u32 category);
-
-// Fill the category combo, move every category's dialog to the frame's
+// Fill the category combo, move every category's panel to the frame's
 // top-left corner, after the frame and each other in the tab order, then
-// destroy the frame and show the first category.
+// remove the frame and show the first category.
 //
 //     +------------------------------------------+
 //     | Category    [Experience           v]     |
 //     | ---------------------------------------- |
 //     | +--------------------------------------+ |
-//     | | IDC_FRAME: the ten category dialogs  | |
+//     | | IDC_FRAME: the ten category panels   | |
 //     | | lie here, one of them shown          | |
 //     | +--------------------------------------+ |
 //     +------------------------------------------+
-BOOL TBlackBoxPropsContentsPage::OnInitDialog()
+void TBlackBoxPropsContentsPage::onInit()
 {
-    GetDlgItem(IDC_CATEGORY_STATIC)->SetWindowText(SBlackBoxPropsContentsPageText::kCategoryStaticStr);
+    for (dialogs::Dialog* pCategoryDlg : _m_apCategoryDlg)
+        pCategoryDlg->create(*this);
+    control(IDC_CATEGORY_STATIC).setText(SBlackBoxPropsContentsPageText::kCategoryStaticStr);
     _m_category = 0;
-    CPropertyPage::OnInitDialog();
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    CWnd* pInsertAfter = pFrame;
-    i32 index;
-    for (u32 category = 0; category < s_kNumCategories; category++) {
-        index = _m_categoryCombo.AddString(getCategoryName(category));
-        _m_categoryCombo.SetItemData(index, category);
-        _m_apCategoryDlg[category]->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-        pInsertAfter = _m_apCategoryDlg[category];
-    }
-    pFrame->DestroyWindow();
-    index = 0;
-    while (_m_categoryCombo.GetItemData(index) != _m_category)
-        index++;
-    _m_categoryCombo.SetCurSel(index);
-    _m_apCategoryDlg[_m_category]->ShowWindow(SW_SHOW);
-    return TRUE;
+    Page::onInit();
+    u32 category;
+    for (category = 0; category < s_kNumCategories; category++)
+        _m_categoryCombo.setItemData(_m_categoryCombo.add(getCategoryName(category)), category);
+    // Each goes right behind the frame, so the last one goes first.
+    dialogs::Control& frame = control(IDC_FRAME);
+    for (category = s_kNumCategories; category-- > 0;)
+        _m_apCategoryDlg[category]->placeAt(frame);
+    frame.remove();
+    _m_categoryCombo.select(_m_categoryCombo.itemWith(_m_category));
+    _m_apCategoryDlg[_m_category]->show();
 }
 
 // A category's name in the combo.
-inline CString getCategoryName(u32 category)
+inline string getCategoryName(u32 category)
 {
-    static const char* const akCategoryNames[TBlackBoxPropsContentsPage::s_kNumCategories] = {
+    const char* const akCategoryNames[TBlackBoxPropsContentsPage::s_kNumCategories] = {
         kExperienceStr,
         kManaStr,
         kMoraleStr,
@@ -1679,28 +1404,20 @@ inline CString getCategoryName(u32 category)
         kSpellsStr,
         kCreaturesStr
     };
-    return CString(akCategoryNames[category]);
+    return akCategoryNames[category];
 }
 
-// OK reaches every category's dialog, shown or not.
-void TBlackBoxPropsContentsPage::OnOK()
+// OK reaches every category's panel, shown or not.
+void TBlackBoxPropsContentsPage::onOK()
 {
-    CPropertyPage::OnOK();
-    _m_pDialogs->m_experienceBonusDlg.OnOK();
-    _m_pDialogs->m_manaBonusDlg.OnOK();
-    _m_pDialogs->m_moraleBonusDlg.OnOK();
-    _m_pDialogs->m_luckBonusDlg.OnOK();
-    _m_pDialogs->m_resourcesDlg.OnOK();
-    _m_pDialogs->m_primarySkillBonusesDlg.OnOK();
-    _m_pDialogs->m_secondarySkillsDlg.OnOK();
-    _m_pDialogs->m_artifactsDlg.OnOK();
-    _m_pDialogs->m_spellsDlg.OnOK();
-    _m_pDialogs->m_creaturesDlg.OnOK();
+    Page::onOK();
+    for (dialogs::Dialog* pCategoryDlg : _m_apCategoryDlg)
+        pCategoryDlg->onOK();
 }
 
 void TBlackBoxPropsContentsPage::OnSelChangeCategoryCombo()
 {
-    _m_apCategoryDlg[_m_category]->ShowWindow(SW_HIDE);
-    _m_category = _m_categoryCombo.GetItemData(_m_categoryCombo.GetCurSel());
-    _m_apCategoryDlg[_m_category]->ShowWindow(SW_SHOW);
+    _m_apCategoryDlg[_m_category]->show(false);
+    _m_category = _m_categoryCombo.itemData(_m_categoryCombo.selected());
+    _m_apCategoryDlg[_m_category]->show();
 }

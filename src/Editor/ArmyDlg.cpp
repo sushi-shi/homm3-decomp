@@ -40,15 +40,6 @@ static void addCreatureTypeToComboBox(dialogs::Combo& combo, TCreatureType creat
     combo.setItemData(index, creature);
 }
 
-// The row whose item data is the creature; the creature must be listed.
-static i32 findCreatureIndex(const dialogs::Combo& combo, TCreatureType creatureType)
-{
-    i32 index;
-    for (index = 0; combo.itemData(index) != creatureType; index++)
-        ;
-    return index;
-}
-
 TArmyDlg::TArmyDlg(const TArmy& army, EGameVersion mapVersion, bool bRandomCreatures)
     : Dialog(TArmyDlg::IDD),
       _m_originalArmy(army),
@@ -112,7 +103,7 @@ void TArmyDlg::_retrieveStackQuantities()
             sscanf(text.c_str(), "%d", &quantity);
             stack.m_quantity = quantity;
             if (stack.m_quantity == 0) {
-                stack.m_typeCombo.select(findCreatureIndex(stack.m_typeCombo, eCreatureNone));
+                stack.m_typeCombo.select(stack.m_typeCombo.itemWith(eCreatureNone));
                 _onSelChangeTypeCombo(stackNum);
             }
         } else
@@ -163,7 +154,7 @@ void TArmyDlg::_onKillFocusQtyEdit(u32 stackNum)
         sscanf(text.c_str(), "%d", &quantity);
         if (quantity == 0) {
             _m_aStackData[stackNum].m_typeCombo.select(
-                findCreatureIndex(_m_aStackData[stackNum].m_typeCombo, eCreatureNone));
+                _m_aStackData[stackNum].m_typeCombo.itemWith(eCreatureNone));
             _onSelChangeTypeCombo(stackNum);
         }
     }
@@ -207,9 +198,7 @@ void TArmyDlg::onInit()
                 typeCombo.setItemData(index, akRandomCreatureTraits[random].m_creatureType);
             }
         }
-        for (index = 0; typeCombo.itemData(index) != _m_army[stackNum].getCreatureType(); index++)
-            ;
-        typeCombo.select(index);
+        typeCombo.select(typeCombo.itemWith(_m_army[stackNum].getCreatureType()));
         stack.m_quantityEdit.setLimit(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
         stack.m_quantitySpin.setRange(1, TCreatureStack::s_kMaxQuantity);
         if (_m_army[stackNum].getCreatureType() != eCreatureNone) {
@@ -248,7 +237,7 @@ void TArmyDlg::onEnable(bool bEnable)
             _TStackData& stack = _m_aStackData[stackNum];
             dialogs::Combo& typeCombo = stack.m_typeCombo;
             typeCombo.enable();
-            typeCombo.select(findCreatureIndex(typeCombo, stack.m_creatureType));
+            typeCombo.select(typeCombo.itemWith(stack.m_creatureType));
             if (stack.m_creatureType != eCreatureNone) {
                 assert(_m_aStackData[stackNum].m_quantity > 0);
                 stack.m_quantityEdit.setText(std::to_string(stack.m_quantity));
@@ -265,7 +254,7 @@ void TArmyDlg::onEnable(bool bEnable)
             dialogs::Combo& typeCombo = stack.m_typeCombo;
             if (stack.m_creatureType != eCreatureNone) {
                 assert(_m_aStackData[stackNum].m_quantity > 0);
-                typeCombo.select(findCreatureIndex(typeCombo, eCreatureNone));
+                typeCombo.select(typeCombo.itemWith(eCreatureNone));
                 stack.m_quantitySpin.enable(false);
                 stack.m_quantityEdit.setText("");
                 stack.m_quantityEdit.enable(false);

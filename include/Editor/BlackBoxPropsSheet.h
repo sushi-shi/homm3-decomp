@@ -1,34 +1,29 @@
 // The black box property sheet: the general, guardians and contents pages
-// over the box itself, which DoModal updates from the pages that changed.
+// over the box itself, which run() updates from the pages that changed.
 #ifndef HOMM3_EDITOR_BLACKBOXPROPSSHEET_H
 #define HOMM3_EDITOR_BLACKBOXPROPSSHEET_H
 
-#include <memory>
-
 #include "fixed_ints.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/BlackBoxPropsContentsPage.h"
 #include "Editor/BlackBoxPropsGeneralPage.h"
 #include "Editor/TreasurePropsGuardiansPage.h"
 
 class TBlackBox;
 
-class TBlackBoxPropsSheet : public CPropertySheet {
+class TBlackBoxPropsSheet : public dialogs::Sheet {
 public:
-    TBlackBoxPropsSheet(CWnd* pParentWnd, TBlackBox* pBlackBox, EGameVersion mapVersion);
-    virtual ~TBlackBoxPropsSheet();
+    TBlackBoxPropsSheet(TBlackBox* pBlackBox, EGameVersion mapVersion);
 
-    virtual i32 DoModal();
+    i32 run() override;
     bool wasModified() const;
-
-protected:
-    DECLARE_MESSAGE_MAP()
 
 private:
     TBlackBox* _m_pBlackBox;
-    std::auto_ptr<TBlackBoxPropsGeneralPage> _m_pGeneralPage;
-    std::auto_ptr<TTreasurePropsGuardiansPage> _m_pGuardiansPage;
-    std::auto_ptr<TBlackBoxPropsContentsPage> _m_pContentsPage;
+    TBlackBoxPropsGeneralPage _m_generalPage;
+    TTreasurePropsGuardiansPage _m_guardiansPage;
+    TBlackBoxPropsContentsPage _m_contentsPage;
 };
 
 #endif
