@@ -4,12 +4,12 @@
 # in ways of their own (System.h).
 list(TRANSFORM HOMM3_PLATFORM_SOURCES PREPEND "${PROJECT_SOURCE_DIR}/src/Platform/")
 add_library(Platform STATIC
-  Absent.cpp
   Random.cpp
   Host.cpp
   Notice.cpp
   Pcx.cpp
   InputReplay.cpp
+  Menu.cpp
   Session.cpp
   CodePage.cpp
   FileName.cpp

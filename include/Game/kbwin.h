@@ -32,7 +32,6 @@ struct SMenuEnableStatus {
 enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 
 extern platform::WindowHandle hwndApp;
-extern platform::ProgramHandle hInstApp;
 extern bool insideProcessMessage;
 extern platform::Menu hmnuCurrent;
 extern platform::Menu hmnuApp;
@@ -43,7 +42,7 @@ extern platform::Menu gCombatMenu;
 extern i32 gbCheatMenus;
 extern i32 gbInSetupDialog;
 
-extern char szAppName[];
+extern const char szProductVersion[];
 extern char szTitle[];
 extern i32 giLimitPlayer;
 extern char gcCommandLine[61];

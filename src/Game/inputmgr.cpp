@@ -96,22 +96,18 @@ i32 MouseMessageHandler(platform::WindowHandle, u32 winMsg,
         goto setPosition;
     case platform::messageLeftDown:
         e->id = MESSAGE_LEFT_BUTTON_DOWN;
-        platform::capturePointer(hwndApp);
         goto setPosition;
     case platform::messageRightDown:
         e->id = MESSAGE_RIGHT_BUTTON_DOWN;
-        platform::capturePointer(hwndApp);
         goto setPosition;
     case platform::messageRightDoubleClick:
         e->id = MESSAGE_RIGHT_BUTTON_DOWN;
         goto setPosition;
     case platform::messageLeftUp:
         e->id = MESSAGE_LEFT_BUTTON_UP;
-        platform::releasePointer();
         goto setPosition;
     case platform::messageRightUp:
         e->id = MESSAGE_RIGHT_BUTTON_UP;
-        platform::releasePointer();
     setPosition:
         e->codeX = static_cast<i16>(lParam);
         e->codeY = static_cast<i16>(lParam >> 16);

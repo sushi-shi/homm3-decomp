@@ -101,10 +101,6 @@ SOURCE=..\..\..\include\Platform\OpenFile.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\..\include\Platform\Program.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\..\include\Platform\Random.h
 # End Source File
 # Begin Source File

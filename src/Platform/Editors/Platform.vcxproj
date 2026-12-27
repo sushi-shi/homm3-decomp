@@ -57,7 +57,6 @@
     <ClInclude Include="..\..\..\include\Platform\GzFile.h" />
     <ClInclude Include="..\..\..\include\Platform\Notice.h" />
     <ClInclude Include="..\..\..\include\Platform\OpenFile.h" />
-    <ClInclude Include="..\..\..\include\Platform\Program.h" />
     <ClInclude Include="..\..\..\include\Platform\Random.h" />
     <ClInclude Include="..\..\..\include\Platform\Rect.h" />
     <ClInclude Include="..\..\..\include\Platform\Report.h" />

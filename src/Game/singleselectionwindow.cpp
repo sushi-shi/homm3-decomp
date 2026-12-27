@@ -364,7 +364,7 @@ void StopMouseThread()
 // The lobby sends the product version with its initial setup message.
 void GetGameVersion(char* version)
 {
-    strcpy(version, platform::productVersion().c_str());
+    strcpy(version, szProductVersion);
 }
 
 static bool HasNonRandomHero(i32 gamePos)

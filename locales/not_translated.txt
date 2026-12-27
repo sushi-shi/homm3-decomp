@@ -57,7 +57,6 @@ singleselectionwindow\.cpp	RBYGOPTS	the first letters of the players' colours in
 
 # Names inside the program.
 .*	<cMgrName,	a manager's name; the game stores it and shows it nowhere
-kbwin\.cpp	Heroes III	the name by which other programs find the game's window
 kbwin\.cpp	Heroes of Might and Magic III	the game's name, the same in the title of every release's window
 adventuremapwindow\.cpp	[a-z]+	cheat codes, written in ROT13, and its alphabet
 combatwindow\.cpp	ajp[a-z]+	cheat codes, written in ROT13

@@ -22,6 +22,12 @@ void showNotice(WindowHandle, const char* text, const char* caption, u32)
         host::report("notice", "cannot be shown: %s", SDL_GetError());
 }
 
+// The game shows its notices without asking whose window is in front.
+WindowHandle activeWindow()
+{
+    return nullptr;
+}
+
 // F1 opened HEROES3.HLP in Windows' help program.
 void openHelp(WindowHandle, const char* file, bool)
 {

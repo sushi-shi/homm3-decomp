@@ -155,7 +155,6 @@ i32 soundManager::Open(i32 newPriority)
     m_sampleNum = 0;
 
     if (!gbNoSound) {
-        platform::startSoundSystem();
         if (!gbDontTryDigital && !ds)
             ds = platform::openSoundDevice();
 

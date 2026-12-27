@@ -46,9 +46,6 @@
     <ClInclude Include="..\..\..\include\Platform\OpenFile.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\include\Platform\Program.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\include\Platform\Random.h">
       <Filter>Header Files</Filter>
     </ClInclude>

@@ -7,10 +7,12 @@
 // ReadPrefs clears the whole configuration before loading the registry
 // values. The options dialog and the registry reader share this record.
 struct windowConfig {
-    i32 bShowMenu;
-    i32 winX;
-    i32 winY;
-    i32 bFullScreen;
+    // The original's menu bar and the place of its window. The game keeps
+    // these three in the settings and does not use them.
+    i32 bShowMenu;                  // "Main Game Show Menu"
+    i32 winX;                       // "Main Game X"
+    i32 winY;                       // "Main Game Y"
+    i32 bFullScreen;                // "Main Game Full Screen"
 };
 
 enum ECombatSpeed {

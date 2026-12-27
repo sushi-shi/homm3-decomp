@@ -2615,11 +2615,11 @@ static void InitVars()
     for (i32 i = 0; i < GLOBAL_TIMER_COUNT; i++)
         glTimers[i] = 0;
     if (gbCheatMenus) {
-        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE_CHEATS);
-        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT_CHEATS);
+        gDefaultMenu = platform::loadMenu(MENU_ADVENTURE_CHEATS);
+        gCombatMenu = platform::loadMenu(MENU_COMBAT_CHEATS);
     } else {
-        gDefaultMenu = platform::loadMenu(hInstApp, MENU_ADVENTURE);
-        gCombatMenu = platform::loadMenu(hInstApp, MENU_COMBAT);
+        gDefaultMenu = platform::loadMenu(MENU_ADVENTURE);
+        gCombatMenu = platform::loadMenu(MENU_COMBAT);
     }
     InitializeCampaignMapTraitsTable();
 }

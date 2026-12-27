@@ -1,12 +1,11 @@
-// The program's entry on POSIX hosts: the platform layer starts, then the
-// game's own AppMain runs as on Windows.
+// The program's entry: the platform layer starts, then the game's own
+// AppMain runs.
+#include "Platform/Program.h"
+
 #include "../Host.h"
 
 #include <cstdlib>
 #include <string>
-
-// kbwin.cpp
-i32 AppMain(void* program, const char* commandLine);
 
 i32 main(i32 argc, char** argv)
 {
@@ -23,5 +22,5 @@ i32 main(i32 argc, char** argv)
     }
     // exit, as returning from main would: in the browser it is the call
     // that runs the atexit functions on the game's stack (Web/Page.cpp).
-    std::exit(AppMain(nullptr, commandLine.c_str()));
+    std::exit(AppMain(commandLine.c_str()));
 }

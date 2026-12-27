@@ -1,7 +1,6 @@
 #ifndef HOMM3_WINDOWS_HANDLES_H
 #define HOMM3_WINDOWS_HANDLES_H
 
-#include "Platform/Program.h"
 #include "Platform/Window.h"
 
 // The interface's opaque handles are Windows' own handles here.
@@ -12,24 +11,9 @@ inline HWND native(WindowHandle window)
     return reinterpret_cast<HWND>(window);
 }
 
-inline HMENU native(Menu menu)
-{
-    return reinterpret_cast<HMENU>(menu);
-}
-
-inline HINSTANCE native(ProgramHandle program)
-{
-    return static_cast<HINSTANCE>(program);
-}
-
 inline WindowHandle windowHandle(HWND window)
 {
     return reinterpret_cast<WindowHandle>(window);
-}
-
-inline Menu menuHandle(HMENU menu)
-{
-    return reinterpret_cast<Menu>(menu);
 }
 
 }
