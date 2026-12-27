@@ -544,6 +544,10 @@ void checkControls()
         checkEqual(spin.position(), 161, "a step the dialog refuses");
         step(dialog, IDC_PORTRAIT_SPIN, -1);
         checkEqual(spin.position(), 160, "and one it allows");
+        check(spin.stepAfter(1) == 1 && spin.stepAfter(3) == 5 && spin.stepAfter(8) == 20,
+              "an arrow that is held takes longer steps");
+        spin.setLongestStep(1);
+        checkEqual(spin.stepAfter(8), 1, "unless the dialog wants every number shown");
         Combo& experience = dialog.get<Combo>(IDC_EXPERIENCE_COMBO);
         experience.add("1000");
         choose(dialog, IDC_EXPERIENCE_COMBO, 0);

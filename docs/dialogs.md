@@ -166,6 +166,7 @@ yet. A sorted list has the letters with accents after Z.
 | `GetCurSel`, `SetCurSel`, `GetItemData`, `SetItemData`, `SetTopIndex` | `selected`, `select`, `itemData`, `setItemData`, `setTop` |
 | `GetCheck`, `SetCheck` | `check`, `setCheck`; with the item first in a check list |
 | `LimitText`, `SetRange`, `SetPos`, `GetPos` | `setLimit`, `setRange`, `setPosition`, `position` |
+| `SetAccel` with one step of 1, so that a held arrow leaves nothing out | `setLongestStep(1)` |
 | `ModifyStyle(0, ES_NUMBER)` of a combo's edit | `setDigitsOnly(true)` |
 | `AfxMessageBox(text, MB_YESNO \| MB_ICONQUESTION)` | `messageBox(text, title, Buttons::YesNo, Sign::Question)` |
 | `ON_COMMAND`, `ON_UPDATE_COMMAND_UI` | `onCommand`, `onState` of a `CommandTarget` |
