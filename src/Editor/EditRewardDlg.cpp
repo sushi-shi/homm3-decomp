@@ -1,50 +1,49 @@
-// EditRewardDlg.cpp - the reward editor: a radio per reward kind and the
-// kind's page. The bonus pages clamp their edits to the reward's range,
-// the morale and luck pages take a radio per bonus, and the lists offer
-// the map version's artifacts and creatures, the spells a scroll may hold
-// and every resource and skill.
-#include "Editor/stdafx.h"
+// The reward editor: a radio per reward kind and the kind's page. The bonus
+// pages clamp their edits to the reward's range, the morale and luck pages
+// take a radio per bonus, and the lists offer the map version's artifacts and
+// creatures, the spells a scroll may hold and every resource and skill.
+//
+// Another program's map can have a reward that the lists do not offer, such
+// as an artifact that no map may place. Its page then shows nothing for it,
+// and OK keeps it until another is chosen. The original never stopped looking
+// for it.
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <stdio.h>
 
+#include <algorithm>
 #include <memory>
 
 #include "artifact.h"
-#include "exceptions.h"
 #include "Editor/Army.h"
 #include "Editor/Clamp.h"
 #include "Editor/CreatureCombo.h"
-#include "Editor/DialogTemplate.h"
 #include "Editor/Digits.h"
 #include "Editor/EditRewardDlg.h"
-#include "Editor/FormattedString.h"
 #include "Editor/GameMap.h"
 #include "Editor/GameResource.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 
+// The highest number that the arrows of an edit reach, that of Windows' own; a
+// higher one can be typed.
+static const i32 kMaxSpinQuantity = 0x7fff;
+
 namespace {
 // A page of the reward editor: it builds the reward of its kind.
-class TRewardTypeDlg : public CDialog {
+class TRewardTypeDlg : public dialogs::Dialog {
 public:
-    TRewardTypeDlg() {}
+    using Dialog::Dialog;
 
-    virtual void OnOK() { CDialog::OnOK(); }
-    // Creates the page as a child of pParent.
-    virtual BOOL create(CWnd* pParent) = 0;
     virtual std::auto_ptr<TSeersHut::TReward> getReward() const = 0;
 };
 
 // No reward: an empty page.
 class TRewardNoneDlg : public TRewardTypeDlg {
 public:
-    virtual BOOL create(CWnd* pParent);
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const
-    {
-        return std::auto_ptr<TSeersHut::TReward>(NULL);
-    }
+    TRewardNoneDlg() : TRewardTypeDlg(dialogs::kEmptyPanel) {}
+
+    std::auto_ptr<TSeersHut::TReward> getReward() const override { return std::auto_ptr<TSeersHut::TReward>(); }
 };
 
 // Experience, 1..s_kMaxBonus.
@@ -52,20 +51,19 @@ class TRewardExperienceDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_EXPERIENCE, s_kMaxBonus = TSeersHut::TRewardExperience::s_kMaxBonus };
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    TRewardExperienceDlg();
+
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardExperience& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnKillFocusBonusEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnKillFocusBonusEdit();
 
 private:
-    CEdit _m_bonusEdit;
-    CSpinButtonCtrl _m_bonusSpin;
+    dialogs::Edit& _m_bonusEdit = get<dialogs::Edit>(IDC_EXPERIENCE_BONUS_EDIT);
+    dialogs::Spin& _m_bonusSpin = get<dialogs::Spin>(IDC_EXPERIENCE_BONUS_SPIN);
     i32 _m_bonus;
 };
 
@@ -74,20 +72,19 @@ class TRewardManaDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_MANA, s_kMaxBonus = TSeersHut::TRewardMana::s_kMaxBonus };
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    TRewardManaDlg();
+
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardMana& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnKillFocusBonusEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnKillFocusBonusEdit();
 
 private:
-    CEdit _m_bonusEdit;
-    CSpinButtonCtrl _m_bonusSpin;
+    dialogs::Edit& _m_bonusEdit = get<dialogs::Edit>(IDC_MANA_BONUS_EDIT);
+    dialogs::Spin& _m_bonusSpin = get<dialogs::Spin>(IDC_MANA_BONUS_SPIN);
     i32 _m_bonus;
 };
 
@@ -101,14 +98,14 @@ class TRewardMoraleDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_MORALE };
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    TRewardMoraleDlg();
+
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardMorale& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     i32 _m_bonusIndex;
@@ -120,14 +117,14 @@ class TRewardLuckDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_LUCK };
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    TRewardLuckDlg();
+
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardLuck& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     i32 _m_bonusIndex;
@@ -139,21 +136,20 @@ class TRewardResourceDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_RESOURCE };
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    TRewardResourceDlg();
+
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardResource& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnKillFocusQuantityEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnKillFocusQuantityEdit();
 
 private:
-    CComboBox _m_typeCombo;
-    CEdit _m_quantityEdit;
-    CSpinButtonCtrl _m_quantitySpin;
+    dialogs::Combo& _m_typeCombo = get<dialogs::Combo>(IDC_RESOURCE_COMBO);
+    dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_REWARD_QUANTITY_EDIT);
+    dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_REWARD_QUANTITY_SPIN);
     TGameResourceType _m_type;
     u32 _m_quantity;
 };
@@ -163,21 +159,20 @@ class TRewardPrimarySkillDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_PRIMARY_SKILL, s_kMaxBonus = TSeersHut::TRewardPrimarySkill::s_kMaxBonus };
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    TRewardPrimarySkillDlg();
+
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardPrimarySkill& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnKillFocusBonusEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnKillFocusBonusEdit();
 
 private:
-    CComboBox _m_skillCombo;
-    CEdit _m_bonusEdit;
-    CSpinButtonCtrl _m_bonusSpin;
+    dialogs::Combo& _m_skillCombo = get<dialogs::Combo>(IDC_REWARD_PRIMARY_SKILL_COMBO);
+    dialogs::Edit& _m_bonusEdit = get<dialogs::Edit>(IDC_REWARD_BONUS_EDIT);
+    dialogs::Spin& _m_bonusSpin = get<dialogs::Spin>(IDC_REWARD_BONUS_SPIN);
     TPrimarySkill _m_skill;
     i32 _m_bonus;
 };
@@ -187,18 +182,18 @@ class TRewardSecondarySkillDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_SECONDARY_SKILL };
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    TRewardSecondarySkillDlg();
+
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardSecondarySkill& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
-    CComboBox _m_skillCombo;
-    CComboBox _m_masteryCombo;
+    dialogs::Combo& _m_skillCombo = get<dialogs::Combo>(IDC_REWARD_SECONDARY_SKILL_COMBO);
+    dialogs::Combo& _m_masteryCombo = get<dialogs::Combo>(IDC_REWARD_MASTERY_COMBO);
     TSecondarySkill _m_skill;
     TSkillMastery _m_mastery;
 };
@@ -208,20 +203,18 @@ class TRewardArtifactDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_ARTIFACT };
 
-    TRewardArtifactDlg(EGameVersion mapVersion);
+    explicit TRewardArtifactDlg(EGameVersion mapVersion);
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardArtifact& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     EGameVersion _m_mapVersion;
-    CComboBox _m_artifactCombo;
+    dialogs::Combo& _m_artifactCombo = get<dialogs::Combo>(IDC_ARTIFACT_COMBO);
     TArtifact _m_artifact;
 };
 
@@ -230,17 +223,17 @@ class TRewardSpellDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_SPELL };
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    TRewardSpellDlg();
+
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardSpell& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
-    CComboBox _m_spellCombo;
+    dialogs::Combo& _m_spellCombo = get<dialogs::Combo>(IDC_SCROLL_SPELL_COMBO);
     SpellID _m_spell;
 };
 
@@ -249,24 +242,21 @@ class TRewardCreatureDlg : public TRewardTypeDlg {
 public:
     enum { IDD = IDD_REWARD_CREATURE };
 
-    TRewardCreatureDlg(EGameVersion mapVersion);
+    explicit TRewardCreatureDlg(EGameVersion mapVersion);
 
-    virtual void OnOK();
-    virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual std::auto_ptr<TSeersHut::TReward> getReward() const;
+    void onOK() override;
+    std::auto_ptr<TSeersHut::TReward> getReward() const override;
     void setReward(const TSeersHut::TRewardCreature& reward);
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg void OnKillFocusQuantityEdit();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void OnKillFocusQuantityEdit();
 
 private:
     EGameVersion _m_mapVersion;
-    CComboBox _m_creatureCombo;
-    CEdit _m_quantityEdit;
-    CSpinButtonCtrl _m_quantitySpin;
+    dialogs::Combo& _m_creatureCombo = get<dialogs::Combo>(IDC_CREATURE_COMBO);
+    dialogs::Edit& _m_quantityEdit = get<dialogs::Edit>(IDC_STACK_QUANTITY_EDIT);
+    dialogs::Spin& _m_quantitySpin = get<dialogs::Spin>(IDC_STACK_QUANTITY_SPIN);
     TCreatureStack _m_creatureStack;
 };
 }
@@ -274,7 +264,7 @@ private:
 // The editor's pages, allocated together, one per reward kind in radio
 // order.
 struct TEditRewardDlg::_TPages {
-    _TPages(EGameVersion mapVersion);
+    explicit _TPages(EGameVersion mapVersion);
 
     TRewardNoneDlg m_noneDlg;
     TRewardExperienceDlg m_experienceDlg;
@@ -290,122 +280,88 @@ struct TEditRewardDlg::_TPages {
     TRewardTypeDlg* m_apDlg[s_kNumRewardTypes];
 };
 
-BOOL TRewardNoneDlg::create(CWnd* pParent)
+TRewardExperienceDlg::TRewardExperienceDlg() : TRewardTypeDlg(TRewardExperienceDlg::IDD)
 {
-    TEmptyDialogTemplate dialogTemplate;
-    return CreateIndirect(&dialogTemplate, pParent);
+    onFocusLost(IDC_EXPERIENCE_BONUS_EDIT, &TRewardExperienceDlg::OnKillFocusBonusEdit);
 }
-
-BEGIN_MESSAGE_MAP(TRewardExperienceDlg, TRewardTypeDlg)
-    ON_EN_KILLFOCUS(IDC_EXPERIENCE_BONUS_EDIT, OnKillFocusBonusEdit)
-END_MESSAGE_MAP()
 
 void TRewardExperienceDlg::setReward(const TSeersHut::TRewardExperience& reward)
 {
-    _m_bonusEdit.SetWindowText(TFormattedString("%d", reward.getBonus()));
+    _m_bonusEdit.setText(std::to_string(reward.getBonus()));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardExperienceDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardExperience(_m_bonus));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardExperience(_m_bonus));
 }
 
-void TRewardExperienceDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardExperienceDlg::onInit()
 {
-    DDX_Control(pDX, IDC_EXPERIENCE_BONUS_EDIT, _m_bonusEdit);
-    DDX_Control(pDX, IDC_EXPERIENCE_BONUS_SPIN, _m_bonusSpin);
-}
-
-BOOL TRewardExperienceDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_REWARD_EXPERIENCE_STATIC)->SetWindowText(SEditRewardDlgText::kExperienceBonusStaticStr);
+    control(IDC_REWARD_EXPERIENCE_STATIC).setText(SEditRewardDlgText::kExperienceBonusStaticStr);
     _m_bonus = 1;
-    CDialog::OnInitDialog();
-    _m_bonusEdit.SetWindowText("1");
-    _m_bonusEdit.LimitText(TDigits<s_kMaxBonus>::getDigits());
-    _m_bonusSpin.SetRange(1, UD_MAXVAL);
-    return TRUE;
+    Dialog::onInit();
+    _m_bonusEdit.setText("1");
+    _m_bonusEdit.setLimit(TDigits<s_kMaxBonus>::getDigits());
+    _m_bonusSpin.setRange(1, kMaxSpinQuantity);
 }
 
-void TRewardExperienceDlg::OnOK()
+void TRewardExperienceDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_bonus = 0;
-    CString text;
-    _m_bonusEdit.GetWindowText(text);
-    sscanf(text, "%d", &_m_bonus);
+    sscanf(_m_bonusEdit.text().c_str(), "%d", &_m_bonus);
     _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardExperienceDlg::OnKillFocusBonusEdit()
 {
     i32 bonus = 0;
-    CString text;
-    _m_bonusEdit.GetWindowText(text);
-    sscanf(text, "%d", &bonus);
+    sscanf(_m_bonusEdit.text().c_str(), "%d", &bonus);
     if (bonus < 1 || bonus >= s_kMaxBonus) {
         bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
-        text.Format("%d", bonus);
-        _m_bonusEdit.SetWindowText(text);
+        _m_bonusEdit.setText(std::to_string(bonus));
     }
 }
 
-BEGIN_MESSAGE_MAP(TRewardManaDlg, TRewardTypeDlg)
-    ON_EN_KILLFOCUS(IDC_MANA_BONUS_EDIT, OnKillFocusBonusEdit)
-END_MESSAGE_MAP()
+TRewardManaDlg::TRewardManaDlg() : TRewardTypeDlg(TRewardManaDlg::IDD)
+{
+    onFocusLost(IDC_MANA_BONUS_EDIT, &TRewardManaDlg::OnKillFocusBonusEdit);
+}
 
 void TRewardManaDlg::setReward(const TSeersHut::TRewardMana& reward)
 {
-    _m_bonusEdit.SetWindowText(TFormattedString("%d", reward.getBonus()));
+    _m_bonusEdit.setText(std::to_string(reward.getBonus()));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardManaDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardMana(_m_bonus));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardMana(_m_bonus));
 }
 
-void TRewardManaDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardManaDlg::onInit()
 {
-    DDX_Control(pDX, IDC_MANA_BONUS_EDIT, _m_bonusEdit);
-    DDX_Control(pDX, IDC_MANA_BONUS_SPIN, _m_bonusSpin);
+    control(IDC_REWARD_MANA_STATIC).setText(SEditRewardDlgText::kManaBonusStaticStr);
+    Dialog::onInit();
+    _m_bonusEdit.setText("1");
+    _m_bonusEdit.setLimit(TDigits<s_kMaxBonus>::getDigits());
+    _m_bonusSpin.setRange(1, s_kMaxBonus);
 }
 
-BOOL TRewardManaDlg::OnInitDialog()
+void TRewardManaDlg::onOK()
 {
-    GetDlgItem(IDC_REWARD_MANA_STATIC)->SetWindowText(SEditRewardDlgText::kManaBonusStaticStr);
-    CDialog::OnInitDialog();
-    _m_bonusEdit.SetWindowText("1");
-    _m_bonusEdit.LimitText(TDigits<s_kMaxBonus>::getDigits());
-    _m_bonusSpin.SetRange(1, s_kMaxBonus);
-    return TRUE;
-}
-
-void TRewardManaDlg::OnOK()
-{
-    CDialog::OnOK();
+    Dialog::onOK();
     _m_bonus = 0;
-    CString text;
-    _m_bonusEdit.GetWindowText(text);
-    sscanf(text, "%d", &_m_bonus);
+    sscanf(_m_bonusEdit.text().c_str(), "%d", &_m_bonus);
     _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardManaDlg::OnKillFocusBonusEdit()
 {
     i32 bonus = 0;
-    CString text;
-    _m_bonusEdit.GetWindowText(text);
-    sscanf(text, "%d", &bonus);
+    sscanf(_m_bonusEdit.text().c_str(), "%d", &bonus);
     if (bonus < 1 || bonus >= s_kMaxBonus) {
         bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
-        text.Format("%d", bonus);
-        _m_bonusEdit.SetWindowText(text);
+        _m_bonusEdit.setText(std::to_string(bonus));
     }
 }
 
@@ -414,296 +370,236 @@ static const i32 g_moraleBonuses[kNumMoraleBonuses] = { 1, 2, 3 };
 
 static const i32 g_luckBonuses[kNumLuckBonuses] = { 1, 2, 3 };
 
+// The radio of a bonus, -1 for one that has none.
+template <size_t numBonuses>
+static i32 getBonusIndex(const i32 (&bonuses)[numBonuses], i32 bonus)
+{
+    const i32* const pFound = std::find(std::begin(bonuses), std::end(bonuses), bonus);
+    return pFound == std::end(bonuses) ? -1 : i32(pFound - bonuses);
+}
+
+TRewardMoraleDlg::TRewardMoraleDlg() : TRewardTypeDlg(TRewardMoraleDlg::IDD)
+{
+    bindRadio(IDC_PLUS_ONE_RADIO, _m_bonusIndex);
+}
+
 void TRewardMoraleDlg::setReward(const TSeersHut::TRewardMorale& reward)
 {
-    for (_m_bonusIndex = 0; g_moraleBonuses[_m_bonusIndex] != reward.getBonus(); _m_bonusIndex++)
-        ;
-    UpdateData(FALSE);
+    _m_bonus = reward.getBonus();
+    _m_bonusIndex = getBonusIndex(g_moraleBonuses, _m_bonus);
+    showValues();
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardMoraleDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardMorale(_m_bonus));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardMorale(_m_bonus));
 }
 
-void TRewardMoraleDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardMoraleDlg::onInit()
 {
-    DDX_Radio(pDX, IDC_PLUS_ONE_RADIO, _m_bonusIndex);
-}
-
-BOOL TRewardMoraleDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_REWARD_MORALE_STATIC)->SetWindowText(SEditRewardDlgText::kMoraleBonusStaticStr);
+    control(IDC_REWARD_MORALE_STATIC).setText(SEditRewardDlgText::kMoraleBonusStaticStr);
     _m_bonusIndex = 0;
-    CDialog::OnInitDialog();
-    return TRUE;
+    Dialog::onInit();
 }
 
-void TRewardMoraleDlg::OnOK()
+void TRewardMoraleDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_bonus = g_moraleBonuses[_m_bonusIndex];
+    Dialog::onOK();
+    if (_m_bonusIndex != -1)
+        _m_bonus = g_moraleBonuses[_m_bonusIndex];
+}
+
+TRewardLuckDlg::TRewardLuckDlg() : TRewardTypeDlg(TRewardLuckDlg::IDD)
+{
+    bindRadio(IDC_PLUS_ONE_RADIO, _m_bonusIndex);
 }
 
 void TRewardLuckDlg::setReward(const TSeersHut::TRewardLuck& reward)
 {
-    for (_m_bonusIndex = 0; g_luckBonuses[_m_bonusIndex] != reward.getBonus(); _m_bonusIndex++)
-        ;
-    UpdateData(FALSE);
+    _m_bonus = reward.getBonus();
+    _m_bonusIndex = getBonusIndex(g_luckBonuses, _m_bonus);
+    showValues();
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardLuckDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardLuck(_m_bonus));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardLuck(_m_bonus));
 }
 
-void TRewardLuckDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardLuckDlg::onInit()
 {
-    DDX_Radio(pDX, IDC_PLUS_ONE_RADIO, _m_bonusIndex);
-}
-
-BOOL TRewardLuckDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_REWARD_LUCK_STATIC)->SetWindowText(SEditRewardDlgText::kLuckBonusStaticStr);
+    control(IDC_REWARD_LUCK_STATIC).setText(SEditRewardDlgText::kLuckBonusStaticStr);
     _m_bonusIndex = 0;
-    CDialog::OnInitDialog();
-    return TRUE;
+    Dialog::onInit();
 }
 
-void TRewardLuckDlg::OnOK()
+void TRewardLuckDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_bonus = g_luckBonuses[_m_bonusIndex];
+    Dialog::onOK();
+    if (_m_bonusIndex != -1)
+        _m_bonus = g_luckBonuses[_m_bonusIndex];
 }
 
-BEGIN_MESSAGE_MAP(TRewardResourceDlg, TRewardTypeDlg)
-    ON_EN_KILLFOCUS(IDC_REWARD_QUANTITY_EDIT, OnKillFocusQuantityEdit)
-END_MESSAGE_MAP()
+TRewardResourceDlg::TRewardResourceDlg() : TRewardTypeDlg(TRewardResourceDlg::IDD)
+{
+    onFocusLost(IDC_REWARD_QUANTITY_EDIT, &TRewardResourceDlg::OnKillFocusQuantityEdit);
+}
 
 void TRewardResourceDlg::setReward(const TSeersHut::TRewardResource& reward)
 {
-    i32 index;
-    for (index = 0; _m_typeCombo.GetItemData(index) != reward.getType(); index++)
-        ;
-    _m_typeCombo.SetCurSel(index);
-    CString text;
-    text.Format("%d", reward.getQuantity());
-    _m_quantityEdit.SetWindowText(text);
+    _m_type = reward.getType();
+    _m_typeCombo.select(_m_typeCombo.itemWith(_m_type));
+    _m_quantityEdit.setText(std::to_string(reward.getQuantity()));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardResourceDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardResource(_m_type, _m_quantity));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardResource(_m_type, _m_quantity));
 }
 
-void TRewardResourceDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardResourceDlg::onInit()
 {
-    DDX_Control(pDX, IDC_RESOURCE_COMBO, _m_typeCombo);
-    DDX_Control(pDX, IDC_REWARD_QUANTITY_EDIT, _m_quantityEdit);
-    DDX_Control(pDX, IDC_REWARD_QUANTITY_SPIN, _m_quantitySpin);
-}
-
-BOOL TRewardResourceDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_REWARD_RESOURCE_TYPE_STATIC)->SetWindowText(SEditRewardDlgText::kResourceTypeStaticStr);
-    GetDlgItem(IDC_QUEST_QUANTITY_STATIC)->SetWindowText(SEditRewardDlgText::kQuantityStaticStr);
-    CDialog::OnInitDialog();
+    control(IDC_REWARD_RESOURCE_TYPE_STATIC).setText(SEditRewardDlgText::kResourceTypeStaticStr);
+    control(IDC_QUEST_QUANTITY_STATIC).setText(SEditRewardDlgText::kQuantityStaticStr);
+    Dialog::onInit();
     for (u32 type = 0; type < kNumGameResourceTypes; type++)
-        _m_typeCombo.SetItemData(_m_typeCombo.AddString(akGameResourceTypeTraits[type].m_name), type);
-    i32 index;
-    for (index = 0; _m_typeCombo.GetItemData(index) != eResourceGold; index++)
-        ;
-    _m_typeCombo.SetCurSel(index);
-    _m_quantityEdit.SetWindowText("1");
-    _m_quantityEdit.LimitText(TDigits<TSeersHut::TRewardResource::s_kMaxQuantity>::getDigits());
-    _m_quantitySpin.SetRange(1, UD_MAXVAL);
-    return TRUE;
+        _m_typeCombo.setItemData(_m_typeCombo.add(akGameResourceTypeTraits[type].m_name), type);
+    _m_type = eResourceGold;
+    _m_typeCombo.select(_m_typeCombo.itemWith(_m_type));
+    _m_quantityEdit.setText("1");
+    _m_quantityEdit.setLimit(TDigits<TSeersHut::TRewardResource::s_kMaxQuantity>::getDigits());
+    _m_quantitySpin.setRange(1, kMaxSpinQuantity);
 }
 
-void TRewardResourceDlg::OnOK()
+void TRewardResourceDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_type = TGameResourceType(_m_typeCombo.GetItemData(_m_typeCombo.GetCurSel()));
+    Dialog::onOK();
+    _m_type = TGameResourceType(_m_typeCombo.selectedData(_m_type));
     i32 quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     _m_quantity = ::clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
 }
 
 void TRewardResourceDlg::OnKillFocusQuantityEdit()
 {
     i32 quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     if (quantity < 1 || quantity > TSeersHut::TRewardResource::s_kMaxQuantity) {
         quantity = ::clamp(1, quantity, i32(TSeersHut::TRewardResource::s_kMaxQuantity));
-        text.Format("%d", quantity);
-        _m_quantityEdit.SetWindowText(text);
+        _m_quantityEdit.setText(std::to_string(quantity));
     }
 }
 
-BEGIN_MESSAGE_MAP(TRewardPrimarySkillDlg, TRewardTypeDlg)
-    ON_EN_KILLFOCUS(IDC_REWARD_BONUS_EDIT, OnKillFocusBonusEdit)
-END_MESSAGE_MAP()
+TRewardPrimarySkillDlg::TRewardPrimarySkillDlg() : TRewardTypeDlg(TRewardPrimarySkillDlg::IDD)
+{
+    onFocusLost(IDC_REWARD_BONUS_EDIT, &TRewardPrimarySkillDlg::OnKillFocusBonusEdit);
+}
 
 void TRewardPrimarySkillDlg::setReward(const TSeersHut::TRewardPrimarySkill& reward)
 {
-    i32 index;
-    for (index = 0; _m_skillCombo.GetItemData(index) != reward.getSkill(); index++)
-        ;
-    _m_skillCombo.SetCurSel(index);
-    CString text;
-    text.Format("%d", reward.getBonus());
-    _m_bonusEdit.SetWindowText(text);
+    _m_skill = reward.getSkill();
+    _m_skillCombo.select(_m_skillCombo.itemWith(_m_skill));
+    _m_bonusEdit.setText(std::to_string(reward.getBonus()));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardPrimarySkillDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardPrimarySkill(_m_skill, _m_bonus));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardPrimarySkill(_m_skill, _m_bonus));
 }
 
-void TRewardPrimarySkillDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardPrimarySkillDlg::onInit()
 {
-    DDX_Control(pDX, IDC_REWARD_PRIMARY_SKILL_COMBO, _m_skillCombo);
-    DDX_Control(pDX, IDC_REWARD_BONUS_EDIT, _m_bonusEdit);
-    DDX_Control(pDX, IDC_REWARD_BONUS_SPIN, _m_bonusSpin);
-}
-
-BOOL TRewardPrimarySkillDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_REWARD_PRIMARY_SKILL_STATIC)->SetWindowText(SEditRewardDlgText::kPrimarySkillStaticStr);
-    GetDlgItem(IDC_REWARD_BONUS_STATIC)->SetWindowText(SEditRewardDlgText::kBonusStaticStr);
-    CDialog::OnInitDialog();
+    control(IDC_REWARD_PRIMARY_SKILL_STATIC).setText(SEditRewardDlgText::kPrimarySkillStaticStr);
+    control(IDC_REWARD_BONUS_STATIC).setText(SEditRewardDlgText::kBonusStaticStr);
+    Dialog::onInit();
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++)
-        _m_skillCombo.SetItemData(_m_skillCombo.AddString(THero::s_akPrimarySkillTraits[skill].m_name), skill);
-    i32 index;
-    for (index = 0; _m_skillCombo.GetItemData(index) != ePriSkillAttack; index++)
-        ;
-    _m_skillCombo.SetCurSel(index);
-    _m_bonusEdit.SetWindowText("1");
-    _m_bonusEdit.LimitText(TDigits<s_kMaxBonus>::getDigits());
-    _m_bonusSpin.SetRange(1, s_kMaxBonus);
-    return TRUE;
+        _m_skillCombo.setItemData(_m_skillCombo.add(THero::s_akPrimarySkillTraits[skill].m_name), skill);
+    _m_skill = ePriSkillAttack;
+    _m_skillCombo.select(_m_skillCombo.itemWith(_m_skill));
+    _m_bonusEdit.setText("1");
+    _m_bonusEdit.setLimit(TDigits<s_kMaxBonus>::getDigits());
+    _m_bonusSpin.setRange(1, s_kMaxBonus);
 }
 
-void TRewardPrimarySkillDlg::OnOK()
+void TRewardPrimarySkillDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_skill = TPrimarySkill(_m_skillCombo.GetItemData(_m_skillCombo.GetCurSel()));
+    Dialog::onOK();
+    _m_skill = TPrimarySkill(_m_skillCombo.selectedData(_m_skill));
     _m_bonus = 0;
-    CString text;
-    _m_bonusEdit.GetWindowText(text);
-    sscanf(text, "%d", &_m_bonus);
+    sscanf(_m_bonusEdit.text().c_str(), "%d", &_m_bonus);
     _m_bonus = ::clamp(1, _m_bonus, i32(s_kMaxBonus));
 }
 
 void TRewardPrimarySkillDlg::OnKillFocusBonusEdit()
 {
     i32 bonus = 0;
-    CString text;
-    _m_bonusEdit.GetWindowText(text);
-    sscanf(text, "%d", &bonus);
+    sscanf(_m_bonusEdit.text().c_str(), "%d", &bonus);
     if (bonus < 1 || bonus > s_kMaxBonus) {
         bonus = ::clamp(1, bonus, i32(s_kMaxBonus));
-        text.Format("%d", bonus);
-        _m_bonusEdit.SetWindowText(text);
+        _m_bonusEdit.setText(std::to_string(bonus));
     }
+}
+
+TRewardSecondarySkillDlg::TRewardSecondarySkillDlg() : TRewardTypeDlg(TRewardSecondarySkillDlg::IDD)
+{
 }
 
 void TRewardSecondarySkillDlg::setReward(const TSeersHut::TRewardSecondarySkill& reward)
 {
-    i32 index;
-    for (index = 0; _m_skillCombo.GetItemData(index) != reward.getSkill(); index++)
-        ;
-    _m_skillCombo.SetCurSel(index);
-    for (index = 0; _m_masteryCombo.GetItemData(index) != reward.getMastery(); index++)
-        ;
-    _m_masteryCombo.SetCurSel(index);
+    _m_skill = reward.getSkill();
+    _m_skillCombo.select(_m_skillCombo.itemWith(_m_skill));
+    _m_mastery = reward.getMastery();
+    _m_masteryCombo.select(_m_masteryCombo.itemWith(_m_mastery));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardSecondarySkillDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardSecondarySkill(_m_skill, _m_mastery));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardSecondarySkill(_m_skill, _m_mastery));
 }
 
-void TRewardSecondarySkillDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardSecondarySkillDlg::onInit()
 {
-    DDX_Control(pDX, IDC_REWARD_SECONDARY_SKILL_COMBO, _m_skillCombo);
-    DDX_Control(pDX, IDC_REWARD_MASTERY_COMBO, _m_masteryCombo);
-}
-
-BOOL TRewardSecondarySkillDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_REWARD_SECONDARY_SKILL_STATIC)->SetWindowText(SEditRewardDlgText::kSecondarySkillStaticStr);
-    GetDlgItem(IDC_REWARD_MASTERY_STATIC)->SetWindowText(SEditRewardDlgText::kMasteryStaticStr);
-    CDialog::OnInitDialog();
-    u32 skill;
-    for (skill = 0; skill < kNumSecSkills; skill++)
-        _m_skillCombo.SetItemData(_m_skillCombo.AddString(THero::s_akSecondarySkillTraits[skill].m_name), skill);
-    _m_skillCombo.SetCurSel(0);
+    control(IDC_REWARD_SECONDARY_SKILL_STATIC).setText(SEditRewardDlgText::kSecondarySkillStaticStr);
+    control(IDC_REWARD_MASTERY_STATIC).setText(SEditRewardDlgText::kMasteryStaticStr);
+    Dialog::onInit();
+    for (u32 skill = 0; skill < kNumSecSkills; skill++)
+        _m_skillCombo.setItemData(_m_skillCombo.add(THero::s_akSecondarySkillTraits[skill].m_name), skill);
+    _m_skillCombo.select(0);
+    _m_skill = TSecondarySkill(_m_skillCombo.itemData(0));
     for (u32 mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++)
-        _m_masteryCombo.SetItemData(
-            _m_masteryCombo.AddString(THero::s_akSkillMasteryTraits[mastery - eMasteryBasic].m_name), mastery);
-    i32 index;
-    for (index = 0; _m_masteryCombo.GetItemData(index) != eMasteryBasic; index++)
-        ;
-    _m_masteryCombo.SetCurSel(index);
-    return TRUE;
+        _m_masteryCombo.setItemData(
+            _m_masteryCombo.add(THero::s_akSkillMasteryTraits[mastery - eMasteryBasic].m_name), mastery);
+    _m_mastery = eMasteryBasic;
+    _m_masteryCombo.select(_m_masteryCombo.itemWith(_m_mastery));
 }
 
-void TRewardSecondarySkillDlg::OnOK()
+void TRewardSecondarySkillDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_skill = TSecondarySkill(_m_skillCombo.GetItemData(_m_skillCombo.GetCurSel()));
-    _m_mastery = TSkillMastery(_m_masteryCombo.GetItemData(_m_masteryCombo.GetCurSel()));
+    Dialog::onOK();
+    _m_skill = TSecondarySkill(_m_skillCombo.selectedData(_m_skill));
+    _m_mastery = TSkillMastery(_m_masteryCombo.selectedData(_m_mastery));
 }
 
-TRewardArtifactDlg::TRewardArtifactDlg(EGameVersion mapVersion) : _m_mapVersion(mapVersion)
+TRewardArtifactDlg::TRewardArtifactDlg(EGameVersion mapVersion)
+    : TRewardTypeDlg(TRewardArtifactDlg::IDD), _m_mapVersion(mapVersion)
 {
 }
 
 void TRewardArtifactDlg::setReward(const TSeersHut::TRewardArtifact& reward)
 {
-    i32 index;
-    for (index = 0; _m_artifactCombo.GetItemData(index) != reward.getArtifact(); index++)
-        ;
-    _m_artifactCombo.SetCurSel(index);
+    _m_artifact = reward.getArtifact();
+    _m_artifactCombo.select(_m_artifactCombo.itemWith(_m_artifact));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardArtifactDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardArtifact(_m_artifact));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardArtifact(_m_artifact));
 }
 
-void TRewardArtifactDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardArtifactDlg::onInit()
 {
-    DDX_Control(pDX, IDC_ARTIFACT_COMBO, _m_artifactCombo);
-}
-
-BOOL TRewardArtifactDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_REWARD_ARTIFACT_STATIC)->SetWindowText(SEditRewardDlgText::kArtifactStaticStr);
-    CDialog::OnInitDialog();
+    control(IDC_REWARD_ARTIFACT_STATIC).setText(SEditRewardDlgText::kArtifactStaticStr);
+    Dialog::onInit();
     u32 numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)
         numArtifacts = kNumArtifacts;
@@ -711,133 +607,103 @@ BOOL TRewardArtifactDlg::OnInitDialog()
         numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
     for (u32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial))
-            _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(akArtifactTraits[artifact].m_name), artifact);
+            _m_artifactCombo.setItemData(_m_artifactCombo.add(akArtifactTraits[artifact].m_name), artifact);
     }
-    _m_artifactCombo.SetCurSel(0);
-    return TRUE;
+    _m_artifactCombo.select(0);
+    _m_artifact = TArtifact(_m_artifactCombo.itemData(0));
 }
 
-void TRewardArtifactDlg::OnOK()
+void TRewardArtifactDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_artifact = TArtifact(_m_artifactCombo.GetItemData(_m_artifactCombo.GetCurSel()));
+    Dialog::onOK();
+    _m_artifact = TArtifact(_m_artifactCombo.selectedData(_m_artifact));
+}
+
+TRewardSpellDlg::TRewardSpellDlg() : TRewardTypeDlg(TRewardSpellDlg::IDD)
+{
 }
 
 void TRewardSpellDlg::setReward(const TSeersHut::TRewardSpell& reward)
 {
-    i32 index;
-    for (index = 0; _m_spellCombo.GetItemData(index) != reward.getSpell(); index++)
-        ;
-    _m_spellCombo.SetCurSel(index);
+    _m_spell = reward.getSpell();
+    _m_spellCombo.select(_m_spellCombo.itemWith(_m_spell));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardSpellDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardSpell(_m_spell));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardSpell(_m_spell));
 }
 
-void TRewardSpellDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardSpellDlg::onInit()
 {
-    DDX_Control(pDX, IDC_SCROLL_SPELL_COMBO, _m_spellCombo);
-}
-
-BOOL TRewardSpellDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_REWARD_SPELL_STATIC)->SetWindowText(SEditRewardDlgText::kSpellStaticStr);
-    CDialog::OnInitDialog();
+    control(IDC_REWARD_SPELL_STATIC).setText(SEditRewardDlgText::kSpellStaticStr);
+    Dialog::onInit();
     for (u32 spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
-            _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
+        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
+            && akSpellTraits[spell].m_school != const_invalid_school)
+            _m_spellCombo.setItemData(_m_spellCombo.add(akSpellTraits[spell].m_name), spell);
     }
-    i32 index;
-    for (index = 0; _m_spellCombo.GetItemData(index) != eSpellMagicBolt; index++)
-        ;
-    _m_spellCombo.SetCurSel(index);
-    return TRUE;
+    _m_spell = eSpellMagicBolt;
+    _m_spellCombo.select(_m_spellCombo.itemWith(_m_spell));
 }
 
-void TRewardSpellDlg::OnOK()
+void TRewardSpellDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_spell = SpellID(_m_spellCombo.GetItemData(_m_spellCombo.GetCurSel()));
+    Dialog::onOK();
+    _m_spell = SpellID(_m_spellCombo.selectedData(_m_spell));
 }
 
-BEGIN_MESSAGE_MAP(TRewardCreatureDlg, TRewardTypeDlg)
-    ON_EN_KILLFOCUS(IDC_STACK_QUANTITY_EDIT, OnKillFocusQuantityEdit)
-END_MESSAGE_MAP()
-
-TRewardCreatureDlg::TRewardCreatureDlg(EGameVersion mapVersion) : _m_mapVersion(mapVersion)
+TRewardCreatureDlg::TRewardCreatureDlg(EGameVersion mapVersion)
+    : TRewardTypeDlg(TRewardCreatureDlg::IDD), _m_mapVersion(mapVersion)
 {
+    onFocusLost(IDC_STACK_QUANTITY_EDIT, &TRewardCreatureDlg::OnKillFocusQuantityEdit);
 }
 
 void TRewardCreatureDlg::setReward(const TSeersHut::TRewardCreature& reward)
 {
-    const TCreatureStack& creatureStack = reward.getCreatureStack();
-    i32 index;
-    for (index = 0; _m_creatureCombo.GetItemData(index) != creatureStack.getCreatureType(); index++)
-        ;
-    _m_creatureCombo.SetCurSel(index);
-    CString text;
-    text.Format("%d", creatureStack.getQuantity());
-    _m_quantityEdit.SetWindowText(text);
+    _m_creatureStack = reward.getCreatureStack();
+    _m_creatureCombo.select(_m_creatureCombo.itemWith(_m_creatureStack.getCreatureType()));
+    _m_quantityEdit.setText(std::to_string(_m_creatureStack.getQuantity()));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardCreatureDlg::getReward() const
 {
-    std::auto_ptr<TSeersHut::TReward> pReward(new TSeersHut::TRewardCreature(_m_creatureStack));
-    if (!pReward.get())
-        throw TAllocationFailure();
-    return pReward;
+    return std::auto_ptr<TSeersHut::TReward>(new TSeersHut::TRewardCreature(_m_creatureStack));
 }
 
-void TRewardCreatureDlg::DoDataExchange(CDataExchange* pDX)
+void TRewardCreatureDlg::onInit()
 {
-    DDX_Control(pDX, IDC_CREATURE_COMBO, _m_creatureCombo);
-    DDX_Control(pDX, IDC_STACK_QUANTITY_EDIT, _m_quantityEdit);
-    DDX_Control(pDX, IDC_STACK_QUANTITY_SPIN, _m_quantitySpin);
-}
-
-BOOL TRewardCreatureDlg::OnInitDialog()
-{
-    GetDlgItem(IDC_QUEST_CREATURE_TYPE_STATIC)->SetWindowText(SEditRewardDlgText::kCreatureTypeStaticStr);
-    GetDlgItem(IDC_QUEST_QUANTITY_STATIC)->SetWindowText(SEditRewardDlgText::kQuantityStaticStr);
-    CDialog::OnInitDialog();
+    control(IDC_QUEST_CREATURE_TYPE_STATIC).setText(SEditRewardDlgText::kCreatureTypeStaticStr);
+    control(IDC_QUEST_QUANTITY_STATIC).setText(SEditRewardDlgText::kQuantityStaticStr);
+    Dialog::onInit();
     u32 numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
     for (u32 creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0)
             insertCreature(_m_creatureCombo, TCreatureType(creature));
     }
-    _m_creatureCombo.SetCurSel(0);
-    _m_quantityEdit.SetWindowText("1");
-    _m_quantityEdit.LimitText(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
-    _m_quantitySpin.SetRange(1, TCreatureStack::s_kMaxQuantity);
-    return TRUE;
+    _m_creatureCombo.select(0);
+    _m_quantityEdit.setText("1");
+    _m_quantityEdit.setLimit(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
+    _m_quantitySpin.setRange(1, TCreatureStack::s_kMaxQuantity);
 }
 
-void TRewardCreatureDlg::OnOK()
+void TRewardCreatureDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_creatureStack.setCreatureType(TCreatureType(_m_creatureCombo.GetItemData(_m_creatureCombo.GetCurSel())));
+    Dialog::onOK();
+    _m_creatureStack.setCreatureType(
+        TCreatureType(_m_creatureCombo.selectedData(_m_creatureStack.getCreatureType())));
     i32 quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     _m_creatureStack.setQuantity(::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity)));
 }
 
 void TRewardCreatureDlg::OnKillFocusQuantityEdit()
 {
     i32 quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
+    sscanf(_m_quantityEdit.text().c_str(), "%d", &quantity);
     if (quantity < 1 || quantity > TCreatureStack::s_kMaxQuantity) {
         quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
-        text.Format("%d", quantity);
-        _m_quantityEdit.SetWindowText(text);
+        _m_quantityEdit.setText(std::to_string(quantity));
     }
 }
 
@@ -856,23 +722,34 @@ TEditRewardDlg::_TPages::_TPages(EGameVersion mapVersion) : m_artifactDlg(mapVer
     m_apDlg[eRewardCreature] = &m_creatureDlg;
 }
 
-TEditRewardDlg::TEditRewardDlg(CWnd* pParent, const TSeersHut::TReward* pReward, EGameVersion mapVersion)
-    : CDialog(TEditRewardDlg::IDD, pParent)
+// Each reward kind's radio.
+static const i32 g_rewardTypeRadioIds[TEditRewardDlg::s_kNumRewardTypes] = {
+    IDC_NONE_RADIO,
+    IDC_EXPERIENCE_RADIO,
+    IDC_MANA_RADIO,
+    IDC_MORALE_RADIO,
+    IDC_LUCK_RADIO,
+    IDC_RESOURCE_RADIO,
+    IDC_PRIMARY_SKILL_RADIO,
+    IDC_SECONDARY_SKILL_RADIO,
+    IDC_ARTIFACT_RADIO,
+    IDC_SPELL_RADIO,
+    IDC_CREATURES_RADIO
+};
+
+// The dialog edits a copy of the reward.
+TEditRewardDlg::TEditRewardDlg(const TSeersHut::TReward* pReward, EGameVersion mapVersion)
+    : Dialog(TEditRewardDlg::IDD), _m_pPages(std::make_unique<_TPages>(mapVersion))
 {
     _m_rewardType = -1;
-    _m_pPages = std::auto_ptr<_TPages>(new _TPages(mapVersion));
-    if (!_m_pPages.get())
-        throw TAllocationFailure();
-    if (pReward != NULL) {
+    if (pReward != NULL)
         _m_pReward = pReward->clone();
-        if (!_m_pReward.get())
-            throw TAllocationFailure();
-    }
+    bindRadio(IDC_NONE_RADIO, _m_rewardType);
+    for (i32 id : g_rewardTypeRadioIds)
+        onClick(id, &TEditRewardDlg::OnRewardTypeRadio);
 }
 
-TEditRewardDlg::~TEditRewardDlg()
-{
-}
+TEditRewardDlg::~TEditRewardDlg() = default;
 
 std::auto_ptr<TSeersHut::TReward> TEditRewardDlg::getReward()
 {
@@ -883,10 +760,10 @@ std::auto_ptr<TSeersHut::TReward> TEditRewardDlg::getReward()
 
 void TEditRewardDlg::_showPage(i32 rewardType)
 {
-    _m_pPages->m_apDlg[_m_rewardType]->ShowWindow(SW_HIDE);
+    _m_pPages->m_apDlg[_m_rewardType]->show(false);
     _m_rewardType = rewardType;
-    UpdateData(FALSE);
-    _m_pPages->m_apDlg[rewardType]->ShowWindow(SW_SHOW);
+    showValues();
+    _m_pPages->m_apDlg[rewardType]->show();
 }
 
 void TEditRewardDlg::visit(const TSeersHut::TRewardExperience& reward)
@@ -949,93 +826,53 @@ void TEditRewardDlg::visit(const TSeersHut::TRewardCreature& reward)
     _showPage(eRewardCreature);
 }
 
-void TEditRewardDlg::DoDataExchange(CDataExchange* pDX)
+// Make every page and put it where the frame is, show the none page, and then
+// the page of the reward being edited.
+void TEditRewardDlg::onInit()
 {
-    DDX_Radio(pDX, IDC_NONE_RADIO, _m_rewardType);
-}
-
-BEGIN_MESSAGE_MAP(TEditRewardDlg, CDialog)
-    ON_WM_CREATE()
-    ON_WM_DESTROY()
-    ON_BN_CLICKED(IDC_NONE_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_EXPERIENCE_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_MANA_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_MORALE_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_LUCK_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_RESOURCE_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_PRIMARY_SKILL_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_SECONDARY_SKILL_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_ARTIFACT_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_SPELL_RADIO, OnRewardTypeRadio)
-    ON_BN_CLICKED(IDC_CREATURES_RADIO, OnRewardTypeRadio)
-END_MESSAGE_MAP()
-
-int TEditRewardDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(SEditRewardDlgText::kCaptionStr);
-    for (u32 rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++) {
-        if (!_m_pPages->m_apDlg[rewardType]->create(this))
-            return -1;
-    }
-    return 0;
-}
-
-void TEditRewardDlg::OnDestroy()
-{
-    for (u32 rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++)
-        _m_pPages->m_apDlg[rewardType]->DestroyWindow();
-    CDialog::OnDestroy();
-}
-
-BOOL TEditRewardDlg::OnInitDialog()
-{
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_SELECT_REWARD_TYPE_STATIC)->SetWindowText(SEditRewardDlgText::kSelectRewardTypeStaticStr);
-    GetDlgItem(IDC_NONE_RADIO)->SetWindowText(SEditRewardDlgText::kNoneRadioStr);
-    GetDlgItem(IDC_EXPERIENCE_RADIO)->SetWindowText(SEditRewardDlgText::kExperienceRadioStr);
-    GetDlgItem(IDC_MANA_RADIO)->SetWindowText(SEditRewardDlgText::kManaRadioStr);
-    GetDlgItem(IDC_MORALE_RADIO)->SetWindowText(SEditRewardDlgText::kMoraleRadioStr);
-    GetDlgItem(IDC_LUCK_RADIO)->SetWindowText(SEditRewardDlgText::kLuckRadioStr);
-    GetDlgItem(IDC_RESOURCE_RADIO)->SetWindowText(SEditRewardDlgText::kResourceRadioStr);
-    GetDlgItem(IDC_PRIMARY_SKILL_RADIO)->SetWindowText(SEditRewardDlgText::kPrimarySkillRadioStr);
-    GetDlgItem(IDC_SECONDARY_SKILL_RADIO)->SetWindowText(SEditRewardDlgText::kSecondarySkillRadioStr);
-    GetDlgItem(IDC_ARTIFACT_RADIO)->SetWindowText(SEditRewardDlgText::kArtifactRadioStr);
-    GetDlgItem(IDC_SPELL_RADIO)->SetWindowText(SEditRewardDlgText::kSpellRadioStr);
-    GetDlgItem(IDC_CREATURES_RADIO)->SetWindowText(SEditRewardDlgText::kCreaturesRadioStr);
+    setText(SEditRewardDlgText::kCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(ID_HELP).setText(kHelpStr);
+    control(IDC_SELECT_REWARD_TYPE_STATIC).setText(SEditRewardDlgText::kSelectRewardTypeStaticStr);
+    control(IDC_NONE_RADIO).setText(SEditRewardDlgText::kNoneRadioStr);
+    control(IDC_EXPERIENCE_RADIO).setText(SEditRewardDlgText::kExperienceRadioStr);
+    control(IDC_MANA_RADIO).setText(SEditRewardDlgText::kManaRadioStr);
+    control(IDC_MORALE_RADIO).setText(SEditRewardDlgText::kMoraleRadioStr);
+    control(IDC_LUCK_RADIO).setText(SEditRewardDlgText::kLuckRadioStr);
+    control(IDC_RESOURCE_RADIO).setText(SEditRewardDlgText::kResourceRadioStr);
+    control(IDC_PRIMARY_SKILL_RADIO).setText(SEditRewardDlgText::kPrimarySkillRadioStr);
+    control(IDC_SECONDARY_SKILL_RADIO).setText(SEditRewardDlgText::kSecondarySkillRadioStr);
+    control(IDC_ARTIFACT_RADIO).setText(SEditRewardDlgText::kArtifactRadioStr);
+    control(IDC_SPELL_RADIO).setText(SEditRewardDlgText::kSpellRadioStr);
+    control(IDC_CREATURES_RADIO).setText(SEditRewardDlgText::kCreaturesRadioStr);
     _m_rewardType = eRewardNone;
-    CDialog::OnInitDialog();
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    const CWnd* pInsertAfter = pFrame;
-    for (u32 rewardType = 0; rewardType < s_kNumRewardTypes; rewardType++) {
-        TRewardTypeDlg* pDlg = _m_pPages->m_apDlg[rewardType];
-        pDlg->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);
-        pInsertAfter = pDlg;
+    Dialog::onInit();
+    dialogs::Control& frame = control(IDC_FRAME);
+    // Each page goes right behind the frame, so the first one comes last.
+    for (u32 rewardType = s_kNumRewardTypes; rewardType > 0;) {
+        TRewardTypeDlg* pDlg = _m_pPages->m_apDlg[--rewardType];
+        pDlg->create(*this);
+        pDlg->placeAt(frame);
     }
-    pFrame->DestroyWindow();
-    _m_pPages->m_apDlg[eRewardNone]->ShowWindow(SW_SHOW);
+    frame.remove();
+    _m_pPages->m_apDlg[eRewardNone]->show();
     if (_m_pReward.get() != NULL)
         _m_pReward->accept(this);
-    return TRUE;
 }
 
-void TEditRewardDlg::OnOK()
+// Take the shown page's reward; the none page gives no reward.
+void TEditRewardDlg::onOK()
 {
-    CDialog::OnOK();
+    Dialog::onOK();
     TRewardTypeDlg* pDlg = _m_pPages->m_apDlg[_m_rewardType];
-    pDlg->OnOK();
+    pDlg->onOK();
     _m_pReward = pDlg->getReward();
 }
 
 void TEditRewardDlg::OnRewardTypeRadio()
 {
-    _m_pPages->m_apDlg[_m_rewardType]->ShowWindow(SW_HIDE);
-    UpdateData(TRUE);
-    _m_pPages->m_apDlg[_m_rewardType]->ShowWindow(SW_SHOW);
+    _m_pPages->m_apDlg[_m_rewardType]->show(false);
+    takeValues();
+    _m_pPages->m_apDlg[_m_rewardType]->show();
 }

@@ -256,6 +256,12 @@ branch can fix some of them with a build option. A second page lists
 - **The editor shows another hero's experience** if you pick another hero and
   then tick the "customize" box of the experience and clear it. (`OnCustomizeExperienceCheck`,
   [HeroPropsGeneralPage.cpp](../src/Editor/HeroPropsGeneralPage.cpp))
+- **The quantity 0 for a monster or a resource undoes other changes.** It stands
+  for a random quantity. When you leave its field, the message, the disposition
+  and the check boxes become what they were when the page came to the front.
+  (`OnKillFocusQuantityEdit`,
+  [MonsterPropsGeneralPage.cpp](../src/Editor/MonsterPropsGeneralPage.cpp),
+  [ResourcePropsGeneralPage.cpp](../src/Editor/ResourcePropsGeneralPage.cpp))
 - **Another owner for a town undoes other settings of the map.** Random
   dwellings that take the type of a random town are no longer linked to it,
   quests to defeat the town's visiting hero are cleared, and the old owner
@@ -263,9 +269,30 @@ branch can fix some of them with a build option. A second page lists
   player. If you choose the old one again and OK confirms some other change,
   it is still lost. (`OnSelChangePlayerCombo`,
   [TownPropsGeneralPage.cpp](../src/Editor/TownPropsGeneralPage.cpp))
+- **Lord Haart comes back to maps of the expansions.** The Knight of the first
+  game becomes available if you look at the heroes in the map's specifications
+  and press OK. A player can then start with him or hire him. If the same OK
+  makes a map of the first game one of an expansion, the heroes of the campaigns
+  become available too. (`onOK`,
+  [MapSpecsAvailableHeroesPage.cpp](../src/Editor/MapSpecsAvailableHeroesPage.cpp))
+- **A player stays without a town or a hero** if both were in the underground,
+  you delete that in the map's specifications, and the players' page was open
+  before. (`onOK`, [MapSpecsPlayerSpecsPage.cpp](../src/Editor/MapSpecsPlayerSpecsPage.cpp))
+- **A click on the gray "Computer" box** of a player changes nothing there, but
+  sets the behavior to random. (`OnComputerPlayableCheck`,
+  [MapSpecsPlayerSpecsPage.cpp](../src/Editor/MapSpecsPlayerSpecsPage.cpp))
+- **A new rumor cannot be edited or removed at once.** It is selected, but the
+  buttons stay gray until you click on a rumor. (`OnAddRumorButton`,
+  [MapSpecsRumorsPage.cpp](../src/Editor/MapSpecsRumorsPage.cpp))
+- **The map counts as changed after Cancel** in its specifications if you
+  changed a hero's properties there. The hero is as before. (`wasModified`,
+  [MapSpecsSheet.h](../include/Editor/MapSpecsSheet.h))
 - **A "bring creatures" quest can ask for eight stacks**, one more than a
   hero can carry. (`setQuest`,
   [EditQuestDlg.cpp](../src/Editor/EditQuestDlg.cpp))
+- **OK accepts a blank text of a quest** if it was blank when you opened the
+  properties of the seer's hut or quest guard. (`onInit`,
+  [QuestLocationPropsDlg.cpp](../src/Editor/QuestLocationPropsDlg.cpp))
 - **Town events mix up the Elementals of a Conflux.** What you enter for
   Water Elementals goes to the Air Elementals, and so on.
   (`kElementalGenerator1Traits`,

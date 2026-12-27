@@ -18,7 +18,7 @@ TSelectArtifactDlg::TSelectArtifactDlg(EGameVersion mapVersion, i32 artifact)
 }
 
 // List the artifacts, each item's data its artifact, and select and scroll
-// to the current one; with none, OK starts disabled.
+// to the current one; with none, or one that is not listed, OK starts disabled.
 void TSelectArtifactDlg::onInit()
 {
     setText(kSelectArtifactCaptionStr);
@@ -37,10 +37,8 @@ void TSelectArtifactDlg::onInit()
             _m_artifactList.setItemData(index, artifact);
         }
     }
-    if (_m_artifact != eArtifactNone) {
-        i32 index = 0;
-        while (i32(_m_artifactList.itemData(index)) != _m_artifact)
-            index++;
+    i32 index = _m_artifactList.itemWith(_m_artifact);
+    if (index != -1) {
         _m_artifactList.select(index);
         _m_artifactList.setTop(index);
     } else {

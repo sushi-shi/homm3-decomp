@@ -311,7 +311,7 @@ const ControlTemplate kScholarProps[] = {
 
 const ControlTemplate kSeersHutProps[] = {
     { Kind::Group, IDC_QUEST_GROUP, { 7, 7, 246, 82 }, 0, "" },
-    { Kind::Edit, IDC_QUEST_EDIT, { 15, 19, 159, 32 }, kLines | kReadOnly | kNoFrame | kNoTabStop, "" },
+    { Kind::Edit, IDC_QUEST_EDIT, { 15, 17, 159, 38 }, kLines | kReadOnly | kNoFrame | kNoTabStop, "" },
     { Kind::PushButton, IDC_EDIT_QUEST_BUTTON, { 181, 19, 64, 14 }, 0, "" },
     { Kind::CheckBox, IDC_DEADLINE_CHECK, { 15, 55, 230, 10 }, kTabStop, "" },
     { Kind::Text, IDC_MONTH_STATIC, { 15, 70, 40, 8 }, 0, "" },
@@ -1267,7 +1267,7 @@ const ControlTemplate kEditReward[] = {
 
 const ControlTemplate kQuestGuardProps[] = {
     { Kind::Group, IDC_QUEST_GROUP, { 7, 7, 246, 82 }, 0, "" },
-    { Kind::Edit, IDC_QUEST_EDIT, { 15, 19, 159, 32 }, kLines | kReadOnly | kNoFrame | kNoTabStop, "" },
+    { Kind::Edit, IDC_QUEST_EDIT, { 15, 17, 159, 38 }, kLines | kReadOnly | kNoFrame | kNoTabStop, "" },
     { Kind::PushButton, IDC_EDIT_QUEST_BUTTON, { 181, 19, 64, 14 }, 0, "" },
     { Kind::CheckBox, IDC_DEADLINE_CHECK, { 15, 55, 230, 8 }, kTabStop, "" },
     { Kind::Text, IDC_MONTH_STATIC, { 15, 70, 40, 8 }, 0, "" },

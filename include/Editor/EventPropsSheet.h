@@ -1,34 +1,30 @@
 // The event property sheet: the general, guardians and contents pages over
-// the event itself, which DoModal updates from the pages that changed.
+// the event itself, which run() updates from the pages that changed.
 #ifndef HOMM3_EDITOR_EVENTPROPSSHEET_H
 #define HOMM3_EDITOR_EVENTPROPSSHEET_H
 
-#include <memory>
-
 #include "fixed_ints.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/BlackBoxPropsContentsPage.h"
 #include "Editor/EventPropsGeneralPage.h"
+#include "Editor/Player.h"
 #include "Editor/TreasurePropsGuardiansPage.h"
 
 class TEvent;
 
-class TEventPropsSheet : public CPropertySheet {
+class TEventPropsSheet : public dialogs::Sheet {
 public:
-    TEventPropsSheet(CWnd* pParentWnd, TEvent* pEvent, const TPlayerMask& playersPresent, EGameVersion mapVersion);
-    virtual ~TEventPropsSheet();
+    TEventPropsSheet(TEvent* pEvent, const TPlayerMask& playersPresent, EGameVersion mapVersion);
 
-    virtual i32 DoModal();
+    i32 run() override;
     bool wasModified() const;
-
-protected:
-    DECLARE_MESSAGE_MAP()
 
 private:
     TEvent* _m_pEvent;
-    std::auto_ptr<TEventPropsGeneralPage> _m_pGeneralPage;
-    std::auto_ptr<TTreasurePropsGuardiansPage> _m_pGuardiansPage;
-    std::auto_ptr<TBlackBoxPropsContentsPage> _m_pContentsPage;
+    TEventPropsGeneralPage _m_generalPage;
+    TTreasurePropsGuardiansPage _m_guardiansPage;
+    TBlackBoxPropsContentsPage _m_contentsPage;
 };
 
 #endif

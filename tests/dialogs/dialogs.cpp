@@ -333,11 +333,18 @@ public:
         Page::onHide();
         note("hide");
     }
+    bool onApply() override
+    {
+        note(m_refuses ? "refuses" : "allows");
+        return !m_refuses;
+    }
     void onOK() override
     {
         Page::onOK();
         note("OK");
     }
+
+    bool m_refuses = false;
 
 private:
     void note(const char* what) { m_notes += std::string(m_name) + " " + what + ", "; }
@@ -377,10 +384,16 @@ void checkSheet()
         front.pressKey({ Key::Enter });
         check(notes.empty(), "a disabled OK does nothing");
         sheet.control(IDOK).enable();
+        rumors.m_refuses = true;
+        front.pressKey({ Key::Enter });
+        checkEqual(std::exchange(notes, {}), "general hide, general allows, rumors refuses, ", "a page can refuse OK");
+        check(general.isVisible() && sheet.activePage() == &general, "and the sheet stays as it is");
+        rumors.m_refuses = false;
         front.pressKey({ Key::Enter });
     });
     checkEqual(sheet.run(), i32{ IDOK }, "OK closes the sheet");
-    checkEqual(notes, "general hide, general OK, rumors OK, ", "and is passed to the pages that were made");
+    checkEqual(notes, "general hide, general allows, rumors allows, general OK, rumors OK, ",
+               "and is passed to the pages that were made");
 }
 
 // --- Questions over questions --------------------------------------------------------------------
@@ -722,6 +735,9 @@ void checkControls()
         experience.setItemData(experience.add("2000"), 7);
         checkEqual(experience.itemWith(7), 1, "the place of the item with a number");
         checkEqual(experience.itemWith(8), -1, "which none can have");
+        check(experience.selectedData(8) == 8, "a number that is not offered stays while nothing is chosen");
+        choose(dialog, IDC_EXPERIENCE_COMBO, 1);
+        check(experience.selectedData(8) == 7, "and goes with a choice");
     }
 }
 

@@ -1,64 +1,45 @@
 // The monster property sheet, its caption formatted with the monster object
 // type's name.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include "objnames.h"
-#include "Editor/FormattedString.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/Monster.h"
 #include "Editor/MonsterPropsSheet.h"
 
-TMonsterPropsSheet::TMonsterPropsSheet(CWnd* pParentWnd, TMonster* pMonster, EGameVersion mapVersion)
-    : CPropertySheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[MONSTER].m_name),
-                     pParentWnd),
-      _m_pMonster(pMonster)
+TMonsterPropsSheet::TMonsterPropsSheet(TMonster* pMonster, EGameVersion mapVersion)
+    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[MONSTER].m_name)),
+      _m_pMonster(pMonster),
+      _m_generalPage(_m_pMonster, mapVersion),
+      _m_treasurePage(_m_pMonster, mapVersion)
 {
-    m_psh.dwFlags |= PSH_NOAPPLYNOW;
-    _m_pGeneralPage =
-        std::auto_ptr<TMonsterPropsGeneralPage>(new TMonsterPropsGeneralPage(_m_pMonster, mapVersion));
-    if (!_m_pGeneralPage.get())
-        throw TAllocationFailure();
-    _m_pTreasurePage =
-        std::auto_ptr<TMonsterPropsTreasurePage>(new TMonsterPropsTreasurePage(_m_pMonster, mapVersion));
-    if (!_m_pTreasurePage.get())
-        throw TAllocationFailure();
-    AddPage(_m_pGeneralPage.get());
-    AddPage(_m_pTreasurePage.get());
-}
-
-TMonsterPropsSheet::~TMonsterPropsSheet()
-{
-    RemovePage(_m_pTreasurePage.get());
-    RemovePage(_m_pGeneralPage.get());
+    addPage(_m_generalPage);
+    addPage(_m_treasurePage);
 }
 
 bool TMonsterPropsSheet::wasModified() const
 {
-    return _m_pGeneralPage->wasModified() || _m_pTreasurePage->wasModified();
+    return _m_generalPage.wasModified() || _m_treasurePage.wasModified();
 }
-
-BEGIN_MESSAGE_MAP(TMonsterPropsSheet, CPropertySheet)
-END_MESSAGE_MAP()
 
 // Copy each page that OK changed into the monster; a cancelled sheet changes
 // nothing, as only OK marks a page modified.
-i32 TMonsterPropsSheet::DoModal()
+i32 TMonsterPropsSheet::run()
 {
-    i32 result = CPropertySheet::DoModal();
-    if (_m_pGeneralPage->wasModified()) {
-        _m_pMonster->setQuantity(_m_pGeneralPage->getQuantity());
-        _m_pMonster->setDisposition(TMonster::TDisposition(_m_pGeneralPage->getDisposition()));
-        _m_pMonster->setBNeverFlees(_m_pGeneralPage->getBNeverFlees());
-        _m_pMonster->setBNeverGrows(_m_pGeneralPage->getBNeverGrows());
-        _m_pMonster->setMessage(_m_pGeneralPage->getMessage());
+    i32 result = Sheet::run();
+    if (_m_generalPage.wasModified()) {
+        _m_pMonster->setQuantity(_m_generalPage.getQuantity());
+        _m_pMonster->setDisposition(TMonster::TDisposition(_m_generalPage.getDisposition()));
+        _m_pMonster->setBNeverFlees(_m_generalPage.getBNeverFlees());
+        _m_pMonster->setBNeverGrows(_m_generalPage.getBNeverGrows());
+        _m_pMonster->setMessage(_m_generalPage.getMessage());
     }
-    if (_m_pTreasurePage->wasModified()) {
+    if (_m_treasurePage.wasModified()) {
         for (u32 type = 0; type < kNumGameResourceTypes; type++)
             _m_pMonster->setResourceQuantity(TGameResourceType(type),
-                                             _m_pTreasurePage->getResourceQuantity(TGameResourceType(type)));
-        _m_pMonster->setArtifact(_m_pTreasurePage->getArtifact());
+                                             _m_treasurePage.getResourceQuantity(TGameResourceType(type)));
+        _m_pMonster->setArtifact(_m_treasurePage.getArtifact());
     }
     return result;
 }

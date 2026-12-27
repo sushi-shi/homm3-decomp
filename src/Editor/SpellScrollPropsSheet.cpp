@@ -1,58 +1,39 @@
 // The spell scroll property sheet. Its caption names the artifact object
-// type, and the guardians page keeps the artifact's help.
-#include "Editor/stdafx.h"
+// type.
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include "objnames.h"
-#include "Editor/FormattedString.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/SpellScrollPropsSheet.h"
 
-TSpellScrollPropsSheet::TSpellScrollPropsSheet(CWnd* pParentWnd, TSpellScroll* pSpellScroll, EGameVersion mapVersion)
-    : CPropertySheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[ARTIFACT].m_name),
-                     pParentWnd),
-      _m_pSpellScroll(pSpellScroll)
+TSpellScrollPropsSheet::TSpellScrollPropsSheet(TSpellScroll* pSpellScroll, EGameVersion mapVersion)
+    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[ARTIFACT].m_name)),
+      _m_pSpellScroll(pSpellScroll),
+      _m_generalPage(_m_pSpellScroll, mapVersion),
+      _m_guardiansPage(_m_pSpellScroll, mapVersion)
 {
-    m_psh.dwFlags |= PSH_NOAPPLYNOW;
-    _m_pGeneralPage =
-        std::auto_ptr<TSpellScrollPropsGeneralPage>(new TSpellScrollPropsGeneralPage(_m_pSpellScroll, mapVersion));
-    if (!_m_pGeneralPage.get())
-        throw TAllocationFailure();
-    _m_pGuardiansPage = std::auto_ptr<TTreasurePropsGuardiansPage>(
-        new TTreasurePropsGuardiansPage(_m_pSpellScroll, mapVersion, IDH_ARTIFACT_GUARDIANS));
-    if (!_m_pGuardiansPage.get())
-        throw TAllocationFailure();
-    AddPage(_m_pGeneralPage.get());
-    AddPage(_m_pGuardiansPage.get());
-}
-
-TSpellScrollPropsSheet::~TSpellScrollPropsSheet()
-{
-    RemovePage(_m_pGuardiansPage.get());
-    RemovePage(_m_pGeneralPage.get());
+    addPage(_m_generalPage);
+    addPage(_m_guardiansPage);
 }
 
 bool TSpellScrollPropsSheet::wasModified() const
 {
-    return _m_pGeneralPage->wasModified() || _m_pGuardiansPage->wasModified();
+    return _m_generalPage.wasModified() || _m_guardiansPage.wasModified();
 }
 
-BEGIN_MESSAGE_MAP(TSpellScrollPropsSheet, CPropertySheet)
-END_MESSAGE_MAP()
-
 // Copy each page that OK changed into the scroll.
-i32 TSpellScrollPropsSheet::DoModal()
+i32 TSpellScrollPropsSheet::run()
 {
-    i32 result = CPropertySheet::DoModal();
-    if (_m_pGeneralPage->wasModified()) {
-        _m_pSpellScroll->setMessage(_m_pGeneralPage->getMessage());
-        _m_pSpellScroll->setSpell(_m_pGeneralPage->getSpell());
+    i32 result = Sheet::run();
+    if (_m_generalPage.wasModified()) {
+        _m_pSpellScroll->setMessage(_m_generalPage.getMessage());
+        _m_pSpellScroll->setSpell(_m_generalPage.getSpell());
     }
-    if (_m_pGuardiansPage->wasModified()) {
-        _m_pSpellScroll->setBCustomGuardians(_m_pGuardiansPage->getBCustomGuardians());
-        _m_pSpellScroll->setGuardians(_m_pGuardiansPage->getGuardians());
+    if (_m_guardiansPage.wasModified()) {
+        _m_pSpellScroll->setBCustomGuardians(_m_guardiansPage.getBCustomGuardians());
+        _m_pSpellScroll->setGuardians(_m_guardiansPage.getGuardians());
     }
     return result;
 }

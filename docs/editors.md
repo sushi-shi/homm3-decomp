@@ -599,6 +599,114 @@ new owner undoes. `editor_dialogs_towns_edits` shows it. Three things differ:
   panel, which has the same size.
 - The message that no hero is left comes without a beep.
 
+## The dialogs of seer's huts and quest guards
+
+`EditorDialogsQuests` ([DialogsQuests.cmake](../src/Editor/DialogsQuests.cmake))
+has the properties of both, and the editors of a quest and of a reward, which
+the properties open.
+
+| For | Class | Opened with |
+| --- | --- | --- |
+| A seer's hut, a quest guard | `TSeersHutPropsDlg`, `TQuestGuardPropsDlg` | the map, the level and the object |
+| A quest | `TEditQuestDlg` | the quest, or `NULL`, and the map; `getQuest()` has the result |
+| A reward | `TEditRewardDlg` | the reward, or `NULL`, and the map's version; `getReward()` has the result |
+
+`run()` of the first two changes the map when OK is pressed and something is
+different, and `wasModified()` says so.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_quests_unchanged` | The 414 huts and 194 guards of the 160 maps and the 113 of the campaigns are opened, with their three texts, their quest, their reward and every artifact and creature that a quest asks for. OK everywhere leaves each map as it was. No dialog corrects a value of a shipped map. |
+| `editor_dialogs_quests_rewritten` | One thing is changed in each object that has a quest, which changes that many bytes of the map, and changed back, which gives the map's own bytes. |
+| `editor_dialogs_quests_edits` | Every kind of quest and of reward, deadlines and the three texts are entered on a small map, with Cancel and with OK. No shipped map has a deadline, and none gives luck. |
+| `editor_dialogs_quests_captions` | Every text in these dialogs fits, for all these objects. |
+
+`homm3_editor_dialogs_quests pictures FOLDER` writes a picture of each dialog and
+page with what a map has in it.
+
+Two [errors of the original](bugs.md#map-and-campaign-editors) are kept, and
+`editor_dialogs_quests_edits` shows them: the eighth creature of a quest, and the
+blank text that OK accepts. Two things differ:
+
+- A quest or a reward can have a hero, an artifact, a spell or a creature that the
+  lists do not offer, if another program made the map. Its page then shows nothing
+  for it, and OK keeps it. The original stopped responding.
+- The field with the description of the quest is a little higher, so that four
+  lines are in sight, as with the original's smaller letters. It scrolls to the rest.
+
+## The map's specifications
+
+`EditorDialogsSpecs` ([DialogsSpecs.cmake](../src/Editor/DialogsSpecs.cmake))
+has the sheet behind Tools|Map Specifications, `TMapSpecsSheet`, with its eleven
+pages, the 16 panels of the special victory and loss conditions, and the dialog of
+a rumor, `TEditRumorDlg`. The sheet gets the map and how often special tiles
+appear, `TMapDoc::getSpecialTileFrequency()`. `run()` changes the map when OK is
+pressed.
+
+After Cancel the map is as it was, but `wasModified()` can be true. The
+original's command goes by that alone, so it marks the map as changed.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_specs_unchanged` | OK leaves the 160 maps and the 113 of the campaigns as they were, after a look at every page, player and panel, and OK in every rumor, every timed event and the definition of a hero. There is one exception, Lord Haart. |
+| `editor_dialogs_specs_rewritten` | One thing is changed on each page that has something to change, for every player, rumor and event. That changes as many bytes of the map, and changed back it has its own bytes. |
+| `editor_dialogs_specs_reshaped` | After a look at every page each map is made one of Shadow of Death and loses its underground or gets one. It then comes back the same from its file. |
+| `editor_dialogs_specs_edits` | A scripted player changes everything on each page and sets each of the eleven victory and three loss conditions, once with Cancel and once with OK. Each map is then loaded from its file. |
+| `editor_dialogs_specs_captions` | Every text fits, for all these maps. |
+
+`homm3_editor_dialogs_specs pictures FOLDER` writes a picture of each page and
+panel.
+
+**Lord Haart.** In 218 of the 224 maps for the two expansions, OK makes him
+available once the heroes' page was in front. The other six have him on the map.
+This and four more [errors of the original](bugs.md#map-and-campaign-editors) are
+kept, and `editor_dialogs_specs_edits` shows them. Two things differ:
+
+- OK can delete the underground and give the map a main town or a condition in
+  it. The original then read freed memory when it saved the map. Here they go
+  with the underground.
+- A map of another program can have a condition that the lists do not offer. The
+  original stopped responding. Here the panel shows nothing for it. OK keeps it,
+  or removes it if its town, hero or monster is not on the map.
+
+## The dialogs of events, boxes, monsters and treasure
+
+`EditorDialogsEvents` ([DialogsEvents.cmake](../src/Editor/DialogsEvents.cmake))
+has the properties of events, Pandora's boxes, monsters, artifacts, spell
+scrolls and resources.
+
+| For | Class | Opened with |
+| --- | --- | --- |
+| An event | `TEventPropsSheet` | the object, the players on the map and the map's version |
+| A Pandora's box | `TBlackBoxPropsSheet` | the object and the map's version |
+| A monster, also a random one | `TMonsterPropsSheet` | the same |
+| An artifact, also a random one | `TArtifactPropsSheet` | the same |
+| A spell scroll | `TSpellScrollPropsSheet` | the same |
+| A resource, also a random one | `TResourcePropsSheet` | the same |
+
+`run()` changes the object when OK is pressed, and `wasModified()` says
+whether something is different. All but the monster's sheet have the page of
+guardians, `TTreasurePropsGuardiansPage`. An event is a box that opens by
+itself, so both have the page of contents, `TBlackBoxPropsContentsPage`, with
+a panel for each of ten categories.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_events_unchanged` | OK leaves the 160 maps and the 113 of the campaigns as they were, after a look at every page, every category and the dialog of every skill, artifact, spell and stack in the contents: 821 events, 75 boxes, 20,975 monsters, 5,652 artifacts, 128 scrolls and 41,942 resources. No value of a shipped map is corrected. |
+| `editor_dialogs_events_rewritten` | Something is changed on every page of all these objects. The saved map is the one that the model makes with the same changes, and changed back it has the map's own bytes. |
+| `editor_dialogs_events_edits` | A scripted player changes each kind of field, once with Cancel and once with OK. |
+| `editor_dialogs_events_captions` | Every text in these dialogs fits, for all these objects. |
+
+`homm3_editor_dialogs_events pictures FOLDER` writes a picture of each page
+and dialog with what a map has in it.
+
+An [error of the original](bugs.md#map-and-campaign-editors) is kept, and
+`editor_dialogs_events_edits` shows it: the quantity 0 undoes the page's other
+changes. One thing differs. Another program can put a value into a map that the
+dialogs do not offer, such as a morale of 5 or a spell book that a monster
+guards. The dialog then shows no choice, and OK keeps the value. The original
+stopped responding or read beyond its table.
+
 ## Settings
 
 The options stay where the game keeps its own, in `registry.reg` of the

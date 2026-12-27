@@ -1292,14 +1292,22 @@ void TGameMap::_TImpl::setTimedEvents(const vector<TTimedEvent>& newTimedEvents)
     *_m_pProperties->m_paTimedEvent = newTimedEvents;
 }
 
+// The specifications sheet can give the map a condition whose town, hero or
+// monster was in the underground that the same OK has deleted. The map then
+// has none, as when the object is removed. The original kept the condition and
+// read freed memory when it saved the map.
 void TGameMap::_TImpl::setVictoryCondition(auto_ptr<TVictoryCondition> pNewVictoryCondition)
 {
+    if (!_isValid(pNewVictoryCondition.get()))
+        pNewVictoryCondition.reset();
     TRefCountingAutoPtr<TVictoryCondition> pVictoryCondition(pNewVictoryCondition);
     _m_pProperties->m_pVictoryCondition = pVictoryCondition;
 }
 
 void TGameMap::_TImpl::setLossCondition(auto_ptr<TLossCondition> pNewLossCondition)
 {
+    if (!_isValid(pNewLossCondition.get()))
+        pNewLossCondition.reset();
     TRefCountingAutoPtr<TLossCondition> pLossCondition(pNewLossCondition);
     _m_pProperties->m_pLossCondition = pLossCondition;
 }
@@ -1682,13 +1690,12 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
     }
 }
 
+// None for a reference into an underground that the map no longer has.
 const TGameObject* TGameMap::_TImpl::getPObject(bool bSecondLayer, u32 objID) const
 {
-    assert(!bSecondLayer || _m_bTwoLayer);
-    const TLayer& layer = getLayer(bSecondLayer);
-    if (!layer.isObjectIDValid(objID))
+    if ((bSecondLayer && !_m_bTwoLayer) || !getLayer(bSecondLayer).isObjectIDValid(objID))
         return NULL;
-    return layer.getPObject(objID);
+    return getLayer(bSecondLayer).getPObject(objID);
 }
 
 // Where a linkable object lies.
