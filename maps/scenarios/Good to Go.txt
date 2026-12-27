@@ -1,0 +1,17 @@
+at 0 0x18e
+victory standard
+
+at 0 0x18f
+loss standard
+
+at 0 0x1c8
+rumours {}
+
+at 0 0x5b11
+timed_events {
+    event "Starting Resources" day 1 for all humans computers
+        gives 75 wood, 50 mercury, 75 ore, 50 sulfur, 50 crystal, 50 gems, 50000 gold
+        message "The duel has begun, and will end only when one of you remains. As part of the ritual of combat in this region, you are provided with enough supplies with which to wage war."
+    event "Warning" day 1 for all humans computers
+        message "You must also be careful, as the natives will try to stop both you and your opponent from winning!"
+}

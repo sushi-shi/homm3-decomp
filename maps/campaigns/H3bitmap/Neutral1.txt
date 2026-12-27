@@ -1,0 +1,199 @@
+# map 0
+at campaign 0x138
+scenario
+    colour tan
+    difficulty easy
+    region "You are offered a mercenary contract with King Tralossk of Tatalia, who once and for all wishes for his nation to be made up of something more than just swampland. With Erathia distracted, he has decided that now is the time to expand Tatalia's borders."
+    prologue video 6 music 1 "As you foresaw milord, King Gryphonheart\x92s death brings many opportunities for your mercenary skills.  A messenger from Tatalia, on behalf of King Tralossk, has contacted us.  Twenty years ago, following numerous border skirmishes along the western shore of Erathia, Tatalia signed an agreement to cease hostilities. King Gryphonheart is dead.  Their agreement has died with him.  Aggressive tactics have never been part of Tatalia's military character.  Their ranks are vast, and once they possess Erathian land, they will hold it.  However, they need generals to guide their heroes to expand their borders and accommodate their growing population."
+    keeps experience, primary_skills, secondary_skills, spells
+    start hero {
+        blue korbac
+        blue verdish
+        blue none
+    }
+
+# map 1
+at campaign 0x513
+scenario
+    colour tan
+    difficulty easy
+    region "Duke Winston Boragus, leader of Krewlod, has offered you a mercenary contract which will require you to make a series of raids into Erathian territory. The plan is to plunder enough gold to allow the armies of Krewlod to purchase what it would need for... other things."
+    prologue video 7 music 2 "Your abilities have been brought to the attention of the barbarian nation of Krewlod. Their skirmishes with the Erathian military on their eastern border are legendary. Many credit them for hardening Erathian soldiers. Recently, a border raid resulted in victory, and uncharacteristically, a large numbers of prisoners. Upon interrogation, their suspicions were confirmed. Without King Gryphonheart, Erathia has lost its soul.  Your goal is to quickly plunder the Erathian land within Krewlod\x92s immediate reach. Once they have the resources they need... war will be discussed. Until then, your independent participation is needed.  Should you be captured, Krewlod will claim you were an over zealous clan leader, acting outside the interests of the nation."
+    keeps experience, primary_skills, secondary_skills, spells
+    start purple bonus {
+        creatures 3 thunderbird for zubin
+        creatures 2 cyclops_king for zubin
+        creatures 1 ancient_behemoth for zubin
+    }
+
+# map 2
+at campaign 0x976
+scenario
+    after 0, 1
+    colour tan
+    difficulty normal
+    region "Both King Tralossk of Tatalia and Duke Boragus of Krewlod are seeking your services. Both nations are poised to claim the last strip of land between their countries. Ironically, this land has little value. You must decide which nation to serve. The choice is yours alone."
+    prologue video 8 music 7 "Representatives from both Tatalia and Krewlod seek your services... again. Both nations claim the last strip of Erathian land between their countries. Few Erathian castles remain in the area.  They are nothing more than token resistance.  The most ferocious battles will occur between Tatalia and Krewlod.  Ironically, this land has little value. This is a border war. Tatalia seeks to further extend its reach from the lowlands to the hills. Krewlod wants to halt Tatalia\x92s march before it reaches their northern border. No matter which side you fight for, the other will perceive you as a traitor. Choose wisely.  Choose the winning side.  Your life depends upon it."
+    keeps experience, primary_skills, secondary_skills, spells
+    start heroes_of_map {
+        blue 0
+        purple 1
+    }
+
+at 0 0x14d
+victory all_mines
+
+at 0 0x150
+loss standard
+
+at 0 0x19a
+rumours {}
+
+# sign at 48, 25, 0
+at 0 0xc291
+sign "Welcome to Tatalia."
+
+# sign at 49, 28, 0
+at 0 0xc57e
+sign "Welcome to Erathia."
+
+# sign at 27, 24, 0
+at 0 0xc719
+sign "Sixth Temple of Tatalia"
+
+# sign at 9, 28, 0
+at 0 0xc79e
+sign "Abdul's Siege Weapon Factory. No Refunds"
+
+# sign at 60, 11, 0
+at 0 0xcdf3
+sign "Saurian Village - Visitors Not Welcome"
+
+# monster at 32, 8, 0
+at 0 0xceae
+monster 0 compliant never_flees
+    identifier 3843480712
+    message "These gnolls seem tired of guarding this tent, and after a small discussion they decide to join you."
+
+# sign at 10, 9, 0
+at 0 0xd11a
+sign "Royal Yacht - Ambassadors Only!"
+
+# event at 42, 19, 0
+at 0 0xd4e7
+event for all once
+    message "A small group of gnolls appears from down the road.  As they walk up to you (in a non-threatening manner) the leader gives you an official note reading, \"These troops are for the greater glory of Tatalia, use them as you please.  Signed, King Tralossk.\""
+    creatures 20 gnoll
+
+# sign at 44, 64, 0
+at 0 0xd763
+sign "Abdul's Defense Training - All Welcome"
+
+# event at 57, 71, 0
+at 0 0xd8ba
+event for blue, tan, green, orange, purple, teal, pink once
+    message "This road leads deeper into Erathia, but maybe you should secure this region before you move further in."
+
+# sign at 31, 47, 0
+at 0 0xd975
+sign "Swamp Faeries - Do Not Disturb"
+
+at 0 0x10cea
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "Your first orders from King Tralossk are simple enough: seize all mines in the region so that the armies of Tatalia will have the resources necessary for a larger military campaign against Erathia."
+    event "Intro part 2" day 1 for all humans
+        message "But there is good news and bad news. The good news is that the three Erathian outposts in the area are mostly depleted due to the war in the east. The bad news is that they can summon reinforcements faster than we can, so you must act quickly."
+    event "Intro part 3" day 1 for all humans
+        message "Of course, should you eliminate the opposition in the area, then you will be able to complete your contract at your leisure..."
+}
+
+at 1 0x172
+victory resource 200000 gold
+
+at 1 0x17a
+loss standard
+
+at 1 0x1c4
+rumours {}
+
+at 1 0x1b3fc
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "Long have we skirmished with the Erathian Military on our eastern border. Many credit us for hardening their soldiers into the strong fighters they have become. A recent border raid resulted in victory, but it also resulted in an uncharacteristically large number of prisoners."
+    event "Intro part 2" day 1 for all humans
+        message "Our interrogations of these prisoners confirmed our suspicions. Without their King, Erathia has no heart. Our goal is not to start a war, but to quickly plunder the land that is easily within our reach. Once we have the resources we need... war can be discussed."
+    event "Intro part 3" day 1 for all humans
+        message "Until then, we require your independent participation to raid the Erathian territories to our immediate east. Should you be captured, we will claim you were merely an overzealous clan leader, acting outside the interests of the nation."
+    event "Intro part 4" day 1 for all humans
+        message "You will be paid well, but you will need to work for your money. The Duke has determined that Krewlod will need at least 200,000 gold to properly fund any further ventures. Get going, and good luck."
+}
+
+at 2 0x132
+victory standard
+
+at 2 0x133
+loss standard
+
+at 2 0x17d
+rumours {}
+
+# sign at 46, 66, 0
+at 2 0x19b61
+sign "South Road"
+
+# sign at 60, 16, 0
+at 2 0x19b7f
+sign "North Road"
+
+# sign at 96, 43, 0
+at 2 0x19d57
+sign "Goblin Villa"
+
+# sign at 87, 57, 0
+at 2 0x19dc7
+sign "Orc Villa"
+
+# event at 43, 66, 0
+at 2 0x1c6dc
+event for all once
+    message "Bandits leap out of the underbrush and attack!"
+    guards 80 wolf_raider, 40 orc_chieftain
+    gives 1500 gold
+
+# event at 76, 15, 0
+at 2 0x1c779
+event for all once
+    message "Bandits leap out of the underbrush and attack!"
+    guards 80 wolf_raider, 40 orc_chieftain
+    gives 1500 gold
+
+# event at 50, 14, 0
+at 2 0x1c816
+event for all once
+    message "Bandits leap out of the underbrush and attack!"
+    guards 100 gnoll_marauder, 50 lizard_warrior
+    gives 1500 gold
+
+# event at 27, 60, 0
+at 2 0x1c8b3
+event for all once
+    message "Bandits leap out of the underbrush and attack!"
+    guards 100 gnoll_marauder, 50 lizard_warrior
+    gives 1500 gold
+
+at 2 0x217b0
+timed_events {
+    event "Tatalia intro part 1" day 1 for blue, tan, green, orange, teal, pink humans
+        message "You receive a message from King Tralossk - \"I am pleased that you have chosen to side with us. Your knowledge of how those stupid barbarians fight will give you an advantage, though it is very likely that Duke Boragus has put a price on your head for being a traitor.\""
+    event "Tatalia intro part 2" day 1 for blue, tan, green, orange, teal, pink humans
+        message "\"This will be a fight to the finish. We wish to extend our borders into the Krewlod hills, and they wish to stop us. A token Erathian force will likely get caught in the middle, but there is simply nothing we can, or wish to, do about it.\""
+    event "Tatalia intro part 3" day 1 for blue, tan, green, orange, teal, pink humans
+        message "\"Do well, and you shall be idolized by all of Tatalia. Fail... well, we don't need to discuss that just yet.\" The letter is simply stamped with the scaly insignia of House Tralossk."
+    event "Krewlod intro part 1" day 1 for tan, green, orange, purple, teal, pink humans
+        message "You receive your orders from one of Duke Boragus's generals. \"I've never liked mercenaries myself, but you've managed to prove yourself worthy enough to get offered a second contract. I hear that ol' Tralossk was so mad you turned him down that he ordered your head delivered to him in a basket!\""
+    event "Krewlod intro part 2" day 1 for tan, green, orange, purple, teal, pink humans
+        message "\"Anyway, in case you hadn't noticed, this is a border war. Ol' Tralossk has got it into his head that he'd like some of our territory. YOU are here to stop him. Duke Boragus likes you, but your life won't be worth spit if the Tatalians show up at the doors of the Duke's Palace.\""
+    event "Krewlod intro part 3" day 1 for tan, green, orange, purple, teal, pink humans
+        message "\"Now, your orders are clear. Stop the Tatalian advance, then beat those sorry Lizards so far back across the border that they'll never even THINK about dry land again. Oh, and while you're at it, get rid of those pesky Erathian outposts. Have fun!\""
+}

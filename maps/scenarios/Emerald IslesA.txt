@@ -1,0 +1,73 @@
+at 0 0x133
+victory standard
+
+at 0 0x134
+loss standard
+
+at 0 0x16d
+rumours {}
+
+# event at 6, 19, 0
+at 0 0xd934
+event for red, green, orange, teal, pink once
+    message "You encounter a peddler who is being attacked by bandits.  Your men drive off the bandits and he rewards you for your assistance."
+    gives 1 crystal, 1 gems, 1000 gold
+
+# event at 19, 62, 0
+at 0 0xda08
+event for all once
+    message "Hidden amongst the trees is an old cache of bandit treasure."
+    gives 5 gems, 1000 gold
+
+# ocean bottle at 16, 18, 0
+at 0 0xda97
+sign "One by one by the star-dogged moon, too quick for groan or sigh. . ."
+
+# event at 28, 20, 0
+at 0 0xdb37
+event for all once
+    message "Washed up by the ocean tides is a buried pirate treasure."
+    gives 10 gems, 5000 gold
+
+# ocean bottle at 23, 35, 0
+at 0 0xe24d
+sign "Each turned his face with a ghastly pang and cursed me with his eye. . ."
+
+# ocean bottle at 34, 60, 0
+at 0 0xe2a9
+sign "With heavy thump, a lifeless lump, they dropped down. . . one by one."
+
+# ocean bottle at 27, 50, 0
+at 0 0xe302
+sign "Four times fifty living men and I heard nor sigh nor groan. . ."
+
+# ocean bottle at 57, 29, 0
+at 0 0xe4dd
+sign "Day after day.  Day after day we stuck nor breath nor motion.  As idle as a painted ship upon a painted ocean. . ."
+
+# ocean bottle at 69, 40, 0
+at 0 0xe563
+sign "Water, water everywhere and all the boards did shrink.  Water, water everywhere nor any drop to drink."
+
+# event at 46, 35, 0
+at 0 0xf3e0
+event for all
+    message "A disembodied voice calls out a curse on you."
+    morale -1
+
+# event at 43, 13, 0
+at 0 0xf4bd
+event for all computers once
+    message "Buried in the rocks is a small gold mine, but it collapses after the first load of gold is removed."
+    gives 2000 gold
+
+at 0 0xf7b0
+timed_events {
+    event "Opening Text (part 1)" day 1 for all humans
+        message "Because of their location, the Emerald Isles are a nexus of trade routes from all over the world.  The Baron who could control these routes would possess riches beyond the wildest dreams of Avarice."
+    event "Supplies Arrive" day 7 every 7 for all humans computers
+        gives 4 wood, 2 mercury, 4 ore, 2 sulfur, 2 crystal, 2 gems, 1000 gold
+        message "Ah, the trade winds blow favorably today - a ship has arrived with much needed supplies."
+    event "Opening Text (part 2)" day 1 for all humans
+        message "Your Baron has chosen you, the best of his military leaders, to 'acquire' control of these trade routes from the other Barons.  Use diplomacy where you may, but you are free to demonstrate your might when diplomacy fails.  A wealthy retirement awaits you when, not if, you succeed."
+}

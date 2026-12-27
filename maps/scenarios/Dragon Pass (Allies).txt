@@ -1,0 +1,68 @@
+at 0 0x181
+victory standard
+
+at 0 0x182
+loss standard
+
+at 0 0x1d4
+rumours {}
+
+# town at 10, 34, 0
+at 0 0x180b6
+town_events {
+    event "Investors." day 14 every 14 for blue, orange, purple, teal, pink humans computers
+        gives 3000 gold
+        message "Investors who want the resources and the dragons cleared from the pass donate creatures and money to the cause."
+        grows 15 dwelling_1, 10 dwelling_2, 5 dwelling_3
+}
+
+# town at 40, 65, 0
+at 0 0x181b0
+town_events {
+    event "Investors." day 14 every 14 for green, orange, purple, teal, pink humans computers
+        gives 3000 gold
+        message "Investors who want the resources and the dragons cleared from the pass donate creatures and money to the cause."
+        grows 15 dwelling_1, 10 dwelling_2, 5 dwelling_3
+}
+
+# town at 66, 42, 0
+at 0 0x182aa
+town_events {
+    event "Investors." day 14 every 14 for tan, orange, purple, teal, pink humans computers
+        gives 3000 gold
+        message "Investors who want the resources and the dragons cleared from the pass donate creatures and money to the cause."
+        grows 15 dwelling_1, 10 dwelling_2, 5 dwelling_3
+}
+
+# town at 37, 8, 0
+at 0 0x1a26f
+town_events {
+    event "Investers." day 14 every 14 for red, orange, purple, teal, pink humans computers
+        gives 3000 gold
+        message "Investors who want the resources and the dragons cleared from the pass donate creatures and money to the cause."
+        grows 15 dwelling_1, 10 dwelling_2, 5 dwelling_3
+}
+
+# sign at 18, 48, 0
+at 0 0x1c0b0
+sign "Welcome to Dragon Pass."
+
+# sign at 49, 21, 0
+at 0 0x1c0db
+sign "Welcome to Dragon Pass."
+
+# sign at 54, 29, 0
+at 0 0x1c106
+sign "Welcome to Dragon Pass."
+
+# sign at 24, 60, 0
+at 0 0x1c131
+sign "Welcome to Dragon Pass."
+
+at 0 0x20245
+timed_events {
+    event "Day 1 event." day 1 for all humans
+        message "As you start out on your main task (to get into Dragon pass and loot it) it seems that some red dragons have gotten loose into your area and are set about guarding the tent with the orders you need to get into the pass ..sigh.. nothing is ever easy.  You need to find the red dragons and kill them in order to get those orders."
+    event "Dragons in the pass." day 4 for all humans
+        message "It seems a few traders that have come in from the pass recently report that dragons have started populating it again (go figure).  The resources will not be as simple to get to as they once were."
+}

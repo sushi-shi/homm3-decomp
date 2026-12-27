@@ -26,6 +26,7 @@ You need your own copy of the game for the maps, graphics and sound.
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
 | [vendor](vendor) | Victor, zlib and SDK headers |
+| [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
 
 - [Bugs in the original game](docs/bugs.md) and [the ones this branch can fix](docs/optional-fixes.md)
 - [Dead code](docs/dead-code/README.md)

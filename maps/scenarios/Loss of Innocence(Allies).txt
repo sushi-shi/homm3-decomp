@@ -1,0 +1,26 @@
+at 0 0x1e7
+victory standard
+
+at 0 0x1e8
+loss standard
+
+at 0 0x23a
+rumours {}
+
+# event at 9, 104, 0
+at 0 0x1b705
+event for all once
+    message "You stumble across an area that looks like it was part of the library at one point in time.  Looking around you come across a book that was left behind. "
+    artifacts tome_of_air_magic
+
+# event at 62, 102, 0
+at 0 0x1daf8
+event for all once
+    message "You come across a clearing and notice something glitter on the ground.  Looking down you find a ring.  Figuring the dragons left it behind you pick it up. "
+    artifacts dragon_scale_shield
+
+at 0 0x23c6a
+timed_events {
+    event "Intro" day 1 for all humans
+        message "It has begun.  The other lords have decided to start their conquest to rule the world.  You are the only one that stands in their way.  You must stop the other cruel lords.  Stop them from slaughtering the innocent. "
+}

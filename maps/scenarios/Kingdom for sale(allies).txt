@@ -1,0 +1,161 @@
+at 0 0x148
+victory standard
+
+at 0 0x149
+loss standard
+
+at 0 0x19b
+rumours {
+    rumour "Better garrisons." "The more expensive estates have a better garrison attached to them."
+}
+
+# quest guard at 47, 38, 0
+at 0 0x1b3f9
+quest_guard
+    wants resources 4000 gold
+    proposal "4000 will get you the Camden estates."
+
+# quest guard at 35, 70, 0
+at 0 0x1b457
+quest_guard
+    wants resources 6000 gold
+    proposal "6000 gold will get you the Craigmoor estates."
+
+# quest guard at 39, 82, 0
+at 0 0x1b4bd
+quest_guard
+    wants resources 6000 gold
+    proposal "6000 gold will get you the West Herpsen estates."
+
+# quest guard at 70, 69, 0
+at 0 0x1b526
+quest_guard
+    wants resources 6000 gold
+
+# quest guard at 72, 41, 0
+at 0 0x1b55f
+quest_guard
+    wants resources 5000 gold
+    proposal "5000 gold will get you Craigon Hack."
+
+# quest guard at 52, 78, 0
+at 0 0x1b5bc
+quest_guard
+    wants resources 6000 gold
+    proposal "6000 gold will get you the East Herpsen estates."
+
+# quest guard at 56, 91, 0
+at 0 0x1b625
+quest_guard
+    wants resources 6000 gold
+    proposal "6000 gold will get you Sandstrong estates."
+
+# quest guard at 54, 23, 0
+at 0 0x1b688
+quest_guard
+    wants resources 5000 gold
+    proposal "5000 will get you the Vulcanam estates."
+
+# quest guard at 51, 52, 0
+at 0 0x1b74a
+quest_guard
+    wants resources 10000 gold
+    proposal "10000 gold will get you the Newvorde estates."
+
+# quest guard at 9, 97, 0
+at 0 0x1b7b0
+quest_guard
+    wants resources 10000 gold
+    proposal "10000 gold will get you the Forgen estates."
+
+# quest guard at 32, 95, 0
+at 0 0x1b814
+quest_guard
+    wants resources 10000 gold
+    proposal "10000 gold will get you Southbender estates."
+
+# quest guard at 96, 6, 0
+at 0 0x1bc7f
+quest_guard
+    wants resources 8000 gold
+    proposal "8000 will get you the Redworth estates."
+
+# sign at 48, 39, 0
+at 0 0x1e983
+sign "Welcome to Camden estates."
+
+# sign at 55, 24, 0
+at 0 0x1e9b1
+sign "Welcome to Vulcanam estates."
+
+# sign at 95, 7, 0
+at 0 0x1fa6a
+sign "Welcome to Redworth estates."
+
+# sign at 57, 92, 0
+at 0 0x20684
+sign "Welcome to the Sandstrong estates."
+
+# sign at 53, 79, 0
+at 0 0x207f6
+sign "Welcome to East Herpson estates."
+
+# sign at 40, 83, 0
+at 0 0x209ae
+sign "Welcome to West Herpsen estates."
+
+# sign at 36, 71, 0
+at 0 0x20ac2
+sign "Welcome to Craigmoor Estates."
+
+# sign at 33, 96, 0
+at 0 0x20c37
+sign "Welcome to Southbender estates."
+
+# sign at 10, 98, 0
+at 0 0x20cb2
+sign "Welcome to Forgen estates."
+
+# sign at 73, 42, 0
+at 0 0x21559
+sign "Welcome to Craigan Hack estates,"
+
+# sign at 71, 70, 0
+at 0 0x21605
+sign "Welcome to Indiovar estates."
+
+# sign at 52, 53, 0
+at 0 0x21ab8
+sign "Welcome to Newvorde estates."
+
+# quest guard at 99, 98, 0
+at 0 0x26f93
+quest_guard
+    wants resources 10000 gold
+    proposal "10000 gold will get you Roughstone estates."
+
+# quest guard at 74, 102, 0
+at 0 0x27003
+quest_guard
+    wants resources 10000 gold
+    proposal "10000 gold will get you Sagepost estates."
+
+# sign at 101, 98, 0
+at 0 0x2707d
+sign "Welcome to Roughstone, enjoy your stay."
+
+# sign at 76, 102, 0
+at 0 0x270c4
+sign "Welcome to Sagepost, enjoy your stay."
+
+at 0 0x276c5
+timed_events {
+    event "Day one event." day 1 for all humans computers
+        message "A real-estate agent stops buy and tells you of opportunities that are opening up on the Light Isles, if you are brave enough (and rich enough) to go for them. He also mentions that he has dropped by all the other lords in the area and told them the same thing."
+    event "Loan." day 7 every 14 for all humans computers
+        gives 1000 gold
+        message "The local bank loans you 1000 gold in hopes of getting some interest out of the estates you might get (or have)."
+    event "Take interest." day 14 every 14 for all humans computers
+        gives -500 gold
+        message "The local banks takes 500 in interest on its loan."
+}

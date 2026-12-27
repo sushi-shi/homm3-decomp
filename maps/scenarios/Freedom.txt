@@ -1,0 +1,23 @@
+at 0 0x187
+victory standard
+
+at 0 0x188
+loss standard
+
+at 0 0x1d2
+rumours {}
+
+# seer's hut at 9, 7, 0
+at 0 0x7f53
+seer
+    wants artifacts necklace_of_dragonteeth
+    reward experience 3500
+
+# artifact at 5, 16, 0
+at 0 0x83d0
+artifact
+    message ""
+    guards none, none, none, 2 archangel
+
+at 0 0x9d64
+timed_events {}

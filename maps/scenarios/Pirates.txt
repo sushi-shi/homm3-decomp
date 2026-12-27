@@ -1,0 +1,27 @@
+at 0 0x160
+victory standard
+
+at 0 0x161
+loss standard
+
+at 0 0x192
+rumours {}
+
+# sign at 5, 22, 0
+at 0 0xe63f
+sign "To the north lies the city of Elysium."
+
+# event at 29, 14, 0
+at 0 0xe906
+event for all once
+    message "Stashed on the shore are several small pebbles that look like old jewels. Dusting them off, they appear to be valuable."
+    gives 5 gems
+
+at 0 0xf002
+timed_events {
+    event "Opening Text" day 1 for red, green, pink humans
+        message "In the Sea of Prosperity, there is a group of pirates that have been plaguing shipping routes.  You have been given a small contingent of troops to take the northwestern island. From there you will cleanse this chain of islands of these accursed Corsairs. Good luck!"
+    event "Supplies" day 7 every 14 for red, green, pink humans
+        gives 1 mercury, 1 sulfur, 2 crystal, 1 gems, 5000 gold
+        message "A ship from the mainland brings supplies."
+}

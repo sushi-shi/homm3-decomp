@@ -1,0 +1,52 @@
+at 0 0x15f
+victory all_dwellings computers
+
+at 0 0x162
+loss standard
+
+at 0 0x1bb
+rumours {}
+
+# quest guard at 20, 44, 0
+at 0 0xf437
+quest_guard
+    wants level 10
+
+# quest guard at 49, 40, 0
+at 0 0xf458
+quest_guard
+    wants level 10
+
+# quest guard at 51, 17, 0
+at 0 0xf479
+quest_guard
+    wants level 10
+    proposal "None shall be allowed to pass save the most worthy of warriors.  You must be of the elite, those above 10th level, to enter this domain."
+
+# event at 20, 45, 0
+at 0 0x11367
+event for blue, tan, green, orange, purple, teal, pink once
+    message "The winds are fickled, as often are the Dendroids.  You must be careful, for many are hostile to you.  You must prove yourself worthy for them to honor you by serving in your forces."
+
+# quest guard at 24, 22, 0
+at 0 0x12589
+quest_guard
+    wants level 10
+    proposal "None shall be allowed to pass, save the most worthy of warriors.  You must be of the elite, those above 10th level, to enter this domain."
+
+at 0 0x12987
+timed_events {
+    event "Opening - Evil" day 1 for red, blue, tan, orange, purple, teal, pink humans
+        message "All the wood in your land has rotted.  Some logs lay here and there, but no usable supplies of wood remain.  Now the call has been sent out to locate another source of lumber.  That source has been discovered: Dendroids.\n\nThe wood produced by a living Dendroid is far more supple and sturdy than oak or maple.  You have been instructed to locate and conquer the many Dendroid villages dotting this river.  Be warned, the elves are their allies and sworn protectors.  Should they stop you, our cities will fall into decay."
+    event "Opening - Good" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "The minions of the dark fiery Inferno have been moving against the world for some time now, and they have been consuming all they survey with no regard for conservation.  Now they are beginning to run out of lumber.\n\nOur spies have learned that the shadowy alchemists of the Inferno plan to harvest the supple, sturdy flesh of Dendroids.  You must raise your armies and march against the dark lords invading this region to save the Dendroid villages along the banks of this river.  Good luck, and may the Light of Heaven shine upon thee."
+    event "Plague - Good" day 4 for blue, tan, green, orange, purple, teal, pink humans
+        gives -8 wood
+        message "Blight has ravaged this area.  The druids report that some sort of rot has infested the trees.  A cure may be discovered but not for some time, but perhaps one can be found in one of the Inferno towns."
+    event "Plague - Evil" day 4 for red, blue, tan, orange, purple, teal, pink humans
+        gives -8 wood
+        message "The rot affecting our trees has apparently spread to this region as well.  The need to capture those Dendroids has grown even more desperate."
+    event "Plague Hits" day 11 every 7 for all humans
+        gives -8 wood
+        message "The plague has hit us again.  More wood has rotted in the silos."
+}

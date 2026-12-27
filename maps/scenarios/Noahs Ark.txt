@@ -1,0 +1,169 @@
+at 0 0xd0
+victory all_dwellings or_standard computers
+
+at 0 0xd3
+loss standard
+
+at 0 0x104
+rumours {
+    rumour "Monster groups." "Some large monster groups will join any hero willing to take them along."
+    rumour "Underground." "The underground passages connect the creature dwellings, but beware - monsters abound!"
+}
+
+# event at 83, 66, 0
+at 0 0x2f1d9
+event for all computers once
+    message "A small clearing filled with ogres appears further down this trail.  They look bored, maybe they'll join you?"
+
+# event at 30, 88, 0
+at 0 0x2f2e1
+event for all computers once
+    message "The wyverns in this area look emaciated and not ready for a fight.  Maybe if you feed them they will join your army?"
+
+# event at 77, 26, 0
+at 0 0x2f400
+event for all computers once
+    message "The wolf riders look lost and ready for guidance.  Maybe they'll join a strong leader?"
+
+# event at 47, 22, 0
+at 0 0x2f6dc
+event for all computers once
+    message "The mages around the tower look more interested in studying then in fighting you."
+
+# event at 21, 35, 0
+at 0 0x2f7d8
+event for all once
+    message "The monks look like they may be willing to join your cause.  Maybe you should talk to them."
+
+# sign at 56, 83, 0
+at 0 0x30981
+sign "Guild gold.  Do not touch, what are you a thief?"
+
+# event at 8, 24, 1
+at 0 0x33d5b
+event for all computers once
+    message "The medusas eye you warily, but look like they might discuss terms."
+
+# event at 4, 65, 1
+at 0 0x33e51
+event for all computers once
+    message "The vampires look bloated, as if they had recently fed.  Perhaps if you talk to them they'll join your army."
+
+# event at 102, 100, 1
+at 0 0x34000
+event for all computers once
+    message "These hydras are chained to the floor.  If you release them maybe they'll join you."
+
+# event at 24, 12, 1
+at 0 0x34152
+event for all computers once
+    message "These gnolls look more like thieves.  Perhaps they'll join you in your quest for riches."
+
+# event at 5, 102, 1
+at 0 0x34556
+event for all computers once
+    message "The imps look like they are ready to play, not ready to fight."
+
+# event at 102, 52, 1
+at 0 0x34637
+event for all computers once
+    message "Looks like these dwarves mined all the gold in the area.  Maybe they'll join you for a share of the loot."
+
+# event at 51, 99, 1
+at 0 0x34a2b
+event for all computers once
+    message "The hounds in this cave look more playful then anything else."
+
+# monster at 94, 95, 1
+at 0 0x34c42
+monster 40 savage
+    message ""
+    gives 500 gold
+
+# sign at 95, 93, 1
+at 0 0x34c77
+sign "Skeleton battle grounds, beware!"
+
+# monster at 91, 94, 1
+at 0 0x34cab
+monster 45 savage
+    message ""
+    gives 15 sulfur, 700 gold
+
+# monster at 60, 98, 1
+at 0 0x34d88
+monster 40 savage
+    message ""
+    gives 800 gold
+
+# monster at 10, 59, 1
+at 0 0x34ed6
+monster 35 savage
+    message ""
+    gives 10 gems, 1000 gold
+
+# monster at 16, 57, 1
+at 0 0x34f0b
+monster 35 savage
+    message ""
+    gives 10 crystal, 1000 gold
+
+# monster at 10, 54, 1
+at 0 0x34f4c
+monster 40 savage
+    message ""
+    gives 600 gold
+
+# monster at 63, 93, 1
+at 0 0x34f81
+monster 40 savage
+    message ""
+    gives 15 mercury, 800 gold
+
+# monster at 70, 99, 1
+at 0 0x34fb6
+monster 55 savage
+    message ""
+    gives 15 ore, 700 gold
+
+# monster at 64, 15, 1
+at 0 0x3524b
+monster 35 savage
+    message ""
+    gives 500 gold
+
+# monster at 98, 97, 1
+at 0 0x352f2
+monster 35 savage
+    message ""
+    gives 1000 gold
+
+# monster at 91, 97, 1
+at 0 0x35333
+monster 45 savage
+    message ""
+    gives 25 gems, 250 gold
+
+# monster at 99, 94, 1
+at 0 0x35368
+monster 40 savage
+    message ""
+    gives 20 crystal, 400 gold
+
+# monster at 98, 24, 1
+at 0 0x35870
+monster 30 savage
+    message ""
+    gives 500 gold
+
+# monster at 53, 7, 1
+at 0 0x358b1
+monster 40 savage
+    message ""
+    gives 1200 gold
+
+at 0 0x363df
+timed_events {
+    event "Starting Info." day 1 for all humans computers
+        message "Scouts report that underground passages also connect the areas we need to reach, perhaps they could be used to take control of the creature dwellings sooner."
+}

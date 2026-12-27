@@ -1,0 +1,28 @@
+at 0 0xfe
+victory capture_town at 54, 53, 1
+
+at 0 0x104
+loss standard
+
+at 0 0x135
+rumours {}
+
+# artifact at 54, 57, 1
+at 0 0x3564d
+artifact
+    message ""
+    guards none
+
+# artifact at 54, 46, 1
+at 0 0x35678
+artifact
+    message ""
+    guards none
+
+at 0 0x37330
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "The layout of this strange chain of islands in the southern seas has led many to speculate that it was created by the ancients as a great calendar or some other fantastic device."
+    event "Intro part 2" day 1 for all humans
+        message "The arguments between astrologers over the region's true origins have become so heated in recent weeks that they have convinced you to go to war with your neighbors. Apparently, the last nation standing gets to write the history books."
+}

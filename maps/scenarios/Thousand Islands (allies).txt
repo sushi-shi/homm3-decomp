@@ -1,0 +1,74 @@
+at 0 0x19a
+victory defeat_hero at 59, 118, 0
+
+at 0 0x1a0
+loss standard
+
+at 0 0x1f2
+rumours {}
+
+# seer's hut at 61, 3, 0
+at 0 0x2be72
+seer
+    wants artifacts quiet_eye_of_the_dragon
+    reward artifact mystic_orb_of_mana
+
+# seer's hut at 23, 34, 0
+at 0 0x2c0f7
+seer
+    wants artifacts ambassadors_sash
+    reward artifact blackshard_of_the_dead_knight
+
+# seer's hut at 2, 43, 0
+at 0 0x2c546
+seer
+    wants artifacts blackshard_of_the_dead_knight
+    reward artifact boots_of_speed
+
+# seer's hut at 41, 54, 0
+at 0 0x31146
+seer
+    wants artifacts boots_of_speed
+    reward artifact breastplate_of_brimstone
+
+# seer's hut at 112, 68, 0
+at 0 0x31dea
+seer
+    wants artifacts breastplate_of_brimstone
+    reward artifact cape_of_velocity
+
+# seer's hut at 135, 102, 0
+at 0 0x32641
+seer
+    wants artifacts cape_of_velocity
+    reward artifact collar_of_conjuring
+
+# seer's hut at 136, 139, 0
+at 0 0x32a3d
+seer
+    wants artifacts collar_of_conjuring
+    reward artifact golden_bow
+
+# seer's hut at 8, 143, 0
+at 0 0x331ea
+seer
+    wants artifacts golden_bow
+    reward artifact lions_shield_of_courage
+
+# seer's hut at 144, 120, 0
+at 0 0x341e1
+seer
+    wants artifacts lions_shield_of_courage
+    reward artifact quiet_eye_of_the_dragon
+
+# seer's hut at 13, 16, 0
+at 0 0x34672
+seer
+    wants artifacts loins_of_legion
+    reward artifact ambassadors_sash
+
+at 0 0x3a4fb
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "For many generations the Norkko islands have been a peaceful friendly place to settle. Everything needed was at hand as long as everyone worked together to make these islands a small paradise, until now. On the southern islands Volcanoes are erupting and destroying entire islands. An evil wizard has decided to destroy the islands one by one by casting a spell to summon huge volcanoes. No one knows who this wizard is or what his motives are. The people of Norkko are in a panic and are sending their finest armies out to find and destroy this wicked wizard.  You have been chosen to represent your home island. Your advisor tells you that the volcanoes have hit the southern islands hard and there is not much left of them. You must find this evil wizard and destroy him. No one knows who or what he is. The only thing known about him is he carries two things. The Tome of Earth Magic and the Tome of Fire Magic. This wizard could be anyone so it is safest not to trust anyone. Go forth and save your land!  \n\n "
+}

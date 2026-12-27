@@ -1,0 +1,503 @@
+# map 0
+at campaign 0x160
+scenario
+    after 1
+    colour red
+    difficulty expert
+    region "You have risen through the ranks quickly, proving your worth and capabilities as a warrior and leader.  Now you challenge King Boragus for the Throne of Krewlod itself.  If you can defeat the powerful Boragus it will prove your battle skills and determination are unrivaled in all of Krewlod.  This one is to the death.  The winner rules."
+    prologue video 46 music 6 "Many respect King Boragus.  Many feel he is one of the greatest rulers Krewlod has ever known.  I do not know this king personally and I find his accomplishments unimpressive.  If he is to earn my respect, he will do so only when he stands over my grave."
+    epilogue video 47 music 6 "I have bathed in the blood of my enemies and sit upon the throne of Krewlod.  My reign begins now.  I am king."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        artifact lions_shield_of_courage for kilgor
+        building upgraded_dwelling_4
+        creatures 3 thunderbird for kilgor
+    }
+
+# map 1
+at campaign 0x487
+scenario
+    after 2
+    colour red
+    difficulty hard
+    region "Excellent work young one!  Now you and three others must compete for the chance to challenge the king.  Defeat them and their lieutenants in order to claim victory.  The three allies that helped you in the second mission will assist you in this one, good luck."
+    prologue video 45 music 7 "In the Festival of Life, those who fail, either die at the hands of their enemies, or by their own hand after capture.  I will be merciful toward my opponents.  I will take no prisoners."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        artifact sandals_of_the_saint for kilgor
+        creatures 5 cyclops for kilgor
+        building dwelling_6
+    }
+
+# map 2
+at campaign 0x6a8
+scenario
+    after 3
+    colour red
+    difficulty normal
+    region "This area is kept wild and is only culled every thirty years during the Festival of Life.  Each prospective is given a small section to clear and three allies to command in order to prove your capabilities as a leader.  In order to prove you are truly capable you must eliminate all creatures in this region, once this is completed you will have passed this test."
+    prologue video 44 music 2 "I have tamed a great beast.  Now I must tame the monsters of the land.  As the carnage grows, so does my power and bloodlust.  I will sit upon the throne of Krewlod.  Neither man or beast will stand in my way. "
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 8 ogre for kilgor
+        creatures 6 thunderbird for kilgor
+        creatures 30 orc_chieftain for kilgor
+    }
+
+# map 3
+at campaign 0x94f
+scenario
+    colour red
+    difficulty normal
+    region "The time has come for you to challenge the elders for leadership.  Like other young prospects of the tribe you must pass through three tests.  The first test is simple, kill an Ancient Behemoth.  For three generations the Ancient Behemoth Razor Claw has resisted attempts to kill it off, now it is your time to make the attempt.  Complete this simple task to continue with the festival of life."
+    prologue video 43 music 4 "Alongside my father I have killed Behemoth before, but never an Ancient Behemoth.  To contest the throne, I must slay one of these fearsome beasts.  I relish the encounter.  After I have slain this one, I will know how to subdue them.  Then I will employ them in my bloody ascension to kingship."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 5 cyclops for kilgor
+        creatures 1 behemoth for kilgor
+        creatures 4 roc for kilgor
+    }
+
+at 0 0x153
+victory standard
+
+at 0 0x154
+loss last_day 84
+
+at 0 0x1a4
+rumours {
+    rumour "Back way in." "There is a back way in to the king's castle, but its heavily guarded."
+}
+
+# hero at 63, 10, 0
+at 0 0xdfa6
+biography "Duke Winston Boragus grew to fame after single handedly slaying the Chieftain (and the Chieftains guards) of his village.  He quickly united other tribes under his through brutality and a quick wit. Shortly after his rise to power he easily won the Festival of Life thirty years ago.  Duke Boragus has an affinity for controlling ogres in battle so gets a bonus with them. "
+
+# quest guard at 66, 5, 0
+at 0 0xe3d2
+quest_guard
+    wants defeated_monster 2289842352
+    proposal "The guard at the post states that his favorite fishing hole has been invaded by a group of water elementals.  He will let the first person to clear out these elementals to pass through the gate."
+
+# monster at 55, 65, 0
+at 0 0x10c4a
+monster 18 hostile never_grows
+    identifier 3877292059
+    message ""
+    gives 10 sulfur, 1000 gold
+
+# monster at 63, 61, 0
+at 0 0x10c84
+monster 20 hostile never_grows
+    identifier 3877292060
+    message ""
+    gives 10 sulfur, 1000 gold
+
+# monster at 1, 26, 0
+at 0 0x13401
+monster 50 savage
+    identifier 1871092620
+    message "You laugh and point at the peasant horde guarding their measly earnings."
+
+# event at 63, 10, 0
+at 0 0x1351f
+event for blue, tan, green, orange, purple, teal, pink computers once
+    message "This is a special bonus for the King of Krewlod."
+    primary 7 attack, 7 defense, 4 power, 4 knowledge
+
+at 0 0x1396b
+timed_events {
+    event "Day 1 event." day 1 for all humans
+        message "All your opponents except Duke Boragus lie at your feet.  The final test in the Festival of Life begins for the throne of Krewlod.  This is it, the defeat of Duke Boragus will signal the rise of Kilgor the Mighty, King by his own sword.  Failure is not an option."
+    event "Day 1 cont" day 1 for all humans
+        message "You only have 3 months to defeat the Duke or he wins by default (He is the leader of Krewlod you know).  Hurry, for time is also the enemy!"
+    event "Duke sends a message." day 7 for all humans
+        message "Duke Boragus sends a message \"May the mightier warrior win, young one.  I will try not to humble you overmuch, if my three comrades don't do it first\""
+    event "Second message." day 14 for all humans
+        message "Duke Boragus sends another message \"Cowardice is not so bad in one such as you, suicide is always an option\""
+    event "Rebuttal." day 15 for all humans
+        message "You send back a rather scalding message to Duke Boragus telling him what he can do with his threats; hopefully this will keep him quiet."
+    event "no messages." day 25 for all humans
+        message "No more messages seem forthcoming, good. Now you can concentrate on taking the fool down."
+}
+
+at 1 0x215
+victory standard
+
+at 1 0x216
+loss hero at 85, 64, 0
+
+at 1 0x267
+rumours {
+    rumour "Artifact in middle" "A fine artifact awaits the first to reach the middle."
+    rumour "Dungeon city." "A dungeon city guarded by many dragons is rumored to be in the area."
+}
+
+# monster at 42, 53, 0
+at 1 0x2eeae
+monster 45 hostile never_grows
+    identifier 982427853
+    message ""
+    gives 1500 gold
+
+# monster at 42, 64, 0
+at 1 0x2ef00
+monster 40 aggressive
+    identifier 982427855
+    message ""
+    gives 1500 gold
+
+# monster at 60, 51, 0
+at 1 0x2ef3a
+monster 45 hostile never_grows
+    identifier 982427856
+    message ""
+    gives 1500 gold
+
+# monster at 62, 60, 0
+at 1 0x2ef74
+monster 45 hostile never_grows
+    identifier 982427857
+    message ""
+    gives 1500 gold
+
+# monster at 22, 10, 0
+at 1 0x32089
+monster 0 aggressive
+    identifier 2989016156
+    message ""
+    gives 2000 gold
+
+# monster at 12, 86, 0
+at 1 0x326a0
+monster 0 aggressive
+    identifier 921391493
+    message ""
+    gives 2000 gold
+
+# monster at 89, 16, 0
+at 1 0x32d29
+monster 0 savage never_flees
+    identifier 921391494
+    message ""
+    gives 2000 gold
+
+# artifact at 10, 105, 0
+at 1 0x33de1
+artifact
+    message "Soldiers from House Degab move to protect the book.  Do you wish to fight them?"
+    guards 50 orc_chieftain, 20 ogre
+
+# seer's hut at 92, 54, 0
+at 1 0x35576
+seer
+    wants artifacts tome_of_fire_magic
+    proposal "As you enter the hut an ancient looking battle mage looks up from the book he is reading.  \"Here for the War contest are you?\".  He cackles for a while. \" Well one of the dang fools stole one of my books, let me think...oh yeah the tome of fire magic, if you bring it back to me i'll give you a brood of Behemoths I've been breeding for years.\"  He pauses to study you for awhile. \" Well, what are you standing around for..find my book!"
+    reward creatures 10 behemoth
+
+# monster at 103, 102, 0
+at 1 0x35b60
+monster 0 aggressive
+    identifier 2989016153
+    message ""
+    gives 2000 gold
+
+at 1 0x3a6fd
+timed_events {
+    event "Day one event." day 1 for all humans
+        message "The third test begins.  The three opponents arrayed against you and each other are battle tested and strong, having been through similar tests.  If you overcome them you will have proven your mettle enough to challenge the king himself!"
+    event "House Telez message" day 3 for all humans
+        message "A message arrives from House Telez: \"Give up now, before we step on you like the pile of Orc dung you are\""
+    event "House Degab taunt" day 5 for all humans
+        message "House Degab sends you a message: \"Surrender to us now and we will give you a quick and painless death staked out upon the Anthill of Doom.  Otherwise a regular anthill will be your fate\""
+    event "House Vilmit message" day 7 for all humans
+        message "House Vilmit sends a message: \"<Ugh>..we crush you like bug you are..<Ugh>\""
+}
+
+at 2 0x18d
+victory standard
+
+at 2 0x18e
+loss last_day 112
+
+at 2 0x1db
+rumours {}
+
+# monster at 26, 40, 0
+at 2 0x18004
+monster 8 savage never_flees never_grows
+    identifier 654063968
+    message ""
+    gives 1000 gold
+
+# monster at 39, 30, 0
+at 2 0x1803e
+monster 8 savage never_flees never_grows
+    identifier 654063969
+    message ""
+    gives 1000 gold
+
+# monster at 39, 42, 0
+at 2 0x18078
+monster 8 savage never_flees never_grows
+    identifier 654063970
+    message ""
+    gives 1000 gold
+
+# artifact at 8, 55, 0
+at 2 0x182ee
+artifact
+    message "You save a swamp dweller from a couple of Dragonflies, in gratitude he gives you his spare axe."
+
+# artifact at 52, 61, 0
+at 2 0x18484
+artifact
+    message "You find a small Griffin's lair containing an axe and some eggs."
+
+# artifact at 71, 52, 0
+at 2 0x1853a
+artifact
+    message "You find an old barbarian in a cave and share some food and stories with him. In exchange for your hospitality he gives you his old (but extremely well made) shield."
+
+# monster at 54, 55, 0
+at 2 0x18cbb
+monster 14 savage never_flees never_grows
+    identifier 654064000
+    message ""
+    gives 5 crystal, 2500 gold
+
+# artifact at 36, 38, 0
+at 2 0x19c83
+artifact
+    message "An old speculum lies half-buried in the sand."
+
+# monster at 49, 43, 0
+at 2 0x19fbe
+monster 16 savage never_flees never_grows
+    identifier 654064039
+    message ""
+    gives 5 crystal
+
+# artifact at 68, 4, 0
+at 2 0x1a33c
+artifact
+    message "A strange man dressed in black throws an amulet to you, bows and then vanishes."
+
+# artifact at 69, 4, 0
+at 2 0x1a3a1
+artifact
+    message "It looks like a careless vampire left this lying about."
+
+# sign at 9, 60, 0
+at 2 0x1b9a5
+sign "Do not feed the Dragonflies."
+
+# sign at 5, 6, 0
+at 2 0x1b9d5
+sign "Use of \"Live\" wood in a campfire is prohibited."
+
+# sign at 54, 5, 0
+at 2 0x1ba54
+sign "Beware of Dog."
+
+# sign at 13, 26, 0
+at 2 0x1ba76
+sign "Cyclops area...always keep one eye open."
+
+# sign at 19, 50, 0
+at 2 0x1bab2
+sign "Manticores and Scorpicores, beware the sting! Armor is always a good repellent."
+
+# sign at 48, 54, 0
+at 2 0x1bb15
+sign "Behemoth area, if you stand really still they might not attack."
+
+# sign at 57, 63, 0
+at 2 0x1bb68
+sign "Griffin area, watch it, for they are known to eat horses."
+
+# sign at 30, 65, 0
+at 2 0x1bbb5
+sign "Orc tribe Kismit, intruders are neither welcome nor tolerated."
+
+# sign at 32, 10, 0
+at 2 0x1bc07
+sign "The Wolf Riders of Threth welcome you to your doom."
+
+# sign at 33, 38, 0
+at 2 0x1bc66
+sign "You are now in the territory of the Goblin tribe named Utopia. \"We eat Barbarians for breakfast\" is their motto."
+
+# sign at 67, 16, 0
+at 2 0x1bcea
+sign "Beware of Dog."
+
+# sign at 37, 23, 0
+at 2 0x1bd0c
+sign "Ogre tribe \"Plith\" welcomes you.."
+
+# artifact at 41, 38, 0
+at 2 0x1bdff
+artifact
+    message "An old retired warrior decides to give you one of his spare axes."
+
+# artifact at 67, 3, 0
+at 2 0x1c35d
+artifact
+    message "A note on the boots reads:  \"Dead men tell no tales\"."
+
+# monster at 46, 54, 0
+at 2 0x1c3f7
+monster 12 savage never_flees never_grows
+    identifier 654064034
+    message ""
+    gives 1100 gold
+
+# monster at 49, 49, 0
+at 2 0x1c629
+monster 15 savage never_flees never_grows
+    identifier 654064033
+    message ""
+    gives 5 crystal, 1000 gold
+
+# resource at 28, 25, 0
+at 2 0x1c96b
+resource 10
+    message "The vein of crystal you find seems especially thick."
+
+# sign at 33, 37, 1
+at 2 0x1d076
+sign "Beware! A woman's gaze can be deadly."
+
+at 2 0x1d0cd
+timed_events {
+    event "Lieutenants" day 1 for all humans
+        message "To prove your leadership three lieutenants are given for your command.  Use them wisely for they are the key to clearing this area.  You have been given four months to complete the task so do not waste any time!  Good hunting and good luck!"
+    event "Scout report1." day 3 for all humans
+        message "Scouts report there are many areas that have one type of creature: from Griffins to Wolf-Riders and many more.  The scouts seem to think, by the looks of it, that none of these creatures seem likely to join your army.  All of them seem truly \"wild.\""
+    event "Scout report 2." day 7 for all humans
+        message "Scouts report the three lieutenants seem to be trapped in their area by a border guard who wants the correct orders to let them pass.  Its up to you to find those orders."
+}
+
+at 3 0x1a2
+victory defeat_monster at 62, 5, 1 computers
+
+at 3 0x1a8
+loss last_day 84
+
+at 3 0x1f4
+rumours {
+    rumour "Spirits of the behemoth's victims." "It is said that the spirits of Razor Claw's past victims still roam his lair."
+    rumour "Underground" "Its rumored that Razor Claw lairs underground and keeps dragons as guard dogs."
+    rumour "Razor Claw with family." "Its rumored that Razor Claw sometimes hangs out with his family (a dozen other Behemoths), and sometimes he has Black Dragons as pets."
+}
+
+# artifact at 7, 2, 0
+at 3 0x16e81
+artifact
+    message "You save an old sailor from some Orcs and in gratitude he gives you his Speculum."
+
+# sign at 20, 48, 0
+at 3 0x1756b
+sign "You no use boat...boat belongs to Yog.  Touch and die!"
+
+# monster at 36, 68, 0
+at 3 0x17827
+monster 0 savage never_flees
+    identifier 654063921
+    message "The Guardsmen move to protect their school."
+
+# monster at 27, 21, 0
+at 3 0x17efd
+monster 20 compliant never_grows
+    identifier 654063932
+    message "You find a group of Ogres friendly to your home tribe."
+
+# artifact at 34, 2, 0
+at 3 0x1802a
+artifact
+    message "An old archer gives you one of his spare bows."
+
+# monster at 36, 11, 0
+at 3 0x1871d
+monster 20 compliant never_grows
+    identifier 654063946
+    message "Some renegade ogres decide it would be in their best interest not to fight you."
+
+# event at 43, 20, 0
+at 3 0x187d6
+event for all once
+    message "Ambush!"
+    guards 60 hobgoblin, 50 wolf_raider, 30 ogre
+
+# event at 33, 6, 0
+at 3 0x1884c
+event for all once
+    message "Ambush!"
+    guards 60 hobgoblin, 50 wolf_raider, 30 ogre
+
+# event at 30, 42, 0
+at 3 0x19155
+event for all once
+    message "A large group of friendly Hobgoblins suddenly boil out of the mountains and join you."
+    creatures 60 hobgoblin
+
+# event at 57, 3, 0
+at 3 0x1ae20
+event for all once
+    message "Black dragons swoop down and ask if they can join in your crusade to fight their long-time, hated enemy Razor Claw (They were once pets)."
+    creatures 6 black_dragon
+
+# event at 44, 33, 0
+at 3 0x1af0c
+event for all once
+    message "A large group of friendly Wolf Raiders suddenly appear out of the trees. "
+    creatures 50 wolf_raider
+
+# event at 4, 5, 0
+at 3 0x1afac
+event for all once
+    message "Scouts report a stronghold not far to the south (just follow the road), which would make a good first base of operation."
+    morale 1
+
+# monster at 44, 4, 0
+at 3 0x1b0cb
+monster 0 savage never_flees
+    identifier 654063937
+    message "The Gorgons seem to be drinking. They look up and decide a nice snack might also be in order."
+
+# sign at 54, 15, 0
+at 3 0x1b288
+sign "Remember Gor-al the Bold buried on this spot, he fought the Claw but the Claw won."
+
+# event at 20, 5, 0
+at 3 0x1b393
+event for all once
+    message "There seems to be a family of Ogre Mages here guarding three different artifacts.  They dare you to try and take them."
+
+# event at 68, 3, 0
+at 3 0x1b852
+event for all once
+    message "The stench of Razor Claw (worse then your average Behemoth stench) wafts up from the depths.  You also can hear other Behemoths below, perhaps his family (which is rather large from rumors) has decided to join him in his cave.  It does not matter,  they will all fall to your sword.  Unconsciously a shiver runs down your spine as you move toward the entrance.."
+
+# event at 64, 4, 1
+at 3 0x1ba4a
+event for all once
+    message "The angry spirits of the Ancient Behemoth's past victims rise up and attack you."
+    guards 60 wraith, 70 wight
+
+# monster at 62, 5, 1
+at 3 0x1bb99
+monster 16 savage never_flees never_grows
+    identifier 654063960
+    message "Razor Claw and his family attack!"
+
+at 3 0x1bc48
+timed_events {
+    event "Scout report 1." day 8 for all humans
+        message "Advanced scouts report that they found three ways past the mountains, one guarded by Cyclops, one by Rocs and the other guarded by Ogres. They did not check the inland sea, but rumors of a whirlpool abound."
+    event "Day 1 event." day 1 for all humans
+        message "The first test begins.  Razor Claw has been terrorizing this territory for generations; his reign is about to come to an end.  It will be a challenge just reaching him before time runs out and you are eliminated from the Festival of Life, but you are confident of victory over the beast."
+    event "Razor-Claws roar." day 14 every 14 for all humans
+        message "The vicious roar of Razor Claw tears through the countryside like flesh being torn from bone."
+}

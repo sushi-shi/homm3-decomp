@@ -1,0 +1,61 @@
+at 0 0x1c9
+victory standard
+
+at 0 0x1ca
+loss standard
+
+at 0 0x22b
+rumours {}
+
+# seer's hut at 17, 11, 0
+at 0 0x18a0b
+seer
+    wants creatures 10 mummy, 25 rogue
+    reward artifact tunic_of_the_cyclops_king
+
+# seer's hut at 21, 70, 0
+at 0 0x19068
+seer
+    wants creatures 10 mummy, 25 rogue
+    reward artifact buckler_of_the_gnoll_king
+
+# seer's hut at 67, 27, 0
+at 0 0x1a1ad
+seer
+    wants creatures 10 mummy, 25 rogue
+    reward artifact greater_gnolls_flail
+
+# seer's hut at 9, 21, 1
+at 0 0x1caae
+seer
+    wants creatures 44 halfling, 8 troll
+    reward artifact hellstorm_helmet
+
+# seer's hut at 33, 7, 1
+at 0 0x1d73a
+seer
+    wants creatures 60 halfling, 12 troll
+    reward artifact crown_of_dragontooth
+
+# seer's hut at 49, 59, 1
+at 0 0x1e850
+seer
+    wants creatures 44 halfling, 8 troll
+    reward artifact breastplate_of_brimstone
+
+# spell scroll at 66, 0, 1
+at 0 0x1fa8a
+scroll dimension_door
+    message "Just as you bend to pick up the old parchment you hear something move behind you.  Turning around, you notice some marksmen in the trees.  You are not really sure why, but you get the feeling that if you pick up the parchment they will attack.  Do you want to pick up the parchment?"
+    guards 25 marksman, 20 crusader, 15 zealot, 10 champion, 15 zealot, 20 crusader, 25 marksman
+
+at 0 0x1fd0a
+timed_events {
+    event "Intro" day 1 for all humans
+        message "It is your belief that the gods didn't abandon their people, but the people have abandoned their gods.  To bring the gods back, you and your ally must make the people believe in the gods again, by force if necessary. "
+    event "Conclusions" day 9 for all humans
+        message "It didn't take too long for you to realize the people will not bow down to a new god as easily as you might like. Fine, you tell yourself, if it's a war they want, it's a war they're going to get!"
+    event "Taxing..." day 16 every 7 for all humans
+        gives -10 wood, -3 mercury, -10 ore, -3 sulfur, -3 crystal, -3 gems, -2500 gold
+        message "Knowing that waging war is expensive, you hand over some resources to help speed things up."
+}

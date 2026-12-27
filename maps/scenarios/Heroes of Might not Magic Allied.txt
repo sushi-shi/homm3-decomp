@@ -1,0 +1,117 @@
+at 0 0x1a2
+victory standard
+
+at 0 0x1a3
+loss standard
+
+at 0 0x204
+rumours {}
+
+# seer's hut at 54, 46, 0
+at 0 0x1a3f2
+seer
+    wants artifacts lions_shield_of_courage
+    reward primary 16 attack
+
+# seer's hut at 52, 37, 0
+at 0 0x1a449
+seer
+    wants level 10
+    reward primary 11 defense
+
+# seer's hut at 23, 35, 0
+at 0 0x1a46f
+seer
+    wants resources 44 wood
+    reward primary 9 knowledge
+
+# resource at 0, 0, 0
+at 0 0x1b36a
+resource 0
+    message ""
+    guards 15 centaur_captain
+
+# seer's hut at 27, 55, 0
+at 0 0x1c131
+seer
+    wants artifacts centaurs_axe
+    reward primary 3 attack
+
+# seer's hut at 40, 59, 0
+at 0 0x1c8f5
+seer
+    wants artifacts endless_purse_of_gold
+    reward artifact endless_sack_of_gold
+
+# Pandora's box at 55, 63, 0
+at 0 0x1ca50
+box
+    message ""
+    guards 6 titan
+    creatures 7 titan
+
+# monster at 40, 37, 0
+at 0 0x1d0f9
+monster 0 aggressive
+    identifier 3311271761
+    message "\"If you care to pass, you'll have to get past us first!\""
+
+# monster at 49, 21, 0
+at 0 0x1d30f
+monster 0 savage never_flees
+    identifier 1473812999
+    message "Only one person shall pass here.  You are not that person."
+
+# monster at 32, 43, 0
+at 0 0x1d7a9
+monster 0 hostile never_flees
+    identifier 463256379
+    message "None shall pass here!"
+
+# seer's hut at 7, 1, 1
+at 0 0x20396
+seer
+    wants artifacts thunder_helmet
+    reward primary 12 knowledge
+
+# seer's hut at 25, 16, 1
+at 0 0x21032
+seer
+    wants artifacts vampires_cowl
+    reward artifact boots_of_speed
+
+# seer's hut at 59, 11, 1
+at 0 0x211ee
+seer
+    wants creatures 26 griffin
+    reward creatures 4 titan
+
+# seer's hut at 21, 41, 1
+at 0 0x21217
+seer
+    wants resources 100 wood
+    reward creatures 4 ancient_behemoth
+
+# seer's hut at 46, 29, 1
+at 0 0x21257
+seer
+    wants level 8
+    reward primary 11 attack
+
+at 0 0x21c7d
+timed_events {
+    event "Day 1 " day 1 for all humans
+        message "This beautiful land was once filled with sorcery and magic, harmony and peace.  That was twenty years ago, and much has changed since then.  After the good King Vandaine passed on, an evil sorcerer named Corthim, assumed his throne and rules the kingdom with an iron fist.  However, all of the towns in this land have been secretly training their sorcerers in hope they might defeat Corthim and change everything back to the old ways."
+    event "Day 2" day 2 for all humans
+        gives -2500 gold
+        message "A tax collector has delivered news of another tax hike from Corthim.  Henceforth all towns in this region shall pay 2500 gold pieces per week.  That's half again as much as you were paying before!  In a fit of rage you smash your fists on your desk and yell obscenities.  You know that if you don't pay Corthim, he will not kill you but make your entire city suffer eternally."
+    event "Tax Time" day 8 every 7 for all humans
+        gives -2500 gold
+        message "Know that your generous contributions will help bring better armies, better training and better weapons."
+    event "Takes all magic. " day 4 for all humans
+        message "You dig into you backpack and find the precious stone your grandfather, one of the greatest sorcerers to come out of this land, gave to you when you were a child.  You remember him telling you, \"My boy, as long as there is magic, this stone will bring you peace.  Just place it your hand and it will raise and hover.\"  You place the rock in your hand but it just sits there like an ordinary rock. This has never happened before!\nSuddenly a cloudy figure appears before you, and you instantly recognize it as Corthim.  You feel the rage build up inside of you as he speaks: \"I've been watching you and the others.  You all have quite an army of sorcerers hidden so nicely.  You're training them to defeat me, but your efforts will be to no avail.  You see I have done something extraordinary today.  Do see this vial?\"  He holds up a glass container.  \"It now contains all of the magic from this land.  As you have been building up your army, I have been siphoning the magic away.  You were fools to think I could be thwarted by magic when I am the greatest sorcerer in the land!\"\nAs the figure vanishes in to a cloud of smoke, you think to yourself, \"The only way to dethrone Corthim is by uniting the forces of all the land's towns and take him with might.\""
+    event "no compliance" day 16 for all humans
+        message "Everyone is finally over the initial shock of losing the land's magic.  The sorcerers have moved to a deserted town down south and started a chess league.  You have received messages from the other towns about uniting forces to dethrone Corthim, but they have not been positive.  King Vandaine was the only good king who could rule this land and make things the way they used to be.  Since he is gone, they believe any person to take his place will be no better than Corthim.  Some have chosen to fight to keep Corthim in charge.  Others are fighting to dethrone him.  As everyone fights among each other, Corthim grows more and more powerful."
+    event "Advice" day 24 for all humans
+        message "Your advisor has come up with a plan.  He suggests you should train as many troops as possible, defeat all of your neighboring towns and gain control of their resources and troops.  Once you have done this, you can declare war against Corthim.  He grows more powerful every day, so the quicker you act, the better your chances are."
+}

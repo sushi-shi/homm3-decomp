@@ -1,0 +1,76 @@
+at 0 0x194
+victory standard
+
+at 0 0x195
+loss standard
+
+at 0 0x1df
+rumours {
+    rumour "Deity of fire." "It is said that the Deity of Fire himself is helping Hell."
+}
+
+# town at 12, 102, 0
+at 0 0x2d7df
+town_events {
+    event "Creatures rally." day 7 every 7 for blue, green, orange, purple, teal, pink humans computers
+        message "The local creatures rally to your side as they find out that Hell has a really high tax rate and they would rather not be paying them."
+        grows 20 dwelling_1, 15 dwelling_2, 10 dwelling_3, 5 dwelling_4
+    event "Increase the tax a little." day 7 every 7 for blue, green, orange, purple, teal, pink humans computers
+        gives 3000 gold
+        message "To help pay for the new creatures you raise the taxes a little."
+}
+
+# quest guard at 50, 75, 0
+at 0 0x2fd9c
+quest_guard
+    wants resources 4000 gold
+    proposal "Four thousand gold must be paid for the purchase of this town."
+    progress "Since you have not brought 4000 Gold, you obviously do not want this castle."
+    completed "The guards here are charging for this castle.  They will let you have it for 4000 Gold.  Do you wish to pay?"
+
+# sign at 5, 44, 0
+at 0 0x32a2a
+sign "Welcome to HELL!\nEnjoy your stay."
+
+# sign at 21, 45, 0
+at 0 0x32a5f
+sign "Welcome to HELL!\nEnjoy your stay."
+
+# sign at 63, 50, 0
+at 0 0x32a94
+sign "Welcome to HELL!\nCan't stand the heat, get out of kitchen (i.e. Hell)."
+
+# sign at 96, 43, 0
+at 0 0x32aee
+sign "Welcome to HELL!\nEnjoy your stay."
+
+# sign at 49, 42, 0
+at 0 0x32b23
+sign "Welcome to HELL!\nEnjoy your stay."
+
+# sign at 51, 76, 0
+at 0 0x3306c
+sign "Town for sale... first come first serve (A small fee is required for first purchase)."
+
+# ocean bottle at 64, 69, 0
+at 0 0x33530
+sign "Hell hath no fury like a woman scorned."
+
+# town at 101, 101, 0
+at 0 0x34403
+town_events {
+    event "Creatures rally." day 7 every 7 for tan, green, orange, purple, teal, pink humans computers
+        message "The local creatures rally to your side as they find out that Hell has a really high tax rate and they would rather not be paying them."
+        grows 20 dwelling_1, 15 dwelling_2, 10 dwelling_3, 5 dwelling_4
+    event "Increase the tax a little." day 7 every 7 for tan, green, orange, purple, teal, pink humans computers
+        gives 3000 gold
+        message "To help pay for the new creatures you raise the taxes a little."
+}
+
+at 0 0x3892a
+timed_events {
+    event "Hell's advisors." day 2 for all humans
+        message "Spies report that Hell has snuck over some 'advisors' to try to 'convince' you that their offer to buy you out is your only option."
+    event "Another enemy" day 1 for all humans
+        message "It goes from bad to worse... not only is Hell trying to take your land but your long time enemy from the snow covered lands next to you has also decided to start a war with you.  Will you be able to fend off both opponents?"
+}
