@@ -64,7 +64,7 @@ void TMonsterPropsGeneralPage::onInit()
     _m_quantityEdit.setLimit(TDigits<TMonster::s_kMaxQuantity>::getDigits());
     _m_quantitySpin.setRange(1, TMonster::s_kMaxQuantity);
     if (_m_quantityChoice) {
-        _m_quantityEdit.setText(to_string(_m_quantity));
+        _m_quantityEdit.setText(to_string(i32(_m_quantity)));
     } else {
         _m_quantityEdit.setText("");
         _m_quantitySpin.enable(false);

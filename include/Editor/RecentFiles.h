@@ -34,6 +34,7 @@ public:
     void remove(const std::string& pathName);
 
 private:
+    void _erase(const std::string& pathName);
     void _write() const;
 
     std::string _m_key;

@@ -14,6 +14,8 @@
 // a game the test is skipped (exit status 77).
 #include <stdlib.h>
 
+#include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -928,6 +930,13 @@ void testCommands(const std::string& dataFolder)
     });
     then([&] { frame.onFileDropped(gem); });
     then([&] { checkEqual(frame.title(), "Gem.h3c" + appTitle, "a file can be dropped on the window"); });
+    then([&] {
+        doc.SetModifiedFlag();
+        std::string shouted = gem;
+        std::transform(shouted.begin(), shouted.end(), shouted.begin(), [](unsigned char letter) { return std::toupper(letter); });
+        frame.onFileDropped(shouted);
+    });
+    then([&] { check(frame.title() == "Gem.h3c" + appTitle && doc.IsModified(), "the open file in other letters stays open"); });
 
     // --- The rest of the menus, and the end
     command(ID_APP_ABOUT);

@@ -52,7 +52,7 @@ void TEditCreatureStackDlg::onInit()
     }
     _m_typeCombo.select(_m_typeCombo.itemWith(_m_stack.getCreatureType()));
     _m_quantityEdit.setLimit(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
-    _m_quantityEdit.setText(std::to_string(_m_stack.getQuantity()));
+    _m_quantityEdit.setText(std::to_string(i32(_m_stack.getQuantity())));
     _m_quantitySpin.setRange(1, TCreatureStack::s_kMaxQuantity);
 }
 

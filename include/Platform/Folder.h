@@ -36,6 +36,10 @@ void PLATFORM_CALL closeFind(intptr_t search);
 bool PLATFORM_CALL fileExists(const char* path);
 bool PLATFORM_CALL deleteFile(const char* path);
 
+// Whether two names are of one file. They can differ in the case of the letters
+// where the system does not mind it.
+bool PLATFORM_CALL isSameFile(const char* path, const char* other);
+
 // Whether the file is one of the installed game's, which the game only reads.
 bool PLATFORM_CALL fileIsInstalled(const char* path);
 

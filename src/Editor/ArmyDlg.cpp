@@ -203,7 +203,7 @@ void TArmyDlg::onInit()
         stack.m_quantitySpin.setRange(1, TCreatureStack::s_kMaxQuantity);
         if (_m_army[stackNum].getCreatureType() != eCreatureNone) {
             _m_numOccupiedStacks++;
-            stack.m_quantityEdit.setText(std::to_string(_m_army[stackNum].getQuantity()));
+            stack.m_quantityEdit.setText(std::to_string(i32(_m_army[stackNum].getQuantity())));
         } else {
             stack.m_quantitySpin.enable(false);
             stack.m_quantityEdit.setText("");
@@ -240,7 +240,7 @@ void TArmyDlg::onEnable(bool bEnable)
             typeCombo.select(typeCombo.itemWith(stack.m_creatureType));
             if (stack.m_creatureType != eCreatureNone) {
                 assert(_m_aStackData[stackNum].m_quantity > 0);
-                stack.m_quantityEdit.setText(std::to_string(stack.m_quantity));
+                stack.m_quantityEdit.setText(std::to_string(i32(stack.m_quantity)));
                 stack.m_quantityEdit.enable();
                 stack.m_quantitySpin.enable();
             } else {

@@ -154,7 +154,7 @@ bool TMapEditorApp::_loadDocument(const std::string& pathName)
 // It asks a second time if there are changes, and only Cancel keeps the map.
 bool TMapEditorApp::_openDocument(const std::string& pathName)
 {
-    if (pathName == _m_document.getPathName())
+    if (platform::isSameFile(pathName.c_str(), _m_document.getPathName().c_str()))
         return true;
     if (!saveModifiedMap(&_m_document) || !_loadDocument(pathName)) {
 #if HOMM3_FIX_BUGS

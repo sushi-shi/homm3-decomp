@@ -1,5 +1,6 @@
 // Folder.h over the game's two roots (../Files.h).
 #include "Platform/Folder.h"
+#include "Platform/File.h"
 
 #include "../Files.h"
 #include "../Host.h"
@@ -15,6 +16,7 @@
 #include <system_error>
 #include <vector>
 
+#include <strings.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
 
@@ -84,6 +86,13 @@ void platform::closeFind(intptr_t search)
 bool platform::fileExists(const char* path)
 {
     return files::forReading(path).has_value();
+}
+
+bool platform::isSameFile(const char* path, const char* other)
+{
+    std::error_code error;
+    return std::strcmp(path, other) == 0
+        || (strcasecmp(path, other) == 0 && std::filesystem::equivalent(systemPathOf(path), systemPathOf(other), error));
 }
 
 // Only the player's own files; the installed game stays as it is.

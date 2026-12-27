@@ -448,6 +448,12 @@ private:
             m_keyModifiers = (event.key.mod & SDL_KMOD_SHIFT ? u32{ kShift } : 0)
                 | (event.key.mod & SDL_KMOD_CTRL ? u32{ kControl } : 0)
                 | (event.key.mod & SDL_KMOD_ALT ? u32{ kAlt } : 0);
+        // Option on a Mac and AltGr type characters. An accent alone is edited
+        // until its letter follows.
+        if (event.type == SDL_EVENT_KEY_DOWN)
+            m_hasKeyTyped = false;
+        if (event.type == SDL_EVENT_TEXT_INPUT || (event.type == SDL_EVENT_TEXT_EDITING && event.edit.text[0] != '\0'))
+            m_hasKeyTyped = true;
         // A letter outside an edit. SDL's number of a key is the character it
         // has without Shift.
         if (event.type == SDL_EVENT_KEY_DOWN && !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)))
@@ -489,6 +495,8 @@ private:
             if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_F1 + number)))
                 press(static_cast<Key>(static_cast<i32>(Key::F1) + number));
         if (modifiers & (kControl | kAlt)) {
+            if (m_hasKeyTyped)
+                return;
             for (i32 letter = 0; letter < 26; ++letter)
                 if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_A + letter)))
                     press(static_cast<Key>('A' + letter));
@@ -857,6 +865,8 @@ private:
     std::deque<i32> m_clicks;
     // Those of the last key that went down.
     u32 m_keyModifiers = 0;
+    // Whether that key typed a character.
+    bool m_hasKeyTyped = false;
     bool m_hasMainWindow = false;
     bool m_menuOpen = false;
     i32 m_pointedCommand = 0;

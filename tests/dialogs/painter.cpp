@@ -36,7 +36,13 @@ void checkTroops(WindowPainter& window)
     hand.then([&] { hand.text("4x2"); });
     hand.then([&] {
         checkEqual(quantity.text(), "42", "digits arrive in it, letters do not");
-        hand.text("12345");
+        // Option on a Mac types, and T is the letter of the list of creatures.
+        hand.key(SDLK_T, SDL_KMOD_LALT);
+        hand.text("1");
+    });
+    hand.then([&] {
+        check(quantity.hasFocus() && quantity.text() == "421", "a key that types is no mnemonic");
+        hand.text("2345");
     });
     hand.then([&] {
         checkEqual(quantity.text(), "4212", "nor more of them than the limit");

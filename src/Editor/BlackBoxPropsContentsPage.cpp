@@ -586,7 +586,7 @@ void TPrimarySkillBonusesDlg::onInit()
     Dialog::onInit();
     for (u32 skill = 0; skill < kNumPrimarySkills; skill++) {
         _m_aSkillControls[skill].m_pEdit->setLimit(TDigits<TPrimarySkillBonuses::s_kMax>::getDigits());
-        _m_aSkillControls[skill].m_pEdit->setText(to_string(_m_primarySkillBonuses.get(TPrimarySkill(skill))));
+        _m_aSkillControls[skill].m_pEdit->setText(to_string(i32(_m_primarySkillBonuses.get(TPrimarySkill(skill)))));
         _m_aSkillControls[skill].m_pSpin->setRange(0, TPrimarySkillBonuses::s_kMax);
     }
 }
@@ -1124,7 +1124,7 @@ bool TSpellsDlg::OnListKey(dialogs::KeyPress press)
 }
 
 // A list row: the creature's name, a tab, then the quantity.
-static string getCreatureStackText(TCreatureType creature, u32 quantity)
+static string getCreatureStackText(TCreatureType creature, i32 quantity)
 {
     return string(akCreatureTypeTraits[creature].m_name) + "\t" + to_string(quantity);
 }

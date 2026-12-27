@@ -449,7 +449,7 @@ void TRewardResourceDlg::setReward(const TSeersHut::TRewardResource& reward)
 {
     _m_type = reward.getType();
     _m_typeCombo.select(_m_typeCombo.itemWith(_m_type));
-    _m_quantityEdit.setText(std::to_string(reward.getQuantity()));
+    _m_quantityEdit.setText(std::to_string(i32(reward.getQuantity())));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardResourceDlg::getReward() const
@@ -663,7 +663,7 @@ void TRewardCreatureDlg::setReward(const TSeersHut::TRewardCreature& reward)
 {
     _m_creatureStack = reward.getCreatureStack();
     _m_creatureCombo.select(_m_creatureCombo.itemWith(_m_creatureStack.getCreatureType()));
-    _m_quantityEdit.setText(std::to_string(_m_creatureStack.getQuantity()));
+    _m_quantityEdit.setText(std::to_string(i32(_m_creatureStack.getQuantity())));
 }
 
 std::auto_ptr<TSeersHut::TReward> TRewardCreatureDlg::getReward() const

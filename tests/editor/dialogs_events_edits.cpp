@@ -709,6 +709,13 @@ void monsterGeneral(Script& script)
               && monster.object<TMonster>().getDisposition() == TMonster::eDispositionCompliant,
           "any number of compliant monsters");
 
+    // The map of another program can have such a number.
+    monster.model<TMonster>().setQuantity(u32(-5));
+    monster.confirm([](Dialog& front) {
+        check(textOf(turnTo(front, kGeneral), IDC_QUANTITY_EDIT) == "-5", "a number below 0 has its sign");
+        press(front, IDCANCEL);
+    });
+
     Subject old(script, "a monster of the first game", plain<TMonster>(GAME_VERSION_ROE));
     old.keep([](Dialog& front) {
         check(cannotType(turnTo(front, kGeneral), IDC_MESSAGE_EDIT, std::string(TMonster::s_kMaxMessageLen + 1, 'x')),

@@ -149,7 +149,7 @@ void TCampaignEditorApp::_newDocument()
 // the campaign.
 bool TCampaignEditorApp::OpenDocumentFile(const string& pathName)
 {
-    if (pathName == _m_document.GetPathName())
+    if (platform::isSameFile(pathName.c_str(), _m_document.GetPathName().c_str()))
         return true;
     if (!_m_document.SaveModified() || !_m_document.OnOpenDocument(pathName)) {
 #if HOMM3_FIX_BUGS

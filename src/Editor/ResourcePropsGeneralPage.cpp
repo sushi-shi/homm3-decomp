@@ -53,7 +53,7 @@ void TResourcePropsGeneralPage::onInit()
     _m_quantityEdit.setLimit(TDigits<TGameResource::s_kMaxQuantity>::getDigits());
     _m_quantitySpin.setRange(1, kMaxSpinQuantity);
     if (_m_quantityChoice) {
-        _m_quantityEdit.setText(to_string(_m_quantity));
+        _m_quantityEdit.setText(to_string(i32(_m_quantity)));
     } else {
         _m_quantityEdit.setText("");
         _m_quantitySpin.enable(false);
