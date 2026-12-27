@@ -7,6 +7,8 @@ namespace dialogs {
 namespace {
 
 enum { kMargin = 16, kSignSize = 32, kWidest = 440, kButtonWidth = 100, kButtonHeight = 28, kButtonGap = 8 };
+// The title stands in the middle between the cross and as much room before it.
+enum { kCross = 32 };
 
 const DialogTemplate kBox = { 0, "messageBox", 0, 0, 0, "", {} };
 const DialogTemplate kBoxWithoutCancel = { 0, "messageBox", 0, 0, kNoClose, "", {} };
@@ -48,7 +50,8 @@ public:
         const i32 left = sign == Sign::None ? static_cast<i32>(kMargin) : 2 * kMargin + kSignSize;
         const std::vector<i32> ids = idsOf(buttons);
         const i32 row = static_cast<i32>(ids.size()) * (kButtonWidth + kButtonGap) - kButtonGap;
-        const i32 width = std::max(left + textWidth, kMargin + row) + kMargin;
+        const i32 titleWidth = Desktop::current().painter().textWidth(title);
+        const i32 width = std::max({ left + textWidth + kMargin, kMargin + row + kMargin, titleWidth + 2 * kCross });
         const i32 buttonTop = kMargin + std::max(textHeight, signHeight) + kMargin;
         if (sign != Sign::None)
             adopt(makeControl({ Kind::Symbol, IDC_STATIC, {}, 0, signOf(sign) }))
