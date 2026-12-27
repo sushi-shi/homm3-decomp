@@ -1,7 +1,6 @@
 #include <assert.h>
 #include <limits>
 #include <string.h>
-#pragma hdrstop
 
 #include "csprite.h"
 #include "Platform/Pcx.h"

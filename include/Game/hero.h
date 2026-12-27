@@ -773,10 +773,8 @@ inline bool hero::SpellIsAvailable(i32 spell) const
 //   +------+----+--------+-----------+--------+
 // A hero has private members, so C++ leaves offsetof to the compiler. All of
 // ours give the member's place.
-#ifdef __clang__
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Winvalid-offsetof"
-#endif
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 struct THeroRecord {
     enum { BIOGRAPHY_SIZE = 16 };
     u8 m_head[offsetof(hero, id)];
@@ -802,9 +800,7 @@ inline hero& hero::operator=(const THeroRecord& record)
     memcpy(bytes + sizeof(hero) - sizeof(record.m_tail), record.m_tail, sizeof(record.m_tail));
     return *this;
 }
-#ifdef __clang__
-#pragma clang diagnostic pop
-#endif
+#pragma GCC diagnostic pop
 
 #pragma pack(pop)
 

@@ -167,8 +167,8 @@ add_test(NAME language_maps
           "--work=${CMAKE_CURRENT_BINARY_DIR}/language_maps")
 set_tests_properties(language_maps PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3000)
 
-# The sizes and offsets of the game's records, as the Win32 C++17 build
-# checks them: saved games and maps depend on Visual C++'s layout.
+# The sizes and offsets of the game's records: saved games and maps depend
+# on Visual C++'s layout.
 add_library(homm3_engine_types OBJECT "${PROJECT_SOURCE_DIR}/tests/engine_types.cpp"
   "${PROJECT_SOURCE_DIR}/tests/record_layouts.cpp")
 homm3_game_cpp(homm3_engine_types)

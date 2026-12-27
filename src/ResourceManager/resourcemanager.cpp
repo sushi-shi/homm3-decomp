@@ -26,8 +26,6 @@
 #include "cspriteframe.h"
 #include "resourcemanager_sprite_headers.h"
 #include "csprite.h"
-
-#pragma hdrstop
 #include "resourcemanager_archive.h"
 #include "autoarrayptr.h"
 #include "resourceptr.h"

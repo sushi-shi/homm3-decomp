@@ -5,20 +5,7 @@
 #include "DC_precompiledheaders.h"
 #include "town_type.h"
 
-#ifdef min
-#undef min
-#endif
-#ifdef max
-#undef max
-#endif
-
 #include <vector>
-
-// Other libraries use the definitions in DC_precompiledheaders.h.
-#if defined(_MSC_VER) && _MSC_VER <= 1200
-using std::_cpp_max;
-using std::_cpp_min;
-#endif
 
 void DebugOut(char* format, ...);
 
@@ -53,10 +40,9 @@ inline double min(double a, double b)
     return _cpp_min(a, b);
 }
 
-// VC6 ranks every integer to int conversion above integer to double, so
-// it gives any two integers to the int overloads. Other compilers find
-// those calls ambiguous; these templates make the same choice for them.
-#if !defined(_MSC_VER)
+// The original's compiler, VC6, ranks every integer to int conversion above
+// integer to double, so it gives any two integers to the int overloads. C++
+// finds those calls ambiguous; these templates make VC6's choice.
 template <class T> struct vc6_integer {};
 template <> struct vc6_integer<bool> { typedef i32 type; };
 template <> struct vc6_integer<char> { typedef i32 type; };
@@ -80,7 +66,6 @@ inline typename vc6_integer<A>::type min(A a, B b, typename vc6_integer<B>::type
 {
     return min(static_cast<i32>(a), static_cast<i32>(b));
 }
-#endif
 
 // The middle argument is the value being clamped. At either endpoint
 // an equal value keeps its own reference.
