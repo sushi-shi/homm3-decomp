@@ -2077,6 +2077,10 @@ void TMapView::OnUpdateToolsEraseFill(CCmdUI* pCmdUI)
 // up for undo, commit the copy, give the obstacle mask a second layer or
 // take it away to match the map, and leave the underground if the map
 // lost it.
+//
+// Retail bug: DoModal's result is not looked at. The page of the heroes counts
+// as modified as soon as a hero's properties were changed, so after Cancel the
+// unchanged map still gets an undo step and the question whether to save it.
 VA(0x00483547, 0x110)
 void TMapView::OnToolsMapSpecifications()
 {
@@ -3114,6 +3118,9 @@ void TMapView::OnUpdateToolsObstaclesAreaFill(CCmdUI* pCmdUI)
 // random map generator's decoration pass, at the map's version, over each
 // layer with painted tiles, replacing the objects that lie wholly in the
 // area, then clear the mask and repaint the map.
+//
+// Retail bug: the document does not count as modified. A map that was just
+// opened or saved closes without the question whether to save the obstacles.
 VA(0x00484d9f, 0x187)
 void TMapView::OnToolsObstaclesPlace()
 {

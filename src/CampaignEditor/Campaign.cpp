@@ -1145,6 +1145,10 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // playable player; starting hero choices drop heroes the map does not offer.
 // Options left without a choice become an empty bonus list.
 //
+// Retail bug: a bonus for the hero generated at the main town is always
+// lost. Its number, kGeneratedHero, is looked for among the player's own
+// heroes too, so even reading the same map again drops the bonus.
+//
 // Evidence: Each option type is tested before the stored pointer is
 // reloaded. The player search uses an unsigned bound, then a signed result
 // check; the choice repair stores both fields of TChoice; the nonconst

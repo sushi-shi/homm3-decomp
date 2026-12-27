@@ -129,6 +129,11 @@ void TMonsterPropsGeneralPage::OnOK()
 
 // A typed 0 switches to a random quantity; a quantity over the maximum is
 // lowered to it.
+//
+// Retail bug: showing the random quantity puts the page's other fields back
+// too. A message, disposition or flag changed since the page came to the
+// front, or since the last change between a random and a custom quantity, is
+// lost.
 VA(0x00489780, 0xbd)
 void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
 {
