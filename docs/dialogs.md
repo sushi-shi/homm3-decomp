@@ -274,6 +274,19 @@ same release. The nixpkgs of the flake has 1.91.4, which cannot break the
 long lines in an edit; the painter also needs the order of arguments that
 1.92.8 brought. The browser build leaves the dialogs out for now.
 
+**Their licences** ask for their text with every copy of a program. The build
+puts both texts in `licences` of its folder:
+
+| Copy | The texts |
+| --- | --- |
+| `nix build .#map-editor` and `.#campaign-editor` | `share/licenses` of the package |
+| `nix build .#map-editor-windows` and `.#campaign-editor-windows` | `licences` beside the program |
+| `nix run .` | `build/windows/licences` |
+| [tools/windows/build.sh](../tools/windows/build.sh) | `build/windows/licences` |
+| an application of the Mac | inside, `Contents/Resources/licences` |
+
+Give them along with a program that you copy by hand.
+
 ## The gallery
 
 `dialog_gallery` shows any dialog as its table has it, with made-up items in

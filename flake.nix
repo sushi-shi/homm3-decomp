@@ -210,11 +210,17 @@
         '';
       };
       heroes3 = linuxProgram { pname = "heroes3"; target = "Heroes3"; file = "Game/heroes3"; };
-      # The two editors (docs/editors.md).
-      mapEditor = linuxProgram {
+      # The two editors (docs/editors.md), with the licences that ask for their
+      # text with every copy.
+      linuxEditor = arguments: (linuxProgram arguments).overrideAttrs (program: {
+        installPhase = program.installPhase + ''
+          install -Dm644 -t "$out/share/licenses/${arguments.pname}" licences/*
+        '';
+      });
+      mapEditor = linuxEditor {
         pname = "heroes3-map-editor"; target = "MapEditor"; file = "Editor/heroes3-map-editor";
       };
-      campaignEditor = linuxProgram {
+      campaignEditor = linuxEditor {
         pname = "heroes3-campaign-editor"; target = "CampaignEditor"; file = "CampaignEditor/heroes3-campaign-editor";
       };
 
@@ -313,6 +319,8 @@
           install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
           install -Dm755 -t "$mapEditor/bin" "build/Editor/Heroes III Map Editor.exe"
           install -Dm755 -t "$campaignEditor/bin" "build/CampaignEditor/Heroes III Campaign Editor.exe"
+          install -Dm644 -t "$mapEditor/bin/licences" build/licences/*
+          install -Dm644 -t "$campaignEditor/bin/licences" build/licences/*
           mkdir -p "$tests/bin"
           cp build/tests/*.exe build/Dialogs/tests/*.exe "$tests/bin/"
           for program in "$out"/bin/*.exe "$mapEditor"/bin/*.exe "$campaignEditor"/bin/*.exe "$tests"/bin/*.exe; do
@@ -485,12 +493,14 @@
           install -m755 "${windows}/bin/Heroes III.exe" \
             "${windows.mapEditor}/bin/Heroes III Map Editor.exe" \
             "${windows.campaignEditor}/bin/Heroes III Campaign Editor.exe" build/windows/
+          install -Dm644 -t build/windows/licences ${windows.mapEditor}/bin/licences/*
           echo "Built ${heroes3}/bin/heroes3 (nix run .#play)"
           echo "Built ${mapEditor}/bin/heroes3-map-editor (nix run .#map-editor)"
           echo "Built ${campaignEditor}/bin/heroes3-campaign-editor (nix run .#campaign-editor)"
           echo "Built build/windows/Heroes III.exe"
           echo "Built build/windows/Heroes III Map Editor.exe"
           echo "Built build/windows/Heroes III Campaign Editor.exe"
+          echo "The licences in build/windows/licences belong to every copy of the editors"
         '';
       };
     in {

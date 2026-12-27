@@ -5,6 +5,9 @@ run on Linux and Windows, and need no MFC and no Windows below them
 ([porting](porting.md)). They have the original's dialogs, rules and names. The
 Mac's build has them too, but nobody has tried that yet.
 
+Their windows are drawn with Dear ImGui and the font Source Sans 3. The
+[licences of both](dialogs.md#the-font-and-dear-imgui) go with every copy.
+
 ## Where their pictures and words come from
 
 Neither is in this repository. The editors read both from the player's

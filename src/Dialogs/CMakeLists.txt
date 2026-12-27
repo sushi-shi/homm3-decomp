@@ -65,6 +65,17 @@ const unsigned char kFont[] = {
 const int kFontSize = sizeof(kFont);
 ")
 
+# The licences of both ask for their text with every copy of a program. The
+# packages take the folder; an application of the Mac has it inside.
+set(HOMM3_LICENCES "${PROJECT_BINARY_DIR}/licences" CACHE INTERNAL "The licence texts of the editors")
+configure_file("${HOMM3_IMGUI}/LICENSE.txt" "${HOMM3_LICENCES}/Dear ImGui.txt" COPYONLY NO_SOURCE_PERMISSIONS)
+configure_file(Fonts/OFL.txt "${HOMM3_LICENCES}/Source Sans 3.txt" COPYONLY NO_SOURCE_PERMISSIONS)
+function(homm3_licences target)
+  set(texts "${HOMM3_LICENCES}/Dear ImGui.txt" "${HOMM3_LICENCES}/Source Sans 3.txt")
+  target_sources(${target} PRIVATE ${texts})
+  set_source_files_properties(${texts} PROPERTIES MACOSX_PACKAGE_LOCATION Resources/licences)
+endfunction()
+
 add_library(DialogPainter STATIC
   ImGui/Canvas.cpp
   ImGui/CanvasPainter.cpp
