@@ -26,8 +26,8 @@ enum EMPExtendedType {
 // an AI turn. Other modes use the fixed local slot.
 extern eNetGameType iMPNetProtocol;
 
-struct _DPCOMPORTADDRESS;
-bool InitRemote(eNetGameType iMPType, const char* sUserName);
-bool InitConnection(char* IpAddressOrPhoneNbr, _DPCOMPORTADDRESS* comportInfo);
+void InitRemote(eNetGameType iMPType, const char* sUserName);
+// address: the computer to look for sessions on, or NULL.
+bool InitConnection(const char* address);
 
 #endif

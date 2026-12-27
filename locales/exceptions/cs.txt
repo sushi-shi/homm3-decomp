@@ -31,7 +31,6 @@ random_map\..*	same	left in English
 startup\..*	same	the messages of a failed start, left in English
 exit\.error\..*	same	the messages of a crash, left in English
 save\.default_name	same	a file name, left in English
-network\..*	same	left in English; the port has no network play
 resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
 map\.error\..*	same	a damaged map, named for its author; the release has it in English
 town\.view\.income	same	seen only with the cheat that shows all towns; left in English

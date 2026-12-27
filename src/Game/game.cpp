@@ -985,7 +985,7 @@ void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 }
 
 // Never called.
-// Copy the name and DirectPlay ID back to the lobby record.
+// Copy the name and network ID back to the lobby record.
 void playerData::GetNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 {
     strcpy(pNetPlayerInfo->sName, cName);
@@ -7960,14 +7960,14 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
             logFile.Log("Timeout sending save game [%d]",
                         retryCount);
             if (retryCount > 1) {
-                NormalDialog((*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
+                NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_SEND_RETRY_PROMPT],
                              NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
                     done = true;
                     if (inGame && iToWho != NET_MESSAGE_RECIPIENT_ALL) {
                         u32 killDPID = player[iToWho].dpid;
-                        pDPlay->DestroyPlayer(player[iToWho].dpid);
+                        platform::removePlayer(player[iToWho].dpid);
                         HandlePlayerDrop(player[iToWho].dpid);
                         player[iToWho].ClearNetInfo();
                         gbPlayerDrop = true;
@@ -7983,7 +7983,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
                                 || i == gpGame->GetLocalPlayerGamePos())
                             continue;
                         u32 killDPID = player[i].dpid;
-                        pDPlay->DestroyPlayer(player[i].dpid);
+                        platform::removePlayer(player[i].dpid);
                         HandlePlayerDrop(player[i].dpid);
                         // Retail bug: This uses the destination instead of
                         // i, even when broadcasting to all players.
@@ -8180,7 +8180,7 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
                     ShutDown(NULL);
                 } else {
                     u32 killDPID = player[iFromWho].dpid;
-                    pDPlay->DestroyPlayer(player[iFromWho].dpid);
+                    platform::removePlayer(player[iFromWho].dpid);
                     pDPlay->HandlePlayerDrop(player[iFromWho].dpid);
                     CDestroyPlayerMsg destroyMsg(killDPID);
                     TransmitRemoteDataDPID(&destroyMsg,

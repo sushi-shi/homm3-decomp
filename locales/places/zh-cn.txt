@@ -20,9 +20,6 @@ startup.error.resources	007c6a7c	kb.cpp
 startup.error.files_missing	007c6aa4	kb.cpp
 exit.error.title	007c6d2c	kb.cpp
 exit.error.message	007c6d5c	kb.cpp
-network.connection.ipx	007c91d4	remote.cpp
-network.connection.modem	007c91c8	remote.cpp
-network.connection.serial	007c91bc	remote.cpp
 random_map.name	007c8bec	rmg.cpp
 random_map.description	007c8b5c	rmg.cpp
 random_map.edition.original	007c8b4c	rmg.cpp
@@ -50,4 +47,3 @@ random_map.town.dungeon	007c83a8	rmg.cpp
 random_map.town.stronghold	007c83a0	rmg.cpp
 random_map.town.fortress	007c8398	rmg.cpp
 random_map.town.conflux	007c8390	rmg.cpp
-network.connection.tcp_ip	007c91e0	remote.cpp

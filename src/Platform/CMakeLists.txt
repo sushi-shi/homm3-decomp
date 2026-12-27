@@ -10,6 +10,7 @@ add_library(Platform STATIC
   Pcx.cpp
   InputReplay.cpp
   Menu.cpp
+  Network.cpp
   Session.cpp
   CodePage.cpp
   FileName.cpp
@@ -33,10 +34,8 @@ target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include" inclu
 target_link_libraries(Platform PUBLIC ${HOMM3_PLATFORM_LIBRARIES} zlib)
 homm3_port_cpp(Platform)
 
-# DirectPlay and Windows Sockets, which answer that there is no network,
-# and the Microsoft runtime's names (docs/porting.md).
+# The Microsoft runtime's names (docs/porting.md).
 add_library(Win32Shim STATIC
-  Win32Shim/dplay.cpp
   Win32Shim/msvcrt.cpp)
 target_include_directories(Win32Shim PRIVATE
   "${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim")

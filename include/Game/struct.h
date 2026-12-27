@@ -153,7 +153,7 @@ public:
         m_installLevel = g_installedGameContext;
     }
 
-    CNetPlayerInfo(char* _sName, u32 _dpid, t_install_level installLevel)
+    CNetPlayerInfo(const char* _sName, u32 _dpid, t_install_level installLevel)
     {
         dpid = _dpid;
         strcpy(sName, _sName);

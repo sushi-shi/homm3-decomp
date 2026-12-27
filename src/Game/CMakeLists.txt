@@ -52,10 +52,8 @@ target_sources(Heroes3 PRIVATE
   dialogbox.cpp
   diff.cpp
   dimensiondoorwindow.cpp
-  dpnetwin.cpp
   drawing.cpp
   ../ResourceManager/drawprobe.cpp
-  dxplay.cpp
   error.cpp
   event_record.cpp
   events.cpp

@@ -113,7 +113,7 @@ enum EGameTransmitLimits {
 };
 
 // Every message begins with this 20-byte header. The sender writes
-// both its game position and its DirectPlay ID before transmission.
+// both its game position and its network ID before transmission.
 //
 //    byte  0        4        8         12       16          20
 //          +--------+--------+---------+--------+-----------+
@@ -199,7 +199,7 @@ public:
     virtual bool write(TAbstractFile* outfile) = 0;
     bool receive(CNetMsg* netMsg);
     bool transmit(i32 toWho, bool compressMsg, bool guaranteed);
-    // A player can request a particular map header again by DirectPlay ID.
+    // A player can request a particular map header again by network ID.
     bool transmit(u32 dpid, bool compressMsg, bool guaranteed);
 
     // ReceiveHeroTownData uses the header to identify the sender.

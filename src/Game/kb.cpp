@@ -1432,15 +1432,11 @@ static i32 InterpretCommandLine()
                 if (i + 2 < length)
                     giShowIntro = gcCommandLine[i + 2] - '0';
                 break;
-            // Debug only. The /P debug level and the /K switch that hosts
-            // sessions without DirectPlay keep-alives.
+            // Debug only. The /P debug level.
 #ifdef _DEBUG
             case 'P':
                 if (i + 2 < length)
                     giDebugLevel = gcCommandLine[i + 2] - '0';
-                break;
-            case 'K':
-                gbKeepAlive = false;
                 break;
 #endif
             }

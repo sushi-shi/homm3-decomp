@@ -98,7 +98,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_SCENARIO_TOWN_ALIGNMENT_CAPTION = 81,
     // CDPlayHeroes::SendIt shows this two-button row after six failed send
     // attempts and retries only when the window returns ACCEPT.
-    GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT = 82,
+    GENERAL_TEXT_NETWORK_SEND_RETRY_PROMPT = 82,
     GENERAL_TEXT_MULTIPLAYER_REQUIRES_TWO_PLAYERS = 83,
     GENERAL_TEXT_ARTIFACT_BONUS = 84,
     GENERAL_TEXT_GOLD_BONUS = 85,

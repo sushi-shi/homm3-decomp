@@ -44,11 +44,10 @@ add_subdirectory(vendor/zlib-1.1.3 zlib)
 #   homm3_platform_program    makes the game a page or an application
 include("src/Platform/${HOMM3_PLATFORM}/Platform.cmake")
 
-# Shared game sources. The Win32 shim goes first
-# on the include path so that <dplay.h> finds it, and msvcrt.h stands
-# in for the Microsoft runtime names. The code generation options keep
-# what the game assumes of VC6 for x86: char is signed, signed overflow
-# wraps and any pointer may alias any object.
+# Shared game sources. The Win32 shim goes first on the include path, and its
+# msvcrt.h stands in for the Microsoft runtime names. The code generation
+# options keep what the game assumes of VC6 for x86: char is signed, signed
+# overflow wraps and any pointer may alias any object.
 function(homm3_game_cpp target)
   set(vendor "${PROJECT_SOURCE_DIR}/vendor")
   target_include_directories(${target} PRIVATE
