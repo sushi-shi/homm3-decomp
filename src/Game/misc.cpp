@@ -88,7 +88,6 @@ void CheckConfigFile()
     gConfig.AutoFirstAidTent &= 1;
     gConfig.AutoSave &= 1;
     gConfig.BlackoutComputer &= 1;
-    gConfig.wc.bShowMenu &= 1;
     gConfig.wc.bFullScreen &= 1;
     gbFirstTimeThrough &= 1;
     gConfig.bFirstInstall &= 1;
@@ -221,12 +220,6 @@ static const char* const g_prefCombatFirstAidTent =
     "Combat First Aid Tent";
 static const char* const g_prefNetworkDefaultName =
     "Network Default Name";
-static const char* const g_prefMainGameShowMenu =
-    "Main Game Show Menu";
-static const char* const g_prefMainGameX =
-    "Main Game X";
-static const char* const g_prefMainGameY =
-    "Main Game Y";
 static const char* const g_prefMainGameFullScreen =
     "Main Game Full Screen";
 static const char* const g_prefAppPath =
@@ -244,9 +237,6 @@ void SetGameDefaults()
     gConfig.lastSoundVolume = gConfig.soundOn = 5;
     gConfig.AutoSave = 1;
     gConfig.BlackoutComputer = 0;
-    gConfig.wc.bShowMenu = 1;
-    gConfig.wc.winX = 10;
-    gConfig.wc.winY = 10;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
     strcpy(gConfig.cNetName, language::Tr("player.default_name"));
@@ -370,9 +360,6 @@ static void ReadPrefsFromRegistry()
         platform::readSetting(key, g_prefCombatBallista, &gConfig.AutoBallista, &cbData);
         platform::readSetting(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent, &cbData);
         platform::readSetting(key, g_prefCombatSpeed, &gConfig.iCombatSpeed, &cbData);
-        platform::readSetting(key, g_prefMainGameShowMenu, &gConfig.wc.bShowMenu, &cbData);
-        platform::readSetting(key, g_prefMainGameX, &gConfig.wc.winX, &cbData);
-        platform::readSetting(key, g_prefMainGameY, &gConfig.wc.winY, &cbData);
         platform::readSetting(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen, &cbData);
 
         // The game reads at most 350 bytes into the 351-byte path buffer.
@@ -443,9 +430,6 @@ void WritePrefsToRegistry()
         platform::writeNumber(key, g_prefCombatBallista, &gConfig.AutoBallista);
         platform::writeNumber(key, g_prefCombatFirstAidTent, &gConfig.AutoFirstAidTent);
         platform::writeNumber(key, g_prefCombatSpeed, &gConfig.iCombatSpeed);
-        platform::writeNumber(key, g_prefMainGameShowMenu, &gConfig.wc.bShowMenu);
-        platform::writeNumber(key, g_prefMainGameX, &gConfig.wc.winX);
-        platform::writeNumber(key, g_prefMainGameY, &gConfig.wc.winY);
         platform::writeNumber(key, g_prefMainGameFullScreen, &gConfig.wc.bFullScreen);
         platform::closeSettings(key);
     }
