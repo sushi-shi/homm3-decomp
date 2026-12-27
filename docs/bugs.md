@@ -256,6 +256,13 @@ branch can fix some of them with a build option. A second page lists
 - **The editor shows another hero's experience** if you pick another hero and
   then tick the "customize" box of the experience and clear it. (`OnCustomizeExperienceCheck`,
   [HeroPropsGeneralPage.cpp](../src/Editor/HeroPropsGeneralPage.cpp))
+- **A town's new owner costs the map more than the old one.** Random
+  dwellings that take the type of a random town are no longer linked to it,
+  quests to defeat the town's visiting hero are cleared, and the old owner
+  loses the main town. All of that happens as soon as you choose another
+  player. If you choose the old one again and OK confirms some other change,
+  it is still lost. (`OnSelChangePlayerCombo`,
+  [TownPropsGeneralPage.cpp](../src/Editor/TownPropsGeneralPage.cpp))
 - **A "bring creatures" quest can ask for eight stacks**, one more than a
   hero can carry. (`setQuest`,
   [EditQuestDlg.cpp](../src/Editor/EditQuestDlg.cpp))

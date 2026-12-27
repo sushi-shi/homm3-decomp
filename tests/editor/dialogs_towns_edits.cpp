@@ -528,6 +528,54 @@ void townHero(Script& script)
     });
 }
 
+// What the original undoes when a town changes its owner.
+void townOwner(Script& script)
+{
+    Subject main(script, "a main town with a hero", anyWith<TTown>([](const TGameMap& map, const TTown& object) {
+        const TPlayer owner = object.getOwner();
+        if (owner == ePlayerNone || object.getType() != TOWN || !map.getPlayers()[owner].getBGenerateHero()
+            || !map.getPlayers()[owner].getBHasMainTown())
+            return false;
+        const TMapObjectRef ref = map.getPlayers()[owner].getMainTownRef();
+        return map.getPObject(ref) == &object && map.getAvailableHeroOwnersMask().all();
+    }));
+    const TPlayer owner = main.object<TTown>().getOwner();
+    const auto other = [owner](Page& page) { return placeOf(page, IDC_PLAYER_COMBO, owner == 0 ? 1 : 0); };
+    check(!main.confirm([&](Dialog& front) {
+        Page& page = turnTo(front, kGeneral);
+        choose(page, IDC_PLAYER_COMBO, other(page));
+        choose(page, IDC_PLAYER_COMBO, placeOf(page, IDC_PLAYER_COMBO, owner));
+        press(front, IDOK);
+    }), "the old owner again is no change");
+    check(main.map().getPlayers()[owner].getBHasMainTown(), "and the owner keeps the main town");
+    main.change([&](Dialog& front) {
+        Page& page = turnTo(front, kGeneral);
+        choose(page, IDC_PLAYER_COMBO, other(page));
+        check(!isUsable(page, IDC_ADD_HERO_BUTTON), "the page still takes the town for the main one");
+        choose(page, IDC_PLAYER_COMBO, placeOf(page, IDC_PLAYER_COMBO, owner));
+        press(turnTo(front, kGarrison), IDC_GROUPED_RADIO);
+    });
+    check(!main.map().getPlayers()[owner].getBHasMainTown(), "with another change the main town is lost");
+    main.confirm([](Dialog& front) {
+        check(isUsable(turnTo(front, kGeneral), IDC_ADD_HERO_BUTTON), "and a hero can visit it");
+        press(front, IDCANCEL);
+    });
+
+    const auto linked = [](const TGameMap& map, const TTown& town) {
+        i32 count = 0;
+        for (const TMapObjectRef& ref : objectsOf(map)) {
+            const auto* dwelling = dynamic_cast<const TAbstractRandomlyAlignedGenerator*>(map.getPObject(ref));
+            count += dwelling && dwelling->getTownLinkID() == town.getLinkID();
+        }
+        return count;
+    };
+    Subject random(script, "a random town with dwellings", anyWith<TTown>([&linked](const TGameMap& map, const TTown& object) {
+        return object.getType() == RANDOM_TOWN && object.getOwner() == TPlayer(0) && linked(map, object) > 0;
+    }));
+    random.change([](Dialog& front) { choose(turnTo(front, kGeneral), IDC_PLAYER_COMBO, 0); });
+    check(linked(random.map(), random.object<TTown>()) == 0, "a new owner unlinks the dwellings of a random town");
+}
+
 void townAlignment(Script& script)
 {
     Subject town(script, "a random town", anyWith<TTown>([](const TGameMap& map, const TTown& object) {
@@ -889,6 +937,7 @@ void edits()
         { "other random dwellings", otherDwellings },
         { "town: name", townName },
         { "town: visiting hero", townHero },
+        { "town: owner", townOwner },
         { "town: alignment", townAlignment },
         { "town: garrison", townGarrison },
         { "town: buildings", townBuildings },

@@ -294,6 +294,15 @@ void TTownPropsGeneralPage::OnCustomizeCheck()
 // Give the town its new owner. An owner that cannot have the visiting hero
 // (none, or one with the most heroes) removes the hero once the user agrees;
 // otherwise the old owner is selected again.
+//
+// Retail bug: for the new owner the town is taken off the map and put back
+// (setTownOwner). That unlinks the random dwellings that are of this random
+// town's type, clears the quests against its visiting hero, and the old owner
+// loses the main town. The copy is changed at once, so all of it is lost, too,
+// when the old owner is chosen again and OK confirms another change.
+//
+// Retail bug: the page takes a main town for one after it changed its owner,
+// and offers no visiting hero until the sheet is opened again.
 void TTownPropsGeneralPage::OnSelChangePlayerCombo()
 {
     TPlayer newOwner = TPlayer(_m_playerCombo.itemData(_m_playerCombo.selected()));

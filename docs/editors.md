@@ -404,7 +404,8 @@ says whether something is different.
 `homm3_editor_dialogs_towns pictures FOLDER` writes a picture of each dialog
 and page with what a map has in it.
 
-Three things differ from the original:
+An [error of the original](bugs.md#map-and-campaign-editors) is kept: what a town's
+new owner undoes. `editor_dialogs_towns_edits` shows it. Three things differ:
 
 - The garrison page of a town keeps a reference to the army it shows. The
   original's led into memory that was freed if the visiting hero was edited
