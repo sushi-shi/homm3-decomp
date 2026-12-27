@@ -227,9 +227,11 @@ branch can fix some of them with a build option. A second page lists
 
 - **The same seed can give different maps.** The color of the first border
   guard is never set, so it depends on what was in memory. If that is not a
-  color, the map has no border guards at all. (the
-  constructor of `type_random_map_generator`,
-  [rmg.cpp](../src/Editor/rmg.cpp))
+  color, the map has no border guards at all. On maps with water, the towns
+  allowed in the zones added for the water are never set either. They decide
+  whether one more random number is drawn, and that changes the rest of the
+  map. (the constructors of `type_random_map_generator` and `type_map_zone`,
+  `create_zones`, [rmg.cpp](../src/Editor/rmg.cpp))
 - **The map description names the wrong towns.** It uses the player's
   number instead of the town that was chosen. (`write_header`,
   [rmg.cpp](../src/Editor/rmg.cpp))
