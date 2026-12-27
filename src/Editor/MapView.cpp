@@ -2868,6 +2868,9 @@ void TMapView::OnToolsObstaclesPlace()
             TObstaclePlacerMap placerMap(pMap, _m_pObstacleMask.get(), true);
             place_random_objects(placerMap, true, NULL, mapVersion);
         }
+#if HOMM3_FIX_BUGS
+        pDoc->SetModifiedFlag();
+#endif
         _m_pObstacleMask->clear();
         _m_pMapFrameWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));
         _m_pMiniMapWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));

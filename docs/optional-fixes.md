@@ -119,6 +119,7 @@ or sent to a peer.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
+| Obstacles | Open a map, [fill an area with obstacles](../src/Editor/MapView.cpp) and close the editor. | Closes without a question, and the obstacles are lost. | Asks whether to save the map. |
 
 ## Campaign editor
 
