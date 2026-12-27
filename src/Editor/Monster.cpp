@@ -84,9 +84,11 @@ void TMonster::setDisposition(TDisposition newDisposition)
     _m_disposition = newDisposition;
 }
 
+// Only the messages of a Restoration of Erathia map are limited to
+// s_kMaxMessageLen; its readers and the dialog see to that (see
+// TTreasure::setMessage).
 void TMonster::setMessage(const std::string& newMessage)
 {
-    assert(newMessage.size() <= s_kMaxMessageLen);
     _m_message = newMessage;
 }
 

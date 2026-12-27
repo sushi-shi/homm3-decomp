@@ -1520,6 +1520,8 @@ void TGameMap::_TImpl::setHeroID(bool bSecondLayer, unsigned int objID, THeroID 
     }
 }
 
+// Retail bug: for the new owner the hero is taken off the map and put back,
+// which clears the quests to defeat the hero.
 void TGameMap::_TImpl::setHeroOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner)
 {
     THero* pHero = dynamic_cast<THero*>(getPLayer(bSecondLayer)->getPObject(objID));
@@ -1560,6 +1562,10 @@ void TGameMap::_TImpl::removeVisitingHero(bool bSecondLayer, unsigned int objID)
 }
 
 // The visiting hero changes owner with the town.
+//
+// Retail bug: for the new owner the town is taken off the map and put back.
+// Random dwellings that take the type of this random town are no longer linked
+// to it, and the quests to defeat the visiting hero are cleared.
 void TGameMap::_TImpl::setTownOwner(TPlayer newOwner, bool bSecondLayer, unsigned int objID)
 {
     TTown* pTown = dynamic_cast<TTown*>(getPLayer(bSecondLayer)->getPObject(objID));

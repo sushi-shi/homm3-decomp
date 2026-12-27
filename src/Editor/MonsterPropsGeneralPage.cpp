@@ -118,6 +118,11 @@ void TMonsterPropsGeneralPage::OnOK()
 }
 
 // A typed 0 switches to a random quantity.
+//
+// Retail bug: showing the random quantity puts the page's other fields back
+// too. A message, disposition or flag changed since the page came to the
+// front, or since the last change between a random and a custom quantity, is
+// lost.
 void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
 {
     int value = 0;

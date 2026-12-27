@@ -11,6 +11,11 @@
 #include "Editor/Town.h"
 #include "Editor/TownPropsGarrisonPage.h"
 
+// Retail bug: the army dialog keeps a reference to the garrison of the town in
+// the map that the sheet edits, and copies it only when the page is first
+// opened. Changing the visiting hero replaces that map and frees the town, so
+// the page then reads freed memory. If that has been used again, the page finds
+// a creature that its list does not have and searches for it forever.
 TTownPropsGarrisonPage::TTownPropsGarrisonPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
     : CPropertyPage(TTownPropsGarrisonPage::IDD),
       _m_oldMap(oldMap),

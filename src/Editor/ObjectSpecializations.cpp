@@ -207,13 +207,13 @@ void TMine::initializeTypeTraitsTable()
 
 TMine::TMine(const TObjectType& objType, TPlayer owner) : TGameObject(objType), TFlaggableObject(objType, owner)
 {
-    assert(objType.getType() == MINE || objType.getType() == LIGHTHOUSE);
+    assert(objType.getType() == MINE || objType.getType() == ABANDONED_MINE || objType.getType() == LIGHTHOUSE);
 }
 
 TMine::TMine(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version)
 {
-    assert(objType.getType() == MINE || objType.getType() == LIGHTHOUSE);
+    assert(objType.getType() == MINE || objType.getType() == ABANDONED_MINE || objType.getType() == LIGHTHOUSE);
 }
 
 std::string TMine::getTypeName() const
@@ -229,13 +229,15 @@ const std::bitset<kNumGameResourceTypes> TAbandonedMine::_s_kabDefaultPotentialR
 TAbandonedMine::TAbandonedMine(const TObjectType& objType)
     : TGameObject(objType), TMine(objType, ePlayerNone), _m_abPotentialResource(_s_kabDefaultPotentialResource)
 {
-    assert(objType.getType() == MINE && objType.getExtra() == kNumGameResourceTypes);
+    assert((objType.getType() == MINE || objType.getType() == ABANDONED_MINE)
+           && objType.getExtra() == kNumGameResourceTypes);
 }
 
 TAbandonedMine::TAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TMine(objType, ePlayerNone)
 {
-    assert(objType.getType() == MINE && objType.getExtra() == kNumGameResourceTypes);
+    assert((objType.getType() == MINE || objType.getType() == ABANDONED_MINE)
+           && objType.getExtra() == kNumGameResourceTypes);
     if (version < MAP_FORMAT_ABANDONED_MINE_RESOURCES) {
         _m_abPotentialResource = _s_kabDefaultPotentialResource;
         signed char aReserved[kNumOldAbandonedMineReserved];
@@ -309,7 +311,7 @@ TGarrison::TGarrison(const TObjectType& objType, TPlayer owner)
 TGarrison::TGarrison(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version)
 {
-    assert(objType.getType() == GARRISON);
+    assert(objType.getType() == GARRISON || objType.getType() == GARRISON2);
     if (version < MAP_FORMAT_GARRISON_DATA)
         return;
     setArmy(TArmy(pIStream, version));
@@ -414,9 +416,10 @@ void TTreasure::read(TRawIStream* pIStream, int version)
     *pIStream >> aReserved;
 }
 
+// Only the messages of a Restoration of Erathia map are limited to
+// s_kMaxMessageLen; its readers and the dialog see to that.
 void TTreasure::setMessage(const std::string& newMessage)
 {
-    assert(newMessage.size() <= s_kMaxMessageLen);
     _m_message = newMessage;
 }
 

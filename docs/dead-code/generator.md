@@ -31,12 +31,12 @@ A failed path still returns early. Only the diagnostic that reports its coordina
 | [`type_treasure_block::update_perimeter`](../../src/Editor/rmg.cpp#L3002) | Redundant | SoD 3.1 | Overwrites the initial east direction before starting the boundary walk. |
 | [`obstacle_fits`](../../src/Editor/rmg.cpp#L3200) | Never called | SoD 3.1 | Checks for at least one passable tile and rejects a footprint that blocks a path or crosses the wrong terrain. |
 | [`place_obstacle`](../../src/Editor/rmg.cpp#L3448) | Unused | Complete | Constructs and destroys an empty list of object types. Selection uses the other candidate lists and their weights. |
-| [`paintZoneTerrain`](../../src/Editor/rmg.cpp#L5361) | Redundant | SoD 3.1 | Checks the islands setting twice before shrinking a surface zone. |
-| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6104) | Debug only | SoD 3.1 | Would print the coordinates of a tile the flood failed to reach. The early return still runs. |
-| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6134) | Never read | Complete | Records the costs before and after each step. The path follows predecessors without comparing those copies. |
-| [`countObstacleFill`](../../src/Editor/rmg.cpp#L7563) | Never called | SoD 3.1 | Counts cells still requesting an obstacle, then discards the total. |
-| [`write_header`](../../src/Editor/rmg.cpp#L9695) | Never read | Complete | Reserves an extra per-player flag array. No header field comes from it. |
-| [`remove_block`](../../src/Editor/rmg.cpp#L10380) | Never called | SoD 3.1 | Rolls back a treasure placement using the saved tile flags. |
+| [`paintZoneTerrain`](../../src/Editor/rmg.cpp#L5364) | Redundant | SoD 3.1 | Checks the islands setting twice before shrinking a surface zone. |
+| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6107) | Debug only | SoD 3.1 | Would print the coordinates of a tile the flood failed to reach. The early return still runs. |
+| [`openConnectionPath`](../../src/Editor/rmg.cpp#L6137) | Never read | Complete | Records the costs before and after each step. The path follows predecessors without comparing those copies. |
+| [`countObstacleFill`](../../src/Editor/rmg.cpp#L7566) | Never called | SoD 3.1 | Counts cells still requesting an obstacle, then discards the total. |
+| [`write_header`](../../src/Editor/rmg.cpp#L9698) | Never read | Complete | Reserves an extra per-player flag array. No header field comes from it. |
+| [`remove_block`](../../src/Editor/rmg.cpp#L10383) | Never called | SoD 3.1 | Rolls back a treasure placement using the saved tile flags. |
 
 ## [src/Editor/rmg_voronoi.cpp](../../src/Editor/rmg_voronoi.cpp)
 
