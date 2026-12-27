@@ -287,6 +287,11 @@ void closing(Session& session)
 
 void map_window::session(dialogs::WindowPainter& window)
 {
+    TMainFrame::saveWindowSize({ 1000, 800, true });
+    const dialogs::WindowSize size = TMainFrame::loadWindowSize();
+    check(size.width == 1000 && size.height == 800 && size.maximized, "the size of the window is kept");
+    TMainFrame::saveWindowSize(window.size());
+    check(window.size().width == 1200 && window.size().height == 900, "a window tells its size");
     // What an earlier run left.
     for (const char* name : { "session.h3m", "Maps\\Carpe Diem.h3m" })
         if (platform::fileExists(name) && !platform::fileIsInstalled(name))

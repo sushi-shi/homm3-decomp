@@ -53,14 +53,20 @@ ImVec4 colorOf(ImU32 value)
 
 class ImGuiPainter final : public WindowPainter {
 public:
-    ImGuiPainter(const std::string& title, i32 width, i32 height)
+    ImGuiPainter(const std::string& title, WindowSize size) : m_size(size)
     {
         if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
             throw failure("no video");
         const float density = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
         g_scale = density > 0 ? density : 1;
-        m_window = SDL_CreateWindow(title.c_str(), static_cast<int>(scaled(width)), static_cast<int>(scaled(height)),
-                                    SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+        SDL_Rect room;
+        if (isOnScreen() && SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &room)) {
+            m_size.width = std::min(size.width, static_cast<i32>(static_cast<float>(room.w) / g_scale));
+            m_size.height = std::min(size.height, static_cast<i32>(static_cast<float>(room.h) / g_scale));
+        }
+        m_window = SDL_CreateWindow(title.c_str(), static_cast<int>(scaled(m_size.width)), static_cast<int>(scaled(m_size.height)),
+                                    SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
+                                        | (size.maximized ? SDL_WINDOW_MAXIMIZED : 0));
         m_renderer = m_window ? SDL_CreateRenderer(m_window, nullptr) : nullptr;
         if (!m_renderer)
             throw failure("no window");
@@ -87,6 +93,11 @@ public:
         SDL_DestroyRenderer(m_renderer);
         SDL_DestroyWindow(m_window);
         SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
+
+    WindowSize size() const override
+    {
+        return { m_size.width, m_size.height, (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0 };
     }
 
     std::vector<Action> paint(Desktop& desktop, bool wait) override
@@ -146,9 +157,7 @@ public:
     // gone.
     bool showFileDialog(const FileQuestion& question, std::function<void(const FileAnswer&)> answer) override
     {
-        // Nobody would see it beside a window that is not on a screen.
-        const std::string driver = SDL_GetCurrentVideoDriver();
-        if (driver == "dummy" || driver == "offscreen")
+        if (!isOnScreen())
             return false;
         auto asked = std::make_shared<AskedFile>();
         asked->name = toUtf8(question.kind.name);
@@ -269,6 +278,13 @@ private:
         ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), m_renderer);
     }
 
+    // SDL's own drivers show nothing to anybody.
+    static bool isOnScreen()
+    {
+        const std::string driver = SDL_GetCurrentVideoDriver();
+        return driver != "dummy" && driver != "offscreen";
+    }
+
     // Dear ImGui needs a few pictures until it has followed an event. After
     // them the window waits for the next, a tenth of a second at most, for
     // the cursor that blinks, or less if the program has work to do.
@@ -298,6 +314,10 @@ private:
         ImGui_ImplSDL3_ProcessEvent(&event);
         if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
             m_controls->act(desktop.front(), [&desktop] { desktop.quit(); });
+        if (event.type == SDL_EVENT_WINDOW_RESIZED && !(SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED)) {
+            m_size.width = static_cast<i32>(std::lround(static_cast<float>(event.window.data1) / g_scale));
+            m_size.height = static_cast<i32>(std::lround(static_cast<float>(event.window.data2) / g_scale));
+        }
         if (event.type == SDL_EVENT_CLIPBOARD_UPDATE)
             m_isClipboardOld = true;
         if (event.type == SDL_EVENT_DROP_FILE && desktop.mainWindow())
@@ -668,6 +688,7 @@ private:
         Area inside;
     };
 
+    WindowSize m_size;
     SDL_Window* m_window = nullptr;
     SDL_Renderer* m_renderer = nullptr;
     std::unique_ptr<ControlPainter> m_controls;
@@ -696,9 +717,9 @@ private:
 
 }
 
-std::unique_ptr<WindowPainter> openWindow(const std::string& title, i32 width, i32 height)
+std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size)
 {
-    return std::make_unique<ImGuiPainter>(title, width, height);
+    return std::make_unique<ImGuiPainter>(title, size);
 }
 
 }

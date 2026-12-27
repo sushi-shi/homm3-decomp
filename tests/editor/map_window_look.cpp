@@ -12,9 +12,9 @@ using dialogs::press;
 
 namespace {
 
-Session& save(Session& session, const char* name)
+Session& save(Session& session, const std::string& name)
 {
-    return session.then([] {}).then([&session, name] { session.hand().save(name); });
+    return session.then([] {}).then([&session, name] { session.hand().save(name.c_str()); });
 }
 
 void lookAtArrogance(Session& session)
@@ -86,19 +86,23 @@ void look(dialogs::WindowPainter& window, const std::string& folder)
         Session session(window, map_test::mapPath("Brave New World(Allies).h3m"), folder);
         lookAtDialogs(session);
     }
-    for (const char* name : { "War of the Mighty", "Unholy Quest", "Carpe Diem" }) {
+    for (const char* name : { "Arrogance", "War of the Mighty", "Unholy Quest", "Carpe Diem" }) {
         Session session(window, map_test::mapPath(std::string(name) + ".h3m"), folder);
-        const std::string below = std::string(name) + " below";
-        const std::string corner = std::string(name) + " corner";
-        const std::string far = std::string(name) + " 25";
-        save(session, name).command(ID_VIEW_UNDERGROUND);
-        save(session, below.c_str()).command(ID_VIEW_UNDERGROUND).command(ID_VIEW_ZOOM_OUT).command(ID_VIEW_ZOOM_OUT);
-        save(session, far.c_str()).command(ID_VIEW_ZOOM_IN).command(ID_VIEW_ZOOM_IN).then([&] {
+        // Away from the map.
+        session.then([&] { session.hand().point({ 600, 8 }); });
+        for (const char* level : { "", " below" }) {
+            const std::string picture = std::string(name) + level;
+            save(session, picture).command(ID_VIEW_GRID).command(ID_VIEW_PASSABILITY);
+            save(session, picture + " grid").command(ID_VIEW_GRID).command(ID_VIEW_PASSABILITY).command(ID_VIEW_ZOOM_OUT);
+            save(session, picture + " 50").command(ID_VIEW_ZOOM_OUT);
+            save(session, picture + " 25").command(ID_VIEW_ZOOM_IN).command(ID_VIEW_ZOOM_IN).command(ID_VIEW_UNDERGROUND);
+        }
+        session.then([&] {
             for (const dialogs::Axis axis : { dialogs::Axis::Across, dialogs::Axis::Down })
                 session.edit().scroll(axis, dialogs::ScrollStep::To, session.map().getWidth());
         });
         session.command(ID_TOOLS_OBJECTS_ALL_TERRAIN);
-        save(session, corner.c_str());
+        save(session, std::string(name) + " corner");
         session.play();
     }
 }

@@ -282,7 +282,7 @@ i32 show(const Program& program, const Options& options, const std::string& want
         printf("skipped: name an installed game (HOMM3_DATA) for its captions\n");
         return 77;
     }
-    const std::unique_ptr<WindowPainter> painter = openWindow("Dialogs", 1100, 820);
+    const std::unique_ptr<WindowPainter> painter = openWindow("Dialogs", { 1100, 820 });
     Desktop desktop(*painter, program.resources);
     if (wanted == "main") {
         GalleryWindow window(program, texts);

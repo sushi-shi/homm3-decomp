@@ -6,8 +6,18 @@
 
 namespace dialogs {
 
+// In pixels at 96 dots an inch. A maximized window has the size that it goes
+// back to.
+struct WindowSize {
+    i32 width;
+    i32 height;
+    bool maximized = false;
+};
+
 class WindowPainter : public Painter {
 public:
+    // How the player has the window now.
+    virtual WindowSize size() const = 0;
     // Writes the last picture into a PNG file: all of it, or the part that a
     // dialog's window takes. False if it cannot.
     virtual bool savePicture(const std::string& path, const Dialog* dialog = nullptr) = 0;
@@ -16,9 +26,9 @@ public:
     virtual Rect placeOf(const Control& control) const = 0;
 };
 
-// Opens the window, its size in pixels at 96 dots an inch. Throws
-// std::runtime_error if the system gives none.
-std::unique_ptr<WindowPainter> openWindow(const std::string& title, i32 width, i32 height);
+// Opens the window, no larger than the screen. Throws std::runtime_error if the
+// system gives none.
+std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size);
 
 }
 

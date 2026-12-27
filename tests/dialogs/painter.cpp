@@ -299,7 +299,7 @@ int main(int argc, char** argv)
         g_folder = argv[1];
     // Never on the screen of the person who starts it by hand.
     SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
-    const std::unique_ptr<WindowPainter> window = openWindow("Dialogs", 1000, 700);
+    const std::unique_ptr<WindowPainter> window = openWindow("Dialogs", { 1000, 700 });
     checkCreatureStack(*window);
     checkTexts(*window);
     checkSheet(*window);

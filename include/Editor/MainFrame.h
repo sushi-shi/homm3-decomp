@@ -11,6 +11,7 @@
 
 #include "fixed_ints.h"
 #include "Dialogs/MainWindow.h"
+#include "Dialogs/WindowPainter.h"
 #include "Editor/MapView.h"
 
 class TMapEditorApp;
@@ -19,6 +20,10 @@ class TMainFrame : public dialogs::MainWindow, private TMapView::TStatusUI {
 public:
     explicit TMainFrame(TMapEditorApp* pApp);
     ~TMainFrame() override;
+
+    // The window as the player last had it.
+    static dialogs::WindowSize loadWindowSize();
+    static void saveWindowSize(const dialogs::WindowSize& size);
 
     // The document must have a map.
     void createView(TMapDoc* pDocument);

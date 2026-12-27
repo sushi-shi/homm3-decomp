@@ -303,6 +303,16 @@ const char kLayoutKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Ma
 const char kToolBarEntry[] = "ToolBar";
 const char kModeBarEntry[] = "ModeBar";
 const char kStatusBarEntry[] = "StatusBar";
+const char kWidthEntry[] = "Width";
+const char kHeightEntry[] = "Height";
+const char kMaximizedEntry[] = "Maximized";
+
+u32 readLayout(platform::Settings settings, const char* name, u32 value)
+{
+    u32 size = sizeof(value);
+    platform::readSetting(settings, name, &value, &size);
+    return value;
+}
 }  // namespace
 
 // Name the menus, add the bars and size the status panes. The
@@ -362,20 +372,39 @@ void TMainFrame::createView(TMapDoc* pDocument)
     addTarget(*_m_pView);
 }
 
+dialogs::WindowSize TMainFrame::loadWindowSize()
+{
+    dialogs::WindowSize size = { 1200, 900 };
+    platform::Settings settings;
+    if (!platform::openSettingsToRead(kLayoutKey, &settings))
+        return size;
+    // The bars of a smaller window would leave no room for the map.
+    size.width = std::max<i32>(readLayout(settings, kWidthEntry, size.width), 400);
+    size.height = std::max<i32>(readLayout(settings, kHeightEntry, size.height), 300);
+    size.maximized = readLayout(settings, kMaximizedEntry, 0) != 0;
+    platform::closeSettings(settings);
+    return size;
+}
+
+void TMainFrame::saveWindowSize(const dialogs::WindowSize& size)
+{
+    platform::Settings settings;
+    platform::createSettings(kLayoutKey, &settings);
+    const u32 maximized = size.maximized;
+    platform::writeNumber(settings, kWidthEntry, &size.width);
+    platform::writeNumber(settings, kHeightEntry, &size.height);
+    platform::writeNumber(settings, kMaximizedEntry, &maximized);
+    platform::closeSettings(settings);
+}
+
 void TMainFrame::_loadLayout()
 {
     platform::Settings settings;
     if (!platform::openSettingsToRead(kLayoutKey, &settings))
         return;
-    const auto isShown = [settings](const char* name) {
-        u32 shown = 1;
-        u32 size = sizeof(shown);
-        platform::readSetting(settings, name, &shown, &size);
-        return shown != 0;
-    };
-    _m_toolBar.show(isShown(kToolBarEntry));
-    _m_modeBar.show(isShown(kModeBarEntry));
-    statusBar().show(isShown(kStatusBarEntry));
+    _m_toolBar.show(readLayout(settings, kToolBarEntry, 1) != 0);
+    _m_modeBar.show(readLayout(settings, kModeBarEntry, 1) != 0);
+    statusBar().show(readLayout(settings, kStatusBarEntry, 1) != 0);
     platform::closeSettings(settings);
 }
 
