@@ -435,7 +435,9 @@ void checkRussianName()
         fclose(file);
     checkEditorFiles(folder);
     platform::host::shutdown();
-    std::filesystem::remove_all(folder);
+    // Windows keeps the held file until the program ends.
+    std::error_code error;
+    std::filesystem::remove_all(folder, error);
 }
 
 i32 main()

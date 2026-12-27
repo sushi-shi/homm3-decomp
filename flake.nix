@@ -209,6 +209,14 @@
           install -Dm755 Game/heroes3 "$out/bin/heroes3"
         '';
       };
+      # The map editor (docs/editors.md), in the same way.
+      mapEditor = heroes3.overrideAttrs {
+        pname = "heroes3-map-editor";
+        ninjaFlags = [ "MapEditor" ];
+        installPhase = ''
+          install -Dm755 Editor/heroes3-map-editor "$out/bin/heroes3-map-editor"
+        '';
+      };
 
       # --- Windows (docs/porting.md) -----------------------------------------
       #
@@ -293,7 +301,8 @@
           cmake --build build -j"$NIX_BUILD_CORES"
           runHook postBuild
         '';
-        outputs = [ "out" "tests" ];
+        # The game, the map editor and the tests come from one build.
+        outputs = [ "out" "mapEditor" "tests" ];
         dontStrip = true;
         dontFixup = true;
         # A library that is not Windows' own would be a "missing DLL" on the
@@ -302,9 +311,10 @@
         installPhase = ''
           runHook preInstall
           install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
+          install -Dm755 "build/Editor/Heroes III Map Editor.exe" "$mapEditor/bin/Heroes III Map Editor.exe"
           mkdir -p "$tests/bin"
           cp build/tests/*.exe build/Dialogs/tests/*.exe "$tests/bin/"
-          for program in "$out"/bin/*.exe "$tests"/bin/*.exe; do
+          for program in "$out"/bin/*.exe "$mapEditor"/bin/*.exe "$tests"/bin/*.exe; do
             for dll in $(llvm-objdump -p "$program" | sed -n 's/^[[:space:]]*DLL Name: //p' | tr 'A-Z' 'a-z'); do
               case $dll in
                 advapi32.dll | bcrypt.dll | cfgmgr32.dll | gdi32.dll | hid.dll | imm32.dll | kernel32.dll \
@@ -480,6 +490,8 @@
       packages.${system} = {
         default = both;
         inherit linux wasm heroes3 windows play feel;
+        map-editor = mapEditor;
+        map-editor-windows = windows.mapEditor;
         feel-probe = feelProbe;
         sdl3-web = sdl3Web;
         ffmpeg-web = ffmpegWeb;

@@ -113,14 +113,16 @@ void showMapEditorError(const std::string& text)
 }
 
 // The system's names are UTF-8, or on Linux any bytes, which stay as they are.
+// A drive has a slash in front of it only inside the program.
 std::string getPathText(const std::string& pathName)
 {
+    const std::string name = pathName.substr(pathName.size() > 2 && pathName[0] == '/' && pathName[2] == ':' ? 1 : 0);
     const i32 codePage = dialogs::Desktop::current().codePage();
     std::string text;
-    for (const char* at = pathName.c_str(); *at != '\0';) {
+    for (const char* at = name.c_str(); *at != '\0';) {
         const i32 character = codepage::nextCharacter(at);
         if (character == -1)
-            return pathName;
+            return name;
         const i32 byte = platform::byteOfCharacter(codePage, character);
         text += byte != 0 ? static_cast<char>(byte) : '?';
     }

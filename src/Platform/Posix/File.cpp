@@ -193,8 +193,14 @@ bool hasDrive(const std::string& path)
 
 bool spellHost(const Parsed& parsed, std::string& result)
 {
-    const bool drive = !parsed.components.empty() && hasDrive(parsed.components[0]);
-    bool found = spellIn(drive ? "" : "/", parsed.components, result);
+    // The drive itself is in no folder.
+    std::vector<std::string> names = parsed.components;
+    std::string root = "/";
+    if (!names.empty() && hasDrive(names[0])) {
+        root = names[0] + "/";
+        names.erase(names.begin());
+    }
+    const bool found = spellIn(root, names, result);
     if (parsed.trailing && result.back() != '/')
         result += '/';
     return found;
@@ -369,8 +375,8 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
     std::vector<std::string> folders;
     std::string spelled;
     if (parsed.host) {
-        if (spellIn("/", parsed.components, spelled))
-            folders.push_back(spelled.empty() ? "/" : spelled);
+        if (spellHost(parsed, spelled))
+            folders.push_back(spelled);
     } else {
         if (spellIn(platform::host::userRoot(), parsed.components, spelled))
             folders.push_back(spelled);

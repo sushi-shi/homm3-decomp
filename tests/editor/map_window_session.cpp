@@ -242,7 +242,7 @@ void files(Session& session)
     });
     session.answer([&](dialogs::Dialog& dialog) {
         press(dialog, IDOK);
-        check(session.doc().getPathName() == userPath("session.h3m"), "a missing file leaves the map");
+        check(session.doc().getPathName() == platform::pathFromSystem(userPath("session.h3m")), "a missing file leaves the map");
     });
     session.command(ID_FILE_OPEN).answer([&](dialogs::Dialog& dialog) {
         type(dialog, dialog.children().front()->id(), userPath("broken.h3m"));
@@ -255,10 +255,10 @@ void files(Session& session)
     });
     // The menu has the last files, the newest first.
     session.command(ID_FILE_MRU_FILE1).then([&] {
-        check(session.doc().getPathName() == userPath("session.h3m"), "the last file opens from the menu");
+        check(session.doc().getPathName() == platform::pathFromSystem(userPath("session.h3m")), "the last file opens from the menu");
     });
     session.then([&] { session.app().OnDropFile(userPath("model.map")); }).then([&] {
-        check(session.doc().getPathName() == userPath("model.map"), "a dropped file opens");
+        check(session.doc().getPathName() == platform::pathFromSystem(userPath("model.map")), "a dropped file opens");
     });
 }
 
@@ -287,6 +287,10 @@ void closing(Session& session)
 
 void map_window::session(dialogs::WindowPainter& window)
 {
+    // What an earlier run left.
+    for (const char* name : { "session.h3m", "Maps\\Carpe Diem.h3m" })
+        if (platform::fileExists(name) && !platform::fileIsInstalled(name))
+            platform::deleteFile(name);
     Session session(window, map_test::mapPath(kMap));
     scrolling(session, window);
     zooming(session, window);
