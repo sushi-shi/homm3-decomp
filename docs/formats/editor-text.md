@@ -120,7 +120,7 @@ names must also contain a nonspace character.
 
 ## Campaign editor
 
-[CampaignDoc.cpp](../../src/CampaignEditor/CampaignDoc.cpp) opens the
+[CampaignFile.cpp](../../src/CampaignEditor/CampaignFile.cpp) opens the
 file. [Campaign.cpp](../../src/CampaignEditor/Campaign.cpp) walks
 scenarios in order, skipping each region without an attached map.
 The [campaign strings](../../src/CampaignEditor/CampaignEditorText.cpp)

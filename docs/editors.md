@@ -187,3 +187,72 @@ the editors are English in every language. To translate them:
 - The editors have to select the pack's archive as the game does
   (`ResourceManager::SelectLanguageArchive`), and to show the words in the
   pack's code page.
+# The editors without MFC
+
+[Porting](porting.md) | [Campaign files](formats/campaigns.md) | [Text exports](formats/editor-text.md)
+
+The map editor and the campaign editor are rewritten in place. The original
+dialogs, rules and names stay; what goes is MFC and Windows below them.
+
+## The campaign editor's model
+
+The library `CampaignModel`
+([Model.cmake](../src/CampaignEditor/Model.cmake)) is built with the game on
+every system. It opens no window and asks no questions. The windows and
+dialogs are still the MFC sources, which nothing compiles.
+
+| Source | Contents |
+| --- | --- |
+| [Campaign.cpp](../src/CampaignEditor/Campaign.cpp) | The campaign and its scenarios, and the rules: what needs what, which starting options a new map keeps |
+| [CampaignFile.cpp](../src/CampaignEditor/CampaignFile.cpp) | Campaigns, scenario maps and text files, from a path or from memory. Failures are exceptions with the editor's own message. |
+| [GameMapHeader.cpp](../src/CampaignEditor/GameMapHeader.cpp) | The header of a map |
+| [CampaignEditorText.cpp](../src/CampaignEditor/CampaignEditorText.cpp) | The editor's texts, from the game's archives |
+
+The map editor has classes of the same names with other contents, so the two
+editors are two libraries.
+
+Of a scenario's map the editor reads only the header: the name, the players
+with their towns and heroes, and the heroes who may appear. It keeps the map
+file as it is, still packed, and writes the same bytes into the campaign.
+
+There is no command that checks a whole campaign. The editor checks a map when
+it becomes a scenario: it must be of a version that the campaign's game reads,
+and a human must be able to play it.
+
+### What the round trip proves
+
+`editor_campaign_files` loads each of the 28 campaigns in the two archives of
+the installed game, 113 maps in all, saves it and compares the unpacked header
+and every map with the file's. 27 campaigns are the same, and even the packed
+bytes are. One is an exception:
+
+| Exception | Why |
+| --- | --- |
+| `Neutral.h3c` in `H3ab_bmp.lod` does not open | It has file version 4. The editor knows 3, 5 and 6 (`kFileVersions`), one for each game, and says that the version is invalid. The file is a draft of `Neutral1.h3c`, the campaign that the game plays. |
+
+The editor would change these files when it saves them. No shipped campaign is
+one of them:
+
+- A campaign of version 3, made for Restoration of Erathia, gets two fields of
+  version 5 and [does not open again](bugs.md#map-and-campaign-editors).
+- A scenario that needs A and B, where B itself needs A, is saved as needing B
+  alone.
+- A region without a map keeps only its color.
+- Whatever follows the last map is left out, such as
+  [translations](formats/campaigns.md#translations).
+
+### The other tests
+
+Run them with `ctest -R editor_campaign`. All need `HOMM3_DATA`.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_campaign_edits` | In each campaign every scenario is taken out and put back, a map is added to each empty region, and every map is replaced by every other one of the campaign. The starting options must fit the new map, and after the changes are undone the file must be the same. The texts go out to a file and come back. |
+| `editor_campaign_formats` | Campaigns of versions 3, 5 and 6, written byte by byte in the test, with every kind of starting option and bonus; campaigns cut short; other versions; damaged maps, and maps that nobody can play. |
+
+### Differences from the original
+
+- A damaged file is reported like any other file that is no campaign or no
+  map. The original could end or stop responding.
+- The text file has the line ends of Windows on every system, and either kind
+  is read.

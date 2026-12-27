@@ -242,7 +242,10 @@ branch can fix some of them with a build option. A second page lists
 
 - **The campaign editor damages Restoration of Erathia campaigns.** It
   writes fields that it does not expect when it reads the file again.
-  (`saveCampaign`, [CampaignDoc.cpp](../src/CampaignEditor/CampaignDoc.cpp))
+  (`saveCampaign`, [CampaignFile.cpp](../src/CampaignEditor/CampaignFile.cpp))
+- **A scenario loses a starting bonus when its map is read again:** the bonus
+  for the hero that the map generates at the main town. (`setMap`,
+  [Campaign.cpp](../src/CampaignEditor/Campaign.cpp))
 - **Changes to a hero's custom spells are lost** if you clear the
   "customize" box and tick it again. The artifacts page keeps them. (`OnCustomizeCheck`,
   [HeroPropsSpellsPage.cpp](../src/Editor/HeroPropsSpellsPage.cpp))

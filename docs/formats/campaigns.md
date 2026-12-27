@@ -53,7 +53,7 @@ supplies N. There is no separate scenario count in the file.
 
 Index 0 is reserved. The Complete game rejects versions below 4.
 For version 4 it reads the difficulty choice and supplies music 0x25
-itself. The [campaign editor](../../src/CampaignEditor/CampaignDoc.cpp)
+itself. The [campaign editor](../../src/CampaignEditor/CampaignFile.cpp)
 accepts a different set of file versions.
 
 ```text
@@ -162,6 +162,7 @@ crossover heroes belong to the [saved game](saves.md).
 This port can add a campaign's texts in other languages as one more gzip
 member at the end of the file. No offset changes, as the header's sizes count
 from the start, so the original game and campaign editor read the file as before.
+The campaign editor saves the campaign without it.
 
 ```text
    | gzip header | gzip map A | gzip map B | gzip: catalog, footer of 20 bytes |
