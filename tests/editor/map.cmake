@@ -11,6 +11,7 @@ add_executable(homm3_editor_maps
   tests/editor/map_checks.cpp
   tests/editor/map_document.cpp
   tests/editor/map_drawing.cpp
+  tests/editor/map_main.cpp
   tests/editor/map_roundtrip.cpp
   tests/editor/map_test.cpp
   tests/editor/map_types.cpp)

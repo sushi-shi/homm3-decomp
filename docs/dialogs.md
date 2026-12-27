@@ -59,8 +59,8 @@ with several selected items and none that asks for its items.
 A class derives from `Dialog` and names its table. All controls of the table
 are there from the start, so a member can refer to its control. The
 constructor says which function hears of what, `onInit` fills the controls and
-`onOK` reads them. [tests/dialogs/EditCreatureStackDlg.cpp](../tests/dialogs/EditCreatureStackDlg.cpp)
-is a dialog of the map editor in this form, complete.
+`onOK` reads them. [EditCreatureStackDlg.cpp](../src/Editor/EditCreatureStackDlg.cpp)
+is a dialog of the map editor in this form.
 
 ```cpp
 class THolyGrailPropsDlg : public dialogs::Dialog {
@@ -166,6 +166,7 @@ yet. A sorted list has the letters with accents after Z.
 | `GetCurSel`, `SetCurSel`, `GetItemData`, `SetItemData`, `SetTopIndex` | `selected`, `select`, `itemData`, `setItemData`, `setTop` |
 | `GetCheck`, `SetCheck` | `check`, `setCheck`; with the item first in a check list |
 | `LimitText`, `SetRange`, `SetPos`, `GetPos` | `setLimit`, `setRange`, `setPosition`, `position` |
+| `SetAccel` with one step of 1, so that a held arrow leaves nothing out | `setLongestStep(1)` |
 | `ModifyStyle(0, ES_NUMBER)` of a combo's edit | `setDigitsOnly(true)` |
 | `AfxMessageBox(text, MB_YESNO \| MB_ICONQUESTION)` | `messageBox(text, title, Buttons::YesNo, Sign::Question)` |
 | `ON_COMMAND`, `ON_UPDATE_COMMAND_UI` | `onCommand`, `onState` of a `CommandTarget` |

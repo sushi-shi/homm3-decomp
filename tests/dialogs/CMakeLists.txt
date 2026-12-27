@@ -1,11 +1,11 @@
 # The dialogs of the editors (docs/dialogs.md): the tests know no window, the
 # gallery opens one.
-add_executable(dialog_tests dialogs.cpp EditCreatureStackDlg.cpp)
+add_executable(dialog_tests dialogs.cpp)
 target_link_libraries(dialog_tests PRIVATE DialogTables)
 homm3_port_cpp(dialog_tests)
 add_test(NAME dialogs COMMAND dialog_tests)
 
-add_executable(dialog_window_tests painter.cpp EditCreatureStackDlg.cpp)
+add_executable(dialog_window_tests painter.cpp)
 target_link_libraries(dialog_window_tests PRIVATE DialogPainter DialogTables SDL3::SDL3)
 homm3_port_cpp(dialog_window_tests)
 add_test(NAME dialog_window COMMAND dialog_window_tests)

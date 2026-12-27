@@ -209,6 +209,11 @@ public:
     // The number in the edit if it is one within the range, or else the last
     // position.
     i32 position() const;
+    // The longest step of an arrow that is held, 20 at first.
+    void setLongestStep(i32 step) { m_longestStep = step; }
+    // The step of an arrow that is held for so many seconds: 1, 5 after two
+    // seconds and 20 after five.
+    i32 stepAfter(double seconds) const;
 
     // The player's: a step up (1) or down (-1), or a longer one while the
     // arrow is held.
@@ -221,6 +226,7 @@ private:
     i32 m_lowest = 0;
     i32 m_highest = 100;
     i32 m_position = 0;
+    i32 m_longestStep = 20;
 };
 
 // What a combo, a list and a check list have in common: items of a text and a

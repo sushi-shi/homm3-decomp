@@ -4,8 +4,8 @@
 #include "Dialogs/Layout.h"
 #include "Dialogs/MainWindow.h"
 #include "Dialogs/Script.h"
-#include "EditCreatureStackDlg.h"
 #include "Editor/Resources.h"
+#include "TroopsDialog.h"
 #include "check.h"
 
 #include <set>
@@ -78,73 +78,63 @@ void checkTables()
     checkEqual(controls, 1250, "all their controls");
 }
 
-// --- A dialog of the map editor --------------------------------------------------
+// --- A dialog --------------------------------------------------------------------
 
-void checkCreatureStack()
+void checkTroops()
 {
-    std::bitset<kNumCreatureTypes> allowed;
-    allowed.set();
-    allowed[eCreatureGriffin] = false;
     {
         Script script;
         const Desktop desktop(script, kMapEditorResources);
-        TEditCreatureStackDlg dialog(allowed);
+        TroopsDialog dialog("Archer", 1);
         script.then([&dialog](Dialog& front) {
             check(&front == &dialog, "the dialog is in front");
-            checkEqual(front.text(), "Edit Creature Stack", "its title");
-            check(dialog._m_typeCombo.hasFocus(), "the first control has the focus");
-            std::string items;
-            for (i32 index = 0; index < dialog._m_typeCombo.count(); ++index)
-                items += dialog._m_typeCombo.itemText(index) + " ";
-            checkEqual(items, "Archer Angel Centaur Dwarf Elf Peasant ", "the creatures by town and level");
-            checkEqual(dialog._m_typeCombo.text(), "Archer", "the first one is selected");
-            checkEqual(dialog._m_quantityEdit.text(), "1", "one of it");
+            checkEqual(front.text(), "Troops", "its title");
+            check(dialog.m_typeCombo.hasFocus(), "the first control has the focus");
+            checkEqual(dialog.m_typeCombo.count(), 7, "its items");
+            checkEqual(dialog.m_typeCombo.text(), "Archer", "one of them is selected");
+            checkEqual(dialog.m_quantityEdit.text(), "1", "one of it");
             type(front, IDC_STACK_QUANTITY_EDIT, "0");
         });
         script.then([&dialog](Dialog& front) {
-            checkEqual(dialog._m_quantityEdit.text(), "0", "the player may type a wrong number");
-            choose(front, IDC_TYPE_COMBO, 3);
-            checkEqual(dialog._m_quantityEdit.text(), "1", "and leaving the edit corrects it");
+            checkEqual(dialog.m_quantityEdit.text(), "0", "the player may type a wrong number");
+            choose(front, IDC_TYPE_COMBO, 4);
+            checkEqual(dialog.m_quantityEdit.text(), "1", "and leaving the edit corrects it");
         });
         script.then([&dialog](Dialog& front) {
             step(front, IDC_STACK_QUANTITY_SPIN, -1);
-            checkEqual(dialog._m_quantityEdit.text(), "1", "the spin stops at the lowest number");
+            checkEqual(dialog.m_quantityEdit.text(), "1", "the spin stops at the lowest number");
             step(front, IDC_STACK_QUANTITY_SPIN, 20);
-            checkEqual(dialog._m_quantityEdit.text(), "21", "and goes up");
+            checkEqual(dialog.m_quantityEdit.text(), "21", "and goes up");
             front.pressKey({ Key::Up });
-            checkEqual(dialog._m_quantityEdit.text(), "22", "as the arrow key does in the edit");
+            checkEqual(dialog.m_quantityEdit.text(), "22", "as the arrow key does in the edit");
             press(front, IDOK);
         });
         checkEqual(dialog.run(), i32{ IDOK }, "OK closes it");
         check(script.isDone() && desktop.dialogs().empty(), "and it is gone");
-        check(dialog.getStack().getCreatureType() == eCreatureDwarf && dialog.getStack().getQuantity() == 22,
-              "the stack is what the player chose");
+        check(dialog.troops() == "Dwarf" && dialog.quantity() == 22, "the troops are what the player chose");
     }
     {
-        // An existing stack of a creature that is not allowed, with the
-        // keyboard alone.
+        // With the keyboard alone.
         Script script;
         const Desktop desktop(script, kMapEditorResources);
-        TEditCreatureStackDlg dialog(TCreatureStack(eCreatureGriffin, 500), allowed);
+        TroopsDialog dialog("Griffin", 500);
         script.then([&dialog](Dialog& front) {
-            checkEqual(dialog._m_typeCombo.text(), "Griffin", "the stack's creature stays");
             front.pressKey({ Key::Down });
-            checkEqual(dialog._m_typeCombo.text(), "Angel", "an arrow key selects the next");
+            checkEqual(dialog.m_typeCombo.text(), "Angel", "an arrow key selects the next");
             front.pressKey({ static_cast<Key>('P') });
-            checkEqual(dialog._m_typeCombo.text(), "Peasant", "a letter the first with it");
+            checkEqual(dialog.m_typeCombo.text(), "Peasant", "a letter the first with it");
             front.pressKey({ static_cast<Key>('Q'), kAlt });
-            check(dialog._m_quantityEdit.hasFocus(), "Alt+Q goes to the control behind the label");
+            check(dialog.m_quantityEdit.hasFocus(), "Alt+Q goes to the control behind the label");
             type(front, IDC_STACK_QUANTITY_EDIT, "");
             front.pressKey({ Key::Enter });
         });
         checkEqual(dialog.run(), i32{ IDOK }, "Enter is the OK button");
-        check(dialog.getStack().getCreatureType() == eCreaturePeasant && dialog.getStack().getQuantity() == 1,
-              "and the edit was corrected before");
+        check(dialog.troops() == "Peasant" && dialog.quantity() == 1, "and the edit was corrected before");
     }
     {
         Script script;
         const Desktop desktop(script, kMapEditorResources);
-        TEditCreatureStackDlg dialog(TCreatureStack(eCreatureElf, 7), allowed);
+        TroopsDialog dialog("Elf", 7);
         script.then([](Dialog& front) {
             choose(front, IDC_TYPE_COMBO, 0);
             check(throws<std::logic_error>([&front] { type(front, IDC_STACK_QUANTITY_EDIT, "many"); }),
@@ -154,7 +144,7 @@ void checkCreatureStack()
             front.pressKey({ Key::Escape });
         });
         checkEqual(dialog.run(), i32{ IDCANCEL }, "Escape cancels");
-        checkEqual(dialog.getStack().getCreatureType(), eCreatureElf, "and nothing changes");
+        checkEqual(dialog.troops(), "Elf", "and nothing changes");
         check(throws<std::logic_error>([&dialog] { dialog.run(); }), "a dialog runs once");
     }
 }
@@ -554,6 +544,10 @@ void checkControls()
         checkEqual(spin.position(), 161, "a step the dialog refuses");
         step(dialog, IDC_PORTRAIT_SPIN, -1);
         checkEqual(spin.position(), 160, "and one it allows");
+        check(spin.stepAfter(1) == 1 && spin.stepAfter(3) == 5 && spin.stepAfter(8) == 20,
+              "an arrow that is held takes longer steps");
+        spin.setLongestStep(1);
+        checkEqual(spin.stepAfter(8), 1, "unless the dialog wants every number shown");
         Combo& experience = dialog.get<Combo>(IDC_EXPERIENCE_COMBO);
         experience.add("1000");
         choose(dialog, IDC_EXPERIENCE_COMBO, 0);
@@ -672,7 +666,7 @@ void checkTexts()
 int main()
 {
     checkTables();
-    checkCreatureStack();
+    checkTroops();
     checkKeys();
     checkPanels();
     checkSheet();

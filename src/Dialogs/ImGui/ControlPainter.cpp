@@ -465,9 +465,7 @@ void ControlPainter::paintSpin(Spin& spin, const Area& area)
     for (i32 half = 0; half < 2; ++half) {
         const Touch touch = this->touch(half == 0 ? "##up" : "##down", halves[half], usable);
         if (touch.clicked) {
-            // Held for a while, the arrow takes longer steps.
-            const float held = ImGui::GetIO().MouseDownDuration[ImGuiMouseButton_Left];
-            const i32 step = (half == 0 ? 1 : -1) * (held < 2 ? 1 : held < 5 ? 5 : 20);
+            const i32 step = (half == 0 ? 1 : -1) * spin.stepAfter(ImGui::GetIO().MouseDownDuration[ImGuiMouseButton_Left]);
             act(m_window, [&spin, step] { spin.step(step); });
         }
         fill(halves[half], !usable ? ImU32{ color::Off } : touch.held ? ImU32{ color::ButtonHeld }
