@@ -1,14 +1,57 @@
 # Heroes of Might and Magic III Complete
 
-The C++ source of Heroes III Complete 4.0 for Windows, English version, with
-its map editor and campaign editor. It was reconstructed from the released
-programs. Built with the original compiler, the game is
-[identical to the original](docs/exact-build.md), byte for byte.
+Heroes of Might and Magic III is a turn-based strategy game by New World
+Computing from 1999. This is the C++ source of its Complete edition, which
+includes the add-ons Armageddon's Blade and The Shadow of Death, and of its map
+editor and campaign editor. It was reconstructed from the released Windows
+programs of version 4.0, the English ones that GOG sells.
+
+Built with the original compiler, the game is
+[identical to the original](docs/exact-build.md), byte for byte. The evidence
+for the source is on the
+[reconstruction's branch](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0).
+
+**To play the game on Windows, Linux, the Mac or in the browser, use
+[`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world).**
 
 You need your own copy of the game for the maps, graphics and sound.
 
 This branch is generated. To change something, see
 [Contributing](#contributing).
+
+## Branches
+
+```text
+decomp-complete-4.0 - - + - -> decomp-sod-chs-3.1
+    |                   :
+    | export            + - -> decomp-loki-1.0
+    v
+source-complete-4.0 (you are here)
+    |
+    | merge
+    v
+engine-complete-4.0
+    |
+    | merge
+    v
+new-world
+```
+
+An **export** generates the whole branch from the one above it, so nobody edits
+it by hand. A **merge** brings the new commits over. A dashed arrow shows where a
+branch began; nothing is carried along it any more.
+
+| Branch | Contents |
+| --- | --- |
+| [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
+| `source-complete-4.0` | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
+| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
+| [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
+
+A change starts on the branch that owns it and follows the solid arrows from there.
+[How changes move between branches](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/ripple.md)
 
 ## Reading the source
 
@@ -32,7 +75,7 @@ This branch is generated. To change something, see
 
 ## Build
 
-On Linux with [Nix](https://nixos.org/download):
+On Linux with [Nix](https://nixos.org/download), in a clone of this repository:
 
 ```sh
 nix run . -- /path/to/HEROES3.EXE
@@ -118,10 +161,4 @@ that fits:
 | --- | --- |
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | Corrections to this source, its comments and these pages |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
-| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and ports to other systems |
-
-Each branch is merged into the next: decomp, this one, engine, new-world.
-
-Two older versions of the game are on branches of their own:
-[Shadow of Death 3.1, Simplified Chinese](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1), and
-[the Linux map editor by Loki](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0).
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
