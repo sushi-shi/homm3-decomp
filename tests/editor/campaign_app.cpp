@@ -14,6 +14,8 @@
 // a game the test is skipped (exit status 77).
 #include <stdlib.h>
 
+#include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -890,8 +892,15 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_OPEN);
     answerFile(script, gem);
     answer(script, IDCANCEL, "Save changes to");
-    answer(script, IDCANCEL, "Save changes to");
+    if (!HOMM3_FIX_BUGS)
+        answer(script, IDCANCEL, "Save changes to");
     then([&] { checkEqual(frame.title(), "Mine.h3c" + appTitle, "Cancel, twice, keeps the campaign"); });
+    then([&] { frame.onFileDropped(g_workFolder + "/none.h3c"); });
+    answer(script, IDNO, "Save changes to");
+    answer(script, IDOK, "none.h3c");
+    if (!HOMM3_FIX_BUGS)
+        answer(script, IDCANCEL, "Save changes to");
+    then([&] { check(frame.title() == "Mine.h3c" + appTitle && doc.IsModified(), "a file that is not there leaves it, too"); });
     command(ID_FILE_OPEN);
     answerFile(script, gem);
     answer(script, IDYES, "Save changes to");
@@ -916,9 +925,18 @@ void testCommands(const std::string& dataFolder)
     command(ID_FILE_OPEN);
     answerFile(script, wrong);
     answer(script, IDOK, "Invalid campaign file version!");
-    then([&] { checkEqual(frame.title(), "Untitled" + appTitle, "a file that is none leaves a new campaign"); });
+    then([&] {
+        checkEqual(frame.title(), (HOMM3_FIX_BUGS ? "Mine.h3c" : "Untitled") + appTitle, "what is open after a file that is none");
+    });
     then([&] { frame.onFileDropped(gem); });
     then([&] { checkEqual(frame.title(), "Gem.h3c" + appTitle, "a file can be dropped on the window"); });
+    then([&] {
+        doc.SetModifiedFlag();
+        std::string shouted = gem;
+        std::transform(shouted.begin(), shouted.end(), shouted.begin(), [](unsigned char letter) { return std::toupper(letter); });
+        frame.onFileDropped(shouted);
+    });
+    then([&] { check(frame.title() == "Gem.h3c" + appTitle && doc.IsModified(), "the open file in other letters stays open"); });
 
     // --- The rest of the menus, and the end
     command(ID_APP_ABOUT);
@@ -936,6 +954,39 @@ void testCommands(const std::string& dataFolder)
     checkEqual(TRecentFiles("SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Campaign Editor\\Recent File List")
                    .getFiles().size(),
                size_t{ 3 }, "the next start knows the recent files");
+}
+
+// A campaign in Russian: its code page tells the name of a map's file, which the
+// folder has in Unicode.
+void testRussian()
+{
+    const std::string maps = platform::gamePathOf(platform::playersFolder("Maps")) + "/";
+    // "Karta" and "Pohod" in Russian letters.
+    const std::string mapName = "\xCA\xE0\xF0\xF2\xE0.h3m";
+    const std::string name = "\xCF\xEE\xF5\xEE\xE4";
+    const std::string map = maps + "\xD0\x9A\xD0\xB0\xD1\x80\xD1\x82\xD0\xB0.h3m";
+    writeBytes(map, readBytes(platform::gamePathOf(platform::host::dataRoot()) + "/Maps/Brave New World.h3m"));
+    {
+        TCampaign campaign(5);
+        campaign.setName(name);
+        std::auto_ptr<TCampaignScenarioMap> pMap = loadScenarioMap(map, eCampaignVersionArmageddonsBlade);
+        pMap->m_fileName = mapName;
+        campaign.setScenarioMap(1, pMap);
+        saveCampaignFile(campaign, eCampaignVersionArmageddonsBlade, maps + "Russian.h3c");
+    }
+    Script script;
+    const Desktop desktop(script, kCampaignEditorResources);
+    TCampaignEditorApp app{ TEditorPictures() };
+    TCampaignDoc& doc = app.getDocument();
+    app.OpenDocumentFile(maps + "Russian.h3c");
+    checkEqual(desktop.codePage(), 1251, "the campaign's letters tell its code page");
+    script.thenDesktop([&](Desktop&) { app.getMainFrame().command(ID_FILE_REFRESH_SCENARIO_MAPS); });
+    script.thenDesktop([&](Desktop&) {
+        check(doc.IsModified(), "the map is found and read again");
+        checkEqual(doc.getCampaign()->getScenario(1).getMap()->m_fileName, mapName, "and has its name");
+        app.getMainFrame().close();
+    });
+    app.Run();
 }
 
 }
@@ -966,6 +1017,7 @@ i32 main(i32 argc, char** argv)
         testEdits(dataFolder);
     } else if (kind == "commands") {
         testCommands(dataFolder);
+        testRussian();
     } else {
         check(false, "there is no test " + kind);
     }

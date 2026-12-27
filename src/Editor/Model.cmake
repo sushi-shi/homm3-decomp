@@ -52,7 +52,9 @@ target_sources(EditorModel PRIVATE
   src/Editor/Town.cpp
   src/Editor/TownTypeTraits.cpp
   src/Editor/VictoryCondition.cpp
+  src/Editor/WholeFile.cpp
   src/Editor/WorldDirections.cpp
-  $<TARGET_OBJECTS:GameRules>)
+  $<TARGET_OBJECTS:GameRules>
+  $<TARGET_OBJECTS:GameTables>)
 target_link_libraries(EditorModel PRIVATE ResourceManager zlib)
 include(tests/editor/map.cmake)

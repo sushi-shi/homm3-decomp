@@ -38,7 +38,7 @@ void THolyGrailPropsDlg::onInit()
     _m_radius = _m_pHolyGrail->getRadius();
     Dialog::onInit();
     _m_radiusEdit.setLimit(TDigits<THolyGrail::s_kMaxRadius>::getDigits());
-    _m_radiusEdit.setText(to_string(_m_radius));
+    _m_radiusEdit.setText(to_string(i32(_m_radius)));
     _m_radiusSpin.setRange(0, THolyGrail::s_kMaxRadius);
 }
 

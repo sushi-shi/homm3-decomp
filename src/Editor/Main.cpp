@@ -4,6 +4,7 @@
 #include <filesystem>
 
 #include "Dialogs/Desktop.h"
+#include "Dialogs/Layout.h"
 #include "Dialogs/WindowPainter.h"
 #include "Platform/File.h"
 #include "Platform/Notice.h"
@@ -20,7 +21,8 @@ i32 EditorMain(const std::vector<std::string>& arguments)
 {
     try {
         const std::unique_ptr<dialogs::WindowPainter> pPainter =
-            dialogs::openWindow("Heroes of Might and Magic III Map Editor", TMainFrame::loadWindowSize());
+            dialogs::openWindow("Heroes of Might and Magic III Map Editor", TMainFrame::loadWindowSize(),
+                                dialogs::roomForDialogs(kMapEditorResources));
         dialogs::Desktop desktop(*pPainter, kMapEditorResources);
         TMapEditorApp::openData();
         pPainter->setIcon(getProgramIcon());

@@ -121,7 +121,8 @@ public:
 
     // The player's.
     void click();
-    void doubleClick();
+    // A push button by the Enter key, which leaves the focus where it is.
+    void enter();
 
 private:
     i32 m_check = 0;
@@ -334,6 +335,7 @@ public:
     bool press(KeyPress press) override;
 
     // The player's.
+    virtual void click(i32 index) { choose(index); }
     void doubleClick();
 
 private:
@@ -355,7 +357,9 @@ public:
 
     bool press(KeyPress press) override;
 
-    // The player's: a click on the box, which selects the item too.
+    // The player's. A click does not select a disabled item, though the keys do.
+    void click(i32 index) override;
+    // A click on the box, which selects the item too.
     void toggle(i32 index);
 };
 

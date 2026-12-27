@@ -10,6 +10,43 @@ enum { kTabsId = 0x3020, kMargin = 10, kInset = 6, kButtonWidth = 100, kButtonHe
 
 const DialogTemplate kSheet = { 0, "kSheet", 0, 0, 0, "", {} };
 
+// The eleven pages of Map Specifications have two rows of tabs.
+enum { kMostTabRows = 2 };
+
+//     +-kMargin-----------------+
+//     | tabs                    |
+//     | +-kInset--------------+ |
+//     | | page                | |
+//     | +---------------------+ |
+//     |         [ OK ] [Cancel] |
+//     +-------------------------+
+Rect sheetAround(i32 pageWidth, i32 pageHeight, i32 tabsHeight)
+{
+    return { 0, 0, pageWidth + 2 * (kInset + kMargin),
+             kMargin + tabsHeight + kInset + pageHeight + kInset + kMargin + kButtonHeight + kMargin };
+}
+
+// The buttons of a page are the sheet's.
+bool isPage(const DialogTemplate& dialog)
+{
+    return (dialog.style & (kInside | kNoClose | kNoTitle)) == 0
+           && std::none_of(dialog.controls.begin(), dialog.controls.end(),
+                           [](const ControlTemplate& control) { return control.id == IDOK || control.id == IDCANCEL; });
+}
+
+}
+
+Rect roomForDialogs(const Resources& resources)
+{
+    Rect room{ 0, 0, 0, 0 };
+    for (const DialogTemplate& dialog : resources.dialogs) {
+        Rect size = toPixels({ 0, 0, dialog.width, dialog.height });
+        if (isPage(dialog))
+            size = sheetAround(size.width, size.height, kMostTabRows * kTabHeight);
+        room.width = std::max(room.width, size.width);
+        room.height = std::max(room.height, size.height);
+    }
+    return room;
 }
 
 void Page::onShow()
@@ -69,7 +106,7 @@ void Sheet::layOut()
     const i32 buttonTop = m_tabs.rect().bottom() + kMargin;
     m_cancel.setRect({ right - kButtonWidth, buttonTop, kButtonWidth, kButtonHeight });
     m_ok.setRect({ right - 2 * kButtonWidth - kButtonGap, buttonTop, kButtonWidth, kButtonHeight });
-    setRect({ 0, 0, right + kMargin, buttonTop + kButtonHeight + kMargin });
+    setRect(sheetAround(width, height, m_tabs.tabsHeight()));
 }
 
 void Sheet::onInit()

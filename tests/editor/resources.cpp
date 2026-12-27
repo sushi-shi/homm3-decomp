@@ -12,7 +12,6 @@
 #include <variant>
 #include <vector>
 
-#include "../../src/EditorResources/Sha256.h"
 #include "../../src/Platform/Host.h"
 #include "EditorResources/EditorPictures.h"
 #include "Platform/File.h"
@@ -224,7 +223,7 @@ File groupOf(i32 type, const std::vector<i32>& sizes)
 
 EditorProgram programWith(std::vector<PictureFile> bitmaps)
 {
-    return { "test.exe", 0, "", {}, std::move(bitmaps), {}, {}, {} };
+    return { "test.exe", {}, std::move(bitmaps), {}, {}, {} };
 }
 
 // The pictures of a program that must have them.
@@ -265,7 +264,6 @@ void checkBitmaps()
     } } };
     const EditorProgram wanted = programWith({ { 1, "1.bmp" }, { 4, "4.bmp" }, { 8, "8.bmp" }, { 24, "24.bmp" } });
     const EditorPictures pictures = readAll(wanted, programOf(types), "bitmaps");
-    check(pictures.build == Build::Other, "a program that nobody knows is another build");
     const std::map<i32, std::vector<Rgb>> expected = {
         { 1, { { 0, 0, 0 }, { 255, 255, 255 }, { 255, 255, 255 },
                { 255, 255, 255 }, { 0, 0, 0 }, { 255, 255, 255 } } },
@@ -305,7 +303,7 @@ void checkToolbars()
     File rows(16 * 15, 0x88);
     rows[16 * 14 + 8] = 0xf8;
     const Types types = { { number(kBitmapType), { { number(128), english(dib(32, 15, 4, kSixteen, 0, rows)) } } } };
-    EditorProgram wanted = { "test.exe", 0, "", { { 128, "bar.bmp", 2 } }, {}, {}, {}, {} };
+    EditorProgram wanted = { "test.exe", { { 128, "bar.bmp", 2 } }, {}, {}, {}, {} };
     const EditorPictures pictures = readAll(wanted, programOf(types), "a toolbar");
     std::vector<u32> expected(32 * 15, 0);
     expected[16] = 0xffffffff;
@@ -317,7 +315,7 @@ void checkToolbars()
     checkProblem(wanted, programOf(types), "test.exe has a bar.bmp that is not for 3 buttons.");
 
     // The same picture as a cut-out and as it is.
-    wanted = { "test.exe", 0, "", {}, {}, { { 128, "bar.bmp" } }, {}, {} };
+    wanted = { "test.exe", {}, {}, { { 128, "bar.bmp" } }, {}, {} };
     check(readAll(wanted, programOf(types), "a cut-out").bitmaps[128].pixels == expected,
           "a cut-out is without the color of its corner");
     wanted = programWith({ { 128, "bar.bmp" } });
@@ -337,7 +335,7 @@ void checkCursors()
     append(cursor, dib(8, 4, 1, kBlackWhite, 0, { 0x80, 0, 0, 0, 0x60, 0, 0, 0, 0x7f, 0, 0, 0, 0x3f, 0, 0, 0 }));
     Types types = { { number(kCursorType), { { number(3), english(cursor) } } },
                     { number(kCursorGroupType), { { number(219), english(groupOf(2, { 3 })) } } } };
-    const EditorProgram wanted = { "test.exe", 0, "", {}, {}, {}, { { 219, "hand.cur" } }, {} };
+    const EditorProgram wanted = { "test.exe", {}, {}, {}, { { 219, "hand.cur" } }, {} };
     const EditorPictures pictures = readAll(wanted, programOf(types), "a cursor");
     const auto found = pictures.cursors.find(219);
     const u32 black = 0xff000000;
@@ -365,7 +363,7 @@ void checkIcons()
         } },
         { number(kIconGroupType), { { number(128), english(groupOf(1, { 1, 2, 3 })) } } },
     };
-    const EditorProgram wanted = { "test.exe", 0, "", {}, {}, {}, {}, { { 128, "program.ico" } } };
+    const EditorProgram wanted = { "test.exe", {}, {}, {}, {}, { { 128, "program.ico" } } };
     const EditorPictures pictures = readAll(wanted, programOf(types), "an icon");
     const auto found = pictures.icons.find(128);
     const u32 red = 0xff0000ff;
@@ -435,7 +433,7 @@ void checkOtherFiles()
     // A program with a picture of every kind, without its end.
     File cursor(4);
     append(cursor, dib(8, 2, 1, kBlackWhite, 0, File(8)));
-    const EditorProgram every = { "test.exe", 0, "", { { 1, "1.bmp", 1 } }, { { 2, "2.bmp" } }, { { 3, "3.bmp" } },
+    const EditorProgram every = { "test.exe", { { 1, "1.bmp", 1 } }, { { 2, "2.bmp" } }, { { 3, "3.bmp" } },
                                   { { 1, "1.cur" } }, { { 1, "1.ico" } } };
     const File whole = programOf({
         { number(kBitmapType), {
@@ -469,37 +467,6 @@ void checkOtherFiles()
         problems += problemOf(every, damaged) != "no problem";
     }
     check(problems > 1000, "changed bytes are noticed");
-}
-
-void checkBuilds()
-{
-    check(sha256({}) == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "SHA-256 of nothing");
-    check(sha256({ 'a', 'b', 'c' }) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
-          "SHA-256 of abc");
-    const std::string twoBlocks = "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
-    check(sha256(File(twoBlocks.begin(), twoBlocks.end()))
-              == "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
-          "SHA-256 of 56 bytes");
-
-    const Types types = { { number(kBitmapType), { { number(1), english(dib(3, 2, 24, {}, 0, File(24))) } } } };
-    const File good = programOf(types);
-    const std::string hash = sha256(good);
-    EditorProgram wanted = programWith({ { 1, "1.bmp" } });
-    wanted.size = good.size();
-    wanted.sha256 = hash.c_str();
-    check(readAll(wanted, good, "the known build").build == Build::Gog, "the known build");
-
-    File other = good;
-    set32(other, kOptionalHeader + 64, 0x1234); // the checksum
-    const size_t signatureEntry = kOptionalHeader + 96 + 4 * 8;
-    set32(other, signatureEntry, static_cast<u32>(good.size()));
-    set32(other, signatureEntry + 4, 100);
-    append(other, File(100, u8(0x55)));
-    check(readAll(wanted, other, "a signed build").build == Build::Signed, "the known build with a signature");
-    ++other[0x210];
-    check(readAll(wanted, other, "a changed build").build == Build::Other, "a changed build with a signature");
-    set32(other, signatureEntry, 8);
-    checkProblem(wanted, other, "test.exe has a signature in a wrong place.");
 }
 
 // The program is looked for where the game's files are.
@@ -542,7 +509,6 @@ i32 main()
     checkIcons();
     checkDirectory();
     checkOtherFiles();
-    checkBuilds();
     checkInstalled();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);

@@ -143,14 +143,16 @@ void Button::click()
     } else if (kind() == Kind::CheckBox && !has(kThreeStates)) {
         m_check = !m_check;
     }
-    if (!tell(Event::Click) && kind() == Kind::PushButton)
-        parent()->answer(id());
+    if (kind() == Kind::PushButton)
+        enter();
+    else
+        tell(Event::Click);
 }
 
-void Button::doubleClick()
+void Button::enter()
 {
-    if (isUsable())
-        tell(Event::DoubleClick);
+    if (!tell(Event::Click))
+        parent()->answer(id());
 }
 
 // --- Text and Picture --------------------------------------------------------

@@ -24,7 +24,6 @@ public:
 protected:
     void onInit() override;
     void onOK() override;
-    void OnDoubleClickedOwnerRadio();
 
 private:
     TFlaggableObject* _m_pFlaggable;

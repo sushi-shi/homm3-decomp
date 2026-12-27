@@ -28,8 +28,10 @@
 #include "CampaignEditor/Resources.h"
 #include "CampaignEditor/Town.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Layout.h"
 #include "Dialogs/WindowPainter.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Report.h"
@@ -139,25 +141,27 @@ void TCampaignEditorApp::_newDocument()
     _m_mainFrame.getView().OnInitialUpdate();
 }
 
+// The campaign that is open already stays as it is, unless its file is another
+// one now.
+//
+// Retail bug: Cancel at the question whether to save the open campaign does not
+// end it, nor does a file that cannot be opened. The editor then opens a new
+// campaign. It asks a second time if there are changes, and only Cancel keeps
+// the campaign.
 bool TCampaignEditorApp::OpenDocumentFile(const string& pathName)
 {
-    // The campaign that is open already stays as it is, unless its file is
-    // another one now.
     const bool bReplaced = dialogs::wasReplaced(platform::systemPathOf(pathName));
-    if (pathName == _m_document.GetPathName() && !bReplaced)
+    if (platform::isSameFile(pathName.c_str(), _m_document.GetPathName().c_str()) && !bReplaced)
         return true;
-    if (!_m_document.SaveModified()) {
-        // Retail bug: Cancel does not end it. The editor asks a second time
-        // whether to save the campaign, and opens a new one unless the player
-        // cancels that too.
+    if (!_m_document.SaveModified() || !_m_document.OnOpenDocument(pathName)) {
+#if HOMM3_FIX_BUGS
+        return false;
+#else
         if (!_m_document.SaveModified())
             return false;
         _newDocument();
         return true;
-    }
-    if (!_m_document.OnOpenDocument(pathName)) {
-        _newDocument();
-        return true;
+#endif
     }
     _m_document.SetPathName(pathName);
     _m_document.setFolderOf(pathName);
@@ -172,21 +176,29 @@ void TCampaignEditorApp::OnFileNew()
         _newDocument();
 }
 
+// Retail bug: The question for the file changes the folder of the scenario maps,
+// even if the campaign then does not change.
 void TCampaignEditorApp::OnFileOpen()
 {
     const optional<string> pathName = _m_document.promptCampaignFileName(dialogs::FileQuestion::Purpose::Open, "");
     if (!pathName)
         return;
+#if !HOMM3_FIX_BUGS
     _m_document.setFolderOf(*pathName);
+#endif
     OpenDocumentFile(*pathName);
 }
 
-// Retail bug: a file that cannot be opened stays in the list. One that the
-// player chose and then decided not to open leaves it.
+// Retail bug: A file that is gone stays in the list. One that the player chose
+// and then decided not to open leaves it.
 void TCampaignEditorApp::OnOpenRecentFile(i32 id)
 {
     const string pathName = _m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1];
-    if (!OpenDocumentFile(pathName))
+    bool bRemove = !OpenDocumentFile(pathName);
+#if HOMM3_FIX_BUGS
+    bRemove = !platform::fileExists(pathName.c_str());
+#endif
+    if (bRemove)
         _m_recentFiles.remove(pathName);
 }
 
@@ -243,14 +255,16 @@ static void run(dialogs::WindowPainter& painter, const string& campaign, const s
         app.Run();
         return;
     }
-    // Dear ImGui is done with a new window after a few pictures.
+    // Dear ImGui is done with a new window after a few pictures, and the map
+    // gets its room after the first.
     for (i32 count = 0; count < 4; ++count)
-        desktop.refresh();
+        desktop.frame();
     if (!painter.savePicture(picture))
         throw TRuntimeError("cannot write " + picture);
 }
 
 // heroes3-campaign-editor [campaign.h3c] [--save-picture FILE.png]
+// Of several campaigns the first is opened.
 i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
 {
     string campaign;
@@ -258,13 +272,14 @@ i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
     for (size_t i = 0; i < arguments.size(); ++i) {
         if (arguments[i] == "--save-picture" && i + 1 < arguments.size())
             picture = arguments[++i];
-        else
+        else if (campaign.empty())
             campaign = platform::gamePathOf(
                 filesystem::absolute(filesystem::u8path(arguments[i])).lexically_normal().u8string());
     }
     try {
         const unique_ptr<dialogs::WindowPainter> pPainter =
-            dialogs::openWindow(kWindowTitle, { kWindowWidth, kWindowHeight });
+            dialogs::openWindow(kWindowTitle, { kWindowWidth, kWindowHeight },
+                                dialogs::roomForDialogs(kCampaignEditorResources));
         const dialogs::Desktop desktop(*pPainter, kCampaignEditorResources);
         try {
             run(*pPainter, campaign, picture);

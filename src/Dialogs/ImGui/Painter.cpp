@@ -29,6 +29,9 @@ using namespace paint;
 
 enum { kTitleHeight = 28 };
 
+// The line around a dialog, which has no scale.
+enum { kFrame = 1 };
+
 i32 titleHeight(const Control& window)
 {
     return window.has(kNoTitle) ? 0 : kTitleHeight;
@@ -62,7 +65,7 @@ ImVec4 colorOf(ImU32 value)
 
 class ImGuiPainter final : public WindowPainter {
 public:
-    ImGuiPainter(const std::string& title, WindowSize size) : m_size(size)
+    ImGuiPainter(const std::string& title, const WindowSize& size, const Rect& room)
     {
         // As near to each other as the clicks of a double click are on Windows.
         SDL_SetHint(SDL_HINT_MOUSE_DOUBLE_CLICK_RADIUS, "4");
@@ -70,17 +73,12 @@ public:
             throw failure("no video");
         const float density = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
         g_scale = density > 0 ? density : 1;
-        SDL_Rect room;
-        if (isOnScreen() && SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &room)) {
-            m_size.width = std::min(size.width, static_cast<i32>(static_cast<float>(room.w) / g_scale));
-            m_size.height = std::min(size.height, static_cast<i32>(static_cast<float>(room.h) / g_scale));
-        }
-        m_window = SDL_CreateWindow(title.c_str(), static_cast<int>(scaled(m_size.width)), static_cast<int>(scaled(m_size.height)),
-                                    SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
-                                        | (size.maximized ? SDL_WINDOW_MAXIMIZED : 0));
+        m_window = SDL_CreateWindow(title.c_str(), toSystem(size.width), toSystem(size.height),
+                                    SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN);
         m_renderer = m_window ? SDL_CreateRenderer(m_window, nullptr) : nullptr;
         if (!m_renderer)
             throw failure("no window");
+        showWindow(size, room);
         // A picture that nobody sees need not wait for a screen.
         if (isOnScreen())
             SDL_SetRenderVSync(m_renderer, 1);
@@ -111,7 +109,7 @@ public:
 
     WindowSize size() const override
     {
-        return { m_size.width, m_size.height, (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0 };
+        return { m_size.width, m_size.height, (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0, m_size.place };
     }
 
     void setIcon(const std::vector<Image>& sizes) override
@@ -136,7 +134,6 @@ public:
 
     std::vector<Action> paint(Desktop& desktop, bool wait) override
     {
-        g_codePage = desktop.codePage();
         if (m_browser)
             m_browser->show(desktop.mainWindow());
         takeEvents(desktop, wait);
@@ -175,15 +172,18 @@ public:
     void setClipboard(const std::string& text) override
     {
         m_clipboard = text;
+        m_clipboardPage = Desktop::current().codePage();
         SDL_SetClipboardText(toUtf8(text).c_str());
     }
 
-    // The system is asked only after it has told of a change: other programs
-    // may take their time to answer.
+    // The system is asked only after it has told of a change, as other programs
+    // may take their time to answer, or if the texts have another code page now.
     const std::string& clipboard() override
     {
-        if (m_isClipboardOld) {
+        const i32 codePage = Desktop::current().codePage();
+        if (m_isClipboardOld || m_clipboardPage != codePage) {
             m_isClipboardOld = false;
+            m_clipboardPage = codePage;
             char* text = SDL_GetClipboardText();
             m_clipboard = fromUtf8(text);
             SDL_free(text);
@@ -329,6 +329,68 @@ private:
         ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), m_renderer);
     }
 
+    static int toSystem(i32 length) { return static_cast<int>(scaled(length)); }
+
+    void showWindow(const WindowSize& wanted, const Rect& room)
+    {
+        fit(wanted, room);
+        if (wanted.maximized)
+            SDL_MaximizeWindow(m_window);
+        SDL_ShowWindow(m_window);
+        // X11 tells the frame only of a window that is shown.
+        if (isOnScreen() && !wanted.maximized) {
+            SDL_SyncWindow(m_window);
+            fit(wanted, room);
+        }
+    }
+
+    // All of the window is in sight, with the frame that the system draws:
+    //
+    //     screen +---------------------------+
+    //            |  title and frame          |
+    //            |   place +---------------+ |
+    //            |         | width, height | |
+    //            |         +---------------+ |
+    //            +---------------------------+
+    //
+    // The screen is the one that the place is on, or the nearest if that one is
+    // gone.
+    void fit(const WindowSize& wanted, const Rect& room)
+    {
+        WindowSize smallest{ room.width + 2 * kFrame, room.height + kTitleHeight + 2 * kFrame };
+        m_size = wanted;
+        const Point place = wanted.place.value_or(Point{});
+        const SDL_Rect whole{ place.x, place.y, toSystem(wanted.width), toSystem(wanted.height) };
+        SDL_Rect screen;
+        const bool isScreen = isOnScreen()
+            && SDL_GetDisplayUsableBounds(wanted.place ? SDL_GetDisplayForRect(&whole) : SDL_GetPrimaryDisplay(), &screen);
+        if (isScreen) {
+            int top = 0;
+            int left = 0;
+            int bottom = 0;
+            int right = 0;
+            SDL_GetWindowBordersSize(m_window, &top, &left, &bottom, &right);
+            screen = { screen.x + left, screen.y + top, screen.w - left - right, screen.h - top - bottom };
+            const i32 width = static_cast<i32>(static_cast<float>(screen.w) / g_scale);
+            const i32 height = static_cast<i32>(static_cast<float>(screen.h) / g_scale);
+            smallest = { std::min(smallest.width, width), std::min(smallest.height, height) };
+            m_size.width = std::min(m_size.width, width);
+            m_size.height = std::min(m_size.height, height);
+        }
+        m_size.width = std::max(m_size.width, smallest.width);
+        m_size.height = std::max(m_size.height, smallest.height);
+        SDL_SetWindowMinimumSize(m_window, toSystem(smallest.width), toSystem(smallest.height));
+        SDL_SetWindowSize(m_window, toSystem(m_size.width), toSystem(m_size.height));
+        if (isScreen) {
+            const int roomRight = screen.w - toSystem(m_size.width);
+            const int roomBelow = screen.h - toSystem(m_size.height);
+            m_size.place = wanted.place ? Point{ std::clamp(place.x, screen.x, screen.x + roomRight),
+                                                 std::clamp(place.y, screen.y, screen.y + roomBelow) }
+                                        : Point{ screen.x + roomRight / 2, screen.y + roomBelow / 2 };
+            SDL_SetWindowPosition(m_window, m_size.place->x, m_size.place->y);
+        }
+    }
+
     // SDL's own drivers show nothing to anybody.
     static bool isOnScreen()
     {
@@ -365,10 +427,13 @@ private:
         ImGui_ImplSDL3_ProcessEvent(&event);
         if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
             m_controls->act(desktop.front(), [&desktop] { desktop.quit(); });
-        if (event.type == SDL_EVENT_WINDOW_RESIZED && !(SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED)) {
+        const bool maximized = (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MAXIMIZED) != 0;
+        if (event.type == SDL_EVENT_WINDOW_RESIZED && !maximized) {
             m_size.width = static_cast<i32>(std::lround(static_cast<float>(event.window.data1) / g_scale));
             m_size.height = static_cast<i32>(std::lround(static_cast<float>(event.window.data2) / g_scale));
         }
+        if (event.type == SDL_EVENT_WINDOW_MOVED && !maximized)
+            m_size.place = Point{ event.window.data1, event.window.data2 };
         if (event.type == SDL_EVENT_CLIPBOARD_UPDATE) {
             m_isClipboardOld = true;
             if (m_browser)
@@ -392,6 +457,12 @@ private:
             m_keyModifiers = (event.key.mod & SDL_KMOD_SHIFT ? u32{ kShift } : 0)
                 | (event.key.mod & SDL_KMOD_CTRL ? u32{ kControl } : 0)
                 | (event.key.mod & SDL_KMOD_ALT ? u32{ kAlt } : 0);
+        // Option on a Mac and AltGr type characters. An accent alone is edited
+        // until its letter follows.
+        if (event.type == SDL_EVENT_KEY_DOWN)
+            m_hasKeyTyped = false;
+        if (event.type == SDL_EVENT_TEXT_INPUT || (event.type == SDL_EVENT_TEXT_EDITING && event.edit.text[0] != '\0'))
+            m_hasKeyTyped = true;
         // A letter outside an edit. SDL's number of a key is the character it
         // has without Shift.
         if (event.type == SDL_EVENT_KEY_DOWN && !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)))
@@ -433,6 +504,8 @@ private:
             if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_F1 + number)))
                 press(static_cast<Key>(static_cast<i32>(Key::F1) + number));
         if (modifiers & (kControl | kAlt)) {
+            if (m_hasKeyTyped)
+                return;
             for (i32 letter = 0; letter < 26; ++letter)
                 if (ImGui::IsKeyPressed(static_cast<ImGuiKey>(ImGuiKey_A + letter)))
                     press(static_cast<Key>('A' + letter));
@@ -459,11 +532,13 @@ private:
         const bool usable = desktop.isUsable(&dialog) && !desktop.contextMenu();
         const i32 title = titleHeight(dialog);
         const ImVec2 screen = ImGui::GetMainViewport()->Size;
-        const ImVec2 size(scaled(dialog.rect().width) + 2, scaled(dialog.rect().height + title) + 2);
-        // In the middle, each a little lower than the one before it.
-        ImGui::SetNextWindowPos({ std::max(0.0f, std::floor((screen.x - size.x) / 2 + scaled(depth * 16))),
-                                  std::max(0.0f, std::floor((screen.y - size.y) / 2 + scaled(depth * 16))) },
-                                ImGuiCond_Appearing);
+        const ImVec2 size(scaled(dialog.rect().width) + 2 * kFrame, scaled(dialog.rect().height + title) + 2 * kFrame);
+        // In the middle, each a little lower than the one before it, and all of
+        // it in sight if there is room.
+        const auto place = [depth](float room, float needed) {
+            return std::max(0.0f, std::floor(std::min((room - needed) / 2 + scaled(depth * 16), room - needed)));
+        };
+        ImGui::SetNextWindowPos({ place(screen.x, size.x), place(screen.y, size.y) }, ImGuiCond_Appearing);
         ImGui::SetNextWindowSize(size);
         if (front && m_lastFront != dialog.serial())
             ImGui::SetNextWindowFocus();
@@ -477,10 +552,10 @@ private:
         ImGui::PopStyleVar();
         const ImVec2 corner = ImGui::GetWindowPos();
         const ImVec2 end(corner.x + size.x, corner.y + size.y);
-        const ImVec2 inner(corner.x + 1, corner.y + 1 + scaled(title));
+        const ImVec2 inner(corner.x + kFrame, corner.y + kFrame + scaled(title));
         m_places[dialog.serial()] = { { corner, end }, { inner, end } };
         if (title != 0)
-            paintTitle(dialog, { { inner.x, corner.y + 1 }, { end.x - 1, inner.y } }, front);
+            paintTitle(dialog, { { inner.x, corner.y + kFrame }, { end.x - kFrame, inner.y } }, front);
         ImGui::BeginDisabled(!usable);
         m_controls->paint(dialog, inner, front && usable);
         ImGui::EndDisabled();
@@ -780,7 +855,7 @@ private:
         Area inside;
     };
 
-    WindowSize m_size;
+    WindowSize m_size{ 0, 0 };
     SDL_Window* m_window = nullptr;
     SDL_Renderer* m_renderer = nullptr;
     std::unique_ptr<ControlPainter> m_controls;
@@ -801,6 +876,8 @@ private:
     std::deque<i32> m_clicks;
     // Those of the last key that went down.
     u32 m_keyModifiers = 0;
+    // Whether that key typed a character.
+    bool m_hasKeyTyped = false;
     bool m_hasMainWindow = false;
     bool m_menuOpen = false;
     i32 m_pointedCommand = 0;
@@ -809,6 +886,7 @@ private:
     const Cursor* m_cursor = nullptr;
     SDL_Cursor* m_cursorBefore = nullptr;
     bool m_isClipboardOld = true;
+    i32 m_clipboardPage = 0;
     // The question that the system's dialog has not answered yet.
     std::shared_ptr<AskedFile> m_askedFile;
     std::function<void(const FileAnswer&)> m_onFile;
@@ -817,9 +895,9 @@ private:
 
 }
 
-std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size)
+std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size, const Rect& room)
 {
-    return std::make_unique<ImGuiPainter>(title, size);
+    return std::make_unique<ImGuiPainter>(title, size, room);
 }
 
 }

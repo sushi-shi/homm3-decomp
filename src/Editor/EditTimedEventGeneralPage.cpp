@@ -111,7 +111,7 @@ void TEditTimedEventGeneralPage::onInit()
             _playerCheck(player).enable(false);
     }
     _m_firstOccurenceEdit.setLimit(TDigits<kNumDaysPerYear * 2>::getDigits());
-    _m_firstOccurenceEdit.setText(to_string(_m_firstOccurence + 1));
+    _m_firstOccurenceEdit.setText(to_string(i32(_m_firstOccurence + 1)));
     _m_firstOccurenceSpin.setRange(1, kNumDaysPerYear * 2);
     const TSubsequentIntervalEntryInfo akSubsequentIntervals[] = {
         { kNeverStr, 0 },

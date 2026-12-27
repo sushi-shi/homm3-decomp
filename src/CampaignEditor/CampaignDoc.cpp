@@ -13,7 +13,9 @@
 #include "CampaignEditor/CampaignView.h"
 #include "CampaignEditor/DialogUtil.h"
 #include "CampaignEditor/NewCampaignDlg.h"
+#include "Dialogs/Desktop.h"
 #include "Editor/RecentFiles.h"
+#include "Editor/TextCodePage.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
 
@@ -42,6 +44,15 @@ string getFileName(const string& pathName)
     return textOfPath(getSystemName(pathName));
 }
 
+// The game path of a file by its name in the code page. Folders have such names
+// in Unicode, or in the same bytes if a program of the original's kind made the
+// file.
+string getPathIn(const string& folder, const string& name)
+{
+    const string inUnicode = folder + pathOfText(name);
+    return platform::fileExists(inUnicode.c_str()) ? inUnicode : folder + name;
+}
+
 // what() begins with the path as it was given.
 void showFailure(const string& pathName, const TFileFailure& failure)
 {
@@ -56,7 +67,7 @@ enum { kDefaultNewCampaignType = 1 };
 
 TCampaignDoc::TCampaignDoc(TRecentFiles* pRecentFiles)
     : _m_pRecentFiles(pRecentFiles), _m_pView(NULL), _m_bModified(false), _m_folder(kMapsFolder), _m_bNewCampaign(false),
-      _m_newOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType)
+      _m_newOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType), _m_bCodePageKnown(false)
 {
     onCommand(ID_FILE_SAVE, &TCampaignDoc::OnFileSave);
     onCommand(ID_FILE_SAVE_AS, &TCampaignDoc::OnFileSaveAs);
@@ -90,6 +101,8 @@ void TCampaignDoc::OnNewDocument()
     _m_version = _m_newOptions.m_version;
     _m_newOptions = TNewCampaignOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType);
     _m_pathName = string();
+    _m_bCodePageKnown = false;
+    useSystemCodePage();
     SetModifiedFlag(false);
 }
 
@@ -105,7 +118,7 @@ void TCampaignDoc::setFolderOf(const string& pathName)
     };
     const bool bInMaps = isSame(platform::systemPathOf(pathName.substr(0, nameStart)), platform::playersFolder(kMapsFolder))
                          || isSame(platform::systemPathOf(pathName),
-                                   platform::systemPathOf(kMapsFolder + textOfPath(pathName.substr(nameStart))));
+                                   platform::systemPathOf(getPathIn(kMapsFolder, getFileName(pathName))));
     _m_folder = bInMaps ? kMapsFolder : pathName.substr(0, nameStart);
 }
 
@@ -150,11 +163,14 @@ optional<string> TCampaignDoc::_promptTextFileName(FileQuestion::Purpose purpose
 }
 
 // Read a map file for a scenario. A map that cannot be a scenario is
-// reported and gives no map.
+// reported and gives no map. The first map with letters of a code page gives
+// it to a campaign that had none, so that the campaign can hold their names.
 auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const string& pathName)
 {
     try {
         auto_ptr<TCampaignScenarioMap> pMap = ::loadScenarioMap(pathName, _m_version);
+        if (!_m_bCodePageKnown)
+            _m_bCodePageKnown = useCodePageOf(pathName);
         pMap->m_fileName = getFileName(pathName);
         return pMap;
     } catch (const TCampaignScenarioMap::TCreateFailure& failure) {
@@ -180,13 +196,34 @@ void TCampaignDoc::setVersion(i32 newVersion)
     _m_version = newVersion;
 }
 
+// The messages about a campaign that cannot be opened have the names of its
+// maps, in its own code page.
 bool TCampaignDoc::OnOpenDocument(const string& pathName)
+{
+    const i32 codePage = dialogs::Desktop::current().codePage();
+    const bool bCodePageKnown = useCodePageOf(pathName);
+    if (!bCodePageKnown)
+        useSystemCodePage();
+    if (!_load(pathName)) {
+        dialogs::Desktop::current().setCodePage(codePage);
+        return false;
+    }
+    _m_bCodePageKnown = bCodePageKnown;
+    SetModifiedFlag(false);
+    return true;
+}
+
+bool TCampaignDoc::_load(const string& pathName)
 {
     try {
         const pair<TCampaign, i32> loaded = loadCampaignFile(pathName);
         _m_pCampaign = make_unique<TCampaign>(loaded.first);
         _m_version = loaded.second;
     } catch (const TCampaignDocLoadFailure& failure) {
+#if !HOMM3_FIX_BUGS
+        // Retail bug: The open campaign is lost by now.
+        SetModifiedFlag(false);
+#endif
         if (!failure.getMapFailureText().empty())
             showMessage(failure.getMapFailureText());
         showMessage(failure.what());
@@ -195,7 +232,6 @@ bool TCampaignDoc::OnOpenDocument(const string& pathName)
         showFailure(pathName, failure);
         return false;
     }
-    SetModifiedFlag(false);
     return true;
 }
 
@@ -264,9 +300,7 @@ void TCampaignDoc::OnFileSaveAs()
     _saveAs();
 }
 
-// Read every scenario's map again from its file in the document's folder. The
-// campaign has the names of the files in the code page. The game's folder
-// takes them as they are, any other in Unicode.
+// Read every scenario's map again from its file in the document's folder.
 void TCampaignDoc::OnRefreshScenarioMaps()
 {
     for (i32 scenario = 0; scenario < getNumRegions(_m_pCampaign->getMapTraits()); scenario++) {
@@ -274,8 +308,7 @@ void TCampaignDoc::OnRefreshScenarioMaps()
         if (pMap == NULL)
             continue;
         const string fileName = pMap->m_fileName;
-        auto_ptr<TCampaignScenarioMap> pNewMap =
-            loadScenarioMap(_m_folder + (_m_folder == kMapsFolder ? fileName : pathOfText(fileName)));
+        auto_ptr<TCampaignScenarioMap> pNewMap = loadScenarioMap(getPathIn(_m_folder, fileName));
         if (pNewMap.get() != NULL) {
             pNewMap->m_fileName = fileName;
             _m_pCampaign->setScenarioMap(scenario, pNewMap);

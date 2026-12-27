@@ -39,7 +39,6 @@ enum : ImU32 {
 enum { kFontHeight = 18 };
 
 extern float g_scale;
-extern i32 g_codePage;
 
 inline float scaled(i32 length)
 {

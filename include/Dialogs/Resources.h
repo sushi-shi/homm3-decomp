@@ -40,9 +40,8 @@ inline bool contains(const Rect& outer, const Rect& inner)
 // Dialog units are a quarter of the font's mean width and an eighth of its
 // height. The original's font, MS Sans Serif in 8 points, has 6 by 13 pixels
 // at 96 dots an inch. Here a letter's cell is always 8 by 16 pixels, so a
-// unit is 2 pixels both ways and the largest dialog, 311 by 271 units, is
-// 622 by 542 pixels. The painter scales the finished picture for a display of
-// a higher density.
+// unit is 2 pixels both ways. The painter scales the finished picture for a
+// display of a higher density.
 enum { kCellWidth = 8, kCellHeight = 16 };
 
 inline Rect toPixels(const Rect& units)

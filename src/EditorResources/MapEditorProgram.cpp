@@ -7,8 +7,6 @@ const EditorProgram& mapEditorProgram()
 {
     static const EditorProgram program = {
         "h3maped.exe",
-        2134016,
-        "4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37",
         {
             { IDR_MAINFRAME, "bitmap128.bmp", 15 },
             { IDR_BRUSH_TOOLBAR, "bitmap137.bmp", 4 },

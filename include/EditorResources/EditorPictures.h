@@ -40,10 +40,6 @@ enum { kButtonWidth = 16, kButtonHeight = 15 };
 
 struct EditorProgram {
     const char* file;
-    // Of GOG's Complete 4.0.
-    size_t size;
-    const char* sha256;
-
     std::vector<ToolbarFile> toolbars;
     // Drawn as they are.
     std::vector<PictureFile> bitmaps;
@@ -56,16 +52,9 @@ struct EditorProgram {
 const EditorProgram& mapEditorProgram();
 const EditorProgram& campaignEditorProgram();
 
-enum class Build {
-    Gog,    // the file of GOG's Complete 4.0
-    Signed, // the same program with a signature, as Steam has it
-    Other
-};
-
 // By the numbers of the resources. Every picture that the EditorProgram names
 // is here.
 struct EditorPictures {
-    Build build;
     // Without MFC's button color, the light gray around the drawings.
     std::map<i32, Picture> toolbars;
     std::map<i32, Picture> bitmaps; // the cut-outs too

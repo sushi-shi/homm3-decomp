@@ -108,10 +108,9 @@ or sent to a peer.
 | Gzip checksum | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) skips empty element transfers on save and load. Counts and record layouts stay the same. |
 | Delete with nothing selected | On the [save screen](../src/Game/singleselectionwindow.cpp), with a saved game in the list, type a name that belongs to none and press Ctrl+Delete. | Asks to delete a file with an empty or garbled name. Yes crashes. | Does nothing. A selected game is deleted as before. |
 
-## Map editor
+## Editors
 
-The fixes are in the [editor's model](editors.md#the-map-editors-model) and its
-[dialogs](editors.md).
+These are in the [map editor and the campaign editor](editors.md).
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
@@ -126,12 +125,10 @@ The fixes are in the [editor's model](editors.md#the-map-editors-model) and its
 | Quantity 0 | Type a message for a [monster](../src/Editor/MonsterPropsGeneralPage.cpp) or a [resource](../src/Editor/ResourcePropsGeneralPage.cpp), enter the quantity 0 and go to another field. | The message is gone, and so is a new disposition or check. | Only the quantity changes. |
 | Hero's experience | [Pick another hero](../src/Editor/HeroPropsGeneralPage.cpp) and clear Customize for the experience. | Shows the first hero's experience. | Shows that of the hero picked. |
 | Blank entries | Open a hero with a [blank custom name](../src/Editor/HeroPropsGeneralPage.cpp) or an [empty custom army](../src/Editor/HeroPropsCreaturesPage.cpp), a [hero whom no player may hire](../src/Editor/HeroPrototypePropsGeneralPage.cpp) or a [quest with a blank text](../src/Editor/QuestLocationPropsDlg.cpp). Only other programs make such maps. | OK accepts them, and for a hero it stays enabled afterwards whatever is entered. | OK is off until there is an entry, as for the name of a town. |
-
-## Campaign editor
-
-| Fix | Trigger | Off | On |
-| --- | --- | --- | --- |
 | Generated hero's bonus | Give a scenario a starting bonus for the generated hero, then [read its map again](../src/CampaignEditor/Campaign.cpp) with Refresh. | Drops the bonus. | Keeps it as long as the map generates a hero for that player. |
+| Recovered map | Start the map editor after a crash, let it [recover the autosaved map](../src/Editor/MapDoc.cpp) and close it. | The map does not count as changed. The editor asks nothing and deletes the autosave file, the only one that has the map. | The map counts as changed. |
+| Cancel | Open another file while the [map](../src/Editor/MapEditor.cpp) or [campaign](../src/CampaignEditor/CampaignEditor.cpp) has changes, and press Cancel at the question whether to save them. | Asks again. Any answer but a second Cancel opens a new map or campaign, and Cancel takes the chosen file off the list of recent files. | Everything stays as it is. |
+| Files that do not open | Open a file that is gone, or that is no map or campaign. | Opens a new map or campaign. A file that is gone stays in the list of recent files. | The open one stays. A file that is gone leaves the list. |
 
 ## Always fixed here
 

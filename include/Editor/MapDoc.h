@@ -136,6 +136,7 @@ public:
     void recoverAutosave();
     // Nothing needs to be recovered any more. Another document's file stays.
     void deleteAutosave();
+    const std::string& getAutosavePathName() const { return _m_autosavePathName; }
 
     bool IsModified() const { return _m_bModified; }
     void SetModifiedFlag(bool bModified) { _m_bModified = bModified; }

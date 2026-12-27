@@ -72,7 +72,7 @@ public:
 
     Painter& painter() { return m_painter; }
     const Resources& resources() const { return m_resources; }
-    // The code page of all texts, 1252 at first.
+    // The code page of all texts, 1252 until the program says another.
     i32 codePage() const { return m_codePage; }
     void setCodePage(i32 number) { m_codePage = number; }
 

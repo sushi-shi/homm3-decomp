@@ -153,18 +153,18 @@ changed document is left.
 
 **The focus** is the library's. An edit's dialog hears that the edit lost the
 focus before it hears of the click that took it. The Enter key presses the
-OK button, which counts as such a click, so the edit is heard first there
-too. In the MFC programs OK came first with the Enter key and the edit
-afterwards. A click on a tab is heard first, as it was there: the page hands
+OK button and leaves the focus where it is, as in the MFC programs. So `onOK`
+reads an edit that nobody has corrected yet, and has to do that itself. A
+click on a tab is heard first, as it was there: the page hands
 over its values, and then the edit on it loses the focus. A tab leaves the
 focus where it is if that control can still be used.
 
-**Texts** are bytes in the code page of the language
-([languages](localization.md)), `Desktop::setCodePage`. Only the window
-painter turns them into Unicode, with the tables of
+**Texts** are bytes in one code page, which the program names with
+`Desktop::setCodePage` ([how the editors choose it](editors.md#other-languages)).
+Only the window painter turns them into Unicode, with the tables of
 [CodePages.h](../include/Platform/CodePages.h). It lets no character be typed
-that the code page lacks. The double-byte pages of Chinese are not there
-yet. A sorted list has the letters with accents after Z.
+that the code page lacks. The double-byte pages of Chinese are not there. A
+sorted list has the letters with accents after Z.
 
 ### From MFC
 
@@ -184,7 +184,7 @@ yet. A sorted list has the letters with accents after Z.
 | `x.DestroyWindow()` of a control | `x.remove()` |
 | `GetWindowRect` with `ScreenToClient`, `MoveWindow` | `rect()`, `setRect(rect)` |
 | `ON_BN_CLICKED(IDC_X, OnX)`, `STN_CLICKED` | `onClick(IDC_X, &TDlg::OnX);` in the constructor |
-| `ON_BN_DOUBLECLICKED`, `ON_LBN_DBLCLK`, `NM_DBLCLK` | `onDoubleClick` |
+| `ON_LBN_DBLCLK`, `NM_DBLCLK` | `onDoubleClick` |
 | `ON_EN_CHANGE` | `onChange` |
 | `ON_CBN_SELCHANGE`, `ON_LBN_SELCHANGE`, `TCN_SELCHANGE`, `TVN_SELCHANGED`, `LVN_ITEMCHANGED` | `onSelect` |
 | `ON_CLBN_CHKCHANGE` | `onCheck` |
@@ -258,8 +258,14 @@ are cut at the lower edge.
 Positions are in dialog units, a quarter of the font's mean width and an eighth
 of its height. All dialogs were made for MS Sans Serif in 8 points, whose cell
 is 6 by 13 pixels. Here the cell is always 8 by 16 pixels, so a unit is 2
-by 2 pixels and the largest dialog is 622 by 542. On a display of a higher
-density the painter draws everything larger by the display's scale.
+by 2 pixels. The widest dialog, that of a garrison, has 778 by 340 pixels, and
+the one for a new map 622 by 542. On a display of a higher density the painter
+draws everything larger by the display's scale.
+
+The dialogs open inside the program's window. `roomForDialogs` finds the width
+and the height that all of a program's dialogs need in its tables, and the player
+cannot make the window smaller than that. Only on a screen that is too small for
+it, a dialog can be cut at the right and the lower edge.
 
 The controls have the original places but for two things that Windows did, too:
 a closed combo is 26 pixels high, the height in its row being that of the
@@ -283,6 +289,19 @@ which `HOMM3_IMGUI` names: the flake fetches it for Linux, Windows and the brows
 same release. The nixpkgs of the flake has 1.91.4, which cannot break the
 long lines in an edit; the painter also needs the order of arguments that
 1.92.8 brought.
+
+**Their licences** ask for their text with every copy of a program. The build
+puts both texts in `licences` of its folder:
+
+| Copy | The texts |
+| --- | --- |
+| `nix build .#map-editor` and `.#campaign-editor` | `share/licenses` of the package |
+| `nix build .#map-editor-windows` and `.#campaign-editor-windows` | `licences` beside the program |
+| `nix run .` | `build/windows/licences` |
+| [tools/windows/build.sh](../tools/windows/build.sh) | `build/windows/licences` |
+| an application of the Mac | inside, `Contents/Resources/licences` |
+
+Give them along with a program that you copy by hand.
 
 ## The gallery
 

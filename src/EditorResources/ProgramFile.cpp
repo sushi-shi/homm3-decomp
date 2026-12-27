@@ -8,11 +8,9 @@
 //     +20    u16 size of the optional header
 //     +24    the optional header:
 //            +0   u16 0x10b, a program of 32 bits
-//            +64  u32 checksum
 //            +92  u32 number of the entries that follow
 //            +96  entries of u32 address and u32 size: the third is for the
-//                 resources, the fifth for the signature, whose address is
-//                 its offset in the file
+//                 resources
 //     then   the sections, 40 bytes each:
 //            +12  u32 address in memory
 //            +16  u32 size in the file
@@ -55,7 +53,6 @@ struct Section {
 struct Headers {
     u32 resourceAddress = 0;
     std::vector<Section> sections;
-    std::optional<ProgramFile::Signature> signature;
 
     // Where size bytes of an address in memory are in the file.
     u32 offsetOf(u32 address, u32 size) const
@@ -82,8 +79,7 @@ Headers readHeaders(const Reader& file)
 
     Headers headers;
     const u32 entries = file.u32At(optional + 92);
-    const u64 firstEntry = optional + 96;
-    headers.resourceAddress = entries > 2 ? file.u32At(firstEntry + 2 * 8) : 0;
+    headers.resourceAddress = entries > 2 ? file.u32At(optional + 96 + 2 * 8) : 0;
     if (!headers.resourceAddress)
         throw Damaged("has no resources");
 
@@ -93,15 +89,6 @@ Headers readHeaders(const Reader& file)
         const u64 section = sections + 40 * i;
         headers.sections.push_back(
             { file.u32At(section + 12), file.u32At(section + 16), file.u32At(section + 20) });
-    }
-
-    const u64 signatureEntry = firstEntry + 4 * 8;
-    const u32 signature = entries > 4 ? file.u32At(signatureEntry) : 0;
-    if (signature) {
-        if (signature < sections + 40 * count || signature > file.size())
-            throw Damaged("has a signature in a wrong place");
-        headers.signature = { static_cast<size_t>(optional + 64), static_cast<size_t>(signatureEntry),
-                              signature };
     }
     return headers;
 }
@@ -188,7 +175,6 @@ Result<ProgramFile> ProgramFile::read(std::vector<u8> file)
         const Reader reader({ program.m_file.data(), program.m_file.size() });
         const Headers headers = readHeaders(reader);
         program.m_resources = ResourceTree(reader, headers).read();
-        program.m_signature = headers.signature;
     } catch (const Damaged& damaged) {
         return Problem{ damaged.what() };
     }

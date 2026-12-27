@@ -322,15 +322,8 @@ void Dialog::pressKey(KeyPress press)
             stepFocus((press.modifiers & kShift) != 0);
         return;
     case Key::Enter:
-        if (Button* button = defaultButton()) {
-            // An edit hears first that the player is done with it, as it
-            // does when the button is clicked.
-            Control* before = m_focus;
-            button->click();
-            // The focus is back where it was if the dialog stays.
-            if (m_answer == 0 && before && before->isUsable())
-                setFocus(before);
-        }
+        if (Button* button = defaultButton())
+            button->enter();
         return;
     case Key::Escape:
         onCancel();

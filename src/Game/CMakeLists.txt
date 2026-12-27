@@ -1,18 +1,26 @@
 # The game (docs/porting.md): the units of the original program over the
 # platform layer.
 
-# What the map editor needs of the game too (src/Editor/Model.cmake): the
-# tables of artifacts, creatures, heroes, spells and objects, the gzip
-# streams and the random map generator. Both programs link these objects.
-add_library(GameRules OBJECT)
-homm3_game_cpp(GameRules)
-target_sources(GameRules PRIVATE
+# What both editors need of the game too: the tables of artifacts, creatures,
+# heroes and spells, the gzip streams and the code pages of maps. All three
+# programs link these objects.
+add_library(GameTables OBJECT)
+homm3_game_cpp(GameTables)
+target_sources(GameTables PRIVATE
   artifact.cpp
   creaturetype.cpp
   error.cpp
-  gzfile.cpp
   gzinflatebuf.cpp
   herodefs.cpp
+  mapcodepage.cpp
+  spelldefs.cpp)
+
+# What only the map editor needs besides (src/Editor/Model.cmake): the objects
+# and the random map generator.
+add_library(GameRules OBJECT)
+homm3_game_cpp(GameRules)
+target_sources(GameRules PRIVATE
+  gzfile.cpp
   ../Editor/objecttype.cpp
   objnames.cpp
   ../Editor/random_object_placer.cpp
@@ -21,8 +29,7 @@ target_sources(GameRules PRIVATE
   ../Editor/rmg_road.cpp
   ../Editor/rmg_support.cpp
   ../Editor/rmg_terrain.cpp
-  ../Editor/rmg_voronoi.cpp
-  spelldefs.cpp)
+  ../Editor/rmg_voronoi.cpp)
 
 add_executable(Heroes3)
 homm3_game_cpp(Heroes3)
@@ -162,5 +169,5 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
-target_link_libraries(Heroes3 PRIVATE GameRules PosixMain zlib)
+target_link_libraries(Heroes3 PRIVATE GameRules GameTables PosixMain zlib)
 homm3_platform_program(Heroes3 "Heroes III")

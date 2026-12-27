@@ -87,8 +87,9 @@ int onTyping(ImGuiInputTextCallbackData* data)
     }
     if (data->EventFlag == ImGuiInputTextFlags_CallbackCharFilter) {
         const u32 character = data->EventChar;
+        const i32 codePage = Desktop::current().codePage();
         const bool allowed = typing.digits ? character >= '0' && character <= '9'
-                                           : character == '\n' || platform::byteOfCharacter(g_codePage, character) != 0;
+                                           : character == '\n' || platform::byteOfCharacter(codePage, character) != 0;
         return allowed ? 0 : 1;
     }
     // What was typed or pasted beyond the limit goes again, before the
@@ -298,8 +299,6 @@ void ControlPainter::paintButton(Button& button, const Area& area)
     const Touch touch = this->touch(button, area);
     if (touch.clicked)
         act(m_window, [&button] { button.click(); });
-    if (touch.twice)
-        act(m_window, [&button] { button.doubleClick(); });
 
     if (button.kind() == Kind::PushButton) {
         const bool isDefault = usable && m_front && button.parent()->isDefault(button);
@@ -621,21 +620,21 @@ void ControlPainter::paintList(List& list, const Area& area)
             ImGui::PushID(index);
             const Area box = shrunk({ line.from, { line.from.x + row, line.to.y } }, (kRowHeight - kBoxSize) / 2);
             const bool itemUsable = usable && (!checks || checks->isItemEnabled(index));
-            const Touch boxTouch = checks ? this->touch("##box", box, itemUsable) : Touch();
+            const Touch boxTouch = checks ? this->touch("##box", box, usable) : Touch();
             const Touch item = this->touch("##item", padded(line, checks ? static_cast<i32>(kRowHeight) : 0, 0), usable);
             ImGui::PopID();
             if (index == list.selected())
                 fill(line, color::Row);
-            else if (item.hovered)
+            else if (item.hovered && itemUsable)
                 fill(line, color::RowHovered);
             if (checks)
-                paintBox(box, checks->check(index), itemUsable, boxTouch.hovered);
+                paintBox(box, checks->check(index), itemUsable, boxTouch.hovered && itemUsable);
             drawRowText(padded(line, checks ? kRowHeight + kPadding : static_cast<i32>(kPadding), 0), list.itemText(index),
                         list.tabStops(), { textColor(itemUsable) });
             if (boxTouch.clicked)
                 act(m_window, [checks, index] { checks->toggle(index); });
             if (item.pressed)
-                act(m_window, [&list, index] { list.choose(index); });
+                act(m_window, [&list, index] { list.click(index); });
             if (item.twice)
                 act(m_window, [&list] { list.doubleClick(); });
         }

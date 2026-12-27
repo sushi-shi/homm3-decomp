@@ -6,26 +6,29 @@ and no Windows below them ([porting](porting.md)). They have the original's
 dialogs, rules and names. The Mac's build has them too, but nobody has tried that
 yet.
 
+Their windows are drawn with Dear ImGui and the font Source Sans 3. The
+[licences of both](dialogs.md#the-font-and-dear-imgui) go with every copy.
+
 ## Where their pictures and words come from
 
 Neither is in this repository. The editors read both from the player's
-installed game, through the library [EditorResources](../include/EditorResources).
+installed game.
 
 ```text
 installed game
   h3maped.exe     toolbars, cursors, icon, splash picture    EditorPictures.h
   h3ccmped.exe    toolbar, icon, splash picture
   Data/
-    H3bitmap.lod  editor.txt, CmpEditr.txt                   EditorTexts.h
+    H3bitmap.lod  editor.txt, CmpEditr.txt                   MapEditorText.cpp, CampaignEditorText.cpp
 ```
 
 ### Pictures
 
-`installedPictures` finds the editor's program in the folder of the installed
-game, in any letter case, and reads the resources out of the file as plain
-bytes. It never runs the program and calls nothing of Windows. The result has
-every picture that the editor uses, by the number it has in the editor's
-`resource.h`:
+`installedPictures` ([EditorPictures.h](../include/EditorResources/EditorPictures.h))
+finds the editor's program in the folder of the installed game, in any letter
+case, and reads the resources out of the file as plain bytes. It never runs the
+program and calls nothing of Windows. The result has every picture that the
+editor uses, by the number it has in the editor's `resource.h`:
 
 | | Map editor | Campaign editor |
 | --- | --- | --- |
@@ -47,23 +50,22 @@ words. It never makes up a picture.
 
 The known program is the one of GOG's Complete 4.0. Steam's is the same with a
 signature at its end. Any other build is taken as well when it has every
-picture that the editor asks for, and `EditorPictures::build` tells it apart.
-Every Shadow of Death editor does, in all the languages we have it in. The
-editors of the first game and of Armageddon's Blade do not: their toolbar of
-roads has other buttons.
+picture that the editor asks for. Every Shadow of Death editor has them, in all
+the languages we have it in. The editors of the first game and of Armageddon's
+Blade have not: their toolbar of roads has other buttons.
 
 ### Words
 
 The dialogs hold no captions. `editor.txt` and `CmpEditr.txt` have them, one in
-each line, and `mapEditorText` and `campaignEditorText` give a line by its
-number, counted from 0, through the resource manager. Line 0 is a note to
-translators. After it come blocks, one for each dialog, page and menu, and
-every block starts with a heading. The editor finds a text by its place alone.
+each line, and the original's own loaders
+([map](../src/Editor/MapEditorText.cpp),
+[campaign](../src/CampaignEditor/CampaignEditorText.cpp)) give every line a name.
+Line 0 is a note to translators. After it come blocks, one for each dialog, page
+and menu, and every block starts with a heading. The editor finds a text by its
+place alone, counted from 0.
 
-A menu's line has the name of the shortcut behind a tab. The original's own
-loaders ([map](../src/Editor/MapEditorText.cpp),
-[campaign](../src/CampaignEditor/CampaignEditorText.cpp)) name every single
-line, and write the one byte 0x85 as three dots.
+A menu's line has the name of the shortcut behind a tab. The loaders write the
+one byte 0x85 as three dots.
 
 `H3ab_bmp.lod` has older files of the same names, with 805 and 147 lines in
 other places. Complete never reads those, because it searches `H3bitmap.lod`
@@ -173,12 +175,31 @@ files, `editrcmd.txt` and `CmpEdCmd.txt`, a row for each command
 
 ### Other languages
 
-Both editors take every text for the code page 1252, that of Western Europe.
-The originals took the one of the player's Windows. So the texts of a Russian,
-Polish or Czech map show wrong letters here, and the right ones cannot be typed.
-What is not edited stays as it is in the file. The name of a file with such
-letters shows question marks. A campaign keeps the name of such a map in that
-form, and "Refresh Scenario Maps" does not find it.
+The texts of a map are bytes of a code page, and a map does not say of which. The
+originals took the page of the player's Windows. These editors
+([TextCodePage.h](../include/Editor/TextCodePage.h)) take, in this order:
+
+1. for a map or campaign that is opened, the page that
+   [the game takes for it](map-texts.md#the-code-page-of-a-map): the one that
+   its section or its `.lang` file names, the one that the player chose in the
+   game, or the one that its letters point to;
+2. for a new one, and one that does not tell, the page of the system's
+   language: 1250 for Polish, Czech, Slovak, Hungarian, Slovenian, Croatian,
+   Romanian and Albanian, 1251 for Russian, Ukrainian, Belarusian, Bulgarian,
+   Serbian, Macedonian and Kazakh, and 1252 for all others.
+
+A new campaign takes the page of the first map in it that tells one. All texts on
+the screen are in that one page, those of the installed game too.
+
+- Only letters of the page can be typed. A text in another one, such as a Russian
+  name in an English map, shows wrong letters, and its bytes stay as they are.
+- The dialogs know the pages 1250, 1251 and 1252, and their font has every
+  letter of the three. It has no Chinese. The texts of a Chinese map, and of
+  one in UTF-8, show as letters of 1252. They stay as they are unless they are
+  edited.
+- The name of a file shows question marks for letters that the page lacks. A
+  campaign keeps the name of a map in the page, as the original did, and
+  "Refresh Scenario Maps" finds it as long as the page has all its letters.
 
 The [language packs](localization.md) leave out what only the editors read, so
 the editors are English in every language. To translate them:
@@ -195,8 +216,8 @@ the editors are English in every language. To translate them:
 - The headings must stay as they are in English, or the check of the installed
   files (`tests/editor/resources_installed.cpp`) must leave them out.
 - The editors have to select the pack's archive as the game does
-  (`ResourceManager::SelectLanguageArchive`), and to show the words in the
-  pack's code page.
+  (`ResourceManager::SelectLanguageArchive`), and to show its words in the
+  pack's code page while a map has another.
 
 ## In the browser
 
@@ -311,13 +332,19 @@ pages of one scenario show the same contents.
 
 ### Kept as it was
 
-- **Cancel opens a new campaign.** Open another campaign while this one has
-  changes, and press Cancel at the question whether to save it. The editor
-  asks again, and any other answer than a second Cancel opens a new campaign.
+The editors have these mistakes of the originals, and a build with
+`HOMM3_FIX_BUGS` has [none of them](optional-fixes.md#editors).
+
+- **Cancel opens a new one.** Open another campaign or map while this one has
+  changes, and press Cancel at the question whether to save it. The editor asks
+  again, and any other answer than a second Cancel opens a new one.
+- **A file that cannot be opened** leaves a new campaign or map, not the one that
+  was open before. If that has changes that are not saved and the file cannot be
+  read at all, the editor asks again here, too.
 - **Recent files.** A file that is gone stays in the list. One that the player
   chose, and then did not open because of that question, leaves it.
-- **A file that cannot be opened** leaves a new campaign, not the one that was
-  open before.
+- **The recovered map** of the map editor does not count as changed. Closed
+  without Save As it is lost.
 
 ### Its tests
 
@@ -327,7 +354,7 @@ Run them with `ctest -R campaign_app`. All need `HOMM3_DATA` and none a display.
 | --- | --- |
 | `campaign_app_unchanged` | Each of the 27 campaigns is opened, and OK is pressed in its properties, on every page of every scenario and in the dialog of every starting option. The saved file must be the same, byte for byte once unpacked. There is no exception: the lists offer every value that the campaigns have. |
 | `campaign_app_edits` | The same campaigns are changed through the controls: every field of the dialogs, each of the eight kinds of bonus, crossover choices, starting heroes and prerequisites. The file is saved, loaded again and compared with a campaign that got the same changes without the dialogs. With Cancel in place of OK nothing may change. |
-| `campaign_app_commands` | The commands of the menus with their questions and files, and the recent files |
+| `campaign_app_commands` | The commands of the menus with their questions and files, and the recent files; a campaign in Russian with a map whose file has a Russian name |
 | `campaign_app_window` | The window on SDL's dummy screen: clicks on regions, menus, shortcuts, tips, and every dialog drawn with real data. Started by hand with a second folder, it writes a picture of each there. |
 
 ## The campaign editor's model
@@ -467,14 +494,12 @@ exchange objects.
 - While a mouse button is down for a stroke or a moved object, the commands and
   shortcuts rest. In the original an undo at that moment can stop the editor.
 - An underground that Map Specifications deleted can come back with undo and be
-  looked at. The original then read memory that it had freed.
-- Open another map while this one has changes, and press Cancel at the question
-  whether to save it: the map stays. The original asked again, and any other
-  answer than a second Cancel opened a new map.
-- A file that is not there leaves the open map as it is, and leaves the list of
-  recent files. The original opened a new map and kept the file in the list.
+  looked at. The original then shows nothing there, and painting obstacles
+  crashes it.
 - The autosaved map goes once the map is saved. The original kept it until it
   ended, and offered the older map after a crash.
+- The recovered map never has the name of another file. In the original, a map
+  that was open before gave its name to it, and Save wrote over that file.
 - The toolbars stay where they are. They can be hidden, but not moved.
 - There is no Windows Help, and so no Help buttons and no "What's This?".
 - The brushes and types of a tool stand side by side; the original has one in
@@ -493,7 +518,7 @@ real window on SDL's dummy screen, with SDL's events for the mouse and the keys.
 | `editor_map_window_tools` | Each brush, by the mouse on both levels and two zooms, makes the same map as the model's own call, and undo and redo go back and forth. |
 | `editor_map_window_objects` | The same for placing, moving, copying, deleting and the clipboard. |
 | `editor_map_window_properties` | For one object of each kind that has properties: a double click and the context menu open them, OK makes the same map as the model's setter, undo, redo and the saved file follow, and Cancel changes nothing. The same for the map's name and for an underground that Map Specifications deletes. |
-| `editor_map_window_dialogs` | New maps, a random one, the options, Find, the validation, the autosave and its recovery. |
+| `editor_map_window_dialogs` | New maps, a random one, the options, Find, the validation, the autosave and its recovery, and a map in Russian. |
 
 `homm3_editor_map_window look FOLDER` leaves pictures of the program in a folder.
 
@@ -529,7 +554,7 @@ files and the saved options. It opens no window and asks no questions.
    |   GUIGameObject   objects drawn into a 16-bit picture   |
    |   EditorData      the start: archives, texts, tables    |
    +---------------------------------------------------------+
-     GameRules (the game's own objects)  ResourceManager  Platform
+     GameTables, GameRules (the game's own objects)  ResourceManager  Platform
 ```
 
 - [EditorData.h](../include/Editor/EditorData.h) starts it:
@@ -547,11 +572,13 @@ files and the saved options. It opens no window and asks no questions.
   [picture in memory](../include/Editor/T16bppBitmap.h) with 5 bits a
   colour. The check mark of customized objects is a picture in the original
   program; `setCheckMarks` takes it.
-- `GameRules` ([src/Game/CMakeLists.txt](../src/Game/CMakeLists.txt)) are the
-  tables, the gzip streams and the random map generator that the game and the
-  editor share. Both link the same objects.
+- `GameTables` ([src/Game/CMakeLists.txt](../src/Game/CMakeLists.txt)) are the
+  tables and the gzip streams that the game and both editors share, and
+  `GameRules` the random map generator, which only the campaign editor lacks.
+  All link the same objects.
 - A saved map is written beside the old file and then takes its place, as MFC
-  does it. A save that fails leaves the old file.
+  does it. A save that fails leaves the old file. A symbolic link stays, and the
+  file that it points to is written. The file keeps its permissions.
 
 ## What the round trip proves
 

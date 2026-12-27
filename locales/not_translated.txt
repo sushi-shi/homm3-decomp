@@ -41,7 +41,7 @@ language\.cpp	2\.fn	how the loaded names of the smaller fonts end
 owntext\.cpp	disuxXc	the letters a printf conversion ends with
 language\.cpp	(en|maps\\\*\.lang)	the code of English, and the files of a pack
 maptext\.cpp	.*	the codes of a map's texts, its file's format, and the port's own reports (include/Platform/Report.h)
-codepage\.cpp	.*	letters of languages, and the port's own report of how a page was found
+(map|)codepage\.cpp	.*	letters of languages, and the port's own report of how a page was found
 language\.cpp	(Language|format|place\.|smaller\.|scancodes|shift|keyboard|name|codepage|letters|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
 misc\.cpp	ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	digits of a number in base 36
 

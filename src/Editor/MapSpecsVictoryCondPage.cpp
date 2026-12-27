@@ -436,7 +436,7 @@ void TAccumulateCreatureDlg::setVictoryCondition(const TVCAccumulateCreature& vc
     TVictoryConditionDlg::setVictoryCondition(vc);
     _m_creatureType = vc.getCreatureType();
     _m_creatureCombo.select(_m_creatureCombo.itemWith(_m_creatureType));
-    _m_quantityEdit.setText(to_string(vc.getQuantity()));
+    _m_quantityEdit.setText(to_string(i32(vc.getQuantity())));
 }
 
 std::auto_ptr<TVictoryCondition> TAccumulateCreatureDlg::getVictoryCondition() const
@@ -495,7 +495,7 @@ void TAccumulateResourceDlg::setVictoryCondition(const TVCAccumulateResource& vc
     TVictoryConditionDlg::setVictoryCondition(vc);
     _m_resourceType = vc.getResourceType();
     _m_resourceCombo.select(_m_resourceCombo.itemWith(_m_resourceType));
-    _m_quantityEdit.setText(to_string(vc.getQuantity()));
+    _m_quantityEdit.setText(to_string(i32(vc.getQuantity())));
 }
 
 std::auto_ptr<TVictoryCondition> TAccumulateResourceDlg::getVictoryCondition() const

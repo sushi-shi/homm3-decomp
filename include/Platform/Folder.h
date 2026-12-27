@@ -38,6 +38,10 @@ void PLATFORM_CALL closeFind(intptr_t search);
 bool PLATFORM_CALL fileExists(const char* path);
 bool PLATFORM_CALL deleteFile(const char* path);
 
+// Whether two names are of one file. They can differ in the case of the letters
+// where the system does not mind it.
+bool PLATFORM_CALL isSameFile(const char* path, const char* other);
+
 // Whether the file is one of the installed game's, which the game only reads.
 bool PLATFORM_CALL fileIsInstalled(const char* path);
 
@@ -53,7 +57,9 @@ bool PLATFORM_CALL holdFile(const char* path);
 
 // Writes a whole file of the player's. It lies beside the old one under the
 // name "Gem.h3c.new" until all of it is written, and then takes the old one's
-// place. False with errno set if it cannot, and the old one is as it was.
+// place and its permissions. A link stays, and the file that it points to is
+// written, unless that is one of the installed game's. False with errno set if
+// it cannot, and the old one is as it was.
 bool PLATFORM_CALL writeWholeFile(const char* path, const std::string& data);
 
 // The current drive; its free bytes are the product of the first three.

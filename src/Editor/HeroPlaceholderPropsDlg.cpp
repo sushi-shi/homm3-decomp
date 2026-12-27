@@ -119,7 +119,7 @@ void THeroPlaceholderPropsDlg::onInit()
         _m_heroCombo.enable(false);
         if (_m_classCombo.count() == 0)
             _m_specificHeroRadio.enable(false);
-        _m_powerRatingEdit.setText(std::to_string(_m_pNewPlaceholder->getPowerRank()));
+        _m_powerRatingEdit.setText(std::to_string(i32(_m_pNewPlaceholder->getPowerRank())));
     }
 }
 

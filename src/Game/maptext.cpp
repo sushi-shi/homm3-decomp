@@ -17,7 +17,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <zlib.h>
 
 #include <algorithm>
 #include <map>
@@ -27,8 +26,6 @@
 
 #include "platform.h"
 #include "Platform/CodePages.h"
-#include "Platform/File.h"
-#include "Platform/OpenFile.h"
 #include "Platform/Report.h"
 #include "Platform/Settings.h"
 
@@ -47,32 +44,6 @@ namespace language {
 // Not an unnamed namespace: Visual C++ 6 writes the path of the source file into
 // the name of each of its types, and the names of the maps below grow too long.
 namespace maptext {
-
-typedef u64 TMark;
-
-// 64-bit FNV-1a, as tools/map_text.py has it.
-TMark markOf(const char* text, u32 length)
-{
-    TMark mark = static_cast<TMark>(0xcbf29ce4U) << 32 | 0x84222325U;
-    const TMark prime = static_cast<TMark>(0x100U) << 32 | 0x1b3U;
-    for (u32 i = 0; i < length; ++i)
-        mark = (mark ^ static_cast<u8>(text[i])) * prime;
-    return mark;
-}
-
-std::string lowerCase(const std::string& text)
-{
-    std::string result = text;
-    for (u32 i = 0; i < result.size(); ++i)
-        if (result[i] >= 'A' && result[i] <= 'Z')
-            result[i] += 'a' - 'A';
-    return result;
-}
-
-bool startsWith(const std::string& text, const char* beginning)
-{
-    return strncmp(text.c_str(), beginning, strlen(beginning)) == 0;
-}
 
 struct TTranslation {
     std::string code;
@@ -301,13 +272,7 @@ void TCatalog::read(const std::string& from, const std::string& data, const std:
         if (line.empty() || line[0] == '#')
             continue;
         if (startsWith(line, "map\t")) {
-            std::string::size_type tab = line.find('\t', 4);
-            good = tab != std::string::npos;
-            if (good) {
-                language = line.substr(4, tab - 4);
-                codePage = atoi(line.c_str() + tab);
-                good = codepage::isKnown(codePage);
-            }
+            good = readMapLine(line, language, codePage);
         } else if (startsWith(line, "language\t")) {
             languages.push_back(line.substr(9));
             mine = languages.back() == wanted;
@@ -376,210 +341,6 @@ const TTranslation* TCatalog::find(TMark mark, EMapText kind, i32 scenario,
         }
     }
     return best;
-}
-
-// --- a map's file ----------------------------------------------------------
-
-u32 numberAt(const std::string& data, u32 at)
-{
-    u32 number = 0;
-    for (i32 i = 3; i >= 0; --i)
-        number = number << 8 | static_cast<u8>(data[at + i]);
-    return number;
-}
-
-bool readWhole(const std::string& path, std::string& data)
-{
-    FILE* file = platform::openFile(path.c_str(), "rb");
-    if (!file)
-        return false;
-    char buffer[4096];
-    size_t count;
-    while ((count = fread(buffer, 1, sizeof(buffer), file)) > 0)
-        data.append(buffer, count);
-    fclose(file);
-    return true;
-}
-
-// The next gzip stream of a file, or all the rest of one that is not
-// compressed. at moves past it.
-bool nextStream(const std::string& data, u32& at, std::string& plain)
-{
-    plain.erase();
-    if (at + 18 > data.size() || data[at] != '\x1f' || data[at + 1] != '\x8b') {
-        plain = data.substr(at);
-        at = data.size();
-        return true;
-    }
-    i32 flags = static_cast<u8>(data[at + 3]);
-    u32 start = at + 10;
-    if (flags & 4)              // an extra field with its length in two bytes
-        start += 2 + static_cast<u8>(data[start])
-            + 256 * static_cast<u8>(data[start + 1]);
-    for (i32 text = 8; text <= 16; text += 8)   // a name, a comment
-        if (flags & text)
-            while (start < data.size() && data[start++])
-                ;
-    if (flags & 2)              // a checksum of the header
-        start += 2;
-    if (start >= data.size())
-        return false;
-
-    z_stream stream;
-    memset(&stream, 0, sizeof(stream));
-    if (inflateInit2(&stream, -MAX_WBITS) != Z_OK)
-        return false;
-    stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(data.data() + start));
-    stream.avail_in = data.size() - start;
-    char buffer[8192];
-    i32 result;
-    do {
-        stream.next_out = reinterpret_cast<Bytef*>(buffer);
-        stream.avail_out = sizeof(buffer);
-        result = inflate(&stream, Z_SYNC_FLUSH);
-        plain.append(buffer, sizeof(buffer) - stream.avail_out);
-    } while (result == Z_OK && (stream.avail_in || !stream.avail_out));
-    at = data.size() - stream.avail_in + 8;     // a checksum and a length follow
-    inflateEnd(&stream);
-    if (at > data.size())
-        at = data.size();
-    return result == Z_STREAM_END;
-}
-
-bool isTextByte(u8 c)
-{
-    return c >= ' ' || c == '\n' || c == '\r' || c == '\t';
-}
-
-// Changes when the file does.
-std::string stampOf(const std::string& path)
-{
-    std::string stamp;
-    platform::FileHandle file = platform::openForReading(path.c_str());
-    if (file != platform::noFile) {
-        platform::FileTime time;
-        platform::getFileTime(file, &time);
-        stamp.assign(reinterpret_cast<const char*>(&time), sizeof(time));
-        platform::closeFile(file);
-    }
-    return stamp;
-}
-
-struct TMapFile {
-    std::string path;
-    std::string besidePath;     // NAME.lang
-    std::string stamp;          // of both
-    bool there;
-    std::string section;        // of the file, a .lang text
-    std::string beside;         // the text of NAME.lang
-    std::set<TMark> originals;  // all that may be a text of the map
-    i32 detected;               // the code page, 0 for unknown
-    std::string why;
-    bool plainLetters;          // no text has a byte above 0x7f
-    i32 chosen;                 // by the player
-
-    TMapFile() : there(false), detected(0), plainLetters(true), chosen(0) {}
-
-    void read(const TMapOfText& map);
-    void readSection(const std::string& name, std::string& plain);
-    void collect(const std::string& plain, std::vector<std::string>& foreign);
-};
-
-// The section ends the last stream of a file: a map's only one, or one of its
-// own behind a campaign's maps.
-//
-//     | map or nothing | .lang text | length  crc32  version  H3MTEXTS |
-void TMapFile::readSection(const std::string& name, std::string& plain)
-{
-    const u32 footer = 20;
-    if (plain.size() < footer || plain.compare(plain.size() - 8, 8, "H3MTEXTS") != 0)
-        return;
-    u32 at = plain.size() - footer;
-    u32 length = numberAt(plain, at);
-    const char* problem = NULL;
-    if (numberAt(plain, at + 8) != 1)
-        problem = ": its texts have a format that this version of the game does not read";
-    else if (length > at || crc32(0, reinterpret_cast<const Bytef*>(plain.data() + at - length),
-                                  length) != numberAt(plain, at + 4))
-        problem = ": its texts are damaged and are not used";
-    if (problem) {
-        platform::reportProblem(name.c_str(), (name + problem).c_str());
-        return;
-    }
-    section = plain.substr(at - length, length);
-    plain.resize(at - length);
-}
-
-// Every string of the map, wherever it is: four bytes of length and that many
-// bytes of text. Some other numbers look the same and do no harm.
-void TMapFile::collect(const std::string& plain, std::vector<std::string>& foreign)
-{
-    for (u32 i = 0; i + 4 < plain.size(); ++i) {
-        // The high bytes first: nearly all places end here.
-        if (plain[i + 3] || plain[i + 2])
-            continue;
-        u32 length = numberAt(plain, i);
-        if (!length || length > plain.size() - i - 4)
-            continue;
-        const char* text = plain.data() + i + 4;
-        u32 end = 0;
-        bool high = false;
-        for (; end < length && isTextByte(static_cast<u8>(text[end])); ++end)
-            high = high || static_cast<u8>(text[end]) >= 0x80;
-        // The game keeps a string up to a NUL.
-        if (!end || (end < length && text[end]))
-            continue;
-        originals.insert(markOf(text, end));
-        // Bits that stand for creatures or cells are no letters.
-        std::string whole(text, end);
-        if (high && end == length && length > 3 && whole.find("\xff\xff") == std::string::npos)
-            foreign.push_back(whole);
-    }
-}
-
-const char* const kChoicesKey =
-    "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0\\MapCodePages";
-
-void TMapFile::read(const TMapOfText& map)
-{
-    path = map.folder + "\\" + map.file;
-    besidePath = path.substr(0, path.size() - map.file.size() + map.file.rfind('.')) + ".lang";
-    stamp = stampOf(path) + stampOf(besidePath);
-    std::string data;
-    there = readWhole(path, data);
-    if (!there) {
-        // The game's own campaigns lie in its archives.
-        LODFile* resource = ResourceManager::PointToBitmapResource(map.file.c_str());
-        if (resource) {
-            data.resize(ResourceManager::GetBitmapResourceSize(map.file.c_str()));
-            if (!data.empty())
-                ResourceManager::ReadFromResource(resource, &data[0], data.size());
-            there = true;
-        }
-    }
-    std::vector<std::string> foreign;
-    u32 at = 0;
-    while (at < data.size()) {
-        std::string plain;
-        bool good = nextStream(data, at, plain);
-        if (at >= data.size())
-            readSection(map.file, plain);
-        collect(plain, foreign);
-        if (!good)
-            break;
-    }
-    readWhole(besidePath, beside);
-    plainLetters = foreign.empty();
-    detected = codepage::detect(foreign, why);
-
-    platform::Settings key;
-    if (platform::openSettingsToRead(kChoicesKey, &key)) {
-        u32 size = sizeof(chosen);
-        if (!platform::readSetting(key, lowerCase(map.file).c_str(), &chosen, &size)
-                || !codepage::isKnown(chosen))
-            chosen = 0;
-        platform::closeSettings(key);
-    }
 }
 
 // --- a map in the selected language ----------------------------------------
@@ -700,29 +461,23 @@ void TShownMap::tellLanguages() const
 
 void TShownMap::choosePage()
 {
-    codePage = 0;
-    source = MAP_CODE_PAGE_NONE;
-    for (u32 i = 0; i < catalogs.size() && !codePage; ++i) {
-        codePage = catalogs[i].codePage;
-        source = MAP_CODE_PAGE_NAMED;
-    }
-    if (codePage || file.plainLetters)
-        return;
+    // The selected page has the letters of its language only, so that it is no
+    // better guess than the first game's for a double-byte one.
+    const i32 selected = codepage::isDoubleByte(CodePage()) ? codepage::WESTERN : CodePage();
+    codePage = file.codePage(catalogs.empty() ? 0 : catalogs[0].codePage, selected, source);
     char line[120];
-    if (file.chosen) {
-        codePage = file.chosen;
-        source = MAP_CODE_PAGE_CHOSEN;
+    switch (source) {
+    case MAP_CODE_PAGE_CHOSEN:
         sprintf(line, ": code page %d, chosen by the player", codePage);
-    } else if (file.detected) {
-        codePage = file.detected;
-        source = MAP_CODE_PAGE_DETECTED;
+        break;
+    case MAP_CODE_PAGE_DETECTED:
         sprintf(line, ": code page %d: ", codePage);
-    } else {
-        // The selected page has the letters of its language only, so that it
-        // is no better guess than the first game's for a double-byte one.
-        codePage = codepage::isDoubleByte(CodePage()) ? codepage::WESTERN : CodePage();
-        source = MAP_CODE_PAGE_UNKNOWN;
+        break;
+    case MAP_CODE_PAGE_UNKNOWN:
         sprintf(line, ": code page %d is taken, as nothing tells which one it is: ", codePage);
+        break;
+    default:
+        return;
     }
     std::string text = map.file + line;
     if (source != MAP_CODE_PAGE_CHOSEN)
@@ -734,7 +489,7 @@ void TShownMap::read(const TMapOfText& of)
 {
     map = of;
     language = Current();
-    file.read(map);
+    file.read(map.folder + "\\" + map.file, map.file);
     add(map.file, file.section, false);
     add(file.besidePath, file.beside, false);
     std::string packed = PackFile("maps\\" + lowerCase(map.file) + ".lang");

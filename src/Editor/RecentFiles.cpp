@@ -7,6 +7,7 @@
 #include "Dialogs/Layout.h"
 #include "Dialogs/MainWindow.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Platform/Settings.h"
 
 static std::string getName(i32 index)
@@ -56,9 +57,15 @@ void TRecentFiles::showItem(i32 index, const std::string& folder, dialogs::Comma
         state.hidden = index > 0;
 }
 
+void TRecentFiles::_erase(const std::string& pathName)
+{
+    const auto isIt = [&pathName](const std::string& file) { return platform::isSameFile(file.c_str(), pathName.c_str()); };
+    _m_files.erase(std::remove_if(_m_files.begin(), _m_files.end(), isIt), _m_files.end());
+}
+
 void TRecentFiles::add(const std::string& pathName)
 {
-    _m_files.erase(std::remove(_m_files.begin(), _m_files.end(), pathName), _m_files.end());
+    _erase(pathName);
     _m_files.insert(_m_files.begin(), pathName);
     if (_m_files.size() > kMaxFiles)
         _m_files.pop_back();
@@ -67,7 +74,7 @@ void TRecentFiles::add(const std::string& pathName)
 
 void TRecentFiles::remove(const std::string& pathName)
 {
-    _m_files.erase(std::remove(_m_files.begin(), _m_files.end(), pathName), _m_files.end());
+    _erase(pathName);
     _write();
 }
 

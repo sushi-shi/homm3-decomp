@@ -133,7 +133,8 @@ void checkTroops()
             front.pressKey({ Key::Enter });
         });
         checkEqual(dialog.run(), i32{ IDOK }, "Enter is the OK button");
-        check(dialog.troops() == "Peasant" && dialog.quantity() == 1, "and the edit was corrected before");
+        check(dialog.troops() == "Peasant" && dialog.quantity() == 1, "which corrects the edit itself");
+        check(dialog.m_quantityEdit.text().empty() && dialog.m_quantityEdit.hasFocus(), "as the edit keeps the focus");
     }
     {
         Script script;
@@ -701,6 +702,9 @@ void checkControls()
         check(tree.selected() == city, "another item that closes changes nothing");
         tree.expand(hall, false);
         check(tree.selected() == hall && dialog.m_events == 6, "one that hides the selected item is selected");
+        tree.press({ static_cast<Key>('F') });
+        check(tree.selected() == fort, "a letter goes to the next item that begins with it");
+        check(!tree.press({ static_cast<Key>('C') }) && tree.selected() == fort, "but not to one out of sight");
     }
     {
         ControlsDialog dialog(IDD_ARTIFACTS);
@@ -711,11 +715,15 @@ void checkControls()
         for (const char* name : { "Sword", "Axe", "Helm" })
             table.setCell(table.insert(table.count(), name, name[0]), 1, "Head");
         table.select(0);
+        table.press({ static_cast<Key>('H') });
+        checkEqual(table.selected(), 2, "a letter goes to a row that begins with it");
+        table.press({ static_cast<Key>('S') });
+        checkEqual(table.selected(), 0, "also to one further up");
         table.sort([](intptr_t left, intptr_t right) { return left < right; });
         check(table.cell(0, 0) == "Axe" && table.cell(2, 0) == "Sword" && table.cell(1, 1) == "Head", "a table is sorted");
         checkEqual(table.selected(), 2, "and the selected row goes along");
         table.removeRow(2);
-        check(table.selected() == -1 && dialog.m_events == 2, "a removed row is no longer selected");
+        check(table.selected() == -1 && dialog.m_events == 4, "a removed row is no longer selected");
     }
     {
         ControlsDialog dialog(IDD_MAP_SPECS_SPELLS);
@@ -727,6 +735,8 @@ void checkControls()
         list.enableItem(6, false);
         toggle(dialog, IDC_AVAILABLE_SPELLS_LIST, 6);
         check(list.check(5) == 1 && list.check(6) == 0 && dialog.m_events == 1, "a disabled box stays as it is");
+        list.click(6);
+        checkEqual(list.selected(), 5, "and a click does not select its row");
         list.choose(0);
         list.press({ Key::Right });
         checkEqual(list.selected(), list.rowsInSight(), "Right goes to the next column");

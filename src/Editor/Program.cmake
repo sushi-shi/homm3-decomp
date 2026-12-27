@@ -24,6 +24,7 @@ target_sources(EditorWindows PRIVATE
   src/Editor/RoadToolkit.cpp
   src/Editor/SplashWnd.cpp
   src/Editor/TerrainToolkit.cpp
+  src/Editor/TextCodePage.cpp
   src/Editor/TileHRuler.cpp
   src/Editor/TileVRuler.cpp
   src/Editor/ToolkitBase.cpp
@@ -36,4 +37,5 @@ homm3_game_cpp(MapEditor)
 target_link_libraries(MapEditor PRIVATE EditorWindows DialogPainter PosixEditorMain)
 set_target_properties(MapEditor PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/Editor")
 homm3_platform_program(MapEditor "Heroes III Map Editor")
+homm3_licences(MapEditor)
 include(tests/editor/map_window.cmake)

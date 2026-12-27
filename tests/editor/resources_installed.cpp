@@ -1,6 +1,6 @@
-// The pictures and the texts of the editors (docs/editors.md) in an installed
-// game: everything that the original's resource scripts and sources name is
-// there and can be read.
+// The pictures of the editors (docs/editors.md) in an installed game:
+// everything that the original's resource scripts name is there and can be
+// read.
 //
 //     homm3_editor_resources_installed /path/to/Heroes3 [folder for PNG files]
 //
@@ -13,7 +13,6 @@
 #include <filesystem>
 #include <map>
 #include <set>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -21,11 +20,7 @@
 
 #include "../../src/Platform/Host.h"
 #include "EditorResources/EditorPictures.h"
-#include "EditorResources/EditorTexts.h"
 #include "Platform/File.h"
-#include "resourcemanager.h"
-#include "resourceptr.h"
-#include "textresource.h"
 
 using namespace editorresources;
 
@@ -140,8 +135,7 @@ void checkPictures(const EditorProgram& wanted)
         return;
     }
     const EditorPictures& pictures = std::get<EditorPictures>(result);
-    const char* const builds[] = { "GOG's Complete 4.0", "GOG's Complete 4.0 with a signature", "another build" };
-    printf("%s: %s\n", name.c_str(), builds[static_cast<i32>(pictures.build)]);
+    printf("%s\n", name.c_str());
 
     const Result<ProgramFile> read = ProgramFile::read(fileOf(wanted.file));
     const ProgramFile& program = std::get<ProgramFile>(read);
@@ -215,48 +209,12 @@ void checkPictures(const EditorProgram& wanted)
     }
 }
 
-// --- Texts -------------------------------------------------------------------
-
-void checkTexts(const char* file, const std::vector<TextBlock>& blocks, std::string (*textOf)(i32))
-{
-    const TResourcePtr<TTextResource> text(ResourceManager::GetText(file));
-    check(text.get(), std::string(file) + " is not in the archives");
-    if (!text.get())
-        return;
-    const i32 lines = text->GetNumberOfStrings();
-    printf("%s: %d lines, %d blocks\n", file, lines, static_cast<i32>(blocks.size()));
-    i32 end = 1;
-    for (const TextBlock& block : blocks) {
-        end = block.first + block.count;
-        if (end > lines) {
-            check(false, std::string(file) + " ends before " + block.heading);
-            return;
-        }
-        std::string heading = textOf(block.first - 1);
-        heading.erase(heading.find_last_not_of('\t') + 1);
-        check(heading == block.heading, std::string(file) + ": \"" + heading + "\" is above " + block.heading);
-        for (i32 line = block.first; line < end; ++line)
-            check(!textOf(line).empty(), std::string(file) + ": line " + std::to_string(line) + " is empty");
-        printf("  %4d %4d  %s\n", block.first, end - 1, block.heading);
-    }
-    check(end == lines, std::string(file) + " has lines after the last block");
-    for (i32 line : { -1, lines }) {
-        bool refused = false;
-        try {
-            textOf(line);
-        } catch (const std::out_of_range&) {
-            refused = true;
-        }
-        check(refused, std::string(file) + ": the line " + std::to_string(line));
-    }
-}
-
 }
 
 i32 main(i32 argc, char** argv)
 {
     if (argc < 2 || !argv[1][0]) {
-        printf("skipped: name an installed game (HOMM3_DATA) to read the editors' pictures and texts\n");
+        printf("skipped: name an installed game (HOMM3_DATA) to read the editors' pictures\n");
         return 77;
     }
     if (argc > 2) {
@@ -275,14 +233,6 @@ i32 main(i32 argc, char** argv)
     checkPictures(mapEditorProgram());
     checkPictures(campaignEditorProgram());
 
-    ResourceManager::SetPath(".\\DATA\\");
-    ResourceManager::t_open_errors error = ResourceManager::openErrorGeneric;
-    if (ResourceManager::Open(false, true, &error)) {
-        checkTexts("editor.txt", mapEditorTextBlocks(), mapEditorText);
-        checkTexts("CmpEditr.txt", campaignEditorTextBlocks(), campaignEditorText);
-        ResourceManager::Close();
-    } else
-        check(false, "the archives of the game");
     platform::host::shutdown();
     std::filesystem::remove_all(player);
     printf("%d failures\n", g_failures);

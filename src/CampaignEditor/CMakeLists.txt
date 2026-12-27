@@ -19,6 +19,7 @@ add_library(CampaignWindows STATIC
   # What both editors have.
   ../Editor/RecentFiles.cpp
   ../Editor/SplashWnd.cpp
+  ../Editor/TextCodePage.cpp
   # The tables of what the dialogs list. Those in Editor are the map
   # editor's too.
   ../Editor/Army.cpp
@@ -27,11 +28,8 @@ add_library(CampaignWindows STATIC
   ../Editor/PrimarySkillTraits.cpp
   ../Editor/SkillMasteryTraits.cpp
   ../Editor/TownTypeTraits.cpp
-  ../Game/artifact.cpp
   ../Game/campaignmovie.cpp
   ../Game/campaignmusic.cpp
-  ../Game/creaturetype.cpp
-  ../Game/spelldefs.cpp
   CampaignEditor.cpp)
 homm3_game_cpp(CampaignWindows)
 target_link_libraries(CampaignWindows
@@ -41,3 +39,4 @@ add_executable(CampaignEditor)
 homm3_game_cpp(CampaignEditor)
 target_link_libraries(CampaignEditor PRIVATE PosixEditorMain CampaignWindows)
 homm3_platform_program(CampaignEditor "Heroes III Campaign Editor")
+homm3_licences(CampaignEditor)

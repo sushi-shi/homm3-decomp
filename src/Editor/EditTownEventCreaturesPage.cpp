@@ -51,7 +51,7 @@ void TEditTownEventCreaturesPage::onInit()
         _m_aGeneratorControls[i].m_pNameStatic->setText(
             TFormattedStdString(nameFormat.c_str(), pTraits->getBaseCreatureName(), pTraits->getUpgradeCreatureName()));
         _m_aGeneratorControls[i].m_pBonusEdit->setLimit(TDigits<TTown::TGeneratorBonuses::s_kMax>::getDigits());
-        _m_aGeneratorControls[i].m_pBonusEdit->setText(to_string(_m_generatorBonuses.get(TTown::TGeneratorType(i))));
+        _m_aGeneratorControls[i].m_pBonusEdit->setText(to_string(i32(_m_generatorBonuses.get(TTown::TGeneratorType(i)))));
         _m_aGeneratorControls[i].m_pBonusSpin->setRange(0, TTown::TGeneratorBonuses::s_kMax);
     }
 }

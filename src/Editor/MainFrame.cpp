@@ -300,6 +300,8 @@ const char kStatusBarEntry[] = "StatusBar";
 const char kWidthEntry[] = "Width";
 const char kHeightEntry[] = "Height";
 const char kMaximizedEntry[] = "Maximized";
+const char kLeftEntry[] = "Left";
+const char kTopEntry[] = "Top";
 
 u32 readLayout(platform::Settings settings, const char* name, u32 value)
 {
@@ -370,10 +372,15 @@ dialogs::WindowSize TMainFrame::loadWindowSize()
     platform::Settings settings;
     if (!platform::openSettingsToRead(kLayoutKey, &settings))
         return size;
-    // The bars of a smaller window would leave no room for the map.
-    size.width = std::max<i32>(readLayout(settings, kWidthEntry, size.width), 400);
-    size.height = std::max<i32>(readLayout(settings, kHeightEntry, size.height), 300);
+    size.width = readLayout(settings, kWidthEntry, size.width);
+    size.height = readLayout(settings, kHeightEntry, size.height);
     size.maximized = readLayout(settings, kMaximizedEntry, 0) != 0;
+    dialogs::Point place;
+    u32 left = sizeof(place.x);
+    u32 top = sizeof(place.y);
+    if (platform::readSetting(settings, kLeftEntry, &place.x, &left)
+        && platform::readSetting(settings, kTopEntry, &place.y, &top))
+        size.place = place;
     platform::closeSettings(settings);
     return size;
 }
@@ -386,6 +393,10 @@ void TMainFrame::saveWindowSize(const dialogs::WindowSize& size)
     platform::writeNumber(settings, kWidthEntry, &size.width);
     platform::writeNumber(settings, kHeightEntry, &size.height);
     platform::writeNumber(settings, kMaximizedEntry, &maximized);
+    if (size.place) {
+        platform::writeNumber(settings, kLeftEntry, &size.place->x);
+        platform::writeNumber(settings, kTopEntry, &size.place->y);
+    }
     platform::closeSettings(settings);
 }
 

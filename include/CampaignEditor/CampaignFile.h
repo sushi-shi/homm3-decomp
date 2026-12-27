@@ -1,6 +1,7 @@
 // The campaign editor's files, by path or in memory: campaigns (*.h3c), the
 // map file of one scenario, and the texts of a campaign for a translator.
-// A path is a game path (Platform/File.h). A version is a TCampaignVersion.
+// A path is a game path (Platform/File.h), and a failure with the file itself
+// is a TFileFailure. A version is a TCampaignVersion.
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNFILE_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNFILE_H
 
@@ -12,13 +13,7 @@
 #include "fixed_ints.h"
 #include "exceptions.h"
 #include "CampaignEditor/Campaign.h"
-
-// A file that cannot be opened, read or written. what() names it and has the
-// system's reason.
-class TFileFailure : public TRuntimeError {
-public:
-    TFileFailure(const std::string& pathName, i32 error);
-};
+#include "Editor/WholeFile.h"
 
 // A file that is not a campaign file. what() is the editor's own message.
 class TCampaignDocLoadFailure : public TRuntimeError {

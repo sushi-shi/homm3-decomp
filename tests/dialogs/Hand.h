@@ -11,10 +11,11 @@
 #include <stdexcept>
 
 // A window that is on no screen: never on that of the person who runs a test.
-inline std::unique_ptr<dialogs::WindowPainter> openHiddenWindow(const std::string& title, const dialogs::WindowSize& size)
+inline std::unique_ptr<dialogs::WindowPainter> openHiddenWindow(const std::string& title, const dialogs::WindowSize& size,
+                                                                const dialogs::Rect& room = {})
 {
     SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
-    return dialogs::openWindow(title, size);
+    return dialogs::openWindow(title, size, room);
 }
 
 // Sends events before the pictures of a window painter. A step waits until

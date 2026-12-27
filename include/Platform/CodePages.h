@@ -2,6 +2,7 @@
 #define HOMM3_PLATFORM_CODEPAGES_H
 
 #include "fixed_ints.h"
+#include "PlatformTypes.h"
 
 // The upper halves of the single-byte code pages of the game's languages, in
 // Unicode.
@@ -69,6 +70,10 @@ const CodePage kCodePages[] = {
         0x00f8, 0x00f9, 0x00fa, 0x00fb, 0x00fc, 0x00fd, 0x00fe, 0x00ff,
     } },
 };
+
+// The page of the language that the player's system is set to, 1252 for one
+// that needs none of the others.
+i32 PLATFORM_CALL systemCodePage();
 
 // The Unicode character of a byte, or 0.
 inline u32 characterOfByte(i32 codePage, u8 byte)

@@ -1,5 +1,6 @@
 // Folder.h over the game's two roots (../Files.h).
 #include "Platform/Folder.h"
+#include "Platform/File.h"
 
 #include "../Files.h"
 #include "../Host.h"
@@ -15,6 +16,7 @@
 #include <system_error>
 #include <vector>
 
+#include <strings.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
 
@@ -91,6 +93,13 @@ bool platform::fileExists(const char* path)
     return files::forReading(path).has_value();
 }
 
+bool platform::isSameFile(const char* path, const char* other)
+{
+    std::error_code error;
+    return std::strcmp(path, other) == 0
+        || (strcasecmp(path, other) == 0 && std::filesystem::equivalent(systemPathOf(path), systemPathOf(other), error));
+}
+
 // Only the player's own files; the installed game stays as it is.
 bool platform::deleteFile(const char* path)
 {
@@ -119,7 +128,8 @@ bool platform::fileIsInstalled(const char* path)
     std::error_code error;
     const fs::path file = found ? fs::canonical(*found, error) : fs::path();
     const fs::path root = fs::canonical(host::dataRoot(), error);
-    return !file.empty() && std::mismatch(root.begin(), root.end(), file.begin(), file.end()).first == root.end();
+    return !file.empty() && !root.empty()
+        && std::mismatch(root.begin(), root.end(), file.begin(), file.end()).first == root.end();
 }
 
 bool platform::fileIsWritable(const char* path)
@@ -138,9 +148,17 @@ bool platform::holdFile(const char* path)
 
 bool platform::writeWholeFile(const char* path, const std::string& data)
 {
-    const std::string file = files::forWriting(path);
-    const std::string part = file + ".new";
+    namespace fs = std::filesystem;
+    std::string file = files::forWriting(path);
     std::error_code error;
+    if (!fileIsInstalled(path)) {
+        const fs::path linked = fs::canonical(file, error);
+        if (!error)
+            file = linked.string();
+    }
+    const fs::file_status old = fs::status(file, error);
+    const std::string part = file + ".new";
+    error.clear();
     const auto takeErrno = [&error] { error = std::error_code(errno, std::generic_category()); };
     if (std::FILE* out = std::fopen(part.c_str(), "wb")) {
         if (std::fwrite(data.data(), 1, data.size(), out) != data.size())
@@ -149,9 +167,14 @@ bool platform::writeWholeFile(const char* path, const std::string& data)
             takeErrno();
         // Not std::rename, which replaces no file on Windows.
         if (!error)
-            std::filesystem::rename(part, file, error);
-        if (error)
+            fs::rename(part, file, error);
+        if (error) {
             std::remove(part.c_str());
+        } else if (fs::exists(old)) {
+            // Not every file system has permissions to set.
+            std::error_code ignored;
+            fs::permissions(file, old.permissions(), ignored);
+        }
     } else {
         takeErrno();
     }

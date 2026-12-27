@@ -9,7 +9,6 @@
 #include "Dib.h"
 #include "Platform/File.h"
 #include "Reader.h"
-#include "Sha256.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -23,23 +22,6 @@ namespace {
 // button's face. A transparent pixel does the same on any background. The
 // black, dark gray and white that MFC changes too keep their usual colors.
 const u32 kButtonFace = kOpaque | 0xc0c0c0;
-
-Build buildOf(const EditorProgram& wanted, const ProgramFile& program)
-{
-    const std::vector<u8>& file = program.file();
-    if (file.size() == wanted.size && sha256(file) == wanted.sha256)
-        return Build::Gog;
-    const auto& signature = program.signature();
-    if (signature && signature->start == wanted.size) {
-        // The headers had zeros before.
-        std::vector<u8> before(file.begin(), file.begin() + static_cast<std::ptrdiff_t>(wanted.size));
-        std::fill_n(before.begin() + static_cast<std::ptrdiff_t>(signature->checksum), 4, u8(0));
-        std::fill_n(before.begin() + static_cast<std::ptrdiff_t>(signature->entry), 8, u8(0));
-        if (sha256(before) == wanted.sha256)
-            return Build::Signed;
-    }
-    return Build::Other;
-}
 
 // The pictures of one program. What it has not is told all at once.
 class Collector {
@@ -130,7 +112,6 @@ Result<EditorPictures> readPictures(const EditorProgram& wanted, std::vector<u8>
     const ProgramFile& program = std::get<ProgramFile>(read);
 
     EditorPictures pictures;
-    pictures.build = buildOf(wanted, program);
     Collector collector(program);
     try {
         collector.collect(kBitmapType, wanted.toolbars, readToolbar, pictures.toolbars);

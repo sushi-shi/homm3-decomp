@@ -1,5 +1,6 @@
 #include "Canvas.h"
 
+#include "Dialogs/Desktop.h"
 #include "Dialogs/Layout.h"
 #include "Dialogs/Unicode.h"
 
@@ -10,7 +11,6 @@
 namespace dialogs::paint {
 
 float g_scale = 1;
-i32 g_codePage = 1252;
 
 namespace {
 
@@ -44,13 +44,13 @@ std::string toUtf8(const std::string& bytes)
 {
     std::string text = bytes;
     text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
-    return dialogs::toUtf8(text, g_codePage);
+    return dialogs::toUtf8(text, Desktop::current().codePage());
 }
 
 std::string fromUtf8(const std::string& text)
 {
     std::string bytes;
-    for (char byte : dialogs::fromUtf8(text, g_codePage)) {
+    for (char byte : dialogs::fromUtf8(text, Desktop::current().codePage())) {
         if (byte == '\n')
             bytes += '\r';
         bytes += byte;
