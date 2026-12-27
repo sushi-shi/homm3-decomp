@@ -81,6 +81,10 @@ run(load-1 load-game.replay "${WORK}/new-1/user")
 run(load-2 load-game.replay "${WORK}/new-2/user")
 same("${WORK}/load-1/shots" "${WORK}/load-2/shots" "load game screenshots and sound")
 
+# No kind of connection opens yet. The game must say so on its own screen
+# and go on.
+run(network network.replay "${WORK}/new-1/user")
+
 # The replay of the recording is recorded too, and its recording must
 # equal the first. glibc fills the memory that each run gets with another
 # value (MALLOC_PERTURB_), so a field that is saved without being set differs.
