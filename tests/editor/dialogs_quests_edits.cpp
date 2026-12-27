@@ -918,6 +918,12 @@ void strangeValues(Site& site)
     check(confirm(IDC_EDIT_QUEST_BUTTON, IDD_QUEST_BE_A_SPECIFIC_HERO, IDC_IDENTITY_COMBO, 0),
           "another hero is chosen");
 
+    site.map.setQuest(site.hut, std::auto_ptr<TQuest>(new TQuestBelongToASpecificPlayer(TPlayer(200))));
+    const std::string stranger = unpackedBytes(site.map);
+    check(!confirm(IDC_EDIT_QUEST_BUTTON, IDD_QUEST_BELONG_TO_A_SPECIFIC_PLAYER, IDC_PLAYER_COMBO, -1),
+          "a player that does not exist stays");
+    checkSame(stranger, unpackedBytes(site.map), "a player that does not exist");
+
     // The properties of a hut do not open for these, so the quest's own dialog
     // does.
     const u32 lacking = 12345;

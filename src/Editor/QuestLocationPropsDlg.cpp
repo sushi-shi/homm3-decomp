@@ -237,10 +237,18 @@ void TGetQuestDescFunc::visit(const TQuestBeASpecificHero& quest)
     _m_desc = TFormattedStdString(SSeersHutPropsDlgText::kBeHeroFmtStr, hero.c_str());
 }
 
+namespace {
+// A map of another program can name a player that does not exist.
+const TPlayerTraits& traitsOf(TPlayer player)
+{
+    static const TPlayerTraits kNobody = { "", "" };
+    return isPlayerColor(player) ? akPlayerTraits[player] : kNobody;
+}
+}
+
 void TGetQuestDescFunc::visit(const TQuestBelongToASpecificPlayer& quest)
 {
-    _m_desc = TFormattedStdString(SSeersHutPropsDlgText::kBelongToPlayerFmtStr,
-                                  akPlayerTraits[quest.getPlayer()].m_pName);
+    _m_desc = TFormattedStdString(SSeersHutPropsDlgText::kBelongToPlayerFmtStr, traitsOf(quest.getPlayer()).m_pName);
 }
 
 namespace {
@@ -415,7 +423,7 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestBeASpecificHero& quest)
 void TGetDefaultQuestMessageFunc::visit(const TQuestBelongToASpecificPlayer& quest)
 {
     _m_text = TFormattedStdString(getQuestText(kBelongToASpecificPlayerQuestTexts, _m_message, _m_column),
-                                  akPlayerTraits[quest.getPlayer()].m_pColorName);
+                                  traitsOf(quest.getPlayer()).m_pColorName);
 }
 
 TQuestLocationPropsDlg::TQuestLocationPropsDlg(i32 id, TGameMap* pMap, bool bSecondLayer, u32 objID,
