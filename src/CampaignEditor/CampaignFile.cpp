@@ -24,6 +24,7 @@
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/Town.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 
 namespace {
 // One gzip member of a file, or plain bytes. A damaged header or map can ask
@@ -171,12 +172,7 @@ string readFile(const string& pathName)
 
 void writeFile(const string& pathName, const string& data)
 {
-    FILE* pFile = platform::openFile(pathName.c_str(), "wb");
-    if (pFile == NULL)
-        throw TFileFailure(pathName, errno);
-    bool bWritten = fwrite(data.data(), 1, data.size(), pFile) == data.size();
-    bWritten = fclose(pFile) == 0 && bWritten;
-    if (!bWritten)
+    if (!platform::writeWholeFile(pathName.c_str(), data))
         throw TFileFailure(pathName, errno);
 }
 

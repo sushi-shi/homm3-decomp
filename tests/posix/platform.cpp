@@ -7,6 +7,8 @@
 #include <unistd.h>
 
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <thread>
 #include <vector>
@@ -133,6 +135,20 @@ void checkPaths()
     char small[8];
     check(!platform::resolvePath((root + "/Data").c_str(), small, sizeof(small)),
           "a result that does not fit");
+
+    // A folder where the new file is to be written first.
+    const std::string whole = root + "/twins/whole";
+    const auto isSaved = [&whole](const std::string& data) {
+        std::ifstream file(whole, std::ios::binary);
+        return std::string(std::istreambuf_iterator<char>(file), {}) == data;
+    };
+    check(platform::writeWholeFile(whole.c_str(), "first") && isSaved("first"), "a new file");
+    check(platform::writeWholeFile(whole.c_str(), std::string("2\0nd", 4)) && isSaved(std::string("2\0nd", 4)),
+          "one that takes the place of another");
+    check(access((whole + ".new").c_str(), F_OK) != 0, "nothing is left beside it");
+    mkdir((whole + ".new").c_str(), 0700);
+    check(!platform::writeWholeFile(whole.c_str(), "third") && errno == EISDIR && isSaved(std::string("2\0nd", 4)),
+          "the old file stays if the new one cannot be written");
 
     FILE* file = platform::openFile((root + "\\data\\H3BITMAP.LOD").c_str(), "rb");
     char text[4] = { 0 };

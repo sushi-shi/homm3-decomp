@@ -49,9 +49,10 @@ bool PLATFORM_CALL fileIsWritable(const char* path);
 // the same files agree in this way who does.
 bool PLATFORM_CALL holdFile(const char* path);
 
-// The new file, one of the player's, takes the place and the name of the
-// old one, which may be missing. False with errno set if it cannot.
-bool PLATFORM_CALL replaceFile(const char* newPath, const char* path);
+// Writes a whole file of the player's. It lies beside the old one under the
+// name "Gem.h3c.new" until all of it is written, and then takes the old one's
+// place. False with errno set if it cannot, and the old one is as it was.
+bool PLATFORM_CALL writeWholeFile(const char* path, const std::string& data);
 
 // The current drive; its free bytes are the product of the first three.
 bool PLATFORM_CALL diskSpace(u32* sectorsPerCluster, u32* bytesPerSector,

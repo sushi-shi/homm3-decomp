@@ -50,21 +50,7 @@ std::string readFile(const std::string& pathName)
 
 void writeFile(const std::string& pathName, const std::string& data)
 {
-    const std::string newPathName = pathName + ".new";
-    FILE* pFile = platform::openFile(newPathName.c_str(), "wb");
-    if (pFile == NULL)
-        throw TFileFailure(pathName, errno);
-    bool bWritten = fwrite(data.data(), 1, data.size(), pFile) == data.size();
-    i32 error = errno;
-    if (fclose(pFile) != 0 && bWritten) {
-        bWritten = false;
-        error = errno;
-    }
-    if (!bWritten) {
-        platform::deleteFile(newPathName.c_str());
-        throw TFileFailure(pathName, error);
-    }
-    if (!platform::replaceFile(newPathName.c_str(), pathName.c_str()))
+    if (!platform::writeWholeFile(pathName.c_str(), data))
         throw TFileFailure(pathName, errno);
 }
 
