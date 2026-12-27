@@ -369,8 +369,15 @@ private:
             });
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT)
             m_clicks.push_back(event.button.clicks);
-        if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST)
+        // Dear ImGui forgets the buttons that are down, and nobody hears of their
+        // release. So a canvas loses the pointer, as a window of Windows does.
+        if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
             m_clicks.clear();
+            m_controls->act(desktop.front(), [&desktop] {
+                if (Canvas* canvas = desktop.captured())
+                    canvas->releaseCapture();
+            });
+        }
         // A slow picture sees a key only after Ctrl is up again.
         if (event.type == SDL_EVENT_KEY_DOWN)
             m_keyModifiers = (event.key.mod & SDL_KMOD_SHIFT ? u32{ kShift } : 0)
