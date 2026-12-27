@@ -209,8 +209,14 @@ bool hasDrive(const std::string& path)
 
 bool spellHost(const Parsed& parsed, std::string& result)
 {
-    const bool drive = !parsed.components.empty() && hasDrive(parsed.components[0]);
-    bool found = spellIn(drive ? "" : "/", parsed.components, result);
+    std::string root = "/";
+    std::vector<std::string> components = parsed.components;
+    if (!components.empty() && hasDrive(components[0])) {
+        // Not "C:", which is the current folder of that drive.
+        root = components[0] + "/";
+        components.erase(components.begin());
+    }
+    const bool found = spellIn(root, components, result) && exists(root);
     if (parsed.trailing && result.back() != '/')
         result += '/';
     return found;
@@ -385,8 +391,8 @@ std::vector<platform::files::Entry> platform::files::list(const char* gamePatter
     std::vector<std::string> folders;
     std::string spelled;
     if (parsed.host) {
-        if (spellIn("/", parsed.components, spelled))
-            folders.push_back(spelled.empty() ? "/" : spelled);
+        if (spellHost(parsed, spelled))
+            folders.push_back(spelled);
     } else {
         if (spellIn(platform::host::userRoot(), parsed.components, spelled))
             folders.push_back(spelled);
@@ -436,9 +442,7 @@ bool platform::resolvePath(const char* path, char* buffer, size_t size)
 {
     Parsed parsed = parse(path);
     const std::optional<std::string> found = spellForReading(parsed);
-    std::string result = found ? *found : spellForWriting(parsed, false);
-    if (hasDrive(result))
-        result.insert(0, "/");
+    const std::string result = found ? *found : spellForWriting(parsed, false);
     if (result.size() >= size)
         return false;
     result.copy(buffer, result.size());
