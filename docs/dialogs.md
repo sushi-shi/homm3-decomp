@@ -59,8 +59,8 @@ with several selected items and none that asks for its items.
 A class derives from `Dialog` and names its table. All controls of the table
 are there from the start, so a member can refer to its control. The
 constructor says which function hears of what, `onInit` fills the controls and
-`onOK` reads them. [tests/dialogs/EditCreatureStackDlg.cpp](../tests/dialogs/EditCreatureStackDlg.cpp)
-is a dialog of the map editor in this form, complete.
+`onOK` reads them. [EditCreatureStackDlg.cpp](../src/Editor/EditCreatureStackDlg.cpp)
+is a dialog of the map editor in this form.
 
 ```cpp
 class THolyGrailPropsDlg : public dialogs::Dialog {
