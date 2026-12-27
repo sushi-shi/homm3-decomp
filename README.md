@@ -101,6 +101,7 @@ says how to build the original editors.
 | [src/Platform](src/Platform) | Window, sound, movies and files through SDL3 and FFmpeg, with a small folder for each of Windows, Linux, the Mac and the browser |
 | [src/Editor](src/Editor) | The map editor, being rewritten, and the [random map generator](src/Editor/rmg.cpp) of the game |
 | [src/CampaignEditor](src/CampaignEditor) | The campaign editor, being rewritten |
+| [src/Dialogs](src/Dialogs) | The [dialogs](docs/dialogs.md) of the two editors, on every system |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
 | [vendor](vendor) | zlib |

@@ -1,0 +1,249 @@
+# The editors' dialogs
+
+The map editor and the campaign editor were MFC programs. Their dialogs,
+with the original positions and the original logic, get a small library of
+their own instead, which runs wherever the game does. This page says what
+the library has, how a dialog is written against it, and where the tables,
+the font and Dear ImGui come from.
+
+```text
+ src/Editor/Resources           the dialogs, menus, shortcuts and toolbars
+ src/CampaignEditor/Resources   of the two editors as C++ tables
+              |
+ include/Dialogs, src/Dialogs   dialogs, controls, sheets, menus: state and
+              |                 logic, no window and no SDL
+              |
+      class Painter
+         |          |
+      Script      src/Dialogs/ImGui       a window over SDL3; only this
+      a player    Dear ImGui + SDL3       folder knows Dear ImGui
+      in a test
+```
+
+| Header | Contents |
+| --- | --- |
+| [Control.h](../include/Dialogs/Control.h) | The controls: what a dialog asks of them and what a player does to them |
+| [Dialog.h](../include/Dialogs/Dialog.h) | `Dialog`, `Page`, `Sheet` and `messageBox` |
+| [MainWindow.h](../include/Dialogs/MainWindow.h) | `MainWindow`, `Menu`, `Toolbar`, `StatusBar`, `CommandTarget` and `runContextMenu` |
+| [Desktop.h](../include/Dialogs/Desktop.h) | `Desktop`, what is on the screen, and `Painter`, who shows it |
+| [Resources.h](../include/Dialogs/Resources.h) | The rows of the tables |
+| [Layout.h](../include/Dialogs/Layout.h) | Line breaks, captions, sorting, and `misfits`, the captions that do not fit |
+| [Script.h](../include/Dialogs/Script.h) | The scripted player of the tests |
+| [WindowPainter.h](../include/Dialogs/WindowPainter.h) | `openWindow` |
+
+## Controls
+
+| Class | Kinds in the tables | What it is |
+| --- | --- | --- |
+| `Button` | `PushButton`, `CheckBox`, `RadioButton` | also a check box with a third state, which its dialog sets |
+| `Text` | `Text` | a text of one or more lines, with a frame, or one that can be clicked |
+| `Picture` | `Picture` | 32-bit pixels; `imageFrom15Bit` converts the editors' own |
+| `Edit` | `Edit` | one or several lines, digits only, read only, a limit |
+| `Spin` | `Spin` | arrows for the edit before it, or for the dialog to follow |
+| `Combo` | `Combo` | a closed list, or an edit with a list; a number for each item |
+| `List` | `List` | one item selected; columns, tab stops, a number for each item |
+| `CheckList` | `CheckList` | a list with a check box for each item, which can be disabled |
+| `Tree` | `Tree` | items with a number, bold or not |
+| `TabStrip` | `TabStrip` | tabs in as many rows as they need |
+| `Table` | `Table` | rows of columns under headings that can be clicked |
+| `Gauge` | `Slider`, `Progress` | a number within a range |
+| `Control` | `Group`, `Line` | a frame with a caption, a separator |
+| `Toolbar` | in tables of their own | the buttons of commands |
+
+These are the kinds the editors use, with what they use of them. Their
+lists select one item at a time and hold all their items, so there is no list
+with several selected items and none that asks for its items.
+
+## A dialog
+
+A class derives from `Dialog` and names its table. All controls of the table
+are there from the start, so a member can refer to its control. The
+constructor says which function hears of what, `onInit` fills the controls and
+`onOK` reads them. [tests/dialogs/EditCreatureStackDlg.cpp](../tests/dialogs/EditCreatureStackDlg.cpp)
+is a dialog of the map editor in this form, complete.
+
+```cpp
+class THolyGrailPropsDlg : public dialogs::Dialog {
+public:
+    enum { IDD = IDD_HOLY_GRAIL_PROPS };
+
+    THolyGrailPropsDlg() : Dialog(IDD)
+    {
+        onFocusLost(IDC_RADIUS_EDIT, &THolyGrailPropsDlg::OnKillFocusRadiusEdit);
+    }
+
+protected:
+    void onInit() override
+    {
+        control(IDOK).setText(kOKStr);
+        control(IDC_RADIUS_STATIC).setText(kPlacementRadiusStaticStr);
+        Dialog::onInit();
+        _m_radiusSpin.setRange(0, 127);
+    }
+    void onOK() override
+    {
+        Dialog::onOK();
+        ...
+    }
+
+private:
+    void OnKillFocusRadiusEdit();
+
+    dialogs::Edit& _m_radiusEdit = get<dialogs::Edit>(IDC_RADIUS_EDIT);
+    dialogs::Spin& _m_radiusSpin = get<dialogs::Spin>(IDC_RADIUS_SPIN);
+};
+
+if (THolyGrailPropsDlg().run() == IDOK)
+    ...
+```
+
+A **panel** is a dialog inside another: `panel.create(*this)`, then
+`panel.placeAt(control(IDC_FRAME))` and `control(IDC_FRAME).remove()`. It
+shows if its table says so, or else with `show()`. The Tab key goes through
+it where the frame was. `enable()` calls the panel's `onEnable`, where it
+enables or disables its controls.
+
+A **sheet** has pages: `addPage(page)`, a page's `setText` being its tab. A
+page runs `onInit` when it first comes to the front, and `onShow` and `onHide`
+each time it comes and goes. OK calls `onOK` only on the pages that were
+made.
+
+A **handler** runs between two pictures. It can run another dialog or a
+`messageBox` and wait for the answer: `run()` shows pictures until there is
+one. The browser build can do the same, as the game's own loops do there
+([porting](porting.md)). A long piece of work shows its progress in a dialog
+that `open()` shows, with `Desktop::refresh()` for each picture.
+
+**The focus** is the library's. An edit's dialog hears that the edit lost the
+focus before it hears of the click that took it. The Enter key presses the
+OK button, which counts as such a click, so the edit is heard first there
+too. In the MFC programs OK came first with the Enter key and the edit
+afterwards.
+
+**Texts** are bytes in the code page of the language
+([languages](localization.md)), `Desktop::setCodePage`. Only the window
+painter turns them into Unicode, with the tables of
+[CodePages.h](../include/Platform/CodePages.h). It lets no character be typed
+that the code page lacks. The double-byte pages of Chinese are not there
+yet. A sorted list has the letters with accents after Z.
+
+### From MFC
+
+| MFC | Here |
+| --- | --- |
+| `class TDlg : public CDialog`, `CPropertyPage`, `CPropertySheet` | `dialogs::Dialog`, `Page`, `Sheet` |
+| `CDialog(TDlg::IDD, pParent)` | `Dialog(TDlg::IDD)` |
+| `CEdit _m_x;` and `DDX_Control(pDX, IDC_X, _m_x);` | `dialogs::Edit& _m_x = get<dialogs::Edit>(IDC_X);` |
+| `CButton`, `CComboBox`, `CListBox`, `CCheckListBox`, `CSpinButtonCtrl` | `Button`, `Combo`, `List`, `CheckList`, `Spin` |
+| `CTreeCtrl`, `CTabCtrl`, `CListCtrl`, `CSliderCtrl`, `CProgressCtrl`, `CStatic` | `Tree`, `TabStrip`, `Table`, `Gauge`, `Gauge`, `Text` or `Picture` |
+| `DDX_Text(pDX, IDC_X, _m_x)`, `DDX_Check`, `DDX_Radio` | `bindText(IDC_X, _m_x)`, `bindCheck`, `bindRadio` in the constructor |
+| `UpdateData(FALSE)`, `UpdateData(TRUE)` | `showValues()`, `takeValues()` |
+| `GetDlgItem(IDC_X)->SetWindowText(s)` | `control(IDC_X).setText(s)` |
+| `GetDlgItem(IDC_X)` that may be `NULL` | `find(IDC_X)` |
+| `x.GetWindowText(s)` | `s = x.text()` |
+| `EnableWindow(b)`, `IsWindowEnabled()`, `ShowWindow(SW_SHOW)` | `enable(b)`, `isEnabled()`, `show()` |
+| `x.DestroyWindow()` of a control | `x.remove()` |
+| `GetWindowRect` with `ScreenToClient`, `MoveWindow` | `rect()`, `setRect(rect)` |
+| `ON_BN_CLICKED(IDC_X, OnX)`, `STN_CLICKED` | `onClick(IDC_X, &TDlg::OnX);` in the constructor |
+| `ON_BN_DOUBLECLICKED`, `ON_LBN_DBLCLK`, `NM_DBLCLK` | `onDoubleClick` |
+| `ON_EN_CHANGE` | `onChange` |
+| `ON_CBN_SELCHANGE`, `ON_LBN_SELCHANGE`, `TCN_SELCHANGE`, `TVN_SELCHANGED`, `LVN_ITEMCHANGED` | `onSelect` |
+| `ON_CLBN_CHKCHANGE` | `onCheck` |
+| `ON_EN_KILLFOCUS`, `ON_BN_KILLFOCUS`, `ON_BN_SETFOCUS` | `onFocusLost`, `onFocusLost`, `onFocus` |
+| `UDN_DELTAPOS`, with `*pResult = 1` to refuse | `onStep`, `false` to refuse |
+| `OnVKeyToItem`, `-2` for a key it took; `LVN_KEYDOWN` | `onKey`, `true` for it |
+| `LVN_COLUMNCLICK` | `onColumnClick` |
+| `ON_WM_CREATE` | the beginning of `onInit` |
+| `ON_WM_ENABLE` | `onEnable(bool)` |
+| `OnInitDialog()`, `OnOK()`, `OnCancel()` | `onInit()`, `onOK()`, `onCancel()` |
+| `OnSetActive()`, `OnKillActive()`, `SetActivePage` | `onShow()`, `onHide()`, `setActivePage` |
+| `DoModal()`, `EndDialog(n)` | `run()`, `close(n)` |
+| `dlg.Create(TDlg::IDD, this)` of a panel | `dlg.create(*this)` |
+| `SetWindowPos(pFrame, x, y, 0, 0, SWP_NOSIZE)` of a panel | `placeAt(frame)` |
+| `GetNextWindow()`, `GetWindow(GW_CHILD)` | `next()`, `children()` |
+| `GotoDlgCtrl(&x)`, `x.SetFocus()`; followed by `NextDlgCtrl()` | `x.focus()`; `focusAfter(x)` |
+| `AddString`, `InsertString`, `DeleteString`, `ResetContent`, `GetCount` | `add`, `insert`, `removeItem`, `clear`, `count` |
+| `GetCurSel`, `SetCurSel`, `GetItemData`, `SetItemData`, `SetTopIndex` | `selected`, `select`, `itemData`, `setItemData`, `setTop` |
+| `GetCheck`, `SetCheck` | `check`, `setCheck`; with the item first in a check list |
+| `LimitText`, `SetRange`, `SetPos`, `GetPos` | `setLimit`, `setRange`, `setPosition`, `position` |
+| `ModifyStyle(0, ES_NUMBER)` of a combo's edit | `setDigitsOnly(true)` |
+| `AfxMessageBox(text, MB_YESNO \| MB_ICONQUESTION)` | `messageBox(text, title, Buttons::YesNo, Sign::Question)` |
+| `ON_COMMAND`, `ON_UPDATE_COMMAND_UI` | `onCommand`, `onState` of a `CommandTarget` |
+| `pCmdUI->Enable(b)`, `SetCheck(b)`, `SetRadio(b)`, `SetText(s)` | `state.enabled = b`, `checked`, `isChoice`, `text` |
+| `CMenu::TrackPopupMenu` | `runContextMenu(menu)` |
+
+An event is told as MFC told it. An edit of one line tells of a change that the
+program makes, one of several lines does not; `select` of a tree and of a
+table is told, `select` of a combo, a list and a tab strip is not. Three
+things differ. `LBN_SELCANCEL` has no counterpart: a list here does not drop
+its selection by itself. `itemData` of an index past the end throws, where
+Windows returned -1; the index -1, for "nothing is selected", still returns
+-1. An object runs once.
+
+## The tables
+
+[tools/dialog_tables.py](../tools/dialog_tables.py) made the tables from the
+two resource scripts, `MapEditor.rc` and `CampaignEditor.rc`: 152 dialogs, 67
+of them panels, with 1,250 controls, 4 menus, 2 tables of shortcuts, 9
+toolbars and 4 strings. From now on they are edited by hand, and the scripts
+go. The ids keep the names of `resource.h`;
+[StandardIds.h](../include/Dialogs/StandardIds.h) has those that MFC defined.
+
+The tool stops at anything it does not know. It leaves out the icons, cursors
+and bitmaps, which are files, the version records, the state "grayed" of the
+recent file (a command says itself whether it can be used), and the styles
+that describe what the controls here do anyway: scroll bars where they are
+needed, edits that scroll, rows that are cut at the lower edge.
+
+Positions are in dialog units, a quarter of the font's mean width and an eighth
+of its height. All dialogs were made for MS Sans Serif in 8 points, whose cell
+is 6 by 13 pixels. Here the cell is always 8 by 16 pixels, so a unit is 2
+by 2 pixels and the largest dialog is 622 by 542. On a display of a higher
+density the painter draws everything larger by the display's scale.
+
+The controls have the original places but for two things that Windows did, too:
+a closed combo is 26 pixels high, the height in its row being that of the
+open list, and a spin takes its width from the edit it stands in.
+
+## The font and Dear ImGui
+
+The text is set in **Source Sans 3** Regular 3.052 by Adobe, which has the
+letters of the code pages 1250, 1251 and 1252. It is under the SIL Open Font
+License 1.1 ([OFL.txt](../src/Dialogs/Fonts/OFL.txt)), which allows it to be a
+part of a program. The build turns
+[the file](../src/Dialogs/Fonts/SourceSans3-Regular.ttf) into an array.
+Other than for a new version the file stays as Adobe made it: a changed font
+could not keep its name.
+
+The window painter uses **Dear ImGui** 1.93.1 with its backends for SDL3 and
+SDL's renderer, under the MIT License. It is compiled from its source folder,
+which `HOMM3_IMGUI` names: the flake fetches it for Linux and Windows, and
+[tools/mac/build.sh](../tools/mac/build.sh) and
+[tools/windows/build.sh](../tools/windows/build.sh) for their builds, all the
+same release. The nixpkgs of the flake has 1.91.4, which cannot break the
+long lines in an edit; the painter also needs the order of arguments that
+1.92.8 brought. The browser build leaves the dialogs out for now.
+
+## The gallery
+
+`dialog_gallery` shows any dialog as its table has it, with made-up items in
+the lists and the captions of the installed game, if `HOMM3_DATA` names one:
+
+```sh
+cmake --build --preset linux --target dialog_gallery
+gallery=build/linux/Dialogs/tests/dialog_gallery
+$gallery map IDD_MAP_SPECS_GENERAL      # or its number, 161
+$gallery campaign                       # one after the other, Escape for the next
+$gallery map main                       # the main window with menus and toolbars
+SDL_VIDEODRIVER=dummy $gallery map --save /tmp/pictures     # PNG files, no display
+SDL_VIDEODRIVER=dummy $gallery map --misfits    # captions that do not fit
+```
+
+## Tests
+
+| Test | Checks |
+| --- | --- |
+| `dialogs` | every dialog of both editors laid out: all controls inside it, none over another that it left free in the table; dialogs, sheets, panels, questions and the main window run by a script, without a window |
+| `dialog_window` | the window painter on SDL's dummy screen: SDL's events of the mouse and the keys arrive in the dialogs |
+| `dialog_captions_map`, `dialog_captions_campaign` | with `HOMM3_DATA`: the captions of the installed game fit their controls |
+| `dialog_tables` | the tool that made the tables |

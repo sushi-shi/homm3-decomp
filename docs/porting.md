@@ -331,8 +331,9 @@ This configures, builds and tests the `linux` preset in `build/linux`
 with nixpkgs' Clang, SDL3 and FFmpeg. Arguments go to the build step.
 Clang is also the compiler of the Windows and browser builds, and GCC has
 no switch for its warning on the game's narrow enum bit-fields. Without
-Nix, use Clang, SDL3 3.4 and FFmpeg development files, and CMake 3.20 or
-newer:
+Nix, use Clang, SDL3 3.4 and FFmpeg development files, CMake 3.20 or newer
+and the source of Dear ImGui 1.93.1 in a folder that `HOMM3_IMGUI` names
+([the editors' dialogs](dialogs.md#the-font-and-dear-imgui)):
 
 ```sh
 nix develop .#linux                 # or a host with them

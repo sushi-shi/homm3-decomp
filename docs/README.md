@@ -18,5 +18,6 @@ reads the field.
 | What runs outside Windows so far, and how is it layered? | [Porting](porting.md) |
 | Where do the editors get their pictures and words? | [The map editor and the campaign editor](editors.md) |
 | What does the rewritten campaign editor do so far, and what is tested? | [The campaign editor's model](editors.md#the-campaign-editors-model) |
+| How are the editors' dialogs made, without MFC? | [The editors' dialogs](dialogs.md) |
 
 The [project README](../README.md) covers building and running the game.
