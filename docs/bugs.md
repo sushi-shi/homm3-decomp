@@ -266,6 +266,9 @@ branch can fix some of them with a build option. A second page lists
 - **A "bring creatures" quest can ask for eight stacks**, one more than a
   hero can carry. (`setQuest`,
   [EditQuestDlg.cpp](../src/Editor/EditQuestDlg.cpp))
+- **OK accepts a blank text of a quest** if it was blank when you opened the
+  properties of the seer's hut or quest guard. (`onInit`,
+  [QuestLocationPropsDlg.cpp](../src/Editor/QuestLocationPropsDlg.cpp))
 - **Town events mix up the Elementals of a Conflux.** What you enter for
   Water Elementals goes to the Air Elementals, and so on.
   (`kElementalGenerator1Traits`,
