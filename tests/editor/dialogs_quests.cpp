@@ -394,8 +394,9 @@ void captions()
     std::printf("%6d looks at dialogs and pages\n", looks);
 }
 
-// Writes a picture of the dialogs of the object with the longest description and
-// of one without a quest, and of each page of the two editors.
+// Writes a picture of the dialogs of an object with each length of a
+// description, with and without texts of its own, a deadline or a quest, and of
+// each page of the two editors.
 void pictures(const std::string& folder)
 {
     const std::unique_ptr<WindowPainter> window = openWindow("Dialogs", 1100, 820);
@@ -403,7 +404,7 @@ void pictures(const std::string& folder)
     Desktop desktop(script, kMapEditorResources);
     std::set<std::string> taken;
     std::string where;
-    Walk walk(script, [&](Dialog& front, bool own) {
+    const Walk::Look take = [&](Dialog& front, bool own) {
         std::string name = kMapEditorResources.dialog(front.id()).name;
         if (front.find(IDC_QUEST_EDIT)) {
             const std::string text = front.control(IDC_QUEST_EDIT).text();
@@ -414,6 +415,8 @@ void pictures(const std::string& folder)
             name += !messages.isUsable() ? "_none" : "_lines" + std::to_string(lines);
             if (front.get<Button>(IDC_CUSTOMIZE_MESSAGE_CHECK).check())
                 name += "_text" + std::to_string(messages.selected());
+            if (front.get<Button>(IDC_DEADLINE_CHECK).check())
+                name += "_deadline";
         } else if (front.find(IDC_NONE_RADIO)) {
             name += "_" + std::to_string(front.radio(IDC_NONE_RADIO)) + (own ? "" : "_new");
         }
@@ -424,11 +427,23 @@ void pictures(const std::string& folder)
             window->paint(desktop, false);
         check(window->savePicture(folder + "/" + name + ".png", &front), name + " is written");
         std::printf("%s: %s\n", name.c_str(), where.c_str());
-    });
+    };
+    Walk walk(script, take);
+    // The shipped maps have no deadline.
+    const Step setDeadline = [&take](Dialog& front) {
+        if (front.control(IDC_DEADLINE_CHECK).isUsable()) {
+            press(front, IDC_DEADLINE_CHECK);
+            type(front, IDC_MONTH_EDIT, "12");
+            type(front, IDC_WEEK_EDIT, "3");
+            take(front, true);
+        }
+        press(front, IDCANCEL);
+    };
     forEachMap([&](const std::string& name, TGameMap& map) {
         for (const TMapObjectRef& ref : questLocationsOf(map)) {
             where = name + ", " + nameOf(map, ref);
             edit(map, ref, script, std::ref(walk));
+            edit(map, ref, script, setDeadline);
         }
     });
 }
