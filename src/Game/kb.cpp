@@ -174,8 +174,7 @@ i32 progressCount = 0;
 static const i32 g_progressSegments = 20;
 // Prevent nested sound polling.
 i32 gbInPollSound = 0;
-// SetupCDRom and the main menu use the result of SetupCDDrive.
-i32 iCDRomErr = 0;
+static EInstallation g_installation = INSTALLATION_FOUND;
 // EarlySetup initializes the managers and game data once.
 i32 bEarlySetupDone = 0;
 static i32 bForceCheckTimeEvent = 0;
@@ -365,48 +364,29 @@ static void EarlyShutdown(const char* cTitle, const char* cBody)
     exit(0);
 }
 
-// A missing disc lets startup continue without CD access. Missing
-// installation files stop the game.
-static void SetupCDRom()
+// Missing installation files stop the game.
+static void ReportMissingInstallation()
 {
-    i32 oldNoSound = gbNoSound;
-
-    switch (iCDRomErr) {
-    case CD_ROM_DRIVE_UNAVAILABLE:
-        gpMouseManager->ShowPointer(false);
-        gbNoSound = 1;
-        if (giTCPHostStatus)
-            NormalDialog((*GameText)[GENERAL_TEXT_CDROM_UNAVAILABLE], NORMAL_DIALOG_DEFAULT);
-        gbNoCDRom = 1;
-        break;
-
-    case CD_ROM_DISC_MISSING:
-    case CD_ROM_RESTORATION_OF_ERATHIA_DISC:
-    case CD_ROM_ARMAGEDDONS_BLADE_DISC:
-        gpMouseManager->ShowPointer(false);
-        gbNoSound = 1;
-        gbNoCDRom = 1;
-        break;
-
-    case CD_ROM_GAME_DIRECTORY_MISSING:
+    switch (g_installation) {
+    case INSTALLATION_DIRECTORY_MISSING:
         EarlyShutdown(
             language::Tr("startup.error.title"),
             (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
-        exit(0);
-        // fall through
+        break;
 
-    case CD_ROM_DATA_FILES_MISSING:
+    case INSTALLATION_DATA_MISSING:
         EarlyShutdown(
             language::Tr("startup.error.title"),
             (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
-        exit(0);
-    }
+        break;
 
-    gbNoSound = oldNoSound;
+    case INSTALLATION_FOUND:
+        break;
+    }
 }
 
 // Initialize enough of the game to interpret the command line before
-// checking the disc and opening the video and sound archives.
+// opening the video and sound archives.
 i32 EarlySetup()
 {
     bool desktopOk;
@@ -440,33 +420,11 @@ i32 EarlySetup()
     language::Startup();
     if (!InterpretCommandLine())
         return 1;
-    iCDRomErr = SetupCDDrive();
+    g_installation = FindInstallation();
     if (!LoadAnimHeaders())
         ShutDown(language::Tr("startup.error.resources"));
     if (!LoadSoundHeaders())
         ShutDown(language::Tr("startup.error.resources"));
-    if (iCDRomErr == CD_ROM_READY) {
-        for (i = 0; 1; i++) {
-            if (i >= numAnim) {
-                for (i = 0; 1; i++) {
-                    if (i >= numAnim) {
-                        iCDRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
-                        break;
-                    }
-                    if (!stricmp(AnimHeader[i].filename,
-                                 "h3abab1.smk")) {
-                        iCDRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
-                        break;
-                    }
-                }
-                break;
-            }
-            if (!stricmp(AnimHeader[i].filename,
-                         "h3x2_rne1.smk"))
-                break;
-        }
-    }
-
     button::click_sample = ResourceManager::GetSample(
         "button.wav");
     InitVars();
@@ -735,7 +693,7 @@ i32 oldmain()
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
-    SetupCDRom();
+    ReportMissingInstallation();
 
     if (gpSoundManager->Open(-1))
         ShutDown((*GameText)[GENERAL_TEXT_SOUND_INITIALIZATION_ERROR]);
@@ -758,7 +716,7 @@ i32 oldmain()
     }
     chatMan.Init();
 
-    if (gbFirstTimeThrough && !gbNoCDRom) {
+    if (gbFirstTimeThrough) {
         gConfig.PreferBink = 0;
         VideoPlay(VIDEO_ID_BINK_TEST, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 

@@ -1,5 +1,4 @@
 #include <string.h>
-#include <string>
 
 #include "binkmanager.h"
 
@@ -27,9 +26,8 @@ u8 BinkManager::PlayingBink = 0;
 
 BinkManager::BinkManagerStruct BinkManager::playingBINK;
 
-// Search installed clips before the disc. Armageddon's Blade checks the
-// expansion archive first. openBink opens a clip at the current
-// position in the selected archive.
+// Armageddon's Blade checks the expansion archive first. openBink opens a
+// clip at the current position in the selected archive.
 platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOptions)
 {
     i32 i;
@@ -53,16 +51,6 @@ platform::BinkMovie BinkManager::GetBinkFilePtr(const char* filename, i32 binkOp
             platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             gpSoundManager->service_sounds();
             return platform::openBink(g_installedVideoFile, binkOptions);
-        }
-    }
-
-    if (AnimFile) {
-        for (i = 0; i < numAnim; i++) {
-            if (stricmp(AnimHeader[i].filename, name) == 0) {
-                platform::seekFile(AnimFile, AnimHeader[i].offset, platform::seekBegin);
-                gpSoundManager->service_sounds();
-                return platform::openBink(AnimFile, binkOptions);
-            }
         }
     }
 

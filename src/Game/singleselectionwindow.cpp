@@ -5766,13 +5766,6 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         OnPlayerDroppedMsg(pNetMsg);
         break;
     case RS_SET_AS_HOST:
-        if (gbNoCDRom) {
-            RemoteCleanup();
-            NormalDialog((*GameText)[GENERAL_TEXT_HOST_LEFT_GAME_CD_REQUIRED],
-                         NORMAL_DIALOG_DEFAULT);
-            cancel = true;
-            return true;
-        }
         OnSetAsHostMsg(pNetMsg);
         break;
     case RS_NEW_MAP_HEADER_INFO:

@@ -45,8 +45,6 @@ public:
 
     friend i32 MainMenuHandler(message& msg);
 
-    bool bShowCDMessage;
-
 private:
     // The menu keeps this slot in its layout and highlights buttons directly.
 #if __cplusplus >= 201703L
@@ -54,9 +52,5 @@ private:
 #endif
     widget* RolloverWidget;
 };
-
-// EarlySetup records the CD check result for oldmain and the menu. The
-// name is Heroes II's.
-extern i32 iCDRomErr;
 
 #endif

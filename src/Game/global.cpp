@@ -185,7 +185,6 @@ u8 giMapSizes[MAP_SIZE_COUNT] = {
 i32 gbDontTryRedbook = 0;
 i32 gbDontTryMIDI = 0;
 i32 gbDontTryDigital = 0;
-i32 gbNoCDRom = 0;
 i32 gbLeaveNetBoxAlone = 0;
 // The /NWCGRAIL command-line switch.
 i32 gbCheatMenus = 0;
@@ -245,7 +244,6 @@ configStruct gConfig;
 i32 gbRemoteGameOpen;
 // PerMonth records the effect here and the creature in giMonthTypeExtra.
 i32 giMonthType;
-char gcRegCDRomPath[350];
 u32 glTimers[GLOBAL_TIMER_COUNT];
 i32 bShowIt;
 

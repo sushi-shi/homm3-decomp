@@ -1,7 +1,6 @@
 // What Linux, a Mac and the web do not have or do by themselves: the parts
 // of include/Platform that have nothing to do here. The rest is in the
 // other files of this folder.
-#include "Platform/Disc.h"
 #include "Platform/ForceFeedback.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
@@ -19,14 +18,6 @@ std::string productVersion()
 {
     return "4.0";
 }
-
-// There are no drive letters, and these builds do not ask for the disc.
-bool isDiscDrive(i32)
-{
-    return false;
-}
-
-void readDiscIdentity(i32) {}
 
 // --- The window ----------------------------------------------------------------
 

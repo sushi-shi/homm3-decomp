@@ -2,7 +2,6 @@
 // The two codecs keep separate playback state.
 
 #include "platform.h"
-#include <string>
 #include <string.h>
 
 #include "smackmgr.h"
@@ -25,8 +24,6 @@
 #include "Platform/OpenFile.h"
 #include "Platform/Video.h"
 
-// The install scan tries each candidate drive here.
-char g_archiveDriveLetter = 'd';
 const SVideoDescriptor SmackManager::SmackOptions[141] = {
     { "Win3", "", true, false, false, false, { 0 } },
     { "LoseCstl", "LoseCslp", true, false, false, false, { 0 } },
@@ -183,9 +180,7 @@ static u8 bSmackNum;
 AnimHeaderStruct* g_installedSmackIndex;
 i32 g_armageddonSmackEntryCount;
 AnimHeaderStruct* g_armageddonSmackIndex;
-AnimHeaderStruct* AnimHeader;
 i32 g_installedSmackCount;
-i32 numAnim;
 static i32 RedShift;
 static i32 RedBits;
 static i32 GreenShift;
@@ -195,7 +190,6 @@ static i32 BlueBits;
 i32 videoPauseStack = 0;
 platform::FileHandle g_expansionVideoFile = NULL;
 platform::FileHandle g_installedVideoFile = NULL;
-platform::FileHandle AnimFile = NULL;
 static i32 insideNextFrame = 0;
 static i32 bSmackSound = 0;
 u8 SmackManager::PlayingSmacker = 0;              // SmackDoFrame is allowed
@@ -449,88 +443,16 @@ void VideoShutDown()
 {
     SmackManager::CloseSmacker();
     BinkManager::CloseBink();
-    if (AnimFile)
-        platform::closeFile(AnimFile);
     if (g_installedVideoFile)
         platform::closeFile(g_installedVideoFile);
     if (g_expansionVideoFile)
         platform::closeFile(g_expansionVideoFile);
-    AnimFile = g_installedVideoFile = g_expansionVideoFile = NULL;
-}
-
-// The install scan tries this path on each candidate drive. The sound
-// loader changes the extension from .vid to .snd.
-std::string get_video_file_name()
-{
-    std::string path;
-    path = g_archiveDriveLetter;
-    path += '\xe3';
-    path += '\xad';
-    path += '\xa9';
-    path += '\xac';
-    path += '\xb2';
-    path += '\xae';
-    path += '\xab';
-    path += '\xfc';
-    path += '\xd6';
-    path += '\xbe';
-    path += '\xa2';
-    path += '\xac';
-    path += '\xaa';
-    path += '\x82';
-    path += '\xa7';
-    path += '\xbc';
-    path += '\xf8';
-    path += '\xb6';
-    path += '\xba';
-    path += '\xba';
-    path += '\xf2';
-    path += '\xa4';
-    path += '\xbd';
-    path += '\xb0';
-    path += '\xbd';
-    path[1] ^= '\xd9';
-    path[2] ^= '\xc5';
-    path[3] ^= '\xcc';
-    path[4] ^= '\xde';
-    path[5] ^= '\xdd';
-    path[6] ^= '\xcb';
-    path[7] ^= '\xd8';
-    path[8] ^= '\xcf';
-    path[9] ^= '\x8a';
-    path[10] ^= '\xda';
-    path[11] ^= '\xc3';
-    path[12] ^= '\xd8';
-    path[13] ^= '\xcb';
-    path[14] ^= '\xde';
-    path[15] ^= '\xcf';
-    path[16] ^= '\xd9';
-    path[17] ^= '\x8a';
-    path[18] ^= '\xd9';
-    path[19] ^= '\xdf';
-    path[20] ^= '\xc9';
-    path[21] ^= '\xc1';
-    path[22] ^= '\x8a';
-    path[23] ^= '\xcb';
-    path[24] ^= '\xd9';
-    path[25] ^= '\xd9';
-    return path;
+    g_installedVideoFile = g_expansionVideoFile = NULL;
 }
 
 bool LoadAnimHeaders()
 {
     u32 nread;
-
-#if HOMM3_CHECK_GAME_DISC
-    AnimFile = platform::openForReading(get_video_file_name().c_str());
-    if (AnimFile != platform::noFile) {
-        platform::readFile(AnimFile, &numAnim, sizeof(numAnim), &nread);
-        AnimHeader = new AnimHeaderStruct[numAnim + 2];
-        platform::readFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread);
-    } else {
-        AnimFile = NULL;
-    }
-#endif
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
@@ -559,10 +481,6 @@ bool LoadAnimHeaders()
 
 void DeleteAnimHeaders()
 {
-    if (AnimHeader) {
-        delete[] AnimHeader;
-        AnimHeader = NULL;
-    }
     if (g_installedSmackIndex) {
         delete[] g_installedSmackIndex;
         g_installedSmackIndex = NULL;
@@ -600,19 +518,6 @@ bool LoadSoundHeaders()
         platform::readFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread);
     }
 
-#if HOMM3_CHECK_GAME_DISC
-    char path[52];
-    strcpy(path, get_video_file_name().c_str());
-    strtok(path, ".");
-    strcat(path, ".snd");
-    g_discSoundFile = platform::openForReading(path);
-    if (g_discSoundFile != platform::noFile) {
-        platform::readFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread);
-        g_discSoundHeaders = new SoundHeaderStruct[g_discSoundEntryCount + 2];
-        platform::readFile(g_discSoundFile, g_discSoundHeaders,
-            sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread);
-    }
-#endif
     return true;
 }
 
@@ -633,14 +538,6 @@ void DeleteSoundHeaders()
     if (SoundHeaderCD) {
         delete[] SoundHeaderCD;
         SoundHeaderCD = NULL;
-    }
-    if (g_discSoundFile != platform::noFile) {
-        platform::closeFile(g_discSoundFile);
-        g_discSoundFile = platform::noFile;
-    }
-    if (g_discSoundHeaders) {
-        delete[] g_discSoundHeaders;
-        g_discSoundHeaders = NULL;
     }
 }
 
@@ -668,16 +565,6 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
             gpSoundManager->service_sounds();
             platform::seekFile(g_installedVideoFile, g_installedSmackIndex[i].offset, platform::seekBegin);
             return platform::openSmacker(g_installedVideoFile, options);
-        }
-    }
-
-    if (AnimFile) {
-        for (i = 0; i < numAnim; i++) {
-            if (stricmp(AnimHeader[i].filename, name) == 0) {
-                gpSoundManager->service_sounds();
-                platform::seekFile(AnimFile, AnimHeader[i].offset, platform::seekBegin);
-                return platform::openSmacker(AnimFile, options);
-            }
         }
     }
 
