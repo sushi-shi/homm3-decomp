@@ -823,6 +823,10 @@ the CMake build on a Windows host; running any of the programs.
 
 ## Branch flow
 
+`source-complete-4.0` is GitHub's default branch, so the
+[README template](../../scripts/homm3/clean/project/README.md) is the front
+page of the repository.
+
 `--publish BRANCH` writes a local branch. Use [`homm3 ripple
 export --push`](ripple.md#export) to publish `source-complete-4.0` from
 `decomp-complete-4.0` after the fresh-clone checks. This is the last

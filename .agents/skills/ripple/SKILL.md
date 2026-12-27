@@ -18,18 +18,20 @@ Start a reconstruction, matching tool or export fix on `decomp-complete-4.0`.
 The generated `source-complete-4.0` proves the exact game link and never
 takes hand edits. Small C++ cleanups, type safety and C++17 work go directly
 to `engine-complete-4.0`. Keep Complete behavior, file formats, network
-compatibility and original bugs by default. Gate targeted fixes behind
-opt-in compile-time switches and check both settings. Large-scale refactoring
-and cross-platform support belong on `new-world`. Keep the original gameplay
-on both branches. Send fixes found downstream to the branch that owns the
-affected behavior.
+compatibility and original bugs by default. Put a fix of an original bug behind
+`HOMM3_FIX_BUGS`, off by default, and check both settings. Large-scale
+refactoring and work on the platforms belong on `new-world`. Keep the original
+gameplay on both branches. Send fixes found downstream to the branch that owns
+the affected behavior.
 
 ## Order
 
-1. Run `homm3 ripple status --fetch` in the matching checkout.
+1. Run `homm3 ripple status --fetch` in the checkout of `decomp-complete-4.0`.
 2. Publish the change on its owning branch. For decomp work, run `export`,
    `merge engine`, then `merge new-world`. For a published engine edit, run
    `merge new-world`. Each step needs its upstream pushed before `--push`.
+   Then close by hand the issues that the change fixes: GitHub does it only for
+   commits on the default branch.
 3. Chinese SoD is finished. Report it, Loki and planned branches without
    acting on them.
 4. Finish with `homm3 ripple status --fetch`. It exits 0 when all branches
@@ -83,6 +85,8 @@ says that the upstream changed one, carry over by hand what applies.
 ## Never
 
 - Edit or commit to `source-complete-4.0` by hand.
+- Open a pull request without `--base`. GitHub's default branch is the generated
+  `source-complete-4.0`.
 - Force-push `decomp-complete-4.0`, `source-complete-4.0`, `engine-complete-4.0`,
   or `new-world`, or push one around `homm3 ripple` before its check has run.
 - Act on Chinese SoD, on Loki or on a planned branch.

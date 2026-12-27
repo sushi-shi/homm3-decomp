@@ -42,6 +42,8 @@ You need [Nix](https://nixos.org/download) with flakes enabled and these files:
 | `HOMM3_MAC_TOOLCHAIN` | The folder with the CodeWarrior tools |
 
 ```sh
+git clone --branch decomp-complete-4.0 https://github.com/sushi-shi/homm3-decomp
+cd homm3-decomp
 nix develop .#build
 gh auth login        # for the compiler download
 export HOMM3_EXE=/path/to/HEROES3.EXE

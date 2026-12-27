@@ -12,17 +12,38 @@
 machinery and proves that a fresh checkout still reproduces the original
 game link. This checks the executable, including its original bugs.
 
+`source-complete-4.0` is also the default branch on GitHub. Its README is the
+front page of the repository, and a plain `git clone` or a new pull request
+starts from it. To work on the reconstruction, name its branch:
+
+```sh
+git clone --branch decomp-complete-4.0 https://github.com/sushi-shi/homm3-decomp
+gh pr create --base decomp-complete-4.0
+```
+
+`Fixes #N` in a commit or a pull request closes the issue only when it reaches
+the default branch. No hand-made commit does: an export is one new commit
+without the history of `decomp-complete-4.0`, and nothing goes back from engine
+or New World into source. Close the issue by hand when the fix is published:
+
+```sh
+gh issue close N --comment "Fixed in COMMIT"
+```
+
 **Engine keeps Complete compatible.** Keep hand edits small. A stronger
 type or a simpler loop may change the machine code. A saved game, map or
 campaign must still load, and the same inputs must give the same result.
-Preserve network and random number behavior. A targeted fix can have an
-opt-in compile-time switch. Keep the original path as the default,
-document the difference and exercise both settings.
+Preserve network and random number behavior. A fix of an original bug goes
+behind `HOMM3_FIX_BUGS`, which is off by default, and into that branch's
+`docs/optional-fixes.md`. Check both settings.
 
 **New World preserves the original gameplay.** Use it for large-scale
-refactoring and cross-platform support. For example, replacing DirectDraw
-with a portable renderer belongs on `new-world`. The same click on the
-adventure map should still select the same tile and issue the same order.
+refactoring and work on the platforms. There the game is one program for
+Windows, Linux, the Mac and the browser: SDL3 and FFmpeg took the place of
+DirectDraw and the sound and movie libraries. The same click on the adventure
+map should still select the same tile and issue the same order. The two editors
+are still MFC programs for Windows, and network games do not work in it.
+`HOMM3_FIX_BUGS` turns the fixes of original bugs on there too.
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
@@ -44,17 +65,28 @@ homm3 ripple merge new-world --push   # engine to New World
 homm3 ripple status --fetch
 ```
 
-Run these commands from the matching checkout. Omit `--push` for a local
-run. Start at the branch that owns the change. An edit already published
+Run these commands from a checkout of `decomp-complete-4.0`. Omit `--push`
+for a local run. Start at the branch that owns the change. An edit already published
 on engine needs only `merge new-world`. If a developer finds an error in
-the reconstruction, correct it on decomp and run the full sequence. Chinese
-SoD is finished: `status` reports it and nothing is carried to it.
+the reconstruction, correct it on decomp and run the full sequence.
 
-### Updating a checkout of the former `port` branch
+## The other branches
 
-If you have the old local branch, rename it and update its upstream. This
-keeps your local commits. If you have no local `port` branch, a fetch is
-enough.
+`status` reports these two and nothing is carried to them.
+
+| Branch | What it is | How it builds |
+| --- | --- | --- |
+| `decomp-sod-chs-3.1` | The reconstruction of the Simplified Chinese Shadow of Death 3.1. It began on decomp and was evidence for Complete's source. Shared commits were carried to it until 2026-12-23, and the work on it has ended. | `homm3 odbuild` in its own checkout |
+| `decomp-loki-1.0` | The reconstruction of the map editor in Loki's Linux version. It began on decomp in October 2026, shares source with the game, and has its own compiler and scores. | `homm3 loki build` in its own checkout |
+
+## Former branch names
+
+| Before | Now |
+| --- | --- |
+| `port` | `new-world` |
+
+If you have the old branch in a clone, rename it and point it at the new one.
+This keeps your own commits. If you do not have it, a fetch is enough.
 
 ```sh
 git fetch origin --prune
@@ -71,8 +103,8 @@ exists. `[[edge]]` joins two branches with a `kind`:
 |---|---|---|
 | `export` | decomp -> source | `homm3 clean --publish`: one generated commit on top of the last, recording `Source-Commit: <decomp commit>` ([clean-source.md](clean-source.md#branch-flow)) |
 | `merge` | source -> engine, engine -> new-world | a Git merge of the immediate upstream tip that keeps downstream work |
-| `mirror` | decomp -> SoD | cherry-picks of the decomp commits that touch what the two share, each with a `(from Complete <hash>)` line |
-| `none` | decomp -- Loki | nothing: Loki shares engine source but is not kept in step; reported only |
+| `mirror` | none | cherry-picks of the upstream commits that touch what the two share, each with a `(from Complete <hash>)` line |
+| `none` | decomp -- SoD, decomp -- Loki | nothing; reported only |
 
 A merge edge can list the files that describe a branch as `own`: the
 downstream branch keeps its version of them ([merge](#merge)). An export or
@@ -263,6 +295,11 @@ is a fast-forward and requires passing checks in the same run.
   says when the upstream changed one of them: carry over by hand what applies.
   `fixed_ints.py merge` does not know this rule. After it, and before
   `git commit`, run `git checkout HEAD -- README.md AGENTS.md`.
+- **Files New World does not have.** It deleted the game's DirectDraw,
+  DirectPlay, sound, movie and force feedback code with their headers in
+  `vendor/`, and the game's own Visual C++ and Visual Studio projects. When a
+  merge changes one of them, delete it again (`git rm`), and look whether the
+  same correction belongs in `src/Platform`.
 - **Failed check.** The checkout and merge stay local for inspection.
   Correct the problem on the branch that owns it and run the step again.
 

@@ -3,8 +3,8 @@
 #
 #   decomp --export--> source --merge--> engine --merge--> new-world
 #      |                                   |                 |
-#      +--mirror--> SoD                    +-- ERA*          +-- ERA*
-#      +--report--> Loki                   +-- HotA*         +-- HotA*
+#      +--report--> SoD, Loki              +-- ERA*          +-- ERA*
+#                                          +-- HotA*         +-- HotA*
 #                                          +-- HD*           +-- HD*
 #
 # An asterisk marks a planned variant.
@@ -14,6 +14,7 @@
 #   merge   merges the upstream tip. `own` lists the files that describe a branch:
 #           the downstream branch keeps its version of them
 #   mirror  cherry-picks the upstream commits that touch what the two share
+#           (no edge has this kind now)
 #   none    shares history but is not kept in step; reported only
 # A check runs in a fresh checkout of the result: `run` is the command
 # (`{exe:KEY}` is the staged executable `[inputs.KEY]` of config/project.toml
@@ -28,7 +29,7 @@ about = "Byte-exact Complete 4.0 reconstruction, evidence and matching tools"
 
 [branch.source]
 ref = "source-complete-4.0"
-about = "Generated C++ that reproduces the original game link. Never edit by hand."
+about = "Generated C++ that reproduces the original game link, and GitHub's default branch. Never edit by hand."
 
 [branch.engine]
 ref = "engine-complete-4.0"
@@ -36,7 +37,7 @@ about = "Small C++ modernizations. Keep Complete behavior, bugs and file formats
 
 [branch.new-world]
 ref = "new-world"
-about = "Large-scale refactoring and cross-platform support. Preserve the original gameplay."
+about = "Large-scale refactoring and the port: Windows, Linux, the Mac, the browser. Preserve the original gameplay."
 
 [branch.sod]
 ref = "decomp-sod-chs-3.1"

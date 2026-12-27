@@ -10,14 +10,17 @@ Choose the first branch that owns the change.
   matching tools and exporter. Keep the Complete game byte-exact. Bring a
   reconstruction fix found downstream back here first.
 - `source-complete-4.0` is a read-only export. Its clean checkout must
-  reproduce the original game link. Never target it with a hand edit.
+  reproduce the original game link. Never target it with a hand edit. It is
+  GitHub's default branch, so name yours in a clone (`git clone --branch`) and
+  in a pull request (`gh pr create --base`).
 - `engine-complete-4.0` takes small, hand-written C++ improvements, stronger
   types and steps toward C++17. Machine code may change. Preserve Complete
   behavior, including bugs, and compatibility with maps, saves, campaigns
-  and network peers. Keep any targeted bug fix behind an opt-in compile-time
-  switch and check both settings.
-- `new-world` owns large-scale refactors and cross-platform support.
-  Preserve the original gameplay across platforms.
+  and network peers. Fixes of original bugs go behind `HOMM3_FIX_BUGS`, which
+  is off by default; check both settings and add the fix to that branch's
+  `docs/optional-fixes.md`.
+- `new-world` owns large-scale refactors and the port to Windows, Linux, the
+  Mac and the browser. Preserve the original gameplay across platforms.
 
 Follow [config/branches.toml](config/branches.toml) with
 [`homm3 ripple`](docs/tooling/ripple.md) and the
@@ -113,11 +116,15 @@ it reaches (`homm3 --image KEY link --forced`; the map editor's takes about
 ten minutes). The editors' stock links differ from retail in layout and stay
 as they are.
 
-Publish through a pull request against `decomp-complete-4.0` that states
-what was measured, then ripple it outward. Refresh `docs/scores.md` and the banked
-scores with `homm3 status update --write-readme` when a score or a figure in
-it changed. `homm3 land` is switched off; [docs/tooling/land.md](docs/tooling/land.md)
-describes it for the day several lanes publish at once again.
+Publish through a pull request against `decomp-complete-4.0`
+(`gh pr create --base decomp-complete-4.0`) that states what was measured,
+then ripple it outward. Close by hand the issues it fixes: `Fixes #N` works
+only on the default branch, which the commits of this branch
+[never reach](docs/tooling/ripple.md#where-changes-start). Refresh
+`docs/scores.md` and the banked scores with `homm3 status update
+--write-readme` when a score or a figure in it changed. `homm3 land` is
+switched off; [docs/tooling/land.md](docs/tooling/land.md) describes it for
+the day several lanes publish at once again.
 
 Do not run routine full builds, tests, standalone validation checks or broad
 accounting passes. Inspect evidence and compiler differences as needed to solve
