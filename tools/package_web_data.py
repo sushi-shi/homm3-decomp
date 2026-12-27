@@ -4,10 +4,11 @@
     package_web_data.py --game-data /path/to/Heroes3 --output BUNDLE [--link]
                         [--languages /path/to/packs]
 
-BUNDLE is the folder of heroes3.html. The game's folders that the program
-reads (Data, Maps, MP3, Games, Random_Maps, languages, in any letter case) go to
-BUNDLE/data/ as they are, with data/index.json listing every file and its
-size. The page reads the files in pieces with HTTP range requests, so
+BUNDLE is the folder of heroes3.html and the editors' pages. The game's folders
+that the programs read (Data, Maps, MP3, Games, Random_Maps, languages, in any
+letter case) go to BUNDLE/data/ as they are, with the two original editors,
+h3maped.exe and h3ccmped.exe, whose pictures the pages of the editors show.
+data/index.json lists every file and its size. The page reads the files in pieces with HTTP range requests, so
 nothing is packed or loaded whole; any static server that answers range
 requests can serve the bundle (web/serve.mjs does). --languages adds a folder
 of language packs (docs/localization.md); each takes the place of the
@@ -26,13 +27,17 @@ import sys
 from pathlib import Path
 
 FOLDERS = ("data", "maps", "mp3", "games", "random_maps", "languages")
+# Beside the folders, if they are there.
+PROGRAMS = ("h3maped.exe", "h3ccmped.exe")
 REQUIRED = ("Data/H3bitmap.lod", "Data/H3sprite.lod", "Data/Heroes3.snd")
 
 
 def installed_files(root: Path) -> list[Path]:
-    """The files of the game's folders under root, relative to it."""
+    """The files of the game's folders under root and the editors, relative to it."""
     files = []
     for top in sorted(root.iterdir()):
+        if top.name.lower() in PROGRAMS:
+            files.append(top.relative_to(root))
         if not top.is_dir() or top.name.lower() not in FOLDERS:
             continue
         for folder, _, names in os.walk(top, followlinks=True):

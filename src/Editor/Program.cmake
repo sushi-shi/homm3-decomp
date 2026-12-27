@@ -1,10 +1,5 @@
 # The map editor's program (docs/editors.md): its windows over the model
 # (Model.cmake) and the dialog library, as a library that the tests link too.
-# The browser has no dialogs yet.
-if(HOMM3_PLATFORM STREQUAL "Web")
-  return()
-endif()
-
 add_library(EditorWindows STATIC)
 homm3_game_cpp(EditorWindows)
 target_sources(EditorWindows PRIVATE

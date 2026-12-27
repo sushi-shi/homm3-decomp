@@ -1,10 +1,5 @@
 # The campaign editor (docs/editors.md): its windows and dialogs over the
 # model of Model.cmake, and the program. The tests link CampaignWindows.
-# The browser comes last.
-if(HOMM3_PLATFORM STREQUAL "Web")
-  return()
-endif()
-
 add_library(CampaignWindows STATIC
   CampaignDoc.cpp
   CampaignMapWnd.cpp

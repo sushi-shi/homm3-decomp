@@ -10,5 +10,6 @@ i32 main(i32 argc, char** argv)
     if (!platform::host::startup(platform::host::Program::Editor))
         return 1;
     std::atexit(platform::host::shutdown);
-    return EditorMain({ argv + 1, argv + argc });
+    // As in Main.cpp, exit is the end that the browser has too.
+    std::exit(EditorMain({ argv + 1, argv + argc }));
 }

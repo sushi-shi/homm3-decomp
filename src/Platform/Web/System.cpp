@@ -41,10 +41,22 @@ std::string gameName(const std::string& hostName)
     return files::nameFromUtf8(hostName);
 }
 
-// Every page has files of its own.
-bool holdFile(const std::string&)
+// All pages of this address share the player's folder, and the browser's lock goes
+// with the page. A page that came over plain http from another computer has no
+// locks and no way to know of the others.
+EM_ASYNC_JS(bool, homm3_hold, (const char* name), {
+    if (!navigator.locks) return true;
+    return new Promise((resolve) => {
+        navigator.locks.request(UTF8ToString(name), { ifAvailable: true }, (lock) => {
+            resolve(!!lock);
+            return lock && new Promise(() => {});
+        });
+    });
+});
+
+bool holdFile(const std::string& hostPath)
 {
-    return true;
+    return homm3_hold(hostPath.c_str());
 }
 
 void setSdlHints()

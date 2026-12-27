@@ -2,6 +2,10 @@
 # (docs/editors.md) on the maps of the installed game, without which the
 # tests are skipped. captions shows them with their font on SDL's dummy
 # screen.
+if(HOMM3_PLATFORM STREQUAL "Web")
+  return()
+endif()
+
 add_executable(homm3_editor_dialogs_heroes
   tests/editor/dialogs_heroes.cpp
   tests/editor/dialogs_heroes_edits.cpp

@@ -1,11 +1,6 @@
 # The map editor's property sheets of events, Pandora's boxes, monsters,
 # artifacts, spell scrolls and resources (docs/editors.md). They link the
-# model and the dialog library and know no window. The browser comes last, as
-# with the library.
-if(HOMM3_PLATFORM STREQUAL "Web")
-  return()
-endif()
-
+# model and the dialog library and know no window.
 add_library(EditorDialogsEvents STATIC
   src/Editor/ArtifactPropsGeneralPage.cpp
   src/Editor/ArtifactPropsSheet.cpp

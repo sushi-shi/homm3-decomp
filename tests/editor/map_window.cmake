@@ -1,5 +1,9 @@
 # The map editor's program (docs/editors.md) on SDL's dummy screen, with the
 # installed game.
+if(HOMM3_PLATFORM STREQUAL "Web")
+  return()
+endif()
+
 add_executable(homm3_editor_map_window
   tests/editor/map_test.cpp
   tests/editor/map_window_dialogs.cpp

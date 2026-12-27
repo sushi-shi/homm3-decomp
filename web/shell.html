@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Heroes of Might and Magic III</title>
+  <title>@HOMM3_TITLE@</title>
   <style>
     html, body { height: 100%; margin: 0; }
     body {
@@ -27,6 +27,8 @@
       outline: none;
       image-rendering: pixelated;
     }
+    /* An editor's window is the page. */
+    body.editor #canvas { width: 100vw; height: 100vh; }
     body.running #canvas { display: block; }
     body.running #panel { display: none; }
     #panel { max-width: 40rem; padding: 1rem; text-align: center; }
@@ -35,6 +37,11 @@
     button { font: inherit; margin: .4rem; padding: .6rem 1.2rem; cursor: pointer; }
     button[hidden] { display: none; }
     #problem { color: #f88; white-space: pre-wrap; text-align: left; }
+    #others a { color: #9cf; margin: 0 .4rem; }
+    #not-kept {
+      position: fixed; left: .5rem; bottom: .5rem; padding: .4rem .8rem;
+      background: #800; color: #fff; font-size: 13px;
+    }
     #loading {
       position: fixed; right: .5rem; bottom: .5rem; padding: .2rem .5rem;
       background: rgba(0, 0, 0, .7); font-size: 13px; display: none;
@@ -45,7 +52,7 @@
 <body>
   <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
   <div id="panel">
-    <h1>Heroes of Might and Magic III</h1>
+    <h1>@HOMM3_TITLE@</h1>
     <p id="status">Loading the program…</p>
     <p id="languages"></p>
     <p id="problem"></p>
@@ -55,15 +62,27 @@
     <button id="again" hidden onclick="location.reload()">Start again</button>
     <input id="picker" type="file" webkitdirectory>
     <input id="pack-picker" type="file" webkitdirectory>
+    <p id="others"></p>
   </div>
+  <div id="not-kept" hidden></div>
   <div id="loading"></div>
   <script>
     'use strict';
-    // The page of the browser build (docs/porting.md). The installed game
+    // A page of the browser build (docs/porting.md): the game or one of its
+    // two editors, which share this file and lie side by side. The installed game
     // comes from the player's own copy: a folder the player chooses, which
     // stays on the player's disk, or the files that
     // tools/package_web_data.py put next to this page. The player's folder
-    // (saved games, settings) lives in the browser's IndexedDB.
+    // (saved games, maps, settings) lives in the browser's IndexedDB, one for
+    // all three pages.
+    const kPages = {
+      'heroes3': 'The game',
+      'heroes3-map-editor': 'Map editor',
+      'heroes3-campaign-editor': 'Campaign editor',
+    };
+    const kPage = '@HOMM3_PAGE@';
+    const kIsEditor = kPage !== 'heroes3';
+    const kProgram = kIsEditor ? 'editor' : 'game';
     const ui = {
       status: document.getElementById('status'),
       problem: document.getElementById('problem'),
@@ -76,16 +95,29 @@
       packPicker: document.getElementById('pack-picker'),
       loading: document.getElementById('loading'),
       canvas: document.getElementById('canvas'),
+      others: document.getElementById('others'),
+      notKept: document.getElementById('not-kept'),
     };
+    document.body.classList.add(kProgram);
+    for (const [page, name] of Object.entries(kPages)) {
+      if (page === kPage) continue;
+      const link = document.createElement('a');
+      link.href = `${page}.html`;
+      link.textContent = name;
+      ui.others.append(link);
+    }
     const query = new URLSearchParams(location.search);
 
     // What a test driver reads (web/test/browser-test.mjs).
     const homm3 = window.homm3 = { state: 'loading', status: null, output: [], languages: [] };
 
-    // The top folders of an installation the game reads, in any case.
-    const kFolders = ['data', 'maps', 'mp3', 'games', 'random_maps', 'languages'];
-    // Without these the game cannot start.
-    const kRequired = ['Data/H3bitmap.lod', 'Data/H3sprite.lod', 'Data/Heroes3.snd'];
+    // The top folders of an installation the program reads, in any case, and the
+    // files beside them: the original editors, for their pictures.
+    const kFolders = kIsEditor ? ['data', 'maps']
+      : ['data', 'maps', 'mp3', 'games', 'random_maps', 'languages'];
+    const kFiles = kIsEditor ? ['h3maped.exe', 'h3ccmped.exe'] : [];
+    // Without these the program cannot start.
+    const kRequired = ['Data/H3bitmap.lod', 'Data/H3sprite.lod', ...(kIsEditor ? [] : ['Data/Heroes3.snd'])];
 
     function setStatus(text) { ui.status.textContent = text; }
     function fail(text) {
@@ -101,12 +133,12 @@
 
     // --- The installed game ---------------------------------------------
 
-    // Keeps the files under the game's top folders, with paths relative
-    // to the installation, and reports what is missing.
+    // Keeps the files that the program reads, with paths relative to the
+    // installation, and reports what is missing.
     function installation(entries) {
       const files = entries.filter((file) => {
         const top = file.path.split('/')[0].toLowerCase();
-        return kFolders.includes(top) && file.path.includes('/');
+        return (file.path.includes('/') ? kFolders : kFiles).includes(top);
       }).map((file) => (/^languages\//i.test(file.path)
         ? { ...file, path: file.path.replace(/^languages/i, 'languages') } : file));
       const names = new Set(files.map((file) => file.path.toLowerCase()));
@@ -247,7 +279,7 @@
         for await (const [name, entry] of directory.entries()) {
           const path = prefix + name;
           if (entry.kind === 'file') {
-            if (depth > 0) files.push(fromFile(path, await entry.getFile()));
+            if (depth > 0 || kFiles.includes(name.toLowerCase())) files.push(fromFile(path, await entry.getFile()));
           } else if (depth > 0 || kFolders.includes(name.toLowerCase())) {
             await walk(entry, path + '/', depth + 1);
           }
@@ -425,15 +457,17 @@
 
     async function offerStart() {
       homm3.state = 'ready';
-      ui.choose.hidden = ui.add.hidden = false;
+      // The editors are English in every language.
+      ui.choose.hidden = false;
+      ui.add.hidden = kIsEditor;
       const known = (name) => (window.showDirectoryPicker ? handles.get(name).catch(() => null) : null);
-      rememberedPacks = await known('languages');
+      if (!kIsEditor) rememberedPacks = await known('languages');
       showLanguages();
       // Packaged data next to the page needs only the click that lets the
       // page play sound.
       const served = await fromServer().catch(() => null);
       if (served && await use(served, 'The packaged data')) {
-        setStatus('The game is ready.');
+        setStatus(`The ${kProgram} is ready.`);
         offer(startAll);
         if (query.has('replay')) start();
         return;
@@ -446,13 +480,13 @@
             if (await remembered.requestPermission({ mode: 'read' }) !== 'granted') return;
             setStatus('Reading the folder…');
             if (!await use(await fromDirectory(remembered), `The folder ${remembered.name}`)) return;
-            setStatus('The game is ready.');
+            setStatus(`The ${kProgram} is ready.`);
           }
           await startAll();
         });
         return;
       }
-      setStatus('The game runs from your own copy of Heroes III Complete. ' +
+      setStatus(`The ${kProgram} runs from your own copy of Heroes III Complete. ` +
         'Choose the folder it is installed in; its files stay on your computer.');
     }
 
@@ -467,6 +501,8 @@
         module.ENV.HOMM3_FEEL_LOG = '/feel.log';
         module.ENV.HOMM3_FEEL_STALLS = query.get('feel');
       }
+      // SDL's name of the renderer that draws, "" for the usual one.
+      if (query.get('renderer')) module.ENV.SDL_RENDER_DRIVER = query.get('renderer');
       if (!query.has('replay')) return;
       module.addRunDependency('replay');
       const text = await (await fetch(query.get('replay'), { cache: 'no-cache' })).text();
@@ -491,7 +527,14 @@
         // The player's folder, read back from IndexedDB before the game
         // starts and written to it whenever the game closes a file there.
         module.FS.mkdirTree('/user');
-        module.FS.mount(module.IDBFS, { autoPersist: true }, '/user');
+        const user = module.FS.mount(module.IDBFS, { autoPersist: true }, '/user').mount;
+        // What another page has saved meanwhile, such as a map of the editor
+        // for the game, is there when the player comes back to this one.
+        const comesBack = () => {
+          if (homm3.state === 'running' && !document.hidden) module.IDBFS.queuePersist(user);
+        };
+        addEventListener('focus', comesBack);
+        document.addEventListener('visibilitychange', comesBack);
         module.addRunDependency('user');
         module.FS.syncfs(true, (error) => {
           if (error) console.error('the player folder:', error);
@@ -502,14 +545,20 @@
       onRuntimeInitialized() {
         offerStart().catch((error) => fail(String(error)));
       },
-      // The game has ended: its folder is written out before the page says so.
+      // The browser refused to write the player's folder: it is full, or a private
+      // window has none.
+      homm3NotKept(error) {
+        ui.notKept.hidden = false;
+        ui.notKept.textContent = `The browser did not keep your files (${error}). They are lost when you leave this page.`;
+      },
+      // The program has ended: its folder is written out before the page says so.
       homm3Exited(status) {
         if (homm3.status !== null) return;
         homm3.status = status;
         Module.FS.syncfs(false, () => {
           homm3.state = 'exited';
           document.body.classList.remove('running');
-          setStatus(`The game has ended${status ? ` (status ${status})` : ''}.`);
+          setStatus(`The ${kProgram} has ended${status ? ` (status ${status})` : ''}.`);
           ui.start.hidden = ui.choose.hidden = ui.add.hidden = true;
           ui.again.hidden = false;
         });

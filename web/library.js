@@ -255,6 +255,98 @@ addToLibrary({
     },
   },
 
+  /*
+   * The player's folder, /user, is Emscripten's IDBFS: files in memory with a
+   * copy in the browser's IndexedDB. The game and its editors can be open at
+   * once, each with files of its own in memory over the one copy. IDBFS would
+   * make the copy like the files of the page that saves, and so delete what
+   * another page saved since. Here both are compared with what they last had in
+   * common, and a change on either side goes to the other:
+   *
+   *     page      last      copy
+   *     Gem 2  <- Gem 1  =  Gem 1     Gem 2 is written to the copy
+   *     Gem 1  =  Gem 1  -> (none)    Gem is deleted in the page
+   *     (none) =  (none) -> Yog 1     Yog 1 is read into the page
+   *     Gem 2  <- Gem 1  -> Gem 3     the later of the two stays
+   *
+   * Files are told apart by their time.
+   */
+  $H3USER__deps: ['$FS', '$IDBFS'],
+  $H3USER__postset: 'IDBFS.syncfs = H3USER.sync;',
+  $H3USER: {
+    sync(mount, populate, done) {
+      IDBFS.getDB(mount.mountpoint, (error, db) => {
+        if (error) return H3USER.fail(error, done);
+        // One transaction, so that no other page writes in between.
+        var transaction = db.transaction([IDBFS.DB_STORE_NAME], 'readwrite');
+        var store = transaction.objectStore(IDBFS.DB_STORE_NAME);
+        var last = mount.h3last || new Map();
+        var copy = new Map();
+        transaction.oncomplete = () => {
+          mount.h3last = copy;
+          done(null);
+        };
+        transaction.onabort = () => H3USER.fail(transaction.error, done);
+        store.index('timestamp').openKeyCursor().onsuccess = (event) => {
+          var cursor = event.target.result;
+          if (cursor) {
+            copy.set(cursor.primaryKey, cursor.key.getTime());
+            cursor.continue();
+          } else {
+            H3USER.exchange(H3USER.files(mount), last, copy, store);
+          }
+        };
+      });
+    },
+
+    // The page's files and folders, { path: time }.
+    files(mount) {
+      var files = new Map();
+      IDBFS.getLocalSet(mount, (error, { entries }) => {
+        for (var path in entries) files.set(path, entries[path].timestamp.getTime());
+      });
+      return files;
+    },
+
+    // Afterwards copy has the times that both sides have.
+    exchange(page, last, copy, store) {
+      var check = (error) => {
+        if (error) throw error;
+      };
+      var paths = [...new Set([...page.keys(), ...copy.keys()])].sort();
+      var deleted = [];
+      for (let path of paths) {
+        var ours = page.get(path);
+        var theirs = copy.get(path);
+        if (ours === theirs) continue;
+        var before = last.get(path);
+        var isOurs = theirs === before || (ours !== before && ours !== undefined && !(theirs > ours));
+        if (isOurs && ours === undefined) {
+          store.delete(path);
+          copy.delete(path);
+        } else if (isOurs) {
+          IDBFS.loadLocalEntry(path, (error, entry) => {
+            check(error);
+            store.put(entry, path);
+          });
+          copy.set(path, ours);
+        } else if (theirs === undefined) {
+          deleted.push(path);
+        } else {
+          store.get(path).onsuccess = (event) => IDBFS.storeLocalEntry(path, event.target.result, check);
+        }
+      }
+      // What is in a folder goes before it. One with something new in it stays.
+      for (var path of deleted.reverse()) IDBFS.removeLocalEntry(path, () => {});
+    },
+
+    fail(error, done) {
+      err(`/user: ${error}`);
+      Module['homm3NotKept']?.(error);
+      done(error);
+    },
+  },
+
   homm3_data_missing__deps: ['$H3DATA'],
   homm3_data_missing: (descriptor, position, length) => H3DATA.missing(descriptor, position, length),
 

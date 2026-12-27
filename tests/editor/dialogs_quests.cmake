@@ -1,5 +1,9 @@
 # The map editor's dialogs of seer's huts and quest guards (docs/editors.md) on
 # the maps of the installed game. Without it the tests are skipped.
+if(HOMM3_PLATFORM STREQUAL "Web")
+  return()
+endif()
+
 add_executable(homm3_editor_dialogs_quests
   tests/editor/dialogs_quests.cpp
   tests/editor/dialogs_quests_edits.cpp

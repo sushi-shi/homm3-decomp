@@ -1,10 +1,6 @@
 # The map editor's dialogs of seer's huts and quest guards, their quests and
 # rewards (docs/editors.md). They link the model and the dialog library and
-# know no window. The browser comes last, as with the library.
-if(HOMM3_PLATFORM STREQUAL "Web")
-  return()
-endif()
-
+# know no window.
 add_library(EditorDialogsQuests STATIC
   src/Editor/EditQuestDlg.cpp
   src/Editor/EditRewardDlg.cpp

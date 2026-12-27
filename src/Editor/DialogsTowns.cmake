@@ -1,11 +1,6 @@
 # The map editor's dialogs of towns, dwellings and small objects, and the
 # timed events' sheet, whose pages the towns' events share (docs/editors.md).
-# They link the model and the dialog library and know no window. The browser
-# comes last, as with the library.
-if(HOMM3_PLATFORM STREQUAL "Web")
-  return()
-endif()
-
+# They link the model and the dialog library and know no window.
 add_library(EditorDialogsTowns STATIC
   src/Editor/AbandonedMinePropsDlg.cpp
   src/Editor/EditTimedEventGeneralPage.cpp

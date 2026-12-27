@@ -1,10 +1,6 @@
 # The map editor's dialogs of heroes, armies, skills, spells and artifacts
 # (docs/editors.md). They link the model and the dialog library and know no
-# window. The browser comes last, as with the library.
-if(HOMM3_PLATFORM STREQUAL "Web")
-  return()
-endif()
-
+# window.
 add_library(EditorDialogsHeroes STATIC
   src/Editor/ArmyDlg.cpp
   src/Editor/ArtifactsDlg.cpp

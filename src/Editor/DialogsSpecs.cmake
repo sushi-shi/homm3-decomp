@@ -1,11 +1,6 @@
 # The map editor's dialogs of the map's specifications (docs/editors.md). They
 # link the model and the dialog library and know no window; the timed events'
-# sheet and the heroes' definitions are the other groups'. The browser comes
-# last, as with the library.
-if(HOMM3_PLATFORM STREQUAL "Web")
-  return()
-endif()
-
+# sheet and the heroes' definitions are the other groups'.
 add_library(EditorDialogsSpecs STATIC
   src/Editor/EditRumorDlg.cpp
   src/Editor/MapObjectCombo.cpp

@@ -143,6 +143,7 @@
       wasmEnvironment = ''
         export HOMM3_WEB_SDL3=${sdl3Web}
         export HOMM3_WEB_FFMPEG=${ffmpegWeb}
+        export HOMM3_IMGUI=${imgui}
         export HOMM3_CHROMIUM="''${HOMM3_CHROMIUM:-${pkgs.chromium}/bin/chromium}"
         export EM_CACHE="''${EM_CACHE:-$PWD/build/emscripten-cache}"
       '';
