@@ -22,6 +22,7 @@
 #include "Editor/Player.h"
 #include "CampaignEditor/CampaignEditor.h"
 #include "CampaignEditor/CampaignEditorText.h"
+#include "CampaignEditor/CampaignFile.h"
 #include "CampaignEditor/Hero.h"
 #include "CampaignEditor/Resources.h"
 #include "CampaignEditor/Town.h"
@@ -265,6 +266,10 @@ static void run(dialogs::WindowPainter& painter, const string& campaign, const s
     InitializeTraitsTables();
     TCampaignEditorApp app(pictures);
     splash.close(IDOK);
+    // Nobody may be there to answer the message of a file that does not open:
+    // the program ends with it instead.
+    if (!campaign.empty() && !picture.empty())
+        loadCampaignFile(campaign);
     if (!campaign.empty())
         app.OpenDocumentFile(campaign);
     if (picture.empty()) {
