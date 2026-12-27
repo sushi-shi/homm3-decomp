@@ -8,6 +8,7 @@ endif()
 add_library(EditorDialogsHeroes STATIC
   src/Editor/ArmyDlg.cpp
   src/Editor/ArtifactsDlg.cpp
+  src/Editor/CreatureCombo.cpp
   src/Editor/EditArtifactDlg.cpp
   src/Editor/EditCreatureStackDlg.cpp
   src/Editor/HeroPlaceholderPropsDlg.cpp

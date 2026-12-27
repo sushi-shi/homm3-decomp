@@ -110,8 +110,8 @@ void showAll(const Show& show)
     {
         // One that stands for a hero, and one that stands for any.
         bool shown[2] = {};
-        for (const heroes_test::CampaignMap& packed : heroes_test::campaignMaps()) {
-            const std::auto_ptr<TGameMap> map = heroes_test::load(packed);
+        for (const map_test::CampaignMap& packed : map_test::campaignMaps()) {
+            const std::auto_ptr<TGameMap> map = map_test::load(packed);
             const TGameMap& searched = *map;
             for (const Place& place : heroes_test::objectsOf(searched)) {
                 const auto* placeholder =

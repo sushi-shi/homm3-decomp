@@ -13,32 +13,6 @@
 #include "Editor/EditCreatureStackDlg.h"
 #include "Editor/MapEditorText.h"
 
-// Whether lhs comes before rhs in the creature combos: by town, the
-// neutrals after the towns, then by level, then by id.
-bool compareCreatureType(TCreatureType lhs, TCreatureType rhs)
-{
-    TCreatureTypeTraits lhsTraits = akCreatureTypeTraits[lhs];
-    TCreatureTypeTraits rhsTraits = akCreatureTypeTraits[rhs];
-    i32 lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
-    i32 rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
-    if (lhsTown != rhsTown)
-        return lhsTown < rhsTown;
-    if (lhsTraits.level != rhsTraits.level)
-        return lhsTraits.level < rhsTraits.level;
-    return lhs < rhs;
-}
-
-// Insert a creature at its place in the sorted combo, its item data the
-// creature.
-static void insertCreatureType(dialogs::Combo& combo, TCreatureType creature)
-{
-    i32 index = combo.count();
-    while (index > 0 && compareCreatureType(creature, TCreatureType(combo.itemData(index - 1))))
-        index--;
-    combo.insert(index, akCreatureTypeTraits[creature].m_name);
-    combo.setItemData(index, creature);
-}
-
 TEditCreatureStackDlg::TEditCreatureStackDlg(EGameVersion mapVersion,
                                              const std::bitset<kNumCreatureTypes>& abAllowedCreature)
     : Dialog(TEditCreatureStackDlg::IDD),
@@ -75,7 +49,7 @@ void TEditCreatureStackDlg::onInit()
     u32 numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
     for (u32 creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0 && _m_abAllowedCreature[creature])
-            insertCreatureType(_m_typeCombo, TCreatureType(creature));
+            insertCreature(_m_typeCombo, TCreatureType(creature));
     }
     i32 index = 0;
     while (_m_typeCombo.itemData(index) != _m_stack.getCreatureType())

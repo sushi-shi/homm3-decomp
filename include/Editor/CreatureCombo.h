@@ -9,12 +9,9 @@ class Combo;
 }
 
 // The creature lists' order: by town (the neutrals last), then level, then
-// id. The army and creature-stack dialogs sort with compareCreatureType,
-// the victory-condition and reward creature lists with isCreatureBefore,
-// an identical copy.
+// id. The original had this function twice.
 bool compareCreatureType(TCreatureType lhs, TCreatureType rhs);
 
-bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs);
 void insertCreature(dialogs::Combo& combo, TCreatureType creature);
 
 #endif

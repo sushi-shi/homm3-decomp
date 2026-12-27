@@ -30,14 +30,6 @@ const THero* heroAt(const TGameMap& map, const Place& place);
 // The heroes whose definition the map changes.
 std::vector<THeroID> customizedHeroes(const TGameMap& map);
 
-// The maps in the campaigns of the two archives, packed as they are there.
-struct CampaignMap {
-    std::string name;
-    std::string data;
-};
-std::vector<CampaignMap> campaignMaps();
-std::auto_ptr<TGameMap> load(const CampaignMap& map);
-
 void maps();
 void edits();
 void captions();

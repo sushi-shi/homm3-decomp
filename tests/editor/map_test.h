@@ -35,6 +35,14 @@ std::string unpackedBytes(const TGameMap& map);
 // The map without a document.
 std::auto_ptr<TGameMap> load(const std::string& name);
 
+// A map inside a campaign of the two archives, packed, and what to call it.
+struct CampaignMap {
+    std::string name;
+    std::string data;
+};
+std::vector<CampaignMap> campaignMaps();
+std::auto_ptr<TGameMap> load(const CampaignMap& map);
+
 // Prints a line and makes the test fail.
 void fail(const char* format, ...);
 // Fails with the text unless the condition holds.

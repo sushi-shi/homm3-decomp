@@ -176,9 +176,9 @@ void heroes_test::maps()
 {
     for (const std::string& name : map_test::installedMaps())
         openAll(name, *map_test::load(name));
-    const std::vector<CampaignMap> campaignMaps = heroes_test::campaignMaps();
-    for (const CampaignMap& packed : campaignMaps)
-        openAll(packed.name, *load(packed));
+    const std::vector<map_test::CampaignMap> campaignMaps = map_test::campaignMaps();
+    for (const map_test::CampaignMap& packed : campaignMaps)
+        openAll(packed.name, *map_test::load(packed));
     check(g_opened["placeholder"] > 0, "the campaigns have placeholders");
     std::printf("%zu maps and %zu of campaigns\n", map_test::installedMaps().size(), campaignMaps.size());
     for (const auto& [kind, count] : g_opened)
