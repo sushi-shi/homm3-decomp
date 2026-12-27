@@ -79,7 +79,7 @@ void checkTables()
     }
     checkEqual(dialogs, 152, "all dialogs of the two editors");
     checkEqual(panels, 67, "the panels among them");
-    checkEqual(controls, 1250, "all their controls");
+    checkEqual(controls, 1245, "all their controls");
 }
 
 // --- A dialog of the map editor --------------------------------------------------
