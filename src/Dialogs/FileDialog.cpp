@@ -115,7 +115,7 @@ public:
             enter(path);
             return;
         }
-        const fs::path chosen = completed(path, m_question);
+        const fs::path chosen = completed(path.lexically_normal(), m_question);
         if (m_question.purpose == FileQuestion::Purpose::Open && !isThere(chosen)) {
             messageBox(filledIn(Desktop::current().words().notThere, chosen), m_question.title, Buttons::OK, Sign::Warning);
             return;
