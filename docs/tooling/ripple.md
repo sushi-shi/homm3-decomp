@@ -256,8 +256,10 @@ step. The engine merges source and keeps its hand-edited C++.
 New World merges engine, including those changes and any new exports.
 A new branch starts once from its immediate upstream's history.
 
-Both steps run `nix run . -- all` for the game and both editors. New World
-also runs the Rust generator tests when `tools/Cargo.toml` is present.
+Both steps run `nix run . -- all` for the Windows game and both editors. New
+World also runs `nix flake check`, which builds the Linux game and runs the
+tests that need no game data, and the Rust generator tests when
+`tools/Cargo.toml` is present.
 Neither merge checks a retail digest. When the engine changes compilers, update
 the ordinary build alongside the migration.
 

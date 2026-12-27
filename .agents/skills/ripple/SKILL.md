@@ -63,9 +63,10 @@ homm3 ripple merge new-world --push
 
 Omit `--push` for a local run. Both branches are hand-edited. Each merges
 its immediate upstream, then builds the game and both editors with
-`nix run . -- all`. New World also runs `cargo test --locked` in
-`nix develop` when `tools/Cargo.toml` exists. Changed machine code is allowed on both.
-Check behavior and file compatibility for the affected code.
+`nix run . -- all`. New World also runs `nix flake check` for the Linux game
+and its tests, and `cargo test --locked` in `nix develop` when
+`tools/Cargo.toml` exists. Changed machine code is allowed on both. Check
+behavior and file compatibility for the affected code.
 
 Source keeps the original integer types and the engine names them by size.
 Merge source changes in game code with the engine's own script,

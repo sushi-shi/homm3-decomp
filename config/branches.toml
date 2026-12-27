@@ -109,8 +109,12 @@ kind = "merge"
 own = ["README.md", "AGENTS.md"]
 
 [[edge.check]]
-name = "New World build"
+name = "Windows game and both editors"
 run = ["nix", "run", ".", "--", "all"]
+
+[[edge.check]]
+name = "Linux game and the tests that need no game data"
+run = ["nix", "flake", "check"]
 
 [[edge.check]]
 name = "Rust generator tests"
