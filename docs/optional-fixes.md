@@ -109,11 +109,11 @@ or sent to a peer.
 
 ## Map editor
 
-The editor is [being rewritten](porting.md). The fix is in its source.
+The editor is [being rewritten](editors.md). The fix is in its model.
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
-| Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
+| Obstacles | Save a map, paint an area with the obstacle tool and [fill it](../src/Editor/MapDoc.cpp). | The map does not count as changed, and closing it asks nothing. | The map counts as changed. |
 
 ## Always fixed here
 
@@ -124,6 +124,8 @@ mistakes in drawing are always corrected too and have
 
 | Fix | Trigger | Original | Here |
 | --- | --- | --- | --- |
+| Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players in the map editor. | Saves unset memory as the town flags of the others. | Saves 0. |
+| Blank texts | Import a text file into the map editor in which [a name](../src/Editor/StringUtil.cpp) has only letters above 127, such as an e with a circumflex. | Looks them up in front of the runtime's character table, may take the name for blank and then refuses the file. | Only white space is blank. |
 | Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
 | Briefing without a choice | Open the [briefing](../src/Game/customcampaign.cpp) of a custom campaign scenario that starts with a choice of heroes. | Reads the player in front of the list for the flags, whatever is there. | Shows the flags of the first choice's player. |
 | Random map seeds | [Generate a random map](../src/Editor/rmg.cpp) with water or an underground twice from one seed. | Never sets the first border guard's color, nor the towns allowed in the water it adds. Leftover memory changes the map. | The first border guard has the first color and the added water allows no town. One seed gives one map. |

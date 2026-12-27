@@ -253,3 +253,101 @@ Run them with `ctest -R editor_campaign`. All need `HOMM3_DATA`.
   map. The original could end or stop responding.
 - The text file has the line ends of Windows on every system, and either kind
   is read.
+# The editors without MFC
+
+[Porting](porting.md) | [Map files](formats/maps.md) | [Text exports](formats/editor-text.md)
+
+The map editor and the campaign editor are rewritten in place. The original
+dialogs, rules and names stay; what goes is MFC and Windows below them. The
+map editor's model is done and tested. Its windows and dialogs are still the
+MFC sources, which nothing compiles.
+
+## The map editor's model
+
+The library `EditorModel` ([Model.cmake](../src/Editor/Model.cmake)) is
+built with the game on every system. It has the map with its objects, texts
+and rules, the validation, undo, the painting operations, random maps, the
+files and the saved options. It opens no window and asks no questions.
+
+```text
+   windows and dialogs (to come)          tests/editor
+          |        ^ TMapDoc::TView            |
+          v        | what changed              v
+   +---------------------------------------------------------+
+   | EditorModel                                             |
+   |   MapDoc    undo, painting, random maps, autosave       |
+   |   MapFile   .h3m files          MapValidation   notes   |
+   |   GameMap   the map and its rules                       |
+   |   GUIGameObject   objects drawn into a 16-bit picture   |
+   |   EditorData      the start: archives, texts, tables    |
+   +---------------------------------------------------------+
+     GameRules (the game's own objects)  ResourceManager  Platform
+```
+
+- [EditorData.h](../include/Editor/EditorData.h) starts it:
+  `openEditorData` opens the archives and the texts, `loadEditorTables`
+  loads the rest. Then maps can be made.
+- [MapDoc.h](../include/Editor/MapDoc.h) is the document. The original's
+  asked for file names, showed errors and ran a thread for the autosave.
+  Here failures are exceptions whose text is the editor's own message
+  ([MapFile.h](../include/Editor/MapFile.h)), and the program calls
+  `autosaveAll` when it is idle. The questions are in
+  [MapDocDlgs.cpp](../src/Editor/MapDocDlgs.cpp).
+- The program says with `setOwnsAutosave` whether the autosave file is this
+  document's. The original takes a named mutex of Windows for that, so that
+  two running editors do not write the same file.
+- The objects draw inside a rectangle of a
+  [picture in memory](../include/Editor/T16bppBitmap.h) with 5 bits a
+  colour. The check mark of customized objects is a picture in the original
+  program; `setCheckMarks` takes it.
+- `GameRules` ([src/Game/CMakeLists.txt](../src/Game/CMakeLists.txt)) are the
+  tables, the gzip streams and the random map generator that the game and the
+  editor share. Both link the same objects.
+- A saved map is written beside the old file and then takes its place, as MFC
+  does it. A save that fails leaves the old file.
+
+## What the round trip proves
+
+`editor_map_roundtrip` loads each of the 159 scenarios of the installed game
+and the tutorial, saves it and compares the bytes before gzip with the
+file's. 50 are the same as they are. The others differ in what follows, and
+in nothing else; the original editor changes the same things.
+
+| Exception | Files | Why |
+| --- | --- | --- |
+| The town flags of absent players | 100 | The header has a record for each of the eight players. For one whom nobody may play, the original saves two flags from memory it never set: that a random town is allowed and, in Shadow of Death maps, that the town types are the author's own. This editor saves 0. Nobody reads them. |
+| Objects beyond the edge | 12 | `TGameMap::_TImpl` reads an object and drops it if none of its cells lies on the map (`_isOnMap`). Each file has one or two such obstacles right of the map. The count of objects goes down, and in two files a template that a dropped object was the first to use moves back. The test names each object. |
+| The order of a backpack | 2 | The model keeps a hero's backpack in the order of the artifacts' numbers (`THeroPrototype::TArtifactContainer` has a multiset). In both Thousand Islands maps one hero has artifact 89 before 86. |
+
+The link ids of heroes, towns and monsters come from the file. Restoration
+of Erathia maps have none; a map loaded from one gets new ids, which are not
+saved in that format. The frame at which an object's animation starts is
+random and is in no file.
+
+The bytes after gzip are the original's too. The editor's writer
+([gzinflatebuf.cpp](../src/Game/gzinflatebuf.cpp)) puts ten bytes in front,
+`1F 8B 08`, no flags, no time and `0B` for Windows, and compresses with
+zlib's default level. For all 160 files it makes the very bytes of the file
+from the unpacked map.
+
+## The other tests
+
+Run them with `ctest -R editor_map`. All but the first need `HOMM3_DATA`.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_map_basics` | The obstacle tool's mask, pictures with a transparent colour, blank texts, replacing a file. |
+| `editor_map_validation` | Every map is validated. [The expected notes](../tests/editor/map_validation.txt) name the 16 maps with problems. |
+| `editor_map_texts` | The exported texts of each map come back without a change to it, a changed text arrives, and another map's texts are refused. |
+| `editor_map_document` | Thirteen kinds of edits, each undone and redone to the byte; new maps of all versions and sizes; damaged files; the autosave and its recovery; the options. |
+| `editor_map_random` | Random maps of each version in three sizes. |
+| `editor_map_drawing` | Every object of the palette at each zoom: whole, cut by a rectangle and cell by cell, and the hit test against the drawn pixels. |
+
+The notes and the text exports have not been compared with those of the
+original program.
+
+## Settings
+
+The options stay where the game keeps its own, in `registry.reg` of the
+player's folder, under the original's names
+([Editor profiles](formats/settings.md#editor-profiles)).
