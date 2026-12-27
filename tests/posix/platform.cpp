@@ -442,7 +442,7 @@ void checkEditorStart()
     check(platform::systemPathOf("Maps\\new.h3m") == root + "/player/Maps/new.h3m", "a new map goes there");
     check(platform::gamePathOf("C:\\Maps\\Gem.h3c") == "/C:/Maps/Gem.h3c" && platform::gamePathOf("/maps/Gem.h3c") == "/maps/Gem.h3c",
           "the game path of a file that the system names");
-    check(platform::systemPathOf("/C:/no/Gem.h3c") == "C:/no/Gem.h3c", "and back");
+    check(platform::systemPathOf("/C:/no/Gem.h3c") == "C:/no/Gem.h3c" && platform::systemPathOf("/C:") == "C:/", "and back");
     std::filesystem::remove_all(root);
 }
 

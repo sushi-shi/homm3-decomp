@@ -186,6 +186,7 @@ bool spellIn(const std::string& root, const std::vector<std::string>& components
 }
 
 // A host with drives has them below the root: "/C:/Games" is "C:/Games".
+// Without the slash "C:" is the current folder of that drive.
 bool hasDrive(const std::string& path)
 {
     return path.size() >= 2 && path[1] == ':';
@@ -194,7 +195,9 @@ bool hasDrive(const std::string& path)
 bool spellHost(const Parsed& parsed, std::string& result)
 {
     const bool drive = !parsed.components.empty() && hasDrive(parsed.components[0]);
-    bool found = spellIn(drive ? "" : "/", parsed.components, result);
+    bool found = drive ? spellIn(parsed.components[0] + "/",
+                                 { parsed.components.begin() + 1, parsed.components.end() }, result)
+                       : spellIn("/", parsed.components, result);
     if (parsed.trailing && result.back() != '/')
         result += '/';
     return found;
