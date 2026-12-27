@@ -113,6 +113,7 @@ or sent to a peer.
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Gzip checksum | Start Arrogance and save with empty black market and university lists. Check the [gzip trailer](formats/saves.md#gzip-checksum) with `gzip -t`, then reload in the original game. | A null element buffer restarts the running checksum after the count. | The [game](../src/Game/game.cpp) skips empty element transfers on save and load. Counts and record layouts stay the same. |
+| Delete with nothing selected | On the [save screen](../src/Game/singleselectionwindow.cpp), with a saved game in the list, type a name that belongs to none and press Ctrl+Delete. | Asks to delete a file with an empty or garbled name. Yes crashes. | Does nothing. A selected game is deleted as before. |
 
 ## Map editor
 

@@ -7330,6 +7330,11 @@ void TSingleSelectionWindow::OnDeleteFile()
         return;
     if (!loadGameMode && !saveGameMode)
         return;
+#if HOMM3_FIX_BUGS
+    // Typing a name that belongs to no saved game selects nothing.
+    if (currentMap == -1)
+        return;
+#endif
     char* fileName = SelectionHeaders[currentMap].m_setup.cFilename;
     sprintf(gText, (*GameText)[GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT], fileName);
     NormalDialog(gText, NORMAL_DIALOG_YESNO);
