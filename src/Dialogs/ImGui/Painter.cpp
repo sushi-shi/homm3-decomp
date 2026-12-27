@@ -342,6 +342,11 @@ private:
             m_isClipboardOld = true;
         if (event.type == SDL_EVENT_DROP_FILE && desktop.mainWindow())
             m_controls->act(nullptr, [&main = *desktop.mainWindow(), path = std::string(event.drop.data)] { main.onDropFile(path); });
+        // A slow picture sees a key only after Ctrl is up again.
+        if (event.type == SDL_EVENT_KEY_DOWN)
+            m_keyModifiers = (event.key.mod & SDL_KMOD_SHIFT ? u32{ kShift } : 0)
+                | (event.key.mod & SDL_KMOD_CTRL ? u32{ kControl } : 0)
+                | (event.key.mod & SDL_KMOD_ALT ? u32{ kAlt } : 0);
         // A letter outside an edit. SDL's number of a key is the character it
         // has without Shift.
         if (event.type == SDL_EVENT_KEY_DOWN && !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)))
@@ -355,7 +360,7 @@ private:
     void takeKeys(Desktop& desktop)
     {
         const ImGuiIO& io = ImGui::GetIO();
-        const u32 modifiers = modifiersNow();
+        const u32 modifiers = m_keyModifiers;
         const auto press = [&](Key key) {
             m_controls->act(desktop.front(), [&desktop, key, modifiers] { desktop.pressKey({ key, modifiers }); });
         };
@@ -555,7 +560,7 @@ private:
             const std::string label = toUtf8(caption.text) + "###" + std::to_string(place);
             if (item.submenu) {
                 // Alt and a letter open a menu of the bar.
-                if (isBar && desktop.isUsable(nullptr) && !desktop.captured() && ImGui::GetIO().KeyAlt && isMnemonicPressed(text))
+                if (isBar && desktop.isUsable(nullptr) && !desktop.captured() && (m_keyModifiers & kAlt) && isMnemonicPressed(text))
                     ImGui::OpenPopup(label.c_str());
                 const bool open = ImGui::BeginMenu(label.c_str());
                 if (!open)
@@ -722,6 +727,8 @@ private:
     std::map<u32, Place> m_places;
     // The letters pressed since the last picture, as SDL's keys.
     std::vector<u32> m_letters;
+    // Those of the last key that went down.
+    u32 m_keyModifiers = 0;
     bool m_menuOpen = false;
     i32 m_pointedCommand = 0;
     const Menu* m_contextShown = nullptr;

@@ -259,6 +259,16 @@ void checkMainWindow(WindowPainter& window)
     });
     hand.then([&] {
         checkEqual(editor.m_saved, 1, "a shortcut works");
+        hand.hold(SDLK_LCTRL, true, SDL_KMOD_LCTRL);
+    });
+    // Between two pictures the key goes down and all goes up again.
+    hand.then([&] {
+        hand.hold(SDLK_S, true, SDL_KMOD_LCTRL);
+        hand.hold(SDLK_LCTRL, false);
+        hand.hold(SDLK_S, false);
+    });
+    hand.then([&] {
+        checkEqual(editor.m_saved, 2, "a quick one too");
         hand.key(SDLK_F, SDL_KMOD_LALT);
     });
     hand.then([&] {
@@ -267,7 +277,7 @@ void checkMainWindow(WindowPainter& window)
     });
     hand.then([&] { hand.key(SDLK_RETURN); });
     hand.then([&] {
-        checkEqual(editor.m_new + editor.m_saved, 4, "Alt opens a menu and the arrow keys choose in it");
+        checkEqual(editor.m_new + editor.m_saved, 5, "Alt opens a menu and the arrow keys choose in it");
         // A context menu opens where the pointer is.
         hand.point({ 400, 300 });
     });
