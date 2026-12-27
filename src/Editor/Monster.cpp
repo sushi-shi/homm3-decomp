@@ -3,7 +3,6 @@
 // Restoration of Erathia map keeps 300 characters of its message, and the
 // artifact is a short from map version 21, written for Armageddon's Blade
 // on.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
 
@@ -85,9 +84,10 @@ void TMonster::setDisposition(TDisposition newDisposition)
     _m_disposition = newDisposition;
 }
 
+// Only the messages of a Restoration of Erathia map are limited to
+// s_kMaxMessageLen; its readers and the dialog see to that.
 void TMonster::setMessage(const std::string& newMessage)
 {
-    assert(newMessage.size() <= s_kMaxMessageLen);
     _m_message = newMessage;
 }
 
