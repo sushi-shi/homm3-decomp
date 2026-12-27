@@ -6,6 +6,7 @@ if(HOMM3_PLATFORM STREQUAL "Web")
 endif()
 
 add_library(EditorDialogsQuests STATIC
+  src/Editor/EditQuestDlg.cpp
   src/Editor/EditRewardDlg.cpp)
 homm3_game_cpp(EditorDialogsQuests)
 target_link_libraries(EditorDialogsQuests PUBLIC EditorDialogsHeroes PRIVATE EditorModel ResourceManager)
