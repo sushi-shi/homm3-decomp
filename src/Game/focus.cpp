@@ -995,6 +995,9 @@ struct BattlePlace {
     bool exists = false;
     i32 x = 0;
     i32 y = 0;
+    // Whose turn it was then, and whether the enemy still moved.
+    const army* turn = NULL;
+    bool early = false;
     bool isAt(i32 atX, i32 atY) const
     {
         return exists && std::abs(atX - x) <= 1 && std::abs(atY - y) <= 1;
@@ -1008,11 +1011,11 @@ BattlePlace g_battlePlace;
 
 platform::FocusStep stepInBattle(i32 x, i32 y, i32 dx, i32 dy)
 {
-    static const army* s_army = NULL;
-    static bool s_early = false;
     heroWindow& window = *gpCombatManager->mainWindow;
     const auto go = [](platform::FocusStep step) {
-        g_battlePlace = { true, step.x, step.y };
+        g_battlePlace.exists = true;
+        g_battlePlace.x = step.x;
+        g_battlePlace.y = step.y;
         return step;
     };
 
@@ -1041,13 +1044,14 @@ platform::FocusStep stepInBattle(i32 x, i32 y, i32 dx, i32 dy)
     const army* current = acts ? gpCombatManager->get_current_army() : NULL;
     const bool stayed = !g_battlePlace.exists || g_battlePlace.isAt(x, y);
     // What the player looked for while the enemy moved is kept.
-    if (current && s_early)
-        s_army = current;
-    s_early = !current;
-    if (current && inField(current->gridIndex) && !from && (!inField(hex) || (current != s_army && stayed)))
+    if (current && g_battlePlace.early)
+        g_battlePlace.turn = current;
+    g_battlePlace.early = !current;
+    if (current && inField(current->gridIndex) && !from
+        && (!inField(hex) || (current != g_battlePlace.turn && stayed)))
         hex = current->gridIndex;
     if (current)
-        s_army = current;
+        g_battlePlace.turn = current;
     if (from || !inField(hex)) {
         // Up from the buttons, or from nowhere: the hex next to the pointer.
         float least = 0;
