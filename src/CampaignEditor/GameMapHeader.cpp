@@ -2,7 +2,6 @@
 // scenario map's constructor reads each map. The map editor has its own
 // copy (src/Editor/GameMapHeader.cpp); this one reads its bit sets through
 // the campaign editor's RawStream.h.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
 #include <algorithm>

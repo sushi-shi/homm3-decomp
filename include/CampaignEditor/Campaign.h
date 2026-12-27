@@ -263,7 +263,7 @@ class TCampaignScenarioMap;
 // until one of them changes it.
 class TCampaign {
 public:
-    class TImportTextFailure : public exception {
+    class TImportTextFailure : public std::exception {
     };
 
     // The properties dialog's edit limits.
@@ -533,7 +533,7 @@ public:
 class TCampaignScenarioMap : private TUncopyable {
 public:
     // Why a map file cannot be a scenario: CampaignDoc reports each.
-    class TCreateFailure : public exception {
+    class TCreateFailure : public std::exception {
     };
 
     class TMapFileIsInvalid : public TCreateFailure {

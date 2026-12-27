@@ -1,7 +1,6 @@
 // The campaign model: the copy-on-write campaign and its scenarios, the
 // starting options and bonuses a scenario offers, what crosses over from
 // the previous scenario, and the export and import of the campaign's texts.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
 #include <string.h>
