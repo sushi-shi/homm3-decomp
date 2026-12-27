@@ -875,6 +875,52 @@ void foreignConditions(Script& script)
           "OK removes the condition without a town");
 }
 
+// The same for the players and the timed events.
+void foreignValues(Script& script)
+{
+    i32 owner = 0;
+    TMapObjectRef town;
+    // A town with a hero in it is no main town in the first game's lists.
+    Subject subject(script, "a map of the first game with a hero in a town", [&](const TGameMap& map) {
+        for (owner = 0; owner < kNumPlayers; ++owner)
+            for (const TMapObjectRef& ref : map.getPlayerTownRefs(TPlayer(owner)))
+                if (map.getVersion() == GAME_VERSION_ROE && map.getPlayers()[owner].getBComputerPlayable()
+                    && dynamic_cast<const TTown&>(*map.getPObject(ref)).getPVisitingHero()) {
+                    town = ref;
+                    return true;
+                }
+        return false;
+    });
+    TGameMap map(subject.map());
+    TArray<TPlayerInfo, kNumPlayers> all = map.getPlayers();
+    all[owner].setMainTown(town);
+    all[owner].setBehaviorType(TPlayerInfo::TBehaviorType(5));
+    map.setPlayers(all);
+    TTimedEvent event;
+    event.setName("Every ten days");
+    event.setSubsequentInterval(10);
+    map.setTimedEvents({ event });
+    const std::string before = unpackedBytes(map);
+    check(!edit(map, script, [&script, owner](Dialog& sheet) {
+              Page& players = turnTo(sheet, IDD_MAP_SPECS_PLAYER_SPECS);
+              chooseData(players, IDC_PLAYER_COMBO, owner);
+              check(players.get<Combo>(IDC_MAIN_TOWN_COMBO).selected() == -1
+                        && players.get<Combo>(IDC_BEHAVIOR_COMBO).selected() == -1,
+                    "the main town and the behaviour are not in the lists");
+              Page& events = turnTo(sheet, IDD_MAP_SPECS_TIMED_EVENTS);
+              choose(events, IDC_EVENTS_LIST, 0);
+              script.then([](Dialog& front) {
+                  check(turnTo(front, IDD_EDIT_TIMED_EVENT_GENERAL).get<Combo>(IDC_EVENT_SUBSEQUENT_COMBO).selected() == -1,
+                        "nor are ten days");
+                  press(front, IDOK);
+              });
+              press(events, IDC_EVENTS_EDIT_BUTTON);
+              press(sheet, IDOK);
+          }),
+          "OK keeps such values");
+    checkSame(before, unpackedBytes(map), "a map with values that the lists do not offer");
+}
+
 // --- What a map allows ---------------------------------------------------------------------
 
 i32 checkedItems(const CheckList& items)
@@ -1028,6 +1074,7 @@ void edits()
     victoryConditions(script);
     lossConditions(script);
     foreignConditions(script);
+    foreignValues(script);
     heroes(script);
     artifactsSpellsAndSkills(script);
 }
