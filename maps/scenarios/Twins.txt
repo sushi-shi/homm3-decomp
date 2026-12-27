@@ -1,0 +1,106 @@
+at 0 0x143
+victory standard
+
+at 0 0x144
+loss last_day 168
+
+at 0 0x190
+rumours {}
+
+# event at 20, 21, 0
+at 0 0x8303
+event for all once
+    message "You seem to have come on to some kind of enchanted ground.  Judging by the guard's faces they do not look happy to see you.  \"What is this place?\" You ask. You receive one of the coldest evil stares known to man. You sense that this relationship just won't last very long.\n"
+    guards 3 dendroid_guard
+
+# sign at 10, 3, 0
+at 0 0x8638
+sign "Beware what lurks to the east.\n"
+
+# event at 28, 12, 0
+at 0 0x8714
+event for all once
+    message "You notice a length of rope lying on the ground trailing into the trees. Suspiciously you step over the rope very quietly. One of your hungry troops notices an apple tied to the end if the rope and goes to pick it up. You yell \n\"DON'T DO IT IT'S A TRAP!\""
+    guards 11 wood_elf
+    mana 60
+    artifacts endless_bag_of_gold
+
+# event at 8, 33, 0
+at 0 0x898a
+event for all once
+    message "In the clearing you see a woman sunbathing. She approaches you wearing what appears to be next to nothing. Not wanting to embarrass her any further you remove your helmet and introduce yourself. She looks at you and runs away trying to cover herself. You notice she left all of her possessions. "
+    gives 2 ore, 8 crystal, 7 gems, 100 gold
+
+# event at 1, 24, 0
+at 0 0x8b73
+event for all once
+    message "Ambush!  A pack of wolf raiders feel that you're invading their territory."
+    guards 15 wolf_raider
+
+# seer's hut at 36, 32, 0
+at 0 0x8cf2
+seer
+    wants artifacts pendant_of_dispassion
+    reward creatures 3 archangel
+
+# event at 10, 27, 0
+at 0 0x8d5b
+event for all once
+    message "One of your watchmen spots an axe man cutting down trees on your land. Your guards attack him. Leaving all of his possessions behind, he manages to get away. "
+    gives 4 wood, 50 gold
+    artifacts centaurs_axe
+
+# town at 8, 25, 0
+at 0 0x8e8a
+town_events {
+    event "Intro 1" day 1 for all humans
+        message "You have just received a message from the King regarding your relationship with his son. It reads: \n\"Though my son has grown very fond of your sister over the years I have come to the conclusion that he should marry you instead of her. I feel that you are more suitable to assist my son in running my kingdom. Realize this decision is for the benefit of my son, and my kingdom. The wedding will commence in six months from today. I hope you accept this message warmly. I trust you shall follow my will, The King.\nYou find yourself in disbelief just staring at the letter. You read it again. This is the best thing that ever happened to you. You can't believe this is happening. This calls for a celebration! You tell your servant to respond to the king with a dowry. "
+    event "Day 2" day 2 for all humans
+        message "You and your servants begin planning for the big day. One of your handmaidens asks how your twin sister will take the news. Inside you feel bad for her. She will surely be heartbroken. At the same time you feel relieved. She has always gotten everything she's ever wanted. Still you worry about her hot temper. You know she is the type to ruin the wedding because she wasn't the bride. You tell you handmaidens not to take any chances because your sister is unpredictable could be making plans to ruin the wedding."
+    event "Day 3" day 3 for all humans
+        message "You order a runner to send a letter to your sister requesting a meeting in hopes that she took the news well. The messenger hesitantly takes the sealed letter and starts his journey. "
+    event "Day 7" day 7 for all humans
+        message "You runner has returned with a reply to your letter. He reads it aloud to you.\n\"He is mine! You will not marry him. He is mine! Remember this, sister of mine. No one can tell us apart. Remember as children we used to switch places? You had better make sure that history doesn't repeat itself.  Twins forever, Sis.\n\"She has gone out of her mind.\" you think to yourself. \"She will surely kill me and take my place in the wedding. I can not let this happen.\" You order you advisors to strengthen the town's army. Let no one enter the town with your approval. "
+    event "You Win" day 168 for all humans
+        message "The big day is here. There you stand in your beautiful wedding gown. The kings servants have arrived to escort you to the palace for the royal wedding. In  a fit of jealousy, your sister tried to ruin the most important day of your life. She has failed. Because of her plans to kill you, she will be caught, arrested, and locked up for life. You and the prince shall live happily ever after."
+}
+
+# seer's hut at 13, 2, 1
+at 0 0xa652
+seer
+    wants artifacts shackles_of_war
+    reward creatures 3 archangel
+
+# resource at 34, 28, 1
+at 0 0xa8c5
+resource 0
+    message ""
+    guards 5 basilisk
+
+# monster at 11, 17, 1
+at 0 0xab9e
+monster 4 aggressive
+    identifier 2860464955
+    message ""
+    gives 2 ore, 1000 gold
+
+# event at 22, 26, 1
+at 0 0xb039
+event for all once
+    message "While touring your grounds you discover a cave in one the surrounding mountains of your kingdom. You decide to explore. While inside you find several mutilated body parts lying about. The last thing you need is to become a sapiens-kabob. While running out of the cave you trip on something. "
+    artifacts arms_of_legion
+
+# town at 29, 23, 1
+at 0 0xb2c0
+town_events {
+    event "Day One" day 1 for all humans
+        message "You have just received a message from the King regarding your relationship with his son. It reads: \n\"Though my son has grown very fond of you over the years I have come to the conclusion that he should marry your twin sister. I feel that she is more suitable to assist my son in running my kingdom. Realize your suffering is for the benefit of my kingdom,\nThe King\nOutraged you rip the letter to shreds.  All the plans you made for the kingdom are gone.  In a fit of rage you destroy everything in your room. Just then, you get an idea. No one can tell you and your sister apart. What if you kill your sister and take her place?\nYou laugh.  Look at yourself in the mirror and then laugh again."
+    event "You Lose" day 168 for all humans
+        message "Your sister weds today. Your plans of killing her and taking her at the wedding have failed. The king has learned of your plot and is sending his guards to arrest you and lock you up forever. Because of your jealousy, your whole life is about to be ruined. You will never again see the light of day."
+}
+
+at 0 0xbb6f
+timed_events {
+    event "Intro" day 1 for all humans
+        message "The announcement has been made. The King's son has chosen a maiden's hand to take in marriage. Plans are being made for the big day. This event will certainly be history in the making. Everyone in the land is overjoyed about the upcoming event. Well, almost everyone."
+}

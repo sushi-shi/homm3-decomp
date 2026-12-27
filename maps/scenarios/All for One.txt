@@ -1,0 +1,82 @@
+at 0 0x119
+victory standard
+
+at 0 0x11a
+loss standard
+
+at 0 0x14b
+rumours {}
+
+# seer's hut at 12, 13, 0
+at 0 0x1a1af
+seer
+    wants artifacts ring_of_life
+    reward experience 5000
+
+# seer's hut at 31, 55, 0
+at 0 0x1a2f7
+seer
+    wants artifacts emblem_of_cognizance
+    reward primary 5 defense
+
+# ocean bottle at 17, 41, 0
+at 0 0x1a86d
+sign "Find the Grail, It's your only hope!"
+
+# seer's hut at 2, 25, 0
+at 0 0x1abda
+seer
+    wants artifacts boots_of_polarity
+    reward spell dimension_door
+
+# seer's hut at 66, 35, 0
+at 0 0x1abeb
+seer
+    wants artifacts sea_captains_hat
+    reward creatures 100 gold_golem
+
+# seer's hut at 2, 16, 0
+at 0 0x1c306
+seer
+    wants artifacts vampires_cowl
+    reward primary 5 attack
+
+# seer's hut at 32, 64, 0
+at 0 0x1ce88
+seer
+    wants artifacts bird_of_perception
+    reward experience 5000
+
+# event at 20, 30, 0
+at 0 0x1d928
+event for red, blue, green, orange, purple, teal, pink once
+    message "An old man approches and says: \"Supposedly, the witch Verdish has the Boots of Polarity, but she is locked away in a Prison!\""
+
+# monster at 12, 15, 1
+at 0 0x1ddc1
+monster 30 savage never_flees
+    message "My precious, hehe..."
+    artifact ring_of_life
+
+# monster at 34, 57, 1
+at 0 0x1de0a
+monster 30 savage never_flees
+    message "Finders keepers, hehe..."
+    artifact bird_of_perception
+
+# Pandora's box at 50, 53, 1
+at 0 0x1df1e
+box
+    message "Oh #%$& !"
+    guards none, none, none, 66 arch_devil
+    experience 25000
+
+at 0 0x1f829
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "You and your two best friends were inseparable as youths, never doing anything without the others being present.  Later, you entered the King's service, and though you were often assigned to different tasks, the three of you always celebrated together when all was said and done."
+    event "Intro part 2" day 1 for all humans
+        message "When the King died, however, your friendship changed.  Each of you inherited a portion of the kingdom to rule, but when it came down to running the kingdom, each of you had very different opinions on how it should be done."
+    event "Intro part 3" day 1 for all humans
+        message "Yesterday, the three of you stopped speaking to each other.  You have decided that the only form of communication that your two \"friends\" will understand is an all-out war."
+}

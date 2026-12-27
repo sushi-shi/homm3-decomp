@@ -1,0 +1,130 @@
+at 0 0x171
+victory capture_town at 33, 23, 0
+
+at 0 0x177
+loss hero at 6, 33, 1
+
+at 0 0x1d3
+rumours {}
+
+# event at 21, 10, 0
+at 0 0x7955
+event for all once
+    message "Finally you see the sun after so long.  You cheer as do most your troops, but this journey isn't over until you finally reach home."
+
+# monster at 8, 4, 0
+at 0 0x7dbf
+monster 60 savage never_flees never_grows
+    identifier 49081550
+    message "The wizards proclaim, \"Tumlac says no one shall pass, especially you.\""
+
+# hero at 5, 18, 0
+at 0 0x7eea
+biography "Thenith is Tumlac's second lieutenant and is utterly loyal to him."
+
+# event at 5, 7, 0
+at 0 0x804d
+event for all once
+    message "A small group of Marksmen and Swordsmen huddle next to a campfire.  These troops were once part of your garrison; now they're a rag-tag group of refugees.  As they agree to join you, you vow to avenge them."
+    creatures 25 marksman, 20 swordsman
+
+# event at 27, 24, 0
+at 0 0x826d
+event for all once
+    message "These angels usually want to be left alone, but maybe you can \"convince\" them to join your cause."
+
+# event at 25, 9, 0
+at 0 0x8399
+event for all once
+    message "Bad news!  The head shipwright tells you the neighboring wizard Tumlac has taken your castle.  Looks like getting to the surface was not the end to this adventure."
+
+# hero at 7, 32, 0
+at 0 0x85e1
+biography "Josephine is Tumlac's first lieutenant and she is very loyal to him."
+
+# spell scroll at 5, 19, 0
+at 0 0x879e
+scroll summon_boat
+    message ""
+    guards none
+
+# sign at 31, 25, 0
+at 0 0x8bf5
+sign "Welcome all to Castle Har-- Tumlac.  No Harets allowed on premises."
+
+# event at 31, 27, 0
+at 0 0x8c64
+event for red, green, orange, purple, teal, pink once
+    message "A bunch of bandits climb out of the trees as you approach. You recognize most as loyal subjects of the Haret family.  \"We have been hiding too long, Mr. Haret.  Let's take back our castle and kick some Tumlac butt,\" they say as they join you."
+    morale 2
+    luck 2
+    creatures 35 crusader, 60 marksman, 80 halberdier, 5 champion, 30 royal_griffin
+
+# monster at 7, 31, 1
+at 0 0x9155
+monster 50 savage never_flees
+    identifier 49081563
+    message "The troglodytes run to protect their treasure hoard."
+
+# event at 19, 32, 1
+at 0 0x91e7
+event for all once
+    message "A lost contingent of marksmen who have been wandering down here for days gladly joins you."
+    creatures 25 marksman
+
+# event at 25, 7, 1
+at 0 0x9424
+event for all once
+    message "Looks like a cave-in has blocked the passage to the left.  Hopefully nothing important was beyond it."
+
+# artifact at 16, 13, 1
+at 0 0x9993
+artifact
+    message "These greaves are old and have seen much use (probably before their owner got toasted). "
+
+# artifact at 16, 14, 1
+at 0 0x9a01
+artifact
+    message "An ancient bow lies next to the skeleton of a long-dead elf. As you take it, you give a small prayer to whatever gods he might have worshiped."
+
+# event at 25, 19, 1
+at 0 0x9de0
+event for all once
+    message "Some rag-tag marksmen and crusaders being held captive by the Minotaurs decide it would be prudent to join you."
+    guards none
+    creatures 25 marksman, 10 crusader
+
+# artifact at 25, 26, 1
+at 0 0x9f5c
+artifact
+    message "From the claw marks on these discarded gloves, it looks like Minotaurs tried to put them on, but they didn't quite fit."
+
+# event at 26, 25, 1
+at 0 0x9fe9
+event for all once
+    message "A ragged group of crusaders and marksmen held captive by the Minotaurs joins you!"
+    creatures 8 crusader, 12 marksman
+
+# artifact at 15, 13, 1
+at 0 0xa095
+artifact
+    message "This nice shiny helmet seems to have only a few scorch marks."
+
+# event at 16, 19, 1
+at 0 0xa109
+event for all once
+    message "A small order of monks held captive by the Minotaurs joins you."
+    creatures 20 monk
+
+# event at 30, 3, 1
+at 0 0xa2f8
+event for all once
+    message "A small group of swordsmen, seemingly lost and bewildered, look up and wave as you approach."
+    creatures 20 swordsman
+
+at 0 0xa40a
+timed_events {
+    event "Day 1 event." day 1 for all humans
+        gives -18000 gold
+        message "A cave-in from behind has cut you off from most of your gold and army.  To make matters worse, your map was also lost.  Well, Jared Haret never let adversity get him down before, and he's not going to let it get him down now. Castle Haret or bust! "
+}

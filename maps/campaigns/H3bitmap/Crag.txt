@@ -1,0 +1,365 @@
+# map 0
+at campaign 0x121
+scenario
+    colour blue
+    difficulty hard
+    region "This relatively rocky part of Avauntnell has been home to many a Barbarian group over the centuries (probably due to it being close to Krewlod).  Numerous attempts at Erathian settlement in this area have mostly failed due to the harsh environment and the barbarian raids, but one or two towns might still be found."
+    prologue video 68 music 0 "After watching me clobber a pack of goblins in a bar fight, a Wizard named Sandro asked me to come to his table.  He wants to pay me to find him something called a Skull Helmet.  I'll probably have to bash someone's head in to get it.  Sounds like it's going to be fun!"
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        creatures 40 goblin for crag_hack
+        creatures 20 wolf_rider for crag_hack
+        creatures 15 orc for crag_hack
+    }
+
+# map 1
+at campaign 0x3c7
+scenario
+    after 0
+    colour blue
+    difficulty hard
+    region "This part of Avauntnell was once home to wandering tribes of barbarians, but of late the lush grassland and forests (with only a few swamps) have attracted settlers.  These settlers, needing to fend off the occasional barbarian raid and bandit strike, have started their own offshoot of the Erathian militia.  Any non-Erathian who enters this region should beware."
+    prologue video 69 music 0 "I went back to the Tavern to give Sandro this ugly Helmet he wanted.  Now he wants me to get some kind of sword from a Death Knight.  That tin plated corpse is hiding out in a swamp, so I have to trudge through miles of muck before I get a chance to hack the sword out of his cold dead hands!"
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        building upgraded_dwelling_3
+        resource 5000 gold
+        artifact greater_gnolls_flail for crag_hack
+    }
+
+# map 2
+at campaign 0x6ad
+scenario
+    after 1
+    colour blue
+    difficulty expert
+    region "A small group of Necromancers called \"The Ebon Hand\" live in this part of Avauntnell.  Erathia hasn't really dealt with them, for this is an out of the way swampy area, and it really isn't worth the time and expense to mount a campaign against them.  It is said they worship one of the undead races as gods and keep them under lock and key to be worshiped day and night."
+    prologue video 70 music 0 "I got Sandro his cursed sword, and now he wants me to fight more moldy Necromancers to get some kind of armor made out of bones.  Hah!  It'll be their bones I smash!"
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        creatures 40 wolf_raider for crag_hack
+        creatures 30 orc_chieftain for crag_hack
+        creatures 5 ogre for crag_hack
+    }
+
+# map 3
+at campaign 0x922
+scenario
+    after 2
+    colour blue
+    difficulty expert
+    region "Another group of Necromancers live in this region of Avauntnell along with a small group of former Erathian Militia who have been bribed by the Necromancers to leave them alone.  The Necromancers, called the \"Hand of Death,\" have been relatively quiet, and Erathia hasn't realized yet that some of their militia has been bribed, so they have been left alone over the past few decades."
+    prologue video 71 music 0 "Now that I gave him the Death Knight's Sword, Sandro wants me to fight some more Necromancers for a shield.  More stinking Undead to fight!  This is not as much fun as I thought.  Grrrr!  At least this is the last thing I have to find for that puny Wizard to get my reward."
+    epilogue video 72 music 0 "I've been tricked!  The thieving Wizard took off with the artifacts and didn't give me my gold!  When I find Sandro I'm going to rip his arms off and shove them down his lying throat!  Argggggggggggggh!"
+    keeps experience, primary_skills, secondary_skills, spells
+    start blue bonus {
+        building dwelling_4
+        resource 10 wood_and_ore
+        artifact equestrians_gloves for crag_hack
+    }
+
+at 0 0x215
+victory artifact skull_helmet or_standard
+
+at 0 0x21a
+loss hero at 58, 70, 0
+
+at 0 0x276
+rumours {}
+
+# quest guard at 53, 12, 0
+at 0 0x166f1
+quest_guard
+    wants defeated_monster 1979464035
+    proposal "A small horde of Barbarian guards will let you pass only if you destroy the Trolls who have been plaguing the region.  Some of the Barbarians think they might be hiding underground."
+    progress "The Barbarian horde still will not let you pass, for you have not yet vanquished the Trolls of the central underground region."
+    completed "News of your conquest of the Trolls living in the central underground region traveled quickly.  Do you wish to pass, oh worthy Barbarian?"
+
+# monster at 27, 33, 0
+at 0 0x19e2c
+monster 0 savage never_flees
+    identifier 68666744
+    message "\"You leave.  Troll bosses below no see nobody.\""
+
+# event at 54, 12, 0
+at 0 0x1abee
+event for all once
+    message "A message arrives from Barshon: \"I know you mean to take the Skull Helmet from me, but I will not give it up without a fight.  It is a family heirloom handed down from generations.  If you want it you will have to take it from my cold dead hands.\" \n\nAs you tear up the scroll you remember that Sandro said Barshon FOUND the Helmet.  You shrug.  Barshon is a lying snake.  Time to cut out his forked tongue!"
+
+# quest guard at 34, 49, 0
+at 0 0x1ae8c
+quest_guard
+    wants resources 2000 gold
+    proposal "An old wizard claims that his Hut can show you Barshon's location.  He will let you pass for 2000 gold pieces."
+    progress "Since you have not brought 2000 gold pieces, the greedy wizard will not let you into the Hut."
+    completed "The old wizard eyes the heavy purse of gold hanging from your belt.  He agrees to let you use his Hut for 2000 gold pieces.  Are you willing to pay his price?"
+
+# sign at 54, 29, 0
+at 0 0x1bc70
+sign "Timintal City.  Only Erathian citizens are permitted to enter."
+
+# event at 50, 66, 0
+at 0 0x1c005
+event for all once
+    message "A young mounted barbarian shouts, \"I, Gurnis the Barbarian, demand that you shall go no further into these lands.  Turn back now or die!\""
+
+# monster at 35, 28, 1
+at 0 0x1c318
+monster 50 savage never_flees
+    identifier 1979464035
+    message "The trolls yell, \"Get out of our house!\""
+
+# event at 27, 33, 1
+at 0 0x1c443
+event for all once
+    message "Bones abound in what is obviously a troll's underground lair."
+
+at 0 0x1c503
+timed_events {
+    event "Sandro meeting." day 1 for all humans
+        message "\"You appear to be the right man for a series of tasks I need performed, Mister Hack,\" says Sandro, a slick-haired, beady-eyed man sitting across from you in the back of the Wingtail Tavern.  He nods in approval at your muscular frame, massive even by Barbarian standards.\n\n\"It's CRAG Hack,\" you snarl.  Wizards!  They think they're so smart.  Can't even get a first name right!\n\n\"I seek four items taken by some very evil men.  Individually, the items are worthless, mere tokens.  But together, they can be assembled into a great weapon, a weapon that I desperately require.\"\n\nYou spit a chicken leg at the puny magic user.  \"Why should I help you?\"\n\nSandro's eyes narrow.  \"Not only will I give you five hundred thousand gold pieces and a small land grant when you bring me these four items, but once they are assembled I will be able to destroy The Armor of the Damned, a magic artifact of unspeakable power and evil.  NOW are you interested?\"\n\nYou scratch your head in a rare contemplative moment.  Destroying anything - especially an evil magical item - appeals to your Barbarian code of ethics.  \"Do you know where these four items are?\" \n\n\"Yes, I do.  Here.\"  Sandro hands you a small map.  \"This is the land where Barshon the Barbarian lives.  He is a very evil man who has unearthed the first item I seek.  It is called the Skull Helmet.  Now, I warn you, do not listen to anything he tells you.  Although, like you, he is a Barbarian, he has no honor and lies like a snake.  Also, there are other rogue barbarians in the vicinity who will try to stop you.  This is very dangerous business, to be sure, but will you accept my offer?\"\n\nYou suddenly jump up, grab your battle-axe, and bury it into the table, inches from Sandro's clasped hands.  \"I'll do it!  But if you cheat me, Wizard, I'll skin you alive.\""
+    event "Entering region." day 1 for all humans
+        message "As you enter the region of Avautnell, you decide to first establish a Stronghold of your own.  The quickest way to do this is by seizing one of the area's rogue Barbarian towns.  After that, it's just a matter of finding this Barshon and taking the Helmet from him."
+    event "Rogue barbarians." day 7 for all humans
+        message "Scouts report Barshon has allied with the rogue Barbarians in the area.  Also, an Erathian village has also been located in the Northeast."
+}
+
+at 1 0x1b5
+victory artifact blackshard_of_the_dead_knight or_standard
+
+at 1 0x1ba
+loss hero at 69, 2, 0
+
+at 1 0x217
+rumours {}
+
+# event at 15, 68, 0
+at 1 0x1a47d
+event for all once
+    message "Lizardmen rise up out of the swamp and attack!"
+    guards 100 lizardman, 40 lizard_warrior
+
+# sign at 5, 69, 0
+at 1 0x1b978
+sign "Admittance to excavation prohibited upon pain of death.  Signed Marzeth"
+
+# monster at 48, 7, 0
+at 1 0x1d284
+monster 35 hostile
+    identifier 53624270
+    message ""
+    gives 5 gems, 200 gold
+
+# monster at 45, 3, 0
+at 1 0x1d2be
+monster 35 hostile
+    identifier 53624273
+    message ""
+    gives 5 crystal, 200 gold
+
+# event at 64, 9, 0
+at 1 0x1d6bd
+event for all once
+    message "The Stronghold leader and his clan ride forward to greet you.  As you embrace your fellow Barbarian in a bear hug, you notice that his eyes look vacant.  Although he has only kind words to say about Sandro, you wonder how the puny wizard really managed to persuade this stout Barbarian to assist you. "
+
+# sign at 19, 19, 0
+at 1 0x1d849
+sign "These lands belong to the Knights of the Blade.  If you do not have permission to be here, BEGONE!"
+
+# sign at 49, 36, 0
+at 1 0x1d8bf
+sign "These lands belong to the Knights of the Blade.  If you do not have permission to be here, BEGONE!"
+
+# event at 15, 19, 0
+at 1 0x1d959
+event for all once
+    message "Fighters appear out of the underbrush and eye you warily.  \"Do you have permission to be here?\" their commander asks.\n\nYou show him your axe and announce, \"THIS is my permission!\"  With that the commander orders his warriors to attack you."
+    guards 60 swordsman, 1 crusader
+
+# event at 46, 39, 0
+at 1 0x1dab7
+event for all once
+    message "Fighters appear out of the underbrush and eye you warily.  \"Do you have permission to be here?\" their leader asks.\n\n\"Permission?\"  You laugh.  \"I don't need no stinking permission!\"  With that, the leader commands his fighters to charge."
+    guards 60 swordsman, 1 crusader
+
+# hero at 11, 61, 1
+at 1 0x1dee4
+biography "Marzeth was once a Knight of the Blade who received a cursed sword as an inheritance and has thus become a Death Knight.  Nothing short of death will cure this affliction."
+
+at 1 0x1e33b
+timed_events {
+    event "Sandro take 2" day 1 for all humans
+        message "\"Ah, you've brought me the Skull Helmet, Mister Hack,\" Sandro exclaims back in the Wingtail Tavern.\n\n\"It's CRAG Hack, I told you.  And do you know what Barthon told me? Said this Helmet was his, that it belonged to him and his family.\" \n\n \"See, didn't I warn you he would lie to protect a mere possession?  And he dared to call himself a Barbarian!  The coward had no honor.  I hope his death was a most painful one.\"\n\nNever before have you heard a Wizard talk so brutally.  You frown as Sandro continues.  \"The second item I require is the Blackshard of the Dead Knight.  It was stolen from the tomb of a great hero by a Death Knight named Marzeth.  I pray that you will not find it too difficult to reach him.  Marzeth lives in a marshy region, very different from the rocky hills you Barbarians favor.  To make matters worse, Marzeth has allies in the area who will try to protect him.\"\n\nYou stand up and grasp your battle-axe.  \"Fear not!  I would cut down a host of Lizardmen through leagues of muck to avenge a warrior whose grave has been so desecrated.\"  \"One more thing before you leave.  I have also allies in this region.  I know the leader of one of the region's Barbarian towns.  He has agreed to let you use it as your Stronghold.\"\nFor the first time you look at Sandro with some measure of respect.  This Wizard has earned the trust of a Barbarian, the leader of a Stronghold, no less!  \"Then I'll not waste time, Sandro.  I'm off to find a Sword to go with your Helmet,\" you say as you head out the door."
+    event "Scout report" day 7 for all humans
+        message "Scouts report there are three Castles in the region, and rumor has it Marzeth is under the protection of one ruled by an order called the Knights of the Blade.  Strange.  Why would human knights protect a Death Knight?  You shake your head.  Thinking hurts too much."
+    event "Scout report 2" day 14 for all humans
+        message "Scouts have another rumor to report.  Supposedly Marzeth was a Knight of the Blade who inherited the Blackshard, but the cursed sword twisted his soul until he became a Death Knight.  This would explain why the humans are protecting him, but it goes against Sandro's story that Marzeth stole the sword from a warrior's tomb.  At best the rumor must be only half-true."
+}
+
+at 2 0x1dc
+victory artifact rib_cage or_standard
+
+at 2 0x1e1
+loss hero at 2, 1, 0
+
+at 2 0x23e
+rumours {}
+
+# town at 55, 56, 0
+at 2 0x17c66
+town_events {
+    event "Bonus money from followers." day 7 every 5 for all humans
+        gives 3 wood, 3 mercury, 3 ore, 3 sulfur, 3 crystal, 3 gems, 2000 gold
+        message "This is money donated from fanatic followers."
+}
+
+# town at 11, 13, 0
+at 2 0x17d6c
+town_events {
+    event "Goblin tribe tribute." day 7 every 7 for all humans
+        message "A large nearby Goblin tribe sends its warriors as tribute to their Barbarian brothers for having helped defend them against attacks by rogue Ogre tribes."
+        grows 60 dwelling_1
+}
+
+# sign at 5, 29, 0
+at 2 0x185f3
+sign "Gold mine - North\n\nTent - South"
+
+# sign at 9, 22, 0
+at 2 0x18a20
+sign "Light Blue - Setting sun \n\nDark Blue - Rising sun"
+
+# resource at 5, 5, 0
+at 2 0x195ca
+resource 15
+    message "You find a rich gold vein on the side of a mountain."
+
+# monster at 27, 59, 0
+at 2 0x1a960
+monster 25 savage never_flees
+    identifier 3110625944
+    message "The Mummies hiss, \"No one shall violate our tombs.\""
+
+# monster at 15, 61, 0
+at 2 0x1b3b0
+monster 30 aggressive never_flees
+    identifier 553411726
+    message "The Mummies hiss, \"No one shall violate our tombs.\""
+
+# event at 53, 61, 0
+at 2 0x1b83a
+event for all once
+    message "It looks as if the Necromancers of the Ebon Hand are barricaded in their main castle!  Perhaps you can deal with these cowards later.  In the meantime, you can continue your quest for the Rib Cage."
+
+# monster at 69, 68, 0
+at 2 0x1d1d0
+monster 30 savage never_flees
+    identifier 293223149
+    message "As the Liches attack you notice one of them wearing armor appearing to be made of human ribs."
+    artifact rib_cage
+
+# sign at 59, 35, 0
+at 2 0x1da53
+sign "South to Ferris Swamp - Beware, it is owned by The Ebon Hand.  They do not like intruders."
+
+# sign at 18, 64, 0
+at 2 0x1daf6
+sign "East to Ferris Swamp - Beware, it is owned by The Ebon Hand.  They do not like intruders."
+
+at 2 0x1dca3
+timed_events {
+    event "Sandro meeting 3" day 1 for all humans
+        message "\"Splendid!  I see you have been successful once again, Mister Hack!\"  Sandro says back at the Wingtail tavern. \n\n\"CRAG Hack,\" you grunt.  \"That stinking Death Knight Marzeth is now a dead Knight.\"\n\n\"Now, the third item I require is the Rib Cage of Power, which is being held by a group of Necromancers somewhere in the small swamp called Ferris.\"  He hands you a small map.  \"It was being kept safe for me in a Sanctuary, but the Necromancers, knowing its importance to my research, burned the Sanctuary to the ground and stole the Rib Cage.  They will do everything in their power to stop you from obtaining it.\"\n\n\"Undead people to fight?  I don't like their smell.  They stink.\"   You frown as you look at the map.\n\nSandro takes out a sack and opens it partially, revealing gold and gems.  \"Think of the rewards I promised and the evil you will have eliminated from Enroth once you have gotten me all four items.\"\n\nYou think a bit and then, slowly, you nod in agreement.  After all, these Necromancers did burn down the one place where a hero ought to be safe.  They should be made to pay for the evil they have done.  However, doing battle for this wizard is turning out not to be as much fun as you had hoped.  Sandro makes you think too much."
+    event "Entering the region." day 1 for all humans
+        message "As you enter region marked on Sandro's map, your first thought is to set up a Stronghold.  The wizard apparently doesn't have any Barbarian friends in this land willing to lend you their home, but luckily your scouts report an occupied Stronghold nearby..."
+    event "Send Message" day 21 for all humans
+        message "You order a scout to send a message to the Necromancers: \"Give up the Rib Cage or Crag Hack will crush your bones to dust just as surely as you burned that Sanctuary to ashes.\"  The messenger runs off and disappears quickly into the underbrush."
+    event "Reply" day 30 for all humans
+        message "Your messenger returns, bruised, bloody, and maimed, but still alive... barely.  Limping up to you, he hands you a note:  \"We know nothing about a Sanctuary, Mister Hack, but we do know this: you are already dead. You just don't know it yet yourself.\"  You crumble up the paper and grumble that your first name is Crag.  As you shove the crumpled note back into the messenger's hand, the hand falls to the ground.  He's been turned into a zombie!  With one quick stroke of your axe his head comes off.  Damn Necromancers!  You hate them all!"
+}
+
+at 3 0x1db
+victory artifact shield_of_the_yawning_dead or_standard
+
+at 3 0x1e0
+loss hero at 10, 11, 0
+
+at 3 0x23d
+rumours {}
+
+# quest guard at 55, 62, 0
+at 3 0x18f3d
+quest_guard
+    wants defeated_hero 2954103872
+    proposal "A skeletal figure in a black robe speaks.  \"Charnath has tried to desecrate the cemetery before you.  He hides now, and only by defeating him shall I let you pass\" "
+    progress "The skeletal figure knows Charnath is not dead and will not let you pass."
+    completed "Now that you have vanquished Charnath, his sins and yours are absolved.  Do you wish to pass?"
+
+# town at 12, 10, 0
+at 3 0x190f3
+town_events {
+    event "New recruits." day 12 every 14 for all humans
+        message "An aggressive recruiting campaign by the captain and his fellow mercenaries at the castle yields some results."
+        grows 10 dwelling_1, 10 dwelling_2, 5 dwelling_3
+}
+
+# hero at 35, 15, 0
+at 3 0x1a73e
+biography "Slash was an old drinking buddy of Crag Hack back in Enroth.  He came to Erathia to hide from constables who wanted to question him about some peasants with whom he had a falling out.  Once in Erathia he was promptly arrested for cheating at cards."
+
+# event at 23, 25, 0
+at 3 0x1ab63
+event for all once
+    message "From the looks of it, this town has been overrun with undead.  Scouts advise caution -- and a fair amount of troops backing you up -- upon entering."
+
+# event at 56, 62, 0
+at 3 0x1cbd6
+event for all once
+    message "The souls of the damned who are buried here rise up and attack!"
+    guards 200 skeleton_warrior, 150 wraith, 20 power_lich
+
+# event at 50, 62, 0
+at 3 0x1cc9c
+event for all once
+    message "\"Beware!\" one of the shipwrights tells you, visibly shaken.  \"I have seen undead suddenly rise up out of nowhere on the Island.\"  You flip him a few coins and thank him for the warning."
+    gives -10 gold
+
+# sign at 33, 15, 0
+at 3 0x1cdd8
+sign "Enroth Prison #520.  Current Occupant: Slash."
+
+# sign at 54, 58, 0
+at 3 0x1f70c
+sign "Death may lie and wait, and death may fly, but with passing eons even death may die.  Welcome to Death Head cemetery."
+
+# monster at 34, 16, 0
+at 3 0x1f82b
+monster 30 savage never_flees never_grows
+    identifier 798147779
+    message "It looks like these vampires killed the regular guards and are now eyeing the prisoner."
+
+# event at 19, 25, 0
+at 3 0x1fab3
+event for all once
+    message "The road to the east disappears into a bunch of litter and bones."
+
+# event at 51, 55, 0
+at 3 0x1fb6b
+event for all once
+    message "The souls of the damned who are buried here rise up and attack!"
+    guards 120 skeleton_warrior, 90 wraith, 10 power_lich
+
+at 3 0x207f1
+timed_events {
+    event "Sandro 4" day 1 for all humans
+        message "\"You have the Rib Cage!  Excellent work, Mister Hack\" Sandro says back in the Wingtail tavern.\n\n\"CRAG Hack,\" you correct the wizard wearily.\n\n \"Now for the final item I require.\"  Sandro pulls out a map and points to a region.  \"For this last task I have enlisted some former Erathian militia, now mercenaries, to assist you.  They have a Castle that will be your base of operation.  You are going to need their help, for the last item, The Shield of Yawning Dead, is in the hands of a Necromancer cult called the Hand of Death.  They took the shield from a vampire slayer who had finally met his match when he challenged these Liches.\"\n\n\"Not more undead!\" you groan.\n\n\"Just think your rewards at the end of this task and bring me back the Shield.  Not only will you become a rich man but once again you will be doing Erathia a great service,\" Sandro reminds you.  \"And one last thing.  Like the others you have battled, the Necromancers will lie to you.  Do not listen to them.\" \n\nAs you leave the tavern you think about all the lies you have encountered on Sandro's tasks.  Maybe you should collect your rewards BEFORE handing over the last artifact."
+    event "Captain meeting" day 1 for all humans
+        message "As you approach the castle Sandro indicated on your map, its captain rides out to greet you.  \"Hello! Sandro has told us of your coming and we will give you our full cooperation.\"\n\n\"Good. Tell me what you know of our mission.  We ride soon, and I want to know what lies ahead.\"\n\nThe mercenary captain nods and tells you about the Necromancers to the South.  \"The Hand of Death,\" as the cult is named, kept quietly to themselves until recently. However, soon after Sandro hired the captain, the Necromancers became more restless and started sending undead north."
+    event "Message from Hand of Death." day 15 for all humans
+        message "A message arrives from the Hand of Death: \"We know you have been sent by an acquaintance of ours and what it is you seek.  Be warned that the Shield of the Yawning Dead is our relic.  It has been a part of our graveyard for many years.  We have mobilized to stop you and will do so at all costs.\"  More lies, you think as you tear up the scroll, but still doubts remain.  Is Sandro the one who cannot be trusted?"
+    event "Sandro sends money." day 7 every 7 for all humans
+        gives 4000 gold
+        message "Sandro sends gold to help in your search."
+    event "Barricaded Hand of Death." day 28 for all humans
+        message "Scouts report the Hand of Death has barricaded their castles very effectively.  This cowardice annoys you to no end, but you decide the mission to capture the Shield is more important than taking the Necromancer castles."
+}

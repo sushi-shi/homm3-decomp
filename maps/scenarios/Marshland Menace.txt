@@ -1,0 +1,122 @@
+at 0 0x19f
+victory standard
+
+at 0 0x1a0
+loss standard
+
+at 0 0x509
+rumours {}
+
+# town at 54, 43, 0
+at 0 0x18b27
+town_events {
+    event "Build Citadel" day 4 for blue, orange, teal, pink computers
+        builds fort, citadel
+    event "Build Town Hall" day 2 for blue, orange, teal, pink computers
+        builds town_hall
+    event "Build Hordes" day 6 for blue, orange, teal, pink computers
+        builds dwelling_1, horde_1, dwelling_2, horde_2
+    event "Extra Critters" day 10 for red, blue, tan, green, orange, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2
+}
+
+# town at 40, 62, 0
+at 0 0x1b49e
+town_events {
+    event "Build Town Hall" day 2 for red, orange, teal, pink computers
+        builds town_hall
+    event "Build Citadel" day 4 for red, orange, teal, pink computers
+        builds fort, citadel
+    event "Build Creature Horde" day 6 for red, orange, teal, pink computers
+        builds dwelling_1, horde_1, dwelling_2, horde_2
+    event "Extra Low Critters" day 10 every 7 for red, blue, tan, green, orange, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2
+}
+
+# town at 24, 43, 0
+at 0 0x1b878
+town_events {
+    event "Build Town Hall" day 2 for tan, orange, teal, pink computers
+        builds town_hall
+    event "Build Citadel" day 4 for tan, orange, teal, pink computers
+        builds fort, citadel
+    event "Build Creature Hordes" day 6 for tan, orange, teal, pink computers
+        builds dwelling_1, horde_1, dwelling_2, horde_2
+    event "Extra Low Critters" day 10 for red, blue, tan, green, orange, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2
+}
+
+# town at 36, 13, 0
+at 0 0x1c47b
+town_events {
+    event "Gold" day 21 for orange, purple, teal, pink computers
+        gives 10000 gold
+    event "Extra Income" day 21 every 1 for orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Extra Critters" day 24 every 7 for orange, purple, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2, 8 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Build Townhall" day 2 for orange, purple, teal, pink humans computers
+        builds town_hall
+    event "Build Citadel" day 4 for orange, purple, teal, pink computers
+        builds fort, citadel
+}
+
+# town at 12, 7, 0
+at 0 0x1c683
+town_events {
+    event "Gold" day 21 for orange, purple, teal, pink humans computers
+        gives 10000 gold
+    event "Extra Income" day 21 every 1 for orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Extra Critters" day 18 every 7 for orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 8 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Build Townhall" day 2 for orange, purple, teal, pink humans computers
+        builds town_hall
+}
+
+# town at 52, 15, 0
+at 0 0x1c836
+town_events {
+    event "Gold" day 21 for orange, purple, teal, pink computers
+        gives 10000 gold
+    event "Extra Income" day 21 every 1 for orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Extra Critters" day 24 every 7 for orange, purple, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2, 8 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Build Townhall" day 2 for orange, purple, teal, pink humans computers
+        builds town_hall
+    event "Build Citadel" day 4 for orange, purple, teal, pink computers
+        builds fort, citadel
+}
+
+# town at 31, 38, 1
+at 0 0x1ca56
+town_events {
+    event "Build Town Hall" day 2 for green, orange, teal, pink computers
+        builds town_hall
+    event "Build Citadel" day 4 for green, orange, teal, pink computers
+        builds fort, citadel
+    event "Build Horde" day 6 for green, orange, teal, pink computers
+        builds dwelling_1, horde_1, dwelling_2, horde_2
+    event "Extra Low Critters" day 10 every 7 for red, blue, tan, green, orange, teal, pink computers
+        grows 14 dwelling_1, 8 dwelling_2
+}
+
+# town at 50, 14, 1
+at 0 0x1cc5f
+town_events {
+    event "Gold" day 27 for orange, purple, teal, pink humans computers
+        gives 10000 gold
+    event "Extra Income" day 29 every 1 for orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Extra critters" day 31 every 7 for orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 8 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+at 0 0x1dac6
+timed_events {
+    event "Day 1 Intro" day 1 for red, blue, tan, green, orange, teal, pink humans
+        message "Last night your three fellow Warlords broke the spell that kept the Keymaster Tents for the Border Guards hidden.  A huge magic storm raged all night and most of the morning.  As soon as the storm broke, you began receiving reports of monsters now guarding your mines and causing havoc in your lands.  Cursing your fellow Warlords, you rode out with your personal guard to reclaim your lands.  When finished, you are going to personally take out each and every one of the other idiot Warlords responsible for this mess.  And maybe, just maybe, whatever your forefathers locked into the Northern Swamps will stay there and leave you alone."
+    event "Extra Gold for CP's in Human start postions" day 8 for red, blue, tan, green, orange, teal, pink computers
+        gives 1500 gold
+}

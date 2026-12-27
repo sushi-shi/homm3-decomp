@@ -1,0 +1,441 @@
+# map 0
+at campaign 0x168
+scenario
+    colour tan
+    difficulty hard
+    region "Ordwald, your near neighbor, is the oldest lord in Nighon.  Age has started to effect the old warlock, but he is still able to beat off the other young lords.  Unlike the others, you have patiently waited for Ordwald to stumble before you move.  Last week, Ordwald slipped.  Time to take him down."
+    prologue video 33 music 4 "Ordwald.  I find the name distasteful.  This old man has held rich Nighon lands given to him by a much greater father.  He has squandered his time and done little to earn his stature.  I have stood in his shadow and by his borders too long.  His lands will be mine."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        building dwelling_3
+        artifact quiet_eye_of_the_dragon for mutare
+        creatures 12 harpy_hag for mutare
+    }
+
+# map 1
+at campaign 0x406
+scenario
+    after 0
+    colour tan
+    difficulty hard
+    region "Interrogation reveals Ordwald didn't personally defend his lands because he is seeking the fabled Vial of Dragon Blood. Unfortunately, Caomham and Preuet have also heard about the Vial. They will certainly follow you into the Deep Caverns after Ordwald if they can. You need to dispose of them first."
+    prologue video 34 music 7 "Ordwald is absent.  No wonder his lands were so easy to take.  It seems he has spent his life and his father's fortune in pursuit of the fabled Vial of Dragon Blood.  It is said to hold blood taken from the Dragon Father.  It is believed drinking it will transform the user into a sentient dragon.  Orwald isn't as stupid as I believed.  Still, he is old.  I will find him and the vial, but first, I must dispose of the young lords who have heard the news and nip at my heels."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts charm_of_mana
+    start red bonus {
+        artifact quiet_eye_of_the_dragon for mutare
+        artifact dragon_wing_tabard for mutare
+        creatures 4 medusa for mutare
+    }
+
+# map 2
+at campaign 0x780
+scenario
+    after 1
+    colour tan
+    difficulty hard
+    region "Whoever gains the Vial of Dragon Blood and drinks the Blood of the Dragon Father with transform into a Sentient Dragon.  You MUST beat Ordwald to the Vial and defeat its guardians.  Nothing else matters.  Nothing!"
+    prologue video 35 music 36 "I have found Ordwald.  He is close to the vial, but his conservative actions and slow thinking leaves the way open for me to surpass him.  As much as I must worry about Ordwald, I must consider the vial.  Once I have passed him, there is the vial, and no doubt, it will have guardians... dragon guardians."
+    keeps experience, primary_skills, secondary_skills, spells
+    artifacts dragon_scale_shield
+    start red bonus {
+        artifact endless_purse_of_gold for mutare
+        building dwelling_5
+        creatures 1 red_dragon for mutare
+    }
+
+# map 3
+at campaign 0x9e8
+scenario
+    after 2
+    colour tan
+    difficulty expert
+    region "Ordwald lied to three powerful Nighon Lords.  He told them, if they were to drink your blood they would also transform into dragons.  Now your old opponent Ordwald and three powerful lords block your access to the upper tunnels.  They want to kill you and drink your blood.  You plan to drink theirs."
+    prologue video 36 music 6 "I am successful.  Now Ordwald and his lacky's seek to slay me and drink my blood.  They believe it will transform them as the vial transformed me.  They will never drink my blood.  I will be the one to drink their blood."
+    epilogue video 37 music 0 "Ordwald is dead.  His lackeys are dead.  Their lands and riches belong to me.   Soon, all of Nighon will belong to me."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 2 crystal_dragon for mutare
+        creatures 3 faerie_dragon for mutare
+        creatures 6 black_dragon for mutare
+    }
+
+at 0 0x19a
+victory standard
+
+at 0 0x19b
+loss hero at 52, 58, 1
+
+at 0 0x1e8
+rumours {}
+
+# town at 18, 33, 0
+at 0 0x15a43
+town_events {
+    event "Recruits" day 47 for red, orange, purple, teal, pink humans
+        message "Additional recruits arrived here today."
+        grows 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 62, 57, 0
+at 0 0x15b0a
+town_events {
+    event "Reinforcements from Home" day 47 for red, orange, purple, teal, pink humans
+        message "Additional recruits arrived at Sinkhole Castle today."
+        grows 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 60, 30, 0
+at 0 0x15be3
+town_events {
+    event "Recruits" day 47 for red, orange, purple, teal, pink humans
+        message "Additional recruits arrived here today."
+        grows 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# seer's hut at 70, 53, 0
+at 0 0x17366
+seer
+    wants resources 13 sulfur, 17 crystal, 13 gems
+    proposal "I have a personal experiment which requires 13 Sulfur, 7 Crystal and 13 Gems.  If you or minions supply me with these items, I will give you a magic item.  I have devined this item will be useful in the next year or so on or around a Castle called No Quarter.  Bring me the resources and the item is yours."
+    reward artifact charm_of_mana
+
+# town at 24, 57, 1
+at 0 0x17f36
+town_events {
+    event "Recruits from home" day 47 for red, orange, purple, teal, pink humans
+        message "Additional recruits arrived at Harpy's Rock Castle today."
+        grows 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 54, 19, 1
+at 0 0x1801c
+town_events {
+    event "Recruits from home" day 47 for red, orange, purple, teal, pink humans
+        message "Additional recruits arrived at Dead Timber Castle today."
+        grows 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 21, 18, 1
+at 0 0x180f2
+town_events {
+    event "Add Townhall" day 2 for blue, orange, purple, teal, pink humans computers
+        gives -2500 gold
+        message "Help for Ordwald"
+        builds town_hall
+    event "Add Citadel" day 4 for blue, orange, purple, teal, pink humans computers
+        gives -5 ore, -2500 gold
+        message "Help for Ordwald"
+        builds fort, citadel
+    event "Add Mushroom Rings" day 6 for blue, orange, purple, teal, pink humans computers
+        message "Help for Ordwald"
+        builds dwelling_1, horde_1
+}
+
+# town at 54, 57, 1
+at 0 0x18289
+town_events {
+    event "Reinforcements from Home" day 47 for red, orange, purple, teal, pink humans
+        message "Additional recruits arrived at Death Kiss Castle today."
+        grows 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 59, 38, 1
+at 0 0x183d8
+town_events {
+    event "Recruits from home" day 47 for red, orange, purple, teal, pink humans
+        message "Additional recruits arrived here today."
+        grows 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# monster at 37, 38, 1
+at 0 0x18482
+monster 0 savage never_flees never_grows
+    identifier 3804731999
+    message "You see a nest of wild Red Dragons up ahead.  Do you wish to attack?"
+    gives 5 sulfur, 5 gems, 2000 gold
+
+# town at 37, 57, 1
+at 0 0x18567
+town_events {
+    event "Recruits from home" day 47 for red, orange, purple, teal, pink humans
+        message "Additional recruits arrived here today."
+        grows 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+at 0 0x1c513
+timed_events {
+    event "Day 1 Intro" day 1 for red, orange, purple, teal, pink humans
+        message "My spies have brought news; two young and hungry lords have launched near simultaneous attacks on Ordwald.  Surprisingly, they are doing well.  A year ago he would have easily beat off the young lords' attacks.  Ordwald must have lost his edge for them to do so well."
+    event "Day 1 Intro (con)" day 1 for red, orange, purple, teal, pink humans
+        message "The time is ripe to kick out the young upstart lords and seize the old warlock's lands. Ordwald's banner is blue, while the young lords are flying green and tan.  The time has come to advance my red banner.  The time has come to cull the weak."
+    event "War Diary Red Dragons" day 3 for red, orange, purple, teal, pink humans
+        message "War Diary:  Today my scouts reported a small group of wild Red Dragons have built a nest blocking the most direct route to Ordwald's remaining lands."
+    event "War Diary Green Lord" day 4 for red, orange, purple, teal, pink humans
+        message "War Diary:  My western scouts report Lord Caomham's green banner is flying over Harpy's Rock Castle.  Harpy Rock use to be one of Ordwald's castles."
+    event "War Diary Tan Lord" day 5 for red, orange, purple, teal, pink humans
+        message "War Diary:  This evening an out of breath scout reported Lord Preuet's tan troops have seized Ordwald's Dead Timber Castle.  Dead Timber is located to the north of Death Kiss Castle."
+    event "War Diary Upper Caverns" day 9 for red, orange, purple, teal, pink humans
+        message "War Diary:  My scouts say there are at least three castles in the upper caverns. The nearest is called Sinkhole; they don't know the names of the others or even exactly where they are located.  The Master of Scouts says there is some sort of random teleport system, which connects a series of upper level caverns."
+    event "War Diary Sage's Note" day 11 for red, orange, purple, teal, pink humans
+        message "War Diary:  Today I receive a note from a sage near Sinkhole Castle asking for a visit.  He apparently needs help with a personal matter and he is willing to pay for my help with something that will be useful to me in the near future.  I decided to visit or send an embassy when time allows.  Sages have been cryptic, but useful in the past."
+    event "War Diary Troops Need to Guard Homeland" day 36 for red, orange, purple, teal, pink humans
+        message "War Diary:  I received a message today from General Maih.  The neighboring Lords around my original holdings have finally noticed my invasion of Ordwald.  Miah says they are probing to see if they can take my lands while I am occupied here.  I know these Lords. If there is any sign of weakness they will swarm across the borders.  On the other hand none of the neighboring Lords have anything personal against me.  Strong castle garrisons and a strong home army under a competent general, like Maih, will deter an invasion.  I refuse to lose any land.  I'm going to send Maih some of the low-level recruits here to strengthen the home castle garrisons."
+    event "War Diary Town Revolts" day 14 for red, orange, purple, teal, pink humans
+        message "War Diary:  Today, a group of scouts reported that four of Ordwald's towns have revolted and are now neutral.  Apparently there were so few garrison troops, the occupants of the towns chased out the remaining troops.  Ordwald is known for a heavy hand with his subjects.  Still, now I wonder where are the troops that were guarding those towns?"
+    event "War Diary Missing Garrisons" day 20 for red, orange, purple, teal, pink humans
+        message "War Diary:  Ordwald has not yet been spotted.  Whatever his flaws, he is a powerful warlock and if all the missing garrison forces are with him, he should have a powerful army.  I've ordered the Master of Scouts to find him.  I don't want him launching a surprise attack on me or any of my other forces."
+    event "War Diary ?" day 56 for red, orange, purple, teal, pink humans
+        message "War Diary:  Strange, still no sign of Ordwald.  The Master of Scouts has not located him and cringes whenever I look at him.  The fool, he doesn't realize he does too good a job for me to make an example of him.   I'm starting to wonder if one of the young lords got lucky and actually had Ordwald assassinated."
+    event "War Diary Miah's extra recruits" day 42 for red, orange, purple, teal, pink humans
+        message "War Diary:  I received a message from Miah today.  The Lords surrounding my home lands have quit testing the home defenses.  Miah reports skirmishing around Lord Preuet's and Caomham's lands now.  If either was a fool enough to not leave an adequate defense they will pay for it now.  Miah thinks he can spare a few high level recruits now if I want them.  I sent an order allowing him to release the extra troops to me."
+    event "War Diary Recruits arrived" day 47 for red, orange, purple, teal, pink humans
+        message "War Diary:  The extra recruits arrived today.  I distributed then evenly over all of my new castles."
+}
+
+at 1 0x198
+victory standard
+
+at 1 0x199
+loss hero at 104, 105, 0
+
+at 1 0x1e7
+rumours {}
+
+# sign at 100, 100, 0
+at 1 0x2ee8b
+sign "Road to Castle Gloom Cave"
+
+# sign at 104, 107, 0
+at 1 0x3358e
+sign "To Upper Tunnels"
+
+# sign at 105, 1, 0
+at 1 0x335b2
+sign "To Upper Tunnels"
+
+# sign at 0, 100, 0
+at 1 0x33612
+sign "To Upper Tunnels"
+
+# quest guard at 62, 70, 1
+at 1 0x33fe3
+quest_guard
+    wants artifacts charm_of_mana
+
+at 1 0x34940
+timed_events {
+    event "Intro" day 1 for red, blue, orange, purple, teal, pink humans
+        message "The Vial of Dragon Blood will give me the edge I need to force my way into the ranks of powerful Nighon lords.  To get the Vial I need to defeat the Vial's guardians or Ordwald or both.  I also have to prevent Lords Caomham and Preuet from following me and attacking from behind when I seize the Vial.  Finally, I am loath to yield anything of mine.  Having any of my lands taken while pursuing the Vial would be... annoying.  My current armies should be sufficient to hold Rauric and Ordwalds old lands, especially if I leave all my magic items, except the Charm of Mana, with my generals."
+    event "Intro (con)" day 1 for red, blue, orange, purple, teal, pink humans
+        message "General Miah will mop up the last resistance in Ordwald's old lands and then rebuild the castle defenses and local garrisons.  General Sengana will assume command of my home guard, castles, and garrisons.  When the word gets out about the Vial of Dragon Blood, the borderlands are going to be crawling with Nighon Lords looking for it.  While Miah and Sengana slow down the other Nighon Lords, I will take a small force, establish a base camp near the access to the Deep Caverns and drive Caomham and Preuet from the area so they can't follow me.  Meanwhile my scouts will locate Ordwald.  Once Caomham and Preuet are defeated, I'll follow Ordwald to the Vial and take it for myself."
+    event "Charm of Mana" day 3 for all humans
+        message "War Diary:  I kept the Charm of Mana, a worthless trinket if I've ever seen one, because the Seer near Sinkhole Castle seemed to think I would need it in the near future.  I hope so for his sake.  If it doesn't prove useful before too long, I'll have him hung."
+    event "No Quarter Scouting Report" day 6 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  My scouts found a second Dungeon Castle called No Quarter to the northwest of Gloom Lake.  There is still no sign of Lords Caomham and Preuets forces."
+    event "Tan Lord Scouting Report" day 10 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  Some of my scouts found Lord Preuet's base.  His troops are flying a tan banner and he has apparently seized a castle to the west called Dank Rock.  Dank Rock appears to be his base of operations."
+    event "Green Lord Scouting Report" day 14 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  Several days ago, scouts spotted Lord Caomham's green bannered troops at a castle called Fetid Cavern.  Fetid Cavern is apparently a few days northeast of Gloom Lake."
+    event "Questgate Scouting Report" day 16 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  Today, the Master of Scouts reported a strange Border Guard who will only let one pass with a Charm of Mana.  The scouts say the Border Guard is located though the subterranean gate near No Quarter Castle.  I guess I won't have to hang the Seer after all."
+    event "Dead Scout" day 27 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  I had to kill a scout today.  He was whining about being outnumbered 2 to 1.  I overheard him talking and came up behind him.  My form was excellent, I got a clean behead with the head falling right on top of his body.  I then explained 2 to 1 meant twice as much loot.  That cheered the troops up."
+    event "Tactics" day 23 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  It will be a lot harder to take out Preuet and Caomham if they were smart enough to have allied.  I don't think they are allied, though.  They are probably each hoping the other Lord will hurt me and himself enough that they will have an easy victory over both of us.  This should give me the initiative.  If they aren't allies, I'll take out first one then the other and avoid fighting them both at once."
+    event "Ordwald's Forces" day 39 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  My scouts have located some of Ordwald's forces in the Deep Caverns.  From the interrogations, I know he doesn't know the exact location of the Vial of Dragon Blood.  Still, I can't let him get too far ahead of me.  I need to finish here and move on."
+    event "The Heat is On" day 54 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  I received word from General Miah today.  The word is out along the Nighon borderlands that Ordwald, Caomham, Preuet, and myself are after the Vial, but no one knows where we are.  Miah has repulsed numerous probes and several recons in force from other border lords.  They're not trying to take land, he says, they are looking for information."
+    event "Matter of Time" day 69 for red, blue, orange, purple, teal, pink humans
+        message "War Diary:  Miah reports the border lords have changed tactics.  They are flooding the area with scouts.  He has caught dozens of them, but thinks it is just a matter of time before they discover my base of operations.  Apparently, Caomham and Preuet lands are being overrun.  Maybe I'll send condolences."
+}
+
+at 2 0x1a4
+victory artifact vial_of_dragon_blood or_standard computers
+
+at 2 0x1a9
+loss hero at 98, 100, 0
+
+at 2 0x1f7
+rumours {
+    rumour "Rust Dragons" "Supposedly somewhere in the Deep Caverns are a new type of Dragon called a Rust Dragon.  This dragon is supposed to be more powerful than a Black Dragon."
+    rumour "Crystal Dragon" "There is said to be a strange type of Dragon guarding a great treasure in the Deep Caverns.  The dragon is supposedly made of crystal."
+}
+
+# hero at 33, 25, 0
+at 2 0x30749
+biography "His father gave him a warrior's name, but Ordwald rejected the warrior's arts and turned to magic.  He is an old, but powerful, warlock in a land where lords almost never live long enough to grow old."
+
+# event at 88, 50, 1
+at 2 0x30c16
+event for red, tan, green, orange, purple, teal, pink once
+    message "A group of returning scouts report Ordwald and his armies are near.  The scouts report Ordwald's main base camps are through the Subterranean Gate.  The Vial of Dragon Blood must be on the other side of the gate."
+
+# quest guard at 18, 22, 1
+at 2 0x31741
+quest_guard
+    wants defeated_monster 1893023326
+    proposal "The White Belted Knights of Erathia guard this tower.  They will only let one of their own pass.  To join the order, you must first defeat the Ghost Dragons of the northwestern underground region."
+    progress "The White Belted Knights still will not let you pass, so you have not conquered the Ghost Dragons of the northwestern underground region."
+    completed "News of your defeat of the Ghost Dragons of the northwestern underground region travelled quickly.  Do you wish to pass, newest of the White Belted Knighst?"
+
+# quest guard at 29, 13, 1
+at 2 0x319e4
+quest_guard
+    wants defeated_monster 1893023324
+    proposal "The Green Belted Knights of Erathia guard this tower.  They will only let one of their own pass.  To join the order, you must first defeat the Green Dragons of the northwestern underground region."
+    progress "The Green Belted Knights still will not let you pass, so you have not conquered the Green Dragons of the northwestern underground region."
+    completed "News of your defeat of the Green Dragons of the northwestern underground region travelled quickly.  Do you wish to pass, newest of the Green Belted Knights?"
+
+# quest guard at 36, 15, 1
+at 2 0x31cb2
+quest_guard
+    wants defeated_monster 1893023329
+    proposal "The Gold Belted Knights of Erathia guard this tower.  They will only let one of their own pass.  To join the order, you must first defeat the Gold Dragons of the northwestern underground region."
+    progress "The Gold Belted Knights still will not let you pass, so you have not conquered the Gold Dragons of the northwestern underground region."
+    completed "News of your defeat of the Gold Dragons of the northwestern underground region travelled quickly.  Do you wish to pass, newest of the Gold Belted Knight?"
+
+# quest guard at 26, 30, 1
+at 2 0x31ed9
+quest_guard
+    wants defeated_monster 1893023328
+    proposal "The Red Belted Knights of Erathia guard this tower.  They will only let one of their own pass.  To join the order, you must first defeat the Red Dragons of the northwestern underground region."
+    progress "The Red Belted Knights still will not let you pass, so you have not conquered the Red Dragons of the northwestern underground region."
+    completed "News of your defeat of the Red Dragons of the northwestern underground region travelled quickly.  Do you wish to pass, newest of the Red Belted Knights?"
+
+# quest guard at 32, 32, 1
+at 2 0x320fb
+quest_guard
+    wants defeated_monster 1893023330
+    proposal "The Black Belted Knights of Erathia guard this tower.  They will only let one of their own pass.  To join the order, you must first defeat the Black Dragons of the northern underground region."
+    progress "The Black Belted Knights still will not let you pass, so you have not conquered the Black Dragons of the northern underground region."
+    completed "News of your defeat of the Black Dragons of the northern underground region travelled quickly.  Do you wish to pass, newest of the Black Belted Knights?"
+
+# quest guard at 40, 22, 1
+at 2 0x32305
+quest_guard
+    wants defeated_monster 3590060698
+    proposal "Evil spirits guard this tower.  They will only let you pass if you defeat the Faerie Dragons of the northwestern underground region."
+    progress "You may not pass until you defeat the Faerie Dragons of the northwestern underground region."
+    completed "A bargain is a bargain.  Do you wish to pass?"
+
+# quest guard at 41, 31, 1
+at 2 0x3244b
+quest_guard
+    wants defeated_monster 3590060699
+    proposal "Monsters with blood dripping from their eyes guard this tower.  They will only let pass the one who defeats the Rust Dragons of the northern underground region."
+    progress "You may not pass.  Go defeat the Rust Dragons of the northern underground region to pass."
+    completed "Word of your defeat of the Rust Dragons traveled quickly.  Do you wish to pass now?"
+
+# Pandora's box at 8, 22, 1
+at 2 0x328cd
+box
+    message "The caverns here seem to have grown around an ancient ornate box."
+    guards 30 red_dragon, 22 black_dragon, 16 rust_dragon, 14 crystal_dragon, 18 faerie_dragon, 26 gold_dragon, 36 green_dragon
+    artifacts vial_of_dragon_blood
+
+# quest guard at 7, 21, 1
+at 2 0x32978
+quest_guard
+    wants defeated_monster 3590060700
+    proposal "The spirits of legendary knights guard this tower.  They will only let pass one who is worthy.  To prove your worth, you must first defeat the Crystal Dragons of the northern underground region."
+    progress "You have not yet proved your worth.  Go defeat the Crystal Dragons of the northern underground region.  Only then may you pass."
+    completed "We have received word of the defeat of the Crystal Dragons.  Kindred spirit, do you wish to pass?"
+
+# seer's hut at 87, 70, 1
+at 2 0x32df7
+seer
+    wants defeated_monster 903858184
+    reward artifact dragon_scale_armor
+
+# event at 5, 6, 1
+at 2 0x34381
+event for red, tan, green, orange, purple, teal, pink once
+    message "War Diary:  Some of my scouts report they have discovered strange types of Dragons.  I'll have to see if I can recruit some for myself, when this campaign is over."
+
+at 2 0x345ef
+timed_events {
+    event "Intro" day 1 for red, tan, green, orange, purple, teal, pink humans
+        message "I always thought I would be a powerful noble one day.  Taking Rauric's Lands was only the first step.  But I thought it wouldn't be possible 'til I was old, like 26 or 27.  The Vial changes all my calculations.  Whoever transforms into the Dragon will be able to muscle into the highest ranks of Nighon nobility."
+    event "Intro (cont)" day 1 for red, tan, green, orange, purple, teal, pink humans
+        message "General Miah will take command of the troops in my old staging area (and new castles) near the access to the Deep Caverns.  He should be able to make things tough on any Lords trying to follow me, by raiding them, killing their scouts, laying false trails and stomping any overly bold Lords.  Meanwhile I'll take a small force and setup a camp in the Deep Caverns near where my scouts saw some of Ordwald's troops.  A small force should be able to slip in without being noticed by anyone."
+    event "Scouting Report 1st Castle" day 2 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  Today some of my scouts reported Ordwald's troops hold a castle to the West.  They are flying a blue banner.  They say there are four passages leading to the castle.  Wild monsters block each passage.  The scouts don't believe my forces have been spotted yet."
+    event "Campaign Journal 1" day 5 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  I imagine Ordwald's troops near here are picket or screening troops.  As soon as I take them out he'll know I'm in the Deep Caverns.  Getting the Vial first is why I'm here, but I don't think Ordwald is going to let me walk up and take it without a fight."
+    event "Scout Report River" day 17 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  Today my scouts reported that further on to the west past the first enemy castle and a border guard is an underground river.  The river appears to be the only exit from these series of caverns.  My Master of Scouts is convinced Ordwald's armies passed through here about 6 to 8 months ago."
+    event "Campaign Journal 2" day 31 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  I talked to the castle's Barkeep the other day.  After tossing him a few gold and tickling him under his chin with my dagger, he told me an interesting story.  Apparently there are rumors of a new type of dragon called a \"Fay\" or \"Faerie\" Dragon.  They apparently have the soul of a leprechaun "
+    event "Campaign Journal 2 (cont) " day 31 for red, tan, green, orange, purple, teal, pink humans
+        message "and the power of a normal dragon.  I was fascinated.  I love my Red and Black Dragons and even the Green and Gold ones respond well to me (too bad they live in the Bright Lands).  I wonder if my affinity would work with these Fairy Dragons?"
+    event "Campaign Journal 3" day 38 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  Certain resources seem scarce in this part of the Deep Caverns.  I haven't been able to locate any Gem or Crystal mines.  No sulfur dunes either, but at least the dungeon castles have resource silos.  I hate having to deal with Merchants.  I'd kill them all, but then who would trade with me?"
+    event "Campaign Journal 4" day 63 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  I've been thinking about the magical plain areas containing trees and other Bright Land things.  I wonder if I could relocate some Green or Gold Dragons into those areas.  It would be some consolation for these areas' hideous green color.  Plants should be brown not green."
+    event "Campaign Journal 5" day 74 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  I have to wonder if the Father of All Dragons may have once lived in the Deep Caverns.  That would be a worthy quest - finding the Father of Dragons.  I think he might still live, maybe sleeping through the eons.  It could be something I do when I get old."
+    event "Campaign Journal 6" day 84 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  Good commanders have to plan for all the things that might happen.  That way whatever happens, you can still win or at least survive your defeat.  Rauric did not understand that.  Which is why I killed him so easily and took his lands.  If Ordwald gets the Vial first, I may be forced to flee Nighon."
+    event "Campaign Journal 7" day 99 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  Miah sent a message that three powerful Nighon Lords are heading for the Borderlands.  Apparently, they have heard about the Vial.  I can't win if I get caught between them and Ordwald, unless I have the Vial.  Still, it will take time for them to find the way down here and find me."
+    event "Scout report prison" day 24 for red, tan, green, orange, purple, teal, pink humans
+        message "War Diary:  My scouts found a prison along the river today.  A warlock named Alamar is imprisoned there.  He is willing to join the side of anyone who frees him.  He says he will also contribute his Endless Bag of Gold to his rescuer."
+}
+
+at 3 0x167
+victory standard
+
+at 3 0x168
+loss hero at 55, 53, 1
+
+at 3 0x1be
+rumours {}
+
+# sign at 107, 2, 0
+at 3 0x2c2d7
+sign "To the Surface Tunnels"
+
+# sign at 5, 107, 0
+at 3 0x2d42d
+sign "To Upper Tunnels"
+
+# event at 72, 58, 1
+at 3 0x31d7a
+event for red, tan, green, pink once
+    message "Reinforcements arrive from your lands in the Deep Caverns."
+    creatures 27 troglodyte, 12 harpy, 10 beholder, 6 medusa, 3 minotaur, 3 manticore
+
+# sign at 62, 58, 1
+at 3 0x33116
+sign "To the Deep Caverns"
+
+at 3 0x33275
+timed_events {
+    event "Intro" day 1 for red, tan, green, pink humans
+        message "Defeating the Lords blocking your access to the surface tunnels and the Nighon borderlands will prove my power to the rest of the Nighon Lords.  You find yourself laughing with glee at the thought of the battles to come.  You pause to admire your beautiful new claws, and then roar for messagers to summon your best two Heroes from the prior campaign.  It's time to show the doubters I'm worthy to join the ranks of Nighon's powerful nobles.  So they want to drink my blood, do they?  I'll drink theirs!"
+    event "Campaign Journal 1" day 2 for red, tan, green, pink humans
+        message "War Diary:  Things are going according to plan.  I have established a base in the tunnels below my enemies and I don't believe they know I am here.  Locals say there are two more castles nearby.  I plan to quickly take them and then launch a surprise assault up through the subterranean gates."
+    event "Scout Report NW Castle" day 4 for red, tan, green, pink humans
+        message "War Diary:  Today the Master of Scouts reported his scouts found a neutral castle in the caverns to the northwest of our starting castle.   They're still searching for other castles."
+    event "Scout report SE Castle" day 5 for red, tan, green, pink humans
+        message "War Diary:  My scouts have located another neutral castle to the southeast from my starting castle."
+    event "Campaign Journal 2" day 10 for red, tan, green, pink humans
+        message "War Diary:  A messager from General Miah, arrived today.  He has obtained information, which he believes to be true, that at least two of the lords blocking my access into Nighon have formed an alliance.  I would not be surprised if this is true.  None of the lords I'm fighting now are fools.  I'll beat them anyway.  It will just be harder and victory will be sweeter."
+    event "Campaign Journal 3" day 33 for red, tan, green, pink humans
+        message "War Diary:  I'm going to have to counter Ordwald's lies.  If people actually believe they can turn into a sentient dragon by drinking my blood, every Lord in the world is going to try to kill me.  The cleverest lies are the ones people want to hear."
+    event "Scout report Dragon Utopias" day 23 for red, tan, green, pink humans
+        message "War Diary:  A while back scouts located a Dragon Utopia to the northwest, near a subterranean gate.  A few days ago they found another Dragon Utopia located through a subterranean gate to the southwest.  The Dragon Utopia is a day or so east of the gate."
+    event "Campaign Journal 4" day 55 for red, tan, green, pink humans
+        message "War Diary:  Today I sent a message to General Miah to leak word to the borderlands that drinking my blood just makes people sick.  He's to spread rumors that I had some of my heroes' drink some of my blood and all it did was make them sick for a week or so.  The rumors will spread from borderlands to the rest of Nighon.  Hopefully they will make me less of a target."
+    event "Campaign Journal 5" day 43 for red, tan, green, pink humans
+        message "War Diary:  Today I sent a messager to the Sage by Sinkhole Castle.  I asked him to do some research to prove that you have to drink the blood of the Dragon Father, NOT my blood, to turn into a sentient dragon.  I offered him enough gold, he better prove it."
+    event "Campaign Journal 6" day 50 for red, tan, green, pink humans
+        gives -5 mercury, -5 sulfur, -5 crystal, -5 gems
+        message "War Diary:  I got a message back from the sage agreeing to do the research. Unfortunately, he requires some additional precious resources to conduct the research, blah, blah, blah.  FINE, he can have them!  If he asks for anything else, though, I will have him for supper!  My other lands can pay the gold, I'll pay the resource cost."
+    event "Scout Report Gold and Leprechaun" day 3 for all humans
+        message "War Diary:  My Master of Scouts reported the Subterranean Gate near Castle Bat Fang leads to an enchanted area with a Leprechaun and Gold Mine."
+    event "Scout Reinforcements from Deep Caverns" day 17 for red, tan, green, pink humans
+        message "War Diary:  My Master of Scouts had good news and bad news today.  The good news was a group of my forces from the Deep Caverns have arrived nearby to reinforce me.  The bad news is they can't reach me 'til some monsters are cleared from the road to the Deep Caverns.  Fortunately the road ends near Castle Bat Fang."
+}

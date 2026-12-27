@@ -1,0 +1,14 @@
+at 0 0x16b
+victory standard
+
+at 0 0x16c
+loss standard
+
+at 0 0x1c5
+rumours {}
+
+at 0 0x94f9
+timed_events {
+    event "Intro" day 1 for all humans
+        message "You dreamed of being a Lord when you were a child.  Now you have finally been given the chance to become a Border Lord.  To earn your title you must defeat two other young and upcoming heroes who want the title."
+}

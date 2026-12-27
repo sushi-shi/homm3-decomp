@@ -1,0 +1,29 @@
+at 0 0x143
+victory standard
+
+at 0 0x144
+loss standard
+
+at 0 0x17d
+rumours {}
+
+# event at 42, 37, 0
+at 0 0x18837
+event for red, blue, tan, green, purple, teal, pink once
+    message "Just looking at this place you realize that you are probably the first living creature to set foot here in centuries.  You shiver against the chill of dread that crawls up your spine."
+    morale -2
+    luck -2
+
+at 0 0x1b860
+timed_events {
+    event "FedEx for Computer (Player 5)" day 1 for orange, purple, teal, pink humans computers
+        gives 50 wood, 10 mercury, 50 ore, 10 sulfur, 10 crystal, 10 gems, 10000 gold
+    event "Intro Part 1" day 1 for red, blue, tan, green, purple, teal, pink humans
+        message "You have always lived a peaceful life, humbly coexisting with your neighbor in a modest coastal region of the world whose most interesting feature was that it was bordered by a deep, dreary marshland."
+    event "Intro Part 2" day 1 for red, blue, tan, green, purple, teal, pink humans
+        message "One day, much to everyone's surprise, a traveler emerged from the swamp, telling a tale not only of riches within the marsh, but of an even more fantastic land on the other side!  Eager to learn more, you sent scouts into the swamp, but they never returned."
+    event "Intro Part 3" day 1 for red, blue, tan, green, purple, teal, pink humans
+        message "At first you thought the scouts were lost, but then a thought occurred to you. Perhaps the land across the swamps was SO fantastic that the scouts refused to leave? You share your idea with your neighbor, and he agrees with you."
+    event "Intro Part 4" day 1 for red, blue, tan, green, purple, teal, pink humans
+        message "Before you quite realize what is happening, you find yourself agreeing to an alliance to seize these fantastic lands and divide them between you and your neighbor."
+}

@@ -1,0 +1,87 @@
+at 0 0x1d4
+victory standard
+
+at 0 0x1d5
+loss standard
+
+at 0 0x22e
+rumours {}
+
+# quest guard at 54, 81, 0
+at 0 0x33d09
+quest_guard
+    wants resources 15000 gold
+
+# quest guard at 9, 99, 0
+at 0 0x33d4e
+quest_guard
+    wants defeated_monster 3762778919
+
+# seer's hut at 51, 102, 0
+at 0 0x33d94
+seer
+    wants artifacts spellbinders_hat
+    reward artifact armageddons_blade
+
+# quest guard at 33, 54, 0
+at 0 0x34f5d
+quest_guard
+    wants resources 15000 gold
+
+# seer's hut at 14, 78, 0
+at 0 0x3564a
+seer
+    wants artifacts titans_gladius
+    reward artifact vial_of_dragon_blood
+
+# quest guard at 6, 66, 0
+at 0 0x35730
+quest_guard
+    wants artifacts titans_gladius
+
+# quest guard at 1, 67, 0
+at 0 0x35750
+quest_guard
+    wants artifacts spellbinders_hat
+
+# spell scroll at 41, 30, 0
+at 0 0x367c1
+scroll fly
+    message ""
+    guards none
+
+# spell scroll at 73, 32, 0
+at 0 0x367f7
+scroll fly
+    message ""
+    guards none
+
+# quest guard at 22, 68, 1
+at 0 0x39a34
+quest_guard
+    wants hero gelu
+
+# quest guard at 22, 65, 1
+at 0 0x39a6a
+quest_guard
+    wants hero dracon
+
+at 0 0x39bba
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Years of brutal bloodshed had finally ended.  Before, conquest had always been the first thing to come to one's mind when they wanted something.  It never occurred to anyone that a person might trade with another instead of fighting.\nThis morning your spies reported that all the other nations have something completely different in mind, and that is to save up resources for one final stretch of war.  So much for a peaceful ending!"
+    event "Sending messages" day 8 for all humans
+        message "The trade was going so peacefully!  You still have no idea why they must resort to war every time.  After briefly thinking of what you are to do, you come to the conclusion that if they agreed to peace once before then maybe, just maybe, they will do so again.  After quickly writing a message to the other lords you call for several messengers."
+    event "Lord Galan" day 18 for all humans
+        message "Lord Galan was the first to reply.  His message read, \"Lord Vitius, I hope this message finds you well.  I really have no quarrel with you personally; however, I do need the resources that are on your land.  Trade was getting way too costly for me and my people.  No hard feelings, Lord Galan. \"  Well, if any message was meant to aggravate you, this was definitely the one.  If Lord Galan wants war, then it's war he is going to get."
+    event "Faith" day 33 for all humans
+        message "The messages are beginning to arrive later and later.  Unfortunately, there is nothing that you can do to speed them up.  The other Lords must reply in their own time.  However, I don't have much faith in there ever being peace."
+    event "Lord Dusan" day 23 for all humans
+        message "The second to reply was Lord Dusan.  As you read the message from Lord Dusan, you feel anger swell up inside of you.  No one dares to speak to you that way!  After quickly burning the letter, you order every soldier to march.  These messages were not going as well as you would have liked."
+    event "Lord Haloruk" day 39 for all humans
+        message "That's twice you have been insulted!  Lord Haloruk will not get away with this!"
+    event "Lord Gloril " day 45 for all humans
+        message "This is outrageous!  Twice you have been insulted, and now this!  Your messenger's head was just found inside a basket on an abandoned horse.  It was your wife's brother, too!  You aren't especially sad he is dead, but your wife will not be pleased at this . It will probably be best to leave her a note about what has happened and step outside of the castle for a few days.  Maybe, just maybe, if you bring Lord Gloril's head back your wife will forgive you... somewhat."
+    event "Lord Ellian" day 55 for all humans
+        message "The last to reply was Lord Ellian.  Well, at least your messenger came back with his head intact.  Your wife probably would have come after you with an army of her own if she found out you had sent her other brother to deliver the message!\n\nYou look down to read the parchment.  \"Vitius,\" it begins, and you notice he didn't use the word \"Lord\" in his message.  Already it looks bad for you.  \"I am writing in response to your message, so I will make this brief.  NO, there cannot be peace.  You will give me all your lands and resources or you will surely die.\"\n\nThat being the last letter, you humbly say a prayer to the god of war, then call all the armies at your disposal to march.  Up until now you have been going easy on everyone, hoping they will change their minds and offer a peace.  Now you realize that it cannot be so.  Taking one last look at your castle, you begin to march upon the other Lords with your thoughts bent on death and destruction."
+}

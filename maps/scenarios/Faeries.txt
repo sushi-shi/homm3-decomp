@@ -1,0 +1,214 @@
+at 0 0x10b
+victory standard
+
+at 0 0x10c
+loss standard
+
+at 0 0x156
+rumours {
+    rumour "Food joke" "There's only one way to have a faerie. . . fried with some grilled onions, maybe some cayenne pepper."
+    rumour "Joke" "What do you get when you cross a small dog with a faerie?  A chihuownie!"
+    rumour "Whispers" "Whispers on the wind tell tale of a large cache of artifacts in the frozen north."
+}
+
+# monster at 2, 35, 0
+at 0 0x1c096
+monster 0 compliant never_flees
+    identifier 3192491385
+    message "\"Howdy boss.  Where do we sign up?  We wanna stomp faerie butt with you leading us.\""
+
+# sign at 3, 30, 0
+at 0 0x1c20e
+sign "The burning desert of Sharrahana"
+
+# event at 62, 26, 0
+at 0 0x1c76f
+event for red, blue, tan, green, orange, purple, pink once
+    message "As you approach the accursed land you hear a tittering of laughter in the brush.  Suddenly a flurry of fur whips past your face as hundreds upon hundreds of little pink bunnies run and flounce around your army and then disappear as soon as they appeared."
+
+# event at 5, 61, 0
+at 0 0x1c935
+event for red, blue, tan, green, orange, purple, pink once
+    message "Atop the walls of the castle are many elves readying pots of what appear to be boiling oil.  In reality, much to your chagrin, it is in fact several hundred gallons of maple syrup.  After the sticky substance is poured on your men, they open crates of feathers on you and begin clucking derisively."
+    morale -3
+
+# event at 37, 43, 0
+at 0 0x1cab2
+event for red, blue, tan, green, orange, purple, pink once
+    message "As your army arrives at the castle wall, you hear the sound of catapults.  You then watch in horror as your army is pelted with tomatoes, lettuce, corn, oatmeal, bat guano, chamberpot leavings, and other \"amusing\" ammunition.  As you pull a dead fish out of your ear you hear elven laughter."
+    morale -3
+
+# event at 18, 43, 0
+at 0 0x1cc28
+event for red, blue, tan, green, orange, purple, pink once
+    message "In the trees that line the road you see what appears to be an ambush waiting.  You order your archers to open fire and fill those rotten elves with arrows.  Upon closer inspection they are simply stuffed straw men with a note attached.  It reads \"HA HA!\""
+    morale -2
+    luck -2
+
+# event at 48, 33, 0
+at 0 0x1cd79
+event for red, blue, tan, green, orange, purple, pink once
+    message "As you approach up the road towards the castle, your army is assaulted by several hundred pink and white bunnies.  They jump and flounce all over you and then disappear into the woods as quickly as they appeared."
+    luck -3
+
+# event at 24, 32, 0
+at 0 0x1d18e
+event for red, blue, tan, green, orange, purple, pink once
+    message "What was that you just stepped in. . .?\nNevermind.  You don't want to know."
+
+# event at 28, 21, 0
+at 0 0x1d4fd
+event for red, blue, tan, green, orange, purple, pink once
+    message "Buried in the snow are several small shiny objects."
+    artifacts endless_bag_of_gold
+
+# event at 64, 71, 0
+at 0 0x1d585
+event for red, blue, tan, green, orange, purple, pink once
+    message "Hiding at the base of a mountain is a small hut where a hermit lives. He offers to teach you something about life if you just leave him alone."
+    skills basic learning
+
+# event at 0, 40, 0
+at 0 0x1d668
+event for all once
+    message "Hiding behind a bush is a timid elf.  You beat him senseless just for fun and then force him to tell you all he knows.  He teaches you something, but under duress."
+    primary 1 attack
+
+# event at 27, 56, 0
+at 0 0x1db89
+event for red, blue, tan, green, orange, purple, pink once
+    message "Sniff . . . Sniff . . . EWWWWWW!!!!!     @$&%?!#%^@~ Faeries!"
+
+# ocean bottle at 16, 20, 0
+at 0 0x1e530
+sign "You find a sprite trapped in a bottle.  You cackle in glee as you drown the little faerie."
+
+# event at 42, 63, 0
+at 0 0x1e5da
+event for red, blue, tan, green, orange, purple, pink once
+    message "A group of elven troops lay in ambush.  Big mistake."
+    guards 15 wood_elf
+    morale 1
+
+# event at 56, 66, 0
+at 0 0x1e689
+event for red, blue, tan, green, orange, purple, pink once
+    message "Several faerie troopers are fishing near the pond's edge.  As you approach they leap up and attack.  They appear to be guarding some kind of cart."
+    guards 10 wood_elf
+    artifacts inexhaustible_cart_of_ore
+
+# event at 55, 5, 0
+at 0 0x1e78c
+event for red, blue, tan, green, orange, purple, pink once
+    message "The entrance to this area reeks of death.  Such a happy feeling."
+    morale 1
+
+# event at 24, 39, 0
+at 0 0x1e89d
+event for red, blue, tan, green, orange, purple, pink once
+    message "You encounter a shepherd and his flock.  He begs you not to harm his sheep, but you feed your troops, disregarding his pleas for mercy.  Once you have fed your men, you have him impaled as after dinner entertainment."
+    morale 1
+
+# event at 34, 56, 0
+at 0 0x1ea35
+event for red, blue, tan, green, orange, purple, pink once
+    message "Lying in the road is a small bouquet of flowers that appears to have fallen off a cart.  You stomp on it to crush the rotten pretty flowers and are treated to a fine spray of mist that sparkles and makes your armor turn bright pink.  Off in the distance you hear the guffaws of highly amused faeries."
+    morale -1
+
+# event at 49, 47, 0
+at 0 0x1ebb4
+event for red, blue, tan, green, orange, purple, pink once
+    message "A small hairless dog with a hat on comes up and mutters something annoying sounding in a foreign tongue you do not comprehend.  A swift punt removes the annoying faerie dog from your sight."
+
+# event at 14, 30, 0
+at 0 0x1eeae
+event for red, blue, tan, green, orange, purple, pink once
+    message "A older elf sunning himself by the shore is found by you.  You beat him within an inch of his life . . . just because he is in your way.  Isn't evil fun?"
+
+# event at 38, 14, 0
+at 0 0x1efaa
+event for red, blue, tan, green, orange, purple, pink once
+    message "Crunching the snow beneath your hooves unveils a small tribe of Familiars frozen solid.  You thaw them out and they offer to join you."
+    creatures 30 familiar
+
+# monster at 7, 21, 0
+at 0 0x1f2fe
+monster 0 savage never_flees
+    identifier 3149699948
+    message "Admiring themselves in the shimmering crystals are a pack of centaur captains.  They barely acknowledge your presence as you approach.  Your slavering beasts barely at bay, you smile a wicked smile and crook a finger at the leader.  \"Come here foppish one.  I have a present for thee.\""
+
+# monster at 2, 10, 0
+at 0 0x1f455
+monster 0 savage never_flees
+    identifier 3149699949
+    message "\"Gods this place stinks.  Our queen has set us with the task to guard this no matter the cost.  Go away!\""
+
+# monster at 4, 17, 0
+at 0 0x1f4f8
+monster 0 savage never_flees
+    identifier 3149699950
+    message "\"Isn't this lake so pretty?\" the female centaur captain said batting her long eyelashes at you.  \"'Tis a shame that you pollute it so with your stinky lava ash.  You suck!  Get him guys.\""
+
+# monster at 13, 9, 0
+at 0 0x1f5ed
+monster 0 savage never_flees
+    identifier 3149699951
+    message "\"None shall pass,\" the centaur leader states stoutly.  His lower front legs are adorned with pink bands of some sort of stretchy fabric and about his neck are flowers arranged in a necklace.  His shirt is one of bright colors in a floral pattern."
+
+# monster at 10, 4, 0
+at 0 0x1f71d
+monster 0 savage never_flees
+    identifier 3149699952
+    message "\"We have been sent here to stop you, you evil baddie you,\" the centaur said while sticking out his tongue and making odd taunting noises."
+
+# event at 52, 34, 1
+at 0 0x22335
+event for red, blue, tan, green, orange, purple once
+    message "An old man comes up to you begging your help.  His family was kidnapped and dragged underground by troglodytes.  You laugh in his face and walk away as he drops to his knees, sobbing uncontrollably."
+    morale 1
+
+# event at 11, 10, 1
+at 0 0x225d0
+event for all once
+    message "The dank, dark dungeons are a pleasant welcome from all that sickening sunshine of the world above.  You can't wait to wrap your hands around the smooth throats of giggling faeries.  Ahh, the inhumanity."
+
+# event at 17, 49, 1
+at 0 0x22702
+event for red, blue, tan, green, orange, purple, teal once
+    message "Nestled among the stalagmites are several impish figures.  Cackling with glee they flounce around your head and dance in your trousers.  After about 2 seconds of this nonsense, you bellow out in rage and lay waste to the entire group of brownies.  This insult shall not go unpunished."
+
+# event at 26, 34, 1
+at 0 0x22fef
+event for all once
+    message "A troop of faeries protected by their big brother leaps out at you.  \"We is here to stop ya's.  Evil sucks eggs and so do you.  Die ya stinkin' evil bastich.\""
+    guards none, none, none, 1 faerie_dragon
+
+at 0 0x2316d
+timed_events {
+    event "Opening Text" day 1 for red, blue, tan, green, orange, purple humans
+        message "The secluded land of the Elves is weak and needs your brand of leadership . . . harsh and cruel.  They sit behind their mountains and forests and mock you.  Traverse the lands and gather your dark horde.  Crush those dirty rotten faeries beneath your boot!  Let no elf see the light of day again!"
+    event "Faerie Mooning Message" day 9 every 28 for red, blue, tan, green, orange, purple humans
+        message "The Faerie Queen sends you a message.  It reads \"Nyah Nyah!\" and features a charcoal sketch of a faerie mooning you."
+    event "Children Steal Food" day 13 every 28 for red, blue, tan, green, orange, purple humans
+        gives -50 gold
+        message "Several elven children sneak into your citadel and steal some food and a few coins."
+    event "Confetti Bomb" day 22 every 28 for red, blue, tan, green, orange, purple humans
+        message "A package is delivered that blows up in your face and covers you and your throne room in brightly colored confetti."
+    event "Dwarf" day 34 for red, blue, tan, green, orange, purple humans
+        message "A dwarf is captured sneaking into the castle.  He mentions surprises awaiting you when you assault their main castles."
+    event "Bunny Crate" day 37 every 28 for red, blue, tan, green, orange, purple humans
+        gives -5 wood, -5 ore, -1500 gold
+        message "A trader comes to town with several large crates in his wagon.  After he sets up shop, the crates open and out pour hundreds upon hundreds of cute little pink and white bunnies.  The damage caused in catching them is staggering."
+    event "Evil Stinks! banner" day 57 every 28 for red, blue, tan, green, orange, purple humans
+        message "The Faerie Queen sends you a banner that reads \"Evil Stinks!\""
+    event "Raining" day 67 for red, blue, tan, green, orange, purple humans
+        message "It begins raining . . . only on you!"
+    event "Rain Stops, Rose Petals Start" day 69 for red, blue, tan, green, orange, purple humans
+        message "It stops raining, but now rose petals are spontaneously dropping in your path wherever you walk.  How revolting."
+    event "Pixie Troublemaker" day 7 for red, blue, tan, green, orange, purple humans
+        message "A pixie flies up and throws a rotten tomato in your face and then flies away laughing.  Grasping her tightly, you squeeze, popping her little eyes from her head.  Growling, you stomp off to continue your campaign."
+    event "Petals Stop" day 72 for all humans
+        message "Suddenly this morning the rose petals ceased to fall at your feet as you walk, which was wonderful.  Finally, you can get back to your drab life of wondrous wickedness.  "
+    event "Astral Wizard" day 40 for all humans
+        message "While sitting in your throne room enjoying a cup of hot lava you are disturbed by the apparition of a sorcerer, obviously on the astral plane.  He begins trying to get you to change your ways.  Muttering a simple spell, you pluck him from the ether, rip his heart from his ribcage, and slowly eat it."
+}

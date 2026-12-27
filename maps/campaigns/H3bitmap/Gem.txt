@@ -1,0 +1,507 @@
+# map 0
+at campaign 0xd3
+scenario
+    colour green
+    difficulty hard
+    region "You have agreed to take command of the town of Clovergreen's militia and clear this area of the border of undead raiders."
+    prologue video 73 music 0 "It is hard to believe a year has passed since Archibald and his Necromancer allies were defeated, ending the Succession Wars.  In that time I have been living a nightmare, for I see the ghosts of the fallen all throughout Enroth.  I hope my former teacher, Amanda, is right.  I hope moving to a new land, to Antagarich, will still the ghosts of the war."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        resource 10 wood_and_ore
+        resource 8 crystal
+        building mage_guild_1
+    }
+
+# map 1
+at campaign 0x303
+scenario
+    after 0
+    colour green
+    difficulty hard
+    region "You have agreed to help a wizard's apprentice named Sandro.  Sandro's master, Ethric, needs an Amulet of the Undertaker to perform anti-necromancy research, but Ethric is an academician and Sandro is too inexperienced to go after the Amulet himself."
+    prologue video 74 music 0 "I have met a Wizard named Sandro who is conducting research to combat necromancy.  He is creating a magical amulet, which will ward off the undead and wants to pay me a large sum of gold to find the pieces he needs to construct it.  He seems to think me quite the mercenary."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        building blacksmith
+        resource 15 wood
+        primary 1 power for gem
+    }
+
+# map 2
+at campaign 0x565
+scenario
+    after 1
+    colour green
+    difficulty hard
+    region "Terek, Sandro's agent, managed to steal a Vampire's Cowl.  Unfortunately, on his way across the Border Lands bandits captured him.  You must ransom Terek and obtain the Cowl."
+    prologue video 75 music 0 "When I delivered the Amulet of the Undertaker to Sandro, he told me he had also hired a Barbarian named Tarek to locate another artifact, The Vampire's Cowl.  However, Tarek is long overdue and Sandro fears for his life.  From what I can see, bandits have captured Tarek and are holding him for ransom in an underground prison near the Deyja border."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        building town_hall
+        resource 15 wood
+        primary 1 defense for gem
+    }
+
+# map 3
+at campaign 0x7c7
+scenario
+    after 2
+    colour green
+    difficulty expert
+    region "The last item Gem needs to acquire for Sandro's master is very close to the Deyja border, maybe even inside the border.  The Deyjan Border Lords are not going to be happy with Gem's presence."
+    prologue video 76 music 0 "I begin my quest for the last item Sandro needs - the Dead Man's Boots.  Unlike the other artifacts, these may actually be inside Deyja, for the borders are in dispute.  One thing is certain: there will be several Deyjan Border Lords in the area, and they will not like me being there.  This is going to be a tough fight, but it will be worth it.  Important things are never free."
+    epilogue video 77 music 0 "Sandro has tricked me!  But to what purpose?  Why would he run off with the Dead Man's Boots without paying me?  Did he keep the money for himself?  Did he give Ethric the other artifacts?  He certainly couldn't have been an agent for Deyja - the undead troops I destroyed to get the artifacts were worth more than the artifacts themselves.  None of this makes sense!  I will have to write to Ethric in Bracada and tell Lord Fayette about this immediately."
+    keeps experience, primary_skills, secondary_skills, spells
+    start green bonus {
+        resource 4000 gold
+        resource 15 wood
+        resource 7 crystal
+    }
+
+at 0 0x192
+victory standard
+
+at 0 0x193
+loss hero at 18, 70, 0
+
+at 0 0x418
+rumours {}
+
+# gem
+at 0 0x488
+biography "Gem was one of the greatest Sorceresses that Enroth had ever seen, serving King Roland Ironfist during the Succession Wars.  Shortly after Roland had secured the throne of Enroth, Gem left for Antagarich."
+
+# town at 39, 21, 0
+at 0 0x16683
+town_events {
+    event "Extra Income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 500 gold
+}
+
+# town at 55, 10, 0
+at 0 0x1671d
+town_events {
+    event "Extra Income" day 15 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 1000 gold
+}
+
+# town at 54, 41, 0
+at 0 0x167f2
+town_events {
+    event "Extra Income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 500 gold
+}
+
+# town at 15, 14, 0
+at 0 0x1783a
+town_events {
+    event "Extra Income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 1000 gold
+}
+
+at 0 0x1a92f
+timed_events {
+    event "Intro" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Eight months ago my mentor, Amanda, told me of a device invented in Antagarich that might end the nightmares that have plagued me.  This invention, which she called a First Aid Tent, is capable of healing all manner of wounds.  I traveled from Enroth across the ocean to Antagarich and searched until I came to the town of Clovergreen, where I was able to purchase this wonder.\n\nFirst aid tents, I soon learned, were in great demand here.  Clovergreen lies in the Contested Lands between Erathia, AvLee and Deyja. Currently these lands are Erathian territory, but the Deyjan Necromancers were raiding over its border.  Since the Erathian military has been slow to respond to this threat, Clovergreen's Mayor Delino was raising militia troops but lacking an experienced commander to lead them."
+    event "Intro (cont)" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "When Delino learned I had been a general in the Enroth's Succession Wars, he summoned me to Clovergreen's Town Hall to discuss his plight.  He won my sympathy, and I agreed to command Delino's militia in a campaign to destroy the necromancers.  I do not relish going to war again, but the necromancers must be stopped before they devastate Erathia as they did Enroth."
+    event "Black Hair (Deleted Unless Gem gets her horse)" day 21 for blue, tan, orange, purple, teal, pink humans
+        message "One of my Centaurs approached me while we were setting up camp.  \"My Lady Gem,\" he asked \"Why is it you hair turns black before and during a battle?\"  The question took me by surprise.  I stared at him for a moment.  He fidgeted and began to back away.  \"I didn't mean to...\" I laughed.  \"No, it's alright.  I guess you wouldn't know.  Where I come from, most of the Sorcerers are raven haired.\"  Seeing confusion in his eyes, I explained, \"It's just to confuse our enemies.  So it's harder for observers to tell which Sorcerer is actually on the field.    Of course, there aren't any other Sorcerers that I know of in Antagarich.\"  I had to laugh at the look in his eyes.  Clear as mud obviously.  But I didn't get any more questions about my hair."
+    event "Rampart Castle" day 5 for blue, tan, green, orange, purple, teal, pink humans
+        message "Following Delino's advice, I based my armies at a pair of vacant Rampart Castles north of Clovergreen.  These castles are to me an odd combination of old and new. Some of the creatures living in these castles seem like old friends: the Dwarves, Elves and Unicorns.  I have also commanded Centaurs in the past, though they were archers, not lancers.  But I find it strange that Pegasi, Dendroids and Dragons also call these castles their home."
+    event "Necro Castles" day 13 for blue, tan, green, orange, purple, teal, pink humans
+        message "My Elven scouts have just reported there are two Necromancer castles to the North.  The raiders are based out of them, and as long as they hold these bases they will continue to come across the border.  Taking out the castles is the key to stopping the raids."
+    event "Necro Harvest" day 29 for blue, tan, green, orange, purple, teal, pink humans
+        message "I rode through a small hamlet yesterday, and I had a horrible sensation of deja vu.  A Necromancer had gone through the hamlet on a \"harvesting\" rampage.  That's when they kill a whole village and then raise all the bodies as skeletons or zombies.  The only bodies they can't use are the small children because their bodies are too small.\n\nPeople aren't the only casualties, of course.  With their masters dead, all the penned animals would eventually die of starvation or thirst."
+    event "Nightmare" day 32 for blue, tan, green, orange, purple, teal, pink humans
+        message "I was with a small patrol traveling in the forest in the hour before dusk becomes true night. Bats swooped in the evening air chasing insects.  Suddenly they flew with more purpose, surrounded us, and transformed into Vampire Lords.\n\nSprites screamed, elves shouted.  Skeletal hands reached from the earth and pulled down my horse.  On my knees, I pulled lightning down from the sky to blast the Wights swarming my Dwarves.  The Unicorns charged, impaling Vampire Lords with their horns.  Just feet away, a Skeleton slew one of my Druids.\n\nThe sky exploded into light as my Phoenix swooped with fire running down their wings to char the remaining Vampires and Skeletons.  The Necromancer cast a final spell and turned to flee."
+    event "Nightmare (cont)" day 32 for blue, tan, green, orange, purple, teal, pink humans
+        message "I rolled from my cot shaking with anguish and rage.  This time the Necromancer would pay for the death, for the dead.  Bursting from my tent, I raised my hand to pull down lighting to stop the Necromancer from escaping, only to stumble with confusion at finding a sleeping camp.\n\n\"My Lady?\" asked a sentry, concerned.\n\n\"I had a dream\", I said. \"Just a...a dream.  A nightmare.  I'm fine.  Fine.\""
+    event "Meeting with Ranger (Clancy)" day 40 for blue, tan, green, orange, purple, teal, pink humans
+        message "Last night I met Clancy, a ranger hero who has a bond with Unicorns.  His Lord is an AvLee Border Lord named Fayette. We quickly befriended each other, and I told Clancy about my homeland Enroth and its Sorcerers while he told me about AvLee and its Druids and Rangers.  Clancy was apparently scouting the Contested Lands for Deejay incursions, though he didn't come out and directly say so.  I told him I was helping the Clovergreen Militia destroy undead raiders.  I'm afraid I expressed my distaste a bit too strongly."
+    event "Manda Dream" day 48 for blue, tan, green, orange, purple, teal, pink humans
+        message "I dreamed of Amanda last night.  She asked me how I liked Antagarich.  I told her I thought most of Erathia seem very crowded and, well, settled.  From what I have seen though, I like the countryside of the Contested Lands, but I don't like the way the Erathian Lords seem to neglect their people.  I also told Amanda what the Ranger Clancy had said about AvLee.  It sounded like a good place to live, very open and wild.  I like that.  I am also becoming very fond of the Rampart creatures, which make up most of AvLee's towns and troops."
+    event "Necro Harvest (cont)" day 29 for blue, tan, green, orange, purple, teal, pink humans
+        message "I buried the children and freed the animals, which were still alive.  The real horror is that the dead children are the lucky ones.  They have gone on to the afterlife.  The tormented souls of the adults are tied to their undead bodies, unable to rest until the body is destroyed.\n\nWHERE WAS THESE PEOPLE'S LORD TO DEFEND THEM?  These lands are supposed to be Erathian, and I have seen no sign of an organized force to oppose the Necromancers.  Don't they know the Necromancers won't stop harvesting until every single person is DEAD?"
+}
+
+at 1 0x1c7
+victory artifact amulet_of_the_undertaker or_standard computers
+
+at 1 0x1cc
+loss hero at 18, 60, 0
+
+at 1 0x452
+rumours {}
+
+# gem
+at 1 0x4f2
+biography "After her Deyjan raiders campaign, Gem agrees to help a wizard's anti-necromancy research by getting an Amulet of the Undertaker."
+
+# town at 57, 18, 0
+at 1 0x16a62
+town_events {
+    event "Extra Income" day 11 every 1 for red, blue, tan, orange, purple, teal, pink computers
+        gives 2500 gold
+    event "Extra Troops" day 17 every 7 for red, blue, tan, orange, purple, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Build Townhall" day 2 for all humans
+        builds town_hall
+}
+
+# town at 62, 42, 0
+at 1 0x16db4
+town_events {
+    event "Extra Income" day 18 every 1 for red, blue, tan, orange, purple, teal, pink computers
+        gives 1000 gold
+    event "Extra Creatures" day 24 for red, blue, tan, orange, purple, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3
+}
+
+# town at 37, 28, 0
+at 1 0x171d2
+town_events {
+    event "Extra Income" day 18 every 1 for red, blue, tan, orange, purple, teal, pink computers
+        gives 1000 gold
+}
+
+# event at 32, 5, 0
+at 1 0x190e3
+event for blue, tan, green, orange, purple, teal, pink once
+    message "Suddenly, the smell of death is overwhelming.  \"Ambush!\" screams one of your troops, pointing at the sky."
+    guards none, 20 bone_dragon, none, 20 ghost_dragon, none, 20 bone_dragon
+    morale 2
+
+# artifact at 39, 8, 0
+at 1 0x191c7
+artifact
+    message "Buried under the gems and gold of the Ghost Dragons' hoard you find the Amulet of the Undertaker."
+
+# monster at 38, 8, 0
+at 1 0x1923e
+monster 76 savage never_flees never_grows
+    identifier 3274476058
+    message "Despite the pleasant surroundings, the unmistakable odor of death permeates the area.  You see a group of Ghost Dragons ahead."
+
+# resource at 54, 64, 0
+at 1 0x19681
+resource 40
+    message "As you pick up the nugget, you suddenly realize the bulk of it is underground.  This nugget is huge!"
+
+# resource at 42, 20, 0
+at 1 0x19703
+resource 40
+    message "As you pick up the nugget, you suddenly realize the bulk of it is underground.  This nugget is huge!"
+
+# hero at 17, 60, 0
+at 1 0x19aa5
+biography "While Clancy is on leave from his duties as a General for Lord Fayette he decides to join Gem on her quest."
+
+# town at 10, 21, 0
+at 1 0x1a597
+town_events {
+    event "Extra Income" day 18 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 2500 gold
+    event "Extra Troops" day 24 every 7 for red, blue, tan, orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "Build Townhall" day 2 for all humans
+        builds town_hall
+}
+
+# town at 44, 59, 0
+at 1 0x1a7d6
+town_events {
+    event "Extra Income" day 18 every 1 for red, blue, tan, orange, purple, teal, pink computers
+        gives 1000 gold
+}
+
+at 1 0x1b047
+timed_events {
+    event "Intro" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "I told Clancy of my agreement to help a wizard's apprentice, Sandro, find an Amulet of the Undertaker for his master, Ethric.  Clancy stroked his beard approvingly when I said the Amulet was to be used for anti-necromancy research, and he surprised me by offering to help me with the quest."
+    event "Amulet Report" day 3 for all humans
+        message "According to Sandro, the Amulet of the Undertaker is located to the North Northeast of Clifftree Castle in a Ghost Dragon horde."
+    event "Liking the Rampart" day 11 for blue, tan, green, orange, purple, teal, pink humans
+        message "I am becoming to feel quite at home in the Rampart Castle.  I'm even starting to get accustomed to the dragons!  Actually, it's the Dendroids that make me a little uncomfortable.  Not them personally.  They're really quite friendly.  It's just that they remind me of a past I'd rather forget.  I haven't seen moving trees since I was a little girl."
+    event "Necro Near By" day 17 for blue, tan, green, orange, purple, teal, pink humans
+        message "My Elven scouts have just reported there is a Necromancer to the North East.  It appears he may be in the vicinity of the Amulet.  The scouts also informed me he is terrorizing and killing the locals.  I will lie to rest every tortured soul this Necromancer has locked in an undead body."
+    event "Ghost Dragons" day 28 for blue, tan, green, orange, purple, teal, pink humans
+        message "One of my Elven scouts talked to a local who said he saw a group of Ghost Dragons going through a Subterranean Gate several months ago.  Maybe the Ghost Dragons with the Amulet can be found underground!"
+    event "Visit from a Druid" day 33 for blue, tan, green, orange, purple, teal, pink humans
+        message "An old Druid appeared just as we were setting up camp last night.  He said he had heard much about me from both Mayor Dilino and Clancy and wanted to meet me.  There was something I instantly liked about him, and we wound up talking through the night.  He was quite interested in the differences between Sorcerer and Druid magic and especially curious about my teachers.\n\nI started to tell him about my instructor Amanda when I realized that he had her same calm and accepting eyes.  I surprised the Druid when I told him this, but I didn't feel comfortable enough to tell him much more about Amanda.  You never can be too careful with strangers these days, although we parted on good terms the next morning."
+    event "Saved a Hamlet" day 41 for blue, tan, green, orange, purple, teal, pink humans
+        message "This morning, screams brought us to a tiny hamlet.  A small roaming band of skeletons and zombies were attacking the villagers, but they were no match for my troops.  I rode down the last skeleton myself.  I knocked the skeleton down and trampled it again and again with my horse's hooves until all was left was a flattened pile of bone shards.  I swear I heard a sigh of relief as the skeleton's imprisoned soul was released to the afterlife.  However, my troops looked at me strangely afterwards."
+    event "Gold" day 49 for blue, tan, green, orange, purple, teal, pink humans
+        message "People are strange about gold.  If you don't let them give it to you, they don't know what to do and get upset.  I've gotten to the point where I just take it when they offer it to me - if they can afford it.  It's just easier that way.  I could tell Sandro wouldn't have known how to deal with me if I hadn't taken my payment; he was so certain he could buy my loyalty.  The funny thing is I would have helped his anti-necromancy research for free."
+    event "Letter from Sandro" day 21 for blue, tan, green, orange, purple, teal, pink humans
+        message "I received a very interesting letter from Sandro today.  Apparently he convinced his master I could be entrusted with the full story.  It seems that Ethric is doing more than just research.  He believes he has found a way to construct a necromancy suppressing artifact, but to do this he needs three lesser artifacts:  an Amulet of the Undertaker, a Vampire's Cowl and a pair of Dead Man's Boots.  Sandro offered me more gold to find the other two artifacts once I locate the Amulet."
+    event "Letter from Sandro (cont)" day 21 for blue, tan, green, orange, purple, teal, pink humans
+        message "I wrote back to Sandro that Ethric's project was a worthwhile one and promised to search for the two artifacts after finding the Amulet of the Undertaker.  After sending off the letter, I decided to look up Ethric upon the completion of my quests and persuade him to let me donate money towards his research.  I admire his values."
+    event "Message to Clancy" day 23 for blue, tan, green, orange, purple, teal, pink humans
+        message "I sent a message to Clancy telling him about Ethric's project and that I had promised to help Sandro find a Vampire's Cowl and a pair of Dead Man's Boots."
+    event "Message from Clancy" day 37 for blue, tan, green, orange, purple, teal, pink humans
+        message "Clancy sent me a message back saying he would also like to help Ethric but first needed the leave of his master, Lord Fayette.  Clancy thought Lord Fayette would allow him to help as long as we didn't do anything to upset the Erathians."
+    event "Intro (cont)" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "I replied I would be glad to have his company again as long as he understood this was my quest, not his.  He assured me he understood that quite well and then complimented me on my Clovergreen Militia campaign, making me laugh.  Flatterer!  Of course, what else would you expect from a man who can sweet talk unicorns?"
+}
+
+at 2 0x1e6
+victory transport vampires_cowl at 9, 11, 0 or_standard
+
+at 2 0x1ed
+loss hero at 24, 30, 0
+
+at 2 0x474
+rumours {}
+
+# town at 65, 26, 0
+at 2 0x16bc2
+town_events {
+    event "Extra Income" day 28 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 1000 gold
+}
+
+# town at 44, 62, 0
+at 2 0x17c9d
+town_events {
+    event "Extra Creatures" day 24 every 7 for red, blue, tan, orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 3 dwelling_6, 1 dwelling_7
+    event "Extra Income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 2000 gold
+    event "1 time Bonus Income" day 28 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 5000 gold
+    event "Build Townhall" day 2 for red, blue, tan, orange, purple, teal, pink humans computers
+        builds town_hall
+}
+
+# town at 16, 61, 0
+at 2 0x18529
+town_events {
+    event "Extra Income" day 28 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 1000 gold
+}
+
+# town at 64, 47, 0
+at 2 0x19fa7
+town_events {
+    event "Extra Creatures" day 24 every 7 for red, blue, tan, orange, purple, teal, pink computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 3 dwelling_6, 1 dwelling_7
+    event "Extra Income" day 21 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 2000 gold
+    event "1 time Bonus Income" day 28 for red, blue, tan, orange, purple, teal, pink computers
+        gives 5000 gold
+    event "Build Townhall" day 2 for red, blue, tan, orange, purple, teal, pink humans computers
+        builds town_hall
+}
+
+# quest guard at 54, 44, 1
+at 2 0x1ad71
+quest_guard
+    wants resources 40000 gold
+    proposal "A group of bandits man this tower.  They say, \"If you want Terek and his equipment, you have to pay his ransom of 40,000 gold.\""
+    progress "No 40,000 gold, no Terek."
+    completed "Terek is in the prison north of here.  His ransom is 40,000 Gold.  Do you wish to pay the ransom?"
+
+# artifact at 3, 17, 1
+at 2 0x1b4ef
+artifact
+    message "A group of Medusa is gathered around the artifact.  Do you wish to attack?"
+    guards none, 8 medusa, none, 4 medusa_queen, none, 8 medusa
+
+# artifact at 9, 29, 1
+at 2 0x1b56b
+artifact
+    message "A flock of Harpies are roosting above the artifact.  Do you wish to attack them?"
+    guards none, 10 harpy, none, 10 harpy_hag, none, 10 harpy
+
+# artifact at 18, 16, 1
+at 2 0x1b5f9
+artifact
+    message "A garden of statues warns of the temper of the Medusas guarding this artifact.  Do you wish to engage them?"
+    guards none, 1 medusa, none, 1 medusa_queen, none, 1 medusa
+
+# artifact at 22, 7, 1
+at 2 0x1b696
+artifact
+    message "Lots of Minotaurs and Manticores guard this artifact.  Do you wish to take the artifact from them by force of arms?"
+    guards none, 10 scorpicore, 10 minotaur, none, 10 minotaur_king, 10 manticore
+
+# artifact at 25, 17, 1
+at 2 0x1b73b
+artifact
+    message "Lots of Beholders possessively guard this artifact.  Do you wish to attack?"
+    guards none, 9 beholder, none, 8 evil_eye, none, 9 beholder
+
+# artifact at 23, 54, 1
+at 2 0x1b7b8
+artifact
+    message "A flock of Harpies are roosting above the artifact.  Do you wish to attack them?"
+    guards none, 10 harpy, none, 10 harpy_hag, none, 10 harpy
+
+# artifact at 29, 63, 1
+at 2 0x1b83a
+artifact
+    message "A group of Medusa surrounds this artifact.  Do you wish to attack?"
+    guards none, 8 medusa, none, 4 medusa_queen, none, 8 medusa
+
+# artifact at 22, 61, 1
+at 2 0x1b8ae
+artifact
+    message "Lots of Minotaurs and Manticores guard this artifact.  Do you wish to take the artifact from them by force of arms?"
+    guards none, 10 scorpicore, 10 minotaur, none, 10 minotaur_king, 10 manticore
+
+# artifact at 65, 31, 1
+at 2 0x1b953
+artifact
+    message "A group of Medusa is gathered around the artifact.  Do you wish to attack?"
+    guards none, 8 medusa, none, 4 medusa_queen, none, 8 medusa
+
+# artifact at 65, 23, 1
+at 2 0x1b9cf
+artifact
+    message "A flock of Harpies are roosting above the artifact.  Do you wish to attack them?"
+    guards none, 10 harpy, none, 10 harpy_hag, none, 10 harpy
+
+# artifact at 66, 28, 1
+at 2 0x1ba51
+artifact
+    message "Lots of Minotaurs and Manticores guard this artifact.  Do you wish to take the artifact from them by force of arms?"
+    guards none, 10 scorpicore, 10 minotaur, none, 10 minotaur_king, 10 manticore
+
+# artifact at 49, 52, 1
+at 2 0x1baf6
+artifact
+    message "Lots of sleeping Dragons surround this Relic.  Do you wish to challenge them for the artifact?"
+    guards none, 12 red_dragon, none, 8 black_dragon, none, 12 red_dragon
+
+at 2 0x1bbc2
+timed_events {
+    event "Intro" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "A Barbarian named Terek has located the Vampire's Cowl for Sandro.  Unfortunately, Bandits in the Contested Lands captured Terek on his way back from Deyja.   Terek convinced the bandits that his friends would pay handsomely for his return with his possessions intact.\n\nMy scrying has shown he is being held in an underground prison near the Deyjan border."
+    event "Scouting Report Rampart Towns" day 3 for blue, tan, green, orange, purple, teal, pink humans
+        message "A scouting party has located a neutral Rampart town to the north east of our starting base of operations."
+    event "Scouting Report Border Lord" day 19 for blue, tan, green, orange, purple, teal, pink humans
+        message "Apparently I made an impression on the Deyjan Border Lords.  My Elven scouts report the nearest Border Lord seems to be raising an army to challenge our presence near the border.  They suspect a Vampire Scout spotted us when we moved into this area of the Contested Lands."
+    event "Intro (cont)" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "I also received some good news today.  Clancy obtained permission from his Lord to help me find the other two artifacts.  Lord Fayette said it was all right with him as long as we didn't invade AvLee.  I believe the last part was a joke."
+    event "Another Harvested Village" day 11 for blue, tan, green, orange, purple, teal, pink humans
+        message "Today we rode through another small hamlet that had been \"harvested\" by a Necromancer about a month ago.  I buried what was left of the children's bodies.  There weren't any adults; they had all been raised as skeletons, I'm sure.\n\nI feel so old and tired and angry and unsettled when I see this type of thing.  I don't see how Erathia is going to retain the Contested Lands if they can't protect their people from this horror."
+    event "Sorting it out" day 30 for blue, tan, green, orange, purple, teal, pink humans
+        message "I was thinking about... things today.  Sometimes I just refuse to think about certain things, but it hurts too much, and, besides, I feel more settled now.  I don't think it's wrong to hate the Hateful or not forgive the Unforgivable.  What I think is wrong is to let that hating and unforgiving turn a person into the thing they hate or won't forgive.  I won't make that mistake again.  I won't be like them."
+    event "Dream from Manda" day 27 for blue, tan, green, orange, purple, teal, pink humans
+        message "I had another dream about Amanda last night.  I think the dreams are real, and she's communicating with me by magic.\n\nShe asked me how I was faring.  I told her I had recovered the Amulet for Sandro and agreed to help his master, Ethric, find a Vampire's Cowl and a pair of Dead Man's Boots.  Shaking with fury, I also told her about the 'harvesting,' and how I was trying to help the villagers in this area.  She just looked at me with her wise, calm eyes and advised me to be careful, very careful about what I was doing, and it wouldn't be like the last time."
+    event "Visit from Lord" day 38 for blue, tan, green, orange, purple, teal, pink humans
+        message "Clancy's Lord Fayette arrived today!  What a pleasant surprise!  He claimed he was on a \"Hunting Trip\" and winked at me.  This is the first chance I had to talk to him, and I liked him a lot.  We talked about the forest, animals and people.  Just before he left, he said he would like for me to think about joining the AvLee forces as a hero working for either him or another AvLee Lord.  He told me to send him a messenger with my thoughts on the matter in a few days"
+    event "Letter to Lord" day 42 for blue, tan, green, orange, purple, teal, pink humans
+        message "I wanted to write Lord Fayette right after his visit, but I forced myself to let some time pass.  I finally wrote him today that I would be happy to join his forces but needed to finish gathering the items Ethric wanted first.  I think he will understand.  I'll just have to wait and see."
+    event "Letter from Lord" day 50 for blue, tan, green, orange, purple, teal, pink humans
+        message "I received a letter from Lord Fayette today.  I had to open it right away.  It formally invited me to join his forces as a General as soon as my promise to Sandro was fulfilled.  He said some flattering things that made me laugh.  That elf lord is also a charmer.  It is going to be a pleasure working for him."
+    event "Another Harvested Village (cont)" day 11 for blue, tan, green, orange, purple, teal, pink humans
+        message "I must stay focused on my quest.  I found out very painfully I couldn't single-handedly rid the world of evil.  The best I can do is help others help themselves.  I gave Mayor Delino gold to help resettle people near Clovergreen, where the militia can protect them.  I gave him the rest of my coin to help support the militia.  The militia are all volunteers, but they still need weapons, equipment and supplies."
+}
+
+at 3 0x1db
+victory transport dead_mans_boots at 53, 16, 0 or_standard
+
+at 3 0x1e2
+loss hero at 54, 17, 0
+
+at 3 0x471
+rumours {}
+
+# seer's hut at 75, 3, 0
+at 3 0x18c85
+seer
+    wants creatures 25 ghost_dragon
+    proposal "I am a seer.  I have foreseen you will need the Sandals of the Saint.  I have a pair I am willing to give you in return for 25 Ghost Dragons.  She laughs when you grit your teeth.  \"You'll be back.\""
+    progress "No 25 Ghost Dragons?  Well then, no Sandals for you."
+    completed "At last, the 25 Ghost Dragons!  It took you long enough.  Here, take the Sandals.  Their aura of goodness sickens me."
+    reward artifact sandals_of_the_saint
+
+# town at 44, 42, 0
+at 3 0x19d0f
+town_events {
+    event "Extra Income" day 28 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 1000 gold
+    event "1 time bonus" day 15 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 3000 gold
+}
+
+# town at 60, 85, 0
+at 3 0x1a4d9
+town_events {
+    event "Extra Income" day 28 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 5000 gold
+    event "Extra Critters" day 31 every 7 for red, blue, tan, orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# quest guard at 3, 104, 0
+at 3 0x1bdf1
+quest_guard
+    wants artifacts sandals_of_the_saint
+    proposal "A powerful wizard owns this tower.  He refuses to let you pass unless you bring him the Sandals of the Saint."
+    progress "The wizard is adamant.  If you want to pass, bring me the Sandals of the Saint."
+    completed "The wizard agrees to let you by in exchange for the Sandals of the Saint.  Do wish to pass at this time?"
+
+# artifact at 2, 103, 0
+at 3 0x217ee
+artifact
+    message "In the middle of a small mountain glade sits a pair of Dead Man's Boots.  The hair rises on the back of your neck.  A gentle breeze carries the faint odor of decay.  Do you wish to pick up the Boots?"
+    guards 35 power_lich, 30 dread_knight, 30 vampire_lord, 25 ghost_dragon, 30 vampire_lord, 30 dread_knight, 35 power_lich
+
+# town at 74, 58, 0
+at 3 0x21967
+town_events {
+    event "Extra Income" day 28 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 2000 gold
+    event "Extra Critters" day 31 for red, blue, tan, orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "1 time bonus" day 21 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 5000 gold
+}
+
+# town at 26, 70, 0
+at 3 0x21ab6
+town_events {
+    event "Extra Income" day 28 every 1 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 2000 gold
+    event "Extra Critters" day 31 for red, blue, tan, orange, purple, teal, pink humans computers
+        grows 12 dwelling_1, 8 dwelling_2, 7 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+    event "1 time bonus" day 21 for red, blue, tan, orange, purple, teal, pink humans computers
+        gives 5000 gold
+}
+
+at 3 0x22306
+timed_events {
+    event "Intro" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Getting the Dead Man's Boots is not going to be easy.  From what my Elven scouts tell me, there are at least two Deyjan Border Lords in this area.  They are likely to react strongly to my presence this close to Deyja.\n\nI need to avoid being distracted by the Border Lords and keep driving for the Boots.\n\nOf course, it would be perfect if I can destroy some Deyjan troops and get the Boots at the same time."
+    event "Scrying the Boots" day 4 for blue, tan, green, orange, purple, teal, pink humans
+        message "I tried to scry the location of the Dead Man's Boots but could not divine anything useful.  My scrying abilities are more closely tied to living things.  However, according to Sandro, the Boots are in the possession of a Wizard south of here."
+    event "Another old Druid visit" day 20 for blue, tan, green, purple, teal humans
+        message "I had a surprise visitor this morning: the old druid I had spoken to a while ago.  Over breakfast he asked me to think about becoming a Druid.\n\nI was stunned for a moment, but then I shook my head and told him I was a Sorceress.  The old druid calmly took another bite and told me, from what he knew, being a Sorceress didn't necessarily prevent me from also being a Druid.  He left after breakfast, but before departing he gave me a book that he said would help me understand what being a Druid meant."
+    event "Manda's Reassurance" day 34 for blue, tan, green, purple, teal humans
+        message "I dreamed of Amanda last night and was happy to see her.  I told her everything about the Old Druid, his surprising offer and my conclusions after reading his book.  Amanda asked me what I felt about the Druid's offer.  \"Honored,\" I said after a pause."
+    event "Black Grip" day 12 for blue, tan, green, purple, teal humans
+        message "I am in my sixty-first year as a Sorceress.  Over time you learn to protect yourself and your troops from ill magic.  Every morning as the sun rises; I spend a few minutes scrying my troops for malignant magics."
+    event "Black Grip (cont)" day 12 for blue, tan, green, purple, teal humans
+        message "This morning I discovered half my troops had been afflicted with a spell.  It looked like a variation on a Necromancer spell I saw five years ago called Black Grip.  The spell rots its victims from the inside out.  Fortunately, I was able to remove the spell before we broke camp."
+    event "Book" day 23 for blue, tan, green, purple, teal humans
+        message "I am not as trusting as I once was.  After retrieving the book the old druid gave me, I thoroughly checked it for wards or spells.  I found nothing but a minor weather protection cantrip.  Perhaps I will read a little of it tonight."
+    event "Book II" day 31 for blue, tan, green, purple, teal humans
+        message "I finished reading the Druid Book last night.  I have been reading it slowly and thinking about what it says, and also what it does not say.  While there are differences in specifics, the core philosophies are virtually identical."
+    event "Manda's Reassurance (cont)" day 34 for blue, tan, green, purple, teal humans
+        message "\"Gem,\" Amanda replied, \"if our two philosophies are as similar as you say, it may be a good idea to join them.\"  I told her I couldn't.  I would feel so disloyal to her and my sister Sorceresses.  Amanda shook her head and told me to find out what type of oaths they would require before I made any decisions."
+    event "Decision" day 37 for blue, tan, green, purple, teal humans
+        message "I've been thinking about the old Druid's offer and what Amanda said.  I think I will ask what oaths are involved.  If there are no conflicting oaths then I will join the Druids, making a new home for myself here in Antagarich.  I'll send the old Druid a message today asking for a meeting where we can discuss what type of vows are required of Druids."
+    event "Druid Meeting" day 45 for blue, tan, green, purple, teal humans
+        message "I met with the old Druid this morning over breakfast.  I was honest with him.  I told him I was considering his offer to join the Druids, but I had deep concerns over the oaths required of me."
+    event "Druid Meeting (cont)" day 45 for blue, tan, green, purple, teal humans
+        message "He explained that each Druid wrote their own oaths, and by lunch we had worked out a set of oaths I was happy with.  Knowing what Amanda had said, I felt confident to allow the Old Druid to submit my oaths to the Druid High Council."
+    event "Manda Approval" day 49 for blue, tan, green, purple, teal humans
+        message "Amanda was in my dreams last night.  After we greeted each other I told her of my meeting with the old Druid and how I was able to work my old oaths into my new life here.  A part of me will always be a Sorceress, but I have evolved into a Druid, finally finding a new life for myself in Antagarich.  I asked Amanda to petition the other Sorcerers for dispensation to become a Druid."
+    event "Petition Approval/Closure" day 51 for blue, tan, green, purple, teal humans
+        message "Amanda appeared last night and told me my sister Sorcerers had approved my petition to join the Druids.  She hugged me and told me she thought this would be the \"New Beginning\" she had hoped I would find in Antagarich."
+    event "Message to Old Druid" day 52 for blue, tan, green, purple, teal humans
+        message "I sent the revised oath to the Old Druid this morning.  I told him there were some nuances in the revision I preferred.  I also told him I would like to finish this last quest for the Boots as a Sorcerer.  After that, if the Druid High Council has approved my vows, I would swear them on the next full moon.  I felt my heart lighten.  Soon I would be an AvLee hero and a Druid soon.  But first I had to get the Boots to Sandro."
+}

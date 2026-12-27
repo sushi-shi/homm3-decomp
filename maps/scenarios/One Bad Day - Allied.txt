@@ -1,0 +1,127 @@
+at 0 0x1da
+victory standard
+
+at 0 0x1db
+loss standard
+
+at 0 0x23c
+rumours {}
+
+# sign at 11, 13, 0
+at 0 0x10973
+sign "Do Not Enter"
+
+# sign at 15, 62, 0
+at 0 0x1099f
+sign "Do Not Enter"
+
+# sign at 48, 47, 0
+at 0 0x109bf
+sign "Do Not Enter"
+
+# sign at 70, 8, 0
+at 0 0x116ae
+sign "Do Not Enter"
+
+# town at 28, 19, 0
+at 0 0x12af2
+town_events {
+    event "Treasure" day 8 every 7 for all humans computers
+        gives 5000 gold
+        message "Collecting taxes has always makes you happier."
+}
+
+# seer's hut at 53, 6, 0
+at 0 0x12b9b
+seer
+    wants defeated_monster 754113626
+    proposal "Greetings, wanderer.  My name is Autena, and I was aware you were looking for me.  I will help you in your quest to create the Power of the Dragonfather, but you must first prove yourself worthy.  An Arena run by my brother is under siege by Rocs.  He had only young squires in the Arena when they attacked, and no one has tried to drive them off.  Destroy them, and I will give you the Crown of Dragontooth."
+    progress "I am sorry, but my brother is still trapped in the Arena.  Only when you have defeated the Rocs will I give you the Crown of Dragontooth."
+    completed "As I knew, you are truly worthy of wearing the Power of the Dragonfather.  Take the Crown of Dragontooth and continue on your journey.  I have heard rumors of a piece lying to the south in the lands of lava.  It is hidden in a place where few would tread, south of the Warrior's Tomb."
+    reward artifact crown_of_dragontooth
+
+# event at 32, 56, 0
+at 0 0x12f2b
+event for all once
+    message "I have waited here for ages wanting someone to fight me, but now I am too tired.  I will give you the Dragon Scale Shield.  There are rumors it is a small piece of the whole, the Power of the Dragonfather.  Good luck on finding it."
+    artifacts dragon_scale_shield
+
+# seer's hut at 72, 42, 0
+at 0 0x13073
+seer
+    wants resources 50 gems
+    proposal "Hello there, my friend.  My days of adventuring have long since passed away.  There is a mine not too far from that has gems, a precious resource I could use to live on.  In my old age it is difficult to collect these, though, so if you would give me, say, fifty I will give you the Dragon Wing Tabard in exchange.  "
+    progress "Oh my, that's simply not enough.  I need fifty gems, couldn't possibly survive on anything less than that."
+    completed "Excellent, now I have enough gems to properly retire on.  Give me the fifty gems, and I will give you the Dragon Wing Tabard.  Just in case you're wondering, this is an integral piece of the Power of the Dragonfather armor.  Without it you will not be able to create the powerful item.  Are you ready to exchange?"
+    reward artifact dragon_wing_tabard
+
+# seer's hut at 19, 45, 0
+at 0 0x13390
+seer
+    wants creatures 40 rogue
+    proposal "Greetings there, traveler.  I am Liladone, and my group has dwindled significantly.  Without anyone to work for me, I am just another common thug.  Do me a favor and recruit forty Rogues.  They're living not too far from here, but I lack the cash to hire them.  Do that, and we'll have a long chat about this Necklace of Dragonteeth I hear you're so hot after."
+    progress "Sorry, pal, but unless you provide me with forty Rogues I won't even bother to start the bargaining."
+    completed "Well, since you got them here in one piece and paid their fee, I won't try and get anything else out of you.  You release them into my house, and I'll give you this Necklace made of Dragonteeth.  What do you say?"
+    reward artifact necklace_of_dragonteeth
+
+# seer's hut at 14, 25, 0
+at 0 0x13680
+seer
+    wants level 10
+    proposal "I've always wanted to sit and chat with someone more experienced than I am.  If you reach rank 10 I'll sit with you and talk about what I know, and you can tell me what you know.  Not enough?  Then I'll give you this ring I've got hanging around.   Here, it's the Quiet Eye of the Dragon."
+    progress "Faugh!  You again!  Come back when you are level 10, as I told you."
+    completed "Great!  Let's sit and chat so we can get to know what the other does.  Are you willing to sit with me?  If you are, I'll give you the Quiet Eye of the Dragon."
+    reward artifact quiet_eye_of_the_dragon
+
+# artifact at 21, 19, 0
+at 0 0x138a7
+artifact
+    message "We are the Red Dragons who protect this ancient relic of our ancestors.  If you insist on trying to be a thief we will incinerate you with our deadly breath weapons.  Run, puny mortal, or face a quick but painful death."
+    guards 10 red_dragon, 10 red_dragon, 10 red_dragon, 10 red_dragon
+
+# event at 50, 31, 0
+at 0 0x139b4
+event for all once
+    message "After long hours of searching you have finally found the Dragonbone Greaves.  Carefully looking around for a sudden attack, you sigh in relief when there is none.  You put on the Greaves and hurry along your way."
+    artifacts dragonbone_greaves
+
+# event at 65, 35, 0
+at 0 0x13b91
+event for all once
+    message "You see some scale armor on the side of the road.  Reaching to pick it up, you are suddenly attacked by some very irate Green Dragons who don't want you to steal their property.  However, before you run away screaming, one of your mages realizes the truth and you turn to fight the wimps."
+    guards 5 lizardman, 5 lizardman, 10 lizardman, 10 lizardman, 10 lizardman, 5 lizardman, 5 lizardman
+    artifacts dragon_scale_armor
+
+at 0 0x13d43
+timed_events {
+    event "intro" day 1 for all humans
+        message "War has plagued this land for a long time.  Now after years and years the war was finally to come to an end with two marriages.  Things were going according to plan, or at least the parents' plan, until the children disappeared before their wedding day.  Now the parents are blaming each and have declared war once again."
+    event "Event - 2 Red" day 4 for red, tan, green, teal, pink humans
+        message "Your daughter Asrae has run off, and it is obviously Torilane's fault, for his son is a buffoon who your precious little girl couldn't possibly bear marrying.  The pig must have done something to hurt her after their meeting the night before.  You are sworn to seek vengeance on them both."
+    event "Event - 2 Blue" day 4 for blue, tan, green, teal, pink humans
+        message "Your daughter Altaldil has run off, and it is obviously Aguk's fault, for his son is a buffoon who your precious little girl couldn't possibly bear marrying.  The pig must have done something to hurt her after their meeting the night before.  You are sworn to seek vengeance on them both."
+    event "Event - 2 Orange" day 4 for tan, green, orange, teal, pink humans
+        message "Your son Cothim has run off, and it is obviously Manirapius's fault, for his daughter is the ugliest creature you've seen in a long time.  She must have fallen out of the top branch of the ugly tree and hit every branch on the way down.  No wonder your boy ran away - you almost did when you first saw her too!  Now you'll have to protect him by bashing Manirapius's skull in."
+    event "Event - 2 Purple" day 4 for tan, green, purple, teal, pink humans
+        message "Your son Boruk has run off, and it is obviously Bralak's fault, for his daughter is the ugliest creature you've seen in a long time.  She must have fallen out of the top branch of the ugly tree and hit every branch on the way down.  No wonder your boy ran away - you almost did when you first saw her too!  Now you'll have to protect him by bashing Bralak's skull in."
+    event "Event - 3" day 9 for all humans
+        message "Rumors have been circulating of something called the Power of the Dragonfather.  You have never heard of this before but think it might be useful in claiming your vengeance.  A few of your scholars are researching the name, as you aren't even sure what it is."
+    event "Event - 4" day 12 for all humans
+        message "The scholars have good news.  The Power of the Dragonfather is a combination artifact known for its glorious powers.  It can increase the wearer's abilities and render all creatures friendly to the wearer immune to up to fourth level spells.  Such an item must belong in your arsenal!  You send out scouts to find out where the necessary pieces are."
+    event "Event - 5" day 16 for all humans
+        message "The scouts have returned, and you now know where four pieces of The Power of the Dragonfather are.  The Crown of Dragontooth resides in a wise woman's hut, and her name is Autena.  The Necklace of Dragonteeth is hidden in Liladone's house.  Gwyad is holding the Quiet Eye of the Dragon.  Igata owns the Dragon Wing Tabard.  The others are scattered in various places, their exact locations not yet known."
+    event "Event - 6" day 19 for all humans
+        message "The location of the Dragonbone Greaves has been discovered.  If you go to the land of burning lava and stand behind the Idol of Fortune you will find them.  Or at least that's how the legend goes."
+    event "Event - 7" day 23 for all humans
+        message "Between the lands of Grass and Snow to the East the Dragon Scale Armor is hidden.  Rumor has it the Armor is guarded by Green Dragons, but others claim they are but an illusion.  Realizing it would be foolish to count on the illusion, you decide it best to send out heavily armed troops that way to get the armor."
+    event "Event - 8" day 26 for all humans
+        message "In a land of good fortune and four-leafed clovers lies the Red Dragon Flame Tongue, the ancient artifact created from the Tongue of the Grandfather Red Dragon.  You will have to use the monoliths to get to it and, once there, be prepared for quite a fight.  Red Dragons are not known to easily give up artifacts from their heritage."
+    event "Event - 9" day 30 for all humans
+        message "According to legend, the Warrior's Tomb located in the southern end of the ground made of hardened lava marks the place at which to turn to find the Dragon Scale Shield.  If you travel south along the coastline you will find the artifact.  No one has found it yet because there is no other reason to go there."
+    event "Event - 10" day 40 for all humans
+        message "The other lords are blaming you for all the troubles with their children.  Those brats are not your fault, and you've got problems with your own child.  This is exactly the reason you should be ruling all of the lands!  The others aren't competent enough to take on responsibility themselves."
+    event "Event - 11" day 47 for red, blue, tan, green, teal, pink humans
+        message "Your daughter appeared today with a young man on her arm.  She has married this ruffian and is already pregnant.  Obviously he doesn't care one whit for her, otherwise he wouldn't have told you they would choose to live in poverty rather than be apart.  No knowing what else to do, you hide the two in the castle and hope the other lords won't learn of this embarrassment."
+    event "Event - 11" day 47 for tan, green, orange, purple, teal, pink humans
+        message "Your son appeared today with a young woman on her arm.  He has married a peasant girl, who is already pregnant.  Obviously she doesn't care one whit for him, otherwise she wouldn't have told you they would choose to live in poverty rather than be apart.  No knowing what else to do, you hide the two in the castle and hope the other lords won't learn of this embarrassment."
+}

@@ -1,0 +1,57 @@
+at 0 0x1d7
+victory standard
+
+at 0 0x1d8
+loss standard
+
+at 0 0x4d9
+rumours {}
+
+# town at 20, 17, 0
+at 0 0x18201
+town_events {
+    event "Trading Post" day 1 for all humans computers
+        message "As a gesture of good will, your ally builds a Marketplace for you."
+        builds marketplace
+}
+
+# town at 40, 35, 0
+at 0 0x18d2e
+town_events {
+    event "Marketplace" day 1 for all humans computers
+        message "As a gesture of good will, your ally builds a marketplace for you."
+}
+
+# town at 52, 41, 0
+at 0 0x19ffe
+town_events {
+    event "Marketplace" day 1 for all humans computers
+        message "As a gesture of good will, your ally builds a marketplace for you."
+}
+
+# town at 63, 51, 0
+at 0 0x1a0ce
+town_events {
+    event "Marketplace" day 1 for all humans computers
+        message "As a gesture of good will, your ally builds a marketplace for you."
+}
+
+# town at 30, 25, 0
+at 0 0x1a1ce
+town_events {
+    event "Marketplace" day 1 for all humans computers
+        message "As a gesture of good will, your ally builds a marketplace for you."
+}
+
+# town at 44, 25, 1
+at 0 0x1c1c5
+town_events {
+    event "Marketplace" day 1 for all humans computers
+        message "As a gesture of good will, your ally builds a marketplace for you."
+}
+
+at 0 0x1c5be
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Learning of a trade agreement between you and a neighboring Lord, your former resource suppliers have declared war on you.  Your neighbors, fearful of your new alliance, have also taken up arms.  Fortunately, not all of your enemies are allied, and they have taken the opportunity to declare war on each other."
+}

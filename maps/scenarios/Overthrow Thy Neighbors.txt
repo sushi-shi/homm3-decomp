@@ -1,0 +1,172 @@
+at 0 0x9b
+victory all_mines or_standard computers
+
+at 0 0x9e
+loss standard
+
+at 0 0xcf
+rumours {
+    rumour "Artifacts up north" "There are many useful artifacts up north in the forest."
+    rumour "Castle in lower desert." "Scouts are saying that there is a town in the lower desert that has been deserted.  Some say it's guarded by dragons. "
+}
+
+# artifact at 65, 25, 0
+at 0 0x191e5
+artifact
+    message ""
+    guards 15 skeleton
+
+# sign at 8, 35, 0
+at 0 0x192cb
+sign "Long haired freaky people need not apply."
+
+# resource at 55, 62, 0
+at 0 0x1a111
+resource 0
+    message ""
+    guards 13 skeleton
+
+# resource at 71, 71, 0
+at 0 0x1a40b
+resource 0
+    message "You have a sneaking suspicion that this resource pile belongs to someone. Will you take it anyway?"
+    guards 9 marksman
+
+# resource at 65, 61, 0
+at 0 0x1a501
+resource 0
+    message "You have a sneaking suspicion that this resource pile belongs to someone. Will you take it anyway?"
+    guards 6 pikeman
+
+# ocean bottle at 69, 1, 0
+at 0 0x1a5c0
+sign "In days of old when knights were bold and toilets weren't invented, people laid their loads beside the road and walked away contented."
+
+# monster at 44, 6, 0
+at 0 0x1aa49
+monster 0 aggressive
+    message ""
+    gives 1000 gold
+
+# town at 6, 21, 0
+at 0 0x1ac16
+town_events {
+    event "A hot day" day 1 for blue, orange, purple, teal, pink humans
+        message "Another hot day in the desert. Whose idea was it to build a castle in the middle of this wasteland? The ocean is at least a two day journey. Most resources are a one day hike. Informants tell you that there is a battle to take over all of the mines of the land between the Clerics and the Demoniacs."
+    event "Prepare for battle" day 1 for blue, orange, purple, teal, pink humans
+        message "You must take action at once. The unthinkable would happen if your kingdom were to lose control of the mines of the land. You prepare for your journey and plan for battles that might lay ahead. "
+    event "Over populated" day 4 for blue, orange, purple, teal, pink humans
+        message "A census of your town has been completed. The population has grown quite a bit in the past few years. So much in fact that the people are outgrowing the town. You consult with your advisors and come to the conclusion that you need another town. Now there are few ways you can do this.  "
+    event "The decision is yours" day 4 for blue, orange, purple, teal, pink humans
+        message "One: Become allies with those zealots at the Cleric's castle due west. Two: Become allies with the demon spawns at the Inferno which you like to refer to as Hell. Three: Overthrow them and take their castles. Your advisors just stand there and blink their eyes at you."
+    event "Overthrow thy neighbors" day 4 for blue, orange, purple, teal, pink humans
+        message "\"Yes,\" you say to yourself, \"An overthrow sounds good right about now.\""
+    event "Deserted Town" day 9 for blue, orange, purple, teal, pink humans
+        message "Scouts are saying that there is a town in the lower desert that has been deserted. However it is guarded by dragons. Defeating them will solve you population problems for ever. "
+}
+
+# town at 56, 25, 0
+at 0 0x1b651
+town_events {
+    event "Things are well." day 1 for tan, orange, purple, teal, pink humans
+        message "Things are going well at your castle. Your influence has reached the entire land... almost. You are a leader in teaching the people of the land to be at peace with themselves, be one with their surroundings, be that which cannot fade, that which cannot disappear, and be of perfect repose."
+    event "Everything is wonderful." day 1 for tan, orange, purple, teal, pink humans
+        message "In your kingdom everything is wonderful. Everything is beautiful. However, the evil leader of Inferno refuses to even acknowledge the very fiber of your existence, let alone your ideals. This is very disturbing to your utopian ways."
+    event "Send a message." day 1 for tan, orange, purple, teal, pink humans
+        message "So you decide to send a message to the Inferno leader asking him to consider the ways of the hierarchy or further action will take place. You send the messenger on his way hoping to come to some sort of compromise. "
+    event "Claim the mines." day 2 for tan, orange, purple, teal, pink humans
+        message "Your advisors inform you that the mines of the land are being claimed by the enemy. You then realize that if all the mines are taken you kingdom will surely fall. Immediately you set out to claim as many mines as you can."
+    event "Reply to message." day 8 for tan, orange, purple, teal, pink humans
+        message "A reply from the enemy has come to the kingdom. That horrible evil beast sent back the messenger's head on a pike with a piece of blood stained leather tied to a lock of hair. Scratched onto the piece of leather are the letters W-A-R."
+    event "Grief and Sorrow" day 8 for tan, orange, purple, teal, pink humans
+        message "Even worse, he sent an artist with the messenger to capture the grief and sorrow of the messenger's family in a horrific painting for his leader. The entire town holds a memorial, lasting three days."
+    event "Pray for the enemy" day 20 for tan, orange, purple, teal, pink humans
+        message "The town decides to join hands and pray for ways to help those at the Inferno.  They come to the conclusion that Inferno is almost beyond hope.  You order your advisors to send a Cleric and a dozen rose stems to ease any tensions that might exist. "
+    event "The cleric went crazy." day 40 for tan, orange, purple, teal, pink humans
+        message "Your advisors inform you that the Cleric ran away from Inferno clawing at his eyes realizing that he has seen the purest of evil. You say to yourself, \"I'm surprised he lasted that long.\""
+}
+
+# resource at 71, 30, 0
+at 0 0x1c29a
+resource 0
+    message ""
+    guards 15 imp
+
+# sign at 40, 11, 0
+at 0 0x1c36d
+sign "The grass is always greener on the other side."
+
+# town at 64, 50, 0
+at 0 0x1c448
+town_events {
+    event "Another dull day." day 1 for red, orange, purple, teal, pink humans
+        message "Another dull gray day at the Inferno. And you, the King, just received another threatening message from those goodie goodie faerie loving towns due west.  You've had it up to HERE with all these empty threats to overthrow your town. You look at the rather thick stack of messages delivered to you"
+    event "Today's message gets your attention." day 1 for red, orange, purple, teal, pink humans
+        message "over the weeks and you promptly decide to burn them. Your servant, stopping you from igniting the letters right at your desk, convinces you to burn them in the fire pit. As you are tossing the letters into the fire today's letter catches your attention. So you read it again. "
+    event "They're serious" day 1 for red, orange, purple, teal, pink humans
+        message "As you read the message you realize how serious they are. Reading on it says that they're on their way to burn down your town. The letter does not say when they are arriving but it does say, \"When you least expect it.\" Angrily you throw the message into the flames. "
+    event "Take control of the mines." day 1 for red, orange, purple, teal, pink humans
+        message "You tell your servants to reply by giving them something they won't forget.  You then gather your thoughts and prepare for war. One of your advisors suggests to you that if you take control of all the mines the enemy will lose all of their resources in a very short time. A splendid idea.  "
+    event "One less messenger" day 8 for red, orange, purple, teal, pink humans
+        message "Your reply, the messenger's head on a pike, was not well received by your enemy.  Lucky for you the gift lasted the journey. Unlucky for them to now have one less messenger. "
+    event "Kill thy neighbors!" day 1 for red, orange, purple, teal, pink humans
+        message "However, you're in this for blood, not resources. \"Kill thy neighbors!\" you shout. \"We'll kill them all, take their castles, and then we'll take all the mines!\" You pause and add, \"Whichever comes first.\""
+    event "Picture" day 8 for red, orange, purple, teal, pink humans
+        message "You did send an artist along to capture the grief and sorrow of the messenger's family. He returned with a beautiful painting that now hangs in your study."
+    event "The enemy prays for you." day 20 for red, orange, purple, teal, pink humans
+        message "Disgusted by your revolting and heinous actions the enemy troops gather for prayer and come to the conclusion that you are beyond help. They send you a bouquet of rose stems and a Cleric to help you through the tough times you've been having."
+    event "The cleric runs away." day 45 for red, orange, purple, teal, pink humans
+        message "The Cleric runs away clawing at his eyes realizing that he has seen the purest of evil. You say to yourself, \"It's about time that fat bulbous rambling mass got out of my hair... as if I had any.\""
+}
+
+# sign at 63, 51, 0
+at 0 0x1d0ac
+sign "Have a happy day!"
+
+# sign at 12, 40, 0
+at 0 0x1d0d1
+sign "Don't read this sign"
+
+# ocean bottle at 28, 23, 0
+at 0 0x1d46f
+sign "My Bonnie lies over the ocean..."
+
+# event at 21, 54, 0
+at 0 0x1f060
+event for all computers once
+    message "You didn't believe your scouts, but they were right... four dragons guarding a deserted castle.  It's times like this you wish you had a Slayer spell.  Wait a second... what's that scroll lying in the road just up ahead?"
+
+# spell scroll at 22, 53, 0
+at 0 0x1f19b
+scroll slayer
+    message "What good fortune! It's a Slayer spell! Whoever dropped it here probably won't mind if you borrow it... will you pick it up?"
+    guards none
+
+# event at 12, 54, 1
+at 0 0x1f3fc
+event for red, blue, tan, orange, purple, teal, pink once
+    message "You find yourself in a place that looks like it has never seen life. Quickly, you look around. It's very quiet. There is a very stale musty odor in the air. You get a sinking feeling in your stomach as you notice all of the skeletons lying on the ground."
+
+# sign at 13, 56, 1
+at 0 0x1f5f2
+sign "Don't plan on leaving... alive."
+
+# monster at 12, 57, 1
+at 0 0x1f661
+monster 1 compliant
+    message "\"I've been down here for weeks it seems. I thought I would die here. There are three roads here. The clue to finding the Grail is at the end of one of these roads. Choose correctly and the clue is yours. Choose incorrectly and... words can't say the pain you'll go through.\""
+
+# sign at 24, 46, 1
+at 0 0x1f7e4
+sign "To proceed any further would indeed result in certain death."
+
+# sign at 15, 44, 1
+at 0 0x1f834
+sign "May the Almighty have mercy on the souls that go beyond this sign."
+
+# sign at 27, 53, 1
+at 0 0x1fd5a
+sign "Turn back now!"
+
+at 0 0x20654
+timed_events {}
