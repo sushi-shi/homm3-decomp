@@ -53,7 +53,9 @@ nix shell nixpkgs#python3 -c python3 -I tools/fixed_ints.py merge origin/source-
 It leaves the merge uncommitted. Resolve what conflicts, build, then run
 `git commit`. The commit has both branches as parents, as usual.
 `homm3 ripple merge engine` stops at the conflicts. Run `git merge --abort`
-in the checkout that it reports, then the command above, and commit there.
+in the checkout that it reports, then the command above. This branch keeps its
+own `README.md` and `AGENTS.md`: run `git checkout HEAD -- README.md AGENTS.md`
+before you commit there.
 A small merge may pass without a conflict and still bring in original types.
 `check` finds them.
 
