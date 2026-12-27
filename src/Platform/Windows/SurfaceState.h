@@ -3,6 +3,8 @@
 
 #include <ddraw.h>
 
+#include "Platform/Window.h"
+
 namespace platform {
 
 // The game's handle of a surface. It stays while DirectDraw makes the
@@ -10,6 +12,10 @@ namespace platform {
 struct SurfaceState {
     IDirectDrawSurface* directDraw;
 };
+
+// Null while there is no screen, and the window it is for.
+IDirectDrawSurface* displaySurface();
+WindowHandle displayWindow();
 
 }
 

@@ -983,7 +983,7 @@ platform::FocusStep pointAt(float x, float y)
 }
 
 // The battlefield is on top, and nobody types in its chat.
-bool isBattle()
+bool PLATFORM_CALL isBattle()
 {
     return gpWindowManager && gpCombatManager && gpCombatManager->mainWindow
         && gpWindowManager->GetTopWindow() == gpCombatManager->mainWindow && !NoFocus::any()
@@ -1096,7 +1096,7 @@ platform::FocusStep stepInBattle(i32 x, i32 y, i32 dx, i32 dy)
     return go(pointAt(place.x, place.y));
 }
 
-platform::FocusStep focusFrom(i32 dx, i32 dy)
+platform::FocusStep PLATFORM_CALL focusFrom(i32 dx, i32 dy)
 {
     if (isBattle()) {
         i32 x, y;
@@ -1222,7 +1222,7 @@ std::vector<const widget*> readingOrder(heroWindow& window, const Rows& rows, co
     return items;
 }
 
-platform::FocusStep focusAfter(i32 way)
+platform::FocusStep PLATFORM_CALL focusAfter(i32 way)
 {
     heroWindow* window = focusWindow();
     if (!window)
@@ -1239,7 +1239,7 @@ platform::FocusStep focusAfter(i32 way)
     return focusOn(*window, items[next], false);
 }
 
-platform::FocusStep focusKept(i32 x, i32 y)
+platform::FocusStep PLATFORM_CALL focusKept(i32 x, i32 y)
 {
     heroWindow* window = focusWindow();
     if (!window)
@@ -1261,14 +1261,14 @@ platform::FocusStep focusKept(i32 x, i32 y)
 }
 
 // Not where creatures are recruited: the arrows are its slider's.
-bool offersChoice()
+bool PLATFORM_CALL offersChoice()
 {
     heroWindow* window = focusWindow();
     return window && (freeChoice(*window).items.size() > 1
                       || (dynamic_cast<TTavernWindow*>(window) && costlyChoice(*window).items.size() > 1));
 }
 
-platform::FocusPress pressNow()
+platform::FocusPress PLATFORM_CALL pressNow()
 {
     platform::FocusPress press;
     if (isBattle()) {
@@ -1300,7 +1300,7 @@ platform::FocusPress pressNow()
     return press;
 }
 
-bool fieldTakesKey(platform::FieldKey key)
+bool PLATFORM_CALL fieldTakesKey(platform::FieldKey key)
 {
     heroWindow* window = focusWindow();
     const widget* field = window ? typedField(*window) : NULL;
@@ -1325,7 +1325,7 @@ bool isMarked(heroWindow& window, const widget* item)
         || (isBuilding(window, item) && gConfig.TownOutlines);
 }
 
-platform::FocusFrame frameNow()
+platform::FocusFrame PLATFORM_CALL frameNow()
 {
     platform::FocusFrame frame;
     heroWindow* window = focusWindow();

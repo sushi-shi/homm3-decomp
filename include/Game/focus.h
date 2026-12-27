@@ -7,9 +7,9 @@ class heroWindow;
 struct message;
 
 // Reaching the things of a window without a mouse (Platform/Focus.h), in
-// builds that set HOMM3_WINDOW_FOCUS, as those for hosts other than Windows
-// do. In the others nothing happens here, and the keys and the mouse are
-// Complete's.
+// builds that set HOMM3_WINDOW_FOCUS: Visual Studio's and those for hosts
+// other than Windows. In the others nothing happens here, and the keys and the
+// mouse are Complete's.
 #if HOMM3_WINDOW_FOCUS
 
 // Lets the host ask what has the focus, or no longer.

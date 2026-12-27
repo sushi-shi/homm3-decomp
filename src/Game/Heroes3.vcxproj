@@ -45,7 +45,7 @@
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <OmitFramePointers>false</OmitFramePointers>
       <ExceptionHandling>Sync</ExceptionHandling>
-      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <CallingConvention>FastCall</CallingConvention>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -118,6 +118,9 @@
     <ClCompile Include="events.cpp" />
     <ClCompile Include="exec.cpp" />
     <ClCompile Include="findpath.cpp" />
+    <ClCompile Include="focus.cpp">
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="fly.cpp" />
     <ClCompile Include="..\ResourceManager\font.cpp" />
     <ClCompile Include="forcefeedback.cpp" />
@@ -314,6 +317,7 @@
     <ClInclude Include="..\..\include\Game\exceptions.h" />
     <ClInclude Include="..\..\include\Game\exec.h" />
     <ClInclude Include="..\..\include\Game\findpath.h" />
+    <ClInclude Include="..\..\include\Game\focus.h" />
     <ClInclude Include="..\..\include\fixed_ints.h" />
     <ClInclude Include="..\..\include\ResourceManager\font.h" />
     <ClInclude Include="..\..\include\Game\forcefeedback.h" />

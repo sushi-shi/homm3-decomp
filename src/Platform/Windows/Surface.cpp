@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "FocusGlow.h"
 #include "Handles.h"
 #include "Platform/Notice.h"
 #include "SurfaceState.h"
@@ -118,6 +119,16 @@ void regainAll()
 
 }
 
+IDirectDrawSurface* displaySurface()
+{
+    return s_display ? s_display->directDraw : NULL;
+}
+
+WindowHandle displayWindow()
+{
+    return s_setup.window;
+}
+
 Surface PLATFORM_CALL openScreen(const ScreenSetup& setup, ColorMasks* masks)
 {
     s_setup = setup;
@@ -159,6 +170,7 @@ Surface PLATFORM_CALL createSurface(i32 width, i32 height)
 void PLATFORM_CALL releaseSurface(Surface surface)
 {
     if (surface == s_display) {
+        closeFocusGlow();
         s_directDraw->RestoreDisplayMode();
         if (s_clipper) {
             if (surface->directDraw)
@@ -212,8 +224,14 @@ i32 PLATFORM_CALL blitSurface(Surface to, const RECT& toRect, Surface from,
 {
     const DWORD options = (flags & blitWait ? DDBLT_WAIT : 0)
         | (flags & blitKeyed ? DDBLT_KEYSRC : 0);
-    return to->directDraw->Blt(const_cast<RECT*>(&toRect), from->directDraw,
+    GlowGuard glow(to == s_display || from == s_display);
+    const HRESULT result = to->directDraw->Blt(const_cast<RECT*>(&toRect), from->directDraw,
         const_cast<RECT*>(&fromRect), options, NULL);
+    if (result == DD_OK && to == s_display)
+        glow.wrote(toRect, from->directDraw, fromRect, options);
+    else if (result == DD_OK && from == s_display)
+        glow.read(to->directDraw, toRect, fromRect);
+    return result;
 }
 
 void PLATFORM_CALL regainSurfaces(Surface to, RECT* toRect, Surface from, RECT* fromRect)
@@ -221,6 +239,8 @@ void PLATFORM_CALL regainSurfaces(Surface to, RECT* toRect, Surface from, RECT* 
 #ifdef _DEBUG
     debugOutput("regainSurfaces: DDERR_SURFACELOST\n");
 #endif
+    if (to == s_display || from == s_display)
+        forgetFocusGlow();
     if (to == s_display) {
         regainDisplay(toRect);
         if (from->directDraw->IsLost() == DDERR_SURFACELOST)

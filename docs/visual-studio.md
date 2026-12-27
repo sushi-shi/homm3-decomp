@@ -50,6 +50,14 @@ them to `msbuild` as `/p:Name=Value`. Rebuild the solution after a change.
 
 The pictures are written once. Delete `build\vs\retail` to write them again.
 
+## The keyboard
+
+Every window can be [used with the keyboard](porting.md#windows-without-a-mouse),
+as on the other platforms. The Visual C++ 6.0 build does not have this.
+[FocusInput.cpp](../src/Platform/Windows/FocusInput.cpp) takes the keys from
+Windows' messages, and [FocusGlow.cpp](../src/Platform/Windows/FocusGlow.cpp)
+draws the light on DirectDraw's screen.
+
 ## What differs from the Visual C++ 6.0 build
 
 [Heroes3.props](../src/Heroes3.props) holds the settings of all projects.

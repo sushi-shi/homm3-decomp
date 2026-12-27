@@ -14,7 +14,6 @@
 
 #include <cstdint>
 #include <functional>
-#include <vector>
 
 #include "fixed_ints.h"
 
@@ -46,12 +45,18 @@ bool key(const ReplayAction& action, const Give& give);
 void keep(const Give& give);
 
 // The frame around the focus. The first two see whether the game has another
-// one or none now, and are true when it changed. drawFrame draws on a copy of
-// the screen, window::kWidth x kHeight pixels.
+// one or none now, and are true when it changed.
 bool followFrame();
 bool dropOldFrame();
 bool hasFrame();
-void drawFrame(std::vector<std::uint16_t>& picture);
+// The part of the screen that the frame lights.
+struct Area {
+    i32 left, top, right, bottom;
+};
+Area frameArea();
+// Draws the frame on a copy of an area of the screen in 5:6:5 pixels, with
+// pitch pixels from row to row.
+void drawFrame(std::uint16_t* pixels, i32 pitch, const Area& area);
 
 }
 

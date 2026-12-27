@@ -844,7 +844,7 @@ const std::vector<std::uint16_t>& picture()
         return g_screen;
     static std::vector<std::uint16_t> framed;
     framed = g_screen;
-    focus::drawFrame(framed);
+    focus::drawFrame(framed.data(), kWidth, { 0, 0, kWidth, kHeight });
     return framed;
 }
 

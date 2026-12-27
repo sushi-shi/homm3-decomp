@@ -2,6 +2,7 @@
 #define HOMM3_PLATFORM_FOCUS_H
 
 #include "fixed_ints.h"
+#include "PlatformTypes.h"
 
 // The focus: the one thing of a window that the player has reached without a
 // mouse. The game knows what its windows hold; the host knows the keys
@@ -16,8 +17,8 @@
 // those of a mouse. The drawn pointer stays where the player left it.
 //
 // The game sets the functions when its windows can be asked, and takes them
-// back before they go. Coordinates count as in a mouse message. No part of
-// Windows' input, so only the builds with HOMM3_WINDOW_FOCUS have it, in C++17.
+// back before they go. Coordinates count as in a mouse message. Only the
+// builds with HOMM3_WINDOW_FOCUS have it, in C++17.
 namespace platform {
 
 // The focus leads, and not the mouse. The host sets it.
@@ -38,13 +39,13 @@ struct FocusStep {
 };
 
 // The next thing in a direction. One of dx and dy is 1 or -1, the other 0.
-inline FocusStep (*focusStep)(i32 dx, i32 dy) = nullptr;
+inline FocusStep (PLATFORM_CALL* focusStep)(i32 dx, i32 dy) = nullptr;
 // The next thing in reading order, way 1, or the one before it, -1.
-inline FocusStep (*focusNext)(i32 way) = nullptr;
+inline FocusStep (PLATFORM_CALL* focusNext)(i32 way) = nullptr;
 // To be asked often while the focus leads: gives a window that opened a
 // focus, or another in place of one that went. x and y are the mouse's. Taken
 // when the mouse is to follow.
-inline FocusStep (*keepFocus)(i32 x, i32 y) = nullptr;
+inline FocusStep (PLATFORM_CALL* keepFocus)(i32 x, i32 y) = nullptr;
 
 struct FocusPress {
     // False where no window has a focus.
@@ -53,20 +54,20 @@ struct FocusPress {
     // only wants an OK. Null for a click.
     const char* key = nullptr;
 };
-inline FocusPress (*focusPress)() = nullptr;
+inline FocusPress (PLATFORM_CALL* focusPress)() = nullptr;
 
 // A text field wants the key for itself: Tab goes on to the next field in some
 // windows, and Text stands for the keys that type or move the caret.
 enum class FieldKey { Tab, Text };
-inline bool (*fieldTakes)(FieldKey key) = nullptr;
+inline bool (PLATFORM_CALL* fieldTakes)(FieldKey key) = nullptr;
 
 // The window has a choice that its own keys do not make: an arrow gives it the
 // focus, as Tab does, and makes the choice at once.
-inline bool (*arrowsLead)() = nullptr;
+inline bool (PLATFORM_CALL* arrowsLead)() = nullptr;
 
 // The battlefield: it has no focus, but the arrows point at its hexes and
 // buttons, and Return clicks there. Its other keys stay its own.
-inline bool (*arrowsPoint)() = nullptr;
+inline bool (PLATFORM_CALL* arrowsPoint)() = nullptr;
 
 struct FocusFrame {
     // False where no window has a focus, so that the mouse belongs to the
@@ -84,7 +85,7 @@ struct FocusFrame {
             && height == other.height;
     }
 };
-inline FocusFrame (*focusFrame)() = nullptr;
+inline FocusFrame (PLATFORM_CALL* focusFrame)() = nullptr;
 // The game sets it when a window closes: the frame shown last is not to stay
 // until the host asks for the next one. The host clears it then.
 inline bool focusEnded = false;

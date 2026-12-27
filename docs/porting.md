@@ -318,8 +318,9 @@ as a gamepad, would call its `start`, `step`, `press` and `release`. The keys
 turn into moves and clicks on their way to the game, so a recording holds the
 player's own keys, and a replay can press Tab too.
 
-`HOMM3_WINDOW_FOCUS` has this in the builds other than Windows; there
-[focus.h](../include/Game/focus.h) does nothing.
+`HOMM3_WINDOW_FOCUS` has this in the builds other than Windows and in
+[Visual Studio's](visual-studio.md#the-keyboard). In the Visual C++ 6.0 and Clang
+builds for Windows [focus.h](../include/Game/focus.h) does nothing.
 
 ### Movies
 

@@ -6,10 +6,10 @@
 #include "Platform/Window.h"
 #include "Window.h"
 
-#include <SDL3/SDL.h>
-
 #include <algorithm>
+#include <chrono>
 #include <string>
+#include <vector>
 
 namespace platform::focus {
 namespace {
@@ -306,7 +306,7 @@ bool key(const ReplayAction& action, const Give& give)
 namespace {
 
 FocusFrame g_frame;
-std::uint64_t g_askedAt = 0;
+std::chrono::steady_clock::time_point g_askedAt;
 
 // A click may start something long, such as loading a game. The game asks for
 // no input then, so nobody tells where the focus is, but its pictures are
@@ -317,7 +317,7 @@ std::uint64_t g_askedAt = 0;
 //
 // A window that closes takes its frame along at once. One that stays loses it
 // after this time, which is longer than an ordinary click takes.
-const std::uint64_t kBusy = 50000000;  // nanoseconds
+const std::chrono::milliseconds kBusy(50);
 
 }
 
@@ -326,7 +326,7 @@ bool followFrame()
     focusEnded = false;
     FocusFrame frame;
     if (focusLeads && focusFrame) {
-        g_askedAt = SDL_GetTicksNS();
+        g_askedAt = std::chrono::steady_clock::now();
         frame = focusFrame();
     }
     if (!frame.shown)
@@ -339,7 +339,7 @@ bool followFrame()
 
 bool dropOldFrame()
 {
-    if (!g_frame.shown || (!focusEnded && SDL_GetTicksNS() - g_askedAt < kBusy))
+    if (!g_frame.shown || (!focusEnded && std::chrono::steady_clock::now() - g_askedAt < kBusy))
         return false;
     g_frame = {};
     return true;
@@ -350,19 +350,32 @@ bool hasFrame()
     return g_frame.shown;
 }
 
+namespace {
+
+const i32 kReach = 6;
+
+}
+
+Area frameArea()
+{
+    return { std::max(g_frame.x - kReach, 0), std::max(g_frame.y - kReach, 0),
+             std::min(g_frame.x + g_frame.width + kReach, window::kWidth),
+             std::min(g_frame.y + g_frame.height + kReach, window::kHeight) };
+}
+
 // A soft light around the focused thing, strongest at its edge. The game marks
 // what is chosen with a thin line, which may be around another thing of the
 // window or around the same one, and shines through there.
-void drawFrame(std::vector<std::uint16_t>& picture)
+void drawFrame(std::uint16_t* pixels, i32 pitch, const Area& area)
 {
-    const i32 kReach = 6;
     // Of 32 parts, by the distance from the edge.
     const i32 kStrength[kReach] = { 23, 18, 13, 8, 4, 2 };
     const i32 kRed = 31, kGreen = 59, kBlue = 18;  // as 5, 6 and 5 bits
     const i32 right = g_frame.x + g_frame.width;
     const i32 bottom = g_frame.y + g_frame.height;
-    for (i32 y = std::max(g_frame.y - kReach, 0); y < std::min(bottom + kReach, window::kHeight); ++y) {
-        for (i32 x = std::max(g_frame.x - kReach, 0); x < std::min(right + kReach, window::kWidth); ++x) {
+    const Area lit = frameArea();
+    for (i32 y = std::max(lit.top, area.top); y < std::min(lit.bottom, area.bottom); ++y) {
+        for (i32 x = std::max(lit.left, area.left); x < std::min(lit.right, area.right); ++x) {
             const i32 dx = std::max({ g_frame.x - x, x - right + 1, 0 });
             const i32 dy = std::max({ g_frame.y - y, y - bottom + 1, 0 });
             // Rounded at the corners.
@@ -371,7 +384,7 @@ void drawFrame(std::vector<std::uint16_t>& picture)
                 continue;
             const i32 light = kStrength[distance - 1];
             const auto mix = [light](i32 from, i32 to) { return from + (to - from) * light / 32; };
-            std::uint16_t& dot = picture[y * window::kWidth + x];
+            std::uint16_t& dot = pixels[(y - area.top) * pitch + x - area.left];
             dot = static_cast<std::uint16_t>(mix(dot >> 11, kRed) << 11 | mix(dot >> 5 & 63, kGreen) << 5
                                              | mix(dot & 31, kBlue));
         }

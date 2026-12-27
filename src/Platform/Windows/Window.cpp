@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "FocusInput.h"
 #include "ForceMouse.h"
 #include "Handles.h"
 #include "Platform/Notice.h"
@@ -99,6 +100,22 @@ LRESULT CALLBACK windowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     case WM_PAINT:
         repaint(window);
         return 0;
+    case WM_KILLFOCUS:
+        releaseFocusKeys();
+        break;
+    case WM_KEYDOWN:
+    case WM_KEYUP:
+        if (takesKey(message, wParam, lParam))
+            return 0;
+        break;
+    case WM_MOUSEMOVE:
+    case WM_LBUTTONDOWN:
+    case WM_LBUTTONDBLCLK:
+    case WM_RBUTTONDOWN:
+    case WM_RBUTTONDBLCLK:
+        if (mouseRests(message))
+            return 0;
+        break;
     }
     return s_setup.procedure(windowHandle(window), message, wParam, lParam);
 }
@@ -144,6 +161,7 @@ WindowHandle PLATFORM_CALL openWindow(const WindowSetup& setup)
         style, setup.x, setup.y, frame.right - frame.left, frame.bottom - frame.top,
         NULL, setup.fullScreen ? NULL : native(setup.menu), native(setup.program), NULL);
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
+    startFocus(s_window, setup.procedure);
     return windowHandle(s_window);
 }
 
@@ -160,9 +178,14 @@ MessageResult PLATFORM_CALL handleByDefault(WindowHandle window, u32 message,
 
 bool PLATFORM_CALL handleMessage()
 {
+    // What a key made comes before what the player did after it.
+    if (handleFocusMessage())
+        return true;
     MSG message;
-    if (!PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
-        return false;
+    if (!PeekMessageA(&message, NULL, 0, 0, PM_REMOVE)) {
+        keepFocusShown();
+        return handleFocusMessage();
+    }
     TranslateMessage(&message);
     DispatchMessageA(&message);
     return true;
@@ -248,7 +271,8 @@ bool PLATFORM_CALL readDesktopMode(DesktopMode* mode)
 ScreenPoint PLATFORM_CALL pointerPosition()
 {
     POINT position;
-    GetCursorPos(&position);
+    if (!focusPointer(&position))
+        GetCursorPos(&position);
     ScreenPoint point = { position.x, position.y };
     return point;
 }

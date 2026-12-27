@@ -42,9 +42,18 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\Hosted\Focus.cpp">
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="Clock.cpp" />
     <ClCompile Include="Disc.cpp" />
     <ClCompile Include="File.cpp" />
+    <ClCompile Include="FocusGlow.cpp">
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="FocusInput.cpp">
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="Folder.cpp" />
     <ClCompile Include="ForceFeedback.cpp" />
     <ClCompile Include="GzFile.cpp">
@@ -70,6 +79,7 @@
     <ClInclude Include="..\..\..\include\Platform\Clock.h" />
     <ClInclude Include="..\..\..\include\Platform\Disc.h" />
     <ClInclude Include="..\..\..\include\Platform\File.h" />
+    <ClInclude Include="..\..\..\include\Platform\Focus.h" />
     <ClInclude Include="..\..\..\include\Platform\Folder.h" />
     <ClInclude Include="..\..\..\include\Platform\ForceFeedback.h" />
     <ClInclude Include="..\..\..\include\Platform\GzFile.h" />
@@ -89,6 +99,9 @@
     <ClInclude Include="..\..\..\include\Platform\Time.h" />
     <ClInclude Include="..\..\..\include\Platform\Video.h" />
     <ClInclude Include="..\..\..\include\Platform\Window.h" />
+    <ClInclude Include="..\Hosted\Focus.h" />
+    <ClInclude Include="FocusGlow.h" />
+    <ClInclude Include="FocusInput.h" />
     <ClInclude Include="ForceMouse.h" />
     <ClInclude Include="Handles.h" />
     <ClInclude Include="SurfaceState.h" />

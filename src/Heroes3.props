@@ -31,7 +31,7 @@
       <!-- _HAS_*: std::auto_ptr, std::not1 and the like, which C++17 dropped.
            _MSVC_STL_HARDENING: the original reads past the end of some vectors
            and bit sets. The checks would end the program there. -->
-      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_HAS_AUTO_PTR_ETC=1;_HAS_DEPRECATED_NEGATORS=1;_SILENCE_CXX17_NEGATORS_DEPRECATION_WARNING;_MSVC_STL_HARDENING=0;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;WINVER=0x0A00;_WIN32_WINNT=0x0A00;HOMM3_FIX_BUGS=$(Homm3FixBugs);HOMM3_CHECK_GAME_DISC=$(Homm3CheckGameDisc);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_HAS_AUTO_PTR_ETC=1;_HAS_DEPRECATED_NEGATORS=1;_SILENCE_CXX17_NEGATORS_DEPRECATION_WARNING;_MSVC_STL_HARDENING=0;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;WINVER=0x0A00;_WIN32_WINNT=0x0A00;HOMM3_FIX_BUGS=$(Homm3FixBugs);HOMM3_CHECK_GAME_DISC=$(Homm3CheckGameDisc);HOMM3_WINDOW_FOCUS=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
 </Project>
