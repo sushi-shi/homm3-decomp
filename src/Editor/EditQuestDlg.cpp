@@ -44,6 +44,7 @@
 #include "Editor/GameResource.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
+#include "Editor/MapObjectName.h"
 #include "Editor/Monster.h"
 #include "Editor/Player.h"
 #include "Editor/SelectArtifactDlg.h"
@@ -138,7 +139,7 @@ protected:
     void onInit() override;
 
 private:
-    void _addHero(const THero* pHero, bool bSecondLayer, const TTilePoint& loc);
+    void _addHero(const THero* pHero, const TMapObjectRef& ref);
 
     const TGameMap* _m_pMap;
     u32 _m_heroLinkID;
@@ -163,7 +164,7 @@ protected:
     void onInit() override;
 
 private:
-    void _addMonster(const TMonster* pMonster, bool bSecondLayer, const TTilePoint& loc);
+    void _addMonster(const TMonster* pMonster, const TMapObjectRef& ref);
 
     const TGameMap* _m_pMap;
     u32 _m_monsterLinkID;
@@ -513,26 +514,11 @@ std::auto_ptr<TQuest> TQuestDefeatHeroDlg::getQuest() const
     return std::auto_ptr<TQuest>(new TQuestDefeatHero(_m_heroLinkID));
 }
 
-// List a hero by name and class with its cell and layer, its item data the
-// hero's link id. A random hero shows its custom name, if any, with the
-// random hero's type name in place of a class.
-void TQuestDefeatHeroDlg::_addHero(const THero* pHero, bool bSecondLayer, const TTilePoint& loc)
+// List a hero, or the visiting hero of a town, by name and place, its item
+// data the hero's link id.
+void TQuestDefeatHeroDlg::_addHero(const THero* pHero, const TMapObjectRef& ref)
 {
-    std::string heroName;
-    const TIdentifiedHero* pIdentifiedHero = dynamic_cast<const TIdentifiedHero*>(pHero);
-    if (pIdentifiedHero != NULL) {
-        const std::string& name = pIdentifiedHero->getBCustomName()
-                                      ? pIdentifiedHero->getName()
-                                      : _m_pMap->getHeroPrototype(pIdentifiedHero->getHeroID()).getName();
-        heroName = TFormattedStdString(kSpecificHeroAndClassFmtStr, name.c_str(),
-                                       pIdentifiedHero->getClassTraits().m_name);
-    } else if (pHero->getBCustomName())
-        heroName = TFormattedStdString(kSpecificHeroAndClassFmtStr, pHero->getName().c_str(),
-                                       akAdvObjectTypeTraits[RANDOM_HERO].m_name);
-    else
-        heroName = akAdvObjectTypeTraits[RANDOM_HERO].m_name;
-    TFormattedStdString item(kObjectAtLocationFmtStr, heroName.c_str(), loc.x(), loc.y(), bSecondLayer);
-    i32 index = _m_heroCombo.add(item);
+    i32 index = _m_heroCombo.add(createHeroStr(*_m_pMap, ref));
     _m_heroCombo.setItemData(index, pHero->getLinkID());
 }
 
@@ -550,12 +536,11 @@ void TQuestDefeatHeroDlg::onInit()
             const TGameObject* pObject = layer.getPObject(*it);
             const THero* pHero = dynamic_cast<const THero*>(pObject);
             if (pHero != NULL)
-                _addHero(pHero, layerNum != 0, layer.getObjectLoc(*it) - pHero->getTriggerLoc());
+                _addHero(pHero, TMapObjectRef(layerNum != 0, *it));
             else {
                 const TTown* pTown = dynamic_cast<const TTown*>(pObject);
                 if (pTown != NULL && pTown->getPVisitingHero() != NULL)
-                    _addHero(pTown->getPVisitingHero(), layerNum != 0,
-                             layer.getObjectLoc(*it) - pTown->getTriggerLoc());
+                    _addHero(pTown->getPVisitingHero(), TMapObjectRef(layerNum != 0, *it));
             }
         }
     }
@@ -587,16 +572,10 @@ std::auto_ptr<TQuest> TQuestDefeatMonsterDlg::getQuest() const
     return std::auto_ptr<TQuest>(new TQuestDefeatMonster(_m_monsterLinkID));
 }
 
-// List a monster by its army name, or as a random monster, at its cell.
-void TQuestDefeatMonsterDlg::_addMonster(const TMonster* pMonster, bool bSecondLayer, const TTilePoint& loc)
+// List a monster by its army name, or as a random monster, and its place.
+void TQuestDefeatMonsterDlg::_addMonster(const TMonster* pMonster, const TMapObjectRef& ref)
 {
-    const char* monsterName;
-    if (pMonster->getType() == MONSTER)
-        monsterName = GetArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
-    else
-        monsterName = pMonster->getQuantity() == 1 ? kRandomMonsterStr : kRandomMonstersStr;
-    TFormattedStdString item(kObjectAtLocationFmtStr, monsterName, loc.x(), loc.y(), bSecondLayer);
-    i32 index = _m_monsterCombo.add(item);
+    i32 index = _m_monsterCombo.add(createMonsterStr(*_m_pMap, ref));
     _m_monsterCombo.setItemData(index, pMonster->getLinkID());
 }
 
@@ -610,7 +589,7 @@ void TQuestDefeatMonsterDlg::onInit()
         for (TGameMap::TLayer::TObjectIDIter it = layer.objectIDBegin(); it != layer.objectIDEnd(); ++it) {
             const TMonster* pMonster = dynamic_cast<const TMonster*>(layer.getPObject(*it));
             if (pMonster != NULL)
-                _addMonster(pMonster, layerNum != 0, layer.getObjectLoc(*it) - pMonster->getTriggerLoc());
+                _addMonster(pMonster, TMapObjectRef(layerNum != 0, *it));
         }
     }
     if (_m_monsterCombo.count() > 0) {

@@ -25,6 +25,7 @@
 #include "Editor/GameResource.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
+#include "Editor/MapObjectName.h"
 #include "Editor/TimedEvent.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/Monster.h"
@@ -157,48 +158,14 @@ void TGetQuestDescFunc::visit(const TQuestAchievePrimarySkillLevel& quest)
 // the location being its entrance.
 void TGetQuestDescFunc::visit(const TQuestDefeatHero& quest)
 {
-    TMapObjectRef heroRef = _m_pMap->getLinkableObjectRef(quest.getHeroLinkID());
-    const TGameMap::TLayer& layer = _m_pMap->getLayer(heroRef.getBSecondLayer());
-    const TGameObject* pObject = layer.getPObject(heroRef.getObjectID());
-    TTilePoint loc = layer.getObjectLoc(heroRef.getObjectID());
-    const THero* pHero = dynamic_cast<const THero*>(pObject);
-    if (pHero == NULL) {
-        const TTown* pTown = dynamic_cast<const TTown*>(pObject);
-        pHero = pTown->getPVisitingHero();
-        loc -= pTown->getTriggerLoc();
-    } else
-        loc -= pHero->getTriggerLoc();
-    std::string heroName;
-    const TIdentifiedHero* pIdentifiedHero = dynamic_cast<const TIdentifiedHero*>(pHero);
-    if (pIdentifiedHero != NULL) {
-        const std::string& name = pIdentifiedHero->getBCustomName()
-                                      ? pIdentifiedHero->getName()
-                                      : _m_pMap->getHeroPrototype(pIdentifiedHero->getHeroID()).getName();
-        heroName = TFormattedStdString(kSpecificHeroAndClassFmtStr, name.c_str(),
-                                       pIdentifiedHero->getClassTraits().m_name);
-    } else if (pHero->getBCustomName())
-        heroName = TFormattedStdString(kSpecificHeroAndClassFmtStr, pHero->getName().c_str(),
-                                       akAdvObjectTypeTraits[RANDOM_HERO].m_name);
-    else
-        heroName = akAdvObjectTypeTraits[RANDOM_HERO].m_name;
-    TFormattedStdString location(kObjectAtLocationFmtStr, heroName.c_str(), loc.x(), loc.y(),
-                                 heroRef.getBSecondLayer());
-    _m_desc = TFormattedStdString(kQuestDefeatHeroFmtStr, location.c_str());
+    const std::string hero = createHeroStr(*_m_pMap, _m_pMap->getLinkableObjectRef(quest.getHeroLinkID()));
+    _m_desc = TFormattedStdString(kQuestDefeatHeroFmtStr, hero.c_str());
 }
 
 void TGetQuestDescFunc::visit(const TQuestDefeatMonster& quest)
 {
-    TMapObjectRef monsterRef = _m_pMap->getLinkableObjectRef(quest.getMonsterLinkID());
-    const TGameMap::TLayer& layer = _m_pMap->getLayer(monsterRef.getBSecondLayer());
-    const TMonster* pMonster = dynamic_cast<const TMonster*>(layer.getPObject(monsterRef.getObjectID()));
-    TTilePoint loc = layer.getObjectLoc(monsterRef.getObjectID()) - pMonster->getTriggerLoc();
-    const char* monsterName;
-    if (pMonster->getType() == MONSTER)
-        monsterName = GetArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
-    else
-        monsterName = pMonster->getQuantity() == 1 ? kRandomMonsterStr : kRandomMonstersStr;
-    TFormattedStdString location(kObjectAtLocationFmtStr, monsterName, loc.x(), loc.y(), monsterRef.getBSecondLayer());
-    _m_desc = TFormattedStdString(kQuestDefeatMonsterFmtStr, location.c_str());
+    const std::string monster = createMonsterStr(*_m_pMap, _m_pMap->getLinkableObjectRef(quest.getMonsterLinkID()));
+    _m_desc = TFormattedStdString(kQuestDefeatMonsterFmtStr, monster.c_str());
 }
 
 void TGetQuestDescFunc::visit(const TQuestBringArtifacts& quest)
