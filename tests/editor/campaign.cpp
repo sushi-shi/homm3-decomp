@@ -551,6 +551,7 @@ void testDamage(const std::string& mapFileName, const std::string& mapData, cons
         { "secondary skill", byte(27) + byte(3) + byte(eBonusResource), byte(28) + byte(3) + byte(eBonusResource) },
         { "mastery", byte(27) + byte(3) + byte(eBonusResource), byte(27) + byte(4) + byte(eBonusResource) },
         { "resource", byte(kWoodAndOre) + number(999999), byte(7) + number(999999) },
+        { "creature", word(144) + word(9999), word(kNumCreatureAndSiegeWeaponTypes) + word(9999) },
         { "scenario", byte(eOptionsCrossoverScenario) + byte(1) + byte(0) + byte(0),
           byte(eOptionsCrossoverScenario) + byte(1) + byte(0) + byte(1) },
         { "player", byte(eOptionsCrossoverScenario) + byte(1) + byte(0) + byte(0),

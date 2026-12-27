@@ -308,7 +308,7 @@ auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, i32 ver
     }
     case eBonusCreature: {
         i32 hero = checkHero(readValue<i16>(iStream));
-        i32 creature = readValue<i16>(iStream);
+        i32 creature = checkIndex(readValue<i16>(iStream), kNumCreatureAndSiegeWeaponTypes);
         i32 count = readValue<i16>(iStream);
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusCreature(hero, TCreatureStack(TCreatureType(creature), count)));
         break;
