@@ -7,7 +7,6 @@
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
 #include "combatcontrolsubwindow.h"
-#include "drawfix.h"
 #include "font.h"
 #include "customcampaign.h"
 #include "game.h"
@@ -490,12 +489,10 @@ void TCombatWindow::OnChatActivate(bool active)
     } else {
         if (m_controlSubWindow && m_controlSubWindow->m_rolloverWidget) {
             m_controlSubWindow->m_rolloverWidget->hide();
-#if HOMM3_FIX_DRAWING
-            // The chat's field is six pixels narrower than the log, whose
-            // end would stay.
+            // The chat's field is six pixels narrower than the log. Retail
+            // bug: the original leaves the end of the log beside it.
             m_controlSubWindow->Draw(true,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-#endif
         }
     }
 }

@@ -13,8 +13,8 @@ IGNORED = {"shown", "mixed", "heard", "device", "probe", "window", "screen", "sh
 
 def schedule(path):
     """[(clock, text)] of a log, and the areas copied at each moment. The
-    copies of one moment count as one: the port's repairs of the original's
-    drawing faults (HOMM3_FIX_DRAWING) copy other areas at the same time."""
+    copies of one moment count as one: where the port corrects the original's
+    drawing it copies other areas at the same time."""
     result, areas = [], {}
     for _, clock, name, arguments in games.events(path):
         if name in IGNORED or name.startswith("sound-end"):

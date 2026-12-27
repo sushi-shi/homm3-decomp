@@ -803,10 +803,8 @@ These calls do nothing on purpose:
 
 ## Drawing
 
-The original's partial redraws leave wrong pixels. The port corrects
-those that need nothing but pixels: they sit behind `HOMM3_FIX_DRAWING`
-([drawfix.h](../include/ResourceManager/drawfix.h)), which the Win32
-programs have only with [`HOMM3_FIX_BUGS`](optional-fixes.md#drawing).
+The original's partial redraws leave wrong pixels. Every build
+[corrects](#corrected-drawing) those that need nothing but pixels.
 
 `HOMM3_REDRAW_CHECK=<folder>` checks the redraws while the game runs,
 driven by a replay or by hand
@@ -862,6 +860,39 @@ test's own, written from [the format](formats/sprites.md)) and `redraw`
 (three fights, a walk over the map, a town and nine numbered battles with
 all of these checks).
 
+### Corrected drawing
+
+These corrections change pixels only: no timing, random draw or saved game.
+They have no build option. Comments that start `Retail bug:` say in the code
+what the original does.
+
+| Mistake | To see it | The original | Here |
+| --- | --- | --- | --- |
+| Shadows in combat | Let stacks [turn, walk or fly](../src/Game/army.cpp) beside others. | A frame restores the old bounds, draws in the old and the new, and draws every neighbour whole over a picture that already shows it. Shadows blend two or more times and turn nearly black, with the bounds' straight edges. | The frame restores all of its bounds from the bare battlefield, and every picture is clipped to them. |
+| Changes outside a frame's bounds | Move a stack away from a neighbour, or end a selection. | The neighbour's number moves aside only inside the bounds. A cut number, a strip of an outline or of a tail stays until the next whole frame. | The bounds take in every picture that differs from the one shown. |
+| Chat in combat | Receive or let expire a [chat line](../src/Game/drawing.cpp). | Restores the box of the chat and draws all stacks again over the rest. All shadows darken once. An expired line stays until something draws over it. | Restores the whole battlefield. |
+| Blasts on walls | Fire a [catapult](../src/Game/army.cpp) at a wall. | Each frame of the blast is drawn over the last one. | Restores the background under each frame. |
+| Shots at a close target | Let a shooter or a tower shoot at a [target](../src/Game/cmbtmgr.cpp) less than half a step of its missile away. | The missile has no frame, and the background it never saved is drawn: a rectangle of whatever was in memory, until the next redraw there. | Draws nothing. |
+| Earthquake | Cast [Earthquake](../src/Game/spells.cpp) in a siege. | Each frame of the blasts, with every wall and stack, is drawn over the last one. Shadows darken with each frame. A fallen wall is shown only inside its blast. | Each frame is a complete one, and all of it is shown. |
+| Spell effects low on the battlefield | Hit a stack in the lowest rows with a tall [effect](../src/Game/drawing.cpp). | The picture runs on into the control panel, and appears when the panel is next shown. | The picture ends with the battlefield. |
+| Pictures with one name | Have two of the 23 pairs of DEF files loaded that name different pictures alike, for example `scnrvict.def` and `scnrvl.def`, or `C15spE3.def` and `C15spE11.def`. | The [cache](../src/ResourceManager/resourcemanager.cpp) gives the second file the first one's pictures. | Each file has its own. |
+| Quarter-size objects | Open [View World](../src/ResourceManager/cspriteframe.cpp) at its smallest scale, or zoom out fully in the map editor. | A quarter-size shadow or flag run that ends between two samples shifts the rest of its row by a pixel; flags are twice too wide. | Every fourth pixel of the full picture. |
+| General RLE drawn as a tile | Draw a sprite of [encoding 1](formats/sprites.md#method-1) through `DrawTile` or `DrawAdvObj`. No installed file reaches it. | Takes the width for the source column. | Draws the part asked for. |
+| Bar of spell points | Cast a spell on the map. | The [hero's row](../src/Game/adventuremapwindow.cpp) is shown without its last 16 columns: the bar keeps the points from before. | Shows the whole row. |
+| Panels over a stack or hero | With [creature information](../src/Game/combatcontrolsubwindow.cpp) on, rest the pointer on a stack or a hero in combat, then move it away. | The panel puts back what it saved when it appeared: old pictures of the stacks behind it, old shades and old lines of the chat, until something draws there again. | Shows the battlefield as it is now. |
+| Hints in the tavern | Point at a hero or a button in the [tavern](../src/Game/townmgr.cpp) of a town. | The line below the window stays empty: the hint is drawn in memory and never shown, until something else shows the whole window. | Shows the hint. |
+| Small leftovers | Open the chat's field in combat; end the tactics phase; play in solo mode (`gosolo`) until its dialog opens; point at the buttons of the [game type](../src/Game/gametypewindow.cpp) and [campaign](../src/Game/campaign.cpp) menus. | Six columns of the [log](../src/Game/combatwindow.cpp) stay beside the field, one frame keeps the [phase's shades](../src/Game/command.cpp), a computer's hero lacks its last step behind the [dialog](../src/Game/advmgr.cpp), the outer rows of the first and last button keep their last picture; in the [main menu](../src/Game/mainmenu.cpp) so do those of another language's larger buttons. | Drawn and shown whole. |
+| Kingdom overview | Change the page or scroll the [overview](../src/Game/overview.cpp) after two rows of different kinds. | Single pixels of the last page stay beside the rows. | Draws the whole window. |
+| Sleep/Wake Hero | Press the [button](../src/Game/adventuremapwindow.cpp), then open the system options, whose shadow lies over the hero's panel. | The message that draws the button draws every widget, the background last. The picture in memory loses the panel, the resources and the marked portrait, and the shadow of the window shows it so. The button to the underground does the same. | Draws the button. |
+| Shades beside the grid | Let a [war machine](../src/Game/drawing.cpp) of yours have its turn. | Its hex lies outside the part that the game restores: the shade stays, and grows darker with each turn. | Restores the whole battlefield. |
+| Order of stacks | Let two stacks that overlap [change their order](../src/Game/army.cpp) in depth without moving. | The old order stays outside the frame's bounds. | The bounds take in both stacks. |
+| Marked hexes | With Show Combat Mouse Hex on, start an animation or change the shaded hexes. | The mark disappears, or restores the hex as it was before the shading changed. | The mark is taken off and put on again around the change. |
+
+The two editors share the resource manager and so its three corrections:
+pictures with one name, quarter-size objects and general RLE. Among the
+installed game's files only the second changes anything there: at the
+smallest zoom of the map editor, shadows and flags lie where they belong.
+
 ### Drawing that depends on the pixels below
 
 Drawn twice over one background, these change the picture again. Each
@@ -876,7 +907,7 @@ fresh:
 | `DrawAdvObjShadow`, `DrawHeroShadow`, `DrawTileShadow`, `DrawHeroAlpha`, `DrawShroudTile` | the adventure map (`advmgr.cpp`, `cursor.cpp`) | the ground of the cell, opaque | `CompleteDraw` draws the whole view, ground first, and each shadow is cut to its cell |
 | the same | View World (`viewwrld.cpp`) | the ground of the cell, opaque | the whole view is drawn, ground first |
 | `DrawTile`, `DrawHero` | ground, rivers, roads and heroes on the map and in View World | the layer below in the same drawing | as above |
-| `Darken` with a hex | shaded hexes (`UpdateGridMarks`) | `SaveScreenPreGrid`, over `GridAreaLimits` | the port restores the whole battlefield; the original leaves out the outer columns, where the war machines stand |
+| `Darken` with a hex | shaded hexes (`UpdateGridMarks`) | `SaveScreenPreGrid` | the port restores the whole battlefield; the original leaves out the outer columns, where the war machines stand |
 | `Darken` with a hex | the marked hex (`UpdateMouseGrid`, `ShadeMouseGrid`) | `combatMouseBackground`, one hex each | the port takes the marks off before the shades below them change; the original does not |
 | `Darken` | the whole screen behind the results of a battle (`DoVictory`) | none | runs once; the map is drawn anew afterwards |
 | `Darken` | disabled widgets (`widget::Dim`) | the widget | called right after the widget is drawn |
@@ -1014,7 +1045,7 @@ because it follows its sound:
 | walk, fight, scrolling, others' turn at four settings of the speeds | 1649 to 1661 each | 0 ms | 9 of 10 |
 
 (2026-12-23.) The unequal pictures are the port's
-[drawing fixes](optional-fixes.md#drawing) and, in the menus and on the
+[corrected drawing](#corrected-drawing) and, in the menus and on the
 adventure map, one pixel beside a glyph read from unset memory; each scene
 names its own. The fixes also copy larger areas at the same moments, and
 make 9 copies more in the towns and 5 in the tavern. Not compared: music
@@ -1384,8 +1415,8 @@ Windows path needs it; each keeps the Windows behaviour.
 | Music resume positions | Miles' file positions | frames of the decoded music | the game only stores and returns them |
 | Network play | DirectPlay and Windows Sockets | not available | no transport yet |
 | The last bit of some sound samples (browser build) | Miles and RAD | FFmpeg's portable C decoders round a sample one step from its x86 SIMD code at times | no SIMD code in the browser build of FFmpeg; the game never reads its sound back |
-| Partial redraws of the battlefield | shadows darken in rectangles beside moving stacks, cut numbers and outlines stay behind, blasts pile up, a shot at a close target shows unset memory ([optional fixes](optional-fixes.md#drawing)) | each frame restores, clips and redraws the same bounds | a fault of the original, pixel for pixel the same in both before the fix; it changes no timing, draw or state ([Drawing](#drawing)) |
-| Shown parts of windows | marks, panels, bars, hints and buttons that keep an old picture ([optional fixes](optional-fixes.md#drawing)) | drawn or shown whole | faults of the original; pixels only |
+| Partial redraws of the battlefield | shadows darken in rectangles beside moving stacks, cut numbers and outlines stay behind, blasts pile up, a shot at a close target shows unset memory ([Corrected drawing](#corrected-drawing)) | each frame restores, clips and redraws the same bounds | a fault of the original, pixel for pixel the same in both before the fix; it changes no timing, draw or state ([Drawing](#drawing)) |
+| Shown parts of windows | marks, panels, bars, hints and buttons that keep an old picture ([Corrected drawing](#corrected-drawing)) | drawn or shown whole | faults of the original; pixels only |
 | Flags of the first hero in the briefing of a campaign that starts with a choice of heroes | reads the entry before the list, whatever is in memory there | takes the first choice | a read outside the list; it crashed the port |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
 

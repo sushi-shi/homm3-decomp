@@ -7,7 +7,6 @@
 #include "cmbtmgr.h"
 #include "combatoptionswindow.h"
 #include "combatwindow.h"
-#include "drawfix.h"
 #include "game.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -414,13 +413,11 @@ void TCombatHeroSubWindow::UnShow()
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     }
     m_shown = false;
-#if HOMM3_FIX_DRAWING
-    // The original puts back what it saved: stacks, shades and chat as they
-    // were when the panel appeared.
+    // Retail bug: the original puts back what it saved: stacks, shades and
+    // chat as they were when the panel appeared.
     Bitmap16Bit scene(SCREEN_WIDTH, SCREEN_HEIGHT);
     gpCombatManager->ComposeScene(&scene);
     ReplaceBackground(scene);
-#endif
     RestoreBackground();
 }
 
@@ -652,12 +649,10 @@ void TCombatCreatureSubWindow::UnShow()
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     }
     m_shown = false;
-#if HOMM3_FIX_DRAWING
-    // The original puts back what it saved: stacks, shades and chat as they
-    // were when the panel appeared.
+    // Retail bug: the original puts back what it saved: stacks, shades and
+    // chat as they were when the panel appeared.
     Bitmap16Bit scene(SCREEN_WIDTH, SCREEN_HEIGHT);
     gpCombatManager->ComposeScene(&scene);
     ReplaceBackground(scene);
-#endif
     RestoreBackground();
 }

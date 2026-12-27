@@ -21,7 +21,6 @@
 // See-through drawing is watched all the time (drawprobe.h).
 // HOMM3_REDRAW_COMBATS=1-40 plays those battles of redrawcombats.cpp.
 
-#if HOMM3_REDRAW_CHECKS
 
 class army;
 
@@ -54,16 +53,5 @@ void chooseSpell();
 #define HOMM3_CHECK_IDLE() redraw_check::idle()
 #define HOMM3_CHECK_MAP_DRAWN() redraw_check::mapDrawn()
 
-#else
-
-#define HOMM3_CHECK_COMBAT_SCREEN(where)
-#define HOMM3_CHECK_COMBAT_FLIGHT(where, flier, x, y)
-#define HOMM3_CHECK_BUFFER(where)
-#define HOMM3_CHECK_COMBAT_BUFFER(where)
-#define HOMM3_CHECK_SHOWN()
-#define HOMM3_CHECK_IDLE()
-#define HOMM3_CHECK_MAP_DRAWN()
-
-#endif
 
 #endif

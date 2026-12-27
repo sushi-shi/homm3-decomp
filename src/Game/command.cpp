@@ -15,7 +15,6 @@
 #include "combatwindow.h"
 #include "command.h"
 #include "creaturetype.h"
-#include "drawfix.h"
 #include "drawing.h"
 #include "findpath.h"
 #include "game.h"
@@ -218,10 +217,9 @@ void combatManager::end_placement()
 {
     if (InPlacementPhase) {
         InPlacementPhase = false;
-#if HOMM3_FIX_DRAWING
-        // The original's next frame still shows the shades of the phase.
+        // Retail bug: the original's next frame still shows the shades of
+        // the phase.
         bBackgroundDrawn = 0;
-#endif
         currArmyGroup = COMBAT_DEFENDER;
         currArmyIndex = 0;
         turn_number = 0;
