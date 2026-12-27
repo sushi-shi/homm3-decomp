@@ -1,0 +1,115 @@
+// What is on the screen: the main window, the dialogs over it and the open
+// context menu, and the Painter that shows them.
+//
+//     handlers: Dialog, Page, MainWindow and what derives from them
+//         ^ | run()
+//         | v
+//     Desktop::frame() ---> Painter::paint() --> a picture
+//         ^                      |
+//         +------ Actions <------+   what the player did meanwhile
+//
+// The actions run between two frames. So a handler can open another dialog
+// and wait for its answer: run() just goes on with frames until it has one.
+#ifndef HOMM3_DIALOGS_DESKTOP_H
+#define HOMM3_DIALOGS_DESKTOP_H
+
+#include "Dialogs/Dialog.h"
+
+namespace dialogs {
+
+class MainWindow;
+class Menu;
+class Desktop;
+
+// Something the player did in a dialog, or in the main window for nullptr.
+struct Action {
+    Dialog* window;
+    std::function<void()> run;
+};
+
+class Painter {
+public:
+    virtual ~Painter() = default;
+
+    // Shows the desktop as it is now and returns what the player did, in
+    // order. With wait it takes its time when nothing happens. While a
+    // context menu is open the player can only choose from it.
+    virtual std::vector<Action> paint(Desktop& desktop, bool wait) = 0;
+    // The width in pixels of a piece of text on one line.
+    virtual i32 textWidth(const std::string& text) = 0;
+};
+
+class Desktop {
+public:
+    // One program's dialogs. Until it goes, current() is this one.
+    Desktop(Painter& painter, const Resources& resources);
+    ~Desktop();
+    Desktop(const Desktop&) = delete;
+    Desktop& operator=(const Desktop&) = delete;
+    static Desktop& current();
+
+    Painter& painter() { return m_painter; }
+    const Resources& resources() const { return m_resources; }
+    // The code page of all texts, 1252 at first.
+    i32 codePage() const { return m_codePage; }
+    void setCodePage(i32 number) { m_codePage = number; }
+
+    // The words on the buttons of sheets and message boxes.
+    struct Words {
+        std::string ok = "OK";
+        std::string cancel = "Cancel";
+        std::string yes = "&Yes";
+        std::string no = "&No";
+    };
+    const Words& words() const { return m_words; }
+    void setWords(const Words& words) { m_words = words; }
+
+    // One picture, and then what the player did.
+    void frame();
+    // Only a picture, for a long piece of work that shows how far it is.
+    void refresh() { m_painter.paint(*this, false); }
+
+    MainWindow* mainWindow() const { return m_mainWindow; }
+    // From the lowest to the one in front.
+    const std::vector<Dialog*>& dialogs() const { return m_dialogs; }
+    // Whether the player can use a dialog, or the main window for nullptr:
+    // nothing over it waits for an answer.
+    bool isUsable(const Dialog* window) const;
+    // Whether the dialog waits for an answer in run().
+    bool isWaiting(const Dialog& dialog) const;
+    // The dialog, or nullptr for the main window, that gets the keys.
+    Dialog* front() const;
+    // The context menu that is open, or nullptr.
+    Menu* contextMenu() const { return m_contextMenu; }
+
+    // The player's.
+    void pressKey(KeyPress press);
+    // The end of the program is wanted, by the window's close box.
+    void quit();
+    // A command of the open context menu, or 0 to close it.
+    void chooseFromContextMenu(i32 command);
+
+private:
+    friend class Dialog;
+    friend class MainWindow;
+    friend i32 runContextMenu(Menu& menu);
+
+    void add(Dialog& dialog, bool waits);
+    // Takes it off the screen, if it is on it.
+    static void drop(const Dialog& dialog);
+
+    Painter& m_painter;
+    const Resources& m_resources;
+    Desktop* m_previous;
+    i32 m_codePage = 1252;
+    Words m_words;
+    MainWindow* m_mainWindow = nullptr;
+    std::vector<Dialog*> m_dialogs;
+    std::vector<const Dialog*> m_waiting;
+    Menu* m_contextMenu = nullptr;
+    i32 m_chosen = 0;
+};
+
+}
+
+#endif
