@@ -78,6 +78,18 @@ void checkTroops(WindowPainter& window)
     });
     hand.then([&] {
         checkEqual(quantity.text(), "7", "and has selected the edit's text");
+        // Longer than the limit of four digits.
+        quantity.setText("1234567");
+    });
+    hand.then([&] { hand.key(SDLK_END); });
+    hand.then([&] { hand.text("8"); });
+    hand.then([&] {
+        checkEqual(quantity.text(), "1234567", "a text over the limit gets no longer");
+        hand.key(SDLK_BACKSPACE);
+    });
+    hand.then([&] {
+        checkEqual(quantity.text(), "123456", "and loses only what is deleted");
+        quantity.setText("7");
         hand.key(SDLK_RETURN);
     });
     checkEqual(dialog.run(), i32{ IDOK }, "Enter closes the dialog");

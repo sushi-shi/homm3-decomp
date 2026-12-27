@@ -432,7 +432,9 @@ void ControlPainter::paintTyped(Control& control, const Area& area, i32 limit, b
         if (ImGuiInputTextState* state = ImGui::GetInputTextState(id))
             state->ReloadUserBufAndMoveToEnd();
 
-    Typing typing{ &memory.typed, limit, digits };
+    // A text can be longer than the limit when it is shown. It may get shorter
+    // then, but no longer.
+    Typing typing{ &memory.typed, std::max(limit, static_cast<i32>(bytes.size())), digits };
     ImGuiInputTextFlags flags = ImGuiInputTextFlags_CallbackResize | ImGuiInputTextFlags_CallbackCharFilter
                                 | ImGuiInputTextFlags_CallbackEdit;
     if (readOnly)
