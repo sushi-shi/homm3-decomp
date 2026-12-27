@@ -253,16 +253,11 @@ Run them with `ctest -R editor_campaign`. All need `HOMM3_DATA`.
   map. The original could end or stop responding.
 - The text file has the line ends of Windows on every system, and either kind
   is read.
-# The editors without MFC
-
-[Porting](porting.md) | [Map files](formats/maps.md) | [Text exports](formats/editor-text.md)
-
-The map editor and the campaign editor are rewritten in place. The original
-dialogs, rules and names stay; what goes is MFC and Windows below them. The
-map editor's model is done and tested. Its windows and dialogs are still the
-MFC sources, which nothing compiles.
 
 ## The map editor's model
+
+See also [map files](formats/maps.md) and [text exports](formats/editor-text.md). The map
+editor's windows and dialogs are still the MFC sources, which nothing compiles.
 
 The library `EditorModel` ([Model.cmake](../src/Editor/Model.cmake)) is
 built with the game on every system. It has the map with its objects, texts
