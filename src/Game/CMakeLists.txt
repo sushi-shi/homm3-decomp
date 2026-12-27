@@ -62,7 +62,6 @@ target_sources(Heroes3 PRIVATE
   findpath.cpp
   fly.cpp
   ../ResourceManager/font.cpp
-  forcefeedback.cpp
   game.cpp
   gametypewindow.cpp
   ../ResourceManager/genericresource.cpp

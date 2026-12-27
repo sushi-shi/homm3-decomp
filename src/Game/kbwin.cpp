@@ -7,7 +7,6 @@
 #include "kbwin.h"
 
 #include "exec.h"
-#include "forcefeedback.h"
 #include "game.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -41,7 +40,6 @@ i32 PLATFORM_CALL AppMain(platform::ProgramHandle program, const char* commandLi
         return 0;
     if (!AppInit())
         return 0;
-    force_feedback::initialize(hInstApp, hwndApp);
     oldmain();
     return 0;
 }

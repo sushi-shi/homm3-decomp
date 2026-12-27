@@ -1,7 +1,6 @@
 // What Linux, a Mac and the web do not have or do by themselves: the parts
 // of include/Platform that have nothing to do here. The rest is in the
 // other files of this folder.
-#include "Platform/ForceFeedback.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Sound.h"
@@ -118,34 +117,5 @@ i32 binkFormat(Surface)
 {
     return 0;
 }
-
-// --- Force feedback ------------------------------------------------------------
-
-// Immersion made its mice and their library for Windows alone. The game
-// plays here as it does there without one: nothing opens, so there is never
-// an enclosure to release, start or stop.
-bool openForceFeedback(ProgramHandle, WindowHandle, bool (*)(std::vector<char>*))
-{
-    return false;
-}
-
-bool startForceEffect(const char*, i32)
-{
-    return false;
-}
-
-Enclosure createEnclosure(const RECT&, const EnclosureWalls&)
-{
-    return nullptr;
-}
-
-void releaseEnclosure(Enclosure) {}
-
-bool startEnclosure(Enclosure)
-{
-    return false;
-}
-
-void stopEnclosure(Enclosure) {}
 
 }

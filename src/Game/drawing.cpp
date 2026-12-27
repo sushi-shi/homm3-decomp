@@ -11,7 +11,6 @@
 #include "csprite.h"
 #include "drawfix.h"
 #include "findpath.h"
-#include "forcefeedback.h"
 #include "game.h"
 #include "netmsg.h"
 #include "global.h"
@@ -2161,7 +2160,6 @@ void combatManager::SpellEffect(i32 effect, army* target_army, i32 iDelay,
             DrawFrame();
     }
 
-    force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
     while (frame < gCurLoadedSpellIcon->GetNumFrames()) {
         gCurSpellEffectFrame = frame;
         DrawFrame(true, false, false, iDelay, true, true);
@@ -2204,7 +2202,6 @@ void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
         break;
     }
 
-    force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
     for (i32 frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
         gCurLoadedSpellIcon->DrawSpellEffect(

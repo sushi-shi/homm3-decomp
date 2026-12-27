@@ -15,12 +15,11 @@ bool InitializeSpellTraitsTable();
 // Take the names of the selected language; keep the numbers.
 void RefreshSpellTraitsText();
 
-// Each effect pairs its sprite with an Immersion effect. The low nibble
-// of the flags controls placement. Bit 8 enables alpha blending.
+// The low nibble of the flags controls placement. Bit 8 enables alpha
+// blending.
 struct TSpellEffectTraits {
 public:
     const char* m_name;  // the .def sprite
-    const char* m_immName;  // the Immersion effect
     u32 m_flags;
 };
 extern const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects];

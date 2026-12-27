@@ -13,7 +13,6 @@
 #include "advmgr.h"
 #include "border.h"
 #include "bottomviewsubwindow.h"
-#include "forcefeedback.h"
 #include "customcampaign.h"
 #include "game.h"
 #include "hero.h"
@@ -60,33 +59,6 @@ i32 giSoloPos = 0;
 // Cheat codes use the second alphabet for ROT13.
 const char* TCheatCode::a = "abcdefghijklmnopqrstuvwxyz";
 const char* TCheatCode::b = "nopqrstuvwxyzabcdefghijklm";
-
-i32 TAdventureMapWindow::Open(i32 zOrder, bool update)
-{
-    // Windows adds a mouse enclosure for force feedback.
-    i32 result = heroWindow::Open(zOrder, update);
-    if (result == 0) {
-        RECT area;
-        area.left = 0;
-        area.top = 0;
-        area.right = SCREEN_WIDTH;
-        area.bottom = SCREEN_HEIGHT;
-        try {
-            m_immersion = new force_feedback::t_enclosure(area, 10000, 16, 10000, true, false);
-            m_immersion->start();
-        }
-        catch (const force_feedback::t_enclosure::t_create_failure&) {
-        }
-    }
-    return result;
-}
-
-void TAdventureMapWindow::Close(bool update)
-{
-    delete m_immersion;
-    m_immersion = NULL;
-    heroWindow::Close(update);
-}
 
 // Never called.
 // The executive uses heroWindow::Sleep, which counts nested sleeps.
@@ -289,8 +261,7 @@ public:
 TAdventureMapWindow::TAdventureMapWindow()
     : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKDROP),
       topHero(0),
-      topTown(0),
-      m_immersion(NULL)
+      topTown(0)
 {
     animate_in_background = false;
     ChatTextWidget = NULL;
@@ -1121,17 +1092,4 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 
     if (draw)
         DrawWindow(update, KINGDOM_OVERVIEW_ID, END_TURN_ID);
-}
-
-void TAdventureMapWindow::OnSleep(bool goToSleep)
-{
-    heroWindow::OnSleep(goToSleep);
-
-    if (goToSleep) {
-        if (m_immersion)
-            m_immersion->stop();
-    } else {
-        if (m_immersion)
-            m_immersion->start();
-    }
 }

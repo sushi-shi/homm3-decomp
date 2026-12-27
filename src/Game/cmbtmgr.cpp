@@ -14,7 +14,6 @@
 #include "drawfix.h"
 #include "drawing.h"
 #include "findpath.h"
-#include "forcefeedback.h"
 #include "customcampaign.h"
 #include "game.h"
 #include "global.h"
@@ -3132,8 +3131,6 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, i32 bResetLimitCreatur
         }
 
         ComputeMaxExtent();
-        if (spellEffect != eSpellEffectNone)
-            force_feedback::start_effect(akSpellEffectTraits[spellEffect].m_immName, 1);
 
         // A four-frame attack and a three-frame wince share the impact.
         //

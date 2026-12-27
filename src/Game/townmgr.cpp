@@ -18,7 +18,6 @@
 #include "creaturetype.h"
 #include "drawfix.h"
 #include "exec.h"
-#include "forcefeedback.h"
 #include "game.h"
 #include "global.h"
 #include "hero.h"
@@ -2032,7 +2031,7 @@ void townManager::SetArmyCommand(i32 splitEnabled, bool join_dialog)
 }
 
 // The panorama stores the building number plus one at each hotspot.
-// Only a valid building gets an outline and a force feedback effect.
+// Only a valid building gets an outline.
 void townManager::SetCommandAndText(message& msg)
 {
     i32 code = msg.codeY;
@@ -2040,7 +2039,6 @@ void townManager::SetCommandAndText(message& msg)
         code = townWindow->zBuffer[msg.mouseY * SCREEN_WIDTH + msg.mouseX] - 1;
         if (code >= 0 && code <= DWELLING_6_UPG_ID) {
             g_outlinedTownObjectId = code;
-            force_feedback::start_effect("GuiPop", 1);
         } else {
             g_outlinedTownObjectId = -1;
         }

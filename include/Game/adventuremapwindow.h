@@ -4,8 +4,6 @@
 #include "fixed_ints.h"
 #include "window.h"
 
-namespace force_feedback { class t_enclosure; }
-
 class CChatEdit;
 
 // DoCombat tests both GoSolo flags before replaying a battle.
@@ -128,17 +126,8 @@ private:
     class type_bottom_view_window* bottom_view;
 
 public:
-    // OnSleep suspends and resumes the force feedback enclosure.
-    force_feedback::t_enclosure* m_immersion;
     TAdventureMapWindow();
     ~TAdventureMapWindow();
-    virtual i32 Open(i32 zOrder, bool update);
-    virtual void Close(bool update);
-
-protected:
-    virtual void OnSleep(bool goToSleep);
-
-public:
     void SleepAllWidgets(bool put_to_sleep);
     bool ProcessRightSelect(const message& msg);
     bool ProcessHover(i32 hx, i32 hy);
