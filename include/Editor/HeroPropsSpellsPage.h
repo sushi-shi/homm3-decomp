@@ -10,12 +10,13 @@
 
 #include "armygrp.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 #include "Editor/SpellsDlg.h"
 
 class THero;
 
-class THeroPropsSpellsPage : public CPropertyPage {
+class THeroPropsSpellsPage : public dialogs::Page {
 public:
     THeroPropsSpellsPage(const THero* pOldHero, THero* pNewHero, EGameVersion mapVersion);
     virtual ~THeroPropsSpellsPage();
@@ -25,15 +26,13 @@ public:
     void setDefaultSpells(const std::bitset<kNumSpells>& spells);
 
     enum { IDD = IDD_HERO_PROPS_SPELLS };
-    CButton _m_customizeCheck;
+    dialogs::Button& _m_customizeCheck = get<dialogs::Button>(IDC_CUSTOM_SPELLS_CHECK);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnCustomizeCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnCustomizeCheck();
 
 private:
     const THero* _m_pOldHero;
@@ -43,7 +42,7 @@ private:
     std::bitset<kNumSpells> _m_defaultSpells;
     std::bitset<kNumSpells> _m_customSpells;
     bool _m_bCustomSpells;
-    std::auto_ptr<TSpellsDlg> _m_pSpellsDlg;
+    std::unique_ptr<TSpellsDlg> _m_pSpellsDlg;
 };
 
 #endif

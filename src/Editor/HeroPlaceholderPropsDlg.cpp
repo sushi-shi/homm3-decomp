@@ -2,23 +2,20 @@
 // heroes the map still offers in its class (the placeholder's own hero
 // included); the power rating runs 1..8. The owner is one of the players
 // the map lets own a hero, or the placeholder's own.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <stdio.h>
 
-#include "exceptions.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
-#include "Editor/FormattedString.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/HeroPlaceholderPropsDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/Player.h"
 
 // Copy the map and find the placeholder in the copy.
-THeroPlaceholderPropsDlg::THeroPlaceholderPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID)
-    : CDialog(THeroPlaceholderPropsDlg::IDD, pParent),
+THeroPlaceholderPropsDlg::THeroPlaceholderPropsDlg(TGameMap* pMap, bool bSecondLayer, u32 objID)
+    : Dialog(THeroPlaceholderPropsDlg::IDD),
       _m_pMap(pMap),
       _m_bSecondLayer(bSecondLayer),
       _m_objectID(objID),
@@ -27,11 +24,14 @@ THeroPlaceholderPropsDlg::THeroPlaceholderPropsDlg(CWnd* pParent, TGameMap* pMap
       _m_bModified(false)
 {
     _m_heroChoice = -1;
-    _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));
-    if (!_m_pNewMap.get())
-        throw TAllocationFailure();
+    _m_pNewMap = std::make_unique<TGameMap>(*_m_pMap);
     TGameMap::TLayer* pLayer = _m_pNewMap->getPLayer(_m_bSecondLayer);
     _m_pNewPlaceholder = dynamic_cast<THeroPlaceholder*>(pLayer->getPObject(_m_objectID));
+    bindRadio(IDC_ANY_HERO_RADIO, _m_heroChoice);
+    onClick(IDC_ANY_HERO_RADIO, &THeroPlaceholderPropsDlg::OnHeroRadio);
+    onFocusLost(IDC_POWER_RATING_EDIT, &THeroPlaceholderPropsDlg::OnKillFocusPowerRatingEdit);
+    onClick(IDC_SPECIFIC_HERO_RADIO, &THeroPlaceholderPropsDlg::OnHeroRadio);
+    onSelect(IDC_CLASS_COMBO, &THeroPlaceholderPropsDlg::OnSelChangeClassCombo);
 }
 
 const THeroPlaceholder* THeroPlaceholderPropsDlg::_getOldPlaceholder() const
@@ -42,62 +42,31 @@ const THeroPlaceholder* THeroPlaceholderPropsDlg::_getOldPlaceholder() const
     return dynamic_cast<const THeroPlaceholder*>(pObject);
 }
 
-void THeroPlaceholderPropsDlg::DoDataExchange(CDataExchange* pDX)
+i32 THeroPlaceholderPropsDlg::run()
 {
-    DDX_Control(pDX, IDC_POWER_RATING_STATIC, _m_powerRatingStatic);
-    DDX_Control(pDX, IDC_HERO_IDENTITY_STATIC, _m_heroStatic);
-    DDX_Control(pDX, IDC_PLACEHOLDER_CLASS_STATIC, _m_classStatic);
-    DDX_Control(pDX, IDC_OWNER_COMBO, _m_ownerCombo);
-    DDX_Control(pDX, IDC_POWER_RATING_SPIN, _m_powerRatingSpin);
-    DDX_Control(pDX, IDC_POWER_RATING_EDIT, _m_powerRatingEdit);
-    DDX_Control(pDX, IDC_IDENTITY_COMBO, _m_heroCombo);
-    DDX_Control(pDX, IDC_CLASS_COMBO, _m_classCombo);
-    DDX_Radio(pDX, IDC_ANY_HERO_RADIO, _m_heroChoice);
-    DDX_Control(pDX, IDC_SPECIFIC_HERO_RADIO, _m_specificHeroRadio);
-}
-
-BEGIN_MESSAGE_MAP(THeroPlaceholderPropsDlg, CDialog)
-    ON_WM_CREATE()
-    ON_BN_CLICKED(IDC_ANY_HERO_RADIO, OnHeroRadio)
-    ON_EN_KILLFOCUS(IDC_POWER_RATING_EDIT, OnKillFocusPowerRatingEdit)
-    ON_BN_CLICKED(IDC_SPECIFIC_HERO_RADIO, OnHeroRadio)
-    ON_CBN_SELCHANGE(IDC_CLASS_COMBO, OnSelChangeClassCombo)
-END_MESSAGE_MAP()
-
-i32 THeroPlaceholderPropsDlg::DoModal()
-{
-    i32 result = CDialog::DoModal();
+    i32 result = Dialog::run();
     if (result == IDOK && _m_bModified)
         *_m_pMap = *_m_pNewMap;
     return result;
-}
-
-int THeroPlaceholderPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    CString caption;
-    caption.Format(kObjectPropertiesCaptionFmtStr, _m_pNewPlaceholder->getTypeName().c_str());
-    SetWindowText(caption);
-    return 0;
 }
 
 // Fill the owner and class combos and show the placeholder: its hero's
 // class and hero with the power rating disabled, or its power rating with
 // the class and hero disabled. Only classes with heroes left are listed;
 // with none, the specific hero radio is disabled too.
-BOOL THeroPlaceholderPropsDlg::OnInitDialog()
+void THeroPlaceholderPropsDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_OWNER_COMBO_STATIC)->SetWindowText(SHeroPlaceholderPropsDlgText::kOwnerStaticStr);
-    GetDlgItem(IDC_PLACEHOLDER_IDENTITY_STATIC)->SetWindowText(SHeroPlaceholderPropsDlgText::kIdentityStaticStr);
-    GetDlgItem(IDC_ANY_HERO_RADIO)->SetWindowText(SHeroPlaceholderPropsDlgText::kAnyHeroRadioStr);
-    GetDlgItem(IDC_SPECIFIC_HERO_RADIO)->SetWindowText(SHeroPlaceholderPropsDlgText::kSpecificHeroRadioStr);
-    GetDlgItem(IDC_POWER_RATING_STATIC)->SetWindowText(SHeroPlaceholderPropsDlgText::kPowerRatingStaticStr);
-    GetDlgItem(IDC_PLACEHOLDER_CLASS_STATIC)->SetWindowText(SHeroPlaceholderPropsDlgText::kClassStaticStr);
-    GetDlgItem(IDC_HERO_IDENTITY_STATIC)->SetWindowText(SHeroPlaceholderPropsDlgText::kHeroIdentityStaticStr);
+    setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pNewPlaceholder->getTypeName().c_str()));
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(ID_HELP).setText(kHelpStr);
+    control(IDC_OWNER_COMBO_STATIC).setText(SHeroPlaceholderPropsDlgText::kOwnerStaticStr);
+    control(IDC_PLACEHOLDER_IDENTITY_STATIC).setText(SHeroPlaceholderPropsDlgText::kIdentityStaticStr);
+    control(IDC_ANY_HERO_RADIO).setText(SHeroPlaceholderPropsDlgText::kAnyHeroRadioStr);
+    control(IDC_SPECIFIC_HERO_RADIO).setText(SHeroPlaceholderPropsDlgText::kSpecificHeroRadioStr);
+    control(IDC_POWER_RATING_STATIC).setText(SHeroPlaceholderPropsDlgText::kPowerRatingStaticStr);
+    control(IDC_PLACEHOLDER_CLASS_STATIC).setText(SHeroPlaceholderPropsDlgText::kClassStaticStr);
+    control(IDC_HERO_IDENTITY_STATIC).setText(SHeroPlaceholderPropsDlgText::kHeroIdentityStaticStr);
     _m_bModified = false;
     _m_heroChoice = _m_pNewPlaceholder->hasHeroID();
     u32 heroClass;
@@ -108,65 +77,63 @@ BOOL THeroPlaceholderPropsDlg::OnInitDialog()
         THeroClass heroClass = THero::s_akTraits[heroID].m_class;
         _m_aHeroesInClass[heroClass].insert(heroID);
     }
-    CDialog::OnInitDialog();
+    Dialog::onInit();
     TPlayerMask owners = _m_pNewMap->getAvailableHeroOwnersMask();
     owners.set(_m_pNewPlaceholder->getOwner(), true);
     i32 index;
     u32 player;
     for (player = 0; player < kNumPlayers; player++) {
         if (owners[player])
-            _m_ownerCombo.SetItemData(_m_ownerCombo.AddString(akPlayerTraits[player].m_pName), player);
+            _m_ownerCombo.setItemData(_m_ownerCombo.add(akPlayerTraits[player].m_pName), player);
     }
     index = 0;
-    while (_m_ownerCombo.GetItemData(index) != _m_pNewPlaceholder->getOwner())
+    while (_m_ownerCombo.itemData(index) != _m_pNewPlaceholder->getOwner())
         index++;
-    _m_ownerCombo.SetCurSel(index);
-    _m_powerRatingEdit.LimitText(TDigits<THeroPlaceholder::s_kMaxPowerRank>::getDigits());
-    _m_powerRatingSpin.SetRange(THeroPlaceholder::s_kMinPowerRank, THeroPlaceholder::s_kMaxPowerRank);
+    _m_ownerCombo.select(index);
+    _m_powerRatingEdit.setLimit(TDigits<THeroPlaceholder::s_kMaxPowerRank>::getDigits());
+    _m_powerRatingSpin.setRange(THeroPlaceholder::s_kMinPowerRank, THeroPlaceholder::s_kMaxPowerRank);
     for (heroClass = 0; heroClass < kNumHeroClasses; heroClass++) {
         if (_m_aHeroesInClass[heroClass].size() > 0)
-            _m_classCombo.SetItemData(_m_classCombo.AddString(THero::s_akClassTraits[heroClass].m_name), heroClass);
+            _m_classCombo.setItemData(_m_classCombo.add(THero::s_akClassTraits[heroClass].m_name), heroClass);
     }
     if (_m_heroChoice) {
-        _m_powerRatingStatic.EnableWindow(FALSE);
-        _m_powerRatingEdit.EnableWindow(FALSE);
-        _m_powerRatingSpin.EnableWindow(FALSE);
+        _m_powerRatingStatic.enable(false);
+        _m_powerRatingEdit.enable(false);
+        _m_powerRatingSpin.enable(false);
         THeroID heroID = _m_pNewPlaceholder->getHeroID();
         THeroClass heroIDClass = THero::s_akTraits[heroID].m_class;
         index = 0;
-        while (_m_classCombo.GetItemData(index) != heroIDClass)
+        while (_m_classCombo.itemData(index) != heroIDClass)
             index++;
-        _m_classCombo.SetCurSel(index);
+        _m_classCombo.select(index);
         for (std::set<THeroID>::const_iterator it = _m_aHeroesInClass[heroIDClass].begin();
              it != _m_aHeroesInClass[heroIDClass].end(); ++it)
-            _m_heroCombo.SetItemData(_m_heroCombo.AddString(_m_pNewMap->getHeroPrototype(*it).getName().c_str()), *it);
+            _m_heroCombo.setItemData(_m_heroCombo.add(_m_pNewMap->getHeroPrototype(*it).getName()), *it);
         index = 0;
-        while (_m_heroCombo.GetItemData(index) != heroID)
+        while (_m_heroCombo.itemData(index) != heroID)
             index++;
-        _m_heroCombo.SetCurSel(index);
+        _m_heroCombo.select(index);
     } else {
-        _m_classStatic.EnableWindow(FALSE);
-        _m_classCombo.EnableWindow(FALSE);
-        _m_heroStatic.EnableWindow(FALSE);
-        _m_heroCombo.EnableWindow(FALSE);
-        if (_m_classCombo.GetCount() == 0)
-            _m_specificHeroRadio.EnableWindow(FALSE);
-        TFormattedString text("%d", _m_pNewPlaceholder->getPowerRank());
-        _m_powerRatingEdit.SetWindowText(text);
+        _m_classStatic.enable(false);
+        _m_classCombo.enable(false);
+        _m_heroStatic.enable(false);
+        _m_heroCombo.enable(false);
+        if (_m_classCombo.count() == 0)
+            _m_specificHeroRadio.enable(false);
+        _m_powerRatingEdit.setText(std::to_string(_m_pNewPlaceholder->getPowerRank()));
     }
-    return TRUE;
 }
 
 // Write the choice into the map copy. A specific hero sets the power rating
 // back to its minimum; a power rating is pulled into 1..8.
-void THeroPlaceholderPropsDlg::OnOK()
+void THeroPlaceholderPropsDlg::onOK()
 {
-    CDialog::OnOK();
-    TPlayer owner = TPlayer(_m_ownerCombo.GetItemData(_m_ownerCombo.GetCurSel()));
+    Dialog::onOK();
+    TPlayer owner = TPlayer(_m_ownerCombo.itemData(_m_ownerCombo.selected()));
     if (_m_pNewPlaceholder->getOwner() != owner)
         _m_pNewMap->setPlaceholderOwner(_m_bSecondLayer, _m_objectID, owner);
     if (_m_heroChoice) {
-        THeroID heroID = THeroID(_m_heroCombo.GetItemData(_m_heroCombo.GetCurSel()));
+        THeroID heroID = THeroID(_m_heroCombo.itemData(_m_heroCombo.selected()));
         if (!_m_pNewPlaceholder->hasHeroID() || _m_pNewPlaceholder->getHeroID() != heroID)
             _m_pNewMap->setPlaceholderHeroID(_m_bSecondLayer, _m_objectID,
                                              heroID);
@@ -175,9 +142,8 @@ void THeroPlaceholderPropsDlg::OnOK()
         if (_m_pNewPlaceholder->hasHeroID())
             _m_pNewMap->clearPlaceholderHeroID(_m_bSecondLayer, _m_objectID);
         i32 powerRank = 0;
-        CString text;
-        _m_powerRatingEdit.GetWindowText(text);
-        sscanf(text, "%d", &powerRank);
+        std::string text = _m_powerRatingEdit.text();
+        sscanf(text.c_str(), "%d", &powerRank);
         powerRank = ::clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
         _m_pNewPlaceholder->setPowerRank(powerRank);
     }
@@ -197,36 +163,36 @@ void THeroPlaceholderPropsDlg::OnOK()
 void THeroPlaceholderPropsDlg::OnHeroRadio()
 {
     bool bHadHero = _m_heroChoice != 0;
-    UpdateData(TRUE);
+    takeValues();
     bool bHasHero = _m_heroChoice != 0;
     if (bHasHero) {
         if (!bHadHero) {
-            _m_powerRatingEdit.SetWindowText("");
-            _m_powerRatingStatic.EnableWindow(FALSE);
-            _m_powerRatingEdit.EnableWindow(FALSE);
-            _m_powerRatingSpin.EnableWindow(FALSE);
-            _m_classStatic.EnableWindow(TRUE);
-            _m_classCombo.EnableWindow(TRUE);
-            _m_heroStatic.EnableWindow(TRUE);
-            _m_heroCombo.EnableWindow(TRUE);
-            _m_classCombo.SetCurSel(0);
-            THeroClass heroClass = THeroClass(_m_classCombo.GetItemData(0));
+            _m_powerRatingEdit.setText("");
+            _m_powerRatingStatic.enable(false);
+            _m_powerRatingEdit.enable(false);
+            _m_powerRatingSpin.enable(false);
+            _m_classStatic.enable();
+            _m_classCombo.enable();
+            _m_heroStatic.enable();
+            _m_heroCombo.enable();
+            _m_classCombo.select(0);
+            THeroClass heroClass = THeroClass(_m_classCombo.itemData(0));
             for (std::set<THeroID>::const_iterator it = _m_aHeroesInClass[heroClass].begin();
                  it != _m_aHeroesInClass[heroClass].end(); ++it)
-                _m_heroCombo.SetItemData(_m_heroCombo.AddString(_m_pNewMap->getHeroPrototype(*it).getName().c_str()), *it);
-            _m_heroCombo.SetCurSel(0);
+                _m_heroCombo.setItemData(_m_heroCombo.add(_m_pNewMap->getHeroPrototype(*it).getName()), *it);
+            _m_heroCombo.select(0);
         }
     } else if (bHadHero) {
-        _m_heroCombo.ResetContent();
-        _m_heroStatic.EnableWindow(FALSE);
-        _m_heroCombo.EnableWindow(FALSE);
-        _m_classCombo.SetCurSel(-1);
-        _m_classStatic.EnableWindow(FALSE);
-        _m_classCombo.EnableWindow(FALSE);
-        _m_powerRatingStatic.EnableWindow(TRUE);
-        _m_powerRatingEdit.EnableWindow(TRUE);
-        _m_powerRatingSpin.EnableWindow(TRUE);
-        _m_powerRatingEdit.SetWindowText(TFormattedString("%d", THeroPlaceholder::s_kMinPowerRank));
+        _m_heroCombo.clear();
+        _m_heroStatic.enable(false);
+        _m_heroCombo.enable(false);
+        _m_classCombo.select(-1);
+        _m_classStatic.enable(false);
+        _m_classCombo.enable(false);
+        _m_powerRatingStatic.enable();
+        _m_powerRatingEdit.enable();
+        _m_powerRatingSpin.enable();
+        _m_powerRatingEdit.setText(std::to_string(THeroPlaceholder::s_kMinPowerRank));
     }
 }
 
@@ -235,23 +201,21 @@ void THeroPlaceholderPropsDlg::OnHeroRadio()
 void THeroPlaceholderPropsDlg::OnKillFocusPowerRatingEdit()
 {
     i32 powerRank = 0;
-    CString text;
-    _m_powerRatingEdit.GetWindowText(text);
-    sscanf(text, "%d", &powerRank);
+    std::string text = _m_powerRatingEdit.text();
+    sscanf(text.c_str(), "%d", &powerRank);
     if (powerRank < THeroPlaceholder::s_kMinPowerRank || powerRank > THeroPlaceholder::s_kMaxPowerRank) {
         powerRank = ::clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
-        text.Format("%d", powerRank);
-        _m_powerRatingEdit.SetWindowText(text);
+        _m_powerRatingEdit.setText(std::to_string(powerRank));
     }
 }
 
 // List the chosen class's heroes and select the first.
 void THeroPlaceholderPropsDlg::OnSelChangeClassCombo()
 {
-    _m_heroCombo.ResetContent();
-    THeroClass heroClass = THeroClass(_m_classCombo.GetItemData(_m_classCombo.GetCurSel()));
+    _m_heroCombo.clear();
+    THeroClass heroClass = THeroClass(_m_classCombo.itemData(_m_classCombo.selected()));
     for (std::set<THeroID>::const_iterator it = _m_aHeroesInClass[heroClass].begin();
          it != _m_aHeroesInClass[heroClass].end(); ++it)
-        _m_heroCombo.SetItemData(_m_heroCombo.AddString(_m_pNewMap->getHeroPrototype(*it).getName().c_str()), *it);
-    _m_heroCombo.SetCurSel(0);
+        _m_heroCombo.setItemData(_m_heroCombo.add(_m_pNewMap->getHeroPrototype(*it).getName()), *it);
+    _m_heroCombo.select(0);
 }
