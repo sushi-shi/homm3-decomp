@@ -12,7 +12,6 @@
 #ifdef _DEBUG
 #include <strstream>
 
-#include "kbwin.h"
 #include "Platform/Notice.h"
 #endif
 
@@ -35,7 +34,7 @@ widget::widget(i16 widgetX, i16 widgetY, i16 widgetWidth, i16 widgetHeight, i16 
                 << "\nleft = " << x << "   top = " << y
                 << "\nright = " << x + width - 1
                 << "   bottom = " << y + height - 1 << std::ends;
-        platform::showNotice(hwndApp, message.str(), "widget", platform::noticePlain);
+        platform::showNotice(NULL, message.str(), "widget", platform::noticePlain);
         message.freeze(0);
     }
 #endif
@@ -91,7 +90,7 @@ void widget::initialize(i32 _x, i32 _y, i32 _w, i32 _h, i32 _id, i32 _style)
                 << "\nleft = " << x << "   top = " << y
                 << "\nright = " << x + width - 1
                 << "   bottom = " << y + height - 1 << std::ends;
-        platform::showNotice(hwndApp, message.str(), "widget", platform::noticePlain);
+        platform::showNotice(NULL, message.str(), "widget", platform::noticePlain);
         message.freeze(0);
     }
 #endif

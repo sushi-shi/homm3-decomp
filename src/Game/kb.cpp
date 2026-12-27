@@ -357,7 +357,7 @@ static void DeleteMainClasses()
 // Show the error before exiting.
 static void EarlyShutdown(const char* cTitle, const char* cBody)
 {
-    platform::showNotice(hwndApp, cBody, cTitle, platform::noticeError);
+    platform::showNotice(NULL, cBody, cTitle, platform::noticeError);
     exit(0);
 }
 
@@ -1279,7 +1279,7 @@ static i32 DoSinglePlayerWindow()
                     gpGame->sSetup.cFilename,
                     gpGame->sMapHeader.iVersion,
                     MAP_FORMAT_SHADOW_OF_DEATH);
-            platform::showNotice(hwndApp, message, "DoSingleSelectionWindow",
+            platform::showNotice(NULL, message, "DoSingleSelectionWindow",
                                  platform::noticePlain);
         }
 #endif
@@ -2612,7 +2612,7 @@ void ShutDown(const char* cInExitMessage)
     if (cInExitMessage) {
         if (gpWindowManager && gpWindowManager->screenBitmap)
             SetFullScreenStatus(0);
-        platform::showNotice(hwndApp, cInExitMessage,
+        platform::showNotice(NULL, cInExitMessage,
                              language::Tr("exit.error.title"),
                              platform::noticeError);
     }
@@ -2975,7 +2975,7 @@ static bool LoadGameData()
     return true;
 }
 
-i32 HandleAppSpecificMenuCommands(i32 idItem)
+void HandleAppSpecificMenuCommands(i32 idItem)
 {
     i32 i;
     hero* currentHero = NULL;
@@ -2984,7 +2984,7 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
 
     switch (idItem) {
     case APP_MENU_EXIT:
-        platform::postMessage(hwndApp, platform::messageClose);
+        platform::closeWindow();
         break;
 
     case APP_MENU_FORCE_VICTORY:
@@ -3194,16 +3194,14 @@ i32 HandleAppSpecificMenuCommands(i32 idItem)
                 currentHero->mana = CHEAT_SPELL_POINTS;
             }
         }
-        return 1;
+        break;
     }
-
-    return 0;
 }
 
 void CleanUpMenus()
 {
     if (hmnuApp) {
-        platform::setMenu(hwndApp, NULL);
+        platform::setMenu(NULL);
         if (gDefaultMenu)
             platform::destroyMenu(gDefaultMenu);
         if (gCombatMenu)

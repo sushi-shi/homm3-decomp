@@ -41,7 +41,7 @@ const i32 kReportedStatus = 70;
 //
 // Milliseconds, as timeGetTime counts them. Under an input replay the
 // clock is virtual: it starts at a fixed value and moves only when the
-// game waits (sleep, a timed wait, an idle message pump), so a run does
+// game waits (sleep, a timed wait, an empty pump), so a run does
 // the same work at the same game time every time, as fast as the host
 // allows. While input is recorded the clock is the same virtual clock,
 // kept to the host's pace: a wait that the virtual clock passes at once
@@ -71,8 +71,8 @@ void advanceClock(std::uint32_t milliseconds);
 void setVirtualDate(i64 seconds);
 i64 virtualDate();
 
-// The message pump found no message. The virtual clock moves on by one
-// millisecond; the game's other threads get their turn either way.
+// The game pumped its input and there was none. The virtual clock moves on
+// by one millisecond; the game's other threads get their turn either way.
 void idle();
 
 // --- Threads ----------------------------------------------------------
@@ -80,7 +80,7 @@ void idle();
 // The game's threads (the set-up screen's pointer, the sound helpers)
 // take turns with the main thread instead of running beside it: one runs
 // at a time, and the others run while it waits. The main thread lets them
-// run whenever it pumps messages or waits. Their order is therefore fixed,
+// run whenever it pumps its input or waits. Their order is therefore fixed,
 // a browser can run them as fibers, and the game's unguarded shared state
 // stays as consistent as it was on one Windows processor.
 using TaskStart = std::function<void()>;

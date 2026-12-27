@@ -551,8 +551,8 @@ reports any other text that it cuts, which ends an unattended run.
   from its program (`scancodes=`, `shift=`); `language::TypedKey` then
   converts as that release does. On the port the character the player's
   own layout types comes first, where the language can write it, and
-  these tables are the fallback ([porting](porting.md#the-window)); on
-  Windows the game reads scan codes only and the layout plays no part.
+  these tables are the fallback ([porting](porting.md#the-window)). The original
+  reads scan codes only, and the layout plays no part there.
   - Russian (Buka): the English table and switch, then each character
     passes through a table of the Russian ЙЦУКЕН keyboard (`keyboard=`),
     so the keys type Cyrillic. Holding Ctrl types Latin: the table is

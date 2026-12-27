@@ -11,6 +11,7 @@
 #include "resourcemanager.h"
 #include "screen.h"
 #include "wingraph.h"
+#include "Platform/Input.h"
 
 // One sprite per pointer set, indexed by EPointerSet.
 static const char* const PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
@@ -338,7 +339,7 @@ void mouseManager::RestoreUnderlying(
 void mouseManager::HidePointer()
 {
     TCSLock lock(&CriticalSection);
-    if (++iHideCount == 1 && !platform::isMinimized(hwndApp))
+    if (++iHideCount == 1 && !platform::isMinimized())
         Update(true);
 }
 
@@ -350,7 +351,7 @@ void mouseManager::ShowPointer(bool force)
     if (iHideCount > 0 && --iHideCount == 0) {
         Busy++;
         GetPointerPosition();
-        if (!platform::isMinimized(hwndApp))
+        if (!platform::isMinimized())
             Update(true);
         Busy--;
     }
@@ -373,12 +374,12 @@ void mouseManager::CheckUpdate()
     const i32 kAnimatePeriod = 100;
     static u32 update_time = GameTime::Get() + kUpdatePeriod;
     static u32 animate_time = GameTime::Get() + kAnimatePeriod;
-    if (platform::isMinimized(hwndApp))
+    if (platform::isMinimized())
         return;
     if (GameTime::IsPast(update_time) && !isBusy()) {
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
-        if (platform::onWindowThread(hwndApp)) {
+        if (platform::onWindowThread()) {
             if (CurrentX < 0 || CurrentX >= SCREEN_WIDTH
                 || CurrentY < 0 || CurrentY >= SCREEN_HEIGHT) {
                 if (!SystemPointerIsOn) {

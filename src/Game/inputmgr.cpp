@@ -16,116 +16,74 @@
 #include "winmgr.h"
 #include "charset.h"
 #include "language.h"
+#include "Platform/Input.h"
 #include "Platform/Keyboard.h"
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
 i32 iLastBWOnScreenCheck;
 
-// Bits 16 to 23 of lParam are the key's scan code.
-i32 KeyboardMessageHandler(platform::WindowHandle, u32 winMsg,
-    platform::MessageWord wParam, platform::MessageLong lParam)
+void KeyboardMessageHandler(i32 id, const platform::InputEvent& event)
 {
     message* e;
 
     if (gpInputManager == NULL)
-        return 1;
+        return;
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
-        return 1;
+        return;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
-    e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
-    switch (winMsg) {
-    case platform::messageKeyDown:
-        e->id = MESSAGE_KEY_DOWN;
-        e->codeX = (lParam >> 16) & 0xff;
-        break;
-    case platform::messageKeyUp:
-        e->id = MESSAGE_KEY_UP;
-        e->codeX = (lParam >> 16) & 0xff;
-        break;
-    }
+    e->id = id;
+    e->codeX = event.key;
+    e->codeY = e->mouseX = e->mouseY = 0;
     // The character waits here until AsciiConvert takes it.
-    e->extra = winMsg == platform::messageKeyDown ? platform::typedCharacter(wParam) : 0;
-    if (e->id != MESSAGE_NONE) {
-        e->qualifier = gpInputManager->GetCurrQuals();
-        gpInputManager->iTail++;
-        gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
-        if (gpInputManager->iHead == gpInputManager->iTail) {
-            gpInputManager->iHead++;
-            gpInputManager->iHead %= inputManager::MAX_NUM_MESSAGES;
-        }
-        gpInputManager->extendFlag = 0;
-        if (gpWindowManager->status == baseManager::STATUS_ACTIVE) {
-            bool chatting = false;
-            if (gpAdvManager != NULL && gpAdvManager->advWindow != NULL
-                && gpAdvManager->advWindow->chatEdit->focus)
-                chatting = true;
-            if (!chatting) {
-                if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
-                    AppCommand(hwndApp, platform::messageCommand, KBWIN_MENU_HELP, 0);
-                if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F4)
-                    AppCommand(hwndApp, platform::messageCommand, KBWIN_MENU_FULLSCREEN, 0);
-            }
+    e->extra = event.typed;
+    e->qualifier = gpInputManager->GetCurrQuals();
+    gpInputManager->iTail++;
+    gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
+    if (gpInputManager->iHead == gpInputManager->iTail) {
+        gpInputManager->iHead++;
+        gpInputManager->iHead %= inputManager::MAX_NUM_MESSAGES;
+    }
+    gpInputManager->extendFlag = 0;
+    if (gpWindowManager->status == baseManager::STATUS_ACTIVE) {
+        bool chatting = false;
+        if (gpAdvManager != NULL && gpAdvManager->advWindow != NULL
+            && gpAdvManager->advWindow->chatEdit->focus)
+            chatting = true;
+        if (!chatting) {
+            if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
+                AppCommand(KBWIN_MENU_HELP);
+            if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F4)
+                AppCommand(KBWIN_MENU_FULLSCREEN);
         }
     }
-    return e->id == MESSAGE_NONE;
 }
 
-// The low half of lParam is the pointer's x and the high half its y.
-i32 MouseMessageHandler(platform::WindowHandle, u32 winMsg,
-    platform::MessageWord, platform::MessageLong lParam)
+void MouseMessageHandler(i32 id, const platform::InputEvent& event)
 {
     message* e;
-    i32 result;
 
     if (gpInputManager == NULL)
-        return 1;
+        return;
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
-        return 1;
+        return;
     if (gpInputManager->bufferBusy != 0)
-        return 1;
+        return;
     gpInputManager->bufferBusy = 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
-    e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
-    switch (winMsg) {
-    case platform::messagePointerMove:
-        e->id = MESSAGE_MOUSE_MOVE;
-        goto setPosition;
-    case platform::messageLeftDoubleClick:
-        e->id = MESSAGE_LEFT_BUTTON_DOWN;
-        goto setPosition;
-    case platform::messageLeftDown:
-        e->id = MESSAGE_LEFT_BUTTON_DOWN;
-        goto setPosition;
-    case platform::messageRightDown:
-        e->id = MESSAGE_RIGHT_BUTTON_DOWN;
-        goto setPosition;
-    case platform::messageRightDoubleClick:
-        e->id = MESSAGE_RIGHT_BUTTON_DOWN;
-        goto setPosition;
-    case platform::messageLeftUp:
-        e->id = MESSAGE_LEFT_BUTTON_UP;
-        goto setPosition;
-    case platform::messageRightUp:
-        e->id = MESSAGE_RIGHT_BUTTON_UP;
-    setPosition:
-        e->codeX = static_cast<i16>(lParam);
-        e->codeY = static_cast<i16>(lParam >> 16);
-        e->mouseX = e->codeX;
-        e->mouseY = e->codeY;
-    }
-    if (e->id != MESSAGE_NONE) {
-        e->qualifier = gpInputManager->GetCurrQuals();
-        gpInputManager->iTail++;
-        gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
-        if (gpInputManager->iHead == gpInputManager->iTail) {
-            gpInputManager->iHead++;
-            gpInputManager->iHead %= inputManager::MAX_NUM_MESSAGES;
-        }
+    e->id = id;
+    e->codeX = event.x;
+    e->codeY = event.y;
+    e->mouseX = e->codeX;
+    e->mouseY = e->codeY;
+    e->qualifier = gpInputManager->GetCurrQuals();
+    gpInputManager->iTail++;
+    gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
+    if (gpInputManager->iHead == gpInputManager->iTail) {
+        gpInputManager->iHead++;
+        gpInputManager->iHead %= inputManager::MAX_NUM_MESSAGES;
     }
     gpInputManager->bufferBusy = 0;
-    result = e->id == MESSAGE_NONE;
-    return result;
 }
 
 // Each message constructs itself. Open clears the queue again whenever
@@ -218,11 +176,11 @@ message inputManager::PeekEvent()
 i32 inputManager::GetCurrQuals()
 {
     i32 quals = 0;
-    if (platform::isKeyDown(platform::keyControl))
+    if (platform::isModifierDown(platform::modifierControl))
         quals |= MESSAGE_MODIFIER_CONTROL;
-    if (platform::isKeyDown(platform::keyAlt))
+    if (platform::isModifierDown(platform::modifierAlt))
         quals |= MESSAGE_MODIFIER_ALT;
-    if (platform::isKeyDown(platform::keyShift))
+    if (platform::isModifierDown(platform::modifierShift))
         quals |= MESSAGE_MODIFIER_SHIFT;
     return quals;
 }

@@ -72,7 +72,7 @@ void RobAppBlit(tagRECT* comb_rect)
     RECT pointerRect;
     RECT sourceRect;
 
-    if (platform::isMinimized(hwndApp))
+    if (platform::isMinimized())
         return;
 
     if (!lpBackBuffer)
@@ -143,7 +143,7 @@ void CleanUpWinGraphics()
     platform::releaseSurface(MouseWorkSurface);
     lpFrontBuffer = lpBackBuffer = NULL;
     MouseSurface = SaveMouseSurface = MouseWorkSurface = NULL;
-    platform::setFullScreen(hwndApp, false);
+    platform::setFullScreen(false);
 }
 
 // Music and movies wait while the window changes.
@@ -158,7 +158,7 @@ void SetFullScreenStatus(i32 bFullScreenOn)
     platform::sleep(100);
 
     gConfig.wc.bFullScreen = bFullScreenOn;
-    platform::setFullScreen(hwndApp, bFullScreenOn != 0);
+    platform::setFullScreen(bFullScreenOn != 0);
     KBChangeMenu(NULL);
 
     if (MP3stream)

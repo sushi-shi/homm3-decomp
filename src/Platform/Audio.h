@@ -8,7 +8,7 @@
 // own, block by block, so that a sound is heard at once and goes on while
 // the game is busy. With HOMM3_AUDIO_RENDER the mix goes to a WAV file
 // instead, rendered up to the game's clock whenever the game services its
-// sound or pumps messages.
+// sound or pumps its input.
 #ifndef HOMM3_PLATFORM_AUDIO_H
 #define HOMM3_PLATFORM_AUDIO_H
 

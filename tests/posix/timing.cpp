@@ -2,19 +2,20 @@
 // SDL's dummy screen and sound and no game data (docs/porting.md, "Like
 // the original"):
 //
-//     click ---> message ---> drawing ---> frame on the window
-//                        \--> sound -----> the device's next block
+//     click ---> event ---> drawing ---> frame on the window
+//                      \--> sound -----> the device's next block
 //
 // A small game loop answers each click with a drawing and a sound. The
 // delays come from the platform's own log (Trace.h). They must be short
 // from the start, stay so after the game stood still, after many clicks,
-// and where the game computes or sleeps without pumping messages. Medians
+// and where the game computes or sleeps without asking for input. Medians
 // are judged, since a busy test machine holds up single ones.
 //
 //     homm3_timing <folder> record|plain
 #include "Platform/Sound.h"
 #include "Platform/Surface.h"
 #include "Platform/Clock.h"
+#include "Platform/Input.h"
 #include "Platform/Window.h"
 
 #include "../../src/Platform/Host.h"
@@ -78,13 +79,12 @@ std::vector<u8> wave()
 
 i32 g_moves = 0;
 
-platform::MessageResult answer(platform::WindowHandle, u32 message, platform::MessageWord,
-                               platform::MessageLong)
+void answer(const platform::InputEvent& event)
 {
-    if (message == platform::messagePointerMove)
+    if (event.kind == platform::inputPointerMove)
         ++g_moves;
-    if (message != platform::messageLeftDown && message != platform::messageLeftDoubleClick)
-        return 0;
+    if (event.kind != platform::inputLeftDown)
+        return;
     const RECT all = { 0, 0, 64, 64 };
     platform::blitSurface(g_screen, all, g_picture, all);
     platform::startSample(g_sample);
@@ -100,14 +100,16 @@ platform::MessageResult answer(platform::WindowHandle, u32 message, platform::Me
             platform::milliseconds();
         }
     }
-    return 0;
 }
 
 void pump(i32 milliseconds)
 {
     const std::uint64_t end = SDL_GetTicksNS() + milliseconds * 1000000ull;
-    while (SDL_GetTicksNS() < end)
-        platform::handleMessage();
+    platform::InputEvent event;
+    while (SDL_GetTicksNS() < end) {
+        if (platform::nextInput(event))
+            answer(event);
+    }
 }
 
 void button(bool down)
@@ -132,8 +134,8 @@ void windowEvent(SDL_EventType type)
     SDL_PushEvent(&event);
 }
 
-// A fast mouse moved while the game stood still. Windows gives the game one
-// message for all of it.
+// A fast mouse moved while the game stood still. The game gets one event for
+// all of it.
 bool movesAreOne()
 {
     pump(20);
@@ -219,7 +221,6 @@ i32 main(i32 argc, char** argv)
     }
     platform::WindowSetup setup = {};
     setup.title = "timing";
-    setup.procedure = answer;
     if (!platform::openWindow(setup))
         return 1;
     i32 windows = 0;
@@ -282,20 +283,20 @@ i32 main(i32 argc, char** argv)
             event.name += " " + argument;
         events.push_back(event);
     }
-    std::printf("%-30s %10s %10s %10s   (medians, ms)\n", "", "message", "picture", "sound");
+    std::printf("%-30s %10s %10s %10s   (medians, ms)\n", "", "event", "picture", "sound");
     for (std::size_t phase = 0; phase < g_clicks.size(); ++phase) {
-        std::vector<double> message;
+        std::vector<double> given;
         std::vector<double> picture;
         std::vector<double> heard;
         for (i64 click : g_clicks[phase]) {
             const i64 read = after(events, click, "in left-down");
             const i64 drawn = after(events, read, "draw");
             const i64 started = after(events, read, "sound");
-            message.push_back(static_cast<double>(read - click) / 1000);
+            given.push_back(static_cast<double>(read - click) / 1000);
             picture.push_back(static_cast<double>(after(events, drawn, "shown") - drawn) / 1000);
             heard.push_back(static_cast<double>(after(events, started, "mixed") - started) / 1000);
         }
-        const double delays[3] = { median(message), median(picture), median(heard) };
+        const double delays[3] = { median(given), median(picture), median(heard) };
         const double limits[3] = { kInput, kFrame, kBlock + kMargin };
         std::printf("%-30s %10.1f %10.1f %10.1f\n", phases[phase].c_str(), delays[0], delays[1],
                     delays[2]);

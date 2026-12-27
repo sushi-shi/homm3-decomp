@@ -1,5 +1,5 @@
 // The game's window on the host: one 16-bit screen presented through
-// SDL3, and its input as the messages of Platform/Window.h. C++17,
+// SDL3, and its input as the events of Platform/Input.h. C++17,
 // platform only.
 #ifndef HOMM3_PLATFORM_WINDOW_H
 #define HOMM3_PLATFORM_WINDOW_H
@@ -8,6 +8,10 @@
 #include <string>
 
 #include "fixed_ints.h"
+
+namespace platform {
+struct InputEvent;
+}
 
 namespace platform::window {
 
@@ -39,7 +43,7 @@ void raise();
 void markDirty();
 void present();
 // The game draws straight on the screen, and the player saw each change at
-// once. A change is presented at the next empty message pump, but the game
+// once. A change is presented at the next empty pump, but the game
 // also computes, loads and sleeps without pumping. So where it waits, reads
 // the clock or is about to draw again, a change that has stood for
 // kStanding is presented first: longer than the pieces of one picture take,
@@ -50,21 +54,12 @@ void presentStanding();
 // own pointer on the screen.
 void showSystemCursor(bool visible);
 
-// A window message for the game's window procedure.
-struct Message {
-    u32 id;
-    u32 wParam;
-    i32 lParam;
-};
-
-// The next message from the host or the replay; false when there is
+// The next event from the host or the replay; false when there is
 // none for now. Also takes the screenshots the replay asks for.
-bool pollMessage(Message& message);
-
-// The pointer in screen coordinates (the screen's own: the window's
-// client area starts at 0,0) and the state of a Windows virtual key.
-void cursorPosition(i32& x, i32& y);
-bool keyDown(i32 virtualKey);
+bool pollInput(InputEvent& event);
+// The game closes its window itself: inputClose comes before the events
+// that wait.
+void requestClose();
 
 // Writes the screen as a 24-bit BMP.
 bool saveScreen(const std::string& path);

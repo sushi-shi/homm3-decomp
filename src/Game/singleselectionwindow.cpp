@@ -56,6 +56,7 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
+#include "Platform/Input.h"
 #include "Platform/Random.h"
 #include "Platform/Thread.h"
 #include "Platform/Folder.h"
@@ -1745,11 +1746,11 @@ public:
     {
         switch (msg.codeX) {
         case KEYCODE_DELETE:
-            if (platform::isKeyDown(platform::keyControl))
+            if (platform::isModifierDown(platform::modifierControl))
                 return true;
             break;
         case KEYCODE_PERIOD:
-            if (!platform::isKeyDown(platform::keyShift))
+            if (!platform::isModifierDown(platform::modifierShift))
                 return true;
             // fall through
         case KEYCODE_ESCAPE:
@@ -1769,7 +1770,7 @@ public:
         case KEYCODE_APOSTROPHE:
         case KEYCODE_GRAVE:
         case KEYCODE_COMMA:
-            if (platform::isKeyDown(platform::keyShift))
+            if (platform::isModifierDown(platform::modifierShift))
                 return true;
         }
         return false;

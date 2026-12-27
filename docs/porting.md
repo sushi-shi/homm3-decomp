@@ -108,12 +108,15 @@ compiles use C++17.
   the game's own file, which stays.
 - [Sound.h](../include/Platform/Sound.h): sample handles and music streams:
   Miles in the original, a mixer here.
-- [Window.h](../include/Platform/Window.h): the window, its messages and
-  menu, the message pump's two steps, and the state of the keys and the
-  pointer. SDL's window sends the messages Windows sent to the
-  game's own `AppWndProc` ([Window.cpp](../src/Platform/Window.cpp)). The
-  calls are the ones Loki's `kblinux.cpp` replaced; `kbwin.cpp` stays,
-  because what the game does with a message is not Windows' own.
+- [Input.h](../include/Platform/Input.h): what the player does, as typed
+  events: a key goes down or up, the pointer moves, a button is pressed or
+  released, the window gains or loses the focus, a menu command, the
+  window is closed. The game takes the next one with `nextInput`, or waits
+  for it with `waitForInput` while it is minimized, and `AppEvent` in
+  `kbwin.cpp` does what the window's procedure did with Windows' messages.
+  Also the state of Shift, Ctrl and Alt and the pointer's place.
+- [Window.h](../include/Platform/Window.h): the window and its menu. There
+  is one window, so no call takes a handle.
 - [Surface.h](../include/Platform/Surface.h) and
   [Rect.h](../include/Platform/Rect.h): the front and back buffers and the
   pointer's surfaces: DirectDraw's in the original, memory here, where
@@ -194,7 +197,7 @@ The game starts threads for the set-up screen's pointer and for sound
 helpers. On the port they take turns with the main thread instead of
 running beside it ([Host.h](../src/Platform/Host.h)): one runs at a time,
 and the others get their turn whenever the running one waits, sleeps or
-pumps messages, in the order they were started. Their order is fixed,
+pumps its input, in the order they were started. Their order is fixed,
 the browser can run them as fibers, and the game's unguarded shared
 state stays as consistent as it was on one Windows processor. A critical
 section only has to remember its owner. Events, waits, `Sleep` and
@@ -204,7 +207,7 @@ On Linux and the Mac each task is a thread that waits for its turn
 
 ### Idle
 
-The game waits by polling: its loops pump messages and read the clock
+The game waits by polling: its loops pump the input and read the clock
 until a moment has passed (`GameTime::DelayTil`), and its menus and map
 pump an empty queue over and over. On Windows that keeps a processor
 busy. On the port, when the game pumps an empty queue twice within one
@@ -234,7 +237,7 @@ with a graphics processor draws them for almost nothing.
 
 The game's DirectDraw surfaces are memory in 5:6:5 RGB. The primary
 surface is the platform window's 800 by 600 screen; a blit to it marks
-the screen changed, and the next idle message pump presents it through
+the screen changed, and the next empty pump presents it through
 an SDL3 streaming texture, scaled to the window with letterboxing. On
 Windows every copy was seen at once, also when the game then computed,
 loaded or slept without pumping. So a change that has stood for 4 ms is
@@ -255,25 +258,25 @@ millisecond and the window presented at most every 4 ms. A replay does the same 
 every pump, so that even what the game reads from uninitialized memory
 repeats.
 
-SDL's events become the window messages the game's window procedure
-reads: `WM_KEYDOWN` and `WM_KEYUP` with the PC set 1 scan code in
-`lParam` (the game reads only the scan code), the mouse messages with
-Windows' double-click rule (a second press within 500 ms and a 4x4 pixel
-square), `WM_ACTIVATEAPP` on focus changes and `WM_CLOSE`. `GetKeyState`
-answers for the modifier keys from the same events.
+SDL's events become the events of [Input.h](../include/Platform/Input.h)
+([Sdl3/Window.cpp](../src/Platform/Sdl3/Window.cpp)). The second press of a
+double click is a press like any other, as it was for the original. No
+message of Windows, none of its key numbers and no window procedure is
+left.
 
-The game knows keys by the scan codes of a US keyboard. A key that types
+The game knows keys by the scan codes of a US keyboard, and so does the
+`Key` of an event. A key that types
 nothing is what the player's settings make of it (Escape and Caps Lock
 swapped, say), a letter, digit or sign is the US key of its character, so
 that shortcuts are the letters printed on the keys, and in a layout
 without Latin letters the key's place counts. A release is always the key
-its press was. The character a key types travels with the message in
-Unicode ([Keyboard.h](../include/Platform/Keyboard.h)) until
+its press was. The character a key types travels with the event in
+Unicode (`typed`, [Keyboard.h](../include/Platform/Keyboard.h)) until
 `inputManager::AsciiConvert` has `encodeCharacter` put it into the
 language's code page; where it types nothing the language can write, the
 release's scan code tables answer, as on Windows. Recordings keep it
 (`key-down A U+0444`), and one without it replays through the tables. Closing the window
-sends one `WM_CLOSE`, as on Windows (SDL also reports the last window's
+gives one `inputClose` (SDL also reports the last window's
 close as a quit), so the game asks once whether to quit when a game is
 in progress and otherwise quits.
 
@@ -698,12 +701,15 @@ portable C in the browser, which round floating point differently.
 `HOMM3_INPUT_REPLAY` names a script of timed input
 ([InputReplay.h](../src/Platform/InputReplay.h)). While it runs, the
 game's clock is virtual: it starts at a fixed value and moves only when
-the game waits (a sleep, a timed wait, a message pump that finds
+the game waits (a sleep, a timed wait, a pump that finds
 nothing, or a thread polling it), so a run does the same work at the same
 game time every time, as fast as the host allows. The host's mouse and
 keys are ignored. The time of day is 2000-01-01 00:00 UTC plus the
 game's clock, and every file is as old as that, so that seeds and the
 lists of saved games repeat.
+
+The files hold SDL's names of the keys and the words below, and no number
+of a message or of a key.
 
 ```text
 # comment
@@ -793,16 +799,8 @@ These calls do nothing on purpose:
 
 | Call | Why nothing is lost |
 | --- | --- |
-| menu bar (`LoadMenu`, `SetMenu`, `CheckMenuItem`, ...) | the window has none; its commands repeat keys of the game, except the About box, which only the menu opens |
-| `SetWindowPos`, `MoveWindow`, `ShowWindow`, `ValidateRect`, `BeginPaint` | the platform window places and shows itself and keeps its pixels |
-| GDI drawing (`FillRect`, `FrameRect`, `CreateSolidBrush`) | only the unused window-painting path refers to it |
-| `ClipCursor`, `SetCursor`, `LoadIcon` | the pointer is held by the platform window; the game draws its own |
-| `MessageBeep` | the system's beep beside a message the game also shows |
-| `timeBeginPeriod`, `SetDisplayMode`, `Restore`, `SetClipper` | the clock is always fine, the display mode is never changed, surfaces are never lost, copies are always clipped |
-| `CreateEvent` with a name | it finds a second copy of the game, which the port allows |
+| the menu calls of `Window.h` (`loadMenu`, `setMenu`, `checkMenuItem`, ...) | the window draws no menu bar; its commands repeat keys and buttons of the game, except the About box, which only the menu opens ([below](#failures-and-deliberate-no-ops)) |
 | `openConnection` of [Network.h](../include/Platform/Network.h) | no transport is written yet; the network screens show the game's own notice that the connection failed, and the log says why |
-| `GetFileVersionInfo`, `GetVolumeInformation` | the version of an `.exe` and the label of a CD; the port has neither |
-| force feedback | no such device |
 
 `GetDiskFreeSpace` always reports 2 GB; a write that fails is reported.
 
@@ -970,11 +968,12 @@ also slept on the host, and when the host is 4 ms or more ahead because
 the game computed or drew, the clock steps on by that much and the
 recording notes it (`advance`). The game so sees the host's time, and
 its replay the same clock. The host's input reaches the
-game at the first message pump of the next millisecond of that clock;
+game at the first pump of the next millisecond of that clock;
 a replay gives an action at the first pump at or after its time, which
-is the same pump, and reads the clock as often. The date starts at the
+is the same pump, and reads the clock as often: once for each event and
+once more for each press of a button. The date starts at the
 host's time of day (in UTC, as under a replay) and is written into the
-recording. Moves between two pumps become one, as Windows makes them.
+recording. Moves between two pumps become one.
 `HOMM3_INPUT_RECORD=<file>` records to that file instead (compressed if
 its name ends in `.gz`); with `HOMM3_SCREENSHOT` set, a recording also
 takes a screenshot every 5 s of the game's clock and writes its `shot`
@@ -1160,10 +1159,10 @@ blocks of 1881 frames, 43 ms.
 What was found and mended this way: music and movie sound decoded whole
 on the game's thread (0.1 to 0.2 s without a picture at each town, fight
 or change of terrain; an intro whose sound lagged by as much); a picture
-that waited up to 0.3 s for the next message pump; pictures of a movie
+that waited up to 0.3 s for the next pump; pictures of a movie
 that stayed behind their sound after a stall of over a second; silent
 movies a frame or two early, so that a page of the spell book turned in 534
-instead of 606 ms; a message
+instead of 606 ms; an event
 for each report of the mouse without a recording; the sound queue that
 once stayed 0.2 s full; the recording's writes, which stopped the game at a
 click for as long as a busy disk took; and random numbers drawn in another order when a
@@ -1182,7 +1181,7 @@ player, with the most it can hold:
 | --- | --- | --- | --- | --- |
 | Sound device (`Sdl3/Audio.cpp`) | one block, 12 ms; in the browser 43 ms | nothing: mixed on demand | each block | nothing |
 | Music and movie sound decoders | one packet, 26 ms of sound | nothing: decoded on demand | the mixer | nothing |
-| SDL's event queue, `g_messages` | what came since the last pump; moves of the mouse as one | a stall | all of it at the first pump after it | clicks made during a stall act after it, as on Windows |
+| SDL's event queue, `g_events` | what came since the last pump; moves of the mouse as one | a stall | all of it at the first pump after it | clicks made during a stall act after it, as on Windows |
 | Reading input | 1 ms | - | the next pump | nothing |
 | Presenting | 4 ms, 4 ms more for a picture the game left standing | the game computing without a clock, a wait, a copy or a load | the next of these | a late picture; the longest found was 0.3 s before the archive reads were added |
 | `SDL_RenderPresent` | one refresh, if the driver waits for it | the driver | the refresh | nothing |
@@ -1319,8 +1318,10 @@ several of them. The clock, the first to move, is the one `GameTime`
 read in both ports, and the other direct readers of `timeGetTime` and
 `Sleep` (`CTimer`, the sound helpers) read it too.
 
-The window, its messages and the pump, the pointer and keys, and drawing
-followed, and with them `windows.h` itself. The network was the last. The
+The window, the pointer and keys, and drawing followed, and with them
+`windows.h` itself. The window first kept Windows' messages and a window
+procedure in the game; both have since given way to the events of
+[Input.h](../include/Platform/Input.h). The network was the last. The
 game's wrapper of DirectPlay (`dxplay.cpp`) is gone, and `remote.cpp` and
 the multiplayer window call [Network.h](../include/Platform/Network.h).
 The game's messages and their bytes are unchanged. Gone with DirectPlay are
@@ -1355,7 +1356,7 @@ nothing, or answer with a fixed value, on purpose:
 | `pauseMovie` of no movie | nothing | the campaign window pauses a preview that did not open, which `openBink` has logged; Bink ignores it too |
 | `summarize`: the costs of reading, decoding and drawing | 0 | the game's first-start speed test then chooses Bink |
 | `smackerPreload`, `binkNoSkip` | ignored | a movie is read as it plays and never skips a frame |
-| the menu calls of `Window.h` ([Menu.cpp](../src/Platform/Menu.cpp)) | nothing; no menu loads | no system draws a menu bar yet; the game's menu repeats keys and buttons of the game and opens the about box, and its calls stay for a system that draws one |
+| the menu calls of `Window.h` ([Menu.cpp](../src/Platform/Menu.cpp)) | nothing; no menu loads | no system draws a menu bar yet; the game's menu repeats keys and buttons of the game and opens the about box, and its calls stay for a system that draws one. The player's choice then comes as the event `inputMenuCommand`, which `AppCommand` handles |
 | `openHelp` (F1), `openProgram` | reported | `HEROES3.HLP` needs Windows' help program, and the online service's `autorun.exe` is a Windows program |
 
 ## Shared-source edits
@@ -1371,8 +1372,9 @@ Windows path needs it; each keeps the Windows behaviour.
   Its `::open` was the host's on the port, which wrote a file named
   `.\DATA\HiScore.dat` into the process's working folder.
 - `kbwin.cpp`: the program's entry calls `AppMain`. The check for a second
-  copy of the game, the window's place and frame and the window class are
-  gone with Windows' own window.
+  copy of the game, the window's place and frame, the window class and the
+  window procedure are gone with Windows' own window. `AppEvent` handles
+  the events of `Input.h`.
 - `wingraph.cpp` draws into surfaces in memory. DirectDraw's lost
   surfaces, its error table, the display mode and the retries around them
   are gone.

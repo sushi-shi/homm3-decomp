@@ -4,7 +4,8 @@
 // Each line is the host's monotonic time in microseconds, the game's clock
 // in milliseconds, a name and its arguments:
 //
-//     in left-down 640 75        a message as the game reads it
+//     in left-down 640 75        an event as the game reads it; a key by its
+//                                scan code (Platform/Input.h)
 //     draw 0 0 800 600 0         the game changed this part of its screen
 //     shown 1500                 the screen went to the window in so many us
 //     sound 3 18244-9b1c03aa     a sample starts: slot, file length, checksum

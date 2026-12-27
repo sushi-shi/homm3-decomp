@@ -7530,11 +7530,11 @@ void advManager::SetInitialMapOrigin()
 
 void PopupPlayerTurnInfo()
 {
-    if (platform::isMinimized(hwndApp))
-        platform::restoreWindow(hwndApp);
+    if (platform::isMinimized())
+        platform::restoreWindow();
 
     gpSoundManager->StopMP3();
-    platform::raiseWindow(hwndApp);
+    platform::raiseWindow();
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
 
@@ -7558,9 +7558,9 @@ void PopupPlayerTurnInfo()
                                 gpGame->GetLocalPlayerGamePos());
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
                 break;
-            if (platform::isMinimized(hwndApp))
-                platform::restoreWindow(hwndApp);
-            platform::raiseWindow(hwndApp);
+            if (platform::isMinimized())
+                platform::restoreWindow();
+            platform::raiseWindow();
             platform::sleep(500);
             // Replay the notification after a timed-out dialog.
             sample2 = LoadPlaySample("SysMsg.wav");

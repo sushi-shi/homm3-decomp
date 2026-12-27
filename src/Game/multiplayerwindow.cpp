@@ -23,6 +23,7 @@
 #include "winmgr.h"
 #include "Platform/Clock.h"
 #include "Platform/Folder.h"
+#include "Platform/Input.h"
 #include "Platform/Notice.h"
 
 // The player name edit and the slider callback both use the active window.
@@ -140,7 +141,7 @@ public:
         if (!focus)
             return 0;
 
-        bool shift = platform::isKeyDown(platform::keyShift);
+        bool shift = platform::isModifierDown(platform::modifierShift);
 
         if ((shift && msg.codeX == KEYCODE_TAB)
             || msg.codeX == KEYCODE_UP) {
@@ -856,7 +857,7 @@ i32 TMultiPlayerWindow::OnWidgetDeselect(i32 id, bool& bExitFlag)
 
     case ONLINE_ID:
         platform::changeFolder("online");
-        platform::openProgram(hwndApp, "autorun.exe");
+        platform::openProgram("autorun.exe");
         ShutDown(NULL);
         break;
 

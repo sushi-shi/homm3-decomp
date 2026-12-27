@@ -4120,7 +4120,7 @@ void game::RandomizeEvents()
                         sprintf(gText,
                                 language::Tr("map.error.generator_2"),
                                 x, y, z);
-                        platform::showNotice(hwndApp, gText,
+                        platform::showNotice(NULL, gText,
                             language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
@@ -4130,7 +4130,7 @@ void game::RandomizeEvents()
                         sprintf(gText,
                                 language::Tr("map.error.generator_3"),
                                 x, y, z);
-                        platform::showNotice(hwndApp, gText,
+                        platform::showNotice(NULL, gText,
                             language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;

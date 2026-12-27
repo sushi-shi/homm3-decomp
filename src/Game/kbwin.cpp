@@ -18,13 +18,13 @@
 #include "winmgr.h"
 #include "messages.h"
 #include "Platform/Clock.h"
+#include "Platform/Input.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Random.h"
 
 static bool AppInit();
-static platform::MessageResult PLATFORM_CALL AppWndProc(platform::WindowHandle hwnd,
-    u32 msg, platform::MessageWord wParam, platform::MessageLong lParam);
+static void AppEvent(const platform::InputEvent& event);
 static void PLATFORM_CALL KeepSoundPlaying();
 static void SetMenus(platform::Menu menu, i32 enabled);
 
@@ -52,10 +52,9 @@ static bool AppInit()
     setup.title = szTitle;
     setup.fullScreen = gConfig.wc.bFullScreen != 0;
     setup.menu = gDefaultMenu;
-    setup.procedure = AppWndProc;
-    hwndApp = platform::openWindow(setup);
-    if (!hwndApp)
+    if (!platform::openWindow(setup))
         return false;
+    platform::msvcSrand(GameTime::Get());
     InitGraphics();
     return true;
 }
@@ -65,79 +64,73 @@ static void PLATFORM_CALL KeepSoundPlaying()
     PollSound();
 }
 
-static platform::MessageResult PLATFORM_CALL AppWndProc(platform::WindowHandle hwnd,
-    u32 msg, platform::MessageWord wParam, platform::MessageLong lParam)
+// What the game does with one event of the window.
+static void AppEvent(const platform::InputEvent& event)
 {
-    switch (msg) {
-        case platform::messageCreate:
-            platform::msvcSrand(GameTime::Get());
-            return 0;
-        case platform::messageKeyDown:
-        case platform::messageKeyUp:
-            if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)
-                return 0;
+    switch (event.kind) {
+        case platform::inputKeyDown:
+            KeyboardMessageHandler(MESSAGE_KEY_DOWN, event);
             break;
-        case platform::messagePointerMove:
-        case platform::messageLeftDown:
-        case platform::messageLeftUp:
-        case platform::messageLeftDoubleClick:
-        case platform::messageRightDown:
-        case platform::messageRightUp:
-        case platform::messageRightDoubleClick:
-            if (MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
-                return 0;
+        case platform::inputKeyUp:
+            KeyboardMessageHandler(MESSAGE_KEY_UP, event);
             break;
-        case platform::messageActivateProgram:
-            if (hwnd == hwndApp) {
-                gbForegroundApp = wParam != 0;
-                if (gbForegroundApp) {
-                    if (bWasInactive) {
-                        g_musicWasPlaying = false;
-                        // Retail bug: this plays the last track even if the
-                        // game had stopped the music before the player
-                        // switched away. g_musicWasPlaying is not used.
-                        gpSoundManager->ResumeStream();
-                        gpSoundManager->ResumeSamples();
-                        if (!gbRemoteOn)
-                            VideoResume();
-                        gpMouseManager->ShowSystemCursor(false);
-                        bWasInactive = false;
-                    }
-                } else {
-                    if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
-                        g_musicWasPlaying = true;
-                    gpSoundManager->PauseSamples();
-                    if (!gbRemoteOn)
-                        VideoPause();
-                    if (!bWasInactive)
-                        gpMouseManager->ShowSystemCursor(true);
-                    bWasInactive = true;
-                }
-                return 0;
+        case platform::inputPointerMove:
+            MouseMessageHandler(MESSAGE_MOUSE_MOVE, event);
+            break;
+        case platform::inputLeftDown:
+            MouseMessageHandler(MESSAGE_LEFT_BUTTON_DOWN, event);
+            break;
+        case platform::inputLeftUp:
+            MouseMessageHandler(MESSAGE_LEFT_BUTTON_UP, event);
+            break;
+        case platform::inputRightDown:
+            MouseMessageHandler(MESSAGE_RIGHT_BUTTON_DOWN, event);
+            break;
+        case platform::inputRightUp:
+            MouseMessageHandler(MESSAGE_RIGHT_BUTTON_UP, event);
+            break;
+        case platform::inputFocusGained:
+            gbForegroundApp = true;
+            if (bWasInactive) {
+                g_musicWasPlaying = false;
+                // Retail bug: this plays the last track even if the
+                // game had stopped the music before the player
+                // switched away. g_musicWasPlaying is not used.
+                gpSoundManager->ResumeStream();
+                gpSoundManager->ResumeSamples();
+                if (!gbRemoteOn)
+                    VideoResume();
+                gpMouseManager->ShowSystemCursor(false);
+                bWasInactive = false;
             }
             break;
-        case platform::messageCommand:
-            return AppCommand(hwnd, msg, wParam, lParam);
-        case platform::messageClose:
-            if (hwnd == hwndApp && GameUnsaved()) {
+        case platform::inputFocusLost:
+            gbForegroundApp = false;
+            if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
+                g_musicWasPlaying = true;
+            gpSoundManager->PauseSamples();
+            if (!gbRemoteOn)
+                VideoPause();
+            if (!bWasInactive)
+                gpMouseManager->ShowSystemCursor(true);
+            bWasInactive = true;
+            break;
+        case platform::inputMenuCommand:
+            AppCommand(event.command);
+            break;
+        case platform::inputClose:
+            if (GameUnsaved()) {
                 VideoPause();
                 NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
                 VideoResume();
-                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    platform::destroyWindow(hwnd);
-                return 0;
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                    break;
             }
-            // fall through
-        case platform::messageDestroy:
             gbClosingApp = 1;
-            platform::postQuit();
-            // fall through
-        case platform::messageQuit:
             if (!bInShutDown)
                 ShutDown(NULL);
-            return 0;
+            break;
     }
-    return 0;
 }
 
 void AppExit()
@@ -146,19 +139,22 @@ void AppExit()
     CleanUpMenus();
 }
 
-// A minimized local game waits for messages. A network game must
+// A minimized local game waits for events. A network game must
 // continue even when minimized.
 void Process1WindowsMessage()
 {
+    platform::InputEvent event;
+
     insideProcessMessage = true;
     for (;;) {
-        while (platform::handleMessage())
-            ;
-        if (!platform::isMinimized(hwndApp) || gbRemoteOn)
+        while (platform::nextInput(event))
+            AppEvent(event);
+        if (!platform::isMinimized() || gbRemoteOn)
             break;
         do {
-            platform::waitForMessage();
-        } while (platform::isMinimized(hwndApp) && !gbRemoteOn);
+            platform::waitForInput(event);
+            AppEvent(event);
+        } while (platform::isMinimized() && !gbRemoteOn);
     }
     VideoNextFrame();
     insideProcessMessage = false;
@@ -166,26 +162,24 @@ void Process1WindowsMessage()
 
 // The Chinese build still sends the Help command on F1 but has no
 // WinHelp case. The command reaches HandleAppSpecificMenuCommands.
-i32 AppCommand(platform::WindowHandle hwnd, u32, platform::MessageWord wParam,
-               platform::MessageLong)
+void AppCommand(i32 command)
 {
-    i32 command = wParam & 0xffff;
     switch (command) {
         case KBWIN_MENU_ABOUT:
             gpMouseManager->ShowSystemCursor(true);
-            platform::showAbout(hwnd, KeepSoundPlaying);
+            platform::showAbout(KeepSoundPlaying);
             gpMouseManager->ShowSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
-            platform::openHelp(hwndApp, ".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
+            platform::openHelp(".\\HEROES3.HLP", gConfig.wc.bFullScreen != 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
             SetFullScreenStatus(1 - gConfig.wc.bFullScreen);
             break;
         default:
-            return HandleAppSpecificMenuCommands(command);
+            HandleAppSpecificMenuCommands(command);
+            break;
     }
-    return 0;
 }
 
 // Never called.
@@ -203,12 +197,12 @@ void KBChangeMenu(platform::Menu newMenu)
     hmnuApp = newMenu;
     if (!gConfig.wc.bFullScreen) {
         if (newMenu) {
-            platform::setMenu(hwndApp, newMenu);
-            platform::redrawMenu(hwndApp);
+            platform::setMenu(newMenu);
+            platform::redrawMenu();
         }
     } else {
-        platform::setMenu(hwndApp, NULL);
-        platform::redrawMenu(hwndApp);
+        platform::setMenu(NULL);
+        platform::redrawMenu();
     }
 }
 
@@ -280,8 +274,6 @@ void GameTime::Delay(i32 interval)
 {
     GameTime::DelayTil(GameTime::Get() + interval);
 }
-
-platform::WindowHandle hwndApp = NULL;
 
 // Never read. The message
 // pump sets this flag on entry and clears it on exit.
