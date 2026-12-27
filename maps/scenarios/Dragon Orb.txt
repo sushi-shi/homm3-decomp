@@ -1,0 +1,161 @@
+at 0 0x134
+victory artifact sphere_of_permanence or_standard computers
+
+at 0 0x138
+loss standard
+
+at 0 0x169
+rumours {
+    rumour "Grail rumor" "The grail is somewhere in the Dragon's Orb."
+}
+
+# artifact at 23, 56, 0
+at 0 0x17ea9
+artifact
+    message "Gold Dragons emerge from the forest and challenge you for ownership of the Sphere.  Do you fight them?"
+    guards 26 gold_dragon
+
+# resource at 64, 22, 0
+at 0 0x18f98
+resource 8
+    message "Dragons swoop down and challenge you for the crystal.  Do you fight them?"
+    guards 2 red_dragon
+
+# resource at 63, 22, 0
+at 0 0x19014
+resource 10
+    message "Dragons swoop down and challenge you for the crystal.  Do you fight them?"
+    guards 2 gold_dragon
+
+# resource at 64, 23, 0
+at 0 0x19090
+resource 8
+    message "Dragons swoop down and challenge you for the crystal.  Do you fight them?"
+    guards 2 gold_dragon
+
+# resource at 63, 23, 0
+at 0 0x1910c
+resource 8
+    message "Dragons swoop down and challenge you for the crystal.  Do you fight them?"
+    guards 2 bone_dragon
+
+# resource at 67, 20, 0
+at 0 0x19188
+resource 13
+    message "Dragons swoop down and challenge you for the sulfur, do you fight them?"
+    guards 5 gold_dragon
+
+# resource at 68, 20, 0
+at 0 0x19202
+resource 6
+    message "Dragons swoop down and challenge you for the sulfur, do you fight them?"
+    guards 2 gold_dragon
+
+# resource at 68, 21, 0
+at 0 0x1927c
+resource 7
+    message "Dragons swoop down and challenge you for the sulfur, do you fight them?"
+    guards 2 red_dragon
+
+# resource at 67, 21, 0
+at 0 0x192f6
+resource 8
+    message "Dragons swoop down and challenge you for the sulfur, do you fight them?"
+    guards 3 green_dragon
+
+# resource at 69, 17, 0
+at 0 0x19370
+resource 7
+    message "Dragons swoop down and challenge you for the mercury.  Do you wish to fight them for it?"
+    guards 2 green_dragon
+
+# resource at 70, 17, 0
+at 0 0x193fb
+resource 8
+    message "Dragons swoop down and challenge you for the mercury.  Do you wish to fight them for it?"
+    guards 2 bone_dragon
+
+# resource at 69, 18, 0
+at 0 0x19486
+resource 14
+    message "Dragons swoop down and challenge you for the mercury.  Do you wish to fight them for it?"
+    guards 5 green_dragon
+
+# resource at 70, 18, 0
+at 0 0x19511
+resource 7
+    message "Dragons swoop down and challenge you for the mercury.  Do you wish to fight them for it?"
+    guards 3 green_dragon
+
+# resource at 69, 13, 0
+at 0 0x1959c
+resource 8
+    message "Dragons swoop down and challenge you for the gems.  Do you wish to fight them for it?"
+    guards 2 ghost_dragon
+
+# resource at 70, 13, 0
+at 0 0x19624
+resource 12
+    message "Dragons swoop down and challenge you for the gems.  Do you wish to fight them for it?"
+    guards 6 green_dragon
+
+# resource at 69, 14, 0
+at 0 0x196ac
+resource 7
+    message "Dragons swoop down and challenge you for the gems.  Do you wish to fight them for it?"
+    guards 2 gold_dragon
+
+# resource at 70, 14, 0
+at 0 0x19734
+resource 8
+    message "Dragons swoop down and challenge you for the gems.  Do you wish to fight them for it?"
+    guards 2 red_dragon
+
+# artifact at 8, 24, 0
+at 0 0x19a36
+artifact
+    message "Stepping through the Monolith, you spot the Red Dragon Flame Tongue resting on a pedestal.  Though not your goal, this artifact shall certainly serve you in your quest."
+
+# artifact at 41, 62, 0
+at 0 0x19b18
+artifact
+    message "Stepping through the Monolith, you spot the Sandals of the Saint resting on a pedestal.  Though not your goal, this artifact shall certainly serve you in your quest."
+
+# Pandora's box at 47, 43, 0
+at 0 0x1aac5
+box
+    message "This strange ornate box is decorated with carvings of intertwined winged serpents."
+    guards 70 dragon_fly, 50 serpent_fly
+    gives 5 mercury, 5 sulfur, 5 crystal, 5 gems, 3000 gold
+
+# Pandora's box at 51, 52, 0
+at 0 0x1ad25
+box
+    message "Apparently this box is guarded by a small group of Green Dragons."
+    guards 16 green_dragon
+    artifacts endless_bag_of_gold, endless_purse_of_gold, endless_sack_of_gold
+
+# event at 52, 51, 0
+at 0 0x1adca
+event for all computers once
+    message "You see dragons to the southwest."
+
+# monster at 59, 51, 1
+at 0 0x1feeb
+monster 6 aggressive never_grows
+    message ""
+    gives 2000 gold
+
+# event at 61, 46, 1
+at 0 0x20151
+event for all once
+    message "This underground cavern reeks of dragons."
+
+at 0 0x211e2
+timed_events {
+    event "First day event." day 1 for all humans
+        message "The Dragon lords send you a message stating the Sphere of Permanence is believed to be somewhere in the southwest."
+    event "Extra gold." day 7 every 7 for all humans computers
+        gives 1500 gold
+        message "The Dragon Lords send you a gift."
+}

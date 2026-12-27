@@ -106,6 +106,7 @@ follow the
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
 | [vendor](vendor) | Victor, zlib and SDK headers |
+| [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
 
 - [How the port works](docs/porting.md)
 - [Bugs in the original game](docs/bugs.md)

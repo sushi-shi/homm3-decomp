@@ -1,0 +1,123 @@
+# map 0
+at campaign 0x159
+scenario
+    colour red
+    difficulty easy
+    region "Before Erathia has a chance to call upon the elves of AvLee for assistance, we have decided to strike at the heart of AvLee's strength - the Gold Dragon Queen. By eliminating the elves' strongest ally, they will be unable to lend aid to Erathia."
+    prologue video 3 music 7 "A large elvish population inhabits Erathia\x92s southeastern coast.  Green and gold dragons, native to the region, augment their military strength.  Before we conquer this region, and detour our forces to Steadwick, we must annihilate these dragons.  Our Kreegan allies from Eeofol requested the honor of this mission.  The Kreegans are fierce warriors.  They will enjoy the slaughter."
+    keeps experience, primary_skills, secondary_skills, spells
+    start tan bonus {
+        scroll slayer for strongest_hero
+        artifact armor_of_wonder for strongest_hero
+        creatures 100 imp for strongest_hero
+    }
+
+# map 1
+at campaign 0x426
+scenario
+    colour red
+    difficulty easy
+    region "Our forces will cover most of the distance to the Erathian capitol by using underground tunnels. To maintain the element of surprise, you must attack any Erathian settlement you find. Use the vast network of caves in this area to accomplish this goal."
+    prologue video 4 music 6 "Reports claim a fleet of Enrothian warships have landed on the southern coast of Erathia. We do not know who commands this force, or its size. Through sources in Eeofol, we know Roland Ironfist cannot lead this fleet. Regardless, our plans remain unchanged.  We start the last phase of our underground invasion and solidify our position along the southeastern coast.  Afterwards, we can transport more reinforcements from Nighon.  We have dug the last tunnels to this area.  You will have the tactical advantage."
+    keeps experience, primary_skills, secondary_skills, spells
+    start tan bonus {
+        building dwelling_3
+        building mage_guild_1
+        building special_3
+    }
+
+# map 2
+at campaign 0x771
+scenario
+    after 0, 1
+    colour red
+    difficulty normal
+    region "Assault the Erathian capital of Steadwick. This won't be easy, as the capital is easily and well defended. To make matters worse, the force led by Queen Catherine is on the move. We must capture Steadwick before she arrives!"
+    prologue video 5 music 2 "Catherine Ironfist has enlisted aid from Bracada and AvLee.  She knows we are close to Steadwick.  We must occupy Steadwick before she arrives.  Once we own Erathia's capitol, not even Catherine Ironfist will wrench it from our hands."
+    keeps experience, primary_skills, secondary_skills, spells
+    start heroes_of_map {
+        tan 0
+        tan 1
+    }
+
+at 0 0x166
+victory defeat_monster at 53, 17, 1 computers
+
+at 0 0x16c
+loss standard
+
+at 0 0x1b6
+rumours {
+    rumour "Hint 1" "There is a man in the southwest who has access to the Dragons Dale."
+}
+
+# event at 61, 54, 0
+at 0 0x17765
+event for blue, tan, green, orange, purple, teal, pink once
+    message "Your scouts report that the immediate area is rich in resources, and that to the south there is a shaman who is familiar with this area and might be willing to help us."
+
+at 0 0x1bb82
+timed_events {
+    event "Intro" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Our underlings have done well. They have managed to raise a volcano and erect a fort in a sparsely populated forest just outside of Erathia's border. While the Dungeon Overlords make their way underground toward the Erathian capitol, you must strike at their allies, the elves of AvLee."
+    event "Intro Part 2" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "The Gold Dragon Queen is a powerful ally of AvLee. You must find her lair and see to her demise, as this will greatly weaken the elves and make them less of a threat to our plans to destroy Erathia. Go now, and make us proud!"
+}
+
+at 1 0x181
+victory standard
+
+at 1 0x182
+loss standard
+
+at 1 0x1cc
+rumours {}
+
+# event at 45, 32, 0
+at 1 0x194c0
+event for blue, tan, green, orange, purple, teal, pink computers once
+    message "A voice booms down from the clouds: \"Infidels! You have violated a sacred place, and must be punished!\" You realize that following your greed, rather than your mission, might not have been such a good idea."
+    mana -50
+    morale -3
+    luck -3
+
+at 1 0x1eae7
+timed_events {
+    event "Day 1 Intro Part 1" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "As we tunneled into the region, we discovered a splinter colony that had long ago been thought lost. If they could be 'persuaded' to join our cause, they could provide us with additional troops needed to secure the surface towns."
+    event "Day 1 Intro Part 2" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "We also have an agent who has been spying on the towns in the area from a small, secluded island.  Find him, and he will share his knowledge of the area with you."
+    event "News" day 8 for blue, tan, green, orange, purple, teal, pink humans
+        message "An advisor approaches. \"We have received report that warships from Enroth have landed along the southern coast of Erathia. At this time we do not know who commands this force, nor do we know its size. Through our sources in Eeofol, we know this fleet cannot be led by Roland Ironfist.\""
+    event "News" day 22 for blue, tan, green, orange, purple, teal, pink humans
+        message "An advisor approaches. \"The news is not good. The Enrothian force to the south is led by Catherine Ironfist, daughter to the late King Gryphonheart of Erathia. She commands a large force, and has established a beachhead along the coast.  Unless we hurry, she may very well reach Steadwick before us.\""
+}
+
+at 2 0xf3
+victory capture_town at 34, 42, 0
+
+at 2 0xf9
+loss last_day 84
+
+at 2 0x145
+rumours {}
+
+at 2 0x3586c
+timed_events {
+    event "Intro 1" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "You are to be congratulated on your progress so far. You have laid waste to Eastern Erathia, and are now within striking distance of the Erathian capital of Steadwick. You must capture the capital quickly!"
+    event "Intro 2" day 1 for blue, tan, green, orange, purple, teal, pink humans
+        message "Not only have Bracada and AvLee sent reinforcements, but we have received news that Queen Catherine Ironfist is marching a sizeable army from the south. We must control the capital and its garrisons before she arrives."
+    event "News" day 7 for blue, tan, green, orange, purple, teal, pink humans
+        message "You have just received a report on the progress of Queen Catherine. Forces from Nighon and Eeofol are attempting to delay her march to Steadwick, but doubt that they can delay her more than two or three months."
+    event "News" day 29 for blue, tan, green, orange, purple, teal, pink humans
+        message "You receive a report from the south. Queen Catherine's forces have been sufficiently delayed, allowing you at least two months more to reach the capitol, but our own forces have suffered significant losses. Do not let their sacrifice go to waste."
+    event "News" day 57 for blue, tan, green, orange, purple, teal, pink humans
+        message "You receive a report from the south. Our forces continue to throw themselves in the path of Queen Catherine's armies, yet she continues to march northward. You have, at most, three or four weeks before she can reach the capitol."
+    event "Warning" day 71 for blue, tan, green, orange, purple, teal, pink humans
+        message "Queen Catherine's march continues - her forces are just two weeks away. If you do not hurry, we will not have time to secure the capitol before her arrival."
+    event "Warning" day 78 for blue, tan, green, orange, purple, teal, pink humans
+        message "Your scouts report sighting Queen Catherine's army seven days to the southwest.  If she reaches the capitol before you, all is lost."
+    event "Ending" day 85 for blue, tan, green, orange, purple, teal, pink humans
+        message "This morning, a massive army lead by Queen Catherine Ironfist arrived at the Erathian capitol of Steadwick. We have no choice but to retreat our forces. You have failed us... miserably."
+}

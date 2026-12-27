@@ -1,0 +1,96 @@
+# map 0
+at campaign 0x111
+scenario
+    colour blue
+    difficulty hard
+    region "A Necromancer is attempting to reach an Erathian outpost with proof of who killed King Gryphonheart. He is currently safe, but his way is blocked by undead loyal to their new King. You must escort him on the last leg of the journey."
+    prologue video 18 music 1 "Upon liberating Steadwick, my fears were confirmed.  My father did not die of natural causes.  He was poisoned. Investigations conducted by General Morgan Kendal prior to the war yielded no suspects. Now I learn the necromancers, seeking a military tactician equal to myself, have ressurrected my father, King Gryphonheart. After killing King Vilmar, he took command of their military and their throne.  Now they come to us.  They cannot stop the monster they have created.  As a gesture of good faith, they send a messenger to speak only to me. He will tell me who killed my father. Find this hero and deliver him to me safely."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        artifact boots_of_speed for nimbus
+        skill basic logistics for nimbus
+        resource 2500 gold
+    }
+
+# map 1
+at campaign 0x4c7
+scenario
+    after 0
+    colour blue
+    difficulty hard
+    region "You command the combined armies of Erathia, AvLee, and Bracada, plus the Necromancers that have chosen to fight with you against King Gryphonheart. The undead presence is strong, but you must prevail!"
+    prologue video 19 music 4 "I grow weary of this war. So do the necromancers. We have agreed to co-operate in the destruction of King Gryphonheart. I never thought I would fight alongside the necromancers, but today we forge weapons for both our armies. With their help, along with the forces from Bracada and AvLee, we should be able to repel all undead from Erathia."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        creatures 35 royal_griffin for strongest_hero
+        creatures 35 iron_golem for strongest_hero
+        creatures 35 grand_elf for strongest_hero
+    }
+
+# map 2
+at campaign 0x742
+scenario
+    after 1
+    colour blue
+    difficulty expert
+    region "This is the final battle. Our presence has already begun to restore life to the land, but we must destroy this last fortress of death that King Gryphonheart has retreated to. It is time to return the dead to their graves."
+    prologue video 20 music 7 "What remains of my father's undead army is the Necropolis where he resides. His last legions of undead are significant.  I will join this difficult battle, but you will command the field.  There is one more order you must follow without question. Lord Haart must not die. He is our traitor. We have confirmed the information the necromancers gave to us. Lord Haart was part of King Vilmar's necromantic cult. With Lord Haart's access to Steadwick, poisoning King Gryphonheart's food was a simple task. Acting on orders from King Vilmar, he sought to avenge the banishment of the necromancers from Erathia. I have special plans for Lord Haart."
+    keeps experience, primary_skills, secondary_skills, spells
+    start red bonus {
+        artifact helm_of_heavenly_enlightenment for catherine
+        artifact tome_of_earth_magic for catherine
+        artifact spellbinders_hat for catherine
+    }
+
+at 0 0x179
+victory transport statesmans_medal at 5, 31, 0 or_standard
+
+at 0 0x180
+loss hero at 34, 1, 0
+
+at 0 0x1cd
+rumours {}
+
+# artifact at 26, 3, 0
+at 0 0x54dc
+artifact
+    message ""
+    guards none
+
+at 0 0x5e0e
+timed_events {
+    event "Intro" day 1 for all humans
+        message "The Necromancer, Nimbus, bears proof of who killed King Gryphonheart. He must reach our outpost safely or we may never know the truth. Clear the road for him and get him to our castle!"
+}
+
+at 1 0x197
+victory standard
+
+at 1 0x198
+loss standard
+
+at 1 0x1e2
+rumours {}
+
+at 1 0x235ef
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "Never before has Erathia seen four nations fighting under a single banner. Today, we march against the armies of undead, with undead fighting by our sides. As strange as it may seem, it is the only way to ensure victory against Deyja."
+    event "Intro part 2" day 1 for all humans
+        message "To be victorious, you must completely control this area. Good luck, we're counting on you."
+}
+
+at 2 0x159
+victory standard
+
+at 2 0x15a
+loss hero at 8, 64, 0
+
+at 2 0x1a7
+rumours {}
+
+at 2 0x1be1f
+timed_events {
+    event "Intro part 1" day 1 for all humans
+        message "The city containing the tomb of King Gryphonheart, along with the city where the King currently has his throne, are the targets of this attack. Both cities must fall, or we shall never be able to unseat the King from his throne."
+}

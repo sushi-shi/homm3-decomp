@@ -1,0 +1,163 @@
+at 0 0x1cb
+victory standard
+
+at 0 0x1cc
+loss standard
+
+at 0 0x216
+rumours {}
+
+# seer's hut at 35, 26, 0
+at 0 0xad39
+seer
+    wants artifacts quiet_eye_of_the_dragon, stoic_watchman
+    reward experience 3210
+
+# seer's hut at 25, 28, 0
+at 0 0xad86
+seer
+    wants artifacts sword_of_judgement, vampires_cowl
+    reward resource 8257 gold
+
+# event at 19, 13, 0
+at 0 0xb99f
+event for all once
+    message "A bitter cold breeze blows across your face. Your lungs freeze as you breathe in the cold mountain air.  The reflection of the sun from the gorgeous snow-covered landscape is almost blinding. You squint your eyes to get a good look around. By the odor in the air, you know that a mining town is nearby."
+
+# event at 14, 16, 0
+at 0 0xbb41
+event for all once
+    message "A sulfur dune lies at the end of the path. It looks to be unclaimed but does not look abandoned. You look for any clues of anyone being here lately. There are old footprints in the sulfur that look only days old.  You remember what the messenger had said about the unmarked, guarded mines.  "
+
+# event at 2, 19, 0
+at 0 0xbcb7
+event for all once
+    message "As you stare off into the distance at your new neighbor town your hands clench quickly into fists. The rancid cloud of stench is coming from that heap of twisted evil that has done nothing but defile your lands. Your horse looks at the smoke, snorts, and finds a good patch of grass to munch on. It is time to end this once and for all. "
+
+# artifact at 12, 6, 0
+at 0 0xbed0
+artifact
+    message ""
+    guards 2 crusader, 2 swordsman
+
+# event at 24, 25, 0
+at 0 0xbf3e
+event for all once
+    message "You've always considered yourself an adventurer and finally it has paid off. "
+    experience 1001
+    mana 6
+    morale 2
+    luck 2
+    gives 12 wood, 7 mercury, 6 ore, 4 sulfur, 4 crystal, 5 gems, 4235 gold
+
+# event at 33, 21, 0
+at 0 0xc032
+event for all once
+    message "As a child you remember coming here with your father every winter to play in the snow. Back then you planned to bring your children here to continue the tradition. Those plans have been ruined forever. This mining town has destroyed your place of a million wonderful memories. "
+
+# seer's hut at 11, 24, 0
+at 0 0xc63b
+seer
+    wants defeated_monster 1443006131
+    reward experience 3210
+
+# event at 15, 15, 0
+at 0 0xc74e
+event for all once
+    message ""
+    guards 5 goblin, 3 gnoll, 3 pikeman, 3 gremlin
+
+# event at 26, 17, 0
+at 0 0xc8fb
+event for all once
+    message ""
+    guards 4 water_elemental
+
+# event at 25, 14, 0
+at 0 0xcaa5
+event for all once
+    message ""
+    guards 12 imp, 13 pixie
+
+# quest guard at 29, 14, 1
+at 0 0xdab7
+quest_guard
+    wants resources 5000 gold
+
+# resource at 32, 29, 1
+at 0 0xe0a9
+resource 0
+    message ""
+    guards none
+
+# seer's hut at 26, 22, 1
+at 0 0xe0ef
+seer
+    wants artifacts orb_of_inhibition
+    reward primary 3 knowledge
+
+# event at 12, 6, 1
+at 0 0xed1a
+event for all computers once
+    message ""
+    guards 20 pikeman
+
+# event at 7, 3, 1
+at 0 0xedf5
+event for all computers once
+    message ""
+    guards 21 centaur
+
+# event at 4, 10, 1
+at 0 0xee64
+event for all computers once
+    message ""
+    guards 22 gremlin
+
+# event at 0, 23, 1
+at 0 0xeed3
+event for all computers once
+    message ""
+    guards 16 lizardman
+
+# event at 31, 17, 1
+at 0 0xef42
+event for all computers once
+    message ""
+    guards 20 imp
+
+# event at 8, 27, 1
+at 0 0xf033
+event for all computers once
+    message ""
+    guards 20 skeleton
+
+# event at 14, 28, 1
+at 0 0xf0a2
+event for all computers once
+    message ""
+    guards 20 troglodyte
+
+# event at 18, 34, 1
+at 0 0xf111
+event for all computers once
+    message ""
+    guards 20 goblin
+
+at 0 0xf23b
+timed_events {
+    event "Intro 1" day 1 for all humans
+        message "For years this land has been a fountain of good fortune for all that lived on this corner of the nation of Antagarich. Over the past year there has been a tremendous growth problem. Once a spacious land with six towns and plenty of everything to go around has now become a jam-packed Mecca of massive mining operations. So big in fact that the resources are running scarce. Twelve towns now crowd the already dense Magarian hills. As one of the pioneers of this land, you won't stand for these cramped living conditions any longer. Your cattle no longer have land to graze in. The resources this land has given you are scarce. This land is rightfully yours. Your Forefathers claimed this land. These new towns are taking away what is rightfully yours. You must join the fight and get rid of these new towns. "
+    event "Day 2" day 2 for all humans
+        message "What a fine day.  A light fog lays in the meadow of your town. You attempt to take a deep breath of clean mountain air. The foulest stench fills your nostrils and your eyes begin to water as you realize that this is not a light fog but a combination of smoke, soot, and the stench of burning sulfur. You look only to see smoke billowing from your neighboring town. You notice the smoke covers the entire meadow where your town lies."
+    event "Day 8" day 8 for all humans
+        message "A messenger has just arrived to tell you that the influx of new towns is only going to grow larger and larger. They will stop at nothing. The messenger is noticeably favoring his left leg. You see a trail of bloody footprints and a small puddle of blood where he stands. "
+    event "Day 8 b" day 8 for all humans
+        message "He breaks down and tells you the about the horrific beasts that dwell in the new towns. \"A vicious beast with deep dark eyes grappled and attacked me on the way here.\" With his face in his hands he cried.  As you begin to dress his wounds, he tells you the plans of the new towns. They are planning for an all out war to take over this land."
+    event "Day 8 c" day 8 for all humans
+        message "He continued between his tears, \"They are allowing NO ONE into their town boundaries without a fight. These towns are very secretive. They leave no trace of where they travel. They have control of most of the mines but leave them unmarked and heavily guarded. It seems they send out no troops but somehow continue their mining operations. "
+    event "Day 8 d" day 8 for all humans
+        message "They want no one to know who, or even what, they are. They must be stopped at once! Otherwise they will surely starve us out or kill us off in battle. I suggest we prepare for war.\" You commend the boy's bravery for getting the information you need. You finish dressing his seriously wounded leg. He stands up and is able to walk. You send home to deliver the news to the town troops. "
+    event "Day 4" day 4 for all humans
+        message "You order a runner to send a message to that town to tell them exactly how you feel about waking up to the rank order of burning sulfur day in and day out. You conclude your message by telling them if they don't stop the stench, you will."
+}

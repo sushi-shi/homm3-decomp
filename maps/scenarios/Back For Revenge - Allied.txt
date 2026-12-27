@@ -1,0 +1,270 @@
+at 0 0x1ba
+victory defeat_monster at 91, 51, 0 computers
+
+at 0 0x1c0
+loss last_day 140
+
+at 0 0x223
+rumours {}
+
+# town at 107, 5, 0
+at 0 0x2cf55
+town_events {
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_6, upgraded_dwelling_6
+        grows 20 dwelling_1, 12 dwelling_2, 10 dwelling_3, 8 dwelling_4, 6 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+# town at 16, 25, 0
+at 0 0x2cfe8
+town_events {
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_6, upgraded_dwelling_6
+        grows 20 dwelling_1, 12 dwelling_2, 10 dwelling_3, 8 dwelling_4, 6 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+# town at 8, 95, 0
+at 0 0x2d07b
+town_events {
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_6, upgraded_dwelling_6
+        grows 20 dwelling_1, 12 dwelling_2, 10 dwelling_3, 8 dwelling_4, 6 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+# event at 21, 111, 0
+at 0 0x2e543
+event for all once
+    message "In a clearing not far from the Freelancer's Guild you find a skeleton.  In the skeleton's bony hand you see a spell book.  Knowing the skeleton isn't going to use the book, you take it for yourself but you do feel kind of guilty. "
+    morale -2
+    artifacts tome_of_fire_magic
+
+# seer's hut at 11, 116, 0
+at 0 0x2ea12
+seer
+    wants resources 50 wood, 20 mercury, 50 ore, 20 sulfur, 20 crystal, 25 gems, 5000 gold
+    reward experience 25000
+
+# seer's hut at 76, 143, 0
+at 0 0x2ed98
+seer
+    wants level 18
+    reward resource 50000 gold
+
+# seer's hut at 98, 19, 0
+at 0 0x300fa
+seer
+    wants resources 50 wood, 25 mercury, 50 ore, 20 sulfur, 20 crystal, 20 gems, 10000 gold
+    reward experience 25000
+
+# seer's hut at 69, 35, 0
+at 0 0x312ea
+seer
+    wants creatures 16 arch_devil
+    reward artifact helm_of_heavenly_enlightenment
+
+# town at 140, 24, 0
+at 0 0x31de6
+town_events {
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_5, upgraded_dwelling_5
+        grows 20 dwelling_1, 12 dwelling_2, 10 dwelling_3, 8 dwelling_4, 6 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+# town at 111, 139, 0
+at 0 0x329e8
+town_events {
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_5, upgraded_dwelling_5
+        grows 20 dwelling_1, 12 dwelling_2, 10 dwelling_3, 8 dwelling_4, 6 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+# seer's hut at 142, 33, 0
+at 0 0x32f64
+seer
+    wants primary 10 power, 15 knowledge
+    reward creatures 5 chaos_hydra
+
+# town at 76, 140, 0
+at 0 0x34f74
+town_events {
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_6, upgraded_dwelling_6
+        grows 20 dwelling_1, 12 dwelling_2, 10 dwelling_3, 8 dwelling_4, 6 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+# event at 99, 54, 0
+at 0 0x36b35
+event for red, blue once
+    message "We heard about your effort to defeat the ancient beasts and have decided to join your cause."
+    creatures 20 archangel
+
+# event at 98, 54, 0
+at 0 0x36be8
+event for tan, green once
+    message "We heard about your effort to defeat the ancient beasts and have decided to join your cause."
+    creatures 20 chaos_hydra
+
+# event at 97, 54, 0
+at 0 0x36c9b
+event for orange, purple once
+    message "We heard about your effort to defeat the ancient beasts and have decided to join your cause."
+    creatures 20 arch_devil
+
+# event at 95, 54, 0
+at 0 0x36d4e
+event for teal, pink once
+    message "We heard about your effort to defeat the ancient beasts and have decided to join your cause."
+    creatures 20 gold_dragon
+
+# seer's hut at 32, 46, 0
+at 0 0x36fcb
+seer
+    wants level 27
+    reward creatures 15 gold_dragon
+
+# seer's hut at 86, 91, 0
+at 0 0x373ef
+seer
+    wants resources 50 wood, 20 mercury, 50 ore, 20 sulfur, 35 crystal, 20 gems, 15000 gold
+    reward experience 35000
+
+# town at 128, 5, 0
+at 0 0x3828b
+town_events {
+    event "Upgrade" day 125 for all humans computers
+        gives 25 gems, 30000 gold
+        message "The people of the town are extremely happy with your leadership.  They have decided to help you in your quest."
+        builds town_hall, city_hall, capitol
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_6, upgraded_dwelling_6
+        grows 40 dwelling_1, 24 dwelling_2, 20 dwelling_3, 16 dwelling_4, 12 dwelling_5, 8 dwelling_6, 4 dwelling_7
+}
+
+# town at 113, 38, 0
+at 0 0x38b3b
+town_events {
+    event "Upgrade" day 130 for all humans
+        gives 30 mercury, 25000 gold
+        message "The people of this town are so happy to have you as their leader, and they have decided to help you in your quest to defeat the ancient beasts."
+        builds town_hall, city_hall, capitol, fort, special_1
+    event "Comp Creatures" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_6, upgraded_dwelling_6
+        grows 40 dwelling_1, 24 dwelling_2, 20 dwelling_3, 16 dwelling_4, 12 dwelling_5, 8 dwelling_6, 4 dwelling_7
+}
+
+# town at 50, 85, 0
+at 0 0x3a051
+town_events {
+    event "Upgrade" day 140 for all humans computers
+        gives 25 wood, 10 mercury, 25 ore, 10 sulfur, 10 crystal, 10 gems, 40000 gold
+        message "The people of this town are very happy to have you as their leader, and they have decided to help you in your quest to defeat the ancient beasts."
+        builds town_hall, city_hall, capitol
+    event "Comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_6, upgraded_dwelling_6
+        grows 40 dwelling_1, 24 dwelling_2, 20 dwelling_3, 16 dwelling_4, 12 dwelling_5, 8 dwelling_6, 4 dwelling_7
+}
+
+# monster at 91, 51, 0
+at 0 0x3d922
+monster 300 savage never_flees never_grows
+    identifier 1286973848
+    message "As you prepare your men to charge at the many beasts. one Behemoth comes forward.  In a clear and loud voice he says, \"We have been hunted for too long now.  For centuries our skins have been taken and sold among your people.  That time is over now, for today you DIE. \"\nAnd with that, they charge."
+
+# artifact at 47, 100, 0
+at 0 0x3e80e
+artifact
+    message ""
+    guards 12 royal_griffin, none, 12 royal_griffin, none, 12 royal_griffin, none, 12 royal_griffin
+
+# event at 115, 50, 0
+at 0 0x3ec31
+event for all once
+    message "You stop your troops not too far from the gate ahead of you, allowing them a little rest for the upcoming battle.  As you bring the wineskin to your mouth the air in front of you starts to shimmer.  Your sword is out and you slice at the image with amazing speed, yet your sword goes right through the image.  Realizing this is just an illusion, you wait patiently for the image to go away.  Then just before the image leaves, it speaks.  \"Be warned.  This is not a place for the living. \"  Just as suddenly as it came, the image disappears."
+
+# event at 113, 49, 0
+at 0 0x3eead
+event for all once
+    message "You are quick to move your troops out and through the gate.  The battle went well.  Not much was lost, fortunately.  Just as you tell your troops it's time to move out, the air in front of you starts to shimmer once more.  Once again it is the same skull, and once again it speaks to you.  Knowing that illusions can't hurt you, you wait patiently for it to leave.\n   \"I have warned you once but you didn't listen.  Now you will pay!\" \nThe next thing you know, you are surrounded by Ghost Dragons."
+    guards none, 10 ghost_dragon, none, none, 10 ghost_dragon
+
+# event at 124, 7, 0
+at 0 0x3f119
+event for all once
+    message "Standing on the road that was clear five minutes ago, you look straight ahead and see hundreds of Gremlins come out of the trees, all chanting in unison, \"Stay away from our castle.\""
+    guards 150 master_gremlin, 250 gremlin, 250 gremlin, 500 master_gremlin, 250 gremlin, 250 gremlin, 150 master_gremlin
+
+# sign at 123, 8, 0
+at 0 0x3f24a
+sign "Gremlin Crossing"
+
+# sign at 104, 120, 0
+at 0 0x3f362
+sign "Welcome to Crystal Isle.  Please enjoy your stay."
+
+# event at 86, 55, 0
+at 0 0x3f44f
+event for all once
+    message "As you hike through the mountains you take a moment to look at your surroundings.  Bones and half-eaten... things... lay around all over.  You are getting closer to the Behemoths; you can feel it."
+
+# event at 99, 56, 0
+at 0 0x3f566
+event for all once
+    message "As you near the last of the gates you and your soldiers stop and listen to what sounds like thunder.  Thunder?  On a clear day?  This makes little sense.  Knowing you can't turn back now, you decide to muster your troops and press on towards you destiny."
+
+# event at 92, 52, 0
+at 0 0x3f6b7
+event for all once
+    message "As you crest the top of a small hill you can hear the thunder get louder and louder.  Then suddenly it strikes you.  It isn't thunder that you are hearing but the roar of hundreds and hundreds of Behemoths.  This might be a little tougher than you had anticipated."
+
+# town at 23, 51, 0
+at 0 0x3f839
+town_events {
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_4, dwelling_6, upgraded_dwelling_6
+        grows 20 dwelling_1, 12 dwelling_2, 10 dwelling_3, 8 dwelling_4, 6 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+# town at 109, 98, 0
+at 0 0x3f98b
+town_events {
+    event "comp" day 11 every 14 for all computers
+        gives 20000 gold
+        message "a"
+        builds dwelling_4, dwelling_6, upgraded_dwelling_6
+        grows 20 dwelling_1, 12 dwelling_2, 10 dwelling_3, 8 dwelling_4, 6 dwelling_5, 4 dwelling_6, 2 dwelling_7
+}
+
+at 0 0x3fffd
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Thousands of years ago Behemoths were hunted for their hide.  Their hide was, and still is to this day, highly valued.   The people loved Behemoth hides so much that Behemoths nearly became extinct.  The remaining Behemoths ran into the mountains and were never seen again.  Most people actually believed the Behemoths were extinct until the other day when they began terrorizing the land around their mountains.  The villagers need your help in defeating the ancient Behemoths, which must come within five months or the Behemoths will completely destroy all the villages in the area."
+    event "Tax" day 118 every 28 for all humans computers
+        gives 25000 gold
+        message "Your tax collectors have collected taxes and added the money to your treasury."
+    event "Breaking Camp" day 19 for all humans
+        message "Just a little while after dawn you break camp.  It wasn't long after you started out that you could hear a rider coming.  He bursts through the trees and comes to a halt right in front of you, handing over a message.  Opening the message, you read, \"Two more towns have been destroyed.  You must hurry and find those Behemoths because they are destroying the land.  I don't care how it's done or who you have to go through to get them.  They are smarter than they look: every time they attack a town our scouts follow them only to come to a dead end.  We are fighting an enemy we can't catch.  Please, hurry!\"  \n   You quickly pen your reply and give it to the messenger.  You then order a soldier to give him several fresh mounts, and with that he is gone."
+    event "The Beginning" day 12 for all humans
+        message "Until now the Behemoths have been lying low.  Word has reached you that not only are the Behemoths' attacks becoming more frequent, but they are coming down from the mountains in impossible numbers.  Not knowing what the king wants, you have decided to send some messengers to him, hoping he will have an idea of what to do. "
+    event "Border gate" day 28 for all humans
+        message "It is all becoming clear now.  The whole reason the Behemoths are able to disappear from the scouts is because they are running through border gates that your men can't penetrate.  Finally you are getting somewhere.  Not wanting to leave the king out of the loop, you quickly write a letter on what you have found and send a messenger on his way."
+}

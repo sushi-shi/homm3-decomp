@@ -1,0 +1,127 @@
+at 0 0x1ca
+victory standard
+
+at 0 0x1cb
+loss standard
+
+at 0 0x22c
+rumours {}
+
+# town at 93, 14, 0
+at 0 0x19e05
+town_events {
+    event "Town Hall" day 2 for tan, green, orange, purple, teal, pink humans computers
+        builds town_hall
+    event "Gold" day 21 for tan, green, orange, purple, teal, pink humans computers
+        gives 5000 gold
+    event "Additional Income" day 28 every 1 for tan, green, orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Additional Creatures" day 32 every 7 for tan, green, orange, purple, teal, pink humans computers
+        grows 16 dwelling_1, 9 dwelling_2, 8 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 64, 14, 0
+at 0 0x19fcf
+town_events {
+    event "Town Hall" day 2 for tan, green, orange, purple, teal, pink humans computers
+        builds town_hall
+    event "Mage Guild" day 4 for tan, green, orange, purple, teal, pink humans computers
+        builds mage_guild_1
+    event "Blacksmith" day 6 for tan, green, orange, purple, teal, pink humans computers
+        builds blacksmith
+    event "Marketplace" day 8 for tan, green, orange, purple, teal, pink humans computers
+        builds marketplace
+    event "Gold" day 28 for tan, green, orange, purple, teal, pink humans computers
+        gives 10000 gold
+    event "Additional Income" day 28 every 1 for tan, green, orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Addtional Creatures" day 32 every 7 for tan, green, orange, purple, teal, pink humans computers
+        grows 16 dwelling_1, 9 dwelling_2, 8 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 94, 40, 0
+at 0 0x1a2b0
+town_events {
+    event "Town Hall" day 2 for tan, green, orange, purple, teal, pink humans computers
+        builds town_hall
+    event "Citadel" day 4 for tan, green, orange, purple, teal, pink humans computers
+        builds fort, citadel
+    event "Hoard Building" day 6 for tan, green, orange, purple, teal, pink humans computers
+        builds dwelling_1, horde_1
+    event "Gold" day 28 for tan, green, orange, purple, teal, pink humans computers
+        gives 10000 gold
+    event "Addtional Income" day 28 every 1 for tan, green, orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Additional Creatures" day 32 every 7 for tan, green, orange, purple, teal, pink humans computers
+        grows 16 dwelling_1, 9 dwelling_2, 8 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 37, 13, 0
+at 0 0x1a55e
+town_events {
+    event "Town Hall" day 2 for tan, green, orange, purple, teal, pink humans computers
+        builds town_hall
+    event "Gold" day 28 for tan, green, orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Additional Income" day 28 every 1 for tan, green, orange, purple, teal, pink humans computers
+        gives 4000 gold
+    event "Additional Creatures" day 32 every 7 for tan, green, orange, purple, teal, pink humans computers
+        grows 16 dwelling_1, 9 dwelling_2, 8 dwelling_3, 4 dwelling_4, 3 dwelling_5, 2 dwelling_6, 1 dwelling_7
+}
+
+# town at 70, 35, 0
+at 0 0x1d03c
+town_events {
+    event "Additional Income" day 21 every 1 for tan, green, orange, purple, teal, pink humans computers
+        gives 1000 gold
+}
+
+# sign at 53, 69, 0
+at 0 0x1f85b
+sign "Pestilence Lake\nDon't drink the water."
+
+# sign at 67, 54, 0
+at 0 0x1f895
+sign "Pestilence Lake\nDon't drink the water."
+
+# sign at 41, 55, 0
+at 0 0x1f8cf
+sign "Pestilence Lake\nDon't drink the water."
+
+# sign at 48, 44, 0
+at 0 0x1f909
+sign "Pestilence Lake\nDon't drink the water."
+
+# event at 76, 13, 0
+at 0 0x1fba1
+event for tan, green, orange, purple, teal, pink computers once
+    message "The Magic Plains gives you a special benefit!"
+    experience 2500
+
+# event at 92, 27, 0
+at 0 0x1fc21
+event for tan, green, orange, purple, teal, pink computers once
+    message "The Magic Plains gives you a special benefit!"
+    experience 2500
+
+# quest guard at 62, 83, 0
+at 0 0x219af
+quest_guard
+    wants player blue
+
+# quest guard at 7, 93, 0
+at 0 0x219d9
+quest_guard
+    wants player red
+
+# event at 41, 10, 0
+at 0 0x21b2b
+event for tan, green, orange, purple, teal, pink computers once
+    message "The Magic Plains gives you a special benefit!"
+    experience 2500
+
+at 0 0x21bcf
+timed_events {
+    event "Intro" day 1 for all humans
+        message "You and your ally originally moved to Pestilence Lake to get away from the rest of the world.  Then last week your scouts told you another Lord had moved into the area.  Your scouts found your new neighbor is amassing armies for war.  So it's war he wants!  Your alliance plans to shove him out instead!"
+}

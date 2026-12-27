@@ -1,0 +1,14 @@
+at 0 0x10b
+victory grail anywhere or_standard computers
+
+at 0 0x111
+loss standard
+
+at 0 0x142
+rumours {}
+
+at 0 0x1a1e2
+timed_events {
+    event "Intro" day 1 for all humans
+        message "All the research has been done, all the texts have been studied, all the stories have been checked out, and your advisors have concluded that the Grail can be found in THIS area.  Find it, and bring it to any city you control.  You must not fail!"
+}

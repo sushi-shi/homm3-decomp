@@ -1,0 +1,49 @@
+at 0 0x176
+victory grail at 8, 58, 0 or_standard computers
+
+at 0 0x17c
+loss standard
+
+at 0 0x1dd
+rumours {}
+
+# Pandora's box at 3, 24, 0
+at 0 0x1ac55
+box
+    experience 5000
+
+# seer's hut at 11, 11, 0
+at 0 0x1b71c
+seer
+    wants artifacts breastplate_of_petrified_wood
+    reward resource 10000 gold
+
+# Pandora's box at 18, 59, 0
+at 0 0x1b8e7
+box
+    experience 5006
+
+# Pandora's box at 58, 47, 1
+at 0 0x1f203
+box
+    creatures 25 beholder
+
+# seer's hut at 51, 1, 1
+at 0 0x1f9d0
+seer
+    wants artifacts cards_of_prophecy
+    reward creatures 25 hell_hound
+
+# seer's hut at 15, 5, 1
+at 0 0x20723
+seer
+    wants artifacts shield_of_the_dwarven_lords
+    reward creatures 60 archer
+
+at 0 0x22250
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "The sun shines brightly through your bedroom window, waking you.  It is a good day, for last night, after seven months of searching, The Holy Grail has finally been found!  Today you will hire a fresh team of horses and a cart to retrieve it.\n\nYour good spirits are suddenly shattered when your advisor bursts into your room in a panic.  \"The grail!  It's gone!  Someone has stolen The Holy Grail!  The guards are all dead -- all of them.  We must take action at once!\"\n\nYou quickly change out of your nightclothes and call a meeting.  In the meeting you order your wardens to keep their eyes open for anything suspicious looking.  An advisor tells you that the team of diggers has returned to the Grail site to look for clues to the thief's identify.  He then advises you to gather the town's troops and prepare to reclaim the Grail."
+    event "Day 3" day 3 for all humans
+        message "A runner delivers a message from the team of diggers.  He reads, \"We regret to inform you that the perfect crime has been committed.  We can find no traces of who may have stolen the Grail.  But we will keep searching for clues.\"\n\nYou send back a message: \"Halt your investigation.  Go back to town and make ready to form a search party with me.  We will find this thief if we have to scour the entire continent.\""
+}

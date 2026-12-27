@@ -1,0 +1,98 @@
+at 0 0x1b6
+victory standard
+
+at 0 0x1b7
+loss standard
+
+at 0 0x210
+rumours {}
+
+# town at 64, 65, 0
+at 0 0x18188
+town_events {
+    event "Build Townhall" day 2 for red, purple, teal, pink humans computers
+        builds town_hall
+    event "Build Citadel" day 4 for red, purple, teal, pink humans computers
+        builds fort, citadel
+    event "Extra Income" day 21 every 1 for red, purple, teal, pink humans computers
+        gives 2000 gold
+}
+
+# town at 14, 7, 0
+at 0 0x182d8
+town_events {
+    event "Build Townhall" day 2 for red, purple, teal, pink humans computers
+        builds town_hall
+    event "Build Citadel" day 4 for red, purple, teal, pink humans computers
+        builds fort, citadel
+    event "Extra Income" day 21 every 1 for red, purple, teal, pink humans computers
+        gives 2000 gold
+}
+
+# sign at 22, 31, 0
+at 0 0x19f98
+sign "Sacred Ground"
+
+# event at 23, 31, 0
+at 0 0x19fb9
+event for all computers
+    message "The earth spirits aid your cause... for a price."
+    morale 1
+    luck 1
+    gives -2 wood, -2 ore
+
+# sign at 48, 41, 0
+at 0 0x1a084
+sign "Soulless Ground"
+
+# event at 47, 41, 0
+at 0 0x1a0a7
+event for all computers
+    message "The spirits of the damned aid your cause... for a price."
+    morale 1
+    luck 1
+    gives -2 wood, -2 ore
+
+# sign at 57, 7, 0
+at 0 0x1a13e
+sign "Boiling Ground"
+
+# event at 58, 7, 0
+at 0 0x1a160
+event for all computers
+    message "The spirits of heat amuse themselves by aiding your cause... for a small fee."
+    morale 1
+    luck 1
+    gives -2 wood, -2 ore
+
+# sign at 19, 71, 0
+at 0 0x1a244
+sign "Drowned Earth"
+
+# event at 18, 71, 0
+at 0 0x1a265
+event for all computers
+    message "The spirits of the drowned amuse themselves by aiding your cause... for a small fee."
+    morale 1
+    luck 1
+    gives -2 wood, -2 ore
+
+# town at 13, 14, 1
+at 0 0x1a444
+town_events {
+    event "Extra Income" day 21 every 1 for red, purple, teal, pink humans computers
+        gives 1500 gold
+}
+
+# town at 61, 60, 1
+at 0 0x1a703
+town_events {
+    event "Extra Income" day 21 every 1 for red, purple, teal, pink humans computers
+        gives 1500 gold
+}
+
+at 0 0x1ac84
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Your spies tell you your neighbors are plotting against you.  Fortunately for you, they are still only in the planning stages.  Unfortunately for them, your armies march today."
+}

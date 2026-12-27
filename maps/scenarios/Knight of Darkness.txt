@@ -1,0 +1,14 @@
+at 0 0xca
+victory capture_town at 4, 5, 0
+
+at 0 0xd0
+loss standard
+
+at 0 0x101
+rumours {}
+
+at 0 0x2023a
+timed_events {
+    event "Day 1" day 1 for all humans
+        message "There is a terrible necromancer terrorizing this region.  The Queen has charged you with destroying this menace.  He is powerful so you will need to gather your forces carefully.  "
+}

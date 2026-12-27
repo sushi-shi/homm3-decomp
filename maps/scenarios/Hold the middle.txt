@@ -1,0 +1,17 @@
+at 0 0x108
+victory upgrade capitol castle at 35, 35, 0 or_standard computers
+
+at 0 0x110
+loss standard
+
+at 0 0x15a
+rumours {}
+
+at 0 0x1d3fa
+timed_events {
+    event "First day." day 1 for all humans
+        message "Can you reach and hold the middle town long enough to build a Capitol?  Your three opponents will be betting you cannot."
+    event "Thieves." day 7 every 7 for all humans
+        gives -5 wood, -5 ore
+        message "Thieves from one of your rivals steal some wood and ore from your reserves."
+}

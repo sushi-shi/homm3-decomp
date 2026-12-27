@@ -1,0 +1,14 @@
+at 0 0x13e
+victory all_mines or_standard computers
+
+at 0 0x141
+loss standard
+
+at 0 0x172
+rumours {}
+
+at 0 0xb188
+timed_events {
+    event "Intro" day 1 for all humans
+        message "You have thrown down the gauntlet and manned your garrisons.  Now is the time to go out and fulfill your destiny.  He who controls the resources, controls the land.  Just make sure that person is you!"
+}

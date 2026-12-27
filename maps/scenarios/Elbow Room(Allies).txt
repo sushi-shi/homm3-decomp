@@ -1,0 +1,84 @@
+at 0 0xe0
+victory standard
+
+at 0 0xe1
+loss standard
+
+at 0 0x133
+rumours {}
+
+# town at 33, 32, 0
+at 0 0x4041
+town_events {
+    event "Stuff" day 8 every 7 for all humans
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 7000 gold
+        message "As you wake up, your scouts give you what they have been foraging for the week"
+}
+
+# town at 5, 32, 0
+at 0 0x4120
+town_events {
+    event "Stuff" day 8 every 7 for all humans
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 7000 gold
+        message "As you wake up, your scouts give you what they have been foraging for the week"
+}
+
+# town at 33, 5, 0
+at 0 0x41ff
+town_events {
+    event "Stuff" day 8 every 7 for all humans
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 7000 gold
+        message "As you wake up, your scouts give you what they have been foraging for the week"
+}
+
+# town at 5, 19, 0
+at 0 0x4bca
+town_events {
+    event "Stuff" day 8 every 7 for all humans
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 7000 gold
+        message "As you wake up, your scouts give you what they have been foraging for the week"
+}
+
+# seer's hut at 15, 23, 0
+at 0 0x504c
+seer
+    wants artifacts endless_sack_of_gold
+    reward resource 99999 gold
+
+# town at 19, 6, 0
+at 0 0x51e0
+town_events {
+    event "Stuff" day 8 every 7 for all humans
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 7000 gold
+        message "As you wake up, your scouts give you what they have been foraging for the week"
+}
+
+# town at 33, 19, 0
+at 0 0x52bf
+town_events {
+    event "Stuff" day 8 every 7 for all humans
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 7000 gold
+        message "As you wake up, your scouts give you what they have been foraging for the week"
+}
+
+# town at 20, 32, 0
+at 0 0x5a88
+town_events {
+    event "Stuff" day 8 every 7 for all humans
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 7000 gold
+        message "As you wake up, your scouts give you what they have been foraging for the week"
+}
+
+# town at 4, 5, 0
+at 0 0x5d9b
+town_events {
+    event "Stuff" day 8 every 7 for all humans
+        gives 14 wood, 7 mercury, 14 ore, 7 sulfur, 7 crystal, 7 gems, 7000 gold
+        message "As you wake up, your scouts give you what they have been foraging for the week"
+}
+
+at 0 0x5eac
+timed_events {
+    event "Intro" day 1 for all humans
+        message "It seems like every day you get into a fight with your neighbor.  After a brief consideration for your people you decided that you are tired of arguing.  Now they Die. "
+}

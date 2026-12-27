@@ -1,0 +1,125 @@
+at 0 0x1cd
+victory standard
+
+at 0 0x1ce
+loss standard
+
+at 0 0x220
+rumours {}
+
+# seer's hut at 54, 57, 0
+at 0 0x519bc
+seer
+    wants defeated_monster 3566283482
+    proposal "A scholar friend of mine has been trapped by a group of monsters. Apparently, they took offense to his questions on their religious practices.   If you will rescue him for me, I will pay you 6,000 gold as a reward."
+    reward resource 6000 gold
+
+# seer's hut at 14, 8, 0
+at 0 0x51ae7
+seer
+    wants defeated_monster 3566283483
+    proposal "A scholar friend of mine has been trapped by a group of monsters.  If you will rescue him for me, I will pay you 6,000 gold as a reward."
+    reward resource 6000 gold
+
+# seer's hut at 135, 11, 0
+at 0 0x51bc4
+seer
+    wants defeated_monster 3566283485
+    proposal "A scholar friend of mine has been trapped by a group of monsters.  If you will rescue him for me, I will pay you 6,000 gold as a reward."
+    reward resource 6000 gold
+
+# seer's hut at 59, 79, 0
+at 0 0x51cf9
+seer
+    wants defeated_monster 3566283488
+    proposal "A scholar friend of mine has been trapped by a group of monsters. Apparently, they took offense to his questions on how often they paid taxes to their King.   If you will rescue him for me, I will pay you 6,000 gold as a reward."
+    reward resource 6000 gold
+
+# seer's hut at 12, 135, 0
+at 0 0x51e06
+seer
+    wants defeated_monster 3566283489
+    proposal "A scholar friend of mine has been trapped by a group of monsters.   If you will rescue him for me, I will pay you 6,000 gold as a reward."
+    reward resource 6000 gold
+
+# seer's hut at 84, 92, 0
+at 0 0x55c10
+seer
+    wants defeated_monster 3566283486
+    proposal "A scholar friend of mine has been trapped by a group of monsters. Apparently, they took offense to his questions on reproductive customs.   If you will rescue him for me, I will pay you 6,000 gold as a reward."
+    reward resource 6000 gold
+
+# seer's hut at 132, 139, 0
+at 0 0x56352
+seer
+    wants defeated_monster 3566283487
+    proposal "A scholar friend of mine has been trapped by a group of monsters.  If you will rescue him for me, I will pay you 6,000 gold as a reward."
+    reward resource 6000 gold
+
+# quest guard at 71, 114, 0
+at 0 0x60005
+quest_guard
+    wants level 12
+
+# quest guard at 71, 27, 0
+at 0 0x60026
+quest_guard
+    wants level 12
+
+# seer's hut at 94, 58, 0
+at 0 0x6015b
+seer
+    wants defeated_monster 3566283484
+    proposal "A scholar friend of mine has been trapped by a group of monsters. Apparently, they took offense to his questions on foot odor.  If you will rescue him for me, I will pay you 6,000 gold as a reward."
+    reward resource 6000 gold
+
+# sign at 60, 51, 0
+at 0 0x60f13
+sign "Wood, Mercury & Gem Caravans ONLY.  No Trespassing"
+
+# sign at 49, 60, 0
+at 0 0x60f59
+sign "Ore, Sulfur & Crystal Caravans ONLY.  No Trespassing"
+
+# sign at 49, 89, 0
+at 0 0x60fa1
+sign "Wood, Mercury & Crystal Caravans ONLY.  No Trespassing"
+
+# sign at 56, 96, 0
+at 0 0x60feb
+sign "Ore, Gem & Sulfur Caravans ONLY.  No Trespassing"
+
+# sign at 86, 94, 0
+at 0 0x6102f
+sign "Wood, Gem & Sulfur Caravans ONLY.  No Trespassing"
+
+# sign at 93, 88, 0
+at 0 0x6108c
+sign "Ore, Crystal & Mercury Caravans ONLY.  No Trespassing"
+
+# sign at 89, 50, 0
+at 0 0x610e5
+sign "Ore, Mercury & Crystal Caravans ONLY.  No Trespassing"
+
+# sign at 94, 62, 0
+at 0 0x6112e
+sign "Wood, Gem & Sulfur Caravans ONLY.  No Trespassing"
+
+# quest guard at 71, 66, 0
+at 0 0x6158f
+quest_guard
+    wants level 8
+    proposal "The shipyard beyond is the only one in the land.  The guards eye you dubiously, but agree to let you by when you have achieved the experience level 8."
+
+# seer's hut at 76, 67, 1
+at 0 0x6281e
+seer
+    wants defeated_monster 3566283490
+    proposal "A scholar friend of mine has been trapped by a group of monsters. Apparently, they took offense to his questions on personal lice population.  If you will rescue him for me, I will pay you 8,000 gold as a reward."
+    reward resource 8000 gold
+
+at 0 0x63e17
+timed_events {
+    event "Intro" day 1 for all humans
+        message "Your spies report two of your neighbors are going to recruit the horrible monsters underground so they can steal your and your ally's lands.  Recruit the monsters first and then squish your enemies like the lice they are."
+}
