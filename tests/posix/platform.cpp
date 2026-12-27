@@ -23,6 +23,7 @@
 #include "Platform/GzFile.h"
 #include "Platform/Keyboard.h"
 #include "Platform/Random.h"
+#include "Platform/Settings.h"
 #include "Platform/Surface.h"
 #include "Platform/Pcx.h"
 
@@ -471,6 +472,22 @@ void checkEditorStart()
           "and is the installed game's");
     check(platform::holdFile("held.lock") && std::filesystem::exists(root + "/player/held.lock"), "a file is held");
     check(!platform::holdFile("held.lock"), "only once");
+
+    // The game has its settings in the same file as the editor.
+    platform::Settings settings;
+    u32 number = 5;
+    u32 size = sizeof(number);
+    platform::createSettings("Editor", &settings);
+    platform::writeNumber(settings, "Zoom", &number);
+    writeFile(root + "/player/registry.reg",
+              "REGEDIT4\r\n\r\n[HKEY_LOCAL_MACHINE\\Game]\r\n\"Music Volume\"=dword:00000003\r\n");
+    platform::writeNumber(settings, "Zoom", &number);
+    platform::closeSettings(settings);
+    const bool isThere = platform::openSettingsToRead("Game", &settings);
+    check(isThere && platform::readSetting(settings, "Music Volume", &number, &size) && number == 3,
+          "a setting that another program wrote meanwhile stays");
+    if (isThere)
+        platform::closeSettings(settings);
     platform::host::shutdown();
     // Windows keeps the held file until the program ends.
     std::error_code error;
