@@ -8,12 +8,10 @@
 #include "savegame.h"
 #include "game.h"
 #include "map_io.h"
-#include "dxplay.h"
 #include "remote.h"
 #include "netmsg.h"
 #include "singleselectionwindow.h"
 #include "button.h"
-#include "array.h"
 
 #include <algorithm>
 #include <bitset>
@@ -26,7 +24,6 @@
 
 #include "advmgr.h"
 #include "armygrp.h"
-#include "autoarrayptr.h"
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "border.h"
@@ -59,6 +56,7 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
+#include "Platform/Input.h"
 #include "Platform/Random.h"
 #include "Platform/Thread.h"
 #include "Platform/Folder.h"
@@ -1748,11 +1746,11 @@ public:
     {
         switch (msg.codeX) {
         case KEYCODE_DELETE:
-            if (platform::isKeyDown(platform::keyControl))
+            if (platform::isModifierDown(platform::modifierControl))
                 return true;
             break;
         case KEYCODE_PERIOD:
-            if (!platform::isKeyDown(platform::keyShift))
+            if (!platform::isModifierDown(platform::modifierShift))
                 return true;
             // fall through
         case KEYCODE_ESCAPE:
@@ -1772,7 +1770,7 @@ public:
         case KEYCODE_APOSTROPHE:
         case KEYCODE_GRAVE:
         case KEYCODE_COMMA:
-            if (platform::isKeyDown(platform::keyShift))
+            if (platform::isModifierDown(platform::modifierShift))
                 return true;
         }
         return false;
@@ -2650,18 +2648,9 @@ void TSingleSelectionWindow::SetupLoadGameMode()
             CNewPlayerMsg msg(&gsThisNetPlayerInfo, gameVersion);
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
 
-            CAutoArray<CDPlayPlayer> playerArray;
-            pDPlay->EnumPlayers(&playerArray, NULL, 0);
-            CDPlayPlayer* curr;
-            for (i32 i = 0; i < playerArray.GetCount(); ++i) {
-                curr = playerArray.Get(i);
-                TAutoArrayPtr<u8> versionData(static_cast<u8*>(
-                    pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
-                if (!versionData.get())
-                    continue;
-                t_install_level installLevel =
-                    *reinterpret_cast<t_install_level*>(versionData.get());
-                CNetPlayerInfo player(curr->GetName(), curr->GetId(), installLevel);
+            for (const platform::NetworkPlayer& other : platform::sessionPlayers()) {
+                CNetPlayerInfo player(other.name, other.id,
+                                      static_cast<t_install_level>(other.installLevel));
                 add_new_player(&player);
             }
         }
@@ -2712,18 +2701,9 @@ void TSingleSelectionWindow::SetupNewGameMode()
             CNewPlayerMsg msg(&gsThisNetPlayerInfo, gameVersion);
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
 
-            CAutoArray<CDPlayPlayer> playerArray;
-            pDPlay->EnumPlayers(&playerArray, NULL, 0);
-            CDPlayPlayer* curr;
-            for (i32 i = 0; i < playerArray.GetCount(); ++i) {
-                curr = playerArray.Get(i);
-                TAutoArrayPtr<u8> versionData(static_cast<u8*>(
-                    pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
-                if (!versionData.get())
-                    continue;
-                t_install_level installLevel =
-                    *reinterpret_cast<t_install_level*>(versionData.get());
-                CNetPlayerInfo player(curr->GetName(), curr->GetId(), installLevel);
+            for (const platform::NetworkPlayer& other : platform::sessionPlayers()) {
+                CNetPlayerInfo player(other.name, other.id,
+                                      static_cast<t_install_level>(other.installLevel));
                 add_new_player(&player);
             }
         }
@@ -6261,7 +6241,7 @@ bool TSingleSelectionWindow::IsHost()
 {
     if (!gbRemoteOn)
         return true;
-    return pDPlay->IsHost();
+    return platform::isSessionHost();
 }
 
 void TSingleSelectionWindow::OnNameSlider(i32 newIndex)
@@ -6394,7 +6374,7 @@ void TSingleSelectionWindow::OnRequestHeroFaceMsg(
     OnRequestHeroFaceReplyMsg(&msg, inPopup);
 }
 
-// Network games identify the local player by DirectPlay ID.
+// Network games identify the local player by network ID.
 CNetPlayerHandlerPlayer* TSingleSelectionWindow::GetThisPlayer()
 {
     CNetPlayerHandlerPlayer* pPlayer;
@@ -6696,13 +6676,8 @@ bool TSingleSelectionWindow::OnBeginGame()
 
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 
-    if (gbRemoteOn) {
-        DPSESSIONDESC2* pSessionDesc = pDPlay->GetCurrSession();
-        pSessionDesc->dwFlags |=
-            DPSESSION_NEWPLAYERSDISABLED | DPSESSION_JOINDISABLED;
-        pDPlay->UpdateSessionDesc(pSessionDesc);
-        delete pSessionDesc;
-    }
+    if (gbRemoteOn)
+        platform::refuseNewPlayers();
 
     ShowProgressBar();
 

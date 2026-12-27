@@ -1,6 +1,5 @@
 
 #include "multiplayerwindow.h"
-#include <winsock.h>
 
 #include "border.h"
 #include "button.h"
@@ -24,6 +23,7 @@
 #include "winmgr.h"
 #include "Platform/Clock.h"
 #include "Platform/Folder.h"
+#include "Platform/Input.h"
 #include "Platform/Notice.h"
 
 // The player name edit and the slider callback both use the active window.
@@ -73,45 +73,37 @@ public:
     }
 };
 
-// HostSession packs two names into one DirectPlay string.
+// HostSession packs two names into one string.
 //
 //     session name | FA | host player name | 00       (bytes in hex)
 static const i32 SESSION_NAME_SEPARATOR = 0xfa;
 
-// Without a separator the whole string names the session.
-inline bool CHeroSessions::GetSessionInfo(u32 index, char* sessName,
-                                          char* userName, i32& numPlayers,
-                                          eSessionStatus& status)
+// The frames of the icon before a session's name.
+enum eSessionStatus {
+    SESSION_CLOSED,
+    SESSION_OPEN,
+    SESSION_PASSWORD
+};
+
+static eSessionStatus GetSessionStatus(const platform::NetworkSession& session)
 {
-    CDPlaySession* pSession = Get(index);
-    if (!pSession)
-        return false;
-
-    char sTemp[2];
-    sTemp[0] = static_cast<char>(SESSION_NAME_SEPARATOR);
-    sTemp[1] = 0;
-    char* split = strstr(pSession->sessionName, sTemp);
-    i32 nameLength = strlen(pSession->sessionName);
-    if (split)
-        nameLength = split - pSession->sessionName;
-    strncpy(sessName, pSession->sessionName, nameLength);
-    sessName[nameLength] = 0;
-    if (split)
-        strcpy(userName, &pSession->sessionName[nameLength + 1]);
-    else
-        userName[0] = 0;
-
-    numPlayers = pSession->playerCount;
-    status = open;
-    if (pSession->IsJoinDisabled())
-        status = closed;
-    else if (pSession->IsPasswordProtected())
-        status = password;
-    return true;
+    if (!session.open)
+        return SESSION_CLOSED;
+    return session.hasPassword ? SESSION_PASSWORD : SESSION_OPEN;
 }
 
-// Hosts always allow migration. Keep-alive can be turned off separately.
-bool gbKeepAlive = true;
+// Without a separator the whole string names the session.
+static void GetSessionNames(const platform::NetworkSession& session,
+                            char* sessName, char* userName)
+{
+    strcpy(sessName, session.name);
+    userName[0] = 0;
+    char* split = strchr(sessName, SESSION_NAME_SEPARATOR);
+    if (split) {
+        *split = 0;
+        strcpy(userName, split + 1);
+    }
+}
 
 // Both dialogs link the edit fields into a ring. The two-field dialog
 // uses the same neighbor in either direction. Hot seat wraps from the
@@ -149,7 +141,7 @@ public:
         if (!focus)
             return 0;
 
-        bool shift = platform::isKeyDown(platform::keyShift);
+        bool shift = platform::isModifierDown(platform::modifierShift);
 
         if ((shift && msg.codeX == KEYCODE_TAB)
             || msg.codeX == KEYCODE_UP) {
@@ -633,10 +625,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     SetFocus(playerName->id);
     gameSlider->SetResolution(0);
 
-    pSessions = new CHeroSessions;
     sessTimer = 0;
-    localIPAddress[0] = 0;
-    sessionRefreshTimeout = 0;
     GameState = ResourceManager::GetSprite("muGstat.def");
     inSessionList = false;
     currentIndex = 0;
@@ -665,8 +654,6 @@ TMultiPlayerWindow::~TMultiPlayerWindow()
     g_multiplayerWindow = NULL;
     ResourceManager::Dispose(GameState);
     delete_widgets();
-    pSessions->Destroy();
-    delete pSessions;
 }
 
 void TMultiPlayerWindow::GoSessionList()
@@ -708,7 +695,7 @@ void TMultiPlayerWindow::GoMainMenu()
     widget* w = GetWidget(IP_ADDRESS);
     if (w)
         w->hide();
-    pSessions->Destroy();
+    sessions.clear();
 }
 
 // The row widgets receive clicks. Draw the contents at these
@@ -727,9 +714,7 @@ void TMultiPlayerWindow::Update()
     char temp[100];
     i32 gx = x;
     i32 gy = y;
-    u32 count = pSessions->GetCount();
-    CHeroSessions::eSessionStatus status;
-    i32 numPlayers;
+    i32 count = sessions.size();
     i32 isSelected;
     char sessName[256];
     char userName[256];
@@ -747,13 +732,14 @@ void TMultiPlayerWindow::Update()
             if (count >= g_sessionRows)
                 count = g_sessionRows;
             for (i32 row = 0; row < count; ++row) {
-                if (!pSessions->GetSessionInfo(
-                        currentIndex + row, sessName, userName, numPlayers,
-                        status))
+                if (currentIndex + row >= sessions.size())
                     return;
+                const platform::NetworkSession& session = sessions[currentIndex + row];
+                const eSessionStatus status = GetSessionStatus(session);
+                GetSessionNames(session, sessName, userName);
 
                 isSelected = currentGame == row + currentIndex;
-                if (status != CHeroSessions::closed) {
+                if (status != SESSION_CLOSED) {
                     if (isSelected)
                         selOpen = true;
                     numOpen++;
@@ -774,7 +760,7 @@ void TMultiPlayerWindow::Update()
                     row * 25 + gy + 112, 128, 22,
                     isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
-                sprintf(temp, "%d", numPlayers);
+                sprintf(temp, "%d", session.playerCount);
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap, gx + 304,
                     row * 25 + gy + 112, 30, 22,
@@ -871,7 +857,7 @@ i32 TMultiPlayerWindow::OnWidgetDeselect(i32 id, bool& bExitFlag)
 
     case ONLINE_ID:
         platform::changeFolder("online");
-        platform::openProgram(hwndApp, "autorun.exe");
+        platform::openProgram("autorun.exe");
         ShutDown(NULL);
         break;
 
@@ -932,7 +918,7 @@ i32 TMultiPlayerWindow::OnWidgetDeselect(i32 id, bool& bExitFlag)
     case GAMENAME_11_ID:
     case GAMENAME_12_ID:
         game = currentIndex + id - GAMENAME_1_ID;
-        if (game < pSessions->GetCount()) {
+        if (game < sessions.size()) {
             currentGame = game;
             Update();
         }
@@ -954,39 +940,47 @@ i32 TMultiPlayerWindow::WindowHandler(message& msg)
     return CHeroWindowEx::WindowHandler(msg);
 }
 
+// The list is read again this often, in milliseconds.
+static const u32 g_sessionRefreshTime = 1000;
+
 void TMultiPlayerWindow::RefreshSessions()
 {
-    pSessions->Destroy();
-    pDPlay->EnumSessions(
-        pSessions, sessionRefreshTimeout,
-        DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
-            | DPENUMSESSIONS_PASSWORDREQUIRED);
+    sessions = platform::findSessions(0);
     // Retail bug: 13 sessions need two starting positions to show
     // rows 1 to 12 and then rows 2 to 13. This supplies just one.
     // The slider clamps its state on refresh without updating currentIndex.
     sessTimer = GameTime::Get();
     gameSlider->UpdateResolution(
-        pSessions->GetCount() - g_sessionRows);
+        static_cast<i32>(sessions.size()) - g_sessionRows);
     Update();
 }
 
-bool TMultiPlayerWindow::JoinSession(CDPlaySession* pSession, const char* password)
+static platform::NetworkPlayer LocalPlayer()
 {
-    if (!pDPlay->JoinSession(&pSession->guidInstance,
-                             const_cast<char*>(password)))
-        return false;
+    platform::NetworkPlayer player;
+    player.id = 0;
+    strcpy(player.name, gConfig.cNetName);
+    player.installLevel = g_installedGameContext;
+    return player;
+}
 
-    t_install_level installLevel = g_installedGameContext;
-    gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
-        gConfig.cNetName, &installLevel, sizeof(installLevel), NULL);
-    strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
-    gsThisNetPlayerInfo.m_installLevel = installLevel;
+static void SetLocalPlayer(const platform::NetworkPlayer& player)
+{
+    gsThisNetPlayerInfo.dpid = player.id;
+    strcpy(gsThisNetPlayerInfo.sName, player.name);
+    gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
+}
 
-    if (pDPlay->GetLastError())
-        return false;
-
-    sessTimer = 0;
-    return true;
+platform::JoinResult TMultiPlayerWindow::JoinSession(
+    const platform::NetworkSession& session, const char* password)
+{
+    platform::NetworkPlayer player = LocalPlayer();
+    const platform::JoinResult result = platform::joinSession(session.id, password, &player);
+    if (result == platform::joinSucceeded) {
+        SetLocalPlayer(player);
+        sessTimer = 0;
+    }
+    return result;
 }
 
 bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
@@ -996,47 +990,18 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
             "%s%c%s",
             sessName, SESSION_NAME_SEPARATOR, gConfig.cNetName);
 
-    u32 flags = 0;
-    flags = DPSESSION_MIGRATEHOST;
-    if (gbKeepAlive)
-        flags |= DPSESSION_KEEPALIVE;
-    if (iMPNetProtocol != MP_TCP)
-        flags |= DPSESSION_DIRECTPLAYPROTOCOL;
-
-    if (!pDPlay->HostSession(sFullName, flags, kNumPlayers,
-                             const_cast<char*>(password)))
+    platform::NetworkPlayer player = LocalPlayer();
+    if (!platform::hostSession(sFullName, password, kNumPlayers, &player))
         return false;
-
-    t_install_level installLevel = g_installedGameContext;
-    gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
-        gConfig.cNetName, &installLevel, sizeof(installLevel), NULL);
-    if (!gsThisNetPlayerInfo.dpid)
-        return false;
-
-    strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
-    gsThisNetPlayerInfo.m_installLevel = installLevel;
-
-    if (iMPNetProtocol == MP_TCP)
-        pDPlay->GetIPAddress(gsThisNetPlayerInfo.dpid, localIPAddress);
-
+    SetLocalPlayer(player);
     return true;
 }
 
-bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* sExtra, _DPCOMPORTADDRESS* comportInfo)
+bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* address)
 {
-    DPCAPS dpCaps;
-
     iMPNetProtocol = netGameType;
-    if (!::InitRemote(iMPNetProtocol, playerName->GetText()))
-        return false;
-    if (!InitConnection(const_cast<char*>(sExtra), comportInfo))
-        return false;
-
-    pDPlay->GetCaps(&dpCaps, true);
-    sessionRefreshTimeout = dpCaps.dwTimeout + 100;
-    if (iMPNetProtocol == MP_TCP)
-        sessionRefreshTimeout = 1000;
-    return true;
+    ::InitRemote(iMPNetProtocol, playerName->GetText());
+    return InitConnection(address);
 }
 
 // Restart the timeout after the browser finishes drawing the results.
@@ -1044,7 +1009,7 @@ void TMultiPlayerWindow::CheckSessions()
 {
     if (!sessTimer)
         return;
-    if (GameTime::ElapsedSince(sessTimer) > sessionRefreshTimeout) {
+    if (GameTime::ElapsedSince(sessTimer) > g_sessionRefreshTime) {
         RefreshSessions();
         sessTimer = GameTime::Get();
     }
@@ -1052,7 +1017,7 @@ void TMultiPlayerWindow::CheckSessions()
 
 bool TMultiPlayerWindow::OnModemHost()
 {
-    if (!InitRemote(MP_MODEM, NULL, NULL)) {
+    if (!InitRemote(MP_MODEM, NULL)) {
         NormalDialog((*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
         return false;
@@ -1073,15 +1038,7 @@ bool TMultiPlayerWindow::OnModemHost()
 
 bool TMultiPlayerWindow::OnDirectHost()
 {
-    // Never read. The host sets four serial port fields, leaving parity
-    // untouched. InitRemote receives NULL for the port settings.
-    DPCOMPORTADDRESS comportInfo;
-    comportInfo.dwComPort = 1;
-    comportInfo.dwBaudRate = CBR_19200;
-    comportInfo.dwStopBits = 1;
-    comportInfo.dwFlowControl = DPCPA_DTRFLOW;
-
-    if (!InitRemote(MP_SERIAL, NULL, NULL)) {
+    if (!InitRemote(MP_SERIAL, NULL)) {
         NormalDialog((*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
         return false;
@@ -1093,9 +1050,8 @@ bool TMultiPlayerWindow::OnDirectHost()
 
     if (!HostSession((*GameText)[GENERAL_TEXT_SERIAL_SESSION], NULL)) {
         platform::showSystemPointer(false);
-        if (pDPlay->GetLastError() != DPERR_USERCANCEL)
-            NormalDialog((*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR],
-                         NORMAL_DIALOG_DEFAULT);
+        NormalDialog((*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         RemoteCleanup();
         return false;
@@ -1139,42 +1095,31 @@ bool TMultiPlayerWindow::OnHost()
 
 bool TMultiPlayerWindow::OnModemJoin()
 {
-    if (!InitRemote(MP_MODEM, NULL, NULL)) {
-        if (pDPlay->GetLastError() != DPERR_USERCANCEL)
-            NormalDialog((*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
-                         NORMAL_DIALOG_DEFAULT);
+    if (!InitRemote(MP_MODEM, NULL)) {
+        NormalDialog((*GameText)[GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
     platform::showSystemPointer(true);
-    pSessions->Destroy();
-    for (i32 retry = 0; retry < 3; ++retry) {
-        pDPlay->EnumSessions(
-            pSessions, 0,
-            DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
-        if (pDPlay->GetLastError() == DPERR_USERCANCEL)
-            break;
+    sessions.clear();
+    for (i32 retry = 0; retry < 3 && sessions.empty(); ++retry) {
+        sessions = platform::findSessions(g_sessionRefreshTime);
         if (!retry)
             gpWindowManager->UpdateScreen();
-        if (pSessions->GetCount() > 0)
-            break;
     }
+    platform::showSystemPointer(false);
 
-    if (!pSessions->GetCount()) {
-        platform::showSystemPointer(false);
-        if (pDPlay->GetLastError() != DPERR_USERCANCEL)
-            NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND],
-                         NORMAL_DIALOG_DEFAULT);
+    if (sessions.empty()) {
+        NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
-    platform::showSystemPointer(false);
-    CDPlaySession* session = pSessions->Get(0);
     platform::sleep(1000);
-    if (!JoinSession(session, NULL)) {
-        if (pDPlay->GetLastError() != DPERR_USERCANCEL)
-            NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
-                         NORMAL_DIALOG_DEFAULT);
+    if (JoinSession(sessions[0], NULL) != platform::joinSucceeded) {
+        NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
     return true;
@@ -1182,42 +1127,22 @@ bool TMultiPlayerWindow::OnModemJoin()
 
 bool TMultiPlayerWindow::OnDirectJoin()
 {
-    // Never read. The guest sets the port speed to 57600 baud, but
-    // InitRemote still receives NULL. The first call to EnumSessions
-    // overwrites the initial value of enumFailed.
-    DPCOMPORTADDRESS comportInfo;
-    comportInfo.dwComPort = 1;
-    comportInfo.dwBaudRate = CBR_57600;
-    comportInfo.dwStopBits = 1;
-    comportInfo.dwFlowControl = DPCPA_DTRFLOW;
-
-    if (!InitRemote(MP_SERIAL, NULL, NULL)) {
+    if (!InitRemote(MP_SERIAL, NULL)) {
         NormalDialog((*GameText)[GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
-    pSessions->Destroy();
     platform::showSystemPointer(true);
-    bool enumFailed = false;
-    for (i32 retry = 0; retry < 2; ++retry) {
-        enumFailed = !pDPlay->EnumSessions(
-            pSessions, sessionRefreshTimeout,
-            DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
-        if (pDPlay->GetLastError() == DPERR_USERCANCEL)
-            break;
-        if (enumFailed)
-            break;
-        if (!retry)
-            gpWindowManager->UpdateScreen();
-        if (pSessions->GetCount() > 0)
-            break;
-        if (!retry)
-            platform::sleep(500);
+    sessions = platform::findSessions(g_sessionRefreshTime);
+    gpWindowManager->UpdateScreen();
+    if (sessions.empty()) {
+        platform::sleep(500);
+        sessions = platform::findSessions(g_sessionRefreshTime);
     }
+    platform::showSystemPointer(false);
 
-    if (!pSessions->GetCount()) {
-        platform::showSystemPointer(false);
+    if (sessions.empty()) {
         NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_GAME_NOT_FOUND],
                      NORMAL_DIALOG_DEFAULT);
         RemoteCleanup();
@@ -1225,9 +1150,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
         return false;
     }
 
-    platform::showSystemPointer(false);
-    CDPlaySession* session = pSessions->Get(0);
-    if (!JoinSession(session, NULL)) {
+    if (JoinSession(sessions[0], NULL) != platform::joinSucceeded) {
         NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
         return false;
@@ -1248,22 +1171,17 @@ bool TMultiPlayerWindow::OnJoin()
     gbWaitForRemoteReceive = 1;
     strcpy(gConfig.cNetName, playerName->GetText());
 
-    char sessName[256];
-    char userName[256];
-    i32 numPlayers;
-    CHeroSessions::eSessionStatus status;
-    if (!pSessions->GetSessionInfo(static_cast<u32>(currentGame),
-                                   sessName, userName,
-                                   numPlayers, status))
+    if (currentGame >= sessions.size())
         return false;
-
-    CDPlaySession* session = pSessions->Get(currentGame);
-    if (!session)
-        return false;
+    // The list can change while the player types the password.
+    const platform::NetworkSession session = sessions[currentGame];
 
     const char* password = NULL;
     CMPInputDlg dlg(20, 20);
-    if (session->IsPasswordProtected()) {
+    if (session.hasPassword) {
+        char sessName[256];
+        char userName[256];
+        GetSessionNames(session, sessName, userName);
         dlg.header1->SetText(gMPHelp[6].Rollover);
         dlg.header2->SetText((*GameText)[GENERAL_TEXT_PASSWORD]);
         dlg.field1->enable(false);
@@ -1278,69 +1196,25 @@ bool TMultiPlayerWindow::OnJoin()
         password = dlg.field2->GetText();
     }
 
-    if (JoinSession(session, password))
+    switch (JoinSession(session, password)) {
+    case platform::joinSucceeded:
         return true;
-
-    const char* errorText = (*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR];
-    if (pDPlay->GetLastError() == DPERR_INVALIDPASSWORD)
-        errorText = (*GameText)[GENERAL_TEXT_INVALID_PASSWORD];
-    NormalDialog(errorText, NORMAL_DIALOG_DEFAULT);
+    case platform::joinWrongPassword:
+        NormalDialog((*GameText)[GENERAL_TEXT_INVALID_PASSWORD], NORMAL_DIALOG_DEFAULT);
+        break;
+    case platform::joinFailed:
+        NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
+        break;
+    }
     return false;
-}
-
-// Retail bug: WSAStartup has no matching WSACleanup here. Failures in
-// bind, ioctlsocket or gethostname also leave the socket open.
-bool GetIPAddress(char* sIPAddress)
-{
-    WORD versionRequested;
-    i32 result;
-    SOCKET socketHandle = INVALID_SOCKET;
-    sockaddr_in address;
-    in_addr internetAddress;
-    WSADATA wsaData;
-
-    versionRequested = MAKEWORD(1, 1);
-    result = WSAStartup(versionRequested, &wsaData);
-    if (result != 0)
-        return false;
-
-    socketHandle = socket(AF_INET, SOCK_DGRAM, 0);
-    if (socketHandle == INVALID_SOCKET)
-        return false;
-
-    address.sin_family = AF_INET;
-    address.sin_port = htons(2000);
-    address.sin_addr.s_addr = htonl(INADDR_ANY);
-    result = bind(socketHandle, reinterpret_cast<const sockaddr*>(&address),
-        sizeof(address));
-    if (result == SOCKET_ERROR)
-        return false;
-    u_long nonBlocking = 1;
-    result = ioctlsocket(socketHandle, FIONBIO, &nonBlocking);
-    if (result == SOCKET_ERROR)
-        return false;
-    char hostName[256];
-    result = gethostname(hostName, 255);
-    if (result == SOCKET_ERROR)
-        return false;
-
-    // Retail bug: a failed name lookup leaves host null here.
-    hostent* host = gethostbyname(hostName);
-#if HOMM3_FIX_BUGS
-    if (host == NULL || host->h_addr_list[0] == NULL)
-        return false;
-#endif
-    internetAddress = *reinterpret_cast<in_addr*>(host->h_addr_list[0]);
-    strcpy(sIPAddress, inet_ntoa(internetAddress));
-    closesocket(socketHandle);
-    return true;
 }
 
 bool TMultiPlayerWindow::OnTCP()
 {
     char sIPAddress[80];
 
-    if (!InitRemote(MP_TCP, NULL, NULL)) {
+    if (!InitRemote(MP_TCP, NULL)) {
         NormalDialog((*GameText)[GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
         return false;
@@ -1354,7 +1228,7 @@ bool TMultiPlayerWindow::OnTCP()
 
     // Retail bug: Back hides this widget. Returning to TCP finds the
     // hidden widget and skips both displaying and refreshing the address.
-    if (GetIPAddress(sIPAddress)) {
+    if (platform::ownAddress(sIPAddress, sizeof(sIPAddress))) {
         if (!GetWidget(IP_ADDRESS)) {
             textWidget* ipWidget = new textWidget(
                 0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
@@ -1373,7 +1247,7 @@ bool TMultiPlayerWindow::OnTCP()
 
 bool TMultiPlayerWindow::OnIPX()
 {
-    if (!InitRemote(MP_IPX, NULL, NULL)) {
+    if (!InitRemote(MP_IPX, NULL)) {
         NormalDialog((*GameText)[GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
         return false;
@@ -1402,38 +1276,33 @@ bool TMultiPlayerWindow::OnSearch()
         return false;
 
     RemoteCleanup();
-    if (!InitRemote(MP_TCP, searchDlg.field1->GetText(), NULL)) {
+    if (!InitRemote(MP_TCP, searchDlg.field1->GetText())) {
         NormalDialog((*GameText)[GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
     CHourGlass hourGlass(true);
-    pSessions->Destroy();
-    pDPlay->EnumSessions(
-        pSessions, 5000,
-        DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
+    sessions = platform::findSessions(5000);
 
-    if (!pSessions->GetCount()) {
+    if (sessions.empty()) {
         NormalDialog((*GameText)[GENERAL_TEXT_IP_ADDRESS_WAS_NOT_FOUND],
                      NORMAL_DIALOG_DEFAULT);
         RemoteCleanup();
-        InitRemote(MP_TCP, NULL, NULL);
+        InitRemote(MP_TCP, NULL);
         return false;
     }
 
     // Retail bug: Search prompts for a password, then tries the first
-    // session without passing the password to DirectPlay.
-    CDPlaySession* session = pSessions->Get(0);
-    if (!JoinSession(session, NULL)) {
-        i32 lastError = pDPlay->GetLastError();
+    // session without it.
+    const platform::JoinResult result = JoinSession(sessions[0], NULL);
+    if (result != platform::joinSucceeded) {
         NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
                      NORMAL_DIALOG_DEFAULT);
-        char sErr[256];
-        pDPlay->GetErrorDesc(lastError, sErr);
-        NormalDialog(sErr, NORMAL_DIALOG_DEFAULT);
+        if (result == platform::joinWrongPassword)
+            NormalDialog((*GameText)[GENERAL_TEXT_INVALID_PASSWORD], NORMAL_DIALOG_DEFAULT);
         RemoteCleanup();
-        InitRemote(MP_TCP, NULL, NULL);
+        InitRemote(MP_TCP, NULL);
         return false;
     }
     return true;
@@ -1473,13 +1342,3 @@ bool TMultiPlayerWindow::OnDirect()
     Update();
     return true;
 }
-
-template
-void CAutoArray<CDPlaySession>::Destroy(bool deleteData);
-
-template
-bool CAutoArray<CDPlaySession>::Delete(u32 elementNbr);
-
-template
-bool CAutoArray<CDPlaySession>::Insert(
-    u32 nextElementNbr, CDPlaySession* element);

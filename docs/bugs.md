@@ -4,8 +4,9 @@
 
 The source keeps the original game's mistakes and marks each one with a
 comment that starts `Retail bug:`. There are more than 500, so this page
-lists the ones you can notice while playing or making maps. To see the
-rest:
+lists the ones you can notice while playing or making maps. Mistakes in
+drawing are marked too, but [corrected](porting.md#corrected-drawing). To
+see the rest:
 
 ```sh
 grep -rn "Retail bug:" src include

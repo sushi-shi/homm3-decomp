@@ -312,7 +312,9 @@ void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h)
 
     if (!w || !h)
         return;
-    HOMM3_PROBE_DIMMING(PROBE_SHADOW, 0, this, x, y, w, h);
+    const draw_probe::SeeThrough watched(
+        "Darken", draw_probe::PROBE_SHADOW, NULL, x, y,
+        GetMap(), GetPitch(), x, y, w, h, GetWidth(), GetHeight());
 
     u32 shift_mask =
         (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
@@ -345,7 +347,9 @@ void Bitmap16Bit::Darken(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
 
     if (!w || !h)
         return;
-    HOMM3_PROBE_DIMMING(PROBE_SHADOW, mask, this, x, y, w, h);
+    const draw_probe::SeeThrough watched(
+        "Darken", draw_probe::PROBE_SHADOW, mask, x, y,
+        GetMap(), GetPitch(), x, y, w, h, GetWidth(), GetHeight());
 
     u32 shift_mask =
         (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))

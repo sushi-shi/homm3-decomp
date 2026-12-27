@@ -36,7 +36,6 @@
 #include "campaignbrief.h"
 #include "creature_bank.h"
 #include "creaturegenerator.h"
-#include "drawfix.h"
 #include "exec.h"
 #include "global.h"
 #include "herospec.h"
@@ -449,13 +448,8 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 void CAdvMgrNetMsgHandler::HandleTradeRequestMsg(CNetMsg* pNetMsg)
 {
     CTradeRequestMsg* pMsg = static_cast<CTradeRequestMsg*>(pNetMsg);
-#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
-    gpGame->heroPool[pMsg->m_left.id].receive(pMsg->m_left);
-    gpGame->heroPool[pMsg->m_right.id].receive(pMsg->m_right);
-#else
     gpGame->heroPool[pMsg->m_left.id] = pMsg->m_left;
     gpGame->heroPool[pMsg->m_right.id] = pMsg->m_right;
-#endif
     gpAdvManager->HeroSwap(&gpGame->heroPool[pMsg->m_left.id],
                            &gpGame->heroPool[pMsg->m_right.id]);
 }
@@ -3452,7 +3446,7 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
 
     gpMouseManager->Disable();
     cursorDrawn = 0;
-    HOMM3_CHECK_MAP_DRAWN();
+    redraw_check::mapDrawn();
 
     i32 x;
     i32 y;
@@ -7536,11 +7530,11 @@ void advManager::SetInitialMapOrigin()
 
 void PopupPlayerTurnInfo()
 {
-    if (platform::isMinimized(hwndApp))
-        platform::restoreWindow(hwndApp);
+    if (platform::isMinimized())
+        platform::restoreWindow();
 
     gpSoundManager->StopMP3();
-    platform::raiseWindow(hwndApp);
+    platform::raiseWindow();
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);
 
@@ -7564,9 +7558,9 @@ void PopupPlayerTurnInfo()
                                 gpGame->GetLocalPlayerGamePos());
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
                 break;
-            if (platform::isMinimized(hwndApp))
-                platform::restoreWindow(hwndApp);
-            platform::raiseWindow(hwndApp);
+            if (platform::isMinimized())
+                platform::restoreWindow();
+            platform::raiseWindow();
             platform::sleep(500);
             // Replay the notification after a timed-out dialog.
             sample2 = LoadPlaySample("SysMsg.wav");
@@ -7586,10 +7580,9 @@ void advManager::StartLocalPlayerTurn()
     if (gpCurPlayer->IsLocalHuman()) {
         if (gbGoSolo) {
             gbGoSolo = false;
-#if HOMM3_FIX_DRAWING
             // The last step of a computer's hero is drawn, but not shown yet.
+            // Retail bug: the original opens the dialog without it.
             gpWindowManager->UpdateScreen();
-#endif
             NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                                 NORMAL_DIALOG_YESNO, 2000);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {

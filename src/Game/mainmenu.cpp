@@ -6,14 +6,11 @@ static i32 MainMenuHandler(message& msg);
 #include "mainmenu.h"
 
 #include "button.h"
-#include "drawfix.h"
-#include "dxplay.h"
 #include "exec.h"
 #include "gametypewindow.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
-#include "remote.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
@@ -21,8 +18,6 @@ static i32 MainMenuHandler(message& msg);
 #include "winmgr.h"
 
 TMainMenu* MainMenu;
-// A lobby launch starts a new game after ten seconds on this menu.
-static u32 g_lobbyLaunchTime = 0;
 
 static const TMainMenuButtonRect g_mainMenuButtonRects[5] = {
     {540,  10, 207, 121},
@@ -69,14 +64,6 @@ TMainMenu::TMainMenu()
             AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
-    }
-
-    if (g_lobbyLaunched) {
-        if (pDPlay && pDPlay->IsHost()) {
-            GetWidget(HIGH_SCORE_ID)->hide();
-            GetWidget(CREDITS_ID)->hide();
-        }
-        g_lobbyLaunchTime = GameTime::Get();
     }
 }
 
@@ -127,7 +114,7 @@ static i32 MainMenuHandler(message& msg)
             case TMainMenu::QUIT_ID: helpID = 4; break;
             default: helpID = -1; break;
             }
-            if (helpID >= 0 && !g_lobbyLaunched)
+            if (helpID >= 0)
                 NormalDialog(gMainMenuHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
@@ -139,13 +126,11 @@ static i32 MainMenuHandler(message& msg)
         case widget::WIDGET_DESELECT:
             if (msg.codeY == TMainMenu::QUIT_ID) {
                 VideoPause();
-                if (!g_lobbyLaunched) {
-                    NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
-                    VideoResume();
-                    if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
-                        done = false;
-                        break;
-                    }
+                NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
+                VideoResume();
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
+                    done = false;
+                    break;
                 }
             }
             gpWindowManager->dialogReturn = msg.codeY;
@@ -175,22 +160,9 @@ static i32 MainMenuHandler(message& msg)
     if (VideoNeedsUpdate() || updatePlease) {
         MainMenu->DrawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
-#if HOMM3_FIX_DRAWING
         // The buttons of a language can be larger than the English ones.
         MainMenu->ShowWidgets(TMainMenu::NEW_GAME_ID, TMainMenu::QUIT_ID);
-#else
-        gpWindowManager->UpdateScreen(520, 4, 250, 567);
-#endif
         VideoDrawRects();
-    }
-
-    if (!done) {
-        if (g_lobbyLaunched) {
-            if (GameTime::ElapsedSince(g_lobbyLaunchTime) > 10000) {
-                gpWindowManager->dialogReturn = TMainMenu::NEW_GAME_ID;
-                done = true;
-            }
-        }
     }
 
     if (done) {

@@ -28,14 +28,10 @@
 #include "winmgr.h"
 #include "messages.h"
 #include "Platform/Clock.h"
-#include "Platform/Notice.h"
-#include "Platform/Settings.h"
 
-// GameMode holds the selected network protocol. The lobby can launch
-// the game before a local player has joined a session.
+// GameMode holds the selected network protocol.
 u8 GameMode = MP_SINGLE;
 CDPlayHeroes* pDPlay = NULL;
-bool g_lobbyLaunched = false;
 bool gbPlayerDrop = false;
 bool g_weMoved = false;
 i32 g_playerTurn = 0;
@@ -54,31 +50,6 @@ CLogFile logFile(
 CNetPlayerInfo gsThisNetPlayerInfo;
 CTurnDuration g_turnDuration;
 
-// Ignore another DirectPlay failure while reporting the first one.
-// Both callers pass an error code, but this path queries the current
-// DirectPlay error again.
-void DPSD(i32 iDPErr, const char* cFile, i32 iLine)
-{
-    static bool __inside__ = false;
-
-    if (__inside__)
-        return;
-
-    __inside__ = true;
-    char cTemp[200];
-    if (!pDPlay)
-        strcpy(cTemp,
-               language::Tr("startup.error.failed"));
-    else
-        pDPlay->GetErrorDesc(pDPlay->GetLastError(), cTemp);
-
-    sprintf(gText,
-            language::Tr("network.error.message"),
-            cTemp, cFile, iLine);
-    ShutDown(gText);
-    __inside__ = false;
-}
-
 i32 calc_crc_long(u8* buffer, i32 len)
 {
     u32 seed = crc32(0, NULL, 0);
@@ -86,11 +57,8 @@ i32 calc_crc_long(u8* buffer, i32 len)
     return seed;
 }
 
-// The constructor leaves currMessageId untouched.
 CDPlayHeroes::CDPlayHeroes()
 {
-    sLocalIPAddress[0] = 0;
-    confirmId = 0;
     m_pNetMsgHandler = NULL;
 }
 
@@ -110,72 +78,32 @@ void CDPlayHeroes::DestroyMsgQueue()
     }
 }
 
-bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
-                              DWORD toID)
+// Take everything that has arrived. What happened to the session or its
+// players becomes a message of the game's own and waits with the others.
+void CDPlayHeroes::PollRemote()
 {
-    bool wasHost = IsHost();
-    if (!CDPlay::SysMsgHost(pSysMsg, toID))
-        return false;
-    if (!wasHost)
-        HandleHostXFer();
-    return true;
-}
-
-bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
-                                     DWORD toID)
-{
-    CSessionLostMsg sessionLost;
-    QueueMsg(&sessionLost);
-    return true;
-}
-
-bool CDPlayHeroes::SysMsgDestroyPlayerOrGroup(
-    DPMSG_DESTROYPLAYERORGROUP* pSysMsg, DWORD toID)
-{
-    if (pSysMsg->dwPlayerType == DPPLAYERTYPE_PLAYER) {
-        HandlePlayerDrop(pSysMsg->dpId);
-        return true;
-    }
-    return CDPlay::SysMsgDestroyPlayerOrGroup(pSysMsg, toID);
-}
-
-bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
-    DPMSG_CREATEPLAYERORGROUP* pSysMsg, DWORD toID)
-{
-    if (pSysMsg->dwPlayerType == DPPLAYERTYPE_PLAYER)
-        HandleNewPlayer(pSysMsg->dpId, pSysMsg->dpnName.lpszShortNameA,
-                        pSysMsg->lpData, pSysMsg->dwDataSize);
-    return CDPlay::SysMsgCreatePlayerOrGroup(pSysMsg, toID);
-}
-
-// Drain the receive buffer until DirectPlay has no more messages.
-// Ignore echoes from this player. DirectPlay handles its own events
-// during Receive, leaving application messages for the game.
-bool CDPlayHeroes::PollRemote()
-{
-    DWORD fromID;
-    DWORD toID;
-
-    while (1) {
-        if (!Receive(&fromID, &toID, &dpMsg, DPRECEIVE_ALL)) {
-            HRESULT err = GetLastError();
-            switch (err) {
-            case DPERR_NOMESSAGES:
-                return true;
-            default:
-                char sErr[256];
-                GetErrorDesc(GetLastError(), sErr);
-                logFile.Log("DPlay Receive error [%s]", sErr);
-                return false;
-            }
-        }
-        if (fromID == gsThisNetPlayerInfo.dpid)
-            continue;
-        if (fromID) {
-            CNetMsg* netMsg =
-                static_cast<CNetMsg*>(static_cast<void*>(dpMsg.pData));
+    platform::NetworkEvent event;
+    while (platform::receiveNetworkEvent(&event)) {
+        switch (event.kind) {
+        case platform::networkMessage: {
+            CNetMsg* netMsg = reinterpret_cast<CNetMsg*>(event.data.data());
             if (!HandleLowLevelMsg(netMsg))
                 QueueMsg(netMsg);
+            break;
+        }
+        case platform::networkPlayerLeft:
+            HandlePlayerDrop(event.player);
+            break;
+        case platform::networkBecameHost: {
+            CSetAsHostMsg setHost;
+            QueueMsg(&setHost);
+            break;
+        }
+        case platform::networkSessionLost: {
+            CSessionLostMsg sessionLost;
+            QueueMsg(&sessionLost);
+            break;
+        }
         }
     }
 }
@@ -366,47 +294,28 @@ bool CDPlayHeroes::TransmitRemoteDataDPID(CNetMsg* pMsg,
 }
 
 // Retry up to five times after the first failed send. Accepting the
-// retry prompt starts another batch. An invalid player is dropped and
+// retry prompt starts another batch. A player who is gone is dropped and
 // the send is considered handled.
 bool CDPlayHeroes::SendIt(CNetMsg* pMsg, u32 dpidTo,
                           bool guaranteed)
 {
-    bool sent = false;
-
     i32 retries = 0;
 
-    while (!sent && retries <= 5) {
-        sent = Send(pMsg, pMsg->m_size, gsThisNetPlayerInfo.dpid,
-                    dpidTo, guaranteed);
-        if ((!sent
-             && GetLastError() == DPERR_INVALIDPLAYER)
-            || GetLastError() == DPERR_INVALIDPARAMS) {
-            char sErr[256];
-            GetErrorDesc(GetLastError(), sErr);
-            logFile.Log("DPlay Send error [%s]",
-                        sErr);
-            logFile.Log("Sending to invalid player? [%d]",
-                        dpidTo);
-            if (GetLastError() == DPERR_INVALIDPLAYER) {
-                DestroyPlayer(dpidTo);
-                HandlePlayerDrop(dpidTo);
-            }
+    while (retries <= 5) {
+        switch (platform::sendToPlayer(dpidTo, pMsg, pMsg->m_size, guaranteed)) {
+        case platform::sendSucceeded:
             return true;
-        }
-
-        if (!sent) {
-            char sErr[256];
-            GetErrorDesc(GetLastError(), sErr);
-            logFile.Log("DPlay Send error [%s]",
-                        sErr);
+        case platform::sendPlayerGone:
+            platform::removePlayer(dpidTo);
+            HandlePlayerDrop(dpidTo);
+            return true;
+        case platform::sendFailed:
             GameTime::Delay(200);
+            break;
         }
 
-        if (sent)
-            return true;
-
-        if (retries >= 5 && !sent) {
-            NormalDialogTimeOut((*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
+        if (retries >= 5) {
+            NormalDialogTimeOut((*GameText)[GENERAL_TEXT_NETWORK_SEND_RETRY_PROMPT],
                                 NORMAL_DIALOG_YESNO, DIALOG_TIMEOUT_MS);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 retries = -1;
@@ -420,22 +329,12 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, u32 dpidTo,
     return false;
 }
 
-void CDPlayHeroes::HandleHostXFer()
-{
-    CSetAsHostMsg setHost;
-    QueueMsg(&setHost);
-}
-
 void CDPlayHeroes::HandlePlayerDrop(u32 dpid)
 {
     logFile.Log("********Player dropped---->[%d]",
                 dpid);
     CPlayerDropMsg drop(dpid);
     QueueMsg(&drop);
-}
-
-void CDPlayHeroes::HandleNewPlayer(u32, char*, void*, u32)
-{
 }
 
 // The packet may be a temporary or part of the shared receive buffer.
@@ -944,7 +843,7 @@ CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
     return pDPlay->GetRemoteData(bRemoveFromBuffer, NULL);
 }
 
-bool InitRemote(eNetGameType iMPType, const char* sUserName)
+void InitRemote(eNetGameType iMPType, const char* sUserName)
 {
     GameMode = static_cast<u8>(iMPType);
     gbFollowPlayerMode = false;
@@ -957,7 +856,6 @@ bool InitRemote(eNetGameType iMPType, const char* sUserName)
            gConfig.cNetName);
     WritePrefs();
     gbRemoteOn = 1;
-    return true;
 }
 
 void RemoteCleanup()
@@ -969,13 +867,9 @@ void RemoteCleanup()
     if (!gbRemoteOn)
         return;
 
-    if (pDPlay) {
-        if (gsThisNetPlayerInfo.dpid)
-            pDPlay->DestroyPlayer(gsThisNetPlayerInfo.dpid);
-        pDPlay->CloseSession();
-        delete pDPlay;
-        pDPlay = NULL;
-    }
+    platform::closeConnection();
+    delete pDPlay;
+    pDPlay = NULL;
 
     gbRemoteOn = 0;
     gsThisNetPlayerInfo = CNetPlayerInfo();
@@ -1268,7 +1162,7 @@ public:
               akCreatureTypeTraits[creature].m_sprite_name, cs_walk);
         DoModal(false);
 
-        if (pDPlay->IsHost()) {
+        if (platform::isSessionHost()) {
             CAllReadyToPlayMsg allReady;
             TransmitRemoteData(&allReady, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
@@ -1280,7 +1174,7 @@ public:
         PollSound();
 
         if (GameTime::ElapsedSince(lastMsg) > 1000) {
-            if (!pDPlay->IsHost()) {
+            if (!platform::isSessionHost()) {
                 CReadyToPlayMsg ready;
                 TransmitRemoteData(&ready,
                                    NET_MESSAGE_RECIPIENT_ALL, false, true);
@@ -1312,7 +1206,7 @@ public:
 
                 case RS_READY_TO_PLAY:
                     playerReady[netMsg->m_from] = 1;
-                    if (AllPlayersReady() && pDPlay->IsHost())
+                    if (AllPlayersReady() && platform::isSessionHost())
                         return ExitDialog(msg);
                     break;
 
@@ -1365,261 +1259,30 @@ void WaitForReadyToPlayMsg()
     dlg.Wait();
 }
 
-bool CreateDPlayObject()
+bool InitConnection(const char* address)
 {
-    if (pDPlay)
-        return true;
+    if (!pDPlay)
+        pDPlay = new CDPlayHeroes;
 
-    // Retail bug: if Init fails, the cached pointer makes a later
-    // call report success until cleanup removes the object.
-    pDPlay = new CDPlayHeroes;
-    if (!pDPlay->Init())
-        return false;
-
-    pDPlay->SetGuid(GUID_Heroes3);
-    logFile.Log("DPlay initialized");
-    return true;
-}
-
-// The DirectPlay error dialog prints the source file and line.
-#line 1862
-bool InitConnection(char* IpAddressOrPhoneNbr,
-                    _DPCOMPORTADDRESS* comportInfo)
-{
-    if (!CreateDPlayObject()) {
-        DPSD(pDPlay->GetLastError(),
-             __FILE__, __LINE__);
-        return false;
-    }
-
-    CDPlayConnection* connection = NULL;
     switch (iMPNetProtocol) {
-        case MP_TCP: {
-            // DirectPlay includes the terminating NUL even for an empty address.
-            char emptyAddress[] = "";
-            connection = pDPlay->CreateTCPIPConnection(
-                IpAddressOrPhoneNbr ? IpAddressOrPhoneNbr : emptyAddress,
-                language::Tr("network.connection.tcp_ip"), NULL);
-            break;
-        }
+        case MP_TCP:
+            return platform::openConnection(platform::connectionTcpIp, address);
         case MP_IPX:
-            connection = pDPlay->CreateIPXConnection(language::Tr("network.connection.ipx"), NULL);
-            break;
+            return platform::openConnection(platform::connectionIpx, address);
         case MP_MODEM:
-            connection = pDPlay->CreateModemConnection(
-                language::Tr("network.connection.modem"), IpAddressOrPhoneNbr, NULL);
-            break;
+            return platform::openConnection(platform::connectionModem, address);
         case MP_SERIAL:
-            connection = pDPlay->CreateSerialConnection(
-                language::Tr("network.connection.serial"),
-                comportInfo);
-            break;
+            return platform::openConnection(platform::connectionSerial, address);
         case MP_SINGLE:
         case MP_HOTSEAT:
             break;
     }
-    if (!connection) {
-        DPSD(pDPlay->GetLastError(),
-             __FILE__, __LINE__);
-        return false;
-    }
-
-    if (!pDPlay->InitConnection(connection)) {
-        delete connection;
-        return false;
-    }
-
-    delete connection;
-    return true;
+    return false;
 }
 
 void DestroyMsg(CNetMsg* pNetMsg)
 {
     delete pNetMsg;
-}
-
-// Register the game with DirectPlay if it has no application key.
-static const char cDPLAY_REGISTRY_KEY[] =
-    "SOFTWARE\\Microsoft\\DirectPlay\\Applications\\Heroes of Might and Magic III";
-static const char g_icdName[] = "Heroes3.icd";
-static const char cEXECUTABLE_NAME[] = "Heroes3.exe";
-
-bool TestIfLobbyLaunched()
-{
-    platform::Settings myKey;
-    const char* appNameStart;
-    char szAppName[256];
-    char szFile[256];
-    char szCmd[256];
-    char executableName[256];
-
-    if (gbMPlayer)
-        return true;
-    if (!CreateDPlayObject())
-        return false;
-    if (!pDPlay)
-        return false;
-
-    if (platform::openSettingsToRead(cDPLAY_REGISTRY_KEY, &myKey)) {
-        platform::closeSettings(myKey);
-    } else {
-        appNameStart = strrchr(cDPLAY_REGISTRY_KEY, '\\') + 1;
-        strcpy(szAppName, appNameStart);
-        strcpy(szFile, g_icdName);
-        szCmd[0] = 0;
-        strcpy(executableName, cEXECUTABLE_NAME);
-
-        pDPlay->RegisterApp(
-            szAppName, szFile, szCmd, GUID_Heroes3,
-            executableName[0] ? executableName : NULL);
-    }
-    return pDPlay->TestLobbied();
-}
-
-// MPlayer hosts create a session that can migrate to another player.
-// Guests try up to three times to find a session at the supplied IP
-// address and join the first one they find.
-bool HandleMPlayerLaunch()
-{
-    logFile.Log("Detected MPlayer launch.");
-
-    giNumHumanPlayers = 1;
-    iMPNetProtocol = MP_TCP;
-    iMPBaseType = MP_BASE_NETWORK;
-
-    if (gbMPlayerHost) {
-        logFile.Log("We are the MPlayer host.");
-        if (!InitConnection(NULL, NULL))
-            return false;
-        char sessionName[] = "MPlayer Session";
-        if (!pDPlay->HostSession(sessionName,
-                DPSESSION_MIGRATEHOST, kNumPlayers, NULL))
-            return false;
-    } else {
-        logFile.Log("We are a MPlayer client. Host IP=%s",
-                    gcTCPAddress);
-        if (!InitConnection(gcTCPAddress, NULL))
-            return false;
-
-        bool connected = false;
-        CAutoArray<CDPlaySession> sessions;
-        for (i32 attempt = 0; attempt < 3; ++attempt) {
-            if (pDPlay->EnumSessions(&sessions, 0, DPENUMSESSIONS_ALL)) {
-                if (sessions.GetCount() > 0) {
-                    CDPlaySession* session = sessions.Get(0);
-                    if (!pDPlay->JoinSession(&session->guidInstance, NULL)) {
-                        sessions.Destroy(true);
-                        return false;
-                    }
-                    connected = true;
-                    break;
-                }
-            }
-            platform::sleep(1000);
-        }
-        sessions.Destroy(true);
-
-        if (!connected) {
-            NormalDialog((*GameText)[GENERAL_TEXT_HOST_CONNECT_FAILED],
-                         NORMAL_DIALOG_DEFAULT);
-            RemoteCleanup();
-            return false;
-        }
-    }
-
-    if (!InitRemote(MP_TCP, gConfig.cNetName))
-        return false;
-
-    t_install_level installLevel = g_installedGameContext;
-    gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
-        gConfig.cNetName, &installLevel, sizeof(installLevel), NULL);
-    if (!gsThisNetPlayerInfo.dpid)
-        return false;
-
-    gsThisNetPlayerInfo.m_installLevel = installLevel;
-    logFile.Log("Successful MPlayer connection.");
-    strcpy(gsThisNetPlayerInfo.sName,
-           gConfig.cNetName);
-    return true;
-}
-
-// A DirectPlay lobby supplies the session settings and the player's
-// short name. MPlayer handles the connection separately.
-bool LobbyLaunchConnect()
-{
-    strcpy(gMapName, gpGame->sSetup.cFilename);
-    gpGame->sMapHeader.Get(
-        gpGame->sSetup.m_path, gpGame->sSetup.cFilename, 0);
-
-    if (gbMPlayer) {
-        if (!HandleMPlayerLaunch()) {
-            RemoteCleanup();
-            return false;
-        }
-        return true;
-    }
-
-    logFile.Log("Getting connection settings...");
-    DPLCONNECTION* connection =
-        pDPlay->GetConnectionSettings(0, NULL);
-    if (!connection)
-        return false;
-
-    if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
-        connection->lpSessionDesc->dwFlags |=
-            DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE;
-        logFile.Log("We are the host....");
-    } else {
-        logFile.Log("We are a guest....");
-    }
-    logFile.Log("CDPlayLobby::Connect - MaxPlayers: %d",
-                connection->lpSessionDesc->dwMaxPlayers);
-    logFile.Log("CDPlayLobby::Connect - CurrentPlayers: %d",
-                connection->lpSessionDesc->dwCurrentPlayers);
-
-    if (!pDPlay->SetConnectionSettings(0, connection)) {
-        logFile.Log("Error setting connection settings!");
-        delete connection;
-        return false;
-    }
-
-    CHourGlass hourGlass(true);
-    logFile.Log("Attempting connect...");
-    if (!pDPlay->Connect()) {
-        logFile.Log("Error connecting to lobby session!");
-        char sDesc[256];
-        pDPlay->GetErrorDesc(pDPlay->GetLastError(), sDesc);
-        logFile.Log("Last error=[%s]", sDesc);
-        delete connection;
-        return false;
-    }
-
-    logFile.Log("Successful connect!");
-#if HOMM3_FIX_BUGS
-    const i32 nameLength = kMaxPlayerNameLength;
-#else
-    // Retail bug: the lobby copied one more character than the name
-    // limit, then wrote the terminator past its field in gConfig.
-    const i32 nameLength = kNetworkNameBytes;
-#endif
-    strncpy(gConfig.cNetName, connection->lpPlayerName->lpszShortNameA, nameLength);
-    gConfig.cNetName[nameLength] = '\0';
-    delete connection;
-    logFile.Log("Username=[%s]",
-                gConfig.cNetName);
-
-    giNumHumanPlayers = 1;
-    iMPNetProtocol = MP_TCP;
-    iMPBaseType = MP_BASE_NETWORK;
-    if (!InitRemote(MP_TCP, gConfig.cNetName))
-        return false;
-    t_install_level installLevel = g_installedGameContext;
-    gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
-        gConfig.cNetName, &installLevel, sizeof(installLevel), NULL);
-    if (!gsThisNetPlayerInfo.dpid)
-        return false;
-    gsThisNetPlayerInfo.m_installLevel = installLevel;
-    return true;
 }
 
 i32 GetPlayerPos(u32 dpid)
@@ -1643,11 +1306,10 @@ i32 GetPriorPlayer(i32 gamePos)
 }
 
 bool IsValidHuman(
-    CAutoArray<CDPlayPlayer>& playerArray, u32 dpid)
+    const std::vector<platform::NetworkPlayer>& players, u32 dpid)
 {
-    for (u32 i = 0; i < playerArray.GetCount(); ++i) {
-        CDPlayPlayer* player = playerArray.Get(i);
-        if (player->GetId() == dpid)
+    for (const platform::NetworkPlayer& player : players) {
+        if (player.id == dpid)
             return true;
     }
     return false;
@@ -1655,14 +1317,13 @@ bool IsValidHuman(
 
 void UpdateCurrentPlayers()
 {
-    CAutoArray<CDPlayPlayer> playerArray;
-    pDPlay->EnumPlayers(&playerArray, NULL, 0);
+    const std::vector<platform::NetworkPlayer> players = platform::sessionPlayers();
 
     for (i32 i = 0; i < kNumPlayers; ++i) {
         // Leave connected players alone. Revert all other slots to
         // computer control.
         if (gpGame->player[i].dpid
-            && IsValidHuman(playerArray, gpGame->player[i].dpid)) {
+            && IsValidHuman(players, gpGame->player[i].dpid)) {
         } else {
             gpGame->player[i].dpid = 0;
             gpGame->player[i].isHuman = false;
@@ -1672,8 +1333,7 @@ void UpdateCurrentPlayers()
         }
     }
 
-    giNumHumanPlayers = playerArray.GetCount();
-    playerArray.Destroy(true);
+    giNumHumanPlayers = players.size();
 }
 
 // If the player on turn drops out, the previous human has the last
@@ -1697,7 +1357,7 @@ void HandlePlayerDrop(u32 dpid)
         giCurPlayer = GetPriorPlayer(g_playerTurn);
         g_playerTurn = giCurPlayer;
 
-        if (pDPlay->IsHost()) {
+        if (platform::isSessionHost()) {
             if (giCurPlayer == gpGame->GetLocalPlayerGamePos()) {
                 logFile.Log("Host [%d] was last player... time to recover...",
                             gsThisNetPlayerInfo.dpid);
@@ -2426,21 +2086,3 @@ void CHourGlass::Start()
     else
         gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 }
-
-// Never called. No caller requests per-player send queue statistics.
-bool GetQueueSize(i32 toWho, DWORD& numMsgs,
-                  DWORD& queueSize)
-{
-    if (!pDPlay)
-        return false;
-    u32 dpidTo = DPID_ALLPLAYERS;
-    if (toWho != NET_MESSAGE_RECIPIENT_ALL)
-        dpidTo = gpGame->player[toWho].dpid;
-    if (!pDPlay->GetSendQueueSize(gsThisNetPlayerInfo.dpid, dpidTo,
-                                 numMsgs, queueSize))
-        return false;
-    return true;
-}
-
-template
-bool CAutoArray<CDPlaySession>::Add(CDPlaySession* element);

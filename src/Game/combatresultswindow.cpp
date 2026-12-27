@@ -23,10 +23,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-#ifdef min
-#undef min
-#endif
-
 // A side without a hero uses the portrait of the stack with the largest
 // AI value. Casualties are combined by creature type for each side.
 TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,

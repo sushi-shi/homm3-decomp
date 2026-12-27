@@ -12,7 +12,6 @@
 #include "armygrp.h"
 #include "bitmap16.h"
 #include "cmbtmgr.h"
-#include "drawfix.h"
 #include "drawprobe.h"
 #include "redrawcheck.h"
 #include "combatwindow.h"
@@ -2552,7 +2551,7 @@ void combatManager::Armageddon(i32 level, i32 power)
                 }
             }
             UpdateCombatArea();
-            HOMM3_CHECK_BUFFER("Armageddon");
+            redraw_check::buffer("Armageddon", false);
         }
     }
 
@@ -3013,7 +3012,7 @@ void combatManager::DoBolt(i32 bHandleResets, i32 iSourceX, i32 iSourceY,
             iDelayTil = GameTime::NextFrameTime(iDelayTil, iDelay);
             gpWindowManager->UpdateScreen(updTLX, updTLY,
                 updBRX - updTLX + 1, iUpdBRY - updTLY + 1);
-            HOMM3_CHECK_COMBAT_BUFFER("DoBolt");
+            redraw_check::buffer("DoBolt", true);
 
             for (i = 0; i < iMaxBolt; i++)
                 if (!bolts[i].m_atDestination)
@@ -3455,7 +3454,7 @@ found:
         mirror->xSpecialMod = dx * (16 - frame) / 16;
         mirror->ySpecialMod = dy * (16 - frame) / 16;
         // The image leaves its original's place, shadow over shadow.
-        HOMM3_PROBE_PAUSE(frame == 0);
+        const draw_probe::Pause pause(frame == 0);
         DrawFrame(true, true, false, BASE_COMBAT_ANIMATION_PERIOD, true, true);
     }
     mirror->xSpecialMod = 0;
@@ -3903,13 +3902,9 @@ void combatManager::Earthquake(i32 level)
         launch_sample("WallHit.82m");
         for (i32 frame = 0; frame < blast->GetNumFrames(); frame++) {
             u32 iDelayTil = GameTime::Get() + FRAME_PERIOD;
-#if HOMM3_FIX_DRAWING
-            // The original draws each frame over the one before: the
-            // blasts pile up and every shadow grows darker.
+            // Retail bug: the original draws each frame over the one
+            // before. The blasts pile up and every shadow grows darker.
             DrawFrame(false, false, false, 0, true);
-#else
-            DrawFrame(false, false, true, 0, false);
-#endif
             for (i = 0; i < kNumWallTargets; i++) {
                 if (damage[i] == 0)
                     continue;
@@ -3930,15 +3925,11 @@ void combatManager::Earthquake(i32 level)
                             gpWindowManager->screenBitmap,
                             destX - blast->GetWidth() / 2, destY - blast->GetHeight() / 2,
                             false, true);
-#if !HOMM3_FIX_DRAWING
-                gpWindowManager->UpdateScreen(Extent);
-#endif
             }
-#if HOMM3_FIX_DRAWING
-            // A wall that falls changes outside its blast too.
+            // A wall that falls changes outside its blast too. Retail bug:
+            // the original shows only the blasts.
             UpdateCombatArea();
-            HOMM3_CHECK_BUFFER("Earthquake");
-#endif
+            redraw_check::buffer("Earthquake", false);
             GameTime::DelayTil(iDelayTil);
         }
         ResourceManager::Dispose(blast);

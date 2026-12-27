@@ -4,12 +4,7 @@
 #include "fixed_ints.h"
 
 // Concrete managers are destroyed through their own types. Keep the
-// three virtual operations in baseManager and seal these classes on C++11+.
-#if __cplusplus >= 201103L
-#define HOMM3_FINAL final
-#else
-#define HOMM3_FINAL
-#endif
+// three virtual operations in baseManager and seal these classes.
 
 struct message;
 

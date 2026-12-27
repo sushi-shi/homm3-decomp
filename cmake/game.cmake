@@ -28,8 +28,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Shared headers and libraries use the same setting as the editors.
 add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
-# These builds always draw correctly, and can check their redraws.
-add_compile_definitions(HOMM3_FIX_DRAWING=1 HOMM3_REDRAW_CHECKS=1)
 
 set(HOMM3_DATA "$ENV{HOMM3_DATA}" CACHE PATH
     "Installed Heroes III Complete, or its Data folder, for the resource tests; empty skips them")
@@ -46,11 +44,10 @@ add_subdirectory(vendor/zlib-1.1.3 zlib)
 #   homm3_platform_program    makes the game a page or an application
 include("src/Platform/${HOMM3_PLATFORM}/Platform.cmake")
 
-# Shared game sources. The Win32 shim goes first
-# on the include path so that <dplay.h> finds it, and msvcrt.h stands
-# in for the Microsoft runtime names. The code generation options keep
-# what the game assumes of VC6 for x86: char is signed, signed overflow
-# wraps and any pointer may alias any object.
+# Shared game sources. The Win32 shim goes first on the include path, and its
+# msvcrt.h stands in for the Microsoft runtime names. The code generation
+# options keep what the game assumes of VC6 for x86: char is signed, signed
+# overflow wraps and any pointer may alias any object.
 function(homm3_game_cpp target)
   set(vendor "${PROJECT_SOURCE_DIR}/vendor")
   target_include_directories(${target} PRIVATE

@@ -113,7 +113,7 @@ enum EGameTransmitLimits {
 };
 
 // Every message begins with this 20-byte header. The sender writes
-// both its game position and its DirectPlay ID before transmission.
+// both its game position and its network ID before transmission.
 //
 //    byte  0        4        8         12       16          20
 //          +--------+--------+---------+--------+-----------+
@@ -199,7 +199,7 @@ public:
     virtual bool write(TAbstractFile* outfile) = 0;
     bool receive(CNetMsg* netMsg);
     bool transmit(i32 toWho, bool compressMsg, bool guaranteed);
-    // A player can request a particular map header again by DirectPlay ID.
+    // A player can request a particular map header again by network ID.
     bool transmit(u32 dpid, bool compressMsg, bool guaranteed);
 
     // ReceiveHeroTownData uses the header to identify the sender.
@@ -726,9 +726,9 @@ public:
 // A trade request sends a copy of both heroes. The two records
 // follow the header in left-to-right order.
 // Retail bug: a hero holds its custom biography as a std::string. For a hero
-// that has one, the message carries an address in the sender's memory. The
-// receiver keeps that address as its own text (HandleTradeRequestMsg) and
-// can crash.
+// that has one, the original's message carries an address in the sender's
+// memory. The receiver keeps that address as its own text and can crash.
+// THeroRecord leaves the biography empty, and the receiver keeps its own.
 class CTradeRequestMsg : public CNetMsg {
 public:
     THeroRecord m_left;
@@ -739,10 +739,6 @@ public:
     {
         m_left = *left;
         m_right = *right;
-#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
-        m_left.drop_biography();
-        m_right.drop_biography();
-#endif
     }
 };
 

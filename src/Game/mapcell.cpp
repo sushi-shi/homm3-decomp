@@ -19,7 +19,6 @@
 #include "global.h"
 #include "objecttype.h"
 #include "kb.h"
-#include "kbwin.h"
 #include "misc.h"
 #include "newgame.h"
 #include "resourcemanager.h"
@@ -3274,7 +3273,7 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
                 language::Tr("map.error.mask_missing"),
                 tempObjectType.ImageName.c_str(),
                 gQuickViewText[tempObjectType.Type]);
-        platform::showNotice(hwndApp, gText, language::Tr("map.error.title"), platform::noticePlain);
+        platform::showNotice(NULL, gText, language::Tr("map.error.title"), platform::noticePlain);
     }
 
     tempObjectType.Type = static_cast<TAdventureObjectType>(
@@ -3550,7 +3549,7 @@ i32 NewfullMap::readMapObjects(TAbstractFile* infile, i32 mapVersion)
                         Objects[x].x, Objects[x].y, Objects[x].z,
                         gQuickViewText[
                             ObjectTypes[Objects[x].TypeID].Type]);
-                platform::showNotice(hwndApp, gText, language::Tr("map.error.title"), platform::noticePlain);
+                platform::showNotice(NULL, gText, language::Tr("map.error.title"), platform::noticePlain);
             }
         }
 

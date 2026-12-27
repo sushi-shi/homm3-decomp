@@ -47,10 +47,10 @@ open the file linked in its heading and search for the symbol.
 | [Combat, spells and AI](combat.md) | 14 | 35 |
 | [Game state, heroes, campaigns and scores](world.md) | 15 | 53 |
 | [Towns, trading and army management](towns.md) | 8 | 11 |
-| [Application, input and windows](windows.md) | 12 | 35 |
-| [Multiplayer and lobby](network.md) | 3 | 10 |
+| [Application, input and windows](windows.md) | 12 | 34 |
+| [Multiplayer](network.md) | 2 | 2 |
 | [Graphics, sound, resources and image processing](resources.md) | 12 | 23 |
-| Total | 74 | 208 |
+| Total | 73 | 199 |
 
 The game no longer calls Windows on this branch ([porting](../porting.md)).
 [Removed with the platform library](removed.md) lists the unreachable code
@@ -66,10 +66,10 @@ determines what gets redrawn.
 
 | Source label | Sites | Meaning here |
 | --- | ---: | --- |
-| Never read | 50 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
-| Never called | 85 | There is no live path from the program in question to this routine. Unused routines can call each other. |
+| Never read | 46 | The stored value does not reach a reader. The call, random draw or constructor producing it may still run. |
+| Never called | 80 | There is no live path from the program in question to this routine. Unused routines can call each other. |
 | Unused | 22 | A parameter, local, field, object or result has no effective consumer here. |
-| Debug only | 25 | Debugging code, checks or supporting declarations disappear from normal play. |
+| Debug only | 22 | Debugging code, checks or supporting declarations disappear from normal play. |
 | Redundant | 20 | An earlier operation or test already establishes the same result. |
 | Unreachable | 9 | An earlier return, branch or forced value rules out this arm. |
 
@@ -78,8 +78,8 @@ means the English Complete build retains evidence of it. **SoD 3.1**
 means the earlier Shadow of Death build preserves it and its presence in
 Complete's original source remains uncertain. **Other** marks a reconstruction
 without either confirmation in Complete or a specific SoD attribution.
-All 211 sites are in this tree. Complete confirms 52 of them.
-The other 159 could have been removed or compiled away. See
+All 199 sites are in this tree. Complete confirms 52 of them.
+The other 147 could have been removed or compiled away. See
 [the version comparison](../versions.md).
 
 ## Other ways a feature can disappear
@@ -105,8 +105,6 @@ that would bring a rainbow in from a screen edge.
 | `giLimitPlayer` | Run just one computer player's turn. Startup clears the limit. | [AI turns](../../src/Game/philai.cpp) |
 | `gbLowMemory` | Move the adventure view out of the way while the hero or kingdom screen is open. The flag stays clear. | [Adventure commands](../../src/Game/advmgr.cpp) |
 | `DebugShowFPS` | Average 100 frames and print the rate in the chat area. The manager starts with the switch off. | [Drawing](../../src/Game/advmgr.cpp) |
-| `gbMPlayer` | Host or join an Mplayer.com TCP/IP session. Normal startup never selects that launch path. | [Network setup](../../src/Game/remote.cpp) |
-| `gbKeepAlive` | Host without DirectPlay keep-alives. Only the debug parser handles the switch that clears it. | [Session flags](../../src/Game/kb.cpp) |
 | `gbBlackoutPlayer` | Skip the black handover screen between hot-seat players if cleared. The game only writes 1. | [Player change](../../src/Game/game.cpp) |
 | `gbGoSoloTest` | Show computer-versus-computer battles in solo spectator mode. The test switch stays off. | [Combat dispatch](../../src/Game/events.cpp) |
 

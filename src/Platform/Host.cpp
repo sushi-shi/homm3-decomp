@@ -80,7 +80,7 @@ std::uint32_t realTicks()
         std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count()) + kVirtualStart;
 }
 
-// The host's clock at the last empty message pump.
+// The host's clock at the last empty pump.
 std::uint32_t g_lastIdle = 0;
 
 // The game pumped an empty queue twice within one millisecond of the

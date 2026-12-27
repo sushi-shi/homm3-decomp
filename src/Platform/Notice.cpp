@@ -29,13 +29,13 @@ WindowHandle activeWindow()
 }
 
 // F1 opened HEROES3.HLP in Windows' help program.
-void openHelp(WindowHandle, const char* file, bool)
+void openHelp(const char* file, bool)
 {
     host::report("help", "%s needs Windows' help program", file);
 }
 
 // The online service's own program.
-void openProgram(WindowHandle, const char* file)
+void openProgram(const char* file)
 {
     host::report("program", "%s is a Windows program", file);
 }

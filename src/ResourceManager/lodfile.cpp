@@ -338,12 +338,9 @@ i32 LODFile::pack()
     memset(entries, 0, 10000 * sizeof(LODEntry));
     fwrite(&newHeader, sizeof(newHeader), 1, packedFile);
     fwrite(entries, sizeof(LODEntry), 10000, packedFile);
-#if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) && !HOMM3_FIX_BUGS
-    // Retail bug: The old packer uses scalar delete for both arrays.
-    delete entries;
-#else
+    // Retail bug: the original frees this array and the buffer with a scalar
+    // delete.
     delete[] entries;
-#endif
 
     i32 bufferSize = 0x20000;
     u8* buffer = new u8[bufferSize];
@@ -361,11 +358,7 @@ i32 LODFile::pack()
         // Retail bug: The open archive now holds offsets into packed.lod.
         subindex[i].offset = position;
     }
-#if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) && !HOMM3_FIX_BUGS
-    delete buffer;
-#else
     delete[] buffer;
-#endif
 
     i = 0;
     i32 oldCount = numEntries;

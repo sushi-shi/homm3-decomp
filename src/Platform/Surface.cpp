@@ -1,6 +1,6 @@
 // The game's surfaces (include/Platform/Surface.h) in memory. Every pixel
 // is 5:6:5 RGB; the front buffer is the window's screen, and a change to
-// it is presented at the next idle message pump.
+// it is presented when the game next asks for input and finds none.
 #include "Platform/Surface.h"
 
 #include "Host.h"

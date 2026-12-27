@@ -9,6 +9,7 @@
 //   +--------------------------+
 //
 //     homm3_window <seconds> [full]
+#include "Platform/Input.h"
 #include "Platform/Window.h"
 
 #include "../../src/Platform/Host.h"
@@ -58,12 +59,6 @@ void drawPicture()
     platform::window::markDirty();
 }
 
-platform::MessageResult PLATFORM_CALL ignore(platform::WindowHandle, u32, platform::MessageWord,
-                                             platform::MessageLong)
-{
-    return 0;
-}
-
 }
 
 i32 main(i32 argc, char** argv)
@@ -82,14 +77,14 @@ i32 main(i32 argc, char** argv)
     platform::WindowSetup setup = {};
     setup.title = "homm3_window";
     setup.fullScreen = argc > 2 && std::strcmp(argv[2], "full") == 0;
-    setup.procedure = ignore;
     if (!platform::openWindow(setup))
         return 1;
     drawPicture();
 
     const Uint64 end = SDL_GetTicks() + static_cast<Uint64>(std::atoi(argv[1])) * 1000;
+    platform::InputEvent event;
     do {
-        platform::handleMessage();
+        platform::nextInput(event);
     } while (SDL_GetTicks() < end);
 
     i32 count = 0;

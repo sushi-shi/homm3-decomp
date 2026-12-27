@@ -24,7 +24,6 @@
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "cspriteframe.h"
-#include "drawfix.h"
 #include "resourcemanager_sprite_headers.h"
 #include "csprite.h"
 
@@ -1556,11 +1555,11 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
                 frame = static_cast<CSpriteFrame*>(get_from_cache(
                     sequences[sequenceIndex].fname[frameIndex]));
             const char* frameName = sequences[sequenceIndex].fname[frameIndex];
-#if HOMM3_FIX_DRAWING
             // Some sprites give their own pictures the names of another's
             // (scnrvict.def and scnrvl.def, the spell effects C01spW0.def
-            // and c01spw.def). The original draws whichever was loaded
-            // first. Keep a different picture under a name of its own.
+            // and c01spw.def). Keep a different picture under a name of its
+            // own. Retail bug: the original draws whichever was loaded
+            // first.
             char ownName[16];
             if (frame && !frame->IsImage(
                     CroppedsfHdr.EncodingMethod, CroppedsfHdr.Width, CroppedsfHdr.Height,
@@ -1573,7 +1572,6 @@ CSprite* load_sprite(const char* name, LODFile* lodFile, bool shared)
                 sprintf(ownName, "#%u", ++ownNames);
                 frameName = ownName;
             }
-#endif
 
             if (!frame) {
                 if (Sdef.type == RType_sprite ||

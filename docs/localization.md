@@ -10,14 +10,14 @@ languages, are in [the texts of maps](map-texts.md).
 
 | Language | Releases, the preferred one first | Code page | Pack from them |
 | --- | --- | --- | --- |
-| Czech | the 2007 Complete | 1250 | 48 text resources, 8 fonts, 125 pictures, 27 messages |
-| German | Shadow of Death 3.1 (2000), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 47 text resources, 1 font, 88 pictures, 29 messages, its keyboard |
+| Czech | the 2007 Complete | 1250 | 48 text resources, 8 fonts, 125 pictures, 26 messages |
+| German | Shadow of Death 3.1 (2000), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 47 text resources, 1 font, 88 pictures, 27 messages, its keyboard |
 | Spanish | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 48 text resources, 1 font, 59 pictures, 19 messages |
-| French | Shadow of Death 3.1 (GOG 28740), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 49 text resources, 1 font, 111 pictures, 39 messages, its keyboard |
-| Italian | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 49 text resources, 1 font, 51 pictures, 28 messages |
-| Polish | CD Projekt's 2004 Złota Edycja, SoD 3.2 (GOG 28740) | 1250 | 50 text resources, 9 fonts, 118 pictures, 33 messages |
-| Russian | Buka's 2003 Complete, "Полное собрание" (GOG 28740) | 1251 | 50 text resources, 9 fonts, 124 pictures, 65 messages, its keyboard |
-| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 120 pictures, 48 messages |
+| French | Shadow of Death 3.1 (GOG 28740), then Heroes Chronicles: Warlords of the Wasteland (2000) | 1252 | 49 text resources, 1 font, 111 pictures, 37 messages, its keyboard |
+| Italian | Heroes Chronicles: Warlords of the Wasteland (2000), then The Restoration of Erathia (1999) | 1252 | 49 text resources, 1 font, 51 pictures, 26 messages |
+| Polish | CD Projekt's 2004 Złota Edycja, SoD 3.2 (GOG 28740) | 1250 | 50 text resources, 9 fonts, 118 pictures, 31 messages |
+| Russian | Buka's 2003 Complete, "Полное собрание" (GOG 28740) | 1251 | 50 text resources, 9 fonts, 124 pictures, 38 messages, its keyboard |
+| Simplified Chinese | Heroes Chronicles: Warlords of the Wasteland (May 2001, disc), then Shadow of Death 3.1 (July 2000, disc) | 936 | 50 text resources, 7,477 glyphs in 4 sizes, 120 pictures, 42 messages |
 | Traditional Chinese | Shadow of Death 3.2 (April 2001, disc) | 950 | 50 text resources, 13,474 glyphs in 4 sizes, 79 pictures, 23 messages |
 
 [tools/releases.py](../tools/releases.py) holds this list for the tool. The
@@ -54,15 +54,17 @@ languages/zh-tw/characters.bin  the characters and glyphs of a double-byte page
 languages/ru/report.txt     what the tool took and what stayed English
 ```
 
-**The format.** `format=` in `pack.ini` is 4. The game reads that format
+**The format.** `format=` in `pack.ini` is 5. The game reads that format
 only, and only the code pages of the known releases (1250, 1251, 1252, 936
 and 950). It leaves any other pack out of the switch and reports the
-file and the reason, as "the pack has format 3 and this game reads format 4.
+file and the reason, as "the pack has format 4 and this game reads format 5.
 Make the pack again with this version's tools/language_pack.py". Packs up to
 format 2 had `language.ini` in place of `pack.ini` and no number, so a
 game from before this rule finds nothing in a newer pack and does not
 list it. Raise `PACK_FORMAT` in the tool and `kPackFormat` in
-[language.cpp](../src/Game/language.cpp) together.
+[language.cpp](../src/Game/language.cpp) together. Format 5 came
+when messages of the layer over Windows left the game: a pack made before
+carries their codes, which the game no longer knows.
 
 [tools/language_pack.py](../tools/language_pack.py) makes a pack (it needs
 Python 3 with numpy, as `nix develop .#linux` has). From one installed
@@ -358,7 +360,7 @@ game a typed "Red" of the red player is shown as the color.
 
 A source names a message by its code, `language::Tr("combat.luck.always")`.
 [locales/messages.def](../locales/messages.def) holds each code with its
-English text, the only copy, byte for byte the original's: 120 messages. A
+English text, the only copy, byte for byte the original's: 53 messages. A
 code that no source defines, an unused one and a second one of the same name
 fail the `messages` test, and so does **any other string literal with words**
 in the game's sources that [locales/not_translated.txt](../locales/not_translated.txt)
@@ -549,8 +551,8 @@ reports any other text that it cuts, which ends an unattended run.
   from its program (`scancodes=`, `shift=`); `language::TypedKey` then
   converts as that release does. On the port the character the player's
   own layout types comes first, where the language can write it, and
-  these tables are the fallback ([porting](porting.md#the-window)); on
-  Windows the game reads scan codes only and the layout plays no part.
+  these tables are the fallback ([porting](porting.md#the-window)). The original
+  reads scan codes only, and the layout plays no part there.
   - Russian (Buka): the English table and switch, then each character
     passes through a table of the Russian ЙЦУКЕН keyboard (`keyboard=`),
     so the keys type Cyrillic. Holding Ctrl types Latin: the table is

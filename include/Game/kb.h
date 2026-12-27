@@ -190,7 +190,7 @@ void EarlyShutDownSystem();
 void FileError(const char* cBuf);
 // game::get_map_score indexes the five multipliers by difficulty.
 extern float diffPercent[];
-i32 HandleAppSpecificMenuCommands(i32 idItem);
+void HandleAppSpecificMenuCommands(i32 idItem);
 void CleanUpMenus();
 i32 GetNextHumanPlayer(i32 start);
 void DoNormalDialog(TNormalDialogInfo dialog_info);
@@ -238,7 +238,7 @@ i32 TrueFalseDialogHandler(message& msg);
 // Shared scratch space for formatted messages and troop counts.
 extern char gText[768];
 
-// AppWndProc updates this flag on messageActivateProgram.
+// AppEvent updates this flag when the window gains or loses the focus.
 extern bool gbForegroundApp;
 
 void IncProgressBar(bool bUpdate);

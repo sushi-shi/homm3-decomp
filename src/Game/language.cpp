@@ -97,7 +97,7 @@ struct TLanguagePack {
 // older build would show a pack wrongly or a newer one needs more of it.
 // Packs before format 3 have language.ini in place of pack.ini, so that the
 // builds which did not check a format do not list the newer ones.
-const i32 kPackFormat = 4;
+const i32 kPackFormat = 5;
 
 // English is not a pack. Its name is the one the English release's
 // installer gives its language.

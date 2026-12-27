@@ -50,10 +50,6 @@ public:
     {
         m_leftHero = *left;
         m_rightHero = *right;
-#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
-        m_leftHero.drop_biography();
-        m_rightHero.drop_biography();
-#endif
     }
 };
 
@@ -2200,13 +2196,8 @@ void swapManager::OnChatUpdate()
 void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
 {
     CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(pNetMsg);
-#if HOMM3_FIX_BUGS && !defined(HOMM3_HERO_RECORD)
-    gpGame->heroPool[update->m_leftHero.id].receive(update->m_leftHero);
-    gpGame->heroPool[update->m_rightHero.id].receive(update->m_rightHero);
-#else
     gpGame->heroPool[update->m_leftHero.id] = update->m_leftHero;
     gpGame->heroPool[update->m_rightHero.id] = update->m_rightHero;
-#endif
 
     if (!m_netMsgHandler->IsInPopup())
     {

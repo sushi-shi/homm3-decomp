@@ -24,7 +24,8 @@
 //     0 date 1766400000              the time of day when the clock
 //                                    starts, in seconds since 1970
 //
-// Coordinates are those of the 800x600 screen. Times may not decrease;
+// Coordinates are those of the 800x600 screen. A key has its SDL name, so
+// the numbers of Platform/Input.h are in no file. Times may not decrease;
 // lines with the same time keep their order. A recording
 // (HOMM3_INPUT_RECORD) writes the same format with absolute times.
 #ifndef HOMM3_PLATFORM_INPUTREPLAY_H

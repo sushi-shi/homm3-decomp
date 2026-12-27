@@ -2,40 +2,25 @@
 #define HOMM3_MULTIPLAYERWINDOW_H
 
 #include <string.h>
+#include <vector>
+
 #include "fixed_ints.h"
-#include "platform.h"
-
-#include "dxplay.h"
-
 #include "netgame.h"
+#include "platform.h"
 #include "textntry.h"
 #include "textwdgt.h"
 #include "window.h"
-
-struct _DPCOMPORTADDRESS;
+#include "Platform/Network.h"
 
 // Host sets 1, Join sets 2, and the game resets this to 10 during setup.
 extern i32 iMPExtendedType;
 extern i32 gbWaitForRemoteReceive;
-// The /K debug switch disables DirectPlay keep-alive when hosting.
-extern bool gbKeepAlive;
 
 class bitmapBorder;
 class button;
 class slider;
 
 class CSprite;
-
-class CHeroSessions : public CAutoArray<CDPlaySession> {
-public:
-    enum eSessionStatus {
-        closed,
-        open,
-        password
-    };
-    bool GetSessionInfo(u32 index, char* sessName, char* userName,
-                        i32& numPlayers, eSessionStatus& status);
-};
 
 // Transport selection and the session browser share one window.
 // currentIndex is the first visible row and currentGame is the selected
@@ -47,19 +32,17 @@ public:
     bool showSplash;
     i32 currentGame;
     i32 currentIndex;
-    CHeroSessions* pSessions;
+    std::vector<platform::NetworkSession> sessions;
     u32 sessTimer;
-    u32 sessionRefreshTimeout;
-    char localIPAddress[80];
     textEntryWidget* playerName;
     bool hostJoinScreen;
     bitmapBorder* splash;
 
     TMultiPlayerWindow();
     virtual ~TMultiPlayerWindow();
-    bool InitRemote(eNetGameType netGameType, const char* sExtra,
-                             _DPCOMPORTADDRESS* comportInfo);
-    bool JoinSession(CDPlaySession* pSession, const char* password);
+    bool InitRemote(eNetGameType netGameType, const char* address);
+    platform::JoinResult JoinSession(const platform::NetworkSession& session,
+                                     const char* password);
     bool HostSession(const char* sessName, const char* password);
     void RefreshSessions();
     void CheckSessions();

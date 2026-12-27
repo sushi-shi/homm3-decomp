@@ -45,10 +45,7 @@ public:
 class TCombatPlacementSubWindow : public type_combat_sub_window {
 private:
     // The placement bar reserves four bytes after the common controls.
-#if __cplusplus >= 201703L
-    [[maybe_unused]]
-#endif
-    char m_pad038[4];
+    [[maybe_unused]] char m_pad038[4];
 
 public:
     TCombatPlacementSubWindow(heroWindow* parent);

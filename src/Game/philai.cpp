@@ -49,13 +49,6 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
 static void buy_siege_engine(hero* current_hero, town* current_town,
                              type_building_id building, TArtifact engine);
 
-#ifdef min
-#undef min
-#endif
-#ifdef max
-#undef max
-#endif
-
 static i32 OnMySide(i32 iWhichPlayer)
 {
     if (iWhichPlayer < 0)

@@ -16,7 +16,6 @@
 #include "button.h"
 #include "castle.h"
 #include "creaturetype.h"
-#include "drawfix.h"
 #include "exec.h"
 #include "game.h"
 #include "global.h"
@@ -5559,10 +5558,8 @@ void TTavernWindow::SetRolloverText(i32 codeY)
 
     m_rolloverText->SetText(gText);
     DrawWindow(false, TAVERN_ROLLOVER_BACK_ID, TAVERN_ROLLOVER_TEXT_ID);
-#if HOMM3_FIX_DRAWING
     // Retail bug: the original draws the hint and does not show it.
     ShowWidgets(TAVERN_ROLLOVER_BACK_ID, TAVERN_ROLLOVER_BACK_ID);
-#endif
 }
 
 // Hiring and closing both end the dialog. The caller uses the button

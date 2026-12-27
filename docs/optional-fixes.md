@@ -78,44 +78,15 @@ use the same setting because fixes can change game state and AI decisions.
 | Save comparison | Compare equal eight-byte buffers in [CountSameBytes](../src/Game/diff.cpp). Also try one shorter buffer. | Reads one byte beyond the shorter buffer or both equal buffers. | Stops at the first end, keeping the run length and diff format. |
 | Player 1's gold | Fight a network battle involving the first player and let the peer send back the result ([ReceiveHeroTownData](../src/Game/events.cpp)). | The first player's gold from the message is ignored, so the machines can disagree on it. | Takes the gold for every player. The message is unchanged. |
 | Adventure control | In a network game let every human but one be defeated, with a computer player's turn just before that human's ([ComputeAdvNetControl](../src/Game/advmgr.cpp)). | The search skips the player after the current one and finds nobody. | Finds that human. Every other position gives the same answer as before. |
-| Player names | Supply a 21-character [lobby name](../src/Game/remote.cpp) or [registry name](../src/Game/misc.cpp). | Keeps all 21 characters from the lobby and accepts registry reads up to 31 bytes. | Ends either name after at most 20 characters. The registry write and player fields remain 21 bytes. |
+| Player names | Supply a 21-character [registry name](../src/Game/misc.cpp). | Accepts registry reads up to 31 bytes. | Ends the name after at most 20 characters. The registry write and player fields remain 21 bytes. |
 | Chat lines | [Send a chat line](../src/Game/remote.cpp) with at least 127 characters. | The last byte may remain uninitialized. | Terminates each line and includes separators and the final NUL in the display allocation. |
 | Popup messages | [Poll a popup](../src/Game/remote.cpp) with a pending abort message and no status pointer. | Attempts to write the flag through a null pointer. | Keeps the message pending and returns without writing a flag. |
-| Biographies | [Trade](../src/Game/events.cpp) with a player whose hero has a biography from the map. | Sends an address in the sender's memory, which can crash the receiver. | Sends an empty biography. The receiver keeps its own copy. The size of the message is unchanged. |
 | Trade messages | Receive a message that the [trade window](../src/Game/swapmgr.cpp) does not know. | Frees it twice. | Frees it once. |
-| Own address | Open TCP/IP while the computer's own name [cannot be looked up](../src/Game/multiplayerwindow.cpp). | Reads through a null pointer. | Leaves out the line with the address. |
 | Turn replay | Watch a turn in which a hero dies and another hero of the same player then picks something up ([replay](../src/Game/event_record.cpp)). | Can put the dead hero back on the map without an owner. | Forgets the dead hero as the current one. |
 
 The network preference has room for a full read and its terminator in
 memory in both builds. That buffer is never written as a whole to a save
 or sent to a peer.
-
-## Drawing
-
-These change pixels only. The [port](porting.md#drawing) always has them
-([drawfix.h](../include/ResourceManager/drawfix.h)).
-
-| Fix | Trigger | Off | On |
-| --- | --- | --- | --- |
-| Shadows in combat | Let stacks [turn, walk or fly](../src/Game/army.cpp) beside others. | A frame restores the old bounds, draws in the old and the new, and draws every neighbour whole over a picture that already shows it. Shadows blend two or more times and turn nearly black, with the bounds' straight edges. | The frame restores all of its bounds from the bare battlefield, and every picture is clipped to them. |
-| Changes outside a frame's bounds | Move a stack away from a neighbour, or end a selection. | The neighbour's number moves aside only inside the bounds. A cut number, a strip of an outline or of a tail stays until the next whole frame. | The bounds take in every picture that differs from the one shown. |
-| Chat in combat | Receive or let expire a [chat line](../src/Game/drawing.cpp). | Restores the box of the chat and draws all stacks again over the rest. All shadows darken once. An expired line stays until something draws over it. | Restores the whole battlefield. |
-| Blasts on walls | Fire a [catapult](../src/Game/army.cpp) at a wall. | Each frame of the blast is drawn over the last one. | Restores the background under each frame. |
-| Shots at a close target | Let a shooter or a tower shoot at a [target](../src/Game/cmbtmgr.cpp) less than half a step of its missile away. | The missile has no frame, and the background it never saved is drawn: a rectangle of whatever was in memory, until the next redraw there. | Draws nothing. |
-| Earthquake | Cast [Earthquake](../src/Game/spells.cpp) in a siege. | Each frame of the blasts, with every wall and stack, is drawn over the last one. Shadows darken with each frame. A fallen wall is shown only inside its blast. | Each frame is a complete one, and all of it is shown. |
-| Spell effects low on the battlefield | Hit a stack in the lowest rows with a tall [effect](../src/Game/drawing.cpp). | The picture runs on into the control panel, and appears when the panel is next shown. | The picture ends with the battlefield. |
-| Pictures with one name | Have two of the 23 pairs of DEF files loaded that name different pictures alike, for example `scnrvict.def` and `scnrvl.def`, or `C15spE3.def` and `C15spE11.def`. | The [cache](../src/ResourceManager/resourcemanager.cpp) gives the second file the first one's pictures. | Each file has its own. |
-| View World, farthest | Open [View World](../src/ResourceManager/cspriteframe.cpp) at its smallest scale. | A quarter-size shadow or flag run that ends between two samples shifts the rest of its row by a pixel; flags are twice too wide. | Every fourth pixel of the full picture. |
-| General RLE drawn as a tile | Draw a sprite of [encoding 1](formats/sprites.md#method-1) through `DrawTile` or `DrawAdvObj`. No installed file reaches it. | Takes the width for the source column. | Draws the part asked for. |
-| Bar of spell points | Cast a spell on the map. | The [hero's row](../src/Game/adventuremapwindow.cpp) is shown without its last 16 columns: the bar keeps the points from before. | Shows the whole row. |
-| Panels over a stack or hero | With [creature information](../src/Game/combatcontrolsubwindow.cpp) on, rest the pointer on a stack or a hero in combat, then move it away. | The panel puts back what it saved when it appeared: old pictures of the stacks behind it, old shades and old lines of the chat, until something draws there again. | Shows the battlefield as it is now. |
-| Hints in the tavern | Point at a hero or a button in the [tavern](../src/Game/townmgr.cpp) of a town. | The line below the window stays empty: the hint is drawn in memory and never shown, until something else shows the whole window. | Shows the hint. |
-| Small leftovers | Open the chat's field in combat; end the tactics phase; play in solo mode (`gosolo`) until its dialog opens; point at the buttons of the [game type](../src/Game/gametypewindow.cpp) and [campaign](../src/Game/campaign.cpp) menus. | Six columns of the [log](../src/Game/combatwindow.cpp) stay beside the field, one frame keeps the [phase's shades](../src/Game/command.cpp), a computer's hero lacks its last step behind the [dialog](../src/Game/advmgr.cpp), the outer rows of the first and last button keep their last picture; in the [main menu](../src/Game/mainmenu.cpp) so do those of another language's larger buttons. | Drawn and shown whole. |
-| Kingdom overview | Change the page or scroll the [overview](../src/Game/overview.cpp) after two rows of different kinds. | Single pixels of the last page stay beside the rows. | Draws the whole window. |
-| Sleep/Wake Hero | Press the [button](../src/Game/adventuremapwindow.cpp), then open the system options, whose shadow lies over the hero's panel. | The message that draws the button draws every widget, the background last. The picture in memory loses the panel, the resources and the marked portrait, and the shadow of the window shows it so. The button to the underground does the same. | Draws the button. |
-| Shades beside the grid | Let a [war machine](../src/Game/drawing.cpp) of yours have its turn. | Its hex lies outside the part that the game restores: the shade stays, and grows darker with each turn. | Restores the whole battlefield. |
-| Order of stacks | Let two stacks that overlap [change their order](../src/Game/army.cpp) in depth without moving. | The old order stays outside the frame's bounds. | The bounds take in both stacks. |
-| Marked hexes | With Show Combat Mouse Hex on, start an animation or change the shaded hexes. | The mark disappears, or restores the hex as it was before the shading changed. | The mark is taken off and put on again around the change. |
 
 ## Archive loading
 
@@ -145,27 +116,29 @@ These change pixels only. The [port](porting.md#drawing) always has them
 | --- | --- | --- | --- |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
 
-## VC6 object lifetimes
+## Victor in the editors
 
-Clang always uses the corrected lifetimes. With fixes enabled, VC6 uses
-the same paths.
+Clang always takes the corrected path. VC6 takes it with fixes enabled.
 
 | Fix | Trigger | Off in VC6 | On |
 | --- | --- | --- | --- |
-| Campaign filenames | Open a [campaign briefing](../src/Game/campaignbrief.cpp) or [restart a campaign map](../src/Game/kb.cpp). | Takes the filename from a temporary string that expires before the header read. | Keeps the string alive through the read. |
-| LOD arrays | Call the unused [LODFile::pack](../src/ResourceManager/lodfile.cpp) on an open archive in a scratch directory. | Frees two arrays with scalar delete. | Frees both arrays with `delete[]`. The shipped programs never call the packer. |
 | TGA palettes | Read a TGA without a color map using [Victor's palette reader](../vendor/victor-4.11/savetga.c). | Attempts to close a handle even when no palette file was opened. | Closes the handle only on the palette path. |
 
 ## Always fixed here
 
-The compilers of the other platforms give the original code of these three
-another result, so every build of this branch has the fix.
+The compilers of the other platforms give the original code of these
+another result, so every build of this branch has the fix. The original's
+mistakes in drawing are always corrected too and have
+[a table of their own](porting.md#corrected-drawing).
 
 | Fix | Trigger | Original | Here |
 | --- | --- | --- | --- |
 | Video loops | Give [either video decoder](../include/Game/smackmgr.h) an empty stem stored separately from the table's empty literal. | Treats the different address as a loop name. | Checks the first character. The 141 built-in descriptors keep the same behavior. |
 | Briefing without a choice | Open the [briefing](../src/Game/customcampaign.cpp) of a custom campaign scenario that starts with a choice of heroes. | Reads the player in front of the list for the flags, whatever is there. | Shows the flags of the first choice's player. |
 | Random map seeds | [Generate a random map](../src/Editor/rmg.cpp) with water or an underground twice from one seed. | Never sets the first border guard's color, nor the towns allowed in the water it adds. Leftover memory changes the map. | The first border guard has the first color and the added water allows no town. One seed gives one map. |
+| Biographies | [Trade](../src/Game/events.cpp) with a player whose hero has a biography from the map. | Sends an address in the sender's memory, which can crash the receiver. | Sends an empty biography. The receiver keeps its own copy. The size of the message is unchanged. |
+| Campaign filenames | Open a [campaign briefing](../src/Game/campaignbrief.cpp) or [restart a campaign map](../src/Game/kb.cpp). | Takes the filename from a temporary string that expires before the header read. | Keeps the string alive through the read. |
+| LOD arrays | Call the unused [LODFile::pack](../src/ResourceManager/lodfile.cpp) on an open archive in a scratch directory. | Frees two arrays with scalar delete. | Frees both arrays with `delete[]`. The shipped programs never call the packer. |
 
 For invalid reads, inspect the index in a debugger or use a bounds
 checker. An out-of-range access can appear to work. A crash is unnecessary

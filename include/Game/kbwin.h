@@ -11,8 +11,7 @@ void AppExit();
 void Process1WindowsMessage();
 void KBChangeMenu(platform::Menu newMenu);
 void SetNoDialogMenus(i32 bEnabled);
-i32 AppCommand(platform::WindowHandle hwnd, u32 msg, platform::MessageWord wParam,
-               platform::MessageLong lParam);
+void AppCommand(i32 command);
 
 // The menu and the F1 and F4 shortcuts use the same commands.
 enum KbWinMenuCommand {
@@ -31,7 +30,6 @@ struct SMenuEnableStatus {
 // Four commands and a fallback row for everything else.
 enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 
-extern platform::WindowHandle hwndApp;
 extern bool insideProcessMessage;
 extern platform::Menu hmnuCurrent;
 extern platform::Menu hmnuApp;

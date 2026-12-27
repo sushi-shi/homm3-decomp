@@ -19,6 +19,7 @@ target_sources(ResourceManager PRIVATE
   csequence.cpp
   csprite.cpp
   cspriteframe.cpp
+  drawprobe.cpp
   font.cpp
   gamecontext.cpp
   genericresource.cpp
@@ -29,9 +30,5 @@ target_sources(ResourceManager PRIVATE
   resourcemanager.cpp
   sample.cpp
   textresource.cpp)
-
-if(NOT HOMM3_EDITORS)
-  target_sources(ResourceManager PRIVATE drawprobe.cpp)
-endif()
 
 target_link_libraries(ResourceManager PRIVATE Platform zlib)

@@ -5,8 +5,6 @@ option(HOMM3_CXX17 "Build the editors with clang-cl in C++17 mode and the VC6 SD
 option(HOMM3_WARNINGS_AS_ERRORS "Fail the build on compiler warnings" OFF)
 option(HOMM3_ASSERTIONS "Check engine assertions with the release runtime" OFF)
 option(HOMM3_FIX_BUGS "Apply the optional game and editor bug fixes" OFF)
-option(HOMM3_LINK_MAP "Write a .map file beside each editor" OFF)
-option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" ON)
 
 # The game is one program for every system: the same sources over the
 # platform layer of src/Platform, with SDL3 and FFmpeg, built by GCC
@@ -34,6 +32,8 @@ endif()
 # Microsoft's compiler builds them: VC6, or clang-cl with the VC6 SDK. They
 # share the game's sources and reach the system through the few files of
 # src/Platform/Editors.
+option(HOMM3_LINK_MAP "Write a .map file beside each editor" OFF)
+option(HOMM3_CHECK_EXECUTABLES "Require the pinned GOG Complete 4.0 editors for their pictures" ON)
 if(HOMM3_CXX17)
   set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/cmake/clang-cl.cmake")
 elseif(NOT CMAKE_TOOLCHAIN_FILE AND NOT CMAKE_HOST_WIN32)

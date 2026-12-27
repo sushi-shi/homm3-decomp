@@ -200,7 +200,6 @@ bool gbSurrenderWin;
 i32 giMonthTypeExtra;
 bool gbInCampaign;
 type_week_type giWeekType;
-char gcTCPAddress[21];
 i32 bFreshSave;
 i32 gbHitEvent;
 // textEntryWidget::OnKeyPress clears this after editing.

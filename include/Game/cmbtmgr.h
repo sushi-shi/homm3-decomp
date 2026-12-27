@@ -211,7 +211,7 @@ enum ECombatWinner {
     COMBAT_WINNER_RIGHT = COMBAT_DEFENDER
 };
 
-class combatManager HOMM3_FINAL : public baseManager {
+class combatManager final : public baseManager {
 public:
     enum {
         INVALID_HEX_INDEX = -1,
@@ -336,8 +336,6 @@ public:
     bool ScrollTo(i32 x, i32 y, bool draw, bool doscroll_x, bool doscroll_y);
     bool ScrollTo(i32 x, i32 y, i32 width, i32 height, bool draw,
                   bool doscroll_x, bool doscroll_y);
-    // The part of the battlefield that SaveScreenPreGrid keeps.
-    static const SLimitData GridAreaLimits;
     static const SLimitData DrawbridgeLimits;
     static const SLimitData LeftHeroLimits;
     static const SLimitData RightHeroLimits;

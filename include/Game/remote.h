@@ -6,12 +6,12 @@
 #include "fixed_ints.h"
 #include "bitmap16.h"
 #include "dialogbox.h"
-#include "dxplay.h"
 #include "inputmgr.h"
 #include "playercount.h"
 #include "struct.h"
 #include "textntry.h"
 #include "netmsg.h"
+#include "Platform/Network.h"
 
 class CNetMsgHandler;
 class textWidget;
@@ -71,26 +71,16 @@ protected:
 
 extern CLogFile logFile;
 
-// DirectPlay delivers system events and player messages through the
+// What happens in the session and what the players send comes through the
 // same receive loop. Messages that need game logic wait in msgQueue.
-class CDPlayHeroes : public CDPlayLobby {
+class CDPlayHeroes {
 public:
-    CDPlayMsg dpMsg;
     std::deque<CNetMsg*> msgQueue;
-    char sLocalIPAddress[80];
-    u32 confirmId;
-    u32 currMessageId;
 
     CDPlayHeroes();
-    virtual ~CDPlayHeroes();
+    ~CDPlayHeroes();
     void DestroyMsgQueue();
-    virtual bool SysMsgHost(DPMSG_GENERIC* pSysMsg, DWORD toID);
-    virtual bool SysMsgSessionLost(DPMSG_GENERIC* pSysMsg, DWORD toID);
-    virtual bool SysMsgDestroyPlayerOrGroup(
-        DPMSG_DESTROYPLAYERORGROUP* pSysMsg, DWORD toID);
-    virtual bool SysMsgCreatePlayerOrGroup(
-        DPMSG_CREATEPLAYERORGROUP* pSysMsg, DWORD toID);
-    bool PollRemote();
+    void PollRemote();
     // A peek leaves the queued packet in place. If it is compressed,
     // the returned message is a separate allocation.
     CNetMsg* GetRemoteData(bool removeFromQueue, bool* wasCompressed);
@@ -106,12 +96,7 @@ public:
 protected:
     CNetMsgHandler* m_pNetMsgHandler;
 
-    void HandleHostXFer();
-    void HandleNewPlayer(u32 dpid, char* name, void* data, u32 size);
-
     void QueueMsg(CNetMsg* pNetMsg);
-    bool IsValidMsg(CNetMsg* pNetMsg);
-    bool IsMessageQueued(CNetMsg* pNetMsg);
     CNetMsg* CompressMsg(CNetMsg* pNetMsg);
     CNetMsg* UncompressMsg(CNetMsg* pNetMsg);
     bool HandleLowLevelMsg(CNetMsg* pNetMsg);
@@ -119,12 +104,6 @@ protected:
 
 extern CDPlayHeroes* pDPlay;
 extern CNetPlayerInfo gsThisNetPlayerInfo;
-extern bool g_lobbyLaunched;
-extern bool gbMPlayer;
-extern bool gbMPlayerHost;
-extern char gcTCPAddress[21];
-
-extern "C" const GUID GUID_Heroes3;
 
 // Chat history uses a circular array. position counts from the oldest
 // message while currMsg is that message's physical slot.
@@ -204,7 +183,7 @@ enum ENetMessageRecipient {
     NET_MESSAGE_RECIPIENT_ALL = 0x7f
 };
 
-static const u32 NET_BROADCAST_DPID = DPID_ALLPLAYERS;
+static const u32 NET_BROADCAST_DPID = platform::allPlayers;
 
 // Enter broadcasts. F1 through F8 send to individual player slots.
 // Subclasses supply the sender and can reject keys before editing.
@@ -535,7 +514,6 @@ void HandlePlayerWon(CNetMsg* pNetMsg);
 void HandlePlayerLost(CNetMsg* pNetMsg);
 void HandleNormalWinMsg(CNetMsg* pNetMsg);
 
-bool GetQueueSize(i32 toWho, DWORD& numMsgs, DWORD& queueSize);
 void ReceiveChat(char* cChat, i32 fromWho);
 
 i32 TransmitRemoteData(CNetMsg* pMsg, i32 toWho,
@@ -549,8 +527,6 @@ extern i32 giEndSequence;
 void RemoteCleanup();
 void PollRemote();
 void SendChat(const char* cChat, i32 toWho);
-bool LobbyLaunchConnect();
-bool TestIfLobbyLaunched();
 
 extern i32 iMPBaseType;
 

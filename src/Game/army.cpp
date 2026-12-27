@@ -14,7 +14,6 @@
 #include "armygrp.h"
 #include "resourcemanager.h"
 #include "bitmap816.h"
-#include "drawfix.h"
 #include "sample.h"
 #include "soundmgr.h"
 #include "spelleffect_flags.h"
@@ -62,13 +61,6 @@ ECombatDirection g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT] = {
     COMBAT_DIRECTION_NORTHWEST, COMBAT_DIRECTION_WIDE_UPPER
 };
 i32 giWalkingYMod = 0;
-
-#ifdef min
-#undef min
-#endif
-#ifdef max
-#undef max
-#endif
 
 army::army()
 {
@@ -615,7 +607,6 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
         i32 numboxY = y + yoff;
         if (gpCombatManager->DrawObject(
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
-#if HOMM3_FIX_DRAWING
             // Finish the box in a bitmap of its own. Neither the text nor
             // the coloring clips itself, so on the screen they would reach
             // over the bounds of the frame.
@@ -627,20 +618,11 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
             gpCombatManager->NumberWindow->Draw(
                 0, 0, gpCombatManager->NumberWindow->GetWidth(),
                 gpCombatManager->NumberWindow->GetHeight(), &box, 0, 0, true);
-            Bitmap16Bit* const target = &box;
-            const i32 boxX = 0;
-            const i32 boxY = 0;
-#else
-            Bitmap16Bit* const target = gpWindowManager->screenBitmap;
-            const i32 boxX = numboxX;
-            const i32 boxY = numboxY;
-#endif
             if (numSpellInfluences == 0) {
-                target->Colorize(
-                    boxX + 1, boxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
+                box.Colorize(1, 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
             } else {
-                target->Colorize(
-                    boxX + 1, boxY + 1, NUMBOX_WIDTH - 2, 9,
+                box.Colorize(
+                    1, 1, NUMBOX_WIDTH - 2, 9,
                     static_cast<float>(ComputeKarma() * 0.1667f + 0.1667f),
                     0.8f);
             }
@@ -651,11 +633,9 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
                         ? numTroopsToShowOverride
                         : numTroops);
             tinyFont->DrawBoundedString(
-                text, target, boxX,
-                boxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED);
-#if HOMM3_FIX_DRAWING
+                text, &box, 0, 0, NUMBOX_WIDTH, NUMBOX_HEIGHT,
+                font::WHITE, font::CENTER_JUSTIFIED);
             box.Draw(0, 0, NUMBOX_WIDTH, NUMBOX_HEIGHT, canvas, canvasX, canvasY, false);
-#endif
         }
     }
 
@@ -973,17 +953,15 @@ void army::animate_missile(army* armyToAttack)
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
             gpWindowManager->UpdateScreen(update_area);
-            HOMM3_CHECK_COMBAT_BUFFER("missile");
+            redraw_check::buffer("missile", true);
             GameTime::DelayTil(next_frame_time);
         }
-#if HOMM3_FIX_DRAWING
         // Retail bug: a target nearer than half a step has no frame, and the
         // original draws the memory of a background that it never saved.
         if (nframes > 0)
-#endif
-        saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
+            saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
         gpWindowManager->UpdateScreen(x, y, width, height);
-        HOMM3_CHECK_COMBAT_SCREEN("missile");
+        redraw_check::combatScreen("missile");
     }
 }
 
@@ -3271,9 +3249,10 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
         if (frame == combatManager::WALL_EXPLOSION_HIT_FRAME
             && levelsDestroyed != 0)
             gpCombatManager->DamageWall(wall, levelsDestroyed);
-        // The original leaves the last picture of the blast below the next.
+        // Retail bug: the original leaves the last picture of the blast
+        // below the next.
         gpCombatManager->DrawFrame(false, false, true,
-            combatManager::DEFAULT_FRAME_DELAY, HOMM3_FIX_DRAWING != 0, true);
+            combatManager::DEFAULT_FRAME_DELAY, true, true);
         explosion->Draw(0, frame, 0, 0,
                         gpCombatManager->Extent.Width(),
                         gpCombatManager->Extent.Height(),
@@ -3442,7 +3421,6 @@ void army::Turn(bool play_animation)
         PlayAnimation(cs_wait, 1, 0);
 }
 
-#if HOMM3_FIX_DRAWING
 // Add what the stack covers in its present frame to the bounds.
 void army::IncludeExtent()
 {
@@ -3512,44 +3490,32 @@ void army::DescribePicture(i32* state, i32 size) const
     }
     assert(at <= size);
 }
-#endif
 
-// Save a clean background without the moving stack.
+// Measure the stack and draw the battlefield without it.
 //
-// The original keeps this picture, with the other stacks in it, in place
-// of the background until the next full frame, and PlayAnimation draws
-// those stacks over it again: their shadows darken twice. With the fix
-// the background stays as it is and Fly, which needs the picture, makes
-// its own.
+// Retail bug: the original keeps this picture, with the other stacks in
+// it, in place of the background until the next full frame, and
+// PlayAnimation draws those stacks over it again: their shadows darken
+// twice. Here the background stays as it is and Fly, which needs the
+// picture, makes its own.
 void army::SetupAnimation()
 {
     if (gpCombatManager->IsQuickCombat())
         return;
-    hexcell* cell = &gpCombatManager->cell[gridIndex];
     gpCombatManager->Extent = heroWindowManager::NullLimits;
-    gpCombatManager->SaveBiggestExtent = true;
-    gpCombatManager->ComputeExtentOnly = 1;
-    DrawToBuffer(cell->refX, cell->refY, 0);
-    gpCombatManager->ComputeExtentOnly = 0;
-    gpCombatManager->SaveBiggestExtent = false;
+    IncludeExtent();
     LetsPretendImNotHere = true;
     gpCombatManager->DrawFrame(false);
     LetsPretendImNotHere = false;
-#if !HOMM3_FIX_DRAWING
-    gpWindowManager->screenBitmap->Draw(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-        gpCombatManager->SaveScreenPostGrid, 0, 0, false);
-    gpCombatManager->bBackgroundDrawn = 0;
-#endif
 }
 
-// Restore the previous frame, then redraw the union of the old and new bounds.
+// Restore and redraw the union of the old and new bounds.
 //
-//     +-------+                the original restores the old bounds
-//     | old   |                alone and draws in both. In the new part
-//     |   +---+---+            the other stacks' shadows then blend over
-//     +---+---+   |            what the last frames left there. The fix
-//         |  new  |            restores the union.
+//     +-------+                Retail bug: the original restores the old
+//     | old   |                bounds alone and draws in both. In the new
+//     |   +---+---+            part the other stacks' shadows then blend
+//     +---+---+   |            over what the last frames left there.
+//         |  new  |
 //         +-------+
 void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
 {
@@ -3572,23 +3538,9 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
     for (currFrameIndex = start_frame;
          currFrameIndex < start_frame + nframes; currFrameIndex++) {
         SLimitData TtlExtent = bounds;
-#if !HOMM3_FIX_DRAWING
-        gpCombatManager->SaveScreenPostGrid->Draw(
-            TtlExtent.iMinX, TtlExtent.iMinY,
-            TtlExtent.Width(),
-            TtlExtent.Height(),
-            gpWindowManager->screenBitmap,
-            TtlExtent.iMinX, TtlExtent.iMinY, false);
-#endif
 
         gpCombatManager->Extent = heroWindowManager::NullLimits;
-        gpCombatManager->SaveBiggestExtent = true;
-        gpCombatManager->ComputeExtentOnly = 1;
-        DrawToBuffer(gpCombatManager->cell[gridIndex].refX,
-                     gpCombatManager->cell[gridIndex].refY, 0);
-        gpCombatManager->ComputeExtentOnly = 0;
-        gpCombatManager->SaveBiggestExtent = false;
-
+        IncludeExtent();
         gpCombatManager->Extent.iMinX -= 17;
         gpCombatManager->Extent.iMaxX += 17;
         bounds = gpCombatManager->Extent;
@@ -3596,12 +3548,8 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
         gpCombatManager->Extent = TtlExtent;
 
         gpCombatManager->LimitToExtent = 1;
-#if HOMM3_FIX_DRAWING
         gpCombatManager->DrawFrame(false, false, false, 0, true);
         TtlExtent = gpCombatManager->Extent;
-#else
-        gpCombatManager->DrawFrame(false, false, false, 0, false);
-#endif
         gpCombatManager->LimitToExtent = 0;
         // Retail bug: The timer is not restarted for a new animation. After
         // a long wait, as for a sound to end, it is overdue and the second
@@ -3611,7 +3559,7 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT], period);
         gpWindowManager->UpdateScreen(TtlExtent);
-        HOMM3_CHECK_COMBAT_SCREEN("PlayAnimation");
+        redraw_check::combatScreen("PlayAnimation");
     }
 
     if (nframes > 0)
@@ -4229,15 +4177,12 @@ void army::cast_spell(i32 hex)
         break;
     }
     WaitSample(SHOOT_SAMPLE);
-    // Retail bug: With an empty Extent the first frame of the turn back is
-    // drawn over the last casting frame.
+    // The turn below replaces the casting picture. Retail bug: with the
+    // original's empty Extent the first frame of the turn back is drawn
+    // over the last casting frame, and what it does not cover stays.
     gpCombatManager->Extent = heroWindowManager::NullLimits;
-#if HOMM3_FIX_DRAWING
-    // The turn below replaces the casting picture. The original leaves the
-    // part of it that the turn does not cover.
     if (!gpCombatManager->IsQuickCombat())
         IncludeExtent();
-#endif
     // Retail bug: a Faerie Dragon that dies from its own spell is still
     // turned back. The turn ends in the standing pose, so the body gets up.
     if (saved_facing != facing

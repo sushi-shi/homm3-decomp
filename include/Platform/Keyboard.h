@@ -3,22 +3,10 @@
 
 #include "fixed_ints.h"
 #include "PlatformTypes.h"
-#include "Platform/Window.h"
 
-// The character a key types in the player's own keyboard layout. A key
-// message can carry it, in Unicode, above the virtual key of its wParam:
-//
-//     wParam   cccccccc cccccccc cccccccc vvvvvvvv
-//              character, 0 for none      virtual key
-//
-// Windows' own messages carry none, and there the game reads its scan code
-// tables, as Complete did.
+// The character a key types, which InputEvent::typed (Input.h) brings in
+// Unicode, in the code page of the game's language.
 namespace platform {
-
-inline u32 typedCharacter(MessageWord wParam)
-{
-    return static_cast<u32>(wParam) >> 8;
-}
 
 // Writes the character in a Windows code page and returns the count of
 // its bytes, 0 when there is no character or the page does not have it.

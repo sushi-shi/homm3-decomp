@@ -85,8 +85,8 @@ and [src/Heroes3.sln](src/Heroes3.sln) opens them in
 [Visual Studio](docs/visual-studio.md) 2022 or newer.
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
-The game always corrects its
-[drawing mistakes](docs/porting.md#drawing).
+Every build corrects the original's
+[drawing mistakes](docs/porting.md#corrected-drawing).
 
 ### Build without Nix
 

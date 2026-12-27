@@ -4775,9 +4775,9 @@ i32 advManager::DoNetCombat(CNetMsg* netMsg)
     CCombatInitMsg combatInitMsg;
     combatInitMsg.receive(netMsg);
 
-    if (platform::isMinimized(hwndApp))
-        platform::restoreWindow(hwndApp);
-    platform::raiseWindow(hwndApp);
+    if (platform::isMinimized())
+        platform::restoreWindow();
+    platform::raiseWindow();
 
     ReceiveHeroTownData(&combatInitMsg, &iFromWho, point,
                         &leftHero, &leftArmyGroup, &right_player,

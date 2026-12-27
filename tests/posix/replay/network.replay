@@ -1,0 +1,43 @@
+# The player folder that new-game.replay left. There is no network play yet:
+# each kind of connection says so in the game's own words, and the game goes
+# on. New Game, Multiplayer first.
+2000 click 400 300
++1000 click 400 300
++1000 click 400 300
++1000 click 400 300
++3000 click 640 75
++2000 click 640 185
++2000 shot 01-kinds
+# TCP/IP, its notice, and back in the choice of games.
++200 click 578 271
++2000 shot 02-tcp-ip
++200 click 400 347
++2000 shot 03-back
+# IPX.
++200 click 640 185
++2000 click 578 214
++2000 shot 04-ipx
++200 click 400 347
+# A modem, to host and to join: the first notice closes the window, the
+# second goes back to the kinds.
++2000 click 640 185
++2000 click 578 328
++1000 click 578 158
++2000 shot 05-modem-host
++200 click 400 347
++2000 click 640 185
++2000 click 578 328
++1000 click 578 215
++2000 shot 06-modem-join
++200 click 400 347
++2000 shot 07-kinds-again
+# A cable between two computers.
++200 click 578 385
++1000 click 578 158
++2000 shot 08-cable-host
++200 click 400 347
+# And a hot-seat game is set up.
++2000 click 640 185
++2000 click 578 158
++2000 shot 09-hot-seat
++10 exit 0

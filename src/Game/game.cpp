@@ -22,7 +22,6 @@
 #include "victorylossconditions.h"
 #include "customcampaign.h"
 #include "difficulty.h"
-#include "drawfix.h"
 #include "game.h"
 
 #include "adventuremapwindow.h"
@@ -986,7 +985,7 @@ void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 }
 
 // Never called.
-// Copy the name and DirectPlay ID back to the lobby record.
+// Copy the name and network ID back to the lobby record.
 void playerData::GetNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 {
     strcpy(pNetPlayerInfo->sName, cName);
@@ -4121,7 +4120,7 @@ void game::RandomizeEvents()
                         sprintf(gText,
                                 language::Tr("map.error.generator_2"),
                                 x, y, z);
-                        platform::showNotice(hwndApp, gText,
+                        platform::showNotice(NULL, gText,
                             language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
@@ -4131,7 +4130,7 @@ void game::RandomizeEvents()
                         sprintf(gText,
                                 language::Tr("map.error.generator_3"),
                                 x, y, z);
-                        platform::showNotice(hwndApp, gText,
+                        platform::showNotice(NULL, gText,
                             language::Tr("map.error.generator.title"), platform::noticePlain);
                     }
                     break;
@@ -6188,10 +6187,9 @@ void game::NextPlayer()
         i32 save = gbRemoteOn;
         gbRemoteOn = 1;
         gbGoSolo = false;
-#if HOMM3_FIX_DRAWING
         // The last step of a computer's hero is drawn, but not shown yet.
+        // Retail bug: the original opens the dialog without it.
         gpWindowManager->UpdateScreen();
-#endif
         NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
                             NORMAL_DIALOG_YESNO, 2000);
         gbRemoteOn = save;
@@ -7901,7 +7899,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
     }
 
     bool useGuaranteed = false;
-    if (g_lobbyLaunched || iMPNetProtocol == MP_TCP)
+    if (iMPNetProtocol == MP_TCP)
     {
         logFile.Log("Using guaranteed!!");
         useGuaranteed = true;
@@ -7962,14 +7960,14 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
             logFile.Log("Timeout sending save game [%d]",
                         retryCount);
             if (retryCount > 1) {
-                NormalDialog((*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
+                NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_SEND_RETRY_PROMPT],
                              NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
                     done = true;
                     if (inGame && iToWho != NET_MESSAGE_RECIPIENT_ALL) {
                         u32 killDPID = player[iToWho].dpid;
-                        pDPlay->DestroyPlayer(player[iToWho].dpid);
+                        platform::removePlayer(player[iToWho].dpid);
                         HandlePlayerDrop(player[iToWho].dpid);
                         player[iToWho].ClearNetInfo();
                         gbPlayerDrop = true;
@@ -7985,7 +7983,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
                                 || i == gpGame->GetLocalPlayerGamePos())
                             continue;
                         u32 killDPID = player[i].dpid;
-                        pDPlay->DestroyPlayer(player[i].dpid);
+                        platform::removePlayer(player[i].dpid);
                         HandlePlayerDrop(player[i].dpid);
                         // Retail bug: This uses the destination instead of
                         // i, even when broadcasting to all players.
@@ -8182,7 +8180,7 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
                     ShutDown(NULL);
                 } else {
                     u32 killDPID = player[iFromWho].dpid;
-                    pDPlay->DestroyPlayer(player[iFromWho].dpid);
+                    platform::removePlayer(player[iFromWho].dpid);
                     pDPlay->HandlePlayerDrop(player[iFromWho].dpid);
                     CDestroyPlayerMsg destroyMsg(killDPID);
                     TransmitRemoteDataDPID(&destroyMsg,

@@ -52,9 +52,8 @@ target_sources(Heroes3 PRIVATE
   dialogbox.cpp
   diff.cpp
   dimensiondoorwindow.cpp
-  dpnetwin.cpp
   drawing.cpp
-  dxplay.cpp
+  ../ResourceManager/drawprobe.cpp
   error.cpp
   event_record.cpp
   events.cpp
@@ -108,6 +107,8 @@ target_sources(Heroes3 PRIVATE
   ../Editor/rmg.cpp
   ../Editor/random_object_placer.cpp
   recruit.cpp
+  redrawcheck.cpp
+  redrawcombats.cpp
   remote.cpp
   ../ResourceManager/resource.cpp
   resourcedisplay.cpp
@@ -154,6 +155,5 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
-target_sources(Heroes3 PRIVATE redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
 target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
 homm3_platform_program(Heroes3)

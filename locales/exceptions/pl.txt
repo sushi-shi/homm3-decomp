@@ -26,7 +26,6 @@ kingdom\.(golems|elementals)	same	left in English
 ending\..*	same	left in English
 quest\.place\.underground	same	left in English
 town\.view\.income	same	seen only with the cheat that shows all towns; left in English
-network\..*	same	left in English; the port has no network play
 random_map\..*	same	left in English
 resource\.error\.missing	same	a damaged installation, named for whoever repairs it; the release has it in English
 map\.error\..*	same	a damaged map, named for its author; the release has it in English

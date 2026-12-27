@@ -10,8 +10,8 @@ Menu loadMenu(i32)
 }
 
 void destroyMenu(Menu) {}
-void setMenu(WindowHandle, Menu) {}
-void redrawMenu(WindowHandle) {}
+void setMenu(Menu) {}
+void redrawMenu() {}
 
 i32 menuItemCount(Menu)
 {
@@ -30,6 +30,6 @@ Menu subMenu(Menu, i32)
 
 void enableMenuItem(Menu, u32, bool) {}
 void checkMenuItem(Menu, u32, bool) {}
-void showAbout(WindowHandle, void (*)()) {}
+void showAbout(void (*)()) {}
 
 }

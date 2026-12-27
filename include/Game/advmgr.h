@@ -380,7 +380,7 @@ enum EHeroMovePhase {
 // supply the seed so the same fight can be reproduced.
 #define RANDOM_COMBAT_SEED (-1)
 
-class advManager HOMM3_FINAL : public baseManager {
+class advManager final : public baseManager {
 public:
     // The clip rectangle of the adventure map view.
     static const SLimitData mapLimits;

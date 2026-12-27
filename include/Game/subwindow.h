@@ -4,7 +4,6 @@
 #include <vector>
 
 #include "fixed_ints.h"
-#include "drawfix.h"
 
 class Bitmap16Bit;
 class heroWindow;
@@ -23,10 +22,8 @@ public:
     void Draw(bool update, i32 iLowID, i32 iHighID);
     void SaveBackground();
     void RestoreBackground();
-#if HOMM3_FIX_DRAWING
     // What the window covers, from a new picture of the screen.
     void ReplaceBackground(const Bitmap16Bit& screen);
-#endif
 
 public:
     i32 X;

@@ -464,8 +464,8 @@ static void logMessage(const MSG* message)
     case WM_RBUTTONDOWN:
     case WM_RBUTTONDBLCLK: event("in right-down %d %d", x, y); break;
     case WM_RBUTTONUP: event("in right-up %d %d", x, y); break;
-    case WM_KEYDOWN: event("in key-down %d", (int)message->wParam); break;
-    case WM_KEYUP: event("in key-up %d", (int)message->wParam); break;
+    case WM_KEYDOWN: event("in key-down %d", (int)(message->lParam >> 16 & 0xff)); break;
+    case WM_KEYUP: event("in key-up %d", (int)(message->lParam >> 16 & 0xff)); break;
     case WM_ACTIVATEAPP: event("in focus %d", (int)message->wParam); break;
     }
 }

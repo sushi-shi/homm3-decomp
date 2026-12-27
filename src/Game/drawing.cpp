@@ -9,7 +9,6 @@
 #include "command.h"
 #include "creaturetype.h"
 #include "csprite.h"
-#include "drawfix.h"
 #include "findpath.h"
 #include "game.h"
 #include "netmsg.h"
@@ -484,41 +483,38 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
     }
 }
 
-// The clean grid area and the full battlefield use different origins.
-//
-//   SaveScreenPreGrid        SaveScreenPostGrid
-//   (0,0) +----------+       (0,0) +----------------+
-//         | unshaded |   restore   | (58,86)        |
-//         |   grid   | ----------> |    +----------+|
-//         +----------+             |    |  shades  ||
-//                                  |    |  + lines ||
-//                                  |    +----------+|
-//                                  +----------------+
-//
-// Restore the bounds of both the old and new marks before shading again.
+// Shade the hexes again below the mouse's marks.
 i32 combatManager::UpdateGrid(i32 bPostGridIsClean, i32 bSetupGrid)
 {
     if (IsQuickCombat())
         return 0;
 
-#if HOMM3_FIX_DRAWING
-    // The original wipes the mouse's marks here and later restores the
-    // hexes below them as they were before this update.
+    // Retail bug: the original wipes the mouse's marks here and later
+    // restores the hexes below them as they were before this update.
     if (!bPostGridIsClean)
         UnshadeMouseGrid();
     const i32 updated = UpdateGridMarks(bPostGridIsClean, bSetupGrid);
     // A shaded hex can have the colour of a creature's shadow.
-    if (updated) {
-        HOMM3_PROBE_FORGET();
-    }
+    if (updated)
+        draw_probe::forget();
     if (!bPostGridIsClean)
         ShadeMouseGrid();
     return updated;
-#else
-    return UpdateGridMarks(bPostGridIsClean, bSetupGrid);
-#endif
 }
 
+// Two pictures keep the battlefield, without and with its grid.
+//
+//   SaveScreenPreGrid            SaveScreenPostGrid
+//   +------------------+         +------------------+
+//   |                  | restore |    +----------+  |
+//   |     unshaded     | ------> | () |  shades  |  |
+//   |                  |         |    |  + lines |  |
+//   +------------------+         +----+----------+--+
+//
+// Restore the bounds of both the old and new marks before shading again.
+// Retail bug: the original keeps and restores only the grid's visible
+// columns. The war machines' hexes, () above, lie outside them: their
+// shades stay, and grow darker each time.
 i32 combatManager::UpdateGridMarks(i32 bPostGridIsClean, i32 bSetupGrid)
 {
     army* currentArmy = get_current_army();
@@ -590,11 +586,10 @@ i32 combatManager::UpdateGridMarks(i32 bPostGridIsClean, i32 bSetupGrid)
                     }
                 }
 
-                UpdateLimits.Clip(combatManager::GridAreaLimits);
+                UpdateLimits.Clip(combatManager::CombatAreaLimits);
 
                 SaveScreenPreGrid->Draw(
-                    UpdateLimits.iMinX - GridAreaLimits.iMinX,
-                    UpdateLimits.iMinY - GridAreaLimits.iMinY,
+                    UpdateLimits.iMinX, UpdateLimits.iMinY,
                     UpdateLimits.Width(), UpdateLimits.Height(),
                     SaveScreenPostGrid, UpdateLimits.iMinX, UpdateLimits.iMinY,
                     false);
@@ -667,8 +662,7 @@ void combatManager::ComposeBackground()
         }
     }
 
-    SaveScreenPostGrid->Draw(GridAreaLimits.iMinX, GridAreaLimits.iMinY,
-                             GridAreaLimits.Width(), GridAreaLimits.Height(),
+    SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
                              SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
 }
@@ -681,17 +675,14 @@ void combatManager::DrawBackground()
         return;
 
     ComposeBackground();
-#if HOMM3_FIX_DRAWING
     // The mouse's hexes are still marked, though the new background shows
     // no mark.
     ShadeMouseGrid();
-#endif
     SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
                      gpWindowManager->screenBitmap, 0, 0, false);
     bBackgroundDrawn = 1;
 }
 
-#if HOMM3_FIX_DRAWING
 // Copy a hex between the background and its slot in the strip below.
 // The last row's hexes reach under the command bar.
 void combatManager::CopyMouseHex(const hexcell& hex, bool save)
@@ -729,7 +720,6 @@ void combatManager::ShadeMouseGrid()
                                        COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
                                        CombatCellShaded, 0, 0);
 }
-#endif
 
 // The mouse overlay keeps up to 19 backgrounds in one horizontal strip.
 // Save all new backgrounds before darkening any hex. Adjacent copies
@@ -756,7 +746,7 @@ void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
         return;
 
     // The mark can have the colour of a creature's shadow.
-    HOMM3_PROBE_FORGET();
+    draw_probe::forget();
 
     i32 i;
     hexcell* tcell;
@@ -829,7 +819,7 @@ void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
         Extent.iMinX, Extent.iMinY, false);
     DrawFrame(false);
     gpWindowManager->UpdateScreen(Extent);
-    HOMM3_CHECK_COMBAT_SCREEN("UpdateMouseGrid");
+    redraw_check::combatScreen("UpdateMouseGrid");
 
     Extent = SaveExtent;
     LimitToExtent = iSaveLimitToExtent;
@@ -975,7 +965,6 @@ void combatManager::DrawScene()
         DrawWallAt(LOWER_TOWER_DRAW_GRIDINDEX, -1);
 }
 
-#if HOMM3_FIX_DRAWING
 // What the screen shows of one stack, hero, flag, archer, obstacle or
 // piece of wall: enough of its state to tell a different picture, and
 // the pixels it takes. The first number is 0 where there is nothing.
@@ -1126,9 +1115,10 @@ void combatManager::DescribePictures()
 
 // The callers bound the pictures they know to change. Others change with
 // them: the number beside a neighbor moves when the hex in front of it
-// empties, quicksand appears, a selection ends. The original draws the
-// part of those inside its bounds and leaves the old part outside. Take
-// in both pictures of whatever the screen does not show as it is now.
+// empties, quicksand appears, a selection ends. Take in both pictures of
+// whatever the screen does not show as it is now.
+// Retail bug: the original draws the part of those inside its bounds and
+// leaves the old part outside.
 void combatManager::IncludeChangedPictures()
 {
     DescribePictures();
@@ -1149,7 +1139,6 @@ void combatManager::KeepShownPictures()
     DescribePictures();
     s_shown = s_current;
 }
-#endif
 
 // The whole battlefield as it is now, in another bitmap.
 void combatManager::ComposeScene(Bitmap16Bit* target)
@@ -1200,13 +1189,13 @@ void combatManager::DrawFrame(bool update,
         LimitToExtent = 1;
     }
 
-#if HOMM3_FIX_DRAWING
     if (bLimitDraw)
         LimitToExtent = 1;
     // New chat, or a new background below a limited frame, reaches beyond
-    // its bounds: widen them, for the caller's update as well. The
-    // original restores the chat's box alone and draws all creatures over
-    // the battlefield it left as it was.
+    // its bounds: widen them, for the caller's update as well.
+    // Retail bug: the original restores the chat's box alone and draws all
+    // creatures over the battlefield it left as it was. Their shadows get
+    // darker with each line of chat.
     if (LimitToExtent) {
         if (chatMan.ChatChanged() || !bBackgroundDrawn)
             Extent = combatManager::CombatAreaLimits;
@@ -1220,43 +1209,6 @@ void combatManager::DrawFrame(bool update,
                                  gpWindowManager->screenBitmap,
                                  area.iMinX, area.iMinY, false);
     }
-#else
-    if (chatMan.ChatChanged()) {
-        LimitToExtent = 0;
-        bLimitCreatureEffect = bLimitDraw = false;
-        if (bBackgroundDrawn) {
-            // Retail bug: Only the chat area gets a clean background, but
-            // all stacks are drawn again. Their half-transparent shadows get
-            // darker with each chat change.
-            SaveScreenPostGrid->Draw(
-                mainWindow->m_chatWidget->x,
-                mainWindow->m_chatWidget->y,
-                mainWindow->m_chatWidget->width,
-                mainWindow->m_chatWidget->height,
-                gpWindowManager->screenBitmap,
-                mainWindow->m_chatWidget->x,
-                mainWindow->m_chatWidget->y, false);
-        } else {
-            DrawBackground();
-        }
-    } else if (bRefreshBackground) {
-        if (bBackgroundDrawn) {
-            if (bLimitCreatureEffect || bLimitDraw || LimitToExtent) {
-                SaveScreenPostGrid->Draw(
-                    Extent.iMinX, Extent.iMinY,
-                    Extent.Width(), Extent.Height(),
-                    gpWindowManager->screenBitmap,
-                    Extent.iMinX, Extent.iMinY, false);
-            } else {
-                SaveScreenPostGrid->Draw(0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT,
-                                 gpWindowManager->screenBitmap,
-                                 0, 0, false);
-            }
-        } else {
-            DrawBackground();
-        }
-    }
-#endif
 
     DrawScene();
 
@@ -1280,15 +1232,13 @@ void combatManager::DrawFrame(bool update,
         } else {
             UpdateCombatArea();
         }
-        HOMM3_CHECK_COMBAT_SCREEN("DrawFrame");
+        redraw_check::combatScreen("DrawFrame");
     }
 
-#if HOMM3_FIX_DRAWING
     // A whole frame that the caller shows in part, or later, does not
     // count as shown.
     if (update || LimitToExtent)
         KeepShownPictures();
-#endif
     if (bLimitCreatureEffect || bLimitDraw)
         LimitToExtent = 0;
 }
@@ -1433,7 +1383,7 @@ void combatManager::DrawDeadOccupants(i32 index)
 {
     hexcell& tcell = cell[index];
     // Two stacks of one creature may lie on one hex.
-    HOMM3_PROBE_PAUSE(true);
+    const draw_probe::Pause pause(true);
     for (i32 body = 0; body < tcell.iBodiesInHex; body++) {
         army* dead = tcell.get_dead_army(body);
         if (tcell.deadPartOfDouble[body] != dead->facing)
@@ -1477,10 +1427,10 @@ void combatManager::DrawOccupant(i32 index, i32 iDrawPriority,
     }
 }
 
-// The bitmap that a frame's pictures are drawn into. The original draws
-// each picture whole: a limited frame then blends shadows once more over
-// pixels outside the bounds it restored. With the fix the canvas is a
-// window on the screen, which clips every picture.
+// The bitmap that a frame's pictures are drawn into: a window on the
+// screen, which clips every picture.
+// Retail bug: the original draws each picture whole. A limited frame then
+// blends shadows once more over pixels outside the bounds it restored.
 //
 //     screen +------------------------+
 //            |      Extent            |    x, y become relative to
@@ -1490,7 +1440,6 @@ void combatManager::DrawOccupant(i32 index, i32 iDrawPriority,
 //            +------------------------+
 Bitmap16Bit* combatManager::GetCanvas(i32& x, i32& y) const
 {
-#if HOMM3_FIX_DRAWING
     static Bitmap16Bit canvas(0, 0);
     Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     SLimitData area = combatManager::CombatAreaLimits;
@@ -1505,9 +1454,6 @@ Bitmap16Bit* combatManager::GetCanvas(i32& x, i32& y) const
         y -= area.iMinY;
     }
     return &canvas;
-#else
-    return gpWindowManager->screenBitmap;
-#endif
 }
 
 // A waiting archer uses the highlight color only during its own turn.
@@ -2204,18 +2150,14 @@ void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
 
     for (i32 frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
+        // Retail bug: the original draws on into the control panel below.
         gCurLoadedSpellIcon->DrawSpellEffect(
-#if HOMM3_FIX_DRAWING
-            // The original draws on into the control panel below.
             0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(),
             min(gCurLoadedSpellIcon->GetHeight(), COMBAT_AREA_HEIGHT - y),
-#else
-            0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
-#endif
             gpWindowManager->screenBitmap, x, y, false,
             (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
         UpdateCombatArea();
-        HOMM3_CHECK_BUFFER("SpellEffect");
+        redraw_check::buffer("SpellEffect", false);
     }
 
     if (!leave_last_frame)
@@ -2226,7 +2168,7 @@ void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
 // pictures and bounds as they were (redrawcheck.h).
 void combatManager::DrawReference(Bitmap16Bit* target, army* flier, i32 x, i32 y)
 {
-    static Bitmap16Bit pre_grid(GridAreaLimits.Width(), GridAreaLimits.Height());
+    static Bitmap16Bit pre_grid(SCREEN_WIDTH, COMBAT_AREA_HEIGHT);
     static Bitmap16Bit post_grid(SCREEN_WIDTH, SCREEN_HEIGHT);
 
     Bitmap16Bit* save_pre = SaveScreenPreGrid;

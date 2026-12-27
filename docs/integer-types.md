@@ -91,8 +91,8 @@ messages that are declared inside `singleselectionwindow.cpp` and
 - `CTradeRequestMsg` and `CHeroUpdateMsg` send two whole `hero` objects. A
   hero contains a `std::string` with the custom biography. Its pointer would
   go to the other player, where it means nothing. `THeroRecord` in
-  [hero.h](../include/Game/hero.h) keeps the 16 bytes of the original string
-  in a build with another library, but fills them with zeros.
+  [hero.h](../include/Game/hero.h) keeps the 16 bytes of the original string,
+  but fills them with zeros.
 
 Compilers do not warn when a record with pointers is copied by its size, or
 when several fields are cleared as one block and the pointers between them

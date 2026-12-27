@@ -21,13 +21,13 @@ Windows programs, built by VC6 or clang-cl (`-DHOMM3_EDITORS=ON`,
 
 ```text
 include/Platform/            the interface that the game, the resource manager and the editors call
-include/Platform/Win32Shim/  DirectPlay and Windows Sockets, not implemented, and the Microsoft runtime's names
+include/Platform/Win32Shim/  the Microsoft runtime's names
 
 src/Platform/                that interface for the game (C++17): the window, clock, files, sound and movies
   Sdl3/                      the window, screen, input and sound output through SDL3
   Ffmpeg/                    Smacker, Bink and MP3 through FFmpeg
   Posix/                     files and the program's entry
-  Win32Shim/                 the answers of the two network libraries, and the runtime's functions
+  Win32Shim/                 the runtime's functions
   System.h                   what Windows, Linux, the Mac and the browser each do in a way of their own
   Windows/                   that for Windows, and the few POSIX names MinGW-w64 lacks
   Linux/                     that for Linux
@@ -108,12 +108,15 @@ compiles use C++17.
   the game's own file, which stays.
 - [Sound.h](../include/Platform/Sound.h): sample handles and music streams:
   Miles in the original, a mixer here.
-- [Window.h](../include/Platform/Window.h): the window, its messages and
-  menu, the message pump's two steps, and the state of the keys and the
-  pointer. SDL's window sends the messages Windows sent to the
-  game's own `AppWndProc` ([Window.cpp](../src/Platform/Window.cpp)). The
-  calls are the ones Loki's `kblinux.cpp` replaced; `kbwin.cpp` stays,
-  because what the game does with a message is not Windows' own.
+- [Input.h](../include/Platform/Input.h): what the player does, as typed
+  events: a key goes down or up, the pointer moves, a button is pressed or
+  released, the window gains or loses the focus, a menu command, the
+  window is closed. The game takes the next one with `nextInput`, or waits
+  for it with `waitForInput` while it is minimized, and `AppEvent` in
+  `kbwin.cpp` does what the window's procedure did with Windows' messages.
+  Also the state of Shift, Ctrl and Alt and the pointer's place.
+- [Window.h](../include/Platform/Window.h): the window and its menu. There
+  is one window, so no call takes a handle.
 - [Surface.h](../include/Platform/Surface.h) and
   [Rect.h](../include/Platform/Rect.h): the front and back buffers and the
   pointer's surfaces: DirectDraw's in the original, memory here, where
@@ -133,8 +136,13 @@ compiles use C++17.
   program's own, and the debug build's reports.
 - [Settings.h](../include/Platform/Settings.h): the game's settings,
   registry values in the original and `registry.reg` in the player's
-  folder here, in REGEDIT4 text: `misc.cpp`'s preferences,
-  `language.cpp`'s language and `remote.cpp`'s DirectPlay registration.
+  folder here, in REGEDIT4 text: `misc.cpp`'s preferences and
+  `language.cpp`'s language.
+- [Network.h](../include/Platform/Network.h): games with other computers:
+  a connection of the kinds the game's screen offers, the sessions on it,
+  hosting, joining and leaving one, its players, and what they send. The
+  original called DirectPlay and Windows Sockets. No transport is written
+  yet ([Network.cpp](../src/Platform/Network.cpp)), so no connection opens.
 - [Thread.h](../include/Platform/Thread.h): the game's threads and what
   they share: `startThread` and `endThread` (the C runtime's
   `_beginthread` and `_endthread`) for the sound helpers nobody waits
@@ -189,7 +197,7 @@ The game starts threads for the set-up screen's pointer and for sound
 helpers. On the port they take turns with the main thread instead of
 running beside it ([Host.h](../src/Platform/Host.h)): one runs at a time,
 and the others get their turn whenever the running one waits, sleeps or
-pumps messages, in the order they were started. Their order is fixed,
+pumps its input, in the order they were started. Their order is fixed,
 the browser can run them as fibers, and the game's unguarded shared
 state stays as consistent as it was on one Windows processor. A critical
 section only has to remember its owner. Events, waits, `Sleep` and
@@ -199,7 +207,7 @@ On Linux and the Mac each task is a thread that waits for its turn
 
 ### Idle
 
-The game waits by polling: its loops pump messages and read the clock
+The game waits by polling: its loops pump the input and read the clock
 until a moment has passed (`GameTime::DelayTil`), and its menus and map
 pump an empty queue over and over. On Windows that keeps a processor
 busy. On the port, when the game pumps an empty queue twice within one
@@ -229,7 +237,7 @@ with a graphics processor draws them for almost nothing.
 
 The game's DirectDraw surfaces are memory in 5:6:5 RGB. The primary
 surface is the platform window's 800 by 600 screen; a blit to it marks
-the screen changed, and the next idle message pump presents it through
+the screen changed, and the next empty pump presents it through
 an SDL3 streaming texture, scaled to the window with letterboxing. On
 Windows every copy was seen at once, also when the game then computed,
 loaded or slept without pumping. So a change that has stood for 4 ms is
@@ -250,25 +258,25 @@ millisecond and the window presented at most every 4 ms. A replay does the same 
 every pump, so that even what the game reads from uninitialized memory
 repeats.
 
-SDL's events become the window messages the game's window procedure
-reads: `WM_KEYDOWN` and `WM_KEYUP` with the PC set 1 scan code in
-`lParam` (the game reads only the scan code), the mouse messages with
-Windows' double-click rule (a second press within 500 ms and a 4x4 pixel
-square), `WM_ACTIVATEAPP` on focus changes and `WM_CLOSE`. `GetKeyState`
-answers for the modifier keys from the same events.
+SDL's events become the events of [Input.h](../include/Platform/Input.h)
+([Sdl3/Window.cpp](../src/Platform/Sdl3/Window.cpp)). The second press of a
+double click is a press like any other, as it was for the original. No
+message of Windows, none of its key numbers and no window procedure is
+left.
 
-The game knows keys by the scan codes of a US keyboard. A key that types
+The game knows keys by the scan codes of a US keyboard, and so does the
+`Key` of an event. A key that types
 nothing is what the player's settings make of it (Escape and Caps Lock
 swapped, say), a letter, digit or sign is the US key of its character, so
 that shortcuts are the letters printed on the keys, and in a layout
 without Latin letters the key's place counts. A release is always the key
-its press was. The character a key types travels with the message in
-Unicode ([Keyboard.h](../include/Platform/Keyboard.h)) until
+its press was. The character a key types travels with the event in
+Unicode (`typed`, [Keyboard.h](../include/Platform/Keyboard.h)) until
 `inputManager::AsciiConvert` has `encodeCharacter` put it into the
 language's code page; where it types nothing the language can write, the
 release's scan code tables answer, as on Windows. Recordings keep it
 (`key-down A U+0444`), and one without it replays through the tables. Closing the window
-sends one `WM_CLOSE`, as on Windows (SDL also reports the last window's
+gives one `inputClose` (SDL also reports the last window's
 close as a quit), so the game asks once whether to quit when a game is
 in progress and otherwise quits.
 
@@ -398,7 +406,7 @@ float expressions as double too; its C library is musl, not glibc.
 | `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state; path resolution; the `stricmp` and `_fullpath` shims |
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
-| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, and a walk heard with the music off (Testing) |
+| `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, a walk heard with the music off, and the network screens, which say that no connection opens and go on (Testing) |
 | `assets_sounds`, `assets_movies`, `assets_music`, `assets_graphics` | every sound, movie, piece of music, picture, sprite, font and palette of the installed game loads, checked against its own file; the sounds also against FFmpeg's decoder, sample for sample |
 | `sprites` | every frame of every DEF, drawn by each of the game's functions whole, mirrored, turned and cut at every edge, against a [renderer of the test's own](../tests/posix/sprites.cpp) written from the [format](formats/sprites.md) |
 | `redraw` | three fights, a walk over the map, a town, nine numbered battles and the menus (also in the packs of `HOMM3_LANGUAGES` with buttons of their own size) with the checks of every partial redraw ([Drawing](#drawing)); no pixel may differ from a complete redraw |
@@ -693,12 +701,15 @@ portable C in the browser, which round floating point differently.
 `HOMM3_INPUT_REPLAY` names a script of timed input
 ([InputReplay.h](../src/Platform/InputReplay.h)). While it runs, the
 game's clock is virtual: it starts at a fixed value and moves only when
-the game waits (a sleep, a timed wait, a message pump that finds
+the game waits (a sleep, a timed wait, a pump that finds
 nothing, or a thread polling it), so a run does the same work at the same
 game time every time, as fast as the host allows. The host's mouse and
 keys are ignored. The time of day is 2000-01-01 00:00 UTC plus the
 game's clock, and every file is as old as that, so that seeds and the
 lists of saved games repeat.
+
+The files hold SDL's names of the keys and the words below, and no number
+of a message or of a key.
 
 ```text
 # comment
@@ -788,25 +799,15 @@ These calls do nothing on purpose:
 
 | Call | Why nothing is lost |
 | --- | --- |
-| menu bar (`LoadMenu`, `SetMenu`, `CheckMenuItem`, ...) | the window has none; its commands repeat keys of the game, except the About box, which only the menu opens |
-| `SetWindowPos`, `MoveWindow`, `ShowWindow`, `ValidateRect`, `BeginPaint` | the platform window places and shows itself and keeps its pixels |
-| GDI drawing (`FillRect`, `FrameRect`, `CreateSolidBrush`) | only the unused window-painting path refers to it |
-| `ClipCursor`, `SetCursor`, `LoadIcon` | the pointer is held by the platform window; the game draws its own |
-| `MessageBeep` | the system's beep beside a message the game also shows |
-| `timeBeginPeriod`, `SetDisplayMode`, `Restore`, `SetClipper` | the clock is always fine, the display mode is never changed, surfaces are never lost, copies are always clipped |
-| `CreateEvent` with a name | it finds a second copy of the game, which the port allows |
-| the DirectPlay classes at start | a machine without them; the network screens then say that no connection is available, and the log says so too |
-| `GetFileVersionInfo`, `GetVolumeInformation` | the version of an `.exe` and the label of a CD; the port has neither |
-| force feedback | no such device |
+| the menu calls of `Window.h` (`loadMenu`, `setMenu`, `checkMenuItem`, ...) | the window draws no menu bar; its commands repeat keys and buttons of the game, except the About box, which only the menu opens ([below](#failures-and-deliberate-no-ops)) |
+| `openConnection` of [Network.h](../include/Platform/Network.h) | no transport is written yet; the network screens show the game's own notice that the connection failed, and the log says why |
 
 `GetDiskFreeSpace` always reports 2 GB; a write that fails is reported.
 
 ## Drawing
 
-The original's partial redraws leave wrong pixels. The port corrects
-those that need nothing but pixels: they sit behind `HOMM3_FIX_DRAWING`
-([drawfix.h](../include/ResourceManager/drawfix.h)), which the Win32
-programs have only with [`HOMM3_FIX_BUGS`](optional-fixes.md#drawing).
+The original's partial redraws leave wrong pixels. Every build
+[corrects](#corrected-drawing) those that need nothing but pixels.
 
 `HOMM3_REDRAW_CHECK=<folder>` checks the redraws while the game runs,
 driven by a replay or by hand
@@ -862,6 +863,39 @@ test's own, written from [the format](formats/sprites.md)) and `redraw`
 (three fights, a walk over the map, a town and nine numbered battles with
 all of these checks).
 
+### Corrected drawing
+
+These corrections change pixels only: no timing, random draw or saved game.
+They have no build option. Comments that start `Retail bug:` say in the code
+what the original does.
+
+| Mistake | To see it | The original | Here |
+| --- | --- | --- | --- |
+| Shadows in combat | Let stacks [turn, walk or fly](../src/Game/army.cpp) beside others. | A frame restores the old bounds, draws in the old and the new, and draws every neighbour whole over a picture that already shows it. Shadows blend two or more times and turn nearly black, with the bounds' straight edges. | The frame restores all of its bounds from the bare battlefield, and every picture is clipped to them. |
+| Changes outside a frame's bounds | Move a stack away from a neighbour, or end a selection. | The neighbour's number moves aside only inside the bounds. A cut number, a strip of an outline or of a tail stays until the next whole frame. | The bounds take in every picture that differs from the one shown. |
+| Chat in combat | Receive or let expire a [chat line](../src/Game/drawing.cpp). | Restores the box of the chat and draws all stacks again over the rest. All shadows darken once. An expired line stays until something draws over it. | Restores the whole battlefield. |
+| Blasts on walls | Fire a [catapult](../src/Game/army.cpp) at a wall. | Each frame of the blast is drawn over the last one. | Restores the background under each frame. |
+| Shots at a close target | Let a shooter or a tower shoot at a [target](../src/Game/cmbtmgr.cpp) less than half a step of its missile away. | The missile has no frame, and the background it never saved is drawn: a rectangle of whatever was in memory, until the next redraw there. | Draws nothing. |
+| Earthquake | Cast [Earthquake](../src/Game/spells.cpp) in a siege. | Each frame of the blasts, with every wall and stack, is drawn over the last one. Shadows darken with each frame. A fallen wall is shown only inside its blast. | Each frame is a complete one, and all of it is shown. |
+| Spell effects low on the battlefield | Hit a stack in the lowest rows with a tall [effect](../src/Game/drawing.cpp). | The picture runs on into the control panel, and appears when the panel is next shown. | The picture ends with the battlefield. |
+| Pictures with one name | Have two of the 23 pairs of DEF files loaded that name different pictures alike, for example `scnrvict.def` and `scnrvl.def`, or `C15spE3.def` and `C15spE11.def`. | The [cache](../src/ResourceManager/resourcemanager.cpp) gives the second file the first one's pictures. | Each file has its own. |
+| Quarter-size objects | Open [View World](../src/ResourceManager/cspriteframe.cpp) at its smallest scale, or zoom out fully in the map editor. | A quarter-size shadow or flag run that ends between two samples shifts the rest of its row by a pixel; flags are twice too wide. | Every fourth pixel of the full picture. |
+| General RLE drawn as a tile | Draw a sprite of [encoding 1](formats/sprites.md#method-1) through `DrawTile` or `DrawAdvObj`. No installed file reaches it. | Takes the width for the source column. | Draws the part asked for. |
+| Bar of spell points | Cast a spell on the map. | The [hero's row](../src/Game/adventuremapwindow.cpp) is shown without its last 16 columns: the bar keeps the points from before. | Shows the whole row. |
+| Panels over a stack or hero | With [creature information](../src/Game/combatcontrolsubwindow.cpp) on, rest the pointer on a stack or a hero in combat, then move it away. | The panel puts back what it saved when it appeared: old pictures of the stacks behind it, old shades and old lines of the chat, until something draws there again. | Shows the battlefield as it is now. |
+| Hints in the tavern | Point at a hero or a button in the [tavern](../src/Game/townmgr.cpp) of a town. | The line below the window stays empty: the hint is drawn in memory and never shown, until something else shows the whole window. | Shows the hint. |
+| Small leftovers | Open the chat's field in combat; end the tactics phase; play in solo mode (`gosolo`) until its dialog opens; point at the buttons of the [game type](../src/Game/gametypewindow.cpp) and [campaign](../src/Game/campaign.cpp) menus. | Six columns of the [log](../src/Game/combatwindow.cpp) stay beside the field, one frame keeps the [phase's shades](../src/Game/command.cpp), a computer's hero lacks its last step behind the [dialog](../src/Game/advmgr.cpp), the outer rows of the first and last button keep their last picture; in the [main menu](../src/Game/mainmenu.cpp) so do those of another language's larger buttons. | Drawn and shown whole. |
+| Kingdom overview | Change the page or scroll the [overview](../src/Game/overview.cpp) after two rows of different kinds. | Single pixels of the last page stay beside the rows. | Draws the whole window. |
+| Sleep/Wake Hero | Press the [button](../src/Game/adventuremapwindow.cpp), then open the system options, whose shadow lies over the hero's panel. | The message that draws the button draws every widget, the background last. The picture in memory loses the panel, the resources and the marked portrait, and the shadow of the window shows it so. The button to the underground does the same. | Draws the button. |
+| Shades beside the grid | Let a [war machine](../src/Game/drawing.cpp) of yours have its turn. | Its hex lies outside the part that the game restores: the shade stays, and grows darker with each turn. | Restores the whole battlefield. |
+| Order of stacks | Let two stacks that overlap [change their order](../src/Game/army.cpp) in depth without moving. | The old order stays outside the frame's bounds. | The bounds take in both stacks. |
+| Marked hexes | With Show Combat Mouse Hex on, start an animation or change the shaded hexes. | The mark disappears, or restores the hex as it was before the shading changed. | The mark is taken off and put on again around the change. |
+
+The two editors share the resource manager and so its three corrections:
+pictures with one name, quarter-size objects and general RLE. Among the
+installed game's files only the second changes anything there: at the
+smallest zoom of the map editor, shadows and flags lie where they belong.
+
 ### Drawing that depends on the pixels below
 
 Drawn twice over one background, these change the picture again. Each
@@ -876,7 +910,7 @@ fresh:
 | `DrawAdvObjShadow`, `DrawHeroShadow`, `DrawTileShadow`, `DrawHeroAlpha`, `DrawShroudTile` | the adventure map (`advmgr.cpp`, `cursor.cpp`) | the ground of the cell, opaque | `CompleteDraw` draws the whole view, ground first, and each shadow is cut to its cell |
 | the same | View World (`viewwrld.cpp`) | the ground of the cell, opaque | the whole view is drawn, ground first |
 | `DrawTile`, `DrawHero` | ground, rivers, roads and heroes on the map and in View World | the layer below in the same drawing | as above |
-| `Darken` with a hex | shaded hexes (`UpdateGridMarks`) | `SaveScreenPreGrid`, over `GridAreaLimits` | the port restores the whole battlefield; the original leaves out the outer columns, where the war machines stand |
+| `Darken` with a hex | shaded hexes (`UpdateGridMarks`) | `SaveScreenPreGrid` | the port restores the whole battlefield; the original leaves out the outer columns, where the war machines stand |
 | `Darken` with a hex | the marked hex (`UpdateMouseGrid`, `ShadeMouseGrid`) | `combatMouseBackground`, one hex each | the port takes the marks off before the shades below them change; the original does not |
 | `Darken` | the whole screen behind the results of a battle (`DoVictory`) | none | runs once; the map is drawn anew afterwards |
 | `Darken` | disabled widgets (`widget::Dim`) | the widget | called right after the widget is drawn |
@@ -934,11 +968,12 @@ also slept on the host, and when the host is 4 ms or more ahead because
 the game computed or drew, the clock steps on by that much and the
 recording notes it (`advance`). The game so sees the host's time, and
 its replay the same clock. The host's input reaches the
-game at the first message pump of the next millisecond of that clock;
+game at the first pump of the next millisecond of that clock;
 a replay gives an action at the first pump at or after its time, which
-is the same pump, and reads the clock as often. The date starts at the
+is the same pump, and reads the clock as often: once for each event and
+once more for each press of a button. The date starts at the
 host's time of day (in UTC, as under a replay) and is written into the
-recording. Moves between two pumps become one, as Windows makes them.
+recording. Moves between two pumps become one.
 `HOMM3_INPUT_RECORD=<file>` records to that file instead (compressed if
 its name ends in `.gz`); with `HOMM3_SCREENSHOT` set, a recording also
 takes a screenshot every 5 s of the game's clock and writes its `shot`
@@ -1014,7 +1049,7 @@ because it follows its sound:
 | walk, fight, scrolling, others' turn at four settings of the speeds | 1649 to 1661 each | 0 ms | 9 of 10 |
 
 (2026-12-23.) The unequal pictures are the port's
-[drawing fixes](optional-fixes.md#drawing) and, in the menus and on the
+[corrected drawing](#corrected-drawing) and, in the menus and on the
 adventure map, one pixel beside a glyph read from unset memory; each scene
 names its own. The fixes also copy larger areas at the same moments, and
 make 9 copies more in the towns and 5 in the tavern. Not compared: music
@@ -1124,10 +1159,10 @@ blocks of 1881 frames, 43 ms.
 What was found and mended this way: music and movie sound decoded whole
 on the game's thread (0.1 to 0.2 s without a picture at each town, fight
 or change of terrain; an intro whose sound lagged by as much); a picture
-that waited up to 0.3 s for the next message pump; pictures of a movie
+that waited up to 0.3 s for the next pump; pictures of a movie
 that stayed behind their sound after a stall of over a second; silent
 movies a frame or two early, so that a page of the spell book turned in 534
-instead of 606 ms; a message
+instead of 606 ms; an event
 for each report of the mouse without a recording; the sound queue that
 once stayed 0.2 s full; the recording's writes, which stopped the game at a
 click for as long as a busy disk took; and random numbers drawn in another order when a
@@ -1146,7 +1181,7 @@ player, with the most it can hold:
 | --- | --- | --- | --- | --- |
 | Sound device (`Sdl3/Audio.cpp`) | one block, 12 ms; in the browser 43 ms | nothing: mixed on demand | each block | nothing |
 | Music and movie sound decoders | one packet, 26 ms of sound | nothing: decoded on demand | the mixer | nothing |
-| SDL's event queue, `g_messages` | what came since the last pump; moves of the mouse as one | a stall | all of it at the first pump after it | clicks made during a stall act after it, as on Windows |
+| SDL's event queue, `g_events` | what came since the last pump; moves of the mouse as one | a stall | all of it at the first pump after it | clicks made during a stall act after it, as on Windows |
 | Reading input | 1 ms | - | the next pump | nothing |
 | Presenting | 4 ms, 4 ms more for a picture the game left standing | the game computing without a clock, a wait, a copy or a load | the next of these | a late picture; the longest found was 0.3 s before the archive reads were added |
 | `SDL_RenderPresent` | one refresh, if the driver waits for it | the driver | the refresh | nothing |
@@ -1283,25 +1318,23 @@ several of them. The clock, the first to move, is the one `GameTime`
 read in both ports, and the other direct readers of `timeGetTime` and
 `Sleep` (`CTimer`, the sound helpers) read it too.
 
-The window, its messages and the pump, the pointer and keys, and drawing
-followed, and with them `windows.h` itself.
+The window, the pointer and keys, and drawing followed, and with them
+`windows.h` itself. The window first kept Windows' messages and a window
+procedure in the game; both have since given way to the events of
+[Input.h](../include/Platform/Input.h). The network was the last. The
+game's wrapper of DirectPlay (`dxplay.cpp`) is gone, and `remote.cpp` and
+the multiplayer window call [Network.h](../include/Platform/Network.h).
+The game's messages and their bytes are unchanged. Gone with DirectPlay are
+the start from an online lobby and its entry in the registry, the start
+from Mplayer.com, and DirectPlay's own windows for a modem and a cable.
 
 | Use | Where | On the port |
 | --- | --- | --- |
-| DirectPlay, COM, Windows Sockets | `dxplay.cpp`, `multiplayerwindow.cpp`, `mainmenu.cpp`, `remote.cpp` | `dplay.cpp`: no class is registered, `CoCreateInstance` fails and `WSAStartup` reports no network, so multiplayer is not available |
 | `stricmp`, `strrev`, `_fullpath`, `__min`, `__int64` and other runtime names | throughout | `msvcrt.h`, `msvcrt.cpp` |
 
-Why these are still here:
-
-- Network play has no transport on the port. `dxplay.cpp` is written on
-  DirectPlay's objects, and an interface cut before there is a second
-  transport to put under it would be a guess; Loki made that cut at
-  `skNet`, in `sk_linux.cpp`. Until then the two headers and the types
-  they need (`objbase.h`) only let the code compile and fail as on a
-  Windows machine without a network.
-- The runtime names are the C library that the game was written with, not
-  Windows calls. They keep the Microsoft behaviour where the host's
-  differs, and cost nothing where they are.
+These names are the C library that the game was written with, not
+Windows calls. They keep the Microsoft behaviour where the host's
+differs, and cost nothing where they are.
 
 `min` and `max` are those of `includes.h` in every file. It adds templates
 for compilers other than VC6, which ranks every integer to `int`
@@ -1323,7 +1356,7 @@ nothing, or answer with a fixed value, on purpose:
 | `pauseMovie` of no movie | nothing | the campaign window pauses a preview that did not open, which `openBink` has logged; Bink ignores it too |
 | `summarize`: the costs of reading, decoding and drawing | 0 | the game's first-start speed test then chooses Bink |
 | `smackerPreload`, `binkNoSkip` | ignored | a movie is read as it plays and never skips a frame |
-| the menu calls of `Window.h` ([Menu.cpp](../src/Platform/Menu.cpp)) | nothing; no menu loads | no system draws a menu bar yet; the game's menu repeats keys and buttons of the game and opens the about box, and its calls stay for a system that draws one |
+| the menu calls of `Window.h` ([Menu.cpp](../src/Platform/Menu.cpp)) | nothing; no menu loads | no system draws a menu bar yet; the game's menu repeats keys and buttons of the game and opens the about box, and its calls stay for a system that draws one. The player's choice then comes as the event `inputMenuCommand`, which `AppCommand` handles |
 | `openHelp` (F1), `openProgram` | reported | `HEROES3.HLP` needs Windows' help program, and the online service's `autorun.exe` is a Windows program |
 
 ## Shared-source edits
@@ -1339,8 +1372,9 @@ Windows path needs it; each keeps the Windows behaviour.
   Its `::open` was the host's on the port, which wrote a file named
   `.\DATA\HiScore.dat` into the process's working folder.
 - `kbwin.cpp`: the program's entry calls `AppMain`. The check for a second
-  copy of the game, the window's place and frame and the window class are
-  gone with Windows' own window.
+  copy of the game, the window's place and frame, the window class and the
+  window procedure are gone with Windows' own window. `AppEvent` handles
+  the events of `Input.h`.
 - `wingraph.cpp` draws into surfaces in memory. DirectDraw's lost
   surfaces, its error table, the display mode and the retries around them
   are gone.
@@ -1371,8 +1405,7 @@ Windows path needs it; each keeps the Windows behaviour.
 - `THeroRecord` (`hero.h`), the hero of two network messages, also has the
   original's 1170 bytes with the string of the host's library.
 - For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
-  `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`), and the shim's
-  `winsock.h` names `u_long`, which musl gives only on request.
+  `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`).
 
 ## Divergences from the original
 
@@ -1384,8 +1417,8 @@ Windows path needs it; each keeps the Windows behaviour.
 | Music resume positions | Miles' file positions | frames of the decoded music | the game only stores and returns them |
 | Network play | DirectPlay and Windows Sockets | not available | no transport yet |
 | The last bit of some sound samples (browser build) | Miles and RAD | FFmpeg's portable C decoders round a sample one step from its x86 SIMD code at times | no SIMD code in the browser build of FFmpeg; the game never reads its sound back |
-| Partial redraws of the battlefield | shadows darken in rectangles beside moving stacks, cut numbers and outlines stay behind, blasts pile up, a shot at a close target shows unset memory ([optional fixes](optional-fixes.md#drawing)) | each frame restores, clips and redraws the same bounds | a fault of the original, pixel for pixel the same in both before the fix; it changes no timing, draw or state ([Drawing](#drawing)) |
-| Shown parts of windows | marks, panels, bars, hints and buttons that keep an old picture ([optional fixes](optional-fixes.md#drawing)) | drawn or shown whole | faults of the original; pixels only |
+| Partial redraws of the battlefield | shadows darken in rectangles beside moving stacks, cut numbers and outlines stay behind, blasts pile up, a shot at a close target shows unset memory ([Corrected drawing](#corrected-drawing)) | each frame restores, clips and redraws the same bounds | a fault of the original, pixel for pixel the same in both before the fix; it changes no timing, draw or state ([Drawing](#drawing)) |
+| Shown parts of windows | marks, panels, bars, hints and buttons that keep an old picture ([Corrected drawing](#corrected-drawing)) | drawn or shown whole | faults of the original; pixels only |
 | Flags of the first hero in the briefing of a campaign that starts with a choice of heroes | reads the entry before the list, whatever is in memory there | takes the first choice | a read outside the list; it crashed the port |
 | Force feedback | an iFeel mouse if present | never present | no device on the host |
 
@@ -1411,8 +1444,8 @@ Windows path needs it; each keeps the Windows behaviour.
 
 ## Next steps
 
-1. Network play: a transport for the port, and the interface between it
-   and `dxplay.cpp`.
+1. Network play: a transport behind
+   [Network.h](../include/Platform/Network.h).
 2. Follow the sanitizer build's open differences (Testing), and add the
    scenes that the comparison with the original still lacks (Testing).
 3. Languages: Chinese and its double-byte text

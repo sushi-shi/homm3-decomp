@@ -1,7 +1,6 @@
 #include <stdio.h>
 
 #include "struct.h"
-#include "drawfix.h"
 #include "textresource.h"
 #include "includes.h"
 #include "window.h"
@@ -202,11 +201,9 @@ static void CheckAdvCheatCode(std::string& chatString)
     }
 
     if (cheatUsed) {
-#if HOMM3_FIX_DRAWING
-        // The original draws the hero's new spell points and movement in
-        // memory only.
+        // Retail bug: the original draws the hero's new spell points and
+        // movement in memory only.
         gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
-#endif
         chatString = (*GameText)[GENERAL_TEXT_CHEATER];
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
@@ -853,16 +850,13 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
             m_heroLocators[which]->set_visible(true);
             m_heroLocators[which]->Draw();
         }
+        // Retail bug: the original shows the row by the portrait's width.
+        // The portrait's right edge and the bar of spell points stay as
+        // they were on the screen.
         if (update)
             gpWindowManager->UpdateScreen(
                 HERO_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
-#if HOMM3_FIX_DRAWING
                 HERO_STRIP_WIDTH, LOCATOR_ROW_HEIGHT);
-#else
-                // Retail bug: the portrait's right edge and the bar of
-                // spell points stay as they were on the screen.
-                LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
-#endif
     }
 }
 
@@ -1000,12 +994,8 @@ bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
             ELEVATION_TOGGLE_ID, reinterpret_cast<intptr_t>(button_sprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
-#if HOMM3_FIX_DRAWING
+        // Not with a message, as in SetSleepImage.
         DrawWindow(false, ELEVATION_TOGGLE_ID, ELEVATION_TOGGLE_ID);
-#else
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
-            ELEVATION_TOGGLE_ID, 0);
-#endif
         WidgetSetStatus(ELEVATION_TOGGLE_ID, widget::WIDGET_UPDATE);
         return true;
     }
@@ -1027,14 +1017,11 @@ void TAdventureMapWindow::SetSleepImage(i32 image)
         BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->GetLocalPlayerGamePos());
-#if HOMM3_FIX_DRAWING
-        // The original's message draws every widget, the background last,
-        // over the hero's panel, the resources and the marked portrait.
-        // The next popup saves that picture and puts it on the screen.
+        // Retail bug: the original's message draws every widget, the
+        // background last, over the hero's panel, the resources and the
+        // marked portrait. The next popup saves that picture and puts it
+        // on the screen.
         DrawWindow(false, SLEEP_ID, SLEEP_ID);
-#else
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW, SLEEP_ID, 0);
-#endif
         WidgetSetStatus(SLEEP_ID, widget::WIDGET_UPDATE);
 
         button* sleepButton = static_cast<button*>(GetWidget(SLEEP_ID));

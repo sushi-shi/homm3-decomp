@@ -94,7 +94,7 @@ TEXTS = {
 # The format of the packs, which the game checks (kPackFormat in
 # src/Game/language.cpp). Raise both when an older game would show a new
 # pack wrongly, or a new game an old one.
-PACK_FORMAT = 4
+PACK_FORMAT = 5
 PICTURES = ('.pcx', '.def')
 FONTS = ('.fnt',)
 MAPS = ('.h3m', '.tut', '.h3c')

@@ -1,5 +1,4 @@
-// The checker of partial redraws, in builds that set HOMM3_REDRAW_CHECKS
-// (redrawcheck.h).
+// The checker of partial redraws (redrawcheck.h).
 #include "redrawcheck.h"
 
 #include <cstdio>

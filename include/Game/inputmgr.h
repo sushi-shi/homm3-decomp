@@ -4,12 +4,15 @@
 #include "fixed_ints.h"
 #include "basemgr.h"
 #include "platform.h"
-#include "Platform/Window.h"
 #include "message.h"
 
-// KeyboardMessageHandler copies the low byte of the Windows scan code
-// into codeX. AsciiConvert replaces it with a character or an extended
-// code when the input manager switches to text entry.
+namespace platform {
+struct InputEvent;
+}
+
+// KeyboardMessageHandler copies the key's scan code (platform::Key) into
+// codeX. AsciiConvert replaces it with a character or an extended code when
+// the input manager switches to text entry.
 enum EKeyCodes {
     // IgnoreKey filters Escape, Tab and Enter before text entry.
     KEYCODE_ESCAPE = 0x01,
@@ -48,7 +51,7 @@ enum EKeyCodes {
     KEYCODE_F7 = 0x41,
     KEYCODE_F8 = 0x42,
     KEYCODE_F10 = 0x44,
-    // Keyboard navigation. Windows uses the scan codes shared with the
+    // Keyboard navigation. The keys share their scan codes with the
     // number pad.
     KEYCODE_HOME = 0x47,
     KEYCODE_UP = 0x48,
@@ -97,8 +100,8 @@ enum EKeyCodes {
     KEYCODE_F12 = 0x58
 };
 
-// The Windows queue holds 64 messages of 32 bytes each.
-class inputManager HOMM3_FINAL : public baseManager {
+// The queue holds 64 messages.
+class inputManager final : public baseManager {
 public:
     enum { MAX_NUM_MESSAGES = 64, SCAN_CODE_COUNT = 128 };
 
@@ -135,10 +138,9 @@ public:
 
 extern inputManager* gpInputManager;
 
-// AppWndProc forwards keyboard and mouse events to these handlers.
-i32 KeyboardMessageHandler(platform::WindowHandle hwnd, u32 winMsg,
-    platform::MessageWord wParam, platform::MessageLong lParam);
-i32 MouseMessageHandler(platform::WindowHandle hwnd, u32 winMsg,
-    platform::MessageWord wParam, platform::MessageLong lParam);
+// AppEvent forwards keyboard and mouse events to these handlers, which put
+// the message id into the queue.
+void KeyboardMessageHandler(i32 id, const platform::InputEvent& event);
+void MouseMessageHandler(i32 id, const platform::InputEvent& event);
 
 #endif
