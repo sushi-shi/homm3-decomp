@@ -5,7 +5,9 @@
 #include <exception>
 
 #include "../../src/Platform/Host.h"
+#include "Dialogs/StandardIds.h"
 #include "Dialogs/WindowPainter.h"
+#include "Platform/Random.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/Options.h"
 #include "Editor/Resources.h"
@@ -15,7 +17,7 @@ namespace map_window {
 
 Session::Session(dialogs::WindowPainter& window, const std::string& pathName, const std::string& folder)
     : m_window(window),
-      m_hand(window, folder),
+      m_hand(window, folder, 3),
       m_desktop(m_hand, kMapEditorResources)
 {
     m_app.InitInstance(pathName);
@@ -41,7 +43,15 @@ Session& Session::command(i32 id)
 {
     return then([this, id] {
         // As the menu does it: the command runs between two pictures.
-        check(m_app.getMainFrame().command(id), "command " + std::to_string(id) + " is enabled");
+        check(m_app.getMainFrame().command(id), "command " + std::to_string(id) + " is enabled after " + m_last);
+    });
+}
+
+Session& Session::home()
+{
+    return then([this] {
+        edit().scroll(dialogs::Axis::Across, dialogs::ScrollStep::To, 0);
+        edit().scroll(dialogs::Axis::Down, dialogs::ScrollStep::To, 0);
     });
 }
 
@@ -83,6 +93,54 @@ Session& Session::drag(std::vector<TCell> cells)
     for (const TCell& cell : cells)
         then([this, cell] { point(cell.x(), cell.y()); });
     return then([this] { release(); });
+}
+
+Edit::Edit(Session& session, const std::string& pathName) : m_session(session), m_doc("other.map")
+{
+    m_doc.OnOpenDocument(pathName);
+}
+
+// Both draw the same random numbers and hand out the same link ids. The change
+// is taken back at the end, and the next one starts from the map's file again.
+void Edit::compare(const std::string& name, std::function<void()> player, std::function<void(TMapDoc& doc)> model,
+                   i32 changes)
+{
+    struct States {
+        std::string before;
+        std::string after;
+        u32 linkID;
+    };
+    const auto states = std::make_shared<States>();
+    const auto start = [states] {
+        platform::msvcSrand(42);
+        TLinkableObject::s_nextLinkID = states->linkID;
+    };
+    Session& session = m_session;
+    session.then([&session, states, start, name] {
+        session.note(name);
+        states->before = session.bytes();
+        states->linkID = TLinkableObject::s_nextLinkID;
+        start();
+    });
+    player();
+    session.then([this, &session, states, start, name, model = std::move(model), changes] {
+        states->after = session.bytes();
+        check(states->after != states->before, name + " changes the map");
+        start();
+        model(m_doc);
+        checkSame(map_test::unpackedBytes(*m_doc.getPMap()), states->after, name);
+        for (i32 change = 0; change < changes; ++change)
+            m_doc.undo();
+    });
+    const auto repeat = [&session, changes](i32 command) {
+        for (i32 change = 0; change < changes; ++change)
+            session.command(command);
+    };
+    repeat(ID_EDIT_UNDO);
+    session.then([&session, states, name] { checkSame(states->before, session.bytes(), name + " undone"); });
+    repeat(ID_EDIT_REDO);
+    session.then([&session, states, name] { checkSame(states->after, session.bytes(), name + " done again"); });
+    repeat(ID_EDIT_UNDO);
 }
 
 namespace {

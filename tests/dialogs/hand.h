@@ -16,8 +16,11 @@ namespace dialogs {
 // the window has followed the one before it.
 class Hand : public Painter {
 public:
-    // folder: where save() puts its pictures, or empty.
-    explicit Hand(WindowPainter& window, const std::string& folder = "") : m_window(window), m_folder(folder)
+    // folder: where save() puts its pictures, or empty. patience: the pictures
+    // from one step to the next. Dear ImGui follows a click in an open list or
+    // a menu only after several.
+    explicit Hand(WindowPainter& window, const std::string& folder = "", i32 patience = 8)
+        : m_window(window), m_folder(folder), m_patience(patience)
     {
         SDL_Window** windows = SDL_GetWindows(nullptr);
         m_id = SDL_GetWindowID(windows[0]);
@@ -26,6 +29,7 @@ public:
 
     void then(std::function<void()> step) { m_steps.push_back(std::move(step)); }
     bool isDone() const { return m_steps.empty(); }
+    size_t stepsLeft() const { return m_steps.size(); }
 
     void point(SDL_FPoint at)
     {
@@ -78,16 +82,21 @@ public:
 
     void key(SDL_Keycode code, SDL_Keymod modifiers = SDL_KMOD_NONE)
     {
-        for (const bool down : { true, false }) {
-            SDL_Event event{};
-            event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
-            event.key.windowID = m_id;
-            event.key.key = code;
-            event.key.scancode = SDL_GetScancodeFromKey(code, nullptr);
-            event.key.mod = down ? modifiers : SDL_KMOD_NONE;
-            event.key.down = down;
-            SDL_PushEvent(&event);
-        }
+        hold(code, true, modifiers);
+        hold(code, false);
+    }
+
+    // A key goes down, or up again.
+    void hold(SDL_Keycode code, bool down, SDL_Keymod modifiers = SDL_KMOD_NONE)
+    {
+        SDL_Event event{};
+        event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+        event.key.windowID = m_id;
+        event.key.key = code;
+        event.key.scancode = SDL_GetScancodeFromKey(code, nullptr);
+        event.key.mod = modifiers;
+        event.key.down = down;
+        SDL_PushEvent(&event);
     }
 
     void text(const char* utf8)
@@ -109,7 +118,7 @@ public:
     std::vector<Action> paint(Desktop& desktop, bool wait) override
     {
         // A picture amid a piece of work takes no step.
-        if (wait && ++m_pictures % 8 == 0) {
+        if (wait && ++m_pictures % m_patience == 0) {
             if (m_steps.empty())
                 throw std::logic_error("the steps are over, and a dialog still waits");
             const std::function<void()> step = std::move(m_steps.front());
@@ -130,6 +139,7 @@ public:
 private:
     WindowPainter& m_window;
     std::string m_folder;
+    i32 m_patience;
     SDL_WindowID m_id;
     SDL_FPoint m_at{};
     std::deque<std::function<void()>> m_steps;

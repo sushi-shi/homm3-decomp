@@ -33,8 +33,12 @@ public:
     Session& answer(std::function<void(dialogs::Dialog& dialog)> step);
     // A command, as the menu gives it. It must be there and enabled.
     Session& command(i32 id);
+    // The view back at the map's top left corner.
+    Session& home();
     // Plays the steps and closes the window without saving.
     void play();
+    // What is going on, for the text of a failure.
+    void note(const std::string& name) { m_last = name; }
 
     // The pointer over a cell of the map in sight: its middle, or as many
     // pixels right of and below it.
@@ -60,6 +64,23 @@ private:
     dialogs::Hand m_hand;
     dialogs::Desktop m_desktop;
     TMapEditorApp m_app;
+    std::string m_last;
+};
+
+// A change that the player makes, and the same change by the document's own
+// calls on another document with the map: the bytes of both must be the same,
+// and undo and redo must go back and forth between them.
+class Edit {
+public:
+    Edit(Session& session, const std::string& pathName);
+
+    // changes: how many steps undo takes.
+    void compare(const std::string& name, std::function<void()> player, std::function<void(TMapDoc& doc)> model,
+                 i32 changes = 1);
+
+private:
+    Session& m_session;
+    TMapDoc m_doc;
 };
 
 void basics(dialogs::WindowPainter& window);
