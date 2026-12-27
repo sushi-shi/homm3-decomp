@@ -5,7 +5,6 @@
 #include "platform.h"
 
 #include "struct.h"
-#include "Platform/Instance.h"
 #include "Platform/Window.h"
 
 void AppExit();
@@ -46,7 +45,6 @@ extern i32 gbInSetupDialog;
 
 extern char szAppName[];
 extern char szTitle[];
-extern platform::Instance gEventHandle;
 extern i32 giLimitPlayer;
 extern char gcCommandLine[61];
 extern i32 gbClosingApp;

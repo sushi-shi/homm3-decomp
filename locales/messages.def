@@ -30,8 +30,6 @@ HOMM3_MESSAGE("player.default_name", "Player")
 HOMM3_MESSAGE("save.default_name", "NEWGAME.gm1")
 
 // Starting and stopping.
-HOMM3_MESSAGE("startup.already_running",
-    "Heroes of Might and Magic III is already running.")
 HOMM3_MESSAGE("startup.error.title", "Startup error")
 HOMM3_MESSAGE("startup.error.failed", "Initialization failed!")
 HOMM3_MESSAGE("startup.error.resources",

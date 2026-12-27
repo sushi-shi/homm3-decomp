@@ -35,16 +35,8 @@ static void SetMenus(platform::Menu menu, i32 enabled);
 i32 PLATFORM_CALL AppMain(platform::ProgramHandle program, const char* commandLine)
 {
     hInstApp = program;
-    bool alreadyRunning;
-    gEventHandle = platform::claimInstance("Heroes III", &alreadyRunning);
-    if (gEventHandle == NULL || alreadyRunning) {
-        strcpy(gText, language::Tr("startup.already_running"));
-        platform::showNotice(NULL, gText, language::Tr("startup.error.title"), platform::noticeError);
-        return 0;
-    }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, commandLine, sizeof(gcCommandLine) - 1);
-    platform::beginFineClock();
     if (!EarlySetup())
         return 0;
     if (!AppInit())
@@ -353,13 +345,11 @@ bool bInShutDown = false;
 
 bool bWasInactive = false;
 
-// The class and the single-instance event share a name.
+// The name by which other programs find the game's window.
 char szAppName[] = "Heroes III";
 
 // The title has room for the version and build time in a debug build.
 char szTitle[260] = "Heroes of Might and Magic III";
-
-platform::Instance gEventHandle = NULL;
 
 // Unused. The color
 // cycling timer stays at zero.

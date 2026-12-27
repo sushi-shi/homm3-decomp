@@ -1,10 +1,8 @@
 // What Linux, a Mac and the web do not have or do by themselves: the parts
 // of include/Platform that have nothing to do here. The rest is in the
 // other files of this folder.
-#include "Platform/Clock.h"
 #include "Platform/Disc.h"
 #include "Platform/ForceFeedback.h"
-#include "Platform/Instance.h"
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Sound.h"
@@ -21,20 +19,6 @@ std::string productVersion()
 {
     return "4.0";
 }
-
-// A second copy of the game is not refused.
-Instance claimInstance(const char*, bool* alreadyRunning)
-{
-    static char claimed;
-    *alreadyRunning = false;
-    return &claimed;
-}
-
-void releaseInstance(Instance) {}
-
-// The host's clock is always as fine as the game needs.
-void beginFineClock() {}
-void endFineClock() {}
 
 // There are no drive letters, and these builds do not ask for the disc.
 bool isDiscDrive(i32)

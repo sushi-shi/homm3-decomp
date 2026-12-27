@@ -2773,10 +2773,6 @@ void ShutDown(const char* cInExitMessage)
     DeleteAnimHeaders();
     DeleteSoundHeaders();
 
-    if (gEventHandle) {
-        platform::releaseInstance(gEventHandle);
-        gEventHandle = NULL;
-    }
     if (mapExtra) {
         delete[] mapExtra;
         mapExtra = NULL;
@@ -2784,7 +2780,6 @@ void ShutDown(const char* cInExitMessage)
     DeleteMainClasses();
     ResourceManager::Close();
     AppExit();
-    platform::endFineClock();
     __inside__ = false;
     exit(0);
 }
