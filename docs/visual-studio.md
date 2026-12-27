@@ -1,8 +1,11 @@
 # Building with Visual Studio
 
-[src/Heroes3.sln](../src/Heroes3.sln) builds the game, the map editor and the
-campaign editor with Visual Studio 2022 or 2026. Nobody has played these
-builds yet.
+[src/Heroes3.sln](../src/Heroes3.sln) builds the map editor and the campaign
+editor with Visual Studio 2022 or 2026. Nobody has used these builds yet.
+
+The game is not in the solution. It is one program for every system, built
+with Clang over SDL3 and FFmpeg; for Windows see
+[porting.md](porting.md#windows).
 
 ## Install
 
@@ -21,11 +24,10 @@ When something is missing, Visual Studio offers to install what
 1. Open `src\Heroes3.sln`.
 2. Choose Build > Build Solution.
 
-The programs are `HEROES3.EXE`, `h3maped.exe` and `h3ccmped.exe` in
-`build\vs`. To run them, put them into a copy of your game folder. They have the
-names of the original programs and would replace those. They do not need the
-Visual C++ Redistributable. Network games need DirectPlay, which Windows has
-under "Turn Windows features on or off", "Legacy Components".
+The programs are `h3maped.exe` and `h3ccmped.exe` in `build\vs`. To run them,
+put them into a copy of your game folder. They have the names of the original
+programs and would replace those. They do not need the Visual C++
+Redistributable.
 
 From a Developer Command Prompt at the root of the checkout:
 
@@ -34,8 +36,7 @@ msbuild src\Heroes3.sln /m /p:Configuration=Release /p:Platform=Win32
 ```
 
 The first build runs [retail_inputs.py](../tools/retail_inputs.py). It writes
-the icons and pictures and the import libraries for Miles, Bink, Smacker and
-the mouse library. The repository does not contain these files.
+the icons and pictures. The repository does not contain these files.
 
 ## Settings
 
@@ -45,8 +46,7 @@ them to `msbuild` as `/p:Name=Value`. Rebuild the solution after a change.
 | Name | Meaning |
 | --- | --- |
 | `Homm3FixBugs=1` | Turn on the [optional fixes](optional-fixes.md). |
-| `Homm3CheckGameDisc=1` | Ask for the [CD](disc.md), like the original. |
-| `HOMM3_GAME_EXE`, `HOMM3_H3MAPED_EXE`, `HOMM3_H3CCMPED_EXE` | The path of your own program. Its pictures replace the grey ones. |
+| `HOMM3_H3MAPED_EXE`, `HOMM3_H3CCMPED_EXE` | The path of your own program. Its pictures replace the grey ones. |
 
 The pictures are written once. Delete `build\vs\retail` to write them again.
 
@@ -54,12 +54,11 @@ The pictures are written once. Delete `build\vs\retail` to write them again.
 
 [Heroes3.props](../src/Heroes3.props) holds the settings of all projects.
 
-The project `Platform` ([src/Platform/Windows](../src/Platform/Windows)) has
-every call to Windows, DirectDraw and the sound, movie and mouse libraries. The
-game and the editors link it. It is the only project with the headers of those
-libraries on its include path, and it compiles for `__cdecl`, which its
-functions name with `PLATFORM_CALL`, because the game itself is compiled for
-`__fastcall`.
+The project `Platform` ([src/Platform/Editors](../src/Platform/Editors)) has
+the calls to Windows that the shared sources make through `include/Platform`:
+files, notices, the Microsoft runtime's random numbers and clock. The editors
+link it. It compiles for `__cdecl`, which its functions name with
+`PLATFORM_CALL`.
 
 **Floating point.** Visual C++ 6.0 computes on the x87 with 53 bits. The
 projects use `/arch:IA32 /fp:precise`, which does the same. A test program
@@ -89,8 +88,8 @@ statement.
 in the sources depends on that. After such a fault the program ends without
 cleaning up.
 
-**Errors.** `new` returns `NULL` when there is no memory, as before: the
-game links `nothrownew.obj`, and MFC has its own `new`.
+**Errors.** `new` returns `NULL` when there is no memory, as before: MFC has
+its own `new`.
 [invalid_parameter.cpp](../src/invalid_parameter.cpp) lets runtime functions
 return an error for a bad argument. Without it the program would end.
 
@@ -102,20 +101,9 @@ library are off, because the original reads past the end of some vectors.
 redirect files that a user without administrator rights writes to the game
 folder.
 
-**DirectPlay.** The current Windows SDK has no DirectPlay headers.
-[vendor/directplay-6.1](../vendor/directplay-6.1/README.md) replaces them.
-
-**Network messages.** Two messages send whole `hero` records. A hero contains
-a `std::string`, which has 24 bytes in the new library instead of 16.
-`THeroRecord` in [hero.h](../include/Game/hero.h) keeps the size of the
-message.
-
 **Mistakes of the original.** Some read memory outside a table or before it is
 set, so the result depends on the compiler. For example:
 
-- The computer's value for Hypnotize reads behind the battlefield's hexes.
-- The first hero of a campaign with a choice of heroes is read from before
-  the list until the player clicks a choice.
 - The random map generator uses an unset rule for an object without a
   relative in the object table.
 

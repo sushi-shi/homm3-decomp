@@ -1,18 +1,21 @@
 # Porting
 
-New World is moving the game from Win32 to other hosts: Linux, the
-browser (wasm32) and the Mac, maybe Android later. Each port must
-play the same game as Complete. That means the same random sequence,
-file formats, saved games and network messages. The Win32 builds (VC6
-and clang-cl) stay as they are.
+New World is one game for every system: Windows, Linux, the Mac and the
+browser (wasm32), maybe Android later. It is the same program everywhere,
+over SDL3 and FFmpeg, and it must play the same game as Complete. That
+means the same random sequence, file formats, saved games and network
+messages. Nothing of the original's layer over DirectDraw, Miles, Smacker,
+Bink and Immersion's library is left, and no build of the game needs VC6.
+The programs are 64-bit; only the browser's wasm32 has 32-bit pointers.
 
-The whole game builds and runs on Linux, in 32 and 64 bits, and in the
-browser (wasm32, [The browser](#the-browser)). [The Mac](#the-mac) gets
-the 64-bit program. It reaches the main menu, plays a
-scenario, saves and loads games, and plays its sound, music and Smacker
-and Bink movies, through SDL3 and FFmpeg. It switches between English and
-the [languages](localization.md) of the player's localized releases from
-System Options. Multiplayer is not available.
+The game reaches the main menu, plays a scenario, saves and loads games,
+and plays its sound, music and Smacker and Bink movies. It switches
+between English and the [languages](localization.md) of the player's
+localized releases from System Options. Multiplayer is not available.
+
+The map editor and the campaign editor are MFC programs. They stay
+Windows programs, built by VC6 or clang-cl (`-DHOMM3_EDITORS=ON`,
+[Visual Studio](visual-studio.md)), and share the game's sources.
 
 ## Layering
 
@@ -20,59 +23,63 @@ System Options. Multiplayer is not available.
 include/Platform/            the interface that the game, the resource manager and the editors call
 include/Platform/Win32Shim/  DirectPlay and Windows Sockets, not implemented, and the Microsoft runtime's names
 
-src/Platform/Windows/        that interface over Windows, DirectDraw, Miles, Smacker, Bink and Immersion's library
-src/Platform/         that interface everywhere else (C++17): the window, clock, files, sound and movies
+src/Platform/                that interface for the game (C++17): the window, clock, files, sound and movies
   Sdl3/                      the window, screen, input and sound output through SDL3
   Ffmpeg/                    Smacker, Bink and MP3 through FFmpeg
   Posix/                     files and the program's entry
   Win32Shim/                 the answers of the two network libraries, and the runtime's functions
-  Absent.cpp                 the parts of the interface that have nothing to do outside Windows
-  System.h                   what Linux, the Mac and the browser each do in a way of their own
-src/Platform/Linux/          that for Linux
-src/Platform/Mac/            that for the Mac, and what the application says about itself
-src/Platform/Web/            that for the browser: its turns, fibers, reads of the installed game
-src/Platform/Desktop/        what Linux and the Mac have in common
+  System.h                   what Windows, Linux, the Mac and the browser each do in a way of their own
+  Windows/                   that for Windows, and the few POSIX names MinGW-w64 lacks
+  Linux/                     that for Linux
+  Mac/                       that for the Mac, and what the application says about itself
+  Web/                       that for the browser: its turns, fibers, reads of the installed game
+  Desktop/                   what Windows, Linux and the Mac have in common
+  Editors/                   the seven files of the interface that the two editors call, over Windows' own calls
 
 web/                         the browser build's page, its JavaScript library, a server and the test
-tests/posix/                 tests of these builds, and the gameplay replays
+tests/posix/                 tests of the game, and the gameplay replays
 tools/mac/build.sh           the Mac application with its libraries
-cmake/posix.cmake            the builds other than Windows (HOMM3_PLATFORM=Linux, Mac or Web)
+tools/windows/build.sh       the Windows program, cross-compiled on a Mac
+cmake/game.cmake             the game's build (HOMM3_PLATFORM=Windows, Linux, Mac or Web)
 ```
 
-### One library for each platform
+### One layer, and a folder for each system
 
-The build names its platform, and that selects the library `Platform`.
-Everything else is built on the same interface and does not ask where it
+The build names its system, and that adds one folder to the library
+`Platform`. Everything else is the same code and does not ask where it
 runs:
 
 ```text
-     game, resource manager, editors
-             include/Platform
-      +-------------+-------------+
-      |                         Hosted
-      |                        System.h
-      |                 +---------+--------+
-   Windows            Linux      Mac      Web
-                        +-Desktop-+
+            game, resource manager
+               include/Platform
+                 src/Platform
+                   System.h
+      +---------+-----+-----+--------+
+   Windows    Linux        Mac      Web
+      +-------Desktop-------+
 ```
 
-[System.h](../src/Platform/System.h) lists the differences between Linux,
-the Mac and the browser: how the program waits, how the game's threads
-take turns, where the player's files and the installed game are, how a
-file name is spelled, the kind of window, and what a crash leaves behind.
-Each folder defines all of it, and its `Platform.cmake` holds what the
-build does differently: libraries, compiler options, and how the program
-is packed. A new platform is a new folder. A `#if` for a system belongs
-in none of the other files. Four have one: `msvcrt.h`, which stands in
-for the Microsoft runtime where there is none, the resource scripts of the
-two editors, where Microsoft's compiler wrote it, and the `pcx.h` of the
-Victor library, whose records hold Windows handles.
+[System.h](../src/Platform/System.h) lists the differences between the
+systems: how the program waits, how the game's threads take turns, where
+the player's files and the installed game are, how a file name is
+spelled, the kind of window, and what a crash leaves behind. Each folder
+defines all of it, and its `Platform.cmake` holds what the build does
+differently: libraries, compiler options, and how the program is packed.
+A new system is a new folder. A `#if` for a system belongs in none of the
+other files. Four have one: `msvcrt.h`, which stands in for the Microsoft
+runtime where there is none, the resource scripts of the two editors,
+where Microsoft's compiler wrote it, and the `pcx.h` of the Victor
+library, whose records hold Windows handles in the editors.
 
-Shared game code is still built by VC6 and stays VC6-era C++, and so does
-`src/Platform/Windows`. The types the interface takes from the system,
-such as `RECT`, are in the `PlatformTypes.h` of `Windows/include` and
-`Hosted/include`; the build puts one of the two on the include path.
-Files that only the other builds compile use C++17.
+The two editors compile the shared sources with VC6, so shared code stays
+VC6-era C++. They do not use `src/Platform`: `src/Platform/Editors` has
+the files of the interface that they call (files, notices, the Microsoft
+runtime's random numbers and clock, the debug build's reports) over
+Windows' own calls. The types the interface takes from the system, such
+as `RECT`, are in the `PlatformTypes.h` of `src/Platform/include` for the
+game and of `src/Platform/Editors/include` for the editors; the build
+puts one of the two on the include path. Files that only the game
+compiles use C++17.
 
 - [File.h](../include/Platform/File.h): `platform::openFile` and
   `platform::resolvePath` for game paths (below).
@@ -328,11 +335,11 @@ HOMM3_DATA=/path/to/Heroes3 nix run .#linux -- -j4
 ```
 
 This configures, builds and tests the `linux` preset in `build/linux`
-with nixpkgs' i686 Clang, SDL3 and FFmpeg. Arguments go to the build
-step. Clang is also the compiler of the browser build, and GCC has no
-switch for its warning on the game's narrow enum bit-fields. Without
-Nix, use a multilib Clang, i686 SDL3 3.4 and FFmpeg development files,
-and CMake 3.20 or newer:
+with nixpkgs' Clang, SDL3 and FFmpeg. Arguments go to the build step.
+Clang is also the compiler of the Windows and browser builds, and GCC has
+no switch for its warning on the game's narrow enum bit-fields. Without
+Nix, use Clang, SDL3 3.4 and FFmpeg development files, and CMake 3.20 or
+newer:
 
 ```sh
 nix develop .#linux                 # or a host with them
@@ -359,16 +366,8 @@ the player, and keeps the answer in `~/.config/homm3/installed-game`,
 where `nix run .#play` keeps it too. It checks that the archives of
 Complete are there and names the missing ones. A replay never asks.
 
-The `linux` preset is the 32-bit build. Its records and pointers have the
-sizes of the original, so it is the reference for the others. `linux64`
-is the same for x86_64, in `build/linux64`:
-
-```sh
-HOMM3_DATA=/path/to/Heroes3 nix run .#linux64 -- -j4
-```
-
-CMake builds for the compiler's own pointer size. `-DHOMM3_32BIT=ON` adds
-`-m32` on a 64-bit compiler and stops if that cannot link.
+The program is 64-bit. The records that maps and saved games hold keep
+the sizes and offsets of the original (`tests/record_layouts.cpp`).
 
 The game sources are compiled with `-fsigned-char
 -fwrapv -fno-strict-aliasing`, Microsoft's extensions (for the `i64`
@@ -462,20 +461,37 @@ pictures of the window drawn by [homm3_window](../tests/posix/window.cpp),
 not the program. The game's files cannot go there, so the gameplay tests
 run on Linux, in 64 bits.
 
-## Windows over SDL3
+## Windows
 
-`HOMM3_PLATFORM=WindowsSdl3` builds the port for 64-bit Windows: the same
-SDL3, FFmpeg and `Hosted` layer as Linux and the Mac, in one program that needs
-no other file. The builds over DirectDraw stay the original's.
+```sh
+nix build .#windows                 # result/bin/Heroes III.exe
+nix run . -- game                   # the same, copied to build/windows
+```
 
-`tools/windows/build.sh` makes it on a Mac with llvm-mingw.
-[src/Platform/WindowsSdl3](../src/Platform/WindowsSdl3) holds what is Windows'
-own: folders, crash reports and the few POSIX names that MinGW-w64 lacks. The
-program's manifest makes the names of files UTF-8, which needs Windows 10 1903.
-A host path has its drive below the root for the game, `/C:/Games`, since
-`C:\HEROES3` is the game's own folder.
+Windows gets the same program as Linux and the Mac, for 64-bit processors:
+`HOMM3_PLATFORM=Windows` with a MinGW-w64 toolchain
+([cmake/mingw-w64.cmake](../cmake/mingw-w64.cmake)). The flake
+cross-compiles it on Linux with a pinned release of llvm-mingw (Clang and
+its C++ library, the compiler family of the other builds) and links SDL3
+and a small FFmpeg statically, so the result is one `Heroes III.exe` that
+needs no other file but the installed game. The build fails if the
+program imports a library that is not part of Windows.
+`tools/windows/build.sh` makes the same program on a Mac.
 
-It has been run in Wine only. Network play is not available, as on Linux.
+[src/Platform/Windows](../src/Platform/Windows) holds what is Windows'
+own: folders, the timer, crash reports and the few POSIX names that
+MinGW-w64 lacks. The program's manifest makes the names of files UTF-8,
+which needs Windows 10 1903 or later. A host path has its drive below the
+root for the game, `/C:/Games`, since `C:\HEROES3` is the game's own
+folder. Put the program anywhere, for example into the game's folder
+beside `HEROES3.EXE`, which it does not replace.
+
+It has been run in Wine only, in a window on a virtual display: the
+gameplay replays give the same screenshots, the same mix of sound and the
+same saved games as the Linux build, byte for byte. Wine does not pass
+`SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` on to a Windows program, so a run
+there cannot use SDL's dummy drivers. Network play is not available, as on
+the other systems.
 
 ## The browser
 
@@ -1216,8 +1232,7 @@ ASAN_OPTIONS=halt_on_error=0:detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1:hal
   build/linux-asan/Game/heroes3
 ```
 
-AddressSanitizer and UndefinedBehaviorSanitizer, 32-bit, reporting and
-going on. Alignment is not checked: the game's records are packed to
+AddressSanitizer and UndefinedBehaviorSanitizer, reporting and going on. Alignment is not checked: the game's records are packed to
 their file layouts. Findings and what the port does about them:
 
 | Report | Where | Disposition |
@@ -1423,9 +1438,10 @@ Windows path needs it; each keeps the Windows behaviour.
 
 ## Open questions
 
-- How long must `new-world` compile with VC6? Shared code is still
-  C++98 with VC6's library: `std::auto_ptr`, `throw()` specifications and
-  iterator assumptions. libc++ (Emscripten, the Android NDK) removes
+- The game no longer compiles with VC6, but the two editors do, and they
+  share its sources. Shared code is therefore still C++98 with VC6's
+  library: `std::auto_ptr`, `throw()` specifications and iterator
+  assumptions. libc++ (Emscripten, the Android NDK) removes
   `auto_ptr` in C++17 unless `_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR` is
   defined, which the browser build does.
 - Case matching covers ASCII letters only. Localized installations with

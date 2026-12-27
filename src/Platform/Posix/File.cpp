@@ -59,33 +59,46 @@ std::string join(const std::string& directory, const std::string& name)
 
 enum class Match { Found, Missing, Ambiguous };
 
-// Names the entry of directory that is spelled like name. The exact
-// spelling wins; otherwise exactly one entry may differ in case.
-Match findEntry(const std::string& directory, const std::string& name, std::string& entry)
+// Names the entry that directory lists under name. The exact spelling
+// wins; otherwise exactly one entry may differ in case.
+Match listedEntry(const std::string& directory, const std::string& name, std::string& entry)
 {
-    if (exists(join(directory, name))) {
-        entry = name;
-        return Match::Found;
-    }
-
     DIR* listing = opendir(directory.empty() ? "." : directory.c_str());
     if (!listing)
         return Match::Missing;
     i32 matches = 0;
+    bool exact = false;
     std::string match;
     while (const dirent* item = readdir(listing)) {
-        if (equalIgnoringAsciiCase(name, item->d_name)) {
+        if (name == item->d_name)
+            exact = true;
+        else if (equalIgnoringAsciiCase(name, item->d_name)) {
             match = item->d_name;
             ++matches;
         }
     }
     closedir(listing);
+    if (exact) {
+        entry = name;
+        return Match::Found;
+    }
     if (matches > 1)
         return Match::Ambiguous;
     if (matches == 0)
         return Match::Missing;
     entry = match;
     return Match::Found;
+}
+
+// Names the entry of directory that is spelled like name. A name that
+// opens as it is needs no listing.
+Match findEntry(const std::string& directory, const std::string& name, std::string& entry)
+{
+    if (exists(join(directory, name))) {
+        entry = name;
+        return Match::Found;
+    }
+    return listedEntry(directory, name, entry);
 }
 
 // A game path taken apart: a host path from the host's root, or the
@@ -204,13 +217,18 @@ bool spellHost(const Parsed& parsed, std::string& result)
 }
 
 // The installed game's spelling of a folder, for creating the same one in
-// the player's folder.
+// the player's folder: the name as the folder above lists it, because a
+// system whose file names ignore case opens it under any spelling.
 std::string installedSpelling(const std::vector<std::string>& components)
 {
     std::string spelled;
     spellIn(platform::host::dataRoot(), components, spelled);
-    std::string::size_type slash = spelled.rfind('/');
-    return slash == std::string::npos ? spelled : spelled.substr(slash + 1);
+    const std::string::size_type slash = spelled.rfind('/');
+    if (slash == std::string::npos)
+        return spelled;
+    std::string entry = spelled.substr(slash + 1);
+    listedEntry(spelled.substr(0, slash), entry, entry);
+    return entry;
 }
 
 std::string spellForWriting(const Parsed& parsed, bool createFolders)

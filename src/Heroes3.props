@@ -4,8 +4,6 @@
   <PropertyGroup>
     <!-- 1 turns on the fixes in docs/optional-fixes.md. -->
     <Homm3FixBugs Condition="'$(Homm3FixBugs)' == ''">0</Homm3FixBugs>
-    <!-- 1 asks for the game CD, see docs/disc.md. -->
-    <Homm3CheckGameDisc Condition="'$(Homm3CheckGameDisc)' == ''">0</Homm3CheckGameDisc>
     <Homm3Root>$(MSBuildThisFileDirectory)..\</Homm3Root>
     <OutDir>$(Homm3Root)build\vs\</OutDir>
     <IntDir>$(Homm3Root)build\vs\obj\$(MSBuildProjectName)\</IntDir>
@@ -31,7 +29,7 @@
       <!-- _HAS_*: std::auto_ptr, std::not1 and the like, which C++17 dropped.
            _MSVC_STL_HARDENING: the original reads past the end of some vectors
            and bit sets. The checks would end the program there. -->
-      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_HAS_AUTO_PTR_ETC=1;_HAS_DEPRECATED_NEGATORS=1;_SILENCE_CXX17_NEGATORS_DEPRECATION_WARNING;_MSVC_STL_HARDENING=0;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;WINVER=0x0A00;_WIN32_WINNT=0x0A00;HOMM3_FIX_BUGS=$(Homm3FixBugs);HOMM3_CHECK_GAME_DISC=$(Homm3CheckGameDisc);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;_HAS_AUTO_PTR_ETC=1;_HAS_DEPRECATED_NEGATORS=1;_SILENCE_CXX17_NEGATORS_DEPRECATION_WARNING;_MSVC_STL_HARDENING=0;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;WINVER=0x0A00;_WIN32_WINNT=0x0A00;HOMM3_FIX_BUGS=$(Homm3FixBugs);%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
 </Project>
