@@ -8472,6 +8472,10 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
     return true;
 }
 
+// Retail bug: on the save screen no saved game is selected while the typed
+// name belongs to none. Ctrl+Delete then asks about whatever lies in memory
+// before the list, often an empty name, and Yes crashes the game. In the name
+// field Delete alone only edits the name.
 VA(0x0058dfb0, 0x320)
 DC_ADDRESS(0x145120, 0x6)
 MAC_ADDRESS(0x185dac, 0x258)

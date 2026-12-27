@@ -217,6 +217,11 @@ branch can fix some of them with a build option. A second page lists
 - **Player handicaps are never saved.** The colors are written twice
   instead, and after loading nobody has a handicap.
   (`SGameSetupOptions::save`, [game.cpp](../src/Game/game.cpp))
+- **Ctrl+Delete on the save screen can crash the game.** It deletes the
+  selected game, but nothing is selected while the name you typed belongs to
+  no saved game. The game then asks about an empty or garbled name and
+  crashes if you say yes. (`OnDeleteFile`,
+  [singleselectionwindow.cpp](../src/Game/singleselectionwindow.cpp))
 
 ## Random maps
 
