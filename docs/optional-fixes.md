@@ -120,6 +120,12 @@ or sent to a peer.
 | --- | --- | --- | --- |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
 
+## Campaign editor
+
+| Fix | Trigger | Off | On |
+| --- | --- | --- | --- |
+| Generated hero's bonus | Give a scenario a starting bonus for the generated hero, then [read its map again](../src/CampaignEditor/Campaign.cpp) with Refresh. | Drops the bonus. | Keeps it as long as the map generates a hero for that player. |
+
 ## VC6 object lifetimes
 
 Clang always uses the corrected lifetimes. With fixes enabled, VC6 uses
