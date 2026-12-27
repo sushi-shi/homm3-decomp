@@ -112,6 +112,9 @@ void TResourcePropsGeneralPage::OnOK()
 
 // A typed 0 switches to a random quantity; a quantity over the maximum is
 // lowered to it.
+//
+// Retail bug: showing the random quantity puts the message back too, as on the
+// monster's page.
 VA(0x004b2d6f, 0xbd)
 void TResourcePropsGeneralPage::OnKillFocusQuantityEdit()
 {

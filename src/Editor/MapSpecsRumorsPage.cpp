@@ -83,6 +83,10 @@ BOOL TMapSpecsRumorsPage::OnInitDialog()
     return TRUE;
 }
 
+// List the new rumor and select it.
+//
+// Retail bug: the Edit and Remove buttons do not hear of this selection. If
+// they were off they stay off until a rumor is clicked.
 VA(0x00474d83, 0x134)
 void TMapSpecsRumorsPage::OnAddRumorButton()
 {

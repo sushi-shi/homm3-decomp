@@ -118,6 +118,10 @@ void THeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
 // takes digits only; an uncustomized experience shows the identity's
 // default (0 for a random hero), disabled. The patrol combo selects the
 // hero's radius.
+//
+// Retail bug: the search for the radius has no end. A radius over 10, which
+// only another program's map can have, freezes the editor. Most lists of the
+// property dialogs are searched like this.
 VA(0x0044f9df, 0x375)
 BOOL THeroPropsGeneralPage::OnInitDialog()
 {
@@ -193,6 +197,10 @@ void THeroPropsGeneralPage::OnOK()
 
 // Customizing shows the custom experience kept so far; uncustomizing drops
 // it and shows the default, disabled.
+//
+// Retail bug: that default is the one of the hero that the page opened with.
+// If another hero was picked since, the page shows the wrong hero's
+// experience until the identity changes again.
 VA(0x0044fe64, 0x11e)
 void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
 {
@@ -486,6 +494,10 @@ void TIdentifiedHeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
 //
 // The portrait spin counts the version's portraits one at a time; before
 // Armageddon's Blade only the default gender can be chosen.
+//
+// Retail bug: a hero who opens with a blank custom name does not hold OK off,
+// as a town does. A name that is typed then takes the sheet's count below
+// zero, and OK stays enabled when the name is blank again.
 //
 // Evidence: The rectangles belong to the portrait bitmap setup, whose
 // client DC is released before _setPortrait and the control updates after

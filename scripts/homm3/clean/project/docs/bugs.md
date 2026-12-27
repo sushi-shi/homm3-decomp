@@ -249,6 +249,36 @@ branch can fix some of them with a build option. A second page lists
 - **The campaign editor damages Restoration of Erathia campaigns.** It
   writes fields that it does not expect when it reads the file again.
   (`saveCampaign`, [CampaignDoc.cpp](../src/CampaignEditor/CampaignDoc.cpp))
+- **A scenario loses a starting bonus when its map is read again:** the bonus
+  for the hero that the map generates at the main town. (`setMap`,
+  [Campaign.cpp](../src/CampaignEditor/Campaign.cpp))
+- **The editor can freeze when you open a town's garrison page.** This happens
+  if you changed the visiting hero in the same window before. Everything since
+  the last save is lost. (`TTownPropsGarrisonPage`,
+  [TownPropsGarrisonPage.cpp](../src/Editor/TownPropsGarrisonPage.cpp))
+- **A map cannot be saved after its underground was deleted** if a main town or
+  a victory or loss condition was down there and you had looked at the page with
+  that setting before. The editor reads freed memory and crashes, or nothing
+  happens. A player who had everything underground stays a player of the map.
+  (`OnOK`, [MapSpecsGeneralPage.cpp](../src/Editor/MapSpecsGeneralPage.cpp))
+- **Obstacles can be lost without a question.** The map does not count as
+  changed after you fill an area with obstacles. Close the editor right away,
+  and it does not ask whether to save. (`OnToolsObstaclesPlace`,
+  [MapView.cpp](../src/Editor/MapView.cpp))
+- **Another owner for a town or a hero undoes other settings of the map.**
+  Random dwellings that take the type of a random town are no longer linked to
+  it, and quests to defeat the hero are cleared. If you choose the old owner
+  again, the links and quests stay lost, and so does the main town.
+  (`setTownOwner`, `setHeroOwner`, [GameMap.cpp](../src/Editor/GameMap.cpp))
+- **Lord Haart comes back to maps of the expansions.** The Knight of the first
+  game becomes available if you look at the heroes in the map's specifications
+  and press OK. A player can then start with him or hire him. (`OnOK`,
+  [MapSpecsAvailableHeroesPage.cpp](../src/Editor/MapSpecsAvailableHeroesPage.cpp))
+- **The quantity 0 for a monster or a resource undoes other changes.** It stands
+  for a random quantity. When you leave its field, a message, disposition or
+  check that you have just entered is gone. (`OnKillFocusQuantityEdit`,
+  [MonsterPropsGeneralPage.cpp](../src/Editor/MonsterPropsGeneralPage.cpp),
+  [ResourcePropsGeneralPage.cpp](../src/Editor/ResourcePropsGeneralPage.cpp))
 - **Changes to a hero's custom spells are lost** if you clear the
   "customize" box and tick it again. The artifacts page keeps them. (`OnCustomizeCheck`,
   [HeroPropsSpellsPage.cpp](../src/Editor/HeroPropsSpellsPage.cpp))
@@ -262,3 +292,22 @@ branch can fix some of them with a build option. A second page lists
 - **The Cage of Warlords and the Blood Obelisk have each other's name.**
   (`InitializeTownTypeTraitsTable`,
   [TownTypeTraits.cpp](../src/Editor/TownTypeTraits.cpp))
+- **A new rumor cannot be edited or removed at once.** It is selected, but the
+  buttons stay gray until you click on a rumor. (`OnAddRumorButton`,
+  [MapSpecsRumorsPage.cpp](../src/Editor/MapSpecsRumorsPage.cpp))
+- **A click on the gray "Computer" box** of a player changes nothing there, but
+  sets the behavior to random. (`OnComputerPlayableCheck`,
+  [MapSpecsPlayerSpecsPage.cpp](../src/Editor/MapSpecsPlayerSpecsPage.cpp))
+- **The map counts as changed after Cancel** in its specifications if you
+  changed a hero's properties there. The hero is as before.
+  (`OnToolsMapSpecifications`, [MapView.cpp](../src/Editor/MapView.cpp))
+- **The editor shows another hero's experience** if you pick another hero and
+  then clear the "customize" box of the experience. It saves the right one.
+  (`OnCustomizeExperienceCheck`,
+  [HeroPropsGeneralPage.cpp](../src/Editor/HeroPropsGeneralPage.cpp))
+- **Maps made with other programs** can have settings that the editor does not
+  offer. It freezes when you open the page with one, such as a patrol radius
+  over 10. OK also accepts a hero with a blank name or an army without
+  creatures, a hero whom nobody may hire and a quest with a blank text, if they
+  were like that before. (`OnInitDialog`,
+  [HeroPropsGeneralPage.cpp](../src/Editor/HeroPropsGeneralPage.cpp))

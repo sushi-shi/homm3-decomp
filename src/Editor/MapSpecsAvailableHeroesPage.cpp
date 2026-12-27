@@ -81,6 +81,13 @@ BOOL TMapSpecsAvailableHeroesPage::OnInitDialog()
     return TRUE;
 }
 
+// Take the checks for the map's mask of disabled heroes.
+//
+// Retail bug: the heroes who are not listed, because the map's version does
+// not have them, are no longer disabled. In the maps of the expansions Lord
+// Haart, the Knight of the first game, becomes available that way. If the
+// general page has just raised a map of the first game, the heroes of the
+// campaigns do too.
 VA(0x00470873, 0xbe)
 void TMapSpecsAvailableHeroesPage::OnOK()
 {

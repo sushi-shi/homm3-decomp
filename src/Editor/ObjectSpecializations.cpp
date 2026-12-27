@@ -228,17 +228,21 @@ void TMine::initializeTypeTraitsTable()
     }
 }
 
+// Evidence: Loki's editor asserts MINE or LIGHTHOUSE in both constructors,
+// MINE in TAbandonedMine's and GARRISON in TGarrison's. Restoration of Erathia
+// has no other types. ABANDONED_MINE and GARRISON2 came with Armageddon's
+// Blade, whose shipped maps place them.
 VA(0x0048de19, 0x70)
 TMine::TMine(const TObjectType& objType, TPlayer owner) : TGameObject(objType), TFlaggableObject(objType, owner)
 {
-    assert(objType.getType() == MINE || objType.getType() == LIGHTHOUSE);
+    assert(objType.getType() == MINE || objType.getType() == ABANDONED_MINE || objType.getType() == LIGHTHOUSE);
 }
 
 VA(0x0048de89, 0x73)
 TMine::TMine(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version)
 {
-    assert(objType.getType() == MINE || objType.getType() == LIGHTHOUSE);
+    assert(objType.getType() == MINE || objType.getType() == ABANDONED_MINE || objType.getType() == LIGHTHOUSE);
 }
 
 VA(0x0048defc, 0x6a)
@@ -256,14 +260,16 @@ VA(0x0048df90, 0x77)
 TAbandonedMine::TAbandonedMine(const TObjectType& objType)
     : TGameObject(objType), TMine(objType, ePlayerNone), _m_abPotentialResource(_s_kabDefaultPotentialResource)
 {
-    assert(objType.getType() == MINE && objType.getExtra() == kNumGameResourceTypes);
+    assert((objType.getType() == MINE || objType.getType() == ABANDONED_MINE)
+           && objType.getExtra() == kNumGameResourceTypes);
 }
 
 VA(0x0048e007, 0xd1)
 TAbandonedMine::TAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TMine(objType, ePlayerNone)
 {
-    assert(objType.getType() == MINE && objType.getExtra() == kNumGameResourceTypes);
+    assert((objType.getType() == MINE || objType.getType() == ABANDONED_MINE)
+           && objType.getExtra() == kNumGameResourceTypes);
     if (version < MAP_FORMAT_ABANDONED_MINE_RESOURCES) {
         _m_abPotentialResource = _s_kabDefaultPotentialResource;
         signed char aReserved[kNumOldAbandonedMineReserved];
@@ -345,7 +351,7 @@ VA(0x0048e34a, 0xe7)
 TGarrison::TGarrison(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version)
 {
-    assert(objType.getType() == GARRISON);
+    assert(objType.getType() == GARRISON || objType.getType() == GARRISON2);
     if (version < MAP_FORMAT_GARRISON_DATA)
         return;
     setArmy(TArmy(pIStream, version));
@@ -461,11 +467,15 @@ void TTreasure::read(TRawIStream* pIStream, int version)
     *pIStream >> aReserved;
 }
 
+// Only the messages of a Restoration of Erathia map are limited to
+// s_kMaxMessageLen; its readers and the dialog see to that.
+//
 // Evidence: Folded by /OPT:ICF onto TSign::setText (0x48f0c7), which every
-// other unit's call reaches.
+// other unit's call reaches. Loki's editor asserts the limit here, as it does
+// in TMonster::setMessage. It is the editor of Restoration of Erathia; Dawn of
+// War and other shipped maps of the expansions have longer messages.
 void TTreasure::setMessage(const std::string& newMessage)
 {
-    assert(newMessage.size() <= s_kMaxMessageLen);
     _m_message = newMessage;
 }
 

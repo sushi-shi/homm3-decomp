@@ -391,6 +391,10 @@ BOOL TMapSpecsPlayerSpecsPage::OnInitDialog()
     return TRUE;
 }
 
+// Store the players in the map being edited.
+//
+// Retail bug: they may name main towns of an underground that the general page
+// has just deleted (TMapSpecsGeneralPage::OnOK).
 VA(0x00473fa0, 0x71)
 void TMapSpecsPlayerSpecsPage::OnOK()
 {
@@ -479,6 +483,9 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
 
 // The behaviour applies only to a computer-playable player; turning it on
 // selects the behaviour whose item data is 0, random.
+//
+// Retail bug: the check is always gray and a click does not change it, but
+// the click still sets the behaviour to random.
 VA(0x0047429d, 0xc8)
 void TMapSpecsPlayerSpecsPage::OnComputerPlayableCheck()
 {

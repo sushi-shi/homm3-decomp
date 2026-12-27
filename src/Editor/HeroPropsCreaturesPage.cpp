@@ -84,6 +84,11 @@ void THeroPropsCreaturesPage::OnDestroy()
     CPropertyPage::OnDestroy();
 }
 
+// Show the hero's army, disabled unless it is customized.
+//
+// Retail bug: a hero who opens with a custom army without a creature does not
+// hold OK off. The first creature chosen then takes the sheet's count below
+// zero, and OK stays enabled when the army is empty again.
 VA(0x0044f2dc, 0x112)
 BOOL THeroPropsCreaturesPage::OnInitDialog()
 {
