@@ -3,8 +3,6 @@
 // campaign's texts. CampaignFile.cpp reads and writes the files.
 #include "CampaignEditor/common.h"
 
-#include <filesystem>
-
 #include "Editor/FormattedStdString.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignDoc.h"
@@ -42,12 +40,6 @@ void showFailure(const string& pathName, const TFileFailure& failure)
     showMessage(getShownName(pathName) + string(failure.what()).substr(pathName.size()));
 }
 
-bool isReadOnly(const string& pathName)
-{
-    error_code error;
-    const filesystem::file_status status = filesystem::status(filesystem::u8path(platform::systemPathOf(pathName)), error);
-    return filesystem::exists(status) && (status.permissions() & filesystem::perms::owner_write) == filesystem::perms::none;
-}
 }
 
 // A new campaign is made for this campaign map unless the new campaign
@@ -198,9 +190,10 @@ bool TCampaignDoc::OnSaveDocument(const string& pathName)
     return true;
 }
 
+// A campaign whose file is read-only or gone gets a new one.
 bool TCampaignDoc::_save()
 {
-    if (_m_pathName.empty() || isReadOnly(_m_pathName))
+    if (_m_pathName.empty() || !platform::fileIsWritable(_m_pathName.c_str()))
         return _saveAs();
     if (!OnSaveDocument(_m_pathName))
         return false;

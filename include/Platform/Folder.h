@@ -39,6 +39,11 @@ bool PLATFORM_CALL deleteFile(const char* path);
 // Whether the file is one of the installed game's, which the game only reads.
 bool PLATFORM_CALL fileIsInstalled(const char* path);
 
+// Whether the file is there and may be changed: it is not one of the installed
+// game's, and nobody made it read-only. A new file can take the place of any
+// other, so a program that respects this asks first.
+bool PLATFORM_CALL fileIsWritable(const char* path);
+
 // Makes a file in the player's folder, if it is not there, and holds it until
 // the program ends. False if a program holds it already: two that would write
 // the same files agree in this way who does.

@@ -179,11 +179,12 @@ static bool saveMap(TMapDoc* pDoc, const std::string& pathName)
     }
 }
 
-// The installed game is only read, so its maps get a new file.
+// The installed game is only read, so its maps get a new file. So do those
+// whose file is read-only or gone.
 bool saveMapDocument(TMapDoc* pDoc)
 {
     const std::string pathName = pDoc->getPathName();
-    if (pathName.empty() || platform::fileIsInstalled(pathName.c_str()))
+    if (pathName.empty() || !platform::fileIsWritable(pathName.c_str()))
         return saveMapDocumentAs(pDoc);
     return saveMap(pDoc, pathName);
 }

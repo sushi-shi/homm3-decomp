@@ -117,6 +117,15 @@ bool platform::fileIsInstalled(const char* path)
     return !file.empty() && std::mismatch(root.begin(), root.end(), file.begin(), file.end()).first == root.end();
 }
 
+bool platform::fileIsWritable(const char* path)
+{
+    namespace fs = std::filesystem;
+    const std::optional<std::string> found = files::forReading(path);
+    std::error_code error;
+    return found && !fileIsInstalled(path)
+        && (fs::status(*found, error).permissions() & fs::perms::owner_write) != fs::perms::none;
+}
+
 bool platform::holdFile(const char* path)
 {
     return system::holdFile(files::forWriting(path));
