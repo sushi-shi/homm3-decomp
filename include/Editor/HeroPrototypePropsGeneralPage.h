@@ -5,16 +5,16 @@
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSGENERALPAGE_H
 
-#include <memory>
+#include <string>
+#include <vector>
 
 #include "fixed_ints.h"
-#include "autoarrayptr.h"
-#include "Editor/DIBSection.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/Hero.h"
 #include "Editor/Player.h"
 #include "Editor/resource.h"
 
-class THeroPrototypePropsGeneralPage : public CPropertyPage {
+class THeroPrototypePropsGeneralPage : public dialogs::Page {
 public:
     // The sheet, told when its OK button may be pressed.
     class TParentSheet {
@@ -25,34 +25,31 @@ public:
 
     THeroPrototypePropsGeneralPage(TParentSheet* pParentSheet, THeroID heroID, THeroPrototype* pNewPrototype,
                                    const TPlayerMask& playersPresent);
-    virtual ~THeroPrototypePropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_HERO_PROTOTYPE_PROPS_GENERAL, s_kMaxExperience = THero::s_kMaxExperience };
-    CSpinButtonCtrl _m_portraitSpin;
-    CStatic _m_portraitStatic;
-    CEdit _m_nameEdit;
-    CComboBox _m_experienceCombo;
-    CString _m_className;
+    dialogs::Spin& _m_portraitSpin = get<dialogs::Spin>(IDC_PORTRAIT_SPIN);
+    dialogs::Picture& _m_portraitStatic = get<dialogs::Picture>(IDC_PORTRAIT);
+    dialogs::Edit& _m_nameEdit = get<dialogs::Edit>(IDC_NAME_EDIT);
+    dialogs::Combo& _m_experienceCombo = get<dialogs::Combo>(IDC_EXPERIENCE_COMBO);
+    std::string _m_className;
     i32 _m_gender;
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnChangeNameEdit();
-    afx_msg void OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnPlayer1Check();
-    afx_msg void OnPlayer2Check();
-    afx_msg void OnPlayer3Check();
-    afx_msg void OnPlayer4Check();
-    afx_msg void OnPlayer5Check();
-    afx_msg void OnPlayer6Check();
-    afx_msg void OnPlayer7Check();
-    afx_msg void OnPlayer8Check();
-    DECLARE_MESSAGE_MAP()
+    void OnChangeNameEdit();
+    bool OnDeltaposPortraitSpin(i32 position, i32 step);
+    void OnPlayer1Check();
+    void OnPlayer2Check();
+    void OnPlayer3Check();
+    void OnPlayer4Check();
+    void OnPlayer5Check();
+    void OnPlayer6Check();
+    void OnPlayer7Check();
+    void OnPlayer8Check();
 
 private:
     void _setPortrait();
@@ -67,9 +64,7 @@ private:
     i32 _m_portrait;
     TPlayerMask _m_availability;
     i32 _m_numAvailable;
-    TAutoArrayPtr<std::auto_ptr<T16bppDIBSection> > _m_apPortrait;
-    CBitmap _m_portraitBitmap;
-    CButton _m_aPlayerCheck[kNumPlayers];
+    std::vector<dialogs::Button*> _m_aPlayerCheck;
 };
 
 #endif

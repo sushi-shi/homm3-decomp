@@ -10,6 +10,23 @@ add_library(EditorDialogsHeroes STATIC
   src/Editor/ArtifactsDlg.cpp
   src/Editor/EditArtifactDlg.cpp
   src/Editor/EditCreatureStackDlg.cpp
+  src/Editor/HeroPlaceholderPropsDlg.cpp
+  src/Editor/HeroPortrait.cpp
+  src/Editor/HeroPropsArtifactsPage.cpp
+  src/Editor/HeroPropsBiographyPage.cpp
+  src/Editor/HeroPropsCreaturesPage.cpp
+  src/Editor/HeroPropsGeneralPage.cpp
+  src/Editor/HeroPropsPriSkillsPage.cpp
+  src/Editor/HeroPropsSecSkillsPage.cpp
+  src/Editor/HeroPropsSheet.cpp
+  src/Editor/HeroPropsSpellsPage.cpp
+  src/Editor/HeroPrototypePropsArtifactsPage.cpp
+  src/Editor/HeroPrototypePropsBiographyPage.cpp
+  src/Editor/HeroPrototypePropsGeneralPage.cpp
+  src/Editor/HeroPrototypePropsPriSkillsPage.cpp
+  src/Editor/HeroPrototypePropsSecSkillsPage.cpp
+  src/Editor/HeroPrototypePropsSheet.cpp
+  src/Editor/HeroPrototypePropsSpellsPage.cpp
   src/Editor/PrimarySkillsDlg.cpp
   src/Editor/SecondarySkillsDlg.cpp
   src/Editor/SelectArtifactDlg.cpp

@@ -22,17 +22,17 @@ class THeroPropsPriSkillsPage;
 class THeroPropsSecSkillsPage;
 class THeroPropsSpellsPage;
 
-class THeroPropsSheet : public CPropertySheet, private THeroPropsCreaturesPageParentSheet {
+class THeroPropsSheet : public dialogs::Sheet, private THeroPropsCreaturesPageParentSheet {
 public:
-    THeroPropsSheet(LPCTSTR pszCaption, CWnd* pParentWnd, const TGameMap& oldMap, bool bSecondLayer, u32 objID);
+    THeroPropsSheet(const std::string& caption, const TGameMap& oldMap, bool bSecondLayer, u32 objID);
     virtual ~THeroPropsSheet();
 
     bool wasModified() const;
 
-    virtual void onEnableOK();
-    virtual void onDisableOK();
+    void onEnableOK() override;
+    void onDisableOK() override;
 
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 protected:
     // Points the pages at the hero in the map's copy.
@@ -48,8 +48,6 @@ protected:
     THeroPropsArtifactsPage* getPArtifactsPage() { return _m_pArtifactsPage.get(); }
     THeroPropsSpellsPage* getPSpellsPage() { return _m_pSpellsPage.get(); }
 
-    DECLARE_MESSAGE_MAP()
-
 private:
     const THero* _getOldHero() const;
 
@@ -59,81 +57,80 @@ private:
     const THero* _m_pOldHero;
     TGameMap* _m_pNewMap;
     THero* _m_pNewHero;
-    std::auto_ptr<THeroPropsCreaturesPage> _m_pCreaturesPage;
-    std::auto_ptr<THeroPropsPriSkillsPage> _m_pPriSkillsPage;
-    std::auto_ptr<THeroPropsSecSkillsPage> _m_pSecSkillsPage;
-    std::auto_ptr<THeroPropsArtifactsPage> _m_pArtifactsPage;
-    std::auto_ptr<THeroPropsSpellsPage> _m_pSpellsPage;
-    bool _m_bPagesAdded;
+    std::unique_ptr<THeroPropsCreaturesPage> _m_pCreaturesPage;
+    std::unique_ptr<THeroPropsPriSkillsPage> _m_pPriSkillsPage;
+    std::unique_ptr<THeroPropsSecSkillsPage> _m_pSecSkillsPage;
+    std::unique_ptr<THeroPropsArtifactsPage> _m_pArtifactsPage;
+    std::unique_ptr<THeroPropsSpellsPage> _m_pSpellsPage;
     // The number of pages holding OK off.
     i32 _m_disableOKCtr;
 };
 
 class TRandomHeroPropsSheet : public THeroPropsSheet {
 public:
-    TRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner);
+    TRandomHeroPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner);
     virtual ~TRandomHeroPropsSheet();
 
-    virtual i32 DoModal();
+    i32 run() override;
     bool wasModified() const;
 
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
-    std::auto_ptr<TGameMap> _m_pNewMap;
-    std::auto_ptr<TRandomHeroPropsGeneralPage> _m_pGeneralPage;
+    std::unique_ptr<TGameMap> _m_pNewMap;
+    std::unique_ptr<TRandomHeroPropsGeneralPage> _m_pGeneralPage;
 };
 
 class TNonRandomHeroPropsSheet : public THeroPropsSheet, private TIdentifiedHeroPropsGeneralPageParentSheet {
 public:
-    TNonRandomHeroPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner);
+    TNonRandomHeroPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID, bool bAnyAvailableOwner);
     virtual ~TNonRandomHeroPropsSheet();
 
-    virtual i32 DoModal();
+    i32 run() override;
     bool wasModified() const;
 
-    virtual void onEnableOK();
-    virtual void onDisableOK();
-    virtual void onSetHeroID(THeroID heroID);
+    void onEnableOK() override;
+    void onDisableOK() override;
+    void onSetHeroID(THeroID heroID) override;
 
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
     u32 _m_objectID;
-    std::auto_ptr<TGameMap> _m_pNewMap;
+    std::unique_ptr<TGameMap> _m_pNewMap;
     const THero* _m_pOldHero;
     THero* _m_pNewHero;
-    std::auto_ptr<TNonRandomHeroPropsGeneralPage> _m_pGeneralPage;
-    std::auto_ptr<THeroPropsBiographyPage> _m_pBiographyPage;
+    std::unique_ptr<TNonRandomHeroPropsGeneralPage> _m_pGeneralPage;
+    std::unique_ptr<THeroPropsBiographyPage> _m_pBiographyPage;
 };
 
 class TPrisonPropsSheet : public THeroPropsSheet, private TIdentifiedHeroPropsGeneralPageParentSheet {
 public:
-    TPrisonPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID);
+    TPrisonPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual ~TPrisonPropsSheet();
 
-    virtual i32 DoModal();
+    i32 run() override;
     bool wasModified() const;
 
-    virtual void onEnableOK();
-    virtual void onDisableOK();
-    virtual void onSetHeroID(THeroID heroID);
+    void onEnableOK() override;
+    void onDisableOK() override;
+    void onSetHeroID(THeroID heroID) override;
 
-    virtual BOOL OnInitDialog();
+    void onInit() override;
 
 private:
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
     u32 _m_objectID;
-    std::auto_ptr<TGameMap> _m_pNewMap;
+    std::unique_ptr<TGameMap> _m_pNewMap;
     const TPrison* _m_pOldPrison;
     TPrison* _m_pNewPrison;
-    std::auto_ptr<TPrisonPropsGeneralPage> _m_pGeneralPage;
-    std::auto_ptr<THeroPropsBiographyPage> _m_pBiographyPage;
+    std::unique_ptr<TPrisonPropsGeneralPage> _m_pGeneralPage;
+    std::unique_ptr<THeroPropsBiographyPage> _m_pBiographyPage;
 };
 
 #endif
