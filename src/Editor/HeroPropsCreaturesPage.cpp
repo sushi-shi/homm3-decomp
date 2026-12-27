@@ -91,6 +91,10 @@ BOOL THeroPropsCreaturesPage::OnInitDialog()
     if (!bCustomArmy)
         _m_pArmyDlg->EnableWindow(FALSE);
     _m_customizeCheck.SetCheck(bCustomArmy);
+#if HOMM3_FIX_BUGS
+    if (bCustomArmy && _m_pArmyDlg->getNumOccupiedStacks() == 0)
+        _m_pParentSheet->onDisableOK();
+#endif
     return TRUE;
 }
 

@@ -439,6 +439,11 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
 // selects the behaviour whose item data is 0, random.
 void TMapSpecsPlayerSpecsPage::OnComputerPlayableCheck()
 {
+#if HOMM3_FIX_BUGS
+    // The check stays gray whatever the click.
+    if (_m_computerPlayableCheck.GetCheck() == BST_INDETERMINATE)
+        return;
+#endif
     if (!_m_computerPlayableCheck.GetCheck()) {
         if (!_m_humanPlayableCheck.GetCheck()) {
             _m_humanPlayableCheck.SetCheck(BST_CHECKED);
