@@ -75,9 +75,9 @@ function(homm3_game_cpp target)
     $<$<CXX_COMPILER_ID:Clang,AppleClang>:-ffp-eval-method=double> -ffp-contract=off
     # std::auto_ptr, which C++17 removed and the libraries still offer,
     # reads whose byte count the game does not check, and int limits that
-    # the game divides by as float, rounding as VC6 does. Microsoft's extensions give the i64 literal suffix.
+    # the game divides by as float, rounding as VC6 does.
     -Wno-deprecated -Wno-deprecated-declarations -Wno-unused-result
-    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-fms-extensions -Wno-implicit-const-int-float-conversion>
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-implicit-const-int-float-conversion>
     $<$<COMPILE_LANGUAGE:CXX>:${HOMM3_PLATFORM_CXX}>)
   # libc++ removes std::auto_ptr, bind2nd and binary_function from C++17
   # unless asked to keep them.
