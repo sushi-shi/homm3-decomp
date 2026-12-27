@@ -178,11 +178,7 @@ void Dialog::setRadio(i32 firstId, i32 index)
 
 void Dialog::bindText(i32 id, std::string& value)
 {
-    // An equal text is not written again, which would tell of a change.
-    m_bindings.push_back({ [this, id, &value] {
-                              if (control(id).text() != value)
-                                  control(id).setText(value);
-                          },
+    m_bindings.push_back({ [this, id, &value] { control(id).setText(value); },
                            [this, id, &value] { value = control(id).text(); } });
 }
 
@@ -200,8 +196,10 @@ void Dialog::bindRadio(i32 firstId, i32& value)
 
 void Dialog::showValues()
 {
+    m_showing = true;
     for (const Binding& binding : m_bindings)
         binding.show();
+    m_showing = false;
 }
 
 void Dialog::takeValues()
@@ -386,6 +384,8 @@ void Dialog::on(Event event, i32 id, Handler handler)
 
 bool Dialog::notify(Event event, i32 id, i32 first, i32 second)
 {
+    if (m_showing)
+        return false;
     const auto handler = m_handlers.find({ event, id });
     return handler != m_handlers.end() && handler->second(first, second);
 }

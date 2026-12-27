@@ -216,7 +216,7 @@ void checkKeys()
     KeysDialog dialog;
     script.then([&dialog](Dialog& front) {
         const auto focused = [&front] { return front.focused()->id(); };
-        checkEqual(dialog.takeNotes(), "=1 +1 ", "the variable is shown and the first control gets the focus");
+        checkEqual(dialog.takeNotes(), "+1 ", "the variable is shown without a word and the first control gets the focus");
         checkEqual(front.radio(kRadio1), 1, "the variable's radio button is on");
         front.pressKey({ Key::Tab });
         front.pressKey({ Key::Tab });

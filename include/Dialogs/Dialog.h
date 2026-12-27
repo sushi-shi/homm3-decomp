@@ -69,7 +69,8 @@ public:
     // --- Variables shown in controls -------------------------------------------
 
     // showValues() writes them into the controls and takeValues() reads them
-    // back. Dialog does the first in onInit and the second in onOK.
+    // back. Dialog does the first in onInit and the second in onOK. No
+    // handler hears of the changes that showValues() makes.
     void bindText(i32 id, std::string& value);
     void bindCheck(i32 id, i32& value);
     void bindRadio(i32 firstId, i32& value);
@@ -191,6 +192,7 @@ private:
     Control* m_focus = nullptr;
     bool m_focusFromKeyboard = false;
     bool m_started = false;
+    bool m_showing = false;
     i32 m_answer = 0;
 };
 

@@ -173,9 +173,9 @@ yet. A sorted list has the letters with accents after Z.
 | `CMenu::TrackPopupMenu` | `runContextMenu(menu)` |
 
 An event is told as MFC told it. An edit of one line tells of a change that the
-program makes, one of several lines does not; `select` of a tree and of a
-table is told, `select` of a combo, a list and a tab strip is not. Three
-things differ. `LBN_SELCANCEL` has no counterpart: a list here does not drop
+program makes, but not of one that `showValues` makes; one of several lines tells
+of neither. `select` of a tree and of a table is told, `select` of a combo, a
+list and a tab strip is not. Three things differ. `LBN_SELCANCEL` has no counterpart: a list here does not drop
 its selection by itself. `itemData` of an index past the end throws, where
 Windows returned -1; the index -1, for "nothing is selected", still returns
 -1. An object runs once.
