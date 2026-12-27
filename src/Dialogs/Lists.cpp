@@ -305,6 +305,18 @@ void Tree::select(Item* item)
     tell(Event::Select);
 }
 
+void Tree::expand(Item* item, bool open)
+{
+    item->open = open;
+    if (open)
+        return;
+    for (const Item* inside = m_selected; inside; inside = inside->parent)
+        if (inside->parent == item) {
+            select(item);
+            return;
+        }
+}
+
 void Tree::scrollTo(Item* item)
 {
     for (Item* parent = item ? item->parent : nullptr; parent; parent = parent->parent)

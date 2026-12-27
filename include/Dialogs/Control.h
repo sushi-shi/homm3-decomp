@@ -384,7 +384,8 @@ public:
     // Opens what the item lies in and scrolls to it. Tells the dialog, also
     // when the program selects.
     void select(Item* item);
-    void expand(Item* item, bool open) { item->open = open; }
+    // A selected item that a closing one hides leaves the selection to that one.
+    void expand(Item* item, bool open);
     void scrollTo(Item* item);
     const Item* scrollTarget() const { return m_scrollTarget; }
     u32 scrolls() const { return m_scrolls; }

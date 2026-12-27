@@ -680,6 +680,11 @@ void checkControls()
         check(tree.selected() == fort, "Down goes to the next in sight");
         tree.select(nullptr);
         checkEqual(dialog.m_events, 4, "every change is heard once");
+        tree.select(city);
+        tree.expand(fort, false);
+        check(tree.selected() == city, "another item that closes changes nothing");
+        tree.expand(hall, false);
+        check(tree.selected() == hall && dialog.m_events == 6, "one that hides the selected item is selected");
     }
     {
         ControlsDialog dialog(IDD_ARTIFACTS);
