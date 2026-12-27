@@ -27,6 +27,7 @@
 #include "Editor/GUIGameObject.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/ProgramPictures.h"
+#include "Editor/RawStream.h"
 #include "Editor/T16bppPalette.h"
 #include "Editor/WindowsMetrics.h"
 #include "Editor/resource.h"
@@ -1212,14 +1213,19 @@ void TMapEditWnd::OnEditCopy()
 
 // Paste the clipboard's object into the view: it is read back with the
 // window's object version and handed to the controller with the cells in
-// view, which places it.
+// view, which places it. A text that breaks off in the middle has none.
 void TMapEditWnd::OnEditPaste()
 {
     const std::string bytes = getClipboardObject(_m_fileVersion);
     if (bytes.empty())
         return;
     std::stringbuf buf(bytes, std::ios_base::in);
-    const std::auto_ptr<TGameObject> pObject = _m_pMap->reconstructObject(&buf, _m_fileVersion);
+    std::auto_ptr<TGameObject> pObject;
+    try {
+        pObject = _m_pMap->reconstructObject(&buf, _m_fileVersion);
+    } catch (const TRawIStream::TReadFailure&) {
+        return;
+    }
     _m_pController->onEditPasteObject(this, *pObject, _computeViewRect());
 }
 

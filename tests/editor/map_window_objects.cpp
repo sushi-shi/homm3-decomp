@@ -163,6 +163,13 @@ void copying(Session& session, Edit& edit)
                      });
                  },
                  [copyTo, pasted](TMapDoc& doc) { copyTo(doc, *pasted); });
+    // The text of an object that lost its end on the way.
+    session.then([&] {
+        dialogs::Painter& painter = session.desktop().painter();
+        const std::string text = painter.clipboard();
+        painter.setClipboard(text.substr(0, text.size() - 20));
+    });
+    session.command(ID_EDIT_PASTE).then([&] { check(!session.doc().canUndo(), "half an object cannot be pasted"); });
     session.drag({ kAxis });
     edit.compare("an object cut", [&] { session.command(ID_EDIT_CUT); },
                  [](TMapDoc& doc) {
