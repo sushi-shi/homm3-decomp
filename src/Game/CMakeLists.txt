@@ -1,5 +1,29 @@
 # The game (docs/porting.md): the units of the original program over the
 # platform layer.
+
+# What the map editor needs of the game too (src/Editor/Model.cmake): the
+# tables of artifacts, creatures, heroes, spells and objects, the gzip
+# streams and the random map generator. Both programs link these objects.
+add_library(GameRules OBJECT)
+homm3_game_cpp(GameRules)
+target_sources(GameRules PRIVATE
+  artifact.cpp
+  creaturetype.cpp
+  error.cpp
+  gzfile.cpp
+  gzinflatebuf.cpp
+  herodefs.cpp
+  ../Editor/objecttype.cpp
+  objnames.cpp
+  ../Editor/random_object_placer.cpp
+  ../Editor/rmg.cpp
+  ../Editor/rmg_river.cpp
+  ../Editor/rmg_road.cpp
+  ../Editor/rmg_support.cpp
+  ../Editor/rmg_terrain.cpp
+  ../Editor/rmg_voronoi.cpp
+  spelldefs.cpp)
+
 add_executable(Heroes3)
 set_target_properties(Heroes3 PROPERTIES OUTPUT_NAME "heroes3")
 homm3_game_cpp(Heroes3)
@@ -8,7 +32,6 @@ target_sources(Heroes3 PRIVATE
   adventuremapwindow.cpp
   adventureoptionswindow.cpp
   advmgr.cpp
-  objnames.cpp
   advspells.cpp
   ai.cpp
   ai_combat.cpp
@@ -16,7 +39,6 @@ target_sources(Heroes3 PRIVATE
   ai_tactical.cpp
   army.cpp
   armygrp.cpp
-  artifact.cpp
   basemgr.cpp
   binkmanager.cpp
   ../ResourceManager/bitmap16.cpp
@@ -42,7 +64,6 @@ target_sources(Heroes3 PRIVATE
   combatwindow.cpp
   command.cpp
   creature_bank.cpp
-  creaturetype.cpp
   ../ResourceManager/csequence.cpp
   ../ResourceManager/csprite.cpp
   ../ResourceManager/cspriteframe.cpp
@@ -54,7 +75,6 @@ target_sources(Heroes3 PRIVATE
   dimensiondoorwindow.cpp
   drawing.cpp
   ../ResourceManager/drawprobe.cpp
-  error.cpp
   event_record.cpp
   events.cpp
   exec.cpp
@@ -65,10 +85,7 @@ target_sources(Heroes3 PRIVATE
   gametypewindow.cpp
   ../ResourceManager/genericresource.cpp
   global.cpp
-  gzinflatebuf.cpp
-  gzfile.cpp
   hero.cpp
-  herodefs.cpp
   hexcell.cpp
   hillfortwindow.cpp
   hiscore.cpp
@@ -80,7 +97,6 @@ target_sources(Heroes3 PRIVATE
   kbwin.cpp
   language.cpp
   levelupwindow.cpp
-  ../Editor/rmg_support.cpp
   ../ResourceManager/lodfile.cpp
   ../ResourceManager/messages.cpp
   mainmenu.cpp
@@ -92,7 +108,6 @@ target_sources(Heroes3 PRIVATE
   multiplayerwindow.cpp
   netmsg.cpp
   newgame.cpp
-  ../Editor/objecttype.cpp
   overview.cpp
   owntext.cpp
   ../ResourceManager/palette.cpp
@@ -104,8 +119,6 @@ target_sources(Heroes3 PRIVATE
   quickherowindow.cpp
   quickinfowindow.cpp
   quicktownwindow.cpp
-  ../Editor/rmg.cpp
-  ../Editor/random_object_placer.cpp
   recruit.cpp
   redrawcheck.cpp
   redrawcombats.cpp
@@ -113,8 +126,6 @@ target_sources(Heroes3 PRIVATE
   ../ResourceManager/resource.cpp
   resourcedisplay.cpp
   ../ResourceManager/resourcemanager.cpp
-  ../Editor/rmg_river.cpp
-  ../Editor/rmg_road.cpp
   sacrifice_window.cpp
   ../ResourceManager/sample.cpp
   scenarioinfo.cpp
@@ -127,13 +138,11 @@ target_sources(Heroes3 PRIVATE
   smackmgr.cpp
   soundmgr.cpp
   spellbookwindow.cpp
-  spelldefs.cpp
   spells.cpp
   strip.cpp
   subwindow.cpp
   swapmgr.cpp
   systemoptionswindow.cpp
-  ../Editor/rmg_terrain.cpp
   text.cpp
   textscroller.cpp
   textntry.cpp
@@ -148,12 +157,11 @@ target_sources(Heroes3 PRIVATE
   victorylossconditions.cpp
   viewarmywindow.cpp
   viewwrld.cpp
-  ../Editor/rmg_voronoi.cpp
   widget.cpp
   window.cpp
   winfile.cpp
   wingraph.cpp
   winmgr.cpp)
 
-target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
+target_link_libraries(Heroes3 PRIVATE GameRules PosixMain zlib)
 homm3_platform_program(Heroes3)
