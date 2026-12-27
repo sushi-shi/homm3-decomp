@@ -1,5 +1,5 @@
 // What the page sees of the program in the browser (web/shell.html).
-#include "../Hosted/Window.h"
+#include "../Window.h"
 
 #include <emscripten.h>
 #include <wasi/api.h>

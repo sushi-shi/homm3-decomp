@@ -21,7 +21,7 @@ include/Platform/            the interface that the game, the resource manager a
 include/Platform/Win32Shim/  DirectPlay and Windows Sockets, not implemented, and the Microsoft runtime's names
 
 src/Platform/Windows/        that interface over Windows, DirectDraw, Miles, Smacker, Bink and Immersion's library
-src/Platform/Hosted/         that interface everywhere else (C++17): the window, clock, files, sound and movies
+src/Platform/         that interface everywhere else (C++17): the window, clock, files, sound and movies
   Sdl3/                      the window, screen, input and sound output through SDL3
   Ffmpeg/                    Smacker, Bink and MP3 through FFmpeg
   Posix/                     files and the program's entry
@@ -56,7 +56,7 @@ runs:
                         +-Desktop-+
 ```
 
-[System.h](../src/Platform/Hosted/System.h) lists the differences between Linux,
+[System.h](../src/Platform/System.h) lists the differences between Linux,
 the Mac and the browser: how the program waits, how the game's threads
 take turns, where the player's files and the installed game are, how a
 file name is spelled, the kind of window, and what a crash leaves behind.
@@ -106,7 +106,7 @@ Files that only the other builds compile use C++17.
 - [Window.h](../include/Platform/Window.h): the window, its messages and
   menu, the message pump's two steps, and the state of the keys and the
   pointer. Off Windows SDL's window sends the same messages to the
-  game's own `AppWndProc` ([Window.cpp](../src/Platform/Hosted/Window.cpp)). The
+  game's own `AppWndProc` ([Window.cpp](../src/Platform/Window.cpp)). The
   calls are the ones Loki's `kblinux.cpp` replaced; `kbwin.cpp` stays,
   because what the game does with a message is not Windows' own.
 - [Surface.h](../include/Platform/Surface.h) and
@@ -120,7 +120,7 @@ Files that only the other builds compile use C++17.
   program, other programs and the debugger's lines.
 - [Rgb.h](../include/Platform/Rgb.h): Windows' palette entry. A loose PCX
   picture in the `Data` folder takes the place of an archive's; Victor
-  reads it on Windows and [Pcx.cpp](../src/Platform/Hosted/Pcx.cpp), behind the
+  reads it on Windows and [Pcx.cpp](../src/Platform/Pcx.cpp), behind the
   same five calls, on the port: 256 colors and 24-bit RGB.
 - [ForceFeedback.h](../include/Platform/ForceFeedback.h): the effects and
   the enclosure of Immersion's mice, which only Windows ever had.
@@ -145,7 +145,7 @@ Files that only the other builds compile use C++17.
   and pointer managers. On the port they are the host's tasks
   ([The game's threads](#the-games-threads)).
 
-`main` ([Main.cpp](../src/Platform/Hosted/Posix/Main.cpp)) starts the host
+`main` ([Main.cpp](../src/Platform/Posix/Main.cpp)) starts the host
 services and then calls the game's own `AppMain`, as `WinMain` does on
 Windows. No Windows header is left in
 the port. The game's code is unchanged apart from the edits listed under
@@ -189,7 +189,7 @@ the file `registry.reg` there, in REGEDIT4 text.
 
 The game starts threads for the set-up screen's pointer and for sound
 helpers. On the port they take turns with the main thread instead of
-running beside it ([Host.h](../src/Platform/Hosted/Host.h)): one runs at a time,
+running beside it ([Host.h](../src/Platform/Host.h)): one runs at a time,
 and the others get their turn whenever the running one waits, sleeps or
 pumps messages, in the order they were started. Their order is fixed,
 the browser can run them as fibers, and the game's unguarded shared
@@ -206,7 +206,7 @@ until a moment has passed (`GameTime::DelayTil`), and its menus and map
 pump an empty queue over and over. On Windows that keeps a processor
 busy. On the port, when the game pumps an empty queue twice within one
 millisecond of the host's clock, the host sleeps until the next
-millisecond begins ([Host.cpp](../src/Platform/Hosted/Host.cpp)): the game
+millisecond begins ([Host.cpp](../src/Platform/Host.cpp)): the game
 reads the clock in whole milliseconds, so it sees time advance exactly
 as before, and input that arrives meanwhile is read at the next pump.
 Loops that do work between pumps are not slowed. Under a replay's
@@ -302,7 +302,7 @@ a file, it is decoded whole before the pictures' schedule starts.
 ### Sound
 
 The Miles calls of `soundmgr.cpp` go to a mixer of voices
-([Audio.h](../src/Platform/Hosted/Audio.h)). Samples are the WAV files of the
+([Audio.h](../src/Platform/Audio.h)). Samples are the WAV files of the
 sound archives in memory (PCM, 8 or 16 bits); music streams are the MP3
 files of `mp3/`, read whole when the game opens them (FFmpeg's demuxer
 finds the packets, 5 to 7 ms) and decoded packet by packet as they play.
@@ -440,7 +440,7 @@ What differs from Linux:
 - A Mac's volumes take only UTF-8 for a file's name. The game names files
   in its language's code page, so each byte above 0x7f stands for the
   character of that number, as in the browser
-  ([FileName.h](../src/Platform/Hosted/FileName.h)). Between a Mac and Linux a
+  ([FileName.h](../src/Platform/FileName.h)). Between a Mac and Linux a
   saved game with such a name has to be renamed.
 - The window uses all pixels of a Retina screen
   (`SDL_WINDOW_HIGH_PIXEL_DENSITY`). Otherwise the system would enlarge
@@ -684,7 +684,7 @@ portable C in the browser, which round floating point differently.
 ## Replays and screenshots
 
 `HOMM3_INPUT_REPLAY` names a script of timed input
-([InputReplay.h](../src/Platform/Hosted/InputReplay.h)). While it runs, the
+([InputReplay.h](../src/Platform/InputReplay.h)). While it runs, the
 game's clock is virtual: it starts at a fixed value and moves only when
 the game waits (a sleep, a timed wait, a message pump that finds
 nothing, or a thread polling it), so a run does the same work at the same
@@ -768,7 +768,7 @@ not a port difference, and `gzip -t` reports such a save as damaged.
 ## Nothing is dropped silently
 
 What the port cannot do it says. `host::report`
-([Host.h](../src/Platform/Hosted/Host.h)) writes `NOT SUPPORTED` with the kind and
+([Host.h](../src/Platform/Host.h)) writes `NOT SUPPORTED` with the kind and
 the details to the log, once for each kind, and an unattended run that
 made a report ends with status 70, whatever its script asked for, so a
 test fails. Unknown sound formats, movies and music that do not decode,
@@ -901,7 +901,7 @@ recordings from Linux among them.
 A person's input is recorded unless `HOMM3_INPUT_RECORD` is `off`, so
 that a session can be replayed when something goes wrong. Each start
 makes a folder in the player's folder; the five newest stay
-([Session.h](../src/Platform/Hosted/Session.h)):
+([Session.h](../src/Platform/Session.h)):
 
 ```text
 ~/.local/share/homm3/sessions/2026-12-22_17-40-05/
@@ -969,7 +969,7 @@ Neither can be heard: the Wine prefix has no sound driver, and our probe
 DLL ([feelprobe.c](../tests/feel/probe/feelprobe.c)) gives Miles a device
 that plays nothing and notes when a sample would be heard. The probe
 writes the same log as the port does with `HOMM3_FEEL_LOG`
-([Trace.h](../src/Platform/Hosted/Trace.h)): input read, copies to the screen,
+([Trace.h](../src/Platform/Trace.h)): input read, copies to the screen,
 frames shown, sounds started and heard, on one clock.
 
 ```sh

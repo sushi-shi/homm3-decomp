@@ -41,16 +41,15 @@ function(homm3_image key)
     VERBATIM)
 endfunction()
 
-# The game and both editors share headers. Preserve their search order. A few
-# MFC files override it for RawStream.h. src/Platform/Windows alone uses the
-# headers of the sound, movie and force-feedback libraries.
+# The editors and their libraries share headers. Preserve their search order. A few
+# MFC files override it for RawStream.h.
 function(homm3_cpp target)
   target_include_directories(${target} PRIVATE
     "${PROJECT_SOURCE_DIR}/include/Game"
     "${PROJECT_SOURCE_DIR}/include/ResourceManager"
     "${PROJECT_SOURCE_DIR}/include/Editor"
     "${PROJECT_SOURCE_DIR}/include"
-    "${PROJECT_SOURCE_DIR}/src/Platform/Windows/include"
+    "${PROJECT_SOURCE_DIR}/src/Platform/Editors/include"
     "${PROJECT_SOURCE_DIR}/vendor/victor-4.11"
     "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
   target_compile_definitions(${target} PRIVATE _WINDOWS)

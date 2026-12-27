@@ -241,7 +241,6 @@ def main():
         stage_tree([subdir(r, "include") for r in roots], out / "include")
         stage_tree([subdir(r, "lib") for r in roots], out / "lib", library_tools=library_tools)
     project = Path(__file__).resolve().parents[1]
-    stage_tree([project / "vendor/bink-0.5a/include"], args.out / "bink", lowercase=False)
     stage_runtime(args.out / "lib", args.llvm_ar, args.llvm_dlltool, project / "cmake")
 
 

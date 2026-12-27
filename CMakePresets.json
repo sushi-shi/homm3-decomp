@@ -3,7 +3,7 @@
   "configurePresets": [
     {
       "name": "linux",
-      "displayName": "Linux i686",
+      "displayName": "Linux",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/linux",
       "cacheVariables": {
@@ -12,12 +12,6 @@
         "HOMM3_WARNINGS_AS_ERRORS": "ON",
         "HOMM3_DATA": "$env{HOMM3_DATA}"
       }
-    },
-    {
-      "name": "linux64",
-      "displayName": "Linux x86_64",
-      "inherits": "linux",
-      "binaryDir": "${sourceDir}/build/linux64"
     },
     {
       "name": "mac",
@@ -50,7 +44,7 @@
     },
     {
       "name": "linux-asan",
-      "displayName": "Linux i686 with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "displayName": "Linux with AddressSanitizer and UndefinedBehaviorSanitizer",
       "inherits": "linux",
       "binaryDir": "${sourceDir}/build/linux-asan",
       "cacheVariables": {
@@ -62,14 +56,12 @@
   ],
   "buildPresets": [
     { "name": "linux", "configurePreset": "linux" },
-    { "name": "linux64", "configurePreset": "linux64" },
     { "name": "mac", "configurePreset": "mac" },
     { "name": "wasm", "configurePreset": "wasm" },
     { "name": "linux-asan", "configurePreset": "linux-asan" }
   ],
   "testPresets": [
     { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } },
-    { "name": "linux64", "configurePreset": "linux64", "output": { "outputOnFailure": true } },
     { "name": "mac", "configurePreset": "mac", "output": { "outputOnFailure": true } },
     { "name": "wasm", "configurePreset": "wasm", "output": { "outputOnFailure": true, "verbosity": "verbose" } },
     {

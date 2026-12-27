@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds "Heroes III.exe" for 64-bit Windows over SDL3 on a Mac
-# (docs/porting.md, "Windows over SDL3").
+# Builds "Heroes III.exe" for 64-bit Windows on a Mac (docs/porting.md,
+# "Windows"). On Linux `nix build .#windows` does the same.
 #
 #   tools/windows/build.sh [arguments for the build, such as -j4]
 #
@@ -78,8 +78,7 @@ if [ "$(cat "$libraries/versions" 2> /dev/null)" != "$stamp" ]; then
   echo "$stamp" > "$libraries/versions"
 fi
 
-cmake -S . -B build/windows-sdl3 -G Ninja -DHOMM3_PLATFORM=WindowsSdl3 -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-  -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake -DHOMM3_LIBRARIES="$libraries" \
-  -DSDL3_DIR="$libraries/lib/cmake/SDL3"
-cmake --build build/windows-sdl3 "$@"
-echo "Built $PWD/build/windows-sdl3/Game/Heroes III.exe"
+cmake -S . -B build/windows -G Ninja -DHOMM3_PLATFORM=Windows -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake -DCMAKE_PREFIX_PATH="$libraries"
+cmake --build build/windows "$@"
+echo "Built $PWD/build/windows/Game/Heroes III.exe"

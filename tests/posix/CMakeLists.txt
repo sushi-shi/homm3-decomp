@@ -30,14 +30,14 @@ add_executable(homm3_platform_tests platform.cpp)
 target_include_directories(homm3_platform_tests PRIVATE
   "${PROJECT_SOURCE_DIR}/vendor/victor-4.11" "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
 target_link_libraries(homm3_platform_tests PRIVATE Platform Win32Shim)
-homm3_posix_port(homm3_platform_tests)
+homm3_port_cpp(homm3_platform_tests)
 add_test(NAME platform COMMAND homm3_platform_tests)
 
 # The delays between the player and the game, recording and not. They are
 # real time, so no other test runs beside them.
 add_executable(homm3_timing timing.cpp)
 target_link_libraries(homm3_timing PRIVATE Platform)
-homm3_posix_port(homm3_timing)
+homm3_port_cpp(homm3_timing)
 foreach(way record plain)
   add_test(NAME timing_${way}
     COMMAND homm3_timing "${CMAKE_CURRENT_BINARY_DIR}/timing-${way}" ${way})
@@ -48,13 +48,13 @@ endforeach()
 # judge. The test only opens it on SDL's dummy screen.
 add_executable(homm3_window window.cpp)
 target_link_libraries(homm3_window PRIVATE Platform)
-homm3_posix_port(homm3_window)
+homm3_port_cpp(homm3_window)
 add_test(NAME window COMMAND homm3_window 0)
 set_tests_properties(window PROPERTIES ENVIRONMENT SDL_VIDEODRIVER=dummy)
 
 # The text layer: double-byte characters, line breaking and messages.
 add_executable(homm3_text_tests text.cpp)
-homm3_posix_cpp(homm3_text_tests)
+homm3_game_cpp(homm3_text_tests)
 target_link_libraries(homm3_text_tests PRIVATE ResourceManager zlib)
 add_test(NAME text COMMAND homm3_text_tests)
 
@@ -72,7 +72,7 @@ add_test(NAME map_texts
 # The resource layer on an installed game, named by HOMM3_DATA. Both
 # tests report themselves skipped when it is empty.
 add_executable(homm3_resources resources.cpp)
-homm3_posix_cpp(homm3_resources)
+homm3_game_cpp(homm3_resources)
 target_link_libraries(homm3_resources PRIVATE ResourceManager zlib)
 add_test(NAME resources COMMAND homm3_resources "${HOMM3_DATA}")
 add_test(NAME resources_repeatable
@@ -84,7 +84,7 @@ set_tests_properties(resources_repeatable PROPERTIES SKIP_REGULAR_EXPRESSION "sk
 # Every sound, movie, piece of music and picture of the installed game
 # loads, checked against its own file and not against another run.
 add_executable(homm3_assets assets.cpp)
-homm3_posix_cpp(homm3_assets)
+homm3_game_cpp(homm3_assets)
 target_link_libraries(homm3_assets PRIVATE ResourceManager zlib)
 foreach(kind sounds movies music graphics)
   add_test(NAME assets_${kind} COMMAND homm3_assets ${kind} "${HOMM3_DATA}")
@@ -94,7 +94,7 @@ endforeach()
 # Every frame of every sprite of the installed game, drawn whole, mirrored
 # and cut at every edge, against a renderer of the test's own.
 add_executable(homm3_sprites sprites.cpp)
-homm3_posix_cpp(homm3_sprites)
+homm3_game_cpp(homm3_sprites)
 target_link_libraries(homm3_sprites PRIVATE ResourceManager zlib)
 add_test(NAME sprites COMMAND homm3_sprites "${HOMM3_DATA}")
 set_tests_properties(sprites PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 3000)
@@ -104,7 +104,7 @@ add_executable(homm3_compare_saves compare_saves.cpp)
 target_include_directories(homm3_compare_saves PRIVATE "${PROJECT_SOURCE_DIR}/include"
   "${PROJECT_SOURCE_DIR}/vendor/zlib-1.1.3")
 target_link_libraries(homm3_compare_saves PRIVATE zlib)
-homm3_posix_port(homm3_compare_saves)
+homm3_port_cpp(homm3_compare_saves)
 
 # The game on an installed copy, driven by the replays in replay/. It
 # takes a few minutes of the processor's time and none of a display.
@@ -164,4 +164,4 @@ set_tests_properties(language_maps PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:"
 # checks them: saved games and maps depend on Visual C++'s layout.
 add_library(homm3_engine_types OBJECT "${PROJECT_SOURCE_DIR}/tests/engine_types.cpp"
   "${PROJECT_SOURCE_DIR}/tests/record_layouts.cpp")
-homm3_posix_cpp(homm3_engine_types)
+homm3_game_cpp(homm3_engine_types)

@@ -14,9 +14,9 @@
 //     back buffer ----> front buffer <----> pointer's surfaces
 //      (locked)          (the display)
 //
-// On Windows these are DirectDraw surfaces, and the system can take the
-// display away from the game. Elsewhere they are memory, the front buffer
-// is the window's screen, and nothing loses them.
+// The original's were DirectDraw surfaces, and the system could take the
+// display away from the game. These are memory, the front buffer is the
+// window's screen, and nothing loses them.
 namespace platform {
 
 // Rows are pitch bytes apart.

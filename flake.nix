@@ -41,9 +41,10 @@
         export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:-mscoree,mshtml=}"
       '';
 
-      # Keep the two toolchains in separate CMake caches. Both accept the
-      # same selection of programs and optional original artwork.
-      build = cxx17: pkgs.writeShellApplication {
+      # The two editors with VC6 or clang-cl, in separate CMake caches, with
+      # optional original artwork. With withGame the same command also gives
+      # the game for Windows, which then has to be built first.
+      build = cxx17: withGame: pkgs.writeShellApplication {
         name = "homm3-build";
         runtimeInputs = tools ++ (if cxx17 then llvmTools else [ wine ]);
         text = ''
@@ -59,14 +60,14 @@
           declare -A exe=()
           check=ON
           if [ "$#" -eq 0 ]; then
-            set -- game
+            set -- ${if withGame then "game" else "all"}
           fi
           for argument in "$@"; do
             case "$argument" in
               -h | --help)
                 echo "usage: nix run .${pkgs.lib.optionalString cxx17 "#cxx17"} -- [game | h3maped | h3ccmped | all | /path/to/executable]..."
                 exit 0 ;;
-              all) keys=(game h3maped h3ccmped) ;;
+              all) keys=(${pkgs.lib.optionalString withGame "game "}h3maped h3ccmped) ;;
               game | heroes3 | HEROES3) keys=(game) ;;
               h3maped | maped | mapeditor) keys=(h3maped) ;;
               h3ccmped | ccmped | campaigneditor) keys=(h3ccmped) ;;
@@ -91,18 +92,18 @@
               exe[$key]=''${exe[$key]:-}
             done
           done
-          options=(-DHOMM3_CHECK_EXECUTABLES="$check"
+          options=(-DHOMM3_EDITORS=ON
+                   -DHOMM3_CHECK_EXECUTABLES="$check"
                    -DHOMM3_CXX17=${if cxx17 then "ON" else "OFF"}
                    -DHOMM3_WARNINGS_AS_ERRORS=ON
                    -DHOMM3_MSVC_DIR="$HOMM3_MSVC_DIR"
                    -DHOMM3_MSVC_OVERLAYS="$HOMM3_MSVC_OVERLAYS")
           targets=()
           built=()
-          for key in game h3maped h3ccmped; do
+          for key in h3maped h3ccmped; do
             options+=("-DHOMM3_''${key^^}_EXE=''${exe[$key]:-}")
             if [ -v "exe[$key]" ]; then
               case $key in
-                game) targets+=(Heroes3); built+=("$dir"/src/Game/HEROES3.EXE) ;;
                 h3maped) targets+=(MapEditor); built+=("$dir"/src/Editor/h3maped.exe) ;;
                 h3ccmped) targets+=(CampaignEditor)
                           built+=("$dir"/src/CampaignEditor/h3ccmped.exe) ;;
@@ -112,30 +113,49 @@
               fi
             fi
           done
-          cmake -S . -B "$dir" -G Ninja "''${options[@]}"
-          cmake --build "$dir" --target "''${targets[@]}"
+          if [ "''${#targets[@]}" -gt 0 ]; then
+            cmake -S . -B "$dir" -G Ninja "''${options[@]}"
+            cmake --build "$dir" --target "''${targets[@]}"
+          fi
+          # The game is the same program on every system (docs/porting.md).
+          # This is the one for Windows, built in the Nix store from this tree.
+          if [ -v "exe[game]" ]; then
+            if [ -n "''${exe[game]}" ]; then
+              echo "homm3-build: the game takes no pictures from ''${exe[game]}" >&2
+              exit 2
+            fi
+            ${if withGame then ''
+              mkdir -p build/windows
+              install -m755 "${windows}/bin/Heroes III.exe" build/windows/
+              built+=("build/windows/Heroes III.exe")
+            '' else ''
+              echo "homm3-build: this command builds the editors; the game is nix run . -- game" >&2
+              exit 2
+            ''}
+          fi
           printf 'Built %s\n' "''${built[@]}"
         '';
       };
 
-      vc6 = build false;
-      cxx17 = build true;
+      vc6 = build false false;
+      cxx17 = build true false;
+      # `nix run .`: the game for Windows and the editors by VC6.
+      engine = build false true;
       app = package: { type = "app"; program = "${package}/bin/homm3-build"; };
 
-      # The build of docs/porting.md for 32-bit Linux, with the Clang
-      # of nixpkgs' i686 package set: the `linux` preset configured, built
+      # The build of docs/porting.md for Linux, with nixpkgs' Clang: the
+      # `linux` preset configured, built
       # and tested in build/linux of this checkout. Clang is the compiler of
       # the browser build too, and GCC has no switch for its warning on the
       # game's narrow enum bit-fields. HOMM3_DATA names an installed game
       # for the resource tests; without it they are skipped. Arguments go
       # to the build step, for example -j4.
-      p32 = pkgs.pkgsi686Linux;
       linuxTools = [ pkgs.cmake pkgs.ninja pkgs.pkg-config
                      # tools/button_layers.py works on pictures.
                      (pkgs.python3.withPackages (packages: [ packages.numpy ])) ];
       # The game's window, input, sound and movies.
       librariesOf = host: [ host.sdl3 host.ffmpeg-headless ];
-      linuxLibraries = librariesOf p32;
+      linuxLibraries = librariesOf pkgs;
       # nixpkgs' hardening without the overflow checks the game was built without.
       linuxHardening = "bindnow format pic relro stackclashprotection strictoverflow";
       linuxBuild = preset: host: pkgs.writeShellApplication {
@@ -147,7 +167,7 @@
             exit 2
           fi
           export CC=${host.clang}/bin/clang CXX=${host.clang}/bin/clang++
-          # The game is built without overflow checks, as it was (cmake/posix.cmake).
+          # The game is built without overflow checks, as it was (cmake/game.cmake).
           export NIX_HARDENING_ENABLE="${linuxHardening}"
           export CMAKE_PREFIX_PATH="${pkgs.lib.concatMapStringsSep ":" pkgs.lib.getDev (librariesOf host)}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
           cmake --preset ${preset}
@@ -155,10 +175,7 @@
           ctest --preset ${preset}
         '';
       };
-      linux = linuxBuild "linux" p32;
-      # The same for x86_64, in build/linux64. Its results must be those of
-      # the 32-bit build.
-      linux64 = linuxBuild "linux64" pkgs;
+      linux = linuxBuild "linux" pkgs;
 
       # --- The browser build (docs/porting.md) -------------------------------
       #
@@ -272,7 +289,7 @@
       };
 
       # The same build and its data-free tests in the Nix sandbox.
-      linuxCheck = p32.clangStdenv.mkDerivation {
+      linuxCheck = pkgs.clangStdenv.mkDerivation {
         pname = "homm3-linux-check";
         version = "0";
         src = linuxSource;
@@ -289,7 +306,7 @@
 
       # The game alone, built in the store. Its symbols stay, so that a
       # crash report's backtrace names the game's functions.
-      heroes3 = p32.clangStdenv.mkDerivation {
+      heroes3 = pkgs.clangStdenv.mkDerivation {
         pname = "heroes3";
         version = "new-world";
         src = linuxSource;
@@ -302,6 +319,137 @@
         dontStrip = true;
         installPhase = ''
           install -Dm755 Game/heroes3 "$out/bin/heroes3"
+        '';
+      };
+
+      # --- Windows (docs/porting.md) -----------------------------------------
+      #
+      # The same game for 64-bit Windows, cross-compiled with llvm-mingw:
+      # MinGW-w64 with Clang and its C++ library, the compiler family of the
+      # Linux and browser builds. nixpkgs' own LLVM toolchain for Windows does
+      # not build at this revision, so the project's release is taken, the one
+      # tools/windows/build.sh uses on a Mac. SDL3 and FFmpeg are linked
+      # statically, so the result is one program beside the game's data.
+      llvmMingw = pkgs.stdenv.mkDerivation {
+        pname = "llvm-mingw";
+        version = "20261215";
+        src = pkgs.fetchurl {
+          url = "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz";
+          sha256 = "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be";
+        };
+        nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+        buildInputs = [ pkgs.stdenv.cc.cc.lib pkgs.zlib pkgs.zstd ];
+        # The debugger's Python and XML libraries, which no build here uses.
+        autoPatchelfIgnoreMissingDeps = true;
+        dontConfigure = true;
+        dontBuild = true;
+        dontStrip = true;
+        installPhase = ''
+          mkdir -p "$out"
+          cp -R . "$out/"
+        '';
+      };
+      windowsToolchain = ./cmake/mingw-w64.cmake;
+      sdl3Windows = pkgs.stdenvNoCC.mkDerivation {
+        pname = "sdl3-windows";
+        inherit (pkgs.sdl3) version src;
+        nativeBuildInputs = [ pkgs.cmake pkgs.ninja llvmMingw ];
+        configurePhase = ''
+          runHook preConfigure
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=${windowsToolchain} \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$out" \
+            -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_INSTALL=ON \
+            -DSDL_TEST_LIBRARY=OFF -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+          runHook postConfigure
+        '';
+        buildPhase = ''
+          runHook preBuild
+          cmake --build build -j"$NIX_BUILD_CORES"
+          runHook postBuild
+        '';
+        installPhase = ''
+          runHook preInstall
+          cmake --install build
+          runHook postInstall
+        '';
+        dontStrip = true;
+        dontFixup = true;
+      };
+      # FFmpeg with what the game plays, as for the browser.
+      ffmpegWindows = pkgs.stdenv.mkDerivation {
+        pname = "ffmpeg-windows";
+        inherit (pkgs.ffmpeg-headless) version src;
+        nativeBuildInputs = [ pkgs.gnumake pkgs.perl pkgs.pkg-config llvmMingw ];
+        configurePhase = ''
+          runHook preConfigure
+          ./configure \
+            --prefix="$out" \
+            --cc=x86_64-w64-mingw32-clang --cxx=x86_64-w64-mingw32-clang++ \
+            --ar=llvm-ar --ranlib=llvm-ranlib --nm=llvm-nm --strip=llvm-strip \
+            --windres=x86_64-w64-mingw32-windres \
+            --host-cc="$CC" \
+            --target-os=mingw32 --arch=x86_64 --enable-cross-compile \
+            --disable-everything --disable-programs --disable-doc --disable-debug \
+            --disable-network --disable-autodetect --disable-asm \
+            --disable-avdevice --disable-avfilter --disable-swscale \
+            --disable-pthreads --disable-w32threads --disable-os2threads \
+            --disable-iconv --disable-runtime-cpudetect \
+            --enable-static --disable-shared \
+            --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
+            --enable-demuxer=smacker,bink,mp3 \
+            --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3 \
+            --enable-parser=mpegaudio \
+            --enable-protocol=file \
+            --extra-cflags=-O2
+          runHook postConfigure
+        '';
+        enableParallelBuilding = true;
+        dontStrip = true;
+        dontFixup = true;
+      };
+      windows = pkgs.stdenvNoCC.mkDerivation {
+        pname = "heroes3-windows";
+        version = "new-world";
+        src = linuxSource;
+        nativeBuildInputs = linuxTools ++ [ llvmMingw ];
+        configurePhase = ''
+          runHook preConfigure
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=${windowsToolchain} \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_PREFIX_PATH="${sdl3Windows};${ffmpegWindows}" \
+            -DHOMM3_PLATFORM=Windows -DHOMM3_WARNINGS_AS_ERRORS=ON -DHOMM3_DATA=
+          runHook postConfigure
+        '';
+        buildPhase = ''
+          runHook preBuild
+          cmake --build build -j"$NIX_BUILD_CORES"
+          runHook postBuild
+        '';
+        outputs = [ "out" "tests" ];
+        dontStrip = true;
+        dontFixup = true;
+        # A library that is not Windows' own would be a "missing DLL" on the
+        # player's computer. api-ms-win-crt-* is the C runtime of Windows 10
+        # and later.
+        installPhase = ''
+          runHook preInstall
+          install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
+          mkdir -p "$tests/bin"
+          cp build/tests/*.exe "$tests/bin/"
+          for program in "$out"/bin/*.exe "$tests"/bin/*.exe; do
+            for dll in $(llvm-objdump -p "$program" | sed -n 's/^[[:space:]]*DLL Name: //p' | tr 'A-Z' 'a-z'); do
+              case $dll in
+                advapi32.dll | bcrypt.dll | cfgmgr32.dll | gdi32.dll | hid.dll | imm32.dll | kernel32.dll \
+                  | ntdll.dll | ole32.dll | oleaut32.dll | setupapi.dll | shell32.dll | user32.dll \
+                  | version.dll | winmm.dll | api-ms-win-crt-*) ;;
+                *) echo "$program imports $dll, which is not a library of Windows" >&2; exit 1 ;;
+              esac
+            done
+          done
+          runHook postInstall
         '';
       };
 
@@ -444,19 +592,18 @@
       };
     in {
       packages.${system} = {
-        default = vc6;
-        inherit vc6 cxx17 linux linux64 wasm heroes3 play feel;
+        default = engine;
+        inherit vc6 cxx17 linux wasm heroes3 windows play feel;
         feel-probe = feelProbe;
         sdl3-web = sdl3Web;
         ffmpeg-web = ffmpegWeb;
       };
 
       apps.${system} = {
-        default = app vc6;
+        default = app engine;
         vc6 = app vc6;
         cxx17 = app cxx17;
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
-        linux64 = { type = "app"; program = "${linux64}/bin/homm3-linux64"; };
         wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
         play = { type = "app"; program = "${play}/bin/homm3-play"; };
         feel = { type = "app"; program = "${feel}/bin/homm3-feel"; };
@@ -470,8 +617,8 @@
           packages = tools ++ llvmTools ++ [ wine ];
           shellHook = sdk + wineEnv;
         };
-        # `cmake --preset linux` with the i686 Clang.
-        linux = (p32.mkShell.override { stdenv = p32.clangStdenv; }) {
+        # `cmake --preset linux` with Clang.
+        linux = (pkgs.mkShell.override { stdenv = pkgs.clangStdenv; }) {
           name = "homm3-linux";
           nativeBuildInputs = linuxTools;
           buildInputs = linuxLibraries;

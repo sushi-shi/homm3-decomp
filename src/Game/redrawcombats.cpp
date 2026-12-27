@@ -30,7 +30,7 @@
 #include "prefs.h"
 #include "town.h"
 
-#include "../Platform/Hosted/Host.h"
+#include "../Platform/Host.h"
 
 namespace {
 

@@ -11,7 +11,7 @@
 #include "fixed_ints.h"
 
 #ifdef _WIN32
-// Windows over SDL3 has the runtime itself. Only the paths are the port's.
+// Windows has the runtime itself. Only the paths are the port's.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

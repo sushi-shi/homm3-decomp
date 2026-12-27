@@ -1,17 +1,8 @@
-if(NOT HOMM3_PLATFORM STREQUAL "Windows")
-  # The game for the host (docs/porting.md): the same units as the Win32
-  # program, the platform layer instead of the Windows libraries.
-  add_executable(Heroes3)
-  set_target_properties(Heroes3 PROPERTIES OUTPUT_NAME "heroes3")
-  homm3_posix_cpp(Heroes3)
-else()
-  homm3_executable(Heroes3 HEROES3.EXE game)
-  homm3_cpp(Heroes3)
-  target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/O2;/Oy-;/Gr>")
-  if(NOT HOMM3_CXX17)
-    target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/Op>")
-  endif()
-endif()
+# The game (docs/porting.md): the units of the original program over the
+# platform layer.
+add_executable(Heroes3)
+set_target_properties(Heroes3 PROPERTIES OUTPUT_NAME "heroes3")
+homm3_game_cpp(Heroes3)
 
 target_sources(Heroes3 PRIVATE
   adventuremapwindow.cpp
@@ -164,40 +155,7 @@ target_sources(Heroes3 PRIVATE
   wingraph.cpp
   winmgr.cpp)
 
-if(NOT HOMM3_PLATFORM STREQUAL "Windows")
-  target_sources(Heroes3 PRIVATE redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
-  target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
-  target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
-  homm3_platform_program(Heroes3)
-  return()
-endif()
-
-target_sources(Heroes3 PRIVATE ../Platform/Windows/WinMain.cpp)
-
-target_link_libraries(Heroes3 PRIVATE
-  Platform
-  version.lib
-  winmm.lib
-  mss32.lib
-  smackw32.lib
-  ddraw.lib
-  wsock32.lib
-  kernel32.lib
-  user32.lib
-  gdi32.lib
-  winspool.lib
-  comdlg32.lib
-  advapi32.lib
-  shell32.lib
-  ole32.lib
-  oleaut32.lib
-  uuid.lib
-  odbc32.lib
-  odbccp32.lib
-  binkw32.lib
-  ifc20.lib
-  dxguid.lib
-  Victor
-  zlib)
-target_link_options(Heroes3 PRIVATE "/LIBPATH:${HOMM3_RETAIL_DIR}/imports")
-homm3_resources(Heroes3 game heroes3.rc)
+target_sources(Heroes3 PRIVATE redrawcheck.cpp redrawcombats.cpp ../ResourceManager/drawprobe.cpp)
+target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=0)
+target_link_libraries(Heroes3 PRIVATE PosixMain zlib)
+homm3_platform_program(Heroes3)

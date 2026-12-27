@@ -1,5 +1,5 @@
 // What Linux and the Mac do alike.
-#include "../Hosted/System.h"
+#include "../System.h"
 
 #include <SDL3/SDL.h>
 

@@ -1,7 +1,7 @@
 add_library(ResourceManager STATIC)
 set_target_properties(ResourceManager PROPERTIES OUTPUT_NAME "Libraries" PREFIX "")
-if(NOT HOMM3_PLATFORM STREQUAL "Windows")
-  homm3_posix_cpp(ResourceManager)
+if(NOT HOMM3_EDITORS)
+  homm3_game_cpp(ResourceManager)
 else()
   homm3_cpp(ResourceManager)
   target_compile_options(ResourceManager PRIVATE /O2 /GR)
@@ -30,7 +30,7 @@ target_sources(ResourceManager PRIVATE
   sample.cpp
   textresource.cpp)
 
-if(NOT HOMM3_PLATFORM STREQUAL "Windows")
+if(NOT HOMM3_EDITORS)
   target_sources(ResourceManager PRIVATE drawprobe.cpp)
 endif()
 

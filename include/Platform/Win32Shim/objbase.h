@@ -93,7 +93,7 @@ protected:
 typedef IUnknown* LPUNKNOWN;
 
 #ifdef _WIN32
-// Windows over SDL3 links the system's own, for SDL.
+// Windows links the system's own, for SDL.
 #define CoInitialize homm3_CoInitialize
 #define CoUninitialize homm3_CoUninitialize
 #define CoCreateInstance homm3_CoCreateInstance
