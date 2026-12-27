@@ -48,6 +48,27 @@ void drawRowText(const Area& area, const std::string& bytes, const std::vector<i
     }
 }
 
+// Scrolls the rows only as far as it takes to show a part of them, and not at
+// all if it is in sight. So the second press of a double click finds the same
+// row under the pointer.
+//
+//     in sight      |-----------|
+//     the part               |------|
+//     then             |------------|
+void showPart(const Area& part)
+{
+    const ImGuiWindow* rows = ImGui::GetCurrentWindow();
+    const ImRect& sight = rows->InnerRect;
+    if (part.from.x < sight.Min.x)
+        ImGui::SetScrollFromPosX(part.from.x - rows->Pos.x, 0);
+    else if (part.to.x > sight.Max.x)
+        ImGui::SetScrollFromPosX(part.to.x - rows->Pos.x, 1);
+    if (part.from.y < sight.Min.y)
+        ImGui::SetScrollFromPosY(part.from.y - rows->Pos.y, 0);
+    else if (part.to.y > sight.Max.y)
+        ImGui::SetScrollFromPosY(part.to.y - rows->Pos.y, 1);
+}
+
 // --- Typing ----------------------------------------------------------------
 
 struct Typing {
@@ -588,10 +609,13 @@ void ControlPainter::paintList(List& list, const Area& area)
         Memory& memory = remember(list);
         const ImVec2 start = ImGui::GetCursorScreenPos();
         const float width = columnWidth > 0 ? columnWidth : ImGui::GetContentRegionAvail().x;
-        for (i32 index = 0; index < list.count(); ++index) {
+        const auto lineOf = [&](i32 index) {
             const ImVec2 corner(start.x + width * static_cast<float>(index / perColumn),
                                 start.y + row * static_cast<float>(index % perColumn));
-            const Area line{ corner, { corner.x + width, corner.y + row } };
+            return Area{ corner, { corner.x + width, corner.y + row } };
+        };
+        for (i32 index = 0; index < list.count(); ++index) {
+            const Area line = lineOf(index);
             if (!ImGui::IsRectVisible(line.from, line.to))
                 continue;
             ImGui::PushID(index);
@@ -617,11 +641,10 @@ void ControlPainter::paintList(List& list, const Area& area)
         }
         if (memory.scrolls != list.scrolls()) {
             memory.scrolls = list.scrolls();
-            if (!list.has(kColumns))
+            if (list.top() != -1)
                 ImGui::SetScrollY(row * static_cast<float>(list.top()));
             else if (list.selected() != -1)
-                ImGui::SetScrollFromPosX(start.x + width * (static_cast<float>(list.selected() / perColumn) + 0.5f)
-                                             - ImGui::GetWindowPos().x, 0.5f);
+                showPart(lineOf(list.selected()));
         }
     }
     endRows();
@@ -642,7 +665,7 @@ void ControlPainter::paintTree(Tree& tree, const Area& area)
             top += row;
             if (item == tree.scrollTarget() && memory.scrolls != tree.scrolls()) {
                 memory.scrolls = tree.scrolls();
-                ImGui::SetScrollFromPosY(line.from.y - ImGui::GetWindowPos().y + row / 2, 0.5f);
+                showPart(line);
             }
             i32 level = 0;
             for (const Tree::Item* parent = item->parent; parent; parent = parent->parent)
@@ -722,9 +745,12 @@ void ControlPainter::paintTable(Table& table, const Area& area)
         Memory& memory = remember(table);
         const ImVec2 start = ImGui::GetCursorScreenPos();
         const float width = ImGui::GetContentRegionAvail().x;
-        for (i32 index = 0; index < table.count(); ++index) {
+        const auto lineOf = [&](i32 index) {
             const float top = start.y + row * static_cast<float>(index);
-            const Area line{ { start.x, top }, { start.x + width, top + row } };
+            return Area{ { start.x, top }, { start.x + width, top + row } };
+        };
+        for (i32 index = 0; index < table.count(); ++index) {
+            const Area line = lineOf(index);
             ImGui::PushID(index);
             const Touch touch = this->touch("##row", line, usable);
             ImGui::PopID();
@@ -750,8 +776,7 @@ void ControlPainter::paintTable(Table& table, const Area& area)
         if (memory.scrolls != table.scrolls()) {
             memory.scrolls = table.scrolls();
             if (table.selected() != -1)
-                ImGui::SetScrollFromPosY(start.y + row * (static_cast<float>(table.selected()) + 0.5f)
-                                             - ImGui::GetWindowPos().y, 0.5f);
+                showPart(lineOf(table.selected()));
         }
     }
     endRows();

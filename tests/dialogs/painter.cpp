@@ -210,6 +210,18 @@ void checkSheet(WindowPainter& window)
     });
     hand.then([&] {
         checkEqual(list.selected(), 59, "which has come into sight");
+        hand.wheel(3);
+    });
+    // Rows further up, which the wheel has brought into sight.
+    i32 clicked = -1;
+    hand.then([&] { hand.click(list, 0, 40); });
+    hand.then([&] {
+        clicked = list.selected();
+        check(clicked > 0 && clicked < 59, "a row further up can be clicked");
+        hand.click(list, 0, 40);
+    });
+    hand.then([&] {
+        checkEqual(list.selected(), clicked, "a second click there finds the same row");
         clickTab(2);
     });
     CheckList& checks = spells.get<CheckList>(IDC_AVAILABLE_SPELLS_LIST);
@@ -222,6 +234,46 @@ void checkSheet(WindowPainter& window)
         hand.click(sheet.control(IDOK));
     });
     checkEqual(sheet.run(), i32{ IDOK }, "a click on OK closes the sheet");
+    check(hand.isDone(), "after every step");
+}
+
+// Its rows and buttons are a panel in the editor.
+class RowsDialog : public Dialog {
+public:
+    RowsDialog() : Dialog(IDD_ARTIFACTS)
+    {
+        m_table.addColumn("Artifact", 200);
+        for (i32 index = 0; index < 40; ++index)
+            m_table.insert(index, "Artifact " + std::to_string(100 + index), index);
+    }
+
+    Table& m_table = get<Table>(IDC_ARTIFACTS_LIST);
+};
+
+void checkRows(WindowPainter& window)
+{
+    Hand hand(window, g_folder);
+    const Desktop desktop(hand, kMapEditorResources);
+    RowsDialog dialog;
+    Table& table = dialog.m_table;
+    const float low = static_cast<float>(table.rect().height) / 2 - 30;
+    i32 clicked = -1;
+    hand.then([&] { hand.click(table, 0, low); });
+    hand.then([&] {
+        clicked = table.selected();
+        check(clicked > 4, "a row near the lower edge can be clicked");
+        hand.click(table, 0, low);
+    });
+    hand.then([&] {
+        checkEqual(table.selected(), clicked, "and stays where it is");
+        hand.key(SDLK_END);
+    });
+    hand.then([&] { hand.click(table, 0, static_cast<float>(table.rect().height) / 2 - 10); });
+    hand.then([&] {
+        checkEqual(table.selected(), 39, "the End key brings the last row into sight");
+        hand.key(SDLK_ESCAPE);
+    });
+    dialog.run();
     check(hand.isDone(), "after every step");
 }
 
@@ -328,6 +380,7 @@ int main(int argc, char** argv)
     checkTroops(*window);
     checkTexts(*window);
     checkSheet(*window);
+    checkRows(*window);
     checkMainWindow(*window);
     checkCanvas(*window, g_folder);
     return verdict("window");

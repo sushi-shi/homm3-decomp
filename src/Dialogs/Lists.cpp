@@ -198,11 +198,7 @@ i32 List::rowsInSight() const
 void List::select(i32 index)
 {
     ItemControl::select(index);
-    // The least scrolling that shows it, a page of rows being in sight.
-    if (selected() != -1 && !has(kColumns))
-        setTop(std::clamp(m_top, std::max(0, selected() - rowsInSight() + 1), selected()));
-    else
-        ++m_scrolls;
+    setTop(-1);
 }
 
 void List::setTop(i32 index)

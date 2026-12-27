@@ -314,8 +314,10 @@ class List : public ItemControl {
 public:
     using ItemControl::ItemControl;
 
+    // Scrolls no further than it takes to show the item.
     void select(i32 index) override;
-    // Scrolls so that the item is the first in sight.
+    // Scrolls so that the item is the first in sight, or for -1 so that the
+    // selected one is in sight.
     void setTop(i32 index);
     i32 top() const { return m_top; }
     // Changes with every wish to scroll.
@@ -337,7 +339,7 @@ public:
     void doubleClick();
 
 private:
-    i32 m_top = 0;
+    i32 m_top = -1;
     u32 m_scrolls = 0;
     std::vector<i32> m_tabStops;
     i32 m_columnWidth = 200;
