@@ -25,12 +25,18 @@ target_compile_options(zlib
   PUBLIC "SHELL:-include \"${CMAKE_CURRENT_LIST_DIR}/zlib_byte.h\""
   PRIVATE "SHELL:-include stdio.h" -Dfdopen=fdopen)
 
-# "Heroes III.app". A Mac runs only signed programs; "-" signs without a
-# developer's name, which is enough where the program was built.
+# "Heroes III.app" and the like. A Mac runs only signed programs; "-" signs
+# without a developer's name, which is enough where the program was built.
 set(HOMM3_MAC_PROPERTIES "${CMAKE_CURRENT_LIST_DIR}/Info.plist.in")
-function(homm3_platform_program target)
+function(homm3_platform_program target name)
+  # io.github.sushi-shi.homm3 is the game and homm3.Map-Editor an editor.
+  string(REPLACE "Heroes III" "io.github.sushi-shi.homm3" identifier "${name}")
+  string(REPLACE "homm3 " "homm3." identifier "${identifier}")
+  string(REPLACE " " "-" identifier "${identifier}")
   set_target_properties(${target} PROPERTIES
-    MACOSX_BUNDLE TRUE OUTPUT_NAME "Heroes III"
+    MACOSX_BUNDLE TRUE OUTPUT_NAME "${name}"
+    MACOSX_BUNDLE_BUNDLE_NAME "${name}"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "${identifier}"
     MACOSX_BUNDLE_INFO_PLIST "${HOMM3_MAC_PROPERTIES}")
   add_custom_command(TARGET ${target} POST_BUILD
     COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:${target}>" VERBATIM)

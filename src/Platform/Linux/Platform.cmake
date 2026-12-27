@@ -20,5 +20,10 @@ endif()
 # some Wayland desktops, which then stopped the program.
 set(HOMM3_PLATFORM_GAME_LINK "LINKER:--exclude-libs,zlib.a")
 
-function(homm3_platform_program target)
+# "Heroes III Map Editor" is heroes3-map-editor.
+function(homm3_platform_program target name)
+  string(TOLOWER "${name}" file)
+  string(REPLACE " iii" "3" file "${file}")
+  string(REPLACE " " "-" file "${file}")
+  set_target_properties(${target} PROPERTIES OUTPUT_NAME "${file}")
 endfunction()

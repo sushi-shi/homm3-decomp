@@ -25,7 +25,6 @@ target_sources(GameRules PRIVATE
   spelldefs.cpp)
 
 add_executable(Heroes3)
-set_target_properties(Heroes3 PROPERTIES OUTPUT_NAME "heroes3")
 homm3_game_cpp(Heroes3)
 
 target_sources(Heroes3 PRIVATE
@@ -164,4 +163,4 @@ target_sources(Heroes3 PRIVATE
   winmgr.cpp)
 
 target_link_libraries(Heroes3 PRIVATE GameRules PosixMain zlib)
-homm3_platform_program(Heroes3)
+homm3_platform_program(Heroes3 "Heroes III")

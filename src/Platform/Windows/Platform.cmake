@@ -24,11 +24,11 @@ set(HOMM3_PLATFORM_GAME_CXX -msse2 -mfpmath=sse)
 set(HOMM3_PLATFORM_GAME_LINK "")
 add_link_options(-static)
 
-# "Heroes III.exe", which opens no console. The manifest makes the names of
-# files UTF-8.
+# "Heroes III.exe" and the like, which open no console. The manifest makes the
+# names of files UTF-8.
 enable_language(RC)
 set(HOMM3_WINDOWS_FOLDER "${CMAKE_CURRENT_LIST_DIR}")
-function(homm3_platform_program target)
-  set_target_properties(${target} PROPERTIES OUTPUT_NAME "Heroes III" WIN32_EXECUTABLE TRUE)
+function(homm3_platform_program target name)
+  set_target_properties(${target} PROPERTIES OUTPUT_NAME "${name}" WIN32_EXECUTABLE TRUE)
   target_sources(${target} PRIVATE "${HOMM3_WINDOWS_FOLDER}/program.rc")
 endfunction()

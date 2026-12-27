@@ -36,6 +36,14 @@ bool PLATFORM_CALL resolvePath(const char* path, char* buffer, size_t size);
 //     /games/h3/./DATA\, a host path      /games/h3/DATA/
 std::string PLATFORM_CALL absolutePath(const char* path);
 
+// The system's dialogs name files as the system does, C:\Maps\New.h3m or
+// /home/player/New.h3m. These give the game path for such a name, the name of
+// what is at a game path, and the name for a file that is to be made there, in
+// the player's folder, whose folders are made at once.
+std::string PLATFORM_CALL pathFromSystem(const std::string& name);
+std::string PLATFORM_CALL pathForSystem(const char* path);
+std::string PLATFORM_CALL newPathForSystem(const char* path);
+
 // fopen of the resolved path, with fopen's modes.
 FILE* PLATFORM_CALL openFile(const char* path, const char* mode);
 

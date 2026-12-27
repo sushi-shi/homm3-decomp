@@ -430,6 +430,28 @@ bool platform::resolvePath(const char* path, char* buffer, size_t size)
     return found.has_value();
 }
 
+// A host path starts with '/', and one with a drive has it behind that.
+std::string platform::pathFromSystem(const std::string& name)
+{
+    if (!hasDrive(name))
+        return name;
+    std::string path = "/" + name;
+    std::replace(path.begin(), path.end(), '\\', '/');
+    return path;
+}
+
+std::string platform::pathForSystem(const char* path)
+{
+    const Parsed parsed = parse(path);
+    const std::optional<std::string> found = spellForReading(parsed);
+    return found ? *found : spellForWriting(parsed, false);
+}
+
+std::string platform::newPathForSystem(const char* path)
+{
+    return spellForWriting(parse(path), true);
+}
+
 std::string platform::absolutePath(const char* path)
 {
     std::string text = withSlashes(path);

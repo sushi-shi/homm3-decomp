@@ -3,6 +3,7 @@
 
 #include "../Files.h"
 #include "../Host.h"
+#include "../System.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -95,6 +96,23 @@ bool platform::deleteFile(const char* path)
         return false;
     }
     return true;
+}
+
+// The path can be one of the system's, which spells the same folder in several
+// ways.
+bool platform::fileIsInstalled(const char* path)
+{
+    namespace fs = std::filesystem;
+    const std::optional<std::string> found = files::forReading(path);
+    std::error_code error;
+    const fs::path file = found ? fs::canonical(*found, error) : fs::path();
+    const fs::path root = fs::canonical(host::dataRoot(), error);
+    return !file.empty() && std::mismatch(root.begin(), root.end(), file.begin(), file.end()).first == root.end();
+}
+
+bool platform::holdFile(const char* path)
+{
+    return system::holdFile(files::forWriting(path));
 }
 
 // Not rename, which replaces no file on Windows.

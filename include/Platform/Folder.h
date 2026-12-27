@@ -30,6 +30,14 @@ void PLATFORM_CALL closeFind(intptr_t search);
 bool PLATFORM_CALL fileExists(const char* path);
 bool PLATFORM_CALL deleteFile(const char* path);
 
+// Whether the file is one of the installed game's, which the game only reads.
+bool PLATFORM_CALL fileIsInstalled(const char* path);
+
+// Makes a file in the player's folder, if it is not there, and holds it until
+// the program ends. False if a program holds it already: two that would write
+// the same files agree in this way who does.
+bool PLATFORM_CALL holdFile(const char* path);
+
 // The new file, one of the player's, takes the place and the name of the
 // old one, which may be missing. False with errno set if it cannot.
 bool PLATFORM_CALL replaceFile(const char* newPath, const char* path);

@@ -88,6 +88,13 @@ std::string platform::system::gameName(const std::string& hostName)
     return files::nameFromUtf8(hostName);
 }
 
+// Open for this program and shared with no other. Windows closes it.
+bool platform::system::holdFile(const std::string& hostPath)
+{
+    return CreateFileA(hostPath.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr)
+        != INVALID_HANDLE_VALUE;
+}
+
 void platform::system::callers(void** addresses, i32 count)
 {
     // Not this function and its caller.

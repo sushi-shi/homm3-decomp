@@ -41,6 +41,12 @@ std::string gameName(const std::string& hostName)
     return files::nameFromUtf8(hostName);
 }
 
+// Every page has files of its own.
+bool holdFile(const std::string&)
+{
+    return true;
+}
+
 void setSdlHints()
 {
     // SDL would give the browser a turn at every presented frame and every

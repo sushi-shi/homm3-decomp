@@ -81,6 +81,10 @@ std::optional<std::string> installedGame(Ask ask);
 std::string hostName(const std::string& gameName);
 std::string gameName(const std::string& hostName);
 
+// Makes a file, if it is not there, and holds it until the program ends, by a
+// crash too. False if a program holds it already.
+bool holdFile(const std::string& hostPath);
+
 // --- Window and sound --------------------------------------------------------
 
 // How the game's window differs. Whose decision full screen is: a page may
