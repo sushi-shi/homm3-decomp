@@ -1,7 +1,8 @@
 # The map editor and the campaign editor
 
 Both editors are being rewritten so that they need neither MFC nor Windows
-([porting](porting.md)).
+([porting](porting.md)). The original dialogs, rules and names stay; what goes is
+MFC and Windows below them.
 
 ## Where their pictures and words come from
 
@@ -187,14 +188,10 @@ the editors are English in every language. To translate them:
 - The editors have to select the pack's archive as the game does
   (`ResourceManager::SelectLanguageArchive`), and to show the words in the
   pack's code page.
-# The editors without MFC
-
-[Porting](porting.md) | [Campaign files](formats/campaigns.md) | [Text exports](formats/editor-text.md)
-
-The map editor and the campaign editor are rewritten in place. The original
-dialogs, rules and names stay; what goes is MFC and Windows below them.
 
 ## The campaign editor's model
+
+See also [campaign files](formats/campaigns.md) and [text exports](formats/editor-text.md).
 
 The library `CampaignModel`
 ([Model.cmake](../src/CampaignEditor/Model.cmake)) is built with the game on
