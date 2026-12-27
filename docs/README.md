@@ -16,5 +16,6 @@ reads the field.
 | Which integer type should new code use, and how do I merge code with the old ones? | [Integer types](integer-types.md) |
 | Where does a map, save, sprite or sound start in a file? | [File formats, with 7-bit ASCII diagrams](formats/README.md) |
 | What runs outside Windows so far, and how is it layered? | [Porting](porting.md) |
+| Where do the editors get their pictures and words? | [The map editor and the campaign editor](editors.md) |
 
 The [project README](../README.md) covers building and running the game.
