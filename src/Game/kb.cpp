@@ -357,7 +357,7 @@ static void DeleteMainClasses()
     gpExec = NULL;
 }
 
-// The Windows startup path shows the error before exiting.
+// Show the error before exiting.
 static void EarlyShutdown(const char* cTitle, const char* cBody)
 {
     platform::showNotice(hwndApp, cBody, cTitle, platform::noticeError);
@@ -889,19 +889,8 @@ i32 oldmain()
                 gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
 
             if (gbInCampaign) {
-#if defined(_MSC_VER) && _MSC_VER == 1200 && !defined(__clang__) \
-    && !HOMM3_FIX_BUGS
-                // The temporary string dies before the header constructor
-                // runs. The pointer stays valid because the copy shares the
-                // campaign's own buffer.
-                const char* campaignFilename =
-                    gpGame->sCampaign.get_file_name().c_str();
-                t_campaign_header campaignHeader(
-                    campaignFilename);
-#else
                 const std::string campaignFilename = gpGame->sCampaign.get_file_name();
                 t_campaign_header campaignHeader(campaignFilename.c_str());
-#endif
                 i32 briefingChoice = gpGame->sCampaign.get_bonus_choice();
                 i32 currentMap = gpGame->sCampaign.get_scenario_id();
                 // Retail bug: a missing campaign file goes unnoticed here.
@@ -1477,7 +1466,6 @@ static i32 InterpretCommandLine()
     i32 length;
 
     gbMPlayer = false;
-    gbUseWaveout = 0;
     giDebugLevel = 0;
     gbNoSound = 0;
     giScreenScroll = 1;

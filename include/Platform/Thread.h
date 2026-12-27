@@ -13,10 +13,10 @@
 //                        setEvent(end) and waitForThread from the screen
 //     sound and pointer  enterCriticalSection ... leaveCriticalSection
 //
-// Off Windows the threads are the host's tasks (docs/porting.md): one
-// runs at a time and the others run whenever it waits, so a critical
-// section only has to remember its owner, and an event or a thread is
-// waited for by letting the others run.
+// The threads are the host's tasks (docs/porting.md): one runs at a time and
+// the others run whenever it waits, so a critical section only has to
+// remember its owner, and an event or a thread is waited for by letting the
+// others run.
 namespace platform {
 
 struct ThreadState;

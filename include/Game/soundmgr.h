@@ -11,7 +11,7 @@
 
 void PollSound();
 
-// The resource supplies the sample bytes. Miles supplies a playback handle.
+// The resource supplies the sample bytes, the platform a playback handle.
 struct SAMPLE2 {
     sample* resSample;
     platform::Sample playSample;
@@ -117,9 +117,6 @@ public:
 
 // A nonzero value disables sound.
 extern i32 gbNoSound;
-
-// Open skips digital driver initialization when set.
-extern i32 gbDontTryDigital;
 
 extern platform::Music MP3stream;
 

@@ -1,7 +1,7 @@
-// Battles for the checker of partial redraws; not in the Windows builds
-// (redrawcheck.h). HOMM3_REDRAW_COMBATS=1-40 plays those numbers of an
-// endless list from the adventure map of any game, both sides moved by the
-// computer, and ends the game after them.
+// Battles for the checker of partial redraws (redrawcheck.h).
+// HOMM3_REDRAW_COMBATS=1-40 plays those numbers of an endless list from the
+// adventure map of any game, both sides moved by the computer, and ends the
+// game after them.
 //
 // The number decides everything: the ground, the town and its walls, the
 // boats, the heroes, seven stacks on each side, their fortune, the options

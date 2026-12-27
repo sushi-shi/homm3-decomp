@@ -281,10 +281,6 @@ void GameTime::Delay(i32 interval)
     GameTime::DelayTil(GameTime::Get() + interval);
 }
 
-void InitVideo()
-{
-}
-
 platform::WindowHandle hwndApp = NULL;
 
 // Never read. The message

@@ -104,7 +104,6 @@ i8 gbArrow[MAP_DIRECTION_COUNT][MAP_DIRECTION_COUNT] = {
 i32 gbInDialog = 0;
 i32 gbInSetupDialog = 0;
 i32 glBottomRefresh = 0;
-i32 gbBothMachinesWin95 = 0;
 i32 gbGotFirstHeartbeat = 0;
 platform::Menu gDefaultMenu = NULL;
 platform::Menu gCombatMenu = NULL;
@@ -172,7 +171,7 @@ font* bigFont = NULL;
 font* caligFont = NULL;
 i32 gbAllowTextEntryEscape = 1;
 i32 giCycleType = COLOR_CYCLE_NORMAL;
-// InterpretCommandLine resets giScreenScroll and gbUseWaveout. Neither setting is read.
+// InterpretCommandLine resets giScreenScroll. The setting is not read.
 i32 giScreenScroll = 1;
 i32 gbSendMouseMoveMessages = 0;
 // Never read. Map widths in tiles, S through XL.
@@ -180,27 +179,19 @@ u8 giMapSizes[MAP_SIZE_COUNT] = {
     MAP_DIMENSION_SMALL, MAP_DIMENSION_MEDIUM,
     MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
 };
-i32 gbDontTryRedbook = 0;
-i32 gbDontTryMIDI = 0;
-i32 gbDontTryDigital = 0;
 i32 gbLeaveNetBoxAlone = 0;
 // The /NWCGRAIL command-line switch.
 i32 gbCheatMenus = 0;
-i32 gbUseWaveout = 0;
 i32 gbShowAllMaps = 0;
 
 // DoNewGame sets this to zero and DoLoadGame sets it to one.
 u8 giSetupGameType;
-// Unused. Neither driver
-// override, bSaveMusicPosition, bMusicIsLooping, gLastFilename,
+// Unused. Neither bSaveMusicPosition, bMusicIsLooping, gLastFilename,
 // giTCPType, giTCPNumPlayers, gcTCPName nor gbRemoteGameOpen is read.
-char cOverrideMIDIDriver[13];
 u8 bSaveMusicPosition[60];
 char gcBotViewText[150];
-void* hMainWindow;
 char gText[768];
 i32 gGameCommand;
-i32 giTCPHostStatus;
 i32 giTCPNumPlayers;
 i64 gTownEligibleBuildMask[kNumTownTypes];
 i32 giHeroScreenSrcIndex;
@@ -234,7 +225,6 @@ palette* gPalette;
 // The kingdom overview returns the requested action and its argument.
 i32 giOverviewReturnAction;
 char gcRegAppPath[351];
-char cOverrideDigitalDriver[13];
 i32 giOverviewReturnActionExtra;
 char gcTCPName[21];
 // ReadPrefs zeroes this complete object.

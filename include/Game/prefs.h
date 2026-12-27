@@ -60,9 +60,6 @@ struct configStruct {
     i32 bCombatShowMouseHex;        // "Show Combat Mouse Hex"
     i32 iCombatGridLevel;           // "Combat Shade Level"
     i32 iCombatViewArmy;            // "Combat Army Info Level"
-    char cDOSDigitalDriver[13];
-    char cDOSMIDIDriver[13];
-    char bDontTryRedbook;
     char bFirstInstall;
 
     // A three-character machine ID forms the middle of the three names

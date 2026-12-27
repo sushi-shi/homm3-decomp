@@ -52,7 +52,4 @@ extern bool bWasInactive;
 extern bool g_musicWasPlaying;
 extern SMenuEnableStatus gsMenuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
 
-// The Windows hook is empty. The hero window still calls it.
-void InitVideo();
-
 #endif

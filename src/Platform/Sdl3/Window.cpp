@@ -754,8 +754,8 @@ bool open(const char* title, bool fullscreen)
                                      SDL_LOGICAL_PRESENTATION_LETTERBOX);
     host::log("window %s, renderer %s", fills ? "full screen" : "800x600",
               SDL_GetRendererName(g_renderer));
-    // A full-screen game keeps the pointer on its screen, as DirectDraw's
-    // exclusive mode did; SDL lets it go while the window has no focus.
+    // A full-screen game keeps the pointer on its screen; SDL lets it go while
+    // the window has no focus.
     SDL_SetWindowMouseGrab(g_window, fills);
     g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_RGB565,
                                   SDL_TEXTUREACCESS_STREAMING, kWidth, kHeight);

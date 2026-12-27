@@ -44,8 +44,6 @@ heroWindowManager::heroWindowManager()
 
 i32 heroWindowManager::Open(i32 newPriority)
 {
-    InitVideo();
-
     screenBitmap = new Bitmap16Bit(0, 0);
     if (screenBitmap == NULL)
         MemError();

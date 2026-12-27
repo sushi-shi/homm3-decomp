@@ -2,7 +2,7 @@
 
 #include "sample.h"
 
-// Miles plays the copied file bytes. The sample can outlive the loader's
+// The device plays the copied file bytes. The sample can outlive the loader's
 // temporary buffer.
 sample::sample(const char* newName, char* src, i32 len,
                i32 channel, i32 volume, i32 loop)

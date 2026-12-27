@@ -7,9 +7,9 @@
 #include "PlatformTypes.h"
 
 // The game's current folder, the names in a folder and what can be done to
-// a file by name. Paths are game paths (File.h). On Linux, a Mac and the web the
-// current folder is the platform's own, and a listing merges the player's
-// folder with the installed game.
+// a file by name. Paths are game paths (File.h). The current folder is the
+// platform's own, and a listing merges the player's folder with the
+// installed game.
 namespace platform {
 
 struct FoundFile {
