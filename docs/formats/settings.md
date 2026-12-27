@@ -106,18 +106,23 @@ Its release logging method is empty. `Heroes3.hlp` is handed to
 
 [The map editor](../../src/Editor/MapEditor.cpp) and
 [the campaign editor](../../src/CampaignEditor/CampaignEditor.cpp)
-each give MFC a profile name under New World Computing. MFC manages
-the recent-file lists. The map editor additionally reads these entries.
+each have a key under New World Computing. The map editor's has these
+entries.
 
 ```text
-   Settings   Zoom   Grid   Passability   Animation   Cycling
-              Autosave   SpecialTileFreq                    integers
-   Layout     WindowPlacement      Windows WINDOWPLACEMENT bytes
-              ControlBars          MFC archive of CDockState
+   Settings           Zoom   Grid   Passability   Animation   Cycling
+                      Autosave   SpecialTileFreq                 numbers
+   Layout             ToolBar   ModeBar   StatusBar     1 if it is shown
+                      Width   Height   Maximized        the window
+   Recent File List   File1 to File4                    the newest first
 ```
+
+The original's `Layout` has `WindowPlacement` and `ControlBars` instead, bytes
+of Windows and MFC, which this editor leaves alone.
 
 [Options](../../src/Editor/Options.cpp) resets an invalid zoom to full
 size, an autosave interval over 60 minutes to off and a special tile
 frequency above 8 to 4. [The main frame](../../src/Editor/MainFrame.cpp)
-saves the dock state separately from window placement. These values
-affect the editor window and leave the H3M unchanged.
+saves the layout and [RecentFiles.cpp](../../src/Editor/RecentFiles.cpp) the
+last files. These values affect the editor window and leave the H3M
+unchanged.

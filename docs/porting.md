@@ -14,10 +14,10 @@ between English and the [languages](localization.md) of the player's
 localized releases from System Options. Multiplayer is not available.
 
 The map editor and the campaign editor are being rewritten so that they
-need neither MFC nor Windows. Their sources are in `src/Editor` and
-`src/CampaignEditor`, but nothing builds the two programs here for now. The
-map editor's model is a library that every build has
-([the editors without MFC](editors.md)). The
+need neither MFC nor Windows. The [map editor](editors.md#the-map-editor) is
+built for Windows, Linux and the Mac; the dialogs of the map's and the
+objects' properties are still to come. Nothing builds the campaign editor's
+program yet. The
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build)
 builds the original editors.
 
@@ -40,7 +40,7 @@ src/Platform/                that interface for the game (C++17): the window, cl
 
 web/                         the browser build's page, its JavaScript library, a server and the test
 tests/posix/                 tests of the game, and the gameplay replays
-tests/editor/                tests of the map editor's model ([the editors without MFC](editors.md))
+tests/editor/                tests of the map editor ([the editors without MFC](editors.md))
 tools/mac/build.sh           the Mac application with its libraries
 tools/windows/build.sh       the Windows program, cross-compiled on a Mac
 cmake/game.cmake             the game's build (HOMM3_PLATFORM=Windows, Linux, Mac or Web)

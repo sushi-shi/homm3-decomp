@@ -41,6 +41,22 @@ void TObjectPropsDlg::onInit()
 }
 
 // Stands where a dialog is still to come, which it names. Nothing is changed.
+// Each of the original's was made in one of these ways, ran, and told by
+// wasModified() what the function here returns:
+//
+//     (pMap, bSecondLayer, objID)         THeroPlaceholderPropsDlg, TPrisonPropsSheet, TTownPropsSheet,
+//                                         TSeersHutPropsDlg, TRandomGeneratorPropsDlg,
+//                                         TRandomlyAlignedGeneratorPropsDlg, TQuestGuardPropsDlg
+//     (pMap, bSecondLayer, objID, true)   TNonRandomHeroPropsSheet, TRandomHeroPropsSheet
+//     (pObj, pMap->getVersion())          TMonsterPropsSheet, TGarrisonPropsDlg, TArtifactPropsSheet,
+//                                         TSpellScrollPropsSheet, TResourcePropsSheet, TBlackBoxPropsSheet,
+//                                         TWitchHutPropsDlg
+//     (pObj)                              TFlaggablePropsDlg, TAbandonedMinePropsDlg, TSignPropsDlg,
+//                                         TScholarPropsDlg, THolyGrailPropsDlg, TShrinePropsDlg,
+//                                         TRandomlyLeveledGeneratorPropsDlg
+//     (pObj, availablePlayers, pMap->getVersion())
+//                                         TEventPropsSheet, with the players present on the map
+//     (&map, specialTileFrequency)        TMapSpecsSheet, TMapDoc::getSpecialTileFrequency()
 bool reportMissingDialog(const std::string& object, const char* dialog)
 {
     dialogs::messageBox("The dialog for the properties of \"" + object + "\" is not in this version of the editor yet ("
@@ -82,7 +98,6 @@ bool TMapView::onEditProperties(TTown* pObj, TGameMap*, bool, u32)
     return reportMissingDialog(pObj->getTypeName(), "TTownPropsSheet");
 }
 
-// An event may address only the players present on the map.
 bool TMapView::onEditProperties(TEvent* pObj, TGameMap*, bool, u32)
 {
     return reportMissingDialog(pObj->getTypeName(), "TEventPropsSheet");

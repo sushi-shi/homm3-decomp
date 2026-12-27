@@ -262,6 +262,33 @@ void files(Session& session)
     });
 }
 
+// The map's words go out to a text file and come back.
+void texts(Session& session)
+{
+    session.command(ID_FILE_EXPORT_TEXT).answer([&](dialogs::Dialog& dialog) {
+        type(dialog, dialog.children().front()->id(), userPath("words"));
+        press(dialog, IDOK);
+    });
+    session.then([&] {
+        check(platform::fileExists("words.txt"), "the words are in a file");
+    });
+    session.command(ID_FILE_IMPORT_TEXT).answer([&](dialogs::Dialog& dialog) {
+        type(dialog, dialog.children().front()->id(), userPath("words.txt"));
+        press(dialog, IDOK);
+    });
+    session.answer([](dialogs::Dialog& dialog) { press(dialog, IDOK); });
+    session.command(ID_FILE_IMPORT_TEXT).answer([&](dialogs::Dialog& dialog) {
+        type(dialog, dialog.children().front()->id(), userPath("model.map"));
+        press(dialog, IDOK);
+    });
+    session.answer([&](dialogs::Dialog& dialog) {
+        press(dialog, IDOK);
+        TMapDoc model("other.map");
+        model.OnOpenDocument("model.map");
+        checkSame(map_test::unpackedBytes(*model.getPMap()), session.bytes(), "the same words change nothing, nor does no text");
+    });
+}
+
 // The window closes with a changed map only if the player says so.
 void closing(Session& session)
 {
@@ -293,7 +320,7 @@ void map_window::session(dialogs::WindowPainter& window)
     TMainFrame::saveWindowSize(window.size());
     check(window.size().width == 1200 && window.size().height == 900, "a window tells its size");
     // What an earlier run left.
-    for (const char* name : { "session.h3m", "Maps\\Carpe Diem.h3m" })
+    for (const char* name : { "session.h3m", "words.txt", "Maps\\Carpe Diem.h3m" })
         if (platform::fileExists(name) && !platform::fileIsInstalled(name))
             platform::deleteFile(name);
     Session session(window, map_test::mapPath(kMap));
@@ -302,6 +329,7 @@ void map_window::session(dialogs::WindowPainter& window)
     miniMap(session, window);
     panning(session);
     files(session);
+    texts(session);
     closing(session);
     session.app().Run();
     check(session.hand().stepsLeft() == 1 && !session.doc().IsModified(), "Yes saves the map and closes the window");

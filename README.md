@@ -76,9 +76,11 @@ A map can carry its texts in several languages.
 | `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
 | `nix run .` or `nix run . -- all` | The game for Linux, in the Nix store (it prints the path), and for Windows: `build/windows/Heroes III.exe` |
 
-The game is the same code on every system. The map editor and the campaign
-editor are being rewritten to run on all of them too, and do not build here
-until then. The original editors for Windows build on the
+The game is the same code on every system. The
+[map editor](docs/editors.md#the-map-editor) is being rewritten in the same way:
+it shows and edits maps on Windows, Linux and the Mac, but the dialogs of the
+objects' properties are still to come. The campaign editor does not build here
+yet. The original editors for Windows build on the
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).

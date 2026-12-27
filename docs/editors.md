@@ -254,10 +254,115 @@ Run them with `ctest -R editor_campaign`. All need `HOMM3_DATA`.
 - The text file has the line ends of Windows on every system, and either kind
   is read.
 
+## The map editor
+
+It opens, shows, edits and saves the maps of all three games, and it needs the
+installed game for its pictures and words.
+
+```sh
+nix build .#map-editor              # Linux: result/bin/heroes3-map-editor
+nix build .#map-editor-windows      # result-mapEditor/bin/Heroes III Map Editor.exe
+cmake --build --preset linux --target MapEditor     # build/linux/Editor
+
+HOMM3_DATA=/path/to/Heroes3 heroes3-map-editor [MAP]
+```
+
+The installed game is found as the game finds it
+([porting](porting.md#build-and-run-on-linux)). The browser build has no
+editor: the dialogs are not there yet.
+
+| What | State |
+| --- | --- |
+| New, also random maps; Open, Save, Save As, the last four files, a file dropped on the window; the text of a map out and in | works |
+| Three zooms, both levels, grid, passability, animations, the mini map, rulers, panner, wheel and keys | works |
+| Terrain, rivers, roads, obstacles, the eraser, with all their brushes | works |
+| The 15 palettes of objects: placing, selecting, moving, copying with Ctrl, deleting, cut, copy, paste | works |
+| Undo, redo, Find, Validate, Options, repainting the map | works |
+| The properties of objects and Map Specifications | A message names the dialog that is missing ([MapViewProperties.cpp](../src/Editor/MapViewProperties.cpp) has every call) |
+| Batch Convert, which the original has only as a shortcut without a command | not there |
+
+### How it is made
+
+```text
+ +----------------------------------------------------------+
+ | TMainFrame   menu, two toolbars                          |
+ +----------------------------------------------------------+
+ | TMapView, the middle                                     |
+ |  +--TMapFrameWnd------------------+ +--TMiniMapWnd-----+ |
+ |  |     TTileHRuler                | |                  | |
+ |  +---+--------------------------+-+ +------------------+ |
+ |  | T | TMapEditWnd              |^| +--TToolkitWnd-----+ |
+ |  | V |  the map in a picture    || | | the tool's       | |
+ |  | R |  of 15-bit colours       || | | buttons, or      | |
+ |  |   |                          |v| | TObjectPaletteWnd| |
+ |  +---+--------------------------+-+ |                  | |
+ |      |<                        >|   +------------------+ |
+ +----------------------------------------------------------+
+ | status bar: prompt, object, player, size                 |
+ +----------------------------------------------------------+
+```
+
+The windows keep the original's classes and logic, over the
+[dialog library](dialogs.md) instead of MFC. The map is the original's own
+picture in memory, drawn by the model and shown pixel for pixel.
+[Program.cmake](../src/Editor/Program.cmake) lists the sources.
+[MapEditor.cpp](../src/Editor/MapEditor.cpp) is the application and
+[MapView.cpp](../src/Editor/MapView.cpp) carries out the commands.
+
+**The player's files.** The installed game is only read. Saving a map that
+belongs to it asks for a file of the player's, in `Maps` of the player's
+folder, where the game finds it too.
+
+**Two editors at once.** Only one of them writes the autosave file,
+`autosave.h3m` in the player's folder. It holds `autosave.lock` there, which
+the system lets go of when the program ends, by a crash too
+(`platform::holdFile`). The others look every ten seconds whether they can
+have it. The original has a named mutex of Windows for this. An editor that
+starts and finds an autosaved map offers it, as the original does.
+
+**The clipboard** has an object as a line of text, `Heroes III map object`,
+the version and the bytes that a map file has for it, so two editors can
+exchange objects.
+
+### Differences from the original
+
+- While a mouse button is down for a stroke or a moved object, the commands and
+  shortcuts rest. In the original an undo at that moment can stop the editor.
+- The toolbars stay where they are. They can be hidden, but not moved.
+- There is no Windows Help and so no "What's This?", and no splash picture.
+- The brushes and types of a tool stand side by side; the original has one in
+  each row.
+- The editor makes no sounds, where the original had Windows beep.
+
+### Tests
+
+Run them with `ctest -R editor_map_window`. They need `HOMM3_DATA` and use the
+real window on SDL's dummy screen, with SDL's events for the mouse and the keys.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_map_window_pictures` | 13 maps of all versions and sizes, both levels, three zooms, screen by screen: the picture is the one that the model draws in one piece, and the window shows it pixel for pixel. |
+| `editor_map_window_session` | A look around in every way there is, then the files: the saved map has the bytes of the model's round trip. |
+| `editor_map_window_tools` | Each brush, by the mouse on both levels and two zooms, makes the same map as the model's own call, and undo and redo go back and forth. |
+| `editor_map_window_objects` | The same for placing, moving, copying, deleting and the clipboard. |
+| `editor_map_window_dialogs` | New maps, a random one, the options, Find, the validation, the autosave and its recovery. |
+
+`homm3_editor_map_window look FOLDER` leaves pictures of the program in a folder.
+
+**Beside the original.** On 2026-12-27 the original `h3maped.exe` ran under Wine
+on four maps, on both levels, at the three zooms and with grid and
+passability, 32 screens of 698 by 603 pixels of the map in all, and this
+editor with a window of the same size. The view stands at the same place after
+each zoom. The pixels are the same but for two things:
+
+- Objects with animations stand at a random frame, in the original too. Four
+  runs of the original differ from each other at the same objects.
+- At the smallest zoom shadows and flags lie where they belong
+  ([corrected drawing](porting.md#corrected-drawing)).
+
 ## The map editor's model
 
-See also [map files](formats/maps.md) and [text exports](formats/editor-text.md). The map
-editor's windows and dialogs are still the MFC sources, which nothing compiles.
+See also [map files](formats/maps.md) and [text exports](formats/editor-text.md).
 
 The library `EditorModel` ([Model.cmake](../src/Editor/Model.cmake)) is
 built with the game on every system. It has the map with its objects, texts
@@ -265,7 +370,7 @@ and rules, the validation, undo, the painting operations, random maps, the
 files and the saved options. It opens no window and asks no questions.
 
 ```text
-   windows and dialogs (to come)          tests/editor
+   EditorWindows                          tests/editor
           |        ^ TMapDoc::TView            |
           v        | what changed              v
    +---------------------------------------------------------+
@@ -289,8 +394,7 @@ files and the saved options. It opens no window and asks no questions.
   `autosaveAll` when it is idle. The questions are in
   [MapDocDlgs.cpp](../src/Editor/MapDocDlgs.cpp).
 - The program says with `setOwnsAutosave` whether the autosave file is this
-  document's. The original takes a named mutex of Windows for that, so that
-  two running editors do not write the same file.
+  document's ([two editors at once](#the-map-editor)).
 - The objects draw inside a rectangle of a
   [picture in memory](../include/Editor/T16bppBitmap.h) with 5 bits a
   colour. The check mark of customized objects is a picture in the original

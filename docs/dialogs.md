@@ -29,6 +29,8 @@ the font and Dear ImGui come from.
 | [Resources.h](../include/Dialogs/Resources.h) | The rows of the tables |
 | [Layout.h](../include/Dialogs/Layout.h) | Line breaks, captions, sorting, and `misfits`, the captions that do not fit |
 | [Script.h](../include/Dialogs/Script.h) | The scripted player of the tests |
+| [Canvas.h](../include/Dialogs/Canvas.h) | `Canvas`, an area that the program draws itself |
+| [FileDialog.h](../include/Dialogs/FileDialog.h) | `askForFile` |
 | [WindowPainter.h](../include/Dialogs/WindowPainter.h) | `openWindow` |
 
 ## Controls
@@ -49,6 +51,7 @@ the font and Dear ImGui come from.
 | `Gauge` | `Slider`, `Progress` | a number within a range |
 | `Control` | `Group`, `Line` | a frame with a caption, a separator |
 | `Toolbar` | in tables of their own | the buttons of commands |
+| `Canvas` | in no table | what the program draws, with scroll bars, a cursor, a tip and the pointer to itself |
 
 These are the kinds the editors use, with what they use of them. Their
 lists select one item at a time and hold all their items, so there is no list
@@ -114,6 +117,24 @@ one. The browser build can do the same, as the game's own loops do there
 ([porting](porting.md)). A long piece of work shows its progress in a dialog
 that `open()` shows, with `Desktop::refresh()` for each picture.
 
+**The main window's middle** is a panel, `MainWindow::setContents`, which
+gets the room that the bars leave and hears of it in `onSize`. `onIdle` runs
+after each picture, for animations and the autosave, and says when it wants to
+run again.
+
+**A canvas** is an area that the program draws itself: the map, a ruler, the
+object palette. It derives from `Canvas` and draws in `onPaint` with
+rectangles, texts, also turned upwards, and the editors' own 16-bit pictures.
+It hears the pointer, its buttons and the wheel, and after `capture()` it hears
+them wherever the pointer goes, and the keys too. A scroll bar moves nothing
+by itself: `onScroll` decides. The map editor's
+[MapEditWnd.cpp](../src/Editor/MapEditWnd.cpp) uses all of it.
+
+**A file** comes from `askForFile`, which opens the system's own dialog and
+waits. Where there is none it asks for the path in an edit. Names are as the
+system has them; `platform::pathFromSystem` makes the program's of them
+([File.h](../include/Platform/File.h)).
+
 **The focus** is the library's. An edit's dialog hears that the edit lost the
 focus before it hears of the click that took it. The Enter key presses the
 OK button, which counts as such a click, so the edit is heard first there
@@ -171,6 +192,11 @@ yet. A sorted list has the letters with accents after Z.
 | `ON_COMMAND`, `ON_UPDATE_COMMAND_UI` | `onCommand`, `onState` of a `CommandTarget` |
 | `pCmdUI->Enable(b)`, `SetCheck(b)`, `SetRadio(b)`, `SetText(s)` | `state.enabled = b`, `checked`, `isChoice`, `text` |
 | `CMenu::TrackPopupMenu` | `runContextMenu(menu)` |
+| `CFileDialog` | `askForFile` |
+| `CWnd` with `OnPaint`, `CScrollView` | `Canvas` with `onPaint` and `onScroll` |
+| `SetCapture()`, `ReleaseCapture()`, `WM_CAPTURECHANGED` | `capture()`, `releaseCapture()`, `onCaptureLost()` |
+| `OnSetCursor`, `EnableToolTips` | `setCursor`, `setTip` |
+| `CWinApp::OnIdle`, `SetTimer` | `MainWindow::onIdle` |
 
 An event is told as MFC told it. An edit of one line tells of a change that the
 program makes, one of several lines does not; `select` of a tree and of a
@@ -244,6 +270,6 @@ SDL_VIDEODRIVER=dummy $gallery map --misfits    # captions that do not fit
 | Test | Checks |
 | --- | --- |
 | `dialogs` | every dialog of both editors laid out: all controls inside it, none over another that it left free in the table; dialogs, sheets, panels, questions and the main window run by a script, without a window |
-| `dialog_window` | the window painter on SDL's dummy screen: SDL's events of the mouse and the keys arrive in the dialogs |
+| `dialog_window` | the window painter on SDL's dummy screen: SDL's events of the mouse and the keys arrive in the dialogs and in a canvas; the question for a file |
 | `dialog_captions_map`, `dialog_captions_campaign` | with `HOMM3_DATA`: the captions of the installed game fit their controls |
 | `dialog_tables` | the tool that made the tables |
