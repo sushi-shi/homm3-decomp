@@ -867,7 +867,8 @@ void ControlPainter::paintView(View& view, const Area& area, bool usable)
     const Area place{ corner, { corner.x + size.x, corner.y + size.y } };
     m_viewPlace = { static_cast<i32>(corner.x), static_cast<i32>(corner.y), static_cast<i32>(size.x), static_cast<i32>(size.y) };
     ImGui::GetWindowDrawList()->AddImage(texture(view, view.image(), view.version()), place.from, place.to);
-    if (usable) {
+    // The pointer has no place while it is outside the window.
+    if (usable && ImGui::IsMousePosValid()) {
         const ImVec2 pointer = ImGui::GetIO().MousePos;
         const i32 x = static_cast<i32>((pointer.x - corner.x) / g_scale);
         const i32 y = static_cast<i32>((pointer.y - corner.y) / g_scale);
