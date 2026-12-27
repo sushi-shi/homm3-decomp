@@ -994,6 +994,11 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                 TScenarioHeroBonus* pHeroBonus = dynamic_cast<TScenarioHeroBonus*>(pBonusOptions->getBonuses()[i].get());
                 if (pHeroBonus != NULL && pHeroBonus->getHero() != kMostPowerfulHero) {
                     i32 hero = pHeroBonus->getHero();
+#if HOMM3_FIX_BUGS
+                    // The generated hero is not among the player's own heroes.
+                    if (hero == kGeneratedHero && pPlayer->getBGenerateHeroAtMainTown())
+                        continue;
+#endif
                     if (hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown()) {
                         pBonusOptions->removeBonus(i);
                     } else {

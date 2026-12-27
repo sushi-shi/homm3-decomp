@@ -122,20 +122,41 @@ bool platform::fileIsInstalled(const char* path)
     return !file.empty() && std::mismatch(root.begin(), root.end(), file.begin(), file.end()).first == root.end();
 }
 
+bool platform::fileIsWritable(const char* path)
+{
+    namespace fs = std::filesystem;
+    const std::optional<std::string> found = files::forReading(path);
+    std::error_code error;
+    return found && !fileIsInstalled(path)
+        && (fs::status(*found, error).permissions() & fs::perms::owner_write) != fs::perms::none;
+}
+
 bool platform::holdFile(const char* path)
 {
     return system::holdFile(files::forWriting(path));
 }
 
-// Not rename, which replaces no file on Windows.
-bool platform::replaceFile(const char* newPath, const char* path)
+bool platform::writeWholeFile(const char* path, const std::string& data)
 {
-    const std::string from = files::forWriting(newPath);
-    const std::string to = files::forWriting(path);
+    const std::string file = files::forWriting(path);
+    const std::string part = file + ".new";
     std::error_code error;
-    std::filesystem::rename(from, to, error);
+    const auto takeErrno = [&error] { error = std::error_code(errno, std::generic_category()); };
+    if (std::FILE* out = std::fopen(part.c_str(), "wb")) {
+        if (std::fwrite(data.data(), 1, data.size(), out) != data.size())
+            takeErrno();
+        if (std::fclose(out) != 0 && !error)
+            takeErrno();
+        // Not std::rename, which replaces no file on Windows.
+        if (!error)
+            std::filesystem::rename(part, file, error);
+        if (error)
+            std::remove(part.c_str());
+    } else {
+        takeErrno();
+    }
     if (error) {
-        host::report("file", "cannot replace %s: %s", to.c_str(), error.message().c_str());
+        host::report("file", "cannot write %s: %s", file.c_str(), error.message().c_str());
         errno = error.default_error_condition().value();
     }
     return !error;

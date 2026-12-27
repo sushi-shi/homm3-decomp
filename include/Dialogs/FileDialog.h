@@ -39,15 +39,15 @@ struct FileFilter {
 FileFilter filterOf(const std::string& text);
 
 struct FileQuestion {
-    // A file to open must be there. One to save takes the first filter's
-    // extension if it is typed without any, and the player is asked before it
+    // A file to open must be there. One to save gets the first filter's
+    // extension if it is typed without it, and the player is asked before it
     // replaces another.
     enum class Purpose : u8 { Open, Save };
     Purpose purpose = Purpose::Open;
     std::string title;
     std::vector<FileFilter> filters;
     std::string folder;
-    // The name to begin with, "" for none.
+    // The name of the file to begin with, as the system has it, "" for none.
     std::string name;
     // Folders that the library's dialog goes to at once, by their names. The
     // first is the player's own. In a page the files from the computer go there.

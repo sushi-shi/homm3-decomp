@@ -205,7 +205,7 @@ public:
         const std::string title = toUtf8(question.title);
         // Without a name the path ends with a separator: SDL takes the last
         // part for the name of the file. Windows wants its own separators.
-        const std::string start = (std::filesystem::u8path(question.folder) / std::filesystem::u8path(toUtf8(question.name)))
+        const std::string start = (std::filesystem::u8path(question.folder) / std::filesystem::u8path(question.name))
                                       .make_preferred().u8string();
         m_askedFile = asked;
         m_onFile = std::move(answer);
@@ -378,8 +378,15 @@ private:
             m_controls->act(desktop.front(), [&desktop, path = std::string(event.drop.data)] { desktop.dropFile(path); });
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT)
             m_clicks.push_back(event.button.clicks);
-        if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST)
+        // Dear ImGui forgets the buttons that are down, and nobody hears of their
+        // release. So a canvas loses the pointer, as a window of Windows does.
+        if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
             m_clicks.clear();
+            m_controls->act(desktop.front(), [&desktop] {
+                if (Canvas* canvas = desktop.captured())
+                    canvas->releaseCapture();
+            });
+        }
         // A slow picture sees a key only after Ctrl is up again.
         if (event.type == SDL_EVENT_KEY_DOWN)
             m_keyModifiers = (event.key.mod & SDL_KMOD_SHIFT ? u32{ kShift } : 0)

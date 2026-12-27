@@ -40,7 +40,7 @@ std::string toUtf8(const std::string& text, i32 codePage)
     std::string utf8;
     for (char byte : text) {
         const u32 character = platform::characterOfByte(codePage, static_cast<u8>(byte));
-        append(utf8, character || !byte ? character : 0xFFFD);
+        append(utf8, character ? character : static_cast<u8>(byte));
     }
     return utf8;
 }
@@ -60,7 +60,8 @@ std::string fromUtf8(const std::string& utf8, i32 codePage)
             character = character << 6 | (static_cast<u8>(utf8[place + next]) & 0x3Fu);
         place += length;
         const i32 byte = platform::byteOfCharacter(codePage, character);
-        text += byte ? static_cast<char>(byte) : '?';
+        const bool isControl = character >= 0x80 && character < 0xA0;
+        text += byte ? static_cast<char>(byte) : isControl ? static_cast<char>(character) : '?';
     }
     return text;
 }

@@ -190,7 +190,7 @@ void TCampaignEditorApp::OnOpenRecentFile(i32 id)
 
 void TCampaignEditorApp::OnUpdateRecentFileMenu(i32 id, dialogs::CommandState& state)
 {
-    _m_recentFiles.showItem(id - ID_FILE_MRU_FILE1, _m_document.getFolder(), state);
+    _m_recentFiles.showItem(id - ID_FILE_MRU_FILE1, _m_document.getFolderToSave(), state);
 }
 
 CAboutDlg::CAboutDlg(const editorresources::Icon& icon) : Dialog(CAboutDlg::IDD), _m_icon(icon)
@@ -257,7 +257,8 @@ i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
         if (arguments[i] == "--save-picture" && i + 1 < arguments.size())
             picture = arguments[++i];
         else
-            campaign = platform::gamePathOf(filesystem::absolute(filesystem::u8path(arguments[i])).u8string());
+            campaign = platform::gamePathOf(
+                filesystem::absolute(filesystem::u8path(arguments[i])).lexically_normal().u8string());
     }
     try {
         const unique_ptr<dialogs::WindowPainter> pPainter =

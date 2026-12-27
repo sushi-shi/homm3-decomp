@@ -28,7 +28,8 @@ i32 EditorMain(const std::vector<std::string>& arguments)
         TMapEditorApp::loadData();
         TMapEditorApp app;
         // A path that begins at the folder where the player is.
-        app.InitInstance(arguments.empty() ? "" : platform::gamePathOf(fs::absolute(fs::u8path(arguments.front())).u8string()));
+        app.InitInstance(arguments.empty() ? "" : platform::gamePathOf(
+                             fs::absolute(fs::u8path(arguments.front())).lexically_normal().u8string()));
         splash.close(IDOK);
         app.Run();
         TMainFrame::saveWindowSize(pPainter->size());

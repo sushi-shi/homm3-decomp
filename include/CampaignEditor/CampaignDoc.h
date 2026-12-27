@@ -49,10 +49,10 @@ public:
     bool SaveModified();
 
     // The folder that files are asked for in, and that the scenarios' maps are
-    // refreshed from and exported to: the game's Maps, or that of the last
-    // campaign the player chose.
-    const std::string& getFolder() const { return _m_folder; }
+    // refreshed from: the game's Maps, or that of the last campaign the player
+    // chose. New files, also the exported maps, go to the player's own Maps.
     void setFolderOf(const std::string& pathName);
+    std::string getFolderToSave() const;
     std::optional<std::string> promptFileName(dialogs::FileQuestion::Purpose purpose, const dialogs::FileFilter& filter,
                                               const std::string& name) const;
     // The same for a campaign.
@@ -73,7 +73,6 @@ private:
     bool _save();
     bool _saveAs();
     std::optional<std::string> _promptTextFileName(dialogs::FileQuestion::Purpose purpose) const;
-    std::string _getFolderToSave() const;
 
     TRecentFiles* _m_pRecentFiles;
     TCampaignView* _m_pView;

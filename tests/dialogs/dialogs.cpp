@@ -579,6 +579,22 @@ void checkFiles()
     });
     checkEqual(askForFile(question).value_or(""), (folder.path() / "Old" / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
                "is the one of the list all the same");
+
+    question.purpose = FileQuestion::Purpose::Save;
+    question.folder = folder.path().u8string();
+    question.name = "\xE6\x97\xA5.h3c";
+    script.then([](Dialog& front) {
+        checkEqual(first<Edit>(front).text(), "?.h3c", "such a name to begin with");
+        press(front, IDOK);
+    });
+    checkEqual(askForFile(question).value_or(""), (folder.path() / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
+               "stays as it is, too");
+    script.then([](Dialog& front) {
+        first<Edit>(front).type("Part 1. Dawn");
+        press(front, IDOK);
+    });
+    checkEqual(askForFile(question).value_or(""), (folder.path() / "Part 1. Dawn.h3c").u8string(),
+               "a dot in a name begins no extension");
     check(script.isDone(), "after every step");
 }
 
@@ -680,6 +696,11 @@ void checkControls()
         check(tree.selected() == fort, "Down goes to the next in sight");
         tree.select(nullptr);
         checkEqual(dialog.m_events, 4, "every change is heard once");
+        tree.select(city);
+        tree.expand(fort, false);
+        check(tree.selected() == city, "another item that closes changes nothing");
+        tree.expand(hall, false);
+        check(tree.selected() == hall && dialog.m_events == 6, "one that hides the selected item is selected");
     }
     {
         ControlsDialog dialog(IDD_ARTIFACTS);

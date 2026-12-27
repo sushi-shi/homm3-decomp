@@ -506,14 +506,16 @@ void testLostOptions(const std::string& mapFileName, const std::string& mapData,
         = dynamic_cast<const TScenarioOptionsBonus&>(*campaign.getScenario(0).getStartingOptions());
     // Hero 12 and hero 155 are not in the map, so their bonuses go. The
     // generated hero is, and the original editor drops this bonus all the
-    // same (docs/bugs.md).
+    // same (docs/bugs.md), unless the build fixes that.
     std::string kinds;
     for (const TStartingBonusPtr& bonus : options.getBonuses()) {
         const TScenarioHeroBonus* pHeroBonus = dynamic_cast<const TScenarioHeroBonus*>(bonus.get());
         kinds += pHeroBonus == NULL ? "-" : pHeroBonus->getHero() == kMostPowerfulHero ? "strongest" : "other";
         kinds += " ";
     }
-    check(kinds == "strongest - strongest strongest - ", name, "keeps other bonuses: " + kinds);
+    const std::string expected
+        = HOMM3_FIX_BUGS ? "strongest - other strongest strongest - " : "strongest - strongest strongest - ";
+    check(kinds == expected, name, "keeps other bonuses: " + kinds);
 }
 
 // Files that are not campaigns, or not scenarios.
@@ -537,7 +539,7 @@ void testDamage(const std::string& mapFileName, const std::string& mapData, cons
               "another message");
     }
     check(getLoadError(header + maps) == "", "a header that is not packed", "does not open");
-    for (i32 regionMap : { static_cast<i32>(kNumShadowOfDeathCampaigns), 127, -1 })
+    for (i32 regionMap : { static_cast<i32>(kNumShadowOfDeathCampaigns), 127, 0, -1 })
         check(getLoadError(header.substr(0, 4) + byte(regionMap) + header.substr(5) + maps) == kInvalidCampaignFileStr,
               "region map " + std::to_string(regionMap), "opens");
 

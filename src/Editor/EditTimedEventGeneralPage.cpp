@@ -130,10 +130,7 @@ void TEditTimedEventGeneralPage::onInit()
         i32 index = _m_subsequentCombo.add(entry.m_pText);
         _m_subsequentCombo.setItemData(index, entry.m_interval);
     }
-    i32 cbIndex = 0;
-    while (_m_subsequentCombo.itemData(cbIndex) != _m_subsequentInterval)
-        cbIndex++;
-    _m_subsequentCombo.select(cbIndex);
+    _m_subsequentCombo.select(_m_subsequentCombo.itemWith(_m_subsequentInterval));
     if (_m_mapVersion < GAME_VERSION_SOD)
         _m_humanCheck.enable(false);
 }
@@ -153,7 +150,7 @@ void TEditTimedEventGeneralPage::onOK()
     sscanf(_m_firstOccurenceEdit.text().c_str(), "%d", &day);
     day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
     _m_firstOccurence = day - 1;
-    _m_subsequentInterval = _m_subsequentCombo.itemData(_m_subsequentCombo.selected());
+    _m_subsequentInterval = _m_subsequentCombo.selectedData(_m_subsequentInterval);
     _m_bModified = _m_bModified
                    || _m_name != _m_event.getName()
                    || _m_message != _m_event.getMessage()

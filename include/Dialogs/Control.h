@@ -70,7 +70,6 @@ public:
     // Takes it out of its dialog for good. The object stays until the dialog
     // goes, so that references to it hold.
     void remove();
-    bool isRemoved() const { return m_removed; }
 
     void focus();
     bool hasFocus() const;
@@ -180,7 +179,6 @@ public:
     // The most bytes that the player can type.
     void setLimit(i32 limit) { m_limit = limit; }
     i32 limit() const { return m_limit; }
-    void setReadOnly(bool readOnly) { m_readOnly = readOnly; }
     bool isReadOnly() const { return m_readOnly; }
 
     bool takesFocus() const override { return true; }
@@ -314,8 +312,10 @@ class List : public ItemControl {
 public:
     using ItemControl::ItemControl;
 
+    // Scrolls no further than it takes to show the item.
     void select(i32 index) override;
-    // Scrolls so that the item is the first in sight.
+    // Scrolls so that the item is the first in sight, or for -1 so that the
+    // selected one is in sight.
     void setTop(i32 index);
     i32 top() const { return m_top; }
     // Changes with every wish to scroll.
@@ -337,7 +337,7 @@ public:
     void doubleClick();
 
 private:
-    i32 m_top = 0;
+    i32 m_top = -1;
     u32 m_scrolls = 0;
     std::vector<i32> m_tabStops;
     i32 m_columnWidth = 200;
@@ -382,7 +382,8 @@ public:
     // Opens what the item lies in and scrolls to it. Tells the dialog, also
     // when the program selects.
     void select(Item* item);
-    void expand(Item* item, bool open) { item->open = open; }
+    // A selected item that a closing one hides leaves the selection to that one.
+    void expand(Item* item, bool open);
     void scrollTo(Item* item);
     const Item* scrollTarget() const { return m_scrollTarget; }
     u32 scrolls() const { return m_scrolls; }

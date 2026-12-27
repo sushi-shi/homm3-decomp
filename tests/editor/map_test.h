@@ -20,6 +20,10 @@
 
 namespace map_test {
 
+// Whether this build has the fixes of docs/optional-fixes.md. The tests that
+// show a mistake of the original then show that it is gone.
+constexpr bool kFixesBugs = HOMM3_FIX_BUGS != 0;
+
 // The names of the installed scenarios and of the tutorial, which is a map
 // file too. The tests give the maps they save other extensions.
 const std::vector<std::string>& installedMaps();

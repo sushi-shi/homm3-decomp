@@ -52,6 +52,10 @@ private:
     bool _m_bModified;
     i32 _m_experience;
     bool _m_bCustomExperience;
+#if HOMM3_FIX_BUGS
+    // The hero whose default experience the page shows.
+    THeroID _m_shownHeroID;
+#endif
 
 public:
     dialogs::Combo& _m_experienceCombo = get<dialogs::Combo>(IDC_EXPERIENCE_COMBO);

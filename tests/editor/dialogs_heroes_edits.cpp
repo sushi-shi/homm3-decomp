@@ -27,6 +27,7 @@ namespace {
 
 using namespace dialogs;
 using map_test::check;
+using map_test::kFixesBugs;
 using map_test::unpackedBytes;
 
 i32 g_checked = 0;
@@ -547,6 +548,21 @@ void editRandomHero()
     expect(hero.getBCustomExperience() && hero.getExperience() == 1500, "its experience");
     checkEqual(hero.getPatrol(), 0, "it stands still");
     expect(hero.getArmy()[6] == TCreatureStack(akRandomCreatureTraits[3].m_creatureType, 1), "a random creature");
+
+    // The map of another program can have a radius that the list does not offer.
+    dynamic_cast<TRandomHero&>(*map.getPLayer(false)->getPObject(id)).setPatrol(20);
+    const std::string before = unpackedBytes(map);
+    Script script;
+    const Desktop desktop(script, kMapEditorResources);
+    TRandomHeroPropsSheet sheet(&map, false, id, true);
+    script.then([](Dialog& front) {
+        const Page& page = turnToPage(front, IDD_RANDOM_HERO_PROPS_GENERAL);
+        checkEqual(page.get<Combo>(IDC_PATROL_COMBO).selected(), -1, "a patrol radius of 20 is not in the list");
+        press(front, IDOK);
+    });
+    sheet.run();
+    expect(!sheet.wasModified(), "OK keeps it");
+    map_test::checkSame(before, unpackedBytes(map), "a random hero with a foreign patrol radius");
 }
 
 // The hero in a town is edited through the town's place, and its owner is the
@@ -786,6 +802,8 @@ void combineArtifacts()
 
 // --- What the original gets wrong -------------------------------------------------------
 
+// A build with the fixes gets all of it right but the custom spells.
+
 void showRetailBugs()
 {
     Script script;
@@ -799,10 +817,11 @@ void showRetailBugs()
     THeroPrototypePropsSheet sheet(map, hired);
     script.then([](Dialog& front) {
         Page& page = turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_GENERAL);
-        expect(front.control(IDOK).isEnabled(), "retail bug: OK for a hero whom nobody can hire");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: OK for a hero whom nobody can hire");
         press(page, IDC_EVENT_PLAYER1_CHECK);
+        expect(front.control(IDOK).isEnabled(), "OK for a hero whom one player can hire");
         press(page, IDC_EVENT_PLAYER1_CHECK);
-        expect(front.control(IDOK).isEnabled(), "retail bug: and again");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: and again");
         press(front, IDCANCEL);
     });
     sheet.run();
@@ -818,10 +837,11 @@ void showRetailBugs()
     script.then([](Dialog& front) {
         Page& creatures = turnToPage(front, IDD_HERO_PROPS_CREATURES);
         Dialog& army = creatures.get<Dialog>(IDD_ARMY);
-        expect(front.control(IDOK).isEnabled(), "retail bug: OK for a custom army without creatures");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: OK for a custom army without creatures");
         chooseWith(army, IDC_TYPE_COMBO1, eCreaturePikeman);
+        expect(front.control(IDOK).isEnabled(), "OK for an army with a creature");
         chooseWith(army, IDC_TYPE_COMBO1, eCreatureNone);
-        expect(front.control(IDOK).isEnabled(), "retail bug: and again");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: and again");
 
         Page& spells = turnToPage(front, IDD_HERO_PROPS_SPELLS);
         press(spells, IDC_CUSTOM_SPELLS_CHECK);
@@ -837,10 +857,25 @@ void showRetailBugs()
         checkEqual(textOf(general, IDC_EXPERIENCE_COMBO), "0", "the experience of another hero");
         press(general, IDC_CUSTOMIZE_EXPERIENCE_CHECK);
         press(general, IDC_CUSTOMIZE_EXPERIENCE_CHECK);
-        checkEqual(textOf(general, IDC_EXPERIENCE_COMBO), "777", "retail bug: that of the hero before");
+        checkEqual(textOf(general, IDC_EXPERIENCE_COMBO), kFixesBugs ? "0" : "777", "retail bug: that of the hero before");
         press(front, IDCANCEL);
     });
     heroSheet.run();
+
+    hero.setBCustomArmy(false);
+    hero.setBCustomName(true);
+    hero.setName(" ");
+    TNonRandomHeroPropsSheet nameSheet(&map, false, id, true);
+    script.then([](Dialog& front) {
+        Page& general = turnToPage(front, IDD_HERO_PROPS_GENERAL);
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: OK for a blank custom name");
+        type(general, IDC_NAME_EDIT, "Roald");
+        expect(front.control(IDOK).isEnabled(), "OK for a name");
+        type(general, IDC_NAME_EDIT, " ");
+        expect(front.control(IDOK).isEnabled() == !kFixesBugs, "retail bug: and again");
+        press(front, IDCANCEL);
+    });
+    nameSheet.run();
 }
 
 }

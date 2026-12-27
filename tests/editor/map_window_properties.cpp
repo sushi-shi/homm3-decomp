@@ -393,11 +393,37 @@ void specifications(dialogs::WindowPainter& window)
     session.play();
 }
 
+// A hero's properties confirmed, then the specifications cancelled: the map is
+// as it was, and only the original takes it for a changed one.
+void cancelledSpecifications(dialogs::WindowPainter& window)
+{
+    Session session(window, map_test::mapPath("Arrogance.h3m"));
+    const auto before = std::make_shared<std::string>();
+    session.then([&session, before] { *before = session.bytes(); });
+    session.command(ID_TOOLS_MAP_SPECIFICATIONS).answer([](Dialog& front) {
+        dialogs::Page& page = turnToPage(front, IDD_MAP_SPECS_AVAILABLE_HEROES);
+        choose(page, IDC_HERO_LIST, 0);
+        press(page, IDC_PROPERTIES_BUTTON);
+    });
+    session.answer([](Dialog& front) {
+        dialogs::type(turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_GENERAL), IDC_NAME_EDIT, "Roald");
+        press(front, IDOK);
+    });
+    session.answer([](Dialog& front) { press(front, IDCANCEL); });
+    session.then([&session, before] {
+        checkSame(*before, session.bytes(), "the specifications with a hero and Cancel");
+        check(session.doc().IsModified() != map_test::kFixesBugs && session.doc().canUndo() != map_test::kFixesBugs,
+              "whether Cancel after a hero's properties is a step");
+    });
+    session.play();
+}
+
 }
 
 void map_window::properties(dialogs::WindowPainter& window)
 {
     specifications(window);
+    cancelledSpecifications(window);
     // The scenarios have no placeholder, only the maps of the campaigns do.
     const std::vector<map_test::CampaignMap> campaigns = map_test::campaignMaps();
     std::vector<bool> found(kKinds.size());

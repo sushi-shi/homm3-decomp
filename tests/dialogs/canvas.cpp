@@ -175,9 +175,25 @@ void checkCanvas(WindowPainter& window, const std::string& folder)
         check(heard.find("up 1; free") != std::string::npos && !desktop.captured(), "until the button is up: " + heard);
         hand.key(SDLK_S, SDL_KMOD_LCTRL);
     });
-    // The scroll bar at the right, 16 pixels wide, with an arrow at each end.
+    // Another window comes to the front while the button is down.
     hand.then([&] {
         checkEqual(editor.m_saved, 1, "then the shortcuts work again");
+        point(30, 40);
+        hand.button(true);
+    });
+    hand.then([&] {
+        check(area.hasCapture(), "the canvas has the pointer again");
+        area.take();
+        hand.focus(false);
+    });
+    hand.then([&] {
+        hears("free; left", "a window without the focus lets go of the pointer");
+        hand.button(false);
+        hand.focus(true);
+    });
+    // The scroll bar at the right, 16 pixels wide, with an arrow at each end.
+    hand.then([&] {
+        check(!desktop.captured(), "and does not take it back");
         area.take();
         point(static_cast<float>(area.client().width) + 8, static_cast<float>(area.client().height) - 8);
         hand.button(true);

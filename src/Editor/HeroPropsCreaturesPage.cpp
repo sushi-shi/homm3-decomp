@@ -59,6 +59,10 @@ void THeroPropsCreaturesPage::onInit()
     if (!bCustomArmy)
         _m_pArmyDlg->enable(false);
     _m_customizeCheck.setCheck(bCustomArmy);
+#if HOMM3_FIX_BUGS
+    if (bCustomArmy && _m_pArmyDlg->getNumOccupiedStacks() == 0)
+        _m_pParentSheet->onDisableOK();
+#endif
 }
 
 // The army dialog's OK comes first, so its stacks are read while it may

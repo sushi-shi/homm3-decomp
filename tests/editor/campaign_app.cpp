@@ -724,6 +724,7 @@ std::string pixelsOf(const TCampaignMapWnd& map)
 void testCommands(const std::string& dataFolder)
 {
     const std::string maps = platform::gamePathOf(platform::host::userRoot()) + "/Maps/";
+    const auto fileInMaps = [&maps](const char* name) { return std::filesystem::u8path(platform::systemPathOf(maps + name)); };
     const std::string gem = g_workFolder + "/Gem.h3c";
     const std::string wrong = g_workFolder + "/wrong.h3c";
     std::string gemData;
@@ -786,6 +787,20 @@ void testCommands(const std::string& dataFolder)
         checkEqual(frame.title(), "Mine.h3c" + appTitle, "its name is in the title");
         checkEqual(frame.state(ID_FILE_MRU_FILE1).text, "&1 Mine.h3c", "and among the recent files");
         check(!doc.IsModified(), "it is saved");
+        std::filesystem::permissions(fileInMaps("Mine.h3c"), std::filesystem::perms::owner_read);
+    });
+    command(ID_FILE_SAVE);
+    script.then([](Dialog& front) { press(front, IDCANCEL); });
+    then([&] {
+        std::filesystem::permissions(fileInMaps("Mine.h3c"),
+                                     std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
+        std::filesystem::rename(fileInMaps("Mine.h3c"), fileInMaps("Moved.h3c"));
+    });
+    command(ID_FILE_SAVE);
+    script.then([](Dialog& front) { press(front, IDCANCEL); });
+    then([&] {
+        check(!platform::fileExists((maps + "Mine.h3c").c_str()), "Save asks for another file than one that is gone");
+        std::filesystem::rename(fileInMaps("Moved.h3c"), fileInMaps("Mine.h3c"));
     });
 
     // --- A region with a map, by a click and a double click on the picture
@@ -839,7 +854,14 @@ void testCommands(const std::string& dataFolder)
     answerFile(script, g_workFolder + "/exported.h3m");
     script.then([](Dialog& front) { press(front, IDOK); });
 
-    // --- The maps and the texts of the campaign, out and in
+    // --- The maps and the texts of the campaign, out and in. The campaign lies
+    // in the player's Maps, and its map only in the installed game's.
+    then([&] {
+        check(!platform::fileExists((maps + "Brave New World.h3m").c_str()), "the player has no map of that name");
+        doc.SetModifiedFlag(false);
+    });
+    command(ID_FILE_REFRESH_SCENARIO_MAPS);
+    then([&] { check(doc.IsModified(), "a map is read again from the installed game"); });
     command(ID_FILE_EXPORT_SCENARIO_MAPS);
     then([&] {
         const std::string original = readBytes(platform::gamePathOf(platform::host::dataRoot()) + "/Maps/Brave New World.h3m");

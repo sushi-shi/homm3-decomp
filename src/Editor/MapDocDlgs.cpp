@@ -20,6 +20,8 @@
 using dialogs::FileQuestion;
 
 namespace {
+const char kNewTitle[] = "Untitled";
+
 // The folder of a file, as the system has it and with the separator.
 std::string getFolder(const std::string& name)
 {
@@ -60,10 +62,10 @@ std::string promptForFileName(FileQuestion::Purpose purpose, const dialogs::File
     return pathName ? platform::gamePathOf(*pathName) : "";
 }
 
-// The name of the document's file with another extension.
+// The name of the document's file with another extension, as the system has it.
 std::string getNameWith(const TMapDoc& doc, const std::string& extension)
 {
-    const std::string name = getMapTitle(doc);
+    const std::string name = doc.getPathName().empty() ? kNewTitle : getFileName(doc.getPathName());
     return name.substr(0, name.rfind('.')) + "." + extension;
 }
 
@@ -128,7 +130,7 @@ void showFileFailure(const std::string& pathName, const TFileFailure& failure)
 
 std::string getMapTitle(const TMapDoc& doc)
 {
-    return doc.getPathName().empty() ? "Untitled" : dialogs::textOfPath(getFileName(doc.getPathName()));
+    return doc.getPathName().empty() ? kNewTitle : dialogs::textOfPath(getFileName(doc.getPathName()));
 }
 
 // Before the first new map, offer the map an editor left in the autosave
@@ -184,11 +186,12 @@ static bool saveMap(TMapDoc* pDoc, const std::string& pathName)
     }
 }
 
-// The installed game is only read, so its maps get a new file.
+// The installed game is only read, so its maps get a new file. So do those
+// whose file is read-only or gone.
 bool saveMapDocument(TMapDoc* pDoc)
 {
     const std::string pathName = pDoc->getPathName();
-    if (pathName.empty() || platform::fileIsInstalled(pathName.c_str()))
+    if (pathName.empty() || !platform::fileIsWritable(pathName.c_str()))
         return saveMapDocumentAs(pDoc);
     return saveMap(pDoc, pathName);
 }

@@ -123,7 +123,9 @@ void obstacles(Session& session, Edit& edit)
                      // The strokes have an undo of their own.
                      session.command(ID_TOOLS_OBSTACLES_AREA_4X4).drag({ TCell(15, 9) }).command(ID_EDIT_UNDO);
                      session.command(ID_EDIT_UNDO).command(ID_EDIT_UNDO).command(ID_EDIT_REDO).command(ID_EDIT_REDO);
-                     session.command(ID_TOOLS_OBSTACLES_PLACE);
+                     session.command(ID_TOOLS_OBSTACLES_PLACE).then([&session] {
+                         check(session.doc().IsModified() == map_test::kFixesBugs, "whether obstacles count as a change");
+                     });
                  },
                  fill);
     // Outside the tool there is nothing to place.
@@ -144,8 +146,8 @@ void map_window::tools(dialogs::WindowPainter& window)
         session.command(ID_VIEW_UNDERGROUND).command(ID_VIEW_ZOOM_OUT);
         strokes(session, edit, true);
         session.command(ID_VIEW_ZOOM_IN).command(ID_VIEW_UNDERGROUND).home();
-        // Placing obstacles does not count as a change (MapDoc.cpp), so
-        // afterwards undo takes the map for a changed one.
+        // In the original placing obstacles does not count as a change
+        // (MapDoc.cpp), so afterwards undo takes the map for a changed one.
         session.then([&] { check(!session.doc().IsModified(), "all undone, the map is as it was saved"); });
         obstacles(session, edit);
         session.play();

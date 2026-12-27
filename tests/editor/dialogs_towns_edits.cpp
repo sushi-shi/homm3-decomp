@@ -93,6 +93,25 @@ public:
         return dynamic_cast<const T&>(*map.getPObject(m_ref));
     }
 
+    template <class T>
+    T& ownObject()
+    {
+        return dynamic_cast<T&>(*m_map->getPLayer(m_ref.getBSecondLayer())->getPObject(m_ref.getObjectID()));
+    }
+
+    // Another program can put a value into a map that the dialog does not
+    // offer. The step looks at it, and OK keeps it.
+    void keep(const Step& step)
+    {
+        const std::string before = unpackedBytes(*m_map);
+        check(!confirm([&step](Dialog& front) {
+                  step(front);
+                  press(front, IDOK);
+              }),
+              m_name + ": OK keeps a foreign value");
+        checkSame(before, unpackedBytes(*m_map), m_name + " with a foreign value");
+    }
+
     // The step first with Cancel and then with OK.
     void change(const Step& step)
     {
@@ -238,6 +257,9 @@ void shrine(Script& script)
         check(front.get<List>(IDC_SPELL_LIST).selected() == -1, "no spell is chosen");
     });
     check(shrine.object<TShrine>().getSpell() == eSpellNone, "the spell is random again");
+    // Of the first level.
+    shrine.ownObject<TShrine>().setSpell(eSpellMagicBolt);
+    shrine.keep([](Dialog& front) { check(front.get<List>(IDC_SPELL_LIST).selected() == -1, "the spell is not in the list"); });
 }
 
 void garrison(Script& script)
@@ -314,6 +336,11 @@ void scholar(Script& script)
     }
     scholar.change([](Dialog& front) { press(front, IDC_RANDOM_REWARD_RADIO); });
     check(scholar.object<TScholar>().getRewardType() == TScholar::eRewardRandom, "the reward is random again");
+    scholar.ownObject<TScholar>().setRewardType(TScholar::eRewardSpell);
+    scholar.ownObject<TScholar>().setSpell(eSpellTitansLightningBolt);
+    scholar.keep([](Dialog& front) {
+        check(front.get<Combo>(IDC_SPELL_REWARD_COMBO).selected() == -1, "the spell is not in the scholar's list");
+    });
 }
 
 // --- Random dwellings -------------------------------------------------------------
@@ -553,9 +580,10 @@ void townOwner(Script& script)
         choose(page, IDC_PLAYER_COMBO, placeOf(page, IDC_PLAYER_COMBO, owner));
         press(turnTo(front, kGarrison), IDC_GROUPED_RADIO);
     });
-    check(!main.map().getPlayers()[owner].getBHasMainTown(), "with another change the main town is lost");
+    check(main.map().getPlayers()[owner].getBHasMainTown() == map_test::kFixesBugs,
+          "with another change the original loses the main town");
     main.confirm([](Dialog& front) {
-        check(isUsable(turnTo(front, kGeneral), IDC_ADD_HERO_BUTTON), "and a hero can visit it");
+        check(isUsable(turnTo(front, kGeneral), IDC_ADD_HERO_BUTTON) != map_test::kFixesBugs, "and a hero can visit it");
         press(front, IDCANCEL);
     });
 
@@ -570,8 +598,10 @@ void townOwner(Script& script)
     Subject random(script, "a random town with dwellings", anyWith<TTown>([&linked](const TGameMap& map, const TTown& object) {
         return object.getType() == RANDOM_TOWN && object.getOwner() == TPlayer(0) && linked(map, object) > 0;
     }));
+    const i32 dwellings = linked(random.map(), random.object<TTown>());
     random.change([](Dialog& front) { choose(turnTo(front, kGeneral), IDC_PLAYER_COMBO, 0); });
-    check(linked(random.map(), random.object<TTown>()) == 0, "a new owner unlinks the dwellings of a random town");
+    check(linked(random.map(), random.object<TTown>()) == (map_test::kFixesBugs ? dwellings : 0),
+          "in the original a new owner unlinks the dwellings of a random town");
 }
 
 void townAlignment(Script& script)
@@ -581,6 +611,10 @@ void townAlignment(Script& script)
     }));
     town.change([](Dialog& front) { choose(turnTo(front, kGeneral), IDC_ALIGNMENT_COMBO, 6); });
     check(town.object<TTown>().getAlignment() == TPlayer(5), "the town is like the sixth player's");
+    town.ownObject<TTown>().setAlignment(TPlayer(12));
+    town.keep([](Dialog& front) {
+        check(turnTo(front, kGeneral).get<Combo>(IDC_ALIGNMENT_COMBO).selected() == -1, "there is no thirteenth player");
+    });
     Subject old(script, "a random town of the first game", anyWith<TTown>([](const TGameMap& map, const TTown& object) {
         return object.getType() == RANDOM_TOWN && map.getVersion() == GAME_VERSION_ROE;
     }));

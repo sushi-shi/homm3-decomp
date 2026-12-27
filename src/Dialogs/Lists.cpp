@@ -198,11 +198,7 @@ i32 List::rowsInSight() const
 void List::select(i32 index)
 {
     ItemControl::select(index);
-    // The least scrolling that shows it, a page of rows being in sight.
-    if (selected() != -1 && !has(kColumns))
-        setTop(std::clamp(m_top, std::max(0, selected() - rowsInSight() + 1), selected()));
-    else
-        ++m_scrolls;
+    setTop(-1);
 }
 
 void List::setTop(i32 index)
@@ -309,6 +305,18 @@ void Tree::select(Item* item)
     tell(Event::Select);
 }
 
+void Tree::expand(Item* item, bool open)
+{
+    item->open = open;
+    if (open)
+        return;
+    for (const Item* inside = m_selected; inside; inside = inside->parent)
+        if (inside->parent == item) {
+            select(item);
+            return;
+        }
+}
+
 void Tree::scrollTo(Item* item)
 {
     for (Item* parent = item ? item->parent : nullptr; parent; parent = parent->parent)
@@ -407,15 +415,21 @@ bool TabStrip::press(KeyPress press)
     return true;
 }
 
+// The page that goes hands over its values before an edit on it hears that it
+// lost the focus. A tab takes the focus only from a control that went with the
+// page, or with a second click.
 void TabStrip::choose(i32 index)
 {
     if (!isUsable())
         return;
+    if (index != m_selected) {
+        m_selected = index;
+        tell(Event::Select);
+        const Control* focused = parent()->root().focused();
+        if (focused && focused->isUsable())
+            return;
+    }
     focus();
-    if (index == m_selected)
-        return;
-    m_selected = index;
-    tell(Event::Select);
 }
 
 // --- Table ---------------------------------------------------------------------------

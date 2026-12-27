@@ -116,8 +116,6 @@ public:
     template <class Self>
     void onCheck(i32 id, void (Self::*handler)()) { on(Event::Check, id, call(handler)); }
     template <class Self>
-    void onFocus(i32 id, void (Self::*handler)()) { on(Event::Focus, id, call(handler)); }
-    template <class Self>
     void onFocusLost(i32 id, void (Self::*handler)()) { on(Event::FocusLost, id, call(handler)); }
     // Whether the spin may step.
     template <class Self>

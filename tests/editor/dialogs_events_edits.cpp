@@ -15,6 +15,7 @@
 using namespace dialogs;
 using map_test::check;
 using map_test::checkSame;
+using map_test::kFixesBugs;
 using map_test::unpackedBytes;
 
 namespace events_test {
@@ -716,7 +717,8 @@ void monsterGeneral(Script& script)
     });
 }
 
-// Retail bug: a quantity of 0 undoes what else was changed on the page.
+// Retail bug: a quantity of 0 undoes what else was changed on the page. A build
+// with the fixes keeps it.
 void quantityZero(Script& script)
 {
     Subject monster(script, "monsters of a known number", anyWith<TMonster>([](const TGameMap&, const TMonster& object) {
@@ -728,18 +730,20 @@ void quantityZero(Script& script)
         press(page, IDC_FRIENDLY_RADIO);
         press(page, IDC_NEVER_FLEES_CHECK);
     };
-    monster.change([&change](Dialog& front) {
+    const std::string kept = kFixesBugs ? "Boo!" : "";
+    monster.change([&change, &kept](Dialog& front) {
         Page& page = turnTo(front, kGeneral);
         change(page);
         type(page, IDC_QUANTITY_EDIT, "0");
         leave(page);
         check(isChecked(page, IDC_RANDOM_QTY_RADIO) && !isUsable(page, IDC_QUANTITY_EDIT), "0 is any number");
-        check(textOf(page, IDC_MESSAGE_EDIT).empty() && isChecked(page, IDC_AGGRESSIVE_RADIO)
-                  && !isChecked(page, IDC_NEVER_FLEES_CHECK),
-              "the other changes are gone");
+        check(textOf(page, IDC_MESSAGE_EDIT) == kept
+                  && isChecked(page, kFixesBugs ? IDC_FRIENDLY_RADIO : IDC_AGGRESSIVE_RADIO)
+                  && isChecked(page, IDC_NEVER_FLEES_CHECK) == kFixesBugs,
+              "the other changes");
     });
-    check(monster.object<TMonster>().getQuantity() == 0 && monster.object<TMonster>().getMessage().empty(),
-          "only the number is another");
+    check(monster.object<TMonster>().getQuantity() == 0 && monster.object<TMonster>().getMessage() == kept,
+          "the number and the message");
     monster.change([&change](Dialog& front) {
         Page& page = turnTo(front, kGeneral);
         change(page);
@@ -749,17 +753,30 @@ void quantityZero(Script& script)
         check(textOf(page, IDC_MESSAGE_EDIT) == "Boo!" && isChecked(page, IDC_FRIENDLY_RADIO), "but not those of before");
     });
     check(monster.object<TMonster>().getMessage() == "Boo!", "the monster's message");
+    // A click on another tab takes the page's values first, so they are kept.
+    monster.change([](Dialog& front) {
+        Page& page = turnTo(front, kGeneral);
+        type(page, IDC_MESSAGE_EDIT, "Grr.");
+        press(page, IDC_CUSTOM_QTY_RADIO);
+        type(page, IDC_MESSAGE_EDIT, "Boo!!");
+        type(page, IDC_QUANTITY_EDIT, "0");
+        Dialog& sheet = front.root();
+        static_cast<TabStrip*>(sheet.children().back())->choose(1);
+        check(sheet.focused() == sheet.children().back(), "the tab takes the focus from the page that went");
+    });
+    check(monster.object<TMonster>().getMessage() == "Boo!!" && monster.object<TMonster>().getQuantity() == 0,
+          "the message stays with the other page in front");
 
     Subject resource(script, "a known amount of a resource",
                      anyWith<TGameResource>([](const TGameMap&, const TGameResource& object) {
                          return object.getQuantity() > 0 && object.getMessage().empty();
                      }));
-    resource.change([](Dialog& front) {
+    resource.change([&kept](Dialog& front) {
         Page& page = turnTo(front, kGeneral);
         type(page, IDC_MESSAGE_EDIT, "Boo!");
         type(page, IDC_QUANTITY_EDIT, "0");
         leave(page);
-        check(isChecked(page, IDC_RANDOM_QTY_RADIO) && textOf(page, IDC_MESSAGE_EDIT).empty(), "the message is gone");
+        check(isChecked(page, IDC_RANDOM_QTY_RADIO) && textOf(page, IDC_MESSAGE_EDIT) == kept, "the resource's message");
     });
     check(resource.object<TGameResource>().getQuantity() == 0, "any amount of the resource");
 }

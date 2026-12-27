@@ -232,6 +232,19 @@ void files(Session& session)
         check(title.compare(0, 14, "session.h3m - ") == 0, "the title has the new name: " + title);
         check(!session.doc().IsModified(), "the map is saved");
     });
+    // Save asks for another file instead of one that is read-only or gone.
+    const auto file = [] { return std::filesystem::u8path(userPath("session.h3m")); };
+    session.then([file] { std::filesystem::permissions(file(), std::filesystem::perms::owner_read); });
+    session.command(ID_FILE_SAVE).answer([&](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); });
+    session.then([file] {
+        std::filesystem::permissions(file(), std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
+        std::filesystem::rename(file(), userPath("moved.h3m"));
+    });
+    session.command(ID_FILE_SAVE).answer([&](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); });
+    session.then([file] {
+        check(!platform::fileExists("session.h3m"), "no file is made without a question");
+        std::filesystem::rename(userPath("moved.h3m"), file());
+    });
     // A second time the player is asked before the file goes.
     session.command(ID_FILE_SAVE_AS).answer([&](dialogs::Dialog& dialog) { press(dialog, IDOK); });
     session.answer([&](dialogs::Dialog& dialog) { press(dialog, IDNO); });
@@ -260,6 +273,10 @@ void files(Session& session)
     session.then([&] { session.hand().drop(userPath("model.map")); }).then([] {}).then([&] {
         check(session.doc().getPathName() == platform::gamePathOf(userPath("model.map")), "a dropped file opens");
     });
+    session.command(ID_TOOLS_REPAINT_MAP).then([&] { session.hand().drop(userPath("model.map")); }).then([] {}).then([&] {
+        check(!session.desktop().front() && session.doc().IsModified(), "the same file again leaves the map with its changes");
+    });
+    session.command(ID_EDIT_UNDO);
 }
 
 // The map's words go out to a text file and come back.

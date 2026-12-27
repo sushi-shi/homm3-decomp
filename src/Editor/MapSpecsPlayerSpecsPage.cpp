@@ -133,7 +133,8 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
 
 // Store the controls into the current player. The behaviour is kept only
 // for a player the map lets the computer play (a flag the page never
-// changes), and the custom town types only while customized.
+// changes), and the custom town types only while customized. A behaviour or a
+// main town that the page does not offer, in the map of another program, stays.
 void TMapSpecsPlayerSpecsPage::_retrievePlayerInfo()
 {
     assert(_m_curPlayer != ePlayerNone);
@@ -141,11 +142,12 @@ void TMapSpecsPlayerSpecsPage::_retrievePlayerInfo()
     TPlayerInfo& playerInfo = _m_intPlayers[_m_curPlayer];
     playerInfo.setBHumanPlayable(_m_humanPlayableCheck.check() != 0);
     if (playerInfo.getBComputerPlayable())
-        playerInfo.setBehaviorType(TPlayerInfo::TBehaviorType(_m_behaviorCombo.itemData(_m_behaviorCombo.selected())));
+        playerInfo.setBehaviorType(TPlayerInfo::TBehaviorType(_m_behaviorCombo.selectedData(playerInfo.getBehaviorType())));
     else
         playerInfo.setBehaviorType(TPlayerInfo::eBehaviorRandom);
     if (_m_hasMainTownCheck.check()) {
-        playerInfo.setMainTown(_m_aTownRef[_m_mainTownCombo.itemData(_m_mainTownCombo.selected())]);
+        if (_m_mainTownCombo.selected() != -1)
+            playerInfo.setMainTown(_m_aTownRef[_m_mainTownCombo.itemData(_m_mainTownCombo.selected())]);
         playerInfo.setBGenerateHero(_m_generateHeroCheck.check() != 0);
     } else if (playerInfo.getBHasMainTown()) {
         playerInfo.clearMainTown();
@@ -368,6 +370,11 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
 // click still sets the behaviour to random.
 void TMapSpecsPlayerSpecsPage::OnComputerPlayableCheck()
 {
+#if HOMM3_FIX_BUGS
+    // The check stays gray whatever the click.
+    if (_m_computerPlayableCheck.check() == 2)
+        return;
+#endif
     if (!_m_computerPlayableCheck.check()) {
         if (!_m_humanPlayableCheck.check()) {
             _m_humanPlayableCheck.setCheck(1);

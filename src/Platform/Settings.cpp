@@ -9,7 +9,9 @@
 //     "Unique System ID"=hex:41,42,43,00
 //
 // Key and value names compare without regard to ASCII case, as in the
-// registry. The file is rewritten after every change.
+// registry. The file is rewritten after every change, and read again before
+// it: the game and the editors keep their settings in the same one and can run
+// at the same time.
 #include "Platform/Settings.h"
 
 #include "Host.h"
@@ -242,6 +244,16 @@ Keys& stored()
     return keys;
 }
 
+// The same, about to be changed, with what other programs wrote meanwhile.
+Keys& storedNow()
+{
+    Keys& keys = stored();
+    std::error_code error;
+    if (std::filesystem::exists(filePath(), error))
+        keys = load();
+    return keys;
+}
+
 // The value of that name, or null.
 const Value* find(platform::Settings settings, const char* name)
 {
@@ -255,7 +267,7 @@ const Value* find(platform::Settings settings, const char* name)
 
 void store(platform::Settings settings, const char* name, const Value& value)
 {
-    Keys& keys = stored();
+    Keys& keys = storedNow();
     Key& key = keys[folded(settings->path)];
     key.name = settings->path;
     key.values[folded(name)] = std::make_pair(std::string(name), value);
@@ -285,7 +297,7 @@ bool createSettings(const char* path, Settings* settings)
     if (openSettings(path, settings))
         return true;
     std::string full = std::string(kRoot) + path;
-    Keys& keys = stored();
+    Keys& keys = storedNow();
     keys[folded(full)].name = full;
     save(keys);
     *settings = new SettingsKey { full };

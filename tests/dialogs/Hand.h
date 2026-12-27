@@ -125,6 +125,15 @@ public:
         SDL_PushEvent(&event);
     }
 
+    // The window gets the focus or loses it to another program's.
+    void focus(bool has)
+    {
+        SDL_Event event{};
+        event.type = has ? SDL_EVENT_WINDOW_FOCUS_GAINED : SDL_EVENT_WINDOW_FOCUS_LOST;
+        event.window.windowID = m_id;
+        SDL_PushEvent(&event);
+    }
+
     // A file let go over the window.
     void drop(const std::string& path)
     {

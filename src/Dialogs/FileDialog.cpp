@@ -54,11 +54,12 @@ bool hasExtension(const std::string& name, const std::string& extension)
                       [](char left, char right) { return (left | 0x20) == (right | 0x20); });
 }
 
-// The name with the first filter's extension if it has none.
+// The name with the first filter's extension if it ends in another or in none:
+// "Part 1. Dawn" has a dot, too.
 fs::path completed(fs::path path, const FileQuestion& question)
 {
-    if (question.purpose == FileQuestion::Purpose::Save && !path.has_extension() && !question.filters.empty()
-        && !question.filters.front().extension.empty())
+    if (question.purpose == FileQuestion::Purpose::Save && !question.filters.empty()
+        && !hasExtension(path.filename().u8string(), question.filters.front().extension))
         path += "." + question.filters.front().extension;
     return path;
 }
@@ -127,14 +128,16 @@ public:
             m_filter.add(filter.text);
         m_filter.select(0);
         m_filter.show(!m_question.filters.empty());
-        m_name.setText(m_question.name);
+        m_name.setText(textOfPath(m_question.name));
         fill();
         m_name.focus();
     }
 
     void onOK() override
     {
-        const fs::path typed = fs::u8path(pathOfText(m_name.text()));
+        // The name to begin with may have letters that the code page lacks.
+        const std::string name = m_name.text();
+        const fs::path typed = fs::u8path(name == textOfPath(m_question.name) ? m_question.name : pathOfText(name));
         const fs::path path = !m_item.empty() ? m_item : typed.empty() ? fs::path() : m_folder / typed;
         if (path.empty())
             return;
