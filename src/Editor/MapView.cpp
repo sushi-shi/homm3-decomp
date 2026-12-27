@@ -41,7 +41,6 @@
 #include "Editor/MonsterPropsSheet.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/QuestGuardPropsDlg.h"
-#include "Editor/random_object_placer.h"
 #include "Editor/RandomGeneratorPropsDlg.h"
 #include "Editor/resource.h"
 #include "Editor/ResourcePropsSheet.h"
@@ -89,30 +88,6 @@ protected:
 private:
     CString _m_problems;
     CEdit _m_problemsEdit;
-};
-
-// One layer of the map and the obstacle mask as the random object
-// placer's map: the placer reads the layer's objects and terrain and the
-// mask's tile states, and places and erases objects on the layer. New
-// objects have no owner.
-class TObstaclePlacerMap : public t_random_object_map {
-public:
-    TObstaclePlacerMap(TGameMap* pMap, const TGameMapMask* pMask, bool bSecondLayer);
-
-    virtual bool getFirstObject(u32* pObjID);
-    virtual bool getNextObject(u32* pObjID);
-    virtual const TObjectType& getObjectType(u32 objID);
-    virtual TTilePoint getObjectLoc(u32 objID);
-    virtual i32 getTerrain(TTilePoint loc);
-    virtual bool isClear(TTilePoint loc);
-    virtual bool isObstacleArea(TTilePoint loc);
-    virtual void placeObject(const TObjectType& objType, TTilePoint loc);
-    virtual void eraseObject(u32 objID);
-
-private:
-    TGameMap* _m_pMap;
-    const TGameMapMask* _m_pMask;
-    bool _m_bSecondLayer;
 };
 
 // Every open map view, for the settings and the animation all views share.
@@ -168,68 +143,6 @@ BOOL TMapValidationDlg::OnInitDialog()
     _m_problemsEdit.SetFocus();
     _m_problemsEdit.SetWindowText(_m_problems);
     return FALSE;
-}
-
-TObstaclePlacerMap::TObstaclePlacerMap(TGameMap* pMap, const TGameMapMask* pMask, bool bSecondLayer)
-    : t_random_object_map(pMap->getWidth(), pMap->getHeight()),
-      _m_pMap(pMap),
-      _m_pMask(pMask),
-      _m_bSecondLayer(bSecondLayer)
-{
-}
-
-bool TObstaclePlacerMap::getFirstObject(u32* pObjID)
-{
-    TMapLayerObjectID objID = static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getFirstObjectID();
-    if (objID == TGameMap::TLayer::s_kInvalidObjID)
-        return false;
-    *pObjID = objID;
-    return true;
-}
-
-bool TObstaclePlacerMap::getNextObject(u32* pObjID)
-{
-    TMapLayerObjectID objID = static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getNextObjectID(*pObjID);
-    if (objID == TGameMap::TLayer::s_kInvalidObjID)
-        return false;
-    *pObjID = objID;
-    return true;
-}
-
-const TObjectType& TObstaclePlacerMap::getObjectType(u32 objID)
-{
-    return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getObject(objID).getObjectType();
-}
-
-TTilePoint TObstaclePlacerMap::getObjectLoc(u32 objID)
-{
-    return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getObjectLoc(objID);
-}
-
-i32 TObstaclePlacerMap::getTerrain(TTilePoint loc)
-{
-    return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getCell(loc).getTerrainType();
-}
-
-bool TObstaclePlacerMap::isClear(TTilePoint loc)
-{
-    return _m_pMask->getTileState(loc.x(), loc.y(), _m_bSecondLayer) == TGameMapMask::eTileClear;
-}
-
-bool TObstaclePlacerMap::isObstacleArea(TTilePoint loc)
-{
-    return _m_pMask->getTileState(loc.x(), loc.y(), _m_bSecondLayer) == TGameMapMask::eTileObstacle;
-}
-
-void TObstaclePlacerMap::placeObject(const TObjectType& objType, TTilePoint loc)
-{
-    std::auto_ptr<TGameObject> pObj = _m_pMap->createObject(objType, ePlayerNone);
-    _m_pMap->insertObject(_m_bSecondLayer, pObj, loc);
-}
-
-void TObstaclePlacerMap::eraseObject(u32 objID)
-{
-    _m_pMap->eraseObject(_m_bSecondLayer, objID);
 }
 
 // A window's screen rectangle.
@@ -1436,153 +1349,51 @@ void TMapView::_backupObstacleMask()
     ++_m_obstacleMaskHistoryPos;
 }
 
-// Mark a rectangle of the visible layer (in tiles, right and bottom
-// exclusive) as obstacle area and repaint it.
+// The mask as the document's tile extents.
+static TTileExtent getTileExtent(const CRect& rect)
+{
+    return TTileExtent(TTilePoint(rect.left, rect.top), TTilePoint(rect.Width(), rect.Height()));
+}
+
+// Repaint a rectangle of the visible layer (in tiles, right and bottom
+// exclusive) whose mask changed, and so many tiles around it.
+void TMapView::_updateObstacleArea(const CRect& rect, i32 margin)
+{
+    const TGameMap* pMap = getPDocument()->getPMap();
+    if (_m_pMapFrameWnd != NULL) {
+        CRect updateRect;
+        updateRect.left = max(0, rect.left - margin);
+        updateRect.right = min(i32(pMap->getWidth()), rect.right + margin);
+        updateRect.top = max(0, rect.top - margin);
+        updateRect.bottom = min(i32(pMap->getHeight()), rect.bottom + margin);
+        _m_pMapFrameWnd->update(updateRect);
+        _m_pMiniMapWnd->update(updateRect);
+    }
+}
+
+// The obstacle tool's strokes on the visible layer (GameMapMask.cpp).
 void TMapView::_paintObstacleArea(const CRect& rect)
 {
-    for (i32 y = rect.top; y < rect.bottom; ++y)
-        for (i32 x = rect.left; x < rect.right; ++x)
-            _m_pObstacleMask->setTileState(x, y, _m_bViewUnderground, TGameMapMask::eTileObstacle);
-    if (_m_pMapFrameWnd != NULL) {
-        _m_pMapFrameWnd->update(rect);
-        _m_pMiniMapWnd->update(rect);
-    }
+    _m_pObstacleMask->paintObstacleArea(getTileExtent(rect), _m_bViewUnderground);
+    _updateObstacleArea(rect, 0);
 }
 
-// Mark a rectangle as obstacle area and the ring of tiles around it, as far
-// as the map goes, as margin where nothing was painted. An obstacle's
-// footprint may reach into the margin, but none is asked for there. The
-// rectangle and two tiles around it are repainted.
-//
-//     . . . . . .     # the rectangle: obstacle area
-//     . # # # # .     . the ring, corners included: margin, unless
-//     . # # # # .       the tile is already obstacle area or margin
-//     . . . . . .
 void TMapView::_paintBorderedObstacleArea(const CRect& rect)
 {
-    const TGameMap* pMap = getPDocument()->getPMap();
-    i32 width = pMap->getWidth();
-    i32 height = pMap->getHeight();
-    CPoint point;
-    i32 xEnd;
-    if (rect.top >= 1) {
-        i32 xStart = max(rect.left - 1, 0);
-        xEnd = min(rect.right + 1, width);
-        point.y = rect.top - 1;
-        for (point.x = xStart; point.x < xEnd; ++point.x) {
-            if (_m_pObstacleMask->getTileState(point.x, point.y, _m_bViewUnderground) == TGameMapMask::eTileNone)
-                _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileClear);
-        }
-    }
-    if (rect.bottom < height) {
-        point.y = rect.bottom;
-        for (point.x = max(rect.left - 1, 0), xEnd = min(rect.right + 1, width); point.x < xEnd; ++point.x) {
-            if (_m_pObstacleMask->getTileState(point.x, point.y, _m_bViewUnderground) == TGameMapMask::eTileNone)
-                _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileClear);
-        }
-    }
-    if (rect.left >= 1) {
-        point.x = rect.left - 1;
-        for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
-            if (_m_pObstacleMask->getTileState(point.x, point.y, _m_bViewUnderground) == TGameMapMask::eTileNone)
-                _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileClear);
-        }
-    }
-    if (rect.right < width) {
-        point.x = rect.right;
-        for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
-            if (_m_pObstacleMask->getTileState(point.x, point.y, _m_bViewUnderground) == TGameMapMask::eTileNone)
-                _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileClear);
-        }
-    }
-    for (point.y = rect.top; point.y < rect.bottom; ++point.y)
-        for (point.x = rect.left; point.x < rect.right; ++point.x)
-            _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileObstacle);
-    if (_m_pMapFrameWnd != NULL) {
-        CRect updateRect;
-        updateRect.left = max(0, rect.left - 2);
-        updateRect.right = min(width, rect.right + 2);
-        updateRect.top = max(0, rect.top - 2);
-        updateRect.bottom = min(height, rect.bottom + 2);
-        _m_pMapFrameWnd->update(updateRect);
-        _m_pMiniMapWnd->update(updateRect);
-    }
+    _m_pObstacleMask->paintBorderedObstacleArea(getTileExtent(rect), _m_bViewUnderground);
+    _updateObstacleArea(rect, 2);
 }
 
-// Unmark a rectangle and repaint it.
 void TMapView::_eraseObstacleArea(const CRect& rect)
 {
-    CPoint point;
-    for (point.y = rect.top; point.y < rect.bottom; ++point.y)
-        for (point.x = rect.left; point.x < rect.right; ++point.x)
-            _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileNone);
-    if (_m_pMapFrameWnd != NULL) {
-        _m_pMapFrameWnd->update(rect);
-        _m_pMiniMapWnd->update(rect);
-    }
+    _m_pObstacleMask->eraseObstacleArea(getTileExtent(rect), _m_bViewUnderground);
+    _updateObstacleArea(rect, 0);
 }
 
-// Unmark a rectangle and turn the obstacle area in the ring around it into
-// margin, so that obstacles placed around the hole may reach into the ring
-// but not into the hole. The rectangle and two tiles around it are
-// repainted.
-//
-//     before          after
-//     # # # # # #     # # # # # #     # obstacle area
-//     # # # # # #     # . . . . #     . margin
-//     # # # # # #     # . _ _ . #     _ nothing painted
-//     # # # # # #     # . _ _ . #
-//     # # # # # #     # . . . . #
-//     # # # # # #     # # # # # #
 void TMapView::_eraseBorderedObstacleArea(const CRect& rect)
 {
-    const TGameMap* pMap = getPDocument()->getPMap();
-    i32 width = pMap->getWidth();
-    i32 height = pMap->getHeight();
-    CPoint point;
-    i32 xEnd;
-    if (rect.top >= 1) {
-        i32 xStart = max(rect.left - 1, 0);
-        xEnd = min(rect.right + 1, width);
-        point.y = rect.top - 1;
-        for (point.x = xStart; point.x < xEnd; ++point.x) {
-            if (_m_pObstacleMask->getTileState(point.x, point.y, _m_bViewUnderground) == TGameMapMask::eTileObstacle)
-                _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileClear);
-        }
-    }
-    if (rect.bottom < height) {
-        point.y = rect.bottom;
-        for (point.x = max(rect.left - 1, 0), xEnd = min(rect.right + 1, width); point.x < xEnd; ++point.x) {
-            if (_m_pObstacleMask->getTileState(point.x, point.y, _m_bViewUnderground) == TGameMapMask::eTileObstacle)
-                _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileClear);
-        }
-    }
-    if (rect.left >= 1) {
-        point.x = rect.left - 1;
-        for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
-            if (_m_pObstacleMask->getTileState(point.x, point.y, _m_bViewUnderground) == TGameMapMask::eTileObstacle)
-                _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileClear);
-        }
-    }
-    if (rect.right < width) {
-        point.x = rect.right;
-        for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
-            if (_m_pObstacleMask->getTileState(point.x, point.y, _m_bViewUnderground) == TGameMapMask::eTileObstacle)
-                _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileClear);
-        }
-    }
-    for (point.y = rect.top; point.y < rect.bottom; ++point.y)
-        for (point.x = rect.left; point.x < rect.right; ++point.x)
-            _m_pObstacleMask->setTileState(point.x, point.y, _m_bViewUnderground, TGameMapMask::eTileNone);
-    if (_m_pMapFrameWnd != NULL) {
-        CRect updateRect;
-        updateRect.left = max(0, rect.left - 2);
-        updateRect.right = min(width, rect.right + 2);
-        updateRect.top = max(0, rect.top - 2);
-        updateRect.bottom = min(height, rect.bottom + 2);
-        _m_pMapFrameWnd->update(updateRect);
-        _m_pMiniMapWnd->update(updateRect);
-    }
+    _m_pObstacleMask->eraseBorderedObstacleArea(getTileExtent(rect), _m_bViewUnderground);
+    _updateObstacleArea(rect, 2);
 }
 
 // Commands go to the map frame and its windows first.
@@ -2832,42 +2643,18 @@ void TMapView::OnUpdateToolsObstaclesAreaFill(CCmdUI* pCmdUI)
     pCmdUI->SetRadio(_m_mode == _eModeObstacles && _m_obstacleBrush == _eObstacleBrushAreaFill);
 }
 
-// Fill the painted area with obstacles: back the map up for undo, run the
-// random map generator's decoration pass, at the map's version, over each
-// layer with painted tiles, replacing the objects that lie wholly in the
-// area, then clear the mask and repaint the map.
+// Fill the painted area with obstacles, then clear the mask and repaint the
+// map.
 void TMapView::OnToolsObstaclesPlace()
 {
     if (_m_pObstacleMask.get() == NULL)
         return;
     TMapDoc* pDoc = getPDocument();
-    TGameMap* pMap = pDoc->getPMap();
+    const TGameMap* pMap = pDoc->getPMap();
     if (_m_mode == _eModeObstacles
         && (_m_pObstacleMask->hasTiles(false) || (pMap->isTwoLayer() && _m_pObstacleMask->hasTiles(true)))) {
         CWaitCursor wait;
-        pDoc->backupMap();
-        type_release_version mapVersion;
-        switch (pMap->getVersion()) {
-        case GAME_VERSION_ROE:
-            mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;
-            break;
-        case GAME_VERSION_AB:
-            mapVersion = RMG_MAP_ARMAGEDDONS_BLADE;
-            break;
-        case GAME_VERSION_SOD:
-            mapVersion = RMG_MAP_SHADOW_OF_DEATH;
-            break;
-        case kNumGameVersions:
-            break;
-        }
-        if (_m_pObstacleMask->hasTiles(false)) {
-            TObstaclePlacerMap placerMap(pMap, _m_pObstacleMask.get(), false);
-            place_random_objects(placerMap, true, NULL, mapVersion);
-        }
-        if (pMap->isTwoLayer() && _m_pObstacleMask->hasTiles(true)) {
-            TObstaclePlacerMap placerMap(pMap, _m_pObstacleMask.get(), true);
-            place_random_objects(placerMap, true, NULL, mapVersion);
-        }
+        pDoc->placeObstacles(*_m_pObstacleMask);
         _m_pObstacleMask->clear();
         _m_pMapFrameWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));
         _m_pMiniMapWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));

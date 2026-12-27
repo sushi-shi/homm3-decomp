@@ -395,6 +395,7 @@ private:
     void _realizeBrush(_TBrush brush);
     void _realizeObstacleBrush();
     void _backupObstacleMask();
+    void _updateObstacleArea(const CRect& rect, i32 margin);
     void _paintObstacleArea(const CRect& rect);
     void _paintBorderedObstacleArea(const CRect& rect);
     void _eraseObstacleArea(const CRect& rect);

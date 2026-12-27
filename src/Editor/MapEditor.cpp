@@ -16,41 +16,20 @@
 #include <exception>
 #include <memory>
 
-#include "herodefs.h"
-#include "gamecontext.h"
-#include "objnames.h"
-#include "resourcemanager.h"
-#include "spelldefs.h"
 #include "Editor/AfxPrivMessages.h"
-#include "Editor/Army.h"
-#include "Editor/Colors.h"
+#include "Editor/EditorData.h"
 #include "Editor/FormattedString.h"
-#include "Editor/GameResource.h"
 #include "Editor/GDIObjectSelector.h"
-#include "Editor/Generator.h"
-#include "Editor/Hero.h"
 #include "Editor/MainFrame.h"
 #include "Editor/MapDoc.h"
 #include "Editor/MapEditor.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MapView.h"
 #include "Editor/MemoryDC.h"
-#include "Editor/ObjectSpecializations.h"
-#include "Editor/ObjectSprites.h"
-#include "Editor/ObjectTypeTable.h"
 #include "Editor/Options.h"
 #include "Editor/OptionsDlg.h"
-#include "Editor/Player.h"
 #include "Editor/resource.h"
-#include "Editor/T16bppBitmap.h"
 #include "Editor/Tile.h"
-#include "Editor/Town.h"
-#include "Editor/WorldDirections.h"
-
-// The game's table initializers, declared where its own start-up calls
-// them (kb.cpp).
-bool InitializeCreatureTypeTraitsTable();
-bool InitializeArtifactTraitsTable();
 
 namespace {
 // The editor's product version, from its version resource.
@@ -86,24 +65,6 @@ TProductVersion::TProductVersion()
             }
         }
     }
-}
-
-// The resource manager over the editor's Data directory, open for as long
-// as the editor runs.
-class TResourceManagerSession {
-public:
-    TResourceManagerSession(const CString& path);
-    ~TResourceManagerSession() { ResourceManager::Close(); }
-};
-
-// Open the resource manager over the Data directory and have it decode
-// images to the editor's 5:5:5 pixels.
-TResourceManagerSession::TResourceManagerSession(const CString& path)
-{
-    ResourceManager::SetPath(path + "Data\\");
-    ResourceManager::Open(true, true, NULL);
-    ResourceManager::SetPixelFormat(T16bppBitmapBase<ubyte>::redMask(), T16bppBitmapBase<ubyte>::greenMask(),
-                                    T16bppBitmapBase<ubyte>::blueMask());
 }
 
 // The single document template: it names the map files from editor.txt
@@ -266,12 +227,8 @@ TMapEditorApp theApp;
 // line says not to, load the tilesets and the start-up tables, read the
 // options, open the map the command line names or a new one, and start the
 // watchdog. A failure is reported as fatal and the editor does not start.
-//
-// The link ids start from one step of the C library's random generator
-// over the time and the tick count.
 BOOL TMapEditorApp::InitInstance()
 {
-    srand(GetTickCount());
     try {
         bool bRegisterShellFileTypes = true;
         try {
@@ -293,9 +250,7 @@ BOOL TMapEditorApp::InitInstance()
             _m_path.ReleaseBuffer();
             bRegisterShellFileTypes = false;
         }
-        detect_current_install_level(_m_path);
-        static TResourceManagerSession resourceManagerSession(_m_path);
-        SText::initialize();
+        openEditorData(std::string(_m_path));
         if (m_pszAppName != NULL) {
             free(const_cast<LPTSTR>(m_pszAppName));
             m_pszAppName = NULL;
@@ -318,32 +273,7 @@ BOOL TMapEditorApp::InitInstance()
             if (pSplashWnd.get() == NULL)
                 throw TAllocationFailure();
         }
-        loadTilesets();
-        initColors();
-        initializeObjectSprites();
-        InitializeAdvObjectTypeTraitsTable();
-        InitializeGameResourceTypeTraitsTable();
-        InitializePlayerTraitsTable();
-        InitializeCreatureTypeTraitsTable();
-        InitializeRandomCreatureTraitsTable();
-        InitializeArtifactTraitsTable();
-        InitializeSpellTraitsTable();
-        InitializeCreatureBankTypeTraitsTable();
-        InitializeMonolithTypeTraitsTables();
-        InitializeKeymasterTentTypeTraitsTable();
-        TLinkableObject::s_nextLinkID = (time(NULL) + GetTickCount()) * 214013 + 2531011;
-        TMine::initializeTypeTraitsTable();
-        TGarrison::initializeTypeTraitsTable();
-        InitializeSSkillTraitsTable();
-        InitializeHeroClassTraitsTable();
-        InitializeHeroTraitsTable();
-        loadObjectTypeTable();
-        THero::initialize();
-        TTown::initialize();
-        TGenerator::initializeTypeTraitsTables();
-        TRandomlyAlignedGenerator::initializeTypeTraitsTable();
-        TRandomlyLeveledGenerator::initializeTypeTraitsTable();
-        InitializeWorldDirectionNamesTable();
+        loadEditorTables();
         AfxEnableControlContainer();
         Enable3dControlsStatic();
         if (m_pszRegistryKey != NULL)
