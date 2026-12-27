@@ -1,8 +1,21 @@
 // The reward editor a Seer's Hut's properties dialog opens: one radio per
 // reward kind, none first, and the kind's page over the dialog's frame.
-// The pages are created modeless from their own templates; OK follows the
-// shown page. The dialog visits the reward it opens with to fill and show
-// that kind's page.
+// The pages are panels of their own; OK takes the shown page's reward. The
+// dialog visits the reward it opens with to fill and show that kind's page.
+//
+//     +------------------------------------------------+
+//     | Select the reward type                         |
+//     | ( ) None         ( ) Luck          ( ) Artifact |
+//     | ( ) Experience   ( ) Resource      ( ) Spell    |
+//     | ( ) Mana         ( ) Primary skill ( ) Creatures|
+//     | ( ) Morale       ( ) Secondary skill            |
+//     | ---------------------------------------------- |
+//     | +--------------------------------------------+ |
+//     | | IDC_FRAME: the checked kind's page         | |
+//     | +--------------------------------------------+ |
+//     | ---------------------------------------------- |
+//     |           [  OK  ] [Cancel] [ Help ]           |
+//     +------------------------------------------------+
 #ifndef HOMM3_EDITOR_EDITREWARDDLG_H
 #define HOMM3_EDITOR_EDITREWARDDLG_H
 
@@ -10,15 +23,16 @@
 
 #include "fixed_ints.h"
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/SeersHut.h"
 #include "Editor/resource.h"
 
-class TEditRewardDlg : public CDialog, private TSeersHut::TReward::TVisitor {
+class TEditRewardDlg : public dialogs::Dialog, private TSeersHut::TReward::TVisitor {
 public:
     enum { s_kNumRewardTypes = kNumRewardTypes };
 
-    TEditRewardDlg(CWnd* pParent, const TSeersHut::TReward* pReward, EGameVersion mapVersion);
-    virtual ~TEditRewardDlg();
+    TEditRewardDlg(const TSeersHut::TReward* pReward, EGameVersion mapVersion);
+    ~TEditRewardDlg() override;
 
     // The reward OK left, none for the first radio; the dialog lets go of
     // it.
@@ -27,32 +41,29 @@ public:
     enum { IDD = IDD_EDIT_REWARD };
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    virtual void visit(const TSeersHut::TRewardExperience& reward);
-    virtual void visit(const TSeersHut::TRewardMana& reward);
-    virtual void visit(const TSeersHut::TRewardMorale& reward);
-    virtual void visit(const TSeersHut::TRewardLuck& reward);
-    virtual void visit(const TSeersHut::TRewardResource& reward);
-    virtual void visit(const TSeersHut::TRewardPrimarySkill& reward);
-    virtual void visit(const TSeersHut::TRewardSecondarySkill& reward);
-    virtual void visit(const TSeersHut::TRewardArtifact& reward);
-    virtual void visit(const TSeersHut::TRewardSpell& reward);
-    virtual void visit(const TSeersHut::TRewardCreature& reward);
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnDestroy();
-    afx_msg void OnRewardTypeRadio();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnRewardTypeRadio();
 
 private:
     struct _TPages;
+
+    void visit(const TSeersHut::TRewardExperience& reward) override;
+    void visit(const TSeersHut::TRewardMana& reward) override;
+    void visit(const TSeersHut::TRewardMorale& reward) override;
+    void visit(const TSeersHut::TRewardLuck& reward) override;
+    void visit(const TSeersHut::TRewardResource& reward) override;
+    void visit(const TSeersHut::TRewardPrimarySkill& reward) override;
+    void visit(const TSeersHut::TRewardSecondarySkill& reward) override;
+    void visit(const TSeersHut::TRewardArtifact& reward) override;
+    void visit(const TSeersHut::TRewardSpell& reward) override;
+    void visit(const TSeersHut::TRewardCreature& reward) override;
 
     void _showPage(i32 rewardType);
 
     i32 _m_rewardType;
     std::auto_ptr<TSeersHut::TReward> _m_pReward;
-    std::auto_ptr<_TPages> _m_pPages;
+    std::unique_ptr<_TPages> _m_pPages;
 };
 
 #endif

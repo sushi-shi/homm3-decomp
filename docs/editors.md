@@ -495,6 +495,41 @@ new owner undoes. `editor_dialogs_towns_edits` shows it. Three things differ:
   panel, which has the same size.
 - The message that no hero is left comes without a beep.
 
+## The dialogs of seer's huts and quest guards
+
+`EditorDialogsQuests` ([DialogsQuests.cmake](../src/Editor/DialogsQuests.cmake))
+has the properties of both, and the editors of a quest and of a reward, which
+the properties open.
+
+| For | Class | Opened with |
+| --- | --- | --- |
+| A seer's hut, a quest guard | `TSeersHutPropsDlg`, `TQuestGuardPropsDlg` | the map, the level and the object |
+| A quest | `TEditQuestDlg` | the quest, or `NULL`, and the map; `getQuest()` has the result |
+| A reward | `TEditRewardDlg` | the reward, or `NULL`, and the map's version; `getReward()` has the result |
+
+`run()` of the first two changes the map when OK is pressed and something is
+different, and `wasModified()` says so.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_quests_unchanged` | The 414 huts and 194 guards of the 160 maps and the 113 of the campaigns are opened, with their three texts, their quest, their reward and every artifact and creature that a quest asks for. OK everywhere leaves each map as it was. No dialog corrects a value of a shipped map. |
+| `editor_dialogs_quests_rewritten` | One thing is changed in each object that has a quest, which changes that many bytes of the map, and changed back, which gives the map's own bytes. |
+| `editor_dialogs_quests_edits` | Every kind of quest and of reward, deadlines and the three texts are entered on a small map, with Cancel and with OK. No shipped map has a deadline, and none gives luck. |
+| `editor_dialogs_quests_captions` | Every text in these dialogs fits, for all these objects. |
+
+`homm3_editor_dialogs_quests pictures FOLDER` writes a picture of each dialog and
+page with what a map has in it.
+
+Two [errors of the original](bugs.md#map-and-campaign-editors) are kept, and
+`editor_dialogs_quests_edits` shows them: the eighth creature of a quest, and the
+blank text that OK accepts. Two things differ:
+
+- A quest or a reward can have a hero, an artifact, a spell or a creature that the
+  lists do not offer, if another program made the map. Its page then shows nothing
+  for it, and OK keeps it. The original stopped responding.
+- The description of the quest has three lines and a half in sight, where the
+  original's smaller letters had four. Both scroll to the rest.
+
 ## Settings
 
 The options stay where the game keeps its own, in `registry.reg` of the

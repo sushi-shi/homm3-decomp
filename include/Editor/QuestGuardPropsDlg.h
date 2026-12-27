@@ -1,5 +1,5 @@
 // The Quest Guard's properties dialog: the quest location dialog over a copy
-// of the map, which DoModal assigns back when OK changed it. The guard's
+// of the map, which run() assigns back when OK changed it. The guard's
 // default messages are seerhut.txt's fifth column.
 #ifndef HOMM3_EDITOR_QUESTGUARDPROPSDLG_H
 #define HOMM3_EDITOR_QUESTGUARDPROPSDLG_H
@@ -14,16 +14,16 @@ class TGameMap;
 
 class TQuestGuardPropsDlg : public TQuestLocationPropsDlg {
 public:
-    TQuestGuardPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID);
-    virtual ~TQuestGuardPropsDlg();
+    TQuestGuardPropsDlg(TGameMap* pMap, bool bSecondLayer, u32 objID);
+    ~TQuestGuardPropsDlg() override;
 
-    virtual i32 DoModal();
+    i32 run() override;
 
     enum { IDD = IDD_QUEST_GUARD_PROPS };
 
 private:
     TGameMap* _m_pMap;
-    std::auto_ptr<TGameMap> _m_pNewMap;
+    std::unique_ptr<TGameMap> _m_pNewMap;
 };
 
 #endif

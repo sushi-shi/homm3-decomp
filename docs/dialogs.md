@@ -166,6 +166,7 @@ yet. A sorted list has the letters with accents after Z.
 | `ON_CLBN_CHKCHANGE` | `onCheck` |
 | `ON_EN_KILLFOCUS`, `ON_BN_KILLFOCUS`, `ON_BN_SETFOCUS` | `onFocusLost`, `onFocusLost`, `onFocus` |
 | `while (x.GetItemData(i) != value) i++;` and `x.SetCurSel(i)` | `x.select(x.itemWith(value))`; nothing is selected for a value that the list does not offer, where MFC's program never stopped |
+| `value = x.GetItemData(x.GetCurSel())` after that | `value = x.selectedData(value)`, which keeps a value that the list does not offer |
 | `UDN_DELTAPOS`, with `*pResult = 1` to refuse | `onStep`, `false` to refuse |
 | `OnVKeyToItem`, `-2` for a key it took; `LVN_KEYDOWN` | `onKey`, `true` for it |
 | `LVN_COLUMNCLICK` | `onColumnClick` |

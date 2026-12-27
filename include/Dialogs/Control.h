@@ -284,6 +284,9 @@ public:
     intptr_t itemData(i32 index) const;
     void setItemData(i32 index, intptr_t data);
     i32 selected() const { return m_selected; }
+    // The number of the selected item, or another one while none is: so a value
+    // that the list does not offer stays until the player chooses.
+    intptr_t selectedData(intptr_t otherwise) const { return m_selected == -1 ? otherwise : itemData(m_selected); }
     // The first item with a number, -1 for none.
     i32 itemWith(intptr_t data) const;
     // Does not tell the dialog, as the player's choose() does.
