@@ -172,3 +172,4 @@ set_tests_properties(language_maps PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:"
 add_library(homm3_engine_types OBJECT "${PROJECT_SOURCE_DIR}/tests/engine_types.cpp"
   "${PROJECT_SOURCE_DIR}/tests/record_layouts.cpp")
 homm3_game_cpp(homm3_engine_types)
+include("${PROJECT_SOURCE_DIR}/tests/editor/resources.cmake")
