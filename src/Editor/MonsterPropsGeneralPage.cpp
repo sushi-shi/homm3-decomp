@@ -124,6 +124,10 @@ void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &value);
     if (value == 0) {
+#if HOMM3_FIX_BUGS
+        // The other fields keep what was typed.
+        UpdateData(TRUE);
+#endif
         _m_quantityChoice = 0;
         UpdateData(FALSE);
         _m_quantityEdit.SetWindowText("");

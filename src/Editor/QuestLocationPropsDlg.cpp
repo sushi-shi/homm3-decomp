@@ -637,6 +637,14 @@ BOOL TQuestLocationPropsDlg::OnInitDialog()
         _m_aMessage[i].m_bBlank = false;
     }
     CDialog::OnInitDialog();
+#if HOMM3_FIX_BUGS
+    for (i = 0; i < TQuestLocation::s_kNumMessages; i++) {
+        if (_m_aMessage[i].m_bCustomized && _isspace(_m_aMessage[i].m_text)) {
+            _m_aMessage[i].m_bBlank = true;
+            _addBlankMessage();
+        }
+    }
+#endif
     TGetQuestDescFunc getQuestDesc(_m_pNewMap);
     _m_questEdit.SetWindowText(getQuestDesc(_m_pQuest.get()));
     _m_monthEdit.LimitText(TDigits<_s_kMaxDeadlineMonths>::getDigits());
