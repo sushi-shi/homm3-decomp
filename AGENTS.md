@@ -17,8 +17,8 @@ code and preserve the on-disk field widths when porting save readers.
   `nix run . -- all`: the Windows game and both editors.
 - The two editors are MFC programs for Windows. VC6 builds them
   (`nix run .#vc6`), and `nix run .#cxx17` builds them with Clang and runs
-  the compile-time [game](tests/engine_types.cpp) and
-  [editor](tests/editor_types.cpp) checks. They share the game's sources,
+  the compile-time [editor](tests/editor_types.cpp) checks; the game's own
+  build compiles the [game's](tests/engine_types.cpp). They share the game's sources,
   so shared sources stay compilable by VC6.
   GitHub also builds them with [Visual Studio](docs/visual-studio.md).
   When `tools/Cargo.toml` is present, publication also runs the Rust

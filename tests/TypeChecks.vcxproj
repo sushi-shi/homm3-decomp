@@ -39,14 +39,6 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="engine_types.cpp">
-      <CallingConvention>FastCall</CallingConvention>
-      <RuntimeTypeInfo>false</RuntimeTypeInfo>
-    </ClCompile>
-    <ClCompile Include="record_layouts.cpp">
-      <CallingConvention>FastCall</CallingConvention>
-      <RuntimeTypeInfo>false</RuntimeTypeInfo>
-    </ClCompile>
     <ClCompile Include="editor_types.cpp">
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
     </ClCompile>

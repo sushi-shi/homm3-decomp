@@ -65,14 +65,11 @@ include(cmake/homm3.cmake)
 add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
 add_subdirectory(src)
 if(HOMM3_CXX17)
-  # Compile the interface checks without linking test objects into a program.
-  add_library(EngineTypeChecks OBJECT
-    tests/engine_types.cpp tests/record_layouts.cpp)
-  homm3_cpp(EngineTypeChecks)
-  target_compile_options(EngineTypeChecks PRIVATE /Gr)
-
+  # Compile the editors' interface checks without linking them into a
+  # program. The game's own build checks the game's types and records
+  # (tests/posix).
   add_library(EditorTypeChecks OBJECT tests/editor_types.cpp)
   homm3_cpp(EditorTypeChecks)
   target_compile_options(EditorTypeChecks PRIVATE /GR)
-  add_dependencies(MapEditor EngineTypeChecks EditorTypeChecks)
+  add_dependencies(MapEditor EditorTypeChecks)
 endif()
