@@ -10,7 +10,8 @@ This branch, `decomp-complete-4.0`, is where that work happens. It has the
 source with the original addresses, the evidence behind it and the tools that
 compare it with the originals.
 
-**To read, build or play the game, use
+**To play the game on Windows, Linux, the Mac or in the browser, use
+[`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world). To read or build the source, use
 [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0).**
 
 You need your own copies of the original programs. The repository contains no
@@ -18,17 +19,37 @@ game files.
 
 ## Branches
 
+```text
+decomp-complete-4.0 (you are here) - - + - -> decomp-sod-chs-3.1
+    |                                  :
+    | export                           + - -> decomp-loki-1.0
+    v
+source-complete-4.0
+    |
+    | merge
+    v
+engine-complete-4.0
+    |
+    | merge
+    v
+new-world
+```
+
+An **export** generates the whole branch from the one above it, so nobody edits
+it by hand. A **merge** brings the new commits over. A dashed arrow shows where a
+branch began; nothing is carried along it any more.
+
 | Branch | Contents |
 | --- | --- |
-| `decomp-complete-4.0` | The reconstruction, its evidence and tools |
-| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools, generated from this branch |
+| `decomp-complete-4.0` | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
+| [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
-| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and ports to other systems |
-| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The Simplified Chinese Shadow of Death 3.1 from July 2000. Finished. |
-| [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | Loki's Linux map editor |
+| [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
+| [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
+| [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
 
-The first four are merged in that order, so a fix made here reaches the
-others. [How changes move between branches](docs/tooling/ripple.md)
+A fix made here follows the solid arrows and reaches the branches below.
+[How changes move between branches](docs/tooling/ripple.md)
 
 ## Getting started
 
