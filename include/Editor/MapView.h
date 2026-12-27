@@ -73,7 +73,6 @@ public:
     static void setViewGrid(bool bViewGrid);
     static void setViewPassability(bool bViewPassability);
 
-    TMapDoc* getPDocument() { return _m_pDocument; }
     TMapFrameWnd& getMapFrameWnd() { return *_m_pMapFrameWnd; }
     TMiniMapWnd& getMiniMapWnd() { return *_m_pMiniMapWnd; }
     TToolkitWnd& getToolkitWnd() { return _m_toolkitWnd; }

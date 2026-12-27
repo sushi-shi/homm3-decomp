@@ -70,7 +70,6 @@ public:
     // Takes it out of its dialog for good. The object stays until the dialog
     // goes, so that references to it hold.
     void remove();
-    bool isRemoved() const { return m_removed; }
 
     void focus();
     bool hasFocus() const;
@@ -180,7 +179,6 @@ public:
     // The most bytes that the player can type.
     void setLimit(i32 limit) { m_limit = limit; }
     i32 limit() const { return m_limit; }
-    void setReadOnly(bool readOnly) { m_readOnly = readOnly; }
     bool isReadOnly() const { return m_readOnly; }
 
     bool takesFocus() const override { return true; }
