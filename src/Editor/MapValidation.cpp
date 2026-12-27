@@ -24,6 +24,7 @@
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
+#include "Editor/MapObjectName.h"
 #include "Editor/MapValidation.h"
 #include "Editor/Monster.h"
 #include "Editor/ObjectSpecializations.h"
@@ -114,7 +115,7 @@ string TMapValidationFunc::operator()()
                          || layer.getCell(shoreLeftX, shoreY).getTerrainType() != eTerrainWater)
                         && (shoreRightX >= _m_map.getWidth()
                             || layer.getCell(shoreRightX, shoreY).getTerrainType() != eTerrainWater))) {
-                    TFormattedStdString townStr(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(), i);
+                    string townStr = createTownStr(_m_map, TMapObjectRef(i != 0, *iter));
                     TFormattedStdString note(kTownHasShipyardButIsLandlockedFmtStr, townStr.c_str());
                     _addNote(note);
                 }
@@ -280,52 +281,6 @@ string TMapValidationFunc::operator()()
     if (_m_numNotes == 0)
         _addNote(kThereAreNoProblemsWithMapStr);
     return _m_notes;
-}
-
-// A town's type and location, as the notes name objects.
-string TMapValidationFunc::_createTownStr(const TTown& town, const TTilePoint& loc, bool bSecondLayer)
-{
-    TFormattedStdString result(kObjectAtLocationFmtStr, town.getTownTypeTraits().m_pName, loc.x(), loc.y(), bSecondLayer);
-    return result;
-}
-
-// A hero's name and class and its location: a specific hero by its own or
-// its prototype's name, a placeholder by the hero it stands for (or as a
-// placeholder), a random hero by its custom name or as a random hero.
-string TMapValidationFunc::_createHeroStr(const TBasicHero& hero, const TTilePoint& loc, bool bSecondLayer) const
-{
-    string heroStr;
-    const TIdentifiedHero* pIdentifiedHero = dynamic_cast<const TIdentifiedHero*>(&hero);
-    if (pIdentifiedHero != NULL) {
-        const std::string& name = pIdentifiedHero->getBCustomName()
-                                      ? pIdentifiedHero->getName()
-                                      : _m_map.getHeroPrototype(pIdentifiedHero->getHeroID()).getName();
-        heroStr = TFormattedStdString(kSpecificHeroAndClassFmtStr, name.c_str(),
-                                      pIdentifiedHero->getClassTraits().m_name);
-    } else {
-        const THeroPlaceholder* pPlaceholder = dynamic_cast<const THeroPlaceholder*>(&hero);
-        if (pPlaceholder != NULL) {
-            bool bHasHero = pPlaceholder->getHeroID() != eHeroNone;
-            if (bHasHero) {
-                THeroID heroID = pPlaceholder->getHeroID();
-                const THero::TTraits& traits = THero::s_akTraits[heroID];
-                THeroClass heroClass = traits.m_class;
-                const THero::TClassTraits& classTraits = THero::s_akClassTraits[heroClass];
-                heroStr = TFormattedStdString(kSpecificHeroAndClassFmtStr, _m_map.getHeroPrototype(heroID).getName().c_str(),
-                                              classTraits.m_name);
-            } else
-                heroStr = akAdvObjectTypeTraits[HERO_PLACEHOLDER].m_name;
-        } else {
-            const THero* pRandomHero = static_cast<const THero*>(&hero);
-            if (pRandomHero->getBCustomName())
-                heroStr = TFormattedStdString(kSpecificHeroAndClassFmtStr, pRandomHero->getName().c_str(),
-                                              akAdvObjectTypeTraits[RANDOM_HERO].m_name);
-            else
-                heroStr = akAdvObjectTypeTraits[RANDOM_HERO].m_name;
-        }
-    }
-    TFormattedStdString result(kObjectAtLocationFmtStr, heroStr.c_str(), loc.x(), loc.y(), bSecondLayer);
-    return result;
 }
 
 // A team's name, numbered from 1.
@@ -523,21 +478,7 @@ void TMapValidationFunc::visit(const TVCAquireArtifact& vc)
                 if (pHero != NULL && pHero->getOwner() != ePlayerNone
                     && (vc.getBAppliesToComputer() || _playerMayBeHuman(pHero->getOwner()))
                     && pHero->getBHasArtifact(vc.getArtifact())) {
-                    TTilePoint loc = layer.getObjectLoc(*iter) - layer.getObject(*iter).getTriggerLoc();
-                    string heroStr;
-                    const TIdentifiedHero* pIdentifiedHero = dynamic_cast<const TIdentifiedHero*>(pHero);
-                    if (pIdentifiedHero != NULL) {
-                        const std::string& name = pIdentifiedHero->getBCustomName()
-                                                      ? pIdentifiedHero->getName()
-                                                      : _m_map.getHeroPrototype(pIdentifiedHero->getHeroID()).getName();
-                        heroStr = TFormattedStdString(kSpecificHeroAndClassFmtStr, name.c_str(),
-                                                      pIdentifiedHero->getClassTraits().m_name);
-                    } else if (pHero->getBCustomName())
-                        heroStr = TFormattedStdString(kSpecificHeroAndClassFmtStr, pHero->getName().c_str(),
-                                                      akAdvObjectTypeTraits[RANDOM_HERO].m_name);
-                    else
-                        heroStr = akAdvObjectTypeTraits[RANDOM_HERO].m_name;
-                    TFormattedStdString locStr(kObjectAtLocationFmtStr, heroStr.c_str(), loc.x(), loc.y(), i);
+                    string locStr = createHeroStr(_m_map, TMapObjectRef(i != 0, *iter));
                     const char* artifactName = akArtifactTraits[vc.getArtifact()].m_name;
                     TFormattedStdString note(kSVCAquireArtifactButHeroHasArtifactFmtStr, artifactName, locStr.c_str());
                     _addNote(note);
@@ -629,16 +570,14 @@ void TMapValidationFunc::visit(const TVCUpgradeTown& vc)
     assert(pTown != NULL);
     const TArray<TTown::TBuildingState, TTown::s_kNumBuildings>& aBuildingStates = pTown->getBuildingStates();
     if (aBuildingStates[hallBuilding].getBBuilt() && aBuildingStates[castleBuilding].getBBuilt()) {
-        string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                         townRef.getBSecondLayer());
+        string townStr = createTownStr(_m_map, townRef);
         const TTown::TBuildingTraits& hallTraits = pTown->getTownTypeTraits().m_akBuildingTraits[hallBuilding];
         const TTown::TBuildingTraits& castleTraits = pTown->getTownTypeTraits().m_akBuildingTraits[castleBuilding];
         TFormattedStdString note(kSVCUpgradeTownBuildingsAlreadyBuiltFmtStr, hallTraits.m_pName, castleTraits.m_pName,
                                  townStr.c_str());
         _addNote(note);
     } else if (pTown->getBIsBuildingDisabled(hallBuilding) || pTown->getBIsBuildingDisabled(castleBuilding)) {
-        string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                         townRef.getBSecondLayer());
+        string townStr = createTownStr(_m_map, townRef);
         const TTown::TBuildingTraits& hallTraits = pTown->getTownTypeTraits().m_akBuildingTraits[hallBuilding];
         const TTown::TBuildingTraits& castleTraits = pTown->getTownTypeTraits().m_akBuildingTraits[castleBuilding];
         TFormattedStdString note(kSVCUpgradeTownBuildingsDisabledFmtStr, hallTraits.m_pName, castleTraits.m_pName,
@@ -656,13 +595,11 @@ void TMapValidationFunc::visit(const TVCBuildHolyGrailStruct& vc)
         const TTown* pTown = dynamic_cast<const TTown*>(_m_map.getPObject(townRef));
         assert(pTown != NULL);
         if (pTown->getBuildingStates()[eBuildingGrail].getBBuilt()) {
-            string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                             townRef.getBSecondLayer());
+            string townStr = createTownStr(_m_map, townRef);
             TFormattedStdString note(kSVCBuildGrailStructAlreadyBuiltFmtStr, townStr.c_str());
             _addNote(note);
         } else if (pTown->getBuildingStates()[eBuildingGrail].getBDisabled()) {
-            string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                             townRef.getBSecondLayer());
+            string townStr = createTownStr(_m_map, townRef);
             TFormattedStdString note(kSVCBuildGrailStructDisabledFmtStr, townStr.c_str());
             _addNote(note);
         }
@@ -693,8 +630,7 @@ void TMapValidationFunc::visit(const TVCDefeatHero& vc)
     if (pHero == NULL)
         pHero = dynamic_cast<const TTown*>(_m_map.getPObject(heroRef))->getPVisitingHero();
     if (pHero->getOwner() != ePlayerNone && _playerMayBeHuman(pHero->getOwner())) {
-        string heroStr = _createHeroStr(*pHero, _m_map.getObjectLoc(heroRef) - _m_map.getPObject(heroRef)->getTriggerLoc(),
-                                         heroRef.getBSecondLayer());
+        string heroStr = createHeroStr(_m_map, heroRef);
         TFormattedStdString note(kSVCDefeatHeroBelongsToHumanFmtStr, heroStr.c_str(), akPlayerTraits[pHero->getOwner()].m_pName);
         _addNote(note);
     }
@@ -709,13 +645,11 @@ void TMapValidationFunc::visit(const TVCCaptureTown& vc)
     assert(pTown != NULL);
     if (pTown->getOwner() != ePlayerNone) {
         if (vc.getBAppliesToComputer()) {
-            string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                             townRef.getBSecondLayer());
+            string townStr = createTownStr(_m_map, townRef);
             TFormattedStdString note(kSVCCaptureTownAlreadyOwnedFmtStr, townStr.c_str(), akPlayerTraits[pTown->getOwner()].m_pName);
             _addNote(note);
         } else if (_playerMayBeHuman(pTown->getOwner())) {
-            string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                             townRef.getBSecondLayer());
+            string townStr = createTownStr(_m_map, townRef);
             TFormattedStdString note(kSVCCaptureTownOwnedByHumanFmtStr, townStr.c_str(), akPlayerTraits[pTown->getOwner()].m_pName);
             _addNote(note);
         }
@@ -858,8 +792,7 @@ void TMapValidationFunc::visit(const TLCLoseTown& lc)
     const TTown* pTown = dynamic_cast<const TTown*>(_m_map.getPObject(townRef));
     assert(pTown != NULL);
     if (pTown->getOwner() == ePlayerNone) {
-        string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                         townRef.getBSecondLayer());
+        string townStr = createTownStr(_m_map, townRef);
         TFormattedStdString note(kSLCLoseTownNotOwnedFmtStr, townStr.c_str());
         _addNote(note);
     } else {
@@ -876,19 +809,16 @@ void TMapValidationFunc::visit(const TLCLoseTown& lc)
             }
             team = teamInfo.getPlayerTeam(pTown->getOwner());
             if (!abTeamMayBeHuman[team]) {
-                string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                                 townRef.getBSecondLayer());
+                string townStr = createTownStr(_m_map, townRef);
                 TFormattedStdString note(kSLCLoseTownTeamNotHumanFmtStr, townStr.c_str(), _createTeamStr(team).c_str());
                 _addNote(note);
             } else if (abTeamMayBeHuman.count() > 1) {
-                string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                                 townRef.getBSecondLayer());
+                string townStr = createTownStr(_m_map, townRef);
                 TFormattedStdString note(kSLCLoseTownMultipleHumanTeamsFmtStr, townStr.c_str());
                 _addNote(note);
             }
         } else if (!_m_map.getPlayers()[pTown->getOwner()].getBHumanPlayable()) {
-            string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                             townRef.getBSecondLayer());
+            string townStr = createTownStr(_m_map, townRef);
             TFormattedStdString note(kSLCLoseTownPlayerNotHumanFmtStr, townStr.c_str(), akPlayerTraits[pTown->getOwner()].m_pName);
             _addNote(note);
         } else {
@@ -900,8 +830,7 @@ void TMapValidationFunc::visit(const TLCLoseTown& lc)
             }
             for (++playerNum; playerNum < kNumPlayers; ++playerNum) {
                 if (aPlayers[playerNum].getBHumanPlayable()) {
-                    string townStr = _createTownStr(*pTown, _m_map.getObjectLoc(townRef) - pTown->getTriggerLoc(),
-                                                     townRef.getBSecondLayer());
+                    string townStr = createTownStr(_m_map, townRef);
                     TFormattedStdString note(kSLCLoseTownMultipleHumanPlayersFmtStr, townStr.c_str());
                     _addNote(note);
                     break;
@@ -919,8 +848,7 @@ void TMapValidationFunc::visit(const TLCLoseHero& lc)
     if (pHero == NULL)
         pHero = dynamic_cast<const TTown*>(_m_map.getPObject(heroRef))->getPVisitingHero();
     if (pHero->getOwner() == ePlayerNone) {
-        string heroStr = _createHeroStr(*pHero, _m_map.getObjectLoc(heroRef) - _m_map.getPObject(heroRef)->getTriggerLoc(),
-                                         heroRef.getBSecondLayer());
+        string heroStr = createHeroStr(_m_map, heroRef);
         TFormattedStdString note(kSLCLoseHeroNotOwnedFmtStr, heroStr.c_str());
         _addNote(note);
     } else {
@@ -937,19 +865,16 @@ void TMapValidationFunc::visit(const TLCLoseHero& lc)
             }
             team = teamInfo.getPlayerTeam(pHero->getOwner());
             if (!abTeamMayBeHuman[team]) {
-                string heroStr = _createHeroStr(*pHero, _m_map.getObjectLoc(heroRef) - _m_map.getPObject(heroRef)->getTriggerLoc(),
-                                                 heroRef.getBSecondLayer());
+                string heroStr = createHeroStr(_m_map, heroRef);
                 TFormattedStdString note(kSLCLoseHeroTeamNotHumanFmtStr, heroStr.c_str(), _createTeamStr(team).c_str());
                 _addNote(note);
             } else if (abTeamMayBeHuman.count() > 1) {
-                string heroStr = _createHeroStr(*pHero, _m_map.getObjectLoc(heroRef) - _m_map.getPObject(heroRef)->getTriggerLoc(),
-                                                 heroRef.getBSecondLayer());
+                string heroStr = createHeroStr(_m_map, heroRef);
                 TFormattedStdString note(kSLCLoseHeroMultipleHumanTeamsFmtStr, heroStr.c_str());
                 _addNote(note);
             }
         } else if (!_m_map.getPlayers()[pHero->getOwner()].getBHumanPlayable()) {
-            string heroStr = _createHeroStr(*pHero, _m_map.getObjectLoc(heroRef) - _m_map.getPObject(heroRef)->getTriggerLoc(),
-                                             heroRef.getBSecondLayer());
+            string heroStr = createHeroStr(_m_map, heroRef);
             TFormattedStdString note(kSLCLoseHeroPlayerNotHumanFmtStr, heroStr.c_str(), akPlayerTraits[pHero->getOwner()].m_pName);
             _addNote(note);
         } else {
@@ -961,8 +886,7 @@ void TMapValidationFunc::visit(const TLCLoseHero& lc)
             }
             for (++playerNum; playerNum < kNumPlayers; ++playerNum) {
                 if (aPlayers[playerNum].getBHumanPlayable()) {
-                    string heroStr = _createHeroStr(*pHero, _m_map.getObjectLoc(heroRef) - _m_map.getPObject(heroRef)->getTriggerLoc(),
-                                                     heroRef.getBSecondLayer());
+                    string heroStr = createHeroStr(_m_map, heroRef);
                     TFormattedStdString note(kSLCLoseHeroMultipleHumanPlayersFmtStr, heroStr.c_str());
                     _addNote(note);
                     break;
