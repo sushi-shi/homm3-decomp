@@ -133,7 +133,8 @@ void checkTroops()
             front.pressKey({ Key::Enter });
         });
         checkEqual(dialog.run(), i32{ IDOK }, "Enter is the OK button");
-        check(dialog.troops() == "Peasant" && dialog.quantity() == 1, "and the edit was corrected before");
+        check(dialog.troops() == "Peasant" && dialog.quantity() == 1, "which corrects the edit itself");
+        check(dialog.m_quantityEdit.text().empty() && dialog.m_quantityEdit.hasFocus(), "as the edit keeps the focus");
     }
     {
         Script script;

@@ -749,7 +749,17 @@ void quantityZero(Script& script)
         check(textOf(page, IDC_MESSAGE_EDIT) == "Boo!" && isChecked(page, IDC_FRIENDLY_RADIO), "but not those of before");
     });
     check(monster.object<TMonster>().getMessage() == "Boo!", "the monster's message");
-    // A click on another tab takes the page's values first, so they are kept.
+    // The Enter key takes the page's values first, so they are kept.
+    monster.confirm([](Dialog& front) {
+        Page& page = turnTo(front, kGeneral);
+        press(page, IDC_CUSTOM_QTY_RADIO);
+        type(page, IDC_MESSAGE_EDIT, "Hello.");
+        type(page, IDC_QUANTITY_EDIT, "0");
+        front.root().pressKey({ Key::Enter });
+    });
+    check(monster.object<TMonster>().getMessage() == "Hello." && monster.object<TMonster>().getQuantity() == 0,
+          "the message stays with the Enter key");
+    // So does a click on another tab.
     monster.change([](Dialog& front) {
         Page& page = turnTo(front, kGeneral);
         type(page, IDC_MESSAGE_EDIT, "Grr.");

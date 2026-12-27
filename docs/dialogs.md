@@ -143,9 +143,9 @@ game's code.
 
 **The focus** is the library's. An edit's dialog hears that the edit lost the
 focus before it hears of the click that took it. The Enter key presses the
-OK button, which counts as such a click, so the edit is heard first there
-too. In the MFC programs OK came first with the Enter key and the edit
-afterwards. A click on a tab is heard first, as it was there: the page hands
+OK button and leaves the focus where it is, as in the MFC programs. So `onOK`
+reads an edit that nobody has corrected yet, and has to do that itself. A
+click on a tab is heard first, as it was there: the page hands
 over its values, and then the edit on it loses the focus. A tab leaves the
 focus where it is if that control can still be used.
 
