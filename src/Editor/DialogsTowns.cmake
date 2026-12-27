@@ -8,10 +8,17 @@ endif()
 
 add_library(EditorDialogsTowns STATIC
   src/Editor/AbandonedMinePropsDlg.cpp
+  src/Editor/EditTimedEventGeneralPage.cpp
+  src/Editor/EditTimedEventResourcesPage.cpp
+  src/Editor/EditTimedEventSheet.cpp
+  src/Editor/EditTownEventBuildingsPage.cpp
+  src/Editor/EditTownEventCreaturesPage.cpp
+  src/Editor/EditTownEventSheet.cpp
   src/Editor/FlaggablePropsDlg.cpp
   src/Editor/GarrisonPropsDlg.cpp
   src/Editor/HolyGrailPropsDlg.cpp
   src/Editor/RandomGeneratorPropsDlg.cpp
+  src/Editor/ResourceQuantitiesDlg.cpp
   src/Editor/ScholarPropsDlg.cpp
   src/Editor/ShrinePropsDlg.cpp
   src/Editor/SignPropsDlg.cpp

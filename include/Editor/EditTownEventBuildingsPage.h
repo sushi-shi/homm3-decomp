@@ -7,35 +7,33 @@
 
 #include <bitset>
 
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 #include "Editor/Town.h"
 
-class TEditTownEventBuildingsPage : public CPropertyPage {
+class TEditTownEventBuildingsPage : public dialogs::Page {
 public:
     TEditTownEventBuildingsPage(const TTown::TTimedEvent& event, TTownType townType);
-    virtual ~TEditTownEventBuildingsPage();
 
     const std::bitset<kNumBuildings>& getBuildMask() const { return _m_buildMask; }
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_EDIT_TOWN_EVENT_BUILDINGS };
-    CButton _m_buildCheck;
-    CTreeCtrl _m_buildingTree;
+    dialogs::Button& _m_buildCheck = get<dialogs::Button>(IDC_BUILD_CHECK);
+    dialogs::Tree& _m_buildingTree = get<dialogs::Tree>(IDC_BUILDING_TREE);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnBuildCheck();
-    afx_msg void OnSelChangedBuildingTree(NMHDR* pNMHDR, LRESULT* pResult);
-    DECLARE_MESSAGE_MAP()
+    void OnBuildCheck();
+    void OnSelChangedBuildingTree();
 
 private:
-    void _createTree(TBuilding parentBuilding = eBuildingNone, HTREEITEM hParent = NULL);
-    void _retrieveBuildMask(HTREEITEM hParent = NULL);
-    void _buildItem(HTREEITEM hItem);
-    void _demolishItem(HTREEITEM hItem);
+    void _createTree(TBuilding parentBuilding = eBuildingNone, dialogs::Tree::Item* pParent = nullptr);
+    void _retrieveBuildMask(const dialogs::Tree::Item* pParent = nullptr);
+    void _buildItem(dialogs::Tree::Item* pItem);
+    void _demolishItem(dialogs::Tree::Item* pItem);
 
     const TTown::TTimedEvent& _m_event;
     TTownType _m_townType;
