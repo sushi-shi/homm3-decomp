@@ -160,9 +160,7 @@ A map can carry its texts in several languages.
 | `nix run .` or `nix run . -- all` | The game and the editors for Linux, in the Nix store (it prints the paths), and for Windows, in `build/windows` |
 
 The game and its [two editors](docs/editors.md) are the same code on every
-system. The browser has no editors. In the map editor some dialogs of the
-objects' properties are still to come. The original editors for Windows build on
-the
+system. The browser has no editors. The original editors for Windows build on the
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
@@ -183,7 +181,7 @@ says how to build the original editors.
 | --- | --- |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
 | [src/Platform](src/Platform) | Window, sound, movies and files through SDL3 and FFmpeg, with a small folder for each of Windows, Linux, the Mac and the browser |
-| [src/Editor](src/Editor) | The map editor, being rewritten, and the [random map generator](src/Editor/rmg.cpp) of the game |
+| [src/Editor](src/Editor) | The [map editor](docs/editors.md#the-map-editor) and the [random map generator](src/Editor/rmg.cpp) of the game |
 | [src/CampaignEditor](src/CampaignEditor) | The [campaign editor](docs/editors.md#the-campaign-editor) |
 | [src/Dialogs](src/Dialogs) | The [dialogs](docs/dialogs.md) of the two editors, on every system |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |

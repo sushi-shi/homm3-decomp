@@ -13,9 +13,8 @@ and plays its sound, music and Smacker and Bink movies. It switches
 between English and the [languages](localization.md) of the player's
 localized releases from System Options. Multiplayer is not available.
 
-The map editor and the campaign editor are being rewritten so that they
-need neither MFC nor Windows. [Both](editors.md) are built with the game, except
-for the browser; some dialogs of the map editor are still to come. The
+The [map editor and the campaign editor](editors.md) are built with the game,
+except for the browser, and need neither MFC nor Windows. The
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build)
 builds the original editors.
 

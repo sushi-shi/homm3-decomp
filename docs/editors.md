@@ -1,11 +1,9 @@
 # The map editor and the campaign editor
 
-Both editors are being rewritten so that they need neither MFC nor Windows
-([porting](porting.md)). The original dialogs, rules and names stay; what goes is
-MFC and Windows below them. The [map editor](#the-map-editor) and the
-[campaign editor](#the-campaign-editor) are programs again, on Linux and Windows.
-The Mac's build has them too, but nobody has tried that yet. Some dialogs of the
-map editor are still to come.
+The [map editor](#the-map-editor) and the [campaign editor](#the-campaign-editor)
+run on Linux and Windows, and need no MFC and no Windows below them
+([porting](porting.md)). They have the original's dialogs, rules and names. The
+Mac's build has them too, but nobody has tried that yet.
 
 ## Where their pictures and words come from
 
@@ -358,8 +356,7 @@ It finds the installed game and the player's folder as the
 | Terrain, rivers, roads, obstacles, the eraser, with all their brushes | works |
 | The 15 palettes of objects: placing, selecting, moving, copying with Ctrl, deleting, cut, copy, paste | works |
 | Undo, redo, Find, Validate, Options, repainting the map | works |
-| The properties of [heroes](#the-dialogs-of-heroes-armies-skills-and-spells), of [towns, dwellings and small objects](#the-dialogs-of-towns-dwellings-and-small-objects) | works |
-| The properties of seer's huts, quest guards, events, Pandora's Boxes, monsters, artifacts, scrolls and resources, and Map Specifications | A message names the dialog that is missing ([MapViewProperties.cpp](../src/Editor/MapViewProperties.cpp) has every call) |
+| The properties of every object, and Map Specifications ([MapViewProperties.cpp](../src/Editor/MapViewProperties.cpp) opens them) | works |
 | Batch Convert, which the original has only as a shortcut without a command | not there |
 
 ### How it is made
@@ -428,7 +425,7 @@ real window on SDL's dummy screen, with SDL's events for the mouse and the keys.
 | `editor_map_window_session` | A look around in every way there is, then the files: the saved map has the bytes of the model's round trip. |
 | `editor_map_window_tools` | Each brush, by the mouse on both levels and two zooms, makes the same map as the model's own call, and undo and redo go back and forth. |
 | `editor_map_window_objects` | The same for placing, moving, copying, deleting and the clipboard. |
-| `editor_map_window_properties` | For one object of each kind whose dialogs are there: a double click and the context menu open them, OK makes the same map as the model's setter, undo, redo and the saved file follow, and Cancel changes nothing. |
+| `editor_map_window_properties` | For one object of each kind that has properties: a double click and the context menu open them, OK makes the same map as the model's setter, undo, redo and the saved file follow, and Cancel changes nothing. The same for the map's name and for an underground that Map Specifications deletes. |
 | `editor_map_window_dialogs` | New maps, a random one, the options, Find, the validation, the autosave and its recovery. |
 
 `homm3_editor_map_window look FOLDER` leaves pictures of the program in a folder.

@@ -1008,16 +1008,6 @@ enum {
     IDC_EVENT_CANCEL_CHECK = 1299
 };
 
-// The guardians and contents pages' help contexts, one per treasure sheet.
-enum {
-    IDH_BLACK_BOX_CONTENTS = 244,
-    IDH_EVENT_GUARDIANS = 280,
-    IDH_EVENT_CONTENTS = 281,
-    IDH_ARTIFACT_GUARDIANS = 282,
-    IDH_BLACK_BOX_GUARDIANS = 283,
-    IDH_RESOURCE_GUARDIANS = 284
-};
-
 // The random dwellings' properties dialogs and their owner, level and
 // alignment child dialogs (RandomGeneratorPropsDlg.cpp). The child dialogs
 // take the frames' places: the owner the first, the level or alignment the

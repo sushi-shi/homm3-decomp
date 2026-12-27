@@ -109,7 +109,7 @@ or sent to a peer.
 
 ## Map editor
 
-The editor is [being rewritten](editors.md). The fix is in its model.
+The fix is in the [editor's model](editors.md#the-map-editors-model).
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |

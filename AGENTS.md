@@ -25,8 +25,7 @@ it by hand when the change is merged.
   workspace tests.
 - The map editor (`src/Editor`) and the campaign editor (`src/CampaignEditor`)
   need neither MFC nor Windows, and share one
-  [dialog library](docs/dialogs.md). Some dialogs of the map editor are still
-  the original's sources, which nothing compiles. Keep the names
+  [dialog library](docs/dialogs.md). Keep the names
   of files, classes and functions, so that fixes of the engine branch, which
   builds the original editors, still fit. Do not bring back MFC or a build
   with VC6: all sources are C++17 for Clang.
