@@ -32,6 +32,7 @@ public:
     std::string tip(i32 id) const override;
     bool onClose() override;
     void onFileDropped(const std::string& path) override;
+    bool hasChanges() const override;
 
 protected:
     void OnAppExit();

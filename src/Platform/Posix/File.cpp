@@ -345,9 +345,16 @@ std::optional<std::string> platform::files::forReading(const char* gamePath)
     return spellForReading(parse(gamePath));
 }
 
-std::string platform::files::forWriting(const char* gamePath)
+std::string platform::files::forWriting(const char* gamePath, bool createsFolders)
 {
-    return spellForWriting(parse(gamePath), true);
+    return spellForWriting(parse(gamePath), createsFolders);
+}
+
+std::string platform::files::installed(const char* gamePath)
+{
+    std::string spelled;
+    spellIn(platform::host::dataRoot(), parse(gamePath).components, spelled);
+    return spelled;
 }
 
 bool platform::files::inInstalledGame(const std::string& hostPath)

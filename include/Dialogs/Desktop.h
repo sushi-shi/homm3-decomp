@@ -43,6 +43,14 @@ public:
     // is among the actions of a later picture. False if there is no such
     // dialog.
     virtual bool showFileDialog(const FileQuestion&, std::function<void(const FileAnswer&)>) { return false; }
+    // Whether the window is in a page of a browser. The program's files are the
+    // browser's there, and those of the player's computer are outside.
+    virtual bool isInPage() const { return false; }
+    // In a page: lets the player choose a file of the computer. A copy of it
+    // arrives like a file let go over the window.
+    virtual void askComputer(const std::string&) {}
+    // In a page: gives a file to the computer, as a download.
+    virtual void sendToComputer(const std::string&) {}
     // The text on the system's clipboard, or on one of the painter's own.
     virtual void setClipboard(const std::string& text) { m_clipboard = text; }
     virtual const std::string& clipboard() { return m_clipboard; }
@@ -77,6 +85,9 @@ public:
         // Of the dialog for files, with "%s" for the name.
         std::string replace = "%s already exists.\nDo you want to replace it?";
         std::string notThere = "%s cannot be found.";
+        // In a page, to open a file and to save one.
+        std::string fromComputer = "&From this computer...";
+        std::string toComputer = "&Save and download";
     };
     const Words& words() const { return m_words; }
     void setWords(const Words& words) { m_words = words; }
@@ -110,6 +121,14 @@ public:
     void quit();
     // A command of the open context menu, or 0 to close it.
     void chooseFromContextMenu(i32 command);
+    // A file let go over the window, for the dialog that waits or else for the
+    // main window.
+    void dropFile(const std::string& path);
+
+    // The file that the player wants on the computer too, once it is written
+    // (askForFile and fileWritten).
+    const std::string& fileToSend() const { return m_fileToSend; }
+    void setFileToSend(const std::string& path) { m_fileToSend = path; }
 
 private:
     friend class Canvas;
@@ -136,6 +155,7 @@ private:
     i32 m_chosen = 0;
     Canvas* m_captured = nullptr;
     i32 m_pause = kLongestPause;
+    std::string m_fileToSend;
 };
 
 }

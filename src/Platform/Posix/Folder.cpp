@@ -55,10 +55,15 @@ bool platform::changeFolder(const char* path)
 }
 
 // A file about to be written has its folders made.
-std::string platform::playersFolder(const char* path)
+std::string platform::playersFolder(const char* path, bool makes)
 {
-    const std::string file = files::forWriting((std::string(path) + "\\_").c_str());
+    const std::string file = files::forWriting((std::string(path) + "\\_").c_str(), makes);
     return file.substr(0, file.rfind('/'));
+}
+
+std::string platform::installedFolder(const char* path)
+{
+    return files::installed(path);
 }
 
 // The search is an address.

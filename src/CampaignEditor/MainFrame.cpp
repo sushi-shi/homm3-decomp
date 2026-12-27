@@ -11,6 +11,7 @@
 #include "CampaignEditor/MainFrame.h"
 #include "CampaignEditor/resource.h"
 #include "Platform/File.h"
+#include "Platform/Folder.h"
 
 static void setMainMenuText(dialogs::Menu& menu)
 {
@@ -120,7 +121,13 @@ bool TMainFrame::onClose()
 
 void TMainFrame::onFileDropped(const string& path)
 {
-    _m_pClient->OpenDocumentFile(platform::gamePathOf(path));
+    if (const optional<string> pathName = dialogs::ownFile(path, platform::playersFolder("Maps")))
+        _m_pClient->OpenDocumentFile(platform::gamePathOf(*pathName));
+}
+
+bool TMainFrame::hasChanges() const
+{
+    return _m_pDocument->IsModified();
 }
 
 void TMainFrame::OnAppExit()

@@ -1,11 +1,7 @@
 # The dialogs of the editors (docs/dialogs.md). Dialogs knows no window: its
 # tests link only it. DialogTables has the two editors' dialogs, menus and
 # toolbars, and DialogPainter shows them in a window with Dear ImGui over
-# SDL3. The browser comes last.
-if(HOMM3_PLATFORM STREQUAL "Web")
-  return()
-endif()
-
+# SDL3.
 add_library(Dialogs STATIC
   Canvas.cpp
   Control.cpp
@@ -65,14 +61,22 @@ const unsigned char kFont[] = {
 const int kFontSize = sizeof(kFont);
 ")
 
+# What is around the window in a page of a browser (ImGui/Browser.h).
+set(browser ImGui/NoBrowser.cpp)
+if(HOMM3_PLATFORM STREQUAL "Web")
+  set(browser ImGui/WebBrowser.cpp)
+endif()
 add_library(DialogPainter STATIC
   ImGui/Canvas.cpp
   ImGui/CanvasPainter.cpp
   ImGui/ControlPainter.cpp
   ImGui/Painter.cpp
+  "${browser}"
   "${CMAKE_CURRENT_BINARY_DIR}/Font.cpp")
 target_include_directories(DialogPainter PRIVATE ImGui)
 target_link_libraries(DialogPainter PUBLIC Dialogs PRIVATE DearImGui)
 homm3_port_cpp(DialogPainter)
 
-add_subdirectory("${PROJECT_SOURCE_DIR}/tests/dialogs" tests)
+if(NOT HOMM3_PLATFORM STREQUAL "Web")
+  add_subdirectory("${PROJECT_SOURCE_DIR}/tests/dialogs" tests)
+endif()

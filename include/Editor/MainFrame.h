@@ -35,6 +35,7 @@ public:
     bool onClose() override;
     i32 onIdle() override;
     void onFileDropped(const std::string& name) override;
+    bool hasChanges() const override;
 
 private:
     void showObjectName() override;

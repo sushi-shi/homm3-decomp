@@ -112,6 +112,14 @@ void Desktop::quit()
         m_mainWindow->close();
 }
 
+void Desktop::dropFile(const std::string& path)
+{
+    if (!m_waiting.empty())
+        front()->onFileDropped(path);
+    else if (m_mainWindow)
+        m_mainWindow->onFileDropped(path);
+}
+
 void Desktop::chooseFromContextMenu(i32 command)
 {
     m_contextMenu = nullptr;

@@ -24,8 +24,10 @@ bool PLATFORM_CALL changeFolder(const char* path);
 
 // The folder of a game path among the player's own files, as the system names
 // it. It is made if it is not there, so that a dialog of the system can start
-// in it.
-std::string PLATFORM_CALL playersFolder(const char* path);
+// in it, unless makes is false.
+std::string PLATFORM_CALL playersFolder(const char* path, bool makes = true);
+// The same folder of the installed game.
+std::string PLATFORM_CALL installedFolder(const char* path);
 
 // The first name that matches a pattern such as "*.h3m", and a search for
 // the others; -1 if there is none.

@@ -40,7 +40,12 @@ std::optional<std::string> forReading(const char* gamePath);
 
 // The host path to create or replace a file at: in the player's folder,
 // with the spelling of the folders that exist and any that do not created.
-std::string forWriting(const char* gamePath);
+// Without createsFolders the path alone.
+std::string forWriting(const char* gamePath, bool createsFolders = true);
+
+// The host path of a file or folder in the installed game, whether it is there or
+// not.
+std::string installed(const char* gamePath);
 
 // True when the host path is inside the installed game.
 bool inInstalledGame(const std::string& hostPath);

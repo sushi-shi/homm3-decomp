@@ -7,6 +7,7 @@
 #include "terrain.h"
 
 #include "Dialogs/Desktop.h"
+#include "Dialogs/FileDialog.h"
 #include "Platform/Clock.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
@@ -204,7 +205,8 @@ void TMapEditorApp::_autosave(u32 time)
 
 void TMapEditorApp::OnFileDropped(const std::string& name)
 {
-    _openDocument(platform::gamePathOf(name));
+    if (const std::optional<std::string> pathName = dialogs::ownFile(name, platform::playersFolder("Maps")))
+        _openDocument(platform::gamePathOf(*pathName));
 }
 
 void TMapEditorApp::OnAppAbout()
@@ -286,9 +288,9 @@ void TMapEditorApp::OnToolsOptions()
     TMapDoc::setAutosaveInterval(dlg.getAutosaveMinutes());
     SOptions::setSpecialTileFrequency(dlg.getSpecialTileFrequency());
     TMapDoc::setSpecialTileFrequency(dlg.getSpecialTileFrequency());
+    SOptions::save();
     if (dlg.getBRepaint())
         OnToolsRepaintMap();
-    SOptions::save();
 }
 
 // Turning the object animation off resets the objects to their first
@@ -297,9 +299,9 @@ void TMapEditorApp::OnViewObjectAnimation()
 {
     const bool bAnimation = !SOptions::kAnimation;
     SOptions::setAnimation(bAnimation);
+    SOptions::save();
     if (!bAnimation)
         TMapView::resetAnimation();
-    SOptions::save();
     else if (!SOptions::kCycling)
         _m_animationTime = platform::milliseconds();
 }
@@ -313,9 +315,9 @@ void TMapEditorApp::OnViewTerrainAnimation()
 {
     const bool bCycling = !SOptions::kCycling;
     SOptions::setCycling(bCycling);
+    SOptions::save();
     if (bCycling && !SOptions::kAnimation)
         _m_animationTime = platform::milliseconds();
-    SOptions::save();
 }
 
 void TMapEditorApp::OnUpdateViewTerrainAnimation(dialogs::CommandState& state)
@@ -327,9 +329,9 @@ void TMapEditorApp::OnViewGrid()
 {
     const bool bGrid = !SOptions::kGrid;
     SOptions::setGrid(bGrid);
+    SOptions::save();
     TMapView::setViewGrid(bGrid);
 }
-    SOptions::save();
 
 void TMapEditorApp::OnUpdateViewGrid(dialogs::CommandState& state)
 {
@@ -340,9 +342,9 @@ void TMapEditorApp::OnViewPassability()
 {
     const bool bPassability = !SOptions::kPassability;
     SOptions::setPassability(bPassability);
+    SOptions::save();
     TMapView::setViewPassability(bPassability);
 }
-    SOptions::save();
 
 void TMapEditorApp::OnUpdateViewPassability(dialogs::CommandState& state)
 {
@@ -352,9 +354,9 @@ void TMapEditorApp::OnUpdateViewPassability(dialogs::CommandState& state)
 void TMapEditorApp::_setZoom(i32 zoom)
 {
     SOptions::setZoom(zoom);
+    SOptions::save();
     TMapView::setZoom(TZoom(zoom));
 }
-    SOptions::save();
 
 void TMapEditorApp::OnViewZoomIn()
 {

@@ -7,6 +7,7 @@
 #include "Dialogs/FileDialog.h"
 #include "Dialogs/Layout.h"
 #include "Font.h"
+#include "Browser.h"
 #include "Platform/CodePages.h"
 
 #include <SDL3/SDL.h>
@@ -88,6 +89,7 @@ public:
         ImGui_ImplSDL3_InitForSDLRenderer(m_window, m_renderer);
         ImGui_ImplSDLRenderer3_Init(m_renderer);
         m_controls = std::make_unique<ControlPainter>(m_renderer);
+        m_browser = Browser::around();
         // The font answers questions about widths after the first picture.
         beginPicture();
         ImGui::EndFrame();
@@ -135,6 +137,8 @@ public:
     std::vector<Action> paint(Desktop& desktop, bool wait) override
     {
         g_codePage = desktop.codePage();
+        if (m_browser)
+            m_browser->show(desktop.mainWindow());
         takeEvents(desktop, wait);
         // In an open menu the arrow keys and Enter are Dear ImGui's.
         if (m_menuOpen || desktop.contextMenu())
@@ -217,6 +221,10 @@ public:
         SDL_DestroyProperties(properties);
         return true;
     }
+
+    bool isInPage() const override { return m_browser != nullptr; }
+    void askComputer(const std::string& extension) override { m_browser->askForFile(extension); }
+    void sendToComputer(const std::string& path) override { m_browser->download(path); }
 
     bool savePicture(const std::string& path, const Dialog* dialog) override
     {
@@ -361,12 +369,13 @@ private:
             m_size.width = static_cast<i32>(std::lround(static_cast<float>(event.window.data1) / g_scale));
             m_size.height = static_cast<i32>(std::lround(static_cast<float>(event.window.data2) / g_scale));
         }
-        if (event.type == SDL_EVENT_CLIPBOARD_UPDATE)
+        if (event.type == SDL_EVENT_CLIPBOARD_UPDATE) {
             m_isClipboardOld = true;
-        if (event.type == SDL_EVENT_DROP_FILE && desktop.mainWindow())
-            m_controls->act(nullptr, [&main = *desktop.mainWindow(), path = std::string(event.drop.data)] {
-                main.onFileDropped(path);
-            });
+            if (m_browser)
+                m_browser->copyClipboard();
+        }
+        if (event.type == SDL_EVENT_DROP_FILE)
+            m_controls->act(desktop.front(), [&desktop, path = std::string(event.drop.data)] { desktop.dropFile(path); });
         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT)
             m_clicks.push_back(event.button.clicks);
         if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST)
@@ -768,6 +777,8 @@ private:
     SDL_Window* m_window = nullptr;
     SDL_Renderer* m_renderer = nullptr;
     std::unique_ptr<ControlPainter> m_controls;
+    // nullptr outside a browser.
+    std::unique_ptr<Browser> m_browser;
     std::string m_title;
     // Pictures still to come without waiting.
     i32 m_restless = 4;

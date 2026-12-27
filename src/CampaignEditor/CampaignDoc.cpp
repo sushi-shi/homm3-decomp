@@ -28,7 +28,7 @@ const char kNewTitle[] = "Untitled";
 // The name of a file for a person to read.
 string getShownName(const string& pathName)
 {
-    return textOfPath(platform::systemPathOf(pathName));
+    return dialogs::shownPath(platform::systemPathOf(pathName));
 }
 
 string getFileName(const string& pathName)
@@ -114,6 +114,9 @@ optional<string> TCampaignDoc::promptFileName(FileQuestion::Purpose purpose, con
     question.filters = { filter, { "All Files (*.*)", "" } };
     question.folder = platform::systemPathOf(purpose == FileQuestion::Purpose::Open ? _m_folder : _getFolderToSave());
     question.name = name;
+    question.places = { { "My maps", platform::playersFolder(kMapsFolder, false) } };
+    if (purpose == FileQuestion::Purpose::Open)
+        question.places.push_back({ "Installed maps", platform::installedFolder(kMapsFolder) });
     const optional<string> pathName = dialogs::askForFile(question);
     if (!pathName)
         return nullopt;
@@ -157,6 +160,7 @@ void TCampaignDoc::exportScenarioMap(const TCampaignScenarioMap* pMap, const str
 {
     try {
         ::exportScenarioMap(pMap, pathName);
+        dialogs::fileWritten(platform::systemPathOf(pathName));
     } catch (const TFileFailure& failure) {
         showFailure(pathName, failure);
     }
@@ -190,6 +194,7 @@ bool TCampaignDoc::OnSaveDocument(const string& pathName)
 {
     try {
         saveCampaignFile(*_m_pCampaign, _m_version, pathName);
+        dialogs::fileWritten(platform::systemPathOf(pathName));
     } catch (const TFileFailure& failure) {
         showFailure(pathName, failure);
         return false;
@@ -294,6 +299,7 @@ void TCampaignDoc::OnExportText()
         return;
     try {
         exportTextFile(*_m_pCampaign, _m_version, *pathName);
+        dialogs::fileWritten(platform::systemPathOf(*pathName));
     } catch (const TFileFailure& failure) {
         showFailure(*pathName, failure);
     }

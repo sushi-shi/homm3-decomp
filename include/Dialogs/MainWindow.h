@@ -207,6 +207,9 @@ public:
     virtual std::string tip(i32) const { return {}; }
     // Whether the window may close: a chance to save.
     virtual bool onClose() { return true; }
+    // Whether there is something that onClose would offer to save. A page asks
+    // before the player closes it.
+    virtual bool hasChanges() const { return false; }
     // The program's own work after each picture, also while a dialog waits.
     // Returns after how many milliseconds it wants to go on even if nothing
     // happens, Desktop::kLongestPause at most.

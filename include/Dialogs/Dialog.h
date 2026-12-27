@@ -98,6 +98,8 @@ public:
     virtual void pressKey(KeyPress press);
     // The close box.
     void cancel() { onCancel(); }
+    // A file let go over the window while the dialog waits, by its path.
+    virtual void onFileDropped(const std::string&) {}
 
     // --- Handlers --------------------------------------------------------------
 

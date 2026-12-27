@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "Dialogs/Desktop.h"
 #include "Dialogs/FileDialog.h"
 #include "Dialogs/Layout.h"
 #include "Dialogs/MainWindow.h"
@@ -33,7 +34,7 @@ std::string TRecentFiles::getDisplayName(i32 index, const std::string& folder) c
     const std::string& pathName = _m_files[index];
     const size_t nameStart = pathName.find_last_of("\\/") + 1;
     std::string shown = pathName.substr(nameStart);
-    if (pathName.compare(0, nameStart, folder) != 0) {
+    if (!dialogs::Desktop::current().painter().isInPage() && pathName.compare(0, nameStart, folder) != 0) {
         const std::string path = platform::systemPathOf(pathName);
         // The first folder, then as many of the last ones as there is room for.
         const size_t firstEnd = path.find('/', 1);

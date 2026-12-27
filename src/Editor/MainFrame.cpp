@@ -471,35 +471,40 @@ void TMainFrame::onFileDropped(const std::string& name)
     _m_pApp->OnFileDropped(name);
 }
 
+bool TMainFrame::hasChanges() const
+{
+    return _m_pApp->getDocument().IsModified();
+}
+
 void TMainFrame::OnViewToolBar()
 {
     _m_toolBar.show(!_m_toolBar.isVisible());
+    _saveLayout();
 }
 
 void TMainFrame::OnUpdateViewToolBar(dialogs::CommandState& state)
 {
     state.checked = _m_toolBar.isVisible();
-    _saveLayout();
 }
 
 void TMainFrame::OnViewModeBar()
 {
     _m_modeBar.show(!_m_modeBar.isVisible());
+    _saveLayout();
 }
 
 void TMainFrame::OnUpdateViewModeBar(dialogs::CommandState& state)
 {
     state.checked = _m_modeBar.isVisible();
-    _saveLayout();
 }
 
 void TMainFrame::OnViewStatusBar()
 {
     statusBar().show(!statusBar().isVisible());
+    _saveLayout();
 }
 
 void TMainFrame::OnUpdateViewStatusBar(dialogs::CommandState& state)
 {
     state.checked = statusBar().isVisible();
-    _saveLayout();
 }

@@ -43,7 +43,7 @@ std::string getFileName(const std::string& pathName)
 // A path for the player to read.
 std::string getShownName(const std::string& pathName)
 {
-    return dialogs::textOfPath(platform::systemPathOf(pathName));
+    return dialogs::shownPath(platform::systemPathOf(pathName));
 }
 
 // The game path of the file that the player chooses in a folder of the
@@ -51,8 +51,11 @@ std::string getShownName(const std::string& pathName)
 std::string promptForFileName(FileQuestion::Purpose purpose, const dialogs::FileFilter& filter,
                               const std::string& folder, const std::string& name)
 {
-    const FileQuestion question = { purpose, purpose == FileQuestion::Purpose::Open ? "Open" : "Save As",
-                                    { filter, { "All Files (*.*)", "" } }, folder, name };
+    const bool isToOpen = purpose == FileQuestion::Purpose::Open;
+    FileQuestion question = { purpose, isToOpen ? "Open" : "Save As", { filter, { "All Files (*.*)", "" } }, folder, name,
+                              { { "My maps", platform::playersFolder("Maps", false) } } };
+    if (isToOpen)
+        question.places.push_back({ "Installed maps", platform::installedFolder("Maps") });
     const std::optional<std::string> pathName = dialogs::askForFile(question);
     return pathName ? platform::gamePathOf(*pathName) : "";
 }
@@ -164,14 +167,16 @@ bool promptForNewMapParams(TMapDoc* pDoc)
 
 std::string promptForMapToOpen(const std::string& lastPathName)
 {
-    return promptForFileName(FileQuestion::Purpose::Open, { kMapFileFilterStr, "h3m" },
-                             getFolder(platform::systemPathOf(lastPathName.empty() ? "Maps\\" : lastPathName)), "");
+    const std::string folder =
+        lastPathName.empty() ? platform::systemPathOf("Maps") : getFolder(platform::systemPathOf(lastPathName));
+    return promptForFileName(FileQuestion::Purpose::Open, { kMapFileFilterStr, "h3m" }, folder, "");
 }
 
 static bool saveMap(TMapDoc* pDoc, const std::string& pathName)
 {
     try {
         pDoc->OnSaveDocument(pathName);
+        dialogs::fileWritten(platform::systemPathOf(pathName));
         return true;
     } catch (const TFileFailure& e) {
         showFileFailure(pathName, e);
@@ -218,6 +223,7 @@ void exportMapText(TMapDoc* pDoc)
         return;
     try {
         pDoc->exportText(pathName);
+        dialogs::fileWritten(platform::systemPathOf(pathName));
     } catch (const TFileFailure& e) {
         showFileFailure(pathName, e);
     }
