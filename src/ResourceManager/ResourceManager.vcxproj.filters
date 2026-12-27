@@ -154,6 +154,9 @@
     <ClInclude Include="..\..\include\ResourceManager\screen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\text_compare.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\textresource.h">
       <Filter>Header Files</Filter>
     </ClInclude>

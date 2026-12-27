@@ -1,6 +1,7 @@
 #include "text.h"
 #include "objnames.h"
 
+#include <algorithm>
 #include <stdio.h>
 #include <string.h>
 #include "platform.h"
@@ -3205,11 +3206,11 @@ i32 NewfullMap::readObjectType(TAbstractFile* infile,
     count = infile->read(tempText, int_buffer);
     tempObjectType.ImageName = tempText;
 
-    strrev(tempText);
+    std::reverse(tempText, tempText + strlen(tempText));
     tempText[0] = 'k';
     tempText[1] = 's';
     tempText[2] = 'm';
-    strrev(tempText);
+    std::reverse(tempText, tempText + strlen(tempText));
 
     bool error = false;
     LODFile* maskFile = ResourceManager::PointToSpriteResource(tempText);

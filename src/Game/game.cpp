@@ -55,6 +55,7 @@
 #include "savegame.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
+#include "text_compare.h"
 #include "timer.h"
 #include "townmgr_globals.h"
 #include "viewarmywindow.h"
@@ -1509,9 +1510,9 @@ bool playerData::IsHuman() const
 // language, which the settings can hold, is shown as the color and kept.
 const char* playerData::GetName()
 {
-    if ((!IsHuman() && stricmp(cName, (*GameText)[
+    if ((!IsHuman() && compareIgnoringCase(cName, (*GameText)[
             GENERAL_TEXT_DEFAULT_PLAYER_NAME]) == 0) ||
-        (IsHuman() && !stricmp(cName, language::Tr("player.default_name")))) {
+        (IsHuman() && !compareIgnoringCase(cName, language::Tr("player.default_name")))) {
         strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);
@@ -1523,7 +1524,7 @@ const char* playerData::GetName()
 bool playerData::has_color_name() const
 {
     return language::IsColorName(cName, color)
-        && !(IsHuman() && stricmp(cName, gConfig.cNetName) == 0);
+        && !(IsHuman() && compareIgnoringCase(cName, gConfig.cNetName) == 0);
 }
 
 bool playerData::has_typed_name() const
@@ -2979,8 +2980,8 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
                 gcGamePath,
                 cBuf2);
         // Compare only the first eight characters of the reserved names.
-        if (strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
-            && strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
+        if (compareIgnoringCase(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
+            && compareIgnoringCase(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
             strcpy(gpGame->cGameFilename, filename);
     }
 
@@ -3070,9 +3071,7 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad)
 
     char cBuf[450];
     gbGameOver = 0;
-    if (strnicmp(filename,
-                  "RMT",
-                  3) == 0) {
+    if (compareIgnoringCase(filename, "RMT", 3) == 0) {
         sprintf(cBuf,
                 "%s%s",
                 ".\\DATA\\",

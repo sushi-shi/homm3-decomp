@@ -34,15 +34,6 @@ target_include_directories(Platform PUBLIC "${PROJECT_SOURCE_DIR}/include" inclu
 target_link_libraries(Platform PUBLIC ${HOMM3_PLATFORM_LIBRARIES} zlib)
 homm3_port_cpp(Platform)
 
-# The Microsoft runtime's names (docs/porting.md).
-add_library(Win32Shim STATIC
-  Win32Shim/msvcrt.cpp)
-target_include_directories(Win32Shim PRIVATE
-  "${PROJECT_SOURCE_DIR}/include/Platform/Win32Shim")
-target_include_directories(Win32Shim PUBLIC "${PROJECT_SOURCE_DIR}/include")
-target_link_libraries(Win32Shim PUBLIC Platform)
-homm3_port_cpp(Win32Shim)
-
 # The program's entry: main starts the platform, then the game's AppMain.
 add_library(PosixMain OBJECT Posix/Main.cpp)
 target_link_libraries(PosixMain PRIVATE Platform)

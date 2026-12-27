@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include <string>
 
 #include "PlatformTypes.h"
 
@@ -25,6 +26,16 @@ namespace platform {
 // a new file is created under. It is also false when the result does not
 // fit in size bytes.
 bool PLATFORM_CALL resolvePath(const char* path, char* buffer, size_t size);
+
+// The path from the top: a relative one starts at the current folder
+// (Folder.h). "." and ".." are taken out and a separator at the end stays.
+// Nothing on disk is consulted. The editors get backslashes and the game
+// slashes:
+//
+//     .\DATA\ in the folder C:\HEROES3    C:/HEROES3/DATA/
+//     .\DATA\ in its folder Maps          C:/HEROES3/Maps/DATA/
+//     /games/h3/./DATA\, a host path      /games/h3/DATA/
+std::string PLATFORM_CALL absolutePath(const char* path);
 
 // fopen of the resolved path, with fopen's modes.
 FILE* PLATFORM_CALL openFile(const char* path, const char* mode);

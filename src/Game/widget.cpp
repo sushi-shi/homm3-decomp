@@ -10,7 +10,7 @@
 
 // Debug only. Headers used to report widgets outside the screen.
 #ifdef _DEBUG
-#include <strstream>
+#include <sstream>
 
 #include "Platform/Notice.h"
 #endif
@@ -28,14 +28,13 @@ widget::widget(i16 widgetX, i16 widgetY, i16 widgetWidth, i16 widgetHeight, i16 
     height = widgetHeight;
 #ifdef _DEBUG
     if (x < 0 || y < 0 || x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT) {
-        std::ostrstream message;
+        std::ostringstream message;
         message << "Widget ID " << widgetId
                 << " is off the edge of the screen."
                 << "\nleft = " << x << "   top = " << y
                 << "\nright = " << x + width - 1
-                << "   bottom = " << y + height - 1 << std::ends;
-        platform::showNotice(NULL, message.str(), "widget", platform::noticePlain);
-        message.freeze(0);
+                << "   bottom = " << y + height - 1;
+        platform::showNotice(NULL, message.str().c_str(), "widget", platform::noticePlain);
     }
 #endif
     id = widgetId;
@@ -84,14 +83,13 @@ void widget::initialize(i32 _x, i32 _y, i32 _w, i32 _h, i32 _id, i32 _style)
     // Debug only. Check the bounds again when initializing a widget.
 #ifdef _DEBUG
     if (x < 0 || y < 0 || x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT) {
-        std::ostrstream message;
+        std::ostringstream message;
         message << "Widget ID " << id
                 << " is off the edge of the screen."
                 << "\nleft = " << x << "   top = " << y
                 << "\nright = " << x + width - 1
-                << "   bottom = " << y + height - 1 << std::ends;
-        platform::showNotice(NULL, message.str(), "widget", platform::noticePlain);
-        message.freeze(0);
+                << "   bottom = " << y + height - 1;
+        platform::showNotice(NULL, message.str().c_str(), "widget", platform::noticePlain);
     }
 #endif
 }

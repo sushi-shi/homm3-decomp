@@ -7,6 +7,7 @@
 #include "../Session.h"
 #include "../System.h"
 #include "../Window.h"
+#include "text_compare.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -20,23 +21,6 @@
 #include <vector>
 
 namespace {
-
-// The game's names are ASCII, and its own comparisons (stricmp in the
-// C locale) fold only A to Z. Other bytes must match exactly.
-char foldAscii(char value)
-{
-    return value >= 'A' && value <= 'Z' ? static_cast<char>(value - 'A' + 'a') : value;
-}
-
-bool equalIgnoringAsciiCase(const std::string& left, const char* right)
-{
-    std::string::size_type i = 0;
-    for (; i < left.size() && right[i]; ++i) {
-        if (foldAscii(left[i]) != foldAscii(right[i]))
-            return false;
-    }
-    return i == left.size() && !right[i];
-}
 
 bool exists(const std::string& path, bool* directory = nullptr)
 {
@@ -72,7 +56,7 @@ Match listedEntry(const std::string& directory, const std::string& name, std::st
     while (const dirent* item = readdir(listing)) {
         if (name == item->d_name)
             exact = true;
-        else if (equalIgnoringAsciiCase(name, item->d_name)) {
+        else if (compareIgnoringCase(name.c_str(), item->d_name) == 0) {
             match = item->d_name;
             ++matches;
         }
@@ -174,7 +158,7 @@ Parsed parse(const char* gamePath)
         std::string slashed = root;
         std::replace(slashed.begin(), slashed.end(), '\\', '/');
         if (path.size() >= slashed.size()
-            && equalIgnoringAsciiCase(path.substr(0, slashed.size()), slashed.c_str())
+            && compareIgnoringCase(path.c_str(), slashed.c_str(), slashed.size()) == 0
             && (path.size() == slashed.size() || path[slashed.size()] == '/'))
             path.erase(0, slashed.size());
     }
@@ -280,7 +264,7 @@ std::string lowered(const std::string& text)
 {
     std::string result = text;
     for (char& value : result)
-        value = foldAscii(value);
+        value = static_cast<char>(foldCase(value));
     return result;
 }
 
@@ -298,7 +282,7 @@ bool wildcard(const char* pattern, const char* name)
     }
     if (*name == '\0')
         return false;
-    if (*pattern != '?' && foldAscii(*pattern) != foldAscii(*name))
+    if (*pattern != '?' && foldCase(*pattern) != foldCase(*name))
         return false;
     return wildcard(pattern + 1, name + 1);
 }
@@ -444,6 +428,31 @@ bool platform::resolvePath(const char* path, char* buffer, size_t size)
     result.copy(buffer, result.size());
     buffer[result.size()] = 0;
     return found.has_value();
+}
+
+std::string platform::absolutePath(const char* path)
+{
+    std::string text = withSlashes(path);
+    const bool trailing = !text.empty() && text.back() == '/';
+    std::string drive;
+    if (text.empty() || text[0] != '/') {
+        const std::string folder = withSlashes(files::currentFolder().c_str());
+        drive = folder.substr(0, 2);
+        if (hasDrive(text)) {
+            drive = text.substr(0, 2);
+            text.erase(0, 2);
+        } else {
+            text = folder.substr(2) + "/" + text;
+        }
+    }
+    std::vector<std::string> components;
+    append(components, split(text));
+    std::string result = drive;
+    for (const std::string& component : components)
+        result += "/" + component;
+    if (components.empty() || trailing)
+        result += "/";
+    return result;
 }
 
 // The installed game is never written: "r+" of one of its files opens it

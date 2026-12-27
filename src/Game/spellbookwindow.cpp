@@ -19,6 +19,7 @@
 #include "soundmgr.h"
 #include "terrain.h"
 #include "text.h"
+#include "text_compare.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "widget.h"
@@ -805,5 +806,5 @@ bool TSpellbookWindow::TSpellbookEntry::operator<(const TSpellbookEntry& y) cons
         return true;
     if (School > y.School)
         return false;
-    return stricmp(traits->m_name, yTraits->m_name) < 0;
+    return compareIgnoringCase(traits->m_name, yTraits->m_name) < 0;
 }

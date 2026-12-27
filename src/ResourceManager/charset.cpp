@@ -7,6 +7,7 @@
 
 #include "charset.h"
 #include "codepage.h"
+#include "text_compare.h"
 
 const CharacterSet* CharacterSet::s_selected = NULL;
 CharacterSet::TSets CharacterSet::s_sets = NULL;
@@ -283,7 +284,7 @@ std::string CharacterSet::foreign(i32 codePage, i32 code)
 const CharacterSet::TSheet* CharacterSet::sheet(const char* font) const
 {
     for (u32 i = 0; i < m_sheets.size(); i++)
-        if (stricmp(m_sheets[i].font.c_str(), font) == 0)
+        if (compareIgnoringCase(m_sheets[i].font.c_str(), font) == 0)
             return &m_sheets[i];
     return NULL;
 }

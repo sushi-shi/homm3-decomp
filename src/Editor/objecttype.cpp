@@ -16,7 +16,7 @@
 #include "mapformat.h"
 
 #include <iostream>
-#include <strstream>
+#include <sstream>
 
 #include "resrce.h"
 #include "RawStream.h"
@@ -456,7 +456,7 @@ void TObjectTypeTable::load(const char* fileName)
         assert(pTextResource->GetNumberOfStrings() >= numElements + 1);
         m_objectTypes.resize(numElements);
         for (i32 i = 0; i < numElements; ++i) {
-            std::istrstream row(pTextResource->GetText(i + 1));
+            std::istringstream row(pTextResource->GetText(i + 1));
             row >> m_objectTypes[i];
         }
     } catch (...) {

@@ -17,6 +17,7 @@
 #include "misc.h"
 #include "resourcemanager.h"
 #include "text.h"
+#include "text_compare.h"
 #include "textresource.h"
 #include "town.h"
 
@@ -197,7 +198,7 @@ bool MadeWith(const char* text, const TTable& table, i32 row,
 bool IsMessage(const char* text, const char* code)
 {
     for (i32 language = 0; *text && language < Count(); ++language)
-        if (stricmp(text, MessageOf(language, code)) == 0)
+        if (compareIgnoringCase(text, MessageOf(language, code)) == 0)
             return true;
     return false;
 }

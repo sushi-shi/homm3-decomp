@@ -534,7 +534,7 @@ public:
 };
 
 class TObjectType;
-i32 __fastcall Random(i32 min, i32 max);
+i32 Random(i32 min, i32 max);
 
 class CObjectType {
 public:

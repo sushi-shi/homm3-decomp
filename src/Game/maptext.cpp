@@ -41,6 +41,7 @@
 #include "language.h"
 #include "owntext.h"
 #include "resourcemanager.h"
+#include "text_compare.h"
 
 namespace language {
 // Not an unnamed namespace: Visual C++ 6 writes the path of the source file into
@@ -893,7 +894,9 @@ using namespace maptext;
 TMapOfText MapOfFile(const char* folder, const char* file)
 {
     const char* extension = strrchr(file, '.');
-    if (!extension || (stricmp(extension, ".h3m") != 0 && stricmp(extension, ".tut") != 0))
+    if (!extension
+        || (compareIgnoringCase(extension, ".h3m") != 0
+            && compareIgnoringCase(extension, ".tut") != 0))
         return TMapOfText();
     return TMapOfText(folder && *folder ? folder : "maps", file);
 }
@@ -1008,7 +1011,7 @@ void ChooseNextCodePage(const TMapOfText& map)
     }
     for (TShownMaps::iterator i = g_shownMaps.begin(); i != g_shownMaps.end(); ++i) {
         TShownMap*& shown = i->second;
-        if (shown && stricmp(shown->map.file.c_str(), map.file.c_str()) == 0) {
+        if (shown && compareIgnoringCase(shown->map.file.c_str(), map.file.c_str()) == 0) {
             g_earlierMaps.push_back(shown);
             shown = NULL;
         }

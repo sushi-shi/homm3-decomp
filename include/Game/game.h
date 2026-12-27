@@ -23,6 +23,7 @@
 #include "secondaryskill.h"
 #include "smackmgr.h"
 #include "struct.h"
+#include "text_compare.h"
 #include "town.h"
 #include "victorylossconditions.h"
 
@@ -1318,7 +1319,7 @@ public:
 
     bool compare(const char* arg) const
     {
-        return stricmp(code, arg) == 0;
+        return compareIgnoringCase(code, arg) == 0;
     }
     const char* GetCode() const;
 

@@ -241,7 +241,7 @@ void TPalette16::Colorize(float hue, float saturation)
         u32 r = (Palette[i] & red_mask) * red_norm;
         u32 g = (Palette[i] & green_mask) * green_norm;
         u32 b = (Palette[i] & blue_mask) * blue_norm;
-        const float value = static_cast<float>(__max(__max(r, g), b));
+        const float value = static_cast<float>(strongest(r, g, b));
         const float f = static_cast<float>(fmod(hue * 6.0f, 1.0));
         const float p = value * (1.0f - saturation);
         const float q = value * (1.0f - saturation * f);
@@ -434,7 +434,7 @@ void TPalette16::Gray()
         u32 green = (Palette[i] & green_mask) * green_norm;
         u32 blue = (Palette[i] & blue_mask) * blue_norm;
 
-        u32 gray = __max(__max(red, green), blue);
+        u32 gray = strongest(red, green, blue);
 
         Palette[i] = static_cast<u16>(
             ((gray / red_norm) & red_mask) |
@@ -526,7 +526,7 @@ void TPalette24::Colorize(float hue, float saturation)
         u32 r = Palette[3 * i];
         u32 g = Palette[3 * i + 1];
         u32 b = Palette[3 * i + 2];
-        const float value = static_cast<float>(__max(__max(r, g), b));
+        const float value = static_cast<float>(strongest(r, g, b));
         const i32 hextant = static_cast<i32>(hue * 6.0f);
         const float f = static_cast<float>(fmod(hue * 6.0f, 1.0));
         const float p = value * (1.0f - saturation);
@@ -552,7 +552,7 @@ void TPalette24::Gray()
         u32 r = Palette[3 * i];
         u32 g = Palette[3 * i + 1];
         u32 b = Palette[3 * i + 2];
-        u32 gray = __max(__max(r, g), b);
+        u32 gray = strongest(r, g, b);
         Palette[3 * i] = static_cast<u8>(gray);
         Palette[3 * i + 1] = static_cast<u8>(gray);
         Palette[3 * i + 2] = static_cast<u8>(gray);
@@ -639,8 +639,8 @@ static void RGBToHSV(u32 r, u32 g, u32 b,
     static const float greenHue = 1.0f / 3.0f;
     static const float blueHue = 2.0f / 3.0f;
 
-    const u32 max = __max(__max(r, g), b);
-    const u32 min = __min(__min(r, g), b);
+    const u32 max = strongest(r, g, b);
+    const u32 min = weakest(r, g, b);
 
     *v = static_cast<float>(max) / std::numeric_limits<i32>::max();
 

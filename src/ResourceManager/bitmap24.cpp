@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 #include "bitmap24.h"
 
@@ -43,10 +44,7 @@ Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
     : resource(name, RType_bitmap24),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
-    char fileName[_MAX_PATH + 1];
-    strcpy(fileName, path);
-    strcat(fileName, name);
-    importPCXFile(fileName);
+    importPCXFile((std::string(path) + name).c_str());
 }
 
 Bitmap24Bit::~Bitmap24Bit()
@@ -254,8 +252,8 @@ static void RGBToHSV(u32 r, u32 g, u32 b,
     static const float greenHue = 1.0f / 3.0f;
     static const float blueHue = 2.0f / 3.0f;
 
-    const u32 max = __max(__max(r, g), b);
-    const u32 min = __min(__min(r, g), b);
+    const u32 max = strongest(r, g, b);
+    const u32 min = weakest(r, g, b);
 
     *v = static_cast<float>(max) / std::numeric_limits<i32>::max();
     *s = max ? static_cast<float>(max - min) / static_cast<float>(max)

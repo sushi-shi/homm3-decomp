@@ -23,6 +23,7 @@
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
+#include "text_compare.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
@@ -459,7 +460,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
 
 // In the last 59 seconds, suppress the text during a popup or while
 // the adventure map is suspended. The warning sound still plays.
-void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
+void CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
 {
     char cOut[1024];
     char cOut2[1024];
@@ -495,7 +496,7 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
     PlayChatSound(g_turnDurSample);
 }
 
-void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
+void CChatManager::SystemMsg(const char* cChatMsg, ...)
 {
     char cOut[1024];
     char cOut2[1024];
@@ -535,7 +536,7 @@ void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
     isSysMsg = false;
 }
 
-void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
+void CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
 {
     char cOut[1024];
     char cOut2[1024];
@@ -924,8 +925,7 @@ void PollRemote()
 // the whisper marker and the message text go over the network.
 void SendChat(const char* cChat, i32 toWho)
 {
-    if (stricmp(cChat,
-                 (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
+    if (compareIgnoringCase(cChat, (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
         if (toWho == NET_MESSAGE_RECIPIENT_ALL) {
             chatMan.SystemMsg((*GameText)[GENERAL_TEXT_CHAT_PING_ALL]);
         } else {

@@ -3,6 +3,7 @@
 #include "objnames.h"
 #include "includes.h"
 
+#include <algorithm>
 #include <stdio.h>
 #include <string.h>
 
@@ -57,6 +58,7 @@
 #include "singleselectionwindow.h"
 #include "soundmgr.h"
 #include "systemoptionswindow.h"
+#include "text_compare.h"
 #include "textntry.h"
 #include "university_window.h"
 #include "viewwrld.h"
@@ -561,10 +563,8 @@ i32 advManager::Open(i32 newPriority)
     for (i = 0; i < numCachedResources; i++) {
         char reversed[16];
         strcpy(reversed, CachedResourceFilenames[i]);
-        strrev(reversed);
-        if (strnicmp(reversed,
-                      "fed",
-                      3) == 0) {
+        std::reverse(reversed, reversed + strlen(reversed));
+        if (compareIgnoringCase(reversed, "fed", 3) == 0) {
             CSprite* sprite = ResourceManager::GetSprite(CachedResourceFilenames[i]);
             CachedGraphics.push_back(sprite);
         } else {
