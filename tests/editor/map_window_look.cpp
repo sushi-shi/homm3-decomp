@@ -28,6 +28,10 @@ void lookAtArrogance(Session& session)
     save(session, "selection");
     session.drag({ TCell(8, 4) }).command(ID_EDIT_PROPERTIES);
     save(session, "town_properties").answer([](dialogs::Dialog& dialog) { dialog.cancel(); });
+    session.drag({ TCell(3, 3) }).command(ID_EDIT_PROPERTIES);
+    save(session, "monster_properties").answer([](dialogs::Dialog& dialog) { dialog.cancel(); });
+    session.command(ID_TOOLS_MAP_SPECIFICATIONS);
+    save(session, "map_specifications").answer([](dialogs::Dialog& dialog) { dialog.cancel(); });
     session.then([&] { session.press(12, 19); }).then([&] { session.point(16, 11); });
     save(session, "floating_object").then([&] { session.release(); });
     session.then([&] {
