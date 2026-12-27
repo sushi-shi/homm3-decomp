@@ -134,6 +134,12 @@ END_MESSAGE_MAP()
 i32 TMapSpecsSheet::DoModal()
 {
     i32 result = CPropertySheet::DoModal();
+#if HOMM3_FIX_BUGS
+    // The underground goes after every page has stored its settings, so the
+    // map clears the players, teams and conditions that were in it.
+    if (result == IDOK && _m_pNewMap->isTwoLayer() && !_m_pGeneralPage->isTwoLevel())
+        _m_pNewMap->removeSecondLayer();
+#endif
     if (result == IDOK && wasModified())
         *_m_pMap = *_m_pNewMap;
     return result;

@@ -120,6 +120,11 @@ or sent to a peer.
 | --- | --- | --- | --- |
 | Inactive players | [Save a map](../src/Editor/GameMap.cpp) with fewer than eight players twice. Compare decompressed player records. | Inactive slots can contain uninitialized town flags. | Uses the inactive player's defaults for random town and, in SoD, custom town. Active slots are unchanged. |
 | Obstacles | Open a map, [fill an area with obstacles](../src/Editor/MapView.cpp) and close the editor. | Closes without a question, and the obstacles are lost. | Asks whether to save the map. |
+| Lord Haart | Open the [heroes' page](../src/Editor/MapSpecsAvailableHeroesPage.cpp) in the specifications of an expansion map and press OK. | Heroes who are not listed become available, such as Lord Haart, the Knight of the first game. | They stay as they were. |
+| Deleted underground | Put a main town or a victory or loss condition underground, look at its page in the specifications, then [remove the underground](../src/Editor/MapSpecsSheet.cpp) there and press OK. Save the map. | Reads the freed town and crashes or does not save. A player who had everything underground stays. | Deletes the underground after the pages have stored their settings, so the map clears all of that itself. |
+| Computer box | Choose a behavior for a player and [click the gray Computer box](../src/Editor/MapSpecsPlayerSpecsPage.cpp). | Sets the behavior to random. | Keeps it. |
+| New rumor | [Add the first rumor](../src/Editor/MapSpecsRumorsPage.cpp). | It is selected, but Edit and Remove stay gray. | Both work at once. |
+| Cancelled specifications | Change a hero's properties in the [specifications](../src/Editor/MapView.cpp), then press Cancel there. | The unchanged map counts as changed. | Nothing happens to the map. |
 
 ## Campaign editor
 

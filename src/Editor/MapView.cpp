@@ -1940,8 +1940,12 @@ void TMapView::OnToolsMapSpecifications()
     TGameMap* pMap = getPDocument()->getPMap();
     TGameMap map(*pMap);
     TMapSpecsSheet sheet(this, &map, TMapDoc::getSpecialTileFrequency());
+#if HOMM3_FIX_BUGS
+    if (sheet.DoModal() == IDOK && sheet.wasModified()) {
+#else
     sheet.DoModal();
     if (sheet.wasModified()) {
+#endif
         getPDocument()->backupMap();
         *pMap = map;
         getPDocument()->SetModifiedFlag();
