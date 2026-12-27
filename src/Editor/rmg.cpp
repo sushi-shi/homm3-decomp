@@ -6974,7 +6974,10 @@ VA_COMPGEN(0x0054DE90, 0x14, STD_CONSTRUCT, type_zone_connection)
 // added zones are joined to the zone graph (joinExtraZones).
 //
 // The test zone's town flags and an added zone's are never set, though the
-// zone constructor reads them (see type_map_zone::type_map_zone).
+// zone constructor reads them (see type_map_zone::type_map_zone). An added
+// zone's creature town is never set either. Drawing a treasure for the zone
+// reads it, without effect: the rewards that ask for it, creatures in
+// Pandora's boxes and from seers and the dwellings, never lie on water.
 //
 // Evidence: make_map calls this once per level with its selected
 // template. Cleanup shows one triangulation lifetime and a nested

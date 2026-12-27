@@ -149,8 +149,24 @@ also never set `m_creatureTownType`, because `choose_dwelling_type` runs only in
 `place_zones`, before they exist. `type_map_zone`'s constructor leaves
 it as allocation contents. `createTreasureObject` still reads it through
 `get_value` for creature rewards, dwellings and quest creatures. This happens for every candidate definition, before the water-terrain
-prototype filter. Whether a water prototype makes that read affect output was
-not traced.
+prototype filter.
+
+The read has no effect on the map. `selectObjectPrototype` never offers
+treasures such as Pandora's boxes on water, and in the game's `objects.txt` no
+creature dwelling or seer hut has water among its recommended terrains. It
+returns null for them before it draws a random number, and the definition is
+dropped whatever its value. `create_quest` asks for a value in the zone of the
+quest's artifact, which is never a water zone: seer huts are not drawn there,
+and `placeQuestGroup` skips them.
+
+The original generator, run headless with 192 requests with water (all four
+sizes, one and two levels, normal water and islands, the three map versions),
+confirms it. With the field of every added zone set to each town type, to -1
+and to `0xcdcdcdcd` in turn, it wrote the same 192 maps and ended in the same
+RNG states each time. 67 of the maps had added water zones, 815 in all, and
+creature boxes and dwellings read the field there about 10 million times. The
+same change to the land zones altered all 192 maps. On the native heap 324 of
+the 815 leftover values happened to be a town type or -1.
 
 ## Shared cause: reused helpers with unstated preconditions
 
