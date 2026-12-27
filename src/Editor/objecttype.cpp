@@ -402,7 +402,7 @@ inline bool isLessThan(const std::bitset<N>& lhs, const std::bitset<N>& rhs)
 
 // The map editor's object-type map key order: image, type, subtype,
 // slot category, underlay, then the masks.
-bool std::less<TObjectType>::operator()(const TObjectType& lhs, const TObjectType& rhs) const
+bool operator<(const TObjectType& lhs, const TObjectType& rhs)
 {
     if (lhs._m_imageNum < rhs._m_imageNum)
         return true;

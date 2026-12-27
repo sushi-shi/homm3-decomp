@@ -4,6 +4,7 @@
 #define HOMM3_EXCEPTIONS_H
 
 #include <stdexcept>
+#include <string>
 
 // Both errors can also be caught as TDebugBreak.
 class TDebugBreak {
