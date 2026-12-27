@@ -6,12 +6,13 @@
 #include <memory>
 
 #include "gameversion.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TArtifactsDlg;
 class THeroPrototype;
 
-class THeroPrototypePropsArtifactsPage : public CPropertyPage {
+class THeroPrototypePropsArtifactsPage : public dialogs::Page {
 public:
     THeroPrototypePropsArtifactsPage(THeroPrototype* pNewPrototype, EGameVersion mapVersion);
     virtual ~THeroPrototypePropsArtifactsPage();
@@ -20,18 +21,14 @@ public:
 
     enum { IDD = IDD_HERO_PROTOTYPE_PROPS_ARTIFACTS };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     THeroPrototype* _m_pNewPrototype;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
-    std::auto_ptr<TArtifactsDlg> _m_pArtifactsDlg;
+    std::unique_ptr<TArtifactsDlg> _m_pArtifactsDlg;
 };
 
 #endif

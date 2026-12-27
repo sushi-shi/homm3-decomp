@@ -20,6 +20,13 @@ add_library(EditorDialogsHeroes STATIC
   src/Editor/HeroPropsSecSkillsPage.cpp
   src/Editor/HeroPropsSheet.cpp
   src/Editor/HeroPropsSpellsPage.cpp
+  src/Editor/HeroPrototypePropsArtifactsPage.cpp
+  src/Editor/HeroPrototypePropsBiographyPage.cpp
+  src/Editor/HeroPrototypePropsGeneralPage.cpp
+  src/Editor/HeroPrototypePropsPriSkillsPage.cpp
+  src/Editor/HeroPrototypePropsSecSkillsPage.cpp
+  src/Editor/HeroPrototypePropsSheet.cpp
+  src/Editor/HeroPrototypePropsSpellsPage.cpp
   src/Editor/PrimarySkillsDlg.cpp
   src/Editor/SecondarySkillsDlg.cpp
   src/Editor/SelectArtifactDlg.cpp

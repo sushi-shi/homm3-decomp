@@ -1,57 +1,38 @@
 // The primary skills page of the hero prototype sheet. The primary skills
 // dialog takes the frame control's place and size; OK stores its skills
 // when they changed.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
-#include "exceptions.h"
 #include "Editor/PrimarySkillsDlg.h"
 #include "Editor/Hero.h"
 #include "Editor/HeroPrototypePropsPriSkillsPage.h"
 #include "Editor/MapEditorText.h"
 
 THeroPrototypePropsPriSkillsPage::THeroPrototypePropsPriSkillsPage(THeroPrototype* pNewPrototype)
-    : CPropertyPage(THeroPrototypePropsPriSkillsPage::IDD),
+    : Page(THeroPrototypePropsPriSkillsPage::IDD),
       _m_pNewPrototype(pNewPrototype),
       _m_bModified(false)
 {
-    m_psp.pszTitle = m_strCaption = SHeroPrototypePropsPriSkillsPageText::kCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
+    setText(SHeroPrototypePropsPriSkillsPageText::kCaptionStr);
 }
 
 THeroPrototypePropsPriSkillsPage::~THeroPrototypePropsPriSkillsPage()
 {
 }
 
-void THeroPrototypePropsPriSkillsPage::DoDataExchange(CDataExchange* pDX)
-{
-    CPropertyPage::DoDataExchange(pDX);
-}
-
-BEGIN_MESSAGE_MAP(THeroPrototypePropsPriSkillsPage, CPropertyPage)
-END_MESSAGE_MAP()
-
-BOOL THeroPrototypePropsPriSkillsPage::OnInitDialog()
+void THeroPrototypePropsPriSkillsPage::onInit()
 {
     _m_bModified = false;
-    CPropertyPage::OnInitDialog();
-    _m_pPrimarySkillsDlg = std::auto_ptr<TPrimarySkillsDlg>(new TPrimarySkillsDlg(this));
-    if (!_m_pPrimarySkillsDlg.get())
-        throw TAllocationFailure();
-    CWnd* pFrame = GetDlgItem(IDC_FRAME);
-    CRect rect;
-    pFrame->GetWindowRect(&rect);
-    ScreenToClient(&rect);
-    _m_pPrimarySkillsDlg->SetWindowPos(pFrame, rect.left, rect.top, rect.Width(), rect.Height(), 0);
-    pFrame->DestroyWindow();
+    Page::onInit();
+    _m_pPrimarySkillsDlg = std::make_unique<TPrimarySkillsDlg>(*this);
+    dialogs::Control& frame = control(IDC_FRAME);
+    _m_pPrimarySkillsDlg->placeAt(frame);
+    frame.remove();
     _m_pPrimarySkillsDlg->setPrimarySkills(_m_pNewPrototype->getPrimarySkills());
-    return TRUE;
 }
 
-void THeroPrototypePropsPriSkillsPage::OnOK()
+void THeroPrototypePropsPriSkillsPage::onOK()
 {
-    CPropertyPage::OnOK();
     TArray<u32, kNumPrimarySkills> skills = _m_pPrimarySkillsDlg->getPrimarySkills();
     if (!(skills == _m_pNewPrototype->getPrimarySkills())) {
         _m_bModified = true;
