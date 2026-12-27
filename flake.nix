@@ -213,38 +213,48 @@
         '';
       };
 
-      # FFmpeg for the browser, from the source of the Linux build's FFmpeg,
-      # with only what the game plays: Smacker and Bink movies with their
-      # sound, and the MP3 music. Both MP3 decoders are kept so that the
-      # game gets the same one as on Linux, the first of the list.
-      ffmpegWeb = pkgs.stdenv.mkDerivation {
+      # FFmpeg for a system that has none of its own, from the source of the
+      # Linux build's FFmpeg, with only what the game plays: Smacker and Bink
+      # movies with their sound, and the MP3 music. Both MP3 decoders are kept
+      # so that the game gets the same one as on Linux, the first of the list.
+      # `tools` names the cross compiler and its companions.
+      smallFfmpeg = { pname, nativeBuildInputs, tools, targetOs, arch, environment ? "" }:
+        pkgs.stdenv.mkDerivation {
+          inherit pname;
+          inherit (pkgs.ffmpeg-headless) version src;
+          nativeBuildInputs = [ pkgs.gnumake pkgs.perl pkgs.pkg-config ] ++ nativeBuildInputs;
+          configurePhase = ''
+            runHook preConfigure
+            ${environment}./configure \
+              --prefix="$out" \
+              ${tools} \
+              --host-cc="$CC" \
+              --target-os=${targetOs} --arch=${arch} --enable-cross-compile \
+              --disable-everything --disable-programs --disable-doc --disable-debug \
+              --disable-network --disable-autodetect --disable-asm \
+              --disable-avdevice --disable-avfilter --disable-swscale \
+              --disable-pthreads --disable-w32threads --disable-os2threads \
+              --disable-iconv --disable-runtime-cpudetect \
+              --enable-static --disable-shared \
+              --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
+              --enable-demuxer=smacker,bink,mp3 \
+              --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3 \
+              --enable-parser=mpegaudio \
+              --enable-protocol=file \
+              --extra-cflags=-O2
+            runHook postConfigure
+          '';
+          enableParallelBuilding = true;
+          dontStrip = true;
+          dontFixup = true;
+        };
+      ffmpegWeb = smallFfmpeg {
         pname = "ffmpeg-web";
-        inherit (pkgs.ffmpeg-headless) version src;
-        nativeBuildInputs = [ pkgs.emscripten pkgs.gnumake pkgs.perl pkgs.pkg-config ];
-        configurePhase = ''
-          runHook preConfigure
-          ${emscriptenHome}./configure \
-            --prefix="$out" \
-            --cc=emcc --cxx=em++ --ar=emar --ranlib=emranlib \
-            --nm=${pkgs.emscripten.llvmEnv}/bin/llvm-nm \
-            --host-cc="$CC" \
-            --target-os=none --arch=wasm32 --enable-cross-compile \
-            --disable-everything --disable-programs --disable-doc --disable-debug \
-            --disable-network --disable-autodetect --disable-asm \
-            --disable-avdevice --disable-avfilter --disable-swscale \
-            --disable-pthreads --disable-w32threads --disable-os2threads \
-            --disable-iconv --disable-runtime-cpudetect \
-            --enable-static --disable-shared \
-            --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
-            --enable-demuxer=smacker,bink,mp3 \
-            --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3 \
-            --enable-parser=mpegaudio \
-            --enable-protocol=file \
-            --extra-cflags=-O2
-          runHook postConfigure
-        '';
-        enableParallelBuilding = true;
-        dontStrip = true;
+        nativeBuildInputs = [ pkgs.emscripten ];
+        environment = emscriptenHome;
+        tools = "--cc=emcc --cxx=em++ --ar=emar --ranlib=emranlib --nm=${pkgs.emscripten.llvmEnv}/bin/llvm-nm";
+        targetOs = "none";
+        arch = "wasm32";
       };
 
       # The browser build of docs/porting.md: the `wasm` preset configured
@@ -377,37 +387,12 @@
         dontStrip = true;
         dontFixup = true;
       };
-      # FFmpeg with what the game plays, as for the browser.
-      ffmpegWindows = pkgs.stdenv.mkDerivation {
+      ffmpegWindows = smallFfmpeg {
         pname = "ffmpeg-windows";
-        inherit (pkgs.ffmpeg-headless) version src;
-        nativeBuildInputs = [ pkgs.gnumake pkgs.perl pkgs.pkg-config llvmMingw ];
-        configurePhase = ''
-          runHook preConfigure
-          ./configure \
-            --prefix="$out" \
-            --cc=x86_64-w64-mingw32-clang --cxx=x86_64-w64-mingw32-clang++ \
-            --ar=llvm-ar --ranlib=llvm-ranlib --nm=llvm-nm --strip=llvm-strip \
-            --windres=x86_64-w64-mingw32-windres \
-            --host-cc="$CC" \
-            --target-os=mingw32 --arch=x86_64 --enable-cross-compile \
-            --disable-everything --disable-programs --disable-doc --disable-debug \
-            --disable-network --disable-autodetect --disable-asm \
-            --disable-avdevice --disable-avfilter --disable-swscale \
-            --disable-pthreads --disable-w32threads --disable-os2threads \
-            --disable-iconv --disable-runtime-cpudetect \
-            --enable-static --disable-shared \
-            --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
-            --enable-demuxer=smacker,bink,mp3 \
-            --enable-decoder=smacker,smackaud,bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3 \
-            --enable-parser=mpegaudio \
-            --enable-protocol=file \
-            --extra-cflags=-O2
-          runHook postConfigure
-        '';
-        enableParallelBuilding = true;
-        dontStrip = true;
-        dontFixup = true;
+        nativeBuildInputs = [ llvmMingw ];
+        tools = "--cc=x86_64-w64-mingw32-clang --cxx=x86_64-w64-mingw32-clang++ --ar=llvm-ar --ranlib=llvm-ranlib --nm=llvm-nm --strip=llvm-strip --windres=x86_64-w64-mingw32-windres";
+        targetOs = "mingw32";
+        arch = "x86_64";
       };
       windows = pkgs.stdenvNoCC.mkDerivation {
         pname = "heroes3-windows";
