@@ -181,12 +181,6 @@ AnimHeaderStruct* g_installedSmackIndex;
 i32 g_armageddonSmackEntryCount;
 AnimHeaderStruct* g_armageddonSmackIndex;
 i32 g_installedSmackCount;
-static i32 RedShift;
-static i32 RedBits;
-static i32 GreenShift;
-static i32 GreenBits;
-static i32 BlueShift;
-static i32 BlueBits;
 i32 videoPauseStack = 0;
 platform::FileHandle g_expansionVideoFile = NULL;
 platform::FileHandle g_installedVideoFile = NULL;
@@ -345,15 +339,14 @@ void VideoDrawRects()
             smk = SmackManager::g_playingSmackState.m_smack;
         else if (SmackManager::g_playingSmackState.m_smack2)
             smk = SmackManager::g_playingSmackState.m_smack2;
-        const u32 format = SmackManager::g_playingSmackState.m_bufferFlags;
         platform::MovieRect rect;
-        platform::nextChangedRect(smk, format, &rect);
+        platform::nextChangedRect(smk, &rect);
         i32 x = rect.left;
         i32 y = rect.top;
         i32 w = rect.width;
         i32 h = rect.height;
         i32 edge;
-        while (platform::nextChangedRect(smk, format, &rect)) {
+        while (platform::nextChangedRect(smk, &rect)) {
             if (rect.left < x)
                 x = rect.left;
             if (rect.top < y)
@@ -373,7 +366,7 @@ void VideoDrawRects()
         if (BinkManager::playingBINK.bink)
             bnk = BinkManager::playingBINK.bink;
         if (BinkManager::playingBINK.id != VIDEO_ID_NWC_LOGO) {
-            i32 count = platform::changedRects(bnk, BinkManager::SurfaceType);
+            i32 count = platform::changedRects(bnk);
             platform::MovieRect rect = platform::changedRect(bnk, 0);
             i32 x = rect.left;
             i32 y = rect.top;
@@ -553,44 +546,6 @@ platform::SmackerMovie GetSmackFilePtr(const char* filename, u32 options)
     return NULL;
 }
 
-void SmackManager::SetPixelFormat(u32 red_mask,
-                                  u32 green_mask,
-                                  u32 blue_mask)
-{
-    RedShift = 0;
-    while (!(red_mask & 1) && red_mask) {
-        ++RedShift;
-        red_mask >>= 1;
-    }
-    RedBits = 0;
-    while (red_mask) {
-        ++RedBits;
-        red_mask >>= 1;
-    }
-
-    GreenShift = 0;
-    while (!(green_mask & 1) && green_mask) {
-        ++GreenShift;
-        green_mask >>= 1;
-    }
-    GreenBits = 0;
-    while (green_mask) {
-        ++GreenBits;
-        green_mask >>= 1;
-    }
-
-    BlueShift = 0;
-    while (!(blue_mask & 1) && blue_mask) {
-        ++BlueShift;
-        blue_mask >>= 1;
-    }
-    BlueBits = 0;
-    while (blue_mask) {
-        ++BlueBits;
-        blue_mask >>= 1;
-    }
-}
-
 void SmackManager::OpenSmacker(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
                                bool autoDraw, bool advance)
 {
@@ -601,15 +556,12 @@ void SmackManager::OpenSmacker(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
         bSmackSound = 1;
 
     VideoClose();
-    platform::prepareSmacker();
 
     u32 trackMask = bSmackSound ? platform::smackerSound : 0;
     u32 videoMode =
         SmackManager::SmackOptions[SmackManager::bSmackNum].m_noFrameSkip
             ? platform::smackerPreload : 0;
 
-    SmackManager::g_playingSmackState.m_bufferFlags =
-        platform::smackerFormat(GreenBits == BITMAP_GREEN_BITS_565);
     SmackManager::g_playingSmackState.m_paused = 0;
     SmackManager::g_playingSmackState.m_advance = advance;
     SmackManager::g_playingSmackState.m_id = id;
@@ -626,7 +578,7 @@ void SmackManager::OpenSmacker(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
         platform::setMovieBuffer(SmackManager::g_playingSmackState.m_smack2, x, y,
             gpWindowManager->screenBitmap->GetPitch(),
             gpWindowManager->screenBitmap->GetHeight(),
-            gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+            gpWindowManager->screenBitmap->GetMap());
     }
 
     SmackManager::g_playingSmackState.m_smack = GetSmackFilePtr(SmackManager::SmackOptions[id].m_mainStem,
@@ -650,12 +602,12 @@ void SmackManager::OpenSmacker(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
     platform::setMovieBuffer(SmackManager::g_playingSmackState.m_smack, x, y,
         gpWindowManager->screenBitmap->GetPitch(),
         gpWindowManager->screenBitmap->GetHeight(),
-        gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+        gpWindowManager->screenBitmap->GetMap());
     if (SmackManager::g_playingSmackState.m_smack2)
         platform::setMovieBuffer(SmackManager::g_playingSmackState.m_smack2, x, y,
             gpWindowManager->screenBitmap->GetPitch(),
             gpWindowManager->screenBitmap->GetHeight(),
-            gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+            gpWindowManager->screenBitmap->GetMap());
     SmackManager::PlayingSmacker = 1;
 }
 
@@ -771,7 +723,7 @@ static u8 playSmackerCore(i32 id, i32 x, i32 y, i32 w, i32 h)
     platform::setMovieBuffer(SmackManager::g_playingSmackState.m_smack, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y,
         gpWindowManager->screenBitmap->GetPitch(),
         gpWindowManager->screenBitmap->GetHeight(),
-        gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+        gpWindowManager->screenBitmap->GetMap());
     aborted = false;
     gpInputManager->Flush();
     while (!aborted && SmackManager::g_playingSmackState.m_smack) {

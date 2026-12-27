@@ -4,7 +4,6 @@
 #include "Platform/Notice.h"
 #include "Platform/Program.h"
 #include "Platform/Sound.h"
-#include "Platform/Video.h"
 #include "Platform/Window.h"
 
 namespace platform {
@@ -72,18 +71,5 @@ void showAbout(ProgramHandle, WindowHandle, void (*)()) {}
 // --- Sound and movies ----------------------------------------------------------
 
 void startSoundSystem() {}
-
-// The screen has 5:6:5 pixels only.
-void prepareSmacker() {}
-
-u32 smackerFormat(bool)
-{
-    return 0;
-}
-
-i32 binkFormat(Surface)
-{
-    return 0;
-}
 
 }

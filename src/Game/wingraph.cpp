@@ -117,7 +117,6 @@ void InitGraphics()
 {
     lpFrontBuffer = platform::openScreen(&PixelFormat);
     ResourceManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
-    SmackManager::SetPixelFormat(PixelFormat.red, PixelFormat.green, PixelFormat.blue);
 
     lpBackBuffer = platform::createSurface(SCREEN_WIDTH, SCREEN_HEIGHT);
     const platform::SurfacePixels surface = platform::surfacePixels(lpBackBuffer);

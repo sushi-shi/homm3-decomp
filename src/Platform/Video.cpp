@@ -284,8 +284,7 @@ void setMovieVolume(SmackerMovie movie, i32 volume)
     audio::setVolume(movie->voice, movie->volume);
 }
 
-void setMovieBuffer(SmackerMovie movie, i32 x, i32 y, i32 pitch, i32 height, void* buffer,
-                    u32)
+void setMovieBuffer(SmackerMovie movie, i32 x, i32 y, i32 pitch, i32 height, void* buffer)
 {
     movie->x = x;
     movie->y = y;
@@ -295,7 +294,7 @@ void setMovieBuffer(SmackerMovie movie, i32 x, i32 y, i32 pitch, i32 height, voi
 }
 
 // The whole frame is one changed rectangle, in buffer coordinates.
-bool nextChangedRect(SmackerMovie movie, u32, MovieRect* rect)
+bool nextChangedRect(SmackerMovie movie, MovieRect* rect)
 {
     bool more = movie->rectPending;
     movie->rectPending = false;
@@ -370,12 +369,12 @@ void pauseMovie(BinkMovie movie, bool paused)
         movie->pause(paused);
 }
 
-void copyFrame(BinkMovie movie, void* buffer, i32 pitch, i32 height, i32)
+void copyFrame(BinkMovie movie, void* buffer, i32 pitch, i32 height)
 {
     movie->movie->copyTo(static_cast<std::uint16_t*>(buffer), pitch, pitch / 2, height, 0, 0);
 }
 
-i32 changedRects(BinkMovie, i32)
+i32 changedRects(BinkMovie)
 {
     return 1;
 }

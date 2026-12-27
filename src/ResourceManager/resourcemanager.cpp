@@ -476,8 +476,8 @@ void report_missing_sprite_resource(const char* caller,
 }
 }
 
-// When the display format changes, reload 16-bit pictures and palettes.
-// Indexed images already have RGB colors to convert to the new format.
+// Reload 16-bit pictures and palettes. Indexed images already have RGB
+// colors to convert again.
 void ResourceManager::RemapGraphics()
 {
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();

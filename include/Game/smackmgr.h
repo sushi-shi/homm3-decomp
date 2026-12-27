@@ -20,7 +20,6 @@ struct SmackManagerStruct {
     i32 m_loop;
     i32 m_paused;
     i32 m_advance;                // widened from VideoOpen's bool
-    u32 m_bufferFlags;            // SMACKBUFFER555/565
 };
 extern SmackManagerStruct g_playingSmackState;
 extern bool updateScreen;
@@ -34,8 +33,6 @@ void RestartSmack();
 i32 PlaySmacker(i32 id, i32 x, i32 y, i32 w, i32 h);
 void SetSmackFrame(i32 frame);
 void CloseSmacker();
-void SetPixelFormat(u32 red_mask, u32 green_mask,
-                    u32 blue_mask);
 }
 
 // One archive directory entry. The offset is measured from the beginning

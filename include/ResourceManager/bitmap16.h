@@ -6,14 +6,6 @@
 
 class Bitmap816;
 
-// The two green-channel widths of a 16-bit screen. On a mode change
-// wingraph passes the old width to Remap. SmackManager::SetPixelFormat
-// counts the bits in the green mask to choose a Smacker buffer format.
-enum EBitmapGreenBits {
-    BITMAP_GREEN_BITS_1555 = 5,
-    BITMAP_GREEN_BITS_565 = 6
-};
-
 // A bitmap either owns its pixel data or references another buffer.
 // Pitch counts bytes from one row to the next.
 class Bitmap16Bit : public resource {
@@ -91,7 +83,6 @@ public:
 
     u16* GetMap(i32 x = 0, i32 y = 0);
     const u16* GetMap(i32 x, i32 y) const;
-    void Remap(i32 old_green_bits);
 
 private:
     i32 importPCXFile(const char* filename);
