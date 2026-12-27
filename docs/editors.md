@@ -408,6 +408,11 @@ exchange objects.
   shortcuts rest. In the original an undo at that moment can stop the editor.
 - An underground that Map Specifications deleted can come back with undo and be
   looked at. The original then read memory that it had freed.
+- Open another map while this one has changes, and press Cancel at the question
+  whether to save it: the map stays. The original asked again, and any other
+  answer than a second Cancel opened a new map.
+- A file that is not there leaves the open map as it is, and leaves the list of
+  recent files. The original opened a new map and kept the file in the list.
 - The toolbars stay where they are. They can be hidden, but not moved.
 - There is no Windows Help, and so no Help buttons and no "What's This?".
 - The brushes and types of a tool stand side by side; the original has one in

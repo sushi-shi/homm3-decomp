@@ -273,6 +273,10 @@ void files(Session& session)
     session.then([&] { session.hand().drop(userPath("model.map")); }).then([] {}).then([&] {
         check(session.doc().getPathName() == platform::gamePathOf(userPath("model.map")), "a dropped file opens");
     });
+    session.command(ID_TOOLS_REPAINT_MAP).then([&] { session.hand().drop(userPath("model.map")); }).then([] {}).then([&] {
+        check(!session.desktop().front() && session.doc().IsModified(), "the same file again leaves the map with its changes");
+    });
+    session.command(ID_EDIT_UNDO);
 }
 
 // The map's words go out to a text file and come back.
