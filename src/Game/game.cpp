@@ -7899,7 +7899,7 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
     }
 
     bool useGuaranteed = false;
-    if (g_lobbyLaunched || iMPNetProtocol == MP_TCP)
+    if (iMPNetProtocol == MP_TCP)
     {
         logFile.Log("Using guaranteed!!");
         useGuaranteed = true;

@@ -153,9 +153,6 @@ u32 giForceSwitchMusic = 0;
 i32 gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
 // Keep a network game running while its window is inactive.
 i32 gbRemoteOn = 0;
-// The lobby launch code distinguishes a network game from its host.
-bool gbMPlayer = false;
-bool gbMPlayerHost = false;
 i32 giThisGamePos = 0;
 // oldmain sets it before entering the adventure loop.
 i32 gbGameInitialized = 0;
@@ -701,13 +698,6 @@ i32 oldmain()
         gpGame->player[i].Init();
     }
 
-    g_lobbyLaunched = TestIfLobbyLaunched();
-    if (g_lobbyLaunched) {
-        logFile.Log("We were launched by a DirectPlay lobby!!!");
-    } else {
-        delete pDPlay;
-        pDPlay = NULL;
-    }
     chatMan.Init();
 
     if (gbFirstTimeThrough) {
@@ -733,32 +723,27 @@ i32 oldmain()
             && giTestBlit < 25
             && giTestRead < 10)
             gConfig.PreferBink = 1;
-
-        if (g_lobbyLaunched)
-            WritePrefs();
     }
 
     gpWindowManager->screenBitmap->FillRect(
         0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     gpWindowManager->UpdateScreen();
 
-    if (!g_lobbyLaunched) {
-        gpMouseManager->HidePointer();
-        if (giShowIntro || gbFirstTimeThrough) {
-            if (VideoPlay(VIDEO_ID_3DO_LOGO, 0, 0,
-                          SCREEN_WIDTH, SCREEN_HEIGHT)
-                && VideoPlay(VIDEO_ID_NWC_LOGO, 0, 0,
-                             SCREEN_WIDTH, SCREEN_HEIGHT)) {
-                ShowBorderedMovie(
-                    VIDEO_ID_H3_INTRO,
-                    "introrim.pcx");
-            }
+    gpMouseManager->HidePointer();
+    if (giShowIntro || gbFirstTimeThrough) {
+        if (VideoPlay(VIDEO_ID_3DO_LOGO, 0, 0,
+                      SCREEN_WIDTH, SCREEN_HEIGHT)
+            && VideoPlay(VIDEO_ID_NWC_LOGO, 0, 0,
+                         SCREEN_WIDTH, SCREEN_HEIGHT)) {
+            ShowBorderedMovie(
+                VIDEO_ID_H3_INTRO,
+                "introrim.pcx");
         }
+    }
 
-        if (gbFirstTimeThrough) {
-            gbFirstTimeThrough = 0;
-            WritePrefs();
-        }
+    if (gbFirstTimeThrough) {
+        gbFirstTimeThrough = 0;
+        WritePrefs();
     }
 
     if (gpHighScoreManager->Open(-1))
@@ -788,48 +773,8 @@ i32 oldmain()
         if (gGameCommand != TMainMenu::QUIT_ID)
             gpWindowManager->colorCyclingOn = 1;
 
-        if (g_lobbyLaunched) {
-            bForceCheckTimeEvent = 1;
-            gpWindowManager->UpdateScreen();
-            VideoPause();
-            if (!LobbyLaunchConnect()) {
-                RemoteCleanup();
-                NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
-                             NORMAL_DIALOG_DEFAULT);
-                done = 1;
-            } else if (pDPlay && pDPlay->IsHost()) {
-                VideoResume();
-                {
-                    TMainMenu main_menu;
-                    main_menu.DoModal();
-                }
-                VideoPause();
-
-                if (gpWindowManager->dialogReturn
-                    == TMainMenu::LOAD_GAME_ID) {
-                    gpWindowManager->dialogReturn = DIALOG_RETURN_NONE;
-                    if (!PickLoadGame())
-                        done = 1;
-                    else
-                        VideoResume();
-                } else if (gpWindowManager->dialogReturn
-                           == TMainMenu::NEW_GAME_ID) {
-                    gpWindowManager->dialogReturn = DIALOG_RETURN_NONE;
-                    if (!DoSinglePlayerWindow())
-                        done = 1;
-                    else
-                        VideoResume();
-                } else {
-                    done = 1;
-                }
-            } else {
-                if (!DoSinglePlayerWindow())
-                    done = 1;
-                else
-                    VideoResume();
-            }
-        } else if (gGameCommand != NO_GAME_COMMAND
-                   && gGameCommand != TMainMenu::MAIN_MENU_ID) {
+        if (gGameCommand != NO_GAME_COMMAND
+            && gGameCommand != TMainMenu::MAIN_MENU_ID) {
             command = gGameCommand;
             gGameCommand = NO_GAME_COMMAND;
         } else {
@@ -1008,8 +953,6 @@ i32 oldmain()
 
             if (gGameCommand != TMainMenu::RESTART_ID)
                 RemoteCleanup();
-            if (g_lobbyLaunched)
-                done = 1;
         }
 
         if (gbGameOver) {
@@ -1446,17 +1389,6 @@ static i32 PickLoadGame()
     return 0;
 }
 
-// Never called. Copy one command-line token into the TCP host address.
-void ReadTCPAddressArgument(const char* argument)
-{
-    i32 i = 0;
-    while (argument[i] != ' ' && argument[i] != 0) {
-        gcTCPAddress[i] = argument[i];
-        i++;
-    }
-    gcTCPAddress[i] = 0;
-}
-
 // Read the intro and sound options, enable developer menus for
 // /NWCGRAIL and show usage on request.
 static i32 InterpretCommandLine()
@@ -1465,7 +1397,6 @@ static i32 InterpretCommandLine()
     i32 showUsage;
     i32 length;
 
-    gbMPlayer = false;
     giDebugLevel = 0;
     gbNoSound = 0;
     giScreenScroll = 1;

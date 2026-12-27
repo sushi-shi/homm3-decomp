@@ -12,8 +12,8 @@ enum eNetGameType {
     MP_MODEM = 5
 };
 
-// Starting or loading a game resets both legacy selections. The lobby
-// records the network mode separately from hosting or joining a session.
+// Starting or loading a game resets both legacy selections. The network mode
+// is recorded separately from hosting or joining a session.
 const i32 MP_TYPE_RESET = 10;
 const i32 MP_BASE_NETWORK = 1;
 enum EMPExtendedType {

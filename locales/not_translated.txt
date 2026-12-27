@@ -43,7 +43,6 @@ language\.cpp	(en|maps\\\*\.lang)	the code of English, and the files of a pack
 maptext\.cpp	.*	the codes of a map's texts, its file's format, and the port's own reports (include/Platform/Report.h)
 codepage\.cpp	.*	letters of languages, and the port's own report of how a page was found
 language\.cpp	(Language|format|place\.|smaller\.|scancodes|shift|keyboard|name|codepage|letters|characters\.bin|messages\.mo|untranslated\.txt)	settings and files of a language pack
-remote\.cpp	(SOFTWARE\\Microsoft\\DirectPlay\\Applications\\Heroes of Might and Magic III|Heroes3\.icd)	DirectPlay's registry key and the program it names
 clang_vc6\.cpp	\.CRT\$XIB	a section of the program
 misc\.cpp	ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	digits of a number in base 36
 
@@ -62,5 +61,4 @@ adventuremapwindow\.cpp	[a-z]+	cheat codes, written in ROT13, and its alphabet
 combatwindow\.cpp	ajp[a-z]+	cheat codes, written in ROT13
 command\.cpp	(Obstacle name: %s, owner: %d, visible:%s|true|false)	the debugger's description of an obstacle
 advmgr\.cpp	FPS: %10\.2f	the frame counter, which a debugging key shows
-remote\.cpp	MPlayer Session	the session's name on a network service that no longer exists
 language\.cpp	English	the name of the language in its own words

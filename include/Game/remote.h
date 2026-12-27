@@ -119,10 +119,6 @@ protected:
 
 extern CDPlayHeroes* pDPlay;
 extern CNetPlayerInfo gsThisNetPlayerInfo;
-extern bool g_lobbyLaunched;
-extern bool gbMPlayer;
-extern bool gbMPlayerHost;
-extern char gcTCPAddress[21];
 
 extern "C" const GUID GUID_Heroes3;
 
@@ -549,8 +545,6 @@ extern i32 giEndSequence;
 void RemoteCleanup();
 void PollRemote();
 void SendChat(const char* cChat, i32 toWho);
-bool LobbyLaunchConnect();
-bool TestIfLobbyLaunched();
 
 extern i32 iMPBaseType;
 
