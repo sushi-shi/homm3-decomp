@@ -6,17 +6,29 @@
 
 #include "retailobjecttype.h"
 #include "Dialogs/Desktop.h"
-#include "Editor/FormattedStdString.h"
+#include "Editor/AbandonedMinePropsDlg.h"
 #include "Editor/BlackBox.h"
 #include "Editor/Event.h"
+#include "Editor/FlaggablePropsDlg.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/GameResource.h"
+#include "Editor/GarrisonPropsDlg.h"
 #include "Editor/Generator.h"
+#include "Editor/HeroPlaceholderPropsDlg.h"
+#include "Editor/HeroPropsSheet.h"
+#include "Editor/HolyGrailPropsDlg.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/Monster.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/QuestGuard.h"
+#include "Editor/RandomGeneratorPropsDlg.h"
+#include "Editor/ScholarPropsDlg.h"
 #include "Editor/SeersHut.h"
+#include "Editor/ShrinePropsDlg.h"
+#include "Editor/SignPropsDlg.h"
 #include "Editor/Town.h"
+#include "Editor/TownPropsSheet.h"
+#include "Editor/WitchHutPropsDlg.h"
 #include "Editor/resource.h"
 
 namespace {
@@ -40,23 +52,15 @@ void TObjectPropsDlg::onInit()
     Dialog::onInit();
 }
 
+// Show a dialog or a sheet; whether the player changed something in it.
+template <class TDialog>
+bool runDialog(TDialog&& dlg)
+{
+    dlg.run();
+    return dlg.wasModified();
+}
+
 // Stands where a dialog is still to come, which it names. Nothing is changed.
-// Each of the original's was made in one of these ways, ran, and told by
-// wasModified() what the function here returns:
-//
-//     (pMap, bSecondLayer, objID)         THeroPlaceholderPropsDlg, TPrisonPropsSheet, TTownPropsSheet,
-//                                         TSeersHutPropsDlg, TRandomGeneratorPropsDlg,
-//                                         TRandomlyAlignedGeneratorPropsDlg, TQuestGuardPropsDlg
-//     (pMap, bSecondLayer, objID, true)   TNonRandomHeroPropsSheet, TRandomHeroPropsSheet
-//     (pObj, pMap->getVersion())          TMonsterPropsSheet, TGarrisonPropsDlg, TArtifactPropsSheet,
-//                                         TSpellScrollPropsSheet, TResourcePropsSheet, TBlackBoxPropsSheet,
-//                                         TWitchHutPropsDlg
-//     (pObj)                              TFlaggablePropsDlg, TAbandonedMinePropsDlg, TSignPropsDlg,
-//                                         TScholarPropsDlg, THolyGrailPropsDlg, TShrinePropsDlg,
-//                                         TRandomlyLeveledGeneratorPropsDlg
-//     (pObj, availablePlayers, pMap->getVersion())
-//                                         TEventPropsSheet, with the players present on the map
-//     (&map, specialTileFrequency)        TMapSpecsSheet, TMapDoc::getSpecialTileFrequency()
 bool reportMissingDialog(const std::string& object, const char* dialog)
 {
     dialogs::messageBox("The dialog for the properties of \"" + object + "\" is not in this version of the editor yet ("
@@ -73,39 +77,29 @@ bool TMapView::onEditProperties(TGameObject* pObj, TGameMap*, bool, u32)
     return false;
 }
 
-bool TMapView::onEditProperties(THeroPlaceholder* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(THeroPlaceholder*, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
-    return reportMissingDialog(pObj->getTypeName(), "THeroPlaceholderPropsDlg");
+    return runDialog(THeroPlaceholderPropsDlg(pMap, bSecondLayer, objID));
 }
 
-bool TMapView::onEditProperties(TNonRandomHero* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TNonRandomHero*, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TNonRandomHeroPropsSheet");
+    return runDialog(TNonRandomHeroPropsSheet(pMap, bSecondLayer, objID, true));
 }
 
-bool TMapView::onEditProperties(TRandomHero* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TRandomHero*, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TRandomHeroPropsSheet");
+    return runDialog(TRandomHeroPropsSheet(pMap, bSecondLayer, objID, true));
 }
 
-bool TMapView::onEditProperties(TPrison* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TPrison*, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TPrisonPropsSheet");
+    return runDialog(TPrisonPropsSheet(pMap, bSecondLayer, objID));
 }
 
-bool TMapView::onEditProperties(TTown* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TTown*, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TTownPropsSheet");
-}
-
-bool TMapView::onEditProperties(TEvent* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TEventPropsSheet");
-}
-
-bool TMapView::onEditProperties(TMonster* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TMonsterPropsSheet");
+    return runDialog(TTownPropsSheet(pMap, bSecondLayer, objID));
 }
 
 // Of an abandoned mine only the owner could be set, and it has none: its
@@ -114,22 +108,98 @@ bool TMapView::onEditProperties(TFlaggableObject* pObj, TGameMap* pMap, bool bSe
 {
     if ((pObj->getType() == MINE || pObj->getType() == ABANDONED_MINE) && pObj->getExtra() >= kNumGameResourceTypes)
         return onEditProperties(static_cast<TGameObject*>(pObj), pMap, bSecondLayer, objID);
-    return reportMissingDialog(pObj->getTypeName(), "TFlaggablePropsDlg");
+    return runDialog(TFlaggablePropsDlg(pObj));
 }
 
 bool TMapView::onEditProperties(TAbandonedMine* pObj, TGameMap*, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TAbandonedMinePropsDlg");
+    return runDialog(TAbandonedMinePropsDlg(pObj));
 }
 
-bool TMapView::onEditProperties(TGarrison* pObj, TGameMap*, bool, u32)
+bool TMapView::onEditProperties(TGarrison* pObj, TGameMap* pMap, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TGarrisonPropsDlg");
+    return runDialog(TGarrisonPropsDlg(pObj, pMap->getVersion()));
 }
 
 bool TMapView::onEditProperties(TSign* pObj, TGameMap*, bool, u32)
 {
-    return reportMissingDialog(pObj->getTypeName(), "TSignPropsDlg");
+    return runDialog(TSignPropsDlg(pObj));
+}
+
+bool TMapView::onEditProperties(TScholar* pObj, TGameMap*, bool, u32)
+{
+    return runDialog(TScholarPropsDlg(pObj));
+}
+
+bool TMapView::onEditProperties(THolyGrail* pObj, TGameMap*, bool, u32)
+{
+    return runDialog(THolyGrailPropsDlg(pObj));
+}
+
+bool TMapView::onEditProperties(TShrine* pObj, TGameMap*, bool, u32)
+{
+    return runDialog(TShrinePropsDlg(pObj));
+}
+
+bool TMapView::onEditProperties(TRandomGenerator*, TGameMap* pMap, bool bSecondLayer, u32 objID)
+{
+    return runDialog(TRandomGeneratorPropsDlg(pMap, bSecondLayer, objID));
+}
+
+bool TMapView::onEditProperties(TRandomlyAlignedGenerator*, TGameMap* pMap, bool bSecondLayer, u32 objID)
+{
+    return runDialog(TRandomlyAlignedGeneratorPropsDlg(pMap, bSecondLayer, objID));
+}
+
+bool TMapView::onEditProperties(TRandomlyLeveledGenerator* pObj, TGameMap*, bool, u32)
+{
+    return runDialog(TRandomlyLeveledGeneratorPropsDlg(pObj));
+}
+
+bool TMapView::onEditProperties(TWitchHut* pObj, TGameMap* pMap, bool, u32)
+{
+    return runDialog(TWitchHutPropsDlg(pObj, pMap->getVersion()));
+}
+
+// --- Dialogs that are still to come ---------------------------------------------
+//
+// Each is made as its line says and goes to runDialog, as above. When the last
+// is there, reportMissingDialog goes too.
+
+// Quests and rewards:
+//     TSeersHutPropsDlg(pMap, bSecondLayer, objID)
+//     TQuestGuardPropsDlg(pMap, bSecondLayer, objID)
+bool TMapView::onEditProperties(TSeersHut* pObj, TGameMap*, bool, u32)
+{
+    return reportMissingDialog(pObj->getTypeName(), "TSeersHutPropsDlg");
+}
+
+bool TMapView::onEditProperties(TQuestGuard* pObj, TGameMap*, bool, u32)
+{
+    return reportMissingDialog(pObj->getTypeName(), "TQuestGuardPropsDlg");
+}
+
+// Events, boxes, monsters and treasure:
+//     TEventPropsSheet(pObj, availablePlayers, pMap->getVersion()), a TPlayerMask
+//         with every player for whom pMap->isPlayerPresent holds
+//     TBlackBoxPropsSheet(pObj, pMap->getVersion())
+//     TMonsterPropsSheet(pObj, pMap->getVersion())
+//     TArtifactPropsSheet(pObj, pMap->getVersion())
+//     TSpellScrollPropsSheet(pObj, pMap->getVersion())
+//     TResourcePropsSheet(pObj, pMap->getVersion())
+bool TMapView::onEditProperties(TEvent* pObj, TGameMap*, bool, u32)
+{
+    return reportMissingDialog(pObj->getTypeName(), "TEventPropsSheet");
+}
+
+bool TMapView::onEditProperties(TBlackBox* pObj, TGameMap*, bool, u32)
+{
+    return reportMissingDialog(pObj->getTypeName(), "TBlackBoxPropsSheet");
+}
+
+bool TMapView::onEditProperties(TMonster* pObj, TGameMap*, bool, u32)
+{
+    return reportMissingDialog(pObj->getTypeName(), "TMonsterPropsSheet");
 }
 
 bool TMapView::onEditProperties(TGameArtifact* pObj, TGameMap*, bool, u32)
@@ -147,56 +217,6 @@ bool TMapView::onEditProperties(TGameResource* pObj, TGameMap*, bool, u32)
     return reportMissingDialog(pObj->getTypeName(), "TResourcePropsSheet");
 }
 
-bool TMapView::onEditProperties(TBlackBox* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TBlackBoxPropsSheet");
-}
-
-bool TMapView::onEditProperties(TScholar* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TScholarPropsDlg");
-}
-
-bool TMapView::onEditProperties(TSeersHut* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TSeersHutPropsDlg");
-}
-
-bool TMapView::onEditProperties(THolyGrail* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "THolyGrailPropsDlg");
-}
-
-bool TMapView::onEditProperties(TShrine* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TShrinePropsDlg");
-}
-
-bool TMapView::onEditProperties(TRandomGenerator* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TRandomGeneratorPropsDlg");
-}
-
-bool TMapView::onEditProperties(TRandomlyAlignedGenerator* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TRandomlyAlignedGeneratorPropsDlg");
-}
-
-bool TMapView::onEditProperties(TRandomlyLeveledGenerator* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TRandomlyLeveledGeneratorPropsDlg");
-}
-
-bool TMapView::onEditProperties(TQuestGuard* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TQuestGuardPropsDlg");
-}
-
-bool TMapView::onEditProperties(TWitchHut* pObj, TGameMap*, bool, u32)
-{
-    return reportMissingDialog(pObj->getTypeName(), "TWitchHutPropsDlg");
-}
-
 // Edit the map's specifications on a copy. When they changed, back the map
 // up for undo, commit the copy, give the obstacle mask a second layer or
 // take it away to match the map, and leave the underground if the map
@@ -204,6 +224,7 @@ bool TMapView::onEditProperties(TWitchHut* pObj, TGameMap*, bool, u32)
 void TMapView::OnToolsMapSpecifications()
 {
     TGameMap map(*_getPMap());
+    // Map specifications: TMapSpecsSheet(&map, TMapDoc::getSpecialTileFrequency()).
     if (!reportMissingDialog(map.getName(), "TMapSpecsSheet"))
         return;
     _m_pDocument->backupMap();

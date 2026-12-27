@@ -45,6 +45,7 @@ void type(Dialog& dialog, i32 id, const std::string& text);  // the whole new te
 void choose(Dialog& dialog, i32 id, i32 index);              // an item, a row or a tab
 void toggle(Dialog& dialog, i32 id, i32 index);              // the box of an item
 void step(Dialog& dialog, i32 id, i32 step);                 // an arrow of a spin
+Page& turnTo(Dialog& sheet, i32 id);                         // the page with an id, by its tab
 void typeFile(Dialog& dialog, const std::string& path);      // a path in the library's own dialog for files, and OK
 
 }

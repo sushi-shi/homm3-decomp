@@ -131,30 +131,10 @@ void editTwice(const std::string& name, TGameMap& map, Make make, const Edit& ed
     expect(before != unpackedBytes(map), name + ": OK changes the map");
 }
 
-// Brings a page of a sheet to the front by its tab.
-Page& turnTo(Dialog& front, i32 id)
-{
-    Sheet& sheet = dynamic_cast<Sheet&>(front);
-    i32 tabs = 0;
-    for (const Control* control : sheet.children())
-        if (control->kind() == Kind::TabStrip)
-            tabs = control->id();
-    for (size_t index = 0; index < sheet.pages().size(); ++index)
-        if (sheet.pages()[index]->id() == id) {
-            choose(sheet, tabs, static_cast<i32>(index));
-            return *sheet.pages()[index];
-        }
-    throw std::logic_error("the sheet has no page " + std::to_string(id));
-}
-
 // The item with a number, or -1.
 i32 itemWith(const Dialog& dialog, i32 id, intptr_t data)
 {
-    const ItemControl& items = dialog.get<ItemControl>(id);
-    for (i32 index = 0; index < items.count(); ++index)
-        if (items.itemData(index) == data)
-            return index;
-    return -1;
+    return dialog.get<ItemControl>(id).itemWith(data);
 }
 
 void chooseWith(Dialog& dialog, i32 id, intptr_t data)

@@ -26,6 +26,8 @@ void lookAtArrogance(Session& session)
     save(session, "arrogance_underground").command(ID_VIEW_UNDERGROUND).home();
     session.command(ID_TOOLS_OBJECTS_TOWNS).drag({ TCell(12, 19) });
     save(session, "selection");
+    session.drag({ TCell(8, 4) }).command(ID_EDIT_PROPERTIES);
+    save(session, "town_properties").answer([](dialogs::Dialog& dialog) { dialog.cancel(); });
     session.then([&] { session.press(12, 19); }).then([&] { session.point(16, 11); });
     save(session, "floating_object").then([&] { session.release(); });
     session.then([&] {

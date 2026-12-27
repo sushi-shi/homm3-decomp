@@ -426,6 +426,7 @@ real window on SDL's dummy screen, with SDL's events for the mouse and the keys.
 | `editor_map_window_session` | A look around in every way there is, then the files: the saved map has the bytes of the model's round trip. |
 | `editor_map_window_tools` | Each brush, by the mouse on both levels and two zooms, makes the same map as the model's own call, and undo and redo go back and forth. |
 | `editor_map_window_objects` | The same for placing, moving, copying, deleting and the clipboard. |
+| `editor_map_window_properties` | For one object of each kind whose dialogs are there: a double click and the context menu open them, OK makes the same map as the model's setter, undo, redo and the saved file follow, and Cancel changes nothing. |
 | `editor_map_window_dialogs` | New maps, a random one, the options, Find, the validation, the autosave and its recovery. |
 
 `homm3_editor_map_window look FOLDER` leaves pictures of the program in a folder.

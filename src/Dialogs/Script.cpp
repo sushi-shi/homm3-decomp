@@ -2,6 +2,8 @@
 
 #include "Dialogs/Layout.h"
 
+#include <algorithm>
+
 namespace dialogs {
 namespace {
 
@@ -92,6 +94,18 @@ void toggle(Dialog& dialog, i32 id, i32 index)
 void step(Dialog& dialog, i32 id, i32 step)
 {
     usable<Spin>(dialog, id).step(step);
+}
+
+Page& turnTo(Dialog& sheet, i32 id)
+{
+    const std::vector<Page*>& pages = dynamic_cast<Sheet&>(sheet).pages();
+    const auto page = std::find_if(pages.begin(), pages.end(), [id](const Page* candidate) { return candidate->id() == id; });
+    if (page == pages.end())
+        throw std::logic_error("the sheet has no page " + std::to_string(id));
+    for (Control* control : sheet.children())
+        if (control->kind() == Kind::TabStrip)
+            static_cast<TabStrip*>(control)->choose(static_cast<i32>(page - pages.begin()));
+    return **page;
 }
 
 void typeFile(Dialog& dialog, const std::string& path)

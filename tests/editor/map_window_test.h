@@ -1,7 +1,7 @@
 // The tests of the map editor's program (docs/editors.md): the real windows
 // with the real painter on SDL's dummy screen, driven by SDL's events.
 //
-//     homm3_editor_map_window pictures | session | tools | objects | dialogs
+//     homm3_editor_map_window pictures | session | tools | objects | properties | dialogs
 //     homm3_editor_map_window look FOLDER     pictures for a person to look at
 //
 // They need the installed game.
@@ -88,6 +88,7 @@ void pictures(dialogs::WindowPainter& window);
 void session(dialogs::WindowPainter& window);
 void tools(dialogs::WindowPainter& window);
 void objects(dialogs::WindowPainter& window);
+void properties(dialogs::WindowPainter& window);
 void dialogBoxes(dialogs::WindowPainter& window);
 void look(dialogs::WindowPainter& window, const std::string& folder);
 

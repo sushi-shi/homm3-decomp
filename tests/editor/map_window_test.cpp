@@ -173,6 +173,8 @@ void run(const std::string& test, const std::string& folder)
         tools(*window);
     else if (test == "objects")
         objects(*window);
+    else if (test == "properties")
+        properties(*window);
     else if (test == "dialogs")
         dialogBoxes(*window);
     else if (test == "look")

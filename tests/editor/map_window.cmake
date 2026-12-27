@@ -6,6 +6,7 @@ add_executable(homm3_editor_map_window
   tests/editor/map_window_look.cpp
   tests/editor/map_window_objects.cpp
   tests/editor/map_window_pictures.cpp
+  tests/editor/map_window_properties.cpp
   tests/editor/map_window_session.cpp
   tests/editor/map_window_test.cpp
   tests/editor/map_window_tools.cpp)
@@ -13,7 +14,7 @@ set_target_properties(homm3_editor_map_window PROPERTIES RUNTIME_OUTPUT_DIRECTOR
 homm3_game_cpp(homm3_editor_map_window)
 target_link_libraries(homm3_editor_map_window PRIVATE EditorWindows DialogPainter SDL3::SDL3)
 
-foreach(name pictures session tools objects dialogs)
+foreach(name pictures session tools objects properties dialogs)
   add_test(NAME editor_map_window_${name} COMMAND homm3_editor_map_window ${name})
   set(environment
     "HOMM3_DATA=${HOMM3_DATA}"

@@ -241,22 +241,15 @@ void contextMenu(Session& session, Edit& edit)
                  });
 }
 
-// The dialogs of the properties are still to come; the calls are there.
-void properties(Session& session)
+// map_window_properties.cpp has the objects that have some.
+void withoutProperties(Session& session)
 {
     session.drag({ kAxis }).then([&] { session.hand().key(SDLK_RETURN); });
     session.answer([&](dialogs::Dialog& dialog) {
         check(dialog.id() == IDD_OBJECT_PROPS, "Enter opens the properties, which this object has none of");
         press(dialog, IDOK);
     });
-    session.then([&] { session.point(5, 7, 0, 10); }).then([&] {
-        for (const bool down : { true, false, true, false })
-            session.hand().button(down);
-    });
-    session.then([] {}).answer([&](dialogs::Dialog& dialog) {
-        press(dialog, IDOK);
-        check(!session.doc().IsModified(), "a dialog without a change changes nothing");
-    });
+    session.then([&] { check(!session.doc().IsModified(), "a dialog without a change changes nothing"); });
 }
 
 }
@@ -271,6 +264,6 @@ void map_window::objects(dialogs::WindowPainter& window)
     copying(session, edit);
     palette(session, edit, window);
     contextMenu(session, edit);
-    properties(session);
+    withoutProperties(session);
     session.play();
 }
