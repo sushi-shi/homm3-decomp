@@ -1725,6 +1725,10 @@ void TMapView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
                 _m_pObstacleMask->clear();
         } else
             _m_revision = pNotification->m_revision;
+#if HOMM3_FIX_BUGS
+        if (getPDocument()->getPMap()->isTwoLayer() && !_m_pObstacleMask->isTwoLayer())
+            _m_pObstacleMask->addSecondLayer();
+#endif
         if (_m_bViewUnderground && !getPDocument()->getPMap()->isTwoLayer())
             _setViewUnderground(false);
         _m_pMapFrameWnd->onUndo();
