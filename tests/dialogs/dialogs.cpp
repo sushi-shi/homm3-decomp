@@ -589,6 +589,12 @@ void checkFiles()
     });
     checkEqual(askForFile(question).value_or(""), (folder.path() / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
                "stays as it is, too");
+    script.then([](Dialog& front) {
+        first<Edit>(front).type("Part 1. Dawn");
+        press(front, IDOK);
+    });
+    checkEqual(askForFile(question).value_or(""), (folder.path() / "Part 1. Dawn.h3c").u8string(),
+               "a dot in a name begins no extension");
     check(script.isDone(), "after every step");
 }
 

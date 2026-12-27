@@ -34,8 +34,8 @@ struct FileFilter {
 FileFilter filterOf(const std::string& text);
 
 struct FileQuestion {
-    // A file to open must be there. One to save takes the first filter's
-    // extension if it is typed without any, and the player is asked before it
+    // A file to open must be there. One to save gets the first filter's
+    // extension if it is typed without it, and the player is asked before it
     // replaces another.
     enum class Purpose : u8 { Open, Save };
     Purpose purpose = Purpose::Open;

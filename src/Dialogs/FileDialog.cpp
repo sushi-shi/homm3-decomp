@@ -53,11 +53,12 @@ bool hasExtension(const std::string& name, const std::string& extension)
                       [](char left, char right) { return (left | 0x20) == (right | 0x20); });
 }
 
-// The name with the first filter's extension if it has none.
+// The name with the first filter's extension if it ends in another or in none:
+// "Part 1. Dawn" has a dot, too.
 fs::path completed(fs::path path, const FileQuestion& question)
 {
-    if (question.purpose == FileQuestion::Purpose::Save && !path.has_extension() && !question.filters.empty()
-        && !question.filters.front().extension.empty())
+    if (question.purpose == FileQuestion::Purpose::Save && !question.filters.empty()
+        && !hasExtension(path.filename().u8string(), question.filters.front().extension))
         path += "." + question.filters.front().extension;
     return path;
 }
