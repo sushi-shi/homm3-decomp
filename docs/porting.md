@@ -21,13 +21,12 @@ Windows programs, built by VC6 or clang-cl (`-DHOMM3_EDITORS=ON`,
 
 ```text
 include/Platform/            the interface that the game, the resource manager and the editors call
-include/Platform/Win32Shim/  the Microsoft runtime's names
+include/text_compare.h       the order of names and texts without regard to case
 
 src/Platform/                that interface for the game (C++17): the window, clock, files, sound and movies
   Sdl3/                      the window, screen, input and sound output through SDL3
   Ffmpeg/                    Smacker, Bink and MP3 through FFmpeg
   Posix/                     files and the program's entry
-  Win32Shim/                 the runtime's functions
   System.h                   what Windows, Linux, the Mac and the browser each do in a way of their own
   Windows/                   that for Windows, and the few POSIX names MinGW-w64 lacks
   Linux/                     that for Linux
@@ -66,8 +65,7 @@ spelled, the kind of window, and what a crash leaves behind. Each folder
 defines all of it, and its `Platform.cmake` holds what the build does
 differently: libraries, compiler options, and how the program is packed.
 A new system is a new folder. A `#if` for a system belongs in none of the
-other files. Four have one: `msvcrt.h`, which stands in for the Microsoft
-runtime where there is none, the resource scripts of the two editors,
+other files. Three have one: the resource scripts of the two editors,
 where Microsoft's compiler wrote it, and the `pcx.h` of the Victor
 library, whose records hold Windows handles in the editors.
 
@@ -81,8 +79,9 @@ game and of `src/Platform/Editors/include` for the editors; the build
 puts one of the two on the include path. Files that only the game
 compiles use C++17.
 
-- [File.h](../include/Platform/File.h): `platform::openFile` and
-  `platform::resolvePath` for game paths (below).
+- [File.h](../include/Platform/File.h): `platform::openFile`,
+  `platform::resolvePath` and `platform::absolutePath` for game paths
+  (below).
 - [GzFile.h](../include/Platform/GzFile.h): `platform::openGzFile`,
   zlib's `gzopen` of a game path: saved games, maps and campaigns.
 - [Random.h](../include/Platform/Random.h): `platform::msvcRand` and
@@ -283,7 +282,7 @@ in progress and otherwise quits.
 ### Movies
 
 `SmackOpen` and `BinkOpen` receive the archive handle positioned at the
-movie, as the game passes it from its `.vid` index. The shim reads the
+movie, as the game passes it from its `.vid` index. The platform reads the
 RAD header for the numbers RAD reports (Smacker's frame count without its
 ring frame, its frame rate) and decodes with FFmpeg's `smk` and `bink`
 demuxers and decoders, into the game's 16-bit buffer: Smacker through its
@@ -369,11 +368,10 @@ The program is 64-bit. The records that maps and saved games hold keep
 the sizes and offsets of the original (`tests/record_layouts.cpp`).
 
 The game sources are compiled with `-fsigned-char
--fwrapv -fno-strict-aliasing`, Microsoft's extensions (for the `i64`
-literal suffix), and without the overflow checks distribution compilers
-add (`_FORTIFY_SOURCE`, the stack protector): the game was built without
-them, and they stop the program where its readers write past a buffer
-into the next field. The flake turns nixpkgs' `fortify` and
+-fwrapv -fno-strict-aliasing`, and without the overflow checks
+distribution compilers add (`_FORTIFY_SOURCE`, the stack protector): the
+game was built without them, and they stop the program where its readers
+write past a buffer into the next field. The flake turns nixpkgs' `fortify` and
 `stackprotector` hardening off for the same reason.
 
 The program links with `--exclude-libs,zlib.a`, so that the game's zlib
@@ -403,7 +401,8 @@ float expressions as double too; its C library is musl, not glibc.
 
 | Test | Checks |
 | --- | --- |
-| `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state; path resolution; the `stricmp` and `_fullpath` shims |
+| `platform` | `msvcRand` against the runtime's published first values for seeds 1 and 0, wrapping, per-thread state; path resolution |
+| `names` | the order of names and the absolute form of paths, against the results of the Microsoft runtime that the original called |
 | `resources` | every archive: entry count, directory CRC-32, CRC-32 over all expanded members; text tables, a palette, pictures, a font and `radar.def` |
 | `resources_repeatable` | two runs print the same bytes |
 | `gameplay` | the replays below, each run twice: the same screenshots, the same rendered sound and the same player folder (saved games, registry); then the new game's input recorded and the recording replayed, a walk heard with the music off, and the network screens, which say that no connection opens and go on (Testing) |
@@ -1296,15 +1295,14 @@ players without a crash or a hang, at 8 to 20 s of processor time an
 in-game week and with 56 to 97 MB of memory, not growing. Two runs of 45
 days with sound are the same in screenshots, sound and saves.
 
-## What is still on the shim
+## Where the game is cut from its platform
 
-Everything below still goes through the Win32 shim, which has no
-`windows.h` any more.
-
-The interfaces follow where the original developers cut the game from
-its platform. Loki's Linux port, which DotEmu's Android HD build kept
-(its symbols name the files, see `docs/reference/native-symbol-coverage.md`
-on the decomp branch), replaced three Windows files with its own:
+No header stands in for Windows or for the Microsoft runtime, and the game
+is the same source for every system. The interfaces follow where the
+original developers cut the game from its platform. Loki's Linux port,
+which DotEmu's Android HD build kept (its symbols name the files, see
+`docs/reference/native-symbol-coverage.md` on the decomp branch), replaced
+three Windows files with its own:
 `kbwin.cpp` by `kblinux.cpp` (the entry, the window, the message pump,
 the keys and the game's clock `GameTime`), `smackmgr.cpp` by
 `smackmgr_linux.cpp` (the movies) and the DirectPlay and Windows Sockets
@@ -1328,13 +1326,20 @@ The game's messages and their bytes are unchanged. Gone with DirectPlay are
 the start from an online lobby and its entry in the registry, the start
 from Mplayer.com, and DirectPlay's own windows for a modem and a cable.
 
-| Use | Where | On the port |
-| --- | --- | --- |
-| `stricmp`, `strrev`, `_fullpath`, `__min`, `__int64` and other runtime names | throughout | `msvcrt.h`, `msvcrt.cpp` |
+The original also called names of the Microsoft C runtime that the standard
+library lacks. The game now calls the standard function where that gives
+the same, and otherwise one of its own, on Windows too:
 
-These names are the C library that the game was written with, not
-Windows calls. They keep the Microsoft behaviour where the host's
-differs, and cost nothing where they are.
+| Original | Now |
+| --- | --- |
+| `stricmp`, `strcmpi`, `strnicmp` | `compareIgnoringCase` of [text_compare.h](../include/text_compare.h), in the runtime's order: only A to Z are folded, to lower case, and bytes count from 0 to 255 |
+| `_fullpath` | `platform::absolutePath` of [File.h](../include/Platform/File.h), over the game's own current folder |
+| `strrev`, `strupr` | `std::reverse`, `toupper` |
+| `__min`, `__max` | `min` and `max` of `includes.h`; `strongest` and `weakest` of [hsv.h](../include/ResourceManager/hsv.h) for the parts of a colour |
+| `strstream` | `std::ostringstream`, `std::istringstream`, `std::stringbuf` |
+
+The editors compile the shared files among these with the same functions.
+Their `absolutePath` is still `_fullpath`, in `src/Platform/Editors`.
 
 `min` and `max` are those of `includes.h` in every file. It adds templates
 for compilers other than VC6, which ranks every integer to `int`
@@ -1398,12 +1403,13 @@ Windows path needs it; each keeps the Windows behaviour.
   `src/ResourceManager`, `src/Editor/rmg*.cpp` and the headers.
 - Game paths open through `platform::openFile` (`winfile.cpp`'s text
   files, `misc.cpp`'s `FileSize`, the resource manager) and
-  `platform::openGzFile` (`gzfile.cpp`), and the POSIX `open` calls of
-  `game.cpp` and `misc.cpp` are the runtime's `_open`.
+  `platform::openGzFile` (`gzfile.cpp`), and `game.cpp` and `misc.cpp`
+  open their descriptors through `platform::openDescriptor`.
 - `gzinflatebuf.cpp` includes `<string.h>`, which VC6's `<string>` gave
   it.
 - `THeroRecord` (`hero.h`), the hero of two network messages, also has the
   original's 1170 bytes with the string of the host's library.
+- `castle.cpp` writes its 64-bit numbers with the standard suffix `LL`.
 - For libc++ the browser build keeps `std::auto_ptr`, `bind2nd` and
   `binary_function` (`_LIBCPP_ENABLE_CXX17_REMOVED_*`).
 

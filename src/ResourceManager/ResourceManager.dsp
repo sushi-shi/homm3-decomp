@@ -247,6 +247,10 @@ SOURCE=..\..\include\ResourceManager\screen.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\text_compare.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\ResourceManager\textresource.h
 # End Source File
 # Begin Source File
