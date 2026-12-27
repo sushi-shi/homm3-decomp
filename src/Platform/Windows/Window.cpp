@@ -4,6 +4,7 @@
 
 #include "FocusInput.h"
 #include "ForceMouse.h"
+#include "GamepadInput.h"
 #include "Handles.h"
 #include "Platform/Notice.h"
 
@@ -162,11 +163,13 @@ WindowHandle PLATFORM_CALL openWindow(const WindowSetup& setup)
         NULL, setup.fullScreen ? NULL : native(setup.menu), native(setup.program), NULL);
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
     startFocus(s_window, setup.procedure);
+    startGamepads(s_window);
     return windowHandle(s_window);
 }
 
 void PLATFORM_CALL destroyWindow(WindowHandle window)
 {
+    stopGamepads();
     DestroyWindow(native(window));
 }
 
@@ -183,6 +186,7 @@ bool PLATFORM_CALL handleMessage()
         return true;
     MSG message;
     if (!PeekMessageA(&message, NULL, 0, 0, PM_REMOVE)) {
+        readGamepads();
         keepFocusShown();
         return handleFocusMessage();
     }

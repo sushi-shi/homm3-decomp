@@ -16,7 +16,9 @@ lodfile\.cpp	%s (added at file offset: %u|deleted)\n	the archive writer's consol
 error\.cpp	Allocation failure\.	the text of an exception nothing shows
 remote\.cpp	game\.log	a file
 (focus|gamepad)\.cpp	Return	the name of a key, for the host
-FocusInput\.cpp	(Tab|Return|Keypad Enter|Space|Up|Down|Left|Right)	the names of keys, for Hosted/Focus.cpp
+FocusInput\.cpp	(Escape|Backspace|Tab|Return|Keypad Enter|Space|Up|Down|Left|Right|PageUp|PageDown|Delete)	the names of keys, as SDL has them
+GamepadInput\.cpp	SDL_[A-Z_]+	the names of SDL's settings
+GamepadInput\.cpp	\[homm3\] 	the debugger
 text\.cpp	<Check(Text|Spreadsheet)Resource\([^;"]*	names of sections, compared with the text files by debug builds
 resourcemanager\.cpp	(sfx|ResourceManager)	a kind of resource, and the title of the report on a missing one
 resourcemanager\.cpp	Get(Resource|Bitmap816|Bitmap24|Bitmap16|Palette|Font|Text|Spreadsheet|Sample|Sprite|Backdrop|Backdrop24)	the report on a missing resource: the function that failed

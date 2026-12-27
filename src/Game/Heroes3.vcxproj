@@ -125,6 +125,9 @@
     <ClCompile Include="..\ResourceManager\font.cpp" />
     <ClCompile Include="forcefeedback.cpp" />
     <ClCompile Include="game.cpp" />
+    <ClCompile Include="gamepad.cpp">
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="..\ResourceManager\gamecontext.cpp" />
     <ClCompile Include="gametypewindow.cpp" />
     <ClCompile Include="..\ResourceManager\genericresource.cpp" />
@@ -318,10 +321,12 @@
     <ClInclude Include="..\..\include\Game\exec.h" />
     <ClInclude Include="..\..\include\Game\findpath.h" />
     <ClInclude Include="..\..\include\Game\focus.h" />
+    <ClInclude Include="..\..\include\Game\focusitems.h" />
     <ClInclude Include="..\..\include\fixed_ints.h" />
     <ClInclude Include="..\..\include\ResourceManager\font.h" />
     <ClInclude Include="..\..\include\Game\forcefeedback.h" />
     <ClInclude Include="..\..\include\Game\game.h" />
+    <ClInclude Include="..\..\include\Game\gamepad.h" />
     <ClInclude Include="..\..\include\ResourceManager\gamecontext.h" />
     <ClInclude Include="..\..\include\Game\gametypewindow.h" />
     <ClInclude Include="..\..\include\Game\gameversion.h" />

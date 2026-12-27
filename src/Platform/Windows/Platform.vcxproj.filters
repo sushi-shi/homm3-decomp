@@ -11,7 +11,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Hosted\Controls.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\Hosted\Focus.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Hosted\Gamepad.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Clock.cpp">
@@ -33,6 +39,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="ForceFeedback.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GamepadInput.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="GzFile.cpp">
@@ -57,6 +66,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Report.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Sdl3.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Settings.cpp">
@@ -101,6 +113,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\include\Platform\ForceFeedback.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\include\Platform\Gamepad.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\include\Platform\GzFile.h">
@@ -154,6 +169,9 @@
     <ClInclude Include="..\..\..\include\Platform\Window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\Hosted\Controls.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\Hosted\Focus.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -166,6 +184,9 @@
     <ClInclude Include="ForceMouse.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="GamepadInput.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Handles.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -173,6 +194,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\PlatformTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\SDL3\SDL.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
