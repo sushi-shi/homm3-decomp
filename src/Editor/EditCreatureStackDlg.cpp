@@ -2,7 +2,6 @@
 // army editor's order: by town (the neutrals last), then level, then id. A
 // quantity outside 1..TCreatureStack::s_kMaxQuantity is pulled back into
 // that range.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <stdio.h>
@@ -31,18 +30,18 @@ bool compareCreatureType(TCreatureType lhs, TCreatureType rhs)
 
 // Insert a creature at its place in the sorted combo, its item data the
 // creature.
-static void insertCreatureType(CComboBox& combo, TCreatureType creature)
+static void insertCreatureType(dialogs::Combo& combo, TCreatureType creature)
 {
-    i32 index = combo.GetCount();
-    while (index > 0 && compareCreatureType(creature, TCreatureType(combo.GetItemData(index - 1))))
+    i32 index = combo.count();
+    while (index > 0 && compareCreatureType(creature, TCreatureType(combo.itemData(index - 1))))
         index--;
-    combo.InsertString(index, akCreatureTypeTraits[creature].m_name);
-    combo.SetItemData(index, creature);
+    combo.insert(index, akCreatureTypeTraits[creature].m_name);
+    combo.setItemData(index, creature);
 }
 
-TEditCreatureStackDlg::TEditCreatureStackDlg(CWnd* pParent, EGameVersion mapVersion,
+TEditCreatureStackDlg::TEditCreatureStackDlg(EGameVersion mapVersion,
                                              const std::bitset<kNumCreatureTypes>& abAllowedCreature)
-    : CDialog(TEditCreatureStackDlg::IDD, pParent),
+    : Dialog(TEditCreatureStackDlg::IDD),
       _m_mapVersion(mapVersion),
       _m_abAllowedCreature(abAllowedCreature)
 {
@@ -50,71 +49,50 @@ TEditCreatureStackDlg::TEditCreatureStackDlg(CWnd* pParent, EGameVersion mapVers
     while (akCreatureTypeTraits[creature].level < 0 || !_m_abAllowedCreature[creature])
         creature++;
     _m_stack = TCreatureStack(TCreatureType(creature), 1);
+    onFocusLost(IDC_STACK_QUANTITY_EDIT, &TEditCreatureStackDlg::OnKillFocusQuantityEdit);
 }
 
-TEditCreatureStackDlg::TEditCreatureStackDlg(CWnd* pParent, const TCreatureStack& stack, EGameVersion mapVersion,
+TEditCreatureStackDlg::TEditCreatureStackDlg(const TCreatureStack& stack, EGameVersion mapVersion,
                                              const std::bitset<kNumCreatureTypes>& abAllowedCreature)
-    : CDialog(TEditCreatureStackDlg::IDD, pParent),
+    : Dialog(TEditCreatureStackDlg::IDD),
       _m_stack(stack),
       _m_mapVersion(mapVersion),
       _m_abAllowedCreature(abAllowedCreature)
 {
     _m_abAllowedCreature[_m_stack.getCreatureType()] = true;
+    onFocusLost(IDC_STACK_QUANTITY_EDIT, &TEditCreatureStackDlg::OnKillFocusQuantityEdit);
 }
 
-void TEditCreatureStackDlg::DoDataExchange(CDataExchange* pDX)
+void TEditCreatureStackDlg::onInit()
 {
-    DDX_Control(pDX, IDC_STACK_QUANTITY_SPIN, _m_quantitySpin);
-    DDX_Control(pDX, IDC_STACK_QUANTITY_EDIT, _m_quantityEdit);
-    DDX_Control(pDX, IDC_TYPE_COMBO, _m_typeCombo);
-}
-
-BEGIN_MESSAGE_MAP(TEditCreatureStackDlg, CDialog)
-    ON_WM_CREATE()
-    ON_EN_KILLFOCUS(IDC_STACK_QUANTITY_EDIT, OnKillFocusQuantityEdit)
-END_MESSAGE_MAP()
-
-int TEditCreatureStackDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(kEditCreatureStackCaptionStr);
-    return 0;
-}
-
-BOOL TEditCreatureStackDlg::OnInitDialog()
-{
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    GetDlgItem(IDC_TYPE_STATIC)->SetWindowText(SEditCreatureStackDlgText::kTypeStaticStr);
-    GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SEditCreatureStackDlgText::kQuantityStaticStr);
-    CDialog::OnInitDialog();
+    setText(kEditCreatureStackCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(ID_HELP).setText(kHelpStr);
+    control(IDC_TYPE_STATIC).setText(SEditCreatureStackDlgText::kTypeStaticStr);
+    control(IDC_QUANTITY_STATIC).setText(SEditCreatureStackDlgText::kQuantityStaticStr);
+    Dialog::onInit();
     u32 numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
     for (u32 creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0 && _m_abAllowedCreature[creature])
             insertCreatureType(_m_typeCombo, TCreatureType(creature));
     }
     i32 index = 0;
-    while (_m_typeCombo.GetItemData(index) != _m_stack.getCreatureType())
+    while (_m_typeCombo.itemData(index) != _m_stack.getCreatureType())
         index++;
-    _m_typeCombo.SetCurSel(index);
-    _m_quantityEdit.LimitText(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
-    CString text;
-    text.Format("%d", _m_stack.getQuantity());
-    _m_quantityEdit.SetWindowText(text);
-    _m_quantitySpin.SetRange(1, TCreatureStack::s_kMaxQuantity);
-    return TRUE;
+    _m_typeCombo.select(index);
+    _m_quantityEdit.setLimit(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
+    _m_quantityEdit.setText(std::to_string(_m_stack.getQuantity()));
+    _m_quantitySpin.setRange(1, TCreatureStack::s_kMaxQuantity);
 }
 
-void TEditCreatureStackDlg::OnOK()
+void TEditCreatureStackDlg::onOK()
 {
-    CDialog::OnOK();
-    TCreatureType creature = TCreatureType(_m_typeCombo.GetItemData(_m_typeCombo.GetCurSel()));
+    Dialog::onOK();
+    TCreatureType creature = TCreatureType(_m_typeCombo.itemData(_m_typeCombo.selected()));
     i32 quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
+    std::string text = _m_quantityEdit.text();
+    sscanf(text.c_str(), "%d", &quantity);
     quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
     _m_stack = TCreatureStack(creature, quantity);
 }
@@ -124,12 +102,10 @@ void TEditCreatureStackDlg::OnOK()
 void TEditCreatureStackDlg::OnKillFocusQuantityEdit()
 {
     i32 quantity = 0;
-    CString text;
-    _m_quantityEdit.GetWindowText(text);
-    sscanf(text, "%d", &quantity);
+    std::string text = _m_quantityEdit.text();
+    sscanf(text.c_str(), "%d", &quantity);
     if (quantity <= 0 || quantity > TCreatureStack::s_kMaxQuantity) {
         quantity = ::clamp(1, quantity, i32(TCreatureStack::s_kMaxQuantity));
-        text.Format("%d", quantity);
-        _m_quantityEdit.SetWindowText(text);
+        _m_quantityEdit.setText(std::to_string(quantity));
     }
 }

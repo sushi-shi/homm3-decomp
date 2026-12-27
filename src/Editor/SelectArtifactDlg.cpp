@@ -1,7 +1,6 @@
 // The artifact picker. Restoration of Erathia maps offer 127 artifacts,
 // Armageddon's Blade maps 129 and Shadow of Death maps all 144. OK needs a
 // selection; a double click picks the clicked artifact.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include "artifact.h"
@@ -9,42 +8,24 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/SelectArtifactDlg.h"
 
-TSelectArtifactDlg::TSelectArtifactDlg(CWnd* pParent, EGameVersion mapVersion, i32 artifact)
-    : CDialog(TSelectArtifactDlg::IDD, pParent),
+TSelectArtifactDlg::TSelectArtifactDlg(EGameVersion mapVersion, i32 artifact)
+    : Dialog(TSelectArtifactDlg::IDD),
       _m_mapVersion(mapVersion),
       _m_artifact(artifact)
 {
-}
-
-void TSelectArtifactDlg::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_ARTIFACT_LIST, _m_artifactList);
-    DDX_Control(pDX, IDOK, _m_okButton);
-}
-
-BEGIN_MESSAGE_MAP(TSelectArtifactDlg, CDialog)
-    ON_WM_CREATE()
-    ON_LBN_SELCHANGE(IDC_ARTIFACT_LIST, OnSelChangeArtifactList)
-    ON_LBN_SELCANCEL(IDC_ARTIFACT_LIST, OnSelCancelArtifactList)
-    ON_LBN_DBLCLK(IDC_ARTIFACT_LIST, OnDblClkArtifactList)
-END_MESSAGE_MAP()
-
-int TSelectArtifactDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(kSelectArtifactCaptionStr);
-    return 0;
+    onSelect(IDC_ARTIFACT_LIST, &TSelectArtifactDlg::OnSelChangeArtifactList);
+    onDoubleClick(IDC_ARTIFACT_LIST, &TSelectArtifactDlg::OnDblClkArtifactList);
 }
 
 // List the artifacts, each item's data its artifact, and select and scroll
 // to the current one; with none, OK starts disabled.
-BOOL TSelectArtifactDlg::OnInitDialog()
+void TSelectArtifactDlg::onInit()
 {
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
-    GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
-    CDialog::OnInitDialog();
+    setText(kSelectArtifactCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDCANCEL).setText(kCancelStr);
+    control(ID_HELP).setText(kHelpStr);
+    Dialog::onInit();
     i32 numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)
         numArtifacts = kNumArtifacts;
@@ -53,40 +34,34 @@ BOOL TSelectArtifactDlg::OnInitDialog()
     for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled
             && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
-            i32 index = _m_artifactList.AddString(akArtifactTraits[artifact].m_name);
-            _m_artifactList.SetItemData(index, artifact);
+            i32 index = _m_artifactList.add(akArtifactTraits[artifact].m_name);
+            _m_artifactList.setItemData(index, artifact);
         }
     }
     if (_m_artifact != eArtifactNone) {
         i32 index = 0;
-        while (i32(_m_artifactList.GetItemData(index)) != _m_artifact)
+        while (i32(_m_artifactList.itemData(index)) != _m_artifact)
             index++;
-        _m_artifactList.SetCurSel(index);
-        _m_artifactList.SetTopIndex(index);
+        _m_artifactList.select(index);
+        _m_artifactList.setTop(index);
     } else {
-        _m_okButton.EnableWindow(FALSE);
+        _m_okButton.enable(false);
     }
-    return TRUE;
 }
 
-void TSelectArtifactDlg::OnOK()
+void TSelectArtifactDlg::onOK()
 {
-    CDialog::OnOK();
-    _m_artifact = _m_artifactList.GetItemData(_m_artifactList.GetCurSel());
+    Dialog::onOK();
+    _m_artifact = _m_artifactList.itemData(_m_artifactList.selected());
 }
 
 void TSelectArtifactDlg::OnSelChangeArtifactList()
 {
-    _m_okButton.EnableWindow(TRUE);
-}
-
-void TSelectArtifactDlg::OnSelCancelArtifactList()
-{
-    _m_okButton.EnableWindow(FALSE);
+    _m_okButton.enable();
 }
 
 void TSelectArtifactDlg::OnDblClkArtifactList()
 {
-    if (_m_artifactList.GetCurSel() != LB_ERR)
-        OnOK();
+    if (_m_artifactList.selected() != -1)
+        onOK();
 }
