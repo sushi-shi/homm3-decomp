@@ -47,13 +47,15 @@ public:
         m_at = at;
     }
 
-    void button(bool down, Uint8 which = SDL_BUTTON_LEFT)
+    // clicks: 2 for the second press of a double click, which SDL counts.
+    void button(bool down, Uint8 which = SDL_BUTTON_LEFT, Uint8 clicks = 1)
     {
         SDL_Event event{};
         event.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
         event.button.windowID = m_id;
         event.button.button = which;
         event.button.down = down;
+        event.button.clicks = clicks;
         event.button.x = m_at.x;
         event.button.y = m_at.y;
         SDL_PushEvent(&event);
@@ -75,6 +77,15 @@ public:
         point(at);
         button(true, which);
         button(false, which);
+    }
+
+    // Where the pointer is.
+    void doubleClick()
+    {
+        button(true);
+        button(false);
+        button(true, SDL_BUTTON_LEFT, 2);
+        button(false, SDL_BUTTON_LEFT, 2);
     }
 
     void wheel(float up)

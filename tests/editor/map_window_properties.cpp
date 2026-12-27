@@ -22,7 +22,7 @@ namespace {
 
 using dialogs::Dialog;
 using dialogs::press;
-using dialogs::turnTo;
+using dialogs::turnToPage;
 using map_test::check;
 using map_test::checkSame;
 using map_window::Edit;
@@ -64,14 +64,14 @@ TPrimarySkill g_skill;
 
 const std::vector<Kind> kKinds = {
     kindOf<TNonRandomHero>("a hero", [](const TGameMap&, const TNonRandomHero& hero) { return hero.getPatrol() != 10; },
-                           [](Dialog& front) { choosePatrol(turnTo(front, IDD_HERO_PROPS_GENERAL)); },
+                           [](Dialog& front) { choosePatrol(turnToPage(front, IDD_HERO_PROPS_GENERAL)); },
                            [](TNonRandomHero& hero) { hero.setPatrol(10); }),
     kindOf<TRandomHero>("a random hero", [](const TGameMap&, const TRandomHero& hero) { return hero.getPatrol() != 10; },
-                        [](Dialog& front) { choosePatrol(turnTo(front, IDD_RANDOM_HERO_PROPS_GENERAL)); },
+                        [](Dialog& front) { choosePatrol(turnToPage(front, IDD_RANDOM_HERO_PROPS_GENERAL)); },
                         [](TRandomHero& hero) { hero.setPatrol(10); }),
     kindOf<TPrison>("a prisoner", [](const TGameMap&, const TPrison& hero) { return !hero.getBCustomName(); },
                     [](Dialog& front) {
-                        Dialog& page = turnTo(front, IDD_PRISON_PROPS_GENERAL);
+                        Dialog& page = turnToPage(front, IDD_PRISON_PROPS_GENERAL);
                         press(page, IDC_CUSTOMIZE_NAME_CHECK);
                         dialogs::type(page, IDC_NAME_EDIT, "Sir Bors");
                     },
@@ -87,7 +87,7 @@ const std::vector<Kind> kKinds = {
                              [](THeroPlaceholder& hero) { hero.setPowerRank(7); }),
     kindOf<TTown>("a town", [](const TGameMap&, const TTown& town) { return !town.getBCustomName(); },
                   [](Dialog& front) {
-                      Dialog& page = turnTo(front, IDD_TOWN_PROPS_GENERAL);
+                      Dialog& page = turnToPage(front, IDD_TOWN_PROPS_GENERAL);
                       press(page, IDC_CUSTOMIZE_CHECK);
                       dialogs::type(page, IDC_NAME_EDIT, "Camelot");
                   },
@@ -229,12 +229,7 @@ void tryOne(dialogs::WindowPainter& window, const Kind& kind, const std::string&
         session.point(pixel->x / 32, pixel->y / 32, pixel->x % 32 - 16, pixel->y % 32 - 16);
     };
     const auto doubleClick = [&session, point] {
-        // Not the third click of one before.
-        session.then([] { SDL_Delay(400); }).then(point).then([&session] {
-            for (const bool down : { true, false, true, false })
-                session.hand().button(down);
-        });
-        session.then([] {});
+        session.then(point).then([&session] { session.hand().doubleClick(); }).then([] {});
     };
     const auto close = [&session, &kind, place](i32 button) {
         session.answer([&session, &kind, place, button](Dialog& front) {

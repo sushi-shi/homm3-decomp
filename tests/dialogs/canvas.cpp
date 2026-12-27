@@ -125,14 +125,32 @@ void checkCanvas(WindowPainter& window, const std::string& folder)
     });
     hand.then([&] {
         hears("wheel -2", "the wheel turns");
-        hand.button(true);
-        hand.button(false);
-        hand.button(true);
-        hand.button(false);
+        hand.doubleClick();
     });
     hand.then([] {});
     hand.then([&] {
         hears("down 0; up 0; free; twice; up 0", "a double click");
+        hand.click(corner());
+        hand.click(corner());
+    });
+    hand.then([] {});
+    hand.then([&] {
+        hears("at 0,0; down 0; up 0; free; down 0; up 0; free", "two clicks, which SDL counts as such");
+        hand.button(true);
+        hand.button(false);
+    });
+    hand.then([&] {
+        // As if the pictures were slow.
+        SDL_Delay(600);
+        hand.button(true, SDL_BUTTON_LEFT, 2);
+        hand.button(false);
+    });
+    hand.then([&] {
+        hears("down 0; up 0; free; twice; up 0", "a double click in two pictures");
+        point(30, 40);
+    });
+    hand.then([&] {
+        area.take();
         hand.hold(SDLK_LCTRL, true, SDL_KMOD_LCTRL);
         hand.button(true, SDL_BUTTON_RIGHT);
     });

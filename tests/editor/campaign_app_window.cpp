@@ -135,9 +135,8 @@ private:
         });
         m_hand.then([this] {
             check(m_desktop.contextMenu() == nullptr, "which Escape closes");
-            const SDL_FPoint at = pixelOf(m_scenario);
-            m_hand.click(at);
-            m_hand.click(at);
+            m_hand.point(pixelOf(m_scenario));
+            m_hand.doubleClick();
         });
         m_hand.then([this] {
             checkEqual(front().text(), kScenarioPropsSheetCaptionStr, "a double click opens the scenario's properties");

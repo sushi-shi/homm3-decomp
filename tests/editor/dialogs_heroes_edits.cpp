@@ -153,7 +153,7 @@ bool isUsable(const Dialog& dialog, i32 id) { return dialog.control(id).isUsable
 // Without a creature a custom army holds OK off.
 void editCreatures(Dialog& front)
 {
-    Page& page = turnTo(front, IDD_HERO_PROPS_CREATURES);
+    Page& page = turnToPage(front, IDD_HERO_PROPS_CREATURES);
     Dialog& army = page.get<Dialog>(IDD_ARMY);
     expect(!isUsable(army, IDC_TYPE_COMBO1), "an army that is not custom cannot be changed");
     press(page, IDC_CUSTOMIZE_CHECK);
@@ -338,12 +338,12 @@ void checkVersion(Dialog& front, EGameVersion version)
 {
     const bool ab = version >= GAME_VERSION_AB;
     const bool sod = version >= GAME_VERSION_SOD;
-    Page& general = turnTo(front, front.find(IDD_HERO_PROPS_GENERAL) ? IDD_HERO_PROPS_GENERAL : IDD_PRISON_PROPS_GENERAL);
+    Page& general = turnToPage(front, front.find(IDD_HERO_PROPS_GENERAL) ? IDD_HERO_PROPS_GENERAL : IDD_PRISON_PROPS_GENERAL);
     checkEqual(isUsable(general, IDC_FEMALE_RADIO), ab, "a gender");
-    checkEqual(isUsable(turnTo(front, IDD_HERO_PROPS_BIOGRAPHY), IDC_CUSTOM_BIOGRAPHY_CHECK), ab, "a biography");
-    checkEqual(isUsable(turnTo(front, IDD_HERO_PROPS_SPELLS), IDC_CUSTOM_SPELLS_CHECK), ab, "spells");
-    checkEqual(isUsable(turnTo(front, IDD_HERO_PROPS_PRI_SKILLS), IDC_CUSTOMIZE_CHECK), sod, "primary skills");
-    const Page& creatures = turnTo(front, IDD_HERO_PROPS_CREATURES);
+    checkEqual(isUsable(turnToPage(front, IDD_HERO_PROPS_BIOGRAPHY), IDC_CUSTOM_BIOGRAPHY_CHECK), ab, "a biography");
+    checkEqual(isUsable(turnToPage(front, IDD_HERO_PROPS_SPELLS), IDC_CUSTOM_SPELLS_CHECK), ab, "spells");
+    checkEqual(isUsable(turnToPage(front, IDD_HERO_PROPS_PRI_SKILLS), IDC_CUSTOMIZE_CHECK), sod, "primary skills");
+    const Page& creatures = turnToPage(front, IDD_HERO_PROPS_CREATURES);
     checkEqual(itemWith(creatures.get<Dialog>(IDD_ARMY), IDC_TYPE_COMBO1, eCreaturePixie) != -1, ab, "pixies");
 }
 
@@ -361,12 +361,12 @@ General editIdentity(Dialog& front, Page& page, const TGameMap& map)
     general.hero = THeroID(identity.itemData(identity.selected()));
     const THeroPrototype& definition = map.getHeroPrototype(general.hero);
     checkEqual(textOf(page, IDC_NAME_EDIT), definition.getName(), "the name of the hero");
-    checkEqual(textOf(turnTo(front, IDD_HERO_PROPS_BIOGRAPHY), IDC_BIOGRAPHY_EDIT).empty(),
+    checkEqual(textOf(turnToPage(front, IDD_HERO_PROPS_BIOGRAPHY), IDC_BIOGRAPHY_EDIT).empty(),
                definition.getBiography().empty(), "its biography");
-    const Dialog& attack = turnTo(front, IDD_HERO_PROPS_PRI_SKILLS).get<Dialog>(IDD_PRIMARY_SKILLS);
+    const Dialog& attack = turnToPage(front, IDD_HERO_PROPS_PRI_SKILLS).get<Dialog>(IDD_PRIMARY_SKILLS);
     checkEqual(textOf(attack, IDC_ATTACK_EDIT), std::to_string(definition.getPrimarySkills()[ePriSkillAttack]),
                "its attack");
-    turnTo(front, page.id());
+    turnToPage(front, page.id());
 
     press(page, IDC_CUSTOMIZE_NAME_CHECK);
     expect(page.control(IDC_NAME_EDIT).hasFocus() && textOf(page, IDC_NAME_EDIT).empty(), "a name to type");
@@ -421,30 +421,30 @@ Edited editHero(Dialog& front, Script& script, Page& page, const TGameMap& map)
     edited.general = editIdentity(front, page, map);
     if (version >= GAME_VERSION_AB) {
         press(page, IDC_FEMALE_RADIO);
-        Page& biography = turnTo(front, IDD_HERO_PROPS_BIOGRAPHY);
+        Page& biography = turnToPage(front, IDD_HERO_PROPS_BIOGRAPHY);
         press(biography, IDC_CUSTOM_BIOGRAPHY_CHECK);
         type(biography, IDC_BIOGRAPHY_EDIT, "Born.\r\nLived.");
         press(biography, IDC_CUSTOM_BIOGRAPHY_CHECK);
         press(biography, IDC_CUSTOM_BIOGRAPHY_CHECK);
         checkEqual(textOf(biography, IDC_BIOGRAPHY_EDIT), "Born.\r\nLived.", "a custom biography is kept");
-        Page& spells = turnTo(front, IDD_HERO_PROPS_SPELLS);
+        Page& spells = turnToPage(front, IDD_HERO_PROPS_SPELLS);
         press(spells, IDC_CUSTOM_SPELLS_CHECK);
         edited.spells = editSpells(spells.get<Dialog>(IDD_SPELLS), version);
     }
     editCreatures(front);
     if (version >= GAME_VERSION_SOD) {
-        Page& primary = turnTo(front, IDD_HERO_PROPS_PRI_SKILLS);
+        Page& primary = turnToPage(front, IDD_HERO_PROPS_PRI_SKILLS);
         press(primary, IDC_CUSTOMIZE_CHECK);
         editPrimarySkills(primary.get<Dialog>(IDD_PRIMARY_SKILLS));
         press(primary, IDC_CUSTOMIZE_CHECK);
         press(primary, IDC_CUSTOMIZE_CHECK);
     }
-    Page& secondary = turnTo(front, IDD_HERO_PROPS_SEC_SKILLS);
+    Page& secondary = turnToPage(front, IDD_HERO_PROPS_SEC_SKILLS);
     press(secondary, IDC_CUSTOMIZE_CHECK);
     editSecondarySkills(secondary.get<Dialog>(IDD_SECONDARY_SKILLS));
     press(secondary, IDC_CUSTOMIZE_CHECK);
     press(secondary, IDC_CUSTOMIZE_CHECK);
-    Page& artifacts = turnTo(front, IDD_HERO_PROPS_ARTIFACTS);
+    Page& artifacts = turnToPage(front, IDD_HERO_PROPS_ARTIFACTS);
     press(artifacts, IDC_CUSTOMIZE_CHECK);
     edited.artifacts = editArtifacts(front, artifacts.get<Dialog>(IDD_ARTIFACTS), script);
     press(artifacts, IDC_CUSTOMIZE_CHECK);
@@ -481,7 +481,7 @@ void editHeroes(EGameVersion version)
               [id](TGameMap& of) { return std::make_unique<TNonRandomHeroPropsSheet>(&of, false, id, true); },
               [&](Dialog& front, Script& script) {
                   checkVersion(front, version);
-                  Page& page = turnTo(front, IDD_HERO_PROPS_GENERAL);
+                  Page& page = turnToPage(front, IDD_HERO_PROPS_GENERAL);
                   checkEqual(textOf(page, IDC_CLASS_NAME_STATIC), THero::s_akClassTraits[eClassKnight].m_name, "the class");
                   chooseWith(page, IDC_PLAYER_COMBO, 2);
                   edited = editHero(front, script, page, map);
@@ -495,10 +495,10 @@ void editHeroes(EGameVersion version)
     Desktop desktop(script, kMapEditorResources);
     TNonRandomHeroPropsSheet sheet(&map, false, id, true);
     script.then([&](Dialog& front) {
-        const Page& general = turnTo(front, IDD_HERO_PROPS_GENERAL);
+        const Page& general = turnToPage(front, IDD_HERO_PROPS_GENERAL);
         checkEqual(textOf(general, IDC_NAME_EDIT), "Sir Bors", "the name again");
         checkEqual(textOf(general, IDC_EXPERIENCE_COMBO), "4711", "the experience again");
-        const Dialog& army = turnTo(front, IDD_HERO_PROPS_CREATURES).get<Dialog>(IDD_ARMY);
+        const Dialog& army = turnToPage(front, IDD_HERO_PROPS_CREATURES).get<Dialog>(IDD_ARMY);
         checkEqual(textOf(army, IDC_QTY_EDIT2), "5", "the army again");
         press(front, IDOK);
     });
@@ -510,7 +510,7 @@ void editHeroes(EGameVersion version)
               [prison](TGameMap& of) { return std::make_unique<TPrisonPropsSheet>(&of, false, prison); },
               [&](Dialog& front, Script& nested) {
                   checkVersion(front, version);
-                  Page& page = turnTo(front, IDD_PRISON_PROPS_GENERAL);
+                  Page& page = turnToPage(front, IDD_PRISON_PROPS_GENERAL);
                   Combo& classes = page.get<Combo>(IDC_CLASS_COMBO);
                   checkEqual(itemWith(page, IDC_CLASS_COMBO, eClassPlaneswalker) != -1, version >= GAME_VERSION_AB,
                              "Conflux heroes");
@@ -532,13 +532,13 @@ void editRandomHero()
     editTwice("a random hero", map,
               [id](TGameMap& of) { return std::make_unique<TRandomHeroPropsSheet>(&of, false, id, true); },
               [](Dialog& front, Script&) {
-                  Page& page = turnTo(front, IDD_RANDOM_HERO_PROPS_GENERAL);
+                  Page& page = turnToPage(front, IDD_RANDOM_HERO_PROPS_GENERAL);
                   chooseWith(page, IDC_PLAYER_COMBO, 0);
                   checkEqual(textOf(page, IDC_EXPERIENCE_COMBO), "0", "no experience");
                   press(page, IDC_CUSTOMIZE_EXPERIENCE_CHECK);
                   type(page, IDC_EXPERIENCE_COMBO, "1500");
                   chooseWith(page, IDC_PATROL_COMBO, 0);
-                  Page& creatures = turnTo(front, IDD_HERO_PROPS_CREATURES);
+                  Page& creatures = turnToPage(front, IDD_HERO_PROPS_CREATURES);
                   press(creatures, IDC_CUSTOMIZE_CHECK);
                   chooseWith(creatures.get<Dialog>(IDD_ARMY), IDC_TYPE_COMBO7, akRandomCreatureTraits[3].m_creatureType);
               });
@@ -563,7 +563,7 @@ void editVisitingHero()
     editTwice("a visiting hero", map,
               [town](TGameMap& of) { return std::make_unique<TNonRandomHeroPropsSheet>(&of, false, town, false); },
               [](Dialog& front, Script&) {
-                  Page& page = turnTo(front, IDD_HERO_PROPS_GENERAL);
+                  Page& page = turnToPage(front, IDD_HERO_PROPS_GENERAL);
                   checkEqual(page.get<Combo>(IDC_PLAYER_COMBO).count(), 1, "no other owner");
                   chooseWith(page, IDC_PATROL_COMBO, 10);
               });
@@ -622,7 +622,7 @@ void editDefinition()
     Artifacts artifacts = {};
     std::bitset<kNumSpells> spells;
     editTwice("a hero's definition", map, make, [&](Dialog& front, Script& script) {
-        Page& page = turnTo(front, IDD_HERO_PROTOTYPE_PROPS_GENERAL);
+        Page& page = turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_GENERAL);
         checkEqual(textOf(page, IDC_CLASS_NAME_STATIC), THero::s_akClassTraits[eClassCleric].m_name, "the class");
         type(page, IDC_NAME_EDIT, "");
         expect(!front.control(IDOK).isEnabled(), "a blank name holds OK off");
@@ -638,12 +638,12 @@ void editDefinition()
         expect(!front.control(IDOK).isEnabled(), "somebody must be able to hire the hero");
         press(page, IDC_EVENT_PLAYER2_CHECK);
         expect(front.control(IDOK).isEnabled(), "one player is enough");
-        type(turnTo(front, IDD_HERO_PROTOTYPE_PROPS_BIOGRAPHY), IDC_BIOGRAPHY_EDIT, "One\r\nTwo");
-        editPrimarySkills(turnTo(front, IDD_HERO_PROTOTYPE_PROPS_PRI_SKILLS).get<Dialog>(IDD_PRIMARY_SKILLS));
-        editSecondarySkills(turnTo(front, IDD_HERO_PROTOTYPE_PROPS_SEC_SKILLS).get<Dialog>(IDD_SECONDARY_SKILLS));
+        type(turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_BIOGRAPHY), IDC_BIOGRAPHY_EDIT, "One\r\nTwo");
+        editPrimarySkills(turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_PRI_SKILLS).get<Dialog>(IDD_PRIMARY_SKILLS));
+        editSecondarySkills(turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_SEC_SKILLS).get<Dialog>(IDD_SECONDARY_SKILLS));
         artifacts = editArtifacts(
-            front, turnTo(front, IDD_HERO_PROTOTYPE_PROPS_ARTIFACTS).get<Dialog>(IDD_ARTIFACTS), script);
-        spells = editSpells(turnTo(front, IDD_HERO_PROTOTYPE_PROPS_SPELLS).get<Dialog>(IDD_SPELLS), GAME_VERSION_SOD);
+            front, turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_ARTIFACTS).get<Dialog>(IDD_ARTIFACTS), script);
+        spells = editSpells(turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_SPELLS).get<Dialog>(IDD_SPELLS), GAME_VERSION_SOD);
     });
     const THeroPrototype& definition = map.getHeroPrototype(hero);
     checkEqual(definition.getName(), "Abbot", "the name");
@@ -761,7 +761,7 @@ void combineArtifacts()
     TGameMap map = makeMap(GAME_VERSION_SOD);
     THeroPrototypePropsSheet sheet(map, THeroID(0));
     script.then([&script](Dialog& front) {
-        Dialog& panel = turnTo(front, IDD_HERO_PROTOTYPE_PROPS_ARTIFACTS).get<Dialog>(IDD_ARTIFACTS);
+        Dialog& panel = turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_ARTIFACTS).get<Dialog>(IDD_ARTIFACTS);
         TArtifactsDlg& artifacts = dynamic_cast<TArtifactsDlg&>(panel);
         THeroPrototype::TArtifactContainer container;
         // The Angelic Alliance: a sword that needs the head, the neck, the
@@ -798,7 +798,7 @@ void showRetailBugs()
     map.setHeroPrototype(hired, definition);
     THeroPrototypePropsSheet sheet(map, hired);
     script.then([](Dialog& front) {
-        Page& page = turnTo(front, IDD_HERO_PROTOTYPE_PROPS_GENERAL);
+        Page& page = turnToPage(front, IDD_HERO_PROTOTYPE_PROPS_GENERAL);
         expect(front.control(IDOK).isEnabled(), "retail bug: OK for a hero whom nobody can hire");
         press(page, IDC_EVENT_PLAYER1_CHECK);
         press(page, IDC_EVENT_PLAYER1_CHECK);
@@ -816,14 +816,14 @@ void showRetailBugs()
     hero.setBCustomArmy(true);
     TNonRandomHeroPropsSheet heroSheet(&map, false, id, true);
     script.then([](Dialog& front) {
-        Page& creatures = turnTo(front, IDD_HERO_PROPS_CREATURES);
+        Page& creatures = turnToPage(front, IDD_HERO_PROPS_CREATURES);
         Dialog& army = creatures.get<Dialog>(IDD_ARMY);
         expect(front.control(IDOK).isEnabled(), "retail bug: OK for a custom army without creatures");
         chooseWith(army, IDC_TYPE_COMBO1, eCreaturePikeman);
         chooseWith(army, IDC_TYPE_COMBO1, eCreatureNone);
         expect(front.control(IDOK).isEnabled(), "retail bug: and again");
 
-        Page& spells = turnTo(front, IDD_HERO_PROPS_SPELLS);
+        Page& spells = turnToPage(front, IDD_HERO_PROPS_SPELLS);
         press(spells, IDC_CUSTOM_SPELLS_CHECK);
         toggle(spells.get<Dialog>(IDD_SPELLS), IDC_SPELLS_LIST, 0);
         press(spells, IDC_CUSTOM_SPELLS_CHECK);
@@ -831,7 +831,7 @@ void showRetailBugs()
         checkEqual(spells.get<Dialog>(IDD_SPELLS).get<CheckList>(IDC_SPELLS_LIST).check(0), 0,
                    "retail bug: the custom spells are gone");
 
-        Page& general = turnTo(front, IDD_HERO_PROPS_GENERAL);
+        Page& general = turnToPage(front, IDD_HERO_PROPS_GENERAL);
         const Combo& identity = general.get<Combo>(IDC_IDENTITY_COMBO);
         choose(general, IDC_IDENTITY_COMBO, identity.selected() == 0 ? 1 : 0);
         checkEqual(textOf(general, IDC_EXPERIENCE_COMBO), "0", "the experience of another hero");

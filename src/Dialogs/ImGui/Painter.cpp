@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <deque>
 #include <filesystem>
 #include <mutex>
 #include <optional>
@@ -62,6 +63,8 @@ class ImGuiPainter final : public WindowPainter {
 public:
     ImGuiPainter(const std::string& title, WindowSize size) : m_size(size)
     {
+        // As near to each other as the clicks of a double click are on Windows.
+        SDL_SetHint(SDL_HINT_MOUSE_DOUBLE_CLICK_RADIUS, "4");
         if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
             throw failure("no video");
         const float density = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
@@ -137,6 +140,7 @@ public:
         else
             ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;
         beginPicture();
+        countClicks();
         m_controls->beginFrame();
         m_places.clear();
         if (desktop.mainWindow())
@@ -357,6 +361,10 @@ private:
             m_controls->act(nullptr, [&main = *desktop.mainWindow(), path = std::string(event.drop.data)] {
                 main.onFileDropped(path);
             });
+        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT)
+            m_clicks.push_back(event.button.clicks);
+        if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST)
+            m_clicks.clear();
         // A slow picture sees a key only after Ctrl is up again.
         if (event.type == SDL_EVENT_KEY_DOWN)
             m_keyModifiers = (event.key.mod & SDL_KMOD_SHIFT ? u32{ kShift } : 0)
@@ -366,6 +374,21 @@ private:
         // has without Shift.
         if (event.type == SDL_EVENT_KEY_DOWN && !(event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)))
             m_letters.push_back(event.key.key);
+    }
+
+    // SDL counts the clicks at a place by the times of its events. Dear ImGui
+    // has the times of the pictures, and slow ones would take a double click for
+    // two. It gets its clicks one in each picture.
+    void countClicks()
+    {
+        ImGuiIO& io = ImGui::GetIO();
+        if (!io.MouseClicked[ImGuiMouseButton_Left] || m_clicks.empty())
+            return;
+        const bool twice = m_clicks.front() > 0 && m_clicks.front() % 2 == 0;
+        m_clicks.pop_front();
+        io.MouseDoubleClicked[ImGuiMouseButton_Left] = twice;
+        io.MouseClickedCount[ImGuiMouseButton_Left] = twice ? 2 : 1;
+        io.MouseClickedLastCount[ImGuiMouseButton_Left] = twice ? 2 : 1;
     }
 
     // --- Keys ---------------------------------------------------------------------
@@ -748,6 +771,9 @@ private:
     std::map<u32, Place> m_places;
     // The letters pressed since the last picture, as SDL's keys.
     std::vector<u32> m_letters;
+    // What SDL counted at each press of the left button that Dear ImGui has not
+    // shown yet.
+    std::deque<i32> m_clicks;
     // Those of the last key that went down.
     u32 m_keyModifiers = 0;
     bool m_menuOpen = false;

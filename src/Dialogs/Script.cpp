@@ -96,7 +96,7 @@ void step(Dialog& dialog, i32 id, i32 step)
     usable<Spin>(dialog, id).step(step);
 }
 
-Page& turnTo(Dialog& sheet, i32 id)
+Page& turnToPage(Dialog& sheet, i32 id)
 {
     const std::vector<Page*>& pages = dynamic_cast<Sheet&>(sheet).pages();
     const auto page = std::find_if(pages.begin(), pages.end(), [id](const Page* candidate) { return candidate->id() == id; });

@@ -120,8 +120,7 @@ void obstacles(Session& session, Edit& edit)
                  [&] {
                      session.command(ID_TOOLS_OBSTACLES_BORDERED_AREA_FILL).drag({ TCell(8, 5), TCell(19, 15) });
                      session.command(ID_TOOLS_OBSTACLES_ERASE_2X2).drag({ TCell(12, 9) });
-                     // The strokes have an undo of their own. A press where the
-                     // last one was would be a double click, which paints nothing.
+                     // The strokes have an undo of their own.
                      session.command(ID_TOOLS_OBSTACLES_AREA_4X4).drag({ TCell(15, 9) }).command(ID_EDIT_UNDO);
                      session.command(ID_EDIT_UNDO).command(ID_EDIT_UNDO).command(ID_EDIT_REDO).command(ID_EDIT_REDO);
                      session.command(ID_TOOLS_OBSTACLES_PLACE);
