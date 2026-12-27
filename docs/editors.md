@@ -648,7 +648,8 @@ is different; `wasModified()` says so.
 | `editor_dialogs_heroes_edits` | Every kind of field is changed on a small map, in the three versions of a map where they differ. With Cancel the map stays the same, with OK it has what was entered. |
 | `editor_dialogs_heroes_captions` | The captions fit, with heroes of the installed maps. `homm3_editor_dialogs_heroes pictures FOLDER` writes a picture of each page. |
 
-Three [errors of the original](bugs.md#map-and-campaign-editors) are kept, and
+Three [errors of the original](bugs.md#map-and-campaign-editors) are kept unless
+the build has [the fixes](optional-fixes.md#editors) that exist for some, and
 `editor_dialogs_heroes_edits` shows them: the custom spells that are lost, the OK
 button that lets an empty army through, and another hero's experience.
 
@@ -682,7 +683,8 @@ says whether something is different.
 `homm3_editor_dialogs_towns pictures FOLDER` writes a picture of each dialog
 and page with what a map has in it.
 
-An [error of the original](bugs.md#map-and-campaign-editors) is kept: what a town's
+An [error of the original](bugs.md#map-and-campaign-editors) is kept unless the
+build [fixes it](optional-fixes.md#editors): what a town's
 new owner undoes. `editor_dialogs_towns_edits` shows it. Three things differ:
 
 - The garrison page of a town keeps a reference to the army it shows. The
@@ -717,7 +719,8 @@ different, and `wasModified()` says so.
 `homm3_editor_dialogs_quests pictures FOLDER` writes a picture of each dialog and
 page with what a map has in it.
 
-Two [errors of the original](bugs.md#map-and-campaign-editors) are kept, and
+Two [errors of the original](bugs.md#map-and-campaign-editors) are kept unless
+the build has [the fixes](optional-fixes.md#editors) that exist for some, and
 `editor_dialogs_quests_edits` shows them: the eighth creature of a quest, and the
 blank text that OK accepts. Two things differ:
 
@@ -793,7 +796,8 @@ a panel for each of ten categories.
 `homm3_editor_dialogs_events pictures FOLDER` writes a picture of each page
 and dialog with what a map has in it.
 
-An [error of the original](bugs.md#map-and-campaign-editors) is kept, and
+An [error of the original](bugs.md#map-and-campaign-editors) is kept unless the
+build [fixes it](optional-fixes.md#editors), and
 `editor_dialogs_events_edits` shows it: the quantity 0 undoes the page's other
 changes. One thing differs. Another program can put a value into a map that the
 dialogs do not offer, such as a morale of 5 or a spell book that a monster
