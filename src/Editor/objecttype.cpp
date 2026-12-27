@@ -19,7 +19,7 @@
 #include <sstream>
 
 #include "resrce.h"
-#include "RawStream.h"
+#include "Editor/RawStream.h"
 #include "UniqueSet.h"
 #include "resourcemanager.h"
 #include "textresource.h"
