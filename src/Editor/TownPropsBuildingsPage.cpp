@@ -2,25 +2,20 @@
 // tree under the building it needs. Building an item builds what it hangs
 // under and demolishing one demolishes what hangs under it; disabling one
 // grays its subtree. Built buildings are bold.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <assert.h>
 
+#include "Editor/BuildingTreeItem.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/TownPropsBuildingsPage.h"
 
-// The state flags in the high word of a tree item's data.
-//
-//      31            16 15             0
-//     +----------------+----------------+
-//     |  state flags   |    building    |
-//     +----------------+----------------+
-//
-// A grayed item hangs under a disabled one; a disabled item is grayed too.
-enum {
+using dialogs::Tree;
+
+// The state flags of a tree item's data. A grayed item hangs under a
+// disabled one; a disabled item is grayed too.
+enum : u32 {
     kBuiltFlag = 1,
     kDisabledFlag = 2,
     kGrayedFlag = 4
@@ -42,42 +37,47 @@ void demolishDependentBuildings(const TTown::TBuildingTraits (&akBuildingTraits)
         }
     }
 }
+
+void setStateFlags(Tree::Item* pItem, u32 stateFlags)
+{
+    pItem->data = buildingItemData(buildingOf(pItem), stateFlags);
+}
 }
 
 TTownPropsBuildingsPage::TTownPropsBuildingsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID)
-    : CPropertyPage(TTownPropsBuildingsPage::IDD),
+    : Page(TTownPropsBuildingsPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
       _m_bSecondLayer(bSecondLayer),
       _m_objectID(objID),
       _m_pOldTown(_getOldTown()),
-      _m_bModified(false)
+      _m_bModified(false),
+      _m_bCustomBuildings(false)
 {
-    m_psp.pszTitle = m_strCaption = kBuildingsPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-}
-
-TTownPropsBuildingsPage::~TTownPropsBuildingsPage()
-{
+    setText(kBuildingsPageCaptionStr);
+    onClick(IDC_BUILT_CHECK, &TTownPropsBuildingsPage::OnBuiltCheck);
+    onClick(IDC_ENABLED_CHECK, &TTownPropsBuildingsPage::OnEnabledCheck);
+    onSelect(IDC_BUILDING_TREE, &TTownPropsBuildingsPage::OnSelChangedBuildingTree);
+    onClick(IDC_CUSTOMIZE_CHECK, &TTownPropsBuildingsPage::OnCustomizeCheck);
+    onClick(IDC_HAS_FORT_CHECK, &TTownPropsBuildingsPage::OnHasFortCheck);
+    onClick(IDC_BUILD_ALL_BUTTON, &TTownPropsBuildingsPage::OnBuildAllButton);
+    onClick(IDC_DEMOLISH_ALL_BUTTON, &TTownPropsBuildingsPage::OnDemolishAllButton);
 }
 
 // Add the town type's allowed buildings that need parentBuilding under
-// hParent, each with its own subtree; an item's data is its building with
+// pParent, each with its own subtree; an item's data is its building with
 // no flags.
-void TTownPropsBuildingsPage::_createTree(TBuilding parentBuilding, HTREEITEM hParent)
+void TTownPropsBuildingsPage::_createTree(TBuilding parentBuilding, Tree::Item* pParent)
 {
     assert(parentBuilding >= eBuildingNone && parentBuilding < kNumBuildings);
     const TTown::TBuildingTraits (&akBuildingTraits)[kNumBuildings] =
         _getNewTown()->getTownTypeTraits().m_akBuildingTraits;
-    for (u32 building = 0; building < kNumBuildings; building++) {
+    for (i32 building = 0; building < kNumBuildings; building++) {
         if (!akBuildingTraits[building].isDisallowed() && akBuildingTraits[building].m_building == parentBuilding) {
             assert(parentBuilding != building);
-            HTREEITEM hItem = _m_buildingTree.InsertItem(TVIF_TEXT, akBuildingTraits[building].m_pName, 0, 0, 0, 0, 0,
-                                                         hParent, TVI_LAST);
-            if (hItem != NULL) {
-                _createTree(TBuilding(building), hItem);
-                _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0, MAKELONG(building, 0));
-            }
+            Tree::Item* pItem = _m_buildingTree.add(pParent, akBuildingTraits[building].m_pName,
+                                                    buildingItemData(building, 0));
+            _createTree(TBuilding(building), pItem);
         }
     }
 }
@@ -86,144 +86,134 @@ void TTownPropsBuildingsPage::_createTree(TBuilding parentBuilding, HTREEITEM hP
 // top.
 void TTownPropsBuildingsPage::_resetTree()
 {
-    _resetTree(NULL);
-    _m_buildingTree.EnsureVisible(_m_buildingTree.GetChildItem(NULL));
+    _resetTree(nullptr);
+    _m_buildingTree.scrollTo(_m_buildingTree.firstChild(nullptr));
 }
 
-void TTownPropsBuildingsPage::_resetTree(HTREEITEM hParent)
+void TTownPropsBuildingsPage::_resetTree(Tree::Item* pParent)
 {
-    for (HTREEITEM hItem = _m_buildingTree.GetChildItem(hParent); hItem != NULL;
-         hItem = _m_buildingTree.GetNextSiblingItem(hItem)) {
-        _resetTree(hItem);
-        _m_buildingTree.Expand(hItem, TVE_COLLAPSE);
-        _m_buildingTree.SetItem(hItem, TVIF_STATE, NULL, 0, 0, 0, TVIS_BOLD, 0);
-        _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0, LOWORD(_m_buildingTree.GetItemData(hItem)));
+    for (Tree::Item* pItem = _m_buildingTree.firstChild(pParent); pItem != nullptr;
+         pItem = _m_buildingTree.nextSibling(pItem)) {
+        _resetTree(pItem);
+        _m_buildingTree.expand(pItem, false);
+        pItem->bold = false;
+        setStateFlags(pItem, 0);
     }
 }
 
 // Mark each item from the building states: built in bold, disabled with its
 // subtree grayed.
-void TTownPropsBuildingsPage::_showBuildingStates(HTREEITEM hParent)
+void TTownPropsBuildingsPage::_showBuildingStates(Tree::Item* pParent)
 {
-    for (HTREEITEM hItem = _m_buildingTree.GetChildItem(hParent); hItem != NULL;
-         hItem = _m_buildingTree.GetNextSiblingItem(hItem)) {
-        _showBuildingStates(hItem);
-        WORD building = LOWORD(_m_buildingTree.GetItemData(hItem));
-        WORD stateFlags = 0;
+    for (Tree::Item* pItem = _m_buildingTree.firstChild(pParent); pItem != nullptr;
+         pItem = _m_buildingTree.nextSibling(pItem)) {
+        _showBuildingStates(pItem);
+        u32 building = buildingOf(pItem);
+        u32 stateFlags = 0;
         if (_m_buildingStates[building].getBBuilt()) {
-            _m_buildingTree.SetItem(hItem, TVIF_STATE, NULL, 0, 0, TVIS_BOLD, TVIS_BOLD, 0);
+            pItem->bold = true;
             stateFlags |= kBuiltFlag;
         } else if (_m_buildingStates[building].getBDisabled()) {
-            _disableTree(hItem);
+            _disableTree(pItem);
             stateFlags |= kDisabledFlag | kGrayedFlag;
         }
-        _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0, MAKELONG(building, stateFlags));
+        setStateFlags(pItem, stateFlags);
     }
 }
 
-void TTownPropsBuildingsPage::_retrieveBuildingStates(HTREEITEM hParent)
+void TTownPropsBuildingsPage::_retrieveBuildingStates(Tree::Item* pParent)
 {
-    for (HTREEITEM hItem = _m_buildingTree.GetChildItem(hParent); hItem != NULL;
-         hItem = _m_buildingTree.GetNextSiblingItem(hItem)) {
-        DWORD itemData = _m_buildingTree.GetItemData(hItem);
-        WORD building = LOWORD(itemData);
-        WORD stateFlags = HIWORD(itemData);
+    for (Tree::Item* pItem = _m_buildingTree.firstChild(pParent); pItem != nullptr;
+         pItem = _m_buildingTree.nextSibling(pItem)) {
+        u32 building = buildingOf(pItem);
+        u32 stateFlags = stateFlagsOf(pItem);
         _m_buildingStates[building].setBBuilt((stateFlags & kBuiltFlag) != 0);
         _m_buildingStates[building].setBDisabled((stateFlags & kDisabledFlag) != 0);
-        _retrieveBuildingStates(hItem);
+        _retrieveBuildingStates(pItem);
     }
 }
 
 // Gray an item and its subtree, stopping at items that are disabled
 // themselves; _enableTree takes the gray off the same way.
-void TTownPropsBuildingsPage::_disableTree(HTREEITEM hItem)
+void TTownPropsBuildingsPage::_disableTree(Tree::Item* pItem)
 {
-    DWORD itemData = _m_buildingTree.GetItemData(hItem);
-    WORD stateFlags = HIWORD(itemData);
+    u32 stateFlags = stateFlagsOf(pItem);
     if (stateFlags & kDisabledFlag)
         return;
-    _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0, MAKELONG(LOWORD(itemData), stateFlags | kGrayedFlag));
-    for (HTREEITEM hChild = _m_buildingTree.GetChildItem(hItem); hChild != NULL;
-         hChild = _m_buildingTree.GetNextSiblingItem(hChild))
-        _disableTree(hChild);
+    setStateFlags(pItem, stateFlags | kGrayedFlag);
+    for (Tree::Item* pChild = _m_buildingTree.firstChild(pItem); pChild != nullptr;
+         pChild = _m_buildingTree.nextSibling(pChild))
+        _disableTree(pChild);
 }
 
-void TTownPropsBuildingsPage::_enableTree(HTREEITEM hItem)
+void TTownPropsBuildingsPage::_enableTree(Tree::Item* pItem)
 {
-    DWORD itemData = _m_buildingTree.GetItemData(hItem);
-    WORD stateFlags = HIWORD(itemData);
+    u32 stateFlags = stateFlagsOf(pItem);
     if (stateFlags & kDisabledFlag)
         return;
-    _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0, MAKELONG(LOWORD(itemData), stateFlags & ~kGrayedFlag));
-    for (HTREEITEM hChild = _m_buildingTree.GetChildItem(hItem); hChild != NULL;
-         hChild = _m_buildingTree.GetNextSiblingItem(hChild))
-        _enableTree(hChild);
+    setStateFlags(pItem, stateFlags & ~kGrayedFlag);
+    for (Tree::Item* pChild = _m_buildingTree.firstChild(pItem); pChild != nullptr;
+         pChild = _m_buildingTree.nextSibling(pChild))
+        _enableTree(pChild);
 }
 
 // Build an item and every unbuilt item above it.
-void TTownPropsBuildingsPage::_buildItem(HTREEITEM hItem)
+void TTownPropsBuildingsPage::_buildItem(Tree::Item* pItem)
 {
-    HTREEITEM hParent = _m_buildingTree.GetParentItem(hItem);
-    if (hParent != NULL && !(HIWORD(_m_buildingTree.GetItemData(hParent)) & kBuiltFlag))
-        _buildItem(hParent);
-    DWORD itemData = _m_buildingTree.GetItemData(hItem);
-    _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0,
-                            MAKELONG(LOWORD(itemData), HIWORD(itemData) | kBuiltFlag));
-    _m_buildingTree.SetItem(hItem, TVIF_STATE, NULL, 0, 0, TVIS_BOLD, TVIS_BOLD, 0);
+    if (pItem->parent != nullptr && !(stateFlagsOf(pItem->parent) & kBuiltFlag))
+        _buildItem(pItem->parent);
+    setStateFlags(pItem, stateFlagsOf(pItem) | kBuiltFlag);
+    pItem->bold = true;
 }
 
-// Enable and build every item under hParent.
-void TTownPropsBuildingsPage::_buildAll(HTREEITEM hParent)
+// Enable and build every item under pParent.
+void TTownPropsBuildingsPage::_buildAll(Tree::Item* pParent)
 {
-    for (HTREEITEM hItem = _m_buildingTree.GetChildItem(hParent); hItem != NULL;
-         hItem = _m_buildingTree.GetNextSiblingItem(hItem)) {
-        DWORD itemData = _m_buildingTree.GetItemData(hItem);
-        WORD stateFlags = HIWORD(itemData);
+    for (Tree::Item* pItem = _m_buildingTree.firstChild(pParent); pItem != nullptr;
+         pItem = _m_buildingTree.nextSibling(pItem)) {
+        u32 stateFlags = stateFlagsOf(pItem);
         if (stateFlags & kDisabledFlag) {
-            _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0,
-                                    MAKELONG(LOWORD(itemData), stateFlags & ~kDisabledFlag));
-            _enableTree(hItem);
+            setStateFlags(pItem, stateFlags & ~kDisabledFlag);
+            _enableTree(pItem);
         }
         if (!(stateFlags & kBuiltFlag))
-            _buildItem(hItem);
-        _buildAll(hItem);
+            _buildItem(pItem);
+        _buildAll(pItem);
     }
 }
 
 // Demolish an item and every built item under it.
-void TTownPropsBuildingsPage::_demolishItem(HTREEITEM hItem)
+void TTownPropsBuildingsPage::_demolishItem(Tree::Item* pItem)
 {
-    for (HTREEITEM hChild = _m_buildingTree.GetChildItem(hItem); hChild != NULL;
-         hChild = _m_buildingTree.GetNextSiblingItem(hChild)) {
-        if (HIWORD(_m_buildingTree.GetItemData(hChild)) & kBuiltFlag)
-            _demolishItem(hChild);
+    for (Tree::Item* pChild = _m_buildingTree.firstChild(pItem); pChild != nullptr;
+         pChild = _m_buildingTree.nextSibling(pChild)) {
+        if (stateFlagsOf(pChild) & kBuiltFlag)
+            _demolishItem(pChild);
     }
-    DWORD itemData = _m_buildingTree.GetItemData(hItem);
-    _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0,
-                            MAKELONG(LOWORD(itemData), HIWORD(itemData) & ~kBuiltFlag));
-    _m_buildingTree.SetItem(hItem, TVIF_STATE, NULL, 0, 0, 0, TVIS_BOLD, 0);
+    setStateFlags(pItem, stateFlagsOf(pItem) & ~kBuiltFlag);
+    pItem->bold = false;
 }
 
-void TTownPropsBuildingsPage::_demolishAll(HTREEITEM hParent)
+void TTownPropsBuildingsPage::_demolishAll(Tree::Item* pParent)
 {
-    for (HTREEITEM hItem = _m_buildingTree.GetChildItem(hParent); hItem != NULL;
-         hItem = _m_buildingTree.GetNextSiblingItem(hItem)) {
-        if (HIWORD(_m_buildingTree.GetItemData(hItem)) & kBuiltFlag)
-            _demolishItem(hItem);
+    for (Tree::Item* pItem = _m_buildingTree.firstChild(pParent); pItem != nullptr;
+         pItem = _m_buildingTree.nextSibling(pItem)) {
+        if (stateFlagsOf(pItem) & kBuiltFlag)
+            _demolishItem(pItem);
     }
 }
 
 // Show the selected building's flags in the built and enabled checks; only
 // a building that is neither disabled nor grayed can be built.
-void TTownPropsBuildingsPage::_setCheckStates(WORD stateFlags)
+void TTownPropsBuildingsPage::_setCheckStates(u32 stateFlags)
 {
     bool bBuilt = (stateFlags & kBuiltFlag) != 0;
     bool bDisabled = (stateFlags & kDisabledFlag) != 0;
     bool bGrayed = (stateFlags & kGrayedFlag) != 0;
     assert(!bBuilt || (!bDisabled && !bGrayed));
-    _m_builtCheck.SetCheck(bBuilt);
-    _m_builtCheck.EnableWindow(!bDisabled && !bGrayed);
-    _m_enabledCheck.SetCheck(!bDisabled);
+    _m_builtCheck.setCheck(bBuilt);
+    _m_builtCheck.enable(!bDisabled && !bGrayed);
+    _m_enabledCheck.setCheck(!bDisabled);
 }
 
 const TTown* TTownPropsBuildingsPage::_getOldTown() const
@@ -238,75 +228,51 @@ TTown* TTownPropsBuildingsPage::_getNewTown()
     return dynamic_cast<TTown*>(pLayer->getPObject(_m_objectID));
 }
 
-void TTownPropsBuildingsPage::DoDataExchange(CDataExchange* pDX)
-{
-    DDX_Control(pDX, IDC_DEMOLISH_ALL_BUTTON, _m_demolishAllButton);
-    DDX_Control(pDX, IDC_BUILD_ALL_BUTTON, _m_buildAllButton);
-    DDX_Control(pDX, IDC_BUILDING_DESCRIPTION_STATIC, _m_descriptionStatic);
-    DDX_Control(pDX, IDC_BUILDING_TREE_STATIC, _m_treeStatic);
-    DDX_Control(pDX, IDC_HAS_FORT_CHECK, _m_hasFortCheck);
-    DDX_Control(pDX, IDC_CUSTOMIZE_CHECK, _m_customizeCheck);
-    DDX_Control(pDX, IDC_ENABLED_CHECK, _m_enabledCheck);
-    DDX_Control(pDX, IDC_BUILT_CHECK, _m_builtCheck);
-    DDX_Control(pDX, IDC_BUILDING_TREE, _m_buildingTree);
-}
-
-BEGIN_MESSAGE_MAP(TTownPropsBuildingsPage, CPropertyPage)
-    ON_BN_CLICKED(IDC_BUILT_CHECK, OnBuiltCheck)
-    ON_BN_CLICKED(IDC_ENABLED_CHECK, OnEnabledCheck)
-    ON_NOTIFY(TVN_SELCHANGED, IDC_BUILDING_TREE, OnSelChangedBuildingTree)
-    ON_BN_CLICKED(IDC_CUSTOMIZE_CHECK, OnCustomizeCheck)
-    ON_BN_CLICKED(IDC_HAS_FORT_CHECK, OnHasFortCheck)
-    ON_BN_CLICKED(IDC_BUILD_ALL_BUTTON, OnBuildAllButton)
-    ON_BN_CLICKED(IDC_DEMOLISH_ALL_BUTTON, OnDemolishAllButton)
-END_MESSAGE_MAP()
-
 // Build the tree; a customized town shows its building states in it, an
 // uncustomized one only its fort check, with the tree and its controls
 // disabled.
-BOOL TTownPropsBuildingsPage::OnInitDialog()
+void TTownPropsBuildingsPage::onInit()
 {
-    GetDlgItem(IDC_CUSTOMIZE_CHECK)->SetWindowText(kCustomizeCheckStr);
-    GetDlgItem(IDC_HAS_FORT_CHECK)->SetWindowText(STownPropsBuildingsPageText::kHasFortCheckStr);
-    GetDlgItem(IDC_BUILDING_TREE_STATIC)->SetWindowText(STownPropsBuildingsPageText::kBuildingTreeStaticStr);
-    GetDlgItem(IDC_ENABLED_CHECK)->SetWindowText(STownPropsBuildingsPageText::kEnabledCheckStr);
-    GetDlgItem(IDC_BUILT_CHECK)->SetWindowText(STownPropsBuildingsPageText::kBuiltCheckStr);
-    GetDlgItem(IDC_BUILD_ALL_BUTTON)->SetWindowText(STownPropsBuildingsPageText::kBuildAllButtonStr);
-    GetDlgItem(IDC_DEMOLISH_ALL_BUTTON)->SetWindowText(STownPropsBuildingsPageText::kDemolishAllButtonStr);
+    control(IDC_CUSTOMIZE_CHECK).setText(kCustomizeCheckStr);
+    control(IDC_HAS_FORT_CHECK).setText(STownPropsBuildingsPageText::kHasFortCheckStr);
+    control(IDC_BUILDING_TREE_STATIC).setText(STownPropsBuildingsPageText::kBuildingTreeStaticStr);
+    control(IDC_ENABLED_CHECK).setText(STownPropsBuildingsPageText::kEnabledCheckStr);
+    control(IDC_BUILT_CHECK).setText(STownPropsBuildingsPageText::kBuiltCheckStr);
+    control(IDC_BUILD_ALL_BUTTON).setText(STownPropsBuildingsPageText::kBuildAllButtonStr);
+    control(IDC_DEMOLISH_ALL_BUTTON).setText(STownPropsBuildingsPageText::kDemolishAllButtonStr);
     _m_bModified = false;
     const TTown* pNewTown = _getNewTown();
     _m_bCustomBuildings = pNewTown->getBCustomBuildings();
     _m_buildingStates = pNewTown->getBuildingStates();
-    CPropertyPage::OnInitDialog();
+    Page::onInit();
     _createTree();
     if (_m_bCustomBuildings) {
-        _m_customizeCheck.SetCheck(BST_CHECKED);
-        _m_hasFortCheck.EnableWindow(FALSE);
-        _showBuildingStates(NULL);
-        _m_buildingTree.SelectItem(_m_buildingTree.GetChildItem(NULL));
+        _m_customizeCheck.setCheck(1);
+        _m_hasFortCheck.enable(false);
+        _showBuildingStates(nullptr);
+        _m_buildingTree.select(_m_buildingTree.firstChild(nullptr));
     } else {
-        _m_customizeCheck.SetCheck(BST_UNCHECKED);
-        _m_hasFortCheck.SetCheck(_m_buildingStates[eBuildingFort].getBBuilt());
-        _m_treeStatic.EnableWindow(FALSE);
-        _m_buildingTree.EnableWindow(FALSE);
-        _m_builtCheck.EnableWindow(FALSE);
-        _m_enabledCheck.EnableWindow(FALSE);
-        _m_buildAllButton.EnableWindow(FALSE);
-        _m_demolishAllButton.EnableWindow(FALSE);
+        _m_customizeCheck.setCheck(0);
+        _m_hasFortCheck.setCheck(_m_buildingStates[eBuildingFort].getBBuilt());
+        _m_treeStatic.enable(false);
+        _m_buildingTree.enable(false);
+        _m_builtCheck.enable(false);
+        _m_enabledCheck.enable(false);
+        _m_buildAllButton.enable(false);
+        _m_demolishAllButton.enable(false);
     }
-    return TRUE;
 }
 
 // Store whether the buildings are customized and the building states, read
 // back from the tree for a customized town.
-void TTownPropsBuildingsPage::OnOK()
+void TTownPropsBuildingsPage::onOK()
 {
-    CPropertyPage::OnOK();
+    Page::onOK();
     TTown* pNewTown = _getNewTown();
-    pNewTown->setBCustomBuildings(_m_customizeCheck.GetCheck() != 0);
+    pNewTown->setBCustomBuildings(_m_customizeCheck.check() != 0);
     if (pNewTown->getBCustomBuildings()) {
         _m_buildingStates = TArray<TTown::TBuildingState, kNumBuildings>();
-        _retrieveBuildingStates(NULL);
+        _retrieveBuildingStates(nullptr);
     }
     pNewTown->setBuildingStates(_m_buildingStates);
     _m_bModified = _m_bModified || _m_pOldTown->getBCustomBuildings() != pNewTown->getBCustomBuildings()
@@ -315,56 +281,47 @@ void TTownPropsBuildingsPage::OnOK()
 
 void TTownPropsBuildingsPage::OnBuiltCheck()
 {
-    HTREEITEM hItem = _m_buildingTree.GetSelectedItem();
-    if (_m_builtCheck.GetCheck())
-        _buildItem(hItem);
+    Tree::Item* pItem = _m_buildingTree.selected();
+    if (_m_builtCheck.check())
+        _buildItem(pItem);
     else
-        _demolishItem(hItem);
+        _demolishItem(pItem);
 }
 
 // Disabling a building demolishes it and grays its subtree. Enabling it
 // takes the gray off again unless it hangs under a grayed building.
 void TTownPropsBuildingsPage::OnEnabledCheck()
 {
-    HTREEITEM hItem = _m_buildingTree.GetSelectedItem();
-    BOOL bEnabled = _m_enabledCheck.GetCheck();
-    DWORD itemData = _m_buildingTree.GetItemData(hItem);
-    if (!bEnabled) {
-        WORD stateFlags = HIWORD(itemData);
+    Tree::Item* pItem = _m_buildingTree.selected();
+    u32 stateFlags = stateFlagsOf(pItem);
+    if (!_m_enabledCheck.check()) {
         if (stateFlags & kBuiltFlag) {
-            _demolishItem(hItem);
-            _m_builtCheck.SetCheck(BST_UNCHECKED);
+            _demolishItem(pItem);
+            _m_builtCheck.setCheck(0);
         }
-        _m_builtCheck.EnableWindow(FALSE);
-        _disableTree(hItem);
-        stateFlags = HIWORD(_m_buildingTree.GetItemData(hItem));
-        _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0,
-                                MAKELONG(LOWORD(itemData), stateFlags | kDisabledFlag));
+        _m_builtCheck.enable(false);
+        _disableTree(pItem);
+        setStateFlags(pItem, stateFlagsOf(pItem) | kDisabledFlag);
     } else {
-        WORD stateFlags = HIWORD(itemData);
-        _m_buildingTree.SetItem(hItem, TVIF_PARAM, NULL, 0, 0, 0, 0,
-                                MAKELONG(LOWORD(itemData), stateFlags & ~kDisabledFlag));
-        HTREEITEM hParent = _m_buildingTree.GetParentItem(hItem);
-        if (hParent == NULL || !(HIWORD(_m_buildingTree.GetItemData(hParent)) & kGrayedFlag)) {
-            _enableTree(hItem);
-            _m_builtCheck.EnableWindow(TRUE);
+        setStateFlags(pItem, stateFlags & ~kDisabledFlag);
+        if (pItem->parent == nullptr || !(stateFlagsOf(pItem->parent) & kGrayedFlag)) {
+            _enableTree(pItem);
+            _m_builtCheck.enable();
         }
     }
 }
 
-void TTownPropsBuildingsPage::OnSelChangedBuildingTree(NMHDR* pNMHDR, LRESULT* pResult)
+void TTownPropsBuildingsPage::OnSelChangedBuildingTree()
 {
-    NM_TREEVIEW* pNMTreeView = (NM_TREEVIEW*)pNMHDR;
-    if (pNMTreeView->itemNew.hItem != NULL) {
-        _setCheckStates(HIWORD(pNMTreeView->itemNew.lParam));
-        u32 building = LOWORD(pNMTreeView->itemNew.lParam);
-        _m_descriptionStatic.SetWindowText(
-            _getNewTown()->getTownTypeTraits().m_akBuildingTraits[building].m_pDescription);
+    const Tree::Item* pItem = _m_buildingTree.selected();
+    if (pItem != nullptr) {
+        _setCheckStates(stateFlagsOf(pItem));
+        _m_descriptionStatic.setText(
+            _getNewTown()->getTownTypeTraits().m_akBuildingTraits[buildingOf(pItem)].m_pDescription);
     } else {
         _setCheckStates(0);
-        _m_descriptionStatic.SetWindowText("");
+        _m_descriptionStatic.setText("");
     }
-    *pResult = 0;
 }
 
 // Customizing shows the building states in the tree and enables it.
@@ -372,41 +329,41 @@ void TTownPropsBuildingsPage::OnSelChangedBuildingTree(NMHDR* pNMHDR, LRESULT* p
 // fort, resets the tree and shows only the fort check.
 void TTownPropsBuildingsPage::OnCustomizeCheck()
 {
-    if (_m_customizeCheck.GetCheck()) {
-        _m_hasFortCheck.SetCheck(BST_UNCHECKED);
-        _m_hasFortCheck.EnableWindow(FALSE);
-        _m_treeStatic.EnableWindow(TRUE);
-        _m_buildingTree.EnableWindow(TRUE);
-        _m_builtCheck.EnableWindow(TRUE);
-        _m_enabledCheck.EnableWindow(TRUE);
-        _m_buildAllButton.EnableWindow(TRUE);
-        _m_demolishAllButton.EnableWindow(TRUE);
-        _showBuildingStates(NULL);
-        _m_buildingTree.SelectItem(_m_buildingTree.GetChildItem(NULL));
+    if (_m_customizeCheck.check()) {
+        _m_hasFortCheck.setCheck(0);
+        _m_hasFortCheck.enable(false);
+        _m_treeStatic.enable();
+        _m_buildingTree.enable();
+        _m_builtCheck.enable();
+        _m_enabledCheck.enable();
+        _m_buildAllButton.enable();
+        _m_demolishAllButton.enable();
+        _showBuildingStates(nullptr);
+        _m_buildingTree.select(_m_buildingTree.firstChild(nullptr));
     } else {
         _m_buildingStates = TArray<TTown::TBuildingState, kNumBuildings>();
-        _retrieveBuildingStates(NULL);
+        _retrieveBuildingStates(nullptr);
         demolishDependentBuildings(_getNewTown()->getTownTypeTraits().m_akBuildingTraits, eBuildingFort,
                                    &_m_buildingStates);
-        _m_buildingTree.SelectItem(NULL);
+        _m_buildingTree.select(nullptr);
         _resetTree();
-        _m_treeStatic.EnableWindow(FALSE);
-        _m_buildingTree.EnableWindow(FALSE);
-        _m_builtCheck.SetCheck(BST_UNCHECKED);
-        _m_builtCheck.EnableWindow(FALSE);
-        _m_enabledCheck.SetCheck(BST_UNCHECKED);
-        _m_enabledCheck.EnableWindow(FALSE);
-        _m_buildAllButton.EnableWindow(FALSE);
-        _m_demolishAllButton.EnableWindow(FALSE);
-        _m_hasFortCheck.EnableWindow(TRUE);
-        _m_hasFortCheck.SetCheck(_m_buildingStates[eBuildingFort].getBBuilt());
+        _m_treeStatic.enable(false);
+        _m_buildingTree.enable(false);
+        _m_builtCheck.setCheck(0);
+        _m_builtCheck.enable(false);
+        _m_enabledCheck.setCheck(0);
+        _m_enabledCheck.enable(false);
+        _m_buildAllButton.enable(false);
+        _m_demolishAllButton.enable(false);
+        _m_hasFortCheck.enable();
+        _m_hasFortCheck.setCheck(_m_buildingStates[eBuildingFort].getBBuilt());
     }
 }
 
 // A fort that is built is enabled too.
 void TTownPropsBuildingsPage::OnHasFortCheck()
 {
-    _m_buildingStates[eBuildingFort].setBBuilt(_m_hasFortCheck.GetCheck() != 0);
+    _m_buildingStates[eBuildingFort].setBBuilt(_m_hasFortCheck.check() != 0);
     if (_m_buildingStates[eBuildingFort].getBBuilt())
         _m_buildingStates[eBuildingFort].setBDisabled(false);
 }
@@ -414,16 +371,16 @@ void TTownPropsBuildingsPage::OnHasFortCheck()
 // Build everything, then select the item again to refresh the checks.
 void TTownPropsBuildingsPage::OnBuildAllButton()
 {
-    _buildAll(NULL);
-    HTREEITEM hItem = _m_buildingTree.GetSelectedItem();
-    _m_buildingTree.SelectItem(NULL);
-    _m_buildingTree.SelectItem(hItem);
+    _buildAll(nullptr);
+    Tree::Item* pItem = _m_buildingTree.selected();
+    _m_buildingTree.select(nullptr);
+    _m_buildingTree.select(pItem);
 }
 
 void TTownPropsBuildingsPage::OnDemolishAllButton()
 {
-    _demolishAll(NULL);
-    HTREEITEM hItem = _m_buildingTree.GetSelectedItem();
-    _m_buildingTree.SelectItem(NULL);
-    _m_buildingTree.SelectItem(hItem);
+    _demolishAll(nullptr);
+    Tree::Item* pItem = _m_buildingTree.selected();
+    _m_buildingTree.select(nullptr);
+    _m_buildingTree.select(pItem);
 }

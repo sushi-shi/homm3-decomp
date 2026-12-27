@@ -1,13 +1,17 @@
 // Checks of the dialog library without a window: every dialog of the two
 // editors is laid out, and dialogs run by a script.
 #include "CampaignEditor/Resources.h"
+#include "Dialogs/FileDialog.h"
 #include "Dialogs/Layout.h"
 #include "Dialogs/MainWindow.h"
 #include "Dialogs/Script.h"
-#include "EditCreatureStackDlg.h"
 #include "Editor/Resources.h"
+#include "TroopsDialog.h"
 #include "check.h"
 
+#include <filesystem>
+#include <fstream>
+#include <random>
 #include <set>
 
 using namespace dialogs;
@@ -75,76 +79,66 @@ void checkTables()
     }
     checkEqual(dialogs, 152, "all dialogs of the two editors");
     checkEqual(panels, 67, "the panels among them");
-    checkEqual(controls, 1250, "all their controls");
+    checkEqual(controls, 1245, "all their controls");
 }
 
-// --- A dialog of the map editor --------------------------------------------------
+// --- A dialog --------------------------------------------------------------------
 
-void checkCreatureStack()
+void checkTroops()
 {
-    std::bitset<kNumCreatureTypes> allowed;
-    allowed.set();
-    allowed[eCreatureGriffin] = false;
     {
         Script script;
         const Desktop desktop(script, kMapEditorResources);
-        TEditCreatureStackDlg dialog(allowed);
+        TroopsDialog dialog("Archer", 1);
         script.then([&dialog](Dialog& front) {
             check(&front == &dialog, "the dialog is in front");
-            checkEqual(front.text(), "Edit Creature Stack", "its title");
-            check(dialog._m_typeCombo.hasFocus(), "the first control has the focus");
-            std::string items;
-            for (i32 index = 0; index < dialog._m_typeCombo.count(); ++index)
-                items += dialog._m_typeCombo.itemText(index) + " ";
-            checkEqual(items, "Archer Angel Centaur Dwarf Elf Peasant ", "the creatures by town and level");
-            checkEqual(dialog._m_typeCombo.text(), "Archer", "the first one is selected");
-            checkEqual(dialog._m_quantityEdit.text(), "1", "one of it");
+            checkEqual(front.text(), "Troops", "its title");
+            check(dialog.m_typeCombo.hasFocus(), "the first control has the focus");
+            checkEqual(dialog.m_typeCombo.count(), 7, "its items");
+            checkEqual(dialog.m_typeCombo.text(), "Archer", "one of them is selected");
+            checkEqual(dialog.m_quantityEdit.text(), "1", "one of it");
             type(front, IDC_STACK_QUANTITY_EDIT, "0");
         });
         script.then([&dialog](Dialog& front) {
-            checkEqual(dialog._m_quantityEdit.text(), "0", "the player may type a wrong number");
-            choose(front, IDC_TYPE_COMBO, 3);
-            checkEqual(dialog._m_quantityEdit.text(), "1", "and leaving the edit corrects it");
+            checkEqual(dialog.m_quantityEdit.text(), "0", "the player may type a wrong number");
+            choose(front, IDC_TYPE_COMBO, 4);
+            checkEqual(dialog.m_quantityEdit.text(), "1", "and leaving the edit corrects it");
         });
         script.then([&dialog](Dialog& front) {
             step(front, IDC_STACK_QUANTITY_SPIN, -1);
-            checkEqual(dialog._m_quantityEdit.text(), "1", "the spin stops at the lowest number");
+            checkEqual(dialog.m_quantityEdit.text(), "1", "the spin stops at the lowest number");
             step(front, IDC_STACK_QUANTITY_SPIN, 20);
-            checkEqual(dialog._m_quantityEdit.text(), "21", "and goes up");
+            checkEqual(dialog.m_quantityEdit.text(), "21", "and goes up");
             front.pressKey({ Key::Up });
-            checkEqual(dialog._m_quantityEdit.text(), "22", "as the arrow key does in the edit");
+            checkEqual(dialog.m_quantityEdit.text(), "22", "as the arrow key does in the edit");
             press(front, IDOK);
         });
         checkEqual(dialog.run(), i32{ IDOK }, "OK closes it");
         check(script.isDone() && desktop.dialogs().empty(), "and it is gone");
-        check(dialog.getStack().getCreatureType() == eCreatureDwarf && dialog.getStack().getQuantity() == 22,
-              "the stack is what the player chose");
+        check(dialog.troops() == "Dwarf" && dialog.quantity() == 22, "the troops are what the player chose");
     }
     {
-        // An existing stack of a creature that is not allowed, with the
-        // keyboard alone.
+        // With the keyboard alone.
         Script script;
         const Desktop desktop(script, kMapEditorResources);
-        TEditCreatureStackDlg dialog(TCreatureStack(eCreatureGriffin, 500), allowed);
+        TroopsDialog dialog("Griffin", 500);
         script.then([&dialog](Dialog& front) {
-            checkEqual(dialog._m_typeCombo.text(), "Griffin", "the stack's creature stays");
             front.pressKey({ Key::Down });
-            checkEqual(dialog._m_typeCombo.text(), "Angel", "an arrow key selects the next");
+            checkEqual(dialog.m_typeCombo.text(), "Angel", "an arrow key selects the next");
             front.pressKey({ static_cast<Key>('P') });
-            checkEqual(dialog._m_typeCombo.text(), "Peasant", "a letter the first with it");
+            checkEqual(dialog.m_typeCombo.text(), "Peasant", "a letter the first with it");
             front.pressKey({ static_cast<Key>('Q'), kAlt });
-            check(dialog._m_quantityEdit.hasFocus(), "Alt+Q goes to the control behind the label");
+            check(dialog.m_quantityEdit.hasFocus(), "Alt+Q goes to the control behind the label");
             type(front, IDC_STACK_QUANTITY_EDIT, "");
             front.pressKey({ Key::Enter });
         });
         checkEqual(dialog.run(), i32{ IDOK }, "Enter is the OK button");
-        check(dialog.getStack().getCreatureType() == eCreaturePeasant && dialog.getStack().getQuantity() == 1,
-              "and the edit was corrected before");
+        check(dialog.troops() == "Peasant" && dialog.quantity() == 1, "and the edit was corrected before");
     }
     {
         Script script;
         const Desktop desktop(script, kMapEditorResources);
-        TEditCreatureStackDlg dialog(TCreatureStack(eCreatureElf, 7), allowed);
+        TroopsDialog dialog("Elf", 7);
         script.then([](Dialog& front) {
             choose(front, IDC_TYPE_COMBO, 0);
             check(throws<std::logic_error>([&front] { type(front, IDC_STACK_QUANTITY_EDIT, "many"); }),
@@ -154,7 +148,7 @@ void checkCreatureStack()
             front.pressKey({ Key::Escape });
         });
         checkEqual(dialog.run(), i32{ IDCANCEL }, "Escape cancels");
-        checkEqual(dialog.getStack().getCreatureType(), eCreatureElf, "and nothing changes");
+        checkEqual(dialog.troops(), "Elf", "and nothing changes");
         check(throws<std::logic_error>([&dialog] { dialog.run(); }), "a dialog runs once");
     }
 }
@@ -216,7 +210,7 @@ void checkKeys()
     KeysDialog dialog;
     script.then([&dialog](Dialog& front) {
         const auto focused = [&front] { return front.focused()->id(); };
-        checkEqual(dialog.takeNotes(), "=1 +1 ", "the variable is shown and the first control gets the focus");
+        checkEqual(dialog.takeNotes(), "+1 ", "the variable is shown without a word and the first control gets the focus");
         checkEqual(front.radio(kRadio1), 1, "the variable's radio button is on");
         front.pressKey({ Key::Tab });
         front.pressKey({ Key::Tab });
@@ -472,6 +466,166 @@ void checkQuestions()
     check(desktop.dialogs().empty(), "and leaves nothing open");
 }
 
+// --- Files -----------------------------------------------------------------------------------------
+
+// A folder of the test's own, gone after it.
+class Folder {
+public:
+    Folder() : m_path(std::filesystem::temp_directory_path() / ("dialog_tests_" + std::to_string(std::random_device()())))
+    {
+        std::filesystem::create_directories(m_path / "Old");
+    }
+    ~Folder() { std::filesystem::remove_all(m_path); }
+
+    const std::filesystem::path& path() const { return m_path; }
+    void write(const char* name) const { std::ofstream(m_path / std::filesystem::u8path(name)) << name; }
+
+private:
+    std::filesystem::path m_path;
+};
+
+template <class ControlClass>
+ControlClass& first(Dialog& dialog)
+{
+    for (Control* control : dialog.children())
+        if (auto* found = dynamic_cast<ControlClass*>(control))
+            return *found;
+    throw std::logic_error("the dialog has no such control");
+}
+
+std::string itemsOf(const ItemControl& list)
+{
+    std::string items;
+    for (i32 index = 0; index < list.count(); ++index)
+        items += list.itemText(index) + " ";
+    return items;
+}
+
+void checkFiles()
+{
+    const Folder folder;
+    for (const char* name : { "Gem.h3c", "gelu.H3C", "notes.txt", "Old/Yog.h3c", "\xC3\xA4gypten.h3c" })
+        folder.write(name);
+    Script script;
+    const Desktop desktop(script, kMapEditorResources);
+    checkEqual(textOfPath("\xC3\x84g\xE6\x97\xA5"), "\xC4g?", "a path in the code page");
+    checkEqual(pathOfText("\xC4g"), "\xC3\x84g", "and back");
+
+    FileQuestion question;
+    question.title = "Open";
+    question.filters = { { "Campaigns", "h3c" }, { "All Files", "" } };
+    question.folder = folder.path().u8string() + "/";
+    script.then([](Dialog& front) {
+        List& list = first<List>(front);
+        checkEqual(itemsOf(list), "[..] [Old] gelu.H3C Gem.h3c \xE4gypten.h3c ", "the folders, and the files of the filter");
+        first<Combo>(front).choose(1);
+        checkEqual(list.count(), 6, "all files");
+        list.choose(1);
+        press(front, IDOK);
+        checkEqual(itemsOf(list), "[..] Yog.h3c ", "OK goes into the folder that is selected");
+        list.choose(0);
+        list.doubleClick();
+        first<Edit>(front).type("nobody.h3c");
+        press(front, IDOK);
+    });
+    script.then([](Dialog& front) {
+        check(first<Text>(front).text().find("nobody.h3c cannot be found") != std::string::npos, "a file to open must be there");
+        press(front, IDOK);
+    });
+    script.then([](Dialog& front) {
+        first<List>(front).choose(5);
+        press(front, IDOK);
+    });
+    checkEqual(askForFile(question).value_or(""), (folder.path() / std::filesystem::u8path("\xC3\xA4gypten.h3c")).u8string(),
+               "the path of the file");
+
+    question.purpose = FileQuestion::Purpose::Save;
+    question.name = "Mine.h3c";
+    script.then([](Dialog& front) {
+        checkEqual(first<Edit>(front).text(), "Mine.h3c", "a name to begin with");
+        first<Edit>(front).type("Gem");
+        press(front, IDOK);
+    });
+    script.then([](Dialog& front) { press(front, IDNO); });
+    script.then([](Dialog& front) {
+        first<Edit>(front).type("Old/Gem");
+        press(front, IDOK);
+    });
+    checkEqual(askForFile(question).value_or(""), (folder.path() / "Old" / "Gem.h3c").u8string(),
+               "a name without an extension gets it, and no file is replaced without a question");
+    script.then([](Dialog& front) { front.pressKey({ Key::Escape }); });
+    check(!askForFile(question), "Escape gives no file");
+
+    folder.write("Old/\xE6\x97\xA5.h3c");
+    question.purpose = FileQuestion::Purpose::Open;
+    question.folder = (folder.path() / "Old").u8string();
+    script.then([](Dialog& front) {
+        first<List>(front).choose(1);
+        checkEqual(first<Edit>(front).text(), "?.h3c", "a name that the code page lacks");
+        press(front, IDOK);
+    });
+    checkEqual(askForFile(question).value_or(""), (folder.path() / "Old" / std::filesystem::u8path("\xE6\x97\xA5.h3c")).u8string(),
+               "is the one of the list all the same");
+    check(script.isDone(), "after every step");
+}
+
+// The system's own dialog, which answers a few pictures later.
+class SystemScript : public Script {
+public:
+    bool showFileDialog(const FileQuestion&, std::function<void(const FileAnswer&)> answer) override
+    {
+        m_tell = std::move(answer);
+        m_pictures = 3;
+        return true;
+    }
+
+    std::vector<Action> paint(Desktop& desktop, bool wait) override
+    {
+        if (!m_tell)
+            return Script::paint(desktop, wait);
+        check(!desktop.isUsable(nullptr), "nothing else can be used meanwhile");
+        if (--m_pictures > 0)
+            return {};
+        const FileAnswer answer = m_answers.front();
+        m_answers.pop_front();
+        return { { desktop.front(), [tell = std::exchange(m_tell, nullptr), answer] { tell(answer); } } };
+    }
+
+    std::deque<FileAnswer> m_answers;
+
+private:
+    std::function<void(const FileAnswer&)> m_tell;
+    i32 m_pictures = 0;
+};
+
+void checkSystemFiles()
+{
+    using Result = FileAnswer::Result;
+    const Folder folder;
+    folder.write("Gem.h3c");
+    const std::string gem = (folder.path() / "Gem").u8string();
+    SystemScript script;
+    const Desktop desktop(script, kMapEditorResources);
+    FileQuestion question;
+    question.purpose = FileQuestion::Purpose::Save;
+    question.filters = { filterOf("Campaigns (*.h3c)\n.h3c") };
+    question.folder = folder.path().u8string();
+    checkEqual(question.filters[0].text + "|" + question.filters[0].extension, "Campaigns (*.h3c)|h3c", "a filter in one piece");
+    script.m_answers = { { Result::Chosen, gem }, { Result::Chosen, gem + ".h3c" } };
+    script.then([](Dialog& front) { press(front, IDNO); });
+    checkEqual(askForFile(question).value_or(""), gem + ".h3c",
+               "a No to an extension of the library's asks again, and the system has asked about a whole name");
+    script.m_answers = { { Result::Cancelled, "" } };
+    check(!askForFile(question), "Cancel");
+    script.m_answers = { { Result::NoDialog, "" } };
+    script.then([](Dialog& front) {
+        first<Edit>(front).type("New");
+        press(front, IDOK);
+    });
+    checkEqual(askForFile(question).value_or(""), (folder.path() / "New.h3c").u8string(), "without a dialog of its own the library's opens");
+    check(script.isDone() && script.m_answers.empty(), "after every step");
+}
+
 // --- The other controls -----------------------------------------------------------------------------
 
 class ControlsDialog : public Dialog {
@@ -554,6 +708,10 @@ void checkControls()
         checkEqual(spin.position(), 161, "a step the dialog refuses");
         step(dialog, IDC_PORTRAIT_SPIN, -1);
         checkEqual(spin.position(), 160, "and one it allows");
+        check(spin.stepAfter(1) == 1 && spin.stepAfter(3) == 5 && spin.stepAfter(8) == 20,
+              "an arrow that is held takes longer steps");
+        spin.setLongestStep(1);
+        checkEqual(spin.stepAfter(8), 1, "unless the dialog wants every number shown");
         Combo& experience = dialog.get<Combo>(IDC_EXPERIENCE_COMBO);
         experience.add("1000");
         choose(dialog, IDC_EXPERIENCE_COMBO, 0);
@@ -561,6 +719,9 @@ void checkControls()
         type(dialog, IDC_EXPERIENCE_COMBO, "1234");
         check(experience.text() == "1234" && experience.selected() == -1, "or any other");
         check(throws<std::out_of_range>([&experience] { experience.itemData(1); }), "an item that is not there");
+        experience.setItemData(experience.add("2000"), 7);
+        checkEqual(experience.itemWith(7), 1, "the place of the item with a number");
+        checkEqual(experience.itemWith(8), -1, "which none can have");
     }
 }
 
@@ -575,16 +736,21 @@ public:
         onState(ID_VIEW_GRID, &EditorWindow::OnUpdateViewGrid);
         onCommand(ID_EDIT_UNDO, &EditorWindow::OnUndo);
         onState(ID_EDIT_UNDO, &EditorWindow::OnUpdateUndo);
+        onCommands(ID_FILE_MRU_FILE1, ID_FILE_MRU_FILE1 + 3, &EditorWindow::OnRecentFile);
+        onStates(ID_FILE_MRU_FILE1, ID_FILE_MRU_FILE1 + 3, &EditorWindow::OnUpdateRecentFile);
     }
 
     bool m_grid = false;
     i32 m_undone = 0;
+    i32 m_recent = 0;
 
 private:
     void OnViewGrid() { m_grid = !m_grid; }
     void OnUpdateViewGrid(CommandState& state) { state.checked = m_grid; }
     void OnUndo() { ++m_undone; }
     void OnUpdateUndo(CommandState& state) { state.enabled = m_grid; }
+    void OnRecentFile(i32 command) { m_recent = command - ID_FILE_MRU_FILE1; }
+    void OnUpdateRecentFile(i32 command, CommandState& state) { state.hidden = command > ID_FILE_MRU_FILE1 + 1; }
 };
 
 class Document : public CommandTarget {
@@ -610,6 +776,9 @@ void checkMainWindow()
     checkEqual(window.menu().submenu(3).submenu(0).items().size(), 15u, "a menu inside a menu");
     checkEqual(window.addToolbar(IDR_MODE_BAR).commands().front(), i32{ ID_TOOLS_TERRAIN }, "a toolbar's commands");
     script.thenDesktop([&](Desktop& screen) {
+        window.command(ID_FILE_MRU_FILE1 + 1);
+        checkEqual(window.m_recent, 1, "a handler of several commands is told which");
+        check(!window.state(ID_FILE_MRU_FILE1 + 1).hidden && window.state(ID_FILE_MRU_FILE1 + 2).hidden, "as for their state");
         screen.pressKey({ static_cast<Key>('S'), kControl });
         checkEqual(document.m_saved, 1, "a shortcut reaches the document");
         check(!window.state(ID_FILE_OPEN).enabled && !window.command(ID_FILE_OPEN), "a command nobody has is disabled");
@@ -672,11 +841,13 @@ void checkTexts()
 int main()
 {
     checkTables();
-    checkCreatureStack();
+    checkTroops();
     checkKeys();
     checkPanels();
     checkSheet();
     checkQuestions();
+    checkFiles();
+    checkSystemFiles();
     checkControls();
     checkMainWindow();
     checkTexts();

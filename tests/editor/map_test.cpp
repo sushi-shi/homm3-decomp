@@ -2,11 +2,18 @@
 
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
+#include <exception>
 #include <sstream>
 
+#include "../../src/Platform/Host.h"
 #include "Platform/Folder.h"
 #include "gzinflatebuf.h"
+#include "lodfile.h"
+#include "text_compare.h"
+#include "Editor/EditorData.h"
 #include "Editor/MapFile.h"
+#include "Editor/ObjectSpecializations.h"
 
 namespace map_test {
 
@@ -79,11 +86,6 @@ std::auto_ptr<TGameMap> load(const std::string& name)
     return loadMap(&g_client, mapPath(name));
 }
 
-i32 failures()
-{
-    return g_failures;
-}
-
 void fail(const char* format, ...)
 {
     std::va_list arguments;
@@ -110,6 +112,64 @@ void checkSame(const std::string& expected, const std::string& actual, const std
         ++at;
     fail("%s: %zu bytes expected, %zu made, the first difference at %zu", text.c_str(), expected.size(),
          actual.size(), at);
+}
+
+std::vector<CampaignMap> campaignMaps()
+{
+    // A campaign is a row of gzip streams, its header and then its maps:
+    //
+    //     1F 8B 08 ... 0B header | 1F 8B 08 ... 0B map | 1F 8B 08 ... 0B map
+    static const std::string kStream("\x1f\x8b\x08\0\0\0\0\0\0\x0b", 10);
+    std::vector<CampaignMap> maps;
+    for (const char* archiveName : { "Data\\H3bitmap.lod", "Data\\H3ab_bmp.lod" }) {
+        LODFile archive;
+        check(archive.open(archiveName, 1) == 0, archiveName);
+        for (const LODEntry& entry : archive.subindex) {
+            const std::string name = entry.name;
+            if (name.size() < 4 || compareIgnoringCase(name.c_str() + name.size() - 4, ".h3c") != 0)
+                continue;
+            std::string data(entry.size, '\0');
+            archive.pointAt(entry.name);
+            archive.read(&data[0], entry.size);
+            i32 number = 0;
+            for (size_t at = data.find(kStream, 1); at != std::string::npos; at = data.find(kStream, at + 1))
+                maps.push_back({ name + ", map " + std::to_string(++number), data.substr(at) });
+        }
+    }
+    return maps;
+}
+
+std::auto_ptr<TGameMap> load(const CampaignMap& map)
+{
+    return unpackMap(&g_client, map.data);
+}
+
+void startEditor()
+{
+    openEditorData(".\\");
+    loadEditorTables();
+    // Every run hands out the same link ids.
+    TLinkableObject::s_nextLinkID = 1;
+    check(!installedMaps().empty(), "the game has maps");
+}
+
+i32 runTest(const std::function<void()>& test)
+{
+    const char* data = std::getenv("HOMM3_DATA");
+    if (!data || !*data) {
+        std::printf("skipped: no installed game (HOMM3_DATA)\n");
+        return 77;
+    }
+    if (!platform::host::startup(platform::host::Program::Editor))
+        return 2;
+    try {
+        test();
+    } catch (const std::exception& error) {
+        fail("%s", error.what());
+    }
+    std::printf("%d failures\n", g_failures);
+    platform::host::shutdown();
+    return g_failures ? 1 : 0;
 }
 
 }

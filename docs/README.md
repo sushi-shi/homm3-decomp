@@ -17,7 +17,7 @@ reads the field.
 | Where does a map, save, sprite or sound start in a file? | [File formats, with 7-bit ASCII diagrams](formats/README.md) |
 | What runs outside Windows so far, and how is it layered? | [Porting](porting.md) |
 | Where do the editors get their pictures and words? | [The map editor and the campaign editor](editors.md) |
-| What does the rewritten campaign editor do so far, and what is tested? | [The campaign editor's model](editors.md#the-campaign-editors-model) |
+| How do I run the campaign editor, and what is different from the original? | [The campaign editor](editors.md#the-campaign-editor) |
 | How are the editors' dialogs made, without MFC? | [The editors' dialogs](dialogs.md) |
 | What does the rewritten map editor do so far, and what is tested? | [The map editor](editors.md#the-map-editor) |
 

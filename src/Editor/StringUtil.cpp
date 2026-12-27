@@ -1,4 +1,4 @@
-// The blank-text test.
+// The blank-text test and the replacement of line ends.
 #include "Editor/common.h"
 
 #include <ctype.h>
@@ -15,4 +15,10 @@ bool _isspace(const string& text)
         if (!isspace(static_cast<u8>(*pChar)))
             return false;
     return true;
+}
+
+void replaceAll(string& text, const string& from, const string& to)
+{
+    for (size_t at = text.find(from); at != string::npos; at = text.find(from, at + to.size()))
+        text.replace(at, from.size(), to);
 }

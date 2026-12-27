@@ -99,6 +99,12 @@ void ItemControl::setItemData(i32 index, intptr_t data)
     at(index).data = data;
 }
 
+i32 ItemControl::itemWith(intptr_t data) const
+{
+    const auto found = std::find_if(m_items.begin(), m_items.end(), [data](const Item& item) { return item.data == data; });
+    return found == m_items.end() ? -1 : static_cast<i32>(found - m_items.begin());
+}
+
 void ItemControl::select(i32 index)
 {
     m_selected = index >= 0 && index < count() ? index : -1;

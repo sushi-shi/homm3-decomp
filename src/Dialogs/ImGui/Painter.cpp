@@ -4,6 +4,7 @@
 
 #include "Canvas.h"
 #include "ControlPainter.h"
+#include "Dialogs/FileDialog.h"
 #include "Dialogs/Layout.h"
 #include "Font.h"
 #include "Platform/CodePages.h"
@@ -14,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <mutex>
 #include <optional>
 #include <stdexcept>
@@ -24,6 +26,11 @@ namespace {
 using namespace paint;
 
 enum { kTitleHeight = 28 };
+
+i32 titleHeight(const Control& window)
+{
+    return window.has(kNoTitle) ? 0 : kTitleHeight;
+}
 
 // The keys that work the same in every control and window. Letters, digits
 // and function keys follow below the table.
@@ -173,28 +180,34 @@ public:
         return m_clipboard;
     }
 
-    // The system may answer from a thread of its own, and after this painter is
-    // gone.
     bool showFileDialog(const FileQuestion& question, std::function<void(const FileAnswer&)> answer) override
     {
         if (!isOnScreen())
             return false;
         auto asked = std::make_shared<AskedFile>();
-        asked->name = toUtf8(question.kind.name);
-        std::string upper = question.kind.extension;
-        for (char& letter : upper)
-            letter = static_cast<char>(SDL_toupper(letter));
-        asked->pattern = question.kind.extension + ";" + upper;
-        asked->filters[0] = { asked->name.c_str(), asked->pattern.c_str() };
-        asked->filters[1] = { "*", "*" };
+        for (const FileFilter& filter : question.filters) {
+            asked->words.push_back(toUtf8(filter.text));
+            asked->words.push_back(filter.extension.empty() ? "*" : filter.extension);
+        }
+        for (size_t place = 0; place < asked->words.size(); place += 2)
+            asked->filters.push_back({ asked->words[place].c_str(), asked->words[place + 1].c_str() });
+        const std::string title = toUtf8(question.title);
+        // Without a name the path ends with a separator: SDL takes the last
+        // part for the name of the file. Windows wants its own separators.
+        const std::string start = (std::filesystem::u8path(question.folder) / std::filesystem::u8path(toUtf8(question.name)))
+                                      .make_preferred().u8string();
         m_askedFile = asked;
         m_onFile = std::move(answer);
-        auto* kept = new std::shared_ptr<AskedFile>(asked);
-        const char* start = question.start.empty() ? nullptr : question.start.c_str();
-        if (question.purpose == FileQuestion::Purpose::Open)
-            SDL_ShowOpenFileDialog(onFile, kept, m_window, asked->filters, 2, start, false);
-        else
-            SDL_ShowSaveFileDialog(onFile, kept, m_window, asked->filters, 2, start);
+        const SDL_PropertiesID properties = SDL_CreateProperties();
+        SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, asked->filters.data());
+        SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, static_cast<Sint64>(asked->filters.size()));
+        SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, m_window);
+        SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_LOCATION_STRING, start.c_str());
+        SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
+        SDL_ShowFileDialogWithProperties(question.purpose == FileQuestion::Purpose::Open ? SDL_FILEDIALOG_OPENFILE
+                                                                                         : SDL_FILEDIALOG_SAVEFILE,
+                                         onFile, new std::shared_ptr<AskedFile>(asked), properties);
+        SDL_DestroyProperties(properties);
         return true;
     }
 
@@ -341,7 +354,9 @@ private:
         if (event.type == SDL_EVENT_CLIPBOARD_UPDATE)
             m_isClipboardOld = true;
         if (event.type == SDL_EVENT_DROP_FILE && desktop.mainWindow())
-            m_controls->act(nullptr, [&main = *desktop.mainWindow(), path = std::string(event.drop.data)] { main.onDropFile(path); });
+            m_controls->act(nullptr, [&main = *desktop.mainWindow(), path = std::string(event.drop.data)] {
+                main.onFileDropped(path);
+            });
         // A slow picture sees a key only after Ctrl is up again.
         if (event.type == SDL_EVENT_KEY_DOWN)
             m_keyModifiers = (event.key.mod & SDL_KMOD_SHIFT ? u32{ kShift } : 0)
@@ -397,8 +412,9 @@ private:
     {
         const bool front = desktop.front() == &dialog;
         const bool usable = desktop.isUsable(&dialog) && !desktop.contextMenu();
+        const i32 title = titleHeight(dialog);
         const ImVec2 screen = ImGui::GetMainViewport()->Size;
-        const ImVec2 size(scaled(dialog.rect().width) + 2, scaled(dialog.rect().height + kTitleHeight) + 2);
+        const ImVec2 size(scaled(dialog.rect().width) + 2, scaled(dialog.rect().height + title) + 2);
         // In the middle, each a little lower than the one before it.
         ImGui::SetNextWindowPos({ std::max(0.0f, std::floor((screen.x - size.x) / 2 + scaled(depth * 16))),
                                   std::max(0.0f, std::floor((screen.y - size.y) / 2 + scaled(depth * 16))) },
@@ -416,11 +432,12 @@ private:
         ImGui::PopStyleVar();
         const ImVec2 corner = ImGui::GetWindowPos();
         const ImVec2 end(corner.x + size.x, corner.y + size.y);
-        m_places[dialog.serial()] = { { corner, end }, { { corner.x + 1, corner.y + 1 + scaled(kTitleHeight) }, end } };
-        paintTitle(dialog, { { corner.x + 1, corner.y + 1 }, { corner.x + size.x - 1, corner.y + 1 + scaled(kTitleHeight) } },
-                   front);
+        const ImVec2 inner(corner.x + 1, corner.y + 1 + scaled(title));
+        m_places[dialog.serial()] = { { corner, end }, { inner, end } };
+        if (title != 0)
+            paintTitle(dialog, { { inner.x, corner.y + 1 }, { end.x - 1, inner.y } }, front);
         ImGui::BeginDisabled(!usable);
-        m_controls->paint(dialog, { corner.x + 1, corner.y + 1 + scaled(kTitleHeight) }, front && usable);
+        m_controls->paint(dialog, inner, front && usable);
         ImGui::EndDisabled();
         ImGui::End();
     }
@@ -554,6 +571,8 @@ private:
                 continue;
             }
             const CommandState state = main && item.command ? main->state(item.command) : CommandState();
+            if (state.hidden)
+                continue;
             const std::string& text = state.text.empty() ? item.text : state.text;
             const size_t tab = std::min(text.find('\t'), text.size());
             const Caption caption = captionOf(text.substr(0, tab));
@@ -633,10 +652,12 @@ private:
 
     // --- The system's dialog for a file ---------------------------------------------------------
 
+    // The system may answer from a thread of its own, and after the painter is
+    // gone.
     struct AskedFile {
-        std::string name;
-        std::string pattern;
-        SDL_DialogFileFilter filters[2];
+        // The filters' texts and extensions, one after the other.
+        std::vector<std::string> words;
+        std::vector<SDL_DialogFileFilter> filters;
         std::mutex guard;
         std::optional<FileAnswer> answer;
     };

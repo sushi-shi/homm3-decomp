@@ -14,14 +14,17 @@
 #include "Editor/FormattedStdString.h"
 #include "Editor/MapDocDlgs.h"
 #include "Editor/MapEditorText.h"
+#include "Editor/MapFile.h"
 #include "Editor/Options.h"
 #include "Editor/OptionsDlg.h"
 #include "Editor/ProgramPictures.h"
 #include "Editor/resource.h"
+#include "Editor/SplashWnd.h"
 #include "Editor/Tile.h"
 
 namespace {
 const char kVersion[] = "4.0";
+const char kRecentFilesKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Map Editor\\Recent File List";
 const char kAutosavePathName[] = "autosave.h3m";
 const char kAutosaveLock[] = "autosave.lock";
 
@@ -49,23 +52,20 @@ void CAboutDlg::onInit()
     control(IDC_ABOUT_VERSION_STATIC).setText(TFormattedStdString(kVersionFmtStr, kVersion));
     control(IDC_ABOUT_BUILD_STATIC).setText(kReleaseBuildStr);
     control(IDC_ABOUT_COPYRIGHT_STATIC).setText(kCopyrightStr);
-    // The icon has its own size in the picture's place.
-    for (const dialogs::Image& image : getProgramIcon()) {
-        if (image.width == 32) {
-            auto& picture = static_cast<dialogs::Picture&>(*children().front());
-            picture.setImage(image);
-            picture.setRect({ picture.rect().x, picture.rect().y, image.width, image.height });
-        }
-    }
+    showIcon(static_cast<dialogs::Picture&>(*children().front()), getProgramIcon());
     Dialog::onInit();
 }
 }  // namespace
 
-void TMapEditorApp::loadData()
+void TMapEditorApp::openData()
 {
     openEditorData(".\\");
-    loadEditorTables();
     loadProgramPictures();
+}
+
+void TMapEditorApp::loadData()
+{
+    loadEditorTables();
     SOptions::load();
     TMapView::setZoom(TZoom(SOptions::kZoom));
     TMapView::setViewPassability(SOptions::kPassability);
@@ -78,9 +78,14 @@ TMapEditorApp::TMapEditorApp()
     : _m_document(kAutosavePathName),
       _m_bOwnsAutosave(platform::holdFile(kAutosaveLock)),
       _m_ownsAutosaveTime(platform::milliseconds()),
+      _m_recentFiles(kRecentFilesKey),
       _m_animationTime(platform::milliseconds()),
       _m_mainFrame(this)
 {
+    dialogs::Desktop::Words words;
+    words.ok = kOKStr;
+    words.cancel = kCancelStr;
+    dialogs::Desktop::current().setWords(words);
     _m_document.setOwnsAutosave(_m_bOwnsAutosave);
     onCommand(ID_APP_ABOUT, &TMapEditorApp::OnAppAbout);
     onCommand(ID_APP_EXIT, &TMapEditorApp::OnAppExit);
@@ -104,13 +109,12 @@ TMapEditorApp::TMapEditorApp()
     onState(ID_VIEW_ZOOM_IN, &TMapEditorApp::OnUpdateViewZoomIn);
     onCommand(ID_VIEW_ZOOM_OUT, &TMapEditorApp::OnViewZoomOut);
     onState(ID_VIEW_ZOOM_OUT, &TMapEditorApp::OnUpdateViewZoomOut);
-    _m_recentFiles.load();
-    _m_mainFrame.showRecentFiles(_m_recentFiles.getPathNames());
+    onCommands(ID_FILE_MRU_FILE1, ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles - 1, &TMapEditorApp::OnFileRecent);
+    onStates(ID_FILE_MRU_FILE1, ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles - 1, &TMapEditorApp::OnUpdateFileRecent);
 }
 
 TMapEditorApp::~TMapEditorApp()
 {
-    _m_recentFiles.save();
     SOptions::save();
 }
 
@@ -132,8 +136,10 @@ void TMapEditorApp::_loadDocument(const std::string& pathName)
     try {
         _m_document.OnOpenDocument(pathName);
         return;
+    } catch (const TFileFailure& e) {
+        showFileFailure(pathName, e);
     } catch (const TRuntimeError& e) {
-        showMapEditorError(getPathText(e.what()));
+        showMapEditorError(e.what());
     }
     _m_recentFiles.remove(pathName);
     if (_m_document.getPMap() == NULL)
@@ -149,16 +155,12 @@ void TMapEditorApp::_openDocument(const std::string& pathName)
     _onDocumentNamed();
 }
 
-// The document has another file, or none: the title and the recent files show
-// it.
+// The document has another file, or none.
 void TMapEditorApp::_onDocumentNamed()
 {
     if (!_m_document.getPathName().empty())
         _m_recentFiles.add(_m_document.getPathName());
     _m_mainFrame.showDocumentName(getMapTitle(_m_document));
-    _m_mainFrame.showRecentFiles(_m_recentFiles.getPathNames());
-    for (u32 number = 0; number < _m_recentFiles.getPathNames().size(); ++number)
-        onCommand(ID_FILE_MRU_FILE1 + number, [this, number] { OnFileRecent(number); });
 }
 
 bool TMapEditorApp::OnClose()
@@ -200,14 +202,14 @@ void TMapEditorApp::_autosave(u32 time)
     }
     try {
         TMapDoc::autosaveAll();
-    } catch (const TRuntimeError& e) {
-        showMapEditorError(getPathText(e.what()));
+    } catch (const TFileFailure& e) {
+        showFileFailure(kAutosavePathName, e);
     }
 }
 
-void TMapEditorApp::OnDropFile(const std::string& name)
+void TMapEditorApp::OnFileDropped(const std::string& name)
 {
-    _openDocument(platform::pathFromSystem(name));
+    _openDocument(platform::gamePathOf(name));
 }
 
 void TMapEditorApp::OnAppAbout()
@@ -233,16 +235,23 @@ void TMapEditorApp::OnFileNew()
 void TMapEditorApp::OnFileOpen()
 {
     std::string lastPathName = _m_document.getPathName();
-    if (lastPathName.empty() && !_m_recentFiles.getPathNames().empty())
-        lastPathName = _m_recentFiles.getPathNames().front();
+    if (lastPathName.empty() && !_m_recentFiles.getFiles().empty())
+        lastPathName = _m_recentFiles.getFiles().front();
     const std::string pathName = promptForMapToOpen(lastPathName);
     if (!pathName.empty())
         _openDocument(pathName);
 }
 
-void TMapEditorApp::OnFileRecent(i32 number)
+void TMapEditorApp::OnFileRecent(i32 id)
 {
-    _openDocument(std::string(_m_recentFiles.getPathNames().at(number)));
+    _openDocument(std::string(_m_recentFiles.getFiles()[id - ID_FILE_MRU_FILE1]));
+}
+
+// The maps beside the open one have their names alone.
+void TMapEditorApp::OnUpdateFileRecent(i32 id, dialogs::CommandState& state)
+{
+    const std::string& pathName = _m_document.getPathName();
+    _m_recentFiles.showItem(id - ID_FILE_MRU_FILE1, pathName.substr(0, pathName.find_last_of("/\\") + 1), state);
 }
 
 void TMapEditorApp::OnFileSave()

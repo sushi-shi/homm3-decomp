@@ -1,93 +1,53 @@
 // The town property sheet. Only the general page holds OK off, so the
 // sheet enables and disables OK without counting.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
-#include "terrain.h"
 
 #include <assert.h>
 
 #include "adventureobjecttype.h"
-#include "exceptions.h"
 #include "objnames.h"
-#include "Editor/FormattedString.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/MapEditorText.h"
-#include "Editor/TownPropsBuildingsPage.h"
-#include "Editor/TownPropsGarrisonPage.h"
 #include "Editor/TownPropsSheet.h"
-#include "Editor/TownPropsSpellsPage.h"
-#include "Editor/TownPropsTimedEventsPage.h"
 
-TTownPropsSheet::TTownPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, u32 objID)
-    : CPropertySheet(TFormattedString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[TOWN].m_name),
-                     pParentWnd),
-      _m_pMap(pMap)
+TTownPropsSheet::TTownPropsSheet(TGameMap* pMap, bool bSecondLayer, u32 objID)
+    : Sheet(TFormattedStdString(kObjectPropertiesCaptionFmtStr, akAdvObjectTypeTraits[TOWN].m_name)),
+      _m_pMap(pMap),
+      _m_newMap(*pMap),
+      _m_generalPage(this, *pMap, _m_newMap, bSecondLayer, objID),
+      _m_garrisonPage(*pMap, _m_newMap, bSecondLayer, objID),
+      _m_buildingsPage(*pMap, _m_newMap, bSecondLayer, objID),
+      _m_spellsPage(*pMap, _m_newMap, bSecondLayer, objID),
+      _m_timedEventsPage(*pMap, _m_newMap, bSecondLayer, objID)
 {
-    assert(pMap != NULL);
     assert(objID != TGameMap::TLayer::s_kInvalidObjID);
-    m_psh.dwFlags |= PSH_NOAPPLYNOW;
-    _m_pNewMap = std::auto_ptr<TGameMap>(new TGameMap(*_m_pMap));
-    if (!_m_pNewMap.get())
-        throw TAllocationFailure();
-    _m_pGeneralPage = std::auto_ptr<TTownPropsGeneralPage>(
-        new TTownPropsGeneralPage(this, *_m_pMap, *_m_pNewMap, bSecondLayer, objID));
-    if (!_m_pGeneralPage.get())
-        throw TAllocationFailure();
-    _m_pGarrisonPage =
-        std::auto_ptr<TTownPropsGarrisonPage>(new TTownPropsGarrisonPage(*_m_pMap, *_m_pNewMap, bSecondLayer, objID));
-    if (!_m_pGarrisonPage.get())
-        throw TAllocationFailure();
-    _m_pBuildingsPage =
-        std::auto_ptr<TTownPropsBuildingsPage>(new TTownPropsBuildingsPage(*_m_pMap, *_m_pNewMap, bSecondLayer, objID));
-    if (!_m_pBuildingsPage.get())
-        throw TAllocationFailure();
-    _m_pSpellsPage = std::auto_ptr<TTownPropsSpellsPage>(new TTownPropsSpellsPage(*_m_pMap, *_m_pNewMap, bSecondLayer, objID));
-    if (!_m_pSpellsPage.get())
-        throw TAllocationFailure();
-    _m_pTimedEventsPage =
-        std::auto_ptr<TTownPropsTimedEventsPage>(new TTownPropsTimedEventsPage(*_m_pMap, *_m_pNewMap, bSecondLayer, objID));
-    if (!_m_pTimedEventsPage.get())
-        throw TAllocationFailure();
-    AddPage(_m_pGeneralPage.get());
-    AddPage(_m_pGarrisonPage.get());
-    AddPage(_m_pBuildingsPage.get());
-    AddPage(_m_pSpellsPage.get());
-    AddPage(_m_pTimedEventsPage.get());
-}
-
-TTownPropsSheet::~TTownPropsSheet()
-{
-    RemovePage(_m_pTimedEventsPage.get());
-    RemovePage(_m_pSpellsPage.get());
-    RemovePage(_m_pBuildingsPage.get());
-    RemovePage(_m_pGarrisonPage.get());
-    RemovePage(_m_pGeneralPage.get());
+    addPage(_m_generalPage);
+    addPage(_m_garrisonPage);
+    addPage(_m_buildingsPage);
+    addPage(_m_spellsPage);
+    addPage(_m_timedEventsPage);
 }
 
 bool TTownPropsSheet::wasModified() const
 {
-    return _m_pGeneralPage->wasModified() || _m_pGarrisonPage->wasModified() || _m_pBuildingsPage->wasModified()
-           || _m_pSpellsPage->wasModified() || _m_pTimedEventsPage->wasModified();
+    return _m_generalPage.wasModified() || _m_garrisonPage.wasModified() || _m_buildingsPage.wasModified()
+           || _m_spellsPage.wasModified() || _m_timedEventsPage.wasModified();
 }
 
 void TTownPropsSheet::onEnableOK()
 {
-    CWnd* pOKButton = GetDlgItem(IDOK);
-    pOKButton->EnableWindow(TRUE);
+    control(IDOK).enable();
 }
 
 void TTownPropsSheet::onDisableOK()
 {
-    CWnd* pOKButton = GetDlgItem(IDOK);
-    pOKButton->EnableWindow(FALSE);
+    control(IDOK).enable(false);
 }
 
-BEGIN_MESSAGE_MAP(TTownPropsSheet, CPropertySheet)
-END_MESSAGE_MAP()
-
-i32 TTownPropsSheet::DoModal()
+i32 TTownPropsSheet::run()
 {
-    i32 result = CPropertySheet::DoModal();
+    i32 result = Sheet::run();
     if (result == IDOK && wasModified())
-        *_m_pMap = *_m_pNewMap;
+        *_m_pMap = _m_newMap;
     return result;
 }

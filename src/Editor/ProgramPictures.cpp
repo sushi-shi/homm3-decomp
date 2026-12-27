@@ -16,11 +16,7 @@ std::map<i32, dialogs::Image> toolbarPictures;
 std::map<i32, dialogs::Cursor> cursors;
 std::map<i32, T16bppBitmap> bitmaps;
 std::vector<dialogs::Image> icon;
-
-dialogs::Image toImage(const editorresources::Picture& picture)
-{
-    return { picture.width, picture.height, picture.pixels };
-}
+dialogs::Image splash;
 
 // A cut-out's transparent pixels get the color that its top left pixel has
 // here, which none of the others may have.
@@ -54,13 +50,13 @@ void loadProgramPictures()
     const Result<EditorPictures> result = installedPictures(mapEditorProgram());
     if (const EditorPictures* pPictures = std::get_if<EditorPictures>(&result)) {
         for (const auto& [id, picture] : pPictures->toolbars)
-            toolbarPictures[id] = toImage(picture);
+            toolbarPictures[id] = picture;
         for (const auto& [id, picture] : pPictures->bitmaps)
             bitmaps[id] = toBitmap(picture);
+        splash = pPictures->bitmaps.at(IDB_SPLASH);
         for (const auto& [id, cursor] : pPictures->cursors)
-            cursors[id] = { dialogs::Cursor::Shape::Picture, toImage(cursor.picture), { cursor.hotspotX, cursor.hotspotY } };
-        for (const Picture& picture : pPictures->icons.at(IDR_MAINFRAME))
-            icon.push_back(toImage(picture));
+            cursors[id] = { dialogs::Cursor::Shape::Picture, cursor.picture, { cursor.hotspotX, cursor.hotspotY } };
+        icon = pPictures->icons.at(IDR_MAINFRAME);
     } else {
         platform::noteOnce("the editor's pictures", std::get<Problem>(result).text.c_str());
     }
@@ -84,6 +80,11 @@ const dialogs::Cursor& getProgramCursor(i32 id)
 const std::vector<dialogs::Image>& getProgramIcon()
 {
     return icon;
+}
+
+const dialogs::Image& getSplashPicture()
+{
+    return splash;
 }
 
 const T16bppBitmap& getProgramBitmap(i32 id)

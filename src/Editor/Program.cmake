@@ -27,12 +27,14 @@ target_sources(EditorWindows PRIVATE
   src/Editor/RecentFiles.cpp
   src/Editor/RiverToolkit.cpp
   src/Editor/RoadToolkit.cpp
+  src/Editor/SplashWnd.cpp
   src/Editor/TerrainToolkit.cpp
   src/Editor/TileHRuler.cpp
   src/Editor/TileVRuler.cpp
   src/Editor/ToolkitBase.cpp
   src/Editor/ToolkitWnd.cpp)
-target_link_libraries(EditorWindows PUBLIC EditorModel EditorResources DialogTables Dialogs ResourceManager zlib)
+target_link_libraries(EditorWindows PUBLIC EditorDialogsHeroes EditorDialogsTowns EditorModel EditorResources
+  DialogTables Dialogs ResourceManager zlib)
 
 add_executable(MapEditor src/Editor/Main.cpp)
 homm3_game_cpp(MapEditor)

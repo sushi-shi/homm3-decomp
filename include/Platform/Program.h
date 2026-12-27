@@ -11,7 +11,9 @@
 // the arguments alone, without the program's name.
 i32 PLATFORM_CALL AppMain(const char* commandLine);
 
-// An editor after its entry: the arguments as the player gave them.
+// An editor after its entry, with the arguments that follow the program's
+// name. The folders of the installed game and of the player are open
+// (File.h).
 i32 PLATFORM_CALL EditorMain(const std::vector<std::string>& arguments);
 
 #endif

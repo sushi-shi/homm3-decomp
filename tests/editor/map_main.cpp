@@ -1,64 +1,36 @@
-// Starts the editor without a window and runs one of the tests of its model.
+// Runs one of the tests of the map editor's model (map_test.h).
 #include "map_test.h"
-
-#include <cstdio>
-#include <cstdlib>
-#include <exception>
-
-#include "../../src/Platform/Host.h"
-#include "Editor/EditorData.h"
-#include "Editor/ObjectSpecializations.h"
-
-namespace map_test {
 
 namespace {
 
 void run(const std::string& test, const std::string& expected)
 {
     if (test == "basics") {
-        basics();
+        map_test::basics();
         return;
     }
-    openEditorData(".\\");
-    loadEditorTables();
-    // Every run hands out the same link ids.
-    TLinkableObject::s_nextLinkID = 1;
-    check(!installedMaps().empty(), "the game has maps");
+    map_test::startEditor();
     if (test == "roundtrip")
-        roundTrip();
+        map_test::roundTrip();
     else if (test == "validation")
-        validation(expected);
+        map_test::validation(expected);
     else if (test == "texts")
-        texts();
+        map_test::texts();
     else if (test == "document")
-        document();
+        map_test::document();
     else if (test == "random")
-        randomMaps();
+        map_test::randomMaps();
     else if (test == "drawing")
-        drawing();
+        map_test::drawing();
     else
-        fail("no test %s", test.c_str());
-}
-
+        map_test::fail("no test %s", test.c_str());
 }
 
 }
 
 i32 main(i32 argc, char** argv)
 {
-    const char* data = std::getenv("HOMM3_DATA");
-    if (!data || !*data) {
-        std::printf("skipped: no installed game (HOMM3_DATA)\n");
-        return 77;
-    }
-    if (argc < 2 || !platform::host::startup())
+    if (argc < 2)
         return 2;
-    try {
-        map_test::run(argv[1], argc > 2 ? argv[2] : "");
-    } catch (const std::exception& error) {
-        map_test::fail("%s", error.what());
-    }
-    std::printf("%d failures\n", map_test::failures());
-    platform::host::shutdown();
-    return map_test::failures() ? 1 : 0;
+    return map_test::runTest([&] { run(argv[1], argc > 2 ? argv[2] : ""); });
 }

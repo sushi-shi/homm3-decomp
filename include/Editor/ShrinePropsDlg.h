@@ -6,32 +6,30 @@
 
 #include "fixed_ints.h"
 #include "armygrp.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TShrine;
 
-class TShrinePropsDlg : public CDialog {
+class TShrinePropsDlg : public dialogs::Dialog {
 public:
-    TShrinePropsDlg(CWnd* pParent, TShrine* pShrine);
+    explicit TShrinePropsDlg(TShrine* pShrine);
 
-    virtual i32 DoModal();
+    i32 run() override;
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_SHRINE_PROPS };
-    CListBox _m_spellList;
-    CButton _m_spellGroup;
+    dialogs::List& _m_spellList = get<dialogs::List>(IDC_SPELL_LIST);
+    dialogs::Control& _m_spellGroup = control(IDC_SPELL_STATIC);
     i32 _m_spellChoice;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnCustomSpellRadio();
-    afx_msg void OnRandomSpellRadio();
-    afx_msg void OnDblclkSpellList();
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
+    void OnCustomSpellRadio();
+    void OnRandomSpellRadio();
+    void OnDblclkSpellList();
 
 private:
     TShrine* _m_pShrine;

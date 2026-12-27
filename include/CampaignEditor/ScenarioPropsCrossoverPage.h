@@ -7,33 +7,30 @@
 #include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Dialog.h"
 
-class TScenarioPropsCrossoverPage : public CPropertyPage {
+class TScenarioPropsCrossoverPage : public dialogs::Page {
 public:
     TScenarioPropsCrossoverPage(const TScenario& oldScenario, TScenario& newScenario, i32 campaignVersion);
-    virtual ~TScenarioPropsCrossoverPage();
 
     bool wasModified() const { return _m_bModified; }
     // Shows the scenario's crossover again (its map may have changed).
     void update();
 
     enum { IDD = IDD_SCENARIO_PROPS_CROSSOVER };
-    CButton _m_artifactsCheck;
-    CButton _m_spellsCheck;
-    CButton _m_secondarySkillsCheck;
-    CButton _m_primarySkillsCheck;
-    CButton _m_experienceCheck;
+    dialogs::Button& _m_artifactsCheck = get<dialogs::Button>(IDC_ARTIFACTS_CHECK);
+    dialogs::Button& _m_spellsCheck = get<dialogs::Button>(IDC_SPELLS_CHECK);
+    dialogs::Button& _m_secondarySkillsCheck = get<dialogs::Button>(IDC_SECONDARY_SKILLS_CHECK);
+    dialogs::Button& _m_primarySkillsCheck = get<dialogs::Button>(IDC_PRIMARY_SKILLS_CHECK);
+    dialogs::Button& _m_experienceCheck = get<dialogs::Button>(IDC_EXPERIENCE_CHECK);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnAllButton();
-    afx_msg void OnNoneButton();
-    afx_msg void OnDestroy();
-    afx_msg void OnEnable(BOOL bEnable);
-    DECLARE_MESSAGE_MAP()
+    void OnAllButton();
+    void OnNoneButton();
+    void onEnable(bool bEnable) override;
 
 private:
     void _setCrossover(const TScenarioCrossover& crossover);
@@ -44,8 +41,8 @@ private:
     i32 _m_campaignVersion;
     bool _m_bModified;
     bool _m_bInitialized;
-    CCheckListBox _m_creatureList;
-    CCheckListBox _m_artifactList;
+    dialogs::CheckList& _m_creatureList = get<dialogs::CheckList>(IDC_CREATURE_LIST);
+    dialogs::CheckList& _m_artifactList = get<dialogs::CheckList>(IDC_ARTIFACT_LIST);
 };
 
 #endif

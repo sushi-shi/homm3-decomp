@@ -191,10 +191,10 @@
         '';
       };
 
-      # The game alone, built in the store. Its symbols stay, so that a
-      # crash report's backtrace names the game's functions.
-      heroes3 = pkgs.clangStdenv.mkDerivation {
-        pname = "heroes3";
+      # One program alone, built in the store. Its symbols stay, so that a
+      # crash report's backtrace names the program's functions.
+      linuxProgram = { pname, target, file }: pkgs.clangStdenv.mkDerivation {
+        inherit pname;
         version = "new-world";
         src = linuxSource;
         nativeBuildInputs = linuxTools;
@@ -203,19 +203,19 @@
         hardeningDisable = [ "fortify" "stackprotector" ];
         cmakeBuildType = "RelWithDebInfo";
         cmakeFlags = [ "-DHOMM3_PLATFORM=Linux" "-DHOMM3_WARNINGS_AS_ERRORS=ON" "-DHOMM3_DATA=" ];
-        ninjaFlags = [ "Heroes3" ];
+        ninjaFlags = [ target ];
         dontStrip = true;
         installPhase = ''
-          install -Dm755 Game/heroes3 "$out/bin/heroes3"
+          install -Dm755 -t "$out/bin" ${file}
         '';
       };
-      # The map editor (docs/editors.md), in the same way.
-      mapEditor = heroes3.overrideAttrs {
-        pname = "heroes3-map-editor";
-        ninjaFlags = [ "MapEditor" ];
-        installPhase = ''
-          install -Dm755 Editor/heroes3-map-editor "$out/bin/heroes3-map-editor"
-        '';
+      heroes3 = linuxProgram { pname = "heroes3"; target = "Heroes3"; file = "Game/heroes3"; };
+      # The two editors (docs/editors.md).
+      mapEditor = linuxProgram {
+        pname = "heroes3-map-editor"; target = "MapEditor"; file = "Editor/heroes3-map-editor";
+      };
+      campaignEditor = linuxProgram {
+        pname = "heroes3-campaign-editor"; target = "CampaignEditor"; file = "CampaignEditor/heroes3-campaign-editor";
       };
 
       # --- Windows (docs/porting.md) -----------------------------------------
@@ -301,8 +301,8 @@
           cmake --build build -j"$NIX_BUILD_CORES"
           runHook postBuild
         '';
-        # The game, the map editor and the tests come from one build.
-        outputs = [ "out" "mapEditor" "tests" ];
+        # The game, the editors and the tests come from one build.
+        outputs = [ "out" "mapEditor" "campaignEditor" "tests" ];
         dontStrip = true;
         dontFixup = true;
         # A library that is not Windows' own would be a "missing DLL" on the
@@ -311,10 +311,11 @@
         installPhase = ''
           runHook preInstall
           install -Dm755 "build/Game/Heroes III.exe" "$out/bin/Heroes III.exe"
-          install -Dm755 "build/Editor/Heroes III Map Editor.exe" "$mapEditor/bin/Heroes III Map Editor.exe"
+          install -Dm755 -t "$mapEditor/bin" "build/Editor/Heroes III Map Editor.exe"
+          install -Dm755 -t "$campaignEditor/bin" "build/CampaignEditor/Heroes III Campaign Editor.exe"
           mkdir -p "$tests/bin"
           cp build/tests/*.exe build/Dialogs/tests/*.exe "$tests/bin/"
-          for program in "$out"/bin/*.exe "$mapEditor"/bin/*.exe "$tests"/bin/*.exe; do
+          for program in "$out"/bin/*.exe "$mapEditor"/bin/*.exe "$campaignEditor"/bin/*.exe "$tests"/bin/*.exe; do
             for dll in $(llvm-objdump -p "$program" | sed -n 's/^[[:space:]]*DLL Name: //p' | tr 'A-Z' 'a-z'); do
               case $dll in
                 advapi32.dll | bcrypt.dll | cfgmgr32.dll | gdi32.dll | hid.dll | imm32.dll | kernel32.dll \
@@ -466,14 +467,14 @@
         '';
       };
 
-      # `nix run .`: the game for Linux and for Windows, both built in the
-      # store from this tree. Publication runs it with `all`, which means
-      # the same.
+      # `nix run .`: the game and its two editors for Linux and for Windows,
+      # built in the store from this tree. Publication runs it with `all`,
+      # which means the same.
       both = pkgs.writeShellApplication {
         name = "homm3-build";
         text = ''
           if [ "$#" -gt 1 ] || [ "''${1:-all}" != all ]; then
-            echo "usage: nix run . [-- all]    the game for Linux and for Windows" >&2
+            echo "usage: nix run . [-- all]    the game and its editors for Linux and for Windows" >&2
             exit 2
           fi
           if [ ! -f CMakePresets.json ] || [ ! -d src/Game ]; then
@@ -481,9 +482,15 @@
             exit 2
           fi
           mkdir -p build/windows
-          install -m755 "${windows}/bin/Heroes III.exe" build/windows/
+          install -m755 "${windows}/bin/Heroes III.exe" \
+            "${windows.mapEditor}/bin/Heroes III Map Editor.exe" \
+            "${windows.campaignEditor}/bin/Heroes III Campaign Editor.exe" build/windows/
           echo "Built ${heroes3}/bin/heroes3 (nix run .#play)"
+          echo "Built ${mapEditor}/bin/heroes3-map-editor (nix run .#map-editor)"
+          echo "Built ${campaignEditor}/bin/heroes3-campaign-editor (nix run .#campaign-editor)"
           echo "Built build/windows/Heroes III.exe"
+          echo "Built build/windows/Heroes III Map Editor.exe"
+          echo "Built build/windows/Heroes III Campaign Editor.exe"
         '';
       };
     in {
@@ -492,6 +499,8 @@
         inherit linux wasm heroes3 windows play feel;
         map-editor = mapEditor;
         map-editor-windows = windows.mapEditor;
+        campaign-editor = campaignEditor;
+        campaign-editor-windows = windows.campaignEditor;
         feel-probe = feelProbe;
         sdl3-web = sdl3Web;
         ffmpeg-web = ffmpegWeb;
@@ -502,6 +511,8 @@
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
         wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
         play = { type = "app"; program = "${play}/bin/homm3-play"; };
+        map-editor = { type = "app"; program = "${mapEditor}/bin/heroes3-map-editor"; };
+        campaign-editor = { type = "app"; program = "${campaignEditor}/bin/heroes3-campaign-editor"; };
         feel = { type = "app"; program = "${feel}/bin/homm3-feel"; };
       };
 

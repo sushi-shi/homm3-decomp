@@ -1,97 +1,59 @@
 // The campaign editor's main frame. CmpEdCmd.txt gives each command its
 // status bar prompt (column 0) and its tool tip (column 1), one row per
 // command.
-#include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
-
-#include <map>
-#include <utility>
 
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"
-#include "Editor/AfxPrivMessages.h"
-#include "Editor/GDIObjectSelector.h"
-#include "Editor/MemoryDC.h"
+#include "CampaignEditor/CampaignDoc.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/MainFrame.h"
 #include "CampaignEditor/resource.h"
+#include "Platform/File.h"
 
-void setMainMenuText(CMenu* pMenu)
+static void setMainMenuText(dialogs::Menu& menu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SMainMenuText::kFileStr);
-    setMenuItemText(pMenu, index, SMainMenuText::kEditStr);
-    setMenuItemText(pMenu, index, SMainMenuText::kHelpStr);
+    menu.setTexts({ SMainMenuText::kFileStr, SMainMenuText::kEditStr, SMainMenuText::kHelpStr });
 }
 
-void setFileMenuText(CMenu* pMenu)
+// The words for the recent files stand in the place of the first one. The
+// others have none of their own.
+static void setFileMenuText(dialogs::Menu& menu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SFileMenuText::kNewStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kOpenStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kSaveStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kSaveAsStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kExportTextStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kImportTextStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kRefreshMapsStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kExportScenarioMapsStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kRecentFileStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kExitStr);
+    menu.setTexts({ SFileMenuText::kNewStr, SFileMenuText::kOpenStr, SFileMenuText::kSaveStr, SFileMenuText::kSaveAsStr,
+                    SFileMenuText::kExportTextStr, SFileMenuText::kImportTextStr, SFileMenuText::kRefreshMapsStr,
+                    SFileMenuText::kExportScenarioMapsStr, SFileMenuText::kRecentFileStr, "", "", "",
+                    SFileMenuText::kExitStr });
 }
 
-void setEditMenuText(CMenu* pMenu)
+static void setEditMenuText(dialogs::Menu& menu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SEditMenuText::kCampaignPropertiesStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kScenarioPropertiesStr);
+    menu.setTexts({ SEditMenuText::kCampaignPropertiesStr, SEditMenuText::kScenarioPropertiesStr });
 }
 
-void setHelpMenuText(CMenu* pMenu)
+static void setHelpMenuText(dialogs::Menu& menu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SHelpMenuText::kHelpTopicsStr);
-    setMenuItemText(pMenu, index, SHelpMenuText::kAboutCampaignEditorStr);
+    menu.setTexts({ SHelpMenuText::kAboutCampaignEditorStr });
 }
 
 // A command's row in CmpEdCmd.txt.
 struct TCommandRow {
-    UINT m_id;
+    i32 m_id;
     i32 m_row;
 };
 
-static TCommandRow akCommandRows[] = {
-    { AFX_IDS_IDLEMESSAGE, 2 },
+static const TCommandRow akCommandRows[] = {
     { ID_FILE_NEW, 3 },
     { ID_FILE_OPEN, 4 },
     { ID_FILE_SAVE, 5 },
     { ID_FILE_SAVE_AS, 6 },
     { ID_APP_ABOUT, 7 },
     { ID_APP_EXIT, 8 },
-    { ID_HELP_FINDER, 9 },
-    { ID_HELP, 10 },
     { ID_FILE_MRU_FILE1, 11 },
-    { ID_FILE_MRU_FILE2, 11 },
-    { ID_FILE_MRU_FILE3, 11 },
-    { ID_FILE_MRU_FILE4, 11 },
-    { ID_FILE_MRU_FILE5, 11 },
-    { ID_FILE_MRU_FILE6, 11 },
-    { ID_FILE_MRU_FILE7, 11 },
-    { ID_FILE_MRU_FILE8, 11 },
-    { ID_FILE_MRU_FILE9, 11 },
-    { ID_FILE_MRU_FILE10, 11 },
-    { ID_FILE_MRU_FILE11, 11 },
-    { ID_FILE_MRU_FILE12, 11 },
-    { ID_FILE_MRU_FILE13, 11 },
-    { ID_FILE_MRU_FILE14, 11 },
-    { ID_FILE_MRU_FILE15, 11 },
-    { ID_FILE_MRU_FILE16, 11 },
-    { AFX_IDS_SCSIZE, 12 },
-    { AFX_IDS_SCMOVE, 13 },
-    { AFX_IDS_SCMINIMIZE, 14 },
-    { AFX_IDS_SCMAXIMIZE, 15 },
-    { AFX_IDS_SCCLOSE, 16 },
-    { AFX_IDS_SCRESTORE, 17 },
+    { ID_FILE_MRU_FILE1 + 1, 11 },
+    { ID_FILE_MRU_FILE1 + 2, 11 },
+    { ID_FILE_MRU_FILE1 + 3, 11 },
     { ID_FILE_REFRESH_SCENARIO_MAPS, 18 },
     { ID_FILE_EXPORT_SCENARIO_MAPS, 19 },
     { ID_CAMPAIGN_PROPERTIES, 20 },
@@ -100,224 +62,69 @@ static TCommandRow akCommandRows[] = {
     { ID_FILE_IMPORT_TEXT, 23 }
 };
 
-// The prompt and the tool tip of each command.
-class TCommandTexts : public std::map<UINT, std::pair<const CString, const CString> > {
-public:
-    TCommandTexts();
+// The panes of the status bar show the prompt and, in 30 letters, the
+// region's name.
+enum { kScenarioPaneWidth = 30 * dialogs::kCellWidth };
 
-private:
-    void _add(UINT id, const TSpreadsheetResource* pSpreadsheet, i32 row);
-};
-
-TCommandTexts::TCommandTexts()
+TMainFrame::TMainFrame(TClient* pClient, TCampaignDoc* pDocument, const dialogs::Image& toolBarPictures)
+    : MainWindow(kAppTitleStr, IDR_MAINFRAME, IDR_MAINFRAME), _m_pClient(pClient), _m_pDocument(pDocument), _m_view(pDocument, this)
 {
+    onCommand(ID_APP_EXIT, &TMainFrame::OnAppExit);
+    addTarget(_m_view.getMapWnd());
+    addTarget(_m_view);
+    addTarget(*_m_pDocument);
+    setContents(_m_view);
+
     TResourcePtr<TSpreadsheetResource> pSpreadsheet(ResourceManager::GetSpreadsheet("CmpEdCmd.txt"));
     if (pSpreadsheet.get() == NULL)
         throw TRuntimeError();
-    for (const TCommandRow* pRow = akCommandRows; pRow < akCommandRows + sizeof(akCommandRows) / sizeof(akCommandRows[0]);
-         pRow++)
-        _add(pRow->m_id, pSpreadsheet.get(), pRow->m_row);
-}
-
-void TCommandTexts::_add(UINT id, const TSpreadsheetResource* pSpreadsheet, i32 row)
-{
-    const TSpreadsheetResource::TStringVector& cells = pSpreadsheet->GetRow(row);
-    CString prompt(cells[0]);
-    CString toolTip(cells.size() > 1 ? cells[1] : "");
-    insert(value_type(id, std::make_pair(prompt, toolTip)));
-}
-
-// The command texts, read on first use.
-inline const TCommandTexts& getCommandTexts()
-{
-    static TCommandTexts commandTexts;
-    return commandTexts;
-}
-
-IMPLEMENT_DYNCREATE(TMainFrame, CFrameWnd)
-
-BEGIN_MESSAGE_MAP(TMainFrame, CFrameWnd)
-    ON_WM_CREATE()
-    ON_WM_GETMINMAXINFO()
-    ON_COMMAND(ID_HELP_FINDER, OnHelpFinder)
-    ON_COMMAND(ID_HELP, OnHelp)
-    ON_COMMAND(ID_DEFAULT_HELP, OnHelpFinder)
-    ON_WM_WINDOWPOSCHANGING()
-    ON_MESSAGE(WM_COMMANDHELP, OnCommandHelp)
-    ON_MESSAGE(WM_DISPLAYCHANGE, OnDisplayChange)
-    ON_WM_SYSCOMMAND()
-    ON_WM_QUERYOPEN()
-    ON_NOTIFY_EX_RANGE(TTN_NEEDTEXT, 0, 0xFFFF, OnToolTipText)
-END_MESSAGE_MAP()
-
-TMainFrame::TMainFrame()
-    : _m_pView(NULL)
-{
-    getCommandTexts();
-}
-
-TMainFrame::~TMainFrame()
-{
-}
-
-CSize TMainFrame::_getMaxSize()
-{
-    CSize size = _m_pView->getMapSize();
-    size.cx += 2 * ::GetSystemMetrics(SM_CXFRAME);
-    size.cy += 2 * ::GetSystemMetrics(SM_CYFRAME) + ::GetSystemMetrics(SM_CYMENU) + ::GetSystemMetrics(SM_CYCAPTION);
-    CRect toolBarRect;
-    _m_toolBar.GetWindowRect(&toolBarRect);
-    CRect statusBarRect;
-    _m_statusBar.GetWindowRect(&statusBarRect);
-    size.cy += toolBarRect.Height() + statusBarRect.Height();
-    return size;
-}
-
-// Give the frame its title and menu texts, create the tool bar and the
-// status bar, and cut the window to the largest size the map allows. The
-// panes are measured in the status bar font's average characters: at most
-// 35 for the prompt and 30 for the region name.
-int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    static UINT indicators[] = { ID_SEPARATOR, ID_SEPARATOR };
-    if (CFrameWnd::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    m_strTitle = kAppTitleStr;
-    SetWindowText(m_strTitle);
-    CMenu* pMenu = GetMenu();
-    setMainMenuText(pMenu);
-    setFileMenuText(pMenu->GetSubMenu(0));
-    setEditMenuText(pMenu->GetSubMenu(1));
-    setHelpMenuText(pMenu->GetSubMenu(2));
-    if (!_m_toolBar.Create(this) || !_m_toolBar.LoadToolBar(IDR_MAINFRAME))
-        return -1;
-    if (!_m_statusBar.Create(this) || !_m_statusBar.SetIndicators(indicators, sizeof(indicators) / sizeof(UINT)))
-        return -1;
-    _m_toolBar.SetBarStyle(_m_toolBar.GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC);
-    RecalcLayout();
-    CRect windowRect;
-    GetWindowRect(&windowRect);
-    CSize maxSize = _getMaxSize();
-    if (windowRect.Width() > maxSize.cx || windowRect.Height() > maxSize.cy) {
-        if (windowRect.Width() > maxSize.cx)
-            windowRect.right = windowRect.left + maxSize.cx;
-        if (windowRect.Height() > maxSize.cy)
-            windowRect.bottom = windowRect.top + maxSize.cy;
-        CWnd* pParent = GetParent();
-        if (pParent != NULL)
-            pParent->ScreenToClient(&windowRect);
-        MoveWindow(&windowRect);
+    for (const TCommandRow& commandRow : akCommandRows) {
+        const TSpreadsheetResource::TStringVector& cells = pSpreadsheet->GetRow(commandRow.m_row);
+        _m_commandTexts[commandRow.m_id] = { cells[0], cells.size() > 1 ? cells[1] : "" };
     }
-    CClientDC dc(NULL);
-    TGDIObjectSelector<CFont> selector(&dc, _m_statusBar.GetFont());
-    TEXTMETRIC textMetric;
-    dc.GetTextMetrics(&textMetric);
-    UINT id;
-    UINT style;
-    i32 width;
-    _m_statusBar.GetPaneInfo(0, id, style, width);
-    const TEXTMETRIC& metric = textMetric;
-    const LONG averageCharWidth = metric.tmAveCharWidth;
-    _m_statusBar.SetPaneInfo(0, id, style, min(width, 35 * averageCharWidth));
-    _m_statusBar.SetPaneInfo(1, 0, 0, 30 * averageCharWidth);
-    return 0;
+
+    setMainMenuText(menu());
+    setFileMenuText(menu().submenu(0));
+    setEditMenuText(menu().submenu(1));
+    setHelpMenuText(menu().submenu(2));
+    addToolbar(IDR_MAINFRAME).setPictures(toolBarPictures);
+    statusBar().addPane(kScenarioPaneWidth);
 }
 
-BOOL TMainFrame::PreCreateWindow(CREATESTRUCT& cs)
+string TMainFrame::title() const
 {
-    if (!CFrameWnd::PreCreateWindow(cs))
-        return FALSE;
-    return TRUE;
+    return _m_pDocument->GetTitle() + " - " + kAppTitleStr;
 }
 
-void TMainFrame::setScenarioName(const CString& name)
+void TMainFrame::setScenarioName(const string& name)
 {
-    _m_statusBar.SetPaneText(1, name);
+    statusBar().setText(1, name);
 }
 
-BOOL TMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext)
+string TMainFrame::prompt(i32 id) const
 {
-    CWnd* pView = CreateView(pContext);
-    if (pView == NULL)
-        return FALSE;
-    _m_pView = static_cast<TCampaignView*>(pView);
-    _m_pView->setStatusUI(this);
-    ModifyStyleEx(WS_EX_CLIENTEDGE, 0, SWP_FRAMECHANGED);
-    return TRUE;
+    const auto it = _m_commandTexts.find(id);
+    return it != _m_commandTexts.end() ? it->second.first : string();
 }
 
-void TMainFrame::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
+string TMainFrame::tip(i32 id) const
 {
-    CFrameWnd::OnGetMinMaxInfo(lpMMI);
-    if (_m_pView != NULL) {
-        CSize maxSize = _getMaxSize();
-        lpMMI->ptMaxSize.x = min(lpMMI->ptMaxSize.x, maxSize.cx);
-        lpMMI->ptMaxSize.y = min(lpMMI->ptMaxSize.y, maxSize.cy);
-        lpMMI->ptMaxTrackSize.x = min(lpMMI->ptMaxTrackSize.x, maxSize.cx);
-        lpMMI->ptMaxTrackSize.y = min(lpMMI->ptMaxTrackSize.y, maxSize.cy);
-    }
+    const auto it = _m_commandTexts.find(id);
+    return it != _m_commandTexts.end() ? it->second.second : string();
 }
 
-void TMainFrame::OnWindowPosChanging(WINDOWPOS* lpwndpos)
+bool TMainFrame::onClose()
 {
-    CFrameWnd::OnWindowPosChanging(lpwndpos);
-    if (!(lpwndpos->flags & SWP_NOSIZE) && lpwndpos->cx > 0 && lpwndpos->cy > 0) {
-        CSize maxSize = _getMaxSize();
-        lpwndpos->cx = min(lpwndpos->cx, maxSize.cx);
-        lpwndpos->cy = min(lpwndpos->cy, maxSize.cy);
-    }
+    return _m_pDocument->SaveModified();
 }
 
-LRESULT TMainFrame::OnCommandHelp(WPARAM wParam, LPARAM lParam)
+void TMainFrame::onFileDropped(const string& path)
 {
-    SendMessage(WM_COMMAND, MAKEWPARAM(ID_HELP_FINDER, 1));
-    return TRUE;
+    _m_pClient->OpenDocumentFile(platform::gamePathOf(path));
 }
 
-LRESULT TMainFrame::OnDisplayChange(WPARAM wParam, LPARAM lParam)
+void TMainFrame::OnAppExit()
 {
-    if (static_cast<i32>(wParam) < 15 && !IsIconic())
-        SendMessage(WM_SYSCOMMAND, SC_MINIMIZE);
-    return 0;
-}
-
-void TMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
-{
-    if (nID == SC_RESTORE || nID == SC_MAXIMIZE) {
-        CClientDC dc(NULL);
-        if (dc.GetDeviceCaps(BITSPIXEL) * dc.GetDeviceCaps(PLANES) < 15) {
-            AfxMessageBox(kDisplayBitDepthErrorStr);
-            return;
-        }
-    }
-    CFrameWnd::OnSysCommand(nID, lParam);
-}
-
-BOOL TMainFrame::OnQueryOpen()
-{
-    CClientDC dc(NULL);
-    BOOL result;
-    if (dc.GetDeviceCaps(BITSPIXEL) * dc.GetDeviceCaps(PLANES) >= 15)
-        result = TRUE;
-    else
-        result = FALSE;
-    return result;
-}
-
-void TMainFrame::GetMessageString(UINT nID, CString& rMessage) const
-{
-    TCommandTexts::const_iterator it = getCommandTexts().find(nID);
-    if (it != getCommandTexts().end())
-        rMessage = it->second.first;
-}
-
-BOOL TMainFrame::OnToolTipText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
-{
-    TOOLTIPTEXT* pTTT = (TOOLTIPTEXT*)pNMHDR;
-    TCommandTexts::const_iterator it = getCommandTexts().find(pNMHDR->idFrom);
-    if (it == getCommandTexts().end())
-        return FALSE;
-    lstrcpyn(pTTT->szText, it->second.second, sizeof(pTTT->szText));
-    ::SetWindowPos(pNMHDR->hwndFrom, HWND_TOP, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOMOVE | SWP_NOOWNERZORDER);
-    return TRUE;
+    if (onClose())
+        close();
 }

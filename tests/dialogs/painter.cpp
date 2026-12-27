@@ -4,29 +4,26 @@
 //     dialog_window_tests [FOLDER]    pictures of some steps go there
 #include "Dialogs/MainWindow.h"
 #include "Dialogs/WindowPainter.h"
-#include "EditCreatureStackDlg.h"
 #include "Editor/Resources.h"
+#include "TroopsDialog.h"
+#include "Hand.h"
 #include "check.h"
-#include "hand.h"
 
 using namespace dialogs;
 
 void checkCanvas(WindowPainter& window, const std::string& folder);
-void checkFileQuestions(WindowPainter& window, const std::string& folder);
 
 namespace {
 
 std::string g_folder;
 
-void checkCreatureStack(WindowPainter& window)
+void checkTroops(WindowPainter& window)
 {
     Hand hand(window, g_folder);
     const Desktop desktop(hand, kMapEditorResources);
-    std::bitset<kNumCreatureTypes> allowed;
-    allowed.set();
-    TEditCreatureStackDlg dialog(allowed);
-    Edit& quantity = dialog._m_quantityEdit;
-    Combo& type = dialog._m_typeCombo;
+    TroopsDialog dialog("Archer", 1);
+    Edit& quantity = dialog.m_quantityEdit;
+    Combo& type = dialog.m_typeCombo;
     hand.then([&] {
         check(type.hasFocus(), "the first control has the focus");
         hand.click(quantity);
@@ -50,7 +47,7 @@ void checkCreatureStack(WindowPainter& window)
     });
     hand.then([&] {
         checkEqual(quantity.text(), "422", "the arrow keys step");
-        hand.click(dialog._m_quantitySpin, 0, 6);
+        hand.click(dialog.m_quantitySpin, 0, 6);
     });
     hand.then([&] {
         checkEqual(quantity.text(), "421", "as the spin does");
@@ -85,8 +82,7 @@ void checkCreatureStack(WindowPainter& window)
     });
     checkEqual(dialog.run(), i32{ IDOK }, "Enter closes the dialog");
     check(hand.isDone(), "after every step");
-    check(dialog.getStack().getCreatureType() == eCreaturePeasant && dialog.getStack().getQuantity() == 7,
-          "the stack is what the player chose");
+    check(dialog.troops() == "Peasant" && dialog.quantity() == 7, "the troops are what the player chose");
 }
 
 class TextsDialog : public Dialog {
@@ -229,8 +225,11 @@ public:
         addToolbar(IDR_MAINFRAME);
     }
 
+    void onFileDropped(const std::string& path) override { m_dropped = path; }
+
     i32 m_new = 0;
     i32 m_saved = 0;
+    std::string m_dropped;
 
 private:
     void OnFileNew() { ++m_new; }
@@ -242,7 +241,13 @@ void checkMainWindow(WindowPainter& window)
     Hand hand(window, g_folder);
     Desktop desktop(hand, kMapEditorResources);
     EditorWindow editor;
-    hand.then([&] { hand.click({ 20, 12 }); });
+    hand.then([&] {
+        hand.drop("/maps/Gem.h3c");
+    });
+    hand.then([&] {
+        checkEqual(editor.m_dropped, "/maps/Gem.h3c", "a file can be let go over the window");
+        hand.click({ 20, 12 });
+    });
     hand.then([&] {
         hand.save("menu");
         // The first item below the bar.
@@ -307,14 +312,11 @@ int main(int argc, char** argv)
 {
     if (argc > 1)
         g_folder = argv[1];
-    // Never on the screen of the person who starts it by hand.
-    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
-    const std::unique_ptr<WindowPainter> window = openWindow("Dialogs", { 1000, 700 });
-    checkCreatureStack(*window);
+    const std::unique_ptr<WindowPainter> window = openHiddenWindow("Dialogs", { 1000, 700 });
+    checkTroops(*window);
     checkTexts(*window);
     checkSheet(*window);
     checkMainWindow(*window);
     checkCanvas(*window, g_folder);
-    checkFileQuestions(*window, g_folder);
     return verdict("window");
 }

@@ -8,7 +8,7 @@
 #ifndef HOMM3_TESTS_EDITOR_MAP_WINDOW_TEST_H
 #define HOMM3_TESTS_EDITOR_MAP_WINDOW_TEST_H
 
-#include "../dialogs/hand.h"
+#include "../dialogs/Hand.h"
 #include "map_test.h"
 
 #include "Dialogs/Desktop.h"
@@ -54,7 +54,7 @@ public:
     std::string bytes() { return map_test::unpackedBytes(map()); }
     TMapView& view() { return *m_app.getMainFrame().getPView(); }
     TMapEditWnd& edit() { return view().getMapFrameWnd().getEditWnd(); }
-    dialogs::Hand& hand() { return m_hand; }
+    Hand& hand() { return m_hand; }
     dialogs::Desktop& desktop() { return m_desktop; }
     TMapEditorApp& app() { return m_app; }
     // The top left cell in sight.
@@ -62,7 +62,7 @@ public:
 
 private:
     dialogs::WindowPainter& m_window;
-    dialogs::Hand m_hand;
+    Hand m_hand;
     dialogs::Desktop m_desktop;
     TMapEditorApp m_app;
     std::string m_last;

@@ -85,6 +85,7 @@ public:
 protected:
     // Tells the dialog; the answer of its handler, false without one.
     bool tell(Event event, i32 first = 0, i32 second = 0);
+    void change(Style style, bool on) { m_style = on ? m_style | style : m_style & ~u32{ style }; }
     virtual void onEnable(bool) {}
 
 private:
@@ -209,6 +210,11 @@ public:
     // The number in the edit if it is one within the range, or else the last
     // position.
     i32 position() const;
+    // The longest step of an arrow that is held, 20 at first.
+    void setLongestStep(i32 step) { m_longestStep = step; }
+    // The step of an arrow that is held for so many seconds: 1, 5 after two
+    // seconds and 20 after five.
+    i32 stepAfter(double seconds) const;
 
     // The player's: a step up (1) or down (-1), or a longer one while the
     // arrow is held.
@@ -221,6 +227,7 @@ private:
     i32 m_lowest = 0;
     i32 m_highest = 100;
     i32 m_position = 0;
+    i32 m_longestStep = 20;
 };
 
 // What a combo, a list and a check list have in common: items of a text and a
@@ -243,6 +250,8 @@ public:
     intptr_t itemData(i32 index) const;
     void setItemData(i32 index, intptr_t data);
     i32 selected() const { return m_selected; }
+    // The first item with a number, -1 for none.
+    i32 itemWith(intptr_t data) const;
     // Does not tell the dialog, as the player's choose() does.
     virtual void select(i32 index);
 
@@ -313,6 +322,8 @@ public:
     const std::vector<i32>& tabStops() const { return m_tabStops; }
     // Of a list with kColumns, in pixels.
     void setColumnWidth(i32 width) { m_columnWidth = width; }
+    // The width inside the frame, which the columns share.
+    i32 innerWidth() const { return rect().width - 2; }
     i32 columnWidth() const { return m_columnWidth; }
     // How many items are in sight above one another.
     i32 rowsInSight() const;

@@ -1,7 +1,7 @@
 #include "Canvas.h"
 
 #include "Dialogs/Layout.h"
-#include "Platform/CodePages.h"
+#include "Dialogs/Unicode.h"
 
 #include <algorithm>
 #include <cfloat>
@@ -13,21 +13,6 @@ float g_scale = 1;
 i32 g_codePage = 1252;
 
 namespace {
-
-void appendUtf8(std::string& text, u32 character)
-{
-    // The code pages have no character beyond three bytes.
-    if (character < 0x80) {
-        text += static_cast<char>(character);
-    } else if (character < 0x800) {
-        text += static_cast<char>(0xC0 | character >> 6);
-        text += static_cast<char>(0x80 | (character & 0x3F));
-    } else {
-        text += static_cast<char>(0xE0 | character >> 12);
-        text += static_cast<char>(0x80 | (character >> 6 & 0x3F));
-        text += static_cast<char>(0x80 | (character & 0x3F));
-    }
-}
 
 float fontHeight()
 {
@@ -55,36 +40,20 @@ Area placed(const Rect& rect, ImVec2 origin)
              { origin.x + scaled(rect.right()), origin.y + scaled(rect.bottom()) } };
 }
 
-u32 characterOf(char byte)
-{
-    const u32 character = platform::characterOfByte(g_codePage, static_cast<u8>(byte));
-    return character || !byte ? character : 0xFFFD;
-}
-
 std::string toUtf8(const std::string& bytes)
 {
-    std::string text;
-    for (char byte : bytes)
-        if (byte != '\r')
-            appendUtf8(text, characterOf(byte));
-    return text;
+    std::string text = bytes;
+    text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+    return dialogs::toUtf8(text, g_codePage);
 }
 
 std::string fromUtf8(const std::string& text)
 {
     std::string bytes;
-    for (size_t place = 0; place < text.size();) {
-        const u8 first = static_cast<u8>(text[place]);
-        const size_t length = first < 0x80 ? 1 : first < 0xE0 ? 2 : first < 0xF0 ? 3 : 4;
-        u32 character = length == 1 ? first : first & (0x7Fu >> length);
-        for (size_t next = 1; next < length && place + next < text.size(); ++next)
-            character = character << 6 | (static_cast<u8>(text[place + next]) & 0x3Fu);
-        place += length;
-        if (character == '\n')
+    for (char byte : dialogs::fromUtf8(text, g_codePage)) {
+        if (byte == '\n')
             bytes += '\r';
-        // The edits let no other character in.
-        if (const i32 byte = platform::byteOfCharacter(g_codePage, character))
-            bytes += static_cast<char>(byte);
+        bytes += byte;
     }
     return bytes;
 }

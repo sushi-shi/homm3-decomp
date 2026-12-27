@@ -1,5 +1,20 @@
-// Asks the player for a file: with the system's own dialog where there is
-// one, or else for the path in an edit.
+// Asks the player for a file and waits for the answer. The system's own
+// dialog opens where it has one, and else one of this library, which the
+// tests use too:
+//
+//     +- Save As -----------------------------+
+//     | /home/gem/.local/share/homm3/Maps     |   the folder
+//     | +-----------------------------------+ |
+//     | | [..]                              | |   folders, then the files that
+//     | | [Old]                             | |   the filter lets through
+//     | | Gem.h3c                           | |
+//     | +-----------------------------------+ |
+//     | [ Gelu.h3c                          ] |   a name, or a whole path
+//     | [ Heroes 3 Campaign Files (*.h3c) v ] |
+//     |                   [  OK  ] [Cancel]   |
+//     +---------------------------------------+
+//
+// Paths are the system's own, in UTF-8. The other texts are in the code page.
 #ifndef HOMM3_DIALOGS_FILEDIALOG_H
 #define HOMM3_DIALOGS_FILEDIALOG_H
 
@@ -11,34 +26,39 @@
 
 namespace dialogs {
 
-struct FileKind {
-    std::string name;      // "Heroes III Maps", in the texts' code page
-    std::string extension; // "h3m"
+struct FileFilter {
+    std::string text;
+    std::string extension; // "h3c", or "" for every file
 };
+// The editors' texts have a filter in one piece: "Text Files (*.txt)\n.txt".
+FileFilter filterOf(const std::string& text);
 
 struct FileQuestion {
+    // A file to open must be there. One to save takes the first filter's
+    // extension if it is typed without any, and the player is asked before it
+    // replaces another.
     enum class Purpose : u8 { Open, Save };
-
-    Purpose purpose;
+    Purpose purpose = Purpose::Open;
     std::string title;
-    FileKind kind;
-    // Where the dialog starts, as the system spells it: a folder, or a folder
-    // and the name offered for the file.
-    std::string start;
+    std::vector<FileFilter> filters;
+    std::string folder;
+    // The name to begin with, "" for none.
+    std::string name;
 };
 
-// What a painter's dialog says about it.
+// How the system's own dialog ended (Painter::showFileDialog).
 struct FileAnswer {
     enum class Result : u8 { Chosen, Cancelled, NoDialog };
-
-    Result result;
+    Result result = Result::NoDialog;
     std::string path;
 };
 
-// Waits for the answer: the path as the system spells it, or nothing. A path
-// to save at gets the extension if it has none, and an old file is replaced
-// only if the player says so.
+// The path of the file, or nothing if the player gave up.
 std::optional<std::string> askForFile(const FileQuestion& question);
+
+// A path or a name in the code page, "?" for what that lacks, and back.
+std::string textOfPath(const std::string& path);
+std::string pathOfText(const std::string& text);
 
 }
 

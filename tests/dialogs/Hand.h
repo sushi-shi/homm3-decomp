@@ -1,7 +1,7 @@
-// A player at a window painter on SDL's dummy screen. The events are SDL's own,
-// as a player's are.
-#ifndef HOMM3_TESTS_DIALOGS_HAND_H
-#define HOMM3_TESTS_DIALOGS_HAND_H
+// The mouse and the keyboard of a test on SDL's dummy screen. The events are
+// SDL's own, as a player's are.
+#ifndef HOMM3_TESTS_HAND_H
+#define HOMM3_TESTS_HAND_H
 
 #include "Dialogs/WindowPainter.h"
 
@@ -10,17 +10,22 @@
 #include <deque>
 #include <stdexcept>
 
-namespace dialogs {
+// A window that is on no screen: never on that of the person who runs a test.
+inline std::unique_ptr<dialogs::WindowPainter> openHiddenWindow(const std::string& title, const dialogs::WindowSize& size)
+{
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
+    return dialogs::openWindow(title, size);
+}
 
 // Sends events before the pictures of a window painter. A step waits until
 // the window has followed the one before it.
-class Hand : public Painter {
+class Hand : public dialogs::Painter {
 public:
-    // folder: where save() puts its pictures, or empty. patience: the pictures
-    // from one step to the next. Dear ImGui follows a click in an open list or
-    // a menu only after several.
-    explicit Hand(WindowPainter& window, const std::string& folder = "", i32 patience = 8)
-        : m_window(window), m_folder(folder), m_patience(patience)
+    // folder gets the pictures that save() makes, "" for none. patience: the
+    // pictures from one step to the next. Dear ImGui follows a click in an open
+    // list or a menu only after several.
+    explicit Hand(dialogs::WindowPainter& window, std::string folder = "", i32 patience = 8)
+        : m_window(window), m_folder(std::move(folder)), m_patience(patience)
     {
         SDL_Window** windows = SDL_GetWindows(nullptr);
         m_id = SDL_GetWindowID(windows[0]);
@@ -54,30 +59,31 @@ public:
         SDL_PushEvent(&event);
     }
 
-    void wheel(float notches)
+    dialogs::Rect placeOf(const dialogs::Control& control) const { return m_window.placeOf(control); }
+
+    // A click on a point of a control, counted from its middle.
+    void click(const dialogs::Control& control, float right = 0, float down = 0)
+    {
+        const dialogs::Rect place = m_window.placeOf(control);
+        const float x = static_cast<float>(place.x) + static_cast<float>(place.width) / 2 + right;
+        const float y = static_cast<float>(place.y) + static_cast<float>(place.height) / 2 + down;
+        click({ x, y });
+    }
+
+    void click(SDL_FPoint at, Uint8 which = SDL_BUTTON_LEFT)
+    {
+        point(at);
+        button(true, which);
+        button(false, which);
+    }
+
+    void wheel(float up)
     {
         SDL_Event event{};
         event.type = SDL_EVENT_MOUSE_WHEEL;
         event.wheel.windowID = m_id;
-        event.wheel.y = notches;
+        event.wheel.y = up;
         SDL_PushEvent(&event);
-    }
-
-    // A click on a point of a control, counted from its middle.
-    void click(const Control& control, float right = 0, float down = 0)
-    {
-        const Rect place = m_window.placeOf(control);
-        SDL_FPoint at{ static_cast<float>(place.x + place.width / 2), static_cast<float>(place.y + place.height / 2) };
-        at.x += right;
-        at.y += down;
-        click(at);
-    }
-
-    void click(SDL_FPoint at)
-    {
-        point(at);
-        button(true);
-        button(false);
     }
 
     void key(SDL_Keycode code, SDL_Keymod modifiers = SDL_KMOD_NONE)
@@ -108,14 +114,26 @@ public:
         SDL_PushEvent(&event);
     }
 
-    // Of the last picture, if there is a folder for them.
-    void save(const char* name)
+    // A file let go over the window.
+    void drop(const std::string& path)
     {
-        if (!m_folder.empty() && !m_window.savePicture(m_folder + "/" + name + ".png"))
+        // The event keeps no copy of it.
+        m_dropped.push_back(path);
+        SDL_Event event{};
+        event.type = SDL_EVENT_DROP_FILE;
+        event.drop.windowID = m_id;
+        event.drop.data = m_dropped.back().c_str();
+        SDL_PushEvent(&event);
+    }
+
+    // Of the last picture, if there is a folder for them.
+    void save(const char* name, const dialogs::Dialog* dialog = nullptr)
+    {
+        if (!m_folder.empty() && !m_window.savePicture(m_folder + "/" + name + ".png", dialog))
             throw std::runtime_error("no picture of " + std::string(name) + " in " + m_folder);
     }
 
-    std::vector<Action> paint(Desktop& desktop, bool wait) override
+    std::vector<dialogs::Action> paint(dialogs::Desktop& desktop, bool wait) override
     {
         // A picture amid a piece of work takes no step.
         if (wait && ++m_pictures % m_patience == 0) {
@@ -129,7 +147,7 @@ public:
     }
 
     i32 textWidth(const std::string& text) override { return m_window.textWidth(text); }
-    bool showFileDialog(const FileQuestion& question, std::function<void(const FileAnswer&)> answer) override
+    bool showFileDialog(const dialogs::FileQuestion& question, std::function<void(const dialogs::FileAnswer&)> answer) override
     {
         return m_window.showFileDialog(question, std::move(answer));
     }
@@ -137,15 +155,14 @@ public:
     const std::string& clipboard() override { return m_window.clipboard(); }
 
 private:
-    WindowPainter& m_window;
+    dialogs::WindowPainter& m_window;
     std::string m_folder;
     i32 m_patience;
     SDL_WindowID m_id;
     SDL_FPoint m_at{};
     std::deque<std::function<void()>> m_steps;
+    std::deque<std::string> m_dropped;
     i32 m_pictures = 0;
 };
-
-}
 
 #endif

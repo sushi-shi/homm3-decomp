@@ -16,7 +16,7 @@
 namespace {
 
 using dialogs::press;
-using dialogs::type;
+using dialogs::typeFile;
 using map_test::check;
 using map_test::checkSame;
 using map_window::Session;
@@ -206,7 +206,7 @@ void panning(Session& session)
 
 std::string userPath(const char* name)
 {
-    return platform::newPathForSystem(name);
+    return platform::systemPathOf(name);
 }
 
 // Without a screen there is no dialog of the system's, and the editor asks for
@@ -216,10 +216,9 @@ void files(Session& session)
     session.command(ID_TOOLS_OBJECTS_TOWNS).drag({ TCell(5, 5) });
     // A map of the installed game gets a file of the player's.
     session.command(ID_FILE_SAVE).answer([&](dialogs::Dialog& dialog) {
-        const std::string offered = dialog.children().front()->text();
-        check(offered == userPath("Maps\\Carpe Diem.h3m"), "the player's folder is offered: " + offered);
-        type(dialog, dialog.children().front()->id(), userPath("session"));
-        press(dialog, IDOK);
+        const std::string folder = dialog.children().front()->text();
+        check(folder == platform::playersFolder("Maps"), "the player's folder is offered: " + folder);
+        typeFile(dialog, userPath("session"));
     });
     session.then([&] {
         TMapDoc model("other.map");
@@ -234,20 +233,18 @@ void files(Session& session)
     // A second time the player is asked before the file goes.
     session.command(ID_FILE_SAVE_AS).answer([&](dialogs::Dialog& dialog) { press(dialog, IDOK); });
     session.answer([&](dialogs::Dialog& dialog) { press(dialog, IDNO); });
+    session.answer([&](dialogs::Dialog& dialog) { press(dialog, IDCANCEL); });
 
     writeFile("broken.h3m", "no map");
-    session.command(ID_FILE_OPEN).answer([&](dialogs::Dialog& dialog) {
-        type(dialog, dialog.children().front()->id(), userPath("missing.h3m"));
+    session.then([&] { session.hand().drop(userPath("missing.h3m")); }).then([] {}).answer([&](dialogs::Dialog& dialog) {
+        std::string text;
+        for (const dialogs::Control* control : dialog.children())
+            text += control->text();
+        check(text.find(userPath("missing.h3m") + ": No such file") != std::string::npos, "a missing file is named: " + text);
         press(dialog, IDOK);
+        check(session.doc().getPathName() == platform::gamePathOf(userPath("session.h3m")), "and leaves the map");
     });
-    session.answer([&](dialogs::Dialog& dialog) {
-        press(dialog, IDOK);
-        check(session.doc().getPathName() == platform::pathFromSystem(userPath("session.h3m")), "a missing file leaves the map");
-    });
-    session.command(ID_FILE_OPEN).answer([&](dialogs::Dialog& dialog) {
-        type(dialog, dialog.children().front()->id(), userPath("broken.h3m"));
-        press(dialog, IDOK);
-    });
+    session.command(ID_FILE_OPEN).answer([&](dialogs::Dialog& dialog) { typeFile(dialog, userPath("broken.h3m")); });
     session.answer([&](dialogs::Dialog& dialog) { press(dialog, IDOK); });
     session.then([&] {
         check(session.doc().getPathName().empty() && session.map().getWidth() == 72, "a new map comes after a broken one");
@@ -255,32 +252,23 @@ void files(Session& session)
     });
     // The menu has the last files, the newest first.
     session.command(ID_FILE_MRU_FILE1).then([&] {
-        check(session.doc().getPathName() == platform::pathFromSystem(userPath("session.h3m")), "the last file opens from the menu");
+        check(session.doc().getPathName() == platform::gamePathOf(userPath("session.h3m")), "the last file opens from the menu");
     });
-    session.then([&] { session.app().OnDropFile(userPath("model.map")); }).then([&] {
-        check(session.doc().getPathName() == platform::pathFromSystem(userPath("model.map")), "a dropped file opens");
+    session.then([&] { session.hand().drop(userPath("model.map")); }).then([] {}).then([&] {
+        check(session.doc().getPathName() == platform::gamePathOf(userPath("model.map")), "a dropped file opens");
     });
 }
 
 // The map's words go out to a text file and come back.
 void texts(Session& session)
 {
-    session.command(ID_FILE_EXPORT_TEXT).answer([&](dialogs::Dialog& dialog) {
-        type(dialog, dialog.children().front()->id(), userPath("words"));
-        press(dialog, IDOK);
-    });
+    session.command(ID_FILE_EXPORT_TEXT).answer([&](dialogs::Dialog& dialog) { typeFile(dialog, userPath("words")); });
     session.then([&] {
         check(platform::fileExists("words.txt"), "the words are in a file");
     });
-    session.command(ID_FILE_IMPORT_TEXT).answer([&](dialogs::Dialog& dialog) {
-        type(dialog, dialog.children().front()->id(), userPath("words.txt"));
-        press(dialog, IDOK);
-    });
+    session.command(ID_FILE_IMPORT_TEXT).answer([&](dialogs::Dialog& dialog) { typeFile(dialog, userPath("words.txt")); });
     session.answer([](dialogs::Dialog& dialog) { press(dialog, IDOK); });
-    session.command(ID_FILE_IMPORT_TEXT).answer([&](dialogs::Dialog& dialog) {
-        type(dialog, dialog.children().front()->id(), userPath("model.map"));
-        press(dialog, IDOK);
-    });
+    session.command(ID_FILE_IMPORT_TEXT).answer([&](dialogs::Dialog& dialog) { typeFile(dialog, userPath("model.map")); });
     session.answer([&](dialogs::Dialog& dialog) {
         press(dialog, IDOK);
         TMapDoc model("other.map");

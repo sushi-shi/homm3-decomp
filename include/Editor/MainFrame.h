@@ -28,14 +28,13 @@ public:
     // The document must have a map.
     void createView(TMapDoc* pDocument);
     TMapView* getPView() { return _m_pView.get(); }
-    void showRecentFiles(const std::vector<std::string>& pathNames);
     void showDocumentName(const std::string& name);
 
     std::string prompt(i32 command) const override;
     std::string tip(i32 command) const override;
     bool onClose() override;
     i32 onIdle() override;
-    void onDropFile(const std::string& name) override;
+    void onFileDropped(const std::string& name) override;
 
 private:
     void showObjectName() override;

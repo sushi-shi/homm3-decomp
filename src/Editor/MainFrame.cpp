@@ -27,11 +27,13 @@
 #include "Editor/resource.h"
 
 namespace {
+// The words for the recent files stand in the place of the first one. The
+// others have none of their own.
 void setFileMenuTexts(dialogs::Menu* pMenu)
 {
     pMenu->setTexts({ SFileMenuText::kNewStr, SFileMenuText::kOpenStr, SFileMenuText::kSaveStr,
                       SFileMenuText::kSaveAsStr, SFileMenuText::kExportTextStr, SFileMenuText::kImportTextStr,
-                      SFileMenuText::kRecentFileStr, SFileMenuText::kExitStr });
+                      SFileMenuText::kRecentFileStr, "", "", "", SFileMenuText::kExitStr });
 }
 
 void setEditMenuTexts(dialogs::Menu* pMenu)
@@ -127,15 +129,7 @@ void setMenuTexts(dialogs::Menu* pMenu)
     setToolsBrushMenuTexts(&pToolsMenu->submenu(4));
     setToolsObjectsMenuTexts(&pToolsMenu->submenu(5));
     setPlayerMenuTexts(&pMenu->submenu(4));
-    pMenu->submenu(5).setTexts({ SHelpMenuText::kHelpTopicsStr, SHelpMenuText::kAboutMapEditorStr });
-}
-
-// The Help menu's topics were a file of Windows' help program, which no system
-// has any longer.
-void dropHelpTopics(dialogs::Menu* pMenu)
-{
-    std::vector<dialogs::MenuItem>& items = pMenu->submenu(5).items();
-    items.erase(items.begin(), items.end() - 1);
+    pMenu->submenu(5).setTexts({ SHelpMenuText::kAboutMapEditorStr });
 }
 
 // The row of each command's texts. The player commands share one row.
@@ -296,7 +290,7 @@ const TCommandTexts& getCommandTexts(i32 id)
 
 bool isRecentFileCommand(i32 command)
 {
-    return command >= ID_FILE_MRU_FILE1 && command < ID_FILE_MRU_FILE1 + TRecentFiles::s_kMaxFiles;
+    return command >= ID_FILE_MRU_FILE1 && command < ID_FILE_MRU_FILE1 + TRecentFiles::kMaxFiles;
 }
 
 const char kLayoutKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Map Editor\\Layout";
@@ -333,7 +327,6 @@ TMainFrame::TMainFrame(TMapEditorApp* pApp)
       _m_modeBar(addToolbar(IDR_MODE_BAR))
 {
     setMenuTexts(&menu());
-    dropHelpTopics(&menu());
     _m_toolBar.setPictures(getToolbarPictures(IDR_MAINFRAME));
     _m_modeBar.setPictures(getToolbarPictures(IDR_MODE_BAR));
     const auto textWidth = [](const std::string& text) {
@@ -422,34 +415,6 @@ void TMainFrame::_saveLayout()
     platform::closeSettings(settings);
 }
 
-// The recent files stand in the place of the menu's one line for them, each
-// with its number to press:
-//
-//     Import Text...
-//     ----------------
-//     1 Arrogance.h3m
-//     2 New.h3m
-//     ----------------
-//     Exit
-void TMainFrame::showRecentFiles(const std::vector<std::string>& pathNames)
-{
-    std::vector<dialogs::MenuItem>& items = menu().submenu(0).items();
-    const auto isRecent = [](const dialogs::MenuItem& item) { return isRecentFileCommand(item.command); };
-    const size_t first = std::find_if(items.begin(), items.end(), isRecent) - items.begin();
-    items.erase(std::remove_if(items.begin(), items.end(), isRecent), items.end());
-    std::vector<std::string> texts;
-    for (const std::string& pathName : pathNames)
-        texts.push_back("&" + std::to_string(texts.size() + 1) + " " + getPathText(pathName));
-    if (texts.empty())
-        texts.push_back(SFileMenuText::kRecentFileStr);
-    for (size_t number = 0; number < texts.size(); ++number) {
-        dialogs::MenuItem item;
-        item.command = ID_FILE_MRU_FILE1 + static_cast<i32>(number);
-        item.text = texts[number];
-        items.insert(items.begin() + first + number, std::move(item));
-    }
-}
-
 void TMainFrame::showDocumentName(const std::string& name)
 {
     setTitle(name + " - " + kAppTitleStr);
@@ -502,9 +467,9 @@ i32 TMainFrame::onIdle()
     return _m_pApp->OnIdle();
 }
 
-void TMainFrame::onDropFile(const std::string& name)
+void TMainFrame::onFileDropped(const std::string& name)
 {
-    _m_pApp->OnDropFile(name);
+    _m_pApp->OnFileDropped(name);
 }
 
 void TMainFrame::OnViewToolBar()

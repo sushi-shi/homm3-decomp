@@ -273,6 +273,7 @@ void ControlPainter::paintBox(const Area& area, i32 state, bool usable, bool hov
 void ControlPainter::paintButton(Button& button, const Area& area)
 {
     const bool usable = button.isUsable();
+    const bool focused = usable && m_front && button.hasFocus();
     const Touch touch = this->touch(button, area);
     if (touch.clicked)
         act(m_window, [&button] { button.click(); });
@@ -284,7 +285,7 @@ void ControlPainter::paintButton(Button& button, const Area& area)
         fill(area, !usable ? ImU32{ color::Off } : touch.held ? ImU32{ color::ButtonHeld }
                    : touch.hovered ? ImU32{ color::ButtonHovered } : ImU32{ color::Button }, scaled(4));
         frame(area, isDefault ? ImU32{ color::Accent } : borderColor(usable), scaled(4));
-        if (m_front && button.hasFocus())
+        if (focused)
             frame(shrunk(area, 2), color::Accent, scaled(3));
         drawCaption(padded(area, kPadding, kPadding), button.text(), { textColor(usable), 0.5f });
         return;
@@ -311,10 +312,10 @@ void ControlPainter::paintButton(Button& button, const Area& area)
         drawLines(text, button.text(), { textColor(usable) });
     else
         drawCaption(text, button.text(), { textColor(usable) });
-    if (m_front && button.hasFocus() && button.text().empty()) {
+    if (focused && button.text().empty()) {
         frame({ { box.from.x - scaled(2), box.from.y - scaled(2) }, { box.to.x + scaled(2), box.to.y + scaled(2) } },
               color::Accent, scaled(3));
-    } else if (m_front && button.hasFocus()) {
+    } else if (focused) {
         const float width = std::min(text.width(), widthOf(toUtf8(captionOf(button.text()).text)));
         frame({ { text.from.x - scaled(2), area.from.y }, { text.from.x + width + scaled(2), area.to.y } }, color::Accent,
               scaled(2));
@@ -478,9 +479,7 @@ void ControlPainter::paintSpin(Spin& spin, const Area& area)
     for (i32 half = 0; half < 2; ++half) {
         const Touch touch = this->touch(half == 0 ? "##up" : "##down", halves[half], usable);
         if (touch.clicked) {
-            // Held for a while, the arrow takes longer steps.
-            const float held = ImGui::GetIO().MouseDownDuration[ImGuiMouseButton_Left];
-            const i32 step = (half == 0 ? 1 : -1) * (held < 2 ? 1 : held < 5 ? 5 : 20);
+            const i32 step = (half == 0 ? 1 : -1) * spin.stepAfter(ImGui::GetIO().MouseDownDuration[ImGuiMouseButton_Left]);
             act(m_window, [&spin, step] { spin.step(step); });
         }
         fill(halves[half], !usable ? ImU32{ color::Off } : touch.held ? ImU32{ color::ButtonHeld }

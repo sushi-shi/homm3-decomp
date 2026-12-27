@@ -239,6 +239,11 @@ i32 Spin::position() const
     return m_position;
 }
 
+i32 Spin::stepAfter(double seconds) const
+{
+    return std::min(m_longestStep, seconds < 2 ? 1 : seconds < 5 ? 5 : 20);
+}
+
 void Spin::step(i32 step)
 {
     if (!isUsable())

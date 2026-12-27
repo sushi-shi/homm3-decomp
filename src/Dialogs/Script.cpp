@@ -94,4 +94,12 @@ void step(Dialog& dialog, i32 id, i32 step)
     usable<Spin>(dialog, id).step(step);
 }
 
+void typeFile(Dialog& dialog, const std::string& path)
+{
+    for (Control* control : dialog.children())
+        if (control->kind() == Kind::Edit)
+            static_cast<Edit*>(control)->type(textOfPath(path));
+    press(dialog, IDOK);
+}
+
 }

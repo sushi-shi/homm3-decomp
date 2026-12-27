@@ -14,10 +14,8 @@ between English and the [languages](localization.md) of the player's
 localized releases from System Options. Multiplayer is not available.
 
 The map editor and the campaign editor are being rewritten so that they
-need neither MFC nor Windows. The [map editor](editors.md#the-map-editor) is
-built for Windows, Linux and the Mac; the dialogs of the map's and the
-objects' properties are still to come. Nothing builds the campaign editor's
-program yet. The
+need neither MFC nor Windows. [Both](editors.md) are built with the game, except
+for the browser; some dialogs of the map editor are still to come. The
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build)
 builds the original editors.
 
@@ -69,7 +67,7 @@ spelled, the kind of window, and what a crash leaves behind. Each folder
 defines all of it, and its `Platform.cmake` holds what the build does
 differently: libraries, compiler options, and how the program is packed.
 A new system is a new folder. A `#if` for a system belongs in none of the
-other files. Only the resource scripts of the two editors still have one,
+other files. Only the resource script of the map editor still has one,
 where Microsoft's compiler wrote it.
 
 Windows' types that the interface and the game's records use, such as

@@ -6,12 +6,13 @@
 
 #include <memory>
 
+#include "Dialogs/Dialog.h"
 #include "Editor/resource.h"
 
 class TPrimarySkillsDlg;
 class THeroPrototype;
 
-class THeroPrototypePropsPriSkillsPage : public CPropertyPage {
+class THeroPrototypePropsPriSkillsPage : public dialogs::Page {
 public:
     explicit THeroPrototypePropsPriSkillsPage(THeroPrototype* pNewPrototype);
     virtual ~THeroPrototypePropsPriSkillsPage();
@@ -20,17 +21,13 @@ public:
 
     enum { IDD = IDD_HERO_PROTOTYPE_PROPS_PRI_SKILLS };
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
+    void onInit() override;
+    void onOK() override;
 
 private:
     THeroPrototype* _m_pNewPrototype;
     bool _m_bModified;
-    std::auto_ptr<TPrimarySkillsDlg> _m_pPrimarySkillsDlg;
+    std::unique_ptr<TPrimarySkillsDlg> _m_pPrimarySkillsDlg;
 };
 
 #endif

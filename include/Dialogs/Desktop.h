@@ -74,6 +74,9 @@ public:
         std::string cancel = "Cancel";
         std::string yes = "&Yes";
         std::string no = "&No";
+        // Of the dialog for files, with "%s" for the name.
+        std::string replace = "%s already exists.\nDo you want to replace it?";
+        std::string notThere = "%s cannot be found.";
     };
     const Words& words() const { return m_words; }
     void setWords(const Words& words) { m_words = words; }

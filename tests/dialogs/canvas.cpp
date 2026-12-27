@@ -1,16 +1,11 @@
-// A main window with an area that the program draws itself, and the question
-// for a file.
+// A main window with an area that the program draws itself.
 #include "Dialogs/Canvas.h"
-#include "Dialogs/FileDialog.h"
 #include "Dialogs/MainWindow.h"
 #include "Dialogs/WindowPainter.h"
 #include "Editor/Resources.h"
 #include "Editor/resource.h"
 #include "check.h"
-#include "hand.h"
-
-#include <filesystem>
-#include <fstream>
+#include "Hand.h"
 
 using namespace dialogs;
 
@@ -193,37 +188,4 @@ void checkCanvas(WindowPainter& window, const std::string& folder)
     });
     editor.run();
     check(hand.isDone(), "after every step");
-}
-
-// SDL's dummy screen has no dialogs, so the library asks for the path.
-void checkFileQuestions(WindowPainter& window, const std::string& folder)
-{
-    namespace fs = std::filesystem;
-    const fs::path files = fs::temp_directory_path() / ("homm3-files-" + std::to_string(SDL_GetTicksNS()));
-    fs::create_directories(files);
-    std::ofstream(files / "old.h3m") << "old";
-    Hand hand(window, folder);
-    const Desktop desktop(hand, kMapEditorResources);
-    FileQuestion question = { FileQuestion::Purpose::Save, "Save As", { "Maps", "h3m" }, (files / "old").string() };
-    const auto answer = [&](i32 button) {
-        hand.then([&desktop, button] { desktop.front()->control(button).focus(); });
-        hand.then([&hand] { hand.key(SDLK_SPACE); });
-    };
-    answer(IDOK);
-    answer(IDNO);
-    check(!askForFile(question), "an old file is not replaced without a Yes");
-    answer(IDOK);
-    answer(IDYES);
-    check(askForFile(question) == (files / "old.h3m").string(), "and is with one, under its extension");
-    question.start = (files / "new.map").string();
-    answer(IDOK);
-    check(askForFile(question) == question.start, "a new file is not asked about, and keeps its extension");
-    answer(IDCANCEL);
-    check(!askForFile(question), "Cancel is no file");
-    question.purpose = FileQuestion::Purpose::Open;
-    question.start = (files / "none").string();
-    answer(IDOK);
-    check(askForFile(question) == question.start, "a file to open is as the player has it");
-    check(hand.isDone(), "after every step");
-    fs::remove_all(files);
 }

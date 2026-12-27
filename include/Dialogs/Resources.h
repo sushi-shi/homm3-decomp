@@ -103,9 +103,10 @@ enum Style : u32 {
     // Of a dialog.
     kInside = 1 << 20,      // a panel of another dialog
     kNoClose = 1 << 21,     // no close box in the title
+    kNoTitle = 1 << 22,     // no title either, as a picture that shows while a program starts
     // Of a canvas.
-    kScrollsAcross = 1 << 22,
-    kScrollsDown = 1 << 23,
+    kScrollsAcross = 1 << 23,
+    kScrollsDown = 1 << 24,
 };
 
 struct ControlTemplate {

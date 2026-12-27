@@ -2,7 +2,10 @@
 
 Both editors are being rewritten so that they need neither MFC nor Windows
 ([porting](porting.md)). The original dialogs, rules and names stay; what goes is
-MFC and Windows below them.
+MFC and Windows below them. The [map editor](#the-map-editor) and the
+[campaign editor](#the-campaign-editor) are programs again, on Linux and Windows.
+The Mac's build has them too, but nobody has tried that yet. Some dialogs of the
+map editor are still to come.
 
 ## Where their pictures and words come from
 
@@ -189,14 +192,93 @@ the editors are English in every language. To translate them:
   (`ResourceManager::SelectLanguageArchive`), and to show the words in the
   pack's code page.
 
+## The campaign editor
+
+It makes and changes campaigns: which map is played in which region, what must be
+won before, the prologues and epilogues, what the heroes keep, and what the
+player can choose at the start.
+
+```sh
+nix run .#campaign-editor                   # Linux, with a new campaign
+nix run .#campaign-editor -- Mine.h3c       # with that one
+nix build .#campaign-editor-windows         # result-campaignEditor/bin/Heroes III Campaign Editor.exe
+cmake --build --preset linux --target CampaignEditor    # build/linux/CampaignEditor
+heroes3-campaign-editor Mine.h3c --save-picture mine.png   # a picture of its window, which then closes
+```
+
+The builds for the [Mac](porting.md#the-mac) and for
+[Windows without Nix](porting.md#windows) make it with the game.
+
+It finds the installed game as the game does, by `HOMM3_DATA`, by the last
+choice or in the usual places, and otherwise asks for its folder. Campaigns are
+saved in `Maps` of the player's folder, where the game offers them. The game's
+own campaigns are inside its archives, and the editor cannot open them there.
+`HOMM3_USER_DATA` names another player's folder.
+
+```text
+ CampaignEditor.cpp     the start, and the commands New, Open and recent files
+   MainFrame.cpp        menu, toolbar, status bar
+     CampaignView.cpp     the properties of the campaign and of a scenario
+       CampaignMapWnd.cpp   the map: a click selects a region
+   CampaignDoc.cpp      the open campaign: Save, export, import
+                        *Dlg.cpp, *Page.cpp, ScenarioPropsSheet.cpp   dialogs
+                        Resources/                                    their tables
+```
+
+All commands, dialogs and windows of the original are there but these:
+
+- **Help.** Windows Help is gone, and with it the Help buttons, the F1 key and
+  "Help Topics".
+- **File types.** The editor does not make itself the program that opens `.h3c`
+  files. It opens one that is dropped on its window or named on the command line.
+
+### Differences from the original
+
+- The dialogs open inside the editor's window, so that is larger than the map.
+- The files of scenario maps are refreshed from and exported to `Maps` as long
+  as no campaign was opened from another folder. The original took the
+  current folder of Windows, which is the same one.
+- A map of `Maps` that is exported again does not replace the installed one. It
+  goes to the player's folder.
+- A campaign can have a movie, an artifact or a hero that the lists do not offer,
+  if another program made it. Its dialog then shows nothing for it, and OK keeps it.
+  The original stopped responding.
+- A campaign with a number that no table of the editor has, such as artifact 200,
+  is refused as damaged. The original read beyond the table, and could crash.
+- An "&" in the name of a map is shown.
+
+One campaign was compared with the original running under Wine: the part of the
+map that the original's window shows is the same pixel by pixel, and the five
+pages of one scenario show the same contents.
+
+### Kept as it was
+
+- **Cancel opens a new campaign.** Open another campaign while this one has
+  changes, and press Cancel at the question whether to save it. The editor
+  asks again, and any other answer than a second Cancel opens a new campaign.
+- **Recent files.** A file that is gone stays in the list. One that the player
+  chose, and then did not open because of that question, leaves it.
+- **A file that cannot be opened** leaves a new campaign, not the one that was
+  open before.
+
+### Its tests
+
+Run them with `ctest -R campaign_app`. All need `HOMM3_DATA` and none a display.
+
+| Test | What it checks |
+| --- | --- |
+| `campaign_app_unchanged` | Each of the 27 campaigns is opened, and OK is pressed in its properties, on every page of every scenario and in the dialog of every starting option. The saved file must be the same, byte for byte once unpacked. There is no exception: the lists offer every value that the campaigns have. |
+| `campaign_app_edits` | The same campaigns are changed through the controls: every field of the dialogs, each of the eight kinds of bonus, crossover choices, starting heroes and prerequisites. The file is saved, loaded again and compared with a campaign that got the same changes without the dialogs. With Cancel in place of OK nothing may change. |
+| `campaign_app_commands` | The commands of the menus with their questions and files, and the recent files |
+| `campaign_app_window` | The window on SDL's dummy screen: clicks on regions, menus, shortcuts, tips, and every dialog drawn with real data. Started by hand with a second folder, it writes a picture of each there. |
+
 ## The campaign editor's model
 
 See also [campaign files](formats/campaigns.md) and [text exports](formats/editor-text.md).
 
 The library `CampaignModel`
 ([Model.cmake](../src/CampaignEditor/Model.cmake)) is built with the game on
-every system. It opens no window and asks no questions. The windows and
-dialogs are still the MFC sources, which nothing compiles.
+every system. It opens no window and asks no questions.
 
 | Source | Contents |
 | --- | --- |
@@ -247,7 +329,7 @@ Run them with `ctest -R editor_campaign`. All need `HOMM3_DATA`.
 | `editor_campaign_edits` | In each campaign every scenario is taken out and put back, a map is added to each empty region, and every map is replaced by every other one of the campaign. The starting options must fit the new map, and after the changes are undone the file must be the same. The texts go out to a file and come back. |
 | `editor_campaign_formats` | Campaigns of versions 3, 5 and 6, written byte by byte in the test, with every kind of starting option and bonus; campaigns cut short; other versions; damaged maps, and maps that nobody can play. |
 
-### Differences from the original
+### Differences of its files
 
 - A damaged file is reported like any other file that is no campaign or no
   map. The original could end or stop responding.
@@ -260,16 +342,14 @@ It opens, shows, edits and saves the maps of all three games, and it needs the
 installed game for its pictures and words.
 
 ```sh
-nix build .#map-editor              # Linux: result/bin/heroes3-map-editor
-nix build .#map-editor-windows      # result-mapEditor/bin/Heroes III Map Editor.exe
-cmake --build --preset linux --target MapEditor     # build/linux/Editor
-
-HOMM3_DATA=/path/to/Heroes3 heroes3-map-editor [MAP]
+nix run .#map-editor                        # Linux, with a new map
+nix run .#map-editor -- Mine.h3m            # with that one
+nix build .#map-editor-windows              # result-mapEditor/bin/Heroes III Map Editor.exe
+cmake --build --preset linux --target MapEditor         # build/linux/Editor
 ```
 
-The installed game is found as the game finds it
-([porting](porting.md#build-and-run-on-linux)). The browser build has no
-editor: the dialogs are not there yet.
+It finds the installed game and the player's folder as the
+[campaign editor](#the-campaign-editor) does.
 
 | What | State |
 | --- | --- |
@@ -278,7 +358,8 @@ editor: the dialogs are not there yet.
 | Terrain, rivers, roads, obstacles, the eraser, with all their brushes | works |
 | The 15 palettes of objects: placing, selecting, moving, copying with Ctrl, deleting, cut, copy, paste | works |
 | Undo, redo, Find, Validate, Options, repainting the map | works |
-| The properties of objects and Map Specifications | A message names the dialog that is missing ([MapViewProperties.cpp](../src/Editor/MapViewProperties.cpp) has every call) |
+| The properties of [heroes](#the-dialogs-of-heroes-armies-skills-and-spells), of [towns, dwellings and small objects](#the-dialogs-of-towns-dwellings-and-small-objects) | works |
+| The properties of seer's huts, quest guards, events, Pandora's Boxes, monsters, artifacts, scrolls and resources, and Map Specifications | A message names the dialog that is missing ([MapViewProperties.cpp](../src/Editor/MapViewProperties.cpp) has every call) |
 | Batch Convert, which the original has only as a shortcut without a command | not there |
 
 ### How it is made
@@ -329,7 +410,7 @@ exchange objects.
 - While a mouse button is down for a stroke or a moved object, the commands and
   shortcuts rest. In the original an undo at that moment can stop the editor.
 - The toolbars stay where they are. They can be hidden, but not moved.
-- There is no Windows Help and so no "What's This?", and no splash picture.
+- There is no Windows Help, and so no Help buttons and no "What's This?".
 - The brushes and types of a tool stand side by side; the original has one in
   each row.
 - The editor makes no sounds, where the original had Windows beep.
@@ -444,6 +525,78 @@ Run them with `ctest -R editor_map`. All but the first need `HOMM3_DATA`.
 
 The notes and the text exports have not been compared with those of the
 original program.
+
+## The dialogs of heroes, armies, skills and spells
+
+The library `EditorDialogsHeroes` ([DialogsHeroes.cmake](../src/Editor/DialogsHeroes.cmake))
+has these dialogs over the [dialog library](dialogs.md), with the original's
+classes and rules. The dialogs of towns, monsters, events and quests use the
+panels and the pickers too.
+
+| For | Class | Opened with |
+| --- | --- | --- |
+| A hero of the game's, on the map or visiting a town | `TNonRandomHeroPropsSheet` | the map, the level and the object; whether other owners are offered, which a town's visitor has not |
+| A random hero | `TRandomHeroPropsSheet` | the same |
+| A prisoner | `TPrisonPropsSheet` | the map, the level and the object |
+| A hero placeholder | `THeroPlaceholderPropsDlg` | the same |
+| A hero's definition in the map's specifications | `THeroPrototypePropsSheet` | the map and the hero |
+| Panels in a page | `TArmyDlg`, `TArtifactsDlg`, `TPrimarySkillsDlg`, `TSecondarySkillsDlg`, `TSpellsDlg` | the page; `TArmyDlg` is made first and put into the page with `create` |
+| Pickers | `TSelectHeroClassDlg`, `TSelectArtifactDlg`, `TEditArtifactDlg`, `TEditCreatureStackDlg` | what they offer |
+
+`run()` of the first five changes the map when OK is pressed and something
+is different; `wasModified()` says so.
+
+`ctest -R editor_dialogs_heroes` runs the tests, all with `HOMM3_DATA`:
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_heroes_maps` | OK changes nothing: 755 heroes, prisoners and visiting heroes, 204 placeholders and 1,734 definitions of heroes in the 160 maps and the 113 maps of the campaigns are opened, with every page and every artifact's editor, and each map is saved as before. No dialog corrects a value of a shipped map. The scenarios have no placeholder, only the campaigns do. |
+| `editor_dialogs_heroes_edits` | Every kind of field is changed on a small map, in the three versions of a map where they differ. With Cancel the map stays the same, with OK it has what was entered. |
+| `editor_dialogs_heroes_captions` | The captions fit, with heroes of the installed maps. `homm3_editor_dialogs_heroes pictures FOLDER` writes a picture of each page. |
+
+Three [errors of the original](bugs.md#map-and-campaign-editors) are kept, and
+`editor_dialogs_heroes_edits` shows them: the custom spells that are lost, the OK
+button that lets an empty army through, and another hero's experience.
+
+## The dialogs of towns, dwellings and small objects
+
+`EditorDialogsTowns` ([DialogsTowns.cmake](../src/Editor/DialogsTowns.cmake))
+has the properties of towns with their timed events, random dwellings, mines
+and all else that a player can flag, garrisons, abandoned mines, the Grail,
+shrines, signs and bottles, witch huts and scholars. The sheet of a map's own
+timed events is there too, because a town's event has the same pages.
+
+| For | Class | Opened with |
+| --- | --- | --- |
+| A town | `TTownPropsSheet` | the map, the level and the object |
+| A random dwelling; one of a fixed level | `TRandomGeneratorPropsDlg`, `TRandomlyAlignedGeneratorPropsDlg` | the same |
+| A random dwelling of a fixed town | `TRandomlyLeveledGeneratorPropsDlg` | the object |
+| A garrison, a witch hut | `TGarrisonPropsDlg`, `TWitchHutPropsDlg` | the object and the map's version |
+| The others | `TFlaggablePropsDlg`, `TAbandonedMinePropsDlg`, `THolyGrailPropsDlg`, `TShrinePropsDlg`, `TSignPropsDlg`, `TScholarPropsDlg` | the object |
+| A timed event of the map | `TEditTimedEventSheet` | the players on the map, its version and the event; `getEvent()` has the result |
+
+`run()` changes the map or the object when OK is pressed, and `wasModified()`
+says whether something is different.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_towns_unchanged` | OK in every dialog of these objects, after a look at each page and each timed event, leaves the 160 maps and the 113 of the campaigns as they were. |
+| `editor_dialogs_towns_rewritten` | One thing is changed in each object, which changes that many bytes of the map, and changed back, which gives the map's own bytes. |
+| `editor_dialogs_towns_edits` | A scripted player changes each kind of field, once with Cancel and once with OK. |
+| `editor_dialogs_towns_captions` | Every text in these dialogs fits, for all these objects. |
+
+`homm3_editor_dialogs_towns pictures FOLDER` writes a picture of each dialog
+and page with what a map has in it.
+
+An [error of the original](bugs.md#map-and-campaign-editors) is kept: what a town's
+new owner undoes. `editor_dialogs_towns_edits` shows it. Three things differ:
+
+- The garrison page of a town keeps a reference to the army it shows. The
+  original's led into memory that was freed if the visiting hero was edited
+  before the page first opened. Here it is the army of the map as it was.
+- The page of an event's resources has no frame. The original's was behind the
+  panel, which has the same size.
+- The message that no hero is left comes without a beep.
 
 ## Settings
 

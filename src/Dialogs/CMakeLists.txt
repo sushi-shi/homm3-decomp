@@ -18,7 +18,8 @@ add_library(Dialogs STATIC
   MessageBox.cpp
   Resources.cpp
   Script.cpp
-  Sheet.cpp)
+  Sheet.cpp
+  Unicode.cpp)
 target_include_directories(Dialogs PUBLIC "${PROJECT_SOURCE_DIR}/include")
 homm3_port_cpp(Dialogs)
 

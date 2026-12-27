@@ -769,17 +769,6 @@ BEGIN_MESSAGE_MAP(TRewardCreatureDlg, TRewardTypeDlg)
     ON_EN_KILLFOCUS(IDC_STACK_QUANTITY_EDIT, OnKillFocusQuantityEdit)
 END_MESSAGE_MAP()
 
-// Inserts a creature in the list's order, its item data the creature.
-void insertCreature(CComboBox& combo, TCreatureType creature)
-{
-    i32 index;
-    for (index = combo.GetCount(); index > 0 && isCreatureBefore(creature, TCreatureType(combo.GetItemData(index - 1)));
-         index--)
-        ;
-    combo.InsertString(index, akCreatureTypeTraits[creature].m_name);
-    combo.SetItemData(index, creature);
-}
-
 TRewardCreatureDlg::TRewardCreatureDlg(EGameVersion mapVersion) : _m_mapVersion(mapVersion)
 {
 }

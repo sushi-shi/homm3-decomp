@@ -522,21 +522,6 @@ TAccumulateCreatureDlg::TAccumulateCreatureDlg(EGameVersion mapVersion)
 {
 }
 
-// The creature lists' order: by town (the neutrals last), then level, then
-// id.
-bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
-{
-    TCreatureTypeTraits lhsTraits = akCreatureTypeTraits[lhs];
-    TCreatureTypeTraits rhsTraits = akCreatureTypeTraits[rhs];
-    i32 lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
-    i32 rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
-    if (lhsTown != rhsTown)
-        return lhsTown < rhsTown;
-    if (lhsTraits.level != rhsTraits.level)
-        return lhsTraits.level < rhsTraits.level;
-    return lhs < rhs;
-}
-
 void TAccumulateCreatureDlg::setVictoryCondition(const TVCAccumulateCreature& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);

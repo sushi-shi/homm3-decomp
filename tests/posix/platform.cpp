@@ -396,20 +396,6 @@ void checkInstalledGame()
     std::filesystem::remove_all(root);
 }
 
-// What the editors ask about files, while the host runs with both roots in one
-// folder.
-void checkEditorFiles(const std::string& folder)
-{
-    const std::string path = platform::newPathForSystem("Maps\\New.h3m");
-    check(path == folder + "/Maps/New.h3m" && std::filesystem::is_directory(folder + "/Maps"),
-          "the system's name of a new file, whose folder is made");
-    check(platform::pathForSystem("games\\none.GM1") == folder + "/games/none.GM1", "and of one that is not there");
-    check(platform::pathFromSystem(path) == path, "the game takes the system's name as it is");
-    check(platform::pathFromSystem("C:\\Maps\\New.h3m") == "/C:/Maps/New.h3m", "but for one with a drive");
-    check(platform::holdFile("held.lock") && std::filesystem::exists(folder + "/held.lock"), "a file is held");
-    check(!platform::holdFile("held.lock"), "only once");
-}
-
 // A saved game with a Russian name is written, listed and read under the
 // same bytes, whatever the host does with them.
 void checkRussianName()
@@ -433,11 +419,45 @@ void checkRussianName()
     check(file && fgetc(file) == 'S', "and read again");
     if (file)
         fclose(file);
-    checkEditorFiles(folder);
+    platform::host::shutdown();
+    std::filesystem::remove_all(folder);
+}
+
+// An editor gets paths from the system's dialogs, and agrees with a second one
+// who writes a file.
+void checkEditorStart()
+{
+    char name[] = "/tmp/homm3-editor-XXXXXX";
+    check(mkdtemp(name) != nullptr, "a folder for an editor");
+    const std::string root = name;
+    std::filesystem::create_directories(root + "/game/Maps");
+    writeFile(root + "/game/Maps/Arrogance.h3m", "MAP");
+    setenv("HOMM3_DATA", (root + "/game").c_str(), 1);
+    setenv("HOMM3_USER_DATA", (root + "/player").c_str(), 1);
+    check(platform::host::startup(platform::host::Program::Editor), "an editor starts");
+    check(platform::systemPathOf("maps\\arrogance.h3m") == root + "/game/Maps/Arrogance.h3m",
+          "the system's name of an installed map");
+    check(platform::playersFolder("Maps") == root + "/player/Maps" && std::filesystem::is_directory(root + "/player/Maps"),
+          "the player's own folder is made");
+    check(platform::systemPathOf("Maps\\new.h3m") == root + "/player/Maps/new.h3m", "a new map goes there");
+    check(platform::gamePathOf("C:\\Maps\\Gem.h3c") == "/C:/Maps/Gem.h3c" && platform::gamePathOf("/maps/Gem.h3c") == "/maps/Gem.h3c",
+          "the game path of a file that the system names");
+    check(platform::systemPathOf("/C:/no/Gem.h3c") == "C:/no/Gem.h3c" && platform::systemPathOf("/C:") == "C:/", "and back");
+    // On Windows this one has a drive.
+    const std::string map = platform::gamePathOf(std::filesystem::absolute(root + "/game/Maps/Arrogance.h3m").u8string());
+    FILE* file = platform::openFile(map.c_str(), "rb");
+    check(file && fgetc(file) == 'M', "a file is read by its whole path");
+    if (file)
+        fclose(file);
+    check(platform::fileIsInstalled(map.c_str()) && platform::fileIsInstalled("maps\\arrogance.h3m")
+              && !platform::fileIsInstalled("Maps\\new.h3m"),
+          "and is the installed game's");
+    check(platform::holdFile("held.lock") && std::filesystem::exists(root + "/player/held.lock"), "a file is held");
+    check(!platform::holdFile("held.lock"), "only once");
     platform::host::shutdown();
     // Windows keeps the held file until the program ends.
     std::error_code error;
-    std::filesystem::remove_all(folder, error);
+    std::filesystem::remove_all(root, error);
 }
 
 i32 main()
@@ -452,6 +472,7 @@ i32 main()
     checkPcx();
     checkInstalledGame();
     checkRussianName();
+    checkEditorStart();
     if (g_failures) {
         fprintf(stderr, "%d checks failed\n", g_failures);
         return 1;

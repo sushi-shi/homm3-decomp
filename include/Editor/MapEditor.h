@@ -18,8 +18,9 @@ public:
     TMapEditorApp();
     ~TMapEditorApp() override;
 
-    // Open the archives, the texts, the tables and the pictures, once for the
-    // program, and read the options.
+    // Once for the program: open the archives with the texts and the program's
+    // pictures, then load the tables and read the options.
+    static void openData();
     static void loadData();
 
     // Open a map, or make a new one if there is no path or it cannot be opened,
@@ -35,7 +36,7 @@ public:
     // and a file that was dropped on it.
     bool OnClose();
     i32 OnIdle();
-    void OnDropFile(const std::string& name);
+    void OnFileDropped(const std::string& name);
 
 private:
     void OnAppAbout();
@@ -46,7 +47,8 @@ private:
     void OnFileSaveAs();
     void OnFileExportText();
     void OnFileImportText();
-    void OnFileRecent(i32 number);
+    void OnFileRecent(i32 id);
+    void OnUpdateFileRecent(i32 id, dialogs::CommandState& state);
     void OnToolsRepaintMap();
     void OnToolsOptions();
     void OnViewObjectAnimation();

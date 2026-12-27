@@ -36,7 +36,6 @@ const ControlTemplate kCampaignProps[] = {
     { Kind::CheckBox, IDC_DIFFICULTY_CHOICE_CHECK, { 7, 186, 243, 10 }, kTabStop, "" },
     { Kind::PushButton, IDOK, { 186, 7, 64, 14 }, kDefault, "" },
     { Kind::PushButton, IDCANCEL, { 186, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 186, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kNewCampaign[] = {
@@ -47,7 +46,6 @@ const ControlTemplate kNewCampaign[] = {
     { Kind::List, IDC_MAP_LIST, { 7, 60, 141, 108 }, 0, "" },
     { Kind::PushButton, IDOK, { 155, 7, 64, 14 }, kDefault, "" },
     { Kind::PushButton, IDCANCEL, { 155, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 155, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kScenarioPropsGeneral[] = {
@@ -112,9 +110,8 @@ const ControlTemplate kEditStartingBonus[] = {
     { Kind::Line, IDC_STATIC, { 7, 67, 246, 1 }, 0, "" },
     { Kind::Text, IDC_BONUS_FRAME, { 7, 72, 246, 78 }, kFrame, "" },
     { Kind::Line, IDC_STATIC, { 7, 153, 246, 1 }, 0, "" },
-    { Kind::PushButton, IDOK, { 30, 159, 64, 14 }, kDefault | kGroupStart, "" },
-    { Kind::PushButton, IDCANCEL, { 98, 159, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 166, 159, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 64, 159, 64, 14 }, kDefault | kGroupStart, "" },
+    { Kind::PushButton, IDCANCEL, { 132, 159, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kStartingBonusSpell[] = {
@@ -186,16 +183,15 @@ const ControlTemplate kEditCrossoverScenarioOption[] = {
     { Kind::Combo, IDC_SCENARIO_COMBO, { 84, 7, 139, 96 }, 0, "" },
     { Kind::Text, IDC_PLAYER_STATIC, { 7, 25, 70, 8 }, 0, "" },
     { Kind::Combo, IDC_PLAYER_COMBO, { 84, 23, 139, 96 }, 0, "" },
-    { Kind::PushButton, IDOK, { 14, 41, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 82, 41, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 150, 41, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 49, 41, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 117, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kStartingOptionsBonus[] = {
     { Kind::Text, IDC_PLAYER_STATIC, { 0, 2, 70, 8 }, 0, "" },
     { Kind::Combo, IDC_PLAYER_COMBO, { 77, 0, 169, 96 }, 0, "" },
     { Kind::Text, IDC_OPTIONS_STATIC, { 0, 16, 246, 10 }, kFrame, "" },
-    { Kind::List, IDC_BONUS_LIST, { 0, 26, 246, 27 }, 0, "" },
+    { Kind::List, IDC_BONUS_LIST, { 0, 26, 246, 28 }, 0, "" },
     { Kind::PushButton, IDC_ADD_BUTTON, { 0, 57, 78, 14 }, 0, "" },
     { Kind::PushButton, IDC_EDIT_BUTTON, { 83, 57, 78, 14 }, 0, "" },
     { Kind::PushButton, IDC_DELETE_BUTTON, { 166, 57, 79, 14 }, 0, "" },
@@ -204,7 +200,7 @@ const ControlTemplate kStartingOptionsBonus[] = {
 const ControlTemplate kStartingOptionsCrossoverScenario[] = {
     { Kind::Text, IDC_SCENARIO_STATIC, { 0, 0, 146, 10 }, kFrame, "" },
     { Kind::Text, IDC_PLAYER_STATIC, { 146, 0, 100, 10 }, kFrame, "" },
-    { Kind::List, IDC_CROSSOVER_SCENARIO_LIST, { 0, 10, 246, 27 }, 0, "" },
+    { Kind::List, IDC_CROSSOVER_SCENARIO_LIST, { 0, 10, 246, 28 }, 0, "" },
     { Kind::PushButton, IDC_ADD_BUTTON, { 0, 41, 78, 14 }, 0, "" },
     { Kind::PushButton, IDC_EDIT_BUTTON, { 83, 41, 78, 14 }, 0, "" },
     { Kind::PushButton, IDC_DELETE_BUTTON, { 166, 41, 79, 14 }, 0, "" },
@@ -213,7 +209,7 @@ const ControlTemplate kStartingOptionsCrossoverScenario[] = {
 const ControlTemplate kStartingOptionsStartingHero[] = {
     { Kind::Text, IDC_HERO_COLUMN_STATIC, { 0, 0, 146, 10 }, kFrame, "" },
     { Kind::Text, IDC_PLAYER_STATIC, { 146, 0, 100, 10 }, kFrame, "" },
-    { Kind::List, IDC_STARTING_HERO_LIST, { 0, 10, 246, 27 }, 0, "" },
+    { Kind::List, IDC_STARTING_HERO_LIST, { 0, 10, 246, 28 }, 0, "" },
     { Kind::PushButton, IDC_ADD_BUTTON, { 0, 41, 78, 14 }, 0, "" },
     { Kind::PushButton, IDC_EDIT_BUTTON, { 83, 41, 78, 14 }, 0, "" },
     { Kind::PushButton, IDC_DELETE_BUTTON, { 166, 41, 79, 14 }, 0, "" },
@@ -224,9 +220,8 @@ const ControlTemplate kEditStartingHeroOption[] = {
     { Kind::Combo, IDC_HERO_COMBO, { 84, 7, 139, 96 }, 0, "" },
     { Kind::Text, IDC_PLAYER_STATIC, { 7, 25, 70, 8 }, 0, "" },
     { Kind::Combo, IDC_PLAYER_COMBO, { 84, 23, 139, 96 }, 0, "" },
-    { Kind::PushButton, IDOK, { 14, 41, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 82, 41, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 150, 41, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 49, 41, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 117, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kStartingBonusResource[] = {

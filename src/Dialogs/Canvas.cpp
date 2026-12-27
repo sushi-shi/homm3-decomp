@@ -3,11 +3,35 @@
 #include "Dialogs/Desktop.h"
 #include "Dialogs/Layout.h"
 
+#include <algorithm>
+
 namespace dialogs {
 namespace {
 
 const Cursor kArrow;
 
+}
+
+i32 Canvas::ScrollBar::after(ScrollStep step, i32 to, i32 line) const
+{
+    i32 next = to;
+    switch (step) {
+    case ScrollStep::LineBack:
+        next = position - line;
+        break;
+    case ScrollStep::LineOn:
+        next = position + line;
+        break;
+    case ScrollStep::PageBack:
+        next = position - page;
+        break;
+    case ScrollStep::PageOn:
+        next = position + page;
+        break;
+    case ScrollStep::To:
+        break;
+    }
+    return std::clamp(next, 0, std::max(range - page, 0));
 }
 
 Canvas::Canvas(u32 style) : Control({ Kind::Canvas, 0, {}, style, "" }), m_cursor(&kArrow) {}

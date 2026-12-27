@@ -80,9 +80,14 @@ public:
         i32 position = 0;
 
         bool canScroll() const { return page < range; }
+        // Where a step leads, no further than to an end. to is the place of
+        // the thumb, and an arrow goes by a line.
+        i32 after(ScrollStep step, i32 to, i32 line = 1) const;
     };
     const ScrollBar& scrollBar(Axis axis) const { return m_scrollBars[static_cast<size_t>(axis)]; }
     void setScrollBar(Axis axis, const ScrollBar& bar) { m_scrollBars[static_cast<size_t>(axis)] = bar; }
+    // Takes a bar away, which leaves its room to the client area, or puts it back.
+    void showScrollBar(Axis axis, bool shown) { change(axis == Axis::Across ? kScrollsAcross : kScrollsDown, shown); }
 
     // The cursor over the canvas, and wherever the pointer is while the canvas
     // has captured it. It must last as long as the canvas.

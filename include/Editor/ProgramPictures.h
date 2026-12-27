@@ -17,5 +17,7 @@ const dialogs::Cursor& getProgramCursor(i32 id);
 const T16bppBitmap& getProgramBitmap(i32 id);
 // The program's icon in its sizes, none without the program.
 const std::vector<dialogs::Image>& getProgramIcon();
+// What shows while the editor starts, empty without the program.
+const dialogs::Image& getSplashPicture();
 
 #endif

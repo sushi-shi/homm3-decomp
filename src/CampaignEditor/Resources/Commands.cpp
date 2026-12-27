@@ -23,14 +23,15 @@ const MenuItemTemplate kMenu128[] = {
         { 1, MenuItemKind::Command, ID_FILE_EXPORT_SCENARIO_MAPS },
         { 1, MenuItemKind::Separator, 0 },
         { 1, MenuItemKind::Command, ID_FILE_MRU_FILE1 },
+        { 1, MenuItemKind::Command, ID_FILE_MRU_FILE1 + 1 },
+        { 1, MenuItemKind::Command, ID_FILE_MRU_FILE1 + 2 },
+        { 1, MenuItemKind::Command, ID_FILE_MRU_FILE1 + 3 },
         { 1, MenuItemKind::Separator, 0 },
         { 1, MenuItemKind::Command, ID_APP_EXIT },
     { 0, MenuItemKind::Submenu, 0 },
         { 1, MenuItemKind::Command, ID_CAMPAIGN_PROPERTIES },
         { 1, MenuItemKind::Command, ID_SCENARIO_PROPERTIES },
     { 0, MenuItemKind::Submenu, 0 },
-        { 1, MenuItemKind::Command, ID_HELP_FINDER },
-        { 1, MenuItemKind::Separator, 0 },
         { 1, MenuItemKind::Command, ID_APP_ABOUT },
 };
 
@@ -49,7 +50,6 @@ const ShortcutTemplate kShortcuts128[] = {
     { { Key('O'), kControl }, ID_FILE_OPEN },
     { { Key('R'), kControl }, ID_FILE_REFRESH_SCENARIO_MAPS },
     { { Key('S'), kControl }, ID_FILE_SAVE },
-    { { Key::F1, 0 }, ID_HELP },
     { { Key::Enter, 0 }, ID_SCENARIO_PROPERTIES },
     { { Key::Enter, kControl }, ID_CAMPAIGN_PROPERTIES },
 };

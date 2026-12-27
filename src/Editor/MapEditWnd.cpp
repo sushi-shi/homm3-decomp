@@ -104,7 +104,7 @@ std::string getClipboardObject(i32 fileVersion)
 // The context menu's item texts from editor.txt, in menu order.
 void setContextMenuText(dialogs::Menu* pMenu)
 {
-    pMenu->setTexts({ SContextMenuText::kWhatsThisStr, SContextMenuText::kUndoStr, SContextMenuText::kRedoStr,
+    pMenu->setTexts({ SContextMenuText::kUndoStr, SContextMenuText::kRedoStr,
                       SContextMenuText::kCutStr, SContextMenuText::kCopyStr, SContextMenuText::kPasteStr,
                       SContextMenuText::kDeleteStr, SContextMenuText::kFindStr, SContextMenuText::kFindNextStr,
                       SContextMenuText::kFindPrevStr, SContextMenuText::kPlaceObstaclesStr,
@@ -902,25 +902,7 @@ void TMapEditWnd::OnSize()
 // the view.
 void TMapEditWnd::onScroll(dialogs::Axis axis, dialogs::ScrollStep step, i32 position)
 {
-    const dialogs::Canvas::ScrollBar& bar = scrollBar(axis);
-    i32 delta = 0;
-    switch (step) {
-    case dialogs::ScrollStep::LineBack:
-        delta = -1;
-        break;
-    case dialogs::ScrollStep::LineOn:
-        delta = 1;
-        break;
-    case dialogs::ScrollStep::PageBack:
-        delta = -bar.page;
-        break;
-    case dialogs::ScrollStep::PageOn:
-        delta = bar.page;
-        break;
-    case dialogs::ScrollStep::To:
-        delta = position - bar.position;
-        break;
-    }
+    const i32 delta = scrollBar(axis).after(step, position) - scrollBar(axis).position;
     if (axis == dialogs::Axis::Across)
         pan(delta, 0);
     else

@@ -231,24 +231,7 @@ void TObjectPaletteWnd::onPaint(dialogs::Drawing& drawing)
 // Scroll by a frame for a line and by the client height for a page.
 void TObjectPaletteWnd::onScroll(dialogs::Axis, dialogs::ScrollStep step, i32 position)
 {
-    const i32 scrollPos = _m_aSlotInfo[_m_slot].m_scrollPos;
-    switch (step) {
-    case dialogs::ScrollStep::LineBack:
-        _scrollTo(scrollPos - _s_kFrameSize);
-        break;
-    case dialogs::ScrollStep::LineOn:
-        _scrollTo(scrollPos + _s_kFrameSize);
-        break;
-    case dialogs::ScrollStep::PageBack:
-        _scrollTo(scrollPos - client().height);
-        break;
-    case dialogs::ScrollStep::PageOn:
-        _scrollTo(scrollPos + client().height);
-        break;
-    case dialogs::ScrollStep::To:
-        _scrollTo(position);
-        break;
-    }
+    _scrollTo(scrollBar(dialogs::Axis::Down).after(step, position, _s_kFrameSize));
 }
 
 // The wheel, which the original's palette leaves to the map, scrolls by a

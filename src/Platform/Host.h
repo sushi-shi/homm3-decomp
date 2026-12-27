@@ -19,7 +19,8 @@ namespace platform::host {
 // HOMM3_USER_DATA, HOMM3_INPUT_REPLAY, HOMM3_INPUT_RECORD,
 // HOMM3_REPLAY_PACE and HOMM3_SCREENSHOT; Session.h describes what a
 // session keeps.
-// An editor has no session: nothing of it is recorded.
+// An editor has no session: nothing of it is recorded. Its window is its own
+// (docs/dialogs.md).
 enum class Program { Game, Editor };
 bool startup(Program program = Program::Game);
 void shutdown();

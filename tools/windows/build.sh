@@ -88,3 +88,5 @@ cmake -S . -B build/windows -G Ninja -DHOMM3_PLATFORM=Windows -DCMAKE_BUILD_TYPE
   -DHOMM3_IMGUI="$libraries/imgui"
 cmake --build build/windows "$@"
 echo "Built $PWD/build/windows/Game/Heroes III.exe"
+echo "Built $PWD/build/windows/Editor/Heroes III Map Editor.exe"
+echo "Built $PWD/build/windows/CampaignEditor/Heroes III Campaign Editor.exe"

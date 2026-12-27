@@ -66,8 +66,6 @@ Area placed(const Rect& rect, ImVec2 origin);
 // one or of two characters.
 std::string toUtf8(const std::string& bytes);
 std::string fromUtf8(const std::string& text);
-// A box for a byte that the code page does not have.
-u32 characterOf(char byte);
 
 struct TextStyle {
     ImU32 color = color::Text;

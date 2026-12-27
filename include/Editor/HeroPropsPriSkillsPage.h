@@ -1,5 +1,5 @@
 // The primary skills page of the hero property sheets: a customize check
-// over a TPrimarySkillsDlg child that shows the custom skills, or the
+// over a TPrimarySkillsDlg panel that shows the custom skills, or the
 // hero's default ones while uncustomized. Before Shadow of Death a map
 // keeps no custom primary skills.
 #ifndef HOMM3_EDITOR_HEROPROPSPRISKILLSPAGE_H
@@ -10,13 +10,14 @@
 #include "fixed_ints.h"
 #include "gameversion.h"
 #include "primaryskill.h"
+#include "Dialogs/Dialog.h"
 #include "Editor/Hero.h"
 #include "Editor/PrimarySkillsDlg.h"
 #include "Editor/resource.h"
 
 class THero;
 
-class THeroPropsPriSkillsPage : public CPropertyPage {
+class THeroPropsPriSkillsPage : public dialogs::Page {
 public:
     THeroPropsPriSkillsPage(const THero* pOldHero, THero* pNewHero, EGameVersion mapVersion);
     virtual ~THeroPropsPriSkillsPage();
@@ -26,15 +27,13 @@ public:
     void setDefaultPrimarySkills(const TArray<u32, kNumPrimarySkills>& skills);
 
     enum { IDD = IDD_HERO_PROPS_PRI_SKILLS };
-    CButton _m_customizeCheck;
+    dialogs::Button& _m_customizeCheck = get<dialogs::Button>(IDC_CUSTOMIZE_CHECK);
 
-    virtual BOOL OnInitDialog();
-    virtual void OnOK();
+    void onInit() override;
+    void onOK() override;
 
 protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnCustomizeCheck();
-    DECLARE_MESSAGE_MAP()
+    void OnCustomizeCheck();
 
 private:
     const THero* _m_pOldHero;
@@ -44,7 +43,7 @@ private:
     bool _m_bCustomSkills;
     THeroPrototype::TPrimarySkills _m_defaultSkills;
     THeroPrototype::TPrimarySkills _m_customSkills;
-    std::auto_ptr<TPrimarySkillsDlg> _m_pSkillsDlg;
+    std::unique_ptr<TPrimarySkillsDlg> _m_pSkillsDlg;
 };
 
 #endif

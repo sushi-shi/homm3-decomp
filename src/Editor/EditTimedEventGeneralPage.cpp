@@ -3,7 +3,6 @@
 // other. Before Armageddon's Blade the message is limited to 300
 // characters; before Shadow of Death the human check is disabled. Only the
 // players present on the map can be checked.
-#include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include <assert.h>
@@ -12,7 +11,7 @@
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
 #include "Editor/EditTimedEventGeneralPage.h"
-#include "Editor/FormattedString.h"
+#include "Editor/FormattedStdString.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/StringUtil.h"
 #include "Editor/TimedEvent.h"
@@ -20,33 +19,41 @@
 namespace {
 // One entry of the repeat interval combo: its text and interval.
 struct TSubsequentIntervalEntryInfo {
-    TSubsequentIntervalEntryInfo(const char* pText, u32 interval)
-        : m_pText(pText), m_interval(interval) {}
     const char* m_pText;
     u32 m_interval;
 };
 }
 
+static const i32 g_playerCheckIds[kNumPlayers] = {
+    IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
+    IDC_EVENT_PLAYER5_CHECK, IDC_EVENT_PLAYER6_CHECK, IDC_EVENT_PLAYER7_CHECK, IDC_EVENT_PLAYER8_CHECK
+};
+
 TEditTimedEventGeneralPage::TEditTimedEventGeneralPage(TEditTimedEventGeneralPageParentSheet* pParentSheet,
                                                        const TTimedEvent& event,
                                                        const TPlayerMask& playersPresent,
                                                        EGameVersion mapVersion)
-    : CPropertyPage(TEditTimedEventGeneralPage::IDD),
+    : Page(TEditTimedEventGeneralPage::IDD),
       _m_pParentSheet(pParentSheet),
       _m_event(event),
       _m_playersPresent(playersPresent),
-      _m_mapVersion(mapVersion)
+      _m_mapVersion(mapVersion),
+      _m_bModified(false),
+      _m_bBlankName(false),
+      _m_firstOccurence(0),
+      _m_subsequentInterval(0)
 {
-    _m_name = _T("");
-    _m_message = _T("");
-    _m_bApplyToComputer = FALSE;
-    _m_bApplyToHuman = FALSE;
-    m_psp.pszTitle = m_strCaption = kGeneralPageCaptionStr;
-    m_psp.dwFlags |= PSP_USETITLE;
-}
-
-TEditTimedEventGeneralPage::~TEditTimedEventGeneralPage()
-{
+    _m_bApplyToComputer = 0;
+    _m_bApplyToHuman = 0;
+    setText(kGeneralPageCaptionStr);
+    bindText(IDC_EVENT_NAME_EDIT, _m_name);
+    bindText(IDC_MESSAGE_EDIT, _m_message);
+    bindCheck(IDC_EVENT_COMPUTER_CHECK, _m_bApplyToComputer);
+    bindCheck(IDC_EVENT_HUMAN_CHECK, _m_bApplyToHuman);
+    onChange(IDC_EVENT_NAME_EDIT, &TEditTimedEventGeneralPage::OnChangeEventNameEdit);
+    onFocusLost(IDC_EVENT_FIRST_OCCURENCE_EDIT, &TEditTimedEventGeneralPage::OnKillFocusFirstOccurenceEdit);
+    onClick(IDC_EVENT_COMPUTER_CHECK, &TEditTimedEventGeneralPage::OnComputerCheck);
+    onClick(IDC_EVENT_HUMAN_CHECK, &TEditTimedEventGeneralPage::OnHumanCheck);
 }
 
 bool TEditTimedEventGeneralPage::getBApplyToPlayer(TPlayer player) const
@@ -55,57 +62,36 @@ bool TEditTimedEventGeneralPage::getBApplyToPlayer(TPlayer player) const
     return _m_bApplyToPlayer.test(player);
 }
 
-void TEditTimedEventGeneralPage::DoDataExchange(CDataExchange* pDX)
+dialogs::Button& TEditTimedEventGeneralPage::_playerCheck(u32 player)
 {
-    DDX_Control(pDX, IDC_EVENT_HUMAN_CHECK, _m_humanCheck);
-    DDX_Control(pDX, IDC_EVENT_SUBSEQUENT_COMBO, _m_subsequentCombo);
-    DDX_Control(pDX, IDC_EVENT_FIRST_OCCURENCE_SPIN, _m_firstOccurenceSpin);
-    DDX_Control(pDX, IDC_EVENT_FIRST_OCCURENCE_EDIT, _m_firstOccurenceEdit);
-    DDX_Control(pDX, IDC_MESSAGE_EDIT, _m_messageEdit);
-    DDX_Text(pDX, IDC_EVENT_NAME_EDIT, _m_name);
-    DDX_Text(pDX, IDC_MESSAGE_EDIT, _m_message);
-    DDX_Check(pDX, IDC_EVENT_COMPUTER_CHECK, _m_bApplyToComputer);
-    DDX_Check(pDX, IDC_EVENT_HUMAN_CHECK, _m_bApplyToHuman);
-    const i32 aPlayerCheckIDs[kNumPlayers] = {
-        IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
-        IDC_EVENT_PLAYER5_CHECK, IDC_EVENT_PLAYER6_CHECK, IDC_EVENT_PLAYER7_CHECK, IDC_EVENT_PLAYER8_CHECK
-    };
-    for (u32 player = 0; player < kNumPlayers; player++)
-        DDX_Control(pDX, aPlayerCheckIDs[player], _m_aPlayerChecks[player]);
+    return get<dialogs::Button>(g_playerCheckIds[player]);
 }
-
-BEGIN_MESSAGE_MAP(TEditTimedEventGeneralPage, CPropertyPage)
-    ON_EN_CHANGE(IDC_EVENT_NAME_EDIT, OnChangeEventNameEdit)
-    ON_EN_KILLFOCUS(IDC_EVENT_FIRST_OCCURENCE_EDIT, OnKillFocusFirstOccurenceEdit)
-    ON_BN_CLICKED(IDC_EVENT_COMPUTER_CHECK, OnComputerCheck)
-    ON_BN_CLICKED(IDC_EVENT_HUMAN_CHECK, OnHumanCheck)
-END_MESSAGE_MAP()
 
 // The first day shows one-based, 1 to two years of days; the event stores
 // it zero-based. The repeat combo offers never, every 1 to 7 days, and
 // every 14, 21 or 28 days.
-BOOL TEditTimedEventGeneralPage::OnInitDialog()
+void TEditTimedEventGeneralPage::onInit()
 {
-    GetDlgItem(IDC_EVENT_NAME_STATIC)->SetWindowText(SEditTimedEventGeneralPageText::kEventNameStaticStr);
-    GetDlgItem(IDC_MESSAGE_STATIC)->SetWindowText(SEditTimedEventGeneralPageText::kMessageStaticStr);
-    GetDlgItem(IDC_EVENT_ALLOWED_PLAYERS_STATIC)->SetWindowText(SEditTimedEventGeneralPageText::kAllowedPlayersStaticStr);
-    GetDlgItem(IDC_EVENT_PLAYER1_CHECK)->SetWindowText(TFormattedString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 1));
-    GetDlgItem(IDC_EVENT_PLAYER2_CHECK)->SetWindowText(TFormattedString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 2));
-    GetDlgItem(IDC_EVENT_PLAYER3_CHECK)->SetWindowText(TFormattedString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 3));
-    GetDlgItem(IDC_EVENT_PLAYER4_CHECK)->SetWindowText(TFormattedString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 4));
-    GetDlgItem(IDC_EVENT_PLAYER5_CHECK)->SetWindowText(TFormattedString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 5));
-    GetDlgItem(IDC_EVENT_PLAYER6_CHECK)->SetWindowText(TFormattedString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 6));
-    GetDlgItem(IDC_EVENT_PLAYER7_CHECK)->SetWindowText(TFormattedString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 7));
-    GetDlgItem(IDC_EVENT_PLAYER8_CHECK)->SetWindowText(TFormattedString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 8));
-    GetDlgItem(IDC_EVENT_COMPUTER_CHECK)->SetWindowText(SEditTimedEventGeneralPageText::kAllowComputerCheckStr);
-    GetDlgItem(IDC_EVENT_FIRST_OCCURENCE_STATIC)->SetWindowText(SEditTimedEventGeneralPageText::kFirstOccurenceStaticStr);
-    GetDlgItem(IDC_EVENT_SUBSEQUENT_STATIC)->SetWindowText(SEditTimedEventGeneralPageText::kSubsequentOccurenceStaticStr);
-    GetDlgItem(IDC_EVENT_HUMAN_CHECK)->SetWindowText(SEditTimedEventGeneralPageText::kAllowHumanCheckStr);
+    control(IDC_EVENT_NAME_STATIC).setText(SEditTimedEventGeneralPageText::kEventNameStaticStr);
+    control(IDC_MESSAGE_STATIC).setText(SEditTimedEventGeneralPageText::kMessageStaticStr);
+    control(IDC_EVENT_ALLOWED_PLAYERS_STATIC).setText(SEditTimedEventGeneralPageText::kAllowedPlayersStaticStr);
+    control(IDC_EVENT_PLAYER1_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 1));
+    control(IDC_EVENT_PLAYER2_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 2));
+    control(IDC_EVENT_PLAYER3_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 3));
+    control(IDC_EVENT_PLAYER4_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 4));
+    control(IDC_EVENT_PLAYER5_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 5));
+    control(IDC_EVENT_PLAYER6_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 6));
+    control(IDC_EVENT_PLAYER7_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 7));
+    control(IDC_EVENT_PLAYER8_CHECK).setText(TFormattedStdString(SEditTimedEventGeneralPageText::kPlayerCheckFmtStr, 8));
+    control(IDC_EVENT_COMPUTER_CHECK).setText(SEditTimedEventGeneralPageText::kAllowComputerCheckStr);
+    control(IDC_EVENT_FIRST_OCCURENCE_STATIC).setText(SEditTimedEventGeneralPageText::kFirstOccurenceStaticStr);
+    control(IDC_EVENT_SUBSEQUENT_STATIC).setText(SEditTimedEventGeneralPageText::kSubsequentOccurenceStaticStr);
+    control(IDC_EVENT_HUMAN_CHECK).setText(SEditTimedEventGeneralPageText::kAllowHumanCheckStr);
     _m_bModified = false;
-    _m_name = _m_event.getName().c_str();
+    _m_name = _m_event.getName();
     _m_bBlankName = _isspace(_m_name);
-    _m_message = _m_event.getMessage().c_str();
-    _m_message.Replace("\n", "\r\n");
+    _m_message = _m_event.getMessage();
+    replaceAll(_m_message, "\n", "\r\n");
     u32 player;
     for (player = 0; player < kNumPlayers; player++)
         _m_bApplyToPlayer[player] = _m_event.getBApplyToPlayer(TPlayer(player));
@@ -113,71 +99,66 @@ BOOL TEditTimedEventGeneralPage::OnInitDialog()
     _m_bApplyToComputer = _m_event.getBApplyToComputer();
     _m_firstOccurence = _m_event.getFirstOccurence();
     _m_subsequentInterval = _m_event.getSubsequentInterval();
-    CPropertyPage::OnInitDialog();
+    Page::onInit();
     if (_m_mapVersion == GAME_VERSION_ROE)
-        _m_messageEdit.LimitText(TTimedEvent::s_kMaxMessageLen);
+        _m_messageEdit.setLimit(TTimedEvent::s_kMaxMessageLen);
     if (_m_bBlankName)
         _m_pParentSheet->onDisableOK();
     for (player = 0; player < kNumPlayers; player++) {
         if (_m_playersPresent[player])
-            _m_aPlayerChecks[player].SetCheck(_m_bApplyToPlayer[player]);
+            _playerCheck(player).setCheck(_m_bApplyToPlayer[player]);
         else
-            _m_aPlayerChecks[player].EnableWindow(FALSE);
+            _playerCheck(player).enable(false);
     }
-    _m_firstOccurenceEdit.LimitText(TDigits<kNumDaysPerYear * 2>::getDigits());
-    CString text;
-    text.Format("%d", _m_firstOccurence + 1);
-    _m_firstOccurenceEdit.SetWindowText(text);
-    _m_firstOccurenceSpin.SetRange(1, kNumDaysPerYear * 2);
-    static const TSubsequentIntervalEntryInfo akSubsequentIntervals[] = {
-        TSubsequentIntervalEntryInfo(kNeverStr, 0),
-        TSubsequentIntervalEntryInfo(kEveryDayStr, 1),
-        TSubsequentIntervalEntryInfo(kEvery2DaysStr, 2),
-        TSubsequentIntervalEntryInfo(kEvery3DaysStr, 3),
-        TSubsequentIntervalEntryInfo(kEvery4DaysStr, 4),
-        TSubsequentIntervalEntryInfo(kEvery5DaysStr, 5),
-        TSubsequentIntervalEntryInfo(kEvery6DaysStr, 6),
-        TSubsequentIntervalEntryInfo(kEvery7DaysStr, 7),
-        TSubsequentIntervalEntryInfo(kEvery14DaysStr, 14),
-        TSubsequentIntervalEntryInfo(kEvery21DaysStr, 21),
-        TSubsequentIntervalEntryInfo(kEvery28DaysStr, 28)
+    _m_firstOccurenceEdit.setLimit(TDigits<kNumDaysPerYear * 2>::getDigits());
+    _m_firstOccurenceEdit.setText(to_string(_m_firstOccurence + 1));
+    _m_firstOccurenceSpin.setRange(1, kNumDaysPerYear * 2);
+    const TSubsequentIntervalEntryInfo akSubsequentIntervals[] = {
+        { kNeverStr, 0 },
+        { kEveryDayStr, 1 },
+        { kEvery2DaysStr, 2 },
+        { kEvery3DaysStr, 3 },
+        { kEvery4DaysStr, 4 },
+        { kEvery5DaysStr, 5 },
+        { kEvery6DaysStr, 6 },
+        { kEvery7DaysStr, 7 },
+        { kEvery14DaysStr, 14 },
+        { kEvery21DaysStr, 21 },
+        { kEvery28DaysStr, 28 }
     };
-    for (u32 i = 0; i < sizeof(akSubsequentIntervals) / sizeof(akSubsequentIntervals[0]); i++) {
-        i32 index = _m_subsequentCombo.AddString(akSubsequentIntervals[i].m_pText);
-        _m_subsequentCombo.SetItemData(index, akSubsequentIntervals[i].m_interval);
+    for (const TSubsequentIntervalEntryInfo& entry : akSubsequentIntervals) {
+        i32 index = _m_subsequentCombo.add(entry.m_pText);
+        _m_subsequentCombo.setItemData(index, entry.m_interval);
     }
     i32 cbIndex = 0;
-    while (_m_subsequentCombo.GetItemData(cbIndex) != _m_subsequentInterval)
+    while (_m_subsequentCombo.itemData(cbIndex) != _m_subsequentInterval)
         cbIndex++;
-    _m_subsequentCombo.SetCurSel(cbIndex);
+    _m_subsequentCombo.select(cbIndex);
     if (_m_mapVersion < GAME_VERSION_SOD)
-        _m_humanCheck.EnableWindow(FALSE);
-    return TRUE;
+        _m_humanCheck.enable(false);
 }
 
 // Read the controls back, the first day pulled into range, and note
 // whether anything differs from the event.
-void TEditTimedEventGeneralPage::OnOK()
+void TEditTimedEventGeneralPage::onOK()
 {
-    CPropertyPage::OnOK();
-    _m_message.Replace("\r\n", "\n");
+    Page::onOK();
+    replaceAll(_m_message, "\r\n", "\n");
     u32 player;
     for (player = 0; player < kNumPlayers; player++) {
         if (_m_playersPresent[player])
-            _m_bApplyToPlayer[player] = _m_aPlayerChecks[player].GetCheck() != 0;
+            _m_bApplyToPlayer[player] = _playerCheck(player).check() != 0;
     }
     i32 day = 0;
-    CString text;
-    _m_firstOccurenceEdit.GetWindowText(text);
-    sscanf(text, "%d", &day);
+    sscanf(_m_firstOccurenceEdit.text().c_str(), "%d", &day);
     day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
     _m_firstOccurence = day - 1;
-    _m_subsequentInterval = _m_subsequentCombo.GetItemData(_m_subsequentCombo.GetCurSel());
+    _m_subsequentInterval = _m_subsequentCombo.itemData(_m_subsequentCombo.selected());
     _m_bModified = _m_bModified
-                   || std::string(_m_name) != _m_event.getName()
-                   || std::string(_m_message) != _m_event.getMessage()
-                   || (_m_bApplyToHuman != FALSE) != _m_event.getBApplyToHuman()
-                   || (_m_bApplyToComputer != FALSE) != _m_event.getBApplyToComputer()
+                   || _m_name != _m_event.getName()
+                   || _m_message != _m_event.getMessage()
+                   || getBApplyToHuman() != _m_event.getBApplyToHuman()
+                   || getBApplyToComputer() != _m_event.getBApplyToComputer()
                    || _m_firstOccurence != _m_event.getFirstOccurence()
                    || _m_subsequentInterval != _m_event.getSubsequentInterval();
     for (player = 0; !_m_bModified && player < kNumPlayers; player++)
@@ -187,7 +168,7 @@ void TEditTimedEventGeneralPage::OnOK()
 // Tell the sheet when the name turns blank or stops being blank.
 void TEditTimedEventGeneralPage::OnChangeEventNameEdit()
 {
-    UpdateData(TRUE);
+    takeValues();
     if (!_isspace(_m_name)) {
         if (_m_bBlankName) {
             _m_pParentSheet->onEnableOK();
@@ -206,30 +187,27 @@ void TEditTimedEventGeneralPage::OnChangeEventNameEdit()
 void TEditTimedEventGeneralPage::OnKillFocusFirstOccurenceEdit()
 {
     i32 day = 0;
-    CString text;
-    _m_firstOccurenceEdit.GetWindowText(text);
-    sscanf(text, "%d", &day);
+    sscanf(_m_firstOccurenceEdit.text().c_str(), "%d", &day);
     if (day < 1 || day > kNumDaysPerYear * 2) {
         day = ::clamp<i32>(1, day, kNumDaysPerYear * 2);
-        text.Format("%d", day);
-        _m_firstOccurenceEdit.SetWindowText(text);
+        _m_firstOccurenceEdit.setText(to_string(day));
     }
 }
 
 void TEditTimedEventGeneralPage::OnComputerCheck()
 {
-    UpdateData(TRUE);
+    takeValues();
     if (!_m_bApplyToComputer && !_m_bApplyToHuman) {
-        _m_bApplyToHuman = TRUE;
-        UpdateData(FALSE);
+        _m_bApplyToHuman = 1;
+        showValues();
     }
 }
 
 void TEditTimedEventGeneralPage::OnHumanCheck()
 {
-    UpdateData(TRUE);
+    takeValues();
     if (!_m_bApplyToComputer && !_m_bApplyToHuman) {
-        _m_bApplyToComputer = TRUE;
-        UpdateData(FALSE);
+        _m_bApplyToComputer = 1;
+        showValues();
     }
 }

@@ -1,43 +1,73 @@
 #include "Dialogs/FileDialog.h"
 
 #include "Dialogs/Desktop.h"
+#include "Dialogs/Layout.h"
+#include "Dialogs/Unicode.h"
 
+#include <algorithm>
 #include <filesystem>
+#include <system_error>
 
 namespace dialogs {
 namespace {
 
 namespace fs = std::filesystem;
 
-enum { kPathEdit = 1000 };
+enum { kFolderId = 0x3030, kListId, kNameId, kFilterId };
 
-//     +-----------------------------------------+
-//     | File                                    |
-//     | [/home/player/maps/new.h3m            ] |
-//     |                          [ OK ][Cancel] |
-//     +-----------------------------------------+
-const ControlTemplate kPathControls[] = {
-    { Kind::Edit, kPathEdit, { 7, 7, 286, 12 }, 0, "" },
-    { Kind::PushButton, IDOK, { 189, 27, 50, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 243, 27, 50, 14 }, 0, "" },
+const ControlTemplate kControls[] = {
+    { Kind::Text, kFolderId, { 7, 7, 236, 8 }, 0, "" },
+    { Kind::List, kListId, { 7, 18, 236, 118 }, 0, "" },
+    { Kind::Edit, kNameId, { 7, 141, 236, 14 }, 0, "" },
+    { Kind::Combo, kFilterId, { 7, 159, 236, 60 }, 0, "" },
+    { Kind::PushButton, IDOK, { 125, 178, 57, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 186, 178, 57, 14 }, 0, "" },
 };
-const DialogTemplate kPathDialog = { 0, "kPathDialog", 300, 48, 0, "", kPathControls };
+const DialogTemplate kShape = { 0, "FileDialog", 250, 199, 0, "", kControls };
 
-class PathDialog : public Dialog {
-public:
-    explicit PathDialog(const FileQuestion& question) : Dialog(kPathDialog), m_path(question.start)
-    {
-        setText(question.title);
-        bindText(kPathEdit, m_path);
-        control(IDOK).setText(Desktop::current().words().ok);
-        control(IDCANCEL).setText(Desktop::current().words().cancel);
-    }
+bool isFolder(const fs::path& path)
+{
+    std::error_code error;
+    return fs::is_directory(path, error);
+}
 
-    const std::string& path() const { return m_path; }
+// "/home/gem/" as "/home/gem", whose parent is another folder.
+fs::path withoutEnd(const fs::path& folder)
+{
+    return folder.has_filename() || !folder.has_relative_path() ? folder : folder.parent_path();
+}
 
-private:
-    std::string m_path;
-};
+bool isThere(const fs::path& path)
+{
+    std::error_code error;
+    return fs::exists(path, error);
+}
+
+bool hasExtension(const std::string& name, const std::string& extension)
+{
+    if (extension.empty())
+        return true;
+    if (name.size() <= extension.size() || name[name.size() - extension.size() - 1] != '.')
+        return false;
+    return std::equal(extension.begin(), extension.end(), name.end() - static_cast<std::ptrdiff_t>(extension.size()),
+                      [](char left, char right) { return (left | 0x20) == (right | 0x20); });
+}
+
+// The name with the first filter's extension if it has none.
+fs::path completed(fs::path path, const FileQuestion& question)
+{
+    if (question.purpose == FileQuestion::Purpose::Save && !path.has_extension() && !question.filters.empty()
+        && !question.filters.front().extension.empty())
+        path += "." + question.filters.front().extension;
+    return path;
+}
+
+std::string filledIn(const std::string& sentence, const fs::path& path)
+{
+    const size_t place = sentence.find("%s");
+    return place == std::string::npos ? sentence
+                                      : sentence.substr(0, place) + textOfPath(path.u8string()) + sentence.substr(place + 2);
+}
 
 // Nothing that the player sees. While it runs, the system's dialog has the
 // program to itself.
@@ -60,41 +90,169 @@ public:
 
 private:
     const FileQuestion& m_question;
-    FileAnswer m_answer{ FileAnswer::Result::NoDialog, {} };
+    FileAnswer m_answer;
 };
 
-FileAnswer askForPath(const FileQuestion& question)
+bool mayReplace(const fs::path& path, const std::string& title)
 {
-    PathDialog dialog(question);
-    if (dialog.run() != IDOK || dialog.path().empty())
-        return { FileAnswer::Result::Cancelled, {} };
-    return { FileAnswer::Result::Chosen, dialog.path() };
+    return messageBox(filledIn(Desktop::current().words().replace, path), title, Buttons::YesNo, Sign::Warning) == IDYES;
 }
 
+class FileDialog : public Dialog {
+public:
+    explicit FileDialog(const FileQuestion& question)
+        : Dialog(kShape), m_question(question), m_folder(withoutEnd(fs::u8path(question.folder)))
+    {
+        onSelect(kListId, &FileDialog::onItem);
+        onDoubleClick(kListId, &FileDialog::onOK);
+        onChange(kNameId, &FileDialog::onName);
+        onSelect(kFilterId, &FileDialog::fill);
+    }
+
+    const fs::path& path() const { return m_path; }
+
+    void onInit() override
+    {
+        setText(m_question.title);
+        control(IDOK).setText(Desktop::current().words().ok);
+        control(IDCANCEL).setText(Desktop::current().words().cancel);
+        for (const FileFilter& filter : m_question.filters)
+            m_filter.add(filter.text);
+        m_filter.select(0);
+        m_filter.show(!m_question.filters.empty());
+        m_name.setText(m_question.name);
+        fill();
+        m_name.focus();
+    }
+
+    void onOK() override
+    {
+        const fs::path typed = fs::u8path(pathOfText(m_name.text()));
+        const fs::path path = !m_item.empty() ? m_item : typed.empty() ? fs::path() : m_folder / typed;
+        if (path.empty())
+            return;
+        if (isFolder(path)) {
+            if (m_item.empty())
+                m_name.setText("");
+            enter(path);
+            return;
+        }
+        const fs::path chosen = completed(path.lexically_normal(), m_question);
+        if (m_question.purpose == FileQuestion::Purpose::Open && !isThere(chosen)) {
+            messageBox(filledIn(Desktop::current().words().notThere, chosen), m_question.title, Buttons::OK, Sign::Warning);
+            return;
+        }
+        if (m_question.purpose == FileQuestion::Purpose::Save && isThere(chosen) && !mayReplace(chosen, m_question.title))
+            return;
+        m_path = chosen;
+        close(IDOK);
+    }
+
+private:
+    void enter(const fs::path& folder)
+    {
+        m_folder = withoutEnd(folder.lexically_normal());
+        fill();
+    }
+
+    // The folders, the one above first, and then the files.
+    void fill()
+    {
+        control(kFolderId).setText(textOfPath(m_folder.u8string()));
+        m_items.clear();
+        m_item.clear();
+        std::vector<fs::path> folders;
+        std::vector<fs::path> files;
+        const std::string extension =
+            m_question.filters.empty() ? "" : m_question.filters[static_cast<size_t>(m_filter.selected())].extension;
+        std::error_code error;
+        for (fs::directory_iterator at(m_folder, error), end; !error && at != end; at.increment(error)) {
+            const std::string name = at->path().filename().u8string();
+            if (name[0] == '.')
+                continue;
+            if (isFolder(at->path()))
+                folders.push_back(at->path());
+            else if (hasExtension(name, extension))
+                files.push_back(at->path());
+        }
+        const i32 codePage = Desktop::current().codePage();
+        for (std::vector<fs::path>* paths : { &folders, &files })
+            std::sort(paths->begin(), paths->end(), [codePage](const fs::path& left, const fs::path& right) {
+                return comesBefore(textOfPath(left.filename().u8string()), textOfPath(right.filename().u8string()), codePage);
+            });
+        m_list.clear();
+        if (m_folder.has_relative_path()) {
+            m_list.add("[..]");
+            m_items.push_back(m_folder.parent_path());
+        }
+        for (const fs::path& folder : folders) {
+            m_list.add("[" + textOfPath(folder.filename().u8string()) + "]");
+            m_items.push_back(folder);
+        }
+        for (const fs::path& file : files) {
+            m_list.add(textOfPath(file.filename().u8string()));
+            m_items.push_back(file);
+        }
+    }
+
+    void onItem()
+    {
+        const fs::path& item = m_items[static_cast<size_t>(m_list.selected())];
+        if (!isFolder(item))
+            m_name.setText(m_list.itemText(m_list.selected()));
+        m_item = item;
+    }
+
+    void onName() { m_item.clear(); }
+
+    const FileQuestion& m_question;
+    fs::path m_folder;
+    fs::path m_path;
+    std::vector<fs::path> m_items;
+    // The one selected in the list, which OK takes until a name is typed. The
+    // name shown may lack letters of the code page.
+    fs::path m_item;
+    List& m_list = get<List>(kListId);
+    Edit& m_name = get<Edit>(kNameId);
+    Combo& m_filter = get<Combo>(kFilterId);
+};
+
+}
+
+FileFilter filterOf(const std::string& text)
+{
+    const size_t end = text.rfind('\n');
+    return { text.substr(0, end), text.substr(end + 2) };
+}
+
+std::string textOfPath(const std::string& path)
+{
+    return fromUtf8(path, Desktop::current().codePage());
+}
+
+std::string pathOfText(const std::string& text)
+{
+    return toUtf8(text, Desktop::current().codePage());
 }
 
 std::optional<std::string> askForFile(const FileQuestion& question)
 {
-    FileAnswer answer = Waiting(question).ask();
-    const bool typed = answer.result == FileAnswer::Result::NoDialog;
-    if (typed)
-        answer = askForPath(question);
-    if (answer.result != FileAnswer::Result::Chosen)
+    for (;;) {
+        const FileAnswer answer = Waiting(question).ask();
+        if (answer.result == FileAnswer::Result::Cancelled)
+            return std::nullopt;
+        if (answer.result == FileAnswer::Result::NoDialog)
+            break;
+        // The system's dialog asked about the name as it was typed.
+        const fs::path typed = fs::u8path(answer.path);
+        const fs::path path = completed(typed, question);
+        if (path == typed || !isThere(path) || mayReplace(path, question.title))
+            return path.u8string();
+    }
+    FileDialog dialog(question);
+    if (dialog.run() != IDOK)
         return std::nullopt;
-    fs::path path(answer.path);
-    if (question.purpose == FileQuestion::Purpose::Open)
-        return path.string();
-    // The system's dialog has asked about the name that the player gave it.
-    const bool asked = !typed && path.has_extension();
-    if (!path.has_extension())
-        path += "." + question.kind.extension;
-    std::error_code error;
-    if (!asked && fs::exists(path, error)
-        && messageBox(path.filename().string() + " already exists.\nDo you want to replace it?", question.title,
-                      Buttons::YesNo, Sign::Warning)
-               != IDYES)
-        return std::nullopt;
-    return path.string();
+    return dialog.path().u8string();
 }
 
 }

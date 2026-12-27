@@ -1,10 +1,7 @@
 #include "map_window_test.h"
 
-#include <cstdio>
-#include <cstdlib>
 #include <exception>
 
-#include "../../src/Platform/Host.h"
 #include "Dialogs/StandardIds.h"
 #include "Dialogs/WindowPainter.h"
 #include "Platform/Random.h"
@@ -162,7 +159,8 @@ namespace {
 
 void run(const std::string& test, const std::string& folder)
 {
-    const std::unique_ptr<dialogs::WindowPainter> window = dialogs::openWindow("Map Editor", { 1200, 900 });
+    const std::unique_ptr<dialogs::WindowPainter> window = openHiddenWindow("Map Editor", { 1200, 900 });
+    TMapEditorApp::openData();
     TMapEditorApp::loadData();
     window->setIcon(getProgramIcon());
     // Every run hands out the same link ids.
@@ -189,21 +187,7 @@ void run(const std::string& test, const std::string& folder)
 
 i32 main(i32 argc, char** argv)
 {
-    const char* data = std::getenv("HOMM3_DATA");
-    if (!data || !*data) {
-        std::printf("skipped: no installed game (HOMM3_DATA)\n");
-        return 77;
-    }
-    // Never on the screen of the person who starts it by hand.
-    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE);
-    if (argc < 2 || !platform::host::startup(platform::host::Program::Editor))
+    if (argc < 2)
         return 2;
-    try {
-        map_window::run(argv[1], argc > 2 ? argv[2] : "");
-    } catch (const std::exception& error) {
-        map_test::fail("%s", error.what());
-    }
-    std::printf("%d failures\n", map_test::failures());
-    platform::host::shutdown();
-    return map_test::failures() ? 1 : 0;
+    return map_test::runTest([&] { map_window::run(argv[1], argc > 2 ? argv[2] : ""); });
 }

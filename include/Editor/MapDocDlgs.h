@@ -4,15 +4,15 @@
 
 #include <string>
 
+class TFileFailure;
 class TMapDoc;
 
 // A message box under the editor's title.
 void showMapEditorError(const std::string& text);
+void showFileFailure(const std::string& pathName, const TFileFailure& failure);
 
 // The name of a map's file, or "Untitled", as the player reads it.
 std::string getMapTitle(const TMapDoc& doc);
-// A path as text in the code page of the editor's words.
-std::string getPathText(const std::string& pathName);
 
 // Make a new map as the document's parameters have it, or recover the one that
 // an editor left in the autosave file.
