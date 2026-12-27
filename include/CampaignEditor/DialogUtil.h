@@ -19,7 +19,7 @@ i32 getChosen(const dialogs::ItemControl& items, i32 value);
 
 // A campaign's texts have line ends of one character, the edits of the
 // dialogs of two.
-std::string toEditText(const std::string& text);
-std::string fromEditText(const std::string& text);
+std::string toEditText(std::string text);
+std::string fromEditText(std::string text);
 
 #endif

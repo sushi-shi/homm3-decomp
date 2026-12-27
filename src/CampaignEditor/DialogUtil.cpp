@@ -1,17 +1,7 @@
 #include "CampaignEditor/DialogUtil.h"
 
+#include "Editor/StringUtil.h"
 #include "CampaignEditor/CampaignEditorText.h"
-
-namespace {
-
-std::string replaceAll(std::string text, const std::string& oldText, const std::string& newText)
-{
-    for (size_t at = 0; (at = text.find(oldText, at)) != std::string::npos; at += newText.size())
-        text.replace(at, oldText.size(), newText);
-    return text;
-}
-
-}
 
 i32 showMessage(const std::string& text, dialogs::Buttons buttons, dialogs::Sign sign)
 {
@@ -23,12 +13,14 @@ i32 getChosen(const dialogs::ItemControl& items, i32 value)
     return items.selected() == -1 ? value : static_cast<i32>(items.itemData(items.selected()));
 }
 
-std::string toEditText(const std::string& text)
+std::string toEditText(std::string text)
 {
-    return replaceAll(text, "\n", "\r\n");
+    replaceAll(text, "\n", "\r\n");
+    return text;
 }
 
-std::string fromEditText(const std::string& text)
+std::string fromEditText(std::string text)
 {
-    return replaceAll(text, "\r\n", "\n");
+    replaceAll(text, "\r\n", "\n");
+    return text;
 }

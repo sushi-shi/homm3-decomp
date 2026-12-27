@@ -19,6 +19,7 @@
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/RawStream.h"
 #include "Editor/RawStreamWriteValue.h"
+#include "Editor/StringUtil.h"
 #include "CampaignEditor/CampaignFile.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/Town.h"
@@ -177,14 +178,6 @@ void writeFile(const string& pathName, const string& data)
     bWritten = fclose(pFile) == 0 && bWritten;
     if (!bWritten)
         throw TFileFailure(pathName, errno);
-}
-
-void replaceAll(string& text, const char* pOld, const char* pNew)
-{
-    const string oldText(pOld);
-    const string newText(pNew);
-    for (string::size_type at = 0; (at = text.find(oldText, at)) != string::npos; at += newText.size())
-        text.replace(at, oldText.size(), newText);
 }
 
 TGzDeflatedScenarioMap::TGzDeflatedScenarioMap(const string& fileName, const string& data, i32 campaignVersion,

@@ -10,6 +10,7 @@ foreach(source
     CampaignEditor/CampaignFile.cpp
     CampaignEditor/GameMapHeader.cpp
     Editor/FormattedStdString.cpp
+    Editor/StringUtil.cpp
     Game/campaignmap.cpp
     Game/error.cpp
     Game/gzinflatebuf.cpp
