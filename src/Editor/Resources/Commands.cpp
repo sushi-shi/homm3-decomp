@@ -1,5 +1,5 @@
-// The map editor's menus, shortcuts, toolbars and strings, converted from its
-// original Win32 resource script (MapEditor.rc) and edited by hand from now on.
+// The map editor's menus, shortcuts, toolbars and strings, made from the original's resource
+// script and edited by hand since.
 // The words of the menus come at run time from the editor's text file.
 #include "Editor/Resources.h"
 #include "Editor/resource.h"
@@ -192,8 +192,6 @@ const ShortcutTemplate kShortcuts128[] = {
     { { Key::Down, 0 }, ID_DOWN },
     { { Key::F3, 0 }, ID_EDIT_FIND_NEXT },
     { { Key::F3, kControl }, ID_EDIT_FIND_PREV },
-    { { Key::F6, 0 }, ID_NEXT_PANE },
-    { { Key::F6, kShift }, ID_PREV_PANE },
     { { Key::Insert, kControl }, ID_EDIT_COPY },
     { { Key::Insert, kShift }, ID_EDIT_PASTE },
     { { Key::Left, 0 }, ID_LEFT },

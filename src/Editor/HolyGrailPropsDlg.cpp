@@ -33,7 +33,6 @@ void THolyGrailPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pHolyGrail->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_RADIUS_STATIC).setText(kPlacementRadiusStaticStr);
     _m_bModified = false;
     _m_radius = _m_pHolyGrail->getRadius();

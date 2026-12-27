@@ -44,7 +44,6 @@ void TGarrisonPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pGarrison->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_OWNER_STATIC).setText(SGarrisonPropertiesDlgText::kOwnerStaticStr);
     control(IDC_NONE_RADIO).setText(SGarrisonPropertiesDlgText::kNoneRadioStr);
     control(IDC_OWNER_PLAYER1_RADIO).setText(

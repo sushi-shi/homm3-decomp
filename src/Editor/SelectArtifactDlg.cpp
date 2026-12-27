@@ -24,7 +24,6 @@ void TSelectArtifactDlg::onInit()
     setText(kSelectArtifactCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     Dialog::onInit();
     i32 numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)

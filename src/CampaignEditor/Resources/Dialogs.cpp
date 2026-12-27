@@ -1,5 +1,5 @@
-// The campaign editor's dialogs, converted from its
-// original Win32 resource script (CampaignEditor.rc) and edited by hand from now on.
+// The campaign editor's dialogs, made from the original's resource
+// script and edited by hand since.
 // Positions and sizes are in dialog units (Dialogs/Resources.h); all dialogs
 // were made for the font MS Sans Serif in 8 points. The captions come at run
 // time from the editor's text file, so most rows have none.

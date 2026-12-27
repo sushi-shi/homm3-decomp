@@ -8,9 +8,8 @@ built. The game reads the DEF when it needs the object.
 
 ## Resource scripts, BMP, ICO and CUR
 
-The [game](../../src/Game/heroes3.rc), [map editor](../../src/Editor/MapEditor.rc)
-and [campaign editor](../../src/CampaignEditor/CampaignEditor.rc)
-use Windows resource scripts. A line binds a numeric ID, a resource
+The original game and its two editors were built with Windows resource scripts,
+such as the game's [heroes3.rc](../../src/Game/heroes3.rc). A line binds a numeric ID, a resource
 type and a filename. Look up both ID and type. For example, 128 in
 the campaign editor can mean the icon or the toolbar.
 

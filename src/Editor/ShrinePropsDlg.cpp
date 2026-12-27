@@ -38,7 +38,6 @@ void TShrinePropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pShrine->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_RANDOM_SPELL_RADIO).setText(SShrinePropsDlgText::kRandomSpellRadioStr);
     control(IDC_CUSTOM_SPELL_RADIO).setText(SShrinePropsDlgText::kCustomSpellRadioStr);
     _m_bModified = false;

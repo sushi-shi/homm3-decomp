@@ -80,7 +80,6 @@ void TAbandonedMinePropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pMine->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_POTENTIAL_RESOURCES_GROUP).setText(SAbandonedMinePropsDlgText::kPotentialResourcesStaticStr);
     control(IDC_RES2_CHECK).setText(SAbandonedMinePropsDlgText::kRes2CheckStr);
     control(IDC_RES3_CHECK).setText(SAbandonedMinePropsDlgText::kRes3CheckStr);

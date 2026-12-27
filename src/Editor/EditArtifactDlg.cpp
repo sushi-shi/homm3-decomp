@@ -110,7 +110,6 @@ void TEditArtifactDlg::onInit()
     setText(kEditArtifactCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_EQUIP_WHERE_STATIC).setText(SEditArtifactDlgText::kEquipWhereStaticStr);
     control(IDC_ARTIFACT_STATIC).setText(SEditArtifactDlgText::kArtifactStaticStr);
     Dialog::onInit();

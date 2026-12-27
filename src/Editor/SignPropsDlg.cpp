@@ -32,7 +32,6 @@ void TSignPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pSign->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_MESSAGE_STATIC).setText(SSignPropsDlgText::kMessageStaticStr);
     _m_bModified = false;
     _m_text = _m_pSign->getText();

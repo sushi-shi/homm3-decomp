@@ -21,7 +21,3 @@ foreach(program map campaign)
   set_tests_properties(dialog_captions_${program} PROPERTIES SKIP_RETURN_CODE 77
     ENVIRONMENT "SDL_VIDEODRIVER=dummy;HOMM3_DATA=${HOMM3_DATA}")
 endforeach()
-
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
-add_test(NAME dialog_tables
-  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test_dialog_tables.py")

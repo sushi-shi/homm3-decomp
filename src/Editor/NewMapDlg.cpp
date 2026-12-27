@@ -167,7 +167,6 @@ void TNewMapDlg::onInit()
     setRect(dialogs::toPixels(kCollapsedDialog));
     for (const auto& [id, text] : texts)
         control(id).setText(text);
-    control(ID_HELP).remove();
     Dialog::onInit();
     if (!g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB)) {
         control(IDC_VERSION_AB_RADIO).enable(false);

@@ -44,7 +44,6 @@ void TScholarPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pScholar->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_REWARD_GROUP).setText(SScholarPropsDlgText::kRewardStaticStr);
     control(IDC_RANDOM_REWARD_RADIO).setText(SScholarPropsDlgText::kRandomRewardRadioStr);
     control(IDC_PRI_SKILL_REWARD_RADIO).setText(SScholarPropsDlgText::kPriSkillRewardRadioStr);

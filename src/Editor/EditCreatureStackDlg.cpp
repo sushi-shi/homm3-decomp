@@ -42,7 +42,6 @@ void TEditCreatureStackDlg::onInit()
     setText(kEditCreatureStackCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_TYPE_STATIC).setText(SEditCreatureStackDlgText::kTypeStaticStr);
     control(IDC_QUANTITY_STATIC).setText(SEditCreatureStackDlgText::kQuantityStaticStr);
     Dialog::onInit();

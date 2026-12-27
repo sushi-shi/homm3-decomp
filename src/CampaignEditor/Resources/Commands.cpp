@@ -1,5 +1,5 @@
-// The campaign editor's menus, shortcuts, toolbars and strings, converted from its
-// original Win32 resource script (CampaignEditor.rc) and edited by hand from now on.
+// The campaign editor's menus, shortcuts, toolbars and strings, made from the original's resource
+// script and edited by hand since.
 // The words of the menus come at run time from the editor's text file.
 #include "CampaignEditor/Resources.h"
 #include "CampaignEditor/resource.h"

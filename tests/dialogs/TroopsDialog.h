@@ -34,7 +34,6 @@ protected:
         setText("Troops");
         control(IDOK).setText("OK");
         control(IDCANCEL).setText("Cancel");
-        control(ID_HELP).setText("Help");
         control(IDC_TYPE_STATIC).setText("&Type:");
         control(IDC_QUANTITY_STATIC).setText("&Quantity:");
         Dialog::onInit();

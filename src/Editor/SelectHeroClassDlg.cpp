@@ -24,7 +24,6 @@ void TSelectHeroClassDlg::onInit()
     setText(kSelectHeroClassCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     Dialog::onInit();
     u32 numHeroClasses = _m_mapVersion >= GAME_VERSION_AB ? kNumHeroClasses : eClassPlaneswalker;
     for (u32 heroClass = 0; heroClass < numHeroClasses; heroClass++) {

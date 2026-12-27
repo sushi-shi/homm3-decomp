@@ -47,7 +47,6 @@ void TObjectPropsDlg::onInit()
 {
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pObject->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
-    control(ID_HELP).remove();
     control(IDC_NO_PROPERTIES_STATIC).setText(kNoPropertiesStr);
     Dialog::onInit();
 }

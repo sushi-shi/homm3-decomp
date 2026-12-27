@@ -2,8 +2,7 @@
 // TObjectSpritePtr and THeroFlagSpritePtr. Sprites load on first lock and
 // stay loaded; unlocking only checks the table. The tables are released by
 // a function-local TInitializer that initializeObjectSprites registers for
-// exit. The map model's sources read no MFC, so this file does without
-// stdafx.h.
+// exit.
 #include "Editor/common.h"
 #include "terrain.h"
 

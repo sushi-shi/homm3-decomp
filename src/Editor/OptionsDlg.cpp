@@ -31,7 +31,6 @@ void TOptionsDlg::onInit()
     setText(kOptionsCaptionStr);
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).remove();
     control(IDC_TILE_FREQUENCY_STATIC).setText(SOptionsDlgText::kTileFrequencyStaticStr);
     control(IDC_TILE_FREQUENCY_NONE_STATIC).setText(SOptionsDlgText::kNoneStaticStr);
     control(IDC_TILE_FREQUENCY_LOTS_STATIC).setText(SOptionsDlgText::kLotsStaticStr);

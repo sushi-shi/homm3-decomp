@@ -568,7 +568,6 @@ void TRandomGeneratorPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     _m_bModified = false;
     Dialog::onInit();
     placePanel(_m_pDialogs->m_ownerDlg, control(IDC_FRAME));
@@ -625,7 +624,6 @@ void TRandomlyAlignedGeneratorPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pOldGenerator->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     _m_bModified = false;
     Dialog::onInit();
     placePanel(_m_pDialogs->m_ownerDlg, control(IDC_FRAME));
@@ -673,7 +671,6 @@ void TRandomlyLeveledGeneratorPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pGenerator->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     _m_bModified = false;
     Dialog::onInit();
     placePanel(_m_pDialogs->m_ownerDlg, control(IDC_FRAME));

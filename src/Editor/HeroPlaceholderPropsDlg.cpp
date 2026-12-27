@@ -59,7 +59,6 @@ void THeroPlaceholderPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pNewPlaceholder->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_OWNER_COMBO_STATIC).setText(SHeroPlaceholderPropsDlgText::kOwnerStaticStr);
     control(IDC_PLACEHOLDER_IDENTITY_STATIC).setText(SHeroPlaceholderPropsDlgText::kIdentityStaticStr);
     control(IDC_ANY_HERO_RADIO).setText(SHeroPlaceholderPropsDlgText::kAnyHeroRadioStr);

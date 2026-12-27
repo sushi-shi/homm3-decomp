@@ -49,7 +49,6 @@ void TMapValidationDlg::onInit()
 {
     setText(kMapValidationCaptionStr);
     control(IDOK).setText(kOKStr);
-    control(ID_HELP).remove();
     control(IDC_PROBLEMS_STATIC).setText(kProblemsStaticStr);
     Dialog::onInit();
     control(IDC_PROBLEMS_EDIT).setText(_m_problems);

@@ -22,7 +22,6 @@ void TWitchHutPropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pWitchHut->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_POTENTIAL_SKILLS_STATIC).setText(SWitchHutPropsDlgText::kPotentialSkillsStaticStr);
     _m_bModified = false;
     _m_abPotentialSkill = _m_pWitchHut->getPotentialSkills();

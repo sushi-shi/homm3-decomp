@@ -19,13 +19,14 @@ it by hand when the change is merged.
 - Build the affected programs using [README.md](README.md) and check
   the changed behavior. A change to the game needs `nix run .#linux` with
   `HOMM3_DATA` set, and `nix build .#windows`. Publication runs
-  `nix run . -- all` for the game on Linux and Windows and the Windows
-  campaign editor, and `nix flake check` for the tests that need no game data.
+  `nix run . -- all` for the game and its two editors on Linux and Windows,
+  and `nix flake check` for the tests that need no game data.
   When `tools/Cargo.toml` is present, publication also runs the Rust
   workspace tests.
-- The campaign editor (`src/CampaignEditor`) needs neither MFC nor Windows.
-  The map editor is being rewritten in the same way. Its sources stay in
-  `src/Editor` and are compiled again part by part. Keep the names
+- The map editor (`src/Editor`) and the campaign editor (`src/CampaignEditor`)
+  need neither MFC nor Windows, and share one
+  [dialog library](docs/dialogs.md). Some dialogs of the map editor are still
+  the original's sources, which nothing compiles. Keep the names
   of files, classes and functions, so that fixes of the engine branch, which
   builds the original editors, still fit. Do not bring back MFC or a build
   with VC6: all sources are C++17 for Clang.

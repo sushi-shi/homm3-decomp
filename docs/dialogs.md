@@ -226,19 +226,19 @@ Windows returned -1; the index -1, for "nothing is selected", still returns
 
 ## The tables
 
-[tools/dialog_tables.py](../tools/dialog_tables.py) made the tables from the
-two resource scripts, `MapEditor.rc` and `CampaignEditor.rc`: 152 dialogs, 67
-of them panels, with 1,250 controls, 4 menus, 2 tables of shortcuts, 9
-toolbars and 4 strings. Five Help buttons of the campaign editor have gone
-since. From now on they are edited by hand, and the scripts
-go. The ids keep the names of `resource.h`;
-[StandardIds.h](../include/Dialogs/StandardIds.h) has those that MFC defined.
+The tables were made from the resource scripts of the two editors,
+`MapEditor.rc` and `CampaignEditor.rc`, which the
+[engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0)
+still has: 152 dialogs, 67 of them panels, with 1,250 controls, 4 menus, 2
+tables of shortcuts, 9 toolbars and 4 strings. From now on they are edited by
+hand. The Help buttons and items have gone since. The ids keep the names of
+`resource.h`; [StandardIds.h](../include/Dialogs/StandardIds.h) has those that
+MFC defined.
 
-The tool stops at anything it does not know. It leaves out the icons, cursors
-and bitmaps, which are files, the version records, the state "grayed" of the
-recent file (a command says itself whether it can be used), and the styles
-that describe what the controls here do anyway: scroll bars where they are
-needed, edits that scroll, rows that are cut at the lower edge.
+A table has no icons, cursors and bitmaps, which are the player's
+([editors](editors.md#pictures)), and no styles that describe what the controls
+here do anyway: scroll bars where they are needed, edits that scroll, rows that
+are cut at the lower edge.
 
 Positions are in dialog units, a quarter of the font's mean width and an eighth
 of its height. All dialogs were made for MS Sans Serif in 8 points, whose cell
@@ -291,4 +291,3 @@ SDL_VIDEODRIVER=dummy $gallery map --misfits    # captions that do not fit
 | `dialogs` | every dialog of both editors laid out: all controls inside it, none over another that it left free in the table; dialogs, sheets, panels, questions, files and the main window run by a script, without a window |
 | `dialog_window` | the window painter on SDL's dummy screen: SDL's events of the mouse and the keys arrive in the dialogs and in a canvas |
 | `dialog_captions_map`, `dialog_captions_campaign` | with `HOMM3_DATA`: the captions of the installed game fit their controls |
-| `dialog_tables` | the tool that made the tables |

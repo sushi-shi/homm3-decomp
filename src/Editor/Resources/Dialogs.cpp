@@ -1,5 +1,5 @@
-// The map editor's dialogs, converted from its
-// original Win32 resource script (MapEditor.rc) and edited by hand from now on.
+// The map editor's dialogs, made from the original's resource
+// script and edited by hand since.
 // Positions and sizes are in dialog units (Dialogs/Resources.h); all dialogs
 // were made for the font MS Sans Serif in 8 points. The captions come at run
 // time from the editor's text file, so most rows have none.
@@ -73,7 +73,6 @@ const ControlTemplate kNewMap[] = {
     { Kind::RadioButton, IDC_MONSTER_STRONG_RADIO, { 231, 248, 65, 10 }, kHidden, "" },
     { Kind::PushButton, IDOK, { 155, 7, 64, 14 }, kDefault | kGroupStart, "" },
     { Kind::PushButton, IDCANCEL, { 155, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 155, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kMapSpecsGeneral[] = {
@@ -156,9 +155,8 @@ const ControlTemplate kMapSpecsTimedEvents[] = {
 const ControlTemplate kSignProps[] = {
     { Kind::Edit, IDC_SIGN_MESSAGE_EDIT, { 7, 18, 200, 54 }, kLines | kEnterIsText, "" },
     { Kind::Text, IDC_MESSAGE_STATIC, { 7, 7, 200, 8 }, 0, "" },
-    { Kind::PushButton, IDOK, { 7, 80, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 75, 80, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 143, 80, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 41, 80, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 109, 80, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kHeroPropsGeneral[] = {
@@ -204,9 +202,8 @@ const ControlTemplate kEditArtifact[] = {
     { Kind::Combo, IDC_WHERE_COMBO, { 84, 7, 139, 96 }, 0, "" },
     { Kind::Text, IDC_ARTIFACT_STATIC, { 7, 24, 70, 8 }, 0, "" },
     { Kind::Combo, IDC_ARTIFACT_COMBO, { 84, 22, 139, 96 }, kSorted, "" },
-    { Kind::PushButton, IDOK, { 14, 42, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 82, 42, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 150, 42, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 48, 42, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 116, 42, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kHeroPropsSecSkills[] = {
@@ -271,7 +268,6 @@ const ControlTemplate kSelectHeroClass[] = {
     { Kind::List, IDC_HERO_CLASS_LIST, { 7, 7, 115, 140 }, 0, "" },
     { Kind::PushButton, IDOK, { 129, 7, 64, 14 }, kDefault, "" },
     { Kind::PushButton, IDCANCEL, { 129, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 129, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kMapSpecsVictoryCond[] = {
@@ -309,9 +305,8 @@ const ControlTemplate kScholarProps[] = {
     { Kind::Combo, IDC_PRI_SKILL_REWARD_COMBO, { 122, 31, 123, 96 }, kGroupStart, "" },
     { Kind::Combo, IDC_SEC_SKILL_REWARD_COMBO, { 122, 46, 123, 96 }, 0, "" },
     { Kind::Combo, IDC_SPELL_REWARD_COMBO, { 122, 61, 123, 96 }, kSorted, "" },
-    { Kind::PushButton, IDOK, { 28, 88, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 97, 88, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 166, 88, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 62, 88, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 131, 88, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kSeersHutProps[] = {
@@ -353,9 +348,8 @@ const ControlTemplate kHolyGrailProps[] = {
     { Kind::Text, IDC_RADIUS_STATIC, { 7, 10, 153, 8 }, 0, "" },
     { Kind::Edit, IDC_RADIUS_EDIT, { 167, 7, 40, 14 }, kDigits, "" },
     { Kind::Spin, IDC_RADIUS_SPIN, { 197, 7, 9, 14 }, kInsideEdit, "" },
-    { Kind::PushButton, IDOK, { 7, 29, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 75, 29, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 143, 29, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 41, 29, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 109, 29, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kFlaggableProps[] = {
@@ -371,7 +365,6 @@ const ControlTemplate kFlaggableProps[] = {
     { Kind::RadioButton, IDC_OWNER_PLAYER8_RADIO, { 15, 112, 90, 10 }, 0, "" },
     { Kind::PushButton, IDOK, { 121, 7, 64, 14 }, kDefault | kGroupStart, "" },
     { Kind::PushButton, IDCANCEL, { 121, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 121, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kGarrisonProps[] = {
@@ -388,9 +381,8 @@ const ControlTemplate kGarrisonProps[] = {
     { Kind::CheckBox, IDC_REMOVABLE_CHECK, { 7, 135, 107, 10 }, kTabStop, "" },
     { Kind::Group, IDC_CREATURES_STATIC, { 121, 7, 261, 138 }, kGroupStart, "" },
     { Kind::Text, IDC_FRAME, { 128, 16, 246, 121 }, kFrame, "" },
-    { Kind::PushButton, IDOK, { 89, 149, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 157, 149, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 225, 149, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 123, 149, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 191, 149, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kRandomHeroPropsGeneral[] = {
@@ -754,7 +746,6 @@ const ControlTemplate kSelectArtifact[] = {
     { Kind::List, IDC_ARTIFACT_LIST, { 7, 7, 115, 92 }, kSorted, "" },
     { Kind::PushButton, IDOK, { 129, 7, 64, 14 }, kDefault, "" },
     { Kind::PushButton, IDCANCEL, { 129, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 129, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kSpellsContents[] = {
@@ -779,9 +770,8 @@ const ControlTemplate kEditCreatureStack[] = {
     { Kind::Text, IDC_QUANTITY_STATIC, { 7, 25, 50, 8 }, 0, "" },
     { Kind::Edit, IDC_STACK_QUANTITY_EDIT, { 64, 22, 40, 14 }, kDigits, "" },
     { Kind::Spin, IDC_STACK_QUANTITY_SPIN, { 95, 22, 9, 14 }, kInsideEdit, "" },
-    { Kind::PushButton, IDOK, { 7, 42, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 75, 42, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 143, 42, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 41, 42, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 109, 42, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kCreaturesContents[] = {
@@ -954,8 +944,7 @@ const ControlTemplate kRewardCreature[] = {
 
 const ControlTemplate kObjectProps[] = {
     { Kind::Text, IDC_NO_PROPERTIES_STATIC, { 7, 7, 172, 16 }, kCentered, "" },
-    { Kind::PushButton, IDOK, { 26, 32, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, ID_HELP, { 94, 32, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 60, 32, 64, 14 }, kDefault, "" },
 };
 
 const ControlTemplate kVictoryConditionGeneral[] = {
@@ -1048,8 +1037,7 @@ const ControlTemplate kTimeExpires[] = {
 const ControlTemplate kMapValidation[] = {
     { Kind::Text, IDC_PROBLEMS_STATIC, { 7, 7, 216, 8 }, 0, "" },
     { Kind::Edit, IDC_PROBLEMS_EDIT, { 7, 17, 216, 85 }, kLines | kReadOnly, "" },
-    { Kind::PushButton, IDOK, { 48, 109, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, ID_HELP, { 116, 109, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 82, 109, 64, 14 }, kDefault, "" },
 };
 
 const ControlTemplate kBuildGrail[] = {
@@ -1069,9 +1057,8 @@ const ControlTemplate kOptions[] = {
     { Kind::Edit, IDC_AUTOSAVE_MINUTES_EDIT, { 107, 87, 40, 14 }, kDigits, "" },
     { Kind::Spin, IDC_AUTOSAVE_MINUTES_SPIN, { 137, 87, 9, 14 }, kInsideEdit, "" },
     { Kind::Text, IDC_AUTOSAVE_MINUTES_STATIC, { 151, 90, 50, 8 }, 0, "" },
-    { Kind::PushButton, IDOK, { 7, 114, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 76, 114, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 145, 114, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 41, 114, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 110, 114, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kShrineProps[] = {
@@ -1081,7 +1068,6 @@ const ControlTemplate kShrineProps[] = {
     { Kind::List, IDC_SPELL_LIST, { 15, 40, 115, 91 }, kSorted | kGroupStart, "" },
     { Kind::PushButton, IDOK, { 145, 7, 64, 14 }, kDefault, "" },
     { Kind::PushButton, IDCANCEL, { 145, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 145, 41, 64, 14 }, 0, "" },
 };
 
 // Nothing in the editor opens this one, and resource.h has no name for it.
@@ -1100,7 +1086,6 @@ const ControlTemplate kAbandonedMineProps[] = {
     { Kind::CheckBox, IDC_RES7_CHECK, { 76, 41, 53, 10 }, kTabStop, "" },
     { Kind::PushButton, IDOK, { 143, 7, 64, 14 }, kDefault, "" },
     { Kind::PushButton, IDCANCEL, { 143, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 143, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kFind[] = {
@@ -1115,25 +1100,22 @@ const ControlTemplate kRandomGeneratorProps[] = {
     { Kind::Text, IDC_FRAME, { 7, 7, 216, 13 }, kFrame, "" },
     { Kind::Text, IDC_SECOND_FRAME, { 7, 23, 216, 35 }, kFrame, "" },
     { Kind::Text, IDC_THIRD_FRAME, { 7, 62, 216, 170 }, kFrame, "" },
-    { Kind::PushButton, IDOK, { 15, 239, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 83, 239, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 151, 239, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 49, 239, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 117, 239, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kRandomlyAlignedGeneratorProps[] = {
     { Kind::Text, IDC_FRAME, { 7, 7, 216, 13 }, kFrame, "" },
     { Kind::Text, IDC_SECOND_FRAME, { 7, 23, 216, 170 }, kFrame, "" },
-    { Kind::PushButton, IDOK, { 15, 200, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 83, 200, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 151, 200, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 49, 200, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 117, 200, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kRandomlyLeveledGeneratorProps[] = {
     { Kind::Text, IDC_FRAME, { 7, 7, 216, 13 }, kFrame, "" },
     { Kind::Text, IDC_SECOND_FRAME, { 7, 23, 216, 35 }, kFrame, "" },
-    { Kind::PushButton, IDOK, { 15, 66, 64, 14 }, kDefault, "" },
-    { Kind::PushButton, IDCANCEL, { 83, 66, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 151, 66, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 49, 66, 64, 14 }, kDefault, "" },
+    { Kind::PushButton, IDCANCEL, { 117, 66, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kRandomGeneratorOwner[] = {
@@ -1319,9 +1301,8 @@ const ControlTemplate kHeroPlaceholderProps[] = {
     { Kind::Combo, IDC_CLASS_COMBO, { 82, 82, 100, 81 }, 0, "" },
     { Kind::Text, IDC_HERO_IDENTITY_STATIC, { 16, 99, 60, 8 }, 0, "" },
     { Kind::Combo, IDC_IDENTITY_COMBO, { 82, 98, 100, 81 }, 0, "" },
-    { Kind::PushButton, IDOK, { 7, 125, 64, 14 }, kDefault | kGroupStart, "" },
-    { Kind::PushButton, IDCANCEL, { 75, 125, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 143, 125, 64, 14 }, 0, "" },
+    { Kind::PushButton, IDOK, { 41, 125, 64, 14 }, kDefault | kGroupStart, "" },
+    { Kind::PushButton, IDCANCEL, { 109, 125, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kHeroPropsBiography[] = {
@@ -1340,7 +1321,6 @@ const ControlTemplate kWitchHutProps[] = {
     { Kind::CheckList, IDC_POTENTIAL_SKILLS_LIST, { 7, 17, 115, 92 }, kSorted, "" },
     { Kind::PushButton, IDOK, { 129, 7, 64, 14 }, kDefault, "" },
     { Kind::PushButton, IDCANCEL, { 129, 24, 64, 14 }, 0, "" },
-    { Kind::PushButton, ID_HELP, { 129, 41, 64, 14 }, 0, "" },
 };
 
 const ControlTemplate kMapSpecsArtifacts[] = {

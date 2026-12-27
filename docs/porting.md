@@ -67,8 +67,7 @@ spelled, the kind of window, and what a crash leaves behind. Each folder
 defines all of it, and its `Platform.cmake` holds what the build does
 differently: libraries, compiler options, and how the program is packed.
 A new system is a new folder. A `#if` for a system belongs in none of the
-other files. Only the resource script of the map editor still has one,
-where Microsoft's compiler wrote it.
+other files.
 
 Windows' types that the interface and the game's records use, such as
 `RECT`, are in [PlatformTypes.h](../include/Platform/PlatformTypes.h). The

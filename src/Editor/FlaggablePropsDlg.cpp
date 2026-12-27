@@ -39,7 +39,6 @@ void TFlaggablePropsDlg::onInit()
     setText(TFormattedStdString(kObjectPropertiesCaptionFmtStr, _m_pFlaggable->getTypeName().c_str()));
     control(IDOK).setText(kOKStr);
     control(IDCANCEL).setText(kCancelStr);
-    control(ID_HELP).setText(kHelpStr);
     control(IDC_OWNER_STATIC).setText(SFlaggablePropsDlgText::kOwnerStaticStr);
     control(IDC_NONE_RADIO).setText(SFlaggablePropsDlgText::kNoneRadioStr);
     control(IDC_OWNER_PLAYER1_RADIO).setText(
