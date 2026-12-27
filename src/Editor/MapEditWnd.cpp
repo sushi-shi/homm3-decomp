@@ -36,7 +36,6 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/MemoryDC.h"
 #include "Editor/MFCFileBuf.h"
-#include "Editor/ObjectHelp.h"
 #include "Editor/GameMapMask.h"
 #include "Editor/T16bppPalette.h"
 #include "Editor/resource.h"
@@ -1551,8 +1550,6 @@ BEGIN_MESSAGE_MAP(TMapEditWnd, TMapEditingWnd)
     ON_WM_MBUTTONDOWN()
     ON_WM_SETTINGCHANGE()
     ON_WM_CAPTURECHANGED()
-    ON_COMMAND(ID_HELP_WHATS_THIS, OnHelpWhatsThis)
-    ON_UPDATE_COMMAND_UI(ID_HELP_WHATS_THIS, OnUpdateSelectionCommand)
     ON_WM_SETCURSOR()
     ON_WM_DESTROYCLIPBOARD()
     ON_MESSAGE(WM_USER, OnDeferredScroll)
@@ -2517,18 +2514,8 @@ BOOL TMapEditWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
     return TRUE;
 }
 
-// What's This shows the help for the selected object's type.
-void TMapEditWnd::OnHelpWhatsThis()
-{
-    TMapLayerObjectID objID = _m_selectedObjID;
-    if (objID != TGameMap::TLayer::s_kInvalidObjID) {
-        const TGameMap::TLayer& layer = _getMapLayer();
-        displayObjectHelp(layer.getPObject(objID)->getObjectType());
-    }
-}
-
-// The selection commands (cut, copy, delete, properties and what's this)
-// are enabled while an object is selected.
+// The selection commands (cut, copy, delete and properties) are enabled
+// while an object is selected.
 void TMapEditWnd::OnUpdateSelectionCommand(CCmdUI* pCmdUI)
 {
     pCmdUI->Enable(_m_selectedObjID != TGameMap::TLayer::s_kInvalidObjID);

@@ -41,7 +41,6 @@
 #include "Editor/Generator.h"
 #include "Editor/Hero.h"
 #include "Editor/MemoryDC.h"
-#include "Editor/ObjectHelp.h"
 #include "Editor/ObjectPaletteWnd.h"
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/ObjectSprites.h"
@@ -238,7 +237,6 @@ BEGIN_MESSAGE_MAP(TObjectPaletteWnd, CWnd)
     ON_WM_PAINT()
     ON_WM_VSCROLL()
     ON_WM_LBUTTONDOWN()
-    ON_WM_CONTEXTMENU()
     ON_WM_MOUSEMOVE()
     ON_WM_SETCURSOR()
     ON_NOTIFY_EX(TTN_NEEDTEXT, 0, OnToolTipNeedText)
@@ -539,17 +537,6 @@ BOOL TObjectPaletteWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResu
     pTTT->hinst = NULL;
     pTTT->lpszText = szText;
     return TRUE;
-}
-
-// The context menu over an object's frame shows the object's help.
-void TObjectPaletteWnd::OnContextMenu(CWnd* pWnd, CPoint point)
-{
-    ScreenToClient(&point);
-    CPoint pos = point;
-    pos.y += GetScrollPos(SB_VERT);
-    u32 tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
-    if (tool < _m_aSlotInfo[_m_slot].m_objTypes.size())
-        displayObjectHelp(*_m_aSlotInfo[_m_slot].m_objTypes[tool]);
 }
 
 // Redraws the frames whose objects the client can or can no longer place.

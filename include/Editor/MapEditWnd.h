@@ -88,7 +88,6 @@ protected:
     afx_msg void OnCaptureChanged(CWnd* pWnd);
     afx_msg LRESULT OnDeferredScroll(WPARAM wParam, LPARAM lParam);
     afx_msg BOOL OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnHelpWhatsThis();
     afx_msg void OnUpdateSelectionCommand(CCmdUI* pCmdUI);
     afx_msg BOOL OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message);
     DECLARE_MESSAGE_MAP()
