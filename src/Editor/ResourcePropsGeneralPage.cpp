@@ -100,6 +100,9 @@ void TResourcePropsGeneralPage::OnOK()
 }
 
 // A typed 0 switches to a random quantity.
+//
+// Retail bug: showing the random quantity puts the message back too, as on the
+// monster's page.
 void TResourcePropsGeneralPage::OnKillFocusQuantityEdit()
 {
     i32 value = 0;

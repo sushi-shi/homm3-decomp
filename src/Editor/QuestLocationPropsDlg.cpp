@@ -601,6 +601,9 @@ void TQuestLocationPropsDlg::DoDataExchange(CDataExchange* pDX)
 //     deadline = (month - 1) * 28 + (week - 1) * 7 + (day - 1)
 //
 // The message tabs carry their message number as item data.
+//
+// Retail bug: a stored message of white space alone does not count as blank,
+// so it leaves OK enabled until it is edited.
 BOOL TQuestLocationPropsDlg::OnInitDialog()
 {
     GetDlgItem(IDOK)->SetWindowText(kOKStr);
