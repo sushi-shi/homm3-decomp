@@ -27,7 +27,8 @@ namespace platform::focus {
 // Takes what the focus makes of the input: moves, left clicks and keys.
 using Give = std::function<void(const ReplayAction&)>;
 
-// The focus begins to lead, where the window has one. True if it leads then.
+// The focus begins to lead, where the window has one or is the battlefield.
+// True if it leads then.
 bool start(const Give& give);
 // To the next thing: in a direction, one of dx and dy being 1 or -1, or in
 // reading order, 1 on or -1 back. False where there is no focus to move.

@@ -30,6 +30,9 @@ struct FocusStep {
     bool click = false;
     // The arrow key is meant for the focused thing, a list.
     bool key = false;
+    // The pointer is drawn there too: on the battlefield it tells what a click
+    // would do.
+    bool pointer = false;
     i32 x = 0;
     i32 y = 0;
 };
@@ -60,6 +63,10 @@ inline bool (*fieldTakes)(FieldKey key) = nullptr;
 // The window has a choice that its own keys do not make: an arrow gives it the
 // focus, as Tab does, and makes the choice at once.
 inline bool (*arrowsLead)() = nullptr;
+
+// The battlefield: it has no focus, but the arrows point at its hexes and
+// buttons, and Return clicks there. Its other keys stay its own.
+inline bool (*arrowsPoint)() = nullptr;
 
 struct FocusFrame {
     // False where no window has a focus, so that the mouse belongs to the

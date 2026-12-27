@@ -6,6 +6,7 @@
 #include "adventuremapwindow.h"
 #include "adventureoptionswindow.h"
 #include "advmgr.h"
+#include "army.h"
 #include "armygrp_split.h"
 #include "border.h"
 #include "button.h"
@@ -53,6 +54,7 @@
 #include "winmgr.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <typeinfo>
 #include <vector>
@@ -939,8 +941,168 @@ const widget* nextFocus(const std::vector<const widget*>& items, const widget* f
     return best;
 }
 
+// The middle of a hex on the screen (combatManager::GenerateMap).
+struct Place {
+    float x, y;
+};
+
+Place hexMiddle(i32 column, i32 row)
+{
+    const hexcell& hex = gpCombatManager->GetCell(column, row);
+    return { static_cast<float>(hex.refX), static_cast<float>(hex.hexULY + hex.fullHexBRY) / 2 };
+}
+
+// The side of an enemy that the pointer is on is the one to attack from:
+//
+//       +---+
+//       |*  |  from the left
+//       +---+
+Place hexSide(i32 column, i32 row, float dx, float dy)
+{
+    const float kFromMiddle = 13;
+    const float way = std::hypot(dx, dy);
+    const Place middle = hexMiddle(column, row);
+    return { middle.x + dx / way * kFromMiddle, middle.y + dy / way * kFromMiddle };
+}
+
+bool inField(i32 hex)
+{
+    return hex >= 0 && hex < COMBAT_GRID_CELLS
+        && combatManager::GridX(hex) >= COMBAT_GRID_FIRST_PLAYABLE_COLUMN
+        && combatManager::GridX(hex) <= COMBAT_GRID_LAST_PLAYABLE_COLUMN;
+}
+
+platform::FocusStep pointAt(float x, float y)
+{
+    platform::FocusStep step;
+    step.taken = true;
+    step.pointer = true;
+    step.x = static_cast<i32>(x);
+    step.y = static_cast<i32>(y);
+    return step;
+}
+
+// The battlefield is on top, and nobody types in its chat.
+bool isBattle()
+{
+    return gpWindowManager && gpCombatManager && gpCombatManager->mainWindow
+        && gpWindowManager->GetTopWindow() == gpCombatManager->mainWindow && !NoFocus::any()
+        && !typedField(*gpCombatManager->mainWindow);
+}
+
+// Where the last step on the battlefield went. The mouse's place is even.
+struct BattlePlace {
+    bool exists = false;
+    i32 x = 0;
+    i32 y = 0;
+    bool isAt(i32 atX, i32 atY) const
+    {
+        return exists && std::abs(atX - x) <= 1 && std::abs(atY - y) <= 1;
+    }
+};
+BattlePlace g_battlePlace;
+
+// The arrows on the battlefield go from hex to hex, and below the last row to
+// the buttons. In each turn they start at the creature that is to act, unless
+// the mouse moved the pointer since the last step.
+
+platform::FocusStep stepInBattle(i32 x, i32 y, i32 dx, i32 dy)
+{
+    static const army* s_army = NULL;
+    static bool s_early = false;
+    heroWindow& window = *gpCombatManager->mainWindow;
+    const auto go = [](platform::FocusStep step) {
+        g_battlePlace = { true, step.x, step.y };
+        return step;
+    };
+
+    std::vector<const widget*> buttons;
+    const widget* from = NULL;
+    for (const widget* at = window.headWidget; at; at = at->nextWidget) {
+        // Not the little arrows of the text.
+        if (!dynamic_cast<const button*>(at) || !takesFocus(window, at)
+            || at->id == TCombatWindow::COMBAT_LOG_SCROLL_UP_ID
+            || at->id == TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID)
+            continue;
+        buttons.push_back(at);
+        if (contains(at, x - window.x, y - window.y))
+            from = at;
+    }
+    if (from) {
+        if (const widget* to = nextFocus(buttons, from, Rows(), Shapes(), dx, dy))
+            return go(pointAt(window.x + to->x + to->width / 2, window.y + to->y + to->height / 2));
+        if (dy >= 0)
+            return go(pointAt(x, y));
+    }
+
+    const i32 under = combatManager::InCombatArea(x, y) ? gpCombatManager->GetGridIndex(x, y) : -1;
+    i32 hex = under;
+    const bool acts = !gpCombatManager->is_computer_action();
+    const army* current = acts ? gpCombatManager->get_current_army() : NULL;
+    const bool stayed = !g_battlePlace.exists || g_battlePlace.isAt(x, y);
+    // What the player looked for while the enemy moved is kept.
+    if (current && s_early)
+        s_army = current;
+    s_early = !current;
+    if (current && inField(current->gridIndex) && !from && (!inField(hex) || (current != s_army && stayed)))
+        hex = current->gridIndex;
+    if (current)
+        s_army = current;
+    if (from || !inField(hex)) {
+        // Up from the buttons, or from nowhere: the hex next to the pointer.
+        float least = 0;
+        for (i32 row = 0; row < COMBAT_GRID_ROW_COUNT; ++row) {
+            for (i32 column = COMBAT_GRID_FIRST_PLAYABLE_COLUMN; column <= COMBAT_GRID_LAST_PLAYABLE_COLUMN;
+                 ++column) {
+                const Place middle = hexMiddle(column, row);
+                const float way = std::hypot(middle.x - x, middle.y - y);
+                if (!inField(hex) || way < least) {
+                    hex = combatManager::GetHexIndex(column, row);
+                    least = way;
+                }
+            }
+        }
+        const Place middle = hexMiddle(combatManager::GridX(hex), combatManager::GridY(hex));
+        return go(pointAt(middle.x, middle.y));
+    }
+
+    const i32 column = combatManager::GridX(hex);
+    const i32 row = combatManager::GridY(hex);
+    const Place middle = hexMiddle(column, row);
+    if (row + dy >= COMBAT_GRID_ROW_COUNT) {
+        const widget* to = NULL;
+        for (const widget* at : buttons) {
+            const auto way = [&](const widget* w) {
+                return std::abs(window.x + w->x + w->width / 2 - x) + std::abs(window.y + w->y - y);
+            };
+            if (!to || way(at) < way(to))
+                to = at;
+        }
+        if (to)
+            return go(pointAt(window.x + to->x + to->width / 2, window.y + to->y + to->height / 2));
+    }
+    const i32 nextColumn = std::clamp<i32>(column + dx, COMBAT_GRID_FIRST_PLAYABLE_COLUMN,
+                                           COMBAT_GRID_LAST_PLAYABLE_COLUMN);
+    const i32 nextRow = std::clamp<i32>(row + dy, 0, COMBAT_GRID_ROW_COUNT - 1);
+    // At the edge, the pointer may still have to come to the creature.
+    if (nextColumn == column && nextRow == row)
+        return go(hex == under ? pointAt(x, y) : pointAt(middle.x, middle.y));
+    // An enemy is attacked from the side that the arrows come from.
+    Place place = hexMiddle(nextColumn, nextRow);
+    const i32 next = combatManager::GetHexIndex(nextColumn, nextRow);
+    if (gpCombatManager->cell[next].HasArmy()
+        && gpCombatManager->cell[next].get_army()->get_owning_side() != gpCombatManager->currArmyGroup)
+        place = hexSide(nextColumn, nextRow, middle.x - place.x, middle.y - place.y);
+    return go(pointAt(place.x, place.y));
+}
+
 platform::FocusStep focusFrom(i32 dx, i32 dy)
 {
+    if (isBattle()) {
+        i32 x, y;
+        gpMouseManager->MouseCoords(x, y);
+        return stepInBattle(x, y, dx, dy);
+    }
     heroWindow* window = focusWindow();
     if (!window)
         return {};
@@ -1109,6 +1271,13 @@ bool offersChoice()
 platform::FocusPress pressNow()
 {
     platform::FocusPress press;
+    if (isBattle()) {
+        // Only what the arrows point at: Return also ends the placement.
+        i32 x, y;
+        gpMouseManager->MouseCoords(x, y);
+        press.taken = g_battlePlace.isAt(x, y);
+        return press;
+    }
     heroWindow* window = focusWindow();
     if (!window)
         return press;
@@ -1197,11 +1366,14 @@ void OfferFocus(bool offer)
     platform::fieldTakes = offer ? fieldTakesKey : nullptr;
     platform::focusFrame = offer ? frameNow : nullptr;
     platform::arrowsLead = offer ? offersChoice : nullptr;
+    platform::arrowsPoint = offer ? isBattle : nullptr;
 }
 
 void ForgetFocus(const heroWindow* window)
 {
     platform::focusEnded = true;
+    if (gpCombatManager && window == gpCombatManager->mainWindow)
+        g_battlePlace = BattlePlace();
     g_focuses.erase(std::remove_if(g_focuses.begin(), g_focuses.end(),
                                    [window](const Focus& focus) { return focus.window == window; }),
                     g_focuses.end());

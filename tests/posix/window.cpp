@@ -298,6 +298,37 @@ void checkFocus(const std::string& folder)
     check(platform::focusLeads && mouseAt(300, 50), "to the next of the choice");
     expect(moveMouse(420, 300), "m ", "the mouse leads again");
     platform::arrowsLead = nullptr;
+
+    // The battlefield, with places but no focus. Of its own keys it loses only
+    // the arrows and Return, and those not before left or right.
+    g_open = false;
+    platform::arrowsPoint = [] { return true; };
+    platform::focusStep = [](i32 dx, i32 dy) {
+        platform::FocusStep step;
+        step.taken = step.pointer = true;
+        step.x = 420 + 44 * dx;
+        step.y = 300 + 42 * dy;
+        return step;
+    };
+    platform::focusPress = [] {
+        platform::FocusPress press;
+        press.taken = true;
+        return press;
+    };
+    expect(press(SDL_SCANCODE_TAB), "K9 k9 ", "Tab is the battle's key");
+    expect(press(SDL_SCANCODE_UP), "K38 k38 ", "up is, until left or right begins");
+    expect(press(SDL_SCANCODE_RETURN), "K13 k13 ", "and so is Return");
+    expect(press(SDL_SCANCODE_RIGHT), "m ", "right goes to a hex");
+    check(platform::focusLeads && mouseAt(464, 300) && !platform::drawnPointer.held, "with the pointer");
+    expect(pump(), "", "where it stays");
+    expect(press(SDL_SCANCODE_UP), "m ", "then up does, too");
+    check(mouseAt(420, 258), "to the hex above");
+    expect(press(SDL_SCANCODE_RETURN), "L l ", "Return clicks there");
+    expect(press(SDL_SCANCODE_SPACE), "K32 k32 ", "Space is still the battle's key");
+    expect(press(SDL_SCANCODE_TAB), "K9 k9 ", "and Tab");
+    expect(moveMouse(430, 300), "m ", "the mouse leads again");
+    expect(press(SDL_SCANCODE_UP), "K38 k38 ", "and up is the battle's key again");
+    platform::arrowsPoint = nullptr;
     platform::focusStep = nullptr;
     platform::focusNext = nullptr;
     platform::keepFocus = nullptr;

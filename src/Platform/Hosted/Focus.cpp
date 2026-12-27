@@ -55,9 +55,13 @@ void clickAtMouse(Kind kind, const Give& give)
 //     focus     --| there |-- none, on the map --| there
 //     mouse     home  at it   home                 at it
 //     drawn     home ----------------------------------
+//
+// On the battlefield they go together.
 void moveTo(const FocusStep& step, const Give& give)
 {
-    if (!drawnPointer.held) {
+    if (step.pointer) {
+        drawnPointer.held = false;
+    } else if (!drawnPointer.held) {
         window::cursorPosition(drawnPointer.x, drawnPointer.y);
         drawnPointer.held = true;
     }
@@ -91,6 +95,11 @@ bool carryOut(const FocusStep& step, const char* arrow, const Give& give)
 
 }
 
+bool pointsWithArrows()
+{
+    return arrowsPoint && arrowsPoint();
+}
+
 bool start(const Give& give)
 {
     if (!keepFocus || !focusFrame)
@@ -100,7 +109,7 @@ bool start(const Give& give)
     window::cursorPosition(x, y);
     const bool led = focusLeads;
     focusLeads = true;
-    if (carryOut(keepFocus(x, y), nullptr, give) || focusFrame().exists)
+    if (carryOut(keepFocus(x, y), nullptr, give) || focusFrame().exists || pointsWithArrows())
         return true;
     focusLeads = led;
     return false;
@@ -110,6 +119,9 @@ bool step(i32 dx, i32 dy, const Give& give)
 {
     if (!focusLeads || !focusStep)
         return false;
+    // The mouse may still be where a window had its focus.
+    if (pointsWithArrows())
+        keep(give);
     const char* arrow = dx < 0 ? "Left" : dx > 0 ? "Right" : dy < 0 ? "Up" : "Down";
     return carryOut(focusStep(dx, dy), arrow, give);
 }
@@ -178,6 +190,9 @@ void keep(const Give& give)
 //
 // Until Tab the keys are the game's, and so they are again after the mouse has
 // moved. Where a window offers a choice an arrow does what Tab does, too.
+//
+// On the battlefield Tab, Space, up and down have uses of their own. There left
+// and right begin, and Tab and Space stay the game's.
 namespace {
 
 // The key that pressed the focused thing and is still down.
@@ -223,6 +238,9 @@ bool takesKeyDown(const std::string& name, bool repeats, const Give& give)
     // The game has shortcuts with these two.
     if (window::keyDown(keyControl) || window::keyDown(keyAlt))
         return false;
+    const bool points = pointsWithArrows();
+    if (points && (name == "Tab" || name == "Space"))
+        return false;
     if (name == "Tab") {
         if (!focusLeads)
             return !(fieldTakes && fieldTakes(FieldKey::Tab)) && start(give);
@@ -231,7 +249,9 @@ bool takesKeyDown(const std::string& name, bool repeats, const Give& give)
     }
     const bool isArrow = std::any_of(std::begin(kArrows), std::end(kArrows),
                                      [&name](const Arrow& arrow) { return name == arrow.name; });
-    if (!focusLeads && !(isArrow && arrowsLead && arrowsLead() && start(give)))
+    const bool begins = points ? name == "Left" || name == "Right"
+                               : isArrow && arrowsLead && arrowsLead();
+    if (!focusLeads && !(begins && start(give)))
         return false;
     const bool types = fieldTakes && fieldTakes(FieldKey::Text);
     for (const Arrow& arrow : kArrows) {

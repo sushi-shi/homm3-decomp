@@ -296,11 +296,18 @@ menus, the campaigns and the buildings light up by themselves.
 Pictures that only have a hint take no focus, nor does an empty place of an
 army unless something is chosen that can go there.
 The focus goes along into each window that opens. Other keys stay the
-game's, and so does everything on the adventure map, in View World and on the
-battlefield. The mouse ends it as soon as it moves or clicks. A text field
+game's, and so does everything on the adventure map and in View World. The
+mouse ends it as soon as it moves or clicks. A text field
 keeps the keys that type, and Tab where that goes to the next field or opens
 the chat. While the focus leads, an arrow is no shortcut: in a town it does not
 show the next town.
+
+On the battlefield Tab opens the chat, Space defends, and up and down scroll the
+text, as ever. Left and right had no use there. They begin to move the pointer
+from hex to hex, in each turn from the creature that is to act, and then up and
+down do too, below the field to the buttons. Return clicks there. An enemy is
+attacked from the side that the pointer comes from. Until an arrow has moved the
+pointer Return is the game's, which ends the placement of the tactics skill.
 
 [focus.cpp](../src/Game/focus.cpp) knows what the game's windows hold and what
 lies in a direction ([Platform/Focus.h](../include/Platform/Focus.h)).
