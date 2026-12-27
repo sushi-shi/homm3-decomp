@@ -1344,8 +1344,6 @@ the same, and otherwise one of its own, on Windows too:
 | `__min`, `__max` | `min` and `max` of `includes.h`; `strongest` and `weakest` of [hsv.h](../include/ResourceManager/hsv.h) for the parts of a colour |
 | `strstream` | `std::ostringstream`, `std::istringstream`, `std::stringbuf` |
 
-The editors compile the shared files among these with the same functions.
-Their `absolutePath` is still `_fullpath`, in `src/Platform/Editors`.
 
 `min` and `max` are those of `includes.h` in every file. The game was
 compiled with VC6, which ranks every integer to `int` conversion above
