@@ -462,6 +462,21 @@ pictures of the window drawn by [homm3_window](../tests/posix/window.cpp),
 not the program. The game's files cannot go there, so the gameplay tests
 run on Linux, in 64 bits.
 
+## Windows over SDL3
+
+`HOMM3_PLATFORM=WindowsSdl3` builds the port for 64-bit Windows: the same
+SDL3, FFmpeg and `Hosted` layer as Linux and the Mac, in one program that needs
+no other file. The builds over DirectDraw stay the original's.
+
+`tools/windows/build.sh` makes it on a Mac with llvm-mingw.
+[src/Platform/WindowsSdl3](../src/Platform/WindowsSdl3) holds what is Windows'
+own: folders, crash reports and the few POSIX names that MinGW-w64 lacks. The
+program's manifest makes the names of files UTF-8, which needs Windows 10 1903.
+A host path has its drive below the root for the game, `/C:/Games`, since
+`C:\HEROES3` is the game's own folder.
+
+It has been run in Wine only. Network play is not available, as on Linux.
+
 ## The browser
 
 The browser build is the same program compiled by Emscripten for

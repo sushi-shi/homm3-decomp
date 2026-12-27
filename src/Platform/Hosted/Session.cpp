@@ -90,14 +90,14 @@ std::optional<std::string> startup(const std::string& userRoot)
     for (i32 suffix = 2; fs::exists(folder, error); ++suffix)
         folder = sessions / (name + "-" + std::to_string(suffix));
     if (!fs::create_directories(folder / "start", error)) {
-        std::fprintf(stderr, "[homm3] cannot create the session folder %s\n", folder.c_str());
+        std::fprintf(stderr, "[homm3] cannot create the session folder %s\n", folder.string().c_str());
         return std::nullopt;
     }
     g_session.emplace();
     g_session->userRoot = userRoot;
     g_session->folder = folder.string();
     g_session->start = (folder / "start").string();
-    g_session->log = std::fopen((folder / "session.log").c_str(), "w");
+    g_session->log = std::fopen((folder / "session.log").string().c_str(), "w");
     // The settings are read before the game asks for any file.
     noteRead(userRoot + "/registry.reg");
     system::installCrashHandler(g_session->folder + "/crash.txt",

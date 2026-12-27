@@ -23,7 +23,7 @@ std::optional<fs::path> entryNamed(const fs::path& folder, const char* name)
 {
     std::error_code error;
     for (fs::directory_iterator at(folder, error), end; !error && at != end; at.increment(error)) {
-        if (SDL_strcasecmp(at->path().filename().c_str(), name) == 0)
+        if (SDL_strcasecmp(at->path().filename().string().c_str(), name) == 0)
             return at->path();
     }
     return std::nullopt;
@@ -82,7 +82,7 @@ void remember(const fs::path& file, const InstalledGame& game)
     std::ofstream out(file);
     out << game.folder().string() << '\n';
     if (!out.flush())
-        host::log("cannot remember the installed game in %s", file.c_str());
+        host::log("cannot remember the installed game in %s", file.string().c_str());
 }
 
 // Asks until the player names an installed game or gives up.
@@ -133,7 +133,7 @@ std::optional<InstalledGame> findInstalledGame(const fs::path& configFolder, sys
         if (auto* game = std::get_if<InstalledGame>(&found))
             return std::move(*game);
         problem = std::get<InstalledGame::Problem>(found);
-        host::log("%s (from %s)", problem.c_str(), remembered.c_str());
+        host::log("%s (from %s)", problem.c_str(), remembered.string().c_str());
     }
     for (const fs::path& place : usualPlaces()) {
         auto found = InstalledGame::in(place);

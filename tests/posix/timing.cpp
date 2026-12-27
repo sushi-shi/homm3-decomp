@@ -202,8 +202,8 @@ i32 main(i32 argc, char** argv)
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder / "user");
     const std::string log = (folder / "log.txt").string();
-    setenv("HOMM3_DATA", folder.c_str(), 1);
-    setenv("HOMM3_USER_DATA", (folder / "user").c_str(), 1);
+    setenv("HOMM3_DATA", folder.string().c_str(), 1);
+    setenv("HOMM3_USER_DATA", (folder / "user").string().c_str(), 1);
     setenv("HOMM3_FEEL_LOG", log.c_str(), 1);
     setenv("HOMM3_INPUT_RECORD", std::strcmp(argv[2], "record") == 0 ? "" : "off", 1);
     unsetenv("HOMM3_INPUT_REPLAY");

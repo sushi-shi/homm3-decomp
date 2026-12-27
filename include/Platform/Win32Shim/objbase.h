@@ -92,6 +92,13 @@ protected:
 };
 typedef IUnknown* LPUNKNOWN;
 
+#ifdef _WIN32
+// Windows over SDL3 links the system's own, for SDL.
+#define CoInitialize homm3_CoInitialize
+#define CoUninitialize homm3_CoUninitialize
+#define CoCreateInstance homm3_CoCreateInstance
+#endif
+
 #define CLSCTX_INPROC_SERVER 0x1
 #define REGDB_E_CLASSNOTREG ((HRESULT)0x80040154L)
 #define CO_E_NOTINITIALIZED ((HRESULT)0x800401F0L)

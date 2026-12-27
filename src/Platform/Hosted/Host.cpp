@@ -453,7 +453,7 @@ const std::string& userRoot()
 fs::path gameFolder(const fs::path& named)
 {
     const fs::path folder = withoutTrailingSlash(named);
-    return strcasecmp(folder.filename().c_str(), "Data") == 0 ? folder.parent_path() : folder;
+    return strcasecmp(folder.filename().string().c_str(), "Data") == 0 ? folder.parent_path() : folder;
 }
 
 namespace {
@@ -472,7 +472,7 @@ std::optional<std::string> dataFolder()
     }
     const fs::path folder = gameFolder(named);
     if (!fs::is_directory(folder)) {
-        log("HOMM3_DATA: %s is not a folder", folder.c_str());
+        log("HOMM3_DATA: %s is not a folder", folder.string().c_str());
         return std::nullopt;
     }
     return folder.string();

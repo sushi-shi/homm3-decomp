@@ -188,9 +188,16 @@ bool spellIn(const std::string& root, const std::vector<std::string>& components
     return found;
 }
 
+// A host with drives has them below the root: "/C:/Games" is "C:/Games".
+bool hasDrive(const std::string& path)
+{
+    return path.size() >= 2 && path[1] == ':';
+}
+
 bool spellHost(const Parsed& parsed, std::string& result)
 {
-    bool found = spellIn("/", parsed.components, result);
+    const bool drive = !parsed.components.empty() && hasDrive(parsed.components[0]);
+    bool found = spellIn(drive ? "" : "/", parsed.components, result);
     if (parsed.trailing && result.back() != '/')
         result += '/';
     return found;
@@ -411,7 +418,9 @@ bool platform::resolvePath(const char* path, char* buffer, size_t size)
 {
     Parsed parsed = parse(path);
     const std::optional<std::string> found = spellForReading(parsed);
-    const std::string result = found ? *found : spellForWriting(parsed, false);
+    std::string result = found ? *found : spellForWriting(parsed, false);
+    if (hasDrive(result))
+        result.insert(0, "/");
     if (result.size() >= size)
         return false;
     result.copy(buffer, result.size());

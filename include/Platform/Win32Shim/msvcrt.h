@@ -6,13 +6,32 @@
 #ifndef HOMM3_PLATFORM_WIN32SHIM_MSVCRT_H
 #define HOMM3_PLATFORM_WIN32SHIM_MSVCRT_H
 
-#ifdef _WIN32
-#error "The Win32 shim is for hosts without the Microsoft C runtime"
-#endif
-
 #include <stddef.h>
 
 #include "fixed_ints.h"
+
+#ifdef _WIN32
+// Windows over SDL3 has the runtime itself. Only the paths are the port's.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#undef _fullpath
+#define _fullpath homm3_fullpath
+#ifdef __cplusplus
+extern "C"
+#endif
+char* homm3_fullpath(char* buffer, const char* path, size_t size);
+
+#define WINAPI
+#define APIENTRY
+#define CALLBACK
+#define PASCAL
+#define FAR
+#define NEAR
+#define CONST const
+#define VOID void
+#else
 
 #ifdef __cplusplus
 extern "C" {
@@ -93,5 +112,7 @@ i32 _snprintf(char* buffer, size_t count, const char* format, ...);
 #define _MAX_PATH 260
 #define __max(a, b) (((a) > (b)) ? (a) : (b))
 #define __min(a, b) (((a) < (b)) ? (a) : (b))
+
+#endif
 
 #endif

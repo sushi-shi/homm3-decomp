@@ -20,6 +20,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <system_error>
+#include <filesystem>
 #include <map>
 #include <sstream>
 #include <string>
@@ -134,9 +136,14 @@ void save(const Keys& keys)
         }
     }
     file.close();
-    if (!file || std::rename(next.c_str(), filePath().c_str()) != 0)
-        platform::host::report("settings", "cannot write %s: %s", filePath().c_str(),
-                            std::strerror(errno));
+    // Not std::rename, which replaces no file on Windows.
+    std::error_code error;
+    if (!file)
+        error = std::make_error_code(std::errc::io_error);
+    else
+        std::filesystem::rename(next, filePath(), error);
+    if (error)
+        platform::host::report("settings", "cannot write %s: %s", filePath().c_str(), error.message().c_str());
 }
 
 // A number of the file in hexadecimal; false when text is not one.

@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#ifndef _WIN32
 namespace {
 
 i32 foldAscii(i32 value)
@@ -40,6 +41,8 @@ i32 _strcmpi(const char* left, const char* right)
 {
     return _stricmp(left, right);
 }
+
+#endif
 
 //     "/games/h3/./DATA\"            ->   "/games/h3/DATA/"
 //     ".\DATA\" in the game's Maps   ->   "C:/HEROES3/Maps/DATA/"
@@ -94,6 +97,7 @@ char* _fullpath(char* buffer, const char* path, size_t size)
     return buffer;
 }
 
+#ifndef _WIN32
 i32 strcmpi(const char* left, const char* right)
 {
     return _stricmp(left, right);
@@ -158,3 +162,5 @@ i32 strnicmp(const char* left, const char* right, size_t count)
 {
     return _strnicmp(left, right, count);
 }
+
+#endif
