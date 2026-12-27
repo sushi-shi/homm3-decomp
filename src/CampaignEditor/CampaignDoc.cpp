@@ -3,6 +3,8 @@
 // campaign's texts. CampaignFile.cpp reads and writes the files.
 #include "CampaignEditor/common.h"
 
+#include <filesystem>
+
 #include "Editor/FormattedStdString.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignDoc.h"
@@ -85,14 +87,23 @@ void TCampaignDoc::OnNewDocument()
     SetModifiedFlag(false);
 }
 
+// The player's own files and the installed game share the folder Maps
+// (Platform/File.h), and what is written goes to the player's own. So the
+// folder of a file in either is Maps, where the maps of both are found.
 void TCampaignDoc::setFolderOf(const string& pathName)
 {
-    _m_folder = pathName.substr(0, pathName.find_last_of("\\/") + 1);
+    const size_t nameStart = pathName.find_last_of("\\/") + 1;
+    const auto isSame = [](const string& left, const string& right) {
+        error_code error;
+        return filesystem::equivalent(filesystem::u8path(left), filesystem::u8path(right), error);
+    };
+    const bool bInMaps = isSame(platform::systemPathOf(pathName.substr(0, nameStart)), platform::playersFolder(kMapsFolder))
+                         || isSame(platform::systemPathOf(pathName),
+                                   platform::systemPathOf(kMapsFolder + textOfPath(pathName.substr(nameStart))));
+    _m_folder = bInMaps ? kMapsFolder : pathName.substr(0, nameStart);
 }
 
-// The player's own files and the installed game share the folder Maps
-// (Platform/File.h), and what is written goes to the player's own.
-string TCampaignDoc::_getFolderToSave() const
+string TCampaignDoc::getFolderToSave() const
 {
     return _m_folder == kMapsFolder ? platform::gamePathOf(platform::playersFolder(kMapsFolder)) + "/" : _m_folder;
 }
@@ -104,7 +115,7 @@ optional<string> TCampaignDoc::promptFileName(FileQuestion::Purpose purpose, con
     question.purpose = purpose;
     question.title = purpose == FileQuestion::Purpose::Open ? "Open" : "Save As";
     question.filters = { filter, { "All Files (*.*)", "" } };
-    question.folder = platform::systemPathOf(purpose == FileQuestion::Purpose::Open ? _m_folder : _getFolderToSave());
+    question.folder = platform::systemPathOf(purpose == FileQuestion::Purpose::Open ? _m_folder : getFolderToSave());
     question.name = name;
     const optional<string> pathName = dialogs::askForFile(question);
     if (!pathName)
@@ -270,7 +281,7 @@ void TCampaignDoc::OnExportScenarioMaps()
         const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
         if (pMap == NULL)
             continue;
-        const string pathName = _getFolderToSave() + pathOfText(pMap->m_fileName);
+        const string pathName = getFolderToSave() + pathOfText(pMap->m_fileName);
         if (platform::fileExists(pathName.c_str())) {
             const TFormattedStdString prompt(kFileExistsFmtStr, getShownName(pathName).c_str());
             if (showMessage(prompt, dialogs::Buttons::YesNo) == IDNO)

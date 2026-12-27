@@ -854,7 +854,14 @@ void testCommands(const std::string& dataFolder)
     answerFile(script, g_workFolder + "/exported.h3m");
     script.then([](Dialog& front) { press(front, IDOK); });
 
-    // --- The maps and the texts of the campaign, out and in
+    // --- The maps and the texts of the campaign, out and in. The campaign lies
+    // in the player's Maps, and its map only in the installed game's.
+    then([&] {
+        check(!platform::fileExists((maps + "Brave New World.h3m").c_str()), "the player has no map of that name");
+        doc.SetModifiedFlag(false);
+    });
+    command(ID_FILE_REFRESH_SCENARIO_MAPS);
+    then([&] { check(doc.IsModified(), "a map is read again from the installed game"); });
     command(ID_FILE_EXPORT_SCENARIO_MAPS);
     then([&] {
         const std::string original = readBytes(platform::gamePathOf(platform::host::dataRoot()) + "/Maps/Brave New World.h3m");
