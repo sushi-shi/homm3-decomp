@@ -40,7 +40,7 @@ public:
     TGzInflateBuf(std::streambuf* pSrcBuf);
     virtual ~TGzInflateBuf();
 
-private:
+protected:
     virtual i32 underflow();
 
 public:

@@ -7,7 +7,9 @@ homm3_game_cpp(CampaignModel)
 foreach(source
     CampaignEditor/Campaign.cpp
     CampaignEditor/CampaignEditorText.cpp
+    CampaignEditor/CampaignFile.cpp
     CampaignEditor/GameMapHeader.cpp
+    Editor/FormattedStdString.cpp
     Game/campaignmap.cpp
     Game/error.cpp
     Game/gzinflatebuf.cpp

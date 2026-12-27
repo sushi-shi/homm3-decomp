@@ -9,30 +9,6 @@
 #include "fixed_ints.h"
 #include "CampaignEditor/Campaign.h"
 
-// A file that is not a campaign file.
-class TCampaignDocLoadFailure : public CException {
-    DECLARE_DYNAMIC(TCampaignDocLoadFailure)
-
-public:
-    explicit TCampaignDocLoadFailure(BOOL bAutoDelete = TRUE) : CException(bAutoDelete) {}
-};
-
-// A campaign file of a version the editor does not read.
-class TCampaignDocInvalidFileVersion : public TCampaignDocLoadFailure {
-    DECLARE_DYNAMIC(TCampaignDocInvalidFileVersion)
-
-public:
-    TCampaignDocInvalidFileVersion(i32 fileVersion, i32 currentVersion)
-        : _m_fileVersion(fileVersion), _m_currentVersion(currentVersion) {}
-
-    i32 getFileVersion() const { return _m_fileVersion; }
-    i32 getCurrentVersion() const { return _m_currentVersion; }
-
-private:
-    i32 _m_fileVersion;
-    i32 _m_currentVersion;
-};
-
 class TCampaignDoc : public CDocument {
 protected:
     TCampaignDoc();
@@ -49,10 +25,9 @@ public:
     void setBNewCampaign(bool bNewCampaign) { _m_bNewCampaign = bNewCampaign; }
 
     virtual BOOL OnNewDocument();
-    virtual void Serialize(CArchive& ar);
     virtual void DeleteContents();
     virtual BOOL OnOpenDocument(LPCTSTR lpszPathName);
-    virtual void ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, BOOL bSaving, UINT nIDPDefault);
+    virtual BOOL OnSaveDocument(LPCTSTR lpszPathName);
     virtual BOOL SaveModified();
 
     std::auto_ptr<TCampaignScenarioMap> loadScenarioMap(const CString& pathName);
