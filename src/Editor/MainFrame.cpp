@@ -371,9 +371,8 @@ dialogs::WindowSize TMainFrame::loadWindowSize()
     platform::Settings settings;
     if (!platform::openSettingsToRead(kLayoutKey, &settings))
         return size;
-    // The bars of a smaller window would leave no room for the map.
-    size.width = std::max<i32>(readLayout(settings, kWidthEntry, size.width), 400);
-    size.height = std::max<i32>(readLayout(settings, kHeightEntry, size.height), 300);
+    size.width = readLayout(settings, kWidthEntry, size.width);
+    size.height = readLayout(settings, kHeightEntry, size.height);
     size.maximized = readLayout(settings, kMaximizedEntry, 0) != 0;
     platform::closeSettings(settings);
     return size;

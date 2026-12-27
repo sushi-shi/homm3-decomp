@@ -248,8 +248,14 @@ are cut at the lower edge.
 Positions are in dialog units, a quarter of the font's mean width and an eighth
 of its height. All dialogs were made for MS Sans Serif in 8 points, whose cell
 is 6 by 13 pixels. Here the cell is always 8 by 16 pixels, so a unit is 2
-by 2 pixels and the largest dialog is 622 by 542. On a display of a higher
-density the painter draws everything larger by the display's scale.
+by 2 pixels. The widest dialog, that of a garrison, has 778 by 340 pixels, and
+the one for a new map 622 by 542. On a display of a higher density the painter
+draws everything larger by the display's scale.
+
+The dialogs open inside the program's window. `roomForDialogs` finds the width
+and the height that all of a program's dialogs need in its tables, and the player
+cannot make the window smaller than that. Only on a screen that is too small for
+it, a dialog can be cut at the right and the lower edge.
 
 The controls have the original places but for two things that Windows did, too:
 a closed combo is 26 pixels high, the height in its row being that of the

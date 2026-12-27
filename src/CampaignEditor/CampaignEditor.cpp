@@ -28,6 +28,7 @@
 #include "CampaignEditor/Resources.h"
 #include "CampaignEditor/Town.h"
 #include "CampaignEditor/resource.h"
+#include "Dialogs/Layout.h"
 #include "Dialogs/WindowPainter.h"
 #include "Platform/File.h"
 #include "Platform/Folder.h"
@@ -274,7 +275,8 @@ i32 PLATFORM_CALL EditorMain(const vector<string>& arguments)
     }
     try {
         const unique_ptr<dialogs::WindowPainter> pPainter =
-            dialogs::openWindow(kWindowTitle, { kWindowWidth, kWindowHeight });
+            dialogs::openWindow(kWindowTitle, { kWindowWidth, kWindowHeight },
+                                dialogs::roomForDialogs(kCampaignEditorResources));
         const dialogs::Desktop desktop(*pPainter, kCampaignEditorResources);
         try {
             run(*pPainter, campaign, picture);

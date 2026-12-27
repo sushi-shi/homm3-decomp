@@ -2,6 +2,7 @@
 // Find, the validation, the about box and the recovery of an autosaved map.
 #include "map_window_test.h"
 
+#include "Dialogs/Layout.h"
 #include "Dialogs/Script.h"
 #include "Dialogs/StandardIds.h"
 #include "Platform/Clock.h"
@@ -265,6 +266,8 @@ void russian(dialogs::WindowPainter& window)
     };
     session.command(ID_TOOLS_MAP_SPECIFICATIONS).answer([&, nameEdit](dialogs::Dialog& dialog) {
         check(session.desktop().codePage() == 1251 && nameEdit(dialog).text() == name, "the code page of the map");
+        const dialogs::Rect room = dialogs::roomForDialogs(session.desktop().resources());
+        check(dialog.rect().width <= room.width && dialog.rect().height <= room.height, "the largest sheet has room");
         session.hand().click(nameEdit(dialog));
     });
     session.then([&] { session.hand().key(SDLK_END); });

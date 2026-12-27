@@ -45,6 +45,10 @@ struct Misfit {
 // Those of a dialog and its panels, the hidden ones too.
 std::vector<Misfit> misfits(const Dialog& dialog);
 
+// The width and the height that every dialog of the tables fits into. A page
+// counts with the sheet around it.
+Rect roomForDialogs(const Resources& resources);
+
 // Text in the code page's alphabet, without regard to case.
 bool comesBefore(const std::string& left, const std::string& right, i32 codePage);
 i32 upperCase(i32 character, i32 codePage);

@@ -2,6 +2,7 @@
 // there reaches the dialogs. The events are SDL's own, as a player's are.
 //
 //     dialog_window_tests [FOLDER]    pictures of some steps go there
+#include "Dialogs/Layout.h"
 #include "Dialogs/MainWindow.h"
 #include "Dialogs/WindowPainter.h"
 #include "Editor/Resources.h"
@@ -95,6 +96,26 @@ void checkTroops(WindowPainter& window)
     checkEqual(dialog.run(), i32{ IDOK }, "Enter closes the dialog");
     check(hand.isDone(), "after every step");
     check(dialog.troops() == "Peasant" && dialog.quantity() == 7, "the troops are what the player chose");
+}
+
+// The largest dialogs are all in sight in the smallest window.
+void checkSmallestWindow()
+{
+    const std::unique_ptr<WindowPainter> window =
+        openHiddenWindow("Small", { 100, 100 }, roomForDialogs(kMapEditorResources));
+    for (const i32 id : { i32{ IDD_NEW_MAP }, i32{ IDD_GARRISON_PROPS } }) {
+        Hand hand(*window);
+        const Desktop desktop(hand, kMapEditorResources);
+        Dialog dialog(id);
+        hand.then([&] {
+            const Rect place = window->placeOf(dialog);
+            check(place.x >= 0 && place.y >= 0 && place.right() <= window->size().width
+                      && place.bottom() <= window->size().height,
+                  "dialog " + std::to_string(id) + " is in sight");
+            dialog.cancel();
+        });
+        dialog.run();
+    }
 }
 
 class TextsDialog : public Dialog {
@@ -376,6 +397,7 @@ int main(int argc, char** argv)
 {
     if (argc > 1)
         g_folder = argv[1];
+    checkSmallestWindow();
     const std::unique_ptr<WindowPainter> window = openHiddenWindow("Dialogs", { 1000, 700 });
     checkTroops(*window);
     checkTexts(*window);

@@ -28,9 +28,11 @@ public:
     virtual Rect placeOf(const Control& control) const = 0;
 };
 
-// Opens the window, no larger than the screen. Throws std::runtime_error if the
-// system gives none.
-std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size);
+// Opens the window, no larger than the screen. The player cannot make it so
+// small that a dialog of the size of room is cut (roomForDialogs in Layout.h),
+// unless the screen is that small. Throws std::runtime_error if the system
+// gives none.
+std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size, const Rect& room = {});
 
 }
 

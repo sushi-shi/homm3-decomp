@@ -28,6 +28,9 @@ using namespace paint;
 
 enum { kTitleHeight = 28 };
 
+// The line around a dialog, which has no scale.
+enum { kFrame = 1 };
+
 i32 titleHeight(const Control& window)
 {
     return window.has(kNoTitle) ? 0 : kTitleHeight;
@@ -61,7 +64,7 @@ ImVec4 colorOf(ImU32 value)
 
 class ImGuiPainter final : public WindowPainter {
 public:
-    ImGuiPainter(const std::string& title, WindowSize size) : m_size(size)
+    ImGuiPainter(const std::string& title, const WindowSize& size, const Rect& room) : m_size(size)
     {
         // As near to each other as the clicks of a double click are on Windows.
         SDL_SetHint(SDL_HINT_MOUSE_DOUBLE_CLICK_RADIUS, "4");
@@ -69,14 +72,19 @@ public:
             throw failure("no video");
         const float density = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
         g_scale = density > 0 ? density : 1;
-        SDL_Rect room;
-        if (isOnScreen() && SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &room)) {
-            m_size.width = std::min(size.width, static_cast<i32>(static_cast<float>(room.w) / g_scale));
-            m_size.height = std::min(size.height, static_cast<i32>(static_cast<float>(room.h) / g_scale));
+        WindowSize smallest{ room.width + 2 * kFrame, room.height + kTitleHeight + 2 * kFrame };
+        SDL_Rect screen;
+        if (isOnScreen() && SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &screen)) {
+            const WindowSize largest{ static_cast<i32>(static_cast<float>(screen.w) / g_scale),
+                                      static_cast<i32>(static_cast<float>(screen.h) / g_scale) };
+            smallest = { std::min(smallest.width, largest.width), std::min(smallest.height, largest.height) };
+            m_size = { std::min(size.width, largest.width), std::min(size.height, largest.height) };
         }
+        m_size = { std::max(m_size.width, smallest.width), std::max(m_size.height, smallest.height) };
         m_window = SDL_CreateWindow(title.c_str(), static_cast<int>(scaled(m_size.width)), static_cast<int>(scaled(m_size.height)),
                                     SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
                                         | (size.maximized ? SDL_WINDOW_MAXIMIZED : 0));
+        SDL_SetWindowMinimumSize(m_window, static_cast<int>(scaled(smallest.width)), static_cast<int>(scaled(smallest.height)));
         m_renderer = m_window ? SDL_CreateRenderer(m_window, nullptr) : nullptr;
         if (!m_renderer)
             throw failure("no window");
@@ -452,11 +460,13 @@ private:
         const bool usable = desktop.isUsable(&dialog) && !desktop.contextMenu();
         const i32 title = titleHeight(dialog);
         const ImVec2 screen = ImGui::GetMainViewport()->Size;
-        const ImVec2 size(scaled(dialog.rect().width) + 2, scaled(dialog.rect().height + title) + 2);
-        // In the middle, each a little lower than the one before it.
-        ImGui::SetNextWindowPos({ std::max(0.0f, std::floor((screen.x - size.x) / 2 + scaled(depth * 16))),
-                                  std::max(0.0f, std::floor((screen.y - size.y) / 2 + scaled(depth * 16))) },
-                                ImGuiCond_Appearing);
+        const ImVec2 size(scaled(dialog.rect().width) + 2 * kFrame, scaled(dialog.rect().height + title) + 2 * kFrame);
+        // In the middle, each a little lower than the one before it, and all of
+        // it in sight if there is room.
+        const auto place = [depth](float room, float needed) {
+            return std::max(0.0f, std::floor(std::min((room - needed) / 2 + scaled(depth * 16), room - needed)));
+        };
+        ImGui::SetNextWindowPos({ place(screen.x, size.x), place(screen.y, size.y) }, ImGuiCond_Appearing);
         ImGui::SetNextWindowSize(size);
         if (front && m_lastFront != dialog.serial())
             ImGui::SetNextWindowFocus();
@@ -470,10 +480,10 @@ private:
         ImGui::PopStyleVar();
         const ImVec2 corner = ImGui::GetWindowPos();
         const ImVec2 end(corner.x + size.x, corner.y + size.y);
-        const ImVec2 inner(corner.x + 1, corner.y + 1 + scaled(title));
+        const ImVec2 inner(corner.x + kFrame, corner.y + kFrame + scaled(title));
         m_places[dialog.serial()] = { { corner, end }, { inner, end } };
         if (title != 0)
-            paintTitle(dialog, { { inner.x, corner.y + 1 }, { end.x - 1, inner.y } }, front);
+            paintTitle(dialog, { { inner.x, corner.y + kFrame }, { end.x - kFrame, inner.y } }, front);
         ImGui::BeginDisabled(!usable);
         m_controls->paint(dialog, inner, front && usable);
         ImGui::EndDisabled();
@@ -809,9 +819,9 @@ private:
 
 }
 
-std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size)
+std::unique_ptr<WindowPainter> openWindow(const std::string& title, const WindowSize& size, const Rect& room)
 {
-    return std::make_unique<ImGuiPainter>(title, size);
+    return std::make_unique<ImGuiPainter>(title, size, room);
 }
 
 }
