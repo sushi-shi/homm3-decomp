@@ -889,6 +889,12 @@ const widget* firstFocus(heroWindow& window, const Rows& rows, const Shapes& sha
 //     from ---gap---> +----+
 //       |             | to |
 //       +---aside---  +----+
+//
+// Left and right stay in a row of buttons while it goes on, also past one that
+// is disabled, though something above or below may be nearer:
+//
+//             [<|----#----|>]
+//     [maximum]  (recruit)  [cancel]
 const widget* nextFocus(const std::vector<const widget*>& items, const widget* from, const Rows& rows,
                         const Shapes& shapes, i32 dx, i32 dy)
 {
@@ -904,6 +910,11 @@ const widget* nextFocus(const std::vector<const widget*>& items, const widget* f
         const Box box = boxOf(shapes, w);
         return dy ? Span { box.x, box.x + box.width } : Span { box.y, box.y + box.height };
     };
+    const auto inRow = [&](const widget* w) {
+        return dx && dynamic_cast<const button*>(from) && dynamic_cast<const button*>(w)
+            && w->y == from->y && w->height == from->height && dx * (w->x - from->x) > 0;
+    };
+    const bool rowGoesOn = std::any_of(items.begin(), items.end(), inRow);
     const widget* best = NULL;
     i32 least = 0;
     for (const widget* to : items) {
@@ -915,7 +926,7 @@ const widget* nextFocus(const std::vector<const widget*>& items, const widget* f
                                             : along(from).low - along(to).high);
         const i32 aside = std::max({ 0, across(to).low - across(from).high,
                                      across(from).low - across(to).high });
-        if (ahead <= 2 || aside > 2 * ahead)
+        if (ahead <= 2 || aside > 2 * ahead || (rowGoesOn && aside > 0))
             continue;
         const i32 cost = gap * 10 + aside * 40 + 2 * std::abs(across(to).middle() - across(from).middle());
         if (!best || cost < least) {
