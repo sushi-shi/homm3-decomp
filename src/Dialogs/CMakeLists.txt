@@ -65,6 +65,11 @@ const int kFontSize = sizeof(kFont);
 set(browser ImGui/NoBrowser.cpp)
 if(HOMM3_PLATFORM STREQUAL "Web")
   set(browser ImGui/WebBrowser.cpp)
+  # The licences ask for their text with every copy. The pages link to it.
+  configure_file("${HOMM3_IMGUI}/LICENSE.txt" "${PROJECT_BINARY_DIR}/Game/licences/Dear ImGui.txt"
+    COPYONLY NO_SOURCE_PERMISSIONS)
+  configure_file(Fonts/OFL.txt "${PROJECT_BINARY_DIR}/Game/licences/Source Sans 3.txt"
+    COPYONLY NO_SOURCE_PERMISSIONS)
 endif()
 add_library(DialogPainter STATIC
   ImGui/Canvas.cpp
