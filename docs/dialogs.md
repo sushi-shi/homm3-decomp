@@ -145,7 +145,9 @@ game's code.
 focus before it hears of the click that took it. The Enter key presses the
 OK button, which counts as such a click, so the edit is heard first there
 too. In the MFC programs OK came first with the Enter key and the edit
-afterwards.
+afterwards. A click on a tab is heard first, as it was there: the page hands
+over its values, and then the edit on it loses the focus. A tab leaves the
+focus where it is if that control can still be used.
 
 **Texts** are bytes in the code page of the language
 ([languages](localization.md)), `Desktop::setCodePage`. Only the window

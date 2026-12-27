@@ -403,15 +403,21 @@ bool TabStrip::press(KeyPress press)
     return true;
 }
 
+// The page that goes hands over its values before an edit on it hears that it
+// lost the focus. A tab takes the focus only from a control that went with the
+// page, or with a second click.
 void TabStrip::choose(i32 index)
 {
     if (!isUsable())
         return;
+    if (index != m_selected) {
+        m_selected = index;
+        tell(Event::Select);
+        const Control* focused = parent()->root().focused();
+        if (focused && focused->isUsable())
+            return;
+    }
     focus();
-    if (index == m_selected)
-        return;
-    m_selected = index;
-    tell(Event::Select);
 }
 
 // --- Table ---------------------------------------------------------------------------

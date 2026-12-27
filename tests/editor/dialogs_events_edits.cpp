@@ -749,6 +749,19 @@ void quantityZero(Script& script)
         check(textOf(page, IDC_MESSAGE_EDIT) == "Boo!" && isChecked(page, IDC_FRIENDLY_RADIO), "but not those of before");
     });
     check(monster.object<TMonster>().getMessage() == "Boo!", "the monster's message");
+    // A click on another tab takes the page's values first, so they are kept.
+    monster.change([](Dialog& front) {
+        Page& page = turnTo(front, kGeneral);
+        type(page, IDC_MESSAGE_EDIT, "Grr.");
+        press(page, IDC_CUSTOM_QTY_RADIO);
+        type(page, IDC_MESSAGE_EDIT, "Boo!!");
+        type(page, IDC_QUANTITY_EDIT, "0");
+        Dialog& sheet = front.root();
+        static_cast<TabStrip*>(sheet.children().back())->choose(1);
+        check(sheet.focused() == sheet.children().back(), "the tab takes the focus from the page that went");
+    });
+    check(monster.object<TMonster>().getMessage() == "Boo!!" && monster.object<TMonster>().getQuantity() == 0,
+          "the message stays with the other page in front");
 
     Subject resource(script, "a known amount of a resource",
                      anyWith<TGameResource>([](const TGameMap&, const TGameResource& object) {
