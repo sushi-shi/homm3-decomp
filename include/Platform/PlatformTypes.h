@@ -3,13 +3,8 @@
 
 #include "fixed_ints.h"
 
-// What the headers of include/Platform need from the system, for the game.
-// src/Platform/Editors/include has the header of the same name for the two
-// editors, which take Windows' own. The build puts one of the two folders
-// on the include path, so the shared sources need no conditions.
-
 // Windows' rectangle, point and palette entry, which the game's records
-// have and the Victor library takes.
+// and the headers of this folder use.
 struct tagRECT {
     i32 left;
     i32 top;

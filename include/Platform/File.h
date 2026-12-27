@@ -17,14 +17,13 @@
 //     on disk       .   Data       H3bitmap.lod      (one match each)
 namespace platform {
 
-// Writes the spelling that the system's own calls take into buffer. For the
-// editors that is the path itself. For the game backslashes become slashes,
-// and each component takes the spelling that exists in its directory: the
-// exact one first, otherwise the only one that differs in ASCII letter
-// case. The result is false when a component is missing or ambiguous; the
-// rest of the path then keeps the spelling it was given, which is the name
-// a new file is created under. It is also false when the result does not
-// fit in size bytes.
+// Writes the spelling that the system's own calls take into buffer.
+// Backslashes become slashes, and each component takes the spelling that
+// exists in its directory: the exact one first, otherwise the only one that
+// differs in ASCII letter case. The result is false when a component is
+// missing or ambiguous; the rest of the path then keeps the spelling it was
+// given, which is the name a new file is created under. It is also false
+// when the result does not fit in size bytes.
 bool PLATFORM_CALL resolvePath(const char* path, char* buffer, size_t size);
 
 // The path from the top: a relative one starts at the current folder
