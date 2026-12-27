@@ -1,0 +1,75 @@
+at 0 0x1c4
+victory standard
+
+at 0 0x1c5
+loss standard
+
+at 0 0x226
+rumours {}
+
+# seer's hut at 24, 33, 0
+at 0 0x1e3a1
+seer
+    wants artifacts hourglass_of_the_evil_hour
+    reward experience 20000
+
+# seer's hut at 63, 26, 0
+at 0 0x1e470
+seer
+    wants artifacts legs_of_legion
+    reward resource 5000 gold
+
+# Pandora's box at 55, 50, 0
+at 0 0x1e707
+box
+    spells scuttle_boat, visions, disguise, quicksand, fire_wall, ice_bolt, lightning_bolt, death_ripple, protection_from_air, precision, weakness, disrupting_ray, fortune, blind, remove_obstacle
+
+# Pandora's box at 26, 31, 0
+at 0 0x1e78f
+box
+    spells sacrifice, fire_elemental, inferno, armageddon, fire_shield, slayer, frenzy, berserk, land_mine, fireball, misfortune, visions, fire_wall, blind, magic_arrow, protection_from_fire, curse, bloodlust
+
+# Pandora's box at 60, 5, 0
+at 0 0x1e860
+box
+    creatures 15 power_lich
+
+# Pandora's box at 56, 91, 0
+at 0 0x1e924
+box
+    creatures 35 mummy
+
+# quest guard at 12, 80, 0
+at 0 0x2254a
+quest_guard
+    wants artifacts clover_of_fortune, ring_of_infinite_gems, legs_of_legion
+
+# seer's hut at 66, 64, 0
+at 0 0x23a56
+seer
+    wants artifacts bow_of_elven_cherrywood
+    reward resource 15000 gold
+
+# seer's hut at 47, 67, 0
+at 0 0x2502e
+seer
+    wants artifacts helm_of_the_alabaster_unicorn
+    reward creatures 35 wolf_raider
+
+# Pandora's box at 58, 75, 0
+at 0 0x2547c
+box
+    creatures 25 evil_eye
+
+# quest guard at 35, 96, 0
+at 0 0x256f0
+quest_guard
+    wants level 11
+    proposal "This gold mine is very dangerous inside.  The guards eye you dubiously but agree to let you by when you have achieved the experience level 11."
+    progress "The guards here simply will not permit anyone below level 11 to pass."
+
+at 0 0x25d47
+timed_events {
+    event "Intro" day 1 for all humans
+        message "The king has suddenly died without having designated an heir.  He leaves seven sons, all the same age and each born from a different wife in the late king's harem.  Each son feels entitled to the throne, and there is no love lost between them.  Their rivalry has quickly heated up to a battler age as the princes gather their supporters and rally them to their causes. The kingdom will surely fragment if the issue of the succession is not decided soon."
+}

@@ -1,0 +1,17 @@
+at 0 0x15f
+victory standard
+
+at 0 0x160
+loss standard
+
+at 0 0x1aa
+rumours {}
+
+# seer's hut at 18, 11, 0
+at 0 0x967d
+seer
+    wants level 10
+    reward creatures 20 diamond_golem
+
+at 0 0xc6d4
+timed_events {}

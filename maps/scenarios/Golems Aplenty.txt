@@ -1,0 +1,67 @@
+at 0 0x1cd
+victory standard
+
+at 0 0x1ce
+loss standard
+
+at 0 0x227
+rumours {}
+
+# event at 2, 69, 0
+at 0 0x1a380
+event for all computers once
+    message "In a small clearing you find a group of immobile Golems.  As you approach, they come to life and join your army."
+    creatures 40 gold_golem
+
+# event at 40, 71, 0
+at 0 0x1a8cb
+event for all computers once
+    message "In a small clearing you find a group of immobile Golems.  As you approach, they come to life and join your army."
+    creatures 25 diamond_golem, 30 gold_golem
+
+# event at 65, 69, 0
+at 0 0x1ab76
+event for all computers once
+    message "In a small clearing you find a group of immobile Golems.  As you approach, they come to life and join your army."
+    creatures 70 iron_golem
+
+# event at 19, 47, 0
+at 0 0x1b1fe
+event for all once
+    message "In a small clearing you find a group of immobile Golems.  As you approach, they come to life and join your army."
+    creatures 30 gold_golem
+
+# event at 65, 47, 0
+at 0 0x1b365
+event for all computers once
+    message "In a small clearing you find a group of immobile Golems.  As you approach, they come to life and join your army."
+    creatures 30 gold_golem
+
+# event at 1, 48, 0
+at 0 0x1b69d
+event for all once
+    message "In a small clearing you find a group of immobile Golems.  As you approach, they come to life and join your army."
+    creatures 30 gold_golem
+
+# monster at 34, 45, 0
+at 0 0x1c40c
+monster 0 savage never_flees
+    identifier 1453593703
+    message "Looks like not all the wizards have left the area.  Some have been left behind; it seems to guard this university."
+
+# sign at 35, 46, 0
+at 0 0x1c4b8
+sign "Edmin's University - Come learn how to construct your own golem!"
+
+at 0 0x1e5d9
+timed_events {
+    event "Wizards to the South." day 1 for all humans
+        message "The wizards to the south are gone (probably tired of the fighting going on to the north of them).  It's time to take what they left behind and use it to defeat the other lords at war with you."
+    event "Hidden caches?" day 7 for all humans
+        message "Rumors have it the wizards to the south had hidden caches of inactive golems they planned to use, but never did.  Finding them might be helpful, if they actually exist."
+    event "1001 ways to use a rusted golem." day 20 for all humans computers
+        gives 200 gold
+        message "You find an old dusty book in the cellar entitled \"1001 ways to use a rusty golem\". After reading the table of contents you decide its junk and sell it to a passing antique merchant for a couple hundred gold."
+    event "Rusted golems for sale." day 30 for all humans computers
+        message "A traveling merchant offers to sell you a thousand rusted golems, but you refuse.  What would you do with a thousand rusted golems anyway?"
+}

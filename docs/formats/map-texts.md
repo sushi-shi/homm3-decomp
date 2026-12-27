@@ -7,6 +7,8 @@ campaign says what happens, and what the game does with them.
 
 ## The text form
 
+The texts of all maps and campaigns of Complete are in [maps](../../maps/README.md).
+
 `homm3-oracle` writes the records as text and turns the text into the same bytes again:
 
     homm3-oracle texts Maps/Name.h3m > name.txt                    a map

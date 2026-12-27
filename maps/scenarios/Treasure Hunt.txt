@@ -1,0 +1,212 @@
+at 0 0x13f
+victory all_mines
+
+at 0 0x142
+loss standard
+
+at 0 0x18c
+rumours {}
+
+# quest guard at 44, 21, 0
+at 0 0xe0e1
+quest_guard
+    wants level 7
+
+# quest guard at 21, 25, 0
+at 0 0xe102
+quest_guard
+    wants resources 42 sulfur
+
+# quest guard at 30, 41, 0
+at 0 0xe13b
+quest_guard
+    wants resources 45 ore
+
+# quest guard at 54, 42, 0
+at 0 0xe174
+quest_guard
+    wants resources 63 ore
+
+# quest guard at 38, 16, 0
+at 0 0xe259
+quest_guard
+    wants artifacts breastplate_of_petrified_wood
+
+# monster at 6, 65, 0
+at 0 0xe285
+monster 0 savage never_flees never_grows
+    identifier 3187287386
+    message ""
+    artifact arms_of_legion
+
+# quest guard at 36, 26, 0
+at 0 0xe2bf
+quest_guard
+    wants level 5
+
+# monster at 11, 42, 0
+at 0 0xe2e0
+monster 0 savage never_flees
+    identifier 3187287390
+    message ""
+    artifact boots_of_speed
+
+# quest guard at 45, 27, 0
+at 0 0xe4ce
+quest_guard
+    wants primary 6 defense
+
+# quest guard at 61, 30, 0
+at 0 0xe50f
+quest_guard
+    wants primary 7 power
+
+# quest guard at 43, 35, 0
+at 0 0xeb95
+quest_guard
+    wants resources 49 crystal
+
+# quest guard at 31, 58, 0
+at 0 0xf29c
+quest_guard
+    wants level 5
+
+# quest guard at 46, 54, 0
+at 0 0xf305
+quest_guard
+    wants resources 27 crystal
+
+# quest guard at 47, 39, 0
+at 0 0xfb97
+quest_guard
+    wants resources 75 mercury
+
+# monster at 38, 51, 0
+at 0 0x10264
+monster 0 savage never_flees
+    identifier 3187287395
+    message ""
+    artifact clover_of_fortune
+
+# monster at 22, 54, 0
+at 0 0x102f2
+monster 0 savage never_flees
+    identifier 3187287384
+    message ""
+    artifact breastplate_of_petrified_wood
+
+# monster at 5, 50, 0
+at 0 0x10680
+monster 0 savage never_grows
+    identifier 3187287387
+    message ""
+    artifact torso_of_legion
+
+# quest guard at 61, 48, 0
+at 0 0x1095c
+quest_guard
+    wants artifacts pendant_of_second_sight
+
+# monster at 41, 69, 0
+at 0 0x110cc
+monster 0 savage never_flees never_grows
+    identifier 3187287389
+    message ""
+    artifact head_of_legion
+
+# quest guard at 23, 37, 0
+at 0 0x13fb8
+quest_guard
+    wants artifacts loins_of_legion
+
+# quest guard at 50, 56, 0
+at 0 0x14011
+quest_guard
+    wants defeated_monster 3969349332
+
+# quest guard at 33, 38, 0
+at 0 0x14032
+quest_guard
+    wants defeated_monster 129790668
+
+# quest guard at 58, 14, 0
+at 0 0x140d4
+quest_guard
+    wants resources 56 wood
+
+# monster at 10, 25, 0
+at 0 0x1410d
+monster 0 savage never_flees
+    identifier 3187287391
+    message ""
+    artifact pendant_of_second_sight
+
+# quest guard at 59, 67, 0
+at 0 0x141f3
+quest_guard
+    wants primary 7 knowledge
+
+# monster at 30, 25, 0
+at 0 0x1425c
+monster 0 aggressive never_flees
+    identifier 129790668
+    message ""
+    gives 11 wood, 11 mercury, 11 ore, 11 sulfur, 11 crystal, 11 gems
+
+# quest guard at 24, 52, 0
+at 0 0x143c2
+quest_guard
+    wants resources 62 ore
+
+# quest guard at 44, 42, 0
+at 0 0x14470
+quest_guard
+    wants artifacts clover_of_fortune
+
+# monster at 42, 1, 0
+at 0 0x145a0
+monster 0 savage never_flees never_grows
+    identifier 3951849375
+    message ""
+    artifact legs_of_legion
+
+# monster at 22, 10, 0
+at 0 0x149c3
+monster 0 savage never_flees
+    identifier 1710069996
+    message ""
+    artifact pendant_of_negativity
+
+# monster at 42, 52, 0
+at 0 0x14a45
+monster 0 savage never_flees
+    identifier 129790656
+    message ""
+    artifact pendant_of_death
+
+# quest guard at 58, 32, 0
+at 0 0x14ac4
+quest_guard
+    wants level 9
+
+# monster at 42, 30, 0
+at 0 0x14b93
+monster 0 savage never_flees
+    identifier 3694785574
+    message ""
+    artifact titans_gladius
+
+# monster at 3, 4, 0
+at 0 0x14bf1
+monster 0 savage never_flees
+    identifier 3581579796
+    message ""
+    artifact loins_of_legion
+
+at 0 0x14c2b
+timed_events {
+    event "Day One" day 1 for all humans
+        message "You have finally reached your destination. This island is where you must prove you are worthy to become a leader and take your father's place in his kingdom. Your assigned quest seems rather simple. Go to the monster-infested island of Glak and claim all of the mines in your father's name. "
+    event "Day 1b" day 1 for all humans
+        message "You thought that there would be some turmoil on the way but it was all smooth sailing. Maybe they've got something up their sleeve. You laugh as you poke your fathers flag in the dirt in front of you as you gaze at the sleepy quiet isle. This should take a week at most."
+}

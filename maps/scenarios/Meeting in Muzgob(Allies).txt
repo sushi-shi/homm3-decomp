@@ -1,0 +1,35 @@
+at 0 0x1cf
+victory standard
+
+at 0 0x1d0
+loss standard
+
+at 0 0x222
+rumours {}
+
+# seer's hut at 42, 14, 0
+at 0 0x1d723
+seer
+    wants resources 50 wood, 25 mercury, 50 ore, 25 sulfur, 25 crystal, 25 gems, 10000 gold
+    reward spell dimension_door
+
+# seer's hut at 91, 84, 0
+at 0 0x1e057
+seer
+    wants level 21
+    reward creatures 400 pikeman
+
+# seer's hut at 38, 71, 0
+at 0 0x1e70f
+seer
+    wants primary 15 knowledge
+    reward creatures 25 cyclops_king
+
+# seer's hut at 24, 52, 0
+at 0 0x1e78c
+seer
+    wants creatures 50 cyclops_king
+    reward artifact titans_gladius
+
+at 0 0x25064
+timed_events {}

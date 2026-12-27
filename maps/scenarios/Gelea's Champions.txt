@@ -1,0 +1,89 @@
+at 0 0x16d
+victory standard
+
+at 0 0x16e
+loss standard
+
+at 0 0x1b8
+rumours {}
+
+# event at 56, 26, 0
+at 0 0x1c9e7
+event for red, blue, tan, orange, pink once
+    message "Kneeling next to the water, you pray and receive a blessing from the sprirts of the water."
+    luck 1
+
+# event at 62, 71, 0
+at 0 0x1cab8
+event for all once
+    message "A small encampment can be seen that appears to be watching over the lonely obelisk that resides on the peninsula to the west."
+
+# event at 51, 58, 0
+at 0 0x1cb88
+event for red, blue, tan, orange, pink once
+    message "Sitting at the water's edge is a woman who is crying.  She tells you a tale of a lost child and the evil abductors who stole her.  You swear revenge and feel even more enraged at the senseless invasion of your world."
+    morale 1
+
+# event at 51, 10, 0
+at 0 0x1ccb3
+event for red, blue, tan, orange, pink once
+    message "The still waters of the northern sea part momentarily to wash up an old man.  Lords of Light!!!  It's the vassal of your father.  Those evil invaders have slain the best friend you ever had.  "
+
+# event at 38, 15, 0
+at 0 0x1cdc6
+event for red, blue, tan, orange, pink once
+    message "As you approach the grove of trees, several armed men jump out and attack you.  \"STAND AND DELIVER!!!\" one yells."
+    guards 10 archer, 10 archer, 10 archer
+
+# event at 12, 51, 0
+at 0 0x1cea6
+event for red, blue, tan, orange, pink once
+    message "As your army marches towards it's destiny, you notice an odd person shambling about in the same direction as you.  When you ask where he is going, he ignores you, mumbling something about meeting evil face to face."
+
+# event at 22, 25, 0
+at 0 0x1d0d6
+event for red, blue, tan, orange, pink once
+    message "Half buried in the swamp is an old royal carriage that appears to have been here for some time.  You search it and find that there is a small amount of gold and jewels still inside.  Obviously whatever thieves robbed it failed to capture the treasures they sought."
+    gives 2 gems, 500 gold
+
+# event at 28, 58, 0
+at 0 0x1da25
+event for red, blue, tan, orange, pink once
+    message "Hiding in the rocks are several ruffians.  Some of whom wish to join you.  The rest are out to get you, no matter the cost."
+    guards 20 hobgoblin, 10 orc
+    creatures 20 rogue
+
+# event at 10, 37, 0
+at 0 0x1f6f2
+event for red, blue, tan, orange, pink once
+    message "You stop to train your troops and find the training manueuvers quite useful."
+    experience 250
+
+# event at 53, 52, 0
+at 0 0x1f941
+event for red, blue, tan, orange, pink once
+    message "You stop to train your troops and find the training manueuvers quite useful."
+    experience 250
+
+# sign at 27, 33, 1
+at 0 0x207ee
+sign "Mondo's Boats . . . Members Only!"
+
+# ocean bottle at 25, 38, 1
+at 0 0x21f26
+sign "There is a whirlpool that leads to another world."
+
+# event at 2, 4, 1
+at 0 0x243d1
+event for red, blue, tan, orange, pink computers once
+    message "As you approach the whirlpool that should lead back to your world, you see a ship cresting the waves and it is flying a flag with a grinning skull and crossed swords."
+    guards none, none, none, 100 rogue, 50 sharpshooter
+
+at 0 0x24573
+timed_events {
+    event "Opening Text" day 1 for red, blue, tan, orange, pink humans
+        message "For aeons your kingdom has been at the whims and mercy of the people from Shadoor, a world much like your own, but with vastly different sensibilities.  They have treated your people with nothing but comtempt and you have had enough.  There is another king here in Gelea who wishes to conquer the Shadoor just as much as you do, but he is simply out for conquest.  You, on the other hand, want pure and simple revenge.  You cannot allow the Shadoor to defeat you, nor can you allow your rival to take over as well.  To this end, you are forced to conquer all, else you live out your days as a slave.  A slave you shall be no longer."
+    event "Gifts" day 1 every 28 for red, blue, tan, orange, pink humans
+        gives 5 wood, 5 mercury, 5 ore, 5 sulfur, 5 crystal, 5 gems, 5000 gold
+        message "To aid you in your cause, the people have contributed what they could."
+}

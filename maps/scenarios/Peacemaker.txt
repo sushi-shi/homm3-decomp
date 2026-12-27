@@ -1,0 +1,47 @@
+at 0 0x109
+victory capture_town at 34, 37, 0 computers
+
+at 0 0x10f
+loss last_day 112
+
+at 0 0x142
+rumours {
+    rumour "Island rumors" "The Islands hold the keys to crack the elven barriers."
+    rumour "Orcs" "There are orcs in the forest who will join you in your fight against the elves."
+}
+
+# ocean bottle at 8, 27, 0
+at 0 0xe221
+sign "The islands are the key."
+
+# ocean bottle at 69, 57, 0
+at 0 0xe24d
+sign "The Islands are the key."
+
+# monster at 24, 45, 0
+at 0 0xe47b
+monster 0 compliant
+    message "The orcs willingly join your fight against the elves."
+
+# monster at 42, 25, 0
+at 0 0xea16
+monster 50 compliant never_grows
+    message "The orcs willingly join your fight against the elves."
+
+# monster at 49, 35, 0
+at 0 0x10237
+monster 50 compliant never_grows
+    message "The orcs willingly join your fight against the elves."
+
+at 0 0x10be6
+timed_events {
+    event "Elven nation massing." day 1 for all humans
+        message "The Elves have sent out for reinforcements, and you estimate four months before a horde of angry wood elves will arrive and rally around Sharath.  Sharath must fall before this time."
+    event "Other lords." day 2 for all humans
+        message "You send a message to the other lords that it might be prudent to team up and fight Sharath, you eagerly await their reply."
+    event "Reply." day 5 for all humans
+        message "The other lords' reply is less then enthusiastic, they all feel they can defeat each other as well as the elves.  Oh well, looks like you're on your own."
+    event "Extra resources." day 7 every 7 for all humans
+        gives 2000 gold
+        message "Rich patrons from over seas send you gold to help your cause."
+}
