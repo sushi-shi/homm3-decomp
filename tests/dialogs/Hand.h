@@ -116,24 +116,22 @@ public:
         SDL_PushEvent(&event);
     }
 
-    void text(const char* utf8)
+    void text(const std::string& utf8)
     {
         SDL_Event event{};
         event.type = SDL_EVENT_TEXT_INPUT;
         event.text.windowID = m_id;
-        event.text.text = utf8;
+        event.text.text = kept(utf8);
         SDL_PushEvent(&event);
     }
 
     // A file let go over the window.
     void drop(const std::string& path)
     {
-        // The event keeps no copy of it.
-        m_dropped.push_back(path);
         SDL_Event event{};
         event.type = SDL_EVENT_DROP_FILE;
         event.drop.windowID = m_id;
-        event.drop.data = m_dropped.back().c_str();
+        event.drop.data = kept(path);
         SDL_PushEvent(&event);
     }
 
@@ -166,13 +164,20 @@ public:
     const std::string& clipboard() override { return m_window.clipboard(); }
 
 private:
+    // An event has no copy of its text.
+    const char* kept(const std::string& text)
+    {
+        m_texts.push_back(text);
+        return m_texts.back().c_str();
+    }
+
     dialogs::WindowPainter& m_window;
     std::string m_folder;
     i32 m_patience;
     SDL_WindowID m_id;
     SDL_FPoint m_at{};
     std::deque<std::function<void()>> m_steps;
-    std::deque<std::string> m_dropped;
+    std::deque<std::string> m_texts;
     i32 m_pictures = 0;
 };
 

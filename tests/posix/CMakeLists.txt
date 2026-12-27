@@ -21,7 +21,7 @@ if(HOMM3_PLATFORM STREQUAL "Web")
       --python "${Python3_EXECUTABLE}"
       --replays "${CMAKE_CURRENT_SOURCE_DIR}/replay" --work "${CMAKE_CURRENT_BINARY_DIR}/browser"
       --languages "${HOMM3_LANGUAGES}" --reference "${HOMM3_WEB_REFERENCE}")
-  set_tests_properties(browser PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" TIMEOUT 3600)
+  set_tests_properties(browser PROPERTIES SKIP_REGULAR_EXPRESSION "skipped:" RESOURCE_LOCK browser TIMEOUT 3600)
   return()
 endif()
 
