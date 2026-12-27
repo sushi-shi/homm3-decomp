@@ -220,8 +220,8 @@ They are the same programs with the same windows.
   have words.
 - **Open** shows "My maps", what you saved in the browser, and "[Installed maps]".
   "From this computer..." chooses a file of the computer, and a file can be
-  dropped on the page. Both open a copy among your maps. The file on the computer
-  stays as it is.
+  dropped on the page. Both open a copy among your maps, and the editor asks before
+  that replaces another file. The file on the computer stays as it is.
 - **Save** keeps the file in the browser, where the game's page finds it at once.
   "Save and download" in "Save As" gives the computer a copy as well. The files
   stay until you clear the site's data in the browser. The page has no other way
@@ -237,8 +237,8 @@ They are the same programs with the same windows.
   another computer has none, and there each map editor writes the autosave.
 
 The map editor reads 31 MB of the installed game before its window is there, the
-campaign editor 13 MB. On a server on the same computer that took half a second
-to one and a half in a headless Chromium.
+campaign editor 13 MB. With the server on the same computer that takes about half a
+second in a headless Chromium, and up to three on a busy one.
 
 ### Tests in the browser
 
