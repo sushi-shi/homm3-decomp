@@ -31,3 +31,4 @@ add_library(EditorDialogsTowns STATIC
   src/Editor/WitchHutPropsDlg.cpp)
 homm3_game_cpp(EditorDialogsTowns)
 target_link_libraries(EditorDialogsTowns PUBLIC EditorDialogsHeroes PRIVATE EditorModel ResourceManager)
+include(tests/editor/dialogs_towns.cmake)

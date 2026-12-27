@@ -341,6 +341,33 @@ Run them with `ctest -R editor_map`. All but the first need `HOMM3_DATA`.
 The notes and the text exports have not been compared with those of the
 original program.
 
+## The dialogs of towns, dwellings and small objects
+
+`EditorDialogsTowns` ([DialogsTowns.cmake](../src/Editor/DialogsTowns.cmake))
+has the properties of towns with their timed events, random dwellings, mines
+and all else that a player can flag, garrisons, abandoned mines, the Grail,
+shrines, signs and bottles, witch huts and scholars. The sheet of a map's own
+timed events is there too, because a town's event has the same pages.
+
+| Test | What it checks |
+| --- | --- |
+| `editor_dialogs_towns_unchanged` | OK in every dialog of these objects, after a look at each page and each timed event, leaves the 160 maps and the 113 of the campaigns as they were. |
+| `editor_dialogs_towns_rewritten` | One thing is changed in each object, which changes that many bytes of the map, and changed back, which gives the map's own bytes. |
+| `editor_dialogs_towns_edits` | A scripted player changes each kind of field, once with Cancel and once with OK. |
+| `editor_dialogs_towns_captions` | Every text in these dialogs fits, for all these objects. |
+
+`homm3_editor_dialogs_towns pictures FOLDER` writes a picture of each dialog
+and page with what a map has in it.
+
+Three things differ from the original:
+
+- The garrison page of a town keeps a reference to the army it shows. The
+  original's led into memory that was freed if the visiting hero was edited
+  before the page first opened. Here it is the army of the map as it was.
+- The page of an event's resources has no frame. The original's was behind the
+  panel, which has the same size.
+- The message that no hero is left comes without a beep.
+
 ## Settings
 
 The options stay where the game keeps its own, in `registry.reg` of the
