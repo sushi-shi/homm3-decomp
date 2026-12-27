@@ -11,15 +11,15 @@ game's own code therefore names its integers by size. The names come from
 | `intptr_t`, `uintptr_t` | a number that can also hold a pointer |
 | `size_t` | a size in memory, or a position from `std::string::find` |
 | `char` | text |
-| `DWORD`, `LONG`, `WPARAM`, `LPARAM` ... | values that Windows, DirectX or MFC defines |
+| `DWORD`, `LONG` ... | values that Windows or DirectX defines |
 | `uLongf` | sizes for zlib |
 
 Files and network messages use the fixed sizes only. `size_t` and
 `intptr_t` change with the target and must not appear in them. Print `i32`
 with `%d` and `u32` with `%u`.
 
-The original types remain where another interface fixes them: `afx_msg`
-handlers, functions with a Windows calling convention, and `vendor/`.
+The original types remain where another interface fixes them: functions with a
+Windows calling convention, and `vendor/`.
 
 ## Converting code
 
@@ -98,10 +98,8 @@ leave gaps. All 2,070 `sizeof` expressions of the game were compared between
 the two builds. Those that differ are array lengths, a record's own memory
 and the records above.
 
-Places that still assume 32 bits, in the editors' old sources and the texts:
+Places that still assume 32 bits:
 
-- The editors pass pointers through `LPARAM` and `MAKEINTRESOURCE`, which
-  the headers of Visual C++ 6.0 define with 32 bits.
 - The English text `random_map.description` in
   [messages.def](../locales/messages.def) prints the seed, an `i32`, with
   `%ld`. A language pack repeats the English texts it was made for, and the

@@ -21,7 +21,7 @@ builds the original editors.
 ## Layering
 
 ```text
-include/Platform/            the interface that the game and the resource manager call
+include/Platform/            the interface that the game, the resource manager and the editors call
 include/text_compare.h       the order of names and texts without regard to case
 
 src/Platform/                that interface for the game (C++17): the window, clock, files, sound and movies

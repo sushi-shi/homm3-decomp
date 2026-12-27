@@ -19,6 +19,6 @@ reads the field.
 | Where do the editors get their pictures and words? | [The map editor and the campaign editor](editors.md) |
 | How do I run the campaign editor, and what is different from the original? | [The campaign editor](editors.md#the-campaign-editor) |
 | How are the editors' dialogs made, without MFC? | [The editors' dialogs](dialogs.md) |
-| What does the rewritten map editor do so far, and what is tested? | [The map editor](editors.md#the-map-editor) |
+| What is different in the map editor from the original, and what is tested? | [The map editor](editors.md#the-map-editor) |
 
 The [project README](../README.md) covers building and running the game.
