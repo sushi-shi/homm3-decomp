@@ -498,7 +498,7 @@ files and the saved options. It opens no window and asks no questions.
    |   GUIGameObject   objects drawn into a 16-bit picture   |
    |   EditorData      the start: archives, texts, tables    |
    +---------------------------------------------------------+
-     GameRules (the game's own objects)  ResourceManager  Platform
+     GameTables, GameRules (the game's own objects)  ResourceManager  Platform
 ```
 
 - [EditorData.h](../include/Editor/EditorData.h) starts it:
@@ -516,9 +516,10 @@ files and the saved options. It opens no window and asks no questions.
   [picture in memory](../include/Editor/T16bppBitmap.h) with 5 bits a
   colour. The check mark of customized objects is a picture in the original
   program; `setCheckMarks` takes it.
-- `GameRules` ([src/Game/CMakeLists.txt](../src/Game/CMakeLists.txt)) are the
-  tables, the gzip streams and the random map generator that the game and the
-  editor share. Both link the same objects.
+- `GameTables` ([src/Game/CMakeLists.txt](../src/Game/CMakeLists.txt)) are the
+  tables and the gzip streams that the game and both editors share, and
+  `GameRules` the random map generator, which only the campaign editor lacks.
+  All link the same objects.
 - A saved map is written beside the old file and then takes its place, as MFC
   does it. A save that fails leaves the old file.
 

@@ -33,11 +33,8 @@ add_library(CampaignWindows STATIC
   ../Editor/PrimarySkillTraits.cpp
   ../Editor/SkillMasteryTraits.cpp
   ../Editor/TownTypeTraits.cpp
-  ../Game/artifact.cpp
   ../Game/campaignmovie.cpp
   ../Game/campaignmusic.cpp
-  ../Game/creaturetype.cpp
-  ../Game/spelldefs.cpp
   CampaignEditor.cpp)
 homm3_game_cpp(CampaignWindows)
 target_link_libraries(CampaignWindows

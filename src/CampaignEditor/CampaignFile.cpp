@@ -3,10 +3,6 @@
 // or is written back, and the file of a campaign's texts.
 #include "CampaignEditor/common.h"
 
-#include <errno.h>
-#include <stdio.h>
-#include <string.h>
-
 #include <algorithm>
 #include <sstream>
 
@@ -23,8 +19,6 @@
 #include "CampaignEditor/CampaignFile.h"
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/Town.h"
-#include "Platform/File.h"
-#include "Platform/Folder.h"
 
 namespace {
 // One gzip member of a file, or plain bytes. A damaged header or map can ask
@@ -151,30 +145,6 @@ enum {
     kNumFileVersions = sizeof(kFileVersions) / sizeof(kFileVersions[0]),
     kCurrentFileVersion = CAMPAIGN_FORMAT_SOD
 };
-
-string readFile(const string& pathName)
-{
-    FILE* pFile = platform::openFile(pathName.c_str(), "rb");
-    if (pFile == NULL)
-        throw TFileFailure(pathName, errno);
-    string data;
-    char buffer[4096];
-    size_t count;
-    while ((count = fread(buffer, 1, sizeof(buffer), pFile)) > 0)
-        data.append(buffer, count);
-    bool bRead = ferror(pFile) == 0;
-    i32 error = errno;
-    fclose(pFile);
-    if (!bRead)
-        throw TFileFailure(pathName, error);
-    return data;
-}
-
-void writeFile(const string& pathName, const string& data)
-{
-    if (!platform::writeWholeFile(pathName.c_str(), data))
-        throw TFileFailure(pathName, errno);
-}
 
 TGzDeflatedScenarioMap::TGzDeflatedScenarioMap(const string& fileName, const string& data, i32 campaignVersion,
                                                bool bAnyVersion)
@@ -546,10 +516,6 @@ void TScenarioRecord::write(TRawOStream& oStream, i32 version) const
     m_crossover.write(oStream, version);
     optionsWriter.write(m_pStartingOptions.get(), oStream, version);
 }
-}
-
-TFileFailure::TFileFailure(const string& pathName, i32 error) : TRuntimeError(pathName + ": " + strerror(error))
-{
 }
 
 TCampaignDocLoadFailure::TCampaignDocLoadFailure() : TRuntimeError(kInvalidCampaignFileStr)
