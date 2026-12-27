@@ -217,12 +217,15 @@
       # Linux build's FFmpeg, with only what the game plays: Smacker and Bink
       # movies with their sound, and the MP3 music. Both MP3 decoders are kept
       # so that the game gets the same one as on Linux, the first of the list.
-      # `tools` names the cross compiler and its companions.
-      smallFfmpeg = { pname, nativeBuildInputs, tools, targetOs, arch, environment ? "" }:
+      # `tools` names the cross compiler and its companions. `assembly` takes
+      # the decoders' x86 code, which Linux's FFmpeg uses too: the portable C
+      # code rounds a sound sample one step differently at times.
+      smallFfmpeg = { pname, nativeBuildInputs, tools, targetOs, arch, environment ? "", assembly ? false }:
         pkgs.stdenv.mkDerivation {
           inherit pname;
           inherit (pkgs.ffmpeg-headless) version src;
-          nativeBuildInputs = [ pkgs.gnumake pkgs.perl pkgs.pkg-config ] ++ nativeBuildInputs;
+          nativeBuildInputs = [ pkgs.gnumake pkgs.perl pkgs.pkg-config ] ++ nativeBuildInputs
+            ++ pkgs.lib.optional assembly pkgs.nasm;
           configurePhase = ''
             runHook preConfigure
             ${environment}./configure \
@@ -231,10 +234,10 @@
               --host-cc="$CC" \
               --target-os=${targetOs} --arch=${arch} --enable-cross-compile \
               --disable-everything --disable-programs --disable-doc --disable-debug \
-              --disable-network --disable-autodetect --disable-asm \
+              --disable-network --disable-autodetect ${if assembly then "" else "--disable-asm --disable-runtime-cpudetect"} \
               --disable-avdevice --disable-avfilter --disable-swscale \
               --disable-pthreads --disable-w32threads --disable-os2threads \
-              --disable-iconv --disable-runtime-cpudetect \
+              --disable-iconv \
               --enable-static --disable-shared \
               --enable-avcodec --enable-avformat --enable-avutil --enable-swresample \
               --enable-demuxer=smacker,bink,mp3 \
@@ -393,6 +396,7 @@
         tools = "--cc=x86_64-w64-mingw32-clang --cxx=x86_64-w64-mingw32-clang++ --ar=llvm-ar --ranlib=llvm-ranlib --nm=llvm-nm --strip=llvm-strip --windres=x86_64-w64-mingw32-windres";
         targetOs = "mingw32";
         arch = "x86_64";
+        assembly = true;
       };
       windows = pkgs.stdenvNoCC.mkDerivation {
         pname = "heroes3-windows";
