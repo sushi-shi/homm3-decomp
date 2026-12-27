@@ -11,6 +11,7 @@ add_library(EditorDialogsTowns STATIC
   src/Editor/FlaggablePropsDlg.cpp
   src/Editor/GarrisonPropsDlg.cpp
   src/Editor/HolyGrailPropsDlg.cpp
+  src/Editor/RandomGeneratorPropsDlg.cpp
   src/Editor/ScholarPropsDlg.cpp
   src/Editor/ShrinePropsDlg.cpp
   src/Editor/SignPropsDlg.cpp
