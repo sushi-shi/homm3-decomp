@@ -148,12 +148,17 @@ void checkPaths()
           "one that takes the place of another");
     check(access((whole + ".new").c_str(), F_OK) != 0, "nothing is left beside it");
     const std::string link = root + "/Data/link";
-    struct stat kept;
-    check(chmod(whole.c_str(), 0600) == 0 && symlink("../twins/whole", link.c_str()) == 0
-              && platform::writeWholeFile(link.c_str(), "linked") && isSaved("linked")
-              && lstat(link.c_str(), &kept) == 0 && S_ISLNK(kept.st_mode) && stat(whole.c_str(), &kept) == 0
-              && (kept.st_mode & 0777) == 0600,
-          "a link and the permissions stay");
+    using std::filesystem::perms;
+    std::filesystem::permissions(whole, perms::owner_read | perms::owner_write);
+    const perms kept = std::filesystem::status(whole).permissions();
+    check(platform::writeWholeFile(whole.c_str(), "again") && std::filesystem::status(whole).permissions() == kept,
+          "the permissions stay");
+    // On Windows a user may need a right to make links.
+    std::error_code refused;
+    std::filesystem::create_symlink("../twins/whole", link, refused);
+    if (!refused)
+        check(platform::writeWholeFile(link.c_str(), "linked") && isSaved("linked") && std::filesystem::is_symlink(link),
+              "a link stays, and the file that it names is written");
     check(platform::writeWholeFile(whole.c_str(), std::string("2\0nd", 4)), "the second text again");
     mkdir((whole + ".new").c_str(), 0700);
     check(!platform::writeWholeFile(whole.c_str(), "third") && errno == EISDIR && isSaved(std::string("2\0nd", 4)),
