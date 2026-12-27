@@ -9,6 +9,11 @@ endif()
 add_library(EditorDialogsEvents STATIC
   src/Editor/ArtifactPropsGeneralPage.cpp
   src/Editor/ArtifactPropsSheet.cpp
+  src/Editor/BlackBoxPropsContentsPage.cpp
+  src/Editor/BlackBoxPropsGeneralPage.cpp
+  src/Editor/BlackBoxPropsSheet.cpp
+  src/Editor/EventPropsGeneralPage.cpp
+  src/Editor/EventPropsSheet.cpp
   src/Editor/MonsterPropsGeneralPage.cpp
   src/Editor/MonsterPropsSheet.cpp
   src/Editor/MonsterPropsTreasurePage.cpp
