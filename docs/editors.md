@@ -511,6 +511,7 @@ original's command goes by that alone, so it marks the map as changed.
 | --- | --- |
 | `editor_dialogs_specs_unchanged` | OK leaves the 160 maps and the 113 of the campaigns as they were, after a look at every page, player and panel, and OK in every rumor, every timed event and the definition of a hero. There is one exception, Lord Haart. |
 | `editor_dialogs_specs_rewritten` | One thing is changed on each page that has something to change, for every player, rumor and event. That changes as many bytes of the map, and changed back it has its own bytes. |
+| `editor_dialogs_specs_reshaped` | After a look at every page each map is made one of Shadow of Death and loses its underground or gets one. It then comes back the same from its file. |
 | `editor_dialogs_specs_edits` | A scripted player changes everything on each page and sets each of the eleven victory and three loss conditions, once with Cancel and once with OK. Each map is then loaded from its file. |
 | `editor_dialogs_specs_captions` | Every text fits, for all these maps. |
 

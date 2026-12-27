@@ -14,7 +14,7 @@ homm3_game_cpp(homm3_editor_dialogs_specs)
 target_link_libraries(homm3_editor_dialogs_specs PRIVATE EditorDialogsSpecs EditorModel DialogPainter
   ResourceManager zlib)
 
-foreach(name unchanged rewritten edits captions)
+foreach(name unchanged rewritten reshaped edits captions)
   add_test(NAME editor_dialogs_specs_${name} COMMAND homm3_editor_dialogs_specs ${name})
   set(environment
     "HOMM3_DATA=${HOMM3_DATA}"

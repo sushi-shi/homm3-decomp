@@ -1,7 +1,7 @@
 // The tests of the map editor's sheet of the map's specifications
 // (docs/editors.md), on the maps of the installed game:
 //
-//     homm3_editor_dialogs_specs unchanged | rewritten | edits | captions
+//     homm3_editor_dialogs_specs unchanged | rewritten | reshaped | edits | captions
 //     homm3_editor_dialogs_specs pictures FOLDER
 //
 // The last one is no test: it writes pictures to look at.

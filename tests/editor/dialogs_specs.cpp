@@ -9,6 +9,7 @@
 #include "Dialogs/WindowPainter.h"
 #include "text_compare.h"
 #include "Editor/MapDoc.h"
+#include "Editor/MapFile.h"
 #include "Editor/MapSpecsSheet.h"
 #include "Editor/Resources.h"
 #include "Editor/TimedEvent.h"
@@ -436,6 +437,52 @@ void rewritten()
     std::printf("%6d bytes changed and changed back\n", changes);
 }
 
+// --- Every map in another shape ------------------------------------------------------
+
+// A player whose towns and heroes went with the underground, and who stays
+// (TMapSpecsPlayerSpecsPage::onOK). When the map is loaded again nobody can play
+// that colour.
+bool hasLostPlayer(const TGameMap& map)
+{
+    for (i32 player = 0; player < kNumPlayers; ++player)
+        if (map.getPlayers()[player].getBPresent() != map.isPlayerPresent(TPlayer(player)))
+            return true;
+    return false;
+}
+
+// Makes each map one of Shadow of Death and takes or adds the underground, after
+// a look at every page, so that each writes what it had read from the map as it
+// was. The map must be the same when it comes back from its file.
+void reshaped()
+{
+    Player script;
+    Desktop desktop(script, kMapEditorResources);
+    Walk walk(script, [](Dialog&, Dialog&) {});
+    i32 deleted = 0;
+    i32 lost = 0;
+    forEachMap([&](const std::string& name, TGameMap& map) {
+        const bool wasTwoLayer = map.isTwoLayer();
+        edit(map, script, [&](Dialog& sheet) {
+            walk(sheet);
+            Page& page = turnTo(sheet, IDD_MAP_SPECS_GENERAL);
+            press(page, IDC_VERSION_SOD_RADIO);
+            press(page, IDC_TWO_LEVEL_MAP_CHECK);
+            if (wasTwoLayer)
+                script.then([](Dialog& question) { press(question, IDYES); });
+            press(sheet, IDOK);
+        });
+        check(map.getVersion() == GAME_VERSION_SOD && map.isTwoLayer() != wasTwoLayer, name + " has another shape");
+        deleted += wasTwoLayer;
+        const std::string saved = unpackedBytes(map);
+        const std::auto_ptr<TGameMap> loaded = map_test::load({ name, packMap(map) });
+        if (hasLostPlayer(map))
+            ++lost;
+        else
+            checkSame(saved, unpackedBytes(withoutMissingHeroes(*loaded)), name + " in another shape");
+    });
+    std::printf("%6d maps lost their underground, %d of them with the last a player had\n", deleted, lost);
+}
+
 // --- Captions and pictures ---------------------------------------------------------
 
 // Lists every text of the sheet and its dialogs that does not fit, for all maps.
@@ -530,6 +577,8 @@ i32 main(i32 argc, char** argv)
             specs_test::unchanged();
         else if (test == "rewritten")
             specs_test::rewritten();
+        else if (test == "reshaped")
+            specs_test::reshaped();
         else if (test == "captions")
             specs_test::captions();
         else if (test == "pictures" && argc > 2)
