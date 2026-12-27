@@ -1,6 +1,6 @@
 // The editor's saved settings. Each setting is a file-local value exported
 // as a const reference and changed through its setter; load and save keep
-// them in the registry's "Settings" section.
+// them with the game's own settings (Platform/Settings.h).
 #ifndef HOMM3_EDITOR_OPTIONS_H
 #define HOMM3_EDITOR_OPTIONS_H
 
