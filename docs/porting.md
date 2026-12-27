@@ -13,8 +13,8 @@ and plays its sound, music and Smacker and Bink movies. It switches
 between English and the [languages](localization.md) of the player's
 localized releases from System Options. Multiplayer is not available.
 
-The [map editor and the campaign editor](editors.md) are built with the game,
-except for the browser, and need neither MFC nor Windows. The
+The [map editor and the campaign editor](editors.md) are built with the game for
+every system and need neither MFC nor Windows. The
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build)
 builds the original editors.
 
@@ -35,7 +35,7 @@ src/Platform/                that interface for the game (C++17): the window, cl
   Web/                       that for the browser: its turns, fibers, reads of the installed game
   Desktop/                   what Windows, Linux and the Mac have in common
 
-web/                         the browser build's page, its JavaScript library, a server and the test
+web/                         the browser build's pages, their JavaScript library, a server and the tests
 tests/posix/                 tests of the game, and the gameplay replays
 tests/editor/                tests of the map editor ([the editors without MFC](editors.md))
 tools/mac/build.sh           the Mac application with its libraries
@@ -503,7 +503,9 @@ The browser build is the same program compiled by Emscripten for
 wasm32, which is a 32-bit little-endian target like i686: the same
 sources, the same SDL3 and FFmpeg backends, the same replay and
 screenshot hooks. It plays the gameplay replays to the same screenshots
-as the Linux build, byte for byte (below).
+as the Linux build, byte for byte (below). The map editor and the campaign
+editor are pages of their own beside the game's
+([the editors in the browser](editors.md#in-the-browser)).
 
 ### Build and run in the browser
 
@@ -516,12 +518,21 @@ with nixpkgs' Emscripten 5.0.6 and Emscripten builds of SDL3 3.4 and of
 a minimal FFmpeg 8.1 (the flake's `sdl3-web` and `ffmpeg-web`: the
 Smacker, Bink and MP3 demuxers and decoders, the MP3 parser and
 swresample, nothing else). Emscripten keeps the system libraries it
-builds in `build/emscripten-cache`. The page is `build/wasm/Game/heroes3.html`
-with its `heroes3.js` and `heroes3.wasm` (7.5 MB). By hand:
+builds in `build/emscripten-cache`. The pages are in `build/wasm/Game`, each with
+a `.js` file of 0.2 MB and its program:
+
+| Page | Program | Sent with gzip |
+| --- | --- | --- |
+| `heroes3.html` | `heroes3.wasm`, 8.0 MB | 2.4 MB |
+| `heroes3-map-editor.html` | `heroes3-map-editor.wasm`, 7.2 MB | 2.0 MB |
+| `heroes3-campaign-editor.html` | `heroes3-campaign-editor.wasm`, 4.4 MB | 1.3 MB |
+
+The folder `licences` there belongs to the editors. By hand:
 
 ```sh
-nix develop .#wasm                  # Emscripten, Node, Chromium, and the
+nix develop .#wasm                  # Emscripten, Node, Chromium, the
                                     # HOMM3_WEB_SDL3 and HOMM3_WEB_FFMPEG builds
+                                    # and Dear ImGui in HOMM3_IMGUI
 emcmake cmake --preset wasm
 cmake --build --preset wasm
 HOMM3_DATA=/path/to/Heroes3 ctest --preset wasm
@@ -547,9 +558,10 @@ python3 tools/package_web_data.py --game-data /path/to/Heroes3 --output build/wa
 ```
 
 The first copies the game's folders (`Data`, `Maps`, `MP3`, `Games`,
-`Random_Maps` and `languages`, 941 MB for Complete) to `data/` with an index,
+`Random_Maps` and `languages`, 941 MB for Complete) and the two original editors,
+from which the editors' pages take their pictures, to `data/` with an index,
 `data/index.json`; the second links to them instead, for a server on the
-same computer. The page then offers a Start button that needs no folder.
+same computer. The pages then offer a Start button that needs no folder.
 Any static server that answers HTTP range requests can serve the
 bundle; `web/serve.mjs` does, Python's `http.server` does not. Do not
 publish your game's files.
@@ -646,15 +658,26 @@ well ahead of its clock.
 
 It is `/user`, Emscripten's IndexedDB file system. It is
 read back from IndexedDB before the program starts, and written to it
-whenever the game closes a file it changed there (`autoPersist`), when
-the game ends and when the page is hidden or closed. Saved games and
-`registry.reg` therefore survive a reload; the test checks it.
+whenever the program closes a file it changed there (`autoPersist`) and when
+it ends. Saved games and `registry.reg` therefore survive a reload; the test
+checks it. A browser that does not keep the files, because its disk is full or
+the window is a private one, gets a red note in the corner of the page.
+
+The game and the editors have this folder in common, also when they are open in
+several tabs. Emscripten's own copying would make IndexedDB like the folder of
+the page that saves, and so delete what another page saved since. `$H3USER` in
+[web/library.js](../web/library.js) compares both with what they last had in
+common, and a change on either side goes to the other. If both changed the same
+file, the later one stays. A page looks for the others' files when the player
+turns to it. So a map that was just saved in the editor is in the game's list of
+scenarios.
 
 ### The page
 
-[web/shell.html](../web/shell.html) loads the program, offers Start (or
-the folder choice) and starts the game on a click, which is also the
-gesture browsers require before a page plays sound. The canvas is the
+[web/shell.html](../web/shell.html) is the page of all three programs. It
+loads the program, offers Start (or the folder choice) and starts it on a
+click, which is also the gesture browsers require before a page plays sound.
+The game's canvas is the
 largest 4:3 box of the page. SDL makes it that many device pixels and
 scales the game's 800x600 screen into it with its pixel-art filter: the
 game's pixels stay sharp and of one size, and only their edges are
@@ -665,13 +688,20 @@ with a message saying which are missing. When the game ends, the page
 says so and offers to start again. The game's request for full screen is
 ignored, as a page may only go full screen on the player's gesture.
 
-### The browser test
+An editor's canvas is the whole page, in the screen's own pixels. Its page reads
+only `Data`, `Maps` and the two original editors, needs no `Heroes3.snd` and has
+no button for language packs. Under Start are links to the other two pages.
 
-`ctest --preset wasm` runs [browser-test.mjs](../web/test/browser-test.mjs):
+### The browser tests
+
+`ctest --preset wasm` runs three tests, one after the other: `browser` for the
+game, and `browser_map_editor` and `browser_campaign_editor`
+([their tests](editors.md#tests-in-the-browser)). Each opens
 the page in a headless Chromium driven through the DevTools protocol,
 with the installation packaged as links and served by `web/serve.mjs`.
 It reports itself skipped without `HOMM3_DATA` or without a browser
-(`HOMM3_CHROMIUM`, which the flake sets).
+(`HOMM3_CHROMIUM`, which the flake sets). The game's is
+[browser-test.mjs](../web/test/browser-test.mjs):
 
 | Run | Checks |
 | --- | --- |

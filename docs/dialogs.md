@@ -115,7 +115,7 @@ keep the sheet open with `false`.
 
 A **handler** runs between two pictures. It can run another dialog or a
 `messageBox` and wait for the answer: `run()` shows pictures until there is
-one. The browser build can do the same, as the game's own loops do there
+one. The browser build does the same, as the game's own loops do there
 ([porting](porting.md)). A long piece of work shows its progress in a dialog
 that `open()` shows, with `Desktop::refresh()` for each picture.
 
@@ -140,6 +140,16 @@ its own, with a list of the folder and a name to type. The scripted player gets
 this one too. Paths are the system's, in UTF-8; `textOfPath` makes a text of
 one, and [platform::gamePathOf](../include/Platform/File.h) a path for the
 game's code.
+
+In a page of a browser (`Painter::isInPage`) the program has a folder of its own,
+and this dialog has one more button. "From this computer..." copies a file of
+the computer into the folder and opens the copy. "Save and download" saves there
+and gives the computer a copy once the program calls `fileWritten`. `ownFile` does
+the first for a file that is dropped on the window. `FileQuestion::places` are
+folders that the dialog lists by name, such as "[Installed maps]".
+[Browser.h](../src/Dialogs/ImGui/Browser.h) is what the painter needs of the
+browser: downloads, the choice of a file, the clipboard and the question before a
+changed document is left.
 
 **The focus** is the library's. An edit's dialog hears that the edit lost the
 focus before it hears of the click that took it. The Enter key presses the
@@ -267,12 +277,12 @@ could not keep its name.
 
 The window painter uses **Dear ImGui** 1.93.1 with its backends for SDL3 and
 SDL's renderer, under the MIT License. It is compiled from its source folder,
-which `HOMM3_IMGUI` names: the flake fetches it for Linux and Windows, and
+which `HOMM3_IMGUI` names: the flake fetches it for Linux, Windows and the browser, and
 [tools/mac/build.sh](../tools/mac/build.sh) and
 [tools/windows/build.sh](../tools/windows/build.sh) for their builds, all the
 same release. The nixpkgs of the flake has 1.91.4, which cannot break the
 long lines in an edit; the painter also needs the order of arguments that
-1.92.8 brought. The browser build leaves the dialogs out for now.
+1.92.8 brought.
 
 ## The gallery
 

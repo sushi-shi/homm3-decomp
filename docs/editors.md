@@ -1,9 +1,10 @@
 # The map editor and the campaign editor
 
 The [map editor](#the-map-editor) and the [campaign editor](#the-campaign-editor)
-run on Linux and Windows, and need no MFC and no Windows below them
-([porting](porting.md)). They have the original's dialogs, rules and names. The
-Mac's build has them too, but nobody has tried that yet.
+run on Linux, on Windows and [in the browser](#in-the-browser), and need no MFC
+and no Windows below them ([porting](porting.md)). They have the original's
+dialogs, rules and names. The Mac's build has them too, but nobody has tried that
+yet.
 
 ## Where their pictures and words come from
 
@@ -196,6 +197,58 @@ the editors are English in every language. To translate them:
 - The editors have to select the pack's archive as the game does
   (`ResourceManager::SelectLanguageArchive`), and to show the words in the
   pack's code page.
+
+## In the browser
+
+The editors are pages beside the game's, `heroes3-map-editor.html` and
+`heroes3-campaign-editor.html` ([how to build and open them](porting.md#the-browser)).
+They are the same programs with the same windows.
+
+```text
+ the computer                       the browser's own store
+ +-------------+  From this         +-----------------------+
+ | Gem.h3m     |  computer...       | My maps               |  New Game
+ |             | -----------------> |   Gem.h3m             | ----------> the game's
+ | Downloads/  |  Save and download |   Gem 2.h3m           |             list of
+ |   Gem 2.h3m | <----------------- |   autosave, settings  |             scenarios
+ +-------------+                    +-----------------------+
+```
+
+- **Start** with the button, or choose the folder of your game if the page has no
+  packaged one. The pictures of the toolbars and the cursors come from
+  `h3maped.exe` and `h3ccmped.exe` in that folder. Without them the buttons
+  have words.
+- **Open** shows "My maps", what you saved in the browser, and "[Installed maps]".
+  "From this computer..." chooses a file of the computer, and a file can be
+  dropped on the page. Both open a copy among your maps. The file on the computer
+  stays as it is.
+- **Save** keeps the file in the browser, where the game's page finds it at once.
+  "Save and download" in "Save As" gives the computer a copy as well. The files
+  stay until you clear the site's data in the browser. The page has no other way
+  to delete one.
+- **Leaving** with unsaved changes makes the browser ask first. The autosave works
+  as elsewhere: switch it on in the options, and the next visit offers the map.
+- **Ctrl+C and Ctrl+V** share texts with the computer. Paste in the menu knows
+  only what was copied in the page, as a browser gives a page the clipboard only
+  for the keys. A page that comes over plain http from another computer can
+  paste but not copy to the computer.
+- **Several tabs** can be open. The lock that keeps two map editors from one
+  autosave file is the browser's (Web Locks). A page that comes over plain http from
+  another computer has none, and there each map editor writes the autosave.
+
+The map editor reads 31 MB of the installed game before its window is there, the
+campaign editor 13 MB. On a server on the same computer that took half a second
+to one and a half in a headless Chromium.
+
+### Tests in the browser
+
+| Test | What it checks |
+| --- | --- |
+| `editor_page_map`, `editor_page_campaign` | On Linux: the steps of a player in [map.steps](../tests/editor/pages/map.steps) and [campaign.steps](../tests/editor/pages/campaign.steps), with the mouse and the keys on SDL's dummy screen. A shipped map or campaign is opened, changed and saved. They leave the file and seven pictures of the window. |
+| `browser_map_editor`, `browser_campaign_editor` | The same steps in the page, by the mouse and the keys of a headless Chromium ([editor-test.mjs](../web/test/editor-test.mjs)). The file must have the same bytes as on Linux. The pictures must be the same pixel for pixel when the page draws with SDL's software renderer. With WebGL, the usual one, up to 3.3% of the pixels differ: letters stand up to a pixel to the side, and thin frames are crisper. Then what only a page has: a file from the computer and a download, the question before leaving, the clipboard, a dropped file, the next visit with its files and settings, a chosen folder, and for the map editor the autosave and a second tab. |
+
+`HOMM3_WEB_REFERENCE` names the Linux build's `tests/gameplay`, and the editors' tests
+look beside that folder for what the Linux tests left. Without it nothing is compared.
 
 ## The campaign editor
 
@@ -420,6 +473,8 @@ exchange objects.
   answer than a second Cancel opened a new map.
 - A file that is not there leaves the open map as it is, and leaves the list of
   recent files. The original opened a new map and kept the file in the list.
+- The autosaved map goes once the map is saved. The original kept it until it
+  ended, and offered the older map after a crash.
 - The toolbars stay where they are. They can be hidden, but not moved.
 - There is no Windows Help, and so no Help buttons and no "What's This?".
 - The brushes and types of a tool stand side by side; the original has one in
@@ -722,4 +777,5 @@ stopped responding or read beyond its table.
 
 The options stay where the game keeps its own, in `registry.reg` of the
 player's folder, under the original's names
-([Editor profiles](formats/settings.md#editor-profiles)).
+([Editor profiles](formats/settings.md#editor-profiles)). They are written as they
+change, as a page can be closed at any time.

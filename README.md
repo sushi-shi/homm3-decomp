@@ -111,7 +111,9 @@ nix develop .#wasm -c node web/serve.mjs build/wasm/Game
 ```
 
 Then open `http://127.0.0.1:8080/heroes3.html` and choose the folder of your
-game. The page reads the files on your computer and uploads nothing.
+game. The page reads the files on your computer and uploads nothing. The map
+editor and the campaign editor are pages beside it, with links under the Start
+button. The game lists the maps that you save there.
 [More about the browser version](docs/porting.md#the-browser)
 
 ## Controls
@@ -153,14 +155,14 @@ A map can carry its texts in several languages.
 | --- | --- |
 | `HOMM3_DATA=/path/to/Heroes3 nix run .#linux` | Linux: `build/linux/Game/heroes3`, and its tests |
 | `tools/mac/build.sh` | Mac: `build/mac/Game/Heroes III.app` |
-| `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html`, and its tests |
+| `HOMM3_DATA=/path/to/Heroes3 nix run .#wasm` | Browser: `build/wasm/Game/heroes3.html` with the editors' pages, and their tests |
 | `nix build .#windows` | Windows, 64-bit, built on Linux: `result/bin/Heroes III.exe`, which needs no other file |
 | `nix run .#map-editor` | Linux: builds and starts the [map editor](docs/editors.md#the-map-editor) |
 | `nix run .#campaign-editor` | Linux: builds and starts the [campaign editor](docs/editors.md#the-campaign-editor) |
 | `nix run .` or `nix run . -- all` | The game and the editors for Linux, in the Nix store (it prints the paths), and for Windows, in `build/windows` |
 
 The game and its [two editors](docs/editors.md) are the same code on every
-system. The browser has no editors. The original editors for Windows build on the
+system. The original editors for Windows build on the
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build).
 
 `-DHOMM3_FIX_BUGS=ON` fixes [some bugs of the original](docs/optional-fixes.md).
