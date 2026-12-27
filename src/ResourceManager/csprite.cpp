@@ -156,7 +156,9 @@ void CSprite::DrawCreature(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                            bool hflip, u16 outcolor) const
 {
     // The sequence tells a stack from the corpse of its kind on its hex.
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx - (seqnum << 12), sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawCreature", draw_probe::PROBE_SHADOW, this, dx - sx + (seqnum << 12), dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
         *p, hflip, outcolor);
@@ -167,7 +169,9 @@ void CSprite::DrawCreatureAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                                 i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                                 bool hflip, u16 outcolor) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx - (seqnum << 12), sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawCreatureAlpha", draw_probe::PROBE_BLEND, this, dx - sx + (seqnum << 12), dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawCreatureAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, outcolor);
 }
@@ -196,7 +200,9 @@ void CSprite::DrawAdvObjWithFlagAlpha(i32 framenum, i32 sx, i32 sy,
                                      u16 outcolor,
                                      bool hflip) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawAdvObjWithFlagAlpha", draw_probe::PROBE_BLEND, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawAdvObjWithFlagAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, outcolor, hflip);
 }
@@ -205,7 +211,9 @@ void CSprite::DrawAdvObjShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                                u16* dst, i32 dx, i32 dy, i32 dw,
                                i32 dh, i32 dpitch, bool hflip) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_MAP_SHADOW, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawAdvObjShadow", draw_probe::PROBE_MAP_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawAdvObjShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -238,7 +246,9 @@ void CSprite::DrawTileShadow(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                              i32 dh, i32 dpitch, bool hflip,
                              bool vflip) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawTileShadow", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawTileShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
@@ -248,7 +258,9 @@ void CSprite::DrawShroudTile(i32 framenum, i32 sx, i32 sy, i32 sw, i32 sh,
                              i32 dh, i32 dpitch, bool hflip,
                              bool vflip) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawShroudTile", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawShroudTile(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
 }
@@ -266,7 +278,9 @@ void CSprite::DrawHeroShadow(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                              i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                              bool hflip) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawHeroShadow", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawHeroShadow(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -276,7 +290,9 @@ void CSprite::DrawHeroAlpha(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                             i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                             bool hflip) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawHeroAlpha", draw_probe::PROBE_BLEND, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawHeroAlpha(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
@@ -287,7 +303,9 @@ void CSprite::DrawCombatHero(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                              i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                              bool hflip) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_SHADOW, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawCombatHero", draw_probe::PROBE_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawCreature(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, 0);
 }
@@ -298,7 +316,9 @@ void CSprite::DrawSpellEffect(i32 seqnum, i32 framenum, i32 sx, i32 sy,
                               bool hflip, bool alpha) const
 {
     // A repeated opaque picture says nothing: only the blend is watched.
-    HOMM3_PROBE_SEE_THROUGH(PROBE_BLEND, this, sx, sy, alpha ? sw : 0, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawSpellEffect", draw_probe::PROBE_BLEND, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, alpha ? sw : 0, sh, dw, dh);
     s[seqnum]->f[framenum]->DrawSpellEffect(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, alpha);
 }
@@ -314,7 +334,9 @@ void CSprite::DrawAdvObjWithFlagScaled50(i32 framenum, i32 sx, i32 sy, i32 sw,
 void CSprite::DrawAdvObjShadowScaled50(i32 framenum, i32 sx, i32 sy, i32 sw,
     i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_MAP_SHADOW, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawAdvObjShadowScaled50", draw_probe::PROBE_MAP_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawAdvObjShadowScaled50(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }
@@ -338,7 +360,9 @@ void CSprite::DrawAdvObjWithFlagScaled25(i32 framenum, i32 sx, i32 sy, i32 sw,
 void CSprite::DrawAdvObjShadowScaled25(i32 framenum, i32 sx, i32 sy, i32 sw,
     i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch) const
 {
-    HOMM3_PROBE_SEE_THROUGH(PROBE_MAP_SHADOW, this, sx, sy, sw, sh);
+    const draw_probe::SeeThrough watched(
+        "DrawAdvObjShadowScaled25", draw_probe::PROBE_MAP_SHADOW, this, dx - sx, dy - sy,
+        dst, dpitch, dx, dy, sw, sh, dw, dh);
     s[0]->f[framenum]->DrawAdvObjShadowScaled25(
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p);
 }

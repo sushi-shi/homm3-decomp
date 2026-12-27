@@ -2551,7 +2551,7 @@ void combatManager::Armageddon(i32 level, i32 power)
                 }
             }
             UpdateCombatArea();
-            HOMM3_CHECK_BUFFER("Armageddon");
+            redraw_check::buffer("Armageddon", false);
         }
     }
 
@@ -3012,7 +3012,7 @@ void combatManager::DoBolt(i32 bHandleResets, i32 iSourceX, i32 iSourceY,
             iDelayTil = GameTime::NextFrameTime(iDelayTil, iDelay);
             gpWindowManager->UpdateScreen(updTLX, updTLY,
                 updBRX - updTLX + 1, iUpdBRY - updTLY + 1);
-            HOMM3_CHECK_COMBAT_BUFFER("DoBolt");
+            redraw_check::buffer("DoBolt", true);
 
             for (i = 0; i < iMaxBolt; i++)
                 if (!bolts[i].m_atDestination)
@@ -3454,7 +3454,7 @@ found:
         mirror->xSpecialMod = dx * (16 - frame) / 16;
         mirror->ySpecialMod = dy * (16 - frame) / 16;
         // The image leaves its original's place, shadow over shadow.
-        HOMM3_PROBE_PAUSE(frame == 0);
+        const draw_probe::Pause pause(frame == 0);
         DrawFrame(true, true, false, BASE_COMBAT_ANIMATION_PERIOD, true, true);
     }
     mirror->xSpecialMod = 0;
@@ -3929,7 +3929,7 @@ void combatManager::Earthquake(i32 level)
             // A wall that falls changes outside its blast too. Retail bug:
             // the original shows only the blasts.
             UpdateCombatArea();
-            HOMM3_CHECK_BUFFER("Earthquake");
+            redraw_check::buffer("Earthquake", false);
             GameTime::DelayTil(iDelayTil);
         }
         ResourceManager::Dispose(blast);

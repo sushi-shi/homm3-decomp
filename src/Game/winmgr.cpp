@@ -452,7 +452,7 @@ void heroWindowManager::BlitToScreenWithPointer(i32 x, i32 y, i32 w, i32 h)
     tempRect.right = x + w;
     tempRect.bottom = y + h;
     RobAppBlit(&tempRect);
-    HOMM3_CHECK_SHOWN();
+    redraw_check::shown();
 }
 
 void heroWindowManager::FadeScreen(i32 inOut, i32 speed, bool expect_fadein)

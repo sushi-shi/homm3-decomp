@@ -960,7 +960,7 @@ void army::animate_missile(army* armyToAttack)
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
             gpWindowManager->UpdateScreen(update_area);
-            HOMM3_CHECK_COMBAT_BUFFER("missile");
+            redraw_check::buffer("missile", true);
             GameTime::DelayTil(next_frame_time);
         }
         // Retail bug: a target nearer than half a step has no frame, and the
@@ -968,7 +968,7 @@ void army::animate_missile(army* armyToAttack)
         if (nframes > 0)
             saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
         gpWindowManager->UpdateScreen(x, y, width, height);
-        HOMM3_CHECK_COMBAT_SCREEN("missile");
+        redraw_check::combatScreen("missile");
     }
 }
 
@@ -3566,7 +3566,7 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT], period);
         gpWindowManager->UpdateScreen(TtlExtent);
-        HOMM3_CHECK_COMBAT_SCREEN("PlayAnimation");
+        redraw_check::combatScreen("PlayAnimation");
     }
 
     if (nframes > 0)

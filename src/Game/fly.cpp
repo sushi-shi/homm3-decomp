@@ -151,7 +151,7 @@ i32 army::Fly(i32 destIndex)
         Bitmap16Bit backdrop(SCREEN_WIDTH, SCREEN_HEIGHT);
         gpCombatManager->ComposeScene(&backdrop);
         // Another stack of this creature may stand in it.
-        HOMM3_PROBE_FORGET();
+        draw_probe::forget();
         // The neighbors' numbers may have moved: the first frame shows all
         // of it.
         gpCombatManager->Extent = combatManager::CombatAreaLimits;
@@ -175,8 +175,8 @@ i32 army::Fly(i32 destIndex)
                     = GameTime::NextFrameTime(
                         glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FLY_PERIOD);
                 gpWindowManager->UpdateScreen(TtlExtent);
-                HOMM3_CHECK_COMBAT_FLIGHT("Fly", this, static_cast<i32>(x),
-                                          static_cast<i32>(y));
+                redraw_check::combatScreen("Fly", this, static_cast<i32>(x),
+                                           static_cast<i32>(y));
             }
         }
     }

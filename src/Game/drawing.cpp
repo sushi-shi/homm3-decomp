@@ -495,9 +495,8 @@ i32 combatManager::UpdateGrid(i32 bPostGridIsClean, i32 bSetupGrid)
         UnshadeMouseGrid();
     const i32 updated = UpdateGridMarks(bPostGridIsClean, bSetupGrid);
     // A shaded hex can have the colour of a creature's shadow.
-    if (updated) {
-        HOMM3_PROBE_FORGET();
-    }
+    if (updated)
+        draw_probe::forget();
     if (!bPostGridIsClean)
         ShadeMouseGrid();
     return updated;
@@ -747,7 +746,7 @@ void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
         return;
 
     // The mark can have the colour of a creature's shadow.
-    HOMM3_PROBE_FORGET();
+    draw_probe::forget();
 
     i32 i;
     hexcell* tcell;
@@ -820,7 +819,7 @@ void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
         Extent.iMinX, Extent.iMinY, false);
     DrawFrame(false);
     gpWindowManager->UpdateScreen(Extent);
-    HOMM3_CHECK_COMBAT_SCREEN("UpdateMouseGrid");
+    redraw_check::combatScreen("UpdateMouseGrid");
 
     Extent = SaveExtent;
     LimitToExtent = iSaveLimitToExtent;
@@ -1233,7 +1232,7 @@ void combatManager::DrawFrame(bool update,
         } else {
             UpdateCombatArea();
         }
-        HOMM3_CHECK_COMBAT_SCREEN("DrawFrame");
+        redraw_check::combatScreen("DrawFrame");
     }
 
     // A whole frame that the caller shows in part, or later, does not
@@ -1384,7 +1383,7 @@ void combatManager::DrawDeadOccupants(i32 index)
 {
     hexcell& tcell = cell[index];
     // Two stacks of one creature may lie on one hex.
-    HOMM3_PROBE_PAUSE(true);
+    const draw_probe::Pause pause(true);
     for (i32 body = 0; body < tcell.iBodiesInHex; body++) {
         army* dead = tcell.get_dead_army(body);
         if (tcell.deadPartOfDouble[body] != dead->facing)
@@ -2158,7 +2157,7 @@ void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
             gpWindowManager->screenBitmap, x, y, false,
             (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
         UpdateCombatArea();
-        HOMM3_CHECK_BUFFER("SpellEffect");
+        redraw_check::buffer("SpellEffect", false);
     }
 
     if (!leave_last_frame)

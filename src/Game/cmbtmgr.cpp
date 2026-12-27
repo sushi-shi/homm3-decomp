@@ -2764,7 +2764,7 @@ void combatManager::ShootBallisticMissile(i32 startX, i32 startY, i32 destX,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
-        HOMM3_CHECK_COMBAT_BUFFER("missile");
+        redraw_check::buffer("missile", true);
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
         ++frame;
@@ -2849,7 +2849,7 @@ void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
             x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
-        HOMM3_CHECK_COMBAT_BUFFER("missile");
+        redraw_check::buffer("missile", true);
         ++frame;
         if (frame >= missile->GetNumFrames())
             frame = 0;
@@ -2862,7 +2862,7 @@ void combatManager::ShootAnimatedMissile(i32 startX, i32 startY, i32 destX,
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
-    HOMM3_CHECK_COMBAT_SCREEN("missile");
+    redraw_check::combatScreen("missile");
     ResourceManager::Dispose(missile);
 }
 
@@ -2934,7 +2934,7 @@ void combatManager::ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
         gpWindowManager->UpdateScreen(update_area);
-        HOMM3_CHECK_COMBAT_BUFFER("missile");
+        redraw_check::buffer("missile", true);
         GameTime::DelayTil(next_frame_time);
     }
 
@@ -2944,7 +2944,7 @@ void combatManager::ShootMissile(i32 startX, i32 startY, i32 destX, i32 destY,
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->UpdateScreen(x, y, width, height);
-    HOMM3_CHECK_COMBAT_SCREEN("missile");
+    redraw_check::combatScreen("missile");
 }
 
 void combatManager::CombatSystemOptions()
@@ -3185,7 +3185,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, i32 bResetLimitCreatur
 
             DrawFrame(false, true, false, DEFAULT_FRAME_DELAY, true, true);
             gpWindowManager->UpdateScreen(Extent);
-            HOMM3_CHECK_COMBAT_SCREEN("PowEffect");
+            redraw_check::combatScreen("PowEffect");
         }
     }
 

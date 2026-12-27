@@ -86,6 +86,10 @@ SOURCE=.\cspriteframe.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\drawprobe.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\font.cpp
 # End Source File
 # Begin Source File
@@ -168,6 +172,10 @@ SOURCE=..\..\include\ResourceManager\csprite.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\cspriteframe.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\drawprobe.h
 # End Source File
 # Begin Source File
 

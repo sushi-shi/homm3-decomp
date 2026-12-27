@@ -35,6 +35,9 @@
     <ClCompile Include="cspriteframe.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="drawprobe.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="font.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -95,6 +98,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ResourceManager\cspriteframe.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ResourceManager\drawprobe.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\fixed_ints.h">

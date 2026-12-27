@@ -1,22 +1,19 @@
 #ifndef HOMM3_DRAWPROBE_H
 #define HOMM3_DRAWPROBE_H
 
+#include <vector>
+
 #include "fixed_ints.h"
 
-// A watch over see-through drawing (docs/porting.md, Drawing), in builds
-// that set HOMM3_REDRAW_CHECKS. A shadow, an alpha blend or a dimming
-// depends on the pixel below it. Repeated on a pixel that nobody restored,
-// it darkens again.
+// A watch over see-through drawing (docs/porting.md, Drawing), for the
+// game's checker of redraws (redrawcheck.h). A shadow, an alpha blend or a
+// dimming depends on the pixel below it. Repeated on a pixel that nobody
+// restored, it darkens again.
 //
 //     epoch 1   ground 40   shadow -> 30      recorded: 30, this object
 //     shown     ...
 //     epoch 2   restored 40 shadow -> 30      nothing to say
 //     epoch 2   still 30    shadow -> 22      reported
-
-#if HOMM3_REDRAW_CHECKS
-
-#include <cstdint>
-#include <vector>
 
 namespace draw_probe {
 
@@ -55,8 +52,10 @@ private:
     bool m_paused;
 };
 
-// Lives for one drawing operation. Without an object, the size of the
-// shaded rectangle tells it from others.
+// Lives for one drawing operation of a rectangle at left, top, on a
+// destination of clipWidth by clipHeight. The object and x, y, where its
+// whole picture begins, tell it from others. Without an object, the size of
+// the shaded rectangle does.
 class SeeThrough {
 public:
     SeeThrough(const char* operation, TKind kind, const void* object, i32 x, i32 y,
@@ -67,31 +66,12 @@ public:
 private:
     const char* m_operation;
     TKind m_kind;
-    std::uintptr_t m_object;
+    uintptr_t m_object;
     i32 m_x, m_y;
     i32 m_left, m_top, m_width, m_height;
     std::vector<u16> m_before;
 };
 
 }
-
-#define HOMM3_PROBE_PAUSE(paused) draw_probe::Pause probe_pause(paused)
-#define HOMM3_PROBE_FORGET() draw_probe::forget()
-#define HOMM3_PROBE_SEE_THROUGH(kind, object, x, y, w, h)                               \
-    draw_probe::SeeThrough see_through(__func__, draw_probe::kind, object, dx - (x),    \
-                                       dy - (y), dst, dpitch, dx, dy, w, h, dw, dh)
-#define HOMM3_PROBE_DIMMING(kind, object, bitmap, x, y, w, h)                           \
-    draw_probe::SeeThrough see_through(__func__, draw_probe::kind, object, x, y,        \
-                                       (bitmap)->GetMap(), (bitmap)->GetPitch(), x, y,  \
-                                       w, h, (bitmap)->GetWidth(), (bitmap)->GetHeight())
-
-#else
-
-#define HOMM3_PROBE_SEE_THROUGH(kind, object, x, y, w, h)
-#define HOMM3_PROBE_DIMMING(kind, object, bitmap, x, y, w, h)
-#define HOMM3_PROBE_PAUSE(paused)
-#define HOMM3_PROBE_FORGET()
-
-#endif
 
 #endif

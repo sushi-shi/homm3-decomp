@@ -186,7 +186,7 @@ message inputManager::GetEvent()
     if (status != STATUS_ACTIVE || iHead == iTail) {
         localEvent.id = MESSAGE_NONE;
         localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;
-        HOMM3_CHECK_IDLE();
+        redraw_check::idle();
     } else {
         localEvent = iBuffer[iHead];
         iHead++;

@@ -3451,7 +3451,7 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
 
     gpMouseManager->Disable();
     cursorDrawn = 0;
-    HOMM3_CHECK_MAP_DRAWN();
+    redraw_check::mapDrawn();
 
     i32 x;
     i32 y;
