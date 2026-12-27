@@ -1,5 +1,4 @@
-// The road toolkit: the road type tool bar under its label. It keeps the
-// label, the minimum size it lays itself out to and the tool bar.
+// The road toolkit: the road type tool bar under its label.
 #ifndef HOMM3_EDITOR_ROADTOOLKIT_H
 #define HOMM3_EDITOR_ROADTOOLKIT_H
 
@@ -7,19 +6,7 @@
 
 class TRoadToolkit : public TToolkitBase {
 public:
-    TRoadToolkit(CWnd* pParent);
-    virtual ~TRoadToolkit();
-
-    CSize getMinSize() const { return _m_minSize; }
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    DECLARE_MESSAGE_MAP()
-
-private:
-    CStatic _m_roadTypeStatic;
-    CSize _m_minSize;
-    TToolkitBaseToolBar* _m_pToolBar;
+    TRoadToolkit();
 };
 
 #endif

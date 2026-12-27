@@ -1,277 +1,61 @@
-// The vertical tile ruler: the numbers of the visible tile rows left of
-// the map, written upwards, with the cursor's row highlighted.
-#include "Editor/stdafx.h"
-#include "Editor/common.h"
-#include "terrain.h"
-
-#include <assert.h>
-#include <algorithm>
-
-#include "Editor/DCAttributeSelector.h"
-#include "Editor/GDIObjectSelector.h"
-#include "Editor/MemoryDC.h"
+// The vertical tile ruler: the numbers of the visible tile rows left of the
+// map, with the pointer's row highlighted.
 #include "Editor/TileVRuler.h"
 
-// Register the ruler's window class once, create the child window and
-// make it as wide as the default GUI font (or the system font) is high,
-// with its external leading.
-TTileVRuler::TTileVRuler(CWnd* pParent, u32 range, TZoom zoom)
+#include <algorithm>
+
+#include "Dialogs/Desktop.h"
+#include "Editor/WindowsMetrics.h"
+
+TTileVRuler::TTileVRuler(u32 range, TZoom zoom)
     : _m_startTileY(0),
       _m_range(range),
       _m_highlight(range),
       _m_zoom(zoom)
 {
-    static CString className;
-    if (className.IsEmpty())
-        className = AfxRegisterWndClass(CS_DBLCLKS, ::LoadCursor(NULL, IDC_ARROW));
-    if (!Create(className, NULL, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), pParent, 0))
-        throw TRuntimeError();
-    CClientDC dc(this);
-    if (_m_font.CreateStockObject(DEFAULT_GUI_FONT) || _m_font.CreateStockObject(SYSTEM_FONT)) {
-        TGDIObjectSelector<CFont> fontSelector(&dc, &_m_font);
-        TEXTMETRIC tm;
-        dc.GetTextMetrics(&tm);
-        _m_width = tm.tmHeight + tm.tmExternalLeading;
-    } else
-        throw TRuntimeError();
-}
-
-TTileVRuler::~TTileVRuler()
-{
-}
-
-void TTileVRuler::move(const CPoint& pos, u32 height)
-{
-    MoveWindow(pos.x, pos.y, _m_width, height);
-}
-
-void TTileVRuler::setStartTile(i32 startTile)
-{
-    if (startTile != _m_startTileY) {
-        _m_startTileY = startTile;
-        Invalidate(FALSE);
-        UpdateWindow();
-    }
-}
-
-void TTileVRuler::setZoom(TZoom zoom)
-{
-    if (zoom != _m_zoom) {
-        _m_zoom = zoom;
-        Invalidate(FALSE);
-        UpdateWindow();
-    }
 }
 
 void TTileVRuler::setRange(u32 range)
 {
     _m_range = range;
     _m_highlight = range;
-    setStartTile(0);
+    _m_startTileY = 0;
 }
 
-// Move the highlight to a tile (the range for none): repaint the old
-// highlight's box and the new one's.
+// Move the highlight to a tile (the range for none).
 void TTileVRuler::setHighlight(u32 tile)
 {
-    tile = min(tile, _m_range);
-    if (tile == _m_highlight)
-        return;
-    CClientDC dc(this);
-    TGDIObjectSelector<CFont> fontSelector(&dc, &_m_font);
-    if (_m_highlight < _m_range) {
-        u32 height = _computeHighlightHeight(&dc);
-        i32 pos = _computeHighlightPos(height);
-        CRect rect(0, pos, _m_width, pos + height);
-        InvalidateRect(&rect, FALSE);
-    }
-    _m_highlight = tile;
-    _m_highlightText.Format("%d", tile);
-    if (_m_highlight < _m_range) {
-        u32 height = _computeHighlightHeight(&dc);
-        i32 pos = _computeHighlightPos(height);
-        CRect rect(0, pos, _m_width, pos + height);
-        InvalidateRect(&rect, FALSE);
-    }
-    UpdateWindow();
+    _m_highlight = std::min(static_cast<i32>(tile), _m_range);
 }
 
-// The highlight is the tile's height, or taller when its number and two
-// pixels on each end need more.
-u32 TTileVRuler::_computeHighlightHeight(CDC* pDC)
-{
-    assert(_m_highlight < _m_range);
-    assert(_m_highlight >= _m_startTileY);
-    TGDIObjectSelector<CFont> fontSelector(pDC, &_m_font);
-    // The label runs along the ruler: its text width is its height here.
-    u32 textHeight = pDC->GetTextExtent(_m_highlightText).cx + 4;
-    u32 tileHeight = akZoomTraits[_m_zoom].m_tileSize;
-    return max(textHeight, tileHeight);
-}
-
-// The highlight's top edge: the box is centred on its tile, so a box
-// taller than the tile overhangs both neighbours by half the excess.
-i32 TTileVRuler::_computeHighlightPos(u32 height) const
-{
-    assert(_m_highlight < _m_range);
-    u32 tileHeight = akZoomTraits[_m_zoom].m_tileSize;
-    assert(height >= tileHeight);
-    i32 tilePos = (_m_highlight - _m_startTileY) * tileHeight;
-    return tilePos - (height - tileHeight) / 2;
-}
-
-BEGIN_MESSAGE_MAP(TTileVRuler, CWnd)
-    ON_WM_WINDOWPOSCHANGING()
-    ON_WM_PAINT()
-    ON_WM_SIZE()
-END_MESSAGE_MAP()
-
-// The ruler keeps its width whatever its parent asks.
-void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
-{
-    Default();
-    lpwndpos->cx = _m_width;
-}
-
-// Draw the visible rows into the back buffer and copy the clip box to the
-// screen. Each row gets a line on its last pixel row. Its number is
-// written left to right into a label bitmap one tile wide and as high as
-// the ruler, and the label's pixels are copied into the row turned a
-// quarter left, so the number reads upwards from the row's bottom:
+// Each visible row gets a line on its last pixel row and its number, turned a
+// quarter left, so that it reads upwards from the row's bottom:
 //
-//      label bitmap                      back buffer, one tile row
-//      c = 0 ...      tile - 1           x = r
-//    r +--------------------+            +-------+  tile top
-//    | |      123           |    --->    |   3   |
-//    v +--------------------+            |   2   |
-//                                        |   1   |  column c lands on the
-//                                        +-------+  row (tile bottom - 1 - c)
-//                                        ^ the row's line, label column 0
+//     +-------+  tile top
+//     |   3   |
+//     |   2   |
+//     |   1   |
+//     +-------+  the row's line
 //
-// Label column 0 would land on the line, so copying starts at column 1 at
-// the earliest; columns that would land below the clip box are skipped.
-// The highlight is a box filled in the text colour with its number in
-// inverted colours, turned the same way and clipped at both ends.
-void TTileVRuler::OnPaint()
+// The highlighted row's box is as high as the tile, or higher when its number
+// and two pixels on each end need more, and centred on it.
+void TTileVRuler::onPaint(dialogs::Drawing& drawing)
 {
-    CPaintDC paintDC(this);
-    i32 tileHeight = akZoomTraits[_m_zoom].m_tileSize;
-    TMemoryDC dc(&paintDC);
-    TGDIObjectSelector<CBitmap> bitmapSelector(&dc, &_m_backBuffer);
-    CRect clipRect;
-    paintDC.GetClipBox(&clipRect);
-    dc.SelectClipRgn(NULL);
-    dc.IntersectClipRect(&clipRect);
-    CBrush backgroundBrush(GetSysColor(COLOR_WINDOW));
-    TGDIObjectSelector<CBrush> backgroundBrushSelector(&dc, &backgroundBrush);
-    dc.PatBlt(clipRect.left, clipRect.top, clipRect.Width(), clipRect.Height(), PATCOPY);
-    i32 fromY = _m_startTileY + clipRect.top / tileHeight;
-    assert(fromY >= 0);
-    if (fromY < _m_range) {
-        i32 toY = _m_startTileY + (clipRect.bottom + tileHeight - 1) / tileHeight;
-        if (toY > _m_range)
-            toY = _m_range;
-        assert(toY >= fromY);
-        CPen pen(PS_SOLID, 1, GetSysColor(COLOR_WINDOWTEXT));
-        TGDIObjectSelector<CPen> penSelector(&dc, &pen);
-        i32 y;
-        for (y = fromY; y < toY; y++) {
-            i32 lineY = (y - _m_startTileY + 1) * tileHeight - 1;
-            dc.MoveTo(0, lineY);
-            dc.LineTo(_m_width + 1, lineY);
-        }
-        T16bppDIBSection labelBitmap(tileHeight, _m_width);
-        TMemoryDC labelDC(&dc);
-        TGDIObjectSelector<CBitmap> labelBitmapSelector(&labelDC, &labelBitmap);
-        TGDIObjectSelector<CFont> fontSelector(&labelDC, &_m_font);
-        TTextColorSelector textColorSelector(&labelDC, GetSysColor(COLOR_WINDOWTEXT));
-        TBkColorSelector bkColorSelector(&labelDC, GetSysColor(COLOR_WINDOW));
-        for (y = fromY; y < toY; y++) {
-            CString text;
-            text.Format("%d", y);
-            CSize textSize = labelDC.GetTextExtent(text);
-            CPoint textPos = CPoint((tileHeight - textSize.cx) / 2, (_m_width - textSize.cy) / 2);
-            labelDC.TextOut(textPos.x, textPos.y, text);
-            i32 top = textPos.y > 0 ? textPos.y : 0;
-            i32 left = textPos.x;
-            if (left <= 1)
-                left = 1;
-            i32 first = left;
-            i32 bottom = min(textPos.y + textSize.cy, _m_width);
-            i32 right = min(textPos.x + textSize.cx, tileHeight);
-            CPoint destPos(0, (y - _m_startTileY + 1) * tileHeight - left);
-            if (destPos.y > clipRect.bottom) {
-                first = destPos.y - clipRect.bottom + left;
-                destPos.y = clipRect.bottom;
-            }
-            if (first < right) {
-                for (i32 row = top; row < bottom; row++) {
-                    const u32 offset = first * sizeof(uword);
-                    const uword* pSrc = (const uword*)((const ubyte*)labelBitmap.getLine(row) + offset);
-                    const uword* pSrcEnd = pSrc + (right - first);
-                    uword* pDest = _m_backBuffer.getLine(destPos.y - 1) + row;
-                    while (pSrc < pSrcEnd) {
-                        *pDest = *pSrc++;
-                        pDest = (uword*)((ubyte*)pDest - _m_backBuffer.getPitch());
-                    }
-                }
-            }
-        }
+    const i32 tileHeight = akZoomTraits[_m_zoom].m_tileSize;
+    const i32 width = client().width;
+    const i32 height = client().height;
+    drawing.fill({ 0, 0, width, height }, kWindowColor);
+    for (i32 y = _m_startTileY; y < _m_range && (y - _m_startTileY) * tileHeight < height; ++y) {
+        const i32 top = (y - _m_startTileY) * tileHeight;
+        drawing.fill({ 0, top + tileHeight - 1, width, 1 }, kWindowTextColor);
+        drawing.text({ 0, top, width, tileHeight - 1 }, std::to_string(y), kWindowTextColor, dialogs::Drawing::Turn::Up);
     }
     if (_m_highlight < _m_range) {
-        u32 height = _computeHighlightHeight(&dc);
-        i32 pos = _computeHighlightPos(height);
-        if (clipRect.bottom > pos && pos + height > (u32)clipRect.top) {
-            {
-                CBrush brush(GetSysColor(COLOR_WINDOWTEXT));
-                TGDIObjectSelector<CBrush> brushSelector(&dc, &brush);
-                dc.PatBlt(0, pos, _m_width, height, PATCOPY);
-            }
-            TMemoryDC labelDC(&dc);
-            CSize textSize;
-            {
-                TGDIObjectSelector<CFont> fontSelector(&labelDC, &_m_font);
-                textSize = labelDC.GetTextExtent(_m_highlightText);
-            }
-            T16bppDIBSection labelBitmap(textSize.cx, textSize.cy);
-            {
-                TGDIObjectSelector<CBitmap> labelBitmapSelector(&labelDC, &labelBitmap);
-                TGDIObjectSelector<CFont> fontSelector(&labelDC, &_m_font);
-                TTextColorSelector textColorSelector(&labelDC, GetSysColor(COLOR_WINDOW));
-                TBkColorSelector bkColorSelector(&labelDC, GetSysColor(COLOR_WINDOWTEXT));
-                labelDC.TextOut(0, 0, _m_highlightText);
-            }
-            i32 skip = 0;
-            i32 end = textSize.cx;
-            CPoint destPos((_m_width - textSize.cy) / 2,
-                           pos + height - (height - textSize.cx) / 2);
-            if (destPos.y > clipRect.bottom) {
-                skip = destPos.y - clipRect.bottom;
-                destPos.y = clipRect.bottom;
-            }
-            if (destPos.y - textSize.cx + skip < clipRect.top)
-                end = destPos.y - clipRect.top + skip;
-            if (skip < end) {
-                for (i32 row = 0; row < textSize.cy; row++) {
-                    const uword* pSrc = labelBitmap.getLine(row) + skip;
-                    const uword* pSrcEnd = pSrc + (end - skip);
-                    uword* pDest = _m_backBuffer.getLine(destPos.y - 1) + destPos.x + row;
-                    while (pSrc < pSrcEnd) {
-                        *pDest = *pSrc++;
-                        pDest = (uword*)((ubyte*)pDest - _m_backBuffer.getPitch());
-                    }
-                }
-            }
-        }
+        const std::string text = std::to_string(_m_highlight);
+        const i32 boxHeight = std::max(dialogs::Desktop::current().painter().textWidth(text) + 4, tileHeight);
+        const dialogs::Rect box{ 0, (_m_highlight - _m_startTileY) * tileHeight - (boxHeight - tileHeight) / 2, width,
+                                 boxHeight };
+        drawing.fill(box, kWindowTextColor);
+        drawing.text(box, text, kWindowColor, dialogs::Drawing::Turn::Up);
     }
-    paintDC.BitBlt(clipRect.left, clipRect.top, clipRect.Width(), clipRect.Height(), &dc, clipRect.left,
-                   clipRect.top, SRCCOPY);
-}
-
-// Make a new back buffer of the window's size.
-void TTileVRuler::OnSize(UINT nType, int cx, int cy)
-{
-    Default();
-    if (cx != 0 && cy != 0)
-        _m_backBuffer.create(cx, cy);
 }

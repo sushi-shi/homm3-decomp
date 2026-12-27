@@ -1,570 +1,359 @@
-// The map editor application. InitInstance finds the editor's directory
-// (the one holding Data, else the current one, and then the shell file
-// types are not registered), opens the resources, loads the texts and the
-// start-up tables, refuses to run below 16-bit colour, and starts the
-// watchdog thread once the frame is up. The idle loop autosaves and steps
+// The map editor application. Its start opens the resources, loads the texts
+// and the start-up tables, reads the options and opens the map that the command
+// line names, or a new one. The idle loop autosaves and steps
 // the object and terrain animations; the View and Tools handlers keep the
-// options and the views in step. The document template, the splash window
-// and the about box are the file's own classes.
-#include "Editor/stdafx.h"
-#include "Editor/common.h"
+// options and the view in step.
+#include "Editor/MapEditor.h"
 #include "terrain.h"
 
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
-#include <exception>
-#include <memory>
-
-#include "Editor/AfxPrivMessages.h"
+#include "Dialogs/Desktop.h"
+#include "Platform/Clock.h"
+#include "Platform/File.h"
+#include "Platform/Folder.h"
 #include "Editor/EditorData.h"
-#include "Editor/FormattedString.h"
-#include "Editor/GDIObjectSelector.h"
-#include "Editor/MainFrame.h"
-#include "Editor/MapDoc.h"
-#include "Editor/MapEditor.h"
+#include "Editor/FormattedStdString.h"
+#include "Editor/MapDocDlgs.h"
 #include "Editor/MapEditorText.h"
-#include "Editor/MapView.h"
-#include "Editor/MemoryDC.h"
 #include "Editor/Options.h"
 #include "Editor/OptionsDlg.h"
+#include "Editor/ProgramPictures.h"
 #include "Editor/resource.h"
 #include "Editor/Tile.h"
 
 namespace {
-// The editor's product version, from its version resource.
-class TProductVersion : public CString {
+const char kVersion[] = "4.0";
+const char kAutosavePathName[] = "autosave.h3m";
+const char kAutosaveLock[] = "autosave.lock";
+
+// A step of the animations, and the time between two tries to take the autosave
+// file over from an editor that has ended, in milliseconds.
+const u32 kAnimationStep = 180;
+const u32 kAutosaveLockPeriod = 10000;
+// The time between two pictures while the pointer holds something.
+const i32 kDragPause = 20;
+
+// The about box: the title, version, build and copyright from editor.txt.
+class CAboutDlg : public dialogs::Dialog {
 public:
-    TProductVersion();
-};
-
-// The ProductVersion string of the executable's version resource, in US
-// English with the Unicode or the Windows Latin code page; empty when
-// there is none.
-TProductVersion::TProductVersion()
-{
-    char fileName[MAX_PATH + 1];
-    if (GetModuleFileName(NULL, fileName, sizeof(fileName)) > 0) {
-        DWORD handle;
-        DWORD size = GetFileVersionInfoSize(fileName, &handle);
-        if (size > 0) {
-            // Retail bug: auto_ptr frees this array with delete, not delete[]
-            // (the campaign editor's copy uses TAutoArrayPtr).
-            std::auto_ptr<char> pVersionInfo(new char[size]);
-            if (pVersionInfo.get() != NULL && GetFileVersionInfo(fileName, handle, size, pVersionInfo.get())) {
-                char unicodeVersion[] = "\\StringFileInfo\\040904B0\\ProductVersion";
-                char ansiVersion[] = "\\StringFileInfo\\040904e4\\ProductVersion";
-                void* pValue;
-                UINT length;
-                if (VerQueryValue(pVersionInfo.get(), unicodeVersion, &pValue, &length) ||
-                    VerQueryValue(pVersionInfo.get(), ansiVersion, &pValue, &length)) {
-                    char* pBuffer = GetBuffer(length);
-                    strcpy(pBuffer, static_cast<const char*>(pValue));
-                    ReleaseBuffer();
-                }
-            }
-        }
-    }
-}
-
-// The single document template: it names the map files from editor.txt
-// and asks for a new map's parameters when no file is opened.
-class TMapDocTemplate : public CSingleDocTemplate {
-public:
-    TMapDocTemplate();
-
-    virtual BOOL GetDocString(CString& rString, enum DocStringIndex index) const;
-    virtual CDocument* CreateNewDocument();
-    virtual CDocument* OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible = TRUE);
-
-private:
-    TMapDoc* _m_pDocument;
-};
-
-TMapDocTemplate::TMapDocTemplate()
-    : CSingleDocTemplate(IDR_MAINFRAME, RUNTIME_CLASS(TMapDoc), RUNTIME_CLASS(TMainFrame), RUNTIME_CLASS(TMapView)),
-      _m_pDocument(NULL)
-{
-}
-
-// The window title, the file filter and the registered file type's name
-// come from editor.txt; the rest from the IDR_MAINFRAME string.
-BOOL TMapDocTemplate::GetDocString(CString& rString, enum DocStringIndex index) const
-{
-    switch (index) {
-    case windowTitle:
-        rString = kAppTitleStr;
-        return TRUE;
-    case filterName:
-        rString = kMapFileFilterStr;
-        return TRUE;
-    case regFileTypeName:
-        rString = kMapFileRegNameStr;
-        return TRUE;
-    default:
-        return CSingleDocTemplate::GetDocString(rString, index);
-    }
-}
-
-CDocument* TMapDocTemplate::CreateNewDocument()
-{
-    _m_pDocument = new TMapDoc(this);
-    if (_m_pDocument == NULL)
-        throw TAllocationFailure();
-    AddDocument(_m_pDocument);
-    return _m_pDocument;
-}
-
-// A new map asks for its parameters first, except the one the editor
-// starts with, before any document exists. A map that fails to open leaves
-// a new map in its place.
-CDocument* TMapDocTemplate::OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible)
-{
-    if (lpszPathName == NULL && _m_pDocument != NULL)
-        _m_pDocument->promptForNewMapParams();
-    CDocument* pDocument = CSingleDocTemplate::OpenDocumentFile(lpszPathName, bMakeVisible);
-    if (pDocument == NULL && lpszPathName != NULL)
-        pDocument = CSingleDocTemplate::OpenDocumentFile(NULL, bMakeVisible);
-    return pDocument;
-}
-
-// The splash bitmap in a borderless window, centred on the screen while
-// the editor starts.
-class TSplashWnd : public CWnd {
-public:
-    TSplashWnd(const char* title);
+    CAboutDlg() : Dialog(IDD_ABOUTBOX) {}
 
 protected:
-    afx_msg void OnPaint();
-    DECLARE_MESSAGE_MAP()
-
-private:
-    CBitmap _m_bitmap;
+    void onInit() override;
 };
 
-BEGIN_MESSAGE_MAP(TSplashWnd, CWnd)
-    ON_WM_PAINT()
-END_MESSAGE_MAP()
-
-TSplashWnd::TSplashWnd(const char* title)
+void CAboutDlg::onInit()
 {
-    _m_bitmap.LoadBitmap(IDB_SPLASH);
-    BITMAP bitmap;
-    _m_bitmap.GetObject(sizeof(bitmap), &bitmap);
-    static CString className;
-    if (className.IsEmpty())
-        className = AfxRegisterWndClass(0, ::LoadCursor(NULL, IDC_ARROW));
-    if (!CreateEx(0, className, title, WS_POPUP | WS_VISIBLE, 0, 0, bitmap.bmWidth, bitmap.bmHeight, NULL, NULL))
-        throw TRuntimeError();
-    CenterWindow();
-    UpdateWindow();
+    setText(kAboutBoxCaptionStr);
+    control(IDOK).setText(kOKStr);
+    control(IDC_ABOUT_TITLE_STATIC).setText(kAppTitleStr);
+    control(IDC_ABOUT_VERSION_STATIC).setText(TFormattedStdString(kVersionFmtStr, kVersion));
+    control(IDC_ABOUT_BUILD_STATIC).setText(kReleaseBuildStr);
+    control(IDC_ABOUT_COPYRIGHT_STATIC).setText(kCopyrightStr);
+    Dialog::onInit();
 }
-
-void TSplashWnd::OnPaint()
-{
-    CPaintDC dc(this);
-    BITMAP bitmap;
-    _m_bitmap.GetObject(sizeof(bitmap), &bitmap);
-    TMemoryDC memoryDC(&dc);
-    TGDIObjectSelector<CBitmap> bitmapSelector(&memoryDC, &_m_bitmap);
-    dc.BitBlt(0, 0, bitmap.bmWidth, bitmap.bmHeight, &memoryDC, 0, 0, SRCCOPY);
-}
-
-// The idle loop's animation step and the watchdog's period, in
-// milliseconds.
-const DWORD kAnimationStep = 180;
-const DWORD kWatchdogPeriod = 10000;
 }  // namespace
 
-BEGIN_MESSAGE_MAP(TMapEditorApp, CWinApp)
-    ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
-    ON_COMMAND(ID_FILE_NEW, OnFileNew)
-    ON_COMMAND(ID_VIEW_OBJECT_ANIMATION, OnViewObjectAnimation)
-    ON_UPDATE_COMMAND_UI(ID_VIEW_OBJECT_ANIMATION, OnUpdateViewObjectAnimation)
-    ON_COMMAND(ID_VIEW_GRID, OnViewGrid)
-    ON_UPDATE_COMMAND_UI(ID_VIEW_GRID, OnUpdateViewGrid)
-    ON_COMMAND(ID_VIEW_PASSABILITY, OnViewPassability)
-    ON_UPDATE_COMMAND_UI(ID_VIEW_PASSABILITY, OnUpdateViewPassability)
-    ON_COMMAND(ID_VIEW_TERRAIN_ANIMATION, OnViewTerrainAnimation)
-    ON_UPDATE_COMMAND_UI(ID_VIEW_TERRAIN_ANIMATION, OnUpdateViewTerrainAnimation)
-    ON_COMMAND(ID_TOOLS_OPTIONS, OnToolsOptions)
-    ON_COMMAND(ID_VIEW_ZOOM_OUT, OnViewZoomOut)
-    ON_UPDATE_COMMAND_UI(ID_VIEW_ZOOM_OUT, OnUpdateViewZoomOut)
-    ON_COMMAND(ID_VIEW_ZOOM_IN, OnViewZoomIn)
-    ON_UPDATE_COMMAND_UI(ID_VIEW_ZOOM_IN, OnUpdateViewZoomIn)
-    ON_COMMAND(ID_FILE_OPEN, OnFileOpen)
-END_MESSAGE_MAP()
-
-// The watchdog thread runs the application's watchdog loop.
-UINT TMapEditorApp::_watchdogThreadProc(LPVOID pParam)
+void TMapEditorApp::loadData()
 {
-    static_cast<TMapEditorApp*>(pParam)->_watchdog();
-    return 0;
+    openEditorData(".\\");
+    loadEditorTables();
+    loadProgramPictures();
+    SOptions::load();
+    TMapView::setZoom(TZoom(SOptions::kZoom));
+    TMapView::setViewPassability(SOptions::kPassability);
+    TMapView::setViewGrid(SOptions::kGrid);
+    TMapDoc::setAutosaveInterval(SOptions::kAutosaveMinutes);
+    TMapDoc::setSpecialTileFrequency(SOptions::kSpecialTileFrequency);
 }
 
 TMapEditorApp::TMapEditorApp()
-    : _m_bWatchdogStarted(false),
-      _m_watchdogThread(_watchdogThreadProc, NULL),
-      _m_quitEvent(FALSE, TRUE)
+    : _m_document(kAutosavePathName),
+      _m_bOwnsAutosave(platform::holdFile(kAutosaveLock)),
+      _m_ownsAutosaveTime(platform::milliseconds()),
+      _m_animationTime(platform::milliseconds()),
+      _m_mainFrame(this)
 {
-    _m_watchdogThread.m_pThreadParams = this;
-    _m_watchdogThread.m_bAutoDelete = FALSE;
+    _m_document.setOwnsAutosave(_m_bOwnsAutosave);
+    onCommand(ID_APP_ABOUT, &TMapEditorApp::OnAppAbout);
+    onCommand(ID_APP_EXIT, &TMapEditorApp::OnAppExit);
+    onCommand(ID_FILE_NEW, &TMapEditorApp::OnFileNew);
+    onCommand(ID_FILE_OPEN, &TMapEditorApp::OnFileOpen);
+    onCommand(ID_FILE_SAVE, &TMapEditorApp::OnFileSave);
+    onCommand(ID_FILE_SAVE_AS, &TMapEditorApp::OnFileSaveAs);
+    onCommand(ID_FILE_EXPORT_TEXT, &TMapEditorApp::OnFileExportText);
+    onCommand(ID_FILE_IMPORT_TEXT, &TMapEditorApp::OnFileImportText);
+    onCommand(ID_TOOLS_REPAINT_MAP, &TMapEditorApp::OnToolsRepaintMap);
+    onCommand(ID_TOOLS_OPTIONS, &TMapEditorApp::OnToolsOptions);
+    onCommand(ID_VIEW_OBJECT_ANIMATION, &TMapEditorApp::OnViewObjectAnimation);
+    onState(ID_VIEW_OBJECT_ANIMATION, &TMapEditorApp::OnUpdateViewObjectAnimation);
+    onCommand(ID_VIEW_TERRAIN_ANIMATION, &TMapEditorApp::OnViewTerrainAnimation);
+    onState(ID_VIEW_TERRAIN_ANIMATION, &TMapEditorApp::OnUpdateViewTerrainAnimation);
+    onCommand(ID_VIEW_GRID, &TMapEditorApp::OnViewGrid);
+    onState(ID_VIEW_GRID, &TMapEditorApp::OnUpdateViewGrid);
+    onCommand(ID_VIEW_PASSABILITY, &TMapEditorApp::OnViewPassability);
+    onState(ID_VIEW_PASSABILITY, &TMapEditorApp::OnUpdateViewPassability);
+    onCommand(ID_VIEW_ZOOM_IN, &TMapEditorApp::OnViewZoomIn);
+    onState(ID_VIEW_ZOOM_IN, &TMapEditorApp::OnUpdateViewZoomIn);
+    onCommand(ID_VIEW_ZOOM_OUT, &TMapEditorApp::OnViewZoomOut);
+    onState(ID_VIEW_ZOOM_OUT, &TMapEditorApp::OnUpdateViewZoomOut);
+    _m_recentFiles.load();
+    _m_mainFrame.showRecentFiles(_m_recentFiles.getPathNames());
 }
 
-// Stop the watchdog and wait for its thread to end.
 TMapEditorApp::~TMapEditorApp()
 {
-    if (_m_bWatchdogStarted) {
-        _m_quitEvent.SetEvent();
-        ::WaitForSingleObject(_m_watchdogThread.m_hThread, INFINITE);
-    }
+    _m_recentFiles.save();
+    SOptions::save();
 }
 
-TMapEditorApp theApp;
+void TMapEditorApp::InitInstance(const std::string& pathName)
+{
+    if (!pathName.empty())
+        _loadDocument(pathName);
+    if (_m_document.getPMap() == NULL)
+        newMapDocument(&_m_document);
+    _m_mainFrame.createView(&_m_document);
+    _m_mainFrame.addTarget(*this);
+    _onDocumentNamed();
+}
 
-// Start the editor: find its directory, open the resources and texts,
-// refuse to run below 16-bit colour, show the splash unless the command
-// line says not to, load the tilesets and the start-up tables, read the
-// options, open the map the command line names or a new one, and start the
-// watchdog. A failure is reported as fatal and the editor does not start.
-BOOL TMapEditorApp::InitInstance()
+// Read a map into the document. A file that is no map leaves the document
+// without one, which then gets a new map.
+void TMapEditorApp::_loadDocument(const std::string& pathName)
 {
     try {
-        bool bRegisterShellFileTypes = true;
-        try {
-            GetModuleFileName(NULL, _m_path.GetBuffer(MAX_PATH), MAX_PATH + 1);
-            _m_path.ReleaseBuffer();
-            i32 index = _m_path.ReverseFind('\\');
-            if (index == -1)
-                throw false;
-            _m_path.Delete(index + 1, _m_path.GetLength() - index - 1);
-            WIN32_FIND_DATA findData;
-            HANDLE hFind = FindFirstFile(_m_path + "Data", &findData);
-            if (hFind == INVALID_HANDLE_VALUE)
-                throw false;
-            FindClose(hFind);
-            if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-                throw false;
-        } catch (bool) {
-            _fullpath(_m_path.GetBuffer(MAX_PATH), ".\\", MAX_PATH + 1);
-            _m_path.ReleaseBuffer();
-            bRegisterShellFileTypes = false;
-        }
-        openEditorData(std::string(_m_path));
-        if (m_pszAppName != NULL) {
-            free(const_cast<LPTSTR>(m_pszAppName));
-            m_pszAppName = NULL;
-        }
-        // The application's name is the editor's title.
-        m_pszAppName = _tcsdup(kAppTitleStr);
-        AfxGetModuleState()->m_lpszCurrentAppName = m_pszAppName;
-        {
-            CClientDC dc(NULL);
-            if (dc.GetDeviceCaps(BITSPIXEL) < 16) {
-                AfxMessageBox(kNeed16BitColorStr);
-                exit(-1);
-            }
-        }
-        CCommandLineInfo cmdInfo;
-        ParseCommandLine(cmdInfo);
-        std::auto_ptr<TSplashWnd> pSplashWnd;
-        if (cmdInfo.m_bShowSplash) {
-            pSplashWnd = std::auto_ptr<TSplashWnd>(new TSplashWnd(kAppTitleStr));
-            if (pSplashWnd.get() == NULL)
-                throw TAllocationFailure();
-        }
-        loadEditorTables();
-        AfxEnableControlContainer();
-        Enable3dControlsStatic();
-        if (m_pszRegistryKey != NULL)
-            free(const_cast<LPTSTR>(m_pszRegistryKey));
-        m_pszRegistryKey = strdup("New World Computing");
-        if (m_pszProfileName != NULL)
-            free(const_cast<LPTSTR>(m_pszProfileName));
-        m_pszProfileName = strdup("Heroes of Might and Magic\xae III Map Editor");
-        LoadStdProfileSettings();
-        SOptions::load();
-        TMapView::setZoom(TZoom(SOptions::kZoom));
-        TMapView::setViewPassability(SOptions::kPassability);
-        TMapView::setViewGrid(SOptions::kGrid);
-        TMapDoc::setAutosaveInterval(SOptions::kAutosaveMinutes);
-        TMapDoc::setSpecialTileFrequency(SOptions::kSpecialTileFrequency);
-        AddDocTemplate(new TMapDocTemplate);
-        if (bRegisterShellFileTypes) {
-            EnableShellOpen();
-            RegisterShellFileTypes(FALSE);
-        }
-        ParseCommandLine(cmdInfo);
-        if (!ProcessShellCommand(cmdInfo))
-            return FALSE;
-        m_pMainWnd->ShowWindow(SW_SHOW);
-        m_pMainWnd->UpdateWindow();
-        m_pMainWnd->DragAcceptFiles();
-        if (!_m_watchdogThread.CreateThread())
-            throw TRuntimeError();
-        _m_bWatchdogStarted = true;
-        return TRUE;
-    } catch (const exception& e) {
-        TFormattedString title(IDS_FATAL_ERROR);
-        AfxMessageBox(title + "\n\n" + e.what(), MB_ICONERROR);
-    } catch (CException* e) {
-        char message[256];
-        if (!e->GetErrorMessage(message, sizeof(message)))
-            throw;
-        TFormattedString title(IDS_FATAL_ERROR);
-        AfxMessageBox(title + "\n\n" + message, MB_ICONERROR);
+        _m_document.OnOpenDocument(pathName);
+        return;
+    } catch (const TRuntimeError& e) {
+        showMapEditorError(getPathText(e.what()));
     }
-    return FALSE;
+    _m_recentFiles.remove(pathName);
+    if (_m_document.getPMap() == NULL)
+        newMapDocument(&_m_document);
 }
 
-// The about box: the title, version, build and copyright from editor.txt
-// and the version resource.
-class CAboutDlg : public CDialog {
-public:
-    CAboutDlg() : CDialog(IDD) {}
-
-    enum { IDD = IDD_ABOUTBOX };
-
-protected:
-    virtual void DoDataExchange(CDataExchange* pDX);
-    virtual BOOL OnInitDialog();
-    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-    DECLARE_MESSAGE_MAP()
-};
-
-void CAboutDlg::DoDataExchange(CDataExchange* pDX)
+void TMapEditorApp::_openDocument(const std::string& pathName)
 {
-    CDialog::DoDataExchange(pDX);
+    if (!saveModifiedMap(&_m_document))
+        return;
+    _loadDocument(pathName);
+    _m_mainFrame.getPView()->OnInitialUpdate();
+    _onDocumentNamed();
 }
 
-BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)
-    ON_WM_CREATE()
-END_MESSAGE_MAP()
-
-int CAboutDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
+// The document has another file, or none: the title and the recent files show
+// it.
+void TMapEditorApp::_onDocumentNamed()
 {
-    if (CDialog::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    SetWindowText(kAboutBoxCaptionStr);
-    return 0;
+    if (!_m_document.getPathName().empty())
+        _m_recentFiles.add(_m_document.getPathName());
+    _m_mainFrame.showDocumentName(getMapTitle(_m_document));
+    _m_mainFrame.showRecentFiles(_m_recentFiles.getPathNames());
+    for (u32 number = 0; number < _m_recentFiles.getPathNames().size(); ++number)
+        onCommand(ID_FILE_MRU_FILE1 + number, [this, number] { OnFileRecent(number); });
 }
 
-BOOL CAboutDlg::OnInitDialog()
+bool TMapEditorApp::OnClose()
 {
-    static const char* const pBuild = kReleaseBuildStr;
-    static const TProductVersion productVersion;
-    GetDlgItem(IDOK)->SetWindowText(kOKStr);
-    GetDlgItem(IDC_ABOUT_TITLE_STATIC)->SetWindowText(kAppTitleStr);
-    GetDlgItem(IDC_ABOUT_VERSION_STATIC)->SetWindowText(TFormattedString(kVersionFmtStr, (LPCTSTR)productVersion));
-    GetDlgItem(IDC_ABOUT_BUILD_STATIC)->SetWindowText(pBuild);
-    GetDlgItem(IDC_ABOUT_COPYRIGHT_STATIC)->SetWindowText(kCopyrightStr);
-    CDialog::OnInitDialog();
-    return TRUE;
+    return saveModifiedMap(&_m_document);
+}
+
+// Autosave, then step the animations by the whole 180 ms frames that have
+// passed. The result is the time until the next step of whatever goes on.
+i32 TMapEditorApp::OnIdle()
+{
+    const u32 time = platform::milliseconds();
+    _autosave(time);
+    TMapView* pView = _m_mainFrame.getPView();
+    if (pView == NULL || _m_document.getPMap() == NULL)
+        return dialogs::Desktop::kLongestPause;
+    const bool bAnimation = SOptions::kAnimation;
+    const bool bCycling = SOptions::kCycling;
+    if (bAnimation || bCycling) {
+        const u32 frames = (time - _m_animationTime) / kAnimationStep;
+        if (frames > 0) {
+            _m_animationTime += frames * kAnimationStep;
+            if (bCycling)
+                animateTilesets(frames);
+            TMapView::animate(bAnimation ? frames : 0);
+        }
+    }
+    return pView->OnIdle(time) ? kDragPause : i32{ dialogs::Desktop::kLongestPause };
+}
+
+// The editor that ended last leaves the autosave file to another one that
+// runs.
+void TMapEditorApp::_autosave(u32 time)
+{
+    if (!_m_bOwnsAutosave && time - _m_ownsAutosaveTime >= kAutosaveLockPeriod) {
+        _m_ownsAutosaveTime = time;
+        _m_bOwnsAutosave = platform::holdFile(kAutosaveLock);
+        _m_document.setOwnsAutosave(_m_bOwnsAutosave);
+    }
+    try {
+        TMapDoc::autosaveAll();
+    } catch (const TRuntimeError& e) {
+        showMapEditorError(getPathText(e.what()));
+    }
+}
+
+void TMapEditorApp::OnDropFile(const std::string& name)
+{
+    _openDocument(platform::pathFromSystem(name));
 }
 
 void TMapEditorApp::OnAppAbout()
 {
-    CAboutDlg aboutDlg;
-    aboutDlg.DoModal();
+    CAboutDlg().run();
 }
 
-// Run the message loop; an error that reaches it is reported as fatal and
-// ends the editor.
-i32 TMapEditorApp::Run()
+void TMapEditorApp::OnAppExit()
 {
-    i32 result = 0;
-    try {
-        DWORD time = GetTickCount();
-        _m_lastIdleTime = time;
-        _m_animationTime = time;
-        result = CWinApp::Run();
-    } catch (const exception& e) {
-        TFormattedString title(IDS_FATAL_ERROR);
-        m_pMainWnd->MessageBox(title + "\n\n" + e.what(), NULL, MB_ICONERROR);
-    } catch (CException* e) {
-        char message[256];
-        if (!e->GetErrorMessage(message, sizeof(message)))
-            throw;
-        TFormattedString title(IDS_FATAL_ERROR);
-        m_pMainWnd->MessageBox(title + "\n\n" + message, NULL, MB_ICONERROR);
-    }
-    return result;
+    if (OnClose())
+        _m_mainFrame.close();
 }
 
-// The first new map, before the main window exists, starts in the Maps
-// folder.
 void TMapEditorApp::OnFileNew()
 {
-    if (m_pMainWnd == NULL)
-        SetCurrentDirectory(_m_path + "Maps");
-    CWinApp::OnFileNew();
+    if (!saveModifiedMap(&_m_document) || !promptForNewMapParams(&_m_document))
+        return;
+    newMapDocument(&_m_document);
+    _m_mainFrame.getPView()->OnInitialUpdate();
+    _onDocumentNamed();
 }
 
-// After a map opens, its folder becomes the current directory.
-CDocument* TMapEditorApp::OpenDocumentFile(LPCTSTR lpszFileName)
+void TMapEditorApp::OnFileOpen()
 {
-    CDocument* pDocument = CWinApp::OpenDocumentFile(lpszFileName);
-    if (pDocument != NULL && !pDocument->GetPathName().IsEmpty()) {
-        CString directory(pDocument->GetPathName());
-        i32 index = directory.ReverseFind('\\');
-        if (index != -1) {
-            directory.Delete(index + 1, directory.GetLength() - index - 1);
-            SetCurrentDirectory(directory);
-        }
-    }
-    return pDocument;
+    std::string lastPathName = _m_document.getPathName();
+    if (lastPathName.empty() && !_m_recentFiles.getPathNames().empty())
+        lastPathName = _m_recentFiles.getPathNames().front();
+    const std::string pathName = promptForMapToOpen(lastPathName);
+    if (!pathName.empty())
+        _openDocument(pathName);
 }
 
-i32 TMapEditorApp::ExitInstance()
+void TMapEditorApp::OnFileRecent(i32 number)
 {
-    SOptions::save();
-    return CWinApp::ExitInstance();
+    _openDocument(std::string(_m_recentFiles.getPathNames().at(number)));
 }
 
-// Every ten seconds until the editor quits, kick the idle loop when it
-// has not run for that long, so that autosave and the animations go on
-// while a modal loop or a long operation holds the message loop.
-void TMapEditorApp::_watchdog()
+void TMapEditorApp::OnFileSave()
 {
-    while (!_m_quitEvent.Lock(kWatchdogPeriod)) {
-        if (GetTickCount() - _m_lastIdleTime >= kWatchdogPeriod)
-            ::PostThreadMessage(m_nThreadID, WM_KICKIDLE, 0, 0);
-    }
+    if (saveMapDocument(&_m_document))
+        _onDocumentNamed();
 }
 
-// Autosave, then step the animations by the whole 180 ms frames that have
-// passed. While either animation is on and the window is not minimized,
-// ask for more idle time.
-BOOL TMapEditorApp::OnIdle(LONG lCount)
+void TMapEditorApp::OnFileSaveAs()
 {
-    DWORD time = GetTickCount();
-    _m_lastIdleTime = time;
-    CWinApp::OnIdle(lCount);
-    TMapDoc::autosaveAll();
-    if (!m_pMainWnd->IsIconic()) {
-        bool bAnimation = SOptions::kAnimation;
-        bool bCycling = SOptions::kCycling;
-        if (bAnimation || bCycling) {
-            DWORD elapsed = time - _m_animationTime;
-            if (elapsed >= kAnimationStep) {
-                u32 frames = elapsed / kAnimationStep;
-                _m_animationTime += frames * kAnimationStep;
-                if (bCycling)
-                    animateTilesets(frames);
-                TMapView::animate(bAnimation ? frames : 0, bCycling);
-            }
-            return TRUE;
-        }
-    }
-    return FALSE;
+    if (saveMapDocumentAs(&_m_document))
+        _onDocumentNamed();
 }
 
-// An MFC exception in a window procedure goes on to Run's handlers.
-LRESULT TMapEditorApp::ProcessWndProcException(CException* e, const MSG* pMsg)
+void TMapEditorApp::OnFileExportText()
 {
-    throw e;
+    exportMapText(&_m_document);
+}
+
+void TMapEditorApp::OnFileImportText()
+{
+    importMapText(&_m_document);
+}
+
+void TMapEditorApp::OnToolsRepaintMap()
+{
+    _m_document.OnToolsRepaintMap();
+}
+
+// Apply the options the dialog changed, and repaint the map when it asks.
+void TMapEditorApp::OnToolsOptions()
+{
+    TOptionsDlg dlg;
+    if (dlg.run() != IDOK)
+        return;
+    SOptions::setAutosaveMinutes(dlg.getAutosaveMinutes());
+    TMapDoc::setAutosaveInterval(dlg.getAutosaveMinutes());
+    SOptions::setSpecialTileFrequency(dlg.getSpecialTileFrequency());
+    TMapDoc::setSpecialTileFrequency(dlg.getSpecialTileFrequency());
+    if (dlg.getBRepaint())
+        OnToolsRepaintMap();
 }
 
 // Turning the object animation off resets the objects to their first
 // frame; turning it on while the terrain is still restarts the clock.
 void TMapEditorApp::OnViewObjectAnimation()
 {
-    bool bAnimation = !SOptions::kAnimation;
+    const bool bAnimation = !SOptions::kAnimation;
     SOptions::setAnimation(bAnimation);
     if (!bAnimation)
         TMapView::resetAnimation();
     else if (!SOptions::kCycling)
-        _m_animationTime = GetTickCount();
+        _m_animationTime = platform::milliseconds();
 }
 
-void TMapEditorApp::OnUpdateViewObjectAnimation(CCmdUI* pCmdUI)
+void TMapEditorApp::OnUpdateViewObjectAnimation(dialogs::CommandState& state)
 {
-    pCmdUI->SetCheck(SOptions::kAnimation);
+    state.checked = SOptions::kAnimation;
 }
 
 void TMapEditorApp::OnViewTerrainAnimation()
 {
-    bool bCycling = !SOptions::kCycling;
+    const bool bCycling = !SOptions::kCycling;
     SOptions::setCycling(bCycling);
     if (bCycling && !SOptions::kAnimation)
-        _m_animationTime = GetTickCount();
+        _m_animationTime = platform::milliseconds();
 }
 
-void TMapEditorApp::OnUpdateViewTerrainAnimation(CCmdUI* pCmdUI)
+void TMapEditorApp::OnUpdateViewTerrainAnimation(dialogs::CommandState& state)
 {
-    pCmdUI->SetCheck(SOptions::kCycling);
+    state.checked = SOptions::kCycling;
 }
 
 void TMapEditorApp::OnViewGrid()
 {
-    bool bGrid = !SOptions::kGrid;
+    const bool bGrid = !SOptions::kGrid;
     SOptions::setGrid(bGrid);
     TMapView::setViewGrid(bGrid);
 }
 
-void TMapEditorApp::OnUpdateViewGrid(CCmdUI* pCmdUI)
+void TMapEditorApp::OnUpdateViewGrid(dialogs::CommandState& state)
 {
-    pCmdUI->SetCheck(SOptions::kGrid);
+    state.checked = SOptions::kGrid;
 }
 
 void TMapEditorApp::OnViewPassability()
 {
-    bool bPassability = !SOptions::kPassability;
+    const bool bPassability = !SOptions::kPassability;
     SOptions::setPassability(bPassability);
     TMapView::setViewPassability(bPassability);
 }
 
-void TMapEditorApp::OnUpdateViewPassability(CCmdUI* pCmdUI)
+void TMapEditorApp::OnUpdateViewPassability(dialogs::CommandState& state)
 {
-    pCmdUI->SetCheck(SOptions::kPassability);
+    state.checked = SOptions::kPassability;
 }
 
-// Apply the options the dialog changed, and repaint the map when it asks.
-void TMapEditorApp::OnToolsOptions()
+void TMapEditorApp::_setZoom(i32 zoom)
 {
-    TOptionsDlg dlg(m_pMainWnd);
-    if (dlg.DoModal() == IDOK) {
-        u32 minutes = dlg.getAutosaveMinutes();
-        if (minutes != SOptions::kAutosaveMinutes) {
-            SOptions::setAutosaveMinutes(minutes);
-            TMapDoc::setAutosaveInterval(minutes);
-        }
-        u32 frequency = dlg.getSpecialTileFrequency();
-        if (frequency != SOptions::kSpecialTileFrequency) {
-            SOptions::setSpecialTileFrequency(frequency);
-            TMapDoc::setSpecialTileFrequency(frequency);
-        }
-        if (dlg.getBRepaint())
-            m_pMainWnd->SendMessage(WM_COMMAND, MAKEWPARAM(ID_TOOLS_REPAINT_MAP, 1));
-    }
+    SOptions::setZoom(zoom);
+    TMapView::setZoom(TZoom(zoom));
 }
 
 void TMapEditorApp::OnViewZoomIn()
 {
-    if (SOptions::kZoom > eZoom100) {
-        CWaitCursor waitCursor;
-        TZoom zoom = TZoom(SOptions::kZoom - 1);
-        SOptions::setZoom(zoom);
-        TMapView::setZoom(zoom);
-    }
+    _setZoom(SOptions::kZoom - 1);
 }
 
-void TMapEditorApp::OnUpdateViewZoomIn(CCmdUI* pCmdUI)
+void TMapEditorApp::OnUpdateViewZoomIn(dialogs::CommandState& state)
 {
-    pCmdUI->Enable(SOptions::kZoom > eZoom100);
+    state.enabled = SOptions::kZoom > eZoom100;
 }
 
 void TMapEditorApp::OnViewZoomOut()
 {
-    if (SOptions::kZoom < eZoom25) {
-        CWaitCursor waitCursor;
-        TZoom zoom = TZoom(SOptions::kZoom + 1);
-        SOptions::setZoom(zoom);
-        TMapView::setZoom(zoom);
-    }
+    _setZoom(SOptions::kZoom + 1);
 }
 
-void TMapEditorApp::OnUpdateViewZoomOut(CCmdUI* pCmdUI)
+void TMapEditorApp::OnUpdateViewZoomOut(dialogs::CommandState& state)
 {
-    pCmdUI->Enable(SOptions::kZoom < eZoom25);
+    state.enabled = SOptions::kZoom < eZoom25;
 }

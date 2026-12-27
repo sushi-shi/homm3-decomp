@@ -51,6 +51,18 @@ inline const TPoint<T1> operator-(const TPoint<T1>& lhs, const TPoint<T2>& rhs)
     return result -= rhs;
 }
 
+template<class T1, class T2>
+bool operator==(const TPoint<T1>& lhs, const TPoint<T2>& rhs)
+{
+    return lhs.x() == rhs.x() && lhs.y() == rhs.y();
+}
+
+template<class T1, class T2>
+bool operator!=(const TPoint<T1>& lhs, const TPoint<T2>& rhs)
+{
+    return !(lhs == rhs);
+}
+
 // Row-major order (y, then x): the order of TerrainPlacement.cpp's tile sets.
 template<class T1, class T2>
 bool operator<(const TPoint<T1>& lhs, const TPoint<T2>& rhs)

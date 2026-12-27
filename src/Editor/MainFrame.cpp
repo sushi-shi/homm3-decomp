@@ -1,274 +1,165 @@
-// The editor's main window. The frame names its menus from editor.txt (the
-// menu resource carries only placeholders), docks the tool bar and the mode
-// bar, sizes the status bar's object name, player and map size panes,
-// restores its placement and the bars' layout from the registry and saves
-// them when it closes. It refuses to restore or maximize below 16-bit
-// colour and minimizes itself when the display drops below it.
+// The editor's main window. The frame names its menus from editor.txt, has the
+// tool bar and the mode bar, and shows the object's name, the player and the map
+// size in the status bar. It keeps its size and which bars it shows with the
+// editor's settings.
 //
 // Every command's status bar prompt and tool tip come from the two columns
 // of its row of "editrcmd.txt"; the player commands share one row whose
 // prompt formats the player's colour.
-#include "Editor/stdafx.h"
-#include "Editor/common.h"
+#include "Editor/MainFrame.h"
 #include "terrain.h"
 
-#include <afxadv.h>
-#include <stdio.h>
+#include <algorithm>
 #include <map>
-#include <utility>
 
-#include "autoarrayptr.h"
+#include "exceptions.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"
-#include "Editor/AfxPrivMessages.h"
-#include "Editor/FormattedString.h"
-#include "Editor/GDIObjectSelector.h"
-#include "Editor/MainFrame.h"
+#include "Dialogs/Desktop.h"
+#include "Platform/Settings.h"
+#include "Editor/FormattedStdString.h"
+#include "Editor/MapDocDlgs.h"
+#include "Editor/MapEditor.h"
 #include "Editor/MapEditorText.h"
-#include "Editor/MemoryDC.h"
 #include "Editor/Player.h"
+#include "Editor/ProgramPictures.h"
 #include "Editor/resource.h"
 
 namespace {
-// Each menu's items get their texts in order; separators are skipped.
-void setMainMenuTexts(CMenu* pMenu)
+void setFileMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SMainMenuText::kFileStr);
-    setMenuItemText(pMenu, index, SMainMenuText::kEditStr);
-    setMenuItemText(pMenu, index, SMainMenuText::kViewStr);
-    setMenuItemText(pMenu, index, SMainMenuText::kToolsStr);
-    setMenuItemText(pMenu, index, SMainMenuText::kPlayerStr);
-    setMenuItemText(pMenu, index, SMainMenuText::kHelpStr);
+    pMenu->setTexts({ SFileMenuText::kNewStr, SFileMenuText::kOpenStr, SFileMenuText::kSaveStr,
+                      SFileMenuText::kSaveAsStr, SFileMenuText::kExportTextStr, SFileMenuText::kImportTextStr,
+                      SFileMenuText::kRecentFileStr, SFileMenuText::kExitStr });
 }
 
-void setFileMenuTexts(CMenu* pMenu)
+void setEditMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SFileMenuText::kNewStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kOpenStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kSaveStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kSaveAsStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kExportTextStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kImportTextStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kRecentFileStr);
-    setMenuItemText(pMenu, index, SFileMenuText::kExitStr);
+    pMenu->setTexts({ SEditMenuText::kUndoStr, SEditMenuText::kRedoStr, SEditMenuText::kCutStr, SEditMenuText::kCopyStr,
+                      SEditMenuText::kPasteStr, SEditMenuText::kDeleteStr, SEditMenuText::kFindStr,
+                      SEditMenuText::kFindNextStr, SEditMenuText::kFindPrevStr, SEditMenuText::kPropertiesStr });
 }
 
-void setEditMenuTexts(CMenu* pMenu)
+void setViewMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SEditMenuText::kUndoStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kRedoStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kCutStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kCopyStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kPasteStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kDeleteStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kFindStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kFindNextStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kFindPrevStr);
-    setMenuItemText(pMenu, index, SEditMenuText::kPropertiesStr);
+    pMenu->setTexts({ SViewMenuText::kZoomInStr, SViewMenuText::kZoomOutStr, SViewMenuText::kUndergroundStr,
+                      SViewMenuText::kGridStr, SViewMenuText::kPassabilityStr, SViewMenuText::kObjectAnimationStr,
+                      SViewMenuText::kTerrainAnimationStr, SViewMenuText::kToolbarStr, SViewMenuText::kModeBarStr,
+                      SViewMenuText::kStatusBarStr });
 }
 
-void setViewMenuTexts(CMenu* pMenu)
+void setToolsMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SViewMenuText::kZoomInStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kZoomOutStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kUndergroundStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kGridStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kPassabilityStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kObjectAnimationStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kTerrainAnimationStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kToolbarStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kModeBarStr);
-    setMenuItemText(pMenu, index, SViewMenuText::kStatusBarStr);
+    pMenu->setTexts({ SToolsMenuText::kTerrainStr, SToolsMenuText::kRiversStr, SToolsMenuText::kRoadsStr,
+                      SToolsMenuText::kEraseStr, SToolsMenuText::kObstaclesStr, SToolsMenuText::kObjectsStr,
+                      SToolsMenuText::kMapSpecificationsStr, SToolsMenuText::kValidateMapStr,
+                      SToolsMenuText::kOptionsStr });
 }
 
-void setToolsMenuTexts(CMenu* pMenu)
+void setToolsTerrainMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SToolsMenuText::kTerrainStr);
-    setMenuItemText(pMenu, index, SToolsMenuText::kRiversStr);
-    setMenuItemText(pMenu, index, SToolsMenuText::kRoadsStr);
-    setMenuItemText(pMenu, index, SToolsMenuText::kEraseStr);
-    setMenuItemText(pMenu, index, SToolsMenuText::kObstaclesStr);
-    setMenuItemText(pMenu, index, SToolsMenuText::kObjectsStr);
-    setMenuItemText(pMenu, index, SToolsMenuText::kMapSpecificationsStr);
-    setMenuItemText(pMenu, index, SToolsMenuText::kValidateMapStr);
-    setMenuItemText(pMenu, index, SToolsMenuText::kOptionsStr);
+    using namespace SToolsTerrainMenuText;
+    pMenu->setTexts({ k1x1Str, k2x2Str, k4x4Str, kFillStr, kDirtStr, kSandStr, kGrassStr, kSnowStr, kSwampStr, kRoughStr,
+                      kSubterraneanStr, kLavaStr, kWaterStr, kRockStr });
 }
 
-void setToolsTerrainMenuTexts(CMenu* pMenu)
+void setToolsRiversMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::k1x1Str);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::k2x2Str);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::k4x4Str);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kFillStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kDirtStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kSandStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kGrassStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kSnowStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kSwampStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kRoughStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kSubterraneanStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kLavaStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kWaterStr);
-    setMenuItemText(pMenu, index, SToolsTerrainMenuText::kRockStr);
+    using namespace SToolsRiversMenuText;
+    pMenu->setTexts({ kClearStr, kIcyStr, kMuddyStr, kLavaStr, kEraserStr });
 }
 
-void setToolsRiversMenuTexts(CMenu* pMenu)
+void setToolsRoadsMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SToolsRiversMenuText::kClearStr);
-    setMenuItemText(pMenu, index, SToolsRiversMenuText::kIcyStr);
-    setMenuItemText(pMenu, index, SToolsRiversMenuText::kMuddyStr);
-    setMenuItemText(pMenu, index, SToolsRiversMenuText::kLavaStr);
-    setMenuItemText(pMenu, index, SToolsRiversMenuText::kEraserStr);
+    using namespace SToolsRoadsMenuText;
+    pMenu->setTexts({ kDirtStr, kGravelStr, kCobblestoneStr, kEraserStr });
 }
 
-void setToolsRoadsMenuTexts(CMenu* pMenu)
+void setToolsEraseMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SToolsRoadsMenuText::kDirtStr);
-    setMenuItemText(pMenu, index, SToolsRoadsMenuText::kGravelStr);
-    setMenuItemText(pMenu, index, SToolsRoadsMenuText::kCobblestoneStr);
-    setMenuItemText(pMenu, index, SToolsRoadsMenuText::kEraserStr);
+    using namespace SToolsEraseMenuText;
+    pMenu->setTexts({ k1x1Str, k2x2Str, k4x4Str, kFillStr });
 }
 
-void setToolsEraseMenuTexts(CMenu* pMenu)
+void setToolsBrushMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SToolsEraseMenuText::k1x1Str);
-    setMenuItemText(pMenu, index, SToolsEraseMenuText::k2x2Str);
-    setMenuItemText(pMenu, index, SToolsEraseMenuText::k4x4Str);
-    setMenuItemText(pMenu, index, SToolsEraseMenuText::kFillStr);
+    using namespace SToolsObstaclesMenuText;
+    pMenu->setTexts({ k1x1SolidBrushStr, k2x2SolidBrushStr, k4x4SolidBrushStr, kSolidAreaBrushStr, k1x1FuzzyBrushStr,
+                      k2x2FuzzyBrushStr, k4x4FuzzyBrushStr, kFuzzyAreaBrushStr, k1x1SolidEraserStr, k2x2SolidEraserStr,
+                      k4x4SolidEraserStr, kSolidAreaEraserStr, k1x1FuzzyEraserStr, k2x2FuzzyEraserStr,
+                      k4x4FuzzyEraserStr, kFuzzyAreaEraserStr, kPlaceObstaclesStr });
 }
 
-void setToolsBrushMenuTexts(CMenu* pMenu)
+void setToolsObjectsMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1SolidBrushStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2SolidBrushStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4SolidBrushStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kSolidAreaBrushStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1FuzzyBrushStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2FuzzyBrushStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4FuzzyBrushStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kFuzzyAreaBrushStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1SolidEraserStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2SolidEraserStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4SolidEraserStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kSolidAreaEraserStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k1x1FuzzyEraserStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k2x2FuzzyEraserStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::k4x4FuzzyEraserStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kFuzzyAreaEraserStr);
-    setMenuItemText(pMenu, index, SToolsObstaclesMenuText::kPlaceObstaclesStr);
+    using namespace SToolsObjectsMenuText;
+    pMenu->setTexts({ kDirtObjectsStr, kSandObjectsStr, kGrassObjectsStr, kSnowObjectsStr, kSwampObjectsStr,
+                      kRoughObjectsStr, kSubterraneanObjectsStr, kLavaObjectsStr, kWaterObjectsStr, kAllTerrainObjectsStr,
+                      kTownsStr, kMonstersStr, SToolsObjectsMenuText::kHeroesStr, SToolsObjectsMenuText::kArtifactsStr,
+                      kTreasuresStr });
 }
 
-void setToolsObjectsMenuTexts(CMenu* pMenu)
+void setPlayerMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kDirtObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kSandObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kGrassObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kSnowObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kSwampObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kRoughObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kSubterraneanObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kLavaObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kWaterObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kAllTerrainObjectsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kTownsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kMonstersStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kHeroesStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kArtifactsStr);
-    setMenuItemText(pMenu, index, SToolsObjectsMenuText::kTreasuresStr);
+    using namespace SPlayerMenuText;
+    const char* const apFormats[kNumPlayers] = { kPlayer1FmtStr, kPlayer2FmtStr, kPlayer3FmtStr, kPlayer4FmtStr,
+                                                 kPlayer5FmtStr, kPlayer6FmtStr, kPlayer7FmtStr, kPlayer8FmtStr };
+    std::vector<std::string> texts = { kNoneStr };
+    for (i32 player = 0; player < kNumPlayers; ++player)
+        texts.push_back(TFormattedStdString(apFormats[player], akPlayerTraits[player].m_pColorName));
+    pMenu->setTexts(texts);
 }
 
-void setPlayerMenuTexts(CMenu* pMenu)
+void setMenuTexts(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SPlayerMenuText::kNoneStr);
-    setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer1FmtStr, akPlayerTraits[0].m_pColorName));
-    setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer2FmtStr, akPlayerTraits[1].m_pColorName));
-    setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer3FmtStr, akPlayerTraits[2].m_pColorName));
-    setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer4FmtStr, akPlayerTraits[3].m_pColorName));
-    setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer5FmtStr, akPlayerTraits[4].m_pColorName));
-    setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer6FmtStr, akPlayerTraits[5].m_pColorName));
-    setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer7FmtStr, akPlayerTraits[6].m_pColorName));
-    setMenuItemText(pMenu, index, TFormattedString(SPlayerMenuText::kPlayer8FmtStr, akPlayerTraits[7].m_pColorName));
+    pMenu->setTexts({ SMainMenuText::kFileStr, SMainMenuText::kEditStr, SMainMenuText::kViewStr, SMainMenuText::kToolsStr,
+                      SMainMenuText::kPlayerStr, SMainMenuText::kHelpStr });
+    setFileMenuTexts(&pMenu->submenu(0));
+    setEditMenuTexts(&pMenu->submenu(1));
+    setViewMenuTexts(&pMenu->submenu(2));
+    dialogs::Menu* pToolsMenu = &pMenu->submenu(3);
+    setToolsMenuTexts(pToolsMenu);
+    setToolsTerrainMenuTexts(&pToolsMenu->submenu(0));
+    setToolsRiversMenuTexts(&pToolsMenu->submenu(1));
+    setToolsRoadsMenuTexts(&pToolsMenu->submenu(2));
+    setToolsEraseMenuTexts(&pToolsMenu->submenu(3));
+    setToolsBrushMenuTexts(&pToolsMenu->submenu(4));
+    setToolsObjectsMenuTexts(&pToolsMenu->submenu(5));
+    setPlayerMenuTexts(&pMenu->submenu(4));
+    pMenu->submenu(5).setTexts({ SHelpMenuText::kHelpTopicsStr, SHelpMenuText::kAboutMapEditorStr });
 }
 
-void setHelpMenuTexts(CMenu* pMenu)
+// The Help menu's topics were a file of Windows' help program, which no system
+// has any longer.
+void dropHelpTopics(dialogs::Menu* pMenu)
 {
-    u32 index = getFirstMenuItem(pMenu);
-    setMenuItemText(pMenu, index, SHelpMenuText::kHelpTopicsStr);
-    setMenuItemText(pMenu, index, SHelpMenuText::kAboutMapEditorStr);
+    std::vector<dialogs::MenuItem>& items = pMenu->submenu(5).items();
+    items.erase(items.begin(), items.end() - 1);
 }
-
-// A command's status bar prompt and tool tip.
-typedef std::pair<const CString, const CString> TCommandTexts;
-
-// Every command's texts by command id, from "editrcmd.txt".
-class TCommandTextMap : public std::map<UINT, TCommandTexts> {
-public:
-    TCommandTextMap();
-    ~TCommandTextMap() {}
-
-private:
-    void _add(UINT id, const TSpreadsheetResource& spreadsheet, i32 row);
-};
 
 // The row of each command's texts. The player commands share one row.
 struct TCommandRow {
-    UINT m_id;
+    i32 m_id;
     i32 m_row;
 };
 
 enum { kPlayerCommandRow = 70 };
 
-TCommandRow aCommandRows[] = {
-    { AFX_IDS_IDLEMESSAGE, 2 },
+const TCommandRow aCommandRows[] = {
     { ID_FILE_NEW, 3 },
     { ID_FILE_OPEN, 4 },
     { ID_FILE_SAVE, 5 },
     { ID_FILE_SAVE_AS, 6 },
     { ID_APP_ABOUT, 7 },
     { ID_APP_EXIT, 8 },
-    { ID_HELP_FINDER, 9 },
-    { ID_HELP, 10 },
     { ID_FILE_MRU_FILE1, 11 },
-    { ID_FILE_MRU_FILE2, 11 },
-    { ID_FILE_MRU_FILE3, 11 },
-    { ID_FILE_MRU_FILE4, 11 },
-    { ID_FILE_MRU_FILE5, 11 },
-    { ID_FILE_MRU_FILE6, 11 },
-    { ID_FILE_MRU_FILE7, 11 },
-    { ID_FILE_MRU_FILE8, 11 },
-    { ID_FILE_MRU_FILE9, 11 },
-    { ID_FILE_MRU_FILE10, 11 },
-    { ID_FILE_MRU_FILE11, 11 },
-    { ID_FILE_MRU_FILE12, 11 },
-    { ID_FILE_MRU_FILE13, 11 },
-    { ID_FILE_MRU_FILE14, 11 },
-    { ID_FILE_MRU_FILE15, 11 },
-    { ID_FILE_MRU_FILE16, 11 },
     { ID_EDIT_COPY, 12 },
     { ID_EDIT_CUT, 13 },
     { ID_EDIT_FIND, 14 },
     { ID_EDIT_PASTE, 15 },
     { ID_EDIT_UNDO, 16 },
     { ID_EDIT_REDO, 17 },
-    { AFX_IDS_SCSIZE, 18 },
-    { AFX_IDS_SCMOVE, 19 },
-    { AFX_IDS_SCMINIMIZE, 20 },
-    { AFX_IDS_SCMAXIMIZE, 21 },
-    { AFX_IDS_SCCLOSE, 22 },
-    { AFX_IDS_SCRESTORE, 23 },
     { ID_VIEW_UNDERGROUND, 24 },
     { ID_VIEW_PASSABILITY, 25 },
     { ID_TOOLS_TERRAIN, 26 },
@@ -330,7 +221,6 @@ TCommandRow aCommandRows[] = {
     { ID_TOOLS_OPTIONS, 83 },
     { ID_FILE_EXPORT_TEXT, 84 },
     { ID_FILE_IMPORT_TEXT, 85 },
-    { ID_HELP_WHATS_THIS, 86 },
     { ID_EDIT_FIND_NEXT, 87 },
     { ID_EDIT_FIND_PREV, 88 },
     { ID_VIEW_ZOOM_OUT, 89 },
@@ -360,339 +250,260 @@ TCommandRow aCommandRows[] = {
     { ID_TOOLS_ROADS_ERASE, 113 }
 };
 
-// Read every listed command's row, then give each player command the
-// shared row's tool tip and its prompt with the player's colour.
-TCommandTextMap::TCommandTextMap()
-{
-    TResourcePtr<TSpreadsheetResource> pSpreadsheet(ResourceManager::GetSpreadsheet("editrcmd.txt"));
-    if (pSpreadsheet.get() == NULL)
-        throw TRuntimeError();
-    for (const TCommandRow* pRow = aCommandRows; pRow < aCommandRows + sizeof(aCommandRows) / sizeof(aCommandRows[0]);
-         ++pRow)
-        _add(pRow->m_id, *pSpreadsheet.get(), pRow->m_row);
-    const UINT aPlayerCommands[kNumPlayers] = {
-        ID_PLAYERS_PLAYER1, ID_PLAYERS_PLAYER2, ID_PLAYERS_PLAYER3, ID_PLAYERS_PLAYER4,
-        ID_PLAYERS_PLAYER5, ID_PLAYERS_PLAYER6, ID_PLAYERS_PLAYER7, ID_PLAYERS_PLAYER8
-    };
-    const TSpreadsheetResource::TStringVector& cells = pSpreadsheet->GetRow(kPlayerCommandRow);
-    CString toolTip(cells.size() > 1 ? cells[1] : "");
-    const char* promptFormat = cells[0];
-    for (u32 player = 0; player < kNumPlayers; ++player) {
-        TFormattedString prompt(promptFormat, akPlayerTraits[player].m_pColorName);
-        insert(value_type(aPlayerCommands[player], make_pair(prompt, toolTip)));
-    }
-}
+// A command's status bar prompt and tool tip.
+struct TCommandTexts {
+    std::string m_prompt;
+    std::string m_toolTip;
+};
 
 // A row's first cell is the prompt and its second, when there is one, the
 // tool tip.
-void TCommandTextMap::_add(UINT id, const TSpreadsheetResource& spreadsheet, i32 row)
+TCommandTexts getRowTexts(const TSpreadsheetResource& spreadsheet, i32 row)
 {
     const TSpreadsheetResource::TStringVector& cells = spreadsheet.GetRow(row);
-    CString prompt(cells[0]);
-    CString toolTip(cells.size() > 1 ? cells[1] : "");
-    insert(value_type(id, make_pair(prompt, toolTip)));
+    return { cells[0], cells.size() > 1 ? cells[1] : "" };
 }
 
-inline const TCommandTextMap& getCommandTexts();
+// Every command's texts by command id, from "editrcmd.txt": each listed
+// command's row, and for each player command the shared row's tool tip and its
+// prompt with the player's colour.
+std::map<i32, TCommandTexts> readCommandTexts()
+{
+    const TResourcePtr<TSpreadsheetResource> pSpreadsheet(ResourceManager::GetSpreadsheet("editrcmd.txt"));
+    if (pSpreadsheet.get() == NULL)
+        throw TRuntimeError("editrcmd.txt is missing");
+    std::map<i32, TCommandTexts> texts;
+    for (const TCommandRow& row : aCommandRows)
+        texts[row.m_id] = getRowTexts(*pSpreadsheet.get(), row.m_row);
+    const i32 aPlayerCommands[kNumPlayers] = { ID_PLAYERS_PLAYER1, ID_PLAYERS_PLAYER2, ID_PLAYERS_PLAYER3,
+                                               ID_PLAYERS_PLAYER4, ID_PLAYERS_PLAYER5, ID_PLAYERS_PLAYER6,
+                                               ID_PLAYERS_PLAYER7, ID_PLAYERS_PLAYER8 };
+    const TCommandTexts playerTexts = getRowTexts(*pSpreadsheet.get(), kPlayerCommandRow);
+    for (i32 player = 0; player < kNumPlayers; ++player)
+        texts[aPlayerCommands[player]] = {
+            TFormattedStdString(playerTexts.m_prompt.c_str(), akPlayerTraits[player].m_pColorName), playerTexts.m_toolTip
+        };
+    return texts;
+}
+
+const TCommandTexts& getCommandTexts(i32 id)
+{
+    static const std::map<i32, TCommandTexts> commandTexts = readCommandTexts();
+    static const TCommandTexts none;
+    const auto found = commandTexts.find(id);
+    return found != commandTexts.end() ? found->second : none;
+}
+
+bool isRecentFileCommand(i32 command)
+{
+    return command >= ID_FILE_MRU_FILE1 && command < ID_FILE_MRU_FILE1 + TRecentFiles::s_kMaxFiles;
+}
+
+const char kLayoutKey[] = "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae III Map Editor\\Layout";
+const char kToolBarEntry[] = "ToolBar";
+const char kModeBarEntry[] = "ModeBar";
+const char kStatusBarEntry[] = "StatusBar";
 }  // namespace
 
-IMPLEMENT_DYNCREATE(TMainFrame, CFrameWnd)
-
-BEGIN_MESSAGE_MAP(TMainFrame, CFrameWnd)
-    ON_WM_CREATE()
-    ON_WM_GETMINMAXINFO()
-    ON_COMMAND(ID_HELP_FINDER, OnHelpFinder)
-    ON_COMMAND(ID_HELP, OnHelp)
-    ON_COMMAND(ID_DEFAULT_HELP, OnHelpFinder)
-    ON_MESSAGE(WM_COMMANDHELP, OnCommandHelp)
-    ON_MESSAGE(WM_DISPLAYCHANGE, OnDisplayChange)
-    ON_WM_SYSCOMMAND()
-    ON_WM_QUERYOPEN()
-    ON_NOTIFY_EX_RANGE(TTN_NEEDTEXT, 0, 0xFFFF, OnToolTipText)
-END_MESSAGE_MAP()
-
-// The object name, player and map size panes; the first is the prompt.
-static UINT indicators[] = {
-    ID_SEPARATOR,
-    ID_SEPARATOR,
-    ID_SEPARATOR,
-    ID_SEPARATOR
-};
-
-// The command texts load with the first frame.
-TMainFrame::TMainFrame()
-    : _m_bFirstActivation(true)
-{
-    getCommandTexts();
-}
-
-namespace {
-// The command texts, loaded on first use.
-inline const TCommandTextMap& getCommandTexts()
-{
-    static const TCommandTextMap commandTexts;
-    return commandTexts;
-}
-}  // namespace
-
-TMainFrame::~TMainFrame()
-{
-}
-
-static i32 averageCharWidth(CDC& dc)
-{
-    TEXTMETRIC metrics;
-    dc.GetTextMetrics(&metrics);
-    return metrics.tmAveCharWidth;
-}
-
-// Name the menus, create and dock the bars and size the status panes. The
+// Name the menus, add the bars and size the status panes. The
 // object name pane starts hidden; the player and map size panes are as
 // wide as their widest text and one average character:
 //
 //     +-------------------------+---------------+--------+-----------+
-//     | prompt                  | object name   | Player | 888x888x8 |
+//     | prompt                  | object name   | Player | 144x144x2 |
 //     +-------------------------+---------------+--------+-----------+
-//      pane 0, the rest          1: 35 average   2: the   3: the
-//                                characters,     widest   widest digit
-//                                width 0 when    name     in the map
-//                                hidden                   size's form
-int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
+//      pane 0, the rest          1: 35 average   2: the   3: the map
+//                                characters,     widest   size's form
+//                                width 0 when    name
+//                                hidden
+TMainFrame::TMainFrame(TMapEditorApp* pApp)
+    : MainWindow(kAppTitleStr, IDR_MAINFRAME, IDR_MAINFRAME),
+      _m_pApp(pApp),
+      _m_toolBar(addToolbar(IDR_MAINFRAME)),
+      _m_modeBar(addToolbar(IDR_MODE_BAR))
 {
-    if (CFrameWnd::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    m_strTitle = kAppTitleStr;
-    SetWindowText(m_strTitle);
-    CMenu* pMenu = GetMenu();
-    setMainMenuTexts(pMenu);
-    setFileMenuTexts(pMenu->GetSubMenu(0));
-    setEditMenuTexts(pMenu->GetSubMenu(1));
-    setViewMenuTexts(pMenu->GetSubMenu(2));
-    CMenu* pToolsMenu = pMenu->GetSubMenu(3);
-    setToolsMenuTexts(pToolsMenu);
-    setToolsTerrainMenuTexts(pToolsMenu->GetSubMenu(0));
-    setToolsRiversMenuTexts(pToolsMenu->GetSubMenu(1));
-    setToolsRoadsMenuTexts(pToolsMenu->GetSubMenu(2));
-    setToolsEraseMenuTexts(pToolsMenu->GetSubMenu(3));
-    setToolsBrushMenuTexts(pToolsMenu->GetSubMenu(4));
-    setToolsObjectsMenuTexts(pToolsMenu->GetSubMenu(5));
-    setPlayerMenuTexts(pMenu->GetSubMenu(4));
-    setHelpMenuTexts(pMenu->GetSubMenu(5));
-    if (!_m_toolBar.Create(this) || !_m_toolBar.LoadToolBar(IDR_MAINFRAME))
-        return -1;
-    if (!_m_modeBar.Create(this, WS_CHILD | WS_VISIBLE | CBRS_TOP, AFX_IDW_REBAR) ||
-        !_m_modeBar.LoadToolBar(IDR_MODE_BAR))
-        return -1;
-    if (!_m_statusBar.Create(this) || !_m_statusBar.SetIndicators(indicators, sizeof(indicators) / sizeof(UINT)))
-        return -1;
-    _m_toolBar.SetBarStyle(_m_toolBar.GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC);
-    _m_toolBar.SetWindowText(kToolbarCaptionStr);
-    _m_modeBar.SetBarStyle(_m_modeBar.GetBarStyle() | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC);
-    _m_modeBar.SetWindowText(kModeBarCaptionStr);
-    _m_toolBar.EnableDocking(CBRS_ALIGN_ANY);
-    _m_modeBar.EnableDocking(CBRS_ALIGN_ANY);
-    EnableDocking(CBRS_ALIGN_ANY);
-    DockControlBar(&_m_toolBar);
-    DockControlBar(&_m_modeBar);
-    CClientDC dc(NULL);
-    TGDIObjectSelector<CFont> fontSelector(&dc, _m_statusBar.GetFont());
-    i32 averageWidth = averageCharWidth(dc);
-    _m_objectNamePaneWidth = averageWidth * 35;
-    _m_statusBar.SetPaneInfo(1, 0, SBPS_NOBORDERS, 0);
-    i32 playerWidth = dc.GetTextExtent(kPlayerNoneStr).cx;
-    for (u32 player = 0; player < kNumPlayers; ++player) {
-        i32 width = dc.GetTextExtent(akPlayerTraits[player].m_pName).cx;
-        if (width > playerWidth)
-            playerWidth = width;
-    }
-    i32 playerPaneWidth = playerWidth + averageWidth;
-    _m_statusBar.SetPaneInfo(2, 0, 0, playerPaneWidth);
-    i32 digitWidth = 0;
-    i32 widestDigit = 0;
-    for (char digit = '0'; digit <= '9'; ++digit) {
-        i32 width = dc.GetTextExtent(&digit, 1).cx;
-        if (width > digitWidth) {
-            digitWidth = width;
-            widestDigit = digit - '0';
-        }
-    }
-    char mapSize[12];
-    sprintf(mapSize, "%03dx%03dx%01d", widestDigit * 111, widestDigit * 111, widestDigit);
-    i32 mapSizeWidth = dc.GetTextExtent(mapSize, 9).cx + averageWidth;
-    _m_statusBar.SetPaneInfo(3, 0, 0, mapSizeWidth);
-    return 0;
+    setMenuTexts(&menu());
+    dropHelpTopics(&menu());
+    _m_toolBar.setPictures(getToolbarPictures(IDR_MAINFRAME));
+    _m_modeBar.setPictures(getToolbarPictures(IDR_MODE_BAR));
+    const auto textWidth = [](const std::string& text) {
+        return dialogs::Desktop::current().painter().textWidth(text) + 2 * dialogs::kCellWidth;
+    };
+    i32 playerWidth = textWidth(kPlayerNoneStr);
+    for (i32 player = 0; player < kNumPlayers; ++player)
+        playerWidth = std::max(playerWidth, textWidth(akPlayerTraits[player].m_pName));
+    statusBar().addPane(0);
+    statusBar().addPane(playerWidth);
+    statusBar().addPane(textWidth("000x000x0"));
+    onCommand(ID_VIEW_TOOLBAR, &TMainFrame::OnViewToolBar);
+    onState(ID_VIEW_TOOLBAR, &TMainFrame::OnUpdateViewToolBar);
+    onCommand(ID_VIEW_REBAR, &TMainFrame::OnViewModeBar);
+    onState(ID_VIEW_REBAR, &TMainFrame::OnUpdateViewModeBar);
+    onCommand(ID_VIEW_STATUS_BAR, &TMainFrame::OnViewStatusBar);
+    onState(ID_VIEW_STATUS_BAR, &TMainFrame::OnUpdateViewStatusBar);
+    _loadLayout();
 }
 
-// The first time, restore the frame's placement (and its show state, unless
-// the caller asked for another) and the bars' layout from the registry.
-void TMainFrame::ActivateFrame(i32 nCmdShow)
+TMainFrame::~TMainFrame()
 {
-    if (_m_bFirstActivation) {
-        _m_bFirstActivation = false;
-        CWinApp* pApp = AfxGetApp();
-        BYTE* pData;
-        UINT size;
-        if (pApp->GetProfileBinary("Layout", "WindowPlacement", &pData, &size)) {
-            TAutoArrayPtr<BYTE> apData(pData);
-            WINDOWPLACEMENT* pPlacement = reinterpret_cast<WINDOWPLACEMENT*>(pData);
-            if (nCmdShow == SW_SHOWNORMAL)
-                nCmdShow = pPlacement->showCmd;
-            pPlacement->showCmd = SW_HIDE;
-            SetWindowPlacement(pPlacement);
-        }
-        if (pApp->GetProfileBinary("Layout", "ControlBars", &pData, &size)) {
-            TAutoArrayPtr<BYTE> apData(pData);
-            CMemFile file(pData, size);
-            CArchive archive(&file, CArchive::load);
-            CDockState dockState;
-            dockState.Serialize(archive);
-            archive.Close();
-            SetDockState(dockState);
-        }
+    if (_m_pView != nullptr) {
+        removeTarget(_m_pView->getEditTarget());
+        removeTarget(*_m_pView);
     }
-    CFrameWnd::ActivateFrame(nCmdShow);
+    _saveLayout();
 }
 
-// Save the bars' layout and the frame's placement to the registry.
-BOOL TMainFrame::DestroyWindow()
+// Create the map view, which reports to the frame's status bar.
+void TMainFrame::createView(TMapDoc* pDocument)
 {
-    CWinApp* pApp = AfxGetApp();
-    CDockState dockState;
-    GetDockState(dockState);
-    CMemFile file;
-    CArchive archive(&file, CArchive::store);
-    dockState.Serialize(archive);
-    archive.Close();
-    UINT size = file.GetLength();
-    BYTE* pData = file.Detach();
-    try {
-        pApp->WriteProfileBinary("Layout", "ControlBars", pData, size);
-    } catch (...) {
-        free(pData);
-        throw;
+    _m_pView.reset(new TMapView(pDocument, this));
+    setContents(*_m_pView);
+    addTarget(_m_pView->getEditTarget());
+    addTarget(*_m_pView);
+}
+
+void TMainFrame::_loadLayout()
+{
+    platform::Settings settings;
+    if (!platform::openSettingsToRead(kLayoutKey, &settings))
+        return;
+    const auto isShown = [settings](const char* name) {
+        u32 shown = 1;
+        u32 size = sizeof(shown);
+        platform::readSetting(settings, name, &shown, &size);
+        return shown != 0;
+    };
+    _m_toolBar.show(isShown(kToolBarEntry));
+    _m_modeBar.show(isShown(kModeBarEntry));
+    statusBar().show(isShown(kStatusBarEntry));
+    platform::closeSettings(settings);
+}
+
+void TMainFrame::_saveLayout()
+{
+    platform::Settings settings;
+    platform::createSettings(kLayoutKey, &settings);
+    const auto write = [settings](const char* name, bool bShown) {
+        const u32 shown = bShown;
+        platform::writeNumber(settings, name, &shown);
+    };
+    write(kToolBarEntry, _m_toolBar.isVisible());
+    write(kModeBarEntry, _m_modeBar.isVisible());
+    write(kStatusBarEntry, statusBar().isVisible());
+    platform::closeSettings(settings);
+}
+
+// The recent files stand in the place of the menu's one line for them, each
+// with its number to press:
+//
+//     Import Text...
+//     ----------------
+//     1 Arrogance.h3m
+//     2 New.h3m
+//     ----------------
+//     Exit
+void TMainFrame::showRecentFiles(const std::vector<std::string>& pathNames)
+{
+    std::vector<dialogs::MenuItem>& items = menu().submenu(0).items();
+    const auto isRecent = [](const dialogs::MenuItem& item) { return isRecentFileCommand(item.command); };
+    const size_t first = std::find_if(items.begin(), items.end(), isRecent) - items.begin();
+    items.erase(std::remove_if(items.begin(), items.end(), isRecent), items.end());
+    std::vector<std::string> texts;
+    for (const std::string& pathName : pathNames)
+        texts.push_back("&" + std::to_string(texts.size() + 1) + " " + getPathText(pathName));
+    if (texts.empty())
+        texts.push_back(SFileMenuText::kRecentFileStr);
+    for (size_t number = 0; number < texts.size(); ++number) {
+        dialogs::MenuItem item;
+        item.command = ID_FILE_MRU_FILE1 + static_cast<i32>(number);
+        item.text = texts[number];
+        items.insert(items.begin() + first + number, std::move(item));
     }
-    free(pData);
-    WINDOWPLACEMENT placement;
-    placement.length = sizeof(placement);
-    if (GetWindowPlacement(&placement))
-        pApp->WriteProfileBinary("Layout", "WindowPlacement", reinterpret_cast<BYTE*>(&placement), sizeof(placement));
-    return CFrameWnd::DestroyWindow();
 }
 
-// The frame's class does not redraw the whole window when it is resized.
-BOOL TMainFrame::PreCreateWindow(CREATESTRUCT& cs)
+void TMainFrame::showDocumentName(const std::string& name)
 {
-    if (!CFrameWnd::PreCreateWindow(cs))
-        return FALSE;
-    WNDCLASS wndClass;
-    if (cs.lpszClass != NULL && ::GetClassInfo(AfxGetInstanceHandle(), cs.lpszClass, &wndClass))
-        cs.lpszClass = AfxRegisterWndClass(wndClass.style & ~(CS_HREDRAW | CS_VREDRAW), wndClass.hCursor,
-                                           wndClass.hbrBackground, wndClass.hIcon);
-    return TRUE;
+    setTitle(name + " - " + kAppTitleStr);
 }
 
-// The object name pane gets its width and border back.
+// The object name pane gets its width back.
 void TMainFrame::showObjectName()
 {
-    _m_statusBar.SetPaneInfo(1, 0, 0, _m_objectNamePaneWidth);
+    statusBar().panes()[1].width = 35 * dialogs::kCellWidth;
 }
 
 void TMainFrame::hideObjectName()
 {
-    _m_statusBar.SetPaneText(1, "");
-    _m_statusBar.SetPaneInfo(1, 0, SBPS_NOBORDERS, 0);
+    statusBar().panes()[1] = {};
 }
 
-void TMainFrame::setObjectName(const char* name)
+void TMainFrame::setObjectName(const std::string& name)
 {
-    _m_statusBar.SetPaneText(1, name);
+    statusBar().setText(1, name);
 }
 
 void TMainFrame::setCurPlayer(TPlayer player)
 {
-    _m_statusBar.SetPaneText(2, player != ePlayerNone ? akPlayerTraits[player].m_pName : kPlayerNoneStr);
+    statusBar().setText(2, player != ePlayerNone ? akPlayerTraits[player].m_pName : kPlayerNoneStr);
 }
 
 // Width x height x levels, as 72x72x2.
 void TMainFrame::setMapSize(u32 width, u32 height, bool bTwoLayer)
 {
-    char text[12];
-    sprintf(text, "%dx%dx%d", width, height, bTwoLayer ? 2 : 1);
-    _m_statusBar.SetPaneText(3, text);
+    statusBar().setText(3, TFormattedStdString("%dx%dx%d", width, height, bTwoLayer ? 2 : 1));
 }
 
-// Create the map view, which reports to the frame's status bar, and drop
-// the frame's client edge.
-BOOL TMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext)
+std::string TMainFrame::prompt(i32 command) const
 {
-    if (pContext != NULL && pContext->m_pNewViewClass != NULL) {
-        TMapView* pView = static_cast<TMapView*>(CreateView(pContext, AFX_IDW_PANE_FIRST));
-        if (pView == NULL)
-            return FALSE;
-        pView->setStatusUI(this);
-        ModifyStyleEx(WS_EX_CLIENTEDGE, 0, SWP_FRAMECHANGED);
-    }
-    return TRUE;
+    return getCommandTexts(isRecentFileCommand(command) ? i32{ ID_FILE_MRU_FILE1 } : command).m_prompt;
 }
 
-// F1 opens the help contents.
-LRESULT TMainFrame::OnCommandHelp(WPARAM wParam, LPARAM lParam)
+std::string TMainFrame::tip(i32 command) const
 {
-    SendMessage(WM_COMMAND, MAKEWPARAM(ID_HELP_FINDER, 1));
-    return TRUE;
+    return getCommandTexts(command).m_toolTip;
 }
 
-// Minimize when the display drops below 15 bits a pixel.
-LRESULT TMainFrame::OnDisplayChange(WPARAM wParam, LPARAM lParam)
+bool TMainFrame::onClose()
 {
-    if (i32(wParam) < 15 && !IsIconic())
-        SendMessage(WM_SYSCOMMAND, SC_MINIMIZE);
-    return 0;
+    return _m_pApp->OnClose();
 }
 
-void TMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
+i32 TMainFrame::onIdle()
 {
-    if (nID == SC_RESTORE || nID == SC_MAXIMIZE) {
-        CClientDC dc(NULL);
-        if (dc.GetDeviceCaps(BITSPIXEL) < 16) {
-            AfxMessageBox(kNeed16BitColorStr);
-            return;
-        }
-    }
-    CFrameWnd::OnSysCommand(nID, lParam);
+    return _m_pApp->OnIdle();
 }
 
-// A minimized frame opens only on 15 bits a pixel or more.
-BOOL TMainFrame::OnQueryOpen()
+void TMainFrame::onDropFile(const std::string& name)
 {
-    CClientDC dc(NULL);
-    i32 bits = dc.GetDeviceCaps(BITSPIXEL);
-    i32 planes = dc.GetDeviceCaps(PLANES);
-    BOOL bOpen = bits * planes >= 15;
-    return bOpen;
+    _m_pApp->OnDropFile(name);
 }
 
-void TMainFrame::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
+void TMainFrame::OnViewToolBar()
 {
-    CFrameWnd::OnGetMinMaxInfo(lpMMI);
+    _m_toolBar.show(!_m_toolBar.isVisible());
 }
 
-void TMainFrame::GetMessageString(UINT nID, CString& rMessage) const
+void TMainFrame::OnUpdateViewToolBar(dialogs::CommandState& state)
 {
-    TCommandTextMap::const_iterator it = getCommandTexts().find(nID);
-    if (it != getCommandTexts().end())
-        rMessage = it->second.first;
+    state.checked = _m_toolBar.isVisible();
 }
 
-// Copy the command's tool tip and bring the tip window to the top.
-BOOL TMainFrame::OnToolTipText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
+void TMainFrame::OnViewModeBar()
 {
-    TOOLTIPTEXT* pText = reinterpret_cast<TOOLTIPTEXT*>(pNMHDR);
-    TCommandTextMap::const_iterator it = getCommandTexts().find(pNMHDR->idFrom);
-    if (it == getCommandTexts().end())
-        return FALSE;
-    lstrcpyn(pText->szText, it->second.second, sizeof(pText->szText));
-    ::SetWindowPos(pNMHDR->hwndFrom, HWND_TOP, 0, 0, 0, 0,
-                   SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOMOVE | SWP_NOOWNERZORDER);
-    return TRUE;
+    _m_modeBar.show(!_m_modeBar.isVisible());
+}
+
+void TMainFrame::OnUpdateViewModeBar(dialogs::CommandState& state)
+{
+    state.checked = _m_modeBar.isVisible();
+}
+
+void TMainFrame::OnViewStatusBar()
+{
+    statusBar().show(!statusBar().isVisible());
+}
+
+void TMainFrame::OnUpdateViewStatusBar(dialogs::CommandState& state)
+{
+    state.checked = statusBar().isVisible();
 }

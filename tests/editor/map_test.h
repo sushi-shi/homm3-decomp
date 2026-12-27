@@ -1,5 +1,5 @@
 // The tests of the map editor's model on the maps of an installed game
-// (docs/editors.md). map_test.cpp starts the editor without a window and
+// (docs/editors.md). map_main.cpp starts the editor without a window and
 // runs one of them:
 //
 //     homm3_editor_maps basics
@@ -36,6 +36,7 @@ std::auto_ptr<TGameMap> load(const std::string& name);
 
 // Prints a line and makes the test fail.
 void fail(const char* format, ...);
+i32 failures();
 // Fails with the text unless the condition holds.
 void check(bool condition, const std::string& text);
 // Fails and names the first difference unless the bytes are the same.
